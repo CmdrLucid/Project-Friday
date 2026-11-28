@@ -376,20 +376,22 @@ static void lk_o_extras_upto(int upto) {                            /* effects t
     lk_o_vpiece(w2 & 0x7FF, (int)((k2 >> 20) & 0x1FF) - 128, (int)((k2 >> 8) & 0x3FF) - 128, (int)((k2 >> 2) & 3) + 1, (int)(k2 & 3) + 1, (w2 >> 13) & 3, (w2 >> 15) & 1, (w2 >> 11) & 1, (w2 >> 12) & 1);
   }
 }
-/* LK_OFFMAP v1 (user 2026-11-22, widescreen: 'ausserhalb der eigentlichen Karte im Raum noch Assets ... das komische Kartenstueck links', room 667 above the crypt cellar):
+/* LK_OFFMAP v1 / v2 (user 2026-11-22, widescreen: 'ausserhalb der eigentlichen Karte im Raum noch Assets ... das komische Kartenstueck links', room 667 above the crypt cellar):
    the game keeps map pieces it copies in on an event (TileSwaps $00512C, 16 bytes per entry: source x y, destination x y, size w-1 h-1, height map source / destination / size,
    room word +C, entry index +E, copy type +F; MapTileSwap $004E94 / DoMapTileSwap $004EF4) in the room's own map, outside the room.  At 320 px they lie off screen, in widescreen they
    show.  On a room change: the drawn tiles connected (8 ways) to the tiles of the height map cells = the room; a SOURCE cell of the room's swap entries whose tiles are not part of it
    (an island) is not drawn (both layers, every frame; the game's copy to the destination stays, it is other cells).  Only with widescreen; test aid LANDSTALKER_OFFMAP=0. */
 static int lk_om_room = -2, lk_om_n; static uint16_t lk_om_tile[4096]; static uint8 lk_om_grid[152][304];   /* v1: the whole ISLAND a stored piece lies in (the stored area is larger than one entry) */
+static int lk_om_far(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_OFFMAP_FAR"); v = e ? atoi(e) != 0 : 1; } return v; }   /* v2 test aid: 0 = v1 (islands only) */
 static int lk_om_on(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_OFFMAP"); v = e ? atoi(e) != 0 : 1; } return v && lk_wide_e > 0; }
 static void lk_om_src(int t, int lay, int sx, int sy, int w, int h, int i, int j, int *x, int *y) {   /* DoMapTileSwap: type 0 a rectangle, 1 rows shifted by one cell per row (FG starts one cell right), 2 columns going down (BG starts one row lower) */
   if (t == 0) { *x = sx + i; *y = sy + j; } else if (t == 1) { *x = sx + i + j + (lay ? 1 : 0); *y = sy + j; } else { *x = sx + j; *y = sy + i + j + (lay ? 0 : 1); } (void)w; (void)h; }
 static void lk_om_plan(void) {
-  int q, x, y, sp = 0; static uint16_t st[152 * 304]; static uint8 hsrc[74][74]; lk_om_n = 0; memset(lk_om_grid, 0, sizeof lk_om_grid); memset(hsrc, 0, sizeof hsrc);
+  int q, x, y, sp = 0, bx0 = 74, bx1 = -1, by0 = 74, by1 = -1, tc0 = 304, tc1 = -1, tr0 = 152, tr1 = -1, far = 0; static uint16_t st[152 * 304]; static uint8 hsrc[74][74]; lk_om_n = 0; memset(lk_om_grid, 0, sizeof lk_om_grid); memset(hsrc, 0, sizeof hsrc);
   for (q = 0; q < 300; q++) { uint32_t a = 0x512C + 16 * (uint32_t)q; int room = (int16_t)(((uint16_t)OB(a + 12) << 8) | OB(a + 13)), i, j;   /* the height map keeps its stored pieces outside the room too (HMTileSwap): no seeds */
     if (room < 0) break; if (room != lk_o_room || (OB(a + 6) == OB(a + 8) && OB(a + 7) == OB(a + 9))) continue;
     for (j = 0; j <= OB(a + 11); j++) for (i = 0; i <= OB(a + 10); i++) { int hx = OB(a + 6) + i, hy = OB(a + 7) + j; if (hx < 74 && hy < 74) hsrc[hy][hx] = 1; } }
+  for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) if (UW(0xFFD192 + 148 * y + 2 * x) != 0x4000 && !hsrc[y][x]) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
   for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) if (UW(0xFFD192 + 148 * y + 2 * x) != 0x4000 && !hsrc[y][x]) { int lay, k;   /* seeds: the tiles of every height map cell (both layers); $4000 = the empty cells around the room, 0 = floor at height 0 */
     for (lay = 0; lay < 2; lay++) for (k = 0; k < 4; k++) { int cc = 2 * (x - y) + (lay ? 146 : 148) + (k & 1), rr = x + y + (k >> 1);
       if (cc >= 0 && cc < 304 && rr >= 0 && rr < 152 && ((lk_o_pa[rr][cc] | lk_o_pb[rr][cc]) >> 16 & 1) && !lk_om_grid[rr][cc]) { lk_om_grid[rr][cc] = 1; st[sp++] = (uint16_t)(rr * 304 + cc); } } }
@@ -397,20 +399,43 @@ static void lk_om_plan(void) {
   while (sp > 0) { int o = st[--sp], r = o / 304, c = o - r * 304, dr, dc;   /* flood over the drawn tiles */
     for (dr = -1; dr <= 1; dr++) for (dc = -1; dc <= 1; dc++) { int r2 = r + dr, c2 = c + dc; if (r2 < 0 || c2 < 0 || r2 >= 152 || c2 >= 304 || lk_om_grid[r2][c2]) continue;
       if ((lk_o_pa[r2][c2] | lk_o_pb[r2][c2]) >> 16 & 1) { lk_om_grid[r2][c2] = 1; if (sp < 152 * 304) st[sp++] = (uint16_t)(r2 * 304 + c2); } } }
+  { static uint8 srcm[152][304]; int r, c; memset(srcm, 0, sizeof srcm);   /* v2: the box of the room's own drawn tiles (the source tiles of the stored pieces left out) */
+    for (q = 0; q < 300; q++) { uint32_t a = 0x512C + 16 * (uint32_t)q; int room = (int16_t)(((uint16_t)OB(a + 12) << 8) | OB(a + 13)), i, j, lay, k, cx, cy;
+      if (room < 0) break; if (room != lk_o_room) continue;
+      for (lay = 0; lay < 2; lay++) for (j = 0; j <= OB(a + 5); j++) for (i = 0; i <= OB(a + 4); i++) { lk_om_src(OB(a + 15), lay, OB(a), OB(a + 1), 0, 0, i, j, &cx, &cy);
+        for (k = 0; k < 4; k++) { int cc = 2 * (cx - cy) + (lay ? 146 : 148) + (k & 1), rr = cx + cy + (k >> 1); if (cc >= 0 && cc < 304 && rr >= 0 && rr < 152) srcm[rr][cc] = 1; } } }
+    { static uint8 blk[152][304]; for (r = 0; r < 152; r++) for (c = 0; c < 304; c++) { int dr, dc; blk[r][c] = 0;   /* the source tiles + 2 around (the stored piece's own sea margin) */
+        for (dr = -2; dr <= 2 && !blk[r][c]; dr++) for (dc = -2; dc <= 2; dc++) if (r + dr >= 0 && r + dr < 152 && c + dc >= 0 && c + dc < 304 && srcm[r + dr][c + dc]) { blk[r][c] = 1; break; } }
+      memcpy(srcm, blk, sizeof blk); }
+    { static uint8 vis[152][304]; int sp2 = 0; memset(vis, 0, sizeof vis);   /* a second flood from the height map cells' tiles that never enters a source tile (the first one ran through 629's shared sea) */
+      for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) if (UW(0xFFD192 + 148 * y + 2 * x) != 0x4000 && !hsrc[y][x]) { int lay, k;
+        for (lay = 0; lay < 2; lay++) for (k = 0; k < 4; k++) { int cc = 2 * (x - y) + (lay ? 146 : 148) + (k & 1), rr = x + y + (k >> 1);
+          if (cc >= 0 && cc < 304 && rr >= 0 && rr < 152 && lk_om_grid[rr][cc] == 1 && !srcm[rr][cc] && !vis[rr][cc]) { vis[rr][cc] = 1; st[sp2++] = (uint16_t)(rr * 304 + cc); } } }
+      while (sp2 > 0) { int o = st[--sp2], dr, dc; r = o / 304; c = o - r * 304; if (c < tc0) tc0 = c; if (c > tc1) tc1 = c; if (r < tr0) tr0 = r; if (r > tr1) tr1 = r;
+        for (dr = -1; dr <= 1; dr++) for (dc = -1; dc <= 1; dc++) { int r2 = r + dr, c2 = c + dc; if (r2 < 0 || c2 < 0 || r2 >= 152 || c2 >= 304 || vis[r2][c2] || srcm[r2][c2] || lk_om_grid[r2][c2] != 1) continue;
+          vis[r2][c2] = 1; if (sp2 < 152 * 304) st[sp2++] = (uint16_t)(r2 * 304 + c2); } } } }
   for (q = 0; q < 300; q++) { uint32_t a = 0x512C + 16 * (uint32_t)q; int room = (int16_t)(((uint16_t)OB(a + 12) << 8) | OB(a + 13)), sx, sy, dx, dy, w, h, t, i, j, lay;
     if (room < 0) break; if (room != lk_o_room) continue;
     sx = OB(a); sy = OB(a + 1); dx = OB(a + 2); dy = OB(a + 3); w = OB(a + 4) + 1; h = OB(a + 5) + 1; t = OB(a + 15);
-    if (sx < dx + w + 1 && dx < sx + w + h + 1 && sy < dy + h + w + 1 && dy < sy + h + w + 1) continue;   /* source and destination overlap: not a stored piece */
+    if (t == 0 && lk_om_far() ? (sx < dx + w && dx < sx + w && sy < dy + h && dy < sy + h) : (sx < dx + w + 1 && dx < sx + w + h + 1 && sy < dy + h + w + 1 && dy < sy + h + w + 1)) continue;   /* source and destination
+       overlap: not a stored piece (v2: type 0 = plain rectangles, the exact test; the wide test (+ w + h for the shifted types 1 / 2) took 629's lighthouse copy x 1..15 y 33..47 -> x 15..29 y 15..29 for an overlap) */
     for (lay = 0; lay < 2; lay++) for (j = 0; j < h; j++) for (i = 0; i < w; i++) { int cx, cy, k, conn = 0; lk_om_src(t, lay, sx, sy, w, h, i, j, &cx, &cy);
       if (cx < 0 || cy < 0 || cx >= 74 || cy >= 74) continue;
       for (k = 0; k < 4; k++) { int cc = 2 * (cx - cy) + (lay ? 146 : 148) + (k & 1), rr = cx + cy + (k >> 1); if (cc >= 0 && cc < 304 && rr >= 0 && rr < 152 && lk_om_grid[rr][cc]) conn = 1; }
+      if (conn && lk_om_far() && (cx < bx0 - 1 || cx > bx1 + 1 || cy < by0 - 1 || cy > by1 + 1)) {   /* v2 (user 2026-11-28, room 629): a stored piece whose edge tiles touch the room's drawn
+           background (629: the lit lighthouse copy left of the room, its sea tiles touch the room's sea) is no island; a source cell beyond the height map's box (+1) is never part of
+           the room: then every tile drawn outside the box of the room's OWN tiles (tc0..tc1 x tr0..tr1: a flood from the height map cells that keeps 2 tiles away from the source
+           tiles) is not drawn (hiding only the source tiles left a black hole where they share the room's sea, and the piece's own sea margin) */
+        far = 1; continue; }
       if (!conn) for (k = 0; k < 4; k++) { int cc = 2 * (cx - cy) + (lay ? 146 : 148) + (k & 1), rr = cx + cy + (k >> 1);   /* flood the island from this cell's tiles (grid 2 = hidden) */
         if (cc < 0 || cc >= 304 || rr < 0 || rr >= 152 || lk_om_grid[rr][cc] || !((lk_o_pa[rr][cc] | lk_o_pb[rr][cc]) >> 16 & 1)) continue;
         lk_om_grid[rr][cc] = 2; sp = 0; st[sp++] = (uint16_t)(rr * 304 + cc);
         while (sp > 0) { int o = st[--sp], r = o / 304, c = o - r * 304, dr, dc; if (lk_om_n < 4096) lk_om_tile[lk_om_n++] = (uint16_t)o;
           for (dr = -1; dr <= 1; dr++) for (dc = -1; dc <= 1; dc++) { int r2 = r + dr, c2 = c + dc; if (r2 < 0 || c2 < 0 || r2 >= 152 || c2 >= 304 || lk_om_grid[r2][c2]) continue;
             if ((lk_o_pa[r2][c2] | lk_o_pb[r2][c2]) >> 16 & 1) { lk_om_grid[r2][c2] = 2; if (sp < 152 * 304) st[sp++] = (uint16_t)(r2 * 304 + c2); } } } } } }
-  if (getenv("LANDSTALKER_OFFMAP_LOG")) printf("offmap: room %d, %d tiles of stored map pieces not drawn\n", lk_o_room, lk_om_n); }
+  if (far && tc1 >= tc0) { int r, c; for (r = 0; r < 152; r++) for (c = 0; c < 304; c++)   /* v2: every tile connected only through the stored piece, outside the room's own box, is not drawn */
+      if (lk_om_grid[r][c] == 1 && (c < tc0 || c > tc1 || r < tr0 || r > tr1)) { lk_om_grid[r][c] = 2; if (lk_om_n < 4096) lk_om_tile[lk_om_n++] = (uint16_t)(r * 304 + c); } }
+  if (getenv("LANDSTALKER_OFFMAP_LOG")) printf("offmap: room %d, %d tiles of stored map pieces not drawn (room tiles c %d..%d r %d..%d, height map x %d..%d y %d..%d)\n", lk_o_room, lk_om_n, tc0, tc1, tr0, tr1, bx0, bx1, by0, by1); }
 static void lk_om_apply(void) { int n, k;
   if (!lk_om_on()) return;
   { static uint32_t hh = 0; uint32_t h = 2166136261u; int x, y; for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) h = (h ^ (uint32_t)UW(0xFFD192 + 148 * y + 2 * x)) * 16777619u;   /* again when the room or its height map changes (the map arrays are filled after the room number; a swap changes the height map) */

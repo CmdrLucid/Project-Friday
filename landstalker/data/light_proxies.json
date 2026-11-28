@@ -11961,6 +11961,61 @@
           0
         ],
         "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          37,
+          25,
+          37,
+          0
+        ],
+        "why": "room 183 LEDGE TIP IN THE LAKE (2026-11-28, user mark: dark corners on the water left of the path at some times of day): the light's 24 strip ran past the drawn tip of the lower-left grass ledge; at 24 these cells are drawn as open water (all 5 points), so a raised cell there would hide it -> water 0 (its shadow made the dark corners)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          38,
+          25,
+          38,
+          0
+        ],
+        "why": "room 183 LEDGE TIP IN THE LAKE (2026-11-28, user mark: dark corners on the water left of the path at some times of day): the light's 24 strip ran past the drawn tip of the lower-left grass ledge; at 24 these cells are drawn as open water (all 5 points), so a raised cell there would hide it -> water 0 (its shadow made the dark corners)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          39,
+          25,
+          39,
+          0
+        ],
+        "why": "room 183 LEDGE TIP IN THE LAKE (2026-11-28, user mark: dark corners on the water left of the path at some times of day): the light's 24 strip ran past the drawn tip of the lower-left grass ledge; at 24 these cells are drawn as open water (all 5 points), so a raised cell there would hide it -> water 0 (its shadow made the dark corners)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          40,
+          25,
+          40,
+          0
+        ],
+        "why": "room 183 LEDGE TIP IN THE LAKE (2026-11-28, user mark: dark corners on the water left of the path at some times of day): the light's 24 strip ran past the drawn tip of the lower-left grass ledge; at 24 these cells are drawn as open water (all 5 points), so a raised cell there would hide it -> water 0 (its shadow made the dark corners)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          41,
+          26,
+          41,
+          0
+        ],
+        "why": "room 183 LEDGE TIP IN THE LAKE (2026-11-28, user mark: dark corners on the water left of the path at some times of day): the light's 24 strip ran past the drawn tip of the lower-left grass ledge; at 24 these cells are drawn as open water (all 5 points), so a raised cell there would hide it -> water 0 (its shadow made the dark corners)"
       }
     ],
     "474": [
