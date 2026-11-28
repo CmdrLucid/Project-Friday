@@ -2000,7 +2000,7 @@
         "cells": [
           50,
           29,
-          53,
+          54,
           29
         ],
         "file": "proxies/slope_610_2.obj",
@@ -2037,12 +2037,25 @@
       {
         "op": "mesh",
         "cells": [
+          33,
+          33,
+          37,
+          33
+        ],
+        "file": "proxies/slope_610_5.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
           17,
           41,
           18,
           41
         ],
-        "file": "proxies/slope_610_5.obj",
+        "file": "proxies/slope_610_6.obj",
         "surface": true,
         "floor": 48,
         "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 96 down to the front edge at 48 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
@@ -2055,7 +2068,7 @@
           34,
           48
         ],
-        "file": "proxies/slope_610_6.obj",
+        "file": "proxies/slope_610_7.obj",
         "surface": true,
         "floor": 16,
         "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 64 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
@@ -2068,10 +2081,35 @@
           20,
           54
         ],
-        "file": "proxies/slope_610_7.obj",
+        "file": "proxies/slope_610_8.obj",
         "surface": true,
         "floor": 32,
         "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 80 down to the front edge at 32 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          49,
+          32,
+          49,
+          32
+        ],
+        "file": "proxies/slope_610_c0.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 611 SLOPED ROCK FACE outer CORNER where the +x and +y slopes meet (2026-11-28, user mark: a cube at the foot = hard light lines); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          33,
+          34,
+          37,
+          36,
+          16
+        ],
+        "replace": true,
+        "why": "room 611 SLOPED ROCK FACE: flower BED at the foot = drawn ground 16 (the game blocks it as an obstacle higher up: a plateau in the light); user mark 2026-11-28 (night sword sheet, Nigel at (40, 33)): left of the run (38..43, 32) the 48 walkway reaches one row further (row 32), its face is the same slope over row 33 down to 16 (rock from the edge to ~48 px below = 16 + 32); in front a TULIP BED on the lower ground (feet at 16, rows 34..36) that the game blocks at 32: the light made it a 32 plateau (lit like a floor, diagonal streaks on the face, a +x step face at x 38); (54, 29) = the last cell of the row-29 run (its picture columns are hidden by the big rock on the right: a 32 cube stood at the foot = the user's 'vertical line' at Nigel (51, 30)); remake/recipes/proxy_slope_rooms.py"
       }
     ],
     "610": [
@@ -2850,7 +2888,7 @@
         "cells": [
           50,
           29,
-          53,
+          54,
           29
         ],
         "file": "proxies/slope_610_2.obj",
@@ -2887,12 +2925,25 @@
       {
         "op": "mesh",
         "cells": [
+          33,
+          33,
+          37,
+          33
+        ],
+        "file": "proxies/slope_610_5.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
           17,
           41,
           18,
           41
         ],
-        "file": "proxies/slope_610_5.obj",
+        "file": "proxies/slope_610_6.obj",
         "surface": true,
         "floor": 48,
         "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 96 down to the front edge at 48 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
@@ -2905,7 +2956,7 @@
           34,
           48
         ],
-        "file": "proxies/slope_610_6.obj",
+        "file": "proxies/slope_610_7.obj",
         "surface": true,
         "floor": 16,
         "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 64 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
@@ -2918,10 +2969,35 @@
           20,
           54
         ],
-        "file": "proxies/slope_610_7.obj",
+        "file": "proxies/slope_610_8.obj",
         "surface": true,
         "floor": 32,
         "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 80 down to the front edge at 32 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          49,
+          32,
+          49,
+          32
+        ],
+        "file": "proxies/slope_610_c0.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 610 SLOPED ROCK FACE outer CORNER where the +x and +y slopes meet (2026-11-28, user mark: a cube at the foot = hard light lines); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          33,
+          34,
+          37,
+          36,
+          16
+        ],
+        "replace": true,
+        "why": "room 610 SLOPED ROCK FACE: flower BED at the foot = drawn ground 16 (the game blocks it as an obstacle higher up: a plateau in the light); user mark 2026-11-28 (night sword sheet, Nigel at (40, 33)): left of the run (38..43, 32) the 48 walkway reaches one row further (row 32), its face is the same slope over row 33 down to 16 (rock from the edge to ~48 px below = 16 + 32); in front a TULIP BED on the lower ground (feet at 16, rows 34..36) that the game blocks at 32: the light made it a 32 plateau (lit like a floor, diagonal streaks on the face, a +x step face at x 38); (54, 29) = the last cell of the row-29 run (its picture columns are hidden by the big rock on the right: a 32 cube stood at the foot = the user's 'vertical line' at Nigel (51, 30)); remake/recipes/proxy_slope_rooms.py"
       }
     ],
     "28": [

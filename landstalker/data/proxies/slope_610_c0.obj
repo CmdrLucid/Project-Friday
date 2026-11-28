@@ -1,0 +1,11 @@
+# room 610 SLOPED ROCK FACE outer corner (49, 32): from the back corner at 48 down to 16 (remake/recipes/proxy_slope_rooms.py). GAME coordinates x east, y south, z up.
+v 784 512 48
+v 800 512 16
+v 800 528 16
+v 784 528 16
+v 784 512 16
+f 1 2 3
+f 1 3 4
+f 5 4 3 2
+f 1 5 2
+f 1 4 5
