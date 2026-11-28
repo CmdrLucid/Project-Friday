@@ -25223,6 +25223,47 @@
         "surface": true,
         "why": "room 518 ROCK WALL piece c (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: terraced mountain with forest: the big rock peak behind the terraces (rows <= 32, x >= 33), the barrier strip x 31..34 between the 208 terraces lies left of the peak (trees above it: not done), the back above the exit (29..30 x 24..26) stays open; the void left of the lower terraces is no wall (left out); the solid starts at the peak's left flank U 1281 (left of it the outline is the terrace trees)"
       }
+    ],
+    "473": [
+      {
+        "op": "mesh",
+        "cells": [
+          31,
+          27,
+          35,
+          35
+        ],
+        "file": "proxies/rock_473_a.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 473 ROCK WALL (2026-11-29, user rec_20261128_2013: the sword glow made a rectangle with hard edges): the drawn wall is ONE face on x + y = 68 (measured: top v 330..344, foot 510..540) and x = 36; the light had a +x / +y saw-tooth of cell columns; piece a; remake/recipes/proxy_rock_473.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          23,
+          31,
+          30,
+          39
+        ],
+        "file": "proxies/rock_473_b.obj",
+        "surface": true,
+        "floor": 24,
+        "why": "room 473 ROCK WALL (2026-11-29, user rec_20261128_2013: the sword glow made a rectangle with hard edges): the drawn wall is ONE face on x + y = 68 (measured: top v 330..344, foot 510..540) and x = 36; the light had a +x / +y saw-tooth of cell columns; piece b; remake/recipes/proxy_rock_473.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          31,
+          36,
+          31,
+          38
+        ],
+        "file": "proxies/rock_473_c.obj",
+        "surface": true,
+        "floor": 24,
+        "why": "room 473 ROCK WALL (2026-11-29, user rec_20261128_2013: the sword glow made a rectangle with hard edges): the drawn wall is ONE face on x + y = 68 (measured: top v 330..344, foot 510..540) and x = 36; the light had a +x / +y saw-tooth of cell columns; piece c; remake/recipes/proxy_rock_473.py"
+      }
     ]
   },
   "unpaint_tiles": {

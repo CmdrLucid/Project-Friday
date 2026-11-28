@@ -1,0 +1,15 @@
+# room 473 ROCK WALL piece b: the rock mass in cells 23..30 x 31..39, front face on x + y = 68 (screen-facing) and x = 36, 16 .. 208 (remake/recipes/proxy_rock_473.py). GAME coordinates x east, y south, z up.
+v 368 496 16
+v 496 496 16
+v 496 592 16
+v 480 608 16
+v 368 496 208
+v 496 496 208
+v 496 592 208
+v 480 608 208
+f 5 6 7 8
+f 4 3 2 1
+f 1 2 6 5
+f 2 3 7 6
+f 3 4 8 7
+f 4 1 5 8
