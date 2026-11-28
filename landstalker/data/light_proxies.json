@@ -1385,6 +1385,693 @@
         "file": "proxies/rock_610_d.obj",
         "surface": true,
         "why": "room 611 (same map / picture as 610) ROCK WALL piece d (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: Ryuma (rock behind the walkways, 2026-11-28): the big RIGHT cliff is a staircase of blocked cells in the game (x 36..57 rows 20..28, 48 .. 208) but drawn as one rock face up to its outline (U 1380..1770): the light saw terraces (stripes); solids over its blocked cells rows <= 23 and x 53..57 rows 24..28 (the town house 'right' x 40..46 and its garden in front keep their own shapes); the narrow cliff BEHIND-LEFT (above the upper house, U 860..1080): the void left of the town; room 611 = the same map and picture"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          33,
+          31,
+          33,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          34,
+          29,
+          34,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          36,
+          29,
+          36,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          38,
+          29,
+          38,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          39,
+          30,
+          39,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          40,
+          3,
+          40,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          5,
+          40,
+          5,
+          40,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          7,
+          40,
+          7,
+          40,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          9,
+          40,
+          9,
+          40,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          40,
+          11,
+          40,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          40,
+          29,
+          40,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          41,
+          12,
+          41,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          42,
+          14,
+          42,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          42,
+          29,
+          42,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          43,
+          12,
+          43,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          7,
+          44,
+          12,
+          44,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          44,
+          29,
+          44,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          8,
+          45,
+          12,
+          45,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          45,
+          30,
+          45,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          9,
+          46,
+          12,
+          46,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          46,
+          29,
+          46,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          10,
+          47,
+          12,
+          47,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          47,
+          29,
+          47,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          48,
+          3,
+          48,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          48,
+          13,
+          48,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          48,
+          29,
+          48,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          49,
+          4,
+          49,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          49,
+          13,
+          49,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          50,
+          5,
+          50,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          50,
+          14,
+          50,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          51,
+          6,
+          51,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          51,
+          15,
+          51,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          52,
+          7,
+          52,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          52,
+          15,
+          52,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          53,
+          8,
+          53,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          54,
+          9,
+          54,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          55,
+          10,
+          55,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          31,
+          55,
+          32,
+          55,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          56,
+          11,
+          56,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          56,
+          29,
+          56,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          57,
+          12,
+          57,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          57,
+          27,
+          57,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          57,
+          30,
+          57,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          58,
+          12,
+          58,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          58,
+          31,
+          58,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          59,
+          13,
+          59,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          59,
+          32,
+          59,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          60,
+          13,
+          60,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          22,
+          60,
+          33,
+          60,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          61,
+          15,
+          61,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          17,
+          61,
+          17,
+          61,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          19,
+          61,
+          34,
+          61,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          62,
+          35,
+          62,
+          8
+        ],
+        "why": "room 611 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          49,
+          29,
+          49,
+          31
+        ],
+        "file": "proxies/slope_610_0.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          55,
+          28,
+          56,
+          28
+        ],
+        "file": "proxies/slope_610_1.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 112 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          50,
+          29,
+          53,
+          29
+        ],
+        "file": "proxies/slope_610_2.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          38,
+          32,
+          43,
+          32
+        ],
+        "file": "proxies/slope_610_3.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          46,
+          32,
+          48,
+          32
+        ],
+        "file": "proxies/slope_610_4.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          17,
+          41,
+          18,
+          41
+        ],
+        "file": "proxies/slope_610_5.obj",
+        "surface": true,
+        "floor": 48,
+        "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 96 down to the front edge at 48 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          34,
+          48,
+          34,
+          48
+        ],
+        "file": "proxies/slope_610_6.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 64 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          54,
+          20,
+          54
+        ],
+        "file": "proxies/slope_610_7.obj",
+        "surface": true,
+        "floor": 32,
+        "why": "room 611 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 80 down to the front edge at 32 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
       }
     ],
     "610": [
@@ -1548,6 +2235,693 @@
         "file": "proxies/rock_610_d.obj",
         "surface": true,
         "why": "room 610 ROCK WALL piece d (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: Ryuma (rock behind the walkways, 2026-11-28): the big RIGHT cliff is a staircase of blocked cells in the game (x 36..57 rows 20..28, 48 .. 208) but drawn as one rock face up to its outline (U 1380..1770): the light saw terraces (stripes); solids over its blocked cells rows <= 23 and x 53..57 rows 24..28 (the town house 'right' x 40..46 and its garden in front keep their own shapes); the narrow cliff BEHIND-LEFT (above the upper house, U 860..1080): the void left of the town; room 611 = the same map and picture"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          33,
+          31,
+          33,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          34,
+          29,
+          34,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          36,
+          29,
+          36,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          38,
+          29,
+          38,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          39,
+          30,
+          39,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          40,
+          3,
+          40,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          5,
+          40,
+          5,
+          40,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          7,
+          40,
+          7,
+          40,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          9,
+          40,
+          9,
+          40,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          40,
+          11,
+          40,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          40,
+          29,
+          40,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          41,
+          12,
+          41,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          42,
+          14,
+          42,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          42,
+          29,
+          42,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          43,
+          12,
+          43,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          7,
+          44,
+          12,
+          44,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          44,
+          29,
+          44,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          8,
+          45,
+          12,
+          45,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          45,
+          30,
+          45,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          9,
+          46,
+          12,
+          46,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          46,
+          29,
+          46,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          10,
+          47,
+          12,
+          47,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          47,
+          29,
+          47,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          48,
+          3,
+          48,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          48,
+          13,
+          48,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          48,
+          29,
+          48,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          49,
+          4,
+          49,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          49,
+          13,
+          49,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          50,
+          5,
+          50,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          50,
+          14,
+          50,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          51,
+          6,
+          51,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          51,
+          15,
+          51,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          52,
+          7,
+          52,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          52,
+          15,
+          52,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          53,
+          8,
+          53,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          54,
+          9,
+          54,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          55,
+          10,
+          55,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          31,
+          55,
+          32,
+          55,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          56,
+          11,
+          56,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          56,
+          29,
+          56,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          57,
+          12,
+          57,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          57,
+          27,
+          57,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          57,
+          30,
+          57,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          58,
+          12,
+          58,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          58,
+          31,
+          58,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          59,
+          13,
+          59,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          59,
+          32,
+          59,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          60,
+          13,
+          60,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          22,
+          60,
+          33,
+          60,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          61,
+          15,
+          61,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          17,
+          61,
+          17,
+          61,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          19,
+          61,
+          34,
+          61,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          62,
+          35,
+          62,
+          8
+        ],
+        "why": "room 610 SEA AT ONE LEVEL (2026-11-28 water sweep of all rooms): the drawn sea is one plane at 8 (shore measurement: grass edge -> first water pixel, median 6), the light had the sea around the lighthouse at 24 (+ 40 / 64 cells) beside 8 = step faces and box shadows on the water -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          49,
+          29,
+          49,
+          31
+        ],
+        "file": "proxies/slope_610_0.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          55,
+          28,
+          56,
+          28
+        ],
+        "file": "proxies/slope_610_1.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 112 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          50,
+          29,
+          53,
+          29
+        ],
+        "file": "proxies/slope_610_2.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          38,
+          32,
+          43,
+          32
+        ],
+        "file": "proxies/slope_610_3.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          46,
+          32,
+          48,
+          32
+        ],
+        "file": "proxies/slope_610_4.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 48 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          17,
+          41,
+          18,
+          41
+        ],
+        "file": "proxies/slope_610_5.obj",
+        "surface": true,
+        "floor": 48,
+        "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 96 down to the front edge at 48 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          34,
+          48,
+          34,
+          48
+        ],
+        "file": "proxies/slope_610_6.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 64 down to the front edge at 16 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          54,
+          20,
+          54
+        ],
+        "file": "proxies/slope_610_7.obj",
+        "surface": true,
+        "floor": 32,
+        "why": "room 610 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 80 down to the front edge at 32 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
       }
     ],
     "28": [
@@ -6851,6 +8225,50 @@
         "surface": true,
         "floor": 16,
         "why": "Mercator TOWN HOUSE 3 (the one-off in the upper left, cells 15..20 x 29..41): two two-storey wings (eave 112, top 134.5, 26 in), a one-storey annex with a ROOF TERRACE (floor 64, parapet U 12 thick up to 80), an upper doorway onto it (one cell deep, walkable cell 18,36), a small wing with a pointed hip (64 -> 84); openings = the standard tiles (find_openings); remake/recipes/proxy_house_632_3.py; replaces the automatic hip #4; 2026-11-24 built while the user was away, to be checked"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          17,
+          42,
+          17,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          17,
+          44,
+          17,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          18,
+          18,
+          20,
+          18,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          18,
+          44,
+          18,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
       }
     ],
     "635": [
@@ -10048,6 +11466,501 @@
           0
         ],
         "why": "room 183 PHANTOM WATER (2026-11-28 survey): the light painted these cells far above the drawn water (void painter copied a rock / walkway / barrier height); the picture shows water at both heights -> water at the nearest drawn level (~/Project-Friday-Test/lktest/phwater/blue.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          18,
+          32,
+          18,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          18,
+          49,
+          18,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          19,
+          32,
+          19,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          19,
+          42,
+          19,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          19,
+          49,
+          19,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          20,
+          31,
+          20,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          20,
+          42,
+          20,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          20,
+          49,
+          20,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          21,
+          26,
+          21,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          21,
+          30,
+          21,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          46,
+          21,
+          49,
+          21,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          22,
+          25,
+          22,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          47,
+          22,
+          49,
+          22,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          23,
+          25,
+          23,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          48,
+          23,
+          49,
+          23,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          49,
+          24,
+          49,
+          24,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          25,
+          32,
+          25,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          31,
+          26,
+          33,
+          26,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          27,
+          34,
+          27,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          28,
+          28,
+          28,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          28,
+          34,
+          28,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          31,
+          29,
+          34,
+          29,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          30,
+          34,
+          30,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          31,
+          34,
+          31,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          32,
+          34,
+          32,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          33,
+          34,
+          33,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          34,
+          35,
+          34,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          19,
+          35,
+          19,
+          35,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          35,
+          35,
+          35,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          19,
+          36,
+          24,
+          36,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          36,
+          35,
+          36,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          19,
+          37,
+          24,
+          37,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          37,
+          34,
+          37,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          19,
+          38,
+          24,
+          38,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          38,
+          35,
+          38,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          19,
+          39,
+          24,
+          39,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          39,
+          35,
+          39,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          40,
+          24,
+          40,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          40,
+          35,
+          40,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          40,
+          40,
+          41,
+          40,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          41,
+          25,
+          41,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          40,
+          41,
+          40,
+          41,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          42,
+          31,
+          42,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          40,
+          42,
+          40,
+          42,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          40,
+          43,
+          40,
+          43,
+          0
+        ],
+        "why": "room 183 LAKE AT ONE LEVEL (2026-11-28 water sweep of all rooms): void cells in the lake the light painted 8..192 (192 / 112 blocks copied from the cliff in front of the back wall, 24 strips along the paths) while the picture shows water at the lake level 0 (5 sample points per cell) -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
       }
     ],
     "474": [
@@ -11509,6 +13422,71 @@
           41
         ],
         "why": "automatic lathe #2 on a grass terrace (Verla) (2026-11-21, leftover sweep)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          32,
+          31,
+          34,
+          31
+        ],
+        "file": "proxies/slope_711_0.obj",
+        "surface": true,
+        "floor": 80,
+        "why": "room 711 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 112 down to the front edge at 80 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          38,
+          31,
+          40,
+          31
+        ],
+        "file": "proxies/slope_711_1.obj",
+        "surface": true,
+        "floor": 80,
+        "why": "room 711 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 112 down to the front edge at 80 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          26,
+          32,
+          30,
+          32
+        ],
+        "file": "proxies/slope_711_2.obj",
+        "surface": true,
+        "floor": 80,
+        "why": "room 711 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 112 down to the front edge at 80 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          25,
+          40,
+          31,
+          40
+        ],
+        "file": "proxies/slope_711_3.obj",
+        "surface": true,
+        "floor": 48,
+        "why": "room 711 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 80 down to the front edge at 48 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          35,
+          48,
+          49,
+          48
+        ],
+        "file": "proxies/slope_711_4.obj",
+        "surface": true,
+        "floor": 48,
+        "why": "room 711 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 80 down to the front edge at 48 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
       }
     ],
     "712": [
@@ -11586,6 +13564,71 @@
           41
         ],
         "why": "automatic lathe #2 on a grass terrace (Verla) (2026-11-21, leftover sweep)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          32,
+          31,
+          34,
+          31
+        ],
+        "file": "proxies/slope_711_0.obj",
+        "surface": true,
+        "floor": 80,
+        "why": "room 712 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 112 down to the front edge at 80 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          38,
+          31,
+          40,
+          31
+        ],
+        "file": "proxies/slope_711_1.obj",
+        "surface": true,
+        "floor": 80,
+        "why": "room 712 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 112 down to the front edge at 80 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          26,
+          32,
+          30,
+          32
+        ],
+        "file": "proxies/slope_711_2.obj",
+        "surface": true,
+        "floor": 80,
+        "why": "room 712 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 112 down to the front edge at 80 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          25,
+          40,
+          31,
+          40
+        ],
+        "file": "proxies/slope_711_3.obj",
+        "surface": true,
+        "floor": 48,
+        "why": "room 712 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 80 down to the front edge at 48 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          35,
+          48,
+          49,
+          48
+        ],
+        "file": "proxies/slope_711_4.obj",
+        "surface": true,
+        "floor": 48,
+        "why": "room 712 SLOPED ROCK FACE (2026-11-28, user: narrow band along the town cliffs): the drawn face runs from the back edge at 80 down to the front edge at 48 over the whole cell row (measured); the game's blocked row at the middle height was a flat ledge in the light = a lit band (sword glow stripe at night); remake/recipes/proxy_slope_rooms.py"
       }
     ],
     "726": [
@@ -18061,6 +20104,182 @@
           8
         ],
         "why": "room 468 PHANTOM WATER (2026-11-28 survey): the light painted these cells far above the drawn water (void painter copied a rock / walkway / barrier height); the picture shows water at both heights -> water at the nearest drawn level (~/Project-Friday-Test/lktest/phwater/blue.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          47,
+          26,
+          47,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          48,
+          26,
+          48,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          49,
+          26,
+          49,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          50,
+          27,
+          50,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          51,
+          28,
+          51,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          52,
+          28,
+          52,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          22,
+          53,
+          27,
+          53,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          22,
+          54,
+          27,
+          54,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          55,
+          26,
+          55,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          56,
+          25,
+          56,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          56,
+          27,
+          56,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          57,
+          23,
+          57,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          58,
+          23,
+          58,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          59,
+          23,
+          59,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          60,
+          23,
+          60,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          61,
+          23,
+          61,
+          8
+        ],
+        "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
       }
     ],
     "510": [
@@ -19188,6 +21407,259 @@
         ],
         "replace": true,
         "why": "phantomcheck none run (39, 46)..(39, 47) z 224 face +x (2 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py neighbour height; tested 2026-11-26 round 2: sword glow / daylight not worse at any spot, room better)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          44,
+          52,
+          44,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          45,
+          52,
+          45,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          46,
+          52,
+          46,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          47,
+          52,
+          47,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          48,
+          52,
+          48,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          49,
+          52,
+          49,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          50,
+          52,
+          50,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          51,
+          26,
+          51,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          51,
+          52,
+          51,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          52,
+          27,
+          52,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          52,
+          52,
+          52,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          53,
+          27,
+          53,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          53,
+          52,
+          53,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          54,
+          28,
+          54,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          39,
+          54,
+          52,
+          54,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          55,
+          52,
+          55,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          56,
+          52,
+          56,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          57,
+          52,
+          57,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          58,
+          52,
+          58,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          59,
+          52,
+          59,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          60,
+          52,
+          60,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          61,
+          52,
+          61,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          62,
+          52,
+          62,
+          0
+        ],
+        "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
       }
     ],
     "490": [
