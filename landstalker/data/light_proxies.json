@@ -950,102 +950,6 @@
     ],
     "478": [
       {
-        "op": "ground",
-        "cells": [
-          28,
-          51,
-          28,
-          62,
-          -160
-        ],
-        "replace": true,
-        "why": "room 478 CLASS B CLIFF INTO THE DEEP (2026-11-28): the cliff below the door ledge runs off the picture (the waterfall columns x <= 27 stay); the void in front of the walkways = floor at -160 so the walkway's own vertical face reaches down to it (the water rule had painted it 8 below the walkway = the drawn cliff read as a gentle floor); remake/recipes/proxy_cliff_rooms.py zones"
-      },
-      {
-        "op": "ground",
-        "cells": [
-          41,
-          51,
-          46,
-          62,
-          -160
-        ],
-        "replace": true,
-        "why": "room 478 CLASS B CLIFF INTO THE DEEP (2026-11-28): the cliff below the door ledge runs off the picture (the waterfall columns x <= 27 stay); the void in front of the walkways = floor at -160 so the walkway's own vertical face reaches down to it (the water rule had painted it 8 below the walkway = the drawn cliff read as a gentle floor); remake/recipes/proxy_cliff_rooms.py zones"
-      },
-      {
-        "op": "ground",
-        "cells": [
-          29,
-          52,
-          40,
-          62,
-          -160
-        ],
-        "replace": true,
-        "why": "room 478 CLASS B CLIFF INTO THE DEEP (2026-11-28): the cliff below the door ledge runs off the picture (the waterfall columns x <= 27 stay); the void in front of the walkways = floor at -160 so the walkway's own vertical face reaches down to it (the water rule had painted it 8 below the walkway = the drawn cliff read as a gentle floor); remake/recipes/proxy_cliff_rooms.py zones"
-      },
-      {
-        "op": "ground",
-        "cells": [
-          41,
-          47,
-          46,
-          50,
-          -160
-        ],
-        "replace": true,
-        "why": "room 478 CLASS B CLIFF INTO THE DEEP (2026-11-28): the cliff right of the door ledge runs off the picture; the void in front of the walkways = floor at -160 so the walkway's own vertical face reaches down to it (the water rule had painted it 8 below the walkway = the drawn cliff read as a gentle floor); remake/recipes/proxy_cliff_rooms.py zones"
-      },
-      {
-        "op": "mesh",
-        "cells": [
-          40,
-          46,
-          40,
-          51
-        ],
-        "file": "proxies/cliffedge_478_0.obj",
-        "surface": true,
-        "why": "room 478 CLASS B cliff EDGE: the walkway cells along the cliff as real blocks from the zone floor -160 up to their walkway height (the cliff = their own vertical faces, following the walkway edge, user 2026-11-27; as a model its corners have no height-field seam); remake/recipes/proxy_cliff_rooms.py"
-      },
-      {
-        "op": "mesh",
-        "cells": [
-          29,
-          51,
-          39,
-          51
-        ],
-        "file": "proxies/cliffedge_478_1.obj",
-        "surface": true,
-        "why": "room 478 CLASS B cliff EDGE: the walkway cells along the cliff as real blocks from the zone floor -160 up to their walkway height (the cliff = their own vertical faces, following the walkway edge, user 2026-11-27; as a model its corners have no height-field seam); remake/recipes/proxy_cliff_rooms.py"
-      },
-      {
-        "op": "mesh",
-        "cells": [
-          28,
-          51,
-          28,
-          51
-        ],
-        "file": "proxies/cliffnotch_478_28_51.obj",
-        "surface": true,
-        "why": "room 478 CLASS B cliff NOTCH: the back half of the cell between two edge cells of a diagonal cliff edge, so the cliff below it is one diagonal plane (no saw-tooth of 1-cell faces = no hard light stripes); remake/recipes/proxy_cliff_rooms.py"
-      },
-      {
-        "op": "mesh",
-        "cells": [
-          41,
-          47,
-          41,
-          47
-        ],
-        "file": "proxies/cliffnotch_478_41_47.obj",
-        "surface": true,
-        "why": "room 478 CLASS B cliff NOTCH: the back half of the cell between two edge cells of a diagonal cliff edge, so the cliff below it is one diagonal plane (no saw-tooth of 1-cell faces = no hard light stripes); remake/recipes/proxy_cliff_rooms.py"
-      },
-      {
         "op": "mesh",
         "cells": [
           12,
@@ -1092,6 +996,162 @@
         "file": "proxies/rock_478_d.obj",
         "surface": true,
         "why": "room 478 ROCK WALL piece d (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: waterfall room with the cave door (rock behind the walkways, 2026-11-28): the big left mountain is a 224 block in the game (x 21..26) but drawn up to its peak (outline V 112 at U 1168); footprint = the 224 block cells + the void left / behind it, its FRONT on the drawn straight face foot along the river (U + 2V = 1760 = x - z = 288: x 432 where the river is 144 (rows 25..32), x 416 where it is 128 (rows 33..49; the 128 cells x 25 rows 38..42 lie under the drawn face); the river and the waterfall (x 24..27 rows 47..53) stay out; bottom -160 (the mountain runs off the picture at the lower left, like the class B deep cliffs)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          28,
+          51,
+          46,
+          62,
+          -160
+        ],
+        "replace": true,
+        "why": "room 478 CLASS B CLIFF INTO THE DEEP (2026-11-28): the cliff below the door ledge runs off the picture (the waterfall columns x <= 27 stay); the void in front of the walkways = floor at -160 so the walkway's own vertical face reaches down to it (the water rule had painted it 8 below the walkway = the drawn cliff read as a gentle floor); remake/recipes/proxy_cliff_rooms.py zones"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          41,
+          47,
+          46,
+          50,
+          -160
+        ],
+        "replace": true,
+        "why": "room 478 CLASS B CLIFF INTO THE DEEP (2026-11-28): the cliff right of the door ledge runs off the picture; the void in front of the walkways = floor at -160 so the walkway's own vertical face reaches down to it (the water rule had painted it 8 below the walkway = the drawn cliff read as a gentle floor); remake/recipes/proxy_cliff_rooms.py zones"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          29,
+          51,
+          40,
+          51,
+          -160
+        ],
+        "replace": true,
+        "why": "room 478 CLASS B CLIFF INTO THE DEEP (2026-11-28): 2026-11-29 (user rec_20261128_2013: bright diagonal stripes on the cliff below the door ledge at night): the game's WALKABLE height-0 cells in front of the 16 ledge are drawn as the rock face (grid over the picture), the light lit them as floor strips; the void in front of the walkways = floor at -160 so the walkway's own vertical face reaches down to it (the water rule had painted it 8 below the walkway = the drawn cliff read as a gentle floor); remake/recipes/proxy_cliff_rooms.py zones"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          50,
+          40,
+          50,
+          -160
+        ],
+        "replace": true,
+        "why": "room 478 CLASS B CLIFF INTO THE DEEP (2026-11-28): the same 0 cells right of the door (row 50); the void in front of the walkways = floor at -160 so the walkway's own vertical face reaches down to it (the water rule had painted it 8 below the walkway = the drawn cliff read as a gentle floor); remake/recipes/proxy_cliff_rooms.py zones"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          38,
+          49,
+          40,
+          49,
+          -160
+        ],
+        "replace": true,
+        "why": "room 478 CLASS B CLIFF INTO THE DEEP (2026-11-28): the same 0 cells right of the door (row 49); the void in front of the walkways = floor at -160 so the walkway's own vertical face reaches down to it (the water rule had painted it 8 below the walkway = the drawn cliff read as a gentle floor); remake/recipes/proxy_cliff_rooms.py zones"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          40,
+          46,
+          40,
+          48
+        ],
+        "file": "proxies/cliffedge_478_0.obj",
+        "surface": true,
+        "why": "room 478 CLASS B cliff EDGE: the walkway cells along the cliff as real blocks from the zone floor -160 up to their walkway height (the cliff = their own vertical faces, following the walkway edge, user 2026-11-27; as a model its corners have no height-field seam); remake/recipes/proxy_cliff_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          37,
+          48,
+          39,
+          48
+        ],
+        "file": "proxies/cliffedge_478_1.obj",
+        "surface": true,
+        "why": "room 478 CLASS B cliff EDGE: the walkway cells along the cliff as real blocks from the zone floor -160 up to their walkway height (the cliff = their own vertical faces, following the walkway edge, user 2026-11-27; as a model its corners have no height-field seam); remake/recipes/proxy_cliff_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          35,
+          49,
+          37,
+          49
+        ],
+        "file": "proxies/cliffedge_478_2.obj",
+        "surface": true,
+        "why": "room 478 CLASS B cliff EDGE: the walkway cells along the cliff as real blocks from the zone floor -160 up to their walkway height (the cliff = their own vertical faces, following the walkway edge, user 2026-11-27; as a model its corners have no height-field seam); remake/recipes/proxy_cliff_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          29,
+          50,
+          35,
+          50
+        ],
+        "file": "proxies/cliffedge_478_3.obj",
+        "surface": true,
+        "why": "room 478 CLASS B cliff EDGE: the walkway cells along the cliff as real blocks from the zone floor -160 up to their walkway height (the cliff = their own vertical faces, following the walkway edge, user 2026-11-27; as a model its corners have no height-field seam); remake/recipes/proxy_cliff_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          28,
+          51,
+          28,
+          51
+        ],
+        "file": "proxies/cliffnotch_478_28_51.obj",
+        "surface": true,
+        "why": "room 478 CLASS B cliff NOTCH: the back half of the cell between two edge cells of a diagonal cliff edge, so the cliff below it is one diagonal plane (no saw-tooth of 1-cell faces = no hard light stripes); remake/recipes/proxy_cliff_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          36,
+          50,
+          36,
+          50
+        ],
+        "file": "proxies/cliffnotch_478_36_50.obj",
+        "surface": true,
+        "why": "room 478 CLASS B cliff NOTCH: the back half of the cell between two edge cells of a diagonal cliff edge, so the cliff below it is one diagonal plane (no saw-tooth of 1-cell faces = no hard light stripes); remake/recipes/proxy_cliff_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          38,
+          49,
+          38,
+          49
+        ],
+        "file": "proxies/cliffnotch_478_38_49.obj",
+        "surface": true,
+        "why": "room 478 CLASS B cliff NOTCH: the back half of the cell between two edge cells of a diagonal cliff edge, so the cliff below it is one diagonal plane (no saw-tooth of 1-cell faces = no hard light stripes); remake/recipes/proxy_cliff_rooms.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          41,
+          47,
+          41,
+          47
+        ],
+        "file": "proxies/cliffnotch_478_41_47.obj",
+        "surface": true,
+        "why": "room 478 CLASS B cliff NOTCH: the back half of the cell between two edge cells of a diagonal cliff edge, so the cliff below it is one diagonal plane (no saw-tooth of 1-cell faces = no hard light stripes); remake/recipes/proxy_cliff_rooms.py"
       }
     ],
     "592": [

@@ -46,7 +46,11 @@ SPECS = {465: dict(level=-32, note="cliff path above the river: walkways 80..144
              dict(kind="deep", level=-160, rect=(22, 59, 39, 66), outside=True, note="the front cliff below the meadow runs off the picture")]),
          478: dict(zones=[   # waterfall room with the cave door (2026-11-28): the ledge (28..40, 47..51, 0..48) in front of the door drops off the picture (faces 80..128 px to the picture edge); the light had water 0 there
              dict(kind="deep", level=-160, rect=(28, 51, 46, 62), outside=True, note="the cliff below the door ledge runs off the picture (the waterfall columns x <= 27 stay)"),
-             dict(kind="deep", level=-160, rect=(41, 47, 46, 50), outside=True, note="the cliff right of the door ledge runs off the picture")]),
+             dict(kind="deep", level=-160, rect=(41, 47, 46, 50), outside=True, note="the cliff right of the door ledge runs off the picture"),
+             dict(kind="deep", level=-160, rect=(29, 51, 40, 51), walk0=True, note="2026-11-29 (user rec_20261128_2013: bright diagonal stripes on the cliff below the door ledge at night): "
+                  "the game's WALKABLE height-0 cells in front of the 16 ledge are drawn as the rock face (grid over the picture), the light lit them as floor strips"),
+             dict(kind="deep", level=-160, rect=(36, 50, 40, 50), walk0=True, note="the same 0 cells right of the door (row 50)"),
+             dict(kind="deep", level=-160, rect=(38, 49, 40, 49), walk0=True, note="the same 0 cells right of the door (row 49)")]),
          505: dict(zones=[   # path descending along x in front of the rock wall (2026-11-28): the face below its +y edge runs to the picture edge; the light painted the void as water terraces 56..136
              dict(kind="deep", level=-160, rect=(28, 25, 47, 40), outside=True, note="the cliff below the descending path runs off the picture"),
              dict(kind="deep", level=-160, rect=(48, 28, 54, 40), outside=True, note="the cliff below the last steps (48..51, 26..27); the void behind the steps (rows 23..25) is drawn rock wall, not cliff: left out")]),
@@ -283,12 +287,12 @@ def build_zones(rom, room, zones, show_map=False, dry=False):
         x0, y0, x1, y1 = zn["rect"]
         for x in range(x0, x1 + 1):
             for y in range(y0, y1 + 1):
-                free = hm.get((x, y)) == (0, True) or ((zn["kind"] == "ledge" or zn.get("outside")) and (x, y) not in hm)   # a ledge may stand outside the game's height map (469: drawn beyond x 28)
+                free = hm.get((x, y)) == (0, True) or ((zn["kind"] == "ledge" or zn.get("outside")) and (x, y) not in hm) or (zn.get("walk0") and hm.get((x, y)) == (0, False))   # walk0 (2026-11-29, 478): WALKABLE height-0 cells the drawing shows as the cliff face   # a ledge may stand outside the game's height map (469: drawn beyond x 28)
                 if free and not skip((x, y)) and (x, y) not in level: level[(x, y)] = (zn["level"], zn["kind"])
     walkable = lambda c: c in hm and not hm[c][1]
     low = {}
     for c in hm:
-        if not walkable(c) or skip(c): continue
+        if not walkable(c) or skip(c) or c in level: continue   # (a walk0 zone cell is walkable in the game but part of the cliff: no edge block of its own)
         ls = [level[n][0] for n in ((c[0] + 1, c[1]), (c[0], c[1] + 1), (c[0] + 1, c[1] + 1)) if n in level]
         if ls and min(ls) < 16 * hm[c][0]: low[c] = min(ls)
     if show_map:
