@@ -158,6 +158,7 @@ static void lk_mh_count(int cx, int cy, int r, int q, PIXEL_OUT_T white) {   /* 
   for (y = -1; y <= 7; y++) for (x = -1; x <= wd; x++) lk_mh_put(x0 + x, y0 + y, 0x0A0814u, 215);
   if (two) { lk_mh_glyph(x0, y0, '0' + q / 10, white); lk_mh_glyph(x0 + 6, y0, '0' + q % 10, white); } else lk_mh_glyph(x0, y0, '0' + q, white);
 }
+int lk_lg_goldch(void);   /* LK_LGGOLD v1: tools/patch_lang.py (G, German T) */
 static void lk_mh_otext(int x, int y, const char *t, PIXEL_OUT_T white) {   /* small 5 x 7 font with a 1 px dark outline (gold, life numbers) */
   int n = (int)strlen(t), k, yy, xx;
   for (k = 0; k < n; k++) { int gi = lk_mh_gi(t[k]); for (yy = -1; yy <= 7; yy++) for (xx = -1; xx <= 5; xx++) { int on = 0, j2, i2;
@@ -196,7 +197,7 @@ static void lk_mh_begin(int w, int e) {
   /* bottom right: gold */
   bottom = lk_tall_keep(200) ? 224 : 185;
   { char gt[8]; int g = SW(0xFF120E) & 0xFFFF, n2, k2, gx, gy, yy, xx; if (g > 9999) g = 9999;   /* gold in the small 5 x 7 font with a dark outline (user: the bar's big digits looked too large) */
-    n2 = snprintf(gt, sizeof gt, "%dG", g); gw = n2 * 6 - 1; gh = 7; gx = w - 6 - gw; gy = bottom - 6 - gh; (void)k2; (void)yy; (void)xx;
+    n2 = snprintf(gt, sizeof gt, "%d%c", g, lk_lg_goldch());   /* LK_LGGOLD v1: G / T (German Taler, user 2026-11-29) */ gw = n2 * 6 - 1; gh = 7; gx = w - 6 - gw; gy = bottom - 6 - gh; (void)k2; (void)yy; (void)xx;
     lk_mh_otext(gx, gy, gt, white); }
   /* top right: the diamond, ONE disc per function at its default place (user 2026-10-30: the disc shows the button the function is bound to, e.g. 'R1', and follows the key configuration):
      left = MD A (sword, default pad X), bottom = none (the jump disc with the boots was dropped, user 2026-10-30), top = Quick 1 (pad Y), right = Quick 2 (pad B) or Button C while Quick Items is off */

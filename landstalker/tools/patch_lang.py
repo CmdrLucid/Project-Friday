@@ -291,6 +291,7 @@ int lk_names_get(void) {
 }
 static int lk_lg_exists(const char *p) { FILE *f = fopen(p, "rb"); if (f) { fclose(f); return 1; } return 0; }
 static int lk_vt_ja(void) { return lk_lg_on && !strcmp(lk_lg_codes[lk_lg_sel], "ja"); }   /* LK_JPMENU v1 */
+int lk_lg_goldch(void) { return (lk_lg_on && !strcmp(lk_lg_codes[lk_lg_sel], "de")) ? 'T' : 'G'; }   /* LK_LGGOLD v1 (user 2026-11-29): the Modern HUD gold letter in the language's word (de: Taler); patch_modernhud.py */
 static void lk_lg_apply(int i) {   /* switch the language now: 0 = English (original), others from <exe dir>/lang/<code>.bin */
     char path[600];
     lk_lg_gen++; lk_vt_on = 0;   /* LK_JPMENU v1: set again below for Japanese */
