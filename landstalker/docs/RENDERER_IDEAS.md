@@ -219,3 +219,9 @@ Prototype LANDSTALKER_LT_SUNSM=1 (room boxes into the shadow map, sun share from
 shadows (castle wall 632 frame 1000: the tower's shadow on the wall face missing; 60719 / 114568 px differ > 8 at frames 700 / 1000) -> 'all through shadow maps'
 is NOT the lever. Revised plan (user decision open): (a) view ray once per pixel (exact), (b) next sun step deferred to quiet frames (the block shows the current
 step until its next-step share arrives), (c) fewer filter taps (picture changes slightly). Expected together ~ -50 % GPU time per block.
+**Later the same evening: the real cause = tiny draws.** One 32 x 32 light block per draw leaves the GPU mostly idle (latency bound: 1 / 4 / 8 blocks of area per draw
+2.2 / 2.8 / 4.1 ms), which is also why leaving out half the work (view ray once, fewer taps) hardly changed the time. LK_GL5BATCH v1: up to 8 blocks per draw
++ LK_GL5MRT v1: the view ray once per pixel (2 render targets; a smaller second attachment shrinks the drawable area to it: planes 2..4 were empty in the first try).
+Bit-identical pictures (4 frames of rec_20261129_1043); 2.40 -> 1.49 ms per block, worst GPU block time in a frame 39.9 -> 17.6 ms, frames > 30 ms 46 -> 27.
+The room entry frames stay near the entry budget (LANDSTALKER_GL5_ENTRYMS 18 ms: more blocks fit, the room is complete sooner). Next candidates: the budget values
+with the cheaper blocks, the next sun step deferred, fewer filter taps (each now matters, the GPU is busier per draw).

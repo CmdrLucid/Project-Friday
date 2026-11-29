@@ -36,6 +36,10 @@ budget LANDSTALKER_GL5_CAP (18 visible without data, was 24) / _CAP2 (4 ring + s
 debug prints.  v5 CPU SAVING (user 2026-11-06 'CPU entlasten'): while GL5c runs the CPU computes NO light blocks (no prefetch jobs, no on-demand;
 lk_gl5_cpufr); the particles' floor (lk_am_surf) comes from the GPU blocks' room A / B planes read back through 2 pixel buffers one frame late (lk_gl_surfput, no stall;
 a GPU sun step swap is mirrored, lk_gl_surfswap); test aid LANDSTALKER_GL5_CPUKEEP=1 = the CPU keeps computing.  rec_20261106_1322: user CPU 41.3 s -> 30.2 s (-27 %%), pictures identical.
+LK_GL5BATCH v1 + LK_GL5MRT v1 (2026-11-29, SHADOW MAP REWORK analysis): one 32 x 32 block per draw left the GPU mostly idle (1 / 4 / 8 blocks of area per draw took 2.2 / 2.8 / 4.1 ms):
+up to 8 blocks side by side per draw (LANDSTALKER_GL5_BATCH=1 = one at a time; the shader takes its block from uBk[] by gl_FragCoord.x / 32), and the geometry pass writes both
+halves in one go through 2 render targets (the 32 x 64 pass ran the whole view ray in each half; LANDSTALKER_GL5_MRT=0 = old).  Pictures bit-identical; Mercator 2.40 -> 1.49 ms per block.
+Test aids LANDSTALKER_GL5_PROF (parts left out, timing) and LANDSTALKER_LT_SUNSM (sun from the shadow map alone: loses shadows, little gain).
 Needs the GPU filter path (patch_gpu.py, option GPU Filters On) and a window (the GL context): LANDSTALKER_HIDDEN=1 creates the window hidden (test aid).
 Needs patch_lights.py, patch_bootcol.py, patch_gpu.py before it.  Idempotent.  usage: patch_gpulight.py path/to/genrecomp"""
 import os, sys
@@ -715,7 +719,7 @@ void main() {
 
 SH5 = r'''
 uniform sampler2D roomA; uniform sampler2D roomB; uniform sampler2D btab; uniform sampler2D bli; uniform sampler2D wld;
-uniform vec4 uLP[96]; uniform vec4 uLC[96]; uniform vec4 uLF[96]; uniform float uSoftR; uniform float uProng; uniform vec2 uBlk; uniform float uSunR; uniform float uAor; uniform float uZref; uniform float uAok; uniform float uAotop; uniform vec2 uDv[16];
+uniform vec4 uLP[96]; uniform vec4 uLC[96]; uniform vec4 uLF[96]; uniform float uSoftR; uniform float uProng; uniform vec2 uBlk; uniform vec2 uBk[8]; uniform float uNB; vec2 gBlk; float gK;   /* LK_GL5BATCH v1: up to 8 blocks per draw side by side (32 px each); gBlk / gK = this fragment's block */ uniform float uSunR; uniform float uAor; uniform float uZref; uniform float uAok; uniform float uAotop; uniform vec2 uDv[16];
 uniform float uIfine; uniform float uObjB; uniform float uNslab; uniform float uPineT; uniform float uBushE;   /* v9 */
 uniform sampler2D wld2; uniform sampler2D fine; uniform sampler2D prx; uniform sampler2D bex; uniform float uSside; uniform float uZtop; uniform vec3 uSd; uniform float uKey; uniform float uKbw; uniform float uKpen; uniform float uNsh; uniform vec4 uSh[9]; uniform sampler2D fine2; uniform float uZmax; uniform float uZmin; uniform float uRayF;
 uniform float uProf; uniform sampler2D mdl; uniform vec4 uMo; uniform float uMdl; uniform vec4 uSmo; uniform vec2 uSmSl; uniform float uHand; uniform float uAoflt; uniform vec4 uSm; uniform vec3 uE1; uniform vec3 uE2; uniform vec4 uSm2; uniform vec3 uE12; uniform vec3 uE22;   /* + the next sun step's map (third part) */   /* + stage 2: the key light SHADOW MAP in the right half (uSm = s0, t0, texels per unit, on) */   /* LK_GLMODEL v1: model buffer (z * 8 + 32768 in r / g, octahedral normal in b / a), its room picture origin + size, on */
@@ -984,7 +988,7 @@ float keyShare(float U, float V, float face, float z) {   /* the key light share
 float trc(float v) { return v < 0.0 ? -floor(-v) : floor(v); }
 float cellT(float cx, float cy);   /* below */
 vec2 shafts(float U, float V, float face, float z) {   /* lk_lt_shblock: beam (glow along the view ray) and pool (lit floor inside the shaft, with the shaft's own shadows), quantised per shaft as the CPU */
-  float beam = 0.0, pool = 0.0, bx0 = uBlk.x * 32.0, by0 = uBlk.y * 32.0;
+  float beam = 0.0, pool = 0.0, bx0 = gBlk.x * 32.0, by0 = gBlk.y * 32.0;
   for (int k = 0; k < 3; k++) { if (float(k) >= uNsh) break;
     vec4 A = uSh[3 * k], Q = uSh[3 * k + 1]; vec3 d = uSh[3 * k + 2].xyz; float r = A.w, kk = Q.x, h = Q.y;
     float u0 = A.x - A.y + 1184.0, v0 = (A.x + A.y) * 0.5 - A.z, u1 = u0 + (d.x - d.y) * h, v1 = v0 + ((d.x + d.y) * 0.5 - d.z) * h, m = r * 2.0 + 8.0;
@@ -1132,10 +1136,10 @@ vec3 viewray(float U, float V, float layA) {   /* lk_lt_ray / lk_lt_rayf: (face,
     if (pcx != -999.0 && pin > 0.5 && inn < 0.5 && z >= ptop && cf == 0.0) { float ty = cellT(pcx, cy), tx = cellT(cx, pcy); cz = z; cf = cx == pcx ? 3.0 : cy == pcy ? 2.0 : (ty == -32768.0 && tx > -32768.0 ? 3.0 : 2.0); }
     pcx = cx; pcy = cy; ptop = top; pin = inn; }
   return cf > 0.0 ? vec3(cf, cz, rob) : vec3(0.0, 0.0, rob); }
-vec4 G(float x, float y) { return texture2D(geo, (vec2(x, y) + 0.5) / vec2(32.0, 64.0)); }
+vec4 G(float x, float y) { return texture2D(geo, (vec2(x + 32.0 * gK, y) + 0.5) / vec2(32.0 * uNB, 64.0)); }   /* LK_GL5BATCH v1 */
 vec4 termsP(float plane, float face, float z, float U, float V) {   /* flame terms 4 * plane .. 4 * plane + 3 of the block's light list */
   vec3 n = vec3(FNX(face), FNY(face), FNZ(face)), p = P(U, V, z);
-  float nl = B(texture2D(btab, (uBlk + 0.5) / vec2(76.0, 38.0)).b); vec4 I = texture2D(bli, (vec2(uBlk.x + 76.0 * plane, uBlk.y) + 0.5) / vec2(152.0, 38.0)), o = vec4(0.0);
+  float nl = B(texture2D(btab, (gBlk + 0.5) / vec2(76.0, 38.0)).b); vec4 I = texture2D(bli, (vec2(gBlk.x + 76.0 * plane, gBlk.y) + 0.5) / vec2(152.0, 38.0)), o = vec4(0.0);
   for (int c = 0; c < 4; c++) { if (plane * 4.0 + float(c) >= nl) break;
     int li = int(B(c == 0 ? I.r : c == 1 ? I.g : c == 2 ? I.b : I.a));
     gSoft = uSoftR > 0.5 && face > 19.5 && abs(n.x) < 0.97 && abs(n.y) < 0.97 && abs(n.z) < 0.97 ? 1.0 : 0.0;   /* LK_GLSOFTR v1 (user 2026-11-09 'ja'): ROUND model surfaces (model pixels, face 20 with the model normal gN, whose normal is not along an axis: lathes / hulls; boxes and table tops are axis-aligned) take the fire light
@@ -1150,20 +1154,24 @@ vec3 anchor(float ix, float iy, float face, float z) {   /* the 2 x 2 shortcut o
 float aoP(float ix, float iy, float face, float z) {
   if (face < 0.5 || uAor < 0.5) return 255.0;
   if (uMdl > 1.5 && uMdl < 2.5 && gMS > 0.5) return 7.0;   /* LK_GLMODEL v1 test aid (LANDSTALKER_GL5_MODELDBG=3): marks model side pixels */
-  vec3 a = anchor(ix, iy, face, z); vec3 p = P(uBlk.x * 32.0 + a.x, uBlk.y * 32.0 + a.y, a.z); return floor(aoval(p.x, p.y, a.z, face) * 255.0 + 0.5); }
+  vec3 a = anchor(ix, iy, face, z); vec3 p = P(gBlk.x * 32.0 + a.x, gBlk.y * 32.0 + a.y, a.z); return floor(aoval(p.x, p.y, a.z, face) * 255.0 + 0.5); }
 bool pb(float b) { return mod(floor(uProf / b), 2.0) > 0.5; }   /* test aid LANDSTALKER_GL5_PROF (bits: 1 terms, 2 AO, 4 sun, 8 shafts, 16 view ray, 32 model shadow map filter, 64 next sun step): parts left out, only to time them */
 float sunP(vec3 sd, float hs, float ix, float iy, float face, float z, float robj, float la) {   /* sun share (sun rooms) or key light share (key light rooms), as the block stores it */
-  float U = uBlk.x * 32.0 + ix, V = uBlk.y * 32.0 + iy;
+  float U = gBlk.x * 32.0 + ix, V = gBlk.y * 32.0 + iy;
   if (uSunR > 0.5) return face < 0.5 ? 0.0 : sunShare(sd, hs, U, V, face, z, robj, la);
-  if (uKey > 0.5) { if (face < 0.5) return 255.0; vec3 a = anchor(ix, iy, face, z); return keyShare(uBlk.x * 32.0 + a.x, uBlk.y * 32.0 + a.y, face, a.z); }
+  if (uKey > 0.5) { if (face < 0.5) return 255.0; vec3 a = anchor(ix, iy, face, z); return keyShare(gBlk.x * 32.0 + a.x, gBlk.y * 32.0 + a.y, face, a.z); }
   return 0.0; }
+uniform float uMrt;   /* LK_GL5MRT v1 */
 void main() {   /* uMode 0: GL5b geometry (32 x 64: rows 0..31 face / z lo / z hi / layer A, 32..63 robj lo / hi);
      1: compare planes (rows 0..31 terms 0..3, 32..63 terms 4..7, 64..95 AO, 96..127 sun / key share, 128..159 shaft beam / pool);
      2: GL5c packed planes for the room textures (0 roomT0, 1 roomT1, 2 roomA face / sun / sunn / ao, 3 roomB z lo / z hi / beam / pool, 4 roomK key light km) */
-  vec2 fc = floor(gl_FragCoord.xy); float ix = fc.x, plane = floor(fc.y / 32.0), iy = fc.y - 32.0 * plane, U = uBlk.x * 32.0 + ix, V = uBlk.y * 32.0 + iy;
-  if (uMode < 0.5 && pb(16.0)) { gl_FragColor = vec4(0.0); return; }
-  if (uMode < 0.5) { float la = B(texture2D(bex, (vec2(ix, iy) + 0.5) / 32.0).b); vec3 vr = viewray(U, V, la); float zz = vr.y < 0.0 ? vr.y + 65536.0 : vr.y, ro = vr.z < 0.0 ? vr.z + 65536.0 : vr.z;
-    gl_FragColor = plane < 0.5 ? vec4(vr.x, mod(zz, 256.0), floor(zz / 256.0), la) / 255.0 : vec4(mod(ro, 256.0), floor(ro / 256.0), gMH * gMB.x, gMH * gMB.y) / 255.0; return; }
+  vec2 fc = floor(gl_FragCoord.xy); gK = floor(fc.x / 32.0); gBlk = uBk[0]; for (int k = 1; k < 8; k++) if (float(k) == gK) gBlk = uBk[k];   /* LK_GL5BATCH v1 */
+  float ix = fc.x - 32.0 * gK, plane = floor(fc.y / 32.0), iy = fc.y - 32.0 * plane, U = gBlk.x * 32.0 + ix, V = gBlk.y * 32.0 + iy;
+  if (uMode < 0.5 && pb(16.0)) { gl_FragColor = vec4(0.0); if (uMrt > 0.5) gl_FragData[1] = vec4(0.0); return; }
+  if (uMode < 0.5) { float la = B(texture2D(bex, (vec2(ix + 32.0 * gK, iy) + 0.5) / vec2(32.0 * uNB, 32.0)).b); vec3 vr = viewray(U, V, la); float zz = vr.y < 0.0 ? vr.y + 65536.0 : vr.y, ro = vr.z < 0.0 ? vr.z + 65536.0 : vr.z;
+    vec4 c0 = vec4(vr.x, mod(zz, 256.0), floor(zz / 256.0), la) / 255.0, c1 = vec4(mod(ro, 256.0), floor(ro / 256.0), gMH * gMB.x, gMH * gMB.y) / 255.0;
+    if (uMrt > 0.5) { gl_FragColor = c0; gl_FragData[1] = c1; return; }   /* LK_GL5MRT v1: one view ray per pixel, both halves at once (2 render targets; was: the 32 x 64 pass ran the whole ray in each half) */
+    gl_FragColor = plane < 0.5 ? c0 : c1; return; }
   vec4 g0 = G(ix, iy), g1 = G(ix, iy + 32.0);
   if (B(g0.r) < 0.5 && iy > 0.5 && iy < 30.5) { vec4 gu = G(ix, iy - 1.0), gd2 = G(ix, iy + 1.0); if (B(gu.r) > 0.5 && B(gd2.r) > 0.5) { if (S16(B(gd2.g), B(gd2.b)) >= S16(B(gu.g), B(gu.b))) { g0 = gd2; g1 = G(ix, iy + 33.0); } else { g0 = gu; g1 = G(ix, iy + 31.0); } } }
   if (B(g0.r) < 0.5 && ix > 0.5 && ix < 30.5) { vec4 gl2 = G(ix - 1.0, iy), gr2 = G(ix + 1.0, iy); if (B(gl2.r) > 0.5 && B(gr2.r) > 0.5) { if (S16(B(gr2.g), B(gr2.b)) >= S16(B(gl2.g), B(gl2.b))) { g0 = gr2; g1 = G(ix + 1.0, iy + 32.0); } else { g0 = gl2; g1 = G(ix - 1.0, iy + 32.0); } } }   /* (left / right too: the block's top and bottom rows have no neighbour above / below) */   /* LK_RAYCORNER v1: a 1 px crack (no surface, a surface right above AND below: the ray slipped between two columns) takes the higher neighbour's hit; a real silhouette has a surface on one side only and stays */
@@ -1258,6 +1266,8 @@ int lk_gpu_lightok(void) { return lk_gpu_get() && lk_gpu_st >= 0 && lk_glt_st >=
    Every block the light pass uploads (CPU values) is also computed by this pass from the block's geometry (face / z, already on the GPU) and the world (lk_gl_world),
    read back and compared.  Console every 300 frames with compared blocks: 'gl5: blocks .. terms exact/off1/worse .. ao exact/off1/worse ..' + the first 16 differences. */
 extern unsigned lk_gl_world(uint32_t *w, uint32_t *w2, uint32_t *fn, uint32_t *px, uint32_t *f2, float *sc); extern void lk_gl_bextra(int bx, int by, uint32_t *o); extern int lk_gl_shafts(float *o); extern void lk_gl_wkey(unsigned *hard, unsigned *soft, float *dirs, int *sunn); extern void lk_gl_blist5(int bx, int by, uint32_t *a, uint32_t *b2, int *nl);
+static lkGLuint lk_g5_out1; static int lk_g5_mrt, lk_g5_wn = 1; static lkGLint lk_g5_umrt = -1;   /* LK_GL5MRT v1 */
+LKGL_FN(void, glDrawBuffers, (lkGLsizei, const lkGLenum *)); LKGL_FN(void, glReadBuffer, (lkGLenum)); LKGL_FN(void, glUniform2fv, (lkGLint, lkGLsizei, const lkGLfloat *));
 static int lk_g5_st; static lkGLuint lk_g5_prog, lk_g5_fbo, lk_g5_out, lk_g5_wt, lk_g5_w2, lk_g5_fn, lk_g5_px, lk_g5_bx2, lk_g5_f2, lk_g5_geo; static lkGLint lk_g5_u[64];
 LKGL_FN(void, glCopyTexSubImage2D, (lkGLenum, lkGLint, lkGLint, lkGLint, lkGLint, lkGLint, lkGLsizei, lkGLsizei)); LKGL_FN(void, glFinish, (void));
 LKGL_FN(void, glGenBuffers, (lkGLsizei, lkGLuint *)); LKGL_FN(void, glBindBuffer, (lkGLenum, lkGLuint)); LKGL_FN(void, glBufferData, (lkGLenum, long, const void *, lkGLenum)); LKGL_FN(void *, glMapBuffer, (lkGLenum, lkGLenum)); LKGL_FN(lkGLboolean, glUnmapBuffer, (lkGLenum));
@@ -1435,12 +1445,19 @@ static int lk_g5_init(void) {
   if (!ok) { lk_glGetProgramInfoLog(lk_g5_prog, sizeof log, 0, log); printf("gl5: link failed: %%s\n", log); return -1; }
   for (i = 0; lk_g5_un[i]; i++) lk_g5_u[i] = lk_glGetUniformLocation(lk_g5_prog, lk_g5_un[i]);
   lk_glGetIntegerv(0x8069, &t0);
-  lk_g5_out = lk_glt_tex(32, 224, 0x1908, 0x1908); lk_g5_f2 = lk_glt_tex(296, 296, 0x1908, 0x1908); lk_g5_wt = lk_glt_tex(74, 222, 0x1908, 0x1908); lk_g5_geo = lk_glt_tex(32, 64, 0x1908, 0x1908);
+    { const char *e = getenv("LANDSTALKER_GL5_BATCH"); lk_g5_wn = e ? atoi(e) : 8; if (lk_g5_wn < 1 || lk_g5_wn > 8) lk_g5_wn = 8; }   /* LK_GL5BATCH v1 (2026-11-29): blocks per draw (a single 32 x 32 block leaves the GPU mostly idle: 1 / 4 / 8 blocks of area took 2.2 / 2.8 / 4.1 ms); LANDSTALKER_GL5_BATCH=1 = one at a time (old) */
+  lk_g5_out = lk_glt_tex(32 * lk_g5_wn, 224, 0x1908, 0x1908); lk_g5_f2 = lk_glt_tex(296, 296, 0x1908, 0x1908); lk_g5_wt = lk_glt_tex(74, 222, 0x1908, 0x1908); lk_g5_geo = lk_glt_tex(32 * lk_g5_wn, 64, 0x1908, 0x1908);
   *(void **)&lk_glCopyTexSubImage2D = lk_gpu_fn("glCopyTexSubImage2D"); if (!lk_glCopyTexSubImage2D) { printf("gl5: glCopyTexSubImage2D missing\n"); return -1; } *(void **)&lk_glFinish = lk_gpu_fn("glFinish"); lk_g5_w2 = lk_glt_tex(74, 222, 0x1908, 0x1908); lk_g5_fn = lk_glt_tex(296, 1480, 0x1908, 0x1908);
-  lk_g5_px = lk_glt_tex(26, 255, 0x1908, 0x1908); lk_g5_bx2 = lk_glt_tex(32, 32, 0x1908, 0x1908);
+  lk_g5_px = lk_glt_tex(26, 255, 0x1908, 0x1908); lk_g5_bx2 = lk_glt_tex(32 * lk_g5_wn, 32, 0x1908, 0x1908);
   lk_glBindTexture(0x0DE1, (lkGLuint)t0);
   lk_glGetIntegerv(0x8CA6, &fb0); lk_glGenFramebuffers(1, &lk_g5_fbo); lk_glBindFramebuffer(0x8D40, lk_g5_fbo); lk_glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, lk_g5_out, 0);
-  st = lk_glCheckFramebufferStatus(0x8D40); lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0); if (st != 0x8CD5) { printf("gl5: framebuffer incomplete %%04X\n", (unsigned)st); return -1; }
+  st = lk_glCheckFramebufferStatus(0x8D40); if (st != 0x8CD5) { lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0); printf("gl5: framebuffer incomplete %%04X\n", (unsigned)st); return -1; }
+  {   /* LK_GL5MRT v1: a second render target for the geometry pass (one view ray per pixel); LANDSTALKER_GL5_MRT=0 or a driver without it = the old two-half pass */
+    const char *e = getenv("LANDSTALKER_GL5_MRT"); *(void **)&lk_glDrawBuffers = lk_gpu_fn("glDrawBuffers"); *(void **)&lk_glUniform2fv = lk_gpu_fn("glUniform2fv"); if (!lk_glUniform2fv) { printf("gl5: glUniform2fv missing\n"); return -1; } *(void **)&lk_glReadBuffer = lk_gpu_fn("glReadBuffer");
+    if (!(e && *e == '0') && lk_glDrawBuffers && lk_glReadBuffer) { lkGLint t1 = 0; lk_glGetIntegerv(0x8069, &t1); lk_g5_out1 = lk_glt_tex(32 * lk_g5_wn, 224, 0x1908, 0x1908);   /* as big as lk_g5_out: a framebuffer only renders into the area ALL its attachments cover (a 32 x 32 one left the packed planes 2..4 empty) */ lk_glBindTexture(0x0DE1, (lkGLuint)t1);
+      lk_glFramebufferTexture2D(0x8D40, 0x8CE1, 0x0DE1, lk_g5_out1, 0); if (lk_glCheckFramebufferStatus(0x8D40) == 0x8CD5) lk_g5_mrt = 1; else lk_glFramebufferTexture2D(0x8D40, 0x8CE1, 0x0DE1, 0, 0); }
+    lk_g5_umrt = lk_glGetUniformLocation(lk_g5_prog, "uMrt"); printf("gl5: geometry pass %%s\n", lk_g5_mrt ? "one view ray per pixel (2 render targets)" : "two halves (old way)"); }
+  lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0);
   lk_gm_st = lk_gm_init();
   printf("gl5: GPU light block pass ready\n"); return 1; }
 static float lk_g5_sc[32];
@@ -1589,23 +1606,32 @@ static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const fl
   lk_glActiveTexture(0x84C9); lk_glTexSubImage2D(0x0DE1, 0, 0, 0, 76, 38, 0x1908, 0x1401, bl0); lk_glTexSubImage2D(0x0DE1, 0, 76, 0, 76, 38, 0x1908, 0x1401, bl1);
   lk_glGetIntegerv(0x8CA6, &fb0); lk_glBindFramebuffer(0x8D40, lk_g5_fbo);
   lk_glEnableClientState(0x8074); lk_glVertexPointer(2, 0x1406, 0, quad);
-  for (j = 0; j < n; j++) { static const int pt[5] = { 5, 6, 3, 7, 8 }; int k; bx = lx[j]; by = ly[j];
-    lk_gl_bextra(bx, by, ex); lk_glActiveTexture(0x84C6); lk_glBindTexture(0x0DE1, lk_g5_bx2); lk_glTexSubImage2D(0x0DE1, 0, 0, 0, 32, 32, 0x1908, 0x1401, ex);
-    lk_glUniform2f(lk_g5_u[7], (float)bx, (float)by);
+  { static lkGLint ubk = -2, unb = -1; if (ubk == -2) { ubk = lk_glGetUniformLocation(lk_g5_prog, "uBk"); unb = lk_glGetUniformLocation(lk_g5_prog, "uNB"); } lk_glUniform1f(unb, (float)lk_g5_wn);
+  for (j = 0; j < n; j += lk_g5_wn) { static const int pt[5] = { 5, 6, 3, 7, 8 }; int k, k2, m = n - j < lk_g5_wn ? n - j : lk_g5_wn; float bk[16];   /* LK_GL5BATCH v1: m blocks side by side in one draw */
+    lk_glActiveTexture(0x84C6); lk_glBindTexture(0x0DE1, lk_g5_bx2);
+    for (k2 = 0; k2 < 8; k2++) { int q2 = k2 < m ? j + k2 : j; bk[2 * k2] = (float)lx[q2]; bk[2 * k2 + 1] = (float)ly[q2];
+      if (k2 < m) { lk_gl_bextra(lx[q2], ly[q2], ex); lk_glTexSubImage2D(0x0DE1, 0, 32 * k2, 0, 32, 32, 0x1908, 0x1401, ex); } }
+    lk_glUniform2fv(ubk, 8, bk); lk_glUniform2f(lk_g5_u[7], bk[0], bk[1]);
     { static int pf = -2; static lkGLint pl = -1; if (pf == -2) { const char *e = getenv("LANDSTALKER_GL5_PROF"); pf = e ? atoi(e) : 0; pl = lk_glGetUniformLocation(lk_g5_prog, "uProf"); } if (pl >= 0) lk_glUniform1f(pl, (float)pf); }   /* test aid: parts left out (timing) */
-    lk_glUniform1f(lk_g5_u[29], 0.0f); lk_glViewport(0, 0, 32, 64); lk_glDrawArrays(0x0005, 0, 4);
-    lk_glActiveTexture(0x84CA); lk_glBindTexture(0x0DE1, lk_g5_geo); lk_glCopyTexSubImage2D(0x0DE1, 0, 0, 0, 0, 0, 32, 64);
-    lk_glUniform1f(lk_g5_u[29], 2.0f); lk_glViewport(0, 0, 32, 160); lk_glDrawArrays(0x0005, 0, 4);
-    lk_glActiveTexture(0x84CC); for (k = 0; k < 5; k++) { lk_glBindTexture(0x0DE1, lk_glt_t[pt[k]]); lk_glCopyTexSubImage2D(0x0DE1, 0, bx * 32, by * 32, 0, 32 * k, 32, 32); }
-    if (lk_gm_dbg >= 2) { static uint32_t gq[32 * 64], pq[32 * 160]; int i2; lk_glPixelStorei(0x0D05, 4); lk_glReadPixels(0, 0, 32, 160, 0x1908, 0x1401, pq);   /* LK_GLMODEL v1 test aid: per model pixel (every 2nd) face / z / normal / AO / key share */
+    lk_glUniform1f(lk_g5_u[29], 0.0f);
+    if (lk_g5_mrt) { static const lkGLenum b2[2] = { 0x8CE0, 0x8CE1 }; lk_glDrawBuffers(2, b2); lk_glUniform1f(lk_g5_umrt, 1.0f); lk_glViewport(0, 0, 32 * m, 32); lk_glDrawArrays(0x0005, 0, 4);   /* LK_GL5MRT v1 */
+      lk_glDrawBuffers(1, b2); lk_glUniform1f(lk_g5_umrt, 0.0f); lk_glActiveTexture(0x84CA); lk_glBindTexture(0x0DE1, lk_g5_geo);
+      lk_glCopyTexSubImage2D(0x0DE1, 0, 0, 0, 0, 0, 32 * m, 32); lk_glReadBuffer(0x8CE1); lk_glCopyTexSubImage2D(0x0DE1, 0, 0, 32, 0, 0, 32 * m, 32); lk_glReadBuffer(0x8CE0); }
+    else { lk_glViewport(0, 0, 32 * m, 64); lk_glDrawArrays(0x0005, 0, 4);
+      lk_glActiveTexture(0x84CA); lk_glBindTexture(0x0DE1, lk_g5_geo); lk_glCopyTexSubImage2D(0x0DE1, 0, 0, 0, 0, 0, 32 * m, 64); }
+    lk_glUniform1f(lk_g5_u[29], 2.0f); lk_glViewport(0, 0, 32 * m, 160); lk_glDrawArrays(0x0005, 0, 4);
+    lk_glActiveTexture(0x84CC);
+    for (k2 = 0; k2 < m; k2++) { bx = lx[j + k2]; by = ly[j + k2];
+    for (k = 0; k < 5; k++) { lk_glBindTexture(0x0DE1, lk_glt_t[pt[k]]); lk_glCopyTexSubImage2D(0x0DE1, 0, bx * 32, by * 32, 32 * k2, 32 * k, 32, 32); }
+    if (lk_gm_dbg >= 2) { static uint32_t gq[32 * 64], pq[32 * 160]; int i2; lk_glPixelStorei(0x0D05, 4); lk_glReadPixels(32 * k2, 0, 32, 160, 0x1908, 0x1401, pq);   /* LK_GLMODEL v1 test aid: per model pixel (every 2nd) face / z / normal / AO / key share */
       lk_glActiveTexture(0x84CA); { lkGLint fbx = 0; lk_glGetIntegerv(0x8CA6, &fbx); } lk_glActiveTexture(0x84CC);
       static int all = -1; if (all < 0) { const char *e = getenv("LANDSTALKER_GL5_MODELDBGALL"); all = e && atoi(e); }   /* LK_GLROOM v1 test aid: =1 every pixel (default every 2nd in U and V) */
       for (i2 = 0; i2 < 1024; i2 += all ? 1 : 2) { int ix2 = i2 & 31, iy2 = i2 >> 5; uint32_t A = pq[(64 + iy2) * 32 + ix2], K = pq[(128 + iy2) * 32 + ix2], Bq = pq[(96 + iy2) * 32 + ix2];
         (void)gq; if ((iy2 & 1) && !all) continue;
         printf("gm: U %%d V %%d face %%u key %%u ao %%u z %%d km %%u\n", bx * 32 + ix2, by * 32 + iy2, A & 255, (A >> 8) & 255, A >> 24, (int)(int16_t)(Bq & 0xFFFF), K & 255); } }
     if (lk_g5_pbst > 0 && lk_g5_pbn[lk_g5_pbi] < 96) { int q = lk_g5_pbn[lk_g5_pbi]++; lk_g5_pbx[lk_g5_pbi][q] = bx; lk_g5_pby[lk_g5_pbi][q] = by; lk_g5_pbsg[lk_g5_pbi] = lk_g5_sc[17] > 0.5f;
-      lk_glBindBuffer(0x88EB, lk_g5_pbo[lk_g5_pbi]); lk_glPixelStorei(0x0D02, 0); lk_glPixelStorei(0x0D05, 4); lk_glReadPixels(0, 64, 32, 64, 0x1908, 0x1401, (void *)(intptr_t)(q * 32 * 64 * 4)); lk_glBindBuffer(0x88EB, 0); }   /* room A + room B planes */
-    lk_g5_bk[by][bx] = lk_g5_sk; }
+      lk_glBindBuffer(0x88EB, lk_g5_pbo[lk_g5_pbi]); lk_glPixelStorei(0x0D02, 0); lk_glPixelStorei(0x0D05, 4); lk_glReadPixels(32 * k2, 64, 32, 64, 0x1908, 0x1401, (void *)(intptr_t)(q * 32 * 64 * 4)); lk_glBindBuffer(0x88EB, 0); }   /* room A + room B planes */
+    lk_g5_bk[by][bx] = lk_g5_sk; } } }
   lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0); lk_glActiveTexture(0x84C0);
   if (lk_g5_pbst > 0 && lk_g5_pbn[lk_g5_pbi]) lk_g5_pbi ^= 1;   /* next frame drains it */
   if (lk_g5_qst == 1) { lk_glEndQuery(0x88BF); lk_g5_qp[lk_g5_qi] = 1; lk_g5_qi ^= 1; } else if (lk_g5_qst == 2) lk_g5_qst = 1;
@@ -1854,6 +1880,7 @@ static int lk_glt_pass(int real) {   /* inside lk_gpu_present after SDL's state 
 
 ''' % VER
     MODULE = MODULE.replace("@SHADERB@", "\n".join('"%s\\n"' % l.replace("\\", "\\\\").replace('"', '\\"') for l in SHB.strip("\n").split("\n")))
+    SH5 = SH5.replace("gl_FragColor", "gl_FragData[0]")   # LK_GL5MRT v1: the shader writes 2 render targets in the geometry pass (GLSL: gl_FragColor and gl_FragData must not be mixed)
     MODULE = MODULE.replace("@SHADER5@", "\n".join('"%s\\n"' % l.replace("\\", "\\\\").replace('"', '\\"') for l in SH5.strip("\n").split("\n")))
     MODULE = MODULE.replace("@SHADER@", "\n".join('"%s\\n"' % l.replace("\\", "\\\\").replace('"', '\\"') for l in SHADER.strip("\n").split("\n")))
     a = "static long lk_gpu_frames;\n"
