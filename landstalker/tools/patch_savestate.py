@@ -16,11 +16,14 @@ renderer's room caches reset (lk_o_qstate_reset), then the game's FadeInFromDark
 swapped for that one and put back afterwards) = like a room change. Refused (-> old load) when the
 call stack of the recompiled code is not the one of the save (depth, shadow stack, 68K stack pointer): the C side cannot jump into other frames.
 LANDSTALKER_QSTATE=0 = old quick save only.  LANDSTALKER_QS_DEBUG=1 prints what happened.
-A new game in a file slot deletes its state file (like lk_qs_wipe).
+A new game in a file slot deletes its state files (like lk_qs_wipe).
+v2 (2026-11-29, user: 'Save State', 4 fixed slots with a picker = tools/patch_statepick.py): 4 states per file slot ('<save>.qs<f>' = slot 1, '<save>.qs<f>-2' ..
+'-4'), the slot of a request in lk_qst_slot_req, a preview picture appended to the file ('LKTHUMB1' w h RGB, lk_qst_thumb), lk_qst_peek for the picker,
+messages 'STATE n SAVED / LOADED / EMPTY', 'CANNOT LOAD STATE n' (an empty or unusable slot no longer falls back to the old SRAM quick load).
 Needs patch_quicksave.py, patch_qsrec.py, patch_chips.py, patch_vdpport.py before it.  Idempotent.  usage: patch_savestate.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_QSTATE v1"
+VER = "LK_QSTATE v2"
 core = os.path.join(root, "ext/Genesis-Plus-GX/core")
 
 def append(path, code):
@@ -138,6 +141,9 @@ if VER not in s:
     s = s.replace("static void lk_h_gloop(void) {\n", "int lk_qst_retry(int req);\nstatic void lk_h_gloop(void) {\n", 1)
     old_wipe = "void lk_qs_wipe(int fs) { uint32_t i;"
     assert s.count(old_wipe) == 1
+    old_say = 'lk_snd(LK_SND_SELECT); lk_osd_say("QUICKSAVE");'
+    assert s.count(old_say) == 1, "func_table.c: quick save message layout changed"
+    s = s.replace(old_say, 'lk_snd(LK_SND_SELECT); { extern void lk_qst_saved_say(void); lk_qst_saved_say(); }', 1)
     s = s.replace(old_wipe, "extern void lk_qst_wipe(int fs);   /* LK_QSTATE v1 */\nvoid lk_qs_wipe(int fs) { uint32_t i; lk_qst_wipe(fs);", 1)
     s = s.rstrip("\n") + "\n\n" + r'''
 /* ---- LK_QSTATE v1: quick save as a real save state (tools/patch_savestate.py) ---- */
@@ -154,16 +160,25 @@ static int lk_qst_on(void) { const char *e = getenv("LANDSTALKER_QSTATE"); retur
 static int lk_qst_dbg(void) { return getenv("LANDSTALKER_QS_DEBUG") != NULL; }
 int lk_qst_retry(int req) { static int pend, tries; if (req) { pend = req; if (++tries > 8) { pend = 0; tries = 0; } return 0; } req = pend; pend = 0; if (!req) tries = 0; return req; }
 static uint32_t lk_qst_romsum(void) { uint32_t h = 2166136261u, a; for (a = 0x100; a < 0x200; a++) h = (h ^ bus_read8(a)) * 16777619u; return h; }   /* ROM header: version / region */
-static int lk_qst_path(int fs, char *out, size_t n) {
-    const char *d = getenv("LANDSTALKER_QSTATE_DIR"), *srm = lk_sram_file();
-    if (d && *d) { snprintf(out, n, "%s/landstalker.qs%d", d, fs & 3); return 1; }
-    if (!srm || !*srm) return 0;
-    snprintf(out, n, "%s", srm);
-    { char *dot = strrchr(out, '.'), *sl = strrchr(out, '/'), *bs = strrchr(out, '\\'); if (bs && (!sl || bs > sl)) sl = bs; if (dot && (!sl || dot > sl)) *dot = 0; }
-    { size_t l = strlen(out); snprintf(out + l, n > l ? n - l : 0, ".qs%d", fs & 3); }
+/* LK_QSTATE v2: 4 state slots per file slot (user 2026-11-29): slot 0 = '<save>.qs<f>' (the v1 name), slot 1..3 = '<save>.qs<f>-2' .. '-4' */
+int lk_qst_slot, lk_qst_slot_req;   /* slot of the running save / load; the request's slot (set by the picker / the replay before posting) */
+static int lk_qst_path(int fs, int slot, char *out, size_t n) {
+    const char *d = getenv("LANDSTALKER_QSTATE_DIR"), *srm = lk_sram_file(); size_t l;
+    if (d && *d) snprintf(out, n, "%s/landstalker", d);
+    else { if (!srm || !*srm) return 0; snprintf(out, n, "%s", srm);
+        { char *dot = strrchr(out, '.'), *sl = strrchr(out, '/'), *bs = strrchr(out, '\\'); if (bs && (!sl || bs > sl)) sl = bs; if (dot && (!sl || dot > sl)) *dot = 0; } }
+    l = strlen(out);
+    if (slot & 3) snprintf(out + l, n > l ? n - l : 0, ".qs%d-%d", fs & 3, (slot & 3) + 1); else snprintf(out + l, n > l ? n - l : 0, ".qs%d", fs & 3);
     return 1;
 }
-void lk_qst_wipe(int fs) { char pth[1100]; if (lk_qst_path(fs, pth, sizeof pth)) remove(pth); }
+void lk_qst_wipe(int fs) { char pth[1100]; int k; for (k = 0; k < 4; k++) if (lk_qst_path(fs, k, pth, sizeof pth)) remove(pth); }
+/* preview picture of the next save (the picker / the short press take it from the shown frame); appended to the state: 'LKTHUMB1' i32 w i32 h, w * h RGB */
+#define LKQST_TW 128
+#define LKQST_TH 96
+uint8_t lk_qst_thumb[LKQST_TW * LKQST_TH * 3]; int lk_qst_thumb_w, lk_qst_thumb_h;
+static int lk_qst_said = -1;
+static void lk_qst_say(const char *fmt, int slot) { char b[96]; extern const char *lk_lang_trw(const char *en); snprintf(b, sizeof b, lk_lang_trw(fmt), slot + 1); lk_osd_say(b); }
+void lk_qst_saved_say(void) { if (lk_qst_said >= 0) lk_qst_say("STATE %d SAVED", lk_qst_said); else lk_osd_say("QUICKSAVE"); lk_qst_said = -1; }
 static void lk_qst_fill_hdr(lkqst_hdr_t *h, int fs) {
     int i; memset(h, 0, sizeof *h); memcpy(h->magic, "LKQSTATE", 8); h->ver = 1; h->rom_sum = lk_qst_romsum(); h->fs = fs & 3; h->depth = s_call_depth; h->a7 = g_m68k.a[7];
     for (i = 0; i < s_call_depth && i < LKQST_DEPTH; i++) { h->stk[i] = s_stack[i]; h->exp[i] = s_expect[i]; }
@@ -172,7 +187,8 @@ static void lk_qst_fill_hdr(lkqst_hdr_t *h, int fs) {
 /* returns 1 saved, 0 not saved (off / no file name / write error: the old quick save still runs), -1 busy (DMA running, try at the next pass) */
 int lk_qst_save(int fs) {
     lkqst_hdr_t h; char pth[1100], tmp[1110]; uint8_t *buf; size_t tot; FILE *f; int ok;
-    if (!lk_qst_on() || !lk_qst_path(fs, pth, sizeof pth)) return 0;
+    lk_qst_said = -1; lk_qst_slot = lk_qst_slot_req & 3;
+    if (!lk_qst_on() || !lk_qst_path(fs, lk_qst_slot, pth, sizeof pth)) return 0;
     if (s_call_depth > LKQST_DEPTH) return 0;
     lk_qst_fill_hdr(&h, fs);
     tot = sizeof h + 0x10000 + (size_t)h.sz_cpu + (size_t)h.sz_vdp + (size_t)h.sz_snd + (size_t)h.sz_z80;
@@ -182,17 +198,34 @@ int lk_qst_save(int fs) {
       lk_qst_snd(q, 0); q += h.sz_snd; lk_qst_z80(q, 0); }
     memcpy(buf, &h, sizeof h);
     snprintf(tmp, sizeof tmp, "%s.tmp", pth);
-    f = fopen(tmp, "wb"); ok = f && fwrite(buf, 1, tot, f) == tot; if (f) ok = (fclose(f) == 0) && ok;
+    f = fopen(tmp, "wb"); ok = f && fwrite(buf, 1, tot, f) == tot;
+    if (ok && lk_qst_thumb_w > 0 && lk_qst_thumb_h > 0) { int32_t tw = lk_qst_thumb_w, th = lk_qst_thumb_h; ok = fwrite("LKTHUMB1", 1, 8, f) == 8 && fwrite(&tw, 4, 1, f) == 1 && fwrite(&th, 4, 1, f) == 1 && fwrite(lk_qst_thumb, 1, (size_t)tw * (size_t)th * 3u, f) == (size_t)tw * (size_t)th * 3u; }
+    if (f) ok = (fclose(f) == 0) && ok;
     free(buf);
     if (ok) { remove(pth); ok = rename(tmp, pth) == 0; } else remove(tmp);
-    if (lk_qst_dbg()) fprintf(stderr, "qstate: frame %ld file slot %d: %s %s (%zu bytes, call depth %d, sp $%06X)\n", platform_frame_number(), fs & 3, ok ? "saved to" : "COULD NOT WRITE", pth, tot, s_call_depth, g_m68k.a[7] & 0xFFFFFF);
+    if (ok) lk_qst_said = lk_qst_slot;
+    if (lk_qst_dbg()) fprintf(stderr, "qstate: frame %ld file slot %d state %d: %s %s (%zu bytes, call depth %d, sp $%06X)\n", platform_frame_number(), fs & 3, lk_qst_slot + 1, ok ? "saved to" : "COULD NOT WRITE", pth, tot, s_call_depth, g_m68k.a[7] & 0xFFFFFF);
     return ok ? 1 : 0;
 }
-/* returns 1 = the state was loaded (the caller goes on with the GameLoop pass), 0 = none / not usable (the old quick load decides) */
+/* for the picker: 0 = no file, 1 = a state of this ROM / build (rgb / w / h = its picture, w = 0: none), -1 = a file that cannot be loaded */
+int lk_qst_peek(int fs, int slot, uint8_t *rgb, int *w, int *h) {
+    lkqst_hdr_t hd; char pth[1100]; FILE *f; long sz; size_t tot; int r = 1; *w = *h = 0;
+    if (!lk_qst_path(fs, slot, pth, sizeof pth)) return 0;
+    f = fopen(pth, "rb"); if (!f) return 0;
+    fseek(f, 0, SEEK_END); sz = ftell(f); fseek(f, 0, SEEK_SET);
+    if (sz < (long)sizeof hd || fread(&hd, 1, sizeof hd, f) != sizeof hd || memcmp(hd.magic, "LKQSTATE", 8) || hd.ver != 1 || hd.rom_sum != lk_qst_romsum() || hd.sz_cpu != (int32_t)sizeof(M68kContext) || hd.sz_vdp != lk_qst_vdp(NULL, 0) || hd.sz_snd != lk_qst_snd(NULL, 0) || hd.sz_z80 != lk_qst_z80(NULL, 0)) r = -1;
+    tot = sizeof hd + 0x10000 + (size_t)hd.sz_cpu + (size_t)hd.sz_vdp + (size_t)hd.sz_snd + (size_t)hd.sz_z80;
+    if (r == 1 && (size_t)sz > tot + 16) { char tag[8]; int32_t tw = 0, th = 0; fseek(f, (long)tot, SEEK_SET);
+        if (fread(tag, 1, 8, f) == 8 && !memcmp(tag, "LKTHUMB1", 8) && fread(&tw, 4, 1, f) == 1 && fread(&th, 4, 1, f) == 1 && tw > 0 && th > 0 && tw <= LKQST_TW && th <= LKQST_TH && fread(rgb, 1, (size_t)tw * (size_t)th * 3u, f) == (size_t)tw * (size_t)th * 3u) { *w = tw; *h = th; } }
+    fclose(f);
+    return r;
+}
+/* returns 1 = the state was loaded (the caller goes on with the GameLoop pass), -1 = empty slot / not loadable (said on screen), 0 = off (the old quick load decides) */
 int lk_qst_load(int fs) {
     lkqst_hdr_t h, c; char pth[1100]; FILE *f; uint8_t *buf; size_t tot; long sz; const char *why = NULL; int i;
-    if (!lk_qst_on() || !lk_qst_path(fs, pth, sizeof pth)) return 0;
-    f = fopen(pth, "rb"); if (!f) { if (lk_qst_dbg()) fprintf(stderr, "qstate: no state file %s\n", pth); return 0; }
+    lk_qst_slot = lk_qst_slot_req & 3;
+    if (!lk_qst_on() || !lk_qst_path(fs, lk_qst_slot, pth, sizeof pth)) return 0;
+    f = fopen(pth, "rb"); if (!f) { if (lk_qst_dbg()) fprintf(stderr, "qstate: no state file %s\n", pth); lk_snd(LK_SND_MOVE); lk_qst_say("STATE %d EMPTY", lk_qst_slot); return -1; }
     fseek(f, 0, SEEK_END); sz = ftell(f); fseek(f, 0, SEEK_SET);
     if (sz < (long)sizeof h || fread(&h, 1, sizeof h, f) != sizeof h) { fclose(f); why = "file too short"; goto refuse; }
     lk_qst_fill_hdr(&c, fs);
@@ -202,12 +235,14 @@ int lk_qst_load(int fs) {
     else if (h.depth != c.depth || h.a7 != c.a7) why = "call stack differs (depth / stack pointer)";
     else for (i = 0; i < h.depth && i < LKQST_DEPTH; i++) if (h.stk[i] != c.stk[i] || h.exp[i] != c.exp[i]) { why = "call stack differs"; break; }
     tot = (size_t)h.sz_cpu + 0x10000 + (size_t)h.sz_vdp + (size_t)h.sz_snd + (size_t)h.sz_z80;
-    if (!why && (size_t)sz != sizeof h + tot) why = "file size wrong";
+    if (!why && (size_t)sz != sizeof h + tot) { char tag[8] = { 0 }; int32_t tw = 0, th = 0; fseek(f, (long)(sizeof h + tot), SEEK_SET);   /* + the picture */
+        if (fread(tag, 1, 8, f) != 8 || memcmp(tag, "LKTHUMB1", 8) || fread(&tw, 4, 1, f) != 1 || fread(&th, 4, 1, f) != 1 || tw <= 0 || th <= 0 || (size_t)sz != sizeof h + tot + 16u + (size_t)tw * (size_t)th * 3u) why = "file size wrong";
+        fseek(f, (long)sizeof h, SEEK_SET); }
     if (why) { fclose(f); goto refuse; }
     buf = (uint8_t *)malloc(tot); if (!buf) { fclose(f); return 0; }
     if (fread(buf, 1, tot, f) != tot) { fclose(f); free(buf); why = "read error"; goto refuse; }
     fclose(f);
-    lk_osd_say("QUICKLOAD");
+    lk_qst_say("STATE %d LOADED", lk_qst_slot);
     lk_gaia_cancel();
     { M68kContext sv = g_m68k; lk_call(0x0009A8u); g_m68k = sv; }   /* FadeToBlack: the current picture goes dark (frames run) */
     {   /* the whole machine back (timing stays) */
@@ -235,11 +270,12 @@ int lk_qst_load(int fs) {
         for (i = 0; i < 3; i++) bus_write16(0xFF0F50u + 2u * (uint32_t)i, dk[i]);
         if (bus_read16(0xFF0FC4u) != hl) { bus_write16(0xFF0FC4u, hl); if ((hl & 0xFF00u) == 0x8A00u) bus_write16(0xC00004u, hl); }
     }
-    if (lk_qst_dbg()) fprintf(stderr, "qstate: frame %ld file slot %d: loaded %s (saved at frame %lld)\n", platform_frame_number(), fs & 3, pth, h.frame);
+    if (lk_qst_dbg()) fprintf(stderr, "qstate: frame %ld file slot %d state %d: loaded %s (saved at frame %lld)\n", platform_frame_number(), fs & 3, lk_qst_slot + 1, pth, h.frame);
     return 1;
 refuse:
-    if (lk_qst_dbg()) fprintf(stderr, "qstate: frame %ld: state %s not used: %s -> old quick load\n", platform_frame_number(), pth, why);
-    return 0;
+    if (lk_qst_dbg()) fprintf(stderr, "qstate: frame %ld: state %s not used: %s\n", platform_frame_number(), pth, why);
+    lk_snd(LK_SND_MOVE); lk_qst_say("CANNOT LOAD STATE %d", lk_qst_slot);
+    return -1;
 }
 '''
     open(p, "w").write(s)

@@ -295,6 +295,8 @@ python3 tools/patch_boot.py .deps/genrecomp
 python3 tools/patch_chipline.py .deps/genrecomp
 # Quick save as a real SAVE STATE (whole machine at a GameLoop pass start, own file per file slot; LANDSTALKER_QSTATE=0 = old quick save only; tools/patch_savestate.py; needs quicksave / qsrec / chips / vdpport)
 python3 tools/patch_savestate.py .deps/genrecomp
+# Save State picker: hold the Save / Load State button = 4 boxes with pictures in a cross (like Quick Equip), the game stands still, A = save / load (tools/patch_statepick.py; needs savestate / qsrec / keys / equip / display / osdwide)
+python3 tools/patch_statepick.py .deps/genrecomp
 
 # Expand seeds that land in a bra.w jump table into the whole table
 python3 tools/expand_seeds.py "$ROM" recomp.json

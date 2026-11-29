@@ -66,7 +66,7 @@ static void lk_hf_draw(const char *t, int x, int y, int px) {   /* in the curren
     s = rep(s, "static char lk_osd_text[40];", "static char lk_osd_text[128];   /* " + VER + ": was 40 (an escaped character takes 2 bytes) */", "osd buffer")
     s = rep(s, 'void lk_osd_say(const char *t) { snprintf(lk_osd_text, sizeof lk_osd_text, "%s", lk_lang_tr(t));',
             'void lk_osd_say(const char *t) { snprintf(lk_osd_text, sizeof lk_osd_text, "%s", lk_lang_trw(t));   /* ' + VER + ' */', "lk_osd_say")
-    for k in ("FAST FORWARD OFF - SEE OPTIONS", "QUICK SAVE OFF - SEE OPTIONS", "SPRINT OFF - SEE OPTIONS", "NO MAP HERE"):
+    for k in ("FAST FORWARD OFF - SEE OPTIONS", "SAVE STATE OFF - SEE OPTIONS", "SPRINT OFF - SEE OPTIONS", "NO MAP HERE"):
         s = rep(s, '"%s", lk_lang_tr("' + k + '"))', '"%s", lk_lang_trw("' + k + '"))', "osd " + k)
     s = rep(s, 'snprintf(lk_osd_text, sizeof lk_osd_text, lk_lang_tr("FAST FORWARD %dX"), n);', 'snprintf(lk_osd_text, sizeof lk_osd_text, lk_lang_trw("FAST FORWARD %dX"), n);', "osd ffwd")
     # 'PREPARING LIGHTING'

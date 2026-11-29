@@ -9358,7 +9358,19 @@
   "Centered View": "Vue centrée",
   "Full Height: hero in the middle": "Hauteur max: héros au centre",
   "Auto Key Doors": "Portes à clé auto",
-  "Push a key door to open it": "Pousser la porte pour l'ouvrir"
+  "Push a key door to open it": "Pousser la porte pour l'ouvrir",
+  "Save State": "Sauv. d'état",
+  "Load State": "Charg. d'état",
+  "Save anywhere; hold for 4 slots": "Sauver partout ; maintenir = 4 places",
+  "SAVE STATE OFF - SEE OPTIONS": "SAUV. D'ÉTAT OFF - VOIR OPTIONS",
+  "STATE %d SAVED": "ÉTAT %d SAUVÉ",
+  "STATE %d LOADED": "ÉTAT %d CHARGÉ",
+  "STATE %d EMPTY": "ÉTAT %d VIDE",
+  "CANNOT LOAD STATE %d": "ÉTAT %d ILLISIBLE",
+  "SAVE STATE": "SAUVER",
+  "LOAD STATE": "CHARGER",
+  "A: OK  B: BACK": "A: OK  B: RETOUR",
+  "EMPTY": "VIDE"
  },
  "items_jp": {
   "names": {

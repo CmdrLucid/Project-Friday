@@ -9533,6 +9533,18 @@
   "Centered View": "Вид по центру",
   "Full Height: hero in the middle": "Вся высота: герой в центре",
   "Auto Key Doors": "Автоключ к дверям",
-  "Push a key door to open it": "Толкни дверь, чтобы открыть"
+  "Push a key door to open it": "Толкни дверь, чтобы открыть",
+  "Save State": "Сохр. сост.",
+  "Load State": "Загр. сост.",
+  "Save anywhere; hold for 4 slots": "Сохр. везде; удерж. = 4 слота",
+  "SAVE STATE OFF - SEE OPTIONS": "СОХР. СОСТ. ВЫКЛ - ОПЦИИ",
+  "STATE %d SAVED": "СОСТ. %d СОХРАНЕНО",
+  "STATE %d LOADED": "СОСТ. %d ЗАГРУЖЕНО",
+  "STATE %d EMPTY": "СОСТ. %d ПУСТО",
+  "CANNOT LOAD STATE %d": "СОСТ. %d НЕ ЗАГРУЗИТЬ",
+  "SAVE STATE": "СОХРАНИТЬ",
+  "LOAD STATE": "ЗАГРУЗИТЬ",
+  "A: OK  B: BACK": "A: ОК  B: НАЗАД",
+  "EMPTY": "ПУСТО"
  }
 }
