@@ -230,3 +230,7 @@ with the cheaper blocks, the next sun step deferred, fewer filter taps (each now
 New breakdown with batching (ms per block): all 1.77; no sun 0.69; no model shadow map filter 1.06; no next sun step 1.11; neither 0.56; 3 x 3 blocker search
 (uProf 256) 1.49 (-11 %, 443 px > 2, max 14 levels). Run-to-run noise ~0.1..0.2 ms (the same build measured 1.49 and 1.77 at different times).
 So the soft PCF part is not the cost any more; the blocker search (every pixel, both sun steps) and the NEXT SUN STEP (0.66 ms = 37 %) are.
+**Next sun step (same night):** a new Day / Night step (every ~7 s) made every block stale and recomputed it WHOLE, though only the next direction changed.
+LK_GL5SUNN v1: those blocks get only the next direction's sun share, mixed into the normal batches (a first try with separate batches was not faster: smaller
+batches = idle GPU again). Bit-identical; fast day LANDSTALKER_DAYLEN=3 (10 steps in the Mercator replay): block GPU time 3033 / 2546 -> 2324 / 2284 ms.
+Not done (would change the picture a little): deferring the next direction of NEW blocks to quiet frames.

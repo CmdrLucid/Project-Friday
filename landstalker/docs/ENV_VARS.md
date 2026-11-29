@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (507)
+## Environment variables (508)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -70,7 +70,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_CREDITS_AT` (tools/patch_warp.py) - if (lk_cr_at >= 0 && platform_frame_number() >= lk_cr_at) { /* LANDSTALKER_CREDITS_AT: the ending script from FadeToBlack on (CSA_0154 $0156F8) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_CYCSTAT` (tools/patch_timing.py) - (no comment at the read) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
 - `LANDSTALKER_DATA` (tools/modlayer.py, firstrun.py) - GitHub #26: where the ~1 GB build goes [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
-- `LANDSTALKER_DAYLEN` (tools/patch_lights.py) - 3600.0)) + 48.0, 24.0); /* normal: a day in LANDSTALKER_DAYLEN minutes (24 = one hour per minute); time-lapse: a day in 60 s */ [docs: HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_DAYLEN` (tools/patch_lights.py) - 3600.0)) + 48.0, 24.0); /* normal: a day in LANDSTALKER_DAYLEN minutes (24 = one hour per minute); time-lapse: a day in 60 s */ [docs: HANDOFF, INDEX, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_DAYNIGHT` (tools/patch_lights.py) - Night (id 54, ~/.landstalker_daynight, env LANDSTALKER_DAYNIGHT=0|1 wins), default On; needs Lighting On (outdoor sun rooms) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_DAYTIME` (tools/patch_lights.py) - the time of day goes on where it was (~/.landstalker_daytime), first start 9:00 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_DEDITHER` (tools/patch_display.py) - (no comment at the read) [docs: HANDOFF, INDEX]
@@ -133,6 +133,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: RENDERER_IDEAS]
 - `LANDSTALKER_GL5_RING` (tools/patch_gpulight.py) - LK_GL5RING v1: look-ahead ring width in blocks (was 1) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_RINGMS` (tools/patch_gpulight.py) - LK_GL5RING v1 [docs: HANDOFF, INDEX]
+- `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old)
 - `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GOTO` (tools/patch_goto.py) - Closed-loop navigation for headless tests: LANDSTALKER_GOTO="603:37.02,36.02;603:40.00,30.00" walks Nigel to the waypoints [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
 - `LANDSTALKER_GOTO_FROM` (tools/patch_goto.py) - The driver works only while the game is in the waypoint's room and from frame LANDSTALKER_GOTO_FROM (default 880, after the load replay prefix). [docs: DEBUGGING]
