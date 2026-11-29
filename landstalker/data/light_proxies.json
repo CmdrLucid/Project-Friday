@@ -20277,6 +20277,50 @@
           8
         ],
         "why": "room 475 LAKE OVER THE DITCH / DEEP ZONES (2026-11-29, user rec_20261129_0604: dark band on the lake left of Mir's tower at the recording's sun): the drawn lake (level 8) also lies over the cells x 12..24 rows 49..63 that the cliff-zone ops (proxy_cliff_rooms.py 2026-11-28: ditch -40 / cliff into the deep -160) made deep: the view rays of those lake pixels fell past the water and hit the lake columns' SIDES at z <= -64 (receiver map SWSH_DBG=12), lit by the sun like walls = the band. Per row the cells whose diamond at z 8 is drawn water (>= 3 of 9 sample points blue) = water 8; proxy_cliff_rooms.py skips these cells (ops without its own tag), re-run it after changing them"
+      },
+      {
+        "op": "water",
+        "cells": [
+          2,
+          10,
+          11,
+          35,
+          8
+        ],
+        "why": "room 475 LAKE IN ONE LEVEL (2026-11-29, user rec_20261129_0802 mark: an angular dark patch on the lake left of the plateau at dawn, with light between it and the tower): the light's void painter gave the drawn lake 16 (rows <= 25) and 8 (rows >= 26) and a phantom WATER BLOCK at 48 / 24 beside the plateau's 48 pine row (13, 25..35), (12, 26..27), (11..12, 27..29); in the low morning sun (time 5.9) that block cast the angular shadow on the lake (receiver map: dark water cells (6..13, 30..39) at 8 and the block's own top at 48). Whole lake = water 8 (the common level); the tower mesh rectangle's painted cells (12..13, 13..25) included"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          26,
+          13,
+          35,
+          8
+        ],
+        "why": "room 475 LAKE IN ONE LEVEL (2026-11-29, user rec_20261129_0802 mark: an angular dark patch on the lake left of the plateau at dawn, with light between it and the tower): the light's void painter gave the drawn lake 16 (rows <= 25) and 8 (rows >= 26) and a phantom WATER BLOCK at 48 / 24 beside the plateau's 48 pine row (13, 25..35), (12, 26..27), (11..12, 27..29); in the low morning sun (time 5.9) that block cast the angular shadow on the lake (receiver map: dark water cells (6..13, 30..39) at 8 and the block's own top at 48). Whole lake = water 8 (the common level); the tower mesh rectangle's painted cells (12..13, 13..25) included"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          8,
+          23,
+          12,
+          8
+        ],
+        "why": "room 475 LAKE IN ONE LEVEL (2026-11-29, user rec_20261129_0802 mark: an angular dark patch on the lake left of the plateau at dawn, with light between it and the tower): the light's void painter gave the drawn lake 16 (rows <= 25) and 8 (rows >= 26) and a phantom WATER BLOCK at 48 / 24 beside the plateau's 48 pine row (13, 25..35), (12, 26..27), (11..12, 27..29); in the low morning sun (time 5.9) that block cast the angular shadow on the lake (receiver map: dark water cells (6..13, 30..39) at 8 and the block's own top at 48). Whole lake = water 8 (the common level); the tower mesh rectangle's painted cells (12..13, 13..25) included"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          13,
+          13,
+          25,
+          8
+        ],
+        "why": "room 475 LAKE IN ONE LEVEL (2026-11-29, user rec_20261129_0802 mark: an angular dark patch on the lake left of the plateau at dawn, with light between it and the tower): the light's void painter gave the drawn lake 16 (rows <= 25) and 8 (rows >= 26) and a phantom WATER BLOCK at 48 / 24 beside the plateau's 48 pine row (13, 25..35), (12, 26..27), (11..12, 27..29); in the low morning sun (time 5.9) that block cast the angular shadow on the lake (receiver map: dark water cells (6..13, 30..39) at 8 and the block's own top at 48). Whole lake = water 8 (the common level); the tower mesh rectangle's painted cells (12..13, 13..25) included"
       }
     ],
     "442": [
