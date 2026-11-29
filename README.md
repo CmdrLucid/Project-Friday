@@ -56,7 +56,7 @@ Out of the box most of the comfort and graphics additions are **on** (see the de
 - **Fast Forward** 2x / 3x / 4x while a button is held, or as a toggle (Fast Forward Key: Hold / Toggle).
 
 **Comfort**
-- **Quick Save / Quick Load** anywhere, on a button. This uses a hidden extra slot, so your four normal save files are not touched.
+- **Quick Save / Quick Load** anywhere, on a button. It freezes the whole game at that moment (also in the middle of a scene) in its own file next to your save file (`landstalker.qs0` .. `qs3`, one per save slot), so your four normal save files are not touched.
 - **Quick Items:** put consumable items (e.g. EkeEke) on two buttons, shown in the HUD.
 - **Quick Equip:** hold a button (R1) and press a direction to open the strip of swords, armour, boots or rings, then pick a piece with left / right, without opening the menu.
 - **Item Info:** a short description of the item under the cursor.

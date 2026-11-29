@@ -104,6 +104,7 @@ chk "Gasthaus: Morgen nach der Nacht (#24)" $G/src/func_table.c "LK_INNMORNING v
 chk "Tag/Nacht: Sonne beim Raumwechsel aus der Uhrzeit (#24)" $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_DNROOMSUN v1"
 chk "Friday-Hinweise mit japanischen Namen" $G/src/func_table.c "LK_FHNAMES v1"
 chk "Schnellspeichern in Aufnahmen"                 $G/src/input.c "LK_QSREC v1"
+chk "Schnellspeichern als echter Speicherstand"      $G/src/func_table.c "LK_QSTATE v1"
 chk "Modernes HUD (Option)"                         $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_MHUD v3"
 chk "Sprint (R2)"                                   $G/src/func_table.c "LK_SPRINT v5"
 chk "Sprint-Animation"                               $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_SPRINTANIM v1"

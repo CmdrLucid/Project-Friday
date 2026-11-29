@@ -293,6 +293,8 @@ python3 tools/patch_vdpport.py .deps/genrecomp
 python3 tools/patch_boot.py .deps/genrecomp
 # The old renderer's line work off where our renderer draws (step 5.1; default off since LK_CHIPLINE v2, LANDSTALKER_CHIPLINE=1 = rollback; tools/patch_chipline.py, docs/SOUND_PLAN.md section 14)
 python3 tools/patch_chipline.py .deps/genrecomp
+# Quick save as a real SAVE STATE (whole machine at a GameLoop pass start, own file per file slot; LANDSTALKER_QSTATE=0 = old quick save only; tools/patch_savestate.py; needs quicksave / qsrec / chips / vdpport)
+python3 tools/patch_savestate.py .deps/genrecomp
 
 # Expand seeds that land in a bra.w jump table into the whole table
 python3 tools/expand_seeds.py "$ROM" recomp.json
