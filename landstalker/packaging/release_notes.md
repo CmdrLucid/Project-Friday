@@ -1,12 +1,22 @@
 **Project-Friday {VERSION} - Landstalker (Mega Drive) recompiled for Steam Deck / Linux and Windows.**
 
-### Language fixes and clearer menus
-**New since v1.9.12:**
-- **Languages (GitHub #18):** on-screen messages (quick save, fast forward, the key messages for Fullscreen / Scale / Filter / Widescreen ...), the quick-equip overlay and 'Preparing lighting' now appear in Russian, Ukrainian, Korean and Japanese too (before: English), and long messages fit the window (also in German). The translated title stays during the fade-in and after START. 'Modern', 'HUD', the language names (Русский, Українська, ...) and a few more menu words are translated in every language; small fixes found by a check of every menu line in every language (Ukrainian On / Off, French / Spanish / Italian Oui / Sí / Sì, Italian accents, Korean item names, ...).
-- **D-Pad help line fixed:** Options > Movement > D-Pad sometimes showed the Widescreen help.
-- **Clearer Start menu:** item descriptions (Item Info) and option help lines fill the bar alone and centred, without the menu words and the divider line; the words come back when the cursor is on the bar.
-- **Start screen options:** the bar under the options window shows the help line of the selected setting, like the in-game menu.
-- **Mod Workshop:** every menu text the game uses is offered (before, texts no language had translated yet were missing, e.g. 'Modern').
+We are slowly getting closer to 2.0: this release brings a number of bug fixes, a lot more work on the lighting, and a few small, useful quality-of-life / comfort options, partly based on community feedback.
+
+### Comfort options, a centred camera and a lot more real 3D light
+**New since v1.9.13:**
+- **Key doors open by themselves (Options > Comfort > Auto Key Doors, on by default):** walk against a locked door with a key and it opens - no more trip to the menu. Off = as in the original.
+- **Key counter:** in dungeons, the Modern HUD shows how many keys you carry (a small key icon above your gold).
+- **Quick Items in the menu:** the Modern HUD now keeps the two quick-item buttons on screen in the Start menu, and an item you put on a button flies into it (Classic and Modern HUD).
+- **Modern HUD gold** shows a small money bag instead of the letter G.
+- **Centered View (Options > Display, on by default):** with Full Height, Nigel stays in the middle of the screen. Off = the original camera.
+- **Jump / Landing Sound (Options > Audio):** switch the jump and landing sounds off if you like.
+- **Faster updates:** after an update the game is rebuilt much faster (the build reuses what did not change).
+- **Choose the build folder (GitHub #26):** the first start asks where the game is built (or keep the default); a message before the ROM window says what comes next. Windows users: feedback on this is very welcome.
+- **Lighting - many more real 3D shapes:** Mercator castle (court, keep and the tower summit), Mir's tower, the lighthouses, the churches of Ryuma and Verla, Mercator houses and their furniture, the boatman's house, rock walls and cliffs in many outdoor rooms, the Kazalt rope railings and bridge. The sword glow now casts shadows from these shapes and lights rock walls softly at night.
+- **Lighting fixes:** dark patches and black water on lakes and rivers, hard light edges, thin dark lines on stair corners, a light shaft in the lava cave, no sword light next to pine trees.
+- **Water reflections:** rafts are no longer mirrored the wrong way (they looked turned by 90 degrees).
+- **Other fixes:** a tear line at the bottom of the picture while sprinting (GPU light), Nigel's flicker when turning and the fire sword burn with No Sprite Limit, a garbage row while the Start menu fades in, a stray piece at the screen edge in widescreen, the Russian island map label (GitHub #18).
+- **Texts:** French: Princess Lara says "mon prince" throughout; a few Friday hints reworded in all languages.
 - Your settings, save files and mods keep working.
 
 ### Mod Workshop - short guide (full guide: [MOD_WORKSHOP.md](https://github.com/cmdrlucid/Project-Friday/blob/main/MOD_WORKSHOP.md))
