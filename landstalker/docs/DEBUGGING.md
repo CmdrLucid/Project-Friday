@@ -2223,3 +2223,13 @@ Build dev 48c243a (verify_build: 126 ok). Evidence (all hidden-window GPU presen
 * LK_SWSMNEAR: warp at the exact .chk point 26.00 / 48.01 (lightedges 'x.ss y.ss'); LANDSTALKER_SW_DBG=1: swon 1, swk 1.0 = glow on; SWSH_DBG=4 atlas all white = light enclosed (pine crown); near 12 -> 21 000 lit px.
 * Builds: build.sh (zig, cached) ~5 min each, verify_build 211 ok.
 
+
+## Session 2026-11-29 afternoon / evening (Opus 5.5, no agents; dev 81a8944 .. 5653c32 + session end)
+- Texts: English (JP) / French Lara no 'big brother' (e377106, 246ccd6); Friday stage24_armor points at Arthur (aad4138). User OK.
+- Room 35 castle tower summit light model (5eae9d7): keep / merlons / round towers / canopy roofs measured on the picture; GPU replay rec_20261129_1043 day + night. User OK.
+- LK_WATER v6 (dd10203): rafts (entity $35, all 18 raft rooms) get no reflection; intro 142 headless shot. User confirmed by playing.
+- LK_MHBAG v1 / v2, LK_AUTOKEY v1..v3, LK_QFLY v1: Modern HUD money bag, key counter (dungeons, after NIGEL_AWOKEN), Auto Key Doors (warp test 228: 'keys 2 -> door opens, keys now 1'), quick-item icon flight. User confirmed by playing (all aspect ratios).
+- RELEASE v1.10.0 (d2d33d2, tag, run 46265424370): release-check green, local AppImage first run, downloaded AppImage first run: 1st attempt exit 1 (log lost), 2nd and 3rd fine (same build id, sha = notes).
+- World map (88f8a45 .. ac59839): Project Tuesday's map code (opojp, MIT, author agreed) in tools/worldmap/, build step tools/worldmap.py (59 s, map.bin 150.6 MB), LK_WMAP v1..v6: Map binding = isometric world map, visited bits 0..641 (v1 read only < 512: Mercator hidden), unvisited rooms grey silhouettes, current room outline breathes, 512 x 512 chunk cache (scroll 1 ms, first draw 131..205 ms). Headless map shots only; NOT played yet.
+- Lighting cost (5653c32): Mercator 631 Lighting On 30..65 ms frames (GPU light blocks 1.1..5.9 ms each at 200 MHz, 140..310 per second); a visible-block time budget gave no gain (4 runs) and was reverted. Plan: shadow map rework (RENDERER_IDEAS).
+- Quick save soft-lock (rec_20261129_1838, room 449 road crew): ROAD_CREW_THANKS_DONE $FF1018.3 at frame 1590, $FF1001.0 1800 (input locked, $FF12DE = 00FE), $FF1001.1 1920, ROAD_CREW_BOULDER_PUSHED $FF1002.6 at 2240; quick saves 1625 / 1722 / 1815 / 1836 store 'scene started, boulder not pushed', the load (2393) cannot restart the scene. Between 1590 and 1800 nothing marks a cutscene ($FF12DE 0, no text box). Decision (user): quick save becomes a real SAVE STATE (next sessions), no 449 special repair.

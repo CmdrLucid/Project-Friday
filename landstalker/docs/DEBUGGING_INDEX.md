@@ -278,3 +278,4 @@
 - L2193: Session 2026-11-27 night: class B cliffs (8 rooms), rock walls (5 rooms), Kazalt 737 arch bridge (dev aeaa962 .. a63de7c)
 - L2207: Session 2026-11-28 (day / evening / night, Opus 5.5, no agents)
 - L2217: Session 2026-11-29 (Opus 5.5, no agents; dev b54b716 .. 91d1247)
+- L2227: Session 2026-11-29 afternoon / evening (Opus 5.5, no agents; dev 81a8944 .. 5653c32 + session end)

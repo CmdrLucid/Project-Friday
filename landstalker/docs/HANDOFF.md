@@ -4,16 +4,16 @@
 
 - 0. One-paragraph summary: lines 56-61
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 978-989
-- 1. Where we are: lines 990-1182
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1183-1535
-- 3. How the user works (important): lines 1536-1551
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1552-1576
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1577-1585
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1586-1633
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1634-1643
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1644-1645
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1646-1648
-- NEXT STEPS, newest first: -312 1184, -311 1185, -310 1186, -309 1187, -308 1188, -307 1189, -306 1190, -305 1191, -304 1192, -303 1193
+- 1. Where we are: lines 990-1183
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1184-1537
+- 3. How the user works (important): lines 1538-1553
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1554-1578
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1579-1587
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1588-1635
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1636-1645
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1646-1647
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1648-1650
+- NEXT STEPS, newest first: -313 1185, -312 1186, -311 1187, -310 1188, -309 1189, -308 1190, -307 1191, -306 1192, -305 1193, -304 1194
 - Newest entries:
   - 0a560 line 193: 2026-11-29 (Deck, Opus 5.5, no agents; hidden-window GPU runs, NOT played): LIGHTING COST in Mercator (YouT...
   - 0a559 line 194: 2026-11-29 (Deck, Opus 5.5, no agents; headless map shots, NOT played): WORLD MAP step 2 = LK_WMAP v1 (tool...
@@ -988,6 +988,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-11-29 SESSION END (Opus 5.5, no agents; `dev` = session end, main = v1.10.0 d2d33d2):** USER CONFIRMED by playing: castle tower 35, Lara's address, Friday Arthur hint, raft reflections, money bag / key counter / Auto Key Doors (push time), quick-item flight (16:9, 16:10, Widescreen Off, Classic + Modern). Released v1.10.0 (release-check, local + downloaded AppImage first runs). WORLD MAP (LK_WMAP v6: silhouettes, breathing outline, chunk cache) only headless map shots, NOT played. Lighting cost measured, budget tried + reverted. Quick save soft-lock (449) analysed. NEXT -313.
 - **2026-11-29 RELEASE v1.10.0 (Opus 5.5, no agents; `dev` = main d2d33d2 + docs):** after the user's play tests (castle tower 35, Lara, rafts, money bag / key counter / Auto Key Doors, quick-item flight on all aspect ratios, Friday Arthur hint all confirmed) v1.10.0 released (HANDOFF 0a557). NEXT: the user keeps playing towards 2.0 and reports what he finds.
 - **2026-11-29 SESSION END (Opus 5.5, no agents; `dev` 91d1247, main = v1.9.13, no release):** 470 rock bowl light model (user OK on the sheet), 464 rock face, LK_GLCORNER v1 (inner stair corner lines), LK_OFFMAP v3 (465 island, checked room list), LK_MENUMAP v2 (755), 475 lake fixed twice (lake over class B cells; phantom water block at 48 -> whole lake 8), LK_SWSMNEAR v1 (no sword light beside pines), Friday stage23_report snippy. All verified by GPU replays / warps only, NOTHING played yet; Archipelago fork of opojp (discussion #27) explained, invitation not yet accepted. HANDOFF 0a548..0a550, NEXT -306.
 - **2026-11-28 LATE NIGHT (Opus 5.5, no agents; `dev`, main = v1.9.13, no release):** 481 lake at one level (user's black water), water sweep of the 274 water rooms (tools/watersweep.py: 183 632 610 611 468 fixed), sloped town cliffs Verla 711 / 712 + Ryuma 610 / 611 (remake/recipes/proxy_slope_rooms.py, user's band); GPU old / new checked, NOT played. HANDOFF 0a545, NEXT -300.
@@ -1181,6 +1182,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-313. **NEXT (2026-11-29 session end, user: the two big topics of the next sessions): (1) QUICK SAVE AS A REAL SAVE STATE (root fix of the 449 soft-lock and every scene like it, HANDOFF DEBUGGING 2026-11-29 evening): snapshot at the GameLoop pass start = 68k RAM + g_m68k + Genesis Plus GX state_save / state_load (VDP, Z80, sound; core/state.c is compiled in) + our layers rebuilt as after a room load; own file per slot, the old game-save quick save kept as fallback; test: save / load at many points (mid-scene 449 with rec_20261129_1838), frame-compare. (2) SHADOW MAP LIGHT prototype (sun in Mercator, A / B + timing; RENDERER_IDEAS 'SHADOW MAP REWORK'). Also: the user checks the world map (silhouettes, scrolling, breathing); world map steps 3 (Windows release-check) / 4 (README credit opojp). Use /effort high for both.**
 -312. **NEXT (2026-11-29): (a) world map LK_WMAP v6 user check (silhouettes, chunks, breathing) + steps 3 (Windows release-check, Deck memory) / 4 (README credit opojp); (b) lighting rework prototype: sun from a shadow map in Mercator, A / B + timing (HANDOFF 0a560, RENDERER_IDEAS 'SHADOW MAP REWORK').**
 -311. **NEXT (2026-11-29 night): LK_QFLY v1 = quick discs in the menu (Modern HUD) + item icon flies into its button (both HUDs) (HANDOFF 0a556; USER CONFIRMED on 16:9 / 16:10 / Widescreen Off, Classic + Modern; key door push time confirmed too). User checks: Start menu > Use > Y / B on an item in Classic and Modern HUD, plus -310 / -309.**
 -310. **NEXT (2026-11-29 night): LK_AUTOKEY v3 (no key count before Massan) = key doors open by pushing with a key + key count in the Modern HUD in dungeons (HANDOFF 0a554; headless only, NOT played). User checks: a key door in a dungeon (push 1/3 s), the key count above the gold, Options > Comfort > Auto Key Doors Off = menu only, plus -309 / -308 / -307.**
