@@ -4,7 +4,8 @@ The Map binding (pad L4, key M) opens the whole world map (every town, route and
 ROM) centred on Nigel's room, over the paused game, instead of LK_ROOMMAP's area map.  D-pad / stick / arrows scroll (held: continuous),
 L1 / R1 (PageUp / PageDown, + / -) zoom; any other new button closes (as before).  Shown: the rooms the game itself marked as visited
 (g_RoomVisitedFlags $FF10C0, bit per room from RoomVisitedFlagLookup $00C74E: build/worldmap/rooms.txt 'B'), a story variant counts for its
-base room ('V'), a split room's piece for its room ('P'), and Nigel's room; the current room is highlighted.
+base room ('V'), a split room's piece for its room ('P'), and Nigel's room; the current room's white outline breathes slowly while the view
+stands still (v3, user: 'leicht ... atmet langsam'); a line into an unvisited room is a short stub (v3).
 Code: the drawing is Project Tuesday's isomap_draw.c by opojp (MIT, tools/worldmap/; the author agreed), compiled in its own file
 core/lk_worldmap.c with a small API (lk_wm_*); the data (map.bin, layout_overworld.map + .bake, rooms.txt) is built from the player's ROM
 by tools/worldmap.py (<exe dir>/worldmap, LANDSTALKER_WMAPDIR overrides).  Without the data the old room map stays.  Picture only: the game
@@ -14,7 +15,7 @@ LANDSTALKER_MAPSHOT_ALL=1 every room); LANDSTALKER_WMAP=0 = the old room map.
 Needs patch_roommap.py (LK_ROOMMAP v13) before it.  Idempotent.  usage: patch_worldmap.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_WMAP v2"
+VER = "LK_WMAP v3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def rep(s, a, b, what):
@@ -37,7 +38,7 @@ int lk_wmp_load(const char *dir) {   /* map.bin + the overworld layout (+ its ba
 }
 int lk_wmp_on_map(int id) { return id >= 0 && id < 4096 && NR > 0 && R[room_ix[id]].id == id; }
 int lk_wmp_prepare(int size, int cur, int (*seen)(int)) {   /* the layout at this size (0 = 64 x 32 .. 3 = 8 x 4 .. 8), cur = the map room of Nigel */
-    imap_seen = seen; imap_stub = 0; no_border = 0; imap_no_portal_ids = size >= 3; imap_no_checks = 1; imap_cur_box = 1;
+    imap_seen = seen; imap_stub = 0; imap_stub_unseen = 2.5; no_border = 0;   /* v3: a line into an unvisited room = a 2.5 tile stub (user: 'dann sind die Wege klar') */ imap_no_portal_ids = size >= 3; imap_no_checks = 1; imap_cur_box = 1;
     return imap_prepare(size, cur);
 }
 void lk_wmp_extent(int *w, int *h) { *w = IMAP_W; *h = IMAP_H; }
@@ -57,10 +58,10 @@ void lk_wmp_focus(int id, int nx, int ny, double *x, double *y) {   /* Nigel on 
     }
     *x /= imap_ss; *y /= imap_ss;
 }
-void lk_wmp_draw(uint32_t *buf, int w, int h, double ox, double oy, int frame) {   /* a w x h window at (ox, oy) of the whole picture -> buf (ARGB, opaque) */
+void lk_wmp_draw(uint32_t *buf, int w, int h, double ox, double oy, int frame, int box) {   /* box: the current room's white outline (v3: 0 / 1 for the breathing) */   /* a w x h window at (ox, oy) of the whole picture -> buf (ARGB, opaque) */
     int mg = imap_outline_margin(), W0 = w, H0 = h, y, i;
     w += 2 * mg; h += 2 * mg; ox -= mg; oy -= mg;   /* (the outlines need their surroundings: drawn mg px larger, the window cut out) */
-    FRAME = frame;
+    FRAME = frame; imap_cur_box = box;
     imap_render(w, h, ox, oy, 0);
     for (y = 0; y < H0; y++) for (i = 0; i < W0; i++) buf[y * W0 + i] = 0xFF000000u | IMG[(y + mg) * w + i + mg];
 }
@@ -86,7 +87,7 @@ else:
     module = r'''/* ---- ''' + VER + r''': the world map (tools/patch_worldmap.py) ---- */
 extern int lk_wmp_load(const char *dir); extern int lk_wmp_on_map(int id); extern int lk_wmp_prepare(int size, int cur, int (*seen)(int));
 extern void lk_wmp_extent(int *w, int *h); extern void lk_wmp_focus(int id, int nx, int ny, double *x, double *y);
-extern void lk_wmp_draw(uint32_t *buf, int w, int h, double ox, double oy, int frame);
+extern void lk_wmp_draw(uint32_t *buf, int w, int h, double ox, double oy, int frame, int box);
 static int lk_wmx_st;   /* 0 not read yet, 1 ready, -1 none (the old room map) */
 static short lk_wmx_bit[1024], lk_wmx_var[4096]; static short lk_wmx_pc[16][6]; static int lk_wmx_npc;
 static int lk_wmx_size = 3, lk_wmx_cur = -1, lk_wmx_nx, lk_wmx_ny, lk_wmx_all;
@@ -142,15 +143,25 @@ static void lk_wmx_layout(void) {   /* (size or Nigel changed) the layout + Nige
     lk_wmp_prepare(lk_wmx_size, lk_wmx_cur, lk_wmx_seen);
     lk_wmp_focus(lk_wmx_cur, lk_wmx_nx, lk_wmx_ny, &lk_wmx_fx, &lk_wmx_fy);
 }
-static void lk_wmx_render(int W, int H) {   /* the window: Nigel's place in the middle + the scroll offset */
-    if (lk_rm_bw != W || lk_rm_bh != H) { free(lk_rm_buf); lk_rm_buf = (uint32_t *)malloc((size_t)W * H * 4); lk_rm_bw = lk_rm_buf ? W : 0; lk_rm_bh = lk_rm_buf ? H : 0; }
-    if (!lk_rm_buf) return;
-    lk_wmp_draw(lk_rm_buf, W, H, lk_wmx_fx - W / 2.0 + lk_wmx_px, lk_wmx_fy - H / 2.0 + lk_wmx_py, (int)platform_frame_number());
+static uint32_t *lk_wmx_a, *lk_wmx_b; static int lk_wmx_vdirty = 1, lk_wmx_bok;   /* v3: the view with (a) / without (b) the current room's outline; b made while idle */
+static void lk_wmx_render(int W, int H) {   /* the window: Nigel's place in the middle + the scroll offset; the outline breathes while the view stands still */
+    if (lk_rm_bw != W || lk_rm_bh != H || !lk_wmx_a) { free(lk_rm_buf); free(lk_wmx_a); free(lk_wmx_b); lk_rm_buf = (uint32_t *)malloc((size_t)W * H * 4); lk_wmx_a = (uint32_t *)malloc((size_t)W * H * 4); lk_wmx_b = (uint32_t *)malloc((size_t)W * H * 4);
+        lk_rm_bw = lk_rm_buf ? W : 0; lk_rm_bh = lk_rm_buf ? H : 0; lk_wmx_vdirty = 1; }
+    if (!lk_rm_buf || !lk_wmx_a || !lk_wmx_b) return;
+    if (lk_wmx_vdirty) { lk_wmp_draw(lk_wmx_a, W, H, lk_wmx_fx - W / 2.0 + lk_wmx_px, lk_wmx_fy - H / 2.0 + lk_wmx_py, (int)platform_frame_number(), 1); lk_wmx_vdirty = 0; lk_wmx_bok = 0; }
+    if (!lk_wmx_bok) { memcpy(lk_rm_buf, lk_wmx_a, (size_t)W * H * 4); return; }
+    { double ph = SDL_GetTicks() / 1000.0 * 2.0 * 3.14159265 / 2.4; int t = (int)(256 * (0.62 + 0.38 * cos(ph)));   /* a slow breath, 2.4 s, 24 .. 100 % of the outline */
+      for (size_t i = 0; i < (size_t)W * H; i++) { uint32_t a = lk_wmx_a[i], b = lk_wmx_b[i]; if (a == b) { lk_rm_buf[i] = a; continue; }
+        uint32_t o = 0xFF000000u; for (int sh = 0; sh < 24; sh += 8) { int va = (int)((a >> sh) & 255), vb = (int)((b >> sh) & 255); o |= (uint32_t)(vb + (va - vb) * t / 256) << sh; } lk_rm_buf[i] = o; } }
+}
+static void lk_wmx_idle(void) {   /* v3: the view without the outline (for the breathing), once the view stands still */
+    if (lk_wmx_bok || lk_wmx_vdirty || !lk_wmx_b || lk_rm_bw <= 0) return;
+    lk_wmp_draw(lk_wmx_b, lk_rm_bw, lk_rm_bh, lk_wmx_fx - lk_rm_bw / 2.0 + lk_wmx_px, lk_wmx_fy - lk_rm_bh / 2.0 + lk_wmx_py, (int)platform_frame_number(), 0); lk_wmx_bok = 1;
 }
 static int lk_wmx_modal(void) {   /* the world map is open: returns 0 when the window was closed (quit) */
-    extern uint32_t lk_map_pad(void); SDL_Event ev; int closing = 0; Uint32 t0 = SDL_GetTicks(), tclose = 0, tl = SDL_GetTicks(); uint32_t prev;
+    extern uint32_t lk_map_pad(void); SDL_Event ev; int closing = 0; Uint32 t0 = SDL_GetTicks(), tclose = 0, tl = SDL_GetTicks(), tidle = t0, tbr = t0; uint32_t prev;
     if (!lk_wmx_state() || !lk_rm_lastfb) { snprintf(lk_osd_text, sizeof lk_osd_text, "%s", lk_lang_trw("NO MAP HERE")); lk_osd_frames = 90; return 1; }
-    lk_wmx_px = lk_wmx_py = 0; lk_wmx_layout(); lk_rm_open = 2; lk_rm_dirty = 1;
+    lk_wmx_px = lk_wmx_py = 0; lk_wmx_layout(); lk_rm_open = 2; lk_rm_dirty = 1; lk_wmx_vdirty = 1;
     printf("worldmap: open (room %d, size %d)\n", lk_wmx_cur, lk_wmx_size);
     if (s_audio_dev > 0) { SDL_PauseAudioDevice(s_audio_dev, 1); SDL_ClearQueuedAudio(s_audio_dev); }
     lk_disp_present(lk_rm_lastfb);
@@ -160,7 +171,7 @@ static int lk_wmx_modal(void) {   /* the world map is open: returns 0 when the w
         while (SDL_PollEvent(&ev)) {   /* keyboard / window only (controller events are switched off by LK_PADTHREAD) */
             if (ev.type == SDL_QUIT) { lk_rm_open = 0; if (s_audio_dev > 0) SDL_PauseAudioDevice(s_audio_dev, 0); return 0; }
             if (ev.type == SDL_KEYDOWN && !ev.key.repeat) kdown = ev.key.keysym.scancode;
-            if (ev.type == SDL_WINDOWEVENT) redraw = 1;
+            if (ev.type == SDL_WINDOWEVENT) { redraw = 1; lk_wmx_vdirty = 1; }
         }
         uint32_t cur = lk_map_pad(), ed = cur & ~prev; prev = cur;
 #define LKMB(b) (ed & (1u << SDL_CONTROLLER_BUTTON_##b))
@@ -177,7 +188,7 @@ static int lk_wmx_modal(void) {   /* the world map is open: returns 0 when the w
             if (ns != lk_wmx_size) { double mx = lk_wmx_fx + lk_wmx_px, my = lk_wmx_fy + lk_wmx_py; int w0, h0, w1, h1; lk_wmp_extent(&w0, &h0);
                 lk_wmx_size = ns; lk_wmx_layout(); lk_wmp_extent(&w1, &h1);
                 if (w0 > 0 && h0 > 0) { lk_wmx_px = mx * w1 / w0 - lk_wmx_fx; lk_wmx_py = my * h1 / h0 - lk_wmx_fy; }
-                redraw = 1; }
+                redraw = 1; lk_wmx_vdirty = 1; }
         }
         if (!closing) {   /* held direction: scroll (stick / D-pad / arrows), speed in window px per ms */
             const Uint8 *ks = SDL_GetKeyboardState(NULL); extern int lk_kbdir_down(int dir);
@@ -185,9 +196,10 @@ static int lk_wmx_modal(void) {   /* the world map is open: returns 0 when the w
             int U = (cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP] || lk_kbdir_down(0), D = (cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN] || lk_kbdir_down(1);
             Uint32 now = SDL_GetTicks(); double dt = (double)(now - tl); tl = now; if (dt > 50) dt = 50;
             double v = (lk_rm_bh > 0 ? lk_rm_bh : 800) / 900.0 * dt;   /* ~a window height per second */
-            if (L || R || U || D) { lk_wmx_px += (R - L) * v; lk_wmx_py += (D - U) * v; redraw = 1; }
+            if (L || R || U || D) { lk_wmx_px += (R - L) * v; lk_wmx_py += (D - U) * v; redraw = 1; lk_wmx_vdirty = 1; tidle = now; }
         }
         if (closing) { const Uint8 *ks = SDL_GetKeyboardState(NULL); int anyk = 0; for (int i = 4; i < SDL_NUM_SCANCODES && !anyk; i++) anyk = ks[i]; if ((!cur && !anyk) || SDL_GetTicks() - tclose > 1500) break; }   /* the game must not see the closing press */
+        if (!redraw && !closing && SDL_GetTicks() - tidle > 150) { if (!lk_wmx_bok) lk_wmx_idle(); if (lk_wmx_bok && SDL_GetTicks() - tbr >= 33) { tbr = SDL_GetTicks(); redraw = 1; } }   /* v3: breathing ~30 fps while still */
         if (redraw) { lk_rm_dirty = 1; lk_disp_present(lk_rm_lastfb); } else SDL_Delay(10);
     }
     lk_rm_open = 0;
@@ -201,7 +213,7 @@ static int lk_wmx_shot(long frame, int ow, int oh) {   /* test aid LANDSTALKER_M
     if (!lk_wmx_state()) { printf("mapshot: frame %ld: Nigel's room is not on the world map\n", frame); return 1; }
     { const char *e = getenv("LANDSTALKER_WMAP_SIZE"); if (e && *e) lk_wmx_size = atoi(e); }
     lk_wmx_px = lk_wmx_py = 0; { const char *pn = getenv("LANDSTALKER_MAPSHOT_PAN"); if (pn) sscanf(pn, "%lf,%lf", &lk_wmx_px, &lk_wmx_py); }
-    Uint32 t0 = SDL_GetTicks(); lk_wmx_layout(); Uint32 t1 = SDL_GetTicks(); lk_wmx_render(ow, oh); Uint32 t2 = SDL_GetTicks();
+    Uint32 t0 = SDL_GetTicks(); lk_wmx_layout(); lk_wmx_vdirty = 1; Uint32 t1 = SDL_GetTicks(); lk_wmx_render(ow, oh); Uint32 t2 = SDL_GetTicks();
     if (!lk_rm_buf) return 1;
     const char *dir = getenv("LANDSTALKER_SHOT_DIR"); char path[700]; snprintf(path, sizeof path, "%s/mapshot_%06ld.png", dir && *dir ? dir : "shots", frame);
     printf("mapshot: %s %s (world map, room %d, size %d, layout %u ms, draw %u ms)\n", lk_shot_png(path, lk_rm_buf, ow, oh, 1) ? "wrote" : "FAILED", path, lk_wmx_cur, lk_wmx_size, (unsigned)(t1 - t0), (unsigned)(t2 - t1));

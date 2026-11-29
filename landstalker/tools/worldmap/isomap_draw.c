@@ -793,6 +793,7 @@ static void find_longest(void) {
 }
 static double *CBB; static double CBB_LSC;   /* (each floor line's box on the whole picture, px, once per imap_prepare: a window it
     misses skips it; working its points out took 7 ms a draw, a small window (the game's chunks) paid that every time) */
+static double imap_stub_unseen;   /* (Project-Friday LK_WMAP v3: > 0 = a line between a drawn and an undrawn room is a stub of this many tiles from the drawn one, plain colour: the world map shows only visited rooms) */
 static double imap_stub;   /* (> 0: every line drawn only this many tiles from the drawn room's door, straight, the way the line leaves it:
     the game's minimap, which draws the current room alone; the lines only 3 - 4 tiles long,
     never turning) */
@@ -1948,17 +1949,20 @@ static void route_pass(void) {   /* (test aid until the game picks a route, docs
 /* Nigel (a mark of height 2) on the minimap: drawn after its exit lines and their numbers, on top of them; drawn
    with the tiles when there are no lines yet (the shrunk sizes' first pass) */
 #define NIGEL_LAST(i) (MK[i].hi > 1 && imap_stub > 0 && draw_lines && MODE_A)
+static double pf_s; static int pf_p;   /* (Project-Friday LK_WMAP v3: one line drawn as a stub, see imap_stub_unseen) */
+static int pf_stub1(int c) { int a = room_ix[C[c].ra], b = room_ix[C[c].rb]; if (imap_stub > 0 || imap_stub_unseen <= 0 || reach[a] == reach[b]) return 0; pf_s = imap_stub; pf_p = imap_stub_plain; imap_stub = imap_stub_unseen; imap_stub_plain = 1; return 1; }
+static void pf_stub0(void) { imap_stub = pf_s; imap_stub_plain = pf_p; }
 static void lines_pass(int ids) {
     int i;
     if (imap_stub > 0) stub_prep();   /* (the minimap: what lies behind each exit) */
     for (i = 0; i < NC; i++) {   /* every floor's lines after every floor's tiles: on top of their rooms
         and see-through over any other room's tiles, a higher floor's too (the line 5 - 0 was invisible behind 23; drawn per
         floor, floor 2's tiles covered it) */
-        if (C[i].mode == M_LINE || C[i].mode == M_BENT) conn_line(i);
+        if (C[i].mode == M_LINE || C[i].mode == M_BENT) { if (pf_stub1(i)) { conn_line(i); pf_stub0(); } else conn_line(i); }
     }
-    for (i = 0; i < NC; i++) if (C[i].mode == M_STAIR) stair_line(i);   /* (stair lines after all floors: see-through behind the tiles of
+    for (i = 0; i < NC; i++) if (C[i].mode == M_STAIR) { if (pf_stub1(i)) { stair_line(i); pf_stub0(); } else stair_line(i); }   /* (stair lines after all floors: see-through behind the tiles of
         the floors they pass) */
-    for (i = 0; i < NC; i++) if (C[i].mode == M_LONG) { if (imap_stub > 0) conn_line(i); else long_arc(i); }   /* (the minimap: a stub too) */
+    for (i = 0; i < NC; i++) if (C[i].mode == M_LONG) { if (pf_stub1(i)) { conn_line(i); pf_stub0(); } else if (imap_stub > 0) conn_line(i); else long_arc(i); }   /* (the minimap: a stub too) */
     for (i = 0; i < NC; i++) if (C[i].mode == M_PORTAL) {
         if (imap_stub <= 0 && !line_unknown(i) && (C[i].ra == cur_room || C[i].rb == cur_room)) long_arc(i);   /* (the current room's
             portals gone through: a warp's arc to the other end, under its rings) */
