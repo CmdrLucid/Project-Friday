@@ -150,7 +150,7 @@ chk "Licht: Pfeil ueber der Textbox unbeleuchtet"   $G/ext/Genesis-Plus-GX/core/
 chk "Zeitraffer-Taste (L5 + R5)"                    $G/src/input.c "lk_dn_fasttoggle"
 chk "Gegner zerfallen (Option)"                     $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_DISSOLVE v2"
 chk "Hitzeflimmern (Option)"                       $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_HAZE v1"
-chk "Wasserspiegelung (Option)"                    $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_WATER v5"
+chk "Wasserspiegelung (Option)"                    $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_WATER v6"
 chk "Krypta-Feuerschalen werfen Licht"              $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_CRYPTFIRE v1"
 chk "Schatten von Figuren am oberen Bildrand ganz"   $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_LTTOPSIL v1"
 chk "Wolkenschatten (Option)"                      $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_CLOUDS v1"

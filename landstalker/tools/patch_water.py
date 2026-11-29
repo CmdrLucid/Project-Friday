@@ -14,12 +14,13 @@ read through a small slow ripple (v2: under half a pixel, mixed between two neig
 (docks / sea rooms: few animated tiles among static ones).  Picture only.  Independent of Lighting.  Not with HD graphics.
 Option: Options > Graphics > Water Reflections (id 52, ~/.landstalker_water, env LANDSTALKER_WATER=0|1 wins), default On.
 Test aid: LANDSTALKER_WATER_DBG=1 (room groups + figures every 60 frames), =2 (water pixels magenta).
+v6 (2026-11-29): no reflection for RAFTS (entity type $35: flat on the water, the flipped copy looked turned by 90 degrees); LANDSTALKER_WATER_DBG=3 prints the figure types every 60 frames.
 v5 (2026-11-18, room 175): pool rim tiles (half floor edge, half water) count in the waterfall shrine rooms (lk_wr_tcls).
 v3 (2026-11-06): the scan box is +-48 px wide (sword swings), Boot Colors recolour the reflection too (lk_bc_pix).
 Needs patch_own.py, patch_lights.py (lk_lt_spre), patch_bootcol.py (lk_bc_pix), patch_dissolve.py, patch_haze.py before it.  Idempotent.  usage: patch_water.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_WATER v5"
+VER = "LK_WATER v6"
 
 p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
 s = open(p).read()
@@ -66,6 +67,8 @@ static void lk_wr_step(void) {   /* once per map frame: the reflection picture f
     if (o & 0x8000) break;
     b = 0xFF5400 + o; ax = SW(b + 0x0E) - 128 + lk_wide_e; ay = SW(b + 0x10) - 128; fz = (int16_t)SW(b + 0x12); tag = (o >> 7) + 1;
     if (ay == -128) continue;
+    if (lk_wr_dbg == 3 && lk_wr_frame %% 60 == 0) printf("water: frame %%ld room %%d fig type %%02X at %%d %%d\n", lk_wr_frame, lk_o_room, SB(b + 0x3B), ax, ay);
+    if (SB(b + 0x3B) == 0x35) continue;   /* v6 (user 2026-11-29: 'die Spiegelung von Floessen ist um 90 Grad gedreht'): a RAFT (entity type $35, ENTITIES.md) lies FLAT on the water; the upside-down copy flipped its diagonal planks the other way = looked turned by 90 degrees. A flat thing on the water hides its own reflection: none for the raft (Nigel standing on it keeps his) */
     cx = SW(b + 0x14) / 16; cy = SW(b + 0x16) / 16;
     if (cx >= 0 && cy >= 0 && cx < 74 && cy < 74) { int w2 = UW(0xFFD192 + 148 * cy + 2 * cx); if (w2 != 0x4000) gz = 16 * ((w2 >> 8) & 15); }
     { int zw = gz, k, d;   /* the water plane: the first LOWER cell in front of the figure (towards the viewer, +x / +y) within 6 cells; outdoor water is height 0 (blocked or void cells) */
