@@ -718,7 +718,7 @@ uniform sampler2D roomA; uniform sampler2D roomB; uniform sampler2D btab; unifor
 uniform vec4 uLP[96]; uniform vec4 uLC[96]; uniform vec4 uLF[96]; uniform float uSoftR; uniform float uProng; uniform vec2 uBlk; uniform float uSunR; uniform float uAor; uniform float uZref; uniform float uAok; uniform float uAotop; uniform vec2 uDv[16];
 uniform float uIfine; uniform float uObjB; uniform float uNslab; uniform float uPineT; uniform float uBushE;   /* v9 */
 uniform sampler2D wld2; uniform sampler2D fine; uniform sampler2D prx; uniform sampler2D bex; uniform float uSside; uniform float uZtop; uniform vec3 uSd; uniform float uKey; uniform float uKbw; uniform float uKpen; uniform float uNsh; uniform vec4 uSh[9]; uniform sampler2D fine2; uniform float uZmax; uniform float uZmin; uniform float uRayF;
-uniform sampler2D mdl; uniform vec4 uMo; uniform float uMdl; uniform vec4 uSmo; uniform vec2 uSmSl; uniform float uHand; uniform float uAoflt; uniform vec4 uSm; uniform vec3 uE1; uniform vec3 uE2; uniform vec4 uSm2; uniform vec3 uE12; uniform vec3 uE22;   /* + the next sun step's map (third part) */   /* + stage 2: the key light SHADOW MAP in the right half (uSm = s0, t0, texels per unit, on) */   /* LK_GLMODEL v1: model buffer (z * 8 + 32768 in r / g, octahedral normal in b / a), its room picture origin + size, on */
+uniform float uProf; uniform sampler2D mdl; uniform vec4 uMo; uniform float uMdl; uniform vec4 uSmo; uniform vec2 uSmSl; uniform float uHand; uniform float uAoflt; uniform vec4 uSm; uniform vec3 uE1; uniform vec3 uE2; uniform vec4 uSm2; uniform vec3 uE12; uniform vec3 uE22;   /* + the next sun step's map (third part) */   /* + stage 2: the key light SHADOW MAP in the right half (uSm = s0, t0, texels per unit, on) */   /* LK_GLMODEL v1: model buffer (z * 8 + 32768 in r / g, octahedral normal in b / a), its room picture origin + size, on */
 float gBest = 0.0, gBH = 0.0, gBX = 0.0, gBY = 0.0; vec3 gN = vec3(0.0, 0.0, 1.0); vec2 gMB = vec2(0.0, 0.0); float gGen = 0.0, gMH = 0.0, gMS = 0.0, gKM = 0.0, gSoft = 0.0;   /* gKM: the key light march of keyShare (the model's own sub columns come from the shadow map) */   /* gMH: the view ray returned the model; gMS: this pixel is a model SIDE face (AO sees the ground below the model) */   /* LK_GLMODEL v1: the real normal of a model pixel (face code 20) / its raw bytes from the model buffer */
 vec3 octdec(vec2 b) { vec2 e = b / 255.0 * 2.0 - 1.0; vec3 n = vec3(e.x, e.y, 1.0 - abs(e.x) - abs(e.y)); if (n.z < 0.0) { vec2 w = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0); n.x = w.x; n.y = w.y; } return normalize(n); }
 float fclassic(vec3 n) { if (n.z > 0.94) return 1.0; float a = degrees(atan(n.y, n.x)), k = floor((a + 45.0) / 11.25 + 0.5); return clamp(4.0 + k, 4.0, 19.0); }   /* the nearest old face code (room A for the light pass / CPU readers) */
@@ -951,7 +951,7 @@ float sunShare(vec3 sd, float hs, float U, float V, float face, float z, float r
   float cx = floor((pp.x - n.x * 2.0) / 4.0), cy = floor((pp.y - n.y * 2.0) / 4.0), ob = 0.0;
   if (cx >= 0.0 && cy >= 0.0 && cx < 296.0 && cy < 296.0) { vec4 f0 = FN(cx, cy, 0.0), f1 = FN(cx, cy, 1.0); ob = S16(B(f0.b), B(f0.a)); if (ob > 0.0 && ob < 1024.0 && B(f1.b) == 1.0 && layA < 0.5) ob = 0.0; }
   if (ob == 0.0 && robj != 0.0 && layA > 0.5) ob = robj;
-  vec3 ps = vec3(pp.x + n.x * 3.0, pp.y + n.y * 3.0, z + n.z * 3.0) + vec3(1.0); gKM = 1.0; float vis = sunvis(sd, hs, ps, ob); gKM = 0.0;   /* LK_GLCORNER v1 (user 2026-11-29 rec_20261129_0604 room 464: 1-2 px black lines on the stairs):
+  vec3 ps = vec3(pp.x + n.x * 3.0, pp.y + n.y * 3.0, z + n.z * 3.0) + vec3(1.0); gKM = 1.0; float vis = (hs > 0.5 ? uSm2.w : uSm.w) > 2.5 ? 1.0 : sunvis(sd, hs, ps, ob); gKM = 0.0;   /* LK_GLCORNER v1 (user 2026-11-29 rec_20261129_0604 room 464: 1-2 px black lines on the stairs):
      a receiver ON a concave vertical edge (two step faces meeting) has x or y a hair inside the diagonal cell; the offset along its own face normal kept it inside that cell's
      box = fully shadowed (receiver map: cell (20, 33) between the faces of (20, 34) and (21, 33)). A visible point always has free space towards the camera (1, 1, 1): one unit
      that way leaves every box, shadow edges move by one unit at most */
@@ -960,12 +960,14 @@ float sunShare(vec3 sd, float hs, float U, float V, float face, float z, float r
 float smD(vec2 c, float hs) { if (c.x < 0.0 || c.y < 0.0 || c.x >= 1024.0 || c.y >= 1024.0) return -99999.0; vec4 m = texture2D(mdl, (vec2(2048.0 + 1024.0 * (hs > 0.5 ? uSmSl.y : uSmSl.x), 0.0) + floor(c) + 0.5) / vec2(4096.0, 2048.0));   /* LK_GLOBJ v1: the slot that holds this map */
   float e = B(m.r) + 256.0 * B(m.g); return e > 0.5 ? (e - 32768.0) / 8.0 : -99999.0; }   /* stage 2: the model's nearest depth towards the key light at shadow map texel c */
 float smvis2(vec3 p, vec3 n, vec3 sd, float hs, float kp) {   /* n: the receiver's normal (receiver plane bias: a tap expects the receiver's own plane, so a flat or slanted surface never shadows itself) */   /* stage 2: light share from a MODEL SHADOW MAP (hs 0: key / sun, 1: next sun step): blocker search, then a filter whose width grows with the distance to the blocker (the march's penumbra rule, kp) */
-  vec4 sm = hs > 0.5 ? uSm2 : uSm; if (sm.w < 0.5) return 1.0;
+  vec4 sm = hs > 0.5 ? uSm2 : uSm; if (sm.w < 0.5 || mod(floor(uProf / 32.0), 2.0) > 0.5) return 1.0;   /* uProf 32: test aid (timing) */
   vec3 e1 = hs > 0.5 ? uE12 : uE1, e2 = hs > 0.5 ? uE22 : uE2;
   vec3 d = normalize(sd); p += d * uSmo.x; float dp = dot(p, d), bs = 0.0, bn = 0.0, lit = 0.0, nd = max(dot(n, d), 0.25); vec2 c = (vec2(dot(p, e1), dot(p, e2)) - sm.xy) * sm.z, g = -vec2(dot(n, e1), dot(n, e2)) / nd;   /* LK_GLROOM v1 tunables uSmo: x = receiver moved towards the light, y = least filter width, z = depth bias (default 0 / 0.75 / 1.5 = before) */   /* g: depth change of the receiver's plane per unit */
-  for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { vec2 o = vec2(float(i), float(j)) * 2.0; float D = smD(c + o * sm.z, hs), e = dp + dot(o, g); if (D > e + uSmo.z) { bs += D - e; bn += 1.0; } }
+  if (mod(floor(uProf / 256.0), 2.0) > 0.5) { for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 o = vec2(float(i), float(j)) * 4.0; float D = smD(c + o * sm.z, hs), e = dp + dot(o, g); if (D > e + uSmo.z) { bs += D - e; bn += 1.0; } } }   /* uProf 256: test aid, 3 x 3 blocker search */
+  else for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { vec2 o = vec2(float(i), float(j)) * 2.0; float D = smD(c + o * sm.z, hs), e = dp + dot(o, g); if (D > e + uSmo.z) { bs += D - e; bn += 1.0; } }
   if (bn < 0.5) return 1.0;
   float w = clamp((bs / bn) * sqrt(d.x * d.x + d.y * d.y) / kp, uSmo.y, 12.0);
+  if (mod(floor(uProf / 128.0), 2.0) > 0.5) { for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { vec2 o = (vec2(float(i), float(j)) - 1.5) * w / 1.5; float D = smD(c + o * sm.z, hs); if (D <= dp + dot(o, g) + uSmo.z) lit += 1.0; } return lit / 16.0; }   /* uProf 128: test aid, 4 x 4 filter */
   for (int j = -3; j <= 3; j++) for (int i = -3; i <= 3; i++) { vec2 o = vec2(float(i), float(j)) * w / 3.0; float D = smD(c + o * sm.z, hs); if (D <= dp + dot(o, g) + uSmo.z) lit += 1.0; }
   return lit / 49.0; }
 float smvis(vec3 p, vec3 n) { return smvis2(p, n, uSd, 0.0, mod(abs(uKpen), 2000.0)); }
@@ -1149,6 +1151,7 @@ float aoP(float ix, float iy, float face, float z) {
   if (face < 0.5 || uAor < 0.5) return 255.0;
   if (uMdl > 1.5 && uMdl < 2.5 && gMS > 0.5) return 7.0;   /* LK_GLMODEL v1 test aid (LANDSTALKER_GL5_MODELDBG=3): marks model side pixels */
   vec3 a = anchor(ix, iy, face, z); vec3 p = P(uBlk.x * 32.0 + a.x, uBlk.y * 32.0 + a.y, a.z); return floor(aoval(p.x, p.y, a.z, face) * 255.0 + 0.5); }
+bool pb(float b) { return mod(floor(uProf / b), 2.0) > 0.5; }   /* test aid LANDSTALKER_GL5_PROF (bits: 1 terms, 2 AO, 4 sun, 8 shafts, 16 view ray, 32 model shadow map filter, 64 next sun step): parts left out, only to time them */
 float sunP(vec3 sd, float hs, float ix, float iy, float face, float z, float robj, float la) {   /* sun share (sun rooms) or key light share (key light rooms), as the block stores it */
   float U = uBlk.x * 32.0 + ix, V = uBlk.y * 32.0 + iy;
   if (uSunR > 0.5) return face < 0.5 ? 0.0 : sunShare(sd, hs, U, V, face, z, robj, la);
@@ -1158,6 +1161,7 @@ void main() {   /* uMode 0: GL5b geometry (32 x 64: rows 0..31 face / z lo / z h
      1: compare planes (rows 0..31 terms 0..3, 32..63 terms 4..7, 64..95 AO, 96..127 sun / key share, 128..159 shaft beam / pool);
      2: GL5c packed planes for the room textures (0 roomT0, 1 roomT1, 2 roomA face / sun / sunn / ao, 3 roomB z lo / z hi / beam / pool, 4 roomK key light km) */
   vec2 fc = floor(gl_FragCoord.xy); float ix = fc.x, plane = floor(fc.y / 32.0), iy = fc.y - 32.0 * plane, U = uBlk.x * 32.0 + ix, V = uBlk.y * 32.0 + iy;
+  if (uMode < 0.5 && pb(16.0)) { gl_FragColor = vec4(0.0); return; }
   if (uMode < 0.5) { float la = B(texture2D(bex, (vec2(ix, iy) + 0.5) / 32.0).b); vec3 vr = viewray(U, V, la); float zz = vr.y < 0.0 ? vr.y + 65536.0 : vr.y, ro = vr.z < 0.0 ? vr.z + 65536.0 : vr.z;
     gl_FragColor = plane < 0.5 ? vec4(vr.x, mod(zz, 256.0), floor(zz / 256.0), la) / 255.0 : vec4(mod(ro, 256.0), floor(ro / 256.0), gMH * gMB.x, gMH * gMB.y) / 255.0; return; }
   vec4 g0 = G(ix, iy), g1 = G(ix, iy + 32.0);
@@ -1165,14 +1169,14 @@ void main() {   /* uMode 0: GL5b geometry (32 x 64: rows 0..31 face / z lo / z h
   if (B(g0.r) < 0.5 && ix > 0.5 && ix < 30.5) { vec4 gl2 = G(ix - 1.0, iy), gr2 = G(ix + 1.0, iy); if (B(gl2.r) > 0.5 && B(gr2.r) > 0.5) { if (S16(B(gr2.g), B(gr2.b)) >= S16(B(gl2.g), B(gl2.b))) { g0 = gr2; g1 = G(ix + 1.0, iy + 32.0); } else { g0 = gl2; g1 = G(ix - 1.0, iy + 32.0); } } }   /* (left / right too: the block's top and bottom rows have no neighbour above / below) */   /* LK_RAYCORNER v1: a 1 px crack (no surface, a surface right above AND below: the ray slipped between two columns) takes the higher neighbour's hit; a real silhouette has a surface on one side only and stays */
   float face = B(g0.r), z = S16(B(g0.g), B(g0.b)), la = B(g0.a), robj = S16(B(g1.r), B(g1.g));
   if (face > 19.5) { gN = octdec(vec2(B(g1.b), B(g1.a))); gMS = 1.0; }   /* LK_GLMODEL v1 */
-  if (plane < 1.5) { gl_FragColor = face < 0.5 ? vec4(0.0) : termsP(plane, face, z, U, V) / 255.0; return; }
+  if (plane < 1.5) { gl_FragColor = face < 0.5 || pb(1.0) ? vec4(0.0) : termsP(plane, face, z, U, V) / 255.0; return; }
   if (uMode < 1.5) {
     if (plane < 2.5) { gl_FragColor = vec4(aoP(ix, iy, face, z) / 255.0, 0.0, 0.0, 0.0); return; }
     if (plane < 3.5) { gl_FragColor = vec4(sunP(uSd, 0.0, ix, iy, face, z, robj, la) / 255.0, 0.0, 0.0, 0.0); return; }
     vec2 bp = uNsh > 0.5 ? shafts(U, V, face, z) : vec2(0.0); gl_FragColor = vec4(bp.x / 255.0, bp.y / 255.0, 0.0, 0.0); return; }
-  if (plane < 2.5) { float sv = sunP(uSd, 0.0, ix, iy, face, z, robj, la), svn = (uSunN > 0.5 && face > 0.5) ? sunP(uSdN, 1.0, ix, iy, face, z, robj, la) : 0.0;
-    gl_FragColor = vec4(face > 19.5 ? fclassic(gN) : face, sv, svn, aoP(ix, iy, face, z)) / 255.0; return; }
-  vec2 bp = uNsh > 0.5 ? shafts(U, V, face, z) : vec2(0.0);
+  if (plane < 2.5) { float sv = pb(4.0) ? 255.0 : sunP(uSd, 0.0, ix, iy, face, z, robj, la), svn = (uSunN > 0.5 && face > 0.5 && !pb(4.0) && !pb(64.0)) ? sunP(uSdN, 1.0, ix, iy, face, z, robj, la) : 0.0;
+    gl_FragColor = vec4(face > 19.5 ? fclassic(gN) : face, sv, svn, pb(2.0) ? 255.0 : aoP(ix, iy, face, z)) / 255.0; return; }
+  vec2 bp = uNsh > 0.5 && !pb(8.0) ? shafts(U, V, face, z) : vec2(0.0);
   if (plane < 3.5) { float zz = z < 0.0 ? z + 65536.0 : z; gl_FragColor = vec4(mod(zz, 256.0), floor(zz / 256.0), bp.x, bp.y) / 255.0; return; }
   vec4 K = vec4(0.0);
   if (uKm > 0.5) { float u = sunP(uSd, 0.0, ix, iy, face, z, robj, la) / 255.0, a = aoP(ix, iy, face, z) / 255.0; vec3 f3 = vec3(uKA * 0.97 + uKK * u * 1.04, uKA * 0.99 + uKK * u, uKA * 1.05 + uKK * u * 0.92);
@@ -1285,7 +1289,8 @@ LKGL_FN(void, glFramebufferRenderbuffer, (lkGLenum, lkGLenum, lkGLenum, lkGLuint
 #define LK_GM_NMAX 64   /* LK_GMNMAX v1 (2026-11-27): meshes per room in the model buffer / shadow maps / sword glow map (was 16: rooms with 15+ mesh ops silently dropped their LAST entries = the trees / bushes object model and the generated room model; 432 433 436 737 already had 17..21) */
 #define LK_GM_MB 2048   /* LK_GLROOM v1: the model buffer (whole rooms: up to ~1750 x 1100 picture pixels); texture 4096 x 2048 = model buffer | shadow map 0 | shadow map 1 (each 1024 x 1024) */
 static float lk_gs_sdir[2][3], lk_gs_ssm[2][4], lk_gs_se1[2][3], lk_gs_se2[2][3]; static unsigned lk_gs_sgen[2] = { 0xFFFFFFFFu, 0xFFFFFFFFu }; static int lk_gs_slot[2] = { 0, 1 };   /* LK_GLOBJ v1: the two shadow map slots (direction + projection they hold) */
-static int lk_gm_roomsm(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_ROOMSM"); v = e ? atoi(e) : 0; } return v; }   /* LK_GLROOM v1 test aid */
+static int lk_gm_sunsm(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_SUNSM"); v = e ? atoi(e) : 0; } return v; }   /* SHADOW MAP REWORK prototype (2026-11-29): the sun share only from the shadow map (no march) */
+static int lk_gm_roomsm(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_ROOMSM"); v = e ? atoi(e) : 0; if (lk_gm_sunsm()) v = 1; } return v; }   /* LK_GLROOM v1 test aid */
 static int lk_gm_st, lk_gm_on, lk_gm_dbg = -1; static lkGLuint lk_gm_prog, lk_gm_fbo, lk_gm_tex, lk_gm_rb; static lkGLint lk_gm_uo, lk_gm_ug, lk_gm_ub; static float lk_gm_mo[4];
 /* stage 2 (key light SHADOW MAP, right half of the same texture): the models seen from the key light direction d (lk_lt_sd), orthographic, s = p . e1, t = p . e2, depth = p . d
    (nearest to the light kept), texels per unit uSm.z; redrawn when the room world or d changes.  LANDSTALKER_LT_MODELSM=0 = off (test aid: stage 1 only) */
@@ -1396,7 +1401,7 @@ static void lk_gm_render(const float *sc, int smonly) {   /* smonly (LK_GLOBJ v1
     for (i = 0; i < n; i++) if ((i != lk_gl_mgenix || lk_gm_roomsm()) && i < LK_GM_NMAX) for (j = 0; j < 8; j++) { const float *B0 = lk_gm_box(i, tri[i], nt[i]); float v[3] = { B0[(j & 1) ? 3 : 0], B0[(j & 2) ? 4 : 1], B0[(j & 4) ? 5 : 2] }; float a = v[0] * e1[0] + v[1] * e1[1] + v[2] * e1[2], b = v[0] * e2[0] + v[1] * e2[1] + v[2] * e2[2];
         if (a < s0) s0 = a; if (a > s1) s1 = a; if (b < t0) t0 = b; if (b > t1) t1 = b; }
     s0 -= 16.0f; t0 -= 16.0f; s1 += 16.0f; t1 += 16.0f; k = 1000.0f / (s1 - s0 > t1 - t0 ? s1 - s0 : t1 - t0); if (k > 4.0f) k = 4.0f;
-    SM[0] = s0; SM[1] = t0; SM[2] = k; SM[3] = lk_gm_roomsm() && lk_gl_mgenix >= 0 ? 2.0f : 1.0f;   /* 2 = the room boxes are in it (the marches leave them out) */ memcpy(hs ? lk_gs_e12 : lk_gs_e1, e1, sizeof e1); memcpy(hs ? lk_gs_e22 : lk_gs_e2, e2, sizeof e2);
+    SM[0] = s0; SM[1] = t0; SM[2] = k; SM[3] = lk_gm_roomsm() && lk_gl_mgenix >= 0 ? (lk_gm_sunsm() ? 3.0f : 2.0f) : 1.0f;   /* 3 = SUNSM prototype: the sun share from the map alone */   /* 2 = the room boxes are in it (the marches leave them out) */ memcpy(hs ? lk_gs_e12 : lk_gs_e1, e1, sizeof e1); memcpy(hs ? lk_gs_e22 : lk_gs_e2, e2, sizeof e2);
     { extern unsigned lk_lt_mgen; int sl, hit = -1; for (sl = 0; sl < 2; sl++) if (lk_gs_sgen[sl] == lk_lt_mgen && !memcmp(lk_gs_sdir[sl], d, sizeof lk_gs_sdir[sl]) && !memcmp(lk_gs_ssm[sl], SM, sizeof lk_gs_ssm[sl])) hit = sl;   /* LK_GLOBJ v1: a sun step: the new 'current'
            map is the old 'next' one -> reuse its slot, draw only the new one */
       if (hit >= 0) { lk_gs_slot[hs] = hit; if (lk_gm_dbg) printf("gl5: shadow map %%d reused from slot %%d\n", hs, hit); continue; }
@@ -1587,6 +1592,7 @@ static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const fl
   for (j = 0; j < n; j++) { static const int pt[5] = { 5, 6, 3, 7, 8 }; int k; bx = lx[j]; by = ly[j];
     lk_gl_bextra(bx, by, ex); lk_glActiveTexture(0x84C6); lk_glBindTexture(0x0DE1, lk_g5_bx2); lk_glTexSubImage2D(0x0DE1, 0, 0, 0, 32, 32, 0x1908, 0x1401, ex);
     lk_glUniform2f(lk_g5_u[7], (float)bx, (float)by);
+    { static int pf = -2; static lkGLint pl = -1; if (pf == -2) { const char *e = getenv("LANDSTALKER_GL5_PROF"); pf = e ? atoi(e) : 0; pl = lk_glGetUniformLocation(lk_g5_prog, "uProf"); } if (pl >= 0) lk_glUniform1f(pl, (float)pf); }   /* test aid: parts left out (timing) */
     lk_glUniform1f(lk_g5_u[29], 0.0f); lk_glViewport(0, 0, 32, 64); lk_glDrawArrays(0x0005, 0, 4);
     lk_glActiveTexture(0x84CA); lk_glBindTexture(0x0DE1, lk_g5_geo); lk_glCopyTexSubImage2D(0x0DE1, 0, 0, 0, 0, 0, 32, 64);
     lk_glUniform1f(lk_g5_u[29], 2.0f); lk_glViewport(0, 0, 32, 160); lk_glDrawArrays(0x0005, 0, 4);

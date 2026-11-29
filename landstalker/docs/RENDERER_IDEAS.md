@@ -210,3 +210,12 @@ light pass itself is ~0.2 ms. A per-frame budget did not help (the work only mov
 3. The block path stays switchable (and the fallback) until the user is happy with the new picture everywhere.
 Risks: the soft edges look a little different; special cases living in the voxel world (plant crowns, thin walls, figure shadows, phantom
 blocks) must exist as real geometry (the 3D light models of the last weeks are exactly that).
+**Measured 2026-11-29 evening (Mercator 631 / 632, rec_20261129_1043, hidden window, GPU at 200 MHz almost all the time, GL5 ms per light block):**
+default 2.24..2.33; test aid LANDSTALKER_GL5_PROF=bits leaves parts out (1 flame terms 2.26, 2 AO 2.34, 8 shafts 2.16, 4 SUN 0.80, 15 all but the view ray 0.78,
+31 all 0.23; 32 model shadow map filter 1.77, 64 next sun step 1.77, 96 both 0.98; 128 = 4 x 4 filter 2.14, 256 = 3 x 3 blocker search 2.30, 384 both 1.95).
+So the SUN dominates, but mostly through the MODEL SHADOW MAP FILTER (smvis2: 25 + 49 taps, cost ~linear in taps) and the NEXT SUN STEP (every block computes
+the sun twice); the field march itself is only ~0.2 ms per step. The view ray is computed twice per pixel (geometry pass 32 x 64 = both planes) = ~0.27 ms.
+Prototype LANDSTALKER_LT_SUNSM=1 (room boxes into the shadow map, sun share from the map alone, no march): only 2.31 -> 1.92 ms (-17 %) and the picture LOSES
+shadows (castle wall 632 frame 1000: the tower's shadow on the wall face missing; 60719 / 114568 px differ > 8 at frames 700 / 1000) -> 'all through shadow maps'
+is NOT the lever. Revised plan (user decision open): (a) view ray once per pixel (exact), (b) next sun step deferred to quiet frames (the block shows the current
+step until its next-step share arrives), (c) fewer filter taps (picture changes slightly). Expected together ~ -50 % GPU time per block.
