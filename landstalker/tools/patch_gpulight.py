@@ -1630,7 +1630,8 @@ static const float *lk_swsm_cp[LK_GM_NMAX]; static int lk_swsm_cn[LK_GM_NMAX], l
 static const char *lk_swsm_vs = "#version 120\nuniform vec3 uC; uniform float uF; varying vec3 vD;\n"
   "void main() { vec3 d = gl_Vertex.xyz - uC; float fw, u, v; vD = d;\n"
   "  if (uF < 0.5) { fw = d.x; u = d.y; v = d.z; } else if (uF < 1.5) { fw = -d.x; u = -d.y; v = d.z; } else if (uF < 2.5) { fw = d.y; u = d.x; v = d.z; } else if (uF < 3.5) { fw = -d.y; u = d.x; v = d.z; } else if (uF < 4.5) { fw = d.z; u = d.x; v = d.y; } else { fw = -d.z; u = d.x; v = d.y; }\n"
-  "  gl_Position = vec4(u, v, fw * 1.003914 - 2.003914, fw); }\n";   /* 90 degree faces, near 1, far 512 */
+  "  gl_Position = vec4(u, v, fw * 1.048 - 24.576, fw); }\n";   /* 90 degree faces, near 12, far 512 (LK_SWSMNEAR v1, user 2026-11-29 rec_20261129_0802 room 475: 'hardly any sword light at that spot, just beside it yes':
+     Nigel next to a pine: the glow point (his centre + 18) lay INSIDE the crown model, the whole cube saw the crown 0..8 units away = every receiver shadowed; near was 1) */
 static const char *lk_swsm_fs = "#version 120\nvarying vec3 vD;\n"
   "void main() { float q = clamp(floor(length(vD) * 16.0 + 0.5), 1.0, 65534.0); gl_FragColor = vec4(mod(q, 256.0), floor(q / 256.0), 0.0, 0.0) / 255.0; }\n";
 static int lk_swsm_boxopt(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_SWSH_MAPBOX"); v = e ? atoi(e) != 0 : 1; } return v; }   /* =0: room boxes stay with the field march (mode 1) */

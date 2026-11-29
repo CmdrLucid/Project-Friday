@@ -2223,6 +2223,7 @@ static void lk_lt_step(void) {   /* once per frame: room / height map change, fl
     lk_lt_swon = lk_lt_on && (lk_lt_nfl > 0 || (lk_dn_on && lk_dn_sunk < 0.7f)) && sw >= 1 && sw <= 4;   /* v5: not in rooms lit only by the sun; LK_DAYNIGHT v2: outdoors at dusk / night too (user 2026-11-06: 'nachts sollten die Schwerteffekte auch draussen Licht abgeben') */
     want = swing ? 1.0f : 0.0f;   /* user 2026-11-03: no light while walking, only while swinging */ lk_lt_swk += (want - lk_lt_swk) * (want > lk_lt_swk ? 0.6f : 0.15f);
     if (lk_lt_swk < 0.02f) lk_lt_swon = 0;
+    { static int sd = -1; if (sd < 0) sd = getenv("LANDSTALKER_SW_DBG") != NULL; if (sd && (swing || lk_lt_swk > 0.02f)) printf("swdbg: frame %%ld act %%X sw %%d swk %%.2f swon %%d lt_on %%d nfl %%d dn_on %%d sunk %%.2f pos %%d,%%d,%%d\n", fr, SB(0xFF542C) & 0xFF, sw, lk_lt_swk, lk_lt_swon, lk_lt_on, lk_lt_nfl, lk_dn_on, lk_dn_sunk, SW(0xFF5414), SW(0xFF5416), (int)(int16_t)SW(0xFF5412)); }   /* test aid */
     if (lk_lt_swon) { float f = (1.0f + 0.05f * sinf((float)fr * 0.3f)) * (lk_lt_nfl > 0 || !lk_dn_on ? 1.0f : (0.7f - lk_dn_sunk) / 0.7f * 1.3f);   /* (outdoors: grows as the sun fades) */
       lk_lt_sw.x = (float)SW(0xFF5414); lk_lt_sw.y = (float)SW(0xFF5416); lk_lt_sw.z = (float)(int16_t)SW(0xFF5412) + 18.0f;
       lk_lt_sw.r = swc[sw][0] * lk_lt_swk * 0.8f * f; lk_lt_sw.g = swc[sw][1] * lk_lt_swk * 0.8f * f; lk_lt_sw.b = swc[sw][2] * lk_lt_swk * 0.8f * f; lk_lt_sw.lava = 0; }

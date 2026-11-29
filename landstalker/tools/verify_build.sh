@@ -215,6 +215,7 @@ chk "Schwert-Schatten durch das feine Feld (LK_SWSHFINE v1)" $G/src/platform_sdl
 chk "Schwert-Schatten als Flaechenlicht (LK_SWSHAREA v1)" $G/src/platform_sdl.c              "LK_SWSHAREA v1"
 chk "Schwertlicht: echte Normalen der 3D-Formen (LK_SWMNRM v1)" $G/src/platform_sdl.c           "LK_SWMNRM v1"
 chk "Schwertlicht: Schattenkarte der 3D-Formen (LK_SWSM v1)" $G/src/platform_sdl.c              "LK_SWSM v1"
+chk "Schwertlicht: Lichtpunkt in einer Baumkrone (LK_SWSMNEAR v1)" $G/src/platform_sdl.c              "LK_SWSMNEAR v1"
 chk "Licht: keine Haarlinien an Innenecken (LK_GLCORNER v1)" $G/src/platform_sdl.c              "LK_GLCORNER v1"
 chk "Breitbild: abgetrennte Kartenstuecke ausserhalb (LK_OFFMAP v3)" $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_OFFMAP v3"
 chk "Schwertlicht / Bounce an Kastenkanten (LK_SWCORNER v1)" $G/src/platform_sdl.c              "LK_SWCORNER v1"

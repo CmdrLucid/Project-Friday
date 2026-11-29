@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """lightedges.py ROM ROOMS --run OUTDIR [--spots] [--sword] (--sword: also night sword-swing pictures with / without the glow; score them with --dir OUTDIR --swordscore) [--headless] [--top N]   (--spots: a grid of positions per room so every part of it is in a picture, not only the centre)   (GPU hidden window by default since 2026-11-12; --headless = unlit, useless for light)   -- finds HARD EDGES in the lighting (user 2026-11-05: 'bei Lichtquellen nach scharfen Kanten als potenziellen Fehler suchen')
    lightedges.py ROM ROOMS --dir OUTDIR             -- re-score the shots of an earlier --run
-LIGHTEDGES_CELLS=file ('room x y' lines): Nigel at exactly these walkable cells instead of the room centre / --spots grid (phantomcheck candidates).
+LIGHTEDGES_CELLS=file ('room x y' lines; 'x.ss y.ss' with the .chk's hex sub cell = exactly that point, 2026-11-29): Nigel at exactly these walkable cells instead of the room centre / --spots grid (phantomcheck candidates).
 LIGHTEDGES_BIN=path runs another binary (e.g. a copy of the build before a change, for before / after pictures).
 LIGHTEDGES_WIDE (19) widescreen columns (39 = the widest; 2026-11-28 room 629 off-map piece), LIGHTEDGES_JOBS (4) runs in parallel, LIGHTEDGES_BATCH (16) warps per run; LIGHTEDGES_SWORD (1) glow colour, LIGHTEDGES_SWTIME (22) time of day of the --sword passes. Each run writes b??_?/interp.txt (interpreter fallback log, only if something ran there).
 ROOMS: comma list of room numbers, or 'castle' (the Mercator castle interior rooms 51..97).
@@ -72,20 +72,20 @@ def run(rom_path, rooms, out, batch=int(os.environ.get("LIGHTEDGES_BATCH", "16")
         for l in open(cf):
             q = l.split()
             if len(q) < 3 or not q[0].isdigit(): continue
-            r, x, y = int(q[0]), int(q[1]), int(q[2])
+            r, x, y = int(q[0]), int(q[1].split('.')[0]), int(q[2].split('.')[0])   # 2026-11-29: 'x.ss' (hex sub cell as in the .chk) = exactly there (default .08 = the cell centre)
             if r not in rooms: continue
             if r not in hc: hc[r] = ps.heights(rom, r)
-            jobs_all.append((r, sum(1 for j in jobs_all if j[0] == r), (x, y), hc[r].get((x, y), (0, False))[0]))
+            jobs_all.append((r, sum(1 for j in jobs_all if j[0] == r), (x, y), hc[r].get((x, y), (0, False))[0], q[1].split('.')[1] if '.' in q[1] else '08', q[2].split('.')[1] if '.' in q[2] else '08'))
     else:
         for r in rooms:
-            for k, ((x, y), h) in enumerate(spots(ps.heights(rom, r), all_spots)): jobs_all.append((r, k, (x, y), h))
+            for k, ((x, y), h) in enumerate(spots(ps.heights(rom, r), all_spots)): jobs_all.append((r, k, (x, y), h, '08', '08'))
     print("lightedges: %d rooms, %d pictures" % (len(rooms), len(jobs_all)), flush=True)
     rooms = jobs_all
     qs = next((l.split("=", 1)[1].strip() for l in open(REC + ".cfg") if "QSPLAY" in l), "")
     for b in range(0, len(rooms), batch):
         warps, ats, shots, fr, part = [], [], [], 2100, []
-        for r, sk, (x, y), h in jobs_all[b:b + batch]:
-            warps.append("%d:%d.08,%d.08,%04X" % (r, x, y, 16 * h)); ats.append(str(fr)); shots.append(str(fr + 100)); part.append((r, fr + 100, sk)); fr += 160
+        for r, sk, (x, y), h, fx, fy in jobs_all[b:b + batch]:
+            warps.append("%d:%d.%s,%d.%s,%04X" % (r, x, fx, y, fy, 16 * h)); ats.append(str(fr)); shots.append(str(fr + 100)); part.append((r, fr + 100, sk)); fr += 160
         for light in ((0, 1, 2, 3) if sword else (0, 1)):   # --sword: 2 / 3 = night (LANDSTALKER_DAYTIME=22) and a sword swing per spot, 2 with the glow forced (LANDSTALKER_LIGHTING_SWORD), 3 without any glow (-1): same frames, only the glow differs
             d = os.path.join(out, "b%02d_%d" % (b // batch, light)); os.makedirs(os.path.join(d, "home"), exist_ok=True)
             subprocess.run("cp ~/Project-Friday-Test/aufnahmen/opts_%s/.landstalker_* %s/home/ 2>/dev/null; echo %d > %s/home/.landstalker_lighting; echo '0 0 19 1' > %s/home/.landstalker_display; cp ~/Project-Friday-Test/aufnahmen/save_%s.srm %s/s.srm" % (T, d, light, d, d, T, d), shell=True)   # 2026-11-15: CRT filter 0 (the CRT Pro scanlines turned soft light gradients into rows of false edges)
@@ -106,7 +106,7 @@ def run(rom_path, rooms, out, batch=int(os.environ.get("LIGHTEDGES_BATCH", "16")
             if gpu:   # --gpu (2026-11-12): the GPU light the user plays with: a hidden window, the presented picture (present_FRAME_gpu.png)
                 ps_ = env.pop("LANDSTALKER_SHOT"); env.update(LANDSTALKER_PRESENT_SHOT=ps_ if light >= 2 else ",".join(shots), LANDSTALKER_HIDDEN="1", LANDSTALKER_NOFOCUSPAUSE="1", SDL_AUDIODRIVER="dummy")
                 env.update({k: os.environ[k] for k in ("DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR") if k in os.environ})
-            env.update({k: v for k, v in os.environ.items() if k.startswith("LANDSTALKER_LT_") or k.startswith("LANDSTALKER_LIGHTING_") or k.startswith("LANDSTALKER_DAY") or k.startswith("LANDSTALKER_CLOUD") or k.startswith("LANDSTALKER_WATER") or k.startswith("LANDSTALKER_DN") or k.startswith("LANDSTALKER_GPUCOMP") or k.startswith("LANDSTALKER_GL5") or k.startswith("LANDSTALKER_SWSH") or k.startswith("LANDSTALKER_OFFMAP") or k.startswith("LANDSTALKER_OFFFIG")})   # test aids pass through (+ LANDSTALKER_GL5* GPU light debug views, 2026-11-24) (+ LANDSTALKER_DN* door light aids, e.g. LANDSTALKER_DN_PIDUMP, 2026-11-18) (e.g. LANDSTALKER_LT_AMB, LANDSTALKER_DAYTIME=15 = time of day)
+            env.update({k: v for k, v in os.environ.items() if k.startswith("LANDSTALKER_LT_") or k.startswith("LANDSTALKER_LIGHTING_") or k.startswith("LANDSTALKER_DAY") or k.startswith("LANDSTALKER_CLOUD") or k.startswith("LANDSTALKER_WATER") or k.startswith("LANDSTALKER_DN") or k.startswith("LANDSTALKER_GPUCOMP") or k.startswith("LANDSTALKER_GL5") or k.startswith("LANDSTALKER_SWSH") or k.startswith("LANDSTALKER_SW_DBG") or k.startswith("LANDSTALKER_OFFMAP") or k.startswith("LANDSTALKER_OFFFIG")})   # test aids pass through (+ LANDSTALKER_GL5* GPU light debug views, 2026-11-24) (+ LANDSTALKER_DN* door light aids, e.g. LANDSTALKER_DN_PIDUMP, 2026-11-18) (e.g. LANDSTALKER_LT_AMB, LANDSTALKER_DAYTIME=15 = time of day)
             while len([p for p in procs if p.poll() is None]) >= jobs: procs[0].wait(); procs = [p for p in procs if p.poll() is None]
             print("lightedges: batch %d lighting %d: %d warps" % (b // batch, light, len(warps)), flush=True)
             procs.append(subprocess.Popen([os.environ.get("LIGHTEDGES_BIN") or os.path.join(HERE, "build", "landstalker")] + ([] if gpu else ["--headless"]) + ["--frames", str(fr + 20), rom_path], env=env,
