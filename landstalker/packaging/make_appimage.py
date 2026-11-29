@@ -80,6 +80,10 @@ def main():
         p = os.path.join(ROOT, "tools", f)
         if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".sh", ".html")):
             copy(p, os.path.join(share, "tools", f))
+    for f in sorted(os.listdir(os.path.join(ROOT, "tools", "worldmap"))):   # the world map code + its hand data (tools/worldmap.py; from Project Tuesday by opojp, MIT)
+        p = os.path.join(ROOT, "tools", "worldmap", f)
+        if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".txt")):
+            copy(p, os.path.join(share, "tools", "worldmap", f))
     shutil.copytree(os.path.join(ROOT, "vendor", "genrecomp"), os.path.join(share, "vendor", "genrecomp"))
     shutil.copytree(zig, os.path.join(share, "vendor", "zig"), symlinks=True)
     # SDL2 headers (the library itself is the user's system SDL2)
@@ -123,6 +127,7 @@ def main():
     open(os.path.join(lic, "SDL2-LICENSE-zlib.txt"), "w").write(m.group(1).strip() + "\n")
     copy(os.path.join(ROOT, "..", "README.md"), os.path.join(lic, "Project-Friday-README.md"))
     copy(os.path.join(ROOT, "..", "LICENSE"), os.path.join(lic, "Project-Friday-LICENSE-MIT.txt"))
+    copy(os.path.join(ROOT, "tools", "worldmap", "LICENSE_ProjectTuesday.txt"), os.path.join(lic, "ProjectTuesday-map-LICENSE-MIT.txt"))   # the world map code (tools/worldmap/, by opojp)
     copy(os.path.join(ROOT, "lang", "OFL-Galmuri.txt"), os.path.join(lic, "Galmuri-font-LICENSE-OFL.txt"))   # the Hangul font of the Korean language (release 2.0 check)
     copy(os.path.join(ROOT, "lang", "CC0-PublicPixel.txt"), os.path.join(lic, "PublicPixel-font-LICENSE-CC0.txt"))   # LK_LGCYR v1: the 8x8 Cyrillic menu letters of Russian / Ukrainian
     copy(os.path.join(ROOT, "lang", "OFL-NotoSansCJK.txt"), os.path.join(lic, "NotoSansCJK-LICENSE-OFL.txt"))   # glyphs of the Korean / Japanese title subtitle (tools/titlefont.py)

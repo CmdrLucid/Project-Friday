@@ -590,6 +590,11 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
         shutil.copytree(os.path.join(work, "build", "lang"), os.path.join(work, "out", "lang"))
     if os.path.isdir(os.path.join(work, "build", "roommap")):   # room map data (tools/roommap.py), <exe dir>/roommap
         shutil.copytree(os.path.join(work, "build", "roommap"), os.path.join(work, "out", "roommap"))
+    if os.path.isdir(os.path.join(work, "build", "worldmap")):   # world map data (tools/worldmap.py), <exe dir>/worldmap: only what the game reads
+        os.makedirs(os.path.join(work, "out", "worldmap"), exist_ok=True)
+        for n in ("map.bin", "layout.map", "layout_overworld.map", "layout_overworld.map.bake"):
+            if os.path.isfile(os.path.join(work, "build", "worldmap", n)):
+                shutil.copy2(os.path.join(work, "build", "worldmap", n), os.path.join(work, "out", "worldmap", n))
     # the generated sources are no longer needed: keep only the program (saves disk space)
     rmtree(os.path.join(work, "src"))
     rmtree(os.path.join(work, ".deps"))

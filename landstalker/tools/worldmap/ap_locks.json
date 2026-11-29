@@ -1,0 +1,674 @@
+{
+ "script_warps": [
+  {
+   "from": [
+    421,
+    23,
+    22
+   ],
+   "to": [
+    111,
+    30,
+    53
+   ],
+   "fixed": true,
+   "why": "the Gola trigger in 421 (TA_86 $012024, knp_421_final) plays its scene and warps Nigel to 111 at 30,53: CSA_014D $01528E (move.w #$6F,$FF1204, Nigel $1E35, SpecialWarp $014266; ends with four movem pops and rts as CSA_00D6); no csa: the game's own step always runs (never shuffled: fixed) (the Gola items open this warp, a cutscene warp to 111, a room not on our map nor a connection of 421; there the final boss, whose death triggers the AP goal; the warp is never randomized and always goes to 111)"
+  },
+  {
+   "from": [
+    493,
+    37,
+    48
+   ],
+   "to": [
+    543,
+    44,
+    39
+   ],
+   "csa": "014398",
+   "csa_room": 495,
+   "why": "the ship to Verla: the captain's scene (npc 40, talked to at 37,48 on the pier with the ship, 494, 493's variant) sails, its last step CSA_00D6 $014398 in 495 (text 192) loads 543 (build/script.log 2026-11-19 00:38:08: the ship ends at 543). Arrival 44,39 for now (the scene's own cell is $2D28 = 45,40). Shuffled with the holes: src/misc/patch_script_warps.py sends Nigel the seed's way (csa / csa_room). Its top end locked on verla_ship_boarding (locks)"
+  },
+  {
+   "from": [
+    348,
+    22,
+    20
+   ],
+   "to": [
+    475,
+    22,
+    28
+   ],
+   "same_as": [
+    781,
+    50,
+    28
+   ],
+   "why": "drawn from 22,20 (in front of the middle chest, where Zak's trap springs; first 18,24); Zak's trap in the Lake Shrine boss room 348 (CSA_00F6 $0146F0, started at 18,24: FF1039.5 LAKE_SHRINE_ZAK_TRAP_DONE, build/flags.log 2026-11-21 15:56:03): it loads 784 ($014730, Nigel at 23,24, texts 221 / 222) and ends with a branch into CSA_009A $013C64, Mir's warp to 475 22,28 (FF102A.5 LAKE_SHRINE_DONE_WORLD_CHANGED). same_as: not shuffled by itself, it goes wherever Mir's warp 781 50,28 goes in the seed (src/misc/patch_mir_treasure.py v4: CSA_009A in 784) (the cutscene warp in 348 shows as a warp; in the normal game it ends at the same place as the warp from Mir's Tower, and in entrance rando it goes to the same place as that warp too)"
+  },
+  {
+   "from": [
+    781,
+    50,
+    28
+   ],
+   "to": [
+    475,
+    22,
+    28
+   ],
+   "why": "Mir's treasure room 781: its question (CSA_009B, cutscene text 137, by the chests) answered yes warps Nigel to 475 (CSA_009A $013C64: SetRoomNumber $1DB; build/flags.log 2026-11-16 13:02:01, Nigel at 475 22,28); a 'warp' out of 781: default 475, randomized by the entrance rando too, drawn like a normal warp, just one way; 50,28 the middle of where the question comes (49..51, 27..29)"
+  }
+ ],
+ "exit_marks": [
+  {
+   "exit": [
+    125,
+    39,
+    33
+   ],
+   "at": [
+    32,
+    32
+   ],
+   "to": 128,
+   "why": "the drop 128 -> 125 lands at 32,32, where the drop from 123 comes through (it continues the 123 drop), not at the ROM record's 39,33"
+  },
+  {
+   "exit": [
+    128,
+    48,
+    33
+   ],
+   "at": [
+    32,
+    32
+   ],
+   "why": "the drop 128 -> 125 shown from 32,32, where the drop from 132 lands, not at the ROM record's 48,33"
+  },
+  {
+   "exit": [
+    231,
+    30,
+    25
+   ],
+   "at": [
+    30,
+    24,
+    4
+   ],
+   "why": "the door 231 -> 232 comes out at 30,24 (height $40 = 4 steps, F5's Z is hex), not at the ROM record's 30,25 (where O5 / O6 stand)"
+  },
+  {
+   "exit": [
+    163,
+    22,
+    48
+   ],
+   "at": [
+    25,
+    50
+   ],
+   "why": "the drop into 163 (the raft ride) lands at 25,50, on the raft (163's E1, type $35 at 24,51), not at the ROM record's 22,48 beside it; in entrance rando, dropping into 163 there landed Nigel on the ground, watching the raft go away without him, and the map showed the drop at the wrong place"
+  },
+  {
+   "exit": [
+    786,
+    22,
+    23
+   ],
+   "at": [
+    23,
+    23
+   ],
+   "draw_only": true,
+   "why": "Helga's elevator 786 / 785 (two-way drop, ROM records 22,23 in both rooms) drawn one cell +X, at 23,23, in line with the drops 792 / 797 below it (the 786-785 line moved +1 x to line up with the rest of the drops); draw_only: map, minimap and F5 only, where a seed lands Nigel stays the game's"
+  },
+  {
+   "exit": [
+    785,
+    22,
+    23
+   ],
+   "at": [
+    23,
+    23
+   ],
+   "draw_only": true,
+   "why": "Helga's elevator 786 / 785 (two-way drop, ROM records 22,23 in both rooms) drawn one cell +X, at 23,23, in line with the drops 792 / 797 below it (the 786-785 line moved +1 x to line up with the rest of the drops); draw_only: map, minimap and F5 only, where a seed lands Nigel stays the game's"
+  },
+  {
+   "exit": [
+    189,
+    27,
+    21
+   ],
+   "at": [
+    23,
+    23,
+    0
+   ],
+   "why": "the drop 203 -> 189 lands at 23,23 (height 0), not at the ROM record's 27,21"
+  },
+  {
+   "exit": [
+    203,
+    31,
+    21
+   ],
+   "at": [
+    23,
+    23,
+    5
+   ],
+   "why": "the drop 203 -> 189 starts at 23,23 (height $50 = 5 steps, F5's Z is hex), not at the ROM record's 31,21"
+  },
+  {
+   "exit": [
+    271,
+    20,
+    55
+   ],
+   "at": [
+    54,
+    56,
+    0
+   ],
+   "why": "Destel's well 726 -> 271: Nigel lands at 54,56 (height 0), not at the ROM record's 20,55"
+  },
+  {
+   "exit": [
+    726,
+    18,
+    58
+   ],
+   "at": [
+    55,
+    58,
+    5
+   ],
+   "why": "Destel's ladder 726 -> 271: the ROM's record cell 18,58 is not where the map should show it; the maps show 726's exit to 271 at 55,58, Z 50 (F5's Z is hex: $50 = 80 px = 5 height steps)"
+  },
+  {
+   "exit": [
+    51,
+    39,
+    23
+   ],
+   "at": [
+    29,
+    27
+   ],
+   "why": "the hole 51 -> 40 (the Duke's betrayal) is the ROM's drop record at 39,23, outside the room's floor; the hole itself is tile swap 8 in front of the throne (the exit to 40 drawn at 29,27 instead: the record is drawn outside the room because of the tile swaps)"
+  },
+  {
+   "exit": [
+    40,
+    35,
+    23
+   ],
+   "at": [
+    30,
+    27
+   ],
+   "why": "the hole 51 -> 40's landing (the ROM record's cell 35,23 is not where one lands from the throne room's hole: the landing in 40 is 30,27); without entrance rando the game keeps Nigel's cell (the pit around 26,28 -> 40 near 29,28)"
+  },
+  {
+   "exit": [
+    192,
+    22,
+    31
+   ],
+   "at": [
+    22,
+    32,
+    0
+   ],
+   "why": "the door 192 / 193 -> 196 behind the waterfall: the ROM's record cell 22,31 is drawn off the doorway; first 21,32 on the map and minimap, which looked too high up, then 22,32; 22,32 drew far up: the map's picture is 192 with its water, where 22,31 - 22,33 is the waterfall's wall (height 30); 23,32 is floor at height 0 in both 192 and 193; then -1 in X (23,32 is the cell in front of the exit, not the exit itself): 22,32 with its height 0 given (the third number)"
+  },
+  {
+   "exit": [
+    26,
+    25,
+    24
+   ],
+   "at": [
+    25,
+    25
+   ],
+   "why": "the Swamp Shrine drops 29 -> 26 -> 14 -> 10 in one straight column (it did not quite line up between 29 and 26): 29's hole is only 25..26,25..26 (its record 25,25), so the drops below, records at 25,24 inside 26's / 14's big pits, are drawn at 25,25 too"
+  },
+  {
+   "exit": [
+    14,
+    25,
+    24
+   ],
+   "at": [
+    25,
+    25
+   ],
+   "why": "the Swamp Shrine drops 29 -> 26 -> 14 -> 10 in one straight column (it did not quite line up between 29 and 26): 29's hole is only 25..26,25..26 (its record 25,25), so the drops below, records at 25,24 inside 26's / 14's big pits, are drawn at 25,25 too"
+  },
+  {
+   "exit": [
+    10,
+    25,
+    24
+   ],
+   "at": [
+    25,
+    25
+   ],
+   "why": "the Swamp Shrine drops 29 -> 26 -> 14 -> 10 in one straight column (it did not quite line up between 29 and 26): 29's hole is only 25..26,25..26 (its record 25,25), so the drops below, records at 25,24 inside 26's / 14's big pits, are drawn at 25,25 too"
+  },
+  {
+   "exit": [
+    207,
+    39,
+    31
+   ],
+   "at": [
+    39,
+    34
+   ],
+   "draw_only": true,
+   "why": "the ladder 207 / 185 (Thieves Hideout): its ROM record 39,31 is drawn 3 cells off; the ladder is at 39,34 in both rooms (its ladder tiles 0B; 39,28 was the wrong location); draw_only: map, minimap and F5 only, where a seed lands Nigel stays the game's"
+  },
+  {
+   "exit": [
+    185,
+    39,
+    31
+   ],
+   "at": [
+    39,
+    34
+   ],
+   "draw_only": true,
+   "why": "the ladder 207 / 185 (Thieves Hideout): its ROM record 39,31 is drawn 3 cells off; the ladder is at 39,34 in both rooms (its ladder tiles 0B; 39,28 was the wrong location); draw_only: map, minimap and F5 only, where a seed lands Nigel stays the game's"
+  },
+  {
+   "exit": [
+    810,
+    35,
+    35
+   ],
+   "to": 811,
+   "at": [
+    36,
+    34
+   ],
+   "draw_only": true,
+   "why": "810 / 811's elevator at 35,35 and the hole in the middle (27,27, the drops 808 -> 810 -> 811 -> 812 -> ... one straight column) lie on one screen column (x - y 0), their lines drawn as one: the elevator drawn beside its pad at 36,34 in both rooms (shifted to the side so that the line stays straight all the way through; the pad 35..36 is at the room's edge)"
+  },
+  {
+   "exit": [
+    811,
+    35,
+    35
+   ],
+   "to": 810,
+   "at": [
+    36,
+    34
+   ],
+   "draw_only": true,
+   "why": "810 / 811's elevator at 35,35 and the hole in the middle (27,27, the drops 808 -> 810 -> 811 -> 812 -> ... one straight column) lie on one screen column (x - y 0), their lines drawn as one: the elevator drawn beside its pad at 36,34 in both rooms (shifted to the side so that the line stays straight all the way through; the pad 35..36 is at the room's edge)"
+  }
+ ],
+ "mark_front": [
+  {
+   "room": 553,
+   "at": [
+    22,
+    31
+   ],
+   "why": "ground item 19 (G1, the Moon Stone at 22,31): the map's tiles in front of it cover its mark (in 553 G1 looked behind the terrain; it is drawn in front): the map and the minimap draw its mark over every tile, at its own height"
+  },
+  {
+   "room": 348,
+   "at": [
+    22,
+    18,
+    2
+   ],
+   "why": "chest 105 (C2, the middle chest at 22,18) lands on our crate there (data/room_objects.json, floor height 1, the crate one step): its mark one step up, at height 2 (on the map and minimap the middle chest is raised 1 tile, since it sits on a box)"
+  },
+  {
+   "room": 627,
+   "at": [
+    22,
+    27
+   ],
+   "why": "the lighthouse keeper's event / check (lighthouse_lit, npc 38, 22,27) on the lighthouse top: the map's tiles in front of it cover its mark (so it is drawn on top); 627 and its variant 628 both"
+  },
+  {
+   "room": 628,
+   "at": [
+    22,
+    27
+   ],
+   "why": "the lighthouse keeper's event / check (lighthouse_lit, npc 38, 22,27) on the lighthouse top: the map's tiles in front of it cover its mark (so it is drawn on top); 627 and its variant 628 both"
+  },
+  {
+   "room": 560,
+   "at": [
+    29,
+    31
+   ],
+   "why": "chest 168 (C1, 29,31): the map's tiles in front of it (south, hedges at height 2) cover its mark, though nothing covers the chest in the game: the map and the minimap draw its mark over every tile, at its own height (C1 is not behind any terrain and should be fully visible; an earlier try left it floating and still behind terrain on the map)"
+  }
+ ],
+ "elevators": [
+  {
+   "ends": [
+    [
+     49,
+     28,
+     27
+    ],
+    [
+     82,
+     28,
+     27
+    ]
+   ],
+   "why": "a drop Nigel rides back up (an elevator; tested in play: 188 -> 199): the logic takes it both ways; the ROM cannot tell (a 0F pad is not always an elevator)"
+  },
+  {
+   "ends": [
+    [
+     81,
+     27,
+     27
+    ],
+    [
+     92,
+     27,
+     27
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     199,
+     20,
+     56
+    ],
+    [
+     188,
+     20,
+     56
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     260,
+     27,
+     28
+    ],
+    [
+     245,
+     27,
+     28
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     257,
+     27,
+     28
+    ],
+    [
+     261,
+     27,
+     28
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     529,
+     26,
+     24
+    ],
+    [
+     260,
+     26,
+     24
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     261,
+     27,
+     28
+    ],
+    [
+     262,
+     27,
+     28
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     751,
+     47,
+     24
+    ],
+    [
+     755,
+     47,
+     24
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     764,
+     30,
+     29
+    ],
+    [
+     759,
+     30,
+     29
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     786,
+     22,
+     23
+    ],
+    [
+     785,
+     22,
+     23
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     785,
+     23,
+     23
+    ],
+    [
+     787,
+     23,
+     23
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     787,
+     23,
+     23
+    ],
+    [
+     792,
+     23,
+     23
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     792,
+     23,
+     23
+    ],
+    [
+     797,
+     23,
+     23
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     809,
+     35,
+     20
+    ],
+    [
+     808,
+     35,
+     20
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     808,
+     20,
+     23
+    ],
+    [
+     810,
+     20,
+     23
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     810,
+     35,
+     19
+    ],
+    [
+     811,
+     35,
+     19
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     813,
+     27,
+     31
+    ],
+    [
+     814,
+     27,
+     31
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     814,
+     19,
+     27
+    ],
+    [
+     815,
+     19,
+     27
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  },
+  {
+   "ends": [
+    [
+     810,
+     35,
+     35
+    ],
+    [
+     811,
+     35,
+     35
+    ]
+   ],
+   "why": "an elevator (as the first elevators row)"
+  }
+ ],
+ "er_groups": [
+  {
+   "ends": [
+    [
+     106,
+     36,
+     32
+    ],
+    [
+     93,
+     36,
+     32
+    ]
+   ],
+   "group": "ladder_nw",
+   "climb": [
+    33,
+    35
+   ],
+   "why": "climb 33,35: 106's ladder tile (0B), the rooms share their cells; the pad 34,34 of 93 is over 106's hole (climbing from 223 to 106 didn't connect, 106 put Nigel in the air: falls.log, at 34,34 he fell back down). 106 - 93 is a ladder, not an elevator, set by hand as a ladder: 93's ladder comes by a tile swap (the statue, src/misc/patch_armory_ladder.py), its climb tiles are elevator pads (0F, 33..34,34..35; falls.log: climbing up from 34,34), so the export took it for an elevator and its climb cell for a pad; NW as 106's ladder tile"
+  }
+ ],
+ "_about": "Map-only extract of Project Tuesday's data/ap_locks.json (by opojp, MIT): script_warps (scene warps without a ROM record), exit_marks (doors drawn on another cell), mark_front, elevators / er_groups (drops that work both ways). Room ids and cells only, nothing from the ROM."
+}

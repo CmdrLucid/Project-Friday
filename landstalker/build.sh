@@ -342,6 +342,8 @@ python3 tools/modpage.py "$ROM" lang || echo "modpage: the mod workshop page was
 python3 tools/jplang.py "$ROM" build/lang
 # room map data (areas, floors, room pictures; local only, ~2 min on all cores, skipped when up to date; tools/roommap.py, docs/MAP.md)
 python3 tools/roommap.py "$ROM" build/roommap
+# world map data (the isometric map of all rooms, code from Project Tuesday by opojp, MIT; local only, ~1 min, skipped when up to date; tools/worldmap.py)
+python3 tools/worldmap.py "$ROM" build/worldmap
 
 # generated functions cut off in the middle of an instruction (bogus function starts): informational
 python3 tools/check_splits.py "$ROM" src/recomp 2>&1 | head -12 || true
