@@ -13,10 +13,10 @@
     all room height maps for the key door floor types) the key count (also 0) + a 10 x 4 key icon (user picked variant A of
     ~/Project-Friday-Test/Mockups/hud_schluessel.png, icon right of the number like the money bag) one line above the gold.
 Test aid: LANDSTALKER_AUTOKEY_GIVE=n sets n keys once (first pass in the game); LANDSTALKER_AUTOKEY_DBG=1 prints every try.
-Needs patch_quick.py, patch_roommap.py, patch_modernhud.py (LK_MHBAG v1), patch_centre.py (option id 67) first.  Idempotent.  usage: patch_autokey.py path/to/genrecomp"""
+Needs patch_quick.py, patch_roommap.py, patch_modernhud.py (LK_MHBAG v2), patch_centre.py (option id 67) first.  Idempotent.  usage: patch_autokey.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_AUTOKEY v1"
+VER = "LK_AUTOKEY v2"
 
 def rep(s, a, b, what):
     assert s.count(a) == 1, ("anchor not found once: " + what, a[:90])
@@ -48,7 +48,7 @@ static void lk_ak_tick(void) {   /* once per map pass (ProcessActionButton wrapp
     x = bus_read16(0xFF5414u); y = bus_read16(0xFF5416u);
     if (door && keys > 0 && dir && x == lk_ak_px && y == lk_ak_py && bus_read16(0xFF12DEu) == 0 && bus_read16(0xFF543Eu) != 0) lk_ak_cnt++; else lk_ak_cnt = 0;
     lk_ak_px = x; lk_ak_py = y;
-    if (lk_ak_cnt < 20) return;
+    if (lk_ak_cnt < 10) return;   /* v2: 10 passes (~1/6 s; v1 20, user: 'noch kuerzer') */
     lk_ak_cnt = -60;
     { M68kContext sv = g_m68k; int ok;
       lk_q_active = 1; lk_q_failed = 0;
@@ -108,22 +108,22 @@ if VER in s:
 else:
     a = "static void lk_mh_bag(int x, int y) {"
     key = r'''int lk_ak_dungeon(int room);   /* ''' + VER + r''' (platform_sdl.c) */
-static void lk_mh_key(int x, int y) {   /* ''' + VER + r''': 10 x 4 key (user picked variant A): round bow left with a hole, shaft, two bits; gold with a highlight, dark outline */
+static void lk_mh_key(int x, int y) {   /* ''' + VER + r''': 10 x 4 key (user picked variant A): round bow left with a hole, shaft, two bits; silver grey with a highlight, dark outline */
   static const char *g[4] = { ".GGG......", "GL.GGGGGGG", "G..GDDGDGD", ".GDD...D.D" };
   int i, j, i2, j2;
   for (j = -1; j <= 4; j++) for (i = -1; i <= 10; i++) { int me = i >= 0 && j >= 0 && i < 10 && j < 4 && g[j][i] != '.', n = 0;
     if (me) continue; for (j2 = -1; j2 <= 1; j2++) for (i2 = -1; i2 <= 1; i2++) { int xx = i + i2, yy = j + j2; if (xx >= 0 && yy >= 0 && xx < 10 && yy < 4 && g[yy][xx] != '.') n = 1; }
     if (n) lk_mh_put(x + i, y + j, 0x0A0814u, 190); }
   for (j = 0; j < 4; j++) for (i = 0; i < 10; i++) { char c = g[j][i]; if (c == '.') continue;
-    lk_mh_put(x + i, y + j, c == 'L' ? 0xFAE282u : c == 'D' ? 0x8C5818u : 0xD6A038u, 255); }
+    lk_mh_put(x + i, y + j, c == 'L' ? 0xF4F4FAu : c == 'D' ? 0x6E6E7Au : 0xB4B4BEu, 255); }   /* v2: silver grey like the key item (user 2026-11-29) */
 }
 '''
     s = rep(s, a, key + a, "vdp_render.c lk_mh_bag")
-    b = "    lk_mh_otext(gx, gy, gt, white); lk_mh_bag(gx + n2 * 6, gy); }"
+    b = "    lk_mh_otext(gx, gy, gt, white); lk_mh_bag(gx + gw + 3, gy); }"
     s = rep(s, b, b + r'''
   { static int ak_room = -2, ak_dun; int nk, kq; char kt[4];   /* ''' + VER + r''': dungeon rooms: key count + key icon one line above the gold, right aligned with the money bag */
     if (lk_o_room != ak_room) { ak_room = lk_o_room; ak_dun = lk_ak_dungeon(ak_room); }
     if (ak_dun) { int kx, ky, gr = w - 6; kq = (SW(0xFF1058) & 15) - 1; if (kq < 0) kq = 0; nk = snprintf(kt, sizeof kt, "%d", kq);
-      kx = gr - (nk * 6 + 10); ky = bottom - 6 - 7 - 11; lk_mh_otext(kx, ky, kt, white); lk_mh_key(kx + nk * 6, ky + 2); } }''', "vdp_render.c gold")
+      kx = gr - 10 - 3 - (nk * 6 - 1); ky = bottom - 6 - 7 - 11; lk_mh_otext(kx, ky, kt, white); lk_mh_key(gr - 10, ky + 2);   /* v2: last digit on the gold's last digit column, key 3 px right of it */ } }''', "vdp_render.c gold")
     open(p, "w").write(s)
     print("vdp_render.c patched: " + VER)
