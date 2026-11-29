@@ -155,7 +155,7 @@ chk "Geldbeutel statt Gold-Buchstabe (Modern HUD)"  $G/ext/Genesis-Plus-GX/core/
 chk "Schluessel-Anzeige im Dungeon (Modern HUD)"    $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_AUTOKEY v3"
 chk "Auto-Schluesseltuer (Option)"                    $G/src/func_table.c "LK_AUTOKEY v3"
 chk "Schnell-Items fliegen in den Knopf (Menue)"   $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_QFLY v1"
-chk "Weltkarte (Karten-Taste)"                     $G/src/platform_sdl.c "LK_WMAP v5"
+chk "Weltkarte (Karten-Taste)"                     $G/src/platform_sdl.c "LK_WMAP v6"
 chk "Krypta-Feuerschalen werfen Licht"              $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_CRYPTFIRE v1"
 chk "Schatten von Figuren am oberen Bildrand ganz"   $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_LTTOPSIL v1"
 chk "Wolkenschatten (Option)"                      $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_CLOUDS v1"
