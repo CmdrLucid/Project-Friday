@@ -5,7 +5,7 @@ ROM) centred on Nigel's room, over the paused game, instead of LK_ROOMMAP's area
 L1 / R1 (PageUp / PageDown, + / -) zoom; any other new button closes (as before).  Shown: the rooms the game itself marked as visited
 (g_RoomVisitedFlags $FF10C0, bit per room from RoomVisitedFlagLookup $00C74E: build/worldmap/rooms.txt 'B'), a story variant counts for its
 base room ('V'), a split room's piece for its room ('P'), and Nigel's room; the current room's white outline breathes slowly while the view
-stands still (v3, user: 'leicht ... atmet langsam'); a line into an unvisited room is a short stub (v3).
+stands still (v3, user: 'leicht ... atmet langsam'); a line into an unvisited room was a short stub in v3; v4: unvisited rooms are drawn DARK (22 %) with whole lines.
 Code: the drawing is Project Tuesday's isomap_draw.c by opojp (MIT, tools/worldmap/; the author agreed), compiled in its own file
 core/lk_worldmap.c with a small API (lk_wm_*); the data (map.bin, layout_overworld.map + .bake, rooms.txt) is built from the player's ROM
 by tools/worldmap.py (<exe dir>/worldmap, LANDSTALKER_WMAPDIR overrides).  Without the data the old room map stays.  Picture only: the game
@@ -15,7 +15,7 @@ LANDSTALKER_MAPSHOT_ALL=1 every room); LANDSTALKER_WMAP=0 = the old room map.
 Needs patch_roommap.py (LK_ROOMMAP v13) before it.  Idempotent.  usage: patch_worldmap.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_WMAP v3"
+VER = "LK_WMAP v4"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def rep(s, a, b, what):
@@ -38,7 +38,10 @@ int lk_wmp_load(const char *dir) {   /* map.bin + the overworld layout (+ its ba
 }
 int lk_wmp_on_map(int id) { return id >= 0 && id < 4096 && NR > 0 && R[room_ix[id]].id == id; }
 int lk_wmp_prepare(int size, int cur, int (*seen)(int)) {   /* the layout at this size (0 = 64 x 32 .. 3 = 8 x 4 .. 8), cur = the map room of Nigel */
-    imap_seen = seen; imap_stub = 0; imap_stub_unseen = 2.5; no_border = 0;   /* v3: a line into an unvisited room = a 2.5 tile stub (user: 'dann sind die Wege klar') */ imap_no_portal_ids = size >= 3; imap_no_checks = 1; imap_cur_box = 1;
+    static unsigned char *lit; static int nlit;   /* v4 (user: 'dunkle Raeume statt nichts, nicht Stummelwege'): every room drawn, an unvisited one DARK (imap_lit 2 = OTHER_DIM), the lines whole */
+    if (nlit < NR) { free(lit); lit = (unsigned char *)malloc((size_t)NR); nlit = lit ? NR : 0; }
+    if (lit) { for (int i = 0; i < NR; i++) lit[i] = (unsigned char)(seen(R[i].id) ? 1 : 2); }
+    imap_seen = NULL; imap_lit = lit; pf_other_dim = 0.22; imap_stub = 0; imap_stub_unseen = 0; no_border = 0; imap_no_portal_ids = size >= 3; imap_no_checks = 1; imap_cur_box = 1;
     return imap_prepare(size, cur);
 }
 void lk_wmp_extent(int *w, int *h) { *w = IMAP_W; *h = IMAP_H; }

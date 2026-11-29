@@ -83,7 +83,8 @@ static int room_ix[4096];
 static const unsigned char *imap_lit;   /* (the game, with a seed: per room (index) 1 = reachable by the seed's logic now (src/map/
     patch_map.py logic_tables); every other room and every line with an end there drawn at OTHER_DIM, without its border and marks (reachable
     rooms 100 %, unreachable ones 35 %); NULL: every room at 100 %) */
-#define OTHER_DIM 0.35
+static double pf_other_dim = 0.35;   /* (Project-Friday LK_WMAP v4: the dim factor as a variable: the world map draws unvisited rooms darker) */
+#define OTHER_DIM pf_other_dim
 static int imap_cur_box = 1;   /* (0: the current room's border not highlighted, a room like the others; the minimap: no white box around the
     current room) */
 static int imap_hide_gray;   /* (1, the game: gray borders left out) */
