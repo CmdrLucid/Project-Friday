@@ -276,11 +276,12 @@ static uint32 lk_o_pkey(const lk_o_ent_t *e, int pc, int *xxo) {
   int xx = (((e->ts >> 11) & 1) ? (-e->pxs[pc] - 8 * e->pws[pc]) : e->pxs[pc]); if (xxo) *xxo = xx;
   return (uint32)(((e->ax + xx) & 0x1FF) << 20 | ((e->ay + e->pys[pc]) & 0x3FF) << 8 | (e->pws[pc] - 1) << 2 | (e->phs[pc] - 1));
 }
+static int lk_o_satn_all;   /* LK_OWNEFF v3: forward (tentative definition) */
 static int lk_o_escore(const lk_o_ent_t *e) {                        /* how well does this entity (in this pass state) agree with the real sprite table: key AND first tile graphic of every piece */
   int pc, j, i, cum = 0, sc = 0;
   for (pc = 0; pc < e->np; pc++) {
     uint32 k = lk_o_pkey(e, pc, 0);
-    for (j = 0; j < lk_o_satn; j++) if (lk_o_satk[j] == k) {
+    for (j = 0; j < lk_o_satn_all; j++) if (lk_o_satk[j] == k) {   /* LK_OWNEFF v3 (2026-11-28): the FULL table; No Sprite Limit's lk_o_satn = 0 had made every score 0, so the one check simple mode keeps (Nigel's pose vs the graphic the VDP holds, rec_20261019_2044 turn flicker) never fired and searched 16 x 24 poses every frame. Proven against the CHIP picture (LANDSTALKER_OWN=1 OWN_NOCHIP=0 CHIPFEED=1 CHIPLINE=1): rec_20261127_1415 3283 / 3880 / 4032 show the picked pose */
       int t = lk_o_satt[j], same = 1, nb = 32 * e->pws[pc] * e->phs[pc];   /* ALL tiles of the piece: poses of one figure share their first tile (Nigel's walk frame vs the one-frame turn pose), only the whole piece tells which graphic the VDP really holds */
       if (nb > 0x4000 - cum * 32) nb = 0x4000 - cum * 32; if (t * 32 + nb > 0x10000) nb = 0x10000 - t * 32;
       for (i = 0; i < nb && same; i++) if ((lk_o_vmirror ? lk_vm[t * 32 + i] : vram[(t * 32 + i) ^ 1]) != e->tiles[cum * 32 + i]) same = 0;
@@ -328,6 +329,23 @@ static int lk_o_loose4e(const lk_o_ent_t *e) {                        /* the sam
   t.ax = SW(b + 0x4E); t.ay = SW(b + 0x50);
   return lk_o_loose(&t);
 }
+static int lk_o_effrep(const lk_o_ent_t *e) {                        /* LK_OWNEFF v2 (2026-11-28, rec_20261128_1023 room 458: burning mushroom showed its stem under the flames): the game replaced this figure by effect sprites (Fire sword burn); judged against the FULL sprite table: No Sprite Limit (default On) sets lk_o_satn = 0, which had switched this test off */
+  /* v2: by TILES, not by boxes: the mushroom's 4 x 2 foot piece sits within 2 px of the burn's 4 x 2 entry, so the box test (lk_o_loose) called the figure present.
+     Replaced = no table entry shows the figure's OWN tiles (base .. base + all its pieces) and an entry with foreign tiles sits on one of its pieces (same column +-8, +-16 lines). */
+  int pc, j, tot = 0, base = e->ts & 0x7FF, foreign = 0;
+  if (lk_o_satn_all <= 0) return 0;
+  for (pc = 0; pc < e->np; pc++) tot += e->pws[pc] * e->phs[pc];
+  for (j = 0; j < lk_o_satn_all; j++) if (lk_o_satt[j] >= base && lk_o_satt[j] < base + tot) return 0;
+  { int cum = 0, i; for (pc = 0; pc < e->np; pc++) { uint32 k = lk_o_pkey(e, pc, 0); int nb = 32 * e->pws[pc] * e->phs[pc];
+      for (j = 0; j < lk_o_satn_all; j++) if (lk_o_satk[j] == k) { int t = lk_o_satt[j], same = 1, n2 = nb; if (n2 > 0x4000 - cum * 32) n2 = 0x4000 - cum * 32; if (t * 32 + n2 > 0x10000) n2 = 0x10000 - t * 32;
+        for (i = 0; i < n2 && same; i++) if ((lk_o_vmirror ? lk_vm[t * 32 + i] : vram[(t * 32 + i) ^ 1]) != e->tiles[cum * 32 + i]) same = 0;
+        if (same) return 0; }
+      cum += e->pws[pc] * e->phs[pc]; } }   /* an entry exactly on a piece WITH the piece's graphic = the figure itself (figures whose tiles are not at their base); the burn's 4 x 2 entry sits exactly on the mushroom's foot but holds flames */
+  for (pc = 0; pc < e->np && !foreign; pc++) { uint32 k = lk_o_pkey(e, pc, 0);
+    for (j = 0; j < lk_o_satn_all; j++) { int dx = (int)((k >> 20) & 0x1FF) - (int)((lk_o_satk[j] >> 20) & 0x1FF), dy = (int)((k >> 8) & 0x3FF) - (int)((lk_o_satk[j] >> 8) & 0x3FF);
+      if (dx >= -8 && dx <= 8 && dy >= -16 && dy <= 16) { foreign = 1; break; } } }
+  return foreign;
+}
 static int lk_o_list(const uint8 *src, int *offs) {                  /* visible entity list $FF11DE of a pass state; when the game is in the middle of a pass at the top of the frame the list is empty (terminator first): the last complete list is used (the entity structs are fresh anyway) */
   int a = 0xFF11DE, n = 0; const uint8 *keep = lk_o_sp; lk_o_sp = (((src[(0xFF11DE & 0xFFFF) ^ 1] << 8) | src[(0xFF11DF & 0xFFFF) ^ 1]) == 0xFFFF && lk_o_goodok && !lk_o_fade) ? lk_o_good : src;
   for (;;) { int off = SW(a); a += 2; if ((off & 0x8000) || a > 0xFF11DE + 40 || n >= 24) break; offs[n++] = off; }
@@ -358,20 +376,49 @@ static void lk_o_extras_upto(int upto) {                            /* effects t
     lk_o_vpiece(w2 & 0x7FF, (int)((k2 >> 20) & 0x1FF) - 128, (int)((k2 >> 8) & 0x3FF) - 128, (int)((k2 >> 2) & 3) + 1, (int)(k2 & 3) + 1, (w2 >> 13) & 3, (w2 >> 15) & 1, (w2 >> 11) & 1, (w2 >> 12) & 1);
   }
 }
-/* LK_OFFMAP v1 (user 2026-11-22, widescreen: 'ausserhalb der eigentlichen Karte im Raum noch Assets ... das komische Kartenstueck links', room 667 above the crypt cellar):
+/* LK_OFFMAP v1 / v2 (user 2026-11-22, widescreen: 'ausserhalb der eigentlichen Karte im Raum noch Assets ... das komische Kartenstueck links', room 667 above the crypt cellar):
    the game keeps map pieces it copies in on an event (TileSwaps $00512C, 16 bytes per entry: source x y, destination x y, size w-1 h-1, height map source / destination / size,
    room word +C, entry index +E, copy type +F; MapTileSwap $004E94 / DoMapTileSwap $004EF4) in the room's own map, outside the room.  At 320 px they lie off screen, in widescreen they
    show.  On a room change: the drawn tiles connected (8 ways) to the tiles of the height map cells = the room; a SOURCE cell of the room's swap entries whose tiles are not part of it
    (an island) is not drawn (both layers, every frame; the game's copy to the destination stays, it is other cells).  Only with widescreen; test aid LANDSTALKER_OFFMAP=0. */
 static int lk_om_room = -2, lk_om_n; static uint16_t lk_om_tile[4096]; static uint8 lk_om_grid[152][304];   /* v1: the whole ISLAND a stored piece lies in (the stored area is larger than one entry) */
+/* LK_MENUMAP v1 (user 2026-11-28, rec_20261128_2215 Verla 712: garbage pixels at the bottom edge in the moment the Start menu opens): CheckForMenuOpen first removes the
+   HUD and fades the MAP out; while it runs (lk_sh_hide) the game's picture was drawn, whose bottom tile row (lines ~213..221) was never filled by the game (the HUD covers
+   it otherwise) = stale tiles / black boxes (the chip shows the same).  While the planes A / B in VRAM are still exactly those of the last own map frame (no menu drawn yet:
+   the fade), the own map path goes on drawing (it has the whole room, no gap).  Test aid LANDSTALKER_MENUMAP=0. */
+static uint32_t lk_o_mmh; static int lk_o_mmok;
+static uint32_t lk_o_planehash(const uint8 *vram) { uint32_t h = 2166136261u; int k, pa = (bus_get_ram()[(0x0FB1 + 4) ^ 1] & 0x38) << 10, pb = (bus_get_ram()[(0x0FB1 + 8) ^ 1] & 7) << 13;   /* the game's shadows of VDP registers 2 / 4 (as LK_REG) */
+  for (k = 0; k < 0x2000; k++) { uint8 b1 = lk_o_vmirror ? lk_vm[(pa + k) & 0xFFFF] : vram[((pa + k) & 0xFFFF) ^ 1], b2 = lk_o_vmirror ? lk_vm[(pb + k) & 0xFFFF] : vram[((pb + k) & 0xFFFF) ^ 1]; h = (h ^ b1) * 16777619u; h = (h ^ b2) * 16777619u; }
+  return h ^ (uint32_t)(pa << 3) ^ (uint32_t)pb; }
+static uint8 lk_o_mmcopy[0x4000];   /* LK_MENUMAP v2: the planes A / B of the last own map frame (LANDSTALKER_MENUMAP_LOG=1 prints which plane rows differ in a menu frame) */
+static void lk_o_mmsnap(const uint8 *vram) { int k, pa = (bus_get_ram()[(0x0FB1 + 4) ^ 1] & 0x38) << 10, pb = (bus_get_ram()[(0x0FB1 + 8) ^ 1] & 7) << 13;
+  for (k = 0; k < 0x2000; k++) { lk_o_mmcopy[k] = lk_o_vmirror ? lk_vm[(pa + k) & 0xFFFF] : vram[((pa + k) & 0xFFFF) ^ 1]; lk_o_mmcopy[0x2000 + k] = lk_o_vmirror ? lk_vm[(pb + k) & 0xFFFF] : vram[((pb + k) & 0xFFFF) ^ 1]; } }
+static int lk_o_menumap(const uint8 *vram) { static int on = -1, lg = -1; if (on < 0) { const char *e = getenv("LANDSTALKER_MENUMAP"); on = e ? atoi(e) != 0 : 1; lg = getenv("LANDSTALKER_MENUMAP_LOG") != NULL; }
+  if (lg && lk_o_mmok) { int k, pl, n[2] = {0, 0}, r0[2] = {99, 99}, r1[2] = {-1, -1}, pa = (bus_get_ram()[(0x0FB1 + 4) ^ 1] & 0x38) << 10, pb = (bus_get_ram()[(0x0FB1 + 8) ^ 1] & 7) << 13;
+    for (pl = 0; pl < 2; pl++) for (k = 0; k < 0x2000; k++) { int a = (pl ? pb : pa) + k; uint8 b = lk_o_vmirror ? lk_vm[a & 0xFFFF] : vram[(a & 0xFFFF) ^ 1]; if (b != lk_o_mmcopy[pl * 0x2000 + k]) { n[pl]++; if (k / 128 < r0[pl]) r0[pl] = k / 128; if (k / 128 > r1[pl]) r1[pl] = k / 128; } }
+    printf("menumap: frame %ld room %d planes A %d bytes differ (rows %d..%d), B %d (rows %d..%d)\n", platform_frame_number(), lk_o_room, n[0], r0[0], r1[0], n[1], r0[1], r1[1]); }
+  if (!on || !lk_o_mmok) return 0;
+  if (lk_o_planehash(vram) == lk_o_mmh) return 1;
+  { int k, pl, n = 0, pa = (bus_get_ram()[(0x0FB1 + 4) ^ 1] & 0x38) << 10, pb = (bus_get_ram()[(0x0FB1 + 8) ^ 1] & 7) << 13;   /* LK_MENUMAP v2 (user 2026-11-29 rec_20261129_0604, room 755: garbage
+       pixels at the bottom again): the dungeon changes 5 bytes of plane A (one tile row, an animation) in the menu's first frame = the hash differed and the game's picture with its
+       unfilled bottom row came back; a few changed bytes (< 32) are no menu drawn into the planes: the own map goes on */
+    for (pl = 0; pl < 2 && n < 32; pl++) for (k = 0; k < 0x2000; k++) { int a = (pl ? pb : pa) + k; uint8 b = lk_o_vmirror ? lk_vm[a & 0xFFFF] : vram[(a & 0xFFFF) ^ 1]; if (b != lk_o_mmcopy[pl * 0x2000 + k] && ++n >= 32) break; }
+    return n < 32; } }
+static int lk_om_far(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_OFFMAP_FAR"); v = e ? atoi(e) != 0 : 1; } return v; }   /* v2 test aid: 0 = v1 (islands only) */
+static int lk_om_isl(void) { static int v = -1; static const int rooms[] = { 465, -1 }; int k;   /* v3 only in CHECKED rooms: the all-room sweep (2026-11-29, WIDE 39) hid real decoration
+     too (the floating pillars of the Gola arena 111..113, 360 tiles in the church 700); 163 / 165 / 188 / 330 / 356 showed small separate slivers (not checked yet).  LANDSTALKER_OFFMAP_ISL=0: off, =2: every room (sweep) */
+  if (v < 0) { const char *e = getenv("LANDSTALKER_OFFMAP_ISL"); v = e ? atoi(e) : 1; }
+  if (v == 2) return 1; if (v == 0) return 0;
+  for (k = 0; rooms[k] >= 0; k++) if (rooms[k] == lk_o_room) return 1; return 0; }
 static int lk_om_on(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_OFFMAP"); v = e ? atoi(e) != 0 : 1; } return v && lk_wide_e > 0; }
 static void lk_om_src(int t, int lay, int sx, int sy, int w, int h, int i, int j, int *x, int *y) {   /* DoMapTileSwap: type 0 a rectangle, 1 rows shifted by one cell per row (FG starts one cell right), 2 columns going down (BG starts one row lower) */
   if (t == 0) { *x = sx + i; *y = sy + j; } else if (t == 1) { *x = sx + i + j + (lay ? 1 : 0); *y = sy + j; } else { *x = sx + j; *y = sy + i + j + (lay ? 0 : 1); } (void)w; (void)h; }
 static void lk_om_plan(void) {
-  int q, x, y, sp = 0; static uint16_t st[152 * 304]; static uint8 hsrc[74][74]; lk_om_n = 0; memset(lk_om_grid, 0, sizeof lk_om_grid); memset(hsrc, 0, sizeof hsrc);
+  int q, x, y, sp = 0, bx0 = 74, bx1 = -1, by0 = 74, by1 = -1, tc0 = 304, tc1 = -1, tr0 = 152, tr1 = -1, far = 0; static uint16_t st[152 * 304]; static uint8 hsrc[74][74]; lk_om_n = 0; memset(lk_om_grid, 0, sizeof lk_om_grid); memset(hsrc, 0, sizeof hsrc);
   for (q = 0; q < 300; q++) { uint32_t a = 0x512C + 16 * (uint32_t)q; int room = (int16_t)(((uint16_t)OB(a + 12) << 8) | OB(a + 13)), i, j;   /* the height map keeps its stored pieces outside the room too (HMTileSwap): no seeds */
     if (room < 0) break; if (room != lk_o_room || (OB(a + 6) == OB(a + 8) && OB(a + 7) == OB(a + 9))) continue;
     for (j = 0; j <= OB(a + 11); j++) for (i = 0; i <= OB(a + 10); i++) { int hx = OB(a + 6) + i, hy = OB(a + 7) + j; if (hx < 74 && hy < 74) hsrc[hy][hx] = 1; } }
+  for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) if (UW(0xFFD192 + 148 * y + 2 * x) != 0x4000 && !hsrc[y][x]) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
   for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) if (UW(0xFFD192 + 148 * y + 2 * x) != 0x4000 && !hsrc[y][x]) { int lay, k;   /* seeds: the tiles of every height map cell (both layers); $4000 = the empty cells around the room, 0 = floor at height 0 */
     for (lay = 0; lay < 2; lay++) for (k = 0; k < 4; k++) { int cc = 2 * (x - y) + (lay ? 146 : 148) + (k & 1), rr = x + y + (k >> 1);
       if (cc >= 0 && cc < 304 && rr >= 0 && rr < 152 && ((lk_o_pa[rr][cc] | lk_o_pb[rr][cc]) >> 16 & 1) && !lk_om_grid[rr][cc]) { lk_om_grid[rr][cc] = 1; st[sp++] = (uint16_t)(rr * 304 + cc); } } }
@@ -379,20 +426,53 @@ static void lk_om_plan(void) {
   while (sp > 0) { int o = st[--sp], r = o / 304, c = o - r * 304, dr, dc;   /* flood over the drawn tiles */
     for (dr = -1; dr <= 1; dr++) for (dc = -1; dc <= 1; dc++) { int r2 = r + dr, c2 = c + dc; if (r2 < 0 || c2 < 0 || r2 >= 152 || c2 >= 304 || lk_om_grid[r2][c2]) continue;
       if ((lk_o_pa[r2][c2] | lk_o_pb[r2][c2]) >> 16 & 1) { lk_om_grid[r2][c2] = 1; if (sp < 152 * 304) st[sp++] = (uint16_t)(r2 * 304 + c2); } } }
+  { static uint8 srcm[152][304]; int r, c; memset(srcm, 0, sizeof srcm);   /* v2: the box of the room's own drawn tiles (the source tiles of the stored pieces left out) */
+    for (q = 0; q < 300; q++) { uint32_t a = 0x512C + 16 * (uint32_t)q; int room = (int16_t)(((uint16_t)OB(a + 12) << 8) | OB(a + 13)), i, j, lay, k, cx, cy;
+      if (room < 0) break; if (room != lk_o_room) continue;
+      for (lay = 0; lay < 2; lay++) for (j = 0; j <= OB(a + 5); j++) for (i = 0; i <= OB(a + 4); i++) { lk_om_src(OB(a + 15), lay, OB(a), OB(a + 1), 0, 0, i, j, &cx, &cy);
+        for (k = 0; k < 4; k++) { int cc = 2 * (cx - cy) + (lay ? 146 : 148) + (k & 1), rr = cx + cy + (k >> 1); if (cc >= 0 && cc < 304 && rr >= 0 && rr < 152) srcm[rr][cc] = 1; } } }
+    { static uint8 blk[152][304]; for (r = 0; r < 152; r++) for (c = 0; c < 304; c++) { int dr, dc; blk[r][c] = 0;   /* the source tiles + 2 around (the stored piece's own sea margin) */
+        for (dr = -2; dr <= 2 && !blk[r][c]; dr++) for (dc = -2; dc <= 2; dc++) if (r + dr >= 0 && r + dr < 152 && c + dc >= 0 && c + dc < 304 && srcm[r + dr][c + dc]) { blk[r][c] = 1; break; } }
+      memcpy(srcm, blk, sizeof blk); }
+    { static uint8 vis[152][304]; int sp2 = 0; memset(vis, 0, sizeof vis);   /* a second flood from the height map cells' tiles that never enters a source tile (the first one ran through 629's shared sea) */
+      for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) if (UW(0xFFD192 + 148 * y + 2 * x) != 0x4000 && !hsrc[y][x]) { int lay, k;
+        for (lay = 0; lay < 2; lay++) for (k = 0; k < 4; k++) { int cc = 2 * (x - y) + (lay ? 146 : 148) + (k & 1), rr = x + y + (k >> 1);
+          if (cc >= 0 && cc < 304 && rr >= 0 && rr < 152 && lk_om_grid[rr][cc] == 1 && !srcm[rr][cc] && !vis[rr][cc]) { vis[rr][cc] = 1; st[sp2++] = (uint16_t)(rr * 304 + cc); } } }
+      while (sp2 > 0) { int o = st[--sp2], dr, dc; r = o / 304; c = o - r * 304; if (c < tc0) tc0 = c; if (c > tc1) tc1 = c; if (r < tr0) tr0 = r; if (r > tr1) tr1 = r;
+        for (dr = -1; dr <= 1; dr++) for (dc = -1; dc <= 1; dc++) { int r2 = r + dr, c2 = c + dc; if (r2 < 0 || c2 < 0 || r2 >= 152 || c2 >= 304 || vis[r2][c2] || srcm[r2][c2] || lk_om_grid[r2][c2] != 1) continue;
+          vis[r2][c2] = 1; if (sp2 < 152 * 304) st[sp2++] = (uint16_t)(r2 * 304 + c2); } } } }
   for (q = 0; q < 300; q++) { uint32_t a = 0x512C + 16 * (uint32_t)q; int room = (int16_t)(((uint16_t)OB(a + 12) << 8) | OB(a + 13)), sx, sy, dx, dy, w, h, t, i, j, lay;
     if (room < 0) break; if (room != lk_o_room) continue;
     sx = OB(a); sy = OB(a + 1); dx = OB(a + 2); dy = OB(a + 3); w = OB(a + 4) + 1; h = OB(a + 5) + 1; t = OB(a + 15);
-    if (sx < dx + w + 1 && dx < sx + w + h + 1 && sy < dy + h + w + 1 && dy < sy + h + w + 1) continue;   /* source and destination overlap: not a stored piece */
+    if (t == 0 && lk_om_far() ? (sx < dx + w && dx < sx + w && sy < dy + h && dy < sy + h) : (sx < dx + w + 1 && dx < sx + w + h + 1 && sy < dy + h + w + 1 && dy < sy + h + w + 1)) continue;   /* source and destination
+       overlap: not a stored piece (v2: type 0 = plain rectangles, the exact test; the wide test (+ w + h for the shifted types 1 / 2) took 629's lighthouse copy x 1..15 y 33..47 -> x 15..29 y 15..29 for an overlap) */
     for (lay = 0; lay < 2; lay++) for (j = 0; j < h; j++) for (i = 0; i < w; i++) { int cx, cy, k, conn = 0; lk_om_src(t, lay, sx, sy, w, h, i, j, &cx, &cy);
       if (cx < 0 || cy < 0 || cx >= 74 || cy >= 74) continue;
       for (k = 0; k < 4; k++) { int cc = 2 * (cx - cy) + (lay ? 146 : 148) + (k & 1), rr = cx + cy + (k >> 1); if (cc >= 0 && cc < 304 && rr >= 0 && rr < 152 && lk_om_grid[rr][cc]) conn = 1; }
+      if (conn && lk_om_far() && (cx < bx0 - 1 || cx > bx1 + 1 || cy < by0 - 1 || cy > by1 + 1)) {   /* v2 (user 2026-11-28, room 629): a stored piece whose edge tiles touch the room's drawn
+           background (629: the lit lighthouse copy left of the room, its sea tiles touch the room's sea) is no island; a source cell beyond the height map's box (+1) is never part of
+           the room: then every tile drawn outside the box of the room's OWN tiles (tc0..tc1 x tr0..tr1: a flood from the height map cells that keeps 2 tiles away from the source
+           tiles) is not drawn (hiding only the source tiles left a black hole where they share the room's sea, and the piece's own sea margin) */
+        far = 1; continue; }
       if (!conn) for (k = 0; k < 4; k++) { int cc = 2 * (cx - cy) + (lay ? 146 : 148) + (k & 1), rr = cx + cy + (k >> 1);   /* flood the island from this cell's tiles (grid 2 = hidden) */
         if (cc < 0 || cc >= 304 || rr < 0 || rr >= 152 || lk_om_grid[rr][cc] || !((lk_o_pa[rr][cc] | lk_o_pb[rr][cc]) >> 16 & 1)) continue;
         lk_om_grid[rr][cc] = 2; sp = 0; st[sp++] = (uint16_t)(rr * 304 + cc);
         while (sp > 0) { int o = st[--sp], r = o / 304, c = o - r * 304, dr, dc; if (lk_om_n < 4096) lk_om_tile[lk_om_n++] = (uint16_t)o;
           for (dr = -1; dr <= 1; dr++) for (dc = -1; dc <= 1; dc++) { int r2 = r + dr, c2 = c + dc; if (r2 < 0 || c2 < 0 || r2 >= 152 || c2 >= 304 || lk_om_grid[r2][c2]) continue;
             if ((lk_o_pa[r2][c2] | lk_o_pb[r2][c2]) >> 16 & 1) { lk_om_grid[r2][c2] = 2; if (sp < 152 * 304) st[sp++] = (uint16_t)(r2 * 304 + c2); } } } } } }
-  if (getenv("LANDSTALKER_OFFMAP_LOG")) printf("offmap: room %d, %d tiles of stored map pieces not drawn\n", lk_o_room, lk_om_n); }
+  if (far && tc1 >= tc0) { int r, c; for (r = 0; r < 152; r++) for (c = 0; c < 304; c++)   /* v2: every tile connected only through the stored piece, outside the room's own box, is not drawn */
+      if (lk_om_grid[r][c] == 1 && (c < tc0 || c > tc1 || r < tr0 || r > tr1)) { lk_om_grid[r][c] = 2; if (lk_om_n < 4096) lk_om_tile[lk_om_n++] = (uint16_t)(r * 304 + c); } }
+  { int isl = 0; if (lk_om_isl() && tc1 >= tc0) { int r, c; static uint16_t it[152 * 304];   /* LK_OFFMAP v3 (user 2026-11-29 rec_20261129_0604, room 465: a corner at the lower right edge in
+       widescreen): a piece of map with NO TileSwaps entry (465: a cave door far right of the room) = an island of drawn tiles not connected to the room; hidden when its whole box lies
+       outside the box of the room's own tiles (+ 2 tiles): disconnected art inside the room's box (decorations) stays.  Only the rooms of lk_om_isl (checked by eye). */
+      for (r = 0; r < 152; r++) for (c = 0; c < 304; c++) { int n3 = 0, r0 = r, r1 = r, c0 = c, c1 = c, k;
+        if (lk_om_grid[r][c] || !((lk_o_pa[r][c] | lk_o_pb[r][c]) >> 16 & 1)) continue;
+        lk_om_grid[r][c] = 3; sp = 0; st[sp++] = (uint16_t)(r * 304 + c);
+        while (sp > 0) { int o = st[--sp], rr = o / 304, cc = o - rr * 304, dr, dc; it[n3++] = (uint16_t)o; if (rr < r0) r0 = rr; if (rr > r1) r1 = rr; if (cc < c0) c0 = cc; if (cc > c1) c1 = cc;
+          for (dr = -1; dr <= 1; dr++) for (dc = -1; dc <= 1; dc++) { int r2 = rr + dr, c2 = cc + dc; if (r2 < 0 || c2 < 0 || r2 >= 152 || c2 >= 304 || lk_om_grid[r2][c2]) continue;
+            if ((lk_o_pa[r2][c2] | lk_o_pb[r2][c2]) >> 16 & 1) { lk_om_grid[r2][c2] = 3; if (sp < 152 * 304) st[sp++] = (uint16_t)(r2 * 304 + c2); } } }
+        if (c1 < tc0 - 2 || c0 > tc1 + 2 || r1 < tr0 - 2 || r0 > tr1 + 2) { for (k = 0; k < n3; k++) { int o = it[k]; lk_om_grid[o / 304][o % 304] = 2; if (lk_om_n < 4096) lk_om_tile[lk_om_n++] = (uint16_t)o; } isl += n3; } } }
+  if (getenv("LANDSTALKER_OFFMAP_LOG")) printf("offmap: room %d, %d tiles of stored map pieces not drawn (room tiles c %d..%d r %d..%d, height map x %d..%d y %d..%d; v3 islands %d tiles)\n", lk_o_room, lk_om_n, tc0, tc1, tr0, tr1, bx0, bx1, by0, by1, isl); } }
 static void lk_om_apply(void) { int n, k;
   if (!lk_om_on()) return;
   { static uint32_t hh = 0; uint32_t h = 2166136261u; int x, y; for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) h = (h ^ (uint32_t)UW(0xFFD192 + 148 * y + 2 * x)) * 16777619u;   /* again when the room or its height map changes (the map arrays are filled after the room number; a swap changes the height map) */
@@ -483,12 +563,12 @@ static int lk_o_sprites(const uint8 *src, int draw, uint32 *keys, const uint8 *a
         lk_o_ovr_anim = an; lk_o_ovr_frm = fr; lk_o_entload(src, offs[k], &pose, lk_o_sprtiles_p, 1, 0); lk_o_ovr_anim = -1;
         if (pose.vis && pose.np == e->np && lk_o_escore(&pose) == 2 * pose.np) found = 1;
       }
-      if (found) e = &pose;
+      if (found) { if (getenv("LANDSTALKER_OWN_ENTS")) printf("ownpose: frame %ld Nigel anim %X frm %X -> pose anim %X frm %X\n", platform_frame_number(), e->anim, e->frm, pose.anim, pose.frm); e = &pose; }
     }
     if (!e || !e->vis) continue;
     if (draw && e->np && lk_of_out(offs[k])) { int q3; for (q3 = 0; q3 < e->np && lk_o_dn < 96; q3++) lk_o_dk[lk_o_dn++] = lk_o_pkey(e, q3, 0); continue; }   /* LK_OFFFIG v1: not drawn, but its sprite table entries count as covered (else pass 2 drew them as 'extras') */
     if (draw && lk_o_hide0 && offs[k] == 0 && e->np && lk_o_nigelalt(e)) { if (getenv("LANDSTALKER_OWN_ENTS")) printf("ownlie: frame %ld Nigel drawn from the sprite table only\n", platform_frame_number()); continue; }   /* LK_OWNLIE v1: Nigel in a cutscene shape (lying) = only the real sprite table */
-    if (draw && lk_o_hide0 && offs[k] != 0 && e->np && lk_o_satn > 0 && !lk_o_loose(e) && !lk_o_loose4e(e) && lk_o_near(e)) { if (getenv("LANDSTALKER_OWN_ENTS")) { int q; printf("ownhide: frame %ld off %02X type %02X at (%d,%d) 4e (%d,%d)\n", platform_frame_number(), offs[k], SB(0xFF5400 + offs[k] + 0x3B), e->ax, e->ay, SW(0xFF5400 + offs[k] + 0x4E), SW(0xFF5400 + offs[k] + 0x50)); for (q = 0; q < e->np; q++) { uint32 kk = lk_o_pkey(e, q, 0); printf("   piece %d: x %d y %d size %X\n", q, (int)((kk >> 20) & 0x1FF), (int)((kk >> 8) & 0x3FF), (int)(kk & 15)); } } continue; }   /* the real sprite table holds none of this entity's pieces: the game draws something else in its place (a burning enemy of the Fire sword is replaced by flame sprites that are written into the table, they come as EXTRA entries) */
+    if (draw && lk_o_hide0 && offs[k] != 0 && e->np && lk_o_effrep(e)) { if (getenv("LANDSTALKER_OWN_ENTS")) { int q; printf("ownhide: frame %ld off %02X type %02X at (%d,%d) 4e (%d,%d)\n", platform_frame_number(), offs[k], SB(0xFF5400 + offs[k] + 0x3B), e->ax, e->ay, SW(0xFF5400 + offs[k] + 0x4E), SW(0xFF5400 + offs[k] + 0x50)); for (q = 0; q < e->np; q++) { uint32 kk = lk_o_pkey(e, q, 0); printf("   piece %d: x %d y %d size %X\n", q, (int)((kk >> 20) & 0x1FF), (int)((kk >> 8) & 0x3FF), (int)(kk & 15)); } } continue; }   /* the real sprite table holds none of this entity's pieces: the game draws something else in its place (a burning enemy of the Fire sword is replaced by flame sprites that are written into the table, they come as EXTRA entries) */
     if (draw && lk_o_exon) lk_o_extras_upto(sord[k]);
     lk_o_nspr++;
     if (draw && (lk_hd_n || lk_hd_fxany() || lk_r3d_on())) { int q2, lo = -9999; for (q2 = 0; q2 < e->np; q2++) { int yb = e->ay + e->pys[q2] - 128 + 8 * e->phs[q2]; if (yb > lo) lo = yb; } lk_o_curd = lo + SW(0xFF5400 + offs[k] + 0x12); if (offs[k] == 0) lk_hd_focus = lk_o_curd; }   /* depth blur: the figure's ground contact row (lowest pixel row + its height above the floor) */
@@ -1396,7 +1476,7 @@ static void lk_own_row(PIXEL_OUT_T *row, int w, int line) {
       if (lk_sm_state == 1) { fr_done = lk_sm_due && lk_o_valid; lk_o_why = 8; }   /* S3.5: the gap: the old room's saved picture is drawn, shifted by the glide, while the game fades and loads (nothing is rebuilt) */
       else if (rm != lk_o_room && lk_o_room >= 0 && !lk_o_blanked && !lk_o_fx) { fr_done = 0; lk_o_why = 1; }   /* with the effects on the OLD room goes on being drawn (fade out, white fade, warp) until the new one is loaded */   /* the room number changes while the OLD room is still on screen (fade-out): keep the game's picture until the load has blanked the screen */
       else if (lk_warpfx() && !lk_o_fx) { fr_done = 0; lk_o_why = 2; }                                        /* the warp pad (teleport) effect: the game's picture stays (the effect is not ported) */
-      else if (lk_sh_hide) { fr_done = 0; lk_o_why = 3; }                                         /* the Start menu is running (CheckForMenuOpen, also its fades): the game's picture stays, the map of RAM is not what is on screen then */
+      else if (lk_sh_hide && !lk_o_menumap(vram)) { fr_done = 0; lk_o_why = 3; }                                         /* the Start menu is running (CheckForMenuOpen, also its fades): the game's picture stays, the map of RAM is not what is on screen then */
       else if (!(LK_REG(1) & 0x40)) { fr_done = 0; lk_o_why = 4; }                                  /* display switched off at the top of the frame (room load, blackout): the game's black picture stays */
       else if (rm == 141 && (hint & 0xFF) != 0xA0) { fr_done = 0; lk_o_why = 6; }   /* INTRO_141 without a text box (the scene change / black cover frames; the generic renderer is 3 px off in the text box lines and loses sprites at the right margin, so 142 / 143 and the text frames keep the map path): the scripts rewrite the planes / tiles themselves (room 141: a black cover, scene changes), the room's block arrays are not what is on screen: the generic screen renderer follows the VDP's planes (user, rec_20261028_2107) */
       else if (rm >= 0 && rm <= 815) { /* LK_ROOM0 v1 (user 2026-11-18, Swamp Shrine room 0: no light, Gaia stones green, sun lost after it): rooms 0..815 (was 1..799: room 0 and Tibor 808..815 were never loaded) */ if (rm != lk_o_room && (!lk_o_fx || lk_o_blanked || lk_o_room < 0)) { lk_o_room_load(rm); lk_o_blanked = 0; } { /* which pass are the VDP's sprites from? (the game runs 0, 1 or 2 passes per frame, so the sprite table is sometimes the previous pass' and sometimes the current one): the candidate whose sprite boxes equal the real sprite table's best wins */
@@ -1411,7 +1491,7 @@ static void lk_own_row(PIXEL_OUT_T *row, int w, int line) {
         for (i5 = 0; i5 < nc; i5++) for (j5 = 0; j5 < ns; j5++) if (kc[i5] == sat[j5]) { mc++; break; }
         for (i5 = 0; i5 < np_; i5++) for (j5 = 0; j5 < ns; j5++) if (kp[i5] == sat[j5]) { mp++; break; }
         lk_o_sp = (lk_o_simple || lk_o_sprmode == 2 || (lk_o_sprmode == 1 && (2 * mc - nc) >= (2 * mp - np_))) ? lk_o_cc : lk_o_cp; }
-      lk_o_r = r; lk_o_build(); lk_o_hudbuild(); { static long dbgf = -2; if (dbgf == -2) { const char *e = getenv("LANDSTALKER_OWN_DBG"); dbgf = e ? atol(e) : -1; }
+      lk_o_r = r; lk_o_build(); lk_o_hudbuild(); if (!lk_sh_hide) { lk_o_mmh = lk_o_planehash(vram); lk_o_mmok = 1; lk_o_mmsnap(vram); }   /* LK_MENUMAP v1: the planes of this map frame */ { static long dbgf = -2; if (dbgf == -2) { const char *e = getenv("LANDSTALKER_OWN_DBG"); dbgf = e ? atol(e) : -1; }
       if (dbgf >= 0 && platform_frame_number() == dbgf) { int rr, cc, base = (reg[5] & 0x7F) << 9, i4 = 0, k; printf("owndbg: frame %ld room %d reg1 %02X reg11 %02X reg12 %02X reg17 %02X reg18 %02X reg10 %02X hint RAM %02X vpos RAM %04X\n", dbgf, rm, reg[1], reg[11], reg[12], reg[17], reg[18], reg[10], hint & 0xFF, SW(0xFF0FD4) & 0xFFFF); printf("owndbg: cram0 %04X cram1 %04X act0 %04X act1 %04X pixel40 %08X pixel0 %08X\n", (cram[0 ^ 1] << 8) | cram[1 ^ 1], (cram[2 ^ 1] << 8) | cram[3 ^ 1], SW(0xFF0ED0) & 0xFFFF, SW(0xFF0ED2) & 0xFFFF, (unsigned)pixel[0x40], (unsigned)pixel[0]); printf("owndbg: pix[1] %08X pix[17] %08X pix[33] %08X pix[49] %08X reg7 %02X blanked %d fxon %d fx %d room %d own room %d\n", (unsigned)lk_o_pix[1], (unsigned)lk_o_pix[17], (unsigned)lk_o_pix[33], (unsigned)lk_o_pix[49], LK_REG(7), lk_o_blanked, lk_o_fxon, lk_o_fx, rm, lk_o_room);
         for (rr = 0; rr < 28; rr++) { int nz = 0; for (cc = 0; cc < 40; cc++) { int w = SW(0xFF1C00 + 0x80 * rr + 2 * cc); if (w != 0 && w != 0xE6B4 && w != 0x66B4) nz++; } if (nz) { printf("owndbg: window row %d: %d interesting words:", rr, nz); for (cc = 0; cc < 40; cc++) printf(" %04X", SW(0xFF1C00 + 0x80 * rr + 2 * cc) & 0xFFFF); printf("\n"); } }
         for (k = 0; k < 40; k++) { int y = ((vram[(base + 8 * i4) ^ 1] << 8) | vram[(base + 8 * i4 + 1) ^ 1]) & 0x3FF, sz = (vram[(base + 8 * i4 + 2) ^ 1] << 8) | vram[(base + 8 * i4 + 3) ^ 1], tw = (vram[(base + 8 * i4 + 4) ^ 1] << 8) | vram[(base + 8 * i4 + 5) ^ 1], x = ((vram[(base + 8 * i4 + 6) ^ 1] << 8) | vram[(base + 8 * i4 + 7) ^ 1]) & 0x1FF; printf("owndbg: SAT %d: y %d x %d size %02X tile %04X\n", i4, y - 128, x - 128, (sz >> 8) & 15, tw); i4 = sz & 0x7F; if (!i4) break; } } }

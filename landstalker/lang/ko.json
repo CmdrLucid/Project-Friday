@@ -9499,6 +9499,14 @@
   "Four items as in the JP original": "일본판 아이템 4개",
   "D-Pad": "방향키",
   "Alternate": "대체",
-  "Up/Down/Left/Right go diagonally": "상하좌우로 대각선 이동"
+  "Up/Down/Left/Right go diagonally": "상하좌우로 대각선 이동",
+  "Jump Sound": "점프 소리",
+  "Landing Sound": "착지 소리",
+  "Sound when jumping": "점프할 때 나는 소리",
+  "Sound when landing": "착지할 때 나는 소리",
+  "Centered View": "가운데 화면",
+  "Full Height: hero in the middle": "전체 높이: 주인공을 가운데로",
+  "Auto Key Doors": "자동 열쇠 문",
+  "Push a key door to open it": "열쇠 문을 밀면 열림"
  }
 }

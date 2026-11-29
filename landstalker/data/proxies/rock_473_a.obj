@@ -1,0 +1,32 @@
+# room 473 ROCK WALL piece a: the rock mass in cells 31..35 x 27..35, front face on x + y = 68 (screen-facing) and x = 36, 16 .. 208, + the pine ledge 112..128 (remake/recipes/proxy_rock_473.py). GAME coordinates x east, y south, z up.
+v 496 496 16
+v 496 432 16
+v 576 432 16
+v 576 512 16
+v 512 576 16
+v 496 576 16
+v 496 496 208
+v 496 432 208
+v 576 432 208
+v 576 512 208
+v 512 576 208
+v 496 576 208
+v 544 544 112
+v 544 576 112
+v 512 576 112
+v 544 544 128
+v 544 576 128
+v 512 576 128
+f 7 8 9 10 11 12
+f 6 5 4 3 2 1
+f 1 2 8 7
+f 2 3 9 8
+f 3 4 10 9
+f 4 5 11 10
+f 5 6 12 11
+f 6 1 7 12
+f 16 17 18
+f 15 14 13
+f 13 14 17 16
+f 14 15 18 17
+f 15 13 16 18

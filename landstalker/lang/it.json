@@ -9440,7 +9440,15 @@
   "Four items as in the JP original": "Quattro oggetti come in JP",
   "D-Pad": "Croce dir.",
   "Alternate": "Alterno",
-  "Up/Down/Left/Right go diagonally": "Su/Giu/Sx/Dx: in diagonale"
+  "Up/Down/Left/Right go diagonally": "Su/Giu/Sx/Dx: in diagonale",
+  "Jump Sound": "Suono salto",
+  "Landing Sound": "Suono atterraggio",
+  "Sound when jumping": "Suono quando salta",
+  "Sound when landing": "Suono quando atterra",
+  "Centered View": "Vista centrata",
+  "Full Height: hero in the middle": "Altezza max: eroe al centro",
+  "Auto Key Doors": "Porte chiave auto",
+  "Push a key door to open it": "Spingi la porta per aprirla"
  },
  "items_jp": {
   "names": {

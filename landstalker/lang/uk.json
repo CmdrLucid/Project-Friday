@@ -9525,6 +9525,14 @@
   "Four items as in the JP original": "Чотири речі як в JP",
   "D-Pad": "Хрестовина",
   "Alternate": "Інакше",
-  "Up/Down/Left/Right go diagonally": "Верх/Низ/Вліво/Вправо: косо"
+  "Up/Down/Left/Right go diagonally": "Верх/Низ/Вліво/Вправо: косо",
+  "Jump Sound": "Звук стрибка",
+  "Landing Sound": "Звук приземл.",
+  "Sound when jumping": "Звук під час стрибка",
+  "Sound when landing": "Звук під час приземлення",
+  "Centered View": "Вид по центру",
+  "Full Height: hero in the middle": "На всю вис.: герой у центрі",
+  "Auto Key Doors": "Автоключ до дверей",
+  "Push a key door to open it": "Штовхни двері, щоб відкрити"
  }
 }

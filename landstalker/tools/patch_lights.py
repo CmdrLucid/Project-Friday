@@ -30,7 +30,7 @@ licht3.html, 'ja, bau es als Option ein').  In rooms with flame tiles the own ma
    rooms without flames keep the original brightness apart from that.  Test aids LANDSTALKER_LT_AO=0 (off), LANDSTALKER_LIGHTING_DBG=8 (share as grey).
 Option: Options > Graphics > Lighting Off / On (id 47, ~/.landstalker_lighting, env LANDSTALKER_LIGHTING=0|1), default On since v1.9 (LK_LTDEFON v1, user 2026-11-13; was Off).
 Test aid: LANDSTALKER_LIGHTING_DBG=1 prints the lights of every new room; =2 shows the geometry colours instead of the picture;
-LANDSTALKER_LIGHTING_SWORD=1..4 = sword glow of that sword (Magic / Ice / Thunder / Gaia) whatever is equipped.
+LANDSTALKER_LIGHTING_SWORD=1..4 = sword glow of that sword (Magic / Ice / Thunder / Gaia) whatever is equipped; -1 = no sword glow (test aid).
 =3 also prints the height map rows 18..33 / columns 18..43; =6 (v7) shows the sun share as grey, tinted by the outdoor object of the hit cell; =7 the light proxies as colours; LANDSTALKER_LIGHTING_PROBE=x0,line[,x1[,frame]] prints face / z / world position / light terms of
 every 4th picture pixel x0..x1 on that line at frame 1260 or the given frame (v3 church fixes; v4: 4th value = frame).
 v7 + LIGHT PROXIES (docs/LIGHT_PROXY_PLAN.md, 2026-11-03): outdoors the sun works on invisible shapes per object, proposed at room entry:
@@ -48,12 +48,14 @@ VER = "LK_LIGHTS v8"
 import json
 CORR_OPS = {"flat": (1, 4), "water": (2, 5), "remove": (3, 4), "hip": (4, 7), "mesh": (5, 4), "bushes": (6, 4), "pines": (7, 4), "box": (8, 5), "slab": (9, 6), "carve": (10, 4), "unpaint": (11, 4), "ground": (12, 5), "void": (13, 4), "plantcells": (14, 4)}   # plantcells (LK_LTPLANTCELL v1): forest collision cells the tile catalogue did not recognise (drawn mixed with a building) get their plants' ground like catalogue cells (LK_LTPLANT v2)   # ground (LK_LTGROUND v1): cells x0 y0 x1 y1 + height: VOID cells of the game's height map that are drawn as solid (church statue pedestal) get this height
 def mesh_cells(path):   # an OBJ (game coordinates) -> {(sx, sy): (top, bottom)} on the 4 unit grid of the light field (sub column centres), max / min over all faces (v9: the bottom for slabs)
-    vs, top, bot = [], {}, {}
+    vs, top, bot, skip = [], {}, {}, False
     for line in open(path):
         t = line.split()
         if not t: continue
         if t[0] == "v": vs.append(tuple(float(q) for q in t[1:4]))
-        elif t[0] == "f":
+        elif t[0] == "g": skip = len(t) > 1 and t[1] == "nofield"   # LK_LTNOFIELD (2026-11-24): parts after 'g nofield' (small things standing ON furniture: flasks, vases, boxes, frames, plates) stay real GPU
+            # surfaces + shadow casters (mesh_tris reads every face) but do NOT stamp the 4 unit light field: there they were blocks whose room light (AO) darkened the top around them in steps = hard edges (722 hearth cloth)
+        elif t[0] == "f" and not skip:
             idx = [int(q.split("/")[0]) - 1 for q in t[1:]]
             for k in range(1, len(idx) - 1):
                 a, b, c = vs[idx[0]], vs[idx[k]], vs[idx[k + 1]]
@@ -99,7 +101,34 @@ def mesh_tris(path):   # REAL 3D LIGHT SHAPES stage 1 (LK_LTMODEL v1, 2026-11-08
                 if g[0] * f[0] + g[1] * f[1] + g[2] * f[2] > 0.819: sn = [sn[i] + fn[tj][i] for i in range(3)]   # area weighted
             n = unit(sn); k = 2.0 * flip if flip < 0 else 1.0; out += [vs[v][0], vs[v][1], vs[v][2], k * n[0], k * n[1], k * n[2]]   # a flipped (camera-averted) triangle carries its normal at length 2 (LK_GLROOM v1: the model buffer can leave such back faces out)
     return out
-MTRI = {}; MSURF = {}; CARRIER = []   # CARRIER: LK_GLCARRIER v1 rows {room, cells x0 y0 x1 y1, radius} of mesh ops with "carrier": radius   # mesh number -> triangle list (only meshes from an OBJ file) / "surface": true
+# BUILD CACHE (2026-11-28, build speed plan A: the meshes took 245 of the build's 712 s): the result of mesh_cells / mesh_tris (+ the C text of the triangles) per OBJ is
+# kept on disk, keyed by the OBJ's bytes + the function's own source, so only new / changed shapes are computed again.  Folder: LANDSTALKER_BUILD_CACHE (firstrun.py: <build folder>/cache)
+# or ~/.cache/project-friday-build/cache; LANDSTALKER_BUILD_CACHE=off = no cache.  The output is byte-identical either way.
+def _mcache(fn, path, post=None):
+    import hashlib, inspect, pickle
+    d = os.environ.get("LANDSTALKER_BUILD_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "project-friday-build", "cache")
+    def calc():
+        r = fn(path)
+        return post(r) if post else r
+    if d == "off": return calc()
+    src = inspect.getsource(fn) + (inspect.getsource(post) if post else "")
+    key = hashlib.sha1(src.encode() + b"\0" + open(path, "rb").read()).hexdigest()
+    f = os.path.join(d, "lightmesh", fn.__name__ + "-" + key + ".pickle")
+    try:
+        with open(f, "rb") as fh: return pickle.load(fh)
+    except Exception:
+        pass
+    r = calc()
+    try:
+        os.makedirs(os.path.dirname(f), exist_ok=True); tmp = f + ".%d.tmp" % os.getpid()
+        with open(tmp, "wb") as fh: pickle.dump(r, fh, protocol=4)
+        os.replace(tmp, f)
+    except Exception:
+        pass
+    return r
+def _tri_text(out):   # mesh_tris result -> (number of floats, C text of the float list)
+    return (len(out), ", ".join("%.3ff" % v for v in out))
+MTRI = {}; MTXT = {}; MSURF = {}; CARRIER = []; LIGHTDATA = ""   # CARRIER: LK_GLCARRIER v1 rows {room, cells x0 y0 x1 y1, radius} of mesh ops with "carrier": radius   # mesh number -> triangle list (only meshes from an OBJ file) / "surface": true
 def prism_cells(poly, top, bot):   # v9 "prism" op: a polygon footprint (world units) -> {(sx, sy): (top, bottom)} at the sub column centres (4 sx + 2, 4 sy + 2)
     out = {}; xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
     for sy in range(int(min(ys)) // 4, int(max(ys)) // 4 + 1):
@@ -161,7 +190,7 @@ def corr_table():   # data/light_proxies.json (our own data, LIGHT_PROXY_PLAN st
                 if op == 5 and e.get("fill_ground"):   # LK_LTFILLMESH v1: the painted water around this model inherits the rectangle's ground, not its collision (opt-in per op; survey of the other rooms: HANDOFF 0a514)
                     FILLG.append("{%d, %d, %d, %d, %d, %d}" % (int(room), a[0], a[1], a[2], a[3], int(e.get("floor", -999))))
                 if op == 5:   # mesh: the rectangle's automatic shapes go, the mesh is stamped (a[4] = mesh number)
-                    top = mesh_cells(os.path.join(os.path.dirname(path), e["file"])); mi = len(MESHES); MTRI[mi] = mesh_tris(os.path.join(os.path.dirname(path), e["file"])); MSURF[mi] = 1 if e.get("surface") else 0   # LK_LTMODEL v1: only VERIFIED models are real 3D light shapes ("surface": true; the older outdoor proxies lean on the carve; LANDSTALKER_LT_MODELALL=1 = all, test aid)
+                    top = _mcache(mesh_cells, os.path.join(os.path.dirname(path), e["file"])); mi = len(MESHES); MTRI[mi], MTXT[mi] = _mcache(mesh_tris, os.path.join(os.path.dirname(path), e["file"]), _tri_text); MSURF[mi] = 1 if e.get("surface") else 0   # LK_LTMODEL v1: only VERIFIED models are real 3D light shapes ("surface": true; the older outdoor proxies lean on the carve; LANDSTALKER_LT_MODELALL=1 = all, test aid)
                     MESHES.append(", ".join("{%d, %d, %d, %d}" % (sx, sy, int(round(h[0])), int(round(h[1]))) for (sx, sy), h in sorted(top.items()) if 0 <= sx < 296 and 0 <= sy < 296))
                     if e.get("carrier"): CARRIER.append("{%d, %d, %d, %d, %d, %d, %d, %d, %d}" % (int(room), a[0], a[1], a[2], a[3], int(e["carrier"]["r"]), int(e["carrier"]["axis"][0]), int(e["carrier"]["axis"][1]), int(e["carrier"]["z"])))   # LK_GLCARRIER v1
                     a = a + [mi, 1 if e.get("air") else 0, int(e.get("floor", -999))]; n += 3   # v9: "air": parts whose bottom floats above the ground become slabs; "floor": indoors the rectangle's sub columns the mesh does not cover get this height
@@ -169,19 +198,27 @@ def corr_table():   # data/light_proxies.json (our own data, LIGHT_PROXY_PLAN st
                     a = a + [{"sea": 1, "layera": 2}[e.get("bg", "sea")], int(e.get("floor", 0))]; n += 2
                 if op == 11:   # LK_LTUNPAINT v1: + the floor height in units (the painted shadow lies on the floor footprint of the cells)
                     uprows.append("{%d, 11, {%s}}" % (int(room), ", ".join(str(v) for v in a + [int(e.get("floor", 0)), 0, 0]))); continue
+                if op == 12:   # LK_LTGROUND v2: "replace": true = also cells the game fills (collision strips), not only void cells
+                    a = a + [1 if e.get("replace") else 0]; n += 1
                 if op in (6, 7):   # bushes / pines: + top above the base (0 = the game's height of each cell), crown radius (0 = default), base (-999 = automatic)
                     a = a + [int(e.get("h", 0)), int(e.get("r", 0)), int(e.get("base", -999))]; n += 3
                 rows.append("{%d, %d, {%s}}" % (int(room), op, ", ".join(str(v) for v in a + [0] * (7 - n))))
     rows += uprows
     print("patch_lights: %d light proxy corrections from %s (%d unpaint, %d unpaint tiles)" % (len(rows), path, len(uprows), len(uptile)))
-    mesh = "".join("static const int16_t lk_lt_mesh%d[][4] = { %s{-1, -1, -1, -1} };\n" % (i, m + ", " if m else "") for i, m in enumerate(MESHES))   # 2026-11-21: a thin model (dead twig) can cover no sub column centre at all -> only the end mark
-    mesh += "static const int16_t (*const lk_lt_meshes[])[4] = { " + ", ".join(["lk_lt_mesh%d" % i for i in range(len(MESHES))] + ["0"]) + " };\n"
+    mesh = ""
+    data = "".join("static const int16_t lk_lt_mesh%d[][4] = { %s{-1, -1, -1, -1} };\n" % (i, m + ", " if m else "") for i, m in enumerate(MESHES))   # 2026-11-21: a thin model (dead twig) can cover no sub column centre at all -> only the end mark
+    data += "const int16_t (*const lk_lt_meshes[])[4] = { " + ", ".join(["lk_lt_mesh%d" % i for i in range(len(MESHES))] + ["0"]) + " };\n"
     print("patch_lights: %d light proxy meshes (%s cells)" % (len(MESHES), ", ".join(str(m.count("{")) for m in MESHES)))
-    mesh += "".join("static const float lk_lt_mtri%d[] = { %s };\n" % (i, ", ".join("%.3ff" % v for v in MTRI[i])) for i in sorted(MTRI))
-    mesh += "static const float *const lk_lt_mtris[] = { " + ", ".join(["lk_lt_mtri%d" % i if i in MTRI else "0" for i in range(len(MESHES))] + ["0"]) + " };\n"
+    data += "".join("static const float lk_lt_mtri%d[] = { %s };\n" % (i, MTXT[i]) for i in sorted(MTRI))
+    data += "const float *const lk_lt_mtris[] = { " + ", ".join(["lk_lt_mtri%d" % i if i in MTRI else "0" for i in range(len(MESHES))] + ["0"]) + " };\n"
+    # LK_LTDATAFILE v1 (2026-11-28, faster test builds): the mesh tables (~680 MB of C text) live in their own file core/lk_lightdata.c, so a light data change
+    # recompiles only that file and a renderer change only the (now small) vdp_render.c; vdp_render.c keeps extern declarations (all uses index them, no sizeof)
+    global LIGHTDATA
+    LIGHTDATA = "/* LK_LTDATAFILE v1: light shape tables, generated by tools/patch_lights.py from data/ (do not edit) */\n#include <stdint.h>\n" + data
+    mesh += "extern const int16_t (*const lk_lt_meshes[])[4];   /* LK_LTDATAFILE v1: core/lk_lightdata.c */\nextern const float *const lk_lt_mtris[];\n"
     mesh += "static const unsigned char lk_lt_msurf[] = { " + ", ".join([str(MSURF.get(i, 0)) for i in range(len(MESHES))] + ["0"]) + " };\n"
-    mesh += "static const int lk_lt_mtrin[] = { " + ", ".join([str(len(MTRI[i]) // 18) if i in MTRI else "0" for i in range(len(MESHES))] + ["0"]) + " };   /* LK_LTMODEL v1: triangles per mesh */\n"
-    print("patch_lights: model triangles for the GPU: %s" % ", ".join("%d%s" % (len(MTRI[i]) // 18, "" if MSURF.get(i) else "(test)") for i in sorted(MTRI)))
+    mesh += "static const int lk_lt_mtrin[] = { " + ", ".join([str(MTRI[i] // 18) if i in MTRI else "0" for i in range(len(MESHES))] + ["0"]) + " };   /* LK_LTMODEL v1: triangles per mesh */\n"
+    print("patch_lights: model triangles for the GPU: %s" % ", ".join("%d%s" % (MTRI[i] // 18, "" if MSURF.get(i) else "(test)") for i in sorted(MTRI)))
     mesh += "static const int16_t lk_lt_carrier[][9] = { " + ", ".join(CARRIER + ["{-1, 0, 0, 0, 0, 0, 0, 0, 0}"]) + " };   /* LK_GLCARRIER v1: {room, cells x0 y0 x1 y1, radius, axis x y, flame z}: a flame standing in these cells sits on the stand's axis and is not shadowed by its own stand within radius (data/light_proxies.json \"carrier\") */\n"
     mesh += "static const int16_t lk_lt_uptile[][3] = { " + ", ".join(uptile + ["{-1, 0, 0}"]) + " };   /* LK_LTUNPAINT v1: tileset, painted shadow tile -> the same tile without the shadow (data/light_proxies.json unpaint_tiles) */\n"
     print("patch_lights: %d statues lit as figures (LK_STATFIG v1), %d models whose water fill takes their ground (LK_LTFILLMESH v1)" % (len(STATFIG), len(FILLG)))
@@ -214,7 +251,7 @@ void lk_lt_set(int v) { const char *h = getenv("HOME"); char pth[512]; FILE *f; 
 #define LK_LT_RAD 120.0f   /* v2: was 90, the floor under high wall torches stayed dark (room 177) */
 static int lk_lt_gen;   /* generation of the room's light data: bumped by lk_lt_free (the GPU blocks' read-back lk_gs of an older one is stale); the CPU light blocks are gone since 2026-11-12 */
 typedef struct { float x, y, z; float r, g, b; int lava; uint32_t base; float k, rad; float hw; int tan; float hv; float own; } lk_lt_light;   /* own: LK_GLCARRIER v1 radius of the flame's own stand column (no shadow from it), 0 = none */   /* LK_LTWIDE v2: hw = half the width of the drawn fire along its wall (0 = a small flame), tan 1 = along x, 2 = along y */   /* k: strength, rad: reach (LK_LT_RAD; castle torches more, user 2026-11-04) */   /* base: the AnimatedTilesetData entry of the flame (kind of torch) */
-static lk_lt_light lk_lt_l[LK_LT_ML]; static int lk_lt_nfl, lk_lt_nl, lk_lt_room = -2, lk_lt_zmax; static uint32_t lk_lt_hash; static long lk_lt_frame = -1;
+static lk_lt_light lk_lt_l[LK_LT_ML]; static int lk_lt_nfl, lk_lt_nl, lk_lt_room = -2, lk_lt_zmax, lk_lt_zmin = -40; static uint32_t lk_lt_hash; static long lk_lt_frame = -1;
 static int16_t lk_lt_top[74][74];
 static int16_t lk_lt_gh[74][74];   /* v6: the game's heights (lk_lt_top = ours: outdoor objects raised to their drawn height for the view ray); the sun's shadow march uses these + lk_lt_fh */
 #define LK_LT_FN 296                /* v7: fine object height field, 4 units per entry (74 * 16 / 4) */
@@ -297,6 +334,9 @@ static int lk_lt_doorvoid(void) { static int v = -1; if (v < 0) { const char *e 
 static int lk_lt_watdoor(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_WATDOOR"); v = e ? atoi(e) : 1; } return v; }   /* LK_LTWATDOOR v1 test aid (0 = old) */
 static int lk_lt_isdoorft(int x, int y) { int t = UW(0xFFD192 + 148 * y + 2 * x) & 0x3F; return (t >= 1 && t <= 4) || t == 6; }   /* the game's floor type of height map cell (x, y): 01..04 / 06 = doors (FORMATS) */
 static int lk_lt_doorpit(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_DOORPIT"); v = e ? atoi(e) : 1; } return v; }   /* LK_LTDOORPIT v1 test aid (0 = old door niche fill) */
+static uint8 lk_lt_dwat[74][74]; static int lk_lt_dwatroom = -1;   /* LK_LTDWATDOOR v1: cells set by a data op "water" in this room (an explicit measurement: never a door niche) */
+static int lk_lt_dwatdoor(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_DWATDOOR"); v = e ? atoi(e) : 1; } return v; }   /* LK_LTDWATDOOR v1 test aid (0 = old: the door niche fill could raise data water cells) */
+static int lk_lt_doormesh(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_DOORMESH"); v = e ? atoi(e) : 1; } return v; }   /* LK_LTDOORMESH v1 test aid (0 = old door niche fill) */
 static int lk_lt_dent(int cx, int cy, int cf) {   /* v4: room cell (cx, cy) is part of a narrow recess (<= 3 cells wide across the wall) = a door niche in the wall (room 5, user 2026-11-03: light stripe at the right door); the wall beside it stays a wall */
   int n = 1, d, ax = cf == 3, ay = cf == 2;
   for (d = 1; d <= 3 && lk_lt_cell(cx - d * ax, cy - d * ay) > -32768; d++) n++;
@@ -349,7 +389,7 @@ static int lk_lt_rfocc(int sx, int sy, int z) { return z <= lk_lt_fcell(sx, sy) 
 static int lk_lt_rayf(int U, int V, int *zo) {   /* v7: outdoors with objects: the view ray through the game's heights + the fine object field (4 units), so drawn roofs / crowns
      are where the sun's march sees them (v6 raised whole cells: a church cell stood as a column over the path); faces from the sub column steps; lk_lt_rob = owner of the hit */
   int D = U - 1184, z, psx = -999, psy = -999, ptop = -32768, pin = 0, cf = 0, cz = 0;
-  for (z = lk_lt_ztop + 2 < lk_lt_zmax ? lk_lt_ztop + 2 : lk_lt_zmax; z >= -40; z--) {   /* v9: down to -40 (the drawn sea of the ship rooms lies at -22; no game height is below 0: rooms without such data unchanged) */   /* v7 speed: nothing stands above lk_lt_ztop */
+  for (z = lk_lt_ztop + 2 < lk_lt_zmax ? lk_lt_ztop + 2 : lk_lt_zmax; z >= lk_lt_zmin; z--) {   /* v9: down to -40 (the drawn sea of the ship rooms lies at -22; no game height is below 0: rooms without such data unchanged) */   /* v7 speed: nothing stands above lk_lt_ztop */
     int sx = lk_lt_fdiv(2 * V + 2 * z + D, 8), sy = lk_lt_fdiv(2 * V + 2 * z - D, 8), top = sx >= 0 && sy >= 0 && sx < LK_LT_FN && sy < LK_LT_FN ? (lk_lt_rayA ? lk_lt_vt[sy][sx] : lk_lt_vg[sy][sx]) : -32768, in = top > -32768;
     if (cf && in && z > top && !lk_lt_dent(sx >> 2, sy >> 2, cf)) cf = 0;
     if (in && !lk_lt_rob && lk_lt_fo[sy][sx] && lk_lt_rayA) lk_lt_rob = lk_lt_fo[sy][sx];
@@ -381,7 +421,7 @@ static int lk_lt_idiag(int sx, int sy, int z, int f) {   /* v9: the normal of a 
 static int lk_lt_rayi(int U, int V, int *zo) {   /* v9: lk_lt_ray with the fine field indoors (data heights per sub column) and the slabs; a step where neither the current nor the
      previous sub column holds such data decides exactly as lk_lt_ray (cells; LANDSTALKER_LT_IFORCE=1 checks that) */
   int D = U - 1184, z, pcx = -999, pcy = -999, psx = -999, psy = -999, ptop = -32768, pin = 0, pfn = 0, cf = 0, cz = 0;
-  for (z = lk_lt_zmax; z >= -40; z--) {   /* v9: down to -40 (the drawn sea of the ship rooms lies at -22; no game height is below 0: rooms without such data unchanged) */
+  for (z = lk_lt_zmax; z >= lk_lt_zmin; z--) {   /* v9: down to -40 (the drawn sea of the ship rooms lies at -22; no game height is below 0: rooms without such data unchanged) */
     int sx = lk_lt_fdiv(2 * V + 2 * z + D, 8), sy = lk_lt_fdiv(2 * V + 2 * z - D, 8), cx = lk_lt_fdiv(sx, 4), cy = lk_lt_fdiv(sy, 4);
     int ins = sx >= 0 && sy >= 0 && sx < LK_LT_FN && sy < LK_LT_FN, sl = ins && lk_lt_rayA && lk_lt_st[sy][sx] > lk_lt_sb[sy][sx], fn = sl || (ins && lk_lt_fo[sy][sx] == LK_LT_IFO);
     int top = lk_lt_ifh(sx, sy, !lk_lt_rayA), in = top > -32768;
@@ -406,7 +446,7 @@ static int lk_lt_ray(int U, int V, int *zo) {   /* geometry of one picture pixel
   int D = U - 1184, z, pcx = -999, pcy = -999, ptop = -32768, pin = 0, cf = 0, cz = 0;
   if (lk_lt_sun && lk_lt_fhmax > -32768) return lk_lt_rayf(U, V, zo);   /* v7 */
   if (lk_lt_ifine) return lk_lt_rayi(U, V, zo);   /* v9 */
-  for (z = lk_lt_zmax; z >= -40; z--) {   /* v9: down to -40 (the drawn sea of the ship rooms lies at -22; no game height is below 0: rooms without such data unchanged) */
+  for (z = lk_lt_zmax; z >= lk_lt_zmin; z--) {   /* v9: down to -40 (the drawn sea of the ship rooms lies at -22; no game height is below 0: rooms without such data unchanged) */
     int cx = lk_lt_fdiv(2 * V + 2 * z + D, 32), cy = lk_lt_fdiv(2 * V + 2 * z - D, 32), top = lk_lt_cell(cx, cy), in = top > -32768;
     if (in && !lk_lt_rayA && !lk_lt_sun && cx >= 0 && cy >= 0 && cx < 74 && cy < 74 && lk_lt_thin[cy][cx] > -32768) top = lk_lt_thin[cy][cx];
     if (in && !lk_lt_rob && lk_lt_obj[cy][cx]) lk_lt_rob = lk_lt_obj[cy][cx];
@@ -481,11 +521,12 @@ static uint32_t lk_lt_rng;
 static float lk_lt_rnd(void) { lk_lt_rng = lk_lt_rng * 1664525u + 1013904223u; return (float)(lk_lt_rng >> 8) * (1.0f / 16777216.0f); }
 static int lk_lt_shopt(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_SHAFT"); v = e ? atoi(e) : 1; } return v; }   /* test aid: 0 none, 1 some rooms (default), 2 every key light room, 3 = 2 + shaft #0 beside Nigel (pictures), 4 = on Nigel */
 static int lk_lt_shwait; static void lk_lt_free(void);
+static int lk_lt_shskipped;   /* LK_LTSHSKIP v1: shafts of this room left out so far (the numbers in the skip table count them too) */
 static void lk_lt_shsetup(void) {
   static int16_t cand[5476][2]; int n = 0, x, y, k, want, tries;
   lk_lt_nsh = 0; if (!lk_lt_key || lk_lt_shopt() <= 0 || lk_lt_zref == -32768) return;
   { int ts = OB(OL(0xA0A00) + 8u * (uint32_t)lk_o_room + 4u) & 0x1F; if (ts == 2 || ts == 8 || ts == 1 || ts == 15 || ts == 3) return; }   /* user 2026-11-05: no shafts in houses (tileset 2: town houses / shops / inns, 8: huts / churches / Kazalt; room table $0A0A00 byte 4); user 2026-11-12 (castle bedroom 67: 'Lichtstrahl von oben wie in einem Dungeon? das ist kein Dungeon-Raum'): neither in the castle (1: halls 51..62, 15: rooms 63..72) nor church / ship (3) = ceiling shafts only in dungeons, caves, ruins */
-  lk_lt_rng = (uint32_t)(lk_o_room + 1) * 2654435761u ^ 0x9E3779B9u; lk_lt_rnd(); lk_lt_rnd();
+  lk_lt_rng = (uint32_t)(lk_o_room + 1) * 2654435761u ^ 0x9E3779B9u; lk_lt_rnd(); lk_lt_rnd(); lk_lt_shskipped = 0;
   if (lk_lt_shopt() >= 3) lk_lt_shwait = 4;   /* test aid: placed beside Nigel once he stands in the room (lk_lt_shstep) */
   if (lk_lt_shopt() == 1 && lk_lt_rnd() < 0.35f) return;   /* about two rooms in three */
   for (y = 1; y < 73; y++) for (x = 1; x < 73; x++) { int a, b2, ok = lk_lt_top[y][x] == lk_lt_zref;   /* open floor: the cell and its 8 neighbours at the main height */
@@ -502,6 +543,9 @@ static void lk_lt_shsetup(void) {
     { float az = (lk_lt_kaz + (lk_lt_rnd() - 0.5f) * 50.0f) * 3.14159265f / 180.0f, el = (74.0f + lk_lt_rnd() * 12.0f) * 3.14159265f / 180.0f;   /* user 2026-11-05: 'viel zu steil ... als wuerden die links aus der Wand kommen, nicht von der Decke': nearly vertical, 74..86 degrees, leaning roughly like the key light */
       S->d[0] = cosf(az) * cosf(el); S->d[1] = sinf(az) * cosf(el); S->d[2] = sinf(el); }
     w = lk_lt_rnd(); S->cr = 0.84f + 0.08f * w; S->cg = 0.88f + 0.04f * w; S->cb = 0.92f - 0.02f * w;   /* user 2026-11-05: 'weniger hell, fahles Licht': pale grey white, a hint warmer or cooler per room */
+    { static const int16_t skip[][2] = { {236, 0}, {-1, -1} }; int q, gone = 0;   /* LK_LTSHSKIP v1 (user 2026-11-28, rec_20261128_2013: Verla mine lava cave 236, the shaft right behind Nigel ends at the top of the back wall; the room keeps its other one): {room, shaft number as generated} */
+      for (q = 0; skip[q][0] >= 0; q++) if (skip[q][0] == lk_o_room && skip[q][1] == lk_lt_nsh - 1 + lk_lt_shskipped) gone = 1;
+      if (gone) { int m2; for (m2 = 0; m2 < 6 * S->nd; m2++) lk_lt_rnd(); lk_lt_nsh--; lk_lt_shskipped++; want--; continue; } }   /* the motes' random numbers are drawn anyway: the room's other shafts stay exactly as before */
     for (k = 0; k < S->nd; k++) { lk_lt_mote_t *M = &lk_lt_mo[lk_lt_nsh - 1][k]; M->t = lk_lt_rnd() * LK_LT_MOTEH; M->ang = lk_lt_rnd() * 6.2831853f; M->rad = sqrtf(lk_lt_rnd()) * 0.85f;
       M->ph = lk_lt_rnd() * 6.2831853f; M->sp = 0.04f + lk_lt_rnd() * 0.10f; M->tw = 0.02f + lk_lt_rnd() * 0.05f; } }
   if (lk_lt_dbg == 1) for (k = 0; k < lk_lt_nsh; k++) printf("shaft: room %%d #%%d at (%%.0f, %%.0f, %%.0f) r %%.0f k %%.2f h %%.0f motes %%d\n", lk_o_room, k, lk_lt_sh[k].x, lk_lt_sh[k].y, lk_lt_sh[k].z, lk_lt_sh[k].r, lk_lt_sh[k].k, lk_lt_sh[k].h, lk_lt_sh[k].nd);
@@ -1312,7 +1356,17 @@ static void lk_lt_omlathe(float cx, float cy, const float *rr, const float *zz, 
    foot in reach is drawn by the plant model instead of its lathe; the plant owns its footprint's sub columns (ground = its foot). LANDSTALKER_LT_PLANTS=0 = the old
    lathes (test aid). */
 static int lk_lt_plantopt(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_PLANTS"); v = e ? atoi(e) : 1; } return v; }
+static int lk_lt_groundrep(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_GROUNDREP"); v = e ? atoi(e) : 1; } return v; }   /* LK_LTGROUND v2 (user rec_20261126_1827, Kazalt 737: 'eine harte Kante gibt es noch an der Tanne'): data op ground + "replace": true also sets cells the game fills (the stairs' railing collision strip x 28 stood 80..112 high where the small pines stand on the terrace = a wall edge straight through the pine); test aid LANDSTALKER_LT_GROUNDREP=0 = old */
+static int lk_lt_plantlow(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_PLANTLOW"); v = e ? atoi(e) : 1; } return v; }   /* LK_LTPLANTLOW v1 */
 static int lk_lt_pl0, lk_lt_pl1;   /* the current room's rows of lk_lt_plant */
+static int lk_lt_plunder(int cx, int cy) {   /* LK_LTPLANT v4 (bug sweep 2026-11-26, room 490 at night: 236 old catalogue pine lathes stood ON their collision blocks (base 48) in front of the drawn pines
+     = dark pine silhouettes over the sand in the sword light): a plant within 32 of the cell centre that stands BELOW the cell's top (its own forest block, the LK_LTPLANT v2 rule for the
+     block's sub columns) owns the cell; lk_lt_plnear's same-level test (cliff tops) never matched there (plant 16, lathe base 48) */
+  int q, gh = lk_lt_gh[cy][cx] != -32768 ? lk_lt_gh[cy][cx] : lk_lt_top[cy][cx]; if (!lk_lt_plantopt() || gh == -32768) return 0;
+  { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_PLUNDER"); v = e ? atoi(e) != 0 : 1; } if (!v) return 0; }   /* test aid: =0 the old rule */
+  for (q = lk_lt_pl0; q < lk_lt_pl1; q++) { float dx = lk_lt_plant[q][2] * 0.25f - (16.0f * cx + 8.0f), dy = lk_lt_plant[q][3] * 0.25f - (16.0f * cy + 8.0f);
+    if (dx * dx + dy * dy <= 32.0f * 32.0f && lk_lt_plant[q][4] + 8 < gh) return 1; }
+  return 0; }
 static int lk_lt_plnear(float X, float Y, float Z, float r) { int q; if (!lk_lt_plantopt()) return 0;   /* + the same level (within 24): a plant at the foot of a cliff does not own the place on top of it */
   for (q = lk_lt_pl0; q < lk_lt_pl1; q++) { float dx = lk_lt_plant[q][2] * 0.25f - X, dy = lk_lt_plant[q][3] * 0.25f - Y; if (dx * dx + dy * dy < r * r && fabsf((float)lk_lt_plant[q][4] - Z) <= 24.0f) return 1; } return 0; }
 /* LK_LTPLANT v2 (2026-11-21, user recording rec_20261120_1940 room 458: 'wenn Nigels Schatten klar nach Suedosten faellt, ist er nicht mal im Schatten, wenn er
@@ -1364,7 +1418,8 @@ static void lk_lt_objbuild(void) {   /* LK_LTOBJ v1: the room's bushes / pines /
     for (sy = (int)((Y - R) / 4.0f); sy <= (int)((Y + R) / 4.0f); sy++) for (sx = (int)((X - R) / 4.0f); sx <= (int)((X + R) / 4.0f); sx++) {
       float dx = 4.0f * sx + 2.0f - X, dy = 4.0f * sy + 2.0f - Y;
       if (sx < 0 || sy < 0 || sx >= LK_LT_FN || sy >= LK_LT_FN || dx * dx + dy * dy > R * R || lk_lt_mown[sy][sx]) continue;
-      { int gh = lk_lt_gh[sy >> 2][sx >> 2], tk = lk_lt_tk[sy >> 2][sx >> 2]; if (gh > Z + 8.0f && tk != 1 && tk != 2 && !lk_lt_plcell(sx >> 2, sy >> 2) && !(m == LK_LT_PBIG && fabsf(dx) < 32.0f && fabsf(dy) < 32.0f)) continue; }   /* v1: only the plant's ground and its own catalogue blocks, never a wall / house / cliff beside it (room 567: a pine at a cliff hollowed the cliff's columns = a straight light edge); v2: the big round tree also owns its own 4 x 4 collision block (foot = the block's centre, plants.py foot_tree; room 458: the block stood as a 48 high box beside the model, 'Nigels Schatten bricht um wie an einer Wand') */
+      { int gh = lk_lt_gh[sy >> 2][sx >> 2], tk = lk_lt_tk[sy >> 2][sx >> 2]; if (gh > Z + 8.0f && tk != 1 && tk != 2 && !lk_lt_plcell(sx >> 2, sy >> 2) && !(m == LK_LT_PBIG && fabsf(dx) < 32.0f && fabsf(dy) < 32.0f)) continue;
+        if (lk_lt_plantlow() && gh != -32768 && gh < Z - 8.0f && tk != 1 && tk != 2 && !lk_lt_plcell(sx >> 2, sy >> 2)) continue; }   /* LK_LTPLANTLOW v1 (user rec_20261126_1827, Kazalt 737: 'bei der kleinen Tanne sind noch Streifen'): nor RAISE a lower floor beside it: the small pine at the 32 terrace's corner (foot 28.9 / 27.9) set the floor-16 sub columns of its circle to 32 = a round bump whose 4 unit staircase rim lit as vertical stripes (+x / +y faces in turn) in the sword glow; test aid LANDSTALKER_LT_PLANTLOW=0 = old */   /* v1: only the plant's ground and its own catalogue blocks, never a wall / house / cliff beside it (room 567: a pine at a cliff hollowed the cliff's columns = a straight light edge); v2: the big round tree also owns its own 4 x 4 collision block (foot = the block's centre, plants.py foot_tree; room 458: the block stood as a 48 high box beside the model, 'Nigels Schatten bricht um wie an einer Wand') */
       lk_lt_mown[sy][sx] = 1; lk_lt_mpg[sy][sx] = 1; lk_lt_mb[sy][sx] = lk_lt_mg[sy][sx] = (int16_t)Z; }
     npl++; nobj++; }
   if (lk_lt_plantopt() && lk_lt_pl1 > lk_lt_pl0) for (cy = 0; cy < 74; cy++) for (cx = 0; cx < 74; cx++) {   /* LK_LTPLANT v2 (2026-11-21, user recording rec_20261120_1940 room 458: a hard
@@ -1393,7 +1448,7 @@ static void lk_lt_objbuild(void) {   /* LK_LTOBJ v1: the room's bushes / pines /
         if (!lk_lt_pinet()) { R0 = r * (1.0f - f0); rr[n] = R0; zz[n++] = z0; continue; }
         rr[n] = R0; zz[n++] = z0; rr[n] = R0 * 0.45f; zz[n++] = z1 - 0.01f; }
       rr[n] = 0.0f; zz[n++] = top; }
-    if (!lk_lt_plnear(X, Y, zb, 40.0f)) { lk_lt_omlathe(X, Y, rr, zz, n); nobj++; if (lk_lt_pl1 > lk_lt_pl0 && getenv("LANDSTALKER_LT_PLANTDBG")) printf("plants: room %%d kept lathe kind %%d cell %%d,%%d top %%.0f base %%.0f r %%.0f\n", lk_o_room, kind, cx, cy, top, zb, r); }   /* LK_LTPLANT v1: a plant within 40 (2.5 cells) = the drawn plants own this place: the catalogue also marks the cells BEHIND a pine row whose top block is a crown in front (room 425 rows 15 / 16: no pine of their own) */
+    if (!lk_lt_plnear(X, Y, zb, 40.0f) && !lk_lt_plunder(cx, cy)) { lk_lt_omlathe(X, Y, rr, zz, n); nobj++; if (lk_lt_pl1 > lk_lt_pl0 && getenv("LANDSTALKER_LT_PLANTDBG")) printf("plants: room %%d kept lathe kind %%d cell %%d,%%d top %%.0f base %%.0f r %%.0f\n", lk_o_room, kind, cx, cy, top, zb, r); }   /* LK_LTPLANT v1: a plant within 40 (2.5 cells) = the drawn plants own this place: the catalogue also marks the cells BEHIND a pine row whose top block is a crown in front (room 425 rows 15 / 16: no pine of their own) */
     for (sy = 4 * cy; sy < 4 * cy + 4; sy++) for (sx = 4 * cx; sx < 4 * cx + 4; sx++) if (!lk_lt_mown[sy][sx]) { lk_lt_mown[sy][sx] = 1; lk_lt_mb[sy][sx] = lk_lt_mg[sy][sx] = (int16_t)zb; } }
   for (k = 0; k < lk_lt_npx; k++) { const lk_lt_proxy *P = &lk_lt_px[k]; int i, hgt = P->ridge - P->z0;   /* lathe trees */
     if (P->type != 3 || hgt < 2 || hgt > 96) continue;
@@ -1602,19 +1657,20 @@ static void lk_lt_newroom(void) {   /* (v8 MT: waits for the light worker first:
              (2026-11-19 survey: 183 226 429 432 436 447 470 478 484 502 506 525 559 560 565 566 567 571 601..603 632 641 642 644 726); test aid LANDSTALKER_LT_WATLVL=0 = old */
         if (lvl != 9999) for (i = 0; i < sp; i++) if (lk_lt_top[st2[i][1]][st2[i][0]] < lvl) { lk_lt_top[st2[i][1]][st2[i][0]] = (int16_t)lvl; nu++; } }
       if (lk_lt_dbg == 5 && nu) printf("water: room %%d, %%d painted cells raised to the game's water\n", lk_o_room, nu); }
-    { int q; for (q = 0; lk_lt_corr[q].room >= 0; q++) if (lk_lt_corr[q].room == lk_o_room && lk_lt_corr[q].op == 2) { const int16_t *a = lk_lt_corr[q].a;   /* data: water */
-        for (y = a[1]; y <= a[3]; y++) for (x = a[0]; x <= a[2]; x++) if (x >= 0 && y >= 0 && x < 74 && y < 74) { lk_lt_top[y][x] = a[4]; lk_lt_wat[y][x] = 1; nw++; } } }
+    { int q; memset(lk_lt_dwat, 0, sizeof lk_lt_dwat); lk_lt_dwatroom = lk_o_room; for (q = 0; lk_lt_corr[q].room >= 0; q++) if (lk_lt_corr[q].room == lk_o_room && lk_lt_corr[q].op == 2) { const int16_t *a = lk_lt_corr[q].a;   /* data: water */
+        for (y = a[1]; y <= a[3]; y++) for (x = a[0]; x <= a[2]; x++) if (x >= 0 && y >= 0 && x < 74 && y < 74) { lk_lt_top[y][x] = a[4]; lk_lt_wat[y][x] = 1; lk_lt_dwat[y][x] = 1; nw++; } } }
     { static int go = -1; int q; if (go < 0) { const char *e = getenv("LANDSTALKER_LT_GROUND"); go = e ? atoi(e) != 0 : 1; }   /* LK_LTGROUND v1 (user 2026-11-10 'Sockel und Statuen in den Kirchen'):
          the church statue's pedestal stands in cells the game leaves VOID (not walkable): the light saw a wall up to the room top there; data op "ground" gives them their drawn height.
          Only void cells change (the game's own cells stay); test aid LANDSTALKER_LT_GROUND=0 = old */
       if (go) for (q = 0; lk_lt_corr[q].room >= 0; q++) if (lk_lt_corr[q].room == lk_o_room && lk_lt_corr[q].op == 12) { const int16_t *a = lk_lt_corr[q].a;
-        for (y = a[1]; y <= a[3]; y++) for (x = a[0]; x <= a[2]; x++) if (x >= 0 && y >= 0 && x < 74 && y < 74 && lk_lt_top[y][x] == -32768) { lk_lt_top[y][x] = a[4]; if (a[4] > lk_lt_zmax) lk_lt_zmax = a[4]; } } }
+        for (y = a[1]; y <= a[3]; y++) for (x = a[0]; x <= a[2]; x++) if (x >= 0 && y >= 0 && x < 74 && y < 74 && (lk_lt_top[y][x] == -32768 || (a[5] && lk_lt_groundrep()))) { lk_lt_top[y][x] = a[4]; if (a[5] && lk_lt_groundrep()) { lk_lt_wat[y][x] = 0; lk_lt_dwat[y][x] = 0; }   /* LK_LTDWATDOOR v1: a later ground op is no measured water any more (482 bulge (20,38) keeps the old fill) */   /* replace: a painted water cell becomes solid ground (485: the barrier wall painted as water 0) */ if (a[4] > lk_lt_zmax) lk_lt_zmax = a[4]; } } }
     if ((lk_lt_sun || lk_lt_aor) && !(getenv("LANDSTALKER_LT_DOORFILL") && atoi(getenv("LANDSTALKER_LT_DOORFILL")) == 0)) { static int16_t dn[74][74]; int nd = 0, ax;   /* 2026-11-07 DOOR NICHES outdoors (user rec_20261107_1822,
          room 635: 'das Haus hat einen harten Kanten Schatten ueber der Tuere'): a door is a 1..3 cell niche in the height map that runs up the WHOLE wall (cell 23,31 height 16 in a wall of 112),
          so the wall above the door was a deep slot shaded by its sides = a dark band with hard edges.  Our copy: the niche is filled up to the wall (the door sits flush); test aid LANDSTALKER_LT_DOORFILL=0 */
       memcpy(dn, lk_lt_top, sizeof dn);
       for (y = 1; y < 73; y++) for (x = 1; x < 73; x++) { int h = lk_lt_top[y][x]; if (h == -32768) continue;
         for (ax = 0; ax < 2; ax++) { int fx = ax == 0, fy = ax == 1, sx2 = fy, sy2 = fx, n = 1, d, lo = 9999, ok = 1, bt, ft, vw = 0;   /* ax 0: wall face +x (the niche opens to +x, its sides along y); ax 1: face +y */
+          if (lk_lt_dwatroom == lk_o_room && lk_lt_dwat[y][x] && lk_lt_dwatdoor()) break;   /* LK_LTDWATDOOR v1 (2026-11-28 phantom water survey: 465 (41,25), 468 (27,55) (26,56)): a data water cell between two raised neighbours (rock corner / stepped shore) looked like a door niche and was filled back up to the rock = the phantom block the water op removed; doors never stand in measured water */
           bt = lk_lt_top[y - fy][x - fx]; ft = lk_lt_top[y + fy][x + fx];
           if (bt == -32768 && !(!lk_lt_sun && lk_lt_doorin())) continue; if ((bt != -32768 && bt < h + 32) || ft == -32768 || ft > h + 8 || (ft < h - 8 && lk_lt_doorvoid())) continue;   /* LK_LTDOORVOID v1+ (2026-11-15, castle 51..54: the red topped cabinet in a wall alcove, cell 34,23 at 128 above the floor 112, was filled up to the wall like a door = its top lit as the wall): a niche whose floor is RAISED above the floor in front is furniture in an alcove, no door */   /* 2026-11-08 (user: 'der Schatten der ueber die Tueren im Schloss laeuft', room 58): also INDOORS, and there a door may lead into the void behind the wall (the room's exit through the back wall: 58 cells 35..36,16 at 16 in a wall of 96, void behind); test aid LANDSTALKER_LT_DOORIN=0 */
           for (d = 1; ; d++) { int cx = x - d * sx2, cy = y - d * sy2, t = (cx >= 0 && cy >= 0) ? lk_lt_top[cy][cx] : -32768; if (t == h) { if (++n > 3) { ok = 0; break; } continue; } if (t == -32768 && !lk_lt_sun && bt == -32768 && lk_lt_doorvoid()) vw = 1; else if (t == -32768 || t < h + 32) ok = 0; else if (t < lo) lo = t; break; }
@@ -1622,6 +1678,12 @@ static void lk_lt_newroom(void) {   /* (v8 MT: waits for the light worker first:
           if (ok && (UW(0xFFD192 + 148 * y + 2 * x) & 0x3F) == 7 && lk_lt_doorpit()) ok = 0;   /* LK_LTDOORPIT v1 (user 2026-11-18, Waterfall Shrine 182: 'als wuerde die Lichtkarte hier einen Boden rendern, wo keiner ist'; 'kann man nicht einfach eine Wand als Wand erklaeren'):
              the game's own FLOOR TYPE (cell word low byte & $3F, ProcessFloorType $00603C) 07 = PIT: a pit is never a door.  182: a 3 cell pit ($0007, height 0) between two walkways at 64 along the back wall looked like a door niche;
              the fill put a floor at 64 over the drawn wall = a lit strip with hard edges.  Offline over all ROM height maps: 49 rooms lose pit cells from the fill (caves / dungeons).  Test aid LANDSTALKER_LT_DOORPIT=0 = old */
+          if (ok && !lk_lt_sun && lk_lt_doormesh()) { int sd, q3;   /* LK_LTDOORMESH v1 (2026-11-25, room 722 / 723: a step in the room light on the hearth cloth): indoors a niche whose SIDE (jamb) cell lies in a
+             hand-made furniture model's rectangle (data op mesh) is a gap between furniture, no door: 722 cell 21,16 (floor 0) between the hearth (cells 18..20,16) and the bookcase (22,16), both 48 in the
+             game's collision with the wall behind, was filled to 48 = a block the drawing does not have; the cloth tip's view rays ended on its top (z 48, open sky AO) instead of the hearth top (30).
+             Test aid LANDSTALKER_LT_DOORMESH=0 = old */
+            for (sd = -1; sd <= 1 && ok; sd += 2) { int cx = x, cy = y; do { cx += sd * sx2; cy += sd * sy2; } while (cx >= 0 && cy >= 0 && cx < 74 && cy < 74 && lk_lt_top[cy][cx] == h);
+              for (q3 = 0; lk_lt_corr[q3].room >= 0; q3++) { const int16_t *a3 = lk_lt_corr[q3].a; if (lk_lt_corr[q3].room == lk_o_room && lk_lt_corr[q3].op == 5 && cx >= a3[0] && cx <= a3[2] && cy >= a3[1] && cy <= a3[3]) { ok = 0; break; } } } }
           if (ok && vw) { dn[y][x] = -32768; nd++; }   /* LK_LTDOORVOID v1 (user 2026-11-15, room 66: 'harte Kante im Schatten' at the big door): indoors the walls are VOID cells; a door slot of 1..3 floor-high cells in such a wall with void behind (room 66 cells 16..17,12: $2000 blocked, height 0) was a slot through the whole wall height = the wall above the door a dark band with hard edges.  The slot becomes void = wall like its sides (test aid LANDSTALKER_LT_DOORVOID=0) */
           else if (ok && lo < 9999) { if (bt != -32768 && bt < lo) lo = bt; if (lo > dn[y][x]) { dn[y][x] = (int16_t)lo; nd++; } } } }
       memcpy(lk_lt_top, dn, sizeof dn);
@@ -1653,6 +1715,7 @@ static void lk_lt_newroom(void) {   /* (v8 MT: waits for the light worker first:
       for (y = y0; y < y0 + 8 && y < 74; y++) { printf("lighttop %%2d:", y); for (x = x0; x < x0 + 12 && x < 74; x++) printf(" %%6d%%s", lk_lt_top[y][x], lk_lt_wat[y][x] ? "w" : " "); printf("\n"); } } }
   { struct timespec t0; clock_gettime(CLOCK_MONOTONIC, &t0);
     if (lk_lt_sun && lk_lt_extrude()) for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) if (lk_lt_top[y][x] > lk_lt_zmax) lk_lt_zmax = lk_lt_top[y][x];
+    lk_lt_zmin = -40; for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) if (lk_lt_top[y][x] > -32768 && lk_lt_top[y][x] - 8 < lk_lt_zmin) lk_lt_zmin = lk_lt_top[y][x] - 8;   /* LK_RAYZMIN v1: the view rays reach the lowest light height (class B 'cliff into the deep' floors, user 2026-11-27 room 226: below -40 the GPU ray stopped = unlit picture) */
     lk_lt_finebuild();   /* v9 (before the side penumbra data: it reads the carved field) */
     { const char *e = getenv("LANDSTALKER_LT_DUMPFINE"); if (e && *e && lk_lt_ifine) { char pth[600]; FILE *f; int sx, sy; snprintf(pth, sizeof pth, "%%s_%%d.txt", e, lk_o_room); f = fopen(pth, "w");   /* 2026-11-08 test aid (remake/tools/proxy_bgtest.py): the light's fine heights indoors after all ops, one line per sub column row: 'height' or 'height/slab bottom/slab top' */
         if (f) { for (sy = 0; sy < LK_LT_FN; sy++) { for (sx = 0; sx < LK_LT_FN; sx++) { int h = lk_lt_ifh(sx, sy, 0); if (lk_lt_hasslab(sx, sy)) fprintf(f, "%%d/%%d/%%d ", h, lk_lt_sb[sy][sx], lk_lt_st[sy][sx]); else fprintf(f, "%%d ", h); } fprintf(f, "\n"); } fclose(f); } } }
@@ -1798,7 +1861,7 @@ static void lk_lt_newroom(void) {   /* (v8 MT: waits for the light worker first:
   lk_am_setup();   /* v8 ambient particles */
   if (lk_lt_dbg) { printf("lighting: room %%d, %%d lights\n", lk_o_room, lk_lt_nl); for (k = 0; k < lk_lt_nl; k++) printf("  light %%d at (%%.0f, %%.0f, %%.0f) flame $%%06X half width %%.0f half height %%.0f along %%s%%s\n", k, lk_lt_l[k].x, lk_lt_l[k].y, lk_lt_l[k].z, (unsigned)lk_lt_l[k].base, lk_lt_l[k].hw, lk_lt_l[k].hv, lk_lt_l[k].tan == 1 ? "x" : lk_lt_l[k].tan == 2 ? "y" : "-", lk_lt_solid(lk_lt_l[k].x, lk_lt_l[k].y, lk_lt_l[k].z) ? " INSIDE A SOLID" : ""); }
 }
-static int lk_lt_swtest(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LIGHTING_SWORD"); v = e ? atoi(e) : 0; if (v < 0 || v > 4) v = 0; } return v; }   /* test aid: sword glow colour 1..4 without that sword */
+static int lk_lt_swtest(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LIGHTING_SWORD"); v = e ? atoi(e) : 0; if (v < -1 || v > 4) v = 0; } return v; }   /* test aid: sword glow colour 1..4 without that sword; -1 = no sword glow at all (2026-11-25 bug sweep: same picture with / without the glow) */
 /* ---- LK_DAYNIGHT v1 (+ v2 colours 2026-11-06): the day / night cycle (sun path, moon, light colours by the time of day, time-lapse) ---- */
 static double lk_dn_t = -1.0; static volatile int lk_dn_fast = -1; static float lk_dn_naz, lk_dn_nel; static int lk_dn_dbg = -1; static double lk_dn_len = 24.0;
 static float lk_dn_ss(float a, float b, float x) { float t = (x - a) / (b - a); if (t < 0.0f) t = 0.0f; if (t > 1.0f) t = 1.0f; return t * t * (3.0f - 2.0f * t); }
@@ -2156,10 +2219,11 @@ static void lk_lt_step(void) {   /* once per frame: room / height map change, fl
   {   /* v3 sword glow (user 2026-11-03: all swords except the basic one, in the sword's colour): only where the room is lit; stronger while swinging */
     static const float swc[5][3] = { { 0, 0, 0 }, { 1.0f, 0.50f, 0.15f }, { 0.45f, 0.75f, 1.0f }, { 0.95f, 0.85f, 0.35f }, { 0.35f, 1.0f, 0.45f } };   /* Magic, Ice, Thunder, Gaia (lk_sfx_tint) */
     int sw = SB(0xFF114E) & 0xFF, swt = lk_lt_swtest(), act = SB(0xFF542C) & 0x0F, swing = act >= 1 && act <= 4; float want;
-    if (swt) sw = swt;
+    if (swt) sw = swt < 0 ? 0 : swt;
     lk_lt_swon = lk_lt_on && (lk_lt_nfl > 0 || (lk_dn_on && lk_dn_sunk < 0.7f)) && sw >= 1 && sw <= 4;   /* v5: not in rooms lit only by the sun; LK_DAYNIGHT v2: outdoors at dusk / night too (user 2026-11-06: 'nachts sollten die Schwerteffekte auch draussen Licht abgeben') */
     want = swing ? 1.0f : 0.0f;   /* user 2026-11-03: no light while walking, only while swinging */ lk_lt_swk += (want - lk_lt_swk) * (want > lk_lt_swk ? 0.6f : 0.15f);
     if (lk_lt_swk < 0.02f) lk_lt_swon = 0;
+    { static int sd = -1; if (sd < 0) sd = getenv("LANDSTALKER_SW_DBG") != NULL; if (sd && (swing || lk_lt_swk > 0.02f)) printf("swdbg: frame %%ld act %%X sw %%d swk %%.2f swon %%d lt_on %%d nfl %%d dn_on %%d sunk %%.2f pos %%d,%%d,%%d\n", fr, SB(0xFF542C) & 0xFF, sw, lk_lt_swk, lk_lt_swon, lk_lt_on, lk_lt_nfl, lk_dn_on, lk_dn_sunk, SW(0xFF5414), SW(0xFF5416), (int)(int16_t)SW(0xFF5412)); }   /* test aid */
     if (lk_lt_swon) { float f = (1.0f + 0.05f * sinf((float)fr * 0.3f)) * (lk_lt_nfl > 0 || !lk_dn_on ? 1.0f : (0.7f - lk_dn_sunk) / 0.7f * 1.3f);   /* (outdoors: grows as the sun fades) */
       lk_lt_sw.x = (float)SW(0xFF5414); lk_lt_sw.y = (float)SW(0xFF5416); lk_lt_sw.z = (float)(int16_t)SW(0xFF5412) + 18.0f;
       lk_lt_sw.r = swc[sw][0] * lk_lt_swk * 0.8f * f; lk_lt_sw.g = swc[sw][1] * lk_lt_swk * 0.8f * f; lk_lt_sw.b = swc[sw][2] * lk_lt_swk * 0.8f * f; lk_lt_sw.lava = 0; }
@@ -2299,6 +2363,13 @@ def plant_table():   # LK_LTPLANT v1 (2026-11-20, user: 'alle Kiefern und Buesch
             "static const float lk_lt_pph[] = { %s };   /* model height */\n" % ", ".join("%.2ff" % v for v in hh) +
             "static const float lk_lt_pprof[][8] = { %s };   /* radius per eighth of the height (LK_LTPLANT v2, lk_lt_plantvis) */\n" % ", ".join("{ %s }" % ", ".join("%.2ff" % v for v in p) for p in prof))
 MODULE = MODULE.replace("/*LK_LT_CORR*/", corr_table() + cat_table() + plant_table())
+open(os.path.join(root, "ext/Genesis-Plus-GX/core/lk_lightdata.c"), "w").write(LIGHTDATA)   # LK_LTDATAFILE v1 (zigbuild.py / CMakeLists compile it)
+cm = os.path.join(root, "CMakeLists.txt")
+if os.path.isfile(cm):
+    t = open(cm).read()
+    if "lk_lightdata.c" not in t:
+        assert t.count("${GPGX_DIR}/vdp_render.c") == 1, "genrecomp CMakeLists layout changed"
+        open(cm, "w").write(t.replace("${GPGX_DIR}/vdp_render.c", "${GPGX_DIR}/vdp_render.c\n    ${GPGX_DIR}/lk_lightdata.c", 1))
 
 a = "static void lk_own_row(PIXEL_OUT_T *row, int w, int line) {\n"
 rep(a, MODULE + a)
@@ -2333,6 +2404,11 @@ rep("      if (lk_sfx_ln && !black && src != 4) col = lk_sfx_pix(line, i, src ==
     "      { static long pf = -2; static int pl; if (pf == -2) { const char *e = getenv(\"LANDSTALKER_DN_PIXDBG\"); pf = -1; if (e) sscanf(e, \"%ld:%d\", &pf, &pl); } if (pf >= 0 && platform_frame_number() == pf && line == pl) { int U_ = ubase + x - lk_sm_sxn, V_ = vbase - lk_sm_syn; printf(\"dnpix: i %d x %d U %d V %d src %d pick %d col %06X black %d margin %d win %d ln %d pi %d\\n\", i, x, U_, V_, src, pick, col & 0xFFFFFF, black, margin, lk_dn_win, lk_lt_ln, (U_ >= 0 && V_ >= 0 && U_ < 2432 && V_ < 1216) ? lk_dn_pi[V_][U_] : -1); } }   /* test aid (2026-11-18): LANDSTALKER_DN_PIXDBG=FRAME:LINE prints the door light inputs of every pixel of that line */\n" +
     "      if (lk_lt_ln && lk_dn_win && !black && (src == 2 || src == 3 || (src == 0 && lk_dn_inopen(ubase + x - lk_sm_sxn, vbase - lk_sm_syn)))) col = lk_dn_winpix(src == 2 ? &afi : src == 3 ? &bfi : 0, pick, col, ubase + x - lk_sm_sxn, vbase - lk_sm_syn);   /* LK_DAYNIGHT v3 lit windows */\n" +
     "      if (lk_sfx_ln && !black && src != 4) col = lk_sfx_pix(line, i, src == 1 ? sp : 0, col);   /* LK_SWORDFX v1 */\n")
+# LK_SHPLAT v1 (tools/patch_shadow.py, user 2026-11-27 room 430): the jump-aid ground shadow may lie on a platform drawn as a SPRITE: export, per pixel of the own renderer's
+# line, the entity (slot + 1, = lk_lt_spre) of the sprite pixel that is SHOWN there (0 = none / a tile in front); patch_shadow's lk_sh_ontop compares it with the platform under Nigel
+rep("static uint8 lk_lt_spre[224][LK_OSW]; static int lk_lt_ecur; /*LK_LT_ENT*/\n", "static uint8 lk_lt_spre[224][LK_OSW]; static int lk_lt_ecur; /*LK_LT_ENT*/\nuint8 lk_o_shent[0x400];   /* LK_SHPLAT v1 */\n")
+assert s.count("      lk_o_shok[i] = (") == 1
+s = s.replace("      lk_o_shok[i] = (", "      lk_o_shent[i] = (!black && src == 1 && sl >= 0 && sl < 224 && si >= 0 && si < LK_OSW) ? lk_lt_spre[sl][si] : 0;   /* LK_SHPLAT v1 */\n      lk_o_shok[i] = (", 1)
 open(p, "w").write(s)
 print("vdp_render.c patched:", VER)
 

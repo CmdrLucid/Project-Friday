@@ -9441,7 +9441,15 @@
   "Four items as in the JP original": "Cuatro objetos como en JP",
   "D-Pad": "Cruceta",
   "Alternate": "Alter.",
-  "Up/Down/Left/Right go diagonally": "Arr/Aba/Izq/Der: diagonal"
+  "Up/Down/Left/Right go diagonally": "Arr/Aba/Izq/Der: diagonal",
+  "Jump Sound": "Sonido salto",
+  "Landing Sound": "Sonido caída",
+  "Sound when jumping": "Sonido al saltar",
+  "Sound when landing": "Sonido al aterrizar",
+  "Centered View": "Vista centrada",
+  "Full Height: hero in the middle": "Altura máx: héroe al centro",
+  "Auto Key Doors": "Puertas llave auto",
+  "Push a key door to open it": "Empuja la puerta para abrirla"
  },
  "items_jp": {
   "names": {

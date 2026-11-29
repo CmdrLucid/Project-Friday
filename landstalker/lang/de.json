@@ -9354,7 +9354,15 @@
   "Four items as in the JP original": "Vier Gegenstände wie in Japan",
   "D-Pad": "Steuerkreuz",
   "Alternate": "Alternativ",
-  "Up/Down/Left/Right go diagonally": "Hoch/Runter/Links/Rechts: schräg"
+  "Up/Down/Left/Right go diagonally": "Hoch/Runter/Links/Rechts: schräg",
+  "Jump Sound": "Sprung-Sound",
+  "Landing Sound": "Lande-Sound",
+  "Sound when jumping": "Laut beim Springen",
+  "Sound when landing": "Laut beim Landen",
+  "Centered View": "Mittige Ansicht",
+  "Full Height: hero in the middle": "Volle Höhe: Held in der Mitte",
+  "Auto Key Doors": "Auto-Schlüsseltür",
+  "Push a key door to open it": "Gegen die Tür drücken: öffnet"
  },
  "items_jp": {
   "names": {

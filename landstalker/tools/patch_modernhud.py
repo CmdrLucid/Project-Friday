@@ -158,6 +158,15 @@ static void lk_mh_count(int cx, int cy, int r, int q, PIXEL_OUT_T white) {   /* 
   for (y = -1; y <= 7; y++) for (x = -1; x <= wd; x++) lk_mh_put(x0 + x, y0 + y, 0x0A0814u, 215);
   if (two) { lk_mh_glyph(x0, y0, '0' + q / 10, white); lk_mh_glyph(x0 + 6, y0, '0' + q % 10, white); } else lk_mh_glyph(x0, y0, '0' + q, white);
 }
+static void lk_mh_bag(int x, int y) {   /* LK_MHBAG v2 (user 2026-11-29, picked variant B of Mockups/hud_geldbeutel.png): a 7 x 7 money bag instead of a gold letter (G / German T; an O would read as 0): tied neck with two tips, silver grey body (v2, was gold) with a highlight and a darker right / lower side, 1 px dark outline like the digits */
+  static const char *g[7] = { ".T...T.", "..TTT..", "...T...", ".BHBBB.", "BHBBBBD", "BBBBBDD", ".BDDDD." };
+  int i, j, i2, j2;
+  for (j = -1; j <= 7; j++) for (i = -1; i <= 7; i++) { int me = i >= 0 && j >= 0 && i < 7 && j < 7 && g[j][i] != '.', n = 0;
+    if (me) continue; for (j2 = -1; j2 <= 1; j2++) for (i2 = -1; i2 <= 1; i2++) { int xx = i + i2, yy = j + j2; if (xx >= 0 && yy >= 0 && xx < 7 && yy < 7 && g[yy][xx] != '.') n = 1; }
+    if (n) lk_mh_put(x + i, y + j, 0x0A0814u, 190); }
+  for (j = 0; j < 7; j++) for (i = 0; i < 7; i++) { char c = g[j][i]; if (c == '.') continue;
+    lk_mh_put(x + i, y + j, c == 'T' ? 0x5A5A66u : c == 'H' ? 0xF4F4FAu : c == 'D' ? 0x6E6E7Au : 0xB4B4BEu, 255); }   /* v2: silver grey like the money bag the enemies drop (user 2026-11-29) */
+}
 static void lk_mh_otext(int x, int y, const char *t, PIXEL_OUT_T white) {   /* small 5 x 7 font with a 1 px dark outline (gold, life numbers) */
   int n = (int)strlen(t), k, yy, xx;
   for (k = 0; k < n; k++) { int gi = lk_mh_gi(t[k]); for (yy = -1; yy <= 7; yy++) for (xx = -1; xx <= 5; xx++) { int on = 0, j2, i2;
@@ -196,8 +205,8 @@ static void lk_mh_begin(int w, int e) {
   /* bottom right: gold */
   bottom = lk_tall_keep(200) ? 224 : 185;
   { char gt[8]; int g = SW(0xFF120E) & 0xFFFF, n2, k2, gx, gy, yy, xx; if (g > 9999) g = 9999;   /* gold in the small 5 x 7 font with a dark outline (user: the bar's big digits looked too large) */
-    n2 = snprintf(gt, sizeof gt, "%dG", g); gw = n2 * 6 - 1; gh = 7; gx = w - 6 - gw; gy = bottom - 6 - gh; (void)k2; (void)yy; (void)xx;
-    lk_mh_otext(gx, gy, gt, white); }
+    n2 = snprintf(gt, sizeof gt, "%d", g); gh = 7; gw = n2 * 6 - 1; gx = w - 6 - 10 - 3 - gw; gy = bottom - 6 - gh; (void)k2; (void)yy; (void)xx;   /* LK_MHBAG v2 (user 2026-11-29): the last digit ends at a fixed column (w - 6 - 10 - 3: room for the 10 px key icon of LK_AUTOKEY + a 3 px gap), so gold and key counts end on one line; the icon 3 px right of it */
+    lk_mh_otext(gx, gy, gt, white); lk_mh_bag(gx + gw + 3, gy); }
   /* top right: the diamond, ONE disc per function at its default place (user 2026-10-30: the disc shows the button the function is bound to, e.g. 'R1', and follows the key configuration):
      left = MD A (sword, default pad X), bottom = none (the jump disc with the boots was dropped, user 2026-10-30), top = Quick 1 (pad Y), right = Quick 2 (pad B) or Button C while Quick Items is off */
   cx = w - 30; cy = 31;
