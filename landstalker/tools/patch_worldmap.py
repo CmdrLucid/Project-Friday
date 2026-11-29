@@ -5,7 +5,7 @@ ROM) centred on Nigel's room, over the paused game, instead of LK_ROOMMAP's area
 L1 / R1 (PageUp / PageDown, + / -) zoom; any other new button closes (as before).  Shown: the rooms the game itself marked as visited
 (g_RoomVisitedFlags $FF10C0, bit per room from RoomVisitedFlagLookup $00C74E: build/worldmap/rooms.txt 'B'), a story variant counts for its
 base room ('V'), a split room's piece for its room ('P'), and Nigel's room; the current room's white outline breathes slowly while the view
-stands still (v3, user: 'leicht ... atmet langsam'); a line into an unvisited room was a short stub in v3; v4: unvisited rooms are drawn DARK (22 %) with whole lines.
+stands still (v3, user: 'leicht ... atmet langsam'); a line into an unvisited room was a short stub in v3; v4: unvisited rooms are drawn DARK (22 %) with whole lines; v5: as flat dark grey SILHOUETTES (no picture, user: no spoilers).
 Code: the drawing is Project Tuesday's isomap_draw.c by opojp (MIT, tools/worldmap/; the author agreed), compiled in its own file
 core/lk_worldmap.c with a small API (lk_wm_*); the data (map.bin, layout_overworld.map + .bake, rooms.txt) is built from the player's ROM
 by tools/worldmap.py (<exe dir>/worldmap, LANDSTALKER_WMAPDIR overrides).  Without the data the old room map stays.  Picture only: the game
@@ -15,7 +15,7 @@ LANDSTALKER_MAPSHOT_ALL=1 every room); LANDSTALKER_WMAP=0 = the old room map.
 Needs patch_roommap.py (LK_ROOMMAP v13) before it.  Idempotent.  usage: patch_worldmap.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_WMAP v4"
+VER = "LK_WMAP v5"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def rep(s, a, b, what):
@@ -41,7 +41,7 @@ int lk_wmp_prepare(int size, int cur, int (*seen)(int)) {   /* the layout at thi
     static unsigned char *lit; static int nlit;   /* v4 (user: 'dunkle Raeume statt nichts, nicht Stummelwege'): every room drawn, an unvisited one DARK (imap_lit 2 = OTHER_DIM), the lines whole */
     if (nlit < NR) { free(lit); lit = (unsigned char *)malloc((size_t)NR); nlit = lit ? NR : 0; }
     if (lit) { for (int i = 0; i < NR; i++) lit[i] = (unsigned char)(seen(R[i].id) ? 1 : 2); }
-    imap_seen = NULL; imap_lit = lit; pf_other_dim = 0.22; imap_stub = 0; imap_stub_unseen = 0; no_border = 0; imap_no_portal_ids = size >= 3; imap_no_checks = 1; imap_cur_box = 1;
+    imap_seen = NULL; imap_lit = lit; pf_other_dim = 0.22; pf_silhouette = 1;   /* v5 (user: 'wirklich nur eine Silhouette, keine Spoiler') */ imap_stub = 0; imap_stub_unseen = 0; no_border = 0; imap_no_portal_ids = size >= 3; imap_no_checks = 1; imap_cur_box = 1;
     return imap_prepare(size, cur);
 }
 void lk_wmp_extent(int *w, int *h) { *w = IMAP_W; *h = IMAP_H; }

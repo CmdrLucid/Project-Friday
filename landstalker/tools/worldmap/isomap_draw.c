@@ -83,6 +83,8 @@ static int room_ix[4096];
 static const unsigned char *imap_lit;   /* (the game, with a seed: per room (index) 1 = reachable by the seed's logic now (src/map/
     patch_map.py logic_tables); every other room and every line with an end there drawn at OTHER_DIM, without its border and marks (reachable
     rooms 100 %, unreachable ones 35 %); NULL: every room at 100 %) */
+static int pf_silhouette;   /* (Project-Friday LK_WMAP v5: a dimmed (unvisited) room drawn as a flat silhouette: one dark grey top, darker sides, no picture) */
+#define PF_SIL RGB(46, 46, 54)
 static double pf_other_dim = 0.35;   /* (Project-Friday LK_WMAP v4: the dim factor as a variable: the world map draws unvisited rooms darker) */
 #define OTHER_DIM pf_other_dim
 static int imap_cur_box = 1;   /* (0: the current room's border not highlighted, a room like the others; the minimap: no white box around the
@@ -1088,7 +1090,7 @@ static void draw_tile_a(int ri, int ti) {
             int x = left + qx, y = top + qb + k;
             u32 c;
             if (!side_pixel(ti, right, qx - (right ? TW / 2 : 0), k - 1, &c)) continue;
-            if (dm < 1) c = scale(c, dm);
+            if (dm < 1) c = pf_silhouette ? scale(PF_SIL, right ? 0.55 : 0.72) : scale(c, dm);   /* (Project-Friday: silhouette sides) */
             if (x >= 0 && y >= 0 && x < W && y < H) { IMG[y * W + x] = c; DEP[y * W + x] = water ? -1 : dep; FG[y * W + x] = 0; ZT[y * W + x] = (short)t->z; RID[y * W + x] = (short)ri; }
         }
     }
@@ -1096,8 +1098,8 @@ static void draw_tile_a(int ri, int ti) {
         int x = left + qx, y = top + qy; u8 c[3];
         if (!top_known || x < 0 || y < 0 || x >= W || y >= H || !in_diamond(qx, qy, TW, TH)) continue;
         tex_pixel(ti, qx, qy, c);
-        IMG[y * W + x] = dm < 1 ? scale(RGB(c[0], c[1], c[2]), dm) : RGB(c[0], c[1], c[2]); DEP[y * W + x] = water ? -1 : dep; ZT[y * W + x] = (short)t->z; RID[y * W + x] = (short)ri;
-        FG[y * W + x] = !water && fg_bit(ti, qx, qy);
+        IMG[y * W + x] = dm < 1 ? (pf_silhouette ? PF_SIL : scale(RGB(c[0], c[1], c[2]), dm)) : RGB(c[0], c[1], c[2]); DEP[y * W + x] = water ? -1 : dep; ZT[y * W + x] = (short)t->z; RID[y * W + x] = (short)ri;   /* (Project-Friday: silhouette top) */
+        FG[y * W + x] = !water && !(pf_silhouette && dm < 1) && fg_bit(ti, qx, qy);
     }
 }
 
