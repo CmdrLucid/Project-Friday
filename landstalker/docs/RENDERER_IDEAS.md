@@ -225,3 +225,8 @@ step until its next-step share arrives), (c) fewer filter taps (picture changes 
 Bit-identical pictures (4 frames of rec_20261129_1043); 2.40 -> 1.49 ms per block, worst GPU block time in a frame 39.9 -> 17.6 ms, frames > 30 ms 46 -> 27.
 The room entry frames stay near the entry budget (LANDSTALKER_GL5_ENTRYMS 18 ms: more blocks fit, the room is complete sooner). Next candidates: the budget values
 with the cheaper blocks, the next sun step deferred, fewer filter taps (each now matters, the GPU is busier per draw).
+**Filter test (same evening, with LK_GL5BATCH):** LK_SMHW v1 (LANDSTALKER_LT_SMHW=1, test aid, default off): the shadow map depth as a texture, the soft filter as
+4 x 4 hardware 2 x 2 compares instead of 7 x 7 taps: picture within 7 levels (221 px > 2), time unchanged (3 alternating runs each 1.68..1.79 ms per block).
+New breakdown with batching (ms per block): all 1.77; no sun 0.69; no model shadow map filter 1.06; no next sun step 1.11; neither 0.56; 3 x 3 blocker search
+(uProf 256) 1.49 (-11 %, 443 px > 2, max 14 levels). Run-to-run noise ~0.1..0.2 ms (the same build measured 1.49 and 1.77 at different times).
+So the soft PCF part is not the cost any more; the blocker search (every pixel, both sun steps) and the NEXT SUN STEP (0.66 ms = 37 %) are.
