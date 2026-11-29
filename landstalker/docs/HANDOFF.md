@@ -9,10 +9,10 @@
 - 3. How the user works (important): lines 1543-1558
 - 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1559-1583
 - 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1584-1592
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1593-1640
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1641-1650
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1651-1652
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1653-1655
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1593-1641
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1642-1651
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1652-1653
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1654-1656
 - NEXT STEPS, newest first: -315 1188, -314 1189, -313 1190, -312 1191, -311 1192, -310 1193, -309 1194, -308 1195, -307 1196, -306 1197
 - Newest entries:
   - 0a562 line 193: 2026-11-29 (Deck, Opus 5.5 lead + Sonnet doc agent; headless + hidden-window shots, NOT played): SAVE STATE...
@@ -1593,6 +1593,7 @@ If you are reading this inside a Claude Code session that runs on the Steam Deck
 ## 4. Tool cheat sheet (details: INDEX section 4, `tools/*/README.md`)
 | tool | use |
 |---|---|
+| `tools/envvars.py` | **all switches + settings files in one list** `docs/ENV_VARS.md` (generated from the code by the pre-commit hook); `python3 tools/envvars.py WORD ...` searches it |
 | `tools/import_rooms.py`, `tools/import_lib_constants.py` | regenerate `docs/ROOMS.md` / `ENTITIES.md` / `ITEMS.md` / `FLAGS.md` / `rooms.json` / `lib_constants.json` (+ table offsets into symbols.json) from a local clone of Dinopony/landstalker-lib (`~/Project-Friday-Test/landstalker-lib`); room sightings go into `OBSERVED` in import_rooms.py |
 | `LANDSTALKER_QUICK=0\|1`, `LANDSTALKER_QUICK_SLOTS=idY,idB`, `~/.landstalker_quick`, `~/.landstalker_quick_icons` | Quick Items option (tools/patch_quick.py): pad Y / B use assigned items; slots + icons are saved there; keyboard S = Y, D = B |
 | `tools/sym.py ADDR\|TEXT [--near N] [-v]` | look up symbols.json in one line per hit (address -> name, nearest entry below if none, or text search in names / notes); never read symbols.json whole; `tools/symfile.py` = canonical writer (sorted, one entry per line) |
