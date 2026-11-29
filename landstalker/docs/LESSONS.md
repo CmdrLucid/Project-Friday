@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 73-82
 - 7. Merge note: lines 83-85
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 86-93
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 94-666
-  - 385 entries, newest at the END; the last 12: 654 (2026-11-28) Town cliffs are drawn SLOPED over...; 655 (2026-11-29) A shadow test that starts from a r...; 656 (2026-11-29) 'Hide every map island outside the...; 657 (2026-11-29) In light_proxies.json a GROUND op...; 658 (2026-11-29) A point light's shadow map must no...; 659 (2026-11-29) The day / night clock runs one gam...; 660 (2026-11-29) Before naming a shadow's caster, c...; 661 (2026-11-29) The game's room visited bits run 0...; 662 (2026-11-29) Our quick save is the GAME'S save...; 663 (2026-11-29) A per-frame budget for GPU light b...; 664 (2026-11-29) Packaging copies only top-level fi...; 665 (2026-11-29) Never delete a failed test's log b...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 94-667
+  - 386 entries, newest at the END; the last 12: 655 (2026-11-29) A shadow test that starts from a r...; 656 (2026-11-29) 'Hide every map island outside the...; 657 (2026-11-29) In light_proxies.json a GROUND op...; 658 (2026-11-29) A point light's shadow map must no...; 659 (2026-11-29) The day / night clock runs one gam...; 660 (2026-11-29) Before naming a shadow's caster, c...; 661 (2026-11-29) The game's room visited bits run 0...; 662 (2026-11-29) Our quick save is the GAME'S save...; 663 (2026-11-29) A per-frame budget for GPU light b...; 664 (2026-11-29) Packaging copies only top-level fi...; 665 (2026-11-29) Never delete a failed test's log b...; 666 (2026-11-29) A save state must be restored thro...
 
 <!-- /TOC -->
 
@@ -663,3 +663,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-11-29) A per-frame budget for GPU light blocks did not reduce Mercator stutters (4 alternating runs within run-to-run noise): when the work is caused by walking, a budget only moves it. Measure A / B several times before keeping a speed change.
 - (2026-11-29) Packaging copies only top-level files of tools/ by default: a tools/ sub folder (tools/worldmap/) needs its own copy loop in make_appimage.py AND make_windows_zip.py (+ its licence in the licence folder).
 - (2026-11-29) Never delete a failed test's log before reading it (the first downloaded v1.10.0 AppImage first run ended with exit 1, cause lost; two repeats were fine).
+- (2026-11-29) A save state must be restored through the same fade the own renderer already knows: the load runs FadeToBlack, restore, then FadeInFromDarkness from GameLoop (lk_map_decide reads that as the map fading in); FadeFromBlack showed GPGX's narrow picture without the Modern HUD plus one frame of the old room's camera votes. Timing state (counters, FIFO, IRQ lines, mixer position, pads, Z80 bus) stays current instead of restored: restoring it desyncs the running host loop, and the game does not care at a GameLoop pass start.
