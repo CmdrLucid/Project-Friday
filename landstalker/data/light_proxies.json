@@ -25135,7 +25135,7 @@
         ],
         "file": "proxies/rock_470_a.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece a (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "why": "room 470 ROCK WALL piece a (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
       },
       {
         "op": "mesh",
@@ -25147,7 +25147,7 @@
         ],
         "file": "proxies/rock_470_b.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece b (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "why": "room 470 ROCK WALL piece b (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
       },
       {
         "op": "mesh",
@@ -25159,7 +25159,8 @@
         ],
         "file": "proxies/rock_470_c.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece c (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "floor": 80,
+        "why": "room 470 ROCK WALL piece c (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
       },
       {
         "op": "mesh",
@@ -25171,7 +25172,7 @@
         ],
         "file": "proxies/rock_470_d.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece d (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "why": "room 470 ROCK WALL piece d (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
       },
       {
         "op": "mesh",
@@ -25183,7 +25184,8 @@
         ],
         "file": "proxies/rock_470_e.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece e (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "floor": 80,
+        "why": "room 470 ROCK WALL piece e (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
       },
       {
         "op": "mesh",
@@ -25195,7 +25197,7 @@
         ],
         "file": "proxies/rock_470_f.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece f (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "why": "room 470 ROCK WALL piece f (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
       },
       {
         "op": "mesh",
@@ -25207,7 +25209,7 @@
         ],
         "file": "proxies/rock_470_g.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece g (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "why": "room 470 ROCK WALL piece g (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
       },
       {
         "op": "mesh",
@@ -25219,7 +25221,7 @@
         ],
         "file": "proxies/rock_470_h.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece h (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "why": "room 470 ROCK WALL piece h (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
       },
       {
         "op": "mesh",
@@ -25227,11 +25229,11 @@
           18,
           36,
           18,
-          45
+          47
         ],
         "file": "proxies/rock_470_i.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece i (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "why": "room 470 ROCK WALL piece i (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
       },
       {
         "op": "mesh",
@@ -25243,7 +25245,20 @@
         ],
         "file": "proxies/rock_470_j.obj",
         "surface": true,
-        "why": "room 470 ROCK WALL piece j (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"
+        "floor": 80,
+        "why": "room 470 ROCK WALL piece j (2026-11-27 barrier wall pass; 2026-11-29 rebuilt in remake/recipes/proxy_rock_470.py: left wall S curve, rounded right end, bulge at the left stairs, user rec_20261128_2013 hard glow edges): rock drawn over VOID / BARRIER cells, top = drawn outline seen edge-on"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          42,
+          20,
+          47
+        ],
+        "file": "proxies/rock_470_k.obj",
+        "surface": true,
+        "why": "room 470 ROCK BULGE left of the left stairs (2026-11-29, user rec_20261128_2013: a glow rectangle with a hard left edge above the stairs): the drawn face is the plane x = 21 down to the steps' left edges (the light had x = 19 behind a void trench); its back = the drawn crease (inclined, 49 units per row); the game's blocks (19, 42) 160 / (20, 42) 112 are this rock; remake/recipes/proxy_rock_470.py"
       }
     ],
     "518": [

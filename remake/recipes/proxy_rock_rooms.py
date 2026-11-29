@@ -21,9 +21,7 @@ SPECS = {
               note="rock bowl with the cave door: back wall barrier row 31 behind the 240 terrace, left wall barrier x 31 (rows 34..48)"),
     505: dict(pieces=[(12, 12, 53, 22), (12, 23, 24, 27), (25, 23, 27, 25), (48, 23, 53, 25)], u=(1153, 1630),
               note="path descending along x in front of a wall: barrier row 22 (face y 368), barrier x 27 rows 22..25; behind the last steps (48..51, 26..27) the wall stands at y 416 (piece d, 2026-11-28: the light had a strip of floor there, the drawing shows rock right behind the steps)"),
-    470: dict(pieces=[(12, 12, 17, 47), (18, 12, 35, 24), (18, 25, 21, 35), (22, 25, 23, 29), (22, 30, 22, 34), (24, 25, 24, 26), (25, 25, 25, 25),
-                      (26, 25, 35, 26), (18, 36, 18, 45), (19, 36, 19, 36)], u=(704, 1343),
-              note="rock bowl with the cave door (25, 26): barrier rows 25..26 and the left wall x 18..23 stepping down to the stairs"),
+    # 470: moved to remake/recipes/proxy_rock_470.py (2026-11-29: left wall S curve, rounded right end, bulge at the left stairs)
     502: dict(pieces=[(12, 12, 44, 21), (12, 22, 22, 37), (23, 22, 25, 22), (26, 22, 44, 22), (23, 25, 25, 35)], u=(1024, 1551),
               note="rock wall behind the walkway: barrier row 22; left behind the blocked 176 rock ledge (x 26..28)"),
     508: dict(pieces=[(12, 12, 32, 15), (35, 12, 39, 15), (12, 16, 20, 60), (21, 16, 23, 28), (21, 50, 23, 60)], u=(496, 1566), also=[483],

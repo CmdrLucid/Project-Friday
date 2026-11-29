@@ -25,23 +25,29 @@ class Rock:
         c = self.cap(u + 1184) if self.cap else None
         return min(z, c) if c is not None else z
 
-    def s_range(self, u, r):
+    def s_range(self, u, r, poly=None):
         x0, y0, x1, y1 = 16 * r[0], 16 * r[1], 16 * r[2] + 16, 16 * r[3] + 16
         lo = max(2 * x0 - u, 2 * y0 + u, 2 * (self.vsil(u + 1184) + self.ground))   # back cut: the edge-on top below the ground
         hi = min(2 * x1 - u, 2 * y1 + u)
+        if poly:   # 2026-11-29 (room 470): a footprint POLYGON inside the rectangle (curved / diagonal fronts instead of cell edges)
+            plo, phi = poly_s(poly, u); lo, hi = max(lo, plo), min(hi, phi)
         return lo, hi
 
-    def piece(self, r, step=2, zb=0.0, zcap=None):
+    def piece(self, r, step=2, zb=0.0, zcap=None, poly=None):
         """one closed piece over cell rectangle r; zb > 0 = a LINTEL that starts at that height (a door below it stays open);
-        zcap = a flat top for this piece (rock BETWEEN a lower walkway and a higher terrace reaches the terrace height, not the room outline)"""
+        zcap = a flat top for this piece (rock BETWEEN a lower walkway and a higher terrace reaches the terrace height, not the room outline);
+        poly = footprint polygon [(x, y), ...] in CELL units (any front shape; the piece is the polygon cut to the rectangle; each screen column u = x - y
+        must cross it in one interval)"""
         if zcap is not None:
             old = self.cap; self.cap = lambda U: zcap
-            try: return self.piece(r, step, zb)
+            try: return self.piece(r, step, zb, poly=poly)
             finally: self.cap = old
+        P = [(16.0 * x, 16.0 * y) for x, y in poly] if poly else None
         x0, y0, x1, y1 = 16 * r[0], 16 * r[1], 16 * r[2] + 16, 16 * r[3] + 16
         ua, ub = max(self.ul, x0 - y1), min(self.ur, x1 - y0)
+        if P: ua, ub = max(ua, min(x - y for x, y in P)), min(ub, max(x - y for x, y in P))
         if ua >= ub: return [], []
-        brk = {x0 - y0, x1 - y1, ua, ub}
+        brk = {x0 - y0, x1 - y1, ua, ub} | ({x - y for x, y in P} if P else set())
         if self.cap:   # the cap switches on / off at its own screen columns: sample them exactly
             prev = None
             for u in range(int(ua), int(ub) + 1):
@@ -53,7 +59,7 @@ class Rock:
         def vid(p): V.append(p); return len(V) - 1
         runs, cur = [], []
         for u in us:
-            lo, hi = self.s_range(u, r)
+            lo, hi = self.s_range(u, r, P)
             if hi - lo < 0.01:
                 if cur: runs.append(cur); cur = []
                 continue
@@ -98,7 +104,7 @@ class Rock:
         if sk <= lo + 0.01: return tb
         return vid(((sk + u) / 2.0, (sk - u) / 2.0, float(cap)))
 
-    def orient_bad(self, V, F, r):
+    def orient_bad(self, V, F, r, poly=None):
         """triangles whose right-handed normal points INTO their own piece (0.3 probe); slivers at kinks may count a few"""
         bad = 0
         for f in F:
@@ -107,9 +113,19 @@ class Rock:
             L = sum(t * t for t in n) ** .5; m = [(a[i] + b[i] + c[i]) / 3 for i in range(3)]
             p = [m[i] + n[i] / L * 0.3 for i in range(3)]; u, s = p[0] - p[1], p[0] + p[1]
             if not (self.ul < u < self.ur): continue
-            lo, hi = self.s_range(u, r)
+            lo, hi = self.s_range(u, r, [(16.0 * x, 16.0 * y) for x, y in poly] if poly else None)
             if lo < s < hi and 0 < p[2] < self.ztop(u, s): bad += 1
         return bad
+
+def poly_s(P, u):
+    """the s = x + y interval where the screen column x - y = u crosses polygon P (game units); (inf, -inf) = no crossing"""
+    ss = []
+    for i in range(len(P)):
+        (ax, ay), (bx, by) = P[i - 1], P[i]
+        ua, ub = ax - ay, bx - by
+        if (ua - u) * (ub - u) > 0 or ua == ub: continue
+        t = (u - ua) / (ub - ua); ss.append((ax + ay) + t * ((bx + by) - (ax + ay)))
+    return (min(ss), max(ss)) if ss else (float("inf"), float("-inf"))
 
 def write_obj(path, V, F, title):
     with open(path, "w") as f:
