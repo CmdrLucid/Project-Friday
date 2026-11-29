@@ -2454,39 +2454,39 @@
     "stage>=24"
    ],
    "en": [
-    "{=zak} ran off with the princess! Let's get out of here!",
+    "{=zak} ran off with the princess! Maybe {=arthur} knows something...",
     "Leave the dungeon and look around|the castle. Someone must know more."
    ],
    "de": [
-    "{=zak} ist mit der Prinzessin weg! Nichts wie raus hier!",
+    "{=zak} ist mit der Prinzessin weg! Vielleicht weiß {=arthur} etwas...",
     "Verlass den Kerker und sieh dich|im Schloss um. Jemand weiß mehr."
    ],
    "fr": [
-    "{=zak} est parti avec la princesse! Sortons d'ici!",
+    "{=zak} est parti avec la princesse! {=arthur} sait peut-être quelque chose...",
     "Quitte le cachot et regarde dans le|château. Quelqu'un en sait plus."
    ],
    "ko": [
-    "제드가 공주를 데리고 도망쳤어! 여기서 나가자!",
+    "제드가 공주를 데리고 도망쳤어! 돈멜이라면 뭔가 알지도 몰라...",
     "감옥에서 나가 성을 둘러봐.|누군가 더 알 거야."
    ],
    "ja": [
-    "ゼッドが ひめを つれて にげたわ! ここから でましょ!",
+    "ゼッドが ひめを つれて にげたわ! ドンメルなら なにか しってるかも...",
     "ろうから でて 城の中を みてまわってね だれかが しってるはずよ"
    ],
    "es": [
-    "¡{=zak} se escapó con la|princesa! ¡Salgamos de aquí!",
+    "¡{=zak} se ha ido con la princesa! Quizá {=arthur} sepa algo...",
     "Sal del calabozo y mira por el|castillo. Alguien debe saber|más."
    ],
    "it": [
-    "{=zak} è partito con la|principessa! Usciamo di qui!",
+    "{=zak} è fuggito con la principessa! Forse {=arthur} sa qualcosa...",
     "Esci dalla prigione e guarda|nel castello. Qualcuno sa di|più."
    ],
    "ru": [
-    "{=zak} убежал с принцессой!|Выбираемся отсюда!",
+    "{=zak} сбежал с принцессой! Может, {=arthur} что-то знает...",
     "Выйди из подземелья и|осмотри замок. Кто-то знает|больше."
    ],
    "uk": [
-    "{=zak} утік із принцесою! Геть|звідси!",
+    "{=zak} втік із принцесою! Може, {=arthur} щось знає...",
     "Вийди з підземелля й огляни|замок. Хтось знає більше."
    ]
   },
