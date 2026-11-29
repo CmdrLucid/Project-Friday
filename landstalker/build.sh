@@ -269,6 +269,8 @@ python3 tools/patch_jumpsnd.py menu .deps/genrecomp
 python3 tools/patch_centre.py .deps/genrecomp
 # Key comfort: key doors open when Nigel pushes against them with a key (Options > Comfort > Auto Key Doors, id 68, 0 = original) + the key count in the Modern HUD in dungeons (tools/patch_autokey.py; needs patch_quick / roommap / modernhud / centre)
 python3 tools/patch_autokey.py .deps/genrecomp
+# Quick Items in the Start menu: Modern HUD keeps the two quick discs in the menu; the assigned item's icon flies into its button (Classic + Modern; tools/patch_quickfly.py)
+python3 tools/patch_quickfly.py .deps/genrecomp
 # a night at the inn ends in the morning: Day / Night clock -> 07:00 at the fade-in after HandleInnStay (GitHub #24; tools/patch_innmorning.py, needs patch_lights / patch_altpad)
 python3 tools/patch_innmorning.py .deps/genrecomp
 # Options menu in Korean / Japanese (escaped UI text + Galmuri 7 glyph table from tools/uiwide.py; tools/patch_uiwide.py, needs patch_lang / patch_options / patch_iteminfo)
