@@ -16,7 +16,7 @@ Test aid: LANDSTALKER_AUTOKEY_GIVE=n sets n keys once (first pass in the game); 
 Needs patch_quick.py, patch_roommap.py, patch_modernhud.py (LK_MHBAG v2), patch_centre.py (option id 67) first.  Idempotent.  usage: patch_autokey.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_AUTOKEY v2"
+VER = "LK_AUTOKEY v3"
 
 def rep(s, a, b, what):
     assert s.count(a) == 1, ("anchor not found once: " + what, a[:90])
@@ -123,7 +123,7 @@ static void lk_mh_key(int x, int y) {   /* ''' + VER + r''': 10 x 4 key (user pi
     s = rep(s, b, b + r'''
   { static int ak_room = -2, ak_dun; int nk, kq; char kt[4];   /* ''' + VER + r''': dungeon rooms: key count + key icon one line above the gold, right aligned with the money bag */
     if (lk_o_room != ak_room) { ak_room = lk_o_room; ak_dun = lk_ak_dungeon(ak_room); }
-    if (ak_dun) { int kx, ky, gr = w - 6; kq = (SW(0xFF1058) & 15) - 1; if (kq < 0) kq = 0; nk = snprintf(kt, sizeof kt, "%d", kq);
+    if (ak_dun && (SW(0xFF1000) & 0x8000)) { int kx, ky, gr = w - 6;   /* v3: only after story flag NIGEL_AWOKEN_FROM_KNC_WATERFALL ($FF1000 bit 7, FLAGS.md): the intro's raft ride passes KN cave rooms, the key count there would spoil that it is a dungeon (user 2026-11-29) */ kq = (SW(0xFF1058) & 15) - 1; if (kq < 0) kq = 0; nk = snprintf(kt, sizeof kt, "%d", kq);
       kx = gr - 10 - 3 - (nk * 6 - 1); ky = bottom - 6 - 7 - 11; lk_mh_otext(kx, ky, kt, white); lk_mh_key(gr - 10, ky + 2);   /* v2: last digit on the gold's last digit column, key 3 px right of it */ } }''', "vdp_render.c gold")
     open(p, "w").write(s)
     print("vdp_render.c patched: " + VER)
