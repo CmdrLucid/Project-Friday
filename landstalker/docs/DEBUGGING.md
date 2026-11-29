@@ -2214,3 +2214,12 @@ Build dev 48c243a (verify_build: 126 ok). Evidence (all hidden-window GPU presen
 * Water rooms 490 / 525: light dumps via proxysurvey, overlay of water cells on the romrender picture at their height vs the water level; the lake level unified, invisible $4200 barrier and the empty east edge filled; night GPU crops brightened 2.6x to see the patches.
 * Lava cave 236 shaft: LANDSTALKER_LIGHTING_DBG=1 prints 'shaft: room R #k at (x, y, z)'; skip needs the motes' random numbers drawn and want lowered (first try made a replacement shaft).
 
+## Session 2026-11-29 (Opus 5.5, no agents; dev b54b716 .. 91d1247)
+* 470: receiver maps (LANDSTALKER_SWSH_DBG=12) at 6 night sword spots; lview.py (scratch light view) + rom_picture grid; the crease of the left-stairs bulge measured on x = 21 (5 points, 49 units per row); rockwall.py footprint polygons (other rooms' OBJs bit-identical after the change).
+* rec_20261129_0604 (chk-identical GPU replay): 464 band = void-painter steps 24 / 72 / 112 / 128 on the wall; stair hairlines = receiver on a concave edge inside the diagonal cell (cell (20, 33) between (20, 34) / (21, 33)); day warp 464 (20, 35): 1919 -> 1218 dark px.
+* LK_OFFMAP v3 all-room sweep: lightedges --headless, WIDE 39, LANDSTALKER_OFFMAP_ISL=2, 813 rooms: islands hidden in 111 112 113 142 163..166 188 330 334 356 420 428 437 465 700; 111..113 / 700 are real decoration -> checked room list (465).
+* LK_MENUMAP v2: LANDSTALKER_MENUMAP_LOG=1 in 755: 5 bytes of plane A (row 41) differ in the menu's first frame.
+* 475 lake: SWSH_DBG=12 in a WIDE 39 + CENTRE recording gives misaligned rows (unusable); controlled warps instead. Water ops lose against ground ops (dump); proxy_cliff_rooms skips cells of ops without 'CLASS B' in their text. Lake fixed: dark lake px 49 000 -> 1 900 (0604 frames 12100..13100); dawn patch (0802, time 5.9) gone after the one-level lake.
+* LK_SWSMNEAR: warp at the exact .chk point 26.00 / 48.01 (lightedges 'x.ss y.ss'); LANDSTALKER_SW_DBG=1: swon 1, swk 1.0 = glow on; SWSH_DBG=4 atlas all white = light enclosed (pine crown); near 12 -> 21 000 lit px.
+* Builds: build.sh (zig, cached) ~5 min each, verify_build 211 ok.
+

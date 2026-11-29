@@ -4,16 +4,16 @@
 
 - 0. One-paragraph summary: lines 56-61
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 968-979
-- 1. Where we are: lines 980-1170
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1171-1517
-- 3. How the user works (important): lines 1518-1533
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1534-1558
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1559-1567
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1568-1615
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1616-1625
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1626-1627
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1628-1630
-- NEXT STEPS, newest first: -306 1172, -305 1173, -304 1174, -303 1175, -302 1176, -301 1177, -300 1178, -299 1179, -298 1180, -297 1181
+- 1. Where we are: lines 980-1171
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1172-1518
+- 3. How the user works (important): lines 1519-1534
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1535-1559
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1560-1568
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1569-1616
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1617-1626
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1627-1628
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1629-1631
+- NEXT STEPS, newest first: -306 1173, -305 1174, -304 1175, -303 1176, -302 1177, -301 1178, -300 1179, -299 1180, -298 1181, -297 1182
 - Newest entries:
   - 0a550 line 193: 2026-11-29 (Deck, Opus 5.5, no agents; GPU replays / warps, NOT played): user recording rec_20261129_0802 (...
   - 0a549 line 195: 2026-11-29 (Deck, Opus 5.5, no agents; GPU replay of rec_20261129_0604 (chk-identical), NOT played): user r...
@@ -978,6 +978,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-11-29 SESSION END (Opus 5.5, no agents; `dev` 91d1247, main = v1.9.13, no release):** 470 rock bowl light model (user OK on the sheet), 464 rock face, LK_GLCORNER v1 (inner stair corner lines), LK_OFFMAP v3 (465 island, checked room list), LK_MENUMAP v2 (755), 475 lake fixed twice (lake over class B cells; phantom water block at 48 -> whole lake 8), LK_SWSMNEAR v1 (no sword light beside pines), Friday stage23_report snippy. All verified by GPU replays / warps only, NOTHING played yet; Archipelago fork of opojp (discussion #27) explained, invitation not yet accepted. HANDOFF 0a548..0a550, NEXT -306.
 - **2026-11-28 LATE NIGHT (Opus 5.5, no agents; `dev`, main = v1.9.13, no release):** 481 lake at one level (user's black water), water sweep of the 274 water rooms (tools/watersweep.py: 183 632 610 611 468 fixed), sloped town cliffs Verla 711 / 712 + Ryuma 610 / 611 (remake/recipes/proxy_slope_rooms.py, user's band); GPU old / new checked, NOT played. HANDOFF 0a545, NEXT -300.
 - **2026-11-28 (long session, Opus 5.5, no agents; dev pushed, NOT released):** USER CONFIRMED on the Deck: charged hits with all swords (LK_OWNEFF), #26 build folder question via a local AppImage (+ the ROM message before the file window). Headless only (not played): tear line fix LK_SSCLS v1, Nigel pose check LK_OWNEFF v3 (chip-proven), GitHub #18 island map label LK_LGWNAME v3 (IMAP_AT-proven), #21 = already fixed phantom water, build cache + LK_LTDATAFILE v1 (update build 649 -> 151 s, build.sh 75 / 81 s), water 490 / 525 fixes, 236 shaft removed (LK_LTSHSKIP v1). Open list: NEXT -299.
 - **2026-11-28 EVENING SESSION END (Opus 5.5, no agents; `dev`, main = v1.9.13, no release):** phantom water survey + LK_LTDWATDOOR v1, castle left court 32 / 33 light shapes (user OK on the clay sheets), orchestral soundtrack experiment (docs/MUSIC_ORCHESTRA.md, Massan v1..v5, v5 unheard). Nothing played in the game yet. HANDOFF 0a537..0a539, NEXT -294.
