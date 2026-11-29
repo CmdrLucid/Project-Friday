@@ -196,3 +196,17 @@ Measured 2026-11-06 (perf, rec_20261106_1322, Light Engine GPU with the CPU savi
 - **4e:** seam / seamless room change lines, sprite buffer build on the GPU (only if perf says so), then HD / 3D picture modes on top.
 
 - **Normal / bump maps for the light (user question 2026-11-25, decision: noted only, probably NOT done):** would help only MOVING lights (fire flicker, sword glow) on brick / stone / wood; GPU cost tiny, but needs a rework (the light planes store finished brightness, no light direction: flames / sword would have to be re-shaded per pixel in the composite step). Main problem: the pixel art already has its shading painted in (double shading looks embossed / noisy), normals derived from brightness are noisy, good ones need hand work per tile and tileset. User: 'macht man vermutlich eher nicht, wenn uns das Rauschen und haendische Arbeit kostet'. If ever: a still mock-up of one room first (Mercator house with hearth), subtle, flames + sword only.
+
+
+## SHADOW MAP REWORK (2026-11-29, user: 'grundsaetzlich ueberdenken, ob das so richtig ist, wie wir das Licht berechnen')
+Measured (HANDOFF 0a560): in big towns the GPU light BLOCKS (per pixel: view ray + shadow rays marched through the voxel world to every light,
+several for soft edges) cost 1..6 ms each at a low GPU clock and 140..310 blocks are needed per second while walking through Mercator; the
+light pass itself is ~0.2 ms. A per-frame budget did not help (the work only moves). Plan:
+1. Prototype: the SUN from a shadow map: rasterise the room's real 3D shapes (height field mesh + light models, as LK_ROOMMODEL / LK_SWSM already
+   build them) once per sun step into a depth map, PCSS soft edges like the sword glow; the light pass samples it per pixel instead of the
+   block's sun term. One room first (Mercator 631), picture A / B against the block path + GPU timing.
+2. If it looks at least as good: static LAMPS (flames, torches, windows) as cube shadow maps once per room (they do not move), then AO / bounce
+   baked once per room; the blocks shrink to what the maps cannot give (or go).
+3. The block path stays switchable (and the fallback) until the user is happy with the new picture everywhere.
+Risks: the soft edges look a little different; special cases living in the voxel world (plant crowns, thin walls, figure shadows, phantom
+blocks) must exist as real geometry (the 3D light models of the last weeks are exactly that).
