@@ -33,7 +33,7 @@ SPECS = {465: dict(level=-32, note="cliff path above the river: walkways 80..144
          475: dict(zones=[   # Mir's tower hill (2026-11-28): every walkway is 16 in the game, the drawing digs forest DITCHES between the switchbacks and drops off the picture at the front / right
              dict(kind="pit", level=-40, rect=(20, 14, 39, 53), note="forest ditch inside the switchback (down to row 53, right of the descending path x 25..26) + the band between the plateau and the right path "
                   "(drawn rock under the walkway edges (19,37..46)x, (34,14..18)x, (32,33)y, (26,49..53)x ends where the pines begin, 54..56 px below = -40)"),
-             dict(kind="pit", level=-40, rect=(12, 49, 24, 54), note="forest ditch below the path row 48 (left of the descending path; user mark 2026-11-28), same drawn depth"),
+             dict(kind="pit", level=-40, rect=(12, 49, 24, 54), note="forest ditch below the path row 48 (left of the descending path; user mark 2026-11-28), same drawn depth; x <= 17 / 18 is the LAKE (water ops 2026-11-29, skipped here)"),
              dict(kind="deep", level=-160, rect=(12, 55, 21, 66), outside=True, note="the left front cliff below the meadow's left edge (19..21, 54) runs off the picture (user mark 2026-11-28)"),
              dict(kind="pit", level=-40, rect=(25, 55, 33, 57), note="forest ditch between the path row 54 and the meadow row 58"),
              dict(kind="pit", level=-96, rect=(14, 36, 17, 36), note="ROCK WEDGE between the plateau corner (15..17, 35) and the lake left of the path start (user mark 2026-11-28): "
