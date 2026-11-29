@@ -14,7 +14,7 @@ LANDSTALKER_MAPSHOT_ALL=1 every room); LANDSTALKER_WMAP=0 = the old room map.
 Needs patch_roommap.py (LK_ROOMMAP v13) before it.  Idempotent.  usage: patch_worldmap.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_WMAP v1"
+VER = "LK_WMAP v2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def rep(s, a, b, what):
@@ -113,7 +113,7 @@ static int lk_wmx_ready(void) {
     { const char *e = getenv("LANDSTALKER_MAPSHOT_ALL"); lk_wmx_all = e && *e == '1'; }
     lk_wmx_st = 1; return 1;
 }
-static int lk_wmx_visited(int id) { const uint8_t *m = bus_get_ram(); if (id < 0 || id >= 1024 || lk_wmx_bit[id] < 0) return 0; int b = lk_wmx_bit[id]; return b < 8 * 64 && (m[((0xFF10C0 + (b >> 3)) & 0xFFFF) ^ 1] >> (b & 7) & 1); }
+static int lk_wmx_visited(int id) { const uint8_t *m = bus_get_ram(); if (id < 0 || id >= 1024 || lk_wmx_bit[id] < 0) return 0; int b = lk_wmx_bit[id]; return b < 8 * 96 && (m[((0xFF10C0 + (b >> 3)) & 0xFFFF) ^ 1] >> (b & 7) & 1); }   /* v2: the bits run to 641 ($FF10C0..$FF1110; v1 read only 0..511: Mercator's houses stayed hidden, user 2026-11-29) */
 static int lk_wmx_base(int id) {   /* the room on the map for a game room: itself, else what it is a variant of */
     if (lk_wmp_on_map(id)) return id;
     if (id >= 0 && id < 4096 && lk_wmx_var[id] >= 0 && lk_wmp_on_map(lk_wmx_var[id])) return lk_wmx_var[id];
