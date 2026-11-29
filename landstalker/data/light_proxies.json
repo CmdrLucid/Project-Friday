@@ -25718,6 +25718,80 @@
         "surface": true,
         "why": "room 464 ROCK WALL piece b (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: big rock face at the left (2026-11-29, user rec_20261129_0604 mark: a dark diagonal band on the wall): the light's void painter filled the wall cells x <= 16 in steps 24 / 72 / 112 / 128 (the top step = a ledge across the drawn wall = the band); the blocked columns x 17..18 rows 30..42 (128 / 112) lie ON the drawn face, the face is x = 19 in front of them (walkway 64 / 80 at x 19..20); rows <= 16 behind the 32 plateau; the pines (17..18, 26..29) stay; solid only under the drawn outline U 737..996 (peak V 176 at U 928, shoulder down to the pines)"
       }
+    ],
+    "35": [
+      {
+        "op": "mesh",
+        "cells": [
+          27,
+          18,
+          40,
+          31
+        ],
+        "file": "proxies/castle_35_tower.obj",
+        "surface": true,
+        "why": "room 35 castle TOWER SUMMIT (2026-11-29, user rec_20261129_1043 'der fehlende Burgturm'): the height map holds only the climbing cubes (192), the wall top as barrier 240 and fall / blocked cells at 0 = no tower for the light; keep x 470..630 front y 496 walk 240 + merlons 256, round corner towers r 22.5 at (470,486) / (630,486) top 278 with canopy roofs, down to -400 (remake/recipes/proxy_castle_35.py)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          33,
+          31,
+          35,
+          31,
+          -400
+        ],
+        "replace": true,
+        "why": "room 35: the fall cells in front of the tower face (light only) lie at -400 so the view rays reach the drawn face below the climbing cubes (the keep mesh runs down to -400)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          38,
+          31,
+          43,
+          31,
+          -400
+        ],
+        "replace": true,
+        "why": "room 35: the fall cells in front of the tower face (light only) lie at -400 so the view rays reach the drawn face below the climbing cubes (the keep mesh runs down to -400)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          27,
+          32,
+          43,
+          38,
+          -400
+        ],
+        "replace": true,
+        "why": "room 35: the fall cells in front of the tower face (light only) lie at -400 so the view rays reach the drawn face below the climbing cubes (the keep mesh runs down to -400)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          40,
+          27,
+          43,
+          30,
+          -400
+        ],
+        "replace": true,
+        "why": "room 35: the fall cells in front of the tower face (light only) lie at -400 so the view rays reach the drawn face below the climbing cubes (the keep mesh runs down to -400)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          27,
+          27,
+          30,
+          30,
+          -400
+        ],
+        "replace": true,
+        "why": "room 35: the fall cells in front of the tower face (light only) lie at -400 so the view rays reach the drawn face below the climbing cubes (the keep mesh runs down to -400)"
+      }
     ]
   },
   "unpaint_tiles": {
