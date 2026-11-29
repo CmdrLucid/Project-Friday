@@ -6697,7 +6697,7 @@
   },
   "06D3": {
    "h": "8be105ad",
-   "t": "{Speaker}Eeek! Big brother!{SoftNewLine}Help me! Eeek! Eeek! Hurry,{SoftNewLine}hurry!{WaitInput}"
+   "t": "{Speaker}Eeek! Mister! Help{SoftNewLine}me! Eeek! Eeek! Hurry, hurry!{WaitInput}"
   },
   "06D4": {
    "h": "5d046d87",
@@ -6709,11 +6709,11 @@
   },
   "06D6": {
    "h": "0545dcc8",
-   "t": "{Speaker}Eeek! Big brother!{SoftNewLine}Be sure to save me! Eeek, I'm{SoftNewLine}flying! It feels so good! Eeek!{ContinuePrompt}"
+   "t": "{Speaker}Eeek! Mister! You'd{SoftNewLine}better save me! Eeek, I'm{SoftNewLine}flying! It feels so good! Eeek!{ContinuePrompt}"
   },
   "06D7": {
    "h": "b2780bfc",
-   "t": "{Speaker}Big brother! Please{SoftNewLine}come save meeeee!{WaitInput}"
+   "t": "{Speaker}Mister! Pleeease{SoftNewLine}come save meeeee!{WaitInput}"
   },
   "06D8": {
    "h": "193530b0",
@@ -7585,7 +7585,7 @@
   },
   "07B1": {
    "h": "c5de9486",
-   "t": "{Speaker}B-big brother! I{SoftNewLine}knew you'd come to save me...!{ContinuePrompt}"
+   "t": "{Speaker}M-mister! I knew{SoftNewLine}you'd come to save me...!{ContinuePrompt}"
   },
   "07B2": {
    "h": "d98a9dd6",
@@ -7605,7 +7605,7 @@
   },
   "07B6": {
    "h": "57848e51",
-   "t": "{Speaker}Oh my! Big brother,{SoftNewLine}you're covered in wounds! If{SoftNewLine}we don't treat them right{SoftNewLine}away, they'll{ContinuePrompt}"
+   "t": "{Speaker}Oh my! Sir {=nigel},{SoftNewLine}you're covered in wounds! If{SoftNewLine}we don't treat them right{SoftNewLine}away, they'll{ContinuePrompt}"
   },
   "07B7": {
    "h": "8d54e2c1",
