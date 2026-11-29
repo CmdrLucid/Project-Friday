@@ -17,6 +17,11 @@ import rockwall as RW
 SPECS = {
     469: dict(pieces=[(12, 25, 26, 31), (12, 32, 21, 59), (22, 12, 28, 24), (12, 12, 21, 24)], u=(577, 1247),
               note="narrow path cut into the cliff, descending along y (x 22..23, 10 -> 0 steps); wall = barrier x 20..21 (face x 352) and rows 28..31, top edge x 352 at z ~272"),
+    464: dict(pieces=[(12, 14, 16, 44), (17, 30, 18, 42)], u=(737, 996),
+              note="big rock face at the left (2026-11-29, user rec_20261129_0604 mark: a dark diagonal band on the wall): the light's void painter filled the wall cells x <= 16 in steps "
+                   "24 / 72 / 112 / 128 (the top step = a ledge across the drawn wall = the band); the blocked columns x 17..18 rows 30..42 (128 / 112) lie ON the drawn face, the face is x = 19 "
+                   "in front of them (walkway 64 / 80 at x 19..20); rows <= 16 behind the 32 plateau; the pines (17..18, 26..29) stay; solid only under the drawn outline U 737..996 (peak V 176 at U 928, "
+                   "shoulder down to the pines)"),
     504: dict(pieces=[(12, 12, 29, 48), (30, 12, 42, 31), (30, 34, 31, 48)], u=(912, 1358),
               note="rock bowl with the cave door: back wall barrier row 31 behind the 240 terrace, left wall barrier x 31 (rows 34..48)"),
     505: dict(pieces=[(12, 12, 53, 22), (12, 23, 24, 27), (25, 23, 27, 25), (48, 23, 53, 25)], u=(1153, 1630),

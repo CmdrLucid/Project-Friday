@@ -951,7 +951,10 @@ float sunShare(vec3 sd, float hs, float U, float V, float face, float z, float r
   float cx = floor((pp.x - n.x * 2.0) / 4.0), cy = floor((pp.y - n.y * 2.0) / 4.0), ob = 0.0;
   if (cx >= 0.0 && cy >= 0.0 && cx < 296.0 && cy < 296.0) { vec4 f0 = FN(cx, cy, 0.0), f1 = FN(cx, cy, 1.0); ob = S16(B(f0.b), B(f0.a)); if (ob > 0.0 && ob < 1024.0 && B(f1.b) == 1.0 && layA < 0.5) ob = 0.0; }
   if (ob == 0.0 && robj != 0.0 && layA > 0.5) ob = robj;
-  vec3 ps = vec3(pp.x + n.x * 3.0, pp.y + n.y * 3.0, z + n.z * 3.0); gKM = 1.0; float vis = sunvis(sd, hs, ps, ob); gKM = 0.0;
+  vec3 ps = vec3(pp.x + n.x * 3.0, pp.y + n.y * 3.0, z + n.z * 3.0) + vec3(1.0); gKM = 1.0; float vis = sunvis(sd, hs, ps, ob); gKM = 0.0;   /* LK_GLCORNER v1 (user 2026-11-29 rec_20261129_0604 room 464: 1-2 px black lines on the stairs):
+     a receiver ON a concave vertical edge (two step faces meeting) has x or y a hair inside the diagonal cell; the offset along its own face normal kept it inside that cell's
+     box = fully shadowed (receiver map: cell (20, 33) between the faces of (20, 34) and (21, 33)). A visible point always has free space towards the camera (1, 1, 1): one unit
+     that way leaves every box, shadow edges move by one unit at most */
   vis = min(vis, smvis2(ps, n, sd, hs, 12.0)) * ndl;   /* LK_GLMODEL v1 outdoors: field march without the models (gKM) + the models' sun shadow map */
   return vis >= 1.0 ? 255.0 : vis <= 0.0 ? 0.0 : floor(vis * 255.0); }
 float smD(vec2 c, float hs) { if (c.x < 0.0 || c.y < 0.0 || c.x >= 1024.0 || c.y >= 1024.0) return -99999.0; vec4 m = texture2D(mdl, (vec2(2048.0 + 1024.0 * (hs > 0.5 ? uSmSl.y : uSmSl.x), 0.0) + floor(c) + 0.5) / vec2(4096.0, 2048.0));   /* LK_GLOBJ v1: the slot that holds this map */
@@ -972,7 +975,7 @@ float keyShare(float U, float V, float face, float z) {   /* the key light share
   if (face >= 4.0 && abs(uKpen) < 2000.0) kw = min((ndl + 0.25) * 2.0, 1.0);   /* 2026-11-08 lk_lt_kslant */
   else if (face != 1.0 && ndl <= 0.0) kw = 0.0;
   if (kw <= 0.0) return 255.0;
-  vec3 ps = vec3(pp.x + n.x * OFF2(n.x, n.y, 3.0), pp.y + n.y * OFF2(n.x, n.y, 3.0), z + n.z * 3.0); gKM = 1.0;
+  vec3 ps = vec3(pp.x + n.x * OFF2(n.x, n.y, 3.0), pp.y + n.y * OFF2(n.x, n.y, 3.0), z + n.z * 3.0) + vec3(1.0); gKM = 1.0;   /* LK_GLCORNER v1: + 1 unit towards the camera (see sunShare) */
   float vis = keyvis(uSd, ps); gKM = 0.0; vis = min(vis, smvis(ps, n));   /* LK_GLMODEL v1 stage 2: field march without the models + the models' shadow map */
   vis = 1.0 - kw * (1.0 - clamp(vis, 0.0, 1.0));
   return vis >= 1.0 ? 255.0 : vis <= 0.0 ? 0.0 : floor(vis * 255.0); }

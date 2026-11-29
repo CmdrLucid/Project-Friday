@@ -25339,6 +25339,32 @@
         "floor": 24,
         "why": "room 473 ROCK WALL (2026-11-29, user rec_20261128_2013: the sword glow made a rectangle with hard edges): the drawn wall is ONE face on x + y = 68 (measured: top v 330..344, foot 510..540) and x = 36; the light had a +x / +y saw-tooth of cell columns; piece c; remake/recipes/proxy_rock_473.py"
       }
+    ],
+    "464": [
+      {
+        "op": "mesh",
+        "cells": [
+          12,
+          14,
+          16,
+          44
+        ],
+        "file": "proxies/rock_464_a.obj",
+        "surface": true,
+        "why": "room 464 ROCK WALL piece a (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: big rock face at the left (2026-11-29, user rec_20261129_0604 mark: a dark diagonal band on the wall): the light's void painter filled the wall cells x <= 16 in steps 24 / 72 / 112 / 128 (the top step = a ledge across the drawn wall = the band); the blocked columns x 17..18 rows 30..42 (128 / 112) lie ON the drawn face, the face is x = 19 in front of them (walkway 64 / 80 at x 19..20); rows <= 16 behind the 32 plateau; the pines (17..18, 26..29) stay; solid only under the drawn outline U 737..996 (peak V 176 at U 928, shoulder down to the pines)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          17,
+          30,
+          18,
+          42
+        ],
+        "file": "proxies/rock_464_b.obj",
+        "surface": true,
+        "why": "room 464 ROCK WALL piece b (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: big rock face at the left (2026-11-29, user rec_20261129_0604 mark: a dark diagonal band on the wall): the light's void painter filled the wall cells x <= 16 in steps 24 / 72 / 112 / 128 (the top step = a ledge across the drawn wall = the band); the blocked columns x 17..18 rows 30..42 (128 / 112) lie ON the drawn face, the face is x = 19 in front of them (walkway 64 / 80 at x 19..20); rows <= 16 behind the 32 plateau; the pines (17..18, 26..29) stay; solid only under the drawn outline U 737..996 (peak V 176 at U 928, shoulder down to the pines)"
+      }
     ]
   },
   "unpaint_tiles": {
