@@ -253,6 +253,8 @@ python3 tools/patch_ddgpu.py .deps/genrecomp
 python3 tools/patch_shaderwarm.py .deps/genrecomp
 # Room map: binding Map (pad L4, key M) = schematic map of the current area over the paused game (data: tools/roommap.py -> build/roommap; tools/patch_roommap.py, docs/MAP.md)
 python3 tools/patch_roommap.py .deps/genrecomp
+# World map: the Map binding opens the isometric map of all visited rooms (tools/patch_worldmap.py; data from tools/worldmap.py; needs patch_roommap)
+python3 tools/patch_worldmap.py .deps/genrecomp
 # Keyboard directions rebindable + one-press WASD layout (Options > Keybindings; tools/patch_kbdir.py, needs patch_options / patch_keys / patch_roommap)
 python3 tools/patch_kbdir.py .deps/genrecomp
 # Kayla's bath scene of the Japanese version (Options > Language / Region > Bath Scene; tools/patch_bath.py, needs patch_options / patch_friday)

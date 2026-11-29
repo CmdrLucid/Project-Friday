@@ -15,6 +15,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WM = os.path.join(HERE, "worldmap")
 
 
+def rooms_table(rom, out):
+    """OUTDIR/rooms.txt for the game (patch_worldmap.py): 'B room bit' = the game's visited bit of every room (RoomVisitedFlagLookup $00C74E,
+    a word per room = bit number in g_RoomVisitedFlags $FF10C0), 'V room base' = a story variant drawn as its base room (map_rooms.json
+    variant_of), 'P base piece x0 y0 x1 y1' = a split room's piece on the map (work/rooms.json piece_of; also a variant of its room)."""
+    import json
+    data = open(rom, "rb").read()
+    lines = ["B %d %d" % (r, (data[0xC74E + 2 * r] << 8) | data[0xC74E + 2 * r + 1]) for r in range(816)]
+    for r in json.load(open(os.path.join(WM, "map_rooms.json"), encoding="utf-8"))["rooms"]:
+        if r.get("variant_of") is not None:
+            lines.append("V %d %d" % (r["id"], r["variant_of"]))
+    rj = os.path.join(out, "work", "rooms.json")
+    if os.path.isfile(rj):
+        for r in json.load(open(rj, encoding="utf-8"))["rooms"]:
+            if r.get("piece_of") is not None and r.get("tiles"):
+                xs, ys = [q[0] for q in r["tiles"]], [q[1] for q in r["tiles"]]
+                lines.append("P %d %d %d %d %d %d" % (r["piece_of"], r["id"], min(xs), min(ys), max(xs), max(ys)))
+                lines.append("V %d %d" % (r["id"], r["piece_of"]))
+    open(os.path.join(out, "rooms.txt"), "w").write("\n".join(lines) + "\n")
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -27,6 +47,7 @@ def main():
     t0 = time.time()
     import isomap_game
     isomap_game.make(rom, out)
+    rooms_table(rom, out)
     work = os.path.join(out, "work")
     freed = 0
     for n in ("tiles.bin", "sides.bin", "fg.bin", "export.key", "zigcache"):

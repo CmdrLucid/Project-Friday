@@ -64,6 +64,8 @@ def main():
                      O + ["-std=gnu17", "-w"] + shlex.split(a.extra_gpgx) + DEFS + inc_gpgx + ["-I" + os.path.join(GR, "include"), "-I" + os.path.join(GR, "src")] + sdl_c))
     if os.path.isfile(os.path.join(GPGX, "lk_lightdata.c")):   # LK_LTDATAFILE v1 (tools/patch_lights.py): the light shape tables, split off vdp_render.c
         jobs.append((os.path.join(GPGX, "lk_lightdata.c"), "gpgx_lk_lightdata", O + ["-std=gnu17", "-w"]))
+    if os.path.isfile(os.path.join(GPGX, "lk_worldmap.c")):   # LK_WMAP v1 (tools/patch_worldmap.py): the world map's drawing (Project Tuesday's isomap_draw.c)
+        jobs.append((os.path.join(GPGX, "lk_worldmap.c"), "gpgx_lk_worldmap", O + ["-std=gnu17", "-w"]))
     jobs.append((os.path.join(GR, "src", "osd.c"), "gpgx_osd",
                  O + ["-std=gnu17", "-w"] + DEFS + inc_gpgx + ["-I" + os.path.join(GR, "include"), "-I" + os.path.join(GR, "src")] + sdl_c))
     for s in GR_SRC:
