@@ -9447,7 +9447,9 @@
   "Sound when jumping": "Sonido al saltar",
   "Sound when landing": "Sonido al aterrizar",
   "Centered View": "Vista centrada",
-  "Full Height: hero in the middle": "Altura máx: héroe al centro"
+  "Full Height: hero in the middle": "Altura máx: héroe al centro",
+  "Auto Key Doors": "Puertas llave auto",
+  "Push a key door to open it": "Empuja la puerta para abrirla"
  },
  "items_jp": {
   "names": {

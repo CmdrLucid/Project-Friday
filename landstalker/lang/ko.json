@@ -9505,6 +9505,8 @@
   "Sound when jumping": "점프할 때 나는 소리",
   "Sound when landing": "착지할 때 나는 소리",
   "Centered View": "가운데 화면",
-  "Full Height: hero in the middle": "전체 높이: 주인공을 가운데로"
+  "Full Height: hero in the middle": "전체 높이: 주인공을 가운데로",
+  "Auto Key Doors": "자동 열쇠 문",
+  "Push a key door to open it": "열쇠 문을 밀면 열림"
  }
 }

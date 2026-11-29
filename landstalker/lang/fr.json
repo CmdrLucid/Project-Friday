@@ -9356,7 +9356,9 @@
   "Sound when jumping": "Son du saut",
   "Sound when landing": "Son de l'atterrissage",
   "Centered View": "Vue centrée",
-  "Full Height: hero in the middle": "Hauteur max: héros au centre"
+  "Full Height: hero in the middle": "Hauteur max: héros au centre",
+  "Auto Key Doors": "Portes à clé auto",
+  "Push a key door to open it": "Pousser la porte pour l'ouvrir"
  },
  "items_jp": {
   "names": {
