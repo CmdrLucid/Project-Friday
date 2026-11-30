@@ -133,6 +133,28 @@ static void lk_lg_h_imt(void) {   /* LK_LGWNAME v3 (2026-11-28, GitHub #18 paul-
     g_m68k.a[2] = a2; g_m68k.d[7] = (g_m68k.d[7] & 0xFFFF0000u) | 0xFFFFu;
     func_table_rts();
 }
+/* LK_LGWNAME v4 (2026-11-30, GitHub #18 paul-met: 'Меркато' without its last letter): the label is two 32 x 16 sprites (tiles $0D / $15) = 64 px, a wide name of 8 letters (9 px each) needs more.
+   A third sprite (tiles $1D..$24, free: the next graphics start at tile $80; DisplayIslandMap's upload takes its length from the ROM header word at $140 = $2020 words, so $FF2E00.. is copied
+   anyway).  IslandMap_BuildTilemap $03EB5E outlines only the first $200 bytes of $FF3900: it runs once more on the text moved by one sprite, the right half of sprite 2 and sprite 3 come from that
+   run (the outline crosses the border correctly).  Only in wide mode and only when something is drawn beyond 64 px; else the original. */
+static void (*lk_lg_o_ibt)(void); static void (*lk_lg_o_ipt)(void); static int lk_lg_im3, lk_lg_ibusy;
+static void lk_lg_h_ibt(void) { uint8_t src[0x304], out[0x200]; int i, any = 0; M68kContext sv;
+    if (lk_lg_ibusy) { lk_lg_o_ibt(); return; }
+    lk_lg_im3 = 0;
+    if (lk_lg_wide) for (i = 0x200; i < 0x300; i++) any |= bus_read8(0xFF3900u + (uint32_t)i);
+    if (!any) { lk_lg_o_ibt(); return; }
+    for (i = 0; i < 0x304; i++) src[i] = bus_read8(0xFF3900u + (uint32_t)i);
+    for (i = 0; i < 0x204; i++) bus_write8(0xFF3900u + (uint32_t)i, i < 0x200 ? src[0x100 + i] : 0);
+    sv = g_m68k; lk_lg_ibusy = 1; func_table_jsr(0x03EB5Eu, 0x03E6D0u); lk_lg_ibusy = 0; g_m68k = sv;
+    for (i = 0; i < 0x200; i++) out[i] = bus_read8(0xFF2C00u + (uint32_t)i);
+    for (i = 0; i < 0x304; i++) bus_write8(0xFF3900u + (uint32_t)i, src[i]);
+    lk_lg_o_ibt();
+    for (i = 0x80; i < 0x200; i++) bus_write8(0xFF2D00u + (uint32_t)i, out[i]);
+    lk_lg_im3 = 1; }
+static void lk_lg_h_ipt(void) {   /* IslandMap_PlaceTextSprites $03EA62: sprites 17 / 18 ($FF05D8 / $FF05E0) are the label; 19 = the third piece, shown / hidden like 18 (its link byte stays) */
+    lk_lg_o_ipt();
+    if (!lk_lg_im3 || !lk_lg_wide) return;
+    bus_write16(0xFF05E8u, bus_read16(0xFF05E0u)); bus_write8(0xFF05EAu, 0x0D); bus_write16(0xFF05ECu, 0x1D); bus_write16(0xFF05EEu, (uint16_t)(bus_read16(0xFF05E6u) + 0x20)); }
 static void (*lk_lg_o_jls)(void);
 static void lk_lg_h_jls(void) {   /* LK_LGWNAME v2 (2026-11-22, file select prompt bar 'К у' / 'Д' / 'Н', Japanese 'ど れ に う' / '07'): j_j_LoadUncompressedString $00F618 = jsr j_LoadUncompressedString
      (a2 / d7 of the menu string d1) and then FALLS THROUGH into PrintStringDirect $00F61E (no call: the entry hook above did not see it; GameSelectDrawBarText $00F958 and the Yes / No /
@@ -470,7 +492,7 @@ static void lk_lang_install(void) {
     lk_lang_map();
     lk_lg_o_ics = func_table_lookup(0x022FCC); lk_lg_o_dc = func_table_lookup(0x0246B2); lk_lg_o_gnc = func_table_lookup(0x023044); lk_lg_o_skip = func_table_lookup(0x0294B6); lk_lg_o_dma = func_table_lookup(0x000DD6); lk_lg_o_pc = func_table_lookup(0x0231E2);
     if (lk_lg_o_ics && lk_lg_o_dc && lk_lg_o_gnc && lk_lg_o_skip && lk_lg_o_dma) {
-        func_table_register(0x022FCC, lk_lg_h_ics); func_table_register(0x0246B2, lk_lg_h_dc); func_table_register(0x023044, lk_lg_h_gnc); func_table_register(0x0294B6, lk_lg_h_skip); func_table_register(0x000DD6, lk_lg_h_dma); if (lk_lg_o_pc) func_table_register(0x0231E2, lk_lg_h_pc); lk_lg_o_cpy = func_table_lookup(0x02335C); if (lk_lg_o_cpy) func_table_register(0x02335C, lk_lg_h_cpy); lk_lg_o_psd = func_table_lookup(0x00F61E); if (lk_lg_o_psd) { func_table_register(0x00F61E, lk_lg_h_psd); lk_lg_o_imt = func_table_lookup(0x03EB0E); if (lk_lg_o_imt) func_table_register(0x03EB0E, lk_lg_h_imt); } else fprintf(stderr, "lang: PrintStringDirect $00F61E not found (LK_LGWNAME v1)\n"); lk_lg_o_jls = func_table_lookup(0x00F618); if (lk_lg_o_jls && lk_lg_o_psd) func_table_register(0x00F618, lk_lg_h_jls); else fprintf(stderr, "lang: j_j_LoadUncompressedString $00F618 not found (LK_LGWNAME v2)\n"); lk_vt_o_wn = func_table_lookup(0x00D5E4); if (lk_vt_o_wn) func_table_register(0x00D5E4, lk_vt_h_wn); lk_lg_hooked = 1;
+        func_table_register(0x022FCC, lk_lg_h_ics); func_table_register(0x0246B2, lk_lg_h_dc); func_table_register(0x023044, lk_lg_h_gnc); func_table_register(0x0294B6, lk_lg_h_skip); func_table_register(0x000DD6, lk_lg_h_dma); if (lk_lg_o_pc) func_table_register(0x0231E2, lk_lg_h_pc); lk_lg_o_cpy = func_table_lookup(0x02335C); if (lk_lg_o_cpy) func_table_register(0x02335C, lk_lg_h_cpy); lk_lg_o_psd = func_table_lookup(0x00F61E); if (lk_lg_o_psd) { func_table_register(0x00F61E, lk_lg_h_psd); lk_lg_o_imt = func_table_lookup(0x03EB0E); if (lk_lg_o_imt) func_table_register(0x03EB0E, lk_lg_h_imt); lk_lg_o_ibt = func_table_lookup(0x03EB5E); lk_lg_o_ipt = func_table_lookup(0x03EA62); if (lk_lg_o_ibt && lk_lg_o_ipt) { func_table_register(0x03EB5E, lk_lg_h_ibt); func_table_register(0x03EA62, lk_lg_h_ipt); } } else fprintf(stderr, "lang: PrintStringDirect $00F61E not found (LK_LGWNAME v1)\n"); lk_lg_o_jls = func_table_lookup(0x00F618); if (lk_lg_o_jls && lk_lg_o_psd) func_table_register(0x00F618, lk_lg_h_jls); else fprintf(stderr, "lang: j_j_LoadUncompressedString $00F618 not found (LK_LGWNAME v2)\n"); lk_vt_o_wn = func_table_lookup(0x00D5E4); if (lk_vt_o_wn) func_table_register(0x00D5E4, lk_vt_h_wn); lk_lg_hooked = 1;
     } else { fprintf(stderr, "lang: InitCompString / DecodeChar / GetNextChar / SkipToStringIndex not all found (%p %p %p %p)\n", (void *)lk_lg_o_ics, (void *)lk_lg_o_dc, (void *)lk_lg_o_gnc, (void *)lk_lg_o_skip); lk_lg_nlang = 1; return; }
     if (!want) {                                                            /* LANDSTALKER_LANG=<code> overrides the saved ~/.landstalker_lang */
         char code[16] = "";
