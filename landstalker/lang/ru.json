@@ -9536,7 +9536,7 @@
   "Push a key door to open it": "Двери отворяются при касании",
   "Save State": "Сохр. сост.",
   "Load State": "Загр. сост.",
-  "Save anywhere; hold for 4 slots": "Сохр. везде, удерж. - 4 слота",
+  "Save anywhere, hold for 4 slots": "Сохр. везде, удерж. - 4 слота",
   "SAVE STATE OFF - SEE OPTIONS": "СОХР. СОСТ. ВЫКЛ - ОПЦИИ",
   "STATE %d SAVED": "СОСТ. %d СОХРАНЕНО",
   "STATE %d LOADED": "СОСТ. %d ЗАГРУЖЕНО",

@@ -3,16 +3,16 @@
 **Contents of LESSONS.md** (line numbers; read a part with `sed -n 'A,Bp' docs/LESSONS.md | cut -c1-800`)
 
 - 1. Lessons about method: lines 28-41
-- 2. Lessons about the code base: lines 42-50
-- 3. Rule: seeds from the interpreter log: lines 51-53
-- 3b. Rule: heuristic scans must be bounded (but code is not only bel...: lines 54-56
-- 4. To-do backlog (priority order): lines 57-67
-- 5. Open questions / assumptions: lines 68-72
-- 6. Cloud sandbox setup (no ROM, no SDL by default): lines 73-82
-- 7. Merge note: lines 83-85
-- 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 86-93
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 94-686
-  - 405 entries, newest at the END; the last 12: 674 (2026-11-30) A smaller look-ahead ring budget (...; 675 (2026-11-30) A shader warm-up that deletes its...; 676 (2026-11-30) On Windows an OpenGL game does not...; 677 (2026-11-30) A long function can be spread over...; 678 (2026-11-30) 'No difference between the old and...; 679 (2026-11-30) Sun shadow reports need a TIME SWE...; 680 (2026-11-30) A wrong WATER LEVEL of half a cell...; 681 (2026-11-30) Believe a water level only when th...; 682 (2026-11-30) Removing a wrong block can uncover...; 683 (2026-11-30) Picture comparisons: run the progr...; 684 (2026-11-30) A translator's file (Mod Workshop...; 685 (2026-11-30) 'Wrong sound after the boss' (GitH...
+- 2. Lessons about the code base: lines 42-51
+- 3. Rule: seeds from the interpreter log: lines 52-54
+- 3b. Rule: heuristic scans must be bounded (but code is not only bel...: lines 55-57
+- 4. To-do backlog (priority order): lines 58-68
+- 5. Open questions / assumptions: lines 69-73
+- 6. Cloud sandbox setup (no ROM, no SDL by default): lines 74-83
+- 7. Merge note: lines 84-86
+- 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 87-94
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 95-688
+  - 406 entries, newest at the END; the last 12: 676 (2026-11-30) A shader warm-up that deletes its...; 677 (2026-11-30) On Windows an OpenGL game does not...; 678 (2026-11-30) A long function can be spread over...; 679 (2026-11-30) 'No difference between the old and...; 680 (2026-11-30) Sun shadow reports need a TIME SWE...; 681 (2026-11-30) A wrong WATER LEVEL of half a cell...; 682 (2026-11-30) Believe a water level only when th...; 683 (2026-11-30) Removing a wrong block can uncover...; 684 (2026-11-30) Picture comparisons: run the progr...; 685 (2026-11-30) A translator's file (Mod Workshop...; 686 (2026-11-30) 'Wrong sound after the boss' (GitH...; 687 (2026-11-30) tools/ui_keys.json is a WRITTEN li...
 
 <!-- /TOC -->
 
@@ -40,6 +40,7 @@ Lessons learned (what cost time and how to avoid it) plus the prioritised backlo
 9. **Check which binary the launcher starts.** `~/Landstalker.sh` has the project folder hard-coded; after switching to a new ZIP folder it kept starting the old build and a verified fix looked broken. After every new ZIP: `grep '^cd ' ~/Landstalker.sh` and fix with `sed -i`. Also: `tools/funcdiff/build.sh` used to link stale `.o` files (fixed in 853804d: only objects with an existing source).
 
 ## 2. Lessons about the code base
+- **A COLON IN A TEXT SWITCHES A SOUND ON (user 2026-11-30: 'sollte in die Lessons, kann uns nochmal passieren').** The game's text engine (ProcessChar `$0230CA`) takes every ':' (glyph $47, meant: the colon after a speaker's name) as 'now somebody speaks' and plays the LAST speaker's blip (`$FF1154`) until the next text starts. English narration has no colon, our translations do: after a boss every used item played his sound (GitHub #28), and our own help lines beeped in every language, English too. Rules: (1) game texts: `tools/langbuild.py` replaces such colons with a silent twin (LK_LGQCOLON v1), so translators and modders may write them; a new way to build texts (e.g. `tools/jplang.py`, another language tool) must do the same; (2) our own texts on the screen: print ONLY through `lk_ui_char()` (LK_UITALK v1), never call ProcessChar directly (the build stops at a new direct call in func_table.c, not in other files); (3) after every new text feature or language: sound trace (LANDSTALKER_SNDTRACE, 'M ... 1FFF' lines) of the same action in English and in that language, the commands must be the same, and look for blips in English too (a comparison of languages alone missed the help lines).
 - **Light geometry is OUR copy of the game's height map, and the height map is collision, not picture** (2026-11-07, user: 'licht lesson mit den Sperrwaenden'): (1) `$4Fxx` words (blocked + height 15 = 240 units) are INVISIBLE barriers at room edges (56 rooms) - never let them cast shadows or feed other rules (lowered before the water rule, else painted void beside them became a 232 'water floor' block); (2) door niches run up the whole wall (filled outdoors); (3) drawn standing torches stand one cell in front of their collision column; (4) the light class `lk_lt_figat` is a +-16 px box, not the sprite owner. (5) small objects take their shape from the SPRITE (lathe: drawn rows = height, drawn foot = axis), which is wrong for wide low blocks: the drawn rows include the projected depth of the top (8 px per cell of x + y extent) and the foot is the front corner (room 488 bush platform 16 high became a 48 high tree one cell forward). Before blaming a shadow, PROBE the pixel (`LANDSTALKER_LIGHTING_PROBE`, `LANDSTALKER_LT_MT=0`) and print the light heights (`LANDSTALKER_LIGHTING_DBG=3` + `LANDSTALKER_LT_HMWIN=x0,y0`): a wrong face / z means wrong geometry, not a wrong shadow. Details LESSONS 9 (2026-11-07 entries).
 - Functions are cut at the sorted entry points; **a seed inside an instruction silently splits real code** (and the previous function then falls through into garbage). `tools/check_splits.py` finds these; build.sh runs it.
 - `($XXXX).w` is sign-extended on the 68000. Generated temporaries must not share names with macro locals.
@@ -683,3 +684,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-11-30) Picture comparisons: run the program only from build/ (a copy in another folder lacks the files beside it: in 524 the key counter differed and the light very slightly), with the same room list and spots. Two runs of the real program were identical on 55 pictures, so ANY difference has a cause. Estimate the time: 9 rooms with all spots take about 15 minutes per run.
 - (2026-11-30) A translator's file (Mod Workshop export) is checked in four steps: our mod check (codes, letters), reading every change against the English AND our texts elsewhere (an item renamed in the menu must not keep its old name in dialogues / Friday hints), pictures of all option rows (missing glyphs show only there), and MEASURED widths for what the sweep does not show (item help lines, quick-equip cells at 720p). Keys that look like words can be something else: 'SABR' = four initials. Measure your own corrections too: my longer 'Ноула' line was the only one that did not fit.
 - (2026-11-30) 'Wrong sound after the boss' (GitHub #28) was no sound bug: ask which LANGUAGE the reporter plays and compare the same action between languages first. Control meaning can hide in ordinary characters (the colon starts the speech blips): when the engine compares a glyph code, check every translation for it, and fix it in the language builder, not sentence by sentence.
+- (2026-11-30) `tools/ui_keys.json` is a WRITTEN list: after every new option / message run `python3 tools/uikeys.py --write`, else check_docs.py compares the languages with the old list and reports nothing (14 Japanese texts were missing unnoticed). And `langbuild.py ROM lang build/lang` without `--only` rewrites index.txt WITHOUT Japanese (tools/jplang.py adds it): rebuild one language with `--only CODE`, all of them with build.sh, and look at index.txt afterwards.

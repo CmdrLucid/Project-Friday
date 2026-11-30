@@ -289,6 +289,8 @@ python3 tools/patch_osdwide.py .deps/genrecomp
 python3 tools/patch_fshelp.py .deps/genrecomp
 # Start menu bar: a description / option help alone, centred, without the words and the divider (tools/patch_iicenter.py; runs after patch_iteminfo / patch_uiwide)
 python3 tools/patch_iicenter.py .deps/genrecomp
+# Our own menu texts never start the speech blips (a colon does in the game's text engine; tools/patch_uitalk.py, needs all print loops above)
+python3 tools/patch_uitalk.py .deps/genrecomp
 # VDP data path step 3.0: path counters in vdp_ctrl.c (LANDSTALKER_VDPCOUNT=file; inert without it; tools/patch_vdpcount.py, docs/SOUND_PLAN.md section 12)
 python3 tools/patch_vdpcount.py .deps/genrecomp
 # VDP data path of our own (data / control port, registers, DMA; default ours, LANDSTALKER_VDP=gpgx = GPGX's decode, =check = both compared; tools/patch_vdpport.py + tools/lkvdp.c, docs/SOUND_PLAN.md section 12)

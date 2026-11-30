@@ -334,7 +334,7 @@ static const char *lk_opt_help(int id) {
     case 6: return "Volume of the music"; case 7: return "Volume of the sound effects"; case 8: return "Blips while text is printed";
     case 42: return "Hold the Sprint key to run"; case 44: return "How the Sprint key works"; case 43: return "Camera moves without jitter"; case 40: return "Steady game speed, no lost frames";
     case 11: return "Speed the game up on a key"; case 38: return "Hold or toggle fast forward";
-    case 14: return "Save anywhere; hold for 4 slots"; case 10: return "Use items on two extra buttons"; case 35: return "Equip with a key and a direction"; case 16: return "Short item texts in this menu";
+    case 14: return "Save anywhere, hold for 4 slots"; case 10: return "Use items on two extra buttons"; case 35: return "Equip with a key and a direction"; case 16: return "Short item texts in this menu";
     case 17: return "Buy several items at once"; case 36: return "B goes back to the menu bar"; case 15: return "Objects stay on moving platforms"; case 20: return "Gaia attack without freezing";
     case 12: return "How much enemies hurt Nigel"; case 13: return "How much health enemies have"; case 45: return "Select: Friday says where to go"; case 37: return "Language of texts and menus"; case 61: return "Localized or Japanese names"; case 62: return "Four items as in the JP original";
     default: return NULL; } }

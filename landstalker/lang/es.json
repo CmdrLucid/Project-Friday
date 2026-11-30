@@ -9375,7 +9375,7 @@
   "LEATHER BOOTS": "BOTAS CUERO",
   "LEATHER": "CUERO",
   "NONE": "NADA",
-  "SABR": "SBR",
+  "SABR": "EABA",
   "Restores HP, Friday revives you": "Cura PV, {=friday} te revive",
   "Charged: flames engulf the enemy": "Carga: llamas al enemigo",
   "Charged: ice whirlwind freezes": "Carga: torbellino de hielo",
@@ -9452,16 +9452,16 @@
   "Push a key door to open it": "Empuja la puerta para abrirla",
   "Save State": "Guardar estado",
   "Load State": "Cargar estado",
-  "Save anywhere; hold for 4 slots": "Guarda donde sea; mantén = 4 ranuras",
+  "Save anywhere, hold for 4 slots": "Guarda donde sea, mantén: 4 huecos",
   "SAVE STATE OFF - SEE OPTIONS": "GUARDAR ESTADO OFF - VER OPC.",
   "STATE %d SAVED": "ESTADO %d GUARDADO",
   "STATE %d LOADED": "ESTADO %d CARGADO",
-  "STATE %d EMPTY": "ESTADO %d VACÍO",
+  "STATE %d EMPTY": "ESTADO %d VACIO",
   "CANNOT LOAD STATE %d": "NO SE PUEDE CARGAR %d",
   "SAVE STATE": "GUARDAR",
   "LOAD STATE": "CARGAR",
-  "A: OK  B: BACK": "A: OK  B: ATRÁS",
-  "EMPTY": "VACÍO"
+  "A: OK  B: BACK": "A: OK  B: ATRAS",
+  "EMPTY": "VACIO"
  },
  "items_jp": {
   "names": {

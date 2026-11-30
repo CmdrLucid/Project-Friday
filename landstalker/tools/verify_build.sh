@@ -220,6 +220,8 @@ chk "FM-Puffer-Begrenzung"                          $G/ext/Genesis-Plus-GX/core/
 chk "Ton: weiches Fuellstueck statt Stille (LK_SNDPAD v1)" $G/src/platform_sdl.c "LK_SNDPAD v1"
 chk "GPU-Licht beim Start einrichten (LK_GPUSTART v1)" $G/src/platform_sdl.c "LK_GPUSTART v1"
 chk "Lichtaufbau auf 3 schwarze Bilder verteilt (LK_LPSPLIT v1)" $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_LPSPLIT v1"
+chk "Menuetexte ohne Sprechgeraeusch (LK_UITALK v1)" $G/src/func_table.c "LK_UITALK v1"
+chk "Sprechgeraeusch-Schalter (LK_UITALK v1)" $G/ext/Genesis-Plus-GX/core/sound/sound.c "LK_UITALK v1"
 chk "Licht im schwarzen Bild vorbereiten (LK_GL5PRE v1)" $G/src/platform_sdl.c "LK_GL5PRE v1"
 chk "Shader-Vorwaermung vor dem Titel (LK_SHWARM v1)"     $G/src/platform_sdl.c                "LK_SHWARM v1"
 chk "Schwert-Schatten durch das feine Feld (LK_SWSHFINE v1)" $G/src/platform_sdl.c              "LK_SWSHFINE v1"
