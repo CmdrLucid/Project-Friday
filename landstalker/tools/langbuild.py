@@ -28,7 +28,7 @@ MAP_AREAS = [("SWAMP_SHRINE", "Swamp Shrine"), ("MERCATOR_DUNGEON", "Mercator Du
              ("GREENMAZE", "Greenmaze"), ("HELGAS_HUT", "Helga's Hut"), ("TIBOR", "Tibor"), ("RYUMA_LIGHTHOUSE", "Ryuma Lighthouse")]   # English = the fallback in the game (patch_roommap.py)
 UI_KEYS = {"yesno_no_x": 1, "yesno_cursor_yes_x": 2, "yesno_cursor_no_x": 3}
 FONT, GLYPH = 0x2A884, 30
-# LK_LGQCOLON v1 (2026-11-30, GitHub #28: after a boss the item texts played his sound): ProcessChar $0230F4 switches the speech blips on at every ':' (glyph $47, CHR_BEGIN_TALK =
+# LK_LGQCOLON v1 (2026-11-30, GitHub #28: after a boss the item texts played his sound): ProcessChar $0230CA switches the speech blips on at every ':' (glyph $47, CHR_BEGIN_TALK =
 # the colon after a speaker's name) until the next string starts; the blip is the LAST speaker's (g_TalkSoundEffect $FF1154).  English item texts have no colon ('Used X.'), ours
 # do in ru / uk / fr / es / it ('Использовано: X.').  A string whose English source has neither {Speaker} nor a colon gets this twin of the colon: same picture, another code, silent.
 QUIET = "\uA789"
