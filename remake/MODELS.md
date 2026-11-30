@@ -472,3 +472,8 @@ FINAL = with material, approved by the user.
 - Reference: room 183, the two walkable cells (39,39) (39,40); four round logs along x (one per 8 units in y), two round posts under logs 2 and 4 counted from the bank. Cell (40,39) beside it is an invisible barrier, drawn as open water (data op water 8).
 - Fit on the dock's own 714 pixels: IoU 0.986 (10 px only in the model, 0 only in the drawing); closed parts, faces outwards (checked by signed volume; the posts were inside out at first). Water floor 8 is part of the OBJ (surface mesh).
 - Light variant 'as drawn': no posts on the far side, the post feet end 6..7 units below the light's water level as drawn. The remake needs its own symmetric version. Open: night / sword light, raft ride.
+
+## Leaning cliff of room 465  (`remake/recipes/proxy_cliff_465.py` -> `landstalker/data/proxies/cliff_465_lean.obj`, `cliffedge_465_1b.obj`; 2026-11-30, user OK on the previews and the test pictures)
+- Reference: the upper right cliff under the walkway x 34..35, y 18..29; crease on y = 30 measured (six of seven points within 3 px, z 10 is 7 px off), foot on the shore at -32 (x 34 for y >= 21, 35 below), right end = the last drawn rock pixel per row; between the crease and the right end the profile is ASSUMED.
+- v3: foot step over 1.4 cells, straight undercut 0.8 beside it, s curve from y 23 to 30; closed shell, 14084 triangles (the room has about 28000), walkway tops 80 / 96, thin plate 76..80 to y = 18, data op floor -32. Replaces the pieces 0 and 1 of proxy_cliff_rooms.py: do not run that recipe for 465 again.
+- Open: played check, Nigel's shadow in motion, the small darker spot at 10 h. Light variant only (remake = own version).
