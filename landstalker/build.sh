@@ -253,6 +253,8 @@ python3 tools/patch_lightpre.py .deps/genrecomp
 python3 tools/patch_ddgpu.py .deps/genrecomp
 # Shader warm-up before the title (LK_SHWARM v1, user 2026-11-11: loading a save froze ~18 s while the GPU light shaders compiled on a cold driver cache): all big GPU programs compiled at the first frame, loading screen 'PREPARING LIGHTING' only when it takes longer than 0.25 s (tools/patch_shaderwarm.py; LANDSTALKER_SHWARM=0 = off)
 python3 tools/patch_shaderwarm.py .deps/genrecomp
+# The GPU light is set up in the first present (not in the first lit frame), Windows: ask for the fast graphics card, console line with the card (LK_GPUSTART v1, tools/patch_gpustart.py; needs patch_shaderwarm + patch_lightpre)
+python3 tools/patch_gpustart.py .deps/genrecomp
 # Room map: binding Map (pad L4, key M) = schematic map of the current area over the paused game (data: tools/roommap.py -> build/roommap; tools/patch_roommap.py, docs/MAP.md)
 python3 tools/patch_roommap.py .deps/genrecomp
 # World map: the Map binding opens the isometric map of all visited rooms (tools/patch_worldmap.py; data from tools/worldmap.py; needs patch_roommap)

@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (512)
+## Environment variables (513)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -146,6 +146,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GPUCOMP_DBG` (tools/patch_gpucomp.py) - (no comment at the read) [docs: DEBUGGING]
 - `LANDSTALKER_GPULT_MAXMS` (tools/patch_gpulight.py) - around the light pass; 120 frame average > LANDSTALKER_GPULT_MAXMS, default 6 ms, twice in a row [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_GPULT_TIME` (tools/patch_gpulight.py) - -> CPU lighting for the rest of the run, option unchanged; LANDSTALKER_GPULT_TIME=1 prints the average). The CPU lighting stays the fallback for good (user 2026-11-06). [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_GPUSTART` (tools/patch_gpustart.py) - LK_GPUSTART v1: 0 = the GPU light is set up in the first lit frame (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GPU_DBG` **(test aid)** (tools/patch_gpu.py) - Test aids: LANDSTALKER_GPU_DBG=1 (renderer / init / errors), LANDSTALKER_PRESENT_SHOT=frame,.. writes the PRESENTED picture (destination rectangle, CPU or GPU)
 - `LANDSTALKER_GUARD` (tools/patch_guard.py) - genrecomp bus.c: LANDSTALKER_GUARD=<hexaddr>:<hexvalue32> -- find who changes a 32-bit RAM value behind the bus's back (idempotent). [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_HAZE` (tools/patch_haze.py) - Option: Options > Graphics > Heat Haze (id 51, ~/.landstalker_haze, env LANDSTALKER_HAZE=0|1 wins), default On. [docs: INDEX]
