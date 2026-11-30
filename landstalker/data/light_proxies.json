@@ -585,6 +585,160 @@
           0
         ],
         "why": "room 523 PHANTOM WATER (2026-11-28 survey): the light painted these cells far above the drawn water (void painter copied a rock / walkway / barrier height); the picture shows water at both heights -> water at the nearest drawn level (~/Project-Friday-Test/lktest/phwater/blue.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          25,
+          56,
+          25,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          26,
+          57,
+          26,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          27,
+          58,
+          27,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          28,
+          59,
+          28,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          40,
+          29,
+          40,
+          29,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          29,
+          59,
+          29,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          30,
+          59,
+          30,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          61,
+          30,
+          64,
+          30,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          31,
+          59,
+          31,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          61,
+          31,
+          64,
+          31,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          32,
+          57,
+          32,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          33,
+          57,
+          33,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          34,
+          57,
+          34,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          35,
+          57,
+          35,
+          0
+        ],
+        "why": "room 523 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
       }
     ],
     "501": [
@@ -946,6 +1100,94 @@
           0
         ],
         "why": "room 501 PHANTOM WATER (2026-11-28 survey): the light painted these cells far above the drawn water (void painter copied a rock / walkway / barrier height); the picture shows water at both heights -> water at the nearest drawn level (~/Project-Friday-Test/lktest/phwater/blue.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          34,
+          38,
+          34,
+          0
+        ],
+        "why": "room 501 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          35,
+          41,
+          35,
+          0
+        ],
+        "why": "room 501 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          36,
+          41,
+          36,
+          0
+        ],
+        "why": "room 501 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          37,
+          41,
+          37,
+          0
+        ],
+        "why": "room 501 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          38,
+          41,
+          38,
+          0
+        ],
+        "why": "room 501 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          39,
+          41,
+          39,
+          0
+        ],
+        "why": "room 501 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          40,
+          41,
+          40,
+          0
+        ],
+        "why": "room 501 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          41,
+          41,
+          41,
+          0
+        ],
+        "why": "room 501 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
       }
     ],
     "478": [
@@ -1282,6 +1524,105 @@
           15
         ],
         "why": "Massan bear statue: LK_STATFIG v1 (user 2026-11-22: 'den 2 Statuen ... wie den Figuren nur den Schatten, so wie runde Figuren das bei NPCs tut'): the statue DRAWN in the picture is lit as a round figure and casts a figure shadow from its own pixels; mask = plane A colours in the box (checked on the picture)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          6,
+          42,
+          6,
+          24
+        ],
+        "why": "room 592 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          40,
+          7,
+          43,
+          7,
+          24
+        ],
+        "why": "room 592 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          39,
+          8,
+          44,
+          8,
+          24
+        ],
+        "why": "room 592 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          9,
+          45,
+          9,
+          24
+        ],
+        "why": "room 592 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          37,
+          10,
+          46,
+          10,
+          24
+        ],
+        "why": "room 592 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          11,
+          45,
+          11,
+          24
+        ],
+        "why": "room 592 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          12,
+          44,
+          12,
+          24
+        ],
+        "why": "room 592 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          13,
+          43,
+          13,
+          24
+        ],
+        "why": "room 592 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          14,
+          42,
+          14,
+          24
+        ],
+        "why": "room 592 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
       }
     ],
     "611": [
@@ -2170,6 +2511,567 @@
         ],
         "replace": true,
         "why": "room 611 SLOPED ROCK FACE: flower BED at the foot = drawn ground 16 (the game blocks it as an obstacle higher up: a plateau in the light); user mark 2026-11-28 (night sword sheet, Nigel at (40, 33)): left of the run (38..43, 32) the 48 walkway reaches one row further (row 32), its face is the same slope over row 33 down to 16 (rock from the edge to ~48 px below = 16 + 32); in front a TULIP BED on the lower ground (feet at 16, rows 34..36) that the game blocks at 32: the light made it a 32 plateau (lit like a floor, diagonal streaks on the face, a +x step face at x 38); (54, 29) = the last cell of the row-29 run (its picture columns are hidden by the big rock on the right: a 32 cube stood at the foot = the user's 'vertical line' at Nigel (51, 30)); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          43,
+          15,
+          43,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          44,
+          6,
+          44,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          44,
+          18,
+          44,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          45,
+          7,
+          45,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          45,
+          14,
+          45,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          46,
+          4,
+          46,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          8,
+          46,
+          8,
+          46,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          46,
+          14,
+          46,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          47,
+          4,
+          47,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          9,
+          47,
+          9,
+          47,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          47,
+          14,
+          47,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          4,
+          48,
+          4,
+          48,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          10,
+          48,
+          10,
+          48,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          48,
+          14,
+          48,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          5,
+          49,
+          5,
+          49,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          49,
+          11,
+          49,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          49,
+          14,
+          49,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          6,
+          50,
+          6,
+          50,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          50,
+          12,
+          50,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          50,
+          15,
+          50,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          7,
+          51,
+          7,
+          51,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          51,
+          13,
+          51,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          51,
+          16,
+          51,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          52,
+          14,
+          52,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          52,
+          17,
+          52,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          53,
+          17,
+          53,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          54,
+          16,
+          54,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          57,
+          14,
+          57,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          58,
+          14,
+          58,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          59,
+          14,
+          59,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          60,
+          14,
+          60,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          63,
+          36,
+          63,
+          8
+        ],
+        "why": "room 611 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          4,
+          40,
+          4,
+          40,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          6,
+          40,
+          6,
+          40,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          8,
+          40,
+          8,
+          40,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          10,
+          40,
+          10,
+          40,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          41,
+          13,
+          41,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          42,
+          15,
+          42,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          43,
+          18,
+          43,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          55,
+          30,
+          55,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          57,
+          26,
+          57,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          57,
+          29,
+          57,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          58,
+          23,
+          58,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          59,
+          23,
+          59,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          20,
+          60,
+          21,
+          60,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          61,
+          16,
+          61,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          18,
+          61,
+          18,
+          61,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          47,
+          27,
+          47,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn canal mouth (round 3, 2026-11-30): bright strip with a straight edge; group checked together: water +1144, other -8 pixels"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          48,
+          28,
+          48,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn canal mouth (round 3, 2026-11-30): bright strip with a straight edge; group checked together: water +1144, other -8 pixels"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          49,
+          29,
+          49,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn canal mouth (round 3, 2026-11-30): bright strip with a straight edge; group checked together: water +1144, other -8 pixels"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          50,
+          31,
+          50,
+          8
+        ],
+        "why": "room 611 leftover filled cells above the drawn canal mouth (round 3, 2026-11-30): bright strip with a straight edge; group checked together: water +1144, other -8 pixels"
       }
     ],
     "610": [
@@ -3058,6 +3960,567 @@
         ],
         "replace": true,
         "why": "room 610 SLOPED ROCK FACE: flower BED at the foot = drawn ground 16 (the game blocks it as an obstacle higher up: a plateau in the light); user mark 2026-11-28 (night sword sheet, Nigel at (40, 33)): left of the run (38..43, 32) the 48 walkway reaches one row further (row 32), its face is the same slope over row 33 down to 16 (rock from the edge to ~48 px below = 16 + 32); in front a TULIP BED on the lower ground (feet at 16, rows 34..36) that the game blocks at 32: the light made it a 32 plateau (lit like a floor, diagonal streaks on the face, a +x step face at x 38); (54, 29) = the last cell of the row-29 run (its picture columns are hidden by the big rock on the right: a 32 cube stood at the foot = the user's 'vertical line' at Nigel (51, 30)); remake/recipes/proxy_slope_rooms.py"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          43,
+          15,
+          43,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          44,
+          6,
+          44,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          44,
+          18,
+          44,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          45,
+          7,
+          45,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          45,
+          14,
+          45,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          46,
+          4,
+          46,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          8,
+          46,
+          8,
+          46,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          46,
+          14,
+          46,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          47,
+          4,
+          47,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          9,
+          47,
+          9,
+          47,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          47,
+          14,
+          47,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          4,
+          48,
+          4,
+          48,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          10,
+          48,
+          10,
+          48,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          48,
+          14,
+          48,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          5,
+          49,
+          5,
+          49,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          49,
+          11,
+          49,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          49,
+          14,
+          49,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          6,
+          50,
+          6,
+          50,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          50,
+          12,
+          50,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          50,
+          15,
+          50,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          7,
+          51,
+          7,
+          51,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          51,
+          13,
+          51,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          51,
+          16,
+          51,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          52,
+          14,
+          52,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          52,
+          17,
+          52,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          53,
+          17,
+          53,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          54,
+          16,
+          54,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          57,
+          14,
+          57,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          58,
+          14,
+          58,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          59,
+          14,
+          59,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          60,
+          14,
+          60,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          3,
+          63,
+          36,
+          63,
+          8
+        ],
+        "why": "room 610 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          4,
+          40,
+          4,
+          40,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          6,
+          40,
+          6,
+          40,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          8,
+          40,
+          8,
+          40,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          10,
+          40,
+          10,
+          40,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          41,
+          13,
+          41,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          42,
+          15,
+          42,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          43,
+          18,
+          43,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          55,
+          30,
+          55,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          57,
+          26,
+          57,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          57,
+          29,
+          57,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          58,
+          23,
+          58,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          59,
+          23,
+          59,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          20,
+          60,
+          21,
+          60,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          61,
+          16,
+          61,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          18,
+          61,
+          18,
+          61,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          47,
+          27,
+          47,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn canal mouth (round 3, 2026-11-30): bright strip with a straight edge; group checked together: water +1144, other -8 pixels"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          48,
+          28,
+          48,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn canal mouth (round 3, 2026-11-30): bright strip with a straight edge; group checked together: water +1144, other -8 pixels"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          49,
+          29,
+          49,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn canal mouth (round 3, 2026-11-30): bright strip with a straight edge; group checked together: water +1144, other -8 pixels"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          50,
+          31,
+          50,
+          8
+        ],
+        "why": "room 610 leftover filled cells above the drawn canal mouth (round 3, 2026-11-30): bright strip with a straight edge; group checked together: water +1144, other -8 pixels"
       }
     ],
     "28": [
@@ -8405,6 +9868,17 @@
           8
         ],
         "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          19,
+          48,
+          19,
+          8
+        ],
+        "why": "room 632 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
       }
     ],
     "635": [
@@ -12152,6 +13626,656 @@
           0
         ],
         "why": "room 183 LEDGE TIP IN THE LAKE (2026-11-28, user mark: dark corners on the water left of the path at some times of day): the light's 24 strip ran past the drawn tip of the lower-left grass ledge; at 24 these cells are drawn as open water (all 5 points), so a raised cell there would hide it -> water 0 (its shadow made the dark corners)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          50,
+          24,
+          52,
+          24,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          50,
+          25,
+          55,
+          25,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          51,
+          26,
+          55,
+          26,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          52,
+          27,
+          55,
+          27,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          28,
+          29,
+          28,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          52,
+          28,
+          55,
+          28,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          29,
+          30,
+          29,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          52,
+          29,
+          55,
+          29,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          30,
+          29,
+          30,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          31,
+          30,
+          31,
+          30,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          37,
+          26,
+          37,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          38,
+          26,
+          38,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          39,
+          26,
+          39,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          40,
+          26,
+          40,
+          0
+        ],
+        "why": "room 183 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          23,
+          24,
+          23,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          50,
+          23,
+          50,
+          23,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          24,
+          25,
+          24,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          29,
+          28,
+          29,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          29,
+          56,
+          29,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          30,
+          28,
+          30,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          30,
+          30,
+          30,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          36,
+          26,
+          36,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          36,
+          32,
+          36,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          39,
+          34,
+          39,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          37,
+          40,
+          38,
+          40,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          41,
+          37,
+          41,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          42,
+          32,
+          42,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          43,
+          32,
+          43,
+          0
+        ],
+        "why": "room 183 leftover filled cells in front of the drawn bank / cliff (user marks 2026-11-30: bright strip between bank and shadow): lowered to the lake, net pixel count (water gained, rock lost) checked per cell"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          5,
+          41,
+          16,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          6,
+          42,
+          15,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          8,
+          43,
+          15,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          9,
+          44,
+          14,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          11,
+          45,
+          13,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          46,
+          12,
+          46,
+          12,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          17,
+          40,
+          26,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          18,
+          49,
+          54,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          19,
+          26,
+          24,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          20,
+          24,
+          23,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          20,
+          41,
+          54,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          50,
+          23,
+          50,
+          53,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          51,
+          24,
+          52,
+          26,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          25,
+          26,
+          25,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          53,
+          25,
+          55,
+          29,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          27,
+          40,
+          30,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          52,
+          27,
+          52,
+          29,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          29,
+          56,
+          29,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          31,
+          40,
+          36,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          17,
+          35,
+          19,
+          53,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          20,
+          36,
+          26,
+          54,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          37,
+          40,
+          38,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          39,
+          38,
+          39,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          40,
+          38,
+          40,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          40,
+          40,
+          40,
+          54,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          41,
+          37,
+          41,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          42,
+          32,
+          54,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          44,
+          39,
+          54,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          18,
+          54,
+          19,
+          54,
+          8
+        ],
+        "why": "room 183 LAKE AT 8 (round 3, 2026-11-30, user mark: bright water strip along the bank left of the dock): 37 of 38 shore edges have their drawn foot 4..14 (median 7) above 0, the foam line fits 8 (level test 0 / 4 / 6 / 8 / 10 / 12: 8 has the best net pixel count); the raft lane (game floor 0) goes to the same level, else it would be a trench in the light"
+      },
+      {
+        "op": "water",
+        "cells": [
+          40,
+          39,
+          40,
+          39,
+          8
+        ],
+        "why": "room 183 DOCK (2026-11-30, user: 'in diesen Kacheln sieht man noch Wasser'): invisible barrier cell beside the dock, drawn as open water, was a solid 16 high block in the light"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          39,
+          39,
+          39,
+          40
+        ],
+        "file": "proxies/dock_183.obj",
+        "surface": true,
+        "why": "room 183 small wooden DOCK of the raft pier (2026-11-30, user OK on the clay preview): four round logs along x and two round posts, fitted on the drawn dock pixels (IoU 0.986), water floor 8 under it; replaces the solid 16 high box of the two walkable cells; remake/recipes/dock_183.py"
       }
     ],
     "474": [
@@ -12194,6 +14318,105 @@
           16
         ],
         "why": "automatic lathe L7 332,268 z40..60 r17 : a duplicate next to plant models (28..36 from the modelled pines / bushes, just outside the 24 drop radius) or on a terrace / cliff top / path / water by modelled crates and stone buildings (2026-11-24 leftover sweep 3, sheet ~/Project-Friday-Test/lktest/lf3/lathesheet.png)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          19,
+          13,
+          20,
+          0
+        ],
+        "why": "room 474 LAKE AT 0 (round 4, 2026-11-30): the drawn foot of all 14 shore edges is 8 below the old level 8; the walkable shallow water on the right has game floor 0 too"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          21,
+          14,
+          21,
+          0
+        ],
+        "why": "room 474 LAKE AT 0 (round 4, 2026-11-30): the drawn foot of all 14 shore edges is 8 below the old level 8; the walkable shallow water on the right has game floor 0 too"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          23,
+          15,
+          24,
+          0
+        ],
+        "why": "room 474 LAKE AT 0 (round 4, 2026-11-30): the drawn foot of all 14 shore edges is 8 below the old level 8; the walkable shallow water on the right has game floor 0 too"
+      },
+      {
+        "op": "water",
+        "cells": [
+          46,
+          23,
+          46,
+          23,
+          0
+        ],
+        "why": "room 474 LAKE AT 0 (round 4, 2026-11-30): the drawn foot of all 14 shore edges is 8 below the old level 8; the walkable shallow water on the right has game floor 0 too"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          24,
+          14,
+          24,
+          0
+        ],
+        "why": "room 474 LAKE AT 0 (round 4, 2026-11-30): the drawn foot of all 14 shore edges is 8 below the old level 8; the walkable shallow water on the right has game floor 0 too"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          27,
+          15,
+          28,
+          0
+        ],
+        "why": "room 474 LAKE AT 0 (round 4, 2026-11-30): the drawn foot of all 14 shore edges is 8 below the old level 8; the walkable shallow water on the right has game floor 0 too"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          29,
+          24,
+          38,
+          0
+        ],
+        "why": "room 474 LAKE AT 0 (round 4, 2026-11-30): the drawn foot of all 14 shore edges is 8 below the old level 8; the walkable shallow water on the right has game floor 0 too"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          30,
+          31,
+          38,
+          0
+        ],
+        "why": "room 474 LAKE AT 0 (round 4, 2026-11-30): the drawn foot of all 14 shore edges is 8 below the old level 8; the walkable shallow water on the right has game floor 0 too"
+      },
+      {
+        "op": "water",
+        "cells": [
+          31,
+          39,
+          31,
+          39,
+          0
+        ],
+        "why": "room 474 LAKE AT 0 (round 4, 2026-11-30): the drawn foot of all 14 shore edges is 8 below the old level 8; the walkable shallow water on the right has game floor 0 too"
       }
     ],
     "484": [
@@ -12896,6 +15119,182 @@
         ],
         "replace": true,
         "why": "phantomcheck none run (27, 26)..(29, 26) z 224 face +y (3 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py; tested 2026-11-26: sword glow / daylight edges at the run not worse, room better)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          55,
+          21,
+          55,
+          62,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          24,
+          58,
+          59,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          59,
+          25,
+          59,
+          58,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          60,
+          26,
+          60,
+          57,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          61,
+          27,
+          61,
+          56,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          54,
+          56,
+          54,
+          63,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          53,
+          57,
+          53,
+          64,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          52,
+          58,
+          52,
+          65,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          51,
+          59,
+          51,
+          66,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          50,
+          60,
+          50,
+          66,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          60,
+          57,
+          60,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          61,
+          49,
+          63,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          61,
+          56,
+          61,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          64,
+          49,
+          64,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          65,
+          49,
+          65,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          49,
+          66,
+          49,
+          66,
+          0
+        ],
+        "why": "room 601 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
       }
     ],
     "602": [
@@ -13216,6 +15615,182 @@
         ],
         "replace": true,
         "why": "phantomcheck none run (27, 26)..(29, 26) z 224 face +y (3 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py; tested 2026-11-26: sword glow / daylight edges at the run not worse, room better)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          55,
+          21,
+          55,
+          62,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          24,
+          58,
+          59,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          59,
+          25,
+          59,
+          58,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          60,
+          26,
+          60,
+          57,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          61,
+          27,
+          61,
+          56,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          54,
+          56,
+          54,
+          63,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          53,
+          57,
+          53,
+          64,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          52,
+          58,
+          52,
+          65,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          51,
+          59,
+          51,
+          66,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          50,
+          60,
+          50,
+          66,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          60,
+          57,
+          60,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          61,
+          49,
+          63,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          61,
+          56,
+          61,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          64,
+          49,
+          64,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          65,
+          49,
+          65,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          49,
+          66,
+          49,
+          66,
+          0
+        ],
+        "why": "room 602 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
       }
     ],
     "603": [
@@ -13536,6 +16111,182 @@
         ],
         "replace": true,
         "why": "phantomcheck none run (27, 26)..(29, 26) z 224 face +y (3 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py; tested 2026-11-26: sword glow / daylight edges at the run not worse, room better)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          55,
+          21,
+          55,
+          62,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          24,
+          58,
+          59,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          59,
+          25,
+          59,
+          58,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          60,
+          26,
+          60,
+          57,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          61,
+          27,
+          61,
+          56,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          54,
+          56,
+          54,
+          63,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          53,
+          57,
+          53,
+          64,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          52,
+          58,
+          52,
+          65,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          51,
+          59,
+          51,
+          66,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          50,
+          60,
+          50,
+          66,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          60,
+          57,
+          60,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          61,
+          49,
+          63,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          61,
+          56,
+          61,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          64,
+          49,
+          64,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          65,
+          49,
+          65,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
+      },
+      {
+        "op": "water",
+        "cells": [
+          49,
+          66,
+          49,
+          66,
+          0
+        ],
+        "why": "room 603 SEA AT 0 (round 5, 2026-11-30, user OK): filled cells at 40 / 64 / 80 / 88 / 128 in the drawn sea (several light levels in one water plane) and 3 empty edge cells; all 63 measurable shore edges have their drawn foot at 0, drawn water on the water plane 6 % -> 94 %"
       }
     ],
     "711": [
@@ -14615,6 +17366,61 @@
           26
         ],
         "why": "TERRACE, not a building (2026-11-21, leftover group 2, user: 'Weiter mit den kleinen Platzhaltern, Gruppe 2'): automatic hip x 480..560 y 336..496 z0 32 over the grass plateau on the cliff (game height 10) and the terrace below it; the game height map already holds the flat block; no visible effect today (walkable rule), removed for a clean survey"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          7,
+          13,
+          7,
+          24
+        ],
+        "why": "room 226 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          8,
+          14,
+          8,
+          24
+        ],
+        "why": "room 226 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          18,
+          11,
+          18,
+          11,
+          24
+        ],
+        "why": "room 226 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          19,
+          12,
+          19,
+          12,
+          24
+        ],
+        "why": "room 226 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          20,
+          13,
+          20,
+          13,
+          24
+        ],
+        "why": "room 226 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
       }
     ],
     "432": [
@@ -16914,6 +19720,842 @@
         ],
         "replace": true,
         "why": "phantomcheck lower run (36, 23)..(38, 23) z 160 face +y (3 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py; tested 2026-11-26: sword glow / daylight edges at the run not worse, room better)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          5,
+          40,
+          18,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          6,
+          33,
+          46,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          6,
+          41,
+          18,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          7,
+          32,
+          17,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          7,
+          50,
+          16,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          51,
+          8,
+          51,
+          18,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          52,
+          9,
+          52,
+          18,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          53,
+          10,
+          53,
+          18,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          11,
+          27,
+          12,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          54,
+          11,
+          54,
+          18,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          55,
+          12,
+          55,
+          18,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          13,
+          27,
+          13,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          56,
+          13,
+          56,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          14,
+          27,
+          14,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          57,
+          14,
+          57,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          15,
+          27,
+          15,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          58,
+          15,
+          58,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          16,
+          27,
+          16,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          59,
+          16,
+          59,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          17,
+          45,
+          17,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          50,
+          17,
+          50,
+          18,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          60,
+          17,
+          60,
+          46,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          18,
+          32,
+          26,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          18,
+          45,
+          18,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          61,
+          18,
+          61,
+          45,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          19,
+          28,
+          20,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          19,
+          34,
+          46,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          62,
+          19,
+          62,
+          44,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          54,
+          20,
+          55,
+          21,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          63,
+          20,
+          63,
+          43,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          21,
+          28,
+          21,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          22,
+          28,
+          22,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          55,
+          22,
+          55,
+          22,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          23,
+          28,
+          23,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          24,
+          28,
+          24,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          24,
+          42,
+          26,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          25,
+          28,
+          25,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          27,
+          32,
+          47,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          27,
+          41,
+          39,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          28,
+          29,
+          47,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          30,
+          42,
+          35,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          7,
+          31,
+          8,
+          35,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          5,
+          32,
+          6,
+          33,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          9,
+          32,
+          9,
+          49,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          10,
+          33,
+          10,
+          50,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          6,
+          34,
+          6,
+          34,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          34,
+          11,
+          51,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          53,
+          34,
+          55,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          35,
+          12,
+          52,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          35,
+          26,
+          48,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          35,
+          43,
+          35,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          8,
+          36,
+          8,
+          48,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          36,
+          13,
+          53,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          16,
+          36,
+          20,
+          61,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          37,
+          15,
+          54,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          51,
+          37,
+          52,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          50,
+          38,
+          50,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          49,
+          39,
+          49,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          40,
+          40,
+          47,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          48,
+          40,
+          48,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          47,
+          45,
+          47,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          47,
+          46,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          49,
+          25,
+          49,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          49,
+          44,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          50,
+          23,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          53,
+          25,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          53,
+          43,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          55,
+          15,
+          60,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          56,
+          14,
+          56,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          56,
+          41,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          57,
+          14,
+          57,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          58,
+          14,
+          58,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          14,
+          59,
+          14,
+          59,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          17,
+          62,
+          20,
+          62,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          18,
+          63,
+          20,
+          63,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
+      },
+      {
+        "op": "water",
+        "cells": [
+          55,
+          64,
+          55,
+          64,
+          0
+        ],
+        "why": "room 524 LAKE AT 0 (round 4, 2026-11-30): median drawn foot of 70 shore edges 7 below the old level 8 (net +11710 pixels); empty cells inside the drawn lake (left and in front) filled, water +26572, land +244"
       }
     ],
     "525": [
@@ -20857,6 +24499,336 @@
           8
         ],
         "why": "room 468 SEA BLOCKS (2026-11-28 water sweep of all rooms): void cells in front of the cliff foot the light painted 48..80 (cliff height copied into the sea; the earlier op caught only part) while the picture shows sea at 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/sweep2.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          62,
+          35,
+          62,
+          8
+        ],
+        "why": "room 468 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          63,
+          34,
+          63,
+          8
+        ],
+        "why": "room 468 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          64,
+          33,
+          64,
+          8
+        ],
+        "why": "room 468 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          45,
+          41,
+          61,
+          8
+        ],
+        "why": "room 468 LAKE EDGE (round 3, 2026-11-30): empty cells at the left corner and in front, inside the drawn lake (the view rays hit the side of the next water cells); (23,63) (23,64) were invisible blocks of 64"
+      },
+      {
+        "op": "water",
+        "cells": [
+          20,
+          53,
+          20,
+          61,
+          8
+        ],
+        "why": "room 468 LAKE EDGE (round 3, 2026-11-30): empty cells at the left corner and in front, inside the drawn lake (the view rays hit the side of the next water cells); (23,63) (23,64) were invisible blocks of 64"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          54,
+          21,
+          62,
+          8
+        ],
+        "why": "room 468 LAKE EDGE (round 3, 2026-11-30): empty cells at the left corner and in front, inside the drawn lake (the view rays hit the side of the next water cells); (23,63) (23,64) were invisible blocks of 64"
+      },
+      {
+        "op": "water",
+        "cells": [
+          22,
+          55,
+          22,
+          62,
+          8
+        ],
+        "why": "room 468 LAKE EDGE (round 3, 2026-11-30): empty cells at the left corner and in front, inside the drawn lake (the view rays hit the side of the next water cells); (23,63) (23,64) were invisible blocks of 64"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          56,
+          40,
+          62,
+          8
+        ],
+        "why": "room 468 LAKE EDGE (round 3, 2026-11-30): empty cells at the left corner and in front, inside the drawn lake (the view rays hit the side of the next water cells); (23,63) (23,64) were invisible blocks of 64"
+      },
+      {
+        "op": "water",
+        "cells": [
+          37,
+          59,
+          37,
+          62,
+          8
+        ],
+        "why": "room 468 LAKE EDGE (round 3, 2026-11-30): empty cells at the left corner and in front, inside the drawn lake (the view rays hit the side of the next water cells); (23,63) (23,64) were invisible blocks of 64"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          61,
+          36,
+          62,
+          8
+        ],
+        "why": "room 468 LAKE EDGE (round 3, 2026-11-30): empty cells at the left corner and in front, inside the drawn lake (the view rays hit the side of the next water cells); (23,63) (23,64) were invisible blocks of 64"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          63,
+          23,
+          64,
+          8
+        ],
+        "why": "room 468 LAKE EDGE (round 3, 2026-11-30): empty cells at the left corner and in front, inside the drawn lake (the view rays hit the side of the next water cells); (23,63) (23,64) were invisible blocks of 64"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          23,
+          30,
+          24,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          23,
+          37,
+          24,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          31,
+          24,
+          31,
+          25,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          24,
+          38,
+          25,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          25,
+          30,
+          25,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          32,
+          25,
+          32,
+          25,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          25,
+          37,
+          25,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          39,
+          25,
+          39,
+          25,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          40,
+          41,
+          40,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          44,
+          40,
+          62,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          45,
+          41,
+          61,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          47,
+          25,
+          64,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          24,
+          49,
+          24,
+          64,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          23,
+          51,
+          23,
+          64,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          22,
+          52,
+          22,
+          62,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          20,
+          53,
+          21,
+          61,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          62,
+          21,
+          62,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          63,
+          34,
+          63,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          64,
+          33,
+          64,
+          0
+        ],
+        "why": "room 468 LAKE AT 0 (round 4, 2026-11-30): 17 of 17 shore edges have their drawn foot 7 below the old level 8; 7 leftover filled cells (48 / 64) at the rock foot go down with it (water +1912, no further land pixel on the water)"
       }
     ],
     "510": [
@@ -22237,6 +26209,50 @@
           0
         ],
         "why": "room 481 LAKE AT ONE LEVEL (2026-11-28, user: black in the water at some times of day): the drawn lake is one plane at 0 (shore: grass edge -> water 16 px below the 16 walkways, 21 shore points), the light had it at 16 / 8 with a 24 strip in front of the bank = step faces and box shadows on the water -> 0 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          22,
+          63,
+          30,
+          63,
+          0
+        ],
+        "why": "room 481 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          28,
+          53,
+          28,
+          53,
+          0
+        ],
+        "why": "room 481 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          63,
+          21,
+          63,
+          0
+        ],
+        "why": "room 481 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
+      },
+      {
+        "op": "water",
+        "cells": [
+          31,
+          63,
+          52,
+          63,
+          0
+        ],
+        "why": "room 481 leftover filled cells above the drawn water (2nd round 2026-11-30, same fault as the user's marks in 183): net pixel count per cell (water gained >= 4 x other pixels lost), checked on the overlay"
       }
     ],
     "490": [
