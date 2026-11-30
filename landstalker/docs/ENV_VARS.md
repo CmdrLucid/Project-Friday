@@ -433,7 +433,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SNDCLOCK_Q` (tools/patch_sndclock.py) - counter: a sound frame whenever fewer than LANDSTALKER_SNDCLOCK_Q (default 5) frames of audio are queued, so the music runs at exactly 1x whatever speed the emulation reaches (the Deck does not make 4x; a counter gave slow, choppy music). -1 = no fast forward, -2 = no audio device (headless: use the co [docs: INDEX]
 - `LANDSTALKER_SNDLOG` (tools/patch_sndsep.py) - Phase 1: LANDSTALKER_SNDLOG=file writes one line per frame: frame, YM2612 key-on mask (bit n = channel n+1 has a slot keyed on), [docs: FORMATS, HANDOFF]
 - `LANDSTALKER_SNDPAD` (tools/patch_sndclock.py) - LK_SNDPAD v1: 0 = hard silence (old) [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_SNDTRACE` (tools/patch_sndtrace.py) - LANDSTALKER_SNDTRACE=file writes one text line for everything that reaches the sound hardware, as the running game produces it: [docs: FORMATS, HANDOFF, INDEX, LESSONS, MUSIC_ORCHESTRA, SOUND_PLAN]
+- `LANDSTALKER_SNDTRACE` (tools/patch_sndtrace.py) - LANDSTALKER_SNDTRACE=file writes one text line for everything that reaches the sound hardware, as the running game produces it: [docs: DEBUGGING, FORMATS, HANDOFF, INDEX, LESSONS, MUSIC_ORCHESTRA]
 - `LANDSTALKER_SND_DBGFROM` (tools/sndnative.c) - (no comment at the read) [docs: SOUND_PLAN]
 - `LANDSTALKER_SND_SHADOW` (tools/patch_sndnative.py, tools/sndnative.c) - LK_SNDNATIVE dbg [docs: INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_SPRINT` (tools/patch_sprint.py) - 42), default On; ~/.landstalker_sprint, env LANDSTALKER_SPRINT=0|1 wins */ [docs: SPRINT_IDEAS]

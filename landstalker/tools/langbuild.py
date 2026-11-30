@@ -28,6 +28,12 @@ MAP_AREAS = [("SWAMP_SHRINE", "Swamp Shrine"), ("MERCATOR_DUNGEON", "Mercator Du
              ("GREENMAZE", "Greenmaze"), ("HELGAS_HUT", "Helga's Hut"), ("TIBOR", "Tibor"), ("RYUMA_LIGHTHOUSE", "Ryuma Lighthouse")]   # English = the fallback in the game (patch_roommap.py)
 UI_KEYS = {"yesno_no_x": 1, "yesno_cursor_yes_x": 2, "yesno_cursor_no_x": 3}
 FONT, GLYPH = 0x2A884, 30
+# LK_LGQCOLON v1 (2026-11-30, GitHub #28: after a boss the item texts played his sound): ProcessChar $0230F4 switches the speech blips on at every ':' (glyph $47, CHR_BEGIN_TALK =
+# the colon after a speaker's name) until the next string starts; the blip is the LAST speaker's (g_TalkSoundEffect $FF1154).  English item texts have no colon ('Used X.'), ours
+# do in ru / uk / fr / es / it ('Использовано: X.').  A string whose English source has neither {Speaker} nor a colon gets this twin of the colon: same picture, another code, silent.
+QUIET = "\uA789"
+QUIET_LATIN = 0x9A   # >= $80: the runtime replaces menu tiles only below $80 (patch_lang.py), so no menu art is touched; $80..$86 are our UI text's accent bytes
+def quiet_colon(src, t): return t if "{Speaker}" in src or ":" in src else t.replace(":", QUIET)
 
 
 def tokens(text):
@@ -262,6 +268,7 @@ def ko_codes(lang, extra=()):
     rest = sorted((c for c in freq if c not in first), key=lambda c: -freq[c])
     lo, hi, code = [c for c in KO_LO if not (cyr and 0x80 <= c <= 0x86)], list(KO_HI), {}
     for c in first + rest: code[c] = (lo or hi).pop(0)
+    code[QUIET] = (lo or hi).pop(0)   # LK_LGQCOLON v1
     return code
 
 
@@ -272,7 +279,7 @@ def build_one(rom, en, lang_path, out_path, variant="local"):
         nm_tab = {k: dict(v) for k, v in nm_tab.items()}
         for k, t in lang["charnames"].items():
             if k in nm_tab and isinstance(t, str) and t: nm_tab[k][base] = t
-    global EXTRA, UI_BYTES; fr = base in ACCENTS; EXTRA, UI_BYTES = ACCENTS[base][:2] if fr else (EXTRA_DE, UI_BYTES_DE)   # LK_LGFR v1 / LK_LGES v1 (es / it)
+    global EXTRA, UI_BYTES; fr = base in ACCENTS; EXTRA, UI_BYTES = ACCENTS[base][:2] if fr else (EXTRA_DE, UI_BYTES_DE); EXTRA = dict(EXTRA, **{QUIET: QUIET_LATIN})   # LK_LGQCOLON v1, LK_LGFR v1 / LK_LGES v1 (es / it)
     lang = json.loads(json.dumps(lang))   # a copy: the placeholders are resolved per variant
     import fridaylang   # release 2.0: Friday hints of this language as extra strings $E000 + entry
     fcode = lang.get("meta", {}).get("code", ""); fh = fridaylang.entries(fcode) if fcode in fridaylang.NAME else []
@@ -307,7 +314,7 @@ def build_one(rom, en, lang_path, out_path, variant="local"):
         why = check(key, ent)
         if why: dropped.append((key, why)); continue
         words = []
-        try: toks = tokens(ent["t"])
+        try: toks = tokens(quiet_colon(en[key], ent["t"]))   # LK_LGQCOLON v1
         except ValueError as e: dropped.append((key, str(e))); continue
         for t, v in toks:
             if t == "g": words.append(v)
@@ -353,7 +360,8 @@ def build_one(rom, en, lang_path, out_path, variant="local"):
         texts.append(bytes([len(kb), len(vb)]) + kb + vb)
     glyphs = {} if ko else (make_glyphs_fr(rom, ACCENTS[base][2], ACCENTS[base][0]) if fr else make_glyphs(rom))
     ver = 2
-    if ko: glyphs = {c: pack(ko_glyph_rows(ch)) + bytes(8) for ch, c in EXTRA.items()}; ver = 4   # LK_LGKO v1: 16-bit glyph codes + 16-bit name codes (language file version 4)
+    if ko: glyphs = {c: pack(ko_glyph_rows(ch) if ch != QUIET else glyph_rows(rom, sd.MAIN.index(":"))) + bytes(8) for ch, c in EXTRA.items()}; ver = 4   # LK_LGKO v1: 16-bit glyph codes + 16-bit name codes (language file version 4)
+    if not ko: glyphs[QUIET_LATIN] = pack(glyph_rows(rom, sd.MAIN.index(":"))) + bytes(8)   # LK_LGQCOLON v1
     out = b"LKLG" + struct.pack(">HHHHHH", ver, len(strs), len(names), len(ui), len(glyphs), len(texts))
     if ver == 4: out += b"\0\0\0\0"   # LK_LGKOMENU v1: u32 offset of the menu trailer (filled below)
     out += b"".join(struct.pack(">HIH", *e) for e in strs) + b"".join(struct.pack(">BBIB", *e) for e in names)
