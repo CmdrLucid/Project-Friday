@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (513)
+## Environment variables (514)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -133,6 +133,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_OBJB` (tools/patch_gpulight.py) - LK_GLOBJB v1 [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_PRE` (tools/patch_lightpre.py) - LK_GL5PRE v1: 0 = the new room's light starts in its first visible frame (old) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_PRECAP` (tools/patch_lightpre.py) - LK_GL5PRE v1: visible light blocks per black frame [docs: HANDOFF, INDEX]
+- `LANDSTALKER_GL5_PRESPLIT` (tools/patch_lightpre.py) - LK_LPSPLIT v1: 0 = the light world in one black frame, from InitBlocks on (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: DEBUGGING, HANDOFF, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_RING` (tools/patch_gpulight.py) - LK_GL5RING v1: look-ahead ring width in blocks (was 1) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_RINGMS` (tools/patch_gpulight.py) - LK_GL5RING v1 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
@@ -266,7 +267,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_SUNSM` (tools/patch_gpulight.py) - SHADOW MAP REWORK prototype (2026-11-29): the sun share only from the shadow map (no march) [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_LT_SURFDUMP` **(test aid)** (tools/patch_gpulight.py) - test aid (2026-11-19, room 19): "PATH:FRAME" appends every block handed back from FRAME on (int32 bx, by, then 1024 A + 1024 B words) [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_LT_THIN` **(test aid)** (tools/patch_lights.py) - test aid: LANDSTALKER_LT_THIN=0 switches the rule off [docs: INDEX]
-- `LANDSTALKER_LT_THINRAY` (tools/patch_lights.py) - 2026-11-07 (user rec_20261107_1822, room 680: light box + hard shadow at the standing torch [docs: INDEX]
+- `LANDSTALKER_LT_THINRAY` (tools/patch_lightpre.py, tools/patch_lights.py) - LK_LPSPLIT v1: thin columns, trees / bushes / room model [docs: INDEX]
 - `LANDSTALKER_LT_TIME` (tools/patch_lights.py) - 2 = also every frame > 12 ms [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_LT_TOPSIL` **(test aid)** (tools/patch_gpulight.py) - test aid: =0 the old cut shadow [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_LT_UNPAINT` (tools/patch_gpulight.py) - # (unpaint_tiles, per tileset). Lighting off / CPU light / LANDSTALKER_LT_UNPAINT=0: the original tiles (the CPU light keeps the table as a box). [docs: HANDOFF, INDEX]

@@ -13,6 +13,8 @@ stay as they were.  Every InitBlocks frame the present computes up to LANDSTALKE
 The first lit frame compares both layers with the prepared ones: different = the light world is rebuilt as before.
 Only with the GPU light on, the VBlank RAM snapshot (lk_o_vbmode), no HD picture and no seamless transition.  The emulation is not touched.
 LK_GL5FADERING v1 (2026-11-30): no look-ahead ring blocks while FadeInFromDarkness $008EB4 runs (LANDSTALKER_GL5_FADERING=1 = old).
+LK_LPSPLIT v1 (2026-11-30, user: 'muss ja nicht alles im selben schwarzen Bild passieren'): the light world (24 ms in Mercator) in 3 stages, one per black
+frame, from InitVDPAndFadeIn $008E9C on; the GPU blocks start after the last stage (LANDSTALKER_GL5_PRESPLIT=0 = old).
 LANDSTALKER_GL5_PRE=0 = old behaviour.  Run after patch_gpucomp.py.  Idempotent."""
 import os, sys
 
@@ -25,26 +27,35 @@ def rep(s, old, new, what):
 
 
 STEP_HELP = r'''/* LK_GL5PRE v1 (tools/patch_lightpre.py): light world prepared in the black frames of a room change */
-static int lk_lp_room = -1, lk_lp_go, lk_lp_newrm = -1, lk_lp_keep, lk_lp_u, lk_lp_v; static uint32_t lk_lp_sig;
+#define LK_LP_NST 3   /* LK_LPSPLIT v1: stages of lk_lt_newroom_s */
+static int lk_lp_stage = -1; static int lk_lp_room = -1, lk_lp_go, lk_lp_newrm = -1, lk_lp_keep, lk_lp_u, lk_lp_v; static uint32_t lk_lp_sig;
 static uint32_t lk_lp_mapsig(void) { uint32_t h = 2166136261u; int x, y; for (y = 0; y < 152; y++) for (x = 0; x < 304; x++) { h = (h ^ lk_o_pa[y][x]) * 16777619u; h = (h ^ lk_o_pb[y][x]) * 16777619u; } return h; }
 '''
 
 PRE = r'''/* LK_GL5PRE v1 (tools/patch_lightpre.py) */
-static int lk_lp_inblocks(void) { int i, d = func_table_depth(); for (i = 0; i < d; i++) if (func_table_stack(d - 1 - i) == 0x0090C4u) return 1; return 0; }   /* InitBlocks $0090C4 */
+static int lk_lp_split(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_GL5_PRESPLIT"); v = !(e && *e == '0'); } return v; }   /* LK_LPSPLIT v1: 0 = the light world in one black frame, from InitBlocks on (old) */
+static int lk_lp_inblocks(void) { int i, d = func_table_depth(); for (i = 0; i < d; i++) { uint32_t f = func_table_stack(d - 1 - i); if (f == 0x0090C4u || (f == 0x008E9Cu && lk_lp_split())) return 1; } return 0; }   /* InitBlocks $0090C4; LK_LPSPLIT v1: from InitVDPAndFadeIn $008E9C on (LoadRoomPath has returned, about 2 black frames earlier) */
 static void lk_lp_frame(int rm, int cam0, int cam2) {   /* line 0 of a frame with the display off */
   static int en = -1, dbg; static long last = -9; long fr = platform_frame_number(); int first;
   if (en < 0) { const char *e = getenv("LANDSTALKER_GL5_PRE"), *t = getenv("LANDSTALKER_GL5_TIME"); en = !(e && *e == '0'); dbg = t && atoi(t) > 1; }   /* LK_GL5PRE v1: 0 = the new room's light starts in its first visible frame (old) */
   if (!en || rm < 0 || rm > 815 || lk_sm_state || lk_hd_n || !lk_o_vbmode || !lk_vb_n || lk_lt_frame < 0 || !lk_lt_get() || !lk_gl_lighton() || !lk_lp_inblocks()) return;
-  first = fr != last + 1; last = fr;
-  if (first) { int keep = lk_o_room, x, y; const uint8 *ksp = lk_o_sp; uint32_t h = 2166136261u;
-    struct timespec t0; double t1, t2 = 0.0, t3 = 0.0; clock_gettime(CLOCK_MONOTONIC, &t0);
-    lk_lp_newrm = rm; lk_o_room_load(rm); lk_o_sp = lk_o_r; lk_o_layers(); t1 = lk_sm_ms_since(&t0);
-    for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) h = (h ^ (uint32_t)UW(0xFFD192 + 148 * y + 2 * x)) * 16777619u;   /* the key of lk_lt_step */
-    if (rm != lk_lt_room || h != lk_lt_hash) { lk_lt_room = rm; lk_lt_hash = h; lk_lt_retry = 12; lk_lt_newroom(); t2 = lk_sm_ms_since(&t0);
-      if (lk_dn_get() && lk_lt_sun && lk_dn_fast <= 0 && lk_dn_scrub == 0.0 && lk_dn_t >= 0.0) { double t = lk_dn_t; lk_dn_frame(fr, 1); lk_dn_t = t; } t3 = lk_sm_ms_since(&t0);   /* the sun step the first lit frame would start; that frame moves the clock itself */
-      if (dbg) printf("gl5pre: frame %ld room %d light world prepared: load + layers %.1f, light world %.1f, sun step %.1f ms\n", fr, rm, t1, t2 - t1, t3 - t2); }
-    lk_lp_room = rm; lk_lp_sig = lk_lp_mapsig();
-    lk_o_room = keep; lk_o_sp = ksp; }
+  first = fr != last + 1 || rm != lk_lp_newrm; last = fr;
+  if (first || lk_lp_stage >= 0) { int keep = lk_o_room, x, y, st0; const uint8 *ksp = lk_o_sp; static uint32_t h;   /* LK_LPSPLIT v1: one stage of the light world per black frame */
+    struct timespec t0; double t1; clock_gettime(CLOCK_MONOTONIC, &t0);
+    lk_o_sp = lk_o_r;
+    if (first) { lk_lp_stage = -1; lk_lp_room = -1; lk_lp_newrm = rm; lk_o_room_load(rm); lk_o_layers(); h = 2166136261u;
+      for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) h = (h ^ (uint32_t)UW(0xFFD192 + 148 * y + 2 * x)) * 16777619u;   /* the key of lk_lt_step */
+      if (rm != lk_lt_room || h != lk_lt_hash) { lk_lp_stage = 0; lk_lt_room = -2; } }   /* not valid until the last stage: a lit frame before that builds everything itself */
+    else lk_o_room = rm;
+    t1 = lk_sm_ms_since(&t0); st0 = lk_lp_stage;
+    while (lk_lp_stage >= 0) { lk_lt_newroom_s(lk_lp_stage++);
+      if (lk_lp_stage >= LK_LP_NST) { lk_lp_stage = -1; lk_lt_room = rm; lk_lt_hash = h; lk_lt_retry = 12;
+        if (lk_dn_get() && lk_lt_sun && lk_dn_fast <= 0 && lk_dn_scrub == 0.0 && lk_dn_t >= 0.0) { double t = lk_dn_t; lk_dn_frame(fr, 1); lk_dn_t = t; } }   /* the sun step the first lit frame would start; that frame moves the clock itself */
+      if (lk_lp_split()) break; }
+    if (dbg && st0 >= 0) printf("gl5pre: frame %ld room %d stage %d%s: load + layers %.1f, light world %.1f ms\n", fr, rm, st0, lk_lp_stage < 0 ? " (last) light world prepared" : "", t1, lk_sm_ms_since(&t0) - t1);
+    if (lk_lp_stage < 0) { lk_lp_room = rm; lk_lp_sig = lk_lp_mapsig(); }
+    lk_o_room = keep; lk_o_sp = ksp;
+    if (lk_lp_stage >= 0) return; }   /* the GPU blocks start when the light world is complete */
   lk_lp_u = 1184 - (cam2 - cam0 + 160) - lk_wide_e; lk_lp_v = ((cam0 + cam2) >> 1) - 104; lk_lp_go = 1; }
 int lk_lp_begin(int *u, int *v) { if (!lk_lp_go) return 0; lk_lp_go = 0; lk_lp_keep = lk_o_room; lk_o_room = lk_lp_newrm; *u = lk_lp_u; *v = lk_lp_v; return 1; }   /* the GPU world and its keys read lk_o_room */
 void lk_lp_end(void) { lk_o_room = lk_lp_keep; }
@@ -84,10 +95,20 @@ def main():
         b1 = s.index(end, b0) + len(end); body = s[b0:b1]
         assert s.count(a) == 1 and "lk_om_apply();" in body and "lk_gl_unpaint();" in body and "lk_o_sprites(" not in body, "lk_o_build layout changed"
         s = s[:i] + "static void lk_o_layers(void) {   /* %s: tiles, tile animation and both layers of the room */\n  int x, y, k;\n" % VER + body + "}\n" + s[i:b0] + "  lk_o_layers(); (void)x; (void)y; (void)k;\n" + s[b1:]
+        # LK_LPSPLIT v1: lk_lt_newroom as 3 stages (only top level statement borders; what crosses them is static, x / y / k are loop counters)
+        a = "static void lk_lt_newroom(void) {"; i = s.index(a + "   /* (v8 MT"); j = s.index("\n}\n", i) + 3; f = s[i:j]
+        for old, new in ((a, "static void lk_lt_newroom_s(int stage) {"),
+                         ("  int x, y, k; static uint8 seen[152][304];\n", "  int x, y, k; static uint8 seen[152][304];\n  switch (stage) { case 0:   /* LK_LPSPLIT v1: heights, water, objects' heights, flames */\n"),
+                         ('  { const char *e = getenv("LANDSTALKER_LT_THINRAY");', '  break; case 1:   /* LK_LPSPLIT v1: thin columns, trees / bushes / room model */\n  { const char *e = getenv("LANDSTALKER_LT_THINRAY");'),
+                         ("  lk_lt_nfl = lk_lt_nl;   /* LK_DAYNIGHT v3:", "  break; case 2:   /* LK_LPSPLIT v1: window / door lights, key light, shafts, particles */\n  lk_lt_nfl = lk_lt_nl;   /* LK_DAYNIGHT v3:")):
+            f = rep(f, old, new, "lk_lt_newroom stage")
+        assert "return;" not in f and f.endswith("\n}\n"), "lk_lt_newroom: a return would skip a stage"
+        f = f[:-2] + "  }\n}\nstatic void lk_lt_newroom(void) { int q; for (q = 0; q < 3; q++) lk_lt_newroom_s(q); }   /* LK_LPSPLIT v1 */\n"
+        s = s[:i] + f + s[j:]
         a = "static void lk_lt_step(void) {"
         s = rep(s, a, STEP_HELP + a, "lk_lt_step")
         a = "  if (lk_o_room != lk_lt_room || h != lk_lt_hash) { lk_lt_room = lk_o_room;"
-        s = rep(s, a, '  if (lk_lp_room >= 0) { if (lk_o_room == lk_lp_room && lk_o_room == lk_lt_room && lk_lp_mapsig() != lk_lp_sig) { if (getenv("LANDSTALKER_GL5_TIME")) printf("gl5pre: frame %ld room %d the map changed since, rebuilt\\n", fr, lk_o_room); lk_lt_room = -2; } lk_lp_room = -1; }   /* ' + VER + " */\n" + a, "room change test")
+        s = rep(s, a, '  if (lk_lp_room >= 0) { if (lk_o_room == lk_lp_room && lk_o_room == lk_lt_room && lk_lp_mapsig() != lk_lp_sig) { if (getenv("LANDSTALKER_GL5_TIME")) printf("gl5pre: frame %ld room %d the map changed since, rebuilt\\n", fr, lk_o_room); lk_lt_room = -2; } lk_lp_room = -1; } lk_lp_stage = -1;   /* ' + VER + " */\n" + a, "room change test")
         a = "void lk_gl_unpaint(void) {"
         s = rep(s, a, PRE + a, "lk_gl_unpaint")
         a = "else if (!(LK_REG(1) & 0x40)) { fr_done = 0; lk_o_why = 4; }"
