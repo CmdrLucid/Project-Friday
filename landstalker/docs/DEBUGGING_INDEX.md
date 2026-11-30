@@ -279,3 +279,4 @@
 - L2207: Session 2026-11-28 (day / evening / night, Opus 5.5, no agents)
 - L2217: Session 2026-11-29 (Opus 5.5, no agents; dev b54b716 .. 91d1247)
 - L2227: Session 2026-11-29 afternoon / evening (Opus 5.5, no agents; dev 81a8944 .. 5653c32 + session end)
+- L2239: Session 2026-11-29 night: light cost (Opus 5.5 + Sonnet doc agent; dev 3ec0395 .. 1ec16c1)

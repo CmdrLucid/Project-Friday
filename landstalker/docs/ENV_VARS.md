@@ -119,7 +119,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_FXTHREADS` (tools/patch_display.py, tools/patch_hd.py) - (up to 8 since LK_FXPOOL: the workers are persistent and the rows are handed out in chunks) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GAIA` (tools/patch_gaia.py) - default On since 2026-10-25 [docs: DEBUGGING]
 - `LANDSTALKER_GFXORG_LOG` (tools/patch_gfxorg.py) - (no comment at the read)
-- `LANDSTALKER_GL5_BATCH` (tools/patch_gpulight.py) - LK_GL5BATCH v1 (2026-11-29): blocks per draw (a single 32 x 32 block leaves the GPU mostly idle: 1 / 4 / 8 blocks of area took 2.2 / 2.8 / 4.1 ms); LANDSTALKER_GL5_BATCH=1 = one at a time (old)
+- `LANDSTALKER_GL5_BATCH` (tools/patch_gpulight.py) - LK_GL5BATCH v1 (2026-11-29): blocks per draw (a single 32 x 32 block leaves the GPU mostly idle: 1 / 4 / 8 blocks of area took 2.2 / 2.8 / 4.1 ms); LANDSTALKER_GL5_BATCH=1 = one at a time (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_CAP` (tools/patch_gpulight.py) - budget LANDSTALKER_GL5_CAP (18 visible without data, was 24) / _CAP2 (4 ring + stale) per frame, watchdog (timer query, > LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: INDEX, LESSONS]
 - `LANDSTALKER_GL5_CAP2` (tools/patch_gpulight.py) - blocks without data per frame (18, was 24) / LANDSTALKER_GL5_CAP2 = look-ahead ring + stale blocks per frame (4); ~0.2..0.4 ms per block on the Deck, LANDSTALKER_GL5_TIME=1 prints the GPU time. ---- */
 - `LANDSTALKER_GL5_CPUKEEP` **(test aid)** (tools/patch_gpulight.py) - test aid LANDSTALKER_GL5_CPUKEEP=1: the CPU keeps computing its blocks [docs: CPU_LIGHT_REMOVAL, INDEX]
@@ -128,12 +128,12 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_MAXMS` (tools/patch_gpulight.py) - CPU light removal 2026-11-12: too slow now means Lighting OFF (no CPU blocks any more), so the limit is 8 ms (Deck at 200 MHz measured up to ~4 ms in Mercator) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GL5_MODELDBG` **(test aid)** (tools/patch_gpulight.py) - uMdl > 12.5 || gMS > 0.5; /* test aid LANDSTALKER_GL5_MODELDBG=14..19: the views 4..9 for EVERY pixel (not only model side faces); 13: surface kind (0.5 model hit + 0.25 side face + 0.125 floor face) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_GL5_MODELDBGALL` **(test aid)** (tools/patch_gpulight.py) - LK_GLROOM v1 test aid: =1 every pixel (default every 2nd in U and V) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_GL5_MRT` (tools/patch_gpulight.py) - pass ran the whole view ray in each half; LANDSTALKER_GL5_MRT=0 = old). Pictures bit-identical; Mercator 2.40 -> 1.49 ms per block.
+- `LANDSTALKER_GL5_MRT` (tools/patch_gpulight.py) - pass ran the whole view ray in each half; LANDSTALKER_GL5_MRT=0 = old). Pictures bit-identical; Mercator 2.40 -> 1.49 ms per block. [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_OBJB` (tools/patch_gpulight.py) - LK_GLOBJB v1 [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: RENDERER_IDEAS]
+- `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: DEBUGGING, HANDOFF, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_RING` (tools/patch_gpulight.py) - LK_GL5RING v1: look-ahead ring width in blocks (was 1) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_RINGMS` (tools/patch_gpulight.py) - LK_GL5RING v1 [docs: HANDOFF, INDEX]
-- `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old)
+- `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GOTO` (tools/patch_goto.py) - Closed-loop navigation for headless tests: LANDSTALKER_GOTO="603:37.02,36.02;603:40.00,30.00" walks Nigel to the waypoints [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
 - `LANDSTALKER_GOTO_FROM` (tools/patch_goto.py) - The driver works only while the game is in the waypoint's room and from frame LANDSTALKER_GOTO_FROM (default 880, after the load replay prefix). [docs: DEBUGGING]
@@ -255,11 +255,11 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_ROOMSM` **(test aid)** (tools/patch_gpulight.py) - LK_GLROOM v1 test aid [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_LT_SHAFT` **(test aid)** (tools/patch_lights.py) - test aid: 0 none, 1 some rooms (default), 2 every key light room, 3 = 2 + shaft #0 beside Nigel (pictures), 4 = on Nigel [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_LT_SMBACK` (tools/patch_gpulight.py) - LK_GLROOM v1 BACK FACE SHADOW MAPS (2026-11-08): only the triangles turned AWAY from the light [docs: HANDOFF, INDEX]
-- `LANDSTALKER_LT_SMHW` **(test aid)** (tools/patch_gpulight.py) - LK_SMHW v1 (test aid, default off): LANDSTALKER_LT_SMHW=1 = the depth as a texture (unit 16), the filter as 4 x 4 hardware 2 x 2 compares; measured 2026-11-29 with LK_GL5BATCH: same time as the 7 x 7 taps, picture within 7 levels [docs: RENDERER_IDEAS]
+- `LANDSTALKER_LT_SMHW` **(test aid)** (tools/patch_gpulight.py) - LK_SMHW v1 (test aid, default off): LANDSTALKER_LT_SMHW=1 = the depth as a texture (unit 16), the filter as 4 x 4 hardware 2 x 2 compares; measured 2026-11-29 with LK_GL5BATCH: same time as the 7 x 7 taps, picture within 7 levels [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_LT_SMO` **(test aid)** (tools/patch_gpulight.py) - v1: shadow map filter tunables (test aid LANDSTALKER_LT_SMO=offset,minwidth,bias) */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_LT_SOFTR` (tools/patch_gpulight.py) - LK_GLPRONG v2 [docs: HANDOFF]
 - `LANDSTALKER_LT_SSIDE` (tools/patch_lights.py) - 2026-11-07 (user rec_20261107_1822, room 680: light box + hard shadow at the standing torch [docs: HANDOFF, INDEX]
-- `LANDSTALKER_LT_SUNSM` (tools/patch_gpulight.py) - SHADOW MAP REWORK prototype (2026-11-29): the sun share only from the shadow map (no march) [docs: RENDERER_IDEAS]
+- `LANDSTALKER_LT_SUNSM` (tools/patch_gpulight.py) - SHADOW MAP REWORK prototype (2026-11-29): the sun share only from the shadow map (no march) [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_LT_SURFDUMP` **(test aid)** (tools/patch_gpulight.py) - test aid (2026-11-19, room 19): "PATH:FRAME" appends every block handed back from FRAME on (int32 bx, by, then 1024 A + 1024 B words) [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_LT_THIN` **(test aid)** (tools/patch_lights.py) - test aid: LANDSTALKER_LT_THIN=0 switches the rule off [docs: INDEX]
 - `LANDSTALKER_LT_THINRAY` (tools/patch_lights.py) - 2026-11-07 (user rec_20261107_1822, room 680: light box + hard shadow at the standing torch [docs: INDEX]
