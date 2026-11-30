@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (508)
+## Environment variables (510)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -109,7 +109,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_FFWD_TAPS` (tools/patch_ffwd.py) - toggle: one press on, the next off [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_FRAMESTAT` (tools/patch_framestat.py) - LANDSTALKER_FRAMESTAT=1 prints once per second: framestat: n=60 emu avg/max=..ms present avg/max=..ms sync avg/max=..ms frame max=..ms >20ms=N >30ms=N [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN, TIMING_PLAN]
 - `LANDSTALKER_FRAMESTAT_SPIKE` (tools/patch_framestat.py) - LANDSTALKER_FRAMESTAT_SPIKE=ms prints every frame whose emulation part (between two presents) took longer than ms (with the frame number) [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_FRAMETIME` (tools/patch_framestat.py) - if "LANDSTALKER_FRAMETIME" not in s: [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_FRAMETIME` (tools/patch_framestat.py) - if "LANDSTALKER_FRAMETIME" not in s: [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_FRIDAY` (tools/patch_friday.py) - experimental); ~/.landstalker_friday, env LANDSTALKER_FRIDAY=0|1 wins). Without a Select press nothing
 - `LANDSTALKER_FRIDAY_HEARD` (tools/patch_friday.py) - file '<save>.friday' next to the .srm (docs/FORMATS.md; LANDSTALKER_FRIDAY_HEARD=path wins); LANDSTALKER_FRIDAY_LOG=1 also prints 'heard XXXX' when a bit is first set. [docs: FORMATS, FRIDAY_HINTS]
 - `LANDSTALKER_FRIDAY_JSON` (tools/fridaylang.py, tools/patch_friday.py) - env: a test copy (build time) [docs: FRIDAY_HINTS, HANDOFF, LESSONS]
@@ -130,11 +130,13 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_MODELDBGALL` **(test aid)** (tools/patch_gpulight.py) - LK_GLROOM v1 test aid: =1 every pixel (default every 2nd in U and V) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GL5_MRT` (tools/patch_gpulight.py) - pass ran the whole view ray in each half; LANDSTALKER_GL5_MRT=0 = old). Pictures bit-identical; Mercator 2.40 -> 1.49 ms per block. [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_OBJB` (tools/patch_gpulight.py) - LK_GLOBJB v1 [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_GL5_PRE` (tools/patch_lightpre.py) - LK_GL5PRE v1: 0 = the new room's light starts in its first visible frame (old) [docs: HANDOFF, INDEX]
+- `LANDSTALKER_GL5_PRECAP` (tools/patch_lightpre.py) - LK_GL5PRE v1: visible light blocks per black frame [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: DEBUGGING, HANDOFF, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_RING` (tools/patch_gpulight.py) - LK_GL5RING v1: look-ahead ring width in blocks (was 1) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_RINGMS` (tools/patch_gpulight.py) - LK_GL5RING v1 [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old) [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py, tools/patch_lightpre.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GOTO` (tools/patch_goto.py) - Closed-loop navigation for headless tests: LANDSTALKER_GOTO="603:37.02,36.02;603:40.00,30.00" walks Nigel to the waypoints [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
 - `LANDSTALKER_GOTO_FROM` (tools/patch_goto.py) - The driver works only while the game is in the waypoint's room and from frame LANDSTALKER_GOTO_FROM (default 880, after the load replay prefix). [docs: DEBUGGING]
 - `LANDSTALKER_GOTO_MAX` (tools/patch_goto.py) - frame F`, `goto: giving up at frame F` (LANDSTALKER_GOTO_MAX frames, default 6000). [docs: DEBUGGING]
@@ -406,7 +408,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SEAM_ALLFRAMES` **(test aid)** (tools/patch_own.py) - test aid: draw every gap frame (screenshots) [docs: INDEX]
 - `LANDSTALKER_SEAM_DOORNOW` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
 - `LANDSTALKER_SEAM_INSTANTVB` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
-- `LANDSTALKER_SEAM_LOG` (tools/patch_own.py) - LANDSTALKER_SEAM_LOG=1: per frame state of room changes (docs/STAGE3_INVENTORY.md S3.5) [docs: INDEX]
+- `LANDSTALKER_SEAM_LOG` (tools/patch_own.py) - LANDSTALKER_SEAM_LOG=1: per frame state of room changes (docs/STAGE3_INVENTORY.md S3.5) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_SEAM_TIMEFREE` **(test aid)** (tools/patch_own.py) - LANDSTALKER_SEAM_TIMEFREE=0: the load with emulated time (test aid) [docs: INDEX, LESSONS]
 - `LANDSTALKER_SEAM_WALK` **(test aid)** (tools/patch_own.py) - test aid: 0 = old way (Nigel arrives on the door's arrival cell) [docs: INDEX]
 - `LANDSTALKER_SFX_NIGDBG` **(test aid)** (tools/patch_swordfx.py) - test aid: sword colour pixels of Nigel / of other sprites per swing frame [docs: INDEX]

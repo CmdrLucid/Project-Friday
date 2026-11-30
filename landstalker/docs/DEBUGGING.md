@@ -2249,3 +2249,8 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - tools/envvars.py -> docs/ENV_VARS.md (507 env vars, 66 ~/.landstalker_* files; hook regenerates).
 - Mercator entry (rec_20261129_1043): 104 visible blocks without data, 7 per frame (ENTRYMS 18 ms), ~15 frames in the fade-in, frames 30..36 ms. ENTRYMS=3 + CAP=2: blocks arrive after the fade, shadows pop in with straight block edges (visible). Idea: compute during the black frames before the fade-in (frame 612 hard key change today).
 - Steady Mercator frames 640..700: Lighting On 22.1 ms / frame, Off 16.7, Bounce Light off 19.3; light pass 0.16..0.44 ms.
+
+## Session 2026-11-30: light prepared in the black frames (LK_GL5PRE v1; HANDOFF 0a564)
+- Black phases of a room change: hidden-window replay with LANDSTALKER_SEAM_LOG=2 LANDSTALKER_MAP_STACK=1 LANDSTALKER_GL5_TIME=4 (reg1 without bit $40 = display off; call stack per frame). When is the room data final: --headless --ram-dump DIR:1 with GENRECOMP_DUMPRANGE=from:to, compare regions backwards from the first visible frame.
+- rec_20261129_1043, hidden window, desktop mode, time per frame (LANDSTALKER_FRAMETIME=0), old = 2 runs / new = 1 run: fade-in of 631 frames > 30 ms 7 / 6 -> 2, longest 47 / 47 -> 34 ms; fade-in of 31 longest 82 / 74 -> 24 ms; the peak moved into the black frames (631: 18 / 17 -> 41 ms, 31: 17 / 17 -> 48 ms; up to 73 ms in the FRAMESTAT runs). Frames > 20 ms in the 631 fade-in unchanged (15 / 13 -> 15), walking unchanged (22 ms average). Whole-run totals (FRAMESTAT, 2 alternating pairs) show NO gain: > 20 ms 81 / 83 -> 118 / 83, > 30 ms 11 / 13 -> 19 / 10.
+- Log lines (LANDSTALKER_GL5_TIME=2): 'gl5pre: ... light world prepared', 'gl5pre: ... the map changed since, rebuilt'.
