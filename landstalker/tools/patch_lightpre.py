@@ -12,6 +12,7 @@ itself is put back), then the renderer's room number is put back: the picture de
 stay as they were.  Every InitBlocks frame the present computes up to LANDSTALKER_GL5_PRECAP (10) visible light blocks; nothing is drawn.
 The first lit frame compares both layers with the prepared ones: different = the light world is rebuilt as before.
 Only with the GPU light on, the VBlank RAM snapshot (lk_o_vbmode), no HD picture and no seamless transition.  The emulation is not touched.
+LK_GL5FADERING v1 (2026-11-30): no look-ahead ring blocks while FadeInFromDarkness $008EB4 runs (LANDSTALKER_GL5_FADERING=1 = old).
 LANDSTALKER_GL5_PRE=0 = old behaviour.  Run after patch_gpucomp.py.  Idempotent."""
 import os, sys
 
@@ -36,11 +37,12 @@ static void lk_lp_frame(int rm, int cam0, int cam2) {   /* line 0 of a frame wit
   if (!en || rm < 0 || rm > 815 || lk_sm_state || lk_hd_n || !lk_o_vbmode || !lk_vb_n || lk_lt_frame < 0 || !lk_lt_get() || !lk_gl_lighton() || !lk_lp_inblocks()) return;
   first = fr != last + 1; last = fr;
   if (first) { int keep = lk_o_room, x, y; const uint8 *ksp = lk_o_sp; uint32_t h = 2166136261u;
-    lk_lp_newrm = rm; lk_o_room_load(rm); lk_o_sp = lk_o_r; lk_o_layers();
+    struct timespec t0; double t1, t2 = 0.0, t3 = 0.0; clock_gettime(CLOCK_MONOTONIC, &t0);
+    lk_lp_newrm = rm; lk_o_room_load(rm); lk_o_sp = lk_o_r; lk_o_layers(); t1 = lk_sm_ms_since(&t0);
     for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) h = (h ^ (uint32_t)UW(0xFFD192 + 148 * y + 2 * x)) * 16777619u;   /* the key of lk_lt_step */
-    if (rm != lk_lt_room || h != lk_lt_hash) { lk_lt_room = rm; lk_lt_hash = h; lk_lt_retry = 12; lk_lt_newroom();
-      if (lk_dn_get() && lk_lt_sun && lk_dn_fast <= 0 && lk_dn_scrub == 0.0 && lk_dn_t >= 0.0) { double t = lk_dn_t; lk_dn_frame(fr, 1); lk_dn_t = t; }   /* the sun step the first lit frame would start; that frame moves the clock itself */
-      if (dbg) printf("gl5pre: frame %ld room %d light world prepared\n", fr, rm); }
+    if (rm != lk_lt_room || h != lk_lt_hash) { lk_lt_room = rm; lk_lt_hash = h; lk_lt_retry = 12; lk_lt_newroom(); t2 = lk_sm_ms_since(&t0);
+      if (lk_dn_get() && lk_lt_sun && lk_dn_fast <= 0 && lk_dn_scrub == 0.0 && lk_dn_t >= 0.0) { double t = lk_dn_t; lk_dn_frame(fr, 1); lk_dn_t = t; } t3 = lk_sm_ms_since(&t0);   /* the sun step the first lit frame would start; that frame moves the clock itself */
+      if (dbg) printf("gl5pre: frame %ld room %d light world prepared: load + layers %.1f, light world %.1f, sun step %.1f ms\n", fr, rm, t1, t2 - t1, t3 - t2); }
     lk_lp_room = rm; lk_lp_sig = lk_lp_mapsig();
     lk_o_room = keep; lk_o_sp = ksp; }
   lk_lp_u = 1184 - (cam2 - cam0 + 160) - lk_wide_e; lk_lp_v = ((cam0 + cam2) >> 1) - 104; lk_lp_go = 1; }
@@ -61,9 +63,10 @@ static void lk_lp_pass(void) {
     if (lk_gl_frame(-4, fu, iu, lp, lc, lf, fg, fa)) {
       for (i = 0; i < 19; i++) { lk_glActiveTexture(0x84C0 + i); lk_glGetIntegerv(0x8069, &tb[i]); }
       lk_glGetIntegerv(0x8CA6, &fb0);
-      lk_g5_prep();
+      Uint64 c0 = SDL_GetPerformanceCounter(), c1; lk_g5_prep();
       for (y = 0; y < 38; y++) for (x = 0; x < 76; x++) { bt[y * 76 + x] = lk_g5_bt[y][x]; bl0[y * 76 + x] = lk_g5_l0[y][x]; bl1[y * 76 + x] = lk_g5_l1[y][x]; }
-      lk_g5_lf = lf; lk_lp_cap = pc; lk_g5_real(0, 0, 0, 0, lp, lc, bt, bl0, bl1); lk_lp_cap = 0;
+      lk_g5_lf = lf; lk_lp_cap = pc; lk_g5_real(0, 0, 0, 0, lp, lc, bt, bl0, bl1); lk_lp_cap = 0; c1 = SDL_GetPerformanceCounter();
+      if (lk_g5_tdbg > 1) printf("gl5pre: frame %ld pass %.1f ms (CPU side)\n", platform_frame_number(), (double)(c1 - c0) * 1e3 / (double)SDL_GetPerformanceFrequency());
       lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0);
       for (i = 18; i >= 0; i--) { lk_glActiveTexture(0x84C0 + i); lk_glBindTexture(0x0DE1, (lkGLuint)tb[i]); } } }
   lk_lp_end(); }
@@ -95,7 +98,9 @@ def main():
     a = "static void lk_g5_real(int u0,"
     s = rep(s, a, "static int lk_lp_cap;   /* %s: > 0 = black frame of a room change, only the visible blocks, this many */\n" % VER + a, "lk_g5_real")
     a = "    cap = pass < 2 ? lk_g5_vc : base + lk_g5_rc;"
-    s = rep(s, a, "    if (lk_lp_cap > 0) { if (pass >= 2) break; lk_g5_vc = lk_lp_cap; }   /* %s */\n" % VER + a, "block budget")
+    s = rep(s, a, "    if (lk_lp_cap > 0) { if (pass >= 2) break; lk_g5_vc = lk_lp_cap; }   /* %s */\n" % VER +
+            '    if (pass >= 2) { static int fr2 = -1; extern int lk_fadein_on(void); if (fr2 < 0) { const char *e = getenv("LANDSTALKER_GL5_FADERING"); fr2 = e && atoi(e) != 0; }   /* LK_GL5FADERING v1: 1 = look-ahead ring blocks also during a room fade-in (old) */\n'
+            '      if (!fr2 && lk_fadein_on()) break; }   /* LK_GL5FADERING v1: nobody walks during the fade-in, the ring (not visible) waits until it is over: it made the fade frames late and drained the sound queue */\n' + a, "block budget")
     a = "static int lk_gpu_present(const uint8_t *fb,"
     s = rep(s, a, PASS + a, "lk_gpu_present")
     a = "  lk_gc_pass();   /* LK_GPUCOMP"

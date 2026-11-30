@@ -217,6 +217,7 @@ chk "Befehlskorrekturen (ASL, CMPM, MOVEM, ...)"    $G/tools/recompiler/generate
 chk "ASL-Makro"                                     $G/include/genrecomp/m68k.h          "M68K_ASL8"
 chk "DIVS-Absturzschutz"                            $G/include/genrecomp/m68k.h          "LANDSTALKER_DIVS"
 chk "FM-Puffer-Begrenzung"                          $G/ext/Genesis-Plus-GX/core/sound/sound.c "LANDSTALKER_FMCLAMP"
+chk "Ton: weiches Fuellstueck statt Stille (LK_SNDPAD v1)" $G/src/platform_sdl.c "LK_SNDPAD v1"
 chk "Licht im schwarzen Bild vorbereiten (LK_GL5PRE v1)" $G/src/platform_sdl.c "LK_GL5PRE v1"
 chk "Shader-Vorwaermung vor dem Titel (LK_SHWARM v1)"     $G/src/platform_sdl.c                "LK_SHWARM v1"
 chk "Schwert-Schatten durch das feine Feld (LK_SWSHFINE v1)" $G/src/platform_sdl.c              "LK_SWSHFINE v1"

@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (510)
+## Environment variables (512)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -124,6 +124,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_CAP2` (tools/patch_gpulight.py) - blocks without data per frame (18, was 24) / LANDSTALKER_GL5_CAP2 = look-ahead ring + stale blocks per frame (4); ~0.2..0.4 ms per block on the Deck, LANDSTALKER_GL5_TIME=1 prints the GPU time. ---- */
 - `LANDSTALKER_GL5_CPUKEEP` **(test aid)** (tools/patch_gpulight.py) - test aid LANDSTALKER_GL5_CPUKEEP=1: the CPU keeps computing its blocks [docs: CPU_LIGHT_REMOVAL, INDEX]
 - `LANDSTALKER_GL5_ENTRYMS` (tools/patch_gpulight.py) - over the fade-in by the measured GPU time (LANDSTALKER_GL5_ENTRYMS, 18 ms, for 40 frames; a frame of 20 or 33 ms both miss exactly one vsync; was CAP 18 at once = 5 frames of 60..87 ms at 200 MHz); a block not computed yet [docs: HANDOFF, INDEX, RENDERER_IDEAS]
+- `LANDSTALKER_GL5_FADERING` (tools/patch_lightpre.py) - LK_GL5FADERING v1: 1 = look-ahead ring blocks also during a room fade-in (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_FLUSH` **(test aid)** (tools/patch_gpulight.py) - test aid: all GL5 blocks fresh at this frame [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_MAXMS` (tools/patch_gpulight.py) - CPU light removal 2026-11-12: too slow now means Lighting OFF (no CPU blocks any more), so the limit is 8 ms (Deck at 200 MHz measured up to ~4 ms in Mercator) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GL5_MODELDBG` **(test aid)** (tools/patch_gpulight.py) - uMdl > 12.5 || gMS > 0.5; /* test aid LANDSTALKER_GL5_MODELDBG=14..19: the views 4..9 for EVERY pixel (not only model side faces); 13: surface kind (0.5 model hit + 0.25 side face + 0.125 floor face) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
@@ -426,9 +427,10 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SMOOTH` **(test aid)** (tools/patch_subpix.py) - always On since 2026-11-15 (user: 'standardmaessig an und nicht mehr im Optionsmenue'; the row id 43 is gone, an old ~/.landstalker_smooth is ignored); env LANDSTALKER_SMOOTH=0 = off (test aid) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_SND` (tools/sndnative.c) - /* lkn_native: DEFAULT since 2026-10-28 (LANDSTALKER_SND=gpgx = GPGX's Z80 again; LANDSTALKER_SND_SHADOW=n = shadow test), the recompiled driver REPLACES GPGX's Z80 */ [docs: DEBUGGING, HANDOFF, INDEX, SOUND_PLAN]
 - `LANDSTALKER_SNDCLOCK` (tools/patch_sndclock.py) - docs/SOUND_PLAN.md step 6; default ON, env LANDSTALKER_SNDCLOCK=0 = the old way: no audio while fast forwarding). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_SNDCLOCK_LOG` (tools/patch_sndclock.py, tools/sndnative.c) - instead of crackling on every later hiccup; LANDSTALKER_SNDCLOCK_LOG=1 counts the empty queues */ [docs: INDEX]
+- `LANDSTALKER_SNDCLOCK_LOG` (tools/patch_sndclock.py, tools/sndnative.c) - instead of crackling on every later hiccup; LANDSTALKER_SNDCLOCK_LOG=1 counts the empty queues */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_SNDCLOCK_Q` (tools/patch_sndclock.py) - counter: a sound frame whenever fewer than LANDSTALKER_SNDCLOCK_Q (default 5) frames of audio are queued, so the music runs at exactly 1x whatever speed the emulation reaches (the Deck does not make 4x; a counter gave slow, choppy music). -1 = no fast forward, -2 = no audio device (headless: use the co [docs: INDEX]
 - `LANDSTALKER_SNDLOG` (tools/patch_sndsep.py) - Phase 1: LANDSTALKER_SNDLOG=file writes one line per frame: frame, YM2612 key-on mask (bit n = channel n+1 has a slot keyed on), [docs: FORMATS, HANDOFF]
+- `LANDSTALKER_SNDPAD` (tools/patch_sndclock.py) - LK_SNDPAD v1: 0 = hard silence (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_SNDTRACE` (tools/patch_sndtrace.py) - LANDSTALKER_SNDTRACE=file writes one text line for everything that reaches the sound hardware, as the running game produces it: [docs: FORMATS, HANDOFF, INDEX, LESSONS, MUSIC_ORCHESTRA, SOUND_PLAN]
 - `LANDSTALKER_SND_DBGFROM` (tools/sndnative.c) - (no comment at the read) [docs: SOUND_PLAN]
 - `LANDSTALKER_SND_SHADOW` (tools/patch_sndnative.py, tools/sndnative.c) - LK_SNDNATIVE dbg [docs: INDEX, LESSONS, SOUND_PLAN]
