@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 73-82
 - 7. Merge note: lines 83-85
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 86-93
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 94-674
-  - 393 entries, newest at the END; the last 12: 662 (2026-11-29) Our quick save is the GAME'S save...; 663 (2026-11-29) A per-frame budget for GPU light b...; 664 (2026-11-29) Packaging copies only top-level fi...; 665 (2026-11-29) Never delete a failed test's log b...; 666 (2026-11-29) A save state must be restored thro...; 667 (2026-11-29) With the GPU light on the CPU pict...; 668 (2026-11-29) GPU passes with tiny areas are LAT...; 669 (2026-11-29) A framebuffer renders only into th...; 670 (2026-11-30) A per-second frame statistic canno...; 671 (2026-11-30) To prepare something for the next...; 672 (2026-11-30) A test run with a fresh HOME has a...; 673 (2026-11-30) Never fill a sound gap with hard s...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 94-675
+  - 394 entries, newest at the END; the last 12: 663 (2026-11-29) A per-frame budget for GPU light b...; 664 (2026-11-29) Packaging copies only top-level fi...; 665 (2026-11-29) Never delete a failed test's log b...; 666 (2026-11-29) A save state must be restored thro...; 667 (2026-11-29) With the GPU light on the CPU pict...; 668 (2026-11-29) GPU passes with tiny areas are LAT...; 669 (2026-11-29) A framebuffer renders only into th...; 670 (2026-11-30) A per-second frame statistic canno...; 671 (2026-11-30) To prepare something for the next...; 672 (2026-11-30) A test run with a fresh HOME has a...; 673 (2026-11-30) Never fill a sound gap with hard s...; 674 (2026-11-30) A smaller look-ahead ring budget (...
 
 <!-- /TOC -->
 
@@ -671,3 +671,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-11-30) To prepare something for the next room do not switch lk_o_room early: the camera votes and the picture decision hang on it. Set it, build, put it back; also around the GPU pass (the light keys read it).
 - (2026-11-30) A test run with a fresh HOME has a COLD shader cache: 40 s of shader compiling before the game (looked like a hang at a 60 s timeout), and the timing of GPU runs is not comparable. Give all timing runs one shared, filled MESA_SHADER_CACHE_DIR and check the 'shwarm:' line (~0.2 s) before trusting a number.
 - (2026-11-30) Never fill a sound gap with hard silence in running music: both joins are steps (= a click). Blend the neighbouring blocks played backwards (both joins continuous). And before making visible light work cheaper, look for work nobody sees in the same frames: the look-ahead ring cost more in the fade-in than the visible rest.
+- (2026-11-30) A smaller look-ahead ring budget (LANDSTALKER_GL5_RINGMS 2.5 / 1.5 instead of 5) does not reduce walking stutter at 200 MHz (2 runs each) and leaves visible blocks missing at first: the work only moves (same result as the visible-block budget of 2026-11-29). Do not try again without less work per block. And sample pp_dpm_sclk in every stutter measurement.
