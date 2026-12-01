@@ -635,6 +635,7 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
     env["SDL2_CFLAGS"], env["SDL2_LIBS"] = sdl_flags()
     env.setdefault("ZIG_GLOBAL_CACHE_DIR", os.path.join(DATA, "zigcache"))
     env.setdefault("LANDSTALKER_BUILD_CACHE", os.path.join(DATA, "cache"))
+    env.setdefault("LANDSTALKER_BUILD_CACHE_MB", "1000")   # players: 1 GB (one build's objects are about 350 MB; the Deck's test builds keep 3 GB); zig cache and light shapes: zigbuild.py run()
     ui.progress(60, "Compiling ...")
     cmd = [sys.executable, os.path.join(work, "tools", "zigbuild.py"), "--cc", cc, "--out", os.path.join(work, "out")] + (["--no-game", "--smoke"] if test else [])
     log.write("\n$ %s\n" % " ".join(cmd))

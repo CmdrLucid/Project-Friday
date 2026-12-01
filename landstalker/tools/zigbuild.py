@@ -28,6 +28,89 @@ DEFS = ["-DHAVE_NO_SPRITE_LIMIT", "-DLSB_FIRST", "-DUSE_32BPP_RENDERING"]
 INC_SUB = ["", "m68k", "z80", "sound", "cart_hw", "cart_hw/svp", "cd_hw", "input_hw", "ntsc", "sound/minimp3"]
 
 
+# CACHE LIMITS (user 2026-12-01: 36 GB of zig cache on the Deck, players must not get that either; nothing here touches the game, saves or mods).
+# zig never cleans its global cache and one compile of vdp_render.c leaves 300 MB in it.  Its index (h/) refers to the stored files (o/), so single
+# files are never removed: above the limit the WHOLE folder is emptied after the build (our own object cache keeps the next build fast).
+def prune_files(files, limit):
+    """remove the files used longest ago (mtime) until the rest fits into `limit` bytes"""
+    fs = []
+    for f in files:
+        try:
+            st = os.stat(f); fs.append((st.st_mtime, st.st_size, f))
+        except OSError:
+            pass
+    tot = sum(f[1] for f in fs)
+    for mt, sz, f in sorted(fs):
+        if tot <= limit:
+            break
+        try:
+            os.remove(f); tot -= sz
+        except OSError:
+            pass
+    return tot
+
+
+def zig_cache_use(zc):
+    """mark the zig cache as in use by this build -> the mark file (next to the cache), None if that is not possible"""
+    mark = "%s.use-%d" % (zc, os.getpid())
+    try:
+        os.makedirs(os.path.dirname(zc), exist_ok=True)
+        open(mark, "w").close()
+        return mark
+    except OSError:
+        return None
+
+
+def zig_cache_limit(zc, mark, limit):
+    """empty the zig cache when it is larger than `limit` bytes.  Only a real folder named zigcache, and never while another build uses it (its
+    mark file; one older than 6 hours is left over from an interrupted build)."""
+    import time
+    if not mark or os.path.basename(zc) != "zigcache" or os.path.islink(zc) or not os.path.isdir(zc):
+        return False
+    for m in glob.glob(glob.escape(zc) + ".use-*"):
+        if m == mark:
+            continue
+        try:
+            if time.time() - os.path.getmtime(m) < 6 * 3600:
+                return False
+            os.remove(m)
+        except OSError:
+            return False
+    tot = 0
+    for dp, dn, fn in os.walk(zc):
+        for f in fn:
+            try:
+                tot += os.lstat(os.path.join(dp, f)).st_size
+            except OSError:
+                pass
+    if tot <= limit:
+        return False
+    shutil.rmtree(zc, ignore_errors=True)
+    print("zigbuild: zig cache emptied (%.1f GB, limit %.1f GB): %s" % (tot / 1e9, limit / 1e9, zc), flush=True)
+    return True
+
+
+def run():
+    # without this zig uses ~/.cache/zig, which nothing limits (3 GB from test builds)
+    zc = os.path.abspath(os.environ.setdefault("ZIG_GLOBAL_CACHE_DIR", os.path.join(os.path.expanduser("~"), ".cache", "project-friday-build", "zigcache")))
+    mark = zig_cache_use(zc)
+    try:
+        return main()
+    finally:
+        try:
+            cdir = os.environ.get("LANDSTALKER_BUILD_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "project-friday-build", "cache")
+            if cdir != "off":   # light shapes of patch_lights.py (_mcache): a full set is about 540 MB
+                prune_files(glob.glob(os.path.join(glob.escape(cdir), "lightmesh", "*.pickle")), int(os.environ.get("LANDSTALKER_MESH_CACHE_MB", "1000")) << 20)   # limit of the light shape cache in MB (default 1000)
+            zig_cache_limit(zc, mark, int(os.environ.get("LANDSTALKER_ZIG_CACHE_MB", "1000")) << 20)   # zig's own cache is emptied after a build above this size in MB (default 1000)
+        except Exception as e:
+            print("zigbuild: cache limit skipped (%s)" % e, flush=True)
+        if mark:
+            try:
+                os.remove(mark)
+            except OSError:
+                pass
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cc", default=os.environ.get("CC") or ("zig cc" if shutil.which("zig") else "cc"))
@@ -180,11 +263,7 @@ def main():
         print("zigbuild: %d of %d compiles taken from the build cache %s" % (hits[0], total, ocache), flush=True)
         try:   # prune, oldest (last use) first
             lim = int(os.environ.get("LANDSTALKER_BUILD_CACHE_MB", "3000")) << 20
-            fs = [(os.path.getmtime(f), os.path.getsize(f), f) for f in glob.glob(os.path.join(ocache, "*", "*.o"))]
-            tot = sum(f[1] for f in fs)
-            for mt, sz, f in sorted(fs):
-                if tot <= lim: break
-                os.remove(f); tot -= sz
+            prune_files(glob.glob(os.path.join(glob.escape(ocache), "*", "*.o")), lim)
         except Exception:
             pass
     if errors:
@@ -210,4 +289,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())

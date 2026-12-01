@@ -115,7 +115,10 @@ def _mcache(fn, path, post=None):
     key = hashlib.sha1(src.encode() + b"\0" + open(path, "rb").read()).hexdigest()
     f = os.path.join(d, "lightmesh", fn.__name__ + "-" + key + ".pickle")
     try:
-        with open(f, "rb") as fh: return pickle.load(fh)
+        with open(f, "rb") as fh: r = pickle.load(fh)
+        try: os.utime(f)   # last use: tools/zigbuild.py removes the shapes used longest ago
+        except OSError: pass
+        return r
     except Exception:
         pass
     r = calc()
