@@ -147,6 +147,8 @@ def main():
         if not os.path.isfile(os.path.join(lic, need)):
             sys.exit("licence file missing in the package: " + need)
 
+    copy(os.path.join(HERE, "recomplauncher.json"), os.path.join(app, "recomplauncher.json"))   # GitHub #29: RecompLauncher reads it at the AppDir root
+
     # AppRun, desktop file, icon
     run = os.path.join(app, "AppRun")
     open(run, "w").write("""#!/bin/sh

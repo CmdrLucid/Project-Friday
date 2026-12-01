@@ -60,6 +60,7 @@ def main():
     # launcher + build inputs (no ROM, nothing generated)
     for f in ("firstrun.py", "build.sh", "recomp.json"):
         copy(os.path.join(ROOT, f), os.path.join(pkg, f))
+    copy(os.path.join(HERE, "recomplauncher.json"), os.path.join(pkg, "recomplauncher.json"))   # GitHub #29: next to Project-Friday.exe
     copy(os.path.join(ROOT, "src", "main.c"), os.path.join(pkg, "src", "main.c"))
     copy(os.path.join(ROOT, "docs", "symbols.json"), os.path.join(pkg, "docs", "symbols.json"))
     copy(os.path.join(ROOT, "docs", "ENTITIES.md"), os.path.join(pkg, "docs", "ENTITIES.md"))   # read by tools/patch_shadow.py (entity names -> figure table); missing = the first start fails (found by the AppImage first-run test 2026-10-25)

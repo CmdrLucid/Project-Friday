@@ -290,3 +290,4 @@
 - L2294: Session 2026-12-01 noon: LK_RAYCORNER v2 (HANDOFF 0a579)
 - L2298: Session 2026-12-01 afternoon: hut of room 489 (HANDOFF 0a580)
 - L2301: Session 2026-12-01 evening: hut corner of room 489 (HANDOFF 0a581)
+- L2305: Session 2026-12-01 night: RecompLauncher (GitHub #29) and the package faults of the world map (HANDOFF 0a582)

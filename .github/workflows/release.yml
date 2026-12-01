@@ -37,7 +37,7 @@ jobs:
           import zipfile
           z = zipfile.ZipFile("landstalker/dist/Project-Friday-windows-x64.zip")
           n = set(z.namelist())
-          need = ["Project-Friday/Project-Friday.exe", "Project-Friday/firstrun.py", "Project-Friday/python/python.exe",
+          need = ["Project-Friday/Project-Friday.exe", "Project-Friday/recomplauncher.json", "Project-Friday/firstrun.py", "Project-Friday/python/python.exe",
                   "Project-Friday/vendor/zig/zig.exe", "Project-Friday/vendor/sdl2/bin/SDL2.dll", "Project-Friday/licenses/NOTICE.txt",
                   "Project-Friday/licenses/Genesis-Plus-GX-LICENSE.txt", "Project-Friday/vendor/genrecomp/CMakeLists.txt"]
           missing = [x for x in need if x not in n]
@@ -50,6 +50,19 @@ jobs:
         run: |
           chmod +x landstalker/dist/Project-Friday-x86_64.AppImage
           landstalker/dist/Project-Friday-x86_64.AppImage --appimage-extract-and-run --selftest
+          # GitHub #29: RecompLauncher reads this file at the root of the AppImage
+          (cd "$(mktemp -d)" && "$GITHUB_WORKSPACE/landstalker/dist/Project-Friday-x86_64.AppImage" --appimage-extract recomplauncher.json > /dev/null && python3 -m json.tool squashfs-root/recomplauncher.json > /dev/null && echo "recomplauncher.json ok")
+
+      # every patch step that needs no ROM + the compile of genrecomp, run from the finished package in its own work folder with an empty HOME: stops
+      # the release when the package or firstrun.py lacks a file (2026-12-01, tools/worldmap). Steps that need the ROM are NOT covered:
+      # packaging/test_appimage.sh on the Deck before every tag (HANDOFF section 3c)
+      - name: Build self-test of the AppImage (no ROM needed)
+        run: |
+          export HOME="$(mktemp -d)" LANDSTALKER_DATA="$RUNNER_TEMP/pf-data"
+          if ! landstalker/dist/Project-Friday-x86_64.AppImage --appimage-extract-and-run --selftest-build; then
+            tail -n 40 "$LANDSTALKER_DATA/selftest-build/build.log" || true
+            exit 1
+          fi
 
       # the SHA-256 values go into the release notes only (separate .sha256 assets were downloaded by mistake instead of the game, user 2026-10-30)
       - name: Checksum and release notes
