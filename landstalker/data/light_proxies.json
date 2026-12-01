@@ -22592,6 +22592,173 @@
           8
         ],
         "why": "room 489 PHANTOM WATER hidden behind the cliff / forest at the water level (GitHub #21, 2026-11-30): the cell's top at its painted height lies on drawn water, so it is no cliff / tree; it cast angular shadows on the sea (seen 11:00 .. 15:00)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          9,
+          9,
+          32,
+          11,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          12,
+          32,
+          12,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          9,
+          13,
+          9,
+          29,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          13,
+          32,
+          13,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          10,
+          14,
+          10,
+          30,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          13,
+          14,
+          32,
+          15,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          7,
+          15,
+          8,
+          28,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          11,
+          15,
+          12,
+          15,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          15,
+          16,
+          32,
+          16,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          18,
+          17,
+          32,
+          19,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          25,
+          20,
+          32,
+          20,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          29,
+          21,
+          32,
+          21,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          30,
+          22,
+          32,
+          22,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          33,
+          23,
+          33,
+          23,
+          0
+        ],
+        "why": "room 489 SEA AT 0 (2026-11-30, GitHub #21): foam line and rock foot drawn at z 0..1, level test best at 0 (net +2704 against 8); incl. 15 empty edge cells, 3 water cells in the mesh rectangle (the clean-up keeps cells up to 8 above the floor: (17, 16) stayed an 8 unit step = a short vertical line at U 1216) and 64 hidden 96 blocks beside / behind the cliff (13 + 51, no drawn pixel reads them)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          11,
+          16,
+          17,
+          33
+        ],
+        "file": "proxies/cliff_489_lean.obj",
+        "surface": true,
+        "floor": 0,
+        "why": "room 489 LEANING CLIFF behind the boatman's hut (2026-11-30, GitHub #21): foot x 17.9 (foam line), 1 cell back per 28 units, top 167, the right end follows the drawn steps 0.75 px behind the drawn edge (user's idea: water and shadow run on under the rim, no bright seam); replaces the vertical 96 box (straight shadow edge at U 1200) and the flat plateau behind it: remake/recipes/proxy_cliff_489.py"
       }
     ],
     "441": [

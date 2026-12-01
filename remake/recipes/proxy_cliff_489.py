@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LIGHT SHAPE: the big LEANING cliff of room 489 (behind the boatman's hut), 2026-11-30 (GitHub #21: straight vertical shadow edge on the sea at U 1200).
-STATUS 2026-11-30 (session end): NOT in the game data.  The user liked the leaning shape; a first test program (straight right end, build/lk_489) was compared on pictures;
-this version (drawn steps, INSET, foot x 17.9) is only computed, its test build is the next step (HANDOFF 0a576).
+STATUS 2026-12-01: in the game data (landstalker/data/proxies/cliff_489_lean.obj, mesh cells 11..17 x 16..33, floor 0) with the sea at 0, user OK, not played (HANDOFF 0a578).
+The filled water cells (15..17, 16) inside the rectangle need their own water op (one stayed as an 8 unit step in the test programs).
 
 Problem: the light has a vertical box (collision x 16..17, y 17..32, 96 high) and behind it a flat plateau at 96 (void cells): most of the drawn rock is read as a FLOOR,
 the box's corner (18, 17) stands in front of drawn sea (the drawn rock leans back there).
