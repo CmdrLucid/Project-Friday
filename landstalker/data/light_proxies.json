@@ -22759,6 +22759,16 @@
         "surface": true,
         "floor": 0,
         "why": "room 489 LEANING CLIFF behind the boatman's hut (2026-11-30, GitHub #21): foot x 17.9 (foam line), 1 cell back per 28 units, top 167, the right end follows the drawn steps 0.75 px behind the drawn edge (user's idea: water and shadow run on under the rim, no bright seam); replaces the vertical 96 box (straight shadow edge at U 1200) and the flat plateau behind it: remake/recipes/proxy_cliff_489.py"
+      },
+      {
+        "op": "plantcells",
+        "cells": [
+          22,
+          21,
+          22,
+          21
+        ],
+        "why": "room 489: the pine right behind the boatman's hut has its plant model; the game's 48 high block of the same pine stood beside it as well and covered 80 drawn water pixels (vertical light edge at U 1216). (21, 21) stays: lowered, the hut's roof corner would be read as water (2026-12-01)"
       }
     ],
     "441": [
