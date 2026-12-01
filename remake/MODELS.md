@@ -357,7 +357,7 @@ FINAL = with material, approved by the user.
 
 ## Log hut of room 489  (`remake/recipes/proxy_house_489.py` -> `landstalker/data/proxies/house_489.obj`; room 489, 2026-11-24)
 - The room 468 hut MIRRORED x <-> y (door / shutter on the E wall, round window S); collision x 18..22 y 22..26, 64 on ground 16, door cell (22,25). Silhouette 96 % on the drawing; GPU: soft roof, lightedges 0.
-- 2026-12-01: the block of the pine beside it (22, 21) now belongs to the plant model (data op plantcells). OPEN: at the hut's lower corner beside the trunk the light shape is probably a little narrower than the drawing (small dark spot in the sword light, HANDOFF 0a580).
+- 2026-12-01: the block of the pine beside it (22, 21) now belongs to the plant model (data op plantcells). MEASURED: the light shape is 7 px (left) / 5 px (right) narrower than the drawing, the eave corners are too round; same in 468 (mirrored). A wider shape was tried and not taken (HANDOFF 0a581, user stopped it); the small dark spot in the sword light at the lower corner stays open.
 
 ## Mercator docks: room 643  (2026-11-24)
 - 643 = the docks while the Sunstone is not yet in the Ryuma lighthouse (user) = the same map as 641 / 642 / 644 but it had NO models and no plants: all 641 ops (crates, crate shed, stone buildings, hut on stilts, mooring posts, plantcells, removes) copied, they use the 641 OBJ files (identical to 642 / 644's); the 30 plants of 641 copied in data/plants.json (the template match would miss them in the dark palette). GPU: the crate shed is shaded like in 641, lightedges 0.

@@ -289,3 +289,4 @@
 - L2290: Session 2026-12-01: room 489 (HANDOFF 0a578)
 - L2294: Session 2026-12-01 noon: LK_RAYCORNER v2 (HANDOFF 0a579)
 - L2298: Session 2026-12-01 afternoon: hut of room 489 (HANDOFF 0a580)
+- L2301: Session 2026-12-01 evening: hut corner of room 489 (HANDOFF 0a581)
