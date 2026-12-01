@@ -1,0 +1,93 @@
+# Achievements: idea, only checked, NOT started
+
+## DIRECTION (user 2026-12-01, after the first check)
+"RetroAchievements wird mir so kompliziert, da sehe ich jetzt eher unsere eigenen im Spiel, aber trotzdem sollten wir uns die von RecompLauncher vielleicht noch ansehen."
+-> **Our own achievements in the game first; the same events can also go to RecompLauncher (Recomp Achievements).** RetroAchievements stays below as a note only.
+
+### The heart challenge: finish the game with the starting hearts
+- **Nigel starts with 4 hearts** (user's guess confirmed in the reference code: ClearGameData sets Player_CurrentHealth and Player_MaxHealth to `$03FF`; the HUD shows (value + $100) >> 8 = 4).
+- The maximum only grows through AddToMaxHealth (`+$0100` = one heart per Life Stock); the reference code calls it in two places: GetItem (shops, gifts from scripts) and
+  CheckOpenChest. No code that lowers it was found (the search covered AddToMaxHealth and direct constant writes, not every possible write).
+- So the rule can be simple: **Player_MaxHealth is still `$03FF` when the ending starts.** If that search holds, no mark per save is needed for the HEARTS (the maximum never shrinks). The
+  difficulty lock still needs its mark, see below.
+- Still to check: is any Life Stock forced (a gift in a script or a chest that must be opened)? Healing (EkeEke, church, inn) does not change the maximum;
+  whether healing is allowed is the user's choice (default: allowed, the challenge is about the number of hearts).
+
+### Own achievements in the game
+A list of events in our own code (story item, boss, ending, heart challenge, ...), kept with the save slot or for the whole profile (decide), a short message, a page in the menu,
+texts in all languages. The difficulty lock is checked before an event counts. Offline, no account, everything switchable.
+
+### The message when one is earned (user 2026-12-01: "wie das zum Beispiel bei Xbox Achievements üblich war. Kleiner Soundeffekt vielleicht auch dazu")
+- The kind of message everybody knows, but **our own look and our own sound** (nothing copied from Xbox / Steam: neither form, logo nor sound): a panel in the style of the Modern HUD with an own icon,
+  "Achievement unlocked" + its name. It slides in, stays about 4 seconds, slides out. Place: bottom centre (the Modern HUD uses top left / right and bottom right); higher up while a text box is open.
+- Several at once: one after the other (queue). During room fades, the Start menu, cutscenes and the ending: wait for a free moment; nothing may be lost when the game is closed
+  (the unlock is saved at once, the message can come at the next start). The game never pauses for it.
+- Drawn on top like the HUD and marked as HUD for the sprint shift (exact pixels, LK_SSHUD v2 idea: no seam), not lit, sharp, all languages, long names tested. `lk_osd_say` is only a text line: a new drawing is needed.
+- Sound: short (about 1 second), own recording / synthesis, mixed with the final output (not through the game's sound driver: that would change its state), Effects volume. Rows in the options:
+  messages On / Off, sound On / Off. With RecompLauncher running avoid TWO messages (it shows its own): decide which one shows.
+- First step: 2 or 3 pictures (mock-ups) and a few sounds for the user to choose, before any code.
+
+### Recomp Achievements (https://github.com/elripalda/RecompAchievements; README, adding-it.md, parts of SPEC.md and the LICENSE read on 2026-12-01)
+- Alpha with testers. A small C99 library (plus cJSON and rcheevos) sends messages to RecompLauncher through a local pipe; the launcher does the rest (message, saving,
+  account, leaderboards). Started without RecompLauncher it does nothing, so our own list must work on its own.
+- Three kinds: native (Xbox 360), memory rules, and **events from our own code (`rl_ach_event("name")`)**. SPEC.md's console list has NO Mega Drive / Genesis, so memory rules do not seem to
+  fit today. Events do: our code decides when an event is sent, so **the difficulty lock and the heart rule work exactly as we want** (locked save = event not sent).
+  Ask them which `console` value a Mega Drive events list needs.
+- The list is a JSON file they host and check; we send our recomp and the list to them. `"bonus": true` = points, but not needed for Beaten / Mastered: fits the heart challenge.
+- Ranked / Casual: call `rl_ach_save_loaded()` after every load and `rl_ach_casual("save_state")` after a quick load (both also in the own list if we want the same rule).
+  `voids` in a list only names boot profile settings; our options are not covered by it, use `rl_ach_casual` where needed. Decide about sprint, Auto Key Doors, ...
+- Licence: their own one (NOT a standard open source licence). Games may use and ship it free of charge, keeping the licence / notices (also rcheevos and cJSON, MIT).
+  Launchers need their written permission. Before adding it: read SPEC.md and the code completely, check the licence together with ours, check the Windows build (zig).
+
+### Suggested order
+1. The user picks a first list (about 10 to 15, with the heart challenge). 2. Measure the events and the Life Stock question. 3. Own achievements with the difficulty
+lock, off / on in the options. 4. Ask RecompLauncher's developer about a Mega Drive list, then an optional test build that also sends the events. Nothing is built before the user says so.
+
+---
+# Earlier note the same day: RetroAchievements (not followed for now)
+
+Date 2026-12-01, dev bba3763. User: "prüfen, ob wir RetroAchievements einbinden können ... Achievements wie 'mit 3 / 4 Herzen durchspielen' sollen nicht
+freigeschaltet werden können, wenn die Difficulty vereinfacht wird (Damage Taken oder Enemy HP heruntergesetzt) ... nur mal prüfen und als Idee".
+Nothing is built, no account was made, nobody was contacted.
+
+## What was found
+- **Library:** rcheevos (MIT licence, v12.5.0 of 2026-09-14), part `rc_client`. It checks the achievements on the console's memory. We provide: reading memory,
+  HTTPS requests, login, the messages and the list in the game. (https://github.com/RetroAchievements/rcheevos/wiki/rc_client-integration)
+- **Our side fits:** the game keeps the original 68000 work RAM at its original addresses (Player_CurrentHealth $FF543E, Player_MaxHealth $FF547E), so the
+  existing conditions can in principle be read unchanged. NOT tested; byte order and game identification (hash of the player's own ROM) must be checked first.
+- **A Landstalker set exists** (game 561; story achievements, "Speedstalker" = under 3 hours). Comments there name the US ROM; the German ROM is reported as
+  not working. Europe was not checked. The site refuses automated access (403, not worked around): this is from search results, the full list and
+  whether it has a heart challenge are not known. The user should look at https://retroachievements.org/game/561.
+- **No rule for recompiled games was found.** Ask RetroAchievements BEFORE any work (the user writes; Claude can draft the text).
+- **Hardcore** needs their approval (https://docs.retroachievements.org/general/hardcore-compliance-requirements.html), among others:
+  - publicly available for at least 6 months (our first public release is v0.3.0 of 2026-10-15, so about mid April 2027 at the earliest),
+  - an own, honest user agent; an unknown client's hardcore unlocks are counted as softcore ("Casual" in the newer pages),
+  - loading save states always blocked (our Quick Save / Load; creating one is allowed), cheats, rewind, slow motion and memory editors off, recorded input playback
+    forbidden (our GENRECOMP_INPUTSCRIPT replays, LANDSTALKER_WARP / GOTO and other test aids: off, also as environment variables),
+  - casual -> hardcore only with a full reset, the mode must be visible,
+  - offline unlocks queued securely, a list of the achievements in the game, Rich Presence and leaderboards, a privacy policy and the licences. With any commercialisation, shipping
+    non-commercial cores (our Genesis Plus GX parts) needs written permission from the rights holders.
+- Fast forward is allowed according to the search results of their player rules. Ask them about Sprint, Auto Key Doors, Buy Quantity, Fix Ride Objects, No Sprite Limit, game
+  fixes, texts / mods and the difficulty options: these change the game, only they can decide that.
+
+## The user's difficulty rule
+- Damage Taken and Enemy HP are OUR settings, not in the game's memory: a set on their site cannot see them. The lock must be in our program.
+- **Easier** = Damage Taken below 100 % or Enemy HP below 100 % (patch_difficulty.py). 100 % or harder is fine.
+- A check at the moment of the unlock is NOT enough: somebody could play on 25 % and switch back before the last boss. So **each save slot needs a permanent
+  mark "played with easier settings"**, set as soon as gameplay runs with them, kept until New Game. It must be stored with the save, also with save states, copied slots and
+  backups / cloud saves (otherwise an old save could remove it). A save without any record (played before this feature or in another emulator) counts as unknown = no run achievements.
+  Files on the player's computer can be edited: this is a fair play rule, not protection against cheating.
+- Two possible rules: (1) strict and simple: a marked save unlocks nothing; (2) only run achievements (hearts, finishing the game) are locked. (2) needs a way to
+  block single achievements of their set in `rc_client`; not found yet, and they must agree. Own achievements can do (2) easily.
+- If the settings are lowered while RetroAchievements is on: ask first ("no achievements for this save from now on"), never silently.
+
+## The heart achievements (RetroAchievements side; the rule itself is in DIRECTION above)
+- **We cannot simply add achievements to their set.** A RetroAchievements developer has to make them under their rules; we can only suggest them.
+
+## Ways (recommended order)
+1. **Ask RetroAchievements** whether a recompiled game may connect at all, in casual mode first, and how they see the difficulty rule and our options. No code before the answer.
+2. If yes: **prototype in casual mode only**, off by default, with the strict lock. Compare the memory conditions with an emulator on the same save.
+3. **Hardcore** later, with their approval and everything above.
+4. **Alternative: our own achievements in the game** (chosen by the user, see DIRECTION above).
+
+Privacy: login and network only after the player turned it on; store the login token, never the password, only in our own folder; nothing is sent while it is off.

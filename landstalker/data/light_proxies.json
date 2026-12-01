@@ -9879,6 +9879,28 @@
           8
         ],
         "why": "room 632 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          17,
+          43,
+          17,
+          8
+        ],
+        "why": "room 632 (user rec_20261201_2043, sword stroke at frame 16762: 'Schatten im Wasser'): blocked collision cells beside the drawbridge (43,17 = 128, 42,18 = 96, 42,19 = 64) over drawn water; the shadow started at the edge of (43,17); moat level 8 like the cells beside them, the chains have their own shape"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          18,
+          42,
+          19,
+          8
+        ],
+        "why": "room 632 (user rec_20261201_2043, sword stroke at frame 16762: 'Schatten im Wasser'): blocked collision cells beside the drawbridge (43,17 = 128, 42,18 = 96, 42,19 = 64) over drawn water; the shadow started at the edge of (43,17); moat level 8 like the cells beside them, the chains have their own shape"
       }
     ],
     "635": [
@@ -9962,6 +9984,7 @@
         ],
         "file": "proxies/wall_638.obj",
         "surface": true,
+        "floor": 48,
         "why": "Mercator fountain court: city wall (height map: blocked height 0) with three round half towers (single height 9 cells) and the north wall; the automatic strip in front of the wall had a hip up to 247; remake/recipes/proxy_wall_638.py, user 2026-11-04 'weiter damit'; v2 2026-11-18 round towers clipped at the collision edge + door niches (user 'C', 'Raum 638 ok')"
       },
       {

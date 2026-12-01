@@ -113,7 +113,7 @@ static void lk_mh_key(int x, int y) {   /* ''' + VER + r''': 10 x 4 key (user pi
   int i, j, i2, j2;
   for (j = -1; j <= 4; j++) for (i = -1; i <= 10; i++) { int me = i >= 0 && j >= 0 && i < 10 && j < 4 && g[j][i] != '.', n = 0;
     if (me) continue; for (j2 = -1; j2 <= 1; j2++) for (i2 = -1; i2 <= 1; i2++) { int xx = i + i2, yy = j + j2; if (xx >= 0 && yy >= 0 && xx < 10 && yy < 4 && g[yy][xx] != '.') n = 1; }
-    if (n) lk_mh_put(x + i, y + j, 0x0A0814u, 190); }
+    if (n) lk_mh_put(x + i, y + j, 0x0A0814u, 255); }   /* LK_MHSOLID v1 */
   for (j = 0; j < 4; j++) for (i = 0; i < 10; i++) { char c = g[j][i]; if (c == '.') continue;
     lk_mh_put(x + i, y + j, c == 'L' ? 0xF4F4FAu : c == 'D' ? 0x6E6E7Au : 0xB4B4BEu, 255); }   /* v2: silver grey like the key item (user 2026-11-29) */
 }

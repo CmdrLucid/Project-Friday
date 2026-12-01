@@ -1,0 +1,137 @@
+# Plan: the Mod Workshop inside the game
+
+Date 2026-12-01, dev bba3763. **Status: PLAN + mock-ups only, nothing is built.** This file is the only place for the workshop's plan (user 2026-12-01: "ein eigener großer Plan ... nicht vermischt").
+Related: `MODDING.md` = how mods and the HTML page work today; `../../MOD_WORKSHOP.md` = guide for players; `MUSIC_MOD_IDEAS.md` = how the game would play own songs
+(decoders, loops, short pieces); `ACHIEVEMENTS_IDEAS.md` = another topic.
+
+**Contents:** 1 Goal | 2 Decisions | 3 Pages | 4 Display and fonts | 5 Input | 6 Files, import, safety | 7 'Apply' without a restart | 8 Steps with tests | 9 Open questions | 10 Ways not taken
+
+## 1. Goal
+One place in the game for all mods: music, texts, character names, switching mods on and off, import. It replaces the HTML page (`Mod Workshop.html`) once it can do everything.
+
+**Why:** a web page may not look into folders, Firefox cannot save into them, the Deck's Flatpak browsers read only the opened file, and the page (2.6 MB with its data) is only rewritten at a game start. Songs
+(file list, listening, assigning) would make this worse. In the game there is no browser, no second program and no extra download; the player's ROM and its fonts are there already.
+
+## 2. Decisions (all by the user, 2026-12-01)
+| Topic | Decision |
+|---|---|
+| Place | In the game, as an own item under Options. **Everything in ONE place** (no split 'music in the game, texts in the HTML page'); a keyboard is fine for texts, the HTML page needs one too |
+| Display | Own page over the **whole window in high resolution**, without the bar of the Start menu (Items / Equip / Options), in the **look of the options menu** |
+| Letter size | **2x** (3x perhaps as an option later) |
+| Fonts | the ones the game already uses; 8x8 is too small for texts; a free replacement for Japanese is needed |
+| Songs | copied into the mod folder with any names, then **assigned to a piece in the workshop** |
+| Texts | active **without a restart** |
+| Mock-ups v1 | "Das sieht gut aus" |
+| HTML page | stays until the workshop can do everything and the user has tested it |
+| Godot / separate program | parked, see 10 |
+| No local server, nothing outside the Project-Friday folder | older rules, still valid |
+
+## 3. Pages
+Opened by Options > Mods while the game is paused. Own tabs of the workshop on top (L1 / R1), the buttons in the bottom line.
+
+**Mock-ups v1:** `~/Project-Friday-Test/Mockups/mod_menue/` (`entwurf.py`, 6 pictures of 1280 x 800, `alle_entwuerfe.png`). Local only: they use the letters of the user's ROM, **never put them into git**.
+Song names, numbers and messages are examples. The German names of the pieces and their kinds (loop / short / scene) are guesses. The size of the on-screen keyboard is not known.
+
+- **Music:** left the pieces (name, kind, 'Original' or the song), right the song, volume, preview with position, loop, number of songs found. Reads `Mods/music/` each time it opens; a missing or broken file is
+  shown in red and the original plays. One song may be used for several pieces. A change applies at once. During the preview the game's sound stays paused and only the song plays (the
+  world map pauses ALL sound: do it differently here). The reference disassembly has 40 `SND_Music...` names with their numbers (Town 1, Dungeon 2, Cave 3, ... Boss `$2F`).
+- **Texts:** left the list with search and filters (all / my changes / not translated / refused), right original, current text and the own text, below it the letters the game cannot show and
+  **the text box as in the game with its real line breaks** (the HTML page does not have this). Size of the job: about 2100 dialogue texts, 140 names and 290 menu texts per language, up to about 210 characters. The other
+  blocks of today's page belong to it: menu texts, map areas, items in dialogue, Friday hints.
+- **Names:** current and own name per language, shown in a dialogue box (only with Names = Localized, as today).
+- **Mods:** On / Off per kind and language, all mods On / Off, import, where the own files are. Later kinds of mods get their own pages.
+- All of the workshop's own words must exist in every language (uikeys, language sweeps).
+
+## 4. Display and fonts
+- **Feasible:** the world map (patch_worldmap.py / patch_roommap.py) is already drawn at the size of the window over the paused game (`SDL_GetRendererOutputSize`, its own input loop, drawn again only when something changes).
+  Build the workshop the same way. Nothing in the game's state may change: without changes made in the workshop the game stays bit exact.
+- **Room** on 1280 x 800 (whole screen, without margins and fields): 2x = about 28 lines of 98 letters (2700), 3x = about 19 lines of 65 letters (1200), the options page today 36 x 17 = 612.
+  Only whole-number sizes (sharp); a larger window shows more lines; smaller windows need a smallest size and a layout that still fits.
+- **From the player's ROM, read while the game runs, never shipped and never in git:** dialogue font (MainFontPtr `$022E84`, cell 16 x 15 = 30 bytes, capitals 11 px high, most letters 6 px wide), menu font 8x8
+  (MenuFont `$00DC76`) for headings and short labels, golden frame (MenuCursor2BPP, tiles `$A8..$B7`), colours. Accented Latin letters are built from ROM letters + our own accents
+  (langbuild.py make_glyphs). Japanese letters come from the player's Japanese ROM.
+- **Everything the ROM lacks: ONE free font, Galmuri 11** (SIL OFL 1.1, github.com/quiple/galmuri), for all languages and file names, **whatever language the game runs in**. Language files are not enough: Korean
+  holds only the syllables its texts use, Cyrillic comes only with its language. Galmuri 11 is already our dialogue font for Russian, Ukrainian and Korean and has the game font's letter height.
+  - Character table of Galmuri11.ttf checked (5.4 MB, 20965 characters): all letters tested for English, German, French, Spanish, Italian, Russian and Ukrainian, all 11172 Korean syllables, Hiragana, Katakana,
+    6355 Kanji (JIS levels 1 + 2), the 130 Japanese characters of our menu texts and ↖ ↗ ↘ ↙. As a plain bitmap table (12 rows x 2 bytes per letter) about 0.5 MB; its licence text goes into the packages (lang/OFL-Galmuri.txt).
+    An entry in the table does not prove that the letter is easy to read.
+  - Plan B for Japanese only: **DotGothic16** (SIL OFL 1.1, 16 x 16, 2.1 MB): all these Japanese characters, but not the Ukrainian letters, Korean or the 4 arrows. Public Pixel (CC0, 8x8) at most for small labels,
+    never for long texts. Letters missing everywhere = `?`, the song can still be assigned.
+- Letters the GAME cannot show are marked: the display font of the workshop says nothing about that.
+
+## 5. Input
+- Keyboard and mouse do everything; the controller does everything except typing.
+- The game has no text input yet (no SDL text input found in the patches). New: SDL text input with umlauts and input methods for Korean / Japanese; cursor, selection, undo, copy / paste.
+- **While typing, all game, menu and hot keys are off** (also Esc = quit, fast forward, save states). Recordings and replays must ignore the workshop.
+- Drafts are saved at once, so that a crash loses nothing. Layout codes such as `{Item}` are protected and shown in a readable way (the mock-up shows '(Gegenstand)'); they must never get lost when saving.
+- **Biggest unknown: the Steam Deck's on-screen keyboard**, in Game Mode AND desktop mode: does it open by itself, do all letters arrive, does it cover the text field? So test it early (step 3). The
+  mock-up moves the text field and the preview to the top.
+
+## 6. Files, import, safety
+- Places as today (MODDING.md): `Mods` in the Project-Friday folder, `Project-Friday Mods` next to the AppImage, with RecompLauncher `recompdata/Mods`. **Nothing outside them is searched, read or written.**
+- **Texts and names:** the same files as today (`Mods/lang/<code>.json`), so existing mods keep working; the HTML page can read them too as long as it exists.
+- **Music:** songs in `Mods/music/` with any file names, the choice in `Mods/music/music.json` (piece -> file, volume, loop).
+- **Import:** put somebody's file into `Mods/import`; the workshop lists and checks it and asks before it takes it over. Existing changes are never replaced without asking.
+- **Sharing:** show the folder of the own files. ROM data (fonts, the English original) never goes into a mod, an export or an error report.
+- **Safety:** mod files can be damaged or made on purpose. Only plain file names (no paths, no links that lead out), allowed types only (.json / .ogg / .mp3), limits for size, length and
+  number of files; decode defensively (sanitizer run with broken files). Write to a temporary file first, then rename. The game checks every mod itself.
+- **Local data for the texts page:** the English original from the player's ROM and the current texts, written at the start or read by the game (decide), as modpage.py does for the HTML page;
+  only on the player's computer.
+
+## 7. 'Apply' without a restart
+**Songs:** at once. **Texts and names:** button 'Apply' (START in the mock-up); when leaving with changes the workshop asks.
+
+Why it should work (the language switch is used today, the 'Apply' itself is not tested): Options > Language already loads another language file at once (patch_lang.py lk_lang_step / lk_lg_load). `langbuild.py ROM lang OUT --only CODE`
+on the Deck, while a GPU test ran: **German 1.0 s, Korean 1.9 s**; `de.bin` and `ko.bin` came out identical to the built ones.
+1. Save the mod file (temporary file, then rename).
+2. Start our langbuild for this one language in the background; the page shows 'Applying ...', the game stays paused. Never two builds at once, never after every letter; with a time limit.
+3. It builds into a temporary folder. **Only if it succeeded** are the files swapped in (`<code>.bin` AND the variant `<code>.jpn.bin`, where they exist).
+4. Reload them as the language switch does. If another language than the running one was edited: build it, but do not switch to it.
+5. On any error or timeout nothing changes: the old texts stay and the page names the refused texts (from the report).
+
+- **What must be passed on:** the Python program, tools, language sources, ROM path and Python path (pylib). firstrun.py passes only LANDSTALKER_MODS today; add it there for Linux and Windows (no console window
+  on Windows). **Ask the user before changing `~/Landstalker.sh`.** Started without these values: only save, then 'active at the next start'. The next start must still rebuild whatever is missing.
+- The check rules stay in ONE place (Python, langbuild.py); while typing the page only gives hints.
+- **What a reload may not reach (check each):** a text box that is already open (shown only at its next text), names copied into the game's memory, menu pages already drawn, Japanese (built by
+  jplang.py, not langbuild.py), switching a mod off.
+- **Friday hints need NOT be moved for this** (checked in the code):
+  | Language | Default hints | A hint changed by a mod |
+  |---|---|---|
+  | fr, es, it, ru, uk, ko | in the language file (langbuild.py) | in the language file |
+  | ja | in the language file (jplang.py) | check the way through jplang.py first |
+  | **German** | compiled into the program (patch_friday.py) | **already goes into `de.bin` (block `friday`, id `$E000` + number) and wins over the compiled one** |
+  | English | compiled into the program | not possible today (English is the original) |
+
+  Required test: change a German hint -> Apply -> Select in the game; the same in a second language; mod off -> the default again. **Optional clean-up, not needed for the workshop:** move the German
+  defaults into the language file too; only with a comparison of all 94 hints (text, line breaks, name).
+
+## 8. Steps with tests
+Each step needs the user's OK. Every step is switched off until it is finished, and with it off the game must stay bit exact.
+- [x] **1. Mock-ups** as pictures (2026-12-01; user: "Das sieht gut aus", 2x).
+- [ ] **2. Page that only reads:** full window, real texts. Galmuri 11 in German, Russian, Korean and Japanese at 2x and 3x beside the game font (Japanese also with DotGothic16), on the Deck. Measure: drawing
+      time, memory, size of the packages. Window sizes (also small ones), Widescreen on / off, Full Height, fullscreen, GPU Filters on / off.
+- [ ] **3. Typing test:** keyboard (Linux, later Windows) and the Steam keyboard in both modes; umlauts, Korean / Japanese input, copy / paste, hot keys off. **If this does not work well: stop and think again (10).**
+- [ ] **4. Music:** first measure the pieces and build the player (see MUSIC_MOD_IDEAS.md: one looping piece, off by default; without a song the sound is sample identical), then the Music page with preview.
+      Tests: broken / missing / huge files, volume, loop, room changes, quick load, focus pause.
+- [ ] **5. Texts and names** with 'Apply' (7). Use the test cases of today's page for both (they are partly JavaScript, partly Python: write them down once). Also: no lost changes after a crash, errors while
+      applying keep the old texts, Friday hints (7), every language, old mod files.
+- [ ] **6. Mods On / Off and import.** Tests: damaged and unknown files, existing changes stay, off = the original again.
+- [ ] **7. Release:** all rows in all languages, player guide, licences, `packaging/test_appimage.sh` (HANDOFF 3c) with a mod, a real Windows test, RecompLauncher (`recompdata/Mods`).
+      Switch the HTML page off only when the workshop can do everything, the user has tested it and said so.
+
+## 9. Open questions
+1. Steam on-screen keyboard (step 3, the biggest one).
+2. Is Galmuri 11 readable for Japanese at 2x, or is DotGothic16 needed?
+3. Who provides the English original and the current texts: the start (Python, as today) or the game itself?
+4. Readable names, places and kinds of all pieces (for the Music page); which language are these names in?
+5. Does a reload reach names and menus? Does 'Apply' work on Windows without a console window?
+6. Work / time: a large part of C code (list, search, text field). Estimate it again after steps 2 and 3.
+
+## 10. Ways not taken (nothing was tried)
+- **Music in the game, texts in the HTML page** (Claude's suggestion): two places, rejected by the user.
+- **Music page in the HTML workshop** (first idea): the list of songs could only come into the page at a game start, saving depends on the browser.
+- **A program of its own** (AppImage + exe). The user had chosen **Godot** before the in-game idea: one project for both systems, OGG / MP3 and controllers built in, MIT licence. The exe is an export; the AppImage
+  is not, we would pack it ourselves. Against it: write everything again, more downloads, export the ROM fonts to files first. **Parked: the way back if typing in the game does not work (step 3).**
+  Then also needed: own release steps, package and Windows tests, size measurements, the player chooses the `Mods` folder once, a Windows warning for an unknown exe.
+- Tauri (our page in its own window): WebKitGTK would have to be bundled (RecompLauncher, built that way, has a 94 MB AppImage), another toolchain. A separate SDL2 program: as much work as in the game. Python + Tk: no Tk
+  in our Windows package, not on every Linux system.

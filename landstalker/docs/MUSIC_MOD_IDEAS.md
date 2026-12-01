@@ -1,0 +1,55 @@
+# Replace the music by mods: idea, only checked, NOT started
+
+Date 2026-12-01, dev bba3763. User: "ob wir via Mod Musik ersetzen können ... müsste die Musik gleich lang sein oder dürfte die auch anders lang sein, und könnte das auch
+MP3-Format sein oder muss es OGG sein?" Read in our code, the notes and the reference disassembly only; nothing was built or listened to.
+
+## Short answer
+- **Yes, it looks feasible.** Files in the player's own Mods folder, per music number; no file = the original music.
+- **Length:** music that loops (rooms, towns, dungeons, bosses) may have any length. Short pieces (item found, gold, ...) have a fixed time slot, see below. Music that
+  goes with a scene (intro, ending, cutscenes) may have another length too, but then it no longer fits the pictures.
+- **Formats:** OGG Vorbis recommended (exact loops, small files). MP3 is possible too. Neither is a must.
+
+## How it could work
+1. The 68K sends a music number to the sound driver (mailbox Z80 `$1FFF`, FORMATS 'Sound driver'). Take the number there (verify which numbers are music / effects / fades).
+   Only numbers with a mod file start our own player; the reference has 40 music files + `music_null`, which of them are short pieces must be listed.
+2. **The original driver keeps running**, only its music is silent for that piece (tools/patch_sndsep.py already scales music and effects per channel: music gain 0). The game's timing, its memory
+   and the sound effects stay as they are. Without a mod file nothing changes (proof: LANDSTALKER_WAV sample identical).
+3. The decoded file (converted to the game's output rate, stereo) is mixed with the rest just before `platform_queue_audio`, with our Music volume. Decode on a thread of its own with a buffer, so
+   a slow disk causes no stutter.
+
+## Choosing the songs
+In the Mod Workshop inside the game: **plan in `MOD_WORKSHOP_PLAN.md`** (page 'Music', files, safety). This file is only about playing the songs. Songs lie in `Mods/music/` with any names; `Mods/music/music.json`
+says piece -> file, volume, loop. Missing or broken file = the original plays.
+
+## Why short pieces are different (the important find)
+`RestoreBGM $000852` waits with WaitUntilZ80Ready until Z80 `$1303` is not 0 (= +3 of the first music channel's block, FM 1: 0 = still playing), then it starts the room music (g_BGM) again. So
+**the original piece decides how long the game waits**, even if its sound is muted:
+- file shorter than the original: silence for the rest,
+- file longer: the room music would cut it off; decide between cutting, a short fade-out and playing on before the room music.
+Never make the game wait longer: that changes its timing (replays, speed runs). First version: replace looping music only, keep the short pieces original.
+Not every place that plays a short piece was checked.
+
+## Loops
+- Plain file = repeat from the start. With an intro: a loop start (and end) in samples: the common OGG tags `LOOPSTART` / `LOOPLENGTH`, or a small text / json file beside the music (also for MP3).
+- MP3 encoders add silence at the start and end. It can be removed when the file holds that information (LAME); otherwise a small gap is heard at every repeat. So OGG for loops.
+
+## Decoders (already in the vendored Genesis Plus GX source, NOT compiled into our game today)
+- MP3: minimp3 (CC0). OGG: Tremor (BSD-style, its COPYING goes into the licences). Check their quality and speed first; stb_vorbis (public domain / MIT) is another
+  possible OGG decoder, not checked. Files come from mods, so decode them defensively (limits, errors = original music, sanitizer run).
+
+## Must be decided / checked before building
+- Fade-out, fade-in and stop commands of the driver must also act on our file; the same number again must not restart it, as in the original (`g_SoundCurrentCommand`).
+- DAC drums (the notes only guess how they are counted: music unless a type 2 effect plays): check that no effect goes silent and no drum stays audible with the music muted.
+- Quick save / load: the file's position is not in the save state. Either store it (new state version) or start the piece again after loading.
+- Fast forward, focus pause, the seamless door duck, room changes with the same music (it must play on).
+- Memory and CPU on the Deck: stream, do not decode whole files into memory. Different loudness of the files: optional value per piece.
+- Place: `Mods/music/` in the Project-Friday folder (rule: own folder only), any file names, assigned in the Mod Workshop (MOD_WORKSHOP_PLAN.md). Optional switch in Options > Audio.
+
+## Rights
+We ship no music. Players add their own files. New versions of the original melodies can still be protected, also when they are self-made, so never put them
+(including the user's `Musik/massan_orchester*.ogg`) into the repository or a release. They are good local test files if the user agrees.
+
+## Suggested steps
+1. Measure: list music numbers with the pieces' names, loops or short pieces, fades (LANDSTALKER_SNDTRACE, reference disassembly).
+2. Prototype, off by default: ONE looping piece (Massan) as OGG, then test loop, volume, effects, pause and room changes; without a file: sound identical.
+3. All looping music, loop points, MP3. 4. The page 'Music' (MOD_WORKSHOP_PLAN.md, step 4). 5. Short pieces and scene music.
