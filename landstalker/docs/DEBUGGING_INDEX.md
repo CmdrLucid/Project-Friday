@@ -292,3 +292,4 @@
 - L2301: Session 2026-12-01 evening: hut corner of room 489 (HANDOFF 0a581)
 - L2305: Session 2026-12-01 night: RecompLauncher (GitHub #29) and the package faults of the world map (HANDOFF 0a582)
 - L2309: Session 2026-12-01 late night: build caches limited (HANDOFF 0a583)
+- L2313: Session 2026-12-01: the real RecompLauncher on the Deck (HANDOFF 0a584)
