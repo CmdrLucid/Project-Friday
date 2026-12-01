@@ -40,6 +40,7 @@ chk "Namen im generierten C (Name_XXXXXX)"         "$(grep -l "UpdateSprites_017
 chk "Gameplay: Schatten unter Nigel"                 $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_SHADOW"
 chk "Plattform-Schatten oberhalb des Bildes"         $G/src/func_table.c "LK_SHOFF v1"
 chk "Licht: Eckenloecher im Lichtstrahl"            $G/src/platform_sdl.c "LK_RAYCORNER v1"
+chk "Licht: Ecke gehoert zum rechten Feld (Ufer 489)"   $G/src/platform_sdl.c "LK_RAYCORNER v2"
 chk "Licht: Eckenpruefung beachtet 3D-Formen (Kirche)"   $G/src/platform_sdl.c "LK_RAYCORNERM v1"
 chk "Sprint: Sprites gleiten mit dem Boden (nicht Nigel)"  $G/src/platform_sdl.c "LK_SSGPU v2"
 chk "Licht: Fensterlicht trifft 3D-Wände (Kirche)"    $G/src/platform_sdl.c "LK_DNMODELSH v1"

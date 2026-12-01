@@ -1068,14 +1068,14 @@ vec2 gdec(float U, float V, float zm) {   /* LK_GLROOM v1: the generated room mo
   return vec2(gfc, gz); }
 vec3 viewray(float U, float V, float layA) {   /* lk_lt_ray / lk_lt_rayf: (face, z, robj) of one room picture pixel */
   float D = U - 1184.0, rob = 0.0, cf = 0.0, cz = 0.0, pin = 0.0, ptop = -32768.0, pcx = -999.0, pcy = -999.0;
-  if (uRayF > 0.5) { float zmo = -99999.0;
+  if (uRayF > 0.5) { float zmo = -99999.0, lcf = 0.0, lcz = 0.0, lro = 0.0;
     if (uMdl > 0.5) { float mu = U - uMo.x, mv = V - uMo.y; if (mu >= 0.0 && mv >= 0.0 && mu < uMo.z && mv < uMo.w) { vec4 m = texture2D(mdl, (vec2(mu, mv) + 0.5) / vec2(4096.0, 2048.0)); float e = B(m.r) + 256.0 * B(m.g);
       if (e > 0.5) { gGen = e > 45056.0 ? 1.0 : 0.0; float ob = e < 24576.0 ? 1.0 : 0.0; zmo = (e - (gGen > 0.5 ? 49152.0 : ob > 0.5 ? 16384.0 : 32768.0)) / 8.0; gMB = vec2(B(m.b), B(m.a)); if (ob > 0.5 && layA < 0.5 && uObjB < 0.5) zmo = -99999.0;   /* LK_GLOBJB v1 (user 2026-11-21, docks pine at night: a hard VERTICAL line down a pine = an 8 px tile edge between plane A and plane B tiles): forest plants are also drawn in plane B (LESSONS: back rows / mixed tiles), their model now counts there too; LANDSTALKER_GL5_OBJB=0 = old (layer A only) */ } } }   /* LK_GLOBJ v1: a tree / bush surface only for layer A pixels (the drawn crown) */   /* LK_GLMODEL v1 outdoors: both layers (first try layer A only: walls drawn in layer B then lay under their own model = shadowed by it) */
     vec2 gd = zmo > -99998.0 ? gdec(U, V, zmo) : vec2(-1.0, 0.0); if (gd.x > -0.5 && gd.x < 0.5) zmo = -99999.0;   /* LK_GLROOM v1: the generated ground model outdoors (objects stay the field's: kind 3) */
     float z0 = max(uZtop + 2.0 < uZmax ? uZtop + 2.0 : uZmax, ceil(zmo));
     for (int st = 0; st < 2400; st++) { float z = z0 - float(st); if (z < uZmin) break;
       if (gd.x > 0.5) { if (z <= gd.y) { gMH = 1.0; float hx2 = fdv(2.0 * V + 2.0 * gd.y + D, 8.0), hy2 = fdv(2.0 * V + 2.0 * gd.y - D, 8.0); if (rob == 0.0 && layA > 0.5) { vec4 f0 = FN(hx2, hy2, 0.0); rob = S16(B(f0.b), B(f0.a)); } return vec3(gd.x, gd.y, rob); } }
-      else if (z <= zmo) { vec3 mn = octdec(gMB); gMH = 1.0; return vec3(mfc(mn), floor(zmo + 0.5), rob); }
+      else if (z <= zmo) { if (lcf > 0.0) return vec3(lcf, lcz, lro); vec3 mn = octdec(gMB); gMH = 1.0; return vec3(mfc(mn), floor(zmo + 0.5), rob); }
       float sx = fdv(2.0 * V + 2.0 * z + D, 8.0), sy = fdv(2.0 * V + 2.0 * z - D, 8.0), top = vtAt(sx, sy, layA), inn = top > -32768.0 ? 1.0 : 0.0, fo = 0.0;
       float mo = -99999.0; if (uMdl > 0.5 && sx >= 0.0 && sy >= 0.0 && sx < 296.0 && sy < 296.0) { vec4 f4 = FN(sx, sy, 4.0); if (B(f4.r) > 0.5 && B(f4.r) < 1.5) { mo = S16(B(f4.b), B(f4.a)); top = mo; inn = mo > -32768.0 ? 1.0 : 0.0; } }   /* owned by a hand-made model: the ground below the model (LK_GLROOM v1: generated kinds 2 / 3 stay field columns) */
       if (inn > 0.5) { vec4 f0 = FN(sx, sy, 0.0); fo = S16(B(f0.b), B(f0.a)); }
@@ -1086,14 +1086,16 @@ vec3 viewray(float U, float V, float layA) {   /* lk_lt_ray / lk_lt_rayf: (face,
         if (sx == pcx) return vec3(3.0, z, rob);
         if (sy == pcy) return vec3(2.0, z, rob);
         return vec3(rfocc(pcx, sy, z) > 0.5 && rfocc(sx, pcy, z) < 0.5 ? 3.0 : 2.0, z, rob); } }
-      if (pcx != -999.0 && sx != pcx && sy != pcy && z > top) { float ca = vtAtM(pcx, sy, layA), cb = vtAtM(sx, pcy, layA); if (z <= ca || z <= cb) return vec3(z == max(ca, cb) ? 1.0 : z <= ca && !(z <= cb && cb > ca) ? 3.0 : 2.0, z, rob); }   /* LK_RAYCORNER v1 (user 2026-11-15, room 470 at night: bright 1 px lines along the cliff ridges): a ray stepping DIAGONALLY (both sub columns change) slipped through the corner between the two side columns it passes; a hit there is that column's side (3 = the one across y, 2 = across x) or its top */
+      if (pcx != -999.0 && sx != pcx && sy != pcy && z > top) { float ca = vtAtM(pcx, sy, layA), cb = vtAtM(sx, pcy, layA); if (z <= ca) return vec3(z == max(ca, cb) ? 1.0 : !(z <= cb && cb > ca) ? 3.0 : 2.0, z, rob); if (z <= cb && lcf == 0.0) { lcf = z == cb ? 1.0 : 2.0; lcz = z; lro = rob; } }   /* LK_RAYCORNER v2 (2026-12-01, room 489: 1 px bright strip beside every bank): the pixel column on the corner belongs to the RIGHT column (pcx, sy); a hit only on the LEFT one (sx, pcy) is kept (lcf) and used only if the ray finds no field surface after it, or a 3D shape comes next (pine axes became dark lines); a later hit at a corner takes the side a ray just right of it meets (464) */   /* LK_RAYCORNER v1 (user 2026-11-15, room 470 at night: bright 1 px lines along the cliff ridges): a ray stepping DIAGONALLY (both sub columns change) slipped through the corner between the two side columns it passes; a hit there is that column's side (3 = the one across y, 2 = across x) or its top */
       if (z <= top) { if (fo != 0.0 && layA > 0.5) rob = fo;
         if ((sx == pcx && sy == pcy) || pcx == -999.0 || z == top) return vec3(1.0, z, rob);
         if (sx == pcx) return vec3(3.0, z, rob);
         if (sy == pcy) return vec3(2.0, z, rob);
+        if (lcf > 0.0) return vec3(z <= vtAtM(pcx, sy, layA) ? 3.0 : 2.0, z, rob);
         { float ty = vtAt(pcx, sy, 1.0), tx = vtAt(sx, pcy, 1.0); return vec3(z <= ty && z > tx ? 3.0 : 2.0, z, rob); } }
       if (pcx != -999.0 && pin > 0.5 && inn < 0.5 && z > ptop && cf == 0.0) { float ty = vtAt(pcx, sy, 1.0), tx = vtAt(sx, pcy, 1.0); cz = z; cf = sx == pcx ? 3.0 : sy == pcy ? 2.0 : (ty == -32768.0 && tx > -32768.0 ? 3.0 : 2.0); }
       pcx = sx; pcy = sy; ptop = top; pin = inn; }
+    if (lcf > 0.0) return vec3(lcf, lcz, lro);
     return cf > 0.0 ? vec3(cf, cz, rob) : vec3(0.0, 0.0, rob); }
   if (uIfine > 0.5) { float psx = -999.0, psy = -999.0, pfn = 0.0, zm = -99999.0;   /* v9 lk_lt_rayi */
     if (uMdl > 0.5) { float mu = U - uMo.x, mv = V - uMo.y; if (mu >= 0.0 && mv >= 0.0 && mu < uMo.z && mv < uMo.w) { vec4 m = texture2D(mdl, (vec2(mu, mv) + 0.5) / vec2(4096.0, 2048.0)); float e = B(m.r) + 256.0 * B(m.g);
