@@ -1039,5 +1039,115 @@
   "uk": "Пісень немає: поклади файли .ogg або .mp3 у теку музики.",
   "ko": "노래 없음: .ogg 또는 .mp3 파일을 음악 폴더에 넣으세요.",
   "ja": "きょくがない: .oggか.mp3ファイルをおんがくフォルダへ。"
+ },
+ "YOUR MODS": {
+  "de": "DEINE MODS",
+  "fr": "TES MODS",
+  "es": "TUS MODS",
+  "it": "I TUOI MOD",
+  "ru": "ТВОИ МОДЫ",
+  "uk": "ТВОЇ МОДИ",
+  "ko": "내 모드",
+  "ja": "じぶんのモッド"
+ },
+ "No own mods yet.": {
+  "de": "Noch keine eigenen Mods.",
+  "fr": "Aucun mod pour l'instant.",
+  "es": "Aún no hay mods propios.",
+  "it": "Ancora nessun mod.",
+  "ru": "Своих модов пока нет.",
+  "uk": "Власних модів поки немає.",
+  "ko": "아직 내 모드가 없습니다.",
+  "ja": "まだ じぶんのモッドは ありません。"
+ },
+ "EXPORT": {
+  "de": "EXPORT",
+  "fr": "EXPORT",
+  "es": "EXPORTAR",
+  "it": "ESPORTA",
+  "ru": "ЭКСПОРТ",
+  "uk": "ЕКСПОРТ",
+  "ko": "내보내기",
+  "ja": "エクスポート"
+ },
+ "Packs your texts and your music choice into one ZIP file in the folder export, to pass on. No game data goes into it.": {
+  "de": "Packt deine Texte und deine Musik-Auswahl in eine ZIP-Datei im Ordner export, zum Weitergeben. Keine Spieldaten kommen hinein.",
+  "fr": "Met tes textes et ton choix de musique dans un fichier ZIP du dossier export, à partager. Aucune donnée du jeu.",
+  "es": "Guarda tus textos y tu música elegida en un ZIP en la carpeta export, para compartir. Sin datos del juego.",
+  "it": "Mette i tuoi testi e la tua scelta musicale in un file ZIP nella cartella export, da condividere. Nessun dato del gioco.",
+  "ru": "Упаковывает твои тексты и выбор музыки в ZIP в папке export, чтобы поделиться. Без данных игры.",
+  "uk": "Пакує твої тексти й вибір музики в ZIP у теці export, щоб поділитися. Без даних гри.",
+  "ko": "내 텍스트와 음악 선택을 export 폴더의 ZIP 파일로 묶습니다. 게임 데이터는 들어가지 않습니다.",
+  "ja": "じぶんの テキストと おんがくの せんたくを exportフォルダの ZIPに まとめます。ゲームの データは はいりません。"
+ },
+ "With songs: also your song files (only songs you may pass on).": {
+  "de": "Mit Songs: auch deine Song-Dateien (nur Songs, die du weitergeben darfst).",
+  "fr": "Avec chansons : aussi tes fichiers (seulement ceux que tu peux partager).",
+  "es": "Con canciones: también tus archivos (solo los que puedas compartir).",
+  "it": "Con canzoni: anche i tuoi file (solo quelli che puoi condividere).",
+  "ru": "С песнями: и твои файлы песен (только те, которыми можно делиться).",
+  "uk": "З піснями: і твої файли пісень (лише ті, якими можна ділитися).",
+  "ko": "노래 포함: 내 노래 파일도 (공유해도 되는 것만).",
+  "ja": "きょくも: じぶんの きょくファイルも (わたしてよい ものだけ)。"
+ },
+ "Export": {
+  "de": "Exportieren",
+  "fr": "Exporter",
+  "es": "Exportar",
+  "it": "Esporta",
+  "ru": "Экспорт",
+  "uk": "Експорт",
+  "ko": "내보내기",
+  "ja": "エクスポート"
+ },
+ "With songs": {
+  "de": "Mit Songs",
+  "fr": "Avec chansons",
+  "es": "Con canciones",
+  "it": "Con canzoni",
+  "ru": "С песнями",
+  "uk": "З піснями",
+  "ko": "노래 포함",
+  "ja": "きょくも"
+ },
+ "Exporting ...": {
+  "de": "Wird exportiert ...",
+  "fr": "Export ...",
+  "es": "Exportando ...",
+  "it": "Esportazione ...",
+  "ru": "Экспорт ...",
+  "uk": "Експорт ...",
+  "ko": "내보내는 중 ...",
+  "ja": "エクスポートちゅう ..."
+ },
+ "Exported:": {
+  "de": "Exportiert:",
+  "fr": "Exporté :",
+  "es": "Exportado:",
+  "it": "Esportato:",
+  "ru": "Готово:",
+  "uk": "Готово:",
+  "ko": "내보냄:",
+  "ja": "エクスポートしました:"
+ },
+ "Nothing to export yet (no own texts, no songs).": {
+  "de": "Noch nichts zu exportieren (keine eigenen Texte, keine Songs).",
+  "fr": "Rien à exporter (aucun texte, aucune chanson).",
+  "es": "Nada que exportar (sin textos ni canciones).",
+  "it": "Niente da esportare (nessun testo, nessuna canzone).",
+  "ru": "Пока нечего экспортировать.",
+  "uk": "Поки нічого експортувати.",
+  "ko": "아직 내보낼 것이 없습니다.",
+  "ja": "まだ エクスポートする ものが ありません。"
+ },
+ "Export from the game needs Linux for now.": {
+  "de": "Export aus dem Spiel geht vorerst nur unter Linux.",
+  "fr": "L'export depuis le jeu demande Linux pour l'instant.",
+  "es": "Exportar desde el juego solo funciona en Linux por ahora.",
+  "it": "Per ora l'esportazione dal gioco funziona solo su Linux.",
+  "ru": "Экспорт из игры пока только в Linux.",
+  "uk": "Експорт із гри поки лише в Linux.",
+  "ko": "게임에서 내보내기는 아직 Linux에서만 됩니다.",
+  "ja": "ゲームからの エクスポートは いまは Linuxだけです。"
  }
 }

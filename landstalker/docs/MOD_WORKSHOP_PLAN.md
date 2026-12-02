@@ -149,3 +149,9 @@ Known: the Texts page lists no Japanese (modws.dat has no ja rows: Japanese come
 Japanese ROM font has not (233 letters: kana, the kanji the original uses, digits, NO Latin letters), {Item} / {Number} counts differ from the English, other blocks), report + ja.modded like
 langbuild. modlayer sync rebuilds ja through jplang.py when ja.json changed; the workshop's Apply runs jplang.py for ja; editing: '|' = line (Shift+Enter), only {Item} / {Number} checked.
 TESTS: ja.bin without a mod byte identical; window test in Japanese: Options > Mods > own text for 0012 applied (2.6 s, 0 refused), a text with an emoji refused with its reason.
+
+**Mods page + EXPORT (2026-12-02, user "wie kriegen wir die Datei ggf. retour? die Export-Funktion bräuchte es nach wie vor"):** tools/modexport.py MODS [--songs] -> <mods>/export/
+Project-Friday-Mods-<date>_<time>[-with-songs].zip with README.txt, lang/<code>.json (own texts only; reports, backups, temporary and damaged files left out), music/music.json and, with --songs,
+the song files music.json names (inside <mods>/music only). The workshop's Mods page (tab 4) lists the own texts per language (count, problems) and the replaced music, shows the mods folder,
+A = Export, X = Export with songs (a background job like Apply; Windows: not yet). Window test (own mods folder): exported with songs, the zip holds README, ja.json, music.json, the song.
+NEXT: Import (<mods>/import, check, ask before replacing own changes), Names page, a listening preview on the Music page.
