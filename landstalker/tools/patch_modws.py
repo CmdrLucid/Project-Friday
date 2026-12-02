@@ -99,6 +99,10 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
         if (!closing) { int r = lk_ws_input(ed, cur, kdown); if (r < 0) { closing = 1; tclose = SDL_GetTicks(); } else if (r) redraw = 1; }
         if (closing) { const Uint8 *ks = SDL_GetKeyboardState(NULL); int anyk = 0; for (int i = 4; i < SDL_NUM_SCANCODES && !anyk; i++) anyk = ks[i]; if ((!cur && !anyk) || SDL_GetTicks() - tclose > 1500) break; }   /* the game must not see the closing press */
         lk_mapmus_pump();   /* the music goes on (LK_MAPMUSIC v1) */
+        { static long au = -2; if (au == -2) { const char *e = getenv("LANDSTALKER_WSAUTO"); au = e && *e ? atol(e) : -1; }   /* test aid: after N ms the open workshop writes wsauto.png (LANDSTALKER_SHOT_DIR) and closes itself */
+          if (au >= 0 && !closing && SDL_GetTicks() - t0 >= (Uint32)au) { const char *dir = getenv("LANDSTALKER_SHOT_DIR"); char path[700]; uint32_t *img = lk_ws_buf ? (uint32_t *)malloc((size_t)lk_ws_bw * lk_ws_bh * 4) : NULL;
+            if (img) { for (size_t i = 0; i < (size_t)lk_ws_bw * lk_ws_bh; i++) img[i] = 0xFF000000u | (lk_ws_buf[i] & 0xFFFFFFu); snprintf(path, sizeof path, "%s/wsauto.png", dir && *dir ? dir : "shots"); printf("modws: auto shot %s %s (%d x %d)\n", lk_shot_png(path, img, lk_ws_bw, lk_ws_bh, 1) ? "wrote" : "FAILED", path, lk_ws_bw, lk_ws_bh); free(img); }
+            printf("modws: auto close after %u ms, audio queued %u bytes\n", SDL_GetTicks() - t0, s_audio_dev > 0 ? SDL_GetQueuedAudioSize(s_audio_dev) : 0u); fflush(stdout); break; } }
         if (redraw) { lk_ws_dirty = 1; lk_disp_present(lk_rm_lastfb); } else SDL_Delay(10);
     }
     if (lk_ws_searching) lk_ws_search_on(0);

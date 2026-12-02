@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (531)
+## Environment variables (532)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -507,7 +507,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WATER_DBG` **(test aid)** (tools/patch_water.py) - Test aid: LANDSTALKER_WATER_DBG=1 (room groups + figures every 60 frames), =2 (water pixels magenta). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_WATER_FOOT` (tools/patch_water.py) - LANDSTALKER_WATER_FOOT=0 = foot line + entity z - height of the first lower cell in front of it, within 6 cells (variant A, physically offset); its own sprite pixels (lk_lt_spre tag) of this frame are written upside down into a [docs: INDEX]
 - `LANDSTALKER_WATER_TINT` (tools/patch_water.py) - their grey value and get a little darker (LANDSTALKER_WATER_TINT 0..1, default 0 = the original colours, user 2026-11-06: 'blau original').
-- `LANDSTALKER_WAV` (tools/patch_wav.py) - Audio capture for sound debugging: LANDSTALKER_WAV=<file.wav> writes everything the core produces (44100 Hz, 16 bit, stereo) to a WAV file, one block per emulated frame, [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MAP, MUSIC_MOD_IDEAS]
+- `LANDSTALKER_WAV` (tools/patch_wav.py) - Audio capture for sound debugging: LANDSTALKER_WAV=<file.wav> writes everything the core produces (44100 Hz, 16 bit, stereo) to a WAV file, one block per emulated frame, [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MAP, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WIDE` (tools/patch_wide.py) - LANDSTALKER_WIDE=<e> (pixels added on EACH side, rounded down to a multiple of 16, 0..48, default 0 = unchanged picture). e=16 -> 352 px (1.57, almost 16:10 = Steam Deck), e=32 -> 384 px (1.71, almost 16:9), e=48 -> 416 px (1.86). [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, WIDESCREEN_CASES]
 - `LANDSTALKER_WIDE_AT` (tools/patch_shot.py, tools/patch_tall.py) - test switch: LANDSTALKER_WIDE_AT=f1,f2,.. presses the widescreen button at those frames (headless test of the run-time switch) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_WIDE_CLEAN` (tools/patch_wide.py) - LANDSTALKER_WIDE_CLEAN=1 (= $000B38 ClearScrollPlanes + $002996 LoadRoom) or a comma separated hex list of function entries [docs: DEBUGGING]
@@ -523,6 +523,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WMAP` (tools/patch_worldmap.py) - LANDSTALKER_MAPSHOT_ALL=1 every room); LANDSTALKER_WMAP=0 = the old room map.
 - `LANDSTALKER_WMAPDIR` (tools/patch_worldmap.py) - by tools/worldmap.py (<exe dir>/worldmap, LANDSTALKER_WMAPDIR overrides). Without the data the old room map stays. Picture only: the game
 - `LANDSTALKER_WMAP_SIZE` (tools/patch_worldmap.py) - LK_ROOMMAP) writes the world map as it would open (LANDSTALKER_WMAP_SIZE 0..8, default 3 = 8 x 4 [docs: HANDOFF]
+- `LANDSTALKER_WSAUTO` **(test aid)** (tools/patch_modws.py) - test aid: after N ms the open workshop writes wsauto.png (LANDSTALKER_SHOT_DIR) and closes itself [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSDATA` **(test aid)** (tools/modws/modws.c) - test aid: path of modws.dat (default <exe dir>/lang/modws.dat, then <exe dir>/../build/lang/modws.dat)
 - `LANDSTALKER_WSFONTDIR` **(test aid)** (tools/patch_modws.py) - test aid: folder of the ws_*.dat font table (default <exe dir>/lang, then <exe dir>/../lang) [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSSHOT` **(test aid)** (tools/patch_modws.py) - test aid: frames at which the Mod Workshop is written as wsshot_FRAME.png

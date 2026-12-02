@@ -327,7 +327,13 @@ static void lk_ws_tabbar(void) {
 }
 static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys = pairs (cap, word), NULL ends */
     const int LW = lk_ws_LW, LH = lk_ws_LH; ws_box(6, LH - 24, LW - 7, LH - 5, WS_PUR);
-    int x = 12; for (int i = 0; keys[i]; i += 2) { x = ws_key(x, LH - 18, keys[i]) + 3; x = ws_text(x, LH - 18, lk_ws_tr(keys[i + 1]), WS_WHITE, 0) + 12; }
+    int n = 0; while (keys[n]) n += 2;
+    int full = 12, caps = 12; for (int i = 0; i < n; i += 2) { int kw = ws_tw(keys[i]) + 7 + 3, ww = ws_tw(lk_ws_tr(keys[i + 1])) + 12; full += kw + ww; caps += (i == 0 || i == n - 2) ? kw + ww : kw + 6; }
+    const int room = LW - 24, mode = full <= room ? 0 : caps <= room ? 1 : 2;   /* narrow window: the middle keys without their word (1), or only the first and the last key (2) */
+    int x = 12; for (int i = 0; i < n; i += 2) { const int edge = i == 0 || i == n - 2;
+        if (mode == 2 && !edge) continue;
+        x = ws_key(x, LH - 18, keys[i]) + 3;
+        if (mode == 0 || edge) x = ws_text(x, LH - 18, lk_ws_tr(keys[i + 1]), WS_WHITE, 0) + 12; else x += 3; }
     if (right) { const char *r = lk_ws_tr(right); int rx = LW - 12 - ws_tw(r); if (rx > x) ws_text(rx, LH - 18, r, WS_GREY, 0); }   /* only when there is room */
 }
 static void lk_ws_page_texts(void) {
@@ -386,7 +392,7 @@ static void lk_ws_render(int W, int H) {
     const Uint64 t0 = SDL_GetPerformanceCounter();
     if (lk_ws_bw != W || lk_ws_bh != H) { free(lk_ws_buf); lk_ws_buf = (uint32_t *)malloc((size_t)W * H * 4); lk_ws_bw = lk_ws_buf ? W : 0; lk_ws_bh = lk_ws_buf ? H : 0; }
     if (!lk_ws_buf) return;
-    lk_ws_sc = W / 640 < H / 400 ? W / 640 : H / 400; if (lk_ws_sc < 1) lk_ws_sc = 1;   /* whole-number scale: 2 at 1280 x 800 (Steam Deck) */
+    lk_ws_sc = W / 480 < H / 300 ? W / 480 : H / 300; if (lk_ws_sc < 1) lk_ws_sc = 1;   /* whole-number scale, the layout needs at least 480 x 300 logical pixels: 2 at 960 x 672 and 1280 x 800 (Steam Deck), 3 at 1920 x 1080 */
     lk_ws_LW = W / lk_ws_sc; lk_ws_LH = H / lk_ws_sc;
     for (size_t i = 0; i < (size_t)W * H; i++) lk_ws_buf[i] = 0xFF101010u;
     if (!lk_ws_f[0].d) { lk_ws_fill(0, 0, W, 8, WS_RED); return; }
