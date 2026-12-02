@@ -259,6 +259,8 @@ python3 tools/patch_gpustart.py .deps/genrecomp
 python3 tools/patch_roommap.py .deps/genrecomp
 # World map: the Map binding opens the isometric map of all visited rooms (tools/patch_worldmap.py; data from tools/worldmap.py; needs patch_roommap)
 python3 tools/patch_worldmap.py .deps/genrecomp
+# Music goes on while the map is open: sound-only frames in the game's frame structure (tools/patch_mapmusic.py, LANDSTALKER_MAPMUSIC=0 = silent map)
+python3 tools/patch_mapmusic.py .deps/genrecomp
 # Keyboard directions rebindable + one-press WASD layout (Options > Keybindings; tools/patch_kbdir.py, needs patch_options / patch_keys / patch_roommap)
 python3 tools/patch_kbdir.py .deps/genrecomp
 # Kayla's bath scene of the Japanese version (Options > Language / Region > Bath Scene; tools/patch_bath.py, needs patch_options / patch_friday)

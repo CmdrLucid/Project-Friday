@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (518)
+## Environment variables (520)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -282,6 +282,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_WINNEAR` (tools/patch_lights.py) - LK_LTWINNEAR v1 (user 2026-11-20 rec_20261120_0918, Massan 592 night, jumping at house F's open S window: 'Nigels Schatten irgendwie am Haus vorbei'): a window / door light (lava 2) sits only 14 units out of its opening; a figure within 28 units of it is beside the opening, the point light then threw his shadow along t ... [docs: DEBUGGING]
 - `LANDSTALKER_MAPDIR` (tools/patch_autokey.py, tools/patch_roommap.py) - tools/roommap.py in build.sh / firstrun.py); LANDSTALKER_MAPDIR overrides. No data or not in a [docs: MAP]
 - `LANDSTALKER_MAPHOLD` **(test aid)** (tools/patch_winsize.py) - LK_MAPHOLD v1 test aid
+- `LANDSTALKER_MAPMUSIC` (tools/patch_mapmusic.py) - LANDSTALKER_MAPMUSIC=0: the old silent map [docs: HANDOFF, MAP]
+- `LANDSTALKER_MAPMUSIC_TEST` **(test aid)** (tools/patch_mapmusic.py) - + VER + ''' test aid: at emulated frame F, N sound-only frames as if the map were open [docs: HANDOFF, MAP]
 - `LANDSTALKER_MAPSHOT` (tools/patch_gpucomp.py, tools/patch_roommap.py) - rows (LANDSTALKER_SHOT, GENRECOMP_ASCII, LANDSTALKER_MAPSHOT). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MAP]
 - `LANDSTALKER_MAPSHOT_ALL` **(test aid)** (tools/patch_roommap.py, tools/patch_worldmap.py) - static int lk_rm_all = -1; /* test aid LANDSTALKER_MAPSHOT_ALL=1: every room of the area, visited or not */ [docs: DEBUGGING, MAP]
 - `LANDSTALKER_MAPSHOT_FLAG` **(test aid)** (tools/patch_roommap.py) - v13 test aids: selected room / flag (room numbers)
@@ -505,7 +507,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WATER_DBG` **(test aid)** (tools/patch_water.py) - Test aid: LANDSTALKER_WATER_DBG=1 (room groups + figures every 60 frames), =2 (water pixels magenta). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_WATER_FOOT` (tools/patch_water.py) - LANDSTALKER_WATER_FOOT=0 = foot line + entity z - height of the first lower cell in front of it, within 6 cells (variant A, physically offset); its own sprite pixels (lk_lt_spre tag) of this frame are written upside down into a [docs: INDEX]
 - `LANDSTALKER_WATER_TINT` (tools/patch_water.py) - their grey value and get a little darker (LANDSTALKER_WATER_TINT 0..1, default 0 = the original colours, user 2026-11-06: 'blau original').
-- `LANDSTALKER_WAV` (tools/patch_wav.py) - Audio capture for sound debugging: LANDSTALKER_WAV=<file.wav> writes everything the core produces (44100 Hz, 16 bit, stereo) to a WAV file, one block per emulated frame, [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MUSIC_MOD_IDEAS, MUSIC_ORCHESTRA]
+- `LANDSTALKER_WAV` (tools/patch_wav.py) - Audio capture for sound debugging: LANDSTALKER_WAV=<file.wav> writes everything the core produces (44100 Hz, 16 bit, stereo) to a WAV file, one block per emulated frame, [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MAP, MUSIC_MOD_IDEAS]
 - `LANDSTALKER_WIDE` (tools/patch_wide.py) - LANDSTALKER_WIDE=<e> (pixels added on EACH side, rounded down to a multiple of 16, 0..48, default 0 = unchanged picture). e=16 -> 352 px (1.57, almost 16:10 = Steam Deck), e=32 -> 384 px (1.71, almost 16:9), e=48 -> 416 px (1.86). [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, WIDESCREEN_CASES]
 - `LANDSTALKER_WIDE_AT` (tools/patch_shot.py, tools/patch_tall.py) - test switch: LANDSTALKER_WIDE_AT=f1,f2,.. presses the widescreen button at those frames (headless test of the run-time switch) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_WIDE_CLEAN` (tools/patch_wide.py) - LANDSTALKER_WIDE_CLEAN=1 (= $000B38 ClearScrollPlanes + $002996 LoadRoom) or a comma separated hex list of function entries [docs: DEBUGGING]
