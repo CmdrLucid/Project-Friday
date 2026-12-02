@@ -1,0 +1,48 @@
+# Own rooms: element library, room files, room editor (plan, started 2026-12-02)
+
+User idea (2026-12-02): make the warp trees useful. A tree no longer warps to its one partner but into a HUB = the home of the
+wood nymphs (Friday's home town, room 462, only a cave room with Friday's two sisters and three EkeEke in the original).
+From the hub a gate leads to every warp tree the player has already unlocked. Then (user): plan it as a general tool:
+**own rooms built from freed ("freigestellte") whole elements** (pine forest, bushes, pillars, the big tree ...), placed by
+Claude AND later by modders in a room editor. NOT in any release yet, NOT in the Mod Workshop yet (user: "noch in keinem Release").
+
+## Rules
+- Only recipes in git: room numbers, cell lists, offsets, names. The pictures come from the player's ROM at run time (like every other mod layer).
+- The own renderer draws from ROM data itself (always On since 2026-10-25), so one room may MIX graphics of several rooms
+  (each element keeps its own tileset, blocks and palette). The Mega Drive limit "one tileset per room" does not apply.
+- Off = original: a built room only exists behind a switch / option; with it off every warp tree works as in the original.
+- Light: new rooms need light shapes like every room (real 3D models, LESSONS top); after the picture is right.
+- Every element is checked zoomed, face by face, before the user sees a preview (user 2026-12-02: "das ist alles noch sehr, sehr unsauber, bitte genauer drueber gehen").
+
+## Facts learned (2026-12-02, V = measured on the ROM)
+- V: picture vs floor: a height map cell (hx, hy) of `romroom.arrays()['HM']` at floor height h is drawn by BG block (hx + 12 - h, hy + 12 - h)
+  (game cell = HM cell + 12; one height unit = one diagonal picture cell = 16 px up). Checked: room 564 pillars = blocked columns height 4 at HM
+  (35, 9) / (35, 11) on ground 1 -> pillar foot blocks (46, 20) / (46, 22); room 462 / 461 ladder cells (21, 10) / (28, 33) = connection cells - 12.
+- V: tall things therefore lie DIAGONALLY in the FG / BG arrays (a pillar = cells (x - k, y - k)); cutting a room by array rectangles cuts them
+  (first previews had pillars without capitals and half pines). Elements must be selected by their own cells, not rectangles.
+- V: forest in Greenmaze = blocked boxes of height 2..3 above the ground; the box top is FG pine-top blocks (`$10F` mostly), its front faces
+  are 3 cells thick strips (right face columns `$024 $027 $028`, bottom face rows `$014`, `$198` / `$02A`, `$01A` in room 561) plus BG face pieces.
+- V: warp trees: 10 trees in 5 pairs (`BigTreeLocations $01A058` = outdoor rooms 561 564 424 501 451 484 488 474 458 454; tree rooms 510..513,
+  534..539, pad at (31, 29) of each tree room, pairs in the connection table); a pair opens when `g_AdditionalFlags+4` bit 7 (Tibor done) and both
+  bits of `TreeWarpGfxSwapFlags $005102` (room word, flag byte, bit; bits b and b + 1 of flag byte 35 / 37) are set (`CheckTreeWarpFlags $004E46`).
+  Tree warp = a warp floor cell in a room whose music is `SND_MusicTreeWarp` ($1D) -> tree warp effect 2 / 3 (`sub_620A` code at `$006330`).
+- V: the big tree of the tree rooms (e.g. 512): canopy + upper trunk in FG, roots + dirt island in BG; the island dirt uses palette indices
+  2 / 3 / 4 only, the roots 13 / 15 / 5.., so keying 2 / 3 / 4 out puts the roots on grass. The tree stands in a black void drawn by black blocks.
+- V: room 462 (Friday's home): tileset 4 (cave), two FRIDAY entities (type 97 = her sisters), three EkeEke, one invisible cube; only entrance
+  = ladder from forest room 461 (connection 462 (33, 22) <-> 461 (40, 45)); four arches drawn high in the back wall (not reachable).
+
+## Stages (each needs the user's OK before the next)
+1. **Element library** (`landstalker/roomkit/elements.json` + `tools/roomkit.py`): every element once, cleanly freed: source room, its floor
+   footprint (height map cells + heights = collision), its picture cells (FG / BG), options (colour keys, void handling). Tools: extract an
+   element automatically from a height map component, draw it alone x4 for the check. First set: Greenmaze (pine forest brush with edges,
+   single pines, round trees, bushes, flowers, flagstones), the stone pillar (564), the big warp tree (512, on grass).
+2. **Room file + preview** (`landstalker/roomkit/rooms/*.json`): size, ground height, ground paint, forest boxes, placed elements, exits /
+   warp gates, NPCs. Same file for Claude and the later editor; versioned, names instead of numbers where possible. First room: the nymph hub.
+3. **Load a room file in the game** (dev only, test switch): picture via the own renderer, height map from the elements, exits / warps / NPCs.
+4. **Warp trees -> hub** (option, Off = original) + gates only for unlocked trees + one sister as guide; Friday's home 462 connected by a path.
+5. **Click editor** (browser tool on the Deck like `remake/tools/editor.py`): paint ground / forest, place elements, set exits.
+6. Only when the user wants it: Mod Workshop + release.
+
+## Open
+- How the gates name their target (signs, a sister who explains, both).
+- 10 trees: one gate each, or one gate for the two Greenmaze trees.

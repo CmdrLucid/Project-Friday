@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""roomkit.py -- compose a NEW room from pieces of several game rooms (each piece keeps its own tileset, blocks and palette).
+
+Idea (2026-12-02, nymph village hub, HANDOFF): the own renderer draws from ROM data itself, so one room may mix graphics
+of several rooms (Greenmaze forest + the big warp tree + cave entrances).  A recipe is our own data: only room numbers,
+cell rectangles and offsets, no game bytes (the pictures come from the player's ROM at run time).
+
+Recipe (JSON): {"ops": [ {"src": ROOM, "rect": [x0, y0, w, h], "to": [dx, dy], "layers": "FGBGHM"}, ... ]}
+  every op copies the cells (x0..x0+w-1, y0..y0+h-1) of the source room's FG / BG / height map arrays to (dx + x - x0, dy + y - y0);
+  a FG / BG cell with block id 0 is NOT copied (keeps what an earlier op put there) unless "clear": true.
+  More ops: {"erase": [x0, y0, w, h], "layers": "FG"};  {"src": R, "sample": [x0, y0, w, h], "fill": [X0, Y0, W, H], "inside": ROOM} (repeat a sample, e.g. grass);
+  copy options: "diag": [d0, d1] (only cells with d0 <= x - y <= d1), "skip_dark" (drop all-black blocks), "black_clear" (black void around the piece is
+  see-through, near it shaded), "on_top" (wins over both planes), "mirror" (left-right mirror; FG cells shift by (+1, -1)),
+  "key": [colour indices] (see-through, e.g. the dirt of an island so roots stand on grass), "rim": R (with black_clear: the piece's outer R px see-through).
+  Coordinates are RAM array cells (romroom.arrays: FG / BG / HM all in the same 74 x 74 space, HM already at +12).
+
+Use:  python3 tools/roomkit.py ROM grid ROOM out.png        -- the room with a cell grid + labels every 4 cells (to pick rectangles)
+      python3 tools/roomkit.py ROM build RECIPE.json out.png -- draw the composed room
+Needs Pillow for the grid labels (~/Project-Friday-Test/hdvenv/bin/python); build works with plain python3."""
+import sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import romroom, romgfx, romrender
+
+class Src:
+    cache = {}
+    @classmethod
+    def get(cls, rom, room):
+        if room not in cls.cache:
+            s = cls(); s.room = room
+            s.g = romgfx.room_gfx(rom, room)
+            if s.g['anim']: s.g['tiles'] = romgfx.apply_anim(s.g['tiles'], rom, s.g['anim'], 0)
+            s.arr = romroom.arrays(romroom.decode(rom, room))
+            s.pal0 = [0, 0x0CCC] + s.g['pal0'] + [0]
+            s.tp = romrender.tile_cache(s.g['tiles'])
+            cls.cache[room] = s
+        return cls.cache[room]
+    def dark(self, blk):
+        """True when every pixel of the block is transparent or black"""
+        for wd in self.g['blocks'][blk]:
+            if (wd >> 13) & 3: return False
+            for row in self.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1):
+                for i in row:
+                    if i and self.pal0[i]: return False
+        return True
+
+def build(rom, recipe):
+    """-> {'FG' / 'BG': {(x, y): [(src room, word, black_clear), ...] bottom to top}, 'HM': {(x, y): (src room, word)}}
+    black_clear (op option): black pixels of that op count as see-through, so what lies below shows (tree warp rooms stand in a black void);
+    on_top (op option): the op's pixels win over both planes (a piece drawn in the other plane of the base room would cover it)."""
+    out = {'FG': {}, 'BG': {}, 'HM': {}, 'ops': recipe['ops']}
+    for n, op in enumerate(recipe['ops']):
+        if 'erase' in op:                                            # {"erase": [x0, y0, w, h], "layers": "FG"}: remove cells of the result
+            x0, y0, w, h = op['erase']
+            for L in ('FG', 'BG', 'HM'):
+                if L in op.get('layers', 'FG'):
+                    for y in range(y0, y0 + h):
+                        for x in range(x0, x0 + w): out[L].pop((x, y), None)
+            continue
+        if 'erase_cells' in op:                                      # {"erase_cells": [[x, y], ...], "layers": "FG"}: remove single cells (an object found by tools)
+            for L in ('FG', 'BG', 'HM'):
+                if L in op.get('layers', 'FG'):
+                    for x, y in op['erase_cells']: out[L].pop((x, y), None)
+            continue
+        if 'cells' in op:                                            # {"src": R, "cells": [[x, y], ...], "to": [dx, dy], "layers": "FG"}: copy single cells (one object, e.g. a pillar)
+            s = Src.get(rom, op['src']); dx, dy = op['to']
+            for L in ('FG', 'BG'):
+                if L not in op.get('layers', 'FG'): continue
+                for x, y in op['cells']:
+                    v = s.arr[L].get((x, y), 0)
+                    if v & 0x3FF: out[L].setdefault((x + dx, y + dy), []).append((op['src'], v, (2 if op.get('on_top') else 0) | (n << 4)))
+            continue
+        if 'fill' in op:                                             # {"src": R, "sample": [x0, y0, w, h], "fill": [X0, Y0, W, H]}: repeat a sample (grass) over an area
+            s = Src.get(rom, op['src']); x0, y0, w, h = op['sample']; X0, Y0, W, H = op['fill']
+            for L in ('FG', 'BG', 'HM'):
+                if L not in op.get('layers', 'BGHM'): continue
+                for Y in range(Y0, Y0 + H):
+                    for X in range(X0, X0 + W):
+                        v = s.arr[L].get((x0 + (X - X0) % w, y0 + (Y - Y0) % h))
+                        if v is None: continue
+                        if 'inside' in op:                           # "inside": ROOM = only cells that room has (keeps its outline)
+                            r0 = Src.get(rom, op['inside'])
+                            if not ((r0.arr['FG'].get((X, Y), 0) | r0.arr['BG'].get((X, Y), 0)) & 0x3FF): continue
+                        if L == 'HM': out[L][(X, Y)] = (op['src'], v)
+                        elif v & 0x3FF: out[L][(X, Y)] = [(op['src'], v, 0)]
+            continue
+        s = Src.get(rom, op['src']); x0, y0, w, h = op['rect']; dx, dy = op['to']; lay = op.get('layers', 'FGBGHM')
+        for L in ('FG', 'BG', 'HM'):
+            if L not in lay: continue
+            for y in range(y0, y0 + h):
+                for x in range(x0, x0 + w):
+                    v = s.arr[L].get((x, y))
+                    if v is None: continue
+                    if 'diag' in op and not (op['diag'][0] <= x - y <= op['diag'][1]): continue   # optional: only cells with d0 <= x - y <= d1
+                    if L != 'HM' and not (v & 0x3FF) and not op.get('clear'): continue
+                    if L != 'HM' and op.get('skip_dark') and s.dark(v & 0x3FF): continue      # rooms in a black void (tree warp rooms) draw the void with black blocks
+                    k = (dx + x - x0, dy + y - y0)
+                    if op.get('mirror'):                             # left-right mirror: cell (x, y) -> (y, x); FG lies one column pair off, so (y + 1, x - 1)
+                        k = (dx + y - y0 + (1 if L == 'FG' else 0), dy + x - x0 - (1 if L == 'FG' else 0))
+                    if L == 'HM': out[L][k] = (op['src'], v)
+                    else: out[L].setdefault(k, []).append((op['src'], v, (1 if op.get('black_clear') else 0) | (2 if op.get('on_top') else 0) | (8 if op.get('mirror') else 0) | (n << 4)))   # a stack: later ops lie on top
+    return out
+
+def void_mask(rom, cells, n, R=5):
+    """black_clear op n: the black pixels connected to the outside of its own picture = the void around it (see-through);
+    black pixels enclosed by the piece (shadows between leaves) stay.  -> {absolute pixel: 1 = far void (see-through), 2 = near the piece (see-through but shaded)}"""
+    sub = {L: {k: [(r, v, bc & 10) for r, v, bc in st if bc >> 4 == n] for k, st in cells[L].items()} for L in ('FG', 'BG')}
+    sub = {L: {k: st for k, st in d.items() if st} for L, d in sub.items()}
+    W, H, rgb, (ox, oy) = render(rom, sub)
+    blk = lambda i: rgb[3 * i:3 * i + 3] == b'\0\0\0'
+    seen = bytearray(W * H); todo = [i for i in range(W * H) if (i % W in (0, W - 1) or i // W in (0, H - 1)) and blk(i)]
+    for i in todo: seen[i] = 1
+    while todo:
+        i = todo.pop(); x, y = i % W, i // W
+        for j in ((i - 1) if x else -1, (i + 1) if x < W - 1 else -1, (i - W) if y else -1, (i + W) if y < H - 1 else -1):
+            if j >= 0 and not seen[j] and blk(j): seen[j] = 1; todo.append(j)
+    near = bytearray(W * H)                                          # void pixels within R px of the piece = its shade (gaps between leaves)
+    for i in range(W * H):
+        if not seen[i]: near[i] = 1
+    for _ in range(R):
+        nxt = bytearray(near)
+        for i in range(W * H):
+            if near[i]:
+                x = i % W
+                if x: nxt[i - 1] = 1
+                if x < W - 1: nxt[i + 1] = 1
+                if i >= W: nxt[i - W] = 1
+                if i + W < W * H: nxt[i + W] = 1
+        near = nxt
+    return {(ox + i % W, oy + i // W): (2 if near[i] else 1) for i in range(W * H) if seen[i]}
+
+def render(rom, cells, backdrop=(0, 0, 0)):
+    """picture of FG / BG cell stacks with per-source tiles and palettes; -> (w, h, rgb bytes, origin px)"""
+    masks = {}
+    for L in ('FG', 'BG'):
+        for st in cells[L].values():
+            for r, v, bc in st:
+                if bc & 1 and (bc >> 4) not in masks: masks[bc >> 4] = None
+    ops = cells.get('ops') or []
+    for n in masks: masks[n] = void_mask(rom, cells, n, ops[n].get('shade', 0) if n < len(ops) else 0)   # "shade": R = void within R px of the piece darkens what lies below (0 = off)
+    rims = {}
+    for n in masks:                                                  # "rim": R = piece pixels within R px of the far void become see-through too (shadow ring of an island)
+        R = ops[n].get('rim', 0) if n < len(ops) else 0
+        if not R: continue
+        far = {p for p, v in masks[n].items() if v == 1}; edge = set(far)
+        for _ in range(R):
+            edge = edge | {(x + dx, y + dy) for x, y in edge for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+        rims[n] = edge - far
+    ckeys = {n: set(op.get('key', [])) for n, op in enumerate(ops) if op.get('key')}   # "key": [i, ...] = these colour indices of the op are see-through
+    pa, pb = {}, {}
+    def put(pl, tc, tr, room, words, bc):
+        for k, wd in enumerate(words):
+            pl.setdefault((tc + (k & 1), tr + (k >> 1)), []).append((room, wd & 0x7FF, (wd >> 13) & 3, (wd >> 15) & 1, (wd >> 11) & 1, (wd >> 12) & 1, bc))
+    for L, pl, C in (('BG', pb, 148), ('FG', pa, 146)):
+        for (x, y), stack in cells[L].items():
+            for room, v, bc in stack:
+                if not v & 0x3FF: continue
+                words = Src.get(rom, room).g['blocks'][v & 0x3FF]
+                if bc & 8: words = tuple(w ^ 0x800 for w in (words[1], words[0], words[3], words[2]))   # mirrored block: swap the tile columns, flip each tile
+                put(pl, 2 * (x - y) + C, x + y, room, words, bc)
+    keys = list(pa) + list(pb)
+    c0 = min(c for c, r in keys); c1 = max(c for c, r in keys); r0 = min(r for c, r in keys); r1 = max(r for c, r in keys)
+    W, H = (c1 - c0 + 1) * 8, (r1 - r0 + 1) * 8
+    out = bytearray(bytes(backdrop) * (W * H))
+    def top(stack, ix, iy, X, Y):
+        shade = None
+        for room, t, line, prio, hf, vf, bc in reversed(stack):
+            s = Src.get(rom, room); i = s.tp(t, hf, vf)[iy][ix]
+            if not i: continue
+            n = bc >> 4
+            if n in ckeys and i in ckeys[n]: continue
+            if n in rims and (X, Y) in rims[n]: continue
+            c = s.pal0[i] if line == 0 else None
+            if (bc & 1) and c == 0 and (X, Y) in masks[bc >> 4]:
+                if masks[bc >> 4][(X, Y)] == 2 and shade is None: shade = prio | (2 if bc & 2 else 0)
+                continue
+            rgb = romrender.md_to_rgb(c) if c is not None else (255, 0, 255)
+            if shade is not None: return (shade, tuple(v // 5 for v in rgb))
+            return (prio | (2 if bc & 2 else 0), rgb)
+        return 'shade' if shade is not None else None                # shade of a piece over nothing in this plane: darkens the other plane
+    for y in range(H):
+        Y = r0 * 8 + y; ty, iy = Y // 8, Y % 8
+        for x in range(W):
+            X = c0 * 8 + x; tc, ix = X // 8, X % 8
+            a = pa.get((tc, ty)); b = pb.get((tc, ty))
+            a = top(a, ix, iy, X, Y) if a else None; b = top(b, ix, iy, X, Y) if b else None
+            dark = a == 'shade' or b == 'shade'
+            if a == 'shade': a = None
+            if b == 'shade': b = None
+            pick = None
+            for p in (a if a and a[0] == 3 else None, b if b and b[0] == 3 else None, a if a and a[0] == 2 else None, b if b and b[0] == 2 else None,
+                      a if a and a[0] else None, b if b and b[0] else None, a, b):   # on_top ops first (each in the VDP order: A high, B high, A low, B low), then the rest
+                if p: pick = p; break
+            if pick:
+                o = (y * W + x) * 3; out[o:o + 3] = bytes(tuple(v // 5 for v in pick[1]) if dark and not pick[0] & 2 else pick[1])
+    return W, H, bytes(out), (c0 * 8, r0 * 8)
+
+def hm_valid(rom, room):
+    """the real height map rectangle of a room (cells beyond hm_w / hm_h are buffer padding)"""
+    r = romroom.decode(rom, room); return r['hm_w'], r['hm_h']
+
+def extract(rom, room, seed, grow=0, extra_fg=(), extra_bg=(), extra_foot=()):
+    """free one element of a room automatically.  seed = a height map cell (romroom.arrays HM coordinates) of the object.
+    Footprint = the connected cells that are blocked or higher than the ground around them; ground = most common height of the ring around.
+    Picture cells: every footprint cell (hx, hy, h) is drawn by BG / FG cells (hx + 12 - k, hy + 12 - k), k = ground .. h (facts in
+    docs/ROOM_EDITOR_PLAN.md); then neighbouring FG / BG cells that are not plain ground are added (crowns hang over), at most `grow` steps.
+    -> dict(src, footprint {(dx, dy): word relative to the seed}, ground, fg [cells], bg [cells])"""
+    s = Src.get(rom, room); hm = s.arr['HM']; W, H = hm_valid(rom, room)
+    ok = lambda c: 0 <= c[0] < W and 0 <= c[1] < H and hm.get(c, 0x4000) != 0x4000
+    ht = lambda c: (hm[c] >> 8) & 15
+    blocked = lambda c: (hm[c] >> 8) & 0x40
+    # ground around the seed: most common height of non-blocked cells within 4
+    from collections import Counter
+    ring = Counter(ht(c) for c in ((seed[0] + dx, seed[1] + dy) for dx in range(-5, 6) for dy in range(-5, 6)) if ok(c) and not blocked(c))
+    g = ring.most_common(1)[0][0] if ring else 0
+    same = lambda c: (hm[c] >> 8) & 0x4F == (hm[seed] >> 8) & 0x4F       # footprint = connected cells of the SAME height / blocked state as the seed
+    foot, todo = set(), [seed]
+    while todo:
+        c = todo.pop()
+        if c in foot or not ok(c) or not same(c): continue
+        foot.add(c); todo += [(c[0] + 1, c[1]), (c[0] - 1, c[1]), (c[0], c[1] + 1), (c[0], c[1] - 1)]
+    foot |= set(map(tuple, extra_foot))
+    pic = {'FG': set(), 'BG': set()}
+    for (hx, hy) in foot:
+        for k in range(g, ht((hx, hy)) + 1):
+            for L, dy in (('BG', 0), ('FG', -1), ('FG', 0)):
+                c = (hx + 12 - k, hy + 12 - k + dy)
+                if s.arr[L].get(c, 0) & 0x3FF: pic[L].add(c)
+    # crowns hang over: grow FG only, only upwards on screen (row x + y not below the footprint's lowest picture row) and
+    # only within the footprint's picture columns +- 1 (x - y); BG stays the footprint's own cells (ground around is not part of an element)
+    rows = [x + y for x, y in pic['FG'] | pic['BG']]; cols = [x - y for x, y in pic['FG'] | pic['BG']]
+    rmax, cmin, cmax = max(rows), min(cols) - 1, max(cols) + 1
+    for _ in range(grow):
+        new = set()
+        for (x, y) in pic['FG']:
+            for d in ((x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                if d in pic['FG'] or not s.arr['FG'].get(d, 0) & 0x3FF: continue
+                if d[0] + d[1] <= rmax and cmin <= d[0] - d[1] <= cmax: new.add(d)
+        pic['FG'] |= new
+    pic['FG'] |= set(map(tuple, extra_fg)); pic['BG'] |= set(map(tuple, extra_bg))
+    return dict(src=room, seed=list(seed), ground=g, footprint=sorted([c[0] - seed[0], c[1] - seed[1], hm[c]] for c in foot),
+                fg=sorted(map(list, pic['FG'])), bg=sorted(map(list, pic['BG'])))
+
+def element_cells(rom, el, to=(0, 0), opt=0):
+    """cells dict of one element moved by `to` picture cells (for render)"""
+    out = {'FG': {}, 'BG': {}}
+    for L, key in (('FG', 'fg'), ('BG', 'bg')):
+        s = Src.get(rom, el['src'])
+        for x, y in el[key]:
+            v = s.arr[L].get((x, y), 0)
+            if v & 0x3FF: out[L].setdefault((x + to[0], y + to[1]), []).append((el['src'], v, opt))
+    return out
+
+def show(rom, el, outp, scale=4, bg=(60, 0, 60)):
+    """the element alone, x scale, on a purple backdrop (purple = nothing drawn) -> png (needs Pillow)"""
+    from PIL import Image
+    W, H, rgb, _ = render(rom, element_cells(rom, el), backdrop=bg)
+    Image.frombytes('RGB', (W, H), rgb).resize((W * scale, H * scale), Image.NEAREST).save(outp)
+
+def grid(rom, room, outp):
+    from PIL import Image, ImageDraw
+    s = Src.get(rom, room)
+    cells = {L: {k: [(room, v, False)] for k, v in s.arr[L].items()} for L in ('FG', 'BG')}
+    W, H, rgb, (ox, oy) = render(rom, cells)
+    im = Image.frombytes('RGB', (W, H), rgb).resize((W * 2, H * 2), Image.NEAREST); d = ImageDraw.Draw(im)
+    for y in range(0, 74, 2):
+        for x in range(0, 74, 2):
+            px = (8 * (2 * (x - y) + 148) + 8 - ox) * 2; py = (8 * (x + y) + 8 - oy) * 2      # BG cell (x, y): top corner of its floor diamond
+            if not (0 <= px < W * 2 and 0 <= py < H * 2): continue
+            d.point((px, py), fill=(255, 255, 0))
+            if x % 4 == 0 and y % 4 == 0: d.text((px + 2, py - 4), '%d,%d' % (x, y), fill=(255, 255, 255))
+    im.save(outp); print('grid of room %d: %s (%d x %d)' % (room, outp, im.size[0], im.size[1]))
+
+if __name__ == '__main__':
+    rom = open(sys.argv[1], 'rb').read(); cmd = sys.argv[2]
+    if cmd == 'grid': grid(rom, int(sys.argv[3]), sys.argv[4])
+    elif cmd == 'extract':                                           # roomkit.py ROM extract ROOM HX,HY out.png [GROW]  (prints the element as JSON)
+        hx, hy = map(int, sys.argv[4].split(',')); el = extract(rom, int(sys.argv[3]), (hx, hy), grow=int(sys.argv[6]) if len(sys.argv) > 6 else 0)
+        show(rom, el, sys.argv[5]); print(json.dumps(el))
+    elif cmd == 'build':
+        rec = json.load(open(sys.argv[3])); cells = build(rom, rec)
+        W, H, rgb, _ = render(rom, cells); romrender.png(sys.argv[4], W, H, rgb)
+        print('composed room: %d x %d px -> %s (%d FG, %d BG, %d HM cells)' % (W, H, sys.argv[4], len(cells['FG']), len(cells['BG']), len(cells['HM'])))
