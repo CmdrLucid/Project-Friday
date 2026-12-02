@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (533)
+## Environment variables (534)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -524,8 +524,9 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WMAPDIR` (tools/patch_worldmap.py) - by tools/worldmap.py (<exe dir>/worldmap, LANDSTALKER_WMAPDIR overrides). Without the data the old room map stays. Picture only: the game
 - `LANDSTALKER_WMAP_SIZE` (tools/patch_worldmap.py) - LK_ROOMMAP) writes the world map as it would open (LANDSTALKER_WMAP_SIZE 0..8, default 3 = 8 x 4 [docs: HANDOFF]
 - `LANDSTALKER_WSAUTO` **(test aid)** (tools/patch_modws.py) - test aid: after N ms the open workshop writes wsauto.png (LANDSTALKER_SHOT_DIR) and closes itself [docs: MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_WSAUTOMOD` **(test aid)** (tools/patch_modws.py) - test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSCLICKS` **(test aid)** (tools/patch_modws.py) - test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move) [docs: MOD_WORKSHOP_PLAN]
-- `LANDSTALKER_WSDATA` **(test aid)** (tools/modws/modws.c) - test aid: path of modws.dat (default <exe dir>/lang/modws.dat, then <exe dir>/../build/lang/modws.dat)
+- `LANDSTALKER_WSDATA` **(test aid)** (tools/modws/modws.c) - test aid: path of modws.dat (default <exe dir>/lang/modws.dat, then <exe dir>/../build/lang/modws.dat) [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSFONTDIR` **(test aid)** (tools/patch_modws.py) - test aid: folder of the ws_*.dat font table (default <exe dir>/lang, then <exe dir>/../lang) [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSSHOT` **(test aid)** (tools/patch_modws.py) - test aid: frames at which the Mod Workshop is written as wsshot_FRAME.png
 - `LANDSTALKER_WSSHOT_EDIT` (tools/patch_modws.py) - text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) */

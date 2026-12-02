@@ -81,12 +81,6 @@
  "Undo": {
   "de": "Rückgängig"
  },
- "Active after the next start": {
-  "de": "Gilt nach dem nächsten Start"
- },
- "Saved. Active after the next start.": {
-  "de": "Gespeichert. Gilt nach dem nächsten Start."
- },
  "Could not save!": {
   "de": "Konnte nicht speichern!"
  },
@@ -104,5 +98,35 @@
  },
  "Search off": {
   "de": "Suche aus"
+ },
+ "Saved. START applies it now.": {
+  "de": "Gespeichert. START übernimmt es jetzt."
+ },
+ "Apply": {
+  "de": "Übernehmen"
+ },
+ "Applying ...": {
+  "de": "Wird übernommen ..."
+ },
+ "Not applied yet": {
+  "de": "Noch nicht übernommen"
+ },
+ "Active after the next start.": {
+  "de": "Gilt nach dem nächsten Start."
+ },
+ "Could not apply.": {
+  "de": "Konnte nicht übernehmen."
+ },
+ "Applied. Refused (the translation stays):": {
+  "de": "Übernommen. Abgelehnt (die Übersetzung bleibt):"
+ },
+ "Applied. Active in the game now.": {
+  "de": "Übernommen. Gilt jetzt im Spiel."
+ },
+ "Apply failed, nothing changed.": {
+  "de": "Übernehmen fehlgeschlagen, nichts geändert."
+ },
+ "Apply needs a restart on Windows for now.": {
+  "de": "Unter Windows gilt es vorerst nach dem nächsten Start."
  }
 }

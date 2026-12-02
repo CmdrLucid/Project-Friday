@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """MOD WORKSHOP in the game (docs/MOD_WORKSHOP_PLAN.md), drawn over the whole window like the area map (patch_roommap.py), in the colours of
-the options menu / mock-ups v1 (user 2026-12-02).  v6: own pixel pointer (white arrow, dark edge, gold shade, page scale; the system pointer is off while the page is open; pad / keyboard hide it until the mouse moves).
+the options menu / mock-ups v1 (user 2026-12-02).  v7: APPLY without a restart (START / F5 / Ctrl+S): tools/langbuild.py --only CODE into <out>/.workshop-apply in a thread (posix_spawn, 2 min limit), files moved in only after a good build, then lk_lang_reload(); refused texts marked from its log; Linux only (Windows: next start).
+v6: own pixel pointer (white arrow, dark edge, gold shade, page scale; the system pointer is off while the page is open; pad / keyboard hide it until the mouse moves).
 v5: mouse (user 2026-12-02): click tabs / rows / search field / own text box / footer keys, double click = edit, wheel = scroll.
 v4: search (R3 / F3 / Ctrl+F; key, current, own and original text), F2 = filter, F4 = language; opened by Options > Mods (tools/patch_modwsmenu.py).
 v3: A / Enter edits the own text of a Texts row (keyboard: SDL text input, Shift+Enter new line, Ctrl+V / C / Z, Esc cancels; Y / Del = own text off), saved at once into <mods>/lang/<code>.json (the first old file kept as .before-workshop); active after the next start (Apply comes later).
@@ -16,7 +17,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v6"
+VER = "LK_MODWS v7"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -91,6 +92,9 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
     lk_disp_present(lk_rm_lastfb);
     prev = lk_map_pad();
+    { const char *e = getenv("LANDSTALKER_WSAUTOMOD"); if (e && *e) { char blk[40], key[80]; const char *t = strchr(e, '='); int n = 0;   /* test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it */
+        if (t && sscanf(e, "%39s %79[^=]%n", blk, key, &n) == 2) { lk_ws_pick_lang(); const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_lang];
+            for (int i = g->r0; i < g->r1; i++) if (!strcmp(lk_ws_rows[i].blk, blk) && !strcmp(lk_ws_rows[i].key, key)) { lk_ws_set_mod(&lk_ws_rows[i], t + 1); lk_ws_apply_start(); printf("modws: automod %s %s = '%s'\n", blk, key, t + 1); break; } } } }
     { const char *e = getenv("LANDSTALKER_WSCLICKS"); if (e && *e && s_window) { const char *q = e; int x, y, c, n;   /* test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move) */
         while (sscanf(q, "%d,%d,%d%n", &x, &y, &c, &n) == 3) { SDL_Event me; memset(&me, 0, sizeof me);
             if (c > 0) { me.type = SDL_MOUSEBUTTONDOWN; me.button.windowID = SDL_GetWindowID(s_window); me.button.button = SDL_BUTTON_LEFT; me.button.state = SDL_PRESSED; me.button.clicks = (Uint8)c; me.button.x = x; me.button.y = y; }
@@ -112,11 +116,12 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
         if (closing) { const Uint8 *ks = SDL_GetKeyboardState(NULL); int anyk = 0; for (int i = 4; i < SDL_NUM_SCANCODES && !anyk; i++) anyk = ks[i]; if ((!cur && !anyk) || SDL_GetTicks() - tclose > 1500) break; }   /* the game must not see the closing press */
         lk_mapmus_pump();   /* the music goes on (LK_MAPMUSIC v1) */
         { static long au = -2; if (au == -2) { const char *e = getenv("LANDSTALKER_WSAUTO"); au = e && *e ? atol(e) : -1; }   /* test aid: after N ms the open workshop writes wsauto.png (LANDSTALKER_SHOT_DIR) and closes itself */
-          if (au >= 0 && !closing && SDL_GetTicks() - t0 >= (Uint32)au) { const char *dir = getenv("LANDSTALKER_SHOT_DIR"); char path[700]; uint32_t *img = lk_ws_buf ? (uint32_t *)malloc((size_t)lk_ws_bw * lk_ws_bh * 4) : NULL;
+          if (au >= 0 && !closing && !lk_ws_applying && SDL_GetTicks() - t0 >= (Uint32)au) { const char *dir = getenv("LANDSTALKER_SHOT_DIR"); char path[700]; uint32_t *img = lk_ws_buf ? (uint32_t *)malloc((size_t)lk_ws_bw * lk_ws_bh * 4) : NULL;
             if (img) { for (size_t i = 0; i < (size_t)lk_ws_bw * lk_ws_bh; i++) img[i] = 0xFF000000u | (lk_ws_buf[i] & 0xFFFFFFu); snprintf(path, sizeof path, "%s/wsauto.png", dir && *dir ? dir : "shots"); printf("modws: auto shot %s %s (%d x %d)\n", lk_shot_png(path, img, lk_ws_bw, lk_ws_bh, 1) ? "wrote" : "FAILED", path, lk_ws_bw, lk_ws_bh); free(img); }
             printf("modws: auto close after %u ms, audio queued %u bytes\n", SDL_GetTicks() - t0, s_audio_dev > 0 ? SDL_GetQueuedAudioSize(s_audio_dev) : 0u); fflush(stdout); break; } }
         if (redraw) { lk_ws_dirty = 1; lk_disp_present(lk_rm_lastfb); } else SDL_Delay(10);
     }
+    while (lk_ws_applying) { lk_mapmus_pump(); if (!lk_ws_apply_poll()) SDL_Delay(10); }   /* an Apply still running finishes first (it has a time limit) */
     if (lk_ws_searching) lk_ws_search_on(0);
     SDL_ShowCursor(sysptr);
     lk_ws_open = 0;
@@ -171,5 +176,6 @@ p = os.path.join(root, "src/func_table.c"); s = open(p).read()
 if VER in s: print("func_table.c already patched:", VER)
 else:
     a = "const char *lk_lang_tr(const char *en) {"
+    s = rep(s, a, "void lk_lang_reload(void) { lk_lg_apply(lk_lg_sel); }   /* " + VER + ": the Mod Workshop's Apply: the running language again from its (rebuilt) file */\n" + a, "lk_lang_reload")
     s = rep(s, a, "const char *lk_lang_curcode(void) { return lk_lg_on && lk_lg_sel >= 0 && lk_lg_sel < lk_lg_nlang ? lk_lg_codes[lk_lg_sel] : \"en\"; }   /* " + VER + ": the code of the game's language (the Mod Workshop) */\n" + a, "lk_lang_tr")
     open(p, "w").write(s); print("func_table.c patched:", VER)

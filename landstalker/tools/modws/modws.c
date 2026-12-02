@@ -21,6 +21,7 @@ typedef struct { char t; const char *a, *b, *c; } lk_ws_kv_t;   /* U / E / F / M
 static char *lk_ws_dbuf; static lk_ws_row_t *lk_ws_rows; static int lk_ws_nrows; static lk_ws_lang_t lk_ws_langs[24]; static int lk_ws_nlang;
 static lk_ws_kv_t *lk_ws_kv; static int lk_ws_nkv; static int lk_ws_dstate;   /* 0 not tried, 1 ok, -1 missing */
 static const char *lk_ws_modsdir = "";   /* the mods folder (P line of modws.dat) */
+static const char *lk_ws_py = "", *lk_ws_tools = "", *lk_ws_rom = "", *lk_ws_src = "", *lk_ws_out = "";   /* B line: how Apply runs tools/langbuild.py */
 
 static void lk_ws_unesc(char *s) {   /* \n \t \\ in place */
     char *d = s; for (; *s; s++) { if (*s == '\\' && s[1]) { s++; *d++ = *s == 'n' ? '\n' : *s == 't' ? '\t' : *s; } else *d++ = *s; } *d = 0;
@@ -50,6 +51,7 @@ static void lk_ws_load_data(void) {
         char *f[6]; int nf = lk_ws_split(l, f, 6); char t = f[0][0];
         if (f[0][1] == 0) {
             if (t == 'P' && nf >= 2) lk_ws_modsdir = f[1];
+            else if (t == 'B' && nf >= 6) { lk_ws_py = f[1]; lk_ws_tools = f[2]; lk_ws_rom = f[3]; lk_ws_src = f[4]; lk_ws_out = f[5]; }
             else if (t == 'L' && nf >= 3 && lk_ws_nlang < 24) { lk_ws_lang_t *g = &lk_ws_langs[lk_ws_nlang++]; g->code = f[1]; g->name = f[2]; g->r0 = g->r1 = lk_ws_nrows; }
             else if (t == 'R' && nf >= 5 && lk_ws_nlang) { lk_ws_row_t *r = &lk_ws_rows[lk_ws_nrows++]; r->blk = f[1]; r->key = f[2]; r->cur = f[3]; r->mod = f[4]; r->lang = (short)(lk_ws_nlang - 1); lk_ws_langs[lk_ws_nlang - 1].r1 = lk_ws_nrows; }
             else if (t == 'X' && nf >= 3 && lk_ws_nlang) { lk_ws_lang_t *g = &lk_ws_langs[lk_ws_nlang - 1]; for (int i = g->r0; i < g->r1; i++) if (!strcmp(lk_ws_rows[i].key, f[2]) && !strcmp(lk_ws_rows[i].blk, f[1])) lk_ws_rows[i].refused = 1; }
@@ -146,11 +148,12 @@ static int lk_ws_save_lang(int li) {   /* writes <mods>/lang/<code>.json from ev
     if (rename(tmp, path)) { remove(tmp); return 0; }
     printf("modws: saved %s\n", path); return 1;
 }
+static int lk_ws_pending[24];   /* languages with own texts saved since the last Apply */
 static void lk_ws_set_mod(lk_ws_row_t *r, const char *t) {   /* the row's own text (the old one may live in the data buffer: never freed) */
-    r->mod = *t ? strdup(t) : "";
+    r->mod = *t ? strdup(t) : ""; lk_ws_pending[r->lang] = 1;
     if (!r->mod) r->mod = "";
     int ok = lk_ws_save_lang(r->lang);
-    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr(ok ? "Saved. Active after the next start." : "Could not save!")); lk_ws_msgcol = ok ? WS_GREEN : WS_RED;
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr(ok ? "Saved. START applies it now." : "Could not save!")); lk_ws_msgcol = ok ? WS_GREEN : WS_RED;
 }
 static lk_ws_row_t *lk_ws_selrow(void) { return lk_ws_nvis && lk_ws_sel < lk_ws_nvis ? &lk_ws_rows[lk_ws_vis[lk_ws_sel]] : NULL; }
 
@@ -245,6 +248,74 @@ static int lk_ws_event(const SDL_Event *ev) {   /* keyboard while editing or sea
 }
 
 
+
+/* ---------- Apply without a restart (MOD_WORKSHOP_PLAN 7): tools/langbuild.py builds the language into a temporary folder in the background,
+   only a finished build is moved into place, then the game reloads the language (lk_lang_reload).  Any error: nothing changes. ---------- */
+#ifndef _WIN32
+#include <spawn.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <sys/wait.h>
+extern char **environ;
+#endif
+static SDL_atomic_t lk_ws_apdone; static int lk_ws_applying, lk_ws_aplang, lk_ws_apstatus; static Uint32 lk_ws_apt0; static volatile long lk_ws_appid; static char lk_ws_aptmp[1100];
+static int SDLCALL lk_ws_apply_thread(void *u) {
+    (void)u; lk_ws_apstatus = -1;
+#ifndef _WIN32
+    char lb[1100], log[1200], menv[1100]; snprintf(lb, sizeof lb, "%s/langbuild.py", lk_ws_tools); snprintf(log, sizeof log, "%s/log.txt", lk_ws_aptmp); snprintf(menv, sizeof menv, "LANDSTALKER_MODS=%s", lk_ws_modsdir);
+    char *argv[] = { (char *)lk_ws_py, lb, (char *)lk_ws_rom, (char *)lk_ws_src, lk_ws_aptmp, (char *)"--only", (char *)lk_ws_langs[lk_ws_aplang].code, NULL };
+    int ne = 0; while (environ[ne]) ne++;
+    char **envp = (char **)calloc((size_t)ne + 2, sizeof *envp); int k = 0;
+    if (envp) { for (int i = 0; i < ne; i++) if (strncmp(environ[i], "LANDSTALKER_MODS=", 17)) envp[k++] = environ[i]; envp[k++] = menv; envp[k] = NULL;
+        posix_spawn_file_actions_t fa; posix_spawn_file_actions_init(&fa); posix_spawn_file_actions_addopen(&fa, 1, log, O_WRONLY | O_CREAT | O_TRUNC, 0644); posix_spawn_file_actions_adddup2(&fa, 1, 2);
+        pid_t pid; if (posix_spawn(&pid, lk_ws_py, &fa, NULL, argv, envp) == 0) { int st = 0; lk_ws_appid = pid; if (waitpid(pid, &st, 0) == pid) lk_ws_apstatus = WIFEXITED(st) ? WEXITSTATUS(st) : -2; lk_ws_appid = 0; }
+        posix_spawn_file_actions_destroy(&fa); free(envp); }
+#endif
+    SDL_AtomicSet(&lk_ws_apdone, 1); return 0;
+}
+static void lk_ws_apply_start(void) {
+    if (lk_ws_applying || lk_ws_editing || !lk_ws_nlang) return;
+#ifdef _WIN32
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Apply needs a restart on Windows for now.")); lk_ws_msgcol = WS_GOLD; return;
+#else
+    if (!*lk_ws_py || !*lk_ws_out) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Active after the next start.")); lk_ws_msgcol = WS_GOLD; return; }
+    snprintf(lk_ws_aptmp, sizeof lk_ws_aptmp, "%s/.workshop-apply", lk_ws_out); mkdir(lk_ws_aptmp, 0755);
+    lk_ws_aplang = lk_ws_lang; lk_ws_applying = 1; SDL_AtomicSet(&lk_ws_apdone, 0); lk_ws_apt0 = SDL_GetTicks();
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Applying ...")); lk_ws_msgcol = WS_GOLD;
+    SDL_Thread *th = SDL_CreateThread(lk_ws_apply_thread, "modws-apply", NULL); if (th) SDL_DetachThread(th); else { lk_ws_applying = 0; snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Could not apply.")); lk_ws_msgcol = WS_RED; }
+#endif
+}
+static int lk_ws_apply_poll(void) {   /* every loop pass: 1 = finished now (draw again) */
+#ifndef _WIN32
+    if (!lk_ws_applying) return 0;
+    if (!SDL_AtomicGet(&lk_ws_apdone)) { if (SDL_GetTicks() - lk_ws_apt0 > 120000u && lk_ws_appid > 0) kill((pid_t)lk_ws_appid, SIGKILL); return 0; }   /* a time limit of 2 minutes */
+    lk_ws_applying = 0;
+    const char *code = lk_ws_langs[lk_ws_aplang].code; char a[1300], b[1300]; int ok = 0, nref = 0;
+    snprintf(a, sizeof a, "%s/%s.bin", lk_ws_aptmp, code); { FILE *t = fopen(a, "rb"); ok = lk_ws_apstatus == 0 && t; if (t) fclose(t); }
+    if (ok) {
+        static const char *const ext[3] = { ".bin", ".jpn.bin", ".modded" };
+        for (int e = 0; e < 3; e++) { snprintf(a, sizeof a, "%s/%s%s", lk_ws_aptmp, code, ext[e]); snprintf(b, sizeof b, "%s/%s%s", lk_ws_out, code, ext[e]);
+            FILE *t = fopen(a, "rb"); if (t) { fclose(t); if (rename(a, b)) ok = 0; } else if (e == 2) remove(b); }   /* no .modded = built without a mod */
+        /* the refused texts: 'mod text refused (the translation stays): <block> <key> - <why>' */
+        const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_aplang]; for (int i = g->r0; i < g->r1; i++) lk_ws_rows[i].refused = 0;
+        snprintf(a, sizeof a, "%s/log.txt", lk_ws_aptmp); FILE *lf = fopen(a, "r"); char line[1200];
+        while (lf && fgets(line, sizeof line, lf)) { char *q = strstr(line, "(the translation stays): "); char blk[40], key[80]; if (!q) continue;
+            if (sscanf(q + 25, "%39s %79s", blk, key) == 2) for (int i = g->r0; i < g->r1; i++) if (!strcmp(lk_ws_rows[i].blk, blk) && !strcmp(lk_ws_rows[i].key, key)) { lk_ws_rows[i].refused = 1; nref++; } }
+        if (lf) fclose(lf);
+        lk_ws_vfilter = -1;
+    }
+    if (ok) {
+        lk_ws_pending[lk_ws_aplang] = 0;
+        if (!strcmp(code, lk_ws_curcode())) { extern void lk_lang_reload(void); lk_lang_reload(); }   /* the running language: reloaded now */
+        if (nref) snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s %d", lk_ws_tr("Applied. Refused (the translation stays):"), nref); else snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Applied. Active in the game now."));
+        lk_ws_msgcol = nref ? WS_RED : WS_GREEN;
+    } else { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s (%s/log.txt)", lk_ws_tr("Apply failed, nothing changed."), lk_ws_aptmp); lk_ws_msgcol = WS_RED; }
+    printf("modws: apply %s: status %d, %s, %d refused, %u ms\n", code, lk_ws_apstatus, ok ? "applied" : "FAILED", nref, SDL_GetTicks() - lk_ws_apt0);
+    return 1;
+#else
+    return 0;
+#endif
+}
 /* ---------- mouse: regions registered while drawing (logical pixels), looked up on a click ---------- */
 typedef struct { short x0, y0, x1, y1, kind, arg; const char *key; } lk_ws_hit_t;
 enum { WSH_TAB = 1, WSH_ROW, WSH_EDIT, WSH_SEARCH, WSH_KEY, WSH_LIST };
@@ -388,10 +459,10 @@ static void lk_ws_page_texts(void) {
     }
     { int nm = 0, nr = 0; if (lk_ws_nlang) for (int i = lk_ws_langs[lk_ws_lang].r0; i < lk_ws_langs[lk_ws_lang].r1; i++) { nm += *lk_ws_rows[i].mod != 0; nr += lk_ws_rows[i].refused; }
       char t[120]; snprintf(t, sizeof t, "%d %s, %d %s", nm, lk_ws_tr("texts changed"), nr, lk_ws_tr("problems")); ws_text(xr0 + 8, y1 - 18, t, nr ? WS_RED : WS_GREEN, tw); }
-    static const char *const keys[] = { "A", "Edit", "Y", "Reset", "X", "Filter", "SELECT", "Language", "R3", "Search", "B", "Back", NULL };
+    static const char *const keys[] = { "A", "Edit", "Y", "Reset", "X", "Filter", "SELECT", "Language", "R3", "Search", "START", "Apply", "B", "Back", NULL };
     static const char *const ekeys[] = { "Enter", "Done", "Shift+Enter", "New line", "Esc", "Cancel", "Ctrl+Z", "Undo", NULL };
     static const char *const skeys[] = { "Enter", "Done", "Esc", "Search off", NULL };
-    if (lk_ws_editing) lk_ws_footer(ekeys, NULL); else if (lk_ws_searching) lk_ws_footer(skeys, NULL); else lk_ws_footer(keys, "Active after the next start");
+    if (lk_ws_editing) lk_ws_footer(ekeys, NULL); else if (lk_ws_searching) lk_ws_footer(skeys, NULL); else lk_ws_footer(keys, lk_ws_applying ? "Applying ..." : lk_ws_pending[lk_ws_lang] ? "Not applied yet" : NULL);
 }
 static void lk_ws_page_later(void) {
     const int LW = lk_ws_LW, LH = lk_ws_LH; ws_box(6, 30, LW - 7, LH - 29, WS_PUR);
@@ -429,9 +500,12 @@ static void lk_ws_render(int W, int H) {
 static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of the page's loop: 1 = draw again, -1 = close */
     int rd = 0; const int pg = (lk_ws_LH - 29 - 71) / 14;
 #define WSB(b) (ed & (1u << SDL_CONTROLLER_BUTTON_##b))
+    if (lk_ws_typing() && lk_ws_apply_poll()) rd = 1;
     if (lk_ws_searching) { if (WSB(B)) { lk_ws_search[0] = 0; lk_ws_search_on(0); return 1; } if (WSB(A)) { lk_ws_search_on(0); return 1; } return 0; }   /* searching: A = done, B = search off */
     if (lk_ws_editing) { if (WSB(B)) { lk_ws_edit_end(0); return 1; } if (WSB(A)) { lk_ws_edit_end(1); return 1; } return 0; }   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
     if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_F8) return -1;
+    if (lk_ws_apply_poll()) rd = 1;
+    if (WSB(START) || kdown == SDL_SCANCODE_F5 || (kdown == SDL_SCANCODE_S && (SDL_GetModState() & KMOD_CTRL))) { lk_ws_apply_start(); return 1; }   /* Apply: START / F5 / Ctrl+S */
     if (lk_ws_tab == 1 && (WSB(A) || kdown == SDL_SCANCODE_RETURN)) { lk_ws_edit_begin(); return 1; }
     if (lk_ws_tab == 1 && (WSB(Y) || kdown == SDL_SCANCODE_DELETE)) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }   /* own text off: the translation again */
     if (WSB(RIGHTSHOULDER) || kdown == SDL_SCANCODE_PAGEDOWN || kdown == SDL_SCANCODE_TAB) { lk_ws_tab = (lk_ws_tab + 1) & 3; rd = 1; }
@@ -465,6 +539,7 @@ static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the foote
     if (!strcmp(k, "X")) { lk_ws_filter = (lk_ws_filter + 1) & 3; lk_ws_sel = lk_ws_top = 0; return 1; }
     if (!strcmp(k, "SELECT")) { if (lk_ws_nlang) { lk_ws_lang = (lk_ws_lang + 1) % lk_ws_nlang; lk_ws_sel = lk_ws_top = 0; } return 1; }
     if (!strcmp(k, "R3")) { lk_ws_search_on(1); return 1; }
+    if (!strcmp(k, "START")) { lk_ws_apply_start(); return 1; }
     return 0;
 }
 static int lk_ws_mouse(const SDL_Event *ev) {   /* motion / click / double click / wheel; 1 = draw again, -1 = close */
