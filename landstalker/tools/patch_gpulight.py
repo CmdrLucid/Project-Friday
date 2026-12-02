@@ -126,7 +126,7 @@ int lk_gl_frame(long fr, float *fu, int *iu, float *lp, float *lc, float *lf, fl
     lc[4 * k] = Lq->r; lc[4 * k + 1] = Lq->g; lc[4 * k + 2] = Lq->b; lc[4 * k + 3] = Lq->k > 0.0f ? Lq->k : 1.0f;
     lf[4 * k] = k < lk_lt_nl ? lk_lt_flk[k] : 0.0f; lf[4 * k + 1] = Lq->lava == 2 ? 1.0f : 0.0f; lf[4 * k + 2] = lk_gl_wideopt() ? Lq->hw : 0.0f; lf[4 * k + 3] = (float)Lq->tan + 4.0f * floorf(Lq->hv + 0.5f);
     if (k < lk_lt_nl && Lq->own > 0.0f && !(lk_gl_wideopt() && Lq->hw > 0.5f)) lf[4 * k + 3] = -Lq->own; }   /* LK_GLCARRIER v1: w = -radius for a flame on its own stand (set by patch_lights from data "carrier"; LANDSTALKER_LT_CARRIER=0 = off) */   /* LK_GLWIDE v2: w = along (1 x / 2 y) + 4 * half height */   /* LK_GLWIDE v2: the fire width for termS */
-  for (k = 0; k < 16; k++) { fg[4 * k] = lk_lt_f[k].fx; fg[4 * k + 1] = lk_lt_f[k].fy; fg[4 * k + 2] = lk_lt_f[k].fz; fg[4 * k + 3] = lk_lt_f[k].sun; fa[4 * k] = (float)lk_lt_f[k].ax; fa[4 * k + 1] = (float)lk_lt_f[k].ay; fa[4 * k + 2] = (float)lk_lt_f[k].tag; fa[4 * k + 3] = 0.0f; }
+  for (k = 0; k < 16; k++) { fg[4 * k] = lk_lt_f[k].fx; fg[4 * k + 1] = lk_lt_f[k].fy; fg[4 * k + 2] = lk_lt_f[k].fz; fg[4 * k + 3] = lk_lt_f[k].sun; fa[4 * k] = (float)lk_lt_f[k].ax; fa[4 * k + 1] = (float)lk_lt_f[k].ay; fa[4 * k + 2] = (float)lk_lt_f[k].tag; fa[4 * k + 3] = lk_lt_f[k].bsplit; }
   return 1; }
 /* v5 GL5a: the world of the shadow terms for the GPU (re-upload when the returned hash changes):
    w  = 74 x 222 RGBA: rows 0..73 top lo / hi, thin lo / hi; rows 74..147 back wall bits lk_lt_vw, water, early exit field lk_lt_hd lo / hi (current sun / key direction); rows 148..221 b / a: lk_lt_hdn (next sun direction);
@@ -318,6 +318,7 @@ uniform float uSun; uniform float uNl; uniform float uDn; uniform float uOd0; un
 uniform float uKA; uniform float uKK; uniform float uFade; uniform vec3 uShc; uniform vec4 uSwP; uniform vec4 uSwC;
 uniform float uNf; uniform float uNfb; uniform float uFall; uniform float uE; uniform vec3 uSd; uniform vec4 uShA[3]; uniform vec4 uShD[3];
 uniform vec4 uLP[96]; uniform vec4 uLC[96]; uniform vec4 uLF[96]; uniform vec4 uFG[16]; uniform vec4 uFA[16]; uniform float uSwSh;
+float fSun(vec4 F, vec4 Fa, float h) { if (Fa.w < 0.5) return F.w; return mix(F.w, floor(Fa.w / 256.0) * 0.001, smoothstep(mod(Fa.w, 256.0) * 0.5 - 4.0, mod(Fa.w, 256.0) * 0.5 + 4.0, h)); }   /* LK_LTBUSHLEGS v1: a figure's sun share at height h above its feet (a bush shades the legs only; lk_lt_bushlegs) */
 float B(float v) { return floor(v * 255.0 + 0.5); }
 float FNX(float f) { if (f == 2.0) return 1.0; if (f < 4.0 || f > 19.0) return 0.0; if (f == 4.0) return 0.707106781; if (f == 5.0) return 0.831469612; if (f == 6.0) return 0.923879533; if (f == 7.0) return 0.98078528; if (f == 8.0) return 1.0; if (f == 9.0) return 0.98078528; if (f == 10.0) return 0.923879533; if (f == 11.0) return 0.831469612; if (f == 12.0) return 0.707106781; if (f == 13.0) return 0.555570233; if (f == 14.0) return 0.382683432; if (f == 15.0) return 0.195090322; if (f == 16.0) return 6.123234e-17; if (f == 17.0) return -0.195090322; if (f == 18.0) return -0.382683432; if (f == 19.0) return -0.555570233; return 0.0; }   /* v9 lk_lt_fnx: face codes 4..19 = slanted faces */
 float FNY(float f) { if (f == 3.0) return 1.0; if (f < 4.0 || f > 19.0) return 0.0; if (f == 4.0) return -0.707106781; if (f == 5.0) return -0.555570233; if (f == 6.0) return -0.382683432; if (f == 7.0) return -0.195090322; if (f == 8.0) return 0.0; if (f == 9.0) return 0.195090322; if (f == 10.0) return 0.382683432; if (f == 11.0) return 0.555570233; if (f == 12.0) return 0.707106781; if (f == 13.0) return 0.831469612; if (f == 14.0) return 0.923879533; if (f == 15.0) return 0.98078528; if (f == 16.0) return 1.0; if (f == 17.0) return 0.98078528; if (f == 18.0) return 0.923879533; if (f == 19.0) return 0.831469612; return 0.0; }   /* v9 lk_lt_fny */
@@ -403,7 +404,7 @@ void main() {
       if (Lf.y > 0.5) { vec3 v = uLP[k].xyz - pp; float d = length(v), q = 1.0 - d / uLP[k].w; if (q > 0.0) t = max(t, uLC[k].w * q * q * 0.75 * Lf.x); }   /* LK_DNFIG v1 (user 2026-11-16 at a Massan door: 'sollte das Licht aus der Tuer Nigels Sprite nicht mehr anleuchten'): a window / door light lights a FIGURE from any side at 0.75 (a flat card lit from behind got 0.25): the warm glow wraps round the body */
       sr += t * uLC[k].rgb; }
     if (uSwon > 0.5) { float t = term(pp, nn, uSwP, uSwC.w) * 0.5; sr += t * uSwC.rgb; }
-    float u = F.w;
+    float u = fSun(F, Fa, Fa.y - line);
     if (uSun > 0.5 && uDn > 0.5) a = uAmb3 + uSun3 * u;
     else if (uSun > 0.5) { float k2 = uSK * u; a = vec3(uSS * 0.95 + k2, uSS * 0.98 + k2 * 0.97, uSS * 1.06 + k2 * 0.90); }
     else if (uKey > 0.5) { float k2 = uKK * u; a = vec3(uKA * 0.97 + k2 * 1.04, uKA * 0.99 + k2, uKA * 1.05 + k2 * 0.92); }
@@ -480,6 +481,7 @@ uniform float uMode; uniform vec3 uBase; uniform float uW; uniform float uK; uni
 uniform sampler2D wld; uniform vec4 uSwP; uniform vec4 uSwC; uniform float uSw; uniform float uSunR;
 uniform vec4 uFfP[8]; uniform float uFfN; uniform vec2 uFfK; uniform float uSsD; uniform float uSsW; uniform float uSsNig; uniform sampler2D ssm; uniform float uSsM;   /* LK_SSGPU v1: smooth sub-pixel blend of the lit picture: neighbour line (-1 / +1, 0 = none), its weight in 16ths */   /* LK_FFGLOW v1: glowing fireflies (world x y z, glow), count, gain / radius */
 uniform vec4 uLP[96]; uniform vec4 uLC[96]; uniform vec4 uLF[96]; uniform vec4 uFG[16]; uniform vec4 uFA[16];
+float fSun(vec4 F, vec4 Fa, float h) { if (Fa.w < 0.5) return F.w; return mix(F.w, floor(Fa.w / 256.0) * 0.001, smoothstep(mod(Fa.w, 256.0) * 0.5 - 4.0, mod(Fa.w, 256.0) * 0.5 + 4.0, h)); }   /* LK_LTBUSHLEGS v1: a figure's sun share at height h above its feet (a bush shades the legs only; lk_lt_bushlegs) */
 uniform float uNl; uniform float uAmb; uniform float uSS; uniform float uSK; uniform vec3 uAmb3; uniform vec3 uSun3; uniform float uDn; uniform float uKey; uniform float uKA; uniform float uKK; uniform vec3 uSd; uniform float uE; uniform float uSwon; uniform float uFig; uniform float uNf; uniform float uRfK; uniform float uRfD;
 float B(float v) { return floor(v * 255.0 + 0.5); }
 float FNX(float f) { if (f == 2.0) return 1.0; if (f < 4.0 || f > 19.0) return 0.0; if (f == 4.0) return 0.707106781; if (f == 5.0) return 0.831469612; if (f == 6.0) return 0.923879533; if (f == 7.0) return 0.98078528; if (f == 8.0) return 1.0; if (f == 9.0) return 0.98078528; if (f == 10.0) return 0.923879533; if (f == 11.0) return 0.831469612; if (f == 12.0) return 0.707106781; if (f == 13.0) return 0.555570233; if (f == 14.0) return 0.382683432; if (f == 15.0) return 0.195090322; if (f == 16.0) return 6.123234e-17; if (f == 17.0) return -0.195090322; if (f == 18.0) return -0.382683432; if (f == 19.0) return -0.555570233; return 0.0; }   /* v9 lk_lt_fnx: face codes 4..19 = slanted faces */
@@ -578,8 +580,9 @@ vec4 roundFig(vec2 fc, float cl, vec4 L4) {   /* GL5f: a figure as a round body 
     if (tsh) tn *= figVis(ax, uLP[k].xyz, F.z); if (tn > 0.0 && fsh) tn *= 1.0 - figBlock(pc, uLP[k].xyz, j); ss += tn * lc; }
   if (uSwon > 0.5) { vec3 g0 = term0(pc0, nc, uSwP, uSwC.w) * 0.5 * uSwC.rgb, g = term0(pc, nc, uSwP, uSwC.w) * 0.5 * uSwC.rgb; so += g0; sc += g; sl += g; ss += g; }
   float hc = 0.25 + 0.75 * max(dot(nc, uSd), 0.0), hn = 0.25 + 0.75 * max(dot(n, uSd), 0.0);   /* the sun / key light on the round body */
-  float us = F.w * clamp(hn / hc, 0.4, 1.8), uss = us; if (us > 0.0 && fsh && (uSunR > 0.5 || uKey > 0.5)) uss = us * (1.0 - figSun(pc, j) * (uKey > 0.5 ? 0.35 : 0.6));   /* at most 0.6 of the sun (was all of it), key light 0.35 (was 0.55) */   /* step 2: another figure's shadow */
-  vec3 fo = min(ambient(F0.w) + 2.2 * so, vec3(2.4)), fc0 = min(ambient(F.w) + 2.2 * sc, vec3(2.4)), fl = min(ambient(us) + 2.2 * sl, vec3(2.4)), fs = min(ambient(uss) + 2.2 * ss, vec3(2.4));
+  float fw = fSun(F, Fa, Fa.y - line), fw0 = fSun(F0, Fa0, Fa0.y - line);
+  float us = fw * clamp(hn / hc, 0.4, 1.8), uss = us; if (us > 0.0 && fsh && (uSunR > 0.5 || uKey > 0.5)) uss = us * (1.0 - figSun(pc, j) * (uKey > 0.5 ? 0.35 : 0.6));   /* at most 0.6 of the sun (was all of it), key light 0.35 (was 0.55) */   /* step 2: another figure's shadow */
+  vec3 fo = min(ambient(fw0) + 2.2 * so, vec3(2.4)), fc0 = min(ambient(fw) + 2.2 * sc, vec3(2.4)), fl = min(ambient(us) + 2.2 * sl, vec3(2.4)), fs = min(ambient(uss) + 2.2 * ss, vec3(2.4));
      /* fo = the card the light pass used (figure j0), fc0 = the card of the owner j: fc0 / fo moves the pixel's light to its owner UNAMPLIFIED (v2 first try amplified it: the maid
         became brighter whenever Nigel stood in front of her, user rec_20261107_1822) */
   vec3 a = uRfK * (fl / max(fc0, vec3(0.01)) - vec3(1.0));   /* the user wanted the shape stronger (2026-11-06): its deviation x LANDSTALKER_ROUNDFIG_K */

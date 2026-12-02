@@ -18971,6 +18971,19 @@
           21
         ],
         "why": "automatic lathe L17 400,336 z32..60 r2 : a duplicate next to plant models (28..36 from the modelled pines / bushes, just outside the 24 drop radius) or on a terrace / cliff top / path / water by modelled crates and stone buildings (2026-11-24 leftover sweep 3, sheet ~/Project-Friday-Test/lktest/lf3/lathesheet.png)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          52,
+          20,
+          54
+        ],
+        "file": "proxies/chimney_560.obj",
+        "surface": true,
+        "floor": 0,
+        "why": "Greenmaze 560 STONE CHIMNEY (user rec_20261202_0521, 2026-12-02: 'harte Kante hinter diesem Schornstein'): the collision cells (20, 52..54) at 64 reach right of and in front of the drawn chimney, the dirt wall pixels right of it hit the box's east face x 336 = a bright sword-lit band with a hard vertical edge; measured model: shaft 16 x 16 at (318, 862), cap 32 x 32 z 54..62 with the opening, 4 vine posts; the cliff (64) and dirt step (32) behind it continued as beside; remake/recipes/proxy_chimney_560.py"
       }
     ],
     "561": [

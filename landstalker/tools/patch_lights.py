@@ -297,7 +297,7 @@ static int lk_lt_msok(int mi) { return lk_lt_mtrin[mi] > 0 && (lk_lt_msurf[mi] |
 static int16_t lk_lt_obj[74][74];
 static float lk_lt_flk[LK_LT_ML];
 static lk_lt_light lk_lt_sw; static float lk_lt_swk; static int lk_lt_swon;   /* v3: glow of Nigel's sword (EquippedSword $FF114E 1..4), a light that moves: no cache, no shadow */
-typedef struct { float fx, fy, fz; int ax, ay; float sun; int tag; int type; } lk_lt_fig;   /* type: entity type +3B (LK_LTBOOKFL v1), -1 statue */   /* tag (v7): entity offset / 0x80 + 1 = lk_lt_spre of its own sprite pixels */
+typedef struct { float fx, fy, fz; int ax, ay; float sun; int tag; int type; float bsplit; } lk_lt_fig;   /* type: entity type +3B (LK_LTBOOKFL v1), -1 statue */   /* tag (v7): entity offset / 0x80 + 1 = lk_lt_spre of its own sprite pixels */
 static lk_lt_fig lk_lt_f[16]; static int lk_lt_nf, lk_lt_on;
 int lk_lt_nigfig(void) { int j; for (j = 0; j < lk_lt_nf && j < 16; j++) if (lk_lt_f[j].tag == 1) return j; return -1; }   /* LK_SSGPU v2: the figure index of Nigel (tag 1 = entity offset 0) or -1, for the GPU sprint blend */
 static float lk_lt_fb[512][12]; static int lk_lt_nfb, lk_lt_fbj[512], lk_lt_fmall, lk_lt_fmask, lk_lt_pbox[LK_LT_ML][16][4], lk_lt_curx, lk_lt_cury;   /* pbox: v8 SPEED, screen box of each flame / figure shadow (lk_lt_shadowed skips pixels outside) */ static void lk_lt_fmkbuild(void);   /* v8 SPEED: per figure the screen region its shadow can fall into (key light): its card box x0 y0 x1 y1 swept along (ex, ey); figsun only there, only those figures */
@@ -1391,6 +1391,7 @@ static float lk_lt_pcl(int k, float x, float y, float z) {   /* clearance of poi
   if (zr < 0.0f || zr >= H) return 9999.0f;
   f = zr / H * 8.0f; b = (int)f; if (b > 7) b = 7;
   return sqrtf(dx * dx + dy * dy) - lk_lt_pprof[m][b]; }
+static int lk_lt_pvmode;   /* LK_LTBUSHLEGS v1: 0 = every plant, 1 = all but the bushes, 2 = the bushes only (lk_lt_plantvis) */
 static float lk_lt_plantvis(float px, float py, float pz) {   /* share of the sun that the plants let through to a point (1 = none in the way) */
   const float *sd = lk_lt_sdp ? lk_lt_sdp : lk_lt_sd; float hl = sqrtf(sd[0] * sd[0] + sd[1] * sd[1]), res = 1.0f, t;
   if (!lk_lt_plantopt() || lk_lt_pl1 <= lk_lt_pl0 || sd[2] <= 0.0f) return 1.0f;
@@ -1399,9 +1400,29 @@ static float lk_lt_plantvis(float px, float py, float pz) {   /* share of the su
     float x = px + sd[0] * t, y = py + sd[1] * t, z = pz + sd[2] * t, c; int cx = (int)(x * 0.0625f), cy = (int)(y * 0.0625f), a, b, j;
     if (z > lk_lt_pgtop || x < 0.0f || y < 0.0f || cx >= 74 || cy >= 74) break;
     for (b = cy - 1; b <= cy + 1; b++) for (a = cx - 1; a <= cx + 1; a++) { int q; if (a < 0 || b < 0 || a >= 74 || b >= 74) continue;
-      for (q = lk_lt_pgh[b][a]; q >= 0; q = lk_lt_pgn[q]) { c = lk_lt_pcl(lk_lt_pl0 + q, x, y, z); if (c <= 0.0f) return 0.0f; if (c < 9999.0f) { float r = LK_LT_PEN * c / (t * hl); if (r < res) res = r; } } }
-    for (j = 0; j < lk_lt_npgbig; j++) { c = lk_lt_pcl(lk_lt_pgbig[j], x, y, z); if (c <= 0.0f) return 0.0f; if (c < 9999.0f) { float r = LK_LT_PEN * c / (t * hl); if (r < res) res = r; } } }
+      for (q = lk_lt_pgh[b][a]; q >= 0; q = lk_lt_pgn[q]) { if (lk_lt_pvmode && (lk_lt_pvmode == 1) == (lk_lt_plant[lk_lt_pl0 + q][1] == LK_LT_PBUSH)) continue; c = lk_lt_pcl(lk_lt_pl0 + q, x, y, z); if (c <= 0.0f) return 0.0f; if (c < 9999.0f) { float r = LK_LT_PEN * c / (t * hl); if (r < res) res = r; } } }
+    for (j = 0; j < lk_lt_npgbig; j++) { if (lk_lt_pvmode && (lk_lt_pvmode == 1) == (lk_lt_plant[lk_lt_pgbig[j]][1] == LK_LT_PBUSH)) continue; c = lk_lt_pcl(lk_lt_pgbig[j], x, y, z); if (c <= 0.0f) return 0.0f; if (c < 9999.0f) { float r = LK_LT_PEN * c / (t * hl); if (r < res) res = r; } } }
   return res; }
+static int lk_lt_bushlegon(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_LT_BUSHLEGS"); v = e ? atoi(e) : 1; } return v; }   /* LK_LTBUSHLEGS v1 test aid: 0 = a bush shades the whole figure as before, 2 = on + print the values per figure */
+static void lk_lt_bushlegs(lk_lt_fig *G) {   /* LK_LTBUSHLEGS v1 (user 2026-12-02, room 556, rec_20261202_0521 frame 4377: 'nur seine Beine im Schatten ... wenn sein Kopf ueber dem Busch steht';
+     ONLY bushes, other plants / buildings shade the whole figure as before): a figure's sun share is one value (the march from 20 above its feet). When a BUSH darkens it,
+     the height where the bushes' shadow ends on the figure axis is found (bush-only march at 2 unit steps, share 0.5; at most 16 = the legs, LANDSTALKER_LT_BUSHLEGH) and sent with the share without bushes:
+     the GPU (fSun) gives the pixels below that line the legs' share (bush shade at 4 above the feet) and the pixels above the share without the bushes, soft over 8 units.
+     G->bsplit = 0: one share as before; else round(line * 2) + 256 * round(upper share * 1000) (G->sun = the legs' share). */
+  float vA, pN, pB, lo, hi, hb = -1.0f, h, prev, sd2 = lk_lt_sd[2];
+  G->bsplit = 0.0f;
+  if (!lk_lt_sun || !lk_lt_bushlegon() || LK_LT_PBUSH < 0 || sd2 <= 0.0f || G->sun >= sd2 - 0.001f) return;
+  vA = lk_lt_sunvis(G->fx, G->fy, G->fz + 20.0f, 0);
+  lk_lt_pvmode = 1; pN = lk_lt_plantvis(G->fx, G->fy, G->fz + 20.0f);
+  lk_lt_pvmode = 2; pB = lk_lt_plantvis(G->fx, G->fy, G->fz + 4.0f);
+  lo = sd2 * fminf(vA, fminf(pN, pB)); hi = sd2 * fminf(vA, pN);
+  if (hi > lo + 0.02f) { prev = pB;
+    for (h = 6.0f; h <= 96.0f; h += 2.0f) { float pb = lk_lt_plantvis(G->fx, G->fy, G->fz + h); if (pb >= 0.5f) { hb = h - 2.0f + 2.0f * fminf(fmaxf((0.5f - prev) / fmaxf(pb - prev, 1e-3f), 0.0f), 1.0f); break; } prev = pb; }
+    if (hb < 0.0f) hb = 96.0f;
+    { static float lg = -1.0f; if (lg < 0.0f) { const char *e = getenv("LANDSTALKER_LT_BUSHLEGH"); lg = e ? (float)atof(e) : 16.0f; } if (hb > lg) hb = lg; } }   /* LANDSTALKER_LT_BUSHLEGH: the highest a bush's shadow reaches on a figure (default 16 = the legs; user: 'nur seine Beine'; a bush on a raised step beside Nigel reached 39 by the geometry) */
+  lk_lt_pvmode = 0;
+  if (lk_lt_bushlegon() == 2) printf("bushlegs: tag %%d at %%.0f,%%.0f,%%.0f sun %%.3f vA %%.2f noBush %%.2f bush4 %%.2f lo %%.3f hi %%.3f line %%.1f\n", G->tag, G->fx, G->fy, G->fz, G->sun, vA, pN, pB, lo, hi, hb);   /* test aid LANDSTALKER_LT_BUSHLEGS=2: the values per figure */
+  if (hb > 0.0f) { G->sun = lo; G->bsplit = (float)lroundf(hb * 2.0f) + 256.0f * (float)lroundf(hi * 1000.0f); } }
 static int lk_lt_plcell(int cx, int cy) { int q; for (q = 0; lk_lt_corr[q].room >= 0; q++) if (lk_lt_corr[q].room == lk_o_room && lk_lt_corr[q].op == 14) { const int16_t *a = lk_lt_corr[q].a;   /* LK_LTPLANTCELL v1 (user 2026-11-21, docks 641:
     a hard vertical sword-light line down the pine beside the crate shed): the pine group's collision cells 46..48 x 19..20 are drawn mixed with the shed (no catalogue
     pine tiles), stayed 64 high boxes that ENCLOSE the pine crown, and the light hit the box wall instead of the pine; data op "plantcells" = treat as catalogue plant cells */
@@ -2239,6 +2260,7 @@ static void lk_lt_step(void) {   /* once per frame: room / height map change, fl
     lk_lt_f[lk_lt_nf].fx = (float)SW(b + 0x14); lk_lt_f[lk_lt_nf].fy = (float)SW(b + 0x16); lk_lt_f[lk_lt_nf].fz = (float)(int16_t)SW(b + 0x12);
     lk_lt_f[lk_lt_nf].ax = ax; lk_lt_f[lk_lt_nf].ay = ay; lk_lt_f[lk_lt_nf].tag = (o >> 7) + 1; lk_lt_f[lk_lt_nf].type = SB(b + 0x3B) & 0xFF;
     lk_lt_f[lk_lt_nf].sun = lk_lt_sun ? lk_lt_sd[2] * fminf(lk_lt_sunvis(lk_lt_f[lk_lt_nf].fx, lk_lt_f[lk_lt_nf].fy, lk_lt_f[lk_lt_nf].fz + 20.0f, 0), lk_lt_plantvis(lk_lt_f[lk_lt_nf].fx, lk_lt_f[lk_lt_nf].fy, lk_lt_f[lk_lt_nf].fz + 20.0f)) : lk_lt_key ? lk_lt_keyvis(lk_lt_f[lk_lt_nf].fx, lk_lt_f[lk_lt_nf].fy, lk_lt_f[lk_lt_nf].fz + 20.0f) : 0.0f;
+    lk_lt_bushlegs(&lk_lt_f[lk_lt_nf]);
     lk_lt_nf++;
   }
   { int q, nj = -1; lk_sf_n = 0;   /* LK_STATFIG v1: statues drawn in the room picture join the figures (their world foot; the screen anchor through Nigel's own picture -> sprite offset) */
@@ -2246,7 +2268,7 @@ static void lk_lt_step(void) {   /* once per frame: room / height map change, fl
     if (nj >= 0 && lk_sf_on()) for (q = 0; lk_sf_tab[q][0] >= 0 && lk_lt_nf < 16 && lk_sf_n < 2; q++) if (lk_sf_tab[q][0] == lk_o_room) {
       const lk_lt_fig *N = &lk_lt_f[nj]; lk_lt_fig *F = &lk_lt_f[lk_lt_nf]; float du = (float)N->ax - (N->fx - N->fy), dv = (float)N->ay - ((N->fx + N->fy) * 0.5f - N->fz);
       F->fx = (float)lk_sf_tab[q][1]; F->fy = (float)lk_sf_tab[q][2]; F->fz = (float)lk_sf_tab[q][3];
-      F->ax = (int)lroundf(F->fx - F->fy + du); F->ay = (int)lroundf((F->fx + F->fy) * 0.5f - F->fz + dv); F->tag = 240 + lk_sf_n; F->type = -1;
+      F->ax = (int)lroundf(F->fx - F->fy + du); F->ay = (int)lroundf((F->fx + F->fy) * 0.5f - F->fz + dv); F->tag = 240 + lk_sf_n; F->type = -1; F->bsplit = 0.0f;
       F->sun = lk_lt_sun ? lk_lt_sd[2] * fminf(lk_lt_sunvis(F->fx, F->fy, F->fz + 20.0f, 0), lk_lt_plantvis(F->fx, F->fy, F->fz + 20.0f)) : lk_lt_key ? lk_lt_keyvis(F->fx, F->fy, F->fz + 20.0f) : 0.0f;
       lk_sf_q[lk_sf_n++] = q; lk_lt_nf++; } }
   lk_lt_nfb = 0;
@@ -2344,7 +2366,7 @@ def plant_table():   # LK_LTPLANT v1 (2026-11-20, user: 'alle Kiefern und Buesch
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "plants.json")
     if not os.path.isfile(path):
         print("patch_lights: no data/plants.json (plant models off)")
-        return "static const float *const lk_lt_pmt[] = { 0 }; static const int lk_lt_pmn[] = { 0 }; static const float lk_lt_pmr[] = { 0.0f };\nstatic const int16_t lk_lt_plant[][5] = { {-1, 0, 0, 0, 0} };\n#define LK_LT_PBIG -1\nstatic const float lk_lt_pph[] = { 1.0f }; static const float lk_lt_pprof[][8] = { { 0 } };\n"
+        return "static const float *const lk_lt_pmt[] = { 0 }; static const int lk_lt_pmn[] = { 0 }; static const float lk_lt_pmr[] = { 0.0f };\nstatic const int16_t lk_lt_plant[][5] = { {-1, 0, 0, 0, 0} };\n#define LK_LT_PBIG -1\n#define LK_LT_PBUSH -1\nstatic const float lk_lt_pph[] = { 1.0f }; static const float lk_lt_pprof[][8] = { { 0 } };\n"
     d = json.load(open(path)); names = sorted(d["models"]); out = []; rad = []; ntri = []; hh = []; prof = []
     for i, n in enumerate(names):
         t = mesh_tris(os.path.join(os.path.dirname(path), d["models"][n])); ntri.append(len(t) // 18)
@@ -2363,6 +2385,7 @@ def plant_table():   # LK_LTPLANT v1 (2026-11-20, user: 'alle Kiefern und Buesch
             "static const int lk_lt_pmn[] = { %s };\n" % ", ".join(str(v) for v in ntri) + "static const float lk_lt_pmr[] = { %s };   /* footprint radius per model */\n" % ", ".join("%.2ff" % v for v in rad) +
             "static const int16_t lk_lt_plant[][5] = { %s };\n" % ", ".join(rows + ["{-1, 0, 0, 0, 0}"]) +
             "#define LK_LT_PBIG %d   /* the big round tree's model (owns its 4 x 4 collision block) */\n" % (names.index("bigtree") if "bigtree" in names else -1) +
+            "#define LK_LT_PBUSH %d   /* the bush model (LK_LTBUSHLEGS v1: a bush shades a figure only up to its shadow line) */\n" % (names.index("bush") if "bush" in names else -1) +
             "static const float lk_lt_pph[] = { %s };   /* model height */\n" % ", ".join("%.2ff" % v for v in hh) +
             "static const float lk_lt_pprof[][8] = { %s };   /* radius per eighth of the height (LK_LTPLANT v2, lk_lt_plantvis) */\n" % ", ".join("{ %s }" % ", ".join("%.2ff" % v for v in p) for p in prof))
 MODULE = MODULE.replace("/*LK_LT_CORR*/", corr_table() + cat_table() + plant_table())

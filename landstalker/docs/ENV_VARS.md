@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (516)
+## Environment variables (518)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -196,6 +196,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_ARCHFILL` (tools/patch_lights.py) - 2026-11-08: arch gaps in thin tall walls filled [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_LT_BOOKFL` (tools/patch_lights.py) - LK_LTBOOKFL v1 (user 2026-11-22 rec_20261122_2223 church 699: 'ganz komische, duenne Schattenstriche weg von den Buechern'): the four books of the [docs: INDEX]
 - `LANDSTALKER_LT_BUSHELL` **(test aid)** (tools/patch_lights.py) - v9 test aid: 0 = the old round sphere [docs: HANDOFF, INDEX, LIGHT_PROXY_PLAN]
+- `LANDSTALKER_LT_BUSHLEGH` (tools/patch_lights.py) - LANDSTALKER_LT_BUSHLEGH: the highest a bush's shadow reaches on a figure (default 16 = the legs; user: 'nur seine Beine'; a bush on a raised step beside Nigel reached 39 by the geometry) [docs: HANDOFF]
+- `LANDSTALKER_LT_BUSHLEGS` **(test aid)** (tools/patch_lights.py) - LK_LTBUSHLEGS v1 test aid: 0 = a bush shades the whole figure as before, 2 = on + print the values per figure [docs: HANDOFF]
 - `LANDSTALKER_LT_CARRIER` (tools/patch_lights.py) - LK_GLCARRIER v1 (brazier stands, user 2026-11-09 'next forms'): the view ray of the flame's [docs: DEBUGGING, HANDOFF, INDEX, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_CARVEMED` (tools/patch_lights.py) - smoothing: 3 x 3 median of the carved heights (gaps in the [docs: DEBUGGING, HANDOFF, INDEX, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_CARVEOUT` **(test aid)** (tools/patch_lights.py) - test aid: 0 = outdoor shapes not carved [docs: DEBUGGING, HANDOFF, INDEX, LIGHT_PROXY_PLAN]
@@ -237,7 +239,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_MODELALL` **(test aid)** (tools/patch_lights.py) - test aid: every Blender mesh as a real surface, also the unverified ones [docs: DEBUGGING, HANDOFF, INDEX, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_MODELOUT` **(test aid)** (tools/patch_lights.py) - outdoor rooms too (sun; 2026-11-08 late), test aid =0 [docs: HANDOFF, INDEX, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_MODELSM` **(test aid)** (tools/patch_gpulight.py) - redrawn when the room world or d changes. LANDSTALKER_LT_MODELSM=0 = off (test aid: stage 1 only) */ [docs: DEBUGGING, HANDOFF, INDEX, LIGHT_PROXY_PLAN]
-- `LANDSTALKER_LT_NOFIGSH` **(test aid)** (tools/patch_gpulight.py) - test aid (2026-11-22): LANDSTALKER_LT_NOFIGSH=1 = no figure shadows on the GPU [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_LT_NOFIGSH` **(test aid)** (tools/patch_gpulight.py) - test aid (2026-11-22): LANDSTALKER_LT_NOFIGSH=1 = no figure shadows on the GPU [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_LT_OBJMODEL` (tools/patch_lights.py) - the field. DEFAULT ON since 2026-11-09 (user: "ja"); LANDSTALKER_LT_OBJMODEL=0 = off. */ [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LT_ONLY` **(test aid)** (tools/patch_lights.py) - test aid (2026-11-19, room 19 box): LANDSTALKER_LT_ONLY=K keeps only light K (as light 0) [docs: INDEX, LESSONS]
 - `LANDSTALKER_LT_PAIRDBG` **(test aid)** (tools/patch_lights.py) - test aid (2026-11-19, statue shadows): pairs of every light with every figure at frame N [docs: DEBUGGING, INDEX]

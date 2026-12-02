@@ -490,3 +490,9 @@ FINAL = with material, approved by the user.
 - Model: front half in convex pieces (core up to the niche back plane, caps between / beside the windows, lintel slices over the arches), back half only above the wall (208..240), the wall piece behind (cells 23..25 x 16, 16..208) so the op's clean-up keeps the wall closed; 364 vertices, 648 triangles, every triangle turned outward. View ray check against the drawing: niche hits = black window pixels within 1 px (scratch tool lktest/turm635/py/raycheck.py).
 - Remake: build a symmetric tower separately ('remake vs light variant'; the drawn tower is already symmetric).
 - STATE: light variant in the game data (mesh op cells 23..25 x 16..17, floor 16, in all three rooms); test pictures below in HANDOFF.
+
+## Greenmaze stone chimney with vine posts, room 560  (`remake/recipes/proxy_chimney_560.py` -> `landstalker/data/proxies/chimney_560.obj`; 2026-12-02, user recording rec_20261202_0521)
+- Reference: room 560, collision cells (20, 52..54) at 64 beside the forest cliff block (17..19, 47..54); window `rom_picture.py ROM 560 520 300 320 340`.
+- Measured: stone shaft 16 x 16 centred (318, 862) on the path (z 0) up to 54; mossy cap 32 x 32, z 54..62, dark opening about 12 wide (modelled down to 40); four vine posts r 2.5 under the cap corners. Behind it the cliff piece (x 304..320, y 832..848, 64) and the dirt step (x 320..336, y 832..854, 32, east face x 336) as the height map has them beside. Overlay: cap, shaft faces and posts on the drawn edges.
+- Why: the box's east face x 336 took the view rays of the dirt wall right of the drawn chimney (sword light: bright band, hard vertical edge at U 688).
+- STATE: in the game data (mesh op cells 19..20 x 52..54, floor 0); replay pictures clean; NOT played.
