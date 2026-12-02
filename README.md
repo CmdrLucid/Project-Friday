@@ -33,7 +33,7 @@ Out of the box most of the comfort and graphics additions are **on** (see the de
 **Display**
 - **Widescreen** Off / 16:10 / 16:9: real map content in the side margins, not stretched. The project draws the picture with its own renderer, and sprites, scrolling and effects are handled for the wider view.
 - **Full Height:** shows the map in the band at the bottom of the screen that the original leaves empty while you walk.
-- **Filter** (Off, Scanlines, CRT, CRT Pro, CRT Curved) and **De-Dither** (smooths the checkerboard dither patterns of the original art), **Scaling** (Fit, 4:3, Integer, Fill), borderless **Fullscreen**.
+- **Filter** (Off, Scanlines, CRT, CRT Pro, CRT Curved), **xBR** (smooths the pixel stairs on edges; mixes with every filter, needs GPU Filters) and **De-Dither** (smooths the checkerboard dither patterns of the original art), **Scaling** (Fit, 4:3, Integer, Fill), borderless **Fullscreen**.
 
 **Graphics**
 - **HUD** Original / Modern: the modern HUD drops the status bar and lays hearts (with the life numbers), the sword charge, gold and the button icons (sword, Quick Items, with the name of the bound button) over the map, so the room fills the whole screen.
@@ -67,13 +67,13 @@ Out of the box most of the comfort and graphics additions are **on** (see the de
 
 **Difficulty / Help:** damage taken (25 % to 200 %), enemy HP (50 % to 300 %) and *Friday Hints* (on by default; press Select and Friday flies out of Nigel's bag and tells you where to go next). The hints follow your progress and only mention what Nigel has actually been told: if you listened to an optional character, Friday remembers it (per save file) and gets more precise. In English, German, French, Korean and Japanese.
 
-**Dungeon map** (R3 on the controller, M on the keyboard; changeable in Keybindings): a map of the visited rooms of the current dungeon, turned like the game's own view, the whole floor at once with every door on its real wall. The D-pad moves a selection, A sets a flag and the map shows the way there, L1 / R1 switch floors; dungeon names in every language.
+**World map** (R3 on the controller, M on the keyboard; changeable in Keybindings): an isometric map of every room you have visited, drawn like the game itself. Scroll with the D-pad, zoom with L1 / R1; rooms you have not been to stay grey shapes (no spoilers). The music keeps playing while the map is open.
 
 **Keybindings:** every action can be remapped, for both controller and keyboard, including the keyboard directions; one row switches the keyboard to W A S D.
 
 **Language / Region** (own options page):
 - **Language:** English, **Deutsch** (all dialogue, with the names of the original German release), **English (JP)** (every line rewritten in the tone of the Japanese original: its jokes, characters' voices and the scenes the Western release toned down), **Francais**, **Español**, **Italiano**, **Russian**, **Ukrainian** and **Korean** (all translated in the Japanese original's tone), and **Japanese**: the original Japanese text, only with your own Japanese ROM in the same folder as your ROM (see [Download and start](#download-and-start)). The translations are written with Claude (see below) and not all have been read by native speakers yet; corrections are very welcome.
-- **Correct a text yourself (Mod Workshop):** after the first start the game has a Mods folder (`Project-Friday Mods` next to the AppImage, `Mods` in the Windows install or zip folder); open `Mod Workshop.html` in it with your browser, type the better text and press Save, and the game uses it from its next start. Please send the saved file (`lang/<language>.json`) in a GitHub issue so every player gets the correction. Step by step: [MOD_WORKSHOP.md](MOD_WORKSHOP.md).
+- **Mod Workshop (Options > Mods):** change any text of your language, the character names and the music, right in the game (controller, keyboard or mouse). Your texts apply at once with START; your own songs (`.ogg` / `.mp3` in the Mods folder) replace the game's music, matched to its loudness. Import texts from others, export your own, switch your mods off and on. Please send us your corrections in a GitHub issue so every player gets them. Step by step: [MOD_WORKSHOP.md](MOD_WORKSHOP.md).
 - **Names:** localized or the Japanese original names (Ryle instead of Nigel, ...). **Items:** the four items that are different things in the Japanese original (also needs the Japanese ROM).
 - **Bath Scene** (on by default): restores the scene in Kayla's room at Mercator castle that the Western releases block with a maid on the door (the Japanese release lets you in; the scene itself is in every version's data).
 
@@ -86,7 +86,7 @@ The goal is the **definitive way to play Landstalker on PC and Steam Deck**: the
 - **More comfort features and fixes**, driven by player feedback. Suggestions are welcome in [Discussions](https://github.com/cmdrlucid/Project-Friday/discussions) / Issues.
 - **Seamless room transitions** (prototype exists, paused) and **HD texture packs** for the 2D picture (tools exist, paused until there are textures).
 - **A 3D remake** ([`remake/`](remake/README.md), early stage): the recompiled game stays the logic core, and a new front end draws the world as hand-made 3D models in a "toy diorama" style, with the sprites kept. Assets are made and approved one at a time.
-- **Modding groundwork:** thousands of functions, variables and tables are named and documented ([`landstalker/docs/`](landstalker/docs/INDEX.md)). The long-term idea is a mod layer for text, items and scripts.
+- **Modding:** the in-game Mod Workshop does texts, names and music today; thousands of functions, variables and tables are named and documented ([`landstalker/docs/`](landstalker/docs/INDEX.md)) as groundwork for more (items, scripts, importing fan translation patches).
 - **Windows** is built and tested automatically but is still experimental. Reports from real PCs help a lot.
 
 ## Compatible ROMs
@@ -119,7 +119,11 @@ This project stands on the work of others. Thank you!
 | [**lordmir/landstalker_disasm**](https://github.com/lordmir/landstalker_disasm) | Human-made disassembly: its labels give code / data boundaries and thousands of names (`landstalker/docs/symbols.json`, tier `auto-seq`). Used locally, not copied into the repo. |
 | [**lordmir/landstalker_editor**](https://github.com/lordmir/landstalker_editor) | Documentation of data formats (maps, entities, text) as a reference when checking the loaded data. |
 | [**Dinopony/landstalker-lib**](https://github.com/Dinopony/landstalker-lib) | Room names, entity types, items, story flags and ROM table offsets (`docs/ROOMS.md`, `ENTITIES.md`, `ITEMS.md`, `FLAGS.md`, imported by `tools/import_rooms.py`, `tools/import_lib_constants.py`). |
+| **opojp** (MIT) | The world map: the isometric map drawing code and the hand-placed room layout. |
+| **paul-met** | Help with the Russian translation (texts revised by a native speaker). |
 | [**SDL2**](https://www.libsdl.org/) (zlib licence) | Window, graphics output, audio and controller input. |
+| [**Galmuri**](https://github.com/quiple/galmuri) by Lee Minseo (SIL Open Font License) | The letters of the Mod Workshop in every language. |
+| **Tremor** (BSD) and **minimp3** (CC0), both inside Genesis Plus GX | Playing your own songs (`.ogg` / `.mp3`). |
 | [**Zig**](https://ziglang.org/) (MIT) | The C compiler that builds the game on your machine from your ROM (bundled in the release packages; `zig cc`, also cross-builds the Windows package). |
 | [**Python**](https://www.python.org/) (PSF licence) | Runs the launcher and the patch tools; the Windows package bundles the embeddable distribution. |
 | [**Capstone**](https://www.capstone-engine.org/) (BSD 3-clause) | 68000 disassembly in our analysis tools (`tools/disasm.py` and others). |

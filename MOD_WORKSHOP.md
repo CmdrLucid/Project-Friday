@@ -35,15 +35,15 @@ The Names page has the main characters and the other names. The main characters 
 
 ## 5. Music
 Put your `.ogg` or `.mp3` files into `Mods/music`. On the Music page, for each piece:
-- **A** = take the next song (after the last song: Original). **Y** = Original again.
-- **X** (or Space) = listen to the song alone; the game is silent meanwhile. X again, another page or closing the workshop stops it.
+- **A** (or a click on the song field) opens the list of your songs and *Original*. Up / down (or the wheel) to choose, **A** or a click to take it, **B** closes the list. **Y** = Original again.
+- **X** (or Space) = listen to the song alone, also in the open list; the game is silent meanwhile. X again, another page or closing the workshop stops it.
 - **Left / right** = volume. 100 % is as loud as the original music. Every song is matched to the loudness of the original automatically.
 - It applies at once and is saved in `Mods/music/music.json`.
 
 Short pieces (fanfares, chest, inn and so on) stay original for now. An OGG file can carry the tags `LOOPSTART` and `LOOPLENGTH` to set the loop. Never share music you have no rights to.
 
 ## 6. Mods page: your mods, import, export
-- The page lists your mods per language and shows the mods folder.
+- **Your mods** shows two switches: **Music** and **Texts and names**. Press **A** (or click) to switch them **on / off**. Off means the original music, or the normal translation, everywhere; your files stay and come back when you switch on again. Music switches at once; texts take a few seconds (every language with own texts is built again). The switches are kept after a restart.
 - **Import:** put a `.zip` from someone's export, or a `<language>.json`, into `Mods/import`. Select it and press **A**. If your own texts would change, the game asks first: **A** replace, **X** keep mine (only new texts are taken), **B** cancel. Imported files move to `Mods/import/imported`.
 - **Export (X):** puts your own texts (no songs) into one zip in `Mods/export`. You can pass it on. No game data is inside.
 
