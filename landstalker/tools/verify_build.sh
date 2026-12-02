@@ -164,7 +164,7 @@ chk "Schnell-Items fliegen in den Knopf (Menue)"   $G/ext/Genesis-Plus-GX/core/v
 chk "Weltkarte (Karten-Taste)"                     $G/src/platform_sdl.c "LK_WMAP v6"
 chk "Musik laeuft bei offener Karte weiter"       $G/src/platform_sdl.c "LK_MAPMUSIC v1"
 chk "Musik bei offener Karte (Sound-Bilder)"        $G/src/bus.c "LK_MAPMUSIC v1"
-chk "Mod-Werkstatt (F8, Testschalter)"             $G/src/platform_sdl.c "LK_MODWS v19"
+chk "Mod-Werkstatt (F8, Testschalter)"             $G/src/platform_sdl.c "LK_MODWS v20"
 chk "Optionen > Mods oeffnet die Werkstatt"       $G/src/func_table.c "LK_MODWSMENU v1"
 chk "xBR-Glaettung (Option Anzeige)"              $G/src/func_table.c "LK_XBR v1"
 chk "Eigene Songs statt Spielmusik"               $G/src/platform_sdl.c "LK_MUSICMOD v7"

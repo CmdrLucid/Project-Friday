@@ -74,6 +74,17 @@ static const char *lk_ws_tr(const char *en) {   /* the workshop's own words in t
     for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == 'U' && !strcmp(lk_ws_kv[i].a, c) && !strcmp(lk_ws_kv[i].b, en)) return lk_ws_kv[i].c;
     return en;
 }
+extern uint32_t lk_ws_pad3(char lab[4][8]);   /* input.c (LK_MODWS v20): confirm / back / second action on the game's bindings */
+static uint32_t lk_ws_vprev;
+static const char *lk_ws_cap(const char *k) {   /* a footer cap: the roles 'A' (confirm), 'B' (back), 'X' (second action), 'Y' (reset) shown as the real pad buttons (input.c lk_ws_pad3) */
+    static char lab[4][8]; const int i = !strcmp(k, "A") ? 0 : !strcmp(k, "B") ? 1 : !strcmp(k, "X") ? 2 : !strcmp(k, "Y") ? 3 : -1;
+    if (i < 0) return k; lk_ws_pad3(lab); return lab[i][0] && strcmp(lab[i], "-") ? lab[i] : k;
+}
+static const char *lk_ws_trk(const char *en) {   /* lk_ws_tr + the caps: [A] / [B] / [X] in a text = the real buttons of these roles */
+    static char out[2][400]; static int w; char *o = out[w ^= 1]; const char *t = lk_ws_tr(en); int n = 0;
+    while (*t && n < 390) { if (t[0] == '[' && (t[1] == 'A' || t[1] == 'B' || t[1] == 'X') && t[2] == ']') { const char k[2] = { t[1], 0 }; n += snprintf(o + n, 400 - (size_t)n, "%s", lk_ws_cap(k)); t += 3; } else o[n++] = *t++; }
+    o[n < 400 ? n : 399] = 0; return o;
+}
 static const char *lk_ws_orig_find(const lk_ws_row_t *r);
 static const char *lk_ws_orig(const lk_ws_row_t *r) { if (!r->orig) ((lk_ws_row_t *)r)->orig = lk_ws_orig_find(r); return r->orig; }   /* cached: the search asks it for every row at every typed letter (was a scan of all lines each time) */
 static const char *lk_ws_orig_find(const lk_ws_row_t *r) {   /* the English original of a row ("" unknown) */
@@ -574,11 +585,11 @@ static void lk_ws_tabbar(void) {
 static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys = pairs (cap, word), NULL ends */
     const int LW = lk_ws_LW, LH = lk_ws_LH; ws_box(6, LH - 24, LW - 7, LH - 5, WS_PUR);
     int n = 0; while (keys[n]) n += 2;
-    int full = 12, caps = 12; for (int i = 0; i < n; i += 2) { int kw = ws_tw(keys[i]) + 7 + 3, ww = ws_tw(lk_ws_tr(keys[i + 1])) + 12; full += kw + ww; caps += (i == 0 || i == n - 2) ? kw + ww : kw + 6; }
+    int full = 12, caps = 12; for (int i = 0; i < n; i += 2) { int kw = ws_tw(lk_ws_cap(keys[i])) + 7 + 3, ww = ws_tw(lk_ws_tr(keys[i + 1])) + 12; full += kw + ww; caps += (i == 0 || i == n - 2) ? kw + ww : kw + 6; }
     const int room = LW - 24, mode = full <= room ? 0 : caps <= room ? 1 : 2;   /* narrow window: the middle keys without their word (1), or only the first and the last key (2) */
     int x = 12; for (int i = 0; i < n; i += 2) { const int edge = i == 0 || i == n - 2;
         if (mode == 2 && !edge) continue;
-        const int kx = x; x = ws_key(x, LH - 18, keys[i]) + 3;
+        const int kx = x; x = ws_key(x, LH - 18, lk_ws_cap(keys[i])) + 3;   /* (the role key stays the hit key) */
         if (mode == 0 || edge) x = ws_text(x, LH - 18, lk_ws_tr(keys[i + 1]), WS_WHITE, 0) + 12; else x += 3;
         ws_hit(kx - 2, LH - 22, x - 4, LH - 6, WSH_KEY, 0, keys[i]); }
     if (right) { const char *r = lk_ws_tr(right); int rx = LW - 12 - ws_tw(r); if (rx > x) ws_text(rx, LH - 18, r, WS_GREY, 0); }   /* only when there is room */
@@ -756,9 +767,9 @@ static void lk_ws_music_change(int dfile, int dvol, int orig) {   /* dfile = 1 +
 static void lk_ws_music_preview(void) {   /* X: listen to the selected piece's song alone (again = stop) */
     if (lk_musmod_previewing()) { lk_musmod_preview(NULL, 0); lk_ws_msg[0] = 0; return; }
     const lk_ws_piece_t *pc = &lk_ws_pieces[lk_ws_msel]; const char *f = lk_musmod_file(pc->num); char d[1100], path[1400];
-    if (!f) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Choose a song first (A).")); lk_ws_msgcol = WS_GOLD; return; }
+    if (!f) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Choose a song first ([A]).")); lk_ws_msgcol = WS_GOLD; return; }
     lk_ws_musicdir(d, sizeof d); snprintf(path, sizeof path, "%s/%s", d, f); lk_musmod_preview(path, lk_musmod_vol(pc->num));
-    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Listening ... (X stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Listening ... ([X] stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
 }
 static void lk_ws_dd_open(void) {   /* A / a click on the song field: the list of the songs found (and Original) */
     const lk_ws_piece_t *pc = &lk_ws_pieces[lk_ws_msel];
@@ -777,7 +788,7 @@ static void lk_ws_dd_listen(void) {   /* X in the drop-down: listen to the highl
     const lk_ws_piece_t *pc = &lk_ws_pieces[lk_ws_msel]; const char *cur = lk_musmod_file(pc->num); char d[1100], path[1400];
     lk_ws_musicdir(d, sizeof d); snprintf(path, sizeof path, "%s/%s", d, lk_ws_songs[lk_ws_ddsel - 1]);
     lk_musmod_preview(path, cur && !strcmp(cur, lk_ws_songs[lk_ws_ddsel - 1]) ? lk_musmod_vol(pc->num) : 100);
-    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Listening ... (X stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Listening ... ([X] stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
 }
 static void lk_ws_page_music(void) {
     const int LW = lk_ws_LW, LH = lk_ws_LH, y0 = 30, y1 = LH - 29, xl1 = LW * 58 / 100;
@@ -878,7 +889,7 @@ static void lk_ws_page_mods(void) {
     /* export + messages */
     ws_box(6, yb, LW - 7, y1, WS_PUR); y = yb + 7;
     ws_text(16, y, lk_ws_tr("EXPORT"), WS_GOLD, 0); y += 14 * ws_wrap(16 + ws_tw(lk_ws_tr("EXPORT")) + 16, y, tw - ws_tw(lk_ws_tr("EXPORT")) - 16, 2, lk_ws_tr("Packs your own texts into one ZIP file in the folder export, to pass on. No game data and no songs go into it."), WS_DIMG) + 2;
-    if (lk_ws_ask) { snprintf(t, sizeof t, "%s: %d %s", lk_ws_imp[lk_ws_isel].name, lk_ws_imp[lk_ws_isel].ndiff, lk_ws_tr("of your texts would be replaced. A = replace them, X = keep mine (only new ones come in), B = cancel.")); ws_wrap(16, y, tw, 3, t, WS_GOLD); }
+    if (lk_ws_ask) { snprintf(t, sizeof t, "%s: %d %s", lk_ws_imp[lk_ws_isel].name, lk_ws_imp[lk_ws_isel].ndiff, lk_ws_trk("of your texts would be replaced. [A] = replace them, [X] = keep mine (only new ones come in), [B] = cancel.")); ws_wrap(16, y, tw, 3, t, WS_GOLD); }
     else if (lk_ws_msg[0]) { y += 14 * ws_wrap(16, y, tw, 2, lk_ws_msg, lk_ws_msgcol); if (lk_ws_exresult[0] && lk_ws_jobkind == 2) ws_wrap(16, y, tw, 1, lk_ws_exresult, WS_WHITE); }
     static const char *const keys[] = { "A", "Import", "X", "Export", "B", "Back", NULL };
     static const char *const skeys[] = { "A", "On / off", "X", "Export", "B", "Back", NULL };
@@ -928,7 +939,19 @@ static void lk_ws_render(int W, int H) {
 }
 static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of the page's loop: 1 = draw again, -1 = close */
     int rd = 0; const int pg = (lk_ws_LH - 29 - 71) / 14;
-#define WSB(b) (ed & (1u << SDL_CONTROLLER_BUTTON_##b))
+    const uint32_t vn = lk_ws_pad3(NULL), ve = vn & ~lk_ws_vprev; lk_ws_vprev = vn;   /* the roles on the game's buttons (Deck default: B confirm, A back, X second action) */
+#define WSB(b) (WSB_##b)
+#define WSB_A (ve & 1u)
+#define WSB_B (ve & 2u)
+#define WSB_X (ve & 4u)
+#define WSB_Y (ve & 8u)
+#define WSB_START (ed & (1u << SDL_CONTROLLER_BUTTON_START))
+#define WSB_BACK (ed & (1u << SDL_CONTROLLER_BUTTON_BACK))
+#define WSB_RIGHTSTICK (ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSTICK))
+#define WSB_LEFTSHOULDER (ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER))
+#define WSB_RIGHTSHOULDER (ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSHOULDER))
+#define WSB_DPAD_UP (ed & (1u << SDL_CONTROLLER_BUTTON_DPAD_UP))
+#define WSB_DPAD_DOWN (ed & (1u << SDL_CONTROLLER_BUTTON_DPAD_DOWN))
     if (lk_ws_apply_poll()) rd = 1;   /* a background job (Apply / Export) finished */
     if (lk_ws_searching) { if (WSB(B)) { lk_ws_search[0] = 0; lk_ws_search_on(0); return 1; } if (WSB(A)) { lk_ws_search_on(0); return 1; } return 0; }   /* searching: A = done, B = search off */
     if (lk_ws_editing) { if (WSB(B)) { lk_ws_edit_end(0); return 1; } if (WSB(A)) { lk_ws_edit_end(1); return 1; } return 0; }   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
@@ -983,6 +1006,17 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
         else if (!held || SDL_GetTicks() - trep > (Uint32)(held == 1 ? 300 : 50)) { held = held ? 2 : 1; trep = SDL_GetTicks(); int s = lk_ws_sel + dir; if (s < 0) s = 0; if (s >= lk_ws_nvis) s = lk_ws_nvis - 1; if (s < 0) s = 0; if (s != lk_ws_sel) { lk_ws_sel = s; rd = 1; } }
     }
 #undef WSB
+#undef WSB_A
+#undef WSB_B
+#undef WSB_X
+#undef WSB_Y
+#undef WSB_START
+#undef WSB_BACK
+#undef WSB_RIGHTSTICK
+#undef WSB_LEFTSHOULDER
+#undef WSB_RIGHTSHOULDER
+#undef WSB_DPAD_UP
+#undef WSB_DPAD_DOWN
     return rd;
 }
 

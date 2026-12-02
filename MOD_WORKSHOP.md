@@ -5,7 +5,7 @@ Project-Friday is translated with the help of AI, and native speakers can do it 
 ## 1. Open the Mod Workshop
 In the game open **Options > Mods**. You find Options in the tab of the Start menu and in the file select window. The game music goes on while the workshop is open. Close it with **B** or **Esc**.
 
-You can use a controller, the keyboard or the mouse. The workshop has its own pointer: click tabs, rows and keys, double click to edit, use the wheel to scroll. **L1 / R1** or **Tab** switch between the pages: **Music, Texts, Names, Mods**.
+You can use a controller, the keyboard or the mouse. The controller buttons are the same as in the game's menus: in this guide **A** means the button that confirms there, **B** the one that goes back and **X** the game's third button. On the Steam Deck with the default buttons that is **B** (confirm), **A** (back) and **X**; the bar at the bottom of the workshop always shows the real buttons. The workshop has its own pointer: click tabs, rows and keys, double click to edit, use the wheel to scroll. **L1 / R1** or **Tab** switch between the pages: **Music, Texts, Names, Mods**.
 
 ## 2. Find the Mods folder
 Start the game once. It creates its Mods folder:
