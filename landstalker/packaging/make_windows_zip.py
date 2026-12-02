@@ -119,6 +119,8 @@ def main():
     gr = os.path.join(ROOT, "vendor", "genrecomp")
     copy(os.path.join(gr, "LICENSE"), os.path.join(lic, "genrecomp-LICENSE-MIT.txt"))
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "LICENSE.txt"), os.path.join(lic, "Genesis-Plus-GX-LICENSE.txt"))
+    copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "sound", "tremor", "COPYING"), os.path.join(lic, "Tremor-OGG-decoder-LICENSE-BSD.txt"))   # LK_MUSICMOD v3: own songs as OGG
+    copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "sound", "minimp3", "LICENSE.txt"), os.path.join(lic, "minimp3-LICENSE-CC0.txt"))   # own songs as MP3
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "m68k", "m68k.h"), os.path.join(lic, "Musashi-header-with-licence.h.txt"))
     copy(os.path.join(zig_win, "LICENSE"), os.path.join(lic, "zig-LICENSE-MIT.txt"))
     copy(os.path.join(sdl_root, "LICENSE.txt"), os.path.join(lic, "SDL2-LICENSE-zlib.txt"))

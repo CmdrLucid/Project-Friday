@@ -483,13 +483,13 @@ static const lk_ws_piece_t lk_ws_pieces[] = {
 #define LK_WS_NP ((int)(sizeof lk_ws_pieces / sizeof *lk_ws_pieces))
 static int lk_ws_msel, lk_ws_mtop; static char lk_ws_songs[64][256]; static int lk_ws_nsongs = -1;
 static void lk_ws_musicdir(char *b, size_t n) { snprintf(b, n, "%s/music", lk_ws_modsdir); }
-static void lk_ws_scan_songs(void) {   /* the song files in <mods>/music: plain names, allowed types (.mp3), sorted */
+static void lk_ws_scan_songs(void) {   /* the song files in <mods>/music: plain names, allowed types (.mp3 / .ogg), sorted */
     char d[1100]; lk_ws_musicdir(d, sizeof d); lk_ws_nsongs = 0;
 #ifndef _WIN32
     DIR *dp = opendir(d); struct dirent *e;
     while (dp && (e = readdir(dp)) != NULL && lk_ws_nsongs < 64) { const char *nm = e->d_name; size_t L = strlen(nm);
         if (nm[0] == '.' || L < 5 || L > 250 || strpbrk(nm, "/\\")) continue;
-        if (strcasecmp(nm + L - 4, ".mp3")) continue;
+        if (strcasecmp(nm + L - 4, ".mp3") && strcasecmp(nm + L - 4, ".ogg")) continue;
         snprintf(lk_ws_songs[lk_ws_nsongs++], 256, "%s", nm); }
     if (dp) closedir(dp);
 #endif
@@ -503,7 +503,7 @@ static void lk_ws_music_change(int dfile, int dvol, int orig) {   /* A: the next
     const char *cur = lk_musmod_file(pc->num); int vol = lk_musmod_vol(pc->num);
     if (orig) { if (!cur) return; lk_musmod_set(pc->num, NULL, 100); }
     else if (dfile) {
-        if (!lk_ws_nsongs) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("No songs found: put .mp3 files into the music folder.")); lk_ws_msgcol = WS_GOLD; return; }
+        if (!lk_ws_nsongs) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("No songs found: put .ogg or .mp3 files into the music folder.")); lk_ws_msgcol = WS_GOLD; return; }
         int k = -1; for (int i = 0; cur && i < lk_ws_nsongs; i++) if (!strcmp(lk_ws_songs[i], cur)) k = i;
         k++; if (k >= lk_ws_nsongs) { lk_musmod_set(pc->num, NULL, 100); }
         else { snprintf(path, sizeof path, "%s/%s", d, lk_ws_songs[k]); lk_musmod_set(pc->num, path, cur ? vol : 100); }

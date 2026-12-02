@@ -4,13 +4,13 @@
 The player puts songs with any names into <mods>/music/ and says in <mods>/music/music.json which piece they replace:
     {"pieces": {"1": {"file": "massan.mp3", "volume": 100, "loop_start": 0.0, "loop_end": 0.0}}}
 key = the game's music number (decimal or "0x13"; 1..47, docs/MUSIC_MOD_IDEAS.md / the reference sounds.inc), volume in percent (default 100),
-loop_start / loop_end in seconds (default: the whole file repeats; loop_end 0 = the end of the file).  MP3 for now (OGG follows).
+loop_start / loop_end in seconds (default: the whole file repeats; loop_end 0 = the end of the file).  MP3 or OGG Vorbis (an OGG's own LOOPSTART / LOOPLENGTH tags are used when music.json gives no loop).
 SAFETY (files come from mods): only plain file names inside <mods>/music (no paths, no links that lead out), allowed types only, at most 64 MB per file,
 at most 47 pieces; anything else is skipped with a message (the original music plays).  Missing music.json = no own music (the file is removed).
 Output lines (UTF-8, TAB): 'M <number> <absolute path> <volume> <loop start s> <loop end s>'.  tools/modlayer.py sync calls this at every start."""
 import json, os, sys
 
-TYPES = (".mp3",)
+TYPES = (".mp3", ".ogg")
 MAXSIZE = 64 << 20
 
 

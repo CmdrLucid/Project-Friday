@@ -4,11 +4,38 @@
    lk_musmod_mute); the driver keeps running, so the game's timing and its effects stay as they are.  A piece without a song (a fanfare, a chest) pauses the song,
    the original plays, and the same number coming back (RestoreBGM) resumes it.  $FD = fade out, $FE = stop.  Mixed into every audio block in
    platform_queue_audio (44100 Hz stereo, the Music volume of the options).  No musicmod.dat = nothing changes (sample identical). */
-#include "minimp3_ex.h"   /* the decoder is already compiled into the game (Genesis Plus GX cart_hw/yx5200.c, minimp3, CC0) */
+#include "minimp3_ex.h"   /* MP3: already compiled into the game (Genesis Plus GX cart_hw/yx5200.c, minimp3, CC0) */
+#include "tremor/ivorbisfile.h"   /* OGG Vorbis: Tremor (Genesis Plus GX core/sound/tremor, BSD-style licence; compiled in by tools/patch_musicmod.py v3) */
+#include <strings.h>
+typedef struct { int type, ch, hz; mp3dec_ex_t mp3; OggVorbis_File ogg; long long tag_ls, tag_ll; } lk_mm_src_t;   /* type 1 mp3, 2 ogg; tag_*: LOOPSTART / LOOPLENGTH (samples, -1 none) */
+static int lk_mm_src_open(lk_mm_src_t *d, const char *path) {   /* 0 = ok */
+    size_t L = strlen(path); memset(d, 0, sizeof *d); d->tag_ls = d->tag_ll = -1;
+    if (L > 4 && !strcasecmp(path + L - 4, ".ogg")) {
+        FILE *f = fopen(path, "rb"); if (!f) return 1;
+        if (ov_open(f, &d->ogg, NULL, 0)) { fclose(f); return 1; }   /* (ov_clear closes the file) */
+        vorbis_info *vi = ov_info(&d->ogg, -1); if (!vi) { ov_clear(&d->ogg); return 1; }
+        d->type = 2; d->ch = vi->channels; d->hz = (int)vi->rate;
+        vorbis_comment *vc = ov_comment(&d->ogg, -1);
+        for (int i = 0; vc && i < vc->comments; i++) { const char *c = vc->user_comments[i];
+            if (!strncasecmp(c, "LOOPSTART=", 10)) d->tag_ls = atoll(c + 10); else if (!strncasecmp(c, "LOOPLENGTH=", 11)) d->tag_ll = atoll(c + 11); }
+        return 0;
+    }
+    if (mp3dec_ex_open(&d->mp3, path, MP3D_SEEK_TO_SAMPLE)) { mp3dec_ex_close(&d->mp3); return 1; }
+    d->type = 1; d->ch = d->mp3.info.channels; d->hz = d->mp3.info.hz; return 0;
+}
+static size_t lk_mm_src_read(lk_mm_src_t *d, int16_t *buf, size_t n) {   /* n interleaved samples (a multiple of ch); returns how many were read, 0 = end */
+    if (d->type == 1) return mp3dec_ex_read(&d->mp3, buf, n);
+    size_t got = 0; int bs;
+    while (got < n) { long r = ov_read(&d->ogg, (char *)(buf + got), (int)((n - got) * 2), &bs); if (r <= 0) break; got += (size_t)r / 2; }
+    return got - got % (size_t)(d->ch ? d->ch : 1);
+}
+static int lk_mm_src_seek(lk_mm_src_t *d, uint64_t frame) { return d->type == 1 ? mp3dec_ex_seek(&d->mp3, frame * (uint64_t)d->ch) : ov_pcm_seek(&d->ogg, (ogg_int64_t)frame); }
+static void lk_mm_src_close(lk_mm_src_t *d) { if (d->type == 1) mp3dec_ex_close(&d->mp3); else if (d->type == 2) ov_clear(&d->ogg); d->type = 0; }
+
 typedef struct { int num, vol; double ls, le; char path[1024]; } lk_mm_piece_t;
 static lk_mm_piece_t lk_mm_p[48]; static int lk_mm_n = -1;
-static mp3dec_ex_t lk_mm_dec; static int lk_mm_open, lk_mm_cur = -1, lk_mm_paused, lk_mm_ch, lk_mm_hz;
-static mp3d_sample_t lk_mm_buf[4096 * 2]; static int lk_mm_bn, lk_mm_bi;   /* decoded source samples (interleaved) and the read position */
+static lk_mm_src_t lk_mm_dec; static int lk_mm_open, lk_mm_cur = -1, lk_mm_paused, lk_mm_ch, lk_mm_hz;
+static int16_t lk_mm_buf[4096 * 2]; static int lk_mm_bn, lk_mm_bi;   /* decoded source samples (interleaved) and the read position */
 static uint64_t lk_mm_frame, lk_mm_lsf, lk_mm_lef;   /* source frame position, loop start / end in source frames (0 = end of file) */
 static double lk_mm_acc; static float lk_mm_prev[2], lk_mm_nowf[2];   /* linear resampling to 44100 Hz */
 static int lk_mm_fade, lk_mm_fadelen;   /* $FD: frames of fade-out left */
@@ -37,16 +64,16 @@ static void lk_mm_load(void) {
     printf("musicmod: %d own songs (%s)\n", lk_mm_n, p);
     lk_mm_measure_start();
 }
-static void lk_mm_close(void) { if (lk_mm_open) mp3dec_ex_close(&lk_mm_dec); lk_mm_open = 0; lk_mm_cur = -1; lk_mm_paused = 0; lk_mm_fade = 0; }
+static void lk_mm_close(void) { if (lk_mm_open) lk_mm_src_close(&lk_mm_dec); lk_mm_open = 0; lk_mm_cur = -1; lk_mm_paused = 0; lk_mm_fade = 0; }
 static int lk_mm_start(int i) {
     lk_mm_close();
-    memset(&lk_mm_dec, 0, sizeof lk_mm_dec);
-    if (mp3dec_ex_open(&lk_mm_dec, lk_mm_p[i].path, MP3D_SEEK_TO_SAMPLE) || lk_mm_dec.info.channels < 1 || lk_mm_dec.info.channels > 2 || lk_mm_dec.info.hz < 8000 || lk_mm_dec.info.hz > 96000) {
-        printf("musicmod: %s cannot be played, the original music stays\n", lk_mm_p[i].path); mp3dec_ex_close(&lk_mm_dec); return 0; }
-    lk_mm_open = 1; lk_mm_cur = i; lk_mm_ch = lk_mm_dec.info.channels; lk_mm_hz = lk_mm_dec.info.hz;
+    if (lk_mm_src_open(&lk_mm_dec, lk_mm_p[i].path)) { printf("musicmod: %s cannot be played, the original music stays\n", lk_mm_p[i].path); return 0; }
+    if (lk_mm_dec.ch < 1 || lk_mm_dec.ch > 2 || lk_mm_dec.hz < 8000 || lk_mm_dec.hz > 96000) { printf("musicmod: %s: %d channels %d Hz not supported\n", lk_mm_p[i].path, lk_mm_dec.ch, lk_mm_dec.hz); lk_mm_src_close(&lk_mm_dec); return 0; }
+    lk_mm_open = 1; lk_mm_cur = i; lk_mm_ch = lk_mm_dec.ch; lk_mm_hz = lk_mm_dec.hz;
     lk_mm_bn = lk_mm_bi = 0; lk_mm_frame = 0; lk_mm_acc = 1.0; lk_mm_prev[0] = lk_mm_prev[1] = lk_mm_nowf[0] = lk_mm_nowf[1] = 0;
     lk_mm_lsf = (uint64_t)(lk_mm_p[i].ls * lk_mm_hz); lk_mm_lef = (uint64_t)(lk_mm_p[i].le * lk_mm_hz);
-    if (lk_mm_dbg) printf("musicmod: piece $%02X -> %s (%d Hz, %d ch, loop %.2f..%.2f s)\n", lk_mm_p[i].num, lk_mm_p[i].path, lk_mm_hz, lk_mm_ch, lk_mm_p[i].ls, lk_mm_p[i].le);
+    if (lk_mm_p[i].ls <= 0 && lk_mm_p[i].le <= 0 && lk_mm_dec.tag_ls >= 0) { lk_mm_lsf = (uint64_t)lk_mm_dec.tag_ls; if (lk_mm_dec.tag_ll > 0) lk_mm_lef = (uint64_t)(lk_mm_dec.tag_ls + lk_mm_dec.tag_ll); }   /* the file's own loop (OGG LOOPSTART / LOOPLENGTH) when music.json sets none */
+    if (lk_mm_dbg) printf("musicmod: piece $%02X -> %s (%d Hz, %d ch, loop frames %llu..%llu)\n", lk_mm_p[i].num, lk_mm_p[i].path, lk_mm_hz, lk_mm_ch, (unsigned long long)lk_mm_lsf, (unsigned long long)lk_mm_lef);
     return 1;
 }
 int lk_musmod_mute(void) { return lk_mm_open && !lk_mm_paused; }   /* sound.c: the original music channels are silent while an own song plays */
@@ -71,9 +98,9 @@ static int lk_mm_next(float *l, float *r) {   /* the next source frame (loops at
         size_t want = sizeof lk_mm_buf / sizeof *lk_mm_buf; want -= want % (size_t)lk_mm_ch;
         if (lk_mm_lef && lk_mm_frame >= lk_mm_lef) want = 0;
         else if (lk_mm_lef && lk_mm_frame + want / (size_t)lk_mm_ch > lk_mm_lef) want = (size_t)(lk_mm_lef - lk_mm_frame) * (size_t)lk_mm_ch;
-        size_t got = want ? mp3dec_ex_read(&lk_mm_dec, lk_mm_buf, want) : 0;
+        size_t got = want ? lk_mm_src_read(&lk_mm_dec, lk_mm_buf, want) : 0;
         if (!got) {   /* loop */
-            if (mp3dec_ex_seek(&lk_mm_dec, lk_mm_lsf * (uint64_t)lk_mm_ch)) return 0;
+            if (lk_mm_src_seek(&lk_mm_dec, lk_mm_lsf)) return 0;
             lk_mm_frame = lk_mm_lsf; continue; }
         lk_mm_bn = (int)got; lk_mm_bi = 0;
     }
@@ -107,11 +134,11 @@ static int SDLCALL lk_mm_measure_thread(void *u) {
         float found = 0; { FILE *c = fopen(cp, "r"); char line[1300]; while (c && fgets(line, sizeof line, c)) { char path[1100]; long long sz, mt; float r;
             if (sscanf(line, "%lld\t%lld\t%f\t%1099[^\n]", &sz, &mt, &r, path) == 4 && sz == (long long)st.st_size && mt == (long long)st.st_mtime && !strcmp(path, lk_mm_p[i].path)) found = r; } if (c) fclose(c); }
         if (found <= 0) {
-            mp3dec_ex_t d; memset(&d, 0, sizeof d); static mp3d_sample_t b[8192]; double sum = 0; uint64_t cnt = 0; size_t got;
-            if (mp3dec_ex_open(&d, lk_mm_p[i].path, MP3D_SEEK_TO_SAMPLE)) continue;
-            const int ch = d.info.channels < 1 ? 1 : d.info.channels;
-            while ((got = mp3dec_ex_read(&d, b, 8192 - 8192 % (size_t)ch)) > 0 && cnt < 44100ull * 60 * 20) for (size_t k = 0; k + (size_t)ch <= got; k += (size_t)ch) { double m = ch == 2 ? (b[k] + b[k + 1]) * 0.5 : b[k]; sum += m * m; cnt++; }
-            mp3dec_ex_close(&d);
+            static lk_mm_src_t d; static int16_t b[8192]; double sum = 0; uint64_t cnt = 0; size_t got;
+            if (lk_mm_src_open(&d, lk_mm_p[i].path)) continue;
+            const int ch = d.ch < 1 ? 1 : d.ch > 2 ? 2 : d.ch;
+            while ((got = lk_mm_src_read(&d, b, 8192 - 8192 % (size_t)ch)) > 0 && cnt < 44100ull * 60 * 20) for (size_t k = 0; k + (size_t)ch <= got; k += (size_t)ch) { double m = ch == 2 ? (b[k] + b[k + 1]) * 0.5 : b[k]; sum += m * m; cnt++; }
+            lk_mm_src_close(&d);
             if (!cnt) continue;
             found = (float)sqrt(sum / (double)cnt); if (found < 1) found = 1;
             FILE *c = fopen(cp, "a"); if (c) { fprintf(c, "%lld\t%lld\t%.1f\t%s\n", (long long)st.st_size, (long long)st.st_mtime, found, lk_mm_p[i].path); fclose(c); }

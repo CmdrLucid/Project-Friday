@@ -8,7 +8,7 @@ Environment: CC (default: "zig cc" if `zig` is on PATH, else cc), SDL2_CFLAGS / 
 Output: <out>/landstalker (objects in <out>/obj, rebuilt only when a source or header is newer).
 Progress lines: `PROGRESS done total name` on stdout (the launcher turns them into the progress bar).
 """
-import argparse, glob, os, shlex, shutil, subprocess, sys, threading
+import argparse, glob, os, re, shlex, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -147,6 +147,10 @@ def main():
                      O + ["-std=gnu17", "-w"] + shlex.split(a.extra_gpgx) + DEFS + inc_gpgx + ["-I" + os.path.join(GR, "include"), "-I" + os.path.join(GR, "src")] + sdl_c))
     if os.path.isfile(os.path.join(GPGX, "lk_lightdata.c")):   # LK_LTDATAFILE v1 (tools/patch_lights.py): the light shape tables, split off vdp_render.c
         jobs.append((os.path.join(GPGX, "lk_lightdata.c"), "gpgx_lk_lightdata", O + ["-std=gnu17", "-w"]))
+    try: _cm = open(os.path.join(GR, "CMakeLists.txt")).read()
+    except OSError: _cm = ""
+    for _t in sorted(set(re.findall(r"\$\{GPGX_DIR\}/(sound/tremor/\w+)\.c", _cm))):   # LK_MUSICMOD v3 (tools/patch_musicmod.py): the OGG decoder Tremor, when genrecomp's list has it
+        jobs.append((os.path.join(GPGX, _t + ".c"), "gpgx_" + _t.replace("/", "_"), O + ["-std=gnu17", "-w"] + DEFS + inc_gpgx))
     if os.path.isfile(os.path.join(GPGX, "lk_worldmap.c")):   # LK_WMAP v1 (tools/patch_worldmap.py): the world map's drawing (Project Tuesday's isomap_draw.c)
         jobs.append((os.path.join(GPGX, "lk_worldmap.c"), "gpgx_lk_worldmap", O + ["-std=gnu17", "-w"]))
     jobs.append((os.path.join(GR, "src", "osd.c"), "gpgx_osd",

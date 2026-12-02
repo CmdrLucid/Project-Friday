@@ -5,11 +5,12 @@ Hooks: mem68k.c (every 68K write to the Z80 mailbox $1FFF -> lk_musmod_cmd), sou
 an own song plays; effects keep their volume), z80.c z80_set_context (a quick load stops the song), platform_queue_audio (the song is mixed into every block
 before the WAV capture and the device).  MP3 for now (minimp3, already compiled in through cart_hw/yx5200.c).  Switch: LANDSTALKER_MUSICMOD=0 = off;
 v2: loudness matching (each song decoded once in a thread, RMS cached in <exe dir>/lang/musicmod.loud, gain = 1700 / RMS, x volume %) and the API of the workshop Music page (lk_musmod_set / save: changes apply at once).
+v3: OGG Vorbis through Tremor (core/sound/tremor, added to genrecomp's CMakeLists.txt here and to tools/zigbuild.py when that list has it); an OGG's LOOPSTART / LOOPLENGTH tags give the loop.
 test aids LANDSTALKER_MUSICMOD_LOG=1 (what it does), LANDSTALKER_MUSICMOD_DAT=<file>.  No musicmod.dat = sample identical to before.
 Needs patch_sndsep.py, patch_sndclock.py, patch_sndnative.py, patch_wav.py before it.  Idempotent.  usage: patch_musicmod.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_MUSICMOD v2"
+VER = "LK_MUSICMOD v3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(root, "ext", "Genesis-Plus-GX", "core")
 
@@ -47,3 +48,11 @@ patch(os.path.join(G, "mem68k.c"), mem68k)
 patch(os.path.join(G, "sound", "sound.c"), sound)
 patch(os.path.join(G, "z80", "z80.c"), z80)
 patch(os.path.join(root, "src", "platform_sdl.c"), plat)
+
+TREMOR = "bitwise block codebook floor0 floor1 framing info mapping0 mdct registry res012 sharedbook synthesis vorbisfile window".split()
+cm = os.path.join(root, "CMakeLists.txt"); t = open(cm).read()
+if "sound/tremor/vorbisfile.c" not in t:   # OGG Vorbis decoder for the own songs (also read by tools/zigbuild.py)
+    a = "    ${GPGX_DIR}/sound/opll.c\n"
+    assert t.count(a) == 1, "genrecomp CMakeLists layout changed"
+    t = t.replace(a, a + "".join("    ${GPGX_DIR}/sound/tremor/%s.c\n" % f for f in TREMOR), 1)
+    open(cm, "w").write(t); print("CMakeLists.txt patched:", VER, "(Tremor)")

@@ -75,3 +75,8 @@ We ship no music. Players add their own files. New versions of the original melo
   file of <mods>/music (.mp3, after the last: Original), Y = Original, left / right = volume -/+10 (0..200 %), saved at once to music.json and APPLIED AT ONCE (the piece playing now switches;
   lk_musmod_set / lk_musmod_save). Short pieces stay original (the game waits for their end). Window test: double click on 'Church' while the game was in the church -> the song started at once,
   music.json written. Open: listening preview, OGG.
+- LK_MUSICMOD v3 (2026-12-02, user: "ogg auch ja"): OGG VORBIS through Tremor (Genesis Plus GX core/sound/tremor, BSD-style; its 15 files are added to genrecomp's CMakeLists.txt by
+  patch_musicmod.py, tools/zigbuild.py compiles what that list holds; licences Tremor-OGG-decoder-LICENSE-BSD.txt + minimp3-LICENSE-CC0.txt in both packages). One decoder layer
+  (lk_mm_src_*: open / read / seek / close) for MP3 and OGG; an OGG's LOOPSTART / LOOPLENGTH comments (samples) give the loop when music.json has none. TESTS: the user's OGG plays unchanged
+  (same loudness 5751 as the MP3 copy), a test OGG with LOOPSTART=88200 LOOPLENGTH=44100 played notes 0..7 once, then only 0..3 again and again (the 2..3 s part), without songs the WAV
+  stays byte identical. The user's setup now uses the OGG itself (the MP3 copy was deleted). The gcc / cmake build with Tremor was NOT built (zig only).

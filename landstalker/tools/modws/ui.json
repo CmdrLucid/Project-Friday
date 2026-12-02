@@ -294,9 +294,6 @@
  "Own music is switched off (LANDSTALKER_MUSICMOD=0).": {
   "de": "Eigene Musik ist ausgeschaltet (LANDSTALKER_MUSICMOD=0)."
  },
- "No songs found: put .mp3 files into the music folder.": {
-  "de": "Keine Songs gefunden: lege .mp3-Dateien in den Musik-Ordner."
- },
  "Saved. Active at once.": {
   "de": "Gespeichert. Gilt sofort."
  },
@@ -311,5 +308,8 @@
  },
  "Active at once": {
   "de": "Gilt sofort"
+ },
+ "No songs found: put .ogg or .mp3 files into the music folder.": {
+  "de": "Keine Songs gefunden: lege .ogg- oder .mp3-Dateien in den Musik-Ordner."
  }
 }
