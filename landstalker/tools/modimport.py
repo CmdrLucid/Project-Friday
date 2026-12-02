@@ -8,7 +8,7 @@
 SAFETY (the files come from others): only <mods>/import, plain names, at most 20 files of at most 4 MB, inside a ZIP only lang/<code>.json (anything else is ignored),
 known language codes only (lang/<code>.json of the game or 'ja'), only the blocks of the mod format (tools/modlayer.py) with string values; the own file is written
 through a temporary file; nothing outside the mods folder is touched.  The texts themselves are checked by the next Apply / start (langbuild / jplang refuse bad ones)."""
-import json, os, shutil, sys, zipfile
+import json, os, re, shutil, sys, zipfile
 
 MAXF, MAXSIZE = 20, 4 << 20
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,7 +23,12 @@ def codes(src):
 
 
 def read_mods(path, known):
-    """-> ({code: mod dict}, problem or None)"""
+    """-> ({code: mod dict}, problem or None); never raises (one broken file made the whole list empty; review 3, 2026-12-02)"""
+    try: return _read_mods(path, known)
+    except Exception as e: return {}, "not a readable ZIP file\t%s" % type(e).__name__ if path.lower().endswith(".zip") else "not a valid text file\t%s" % type(e).__name__
+
+
+def _read_mods(path, known):
     out = {}
     if os.path.getsize(path) > MAXSIZE: return {}, "larger than 4 MB\t"
     def take(code, raw):
@@ -46,7 +51,8 @@ def read_mods(path, known):
                 why = take(i.filename[5:-5], z.read(i))
                 if why: return {}, why
     elif path.lower().endswith(".json"):
-        why = take(os.path.basename(path)[:-5], open(path, "rb").read())
+        code = re.sub(r"\s*\(\d+\)$", "", os.path.basename(path)[:-5])   # 'de (1).json' = a browser's second download of de.json
+        with open(path, "rb") as fh: why = take(code, fh.read())
         if why: return {}, why
     else: return {}, "only .zip or <language>.json\t"
     if not out: return {}, "no texts inside\t"

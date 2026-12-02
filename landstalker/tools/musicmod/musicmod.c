@@ -43,6 +43,14 @@ static int lk_mm_dbg = -1, lk_mm_off, lk_mm_last = -1;   /* off: LANDSTALKER_MUS
 static float lk_mm_rms[48];   /* loudness of each song (0 = not measured yet): the song is matched to the original music (LK_MM_TARGET) */
 #define LK_MM_TARGET 1700.0f   /* RMS of the original music at full volume (measured 2026-12-02, Massan / overworld: 1500..1900) */
 static void lk_mm_measure_start(void);
+static void lk_mm_slashes(char *p) {
+#ifdef _WIN32
+    for (; *p; p++) if (*p == '\\') *p = '/';
+#else
+    (void)p;   /* (on Linux a '\\' can be part of a file name) */
+#endif
+}   /* one path form: musicmod.py writes Windows paths with '\\', the workshop builds '<mods>/music/<file>'; compared as text they differed, so a volume change on
+   Windows counted as a new song (the song started again from the beginning and was measured again; review 3, 2026-12-02).  Windows takes '/' too. */
 static void lk_mm_load(void) {
     char p[1000]; FILE *f = NULL;
     if (lk_mm_n >= 0) return;
@@ -57,7 +65,7 @@ static void lk_mm_load(void) {
         for (char *c = line; *c && nf < 6; c++) if (*c == '\t') { *c = 0; t[nf++] = c + 1; }
         if (nf < 6 || strcmp(t[0], "M")) continue;
         { char *nl = strchr(t[5], '\n'); if (nl) *nl = 0; }
-        q->num = atoi(t[1]); q->vol = atoi(t[3]); q->ls = atof(t[4]); q->le = atof(t[5]); snprintf(q->path, sizeof q->path, "%s", t[2]);
+        q->num = atoi(t[1]); q->vol = atoi(t[3]); q->ls = atof(t[4]); q->le = atof(t[5]); snprintf(q->path, sizeof q->path, "%s", t[2]); lk_mm_slashes(q->path);
         if (q->num >= 1 && q->num <= 0x2F) lk_mm_n++;
     }
     fclose(f);
@@ -110,9 +118,10 @@ static int lk_mm_next(float *l, float *r) {   /* the next source frame (loops at
 }
 /* ---------- listening preview (the workshop's Music page): one song alone, the game's sound silent meanwhile (MOD_WORKSHOP_PLAN 3) ---------- */
 static lk_mm_src_t lk_mm_pv; static int lk_mm_pvon, lk_mm_pvch, lk_mm_pvhz, lk_mm_pvn, lk_mm_pvi; static float lk_mm_pvg, lk_mm_pvp[2], lk_mm_pvc[2]; static double lk_mm_pvacc; static int16_t lk_mm_pvbuf[4096 * 2];
-void lk_musmod_preview(const char *path, int vol) {   /* path NULL = stop */
+void lk_musmod_preview(const char *path0, int vol) {   /* path NULL = stop */
     if (lk_mm_pvon) { lk_mm_src_close(&lk_mm_pv); lk_mm_pvon = 0; }
-    if (!path) return;
+    if (!path0) return;
+    char path[1024]; snprintf(path, sizeof path, "%s", path0); lk_mm_slashes(path);
     if (lk_mm_src_open(&lk_mm_pv, path) || lk_mm_pv.ch < 1 || lk_mm_pv.ch > 2 || lk_mm_pv.hz < 8000 || lk_mm_pv.hz > 96000) { lk_mm_src_close(&lk_mm_pv); printf("musicmod: preview: %s cannot be played\n", path); return; }
     float rms = 0; for (int i = 0; i < lk_mm_n; i++) if (!strcmp(lk_mm_p[i].path, path) && lk_mm_rms[i] > 0) rms = lk_mm_rms[i];
     float lev = rms > 1.0f ? LK_MM_TARGET / rms : 0.35f; if (lev < 0.05f) lev = 0.05f; if (lev > 4.0f) lev = 4.0f;
@@ -214,15 +223,17 @@ int lk_musmod_save(const char *musicdir) {   /* <mods>/music/music.json from the
 #endif
     return rename(tmp, p) == 0;
 }
-void lk_musmod_set(int num, const char *path, int vol) {   /* path NULL = the original again; applied at once (the piece playing now changes too) */
+void lk_musmod_set(int num, const char *path0, int vol) {   /* path NULL = the original again; applied at once (the piece playing now changes too) */
     lk_mm_load(); if (lk_mm_off) return;
     int i = lk_musmod_find(num);
-    if (!path) {
+    if (!path0) {
         if (i < 0) return;
         if (lk_mm_cur == i) lk_mm_close(); else if (lk_mm_cur > i) lk_mm_cur--;
         memmove(&lk_mm_p[i], &lk_mm_p[i + 1], sizeof *lk_mm_p * (size_t)(lk_mm_n - i - 1)); memmove(&lk_mm_rms[i], &lk_mm_rms[i + 1], sizeof *lk_mm_rms * (size_t)(lk_mm_n - i - 1)); lk_mm_n--;
+        lk_mm_measure_start();   /* (a running loudness thread may have passed the index a not yet measured song moved to: it looks once more; review 3) */
         return;
     }
+    char path[1024]; snprintf(path, sizeof path, "%s", path0); lk_mm_slashes(path);
     int changed = 0;
     if (i < 0) { if (lk_mm_n >= 48) return; i = lk_mm_n++; memset(&lk_mm_p[i], 0, sizeof lk_mm_p[i]); lk_mm_p[i].num = num; lk_mm_rms[i] = 0; changed = 1; }
     if (strcmp(lk_mm_p[i].path, path)) { snprintf(lk_mm_p[i].path, sizeof lk_mm_p[i].path, "%s", path); lk_mm_p[i].ls = lk_mm_p[i].le = 0; lk_mm_rms[i] = 0; changed = 1; }

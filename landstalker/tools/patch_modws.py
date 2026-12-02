@@ -6,6 +6,11 @@ no tab change while the import question is open; 'Not applied yet' stays for a t
 v16 (second review 2026-12-02): no editing / Reset while an import runs (it rewrites the file and reloads every row: the text could land in another row);
 {=name} in the list and the game preview = the name in the shown language (the preview measured '(wally)': wrong line breaks); a stray brace from a paste no longer
 makes Backspace / the cursor jump over text; main character names trimmed; an Apply never takes a stale .modded / .bin of an earlier failed run; the English original cached per row (search).
+v17 (third review 2026-12-02): Enter refuses what langbuild would refuse at Apply (over 2000 letters, a missing brace, codes in Friday hints, names over 12 letters) and a long
+pasted text is no longer cut silently when its line breaks become {SoftNewLine}; START applies only on the Texts / Names pages; a key that cannot run now (a job is busy)
+says 'Working ...'; export failures say so (not 'nothing to export'); after an import only the imported languages are 'Not applied yet'; the import list scrolls
+(more files than rows) and takes the wheel; the Music list wheel follows a flipped wheel; the list refreshes after an edit (filter 'Changed'); window events redraw while typing; refused texts whose key holds spaces (every menu word) are marked after Apply (the log was read word by word);
+a text longer than the edit buffer is not opened for editing (it was cut).
 Layout (user photo 2026-12-02): Galmuri's capitals are 11 px + 2 px descenders: selection bars 2 px above and below the capitals (drawn before the rows' letters), song / search / name fields 17..18 px high (letters sat on the edge).
 v14: the text box preview is one list of the game's lines around the cursor (a thin line every 3 lines = where the game pushes the text up; 'Lines a-b / n').
 v13: the field being typed wraps by words, keeps the cursor line in view, mouse click / Up / Down move the cursor.
@@ -31,7 +36,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v16"
+VER = "LK_MODWS v17"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -123,9 +128,9 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
         while (SDL_PollEvent(&ev)) {
             if (ev.type == SDL_QUIT) { if (lk_ws_editing) lk_ws_edit_end(1); SDL_ShowCursor(sysptr); lk_ws_open = 0; if (s_audio_dev > 0) SDL_PauseAudioDevice(s_audio_dev, 0); return 0; }   /* closing the window keeps a text being typed */
             if (ev.type == SDL_MOUSEBUTTONDOWN || ev.type == SDL_MOUSEWHEEL || ev.type == SDL_MOUSEMOTION) { int m = lk_ws_mouse(&ev); if (m < 0 && !closing) { closing = 1; tclose = SDL_GetTicks(); } else if (m > 0) redraw = 1; continue; }   /* the mouse works on every part of the page */
+            if (ev.type == SDL_WINDOWEVENT) redraw = 1;   /* (also while typing: a resized window stayed black until the next key; review 3) */
             if (lk_ws_typing()) { redraw |= lk_ws_event(&ev); continue; }   /* typing: every key goes to the text, none to the page or the game */
             if (ev.type == SDL_KEYDOWN && !ev.key.repeat) kdown = ev.key.keysym.scancode;
-            if (ev.type == SDL_WINDOWEVENT) redraw = 1;
         }
         uint32_t cur = lk_map_pad(), ed = cur & ~prev; prev = cur;
         if ((ed || kdown >= 0) && lk_ws_mshow) { lk_ws_mshow = 0; redraw = 1; }   /* pad / keyboard: the pixel pointer hides until the mouse moves */

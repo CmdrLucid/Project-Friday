@@ -1529,5 +1529,55 @@
   "uk": "Рядки",
   "ko": "줄",
   "ja": "ぎょう"
+ },
+ "The text is too long (at most 2000 letters).": {
+  "de": "Der Text ist zu lang (höchstens 2000 Zeichen).",
+  "fr": "Le texte est trop long (2000 caractères au plus).",
+  "es": "El texto es demasiado largo (máximo 2000 caracteres).",
+  "it": "Il testo è troppo lungo (al massimo 2000 caratteri).",
+  "ru": "Текст слишком длинный (не больше 2000 знаков).",
+  "uk": "Текст задовгий (не більше 2000 знаків).",
+  "ko": "텍스트가 너무 깁니다 (최대 2000자).",
+  "ja": "テキストが ながすぎます (2000もじ まで)。"
+ },
+ "A brace { or } is missing.": {
+  "de": "Eine Klammer { oder } fehlt.",
+  "fr": "Il manque une accolade { ou }.",
+  "es": "Falta una llave { o }.",
+  "it": "Manca una parentesi { o }.",
+  "ru": "Не хватает скобки { или }.",
+  "uk": "Бракує дужки { або }.",
+  "ko": "괄호 { 또는 } 가 빠졌습니다.",
+  "ja": "かっこ { か } が たりません。"
+ },
+ "Friday hints take no codes (only {=name}).": {
+  "de": "Fridays Tipps haben keine Codes (nur {=name}).",
+  "fr": "Les conseils de Friday n'ont pas de codes (seulement {=name}).",
+  "es": "Las pistas de Friday no llevan códigos (solo {=name}).",
+  "it": "I consigli di Friday non hanno codici (solo {=name}).",
+  "ru": "В подсказках Friday нет кодов (только {=name}).",
+  "uk": "У підказках Friday немає кодів (лише {=name}).",
+  "ko": "Friday 힌트에는 코드가 없습니다 ({=name} 만).",
+  "ja": "Friday の ヒントに コードは ありません ({=name} だけ)。"
+ },
+ "A name has at most 12 letters.": {
+  "de": "Ein Name hat höchstens 12 Zeichen.",
+  "fr": "Un nom a 12 caractères au plus.",
+  "es": "Un nombre tiene como máximo 12 caracteres.",
+  "it": "Un nome ha al massimo 12 caratteri.",
+  "ru": "В имени не больше 12 знаков.",
+  "uk": "В імені не більше 12 знаків.",
+  "ko": "이름은 최대 12자입니다.",
+  "ja": "なまえは 12もじ まで です。"
+ },
+ "Export failed, nothing changed.": {
+  "de": "Export fehlgeschlagen, nichts geändert.",
+  "fr": "Export échoué, rien n'a changé.",
+  "es": "Exportación fallida, nada cambió.",
+  "it": "Esportazione fallita, nulla è cambiato.",
+  "ru": "Экспорт не удался, ничего не изменено.",
+  "uk": "Експорт не вдався, нічого не змінено.",
+  "ko": "내보내기 실패, 바뀐 것 없음.",
+  "ja": "エクスポート しっぱい、なにも かわっていません。"
  }
 }
