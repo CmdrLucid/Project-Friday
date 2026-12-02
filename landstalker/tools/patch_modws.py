@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """MOD WORKSHOP in the game (docs/MOD_WORKSHOP_PLAN.md), drawn over the whole window like the area map (patch_roommap.py), in the colours of
-the options menu / mock-ups v1 (user 2026-12-02).  v14: the text box preview is one list of the game's lines around the cursor (a thin line every 3 lines = where the game pushes the text up; 'Lines a-b / n').
+the options menu / mock-ups v1 (user 2026-12-02).  v15 (code review 2026-12-02): Apply and saving replace files through lk_file_replace (Windows rename() refused an existing file);
+export result read from 'modexport-file:' (Windows paths); the music folder is looked into at every opening / Music page visit; a click on the volume bar sets it;
+no tab change while the import question is open; 'Not applied yet' stays for a text saved during a running Apply; the code list of the codes check is bounded; the Music page redraws when a loudness measurement ends.
+Layout (user photo 2026-12-02): Galmuri's capitals are 11 px + 2 px descenders: selection bars centred on the letters, song / search / name fields 17..18 px high (letters sat on the edge).
+v14: the text box preview is one list of the game's lines around the cursor (a thin line every 3 lines = where the game pushes the text up; 'Lines a-b / n').
 v13: the field being typed wraps by words, keeps the cursor line in view, mouse click / Up / Down move the cursor.
 v12: Music page X / Space = listening preview (the song alone, the game silent; stops on X, another page, closing).
 v11: the NAMES page (main characters = charnames, then the name table = names; own name field, letter count for main characters (12), the name in a dialogue line; names left the Texts page).
@@ -24,7 +28,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v14"
+VER = "LK_MODWS v15"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -93,7 +97,7 @@ static void lk_ws_draw(int ow, int oh) {   /* called by lk_disp_present after th
 static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window was closed (quit) */
     extern uint32_t lk_map_pad(void); SDL_Event ev; int closing = 0; Uint32 t0 = SDL_GetTicks(), tclose = 0; uint32_t prev;
     if (!lk_rm_lastfb) return 1;
-    lk_ws_open = 1; lk_ws_dirty = 1; printf("modws: open\n");
+    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_nsongs = -1; printf("modws: open\n");   /* (songs copied in meanwhile are found) */
     if (s_audio_dev > 0 && !lk_mapmus_on()) { SDL_PauseAudioDevice(s_audio_dev, 1); SDL_ClearQueuedAudio(s_audio_dev); }   /* the music goes on (LK_MAPMUSIC), unless switched off */
     const int sysptr = SDL_ShowCursor(SDL_QUERY); SDL_ShowCursor(SDL_DISABLE);   /* our pixel pointer instead of the system one */
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }

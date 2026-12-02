@@ -5,7 +5,7 @@
     <mods>/export/Project-Friday-Texts-YYYY-MM-DD_HHMM.zip  with  lang/<code>.json (own texts and names) and README.txt
     Texts only (user 2026-12-02: 'Songs nicht, es geht mir nur um die Texte'): no music.json, no songs.
 Only the player's own files from the mods folder: no ROM data (the language files hold only the texts the player typed), no reports, no backups, no temporary files.
-Prints 'modexport: <path>' (the Mod Workshop shows it).  Writes only inside the mods folder."""
+Prints 'modexport: <path>' and 'modexport-file: <path>' (the Mod Workshop reads the second).  Writes only inside the mods folder."""
 import json, os, sys, time, zipfile
 
 README = """Project-Friday mod (made with the Mod Workshop)
@@ -37,6 +37,7 @@ def export(mods):
     os.replace(tmp, path)
     print("modexport: %d files" % len(files))
     print("modexport: %s" % path)
+    print("modexport-file: %s" % path)   # the Mod Workshop reads this line (any path form, Windows too)
     return 0
 
 

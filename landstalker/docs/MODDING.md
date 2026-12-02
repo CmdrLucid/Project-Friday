@@ -36,7 +36,7 @@ Options > Mods opens a page of the game itself (pages Music / Texts / Names / Mo
 - Data: `build/lang/modws.dat` (`tools/modwsdata.py`), written at every start by `tools/modlayer.py sync`; local only (it holds text of the player's ROM), never in git or packages.
 - Page code: `tools/modws/modws.c`, put into the game by `tools/patch_modws.py` (LK_MODWS v11). Its own words (all languages): `tools/modws/ui.json`.
 - Helpers the game runs in the background: `tools/langbuild.py` / `tools/jplang.py` (Apply, ~2 s, active at once), `tools/modexport.py` (own texts -> zip in `<mods>/export`), `tools/modimport.py` (`<mods>/import`, asks before own texts are replaced). They start through `core/lk_spawn.c` (Linux posix_spawn, Windows CreateProcessW without a console window).
-- Own songs: `Mods/music/music.json` -> `tools/musicmod.py` -> `build/lang/musicmod.dat`; player `tools/musicmod/musicmod.c` put in by `tools/patch_musicmod.py` (LK_MUSICMOD v3): MP3 via minimp3, OGG via Tremor, loudness cache `build/lang/musicmod.loud`. Switch `LANDSTALKER_MUSICMOD=0` (original music); test aids: `docs/ENV_VARS.md`. Details: MUSIC_MOD_IDEAS.md.
+- Own songs: `Mods/music/music.json` -> `tools/musicmod.py` -> `build/lang/musicmod.dat`; player `tools/musicmod/musicmod.c` put in by `tools/patch_musicmod.py` (LK_MUSICMOD v4): MP3 via minimp3, OGG via Tremor, loudness cache `build/lang/musicmod.loud`. Switch `LANDSTALKER_MUSICMOD=0` (original music); test aids: `docs/ENV_VARS.md`. Details: MUSIC_MOD_IDEAS.md.
 - Windows: built and linked (zig cross build), not yet run on a real Windows PC.
 
 ## The old HTML page (tools/modpage.html, still shipped for now)

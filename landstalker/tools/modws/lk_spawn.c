@@ -1,6 +1,6 @@
 /* lk_spawn.c (tools/modws/lk_spawn.c, copied to core/ by tools/patch_modws.py, compiled by tools/zigbuild.py / CMake): runs a helper program (the Mod Workshop's
    Python tools: langbuild / jplang / modexport / modimport) and waits for it.  Its output (stdout + stderr) goes to a log file; one extra environment variable is set
-   for it.  Linux: posix_spawn.  Windows: CreateProcessW without a console window (CREATE_NO_WINDOW), UTF-8 paths converted, the arguments quoted for the
+   for it.  lk_file_replace = rename over an existing file (Windows: MoveFileExW).  Linux: posix_spawn.  Windows: CreateProcessW without a console window (CREATE_NO_WINDOW), UTF-8 paths converted, the arguments quoted for the
    Windows command line; Python is told to write UTF-8 (PYTHONUTF8 / PYTHONIOENCODING).  A file of its own so that windows.h stays out of platform_sdl.c. */
 #include <stdint.h>
 #include <stdio.h>
@@ -41,6 +41,10 @@ int lk_spawn_run(const char *const *argv, const char *log, const char *envname, 
     return (int)code;
 }
 void lk_spawn_kill(intptr_t handle) { if (handle) TerminateProcess((HANDLE)handle, 1); }
+int lk_file_replace(const char *from, const char *to) {   /* rename that replaces an existing file (Windows rename() refuses that; UTF-8 paths); 0 = ok */
+    wchar_t *a = lk_sp_w(from), *b = lk_sp_w(to); BOOL ok = a && b && MoveFileExW(a, b, MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED);
+    free(a); free(b); return ok ? 0 : -1;
+}
 #else
 #include <spawn.h>
 #include <fcntl.h>
@@ -66,4 +70,5 @@ int lk_spawn_run(const char *const *argv, const char *log, const char *envname, 
     return ret;
 }
 void lk_spawn_kill(intptr_t handle) { if (handle > 0) kill((pid_t)handle, SIGKILL); }
+int lk_file_replace(const char *from, const char *to) { return rename(from, to); }   /* (POSIX rename replaces an existing file) */
 #endif

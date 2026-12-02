@@ -151,33 +151,41 @@ static int lk_musmod_mix(const int16_t *in, int16_t *out, int n) {   /* 1 = out 
 
 /* ---------- loudness: every song is decoded once in a thread, its RMS kept in <exe dir>/lang/musicmod.loud (path, size, date) ---------- */
 #include <sys/stat.h>
-static SDL_atomic_t lk_mm_measuring;
+static SDL_atomic_t lk_mm_measuring, lk_mm_again;   /* again: a song changed while the thread ran (it measures once more) */
 static void lk_mm_loudpath(char *b, size_t n) { char *bp = SDL_GetBasePath(); snprintf(b, n, "%slang/musicmod.loud", bp ? bp : "./"); if (bp) SDL_free(bp); }
 static int SDLCALL lk_mm_measure_thread(void *u) {
     (void)u; char cp[1100]; lk_mm_loudpath(cp, sizeof cp);
+  for (;;) {   /* the workshop may change a piece's song while a file is decoded: the result goes only to the pieces that still have THAT file (fix 2026-12-02) */
+    SDL_AtomicSet(&lk_mm_again, 0);
     for (int i = 0; i < lk_mm_n; i++) {
         if (lk_mm_rms[i] > 0) continue;
-        struct stat st; if (stat(lk_mm_p[i].path, &st)) continue;
+        char mp[1024]; snprintf(mp, sizeof mp, "%s", lk_mm_p[i].path);
+        struct stat st; if (stat(mp, &st)) continue;
         float found = 0; { FILE *c = fopen(cp, "r"); char line[1300]; while (c && fgets(line, sizeof line, c)) { char path[1100]; long long sz, mt; float r;
-            if (sscanf(line, "%lld\t%lld\t%f\t%1099[^\n]", &sz, &mt, &r, path) == 4 && sz == (long long)st.st_size && mt == (long long)st.st_mtime && !strcmp(path, lk_mm_p[i].path)) found = r; } if (c) fclose(c); }
+            if (sscanf(line, "%lld\t%lld\t%f\t%1099[^\n]", &sz, &mt, &r, path) == 4 && sz == (long long)st.st_size && mt == (long long)st.st_mtime && !strcmp(path, mp)) found = r; } if (c) fclose(c); }
         if (found <= 0) {
             static lk_mm_src_t d; static int16_t b[8192]; double sum = 0; uint64_t cnt = 0; size_t got;
-            if (lk_mm_src_open(&d, lk_mm_p[i].path)) continue;
+            if (lk_mm_src_open(&d, mp)) continue;
             const int ch = d.ch < 1 ? 1 : d.ch > 2 ? 2 : d.ch;
             while ((got = lk_mm_src_read(&d, b, 8192 - 8192 % (size_t)ch)) > 0 && cnt < 44100ull * 60 * 20) for (size_t k = 0; k + (size_t)ch <= got; k += (size_t)ch) { double m = ch == 2 ? (b[k] + b[k + 1]) * 0.5 : b[k]; sum += m * m; cnt++; }
             lk_mm_src_close(&d);
             if (!cnt) continue;
             found = (float)sqrt(sum / (double)cnt); if (found < 1) found = 1;
-            FILE *c = fopen(cp, "a"); if (c) { fprintf(c, "%lld\t%lld\t%.1f\t%s\n", (long long)st.st_size, (long long)st.st_mtime, found, lk_mm_p[i].path); fclose(c); }
+            FILE *c = fopen(cp, "a"); if (c) { fprintf(c, "%lld\t%lld\t%.1f\t%s\n", (long long)st.st_size, (long long)st.st_mtime, found, mp); fclose(c); }
         }
-        for (int k = 0; k < lk_mm_n; k++) if (!strcmp(lk_mm_p[k].path, lk_mm_p[i].path)) lk_mm_rms[k] = found;   /* the same file on several pieces */
-        printf("musicmod: loudness of %s: RMS %.0f -> x%.2f\n", lk_mm_p[i].path, found, LK_MM_TARGET / found);
+        for (int k = 0; k < lk_mm_n; k++) if (!strcmp(lk_mm_p[k].path, mp)) lk_mm_rms[k] = found;   /* the same file on several pieces */
+        printf("musicmod: loudness of %s: RMS %.0f -> x%.2f\n", mp, found, LK_MM_TARGET / found);
     }
-    SDL_AtomicSet(&lk_mm_measuring, 0); return 0;
+    SDL_AtomicSet(&lk_mm_measuring, 0);
+    if (!SDL_AtomicGet(&lk_mm_again) || !SDL_AtomicCAS(&lk_mm_measuring, 0, 1)) break;   /* a song changed meanwhile: once more */
+  }
+    return 0;
 }
 static void lk_mm_measure_start(void) {
     int need = 0; for (int i = 0; i < lk_mm_n; i++) need |= lk_mm_rms[i] <= 0;
-    if (!need || !SDL_AtomicCAS(&lk_mm_measuring, 0, 1)) return;
+    if (!need) return;
+    SDL_AtomicSet(&lk_mm_again, 1);   /* a thread still running measures the new song too */
+    if (!SDL_AtomicCAS(&lk_mm_measuring, 0, 1)) return;
     SDL_Thread *t = SDL_CreateThread(lk_mm_measure_thread, "musicmod-loud", NULL); if (t) SDL_DetachThread(t); else SDL_AtomicSet(&lk_mm_measuring, 0);
 }
 
