@@ -1,315 +1,1043 @@
 {
  "_about": "the in-game Mod Workshop's own words (tools/modws/modws.c lk_ws_tr, written into modws.dat by tools/modwsdata.py): English key -> translation per language code; our own text. Every word needs every language before a release (MOD_WORKSHOP_PLAN 3).",
  "Music": {
-  "de": "Musik"
+  "de": "Musik",
+  "fr": "Musique",
+  "es": "Música",
+  "it": "Musica",
+  "ru": "Музыка",
+  "uk": "Музика",
+  "ko": "음악",
+  "ja": "おんがく"
  },
  "Texts": {
-  "de": "Texte"
+  "de": "Texte",
+  "fr": "Textes",
+  "es": "Textos",
+  "it": "Testi",
+  "ru": "Тексты",
+  "uk": "Тексти",
+  "ko": "텍스트",
+  "ja": "テキスト"
  },
  "Names": {
-  "de": "Namen"
+  "de": "Namen",
+  "fr": "Noms",
+  "es": "Nombres",
+  "it": "Nomi",
+  "ru": "Имена",
+  "uk": "Імена",
+  "ko": "이름",
+  "ja": "なまえ"
  },
  "Mods": {
-  "de": "Mods"
+  "de": "Mods",
+  "fr": "Mods",
+  "es": "Mods",
+  "it": "Mod",
+  "ru": "Моды",
+  "uk": "Моди",
+  "ko": "모드",
+  "ja": "モッド"
  },
  "Search": {
-  "de": "Suche"
+  "de": "Suche",
+  "fr": "Chercher",
+  "es": "Buscar",
+  "it": "Cerca",
+  "ru": "Поиск",
+  "uk": "Пошук",
+  "ko": "검색",
+  "ja": "けんさく"
  },
  "Language": {
-  "de": "Sprache"
+  "de": "Sprache",
+  "fr": "Langue",
+  "es": "Idioma",
+  "it": "Lingua",
+  "ru": "Язык",
+  "uk": "Мова",
+  "ko": "언어",
+  "ja": "ことば"
  },
  "Filter": {
-  "de": "Filter"
+  "de": "Filter",
+  "fr": "Filtre",
+  "es": "Filtro",
+  "it": "Filtro",
+  "ru": "Фильтр",
+  "uk": "Фільтр",
+  "ko": "필터",
+  "ja": "フィルター"
  },
  "All": {
-  "de": "Alle"
+  "de": "Alle",
+  "fr": "Tous",
+  "es": "Todos",
+  "it": "Tutti",
+  "ru": "Все",
+  "uk": "Усі",
+  "ko": "전체",
+  "ja": "すべて"
  },
  "Changed": {
-  "de": "Geändert"
+  "de": "Geändert",
+  "fr": "Modifiés",
+  "es": "Cambiados",
+  "it": "Modificati",
+  "ru": "Изменено",
+  "uk": "Змінено",
+  "ko": "변경됨",
+  "ja": "へんこう"
  },
  "Not translated": {
-  "de": "Nicht übersetzt"
+  "de": "Nicht übersetzt",
+  "fr": "Non traduit",
+  "es": "Sin traducir",
+  "it": "Non tradotto",
+  "ru": "Не переведено",
+  "uk": "Не перекладено",
+  "ko": "미번역",
+  "ja": "みやくし"
  },
  "Refused": {
-  "de": "Abgelehnt"
+  "de": "Abgelehnt",
+  "fr": "Refusé",
+  "es": "Rechazado",
+  "it": "Rifiutato",
+  "ru": "Отклонено",
+  "uk": "Відхилено",
+  "ko": "거부됨",
+  "ja": "きょひ"
  },
  "Original (from your ROM)": {
-  "de": "Original (aus deinem ROM)"
+  "de": "Original (aus deinem ROM)",
+  "fr": "Original (de ta ROM)",
+  "es": "Original (de tu ROM)",
+  "it": "Originale (dalla tua ROM)",
+  "ru": "Оригинал (из твоего ROM)",
+  "uk": "Оригінал (з твого ROM)",
+  "ko": "원본 (내 ROM)",
+  "ja": "オリジナル (ROMより)"
  },
  "Current": {
-  "de": "Aktuell"
+  "de": "Aktuell",
+  "fr": "Actuel",
+  "es": "Actual",
+  "it": "Attuale",
+  "ru": "Сейчас",
+  "uk": "Зараз",
+  "ko": "현재",
+  "ja": "げんざい"
  },
  "Your text": {
-  "de": "Dein Text"
+  "de": "Dein Text",
+  "fr": "Ton texte",
+  "es": "Tu texto",
+  "it": "Il tuo testo",
+  "ru": "Твой текст",
+  "uk": "Твій текст",
+  "ko": "내 텍스트",
+  "ja": "あなたのテキスト"
  },
  "texts changed": {
-  "de": "Texte geändert"
+  "de": "Texte geändert",
+  "fr": "textes modifiés",
+  "es": "textos cambiados",
+  "it": "testi modificati",
+  "ru": "текстов изменено",
+  "uk": "текстів змінено",
+  "ko": "개 텍스트 변경",
+  "ja": "テキストへんこう"
  },
  "problems": {
-  "de": "Probleme"
+  "de": "Probleme",
+  "fr": "problèmes",
+  "es": "problemas",
+  "it": "problemi",
+  "ru": "проблем",
+  "uk": "проблем",
+  "ko": "문제",
+  "ja": "もんだい"
  },
  "Refused by the last build: the translation stays": {
-  "de": "Beim letzten Bauen abgelehnt: die Übersetzung bleibt"
+  "de": "Beim letzten Bauen abgelehnt: die Übersetzung bleibt",
+  "fr": "Refusé au dernier build : la traduction reste",
+  "es": "Rechazado en la última compilación: la traducción se queda",
+  "it": "Rifiutato dall'ultima build: la traduzione resta",
+  "ru": "Отклонено при последней сборке: перевод остаётся",
+  "uk": "Відхилено під час останньої збірки: переклад лишається",
+  "ko": "지난 빌드에서 거부됨: 번역은 유지됨",
+  "ja": "まえのビルドできょひ: ほんやくはそのまま"
  },
  "No data (modws.dat missing)": {
-  "de": "Keine Daten (modws.dat fehlt)"
+  "de": "Keine Daten (modws.dat fehlt)",
+  "fr": "Pas de données (modws.dat manquant)",
+  "es": "Sin datos (falta modws.dat)",
+  "it": "Nessun dato (manca modws.dat)",
+  "ru": "Нет данных (нет modws.dat)",
+  "uk": "Немає даних (немає modws.dat)",
+  "ko": "데이터 없음 (modws.dat 없음)",
+  "ja": "データなし (modws.datがない)"
  },
  "No texts for this filter": {
-  "de": "Keine Texte für diesen Filter"
+  "de": "Keine Texte für diesen Filter",
+  "fr": "Aucun texte pour ce filtre",
+  "es": "Ningún texto para este filtro",
+  "it": "Nessun testo per questo filtro",
+  "ru": "Нет текстов для фильтра",
+  "uk": "Немає текстів для фільтра",
+  "ko": "이 필터에 맞는 텍스트 없음",
+  "ja": "このフィルターにテキストなし"
  },
  "Back": {
-  "de": "Zurück"
+  "de": "Zurück",
+  "fr": "Retour",
+  "es": "Atrás",
+  "it": "Indietro",
+  "ru": "Назад",
+  "uk": "Назад",
+  "ko": "뒤로",
+  "ja": "もどる"
  },
  "This page comes in a later step.": {
-  "de": "Diese Seite kommt in einem späteren Schritt."
+  "de": "Diese Seite kommt in einem späteren Schritt.",
+  "fr": "Cette page viendra plus tard.",
+  "es": "Esta página llegará más adelante.",
+  "it": "Questa pagina arriverà più avanti.",
+  "ru": "Эта страница появится позже.",
+  "uk": "Ця сторінка з'явиться пізніше.",
+  "ko": "이 페이지는 나중에 추가됩니다.",
+  "ja": "このページはあとで。"
  },
  "Edit": {
-  "de": "Bearbeiten"
+  "de": "Bearbeiten",
+  "fr": "Éditer",
+  "es": "Editar",
+  "it": "Modifica",
+  "ru": "Правка",
+  "uk": "Правка",
+  "ko": "편집",
+  "ja": "へんしゅう"
  },
  "Reset": {
-  "de": "Zurücksetzen"
+  "de": "Zurücksetzen",
+  "fr": "Réinit.",
+  "es": "Restab.",
+  "it": "Ripristina",
+  "ru": "Сброс",
+  "uk": "Скинути",
+  "ko": "초기화",
+  "ja": "リセット"
  },
  "Done": {
-  "de": "Fertig"
+  "de": "Fertig",
+  "fr": "Fini",
+  "es": "Hecho",
+  "it": "Fatto",
+  "ru": "Готово",
+  "uk": "Готово",
+  "ko": "완료",
+  "ja": "かんりょう"
  },
  "New line": {
-  "de": "Neue Zeile"
+  "de": "Neue Zeile",
+  "fr": "Nouv. ligne",
+  "es": "Nueva línea",
+  "it": "Nuova riga",
+  "ru": "Новая строка",
+  "uk": "Новий рядок",
+  "ko": "새 줄",
+  "ja": "あたらしい行"
  },
  "Cancel": {
-  "de": "Abbrechen"
+  "de": "Abbrechen",
+  "fr": "Annuler",
+  "es": "Cancelar",
+  "it": "Annulla",
+  "ru": "Отмена",
+  "uk": "Скасувати",
+  "ko": "취소",
+  "ja": "キャンセル"
  },
  "Undo": {
-  "de": "Rückgängig"
+  "de": "Rückgängig",
+  "fr": "Défaire",
+  "es": "Deshacer",
+  "it": "Disfa",
+  "ru": "Отменить",
+  "uk": "Відмінити",
+  "ko": "되돌리기",
+  "ja": "もとにもどす"
  },
  "Could not save!": {
-  "de": "Konnte nicht speichern!"
+  "de": "Konnte nicht speichern!",
+  "fr": "Échec de l'enregistrement !",
+  "es": "¡No se pudo guardar!",
+  "it": "Salvataggio non riuscito!",
+  "ru": "Не удалось сохранить!",
+  "uk": "Не вдалося зберегти!",
+  "ko": "저장하지 못했습니다!",
+  "ja": "ほぞんできません!"
  },
  "No line breaks here.": {
-  "de": "Hier gibt es keine Zeilenumbrüche."
+  "de": "Hier gibt es keine Zeilenumbrüche.",
+  "fr": "Pas de retours à la ligne ici.",
+  "es": "Aquí no hay saltos de línea.",
+  "it": "Qui niente a capo.",
+  "ru": "Здесь нет переносов строк.",
+  "uk": "Тут немає переносів рядків.",
+  "ko": "여기에는 줄바꿈이 없습니다.",
+  "ja": "ここに改行はありません。"
  },
  "The codes in brackets must stay as in the original.": {
-  "de": "Die Codes in Klammern müssen wie im Original bleiben."
+  "de": "Die Codes in Klammern müssen wie im Original bleiben.",
+  "fr": "Les codes entre crochets doivent rester comme dans l'original.",
+  "es": "Los códigos entre corchetes deben quedar como en el original.",
+  "it": "I codici tra parentesi devono restare come nell'originale.",
+  "ru": "Коды в скобках должны остаться как в оригинале.",
+  "uk": "Коди в дужках мають лишитися як в оригіналі.",
+  "ko": "괄호 안의 코드는 원본과 같아야 합니다.",
+  "ja": "かっこの中のコードはオリジナルのままにします。"
  },
  "A name takes no codes.": {
-  "de": "Ein Name hat keine Codes."
+  "de": "Ein Name hat keine Codes.",
+  "fr": "Un nom n'a pas de codes.",
+  "es": "Un nombre no lleva códigos.",
+  "it": "Un nome non ha codici.",
+  "ru": "В имени нет кодов.",
+  "uk": "В імені немає кодів.",
+  "ko": "이름에는 코드가 없습니다.",
+  "ja": "なまえにコードはありません。"
  },
  "This code stays (it is needed in the game).": {
-  "de": "Dieser Code bleibt (das Spiel braucht ihn)."
+  "de": "Dieser Code bleibt (das Spiel braucht ihn).",
+  "fr": "Ce code reste (le jeu en a besoin).",
+  "es": "Este código se queda (el juego lo necesita).",
+  "it": "Questo codice resta (serve al gioco).",
+  "ru": "Этот код остаётся (он нужен игре).",
+  "uk": "Цей код лишається (він потрібен грі).",
+  "ko": "이 코드는 유지됩니다 (게임에 필요).",
+  "ja": "このコードはのこします (ゲームにひつよう)。"
  },
  "Search off": {
-  "de": "Suche aus"
+  "de": "Suche aus",
+  "fr": "Recherche off",
+  "es": "Búsqueda off",
+  "it": "Ricerca off",
+  "ru": "Поиск выкл.",
+  "uk": "Пошук вимк.",
+  "ko": "검색 끄기",
+  "ja": "けんさくなし"
  },
  "Saved. START applies it now.": {
-  "de": "Gespeichert. START übernimmt es jetzt."
+  "de": "Gespeichert. START übernimmt es jetzt.",
+  "fr": "Enregistré. START l'applique.",
+  "es": "Guardado. START lo aplica.",
+  "it": "Salvato. START lo applica.",
+  "ru": "Сохранено. START применит.",
+  "uk": "Збережено. START застосує.",
+  "ko": "저장됨. START로 적용.",
+  "ja": "ほぞんした。STARTでてきよう。"
  },
  "Apply": {
-  "de": "Übernehmen"
+  "de": "Übernehmen",
+  "fr": "Appliquer",
+  "es": "Aplicar",
+  "it": "Applica",
+  "ru": "Применить",
+  "uk": "Застосувати",
+  "ko": "적용",
+  "ja": "てきよう"
  },
  "Applying ...": {
-  "de": "Wird übernommen ..."
+  "de": "Wird übernommen ...",
+  "fr": "Application ...",
+  "es": "Aplicando ...",
+  "it": "Applico ...",
+  "ru": "Применяю ...",
+  "uk": "Застосовую ...",
+  "ko": "적용 중 ...",
+  "ja": "てきようちゅう ..."
  },
  "Not applied yet": {
-  "de": "Noch nicht übernommen"
+  "de": "Noch nicht übernommen",
+  "fr": "Pas encore appliqué",
+  "es": "Aún sin aplicar",
+  "it": "Non ancora applicato",
+  "ru": "Ещё не применено",
+  "uk": "Ще не застосовано",
+  "ko": "아직 미적용",
+  "ja": "まだてきようしていない"
  },
  "Active after the next start.": {
-  "de": "Gilt nach dem nächsten Start."
+  "de": "Gilt nach dem nächsten Start.",
+  "fr": "Actif au prochain démarrage.",
+  "es": "Activo en el próximo inicio.",
+  "it": "Attivo al prossimo avvio.",
+  "ru": "Вступит в силу после перезапуска.",
+  "uk": "Набуде чинності після перезапуску.",
+  "ko": "다음 시작 후 적용.",
+  "ja": "つぎのきどうからゆうこう。"
  },
  "Could not apply.": {
-  "de": "Konnte nicht übernehmen."
+  "de": "Konnte nicht übernehmen.",
+  "fr": "Impossible d'appliquer.",
+  "es": "No se pudo aplicar.",
+  "it": "Impossibile applicare.",
+  "ru": "Не удалось применить.",
+  "uk": "Не вдалося застосувати.",
+  "ko": "적용하지 못했습니다.",
+  "ja": "てきようできません。"
  },
  "Applied. Refused (the translation stays):": {
-  "de": "Übernommen. Abgelehnt (die Übersetzung bleibt):"
+  "de": "Übernommen. Abgelehnt (die Übersetzung bleibt):",
+  "fr": "Appliqué. Refusé (la traduction reste) :",
+  "es": "Aplicado. Rechazado (la traducción se queda):",
+  "it": "Applicato. Rifiutato (la traduzione resta):",
+  "ru": "Применено. Отклонено (перевод остаётся):",
+  "uk": "Застосовано. Відхилено (переклад лишається):",
+  "ko": "적용됨. 거부됨 (번역은 유지):",
+  "ja": "てきようずみ。きょひ (ほんやくはそのまま):"
  },
  "Applied. Active in the game now.": {
-  "de": "Übernommen. Gilt jetzt im Spiel."
+  "de": "Übernommen. Gilt jetzt im Spiel.",
+  "fr": "Appliqué. Actif dans le jeu.",
+  "es": "Aplicado. Activo en el juego.",
+  "it": "Applicato. Attivo nel gioco.",
+  "ru": "Применено. Уже действует в игре.",
+  "uk": "Застосовано. Уже діє в грі.",
+  "ko": "적용됨. 지금 게임에 반영.",
+  "ja": "てきようずみ。いまゲームでゆうこう。"
  },
  "Apply failed, nothing changed.": {
-  "de": "Übernehmen fehlgeschlagen, nichts geändert."
+  "de": "Übernehmen fehlgeschlagen, nichts geändert.",
+  "fr": "Échec, rien n'a changé.",
+  "es": "Error al aplicar, nada cambió.",
+  "it": "Applicazione fallita, nulla è cambiato.",
+  "ru": "Не удалось применить, ничего не изменено.",
+  "uk": "Не вдалося застосувати, нічого не змінено.",
+  "ko": "적용 실패, 변경 없음.",
+  "ja": "しっぱい。なにもかわっていません。"
  },
  "Apply needs a restart on Windows for now.": {
-  "de": "Unter Windows gilt es vorerst nach dem nächsten Start."
+  "de": "Unter Windows gilt es vorerst nach dem nächsten Start.",
+  "fr": "Sous Windows, il faut redémarrer pour l'instant.",
+  "es": "En Windows, por ahora hay que reiniciar.",
+  "it": "Su Windows per ora serve riavviare.",
+  "ru": "В Windows пока нужен перезапуск.",
+  "uk": "У Windows поки потрібен перезапуск.",
+  "ko": "Windows에서는 아직 재시작 필요.",
+  "ja": "Windowsではまださいきどうがひつよう。"
  },
  "Title": {
-  "de": "Titelbild"
+  "de": "Titelbild",
+  "fr": "Titre",
+  "es": "Título",
+  "it": "Titolo",
+  "ru": "Заставка",
+  "uk": "Заставка",
+  "ko": "타이틀",
+  "ja": "タイトル"
  },
  "Intro": {
-  "de": "Intro"
+  "de": "Intro",
+  "fr": "Intro",
+  "es": "Intro",
+  "it": "Intro",
+  "ru": "Интро",
+  "uk": "Інтро",
+  "ko": "인트로",
+  "ja": "イントロ"
  },
  "Town": {
-  "de": "Stadt"
+  "de": "Stadt",
+  "fr": "Ville",
+  "es": "Ciudad",
+  "it": "Città",
+  "ru": "Город",
+  "uk": "Місто",
+  "ko": "마을",
+  "ja": "まち"
  },
  "Happy village": {
-  "de": "Fröhliches Dorf"
+  "de": "Fröhliches Dorf",
+  "fr": "Village joyeux",
+  "es": "Aldea alegre",
+  "it": "Villaggio felice",
+  "ru": "Весёлая деревня",
+  "uk": "Весела село",
+  "ko": "행복한 마을",
+  "ja": "たのしいむら"
  },
  "Twinkle village": {
-  "de": "Twinkle-Dorf"
+  "de": "Twinkle-Dorf",
+  "fr": "Village Twinkle",
+  "es": "Aldea Twinkle",
+  "it": "Villaggio Twinkle",
+  "ru": "Деревня Твинкл",
+  "uk": "Село Твінкл",
+  "ko": "트윙클 마을",
+  "ja": "トゥインクルむら"
  },
  "Empty town": {
-  "de": "Leere Stadt"
+  "de": "Leere Stadt",
+  "fr": "Ville vide",
+  "es": "Ciudad vacía",
+  "it": "Città vuota",
+  "ru": "Пустой город",
+  "uk": "Порожнє місто",
+  "ko": "빈 마을",
+  "ja": "からっぽのまち"
  },
  "Evil village": {
-  "de": "Böses Dorf"
+  "de": "Böses Dorf",
+  "fr": "Village maudit",
+  "es": "Aldea maligna",
+  "it": "Villaggio maligno",
+  "ru": "Злая деревня",
+  "uk": "Зле село",
+  "ko": "사악한 마을",
+  "ja": "あくのむら"
  },
  "Harbour": {
-  "de": "Hafen"
+  "de": "Hafen",
+  "fr": "Port",
+  "es": "Puerto",
+  "it": "Porto",
+  "ru": "Порт",
+  "uk": "Порт",
+  "ko": "항구",
+  "ja": "みなと"
  },
  "Church": {
-  "de": "Kirche"
+  "de": "Kirche",
+  "fr": "Église",
+  "es": "Iglesia",
+  "it": "Chiesa",
+  "ru": "Церковь",
+  "uk": "Церква",
+  "ko": "교회",
+  "ja": "きょうかい"
  },
  "Overworld 1": {
-  "de": "Oberwelt 1"
+  "de": "Oberwelt 1",
+  "fr": "Extérieur 1",
+  "es": "Exterior 1",
+  "it": "Esterno 1",
+  "ru": "Мир 1",
+  "uk": "Світ 1",
+  "ko": "필드 1",
+  "ja": "フィールド1"
  },
  "Overworld 2": {
-  "de": "Oberwelt 2"
+  "de": "Oberwelt 2",
+  "fr": "Extérieur 2",
+  "es": "Exterior 2",
+  "it": "Esterno 2",
+  "ru": "Мир 2",
+  "uk": "Світ 2",
+  "ko": "필드 2",
+  "ja": "フィールド2"
  },
  "Cave": {
-  "de": "Höhle"
+  "de": "Höhle",
+  "fr": "Grotte",
+  "es": "Cueva",
+  "it": "Grotta",
+  "ru": "Пещера",
+  "uk": "Печера",
+  "ko": "동굴",
+  "ja": "ほらあな"
  },
  "Dungeon": {
-  "de": "Dungeon"
+  "de": "Dungeon",
+  "fr": "Donjon",
+  "es": "Mazmorra",
+  "it": "Dungeon",
+  "ru": "Подземелье",
+  "uk": "Підземелля",
+  "ko": "던전",
+  "ja": "ダンジョン"
  },
  "Crypt": {
-  "de": "Krypta"
+  "de": "Krypta",
+  "fr": "Crypte",
+  "es": "Cripta",
+  "it": "Cripta",
+  "ru": "Склеп",
+  "uk": "Склеп",
+  "ko": "지하묘지",
+  "ja": "ちかぼち"
  },
  "Labyrinth": {
-  "de": "Labyrinth"
+  "de": "Labyrinth",
+  "fr": "Labyrinthe",
+  "es": "Laberinto",
+  "it": "Labirinto",
+  "ru": "Лабиринт",
+  "uk": "Лабіринт",
+  "ko": "미궁",
+  "ja": "めいきゅう"
  },
  "Palace 1": {
-  "de": "Palast 1"
+  "de": "Palast 1",
+  "fr": "Palais 1",
+  "es": "Palacio 1",
+  "it": "Palazzo 1",
+  "ru": "Дворец 1",
+  "uk": "Палац 1",
+  "ko": "궁전 1",
+  "ja": "きゅうでん1"
  },
  "Palace 2": {
-  "de": "Palast 2"
+  "de": "Palast 2",
+  "fr": "Palais 2",
+  "es": "Palacio 2",
+  "it": "Palazzo 2",
+  "ru": "Дворец 2",
+  "uk": "Палац 2",
+  "ko": "궁전 2",
+  "ja": "きゅうでん2"
  },
  "Kazalt": {
-  "de": "Kazalt"
+  "de": "Kazalt",
+  "fr": "Kazalt",
+  "es": "Kazalt",
+  "it": "Kazalt",
+  "ru": "Казалт",
+  "uk": "Казалт",
+  "ko": "카잘트",
+  "ja": "カザルト"
  },
  "Boss": {
-  "de": "Boss"
+  "de": "Boss",
+  "fr": "Boss",
+  "es": "Jefe",
+  "it": "Boss",
+  "ru": "Босс",
+  "uk": "Бос",
+  "ko": "보스",
+  "ja": "ボス"
  },
  "Final boss": {
-  "de": "Endboss"
+  "de": "Endboss",
+  "fr": "Boss final",
+  "es": "Jefe final",
+  "it": "Boss finale",
+  "ru": "Финал. босс",
+  "uk": "Фінал. бос",
+  "ko": "최종 보스",
+  "ja": "ラスボス"
  },
  "Final room": {
-  "de": "Letzter Raum"
+  "de": "Letzter Raum",
+  "fr": "Salle finale",
+  "es": "Sala final",
+  "it": "Sala finale",
+  "ru": "Финал. зал",
+  "uk": "Фінал. зала",
+  "ko": "마지막 방",
+  "ja": "さいごのへや"
  },
  "Duke chase": {
-  "de": "Verfolgung des Herzogs"
+  "de": "Verfolgung des Herzogs",
+  "fr": "Poursuite du duc",
+  "es": "Persecución del duque",
+  "it": "Inseguimento del duca",
+  "ru": "Погоня за герцогом",
+  "uk": "Погоня за герцогом",
+  "ko": "공작 추격",
+  "ja": "こうしゃくついせき"
  },
  "Kayla": {
-  "de": "Kayla"
+  "de": "Kayla",
+  "fr": "Kayla",
+  "es": "Kayla",
+  "it": "Kayla",
+  "ru": "Кэйла",
+  "uk": "Кейла",
+  "ko": "카라",
+  "ja": "カーラ"
  },
  "Map": {
-  "de": "Karte"
+  "de": "Karte",
+  "fr": "Carte",
+  "es": "Mapa",
+  "it": "Mappa",
+  "ru": "Карта",
+  "uk": "Мапа",
+  "ko": "지도",
+  "ja": "マップ"
  },
  "Piano": {
-  "de": "Klavier"
+  "de": "Klavier",
+  "fr": "Piano",
+  "es": "Piano",
+  "it": "Piano",
+  "ru": "Пианино",
+  "uk": "Піаніно",
+  "ko": "피아노",
+  "ja": "ピアノ"
  },
  "Spellbook": {
-  "de": "Zauberbuch"
+  "de": "Zauberbuch",
+  "fr": "Grimoire",
+  "es": "Libro de hechizos",
+  "it": "Libro magico",
+  "ru": "Книга заклятий",
+  "uk": "Книга заклять",
+  "ko": "마법서",
+  "ja": "まほうしょ"
  },
  "Tree warp": {
-  "de": "Baum-Teleport"
+  "de": "Baum-Teleport",
+  "fr": "Arbre-portail",
+  "es": "Árbol-portal",
+  "it": "Albero-portale",
+  "ru": "Древо-портал",
+  "uk": "Дерево-портал",
+  "ko": "나무 워프",
+  "ja": "きのワープ"
  },
  "Friday cutscene": {
-  "de": "Friday-Szene"
+  "de": "Friday-Szene",
+  "fr": "Scène de Friday",
+  "es": "Escena de Friday",
+  "it": "Scena di Friday",
+  "ru": "Сцена Фрайди",
+  "uk": "Сцена Фрайді",
+  "ko": "프라이데이 장면",
+  "ja": "フライデーのシーン"
  },
  "Final cutscene": {
-  "de": "Schlussszene"
+  "de": "Schlussszene",
+  "fr": "Scène finale",
+  "es": "Escena final",
+  "it": "Scena finale",
+  "ru": "Финал. сцена",
+  "uk": "Фінал. сцена",
+  "ko": "마지막 장면",
+  "ja": "ラストシーン"
  },
  "Ending": {
-  "de": "Abspann"
+  "de": "Abspann",
+  "fr": "Fin",
+  "es": "Final",
+  "it": "Finale",
+  "ru": "Титры",
+  "uk": "Титри",
+  "ko": "엔딩",
+  "ja": "エンディング"
  },
  "Fanfare 1": {
-  "de": "Fanfare 1"
+  "de": "Fanfare 1",
+  "fr": "Fanfare 1",
+  "es": "Fanfarria 1",
+  "it": "Fanfara 1",
+  "ru": "Фанфары 1",
+  "uk": "Фанфари 1",
+  "ko": "팡파르 1",
+  "ja": "ファンファーレ1"
  },
  "Fanfare 2": {
-  "de": "Fanfare 2"
+  "de": "Fanfare 2",
+  "fr": "Fanfare 2",
+  "es": "Fanfarria 2",
+  "it": "Fanfara 2",
+  "ru": "Фанфары 2",
+  "uk": "Фанфари 2",
+  "ko": "팡파르 2",
+  "ja": "ファンファーレ2"
  },
  "Duke fanfare": {
-  "de": "Fanfare des Herzogs"
+  "de": "Fanfare des Herzogs",
+  "fr": "Fanfare du duc",
+  "es": "Fanfarria del duque",
+  "it": "Fanfara del duca",
+  "ru": "Фанфары герцога",
+  "uk": "Фанфари герцога",
+  "ko": "공작 팡파르",
+  "ja": "こうしゃくのファンファーレ"
  },
  "Chest opened": {
-  "de": "Truhe geöffnet"
+  "de": "Truhe geöffnet",
+  "fr": "Coffre ouvert",
+  "es": "Cofre abierto",
+  "it": "Forziere aperto",
+  "ru": "Сундук открыт",
+  "uk": "Скриню відкрито",
+  "ko": "상자 열림",
+  "ja": "たからばこ"
  },
  "Inn rest": {
-  "de": "Gasthaus"
+  "de": "Gasthaus",
+  "fr": "Auberge",
+  "es": "Posada",
+  "it": "Locanda",
+  "ru": "Трактир",
+  "uk": "Корчма",
+  "ko": "여관",
+  "ja": "やどや"
  },
  "Game saved": {
-  "de": "Gespeichert"
+  "de": "Gespeichert",
+  "fr": "Sauvegardé",
+  "es": "Guardado",
+  "it": "Salvato",
+  "ru": "Сохранено",
+  "uk": "Збережено",
+  "ko": "저장됨",
+  "ja": "セーブ"
  },
  "Healed": {
-  "de": "Geheilt"
+  "de": "Geheilt",
+  "fr": "Soigné",
+  "es": "Curado",
+  "it": "Curato",
+  "ru": "Исцелён",
+  "uk": "Зцілено",
+  "ko": "회복됨",
+  "ja": "かいふく"
  },
  "Poisoned": {
-  "de": "Vergiftet"
+  "de": "Vergiftet",
+  "fr": "Empoisonné",
+  "es": "Envenenado",
+  "it": "Avvelenato",
+  "ru": "Отравлен",
+  "uk": "Отруєно",
+  "ko": "중독됨",
+  "ja": "どく"
  },
  "Dog whistle": {
-  "de": "Hundepfeife"
+  "de": "Hundepfeife",
+  "fr": "Sifflet",
+  "es": "Silbato",
+  "it": "Fischietto",
+  "ru": "Свисток",
+  "uk": "Свисток",
+  "ko": "개 호루라기",
+  "ja": "いぬぶえ"
  },
  "Friday appears": {
-  "de": "Friday erscheint"
+  "de": "Friday erscheint",
+  "fr": "Friday apparaît",
+  "es": "Friday aparece",
+  "it": "Appare Friday",
+  "ru": "Появляется Фрайди",
+  "uk": "З'являється Фрайді",
+  "ko": "프라이데이 등장",
+  "ja": "フライデーとうじょう"
  },
  "PIECE": {
-  "de": "STÜCK"
+  "de": "STÜCK",
+  "fr": "MORCEAU",
+  "es": "PIEZA",
+  "it": "BRANO",
+  "ru": "ТРЕК",
+  "uk": "ТРЕК",
+  "ko": "곡",
+  "ja": "きょく"
  },
  "KIND": {
-  "de": "ART"
+  "de": "ART",
+  "fr": "TYPE",
+  "es": "TIPO",
+  "it": "TIPO",
+  "ru": "ВИД",
+  "uk": "ВИД",
+  "ko": "종류",
+  "ja": "しゅるい"
  },
  "YOUR SONG": {
-  "de": "DEIN SONG"
+  "de": "DEIN SONG",
+  "fr": "TA CHANSON",
+  "es": "TU CANCIÓN",
+  "it": "TUA CANZONE",
+  "ru": "ТВОЯ ПЕСНЯ",
+  "uk": "ТВОЯ ПІСНЯ",
+  "ko": "내 노래",
+  "ja": "じぶんのきょく"
  },
  "Loop": {
-  "de": "Schleife"
+  "de": "Schleife",
+  "fr": "Boucle",
+  "es": "Bucle",
+  "it": "Loop",
+  "ru": "Цикл",
+  "uk": "Цикл",
+  "ko": "반복",
+  "ja": "ループ"
  },
  "Short": {
-  "de": "Kurz"
+  "de": "Kurz",
+  "fr": "Court",
+  "es": "Corto",
+  "it": "Breve",
+  "ru": "Короткий",
+  "uk": "Короткий",
+  "ko": "짧음",
+  "ja": "みじかい"
  },
  "Scene": {
-  "de": "Szene"
+  "de": "Szene",
+  "fr": "Scène",
+  "es": "Escena",
+  "it": "Scena",
+  "ru": "Сцена",
+  "uk": "Сцена",
+  "ko": "장면",
+  "ja": "シーン"
  },
  "Original": {
-  "de": "Original"
+  "de": "Original",
+  "fr": "Original",
+  "es": "Original",
+  "it": "Originale",
+  "ru": "Оригинал",
+  "uk": "Оригінал",
+  "ko": "원본",
+  "ja": "オリジナル"
  },
  "The game plays this piece now.": {
-  "de": "Das Spiel spielt dieses Stück gerade."
+  "de": "Das Spiel spielt dieses Stück gerade.",
+  "fr": "Le jeu joue ce morceau.",
+  "es": "El juego toca esta pieza ahora.",
+  "it": "Il gioco suona questo brano.",
+  "ru": "Игра сейчас играет этот трек.",
+  "uk": "Гра зараз грає цей трек.",
+  "ko": "지금 이 곡이 재생 중입니다.",
+  "ja": "いまこのきょくをさいせいちゅう。"
  },
  "Song": {
-  "de": "Song"
+  "de": "Song",
+  "fr": "Chanson",
+  "es": "Canción",
+  "it": "Canzone",
+  "ru": "Песня",
+  "uk": "Пісня",
+  "ko": "노래",
+  "ja": "きょく"
  },
  "Volume": {
-  "de": "Lautstärke"
+  "de": "Lautstärke",
+  "fr": "Volume",
+  "es": "Volumen",
+  "it": "Volume",
+  "ru": "Громк.",
+  "uk": "Гучн.",
+  "ko": "음량",
+  "ja": "おんりょう"
  },
  "Matched to the original music:": {
-  "de": "An die Originalmusik angeglichen:"
+  "de": "An die Originalmusik angeglichen:",
+  "fr": "Aligné sur la musique d'origine :",
+  "es": "Igualado a la música original:",
+  "it": "Allineato alla musica originale:",
+  "ru": "Подогнано под оригинал:",
+  "uk": "Підігнано під оригінал:",
+  "ko": "원본 음악에 맞춤:",
+  "ja": "オリジナルにあわせた:"
  },
  "Loudness is being measured ...": {
-  "de": "Lautstärke wird gemessen ..."
+  "de": "Lautstärke wird gemessen ...",
+  "fr": "Mesure du volume ...",
+  "es": "Midiendo el volumen ...",
+  "it": "Misuro il volume ...",
+  "ru": "Измеряю громкость ...",
+  "uk": "Вимірюю гучність ...",
+  "ko": "음량 측정 중 ...",
+  "ja": "おんりょうをそくていちゅう ..."
  },
  "100% = as loud as the original music.": {
-  "de": "100 % = so laut wie die Originalmusik."
+  "de": "100 % = so laut wie die Originalmusik.",
+  "fr": "100 % = aussi fort que l'original.",
+  "es": "100 % = igual de fuerte que la original.",
+  "it": "100% = forte come l'originale.",
+  "ru": "100% = громкость оригинала.",
+  "uk": "100% = гучність оригіналу.",
+  "ko": "100% = 원본과 같은 음량.",
+  "ja": "100% = オリジナルとおなじおおきさ。"
  },
  "Short pieces keep the original for now (the game waits for their end).": {
-  "de": "Kurze Stücke bleiben vorerst original (das Spiel wartet auf ihr Ende)."
+  "de": "Kurze Stücke bleiben vorerst original (das Spiel wartet auf ihr Ende).",
+  "fr": "Les morceaux courts gardent l'original (le jeu attend leur fin).",
+  "es": "Las piezas cortas usan el original por ahora (el juego espera su final).",
+  "it": "I brani brevi restano originali (il gioco attende la fine).",
+  "ru": "Короткие треки пока оригинальные (игра ждёт их конца).",
+  "uk": "Короткі треки поки оригінальні (гра чекає їх кінця).",
+  "ko": "짧은 곡은 아직 원본 유지 (게임이 끝을 기다림).",
+  "ja": "みじかいきょくはまだオリジナル (ゲームがおわりをまつ)。"
  },
  "Own music is switched off (LANDSTALKER_MUSICMOD=0).": {
-  "de": "Eigene Musik ist ausgeschaltet (LANDSTALKER_MUSICMOD=0)."
+  "de": "Eigene Musik ist ausgeschaltet (LANDSTALKER_MUSICMOD=0).",
+  "fr": "Musique perso désactivée (LANDSTALKER_MUSICMOD=0).",
+  "es": "Música propia desactivada (LANDSTALKER_MUSICMOD=0).",
+  "it": "Musica propria disattivata (LANDSTALKER_MUSICMOD=0).",
+  "ru": "Своя музыка выключена (LANDSTALKER_MUSICMOD=0).",
+  "uk": "Власна музика вимкнена (LANDSTALKER_MUSICMOD=0).",
+  "ko": "내 음악 꺼짐 (LANDSTALKER_MUSICMOD=0).",
+  "ja": "じぶんのおんがくはオフ (LANDSTALKER_MUSICMOD=0)。"
  },
  "Saved. Active at once.": {
-  "de": "Gespeichert. Gilt sofort."
+  "de": "Gespeichert. Gilt sofort.",
+  "fr": "Enregistré. Actif de suite.",
+  "es": "Guardado. Activo al instante.",
+  "it": "Salvato. Attivo subito.",
+  "ru": "Сохранено. Действует сразу.",
+  "uk": "Збережено. Діє одразу.",
+  "ko": "저장됨. 바로 적용.",
+  "ja": "ほぞんした。すぐゆうこう。"
  },
  "Songs found": {
-  "de": "Songs gefunden"
+  "de": "Songs gefunden",
+  "fr": "Sons trouvés",
+  "es": "Canciones halladas",
+  "it": "Canzoni trovate",
+  "ru": "Найдено песен",
+  "uk": "Знайдено пісень",
+  "ko": "찾은 노래",
+  "ja": "みつかったきょく"
  },
  "replaced": {
-  "de": "Ersetzt"
+  "de": "Ersetzt",
+  "fr": "Remplacés",
+  "es": "Reemplazadas",
+  "it": "Sostituiti",
+  "ru": "Заменено",
+  "uk": "Замінено",
+  "ko": "교체됨",
+  "ja": "おきかえ"
  },
  "Folder": {
-  "de": "Ordner"
+  "de": "Ordner",
+  "fr": "Dossier",
+  "es": "Carpeta",
+  "it": "Cartella",
+  "ru": "Папка",
+  "uk": "Тека",
+  "ko": "폴더",
+  "ja": "フォルダ"
  },
  "Active at once": {
-  "de": "Gilt sofort"
+  "de": "Gilt sofort",
+  "fr": "Actif de suite",
+  "es": "Activo al instante",
+  "it": "Attivo subito",
+  "ru": "Действует сразу",
+  "uk": "Діє одразу",
+  "ko": "바로 적용",
+  "ja": "すぐゆうこう"
  },
  "No songs found: put .ogg or .mp3 files into the music folder.": {
-  "de": "Keine Songs gefunden: lege .ogg- oder .mp3-Dateien in den Musik-Ordner."
+  "de": "Keine Songs gefunden: lege .ogg- oder .mp3-Dateien in den Musik-Ordner.",
+  "fr": "Aucun son : mets des fichiers .ogg ou .mp3 dans le dossier musique.",
+  "es": "Sin canciones: pon archivos .ogg o .mp3 en la carpeta de música.",
+  "it": "Nessuna canzone: metti file .ogg o .mp3 nella cartella musica.",
+  "ru": "Песен нет: положи файлы .ogg или .mp3 в папку музыки.",
+  "uk": "Пісень немає: поклади файли .ogg або .mp3 у теку музики.",
+  "ko": "노래 없음: .ogg 또는 .mp3 파일을 음악 폴더에 넣으세요.",
+  "ja": "きょくがない: .oggか.mp3ファイルをおんがくフォルダへ。"
  }
 }
