@@ -172,3 +172,8 @@ PYTHONIOENCODING=utf-8 for the child (the bundled Python writes UTF-8), Terminat
 CHECKED: Linux unchanged (window test: export, import keep, apply); the WHOLE GAME cross-built for Windows with the packages' zig + MinGW SDL2 (tools/zigbuild.py --cc "zig cc -target
 x86_64-windows-gnu"): 181 files compiled, landstalker.exe linked, imports CreateProcessW / TerminateProcess / SetEnvironmentVariableW. NOT run on Windows (no Windows / Wine here):
 a real Windows test is still needed (step 7). Known limit: the game writes <code>.json from its own rows; a file changed outside while the workshop is open (by hand) can lose that change.
+
+**Files of the HTML page (2026-12-02, user: "wer eine noch via HTML-Seite erzeugte Liste hat, hat die Texte nachher noch oder kann sie importieren?"):** same file and format (<mods>/lang/<code>.json,
+{meta, strings / names / item_dialog / map_areas / ui_text / friday / charnames: {id: text}}), so the workshop shows them WITHOUT an import. Test: an HTML-style de.json with entries in seven blocks ->
+all seven in modws.dat as own texts; the workshop then saved one more text: every HTML entry kept, the old file kept once as de.json.before-workshop, langbuild read 6 texts. A DOWNLOADED file
+(Firefox) that never reached Mods/lang: put it into Mods/import and import it (loose <code>.json works). Drafts only in the browser (never saved) are not in any file: save / download them first.
