@@ -155,3 +155,4 @@ Project-Friday-Mods-<date>_<time>[-with-songs].zip with README.txt, lang/<code>.
 the song files music.json names (inside <mods>/music only). The workshop's Mods page (tab 4) lists the own texts per language (count, problems) and the replaced music, shows the mods folder,
 A = Export, X = Export with songs (a background job like Apply; Windows: not yet). Window test (own mods folder): exported with songs, the zip holds README, ja.json, music.json, the song.
 NEXT: Import (<mods>/import, check, ask before replacing own changes), Names page, a listening preview on the Music page.
+CHANGED the same day (user: "Songs nicht. Es geht mir nur um die Texte"): the export holds ONLY the own texts (lang/<code>.json + README.txt, file Project-Friday-Texts-<date>.zip); no music.json, no songs, no "with songs" key.

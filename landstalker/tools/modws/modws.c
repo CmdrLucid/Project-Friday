@@ -267,7 +267,7 @@ static int lk_ws_event(const SDL_Event *ev) {   /* keyboard while editing or sea
 #include <sys/wait.h>
 extern char **environ;
 #endif
-static SDL_atomic_t lk_ws_apdone; static int lk_ws_jobkind, lk_ws_exsongs; static char lk_ws_exresult[1100]; static int lk_ws_applying, lk_ws_aplang, lk_ws_apstatus; static Uint32 lk_ws_apt0; static volatile long lk_ws_appid; static char lk_ws_aptmp[1100];
+static SDL_atomic_t lk_ws_apdone; static int lk_ws_jobkind; static char lk_ws_exresult[1100]; static int lk_ws_applying, lk_ws_aplang, lk_ws_apstatus; static Uint32 lk_ws_apt0; static volatile long lk_ws_appid; static char lk_ws_aptmp[1100];
 static int SDLCALL lk_ws_apply_thread(void *u) {
     (void)u; lk_ws_apstatus = -1;
 #ifndef _WIN32
@@ -277,7 +277,7 @@ static int SDLCALL lk_ws_apply_thread(void *u) {
     char *argv_l[] = { (char *)lk_ws_py, lb, (char *)lk_ws_rom, (char *)lk_ws_src, lk_ws_aptmp, (char *)"--only", (char *)lk_ws_langs[lk_ws_aplang].code, NULL };
     char *argv_j[] = { (char *)lk_ws_py, lb, (char *)lk_ws_rom, lk_ws_aptmp, NULL };
     char ex[1100]; snprintf(ex, sizeof ex, "%s/modexport.py", lk_ws_tools);
-    char *argv_e[] = { (char *)lk_ws_py, ex, (char *)lk_ws_modsdir, lk_ws_exsongs ? (char *)"--songs" : NULL, NULL };   /* job 2: export (tools/modexport.py) */
+    char *argv_e[] = { (char *)lk_ws_py, ex, (char *)lk_ws_modsdir, NULL };   /* job 2: export of the own texts (tools/modexport.py) */
     char **argv = lk_ws_jobkind == 2 ? argv_e : ja ? argv_j : argv_l;
     int ne = 0; while (environ[ne]) ne++;
     char **envp = (char **)calloc((size_t)ne + 2, sizeof *envp); int k = 0;
@@ -300,14 +300,14 @@ static void lk_ws_apply_start(void) {
     SDL_Thread *th = SDL_CreateThread(lk_ws_apply_thread, "modws-apply", NULL); if (th) SDL_DetachThread(th); else { lk_ws_applying = 0; snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Could not apply.")); lk_ws_msgcol = WS_RED; }
 #endif
 }
-static void lk_ws_export_start(int songs) {   /* the own mods into <mods>/export/*.zip (tools/modexport.py in the background) */
+static void lk_ws_export_start(int songs) {   /* the own texts into <mods>/export/*.zip (tools/modexport.py in the background) */
     if (lk_ws_applying || lk_ws_editing) return;
 #ifdef _WIN32
     (void)songs; snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Export from the game needs Linux for now.")); lk_ws_msgcol = WS_GOLD; return;
 #else
     if (!*lk_ws_py || !*lk_ws_modsdir) return;
     snprintf(lk_ws_aptmp, sizeof lk_ws_aptmp, "%s/.workshop-apply", lk_ws_out); mkdir(lk_ws_aptmp, 0755);
-    lk_ws_jobkind = 2; lk_ws_exsongs = songs; lk_ws_exresult[0] = 0; lk_ws_applying = 1; SDL_AtomicSet(&lk_ws_apdone, 0); lk_ws_apt0 = SDL_GetTicks();
+    lk_ws_jobkind = 2; (void)songs; lk_ws_exresult[0] = 0; lk_ws_applying = 1; SDL_AtomicSet(&lk_ws_apdone, 0); lk_ws_apt0 = SDL_GetTicks();
     snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Exporting ...")); lk_ws_msgcol = WS_GOLD;
     SDL_Thread *th = SDL_CreateThread(lk_ws_apply_thread, "modws-export", NULL); if (th) SDL_DetachThread(th); else lk_ws_applying = 0;
 #endif
@@ -322,7 +322,7 @@ static int lk_ws_apply_poll(void) {   /* every loop pass: 1 = finished now (draw
         while (lf && fgets(line, sizeof line, lf)) if (!strncmp(line, "modexport: /", 12)) { snprintf(lk_ws_exresult, sizeof lk_ws_exresult, "%s", line + 11); char *nl = strchr(lk_ws_exresult, '\n'); if (nl) *nl = 0; }
         if (lf) fclose(lf);
         if (lk_ws_apstatus == 0 && lk_ws_exresult[0]) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Exported:")); lk_ws_msgcol = WS_GREEN; }
-        else { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Nothing to export yet (no own texts, no songs).")); lk_ws_msgcol = WS_GOLD; }
+        else { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Nothing to export yet (no own texts).")); lk_ws_msgcol = WS_GOLD; }
         printf("modws: export: status %d, %s\n", lk_ws_apstatus, lk_ws_exresult[0] ? lk_ws_exresult : "-");
         return 1;
     }
@@ -610,10 +610,9 @@ static void lk_ws_page_mods(void) {
     snprintf(t, sizeof t, "%s: %s", lk_ws_tr("Folder"), lk_ws_modsdir); ws_wrap(16, ym - 32, tw, 2, t, WS_DIMG);
     ws_box(6, ym, LW - 7, y1, WS_PUR); y = ym + 7;
     ws_text(16, y, lk_ws_tr("EXPORT"), WS_GOLD, 0); y += 16;
-    y += 14 * ws_wrap(16, y, tw, 2, lk_ws_tr("Packs your texts and your music choice into one ZIP file in the folder export, to pass on. No game data goes into it."), WS_GREY) + 4;
-    y += 14 * ws_wrap(16, y, tw, 2, lk_ws_tr("With songs: also your song files (only songs you may pass on)."), WS_DIMG) + 4;
+    y += 14 * ws_wrap(16, y, tw, 2, lk_ws_tr("Packs your own texts into one ZIP file in the folder export, to pass on. No game data and no songs go into it."), WS_GREY) + 4;
     if (lk_ws_msg[0]) { y += 14 * ws_wrap(16, y, tw, 2, lk_ws_msg, lk_ws_msgcol); if (lk_ws_exresult[0]) ws_wrap(16, y, tw, 2, lk_ws_exresult, WS_WHITE); }
-    static const char *const keys[] = { "A", "Export", "X", "With songs", "B", "Back", NULL };
+    static const char *const keys[] = { "A", "Export", "B", "Back", NULL };
     lk_ws_footer(keys, lk_ws_applying ? "Exporting ..." : NULL);
 }
 static void lk_ws_page_later(void) {
@@ -661,9 +660,8 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     if (lk_ws_tab == 1 && (WSB(Y) || kdown == SDL_SCANCODE_DELETE)) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }   /* own text off: the translation again */
     if (WSB(RIGHTSHOULDER) || kdown == SDL_SCANCODE_PAGEDOWN || kdown == SDL_SCANCODE_TAB) { lk_ws_tab = (lk_ws_tab + 1) & 3; rd = 1; }
     if (WSB(LEFTSHOULDER) || kdown == SDL_SCANCODE_PAGEUP) { lk_ws_tab = (lk_ws_tab + 3) & 3; rd = 1; }
-    if (lk_ws_tab == 3) {   /* Mods page: A export, X export with songs */
+    if (lk_ws_tab == 3) {   /* Mods page: A = export the own texts */
         if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { lk_ws_export_start(0); return 1; }
-        if (WSB(X)) { lk_ws_export_start(1); return 1; }
     }
     if (lk_ws_tab == 0) {   /* Music page */
         if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { lk_ws_music_change(1, 0, 0); return 1; }
@@ -700,7 +698,7 @@ static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the foote
     if (!strcmp(k, "Ctrl+Z")) { if (lk_ws_editing) { snprintf(lk_ws_ebuf, sizeof lk_ws_ebuf, "%s", lk_ws_eorig); lk_ws_ecur = (int)strlen(lk_ws_ebuf); } return 1; }
     if (lk_ws_editing || lk_ws_searching) return 0;
     if (!strcmp(k, "B")) return -1;
-    if (lk_ws_tab == 3) { if (!strcmp(k, "A")) lk_ws_export_start(0); else if (!strcmp(k, "X")) lk_ws_export_start(1); else return 0; return 1; }
+    if (lk_ws_tab == 3) { if (!strcmp(k, "A")) lk_ws_export_start(0); else return 0; return 1; }
     if (lk_ws_tab == 0) { if (!strcmp(k, "A")) lk_ws_music_change(1, 0, 0); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else return 0; return 1; }
     if (lk_ws_tab != 1) return 0;
     if (!strcmp(k, "A")) { lk_ws_edit_begin(); return 1; }

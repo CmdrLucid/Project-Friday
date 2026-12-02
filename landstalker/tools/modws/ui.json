@@ -1070,26 +1070,6 @@
   "ko": "내보내기",
   "ja": "エクスポート"
  },
- "Packs your texts and your music choice into one ZIP file in the folder export, to pass on. No game data goes into it.": {
-  "de": "Packt deine Texte und deine Musik-Auswahl in eine ZIP-Datei im Ordner export, zum Weitergeben. Keine Spieldaten kommen hinein.",
-  "fr": "Met tes textes et ton choix de musique dans un fichier ZIP du dossier export, à partager. Aucune donnée du jeu.",
-  "es": "Guarda tus textos y tu música elegida en un ZIP en la carpeta export, para compartir. Sin datos del juego.",
-  "it": "Mette i tuoi testi e la tua scelta musicale in un file ZIP nella cartella export, da condividere. Nessun dato del gioco.",
-  "ru": "Упаковывает твои тексты и выбор музыки в ZIP в папке export, чтобы поделиться. Без данных игры.",
-  "uk": "Пакує твої тексти й вибір музики в ZIP у теці export, щоб поділитися. Без даних гри.",
-  "ko": "내 텍스트와 음악 선택을 export 폴더의 ZIP 파일로 묶습니다. 게임 데이터는 들어가지 않습니다.",
-  "ja": "じぶんの テキストと おんがくの せんたくを exportフォルダの ZIPに まとめます。ゲームの データは はいりません。"
- },
- "With songs: also your song files (only songs you may pass on).": {
-  "de": "Mit Songs: auch deine Song-Dateien (nur Songs, die du weitergeben darfst).",
-  "fr": "Avec chansons : aussi tes fichiers (seulement ceux que tu peux partager).",
-  "es": "Con canciones: también tus archivos (solo los que puedas compartir).",
-  "it": "Con canzoni: anche i tuoi file (solo quelli che puoi condividere).",
-  "ru": "С песнями: и твои файлы песен (только те, которыми можно делиться).",
-  "uk": "З піснями: і твої файли пісень (лише ті, якими можна ділитися).",
-  "ko": "노래 포함: 내 노래 파일도 (공유해도 되는 것만).",
-  "ja": "きょくも: じぶんの きょくファイルも (わたしてよい ものだけ)。"
- },
  "Export": {
   "de": "Exportieren",
   "fr": "Exporter",
@@ -1099,16 +1079,6 @@
   "uk": "Експорт",
   "ko": "내보내기",
   "ja": "エクスポート"
- },
- "With songs": {
-  "de": "Mit Songs",
-  "fr": "Avec chansons",
-  "es": "Con canciones",
-  "it": "Con canzoni",
-  "ru": "С песнями",
-  "uk": "З піснями",
-  "ko": "노래 포함",
-  "ja": "きょくも"
  },
  "Exporting ...": {
   "de": "Wird exportiert ...",
@@ -1130,16 +1100,6 @@
   "ko": "내보냄:",
   "ja": "エクスポートしました:"
  },
- "Nothing to export yet (no own texts, no songs).": {
-  "de": "Noch nichts zu exportieren (keine eigenen Texte, keine Songs).",
-  "fr": "Rien à exporter (aucun texte, aucune chanson).",
-  "es": "Nada que exportar (sin textos ni canciones).",
-  "it": "Niente da esportare (nessun testo, nessuna canzone).",
-  "ru": "Пока нечего экспортировать.",
-  "uk": "Поки нічого експортувати.",
-  "ko": "아직 내보낼 것이 없습니다.",
-  "ja": "まだ エクスポートする ものが ありません。"
- },
  "Export from the game needs Linux for now.": {
   "de": "Export aus dem Spiel geht vorerst nur unter Linux.",
   "fr": "L'export depuis le jeu demande Linux pour l'instant.",
@@ -1149,5 +1109,25 @@
   "uk": "Експорт із гри поки лише в Linux.",
   "ko": "게임에서 내보내기는 아직 Linux에서만 됩니다.",
   "ja": "ゲームからの エクスポートは いまは Linuxだけです。"
+ },
+ "Packs your own texts into one ZIP file in the folder export, to pass on. No game data and no songs go into it.": {
+  "de": "Packt deine eigenen Texte in eine ZIP-Datei im Ordner export, zum Weitergeben. Keine Spieldaten und keine Songs kommen hinein.",
+  "fr": "Met tes propres textes dans un fichier ZIP du dossier export, à partager. Ni données du jeu ni chansons.",
+  "es": "Guarda tus propios textos en un ZIP en la carpeta export, para compartir. Sin datos del juego ni canciones.",
+  "it": "Mette i tuoi testi in un file ZIP nella cartella export, da condividere. Niente dati del gioco né canzoni.",
+  "ru": "Упаковывает твои тексты в ZIP в папке export, чтобы поделиться. Без данных игры и без песен.",
+  "uk": "Пакує твої тексти в ZIP у теці export, щоб поділитися. Без даних гри й без пісень.",
+  "ko": "내 텍스트를 export 폴더의 ZIP 파일로 묶습니다. 게임 데이터와 노래는 들어가지 않습니다.",
+  "ja": "じぶんの テキストを exportフォルダの ZIPに まとめます。ゲームの データと きょくは はいりません。"
+ },
+ "Nothing to export yet (no own texts).": {
+  "de": "Noch nichts zu exportieren (keine eigenen Texte).",
+  "fr": "Rien à exporter (aucun texte).",
+  "es": "Nada que exportar (sin textos propios).",
+  "it": "Niente da esportare (nessun testo).",
+  "ru": "Пока нечего экспортировать (нет своих текстов).",
+  "uk": "Поки нічого експортувати (немає власних текстів).",
+  "ko": "아직 내보낼 텍스트가 없습니다.",
+  "ja": "まだ エクスポートする テキストが ありません。"
  }
 }

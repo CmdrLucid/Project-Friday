@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """MOD WORKSHOP in the game (docs/MOD_WORKSHOP_PLAN.md), drawn over the whole window like the area map (patch_roommap.py), in the colours of
-the options menu / mock-ups v1 (user 2026-12-02).  v8: Japanese texts (jplang.py), the Mods page (own mods per language / music, EXPORT to <mods>/export/*.zip by tools/modexport.py, with songs on X).
+the options menu / mock-ups v1 (user 2026-12-02).  v8: Japanese texts (jplang.py), the Mods page (own mods per language / music, EXPORT of the own texts to <mods>/export/*.zip by tools/modexport.py (texts only, user)).
 v7: APPLY without a restart (START / F5 / Ctrl+S): tools/langbuild.py --only CODE into <out>/.workshop-apply in a thread (posix_spawn, 2 min limit), files moved in only after a good build, then lk_lang_reload(); refused texts marked from its log; Linux only (Windows: next start).
 v6: own pixel pointer (white arrow, dark edge, gold shade, page scale; the system pointer is off while the page is open; pad / keyboard hide it until the mouse moves).
 v5: mouse (user 2026-12-02): click tabs / rows / search field / own text box / footer keys, double click = edit, wheel = scroll.
@@ -93,7 +93,7 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
     lk_disp_present(lk_rm_lastfb);
     prev = lk_map_pad();
-    { const char *e = getenv("LANDSTALKER_WSAUTOEXPORT"); if (e && *e) { lk_ws_tab = 3; lk_ws_export_start(*e == '1'); } }   /* test aid: export at open (1 = with songs) on the Mods page */
+    { const char *e = getenv("LANDSTALKER_WSAUTOEXPORT"); if (e && *e == '1') { lk_ws_tab = 3; lk_ws_export_start(0); } }   /* test aid: =1 exports the own texts at open (Mods page) */
     { const char *e = getenv("LANDSTALKER_WSAUTOMOD"); if (e && *e) { char blk[40], key[80]; const char *t = strchr(e, '='); int n = 0;   /* test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it */
         if (t && sscanf(e, "%39s %79[^=]%n", blk, key, &n) == 2) { lk_ws_pick_lang(); const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_lang];
             for (int i = g->r0; i < g->r1; i++) if (!strcmp(lk_ws_rows[i].blk, blk) && !strcmp(lk_ws_rows[i].key, key)) { lk_ws_set_mod(&lk_ws_rows[i], t + 1); lk_ws_apply_start(); printf("modws: automod %s %s = '%s'\n", blk, key, t + 1); break; } } } }
