@@ -9903,6 +9903,76 @@
         "why": "room 632 (user rec_20261201_2043, sword stroke at frame 16762: 'Schatten im Wasser'): blocked collision cells beside the drawbridge (43,17 = 128, 42,18 = 96, 42,19 = 64) over drawn water; the shadow started at the edge of (43,17); moat level 8 like the cells beside them, the chains have their own shape"
       }
     ],
+    "633": [
+      {
+        "op": "mesh",
+        "cells": [
+          23,
+          16,
+          25,
+          17
+        ],
+        "file": "proxies/tower_635.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator city wall, the slim ROUND TOWER at the moat (rooms 633 / 634 / 635 = the same map and picture): the height map holds it as a BOX of three blocked cells of height 13 (x 23..25, y 17) whose corner (416, 288) cast a dark triangle onto the grass bank (user rec_20261201_2043, sword stroke at frame 15654 in 635, Nigel at 29,17); the drawing is a full cylinder r 16 centred on the wall face (392, 272) with two arched window niches; the model holds the wall piece behind it (cells 23..25 x 16, top 208) too; remake/recipes/proxy_tower_635.py, 2026-12-02 (user: 'Mach die 3D-Form eigenstaendig')"
+      },
+      {
+        "op": "flat",
+        "cells": [
+          43,
+          26,
+          46,
+          39
+        ],
+        "why": "long flower bed east of the houses: the drawn tulips became a hip roof that shaded Nigel (rec_20261103_2201 marker 2805) (copied from 635: rooms 633 / 634 / 635 are the same map and picture, 2026-12-02)"
+      },
+      {
+        "op": "flat",
+        "cells": [
+          43,
+          47,
+          46,
+          60
+        ],
+        "why": "the second long flower bed (same as above) (copied from 635: rooms 633 / 634 / 635 are the same map and picture, 2026-12-02)"
+      }
+    ],
+    "634": [
+      {
+        "op": "mesh",
+        "cells": [
+          23,
+          16,
+          25,
+          17
+        ],
+        "file": "proxies/tower_635.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator city wall, the slim ROUND TOWER at the moat (rooms 633 / 634 / 635 = the same map and picture): the height map holds it as a BOX of three blocked cells of height 13 (x 23..25, y 17) whose corner (416, 288) cast a dark triangle onto the grass bank (user rec_20261201_2043, sword stroke at frame 15654 in 635, Nigel at 29,17); the drawing is a full cylinder r 16 centred on the wall face (392, 272) with two arched window niches; the model holds the wall piece behind it (cells 23..25 x 16, top 208) too; remake/recipes/proxy_tower_635.py, 2026-12-02 (user: 'Mach die 3D-Form eigenstaendig')"
+      },
+      {
+        "op": "flat",
+        "cells": [
+          43,
+          26,
+          46,
+          39
+        ],
+        "why": "long flower bed east of the houses: the drawn tulips became a hip roof that shaded Nigel (rec_20261103_2201 marker 2805) (copied from 635: rooms 633 / 634 / 635 are the same map and picture, 2026-12-02)"
+      },
+      {
+        "op": "flat",
+        "cells": [
+          43,
+          47,
+          46,
+          60
+        ],
+        "why": "the second long flower bed (same as above) (copied from 635: rooms 633 / 634 / 635 are the same map and picture, 2026-12-02)"
+      }
+    ],
     "635": [
       {
         "op": "flat",
@@ -9923,6 +9993,19 @@
           60
         ],
         "why": "the second long flower bed (same as above)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          23,
+          16,
+          25,
+          17
+        ],
+        "file": "proxies/tower_635.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator city wall, the slim ROUND TOWER at the moat (rooms 633 / 634 / 635 = the same map and picture): the height map holds it as a BOX of three blocked cells of height 13 (x 23..25, y 17) whose corner (416, 288) cast a dark triangle onto the grass bank (user rec_20261201_2043, sword stroke at frame 15654 in 635, Nigel at 29,17); the drawing is a full cylinder r 16 centred on the wall face (392, 272) with two arched window niches; the model holds the wall piece behind it (cells 23..25 x 16, top 208) too; remake/recipes/proxy_tower_635.py, 2026-12-02 (user: 'Mach die 3D-Form eigenstaendig')"
       }
     ],
     "636": [
