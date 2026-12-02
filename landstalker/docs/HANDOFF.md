@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 58-63
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1014-1025
-- 1. Where we are: lines 1026-1223
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1224-1606
-- 3. How the user works (important): lines 1607-1622
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1623-1647
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1648-1656
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1657-1662
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1663-1711
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1712-1721
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1722-1723
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1724-1726
-- NEXT STEPS, newest first: -342 1225, -341 1226, -340 1227, -339 1228, -338 1229, -337 1230, -336 1231, -335 1232, -334 1233, -333 1234
+- 1. Where we are: lines 1026-1224
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1225-1608
+- 3. How the user works (important): lines 1609-1624
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1625-1649
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1650-1658
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1659-1664
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1665-1713
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1714-1723
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1724-1725
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1726-1728
+- NEXT STEPS, newest first: -343 1226, -342 1227, -341 1228, -340 1229, -339 1230, -338 1231, -337 1232, -336 1233, -335 1234, -334 1235
 - Newest entries:
   - 0a589 line 195: 2026-12-02 (Deck, Opus 5.5, no agents; headless + calculations, NOT played): MUSIC GOES ON WHILE THE MAP IS...
   - 0a588 line 197: 2026-12-02 (Deck, Opus 5.5, no agents; GPU hidden window + calculations, NOT played): USER RECORDING rec_20...
@@ -1024,6 +1024,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-02 SESSION END 2 (Opus 5.5, no agents; `dev` a69da0e + this docs commit, main = v1.10.0, no release):** USER CONFIRMED BY PLAYING: music goes on while the map is open ('map passt', LK_MAPMUSIC v1, 0a589). Headless / hidden window only, NOT played: 635 round tower real light model in 633 / 634 / 635 (0a586); 630 / 631 got the 22 light ops of 632 (0a587); bushes shade only the legs of a figure (LK_LTBUSHLEGS v1, line max 16) + room 560 stone chimney model + 7 false bush hits removed (0a588). Next: -343.
 - **2026-12-01 SESSION END (Opus 5.5, no agents; `dev` = session end, main = v1.10.0, no release):** on dev and in the normal build: room 489 rock + sea at 0 (GitHub #21, HANDOFF 0a578), LK_RAYCORNER v2 = no 1 px bright strip beside banks (0a579, compared in all 813 reachable rooms), 489 no light edge beside the hut (0a580); stray test folder m1 removed, save files ignored (0a577). CHECKED ONLY on GPU pictures of a hidden window, with surface dumps and calculations; the user approved the steps but has PLAYED none of it. Tried and NOT taken: a wider hut shape + cut pine for a tiny spot at the 489 hut corner (0a581, the user stopped it). NEXT -333.
 - **2026-11-30 SESSION END (Opus 5.5, no agents; `dev` = session end, main = v1.10.0, no release):** light of a new room prepared in the black frames (the user on an early build: light fine, one short crackle, less than before; the later parts NOT played), smooth sound filler, GPU light set up at the start + Windows card request, island map label (GitHub #18), water light: wrong lake levels + leftover cells (183 468 474 524 601..603 and others), dock shape 183, Russian texts by a native speaker, GitHub #28 = colons in translations (LK_LGQCOLON v1) and in our menu texts (LK_UITALK v1), language fixes incl. Japanese, room 465 (one water level + leaning cliff). VERIFIED headless / with GPU pictures (details per entry); the user approved previews and test pictures (dock 183, 465; 489's first preview) but has PLAYED none of it except the one early crackle / light check. 489: only a test program. HANDOFF 0a564..0a576, NEXT -329.
 - **2026-11-29 night (Opus 5.5 + Sonnet doc agent; `dev` 1ec16c1, hidden-window GPU runs, NOT played):** light cost: root cause = one block per draw (GPU idle); LK_GL5BATCH / LK_GL5MRT / LK_GL5SUNN bit-identical, Mercator 2.40 -> 1.49 ms per block; tools/envvars.py -> docs/ENV_VARS.md. HANDOFF 0a563, NEXT -316.
@@ -1222,6 +1223,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-343. **NEXT (2026-12-02 session end): (a) THE USER PLAYS the light changes of this session: 635 bank east of the round tower (afternoon), the Mercator moat / drawbridge (630 / 631 / 632), 556 Nigel beside the bushes (legs in shade, head lit; line height 16 right?), 560 sword at the stone chimney; plus the older open play tests (-337 (a)). (b) Then the survey: rooms whose story variants (*_VARIANT_n) have the same map + picture but different light data (0a587 lesson). (c) Clean up after the play test: lktest/turm635, moat630, rec0521, mapmusic; build/lk_alt635 lk_neu635 lk_alt630 lk_neu630 lk_alt0521 lk_neu0521 lk_alt_mm lk_neu_mm. Map music: DONE, user 'map passt'. No release planned.**
 -342. **NEXT (2026-12-02, HANDOFF 0a589): user opens the map in the game: does the music go on cleanly (no crackle while scrolling / zooming, no jump on closing)? If it crackles while the map draws new parts: raise the queue target (lk_mapmus_pump, 6 frames). Then -341 / -340. Clean up lktest/mapmusic and build/lk_*_mm after the test.**
 -341. **NEXT (2026-12-02, HANDOFF 0a588): user plays 556 (Nigel beside the bushes in the afternoon: legs in shade, head lit?) and 560 (sword at the stone chimney: no band, no round shadow?); is 16 (legs) right or should the line sit higher / lower (LANDSTALKER_LT_BUSHLEGH)? Then -340 (635 / 630..632 play test, variant survey). Clean up lktest/rec0521 + build/lk_*0521 after the play test.**
 -340. **NEXT (2026-12-02, HANDOFF 0a586 + 0a587): 635 tower (633 / 634 / 635) and 630 / 631 = 632 light data DONE, tests clean, NOT played. (a) THE USER PLAYS: 635 bank east of the round tower (afternoon), the Mercator moat / drawbridge in any variant, plus -337 (a). (b) Then a survey: other rooms whose map variants differ in light data (compare height map + picture of all variants, as 0a587). (c) Clean up lktest/turm635, lktest/moat630, build/lk_alt635 / lk_neu635 / lk_alt630 / lk_neu630 after the play test. No release planned.**

@@ -196,8 +196,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_ARCHFILL` (tools/patch_lights.py) - 2026-11-08: arch gaps in thin tall walls filled [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_LT_BOOKFL` (tools/patch_lights.py) - LK_LTBOOKFL v1 (user 2026-11-22 rec_20261122_2223 church 699: 'ganz komische, duenne Schattenstriche weg von den Buechern'): the four books of the [docs: INDEX]
 - `LANDSTALKER_LT_BUSHELL` **(test aid)** (tools/patch_lights.py) - v9 test aid: 0 = the old round sphere [docs: HANDOFF, INDEX, LIGHT_PROXY_PLAN]
-- `LANDSTALKER_LT_BUSHLEGH` (tools/patch_lights.py) - LANDSTALKER_LT_BUSHLEGH: the highest a bush's shadow reaches on a figure (default 16 = the legs; user: 'nur seine Beine'; a bush on a raised step beside Nigel reached 39 by the geometry) [docs: HANDOFF]
-- `LANDSTALKER_LT_BUSHLEGS` **(test aid)** (tools/patch_lights.py) - LK_LTBUSHLEGS v1 test aid: 0 = a bush shades the whole figure as before, 2 = on + print the values per figure [docs: HANDOFF]
+- `LANDSTALKER_LT_BUSHLEGH` (tools/patch_lights.py) - LANDSTALKER_LT_BUSHLEGH: the highest a bush's shadow reaches on a figure (default 16 = the legs; user: 'nur seine Beine'; a bush on a raised step beside Nigel reached 39 by the geometry) [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_LT_BUSHLEGS` **(test aid)** (tools/patch_lights.py) - LK_LTBUSHLEGS v1 test aid: 0 = a bush shades the whole figure as before, 2 = on + print the values per figure [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_LT_CARRIER` (tools/patch_lights.py) - LK_GLCARRIER v1 (brazier stands, user 2026-11-09 'next forms'): the view ray of the flame's [docs: DEBUGGING, HANDOFF, INDEX, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_CARVEMED` (tools/patch_lights.py) - smoothing: 3 x 3 median of the carved heights (gaps in the [docs: DEBUGGING, HANDOFF, INDEX, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_CARVEOUT` **(test aid)** (tools/patch_lights.py) - test aid: 0 = outdoor shapes not carved [docs: DEBUGGING, HANDOFF, INDEX, LIGHT_PROXY_PLAN]
@@ -283,7 +283,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_MAPDIR` (tools/patch_autokey.py, tools/patch_roommap.py) - tools/roommap.py in build.sh / firstrun.py); LANDSTALKER_MAPDIR overrides. No data or not in a [docs: MAP]
 - `LANDSTALKER_MAPHOLD` **(test aid)** (tools/patch_winsize.py) - LK_MAPHOLD v1 test aid
 - `LANDSTALKER_MAPMUSIC` (tools/patch_mapmusic.py) - LANDSTALKER_MAPMUSIC=0: the old silent map [docs: HANDOFF, MAP]
-- `LANDSTALKER_MAPMUSIC_TEST` **(test aid)** (tools/patch_mapmusic.py) - + VER + ''' test aid: at emulated frame F, N sound-only frames as if the map were open [docs: HANDOFF, MAP]
+- `LANDSTALKER_MAPMUSIC_TEST` **(test aid)** (tools/patch_mapmusic.py) - + VER + ''' test aid: at emulated frame F, N sound-only frames as if the map were open [docs: DEBUGGING, HANDOFF, MAP]
 - `LANDSTALKER_MAPSHOT` (tools/patch_gpucomp.py, tools/patch_roommap.py) - rows (LANDSTALKER_SHOT, GENRECOMP_ASCII, LANDSTALKER_MAPSHOT). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MAP]
 - `LANDSTALKER_MAPSHOT_ALL` **(test aid)** (tools/patch_roommap.py, tools/patch_worldmap.py) - static int lk_rm_all = -1; /* test aid LANDSTALKER_MAPSHOT_ALL=1: every room of the area, visited or not */ [docs: DEBUGGING, MAP]
 - `LANDSTALKER_MAPSHOT_FLAG` **(test aid)** (tools/patch_roommap.py) - v13 test aids: selected room / flag (room numbers)
