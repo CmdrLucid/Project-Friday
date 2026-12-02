@@ -429,15 +429,19 @@ def rl_saves(rom, rom_sha):
     os.environ["LANDSTALKER_SAVE"] = os.path.join(d, stem + ".srm")
 
 
+TOOL_SUBDIRS = ("worldmap", "modws", "musicmod")   # tools/ sub folders the build reads (tools/check_docs.py checks this list and the package scripts against the tools)
+
+
 def build_id(rom_sha):
     """Changes whenever the build inputs change (patches, symbols, seeds, genrecomp revision, ROM)."""
     h = hashlib.sha1(rom_sha.encode())
     files = [os.path.join(HERE, "recomp.json"), os.path.join(HERE, "docs", "symbols.json"), os.path.join(HERE, "docs", "ENTITIES.md"), os.path.join(HERE, "docs", "ROOMS.md"), os.path.join(HERE, "src", "main.c"),
              os.path.join(HERE, "build.sh"), os.path.join(HERE, "vendor", "genrecomp", "VENDOR_REVISION.txt")]
     files += sorted(os.path.join(HERE, "tools", f) for f in os.listdir(os.path.join(HERE, "tools")) if f.endswith((".py", ".c", ".h", ".json", ".sh")))
-    wm = os.path.join(HERE, "tools", "worldmap")
-    if os.path.isdir(wm):
-        files += sorted(os.path.join(wm, f) for f in os.listdir(wm) if f.endswith((".py", ".c", ".h", ".json")))
+    for sub in TOOL_SUBDIRS:   # the tools sub folders are build inputs too (a changed modws.c must rebuild)
+        wm = os.path.join(HERE, "tools", sub)
+        if os.path.isdir(wm):
+            files += sorted(os.path.join(wm, f) for f in os.listdir(wm) if f.endswith((".py", ".c", ".h", ".json")))
     if os.path.isdir(os.path.join(HERE, "lang")):
         files += sorted(os.path.join(HERE, "lang", f) for f in os.listdir(os.path.join(HERE, "lang")) if f.endswith((".json", ".dat")))
     for dp, dn, fn in sorted(os.walk(os.path.join(HERE, "data"))):   # v1.9.1: the light data (light_proxies.json, proxies/*.obj, object_blocks.json) is a build input too
@@ -557,7 +561,8 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
             shutil.copy2(p, os.path.join(work, "tools", f))
     # tools/worldmap (world map code + data, read by patch_worldmap.py / worldmap.py): packaged but not copied until 2026-12-01, every package build
     # stopped at patch_worldmap.py (never released; found by the RecompLauncher test, GitHub #29)
-    shutil.copytree(os.path.join(HERE, "tools", "worldmap"), os.path.join(work, "tools", "worldmap"), ignore=shutil.ignore_patterns("__pycache__"))
+    for sub in TOOL_SUBDIRS:   # (modws / musicmod were missing in the same way: the package test of 2026-12-02 stopped at patch_modws.py)
+        shutil.copytree(os.path.join(HERE, "tools", sub), os.path.join(work, "tools", sub), ignore=shutil.ignore_patterns("__pycache__"))
     if os.path.isdir(os.path.join(HERE, "lang")):   # translations (our own text), built by tools/langbuild.py (a step of build.sh) into build/lang
         shutil.copytree(os.path.join(HERE, "lang"), os.path.join(work, "lang"))
     if not os.path.isfile(os.path.join(HERE, "data", "light_proxies.json")):   # v1.9.1 (v1.9.0 bug: data/ was packaged but never copied, the game was built WITHOUT the 3D light shapes)

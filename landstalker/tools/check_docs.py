@@ -114,6 +114,16 @@ if os.path.isfile(_K):
         if not _f.endswith(".json") or _f in ("names.json", "friday_hints.json", "en_items.json", "en_tone.json"): continue
         _miss = sorted(_keys - set((json.load(open(os.path.join(_L, _f), encoding="utf-8")).get("ui_text") or {})))
         if _miss: errors.append(f"lang/{_f}: {len(_miss)} UI texts not translated (python3 tools/uikeys.py lists them): {_miss[:5]}")
+# 2026-12-02 (release check: the AppImage lacked tools/modws + tools/musicmod and the first build stopped): every tools/ sub folder a tool loads
+# (os.path.join(HERE, "<dir>", ...)) must be copied by both package scripts (packaging/make_appimage.py, make_windows_zip.py: the 'for sub in (...)' list)
+_T = os.path.dirname(os.path.abspath(__file__)); _need = set()
+for _f in _glob.glob(os.path.join(_T, "*.py")):
+    for _d in re.findall(r'os\.path\.join\(HERE, "([A-Za-z0-9_]+)"', open(_f, errors="replace").read()):
+        if os.path.isdir(os.path.join(_T, _d)): _need.add(_d)
+for _pk in ("packaging/make_appimage.py", "packaging/make_windows_zip.py", "firstrun.py"):   # firstrun.py copies them into the build folder (TOOL_SUBDIRS)
+    _src = open(os.path.join(_T, "..", _pk), errors="replace").read(); _m = re.search(r'TOOL_SUBDIRS = \(([^)]*)\)', _src) or re.search(r'for sub in \(("worldmap"[^)]*)\)', _src)
+    _have = set(re.findall(r'"([^"]+)"', _m.group(1))) if _m else set()
+    if _need - _have: errors.append(f"{_pk}: tools sub folders {sorted(_need - _have)} are used by the tools but not copied into the package (add them to its 'for sub in (...)' list)")
 print(f"symbols.json: {len(addr_of)} entries; named-but-missing: {len(named_missing)}; errors: {len(errors)}")
 for e in errors: print("ERROR:", e)
 if errors:

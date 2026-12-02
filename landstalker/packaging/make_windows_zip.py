@@ -76,10 +76,11 @@ def main():
         p = os.path.join(ROOT, "tools", f)
         if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".sh", ".html")):
             copy(p, os.path.join(pkg, "tools", f))
-    for f in sorted(os.listdir(os.path.join(ROOT, "tools", "worldmap"))):   # the world map code + its hand data (tools/worldmap.py; from Project Tuesday by opojp, MIT)
-        p = os.path.join(ROOT, "tools", "worldmap", f)
-        if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".txt")):
-            copy(p, os.path.join(pkg, "tools", "worldmap", f))
+    for sub in ("worldmap", "modws", "musicmod"):   # worldmap: the world map code + its hand data (tools/worldmap.py; from Project Tuesday by opojp, MIT); modws: the Mod Workshop page code + its words (patch_modws.py, modwsdata.py); musicmod: own songs (patch_musicmod.py) - modws / musicmod were missing = the build stopped (package test 2026-12-02)
+        for f in sorted(os.listdir(os.path.join(ROOT, "tools", sub))):
+            p = os.path.join(ROOT, "tools", sub, f)
+            if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".txt")):
+                copy(p, os.path.join(pkg, "tools", sub, f))
     shutil.copytree(os.path.join(ROOT, "vendor", "genrecomp"), os.path.join(pkg, "vendor", "genrecomp"))
     shutil.copytree(zig_win, os.path.join(pkg, "vendor", "zig"))
 
