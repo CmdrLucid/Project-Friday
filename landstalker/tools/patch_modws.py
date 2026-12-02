@@ -6,6 +6,7 @@ no tab change while the import question is open; 'Not applied yet' stays for a t
 v16 (second review 2026-12-02): no editing / Reset while an import runs (it rewrites the file and reloads every row: the text could land in another row);
 {=name} in the list and the game preview = the name in the shown language (the preview measured '(wally)': wrong line breaks); a stray brace from a paste no longer
 makes Backspace / the cursor jump over text; main character names trimmed; an Apply never takes a stale .modded / .bin of an earlier failed run; the English original cached per row (search).
+v19 (user 2026-12-02): every opening starts on the Music tab (the leftmost; was Texts).
 v18 (user 2026-12-02): Music page: the song is chosen from a DROP-DOWN (A / click on the field: Original + every song found; up / down, A take, X listen, B close; mouse click, wheel);
 Mods page: SWITCHES own music on / off (at once, lk_musmod_enable) and own texts + names on / off (every language with own texts is built again, one after the other)
 = <mods>/switches.json (tools/modlayer.py switches: langbuild / jplang / musicmod.py / modwsdata.py); the files stay.
@@ -39,7 +40,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v18"
+VER = "LK_MODWS v19"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -108,7 +109,7 @@ static void lk_ws_draw(int ow, int oh) {   /* called by lk_disp_present after th
 static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window was closed (quit) */
     extern uint32_t lk_map_pad(void); SDL_Event ev; int closing = 0; Uint32 t0 = SDL_GetTicks(), tclose = 0; uint32_t prev;
     if (!lk_rm_lastfb) return 1;
-    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_nsongs = -1; printf("modws: open\n");   /* (songs copied in meanwhile are found) */
+    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_set_tab(0); lk_ws_nsongs = -1; printf("modws: open\n");   /* every opening starts on Music, the tab on the far left (user 2026-12-02) */   /* (songs copied in meanwhile are found) */
     if (s_audio_dev > 0 && !lk_mapmus_on()) { SDL_PauseAudioDevice(s_audio_dev, 1); SDL_ClearQueuedAudio(s_audio_dev); }   /* the music goes on (LK_MAPMUSIC), unless switched off */
     const int sysptr = SDL_ShowCursor(SDL_QUERY); SDL_ShowCursor(SDL_DISABLE);   /* our pixel pointer instead of the system one */
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
