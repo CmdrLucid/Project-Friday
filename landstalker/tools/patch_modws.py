@@ -3,7 +3,7 @@
 the options menu / mock-ups v1 (user 2026-12-02).  v15 (code review 2026-12-02): Apply and saving replace files through lk_file_replace (Windows rename() refused an existing file);
 export result read from 'modexport-file:' (Windows paths); the music folder is looked into at every opening / Music page visit; a click on the volume bar sets it;
 no tab change while the import question is open; 'Not applied yet' stays for a text saved during a running Apply; the code list of the codes check is bounded; the Music page redraws when a loudness measurement ends.
-Layout (user photo 2026-12-02): Galmuri's capitals are 11 px + 2 px descenders: selection bars centred on the letters, song / search / name fields 17..18 px high (letters sat on the edge).
+Layout (user photo 2026-12-02): Galmuri's capitals are 11 px + 2 px descenders: selection bars 2 px above and below the capitals (drawn before the rows' letters), song / search / name fields 17..18 px high (letters sat on the edge).
 v14: the text box preview is one list of the game's lines around the cursor (a thin line every 3 lines = where the game pushes the text up; 'Lines a-b / n').
 v13: the field being typed wraps by words, keeps the cursor line in view, mouse click / Up / Down move the cursor.
 v12: Music page X / Space = listening preview (the song alone, the game silent; stops on X, another page, closing).

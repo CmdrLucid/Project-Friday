@@ -586,10 +586,10 @@ static void lk_ws_page_texts(void) {
     if (lk_ws_sel >= lk_ws_top + rows) lk_ws_top = lk_ws_sel - rows + 1;
     if (lk_ws_top < 0) lk_ws_top = 0;
     if (!lk_ws_nvis) ws_text(13, ly + 2, lk_ws_tr(lk_ws_dstate < 0 ? "No data (modws.dat missing)" : lk_ws_tab == 2 ? "No names for this filter" : "No texts for this filter"), WS_GREY, xl1 - 20);
+    if (lk_ws_sel >= lk_ws_top && lk_ws_sel < lk_ws_top + rows && lk_ws_sel < lk_ws_nvis) { const int y = ly + (lk_ws_sel - lk_ws_top) * 14; ws_sel(9, y - 2, xl1 - 9, y + 13); }   /* bar first (it reaches 1 px into the row above: drawn under its letters): 2 px above and below the capitals (user 2026-12-02) */
     for (int k = 0; k < rows && lk_ws_top + k < lk_ws_nvis; k++) {
         const int vi = lk_ws_top + k; const lk_ws_row_t *r = &lk_ws_rows[lk_ws_vis[vi]]; const int y = ly + k * 14;
         ws_hit(9, y, xl1 - 9, y + 13, WSH_ROW, vi, NULL);
-        if (vi == lk_ws_sel) ws_sel(9, y - 1, xl1 - 9, y + 13);   /* bar = 1 px above the capitals to 1 px below the descenders (Galmuri: caps 11 px; was 3 px high, user 2026-12-02) */
         const int kw = lk_ws_tab == 2 ? 62 : 43;   /* key column (Names: 'friday', 'prospero' ...) */
         char kb[24]; { const char *c = strrchr(r->key, ':'); snprintf(kb, sizeof kb, "%s", c ? c + 1 : r->key); } ws_text(13, y + 1, kb, vi == lk_ws_sel ? WS_GOLD : WS_GREY, kw - 4);
         char tb[400]; const char *src = *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r); ws_clean(src, tb, sizeof tb);
@@ -699,10 +699,10 @@ static void lk_ws_page_music(void) {
     if (lk_ws_msel < lk_ws_mtop) lk_ws_mtop = lk_ws_msel;
     if (lk_ws_msel >= lk_ws_mtop + rows) lk_ws_mtop = lk_ws_msel - rows + 1;
     ws_hit(6, ly - 4, xl1, y1, WSH_LIST, 0, NULL);
+    if (lk_ws_msel >= lk_ws_mtop && lk_ws_msel < lk_ws_mtop + rows) { const int y = ly + (lk_ws_msel - lk_ws_mtop) * 14; ws_sel(9, y - 2, xl1 - 9, y + 13); }   /* bar first, 2 px above / below the capitals */
     for (int k = 0; k < rows && lk_ws_mtop + k < LK_WS_NP; k++) {
         const int i = lk_ws_mtop + k; const lk_ws_piece_t *pc = &lk_ws_pieces[i]; const int y = ly + k * 14; const char *f = lk_musmod_file(pc->num);
         ws_hit(9, y, xl1 - 9, y + 13, WSH_ROW, i, NULL);
-        if (i == lk_ws_msel) ws_sel(9, y - 1, xl1 - 9, y + 13);
         ws_text(cx1, y + 1, lk_ws_tr(pc->name), pc->num == last ? WS_GOLD : WS_WHITE, cx2 - cx1 - 4);
         ws_text(cx2, y + 1, lk_ws_tr(pc->kind == 0 ? "Loop" : pc->kind == 1 ? "Short" : "Scene"), WS_GREY, cx3 - cx2 - 4);
         ws_text(cx3, y + 1, f ? f : lk_ws_tr("Original"), f ? (pc->num == playing ? WS_GOLD : WS_GREEN) : WS_DIMG, xl1 - 12 - cx3);
@@ -756,9 +756,9 @@ static void lk_ws_page_mods(void) {
     ws_text(16, y, lk_ws_tr("IMPORT"), WS_GOLD, 0); ws_text(16 + ws_tw(lk_ws_tr("IMPORT")) + 16, y, lk_ws_tr("Put files from others (.zip or <language>.json) into the folder import."), WS_DIMG, tw - ws_tw(lk_ws_tr("IMPORT")) - 16); y += 16;
     if (lk_ws_nimp <= 0) ws_text(16, y + 2, lk_ws_tr(lk_ws_nimp < 0 ? "Looking ..." : "The folder import is empty."), WS_DIMG, tw);
     const int rows = (yb - 8 - y) / 14;
+    if (lk_ws_isel < lk_ws_nimp && lk_ws_isel < rows) { const int yy = y + lk_ws_isel * 14; ws_sel(9, yy - 2, LW - 10, yy + 13); }   /* bar first, 2 px above / below the capitals */
     for (int k = 0; k < lk_ws_nimp && k < rows; k++) { const lk_ws_imp_t *m = &lk_ws_imp[k]; const int yy = y + k * 14;
         ws_hit(9, yy, LW - 10, yy + 13, WSH_ROW, k, NULL);
-        if (k == lk_ws_isel) ws_sel(9, yy - 1, LW - 10, yy + 13);
         ws_text(16, yy + 1, m->name, WS_WHITE, LW * 40 / 100);
         if (!m->ok) ws_text(LW * 42 / 100, yy + 1, m->info, WS_RED, LW * 56 / 100);
         else { snprintf(t, sizeof t, "%s  |  %d %s, %d %s, %d %s", m->info, m->nnew, lk_ws_tr("new"), m->ndiff, lk_ws_tr("differ from yours"), m->neq, lk_ws_tr("equal")); ws_text(LW * 42 / 100, yy + 1, t, m->ndiff ? WS_GOLD : WS_GREEN, LW * 56 / 100); } }
