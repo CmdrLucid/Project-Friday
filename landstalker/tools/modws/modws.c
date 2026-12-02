@@ -530,37 +530,47 @@ static int lk_ws_gw(uint32_t cp) {
         return last + 3; }
     return lk_ws_adv(&lk_ws_f[0], cp) + 1;
 }
-static int ws_preview(int x, int y, int w, const char *t, int maxbox) {   /* the text boxes as the game breaks them; returns the height used */
-    char line[3][400]; int nl = 0, lx = 0, box = 0, y0 = y, hidden = 0; line[0][0] = line[1][0] = line[2][0] = 0;
-    const int XMAX = 268, bw = w < 296 ? w : 296; int indent = 0;
+static char lk_ws_pvl[200][300]; static int lk_ws_pvo[200], lk_ws_pvn;   /* the preview's lines and the byte offset each starts at */
+static int ws_preview(int x, int y, int w, const char *t0, int maxh, int focus) {   /* the lines as the game breaks them, a window of them around byte 'focus' (-1 = from the top);
+       the game shows 3 lines and pushes them up: a thin line marks every third; returns the height used */
+    const char *t = t0; int lx = 0, indent = 0, nl = 0; const int XMAX = 268, bw = w < 296 ? w : 296;
+    lk_ws_pvn = 1; lk_ws_pvl[0][0] = 0; lk_ws_pvo[0] = 0;
     if (!strncmp(t, "{Speaker}", 9)) {   /* the game writes the speaker's name first and indents the following lines (checked against the game, 2026-12-02) */
         const char *sp = getenv("LANDSTALKER_WSPREVIEW_SPEAKER"); char nm[64]; snprintf(nm, sizeof nm, "%s: ", sp && *sp ? sp : lk_ws_tr("Name"));   /* test aid: the speaker's name in the preview */
         for (const char *q = nm; *q; ) lx += lk_ws_gw(lk_ws_utf8(&q));
-        snprintf(line[0], sizeof line[0], "%s", nm); indent = 16; t += 9; }
-    #define WS_FLUSHBOX() do { if (box >= maxbox) for (int q = 0; q < 3; q++) hidden += line[q][0] != 0; if (box < maxbox) { ws_rect(x, y, bw, 3 * 15 + 10, WS_WHITE); ws_rect(x + 1, y + 1, bw - 2, 3 * 15 + 8, WS_DARK); for (int q = 0; q < 3; q++) ws_text(x + 6, y + 6 + q * 15, line[q], WS_WHITE, bw - 10); y += 3 * 15 + 14; } box++; nl = 0; lx = indent; line[0][0] = line[1][0] = line[2][0] = 0; if (indent) snprintf(line[0], sizeof line[0], "  "); } while (0)
-    #define WS_NEWLINE() do { if (++nl >= 3) WS_FLUSHBOX(); lx = indent; if (indent && nl < 3) snprintf(line[nl], sizeof line[nl], "  "); } while (0)
+        snprintf(lk_ws_pvl[0], sizeof lk_ws_pvl[0], "%s", nm); indent = 16; t += 9; }
+    #define WS_NEWLINE(at) do { if (lk_ws_pvn < 200) { nl = lk_ws_pvn++; lk_ws_pvo[nl] = (int)(at); snprintf(lk_ws_pvl[nl], sizeof lk_ws_pvl[nl], "%s", indent ? "  " : ""); } lx = indent; } while (0)
+    #define WS_ADD(str, n) do { size_t L_ = strlen(lk_ws_pvl[nl]); if (L_ + (size_t)(n) < sizeof lk_ws_pvl[nl] - 1) { memcpy(lk_ws_pvl[nl] + L_, (str), (size_t)(n)); lk_ws_pvl[nl][L_ + (n)] = 0; } } while (0)
     const char *p = t;
     while (*p) {
+        const int at = (int)(p - t0);
         if (*p == '{') { const char *e = strchr(p, '}'); if (!e) break; int L = (int)(e - p - 1); char k[40]; snprintf(k, sizeof k, "%.*s", L < 39 ? L : 39, p + 1); p = e + 1;
-            if (!strcmp(k, "SoftNewLine") || !strcmp(k, "NewLine")) { WS_NEWLINE(); continue; }
-            if (!strcmp(k, "ContinuePrompt") || !strcmp(k, "NewLinePrompt")) { if (nl || lx > indent) WS_FLUSHBOX(); continue; }
+            if (!strcmp(k, "SoftNewLine") || !strcmp(k, "NewLine") || !strcmp(k, "ContinuePrompt") || !strcmp(k, "NewLinePrompt")) { WS_NEWLINE(p - t0); continue; }
             if (!strncmp(k, "Wait", 4) || !strcmp(k, "Speaker") || !strncmp(k, "Ctl", 3) || !strncmp(k, "Pause", 5) || !strcmp(k, "BreakPoint") || !strcmp(k, "Hyphen")) continue;
             char lb[48]; snprintf(lb, sizeof lb, "(%s)", k[0] == '=' ? k + 1 : k); int ww = 0; for (const char *q = lb; *q; q++) ww += lk_ws_gw((uint8_t)*q);
-            if (lx > indent && lx + ww > XMAX) WS_NEWLINE();
-            strncat(line[nl], lb, sizeof line[nl] - strlen(line[nl]) - 1); lx += ww; continue; }
-        if (*p == '|') { p++; WS_NEWLINE(); continue; }   /* (Japanese / Friday lines) */
-        if (*p == '#') { p++; if (nl || lx > indent) WS_FLUSHBOX(); continue; }
-        if (*p == ' ') { if (lx > indent) { strncat(line[nl], " ", sizeof line[nl] - strlen(line[nl]) - 1); lx += 8; } p++; continue; }
-        const char *q = p; int ww = 0; while (*q && *q != ' ' && *q != '{' && *q != '|' && *q != '#') ww += lk_ws_gw(lk_ws_utf8(&q));   /* one word */
-        if (lx > indent && lx + ww > XMAX) { size_t L = strlen(line[nl]); if (L && line[nl][L - 1] == ' ') line[nl][L - 1] = 0; WS_NEWLINE(); }
-        size_t L = strlen(line[nl]); if (L + (size_t)(q - p) < sizeof line[nl] - 1) { memcpy(line[nl] + L, p, (size_t)(q - p)); line[nl][L + (q - p)] = 0; }
-        lx += ww; p = q;
+            if (lx > indent && lx + ww > XMAX) WS_NEWLINE(at);
+            WS_ADD(lb, strlen(lb)); lx += ww; continue; }
+        if (*p == '\n' || *p == '|' || *p == '#') { p++; WS_NEWLINE(p - t0); continue; }   /* (a typed line break; Japanese / Friday lines and pages) */
+        if (*p == ' ') { if (lx > indent) { WS_ADD(" ", 1); lx += 8; } p++; continue; }
+        const char *q = p; int ww = 0; while (*q && *q != ' ' && *q != '{' && *q != '|' && *q != '#' && *q != '\n') ww += lk_ws_gw(lk_ws_utf8(&q));   /* one word */
+        if (lx > indent && lx + ww > XMAX) { size_t L = strlen(lk_ws_pvl[nl]); if (L && lk_ws_pvl[nl][L - 1] == ' ') lk_ws_pvl[nl][L - 1] = 0; WS_NEWLINE(at); }
+        WS_ADD(p, q - p); lx += ww; p = q;
     }
-    if (nl || lx > indent) WS_FLUSHBOX();
-    #undef WS_FLUSHBOX
     #undef WS_NEWLINE
-    if (hidden) { char m[80]; snprintf(m, sizeof m, "+ %d %s", hidden, lk_ws_tr("more lines")); ws_text(x, y, m, WS_DIMG, w); y += 14; }
-    return y - y0;
+    #undef WS_ADD
+    while (lk_ws_pvn > 1 && !lk_ws_pvl[lk_ws_pvn - 1][strspn(lk_ws_pvl[lk_ws_pvn - 1], " ")]) lk_ws_pvn--;   /* no empty last line */
+    int fl = 0; if (focus >= 0) for (int i = 0; i < lk_ws_pvn; i++) if (lk_ws_pvo[i] <= focus) fl = i;   /* the line with the cursor */
+    int rows = (maxh - 12) / 15; if (rows < 3) rows = 3; if (rows > lk_ws_pvn) rows = lk_ws_pvn;
+    int first = focus >= 0 ? fl - rows / 2 : 0; if (first + rows > lk_ws_pvn) first = lk_ws_pvn - rows; if (first < 0) first = 0;
+    const int h = rows * 15 + 10;
+    ws_rect(x, y, bw, h, WS_WHITE); ws_rect(x + 1, y + 1, bw - 2, h - 2, WS_DARK);
+    for (int k = 0; k < rows; k++) { const int li = first + k, yy = y + 6 + k * 15;
+        if (focus >= 0 && li == fl) ws_rect(x + 2, yy - 2, 2, 13, WS_GOLD);   /* the line being typed */
+        ws_text(x + 6, yy, lk_ws_pvl[li], WS_WHITE, bw - 10);
+        if (li % 3 == 2 && k < rows - 1) ws_rect(x + 4, yy + 12, bw - 8, 1, WS_HI); }   /* after 3 lines the game pushes the text up */
+    int yy = y + h + 2;
+    if (first > 0 || first + rows < lk_ws_pvn) { char m[120]; snprintf(m, sizeof m, "%s %d-%d / %d", lk_ws_tr("Lines"), first + 1, first + rows, lk_ws_pvn); ws_text(x, yy, m, WS_DIMG, w); yy += 14; }
+    return yy - y;
 }
 static size_t lk_ws_ulen(const char *t) { size_t n = 0; while (*t) { lk_ws_utf8(&t); n++; } return n; }   /* letters (not bytes) */
 static void lk_ws_page_texts(void) {
@@ -604,10 +614,9 @@ static void lk_ws_page_texts(void) {
         else { ws_clean(*r->mod ? r->mod : "", tb, sizeof tb); ws_wrap(xr0 + 13, y + 5, tw - 10, nmp ? 1 : 5, tb, WS_GREEN); }
         y += bh + 6;
         if (!nmp && !strcmp(r->blk, "strings") && y < y1 - 90 && (lk_ws_editing ? lk_ws_ebuf[0] : (*r->mod || *r->cur))) {   /* the text boxes as in the game (the text being typed, else the own / current one) */
-            char raw[2100]; snprintf(raw, sizeof raw, "%s", lk_ws_editing ? lk_ws_ebuf : *r->mod ? r->mod : r->cur);
-            if (lk_ws_editing) lk_ws_replace_all(raw, sizeof raw, "\n", !strcmp(lk_ws_langs[r->lang].code, "ja") ? "|" : "{SoftNewLine}");
+            const char *raw = lk_ws_editing ? lk_ws_ebuf : *r->mod ? r->mod : r->cur;   /* (typed line breaks are '\n' in the buffer: the preview takes them as they are, offsets = the cursor's) */
             ws_text(xr0 + 8, y, lk_ws_tr("How it looks in the game"), WS_GOLD, tw); y += 14;
-            y += ws_preview(xr0 + 8, y, tw, raw, (y1 - 30 - y) / 59 > 0 ? (y1 - 30 - y) / 59 : 1);
+            y += ws_preview(xr0 + 8, y, tw, raw, y1 - 26 - y, lk_ws_editing ? lk_ws_ecur : -1);
         }
         if (nmp) {
             const char *nmv = lk_ws_editing ? lk_ws_ebuf : *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r);

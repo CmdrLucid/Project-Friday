@@ -192,3 +192,7 @@ preview correlated 1.000 with the user's song = nothing of the game in it. The f
 cursor there (never inside a code), Up / Down move a line (window test: click at the start of '(Ctl0)Ausrüsten' -> cursor at 0). Picture sweep of Texts / Names / Mods in all 9 languages:
 every letter present; fixed: the selection bar hid one pixel of the row above, the Japanese Names page said 'no texts', the Mods page had lost the music line, the export note was cut, an empty
 text showed an empty preview heading. Player guide MOD_WORKSHOP.md and docs/MODDING.md rewritten for the in-game workshop (Sonnet helper, checked by the lead; + the preview line).
+
+**v14 (2026-12-02, user "funktionieren auch mehr als 2 Kästen?" - no: while typing only ONE box of 3 lines fitted on the Deck, the rest was a count; user agreed to the change):**
+the preview is now ONE list of the game's lines (same breaking rules) showing as many lines as fit, centred on the line with the cursor (gold mark), a thin line after every third line
+(where the game pushes the text up), 'Lines a-b / n' when not all fit. Checked: a 20-line text while typing at its end showed lines 16-20; the priest text still breaks exactly as the game.
