@@ -9638,6 +9638,536 @@
         "why": "case furniture 'inn_cabinet' as a real model (remake/recipes/case/case.py spec inn_cabinet_623, parts of remake/lib/cabinet.py: plinth, doors / drawers / compartments with contents), checked by overlay on rom_picture 623 + clay preview"
       }
     ],
+    "630": [
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          50,
+          24,
+          63
+        ],
+        "file": "proxies/church_632.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator church complex (hall with hip roof, yellow house, entrance gable); remake/recipes/proxy_church_632.py, user 2026-11-04 'blender' | floor 16 (2026-11-09 night, user: at 16:12 'zieht sich ein Streifen durch die Kirche'): the ring rule lk_lt_ringg gave ground 32 (void edge + the blocked terrace behind), the clean-up left a 16 high collision sockel 3..6 units in front of the hall walls; the church stands on ground 16 (game height 1) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "flat",
+        "cells": [
+          15,
+          46,
+          23,
+          49
+        ],
+        "why": "tulip garden behind the church (same object as the church): the drawn tulips are no roof (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          30,
+          23,
+          35,
+          28
+        ],
+        "file": "proxies/house_632_1.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 1 (one storey, behind house 4): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          44,
+          24,
+          49,
+          28
+        ],
+        "file": "proxies/house_632_2.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 2 (one storey): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          30,
+          29,
+          34,
+          33
+        ],
+        "file": "proxies/house_632_4.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 4 (two storeys (eave 112)): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          44,
+          29,
+          52,
+          37
+        ],
+        "file": "proxies/house_632_5.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 5 (L house (two wings, valley roof; pines in the corner stay catalogue)): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          45,
+          44,
+          53,
+          50
+        ],
+        "file": "proxies/house_632_6.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 6 (one storey (cells 44..45 = the collision strip behind it)): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          32,
+          47,
+          36,
+          57
+        ],
+        "file": "proxies/house_632_7.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 7 (long house, two flat tops): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          45,
+          52,
+          50,
+          57
+        ],
+        "file": "proxies/house_632_8.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 8 (one storey, small window): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          58,
+          19,
+          61
+        ],
+        "file": "proxies/house_632_9.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 9 = the yellow house in front of the church (its own building, user 2026-11-20; was part of church_632): footprint / eave 64 / top 79.5 (17 in) from the 2026-11-09 fit_foot measurement, right wall on the cell line x 320, windows / door tiles from remake/tools/find_openings.py; remake/recipes/proxy_houses_632.py (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          35,
+          29,
+          35,
+          29
+        ],
+        "file": "proxies/stone_block_632.obj",
+        "surface": true,
+        "why": "granite block on a lawn patch in front of a Mercator house (walkable 1 step cell): the stone block model remake/recipes/stone_cube_486 with params_632.json (sharper edges, IoU 0.917); replaces the automatic lathe #19; 2026-11-21, to be checked (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          14,
+          18,
+          18,
+          24
+        ],
+        "file": "proxies/well_632.obj",
+        "surface": true,
+        "why": "the WELL of Mercator (a stone rim walkable at 32 around a water hole = the collision): our model remake/recipes/well_632 = the wooden hoist (post, crossbar, brace, rope with two weights) + the staved tub on the rim; the rectangle drops the automatic hip #1 over the rim and lathe #18 (taken for a lantern on a wall at first); 2026-11-21, to be checked (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          36,
+          14,
+          41,
+          20
+        ],
+        "file": "proxies/drawbridge_chains_632.obj",
+        "surface": true,
+        "why": "the two chains of the castle drawbridge (plane A; the deck itself is walkable floor): remake/recipes/drawbridge_632 (links every 2.6, turned in turn; ends measured: deck edge x 656 / 592 at y 320 z 25 -> wall face y 224 z 69); the rectangle drops the automatic lathes #16 / #17; 2026-11-21, to be checked (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "remove",
+        "cells": [
+          44,
+          20,
+          47,
+          22
+        ],
+        "why": "automatic hip #0 over the raised flower bed by the moat (collision blocked 32, flat top with tulips), not a building (2026-11-21) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          29,
+          20,
+          41
+        ],
+        "file": "proxies/house_632_3.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 3 (the one-off in the upper left, cells 15..20 x 29..41): two two-storey wings (eave 112, top 134.5, 26 in), a one-storey annex with a ROOF TERRACE (floor 64, parapet U 12 thick up to 80), an upper doorway onto it (one cell deep, walkable cell 18,36), a small wing with a pointed hip (64 -> 84); openings = the standard tiles (find_openings); remake/recipes/proxy_house_632_3.py; replaces the automatic hip #4; 2026-11-24 built while the user was away, to be checked (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          17,
+          42,
+          17,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          17,
+          44,
+          17,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          18,
+          18,
+          20,
+          18,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          18,
+          44,
+          18,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          19,
+          48,
+          19,
+          8
+        ],
+        "why": "room 632 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          17,
+          43,
+          17,
+          8
+        ],
+        "why": "room 632 (user rec_20261201_2043, sword stroke at frame 16762: 'Schatten im Wasser'): blocked collision cells beside the drawbridge (43,17 = 128, 42,18 = 96, 42,19 = 64) over drawn water; the shadow started at the edge of (43,17); moat level 8 like the cells beside them, the chains have their own shape (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          18,
+          42,
+          19,
+          8
+        ],
+        "why": "room 632 (user rec_20261201_2043, sword stroke at frame 16762: 'Schatten im Wasser'): blocked collision cells beside the drawbridge (43,17 = 128, 42,18 = 96, 42,19 = 64) over drawn water; the shadow started at the edge of (43,17); moat level 8 like the cells beside them, the chains have their own shape (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      }
+    ],
+    "631": [
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          50,
+          24,
+          63
+        ],
+        "file": "proxies/church_632.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator church complex (hall with hip roof, yellow house, entrance gable); remake/recipes/proxy_church_632.py, user 2026-11-04 'blender' | floor 16 (2026-11-09 night, user: at 16:12 'zieht sich ein Streifen durch die Kirche'): the ring rule lk_lt_ringg gave ground 32 (void edge + the blocked terrace behind), the clean-up left a 16 high collision sockel 3..6 units in front of the hall walls; the church stands on ground 16 (game height 1) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "flat",
+        "cells": [
+          15,
+          46,
+          23,
+          49
+        ],
+        "why": "tulip garden behind the church (same object as the church): the drawn tulips are no roof (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          30,
+          23,
+          35,
+          28
+        ],
+        "file": "proxies/house_632_1.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 1 (one storey, behind house 4): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          44,
+          24,
+          49,
+          28
+        ],
+        "file": "proxies/house_632_2.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 2 (one storey): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          30,
+          29,
+          34,
+          33
+        ],
+        "file": "proxies/house_632_4.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 4 (two storeys (eave 112)): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          44,
+          29,
+          52,
+          37
+        ],
+        "file": "proxies/house_632_5.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 5 (L house (two wings, valley roof; pines in the corner stay catalogue)): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          45,
+          44,
+          53,
+          50
+        ],
+        "file": "proxies/house_632_6.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 6 (one storey (cells 44..45 = the collision strip behind it)): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          32,
+          47,
+          36,
+          57
+        ],
+        "file": "proxies/house_632_7.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 7 (long house, two flat tops): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          45,
+          52,
+          50,
+          57
+        ],
+        "file": "proxies/house_632_8.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 8 (one storey, small window): measured 2026-11-20 with remake/tools/fit_house.py (walls on the cell lines, eave 64 / top 86.5, 41 deg) + windows / doors from remake/tools/find_openings.py (recessed 1.5 / 2.5, sills); remake/recipes/proxy_houses_632.py, HANDOFF NEXT -238 (whole rooms as 3D models, first recurring object type) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          58,
+          19,
+          61
+        ],
+        "file": "proxies/house_632_9.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 9 = the yellow house in front of the church (its own building, user 2026-11-20; was part of church_632): footprint / eave 64 / top 79.5 (17 in) from the 2026-11-09 fit_foot measurement, right wall on the cell line x 320, windows / door tiles from remake/tools/find_openings.py; remake/recipes/proxy_houses_632.py (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          35,
+          29,
+          35,
+          29
+        ],
+        "file": "proxies/stone_block_632.obj",
+        "surface": true,
+        "why": "granite block on a lawn patch in front of a Mercator house (walkable 1 step cell): the stone block model remake/recipes/stone_cube_486 with params_632.json (sharper edges, IoU 0.917); replaces the automatic lathe #19; 2026-11-21, to be checked (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          14,
+          18,
+          18,
+          24
+        ],
+        "file": "proxies/well_632.obj",
+        "surface": true,
+        "why": "the WELL of Mercator (a stone rim walkable at 32 around a water hole = the collision): our model remake/recipes/well_632 = the wooden hoist (post, crossbar, brace, rope with two weights) + the staved tub on the rim; the rectangle drops the automatic hip #1 over the rim and lathe #18 (taken for a lantern on a wall at first); 2026-11-21, to be checked (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          36,
+          14,
+          41,
+          20
+        ],
+        "file": "proxies/drawbridge_chains_632.obj",
+        "surface": true,
+        "why": "the two chains of the castle drawbridge (plane A; the deck itself is walkable floor): remake/recipes/drawbridge_632 (links every 2.6, turned in turn; ends measured: deck edge x 656 / 592 at y 320 z 25 -> wall face y 224 z 69); the rectangle drops the automatic lathes #16 / #17; 2026-11-21, to be checked (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "remove",
+        "cells": [
+          44,
+          20,
+          47,
+          22
+        ],
+        "why": "automatic hip #0 over the raised flower bed by the moat (collision blocked 32, flat top with tulips), not a building (2026-11-21) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          29,
+          20,
+          41
+        ],
+        "file": "proxies/house_632_3.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "Mercator TOWN HOUSE 3 (the one-off in the upper left, cells 15..20 x 29..41): two two-storey wings (eave 112, top 134.5, 26 in), a one-storey annex with a ROOF TERRACE (floor 64, parapet U 12 thick up to 80), an upper doorway onto it (one cell deep, walkable cell 18,36), a small wing with a pointed hip (64 -> 84); openings = the standard tiles (find_openings); remake/recipes/proxy_house_632_3.py; replaces the automatic hip #4; 2026-11-24 built while the user was away, to be checked (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          17,
+          42,
+          17,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          17,
+          44,
+          17,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          18,
+          18,
+          20,
+          18,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          18,
+          44,
+          18,
+          8
+        ],
+        "why": "room 632 MOAT AT ONE LEVEL (2026-11-28 water sweep of all rooms): moat cells the light painted 32 / 64 / 128 beside the drawbridge (gate heights copied into the water) or 0, while the picture shows water at the moat level 8 -> 8 (~/Project-Friday-Test/lktest/wsweep/py/lake0.py) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          19,
+          48,
+          19,
+          8
+        ],
+        "why": "room 632 PHANTOM WATER (waterray survey 2026-11-30, GitHub #21): filled cells above the lake / sea level; at least 85 % of the drawn pixels that hit the block first are water, level shared by at least 80 % of the area's water pixels hit from above (checked on the overlay) (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          17,
+          43,
+          17,
+          8
+        ],
+        "why": "room 632 (user rec_20261201_2043, sword stroke at frame 16762: 'Schatten im Wasser'): blocked collision cells beside the drawbridge (43,17 = 128, 42,18 = 96, 42,19 = 64) over drawn water; the shadow started at the edge of (43,17); moat level 8 like the cells beside them, the chains have their own shape (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          18,
+          42,
+          19,
+          8
+        ],
+        "why": "room 632 (user rec_20261201_2043, sword stroke at frame 16762: 'Schatten im Wasser'): blocked collision cells beside the drawbridge (43,17 = 128, 42,18 = 96, 42,19 = 64) over drawn water; the shadow started at the edge of (43,17); moat level 8 like the cells beside them, the chains have their own shape (copied from 632: rooms 630 / 631 / 632 = MERCATOR_EXTERIOR_2 and its variants, the same map and picture pixel for pixel, 2026-12-02)"
+      }
+    ],
     "632": [
       {
         "op": "mesh",
