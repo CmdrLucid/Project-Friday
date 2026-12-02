@@ -420,16 +420,6 @@
   "ko": "적용 실패, 변경 없음.",
   "ja": "しっぱい。なにもかわっていません。"
  },
- "Apply needs a restart on Windows for now.": {
-  "de": "Unter Windows gilt es vorerst nach dem nächsten Start.",
-  "fr": "Sous Windows, il faut redémarrer pour l'instant.",
-  "es": "En Windows, por ahora hay que reiniciar.",
-  "it": "Su Windows per ora serve riavviare.",
-  "ru": "В Windows пока нужен перезапуск.",
-  "uk": "У Windows поки потрібен перезапуск.",
-  "ko": "Windows에서는 아직 재시작 필요.",
-  "ja": "Windowsではまださいきどうがひつよう。"
- },
  "Title": {
   "de": "Titelbild",
   "fr": "Titre",
@@ -1099,16 +1089,6 @@
   "uk": "Готово:",
   "ko": "내보냄:",
   "ja": "エクスポートしました:"
- },
- "Export from the game needs Linux for now.": {
-  "de": "Export aus dem Spiel geht vorerst nur unter Linux.",
-  "fr": "L'export depuis le jeu demande Linux pour l'instant.",
-  "es": "Exportar desde el juego solo funciona en Linux por ahora.",
-  "it": "Per ora l'esportazione dal gioco funziona solo su Linux.",
-  "ru": "Экспорт из игры пока только в Linux.",
-  "uk": "Експорт із гри поки лише в Linux.",
-  "ko": "게임에서 내보내기는 아직 Linux에서만 됩니다.",
-  "ja": "ゲームからの エクスポートは いまは Linuxだけです。"
  },
  "Packs your own texts into one ZIP file in the folder export, to pass on. No game data and no songs go into it.": {
   "de": "Packt deine eigenen Texte in eine ZIP-Datei im Ordner export, zum Weitergeben. Keine Spieldaten und keine Songs kommen hinein.",

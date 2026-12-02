@@ -2,10 +2,8 @@
    Layout of the mock-ups v1 (~/Project-Friday-Test/Mockups/mod_menue, user: "Das sieht gut aus"): logical pixels (640 x 400 at 1280 x 800),
    drawn at the whole-number scale lk_ws_sc; Galmuri 11 for every letter (user 2026-12-02).  Data: <exe dir>/lang/modws.dat (tools/modwsdata.py,
    written at every start from the player's ROM + lang files + mods; local only).  Nothing here touches the game state. */
-#ifndef _WIN32
-#include <dirent.h>
+#include <dirent.h>   /* (MinGW has both on Windows) */
 #include <strings.h>
-#endif
 static int lk_ws_sc = 2, lk_ws_LW = 640, lk_ws_LH = 400;
 #define WS_GOLD 0xFFF0C448u
 #define WS_HI   0xFF6842B2u
@@ -260,62 +258,49 @@ static int lk_ws_event(const SDL_Event *ev) {   /* keyboard while editing or sea
 
 /* ---------- Apply without a restart (MOD_WORKSHOP_PLAN 7): tools/langbuild.py builds the language into a temporary folder in the background,
    only a finished build is moved into place, then the game reloads the language (lk_lang_reload).  Any error: nothing changes. ---------- */
-#ifndef _WIN32
-#include <spawn.h>
-#include <fcntl.h>
-#include <signal.h>
-#include <sys/wait.h>
-extern char **environ;
+extern int lk_spawn_run(const char *const *argv, const char *log, const char *envname, const char *envval, volatile intptr_t *handle);   /* core/lk_spawn.c (tools/modws/lk_spawn.c): */
+extern void lk_spawn_kill(intptr_t handle);   /* Linux posix_spawn, Windows CreateProcessW without a console window */
+static void lk_ws_mkdir(const char *p) {
+#ifdef _WIN32
+    _mkdir(p);
+#else
+    mkdir(p, 0755);
 #endif
+}
 typedef struct { char name[200], info[200]; int ok, nnew, ndiff, neq; } lk_ws_imp_t;   /* the files in <mods>/import (tools/modimport.py list) */
 static lk_ws_imp_t lk_ws_imp[20]; static int lk_ws_nimp = -1, lk_ws_isel, lk_ws_ask, lk_ws_ihow; static char lk_ws_ifile[200];
-static SDL_atomic_t lk_ws_apdone; static int lk_ws_jobkind; static char lk_ws_exresult[1100]; static int lk_ws_applying, lk_ws_aplang, lk_ws_apstatus; static Uint32 lk_ws_apt0; static volatile long lk_ws_appid; static char lk_ws_aptmp[1100];
+static SDL_atomic_t lk_ws_apdone; static int lk_ws_jobkind; static char lk_ws_exresult[1100]; static int lk_ws_applying, lk_ws_aplang, lk_ws_apstatus; static Uint32 lk_ws_apt0; static volatile intptr_t lk_ws_appid; static char lk_ws_aptmp[1100];
 static int SDLCALL lk_ws_apply_thread(void *u) {
     (void)u; lk_ws_apstatus = -1;
-#ifndef _WIN32
-    char lb[1100], log[1200], menv[1100]; snprintf(lb, sizeof lb, "%s/langbuild.py", lk_ws_tools); snprintf(log, sizeof log, "%s/log.txt", lk_ws_aptmp); snprintf(menv, sizeof menv, "LANDSTALKER_MODS=%s", lk_ws_modsdir);
-    const int ja = !strcmp(lk_ws_langs[lk_ws_aplang].code, "ja");   /* Japanese: tools/jplang.py (from the player's Japanese ROM) */
+    char lb[1100], log[1200]; snprintf(lb, sizeof lb, "%s/langbuild.py", lk_ws_tools); snprintf(log, sizeof log, "%s/log.txt", lk_ws_aptmp);
+    const int ja = lk_ws_jobkind == 1 && !strcmp(lk_ws_langs[lk_ws_aplang].code, "ja");   /* Japanese: tools/jplang.py (from the player's Japanese ROM) */
     if (ja) snprintf(lb, sizeof lb, "%s/jplang.py", lk_ws_tools);
-    char *argv_l[] = { (char *)lk_ws_py, lb, (char *)lk_ws_rom, (char *)lk_ws_src, lk_ws_aptmp, (char *)"--only", (char *)lk_ws_langs[lk_ws_aplang].code, NULL };
-    char *argv_j[] = { (char *)lk_ws_py, lb, (char *)lk_ws_rom, lk_ws_aptmp, NULL };
+    const char *argv_l[] = { lk_ws_py, lb, lk_ws_rom, lk_ws_src, lk_ws_aptmp, "--only", lk_ws_nlang ? lk_ws_langs[lk_ws_aplang].code : "", NULL };
+    const char *argv_j[] = { lk_ws_py, lb, lk_ws_rom, lk_ws_aptmp, NULL };
     char ex[1100]; snprintf(ex, sizeof ex, "%s/modexport.py", lk_ws_tools);
-    char *argv_e[] = { (char *)lk_ws_py, ex, (char *)lk_ws_modsdir, NULL };   /* job 2: export of the own texts (tools/modexport.py) */
+    const char *argv_e[] = { lk_ws_py, ex, lk_ws_modsdir, NULL };   /* job 2: export of the own texts (tools/modexport.py) */
     char im[1100]; snprintf(im, sizeof im, "%s/modimport.py", lk_ws_tools);
-    char *argv_il[] = { (char *)lk_ws_py, im, (char *)lk_ws_src, (char *)lk_ws_modsdir, (char *)"list", NULL };   /* job 3: the import files */
-    char *argv_ia[] = { (char *)lk_ws_py, im, (char *)lk_ws_src, (char *)lk_ws_modsdir, (char *)"apply", lk_ws_ifile, lk_ws_ihow ? (char *)"replace" : (char *)"keep", (char *)lk_ws_rom, (char *)lk_ws_out, NULL };   /* job 4: import one */
-    char **argv = lk_ws_jobkind == 4 ? argv_ia : lk_ws_jobkind == 3 ? argv_il : lk_ws_jobkind == 2 ? argv_e : ja ? argv_j : argv_l;
-    int ne = 0; while (environ[ne]) ne++;
-    char **envp = (char **)calloc((size_t)ne + 2, sizeof *envp); int k = 0;
-    if (envp) { for (int i = 0; i < ne; i++) if (strncmp(environ[i], "LANDSTALKER_MODS=", 17)) envp[k++] = environ[i]; envp[k++] = menv; envp[k] = NULL;
-        posix_spawn_file_actions_t fa; posix_spawn_file_actions_init(&fa); posix_spawn_file_actions_addopen(&fa, 1, log, O_WRONLY | O_CREAT | O_TRUNC, 0644); posix_spawn_file_actions_adddup2(&fa, 1, 2);
-        pid_t pid; if (posix_spawn(&pid, lk_ws_py, &fa, NULL, argv, envp) == 0) { int st = 0; lk_ws_appid = pid; if (waitpid(pid, &st, 0) == pid) lk_ws_apstatus = WIFEXITED(st) ? WEXITSTATUS(st) : -2; lk_ws_appid = 0; }
-        posix_spawn_file_actions_destroy(&fa); free(envp); }
-#endif
+    const char *argv_il[] = { lk_ws_py, im, lk_ws_src, lk_ws_modsdir, "list", NULL };   /* job 3: the import files */
+    const char *argv_ia[] = { lk_ws_py, im, lk_ws_src, lk_ws_modsdir, "apply", lk_ws_ifile, lk_ws_ihow ? "replace" : "keep", lk_ws_rom, lk_ws_out, NULL };   /* job 4: import one */
+    const char *const *argv = lk_ws_jobkind == 4 ? argv_ia : lk_ws_jobkind == 3 ? argv_il : lk_ws_jobkind == 2 ? argv_e : ja ? argv_j : argv_l;
+    lk_ws_apstatus = lk_spawn_run(argv, log, "LANDSTALKER_MODS", lk_ws_modsdir, &lk_ws_appid);
     SDL_AtomicSet(&lk_ws_apdone, 1); return 0;
 }
 static void lk_ws_apply_start(void) {
     if (lk_ws_applying || lk_ws_editing || !lk_ws_nlang) return;
-#ifdef _WIN32
-    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Apply needs a restart on Windows for now.")); lk_ws_msgcol = WS_GOLD; return;
-#else
     if (!*lk_ws_py || !*lk_ws_out) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Active after the next start.")); lk_ws_msgcol = WS_GOLD; return; }
-    snprintf(lk_ws_aptmp, sizeof lk_ws_aptmp, "%s/.workshop-apply", lk_ws_out); mkdir(lk_ws_aptmp, 0755);
+    snprintf(lk_ws_aptmp, sizeof lk_ws_aptmp, "%s/.workshop-apply", lk_ws_out); lk_ws_mkdir(lk_ws_aptmp);
     lk_ws_jobkind = 1; lk_ws_aplang = lk_ws_lang; lk_ws_applying = 1; SDL_AtomicSet(&lk_ws_apdone, 0); lk_ws_apt0 = SDL_GetTicks();
     snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Applying ...")); lk_ws_msgcol = WS_GOLD;
     SDL_Thread *th = SDL_CreateThread(lk_ws_apply_thread, "modws-apply", NULL); if (th) SDL_DetachThread(th); else { lk_ws_applying = 0; snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Could not apply.")); lk_ws_msgcol = WS_RED; }
-#endif
 }
 static void lk_ws_import_sel(void); static void lk_ws_import_answer(int how);
 static void lk_ws_job_start(int kind) {   /* 3 = list the import files, 4 = import lk_ws_ifile (keep / replace lk_ws_ihow) */
-#ifndef _WIN32
     if (lk_ws_applying || lk_ws_editing || !*lk_ws_py || !*lk_ws_modsdir) return;
-    snprintf(lk_ws_aptmp, sizeof lk_ws_aptmp, "%s/.workshop-apply", lk_ws_out); mkdir(lk_ws_aptmp, 0755);
-    { char d[1100]; snprintf(d, sizeof d, "%s/import", lk_ws_modsdir); mkdir(lk_ws_modsdir, 0755); mkdir(d, 0755); }   /* the folder the player puts other people's files into */
+    snprintf(lk_ws_aptmp, sizeof lk_ws_aptmp, "%s/.workshop-apply", lk_ws_out); lk_ws_mkdir(lk_ws_aptmp);
+    { char d[1100]; snprintf(d, sizeof d, "%s/import", lk_ws_modsdir); lk_ws_mkdir(lk_ws_modsdir); lk_ws_mkdir(d); }   /* the folder the player puts other people's files into */
     lk_ws_jobkind = kind; lk_ws_applying = 1; SDL_AtomicSet(&lk_ws_apdone, 0); lk_ws_apt0 = SDL_GetTicks();
     SDL_Thread *th = SDL_CreateThread(lk_ws_apply_thread, "modws-import", NULL); if (th) SDL_DetachThread(th); else lk_ws_applying = 0;
-#else
-    (void)kind;
-#endif
 }
 static void lk_ws_reload_data(void) {   /* modws.dat again (after an import): the own texts changed */
     char code[32]; snprintf(code, sizeof code, "%s", lk_ws_nlang ? lk_ws_langs[lk_ws_lang < 0 ? 0 : lk_ws_lang].code : "");
@@ -326,20 +311,15 @@ static void lk_ws_reload_data(void) {   /* modws.dat again (after an import): th
 }
 static void lk_ws_export_start(int songs) {   /* the own texts into <mods>/export/*.zip (tools/modexport.py in the background) */
     if (lk_ws_applying || lk_ws_editing) return;
-#ifdef _WIN32
-    (void)songs; snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Export from the game needs Linux for now.")); lk_ws_msgcol = WS_GOLD; return;
-#else
     if (!*lk_ws_py || !*lk_ws_modsdir) return;
-    snprintf(lk_ws_aptmp, sizeof lk_ws_aptmp, "%s/.workshop-apply", lk_ws_out); mkdir(lk_ws_aptmp, 0755);
+    snprintf(lk_ws_aptmp, sizeof lk_ws_aptmp, "%s/.workshop-apply", lk_ws_out); lk_ws_mkdir(lk_ws_aptmp);
     lk_ws_jobkind = 2; (void)songs; lk_ws_exresult[0] = 0; lk_ws_applying = 1; SDL_AtomicSet(&lk_ws_apdone, 0); lk_ws_apt0 = SDL_GetTicks();
     snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Exporting ...")); lk_ws_msgcol = WS_GOLD;
     SDL_Thread *th = SDL_CreateThread(lk_ws_apply_thread, "modws-export", NULL); if (th) SDL_DetachThread(th); else lk_ws_applying = 0;
-#endif
 }
 static int lk_ws_apply_poll(void) {   /* every loop pass: 1 = finished now (draw again) */
-#ifndef _WIN32
     if (!lk_ws_applying) return 0;
-    if (!SDL_AtomicGet(&lk_ws_apdone)) { if (SDL_GetTicks() - lk_ws_apt0 > 120000u && lk_ws_appid > 0) kill((pid_t)lk_ws_appid, SIGKILL); return 0; }   /* a time limit of 2 minutes */
+    if (!SDL_AtomicGet(&lk_ws_apdone)) { if (SDL_GetTicks() - lk_ws_apt0 > 120000u && lk_ws_appid) lk_spawn_kill(lk_ws_appid); return 0; }   /* a time limit of 2 minutes */
     lk_ws_applying = 0;
     if (lk_ws_jobkind == 3 || lk_ws_jobkind == 4) {
         char a[1300], line[1300]; snprintf(a, sizeof a, "%s/log.txt", lk_ws_aptmp); FILE *lf = fopen(a, "r"); int done = 0; char err[300] = "";
@@ -394,9 +374,6 @@ static int lk_ws_apply_poll(void) {   /* every loop pass: 1 = finished now (draw
     } else { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s (%s/log.txt)", lk_ws_tr("Apply failed, nothing changed."), lk_ws_aptmp); lk_ws_msgcol = WS_RED; }
     printf("modws: apply %s: status %d, %s, %d refused, %u ms\n", code, lk_ws_apstatus, ok ? "applied" : "FAILED", nref, SDL_GetTicks() - lk_ws_apt0);
     return 1;
-#else
-    return 0;
-#endif
 }
 /* ---------- mouse: regions registered while drawing (logical pixels), looked up on a click ---------- */
 typedef struct { short x0, y0, x1, y1, kind, arg; const char *key; } lk_ws_hit_t;
@@ -563,14 +540,12 @@ static int lk_ws_msel, lk_ws_mtop; static char lk_ws_songs[64][256]; static int 
 static void lk_ws_musicdir(char *b, size_t n) { snprintf(b, n, "%s/music", lk_ws_modsdir); }
 static void lk_ws_scan_songs(void) {   /* the song files in <mods>/music: plain names, allowed types (.mp3 / .ogg), sorted */
     char d[1100]; lk_ws_musicdir(d, sizeof d); lk_ws_nsongs = 0;
-#ifndef _WIN32
     DIR *dp = opendir(d); struct dirent *e;
     while (dp && (e = readdir(dp)) != NULL && lk_ws_nsongs < 64) { const char *nm = e->d_name; size_t L = strlen(nm);
         if (nm[0] == '.' || L < 5 || L > 250 || strpbrk(nm, "/\\")) continue;
         if (strcasecmp(nm + L - 4, ".mp3") && strcasecmp(nm + L - 4, ".ogg")) continue;
         snprintf(lk_ws_songs[lk_ws_nsongs++], 256, "%s", nm); }
     if (dp) closedir(dp);
-#endif
     for (int i = 1; i < lk_ws_nsongs; i++) for (int j = i; j > 0 && strcasecmp(lk_ws_songs[j - 1], lk_ws_songs[j]) > 0; j--) { char t[256]; memcpy(t, lk_ws_songs[j], 256); memcpy(lk_ws_songs[j], lk_ws_songs[j - 1], 256); memcpy(lk_ws_songs[j - 1], t, 256); }
 }
 static void lk_ws_music_change(int dfile, int dvol, int orig) {   /* A: the next song file (after the last: Original), left / right: volume, Y: Original */
@@ -587,9 +562,7 @@ static void lk_ws_music_change(int dfile, int dvol, int orig) {   /* A: the next
         else { snprintf(path, sizeof path, "%s/%s", d, lk_ws_songs[k]); lk_musmod_set(pc->num, path, cur ? vol : 100); }
     }
     else if (dvol) { if (!cur) return; vol += dvol; snprintf(path, sizeof path, "%s/%s", d, cur); lk_musmod_set(pc->num, path, vol < 0 ? 0 : vol > 200 ? 200 : vol); }
-#ifndef _WIN32
-    mkdir(d, 0755);
-#endif
+    lk_ws_mkdir(d);
     int ok = lk_musmod_save(d);
     snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr(ok ? "Saved. Active at once." : "Could not save!")); lk_ws_msgcol = ok ? WS_GREEN : WS_RED;
 }

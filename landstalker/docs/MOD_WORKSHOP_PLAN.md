@@ -164,3 +164,11 @@ apply merges into <mods>/lang/<code>.json (keep = own differing texts stay), mov
 IMPORT (the list; reasons of refused files translated) / EXPORT; A = import the selected file, X = export; when own texts would change it ASKS: A replace, X keep mine (only new ones), B cancel;
 afterwards the data reloads and the language is marked 'not applied yet' (START on Texts). Window tests (own mods folder, test aid LANDSTALKER_WSAUTOIMPORT=ask|keep|replace): ask = question,
 nothing changed; keep = own 0013 stayed, 0015 new; replace = the friend's 0013; a broken zip and an unknown language listed in red. Windows: not yet (jobs need posix_spawn).
+
+**WINDOWS (2026-12-02, user "dann bau Windows bitte"; LK_MODWS v10):** the helper programs (Apply = langbuild / jplang, Export, Import) run through core/lk_spawn.c (tools/modws/lk_spawn.c, a file of
+its own so windows.h stays out of platform_sdl.c; copied + added to genrecomp's CMakeLists by patch_modws.py, compiled by zigbuild when present): Linux posix_spawn, Windows CreateProcessW with
+CREATE_NO_WINDOW (no console window), UTF-8 -> UTF-16 paths, arguments quoted for the Windows command line, output into the log file through an inherited handle, LANDSTALKER_MODS + PYTHONUTF8 /
+PYTHONIOENCODING=utf-8 for the child (the bundled Python writes UTF-8), TerminateProcess after the 2 minute limit; the song list (dirent) and folders (_mkdir) work on Windows too.
+CHECKED: Linux unchanged (window test: export, import keep, apply); the WHOLE GAME cross-built for Windows with the packages' zig + MinGW SDL2 (tools/zigbuild.py --cc "zig cc -target
+x86_64-windows-gnu"): 181 files compiled, landstalker.exe linked, imports CreateProcessW / TerminateProcess / SetEnvironmentVariableW. NOT run on Windows (no Windows / Wine here):
+a real Windows test is still needed (step 7). Known limit: the game writes <code>.json from its own rows; a file changed outside while the workshop is open (by hand) can lose that change.

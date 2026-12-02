@@ -151,6 +151,8 @@ def main():
     except OSError: _cm = ""
     for _t in sorted(set(re.findall(r"\$\{GPGX_DIR\}/(sound/tremor/\w+)\.c", _cm))):   # LK_MUSICMOD v3 (tools/patch_musicmod.py): the OGG decoder Tremor, when genrecomp's list has it
         jobs.append((os.path.join(GPGX, _t + ".c"), "gpgx_" + _t.replace("/", "_"), O + ["-std=gnu17", "-w"] + DEFS + inc_gpgx))
+    if os.path.isfile(os.path.join(GPGX, "lk_spawn.c")):   # LK_MODWS v10 (tools/patch_modws.py): the Mod Workshop runs its helper programs (Linux / Windows)
+        jobs.append((os.path.join(GPGX, "lk_spawn.c"), "gpgx_lk_spawn", O + ["-std=gnu17", "-w"]))
     if os.path.isfile(os.path.join(GPGX, "lk_worldmap.c")):   # LK_WMAP v1 (tools/patch_worldmap.py): the world map's drawing (Project Tuesday's isomap_draw.c)
         jobs.append((os.path.join(GPGX, "lk_worldmap.c"), "gpgx_lk_worldmap", O + ["-std=gnu17", "-w"]))
     jobs.append((os.path.join(GR, "src", "osd.c"), "gpgx_osd",
