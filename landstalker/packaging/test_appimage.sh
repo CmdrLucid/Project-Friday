@@ -3,7 +3,7 @@
 # player: unpacked, empty HOME, APPIMAGE unset, nothing of this computer's project folder or ~/.cache in reach. CI cannot do this (no ROM).
 #   bash packaging/test_appimage.sh ROM [APPIMAGE]      (without APPIMAGE it is built first; needs about 3 GB, 5 to 25 minutes)
 # 1 full build, 2 the built files, 3 start without a window, 4 second run = no new build, 5 the RecompLauncher way (GitHub #29) with the
-# same build: progress lines, ready.txt, save copied into its data folder, original unchanged, start.
+# same build: progress lines, ready.txt, save copied into its data folder, original unchanged, start; mods in its data folder (text, song, workshop data).
 # Works only on a COPY of the ROM and a made-up save, in a new folder below PF_TEST_DIR (default ~/Project-Friday-Test/lktest);
 # removed when everything is ok, kept when something failed. Windows: push to the branch release-check (windows-check.yml).
 set -u -o pipefail
@@ -69,6 +69,11 @@ echo "   ok"
 echo "== 5/5 RecompLauncher (same build)"
 RL=(RECOMPLAUNCHER=1 RECOMPLAUNCHER_DATA="$W/rl")
 SAVE="$(sha1sum < "$W/roms/My Game.srm")"   # only now: the normal start in step 3 may save next to the ROM
+# mods in RecompLauncher's folder (2026-12-02, user: 'muessen wir die Mods auch mit RecompLauncher pruefen?'): an own text + an own song in <data>/Mods
+# must reach the build (langbuild 'texts from the mod'), the music table (musicmod.dat) and the Mod Workshop's data (modws.dat P line)
+mkdir -p "$W/rl/Mods/lang" "$W/rl/Mods/music"
+printf '{"ui_text": {"Display": "Bildschirm RLTEST"}}\n' > "$W/rl/Mods/lang/de.json"
+printf 'OggS-test' > "$W/rl/Mods/music/rltest.ogg"; printf '{"pieces": {"16": {"file": "rltest.ogg"}}}\n' > "$W/rl/Mods/music/music.json"
 run "$W/rl_prepare.log" "${RL[@]}" -- --build-only || { tail -25 "$W/rl_prepare.log"; fail "RecompLauncher setup step"; }
 grep -qx "progress 1 Already built" "$W/rl_prepare.log" || fail "no 'progress 1 Already built' line"
 [ -s "$W/rl/ready.txt" ] || fail "ready.txt is missing"
@@ -76,6 +81,11 @@ run "$W/rl_start.log" "${RL[@]}" -- "${shortrun[@]}" || { tail -25 "$W/rl_start.
 grep -q "SRAM loaded from $W/rl/saves/landstalker-.*\.srm" "$W/rl_start.log" || { tail -25 "$W/rl_start.log"; fail "the copied save was not loaded"; }
 echo "   ok"
 [ "$(sha1sum < "$W/roms/My Game.srm")" = "$SAVE" ] || fail "the RecompLauncher start changed the original save"
+OL="$(find "$W/data/builds" -maxdepth 3 -type d -path "*/out/lang" | head -1)"   # (the build folder is shared with the normal start; the start's mod sync rewrote it for <data>/Mods)
+[ -n "$OL" ] && [ "$(head -1 "$OL/de.modded" 2>/dev/null)" = "$W/rl/Mods/lang/de.json" ] && grep -aq "RLTEST" "$OL/de.bin" || fail "RecompLauncher: the own text in <data>/Mods was not built in ($OL)"
+grep -q "$W/rl/Mods/music/rltest.ogg" "$OL/musicmod.dat" 2>/dev/null || fail "RecompLauncher: musicmod.dat does not name the song in <data>/Mods"
+grep -q "^P	$W/rl/Mods\$" "$OL/modws.dat" 2>/dev/null || fail "RecompLauncher: modws.dat (Mod Workshop) does not use <data>/Mods"
+echo "   mods in the RecompLauncher folder: text, song and workshop data ok"
 
 rm -rf "$W"
 echo "ALL OK: the package builds and starts like on a new player's computer."
