@@ -119,8 +119,8 @@ This project stands on the work of others. Thank you!
 | [**lordmir/landstalker_disasm**](https://github.com/lordmir/landstalker_disasm) | Human-made disassembly: its labels give code / data boundaries and thousands of names (`landstalker/docs/symbols.json`, tier `auto-seq`). Used locally, not copied into the repo. |
 | [**lordmir/landstalker_editor**](https://github.com/lordmir/landstalker_editor) | Documentation of data formats (maps, entities, text) as a reference when checking the loaded data. |
 | [**Dinopony/landstalker-lib**](https://github.com/Dinopony/landstalker-lib) | Room names, entity types, items, story flags and ROM table offsets (`docs/ROOMS.md`, `ENTITIES.md`, `ITEMS.md`, `FLAGS.md`, imported by `tools/import_rooms.py`, `tools/import_lib_constants.py`). |
-| **opojp** (MIT) | The world map: the isometric map drawing code and the hand-placed room layout. |
-| **paul-met** | Help with the Russian translation (texts revised by a native speaker). |
+| [**opojp**](https://github.com/opojp) (MIT, used with his permission) | The world map: the isometric map drawing code and the hand-placed room layout (`landstalker/tools/worldmap/`). |
+| [**paul-met**](https://github.com/paul-met) | Help with the Russian translation (texts revised by a native speaker). |
 | [**SDL2**](https://www.libsdl.org/) (zlib licence) | Window, graphics output, audio and controller input. |
 | [**Galmuri**](https://github.com/quiple/galmuri) by Lee Minseo (SIL Open Font License) | The letters of the Mod Workshop in every language. |
 | **Tremor** (BSD) and **minimp3** (CC0), both inside Genesis Plus GX | Playing your own songs (`.ogg` / `.mp3`). |
