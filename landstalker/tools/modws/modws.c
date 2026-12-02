@@ -190,7 +190,7 @@ static void lk_ws_replace_all(char *buf, int cap, const char *a, const char *b) 
     for (const char *p = buf; *p && o < (int)sizeof tmp - 1; ) { if (!strncmp(p, a, (size_t)la)) { if (o + lb >= (int)sizeof tmp - 1) break; memcpy(tmp + o, b, (size_t)lb); o += lb; p += la; } else tmp[o++] = *p++; }
     tmp[o] = 0; snprintf(buf, (size_t)cap, "%s", tmp);
 }
-static const char *lk_ws_nl_code(const lk_ws_row_t *r) { return !strcmp(lk_ws_langs[r->lang].code, "ja") || !strcmp(r->blk, "friday") ? "|" : !strcmp(r->blk, "strings") ? "{SoftNewLine}" : NULL; }   /* Japanese: '|' line, '#' page (tools/jplang.py) */   /* what a typed line break becomes in the file */
+static const char *lk_ws_nl_code(const lk_ws_row_t *r) { return !strcmp(r->blk, "friday") || (!strcmp(r->blk, "strings") && !strcmp(lk_ws_langs[r->lang].code, "ja")) ? "|" : !strcmp(r->blk, "strings") ? "{SoftNewLine}" : NULL; }   /* Japanese: '|' line, '#' page (tools/jplang.py) */   /* what a typed line break becomes in the file */
 static void lk_ws_edit_begin(void) {
     lk_ws_row_t *r = lk_ws_selrow(); if (!r) return;
     snprintf(lk_ws_ebuf, sizeof lk_ws_ebuf, "%s", *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r));

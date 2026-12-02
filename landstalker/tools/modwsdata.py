@@ -58,12 +58,14 @@ def write(rom, src, outdir, mods):
             if isinstance(r, dict) and r.get("key"): L.append("X\t%s\t%s\t%s" % (esc(r.get("block", "")), esc(r["key"]), esc(r.get("why", ""))))
     try:   # Japanese (2026-12-02): the texts of the player's Japanese ROM (tools/jplang.py), dialogue only; own texts in the same form ('|' line, '#' page)
         import jplang, modlayer
-        jt = jplang.current_texts(rom)
+        jt = jplang.current_blocks(rom)
     except Exception as e: print("modwsdata: Japanese not available (%s)" % e); jt = {}
     if jt:
-        jm = modlayer.load_lang_mod("ja"); jst = jm.get("strings") if isinstance(jm.get("strings"), dict) else {}
+        jm = modlayer.load_lang_mod("ja")
         L.append("L\tja\t日本語\t0")
-        for k in sorted(jt): L.append("R\tstrings\t%s\t%s\t%s" % (esc(k), esc(jt[k]), esc(jst.get(k, "") if isinstance(jst.get(k, ""), str) else "")))
+        for blk in ("strings", "map_areas", "ui_text", "friday"):   # dialogue, map areas, menu words, Friday hints
+            jst = jm.get(blk) if isinstance(jm.get(blk), dict) else {}
+            for k in sorted(jt.get(blk, {})): L.append("R\t%s\t%s\t%s\t%s" % (blk, esc(k), esc(jt[blk][k]), esc(jst.get(k, "") if isinstance(jst.get(k, ""), str) else "")))
         rp = os.path.join(mods, "lang", "ja.report.json")
         try: rep = json.load(open(rp, encoding="utf-8")).get("refused", []) if os.path.isfile(rp) else []
         except (OSError, ValueError): rep = []

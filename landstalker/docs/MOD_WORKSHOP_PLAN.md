@@ -196,3 +196,9 @@ text showed an empty preview heading. Player guide MOD_WORKSHOP.md and docs/MODD
 **v14 (2026-12-02, user "funktionieren auch mehr als 2 Kästen?" - no: while typing only ONE box of 3 lines fitted on the Deck, the rest was a count; user agreed to the change):**
 the preview is now ONE list of the game's lines (same breaking rules) showing as many lines as fit, centred on the line with the cursor (gold mark), a thin line after every third line
 (where the game pushes the text up), 'Lines a-b / n' when not all fit. Checked: a 20-line text while typing at its end showed lines 16-20; the priest text still breaks exactly as the game.
+
+**JAPANESE, the rest (2026-12-02, user "und danach Japanisch ausbauen"):** besides dialogue the workshop now lists and changes the Japanese MENU WORDS (293, ja_map ui_text; drawn with the
+8x8 kana font: kana / ASCII only, voiced kana allowed = base + mark), MAP AREA names (17, ja_map map_areas; the text font's 233 letters, no codes / lines) and FRIDAY HINTS (94, friday_hints.json
+'ja' gentle level; text font letters, '|' = line). jplang.py apply_mod(pieces, en, jmap, fri) puts them in before the build; current_blocks() feeds modws.dat. Checks: ja.bin without a mod byte
+identical; every original menu word passes the kana check; a kanji menu word, Latin letters in an area name and an unknown hint id are refused with the reason; WINDOW TEST in Japanese:
+Options > Mods, own menu word 'がめんテスト' for Display, Apply (2.6 s) -> the options menu showed it at once. Japanese names (from the Japanese ROM) are still not changeable.

@@ -199,6 +199,17 @@ def base_pieces(en, jmap, js):
     return pieces
 
 
+def current_blocks(rompath):
+    """{block: {key: readable Japanese text}} for the Mod Workshop: strings (from the Japanese ROM), ui_text / map_areas (lang/ja_map.json), friday (hint id: text)"""
+    t = current_texts(rompath)
+    if not t: return {}
+    import fridaylang
+    jmap = json.load(open(os.path.join(HERE, '..', 'lang', 'ja_map.json'), encoding='utf-8'))
+    hs = fridaylang.hints()
+    return {'strings': t, 'ui_text': dict(jmap.get('ui_text', {})), 'map_areas': dict(jmap.get('map_areas', {})),
+            'friday': {hs[sid - fridaylang.FRIDAY_BASE].get('id', ''): txt for sid, txt in fridaylang.entries('ja')}}
+
+
 def current_texts(rompath):
     """{English id: readable Japanese text} for the Mod Workshop (tools/modwsdata.py); {} without a Japanese ROM"""
     name, jrom = find_jp(rompath)
@@ -208,21 +219,46 @@ def current_texts(rompath):
     return {k: tokens_text(t) for k, t in base_pieces(en, jmap, jp_strings(jrom)).items()}
 
 
-def apply_mod(pieces, en):
-    """MOD LAYER (Mod Workshop 2026-12-02): own Japanese texts of <mods>/lang/ja.json 'strings' (the form of tokens_text) replace the pieces.
-    -> (number used, [(block, key, why)] refused)"""
-    import modlayer
-    mod = modlayer.load_lang_mod('ja'); st = mod.get('strings') if isinstance(mod.get('strings'), dict) else {}
+def apply_mod(pieces, en, jmap=None, fri=None):
+    """MOD LAYER (Mod Workshop 2026-12-02): own Japanese texts of <mods>/lang/ja.json: 'strings' replace the pieces (the form of tokens_text);
+    'ui_text' (menu words: kana / ASCII only, the 8x8 kana font) and 'map_areas' (the text font's letters) go into jmap; 'friday' {hint id: text, '|' = line}
+    into fri {index: text}.  -> (number used, [(block, key, why)] refused)"""
+    import modlayer, uiwide, fridaylang
+    mod = modlayer.load_lang_mod('ja')
+    def blk(b): return mod.get(b) if isinstance(mod.get(b), dict) else {}
     n, bad = 0, []
-    for k, t in st.items():
+    for k, t in blk('strings').items():
         if not isinstance(t, str) or not t: continue
         if not re.fullmatch('[0-9A-F]{4}', k) or k not in en or int(k, 16) in SKIP_EN: bad.append(('strings', k, 'no such dialogue text')); continue
         b = bad_letters(t)
         if b: bad.append(('strings', k, 'the Japanese game font has not: ' + ' '.join(b)[:60])); continue
         if en[k].count('{Item}') != t.count('{Item}') or en[k].count('{Number}') != t.count('{Number}'): bad.append(('strings', k, '{Item} / {Number} must be as often as in the English text')); continue
         pieces[k] = text_tokens(t); n += 1
-    for blk in mod:
-        if blk not in ('meta', 'strings') and mod[blk]: bad.append((blk, '', 'Japanese: only dialogue texts (strings) can be changed for now'))
+    if jmap is not None:
+        uit = jmap.setdefault('ui_text', {})
+        for k, t in blk('ui_text').items():
+            if not isinstance(t, str) or not t: continue
+            if k not in uit: bad.append(('ui_text', k, 'no such menu word in Japanese')); continue
+            b = sorted({c for c in t if ord(c) >= 0x80 and (uiwide.glyph8(c) is None or bad_letters(c))})   # (voiced kana are a base letter + mark in the text font)
+            if b: bad.append(('ui_text', k, 'menu words take kana and ASCII only, not: ' + ' '.join(b)[:50])); continue
+            uit[k] = t; n += 1
+        ma = jmap.setdefault('map_areas', {}); keys = {k_ for k_, _ in lb.MAP_AREAS}
+        for k, t in blk('map_areas').items():
+            if not isinstance(t, str) or not t: continue
+            if k not in keys: bad.append(('map_areas', k, 'no such map area')); continue
+            b = bad_letters(t)
+            if b or '{' in t or '|' in t or '#' in t: bad.append(('map_areas', k, 'the Japanese game font has not: ' + ' '.join(b or ['{ | #'])[:60])); continue
+            ma[k] = t; n += 1
+    if fri is not None:
+        ids = {h.get('id'): i for i, h in enumerate(fridaylang.hints())}
+        for k, t in blk('friday').items():
+            if not isinstance(t, str) or not t: continue
+            if k not in ids: bad.append(('friday', k, 'no such Friday hint')); continue
+            b = bad_letters(t.replace('|', ''))
+            if b or '{' in t or '#' in t: bad.append(('friday', k, 'the Japanese game font has not: ' + ' '.join(b or ['{ #'])[:60])); continue
+            fri[ids[k]] = t; n += 1
+    for b_ in mod:
+        if b_ not in ('meta', 'strings', 'ui_text', 'map_areas', 'friday') and mod[b_]: bad.append((b_, '', 'Japanese: this block cannot be changed'))
     return n, bad
 
 
@@ -261,10 +297,11 @@ def main():
     js = jp_strings(jrom)
     # pieces per English id
     pieces = base_pieces(en, jmap, js)
-    nmod, modbad = apply_mod(pieces, en)   # MOD LAYER: own Japanese texts (<mods>/lang/ja.json)
+    fri = {}
+    nmod, modbad = apply_mod(pieces, en, jmap, fri)   # MOD LAYER: own Japanese texts (<mods>/lang/ja.json): dialogue, menu words, map areas, Friday hints
     # release 2.0: Friday hints in Japanese (lang/friday_hints.json "ja", tools/fridaylang.py): her name + 「text」, own line wrap below
     import fridaylang
-    fhj = [(sid, [text_tokens(seg) for seg in (fridaylang.NAME['ja'].rstrip(':') + '「' + t + '」').split('|')]) for sid, t in fridaylang.entries('ja')]
+    fhj = [(sid, [text_tokens(seg) for seg in (fridaylang.NAME['ja'].rstrip(':') + '「' + fri.get(sid - fridaylang.FRIDAY_BASE, t) + '」').split('|')]) for sid, t in fridaylang.entries('ja')]
     # glyph codes: names first (bytes), then by frequency
     names = jp_names(jrom)
     freq = {}
