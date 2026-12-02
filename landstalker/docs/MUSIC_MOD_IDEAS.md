@@ -22,7 +22,7 @@ In the Mod Workshop inside the game: **plan in `MOD_WORKSHOP_PLAN.md`** (page 'M
 says piece -> file, volume, loop. Missing or broken file = the original plays.
 
 ## Why short pieces are different (the important find)
-`RestoreBGM $000852` waits with WaitUntilZ80Ready until Z80 `$1303` is not 0 (= +3 of the first music channel's block, FM 1: 0 = still playing), then it starts the room music (g_BGM) again. So
+`RestoreBGM $000852` waits with WaitUntilZ80Ready `$000820` until Z80 RAM `$A01303` is not 0 (= +3 of the first music channel's block, FM 1: 0 = still playing), then it starts the room music (g_BGM) again. So
 **the original piece decides how long the game waits**, even if its sound is muted:
 - file shorter than the original: silence for the rest,
 - file longer: the room music would cut it off; decide between cutting, a short fade-out and playing on before the room music.
