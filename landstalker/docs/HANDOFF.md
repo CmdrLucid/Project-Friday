@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 59-64
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1037-1048
-- 1. Where we are: lines 1049-1248
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1249-1641
-- 3. How the user works (important): lines 1642-1657
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1658-1682
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1683-1691
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1692-1697
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1698-1746
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1747-1756
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1757-1758
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1759-1761
-- NEXT STEPS, newest first: -352 1250, -351 1251, -350 1252, -349 1253, -348 1254, -347 1255, -346 1256, -345 1257, -344 1258, -343 1259
+- 1. Where we are: lines 1049-1249
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1250-1642
+- 3. How the user works (important): lines 1643-1658
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1659-1683
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1684-1692
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1693-1698
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1699-1747
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1748-1757
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1758-1759
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1760-1762
+- NEXT STEPS, newest first: -352 1251, -351 1252, -350 1253, -349 1254, -348 1255, -347 1256, -346 1257, -345 1258, -344 1259, -343 1260
 - Newest entries:
   - 0a601 line 196: 2026-12-02, fifth session, end (Deck, Opus 5.5): RELEASE v1.11.0 (user: 'Jo, mach'). dev merged into main l...
   - 0a600 line 198: 2026-12-02, fifth session, part 7 (Deck, Opus 5.5; release check continued; user: 'Windows-Check darfst du'...
@@ -1047,6 +1047,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-02 SESSION END 5 (Opus 5.5, no agents; `dev` = this docs commit, main = 18c1cc7 = RELEASE v1.11.0):** third workshop review (13 fixes, LK_MODWS v17, 0a594); user wishes: song drop-down, Mods page switches own music / texts (v18, 0a595), opening on the Music tab (v19); GitHub #31 xBR as an own Display row (LK_GPU v3 + LK_XBR v1, 0a598); release check found the packages lacked tools/modws + tools/musicmod (fixed, check_docs guards it, 0a599); RecompLauncher mods checked in the package test, Wine test of the Windows game (0a600); v1.11.0 released (0a601). USER CONFIRMED BY PLAYING: Music page + drop-down ('funktioniert wunderbar'), xBR and the rest ('das war fein'). Headless / Wine only: workshop review fixes, switches, Windows workshop jobs. Fan patch import postponed by the user ('hat Zeit').
 - **2026-12-02 SESSION END 4 (Opus 5.5, no agents; `dev` a199e63 + this docs commit, main = v1.10.0, no release):** Mod Workshop second review (LK_MODWS v16, LK_MUSICMOD v5) + WINDOWS run under Proton's wine (cross-built exe, Windows Python, folder 'Spiel Jürgen'): Apply / Export / Import / own song work after the UTF-8 manifest + newline fixes (HANDOFF 0a593). Verified only by Wine + hidden-window runs; NOT played, NOT on a real Windows PC. Still open from before: the user's play test of the workshop and the light spots of -343.
 - **2026-12-02 SESSION END 2 (Opus 5.5, no agents; `dev` a69da0e + this docs commit, main = v1.10.0, no release):** USER CONFIRMED BY PLAYING: music goes on while the map is open ('map passt', LK_MAPMUSIC v1, 0a589). Headless / hidden window only, NOT played: 635 round tower real light model in 633 / 634 / 635 (0a586); 630 / 631 got the 22 light ops of 632 (0a587); bushes shade only the legs of a figure (LK_LTBUSHLEGS v1, line max 16) + room 560 stone chimney model + 7 false bush hits removed (0a588). Next: -343.
 - **2026-12-01 SESSION END (Opus 5.5, no agents; `dev` = session end, main = v1.10.0, no release):** on dev and in the normal build: room 489 rock + sea at 0 (GitHub #21, HANDOFF 0a578), LK_RAYCORNER v2 = no 1 px bright strip beside banks (0a579, compared in all 813 reachable rooms), 489 no light edge beside the hut (0a580); stray test folder m1 removed, save files ignored (0a577). CHECKED ONLY on GPU pictures of a hidden window, with surface dumps and calculations; the user approved the steps but has PLAYED none of it. Tried and NOT taken: a wider hut shape + cut pine for a tiny spot at the 489 hut corner (0a581, the user stopped it). NEXT -333.
@@ -1247,7 +1248,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
--352. **NEXT (2026-12-02, HANDOFF 0a601): v1.11.0 RELEASED (main 18c1cc7). Watch player feedback / issues; the user answers #31. Later (user): fan patch import via the workshop (MOD_WORKSHOP_PLAN idea, Russian 2.0 first).**
+-352. **NEXT (2026-12-02, HANDOFF 0a601): v1.11.0 RELEASED (main 18c1cc7). Watch player feedback / issues; the user answers #31. Fan patch import via the workshop (MOD_WORKSHOP_PLAN idea, Russian 2.0 first): POSTPONED by the user ('das hat Zeit').**
 -351. **NEXT (2026-12-02, HANDOFF 0a598): GitHub #31 xBR built (Options > Display > xBR, GPU only). The user judges it on the Deck (with Off and with CRT Pro) and answers #31 himself. Comparison shots in ~/Project-Friday-Test/lktest/xbr/shots (delete after the user looked).**
 -350. **NEXT (2026-12-02, HANDOFF 0a595): user wishes built (LK_MODWS v18, LK_MUSICMOD v7): song DROP-DOWN on the Music page; Mods page SWITCHES own music / own texts + names on / off. The user tests them in the evening with -349 (a) (Mods page: A / click on a row = on / off; Texts off rebuilds every language with own texts, a few seconds). Later (user): fan patch import (MOD_WORKSHOP_PLAN idea, Russian 2.0 first). No release planned.**
 -349. **NEXT (2026-12-02, HANDOFF 0a594): THIRD workshop review done (v17 / musicmod v6, 13 fixes). (a) the user's evening play test of -346 (a) / -347 with this build (new: Enter refuses names over 12 letters, codes in Friday hints, a missing brace; START applies only on Texts / Names; the import list scrolls). (b) before a release: one run of the Windows zip on a real Windows PC (Wine run of v17 not done: the old Wine test folder is gone; the exe compiles). No release planned.**
