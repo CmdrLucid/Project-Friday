@@ -399,6 +399,18 @@ static void lk_ws_page_later(void) {
     ws_text(16, 60, lk_ws_tr("This page comes in a later step."), WS_GREY, LW - 40);
     static const char *const keys[] = { "B", "Back", NULL }; lk_ws_footer(keys, NULL);
 }
+
+/* ---------- the mouse pointer: our own pixel arrow in the colours of the menu (user 2026-12-02: 'gern eine pixelartige Maus'), drawn at the page's scale ---------- */
+static int lk_ws_mx = -1, lk_ws_my = -1, lk_ws_mshow;   /* pointer in buffer pixels; shown after the mouse moved, hidden by the pad / keyboard */
+static void ws_pointer(void) {
+    static const char *const P[14] = {
+        "#.........", "##........", "#w#.......", "#ww#......", "#www#.....", "#wwww#....", "#wwwwg#...",
+        "#wwwwwg#..", "#wwwwwwg#.", "#wwwg####.", "#wg#wg#...", "#g#.#wg#..", "##..#wg#..", ".....##..." };
+    if (!lk_ws_mshow || lk_ws_mx < 0) return;
+    const int u = lk_ws_sc;
+    for (int r = 0; r < 14; r++) for (int c = 0; P[r][c]; c++) { char ch = P[r][c]; if (ch == '.') continue;
+        lk_ws_fill(lk_ws_mx + c * u, lk_ws_my + r * u, u, u, ch == '#' ? 0xFF140A28u : ch == 'g' ? WS_GOLD : WS_WHITE); }
+}
 static void lk_ws_render(int W, int H) {
     lk_ws_loadf(&lk_ws_f[0], "ws_galmuri11.dat"); lk_ws_load_data();   /* once; not in the measured time */
     const Uint64 t0 = SDL_GetPerformanceCounter();
@@ -411,6 +423,7 @@ static void lk_ws_render(int W, int H) {
     lk_ws_nhit = 0;
     lk_ws_tabbar();
     if (lk_ws_tab == 1) lk_ws_page_texts(); else lk_ws_page_later();
+    ws_pointer();
     lk_ws_ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
 }
 static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of the page's loop: 1 = draw again, -1 = close */
@@ -454,8 +467,14 @@ static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the foote
     if (!strcmp(k, "R3")) { lk_ws_search_on(1); return 1; }
     return 0;
 }
-static int lk_ws_mouse(const SDL_Event *ev) {   /* click / double click / wheel; 1 = draw again, -1 = close */
+static int lk_ws_mouse(const SDL_Event *ev) {   /* motion / click / double click / wheel; 1 = draw again, -1 = close */
     int mx, my, ww = 0, wh = 0;
+    if (ev->type == SDL_MOUSEMOTION || ev->type == SDL_MOUSEBUTTONDOWN) {   /* the pixel pointer follows (window points -> buffer pixels) */
+        int x = ev->type == SDL_MOUSEMOTION ? ev->motion.x : ev->button.x, y = ev->type == SDL_MOUSEMOTION ? ev->motion.y : ev->button.y;
+        SDL_GetWindowSize(SDL_GetWindowFromID(ev->type == SDL_MOUSEMOTION ? ev->motion.windowID : ev->button.windowID), &ww, &wh);
+        if (ww > 0 && wh > 0 && lk_ws_bw) { lk_ws_mx = x * lk_ws_bw / ww; lk_ws_my = y * lk_ws_bh / wh; lk_ws_mshow = 1; }
+        if (ev->type == SDL_MOUSEMOTION) return 1;
+    }
     if (ev->type == SDL_MOUSEWHEEL) {
         if (lk_ws_tab != 1 || lk_ws_editing || !lk_ws_nvis) return 0;
         const float wy = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; int d = wy > 0 ? -3 : wy < 0 ? 3 : 0; if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) d = -d;

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """MOD WORKSHOP in the game (docs/MOD_WORKSHOP_PLAN.md), drawn over the whole window like the area map (patch_roommap.py), in the colours of
-the options menu / mock-ups v1 (user 2026-12-02).  v5: mouse (user 2026-12-02): click tabs / rows / search field / own text box / footer keys, double click = edit, wheel = scroll.
+the options menu / mock-ups v1 (user 2026-12-02).  v6: own pixel pointer (white arrow, dark edge, gold shade, page scale; the system pointer is off while the page is open; pad / keyboard hide it until the mouse moves).
+v5: mouse (user 2026-12-02): click tabs / rows / search field / own text box / footer keys, double click = edit, wheel = scroll.
 v4: search (R3 / F3 / Ctrl+F; key, current, own and original text), F2 = filter, F4 = language; opened by Options > Mods (tools/patch_modwsmenu.py).
 v3: A / Enter edits the own text of a Texts row (keyboard: SDL text input, Shift+Enter new line, Ctrl+V / C / Z, Esc cancels; Y / Del = own text off), saved at once into <mods>/lang/<code>.json (the first old file kept as .before-workshop); active after the next start (Apply comes later).
 v2: the workshop itself: tabs Music / Texts / Names / Mods (L1 / R1), the Texts page lists every
@@ -15,7 +16,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v5"
+VER = "LK_MODWS v6"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -86,23 +87,27 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
     if (!lk_rm_lastfb) return 1;
     lk_ws_open = 1; lk_ws_dirty = 1; printf("modws: open\n");
     if (s_audio_dev > 0 && !lk_mapmus_on()) { SDL_PauseAudioDevice(s_audio_dev, 1); SDL_ClearQueuedAudio(s_audio_dev); }   /* the music goes on (LK_MAPMUSIC), unless switched off */
+    const int sysptr = SDL_ShowCursor(SDL_QUERY); SDL_ShowCursor(SDL_DISABLE);   /* our pixel pointer instead of the system one */
+    { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
     lk_disp_present(lk_rm_lastfb);
     prev = lk_map_pad();
-    { const char *e = getenv("LANDSTALKER_WSCLICKS"); if (e && *e && s_window) { const char *q = e; int x, y, c, n;   /* test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps) */
+    { const char *e = getenv("LANDSTALKER_WSCLICKS"); if (e && *e && s_window) { const char *q = e; int x, y, c, n;   /* test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move) */
         while (sscanf(q, "%d,%d,%d%n", &x, &y, &c, &n) == 3) { SDL_Event me; memset(&me, 0, sizeof me);
             if (c > 0) { me.type = SDL_MOUSEBUTTONDOWN; me.button.windowID = SDL_GetWindowID(s_window); me.button.button = SDL_BUTTON_LEFT; me.button.state = SDL_PRESSED; me.button.clicks = (Uint8)c; me.button.x = x; me.button.y = y; }
+            else if (c < 0) { me.type = SDL_MOUSEMOTION; me.motion.windowID = SDL_GetWindowID(s_window); me.motion.x = x; me.motion.y = y; }
             else { me.type = SDL_MOUSEWHEEL; me.wheel.windowID = SDL_GetWindowID(s_window); me.wheel.y = y; me.wheel.preciseY = (float)y; }   /* (sdl2-compat on SteamOS rebuilds y from preciseY) */
             { int m = lk_ws_mouse(&me); printf("modws: test %s %d,%d -> %d\n", c > 0 ? "click" : "wheel", x, y, m); if (m < 0) { closing = 1; tclose = SDL_GetTicks(); } if (m > 0) { lk_ws_dirty = 1; lk_disp_present(lk_rm_lastfb); } } q += n;   /* straight to the handler (sdl2-compat drops a pushed wheel's y) */ if (*q == ';') q++; else break; } } }
     for (;;) {
         int redraw = 0, kdown = -1;
         while (SDL_PollEvent(&ev)) {
-            if (ev.type == SDL_QUIT) { if (lk_ws_editing) lk_ws_edit_end(1); lk_ws_open = 0; if (s_audio_dev > 0) SDL_PauseAudioDevice(s_audio_dev, 0); return 0; }   /* closing the window keeps a text being typed */
-            if (ev.type == SDL_MOUSEBUTTONDOWN || ev.type == SDL_MOUSEWHEEL) { int m = lk_ws_mouse(&ev); if (m < 0 && !closing) { closing = 1; tclose = SDL_GetTicks(); } else if (m > 0) redraw = 1; continue; }   /* the mouse works on every part of the page */
+            if (ev.type == SDL_QUIT) { if (lk_ws_editing) lk_ws_edit_end(1); SDL_ShowCursor(sysptr); lk_ws_open = 0; if (s_audio_dev > 0) SDL_PauseAudioDevice(s_audio_dev, 0); return 0; }   /* closing the window keeps a text being typed */
+            if (ev.type == SDL_MOUSEBUTTONDOWN || ev.type == SDL_MOUSEWHEEL || ev.type == SDL_MOUSEMOTION) { int m = lk_ws_mouse(&ev); if (m < 0 && !closing) { closing = 1; tclose = SDL_GetTicks(); } else if (m > 0) redraw = 1; continue; }   /* the mouse works on every part of the page */
             if (lk_ws_typing()) { redraw |= lk_ws_event(&ev); continue; }   /* typing: every key goes to the text, none to the page or the game */
             if (ev.type == SDL_KEYDOWN && !ev.key.repeat) kdown = ev.key.keysym.scancode;
             if (ev.type == SDL_WINDOWEVENT) redraw = 1;
         }
         uint32_t cur = lk_map_pad(), ed = cur & ~prev; prev = cur;
+        if ((ed || kdown >= 0) && lk_ws_mshow) { lk_ws_mshow = 0; redraw = 1; }   /* pad / keyboard: the pixel pointer hides until the mouse moves */
         if (!closing) { int r = lk_ws_input(ed, cur, kdown); if (r < 0) { closing = 1; tclose = SDL_GetTicks(); } else if (r) redraw = 1; }
         if (closing) { const Uint8 *ks = SDL_GetKeyboardState(NULL); int anyk = 0; for (int i = 4; i < SDL_NUM_SCANCODES && !anyk; i++) anyk = ks[i]; if ((!cur && !anyk) || SDL_GetTicks() - tclose > 1500) break; }   /* the game must not see the closing press */
         lk_mapmus_pump();   /* the music goes on (LK_MAPMUSIC v1) */
@@ -113,6 +118,7 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
         if (redraw) { lk_ws_dirty = 1; lk_disp_present(lk_rm_lastfb); } else SDL_Delay(10);
     }
     if (lk_ws_searching) lk_ws_search_on(0);
+    SDL_ShowCursor(sysptr);
     lk_ws_open = 0;
     if (s_audio_dev > 0) SDL_PauseAudioDevice(s_audio_dev, 0);
     s_frame_start = SDL_GetPerformanceCounter();
