@@ -76,14 +76,21 @@ static const char *lk_ws_orig(const lk_ws_row_t *r) {   /* the English original 
 /* ---------- page state ---------- */
 static int lk_ws_tab = 1, lk_ws_lang = -1, lk_ws_filter, lk_ws_sel, lk_ws_top;   /* tab 0 music, 1 texts, 2 names, 3 mods */
 static int *lk_ws_vis, lk_ws_nvis, lk_ws_vlang = -2, lk_ws_vfilter = -1;
+static char lk_ws_search[128], lk_ws_vsearch[128] = "\x01"; static int lk_ws_searching;   /* the search text (case-insensitive for A..Z) and whether it is being typed */
 static void lk_ws_pick_lang(void) {
     if (lk_ws_lang >= 0 && lk_ws_lang < lk_ws_nlang) return;
     const char *c = lk_ws_curcode(); lk_ws_lang = 0;
     for (int i = 0; i < lk_ws_nlang; i++) if (!strcmp(lk_ws_langs[i].code, c)) lk_ws_lang = i;   /* the game's language; English -> the first one */
 }
+static int lk_ws_has(const char *hay, const char *nd) {   /* substring, A..Z case-insensitive */
+    if (!*nd) return 1;
+    for (; *hay; hay++) { const char *a = hay, *b = nd; while (*a && *b) { char x = *a, y = *b; if (x >= 'A' && x <= 'Z') x += 32; if (y >= 'A' && y <= 'Z') y += 32; if (x != y) break; a++; b++; } if (!*b) return 1; }
+    return 0;
+}
+static const char *lk_ws_orig(const lk_ws_row_t *r);
 static void lk_ws_build_vis(void) {   /* the rows of the Texts page for this language and filter */
-    if (lk_ws_vlang == lk_ws_lang && lk_ws_vfilter == lk_ws_filter && lk_ws_vis) return;
-    free(lk_ws_vis); lk_ws_vis = NULL; lk_ws_nvis = 0; lk_ws_vlang = lk_ws_lang; lk_ws_vfilter = lk_ws_filter;
+    if (lk_ws_vlang == lk_ws_lang && lk_ws_vfilter == lk_ws_filter && lk_ws_vis && !strcmp(lk_ws_vsearch, lk_ws_search)) return;
+    free(lk_ws_vis); lk_ws_vis = NULL; lk_ws_nvis = 0; lk_ws_vlang = lk_ws_lang; lk_ws_vfilter = lk_ws_filter; snprintf(lk_ws_vsearch, sizeof lk_ws_vsearch, "%s", lk_ws_search);
     if (lk_ws_lang < 0 || lk_ws_lang >= lk_ws_nlang) return;
     const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_lang];
     lk_ws_vis = (int *)malloc(sizeof(int) * (size_t)(g->r1 - g->r0 + 1)); if (!lk_ws_vis) return;
@@ -94,6 +101,7 @@ static void lk_ws_build_vis(void) {   /* the rows of the Texts page for this lan
             if (lk_ws_filter == 1 && !*r->mod) continue;
             if (lk_ws_filter == 2 && *r->cur) continue;
             if (lk_ws_filter == 3 && !r->refused) continue;
+            if (lk_ws_search[0] && !lk_ws_has(r->key, lk_ws_search) && !lk_ws_has(r->cur, lk_ws_search) && !lk_ws_has(r->mod, lk_ws_search) && !lk_ws_has(lk_ws_orig(r), lk_ws_search)) continue;
             lk_ws_vis[lk_ws_nvis++] = i; }
     if (lk_ws_sel >= lk_ws_nvis) lk_ws_sel = lk_ws_nvis ? lk_ws_nvis - 1 : 0;
     if (lk_ws_sel < 0) lk_ws_sel = 0;
@@ -199,7 +207,19 @@ static void lk_ws_insert(const char *t) {
     if (L + n >= (int)sizeof lk_ws_ebuf - 1) return;
     memmove(lk_ws_ebuf + lk_ws_ecur + n, lk_ws_ebuf + lk_ws_ecur, (size_t)(L - lk_ws_ecur + 1)); memcpy(lk_ws_ebuf + lk_ws_ecur, t, (size_t)n); lk_ws_ecur += n;
 }
-static int lk_ws_event(const SDL_Event *ev) {   /* keyboard while editing: 1 = draw again */
+static void lk_ws_search_on(int on) { lk_ws_searching = on; if (on) SDL_StartTextInput(); else SDL_StopTextInput(); }
+static int lk_ws_typing(void) { return lk_ws_editing || lk_ws_searching; }
+static int lk_ws_event(const SDL_Event *ev) {   /* keyboard while editing or searching: 1 = draw again */
+    if (lk_ws_searching) {
+        if (ev->type == SDL_TEXTINPUT) { size_t L = strlen(lk_ws_search), n = strlen(ev->text.text); if (L + n < sizeof lk_ws_search) { memcpy(lk_ws_search + L, ev->text.text, n + 1); lk_ws_sel = lk_ws_top = 0; } return 1; }
+        if (ev->type != SDL_KEYDOWN) return 0;
+        const SDL_Keycode k = ev->key.keysym.sym;
+        if (k == SDLK_BACKSPACE) { int L = (int)strlen(lk_ws_search); if (L) { lk_ws_search[lk_ws_prevcp(lk_ws_search, L)] = 0; lk_ws_sel = lk_ws_top = 0; } return 1; }
+        if (k == SDLK_RETURN || k == SDLK_KP_ENTER || k == SDLK_DOWN) { lk_ws_search_on(0); return 1; }   /* done: the list keeps the search */
+        if (k == SDLK_ESCAPE) { lk_ws_search[0] = 0; lk_ws_sel = lk_ws_top = 0; lk_ws_search_on(0); return 1; }   /* Esc: search off */
+        if ((ev->key.keysym.mod & KMOD_CTRL) && k == SDLK_v) { char *c = SDL_GetClipboardText(); if (c) { size_t L = strlen(lk_ws_search); snprintf(lk_ws_search + L, sizeof lk_ws_search - L, "%s", c); SDL_free(c); } return 1; }
+        return 0;
+    }
     if (!lk_ws_editing) return 0;
     if (ev->type == SDL_TEXTINPUT) { if (!strchr(ev->text.text, '{') && !strchr(ev->text.text, '}')) lk_ws_insert(ev->text.text); return 1; }   /* braces only come with the original's codes */
     if (ev->type != SDL_KEYDOWN) return 0;
@@ -308,15 +328,17 @@ static void lk_ws_tabbar(void) {
 static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys = pairs (cap, word), NULL ends */
     const int LW = lk_ws_LW, LH = lk_ws_LH; ws_box(6, LH - 24, LW - 7, LH - 5, WS_PUR);
     int x = 12; for (int i = 0; keys[i]; i += 2) { x = ws_key(x, LH - 18, keys[i]) + 3; x = ws_text(x, LH - 18, lk_ws_tr(keys[i + 1]), WS_WHITE, 0) + 12; }
-    if (right) { const char *r = lk_ws_tr(right); ws_text(LW - 12 - ws_tw(r), LH - 18, r, WS_GREY, 0); }
+    if (right) { const char *r = lk_ws_tr(right); int rx = LW - 12 - ws_tw(r); if (rx > x) ws_text(rx, LH - 18, r, WS_GREY, 0); }   /* only when there is room */
 }
 static void lk_ws_page_texts(void) {
     const int LW = lk_ws_LW, LH = lk_ws_LH, y0 = 30, y1 = LH - 29, xl1 = LW * 42 / 100;
     lk_ws_pick_lang(); lk_ws_build_vis();
     /* left: search, language + filter, the list */
     ws_box(6, y0, xl1, y1, WS_PUR);
-    { int x = ws_text(13, y0 + 7, lk_ws_tr("Search"), WS_WHITE, 0) + 6; ws_rect(x, y0 + 5, xl1 - 8 - x, 13, WS_DARK); }
-    { char t[160]; snprintf(t, sizeof t, "%s: %s   %s: %s", lk_ws_tr("Language"), lk_ws_nlang ? lk_ws_langs[lk_ws_lang].name : "-", lk_ws_tr("Filter"), lk_ws_tr(lk_ws_filters[lk_ws_filter])); ws_text(13, y0 + 23, t, WS_GREY, xl1 - 20); }
+    { int x = ws_text(13, y0 + 7, lk_ws_tr("Search"), WS_WHITE, 0) + 6; ws_rect(x, y0 + 4, xl1 - 8 - x, 14, lk_ws_searching ? WS_GOLD : WS_DARK); ws_rect(x + 1, y0 + 5, xl1 - 10 - x, 12, WS_DARK);
+      int ex = ws_text(x + 3, y0 + 7, lk_ws_search, WS_WHITE, xl1 - 16 - x); if (lk_ws_searching) ws_rect(ex, y0 + 6, 1, 10, WS_GOLD);
+      else if (!lk_ws_search[0]) ws_text(x + 3, y0 + 7, "R3 / Ctrl+F", WS_DIMG, 0); }
+    { char t[160]; snprintf(t, sizeof t, "%s: %s   %s: %s   (%d)", lk_ws_tr("Language"), lk_ws_nlang ? lk_ws_langs[lk_ws_lang].name : "-", lk_ws_tr("Filter"), lk_ws_tr(lk_ws_filters[lk_ws_filter]), lk_ws_nvis); ws_text(13, y0 + 23, t, WS_GREY, xl1 - 20); }
     const int ly = y0 + 41, rows = (y1 - 4 - ly) / 14;
     if (lk_ws_sel < lk_ws_top) lk_ws_top = lk_ws_sel;
     if (lk_ws_sel >= lk_ws_top + rows) lk_ws_top = lk_ws_sel - rows + 1;
@@ -348,9 +370,10 @@ static void lk_ws_page_texts(void) {
     }
     { int nm = 0, nr = 0; if (lk_ws_nlang) for (int i = lk_ws_langs[lk_ws_lang].r0; i < lk_ws_langs[lk_ws_lang].r1; i++) { nm += *lk_ws_rows[i].mod != 0; nr += lk_ws_rows[i].refused; }
       char t[120]; snprintf(t, sizeof t, "%d %s, %d %s", nm, lk_ws_tr("texts changed"), nr, lk_ws_tr("problems")); ws_text(xr0 + 8, y1 - 18, t, nr ? WS_RED : WS_GREEN, tw); }
-    static const char *const keys[] = { "A", "Edit", "Y", "Reset", "X", "Filter", "SELECT", "Language", "B", "Back", NULL };
+    static const char *const keys[] = { "A", "Edit", "Y", "Reset", "X", "Filter", "SELECT", "Language", "R3", "Search", "B", "Back", NULL };
     static const char *const ekeys[] = { "Enter", "Done", "Shift+Enter", "New line", "Esc", "Cancel", "Ctrl+Z", "Undo", NULL };
-    if (lk_ws_editing) lk_ws_footer(ekeys, NULL); else lk_ws_footer(keys, "Active after the next start");
+    static const char *const skeys[] = { "Enter", "Done", "Esc", "Search off", NULL };
+    if (lk_ws_editing) lk_ws_footer(ekeys, NULL); else if (lk_ws_searching) lk_ws_footer(skeys, NULL); else lk_ws_footer(keys, "Active after the next start");
 }
 static void lk_ws_page_later(void) {
     const int LW = lk_ws_LW, LH = lk_ws_LH; ws_box(6, 30, LW - 7, LH - 29, WS_PUR);
@@ -374,6 +397,7 @@ static void lk_ws_render(int W, int H) {
 static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of the page's loop: 1 = draw again, -1 = close */
     int rd = 0; const int pg = (lk_ws_LH - 29 - 71) / 14;
 #define WSB(b) (ed & (1u << SDL_CONTROLLER_BUTTON_##b))
+    if (lk_ws_searching) { if (WSB(B)) { lk_ws_search[0] = 0; lk_ws_search_on(0); return 1; } if (WSB(A)) { lk_ws_search_on(0); return 1; } return 0; }   /* searching: A = done, B = search off */
     if (lk_ws_editing) { if (WSB(B)) { lk_ws_edit_end(0); return 1; } if (WSB(A)) { lk_ws_edit_end(1); return 1; } return 0; }   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
     if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_F8) return -1;
     if (lk_ws_tab == 1 && (WSB(A) || kdown == SDL_SCANCODE_RETURN)) { lk_ws_edit_begin(); return 1; }
@@ -381,8 +405,9 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     if (WSB(RIGHTSHOULDER) || kdown == SDL_SCANCODE_PAGEDOWN || kdown == SDL_SCANCODE_TAB) { lk_ws_tab = (lk_ws_tab + 1) & 3; rd = 1; }
     if (WSB(LEFTSHOULDER) || kdown == SDL_SCANCODE_PAGEUP) { lk_ws_tab = (lk_ws_tab + 3) & 3; rd = 1; }
     if (lk_ws_tab == 1) {
-        if (WSB(X) || kdown == SDL_SCANCODE_F) { lk_ws_filter = (lk_ws_filter + 1) & 3; lk_ws_sel = lk_ws_top = 0; rd = 1; }
-        if (WSB(BACK) || kdown == SDL_SCANCODE_L) { if (lk_ws_nlang) { lk_ws_lang = (lk_ws_lang + 1) % lk_ws_nlang; lk_ws_sel = lk_ws_top = 0; } rd = 1; }
+        if (WSB(RIGHTSTICK) || kdown == SDL_SCANCODE_F3 || (kdown == SDL_SCANCODE_F && (SDL_GetModState() & KMOD_CTRL))) { lk_ws_search_on(1); return 1; }   /* search: R3 / F3 / Ctrl+F */
+        if (WSB(X) || kdown == SDL_SCANCODE_F2) { lk_ws_filter = (lk_ws_filter + 1) & 3; lk_ws_sel = lk_ws_top = 0; rd = 1; }
+        if (WSB(BACK) || kdown == SDL_SCANCODE_F4) { if (lk_ws_nlang) { lk_ws_lang = (lk_ws_lang + 1) % lk_ws_nlang; lk_ws_sel = lk_ws_top = 0; } rd = 1; }
         /* up / down (held: repeats after 300 ms, then every 50 ms); left / right = a page */
         static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);
         int U = (cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP], D = (cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN];

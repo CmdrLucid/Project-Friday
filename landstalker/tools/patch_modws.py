@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """MOD WORKSHOP in the game (docs/MOD_WORKSHOP_PLAN.md), drawn over the whole window like the area map (patch_roommap.py), in the colours of
-the options menu / mock-ups v1 (user 2026-12-02).  v3: A / Enter edits the own text of a Texts row (keyboard: SDL text input, Shift+Enter new line, Ctrl+V / C / Z, Esc cancels; Y / Del = own text off), saved at once into <mods>/lang/<code>.json (the first old file kept as .before-workshop); active after the next start (Apply comes later).
+the options menu / mock-ups v1 (user 2026-12-02).  v4: search (R3 / F3 / Ctrl+F; key, current, own and original text), F2 = filter, F4 = language; opened by Options > Mods (tools/patch_modwsmenu.py).
+v3: A / Enter edits the own text of a Texts row (keyboard: SDL text input, Shift+Enter new line, Ctrl+V / C / Z, Esc cancels; Y / Del = own text off), saved at once into <mods>/lang/<code>.json (the first old file kept as .before-workshop); active after the next start (Apply comes later).
 v2: the workshop itself: tabs Music / Texts / Names / Mods (L1 / R1), the Texts page lists every
 moddable text of a language (Original from the player's ROM, current translation, the player's mod text; X = filter, Select = language, D-pad =
 move, left / right = a page); the other pages and editing come next.  v1 (step 2) was a fonts test page; the user chose Galmuri 11 for all languages.
@@ -13,7 +14,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v3"
+VER = "LK_MODWS v4"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -90,7 +91,7 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
         int redraw = 0, kdown = -1;
         while (SDL_PollEvent(&ev)) {
             if (ev.type == SDL_QUIT) { if (lk_ws_editing) lk_ws_edit_end(1); lk_ws_open = 0; if (s_audio_dev > 0) SDL_PauseAudioDevice(s_audio_dev, 0); return 0; }   /* closing the window keeps a text being typed */
-            if (lk_ws_editing) { redraw |= lk_ws_event(&ev); continue; }   /* typing: every key goes to the text, none to the page or the game */
+            if (lk_ws_typing()) { redraw |= lk_ws_event(&ev); continue; }   /* typing: every key goes to the text, none to the page or the game */
             if (ev.type == SDL_KEYDOWN && !ev.key.repeat) kdown = ev.key.keysym.scancode;
             if (ev.type == SDL_WINDOWEVENT) redraw = 1;
         }
@@ -100,6 +101,7 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
         lk_mapmus_pump();   /* the music goes on (LK_MAPMUSIC v1) */
         if (redraw) { lk_ws_dirty = 1; lk_disp_present(lk_rm_lastfb); } else SDL_Delay(10);
     }
+    if (lk_ws_searching) lk_ws_search_on(0);
     lk_ws_open = 0;
     if (s_audio_dev > 0) SDL_PauseAudioDevice(s_audio_dev, 0);
     s_frame_start = SDL_GetPerformanceCounter();
@@ -114,6 +116,7 @@ static void lk_ws_shot(long frame) {   /* test aid LANDSTALKER_WSSHOT (like LAND
     { const char *e = getenv("LANDSTALKER_WSSHOT_TAB"); if (e && *e) lk_ws_tab = atoi(e) & 3; }   /* test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_FILTER"); if (e && *e) lk_ws_filter = atoi(e) & 3; }   /* test aid: filter of the Texts page (0 all, 1 changed, 2 not translated, 3 refused) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_LANG"); if (e && *e) for (int i = 0; i < lk_ws_nlang; i++) if (!strcmp(lk_ws_langs[i].code, e)) lk_ws_lang = i; }   /* test aid: language code of the Texts page */
+    { const char *e = getenv("LANDSTALKER_WSSHOT_SEARCH"); if (e) snprintf(lk_ws_search, sizeof lk_ws_search, "%s", e); }   /* test aid: search text of the Texts page */
     { const char *e = getenv("LANDSTALKER_WSSHOT_SEL"); lk_ws_pick_lang(); lk_ws_build_vis(); if (e && *e) { lk_ws_sel = atoi(e); if (lk_ws_sel >= lk_ws_nvis) lk_ws_sel = lk_ws_nvis - 1; if (lk_ws_sel < 0) lk_ws_sel = 0; } }   /* test aid: selected row of the Texts page */
     { const char *e = getenv("LANDSTALKER_WSSHOT_TYPE"); if (e && *e) { lk_ws_edit_begin(); snprintf(lk_ws_ebuf, sizeof lk_ws_ebuf, "%s", e); lk_ws_ecur = (int)strlen(lk_ws_ebuf);   /* test aid: type this as the own text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) */
         const char *k = getenv("LANDSTALKER_WSSHOT_EDIT"); if (!(k && *k == '1')) lk_ws_edit_end(1); } }
