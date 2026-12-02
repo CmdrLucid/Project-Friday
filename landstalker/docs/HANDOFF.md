@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 58-63
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1014-1025
 - 1. Where we are: lines 1026-1224
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1225-1608
-- 3. How the user works (important): lines 1609-1624
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1625-1649
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1650-1658
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1659-1664
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1665-1713
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1714-1723
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1724-1725
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1726-1728
-- NEXT STEPS, newest first: -343 1226, -342 1227, -341 1228, -340 1229, -339 1230, -338 1231, -337 1232, -336 1233, -335 1234, -334 1235
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1225-1609
+- 3. How the user works (important): lines 1610-1625
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1626-1650
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1651-1659
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1660-1665
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1666-1714
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1715-1724
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1725-1726
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1727-1729
+- NEXT STEPS, newest first: -344 1226, -343 1227, -342 1228, -341 1229, -340 1230, -339 1231, -338 1232, -337 1233, -336 1234, -335 1235
 - Newest entries:
   - 0a589 line 195: 2026-12-02 (Deck, Opus 5.5, no agents; headless + calculations, NOT played): MUSIC GOES ON WHILE THE MAP IS...
   - 0a588 line 197: 2026-12-02 (Deck, Opus 5.5, no agents; GPU hidden window + calculations, NOT played): USER RECORDING rec_20...
@@ -1223,6 +1223,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-344. **NEXT (2026-12-02, new session): USER CONFIRMED by playing: all recently changed light spots are fine ('die zuletzt gespielten oder geaenderten Licht-Dinger sind alle in Ordnung': 635 tower bank, 630..632 moat / drawbridge, 556 bush legs with line 16, 560 chimney, plus -337 (a)). Scratch of -343 (c) and lktest/rec2043, watergeo/r2043_* / bank_*, build/lk_2043* deleted. OPEN: (b) of -343 = survey of story variants with the same map + picture but different light data.**
 -343. **NEXT (2026-12-02 session end): (a) THE USER PLAYS the light changes of this session: 635 bank east of the round tower (afternoon), the Mercator moat / drawbridge (630 / 631 / 632), 556 Nigel beside the bushes (legs in shade, head lit; line height 16 right?), 560 sword at the stone chimney; plus the older open play tests (-337 (a)). (b) Then the survey: rooms whose story variants (*_VARIANT_n) have the same map + picture but different light data (0a587 lesson). (c) Clean up after the play test: lktest/turm635, moat630, rec0521, mapmusic; build/lk_alt635 lk_neu635 lk_alt630 lk_neu630 lk_alt0521 lk_neu0521 lk_alt_mm lk_neu_mm. Map music: DONE, user 'map passt'. No release planned.**
 -342. **NEXT (2026-12-02, HANDOFF 0a589): user opens the map in the game: does the music go on cleanly (no crackle while scrolling / zooming, no jump on closing)? If it crackles while the map draws new parts: raise the queue target (lk_mapmus_pump, 6 frames). Then -341 / -340. Clean up lktest/mapmusic and build/lk_*_mm after the test.**
 -341. **NEXT (2026-12-02, HANDOFF 0a588): user plays 556 (Nigel beside the bushes in the afternoon: legs in shade, head lit?) and 560 (sword at the stone chimney: no band, no round shadow?); is 16 (legs) right or should the line sit higher / lower (LANDSTALKER_LT_BUSHLEGH)? Then -340 (635 / 630..632 play test, variant survey). Clean up lktest/rec0521 + build/lk_*0521 after the play test.**
