@@ -59,6 +59,12 @@ def sync(rom, src, outdir):
         for f in sorted(os.listdir(ml)):
             code = f[:-5] if f.endswith(".json") and not f.endswith(".report.json") else ""
             out = os.path.join(outdir, code + ".bin")
+            if code == "ja":   # Japanese is built from the player's Japanese ROM by tools/jplang.py (Mod Workshop 2026-12-02)
+                mk = os.path.join(outdir, "ja.modded")
+                try: built = open(mk, encoding="utf-8").read().split("\n")[1].strip()
+                except (OSError, IndexError): built = None
+                if built != mod_hash("ja"): todo.append("ja")
+                continue
             if not code or not os.path.isfile(os.path.join(src, f)):
                 if not f.endswith(".report.json") and not f.endswith(".tmp"): print("modlayer: %s in %s is not a mod file of a language (ignored; the file must be named <language>.json, e.g. ru.json)" % (f, ml))
                 continue
@@ -70,7 +76,8 @@ def sync(rom, src, outdir):
         for f in sorted(os.listdir(outdir)):
             if f.endswith(".modded") and not os.path.isfile(os.path.join(ml, f[:-7] + ".json")) and f[:-7] not in todo: todo.append(f[:-7])
     for code in todo:
-        r = subprocess.run([sys.executable, os.path.join(here, "langbuild.py"), rom, src, outdir, "--only", code], capture_output=True, text=True, timeout=300)
+        cmd = [sys.executable, os.path.join(here, "jplang.py"), rom, outdir] if code == "ja" else [sys.executable, os.path.join(here, "langbuild.py"), rom, src, outdir, "--only", code]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
         print("modlayer: rebuilt %s (exit %d)" % (code, r.returncode)); sys.stdout.write(r.stdout[-2000:])
     r = subprocess.run([sys.executable, os.path.join(here, "modpage.py"), rom, src, mods_dir()], capture_output=True, text=True, timeout=120)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])

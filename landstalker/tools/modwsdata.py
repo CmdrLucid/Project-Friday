@@ -31,7 +31,8 @@ def ui_words():
 
 def write(rom, src, outdir, mods):
     import modpage
-    stamp = modpage.inputs(src, mods, rom) + "|me:%d" % int(os.path.getmtime(os.path.abspath(__file__))) + "|ui:%d" % int(os.path.getmtime(os.path.join(HERE, "modws", "ui.json")) if os.path.isfile(os.path.join(HERE, "modws", "ui.json")) else 0)
+    jr = [os.path.join(os.path.dirname(os.path.abspath(rom)), f) for f in sorted(os.listdir(os.path.dirname(os.path.abspath(rom)))) if f.lower().endswith((".md", ".bin", ".gen"))] if os.path.isdir(os.path.dirname(os.path.abspath(rom))) else []
+    stamp = modpage.inputs(src, mods, rom) + "|roms:%d" % sum(int(os.path.getmtime(f)) for f in jr) + "|me:%d" % int(os.path.getmtime(os.path.abspath(__file__))) + "|ui:%d" % int(os.path.getmtime(os.path.join(HERE, "modws", "ui.json")) if os.path.isfile(os.path.join(HERE, "modws", "ui.json")) else 0)
     out = os.path.join(outdir, "modws.dat")
     try:
         with open(out, encoding="utf-8") as f:
@@ -54,6 +55,19 @@ def write(rom, src, outdir, mods):
             m = (mod.get(blk) or {}).get(key, "") if isinstance(mod.get(blk), dict) else ""
             L.append("R\t%s\t%s\t%s\t%s" % (esc(blk), esc(key), esc(cur), esc(m if isinstance(m, str) else "")))
         for r in lg.get("refused") or []:
+            if isinstance(r, dict) and r.get("key"): L.append("X\t%s\t%s\t%s" % (esc(r.get("block", "")), esc(r["key"]), esc(r.get("why", ""))))
+    try:   # Japanese (2026-12-02): the texts of the player's Japanese ROM (tools/jplang.py), dialogue only; own texts in the same form ('|' line, '#' page)
+        import jplang, modlayer
+        jt = jplang.current_texts(rom)
+    except Exception as e: print("modwsdata: Japanese not available (%s)" % e); jt = {}
+    if jt:
+        jm = modlayer.load_lang_mod("ja"); jst = jm.get("strings") if isinstance(jm.get("strings"), dict) else {}
+        L.append("L\tja\t日本語\t0")
+        for k in sorted(jt): L.append("R\tstrings\t%s\t%s\t%s" % (esc(k), esc(jt[k]), esc(jst.get(k, "") if isinstance(jst.get(k, ""), str) else "")))
+        rp = os.path.join(mods, "lang", "ja.report.json")
+        try: rep = json.load(open(rp, encoding="utf-8")).get("refused", []) if os.path.isfile(rp) else []
+        except (OSError, ValueError): rep = []
+        for r in rep:
             if isinstance(r, dict) and r.get("key"): L.append("X\t%s\t%s\t%s" % (esc(r.get("block", "")), esc(r["key"]), esc(r.get("why", ""))))
     os.makedirs(outdir, exist_ok=True)
     tmp = out + ".tmp"

@@ -185,7 +185,7 @@ static void lk_ws_replace_all(char *buf, int cap, const char *a, const char *b) 
     for (const char *p = buf; *p && o < (int)sizeof tmp - 1; ) { if (!strncmp(p, a, (size_t)la)) { if (o + lb >= (int)sizeof tmp - 1) break; memcpy(tmp + o, b, (size_t)lb); o += lb; p += la; } else tmp[o++] = *p++; }
     tmp[o] = 0; snprintf(buf, (size_t)cap, "%s", tmp);
 }
-static const char *lk_ws_nl_code(const lk_ws_row_t *r) { return !strcmp(r->blk, "strings") ? "{SoftNewLine}" : !strcmp(r->blk, "friday") ? "|" : NULL; }   /* what a typed line break becomes in the file */
+static const char *lk_ws_nl_code(const lk_ws_row_t *r) { return !strcmp(lk_ws_langs[r->lang].code, "ja") || !strcmp(r->blk, "friday") ? "|" : !strcmp(r->blk, "strings") ? "{SoftNewLine}" : NULL; }   /* Japanese: '|' line, '#' page (tools/jplang.py) */   /* what a typed line break becomes in the file */
 static void lk_ws_edit_begin(void) {
     lk_ws_row_t *r = lk_ws_selrow(); if (!r) return;
     snprintf(lk_ws_ebuf, sizeof lk_ws_ebuf, "%s", *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r));
@@ -198,7 +198,12 @@ static int lk_ws_edit_end(int keep) {   /* 0 = stays open (a check failed, the m
     if (keep && r && strcmp(lk_ws_ebuf, lk_ws_eorig)) {
         char out[2048], a[600], b[600]; snprintf(out, sizeof out, "%s", lk_ws_ebuf);
         if (lk_ws_nl_code(r)) lk_ws_replace_all(out, sizeof out, "\n", lk_ws_nl_code(r)); else if (strchr(out, '\n')) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("No line breaks here.")); lk_ws_msgcol = WS_RED; return 0; }
-        if (!strcmp(r->blk, "strings")) { lk_ws_codes(lk_ws_orig(r), a, sizeof a); lk_ws_codes(out, b, sizeof b);
+        if (!strcmp(lk_ws_langs[r->lang].code, "ja")) {   /* Japanese (tools/jplang.py): only {Item} / {Number} must be as often as in the English text */
+            int ok = 1; static const char *const need[2] = { "{Item}", "{Number}" };
+            for (int q = 0; q < 2; q++) { int ce = 0, cm = 0; for (const char *x = lk_ws_orig(r); (x = strstr(x, need[q])) != NULL; x++) ce++; for (const char *x = out; (x = strstr(x, need[q])) != NULL; x++) cm++; ok &= ce == cm; }
+            if (!ok) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("The codes in brackets must stay as in the original.")); lk_ws_msgcol = WS_RED; return 0; }
+        }
+        else if (!strcmp(r->blk, "strings")) { lk_ws_codes(lk_ws_orig(r), a, sizeof a); lk_ws_codes(out, b, sizeof b);
             if (strcmp(a, b)) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("The codes in brackets must stay as in the original.")); lk_ws_msgcol = WS_RED; return 0; } }
         if (!strcmp(r->blk, "charnames") && (strchr(out, '{') || strchr(out, '|'))) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("A name takes no codes.")); lk_ws_msgcol = WS_RED; return 0; }
         SDL_StopTextInput(); lk_ws_editing = 0;
@@ -267,7 +272,11 @@ static int SDLCALL lk_ws_apply_thread(void *u) {
     (void)u; lk_ws_apstatus = -1;
 #ifndef _WIN32
     char lb[1100], log[1200], menv[1100]; snprintf(lb, sizeof lb, "%s/langbuild.py", lk_ws_tools); snprintf(log, sizeof log, "%s/log.txt", lk_ws_aptmp); snprintf(menv, sizeof menv, "LANDSTALKER_MODS=%s", lk_ws_modsdir);
-    char *argv[] = { (char *)lk_ws_py, lb, (char *)lk_ws_rom, (char *)lk_ws_src, lk_ws_aptmp, (char *)"--only", (char *)lk_ws_langs[lk_ws_aplang].code, NULL };
+    const int ja = !strcmp(lk_ws_langs[lk_ws_aplang].code, "ja");   /* Japanese: tools/jplang.py (from the player's Japanese ROM) */
+    if (ja) snprintf(lb, sizeof lb, "%s/jplang.py", lk_ws_tools);
+    char *argv_l[] = { (char *)lk_ws_py, lb, (char *)lk_ws_rom, (char *)lk_ws_src, lk_ws_aptmp, (char *)"--only", (char *)lk_ws_langs[lk_ws_aplang].code, NULL };
+    char *argv_j[] = { (char *)lk_ws_py, lb, (char *)lk_ws_rom, lk_ws_aptmp, NULL };
+    char **argv = ja ? argv_j : argv_l;
     int ne = 0; while (environ[ne]) ne++;
     char **envp = (char **)calloc((size_t)ne + 2, sizeof *envp); int k = 0;
     if (envp) { for (int i = 0; i < ne; i++) if (strncmp(environ[i], "LANDSTALKER_MODS=", 17)) envp[k++] = environ[i]; envp[k++] = menv; envp[k] = NULL;
@@ -391,7 +400,7 @@ static void ws_clean(const char *s, char *d, int n) {   /* a text for the list: 
             if (!strncmp(k, "Wait", 4) || !strncmp(k, "Continue", 8) || !strcmp(k, "Speaker") || !strncmp(k, "Ctl", 3) || !strncmp(k, "Pause", 5) || !strcmp(k, "BreakPoint") || !strcmp(k, "Hyphen")) continue;
             if (k[0] == '=') { int L2 = (int)strlen(k + 1); if (o + L2 < n - 8) { memcpy(d + o, k + 1, (size_t)L2); if (d[o] >= 'a' && d[o] <= 'z') d[o] -= 32; o += L2; } continue; }
             int L2 = (int)strlen(k); if (o + L2 + 2 < n - 8) { d[o++] = '('; memcpy(d + o, k, (size_t)L2); o += L2; d[o++] = ')'; } continue; }
-        if (*s == '\n') { if (o && d[o - 1] != ' ') d[o++] = ' '; s++; continue; }
+        if (*s == '\n' || *s == '|' || *s == '#') { if (o && d[o - 1] != ' ') d[o++] = ' '; s++; continue; }   /* (Japanese lines / pages, Friday's lines) */
         d[o++] = *s++;
     }
     d[o] = 0;

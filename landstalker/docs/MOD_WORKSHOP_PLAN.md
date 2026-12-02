@@ -143,3 +143,9 @@ Each step needs the user's OK. Every step is switched off until it is finished, 
 fixed: Overworld = Extérieur / Exterior / Esterno / Мир / Світ (was the same word as Map), fr Song = Chanson, the ru / uk loudness hint, it Undo = Disfa). Picture check of the Music page, the Texts
 page and editing in all 9 languages (headless, 1280 x 800): every letter present (Galmuri), all footers fit, nothing overlaps. English (and English JP) use the keys themselves.
 Known: the Texts page lists no Japanese (modws.dat has no ja rows: Japanese comes from jplang.py); its language line shows the language files' ASCII names (Francais, Russkiy).
+
+**Japanese texts in the workshop (2026-12-02, user "können wir die japanischen noch ergänzen?"):** tools/jplang.py: base_pieces (the old piece building), tokens_text (readable form: '|' line,
+'#' page, {Code}, voiced kana composed), current_texts (for modws.dat: language 'ja' with 2124 dialogue texts), apply_mod (<mods>/lang/ja.json 'strings' replace the pieces; refused: a letter the
+Japanese ROM font has not (233 letters: kana, the kanji the original uses, digits, NO Latin letters), {Item} / {Number} counts differ from the English, other blocks), report + ja.modded like
+langbuild. modlayer sync rebuilds ja through jplang.py when ja.json changed; the workshop's Apply runs jplang.py for ja; editing: '|' = line (Shift+Enter), only {Item} / {Number} checked.
+TESTS: ja.bin without a mod byte identical; window test in Japanese: Options > Mods > own text for 0012 applied (2.6 s, 0 refused), a text with an emoji refused with its reason.
