@@ -4,8 +4,8 @@ Opened only by the test switch LANDSTALKER_WSTEST=1 + key F8 (not in the menu ye
 Drawn like the area map (patch_roommap.py) but in the colours of the options menu / mock-ups v1 (purple, white frame; user 2026-12-02): over the paused game, at the size of the window, drawn again only when something changes.
 The game music goes on while the page is open, as on the map (user 2026-12-02; patch_mapmusic.py lk_mapmus_pump, LANDSTALKER_MAPMUSIC=0 = silent).
 Shows: one of our own English Friday hints in the game's dialogue font (read from the player's ROM while the game runs, MainFontPtr $022E84), and
-our own texts (Friday hints, lang/*.json translations) in English, German, Russian, Korean and Japanese in Galmuri 11; Japanese also in DotGothic16.
-Fonts: tables of tools/wsfont.py (ws_galmuri11.dat, ws_dotgothic16.dat) in <exe dir>/lang, or LANDSTALKER_WSFONTDIR.  Measures the drawing time
+our own texts (Friday hints, lang/*.json translations) in English, German, Russian, Korean and Japanese in Galmuri 11; (DotGothic16 dropped 2026-12-02: the user found Galmuri better for Japanese).
+Font: lang/ws_galmuri11.dat (tools/wsfont.py) from <exe dir>/lang or <exe dir>/../lang, or LANDSTALKER_WSFONTDIR.  Measures the drawing time
 (on the page + stdout 'modws: ...').  Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE, LANDSTALKER_WSSHOT_PAGE 0 / 1)
 like LANDSTALKER_MAPSHOT.  Picture only: the game state is untouched (closed = bit exact by construction).
 Needs patch_mapmusic.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
@@ -34,13 +34,12 @@ for code in ("de", "ru", "ko"):
     st = json.load(open(os.path.join(LANG, code + ".json"), encoding="utf-8"))["strings"]
     SAMPLES.append((code.upper(), 0, clean(H[code][0]) + " " + clean(st["0100"]["t"])))
 SAMPLES.append(("JA", 0, " ".join(clean(x) for x in H["ja"])))
-SAMPLES.append(("JA", 1, " ".join(clean(x) for x in H["ja"])))     # font 1 = DotGothic16
 tab = ",\n".join('    { "%s", %d, %s }' % (c, f, cstr(t)) for c, f, t in SAMPLES)
 
 module = r'''
 /* ---- ''' + VER + r''' (tools/patch_modws.py): Mod Workshop step 2, a page that only shows texts (fonts test) ---- */
 typedef struct { uint8_t *d; int H, B; uint32_t n; long sz; } lk_wsf_t;
-static lk_wsf_t lk_ws_f[2];   /* 0 = Galmuri 11, 1 = DotGothic16 (tools/wsfont.py tables) */
+static lk_wsf_t lk_ws_f[1];   /* Galmuri 11 (tools/wsfont.py table lang/ws_galmuri11.dat); DotGothic16 dropped (user 2026-12-02: Galmuri is better for Japanese) */
 static int lk_ws_open, lk_ws_dirty, lk_ws_page, lk_ws_bw, lk_ws_bh, lk_ws_tw, lk_ws_th; static uint32_t *lk_ws_buf; static SDL_Texture *lk_ws_tex; static double lk_ws_ms; static int lk_ws_cy = 1 << 30;   /* lowest drawn line + 1 (the text area ends above the footer) */
 static volatile int lk_ws_req;
 typedef struct { const char *lang; int font; const char *t; } lk_ws_sample_t;
@@ -49,10 +48,15 @@ static const lk_ws_sample_t lk_ws_smp[] = {   /* our own texts (Friday hints, th
 };
 static int lk_ws_test(void) { static int v = -1; if (v < 0) { const char *e = getenv("LANDSTALKER_WSTEST"); v = e && *e && *e != '0'; } return v; }   /* LK_MODWS v1: the Mod Workshop test page on F8 (step 2 of MOD_WORKSHOP_PLAN.md, nothing can be changed) */
 static void lk_ws_loadf(lk_wsf_t *f, const char *name) {
-    char dir[900], p[1000]; FILE *fp; long n;
+    char dir[900], p[1000]; FILE *fp = NULL; long n;
     if (f->d) return;
-    { const char *e = getenv("LANDSTALKER_WSFONTDIR"); if (e && *e) snprintf(dir, sizeof dir, "%s", e); else { char *b = SDL_GetBasePath(); snprintf(dir, sizeof dir, "%slang", b ? b : "./"); if (b) SDL_free(b); } }   /* test aid: folder of the ws_*.dat font tables (default <exe dir>/lang) */
-    snprintf(p, sizeof p, "%s/%s", dir, name); fp = fopen(p, "rb"); if (!fp) { printf("modws: %s missing\n", p); return; }
+    for (int k = 0; k < 3; k++) {
+        const char *e = getenv("LANDSTALKER_WSFONTDIR");   /* test aid: folder of the ws_*.dat font table (default <exe dir>/lang, then <exe dir>/../lang) */
+        if (k == 0) { if (!(e && *e)) continue; snprintf(dir, sizeof dir, "%s", e); }
+        else { char *b = SDL_GetBasePath(); snprintf(dir, sizeof dir, k == 1 ? "%slang" : "%s../lang", b ? b : "./"); if (b) SDL_free(b); }
+        snprintf(p, sizeof p, "%s/%s", dir, name); if ((fp = fopen(p, "rb")) != NULL) break;
+    }
+    if (!fp) { printf("modws: %s missing\n", name); return; }
     fseek(fp, 0, SEEK_END); n = ftell(fp); fseek(fp, 0, SEEK_SET);
     if (n > 12 && n < (16L << 20)) { f->d = (uint8_t *)malloc((size_t)n); if (f->d && fread(f->d, 1, (size_t)n, fp) != (size_t)n) { free(f->d); f->d = NULL; } }
     fclose(fp);
@@ -113,7 +117,7 @@ static int lk_ws_romtext(int x, int y, int w, const char *t, int sc, uint32_t c)
     return y + lh;
 }
 static void lk_ws_render(int W, int H) {
-    lk_ws_loadf(&lk_ws_f[0], "ws_galmuri11.dat"); lk_ws_loadf(&lk_ws_f[1], "ws_dotgothic16.dat");   /* once; not in the measured time */
+    lk_ws_loadf(&lk_ws_f[0], "ws_galmuri11.dat");   /* once; not in the measured time */
     const Uint64 t0 = SDL_GetPerformanceCounter();
     if (lk_ws_bw != W || lk_ws_bh != H) { free(lk_ws_buf); lk_ws_buf = (uint32_t *)malloc((size_t)W * H * 4); lk_ws_bw = lk_ws_buf ? W : 0; lk_ws_bh = lk_ws_buf ? H : 0; }
     if (!lk_ws_buf) return;
@@ -129,14 +133,14 @@ static void lk_ws_render(int W, int H) {
     const int fh = (g->H + 2) * (1 + (H >= 900)), fy = H - fh - m / 2; lk_ws_cy = fy - sc;   /* the samples end above the footer (cut there; later pages scroll) */
     for (int i = 0; i < (int)(sizeof lk_ws_smp / sizeof *lk_ws_smp) && y < lk_ws_cy; i++) {
         const lk_wsf_t *f = &lk_ws_f[lk_ws_smp[i].font]; char lb[80];
-        snprintf(lb, sizeof lb, "%s, %s, %dx:", lk_ws_smp[i].font ? "DotGothic16" : "Galmuri 11", lk_ws_smp[i].lang, sc); y = lk_ws_text(g, m, y, tw, lb, 1 + sc / 3, DIM);
+        snprintf(lb, sizeof lb, "%s, %s, %dx:", "Galmuri 11", lk_ws_smp[i].lang, sc); y = lk_ws_text(g, m, y, tw, lb, 1 + sc / 3, DIM);
         if (!f->d) { y = lk_ws_text(g, m, y, tw, "(font table missing)", sc, 0xFFE02828u); continue; }
         y = lk_ws_text(f, m, y, tw, lk_ws_smp[i].t, sc, TXT) + sc;
     }
     lk_ws_cy = 1 << 30;
     lk_ws_ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
-    { char ft[200]; snprintf(ft, sizeof ft, "drawn in %.1f ms   |   Galmuri %u letters %ld KB, DotGothic %u letters %ld KB   |   %d x %d   |   L1 / R1 = 2x / 3x, B = close",
-               lk_ws_ms, lk_ws_f[0].n, lk_ws_f[0].sz / 1024, lk_ws_f[1].n, lk_ws_f[1].sz / 1024, W, H);
+    { char ft[200]; snprintf(ft, sizeof ft, "drawn in %.1f ms   |   Galmuri %u letters %ld KB   |   %d x %d   |   L1 / R1 = 2x / 3x, B = close",
+               lk_ws_ms, lk_ws_f[0].n, lk_ws_f[0].sz / 1024, W, H);
       lk_ws_text(g, m, fy, tw, ft, 1 + (H >= 900), DIM); }
     printf("modws: page %dx drawn in %.2f ms (%d x %d)\n", sc, lk_ws_ms, W, H);
 }

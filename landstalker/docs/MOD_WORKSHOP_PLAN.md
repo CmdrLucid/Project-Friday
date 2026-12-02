@@ -22,6 +22,7 @@ One place in the game for all mods: music, texts, character names, switching mod
 | Songs | copied into the mod folder with any names, then **assigned to a piece in the workshop** |
 | Texts | active **without a restart** |
 | Mock-ups v1 | "Das sieht gut aus" |
+| Font for Japanese (and all languages the ROM lacks) | **Galmuri 11; DotGothic16 dropped** (user 2026-12-02 on the step 2 test page: "Galmuri ist besser"; letter size 2x / 3x readable: "Rest passt") |
 | HTML page | stays until the workshop can do everything and the user has tested it |
 | Godot / separate program | parked, see 10 |
 | No local server, nothing outside the Project-Friday folder | older rules, still valid |
@@ -109,7 +110,7 @@ on the Deck, while a GPU test ran: **German 1.0 s, Korean 1.9 s**; `de.bin` and 
 ## 8. Steps with tests
 Each step needs the user's OK. Every step is switched off until it is finished, and with it off the game must stay bit exact.
 - [x] **1. Mock-ups** as pictures (2026-12-01; user: "Das sieht gut aus", 2x).
-- [ ] **2. Page that only reads:** BUILT 2026-12-02, NOT yet looked at by the user: tools/patch_modws.py (LK_MODWS v1; LANDSTALKER_WSTEST=1 + F8; B / Esc / F8 closes, L1 / R1 = 2x / 3x; music goes on), font tables by tools/wsfont.py (Galmuri11.bdf v2.40.4 -> ws_galmuri11.dat, 20965 letters, 16 rows, 778 KB; DotGothic16.ttf -> ws_dotgothic16.dat, 8230 letters, 305 KB: its dots sit on a 61.8 unit grid, not em / 16; for now in ~/Project-Friday-Test/lktest/ws, LANDSTALKER_WSFONTDIR; not in git / packages yet). Measured headless 1280 x 800: page drawn in 2.1 ms (2x) / 2.6 ms (3x), fonts loaded once; Off: RAM of a 3000 frame replay identical. Open: the user's look at 2x / 3x, Japanese Galmuri vs DotGothic, window sizes, Steam Deck screen. Original goal text:  full window, real texts. Galmuri 11 in German, Russian, Korean and Japanese at 2x and 3x beside the game font (Japanese also with DotGothic16), on the Deck. Measure: drawing
+- [ ] **2. Page that only reads:** BUILT 2026-12-02, NOT yet looked at by the user: tools/patch_modws.py (LK_MODWS v1; LANDSTALKER_WSTEST=1 + F8; B / Esc / F8 closes, L1 / R1 = 2x / 3x; music goes on), font tables by tools/wsfont.py (Galmuri11.bdf v2.40.4 -> ws_galmuri11.dat, 20965 letters, 16 rows, 778 KB; DotGothic16.ttf -> ws_dotgothic16.dat, 8230 letters, 305 KB: its dots sit on a 61.8 unit grid, not em / 16; for now in ~/Project-Friday-Test/lktest/ws, LANDSTALKER_WSFONTDIR; not in git / packages yet). Measured headless 1280 x 800: page drawn in 2.1 ms (2x) / 2.6 ms (3x), fonts loaded once; Off: RAM of a 3000 frame replay identical. USER 2026-12-02: Galmuri better than DotGothic16 for Japanese, the rest fits; table now lang/ws_galmuri11.dat (in git + packages). Open: music while the page is open (user tests in the evening), window sizes, Game Mode. Original goal text:  full window, real texts. Galmuri 11 in German, Russian, Korean and Japanese at 2x and 3x beside the game font (Japanese also with DotGothic16), on the Deck. Measure: drawing
       time, memory, size of the packages. Window sizes (also small ones), Widescreen on / off, Full Height, fullscreen, GPU Filters on / off.
 - [ ] **3. Typing test:** keyboard (Linux, later Windows) and the Steam keyboard in both modes; umlauts, Korean / Japanese input, copy / paste, hot keys off. **If this does not work well: stop and think again (10).**
 - [ ] **4. Music:** first measure the pieces and build the player (see MUSIC_MOD_IDEAS.md: one looping piece, off by default; without a song the sound is sample identical), then the Music page with preview.
@@ -122,7 +123,7 @@ Each step needs the user's OK. Every step is switched off until it is finished, 
 
 ## 9. Open questions
 1. Steam on-screen keyboard (step 3, the biggest one).
-2. Is Galmuri 11 readable for Japanese at 2x, or is DotGothic16 needed?
+2. ~~Is Galmuri 11 readable for Japanese at 2x, or is DotGothic16 needed?~~ Galmuri 11 (user 2026-12-02).
 3. Who provides the English original and the current texts: the start (Python, as today) or the game itself?
 4. Readable names, places and kinds of all pieces (for the Music page); which language are these names in?
 5. Does a reload reach names and menus? Does 'Apply' work on Windows without a console window?

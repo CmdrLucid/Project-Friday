@@ -74,7 +74,7 @@ def main():
             if f.endswith((".json", ".obj")):
                 rel = os.path.relpath(os.path.join(dp, f), ROOT); copy(os.path.join(ROOT, rel), os.path.join(share, rel))
     for f in sorted(os.listdir(os.path.join(ROOT, "lang"))):   # translations (our own text, tools/langbuild.py builds them on the player's machine)
-        if f.endswith(".json") or f in ("ko_glyphs.dat", "ko_glyphs7.dat", "ja_glyphs7.dat", "OFL-Galmuri.txt", "OFL-NotoSansCJK.txt", "cyr_glyphs.dat", "cyr_glyphs7.dat", "CC0-PublicPixel.txt"):   # + LK_LGCYR v1 (Russian / Ukrainian: Galmuri 11 OFL + Public Pixel CC0)   # LK_LGKO v1: the Hangul font (Galmuri 11, OFL) for the Korean language
+        if f.endswith(".json") or f in ("ko_glyphs.dat", "ko_glyphs7.dat", "ws_galmuri11.dat", "ja_glyphs7.dat", "OFL-Galmuri.txt", "OFL-NotoSansCJK.txt", "cyr_glyphs.dat", "cyr_glyphs7.dat", "CC0-PublicPixel.txt"):   # + LK_LGCYR v1 (Russian / Ukrainian: Galmuri 11 OFL + Public Pixel CC0)   # LK_LGKO v1: the Hangul font (Galmuri 11, OFL) for the Korean language
             copy(os.path.join(ROOT, "lang", f), os.path.join(share, "lang", f))
     for f in sorted(os.listdir(os.path.join(ROOT, "tools"))):
         p = os.path.join(ROOT, "tools", f)
