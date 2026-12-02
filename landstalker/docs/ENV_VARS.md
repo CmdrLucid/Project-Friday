@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (541)
+## Environment variables (542)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -544,11 +544,12 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods)
 - `LANDSTALKER_WSSHOT_TYPE` **(test aid)** (tools/patch_modws.py) - test aid: type this as the own text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing)
 - `LANDSTALKER_WSTEST` (tools/patch_modws.py) - LK_MODWS: the Mod Workshop on F8 (test switch until it is in the options menu) [docs: HANDOFF, MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_XBR` (tools/patch_gpu.py) - LANDSTALKER_XBR=0|1: xBR off / on (wins over the saved choice) [docs: HANDOFF]
 - `LANDSTALKER_Z80BOOT` (tools/sndnative.c) - here): the refresh register's per-fetch count and WZ. Env LANDSTALKER_Z80BOOT=gpgx = GPGX's interpreter; =check = ours AND GPGX's on the same state, every register, [docs: HANDOFF, INDEX, SOUND_PLAN]
 - `LANDSTALKER_ZIG_CACHE_MB` (tools/zigbuild.py) - zig's own cache is emptied after a build above this size in MB (default 1000) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ZRAMDUMP` (tools/patch_sndsep.py) - volume registers (4 numbers, 15 = silent); LANDSTALKER_ZRAMDUMP=file appends the 8 KB Z80 RAM of every frame [docs: FORMATS, HANDOFF]
 
-## Settings files in the home / data folder (66)
+## Settings files in the home / data folder (67)
 
 - `~/.landstalker_altpad` (tools/patch_altpad.py) - Options > Movement > D-Pad (id 64): ~/.landstalker_altpad, env LANDSTALKER_ALTPAD wins; default 0 = Original
 - `~/.landstalker_audio` (tools/patch_sndsep.py, tools/patch_talk.py) - -
@@ -616,3 +617,4 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_trailer` (remake/tools/sprint_mock.py, tools/animsurvey.py, tools/lightsurvey.py) - -
 - `~/.landstalker_water` (tools/patch_water.py) - -
 - `~/.landstalker_window` (build.sh, tools/patch_winmem.py) - -
+- `~/.landstalker_xbr` (build.sh, tools/patch_gpu.py, tools/patch_xbr.py) - LK_GPU v3: Options > Display > xBR (id 69, tools/patch_xbr.py), ~/.landstalker_xbr 0|1, default Off

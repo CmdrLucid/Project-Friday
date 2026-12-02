@@ -9360,6 +9360,8 @@
   "Full Height: hero in the middle": "Hauteur max: héros au centre",
   "Auto Key Doors": "Portes à clé auto",
   "Push a key door to open it": "Pousser la porte pour l'ouvrir",
+  "xBR": "xBR",
+  "Smooth pixel edges (GPU Filters)": "Lisse les bords des pixels (GPU)",
   "Save State": "Sauv. d'état",
   "Load State": "Charg. d'état",
   "Save anywhere, hold for 4 slots": "Sauver partout, tenir: 4 places",

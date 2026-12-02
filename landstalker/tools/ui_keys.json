@@ -241,6 +241,7 @@
 "Short item texts in this menu",
 "Shows how much you have done",
 "Shows where the 5 jewels are",
+"Smooth pixel edges (GPU Filters)",
 "Soft",
 "Sound when jumping",
 "Sound when landing",
@@ -273,5 +274,6 @@
 "Water Reflections",
 "Wider picture, more of the map",
 "Widescreen",
-"Window or full screen"
+"Window or full screen",
+"xBR"
 ]

@@ -9,6 +9,7 @@ We are slowly getting closer to 2.0: this release brings a number of bug fixes, 
 - **Quick Items in the menu:** the Modern HUD now keeps the two quick-item buttons on screen in the Start menu, and an item you put on a button flies into it (Classic and Modern HUD).
 - **Modern HUD gold** shows a small money bag instead of the letter G.
 - **Centered View (Options > Display, on by default):** with Full Height, Nigel stays in the middle of the screen. Off = the original camera.
+- **xBR smoothing (Options > Display > xBR, off by default; GitHub #31):** rounds off the pixel stairs on edges for a softer picture. Mixes with every filter (Scanlines, CRT, ...). Needs GPU Filters.
 - **Jump / Landing Sound (Options > Audio):** switch the jump and landing sounds off if you like.
 - **Faster updates:** after an update the game is rebuilt much faster (the build reuses what did not change).
 - **Choose the build folder (GitHub #26):** the first start asks where the game is built (or keep the default); a message before the ROM window says what comes next. Windows users: feedback on this is very welcome.

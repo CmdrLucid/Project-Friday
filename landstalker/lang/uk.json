@@ -9535,6 +9535,8 @@
   "Full Height: hero in the middle": "На всю вис.: герой у центрі",
   "Auto Key Doors": "Автоключ до дверей",
   "Push a key door to open it": "Штовхни двері, щоб відкрити",
+  "xBR": "xBR",
+  "Smooth pixel edges (GPU Filters)": "Згладжує краї пікселів (GPU)",
   "Save State": "Збер. стану",
   "Load State": "Завант. стану",
   "Save anywhere, hold for 4 slots": "Збереж. всюди, утрим. - 4 слоти",
