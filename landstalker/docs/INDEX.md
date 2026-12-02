@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-697
   - newest status entries: 26 2026-12-02 session 3 (dev, Opus 5.5, no agents; NOT playe...; 27 2026-12-02 session 2 end (dev, Opus 5.5, Sonnet helpers f...; 28 2026-12-02 session end 2 (dev, Opus 5.5, no agents; HANDO...; 29 2026-12-02: music goes on while the map is open (LK_MAPMU...; 30 2026-12-02: bushes shade only the legs (LK_LTBUSHLEGS v1)...; 31 2026-12-02: rooms 630 / 631 get the light data of 632 (de...; 32 2026-12-02: room 635 round tower as a real 3D light model...; 33 2026-12-02 session end (dev, Opus 5.5, no agents; NOT pla...
 - 2. Environment and working rules (do not ask the user again): lines 698-717
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 718-926
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 927-1028
-- 5. Debug playbook (what worked): lines 1029-1044
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1038
-- 6. Landstalker facts used so far: lines 1045-1053
-- Symbol rule (keep the code human readable; needed for modding): lines 1054-1070
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1064
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 718-929
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 930-1031
+- 5. Debug playbook (what worked): lines 1032-1047
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1041
+- 6. Landstalker facts used so far: lines 1048-1056
+- Symbol rule (keep the code human readable; needed for modding): lines 1057-1073
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1067
 
 <!-- /TOC -->
 
@@ -718,6 +718,9 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 ## 3. Bug catalog (symptom -> root cause -> fix). All fixes are applied by `build.sh`.
 
 | Symptom | Root cause | Fix | DBG § |
+| Workshop Music page: 2nd song quickly chosen gets the 1st song's loudness / stays 'being measured' (2026-12-02) | loudness thread assigned its result by the piece's current path; a change during the run was never re-measured | LK_MUSICMOD v4: result by the measured path, lk_mm_again re-run | 2026-12-02, part 3 |
+| Workshop on Windows: Apply always 'failed', Export 'nothing to export' (found by review, not run) | rename() onto an existing file refused on Windows; export path searched as 'modexport: /' | LK_MODWS v15: lk_file_replace (MoveFileExW); 'modexport-file:' line | 2026-12-02, part 3 |
+| Workshop: letters on the edge of the song / search field, selection bar not centred (user photo) | Galmuri capitals 11 px + 2 px descenders, layout assumed ~8 px | LK_MODWS v15: taller fields, bar 2 px above / below the capitals | 2026-12-02, part 3 |
 | Dark / bright / dark stripes on a walkable strip beside a hand-made wall (638, 2026-12-01) | surface mesh without `floor`: lk_lt_ringg took 0, the clean-up lowered the strip | `floor` = height of the strip |
 | Bright patch one cell wide / thin lines on a low bank that looks away from the sun (638, 484, 636) | the bank used the field march alone for the shadow of the ground above | LK_BANKSUN v1: march without hand-made models + their shadow map, as the ground above |
 | A line above the gold / key digits while sprinting | the HUD mask of the sprint shift was 1 px larger than the HUD: seam in the open ground | LK_SSHUD v2: exact mask; LK_MHSOLID v1: opaque dark edge |
