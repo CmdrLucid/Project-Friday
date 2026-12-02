@@ -1,0 +1,261 @@
+{
+ "version": 1,
+ "about": "Element library for own rooms (docs/ROOM_EDITOR_PLAN.md). Only recipes: source room, its height map cell (seed), the picture cells (FG / BG of romroom.arrays) and the footprint; the pictures come from the player's ROM. Picture rule: HM cell (hx, hy) at height h = BG cell (hx + 12 - h, hy + 12 - h).",
+ "elements": {
+  "stone_pillar": {
+   "name": "Stone pillar (Greenmaze shrine)",
+   "src": 564,
+   "seed": [
+    35,
+    9
+   ],
+   "ground": 1,
+   "fg": [
+    [
+     43,
+     16
+    ],
+    [
+     43,
+     17
+    ],
+    [
+     44,
+     17
+    ],
+    [
+     44,
+     18
+    ],
+    [
+     45,
+     18
+    ],
+    [
+     45,
+     19
+    ],
+    [
+     46,
+     19
+    ],
+    [
+     46,
+     20
+    ],
+    [
+     47,
+     20
+    ]
+   ],
+   "bg": [],
+   "footprint": [
+    [
+     0,
+     0,
+     17408
+    ]
+   ],
+   "status": "OK by the user 2026-12-03 (x4 check: capital, shaft and foot complete, no pine)"
+  },
+  "pine_two_oaks": {
+   "name": "Pine behind two round trees (Greenmaze)",
+   "src": 556,
+   "ground": 1,
+   "fg": [
+    [
+     35,
+     19
+    ],
+    [
+     35,
+     20
+    ],
+    [
+     36,
+     20
+    ],
+    [
+     36,
+     21
+    ],
+    [
+     36,
+     22
+    ],
+    [
+     37,
+     20
+    ],
+    [
+     37,
+     21
+    ],
+    [
+     37,
+     22
+    ],
+    [
+     37,
+     23
+    ],
+    [
+     38,
+     21
+    ],
+    [
+     38,
+     22
+    ],
+    [
+     38,
+     23
+    ],
+    [
+     39,
+     22
+    ]
+   ],
+   "bg": [],
+   "status": "to check"
+  },
+  "pines_oaks_group": {
+   "name": "Two pines and three round trees (Greenmaze)",
+   "src": 556,
+   "ground": 1,
+   "fg": [
+    [
+     32,
+     23
+    ],
+    [
+     32,
+     24
+    ],
+    [
+     32,
+     25
+    ],
+    [
+     33,
+     24
+    ],
+    [
+     33,
+     25
+    ],
+    [
+     33,
+     26
+    ],
+    [
+     34,
+     24
+    ],
+    [
+     34,
+     25
+    ],
+    [
+     34,
+     26
+    ],
+    [
+     34,
+     27
+    ],
+    [
+     35,
+     24
+    ],
+    [
+     35,
+     25
+    ],
+    [
+     35,
+     26
+    ],
+    [
+     35,
+     27
+    ],
+    [
+     36,
+     25
+    ],
+    [
+     36,
+     26
+    ],
+    [
+     36,
+     27
+    ],
+    [
+     37,
+     26
+    ],
+    [
+     37,
+     27
+    ]
+   ],
+   "bg": [],
+   "status": "to check"
+  },
+  "three_oaks": {
+   "name": "Three round trees (Greenmaze)",
+   "src": 556,
+   "ground": 1,
+   "fg": [
+    [
+     40,
+     17
+    ],
+    [
+     40,
+     18
+    ],
+    [
+     41,
+     16
+    ],
+    [
+     41,
+     17
+    ],
+    [
+     41,
+     18
+    ],
+    [
+     41,
+     19
+    ],
+    [
+     42,
+     17
+    ],
+    [
+     42,
+     18
+    ],
+    [
+     42,
+     19
+    ],
+    [
+     43,
+     18
+    ],
+    [
+     43,
+     19
+    ]
+   ],
+   "bg": [],
+   "status": "to check"
+  }
+ }
+}

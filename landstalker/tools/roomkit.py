@@ -167,6 +167,7 @@ def render(rom, cells, backdrop=(0, 0, 0)):
             s = Src.get(rom, room); i = s.tp(t, hf, vf)[iy][ix]
             if not i: continue
             n = bc >> 4
+            if n < len(ops) and 'mask_at' in ops[n] and masked(ops[n]['el'], X - ops[n]['mask_at'][0], Y - ops[n]['mask_at'][1]): continue
             if n in ckeys and i in ckeys[n]: continue
             if n in rims and (X, Y) in rims[n]: continue
             c = s.pal0[i] if line == 0 else None
@@ -240,21 +241,62 @@ def extract(rom, room, seed, grow=0, extra_fg=(), extra_bg=(), extra_foot=()):
     return dict(src=room, seed=list(seed), ground=g, footprint=sorted([c[0] - seed[0], c[1] - seed[1], hm[c]] for c in foot),
                 fg=sorted(map(list, pic['FG'])), bg=sorted(map(list, pic['BG'])))
 
-def element_cells(rom, el, to=(0, 0), opt=0):
-    """cells dict of one element moved by `to` picture cells (for render)"""
-    out = {'FG': {}, 'BG': {}}
+def el_origin(el):
+    """top-left pixel of an element's own picture (source room picture coordinates); mask polygons are relative to it"""
+    pts = [(8 * (2 * (x - y) + 146), 8 * (x + y)) for x, y in el['fg']] + [(8 * (2 * (x - y) + 148), 8 * (x + y)) for x, y in el['bg']]
+    return min(p[0] for p in pts), min(p[1] for p in pts)
+
+def inside(poly, x, y):
+    """even-odd test, pixel centre (x + .5, y + .5)"""
+    px, py, c = x + .5, y + .5, False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i - 1], poly[i]
+        if (y1 > py) != (y2 > py) and px < x1 + (py - y1) * (x2 - x1) / (y2 - y1): c = not c
+    return c
+
+def masked(el, lx, ly):
+    """True = pixel (lx, ly) of the element's own picture is NOT part of it.  el["keep"]: polygons (only pixels inside one stay),
+    el["cut"]: polygons (pixels inside are removed); points [x, y] relative to el_origin()"""
+    if el.get('keep') and not any(inside(p, lx, ly) for p in el['keep']): return True
+    return any(inside(p, lx, ly) for p in el.get('cut', ()))
+
+def element_cells(rom, el, to=(0, 0), opt=0, cells=None):
+    """add one element moved by `to` picture cells to a cells dict (new one if None); its mask goes along as cells['ops'][n]"""
+    out = cells if cells is not None else {'FG': {}, 'BG': {}, 'ops': []}
+    out.setdefault('ops', []); n = len(out['ops'])
+    ox, oy = el_origin(el)
+    out['ops'].append({'el': el, 'mask_at': (ox + 16 * (to[0] - to[1]), oy + 8 * (to[0] + to[1]))} if (el.get('keep') or el.get('cut')) else {})
+    s = Src.get(rom, el['src'])
     for L, key in (('FG', 'fg'), ('BG', 'bg')):
-        s = Src.get(rom, el['src'])
         for x, y in el[key]:
             v = s.arr[L].get((x, y), 0)
-            if v & 0x3FF: out[L].setdefault((x + to[0], y + to[1]), []).append((el['src'], v, opt))
+            if v & 0x3FF: out[L].setdefault((x + to[0], y + to[1]), []).append((el['src'], v, opt | (n << 4)))
     return out
 
-def show(rom, el, outp, scale=4, bg=(60, 0, 60)):
-    """the element alone, x scale, on a purple backdrop (purple = nothing drawn) -> png (needs Pillow)"""
-    from PIL import Image
-    W, H, rgb, _ = render(rom, element_cells(rom, el), backdrop=bg)
-    Image.frombytes('RGB', (W, H), rgb).resize((W * scale, H * scale), Image.NEAREST).save(outp)
+def show(rom, el, outp, scale=4, bg=(60, 0, 60), ruler=False, nomask=False):
+    """the element alone, x scale, on a purple backdrop (purple = nothing drawn) -> png (needs Pillow);
+    ruler: a pixel grid every 4 px (lines every 8, numbers every 16) in element coordinates + the mask polygons in yellow / red"""
+    from PIL import Image, ImageDraw
+    e = dict(el); e.pop('keep', None) if nomask else None; e.pop('cut', None) if nomask else None
+    W, H, rgb, (ox, oy) = render(rom, element_cells(rom, e), backdrop=bg)
+    im = Image.frombytes('RGB', (W, H), rgb).resize((W * scale, H * scale), Image.NEAREST)
+    if ruler:
+        ex, ey = el_origin(el); sx, sy = ox - ex, oy - ey                # render origin relative to the element origin
+        pad = 28; big = Image.new('RGB', (im.width + pad, im.height + pad), (20, 20, 20)); big.paste(im, (pad, pad)); d = ImageDraw.Draw(big)
+        for gx in range(0, W + 1, 4):
+            lx = gx + sx; c = (90, 90, 90) if lx % 8 else (160, 160, 160)
+            d.line((pad + gx * scale, pad, pad + gx * scale, pad + H * scale), fill=c) if lx % 8 == 0 else None
+            if lx % 16 == 0: d.text((pad + gx * scale + 1, 2), str(lx), fill=(255, 255, 255))
+        for gy in range(0, H + 1, 4):
+            ly = gy + sy
+            if ly % 8 == 0: d.line((pad, pad + gy * scale, pad + W * scale, pad + gy * scale), fill=(160, 160, 160))
+            if ly % 16 == 0: d.text((1, pad + gy * scale + 1), str(ly), fill=(255, 255, 255))
+        for key, col in (('keep', (255, 255, 0)), ('cut', (255, 40, 40))):
+            for poly in el.get(key, ()):
+                pts = [(pad + (x - sx) * scale, pad + (y - sy) * scale) for x, y in poly]
+                d.line(pts + [pts[0]], fill=col, width=2)
+        im = big
+    im.save(outp)
 
 def grid(rom, room, outp):
     from PIL import Image, ImageDraw
@@ -275,7 +317,10 @@ if __name__ == '__main__':
     if cmd == 'grid': grid(rom, int(sys.argv[3]), sys.argv[4])
     elif cmd == 'extract':                                           # roomkit.py ROM extract ROOM HX,HY out.png [GROW]  (prints the element as JSON)
         hx, hy = map(int, sys.argv[4].split(',')); el = extract(rom, int(sys.argv[3]), (hx, hy), grow=int(sys.argv[6]) if len(sys.argv) > 6 else 0)
-        show(rom, el, sys.argv[5]); print(json.dumps(el))
+        show(rom, el, sys.argv[5], ruler=True); print(json.dumps(el))
+    elif cmd == 'show':                                              # roomkit.py ROM show NAME out.png [nomask]  (element from roomkit/elements.json, x4 with ruler + mask)
+        lib = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'roomkit', 'elements.json')))
+        show(rom, lib['elements'][sys.argv[3]], sys.argv[4], ruler=True, nomask=len(sys.argv) > 5)
     elif cmd == 'build':
         rec = json.load(open(sys.argv[3])); cells = build(rom, rec)
         W, H, rgb, _ = render(rom, cells); romrender.png(sys.argv[4], W, H, rgb)
