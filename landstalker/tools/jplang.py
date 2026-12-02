@@ -236,7 +236,7 @@ def apply_mod(pieces, en, jmap=None, fri=None, names=None):
     'ui_text' (menu words: kana / ASCII only, the 8x8 kana font) and 'map_areas' (the text font's letters) go into jmap; 'friday' {hint id: text, '|' = line}
     into fri {index: text}; 'names' {char:NN / special:NN / item:NN / menu:NN: name} into names (ROM byte form, the text font's letters, at most 12).  -> (number used, [(block, key, why)] refused)"""
     import modlayer, uiwide, fridaylang
-    mod = modlayer.load_lang_mod('ja')
+    mod = modlayer.build_lang_mod('ja')   # (own texts switched off in the Mod Workshop: {})
     def blk(b): return mod.get(b) if isinstance(mod.get(b), dict) else {}
     n, bad = 0, []
     for k, t in blk('strings').items():
@@ -428,7 +428,7 @@ def main():
     idx.append('ja\tJapanese'); open(idxf, 'w', encoding='utf-8').write('\n'.join(idx) + '\n')
     import modlayer   # MOD LAYER: report of refused own texts + the .modded mark (tools/modlayer.py sync rebuilds ja when the mod changes)
     mk = os.path.join(out, 'ja.modded')
-    if os.path.isfile(modlayer.lang_mod_path('ja')):
+    if modlayer.build_has_mod('ja'):
         modlayer.save_report('ja', modbad); open(mk, 'w').write(modlayer.lang_mod_path('ja') + '\n' + modlayer.mod_hash('ja') + '\n')
         print('jplang: ja: %d texts from the mod %s, %d refused' % (nmod, modlayer.lang_mod_path('ja'), len(modbad)))
         for b_, k_, w_ in modbad: print('  mod text refused (the translation stays):', b_, k_, '-', w_)

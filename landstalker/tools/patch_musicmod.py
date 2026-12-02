@@ -8,12 +8,13 @@ v2: loudness matching (each song decoded once in a thread, RMS cached in <exe di
 v3: OGG Vorbis through Tremor (core/sound/tremor, added to genrecomp's CMakeLists.txt here and to tools/zigbuild.py when that list has it); an OGG's LOOPSTART / LOOPLENGTH tags give the loop.
 v4 (review 2026-12-02): a song changed in the workshop while the loudness thread decodes another file no longer gets that file's loudness (the result goes by path; the thread runs again for songs changed meanwhile).
 v5 (second review 2026-12-02): $FD / $FE clear the 'piece playing now' (a song chosen in the workshop afterwards does not start in the silence); musicmod.loud at most 256 KB.
+v7 (2026-12-02): own music switch (musicmod.dat line OFF from <mods>/switches.json; lk_musmod_enable from the workshop's Mods page: off = the original at once, on = the song of the piece playing now).
 v6 (third review 2026-12-02): Windows: one path form ('/'), a volume change in the workshop no longer restarts the song and measures it again; removing a song while the loudness thread runs makes it look once more.
 test aids LANDSTALKER_MUSICMOD_LOG=1 (what it does), LANDSTALKER_MUSICMOD_DAT=<file>.  No musicmod.dat = sample identical to before.
 Needs patch_sndsep.py, patch_sndclock.py, patch_sndnative.py, patch_wav.py before it.  Idempotent.  usage: patch_musicmod.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_MUSICMOD v6"
+VER = "LK_MUSICMOD v7"
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(root, "ext", "Genesis-Plus-GX", "core")
 

@@ -1579,5 +1579,165 @@
   "uk": "Експорт не вдався, нічого не змінено.",
   "ko": "내보내기 실패, 바뀐 것 없음.",
   "ja": "エクスポート しっぱい、なにも かわっていません。"
+ },
+ "Take": {
+  "de": "Nehmen",
+  "fr": "Prendre",
+  "es": "Tomar",
+  "it": "Prendi",
+  "ru": "Выбрать",
+  "uk": "Вибрати",
+  "ko": "선택",
+  "ja": "えらぶ"
+ },
+ "Close": {
+  "de": "Schließen",
+  "fr": "Fermer",
+  "es": "Cerrar",
+  "it": "Chiudi",
+  "ru": "Закрыть",
+  "uk": "Закрити",
+  "ko": "닫기",
+  "ja": "とじる"
+ },
+ "ON": {
+  "de": "AN",
+  "fr": "OUI",
+  "es": "SÍ",
+  "it": "SÌ",
+  "ru": "ВКЛ",
+  "uk": "УВІМК",
+  "ko": "켜짐",
+  "ja": "オン"
+ },
+ "OFF": {
+  "de": "AUS",
+  "fr": "NON",
+  "es": "NO",
+  "it": "NO",
+  "ru": "ВЫКЛ",
+  "uk": "ВИМК",
+  "ko": "꺼짐",
+  "ja": "オフ"
+ },
+ "On / off": {
+  "de": "An / aus",
+  "fr": "Oui / non",
+  "es": "Sí / no",
+  "it": "Sì / no",
+  "ru": "Вкл / выкл",
+  "uk": "Увімк / вимк",
+  "ko": "켜기 / 끄기",
+  "ja": "オン / オフ"
+ },
+ "pieces replaced": {
+  "de": "Stücke ersetzt",
+  "fr": "morceaux remplacés",
+  "es": "piezas reemplazadas",
+  "it": "brani sostituiti",
+  "ru": "мелодий заменено",
+  "uk": "мелодій замінено",
+  "ko": "곡 교체됨",
+  "ja": "きょく いれかえ"
+ },
+ "No own texts yet.": {
+  "de": "Noch keine eigenen Texte.",
+  "fr": "Pas encore de textes.",
+  "es": "Aún no hay textos propios.",
+  "it": "Ancora nessun testo.",
+  "ru": "Пока нет своих текстов.",
+  "uk": "Поки немає власних текстів.",
+  "ko": "아직 내 텍스트가 없습니다.",
+  "ja": "まだ じぶんの テキストは ありません。"
+ },
+ "Texts and names": {
+  "de": "Texte und Namen",
+  "fr": "Textes et noms",
+  "es": "Textos y nombres",
+  "it": "Testi e nomi",
+  "ru": "Тексты и имена",
+  "uk": "Тексти й імена",
+  "ko": "텍스트와 이름",
+  "ja": "テキストと なまえ"
+ },
+ "Own texts are switched off (page Mods).": {
+  "de": "Eigene Texte sind ausgeschaltet (Seite Mods).",
+  "fr": "Textes perso désactivés (page Mods).",
+  "es": "Textos propios desactivados (página Mods).",
+  "it": "Testi propri disattivati (pagina Mods).",
+  "ru": "Свои тексты выключены (страница Моды).",
+  "uk": "Власні тексти вимкнено (сторінка Моди).",
+  "ko": "내 텍스트가 꺼져 있습니다 (Mods 페이지).",
+  "ja": "じぶんの テキストは オフです (Mods ページ)。"
+ },
+ "Own music is switched off (page Mods).": {
+  "de": "Eigene Musik ist ausgeschaltet (Seite Mods).",
+  "fr": "Musique perso désactivée (page Mods).",
+  "es": "Música propia desactivada (página Mods).",
+  "it": "Musica propria disattivata (pagina Mods).",
+  "ru": "Своя музыка выключена (страница Моды).",
+  "uk": "Власну музику вимкнено (сторінка Моди).",
+  "ko": "내 음악이 꺼져 있습니다 (Mods 페이지).",
+  "ja": "じぶんの おんがくは オフです (Mods ページ)。"
+ },
+ "Own texts on: active in the game now.": {
+  "de": "Eigene Texte an: jetzt im Spiel aktiv.",
+  "fr": "Textes perso activés : actifs en jeu.",
+  "es": "Textos propios activados: activos ya.",
+  "it": "Testi propri attivi: ora nel gioco.",
+  "ru": "Свои тексты включены: уже в игре.",
+  "uk": "Власні тексти увімкнено: уже в грі.",
+  "ko": "내 텍스트 켜짐: 이제 게임에 적용됨.",
+  "ja": "じぶんの テキスト オン: ゲームに はんえい しました。"
+ },
+ "Own texts off: the translations are active again.": {
+  "de": "Eigene Texte aus: die Übersetzungen gelten wieder.",
+  "fr": "Textes perso désactivés : la traduction revient.",
+  "es": "Textos propios desactivados: vuelve la traducción.",
+  "it": "Testi propri disattivati: torna la traduzione.",
+  "ru": "Свои тексты выключены: снова перевод.",
+  "uk": "Власні тексти вимкнено: знову переклад.",
+  "ko": "내 텍스트 꺼짐: 기본 번역으로 돌아갑니다.",
+  "ja": "じぶんの テキスト オフ: もとの ほんやくに もどりました。"
+ },
+ "Own texts on.": {
+  "de": "Eigene Texte an.",
+  "fr": "Textes perso activés.",
+  "es": "Textos propios activados.",
+  "it": "Testi propri attivi.",
+  "ru": "Свои тексты включены.",
+  "uk": "Власні тексти увімкнено.",
+  "ko": "내 텍스트 켜짐.",
+  "ja": "じぶんの テキスト オン。"
+ },
+ "Own texts off.": {
+  "de": "Eigene Texte aus.",
+  "fr": "Textes perso désactivés.",
+  "es": "Textos propios desactivados.",
+  "it": "Testi propri disattivati.",
+  "ru": "Свои тексты выключены.",
+  "uk": "Власні тексти вимкнено.",
+  "ko": "내 텍스트 꺼짐.",
+  "ja": "じぶんの テキスト オフ。"
+ },
+ "Own music on.": {
+  "de": "Eigene Musik an.",
+  "fr": "Musique perso activée.",
+  "es": "Música propia activada.",
+  "it": "Musica propria attiva.",
+  "ru": "Своя музыка включена.",
+  "uk": "Власну музику увімкнено.",
+  "ko": "내 음악 켜짐.",
+  "ja": "じぶんの おんがく オン。"
+ },
+ "Own music off: the original music plays.": {
+  "de": "Eigene Musik aus: die Originalmusik spielt.",
+  "fr": "Musique perso désactivée : musique d'origine.",
+  "es": "Música propia desactivada: suena la original.",
+  "it": "Musica propria disattivata: suona l'originale.",
+  "ru": "Своя музыка выключена: играет оригинал.",
+  "uk": "Власну музику вимкнено: грає оригінал.",
+  "ko": "내 음악 꺼짐: 원래 음악이 나옵니다.",
+  "ja": "じぶんの おんがく オフ: もとの おんがくが ながれます。"
  }
 }

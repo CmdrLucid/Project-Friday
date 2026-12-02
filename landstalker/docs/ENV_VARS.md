@@ -530,7 +530,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSAUTOEXPORT` **(test aid)** (tools/patch_modws.py) - test aid: =1 exports the own texts at open (Mods page)
 - `LANDSTALKER_WSAUTOIMPORT` **(test aid)** (tools/patch_modws.py, tools/modws/modws.c) - test aid (modws.c): ask / keep / replace = import the first good file of <mods>/import at open [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSAUTOMOD` **(test aid)** (tools/patch_modws.py) - test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it [docs: MOD_WORKSHOP_PLAN]
-- `LANDSTALKER_WSCLICKS` **(test aid)** (tools/patch_modws.py) - test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move; clicks -2 = key, x = scancode) [docs: DEBUGGING, HANDOFF, MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_WSCLICKS` **(test aid)** (tools/patch_modws.py) - test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move; clicks -2 = key, x = scancode; clicks -3 = wait x ms) [docs: DEBUGGING, HANDOFF, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSDATA` **(test aid)** (tools/modws/modws.c) - test aid: path of modws.dat (default <exe dir>/lang/modws.dat, then <exe dir>/../build/lang/modws.dat) [docs: DEBUGGING, HANDOFF, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSFONTDIR` **(test aid)** (tools/patch_modws.py) - test aid: folder of the ws_*.dat font table (default <exe dir>/lang, then <exe dir>/../lang) [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSOPEN` **(test aid)** (tools/patch_modws.py) - test aid: opens the Mod Workshop at frame N (Windows / Wine job tests) [docs: DEBUGGING, HANDOFF]

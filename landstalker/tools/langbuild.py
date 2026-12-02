@@ -502,8 +502,8 @@ def main():
             code = f[:-5]
             if ONLY and code != ONLY:   # --only CODE (tools/modshop.py, firstrun.py): one language rebuilt, the others only listed in index.txt
                 idx.append("%s\t%s" % (code, json.load(open(os.path.join(sys.argv[2], f), encoding="utf-8")).get("meta", {}).get("name", code))); continue
-            lj0 = json.load(open(os.path.join(sys.argv[2], f), encoding="utf-8")); mod = modlayer.load_lang_mod(code)   # MOD LAYER v1: the user's own corrections (mods/lang/<code>.json)
-            if mod or os.path.isfile(modlayer.lang_mod_path(code)):
+            lj0 = json.load(open(os.path.join(sys.argv[2], f), encoding="utf-8")); mod = modlayer.build_lang_mod(code)   # MOD LAYER v1: the user's own corrections (mods/lang/<code>.json)
+            if mod or modlayer.build_has_mod(code):   # (own texts switched off in the Mod Workshop: built without them)
                 orig = json.loads(json.dumps(lj0)); nmod, bad = modlayer.apply(lj0, mod, en, mod_check(en))
                 if code in modlayer.READ_ERR: bad.append(("file", "", "the file could not be read (broken JSON?): " + modlayer.READ_ERR[code]))
                 if lj0.get("charnames"): nb = names_trial(rom, en, lj0, os.path.join(outdir, code + ".trial.bin")); bad += nb; nmod -= len(nb)
@@ -513,7 +513,7 @@ def main():
                 print("langbuild: %s: %d texts from the mod %s, %d refused" % (code, nmod, modlayer.lang_mod_path(code), len(bad)))
                 for b_, k_, w_ in bad: print("  mod text refused (the translation stays):", b_, k_, "-", w_)
             mk = os.path.join(outdir, code + ".modded")   # MOD LAYER: marks a language built WITH a mod file (+ the file's sha1: sync rebuilds when the content changes), so that removing the mod rebuilds it (tools/modlayer.py sync)
-            if os.path.isfile(modlayer.lang_mod_path(code)): open(mk, "w").write(modlayer.lang_mod_path(code) + "\n" + modlayer.mod_hash(code) + "\n")
+            if modlayer.build_has_mod(code): open(mk, "w").write(modlayer.lang_mod_path(code) + "\n" + modlayer.mod_hash(code) + "\n")
             else:
                 if os.path.isfile(mk): os.remove(mk)
                 modlayer.save_report(code, [])   # (a report of a deleted mod stayed red on the page)

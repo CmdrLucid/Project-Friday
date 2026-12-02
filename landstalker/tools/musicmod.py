@@ -7,7 +7,7 @@ key = the game's music number (decimal or "0x13"; 1..47, docs/MUSIC_MOD_IDEAS.md
 loop_start / loop_end in seconds (default: the whole file repeats; loop_end 0 = the end of the file).  MP3 or OGG Vorbis (an OGG's own LOOPSTART / LOOPLENGTH tags are used when music.json gives no loop).
 SAFETY (files come from mods): only plain file names inside <mods>/music (no paths, no links that lead out), allowed types only, at most 64 MB per file,
 at most 47 pieces; anything else is skipped with a message (the original music plays).  Missing music.json = no own music (the file is removed).
-Output lines (UTF-8, TAB): 'M <number> <absolute path> <volume> <loop start s> <loop end s>'.  tools/modlayer.py sync calls this at every start."""
+Output lines (UTF-8, TAB): 'M <number> <absolute path> <volume> <loop start s> <loop end s>'; a first line 'OFF' = own music switched off (<mods>/switches.json).  tools/modlayer.py sync calls this at every start."""
 import json, os, sys
 
 TYPES = (".mp3", ".ogg")
@@ -43,10 +43,12 @@ def build(outdir, mods):
     if not lines:
         if os.path.isfile(out): os.remove(out)
         return 0
+    import modlayer
+    if not modlayer.switches(mods)["music"]: lines.insert(0, "OFF")   # switched off in the Mod Workshop (Mods page): the songs stay listed, the game plays the original
     tmp = out + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh: fh.write("\n".join(lines) + "\n")
     os.replace(tmp, out)
-    print("musicmod: %d own songs -> %s" % (len(lines), out))
+    print("musicmod: %d own songs -> %s%s" % (sum(1 for l in lines if l.startswith("M")), out, " (switched off)" if lines[0] == "OFF" else ""))
     return 0
 
 

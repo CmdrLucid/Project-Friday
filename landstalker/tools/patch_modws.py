@@ -6,6 +6,9 @@ no tab change while the import question is open; 'Not applied yet' stays for a t
 v16 (second review 2026-12-02): no editing / Reset while an import runs (it rewrites the file and reloads every row: the text could land in another row);
 {=name} in the list and the game preview = the name in the shown language (the preview measured '(wally)': wrong line breaks); a stray brace from a paste no longer
 makes Backspace / the cursor jump over text; main character names trimmed; an Apply never takes a stale .modded / .bin of an earlier failed run; the English original cached per row (search).
+v18 (user 2026-12-02): Music page: the song is chosen from a DROP-DOWN (A / click on the field: Original + every song found; up / down, A take, X listen, B close; mouse click, wheel);
+Mods page: SWITCHES own music on / off (at once, lk_musmod_enable) and own texts + names on / off (every language with own texts is built again, one after the other)
+= <mods>/switches.json (tools/modlayer.py switches: langbuild / jplang / musicmod.py / modwsdata.py); the files stay.
 v17 (third review 2026-12-02): Enter refuses what langbuild would refuse at Apply (over 2000 letters, a missing brace, codes in Friday hints, names over 12 letters) and a long
 pasted text is no longer cut silently when its line breaks become {SoftNewLine}; START applies only on the Texts / Names pages; a key that cannot run now (a job is busy)
 says 'Working ...'; export failures say so (not 'nothing to export'); after an import only the imported languages are 'Not applied yet'; the import list scrolls
@@ -36,7 +39,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v17"
+VER = "LK_MODWS v18"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -116,9 +119,10 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
     { const char *e = getenv("LANDSTALKER_WSAUTOMOD"); if (e && *e) { char blk[40], key[80]; const char *t = strchr(e, '='); int n = 0;   /* test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it */
         if (t && sscanf(e, "%39s %79[^=]%n", blk, key, &n) == 2) { lk_ws_pick_lang(); const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_lang];
             for (int i = g->r0; i < g->r1; i++) if (!strcmp(lk_ws_rows[i].blk, blk) && !strcmp(lk_ws_rows[i].key, key)) { lk_ws_set_mod(&lk_ws_rows[i], t + 1); lk_ws_apply_start(); printf("modws: automod %s %s = '%s'\n", blk, key, t + 1); break; } } } }
-    { const char *e = getenv("LANDSTALKER_WSCLICKS"); if (e && *e && s_window) { const char *q = e; int x, y, c, n;   /* test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move; clicks -2 = key, x = scancode) */
+    { const char *e = getenv("LANDSTALKER_WSCLICKS"); if (e && *e && s_window) { const char *q = e; int x, y, c, n;   /* test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move; clicks -2 = key, x = scancode; clicks -3 = wait x ms) */
         while (sscanf(q, "%d,%d,%d%n", &x, &y, &c, &n) == 3) { SDL_Event me; memset(&me, 0, sizeof me);
             if (c > 0) { me.type = SDL_MOUSEBUTTONDOWN; me.button.windowID = SDL_GetWindowID(s_window); me.button.button = SDL_BUTTON_LEFT; me.button.state = SDL_PRESSED; me.button.clicks = (Uint8)c; me.button.x = x; me.button.y = y; }
+            else if (c == -3) { const Uint32 tw0 = SDL_GetTicks(); while (SDL_GetTicks() - tw0 < (Uint32)x) { lk_ws_apply_poll(); lk_mapmus_pump(); SDL_Delay(10); } printf("modws: test wait %d ms\n", x); q += n; if (*q == ';') q++; else break; continue; }   /* clicks -3 = wait x ms (background jobs go on) */
             else if (c == -2) { me.type = SDL_KEYDOWN; me.key.windowID = SDL_GetWindowID(s_window); me.key.state = SDL_PRESSED; me.key.keysym.scancode = (SDL_Scancode)x; me.key.keysym.sym = SDL_GetKeyFromScancode((SDL_Scancode)x); SDL_PushEvent(&me); q += n; if (*q == ';') q++; else break; continue; }   /* clicks -2 = a key press (x = SDL scancode) */
             else if (c < 0) { me.type = SDL_MOUSEMOTION; me.motion.windowID = SDL_GetWindowID(s_window); me.motion.x = x; me.motion.y = y; }
             else { me.type = SDL_MOUSEWHEEL; me.wheel.windowID = SDL_GetWindowID(s_window); me.wheel.y = y; me.wheel.preciseY = (float)y; }   /* (sdl2-compat on SteamOS rebuilds y from preciseY) */
