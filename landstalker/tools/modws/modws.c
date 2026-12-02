@@ -80,9 +80,10 @@ static const char *lk_ws_orig(const lk_ws_row_t *r) {   /* the English original 
 /* ---------- page state ---------- */
 static int lk_ws_tab = 1, lk_ws_lang = -1, lk_ws_filter, lk_ws_sel, lk_ws_top;   /* tab 0 music, 1 texts, 2 names, 3 mods */
 static int *lk_ws_vis, lk_ws_nvis, lk_ws_vlang = -2, lk_ws_vfilter = -1, lk_ws_vtab = -1;
+extern void lk_musmod_preview(const char *path, int vol); extern int lk_musmod_previewing(void);
 #define LK_WS_LIST() (lk_ws_tab == 1 || lk_ws_tab == 2)   /* the Texts and the Names page share the list code */
 static int lk_ws_tsel[4], lk_ws_ttop[4];
-static void lk_ws_set_tab(int t) { lk_ws_tsel[lk_ws_tab & 3] = lk_ws_sel; lk_ws_ttop[lk_ws_tab & 3] = lk_ws_top; lk_ws_tab = t & 3; lk_ws_sel = lk_ws_tsel[lk_ws_tab]; lk_ws_top = lk_ws_ttop[lk_ws_tab]; }
+static void lk_ws_set_tab(int t) { if ((t & 3) != 0 && lk_musmod_previewing()) lk_musmod_preview(NULL, 0); lk_ws_tsel[lk_ws_tab & 3] = lk_ws_sel; lk_ws_ttop[lk_ws_tab & 3] = lk_ws_top; lk_ws_tab = t & 3; lk_ws_sel = lk_ws_tsel[lk_ws_tab]; lk_ws_top = lk_ws_ttop[lk_ws_tab]; }
 static char lk_ws_search[128], lk_ws_vsearch[128] = "\x01"; static int lk_ws_searching;   /* the search text (case-insensitive for A..Z) and whether it is being typed */
 static void lk_ws_pick_lang(void) {
     if (lk_ws_lang >= 0 && lk_ws_lang < lk_ws_nlang) return;
@@ -117,6 +118,8 @@ static void lk_ws_build_vis(void) {   /* the rows of the Texts page for this lan
 
 
 /* ---------- editing: the player's own text (typed with a keyboard; SDL text input = umlauts, Korean / Japanese input methods) ---------- */
+static short lk_ws_ex[2050], lk_ws_el[2050]; static int lk_ws_ebx, lk_ws_eby, lk_ws_etop, lk_ws_emaxl;   /* (defined with ws_edit_draw below) */
+static void lk_ws_edit_click(int mx, int my);
 static int lk_ws_editing, lk_ws_ecur; static char lk_ws_ebuf[2048], lk_ws_eorig[2048]; static char lk_ws_msg[200]; static uint32_t lk_ws_msgcol;
 static void lk_ws_jstr(FILE *f, const char *t) {   /* a JSON string */
     fputc('"', f);
@@ -193,7 +196,7 @@ static void lk_ws_edit_begin(void) {
     snprintf(lk_ws_ebuf, sizeof lk_ws_ebuf, "%s", *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r));
     if (lk_ws_nl_code(r)) lk_ws_replace_all(lk_ws_ebuf, sizeof lk_ws_ebuf, lk_ws_nl_code(r), "\n");   /* line breaks are typed as Enter-lines */
     snprintf(lk_ws_eorig, sizeof lk_ws_eorig, "%s", lk_ws_ebuf);
-    lk_ws_ecur = (int)strlen(lk_ws_ebuf); lk_ws_editing = 1; lk_ws_msg[0] = 0; SDL_StartTextInput();
+    lk_ws_ecur = (int)strlen(lk_ws_ebuf); lk_ws_etop = 0; lk_ws_editing = 1; lk_ws_msg[0] = 0; SDL_StartTextInput();
 }
 static int lk_ws_edit_end(int keep) {   /* 0 = stays open (a check failed, the message says why) */
     lk_ws_row_t *r = lk_ws_selrow();
@@ -250,6 +253,7 @@ static int lk_ws_event(const SDL_Event *ev) {   /* keyboard while editing or sea
         memmove(lk_ws_ebuf + lk_ws_ecur, lk_ws_ebuf + b, strlen(lk_ws_ebuf + b) + 1); return 1; }
     if (k == SDLK_LEFT) { int a = lk_ws_tok_start(lk_ws_ebuf, lk_ws_ecur); lk_ws_ecur = a >= 0 ? a : lk_ws_prevcp(lk_ws_ebuf, lk_ws_ecur); return 1; }   /* a code is one step */
     if (k == SDLK_RIGHT) { int b = lk_ws_tok_end(lk_ws_ebuf, lk_ws_ecur); lk_ws_ecur = b >= 0 ? b : lk_ws_nextcp(lk_ws_ebuf, lk_ws_ecur); return 1; }
+    if (k == SDLK_UP || k == SDLK_DOWN) { const int c = lk_ws_ecur, tl = lk_ws_el[c] + (k == SDLK_UP ? -1 : 1); if (tl < 0) return 1; lk_ws_edit_click(lk_ws_ebx + lk_ws_ex[c], lk_ws_eby + (tl - lk_ws_etop) * 14); return 1; }   /* a line up / down (layout of the last drawing) */
     if (k == SDLK_HOME) { lk_ws_ecur = 0; return 1; }
     if (k == SDLK_END) { lk_ws_ecur = (int)strlen(lk_ws_ebuf); return 1; }
     if (ctrl && k == SDLK_v) { char *c = SDL_GetClipboardText(); if (c) { for (char *q = c; *q; q++) if (*q == '\r') *q = ' '; lk_ws_insert(c); SDL_free(c); } return 1; }
@@ -420,25 +424,58 @@ static int ws_key(int x, int y, const char *lb) {   /* a button cap as in the mo
     ws_text(x + 4, y, lb, WS_WHITE, 0); return x + w;
 }
 
-static void ws_edit_draw(int x, int y, int w, int maxl) {   /* the text being typed, as it is (layout codes visible), with the cursor */
-    const lk_wsf_t *f = &lk_ws_f[0]; int cx = x, l = 0; const char *t = lk_ws_ebuf;
-    for (;;) {
-        const int at = (int)(t - lk_ws_ebuf);
-        if (at == lk_ws_ecur && l < maxl) ws_rect(cx, y - 2, 1, 13, WS_GOLD);
-        if (!*t) break;
-        { int e = lk_ws_tok_end(lk_ws_ebuf, at); if (e > 0) {   /* a code: shown as (Name) in gold (protected) or grey (layout / name code) */
-            char lb[48]; snprintf(lb, sizeof lb, "(%.*s)", e - at - 2 < 40 ? e - at - 2 : 40, t + 1); int w2 = ws_tw(lb); if (cx + w2 > x + w) { cx = x; y += 14; l++; }
-            if (l < maxl) ws_text(cx, y, lb, lk_ws_protected(lk_ws_ebuf, at, e) ? WS_GOLD : WS_DIMG, 0);
-            cx += w2; t = lk_ws_ebuf + e; continue; } }
-        uint32_t cp = lk_ws_utf8(&t);
-        if (cp == '\n') { cx = x; y += 14; l++; continue; }
-        int a = lk_ws_adv(f, cp); if (cx + a > x + w) { cx = x; y += 14; l++; }
-        if (l < maxl) lk_ws_ch(f, cx * lk_ws_sc, (y - 3) * lk_ws_sc, cp, lk_ws_sc, WS_WHITE);
-        cx += a;
+static short lk_ws_ex[2050], lk_ws_el[2050]; static int lk_ws_ebx, lk_ws_eby, lk_ws_etop, lk_ws_emaxl;   /* layout of the text being typed: x and line per byte offset (cursor, mouse) */
+static int ws_edit_unit(int at, int *next, char *lb, size_t lbn) {   /* width of the piece at byte 'at' (a code shown as (Name), or one letter); *next = the following offset */
+    int e = lk_ws_tok_end(lk_ws_ebuf, at);
+    if (e > 0) { snprintf(lb, lbn, "(%.*s)", e - at - 2 < 40 ? e - at - 2 : 40, lk_ws_ebuf + at + 1); *next = e; return ws_tw(lb); }
+    const char *t = lk_ws_ebuf + at; uint32_t cp = lk_ws_utf8(&t); *next = (int)(t - lk_ws_ebuf); lb[0] = 0; return cp == '\n' ? 0 : lk_ws_adv(&lk_ws_f[0], cp);
+}
+static void ws_edit_layout(int w) {   /* word wrap like the other texts: a word that does not fit starts a new line; a word wider than the line breaks by letters */
+    int cx = 0, l = 0, at = 0; const int L = (int)strlen(lk_ws_ebuf); char lb[48];
+    while (at <= L && at < 2049) {
+        lk_ws_ex[at] = (short)cx; lk_ws_el[at] = (short)l;
+        if (at == L) break;
+        if (lk_ws_ebuf[at] == '\n') { lk_ws_ex[at] = (short)cx; at++; cx = 0; l++; continue; }
+        if (lk_ws_ebuf[at] != ' ' && (at == 0 || lk_ws_ebuf[at - 1] == ' ' || lk_ws_ebuf[at - 1] == '\n')) {   /* a word starts: does it fit? */
+            int ww = 0, q = at, nx; while (q < L && lk_ws_ebuf[q] != ' ' && lk_ws_ebuf[q] != '\n') { ww += ws_edit_unit(q, &nx, lb, sizeof lb); q = nx; }
+            if (cx > 0 && cx + ww > w && ww <= w) { cx = 0; l++; lk_ws_ex[at] = 0; lk_ws_el[at] = (short)l; }
+        }
+        int nx, a = ws_edit_unit(at, &nx, lb, sizeof lb);
+        if (cx > 0 && cx + a > w && lk_ws_ebuf[at] != ' ') { cx = 0; l++; lk_ws_ex[at] = 0; lk_ws_el[at] = (short)l; }
+        for (int k = at + 1; k < nx && k < 2049; k++) { lk_ws_ex[k] = (short)cx; lk_ws_el[k] = (short)l; }
+        cx += a; at = nx;
     }
 }
+static void ws_edit_draw(int x, int y, int w, int maxl) {   /* the text being typed, as it is (codes shown as (Name)), word-wrapped, the cursor line always in view */
+    const int L = (int)strlen(lk_ws_ebuf); char lb[48];
+    ws_edit_layout(w);
+    const int cl = lk_ws_el[lk_ws_ecur < 2049 ? lk_ws_ecur : 2048];
+    if (cl < lk_ws_etop) lk_ws_etop = cl;
+    if (cl >= lk_ws_etop + maxl) lk_ws_etop = cl - maxl + 1;
+    if (lk_ws_etop < 0) lk_ws_etop = 0;
+    lk_ws_ebx = x; lk_ws_eby = y; lk_ws_emaxl = maxl;
+    for (int at = 0; at < L && at < 2049; ) {
+        int nx, a = ws_edit_unit(at, &nx, lb, sizeof lb); const int ln = lk_ws_el[at] - lk_ws_etop; (void)a;
+        if (ln >= 0 && ln < maxl && lk_ws_ebuf[at] != '\n') {
+            if (lb[0]) ws_text(x + lk_ws_ex[at], y + ln * 14, lb, lk_ws_protected(lk_ws_ebuf, at, nx) ? WS_GOLD : WS_DIMG, 0);
+            else { const char *t = lk_ws_ebuf + at; uint32_t cp = lk_ws_utf8(&t); lk_ws_ch(&lk_ws_f[0], (x + lk_ws_ex[at]) * lk_ws_sc, (y + ln * 14 - 3) * lk_ws_sc, cp, lk_ws_sc, WS_WHITE); }
+        }
+        at = nx;
+    }
+    { const int c = lk_ws_ecur < 2049 ? lk_ws_ecur : 2048, ln = lk_ws_el[c] - lk_ws_etop; if (ln >= 0 && ln < maxl) ws_rect(x + lk_ws_ex[c], y + ln * 14 - 2, 1, 13, WS_GOLD); }
+    if (lk_ws_etop > 0) ws_text(x + w - 8, y - 4, "^", WS_DIMG, 0);
+}
+static void lk_ws_edit_click(int mx, int my) {   /* a click into the text being typed puts the cursor there (never inside a code) */
+    const int L = (int)strlen(lk_ws_ebuf), line = (my - lk_ws_eby + 2) / 14 + lk_ws_etop; int best = L, bd = 1 << 30;
+    for (int at = 0; at <= L && at < 2049; ) {
+        if (lk_ws_el[at] == line) { int d = abs(lk_ws_ex[at] + lk_ws_ebx - mx); if (d < bd) { bd = d; best = at; } }
+        if (at == L) break;
+        char lb[48]; int nx; ws_edit_unit(at, &nx, lb, sizeof lb); at = nx;
+    }
+    if (bd < (1 << 30)) lk_ws_ecur = best;
+}
 static void ws_sel(int x0, int y0, int x1, int y1) {   /* selected row: lighter bar + golden corners */
-    ws_rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, WS_HI);
+    y0++; ws_rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, WS_HI);   /* (one pixel lower: the row above keeps its letters' feet) */
     ws_rect(x0, y0, 7, 1, WS_GOLD); ws_rect(x0, y0, 1, 4, WS_GOLD); ws_rect(x1 - 6, y0, 7, 1, WS_GOLD); ws_rect(x1, y0, 1, 4, WS_GOLD);
     ws_rect(x0, y1, 7, 1, WS_GOLD); ws_rect(x0, y1 - 3, 1, 4, WS_GOLD); ws_rect(x1 - 6, y1, 7, 1, WS_GOLD); ws_rect(x1, y1 - 3, 1, 4, WS_GOLD);
 }
@@ -540,7 +577,7 @@ static void lk_ws_page_texts(void) {
     if (lk_ws_sel < lk_ws_top) lk_ws_top = lk_ws_sel;
     if (lk_ws_sel >= lk_ws_top + rows) lk_ws_top = lk_ws_sel - rows + 1;
     if (lk_ws_top < 0) lk_ws_top = 0;
-    if (!lk_ws_nvis) ws_text(13, ly + 2, lk_ws_tr(lk_ws_dstate < 0 ? "No data (modws.dat missing)" : "No texts for this filter"), WS_GREY, xl1 - 20);
+    if (!lk_ws_nvis) ws_text(13, ly + 2, lk_ws_tr(lk_ws_dstate < 0 ? "No data (modws.dat missing)" : lk_ws_tab == 2 ? "No names for this filter" : "No texts for this filter"), WS_GREY, xl1 - 20);
     for (int k = 0; k < rows && lk_ws_top + k < lk_ws_nvis; k++) {
         const int vi = lk_ws_top + k; const lk_ws_row_t *r = &lk_ws_rows[lk_ws_vis[vi]]; const int y = ly + k * 14;
         ws_hit(9, y - 3, xl1 - 9, y + 10, WSH_ROW, vi, NULL);
@@ -566,7 +603,7 @@ static void lk_ws_page_texts(void) {
         if (lk_ws_editing) ws_edit_draw(xr0 + 13, y + 5, tw - 10, nmp ? 1 : 5);
         else { ws_clean(*r->mod ? r->mod : "", tb, sizeof tb); ws_wrap(xr0 + 13, y + 5, tw - 10, nmp ? 1 : 5, tb, WS_GREEN); }
         y += bh + 6;
-        if (!nmp && !strcmp(r->blk, "strings") && y < y1 - 90) {   /* the text boxes as in the game (the text being typed, else the own / current one) */
+        if (!nmp && !strcmp(r->blk, "strings") && y < y1 - 90 && (lk_ws_editing ? lk_ws_ebuf[0] : (*r->mod || *r->cur))) {   /* the text boxes as in the game (the text being typed, else the own / current one) */
             char raw[2100]; snprintf(raw, sizeof raw, "%s", lk_ws_editing ? lk_ws_ebuf : *r->mod ? r->mod : r->cur);
             if (lk_ws_editing) lk_ws_replace_all(raw, sizeof raw, "\n", !strcmp(lk_ws_langs[r->lang].code, "ja") ? "|" : "{SoftNewLine}");
             ws_text(xr0 + 8, y, lk_ws_tr("How it looks in the game"), WS_GOLD, tw); y += 14;
@@ -596,6 +633,7 @@ static void lk_ws_page_texts(void) {
 /* ---------- the Music page (tools/musicmod/musicmod.c plays the songs; the list of pieces = the reference disassembly's SND_Music names) ---------- */
 extern int lk_musmod_count(void), lk_musmod_vol(int num), lk_musmod_playing(void), lk_musmod_last(void), lk_musmod_save(const char *dir);
 extern const char *lk_musmod_file(int num); extern float lk_musmod_level(int num); extern void lk_musmod_set(int num, const char *path, int vol);
+extern void lk_musmod_preview(const char *path, int vol); extern int lk_musmod_previewing(void);
 typedef struct { unsigned char num, kind; const char *name; } lk_ws_piece_t;   /* kind 0 loop, 1 short (the game waits for its end: original only for now), 2 scene */
 static const lk_ws_piece_t lk_ws_pieces[] = {
     { 0x10, 2, "Title" }, { 0x11, 2, "Intro" }, { 0x01, 0, "Town" }, { 0x24, 0, "Happy village" }, { 0x15, 0, "Twinkle village" }, { 0x14, 0, "Empty town" }, { 0x23, 0, "Evil village" },
@@ -632,8 +670,16 @@ static void lk_ws_music_change(int dfile, int dvol, int orig) {   /* A: the next
     }
     else if (dvol) { if (!cur) return; vol += dvol; snprintf(path, sizeof path, "%s/%s", d, cur); lk_musmod_set(pc->num, path, vol < 0 ? 0 : vol > 200 ? 200 : vol); }
     lk_ws_mkdir(d);
+    if (lk_musmod_previewing()) { lk_musmod_preview(NULL, 0); const char *nf = lk_musmod_file(pc->num); if (nf) { char pp[1400]; snprintf(pp, sizeof pp, "%s/%s", d, nf); lk_musmod_preview(pp, lk_musmod_vol(pc->num)); } }   /* the preview follows the change */
     int ok = lk_musmod_save(d);
     snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr(ok ? "Saved. Active at once." : "Could not save!")); lk_ws_msgcol = ok ? WS_GREEN : WS_RED;
+}
+static void lk_ws_music_preview(void) {   /* X: listen to the selected piece's song alone (again = stop) */
+    if (lk_musmod_previewing()) { lk_musmod_preview(NULL, 0); lk_ws_msg[0] = 0; return; }
+    const lk_ws_piece_t *pc = &lk_ws_pieces[lk_ws_msel]; const char *f = lk_musmod_file(pc->num); char d[1100], path[1400];
+    if (!f) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Choose a song first (A).")); lk_ws_msgcol = WS_GOLD; return; }
+    lk_ws_musicdir(d, sizeof d); snprintf(path, sizeof path, "%s/%s", d, f); lk_musmod_preview(path, lk_musmod_vol(pc->num));
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Listening ... (X stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
 }
 static void lk_ws_page_music(void) {
     const int LW = lk_ws_LW, LH = lk_ws_LH, y0 = 30, y1 = LH - 29, xl1 = LW * 58 / 100;
@@ -676,8 +722,8 @@ static void lk_ws_page_music(void) {
       snprintf(t, sizeof t, "%s: %d", lk_ws_tr("Songs found"), lk_ws_nsongs); ws_text(xr0 + 8, y1 - 46, t, WS_GREY, tw);
       snprintf(t, sizeof t, "%s: %d / %d", lk_ws_tr("replaced"), n, LK_WS_NP); ws_text(xr0 + 8, y1 - 32, t, WS_GREY, tw);
       snprintf(t, sizeof t, "%s: Mods/music", lk_ws_tr("Folder")); ws_text(xr0 + 8, y1 - 18, t, WS_DIMG, tw); }
-    static const char *const keys[] = { "A", "Song", "Y", "Original", "<>", "Volume", "B", "Back", NULL };
-    lk_ws_footer(keys, "Active at once");
+    static const char *const keys[] = { "A", "Song", "X", "Listen", "Y", "Original", "<>", "Volume", "B", "Back", NULL };
+    lk_ws_footer(keys, lk_musmod_previewing() ? "Listening ..." : "Active at once");
 }
 
 /* ---------- the Mods page: the own files and the export ---------- */
@@ -694,6 +740,8 @@ static void lk_ws_page_mods(void) {
         snprintf(t, sizeof t, "%d %s", nm, lk_ws_tr("texts changed")); ws_text(LW / 2, y, t, WS_GREEN, LW / 4);
         if (nr) { snprintf(t, sizeof t, "%d %s", nr, lk_ws_tr("problems")); ws_text(LW * 3 / 4, y, t, WS_RED, LW / 4 - 16); }
         y += 14; }
+    { int n = 0; for (int i = 0; i < LK_WS_NP; i++) n += lk_musmod_file(lk_ws_pieces[i].num) != NULL;
+      if (n && y < ya - 16) { any = 1; ws_text(16, y, lk_ws_tr("Music"), WS_WHITE, LW / 2); snprintf(t, sizeof t, "%s: %d / %d", lk_ws_tr("replaced"), n, LK_WS_NP); ws_text(LW / 2, y, t, WS_GREEN, LW / 2 - 16); y += 14; } }
     if (!any) ws_text(16, y, lk_ws_tr("No own mods yet."), WS_DIMG, tw);
     /* import */
     ws_box(6, ya, LW - 7, yb - 3, WS_PUR); y = ya + 7;
@@ -708,7 +756,7 @@ static void lk_ws_page_mods(void) {
         else { snprintf(t, sizeof t, "%s  |  %d %s, %d %s, %d %s", m->info, m->nnew, lk_ws_tr("new"), m->ndiff, lk_ws_tr("differ from yours"), m->neq, lk_ws_tr("equal")); ws_text(LW * 42 / 100, yy + 1, t, m->ndiff ? WS_GOLD : WS_GREEN, LW * 56 / 100); } }
     /* export + messages */
     ws_box(6, yb, LW - 7, y1, WS_PUR); y = yb + 7;
-    ws_text(16, y, lk_ws_tr("EXPORT"), WS_GOLD, 0); ws_text(16 + ws_tw(lk_ws_tr("EXPORT")) + 16, y, lk_ws_tr("Packs your own texts into one ZIP file in the folder export, to pass on. No game data and no songs go into it."), WS_DIMG, tw - ws_tw(lk_ws_tr("EXPORT")) - 16); y += 16;
+    ws_text(16, y, lk_ws_tr("EXPORT"), WS_GOLD, 0); y += 14 * ws_wrap(16 + ws_tw(lk_ws_tr("EXPORT")) + 16, y, tw - ws_tw(lk_ws_tr("EXPORT")) - 16, 2, lk_ws_tr("Packs your own texts into one ZIP file in the folder export, to pass on. No game data and no songs go into it."), WS_DIMG) + 2;
     if (lk_ws_ask) { snprintf(t, sizeof t, "%s: %d %s", lk_ws_imp[lk_ws_isel].name, lk_ws_imp[lk_ws_isel].ndiff, lk_ws_tr("of your texts would be replaced. A = replace them, X = keep mine (only new ones come in), B = cancel.")); ws_wrap(16, y, tw, 3, t, WS_GOLD); }
     else if (lk_ws_msg[0]) { y += 14 * ws_wrap(16, y, tw, 2, lk_ws_msg, lk_ws_msgcol); if (lk_ws_exresult[0] && lk_ws_jobkind == 2) ws_wrap(16, y, tw, 1, lk_ws_exresult, WS_WHITE); }
     static const char *const keys[] = { "A", "Import", "X", "Export", "B", "Back", NULL };
@@ -778,6 +826,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     if (lk_ws_tab == 0) {   /* Music page */
         if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { lk_ws_music_change(1, 0, 0); return 1; }
         if (WSB(Y) || kdown == SDL_SCANCODE_DELETE) { lk_ws_music_change(0, 0, 1); return 1; }
+        if (WSB(X) || kdown == SDL_SCANCODE_SPACE) { lk_ws_music_preview(); return 1; }
         static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);
         int U = (cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP], D = (cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN];
         int Lf = (cur >> SDL_CONTROLLER_BUTTON_DPAD_LEFT & 1) || ks[SDL_SCANCODE_LEFT], Rt = (cur >> SDL_CONTROLLER_BUTTON_DPAD_RIGHT & 1) || ks[SDL_SCANCODE_RIGHT];
@@ -814,7 +863,7 @@ static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the foote
     if (lk_ws_tab == 3) {
         if (lk_ws_ask) { if (!strcmp(k, "A")) lk_ws_import_answer(1); else if (!strcmp(k, "X")) lk_ws_import_answer(0); else if (!strcmp(k, "B")) lk_ws_import_answer(-1); else return 0; return 1; }
         if (!strcmp(k, "A")) lk_ws_import_sel(); else if (!strcmp(k, "X")) lk_ws_export_start(0); else return 0; return 1; }
-    if (lk_ws_tab == 0) { if (!strcmp(k, "A")) lk_ws_music_change(1, 0, 0); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else return 0; return 1; }
+    if (lk_ws_tab == 0) { if (!strcmp(k, "A")) lk_ws_music_change(1, 0, 0); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else if (!strcmp(k, "X")) lk_ws_music_preview(); else return 0; return 1; }
     if (!LK_WS_LIST()) return 0;
     if (!strcmp(k, "A")) { lk_ws_edit_begin(); return 1; }
     if (!strcmp(k, "Y")) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }
@@ -848,7 +897,7 @@ static int lk_ws_mouse(const SDL_Event *ev) {   /* motion / click / double click
         case WSH_KEY: return lk_ws_key_action(h->key);
         case WSH_TAB: if (lk_ws_editing || lk_ws_searching || lk_ws_ask) return 0; lk_ws_set_tab(h->arg); if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; return 1;
         case WSH_SEARCH: if (lk_ws_editing) return 0; lk_ws_search_on(1); return 1;
-        case WSH_EDIT: if (lk_ws_tab == 0) { lk_ws_music_change(1, 0, 0); return 1; } if (!lk_ws_editing && !lk_ws_searching) lk_ws_edit_begin(); return 1;
+        case WSH_EDIT: if (lk_ws_tab == 0) { lk_ws_music_change(1, 0, 0); return 1; } if (lk_ws_editing) { lk_ws_edit_click(mx, my); return 1; } if (!lk_ws_searching) lk_ws_edit_begin(); return 1;
         case WSH_ROW: if (lk_ws_tab == 3) { if (!lk_ws_ask) { lk_ws_isel = h->arg; if (ev->button.clicks >= 2) lk_ws_import_sel(); } return 1; }
                       if (lk_ws_tab == 0) { lk_ws_msel = h->arg; lk_ws_msg[0] = 0; if (ev->button.clicks >= 2) lk_ws_music_change(1, 0, 0); return 1; }
                       if (lk_ws_editing) return 0; if (lk_ws_searching) lk_ws_search_on(0); lk_ws_sel = h->arg; if (ev->button.clicks >= 2) lk_ws_edit_begin(); return 1;   /* double click = edit */

@@ -107,7 +107,34 @@ static int lk_mm_next(float *l, float *r) {   /* the next source frame (loops at
     *l = lk_mm_buf[lk_mm_bi]; *r = lk_mm_ch == 2 ? lk_mm_buf[lk_mm_bi + 1] : *l; lk_mm_bi += lk_mm_ch; lk_mm_frame++;
     return 1;
 }
+/* ---------- listening preview (the workshop's Music page): one song alone, the game's sound silent meanwhile (MOD_WORKSHOP_PLAN 3) ---------- */
+static lk_mm_src_t lk_mm_pv; static int lk_mm_pvon, lk_mm_pvch, lk_mm_pvhz, lk_mm_pvn, lk_mm_pvi; static float lk_mm_pvg, lk_mm_pvp[2], lk_mm_pvc[2]; static double lk_mm_pvacc; static int16_t lk_mm_pvbuf[4096 * 2];
+void lk_musmod_preview(const char *path, int vol) {   /* path NULL = stop */
+    if (lk_mm_pvon) { lk_mm_src_close(&lk_mm_pv); lk_mm_pvon = 0; }
+    if (!path) return;
+    if (lk_mm_src_open(&lk_mm_pv, path) || lk_mm_pv.ch < 1 || lk_mm_pv.ch > 2 || lk_mm_pv.hz < 8000 || lk_mm_pv.hz > 96000) { lk_mm_src_close(&lk_mm_pv); printf("musicmod: preview: %s cannot be played\n", path); return; }
+    float rms = 0; for (int i = 0; i < lk_mm_n; i++) if (!strcmp(lk_mm_p[i].path, path) && lk_mm_rms[i] > 0) rms = lk_mm_rms[i];
+    float lev = rms > 1.0f ? LK_MM_TARGET / rms : 0.35f; if (lev < 0.05f) lev = 0.05f; if (lev > 4.0f) lev = 4.0f;
+    lk_mm_pvg = lev * (float)vol / 100.0f; lk_mm_pvch = lk_mm_pv.ch; lk_mm_pvhz = lk_mm_pv.hz; lk_mm_pvn = lk_mm_pvi = 0; lk_mm_pvacc = 1.0; lk_mm_pvp[0] = lk_mm_pvp[1] = lk_mm_pvc[0] = lk_mm_pvc[1] = 0; lk_mm_pvon = 1;
+    printf("musicmod: preview %s (x%.2f)\n", path, lk_mm_pvg);
+}
+int lk_musmod_previewing(void) { return lk_mm_pvon; }
+static int lk_mm_pvnext(float *l, float *r) {
+    for (int t = 0; lk_mm_pvi >= lk_mm_pvn; t++) { if (t > 2) return 0; size_t want = 4096 * 2 - (4096 * 2) % (size_t)lk_mm_pvch; size_t got = lk_mm_src_read(&lk_mm_pv, lk_mm_pvbuf, want);
+        if (!got) { if (lk_mm_src_seek(&lk_mm_pv, 0)) return 0; continue; } lk_mm_pvn = (int)got; lk_mm_pvi = 0; }   /* the whole file repeats */
+    *l = lk_mm_pvbuf[lk_mm_pvi]; *r = lk_mm_pvch == 2 ? lk_mm_pvbuf[lk_mm_pvi + 1] : *l; lk_mm_pvi += lk_mm_pvch; return 1;
+}
 static int lk_musmod_mix(const int16_t *in, int16_t *out, int n) {   /* 1 = out holds in + the own song */
+    if (lk_mm_pvon && n > 0) {   /* the preview replaces the whole sound */
+        int music, sfx, talk; lk_snd_get(&music, &sfx, &talk); (void)sfx; (void)talk;
+        const float g = lk_mm_pvg * (float)(music > 0 ? music : 100) / 100.0f, step = (float)lk_mm_pvhz / 44100.0f; (void)in;
+        for (int i = 0; i < n; i++) {
+            while (lk_mm_pvacc >= 1.0) { lk_mm_pvp[0] = lk_mm_pvc[0]; lk_mm_pvp[1] = lk_mm_pvc[1]; if (!lk_mm_pvnext(&lk_mm_pvc[0], &lk_mm_pvc[1])) { lk_musmod_preview(NULL, 0); memset(out + 2 * i, 0, (size_t)(n - i) * 4); return 1; } lk_mm_pvacc -= 1.0; }
+            for (int c = 0; c < 2; c++) { float v = (lk_mm_pvp[c] + (lk_mm_pvc[c] - lk_mm_pvp[c]) * (float)lk_mm_pvacc) * g; out[2 * i + c] = (int16_t)(v > 32767.f ? 32767 : v < -32768.f ? -32768 : v); }
+            lk_mm_pvacc += step;
+        }
+        return 1;
+    }
     if (!lk_mm_open || lk_mm_paused || n <= 0) return 0;
     int music, sfx, talk; lk_snd_get(&music, &sfx, &talk);
     const float rms = lk_mm_rms[lk_mm_cur], lev = rms > 1.0f ? LK_MM_TARGET / rms : 0.35f;   /* matched loudness (not measured yet: a safe guess) */

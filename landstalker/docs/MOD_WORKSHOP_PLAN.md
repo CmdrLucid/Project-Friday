@@ -185,3 +185,10 @@ lines indented 16 px, a word that would end past x 268 starts a new line (PrintS
 3 lines per box; the game SCROLLS further lines up (no new box): the preview shows them in a second box, more as '+ N more lines'. CHECKED against the game: own text for 005A (the priest,
 recording rec_20261202_0521 frame 427, LANDSTALKER_LANGDIR) -> the game showed 'Priester: Gib gut acht auf deinem / langen Weg durch die Wälder und / Höhlen, und möge die Göttin dich /
 immer segnen, wohin du auch / gehst!' and the preview (test aid LANDSTALKER_WSPREVIEW_SPEAKER=Priester) breaks every line the same. Letter shapes are the workshop font.
+
+**v12 / v13 (2026-12-02, user "mach sonst weiter mit was du weiter machen kannst"):** LISTENING PREVIEW on the Music page (X / Space / click; musicmod.c lk_musmod_preview: the song alone, the
+game's sound replaced while it plays, matched loudness x the piece's volume; stops on X, another page, closing the workshop, follows a song / volume change). Window test: the WAV during the
+preview correlated 1.000 with the user's song = nothing of the game in it. The field being typed now wraps BY WORDS, keeps the cursor line in view (^ when scrolled), a MOUSE CLICK puts the
+cursor there (never inside a code), Up / Down move a line (window test: click at the start of '(Ctl0)Ausrüsten' -> cursor at 0). Picture sweep of Texts / Names / Mods in all 9 languages:
+every letter present; fixed: the selection bar hid one pixel of the row above, the Japanese Names page said 'no texts', the Mods page had lost the music line, the export note was cut, an empty
+text showed an empty preview heading. Player guide MOD_WORKSHOP.md and docs/MODDING.md rewritten for the in-game workshop (Sonnet helper, checked by the lead; + the preview line).

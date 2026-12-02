@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """MOD WORKSHOP in the game (docs/MOD_WORKSHOP_PLAN.md), drawn over the whole window like the area map (patch_roommap.py), in the colours of
-the options menu / mock-ups v1 (user 2026-12-02).  v11: the NAMES page (main characters = charnames, then the name table = names; own name field, letter count for main characters (12), the name in a dialogue line; names left the Texts page).
+the options menu / mock-ups v1 (user 2026-12-02).  v13: the field being typed wraps by words, keeps the cursor line in view, mouse click / Up / Down move the cursor.
+v12: Music page X / Space = listening preview (the song alone, the game silent; stops on X, another page, closing).
+v11: the NAMES page (main characters = charnames, then the name table = names; own name field, letter count for main characters (12), the name in a dialogue line; names left the Texts page).
 v10: the helper programs run through core/lk_spawn.c (tools/modws/lk_spawn.c: Linux posix_spawn, WINDOWS CreateProcessW without a console window): Apply / Export / Import on Windows too.
 v9: IMPORT on the Mods page (tools/modimport.py: <mods>/import, checked, asks before own texts are replaced: A replace / X keep mine / B cancel; the data reloads afterwards).
 v8: Japanese texts (jplang.py), the Mods page (own mods per language / music, EXPORT of the own texts to <mods>/export/*.zip by tools/modexport.py (texts only, user)).
@@ -21,7 +23,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v11"
+VER = "LK_MODWS v13"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -101,9 +103,10 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
     { const char *e = getenv("LANDSTALKER_WSAUTOMOD"); if (e && *e) { char blk[40], key[80]; const char *t = strchr(e, '='); int n = 0;   /* test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it */
         if (t && sscanf(e, "%39s %79[^=]%n", blk, key, &n) == 2) { lk_ws_pick_lang(); const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_lang];
             for (int i = g->r0; i < g->r1; i++) if (!strcmp(lk_ws_rows[i].blk, blk) && !strcmp(lk_ws_rows[i].key, key)) { lk_ws_set_mod(&lk_ws_rows[i], t + 1); lk_ws_apply_start(); printf("modws: automod %s %s = '%s'\n", blk, key, t + 1); break; } } } }
-    { const char *e = getenv("LANDSTALKER_WSCLICKS"); if (e && *e && s_window) { const char *q = e; int x, y, c, n;   /* test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move) */
+    { const char *e = getenv("LANDSTALKER_WSCLICKS"); if (e && *e && s_window) { const char *q = e; int x, y, c, n;   /* test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move; clicks -2 = key, x = scancode) */
         while (sscanf(q, "%d,%d,%d%n", &x, &y, &c, &n) == 3) { SDL_Event me; memset(&me, 0, sizeof me);
             if (c > 0) { me.type = SDL_MOUSEBUTTONDOWN; me.button.windowID = SDL_GetWindowID(s_window); me.button.button = SDL_BUTTON_LEFT; me.button.state = SDL_PRESSED; me.button.clicks = (Uint8)c; me.button.x = x; me.button.y = y; }
+            else if (c == -2) { me.type = SDL_KEYDOWN; me.key.windowID = SDL_GetWindowID(s_window); me.key.state = SDL_PRESSED; me.key.keysym.scancode = (SDL_Scancode)x; me.key.keysym.sym = SDL_GetKeyFromScancode((SDL_Scancode)x); SDL_PushEvent(&me); q += n; if (*q == ';') q++; else break; continue; }   /* clicks -2 = a key press (x = SDL scancode) */
             else if (c < 0) { me.type = SDL_MOUSEMOTION; me.motion.windowID = SDL_GetWindowID(s_window); me.motion.x = x; me.motion.y = y; }
             else { me.type = SDL_MOUSEWHEEL; me.wheel.windowID = SDL_GetWindowID(s_window); me.wheel.y = y; me.wheel.preciseY = (float)y; }   /* (sdl2-compat on SteamOS rebuilds y from preciseY) */
             { int m = lk_ws_mouse(&me); printf("modws: test %s %d,%d -> %d\n", c > 0 ? "click" : "wheel", x, y, m); if (m < 0) { closing = 1; tclose = SDL_GetTicks(); } if (m > 0) { lk_ws_dirty = 1; lk_disp_present(lk_rm_lastfb); } } q += n;   /* straight to the handler (sdl2-compat drops a pushed wheel's y) */ if (*q == ';') q++; else break; } } }
@@ -127,6 +130,7 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
             printf("modws: auto close after %u ms, audio queued %u bytes\n", SDL_GetTicks() - t0, s_audio_dev > 0 ? SDL_GetQueuedAudioSize(s_audio_dev) : 0u); fflush(stdout); break; } }
         if (redraw) { lk_ws_dirty = 1; lk_disp_present(lk_rm_lastfb); } else SDL_Delay(10);
     }
+    { extern void lk_musmod_preview(const char *path, int vol); lk_musmod_preview(NULL, 0); }   /* a listening preview ends with the workshop */
     while (lk_ws_applying) { lk_mapmus_pump(); if (!lk_ws_apply_poll()) SDL_Delay(10); }   /* an Apply still running finishes first (it has a time limit) */
     if (lk_ws_searching) lk_ws_search_on(0);
     SDL_ShowCursor(sysptr);

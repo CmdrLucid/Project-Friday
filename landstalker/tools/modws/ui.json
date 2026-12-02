@@ -1489,5 +1489,45 @@
   "uk": "Ім'я",
   "ko": "이름",
   "ja": "なまえ"
+ },
+ "Listen": {
+  "de": "Anhören",
+  "fr": "Écouter",
+  "es": "Escuchar",
+  "it": "Ascolta",
+  "ru": "Слушать",
+  "uk": "Слухати",
+  "ko": "듣기",
+  "ja": "きく"
+ },
+ "Listening ...": {
+  "de": "Hörprobe ...",
+  "fr": "Écoute ...",
+  "es": "Escuchando ...",
+  "it": "Ascolto ...",
+  "ru": "Прослушивание ...",
+  "uk": "Прослуховування ...",
+  "ko": "듣는 중 ...",
+  "ja": "きいています ..."
+ },
+ "Choose a song first (A).": {
+  "de": "Wähle zuerst einen Song (A).",
+  "fr": "Choisis d'abord une chanson (A).",
+  "es": "Elige primero una canción (A).",
+  "it": "Scegli prima una canzone (A).",
+  "ru": "Сначала выбери песню (A).",
+  "uk": "Спершу вибери пісню (A).",
+  "ko": "먼저 노래를 고르세요 (A).",
+  "ja": "まず きょくを えらんでね (A)。"
+ },
+ "Listening ... (X stops it, the game is silent meanwhile)": {
+  "de": "Hörprobe ... (X beendet sie, das Spiel ist solange still)",
+  "fr": "Écoute ... (X l'arrête, le jeu se tait pendant ce temps)",
+  "es": "Escuchando ... (X la detiene, el juego calla mientras)",
+  "it": "Ascolto ... (X lo ferma, il gioco tace nel frattempo)",
+  "ru": "Прослушивание ... (X — стоп, игра пока молчит)",
+  "uk": "Прослуховування ... (X — стоп, гра поки мовчить)",
+  "ko": "듣는 중 ... (X로 멈춤, 그동안 게임 소리는 꺼짐)",
+  "ja": "きいています ... (Xで とめる、そのあいだ ゲームは しずか)"
  }
 }
