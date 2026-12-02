@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (534)
+## Environment variables (537)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -301,6 +301,9 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_MODEL_GRID` (tools/patch_model.py) - LANDSTALKER_MODEL_AT="f1,f2" toggles at those frames (headless tests); LANDSTALKER_MODEL_GRID=0 hides the grid. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_MODEL_LOG` (tools/patch_model.py) - Env LANDSTALKER_MODEL=1 switches it on (off by default, debug aid); LANDSTALKER_MODEL_LOG=N prints, every N frames, per entity the game's screen position and the model's (they must agree). [docs: FORMATS]
 - `LANDSTALKER_MODS` (tools/modlayer.py, firstrun.py) - firstrun.py sets LANDSTALKER_MODS for the packages (mods_for_app()); without it: <this tools folder>/../Mods. [docs: DEBUGGING, HANDOFF, INDEX, MODDING, MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_MUSICMOD` (tools/musicmod/musicmod.c) - LANDSTALKER_MUSICMOD=0: own songs off (the original music)
+- `LANDSTALKER_MUSICMOD_DAT` **(test aid)** (tools/musicmod/musicmod.c) - test aid: another musicmod.dat
+- `LANDSTALKER_MUSICMOD_LOG` **(test aid)** (tools/musicmod/musicmod.c) - test aid: print what the own music does
 - `LANDSTALKER_NAMES` (tools/patch_lang.py) - (Options > Names; ~/.landstalker_names, env LANDSTALKER_NAMES): loads <code>.jpn.bin instead of <code>.bin, and for English the generated en.jpn.bin (the original text with the names swapped) */
 - `LANDSTALKER_NATIVEPACE` (tools/patch_nativepace.py) - LANDSTALKER_NATIVEPACE=1: when the line clock is about to enter the VBlank line and the wait bit is still clear, the clock is held at the end [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_NATIVEPACE_CAP` (tools/patch_nativepace.py) - without the wait bit, room loads): at most LANDSTALKER_NATIVEPACE_CAP lines (default 262 = one frame) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, TIMING_PLAN]

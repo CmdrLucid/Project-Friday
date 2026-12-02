@@ -281,6 +281,8 @@ python3 tools/patch_centre.py .deps/genrecomp
 python3 tools/patch_autokey.py .deps/genrecomp
 # Options > Mods opens the Mod Workshop (root row above Quit Game, both option menus; tools/patch_modwsmenu.py, after the other menu patches)
 python3 tools/patch_modwsmenu.py .deps/genrecomp
+# Own songs instead of the game music: <mods>/music/music.json -> build/lang/musicmod.dat (tools/musicmod.py at every start), player tools/musicmod/musicmod.c (tools/patch_musicmod.py; LANDSTALKER_MUSICMOD=0 = off)
+python3 tools/patch_musicmod.py .deps/genrecomp
 # Quick Items in the Start menu: Modern HUD keeps the two quick discs in the menu; the assigned item's icon flies into its button (Classic + Modern; tools/patch_quickfly.py)
 python3 tools/patch_quickfly.py .deps/genrecomp
 # a night at the inn ends in the morning: Day / Night clock -> 07:00 at the fade-in after HandleInnStay (GitHub #24; tools/patch_innmorning.py, needs patch_lights / patch_altpad)

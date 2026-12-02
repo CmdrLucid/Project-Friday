@@ -1,4 +1,4 @@
-# Replace the music by mods: idea, only checked, NOT started
+# Replace the music by mods: PROTOTYPE BUILT 2026-12-02 (MP3; see 'Status' at the end)
 
 Date 2026-12-01, dev bba3763. User: "ob wir via Mod Musik ersetzen können ... müsste die Musik gleich lang sein oder dürfte die auch anders lang sein, und könnte das auch
 MP3-Format sein oder muss es OGG sein?" Read in our code, the notes and the reference disassembly only; nothing was built or listened to.
@@ -53,3 +53,15 @@ We ship no music. Players add their own files. New versions of the original melo
 1. Measure: list music numbers with the pieces' names, loops or short pieces, fades (LANDSTALKER_SNDTRACE, reference disassembly).
 2. Prototype, off by default: ONE looping piece (Massan) as OGG, then test loop, volume, effects, pause and room changes; without a file: sound identical.
 3. All looping music, loop points, MP3. 4. The page 'Music' (MOD_WORKSHOP_PLAN.md, step 4). 5. Short pieces and scene music.
+
+## Status (2026-12-02, user: "könntest du Musik austauschen ja auch machen und selbst testen")
+- BUILT: tools/patch_musicmod.py (LK_MUSICMOD v1) + player tools/musicmod/musicmod.c + data tools/musicmod.py (<mods>/music/music.json -> build/lang/musicmod.dat, run by modlayer sync at every start).
+  `music.json`: `{"pieces": {"33": {"file": "kirche.mp3", "volume": 100, "loop_start": 0, "loop_end": 0}}}` (key = music number, decimal or "0x21"; loop in seconds, 0 = whole file).
+- How: every 68K write to the mailbox $1FFF (mem68k.c) goes to lk_musmod_cmd: 1..$2F with a song = start it (same number while paused = resume), a number without a song = pause (the original plays: fanfares,
+  RestoreBGM brings the room music back = resume), $FD fade over 2 s, $FE stop; quick load (z80_set_context) stops it. While it plays, sound.c lk_snd_gain gives the MUSIC channels 0 (effects unchanged).
+  Mixed into every block at the start of platform_queue_audio (before the WAV capture), linear resampling to 44100 Hz, mono -> both sides, piece volume x the Music volume.
+- Decoder: minimp3 (CC0) is already compiled into the game by Genesis Plus GX (cart_hw/yx5200.c) -> MP3 only for now. OGG (Tremor in the same tree) needs its files in the build lists (zigbuild + CMake).
+- TESTS (headless Massan replay, 3000 frames, LANDSTALKER_WAV, own test tone 48 kHz mono, all 47 numbers mapped): commands seen $01, $10 (title), $FE, $21 (church); from the church on only the test tone
+  (FFT peaks on its notes), it loops past the 6 s file end; with volume 0 the WAV is SILENT except the effects (original music muted, RMS 1700 -> 0). WITHOUT musicmod.dat the WAV is BYTE IDENTICAL to a build without the patch (3000 frames, built twice for this). Recording rec_20261202_0521 to frame 14000 (all numbers mapped): church $21 -> fade -> town $01 -> fade -> overworld $13 -> tree warp $1D -> $13, each piece starts its song; only $13 mapped: the song plays, $FD fades it, $1D during the fade ends it (fix: a fading song is over, as the original), $13 starts it again. A chest / fanfare pause + resume was not in a recording (the pause path ran with $1D before the fix).
+- OPEN: OGG, LOOPSTART tags, the Music page of the workshop (step 4 of MOD_WORKSHOP_PLAN), a test with a short piece (chest / fanfare pause + resume), map / fast forward,
+  the user's ears (crackle, loudness). Never ship music; the user's own files stay local.
