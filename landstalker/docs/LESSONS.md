@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-738
-  - 449 entries, newest at the END; the last 12: 726 (2026-12-02) The game PUSHES dialogue lines up...; 727 (2026-12-02) Japanese voiced kana (ド, が) are ba...; 728 (2026-12-02) windows.h does not belong into pla...; 729 (2026-12-02) A test copy of modws.dat must poin...; 730 (2026-12-02) The workshop font Galmuri 11 has 1...; 731 (2026-12-02) A background thread that reads a t...; 732 (2026-12-02) Windows rename() never replaces an...; 733 (2026-12-02) Windows narrow file APIs (fopen, o...; 734 (2026-12-02) Python on Windows writes '\r\n' in...; 735 (2026-12-02) A hidden test window has no focus:...; 736 (2026-12-02) zig 0.16 zig cc x.rc fails with 'F...; 737 (2026-12-02) A NEW tools/ sub folder (modws, mu...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-739
+  - 450 entries, newest at the END; the last 12: 727 (2026-12-02) Japanese voiced kana (ド, が) are ba...; 728 (2026-12-02) windows.h does not belong into pla...; 729 (2026-12-02) A test copy of modws.dat must poin...; 730 (2026-12-02) The workshop font Galmuri 11 has 1...; 731 (2026-12-02) A background thread that reads a t...; 732 (2026-12-02) Windows rename() never replaces an...; 733 (2026-12-02) Windows narrow file APIs (fopen, o...; 734 (2026-12-02) Python on Windows writes '\r\n' in...; 735 (2026-12-02) A hidden test window has no focus:...; 736 (2026-12-02) zig 0.16 zig cc x.rc fails with 'F...; 737 (2026-12-02) A NEW tools/ sub folder (modws, mu...; 738 (2026-12-02) Pad buttons of our own pages (Mod...
 
 <!-- /TOC -->
 
@@ -735,3 +735,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-02) A hidden test window has no focus: the game pauses (focus pause) and looks hung. Always LANDSTALKER_NOFOCUSPAUSE=1 with LANDSTALKER_HIDDEN=1 (Linux and Wine).
 - (2026-12-02) zig 0.16 `zig cc x.rc` fails with 'FileNotFound' when the .rc is not in the working folder: run that command in the .rc's folder with absolute paths for the rest.
 - (2026-12-02) A NEW tools/ sub folder (modws, musicmod) must be added in THREE places: packaging/make_appimage.py, make_windows_zip.py (the 'for sub in' list) and firstrun.py TOOL_SUBDIRS (copy into the build folder + build id). Missing = every player's first build stops (only packaging/test_appimage.sh finds it; worldmap had the same miss on 2026-12-01). tools/check_docs.py now checks it.
+- (2026-12-02) Pad buttons of our own pages (Mod Workshop) must follow the GAME's keybindings, not the Xbox letters: on the Deck the game goes back with A (Mega Drive B) and a player may have Mega Drive C unbound (the user does: 'c 0'), so 'confirm' needs a fallback (C, else A). Test footer labels with the user's ~/.landstalker_keys copy AND the defaults.
