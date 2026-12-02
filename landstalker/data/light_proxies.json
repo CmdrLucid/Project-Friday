@@ -4931,6 +4931,16 @@
         ],
         "replace": true,
         "why": "room 33 castle court (2026-11-28): the left curtain wall (x 30, 176) goes on to the keep behind the slim corner tower; cells (30,31..32) are void in the height map = painted water 0, a hole in the wall for the light"
+      },
+      {
+        "op": "remove",
+        "cells": [
+          41,
+          30,
+          41,
+          30
+        ],
+        "why": "castle court: automatic lathe on the floor (z 0) beside the drawn stone stacks / flower bed, mis-anchored; the height map holds the raised blocks (2026-11-21, leftover sweep) | copied from room 32 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
       }
     ],
     "51": [
@@ -7430,6 +7440,54 @@
         "air": true,
         "floor": 16,
         "why": "castle table on legs (collision = a solid box): the measured shape of remake/lib/furniture.py, placed by remake/tools/furniture_ops.py; user 2026-11-09 'beides ja' / '1 und 2'"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          14,
+          16,
+          14
+        ],
+        "file": "proxies/brazier_89.obj",
+        "surface": true,
+        "floor": 16,
+        "carrier": {
+          "r": 12,
+          "axis": [
+            250,
+            235
+          ],
+          "z": 80
+        },
+        "why": "castle standing torch (not found by furniture_ops brazier_stands): the lathe of 51..62 on floor 16, axis MEASURED with proxy_overlay = flame light point + (-11, -4); user 2026-11-12 '89 und 73 auch noch'; 2026-11-13 (user, room 99 stripes): cells widened to the AXIS cell (the rect was the flame tile's cell, one to the right: the stand's uncovered corner sub columns kept the wall height = phantom pillars above the flame, hard vertical stripes up the wall) | copied from room 89 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          28,
+          19,
+          28,
+          26
+        ],
+        "file": "proxies/rail_89.obj",
+        "surface": true,
+        "floor": 0,
+        "why": "balustrade of room 89: NEAR-FINAL model (remake/recipes/balustrade, user OK 2026-11-13 on the v2 clay preview): turned ribbed balusters on the 8 grid as drawn, rounded handrail + plinth swept with the mitred corner, posts with ball caps; measured with proxy_overlay (6x / 16x). Replaces the solid cell row of the height map (box shadows) and the box proxy of 2026-11-12 || 2026-11-13 (user, 95: 'komische Ecken im Licht' on the steps): the op floor of the rail cells = the stair / well height under them (was the room floor: a false 32 high strip beside the steps whose top lit up as boxes on the treads); the model carries the stairwell's side wall under the rail | copied from room 89 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          28,
+          19,
+          28,
+          26
+        ],
+        "file": "proxies/rail_89_rail.obj",
+        "surface": true,
+        "air": true,
+        "floor": 0,
+        "why": "the handrail of the room 89 balustrade (remake/recipes/balustrade; 'air') | copied from room 89 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
       }
     ],
     "89": [
@@ -7688,6 +7746,27 @@
         "air": true,
         "floor": 0,
         "why": "Kayla's messy laid dining table (castle table of 96 + plates, dishes, cups, tipped goblet; bones, food scraps, bottles on the floor around it): NEAR-FINAL model remake/recipes/dining_table/dining98.py, positions read off the object layer; user OK 2026-11-13 ('passt')"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          13,
+          26,
+          14,
+          26
+        ],
+        "file": "proxies/brazier_99.obj",
+        "surface": true,
+        "floor": 0,
+        "carrier": {
+          "r": 12,
+          "axis": [
+            218,
+            427
+          ],
+          "z": 64
+        },
+        "why": "castle standing torch beside a wall (collision = a blocked floor cell of height 0 or none; not found by furniture_ops brazier_stands): the lathe of 51..62, axis MEASURED with proxy_overlay = the flame tile's light point + (-11, -4) like room 85; user 2026-11-12 'Fackel in 103 ... 99 pruefen ... 100, 97, 96'; 2026-11-13 (user, room 99 stripes): cells widened to the AXIS cell (the rect was the flame tile's cell, one to the right: the stand's uncovered corner sub columns kept the wall height = phantom pillars above the flame, hard vertical stripes up the wall) | copied from room 99 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
       }
     ],
     "99": [
@@ -15435,6 +15514,42 @@
           17
         ],
         "why": "Same map as room 453 (identical height map and automatic shapes): Automatic shapes on the raised pine bed (height 2, cells 15..21,15..16) at the foot of the cliff: hip #0 (x 256..336 y 240..272, z 32..78, object 1 part 3: no building there) and the flat lathe #4 (296,272, z 24..25, r 28, 'small object 5' = a rest of that bed): the disc floated over the path and cast a flat trapezoid / oval shadow (user 2026-11-19 rec_20261119_1305, x 16 y 17.0C); copied (user 2026-11-19: 'In Raum 452 gibt es immer noch diesen rautenfoermigen Kastenschatten')"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          33,
+          14,
+          36,
+          14,
+          16
+        ],
+        "replace": true,
+        "why": "phantomcheck none run (33, 14)..(40, 14) z 96 face +y (8 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py; tested 2026-11-26: sword glow / daylight edges at the run not worse, room better) | copied from room 452 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          37,
+          14,
+          40,
+          14,
+          32
+        ],
+        "replace": true,
+        "why": "phantomcheck none run (33, 14)..(40, 14) z 96 face +y (8 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py; tested 2026-11-26: sword glow / daylight edges at the run not worse, room better) | copied from room 452 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          25,
+          14,
+          28,
+          14,
+          16
+        ],
+        "replace": true,
+        "why": "phantomcheck none run (25, 14)..(28, 14) z 96 face +y (4 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py; tested 2026-11-26: sword glow / daylight edges at the run not worse, room better) | copied from room 452 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
       }
     ],
     "601": [
@@ -18303,6 +18418,18 @@
           26
         ],
         "why": "old automatic twig lathe (24 wide) beside the dead twig models of remake/recipes/dead_twig/auto_twigs.py (its centre lies off the twig's foot cell; found 2026-11-21 by the placeholder count)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          32,
+          26,
+          33,
+          26,
+          0
+        ],
+        "replace": true,
+        "why": "phantomcheck none run (32, 26)..(33, 26) z 16 face +y (2 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py neighbour height; tested 2026-11-26 round 2: sword glow / daylight not worse at any spot, room better) | copied from room 436 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
       }
     ],
     "436": [
@@ -26410,6 +26537,18 @@
         "file": "proxies/rock_508_e.obj",
         "surface": true,
         "why": "room 508 ROCK WALL piece e (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: long left rock wall (x <= 20, barrier x 21..23 rows 16..28 / 50..60 beside the terraces) and the back wall (rows <= 15) with the gap of the back exit (33..34 x 13..15); room 483 = the same map and picture"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          25,
+          16,
+          26,
+          16,
+          24
+        ],
+        "replace": true,
+        "why": "phantomcheck none run (25, 16)..(26, 16) z 32 face +y (2 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py drawn edge height; tested 2026-11-26 round 2: sword glow / daylight not worse at any spot, room better) | copied from room 483 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
       }
     ],
     "563": [
@@ -31514,6 +31653,110 @@
         ],
         "replace": true,
         "why": "room 35: the fall cells in front of the tower face (light only) lie at -400 so the view rays reach the drawn face below the climbing cubes (the keep mesh runs down to -400)"
+      }
+    ],
+    "94": [
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          14,
+          16,
+          14
+        ],
+        "file": "proxies/brazier_95.obj",
+        "surface": true,
+        "floor": 32,
+        "carrier": {
+          "r": 12,
+          "axis": [
+            250,
+            235
+          ],
+          "z": 96
+        },
+        "why": "castle standing torch of room 95 (collision cell (16, 14) walkable, top block $2D): the brazier lathe of 51..62 on the floor 32, axis MEASURED with proxy_overlay; user 2026-11-12; 2026-11-13 (user, room 99 stripes): cells widened to the AXIS cell (the rect was the flame tile's cell, one to the right: the stand's uncovered corner sub columns kept the wall height = phantom pillars above the flame, hard vertical stripes up the wall) | copied from room 95 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          19,
+          19,
+          20
+        ],
+        "file": "proxies/rail_95.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "balustrade of room 95: NEAR-FINAL model (remake/recipes/balustrade, user OK 2026-11-13 on the v2 clay preview): turned ribbed balusters on the 8 grid as drawn, rounded handrail + plinth swept with the mitred corner, posts with ball caps; measured with proxy_overlay (6x / 16x). Replaces the solid cell row of the height map (box shadows) and the box proxy of 2026-11-12 || 2026-11-13 (user, 95: 'komische Ecken im Licht' on the steps): the op floor of the rail cells = the stair / well height under them (was the room floor: a false 32 high strip beside the steps whose top lit up as boxes on the treads); the model carries the stairwell's side wall under the rail | copied from room 95 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          19,
+          19,
+          20
+        ],
+        "file": "proxies/rail_95_rail.obj",
+        "surface": true,
+        "air": true,
+        "floor": 16,
+        "why": "the handrail of the room 95 balustrade (remake/recipes/balustrade; 'air') | copied from room 95 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          21,
+          19,
+          27
+        ],
+        "file": "proxies/rail_95.obj",
+        "surface": true,
+        "floor": 0,
+        "why": "balustrade of room 95: NEAR-FINAL model (remake/recipes/balustrade, user OK 2026-11-13 on the v2 clay preview): turned ribbed balusters on the 8 grid as drawn, rounded handrail + plinth swept with the mitred corner, posts with ball caps; measured with proxy_overlay (6x / 16x). Replaces the solid cell row of the height map (box shadows) and the box proxy of 2026-11-12 || 2026-11-13 (user, 95: 'komische Ecken im Licht' on the steps): the op floor of the rail cells = the stair / well height under them (was the room floor: a false 32 high strip beside the steps whose top lit up as boxes on the treads); the model carries the stairwell's side wall under the rail | copied from room 95 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          21,
+          19,
+          27
+        ],
+        "file": "proxies/rail_95_rail.obj",
+        "surface": true,
+        "air": true,
+        "floor": 0,
+        "why": "the handrail of the room 95 balustrade (remake/recipes/balustrade; 'air') | copied from room 95 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          27,
+          18,
+          27
+        ],
+        "file": "proxies/rail_95.obj",
+        "surface": true,
+        "floor": 0,
+        "why": "balustrade of room 95: NEAR-FINAL model (remake/recipes/balustrade, user OK 2026-11-13 on the v2 clay preview): turned ribbed balusters on the 8 grid as drawn, rounded handrail + plinth swept with the mitred corner, posts with ball caps; measured with proxy_overlay (6x / 16x). Replaces the solid cell row of the height map (box shadows) and the box proxy of 2026-11-12 || 2026-11-13 (user, 95: 'komische Ecken im Licht' on the steps): the op floor of the rail cells = the stair / well height under them (was the room floor: a false 32 high strip beside the steps whose top lit up as boxes on the treads); the model carries the stairwell's side wall under the rail | copied from room 95 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          15,
+          27,
+          18,
+          27
+        ],
+        "file": "proxies/rail_95_rail.obj",
+        "surface": true,
+        "air": true,
+        "floor": 0,
+        "why": "the handrail of the room 95 balustrade (remake/recipes/balustrade; 'air') | copied from room 95 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
       }
     ]
   },

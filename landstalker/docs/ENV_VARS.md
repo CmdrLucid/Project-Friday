@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (520)
+## Environment variables (524)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -327,7 +327,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
-- `LANDSTALKER_OSHOT_SIZE` (tools/patch_roommap.py, tools/patch_subpix.py) - (LANDSTALKER_SHOT_DIR/mapshot_FRAME.png, size LANDSTALKER_OSHOT_SIZE or 1280x800), also headless [docs: INDEX, MAP]
+- `LANDSTALKER_OSHOT_SIZE` (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE, LANDSTALKER_WSSHOT_PAGE 0 / 1) [docs: INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_OWN_ACT_CRAM` (tools/patch_own.py) - static int lk_o_actcram; /* LANDSTALKER_OWN_ACT_CRAM=1: the fade level is read from the VDP's CRAM (old way) instead of the game's active palette copy $FF0ED0 */ [docs: INDEX]
 - `LANDSTALKER_OWN_ANIM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
@@ -426,7 +426,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SHADOW_SOFT` (tools/patch_shadow.py) - picture only, ~/.landstalker_softshadow = 1 or LANDSTALKER_SHADOW_SOFT=1 */ [docs: INDEX]
 - `LANDSTALKER_SHARP` (tools/patch_display.py) - LANDSTALKER_SHARP=0 switches it off (old nearest look); exact integer scales are never touched. */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_SHOT` **(test aid)** (tools/patch_gpucomp.py, tools/patch_shot.py, src/main.c) - frame recorder, no test aid that reads rows (LANDSTALKER_SHOT, GENRECOMP_ASCII, LANDSTALKER_MAPSHOT). [docs: CPU_LIGHT_REMOVAL, DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_SHOT_DIR` (tools/patch_gpu.py, tools/patch_own.py, tools/patch_roommap.py, tools/patch_shot.py +2) - to LANDSTALKER_SHOT_DIR as present_<frame>_<gpu|cpu>.png (compare the two paths). [docs: DEBUGGING, LESSONS]
+- `LANDSTALKER_SHOT_DIR` (tools/patch_gpu.py, tools/patch_modws.py, tools/patch_own.py, tools/patch_roommap.py +3) - to LANDSTALKER_SHOT_DIR as present_<frame>_<gpu|cpu>.png (compare the two paths). [docs: DEBUGGING, LESSONS]
 - `LANDSTALKER_SHOT_SCALE` (tools/patch_shot.py) - LANDSTALKER_SHOT_SCALE=<n> repeat every pixel n x n times (default 1) [docs: DEBUGGING]
 - `LANDSTALKER_SHWARM` **(test aid)** (tools/patch_shaderwarm.py) - window, GPU Filters On and Lighting On. LANDSTALKER_SHWARM=0 switches it off (test aid: the old behaviour); LANDSTALKER_SHWARM_SHOT=file.bmp saves the loading screen [docs: HANDOFF]
 - `LANDSTALKER_SHWARM_SHOT` **(test aid)** (tools/patch_shaderwarm.py) - test aid: the loading screen as BMP [docs: HANDOFF]
@@ -523,6 +523,10 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WMAP` (tools/patch_worldmap.py) - LANDSTALKER_MAPSHOT_ALL=1 every room); LANDSTALKER_WMAP=0 = the old room map.
 - `LANDSTALKER_WMAPDIR` (tools/patch_worldmap.py) - by tools/worldmap.py (<exe dir>/worldmap, LANDSTALKER_WMAPDIR overrides). Without the data the old room map stays. Picture only: the game
 - `LANDSTALKER_WMAP_SIZE` (tools/patch_worldmap.py) - LK_ROOMMAP) writes the world map as it would open (LANDSTALKER_WMAP_SIZE 0..8, default 3 = 8 x 4 [docs: HANDOFF]
+- `LANDSTALKER_WSFONTDIR` **(test aid)** (tools/patch_modws.py) - test aid: folder of the ws_*.dat font tables (default <exe dir>/lang)
+- `LANDSTALKER_WSSHOT` **(test aid)** (tools/patch_modws.py) - test aid: frames at which the Mod Workshop test page is written as wsshot_FRAME.png
+- `LANDSTALKER_WSSHOT_PAGE` **(test aid)** (tools/patch_modws.py) - test aid: 0 = 2x, 1 = 3x
+- `LANDSTALKER_WSTEST` (tools/patch_modws.py) - LK_MODWS v1: the Mod Workshop test page on F8 (step 2 of MOD_WORKSHOP_PLAN.md, nothing can be changed)
 - `LANDSTALKER_Z80BOOT` (tools/sndnative.c) - here): the refresh register's per-fetch count and WZ. Env LANDSTALKER_Z80BOOT=gpgx = GPGX's interpreter; =check = ours AND GPGX's on the same state, every register, [docs: HANDOFF, INDEX, SOUND_PLAN]
 - `LANDSTALKER_ZIG_CACHE_MB` (tools/zigbuild.py) - zig's own cache is emptied after a build above this size in MB (default 1000) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ZRAMDUMP` (tools/patch_sndsep.py) - volume registers (4 numbers, 15 = silent); LANDSTALKER_ZRAMDUMP=file appends the 8 KB Z80 RAM of every frame [docs: FORMATS, HANDOFF]

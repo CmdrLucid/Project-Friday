@@ -25,6 +25,7 @@ One place in the game for all mods: music, texts, character names, switching mod
 | HTML page | stays until the workshop can do everything and the user has tested it |
 | Godot / separate program | parked, see 10 |
 | No local server, nothing outside the Project-Friday folder | older rules, still valid |
+| Game music while the workshop is open | **goes on, as on the world map** (user 2026-12-02; LK_MAPMUSIC v1: bus.c lk_snd_idle_frame + lk_mapmus_pump in the workshop's own loop). Only the song preview pauses the game's sound (3) |
 
 ## 3. Pages
 Opened by Options > Mods while the game is paused. Own tabs of the workshop on top (L1 / R1), the buttons in the bottom line.
@@ -34,7 +35,7 @@ Song names, numbers and messages are examples. The German names of the pieces an
 
 - **Music:** left the pieces (name, kind, 'Original' or the song), right the song, volume, preview with position, loop, number of songs found. Reads `Mods/music/` each time it opens; a missing or broken file is
   shown in red and the original plays. One song may be used for several pieces. A change applies at once. During the preview the game's sound stays paused and only the song plays (the
-  world map pauses ALL sound: do it differently here). The reference disassembly has 40 `SND_Music...` names with their numbers (Town 1, Dungeon 2, Cave 3, ... Boss `$2F`).
+  world map keeps the game music going since LK_MAPMUSIC v1; the workshop pumps it the same way and stops it only for the preview). The reference disassembly has 40 `SND_Music...` names with their numbers (Town 1, Dungeon 2, Cave 3, ... Boss `$2F`).
 - **Texts:** left the list with search and filters (all / my changes / not translated / refused), right original, current text and the own text, below it the letters the game cannot show and
   **the text box as in the game with its real line breaks** (the HTML page does not have this). Size of the job: about 2100 dialogue texts, 140 names and 290 menu texts per language, up to about 210 characters. The other
   blocks of today's page belong to it: menu texts, map areas, items in dialogue, Friday hints.
