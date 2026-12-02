@@ -45,6 +45,10 @@ evidence log in [docs/DEBUGGING.md](docs/DEBUGGING.md).
   and the ROM table offsets (imported by `tools/import_rooms.py` and
   `tools/import_lib_constants.py`).
 
+## Credits
+
+World map (`tools/worldmap/`): drawing code and hand-placed room layout by **opojp** (MIT, `tools/worldmap/LICENSE_ProjectTuesday.txt`). Russian translation help: **paul-met**. Full list: the Credits table in `../README.md`.
+
 ## Licensing
 
 Our own files are under the MIT License (see ../LICENSE). Binaries built with genrecomp are non-commercial (Genesis Plus GX, Musashi). Do not

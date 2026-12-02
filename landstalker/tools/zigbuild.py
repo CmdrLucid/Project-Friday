@@ -8,7 +8,7 @@ Environment: CC (default: "zig cc" if `zig` is on PATH, else cc), SDL2_CFLAGS / 
 Output: <out>/landstalker (objects in <out>/obj, rebuilt only when a source or header is newer).
 Progress lines: `PROGRESS done total name` on stdout (the launcher turns them into the progress bar).
 """
-import argparse, glob, os, shlex, shutil, subprocess, sys, threading
+import argparse, glob, os, re, shlex, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,6 +26,111 @@ input_hw/terebi_oekaki input_hw/xe_1ap cd_hw/cdc cd_hw/cdd cd_hw/gfx cd_hw/pcm c
 GR_SRC = "genrecomp m68k bus func_table lk_symtab io platform_sdl input".split()
 DEFS = ["-DHAVE_NO_SPRITE_LIMIT", "-DLSB_FIRST", "-DUSE_32BPP_RENDERING"]
 INC_SUB = ["", "m68k", "z80", "sound", "cart_hw", "cart_hw/svp", "cd_hw", "input_hw", "ntsc", "sound/minimp3"]
+
+
+# CACHE LIMITS (user 2026-12-01: 36 GB of zig cache on the Deck, players must not get that either; nothing here touches the game, saves or mods).
+# zig never cleans its global cache and one compile of vdp_render.c leaves 300 MB in it.  Its index (h/) refers to the stored files (o/), so single
+# files are never removed: above the limit the WHOLE folder is emptied after the build (our own object cache keeps the next build fast).
+def prune_files(files, limit):
+    """remove the files used longest ago (mtime) until the rest fits into `limit` bytes"""
+    fs = []
+    for f in files:
+        try:
+            st = os.stat(f); fs.append((st.st_mtime, st.st_size, f))
+        except OSError:
+            pass
+    tot = sum(f[1] for f in fs)
+    for mt, sz, f in sorted(fs):
+        if tot <= limit:
+            break
+        try:
+            os.remove(f); tot -= sz
+        except OSError:
+            pass
+    return tot
+
+
+def zig_cache_use(zc):
+    """mark the zig cache as in use by this build -> the mark file (next to the cache), None if that is not possible"""
+    mark = "%s.use-%d" % (zc, os.getpid())
+    try:
+        os.makedirs(os.path.dirname(zc), exist_ok=True)
+        open(mark, "w").close()
+        return mark
+    except OSError:
+        return None
+
+
+def zig_cache_limit(zc, mark, limit):
+    """empty the zig cache when it is larger than `limit` bytes.  Only a real folder named zigcache, and never while another build uses it (its
+    mark file; one older than 6 hours is left over from an interrupted build)."""
+    import time
+    if not mark or os.path.basename(zc) != "zigcache" or os.path.islink(zc) or not os.path.isdir(zc):
+        return False
+    for m in glob.glob(glob.escape(zc) + ".use-*"):
+        if m == mark:
+            continue
+        try:
+            if time.time() - os.path.getmtime(m) < 6 * 3600:
+                return False
+            os.remove(m)
+        except OSError:
+            return False
+    tot = 0
+    for dp, dn, fn in os.walk(zc):
+        for f in fn:
+            try:
+                tot += os.lstat(os.path.join(dp, f)).st_size
+            except OSError:
+                pass
+    if tot <= limit:
+        return False
+    shutil.rmtree(zc, ignore_errors=True)
+    print("zigbuild: zig cache emptied (%.1f GB, limit %.1f GB): %s" % (tot / 1e9, limit / 1e9, zc), flush=True)
+    return True
+
+
+def run():
+    # without this zig uses ~/.cache/zig, which nothing limits (3 GB from test builds)
+    zc = os.path.abspath(os.environ.setdefault("ZIG_GLOBAL_CACHE_DIR", os.path.join(os.path.expanduser("~"), ".cache", "project-friday-build", "zigcache")))
+    mark = zig_cache_use(zc)
+    try:
+        return main()
+    finally:
+        try:
+            cdir = os.environ.get("LANDSTALKER_BUILD_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "project-friday-build", "cache")
+            if cdir != "off":   # light shapes of patch_lights.py (_mcache): a full set is about 540 MB
+                prune_files(glob.glob(os.path.join(glob.escape(cdir), "lightmesh", "*.pickle")), int(os.environ.get("LANDSTALKER_MESH_CACHE_MB", "1000")) << 20)   # limit of the light shape cache in MB (default 1000)
+            zig_cache_limit(zc, mark, int(os.environ.get("LANDSTALKER_ZIG_CACHE_MB", "1000")) << 20)   # zig's own cache is emptied after a build above this size in MB (default 1000)
+        except Exception as e:
+            print("zigbuild: cache limit skipped (%s)" % e, flush=True)
+        if mark:
+            try:
+                os.remove(mark)
+            except OSError:
+                pass
+
+
+def win_manifest(a):
+    """Windows: a manifest resource with activeCodePage UTF-8 (Windows 10 1903+), so fopen / opendir / mkdir / getenv of the game take UTF-8 paths.
+    Without it a folder with a non-ASCII name (user name 'Jürgen' in %LOCALAPPDATA%, a song 'Café.ogg') was a different, wrong path: SDL_GetBasePath,
+    the Python tools and the lang files give UTF-8 (shown under Proton 2026-12-02: 'Jürgen' -> 'JÃ¼rgen').  zig cc compiles the .rc itself."""
+    if "windows" not in a.cc:
+        return []
+    d = os.path.join(a.out, "obj"); os.makedirs(d, exist_ok=True)
+    mf, rc = os.path.join(d, "lk_utf8.manifest"), os.path.join(d, "lk_utf8.rc")
+    with open(mf, "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">\n'
+                '  <application xmlns="urn:schemas-microsoft-com:asm.v3">\n'
+                '    <windowsSettings>\n'
+                '      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>\n'
+                '    </windowsSettings>\n'
+                '  </application>\n'
+                '</assembly>\n')
+    with open(rc, "w", encoding="utf-8") as f:   # 1 = CREATEPROCESS_MANIFEST_RESOURCE_ID, 24 = RT_MANIFEST
+        f.write('#pragma code_page(65001)\n1 24 "%s"\n' % os.path.abspath(mf).replace("\\", "/"))
+    return ["lk_utf8.rc"]   # relative: zig 0.16 says 'FileNotFound' for an .rc outside the working folder (tested 2026-12-02)
 
 
 def main():
@@ -64,6 +169,14 @@ def main():
                      O + ["-std=gnu17", "-w"] + shlex.split(a.extra_gpgx) + DEFS + inc_gpgx + ["-I" + os.path.join(GR, "include"), "-I" + os.path.join(GR, "src")] + sdl_c))
     if os.path.isfile(os.path.join(GPGX, "lk_lightdata.c")):   # LK_LTDATAFILE v1 (tools/patch_lights.py): the light shape tables, split off vdp_render.c
         jobs.append((os.path.join(GPGX, "lk_lightdata.c"), "gpgx_lk_lightdata", O + ["-std=gnu17", "-w"]))
+    try: _cm = open(os.path.join(GR, "CMakeLists.txt")).read()
+    except OSError: _cm = ""
+    for _t in sorted(set(re.findall(r"\$\{GPGX_DIR\}/(sound/tremor/\w+)\.c", _cm))):   # LK_MUSICMOD v3 (tools/patch_musicmod.py): the OGG decoder Tremor, when genrecomp's list has it
+        jobs.append((os.path.join(GPGX, _t + ".c"), "gpgx_" + _t.replace("/", "_"), O + ["-std=gnu17", "-w"] + DEFS + inc_gpgx))
+    if os.path.isfile(os.path.join(GPGX, "lk_spawn.c")):   # LK_MODWS v10 (tools/patch_modws.py): the Mod Workshop runs its helper programs (Linux / Windows)
+        jobs.append((os.path.join(GPGX, "lk_spawn.c"), "gpgx_lk_spawn", O + ["-std=gnu17", "-w"]))
+    if os.path.isfile(os.path.join(GPGX, "lk_worldmap.c")):   # LK_WMAP v1 (tools/patch_worldmap.py): the world map's drawing (Project Tuesday's isomap_draw.c)
+        jobs.append((os.path.join(GPGX, "lk_worldmap.c"), "gpgx_lk_worldmap", O + ["-std=gnu17", "-w"]))
     jobs.append((os.path.join(GR, "src", "osd.c"), "gpgx_osd",
                  O + ["-std=gnu17", "-w"] + DEFS + inc_gpgx + ["-I" + os.path.join(GR, "include"), "-I" + os.path.join(GR, "src")] + sdl_c))
     for s in GR_SRC:
@@ -178,11 +291,7 @@ def main():
         print("zigbuild: %d of %d compiles taken from the build cache %s" % (hits[0], total, ocache), flush=True)
         try:   # prune, oldest (last use) first
             lim = int(os.environ.get("LANDSTALKER_BUILD_CACHE_MB", "3000")) << 20
-            fs = [(os.path.getmtime(f), os.path.getsize(f), f) for f in glob.glob(os.path.join(ocache, "*", "*.o"))]
-            tot = sum(f[1] for f in fs)
-            for mt, sz, f in sorted(fs):
-                if tot <= lim: break
-                os.remove(f); tot -= sz
+            prune_files(glob.glob(os.path.join(glob.escape(ocache), "*", "*.o")), lim)
         except Exception:
             pass
     if errors:
@@ -200,7 +309,8 @@ def main():
         return 0
     exe = os.path.join(a.out, "landstalker.exe" if "windows" in a.cc else "landstalker")
     print("zigbuild: linking", flush=True)
-    r = subprocess.run(cc + ["-O3"] + objs + sdl_l + ["-lm", "-o", exe])
+    mf = win_manifest(a)   # (zig 0.16 finds an .rc only in the working folder: the link runs in <out>/obj then, every path absolute)
+    r = subprocess.run(cc + ["-O3"] + [os.path.abspath(o) for o in objs] + mf + sdl_l + ["-lm", "-o", os.path.abspath(exe)], cwd=os.path.join(a.out, "obj") if mf else None)
     if r.returncode:
         return 1
     print("zigbuild: built", exe, flush=True)
@@ -208,4 +318,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run())

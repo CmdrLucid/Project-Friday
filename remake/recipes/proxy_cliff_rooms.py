@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.pa
 sys.path.insert(0, os.path.join(ROOT, "landstalker", "tools"))
 import numpy as np, romrender, romroom, proxysurvey as PS
 
+# 465: the pieces 0 and 1 were replaced on 2026-11-30 by proxy_cliff_465.py (cliff_465_lean, cliffedge_465_1b); running this recipe for 465 again would bring the old shapes back
 SPECS = {465: dict(level=-32, note="cliff path above the river: walkways 80..144, the drawn bank lies on their cell edges at -32"),
          601: dict(level=0, also=[602, 603], note="Gumi village hill in the river (601..603 = one map): the drawn bank lies on the walkway edges at 0 (foot measured 2)"),
          226: dict(level=-160, deep=True, note="plateau with the stone door: the cliff below runs off the picture (deep mode; needs LK_RAYZMIN v1: the GPU view ray stopped at -40)"),

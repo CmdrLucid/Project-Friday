@@ -57,6 +57,13 @@ def read_locfile():
     return None
 
 
+# RECOMPLAUNCHER (GitHub #29, PsxMicha 2026-12-01; packaging/recomplauncher.json): only when RecompLauncher starts us (RECOMPLAUNCHER=1 and
+# RECOMPLAUNCHER_DATA = its folder for everything a game writes) build, saves and mods go into that folder.  It unpacks the AppImage (APPIMAGE is
+# not set), so the places 'next to the AppImage' would be between the program files, which every update replaces.  Settings stay in ~/.landstalker_*.
+# LANDSTALKER_DATA is set for modlayer.py too (same rule there) and skips the build folder question; a value set by the player wins.
+RL_DATA = os.environ.get("RECOMPLAUNCHER_DATA") if os.environ.get("RECOMPLAUNCHER") == "1" else None
+if RL_DATA:
+    os.environ.setdefault("LANDSTALKER_DATA", os.path.abspath(RL_DATA))
 DATA = os.environ.get("LANDSTALKER_DATA") or read_locfile() or DEFAULT_DATA
 CONFIG = os.path.join(DATA, "config.json")
 NOTICE = ("Project-Friday builds the game on your computer from your own Landstalker ROM.\n"
@@ -202,6 +209,8 @@ class Ui:
                 raise Cancelled()
             if self.proc.poll() is not None:
                 raise Cancelled()
+        elif RL_DATA:   # the line format RecompLauncher reads
+            print("progress %.2f %s" % (pct / 100.0, " ".join(str(text).split())), flush=True)
         else:
             print("\r" + line[:100].ljust(100), end="" if pct < 100 else "\n", flush=True)
 
@@ -357,12 +366,82 @@ def find_rom(ui, args, cfg):
     return None, None
 
 
+# ---------------------------------------------------------------- RecompLauncher (GitHub #29), all of it only with RL_DATA
+def rl_ready_file():
+    """'prepare.done' of recomplauncher.json: a fixed name (the build folder's name changes with every version)"""
+    return os.path.join(os.path.abspath(RL_DATA), "ready.txt")
+
+
+def rl_mods(old):
+    """mods folder <data>/Mods; mods from the former place (`old`) are copied once, the originals stay"""
+    if os.environ.get("LANDSTALKER_MODS"):
+        return
+    new = os.path.join(os.path.abspath(RL_DATA), "Mods")
+    if not os.path.isdir(new) and os.path.isdir(old):
+        tmp = new + ".part"
+        try:
+            if os.path.isdir(tmp):
+                rmtree(tmp)
+            shutil.copytree(old, tmp)
+            os.replace(tmp, new)
+        except Exception as e:
+            print("Mods could not be copied from %s (%s), that folder stays in use." % (old, e), file=sys.stderr, flush=True)
+            os.environ["LANDSTALKER_MODS"] = old
+            return
+    os.environ["LANDSTALKER_MODS"] = new
+
+
+def rl_saves(rom, rom_sha):
+    """battery save in <data>/saves (one fixed name per ROM version, so renaming / moving the ROM keeps it); the Friday file and the quick
+    saves follow its name (lk_sram_file).  Saves next to the ROM are copied only while the new place has none: nothing is overwritten,
+    the originals stay.  If copying fails the old place stays in use (a half copied set would hide the player's save)."""
+    if os.environ.get("LANDSTALKER_SAVE"):
+        return
+    d = os.path.join(os.path.abspath(RL_DATA), "saves")
+    stem = "landstalker-" + ("europe" if "Europe" in KNOWN_ROMS[rom_sha] else "usa")
+    old_dir, old_stem = os.path.dirname(os.path.abspath(rom)), os.path.splitext(os.path.basename(rom))[0]
+    own = re.compile(r"\.(srm|srm\.friday|qs[0-3](-[2-4])?)$")
+    tmp = os.path.join(os.path.abspath(RL_DATA), "saves.part")
+    try:
+        os.makedirs(d, exist_ok=True)
+        if not any(f.startswith(stem + ".") for f in os.listdir(d)):
+            todo = [f[len(old_stem):] for f in sorted(os.listdir(old_dir)) if f.startswith(old_stem) and own.match(f[len(old_stem):])]
+            if os.path.isdir(tmp):
+                rmtree(tmp)
+            os.makedirs(tmp)
+            for x in todo:
+                shutil.copy2(os.path.join(old_dir, old_stem + x), os.path.join(tmp, stem + x))
+            done = []
+            try:
+                for x in todo:
+                    os.replace(os.path.join(tmp, stem + x), os.path.join(d, stem + x))
+                    done.append(x)
+            except Exception:
+                for x in done:      # only our own fresh copies
+                    os.remove(os.path.join(d, stem + x))
+                raise
+            rmtree(tmp)
+            if todo:
+                print("Copied %d save file(s) from %s" % (len(todo), old_dir), flush=True)
+    except Exception as e:
+        print("Saves could not be copied (%s), the place next to the ROM stays in use." % e, file=sys.stderr, flush=True)
+        return
+    os.environ["LANDSTALKER_SAVE"] = os.path.join(d, stem + ".srm")
+
+
+TOOL_SUBDIRS = ("worldmap", "modws", "musicmod")   # tools/ sub folders the build reads (tools/check_docs.py checks this list and the package scripts against the tools)
+
+
 def build_id(rom_sha):
     """Changes whenever the build inputs change (patches, symbols, seeds, genrecomp revision, ROM)."""
     h = hashlib.sha1(rom_sha.encode())
     files = [os.path.join(HERE, "recomp.json"), os.path.join(HERE, "docs", "symbols.json"), os.path.join(HERE, "docs", "ENTITIES.md"), os.path.join(HERE, "docs", "ROOMS.md"), os.path.join(HERE, "src", "main.c"),
              os.path.join(HERE, "build.sh"), os.path.join(HERE, "vendor", "genrecomp", "VENDOR_REVISION.txt")]
     files += sorted(os.path.join(HERE, "tools", f) for f in os.listdir(os.path.join(HERE, "tools")) if f.endswith((".py", ".c", ".h", ".json", ".sh")))
+    for sub in TOOL_SUBDIRS:   # the tools sub folders are build inputs too (a changed modws.c must rebuild)
+        wm = os.path.join(HERE, "tools", sub)
+        if os.path.isdir(wm):
+            files += sorted(os.path.join(wm, f) for f in os.listdir(wm) if f.endswith((".py", ".c", ".h", ".json")))
     if os.path.isdir(os.path.join(HERE, "lang")):
         files += sorted(os.path.join(HERE, "lang", f) for f in os.listdir(os.path.join(HERE, "lang")) if f.endswith((".json", ".dat")))
     for dp, dn, fn in sorted(os.walk(os.path.join(HERE, "data"))):   # v1.9.1: the light data (light_proxies.json, proxies/*.obj, object_blocks.json) is a build input too
@@ -480,8 +559,10 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
         p = os.path.join(HERE, "tools", f)
         if os.path.isfile(p):
             shutil.copy2(p, os.path.join(work, "tools", f))
-    for sub in ("funcdiff",):
-        pass
+    # tools/worldmap (world map code + data, read by patch_worldmap.py / worldmap.py): packaged but not copied until 2026-12-01, every package build
+    # stopped at patch_worldmap.py (never released; found by the RecompLauncher test, GitHub #29)
+    for sub in TOOL_SUBDIRS:   # (modws / musicmod were missing in the same way: the package test of 2026-12-02 stopped at patch_modws.py)
+        shutil.copytree(os.path.join(HERE, "tools", sub), os.path.join(work, "tools", sub), ignore=shutil.ignore_patterns("__pycache__"))
     if os.path.isdir(os.path.join(HERE, "lang")):   # translations (our own text), built by tools/langbuild.py (a step of build.sh) into build/lang
         shutil.copytree(os.path.join(HERE, "lang"), os.path.join(work, "lang"))
     if not os.path.isfile(os.path.join(HERE, "data", "light_proxies.json")):   # v1.9.1 (v1.9.0 bug: data/ was packaged but never copied, the game was built WITHOUT the 3D light shapes)
@@ -514,6 +595,8 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
     # system python stays untouched on every distribution)
     pylib = os.path.join(DATA, "pylib")
     penv = dict(os.environ)
+    if cc:   # tools/worldmap/isomap_cc.py compiles a helper: the package's compiler (an AppImage's is not on its search list; hidden on the Deck by ~/.cache, found 2026-12-01)
+        penv.setdefault("TUESDAY_CC", cc)
     penv["PYTHONPATH"] = pylib + (os.pathsep + penv["PYTHONPATH"] if penv.get("PYTHONPATH") else "")
     penv.setdefault("LANDSTALKER_BUILD_CACHE", os.path.join(DATA, "cache"))   # build cache (patch_lights meshes, zigbuild objects): reused by the next build after an update
     if subprocess.run([sys.executable, "-c", "import capstone"], capture_output=True, env=penv).returncode:
@@ -557,6 +640,7 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
     env["SDL2_CFLAGS"], env["SDL2_LIBS"] = sdl_flags()
     env.setdefault("ZIG_GLOBAL_CACHE_DIR", os.path.join(DATA, "zigcache"))
     env.setdefault("LANDSTALKER_BUILD_CACHE", os.path.join(DATA, "cache"))
+    env.setdefault("LANDSTALKER_BUILD_CACHE_MB", "1000")   # players: 1 GB (one build's objects are about 350 MB; the Deck's test builds keep 3 GB); zig cache and light shapes: zigbuild.py run()
     ui.progress(60, "Compiling ...")
     cmd = [sys.executable, os.path.join(work, "tools", "zigbuild.py"), "--cc", cc, "--out", os.path.join(work, "out")] + (["--no-game", "--smoke"] if test else [])
     log.write("\n$ %s\n" % " ".join(cmd))
@@ -590,6 +674,11 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
         shutil.copytree(os.path.join(work, "build", "lang"), os.path.join(work, "out", "lang"))
     if os.path.isdir(os.path.join(work, "build", "roommap")):   # room map data (tools/roommap.py), <exe dir>/roommap
         shutil.copytree(os.path.join(work, "build", "roommap"), os.path.join(work, "out", "roommap"))
+    if os.path.isdir(os.path.join(work, "build", "worldmap")):   # world map data (tools/worldmap.py), <exe dir>/worldmap: only what the game reads
+        os.makedirs(os.path.join(work, "out", "worldmap"), exist_ok=True)
+        for n in ("map.bin", "layout.map", "layout_overworld.map", "layout_overworld.map.bake", "rooms.txt"):
+            if os.path.isfile(os.path.join(work, "build", "worldmap", n)):
+                shutil.copy2(os.path.join(work, "build", "worldmap", n), os.path.join(work, "out", "worldmap", n))
     # the generated sources are no longer needed: keep only the program (saves disk space)
     rmtree(os.path.join(work, "src"))
     rmtree(os.path.join(work, ".deps"))
@@ -671,6 +760,8 @@ def main():
     # old mods after every update (found 2026-11-22 testing the v1.9.11 CI AppImage)
     try:
         sys.path.insert(0, os.path.join(HERE, "tools")); import modlayer
+        if RL_DATA:
+            rl_mods(modlayer.mods_for_app(HERE))
         os.environ.setdefault("LANDSTALKER_MODS", modlayer.mods_for_app(HERE))
     except Exception:
         pass
@@ -741,7 +832,17 @@ def main():
         if cc is None and not os.path.isfile(os.path.join(DATA, "builds", bid + "-" + rom_sha[:8], "DONE")):
             ui.error("No C compiler found (the release package brings its own; for a source checkout install gcc or zig).")
             return 1
+        if RL_DATA:
+            bdir = os.path.join(DATA, "builds", bid + "-" + rom_sha[:8])
+            if os.path.isfile(os.path.join(bdir, "DONE")):
+                if args.build_only:
+                    print("progress 1 Already built", flush=True)
+            elif os.path.isfile(rl_ready_file()):
+                os.remove(rl_ready_file())      # gone before the build starts: an interrupted build never looks finished
         exe = build(ui, rom, rom_sha, bid, cc)
+        if RL_DATA:
+            os.makedirs(os.path.abspath(RL_DATA), exist_ok=True)
+            open(rl_ready_file(), "w").write(bid + "-" + rom_sha[:8] + "\n")
     except Cancelled:
         ui.say("Cancelled.")
         return 2
@@ -773,6 +874,8 @@ def main():
             subprocess.run([sys.executable, ml, "sync", rom, os.path.join(work, "lang"), os.path.join(work, "out", "lang")], cwd=work, timeout=600, capture_output=True)
         except Exception:
             pass
+    if RL_DATA:
+        rl_saves(rom, rom_sha)      # only here, not in the setup step: RecompLauncher may put its own backup back before the first start
     env = dict(os.environ)
     env.setdefault("HOME", os.path.expanduser("~"))     # the game keeps its settings in ~/.landstalker_* (Windows: the user profile)
     if WIN:

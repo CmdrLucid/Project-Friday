@@ -24,7 +24,7 @@ SRC = "/home/deck/Documents/NonSteamGames/landstalker/"
 LANGS = ["en", "de", "fr", "es", "it", "ru", "uk", "ko", "en_tone"]
 if os.path.exists(os.path.join(ROOT, "build/lang/ja.bin")): LANGS.append("ja")
 if len(sys.argv) > 1: LANGS = sys.argv[1:]
-KEYS = ["QUICKSAVE", "QUICKLOAD", "NO QUICKSAVE", "NOT NOW", "NO MAP HERE", "FAST FORWARD OFF - SEE OPTIONS", "QUICK SAVE OFF - SEE OPTIONS",
+KEYS = ["STATE %d SAVED", "STATE %d LOADED", "STATE %d EMPTY", "CANNOT LOAD STATE %d", "NOT NOW", "NO MAP HERE", "FAST FORWARD OFF - SEE OPTIONS", "SAVE STATE OFF - SEE OPTIONS",
         "SPRINT OFF - SEE OPTIONS", "PREPARING LIGHTING", "SWORD", "ARMOUR", "BOOTS", "RING", "MAGIC", "THUNDER", "ICE", "GAIA", "STEEL", "CHROME", "SHELL",
         "HYPER", "HEALING", "FIREPROOF", "IRON", "SPIKE", "SATURN", "MARS", "MOON", "VENUS", "BROAD SWORD", "LEATHER BREAST", "LEATHER BOOTS", "NONE"]
 

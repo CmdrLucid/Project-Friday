@@ -3,7 +3,7 @@
   "code": "ru",
   "name": "Russkiy",
   "version": 1,
-  "note": "Russian (user 2026-11-22): tone from the Japanese original, content / split from the English release; names from the Russian fan translation 2.0 name tables; Cyrillic glyphs Galmuri 11 (OFL) / Public Pixel (CC0), LK_LGCYR v1"
+  "note": "Russian (user 2026-11-22): tone from the Japanese original, content / split from the English release; names from the Russian fan translation 2.0 name tables; Cyrillic glyphs Galmuri 11 (OFL) / Public Pixel (CC0), LK_LGCYR v1; revised by a native speaker (paul-met, GitHub #18, 2026-11-30)"
  },
  "strings": {
   "0000": {
@@ -108,7 +108,7 @@
   },
   "0019": {
    "h": "34b495ae",
-   "t": "Ты прошёл {Number}% этого{SoftNewLine}острова...{ContinuePrompt}{SoftNewLine}- сказал Камень-Оракул.{ContinuePrompt}"
+   "t": "Ты прошёл {Number}% этого{SoftNewLine}острова...{ContinuePrompt}{SoftNewLine}- сказал камень оракула.{ContinuePrompt}"
   },
   "001A": {
    "h": "9e60926b",
@@ -2040,7 +2040,7 @@
   },
   "022D": {
    "h": "b36c2e2a",
-   "t": "{Speaker}Думаешь, он тоже{SoftNewLine}отправился искать Солнечный{SoftNewLine}Камень?{WaitInput}"
+   "t": "{Speaker}Думаешь, он тоже{SoftNewLine}отправился искать солнечный{SoftNewLine}кристалл?{WaitInput}"
   },
   "022E": {
    "h": "7d233335",
@@ -2080,7 +2080,7 @@
   },
   "0237": {
    "h": "d44ea209",
-   "t": "{Speaker}Он расстроился{SoftNewLine}сильнее всех, когда ученик{SoftNewLine}украл Солнечный Камень.{WaitInput}"
+   "t": "{Speaker}Он расстроился{SoftNewLine}сильнее всех, когда ученик{SoftNewLine}украл солнечный кристалл.{WaitInput}"
   },
   "0238": {
    "h": "7738f638",
@@ -3280,7 +3280,7 @@
   },
   "0363": {
    "h": "df2c3ae2",
-   "t": "{Speaker}Герцог Меркатор{SoftNewLine}обманом заставил его{SoftNewLine}украсть Солнечный Камень!{ContinuePrompt}"
+   "t": "{Speaker}Герцог Меркатор{SoftNewLine}обманом заставил его{SoftNewLine}украсть солнечный кристалл!{ContinuePrompt}"
   },
   "0364": {
    "h": "c0570448",
@@ -8534,7 +8534,7 @@
   },
   "char:05": {
    "h": "89ff3122",
-   "t": "Владелец"
+   "t": "Хозяин"
   },
   "char:06": {
    "h": "b45c5249",
@@ -8542,7 +8542,7 @@
   },
   "char:07": {
    "h": "0f775394",
-   "t": "Хозяйка"
+   "t": "Трактирщица"
   },
   "char:08": {
    "h": "0f511658",
@@ -8558,7 +8558,7 @@
   },
   "char:11": {
    "h": "0f775394",
-   "t": "Хозяйка"
+   "t": "Трактирщица"
   },
   "char:12": {
    "h": "b45c5249",
@@ -8566,7 +8566,7 @@
   },
   "char:13": {
    "h": "0f775394",
-   "t": "Хозяйка"
+   "t": "Трактирщица"
   },
   "char:14": {
    "h": "b45c5249",
@@ -8586,7 +8586,7 @@
   },
   "char:18": {
    "h": "0f775394",
-   "t": "Хозяин"
+   "t": "Трактирщик"
   },
   "char:19": {
    "h": "ba83eff4",
@@ -8666,7 +8666,7 @@
   },
   "char:38": {
    "h": "0f775394",
-   "t": "Хозяин"
+   "t": "Трактирщик"
   },
   "char:39": {
    "h": "b45c5249",
@@ -8686,7 +8686,7 @@
   },
   "char:43": {
    "h": "0f775394",
-   "t": "Хозяйка"
+   "t": "Трактирщица"
   },
   "char:44": {
    "h": "b45c5249",
@@ -8928,15 +8928,15 @@
   },
   "item:01": {
    "h": "86c826b7",
-   "t": "Волшебный{BreakSpace}Меч"
+   "t": "Огненный{BreakSpace}меч"
   },
   "item:02": {
    "h": "a86d7878",
-   "t": "Меч{BreakSpace}Льда"
+   "t": "Ледяной{BreakSpace}меч"
   },
   "item:03": {
    "h": "c89ab09e",
-   "t": "Меч{BreakSpace}Грома"
+   "t": "Меч{BreakSpace}грома"
   },
   "item:04": {
    "h": "ff49c9c1",
@@ -8944,15 +8944,15 @@
   },
   "item:05": {
    "h": "bd415d23",
-   "t": "Защита{BreakSpace}от огня"
+   "t": "Огнеступы"
   },
   "item:06": {
    "h": "2bac97b0",
-   "t": "Железные{BreakSpace}Ботинки"
+   "t": "Железные{BreakSpace}ботинки"
   },
   "item:07": {
    "h": "c59bf72a",
-   "t": "Лечащие{BreakSpace}Ботинки"
+   "t": "Лечащие{BreakSpace}ботинки"
   },
   "item:08": {
    "h": "0aa6843f",
@@ -8960,43 +8960,43 @@
   },
   "item:09": {
    "h": "cad6904f",
-   "t": "Стальная{BreakSpace}Кираса"
+   "t": "Стальная{BreakSpace}кираса"
   },
   "item:10": {
    "h": "d650dacb",
-   "t": "Хромовая{BreakSpace}Кираса"
+   "t": "Хромовая{BreakSpace}кираса"
   },
   "item:11": {
    "h": "5f49c577",
-   "t": "Панцирная{BreakSpace}Кираса"
+   "t": "Панцирная{BreakSpace}кираса"
   },
   "item:12": {
    "h": "91543ccf",
-   "t": "Гипер{BreakSpace}Кираса"
+   "t": "Гипер{Hyphen}кираса"
   },
   "item:13": {
    "h": "d86d8b04",
-   "t": "Камень{BreakSpace}Марса"
+   "t": "Кольцо{BreakSpace}Марса"
   },
   "item:14": {
    "h": "05f9572e",
-   "t": "Камень{BreakSpace}Луны"
+   "t": "Кольцо{BreakSpace}Луны"
   },
   "item:15": {
    "h": "0b9e9903",
-   "t": "Камень{BreakSpace}Сатурна"
+   "t": "Кольцо{BreakSpace}Сатурна"
   },
   "item:16": {
    "h": "f41b5cc8",
-   "t": "Камень{BreakSpace}Венеры"
+   "t": "Кольцо{BreakSpace}Венеры"
   },
   "item:17": {
    "h": "ebe707a8",
-   "t": "Кн. Про{Hyphen}буждения"
+   "t": "Книга{BreakSpace}антисна"
   },
   "item:18": {
    "h": "4207a267",
-   "t": "Детокс-{BreakSpace}Трава"
+   "t": "Трава{BreakSpace}очищения"
   },
   "item:19": {
    "h": "4d57fc1e",
@@ -9004,27 +9004,27 @@
   },
   "item:20": {
    "h": "d2dacfdb",
-   "t": "Золотая{BreakSpace}Статуя"
+   "t": "Золотая{BreakSpace}статуя"
   },
   "item:21": {
    "h": "cb503f76",
-   "t": "Починка{BreakSpace}Разума"
+   "t": "Починка{BreakSpace}разума"
   },
   "item:22": {
    "h": "3c346ef4",
-   "t": "Билет в{BreakSpace}Казино"
+   "t": "Билет в{BreakSpace}казино"
   },
   "item:23": {
    "h": "491f42c3",
-   "t": "Магия{BreakSpace}Топора"
+   "t": "Волшебный{BreakSpace}топор"
   },
   "item:24": {
    "h": "ac8b9435",
-   "t": "Синий{BreakSpace}Бантик"
+   "t": "Синий{BreakSpace}бантик"
   },
   "item:25": {
    "h": "dfbbfa66",
-   "t": "Карта{BreakSpace}Клиента"
+   "t": "Карта{BreakSpace}клиента"
   },
   "item:26": {
    "h": "93e720cf",
@@ -9036,7 +9036,7 @@
   },
   "item:28": {
    "h": "05a1ab53",
-   "t": "Анти{Hyphen}Паралич"
+   "t": "Мазь от{BreakSpace}паралича"
   },
   "item:29": {
    "h": "34fcd960",
@@ -9044,7 +9044,7 @@
   },
   "item:30": {
    "h": "1cc22b30",
-   "t": "Солнечный{BreakSpace}Камень"
+   "t": "Солнечный{BreakSpace}кристалл"
   },
   "item:31": {
    "h": "87432d57",
@@ -9056,27 +9056,27 @@
   },
   "item:33": {
    "h": "12f83b6d",
-   "t": "Детокси{Hyphen}фикация"
+   "t": "Книга{BreakSpace}очищения"
   },
   "item:34": {
    "h": "f5992ca9",
-   "t": "Книга{BreakSpace}Очищения"
+   "t": "Книга{BreakSpace}милости"
   },
   "item:35": {
    "h": "5f97d999",
-   "t": "Книга{BreakSpace}Записи"
+   "t": "Книга{BreakSpace}записи"
   },
   "item:36": {
    "h": "3efabac9",
-   "t": "Книга{BreakSpace}Заклятий"
+   "t": "Книга{BreakSpace}заклятий"
   },
   "item:37": {
    "h": "ab690e9b",
-   "t": "Гостевая{BreakSpace}Книга"
+   "t": "Гостевая{BreakSpace}книга"
   },
   "item:38": {
    "h": "c9da658f",
-   "t": "Карта{BreakSpace}Острова"
+   "t": "Карта{BreakSpace}острова"
   },
   "item:39": {
    "h": "ae41fdbd",
@@ -9084,7 +9084,7 @@
   },
   "item:40": {
    "h": "347e88f4",
-   "t": "Красный{BreakSpace}Камень"
+   "t": "Красный{BreakSpace}камень"
   },
   "item:41": {
    "h": "01a05ca1",
@@ -9092,7 +9092,7 @@
   },
   "item:42": {
    "h": "82300d53",
-   "t": "Пурпурный{BreakSpace}Камень"
+   "t": "Пурпурный{BreakSpace}камень"
   },
   "item:43": {
    "h": "72d819da",
@@ -9100,7 +9100,7 @@
   },
   "item:44": {
    "h": "94de898c",
-   "t": "Статуя{BreakSpace}Смерти"
+   "t": "Статуя{BreakSpace}смерти"
   },
   "item:45": {
    "h": "316c57cb",
@@ -9108,7 +9108,7 @@
   },
   "item:46": {
    "h": "60772261",
-   "t": "Восста{Hyphen}новление"
+   "t": "Починка{BreakSpace}статуса"
   },
   "item:47": {
    "h": "126dd3b7",
@@ -9116,11 +9116,11 @@
   },
   "item:48": {
    "h": "be9230df",
-   "t": "Камень-{BreakSpace}Оракул"
+   "t": "Камень{BreakSpace}оракула"
   },
   "item:49": {
    "h": "4f52aab2",
-   "t": "Камень-{BreakSpace}Идол"
+   "t": "Каменный{BreakSpace}идол"
   },
   "item:50": {
    "h": "c67dd20e",
@@ -9132,11 +9132,11 @@
   },
   "item:53": {
    "h": "d4198662",
-   "t": "Коло{Hyphen}кольчик"
+   "t": "Звоночек"
   },
   "item:54": {
    "h": "fdfa66f8",
-   "t": "Кусочек{BreakSpace}Пирога"
+   "t": "Кусочек{BreakSpace}пирога"
   },
   "item:55": {
    "h": "47123a5d",
@@ -9152,23 +9152,23 @@
   },
   "item:58": {
    "h": "863cecc5",
-   "t": "Обычный{BreakSpace}Меч"
+   "t": "Обычный{BreakSpace}меч"
   },
   "item:59": {
    "h": "46be37f8",
-   "t": "Кожаная{BreakSpace}Кираса"
+   "t": "Кожаная{BreakSpace}кираса"
   },
   "item:60": {
    "h": "7517cf47",
-   "t": "Кожаные{BreakSpace}Ботинки"
+   "t": "Кожаные{BreakSpace}ботинки"
   },
   "item:61": {
    "h": "6eef6648",
-   "t": "Нет"
+   "t": "Пусто"
   },
   "item:62": {
    "h": "64f16280",
-   "t": "Доля{BreakSpace}Жизни"
+   "t": "Ячейка{BreakSpace}здоровья"
   }
  },
  "items_jp": {
@@ -9253,27 +9253,27 @@
   "RYUMA_LIGHTHOUSE": "Маяк Риумы"
  },
  "ui_text": {
-  "DE-DITHER: %s": "DE-DITHER: %s",
+  "DE-DITHER: %s": "РАЗМЫТИЕ: %s",
   "SCALE: %s": "МАСШТАБ: %s",
-  "WIDE: %d PX": "ШИР. ЭКРАН: %d PX",
+  "WIDE: %d PX": "РАЗРЕШЕНИЕ: %d PX",
   "FILTER: %s": "ФИЛЬТР: %s",
   "FULL HEIGHT: %s": "ВСЯ ВЫСОТА: %s",
   "FULLSCREEN: %s": "ВЕСЬ ЭКРАН: %s",
   "COORDINATES: %s": "КООРДИНАТЫ: %s",
   "OFF": "НЕТ",
   "ON": "ДА",
-  "LIGHT": "СЛАБО",
-  "MEDIUM": "СРЕД.",
-  "STRONG": "СИЛ.",
+  "LIGHT": "СЛАБОЕ",
+  "MEDIUM": "СРЕДНЕЕ",
+  "STRONG": "СИЛЬНОЕ",
   "FIT": "РАМКА",
   "4:3": "4:3",
-  "INTEGER": "ЦЕЛЫЙ",
-  "FILL": "ВСЁ",
+  "INTEGER": "НАЦЕЛО",
+  "FILL": "ПОЛНЫЙ",
   "SCANLINES": "СТРОКИ",
   "CRT PRO": "CRT PRO",
-  "CRT CURVED": "ЭЛТ ВЫГН.",
-  "LIGHTING OFF: GPU TOO SLOW": "СВЕТ ВЫКЛ: GPU МЕДЛЕННЫЙ",
-  "LIGHTING ON AGAIN": "СВЕТ СНОВА ВКЛ",
+  "CRT CURVED": "ЭЛТ ЭКРАН",
+  "LIGHTING OFF: GPU TOO SLOW": "ОСВЕЩЕНИЕ ВЫКЛ: СЛАБЫЙ GPU",
+  "LIGHTING ON AGAIN": "ОСВЕЩЕНИЕ ВКЛЮЧЕНО",
   "2x": "2x",
   "3x": "3x",
   "4x": "4x",
@@ -9288,98 +9288,98 @@
   "Model": "Модель",
   "Modern": "Новый",
   "Russkiy": "Русский",
-  "Widescreen": "Шир. экран",
-  "Full Height": "Вся высота",
+  "Widescreen": "Широкий экран",
+  "Full Height": "Вся высота экрана",
   "Filter": "Фильтр",
   "Fullscreen": "Весь экран",
   "Scaling": "Масштаб",
-  "De-Dither": "De-Dither",
-  "Music Volume": "Громк. музыки",
-  "Effects Volume": "Громк. звуков",
-  "Speech Sound": "Звук речи",
-  "Shadows": "Тени",
-  "Quick Items": "Быстр. вещи",
-  "Fast Forward": "Ускор.",
-  "Fast Forward Key": "Кнопка ускор.",
-  "Native Pace": "Родной темп",
-  "Damage Taken": "Получ. урон",
-  "Enemy HP": "ЗДР врага",
-  "Quick Save": "Быстр. сохр.",
-  "Fix Ride Objects": "Фикс платформ",
-  "Item Info": "Инфо вещей",
-  "Buy Quantity": "Кол-во",
-  "Map Behind Text": "Карта за текстом",
+  "De-Dither": "Размытие",
+  "Music Volume": "Громкость музыки",
+  "Effects Volume": "Громкость звуков",
+  "Speech Sound": "Озвучка печати",
+  "Shadows": "Тень",
+  "Quick Items": "Быстрые вещи",
+  "Fast Forward": "Ускорение",
+  "Fast Forward Key": "Кнопка ускорения",
+  "Native Pace": "Исходный темп",
+  "Damage Taken": "Получаемый урон",
+  "Enemy HP": "Здоровье врага",
+  "Quick Save": "Быстрая запись",
+  "Fix Ride Objects": "Фиксация платформ",
+  "Item Info": "Описание вещей",
+  "Buy Quantity": "Купить несколько",
+  "Map Behind Text": "Наложение текста",
   "Own Renderer": "Свой рендер",
   "Live Gaia Effect": "Эффект Гайи",
-  "Quick Equip": "Быстр. экип.",
-  "Sprint": "Спринт",
+  "Quick Equip": "Быстрая оснастка",
+  "Sprint": "Бег",
   "Map": "Карта",
   "FLOOR": "ЭТАЖ",
-  "NO MAP HERE": "ЗДЕСЬ НЕТ КАРТЫ",
+  "NO MAP HERE": "КАРТА ОТСУТСТВУЕТ",
   "SAME NUMBER: CONNECTED DOORS": "ОДИН НОМЕР: ДВЕРИ",
-  "Smooth Scrolling": "Плавн. скролл",
+  "Smooth Scrolling": "Плавная прокрутка",
   "Sprint Key": "Кнопка бега",
   "Friday Hints": "Советы {=friday}",
-  "Sword Effects": "Эфф. меча",
-  "Lighting": "Свет",
-  "Boot Colors": "Цвет ботинок",
+  "Sword Effects": "Эффекты меча",
+  "Lighting": "Освещение",
+  "Boot Colors": "Цвет обуви",
   "Particles": "Частицы",
   "Enemy Dissolve": "Взрыв врагов",
   "Heat Haze": "Марево",
-  "Water Reflections": "Отраж. в воде",
-  "Cloud Shadows": "Тени облаков",
-  "Day / Night": "День / Ночь",
+  "Water Reflections": "Отражения в воде",
+  "Cloud Shadows": "Тени от облаков",
+  "Day / Night": "Смена суток",
   "GPU Filters": "GPU-фильтр",
-  "Light Engine": "Движок света",
-  "Bounce Light": "Отраж. свет",
+  "Light Engine": "Движок освещения",
+  "Bounce Light": "Отражённый свет",
   "Picture Engine": "Движок кадра",
   "Sword Shadows": "Тени меча",
   "Round Figures": "Круглые фигуры",
-  "Better Menu": "Лучшее меню",
+  "Better Menu": "Улучшенное меню",
   "Language": "Язык (Language)",
   "Renderer": "Вывод",
-  "Wider picture, more of the map": "Шире кадр, больше карты",
-  "Map fills the black bar below": "Карта в чёрной полосе",
-  "How the picture fits the screen": "Вписывание в экран",
+  "Wider picture, more of the map": "Шире картинка и больший обзор",
+  "Map fills the black bar below": "Без чёрной полосы снизу",
+  "How the picture fits the screen": "Способ заполнения экрана",
   "Scanline or CRT look": "Строки или вид ЭЛТ",
-  "Blends pixel patterns like a TV": "Смешивает узоры как ТВ",
+  "Blends pixel patterns like a TV": "Смешивание цветов как на ТВ",
   "Scaling and filters on the GPU": "Масштаб и фильтры GPU",
   "GPU takes load off the CPU": "GPU разгружает CPU",
-  "Window or full screen": "Окно/полный экран",
-  "Original or modern life display": "Жизнь: оригинал или новый",
-  "Shadow under Nigel for jumps": "Тень {=nigel} при прыжках",
+  "Window or full screen": "Переход в полноэкранный режим",
+  "Original or modern life display": "Отображение шкалы здоровья",
+  "Shadow under Nigel for jumps": "Тень под героем при прыжке",
   "Flames, ice, sparks on swords": "Пламя, лёд, искры на мечах",
-  "Boots show the equipped pair": "Видны надетые ботинки",
+  "Boots show the equipped pair": "Отображение надетой обуви",
   "Torches, sun and shadows": "Факелы, солнце и тени",
-  "The sun moves, nights outdoors": "Солнце движется, ночи",
+  "The sun moves, nights outdoors": "Смена дня и ночи",
   "Fireflies, sparks and drops": "Светлячки, искры, капли",
-  "Defeated enemies burst apart": "Враги разлетаются",
+  "Defeated enemies burst apart": "Враги разлетаются на части",
   "Air shimmers above lava": "Воздух дрожит над лавой",
-  "Figures mirrored on water": "Фигуры отражаются в воде",
-  "Cloud shadows drift outdoors": "Тени облаков на улице",
-  "Map stays visible in dialogues": "Карта видна в диалогах",
-  "Volume of the music": "Громкость музыки",
-  "Volume of the sound effects": "Громкость звуков",
-  "Blips while text is printed": "Писк при печати речи",
-  "Hold the Sprint key to run": "Держи спринт для бега",
-  "How the Sprint key works": "Как работает спринт",
-  "Camera moves without jitter": "Камера без рывков",
-  "Steady game speed, no lost frames": "Ровная скорость, без потерь",
-  "Speed the game up on a key": "Ускорение игры кнопкой",
-  "Hold or toggle fast forward": "Ускорение: держать/вкл.",
-  "Save anywhere, load any time": "Сохр. и загр. везде",
-  "Use items on two extra buttons": "Вещи на двух кнопках",
-  "Equip with a key and a direction": "Экип.: кнопка и стрелка",
-  "Short item texts in this menu": "Краткие тексты вещей",
-  "Buy several items at once": "Купить сразу несколько",
-  "B goes back to the menu bar": "B назад к панели меню",
-  "Objects stay on moving platforms": "Предметы на платформах",
-  "Gaia attack without freezing": "Атака Гайи без паузы",
-  "How much enemies hurt Nigel": "Урон врагов по {=nigel}",
-  "How much health enemies have": "Здоровье врагов",
-  "Select: Friday says where to go": "Select: {=friday} ведёт",
-  "Language of texts and menus": "Язык текстов и меню",
-  "Options": "Опции",
+  "Figures mirrored on water": "Персонажи отражаются в воде",
+  "Cloud shadows drift outdoors": "Тени от облаков на земле",
+  "Map stays visible in dialogues": "Диалоги поверх окружения",
+  "Volume of the music": "Глобальная громкость музыки",
+  "Volume of the sound effects": "Глобальная громкость звуков",
+  "Blips while text is printed": "Озвучка вывода текста",
+  "Hold the Sprint key to run": "Способность героя бегать",
+  "How the Sprint key works": "Способ активации бега",
+  "Camera moves without jitter": "Плавное движение камеры",
+  "Steady game speed, no lost frames": "Постоянная скорость игры",
+  "Speed the game up on a key": "Режим ускорения игры",
+  "Hold or toggle fast forward": "Способ активации ускорения",
+  "Save anywhere, load any time": "Запись / загрузка в любом месте",
+  "Use items on two extra buttons": "Горячие кнопки для вещей",
+  "Equip with a key and a direction": "Экипироваться сочетанием кнопок",
+  "Short item texts in this menu": "Краткое описание вещей в меню",
+  "Buy several items at once": "Купить несколько вещей за раз",
+  "B goes back to the menu bar": "Кнопка 'B' возвращает в меню",
+  "Objects stay on moving platforms": "Предметы остаются на платформе",
+  "Gaia attack without freezing": "Атака Гайи не прерывает игру",
+  "How much enemies hurt Nigel": "Процент повреждения героя",
+  "How much health enemies have": "Процент запаса здоровья врагов",
+  "Select: Friday says where to go": "Select: {=friday} укажет путь",
+  "Language of texts and menus": "Язык диалогов и меню",
+  "Options": "Настройки",
   "Video": "Видео",
   "Audio": "Звук",
   "Quality of Life": "Комфорт",
@@ -9387,34 +9387,35 @@
   "Graphics": "Графика",
   "Movement": "Движение",
   "Comfort": "Комфорт",
-  "Difficulty / Help": "Сложность/Помощь",
+  "Difficulty / Help": "Сложность / Помощь",
   "Difficulty": "Сложность",
   "Keybindings": "Кнопки",
   "Quit Game": "Выход",
-  "PRESS A": "НАЖМИ: A",
-  "PRESS KEY": "НАЖМИ КНОПКУ",
-  "Reset Defaults": "Сбросить",
-  "Up": "Вв.",
-  "Down": "Вн.",
+  "Mods": "Моды",
+  "PRESS A": "Кнопка A",
+  "PRESS KEY": "Кнопка ???",
+  "Reset Defaults": "Сброс настроек",
+  "Up": "Вверх",
+  "Down": "Вниз",
   "Left": "Влево",
   "Right": "Вправо",
-  "WASD Keys": "Клавиши WASD",
+  "WASD Keys": "Кнопки WASD",
   "Off": "Нет",
   "On": "Да",
-  "Hold": "Держ.",
-  "Toggle": "Перекл.",
-  "Low": "Низ",
-  "Medium": "Сред.",
-  "High": "Выс.",
+  "Hold": "Зажать",
+  "Toggle": "Нажать",
+  "Low": "Низко",
+  "Medium": "Среднее",
+  "High": "Высоко",
   "Scanlines": "Строки",
-  "CRT Curved": "ЭЛТ выгн.",
+  "CRT Curved": "ЭЛТ",
   "Fit": "Рамка",
-  "Integer": "Целый",
-  "Fill": "Всё",
-  "Light": "Слабо",
-  "Strong": "Сил.",
-  "Soft": "Мяг.",
-  "Use": "Исп.",
+  "Integer": "Нацело",
+  "Fill": "Полный",
+  "Light": "Слабое",
+  "Strong": "Сильное",
+  "Soft": "Мягкая",
+  "Use": "Применить",
   "Equip": "Надеть",
   "Start": "Старт",
   "Copy": "Копия",
@@ -9422,22 +9423,22 @@
   "Button A": "Кнопка A",
   "Button B": "Кнопка B",
   "Button C": "Кнопка C",
-  "Quick 1": "Быстр. 1",
-  "Quick 2": "Быстр. 2",
-  "Quick Load": "Быстр. загр",
+  "Quick 1": "Слот 1",
+  "Quick 2": "Слот 2",
+  "Quick Load": "Быстрая загрузка",
   "Coordinates": "Координаты",
-  "QUICKSAVE": "БЫСТР. СОХР.",
-  "QUICKLOAD": "БЫСТР. ЗАГР",
-  "NO QUICKSAVE": "НЕТ СОХРАНЕНИЯ",
-  "QUICK SAVE OFF - SEE OPTIONS": "БЫСТР. СОХР. ВЫКЛ - ОПЦИИ",
-  "SPRINT OFF - SEE OPTIONS": "БЕГ ВЫКЛ - СМ. ОПЦИИ",
-  "FAST FORWARD OFF - SEE OPTIONS": "УСКОР. ВЫКЛ - СМ. ОПЦИИ",
-  "FAST FORWARD %dX": "УСКОР. %dX",
+  "QUICKSAVE": "Быстрая запись",
+  "QUICKLOAD": "Быстрая загрузка",
+  "NO QUICKSAVE": "Запись отсутствует",
+  "QUICK SAVE OFF - SEE OPTIONS": "Быстрая запись отключена",
+  "SPRINT OFF - SEE OPTIONS": "Бег отключён",
+  "FAST FORWARD OFF - SEE OPTIONS": "Ускорение отключено",
+  "FAST FORWARD %dX": "Ускорение %dX",
   "NO OTHER %s": "%s: БОЛЬШЕ НЕТ",
   "SWORD": "МЕЧ",
   "ARMOUR": "БРОНЯ",
   "BOOTS": "БОТЫ",
-  "RING": "ПЕРСТ",
+  "RING": "КОЛЬЦО",
   "MAGIC": "МАГИЯ",
   "THUNDER": "ГРОМ",
   "ICE": "ЛЁД",
@@ -9446,93 +9447,107 @@
   "CHROME": "ХРОМ",
   "SHELL": "ПАНЦИРЬ",
   "HYPER": "ГИПЕР",
-  "HEALING": "ЛЕЧ.",
+  "HEALING": "ЛЕЧЕНИЕ",
   "FIREPROOF": "ОГНЕСТ.",
-  "IRON": "ЖЕЛ",
+  "IRON": "ЖЕЛЕЗО",
   "SPIKE": "ШИПЫ",
-  "SATURN": "САТУРН",
-  "MARS": "МАРС",
-  "MOON": "ЛУНА",
-  "VENUS": "ВЕНЕР",
-  "BROAD SWORD": "ОБЫЧН. МЕЧ",
-  "LEATHER BREAST": "КОЖ. КИРАСА",
-  "LEATHER BOOTS": "КОЖ. БОТЫ",
-  "LEATHER": "КОЖА",
-  "NONE": "НЕТ",
-  "SABR": "САБЛ",
-  "Restores HP, Friday revives you": "Лечит, {=friday} оживит",
-  "Charged: flames engulf the enemy": "Заряд: пламя на врага",
-  "Charged: ice whirlwind freezes": "Заряд: ледяной вихрь",
-  "Charged: lightning bolt": "Заряд: молния",
-  "Charged: earthquake hurts all": "Заряд: землетрясение",
-  "No damage from lava": "Лава не ранит",
-  "No damage from spiked floors": "Шипы не ранят",
-  "Heals you while you walk": "Лечит при ходьбе",
-  "No slipping on ice": "Не скользишь на льду",
-  "Enemy damage x0.9": "Урон врагов x0,9",
-  "Enemy damage x0.8": "Урон врагов x0,8",
-  "Enemy damage x0.7": "Урон врагов x0,7",
-  "Enemy damage x0.5": "Урон врагов x0,5",
+  "SATURN": "Сатурн",
+  "MARS": "Марс",
+  "MOON": "Луна",
+  "VENUS": "Венера",
+  "BROAD SWORD": "Обычн. меч",
+  "LEATHER BREAST": "Кожаная кираса",
+  "LEATHER BOOTS": "Кожаные ботинки",
+  "LEATHER": "Кожа",
+  "NONE": "Пусто",
+  "SABR": "МББК",
+  "Restores HP, Friday revives you": "Лечит или оживляет героя",
+  "Charged: flames engulf the enemy": "Меч, обжигающий пламенем",
+  "Charged: ice whirlwind freezes": "Меч, сковывающий морозом",
+  "Charged: lightning bolt": "Меч, поражающий молнией",
+  "Charged: earthquake hurts all": "Меч, вызывающий камнепад",
+  "No damage from lava": "Позволяют ходить по лаве",
+  "No damage from spiked floors": "Позволяют ходить по шипам",
+  "Heals you while you walk": "Лечение при ходьбе",
+  "No slipping on ice": "Позволяют ходить по льду",
+  "Enemy damage x0.9": "Защищает на 10 процентов",
+  "Enemy damage x0.8": "Защищает на 20 процентов",
+  "Enemy damage x0.7": "Защищает на 30 процентов",
+  "Enemy damage x0.5": "Защищает на 50 процентов",
   "Immune to poison and paralysis": "Защита от яда и паралича",
-  "Immune to confusion": "Защита: смятение",
-  "Sword charges 2x faster": "Заряд меча x2 быстрее",
-  "Sword charges 3x faster": "Заряд меча x3 быстрее",
+  "Immune to confusion": "Защита от смятения",
+  "Sword charges 2x faster": "Скорость зарядки меча х2",
+  "Sword charges 3x faster": "Скорость зарядки меча х3",
   "Church counter: cures ailments": "Церковь: лечит недуги",
   "Church counter: record your game": "Церковь: сохранение игры",
-  "Inn counter: stay the night": "Таверна: переночевать",
+  "Inn counter: stay the night": "Таверна: ночлег",
   "Shop counter: see the island map": "Лавка: карта острова",
   "Dangerous book, Destel church": "Опасная книга из Дестела",
-  "A pretty ribbon someone lost": "Чей-то бантик",
+  "A pretty ribbon someone lost": "Чей-то потерянный бантик",
   "The stolen statue of Jypta": "Украденная статуя Джипты",
-  "Cures poison": "Лечит яд",
-  "Cures confusion": "Лечит смятение",
-  "Cures paralysis": "Лечит паралич",
-  "Cures poison and paralysis": "Лечит яд и паралич",
-  "Restores HP completely": "Полностью лечит",
-  "Earthquake hits monsters nearby": "Землетр. бьёт монстров",
-  "Fills the sword meter for a while": "Шкала меча полна на время",
-  "Entry to the Casino": "Вход в Казино",
-  "Cuts down discolored trees": "Рубит бледный лес",
-  "Lights up dark rooms": "Освещает тёмные залы",
-  "Makes Miro run from Nigel": "Миро бежит от него",
-  "Powers the Lighthouse light": "Питает свет маяка",
-  "Breaks the Mir Tower barrier": "Рушит барьер Башни Мира",
-  "Calls Einstein, talks to dogs": "Зовёт {=einstein}, речь с псами",
-  "Lets you buy from the warehouse": "Покупки на складе",
+  "Cures poison": "Устраняет яд",
+  "Cures confusion": "Устраняет смятение",
+  "Cures paralysis": "Устраняет паралич",
+  "Cures poison and paralysis": "Устраняет яд и паралич",
+  "Restores HP completely": "Полностью восполняет здоровье",
+  "Earthquake hits monsters nearby": "Вызывает камнепад, поражая врага",
+  "Fills the sword meter for a while": "Заполняет шкалу меча на время",
+  "Entry to the Casino": "Даёт доступ в казино",
+  "Cuts down discolored trees": "Рубит особые деревья",
+  "Lights up dark rooms": "Освещает тёмные комнаты",
+  "Makes Miro run from Nigel": "Отпугивает Миро",
+  "Powers the Lighthouse light": "Обеспечивает работу маяка",
+  "Breaks the Mir Tower barrier": "Разрушает барьер башни Мира",
+  "Calls Einstein, talks to dogs": "Зовёт {=einstein}, беседа с псами",
+  "Lets you buy from the warehouse": "Можно делать покупки со склада",
   "Jewel for the Gola Eye": "Камень для Глаза Голы",
-  "Shows where the 5 jewels are": "Показывает 5 камней",
-  "Trade HP for gold, only once": "Жизнь на золото, раз",
-  "Opens King Nole Cave again": "Снова открывает пещеру",
+  "Shows where the 5 jewels are": "Карта расположения пяти камней",
+  "Trade HP for gold, only once": "Обмен здоровья на золото (1 раз)",
+  "Opens King Nole Cave again": "Доступ в пещеру короля Ноула",
   "Random effects, bad or good": "Случайный эффект",
   "Used to make a raft": "Для постройки плота",
   "Shows how much you have done": "Показывает прогресс",
-  "Opens the Swamp Shrine door": "Открывает дверь святилища",
-  "Opens locked doors": "Открывает запертое",
-  "Allows entry to Mercator": "Вход в Меркатор",
-  "Rings near a Life Stock": "Звенит у Доли Жизни",
-  "Makes Friday happy or mad": "{=friday} рада или зла",
-  "Gola treasure for the Palace": "Клад Голы для дворца",
-  "NOT NOW": "ПОЗЖЕ",
-  "Names": "Имя",
+  "Opens the Swamp Shrine door": "Доступ в Болотное Святилище",
+  "Opens locked doors": "Отворяет запертые двери",
+  "Allows entry to Mercator": "Пропуск для входа в Меркатор",
+  "Rings near a Life Stock": "Звенит рядом с ячейкой здоровья",
+  "Makes Friday happy or mad": "Изменяет настроение {=friday}",
+  "Gola treasure for the Palace": "Одно из 4 сокровищ Голы",
+  "NOT NOW": "Пока недоступно",
+  "Names": "Имена",
   "Localized": "Местные",
   "Japanese": "Японские",
-  "Localized or Japanese names": "Имена: местные/японские",
+  "Localized or Japanese names": "Варианты имён персонажей",
   "Language / Region": "Язык (Language)",
   "Bath Scene": "Сцена купания",
   "Items": "Вещи",
   "Original": "Оригинал",
-  "Kayla's bath before the banquet": "Купание Кэйлы (версия JP)",
-  "Four items as in the JP original": "Четыре вещи как в JP",
+  "Kayla's bath before the banquet": "Оригинальная сцена купания Кэйлы",
+  "Four items as in the JP original": "4 вещи как в японской версии",
   "D-Pad": "Крестовина",
   "Alternate": "Другая",
-  "Up/Down/Left/Right go diagonally": "Вверх/Вниз/Влево/Вправо: диаг.",
+  "Up/Down/Left/Right go diagonally": "Схема движения персонажа",
   "Jump Sound": "Звук прыжка",
-  "Landing Sound": "Звук приземл.",
+  "Landing Sound": "Звук приземления",
   "Sound when jumping": "Звук при прыжке",
   "Sound when landing": "Звук при приземлении",
-  "Centered View": "Вид по центру",
-  "Full Height: hero in the middle": "Вся высота: герой в центре",
+  "Centered View": "Центрирование",
+  "Full Height: hero in the middle": "Герой в центре экрана",
   "Auto Key Doors": "Автоключ к дверям",
-  "Push a key door to open it": "Толкни дверь, чтобы открыть"
+  "Push a key door to open it": "Двери отворяются при касании",
+  "xBR": "xBR",
+  "Smooth pixel edges (GPU Filters)": "Сглаживает края пикселей (GPU)",
+  "Save State": "Сохр. сост.",
+  "Load State": "Загр. сост.",
+  "Save anywhere, hold for 4 slots": "Сохр. везде, удерж. - 4 слота",
+  "SAVE STATE OFF - SEE OPTIONS": "СОХР. СОСТ. ВЫКЛ - ОПЦИИ",
+  "STATE %d SAVED": "СОСТ. %d СОХРАНЕНО",
+  "STATE %d LOADED": "СОСТ. %d ЗАГРУЖЕНО",
+  "STATE %d EMPTY": "СОСТ. %d ПУСТО",
+  "CANNOT LOAD STATE %d": "СОСТ. %d НЕ ЗАГРУЗИТЬ",
+  "SAVE STATE": "СОХРАНИТЬ",
+  "LOAD STATE": "ЗАГРУЗИТЬ",
+  "A: OK  B: BACK": "A: ОК  B: НАЗАД",
+  "EMPTY": "ПУСТО"
  }
 }

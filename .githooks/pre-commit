@@ -6,5 +6,7 @@ d="$(git rev-parse --show-toplevel)/landstalker"
 for f in HANDOFF.md INDEX.md LESSONS.md; do
   git diff --cached --quiet -- "$d/docs/$f" || { python3 "$d/tools/make_toc.py" "$d/docs/$f" >/dev/null && git add "$d/docs/$f"; }
 done
+# 2026-11-29: the list of all switches / settings files (tools/envvars.py, generated from the code) stays current
+python3 "$d/tools/envvars.py" >/dev/null && git add "$d/docs/ENV_VARS.md"
 python3 "$d/tools/check_proxies.py" || { echo "commit blocked: light shapes must be real 3D models (CLAUDE.md)"; exit 1; }
 python3 "$d/tools/check_docs.py" || { echo "commit blocked: fix docs/symbols.json (or git commit --no-verify)"; exit 1; }

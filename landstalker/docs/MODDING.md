@@ -3,7 +3,7 @@
 User wish (2026-11-22, GitHub #18): natives correct texts without editing our JSON, on a **mod layer** that later takes more layers
 (character names, light shapes, ...). Rule from the user: **no local server on the player's computer** - the editor is a page opened from the disk.
 
-Player guide (English, linked from the README and the release notes): `MOD_WORKSHOP.md` in the repository root. Keep it in step with this file.
+Player guide (English, linked from the README and the release notes): `MOD_WORKSHOP.md` in the repository root (describes the in-game workshop). Keep it in step with this file.
 Removing a mod file: langbuild writes `<out>/<code>.modded` when it builds a language WITH a mod; `modlayer.py sync` rebuilds a language whose `.modded` marker has no mod file any more (else the modded texts stayed after the player deleted the file).
 
 ## Where mods live (v3 2026-11-22 night; user rule: NOTHING outside the Project-Friday folder, never place or fetch files elsewhere on a player's computer)
@@ -31,7 +31,15 @@ Removing a mod file: langbuild writes `<out>/<code>.modded` when it builds a lan
   `python3 tools/modlayer.py sync ROM lang build/lang` before every start (since 2026-11-22, user OK; backup `~/Landstalker.sh.bak3`).
 - The page holds the original English decoded from the user's OWN ROM (reference column): local only, never in git / packages.
 
-## The page (tools/modpage.html)
+## In-game Mod Workshop (2026-12-02, built; plan and history: MOD_WORKSHOP_PLAN.md)
+Options > Mods opens a page of the game itself (pages Music / Texts / Names / Mods; controller, keyboard, mouse). It replaces `Mod Workshop.html`, which stays for now; the files are the same (`mods/lang/<code>.json`).
+- Data: `build/lang/modws.dat` (`tools/modwsdata.py`), written at every start by `tools/modlayer.py sync`; local only (it holds text of the player's ROM), never in git or packages.
+- Page code: `tools/modws/modws.c`, put into the game by `tools/patch_modws.py` (LK_MODWS v11). Its own words (all languages): `tools/modws/ui.json`.
+- Helpers the game runs in the background: `tools/langbuild.py` / `tools/jplang.py` (Apply, ~2 s, active at once), `tools/modexport.py` (own texts -> zip in `<mods>/export`), `tools/modimport.py` (`<mods>/import`, asks before own texts are replaced). They start through `core/lk_spawn.c` (Linux posix_spawn, Windows CreateProcessW without a console window).
+- Own songs: `Mods/music/music.json` -> `tools/musicmod.py` -> `build/lang/musicmod.dat`; player `tools/musicmod/musicmod.c` put in by `tools/patch_musicmod.py` (LK_MUSICMOD v4): MP3 via minimp3, OGG via Tremor, loudness cache `build/lang/musicmod.loud`. Switch `LANDSTALKER_MUSICMOD=0` (original music); test aids: `docs/ENV_VARS.md`. Details: MUSIC_MOD_IDEAS.md.
+- Windows: built and linked (zig cross build), not yet run on a real Windows PC.
+
+## The old HTML page (tools/modpage.html, still shipped for now)
 Every language lists EVERY moddable entry (2026-11-22, user: English (JP) showed empty filters, it translates only dialogue): names / ui_text =
 the keys any language translates, map_areas = langbuild.MAP_AREAS (English column from there), strings = all ROM strings; an entry the language
 does not translate shows 'original English' / 'not translated' and takes a mod text like any other (checked: en_tone mod with menu / item /

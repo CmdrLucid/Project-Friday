@@ -55,10 +55,16 @@ def sync(rom, src, outdir):
     here = os.path.dirname(os.path.abspath(__file__))
     ml = os.path.join(mods_dir(), "lang")
     todo = []
-    if os.path.isdir(ml):
+    if os.path.isdir(ml) and switches()["texts"]:   # own texts switched off (Mod Workshop): no language is built with its mod; the loop below rebuilds those that were
         for f in sorted(os.listdir(ml)):
             code = f[:-5] if f.endswith(".json") and not f.endswith(".report.json") else ""
             out = os.path.join(outdir, code + ".bin")
+            if code == "ja":   # Japanese is built from the player's Japanese ROM by tools/jplang.py (Mod Workshop 2026-12-02)
+                mk = os.path.join(outdir, "ja.modded")
+                try: built = open(mk, encoding="utf-8").read().split("\n")[1].strip()
+                except (OSError, IndexError): built = None
+                if built != mod_hash("ja"): todo.append("ja")
+                continue
             if not code or not os.path.isfile(os.path.join(src, f)):
                 if not f.endswith(".report.json") and not f.endswith(".tmp"): print("modlayer: %s in %s is not a mod file of a language (ignored; the file must be named <language>.json, e.g. ru.json)" % (f, ml))
                 continue
@@ -68,12 +74,37 @@ def sync(rom, src, outdir):
             if not os.path.isfile(out) or built != mod_hash(code): todo.append(code)   # content, not date
     if os.path.isdir(outdir):   # a language built with a mod whose file is gone now (the player deleted it): back to the plain translation (langbuild <code>.modded)
         for f in sorted(os.listdir(outdir)):
-            if f.endswith(".modded") and not os.path.isfile(os.path.join(ml, f[:-7] + ".json")) and f[:-7] not in todo: todo.append(f[:-7])
+            if f.endswith(".modded") and not build_has_mod(f[:-7]) and f[:-7] not in todo: todo.append(f[:-7])
     for code in todo:
-        r = subprocess.run([sys.executable, os.path.join(here, "langbuild.py"), rom, src, outdir, "--only", code], capture_output=True, text=True, timeout=300)
+        cmd = [sys.executable, os.path.join(here, "jplang.py"), rom, outdir] if code == "ja" else [sys.executable, os.path.join(here, "langbuild.py"), rom, src, outdir, "--only", code]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
         print("modlayer: rebuilt %s (exit %d)" % (code, r.returncode)); sys.stdout.write(r.stdout[-2000:])
     r = subprocess.run([sys.executable, os.path.join(here, "modpage.py"), rom, src, mods_dir()], capture_output=True, text=True, timeout=120)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+    r = subprocess.run([sys.executable, os.path.join(here, "modwsdata.py"), rom, src, outdir, mods_dir()], capture_output=True, text=True, timeout=120)   # the in-game Mod Workshop's data (outdir/modws.dat, only when an input changed)
+    sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+    r = subprocess.run([sys.executable, os.path.join(here, "musicmod.py"), outdir, mods_dir()], capture_output=True, text=True, timeout=60)   # own songs (<mods>/music/music.json -> outdir/musicmod.dat)
+    sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+
+
+def switches(mods=None):
+    """<mods>/switches.json: the Mod Workshop's on / off switches (Mods page; user 2026-12-02 'Musikmods an oder aus, selbiges fuer die Texte'):
+    {"music": true, "texts": true}; missing / unreadable = everything on.  Off keeps the player's files: only the builds / the game leave them out."""
+    try:
+        d = json.load(open(os.path.join(mods or mods_dir(), "switches.json"), encoding="utf-8-sig"))
+        if not isinstance(d, dict): d = {}
+    except (OSError, ValueError): d = {}
+    return {"music": d.get("music", True) is not False, "texts": d.get("texts", True) is not False}
+
+
+def build_lang_mod(code):
+    """the language mod a BUILD takes (langbuild / jplang): {} while the own texts are switched off"""
+    return load_lang_mod(code) if switches()["texts"] else {}
+
+
+def build_has_mod(code):
+    """a build takes a mod file for code (it exists and the own texts are on)"""
+    return switches()["texts"] and os.path.isfile(lang_mod_path(code))
 
 
 def mod_hash(code):

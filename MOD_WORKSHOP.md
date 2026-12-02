@@ -1,9 +1,14 @@
-# Mod Workshop: correct the texts of your language
+# Mod Workshop: change texts, names and music in the game
 
-Project-Friday is translated with the help of AI, and native speakers can do it better. The **Mod Workshop** lets you change any text of the game in your language without editing program files. Your changes stay on your computer, updates never overwrite them, and you can send them to us so every player gets them.
+Project-Friday is translated with the help of AI, and native speakers can do it better. The **Mod Workshop** is a part of the game. In it you can change any text of your language, the character names and the music, without editing program files. Your changes stay on your computer, updates never overwrite them, and you can send your texts to us so every player gets them.
 
-## 1. Find the Mods folder
-Start the game once (version 1.9.11 or newer). It creates its Mods folder:
+## 1. Open the Mod Workshop
+In the game open **Options > Mods**. You find Options in the tab of the Start menu and in the file select window. The game music goes on while the workshop is open. Close it with **B** or **Esc**.
+
+You can use a controller, the keyboard or the mouse. The workshop has its own pointer: click tabs, rows and keys, double click to edit, use the wheel to scroll. **L1 / R1** or **Tab** switch between the pages: **Music, Texts, Names, Mods**.
+
+## 2. Find the Mods folder
+Start the game once. It creates its Mods folder:
 
 | You play with | Mods folder |
 |---|---|
@@ -11,26 +16,41 @@ Start the game once (version 1.9.11 or newer). It creates its Mods folder:
 | Windows installer | `Mods` in the folder you installed to (by default `%LOCALAPPDATA%\Programs\Project-Friday\Mods`) |
 | Windows zip | `Mods` inside the extracted Project-Friday folder |
 
-Inside are the page `Mod Workshop.html` and the folder `lang` (your changed texts).
+Inside are the folders `lang` (your changed texts), `music` (your songs), `import` and `export`. The Mods page of the workshop shows the folder too.
 
-## 2. Change texts
-1. **Open `Mod Workshop.html`** with a double click. It opens in your browser (Chrome, Edge or Firefox) and works offline; nothing is sent anywhere.
-2. **Pick your language** at the top.
-3. **Find the text:** search by word (you can type a sentence as the game shows it; character names and line breaks are handled), or use the filter: dialogue, names / menus, map areas, items, options menu, Friday hints, texts not translated yet, your changes.
-4. **Type the new text in the right column.** The columns show the original English (from your own ROM) and the current text. Leave a field empty to keep the current text.
-   - Keep the codes in braces as in the English text: `{SoftNewLine}` line break, `{ContinuePrompt}` wait for a button, `{Speaker}` the speaker's name, `{=name}` a character name (follows *Options > Names*). Line breaks and pauses may move.
-   - A text marked **red** would be refused by the game; the reason is shown below it.
-   - Unsaved changes stay in your browser until you save.
-5. **Save.**
-   - **Chrome / Edge:** the first time, the browser asks for a folder: choose the **Mods folder**. The page then saves straight into it.
-   - **Firefox:** the file `<language>.json` (for example `ru.json`) goes to your Downloads. Move it into the `lang` folder inside the Mods folder (replace the old file).
-6. **Start the game again.** Your texts are in.
+## 3. Texts
+The Texts page lists every text of a language: the **Original** (from your own ROM), the current translation and your text.
+- **X** = filter (All / Changed / Not translated / Refused). **Select** = change the language. **R3**, **F3** or **Ctrl+F** = search.
+- **A**, **Enter** or a double click = edit the text with the keyboard. **Shift+Enter** = new line. **Ctrl+V** = paste, **Ctrl+Z** = undo, **Esc** = cancel. **Enter** saves at once into `Mods/lang/<code>.json`.
+- **Y** or **Del** = switch your text off (the current translation is used again).
+- Codes in brackets, like `(Item)`, are shown in gold. They must stay as in the original, otherwise the text is not saved.
+- A preview shows how your text breaks in the game's text box.
+- **START**, **F5** or **Ctrl+S** = **Apply**. The language is rebuilt in about 2 seconds and is active at once. You do not need to restart the game.
+- A text the game refuses is marked red with the reason.
 
-**Character names:** click *Character names* on the left to rename a character for your language (for example Nigel or Friday). The new name replaces the name in every text where the character appears. It is used while *Options > Names* is *Localized*; with *Japanese* the game keeps the Japanese original names. At most 12 letters, no codes; a name with letters your language's font does not have is refused (shown red on the page after the next start). Names are saved in the same file as your texts.
+**Japanese:** you need your Japanese ROM next to your ROM. You can change the dialogue texts, the map area names and Friday's hints with the letters the Japanese game font has (kana, the kanji of the original, digits; no Latin letters), and the menu words with kana and Latin letters only (no kanji: the menus use a small kana font). On the Names page you can change the Japanese names too (the same letters, at most 12).
 
-To undo a change, empty its field and save again. To undo all changes of a language, delete its file in `lang`.
+## 4. Names
+The Names page has the main characters and the other names. The main characters are used only with **Options > Language > Names = Localized**, at most 12 letters. A preview line shows the name in a text. A name with letters your language's font does not have is refused.
 
-## 3. Send us your corrections
-Please open a [GitHub issue](https://github.com/cmdrlucid/Project-Friday/issues) and attach your file (`lang/<language>.json` in the Mods folder). We put your corrections into the game, so every player gets them with the next version. With **Import** on the page you can also load a file somebody else sent you, check it and save it.
+## 5. Music
+Put your `.ogg` or `.mp3` files into `Mods/music`. On the Music page, for each piece:
+- **A** (or a click on the song field) opens the list of your songs and *Original*. Up / down (or the wheel) to choose, **A** or a click to take it, **B** closes the list. **Y** = Original again.
+- **X** (or Space) = listen to the song alone, also in the open list; the game is silent meanwhile. X again, another page or closing the workshop stops it.
+- **Left / right** = volume. 100 % is as loud as the original music. Every song is matched to the loudness of the original automatically.
+- It applies at once and is saved in `Mods/music/music.json`.
 
-The page is rewritten by the game when a new version brings new texts; your files in `lang` are never changed.
+Short pieces (fanfares, chest, inn and so on) stay original for now. An OGG file can carry the tags `LOOPSTART` and `LOOPLENGTH` to set the loop. Never share music you have no rights to.
+
+## 6. Mods page: your mods, import, export
+- **Your mods** shows two switches: **Music** and **Texts and names**. Press **A** (or click) to switch them **on / off**. Off means the original music, or the normal translation, everywhere; your files stay and come back when you switch on again. Music switches at once; texts take a few seconds (every language with own texts is built again). The switches are kept after a restart.
+- **Import:** put a `.zip` from someone's export, or a `<language>.json`, into `Mods/import`. Select it and press **A**. If your own texts would change, the game asks first: **A** replace, **X** keep mine (only new texts are taken), **B** cancel. Imported files move to `Mods/import/imported`.
+- **Export (X):** puts your own texts (no songs) into one zip in `Mods/export`. You can pass it on. No game data is inside.
+
+## 7. Send us your corrections
+Please open a [GitHub issue](https://github.com/cmdrlucid/Project-Friday/issues) and attach the zip from the export (or `lang/<language>.json`). We put your corrections into the game, so every player gets them with the next version.
+
+## 8. The old HTML page
+Files made with the old page `Mod Workshop.html` work as they are (same files, same folder `lang`). If a file you downloaded with the page never reached `Mods/lang`, put it into `Mods/import` and import it. Texts that were only drafts in the browser must be saved or downloaded first. The HTML page still exists for now.
+
+To undo a change, switch your text off (Y). To undo all changes of a language, delete its file in `lang`.

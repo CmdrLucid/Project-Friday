@@ -163,7 +163,7 @@ static void lk_mh_bag(int x, int y) {   /* LK_MHBAG v2 (user 2026-11-29, picked 
   int i, j, i2, j2;
   for (j = -1; j <= 7; j++) for (i = -1; i <= 7; i++) { int me = i >= 0 && j >= 0 && i < 7 && j < 7 && g[j][i] != '.', n = 0;
     if (me) continue; for (j2 = -1; j2 <= 1; j2++) for (i2 = -1; i2 <= 1; i2++) { int xx = i + i2, yy = j + j2; if (xx >= 0 && yy >= 0 && xx < 7 && yy < 7 && g[yy][xx] != '.') n = 1; }
-    if (n) lk_mh_put(x + i, y + j, 0x0A0814u, 190); }
+    if (n) lk_mh_put(x + i, y + j, 0x0A0814u, 255); /* LK_MHSOLID v1 (user 2026-12-01: pixels around the digits flickered while sprinting): opaque, was 190 of 255, the moving ground showed through */ }
   for (j = 0; j < 7; j++) for (i = 0; i < 7; i++) { char c = g[j][i]; if (c == '.') continue;
     lk_mh_put(x + i, y + j, c == 'T' ? 0x5A5A66u : c == 'H' ? 0xF4F4FAu : c == 'D' ? 0x6E6E7Au : 0xB4B4BEu, 255); }   /* v2: silver grey like the money bag the enemies drop (user 2026-11-29) */
 }
@@ -171,7 +171,7 @@ static void lk_mh_otext(int x, int y, const char *t, PIXEL_OUT_T white) {   /* s
   int n = (int)strlen(t), k, yy, xx;
   for (k = 0; k < n; k++) { int gi = lk_mh_gi(t[k]); for (yy = -1; yy <= 7; yy++) for (xx = -1; xx <= 5; xx++) { int on = 0, j2, i2;
       for (j2 = -1; j2 <= 1 && !on; j2++) for (i2 = -1; i2 <= 1 && !on; i2++) { int y3 = yy + j2, x3 = xx + i2; if (y3 >= 0 && y3 < 7 && x3 >= 0 && x3 < 5 && (lk_mh_font[gi][y3] & (16 >> x3))) on = 1; }
-      if (on && !(yy >= 0 && yy < 7 && xx >= 0 && xx < 5 && (lk_mh_font[gi][yy] & (16 >> xx)))) lk_mh_put(x + 6 * k + xx, y + yy, 0x0A0814u, 190); }
+      if (on && !(yy >= 0 && yy < 7 && xx >= 0 && xx < 5 && (lk_mh_font[gi][yy] & (16 >> xx)))) lk_mh_put(x + 6 * k + xx, y + yy, 0x0A0814u, 255); }   /* LK_MHSOLID v1 */
     lk_mh_glyph(x + 6 * k, y, t[k], white); }
 }
 static void lk_mh_begin(int w, int e) {
@@ -245,6 +245,9 @@ void lk_mh_ddmark(unsigned char *m, int sw, int h) {   /* LK_DDHUD v1 (2026-11-1
   int y, x, dy, dx;
   for (y = lk_mh_y0; y <= lk_mh_y1 && y < LK_MH_H && y < h; y++) for (x = 0; x < LK_MH_W && x < sw; x++) if (lk_mh_a[y][x])
     for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { int yy = y + dy, xx = x + dx; if (yy >= 0 && yy < h && xx >= 0 && xx < sw) m[(size_t)yy * sw + xx] = 1; }
+}
+void lk_mh_ssmark(unsigned char *m, int sw, int h) {   /* LK_SSHUD v2 (user 2026-12-01 'ueber den Ziffern eine Pixellinie' while sprinting): the sprint shift needs exactly the HUD's pixels; with +1 px the ground beside the HUD stood still and the seam to the shifted ground lay in the open ground (every second frame) */
+  int y, x; for (y = lk_mh_y0; y <= lk_mh_y1 && y < LK_MH_H && y < h; y++) for (x = 0; x < LK_MH_W && x < sw; x++) if (lk_mh_a[y][x]) m[(size_t)y * sw + x] = 1;
 }
 static int lk_mh_pix(int line, int i, int *col) {
   int a; PIXEL_OUT_T c, o; int sh;

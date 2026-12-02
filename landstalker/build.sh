@@ -247,12 +247,22 @@ python3 tools/patch_winsize.py .deps/genrecomp
 python3 tools/patch_winmem.py .deps/genrecomp
 # Picture composition on the GPU, STEP 4 stage 4a = compare harness only, nothing changes for the player: LANDSTALKER_GPUCOMP=2 composes the map lines on the GPU and compares with lk_own_row (tools/patch_gpucomp.py; needs patch_own / patch_gpu / patch_gpulight)
 python3 tools/patch_gpucomp.py .deps/genrecomp
+# Light of a new room prepared in the black frames of the room change (LK_GL5PRE v1, LANDSTALKER_GL5_PRE=0 = old; tools/patch_lightpre.py; needs patch_gpucomp)
+python3 tools/patch_lightpre.py .deps/genrecomp
 # De-Dither on the GPU: the smoothing as a shader pass after the GPU composition, the GPU lines stay on (LK_DDGPU v1, tools/patch_ddgpu.py; CPU de-dither = fallback)
 python3 tools/patch_ddgpu.py .deps/genrecomp
 # Shader warm-up before the title (LK_SHWARM v1, user 2026-11-11: loading a save froze ~18 s while the GPU light shaders compiled on a cold driver cache): all big GPU programs compiled at the first frame, loading screen 'PREPARING LIGHTING' only when it takes longer than 0.25 s (tools/patch_shaderwarm.py; LANDSTALKER_SHWARM=0 = off)
 python3 tools/patch_shaderwarm.py .deps/genrecomp
+# The GPU light is set up in the first present (not in the first lit frame), Windows: ask for the fast graphics card, console line with the card (LK_GPUSTART v1, tools/patch_gpustart.py; needs patch_shaderwarm + patch_lightpre)
+python3 tools/patch_gpustart.py .deps/genrecomp
 # Room map: binding Map (pad L4, key M) = schematic map of the current area over the paused game (data: tools/roommap.py -> build/roommap; tools/patch_roommap.py, docs/MAP.md)
 python3 tools/patch_roommap.py .deps/genrecomp
+# World map: the Map binding opens the isometric map of all visited rooms (tools/patch_worldmap.py; data from tools/worldmap.py; needs patch_roommap)
+python3 tools/patch_worldmap.py .deps/genrecomp
+# Music goes on while the map is open: sound-only frames in the game's frame structure (tools/patch_mapmusic.py, LANDSTALKER_MAPMUSIC=0 = silent map)
+python3 tools/patch_mapmusic.py .deps/genrecomp
+# Mod Workshop step 2: a test page that only shows texts in the game font / Galmuri 11 / DotGothic16 (tools/patch_modws.py; only with LANDSTALKER_WSTEST=1 + F8, docs/MOD_WORKSHOP_PLAN.md)
+python3 tools/patch_modws.py .deps/genrecomp
 # Keyboard directions rebindable + one-press WASD layout (Options > Keybindings; tools/patch_kbdir.py, needs patch_options / patch_keys / patch_roommap)
 python3 tools/patch_kbdir.py .deps/genrecomp
 # Kayla's bath scene of the Japanese version (Options > Language / Region > Bath Scene; tools/patch_bath.py, needs patch_options / patch_friday)
@@ -269,6 +279,12 @@ python3 tools/patch_jumpsnd.py menu .deps/genrecomp
 python3 tools/patch_centre.py .deps/genrecomp
 # Key comfort: key doors open when Nigel pushes against them with a key (Options > Comfort > Auto Key Doors, id 68, 0 = original) + the key count in the Modern HUD in dungeons (tools/patch_autokey.py; needs patch_quick / roommap / modernhud / centre)
 python3 tools/patch_autokey.py .deps/genrecomp
+# Options > Mods opens the Mod Workshop (root row above Quit Game, both option menus; tools/patch_modwsmenu.py, after the other menu patches)
+python3 tools/patch_modwsmenu.py .deps/genrecomp
+# xBR smoothing: Options > Display > xBR (id 69, after Filter; GitHub #31; the shader is in patch_gpu.py LK_GPU v3; GPU only, ~/.landstalker_xbr, default Off)
+python3 tools/patch_xbr.py .deps/genrecomp
+# Own songs instead of the game music: <mods>/music/music.json -> build/lang/musicmod.dat (tools/musicmod.py at every start), player tools/musicmod/musicmod.c (tools/patch_musicmod.py; LANDSTALKER_MUSICMOD=0 = off)
+python3 tools/patch_musicmod.py .deps/genrecomp
 # Quick Items in the Start menu: Modern HUD keeps the two quick discs in the menu; the assigned item's icon flies into its button (Classic + Modern; tools/patch_quickfly.py)
 python3 tools/patch_quickfly.py .deps/genrecomp
 # a night at the inn ends in the morning: Day / Night clock -> 07:00 at the fade-in after HandleInnStay (GitHub #24; tools/patch_innmorning.py, needs patch_lights / patch_altpad)
@@ -283,6 +299,8 @@ python3 tools/patch_osdwide.py .deps/genrecomp
 python3 tools/patch_fshelp.py .deps/genrecomp
 # Start menu bar: a description / option help alone, centred, without the words and the divider (tools/patch_iicenter.py; runs after patch_iteminfo / patch_uiwide)
 python3 tools/patch_iicenter.py .deps/genrecomp
+# Our own menu texts never start the speech blips (a colon does in the game's text engine; tools/patch_uitalk.py, needs all print loops above)
+python3 tools/patch_uitalk.py .deps/genrecomp
 # VDP data path step 3.0: path counters in vdp_ctrl.c (LANDSTALKER_VDPCOUNT=file; inert without it; tools/patch_vdpcount.py, docs/SOUND_PLAN.md section 12)
 python3 tools/patch_vdpcount.py .deps/genrecomp
 # VDP data path of our own (data / control port, registers, DMA; default ours, LANDSTALKER_VDP=gpgx = GPGX's decode, =check = both compared; tools/patch_vdpport.py + tools/lkvdp.c, docs/SOUND_PLAN.md section 12)
@@ -291,6 +309,10 @@ python3 tools/patch_vdpport.py .deps/genrecomp
 python3 tools/patch_boot.py .deps/genrecomp
 # The old renderer's line work off where our renderer draws (step 5.1; default off since LK_CHIPLINE v2, LANDSTALKER_CHIPLINE=1 = rollback; tools/patch_chipline.py, docs/SOUND_PLAN.md section 14)
 python3 tools/patch_chipline.py .deps/genrecomp
+# Quick save as a real SAVE STATE (whole machine at a GameLoop pass start, own file per file slot; LANDSTALKER_QSTATE=0 = old quick save only; tools/patch_savestate.py; needs quicksave / qsrec / chips / vdpport)
+python3 tools/patch_savestate.py .deps/genrecomp
+# Save State picker: hold the Save / Load State button = 4 boxes with pictures in a cross (like Quick Equip), the game stands still, A = save / load (tools/patch_statepick.py; needs savestate / qsrec / keys / equip / display / osdwide)
+python3 tools/patch_statepick.py .deps/genrecomp
 
 # Expand seeds that land in a bra.w jump table into the whole table
 python3 tools/expand_seeds.py "$ROM" recomp.json
@@ -342,6 +364,8 @@ python3 tools/modpage.py "$ROM" lang || echo "modpage: the mod workshop page was
 python3 tools/jplang.py "$ROM" build/lang
 # room map data (areas, floors, room pictures; local only, ~2 min on all cores, skipped when up to date; tools/roommap.py, docs/MAP.md)
 python3 tools/roommap.py "$ROM" build/roommap
+# world map data (the isometric map of all rooms, code from Project Tuesday by opojp, MIT; local only, ~1 min, skipped when up to date; tools/worldmap.py)
+python3 tools/worldmap.py "$ROM" build/worldmap
 
 # generated functions cut off in the middle of an instruction (bogus function starts): informational
 python3 tools/check_splits.py "$ROM" src/recomp 2>&1 | head -12 || true

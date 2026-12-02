@@ -60,6 +60,7 @@ def main():
     # launcher + build inputs (no ROM, nothing generated)
     for f in ("firstrun.py", "build.sh", "recomp.json"):
         copy(os.path.join(ROOT, f), os.path.join(pkg, f))
+    copy(os.path.join(HERE, "recomplauncher.json"), os.path.join(pkg, "recomplauncher.json"))   # GitHub #29: next to Project-Friday.exe
     copy(os.path.join(ROOT, "src", "main.c"), os.path.join(pkg, "src", "main.c"))
     copy(os.path.join(ROOT, "docs", "symbols.json"), os.path.join(pkg, "docs", "symbols.json"))
     copy(os.path.join(ROOT, "docs", "ENTITIES.md"), os.path.join(pkg, "docs", "ENTITIES.md"))   # read by tools/patch_shadow.py (entity names -> figure table); missing = the first start fails (found by the AppImage first-run test 2026-10-25)
@@ -69,12 +70,17 @@ def main():
             if f.endswith((".json", ".obj")):
                 rel = os.path.relpath(os.path.join(dp, f), ROOT); copy(os.path.join(ROOT, rel), os.path.join(pkg, rel))
     for f in sorted(os.listdir(os.path.join(ROOT, "lang"))):   # translations (our own text, tools/langbuild.py builds them on the player's machine)
-        if f.endswith(".json") or f in ("ko_glyphs.dat", "ko_glyphs7.dat", "ja_glyphs7.dat", "OFL-Galmuri.txt", "OFL-NotoSansCJK.txt", "cyr_glyphs.dat", "cyr_glyphs7.dat", "CC0-PublicPixel.txt"):   # + LK_LGCYR v1 (Russian / Ukrainian: Galmuri 11 OFL + Public Pixel CC0)   # LK_LGKO v1: the Hangul font (Galmuri 11, OFL) for the Korean language
+        if f.endswith(".json") or f in ("ko_glyphs.dat", "ko_glyphs7.dat", "ws_galmuri11.dat", "ja_glyphs7.dat", "OFL-Galmuri.txt", "OFL-NotoSansCJK.txt", "cyr_glyphs.dat", "cyr_glyphs7.dat", "CC0-PublicPixel.txt"):   # + LK_LGCYR v1 (Russian / Ukrainian: Galmuri 11 OFL + Public Pixel CC0)   # LK_LGKO v1: the Hangul font (Galmuri 11, OFL) for the Korean language
             copy(os.path.join(ROOT, "lang", f), os.path.join(pkg, "lang", f))
     for f in sorted(os.listdir(os.path.join(ROOT, "tools"))):
         p = os.path.join(ROOT, "tools", f)
         if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".sh", ".html")):
             copy(p, os.path.join(pkg, "tools", f))
+    for sub in ("worldmap", "modws", "musicmod"):   # worldmap: the world map code + its hand data (tools/worldmap.py; from Project Tuesday by opojp, MIT); modws: the Mod Workshop page code + its words (patch_modws.py, modwsdata.py); musicmod: own songs (patch_musicmod.py) - modws / musicmod were missing = the build stopped (package test 2026-12-02)
+        for f in sorted(os.listdir(os.path.join(ROOT, "tools", sub))):
+            p = os.path.join(ROOT, "tools", sub, f)
+            if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".txt")):
+                copy(p, os.path.join(pkg, "tools", sub, f))
     shutil.copytree(os.path.join(ROOT, "vendor", "genrecomp"), os.path.join(pkg, "vendor", "genrecomp"))
     shutil.copytree(zig_win, os.path.join(pkg, "vendor", "zig"))
 
@@ -114,6 +120,8 @@ def main():
     gr = os.path.join(ROOT, "vendor", "genrecomp")
     copy(os.path.join(gr, "LICENSE"), os.path.join(lic, "genrecomp-LICENSE-MIT.txt"))
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "LICENSE.txt"), os.path.join(lic, "Genesis-Plus-GX-LICENSE.txt"))
+    copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "sound", "tremor", "COPYING"), os.path.join(lic, "Tremor-OGG-decoder-LICENSE-BSD.txt"))   # LK_MUSICMOD v3: own songs as OGG
+    copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "sound", "minimp3", "LICENSE.txt"), os.path.join(lic, "minimp3-LICENSE-CC0.txt"))   # own songs as MP3
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "m68k", "m68k.h"), os.path.join(lic, "Musashi-header-with-licence.h.txt"))
     copy(os.path.join(zig_win, "LICENSE"), os.path.join(lic, "zig-LICENSE-MIT.txt"))
     copy(os.path.join(sdl_root, "LICENSE.txt"), os.path.join(lic, "SDL2-LICENSE-zlib.txt"))
@@ -124,6 +132,7 @@ def main():
         copy(pylic, os.path.join(lic, "Python-LICENSE-PSF.txt"))
     copy(os.path.join(ROOT, "..", "README.md"), os.path.join(lic, "Project-Friday-README.md"))
     copy(os.path.join(ROOT, "..", "LICENSE"), os.path.join(lic, "Project-Friday-LICENSE-MIT.txt"))
+    copy(os.path.join(ROOT, "tools", "worldmap", "LICENSE_ProjectTuesday.txt"), os.path.join(lic, "ProjectTuesday-map-LICENSE-MIT.txt"))   # the world map code (tools/worldmap/, by opojp)
     copy(os.path.join(ROOT, "lang", "OFL-Galmuri.txt"), os.path.join(lic, "Galmuri-font-LICENSE-OFL.txt"))   # the Hangul font of the Korean language (release 2.0 check)
     copy(os.path.join(ROOT, "lang", "CC0-PublicPixel.txt"), os.path.join(lic, "PublicPixel-font-LICENSE-CC0.txt"))   # LK_LGCYR v1: the 8x8 Cyrillic menu letters of Russian / Ukrainian
     copy(os.path.join(ROOT, "lang", "OFL-NotoSansCJK.txt"), os.path.join(lic, "NotoSansCJK-LICENSE-OFL.txt"))   # glyphs of the Korean / Japanese title subtitle (tools/titlefont.py)

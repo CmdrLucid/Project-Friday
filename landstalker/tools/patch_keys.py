@@ -43,7 +43,7 @@ static SDL_GameController *lk_pads[8];
 #define LK_PT_L 100
 #define LK_PT_R 101
 enum { LK_BA, LK_BB, LK_BC, LK_BSTART, LK_BQ1, LK_BQ2, LK_BQSAVE, LK_BQLOAD, LK_BFF, LK_BFS, LK_BCOORD, LK_BEQ, LK_BSPRINT, LK_BMAP, LK_NB };
-static const char *lk_bind_nm[LK_NB] = { "Button A", "Button B", "Button C", "Start", "Quick 1", "Quick 2", "Quick Save", "Quick Load", "Fast Forward", "Fullscreen", "Coordinates", "Quick Equip", "Sprint", "Map" };
+static const char *lk_bind_nm[LK_NB] = { "Button A", "Button B", "Button C", "Start", "Quick 1", "Quick 2", "Save State", "Load State", "Fast Forward", "Fullscreen", "Coordinates", "Quick Equip", "Sprint", "Map" };
 static const char *lk_bind_id[LK_NB] = { "a", "b", "c", "start", "q1", "q2", "qsave", "qload", "ff", "fs", "coords", "eq", "sprint", "map" };
 static int lk_bind_pad[LK_NB], lk_bind_key[LK_NB], lk_bind_loaded;
 static int lk_bind_defpad(int i) {

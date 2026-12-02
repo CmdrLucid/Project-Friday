@@ -9391,6 +9391,7 @@
   "Difficulty": "Складність",
   "Keybindings": "Клавіші",
   "Quit Game": "Вихід",
+  "Mods": "Моди",
   "PRESS A": "НАТИСНИ A",
   "PRESS KEY": "НАТИСНИ КЛАВ.",
   "Reset Defaults": "Типові",
@@ -9459,7 +9460,7 @@
   "LEATHER BOOTS": "ШК. ЧОБОТИ",
   "LEATHER": "ШКІР",
   "NONE": "НЕМАЄ",
-  "SABR": "САБЛ",
+  "SABR": "МБЧП",
   "Restores HP, Friday revives you": "Лікує, {=friday} оживить",
   "Charged: flames engulf the enemy": "Заряд: вогонь на ворога",
   "Charged: ice whirlwind freezes": "Заряд: крижаний вихор",
@@ -9533,6 +9534,20 @@
   "Centered View": "Вид по центру",
   "Full Height: hero in the middle": "На всю вис.: герой у центрі",
   "Auto Key Doors": "Автоключ до дверей",
-  "Push a key door to open it": "Штовхни двері, щоб відкрити"
+  "Push a key door to open it": "Штовхни двері, щоб відкрити",
+  "xBR": "xBR",
+  "Smooth pixel edges (GPU Filters)": "Згладжує краї пікселів (GPU)",
+  "Save State": "Збер. стану",
+  "Load State": "Завант. стану",
+  "Save anywhere, hold for 4 slots": "Збереж. всюди, утрим. - 4 слоти",
+  "SAVE STATE OFF - SEE OPTIONS": "ЗБЕР. СТАНУ ВИМК. - ДИВ. ОПЦІЇ",
+  "STATE %d SAVED": "СТАН %d ЗБЕРЕЖЕНО",
+  "STATE %d LOADED": "СТАН %d ЗАВАНТАЖЕНО",
+  "STATE %d EMPTY": "СТАН %d ПОРОЖНІЙ",
+  "CANNOT LOAD STATE %d": "СТАН %d НЕ ЗАВАНТАЖИТИ",
+  "SAVE STATE": "ЗБЕРЕГТИ",
+  "LOAD STATE": "ЗАВАНТАЖИТИ",
+  "A: OK  B: BACK": "A: ОК  B: НАЗАД",
+  "EMPTY": "ПОРОЖНЬО"
  }
 }

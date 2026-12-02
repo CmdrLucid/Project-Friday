@@ -9220,6 +9220,7 @@
   "Difficulty": "Schwierigkeit",
   "Keybindings": "Tastenbelegung",
   "Quit Game": "Spiel beenden",
+  "Mods": "Mods",
   "PRESS A": "A DRÜCKEN",
   "PRESS KEY": "TASTE DRÜCKEN",
   "Reset Defaults": "Zurücksetzen",
@@ -9362,7 +9363,21 @@
   "Centered View": "Mittige Ansicht",
   "Full Height: hero in the middle": "Volle Höhe: Held in der Mitte",
   "Auto Key Doors": "Auto-Schlüsseltür",
-  "Push a key door to open it": "Gegen die Tür drücken: öffnet"
+  "Push a key door to open it": "Gegen die Tür drücken: öffnet",
+  "xBR": "xBR",
+  "Smooth pixel edges (GPU Filters)": "Pixelkanten glätten (GPU-Filter)",
+  "Save State": "Save State",
+  "Load State": "Load State",
+  "Save anywhere, hold for 4 slots": "Überall speichern, halten: 4 Plätze",
+  "SAVE STATE OFF - SEE OPTIONS": "SAVE STATE AUS - SIEHE OPTIONEN",
+  "STATE %d SAVED": "STATE %d GESPEICHERT",
+  "STATE %d LOADED": "STATE %d GELADEN",
+  "STATE %d EMPTY": "STATE %d LEER",
+  "CANNOT LOAD STATE %d": "STATE %d NICHT LADBAR",
+  "SAVE STATE": "SAVE STATE",
+  "LOAD STATE": "LOAD STATE",
+  "A: OK  B: BACK": "A: OK  B: ZURÜCK",
+  "EMPTY": "LEER"
  },
  "items_jp": {
   "names": {

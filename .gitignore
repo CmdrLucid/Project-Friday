@@ -17,3 +17,6 @@ landstalker/docs/symbols_seq.json
 # room box model dumps written by test runs (LK_LTROOM, ROM-derived)
 landstalker/0_*.obj
 landstalker/build_folder.txt
+
+# save files (a test run was committed by mistake once, landstalker/m1, removed 2026-11-30)
+*.srm

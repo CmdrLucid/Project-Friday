@@ -1,0 +1,28 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Project-Friday",
+  "repo": "CmdrLucid/Project-Friday",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Landstalker ROM, USA or Europe: a raw 2 MB .md / .bin / .gen dump. The game is built from it on this computer; do not give the ROM or the built game to anyone else.",
+      "formats": [{ "type": "file", "extensions": ["md", "bin", "gen"] }],
+      "dumps": [
+        { "name": "USA", "size": 2097152, "crc32": "fbbb5b97" },
+        { "name": "Europe", "size": 2097152, "crc32": "e3c65277" }
+      ]
+    }
+  ],
+  "prepare": {
+    "program": ["Project-Friday.exe", "Project-Friday-x86_64.AppImage"],
+    "args": ["--rom", "{input:game}", "--no-gui", "--build-only"],
+    "label": "Building the game from your ROM (about 5 to 25 minutes, about 1 GB)",
+    "done": ["{data}/ready.txt"]
+  },
+  "start": {
+    "program": ["Project-Friday.exe", "Project-Friday-x86_64.AppImage"],
+    "args": ["--rom", "{input:game}"]
+  },
+  "saves": ["{data}/saves"]
+}

@@ -1,0 +1,250 @@
+/* ---- own songs instead of the game's music (tools/musicmod/musicmod.c, put into platform_sdl.c by tools/patch_musicmod.py; docs/MUSIC_MOD_IDEAS.md) ----
+   The game's music numbers (1..$2F) reach the Z80 mailbox $1FFF (hook in mem68k.c -> lk_musmod_cmd).  A number with an own song (<exe dir>/lang/musicmod.dat,
+   written at every start by tools/musicmod.py from <mods>/music/music.json) starts that song and mutes the ORIGINAL music channels (sound.c lk_snd_gain ->
+   lk_musmod_mute); the driver keeps running, so the game's timing and its effects stay as they are.  A piece without a song (a fanfare, a chest) pauses the song,
+   the original plays, and the same number coming back (RestoreBGM) resumes it.  $FD = fade out, $FE = stop.  Mixed into every audio block in
+   platform_queue_audio (44100 Hz stereo, the Music volume of the options).  No musicmod.dat = nothing changes (sample identical). */
+#include "minimp3_ex.h"   /* MP3: already compiled into the game (Genesis Plus GX cart_hw/yx5200.c, minimp3, CC0) */
+#include "tremor/ivorbisfile.h"   /* OGG Vorbis: Tremor (Genesis Plus GX core/sound/tremor, BSD-style licence; compiled in by tools/patch_musicmod.py v3) */
+#include <strings.h>
+typedef struct { int type, ch, hz; mp3dec_ex_t mp3; OggVorbis_File ogg; long long tag_ls, tag_ll; } lk_mm_src_t;   /* type 1 mp3, 2 ogg; tag_*: LOOPSTART / LOOPLENGTH (samples, -1 none) */
+static int lk_mm_src_open(lk_mm_src_t *d, const char *path) {   /* 0 = ok */
+    size_t L = strlen(path); memset(d, 0, sizeof *d); d->tag_ls = d->tag_ll = -1;
+    if (L > 4 && !strcasecmp(path + L - 4, ".ogg")) {
+        FILE *f = fopen(path, "rb"); if (!f) return 1;
+        if (ov_open(f, &d->ogg, NULL, 0)) { fclose(f); return 1; }   /* (ov_clear closes the file) */
+        vorbis_info *vi = ov_info(&d->ogg, -1); if (!vi) { ov_clear(&d->ogg); return 1; }
+        d->type = 2; d->ch = vi->channels; d->hz = (int)vi->rate;
+        vorbis_comment *vc = ov_comment(&d->ogg, -1);
+        for (int i = 0; vc && i < vc->comments; i++) { const char *c = vc->user_comments[i];
+            if (!strncasecmp(c, "LOOPSTART=", 10)) d->tag_ls = atoll(c + 10); else if (!strncasecmp(c, "LOOPLENGTH=", 11)) d->tag_ll = atoll(c + 11); }
+        return 0;
+    }
+    if (mp3dec_ex_open(&d->mp3, path, MP3D_SEEK_TO_SAMPLE)) { mp3dec_ex_close(&d->mp3); return 1; }
+    d->type = 1; d->ch = d->mp3.info.channels; d->hz = d->mp3.info.hz; return 0;
+}
+static size_t lk_mm_src_read(lk_mm_src_t *d, int16_t *buf, size_t n) {   /* n interleaved samples (a multiple of ch); returns how many were read, 0 = end */
+    if (d->type == 1) return mp3dec_ex_read(&d->mp3, buf, n);
+    size_t got = 0; int bs;
+    while (got < n) { long r = ov_read(&d->ogg, (char *)(buf + got), (int)((n - got) * 2), &bs); if (r <= 0) break; got += (size_t)r / 2; }
+    return got - got % (size_t)(d->ch ? d->ch : 1);
+}
+static int lk_mm_src_seek(lk_mm_src_t *d, uint64_t frame) { return d->type == 1 ? mp3dec_ex_seek(&d->mp3, frame * (uint64_t)d->ch) : ov_pcm_seek(&d->ogg, (ogg_int64_t)frame); }
+static void lk_mm_src_close(lk_mm_src_t *d) { if (d->type == 1) mp3dec_ex_close(&d->mp3); else if (d->type == 2) ov_clear(&d->ogg); d->type = 0; }
+
+typedef struct { int num, vol; double ls, le; char path[1024]; } lk_mm_piece_t;
+static lk_mm_piece_t lk_mm_p[48]; static int lk_mm_n = -1;
+static lk_mm_src_t lk_mm_dec; static int lk_mm_open, lk_mm_cur = -1, lk_mm_paused, lk_mm_ch, lk_mm_hz;
+static int16_t lk_mm_buf[4096 * 2]; static int lk_mm_bn, lk_mm_bi;   /* decoded source samples (interleaved) and the read position */
+static uint64_t lk_mm_frame, lk_mm_lsf, lk_mm_lef;   /* source frame position, loop start / end in source frames (0 = end of file) */
+static double lk_mm_acc; static float lk_mm_prev[2], lk_mm_nowf[2];   /* linear resampling to 44100 Hz */
+static int lk_mm_fade, lk_mm_fadelen;   /* $FD: frames of fade-out left */
+static int lk_mm_dbg = -1, lk_mm_off, lk_mm_last = -1, lk_mm_useroff;   /* useroff: switched off on the workshop's Mods page (<mods>/switches.json; musicmod.dat line 'OFF'): the songs stay listed, the original plays */   /* off: LANDSTALKER_MUSICMOD=0; last: the last music number the game sent */
+static float lk_mm_rms[48];   /* loudness of each song (0 = not measured yet): the song is matched to the original music (LK_MM_TARGET) */
+#define LK_MM_TARGET 1700.0f   /* RMS of the original music at full volume (measured 2026-12-02, Massan / overworld: 1500..1900) */
+static void lk_mm_measure_start(void);
+static void lk_mm_slashes(char *p) {
+#ifdef _WIN32
+    for (; *p; p++) if (*p == '\\') *p = '/';
+#else
+    (void)p;   /* (on Linux a '\\' can be part of a file name) */
+#endif
+}   /* one path form: musicmod.py writes Windows paths with '\\', the workshop builds '<mods>/music/<file>'; compared as text they differed, so a volume change on
+   Windows counted as a new song (the song started again from the beginning and was measured again; review 3, 2026-12-02).  Windows takes '/' too. */
+static void lk_mm_load(void) {
+    char p[1000]; FILE *f = NULL;
+    if (lk_mm_n >= 0) return;
+    lk_mm_n = 0; lk_mm_dbg = getenv("LANDSTALKER_MUSICMOD_LOG") != NULL;   /* test aid: print what the own music does */
+    { const char *e = getenv("LANDSTALKER_MUSICMOD"); if (e && *e == '0') { lk_mm_off = 1; return; } }   /* LANDSTALKER_MUSICMOD=0: own songs off (the original music) */
+    { char *b = SDL_GetBasePath(); snprintf(p, sizeof p, "%slang/musicmod.dat", b ? b : "./"); if (b) SDL_free(b); }
+    { const char *e = getenv("LANDSTALKER_MUSICMOD_DAT"); if (e && *e) snprintf(p, sizeof p, "%s", e); }   /* test aid: another musicmod.dat */
+    if (!(f = fopen(p, "r"))) return;
+    char line[1300];
+    while (lk_mm_n < 48 && fgets(line, sizeof line, f)) {
+        lk_mm_piece_t *q = &lk_mm_p[lk_mm_n]; char *t[6]; int nf = 0; t[nf++] = line;
+        for (char *c = line; *c && nf < 6; c++) if (*c == '\t') { *c = 0; t[nf++] = c + 1; }
+        if (!strncmp(line, "OFF", 3) && (line[3] == '\n' || line[3] == '\r' || !line[3])) { lk_mm_useroff = 1; continue; }
+        if (nf < 6 || strcmp(t[0], "M")) continue;
+        { char *nl = strchr(t[5], '\n'); if (nl) *nl = 0; }
+        q->num = atoi(t[1]); q->vol = atoi(t[3]); q->ls = atof(t[4]); q->le = atof(t[5]); snprintf(q->path, sizeof q->path, "%s", t[2]); lk_mm_slashes(q->path);
+        if (q->num >= 1 && q->num <= 0x2F) lk_mm_n++;
+    }
+    fclose(f);
+    printf("musicmod: %d own songs (%s)\n", lk_mm_n, p);
+    lk_mm_measure_start();
+}
+static void lk_mm_close(void) { if (lk_mm_open) lk_mm_src_close(&lk_mm_dec); lk_mm_open = 0; lk_mm_cur = -1; lk_mm_paused = 0; lk_mm_fade = 0; }
+static int lk_mm_start(int i) {
+    lk_mm_close();
+    if (lk_mm_src_open(&lk_mm_dec, lk_mm_p[i].path)) { printf("musicmod: %s cannot be played, the original music stays\n", lk_mm_p[i].path); return 0; }
+    if (lk_mm_dec.ch < 1 || lk_mm_dec.ch > 2 || lk_mm_dec.hz < 8000 || lk_mm_dec.hz > 96000) { printf("musicmod: %s: %d channels %d Hz not supported\n", lk_mm_p[i].path, lk_mm_dec.ch, lk_mm_dec.hz); lk_mm_src_close(&lk_mm_dec); return 0; }
+    lk_mm_open = 1; lk_mm_cur = i; lk_mm_ch = lk_mm_dec.ch; lk_mm_hz = lk_mm_dec.hz;
+    lk_mm_bn = lk_mm_bi = 0; lk_mm_frame = 0; lk_mm_acc = 1.0; lk_mm_prev[0] = lk_mm_prev[1] = lk_mm_nowf[0] = lk_mm_nowf[1] = 0;
+    lk_mm_lsf = (uint64_t)(lk_mm_p[i].ls * lk_mm_hz); lk_mm_lef = (uint64_t)(lk_mm_p[i].le * lk_mm_hz);
+    if (lk_mm_p[i].ls <= 0 && lk_mm_p[i].le <= 0 && lk_mm_dec.tag_ls >= 0) { lk_mm_lsf = (uint64_t)lk_mm_dec.tag_ls; if (lk_mm_dec.tag_ll > 0) lk_mm_lef = (uint64_t)(lk_mm_dec.tag_ls + lk_mm_dec.tag_ll); }   /* the file's own loop (OGG LOOPSTART / LOOPLENGTH) when music.json sets none */
+    if (lk_mm_dbg) printf("musicmod: piece $%02X -> %s (%d Hz, %d ch, loop frames %llu..%llu)\n", lk_mm_p[i].num, lk_mm_p[i].path, lk_mm_hz, lk_mm_ch, (unsigned long long)lk_mm_lsf, (unsigned long long)lk_mm_lef);
+    return 1;
+}
+int lk_musmod_mute(void) { return lk_mm_open && !lk_mm_paused; }   /* sound.c: the original music channels are silent while an own song plays */
+void lk_musmod_cmd(unsigned v) {   /* every sound command the 68K writes to the Z80 mailbox $1FFF */
+    lk_mm_load();
+    v &= 0xFF;
+    if (v >= 1 && v <= 0x2F) lk_mm_last = (int)v;
+    if (lk_mm_useroff && (v == 0xFD || v == 0xFE)) lk_mm_last = -1;   /* (switched on again later: no song starts in a silence) */
+    if (lk_mm_n <= 0 || lk_mm_useroff) return;
+    if (v >= 1 && v <= 0x2F) {
+        int i = -1; for (int k = 0; k < lk_mm_n; k++) if (lk_mm_p[k].num == (int)v) i = k;
+        if (i >= 0) { if (lk_mm_cur == i && lk_mm_open) { if (lk_mm_paused && lk_mm_dbg) printf("musicmod: $%02X resumes\n", v); lk_mm_paused = 0; lk_mm_fade = 0; } else lk_mm_start(i); }
+        else if (lk_mm_open && lk_mm_fade > 0) { lk_mm_close(); if (lk_mm_dbg) printf("musicmod: $%02X while fading out: the song ends\n", v); }   /* the game faded it out: it is over, as the original */
+        else if (lk_mm_open && !lk_mm_paused) { lk_mm_paused = 1; if (lk_mm_dbg) printf("musicmod: $%02X (no own song) pauses the song\n", v); }   /* a fanfare / another room: the original plays */
+    }
+    else if (v == 0xFD) { lk_mm_last = -1; if (lk_mm_open) { if (lk_mm_paused) lk_mm_close(); else { lk_mm_fadelen = lk_mm_fade = 44100 * 2; if (lk_mm_dbg) printf("musicmod: fade out\n"); } } }   /* SND_FadeOut */
+    else if (v == 0xFE) { lk_mm_last = -1; if (lk_mm_open) { lk_mm_close(); if (lk_mm_dbg) printf("musicmod: stop\n"); } }   /* SND_Stop */
+    /* (fade / stop: no piece plays afterwards, so a song chosen in the workshop for the last piece must not start in the silence; review 2026-12-02) */
+}
+void lk_musmod_reset(void) { lk_mm_close(); }   /* a quick load: the song is not in the save state (the next music command starts it again) */
+static int lk_mm_next(float *l, float *r) {   /* the next source frame (loops at the loop end / the end of the file) */
+    for (int tries = 0; lk_mm_bi >= lk_mm_bn; tries++) {
+        if (tries > 2) return 0;
+        size_t want = sizeof lk_mm_buf / sizeof *lk_mm_buf; want -= want % (size_t)lk_mm_ch;
+        if (lk_mm_lef && lk_mm_frame >= lk_mm_lef) want = 0;
+        else if (lk_mm_lef && lk_mm_frame + want / (size_t)lk_mm_ch > lk_mm_lef) want = (size_t)(lk_mm_lef - lk_mm_frame) * (size_t)lk_mm_ch;
+        size_t got = want ? lk_mm_src_read(&lk_mm_dec, lk_mm_buf, want) : 0;
+        if (!got) {   /* loop */
+            if (lk_mm_src_seek(&lk_mm_dec, lk_mm_lsf)) return 0;
+            lk_mm_frame = lk_mm_lsf; continue; }
+        lk_mm_bn = (int)got; lk_mm_bi = 0;
+    }
+    *l = lk_mm_buf[lk_mm_bi]; *r = lk_mm_ch == 2 ? lk_mm_buf[lk_mm_bi + 1] : *l; lk_mm_bi += lk_mm_ch; lk_mm_frame++;
+    return 1;
+}
+/* ---------- listening preview (the workshop's Music page): one song alone, the game's sound silent meanwhile (MOD_WORKSHOP_PLAN 3) ---------- */
+static lk_mm_src_t lk_mm_pv; static int lk_mm_pvon, lk_mm_pvch, lk_mm_pvhz, lk_mm_pvn, lk_mm_pvi; static float lk_mm_pvg, lk_mm_pvp[2], lk_mm_pvc[2]; static double lk_mm_pvacc; static int16_t lk_mm_pvbuf[4096 * 2];
+void lk_musmod_preview(const char *path0, int vol) {   /* path NULL = stop */
+    if (lk_mm_pvon) { lk_mm_src_close(&lk_mm_pv); lk_mm_pvon = 0; }
+    if (!path0) return;
+    char path[1024]; snprintf(path, sizeof path, "%s", path0); lk_mm_slashes(path);
+    if (lk_mm_src_open(&lk_mm_pv, path) || lk_mm_pv.ch < 1 || lk_mm_pv.ch > 2 || lk_mm_pv.hz < 8000 || lk_mm_pv.hz > 96000) { lk_mm_src_close(&lk_mm_pv); printf("musicmod: preview: %s cannot be played\n", path); return; }
+    float rms = 0; for (int i = 0; i < lk_mm_n; i++) if (!strcmp(lk_mm_p[i].path, path) && lk_mm_rms[i] > 0) rms = lk_mm_rms[i];
+    float lev = rms > 1.0f ? LK_MM_TARGET / rms : 0.35f; if (lev < 0.05f) lev = 0.05f; if (lev > 4.0f) lev = 4.0f;
+    lk_mm_pvg = lev * (float)vol / 100.0f; lk_mm_pvch = lk_mm_pv.ch; lk_mm_pvhz = lk_mm_pv.hz; lk_mm_pvn = lk_mm_pvi = 0; lk_mm_pvacc = 1.0; lk_mm_pvp[0] = lk_mm_pvp[1] = lk_mm_pvc[0] = lk_mm_pvc[1] = 0; lk_mm_pvon = 1;
+    printf("musicmod: preview %s (x%.2f)\n", path, lk_mm_pvg);
+}
+int lk_musmod_previewing(void) { return lk_mm_pvon; }
+static int lk_mm_pvnext(float *l, float *r) {
+    for (int t = 0; lk_mm_pvi >= lk_mm_pvn; t++) { if (t > 2) return 0; size_t want = 4096 * 2 - (4096 * 2) % (size_t)lk_mm_pvch; size_t got = lk_mm_src_read(&lk_mm_pv, lk_mm_pvbuf, want);
+        if (!got) { if (lk_mm_src_seek(&lk_mm_pv, 0)) return 0; continue; } lk_mm_pvn = (int)got; lk_mm_pvi = 0; }   /* the whole file repeats */
+    *l = lk_mm_pvbuf[lk_mm_pvi]; *r = lk_mm_pvch == 2 ? lk_mm_pvbuf[lk_mm_pvi + 1] : *l; lk_mm_pvi += lk_mm_pvch; return 1;
+}
+static int lk_musmod_mix(const int16_t *in, int16_t *out, int n) {   /* 1 = out holds in + the own song */
+    if (lk_mm_pvon && n > 0) {   /* the preview replaces the whole sound */
+        int music, sfx, talk; lk_snd_get(&music, &sfx, &talk); (void)sfx; (void)talk;
+        const float g = lk_mm_pvg * (float)(music > 0 ? music : 100) / 100.0f, step = (float)lk_mm_pvhz / 44100.0f; (void)in;
+        for (int i = 0; i < n; i++) {
+            while (lk_mm_pvacc >= 1.0) { lk_mm_pvp[0] = lk_mm_pvc[0]; lk_mm_pvp[1] = lk_mm_pvc[1]; if (!lk_mm_pvnext(&lk_mm_pvc[0], &lk_mm_pvc[1])) { lk_musmod_preview(NULL, 0); memset(out + 2 * i, 0, (size_t)(n - i) * 4); return 1; } lk_mm_pvacc -= 1.0; }
+            for (int c = 0; c < 2; c++) { float v = (lk_mm_pvp[c] + (lk_mm_pvc[c] - lk_mm_pvp[c]) * (float)lk_mm_pvacc) * g; out[2 * i + c] = (int16_t)(v > 32767.f ? 32767 : v < -32768.f ? -32768 : v); }
+            lk_mm_pvacc += step;
+        }
+        return 1;
+    }
+    if (!lk_mm_open || lk_mm_paused || n <= 0) return 0;
+    int music, sfx, talk; lk_snd_get(&music, &sfx, &talk);
+    const float rms = lk_mm_rms[lk_mm_cur], lev = rms > 1.0f ? LK_MM_TARGET / rms : 0.35f;   /* matched loudness (not measured yet: a safe guess) */
+    const float g = (lev < 0.05f ? 0.05f : lev > 4.0f ? 4.0f : lev) * (float)lk_mm_p[lk_mm_cur].vol / 100.0f * (float)music / 100.0f, step = (float)lk_mm_hz / 44100.0f;
+    for (int i = 0; i < n; i++) {
+        while (lk_mm_acc >= 1.0) { lk_mm_prev[0] = lk_mm_nowf[0]; lk_mm_prev[1] = lk_mm_nowf[1]; if (!lk_mm_next(&lk_mm_nowf[0], &lk_mm_nowf[1])) { lk_mm_close(); memcpy(out, in, (size_t)n * 4); return 1; } lk_mm_acc -= 1.0; }
+        float f = (float)lk_mm_acc, fg = g;
+        if (lk_mm_fade > 0) { fg *= (float)lk_mm_fade / (float)lk_mm_fadelen; if (--lk_mm_fade == 0) { for (int k = i; k < n; k++) { out[2 * k] = in[2 * k]; out[2 * k + 1] = in[2 * k + 1]; } lk_mm_close(); return 1; } }
+        for (int c = 0; c < 2; c++) { float s = (lk_mm_prev[c] + (lk_mm_nowf[c] - lk_mm_prev[c]) * f) * fg + (float)in[2 * i + c]; out[2 * i + c] = (int16_t)(s > 32767.f ? 32767 : s < -32768.f ? -32768 : s); }
+        lk_mm_acc += step;
+    }
+    return 1;
+}
+
+/* ---------- loudness: every song is decoded once in a thread, its RMS kept in <exe dir>/lang/musicmod.loud (path, size, date) ---------- */
+#include <sys/stat.h>
+static SDL_atomic_t lk_mm_measuring, lk_mm_again;   /* again: a song changed while the thread ran (it measures once more) */
+static void lk_mm_loudpath(char *b, size_t n) { char *bp = SDL_GetBasePath(); snprintf(b, n, "%slang/musicmod.loud", bp ? bp : "./"); if (bp) SDL_free(bp); }
+static int SDLCALL lk_mm_measure_thread(void *u) {
+    (void)u; char cp[1100]; lk_mm_loudpath(cp, sizeof cp);
+  for (;;) {   /* the workshop may change a piece's song while a file is decoded: the result goes only to the pieces that still have THAT file (fix 2026-12-02) */
+    SDL_AtomicSet(&lk_mm_again, 0);
+    for (int i = 0; i < lk_mm_n; i++) {
+        if (lk_mm_rms[i] > 0) continue;
+        char mp[1024]; snprintf(mp, sizeof mp, "%s", lk_mm_p[i].path);
+        struct stat st; if (stat(mp, &st)) continue;
+        float found = 0; { FILE *c = fopen(cp, "r"); char line[1300]; while (c && fgets(line, sizeof line, c)) { char path[1100]; long long sz, mt; float r;
+            if (sscanf(line, "%lld\t%lld\t%f\t%1099[^\n]", &sz, &mt, &r, path) == 4 && sz == (long long)st.st_size && mt == (long long)st.st_mtime && !strcmp(path, mp)) found = r; } if (c) fclose(c); }
+        if (found <= 0) {
+            static lk_mm_src_t d; static int16_t b[8192]; double sum = 0; uint64_t cnt = 0; size_t got;
+            if (lk_mm_src_open(&d, mp)) continue;
+            const int ch = d.ch < 1 ? 1 : d.ch > 2 ? 2 : d.ch;
+            while ((got = lk_mm_src_read(&d, b, 8192 - 8192 % (size_t)ch)) > 0 && cnt < 44100ull * 60 * 20) for (size_t k = 0; k + (size_t)ch <= got; k += (size_t)ch) { double m = ch == 2 ? (b[k] + b[k + 1]) * 0.5 : b[k]; sum += m * m; cnt++; }
+            lk_mm_src_close(&d);
+            if (!cnt) continue;
+            found = (float)sqrt(sum / (double)cnt); if (found < 1) found = 1;
+            FILE *c = fopen(cp, "a"); if (c && !fseek(c, 0, SEEK_END) && ftell(c) > (256L << 10)) { fclose(c); c = fopen(cp, "w"); }   /* a cache: at most 256 KB, then it starts again (songs are measured again once) */
+            if (c) { fprintf(c, "%lld\t%lld\t%.1f\t%s\n", (long long)st.st_size, (long long)st.st_mtime, found, mp); fclose(c); }
+        }
+        for (int k = 0; k < lk_mm_n; k++) if (!strcmp(lk_mm_p[k].path, mp)) lk_mm_rms[k] = found;   /* the same file on several pieces */
+        printf("musicmod: loudness of %s: RMS %.0f -> x%.2f\n", mp, found, LK_MM_TARGET / found);
+    }
+    SDL_AtomicSet(&lk_mm_measuring, 0);
+    if (!SDL_AtomicGet(&lk_mm_again) || !SDL_AtomicCAS(&lk_mm_measuring, 0, 1)) break;   /* a song changed meanwhile: once more */
+  }
+    return 0;
+}
+static void lk_mm_measure_start(void) {
+    int need = 0; for (int i = 0; i < lk_mm_n; i++) need |= lk_mm_rms[i] <= 0;
+    if (!need) return;
+    SDL_AtomicSet(&lk_mm_again, 1);   /* a thread still running measures the new song too */
+    if (!SDL_AtomicCAS(&lk_mm_measuring, 0, 1)) return;
+    SDL_Thread *t = SDL_CreateThread(lk_mm_measure_thread, "musicmod-loud", NULL); if (t) SDL_DetachThread(t); else SDL_AtomicSet(&lk_mm_measuring, 0);
+}
+
+/* ---------- the Mod Workshop's Music page (tools/modws/modws.c) ---------- */
+int lk_musmod_count(void) { lk_mm_load(); return lk_mm_off ? -1 : lk_mm_n; }
+int lk_musmod_find(int num) { lk_mm_load(); /* (the workshop opened before the first music command showed every piece as Original) */ for (int i = 0; i < lk_mm_n; i++) if (lk_mm_p[i].num == num) return i; return -1; }
+const char *lk_musmod_file(int num) { int i = lk_musmod_find(num); if (i < 0) return NULL; const char *b = strrchr(lk_mm_p[i].path, '/'); const char *b2 = strrchr(lk_mm_p[i].path, '\\'); if (b2 > b) b = b2; return b ? b + 1 : lk_mm_p[i].path; }
+int lk_musmod_vol(int num) { int i = lk_musmod_find(num); return i < 0 ? 100 : lk_mm_p[i].vol; }
+float lk_musmod_level(int num) { int i = lk_musmod_find(num); return i < 0 || lk_mm_rms[i] <= 0 ? 0 : LK_MM_TARGET / lk_mm_rms[i]; }
+int lk_musmod_playing(void) { return lk_mm_open && !lk_mm_paused ? lk_mm_p[lk_mm_cur].num : 0; }
+int lk_musmod_last(void) { return lk_mm_last; }
+int lk_musmod_enabled(void) { lk_mm_load(); return !lk_mm_useroff; }
+void lk_musmod_enable(int on) {   /* the Mods page switch: off = the original music at once, on = the song of the piece playing now starts again */
+    lk_mm_load(); lk_mm_useroff = !on;
+    if (!on) { lk_mm_close(); return; }
+    for (int i = 0; i < lk_mm_n; i++) if (lk_mm_p[i].num == lk_mm_last) { lk_mm_start(i); break; }
+}
+static void lk_mm_jstr(FILE *f, const char *t) { fputc('"', f); for (; *t; t++) { if (*t == '"' || *t == '\\') fputc('\\', f); fputc(*t, f); } fputc('"', f); }
+int lk_musmod_save(const char *musicdir) {   /* <mods>/music/music.json from the table (temporary file, then rename) */
+    char p[1100], tmp[1120]; snprintf(p, sizeof p, "%s/music.json", musicdir); snprintf(tmp, sizeof tmp, "%s.tmp", p);
+    FILE *f = fopen(tmp, "w"); if (!f) return 0;
+    fprintf(f, "{\n \"pieces\": {");
+    for (int i = 0; i < lk_mm_n; i++) { const char *b = strrchr(lk_mm_p[i].path, '/'), *b2 = strrchr(lk_mm_p[i].path, '\\'); if (b2 > b) b = b2;
+        fprintf(f, "%s\n  \"%d\": {\"file\": ", i ? "," : "", lk_mm_p[i].num); lk_mm_jstr(f, b ? b + 1 : lk_mm_p[i].path);
+        fprintf(f, ", \"volume\": %d, \"loop_start\": %.4f, \"loop_end\": %.4f}", lk_mm_p[i].vol, lk_mm_p[i].ls, lk_mm_p[i].le); }
+    fprintf(f, "\n }\n}\n");
+    if (fclose(f)) { remove(tmp); return 0; }
+#ifdef _WIN32
+    remove(p);
+#endif
+    return rename(tmp, p) == 0;
+}
+void lk_musmod_set(int num, const char *path0, int vol) {   /* path NULL = the original again; applied at once (the piece playing now changes too) */
+    lk_mm_load(); if (lk_mm_off) return;
+    int i = lk_musmod_find(num);
+    if (!path0) {
+        if (i < 0) return;
+        if (lk_mm_cur == i) lk_mm_close(); else if (lk_mm_cur > i) lk_mm_cur--;
+        memmove(&lk_mm_p[i], &lk_mm_p[i + 1], sizeof *lk_mm_p * (size_t)(lk_mm_n - i - 1)); memmove(&lk_mm_rms[i], &lk_mm_rms[i + 1], sizeof *lk_mm_rms * (size_t)(lk_mm_n - i - 1)); lk_mm_n--;
+        lk_mm_measure_start();   /* (a running loudness thread may have passed the index a not yet measured song moved to: it looks once more; review 3) */
+        return;
+    }
+    char path[1024]; snprintf(path, sizeof path, "%s", path0); lk_mm_slashes(path);
+    int changed = 0;
+    if (i < 0) { if (lk_mm_n >= 48) return; i = lk_mm_n++; memset(&lk_mm_p[i], 0, sizeof lk_mm_p[i]); lk_mm_p[i].num = num; lk_mm_rms[i] = 0; changed = 1; }
+    if (strcmp(lk_mm_p[i].path, path)) { snprintf(lk_mm_p[i].path, sizeof lk_mm_p[i].path, "%s", path); lk_mm_p[i].ls = lk_mm_p[i].le = 0; lk_mm_rms[i] = 0; changed = 1; }
+    lk_mm_p[i].vol = vol < 0 ? 0 : vol > 200 ? 200 : vol;
+    if (changed) { lk_mm_measure_start(); if (lk_mm_cur == i) lk_mm_close(); if (lk_mm_last == num && !lk_mm_useroff) lk_mm_start(i); }   /* the game plays this piece right now: the new song starts */
+}

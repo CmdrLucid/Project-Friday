@@ -31,7 +31,7 @@ WX0, WX1 = 272, 288   # west wall, one cell thick, face x 288
 R, CLIP = 32, 304     # tower radius (centre on the wall face) and the collision edge that flattens the front
 ND = 4                # niche depth (one light sub column)
 TOWERS = [("t1", 832, 280), ("t2", 640, 264), ("t3", 448, 240)]   # centre y, top z (front to back)
-WALL = [(864, 912, 248), (672, 800, 240), (576, 608, 232), (480, 576, 224), (400, 416, 216), (272, 400, 208)]   # visible west wall segments y0, y1, top
+WALL = [(864, 960, 248), (672, 800, 240), (576, 608, 232), (480, 576, 224), (400, 416, 216), (272, 400, 208)]   # visible west wall segments y0, y1, top; the first one goes on to y 960 (2026-12-01): the room ends at y 912, nothing is drawn behind it, but the sun came past the wall's end and made a bright patch with a straight edge on the bank
 BEHIND = [(800, 864, 248), (608, 672, 240), (416, 480, 224)]   # the wall behind each tower (keeps the wall closed)
 DOOR = (336, 352, 90)   # the wooden door in the west wall: y0, y1, top
 

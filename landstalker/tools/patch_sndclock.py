@@ -34,11 +34,20 @@ int lk_ff_sound_due(void) {
     c = "        SDL_QueueAudio(s_audio_dev, samples, (uint32_t)(sample_count * 2 * sizeof(int16_t)));\n"
     assert s.count(c) == 1, "platform_sdl.c: audio queue line changed"
     s = s.replace(c, """        {   /* %s v4: underrun guard. The device takes 1024 samples at a time; when the queue has run dry (a slow frame, e.g. entering a room) one frame of silence rebuilds a cushion instead of crackling on every later hiccup; LANDSTALKER_SNDCLOCK_LOG=1 counts the empty queues */
-            static int calls, empty, lg = -1; uint32_t q = SDL_GetQueuedAudioSize(s_audio_dev); static int16_t sil1[736 * 2]; static long last_pad = -1000;
+            static int calls, empty, lg = -1; uint32_t q = SDL_GetQueuedAudioSize(s_audio_dev); static int16_t sil1[736 * 2]; static long last_pad = -1000; static int16_t lk_sp_last[736 * 2]; static int lk_sp_n;   /* LK_SNDPAD v1: the last 736 samples queued */
             if (lg < 0) lg = getenv("LANDSTALKER_SNDCLOCK_LOG") != NULL;
             calls++; if (q == 0) empty++;
             if (lg) { static uint32_t lt; uint32_t t = SDL_GetTicks(); if (lt && t - lt > 40) fprintf(stderr, "sndclock: slow sound frame %%d: %%u ms since the last one (queued %%u)\\n", calls, t - lt, q); lt = t; }
-            if (q < 2u * 736u * 4u && calls - last_pad > 20 && !lk_seam_gap()) { SDL_QueueAudio(s_audio_dev, sil1, (uint32_t)sizeof sil1); last_pad = calls; }
+            if (lg && q < 3u * 736u * 4u) fprintf(stderr, "sndclock: frame %%ld queue low %%u samples (%%.1f frames)%%s\\n", platform_frame_number(), q / 4u, (double)q / 2944.0, q < 2u * 736u * 4u && calls - last_pad > 20 && !lk_seam_gap() ? " SILENCE INSERTED" : q == 0 ? " EMPTY" : "");   /* 2026-11-30 */
+            if (q < 2u * 736u * 4u && calls - last_pad > 20 && !lk_seam_gap()) {   /* LK_SNDPAD v1 (2026-11-30, user: a short crackle at the change to Mercator): the cushion frame was hard silence = a step at both ends; now the previous block backwards blends into the next block backwards (both joins continuous); an empty queue (the device already played silence) starts at 0.  Only the queue to the device, not the emulation / LANDSTALKER_WAV */
+                static int sp = -1; int i, c, n = sample_count < 736 ? sample_count : 736, step0 = 0, step1 = 0;
+                if (sp < 0) { const char *e = getenv("LANDSTALKER_SNDPAD"); sp = !(e && *e == '0'); }   /* LK_SNDPAD v1: 0 = hard silence (old) */
+                memset(sil1, 0, sizeof sil1);
+                if (sp && n > 1) for (i = 0; i < 736; i++) for (c = 0; c < 2; c++) { float w = (float)i / 735.0f; int k = 735 - i; float x = (float)samples[2 * (k < n ? k : n - 1) + c], y = q > 0 && lk_sp_n == 736 ? (float)lk_sp_last[2 * k + c] : 0.0f; sil1[2 * i + c] = (int16_t)(y * (1.0f - w) + x * w); }
+                if (lg && n > 0) { for (c = 0; c < 2; c++) { int d0 = abs(sil1[c] - (q > 0 && lk_sp_n == 736 ? lk_sp_last[2 * 735 + c] : 0)), d1 = abs(sil1[2 * 735 + c] - samples[c]); if (d0 > step0) step0 = d0; if (d1 > step1) step1 = d1; } fprintf(stderr, "sndpad: frame %%ld steps at the joins %%d / %%d (queued %%u)\\n", platform_frame_number(), step0, step1, q); }
+                SDL_QueueAudio(s_audio_dev, sil1, (uint32_t)sizeof sil1); last_pad = calls; }
+            if (sample_count >= 736) { memcpy(lk_sp_last, samples + 2 * (sample_count - 736), sizeof lk_sp_last); lk_sp_n = 736; }
+            else if (sample_count > 0) { memmove(lk_sp_last, lk_sp_last + 2 * sample_count, (size_t)(736 - sample_count) * 4); memcpy(lk_sp_last + 2 * (736 - sample_count), samples, (size_t)sample_count * 4); lk_sp_n = lk_sp_n + sample_count > 736 ? 736 : lk_sp_n + sample_count; }
             if (lg && !(calls %% 600)) fprintf(stderr, "sndclock: audio queue ran empty %%d times in %%d frames (queued %%u bytes)\\n", empty, calls, q);
         }
 """ % VER + c, 1)

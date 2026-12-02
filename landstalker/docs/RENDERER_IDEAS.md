@@ -196,3 +196,41 @@ Measured 2026-11-06 (perf, rec_20261106_1322, Light Engine GPU with the CPU savi
 - **4e:** seam / seamless room change lines, sprite buffer build on the GPU (only if perf says so), then HD / 3D picture modes on top.
 
 - **Normal / bump maps for the light (user question 2026-11-25, decision: noted only, probably NOT done):** would help only MOVING lights (fire flicker, sword glow) on brick / stone / wood; GPU cost tiny, but needs a rework (the light planes store finished brightness, no light direction: flames / sword would have to be re-shaded per pixel in the composite step). Main problem: the pixel art already has its shading painted in (double shading looks embossed / noisy), normals derived from brightness are noisy, good ones need hand work per tile and tileset. User: 'macht man vermutlich eher nicht, wenn uns das Rauschen und haendische Arbeit kostet'. If ever: a still mock-up of one room first (Mercator house with hearth), subtle, flames + sword only.
+
+
+## SHADOW MAP REWORK (2026-11-29, user: 'grundsaetzlich ueberdenken, ob das so richtig ist, wie wir das Licht berechnen')
+Measured (HANDOFF 0a560): in big towns the GPU light BLOCKS (per pixel: view ray + shadow rays marched through the voxel world to every light,
+several for soft edges) cost 1..6 ms each at a low GPU clock and 140..310 blocks are needed per second while walking through Mercator; the
+light pass itself is ~0.2 ms. A per-frame budget did not help (the work only moves). Plan:
+1. Prototype: the SUN from a shadow map: rasterise the room's real 3D shapes (height field mesh + light models, as LK_ROOMMODEL / LK_SWSM already
+   build them) once per sun step into a depth map, PCSS soft edges like the sword glow; the light pass samples it per pixel instead of the
+   block's sun term. One room first (Mercator 631), picture A / B against the block path + GPU timing.
+2. If it looks at least as good: static LAMPS (flames, torches, windows) as cube shadow maps once per room (they do not move), then AO / bounce
+   baked once per room; the blocks shrink to what the maps cannot give (or go).
+3. The block path stays switchable (and the fallback) until the user is happy with the new picture everywhere.
+Risks: the soft edges look a little different; special cases living in the voxel world (plant crowns, thin walls, figure shadows, phantom
+blocks) must exist as real geometry (the 3D light models of the last weeks are exactly that).
+**Measured 2026-11-29 evening (Mercator 631 / 632, rec_20261129_1043, hidden window, GPU at 200 MHz almost all the time, GL5 ms per light block):**
+default 2.24..2.33; test aid LANDSTALKER_GL5_PROF=bits leaves parts out (1 flame terms 2.26, 2 AO 2.34, 8 shafts 2.16, 4 SUN 0.80, 15 all but the view ray 0.78,
+31 all 0.23; 32 model shadow map filter 1.77, 64 next sun step 1.77, 96 both 0.98; 128 = 4 x 4 filter 2.14, 256 = 3 x 3 blocker search 2.30, 384 both 1.95).
+So the SUN dominates, but mostly through the MODEL SHADOW MAP FILTER (smvis2: 25 + 49 taps, cost ~linear in taps) and the NEXT SUN STEP (every block computes
+the sun twice); the field march itself is only ~0.2 ms per step. The view ray is computed twice per pixel (geometry pass 32 x 64 = both planes) = ~0.27 ms.
+Prototype LANDSTALKER_LT_SUNSM=1 (room boxes into the shadow map, sun share from the map alone, no march): only 2.31 -> 1.92 ms (-17 %) and the picture LOSES
+shadows (castle wall 632 frame 1000: the tower's shadow on the wall face missing; 60719 / 114568 px differ > 8 at frames 700 / 1000) -> 'all through shadow maps'
+is NOT the lever. Revised plan (user decision open): (a) view ray once per pixel (exact), (b) next sun step deferred to quiet frames (the block shows the current
+step until its next-step share arrives), (c) fewer filter taps (picture changes slightly). Expected together ~ -50 % GPU time per block.
+**Later the same evening: the real cause = tiny draws.** One 32 x 32 light block per draw leaves the GPU mostly idle (latency bound: 1 / 4 / 8 blocks of area per draw
+2.2 / 2.8 / 4.1 ms), which is also why leaving out half the work (view ray once, fewer taps) hardly changed the time. LK_GL5BATCH v1: up to 8 blocks per draw
++ LK_GL5MRT v1: the view ray once per pixel (2 render targets; a smaller second attachment shrinks the drawable area to it: planes 2..4 were empty in the first try).
+Bit-identical pictures (4 frames of rec_20261129_1043); 2.40 -> 1.49 ms per block, worst GPU block time in a frame 39.9 -> 17.6 ms, frames > 30 ms 46 -> 27.
+The room entry frames stay near the entry budget (LANDSTALKER_GL5_ENTRYMS 18 ms: more blocks fit, the room is complete sooner). Next candidates: the budget values
+with the cheaper blocks, the next sun step deferred, fewer filter taps (each now matters, the GPU is busier per draw).
+**Filter test (same evening, with LK_GL5BATCH):** LK_SMHW v1 (LANDSTALKER_LT_SMHW=1, test aid, default off): the shadow map depth as a texture, the soft filter as
+4 x 4 hardware 2 x 2 compares instead of 7 x 7 taps: picture within 7 levels (221 px > 2), time unchanged (3 alternating runs each 1.68..1.79 ms per block).
+New breakdown with batching (ms per block): all 1.77; no sun 0.69; no model shadow map filter 1.06; no next sun step 1.11; neither 0.56; 3 x 3 blocker search
+(uProf 256) 1.49 (-11 %, 443 px > 2, max 14 levels). Run-to-run noise ~0.1..0.2 ms (the same build measured 1.49 and 1.77 at different times).
+So the soft PCF part is not the cost any more; the blocker search (every pixel, both sun steps) and the NEXT SUN STEP (0.66 ms = 37 %) are.
+**Next sun step (same night):** a new Day / Night step (every ~7 s) made every block stale and recomputed it WHOLE, though only the next direction changed.
+LK_GL5SUNN v1: those blocks get only the next direction's sun share, mixed into the normal batches (a first try with separate batches was not faster: smaller
+batches = idle GPU again). Bit-identical; fast day LANDSTALKER_DAYLEN=3 (10 steps in the Mercator replay): block GPU time 3033 / 2546 -> 2324 / 2284 ms.
+Not done (would change the picture a little): deferring the next direction of NEW blocks to quiet frames.

@@ -74,12 +74,17 @@ def main():
             if f.endswith((".json", ".obj")):
                 rel = os.path.relpath(os.path.join(dp, f), ROOT); copy(os.path.join(ROOT, rel), os.path.join(share, rel))
     for f in sorted(os.listdir(os.path.join(ROOT, "lang"))):   # translations (our own text, tools/langbuild.py builds them on the player's machine)
-        if f.endswith(".json") or f in ("ko_glyphs.dat", "ko_glyphs7.dat", "ja_glyphs7.dat", "OFL-Galmuri.txt", "OFL-NotoSansCJK.txt", "cyr_glyphs.dat", "cyr_glyphs7.dat", "CC0-PublicPixel.txt"):   # + LK_LGCYR v1 (Russian / Ukrainian: Galmuri 11 OFL + Public Pixel CC0)   # LK_LGKO v1: the Hangul font (Galmuri 11, OFL) for the Korean language
+        if f.endswith(".json") or f in ("ko_glyphs.dat", "ko_glyphs7.dat", "ws_galmuri11.dat", "ja_glyphs7.dat", "OFL-Galmuri.txt", "OFL-NotoSansCJK.txt", "cyr_glyphs.dat", "cyr_glyphs7.dat", "CC0-PublicPixel.txt"):   # + LK_LGCYR v1 (Russian / Ukrainian: Galmuri 11 OFL + Public Pixel CC0)   # LK_LGKO v1: the Hangul font (Galmuri 11, OFL) for the Korean language
             copy(os.path.join(ROOT, "lang", f), os.path.join(share, "lang", f))
     for f in sorted(os.listdir(os.path.join(ROOT, "tools"))):
         p = os.path.join(ROOT, "tools", f)
         if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".sh", ".html")):
             copy(p, os.path.join(share, "tools", f))
+    for sub in ("worldmap", "modws", "musicmod"):   # worldmap: the world map code + its hand data (tools/worldmap.py; from Project Tuesday by opojp, MIT); modws: the Mod Workshop page code + its words (patch_modws.py, modwsdata.py); musicmod: own songs (patch_musicmod.py) - modws / musicmod were missing = the build stopped (package test 2026-12-02)
+        for f in sorted(os.listdir(os.path.join(ROOT, "tools", sub))):
+            p = os.path.join(ROOT, "tools", sub, f)
+            if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".txt")):
+                copy(p, os.path.join(share, "tools", sub, f))
     shutil.copytree(os.path.join(ROOT, "vendor", "genrecomp"), os.path.join(share, "vendor", "genrecomp"))
     shutil.copytree(zig, os.path.join(share, "vendor", "zig"), symlinks=True)
     # SDL2 headers (the library itself is the user's system SDL2)
@@ -105,6 +110,8 @@ def main():
     gr = os.path.join(ROOT, "vendor", "genrecomp")
     copy(os.path.join(gr, "LICENSE"), os.path.join(lic, "genrecomp-LICENSE-MIT.txt"))
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "LICENSE.txt"), os.path.join(lic, "Genesis-Plus-GX-LICENSE.txt"))
+    copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "sound", "tremor", "COPYING"), os.path.join(lic, "Tremor-OGG-decoder-LICENSE-BSD.txt"))   # LK_MUSICMOD v3: own songs as OGG
+    copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "sound", "minimp3", "LICENSE.txt"), os.path.join(lic, "minimp3-LICENSE-CC0.txt"))   # own songs as MP3
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "m68k", "m68k.h"), os.path.join(lic, "Musashi-header-with-licence.h.txt"))
     copy(os.path.join(zig, "LICENSE"), os.path.join(lic, "zig-LICENSE-MIT.txt"))
     # capstone licence: from the wheel itself; SDL2 (zlib) licence: the header comment of SDL.h (works on every build machine)
@@ -123,6 +130,7 @@ def main():
     open(os.path.join(lic, "SDL2-LICENSE-zlib.txt"), "w").write(m.group(1).strip() + "\n")
     copy(os.path.join(ROOT, "..", "README.md"), os.path.join(lic, "Project-Friday-README.md"))
     copy(os.path.join(ROOT, "..", "LICENSE"), os.path.join(lic, "Project-Friday-LICENSE-MIT.txt"))
+    copy(os.path.join(ROOT, "tools", "worldmap", "LICENSE_ProjectTuesday.txt"), os.path.join(lic, "ProjectTuesday-map-LICENSE-MIT.txt"))   # the world map code (tools/worldmap/, by opojp)
     copy(os.path.join(ROOT, "lang", "OFL-Galmuri.txt"), os.path.join(lic, "Galmuri-font-LICENSE-OFL.txt"))   # the Hangul font of the Korean language (release 2.0 check)
     copy(os.path.join(ROOT, "lang", "CC0-PublicPixel.txt"), os.path.join(lic, "PublicPixel-font-LICENSE-CC0.txt"))   # LK_LGCYR v1: the 8x8 Cyrillic menu letters of Russian / Ukrainian
     copy(os.path.join(ROOT, "lang", "OFL-NotoSansCJK.txt"), os.path.join(lic, "NotoSansCJK-LICENSE-OFL.txt"))   # glyphs of the Korean / Japanese title subtitle (tools/titlefont.py)
@@ -141,6 +149,8 @@ def main():
                  "capstone-LICENSE-BSD.txt", "SDL2-LICENSE-zlib.txt", "Project-Friday-LICENSE-MIT.txt", "Galmuri-font-LICENSE-OFL.txt", "NOTICE.txt"):
         if not os.path.isfile(os.path.join(lic, need)):
             sys.exit("licence file missing in the package: " + need)
+
+    copy(os.path.join(HERE, "recomplauncher.json"), os.path.join(app, "recomplauncher.json"))   # GitHub #29: RecompLauncher reads it at the AppDir root
 
     # AppRun, desktop file, icon
     run = os.path.join(app, "AppRun")
