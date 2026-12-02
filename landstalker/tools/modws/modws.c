@@ -400,16 +400,16 @@ static void lk_ws_page_later(void) {
     static const char *const keys[] = { "B", "Back", NULL }; lk_ws_footer(keys, NULL);
 }
 
-/* ---------- the mouse pointer: our own pixel arrow in the colours of the menu (user 2026-12-02: 'gern eine pixelartige Maus'), drawn at the page's scale ---------- */
+/* ---------- the mouse pointer: our own pixel arrow, white with a dark edge (user 2026-12-02: 'gern eine pixelartige Maus'; v2 without the gold shade, v1 looked tilted), drawn at the page's scale ---------- */
 static int lk_ws_mx = -1, lk_ws_my = -1, lk_ws_mshow;   /* pointer in buffer pixels; shown after the mouse moved, hidden by the pad / keyboard */
 static void ws_pointer(void) {
-    static const char *const P[14] = {
-        "#.........", "##........", "#w#.......", "#ww#......", "#www#.....", "#wwww#....", "#wwwwg#...",
-        "#wwwwwg#..", "#wwwwwwg#.", "#wwwg####.", "#wg#wg#...", "#g#.#wg#..", "##..#wg#..", ".....##..." };
+    static const char *const P[17] = {   /* the classic arrow: left edge upright, 45 degree side, tail down to the right (v2; v1 looked tilted, user) */
+        "#..........", "##.........", "#w#........", "#ww#.......", "#www#......", "#wwww#.....", "#wwwww#....", "#wwwwww#...", "#wwwwwww#..",
+        "#wwwwwwww#.", "#wwwww#####", "#ww#ww#....", "#w#.#ww#...", "##..#ww#...", ".....#ww#..", ".....#ww#..", "......##..." };
     if (!lk_ws_mshow || lk_ws_mx < 0) return;
     const int u = lk_ws_sc;
-    for (int r = 0; r < 14; r++) for (int c = 0; P[r][c]; c++) { char ch = P[r][c]; if (ch == '.') continue;
-        lk_ws_fill(lk_ws_mx + c * u, lk_ws_my + r * u, u, u, ch == '#' ? 0xFF140A28u : ch == 'g' ? WS_GOLD : WS_WHITE); }
+    for (int r = 0; r < 17; r++) for (int c = 0; P[r][c]; c++) { char ch = P[r][c]; if (ch == '.') continue;
+        lk_ws_fill(lk_ws_mx + c * u, lk_ws_my + r * u, u, u, ch == '#' ? 0xFF140A28u : WS_WHITE); }
 }
 static void lk_ws_render(int W, int H) {
     lk_ws_loadf(&lk_ws_f[0], "ws_galmuri11.dat"); lk_ws_load_data();   /* once; not in the measured time */
