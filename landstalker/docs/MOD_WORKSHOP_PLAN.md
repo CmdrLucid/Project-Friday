@@ -202,3 +202,8 @@ the preview is now ONE list of the game's lines (same breaking rules) showing as
 'ja' gentle level; text font letters, '|' = line). jplang.py apply_mod(pieces, en, jmap, fri) puts them in before the build; current_blocks() feeds modws.dat. Checks: ja.bin without a mod byte
 identical; every original menu word passes the kana check; a kanji menu word, Latin letters in an area name and an unknown hint id are refused with the reason; WINDOW TEST in Japanese:
 Options > Mods, own menu word 'がめんテスト' for Display, Apply (2.6 s) -> the options menu showed it at once. Japanese names (from the Japanese ROM) are still not changeable.
+
+**Japanese NAMES (2026-12-02, user "mach die Figurennamen auch noch änderbar"):** jplang.py: the 166 names of the Japanese ROM (special:NN = main characters first in the list, char:NN,
+item:NN = dialogue item names, menu:NN = file select words) are listed on the Names page and changed through ja.json 'names' (text font letters, at most 12, no codes); tokens_codes() turns an
+own name into the ROM byte form. TESTS: ja.bin without a mod byte identical; Latin letters and an unknown key refused; IN THE GAME (Japanese, recording rec_20261202_0521 frame 470, the
+priests char:06 / 12 / 14 / 28 / 38 / 43 / 52 renamed 'テスト'): the dialogue box showed 'テスト: 気をつけてな'.

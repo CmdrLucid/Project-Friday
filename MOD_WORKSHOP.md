@@ -28,7 +28,7 @@ The Texts page lists every text of a language: the **Original** (from your own R
 - **START**, **F5** or **Ctrl+S** = **Apply**. The language is rebuilt in about 2 seconds and is active at once. You do not need to restart the game.
 - A text the game refuses is marked red with the reason.
 
-**Japanese:** you need your Japanese ROM next to your ROM. You can change the dialogue texts, the map area names and Friday's hints with the letters the Japanese game font has (kana, the kanji of the original, digits; no Latin letters), and the menu words with kana and Latin letters only (no kanji: the menus use a small kana font). Japanese names cannot be changed yet.
+**Japanese:** you need your Japanese ROM next to your ROM. You can change the dialogue texts, the map area names and Friday's hints with the letters the Japanese game font has (kana, the kanji of the original, digits; no Latin letters), and the menu words with kana and Latin letters only (no kanji: the menus use a small kana font). On the Names page you can change the Japanese names too (the same letters, at most 12).
 
 ## 4. Names
 The Names page has the main characters and the other names. The main characters are used only with **Options > Language > Names = Localized**, at most 12 letters. A preview line shows the name in a text. A name with letters your language's font does not have is refused.

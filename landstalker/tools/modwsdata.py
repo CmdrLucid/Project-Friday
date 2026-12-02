@@ -63,9 +63,10 @@ def write(rom, src, outdir, mods):
     if jt:
         jm = modlayer.load_lang_mod("ja")
         L.append("L\tja\t日本語\t0")
-        for blk in ("strings", "map_areas", "ui_text", "friday"):   # dialogue, map areas, menu words, Friday hints
+        for blk in ("strings", "names", "map_areas", "ui_text", "friday"):   # dialogue, names, map areas, menu words, Friday hints
             jst = jm.get(blk) if isinstance(jm.get(blk), dict) else {}
-            for k in sorted(jt.get(blk, {})): L.append("R\t%s\t%s\t%s\t%s" % (blk, esc(k), esc(jt[blk][k]), esc(jst.get(k, "") if isinstance(jst.get(k, ""), str) else "")))
+            order = (lambda k: ({"special": 0, "char": 1, "item": 2, "menu": 3}.get(k.split(":")[0], 4), k)) if blk == "names" else None   # names: the main characters (special) first
+            for k in sorted(jt.get(blk, {}), key=order): L.append("R\t%s\t%s\t%s\t%s" % (blk, esc(k), esc(jt[blk][k]), esc(jst.get(k, "") if isinstance(jst.get(k, ""), str) else "")))
         rp = os.path.join(mods, "lang", "ja.report.json")
         try: rep = json.load(open(rp, encoding="utf-8")).get("refused", []) if os.path.isfile(rp) else []
         except (OSError, ValueError): rep = []

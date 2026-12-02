@@ -160,6 +160,16 @@ def tokens_text(t):
     return ''.join(out)
 
 
+def tokens_codes(t):
+    """tokens -> the Japanese ROM's byte form (a voiced kana = mark byte, then the base letter), as jp_names gives it"""
+    out = []
+    for kind, v in t:
+        if kind == 'c': out.append(0xEA + v)
+        elif isinstance(v, tuple): out += [v[0], v[1]]
+        else: out.append(v)
+    return out
+
+
 def bad_letters(s):
     """the letters of an own text the Japanese game font has not (and unknown {codes}); empty = fine"""
     import unicodedata
@@ -206,7 +216,9 @@ def current_blocks(rompath):
     import fridaylang
     jmap = json.load(open(os.path.join(HERE, '..', 'lang', 'ja_map.json'), encoding='utf-8'))
     hs = fridaylang.hints()
-    return {'strings': t, 'ui_text': dict(jmap.get('ui_text', {})), 'map_areas': dict(jmap.get('map_areas', {})),
+    name, jrom = find_jp(rompath)
+    nms = {k: tokens_text(tok(v)) for k, v in jp_names(jrom).items() if len(v) <= 40} if jrom else {}   # (char:60 is a long leftover, not a name)
+    return {'strings': t, 'names': nms, 'ui_text': dict(jmap.get('ui_text', {})), 'map_areas': dict(jmap.get('map_areas', {})),
             'friday': {hs[sid - fridaylang.FRIDAY_BASE].get('id', ''): txt for sid, txt in fridaylang.entries('ja')}}
 
 
@@ -219,10 +231,10 @@ def current_texts(rompath):
     return {k: tokens_text(t) for k, t in base_pieces(en, jmap, jp_strings(jrom)).items()}
 
 
-def apply_mod(pieces, en, jmap=None, fri=None):
+def apply_mod(pieces, en, jmap=None, fri=None, names=None):
     """MOD LAYER (Mod Workshop 2026-12-02): own Japanese texts of <mods>/lang/ja.json: 'strings' replace the pieces (the form of tokens_text);
     'ui_text' (menu words: kana / ASCII only, the 8x8 kana font) and 'map_areas' (the text font's letters) go into jmap; 'friday' {hint id: text, '|' = line}
-    into fri {index: text}.  -> (number used, [(block, key, why)] refused)"""
+    into fri {index: text}; 'names' {char:NN / special:NN / item:NN / menu:NN: name} into names (ROM byte form, the text font's letters, at most 12).  -> (number used, [(block, key, why)] refused)"""
     import modlayer, uiwide, fridaylang
     mod = modlayer.load_lang_mod('ja')
     def blk(b): return mod.get(b) if isinstance(mod.get(b), dict) else {}
@@ -257,8 +269,16 @@ def apply_mod(pieces, en, jmap=None, fri=None):
             b = bad_letters(t.replace('|', ''))
             if b or '{' in t or '#' in t: bad.append(('friday', k, 'the Japanese game font has not: ' + ' '.join(b or ['{ #'])[:60])); continue
             fri[ids[k]] = t; n += 1
+    if names is not None:
+        for k, t in blk('names').items():
+            if not isinstance(t, str) or not t: continue
+            if k not in names: bad.append(('names', k, 'no such name in the Japanese game')); continue
+            b = bad_letters(t)
+            if b or any(c in t for c in '{}|#'): bad.append(('names', k, 'the Japanese game font has not: ' + ' '.join(b or ['{ } | #'])[:60])); continue
+            if len(text_tokens(t)) > 12: bad.append(('names', k, 'longer than 12 letters')); continue
+            names[k] = tokens_codes(text_tokens(t)); n += 1
     for b_ in mod:
-        if b_ not in ('meta', 'strings', 'ui_text', 'map_areas', 'friday') and mod[b_]: bad.append((b_, '', 'Japanese: this block cannot be changed'))
+        if b_ not in ('meta', 'strings', 'ui_text', 'map_areas', 'friday', 'names') and mod[b_]: bad.append((b_, '', 'Japanese: this block cannot be changed'))
     return n, bad
 
 
@@ -297,13 +317,12 @@ def main():
     js = jp_strings(jrom)
     # pieces per English id
     pieces = base_pieces(en, jmap, js)
-    fri = {}
-    nmod, modbad = apply_mod(pieces, en, jmap, fri)   # MOD LAYER: own Japanese texts (<mods>/lang/ja.json): dialogue, menu words, map areas, Friday hints
+    fri = {}; names = jp_names(jrom)
+    nmod, modbad = apply_mod(pieces, en, jmap, fri, names)   # MOD LAYER: own Japanese texts (<mods>/lang/ja.json): dialogue, menu words, map areas, Friday hints, names
     # release 2.0: Friday hints in Japanese (lang/friday_hints.json "ja", tools/fridaylang.py): her name + 「text」, own line wrap below
     import fridaylang
     fhj = [(sid, [text_tokens(seg) for seg in (fridaylang.NAME['ja'].rstrip(':') + '「' + fri.get(sid - fridaylang.FRIDAY_BASE, t) + '」').split('|')]) for sid, t in fridaylang.entries('ja')]
-    # glyph codes: names first (bytes), then by frequency
-    names = jp_names(jrom)
+    # glyph codes: names first (bytes), then by frequency   (names: read above, own names already in)
     freq = {}
     def _tt(ch):
         try: return text_tokens(ch)
