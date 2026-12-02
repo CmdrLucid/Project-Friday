@@ -244,6 +244,14 @@ static int lk_ws_event(const SDL_Event *ev) {   /* keyboard while editing or sea
     return 0;
 }
 
+
+/* ---------- mouse: regions registered while drawing (logical pixels), looked up on a click ---------- */
+typedef struct { short x0, y0, x1, y1, kind, arg; const char *key; } lk_ws_hit_t;
+enum { WSH_TAB = 1, WSH_ROW, WSH_EDIT, WSH_SEARCH, WSH_KEY, WSH_LIST };
+static lk_ws_hit_t lk_ws_hits[96]; static int lk_ws_nhit;
+static void ws_hit(int x0, int y0, int x1, int y1, int kind, int arg, const char *key) {
+    if (lk_ws_nhit < 96) { lk_ws_hit_t *h = &lk_ws_hits[lk_ws_nhit++]; h->x0 = (short)x0; h->y0 = (short)y0; h->x1 = (short)x1; h->y1 = (short)y1; h->kind = (short)kind; h->arg = (short)arg; h->key = key; }
+}
 /* ---------- drawing in logical pixels ---------- */
 
 static void ws_rect(int x, int y, int w, int h, uint32_t c) { lk_ws_fill(x * lk_ws_sc, y * lk_ws_sc, w * lk_ws_sc, h * lk_ws_sc, c); }
@@ -322,7 +330,7 @@ static void lk_ws_tabbar(void) {
     x = ws_key(x, 11, "L1") + 12;
     for (int i = 0; i < 4; i++) { const char *n = lk_ws_tr(lk_ws_tabs[i]); int w = ws_tw(n);
         if (i == lk_ws_tab) { ws_rect(x - 5, 7, w + 10, 17, WS_HI); ws_rect(x - 5, 23, w + 10, 1, WS_GOLD); }
-        ws_text(x, 11, n, i == lk_ws_tab ? WS_WHITE : WS_GREY, 0); x += w + 24; }
+        ws_text(x, 11, n, i == lk_ws_tab ? WS_WHITE : WS_GREY, 0); ws_hit(x - 6, 6, x + w + 6, 25, WSH_TAB, i, NULL); x += w + 24; }
     ws_key(x, 11, "R1");
 }
 static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys = pairs (cap, word), NULL ends */
@@ -332,8 +340,9 @@ static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys
     const int room = LW - 24, mode = full <= room ? 0 : caps <= room ? 1 : 2;   /* narrow window: the middle keys without their word (1), or only the first and the last key (2) */
     int x = 12; for (int i = 0; i < n; i += 2) { const int edge = i == 0 || i == n - 2;
         if (mode == 2 && !edge) continue;
-        x = ws_key(x, LH - 18, keys[i]) + 3;
-        if (mode == 0 || edge) x = ws_text(x, LH - 18, lk_ws_tr(keys[i + 1]), WS_WHITE, 0) + 12; else x += 3; }
+        const int kx = x; x = ws_key(x, LH - 18, keys[i]) + 3;
+        if (mode == 0 || edge) x = ws_text(x, LH - 18, lk_ws_tr(keys[i + 1]), WS_WHITE, 0) + 12; else x += 3;
+        ws_hit(kx - 2, LH - 22, x - 4, LH - 6, WSH_KEY, 0, keys[i]); }
     if (right) { const char *r = lk_ws_tr(right); int rx = LW - 12 - ws_tw(r); if (rx > x) ws_text(rx, LH - 18, r, WS_GREY, 0); }   /* only when there is room */
 }
 static void lk_ws_page_texts(void) {
@@ -342,16 +351,18 @@ static void lk_ws_page_texts(void) {
     /* left: search, language + filter, the list */
     ws_box(6, y0, xl1, y1, WS_PUR);
     { int x = ws_text(13, y0 + 7, lk_ws_tr("Search"), WS_WHITE, 0) + 6; ws_rect(x, y0 + 4, xl1 - 8 - x, 14, lk_ws_searching ? WS_GOLD : WS_DARK); ws_rect(x + 1, y0 + 5, xl1 - 10 - x, 12, WS_DARK);
-      int ex = ws_text(x + 3, y0 + 7, lk_ws_search, WS_WHITE, xl1 - 16 - x); if (lk_ws_searching) ws_rect(ex, y0 + 6, 1, 10, WS_GOLD);
+      ws_hit(x, y0 + 4, xl1 - 8, y0 + 18, WSH_SEARCH, 0, NULL); int ex = ws_text(x + 3, y0 + 7, lk_ws_search, WS_WHITE, xl1 - 16 - x); if (lk_ws_searching) ws_rect(ex, y0 + 6, 1, 10, WS_GOLD);
       else if (!lk_ws_search[0]) ws_text(x + 3, y0 + 7, "R3 / Ctrl+F", WS_DIMG, 0); }
     { char t[160]; snprintf(t, sizeof t, "%s: %s   %s: %s   (%d)", lk_ws_tr("Language"), lk_ws_nlang ? lk_ws_langs[lk_ws_lang].name : "-", lk_ws_tr("Filter"), lk_ws_tr(lk_ws_filters[lk_ws_filter]), lk_ws_nvis); ws_text(13, y0 + 23, t, WS_GREY, xl1 - 20); }
     const int ly = y0 + 41, rows = (y1 - 4 - ly) / 14;
+    ws_hit(6, ly - 4, xl1, y1, WSH_LIST, 0, NULL);   /* the wheel scrolls the list */
     if (lk_ws_sel < lk_ws_top) lk_ws_top = lk_ws_sel;
     if (lk_ws_sel >= lk_ws_top + rows) lk_ws_top = lk_ws_sel - rows + 1;
     if (lk_ws_top < 0) lk_ws_top = 0;
     if (!lk_ws_nvis) ws_text(13, ly + 2, lk_ws_tr(lk_ws_dstate < 0 ? "No data (modws.dat missing)" : "No texts for this filter"), WS_GREY, xl1 - 20);
     for (int k = 0; k < rows && lk_ws_top + k < lk_ws_nvis; k++) {
         const int vi = lk_ws_top + k; const lk_ws_row_t *r = &lk_ws_rows[lk_ws_vis[vi]]; const int y = ly + k * 14;
+        ws_hit(9, y - 3, xl1 - 9, y + 10, WSH_ROW, vi, NULL);
         if (vi == lk_ws_sel) ws_sel(9, y - 3, xl1 - 9, y + 11);
         char kb[24]; { const char *c = strrchr(r->key, ':'); snprintf(kb, sizeof kb, "%.6s", c ? c + 1 : r->key); } int kx = ws_text(13, y + 1, kb, vi == lk_ws_sel ? WS_GOLD : WS_GREY, 0); (void)kx;
         char tb[400]; const char *src = *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r); ws_clean(src, tb, sizeof tb);
@@ -367,6 +378,7 @@ static void lk_ws_page_texts(void) {
         ws_clean(lk_ws_orig(r), tb, sizeof tb); y += 14 * ws_wrap(xr0 + 8, y + 14, tw, 4, tb, WS_WHITE) + 22;
         ws_text(xr0 + 8, y, lk_ws_tr("Current"), WS_GOLD, 0); ws_clean(*r->cur ? r->cur : "-", tb, sizeof tb); y += 14 * ws_wrap(xr0 + 8, y + 14, tw, 4, tb, *r->cur ? WS_WHITE : WS_DIMG) + 22;
         ws_text(xr0 + 8, y, lk_ws_tr("Your text"), WS_GOLD, 0); y += 14;
+        ws_hit(xr0 + 8, y, xr0 + 8 + tw, y + 74, WSH_EDIT, 0, NULL);
         ws_rect(xr0 + 8, y, tw, 74, lk_ws_editing ? WS_GOLD : WS_GREY); ws_rect(xr0 + 9, y + 1, tw - 2, 72, WS_DARK);
         if (lk_ws_editing) ws_edit_draw(xr0 + 13, y + 5, tw - 10, 5);
         else { ws_clean(*r->mod ? r->mod : "", tb, sizeof tb); ws_wrap(xr0 + 13, y + 5, tw - 10, 5, tb, WS_GREEN); }
@@ -396,6 +408,7 @@ static void lk_ws_render(int W, int H) {
     lk_ws_LW = W / lk_ws_sc; lk_ws_LH = H / lk_ws_sc;
     for (size_t i = 0; i < (size_t)W * H; i++) lk_ws_buf[i] = 0xFF101010u;
     if (!lk_ws_f[0].d) { lk_ws_fill(0, 0, W, 8, WS_RED); return; }
+    lk_ws_nhit = 0;
     lk_ws_tabbar();
     if (lk_ws_tab == 1) lk_ws_page_texts(); else lk_ws_page_later();
     lk_ws_ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
@@ -424,4 +437,44 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     }
 #undef WSB
     return rd;
+}
+
+static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the footer = the same as pressing it */
+    if (!strcmp(k, "Enter")) { if (lk_ws_searching) lk_ws_search_on(0); else if (lk_ws_editing) lk_ws_edit_end(1); return 1; }
+    if (!strcmp(k, "Esc")) { if (lk_ws_searching) { lk_ws_search[0] = 0; lk_ws_search_on(0); } else if (lk_ws_editing) lk_ws_edit_end(0); return 1; }
+    if (!strcmp(k, "Shift+Enter")) { if (lk_ws_editing) lk_ws_insert("\n"); return 1; }
+    if (!strcmp(k, "Ctrl+Z")) { if (lk_ws_editing) { snprintf(lk_ws_ebuf, sizeof lk_ws_ebuf, "%s", lk_ws_eorig); lk_ws_ecur = (int)strlen(lk_ws_ebuf); } return 1; }
+    if (lk_ws_editing || lk_ws_searching) return 0;
+    if (!strcmp(k, "B")) return -1;
+    if (lk_ws_tab != 1) return 0;
+    if (!strcmp(k, "A")) { lk_ws_edit_begin(); return 1; }
+    if (!strcmp(k, "Y")) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }
+    if (!strcmp(k, "X")) { lk_ws_filter = (lk_ws_filter + 1) & 3; lk_ws_sel = lk_ws_top = 0; return 1; }
+    if (!strcmp(k, "SELECT")) { if (lk_ws_nlang) { lk_ws_lang = (lk_ws_lang + 1) % lk_ws_nlang; lk_ws_sel = lk_ws_top = 0; } return 1; }
+    if (!strcmp(k, "R3")) { lk_ws_search_on(1); return 1; }
+    return 0;
+}
+static int lk_ws_mouse(const SDL_Event *ev) {   /* click / double click / wheel; 1 = draw again, -1 = close */
+    int mx, my, ww = 0, wh = 0;
+    if (ev->type == SDL_MOUSEWHEEL) {
+        if (lk_ws_tab != 1 || lk_ws_editing || !lk_ws_nvis) return 0;
+        const float wy = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; int d = wy > 0 ? -3 : wy < 0 ? 3 : 0; if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) d = -d;
+        lk_ws_sel += d; if (lk_ws_sel < 0) lk_ws_sel = 0; if (lk_ws_sel >= lk_ws_nvis) lk_ws_sel = lk_ws_nvis - 1;
+        return 1;
+    }
+    if (ev->type != SDL_MOUSEBUTTONDOWN || ev->button.button != SDL_BUTTON_LEFT) return 0;
+    SDL_GetWindowSize(SDL_GetWindowFromID(ev->button.windowID), &ww, &wh); if (ww <= 0 || wh <= 0 || !lk_ws_bw) return 0;
+    mx = ev->button.x * lk_ws_bw / ww / lk_ws_sc; my = ev->button.y * lk_ws_bh / wh / lk_ws_sc;   /* window points -> buffer pixels (HiDPI) -> logical pixels */
+    for (int i = lk_ws_nhit - 1; i >= 0; i--) { const lk_ws_hit_t *h = &lk_ws_hits[i];
+        if (mx < h->x0 || mx > h->x1 || my < h->y0 || my > h->y1) continue;
+        switch (h->kind) {
+        case WSH_KEY: return lk_ws_key_action(h->key);
+        case WSH_TAB: if (lk_ws_editing || lk_ws_searching) return 0; lk_ws_tab = h->arg; return 1;
+        case WSH_SEARCH: if (lk_ws_editing) return 0; lk_ws_search_on(1); return 1;
+        case WSH_EDIT: if (!lk_ws_editing && !lk_ws_searching) lk_ws_edit_begin(); return 1;
+        case WSH_ROW: if (lk_ws_editing) return 0; if (lk_ws_searching) lk_ws_search_on(0); lk_ws_sel = h->arg; if (ev->button.clicks >= 2) lk_ws_edit_begin(); return 1;   /* double click = edit */
+        default: return 0;
+        }
+    }
+    return 0;
 }
