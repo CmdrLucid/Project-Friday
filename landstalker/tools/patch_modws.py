@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MOD WORKSHOP, step 2 of docs/MOD_WORKSHOP_PLAN.md: a page over the whole window that only SHOWS texts (fonts test, nothing can be changed yet).
 Opened only by the test switch LANDSTALKER_WSTEST=1 + key F8 (not in the menu yet); B / Esc / F8 closes, L1 / R1 (PageUp / PageDown) = letter size 2x / 3x.
-Drawn like the area map (patch_roommap.py): over the paused game, at the size of the window, drawn again only when something changes.
+Drawn like the area map (patch_roommap.py) but in the colours of the options menu / mock-ups v1 (purple, white frame; user 2026-12-02): over the paused game, at the size of the window, drawn again only when something changes.
 The game music goes on while the page is open, as on the map (user 2026-12-02; patch_mapmusic.py lk_mapmus_pump, LANDSTALKER_MAPMUSIC=0 = silent).
 Shows: one of our own English Friday hints in the game's dialogue font (read from the player's ROM while the game runs, MainFontPtr $022E84), and
 our own texts (Friday hints, lang/*.json translations) in English, German, Russian, Korean and Japanese in Galmuri 11; Japanese also in DotGothic16.
@@ -81,10 +81,10 @@ static void lk_ws_fill(int x, int y, int w, int h, uint32_t c) {
     for (int j = 0; j < h; j++) { uint32_t *q = lk_ws_buf + (size_t)(y + j) * lk_ws_bw + x; for (int i = 0; i < w; i++) q[i] = c; }
 }
 static int lk_ws_adv(const lk_wsf_t *f, uint32_t cp) { const uint8_t *g = lk_ws_glyph(f, cp); if (!g) g = lk_ws_glyph(f, '?'); return g ? g[4] : 8; }
-static void lk_ws_ch(const lk_wsf_t *f, int x, int y, uint32_t cp, int sc, uint32_t c) {   /* one letter, top of the cell at y, with the dark shadow of the map pages */
+static void lk_ws_ch(const lk_wsf_t *f, int x, int y, uint32_t cp, int sc, uint32_t c) {   /* one letter, top of the cell at y (no shadow, as in the menu) */
     const uint8_t *g = lk_ws_glyph(f, cp); if (!g) g = lk_ws_glyph(f, '?'); if (!g) return;
     for (int r = 0; r < f->H; r++) { int v = g[6 + 2 * r] << 8 | g[7 + 2 * r]; if (!v) continue;
-        for (int k = 0; k < 16; k++) if (v & (0x8000 >> k)) { lk_ws_fill(x + k * sc + sc / 2 + 1, y + r * sc + sc / 2 + 1, sc, sc, 0xFF000000u); lk_ws_fill(x + k * sc, y + r * sc, sc, sc, c); } }
+        for (int k = 0; k < 16; k++) if (v & (0x8000 >> k)) lk_ws_fill(x + k * sc, y + r * sc, sc, sc, c); }
 }
 static int lk_ws_text(const lk_wsf_t *f, int x, int y, int w, const char *t, int sc, uint32_t c) {   /* word wrap inside width w (a word wider than a line: by letters); returns y below the text */
     const int lh = (f->H + 2) * sc; int cx = x; const char *p = t;
@@ -106,7 +106,7 @@ static int lk_ws_romtext(int x, int y, int w, const char *t, int sc, uint32_t c)
         if (cx > x && cx + ww > x + w) { cx = x; y += lh; }
         for (; p < q; p++) { const char *m = strchr(MAIN, *p); uint16_t gi = m && *p ? (uint16_t)(m - MAIN) : (uint16_t)(strchr(MAIN, '?') - MAIN); int last = -1; uint16_t rows[15];
             for (int r = 0; r < 15; r++) { rows[r] = bus_read16(font + 30u * gi + 2u * (uint32_t)r); for (int k = 0; k < 12; k++) if ((rows[r] & (0x8000 >> k)) && k > last) last = k; }
-            for (int r = 0; r < 15; r++) for (int k = 0; k < 12; k++) if (rows[r] & (0x8000 >> k)) { lk_ws_fill(cx + k * sc + sc / 2 + 1, y + r * sc + sc / 2 + 1, sc, sc, 0xFF000000u); lk_ws_fill(cx + k * sc, y + r * sc, sc, sc, c); }
+            for (int r = 0; r < 15; r++) for (int k = 0; k < 12; k++) if (rows[r] & (0x8000 >> k)) lk_ws_fill(cx + k * sc, y + r * sc, sc, sc, c);
             cx += (last + 3) * sc; }
         while (*p == ' ') { p++; cx += 8 * sc; }
     }
@@ -117,13 +117,13 @@ static void lk_ws_render(int W, int H) {
     const Uint64 t0 = SDL_GetPerformanceCounter();
     if (lk_ws_bw != W || lk_ws_bh != H) { free(lk_ws_buf); lk_ws_buf = (uint32_t *)malloc((size_t)W * H * 4); lk_ws_bw = lk_ws_buf ? W : 0; lk_ws_bh = lk_ws_buf ? H : 0; }
     if (!lk_ws_buf) return;
-    const uint32_t GOLD = 0xFFD8A848u, GOLDD = 0xFF6E5424u, PANEL = 0xF8101430u, TXT = 0xFFF0E0B0u, DIM = 0xFFA09070u;
-    for (size_t i = 0; i < (size_t)W * H; i++) lk_ws_buf[i] = PANEL;   /* the whole window (plan: no margins, no Start menu bar) */
-    for (int t = 0; t < 3; t++) { uint32_t c = t == 1 ? GOLD : GOLDD; lk_ws_fill(t, t, W - 2 * t, 1, c); lk_ws_fill(t, H - 1 - t, W - 2 * t, 1, c); lk_ws_fill(t, t, 1, H - 2 * t, c); lk_ws_fill(W - 1 - t, t, 1, H - 2 * t, c); }
+    const uint32_t GOLD = 0xFFF0C448u, HI = 0xFF6842B2u, PUR = 0xFF442288u, TXT = 0xFFF0F0F0u, DIM = 0xFFCCC6E2u, EDGE = 0xFF5A5662u;   /* the colours of the options menu / mock-ups v1 (purple, white frame) */
     const lk_wsf_t *g = &lk_ws_f[0]; const int sc = lk_ws_page ? 3 : 2, m = 8 * sc, tw = W - 2 * m; int y = m / 2;
+    for (size_t i = 0; i < (size_t)W * H; i++) lk_ws_buf[i] = PUR;   /* the whole window (plan: no margins, no Start menu bar) */
+    for (int t = 0; t < 2 * sc; t++) { uint32_t c = t < sc ? EDGE : TXT; lk_ws_fill(t, t, W - 2 * t, 1, c); lk_ws_fill(t, H - 1 - t, W - 2 * t, 1, c); lk_ws_fill(t, t, 1, H - 2 * t, c); lk_ws_fill(W - 1 - t, t, 1, H - 2 * t, c); }   /* grey edge + white frame like the menu boxes */
     if (!g->d) { lk_ws_fill(m, m, tw, 4, 0xFFE02828u); lk_ws_ms = 0; return; }
     y = lk_ws_text(g, m, y, tw, "MOD WORKSHOP  -  font test (step 2)", sc, GOLD);
-    lk_ws_fill(m, y, tw, sc, GOLDD); y += 2 * sc;
+    lk_ws_fill(m, y, tw, sc, HI); y += 2 * sc;
     { char lb[80]; snprintf(lb, sizeof lb, "Game font (ROM), EN, %dx:", sc); y = lk_ws_text(g, m, y, tw, lb, 1 + sc / 3, DIM); }
     y = lk_ws_romtext(m, y, tw, lk_ws_smp[0].t, sc, TXT) + sc * 2;
     const int fh = (g->H + 2) * (1 + (H >= 900)), fy = H - fh - m / 2; lk_ws_cy = fy - sc;   /* the samples end above the footer (cut there; later pages scroll) */
