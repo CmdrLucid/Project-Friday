@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """MOD WORKSHOP in the game (docs/MOD_WORKSHOP_PLAN.md), drawn over the whole window like the area map (patch_roommap.py), in the colours of
-the options menu / mock-ups v1 (user 2026-12-02).  v10: the helper programs run through core/lk_spawn.c (tools/modws/lk_spawn.c: Linux posix_spawn, WINDOWS CreateProcessW without a console window): Apply / Export / Import on Windows too.
+the options menu / mock-ups v1 (user 2026-12-02).  v11: the NAMES page (main characters = charnames, then the name table = names; own name field, letter count for main characters (12), the name in a dialogue line; names left the Texts page).
+v10: the helper programs run through core/lk_spawn.c (tools/modws/lk_spawn.c: Linux posix_spawn, WINDOWS CreateProcessW without a console window): Apply / Export / Import on Windows too.
 v9: IMPORT on the Mods page (tools/modimport.py: <mods>/import, checked, asks before own texts are replaced: A replace / X keep mine / B cancel; the data reloads afterwards).
 v8: Japanese texts (jplang.py), the Mods page (own mods per language / music, EXPORT of the own texts to <mods>/export/*.zip by tools/modexport.py (texts only, user)).
 v7: APPLY without a restart (START / F5 / Ctrl+S): tools/langbuild.py --only CODE into <out>/.workshop-apply in a thread (posix_spawn, 2 min limit), files moved in only after a good build, then lk_lang_reload(); refused texts marked from its log; Linux only (Windows: next start).
@@ -20,7 +21,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v10"
+VER = "LK_MODWS v11"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 

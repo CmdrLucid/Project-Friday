@@ -177,3 +177,11 @@ a real Windows test is still needed (step 7). Known limit: the game writes <code
 {meta, strings / names / item_dialog / map_areas / ui_text / friday / charnames: {id: text}}), so the workshop shows them WITHOUT an import. Test: an HTML-style de.json with entries in seven blocks ->
 all seven in modws.dat as own texts; the workshop then saved one more text: every HTML entry kept, the old file kept once as de.json.before-workshop, langbuild read 6 texts. A DOWNLOADED file
 (Firefox) that never reached Mods/lang: put it into Mods/import and import it (loose <code>.json works). Drafts only in the browser (never saved) are not in any file: save / download them first.
+
+**NAMES page + text box preview (2026-12-02, user "leg los"; LK_MODWS v11):** Names page = the main characters (charnames, names.json keys, Names = Localized only) and the name table
+(names: char:NN / special / menu); own name field, letter count for main characters (x / 12, red above), the name in a dialogue line, the note which setting it needs; names left the Texts page;
+the list keeps its own selection per page. TEXT BOX PREVIEW on the Texts page ("How it looks in the game", dialogue strings): the game's rules: {Speaker} = 'Name: ' first and the following
+lines indented 16 px, a word that would end past x 268 starts a new line (PrintString_CheckLineWidth / LK_LGWRAP), letter widths of the game font from the ROM (last column + 3, space 8),
+3 lines per box; the game SCROLLS further lines up (no new box): the preview shows them in a second box, more as '+ N more lines'. CHECKED against the game: own text for 005A (the priest,
+recording rec_20261202_0521 frame 427, LANDSTALKER_LANGDIR) -> the game showed 'Priester: Gib gut acht auf deinem / langen Weg durch die Wälder und / Höhlen, und möge die Göttin dich /
+immer segnen, wohin du auch / gehst!' and the preview (test aid LANDSTALKER_WSPREVIEW_SPEAKER=Priester) breaks every line the same. Letter shapes are the workshop font.

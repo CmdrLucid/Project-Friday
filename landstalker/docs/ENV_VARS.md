@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (539)
+## Environment variables (540)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -177,7 +177,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LANDSND` (tools/patch_jumpsnd.py) - env LANDSTALKER_JUMPSND=0|1 / LANDSTALKER_LANDSND=0|1 win.
 - `LANDSTALKER_LANG` (tools/patch_lang.py) - firstrun.py); the setting is ~/.landstalker_lang (LANDSTALKER_LANG=<code> overrides), the Options row (Options > Language) calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are tes [docs: HANDOFF, INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGBIN` **(test aid)** (tools/patch_lang.py) - test aid: an explicit file becomes an extra language called 'Test [docs: HANDOFF, INDEX, TEXT_LAYER]
-- `LANDSTALKER_LANGDIR` **(test aid)** (tools/patch_lang.py) - calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are test aids. English = every hook is a plain pass through. [docs: DEBUGGING, HANDOFF, MODDING, TEXT_LAYER]
+- `LANDSTALKER_LANGDIR` **(test aid)** (tools/patch_lang.py) - calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are test aids. English = every hook is a plain pass through. [docs: DEBUGGING, HANDOFF, MODDING, MOD_WORKSHOP_PLAN, TEXT_LAYER]
 - `LANDSTALKER_LANGLOG` **(test aid)** (tools/patch_lang.py) - test aid [docs: INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGWRAP` (tools/patch_lang.py) - speaker name length and every language; LANDSTALKER_LANGWRAP=0 = off */
 - `LANDSTALKER_LIGHT` **(test aid)** (tools/patch_shadow.py) - overhead light (no offset, full strength). LANDSTALKER_LIGHT=lx,ly[,strength] (test aid): lx / ly = screen pixels the shadow moves per unit of height above the floor, strength 0..1 scales the HD shadows. A later lighting model only has to set these values. */ [docs: INDEX]
@@ -533,6 +533,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSCLICKS` **(test aid)** (tools/patch_modws.py) - test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move) [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSDATA` **(test aid)** (tools/modws/modws.c) - test aid: path of modws.dat (default <exe dir>/lang/modws.dat, then <exe dir>/../build/lang/modws.dat) [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSFONTDIR` **(test aid)** (tools/patch_modws.py) - test aid: folder of the ws_*.dat font table (default <exe dir>/lang, then <exe dir>/../lang) [docs: MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_WSPREVIEW_SPEAKER` **(test aid)** (tools/modws/modws.c) - test aid: the speaker's name in the preview [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSSHOT` **(test aid)** (tools/patch_modws.py) - test aid: frames at which the Mod Workshop is written as wsshot_FRAME.png
 - `LANDSTALKER_WSSHOT_EDIT` (tools/patch_modws.py) - text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) */
 - `LANDSTALKER_WSSHOT_FILTER` **(test aid)** (tools/patch_modws.py) - test aid: filter of the Texts page (0 all, 1 changed, 2 not translated, 3 refused)

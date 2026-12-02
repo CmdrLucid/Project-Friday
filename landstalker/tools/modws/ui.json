@@ -200,16 +200,6 @@
   "ko": "뒤로",
   "ja": "もどる"
  },
- "This page comes in a later step.": {
-  "de": "Diese Seite kommt in einem späteren Schritt.",
-  "fr": "Cette page viendra plus tard.",
-  "es": "Esta página llegará más adelante.",
-  "it": "Questa pagina arriverà più avanti.",
-  "ru": "Эта страница появится позже.",
-  "uk": "Ця сторінка з'явиться пізніше.",
-  "ko": "이 페이지는 나중에 추가됩니다.",
-  "ja": "このページはあとで。"
- },
  "Edit": {
   "de": "Bearbeiten",
   "fr": "Éditer",
@@ -1389,5 +1379,115 @@
   "uk": "файл не знайдено",
   "ko": "파일 없음",
   "ja": "ファイルが ない"
+ },
+ "Your name": {
+  "de": "Dein Name",
+  "fr": "Ton nom",
+  "es": "Tu nombre",
+  "it": "Il tuo nome",
+  "ru": "Твоё имя",
+  "uk": "Твоє ім'я",
+  "ko": "내 이름",
+  "ja": "じぶんの なまえ"
+ },
+ "letters": {
+  "de": "Zeichen",
+  "fr": "lettres",
+  "es": "letras",
+  "it": "lettere",
+  "ru": "букв",
+  "uk": "літер",
+  "ko": "글자",
+  "ja": "もじ"
+ },
+ "In a dialogue": {
+  "de": "Im Dialog",
+  "fr": "Dans un dialogue",
+  "es": "En un diálogo",
+  "it": "In un dialogo",
+  "ru": "В диалоге",
+  "uk": "У діалозі",
+  "ko": "대화에서",
+  "ja": "かいわでは"
+ },
+ "Nice to see you!": {
+  "de": "Schön, dich zu sehen!",
+  "fr": "Content de te voir !",
+  "es": "¡Qué bueno verte!",
+  "it": "Che bello vederti!",
+  "ru": "Рад тебя видеть!",
+  "uk": "Радий тебе бачити!",
+  "ko": "만나서 반가워!",
+  "ja": "あえて うれしいよ!"
+ },
+ "Only for the chosen language, and only with Options > Language > Names = Localized.": {
+  "de": "Gilt nur für die gewählte Sprache und nur mit Optionen > Sprache > Namen = Lokalisiert.",
+  "fr": "Seulement pour la langue choisie, et avec Options > Langue > Noms = Localisés.",
+  "es": "Solo para el idioma elegido y con Opciones > Idioma > Nombres = Localizados.",
+  "it": "Solo per la lingua scelta e con Opzioni > Lingua > Nomi = Localizzati.",
+  "ru": "Только для выбранного языка и при Настройки > Язык > Имена = Локализованные.",
+  "uk": "Лише для вибраної мови та з Налаштування > Мова > Імена = Локалізовані.",
+  "ko": "선택한 언어에만, 그리고 옵션 > 언어 > 이름 = 현지화일 때만 적용됩니다.",
+  "ja": "えらんだ ことばだけ、そして オプション > ことば > なまえ = ローカライズ の ときだけ。"
+ },
+ "Only for the chosen language.": {
+  "de": "Gilt nur für die gewählte Sprache.",
+  "fr": "Seulement pour la langue choisie.",
+  "es": "Solo para el idioma elegido.",
+  "it": "Solo per la lingua scelta.",
+  "ru": "Только для выбранного языка.",
+  "uk": "Лише для вибраної мови.",
+  "ko": "선택한 언어에만 적용됩니다.",
+  "ja": "えらんだ ことばだけ。"
+ },
+ "No names for this filter": {
+  "de": "Keine Namen für diesen Filter",
+  "fr": "Aucun nom pour ce filtre",
+  "es": "Sin nombres para este filtro",
+  "it": "Nessun nome per questo filtro",
+  "ru": "Нет имён для этого фильтра",
+  "uk": "Немає імен для цього фільтра",
+  "ko": "이 필터에 맞는 이름 없음",
+  "ja": "この フィルターの なまえは ない"
+ },
+ "changed": {
+  "de": "geändert",
+  "fr": "modifiés",
+  "es": "cambiados",
+  "it": "modificati",
+  "ru": "изменено",
+  "uk": "змінено",
+  "ko": "변경",
+  "ja": "へんこう"
+ },
+ "How it looks in the game": {
+  "de": "So sieht es im Spiel aus",
+  "fr": "Aperçu dans le jeu",
+  "es": "Así se ve en el juego",
+  "it": "Così appare nel gioco",
+  "ru": "Так выглядит в игре",
+  "uk": "Так виглядає в грі",
+  "ko": "게임에서 보이는 모습",
+  "ja": "ゲームでの みえかた"
+ },
+ "more lines": {
+  "de": "weitere Zeilen",
+  "fr": "lignes de plus",
+  "es": "líneas más",
+  "it": "altre righe",
+  "ru": "ещё строк",
+  "uk": "ще рядків",
+  "ko": "줄 더",
+  "ja": "ぎょう つづく"
+ },
+ "Name": {
+  "de": "Name",
+  "fr": "Nom",
+  "es": "Nombre",
+  "it": "Nome",
+  "ru": "Имя",
+  "uk": "Ім'я",
+  "ko": "이름",
+  "ja": "なまえ"
  }
 }

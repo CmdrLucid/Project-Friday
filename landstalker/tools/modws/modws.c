@@ -79,7 +79,10 @@ static const char *lk_ws_orig(const lk_ws_row_t *r) {   /* the English original 
 
 /* ---------- page state ---------- */
 static int lk_ws_tab = 1, lk_ws_lang = -1, lk_ws_filter, lk_ws_sel, lk_ws_top;   /* tab 0 music, 1 texts, 2 names, 3 mods */
-static int *lk_ws_vis, lk_ws_nvis, lk_ws_vlang = -2, lk_ws_vfilter = -1;
+static int *lk_ws_vis, lk_ws_nvis, lk_ws_vlang = -2, lk_ws_vfilter = -1, lk_ws_vtab = -1;
+#define LK_WS_LIST() (lk_ws_tab == 1 || lk_ws_tab == 2)   /* the Texts and the Names page share the list code */
+static int lk_ws_tsel[4], lk_ws_ttop[4];
+static void lk_ws_set_tab(int t) { lk_ws_tsel[lk_ws_tab & 3] = lk_ws_sel; lk_ws_ttop[lk_ws_tab & 3] = lk_ws_top; lk_ws_tab = t & 3; lk_ws_sel = lk_ws_tsel[lk_ws_tab]; lk_ws_top = lk_ws_ttop[lk_ws_tab]; }
 static char lk_ws_search[128], lk_ws_vsearch[128] = "\x01"; static int lk_ws_searching;   /* the search text (case-insensitive for A..Z) and whether it is being typed */
 static void lk_ws_pick_lang(void) {
     if (lk_ws_lang >= 0 && lk_ws_lang < lk_ws_nlang) return;
@@ -93,13 +96,14 @@ static int lk_ws_has(const char *hay, const char *nd) {   /* substring, A..Z cas
 }
 static const char *lk_ws_orig(const lk_ws_row_t *r);
 static void lk_ws_build_vis(void) {   /* the rows of the Texts page for this language and filter */
-    if (lk_ws_vlang == lk_ws_lang && lk_ws_vfilter == lk_ws_filter && lk_ws_vis && !strcmp(lk_ws_vsearch, lk_ws_search)) return;
-    free(lk_ws_vis); lk_ws_vis = NULL; lk_ws_nvis = 0; lk_ws_vlang = lk_ws_lang; lk_ws_vfilter = lk_ws_filter; snprintf(lk_ws_vsearch, sizeof lk_ws_vsearch, "%s", lk_ws_search);
+    if (lk_ws_vlang == lk_ws_lang && lk_ws_vfilter == lk_ws_filter && lk_ws_vtab == lk_ws_tab && lk_ws_vis && !strcmp(lk_ws_vsearch, lk_ws_search)) return;
+    free(lk_ws_vis); lk_ws_vis = NULL; lk_ws_nvis = 0; lk_ws_vlang = lk_ws_lang; lk_ws_vfilter = lk_ws_filter; lk_ws_vtab = lk_ws_tab; snprintf(lk_ws_vsearch, sizeof lk_ws_vsearch, "%s", lk_ws_search);
     if (lk_ws_lang < 0 || lk_ws_lang >= lk_ws_nlang) return;
     const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_lang];
     lk_ws_vis = (int *)malloc(sizeof(int) * (size_t)(g->r1 - g->r0 + 1)); if (!lk_ws_vis) return;
-    static const char *const order[] = { "strings", "item_dialog", "names", "map_areas", "ui_text", "friday" };   /* dialogue first, as in the mock-ups; charnames -> the Names page */
-    for (int b = 0; b < 6; b++)
+    static const char *const order_t[] = { "strings", "item_dialog", "map_areas", "ui_text", "friday" }, *const order_n[] = { "charnames", "names" };   /* Texts: dialogue first (mock-ups); Names: the main characters, then the name table */
+    const char *const *order = lk_ws_tab == 2 ? order_n : order_t; const int nord = lk_ws_tab == 2 ? 2 : 5;
+    for (int b = 0; b < nord; b++)
         for (int i = g->r0; i < g->r1; i++) { const lk_ws_row_t *r = &lk_ws_rows[i];
             if (strcmp(r->blk, order[b])) continue;
             if (lk_ws_filter == 1 && !*r->mod) continue;
@@ -475,6 +479,53 @@ static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys
         ws_hit(kx - 2, LH - 22, x - 4, LH - 6, WSH_KEY, 0, keys[i]); }
     if (right) { const char *r = lk_ws_tr(right); int rx = LW - 12 - ws_tw(r); if (rx > x) ws_text(rx, LH - 18, r, WS_GREY, 0); }   /* only when there is room */
 }
+
+/* ---------- "how it looks in the game": the game's line breaking (PrintString_CheckLineWidth / LK_LGWRAP: a word that would end past x 276 starts a new line,
+   {SoftNewLine} breaks, 3 lines per text box, {ContinuePrompt} / {NewLinePrompt} start the next box), measured with the game font's letter widths (ROM, MainFontPtr $022E84:
+   the last column + 3; other letters ~ the workshop font + 1); drawn with the workshop font, so the breaks and the number of boxes are right, the letter shapes are not ---------- */
+static int lk_ws_gw(uint32_t cp) {
+    static const char MAIN[] = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz*.,?!/<>:-'\"%#&()=";
+    extern uint16_t bus_read16(uint32_t a); extern uint32_t bus_read32(uint32_t a);
+    if (cp == ' ') return 8;
+    const char *m = cp < 128 ? strchr(MAIN, (int)cp) : NULL;
+    if (m && cp) { uint32_t font = bus_read32(0x022E84u); int last = -1; uint16_t gi = (uint16_t)(m - MAIN);
+        for (int r = 0; r < 15; r++) { uint16_t v = bus_read16(font + 30u * gi + 2u * (uint32_t)r); for (int k = 0; k < 12; k++) if ((v & (0x8000 >> k)) && k > last) last = k; }
+        return last + 3; }
+    return lk_ws_adv(&lk_ws_f[0], cp) + 1;
+}
+static int ws_preview(int x, int y, int w, const char *t, int maxbox) {   /* the text boxes as the game breaks them; returns the height used */
+    char line[3][400]; int nl = 0, lx = 0, box = 0, y0 = y, hidden = 0; line[0][0] = line[1][0] = line[2][0] = 0;
+    const int XMAX = 268, bw = w < 296 ? w : 296; int indent = 0;
+    if (!strncmp(t, "{Speaker}", 9)) {   /* the game writes the speaker's name first and indents the following lines (checked against the game, 2026-12-02) */
+        const char *sp = getenv("LANDSTALKER_WSPREVIEW_SPEAKER"); char nm[64]; snprintf(nm, sizeof nm, "%s: ", sp && *sp ? sp : lk_ws_tr("Name"));   /* test aid: the speaker's name in the preview */
+        for (const char *q = nm; *q; ) lx += lk_ws_gw(lk_ws_utf8(&q));
+        snprintf(line[0], sizeof line[0], "%s", nm); indent = 16; t += 9; }
+    #define WS_FLUSHBOX() do { if (box >= maxbox) for (int q = 0; q < 3; q++) hidden += line[q][0] != 0; if (box < maxbox) { ws_rect(x, y, bw, 3 * 15 + 10, WS_WHITE); ws_rect(x + 1, y + 1, bw - 2, 3 * 15 + 8, WS_DARK); for (int q = 0; q < 3; q++) ws_text(x + 6, y + 6 + q * 15, line[q], WS_WHITE, bw - 10); y += 3 * 15 + 14; } box++; nl = 0; lx = indent; line[0][0] = line[1][0] = line[2][0] = 0; if (indent) snprintf(line[0], sizeof line[0], "  "); } while (0)
+    #define WS_NEWLINE() do { if (++nl >= 3) WS_FLUSHBOX(); lx = indent; if (indent && nl < 3) snprintf(line[nl], sizeof line[nl], "  "); } while (0)
+    const char *p = t;
+    while (*p) {
+        if (*p == '{') { const char *e = strchr(p, '}'); if (!e) break; int L = (int)(e - p - 1); char k[40]; snprintf(k, sizeof k, "%.*s", L < 39 ? L : 39, p + 1); p = e + 1;
+            if (!strcmp(k, "SoftNewLine") || !strcmp(k, "NewLine")) { WS_NEWLINE(); continue; }
+            if (!strcmp(k, "ContinuePrompt") || !strcmp(k, "NewLinePrompt")) { if (nl || lx > indent) WS_FLUSHBOX(); continue; }
+            if (!strncmp(k, "Wait", 4) || !strcmp(k, "Speaker") || !strncmp(k, "Ctl", 3) || !strncmp(k, "Pause", 5) || !strcmp(k, "BreakPoint") || !strcmp(k, "Hyphen")) continue;
+            char lb[48]; snprintf(lb, sizeof lb, "(%s)", k[0] == '=' ? k + 1 : k); int ww = 0; for (const char *q = lb; *q; q++) ww += lk_ws_gw((uint8_t)*q);
+            if (lx > indent && lx + ww > XMAX) WS_NEWLINE();
+            strncat(line[nl], lb, sizeof line[nl] - strlen(line[nl]) - 1); lx += ww; continue; }
+        if (*p == '|') { p++; WS_NEWLINE(); continue; }   /* (Japanese / Friday lines) */
+        if (*p == '#') { p++; if (nl || lx > indent) WS_FLUSHBOX(); continue; }
+        if (*p == ' ') { if (lx > indent) { strncat(line[nl], " ", sizeof line[nl] - strlen(line[nl]) - 1); lx += 8; } p++; continue; }
+        const char *q = p; int ww = 0; while (*q && *q != ' ' && *q != '{' && *q != '|' && *q != '#') ww += lk_ws_gw(lk_ws_utf8(&q));   /* one word */
+        if (lx > indent && lx + ww > XMAX) { size_t L = strlen(line[nl]); if (L && line[nl][L - 1] == ' ') line[nl][L - 1] = 0; WS_NEWLINE(); }
+        size_t L = strlen(line[nl]); if (L + (size_t)(q - p) < sizeof line[nl] - 1) { memcpy(line[nl] + L, p, (size_t)(q - p)); line[nl][L + (q - p)] = 0; }
+        lx += ww; p = q;
+    }
+    if (nl || lx > indent) WS_FLUSHBOX();
+    #undef WS_FLUSHBOX
+    #undef WS_NEWLINE
+    if (hidden) { char m[80]; snprintf(m, sizeof m, "+ %d %s", hidden, lk_ws_tr("more lines")); ws_text(x, y, m, WS_DIMG, w); y += 14; }
+    return y - y0;
+}
+static size_t lk_ws_ulen(const char *t) { size_t n = 0; while (*t) { lk_ws_utf8(&t); n++; } return n; }   /* letters (not bytes) */
 static void lk_ws_page_texts(void) {
     const int LW = lk_ws_LW, LH = lk_ws_LH, y0 = 30, y1 = LH - 29, xl1 = LW * 42 / 100;
     lk_ws_pick_lang(); lk_ws_build_vis();
@@ -494,9 +545,10 @@ static void lk_ws_page_texts(void) {
         const int vi = lk_ws_top + k; const lk_ws_row_t *r = &lk_ws_rows[lk_ws_vis[vi]]; const int y = ly + k * 14;
         ws_hit(9, y - 3, xl1 - 9, y + 10, WSH_ROW, vi, NULL);
         if (vi == lk_ws_sel) ws_sel(9, y - 3, xl1 - 9, y + 11);
-        char kb[24]; { const char *c = strrchr(r->key, ':'); snprintf(kb, sizeof kb, "%.6s", c ? c + 1 : r->key); } int kx = ws_text(13, y + 1, kb, vi == lk_ws_sel ? WS_GOLD : WS_GREY, 0); (void)kx;
+        const int kw = lk_ws_tab == 2 ? 62 : 43;   /* key column (Names: 'friday', 'prospero' ...) */
+        char kb[24]; { const char *c = strrchr(r->key, ':'); snprintf(kb, sizeof kb, "%s", c ? c + 1 : r->key); } ws_text(13, y + 1, kb, vi == lk_ws_sel ? WS_GOLD : WS_GREY, kw - 4);
         char tb[400]; const char *src = *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r); ws_clean(src, tb, sizeof tb);
-        ws_text(56, y + 1, tb, *r->mod ? WS_GREEN : *r->cur ? WS_WHITE : WS_DIMG, xl1 - 64);
+        ws_text(13 + kw, y + 1, tb, *r->mod ? WS_GREEN : *r->cur ? WS_WHITE : WS_DIMG, xl1 - 21 - kw);
     }
     if (lk_ws_nvis > rows) { int bh = (y1 - ly - 4) * rows / lk_ws_nvis; if (bh < 6) bh = 6; int by = ly - 2 + (y1 - ly - 4 - bh) * lk_ws_top / (lk_ws_nvis - rows); ws_rect(xl1 - 6, ly - 2, 2, y1 - ly - 4, WS_DARK); ws_rect(xl1 - 6, by, 2, bh, WS_GREY); }
     /* right: original, current, own text */
@@ -507,21 +559,38 @@ static void lk_ws_page_texts(void) {
         { char h[120]; snprintf(h, sizeof h, "%s   %s %s", lk_ws_tr("Original (from your ROM)"), r->blk, r->key); ws_text(xr0 + 8, y, h, WS_GOLD, tw); }
         ws_clean(lk_ws_orig(r), tb, sizeof tb); y += 14 * ws_wrap(xr0 + 8, y + 14, tw, 4, tb, WS_WHITE) + 22;
         ws_text(xr0 + 8, y, lk_ws_tr("Current"), WS_GOLD, 0); ws_clean(*r->cur ? r->cur : "-", tb, sizeof tb); y += 14 * ws_wrap(xr0 + 8, y + 14, tw, 4, tb, *r->cur ? WS_WHITE : WS_DIMG) + 22;
-        ws_text(xr0 + 8, y, lk_ws_tr("Your text"), WS_GOLD, 0); y += 14;
-        ws_hit(xr0 + 8, y, xr0 + 8 + tw, y + 74, WSH_EDIT, 0, NULL);
-        ws_rect(xr0 + 8, y, tw, 74, lk_ws_editing ? WS_GOLD : WS_GREY); ws_rect(xr0 + 9, y + 1, tw - 2, 72, WS_DARK);
-        if (lk_ws_editing) ws_edit_draw(xr0 + 13, y + 5, tw - 10, 5);
-        else { ws_clean(*r->mod ? r->mod : "", tb, sizeof tb); ws_wrap(xr0 + 13, y + 5, tw - 10, 5, tb, WS_GREEN); }
-        y += 80;
+        const int nmp = lk_ws_tab == 2, bh = nmp ? 18 : 74;   /* Names: a one-line field and the name in a dialogue line */
+        ws_text(xr0 + 8, y, lk_ws_tr(nmp ? "Your name" : "Your text"), WS_GOLD, 0); y += 14;
+        ws_hit(xr0 + 8, y, xr0 + 8 + tw, y + bh, WSH_EDIT, 0, NULL);
+        ws_rect(xr0 + 8, y, tw, bh, lk_ws_editing ? WS_GOLD : WS_GREY); ws_rect(xr0 + 9, y + 1, tw - 2, bh - 2, WS_DARK);
+        if (lk_ws_editing) ws_edit_draw(xr0 + 13, y + 5, tw - 10, nmp ? 1 : 5);
+        else { ws_clean(*r->mod ? r->mod : "", tb, sizeof tb); ws_wrap(xr0 + 13, y + 5, tw - 10, nmp ? 1 : 5, tb, WS_GREEN); }
+        y += bh + 6;
+        if (!nmp && !strcmp(r->blk, "strings") && y < y1 - 90) {   /* the text boxes as in the game (the text being typed, else the own / current one) */
+            char raw[2100]; snprintf(raw, sizeof raw, "%s", lk_ws_editing ? lk_ws_ebuf : *r->mod ? r->mod : r->cur);
+            if (lk_ws_editing) lk_ws_replace_all(raw, sizeof raw, "\n", !strcmp(lk_ws_langs[r->lang].code, "ja") ? "|" : "{SoftNewLine}");
+            ws_text(xr0 + 8, y, lk_ws_tr("How it looks in the game"), WS_GOLD, tw); y += 14;
+            y += ws_preview(xr0 + 8, y, tw, raw, (y1 - 30 - y) / 59 > 0 ? (y1 - 30 - y) / 59 : 1);
+        }
+        if (nmp) {
+            const char *nmv = lk_ws_editing ? lk_ws_ebuf : *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r);
+            if (!strcmp(r->blk, "charnames")) { char c[80]; snprintf(c, sizeof c, "%d / 12 %s", (int)strlen(nmv) ? (int)lk_ws_ulen(nmv) : 0, lk_ws_tr("letters")); ws_text(xr0 + 8, y, c, lk_ws_ulen(nmv) > 12 ? WS_RED : WS_DIMG, tw); y += 16; }
+            ws_text(xr0 + 8, y, lk_ws_tr("In a dialogue"), WS_GOLD, 0); y += 14;
+            ws_rect(xr0 + 8, y, tw, 34, WS_WHITE); ws_rect(xr0 + 9, y + 1, tw - 2, 32, WS_PUR);
+            { char line[300]; snprintf(line, sizeof line, "%s: %s", nmv, lk_ws_tr("Nice to see you!")); ws_wrap(xr0 + 14, y + 6, tw - 12, 2, line, WS_WHITE); }
+            y += 40;
+            y += 14 * ws_wrap(xr0 + 8, y, tw, 2, lk_ws_tr(!strcmp(r->blk, "charnames") ? "Only for the chosen language, and only with Options > Language > Names = Localized." : "Only for the chosen language."), WS_DIMG) + 4;
+        }
         if (lk_ws_msg[0]) y += 14 * ws_wrap(xr0 + 8, y, tw, 3, lk_ws_msg, lk_ws_msgcol) + 4;
         if (r->refused) ws_text(xr0 + 8, y, lk_ws_tr("Refused by the last build: the translation stays"), WS_RED, tw);
     }
     { int nm = 0, nr = 0; if (lk_ws_nlang) for (int i = lk_ws_langs[lk_ws_lang].r0; i < lk_ws_langs[lk_ws_lang].r1; i++) { nm += *lk_ws_rows[i].mod != 0; nr += lk_ws_rows[i].refused; }
-      char t[120]; snprintf(t, sizeof t, "%d %s, %d %s", nm, lk_ws_tr("texts changed"), nr, lk_ws_tr("problems")); ws_text(xr0 + 8, y1 - 18, t, nr ? WS_RED : WS_GREEN, tw); }
+      char t[120]; snprintf(t, sizeof t, "%d %s, %d %s", nm, lk_ws_tr(lk_ws_tab == 2 ? "changed" : "texts changed"), nr, lk_ws_tr("problems")); ws_text(xr0 + 8, y1 - 18, t, nr ? WS_RED : WS_GREEN, tw); }
     static const char *const keys[] = { "A", "Edit", "Y", "Reset", "X", "Filter", "SELECT", "Language", "R3", "Search", "START", "Apply", "B", "Back", NULL };
     static const char *const ekeys[] = { "Enter", "Done", "Shift+Enter", "New line", "Esc", "Cancel", "Ctrl+Z", "Undo", NULL };
     static const char *const skeys[] = { "Enter", "Done", "Esc", "Search off", NULL };
-    if (lk_ws_editing) lk_ws_footer(ekeys, NULL); else if (lk_ws_searching) lk_ws_footer(skeys, NULL); else lk_ws_footer(keys, lk_ws_applying ? "Applying ..." : lk_ws_pending[lk_ws_lang] ? "Not applied yet" : NULL);
+    static const char *const nekeys[] = { "Enter", "Done", "Esc", "Cancel", "Ctrl+Z", "Undo", NULL };
+    if (lk_ws_editing) lk_ws_footer(lk_ws_tab == 2 ? nekeys : ekeys, NULL); else if (lk_ws_searching) lk_ws_footer(skeys, NULL); else lk_ws_footer(keys, lk_ws_applying ? "Applying ..." : lk_ws_pending[lk_ws_lang] ? "Not applied yet" : NULL);
 }
 
 /* ---------- the Music page (tools/musicmod/musicmod.c plays the songs; the list of pieces = the reference disassembly's SND_Music names) ---------- */
@@ -659,12 +728,6 @@ static void lk_ws_import_answer(int how) {   /* 1 replace, 0 keep mine, -1 cance
     if (how < 0) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Import cancelled, nothing changed.")); lk_ws_msgcol = WS_GOLD; return; }
     lk_ws_ihow = how; lk_ws_msg[0] = 0; lk_ws_job_start(4);
 }
-static void lk_ws_page_later(void) {
-    const int LW = lk_ws_LW, LH = lk_ws_LH; ws_box(6, 30, LW - 7, LH - 29, WS_PUR);
-    ws_text(16, 40, lk_ws_tr(lk_ws_tabs[lk_ws_tab]), WS_GOLD, 0);
-    ws_text(16, 60, lk_ws_tr("This page comes in a later step."), WS_GREY, LW - 40);
-    static const char *const keys[] = { "B", "Back", NULL }; lk_ws_footer(keys, NULL);
-}
 
 /* ---------- the mouse pointer: our own pixel arrow, white with a dark edge (user 2026-12-02: 'gern eine pixelartige Maus'; v2 without the gold shade, v1 looked tilted), drawn at the page's scale ---------- */
 static int lk_ws_mx = -1, lk_ws_my = -1, lk_ws_mshow;   /* pointer in buffer pixels; shown after the mouse moved, hidden by the pad / keyboard */
@@ -688,7 +751,7 @@ static void lk_ws_render(int W, int H) {
     if (!lk_ws_f[0].d) { lk_ws_fill(0, 0, W, 8, WS_RED); return; }
     lk_ws_nhit = 0;
     lk_ws_tabbar();
-    if (lk_ws_tab == 1) lk_ws_page_texts(); else if (lk_ws_tab == 0) lk_ws_page_music(); else if (lk_ws_tab == 3) lk_ws_page_mods(); else lk_ws_page_later();
+    if (LK_WS_LIST()) lk_ws_page_texts(); else if (lk_ws_tab == 0) lk_ws_page_music(); else lk_ws_page_mods();
     ws_pointer();
     lk_ws_ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
 }
@@ -701,10 +764,10 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     if (lk_ws_tab == 3 && lk_ws_ask && (WSB(B) || kdown == SDL_SCANCODE_ESCAPE)) { lk_ws_import_answer(-1); return 1; }   /* the question: B cancels it, the page stays */
     if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_F8) return -1;
     if (WSB(START) || kdown == SDL_SCANCODE_F5 || (kdown == SDL_SCANCODE_S && (SDL_GetModState() & KMOD_CTRL))) { lk_ws_apply_start(); return 1; }   /* Apply: START / F5 / Ctrl+S */
-    if (lk_ws_tab == 1 && (WSB(A) || kdown == SDL_SCANCODE_RETURN)) { lk_ws_edit_begin(); return 1; }
-    if (lk_ws_tab == 1 && (WSB(Y) || kdown == SDL_SCANCODE_DELETE)) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }   /* own text off: the translation again */
-    if (WSB(RIGHTSHOULDER) || kdown == SDL_SCANCODE_PAGEDOWN || kdown == SDL_SCANCODE_TAB) { lk_ws_tab = (lk_ws_tab + 1) & 3; rd = 1; if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; }   /* the Mods page lists the import folder again */
-    if (WSB(LEFTSHOULDER) || kdown == SDL_SCANCODE_PAGEUP) { lk_ws_tab = (lk_ws_tab + 3) & 3; rd = 1; if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; }
+    if (LK_WS_LIST() && (WSB(A) || kdown == SDL_SCANCODE_RETURN)) { lk_ws_edit_begin(); return 1; }
+    if (LK_WS_LIST() && (WSB(Y) || kdown == SDL_SCANCODE_DELETE)) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }   /* own text off: the translation again */
+    if (WSB(RIGHTSHOULDER) || kdown == SDL_SCANCODE_PAGEDOWN || kdown == SDL_SCANCODE_TAB) { lk_ws_set_tab(lk_ws_tab + 1); rd = 1; if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; }   /* the Mods page lists the import folder again */
+    if (WSB(LEFTSHOULDER) || kdown == SDL_SCANCODE_PAGEUP) { lk_ws_set_tab(lk_ws_tab + 3); rd = 1; if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; }
     if (lk_ws_tab == 3) {   /* Mods page: A = import the selected file (asks before own texts change), X = export the own texts */
         if (lk_ws_ask) { if (WSB(A) || kdown == SDL_SCANCODE_RETURN) lk_ws_import_answer(1); else if (WSB(X)) lk_ws_import_answer(0); else if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE) lk_ws_import_answer(-1); else return rd; return 1; }
         if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { lk_ws_import_sel(); return 1; }
@@ -724,7 +787,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
             if (dir) { int s2 = lk_ws_msel + dir; if (s2 >= 0 && s2 < LK_WS_NP) { lk_ws_msel = s2; lk_ws_msg[0] = 0; rd = 1; } }
             else { lk_ws_music_change(0, dv, 0); rd = 1; } }
     }
-    if (lk_ws_tab == 1) {
+    if (LK_WS_LIST()) {
         if (WSB(RIGHTSTICK) || kdown == SDL_SCANCODE_F3 || (kdown == SDL_SCANCODE_F && (SDL_GetModState() & KMOD_CTRL))) { lk_ws_search_on(1); return 1; }   /* search: R3 / F3 / Ctrl+F */
         if (WSB(X) || kdown == SDL_SCANCODE_F2) { lk_ws_filter = (lk_ws_filter + 1) & 3; lk_ws_sel = lk_ws_top = 0; rd = 1; }
         if (WSB(BACK) || kdown == SDL_SCANCODE_F4) { if (lk_ws_nlang) { lk_ws_lang = (lk_ws_lang + 1) % lk_ws_nlang; lk_ws_sel = lk_ws_top = 0; } rd = 1; }
@@ -752,7 +815,7 @@ static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the foote
         if (lk_ws_ask) { if (!strcmp(k, "A")) lk_ws_import_answer(1); else if (!strcmp(k, "X")) lk_ws_import_answer(0); else if (!strcmp(k, "B")) lk_ws_import_answer(-1); else return 0; return 1; }
         if (!strcmp(k, "A")) lk_ws_import_sel(); else if (!strcmp(k, "X")) lk_ws_export_start(0); else return 0; return 1; }
     if (lk_ws_tab == 0) { if (!strcmp(k, "A")) lk_ws_music_change(1, 0, 0); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else return 0; return 1; }
-    if (lk_ws_tab != 1) return 0;
+    if (!LK_WS_LIST()) return 0;
     if (!strcmp(k, "A")) { lk_ws_edit_begin(); return 1; }
     if (!strcmp(k, "Y")) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }
     if (!strcmp(k, "X")) { lk_ws_filter = (lk_ws_filter + 1) & 3; lk_ws_sel = lk_ws_top = 0; return 1; }
@@ -771,7 +834,7 @@ static int lk_ws_mouse(const SDL_Event *ev) {   /* motion / click / double click
     }
     if (ev->type == SDL_MOUSEWHEEL) {
         if (lk_ws_tab == 0) { const float wy0 = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; lk_ws_msel += wy0 > 0 ? -3 : wy0 < 0 ? 3 : 0; if (lk_ws_msel < 0) lk_ws_msel = 0; if (lk_ws_msel >= LK_WS_NP) lk_ws_msel = LK_WS_NP - 1; return 1; }
-        if (lk_ws_tab != 1 || lk_ws_editing || !lk_ws_nvis) return 0;
+        if (!LK_WS_LIST() || lk_ws_editing || !lk_ws_nvis) return 0;
         const float wy = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; int d = wy > 0 ? -3 : wy < 0 ? 3 : 0; if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) d = -d;
         lk_ws_sel += d; if (lk_ws_sel < 0) lk_ws_sel = 0; if (lk_ws_sel >= lk_ws_nvis) lk_ws_sel = lk_ws_nvis - 1;
         return 1;
@@ -783,7 +846,7 @@ static int lk_ws_mouse(const SDL_Event *ev) {   /* motion / click / double click
         if (mx < h->x0 || mx > h->x1 || my < h->y0 || my > h->y1) continue;
         switch (h->kind) {
         case WSH_KEY: return lk_ws_key_action(h->key);
-        case WSH_TAB: if (lk_ws_editing || lk_ws_searching || lk_ws_ask) return 0; lk_ws_tab = h->arg; if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; return 1;
+        case WSH_TAB: if (lk_ws_editing || lk_ws_searching || lk_ws_ask) return 0; lk_ws_set_tab(h->arg); if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; return 1;
         case WSH_SEARCH: if (lk_ws_editing) return 0; lk_ws_search_on(1); return 1;
         case WSH_EDIT: if (lk_ws_tab == 0) { lk_ws_music_change(1, 0, 0); return 1; } if (!lk_ws_editing && !lk_ws_searching) lk_ws_edit_begin(); return 1;
         case WSH_ROW: if (lk_ws_tab == 3) { if (!lk_ws_ask) { lk_ws_isel = h->arg; if (ev->button.clicks >= 2) lk_ws_import_sel(); } return 1; }
