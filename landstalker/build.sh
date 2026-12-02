@@ -261,6 +261,8 @@ python3 tools/patch_roommap.py .deps/genrecomp
 python3 tools/patch_worldmap.py .deps/genrecomp
 # Music goes on while the map is open: sound-only frames in the game's frame structure (tools/patch_mapmusic.py, LANDSTALKER_MAPMUSIC=0 = silent map)
 python3 tools/patch_mapmusic.py .deps/genrecomp
+# Mod Workshop step 2: a test page that only shows texts in the game font / Galmuri 11 / DotGothic16 (tools/patch_modws.py; only with LANDSTALKER_WSTEST=1 + F8, docs/MOD_WORKSHOP_PLAN.md)
+python3 tools/patch_modws.py .deps/genrecomp
 # Keyboard directions rebindable + one-press WASD layout (Options > Keybindings; tools/patch_kbdir.py, needs patch_options / patch_keys / patch_roommap)
 python3 tools/patch_kbdir.py .deps/genrecomp
 # Kayla's bath scene of the Japanese version (Options > Language / Region > Bath Scene; tools/patch_bath.py, needs patch_options / patch_friday)

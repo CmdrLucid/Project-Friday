@@ -164,6 +164,7 @@ chk "Schnell-Items fliegen in den Knopf (Menue)"   $G/ext/Genesis-Plus-GX/core/v
 chk "Weltkarte (Karten-Taste)"                     $G/src/platform_sdl.c "LK_WMAP v6"
 chk "Musik laeuft bei offener Karte weiter"       $G/src/platform_sdl.c "LK_MAPMUSIC v1"
 chk "Musik bei offener Karte (Sound-Bilder)"        $G/src/bus.c "LK_MAPMUSIC v1"
+chk "Mod-Werkstatt Testseite (F8)"                $G/src/platform_sdl.c "LK_MODWS v1"
 chk "Krypta-Feuerschalen werfen Licht"              $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_CRYPTFIRE v1"
 chk "Schatten von Figuren am oberen Bildrand ganz"   $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_LTTOPSIL v1"
 chk "Wolkenschatten (Option)"                      $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_CLOUDS v1"
