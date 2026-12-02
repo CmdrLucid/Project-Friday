@@ -399,3 +399,12 @@ Pad -> world: UP=(-X,-Y), LEFT=(-X,+Y), RIGHT=(+X,-Y), DOWN=(+X,+Y). Room 603 ob
 | Island map label | `IslandMap_InitTextBuffer` $03EB0E prints the location name one BYTE per character (own copy of the PrintStringDirect loop) | V |
 | Light shaft placement | `lk_lt_shsetup`: per room seeded RNG ((room + 1) * 2654435761 ^ 0x9E3779B9), want = 1..3, 6 random numbers per mote; skip table LK_LTSHSKIP v1 {room, shaft number} | V |
 | Build cache keys | patch_lights: OBJ bytes + function source; zigbuild: cc + --version + flags (build folder -> `<ROOT>`) + `-E -P` output; roommap: ROM + roommap/roomgraph/romroom + ROOMS.md | V |
+
+## Mod Workshop and own songs: own file formats (added 2026-12-02, no game data unless said)
+- `build/lang/modws.dat` (tools/modwsdata.py, LOCAL ONLY: holds the English of the player's ROM): UTF-8 lines split by TAB (\n \t \\ escaped): `PFWS1 <stamp>`, `P <mods folder>`, `B <python> <tools> <ROM> <lang src> <out>`, `U <code> <English UI word> <translation>`, `E/F/M/C <key> <English>` (strings+names / Friday / map areas / character names), `L <code> <name> <age>` then `R <block> <key> <current> <own>` and `X <block> <key> <why>`.
+- `<mods>/lang/<code>.json`: `{"meta": {"code", "format": 1}, "strings" / "names" / "item_dialog" / "map_areas" / "ui_text" / "friday" / "charnames": {key: text}}` (same as the HTML page writes; Japanese 'ja': strings in the readable form '|' line '#' page, names / ui_text / map_areas / friday).
+- `<mods>/music/music.json`: `{"pieces": {"<music number>": {"file", "volume" (% of the matched loudness), "loop_start", "loop_end" (s)}}}`; `build/lang/musicmod.dat`: `M <number> <path> <volume> <loop start> <loop end>`; `build/lang/musicmod.loud`: `<size> <mtime> <RMS> <path>`.
+- `lang/ws_galmuri11.dat` (tools/wsfont.py, from Galmuri 11, OFL): `WSF1` + u16 rows H + u16 baseline + u32 count, records u32 code point, u8 advance, u8 0, H u16 rows (bit $8000 = column 0).
+- V (reference + trace 2026-12-02): sound commands the 68K writes to Z80 `$1FFF`: 1..$2F music (40 named pieces), $30..$7A effects, $FD fade out, $FE stop; a piece without own song while one plays = pause, the same number back (RestoreBGM) = resume.
+- V (game shot 2026-12-02): the dialogue box shows 3 lines and pushes further lines up; {Speaker} = 'Name: ' and the following lines indented 16 px.
+

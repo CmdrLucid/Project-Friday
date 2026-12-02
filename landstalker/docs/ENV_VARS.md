@@ -177,7 +177,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LANDSND` (tools/patch_jumpsnd.py) - env LANDSTALKER_JUMPSND=0|1 / LANDSTALKER_LANDSND=0|1 win.
 - `LANDSTALKER_LANG` (tools/patch_lang.py) - firstrun.py); the setting is ~/.landstalker_lang (LANDSTALKER_LANG=<code> overrides), the Options row (Options > Language) calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are tes [docs: HANDOFF, INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGBIN` **(test aid)** (tools/patch_lang.py) - test aid: an explicit file becomes an extra language called 'Test [docs: HANDOFF, INDEX, TEXT_LAYER]
-- `LANDSTALKER_LANGDIR` **(test aid)** (tools/patch_lang.py) - calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are test aids. English = every hook is a plain pass through. [docs: DEBUGGING, HANDOFF, MODDING, MOD_WORKSHOP_PLAN, TEXT_LAYER]
+- `LANDSTALKER_LANGDIR` **(test aid)** (tools/patch_lang.py) - calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are test aids. English = every hook is a plain pass through. [docs: DEBUGGING, HANDOFF, LESSONS, MODDING, MOD_WORKSHOP_PLAN, TEXT_LAYER]
 - `LANDSTALKER_LANGLOG` **(test aid)** (tools/patch_lang.py) - test aid [docs: INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGWRAP` (tools/patch_lang.py) - speaker name length and every language; LANDSTALKER_LANGWRAP=0 = off */
 - `LANDSTALKER_LIGHT` **(test aid)** (tools/patch_shadow.py) - overhead light (no offset, full strength). LANDSTALKER_LIGHT=lx,ly[,strength] (test aid): lx / ly = screen pixels the shadow moves per unit of height above the floor, strength 0..1 scales the HD shadows. A later lighting model only has to set these values. */ [docs: INDEX]
@@ -526,7 +526,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WMAP` (tools/patch_worldmap.py) - LANDSTALKER_MAPSHOT_ALL=1 every room); LANDSTALKER_WMAP=0 = the old room map.
 - `LANDSTALKER_WMAPDIR` (tools/patch_worldmap.py) - by tools/worldmap.py (<exe dir>/worldmap, LANDSTALKER_WMAPDIR overrides). Without the data the old room map stays. Picture only: the game
 - `LANDSTALKER_WMAP_SIZE` (tools/patch_worldmap.py) - LK_ROOMMAP) writes the world map as it would open (LANDSTALKER_WMAP_SIZE 0..8, default 3 = 8 x 4 [docs: HANDOFF]
-- `LANDSTALKER_WSAUTO` **(test aid)** (tools/patch_modws.py) - test aid: after N ms the open workshop writes wsauto.png (LANDSTALKER_SHOT_DIR) and closes itself [docs: MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_WSAUTO` **(test aid)** (tools/patch_modws.py) - test aid: after N ms the open workshop writes wsauto.png (LANDSTALKER_SHOT_DIR) and closes itself [docs: DEBUGGING, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSAUTOEXPORT` **(test aid)** (tools/patch_modws.py) - test aid: =1 exports the own texts at open (Mods page)
 - `LANDSTALKER_WSAUTOIMPORT` **(test aid)** (tools/patch_modws.py, tools/modws/modws.c) - test aid (modws.c): ask / keep / replace = import the first good file of <mods>/import at open [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSAUTOMOD` **(test aid)** (tools/patch_modws.py) - test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it [docs: MOD_WORKSHOP_PLAN]

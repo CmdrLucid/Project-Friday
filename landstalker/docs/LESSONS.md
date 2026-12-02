@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-725
-  - 436 entries, newest at the END; the last 12: 713 (2026-12-01) KEEP THE EFFORT IN PROPORTION (use...; 714 (2026-12-01) A shape copied from another room a...; 715 (2026-12-01) A NEW BUILD STEP MUST WORK IN THE...; 716 (2026-12-01) THE DECK HIDES PACKAGE FAULTS: ~/....; 717 (2026-12-01) EVERY CACHE NEEDS A LIMIT FROM THE...; 718 (2026-12-01) A hand-made surface mesh (wall) wi...; 719 (2026-12-01) Two surfaces that should share a s...; 720 (2026-12-01) A difference map shows only THAT s...; 721 (2026-12-01) A protected area around something...; 722 (2026-12-01) A rule that only works outdoors ne...; 723 ROOM VARIANTS SHARE MAP + PICTURE BUT NOT LIGHT...; 724 (2026-12-02) A ROUND shadow where nothing round...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-730
+  - 441 entries, newest at the END; the last 12: 718 (2026-12-01) A hand-made surface mesh (wall) wi...; 719 (2026-12-01) Two surfaces that should share a s...; 720 (2026-12-01) A difference map shows only THAT s...; 721 (2026-12-01) A protected area around something...; 722 (2026-12-01) A rule that only works outdoors ne...; 723 ROOM VARIANTS SHARE MAP + PICTURE BUT NOT LIGHT...; 724 (2026-12-02) A ROUND shadow where nothing round...; 725 (2026-12-02) SDL2 on SteamOS is sdl2-compat: a...; 726 (2026-12-02) The game PUSHES dialogue lines up...; 727 (2026-12-02) Japanese voiced kana (ド, が) are ba...; 728 (2026-12-02) windows.h does not belong into pla...; 729 (2026-12-02) A test copy of modws.dat must poin...
 
 <!-- /TOC -->
 
@@ -722,3 +722,8 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-01) A rule that only works outdoors needs only the 155 outdoor rooms (about an hour for 2 programs, 2 hours of the day, 1 spot), not all 813: compute first where it can act.
 - **ROOM VARIANTS SHARE MAP + PICTURE BUT NOT LIGHT DATA (2026-12-02, HANDOFF 0a587):** light_proxies.json is keyed by room number; story variants of a place (630 / 631 / 632, 633 / 634 / 635, 601 / 602 / 603) are separate rooms with an identical height map and picture. 630 / 631 had none of 632's 22 ops (houses, chains, water) and showed the old shadows. When a light fix goes into one room, compare the height map + picture of its variants (ROOMS.md names: *_VARIANT_n) and copy the ops.
 - (2026-12-02) A ROUND shadow where nothing round is drawn: look for false plant hits first (tools/heightview.py shows every plant silhouette; LANDSTALKER_LT_NOFIGSH=1 rules out figure shadows); remove them with NOT_PLANTS in plants.py, never by hand in plants.json.
+- (2026-12-02) SDL2 on SteamOS is sdl2-compat: a PUSHED SDL_MOUSEWHEEL loses its y (rebuilt from preciseY); test aids should call the handler directly. Real wheel events carry both.
+- (2026-12-02) The game PUSHES dialogue lines up after 3 lines (no new box); a {Speaker} line starts with the name and the following lines are indented 16 px; words break past x 268 with the ROM font widths. Check a preview against a real dialogue shot (LANDSTALKER_LANGDIR + a recording) before trusting it.
+- (2026-12-02) Japanese voiced kana (ド, が) are base letter + mark in the text font: a "letter in JP_CHARSET" check refuses them; use bad_letters() (NFD) as jplang does.
+- (2026-12-02) windows.h does not belong into platform_sdl.c (macro clashes): OS-specific helpers go into an own file (core/lk_spawn.c) compiled by zigbuild / CMake.
+- (2026-12-02) A test copy of modws.dat must point its B line (out folder) and P line (mods folder) at the test folders, else Apply / Import write into build/lang or the user's Mods.

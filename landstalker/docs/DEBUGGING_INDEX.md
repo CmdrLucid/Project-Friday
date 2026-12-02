@@ -295,3 +295,4 @@
 - L2313: Session 2026-12-01: the real RecompLauncher on the Deck (HANDOFF 0a584)
 - L2317: Session 2026-12-01, late: rooms 638 / 632, HUD while sprinting, LK_BANKSUN v1 (HANDOFF 0a585)
 - L2321: Session 2026-12-02: 635 tower, 630 / 631 light data, bushes and legs, 560 chimney, music with the map (HANDOFF 0a586..0a589)
+- L2328: Session 2026-12-02, part 2: variant light data, the Mod Workshop in the game, own songs (HANDOFF 0a590 / 0a591)
