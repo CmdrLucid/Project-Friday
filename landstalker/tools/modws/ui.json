@@ -128,5 +128,188 @@
  },
  "Apply needs a restart on Windows for now.": {
   "de": "Unter Windows gilt es vorerst nach dem nächsten Start."
+ },
+ "Title": {
+  "de": "Titelbild"
+ },
+ "Intro": {
+  "de": "Intro"
+ },
+ "Town": {
+  "de": "Stadt"
+ },
+ "Happy village": {
+  "de": "Fröhliches Dorf"
+ },
+ "Twinkle village": {
+  "de": "Twinkle-Dorf"
+ },
+ "Empty town": {
+  "de": "Leere Stadt"
+ },
+ "Evil village": {
+  "de": "Böses Dorf"
+ },
+ "Harbour": {
+  "de": "Hafen"
+ },
+ "Church": {
+  "de": "Kirche"
+ },
+ "Overworld 1": {
+  "de": "Oberwelt 1"
+ },
+ "Overworld 2": {
+  "de": "Oberwelt 2"
+ },
+ "Cave": {
+  "de": "Höhle"
+ },
+ "Dungeon": {
+  "de": "Dungeon"
+ },
+ "Crypt": {
+  "de": "Krypta"
+ },
+ "Labyrinth": {
+  "de": "Labyrinth"
+ },
+ "Palace 1": {
+  "de": "Palast 1"
+ },
+ "Palace 2": {
+  "de": "Palast 2"
+ },
+ "Kazalt": {
+  "de": "Kazalt"
+ },
+ "Boss": {
+  "de": "Boss"
+ },
+ "Final boss": {
+  "de": "Endboss"
+ },
+ "Final room": {
+  "de": "Letzter Raum"
+ },
+ "Duke chase": {
+  "de": "Verfolgung des Herzogs"
+ },
+ "Kayla": {
+  "de": "Kayla"
+ },
+ "Map": {
+  "de": "Karte"
+ },
+ "Piano": {
+  "de": "Klavier"
+ },
+ "Spellbook": {
+  "de": "Zauberbuch"
+ },
+ "Tree warp": {
+  "de": "Baum-Teleport"
+ },
+ "Friday cutscene": {
+  "de": "Friday-Szene"
+ },
+ "Final cutscene": {
+  "de": "Schlussszene"
+ },
+ "Ending": {
+  "de": "Abspann"
+ },
+ "Fanfare 1": {
+  "de": "Fanfare 1"
+ },
+ "Fanfare 2": {
+  "de": "Fanfare 2"
+ },
+ "Duke fanfare": {
+  "de": "Fanfare des Herzogs"
+ },
+ "Chest opened": {
+  "de": "Truhe geöffnet"
+ },
+ "Inn rest": {
+  "de": "Gasthaus"
+ },
+ "Game saved": {
+  "de": "Gespeichert"
+ },
+ "Healed": {
+  "de": "Geheilt"
+ },
+ "Poisoned": {
+  "de": "Vergiftet"
+ },
+ "Dog whistle": {
+  "de": "Hundepfeife"
+ },
+ "Friday appears": {
+  "de": "Friday erscheint"
+ },
+ "PIECE": {
+  "de": "STÜCK"
+ },
+ "KIND": {
+  "de": "ART"
+ },
+ "YOUR SONG": {
+  "de": "DEIN SONG"
+ },
+ "Loop": {
+  "de": "Schleife"
+ },
+ "Short": {
+  "de": "Kurz"
+ },
+ "Scene": {
+  "de": "Szene"
+ },
+ "Original": {
+  "de": "Original"
+ },
+ "The game plays this piece now.": {
+  "de": "Das Spiel spielt dieses Stück gerade."
+ },
+ "Song": {
+  "de": "Song"
+ },
+ "Volume": {
+  "de": "Lautstärke"
+ },
+ "Matched to the original music:": {
+  "de": "An die Originalmusik angeglichen:"
+ },
+ "Loudness is being measured ...": {
+  "de": "Lautstärke wird gemessen ..."
+ },
+ "100% = as loud as the original music.": {
+  "de": "100 % = so laut wie die Originalmusik."
+ },
+ "Short pieces keep the original for now (the game waits for their end).": {
+  "de": "Kurze Stücke bleiben vorerst original (das Spiel wartet auf ihr Ende)."
+ },
+ "Own music is switched off (LANDSTALKER_MUSICMOD=0).": {
+  "de": "Eigene Musik ist ausgeschaltet (LANDSTALKER_MUSICMOD=0)."
+ },
+ "No songs found: put .mp3 files into the music folder.": {
+  "de": "Keine Songs gefunden: lege .mp3-Dateien in den Musik-Ordner."
+ },
+ "Saved. Active at once.": {
+  "de": "Gespeichert. Gilt sofort."
+ },
+ "Songs found": {
+  "de": "Songs gefunden"
+ },
+ "replaced": {
+  "de": "Ersetzt"
+ },
+ "Folder": {
+  "de": "Ordner"
+ },
+ "Active at once": {
+  "de": "Gilt sofort"
  }
 }

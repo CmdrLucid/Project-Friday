@@ -68,3 +68,10 @@ We ship no music. Players add their own files. New versions of the original melo
 - 2026-12-02, the user's own orchestra version of the town music (local only, MP3 copy in landstalker/Mods/music, git-ignored; user agreed) on piece 1 ($01 Town = Massan): it plays in the
   recording rec_20261202_0521 (about 42 s in the town), RMS about 6500 against 1600 of the original music (peaks up to 29600, close to clipping with effects on top) -> volume 30 set in
   music.json. Idea: measure each song's loudness once and match it to the original automatically (a 'volume auto' default).
+- LK_MUSICMOD v2 (2026-12-02, user: "die Lautstärke pro Song regelbar ... auch direkt in der Modwerkstatt"): LOUDNESS MATCHING: each song is decoded once in a thread, its RMS cached in
+  build/lang/musicmod.loud (size, date, path); gain = 1700 / RMS (clamped x0.05..x4) x the song's volume % (100 = as loud as the original music) x the Music volume. The user's file: RMS 5751 -> x0.30
+  (= the 30 % chosen by hand before); in the recording RMS 1760..2190 against 1550..1720 of the original. Without songs the WAV stays byte identical.
+- WORKSHOP MUSIC PAGE (tools/modws/modws.c lk_ws_page_music): the 40 named pieces (reference names, kind loop / short / scene; the piece the game plays now in gold), A / double click = next song
+  file of <mods>/music (.mp3, after the last: Original), Y = Original, left / right = volume -/+10 (0..200 %), saved at once to music.json and APPLIED AT ONCE (the piece playing now switches;
+  lk_musmod_set / lk_musmod_save). Short pieces stay original (the game waits for their end). Window test: double click on 'Church' while the game was in the church -> the song started at once,
+  music.json written. Open: listening preview, OGG.
