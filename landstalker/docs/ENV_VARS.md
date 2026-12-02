@@ -526,7 +526,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSFONTDIR` **(test aid)** (tools/patch_modws.py) - test aid: folder of the ws_*.dat font table (default <exe dir>/lang, then <exe dir>/../lang) [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSSHOT` **(test aid)** (tools/patch_modws.py) - test aid: frames at which the Mod Workshop test page is written as wsshot_FRAME.png
 - `LANDSTALKER_WSSHOT_PAGE` **(test aid)** (tools/patch_modws.py) - test aid: 0 = 2x, 1 = 3x
-- `LANDSTALKER_WSTEST` (tools/patch_modws.py) - LK_MODWS v1: the Mod Workshop test page on F8 (step 2 of MOD_WORKSHOP_PLAN.md, nothing can be changed) [docs: MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_WSTEST` (tools/patch_modws.py) - LK_MODWS v1: the Mod Workshop test page on F8 (step 2 of MOD_WORKSHOP_PLAN.md, nothing can be changed) [docs: HANDOFF, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_Z80BOOT` (tools/sndnative.c) - here): the refresh register's per-fetch count and WZ. Env LANDSTALKER_Z80BOOT=gpgx = GPGX's interpreter; =check = ours AND GPGX's on the same state, every register, [docs: HANDOFF, INDEX, SOUND_PLAN]
 - `LANDSTALKER_ZIG_CACHE_MB` (tools/zigbuild.py) - zig's own cache is emptied after a build above this size in MB (default 1000) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ZRAMDUMP` (tools/patch_sndsep.py) - volume registers (4 numbers, 15 = silent); LANDSTALKER_ZRAMDUMP=file appends the 8 KB Z80 RAM of every frame [docs: FORMATS, HANDOFF]
