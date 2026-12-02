@@ -156,3 +156,11 @@ the song files music.json names (inside <mods>/music only). The workshop's Mods 
 A = Export, X = Export with songs (a background job like Apply; Windows: not yet). Window test (own mods folder): exported with songs, the zip holds README, ja.json, music.json, the song.
 NEXT: Import (<mods>/import, check, ask before replacing own changes), Names page, a listening preview on the Music page.
 CHANGED the same day (user: "Songs nicht. Es geht mir nur um die Texte"): the export holds ONLY the own texts (lang/<code>.json + README.txt, file Project-Friday-Texts-<date>.zip); no music.json, no songs, no "with songs" key.
+
+**IMPORT (2026-12-02, user: "prüf vorher den Export im Spiel, dann Import. Ja, vorher fragen beim Überschreiben"):** EXPORT CHECKED IN THE GAME first (window, Options > Mods > export: the zip
+held README + de.json + ja.json, no music). tools/modimport.py LANG_SRC MODS list | apply FILE replace|keep [ROM OUT]: files of <mods>/import (.zip from the export or loose <code>.json);
+checked: at most 20 files / 4 MB, inside a zip only lang/<code>.json, known codes, valid JSON, only the mod blocks with strings; per file new / differing / equal texts against the own ones;
+apply merges into <mods>/lang/<code>.json (keep = own differing texts stay), moves the file to import/imported/, writes modws.dat again. Workshop Mods page (LK_MODWS v9): boxes YOUR MODS /
+IMPORT (the list; reasons of refused files translated) / EXPORT; A = import the selected file, X = export; when own texts would change it ASKS: A replace, X keep mine (only new ones), B cancel;
+afterwards the data reloads and the language is marked 'not applied yet' (START on Texts). Window tests (own mods folder, test aid LANDSTALKER_WSAUTOIMPORT=ask|keep|replace): ask = question,
+nothing changed; keep = own 0013 stayed, 0015 new; replace = the friend's 0013; a broken zip and an unknown language listed in red. Windows: not yet (jobs need posix_spawn).

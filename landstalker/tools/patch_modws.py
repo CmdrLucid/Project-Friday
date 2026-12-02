@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """MOD WORKSHOP in the game (docs/MOD_WORKSHOP_PLAN.md), drawn over the whole window like the area map (patch_roommap.py), in the colours of
-the options menu / mock-ups v1 (user 2026-12-02).  v8: Japanese texts (jplang.py), the Mods page (own mods per language / music, EXPORT of the own texts to <mods>/export/*.zip by tools/modexport.py (texts only, user)).
+the options menu / mock-ups v1 (user 2026-12-02).  v9: IMPORT on the Mods page (tools/modimport.py: <mods>/import, checked, asks before own texts are replaced: A replace / X keep mine / B cancel; the data reloads afterwards).
+v8: Japanese texts (jplang.py), the Mods page (own mods per language / music, EXPORT of the own texts to <mods>/export/*.zip by tools/modexport.py (texts only, user)).
 v7: APPLY without a restart (START / F5 / Ctrl+S): tools/langbuild.py --only CODE into <out>/.workshop-apply in a thread (posix_spawn, 2 min limit), files moved in only after a good build, then lk_lang_reload(); refused texts marked from its log; Linux only (Windows: next start).
 v6: own pixel pointer (white arrow, dark edge, gold shade, page scale; the system pointer is off while the page is open; pad / keyboard hide it until the mouse moves).
 v5: mouse (user 2026-12-02): click tabs / rows / search field / own text box / footer keys, double click = edit, wheel = scroll.
@@ -18,7 +19,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v8"
+VER = "LK_MODWS v9"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -93,6 +94,7 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
     lk_disp_present(lk_rm_lastfb);
     prev = lk_map_pad();
+    { const char *e = getenv("LANDSTALKER_WSAUTOIMPORT"); if (e && *e) { lk_ws_tab = 3; lk_ws_dirty = 1; lk_disp_present(lk_rm_lastfb); } }   /* test aid (modws.c): ask / keep / replace = import the first good file of <mods>/import at open */
     { const char *e = getenv("LANDSTALKER_WSAUTOEXPORT"); if (e && *e == '1') { lk_ws_tab = 3; lk_ws_export_start(0); } }   /* test aid: =1 exports the own texts at open (Mods page) */
     { const char *e = getenv("LANDSTALKER_WSAUTOMOD"); if (e && *e) { char blk[40], key[80]; const char *t = strchr(e, '='); int n = 0;   /* test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it */
         if (t && sscanf(e, "%39s %79[^=]%n", blk, key, &n) == 2) { lk_ws_pick_lang(); const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_lang];

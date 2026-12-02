@@ -1129,5 +1129,285 @@
   "uk": "Поки нічого експортувати (немає власних текстів).",
   "ko": "아직 내보낼 텍스트가 없습니다.",
   "ja": "まだ エクスポートする テキストが ありません。"
+ },
+ "IMPORT": {
+  "de": "IMPORT",
+  "fr": "IMPORT",
+  "es": "IMPORTAR",
+  "it": "IMPORTA",
+  "ru": "ИМПОРТ",
+  "uk": "ІМПОРТ",
+  "ko": "가져오기",
+  "ja": "インポート"
+ },
+ "Put files from others (.zip or <language>.json) into the folder import.": {
+  "de": "Lege Dateien von anderen (.zip oder <Sprache>.json) in den Ordner import.",
+  "fr": "Mets les fichiers des autres (.zip ou <langue>.json) dans le dossier import.",
+  "es": "Pon archivos de otros (.zip o <idioma>.json) en la carpeta import.",
+  "it": "Metti i file di altri (.zip o <lingua>.json) nella cartella import.",
+  "ru": "Положи чужие файлы (.zip или <язык>.json) в папку import.",
+  "uk": "Поклади чужі файли (.zip або <мова>.json) у теку import.",
+  "ko": "다른 사람의 파일(.zip 또는 <언어>.json)을 import 폴더에 넣으세요.",
+  "ja": "ほかの ひとの ファイル(.zip か <ことば>.json)を importフォルダに いれてね。"
+ },
+ "Looking ...": {
+  "de": "Suche ...",
+  "fr": "Recherche ...",
+  "es": "Buscando ...",
+  "it": "Cerco ...",
+  "ru": "Поиск ...",
+  "uk": "Пошук ...",
+  "ko": "찾는 중 ...",
+  "ja": "さがしています ..."
+ },
+ "The folder import is empty.": {
+  "de": "Der Ordner import ist leer.",
+  "fr": "Le dossier import est vide.",
+  "es": "La carpeta import está vacía.",
+  "it": "La cartella import è vuota.",
+  "ru": "Папка import пуста.",
+  "uk": "Тека import порожня.",
+  "ko": "import 폴더가 비어 있습니다.",
+  "ja": "importフォルダは からです。"
+ },
+ "new": {
+  "de": "neu",
+  "fr": "nouveaux",
+  "es": "nuevos",
+  "it": "nuovi",
+  "ru": "новых",
+  "uk": "нових",
+  "ko": "새 텍스트",
+  "ja": "あたらしい"
+ },
+ "differ from yours": {
+  "de": "anders als deine",
+  "fr": "différents des tiens",
+  "es": "distintos de los tuyos",
+  "it": "diversi dai tuoi",
+  "ru": "отличаются от твоих",
+  "uk": "відрізняються від твоїх",
+  "ko": "내 것과 다름",
+  "ja": "じぶんのと ちがう"
+ },
+ "equal": {
+  "de": "gleich",
+  "fr": "identiques",
+  "es": "iguales",
+  "it": "uguali",
+  "ru": "совпадают",
+  "uk": "однакові",
+  "ko": "같음",
+  "ja": "おなじ"
+ },
+ "of your texts would be replaced. A = replace them, X = keep mine (only new ones come in), B = cancel.": {
+  "de": "deiner Texte würden ersetzt. A = ersetzen, X = meine behalten (nur neue kommen dazu), B = abbrechen.",
+  "fr": "de tes textes seraient remplacés. A = remplacer, X = garder les miens (seuls les nouveaux entrent), B = annuler.",
+  "es": "de tus textos serían reemplazados. A = reemplazar, X = conservar los míos (solo entran los nuevos), B = cancelar.",
+  "it": "dei tuoi testi verrebbero sostituiti. A = sostituisci, X = tieni i miei (entrano solo i nuovi), B = annulla.",
+  "ru": "твоих текстов будут заменены. A = заменить, X = оставить мои (добавятся только новые), B = отмена.",
+  "uk": "твоїх текстів буде замінено. A = замінити, X = залишити мої (додадуться лише нові), B = скасувати.",
+  "ko": "개의 내 텍스트가 바뀝니다. A = 바꾸기, X = 내 것 유지 (새 것만 추가), B = 취소.",
+  "ja": "この じぶんの テキストが かわります。A = かえる、X = じぶんのを のこす (あたらしいものだけ)、B = やめる。"
+ },
+ "Import": {
+  "de": "Importieren",
+  "fr": "Importer",
+  "es": "Importar",
+  "it": "Importa",
+  "ru": "Импорт",
+  "uk": "Імпорт",
+  "ko": "가져오기",
+  "ja": "インポート"
+ },
+ "Replace": {
+  "de": "Ersetzen",
+  "fr": "Remplacer",
+  "es": "Reemplazar",
+  "it": "Sostituisci",
+  "ru": "Заменить",
+  "uk": "Замінити",
+  "ko": "바꾸기",
+  "ja": "かえる"
+ },
+ "Keep mine": {
+  "de": "Meine behalten",
+  "fr": "Garder les miens",
+  "es": "Conservar míos",
+  "it": "Tieni i miei",
+  "ru": "Оставить мои",
+  "uk": "Залишити мої",
+  "ko": "내 것 유지",
+  "ja": "じぶんのを のこす"
+ },
+ "Working ...": {
+  "de": "Arbeitet ...",
+  "fr": "En cours ...",
+  "es": "Trabajando ...",
+  "it": "In corso ...",
+  "ru": "Работаю ...",
+  "uk": "Працюю ...",
+  "ko": "작업 중 ...",
+  "ja": "しょりちゅう ..."
+ },
+ "Imported": {
+  "de": "Importiert",
+  "fr": "Importé",
+  "es": "Importado",
+  "it": "Importato",
+  "ru": "Импортировано",
+  "uk": "Імпортовано",
+  "ko": "가져옴",
+  "ja": "インポートしました"
+ },
+ "texts taken": {
+  "de": "Texte übernommen",
+  "fr": "textes repris",
+  "es": "textos tomados",
+  "it": "testi presi",
+  "ru": "текстов взято",
+  "uk": "текстів узято",
+  "ko": "개 텍스트 반영",
+  "ja": "テキストを とりこみ"
+ },
+ "own kept": {
+  "de": "eigene behalten",
+  "fr": "tiens gardés",
+  "es": "propios conservados",
+  "it": "tuoi tenuti",
+  "ru": "своих оставлено",
+  "uk": "власних залишено",
+  "ko": "개 내 것 유지",
+  "ja": "じぶんのを のこした"
+ },
+ "START on the page Texts applies them.": {
+  "de": "START auf der Seite Texte übernimmt sie.",
+  "fr": "START sur la page Textes les applique.",
+  "es": "START en la página Textos los aplica.",
+  "it": "START nella pagina Testi li applica.",
+  "ru": "START на странице Тексты применяет их.",
+  "uk": "START на сторінці Тексти застосовує їх.",
+  "ko": "텍스트 페이지에서 START로 적용합니다.",
+  "ja": "テキストの ページで STARTで てきよう。"
+ },
+ "Import failed, nothing changed:": {
+  "de": "Import fehlgeschlagen, nichts geändert:",
+  "fr": "Import échoué, rien n'a changé :",
+  "es": "Importación fallida, nada cambió:",
+  "it": "Importazione fallita, nulla è cambiato:",
+  "ru": "Импорт не удался, ничего не изменено:",
+  "uk": "Імпорт не вдався, нічого не змінено:",
+  "ko": "가져오기 실패, 바뀐 것 없음:",
+  "ja": "インポート しっぱい、なにも かわっていません:"
+ },
+ "This file cannot be imported:": {
+  "de": "Diese Datei kann nicht importiert werden:",
+  "fr": "Ce fichier ne peut pas être importé :",
+  "es": "Este archivo no se puede importar:",
+  "it": "Questo file non si può importare:",
+  "ru": "Этот файл нельзя импортировать:",
+  "uk": "Цей файл не можна імпортувати:",
+  "ko": "이 파일은 가져올 수 없습니다:",
+  "ja": "この ファイルは インポート できません:"
+ },
+ "Import cancelled, nothing changed.": {
+  "de": "Import abgebrochen, nichts geändert.",
+  "fr": "Import annulé, rien n'a changé.",
+  "es": "Importación cancelada, nada cambió.",
+  "it": "Importazione annullata, nulla è cambiato.",
+  "ru": "Импорт отменён, ничего не изменено.",
+  "uk": "Імпорт скасовано, нічого не змінено.",
+  "ko": "가져오기 취소, 바뀐 것 없음.",
+  "ja": "インポートを やめました。なにも かわっていません。"
+ },
+ "larger than 4 MB": {
+  "de": "größer als 4 MB",
+  "fr": "plus de 4 Mo",
+  "es": "más de 4 MB",
+  "it": "più di 4 MB",
+  "ru": "больше 4 МБ",
+  "uk": "більше 4 МБ",
+  "ko": "4MB 초과",
+  "ja": "4MBより おおきい"
+ },
+ "unknown language": {
+  "de": "unbekannte Sprache",
+  "fr": "langue inconnue",
+  "es": "idioma desconocido",
+  "it": "lingua sconosciuta",
+  "ru": "неизвестный язык",
+  "uk": "невідома мова",
+  "ko": "알 수 없는 언어",
+  "ja": "しらない ことば"
+ },
+ "not a valid text file": {
+  "de": "keine gültige Textdatei",
+  "fr": "fichier texte invalide",
+  "es": "archivo de texto no válido",
+  "it": "file di testo non valido",
+  "ru": "неверный текстовый файл",
+  "uk": "невірний текстовий файл",
+  "ko": "올바른 텍스트 파일 아님",
+  "ja": "ただしくない テキストファイル"
+ },
+ "wrong form": {
+  "de": "falsche Form",
+  "fr": "mauvaise forme",
+  "es": "forma incorrecta",
+  "it": "forma errata",
+  "ru": "неверная форма",
+  "uk": "неправильна форма",
+  "ko": "잘못된 형식",
+  "ja": "かたちが ちがう"
+ },
+ "not a readable ZIP file": {
+  "de": "keine lesbare ZIP-Datei",
+  "fr": "fichier ZIP illisible",
+  "es": "archivo ZIP ilegible",
+  "it": "file ZIP illeggibile",
+  "ru": "ZIP-файл не читается",
+  "uk": "ZIP-файл не читається",
+  "ko": "읽을 수 없는 ZIP 파일",
+  "ja": "よめない ZIPファイル"
+ },
+ "too many files": {
+  "de": "zu viele Dateien",
+  "fr": "trop de fichiers",
+  "es": "demasiados archivos",
+  "it": "troppi file",
+  "ru": "слишком много файлов",
+  "uk": "забагато файлів",
+  "ko": "파일이 너무 많음",
+  "ja": "ファイルが おおすぎる"
+ },
+ "only .zip or <language>.json": {
+  "de": "nur .zip oder <Sprache>.json",
+  "fr": "seulement .zip ou <langue>.json",
+  "es": "solo .zip o <idioma>.json",
+  "it": "solo .zip o <lingua>.json",
+  "ru": "только .zip или <язык>.json",
+  "uk": "лише .zip або <мова>.json",
+  "ko": ".zip 또는 <언어>.json만",
+  "ja": ".zip か <ことば>.json だけ"
+ },
+ "no texts inside": {
+  "de": "keine Texte darin",
+  "fr": "aucun texte dedans",
+  "es": "no contiene textos",
+  "it": "nessun testo dentro",
+  "ru": "внутри нет текстов",
+  "uk": "немає текстів",
+  "ko": "텍스트 없음",
+  "ja": "テキストが はいっていない"
+ },
+ "no such file": {
+  "de": "Datei nicht gefunden",
+  "fr": "fichier introuvable",
+  "es": "archivo no encontrado",
+  "it": "file non trovato",
+  "ru": "файл не найден",
+  "uk": "файл не знайдено",
+  "ko": "파일 없음",
+  "ja": "ファイルが ない"
  }
 }
