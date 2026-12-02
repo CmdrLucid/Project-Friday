@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 58-63
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1022-1033
-- 1. Where we are: lines 1034-1232
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1233-1621
-- 3. How the user works (important): lines 1622-1637
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1638-1662
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1663-1671
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1672-1677
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1678-1726
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1727-1736
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1737-1738
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1739-1741
-- NEXT STEPS, newest first: -348 1234, -347 1235, -346 1236, -345 1237, -344 1238, -343 1239, -342 1240, -341 1241, -340 1242, -339 1243
+- 1. Where we are: lines 1034-1233
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1234-1622
+- 3. How the user works (important): lines 1623-1638
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1639-1663
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1664-1672
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1673-1678
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1679-1727
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1728-1737
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1738-1739
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1740-1742
+- NEXT STEPS, newest first: -348 1235, -347 1236, -346 1237, -345 1238, -344 1239, -343 1240, -342 1241, -341 1242, -340 1243, -339 1244
 - Newest entries:
   - 0a593 line 195: 2026-12-02, fourth session (Deck, Opus 5.5, no agents; Wine + hidden-window tests, NOT played): user: 'verw...
   - 0a592 line 197: 2026-12-02, third session (Deck, Opus 5.5, no agents; hidden-window tests + pixel checks, NOT played): CODE...
@@ -1032,6 +1032,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-02 SESSION END 4 (Opus 5.5, no agents; `dev` a199e63 + this docs commit, main = v1.10.0, no release):** Mod Workshop second review (LK_MODWS v16, LK_MUSICMOD v5) + WINDOWS run under Proton's wine (cross-built exe, Windows Python, folder 'Spiel Jürgen'): Apply / Export / Import / own song work after the UTF-8 manifest + newline fixes (HANDOFF 0a593). Verified only by Wine + hidden-window runs; NOT played, NOT on a real Windows PC. Still open from before: the user's play test of the workshop and the light spots of -343.
 - **2026-12-02 SESSION END 2 (Opus 5.5, no agents; `dev` a69da0e + this docs commit, main = v1.10.0, no release):** USER CONFIRMED BY PLAYING: music goes on while the map is open ('map passt', LK_MAPMUSIC v1, 0a589). Headless / hidden window only, NOT played: 635 round tower real light model in 633 / 634 / 635 (0a586); 630 / 631 got the 22 light ops of 632 (0a587); bushes shade only the legs of a figure (LK_LTBUSHLEGS v1, line max 16) + room 560 stone chimney model + 7 false bush hits removed (0a588). Next: -343.
 - **2026-12-01 SESSION END (Opus 5.5, no agents; `dev` = session end, main = v1.10.0, no release):** on dev and in the normal build: room 489 rock + sea at 0 (GitHub #21, HANDOFF 0a578), LK_RAYCORNER v2 = no 1 px bright strip beside banks (0a579, compared in all 813 reachable rooms), 489 no light edge beside the hut (0a580); stray test folder m1 removed, save files ignored (0a577). CHECKED ONLY on GPU pictures of a hidden window, with surface dumps and calculations; the user approved the steps but has PLAYED none of it. Tried and NOT taken: a wider hut shape + cut pine for a tiny spot at the 489 hut corner (0a581, the user stopped it). NEXT -333.
 - **2026-11-30 SESSION END (Opus 5.5, no agents; `dev` = session end, main = v1.10.0, no release):** light of a new room prepared in the black frames (the user on an early build: light fine, one short crackle, less than before; the later parts NOT played), smooth sound filler, GPU light set up at the start + Windows card request, island map label (GitHub #18), water light: wrong lake levels + leftover cells (183 468 474 524 601..603 and others), dock shape 183, Russian texts by a native speaker, GitHub #28 = colons in translations (LK_LGQCOLON v1) and in our menu texts (LK_UITALK v1), language fixes incl. Japanese, room 465 (one water level + leaning cliff). VERIFIED headless / with GPU pictures (details per entry); the user approved previews and test pictures (dock 183, 465; 489's first preview) but has PLAYED none of it except the one early crackle / light check. 489: only a test program. HANDOFF 0a564..0a576, NEXT -329.

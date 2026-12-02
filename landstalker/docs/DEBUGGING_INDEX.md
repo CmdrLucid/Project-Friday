@@ -297,3 +297,4 @@
 - L2321: Session 2026-12-02: 635 tower, 630 / 631 light data, bushes and legs, 560 chimney, music with the map (HANDOFF 0a586..0a589)
 - L2328: Session 2026-12-02, part 2: variant light data, the Mod Workshop in the game, own songs (HANDOFF 0a590 / 0a591)
 - L2335: Session 2026-12-02, part 3: Mod Workshop code review (HANDOFF 0a592)
+- L2341: Session 2026-12-02, part 4: second workshop review + Windows test under Wine (HANDOFF 0a593)
