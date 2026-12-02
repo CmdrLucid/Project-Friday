@@ -1,25 +1,105 @@
 {
  "_about": "the in-game Mod Workshop's own words (tools/modws/modws.c lk_ws_tr, written into modws.dat by tools/modwsdata.py): English key -> translation per language code; our own text. Every word needs every language before a release (MOD_WORKSHOP_PLAN 3).",
- "Music": {"de": "Musik"},
- "Texts": {"de": "Texte"},
- "Names": {"de": "Namen"},
- "Mods": {"de": "Mods"},
- "Search": {"de": "Suche"},
- "Language": {"de": "Sprache"},
- "Filter": {"de": "Filter"},
- "All": {"de": "Alle"},
- "Changed": {"de": "Geändert"},
- "Not translated": {"de": "Nicht übersetzt"},
- "Refused": {"de": "Abgelehnt"},
- "Original (from your ROM)": {"de": "Original (aus deinem ROM)"},
- "Current": {"de": "Aktuell"},
- "Your text": {"de": "Dein Text"},
- "texts changed": {"de": "Texte geändert"},
- "problems": {"de": "Probleme"},
- "Refused by the last build: the translation stays": {"de": "Beim letzten Bauen abgelehnt: die Übersetzung bleibt"},
- "No data (modws.dat missing)": {"de": "Keine Daten (modws.dat fehlt)"},
- "No texts for this filter": {"de": "Keine Texte für diesen Filter"},
- "Back": {"de": "Zurück"},
- "Editing comes next": {"de": "Bearbeiten kommt als Nächstes"},
- "This page comes in a later step.": {"de": "Diese Seite kommt in einem späteren Schritt."}
+ "Music": {
+  "de": "Musik"
+ },
+ "Texts": {
+  "de": "Texte"
+ },
+ "Names": {
+  "de": "Namen"
+ },
+ "Mods": {
+  "de": "Mods"
+ },
+ "Search": {
+  "de": "Suche"
+ },
+ "Language": {
+  "de": "Sprache"
+ },
+ "Filter": {
+  "de": "Filter"
+ },
+ "All": {
+  "de": "Alle"
+ },
+ "Changed": {
+  "de": "Geändert"
+ },
+ "Not translated": {
+  "de": "Nicht übersetzt"
+ },
+ "Refused": {
+  "de": "Abgelehnt"
+ },
+ "Original (from your ROM)": {
+  "de": "Original (aus deinem ROM)"
+ },
+ "Current": {
+  "de": "Aktuell"
+ },
+ "Your text": {
+  "de": "Dein Text"
+ },
+ "texts changed": {
+  "de": "Texte geändert"
+ },
+ "problems": {
+  "de": "Probleme"
+ },
+ "Refused by the last build: the translation stays": {
+  "de": "Beim letzten Bauen abgelehnt: die Übersetzung bleibt"
+ },
+ "No data (modws.dat missing)": {
+  "de": "Keine Daten (modws.dat fehlt)"
+ },
+ "No texts for this filter": {
+  "de": "Keine Texte für diesen Filter"
+ },
+ "Back": {
+  "de": "Zurück"
+ },
+ "This page comes in a later step.": {
+  "de": "Diese Seite kommt in einem späteren Schritt."
+ },
+ "Edit": {
+  "de": "Bearbeiten"
+ },
+ "Reset": {
+  "de": "Zurücksetzen"
+ },
+ "Done": {
+  "de": "Fertig"
+ },
+ "New line": {
+  "de": "Neue Zeile"
+ },
+ "Cancel": {
+  "de": "Abbrechen"
+ },
+ "Undo": {
+  "de": "Rückgängig"
+ },
+ "Active after the next start": {
+  "de": "Gilt nach dem nächsten Start"
+ },
+ "Saved. Active after the next start.": {
+  "de": "Gespeichert. Gilt nach dem nächsten Start."
+ },
+ "Could not save!": {
+  "de": "Konnte nicht speichern!"
+ },
+ "No line breaks here.": {
+  "de": "Hier gibt es keine Zeilenumbrüche."
+ },
+ "The codes in brackets must stay as in the original.": {
+  "de": "Die Codes in Klammern müssen wie im Original bleiben."
+ },
+ "A name takes no codes.": {
+  "de": "Ein Name hat keine Codes."
+ },
+ "This code stays (it is needed in the game).": {
+  "de": "Dieser Code bleibt (das Spiel braucht ihn)."
+ }
 }

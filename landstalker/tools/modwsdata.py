@@ -6,6 +6,7 @@ the original English decoded from the player's OWN ROM), written where the built
 never in git, never in a mod.  Rewritten only when an input changed (stamp in line 1).  tools/modlayer.py sync calls it at every start.
 Format (UTF-8 lines, fields split by TAB; inside a field \\n = new line, \\t = tab, \\\\ = backslash):
     PFWS1 <stamp>
+    P <mods folder>                                   where the game saves the player's texts (<mods>/lang/<code>.json)
     U <lang code> <English UI word> <translation>     the workshop's own words (tools/modws/ui.json)
     E <key> <English>                                 originals of strings / names / item_dialog (the ROM)
     F <hint id> <English>   M <area key> <English>   C <name key> <English>     originals of Friday hints, map areas, character names
@@ -29,14 +30,14 @@ def ui_words():
 
 def write(rom, src, outdir, mods):
     import modpage
-    stamp = modpage.inputs(src, mods, rom) + "|ui:%d" % int(os.path.getmtime(os.path.join(HERE, "modws", "ui.json")) if os.path.isfile(os.path.join(HERE, "modws", "ui.json")) else 0)
+    stamp = modpage.inputs(src, mods, rom) + "|me:%d" % int(os.path.getmtime(os.path.abspath(__file__))) + "|ui:%d" % int(os.path.getmtime(os.path.join(HERE, "modws", "ui.json")) if os.path.isfile(os.path.join(HERE, "modws", "ui.json")) else 0)
     out = os.path.join(outdir, "modws.dat")
     try:
         with open(out, encoding="utf-8") as f:
             if f.readline().rstrip("\n") == "PFWS1 " + esc(stamp): return 0
     except OSError: pass
     d = modpage.build(rom, src, mods)
-    L = ["PFWS1 " + esc(stamp)]
+    L = ["PFWS1 " + esc(stamp), "P\t" + esc(os.path.abspath(mods))]   # P = the mods folder (the game saves <mods>/lang/<code>.json there)
     for k, tr in sorted(ui_words().items()):
         if k.startswith("_"): continue
         for code, t in sorted(tr.items()): L.append("U\t%s\t%s\t%s" % (esc(code), esc(k), esc(t)))
