@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-733
-  - 444 entries, newest at the END; the last 12: 721 (2026-12-01) A protected area around something...; 722 (2026-12-01) A rule that only works outdoors ne...; 723 ROOM VARIANTS SHARE MAP + PICTURE BUT NOT LIGHT...; 724 (2026-12-02) A ROUND shadow where nothing round...; 725 (2026-12-02) SDL2 on SteamOS is sdl2-compat: a...; 726 (2026-12-02) The game PUSHES dialogue lines up...; 727 (2026-12-02) Japanese voiced kana (ド, が) are ba...; 728 (2026-12-02) windows.h does not belong into pla...; 729 (2026-12-02) A test copy of modws.dat must poin...; 730 (2026-12-02) The workshop font Galmuri 11 has 1...; 731 (2026-12-02) A background thread that reads a t...; 732 (2026-12-02) Windows rename() never replaces an...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-737
+  - 448 entries, newest at the END; the last 12: 725 (2026-12-02) SDL2 on SteamOS is sdl2-compat: a...; 726 (2026-12-02) The game PUSHES dialogue lines up...; 727 (2026-12-02) Japanese voiced kana (ド, が) are ba...; 728 (2026-12-02) windows.h does not belong into pla...; 729 (2026-12-02) A test copy of modws.dat must poin...; 730 (2026-12-02) The workshop font Galmuri 11 has 1...; 731 (2026-12-02) A background thread that reads a t...; 732 (2026-12-02) Windows rename() never replaces an...; 733 (2026-12-02) Windows narrow file APIs (fopen, o...; 734 (2026-12-02) Python on Windows writes '\r\n' in...; 735 (2026-12-02) A hidden test window has no focus:...; 736 (2026-12-02) zig 0.16 zig cc x.rc fails with 'F...
 
 <!-- /TOC -->
 
@@ -730,3 +730,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-02) The workshop font Galmuri 11 has 11 px capitals (cell rows 3..13) and descenders to row 15: lay out boxes / selection bars from the measured ink (python over lang/ws_galmuri11.dat), never from the game font's 8 px; check with a pixel dump of the shot.
 - (2026-12-02) A background thread that reads a table the UI can change must remember WHAT it worked on (copy the path) and assign the result by that, and re-run if the table changed meanwhile (musicmod loudness race, LK_MUSICMOD v4).
 - (2026-12-02) Windows rename() never replaces an existing file: use lk_file_replace (core/lk_spawn.c, MoveFileExW) for every 'temporary file -> real file'.
+- (2026-12-02) Windows narrow file APIs (fopen, opendir, _mkdir, rename) are NOT UTF-8 unless the exe has the activeCodePage UTF-8 manifest (tools/zigbuild.py win_manifest); every path from SDL_GetBasePath / Python is UTF-8. Test with a folder that has an umlaut.
+- (2026-12-02) Python on Windows writes '\r\n' in text mode: a data file the C side reads in binary ('rb') must be written with newline='\n', and the C reader should strip '\r' anyway.
+- (2026-12-02) A hidden test window has no focus: the game pauses (focus pause) and looks hung. Always LANDSTALKER_NOFOCUSPAUSE=1 with LANDSTALKER_HIDDEN=1 (Linux and Wine).
+- (2026-12-02) zig 0.16 `zig cc x.rc` fails with 'FileNotFound' when the .rc is not in the working folder: run that command in the .rc's folder with absolute paths for the rest.

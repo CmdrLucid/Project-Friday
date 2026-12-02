@@ -99,7 +99,9 @@ def main():
                     if ob.get(k) != v: ob[k] = v; took += 1
             modlayer.save_lang_mod(code, own)
         dn = os.path.join(mods, "import", "imported"); os.makedirs(dn, exist_ok=True)
-        shutil.move(p, os.path.join(dn, f))
+        dst, n = os.path.join(dn, f), 2   # a file of the same name imported before (an updated de.json): keep both (Windows refused the move after the texts were already saved = 'Import failed' although it was done; review 2026-12-02)
+        while os.path.exists(dst): b, e = os.path.splitext(f); dst = os.path.join(dn, "%s (%d)%s" % (b, n, e)); n += 1
+        shutil.move(p, dst)
         print("I\t%s\t%d\t%d" % (",".join(sorted(m)), took, kept))
         if len(a) == 7:
             import modwsdata

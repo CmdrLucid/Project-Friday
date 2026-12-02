@@ -3,6 +3,9 @@
 the options menu / mock-ups v1 (user 2026-12-02).  v15 (code review 2026-12-02): Apply and saving replace files through lk_file_replace (Windows rename() refused an existing file);
 export result read from 'modexport-file:' (Windows paths); the music folder is looked into at every opening / Music page visit; a click on the volume bar sets it;
 no tab change while the import question is open; 'Not applied yet' stays for a text saved during a running Apply; the code list of the codes check is bounded; the Music page redraws when a loudness measurement ends.
+v16 (second review 2026-12-02): no editing / Reset while an import runs (it rewrites the file and reloads every row: the text could land in another row);
+{=name} in the list and the game preview = the name in the shown language (the preview measured '(wally)': wrong line breaks); a stray brace from a paste no longer
+makes Backspace / the cursor jump over text; main character names trimmed; an Apply never takes a stale .modded / .bin of an earlier failed run; the English original cached per row (search).
 Layout (user photo 2026-12-02): Galmuri's capitals are 11 px + 2 px descenders: selection bars 2 px above and below the capitals (drawn before the rows' letters), song / search / name fields 17..18 px high (letters sat on the edge).
 v14: the text box preview is one list of the game's lines around the cursor (a thin line every 3 lines = where the game pushes the text up; 'Lines a-b / n').
 v13: the field being typed wraps by words, keeps the cursor line in view, mouse click / Up / Down move the cursor.
@@ -28,7 +31,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v15"
+VER = "LK_MODWS v16"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -179,7 +182,8 @@ else:
     a = "static void lk_map_draw(int ow, int oh);   /* LK_ROOMMAP v13 */\n"
     s = rep(s, a, a + "static void lk_ws_draw(int ow, int oh); static void lk_ws_shot(long frame);   /* " + VER + " */\n", "map draw decl")
     a = "    if (lk_rm_req) { lk_rm_req = 0; if (!lk_map_modal()) return false; }   /* LK_ROOMMAP v13: the map button was pressed */\n"
-    s = rep(s, a, a + "    if (lk_ws_req) { lk_ws_req = 0; if (!lk_ws_modal()) return false; }   /* " + VER + ": F8 with LANDSTALKER_WSTEST=1 */\n", "map req")
+    s = rep(s, a, a + "    { static long wo = -2; if (wo == -2) { const char *e = getenv(\"LANDSTALKER_WSOPEN\"); wo = e && *e ? atol(e) : -1; } if (wo >= 0 && s_frame_no >= wo) { wo = -1; lk_ws_req = 1; } }   /* test aid: opens the Mod Workshop at frame N (Windows / Wine job tests) */\n"
+                       "    if (lk_ws_req) { lk_ws_req = 0; if (!lk_ws_modal()) return false; }   /* " + VER + ": F8 with LANDSTALKER_WSTEST=1 */\n", "map req")
     a = "        if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F6) platform_display_cycle_dither();\n"
     s = rep(s, a, a + "        if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F8 && !ev.key.repeat && lk_ws_test()) lk_ws_req = 1;   /* " + VER + " */\n", "F6 key")
     a = "static volatile int lk_rm_req;   /* LK_ROOMMAP v13 (defined with the map code below) */\n"

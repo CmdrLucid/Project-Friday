@@ -18,7 +18,7 @@ static int lk_ws_sc = 2, lk_ws_LW = 640, lk_ws_LH = 400;
 #define WS_RED  0xFFF06860u
 
 /* ---------- data (modws.dat) ---------- */
-typedef struct { const char *blk, *key, *cur, *mod; short lang; unsigned char refused; } lk_ws_row_t;
+typedef struct { const char *blk, *key, *cur, *mod, *orig; short lang; unsigned char refused; } lk_ws_row_t;   /* orig: the English original, looked up once (lk_ws_orig) */
 typedef struct { const char *code, *name; int r0, r1; } lk_ws_lang_t;
 typedef struct { char t; const char *a, *b, *c; } lk_ws_kv_t;   /* U / E / F / M / C lines */
 static char *lk_ws_dbuf; static lk_ws_row_t *lk_ws_rows; static int lk_ws_nrows; static lk_ws_lang_t lk_ws_langs[24]; static int lk_ws_nlang;
@@ -51,6 +51,7 @@ static void lk_ws_load_data(void) {
     char *l = lk_ws_dbuf;
     while (l && *l) {
         char *nx = strchr(l, '\n'); if (nx) *nx++ = 0;
+        { size_t L = strlen(l); if (L && l[L - 1] == '\r') l[L - 1] = 0; }   /* a file written with Windows line ends: the '\r' made every last field wrong (mods folder = 'Could not save!', every row an own text) */
         char *f[6]; int nf = lk_ws_split(l, f, 6); char t = f[0][0];
         if (f[0][1] == 0) {
             if (t == 'P' && nf >= 2) lk_ws_modsdir = f[1];
@@ -71,7 +72,9 @@ static const char *lk_ws_tr(const char *en) {   /* the workshop's own words in t
     for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == 'U' && !strcmp(lk_ws_kv[i].a, c) && !strcmp(lk_ws_kv[i].b, en)) return lk_ws_kv[i].c;
     return en;
 }
-static const char *lk_ws_orig(const lk_ws_row_t *r) {   /* the English original of a row ("" unknown) */
+static const char *lk_ws_orig_find(const lk_ws_row_t *r);
+static const char *lk_ws_orig(const lk_ws_row_t *r) { if (!r->orig) ((lk_ws_row_t *)r)->orig = lk_ws_orig_find(r); return r->orig; }   /* cached: the search asks it for every row at every typed letter (was a scan of all lines each time) */
+static const char *lk_ws_orig_find(const lk_ws_row_t *r) {   /* the English original of a row ("" unknown) */
     char t = !strcmp(r->blk, "friday") ? 'F' : !strcmp(r->blk, "map_areas") ? 'M' : !strcmp(r->blk, "charnames") ? 'C' : !strcmp(r->blk, "ui_text") ? 0 : 'E';
     if (!t) return r->key;
     for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == t && !strcmp(lk_ws_kv[i].a, r->key)) return lk_ws_kv[i].b;
@@ -173,8 +176,9 @@ static int lk_ws_is_layout(const char *k, int n) {
     for (int i = 0; i < 9; i++) if ((int)strlen(L[i]) == n && !strncmp(L[i], k, (size_t)n)) return 1;
     return 0;
 }
-static int lk_ws_tok_end(const char *s, int i) { if (s[i] != '{') return -1; const char *e = strchr(s + i, '}'); return e ? (int)(e - s) + 1 : -1; }   /* end of a code starting at i */
-static int lk_ws_tok_start(const char *s, int i) { if (i <= 0 || s[i - 1] != '}') return -1; int j = i - 1; while (j > 0 && s[j] != '{') j--; return s[j] == '{' ? j : -1; }   /* start of a code ending at i */
+static int lk_ws_tok_end(const char *s, int i) { if (s[i] != '{') return -1; int j = i + 1; while (s[j] && s[j] != '}' && s[j] != '{' && s[j] != '\n') j++; return s[j] == '}' ? j + 1 : -1; }   /* end of a code starting at i */
+static int lk_ws_tok_start(const char *s, int i) { if (i <= 0 || s[i - 1] != '}') return -1; int j = i - 2; while (j >= 0 && s[j] != '{' && s[j] != '}' && s[j] != '\n') j--; return j >= 0 && s[j] == '{' ? j : -1; }   /* start of a code ending at i */
+/* (only a real {Name} counts: a stray brace from a paste spanned up to the next code, which made Backspace refuse and the cursor jump over plain text; review 2026-12-02) */
 static int lk_ws_protected(const char *s, int a, int b) { return !lk_ws_is_layout(s + a + 1, b - a - 2); }
 static void lk_ws_codes(const char *t, char *out, int n) {   /* the protected codes of a text, sorted, as one string (for the comparison) */
     char list[64][40]; int k = 0; out[0] = 0;
@@ -189,8 +193,13 @@ static void lk_ws_replace_all(char *buf, int cap, const char *a, const char *b) 
     tmp[o] = 0; snprintf(buf, (size_t)cap, "%s", tmp);
 }
 static const char *lk_ws_nl_code(const lk_ws_row_t *r) { return !strcmp(r->blk, "friday") || (!strcmp(r->blk, "strings") && !strcmp(lk_ws_langs[r->lang].code, "ja")) ? "|" : !strcmp(r->blk, "strings") ? "{SoftNewLine}" : NULL; }   /* Japanese: '|' line, '#' page (tools/jplang.py) */   /* what a typed line break becomes in the file */
+static int lk_ws_jobkind, lk_ws_applying;
+static int lk_ws_import_busy(void) {   /* an import runs: it rewrites <mods>/lang/<code>.json and reloads every row when done; an edit now could land in another row or overwrite the import (review 2026-12-02) */
+    if (!(lk_ws_applying && lk_ws_jobkind == 4)) return 0;
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Working ...")); lk_ws_msgcol = WS_GOLD; return 1;
+}
 static void lk_ws_edit_begin(void) {
-    lk_ws_row_t *r = lk_ws_selrow(); if (!r) return;
+    lk_ws_row_t *r = lk_ws_selrow(); if (!r || lk_ws_import_busy()) return;
     snprintf(lk_ws_ebuf, sizeof lk_ws_ebuf, "%s", *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r));
     if (lk_ws_nl_code(r)) lk_ws_replace_all(lk_ws_ebuf, sizeof lk_ws_ebuf, lk_ws_nl_code(r), "\n");   /* line breaks are typed as Enter-lines */
     snprintf(lk_ws_eorig, sizeof lk_ws_eorig, "%s", lk_ws_ebuf);
@@ -208,6 +217,7 @@ static int lk_ws_edit_end(int keep) {   /* 0 = stays open (a check failed, the m
         }
         else if (!strcmp(r->blk, "strings")) { lk_ws_codes(lk_ws_orig(r), a, sizeof a); lk_ws_codes(out, b, sizeof b);
             if (strcmp(a, b)) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("The codes in brackets must stay as in the original.")); lk_ws_msgcol = WS_RED; return 0; } }
+        if (!strcmp(r->blk, "charnames")) { char *a0 = out; while (*a0 == ' ') a0++; memmove(out, a0, strlen(a0) + 1); for (int L = (int)strlen(out); L > 0 && out[L - 1] == ' '; L--) out[L - 1] = 0; }   /* no spaces at the ends of a main character's name (langbuild refused them only at the next Apply) */
         if (!strcmp(r->blk, "charnames") && (strchr(out, '{') || strchr(out, '|'))) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("A name takes no codes.")); lk_ws_msgcol = WS_RED; return 0; }
         SDL_StopTextInput(); lk_ws_editing = 0;
         lk_ws_set_mod(r, !strcmp(out, r->cur) ? "" : out);   /* the same as the current translation = no own text */
@@ -275,7 +285,7 @@ static void lk_ws_mkdir(const char *p) {
 }
 typedef struct { char name[200], info[200]; int ok, nnew, ndiff, neq; } lk_ws_imp_t;   /* the files in <mods>/import (tools/modimport.py list) */
 static lk_ws_imp_t lk_ws_imp[20]; static int lk_ws_nimp = -1, lk_ws_isel, lk_ws_ask, lk_ws_ihow; static char lk_ws_ifile[200];
-static SDL_atomic_t lk_ws_apdone; static int lk_ws_jobkind; static char lk_ws_exresult[1100]; static int lk_ws_applying, lk_ws_aplang, lk_ws_apstatus; static Uint32 lk_ws_apt0; static volatile intptr_t lk_ws_appid; static char lk_ws_aptmp[1100];
+static SDL_atomic_t lk_ws_apdone; static char lk_ws_exresult[1100]; static int lk_ws_aplang, lk_ws_apstatus; static Uint32 lk_ws_apt0; static volatile intptr_t lk_ws_appid; static char lk_ws_aptmp[1100];
 static int SDLCALL lk_ws_apply_thread(void *u) {
     (void)u; lk_ws_apstatus = -1;
     char lb[1100], log[1200]; snprintf(lb, sizeof lb, "%s/langbuild.py", lk_ws_tools); snprintf(log, sizeof log, "%s/log.txt", lk_ws_aptmp);
@@ -296,6 +306,8 @@ static void lk_ws_apply_start(void) {
     if (lk_ws_applying || lk_ws_editing || !lk_ws_nlang) return;
     if (!*lk_ws_py || !*lk_ws_out) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Active after the next start.")); lk_ws_msgcol = WS_GOLD; return; }
     snprintf(lk_ws_aptmp, sizeof lk_ws_aptmp, "%s/.workshop-apply", lk_ws_out); lk_ws_mkdir(lk_ws_aptmp);
+    { static const char *const ext[3] = { ".bin", ".jpn.bin", ".modded" }; char a[1300];   /* results of an earlier, failed run must not be taken for this one (a stale .modded) */
+      for (int e = 0; e < 3; e++) { snprintf(a, sizeof a, "%s/%s%s", lk_ws_aptmp, lk_ws_langs[lk_ws_lang].code, ext[e]); remove(a); } }
     lk_ws_jobkind = 1; lk_ws_aplang = lk_ws_lang; lk_ws_apgen = lk_ws_gen[lk_ws_lang]; lk_ws_applying = 1; SDL_AtomicSet(&lk_ws_apdone, 0); lk_ws_apt0 = SDL_GetTicks();
     snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Applying ...")); lk_ws_msgcol = WS_GOLD;
     SDL_Thread *th = SDL_CreateThread(lk_ws_apply_thread, "modws-apply", NULL); if (th) SDL_DetachThread(th); else { lk_ws_applying = 0; snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Could not apply.")); lk_ws_msgcol = WS_RED; }
@@ -477,13 +489,19 @@ static void ws_sel(int x0, int y0, int x1, int y1) {   /* selected row: lighter 
     ws_rect(x0, y0, 7, 1, WS_GOLD); ws_rect(x0, y0, 1, 4, WS_GOLD); ws_rect(x1 - 6, y0, 7, 1, WS_GOLD); ws_rect(x1, y0, 1, 4, WS_GOLD);
     ws_rect(x0, y1, 7, 1, WS_GOLD); ws_rect(x0, y1 - 3, 1, 4, WS_GOLD); ws_rect(x1 - 6, y1, 7, 1, WS_GOLD); ws_rect(x1, y1 - 3, 1, 4, WS_GOLD);
 }
+static const char *lk_ws_namecode(const char *key) {   /* {=key} in a text = that character's name as the game prints it in the shown language (own > current > English), NULL unknown */
+    if (lk_ws_lang >= 0 && lk_ws_lang < lk_ws_nlang) { const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_lang];
+        for (int i = g->r0; i < g->r1; i++) { const lk_ws_row_t *r = &lk_ws_rows[i]; if (!strcmp(r->blk, "charnames") && !strcmp(r->key, key)) return *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r); } }
+    for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == 'C' && !strcmp(lk_ws_kv[i].a, key)) return lk_ws_kv[i].b;
+    return NULL;
+}
 static void ws_clean(const char *s, char *d, int n) {   /* a text for the list: layout codes out, {Item} -> (Item), line breaks -> space */
     int o = 0;
     while (*s && o < n - 8) {
         if (*s == '{') { const char *e = strchr(s, '}'); if (!e) break; int L = (int)(e - s - 1); char k[40]; snprintf(k, sizeof k, "%.*s", L < 39 ? L : 39, s + 1); s = e + 1;
             if (!strcmp(k, "SoftNewLine") || !strcmp(k, "NewLine") || !strcmp(k, "BreakSpace")) { if (o && d[o - 1] != ' ') d[o++] = ' '; continue; }
             if (!strncmp(k, "Wait", 4) || !strncmp(k, "Continue", 8) || !strcmp(k, "Speaker") || !strncmp(k, "Ctl", 3) || !strncmp(k, "Pause", 5) || !strcmp(k, "BreakPoint") || !strcmp(k, "Hyphen")) continue;
-            if (k[0] == '=') { int L2 = (int)strlen(k + 1); if (o + L2 < n - 8) { memcpy(d + o, k + 1, (size_t)L2); if (d[o] >= 'a' && d[o] <= 'z') d[o] -= 32; o += L2; } continue; }
+            if (k[0] == '=') { const char *nm = lk_ws_namecode(k + 1); int L2 = (int)strlen(nm ? nm : k + 1); if (o + L2 < n - 8) { memcpy(d + o, nm ? nm : k + 1, (size_t)L2); if (!nm && d[o] >= 'a' && d[o] <= 'z') d[o] -= 32; o += L2; } continue; }   /* the name itself */
             int L2 = (int)strlen(k); if (o + L2 + 2 < n - 8) { d[o++] = '('; memcpy(d + o, k, (size_t)L2); o += L2; d[o++] = ')'; } continue; }
         if (*s == '\n' || *s == '|' || *s == '#') { if (o && d[o - 1] != ' ') d[o++] = ' '; s++; continue; }   /* (Japanese lines / pages, Friday's lines) */
         d[o++] = *s++;
@@ -545,7 +563,8 @@ static int ws_preview(int x, int y, int w, const char *t0, int maxh, int focus) 
         if (*p == '{') { const char *e = strchr(p, '}'); if (!e) break; int L = (int)(e - p - 1); char k[40]; snprintf(k, sizeof k, "%.*s", L < 39 ? L : 39, p + 1); p = e + 1;
             if (!strcmp(k, "SoftNewLine") || !strcmp(k, "NewLine") || !strcmp(k, "ContinuePrompt") || !strcmp(k, "NewLinePrompt")) { WS_NEWLINE(p - t0); continue; }
             if (!strncmp(k, "Wait", 4) || !strcmp(k, "Speaker") || !strncmp(k, "Ctl", 3) || !strncmp(k, "Pause", 5) || !strcmp(k, "BreakPoint") || !strcmp(k, "Hyphen")) continue;
-            char lb[48]; snprintf(lb, sizeof lb, "(%s)", k[0] == '=' ? k + 1 : k); int ww = 0; for (const char *q = lb; *q; q++) ww += lk_ws_gw((uint8_t)*q);
+            char lb[48]; const char *nm = k[0] == '=' ? lk_ws_namecode(k + 1) : NULL; snprintf(lb, sizeof lb, nm ? "%s" : "(%s)", nm ? nm : k[0] == '=' ? k + 1 : k);   /* {=name}: the name as the game prints it (was '(wally)': wrong width = wrong line breaks; review 2026-12-02) */
+            int ww = 0; for (const char *q = lb; *q; ) ww += lk_ws_gw(lk_ws_utf8(&q));
             if (lx > indent && lx + ww > XMAX) WS_NEWLINE(at);
             WS_ADD(lb, strlen(lb)); lx += ww; continue; }
         if (*p == '\n' || *p == '|' || *p == '#') { p++; WS_NEWLINE(p - t0); continue; }   /* (a typed line break; Japanese / Friday lines and pages) */
@@ -821,7 +840,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_F8) return -1;
     if (WSB(START) || kdown == SDL_SCANCODE_F5 || (kdown == SDL_SCANCODE_S && (SDL_GetModState() & KMOD_CTRL))) { lk_ws_apply_start(); return 1; }   /* Apply: START / F5 / Ctrl+S */
     if (LK_WS_LIST() && (WSB(A) || kdown == SDL_SCANCODE_RETURN)) { lk_ws_edit_begin(); return 1; }
-    if (LK_WS_LIST() && (WSB(Y) || kdown == SDL_SCANCODE_DELETE)) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }   /* own text off: the translation again */
+    if (LK_WS_LIST() && (WSB(Y) || kdown == SDL_SCANCODE_DELETE)) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod && !lk_ws_import_busy()) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }   /* own text off: the translation again */
     if (lk_ws_ask) { /* the import question first (A / X / B) */ } else if (WSB(RIGHTSHOULDER) || kdown == SDL_SCANCODE_PAGEDOWN || kdown == SDL_SCANCODE_TAB) { lk_ws_set_tab(lk_ws_tab + 1); rd = 1; if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; }   /* the Mods page lists the import folder again */
     else if (WSB(LEFTSHOULDER) || kdown == SDL_SCANCODE_PAGEUP) { lk_ws_set_tab(lk_ws_tab + 3); rd = 1; if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; }
     if (lk_ws_tab == 3) {   /* Mods page: A = import the selected file (asks before own texts change), X = export the own texts */
@@ -875,7 +894,7 @@ static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the foote
     if (lk_ws_tab == 0) { if (!strcmp(k, "A")) lk_ws_music_change(1, 0, 0); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else if (!strcmp(k, "X")) lk_ws_music_preview(); else return 0; return 1; }
     if (!LK_WS_LIST()) return 0;
     if (!strcmp(k, "A")) { lk_ws_edit_begin(); return 1; }
-    if (!strcmp(k, "Y")) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }
+    if (!strcmp(k, "Y")) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod && !lk_ws_import_busy()) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }
     if (!strcmp(k, "X")) { lk_ws_filter = (lk_ws_filter + 1) & 3; lk_ws_sel = lk_ws_top = 0; return 1; }
     if (!strcmp(k, "SELECT")) { if (lk_ws_nlang) { lk_ws_lang = (lk_ws_lang + 1) % lk_ws_nlang; lk_ws_sel = lk_ws_top = 0; } return 1; }
     if (!strcmp(k, "R3")) { lk_ws_search_on(1); return 1; }

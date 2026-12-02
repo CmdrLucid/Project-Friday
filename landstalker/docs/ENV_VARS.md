@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (540)
+## Environment variables (541)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -158,7 +158,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_HD_SCALE` (tools/patch_own.py) - HD On: the HD picture is always built (2 x 2 without a pack), but presented only when it shows something: a pack, the scale switch or the depth blur (lk_hd_active) [docs: INDEX, MODERN_IDEAS]
 - `LANDSTALKER_HD_SHOT` (tools/patch_hd.py, tools/patch_room3d.py) - LK_HD v1: the HD picture [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_HD_TIME` (tools/patch_hd.py) - (no comment at the read) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_HIDDEN` **(test aid)** (tools/patch_gpulight.py) - %s test aid [docs: DEBUGGING, INDEX, LESSONS]
+- `LANDSTALKER_HIDDEN` **(test aid)** (tools/patch_gpulight.py) - %s test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_HUD` (tools/patch_modernhud.py) - env LANDSTALKER_HUD=0|1; the old experiment env LANDSTALKER_NOHUD=1 means Modern too). Only with the own renderer: in map frames it draws the room in lines 0..23 [docs: DEBUGGING, HUD_IDEAS]
 - `LANDSTALKER_ICON_DUMP` **(test aid)** (tools/patch_modernhud.py) - test aid: the icons in the cache file format [docs: HUD_IDEAS]
 - `LANDSTALKER_IMAP_AT` (tools/patch_warp.py) - static long lk_imap_at = -1; /* LANDSTALKER_IMAP_AT=frame: the inn's island map (HandleMap $0250B2: DisplayIslandMap mode 3 via $038610, then LoadRoom $000494 + InitVDPAndFadeIn $0003E0; it waits for a button press) = test of the place name label (GitHub #18, LK_LGWNAME v3) */ [docs: DEBUGGING, HANDOFF, INDEX]
@@ -309,7 +309,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_NATIVEPACE_CAP` (tools/patch_nativepace.py) - without the wait bit, room loads): at most LANDSTALKER_NATIVEPACE_CAP lines (default 262 = one frame) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
 - `LANDSTALKER_NATIVEPACE_STAT` (tools/patch_nativepace.py) - are held per frame, then the VBlank comes anyway. LANDSTALKER_NATIVEPACE_STAT=1 prints held frames / lines per second to stderr. [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_NB_CHECK` (tools/patch_own.py) - static void lk_nb_check(int room) { /* LANDSTALKER_NB_CHECK=1: the room built from the ROM equals what the own renderer builds from the game's RAM (same layer images, tile graphics) */ [docs: INDEX, LESSONS]
-- `LANDSTALKER_NOFOCUSPAUSE` **(test aid)** (tools/patch_focuspause.py) - LANDSTALKER_NOFOCUSPAUSE=1 switches it off (test aid / background play). Idempotent. usage: patch_focuspause.py path/to/genrecomp [docs: DEBUGGING, INDEX, LESSONS]
+- `LANDSTALKER_NOFOCUSPAUSE` **(test aid)** (tools/patch_focuspause.py) - LANDSTALKER_NOFOCUSPAUSE=1 switches it off (test aid / background play). Idempotent. usage: patch_focuspause.py path/to/genrecomp [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_NOHUD` (tools/patch_modernhud.py, tools/patch_own.py) - env LANDSTALKER_HUD=0|1; the old experiment env LANDSTALKER_NOHUD=1 means Modern too). Only with the own renderer: in map frames it draws the room in lines 0..23 [docs: DEBUGGING, HANDOFF, HUD_IDEAS, INDEX]
 - `LANDSTALKER_NOINTERP` (tools/patch_interp.py) - LANDSTALKER_NOINTERP=1 still forces it off. [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_NONAMES` (tools/patch_symnames.py) - LANDSTALKER_NONAMES=1 turns the names off at run time. Names are guesses of the disassembly authors / of this project: see docs/INDEX.md 'Symbol rule' for the confidence tiers. [docs: HANDOFF, INDEX]
@@ -533,6 +533,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSCLICKS` **(test aid)** (tools/patch_modws.py) - test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move; clicks -2 = key, x = scancode) [docs: DEBUGGING, HANDOFF, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSDATA` **(test aid)** (tools/modws/modws.c) - test aid: path of modws.dat (default <exe dir>/lang/modws.dat, then <exe dir>/../build/lang/modws.dat) [docs: DEBUGGING, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSFONTDIR` **(test aid)** (tools/patch_modws.py) - test aid: folder of the ws_*.dat font table (default <exe dir>/lang, then <exe dir>/../lang) [docs: MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_WSOPEN` **(test aid)** (tools/patch_modws.py) - test aid: opens the Mod Workshop at frame N (Windows / Wine job tests) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_WSPREVIEW_SPEAKER` **(test aid)** (tools/modws/modws.c) - test aid: the speaker's name in the preview [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSSHOT` **(test aid)** (tools/patch_modws.py) - test aid: frames at which the Mod Workshop is written as wsshot_FRAME.png
 - `LANDSTALKER_WSSHOT_EDIT` (tools/patch_modws.py) - text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) */

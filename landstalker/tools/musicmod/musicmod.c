@@ -88,8 +88,9 @@ void lk_musmod_cmd(unsigned v) {   /* every sound command the 68K writes to the 
         else if (lk_mm_open && lk_mm_fade > 0) { lk_mm_close(); if (lk_mm_dbg) printf("musicmod: $%02X while fading out: the song ends\n", v); }   /* the game faded it out: it is over, as the original */
         else if (lk_mm_open && !lk_mm_paused) { lk_mm_paused = 1; if (lk_mm_dbg) printf("musicmod: $%02X (no own song) pauses the song\n", v); }   /* a fanfare / another room: the original plays */
     }
-    else if (v == 0xFD && lk_mm_open) { if (lk_mm_paused) lk_mm_close(); else { lk_mm_fadelen = lk_mm_fade = 44100 * 2; if (lk_mm_dbg) printf("musicmod: fade out\n"); } }   /* SND_FadeOut */
-    else if (v == 0xFE && lk_mm_open) { lk_mm_close(); if (lk_mm_dbg) printf("musicmod: stop\n"); }   /* SND_Stop */
+    else if (v == 0xFD) { lk_mm_last = -1; if (lk_mm_open) { if (lk_mm_paused) lk_mm_close(); else { lk_mm_fadelen = lk_mm_fade = 44100 * 2; if (lk_mm_dbg) printf("musicmod: fade out\n"); } } }   /* SND_FadeOut */
+    else if (v == 0xFE) { lk_mm_last = -1; if (lk_mm_open) { lk_mm_close(); if (lk_mm_dbg) printf("musicmod: stop\n"); } }   /* SND_Stop */
+    /* (fade / stop: no piece plays afterwards, so a song chosen in the workshop for the last piece must not start in the silence; review 2026-12-02) */
 }
 void lk_musmod_reset(void) { lk_mm_close(); }   /* a quick load: the song is not in the save state (the next music command starts it again) */
 static int lk_mm_next(float *l, float *r) {   /* the next source frame (loops at the loop end / the end of the file) */
@@ -171,7 +172,8 @@ static int SDLCALL lk_mm_measure_thread(void *u) {
             lk_mm_src_close(&d);
             if (!cnt) continue;
             found = (float)sqrt(sum / (double)cnt); if (found < 1) found = 1;
-            FILE *c = fopen(cp, "a"); if (c) { fprintf(c, "%lld\t%lld\t%.1f\t%s\n", (long long)st.st_size, (long long)st.st_mtime, found, mp); fclose(c); }
+            FILE *c = fopen(cp, "a"); if (c && !fseek(c, 0, SEEK_END) && ftell(c) > (256L << 10)) { fclose(c); c = fopen(cp, "w"); }   /* a cache: at most 256 KB, then it starts again (songs are measured again once) */
+            if (c) { fprintf(c, "%lld\t%lld\t%.1f\t%s\n", (long long)st.st_size, (long long)st.st_mtime, found, mp); fclose(c); }
         }
         for (int k = 0; k < lk_mm_n; k++) if (!strcmp(lk_mm_p[k].path, mp)) lk_mm_rms[k] = found;   /* the same file on several pieces */
         printf("musicmod: loudness of %s: RMS %.0f -> x%.2f\n", mp, found, LK_MM_TARGET / found);

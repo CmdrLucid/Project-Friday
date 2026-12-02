@@ -111,6 +111,28 @@ def run():
                 pass
 
 
+def win_manifest(a):
+    """Windows: a manifest resource with activeCodePage UTF-8 (Windows 10 1903+), so fopen / opendir / mkdir / getenv of the game take UTF-8 paths.
+    Without it a folder with a non-ASCII name (user name 'Jürgen' in %LOCALAPPDATA%, a song 'Café.ogg') was a different, wrong path: SDL_GetBasePath,
+    the Python tools and the lang files give UTF-8 (shown under Proton 2026-12-02: 'Jürgen' -> 'JÃ¼rgen').  zig cc compiles the .rc itself."""
+    if "windows" not in a.cc:
+        return []
+    d = os.path.join(a.out, "obj"); os.makedirs(d, exist_ok=True)
+    mf, rc = os.path.join(d, "lk_utf8.manifest"), os.path.join(d, "lk_utf8.rc")
+    with open(mf, "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">\n'
+                '  <application xmlns="urn:schemas-microsoft-com:asm.v3">\n'
+                '    <windowsSettings>\n'
+                '      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>\n'
+                '    </windowsSettings>\n'
+                '  </application>\n'
+                '</assembly>\n')
+    with open(rc, "w", encoding="utf-8") as f:   # 1 = CREATEPROCESS_MANIFEST_RESOURCE_ID, 24 = RT_MANIFEST
+        f.write('#pragma code_page(65001)\n1 24 "%s"\n' % os.path.abspath(mf).replace("\\", "/"))
+    return ["lk_utf8.rc"]   # relative: zig 0.16 says 'FileNotFound' for an .rc outside the working folder (tested 2026-12-02)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cc", default=os.environ.get("CC") or ("zig cc" if shutil.which("zig") else "cc"))
@@ -287,7 +309,8 @@ def main():
         return 0
     exe = os.path.join(a.out, "landstalker.exe" if "windows" in a.cc else "landstalker")
     print("zigbuild: linking", flush=True)
-    r = subprocess.run(cc + ["-O3"] + objs + sdl_l + ["-lm", "-o", exe])
+    mf = win_manifest(a)   # (zig 0.16 finds an .rc only in the working folder: the link runs in <out>/obj then, every path absolute)
+    r = subprocess.run(cc + ["-O3"] + [os.path.abspath(o) for o in objs] + mf + sdl_l + ["-lm", "-o", os.path.abspath(exe)], cwd=os.path.join(a.out, "obj") if mf else None)
     if r.returncode:
         return 1
     print("zigbuild: built", exe, flush=True)

@@ -74,7 +74,7 @@ def write(rom, src, outdir, mods):
             if isinstance(r, dict) and r.get("key"): L.append("X\t%s\t%s\t%s" % (esc(r.get("block", "")), esc(r["key"]), esc(r.get("why", ""))))
     os.makedirs(outdir, exist_ok=True)
     tmp = out + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f: f.write("\n".join(L) + "\n")
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f: f.write("\n".join(L) + "\n")   # newline: Windows wrote '\r\n' and the game read '\r' into every last field (mods folder, own texts; Windows test 2026-12-02)
     os.replace(tmp, out)
     print("modwsdata: %s (%d languages, %d lines, %d KB)" % (out, len(d["languages"]), len(L), os.path.getsize(out) // 1024))
     return 0
