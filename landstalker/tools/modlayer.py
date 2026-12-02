@@ -74,6 +74,8 @@ def sync(rom, src, outdir):
         print("modlayer: rebuilt %s (exit %d)" % (code, r.returncode)); sys.stdout.write(r.stdout[-2000:])
     r = subprocess.run([sys.executable, os.path.join(here, "modpage.py"), rom, src, mods_dir()], capture_output=True, text=True, timeout=120)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+    r = subprocess.run([sys.executable, os.path.join(here, "modwsdata.py"), rom, src, outdir, mods_dir()], capture_output=True, text=True, timeout=120)   # the in-game Mod Workshop's data (outdir/modws.dat, only when an input changed)
+    sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
 
 
 def mod_hash(code):

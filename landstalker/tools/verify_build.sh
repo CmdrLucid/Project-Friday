@@ -164,7 +164,7 @@ chk "Schnell-Items fliegen in den Knopf (Menue)"   $G/ext/Genesis-Plus-GX/core/v
 chk "Weltkarte (Karten-Taste)"                     $G/src/platform_sdl.c "LK_WMAP v6"
 chk "Musik laeuft bei offener Karte weiter"       $G/src/platform_sdl.c "LK_MAPMUSIC v1"
 chk "Musik bei offener Karte (Sound-Bilder)"        $G/src/bus.c "LK_MAPMUSIC v1"
-chk "Mod-Werkstatt Testseite (F8)"                $G/src/platform_sdl.c "LK_MODWS v1"
+chk "Mod-Werkstatt (F8, Testschalter)"             $G/src/platform_sdl.c "LK_MODWS v2"
 chk "Krypta-Feuerschalen werfen Licht"              $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_CRYPTFIRE v1"
 chk "Schatten von Figuren am oberen Bildrand ganz"   $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_LTTOPSIL v1"
 chk "Wolkenschatten (Option)"                      $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_CLOUDS v1"
@@ -242,6 +242,6 @@ chk "Schwertlicht / Bounce an Kastenkanten (LK_SWCORNER v1)" $G/src/platform_sdl
 if [ -f build/landstalker ]; then echo "  [ok]  build/landstalker vorhanden ($(date -r build/landstalker '+%d.%m. %H:%M'))"; ok=$((ok+1))
 else echo "  [FEHLT] build/landstalker existiert nicht"; bad=$((bad+1)); fi
 echo
-echo "Pruefsumme der Quellen (build.sh + tools/patch_*.py + tools/room3d_game.c): $(cat build.sh tools/patch_*.py tools/room3d_game.c | sha1sum | cut -c1-10)"
+echo "Pruefsumme der Quellen (build.sh + tools/patch_*.py + tools/room3d_game.c + tools/modws/modws.c): $(cat build.sh tools/patch_*.py tools/room3d_game.c tools/modws/modws.c | sha1sum | cut -c1-10)"
 echo "Ergebnis: $ok ok, $bad fehlend"
 [ "$bad" -eq 0 ] && echo "=> Stand ist aktuell" || echo "=> NICHT aktuell: ./build.sh ausfuehren (bei fehlenden Markern: vorher ZIP neu laden mit unzip -o)"

@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""modwsdata.py ROM LANG_SRC OUT_LANG [MODS_DIR]: the data of the in-game MOD WORKSHOP (docs/MOD_WORKSHOP_PLAN.md, tools/patch_modws.py) -> OUT_LANG/modws.dat.
+
+Same content as the HTML page (tools/modpage.py build(): per language every moddable entry with its current text and the player's mod text,
+the original English decoded from the player's OWN ROM), written where the built languages lie (build/lang): LOCAL ONLY, never shipped,
+never in git, never in a mod.  Rewritten only when an input changed (stamp in line 1).  tools/modlayer.py sync calls it at every start.
+Format (UTF-8 lines, fields split by TAB; inside a field \\n = new line, \\t = tab, \\\\ = backslash):
+    PFWS1 <stamp>
+    U <lang code> <English UI word> <translation>     the workshop's own words (tools/modws/ui.json)
+    E <key> <English>                                 originals of strings / names / item_dialog (the ROM)
+    F <hint id> <English>   M <area key> <English>   C <name key> <English>     originals of Friday hints, map areas, character names
+    L <code> <name> <mod file age ms>                 a language; its rows follow:
+    R <block> <key> <current text> <mod text>         (ui_text: the key is the English original)
+    X <block> <key> <why>                             refused by the last build of this language (<mods>/lang/<code>.report.json)"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+
+def esc(t):
+    return str(t).replace("\\", "\\\\").replace("\t", "\\t").replace("\r", "").replace("\n", "\\n")
+
+
+def ui_words():
+    try: return json.load(open(os.path.join(HERE, "modws", "ui.json"), encoding="utf-8"))
+    except (OSError, ValueError): return {}
+
+
+def write(rom, src, outdir, mods):
+    import modpage
+    stamp = modpage.inputs(src, mods, rom) + "|ui:%d" % int(os.path.getmtime(os.path.join(HERE, "modws", "ui.json")) if os.path.isfile(os.path.join(HERE, "modws", "ui.json")) else 0)
+    out = os.path.join(outdir, "modws.dat")
+    try:
+        with open(out, encoding="utf-8") as f:
+            if f.readline().rstrip("\n") == "PFWS1 " + esc(stamp): return 0
+    except OSError: pass
+    d = modpage.build(rom, src, mods)
+    L = ["PFWS1 " + esc(stamp)]
+    for k, tr in sorted(ui_words().items()):
+        if k.startswith("_"): continue
+        for code, t in sorted(tr.items()): L.append("U\t%s\t%s\t%s" % (esc(code), esc(k), esc(t)))
+    for k, t in sorted(d["en"].items()): L.append("E\t%s\t%s" % (esc(k), esc(t)))
+    for k, t in sorted(d["fen"].items()): L.append("F\t%s\t%s" % (esc(k), esc(t)))
+    for k, t in d["men"].items(): L.append("M\t%s\t%s" % (esc(k), esc(t)))
+    for k, t in d["cen"].items(): L.append("C\t%s\t%s" % (esc(k), esc(t[0])))
+    for lg in d["languages"]:
+        mod = lg.get("mod") or {}
+        L.append("L\t%s\t%s\t%d" % (esc(lg["code"]), esc(lg["name"]), lg.get("modMs", 0)))
+        for blk, key, cur in lg["rows"]:
+            m = (mod.get(blk) or {}).get(key, "") if isinstance(mod.get(blk), dict) else ""
+            L.append("R\t%s\t%s\t%s\t%s" % (esc(blk), esc(key), esc(cur), esc(m if isinstance(m, str) else "")))
+        for r in lg.get("refused") or []:
+            if isinstance(r, dict) and r.get("key"): L.append("X\t%s\t%s\t%s" % (esc(r.get("block", "")), esc(r["key"]), esc(r.get("why", ""))))
+    os.makedirs(outdir, exist_ok=True)
+    tmp = out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f: f.write("\n".join(L) + "\n")
+    os.replace(tmp, out)
+    print("modwsdata: %s (%d languages, %d lines, %d KB)" % (out, len(d["languages"]), len(L), os.path.getsize(out) // 1024))
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 4: sys.exit(__doc__)
+    import modlayer
+    sys.exit(write(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else modlayer.mods_dir()))
