@@ -9,12 +9,16 @@ v3: OGG Vorbis through Tremor (core/sound/tremor, added to genrecomp's CMakeList
 v4 (review 2026-12-02): a song changed in the workshop while the loudness thread decodes another file no longer gets that file's loudness (the result goes by path; the thread runs again for songs changed meanwhile).
 v5 (second review 2026-12-02): $FD / $FE clear the 'piece playing now' (a song chosen in the workshop afterwards does not start in the silence); musicmod.loud at most 256 KB.
 v7 (2026-12-02): own music switch (musicmod.dat line OFF from <mods>/switches.json; lk_musmod_enable from the workshop's Mods page: off = the original at once, on = the song of the piece playing now).
+v8 (2026-12-03, GitHub #30 Paul's wish): LISTEN TO THE ORIGINAL piece in the workshop (lk_musmod_origpv): the sound chips + the Z80 (RAM, registers, the
+recompiled driver's registers and YM timer model) are saved (the quick-save helpers lk_qst_snd / lk_qst_z80 of patch_savestate.py, lk_nat_snap of sndnative.c), the piece
+number goes into the driver's mailbox $1FFF, the workshop's sound-only frames (patch_mapmusic.py) play it; stopping puts everything back (the game's music goes on where it
+was; timing counters stay the current ones).  Own songs are not muted / mixed meanwhile.  Not with LANDSTALKER_MAPMUSIC=0 (no sound-only frames) or while the 68K holds the Z80.
 v6 (third review 2026-12-02): Windows: one path form ('/'), a volume change in the workshop no longer restarts the song and measures it again; removing a song while the loudness thread runs makes it look once more.
 test aids LANDSTALKER_MUSICMOD_LOG=1 (what it does), LANDSTALKER_MUSICMOD_DAT=<file>.  No musicmod.dat = sample identical to before.
 Needs patch_sndsep.py, patch_sndclock.py, patch_sndnative.py, patch_wav.py before it.  Idempotent.  usage: patch_musicmod.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_MUSICMOD v7"
+VER = "LK_MUSICMOD v8"
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(root, "ext", "Genesis-Plus-GX", "core")
 
@@ -52,6 +56,30 @@ patch(os.path.join(G, "mem68k.c"), mem68k)
 patch(os.path.join(G, "sound", "sound.c"), sound)
 patch(os.path.join(G, "z80", "z80.c"), z80)
 patch(os.path.join(root, "src", "platform_sdl.c"), plat)
+
+def bus(s):   # v8: the original-piece preview's save / restore (zram, the chips and the Z80 are visible here; lk_qst_* come from patch_savestate.py, linked)
+    return s + r'''
+/* ---- %s (tools/patch_musicmod.py): listen to an ORIGINAL piece in the Mod Workshop, then the sound exactly as before ---- */
+int lk_snd_origpv(int num) {   /* num 1..$2F: save (once) + start that piece; 0 = put everything back.  1 = done */
+    extern int lk_qst_snd(uint8_t *b, int load), lk_qst_z80(uint8_t *b, int load), lk_nat_snap(uint8_t *b, int load); extern void lk_nat_ram_w(unsigned a, unsigned v);
+    static uint8_t *buf; static int ns, nz, nn;
+    if (num <= 0) {
+        if (!buf) return 0;
+        lk_qst_snd(buf, 1); lk_qst_z80(buf + ns, 1); lk_nat_snap(buf + ns + nz, 1);
+        free(buf); buf = NULL; return 1;
+    }
+    { const char *e = getenv("LANDSTALKER_MAPMUSIC"); if (e && *e == '0') return 0; }   /* no sound-only frames in the workshop: nothing would play */
+    if (zstate != 1) return 0;   /* the 68K holds the Z80 (bus request / reset) */
+    if (!buf) {
+        ns = lk_qst_snd(NULL, 0); nz = lk_qst_z80(NULL, 0); nn = lk_nat_snap(NULL, 0);
+        if (ns <= 0 || !(buf = (uint8_t *)malloc((size_t)(ns + nz + nn)))) return 0;
+        lk_qst_snd(buf, 0); lk_qst_z80(buf + ns, 0); lk_nat_snap(buf + ns + nz, 0);
+    }
+    zram[0x1FFF] = (uint8)num; lk_nat_ram_w(0x1FFF, (unsigned)num);   /* the driver takes it at its next VBlank, as from the 68K */
+    return 1;
+}
+''' % VER
+patch(os.path.join(root, "src", "bus.c"), bus)
 
 TREMOR = "bitwise block codebook floor0 floor1 framing info mapping0 mdct registry res012 sharedbook synthesis vorbisfile window".split()
 cm = os.path.join(root, "CMakeLists.txt"); t = open(cm).read()

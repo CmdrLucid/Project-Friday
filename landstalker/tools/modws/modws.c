@@ -723,7 +723,7 @@ static void lk_ws_page_texts(void) {
 /* ---------- the Music page (tools/musicmod/musicmod.c plays the songs; the list of pieces = the reference disassembly's SND_Music names) ---------- */
 extern int lk_musmod_count(void), lk_musmod_vol(int num), lk_musmod_playing(void), lk_musmod_last(void), lk_musmod_save(const char *dir);
 extern const char *lk_musmod_file(int num); extern float lk_musmod_level(int num); extern void lk_musmod_set(int num, const char *path, int vol);
-extern void lk_musmod_preview(const char *path, int vol); extern int lk_musmod_previewing(void);
+extern void lk_musmod_preview(const char *path, int vol); extern int lk_musmod_previewing(void), lk_musmod_origpv(int num);
 typedef struct { unsigned char num, kind; const char *name; } lk_ws_piece_t;   /* kind 0 loop, 1 short (the game waits for its end: original only for now), 2 scene */
 static const lk_ws_piece_t lk_ws_pieces[] = {
     { 0x10, 2, "Title" }, { 0x11, 2, "Intro" }, { 0x01, 0, "Town" }, { 0x24, 0, "Happy village" }, { 0x15, 0, "Twinkle village" }, { 0x14, 0, "Empty town" }, { 0x23, 0, "Evil village" },
@@ -782,14 +782,18 @@ static void lk_ws_music_change(int dfile, int dvol, int orig) {   /* dfile = 1 +
     }
     else if (dvol) { if (!cur) return; vol += dvol; snprintf(path, sizeof path, "%s/%s", d, cur); lk_musmod_set(pc->num, path, vol < 0 ? 0 : vol > 200 ? 200 : vol); }
     lk_ws_mkdir(d);
-    if (lk_musmod_previewing()) { lk_musmod_preview(NULL, 0); const char *nf = lk_musmod_file(pc->num); if (nf) { char pp[1400]; snprintf(pp, sizeof pp, "%s/%s", d, nf); lk_musmod_preview(pp, lk_musmod_vol(pc->num)); } }   /* the preview follows the change */
+    if (lk_musmod_previewing()) { lk_musmod_preview(NULL, 0); const char *nf = lk_musmod_file(pc->num); if (nf) { char pp[1400]; snprintf(pp, sizeof pp, "%s/%s", d, nf); lk_musmod_preview(pp, lk_musmod_vol(pc->num)); } else lk_musmod_origpv(pc->num); }   /* the preview follows the change (Original: the game's piece) */
     int ok = lk_musmod_save(d);
     snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr(ok ? "Saved. Active at once." : "Could not save!")); lk_ws_msgcol = ok ? WS_GREEN : WS_RED;
 }
-static void lk_ws_music_preview(void) {   /* X: listen to the selected piece's song alone (again = stop) */
+static void lk_ws_music_origpv(int num) {   /* X on Original (GitHub #30, Paul: hear the game's own piece): the sound state is saved and put back when it stops */
+    if (lk_musmod_origpv(num)) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Listening to the original ... ([X] stops it, then the game's music goes on)")); lk_ws_msgcol = WS_GOLD; }
+    else { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("The original piece cannot be played here.")); lk_ws_msgcol = WS_RED; }
+}
+static void lk_ws_music_preview(void) {   /* X: listen to the selected piece's song alone, or the original piece (again = stop) */
     if (lk_musmod_previewing()) { lk_musmod_preview(NULL, 0); lk_ws_msg[0] = 0; return; }
     const lk_ws_piece_t *pc = &lk_ws_pieces[lk_ws_msel]; const char *f = lk_musmod_file(pc->num); char d[1100], path[1400];
-    if (!f) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Choose a song first ([A]).")); lk_ws_msgcol = WS_GOLD; return; }
+    if (!f) { lk_ws_music_origpv(pc->num); return; }
     lk_ws_musicdir(d, sizeof d); snprintf(path, sizeof path, "%s/%s", d, f); lk_musmod_preview(path, lk_musmod_vol(pc->num));
     snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Listening ... ([X] stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
 }
@@ -806,6 +810,7 @@ static void lk_ws_dd_open(void) {   /* A / a click on the song field: the list o
 static void lk_ws_dd_take(void) { lk_ws_dd = 0; lk_ws_music_change(lk_ws_ddsel + 1, 0, 0); }
 static void lk_ws_dd_listen(void) {   /* X in the drop-down: listen to the highlighted song (again = stop) */
     if (lk_musmod_previewing()) { lk_musmod_preview(NULL, 0); lk_ws_msg[0] = 0; return; }
+    if (lk_ws_ddsel == 0) { lk_ws_music_origpv(lk_ws_pieces[lk_ws_msel].num); return; }   /* the Original entry: the game's piece */
     if (lk_ws_ddsel < 1 || lk_ws_ddsel > lk_ws_nsongs) return;
     const lk_ws_piece_t *pc = &lk_ws_pieces[lk_ws_msel]; const char *cur = lk_musmod_file(pc->num); char d[1100], path[1400];
     lk_ws_musicdir(d, sizeof d); snprintf(path, sizeof path, "%s/%s", d, lk_ws_songs[lk_ws_ddsel - 1]);

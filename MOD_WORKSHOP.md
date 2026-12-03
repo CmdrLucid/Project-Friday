@@ -34,9 +34,10 @@ The Texts page lists every text of a language: the **Original** (from your own R
 The Names page has the main characters and the other names. The main characters are used only with **Options > Language > Names = Localized**, at most 12 letters. A preview line shows the name in a text. A name with letters your language's font does not have is refused.
 
 ## 5. Music
-Put your `.ogg` or `.mp3` files into `Mods/music`. The Music page shows the full path of that folder; **SELECT** (Back / View button), **F4** or a click on the path opens it in your file manager. On the Music page, for each piece:
+Put your `.ogg` or `.mp3` files into `Mods/music` (the game makes the folder at its start). The Music page shows the full path of that folder; **SELECT** (Back / View button), **F4** or a click on the path opens it in your file manager. On the Music page, for each piece:
 - **A** (or a click on the song field) opens the list of your songs and *Original*. Up / down (or the wheel) to choose, **A** or a click to take it, **B** closes the list. **Y** = Original again.
 - **X** (or Space) = listen to the song alone, also in the open list; the game is silent meanwhile. X again, another page or closing the workshop stops it.
+- On a piece set to *Original* (or on *Original* in the open list), **X** plays the game's own piece, so you can compare. When it stops, the game's music goes on where it was.
 - **Left / right** = volume. 100 % is as loud as the original music. Every song is matched to the loudness of the original automatically.
 - It applies at once and is saved in `Mods/music/music.json`.
 

@@ -1520,6 +1520,26 @@
   "ko": "듣는 중 ... ([X]로 멈춤, 그동안 게임 소리는 꺼짐)",
   "ja": "きいています ... ([X]で とめる、そのあいだ ゲームは しずか)"
  },
+ "Listening to the original ... ([X] stops it, then the game's music goes on)": {
+  "de": "Original-Hörprobe ... ([X] beendet sie, danach läuft die Spielmusik weiter)",
+  "fr": "Écoute de l'original ... ([X] l'arrête, puis la musique du jeu reprend)",
+  "es": "Escuchando el original ... ([X] lo detiene, luego sigue la música del juego)",
+  "it": "Ascolto dell'originale ... ([X] lo ferma, poi riprende la musica del gioco)",
+  "ru": "Оригинал ... ([X] — стоп, потом музыка игры продолжится)",
+  "uk": "Оригінал ... ([X] — стоп, потім музика гри продовжиться)",
+  "ko": "원곡 듣는 중 ... ([X]로 멈춤, 그 뒤 게임 음악이 이어짐)",
+  "ja": "オリジナルを きいています ... ([X]で とめる、そのあと ゲームの おんがくに もどる)"
+ },
+ "The original piece cannot be played here.": {
+  "de": "Das Originalstück kann hier nicht gespielt werden.",
+  "fr": "Le morceau original ne peut pas être joué ici.",
+  "es": "La pieza original no se puede reproducir aquí.",
+  "it": "Il brano originale non può essere riprodotto qui.",
+  "ru": "Оригинальную мелодию здесь нельзя воспроизвести.",
+  "uk": "Оригінальну мелодію тут не можна відтворити.",
+  "ko": "여기서는 원곡을 재생할 수 없습니다.",
+  "ja": "ここでは オリジナルの きょくを ながせません。"
+ },
  "Lines": {
   "de": "Zeilen",
   "fr": "Lignes",

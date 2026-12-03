@@ -12,6 +12,7 @@ v20 (user 2026-12-02): the pad roles follow the GAME's buttons (Deck default: B 
 confirm = A's button, the second action = the first free face button; rebinding counts);
 the footer shows the real caps, texts name them through [A] / [X] / [B].
 v19 (user 2026-12-02): every opening starts on the Music tab (the leftmost; was Texts).
+v22 (2026-12-03, GitHub #30 Paul's wish): Music page X on a piece set to Original (or on the drop-down's Original entry) plays the GAME'S OWN piece (musicmod.c lk_musmod_origpv, the sound state is saved and put back on X / another page / closing).
 v18 (user 2026-12-02): Music page: the song is chosen from a DROP-DOWN (A / click on the field: Original + every song found; up / down, A take, X listen, B close; mouse click, wheel);
 Mods page: SWITCHES own music on / off (at once, lk_musmod_enable) and own texts + names on / off (every language with own texts is built again, one after the other)
 = <mods>/switches.json (tools/modlayer.py switches: langbuild / jplang / musicmod.py / modwsdata.py); the files stay.
@@ -45,7 +46,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v21"
+VER = "LK_MODWS v22"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 

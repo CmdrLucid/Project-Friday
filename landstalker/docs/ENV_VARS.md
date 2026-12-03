@@ -282,7 +282,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_WINNEAR` (tools/patch_lights.py) - LK_LTWINNEAR v1 (user 2026-11-20 rec_20261120_0918, Massan 592 night, jumping at house F's open S window: 'Nigels Schatten irgendwie am Haus vorbei'): a window / door light (lava 2) sits only 14 units out of its opening; a figure within 28 units of it is beside the opening, the point light then threw his shadow along t ... [docs: DEBUGGING]
 - `LANDSTALKER_MAPDIR` (tools/patch_autokey.py, tools/patch_roommap.py) - tools/roommap.py in build.sh / firstrun.py); LANDSTALKER_MAPDIR overrides. No data or not in a [docs: MAP]
 - `LANDSTALKER_MAPHOLD` **(test aid)** (tools/patch_winsize.py) - LK_MAPHOLD v1 test aid
-- `LANDSTALKER_MAPMUSIC` (tools/patch_mapmusic.py) - LANDSTALKER_MAPMUSIC=0: the old silent map [docs: HANDOFF, MAP]
+- `LANDSTALKER_MAPMUSIC` (tools/patch_mapmusic.py, tools/patch_musicmod.py) - LANDSTALKER_MAPMUSIC=0: the old silent map [docs: HANDOFF, MAP]
 - `LANDSTALKER_MAPMUSIC_TEST` **(test aid)** (tools/patch_mapmusic.py) - + VER + ''' test aid: at emulated frame F, N sound-only frames as if the map were open [docs: DEBUGGING, HANDOFF, MAP]
 - `LANDSTALKER_MAPSHOT` (tools/patch_gpucomp.py, tools/patch_roommap.py) - rows (LANDSTALKER_SHOT, GENRECOMP_ASCII, LANDSTALKER_MAPSHOT). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MAP]
 - `LANDSTALKER_MAPSHOT_ALL` **(test aid)** (tools/patch_roommap.py, tools/patch_worldmap.py) - static int lk_rm_all = -1; /* test aid LANDSTALKER_MAPSHOT_ALL=1: every room of the area, visited or not */ [docs: DEBUGGING, MAP]
