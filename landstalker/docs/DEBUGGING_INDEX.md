@@ -300,3 +300,4 @@
 - L2341: Session 2026-12-02, part 4: second workshop review + Windows test under Wine (HANDOFF 0a593)
 - L2348: Session 2026-12-02, part 5: third workshop review (HANDOFF 0a594)
 - L2354: Session 2026-12-03, room kit terrain / stairs / village (HANDOFF 0a604)
+- L2361: Session 2026-12-03, GitHub #30 music folder (HANDOFF 0a605)

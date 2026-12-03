@@ -2357,3 +2357,9 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - Destel has no clean outer corner / wall end / dark-wall foot on open grass (houses, stairs, canal, picture edge); its cliff tops (blocked 13) are drawn black; walkable 7 / 8 cells lie inside wall pictures.
 - Stairs: outline flood separated the right railing; the left railing of v1 (wood on an equally coloured cliff) needed a hand-traced unit; v2's post feet are hidden by FG step fronts (BG-only render showed posts running through the steps). A clipping rule over all placed stairs cut the other stair's posts (fixed: own placement only).
 - Verification: roomterrain / roomstairs / roomvillage outputs byte-identical to the pictures the user approved (cmp).
+
+## Session 2026-12-03, GitHub #30 music folder (HANDOFF 0a605)
+- Cause: Windows player put Mods\music next to landstalker.exe (build folder); the workshop uses <Project-Friday folder>\Mods (firstrun modlayer.mods_for_app) or <RecompLauncher data>\Mods (rl_mods); the page showed only 'Mods/music'.
+- LK_MODWS v21 test: modwsdata into a test mods dir, hidden window LANDSTALKER_WSOPEN=120 + WSCLICKS '61,0,-2' (F4) + WSAUTO=2500, PATH with a dummy xdg-open: log 'open folder file:///.../mods/music -> ok', dummy got the URL; shots en / de / ja fine (first layout cut the path and overflowed the footer: the key moved into the panel).
+- Point 2 findings: lk_snd_idle_frame (LK_MAPMUSIC) runs Z80 + FM + PSG while the 68K waits; Genesis Plus GX has YM2612SaveContext / LoadContext, psg_context_save / load, zram[0x2000] + Z80 regs; 68K writes to $1FFF go through lk_snd_zw (mailbox FIFO) and lk_musmod_cmd (own songs; lk_snd_gain silences original music while an own song plays).
+
