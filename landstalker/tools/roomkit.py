@@ -145,7 +145,7 @@ def render(rom, cells, backdrop=(0, 0, 0)):
         for _ in range(R):
             edge = edge | {(x + dx, y + dy) for x, y in edge for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}
         rims[n] = edge - far
-    ckeys = {n: set(op.get('key', [])) for n, op in enumerate(ops) if op.get('key')}   # "key": [i, ...] = these colour indices of the op are see-through
+    ckeys = {n: set(op.get('key') or op.get('el', {}).get('key', [])) for n, op in enumerate(ops) if op.get('key') or op.get('el', {}).get('key')}   # "key": [i, ...] = these colour indices of the op are see-through
     pa, pb = {}, {}
     def put(pl, tc, tr, room, words, bc):
         for k, wd in enumerate(words):
@@ -280,10 +280,60 @@ def edge_black(rom, el):
         _edge_cache[k] = {p for p in seen if p in m and not near(p)}
     return _edge_cache[k]
 
+_flood_cache = {}
+def flood_key(rom, el):
+    """el["flood_key"]: [colour indices]: pixels of these indices reached from OUTSIDE the element without crossing other colours
+    (e.g. the dirt island around the big tree's roots: the dirt goes, the roots inside their black outlines stay)"""
+    k = id(el)
+    if k not in _flood_cache:
+        s = Src.get(rom, el['src']); ox, oy = el_origin(el); m = {}
+        for L, C, key in (('FG', 146, 'fg'), ('BG', 148, 'bg')):
+            for x, y in el[key]:
+                v = s.arr[L].get((x, y), 0) & 0x3FF
+                if not v: continue
+                for n, wd in enumerate(s.g['blocks'][v]):
+                    tc = 2 * (x - y) + C + (n & 1); tr = x + y + (n >> 1); t = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)
+                    for iy in range(8):
+                        for ix in range(8):
+                            if t[iy][ix]: m[(tc * 8 + ix - ox, tr * 8 + iy - oy)] = t[iy][ix]
+        W = max(p[0] for p in m) + 2; H = max(p[1] for p in m) + 2; keys = set(el['flood_key'])
+        inb = lambda p: -1 <= p[0] <= W and -1 <= p[1] <= H
+        nb = lambda p: [(p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1)]
+        void, todo = set(), [(-1, -1)]                               # 1. the black void around the piece (no pixel or colour $000)
+        while todo:
+            p = todo.pop()
+            if p in void or not inb(p) or (p in m and s.pal0[m[p]] != 0): continue
+            void.add(p); todo += nb(p)
+        seen = set(); todo = [q for p in void for q in nb(p) if q in m and m[q] in keys]   # 2. from there through the key colours only
+        while todo:
+            p = todo.pop()
+            if p in seen or p not in m or m[p] not in keys: continue
+            seen.add(p); todo += nb(p)
+        gone = seen | void
+        specks = set(el.get('flood_specks', []))                     # lone dark dots in the removed area (dirt speckles) go too
+        for _ in range(3):
+            add = {p for p in m if p not in gone and m[p] in specks and sum(q in gone or q not in m for q in nb(p)) >= 3}
+            if not add: break
+            gone |= add
+        mn = el.get('flood_min', 0)                                  # leftover bits smaller than this many pixels (not touching anything bigger) go too
+        if mn:
+            rest = {p for p in m if p not in gone}; seen2 = set()
+            for p0 in list(rest):
+                if p0 in seen2: continue
+                comp, st = [], [p0]
+                while st:
+                    q = st.pop()
+                    if q in seen2 or q not in rest: continue
+                    seen2.add(q); comp.append(q); st += [(q[0] + a, q[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+                if len(comp) < mn: gone |= set(comp)
+        _flood_cache[k] = {p for p in gone if p in m}
+    return _flood_cache[k]
+
 def masked(el, lx, ly, rom=None):
     """True = pixel (lx, ly) of the element's own picture is NOT part of it.  el["keep"]: polygons (only pixels inside one stay),
     el["cut"]: polygons (pixels inside are removed); points [x, y] relative to el_origin(); el["edge_black"]: see edge_black()"""
     if el.get('edge_black') and rom is not None and (lx, ly) in edge_black(rom, el): return True
+    if el.get('flood_key') and rom is not None and (lx, ly) in flood_key(rom, el): return True
     if el.get('keep') and not any(inside(p, lx, ly) for p in el['keep']): return True
     return any(inside(p, lx, ly) for p in el.get('cut', ()))
 
@@ -292,7 +342,7 @@ def element_cells(rom, el, to=(0, 0), opt=0, cells=None):
     out = cells if cells is not None else {'FG': {}, 'BG': {}, 'ops': []}
     out.setdefault('ops', []); n = len(out['ops'])
     ox, oy = el_origin(el)
-    out['ops'].append({'el': el, 'mask_at': (ox + 16 * (to[0] - to[1]), oy + 8 * (to[0] + to[1]))} if (el.get('keep') or el.get('cut') or el.get('edge_black')) else {})
+    out['ops'].append({'el': el, 'mask_at': (ox + 16 * (to[0] - to[1]), oy + 8 * (to[0] + to[1]))} if (el.get('keep') or el.get('cut') or el.get('edge_black') or el.get('key') or el.get('flood_key')) else {})
     s = Src.get(rom, el['src'])
     for L, key in (('FG', 'fg'), ('BG', 'bg')):
         for x, y in el[key]:
