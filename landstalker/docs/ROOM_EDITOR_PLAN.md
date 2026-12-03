@@ -61,6 +61,20 @@ Claude AND later by modders in a room editor. NOT in any release yet, NOT in the
   (terraces, walls, stairs, canal, flower beds); FIRST the rock / terrace brush, then paths / beds / houses.
 - Destel 726 (tileset 7): ground levels 1 / 5 / 9 (walls 4 height units = 4 diagonal picture cells), back cliff blocked 13, stairs 9 -> 8 -> 7 -> 6 -> 5.
 
+## Ground / terrace brush (2026-12-03, Deck, Opus 5.5; pictures only)
+- User design (2026-12-03): the room painter has a left bar with OBJECTS (pine, pillar, tree: placed whole) and GROUND / WALL brushes; a brush
+  belongs to a fixed, user-approved SET of original pieces (e.g. "Destel terrace"), so nothing is guessed and nothing unknown is used.
+  Missing shapes are built once by hand (from original pixels), approved, then belong to the set. Review pictures show each piece alone AND in context.
+- `tools/roomterrain.py ROM SPEC.json out.png` + `roomkit/sets/destel_terrace.json` + `roomkit/rooms/terrace_test.json`: floor cells with heights
+  -> picture. Every BG block belongs to the cell its centre shows; straight pieces = the blocks a cell owns, copied from an approved source cell
+  (key: 3 x 3 height differences + parity along the wall). Corners, wall ends, inner corners are CUT pixel by pixel from the straight walls (each pixel
+  from the straight wall its surface belongs to), so seams always match. USER OK: straight light + dark wall (sources 726 (13|14, 30/31) light,
+  (24, 18|19) / (25, 18|19) dark; FG dropped: bush trunks / pine feet of the source), corners + ends ("sieht gut aus", hard cuts, no back-edge line).
+- Learned: Destel has NO clean outer corner / wall end / dark-wall foot on open grass (houses, stairs, canal, picture edge everywhere); the cliff
+  TOPS (blocked 13) are drawn black; Destel's height map has walkable 7 / 8 ledges inside the wall pictures; learning blocks automatically from
+  context gave contaminated results (railings, house windows, bridge logs, black void) -> approved sets instead.
+- Next: stairs (with the wooden railing) for the set, then paths / flower beds; later FG (sprite occlusion behind terraces) when rooms go into the game.
+
 ## Open
 - How the gates name their target (signs, a sister who explains, both).
 - 10 trees: one gate each, or one gate for the two Greenmaze trees.
