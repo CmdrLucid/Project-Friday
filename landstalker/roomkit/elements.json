@@ -1302,12 +1302,37 @@
     [
      33,
      29
+    ],
+    [
+     31,
+     15
+    ],
+    [
+     32,
+     16
+    ],
+    [
+     33,
+     17
+    ],
+    [
+     34,
+     17
+    ],
+    [
+     34,
+     18
+    ],
+    [
+     35,
+     18
     ]
    ],
    "bg": [],
    "edge_black": true,
    "name": "Big warp tree: crown + trunk (tree room 512, stands in a black void)",
-   "status": "part of big_tree (OK 2026-12-03)"
+   "status": "part of big_tree (OK 2026-12-03)",
+   "note": "2026-12-03: + 6 FG cells at the right crown end (31,15) (32,16) (33,17) (34,17) (34,18) (35,18): the crown was cut straight (user: \"Baumkrone anschauen\")."
   },
   "big_tree_roots": {
    "src": 512,

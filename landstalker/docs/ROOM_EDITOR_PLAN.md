@@ -79,6 +79,11 @@ Claude AND later by modders in a room editor. NOT in any release yet, NOT in the
   cliff's colours; BG only, the bushes in front are FG), v2 = Destel upper right (plain left posts; FG + BG because the step fronts in FG hide
   the post feet; canal colours dropped; a railing piece repeated where Destel's stair stands in the canal). User corrections on the way: left
   posts must look like the original (not copies of the right ones), the 4th post belongs, posts sit at the back edge of the steps.
+- VILLAGE PREVIEWS (2026-12-03, `tools/roomvillage.py`, `roomkit/rooms/nymph_village_draft6.json`): terrain + stairs + elements. User on
+  draft 3 (one big terrace): "zu wenig unterschiedliches Terrain, zu einheitlich, zu blockig, Baumkrone anschauen" -> big_tree_top got 6 missing
+  FG cells (crown was cut straight at the right); draft 6 = stepped levels 1 / 5 / 9 rising to the back with irregular outlines, 5 stairs,
+  tree on the middle level, tree houses on the ridge, pine groups. Rule learned: raised areas must rise towards the back (pits and tongues
+  show back edges = grass meeting grass, read as floating wall pieces).
 - Next: stairs for the dark wall (mirror?), then paths / flower beds; later FG (sprite occlusion behind terraces) when rooms go into the game.
 
 ## Open

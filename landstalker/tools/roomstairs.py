@@ -90,7 +90,8 @@ def free_stair(src, v):
     for _ in range(2): els = {p: q for p, q in els.items() if sum((p[0] + dx, p[1] + dy) in els for dx, dy in N8) >= 3}   # specks
     return els, copied
 
-def paint(rom, spec):
+def paint(rom, spec, info=None):
+    """-> (w, h, rgb); info (dict, optional) gets 'origin' (BG-relative point of pixel (0, 0)) and 'H' (the height map function)"""
     st = json.load(open(os.path.join(T.KIT, 'sets', spec.get('set', 'destel_terrace') + '.json'))).get('stairs', {})
     W, Hh = spec['size']; g = spec.get('ground', 1)
     hm = {(x, y): g for y in range(Hh) for x in range(W)}
@@ -113,6 +114,7 @@ def paint(rom, spec):
     blocks = [(X, Y) for X in range(74) for Y in range(74) if (lambda r: r is not None and inside(r[3]))(T.cast(H, T.bg_xy(X, Y)[0] + 8, T.bg_xy(X, Y)[1] + 8))]
     x0 = min(16 * (X - Y) for X, Y in blocks); y0 = min(8 * (X + Y) - 192 for X, Y in blocks) - 48
     PW = max(16 * (X - Y) for X, Y in blocks) - x0 + 16; PH = max(8 * (X + Y) - 192 for X, Y in blocks) - y0 + 16
+    if info is not None: info['origin'] = (x0, y0); info['H'] = H
     out = bytearray(PW * PH * 3)
     for X, Y in blocks:
         sx, sy = T.bg_xy(X, Y)
