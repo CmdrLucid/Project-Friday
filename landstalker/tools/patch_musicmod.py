@@ -13,12 +13,16 @@ v8 (2026-12-03, GitHub #30 Paul's wish): LISTEN TO THE ORIGINAL piece in the wor
 recompiled driver's registers and YM timer model) are saved (the quick-save helpers lk_qst_snd / lk_qst_z80 of patch_savestate.py, lk_nat_snap of sndnative.c), the piece
 number goes into the driver's mailbox $1FFF, the workshop's sound-only frames (patch_mapmusic.py) play it; stopping puts everything back (the game's music goes on where it
 was; timing counters stay the current ones).  Own songs are not muted / mixed meanwhile.  Not with LANDSTALKER_MAPMUSIC=0 (no sound-only frames) or while the 68K holds the Z80.
+v9 (2026-12-03, GitHub #30 paul-met): (1) title $10, piano $2C and ending $1B play ONCE in the original (measured: the original pieces end after ~10 s / 85 s / 200 s,
+the other scene pieces loop): their songs play once too (unless music.json / the OGG tags give a loop), then the original stays muted until the next music command;
+(2) a loaded save state (LK_QSTATE v2, no z80_set_context) restarts the song of the state's room music g_BGM $FF1156 (patch_savestate.py calls lk_musmod_stateload)
+instead of the song of the room before going on.  Test aid LANDSTALKER_ORIGPV_TEST=F:N (hex) = at frame F the driver plays the original piece N.
 v6 (third review 2026-12-02): Windows: one path form ('/'), a volume change in the workshop no longer restarts the song and measures it again; removing a song while the loudness thread runs makes it look once more.
 test aids LANDSTALKER_MUSICMOD_LOG=1 (what it does), LANDSTALKER_MUSICMOD_DAT=<file>.  No musicmod.dat = sample identical to before.
 Needs patch_sndsep.py, patch_sndclock.py, patch_sndnative.py, patch_wav.py before it.  Idempotent.  usage: patch_musicmod.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_MUSICMOD v8"
+VER = "LK_MUSICMOD v9"
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(root, "ext", "Genesis-Plus-GX", "core")
 

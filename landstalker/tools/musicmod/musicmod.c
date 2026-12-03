@@ -40,6 +40,7 @@ static uint64_t lk_mm_frame, lk_mm_lsf, lk_mm_lef;   /* source frame position, l
 static double lk_mm_acc; static float lk_mm_prev[2], lk_mm_nowf[2];   /* linear resampling to 44100 Hz */
 static int lk_mm_fade, lk_mm_fadelen;   /* $FD: frames of fade-out left */
 static int lk_mm_dbg = -1, lk_mm_off, lk_mm_last = -1, lk_mm_useroff;   /* useroff: switched off on the workshop's Mods page (<mods>/switches.json; musicmod.dat line 'OFF'): the songs stay listed, the original plays */   /* off: LANDSTALKER_MUSICMOD=0; last: the last music number the game sent */
+static int lk_mm_once, lk_mm_fin;   /* once: this piece plays ONCE in the original (title $10, piano $2C, ending $1B, measured 2026-12-03 by playing the original pieces 90 s / 5 min, GitHub #30): the song too, unless it has an own loop; fin: it has ended, the original stays muted (as the original piece is over) until the next music command */
 static int lk_mm_opv;   /* the ORIGINAL piece playing as a preview in the workshop (lk_musmod_origpv; bus.c lk_snd_origpv saved the sound state) */
 static float lk_mm_rms[48];   /* loudness of each song (0 = not measured yet): the song is matched to the original music (LK_MM_TARGET) */
 #define LK_MM_TARGET 1700.0f   /* RMS of the original music at full volume (measured 2026-12-02, Massan / overworld: 1500..1900) */
@@ -74,7 +75,7 @@ static void lk_mm_load(void) {
     printf("musicmod: %d own songs (%s)\n", lk_mm_n, p);
     lk_mm_measure_start();
 }
-static void lk_mm_close(void) { if (lk_mm_open) lk_mm_src_close(&lk_mm_dec); lk_mm_open = 0; lk_mm_cur = -1; lk_mm_paused = 0; lk_mm_fade = 0; }
+static void lk_mm_close(void) { if (lk_mm_open) lk_mm_src_close(&lk_mm_dec); lk_mm_open = 0; lk_mm_cur = -1; lk_mm_paused = 0; lk_mm_fade = 0; lk_mm_fin = 0; }
 static int lk_mm_start(int i) {
     lk_mm_close();
     if (lk_mm_src_open(&lk_mm_dec, lk_mm_p[i].path)) { printf("musicmod: %s cannot be played, the original music stays\n", lk_mm_p[i].path); return 0; }
@@ -83,7 +84,8 @@ static int lk_mm_start(int i) {
     lk_mm_bn = lk_mm_bi = 0; lk_mm_frame = 0; lk_mm_acc = 1.0; lk_mm_prev[0] = lk_mm_prev[1] = lk_mm_nowf[0] = lk_mm_nowf[1] = 0;
     lk_mm_lsf = (uint64_t)(lk_mm_p[i].ls * lk_mm_hz); lk_mm_lef = (uint64_t)(lk_mm_p[i].le * lk_mm_hz);
     if (lk_mm_p[i].ls <= 0 && lk_mm_p[i].le <= 0 && lk_mm_dec.tag_ls >= 0) { lk_mm_lsf = (uint64_t)lk_mm_dec.tag_ls; if (lk_mm_dec.tag_ll > 0) lk_mm_lef = (uint64_t)(lk_mm_dec.tag_ls + lk_mm_dec.tag_ll); }   /* the file's own loop (OGG LOOPSTART / LOOPLENGTH) when music.json sets none */
-    if (lk_mm_dbg) printf("musicmod: piece $%02X -> %s (%d Hz, %d ch, loop frames %llu..%llu)\n", lk_mm_p[i].num, lk_mm_p[i].path, lk_mm_hz, lk_mm_ch, (unsigned long long)lk_mm_lsf, (unsigned long long)lk_mm_lef);
+    { const int n = lk_mm_p[i].num; lk_mm_fin = 0; lk_mm_once = (n == 0x10 || n == 0x2C || n == 0x1B) && lk_mm_p[i].ls <= 0 && lk_mm_p[i].le <= 0 && lk_mm_dec.tag_ls < 0; }
+    if (lk_mm_dbg) printf("musicmod: piece $%02X -> %s (%d Hz, %d ch, loop frames %llu..%llu%s)\n", lk_mm_p[i].num, lk_mm_p[i].path, lk_mm_hz, lk_mm_ch, (unsigned long long)lk_mm_lsf, (unsigned long long)lk_mm_lef, lk_mm_once ? ", plays once" : "");
     return 1;
 }
 int lk_musmod_mute(void) { return lk_mm_open && !lk_mm_paused && !lk_mm_opv; }   /* sound.c: the original music channels are silent while an own song plays */
@@ -95,7 +97,7 @@ void lk_musmod_cmd(unsigned v) {   /* every sound command the 68K writes to the 
     if (lk_mm_n <= 0 || lk_mm_useroff) return;
     if (v >= 1 && v <= 0x2F) {
         int i = -1; for (int k = 0; k < lk_mm_n; k++) if (lk_mm_p[k].num == (int)v) i = k;
-        if (i >= 0) { if (lk_mm_cur == i && lk_mm_open) { if (lk_mm_paused && lk_mm_dbg) printf("musicmod: $%02X resumes\n", v); lk_mm_paused = 0; lk_mm_fade = 0; } else lk_mm_start(i); }
+        if (i >= 0) { if (lk_mm_cur == i && lk_mm_open && !lk_mm_fin) { if (lk_mm_paused && lk_mm_dbg) printf("musicmod: $%02X resumes\n", v); lk_mm_paused = 0; lk_mm_fade = 0; } else lk_mm_start(i); }
         else if (lk_mm_open && lk_mm_fade > 0) { lk_mm_close(); if (lk_mm_dbg) printf("musicmod: $%02X while fading out: the song ends\n", v); }   /* the game faded it out: it is over, as the original */
         else if (lk_mm_open && !lk_mm_paused) { lk_mm_paused = 1; if (lk_mm_dbg) printf("musicmod: $%02X (no own song) pauses the song\n", v); }   /* a fanfare / another room: the original plays */
     }
@@ -103,7 +105,15 @@ void lk_musmod_cmd(unsigned v) {   /* every sound command the 68K writes to the 
     else if (v == 0xFE) { lk_mm_last = -1; if (lk_mm_open) { lk_mm_close(); if (lk_mm_dbg) printf("musicmod: stop\n"); } }   /* SND_Stop */
     /* (fade / stop: no piece plays afterwards, so a song chosen in the workshop for the last piece must not start in the silence; review 2026-12-02) */
 }
-void lk_musmod_reset(void) { lk_mm_close(); }   /* a quick load: the song is not in the save state (the next music command starts it again) */
+void lk_musmod_reset(void) { lk_mm_close(); }
+void lk_musmod_stateload(int bgm) {   /* a save state was loaded (patch_savestate.py, LK_QSTATE v2 does not go through z80_set_context): the song of the STATE's room music
+   g_BGM $FF1156 plays (from its start), or the original if that piece has none; GitHub #30 (paul-met): the song of the room before the load went on */
+    lk_mm_load(); lk_mm_close();
+    lk_mm_last = (bgm >= 1 && bgm <= 0x2F) ? bgm : -1;
+    if (lk_mm_off || lk_mm_useroff || lk_mm_last < 0) return;
+    for (int i = 0; i < lk_mm_n; i++) if (lk_mm_p[i].num == bgm) { lk_mm_start(i); break; }
+    if (lk_mm_dbg) printf("musicmod: state load, room music $%02X\n", bgm);
+}   /* a quick load: the song is not in the save state (the next music command starts it again) */
 static int lk_mm_next(float *l, float *r) {   /* the next source frame (loops at the loop end / the end of the file) */
     for (int tries = 0; lk_mm_bi >= lk_mm_bn; tries++) {
         if (tries > 2) return 0;
@@ -112,6 +122,7 @@ static int lk_mm_next(float *l, float *r) {   /* the next source frame (loops at
         else if (lk_mm_lef && lk_mm_frame + want / (size_t)lk_mm_ch > lk_mm_lef) want = (size_t)(lk_mm_lef - lk_mm_frame) * (size_t)lk_mm_ch;
         size_t got = want ? lk_mm_src_read(&lk_mm_dec, lk_mm_buf, want) : 0;
         if (!got) {   /* loop */
+            if (lk_mm_once) return 0;   /* a piece that plays once: the end */
             if (lk_mm_src_seek(&lk_mm_dec, lk_mm_lsf)) return 0;
             lk_mm_frame = lk_mm_lsf; continue; }
         lk_mm_bn = (int)got; lk_mm_bi = 0;
@@ -145,6 +156,8 @@ static int lk_mm_pvnext(float *l, float *r) {
     *l = lk_mm_pvbuf[lk_mm_pvi]; *r = lk_mm_pvch == 2 ? lk_mm_pvbuf[lk_mm_pvi + 1] : *l; lk_mm_pvi += lk_mm_pvch; return 1;
 }
 static int lk_musmod_mix(const int16_t *in, int16_t *out, int n) {   /* 1 = out holds in + the own song */
+    { static long f = -2; static int num; if (f == -2) { const char *e = getenv("LANDSTALKER_ORIGPV_TEST"); f = -1; if (e && *e) sscanf(e, "%ld:%x", &f, &num); }   /* test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) */
+      if (f >= 0) { extern long platform_frame_number(void); if (platform_frame_number() >= f) { extern int lk_snd_origpv(int); printf("musicmod: test: piece $%02X started at frame %ld\n", num, platform_frame_number()); lk_snd_origpv(num); f = -1; } } }
     if (lk_mm_opv) return 0;   /* the original piece alone */
     if (lk_mm_pvon && n > 0) {   /* the preview replaces the whole sound */
         int music, sfx, talk; lk_snd_get(&music, &sfx, &talk); (void)sfx; (void)talk;
@@ -156,12 +169,12 @@ static int lk_musmod_mix(const int16_t *in, int16_t *out, int n) {   /* 1 = out 
         }
         return 1;
     }
-    if (!lk_mm_open || lk_mm_paused || n <= 0) return 0;
+    if (!lk_mm_open || lk_mm_paused || lk_mm_fin || n <= 0) return 0;   /* (fin: the song of a once-piece is over, the original stays muted) */
     int music, sfx, talk; lk_snd_get(&music, &sfx, &talk);
     const float rms = lk_mm_rms[lk_mm_cur], lev = rms > 1.0f ? LK_MM_TARGET / rms : 0.35f;   /* matched loudness (not measured yet: a safe guess) */
     const float g = (lev < 0.05f ? 0.05f : lev > 4.0f ? 4.0f : lev) * (float)lk_mm_p[lk_mm_cur].vol / 100.0f * (float)music / 100.0f, step = (float)lk_mm_hz / 44100.0f;
     for (int i = 0; i < n; i++) {
-        while (lk_mm_acc >= 1.0) { lk_mm_prev[0] = lk_mm_nowf[0]; lk_mm_prev[1] = lk_mm_nowf[1]; if (!lk_mm_next(&lk_mm_nowf[0], &lk_mm_nowf[1])) { lk_mm_close(); memcpy(out, in, (size_t)n * 4); return 1; } lk_mm_acc -= 1.0; }
+        while (lk_mm_acc >= 1.0) { lk_mm_prev[0] = lk_mm_nowf[0]; lk_mm_prev[1] = lk_mm_nowf[1]; if (!lk_mm_next(&lk_mm_nowf[0], &lk_mm_nowf[1])) { if (lk_mm_once) { lk_mm_fin = 1; if (lk_mm_dbg) printf("musicmod: $%02X played once, ends\n", lk_mm_p[lk_mm_cur].num); for (int k = i; k < n; k++) { out[2 * k] = in[2 * k]; out[2 * k + 1] = in[2 * k + 1]; } return 1; } lk_mm_close(); memcpy(out, in, (size_t)n * 4); return 1; } lk_mm_acc -= 1.0; }
         float f = (float)lk_mm_acc, fg = g;
         if (lk_mm_fade > 0) { fg *= (float)lk_mm_fade / (float)lk_mm_fadelen; if (--lk_mm_fade == 0) { for (int k = i; k < n; k++) { out[2 * k] = in[2 * k]; out[2 * k + 1] = in[2 * k + 1]; } lk_mm_close(); return 1; } }
         for (int c = 0; c < 2; c++) { float s = (lk_mm_prev[c] + (lk_mm_nowf[c] - lk_mm_prev[c]) * f) * fg + (float)in[2 * i + c]; out[2 * i + c] = (int16_t)(s > 32767.f ? 32767 : s < -32768.f ? -32768 : s); }
