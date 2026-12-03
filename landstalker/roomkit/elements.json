@@ -1307,7 +1307,7 @@
    "bg": [],
    "edge_black": true,
    "name": "Big warp tree: crown + trunk (tree room 512, stands in a black void)",
-   "status": "part of big_tree"
+   "status": "part of big_tree (OK 2026-12-03)"
   },
   "big_tree_roots": {
    "src": 512,
@@ -2061,7 +2061,7 @@
    ],
    "flood_min": 10,
    "name": "Big warp tree: roots + grass tufts, dirt island removed (tree room 512)",
-   "status": "part of big_tree",
+   "status": "part of big_tree (OK 2026-12-03)",
    "note": "flood_key 2/3/4 = island dirt from the void inwards, flood_specks 13/15 = lone dark dirt dots, keep = ellipse inside the island top edge (its rim drew a ring on grass), flood_min 10 = leftover crumbs"
   },
   "big_tree": {
@@ -2157,7 +2157,7 @@
      0
     ]
    ],
-   "status": "to check"
+   "status": "OK by the user 2026-12-03"
   }
  }
 }
