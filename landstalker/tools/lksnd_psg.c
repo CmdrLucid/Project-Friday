@@ -7,6 +7,7 @@
    The functions mirror Genesis Plus GX's psg.h so that the glue (tools/patch_chips.py) can switch between the two. */
 #include <stdint.h>
 #include <string.h>
+#include <stdio.h>
 
 typedef void (*lkpsg_sink_t)(unsigned time, int dl, int dr);
 typedef struct {
@@ -62,6 +63,22 @@ void lkpsg_reset(void) {
     lkpsg.clocks = 0;
 }
 
+/* A period counter far away from the chip's clock (seen 2026-12-03 in a quick save: tone 3 / noise at 1616703616 with the clock at 530760) never
+   reaches the clock again ('(unsigned)ts < clocks' stays false): the channel stays silent for minutes, and with it the effects the driver plays there
+   (jump, menu cursor).  Valid counters lie within about one period of the clock; one outside +-2^24 master cycles is put back to the clock (the
+   channel's phase restarts there, inaudible) and reported, so that the place that made it can be found (root still open, HANDOFF 0a607). */
+static void lkpsg_fixcnt(const char *where) {
+    int i;
+    for (i = 0; i < 4; i++) {
+        int d = lkpsg.freq_cnt[i] - lkpsg.clocks;
+        if (d > (1 << 24) || d < -(1 << 24)) {
+            static int told;
+            if (told++ < 20) fprintf(stderr, "psg: %s: channel %d period counter %d far from the clock %d, put back to the clock\n", where, i + 1, lkpsg.freq_cnt[i], lkpsg.clocks);
+            lkpsg.freq_cnt[i] = lkpsg.clocks;
+        }
+    }
+}
+
 /* save state: the same fields in the same order as the reference core, so that quick saves stay compatible */
 int lkpsg_save(uint8_t *s) {
     int n = 0;
@@ -81,6 +98,7 @@ int lkpsg_load(uint8_t *s) {
     LKP_GET(lkpsg.clocks) LKP_GET(lkpsg.latch) LKP_GET(lkpsg.shift) LKP_GET(lkpsg.regs) LKP_GET(lkpsg.freq_inc) LKP_GET(lkpsg.freq_cnt)
     LKP_GET(lkpsg.polarity) LKP_GET(lkpsg.out)
 #undef LKP_GET
+    lkpsg_fixcnt("state load");   /* quick saves made before the fix can carry a broken counter */
     if (lkpsg.shift & 1) { delta[0] += lkpsg.out[3][0]; delta[1] += lkpsg.out[3][1]; }   /* ... and the new state's output added */
     for (i = 0; i < 3; i++) if (lkpsg.polarity[i] > 0) { delta[0] += lkpsg.out[i][0]; delta[1] += lkpsg.out[i][1]; }
     if (lkpsg_sink) lkpsg_sink(lkpsg.clocks, delta[0], delta[1]);
@@ -148,6 +166,7 @@ void lkpsg_end_frame(unsigned clocks) {
     }
     lkpsg.clocks -= clocks;                                     /* the time stamps of the next frame start at 0 */
     for (i = 0; i < 4; i++) lkpsg.freq_cnt[i] -= clocks;
+    lkpsg_fixcnt("frame end");
 }
 
 static void lkpsg_run(unsigned clocks) {

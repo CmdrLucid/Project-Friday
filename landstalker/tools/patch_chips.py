@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Own sound chips (2026-10-29, docs/SOUND_PLAN.md section 9): switches Genesis Plus GX's chip cores for our own (tools/lksnd_psg.c, later lksnd_ym.c).
+v3 note (2026-12-03): lksnd_psg.c puts a period counter that is far from the chip clock back to the clock (state load + frame end) and reports it (a quick save carried tone 3 at 1616703616: jump / menu effects silent after loading it).
 Env LANDSTALKER_CHIPS = comma list of the cores that are OURS: 'psg' (SN76489), 'ym' (YM2612, tools/lksnd_ym.c); default = see DEFAULT below; 'gpgx' / 'none' = all from GPGX (the old way).
 The glue keeps the reference core in place (for A/B tests with the audio capture LANDSTALKER_WAV: the outputs must be sample identical).
 Idempotent.  usage: patch_chips.py path/to/genrecomp   (after patch_sndsep.py, which adds the volume hooks lk_snd_unity / lk_snd_gain)"""
