@@ -43,6 +43,24 @@ Claude AND later by modders in a room editor. NOT in any release yet, NOT in the
 5. **Click editor** (browser tool on the Deck like `remake/tools/editor.py`): paint ground / forest, place elements, set exits.
 6. Only when the user wants it: Mod Workshop + release.
 
+## Progress (2026-12-03, Deck, Opus 5.5; pictures only, nothing in the game yet)
+- `tools/roomkit.py`: `extract` (element from a height map seed), `show` (element x4 with pixel ruler + mask outlines), `room` (room file -> picture
+  + height map), masks per element: `keep` / `cut` polygons (points relative to the element's own picture), `edge_black` (black room-edge void
+  around the element removed, black outline next to coloured pixels kept), `flood_key` + `flood_specks` + `flood_min` (dirt island removed from
+  the void inwards through its colour indices, lone dark dots and crumbs too; roots with other colours stay), `key` (colour indices see-through),
+  parts with offsets and `on_top` (a piece drawn over both planes, e.g. the open door over the trunk).
+- `roomkit/elements.json` (OK by the user unless noted): `stone_pillar` (564), `pine` (457, the only free-standing pine of the game), `bush` (424, the
+  only free-standing round bush; 488's "bush" is FOUR bushes, user), `big_tree` (512 crown + roots, island dirt removed, ring removed with a keep
+  ellipse inside the island's top edge), `tree_house` (= big tree + the open door trunk piece without face, which lies at (-12, 13) cells on the trunk:
+  88 % of its pixels equal the trunk there); optional groups `pine_two_oaks`, `pines_oaks_group`, `three_oaks`, `bushes_four`.
+- LESSONS: free-standing objects only (everything in a group hides parts of its neighbours; four 'identical' bushes differ in detail, no
+  reconstruction); objects in the FG layer have a transparent background and come out clean; a FOREST = single pines on a lattice of step 1 cell,
+  drawn back to front (x + y), looks like the original forest (user: variant A OK; the original forest tops are a darker drawing).
+- Room file `roomkit/rooms/nymph_hub.json` (draft 5: tree in the middle, 10 gates on four sides clear of the crown); `nymph_hub_treehouses.json`
+  (test: tree houses at the back forest edges, their crowns merge with the forest). User 2026-12-03: no forest ring needed, orientation = Destel
+  (terraces, walls, stairs, canal, flower beds); FIRST the rock / terrace brush, then paths / beds / houses.
+- Destel 726 (tileset 7): ground levels 1 / 5 / 9 (walls 4 height units = 4 diagonal picture cells), back cliff blocked 13, stairs 9 -> 8 -> 7 -> 6 -> 5.
+
 ## Open
 - How the gates name their target (signs, a sister who explains, both).
 - 10 trees: one gate each, or one gate for the two Greenmaze trees.
