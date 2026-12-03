@@ -304,8 +304,8 @@
    ],
    "status": "to check"
   },
-  "bush": {
-   "name": "Round bush, three crowns (room 488, stands alone at the room edge)",
+  "bushes_four": {
+   "name": "Four round bushes (room 488)",
    "src": 488,
    "fg": [
     [
@@ -379,6 +379,45 @@
    ],
    "bg": [],
    "edge_black": true,
+   "status": "group (optional); user 2026-12-03: \"das sind 4 Buesche, nicht einer\""
+  },
+  "bush": {
+   "name": "Single round bush (route room 424, stands alone, all neighbour cells empty)",
+   "src": 424,
+   "seed": [
+    11,
+    12
+   ],
+   "fg": [
+    [
+     22,
+     22
+    ],
+    [
+     22,
+     23
+    ],
+    [
+     23,
+     23
+    ],
+    [
+     23,
+     24
+    ],
+    [
+     24,
+     24
+    ]
+   ],
+   "bg": [],
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ]
+   ],
    "status": "to check"
   }
  }
