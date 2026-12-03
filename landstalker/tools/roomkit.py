@@ -167,7 +167,7 @@ def render(rom, cells, backdrop=(0, 0, 0)):
             s = Src.get(rom, room); i = s.tp(t, hf, vf)[iy][ix]
             if not i: continue
             n = bc >> 4
-            if n < len(ops) and 'mask_at' in ops[n] and masked(ops[n]['el'], X - ops[n]['mask_at'][0], Y - ops[n]['mask_at'][1]): continue
+            if n < len(ops) and 'mask_at' in ops[n] and masked(ops[n]['el'], X - ops[n]['mask_at'][0], Y - ops[n]['mask_at'][1], rom): continue
             if n in ckeys and i in ckeys[n]: continue
             if n in rims and (X, Y) in rims[n]: continue
             c = s.pal0[i] if line == 0 else None
@@ -254,9 +254,36 @@ def inside(poly, x, y):
         if (y1 > py) != (y2 > py) and px < x1 + (py - y1) * (x2 - x1) / (y2 - y1): c = not c
     return c
 
-def masked(el, lx, ly):
+_edge_cache = {}
+def edge_black(rom, el):
+    """el["edge_black"]: black (colour $000) pixels connected to the outside of the element's own picture = room edge / void, not part of it"""
+    k = id(el)
+    if k not in _edge_cache:
+        s = Src.get(rom, el['src']); ox, oy = el_origin(el); m = {}
+        for L, C, key in (('FG', 146, 'fg'), ('BG', 148, 'bg')):
+            for x, y in el[key]:
+                v = s.arr[L].get((x, y), 0) & 0x3FF
+                if not v: continue
+                for n, wd in enumerate(s.g['blocks'][v]):
+                    tc = 2 * (x - y) + C + (n & 1); tr = x + y + (n >> 1); t = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)
+                    for iy in range(8):
+                        for ix in range(8):
+                            if t[iy][ix]: m[(tc * 8 + ix - ox, tr * 8 + iy - oy)] = s.pal0[t[iy][ix]] if (wd >> 13) & 3 == 0 else 1
+        W = max(p[0] for p in m) + 2; H = max(p[1] for p in m) + 2
+        free = lambda p: p not in m or m[p] == 0
+        seen, todo = set(), [(-1, -1)]
+        while todo:
+            p = todo.pop()
+            if p in seen or not (-1 <= p[0] <= W and -1 <= p[1] <= H) or not free(p): continue
+            seen.add(p); todo += [(p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1)]
+        near = lambda p: any(m.get((p[0] + a, p[1] + b), 0) for a in (-1, 0, 1) for b in (-1, 0, 1))   # black next to a coloured pixel = the outline
+        _edge_cache[k] = {p for p in seen if p in m and not near(p)}
+    return _edge_cache[k]
+
+def masked(el, lx, ly, rom=None):
     """True = pixel (lx, ly) of the element's own picture is NOT part of it.  el["keep"]: polygons (only pixels inside one stay),
-    el["cut"]: polygons (pixels inside are removed); points [x, y] relative to el_origin()"""
+    el["cut"]: polygons (pixels inside are removed); points [x, y] relative to el_origin(); el["edge_black"]: see edge_black()"""
+    if el.get('edge_black') and rom is not None and (lx, ly) in edge_black(rom, el): return True
     if el.get('keep') and not any(inside(p, lx, ly) for p in el['keep']): return True
     return any(inside(p, lx, ly) for p in el.get('cut', ()))
 
@@ -265,7 +292,7 @@ def element_cells(rom, el, to=(0, 0), opt=0, cells=None):
     out = cells if cells is not None else {'FG': {}, 'BG': {}, 'ops': []}
     out.setdefault('ops', []); n = len(out['ops'])
     ox, oy = el_origin(el)
-    out['ops'].append({'el': el, 'mask_at': (ox + 16 * (to[0] - to[1]), oy + 8 * (to[0] + to[1]))} if (el.get('keep') or el.get('cut')) else {})
+    out['ops'].append({'el': el, 'mask_at': (ox + 16 * (to[0] - to[1]), oy + 8 * (to[0] + to[1]))} if (el.get('keep') or el.get('cut') or el.get('edge_black')) else {})
     s = Src.get(rom, el['src'])
     for L, key in (('FG', 'fg'), ('BG', 'bg')):
         for x, y in el[key]:

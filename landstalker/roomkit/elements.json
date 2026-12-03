@@ -117,7 +117,7 @@
     ]
    ],
    "bg": [],
-   "status": "to check"
+   "status": "group (optional; user 2026-12-03 prefers single pines / bushes to build groups himself)"
   },
   "pines_oaks_group": {
    "name": "Two pines and three round trees (Greenmaze)",
@@ -202,7 +202,7 @@
     ]
    ],
    "bg": [],
-   "status": "to check"
+   "status": "group (optional; user 2026-12-03 prefers single pines / bushes to build groups himself)"
   },
   "three_oaks": {
    "name": "Three round trees (Greenmaze)",
@@ -255,6 +255,130 @@
     ]
    ],
    "bg": [],
+   "status": "group (optional; user 2026-12-03 prefers single pines / bushes to build groups himself)"
+  },
+  "pine": {
+   "name": "Single pine (route room 457, stands alone)",
+   "src": 457,
+   "seed": [
+    8,
+    13
+   ],
+   "fg": [
+    [
+     17,
+     21
+    ],
+    [
+     17,
+     22
+    ],
+    [
+     18,
+     22
+    ],
+    [
+     18,
+     23
+    ],
+    [
+     19,
+     23
+    ],
+    [
+     19,
+     24
+    ],
+    [
+     20,
+     24
+    ]
+   ],
+   "bg": [],
+   "footprint": [
+    [
+     0,
+     0,
+     17152
+    ]
+   ],
+   "status": "to check"
+  },
+  "bush": {
+   "name": "Round bush, three crowns (room 488, stands alone at the room edge)",
+   "src": 488,
+   "fg": [
+    [
+     31,
+     55
+    ],
+    [
+     32,
+     55
+    ],
+    [
+     32,
+     56
+    ],
+    [
+     32,
+     57
+    ],
+    [
+     32,
+     58
+    ],
+    [
+     33,
+     56
+    ],
+    [
+     33,
+     57
+    ],
+    [
+     33,
+     58
+    ],
+    [
+     33,
+     59
+    ],
+    [
+     34,
+     57
+    ],
+    [
+     34,
+     58
+    ],
+    [
+     34,
+     59
+    ],
+    [
+     35,
+     58
+    ],
+    [
+     35,
+     59
+    ],
+    [
+     35,
+     60
+    ],
+    [
+     36,
+     60
+    ],
+    [
+     37,
+     60
+    ]
+   ],
+   "bg": [],
+   "edge_black": true,
    "status": "to check"
   }
  }
