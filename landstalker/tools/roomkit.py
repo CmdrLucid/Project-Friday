@@ -375,6 +375,45 @@ def show(rom, el, outp, scale=4, bg=(60, 0, 60), ruler=False, nomask=False):
         im = big
     im.save(outp)
 
+def lib_load():
+    return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'roomkit', 'elements.json')))['elements']
+
+def src_ground(rom, el):
+    """ground height around an element's seed in its source room (most common walkable height within 5 cells)"""
+    if 'ground' in el: return el['ground']
+    from collections import Counter
+    s = Src.get(rom, el['src']); hm = s.arr['HM']; W, H = hm_valid(rom, el['src']); sx, sy = el['seed']
+    c = Counter((hm[(x, y)] >> 8) & 15 for x in range(sx - 5, sx + 6) for y in range(sy - 5, sy + 6)
+                if 0 <= x < W and 0 <= y < H and hm.get((x, y), 0x4000) != 0x4000 and not (hm[(x, y)] >> 8) & 0x40)
+    el['ground'] = c.most_common(1)[0][0] if c else 0
+    return el['ground']
+
+def build_room(rom, room, lib=None):
+    """a room file (roomkit/rooms/*.json) -> cells for render() + height map {(x, y): word} in the room's own floor cells.
+    room: {"size": [W, H], "ground": {"src": R, "cell": [x, y]} (one BG block repeated), "forest": [{"el": "pine", "rect": [x0, y0, x1, y1], "step": 1}],
+           "place": [{"el": NAME, "at": [x, y]}]}.  Floor cell (x, y) at height 0 = picture cell (x + 12, y + 12); an element whose seed stands on
+    ground g in its source moves by (at - seed) - (0 - g) picture cells.  Everything is drawn back to front (x + y of the floor cell)."""
+    lib = lib or lib_load(); W, H = room['size']
+    cells = {'FG': {}, 'BG': {}, 'ops': [{}]}; hm = {}
+    gsrc = Src.get(rom, room['ground']['src']); gword = gsrc.arr['BG'][tuple(room['ground']['cell'])]
+    for y in range(H):
+        for x in range(W):
+            cells['BG'][(x + 12, y + 12)] = [(room['ground']['src'], gword, 0)]; hm[(x, y)] = 0
+    items = [(p['el'], tuple(p['at'])) for p in room.get('place', [])]
+    for f in room.get('forest', []):
+        x0, y0, x1, y1 = f['rect']; st = f.get('step', 1)
+        items += [(f.get('el', 'pine'), (x, y)) for y in range(y0, y1 + 1, st) for x in range(x0, x1 + 1, st)]
+    items.sort(key=lambda it: (it[1][0] + it[1][1], it[1][0]))
+    for name, (ax, ay) in items:
+        el = lib[name]; parts = [lib[q] for q in el['parts']] if 'parts' in el else [el]
+        g = src_ground(rom, el); sx, sy = el['seed']
+        to = (ax - sx + g, ay - sy + g)
+        for part in parts: element_cells(rom, part, to, cells=cells)
+        for dx, dy, w in el.get('footprint', []):
+            h = max(((w >> 8) & 15) - g, 0)                         # height above its ground -> above our ground 0
+            hm[(ax + dx, ay + dy)] = (w & 0xF0FF) | (h << 8)
+    return cells, hm
+
 def grid(rom, room, outp):
     from PIL import Image, ImageDraw
     s = Src.get(rom, room)
@@ -398,6 +437,10 @@ if __name__ == '__main__':
     elif cmd == 'show':                                              # roomkit.py ROM show NAME out.png [nomask]  (element from roomkit/elements.json, x4 with ruler + mask)
         lib = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'roomkit', 'elements.json')))
         show(rom, lib['elements'][sys.argv[3]], sys.argv[4], ruler=True, nomask=len(sys.argv) > 5)
+    elif cmd == 'room':                                              # roomkit.py ROM room ROOMFILE.json out.png  (needs Pillow for nothing; plain png)
+        cells, hm = build_room(rom, json.load(open(sys.argv[3])))
+        W, H, rgb, _ = render(rom, cells); romrender.png(sys.argv[4], W, H, rgb)
+        print('room: %d x %d px -> %s (%d height map cells)' % (W, H, sys.argv[4], len(hm)))
     elif cmd == 'build':
         rec = json.load(open(sys.argv[3])); cells = build(rom, rec)
         W, H, rgb, _ = render(rom, cells); romrender.png(sys.argv[4], W, H, rgb)

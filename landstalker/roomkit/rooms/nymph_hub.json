@@ -1,0 +1,230 @@
+{
+ "version": 1,
+ "name": "Nymph village hub (draft 4)",
+ "size": [
+  46,
+  46
+ ],
+ "ground": {
+  "src": 561,
+  "cell": [
+   44,
+   38
+  ]
+ },
+ "forest": [
+  {
+   "el": "pine",
+   "rect": [
+    0,
+    0,
+    5,
+    45
+   ]
+  },
+  {
+   "el": "pine",
+   "rect": [
+    6,
+    0,
+    45,
+    5
+   ]
+  },
+  {
+   "el": "pine",
+   "rect": [
+    43,
+    6,
+    45,
+    45
+   ]
+  },
+  {
+   "el": "pine",
+   "rect": [
+    6,
+    43,
+    42,
+    45
+   ]
+  }
+ ],
+ "place": [
+  {
+   "el": "big_tree",
+   "at": [
+    14,
+    14
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    15
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    17
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    20
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    22
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    25
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    27
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    30
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    32
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    35
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    37
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    15,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    17,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    20,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    22,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    25,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    27,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    30,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    32,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    35,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    37,
+    9
+   ]
+  },
+  {
+   "el": "bush",
+   "at": [
+    24,
+    24
+   ]
+  },
+  {
+   "el": "bush",
+   "at": [
+    31,
+    34
+   ]
+  },
+  {
+   "el": "bush",
+   "at": [
+    34,
+    31
+   ]
+  },
+  {
+   "el": "bush",
+   "at": [
+    38,
+    38
+   ]
+  }
+ ]
+}
