@@ -1,0 +1,192 @@
+{
+ "version": 1,
+ "name": "Destel terrace (4 height units, grass)",
+ "note": "Pieces per floor cell: key = the cell's 3 x 3 neighbourhood (height differences, order (-1,-1) (0,-1) (1,-1) (-1,0) (1,0) (-1,1) (0,1) (1,1)) + parity along the wall; every BG block the cell owns (block centre shows the cell) is copied from the same offset of the source cell. FG of straight pieces stays empty (the sources' FG holds bush trunks / pine feet). User OK 2026-12-03: straight light + dark wall. Corners, wall ends, inner corners: no pieces of their own; tools/roomterrain.py cuts them pixel by pixel from the straight walls (user OK 2026-12-03: \"sieht gut aus\", hard cuts without an edge line, back edges grass to grass).",
+ "grass": {
+  "room": 726,
+  "bg_block": 25
+ },
+ "pieces": [
+  {
+   "name": "light wall top (face to +y)",
+   "cfg": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    -4,
+    -4,
+    -4
+   ],
+   "room": 726,
+   "by_parity": {
+    "0": [
+     13,
+     30
+    ],
+    "1": [
+     14,
+     30
+    ]
+   },
+   "fg": false,
+   "ok": "2026-12-03"
+  },
+  {
+   "name": "light wall foot",
+   "cfg": [
+    4,
+    4,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "room": 726,
+   "by_parity": {
+    "0": [
+     13,
+     31
+    ],
+    "1": [
+     14,
+     31
+    ]
+   },
+   "fg": false,
+   "ok": "2026-12-03"
+  },
+  {
+   "name": "dark wall top (face to +x)",
+   "cfg": [
+    0,
+    0,
+    -4,
+    0,
+    -4,
+    0,
+    0,
+    -4
+   ],
+   "room": 726,
+   "by_parity": {
+    "1": [
+     24,
+     18
+    ],
+    "0": [
+     24,
+     19
+    ]
+   },
+   "fg": false,
+   "ok": "2026-12-03"
+  },
+  {
+   "name": "dark wall foot",
+   "cfg": [
+    4,
+    0,
+    0,
+    4,
+    0,
+    4,
+    0,
+    0
+   ],
+   "room": 726,
+   "by_parity": {
+    "1": [
+     25,
+     18
+    ],
+    "0": [
+     25,
+     19
+    ]
+   },
+   "fg": false,
+   "ok": "2026-12-03"
+  }
+ ],
+ "stairs": {
+  "v1": {
+   "name": "Destel stair, left posts with brace triangles (room 726 bottom left, 9 -> 5)",
+   "room": 726,
+   "first_step": [
+    9,
+    31
+   ],
+   "rail": 2.5,
+   "left_unit": {
+    "cap": [
+     456,
+     464
+    ],
+    "cap_top": 200,
+    "brace_top": 205,
+    "edge": [
+     [
+      454,
+      205
+     ],
+     [
+      451,
+      212
+     ],
+     [
+      448,
+      217
+     ],
+     [
+      447,
+      222
+     ],
+     [
+      446,
+      225
+     ]
+    ],
+    "steps": [
+     -2,
+     -1,
+     0,
+     1
+    ]
+   },
+   "note": "BG only (the FG bushes in front go); left unit traced on the source picture (render coordinates of tools/roomkit.render), user OK 2026-12-03 with 4 left posts",
+   "ok": "2026-12-03"
+  },
+  "v2": {
+   "name": "Destel stair, plain left posts (room 726 upper right, 9 -> 5, canal at both sides)",
+   "room": 726,
+   "first_step": [
+    34,
+    16
+   ],
+   "rail": 2.5,
+   "min_rail": 30,
+   "fg": true,
+   "drop_colours": [
+    3782,
+    2080,
+    3168
+   ],
+   "copy": [
+    [
+     1137,
+     1152,
+     306,
+     340,
+     16,
+     -8
+    ]
+   ],
+   "note": "FG + BG (step fronts in FG hide the post feet); canal water colours dropped; the railing piece between the front and the middle right post repeated one cell along the side where Destel shows only the dark flank above the canal (user 2026-12-03)",
+   "ok": "2026-12-03"
+  }
+ }
+}

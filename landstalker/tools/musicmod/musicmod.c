@@ -40,6 +40,7 @@ static uint64_t lk_mm_frame, lk_mm_lsf, lk_mm_lef;   /* source frame position, l
 static double lk_mm_acc; static float lk_mm_prev[2], lk_mm_nowf[2];   /* linear resampling to 44100 Hz */
 static int lk_mm_fade, lk_mm_fadelen;   /* $FD: frames of fade-out left */
 static int lk_mm_dbg = -1, lk_mm_off, lk_mm_last = -1, lk_mm_useroff;   /* useroff: switched off on the workshop's Mods page (<mods>/switches.json; musicmod.dat line 'OFF'): the songs stay listed, the original plays */   /* off: LANDSTALKER_MUSICMOD=0; last: the last music number the game sent */
+static int lk_mm_opv;   /* the ORIGINAL piece playing as a preview in the workshop (lk_musmod_origpv; bus.c lk_snd_origpv saved the sound state) */
 static float lk_mm_rms[48];   /* loudness of each song (0 = not measured yet): the song is matched to the original music (LK_MM_TARGET) */
 #define LK_MM_TARGET 1700.0f   /* RMS of the original music at full volume (measured 2026-12-02, Massan / overworld: 1500..1900) */
 static void lk_mm_measure_start(void);
@@ -85,7 +86,7 @@ static int lk_mm_start(int i) {
     if (lk_mm_dbg) printf("musicmod: piece $%02X -> %s (%d Hz, %d ch, loop frames %llu..%llu)\n", lk_mm_p[i].num, lk_mm_p[i].path, lk_mm_hz, lk_mm_ch, (unsigned long long)lk_mm_lsf, (unsigned long long)lk_mm_lef);
     return 1;
 }
-int lk_musmod_mute(void) { return lk_mm_open && !lk_mm_paused; }   /* sound.c: the original music channels are silent while an own song plays */
+int lk_musmod_mute(void) { return lk_mm_open && !lk_mm_paused && !lk_mm_opv; }   /* sound.c: the original music channels are silent while an own song plays */
 void lk_musmod_cmd(unsigned v) {   /* every sound command the 68K writes to the Z80 mailbox $1FFF */
     lk_mm_load();
     v &= 0xFF;
@@ -120,8 +121,9 @@ static int lk_mm_next(float *l, float *r) {   /* the next source frame (loops at
 }
 /* ---------- listening preview (the workshop's Music page): one song alone, the game's sound silent meanwhile (MOD_WORKSHOP_PLAN 3) ---------- */
 static lk_mm_src_t lk_mm_pv; static int lk_mm_pvon, lk_mm_pvch, lk_mm_pvhz, lk_mm_pvn, lk_mm_pvi; static float lk_mm_pvg, lk_mm_pvp[2], lk_mm_pvc[2]; static double lk_mm_pvacc; static int16_t lk_mm_pvbuf[4096 * 2];
-void lk_musmod_preview(const char *path0, int vol) {   /* path NULL = stop */
+void lk_musmod_preview(const char *path0, int vol) {   /* path NULL = stop (also an original-piece preview) */
     if (lk_mm_pvon) { lk_mm_src_close(&lk_mm_pv); lk_mm_pvon = 0; }
+    if (lk_mm_opv) { extern int lk_snd_origpv(int num); lk_snd_origpv(0); lk_mm_opv = 0; printf("musicmod: original preview ends, the sound as before\n"); }
     if (!path0) return;
     char path[1024]; snprintf(path, sizeof path, "%s", path0); lk_mm_slashes(path);
     if (lk_mm_src_open(&lk_mm_pv, path) || lk_mm_pv.ch < 1 || lk_mm_pv.ch > 2 || lk_mm_pv.hz < 8000 || lk_mm_pv.hz > 96000) { lk_mm_src_close(&lk_mm_pv); printf("musicmod: preview: %s cannot be played\n", path); return; }
@@ -130,13 +132,20 @@ void lk_musmod_preview(const char *path0, int vol) {   /* path NULL = stop */
     lk_mm_pvg = lev * (float)vol / 100.0f; lk_mm_pvch = lk_mm_pv.ch; lk_mm_pvhz = lk_mm_pv.hz; lk_mm_pvn = lk_mm_pvi = 0; lk_mm_pvacc = 1.0; lk_mm_pvp[0] = lk_mm_pvp[1] = lk_mm_pvc[0] = lk_mm_pvc[1] = 0; lk_mm_pvon = 1;
     printf("musicmod: preview %s (x%.2f)\n", path, lk_mm_pvg);
 }
-int lk_musmod_previewing(void) { return lk_mm_pvon; }
+int lk_musmod_previewing(void) { return lk_mm_pvon || lk_mm_opv; }
+int lk_musmod_origpv(int num) {   /* the workshop: listen to the game's own piece num (1..$2F); stop with lk_musmod_preview(NULL, 0).  1 = it plays */
+    extern int lk_snd_origpv(int num);
+    if (lk_mm_pvon) { lk_mm_src_close(&lk_mm_pv); lk_mm_pvon = 0; }
+    if (num < 1 || num > 0x2F || !lk_snd_origpv(num)) { printf("musicmod: original preview $%02X not possible\n", num); return 0; }
+    lk_mm_opv = num; printf("musicmod: original preview $%02X\n", num); return 1;
+}
 static int lk_mm_pvnext(float *l, float *r) {
     for (int t = 0; lk_mm_pvi >= lk_mm_pvn; t++) { if (t > 2) return 0; size_t want = 4096 * 2 - (4096 * 2) % (size_t)lk_mm_pvch; size_t got = lk_mm_src_read(&lk_mm_pv, lk_mm_pvbuf, want);
         if (!got) { if (lk_mm_src_seek(&lk_mm_pv, 0)) return 0; continue; } lk_mm_pvn = (int)got; lk_mm_pvi = 0; }   /* the whole file repeats */
     *l = lk_mm_pvbuf[lk_mm_pvi]; *r = lk_mm_pvch == 2 ? lk_mm_pvbuf[lk_mm_pvi + 1] : *l; lk_mm_pvi += lk_mm_pvch; return 1;
 }
 static int lk_musmod_mix(const int16_t *in, int16_t *out, int n) {   /* 1 = out holds in + the own song */
+    if (lk_mm_opv) return 0;   /* the original piece alone */
     if (lk_mm_pvon && n > 0) {   /* the preview replaces the whole sound */
         int music, sfx, talk; lk_snd_get(&music, &sfx, &talk); (void)sfx; (void)talk;
         const float g = lk_mm_pvg * (float)(music > 0 ? music : 100) / 100.0f, step = (float)lk_mm_pvhz / 44100.0f; (void)in;

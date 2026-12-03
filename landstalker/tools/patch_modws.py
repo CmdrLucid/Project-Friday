@@ -6,7 +6,13 @@ no tab change while the import question is open; 'Not applied yet' stays for a t
 v16 (second review 2026-12-02): no editing / Reset while an import runs (it rewrites the file and reloads every row: the text could land in another row);
 {=name} in the list and the game preview = the name in the shown language (the preview measured '(wally)': wrong line breaks); a stray brace from a paste no longer
 makes Backspace / the cursor jump over text; main character names trimmed; an Apply never takes a stale .modded / .bin of an earlier failed run; the English original cached per row (search).
+v21 (GitHub #30, 2026-12-03): the Music page shows the music folder's full path (was 'Mods/music': a Windows player put his songs next to
+landstalker.exe in the build folder) and opens it in the file manager (SELECT / F4 / a click on the path; SDL_OpenURL, made first when missing).
+v20 (user 2026-12-02): the pad roles follow the GAME's buttons (Deck default: B = confirm (Mega Drive C), A = back (B), X = second action (A), Y = reset; with C unbound:
+confirm = A's button, the second action = the first free face button; rebinding counts);
+the footer shows the real caps, texts name them through [A] / [X] / [B].
 v19 (user 2026-12-02): every opening starts on the Music tab (the leftmost; was Texts).
+v22 (2026-12-03, GitHub #30 Paul's wish): Music page X on a piece set to Original (or on the drop-down's Original entry) plays the GAME'S OWN piece (musicmod.c lk_musmod_origpv, the sound state is saved and put back on X / another page / closing).
 v18 (user 2026-12-02): Music page: the song is chosen from a DROP-DOWN (A / click on the field: Original + every song found; up / down, A take, X listen, B close; mouse click, wheel);
 Mods page: SWITCHES own music on / off (at once, lk_musmod_enable) and own texts + names on / off (every language with own texts is built again, one after the other)
 = <mods>/switches.json (tools/modlayer.py switches: langbuild / jplang / musicmod.py / modwsdata.py); the files stay.
@@ -40,7 +46,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v19"
+VER = "LK_MODWS v22"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -114,7 +120,7 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
     const int sysptr = SDL_ShowCursor(SDL_QUERY); SDL_ShowCursor(SDL_DISABLE);   /* our pixel pointer instead of the system one */
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
     lk_disp_present(lk_rm_lastfb);
-    prev = lk_map_pad();
+    prev = lk_map_pad(); lk_ws_vprev = lk_ws_pad3(NULL);   /* (the opening press is still held) */
     { const char *e = getenv("LANDSTALKER_WSAUTOIMPORT"); if (e && *e) { lk_ws_tab = 3; lk_ws_dirty = 1; lk_disp_present(lk_rm_lastfb); } }   /* test aid (modws.c): ask / keep / replace = import the first good file of <mods>/import at open */
     { const char *e = getenv("LANDSTALKER_WSAUTOEXPORT"); if (e && *e == '1') { lk_ws_tab = 3; lk_ws_export_start(0); } }   /* test aid: =1 exports the own texts at open (Mods page) */
     { const char *e = getenv("LANDSTALKER_WSAUTOMOD"); if (e && *e) { char blk[40], key[80]; const char *t = strchr(e, '='); int n = 0;   /* test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it */
@@ -208,6 +214,24 @@ else:
     s = rep(s, a, "void lk_lang_reload(void) { lk_lg_apply(lk_lg_sel); }   /* " + VER + ": the Mod Workshop's Apply: the running language again from its (rebuilt) file */\n" + a, "lk_lang_reload")
     s = rep(s, a, "const char *lk_lang_curcode(void) { return lk_lg_on && lk_lg_sel >= 0 && lk_lg_sel < lk_lg_nlang ? lk_lg_codes[lk_lg_sel] : \"en\"; }   /* " + VER + ": the code of the game's language (the Mod Workshop) */\n" + a, "lk_lang_tr")
     open(p, "w").write(s); print("func_table.c patched:", VER)
+
+# v20: the workshop's confirm / back / second action = the game's buttons (input.c lk_ws_pad3: Mega Drive C / B / A as bound; user 2026-12-02: on the Deck
+# the game goes back with A, the workshop went back with B)
+p = os.path.join(root, "src/input.c"); s = open(p).read()
+if VER in s: print("input.c already patched:", VER)
+else:
+    a = "uint16_t recomp_input_read_pad(int port) {"
+    s = rep(s, a, "uint32_t lk_ws_pad3(char lab[4][8]) {   /* " + VER + ": the Mod Workshop's four roles on the game's bindings: bit 0 = confirm (the pad button of Mega Drive C, else of A), bit 1 = back (B),\n"
+              "   bit 2 = second action (A when C has a button, else the first free face button X / B / Y / A), bit 3 = reset (Y when free, else the next free face button); lab = their pad caps */\n"
+              "    extern void lk_pad_kick(void); uint32_t m = 0; int c[4] = { 0, 0, 0, 0 }; static const int face[4] = { LKP(SDL_CONTROLLER_BUTTON_X), LKP(SDL_CONTROLLER_BUTTON_B), LKP(SDL_CONTROLLER_BUTTON_Y), LKP(SDL_CONTROLLER_BUTTON_A) };\n"
+              "    lk_bind_init(); lk_pad_kick(); if (!lk_pt_run) SDL_GameControllerUpdate();\n"
+              "    c[0] = lk_bind_pad[LK_BC] ? lk_bind_pad[LK_BC] : lk_bind_pad[LK_BA]; c[1] = lk_bind_pad[LK_BB]; c[2] = lk_bind_pad[LK_BC] ? lk_bind_pad[LK_BA] : 0;\n"
+              "    for (int k = 0; !c[2] && k < 4; k++) if (face[k] != c[0] && face[k] != c[1]) c[2] = face[k];\n"
+              "    if (LKP(SDL_CONTROLLER_BUTTON_Y) != c[0] && LKP(SDL_CONTROLLER_BUTTON_Y) != c[1] && LKP(SDL_CONTROLLER_BUTTON_Y) != c[2]) c[3] = LKP(SDL_CONTROLLER_BUTTON_Y);\n"
+              "    for (int k = 0; !c[3] && k < 4; k++) if (face[k] != c[0] && face[k] != c[1] && face[k] != c[2]) c[3] = face[k];\n"
+              "    for (int i = 0; i < 4; i++) { if (c[i] && lk_pad_code_down(lk_pads, c[i])) m |= 1u << i; if (lab) lk_bind_padlabel(c[i], lab[i], 8); }\n"
+              "    return m;\n}\n" + a, "input.c read_pad")
+    open(p, "w").write(s); print("input.c patched:", VER)
 
 # v10: core/lk_spawn.c = running the helper programs (Linux / Windows), compiled on its own (windows.h stays out of platform_sdl.c)
 import shutil

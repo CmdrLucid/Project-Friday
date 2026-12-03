@@ -1,6 +1,6 @@
 #!/bin/bash
 # Landstalker mit Eingabe-Aufnahme (fuer die Funktions-Messung, siehe docs/replays/README.md). Installiert als ~/Project-Friday-Test/Landstalker_Aufnahme.sh
-# (Vorlage im Repo: landstalker/tools/Landstalker_Aufnahme.sh; v2 2026-10-30).
+# (Vorlage im Repo: landstalker/tools/Landstalker_Aufnahme.sh; v3 2026-12-03).
 #   ~/Project-Friday-Test/Landstalker_Aufnahme.sh          normal: spielt mit einer Kopie deines echten Spielstands; am Ende wird sie zurueckgeschrieben
 #                                      (Speichern / Schnellspeichern waehrend der Aufnahme bleibt erhalten; Sicherung des alten Stands: landstalker.srm.vor_<zeit>)
 #   ~/Project-Friday-Test/Landstalker_Aufnahme.sh neu      neues Spiel: leerer Spielstand (Intro, Anfang)
@@ -12,8 +12,12 @@
 #     (3) die Optionsdateien ~/.landstalker_* beim Start werden nach opts_<zeit>/ kopiert (die Wiedergabe braucht dieselben Optionen);
 #     (4) LANDSTALKER_SNDCLOCK=0: Schnellvorlauf veraendert das Spiel nicht mehr (Musik dabei stumm);
 #     (5) der live benutzte Nativ-Tempo-Wert kommt als LANDSTALKER_NATIVEPACE in die .cfg (Standard An seit 2026-10-30).
+# v3 (2026-12-03, user: in der Aufnahme waren die Kacheln der Save States leer, in der Aufnahme gemachte fehlten danach im normalen Spiel): die Save States
+#     (landstalker.qs<f>[-2..-4] neben dem ROM) werden beim Start in die Aufnahme kopiert (Arbeitskopie save_<zeit>_ende.qs*, Anfangsstand save_<zeit>.qs*
+#     fuer die Wiedergabe) und am Ende neue / geaenderte zurueckgeschrieben (der ersetzte Stand wird vorher als <datei>.vor_<zeit> gesichert).
 ROM=/home/deck/Documents/NonSteamGames/landstalker/landstalker.md
 SAVE=/home/deck/Documents/NonSteamGames/landstalker/landstalker.srm
+QSDIR=$(dirname "$SAVE"); QSSTEM=$(basename "$SAVE" .srm)   # Save States: <stem>.qs0 .. .qs3, mit -2 / -3 / -4 (4 Plaetze je Spielstand)
 DIR=$HOME/Project-Friday-Test/aufnahmen
 MODE=${1:-normal}
 LABEL=${2:-}
@@ -33,6 +37,13 @@ else
     [ -f "$SAVE" ] || { echo "[Aufnahme] FEHLER: kein Spielstand unter $SAVE"; exit 1; }
     cp "$SAVE" "$DIR/save_$STAMP.srm" && cp "$SAVE" "$WORK" || exit 1
     echo "[Aufnahme] Spielstand kopiert: $DIR/save_$STAMP.srm (Anfang, bleibt so)  Arbeitskopie: $WORK"
+    _n=0
+    for f in "$QSDIR/$QSSTEM".qs*; do
+        [ -f "$f" ] || continue; suf=${f#"$QSDIR/$QSSTEM"}
+        case "$suf" in .qs[0-3]|.qs[0-3]-[2-4]) ;; *) continue ;; esac
+        cp -p "$f" "$DIR/save_${STAMP}_ende$suf" && cp -p "$f" "$DIR/save_$STAMP$suf" && _n=$((_n + 1))
+    done
+    echo "[Aufnahme] Save States kopiert: $_n (in der Aufnahme dieselben Kacheln wie im normalen Spiel)"
 fi
 mkdir -p "$DIR/opts_$STAMP" && for f in "$HOME"/.landstalker_*; do [ -f "$f" ] && cp "$f" "$DIR/opts_$STAMP/"; done
 echo "[Aufnahme] Optionen gesichert: $DIR/opts_$STAMP ($(ls "$DIR/opts_$STAMP" | wc -l) Dateien)"
@@ -84,6 +95,17 @@ if [ "$MODE" != "neu" ] && [ -f "$WORK" ]; then
             && echo "[Aufnahme] Spielstand uebernommen (Speichern / Schnellspeichern bleibt erhalten). Alter Stand gesichert: $SAVE.vor_$STAMP" \
             || echo "[Aufnahme] FEHLER beim Zurueckschreiben, dein echter Spielstand ist unveraendert."
     fi
+    # Save States der Aufnahme zurueck: neue / geaenderte, der ersetzte Stand wird vorher gesichert (v3)
+    _n=0
+    for f in "$DIR/save_${STAMP}_ende".qs*; do
+        [ -f "$f" ] || continue; suf=${f#"$DIR/save_${STAMP}_ende"}
+        case "$suf" in .qs[0-3]|.qs[0-3]-[2-4]) ;; *) continue ;; esac
+        t="$QSDIR/$QSSTEM$suf"
+        cmp -s "$f" "$t" && continue
+        if [ -f "$t" ]; then cp -p "$t" "$t.vor_$STAMP" || { echo "[Aufnahme] FEHLER: Sicherung von $t nicht moeglich, bleibt unveraendert"; continue; }; fi
+        cp -p "$f" "$t" && _n=$((_n + 1)) && echo "[Aufnahme] Save State uebernommen: $(basename "$t")"
+    done
+    [ "$_n" -gt 0 ] || echo "[Aufnahme] Save States unveraendert."
 fi
 
 echo

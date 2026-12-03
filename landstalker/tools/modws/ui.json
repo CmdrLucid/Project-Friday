@@ -1170,15 +1170,15 @@
   "ko": "같음",
   "ja": "おなじ"
  },
- "of your texts would be replaced. A = replace them, X = keep mine (only new ones come in), B = cancel.": {
-  "de": "deiner Texte würden ersetzt. A = ersetzen, X = meine behalten (nur neue kommen dazu), B = abbrechen.",
-  "fr": "de tes textes seraient remplacés. A = remplacer, X = garder les miens (seuls les nouveaux entrent), B = annuler.",
-  "es": "de tus textos serían reemplazados. A = reemplazar, X = conservar los míos (solo entran los nuevos), B = cancelar.",
-  "it": "dei tuoi testi verrebbero sostituiti. A = sostituisci, X = tieni i miei (entrano solo i nuovi), B = annulla.",
-  "ru": "твоих текстов будут заменены. A = заменить, X = оставить мои (добавятся только новые), B = отмена.",
-  "uk": "твоїх текстів буде замінено. A = замінити, X = залишити мої (додадуться лише нові), B = скасувати.",
-  "ko": "개의 내 텍스트가 바뀝니다. A = 바꾸기, X = 내 것 유지 (새 것만 추가), B = 취소.",
-  "ja": "この じぶんの テキストが かわります。A = かえる、X = じぶんのを のこす (あたらしいものだけ)、B = やめる。"
+ "of your texts would be replaced. [A] = replace them, [X] = keep mine (only new ones come in), [B] = cancel.": {
+  "de": "deiner Texte würden ersetzt. [A] = ersetzen, [X] = meine behalten (nur neue kommen dazu), [B] = abbrechen.",
+  "fr": "de tes textes seraient remplacés. [A] = remplacer, [X] = garder les miens (seuls les nouveaux entrent), [B] = annuler.",
+  "es": "de tus textos serían reemplazados. [A] = reemplazar, [X] = conservar los míos (solo entran los nuevos), [B] = cancelar.",
+  "it": "dei tuoi testi verrebbero sostituiti. [A] = sostituisci, [X] = tieni i miei (entrano solo i nuovi), [B] = annulla.",
+  "ru": "твоих текстов будут заменены. [A] = заменить, [X] = оставить мои (добавятся только новые), [B] = отмена.",
+  "uk": "твоїх текстів буде замінено. [A] = замінити, [X] = залишити мої (додадуться лише нові), [B] = скасувати.",
+  "ko": "개의 내 텍스트가 바뀝니다. [A] = 바꾸기, [X] = 내 것 유지 (새 것만 추가), [B] = 취소.",
+  "ja": "この じぶんの テキストが かわります。[A] = かえる、[X] = じぶんのを のこす (あたらしいものだけ)、[B] = やめる。"
  },
  "Import": {
   "de": "Importieren",
@@ -1500,25 +1500,45 @@
   "ko": "듣는 중 ...",
   "ja": "きいています ..."
  },
- "Choose a song first (A).": {
-  "de": "Wähle zuerst einen Song (A).",
-  "fr": "Choisis d'abord une chanson (A).",
-  "es": "Elige primero una canción (A).",
-  "it": "Scegli prima una canzone (A).",
-  "ru": "Сначала выбери песню (A).",
-  "uk": "Спершу вибери пісню (A).",
-  "ko": "먼저 노래를 고르세요 (A).",
-  "ja": "まず きょくを えらんでね (A)。"
+ "Choose a song first ([A]).": {
+  "de": "Wähle zuerst einen Song ([A]).",
+  "fr": "Choisis d'abord une chanson ([A]).",
+  "es": "Elige primero una canción ([A]).",
+  "it": "Scegli prima una canzone ([A]).",
+  "ru": "Сначала выбери песню ([A]).",
+  "uk": "Спершу вибери пісню ([A]).",
+  "ko": "먼저 노래를 고르세요 ([A]).",
+  "ja": "まず きょくを えらんでね ([A])。"
  },
- "Listening ... (X stops it, the game is silent meanwhile)": {
-  "de": "Hörprobe ... (X beendet sie, das Spiel ist solange still)",
-  "fr": "Écoute ... (X l'arrête, le jeu se tait pendant ce temps)",
-  "es": "Escuchando ... (X la detiene, el juego calla mientras)",
-  "it": "Ascolto ... (X lo ferma, il gioco tace nel frattempo)",
-  "ru": "Прослушивание ... (X — стоп, игра пока молчит)",
-  "uk": "Прослуховування ... (X — стоп, гра поки мовчить)",
-  "ko": "듣는 중 ... (X로 멈춤, 그동안 게임 소리는 꺼짐)",
-  "ja": "きいています ... (Xで とめる、そのあいだ ゲームは しずか)"
+ "Listening ... ([X] stops it, the game is silent meanwhile)": {
+  "de": "Hörprobe ... ([X] beendet sie, das Spiel ist solange still)",
+  "fr": "Écoute ... ([X] l'arrête, le jeu se tait pendant ce temps)",
+  "es": "Escuchando ... ([X] la detiene, el juego calla mientras)",
+  "it": "Ascolto ... ([X] lo ferma, il gioco tace nel frattempo)",
+  "ru": "Прослушивание ... ([X] — стоп, игра пока молчит)",
+  "uk": "Прослуховування ... ([X] — стоп, гра поки мовчить)",
+  "ko": "듣는 중 ... ([X]로 멈춤, 그동안 게임 소리는 꺼짐)",
+  "ja": "きいています ... ([X]で とめる、そのあいだ ゲームは しずか)"
+ },
+ "Listening to the original ... ([X] stops it, then the game's music goes on)": {
+  "de": "Original-Hörprobe ... ([X] beendet sie, danach läuft die Spielmusik weiter)",
+  "fr": "Écoute de l'original ... ([X] l'arrête, puis la musique du jeu reprend)",
+  "es": "Escuchando el original ... ([X] lo detiene, luego sigue la música del juego)",
+  "it": "Ascolto dell'originale ... ([X] lo ferma, poi riprende la musica del gioco)",
+  "ru": "Оригинал ... ([X] — стоп, потом музыка игры продолжится)",
+  "uk": "Оригінал ... ([X] — стоп, потім музика гри продовжиться)",
+  "ko": "원곡 듣는 중 ... ([X]로 멈춤, 그 뒤 게임 음악이 이어짐)",
+  "ja": "オリジナルを きいています ... ([X]で とめる、そのあと ゲームの おんがくに もどる)"
+ },
+ "The original piece cannot be played here.": {
+  "de": "Das Originalstück kann hier nicht gespielt werden.",
+  "fr": "Le morceau original ne peut pas être joué ici.",
+  "es": "La pieza original no se puede reproducir aquí.",
+  "it": "Il brano originale non può essere riprodotto qui.",
+  "ru": "Оригинальную мелодию здесь нельзя воспроизвести.",
+  "uk": "Оригінальну мелодію тут не можна відтворити.",
+  "ko": "여기서는 원곡을 재생할 수 없습니다.",
+  "ja": "ここでは オリジナルの きょくを ながせません。"
  },
  "Lines": {
   "de": "Zeilen",
@@ -1739,5 +1759,35 @@
   "uk": "Власну музику вимкнено: грає оригінал.",
   "ko": "내 음악 꺼짐: 원래 음악이 나옵니다.",
   "ja": "じぶんの おんがく オフ: もとの おんがくが ながれます。"
+ },
+ "Open folder": {
+  "de": "Ordner öffnen",
+  "fr": "Ouvrir le dossier",
+  "es": "Abrir carpeta",
+  "it": "Apri cartella",
+  "ru": "Открыть папку",
+  "uk": "Відкрити теку",
+  "ko": "폴더 열기",
+  "ja": "フォルダをひらく"
+ },
+ "The folder opens in the file manager.": {
+  "de": "Der Ordner öffnet sich im Dateimanager.",
+  "fr": "Le dossier s'ouvre dans le gestionnaire de fichiers.",
+  "es": "La carpeta se abre en el explorador de archivos.",
+  "it": "La cartella si apre nel gestore dei file.",
+  "ru": "Папка открывается в файловом менеджере.",
+  "uk": "Тека відкривається у файловому менеджері.",
+  "ko": "파일 관리자에서 폴더가 열립니다.",
+  "ja": "ファイルマネージャーでフォルダがひらきます。"
+ },
+ "Could not open the folder (path below).": {
+  "de": "Ordner konnte nicht geöffnet werden (Pfad unten).",
+  "fr": "Impossible d'ouvrir le dossier (chemin ci-dessous).",
+  "es": "No se pudo abrir la carpeta (ruta abajo).",
+  "it": "Impossibile aprire la cartella (percorso sotto).",
+  "ru": "Не удалось открыть папку (путь ниже).",
+  "uk": "Не вдалося відкрити теку (шлях нижче).",
+  "ko": "폴더를 열 수 없습니다 (아래 경로).",
+  "ja": "フォルダをひらけませんでした（したのパス）。"
  }
 }

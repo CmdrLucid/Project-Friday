@@ -31758,6 +31758,53 @@
         "floor": 0,
         "why": "the handrail of the room 95 balustrade (remake/recipes/balustrade; 'air') | copied from room 95 2026-12-02: same height map, block layers, tileset and palette (variant survey, HANDOFF 0a590)"
       }
+    ],
+    "583": [
+      {
+        "op": "water",
+        "cells": [
+          32,
+          15,
+          34,
+          24,
+          8
+        ],
+        "why": "room 583 (waterfall cave, user 2026-12-03: hard vertical edge in the big waterfall + dark patches on the pond): the void painter put a 6-cell water column at 136 in front of the 144 wall (x 32, y 17..22) and pond cells at 0 beside it; the drawn waterfall falls down the wall face x 32 (y ~16..26) into ONE pond plane at 8: column + foot cells -> 8 (the wall face carries the waterfall, no step = no edge, no column shadow on the pond)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          35,
+          23,
+          35,
+          23,
+          8
+        ],
+        "why": "room 583 (waterfall cave, user 2026-12-03: hard vertical edge in the big waterfall + dark patches on the pond): pond cells filled at 0 inside the drawn pond at 8 (one plane, else box shadows on the water)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          37,
+          38,
+          40,
+          39,
+          8
+        ],
+        "why": "room 583 (waterfall cave, user 2026-12-03: hard vertical edge in the big waterfall + dark patches on the pond): pond cells filled at 0 inside the drawn pond at 8 (one plane, else box shadows on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          40,
+          48,
+          49,
+          -160
+        ],
+        "replace": true,
+        "why": "room 583 (waterfall cave, user 2026-12-03: hard vertical edge in the big waterfall + dark patches on the pond): the lower waterfall falls over the pond's front edge (plane y 40, x 36..42) off the picture; the void below was filled as water at 0 (the falling sheet read as a low floor + an 8 high step at the pond edge) -> deep floor at -160 so the pond's own front face carries the falling sheet (like 226 class B cliffs)"
+      }
     ]
   },
   "unpaint_tiles": {

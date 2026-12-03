@@ -11,6 +11,7 @@ tools/patch_savestate.py), chosen in a cross of 4 boxes at the bottom left (up =
  * Recordings: picker open / close are logged like Sprint ('o<frame>' / 'c<frame>' in LANDSTALKER_QSLOG), requests with their slot ('s<frame>.<slot>');
    a replay (GENRECOMP_INPUTSCRIPT) pauses / posts only from those events.  Old recordings ('s<frame>') = slot of the last request (start 0).
  * Test aid LANDSTALKER_SPSIM="f0-f1:S,f:R,f:A" (S save held, L load held, A ok, X back, U / R / D / W directions; f or f0-f1) drives the live logic also in replays.
+v2 (2026-12-03, user): the middle box of the cross (SAVE STATE / LOAD STATE, A: OK  B: BACK) has the Mod Workshop's purple behind the text (was see-through: hard to read).
 Needs patch_savestate.py, patch_qsrec.py, patch_keys.py, patch_equip.py, patch_display.py, patch_osdwide.py before it.  Idempotent.  usage: patch_statepick.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
@@ -85,8 +86,10 @@ static void lk_sp_overlay(int ow, int oh) {
           SDL_SetRenderDrawColor(s_renderer, 0, 0, 0, 220); SDL_RenderFillRect(s_renderer, &nbx); lk_eq_text(nbx.x + ip + ts, nbx.y + ip, nb, ts, hl ? 255 : 230, hl ? 220 : 230, hl ? 60 : 230); }
         lk_eq_frame(cell, ip, hl ? 255 : 110, hl ? 220 : 110, hl ? 60 : 110);
     }
-    {   /* the middle of the cross: what A does */
-        SDL_Rect c = { x0 + cw, y0 + ch, cw, ch }; const char *t1 = lk_lang_trw(lk_sp_mode == 1 ? "SAVE STATE" : "LOAD STATE"), *t2 = lk_lang_trw("A: OK  B: BACK");
+    {   /* the middle of the cross: what A does; LK_STPICK v2 (user 2026-12-03: the text was hard to read on bright rooms): on the Mod Workshop's purple (WS_PUR) with a light frame */
+        SDL_Rect c = { x0 + cw, y0 + ch, cw, ch };
+        SDL_SetRenderDrawColor(s_renderer, 0x44, 0x22, 0x88, 235); SDL_RenderFillRect(s_renderer, &c); lk_eq_frame(c, ip, 0xCC, 0xC6, 0xE2);
+        const char *t1 = lk_lang_trw(lk_sp_mode == 1 ? "SAVE STATE" : "LOAD STATE"), *t2 = lk_lang_trw("A: OK  B: BACK");
         int n1 = lk_hf_w(t1), s1 = n1 * ts > cw - 2 * ip ? 1 : ts, n2 = lk_hf_w(t2);
         lk_eq_text(c.x + (cw - n1 * s1) / 2, c.y + ch / 2 - 9 * s1, t1, s1, 255, 255, 255);
         lk_eq_text(c.x + (cw - n2) / 2, c.y + ch / 2 + 3 * ip, t2, 1, 200, 200, 200);

@@ -5,7 +5,7 @@ Project-Friday is translated with the help of AI, and native speakers can do it 
 ## 1. Open the Mod Workshop
 In the game open **Options > Mods**. You find Options in the tab of the Start menu and in the file select window. The game music goes on while the workshop is open. Close it with **B** or **Esc**.
 
-You can use a controller, the keyboard or the mouse. The workshop has its own pointer: click tabs, rows and keys, double click to edit, use the wheel to scroll. **L1 / R1** or **Tab** switch between the pages: **Music, Texts, Names, Mods**.
+You can use a controller, the keyboard or the mouse. The controller buttons are the same as in the game's menus: in this guide **A** means the button that confirms there, **B** the one that goes back and **X** the game's third button. On the Steam Deck with the default buttons that is **B** (confirm), **A** (back) and **X**; the bar at the bottom of the workshop always shows the real buttons. The workshop has its own pointer: click tabs, rows and keys, double click to edit, use the wheel to scroll. **L1 / R1** or **Tab** switch between the pages: **Music, Texts, Names, Mods**.
 
 ## 2. Find the Mods folder
 Start the game once. It creates its Mods folder:
@@ -14,7 +14,7 @@ Start the game once. It creates its Mods folder:
 |---|---|
 | Steam Deck / Linux (AppImage) | `Project-Friday Mods`, in the same folder as the AppImage file |
 | Windows installer | `Mods` in the folder you installed to (by default `%LOCALAPPDATA%\Programs\Project-Friday\Mods`) |
-| Windows zip | `Mods` inside the extracted Project-Friday folder |
+| Windows zip | `Mods` inside the extracted Project-Friday folder (next to `Project-Friday.exe`, **not** next to `landstalker.exe`, which lies in the build folder) |
 
 Inside are the folders `lang` (your changed texts), `music` (your songs), `import` and `export`. The Mods page of the workshop shows the folder too.
 
@@ -34,9 +34,10 @@ The Texts page lists every text of a language: the **Original** (from your own R
 The Names page has the main characters and the other names. The main characters are used only with **Options > Language > Names = Localized**, at most 12 letters. A preview line shows the name in a text. A name with letters your language's font does not have is refused.
 
 ## 5. Music
-Put your `.ogg` or `.mp3` files into `Mods/music`. On the Music page, for each piece:
+Put your `.ogg` or `.mp3` files into `Mods/music` (the game makes the folder at its start). The Music page shows the full path of that folder; **SELECT** (Back / View button), **F4** or a click on the path opens it in your file manager. On the Music page, for each piece:
 - **A** (or a click on the song field) opens the list of your songs and *Original*. Up / down (or the wheel) to choose, **A** or a click to take it, **B** closes the list. **Y** = Original again.
 - **X** (or Space) = listen to the song alone, also in the open list; the game is silent meanwhile. X again, another page or closing the workshop stops it.
+- On a piece set to *Original* (or on *Original* in the open list), **X** plays the game's own piece, so you can compare. When it stops, the game's music goes on where it was.
 - **Left / right** = volume. 100 % is as loud as the original music. Every song is matched to the loudness of the original automatically.
 - It applies at once and is saved in `Mods/music/music.json`.
 

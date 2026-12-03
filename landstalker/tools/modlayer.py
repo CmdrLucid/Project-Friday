@@ -53,6 +53,11 @@ def sync(rom, src, outdir):
     """what a start does: rebuild every language whose mod file is newer than its built file, or whose mod file was removed since it was
     built with one (<code>.modded from langbuild) (langbuild --only, ~3 s each), then rewrite the workshop page (tools/modpage.py, only when an input changed)"""
     here = os.path.dirname(os.path.abspath(__file__))
+    for sub in ("lang", "music", "import", "export"):   # GitHub #30: the player finds the folders the docs name instead of making them (wrong place)
+        try:
+            os.makedirs(os.path.join(mods_dir(), sub), exist_ok=True)
+        except OSError:
+            pass
     ml = os.path.join(mods_dir(), "lang")
     todo = []
     if os.path.isdir(ml) and switches()["texts"]:   # own texts switched off (Mod Workshop): no language is built with its mod; the loop below rebuilds those that were

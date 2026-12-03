@@ -1,21 +1,14 @@
 **Project-Friday {VERSION} - Landstalker (Mega Drive) recompiled for Steam Deck / Linux and Windows.**
 
-This is a fun one. We have a much better map now, thanks to **opojp**. And I have integrated the modding into the game: the first things you can do are your own texts and your own music. You find it under **Options > Mods**.
+A small update for the Mod Workshop. Thanks to **paul-met** for the report and the ideas (GitHub #30).
 
-Many thanks to **opojp** for the world map, and to **paul-met** for his help with the Russian translation.
-
-### New since v1.10.0
-- **Mod Workshop in the game (Options > Mods):** change texts, names and music with controller, keyboard or mouse; START applies your texts at once. Import / export of texts. Guide: [MOD_WORKSHOP.md](https://github.com/cmdrlucid/Project-Friday/blob/main/MOD_WORKSHOP.md)
-- **Own music:** `.ogg` / `.mp3` in `Mods/music`, one song per piece, loudness matched automatically
-- **Mods on / off:** switch your own music or texts off without losing them (Mods page)
-- **World map:** isometric map of the rooms you visited; the music keeps playing
-- **Save states:** 4 slots per save file with a picker
-- **xBR smoothing** (Options > Display, GitHub #31), mixes with every filter
-- **RecompLauncher support** (GitHub #29)
-- Russian texts revised (GitHub #18); item texts no longer play the speaker's voice (GitHub #28)
-- Less crackle on room changes
-- Lighting: more real 3D shapes, lake water levels, fewer light edges
-- Windows: laptops with two graphics cards use the fast one
+### New since v1.11.0
+- **Listen to the original music in the Mod Workshop:** on a piece set to *Original*, **X** plays the game's own piece, so you can compare it with your song. When it stops, the game's music goes on where it was.
+- **Music folder easier to find:** the Music page shows the full path of the music folder and opens it in your file manager (SELECT / F4 / a click on the path). The game creates the `Mods` folders (`lang`, `music`, `import`, `export`) at every start; folders and files you already have stay as they are.
+- **Mod Workshop buttons follow your controls:** the pad buttons of the workshop follow the game's button settings, and the footer shows the real buttons
+- **Save state picker:** the middle box (SAVE STATE / LOAD STATE) has a background now, easier to read
+- **Fix:** after loading certain save states some sound effects (jump, menu cursor) stayed silent; such states now play normally again
+- Lighting: the waterfall cave no longer shows a hard edge in the waterfall or dark patches on the water
 - Your settings, save files and mods keep working
 
 ### Downloads

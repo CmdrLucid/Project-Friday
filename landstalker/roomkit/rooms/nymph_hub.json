@@ -1,0 +1,202 @@
+{
+ "version": 1,
+ "name": "Nymph village hub (draft 5: tree in the middle, gates on four sides)",
+ "size": [
+  46,
+  46
+ ],
+ "ground": {
+  "src": 561,
+  "cell": [
+   44,
+   38
+  ]
+ },
+ "forest": [
+  {
+   "el": "pine",
+   "rect": [
+    0,
+    0,
+    5,
+    45
+   ]
+  },
+  {
+   "el": "pine",
+   "rect": [
+    6,
+    0,
+    45,
+    5
+   ]
+  },
+  {
+   "el": "pine",
+   "rect": [
+    43,
+    6,
+    45,
+    45
+   ]
+  },
+  {
+   "el": "pine",
+   "rect": [
+    6,
+    43,
+    42,
+    45
+   ]
+  }
+ ],
+ "place": [
+  {
+   "el": "big_tree",
+   "at": [
+    23,
+    23
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    28
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    30
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    34
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    9,
+    36
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    28,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    30,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    34,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    36,
+    9
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    14,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    16,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    22,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    24,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    30,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    32,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    14
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    16
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    22
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    24
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    30
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    32
+   ]
+  }
+ ]
+}
