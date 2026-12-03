@@ -1043,7 +1043,7 @@
   },
   "0134": {
    "h": "b227d7d8",
-   "t": "↙ TORRE DI MIR CITTÀ DI{SoftNewLine}MERCATOR ↗{WaitInput}"
+   "t": "↙ TORRE DI MIR{SoftNewLine}CITTÀ DI MERCATOR ↗{WaitInput}"
   },
   "0135": {
    "h": "612558fe",
@@ -1067,7 +1067,7 @@
   },
   "013A": {
    "h": "b86bd9bb",
-   "t": "↖ LABIRINTO VERDE VILLAGGIO DI{SoftNewLine}MASSAN ↘{WaitInput}"
+   "t": "↖ LABIRINTO VERDE{SoftNewLine}VILLAGGIO DI MASSAN ↘{WaitInput}"
   },
   "013B": {
    "h": "e9458acb",
@@ -1091,7 +1091,7 @@
   },
   "0140": {
    "h": "92e53add",
-   "t": "↗ ZONA MONTUOSA{SoftNewLine}↙ CITTÀ DI MERCATOR LABIRINTO{SoftNewLine}VERDE ↘{WaitInput}"
+   "t": "↗ ZONA MONTUOSA{SoftNewLine}↙ CITTÀ DI MERCATOR{SoftNewLine}LABIRINTO VERDE ↘{WaitInput}"
   },
   "0141": {
    "h": "642319d1",
@@ -1103,7 +1103,7 @@
   },
   "0143": {
    "h": "10b0a62e",
-   "t": "↖ MINIERE DI VERLA CITTÀ DI{SoftNewLine}VERLA ↗{WaitInput}"
+   "t": "↖ MINIERE DI VERLA{SoftNewLine}CITTÀ DI VERLA ↗{WaitInput}"
   },
   "0144": {
    "h": "a0a48bf4",

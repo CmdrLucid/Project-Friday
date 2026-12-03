@@ -1043,7 +1043,7 @@
   },
   "0134": {
    "h": "b227d7d8",
-   "t": "↙ TORRE DE MIR CIUDAD DE{SoftNewLine}MERCATOR ↗{WaitInput}"
+   "t": "↙ TORRE DE MIR{SoftNewLine}CIUDAD DE MERCATOR ↗{WaitInput}"
   },
   "0135": {
    "h": "612558fe",
@@ -1067,7 +1067,7 @@
   },
   "013A": {
    "h": "b86bd9bb",
-   "t": "↖ LABERINTO VERDE ALDEA DE{SoftNewLine}MASSAN ↘{WaitInput}"
+   "t": "↖ LABERINTO VERDE{SoftNewLine}ALDEA DE MASSAN ↘{WaitInput}"
   },
   "013B": {
    "h": "e9458acb",
@@ -1103,7 +1103,7 @@
   },
   "0143": {
    "h": "10b0a62e",
-   "t": "↖ MINAS DE VERLA CIUDAD DE{SoftNewLine}VERLA ↗{WaitInput}"
+   "t": "↖ MINAS DE VERLA{SoftNewLine}CIUDAD DE VERLA ↗{WaitInput}"
   },
   "0144": {
    "h": "a0a48bf4",
