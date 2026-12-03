@@ -111,5 +111,82 @@
    "fg": false,
    "ok": "2026-12-03"
   }
- ]
+ ],
+ "stairs": {
+  "v1": {
+   "name": "Destel stair, left posts with brace triangles (room 726 bottom left, 9 -> 5)",
+   "room": 726,
+   "first_step": [
+    9,
+    31
+   ],
+   "rail": 2.5,
+   "left_unit": {
+    "cap": [
+     456,
+     464
+    ],
+    "cap_top": 200,
+    "brace_top": 205,
+    "edge": [
+     [
+      454,
+      205
+     ],
+     [
+      451,
+      212
+     ],
+     [
+      448,
+      217
+     ],
+     [
+      447,
+      222
+     ],
+     [
+      446,
+      225
+     ]
+    ],
+    "steps": [
+     -2,
+     -1,
+     0,
+     1
+    ]
+   },
+   "note": "BG only (the FG bushes in front go); left unit traced on the source picture (render coordinates of tools/roomkit.render), user OK 2026-12-03 with 4 left posts",
+   "ok": "2026-12-03"
+  },
+  "v2": {
+   "name": "Destel stair, plain left posts (room 726 upper right, 9 -> 5, canal at both sides)",
+   "room": 726,
+   "first_step": [
+    34,
+    16
+   ],
+   "rail": 2.5,
+   "min_rail": 30,
+   "fg": true,
+   "drop_colours": [
+    3782,
+    2080,
+    3168
+   ],
+   "copy": [
+    [
+     1137,
+     1152,
+     306,
+     340,
+     16,
+     -8
+    ]
+   ],
+   "note": "FG + BG (step fronts in FG hide the post feet); canal water colours dropped; the railing piece between the front and the middle right post repeated one cell along the side where Destel shows only the dark flank above the canal (user 2026-12-03)",
+   "ok": "2026-12-03"
+  }
+ }
 }

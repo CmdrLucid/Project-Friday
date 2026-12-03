@@ -73,7 +73,13 @@ Claude AND later by modders in a room editor. NOT in any release yet, NOT in the
 - Learned: Destel has NO clean outer corner / wall end / dark-wall foot on open grass (houses, stairs, canal, picture edge everywhere); the cliff
   TOPS (blocked 13) are drawn black; Destel's height map has walkable 7 / 8 ledges inside the wall pictures; learning blocks automatically from
   context gave contaminated results (railings, house windows, bridge logs, black void) -> approved sets instead.
-- Next: stairs (with the wooden railing) for the set, then paths / flower beds; later FG (sprite occlusion behind terraces) when rooms go into the game.
+- STAIRS (user OK 2026-12-03, `tools/roomstairs.py` + set "stairs" v1 / v2, test `roomkit/rooms/stairs_test.json`): freed elements = steps + railings
+  only (no wall behind), placed in front of a light wall anywhere; the terrain brush draws the wall / ground around them and the stair's dark side
+  (short faces use the top / foot of a 4 high wall). v1 = Destel bottom left (4 left posts with brace triangles, traced by hand: the wood has the
+  cliff's colours; BG only, the bushes in front are FG), v2 = Destel upper right (plain left posts; FG + BG because the step fronts in FG hide
+  the post feet; canal colours dropped; a railing piece repeated where Destel's stair stands in the canal). User corrections on the way: left
+  posts must look like the original (not copies of the right ones), the 4th post belongs, posts sit at the back edge of the steps.
+- Next: stairs for the dark wall (mirror?), then paths / flower beds; later FG (sprite occlusion behind terraces) when rooms go into the game.
 
 ## Open
 - How the gates name their target (signs, a sister who explains, both).

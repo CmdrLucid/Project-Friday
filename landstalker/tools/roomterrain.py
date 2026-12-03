@@ -83,7 +83,10 @@ class TerrainSet:
         """BG (room, word) of block (X, Y) in a straight world: ('x' | 'y', k, hi, lo) = height hi up to row / column k, lo beyond"""
         if wkey is None: return self.grass
         if (wkey, X, Y) in self.cache: return self.cache[(wkey, X, Y)]
+        key0 = wkey; wkey = wkey[:4]
         axis, k, hi, lo = wkey
+        if hi - lo != 4:                                             # a shorter step (stair side, 1..3 high): the top of a 4 high wall / the foot of one
+            hi, lo = (lo + 4, lo) if key0[4:] == ('foot',) else (hi, hi - 4)
         Hw = (lambda c: hi if c[0] <= k else lo) if axis == 'x' else (lambda c: hi if c[1] <= k else lo)
         sx, sy = bg_xy(X, Y); r = cast(Hw, sx + 8, sy + 8); out = self.grass
         if r:
@@ -91,7 +94,7 @@ class TerrainSet:
             if any(cfg):
                 piece = self.pieces.get((cfg, along(Hw, c, cfg)))
                 out = piece.get((X - (c[0] + 12 - h), Y - (c[1] + 12 - h))) if piece else None
-        self.cache[(wkey, X, Y)] = out
+        self.cache[(key0, X, Y)] = out
         return out
 
 def world_of(H, r, sx, sy):
@@ -103,10 +106,10 @@ def world_of(H, r, sx, sy):
     cand = []
     if H((c[0], c[1] + 1)) < h: cand.append((1 - fy, ('y', c[1], h, H((c[0], c[1] + 1)))))       # lip of a light wall in front
     if H((c[0] + 1, c[1])) < h: cand.append((1 - fx, ('x', c[0], h, H((c[0] + 1, c[1])))))       # lip of a dark wall
-    if H((c[0], c[1] - 1)) > h: cand.append((fy, ('y', c[1] - 1, H((c[0], c[1] - 1)), h)))       # foot of a light wall behind
-    if H((c[0] - 1, c[1])) > h: cand.append((fx, ('x', c[0] - 1, H((c[0] - 1, c[1])), h)))       # foot of a dark wall
+    if H((c[0], c[1] - 1)) > h: cand.append((fy, ('y', c[1] - 1, H((c[0], c[1] - 1)), h, 'foot')))   # foot of a light wall behind
+    if H((c[0] - 1, c[1])) > h: cand.append((fx, ('x', c[0] - 1, H((c[0] - 1, c[1])), h, 'foot')))   # foot of a dark wall
     if not cand and H((c[0] - 1, c[1] - 1)) > h:                                                  # inner corner foot
-        hh = H((c[0] - 1, c[1] - 1)); cand = [(fy, ('y', c[1] - 1, hh, h)), (fx, ('x', c[0] - 1, hh, h))]
+        hh = H((c[0] - 1, c[1] - 1)); cand = [(fy, ('y', c[1] - 1, hh, h, 'foot')), (fx, ('x', c[0] - 1, hh, h, 'foot'))]
     if not cand and H((c[0] + 1, c[1] + 1)) < h:                                                  # outer corner lip
         lo = H((c[0] + 1, c[1] + 1)); cand = [(1 - fy, ('y', c[1], h, lo)), (1 - fx, ('x', c[0], h, lo))]
     return min(cand)[1] if cand else None
