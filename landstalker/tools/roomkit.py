@@ -405,10 +405,11 @@ def build_room(rom, room, lib=None):
         items += [(f.get('el', 'pine'), (x, y)) for y in range(y0, y1 + 1, st) for x in range(x0, x1 + 1, st)]
     items.sort(key=lambda it: (it[1][0] + it[1][1], it[1][0]))
     for name, (ax, ay) in items:
-        el = lib[name]; parts = [lib[q] for q in el['parts']] if 'parts' in el else [el]
+        el = lib[name]
+        parts = [(lib[q], (0, 0), 0) if isinstance(q, str) else (lib[q['el']], tuple(q.get('to', (0, 0))), 2 if q.get('on_top') else 0) for q in el['parts']] if 'parts' in el else [(el, (0, 0), 0)]
         g = src_ground(rom, el); sx, sy = el['seed']
         to = (ax - sx + g, ay - sy + g)
-        for part in parts: element_cells(rom, part, to, cells=cells)
+        for part, off, opt in parts: element_cells(rom, part, (to[0] + off[0], to[1] + off[1]), opt=opt, cells=cells)   # on_top: wins over both planes
         for dx, dy, w in el.get('footprint', []):
             h = max(((w >> 8) & 15) - g, 0)                         # height above its ground -> above our ground 0
             hm[(ax + dx, ay + dy)] = (w & 0xF0FF) | (h << 8)

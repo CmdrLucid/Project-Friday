@@ -1,0 +1,216 @@
+{
+ "version": 1,
+ "name": "Nymph village hub (draft 6 test: tree houses at the back forest edges)",
+ "size": [
+  46,
+  46
+ ],
+ "ground": {
+  "src": 561,
+  "cell": [
+   44,
+   38
+  ]
+ },
+ "forest": [
+  {
+   "el": "pine",
+   "rect": [
+    0,
+    0,
+    5,
+    45
+   ]
+  },
+  {
+   "el": "pine",
+   "rect": [
+    6,
+    0,
+    45,
+    5
+   ]
+  },
+  {
+   "el": "pine",
+   "rect": [
+    43,
+    6,
+    45,
+    45
+   ]
+  },
+  {
+   "el": "pine",
+   "rect": [
+    6,
+    43,
+    42,
+    45
+   ]
+  }
+ ],
+ "place": [
+  {
+   "el": "big_tree",
+   "at": [
+    23,
+    23
+   ]
+  },
+  {
+   "el": "tree_house",
+   "at": [
+    8,
+    30
+   ]
+  },
+  {
+   "el": "tree_house",
+   "at": [
+    30,
+    8
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    12,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    14,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    18,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    20,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    24,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    26,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    30,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    32,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    36,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    38,
+    39
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    12
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    14
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    18
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    20
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    24
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    26
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    30
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    32
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    36
+   ]
+  },
+  {
+   "el": "stone_pillar",
+   "at": [
+    39,
+    38
+   ]
+  }
+ ]
+}
