@@ -7,6 +7,8 @@ A small update for the Mod Workshop. Thanks to **paul-met** for the report and t
 - **Music folder easier to find:** the Music page shows the full path of the music folder and opens it in your file manager (SELECT / F4 / a click on the path). The game creates the `Mods` folders (`lang`, `music`, `import`, `export`) at every start; folders and files you already have stay as they are.
 - **Mod Workshop buttons follow your controls:** the pad buttons of the workshop follow the game's button settings, and the footer shows the real buttons
 - **Save state picker:** the middle box (SAVE STATE / LOAD STATE) has a background now, easier to read
+- **Fix:** after loading certain save states some sound effects (jump, menu cursor) stayed silent; such states now play normally again
+- Lighting: the waterfall cave no longer shows a hard edge in the waterfall or dark patches on the water
 - Your settings, save files and mods keep working
 
 ### Downloads
