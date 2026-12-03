@@ -14,7 +14,7 @@ Start the game once. It creates its Mods folder:
 |---|---|
 | Steam Deck / Linux (AppImage) | `Project-Friday Mods`, in the same folder as the AppImage file |
 | Windows installer | `Mods` in the folder you installed to (by default `%LOCALAPPDATA%\Programs\Project-Friday\Mods`) |
-| Windows zip | `Mods` inside the extracted Project-Friday folder |
+| Windows zip | `Mods` inside the extracted Project-Friday folder (next to `Project-Friday.exe`, **not** next to `landstalker.exe`, which lies in the build folder) |
 
 Inside are the folders `lang` (your changed texts), `music` (your songs), `import` and `export`. The Mods page of the workshop shows the folder too.
 
@@ -34,7 +34,7 @@ The Texts page lists every text of a language: the **Original** (from your own R
 The Names page has the main characters and the other names. The main characters are used only with **Options > Language > Names = Localized**, at most 12 letters. A preview line shows the name in a text. A name with letters your language's font does not have is refused.
 
 ## 5. Music
-Put your `.ogg` or `.mp3` files into `Mods/music`. On the Music page, for each piece:
+Put your `.ogg` or `.mp3` files into `Mods/music`. The Music page shows the full path of that folder; **SELECT** (Back / View button), **F4** or a click on the path opens it in your file manager. On the Music page, for each piece:
 - **A** (or a click on the song field) opens the list of your songs and *Original*. Up / down (or the wheel) to choose, **A** or a click to take it, **B** closes the list. **Y** = Original again.
 - **X** (or Space) = listen to the song alone, also in the open list; the game is silent meanwhile. X again, another page or closing the workshop stops it.
 - **Left / right** = volume. 100 % is as loud as the original music. Every song is matched to the loudness of the original automatically.

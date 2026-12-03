@@ -6,6 +6,8 @@ no tab change while the import question is open; 'Not applied yet' stays for a t
 v16 (second review 2026-12-02): no editing / Reset while an import runs (it rewrites the file and reloads every row: the text could land in another row);
 {=name} in the list and the game preview = the name in the shown language (the preview measured '(wally)': wrong line breaks); a stray brace from a paste no longer
 makes Backspace / the cursor jump over text; main character names trimmed; an Apply never takes a stale .modded / .bin of an earlier failed run; the English original cached per row (search).
+v21 (GitHub #30, 2026-12-03): the Music page shows the music folder's full path (was 'Mods/music': a Windows player put his songs next to
+landstalker.exe in the build folder) and opens it in the file manager (SELECT / F4 / a click on the path; SDL_OpenURL, made first when missing).
 v20 (user 2026-12-02): the pad roles follow the GAME's buttons (Deck default: B = confirm (Mega Drive C), A = back (B), X = second action (A), Y = reset; with C unbound:
 confirm = A's button, the second action = the first free face button; rebinding counts);
 the footer shows the real caps, texts name them through [A] / [X] / [B].
@@ -43,7 +45,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v20"
+VER = "LK_MODWS v21"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 

@@ -745,6 +745,28 @@ static void lk_ws_scan_songs(void) {   /* the song files in <mods>/music: plain 
     if (dp) closedir(dp);
     for (int i = 1; i < lk_ws_nsongs; i++) for (int j = i; j > 0 && strcasecmp(lk_ws_songs[j - 1], lk_ws_songs[j]) > 0; j--) { char t[256]; memcpy(t, lk_ws_songs[j], 256); memcpy(lk_ws_songs[j], lk_ws_songs[j - 1], 256); memcpy(lk_ws_songs[j - 1], t, 256); }
 }
+static void lk_ws_musicdir_shown(char *b, size_t n) {   /* the music folder as the player's file manager writes it (GitHub #30: 'Mods/music' alone sent a player to the wrong folder) */
+    lk_ws_musicdir(b, n);
+#ifdef _WIN32
+    for (char *q = b; *q; q++) if (*q == '/') *q = '\\';
+#endif
+}
+static void lk_ws_open_musicdir(void) {   /* SELECT / F4 / a click on the path: the music folder in the file manager (made first when missing) */
+    char d[1100], url[3400]; size_t o = 0; lk_ws_musicdir(d, sizeof d);
+    if (!*lk_ws_modsdir) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Could not open the folder (path below).")); lk_ws_msgcol = WS_RED; return; }
+    lk_ws_mkdir(lk_ws_modsdir); lk_ws_mkdir(d);
+    o += (size_t)snprintf(url, sizeof url, "file://%s", d[0] == '/' ? "" : "/");
+    for (const unsigned char *q = (const unsigned char *)d; *q && o + 4 < sizeof url; q++) {   /* percent-encode everything but plain path letters */
+        const unsigned char c = *q == '\\' ? '/' : *q;
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || strchr("/._-~:", c)) url[o++] = (char)c;
+        else o += (size_t)snprintf(url + o, sizeof url - o, "%%%02X", c);
+    }
+    url[o] = 0;
+    const int ok = SDL_OpenURL(url) == 0;
+    printf("modws: open folder %s -> %s\n", url, ok ? "ok" : SDL_GetError());
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr(ok ? "The folder opens in the file manager." : "Could not open the folder (path below)."));
+    lk_ws_msgcol = ok ? WS_GREEN : WS_RED;
+}
 static int lk_ws_dd, lk_ws_ddsel, lk_ws_ddtop;   /* the song drop-down of the Music page (user 2026-12-02: 'mit einem Dropdown arbeiten'): open, highlighted entry (0 = Original, 1.. = the songs), first shown */
 static void lk_ws_music_change(int dfile, int dvol, int orig) {   /* dfile = 1 + the drop-down entry (1 = Original, 2.. = the songs), left / right: volume, Y: Original */
     const lk_ws_piece_t *pc = &lk_ws_pieces[lk_ws_msel]; char d[1100], path[1400];
@@ -829,10 +851,13 @@ static void lk_ws_page_music(void) {
     } else if (pc->kind == 1) { y += 14 * ws_wrap(xr0 + 8, y, tw, 3, lk_ws_tr("Short pieces keep the original for now (the game waits for their end)."), WS_DIMG) + 4; }
     if (lk_ws_msg[0] && !lk_ws_dd) y += 14 * ws_wrap(xr0 + 8, y, tw, 3, lk_ws_msg, lk_ws_msgcol) + 4;
     { int n = 0; for (int i = 0; i < LK_WS_NP; i++) n += lk_musmod_file(lk_ws_pieces[i].num) != NULL;
-      if (!lk_ws_sw_music) ws_wrap(xr0 + 8, y1 - 76, tw, 2, lk_ws_tr("Own music is switched off (page Mods)."), WS_GOLD);
-      snprintf(t, sizeof t, "%s: %d", lk_ws_tr("Songs found"), lk_ws_nsongs); ws_text(xr0 + 8, y1 - 46, t, WS_GREY, tw);
-      snprintf(t, sizeof t, "%s: %d / %d", lk_ws_tr("replaced"), n, LK_WS_NP); ws_text(xr0 + 8, y1 - 32, t, WS_GREY, tw);
-      snprintf(t, sizeof t, "%s: Mods/music", lk_ws_tr("Folder")); ws_text(xr0 + 8, y1 - 18, t, WS_DIMG, tw); }
+      if (!lk_ws_sw_music) ws_wrap(xr0 + 8, y1 - 136, tw, 2, lk_ws_tr("Own music is switched off (page Mods)."), WS_GOLD);
+      snprintf(t, sizeof t, "%s: %d", lk_ws_tr("Songs found"), lk_ws_nsongs); ws_text(xr0 + 8, y1 - 106, t, WS_GREY, tw);
+      snprintf(t, sizeof t, "%s: %d / %d", lk_ws_tr("replaced"), n, LK_WS_NP); ws_text(xr0 + 8, y1 - 92, t, WS_GREY, tw);
+      { char d[1100]; lk_ws_musicdir_shown(d, sizeof d);   /* the music folder: full path (GitHub #30) + SELECT / F4 / a click = open it in the file manager */
+        const int xk = ws_key(xr0 + 8, y1 - 76, "SELECT"); ws_text(xk + 5, y1 - 76, lk_ws_tr("Open folder"), WS_WHITE, xr0 + 8 + tw - xk - 5);
+        ws_text(xr0 + 8, y1 - 60, lk_ws_tr("Folder"), WS_GREY, tw); ws_wrap(xr0 + 8, y1 - 46, tw, 3, d, WS_DIMG);
+        ws_hit(xr0 + 8, y1 - 80, xr0 + 8 + tw, y1 - 4, WSH_KEY, 0, "SELECT"); } }
     if (lk_ws_dd) {   /* the drop-down over the panel: Original + every song found, the chosen one gold */
         const int n = lk_ws_nsongs + 1, x0 = xr0 + 8, w = tw; int vis = (y1 - 6 - ddy - 4) / 14; if (vis > n) vis = n; if (vis < 1) vis = 1;
         if (lk_ws_ddsel < lk_ws_ddtop) lk_ws_ddtop = lk_ws_ddsel; if (lk_ws_ddsel >= lk_ws_ddtop + vis) lk_ws_ddtop = lk_ws_ddsel - vis + 1; if (lk_ws_ddtop > n - vis) lk_ws_ddtop = n - vis; if (lk_ws_ddtop < 0) lk_ws_ddtop = 0;
@@ -984,6 +1009,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
         if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { lk_ws_dd_open(); return 1; }
         if (WSB(Y) || kdown == SDL_SCANCODE_DELETE) { lk_ws_music_change(0, 0, 1); return 1; }
         if (WSB(X) || kdown == SDL_SCANCODE_SPACE) { lk_ws_music_preview(); return 1; }
+        if (WSB(BACK) || kdown == SDL_SCANCODE_F4) { lk_ws_open_musicdir(); return 1; }   /* the music folder in the file manager (GitHub #30) */
         static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);
         int U = (cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP], D = (cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN];
         int Lf = (cur >> SDL_CONTROLLER_BUTTON_DPAD_LEFT & 1) || ks[SDL_SCANCODE_LEFT], Rt = (cur >> SDL_CONTROLLER_BUTTON_DPAD_RIGHT & 1) || ks[SDL_SCANCODE_RIGHT];
@@ -1032,7 +1058,7 @@ static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the foote
     if (lk_ws_tab == 3) {
         if (lk_ws_ask) { if (!strcmp(k, "A")) lk_ws_import_answer(1); else if (!strcmp(k, "X")) lk_ws_import_answer(0); else if (!strcmp(k, "B")) lk_ws_import_answer(-1); else return 0; return 1; }
         if (!strcmp(k, "A")) { if (lk_ws_mfocus == 0) lk_ws_switch(lk_ws_swsel); else lk_ws_import_sel(); } else if (!strcmp(k, "X")) lk_ws_export_start(0); else return 0; return 1; }
-    if (lk_ws_tab == 0) { if (!strcmp(k, "A")) lk_ws_dd_open(); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else if (!strcmp(k, "X")) lk_ws_music_preview(); else return 0; return 1; }
+    if (lk_ws_tab == 0) { if (!strcmp(k, "A")) lk_ws_dd_open(); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else if (!strcmp(k, "X")) lk_ws_music_preview(); else if (!strcmp(k, "SELECT")) lk_ws_open_musicdir(); else return 0; return 1; }
     if (!LK_WS_LIST()) return 0;
     if (!strcmp(k, "A")) { lk_ws_edit_begin(); return 1; }
     if (!strcmp(k, "Y")) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod && !lk_ws_import_busy()) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }
