@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-04 workshop previews + Quit Game question (dev, HANDOFF 0a621):** effect previews end by themselves, moving the selection stops a preview (LK_MUSICMOD v14, LK_MODWS v26); Quit Game asks 'SURE?' (all languages), B takes the question back; 'no sound' was the Bluetooth headset.
+- **2026-12-04 workshop previews + Quit Game question (dev, HANDOFF 0a621):** effect previews end by themselves, moving the selection stops a preview (LK_MUSICMOD v14, LK_MODWS v26); Quit Game asks 'SURE?' (all languages), B takes the question back; 'no sound' was the Bluetooth headset. USER CONFIRMED on the Deck.
 - **2026-12-04 used effects decided on the ROM (dev, HANDOFF 0a620):** 10 never played -> off the page; $72 = a voice; clear names for the rare variants.
 - **2026-12-04 music silent in the workshop (dev, HANDOFF 0a619):** LK_MUSICMOD v13 / LK_MODWS v25; original effect previews stop the driver music first ($FE) and are heard alone.
 - **2026-12-04 effect names checked (dev, HANDOFF 0a618):** 9 replays + screenshots: $5D climbing / pick up, $5E landing, $69 also Friday's voice, $62 passage appears; 11 numbers without any caller found.
