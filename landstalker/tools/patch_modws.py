@@ -18,6 +18,7 @@ the music + the driver's effects $41..$7A with the measured original length as a
 Poisoned $09 dropped (never played, only the debug sound menu).
 v24 (2026-12-04, user: make the effects replaceable): the Sound effects page chooses own sounds like the Music page (A drop-down of <mods>/sounds: WAV / OGG / MP3,
 Y Original, left / right volume, X listen, SELECT / F4 folder; replaced rows green; LK_MUSICMOD v12 lk_sfxmod_*), saved to <mods>/sounds/sounds.json.
+v25 (2026-12-04, user): the game's music is silent while the workshop is open (lk_musmod_wsopen, LK_MUSICMOD v13), so previews are heard alone.
 v18 (user 2026-12-02): Music page: the song is chosen from a DROP-DOWN (A / click on the field: Original + every song found; up / down, A take, X listen, B close; mouse click, wheel);
 Mods page: SWITCHES own music on / off (at once, lk_musmod_enable) and own texts + names on / off (every language with own texts is built again, one after the other)
 = <mods>/switches.json (tools/modlayer.py switches: langbuild / jplang / musicmod.py / modwsdata.py); the files stay.
@@ -51,7 +52,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v24"
+VER = "LK_MODWS v25"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -120,7 +121,7 @@ static void lk_ws_draw(int ow, int oh) {   /* called by lk_disp_present after th
 static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window was closed (quit) */
     extern uint32_t lk_map_pad(void); SDL_Event ev; int closing = 0; Uint32 t0 = SDL_GetTicks(), tclose = 0; uint32_t prev;
     if (!lk_rm_lastfb) return 1;
-    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_set_tab(0); lk_ws_nsongs = -1; printf("modws: open\n");   /* every opening starts on Music, the tab on the far left (user 2026-12-02) */   /* (songs copied in meanwhile are found) */
+    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_set_tab(0); lk_ws_nsongs = -1; { extern void lk_musmod_wsopen(int on); lk_musmod_wsopen(1); } printf("modws: open\n");   /* every opening starts on Music, the tab on the far left (user 2026-12-02) */   /* (songs copied in meanwhile are found) */
     if (s_audio_dev > 0 && !lk_mapmus_on()) { SDL_PauseAudioDevice(s_audio_dev, 1); SDL_ClearQueuedAudio(s_audio_dev); }   /* the music goes on (LK_MAPMUSIC), unless switched off */
     const int sysptr = SDL_ShowCursor(SDL_QUERY); SDL_ShowCursor(SDL_DISABLE);   /* our pixel pointer instead of the system one */
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
@@ -166,6 +167,7 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
     lk_ws_open = 0;
     if (s_audio_dev > 0) SDL_PauseAudioDevice(s_audio_dev, 0);
     s_frame_start = SDL_GetPerformanceCounter();
+    { extern void lk_musmod_wsopen(int on); lk_musmod_wsopen(0); }   /* (the game's music again) */
     printf("modws: closed after %.1f s\n", (SDL_GetTicks() - t0) / 1000.0);
     return 1;
 }

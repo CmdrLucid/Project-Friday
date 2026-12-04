@@ -70,6 +70,7 @@ static double lk_mm_acc; static float lk_mm_prev[2], lk_mm_nowf[2];   /* linear 
 static int lk_mm_fade, lk_mm_fadelen;   /* $FD: frames of fade-out left */
 static int lk_mm_dbg = -1, lk_mm_off, lk_mm_last = -1, lk_mm_useroff;   /* useroff: switched off on the workshop's Mods page (<mods>/switches.json; musicmod.dat line 'OFF'): the songs stay listed, the original plays */   /* off: LANDSTALKER_MUSICMOD=0; last: the last music number the game sent */
 static int lk_mm_once, lk_mm_fin;   /* once: this piece plays ONCE in the original (title $10, piano $2C, ending $1B, measured 2026-12-03 by playing the original pieces 90 s / 5 min, GitHub #30): the song too, unless it has an own loop; fin: it has ended, the original stays muted (as the original piece is over) until the next music command */
+static int lk_mm_opvwait, lk_mm_opvnum;   /* v13: an effect preview waits for the stop command (lk_musmod_origpv) */
 static int lk_mm_opv;   /* the ORIGINAL piece playing as a preview in the workshop (lk_musmod_origpv; bus.c lk_snd_origpv saved the sound state) */
 static float lk_mm_rms[48];   /* loudness of each song (0 = not measured yet): the song is matched to the original music (LK_MM_TARGET) */
 #define LK_MM_TARGET 1700.0f   /* RMS of the original music at full volume (measured 2026-12-02, Massan / overworld: 1500..1900) */
@@ -207,7 +208,9 @@ static int lk_mm_start(int i) {
     if (lk_mm_dbg) printf("musicmod: piece $%02X -> %s (%d Hz, %d ch, loop frames %llu..%llu%s)\n", lk_mm_p[i].num, lk_mm_p[i].path, lk_mm_hz, lk_mm_ch, (unsigned long long)lk_mm_lsf, (unsigned long long)lk_mm_lef, lk_mm_once ? ", plays once" : "");
     return 1;
 }
-int lk_musmod_mute(void) { return lk_mm_open && !lk_mm_paused && !lk_mm_opv; }   /* sound.c: the original music channels are silent while an own song plays */
+static int lk_mm_wsopen;   /* v13: the Mod Workshop is open: the game's music (original channels and the own song) is silent, previews alone (user 2026-12-04: the music got in the way of listening, above all to effects) */
+void lk_musmod_wsopen(int on) { lk_mm_wsopen = on; }
+int lk_musmod_mute(void) { return (lk_mm_wsopen && !lk_mm_opv) || (lk_mm_open && !lk_mm_paused && !lk_mm_opv); }   /* sound.c: the original music channels are silent while an own song plays, and in the workshop unless an original MUSIC piece is previewed */
 int lk_musmod_cmd(unsigned v) {   /* every sound command the 68K writes to the Z80 mailbox $1FFF; 1 = drop it (v12: an own sound effect plays instead) */
     lk_mm_load();
     v &= 0xFF;
@@ -258,7 +261,7 @@ static int lk_mm_pvonce; static lk_mm_src_t lk_mm_pv; static int lk_mm_pvon, lk_
 void lk_musmod_preview(const char *path0, int vol) {   /* path NULL = stop (also an original-piece preview) */
     lk_mm_pvonce = 0;
     if (lk_mm_pvon) { lk_mm_src_close(&lk_mm_pv); lk_mm_pvon = 0; }
-    if (lk_mm_opv) { extern int lk_snd_origpv(int num); lk_snd_origpv(0); lk_mm_opv = 0; printf("musicmod: original preview ends, the sound as before\n"); }
+    if (lk_mm_opv) { extern int lk_snd_origpv(int num); lk_snd_origpv(0); lk_mm_opv = 0; lk_mm_opvwait = 0; printf("musicmod: original preview ends, the sound as before\n"); }
     if (!path0) return;
     char path[1024]; snprintf(path, sizeof path, "%s", path0); lk_mm_slashes(path);
     if (lk_mm_src_open(&lk_mm_pv, path) || lk_mm_pv.ch < 1 || lk_mm_pv.ch > 2 || lk_mm_pv.hz < 8000 || lk_mm_pv.hz > 96000) { lk_mm_src_close(&lk_mm_pv); printf("musicmod: preview: %s cannot be played\n", path); return; }
@@ -271,7 +274,12 @@ int lk_musmod_previewing(void) { return lk_mm_pvon || lk_mm_opv; }
 int lk_musmod_origpv(int num) {   /* the workshop: listen to the game's own piece num (1..$2F, v11: effects $41..$7A of the Sound effects page); stop with lk_musmod_preview(NULL, 0).  1 = it plays */
     extern int lk_snd_origpv(int num);
     if (lk_mm_pvon) { lk_mm_src_close(&lk_mm_pv); lk_mm_pvon = 0; }
-    if (num < 1 || (num > 0x2F && (num < 0x41 || num > 0x7A)) || !lk_snd_origpv(num)) { printf("musicmod: original preview $%02X not possible\n", num); return 0; }
+    if (num < 1 || (num > 0x2F && (num < 0x41 || num > 0x7A))) { printf("musicmod: original preview $%02X not possible\n", num); return 0; }
+    if (num >= 0x41) {   /* an effect: the driver's music is stopped first ($FE; the sound state is saved and put back afterwards), the effect follows 3 audio blocks later,
+                            so it is heard alone (muting the music channels by lk_snd_sfx_mask missed some effects, e.g. the landing $5E, 2026-12-04) */
+        if (!lk_snd_origpv(0xFE)) { printf("musicmod: original preview $%02X not possible\n", num); return 0; }
+        lk_mm_opvwait = 3; lk_mm_opvnum = num;
+    } else if (!lk_snd_origpv(num)) { printf("musicmod: original preview $%02X not possible\n", num); return 0; }
     lk_mm_opv = num; printf("musicmod: original preview $%02X\n", num); return 1;
 }
 static int lk_mm_pvnext(float *l, float *r) {
@@ -286,6 +294,7 @@ static int lk_mm_mix_music(const int16_t *in, int16_t *out, int n) {   /* 1 = ou
         while (e && *e && nt < 16) { long f; unsigned v; int c = 0; if (sscanf(e, "%ld:%x%n", &f, &v, &c) != 2) break; tf[nt] = f; tn[nt++] = (int)v; e += c; if (*e == ',') e++; } }
       extern long platform_frame_number(void); extern void lk_snd_mailbox(int num);
       while (ti < nt && platform_frame_number() >= tf[ti]) { const int v = tn[ti++]; const int drop = lk_musmod_cmd((unsigned)v); printf("musicmod: test: command $%02X at frame %ld%s\n", v, platform_frame_number(), drop ? " (own effect, dropped)" : ""); if (!drop) lk_snd_mailbox(v); } }
+    if (lk_mm_opv && lk_mm_opvwait > 0 && --lk_mm_opvwait == 0) { extern void lk_snd_mailbox(int num); lk_snd_mailbox(lk_mm_opvnum); }   /* the effect after the stop */
     if (lk_mm_opv) return 0;   /* the original piece alone */
     if (lk_mm_pvon && n > 0) {   /* the preview replaces the whole sound */
         int music, sfx, talk; lk_snd_get(&music, &sfx, &talk); (void)sfx; (void)talk;
@@ -297,7 +306,7 @@ static int lk_mm_mix_music(const int16_t *in, int16_t *out, int n) {   /* 1 = ou
         }
         return 1;
     }
-    if (!lk_mm_open || lk_mm_paused || lk_mm_fin || n <= 0) return 0;   /* (fin: the song of a once-piece is over, the original stays muted) */
+    if (!lk_mm_open || lk_mm_paused || lk_mm_fin || lk_mm_wsopen || n <= 0) return 0;   /* (wsopen: the own song waits, it goes on after the workshop) (fin: the song of a once-piece is over, the original stays muted) */
     int music, sfx, talk; lk_snd_get(&music, &sfx, &talk);
     const float rms = lk_mm_rms[lk_mm_cur], lev = rms > 1.0f ? LK_MM_TARGET / rms : 0.35f;   /* matched loudness (not measured yet: a safe guess) */
     const float g = (lev < 0.05f ? 0.05f : lev > 4.0f ? 4.0f : lev) * (float)lk_mm_p[lk_mm_cur].vol / 100.0f * (float)music / 100.0f, step = (float)lk_mm_hz / 44100.0f;
