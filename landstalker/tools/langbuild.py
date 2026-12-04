@@ -124,8 +124,7 @@ def make_glyphs_fr(rom, cset=None, extra=None):
         if mk == "ced":                                  # cedilla under c / C (main rows 11..12; menu: the letter one row up, the hook in row 7)
             r[11] |= 0x2000; r[12] |= 0x6000; m = m[1:] + [0x10]
         elif base.isupper():                             # capital: drop a middle row, the mark in row 0 (main) / row 0 + gap (menu), like Ä
-            d = next((i for i in range(1, 10) if r[i] == r[i - 1]), 5)          # drop a row that repeats the one above (keeps E's middle bar)
-            r = [FR_MARK_CAP.get(mk, 0x4800)] + r[:d] + r[d + 1:11] + [0] * 4
+            r = [FR_MARK_CAP.get(mk, 0x4800), 0] + cap_body(r) + [0] * 4    # mark, a gap, the letter in 9 rows (LK_LGCAPGAP v1; was: one row dropped, no gap)
             dm = next((i for i in range(2, 7) if m[i] == m[i - 1]), 3)
             m = [{"acute": 0x18, "grave": 0x30, "circ": 0x38, "tilde": 0x3C}.get(mk, 0x44), 0x00] + (m[1:dm] + m[dm + 1:8])[-6:]
         else:
@@ -136,6 +135,17 @@ def make_glyphs_fr(rom, cset=None, extra=None):
     return g
 
 
+def cap_body(r):
+    """LK_LGCAPGAP v1 (user 2026-12-03: 'GRÜNES' read as 'GRUNES'): the 11 rows of a capital -> 9 rows (two rows dropped that repeat the one above, so
+    E's middle bar and A's apex stay), so that a capital with a mark gets mark (row 0) + one empty row + the letter (rows 2..10); before, the mark sat
+    directly on the letter and the dots of Ä / Ö / Ü looked like a dent in its top"""
+    b = list(r[:11])
+    for _ in range(2):
+        d = next((i for i in range(1, len(b) - 1) if b[i] == b[i - 1]), len(b) // 2)
+        del b[d]
+    return b
+
+
 def make_glyphs(rom):
     """derived glyphs: small letters get the diaeresis in the free rows above; capitals lose one middle row to make room for it in row 0; a drawn sharp s"""
     dots = 0x4800                                   # columns 1 and 4
@@ -143,8 +153,8 @@ def make_glyphs(rom):
     for ch, base in (("ä", "a"), ("ö", "o"), ("ü", "u")):
         r = glyph_rows(rom, sd.MAIN.index(base)); r[2] |= dots; g[EXTRA[ch]] = pack(r) + menu_glyph(rom, base, "l")
     for ch, base in (("Ä", "A"), ("Ö", "O"), ("Ü", "U")):
-        r = glyph_rows(rom, sd.MAIN.index(base)); body = r[:5] + r[6:11]      # 11 rows -> 10 rows (a middle row is dropped)
-        g[EXTRA[ch]] = pack([dots] + body + [0] * 4) + menu_glyph(rom, base, "u")
+        r = glyph_rows(rom, sd.MAIN.index(base))
+        g[EXTRA[ch]] = pack([dots, 0] + cap_body(r) + [0] * 4) + menu_glyph(rom, base, "u")   # dots, a gap, the letter in 9 rows (LK_LGCAPGAP v1)
     ss = [0x7000, 0x8800, 0x8800, 0x9000, 0xB000, 0x8800, 0x8400, 0x8400, 0x8400, 0xBC00, 0xB800, 0, 0, 0, 0]
     g[EXTRA["ß"]] = pack(ss) + menu_glyph(rom, "s", "s")
     return g

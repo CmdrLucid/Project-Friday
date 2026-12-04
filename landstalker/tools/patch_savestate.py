@@ -252,6 +252,7 @@ int lk_qst_load(int fs) {
         lk_qst_vdp(q, 1); q += h.sz_vdp;
         lk_qst_snd(q, 1); q += h.sz_snd;
         lk_qst_z80(q, 1);
+        { extern void lk_musmod_stateload(int bgm); lk_musmod_stateload(bus_read8(0xFF1156u)); }   /* own songs follow the loaded room music g_BGM (GitHub #30) */
     }
     free(buf);
     { extern void lk_clk_resync(const char *); lk_clk_resync("quick state load"); }

@@ -1044,7 +1044,7 @@
   },
   "0134": {
    "h": "b227d7d8",
-   "t": "↙ TOUR DE MIR   VILLE DE MERCATOR ↗{WaitInput}"
+   "t": "↙ TOUR DE MIR{SoftNewLine}VILLE DE MERCATOR ↗{WaitInput}"
   },
   "0135": {
    "h": "612558fe",
@@ -1068,7 +1068,7 @@
   },
   "013A": {
    "h": "b86bd9bb",
-   "t": "↖ LABYRINTHE VERT   VILLAGE DE MASSAN ↘{WaitInput}"
+   "t": "↖ LABYRINTHE VERT{SoftNewLine}VILLAGE DE MASSAN ↘{WaitInput}"
   },
   "013B": {
    "h": "e9458acb",
@@ -1092,7 +1092,7 @@
   },
   "0140": {
    "h": "92e53add",
-   "t": "↗RÉGION MONTAGNEUSE{SoftNewLine} ↙VILLE DE MERCATOR   LABYRINTHE VERT↘{WaitInput}"
+   "t": "↗RÉGION MONTAGNEUSE{SoftNewLine}↙VILLE DE MERCATOR{SoftNewLine}LABYRINTHE VERT↘{WaitInput}"
   },
   "0141": {
    "h": "642319d1",
@@ -1104,7 +1104,7 @@
   },
   "0143": {
    "h": "10b0a62e",
-   "t": "↖MINE DE VERLA   VILLE DE VERLA↗{WaitInput}"
+   "t": "↖MINE DE VERLA{SoftNewLine}VILLE DE VERLA↗{WaitInput}"
   },
   "0144": {
    "h": "a0a48bf4",

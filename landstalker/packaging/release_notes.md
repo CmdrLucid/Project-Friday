@@ -1,14 +1,12 @@
 **Project-Friday {VERSION} - Landstalker (Mega Drive) recompiled for Steam Deck / Linux and Windows.**
 
-A small update for the Mod Workshop. Thanks to **paul-met** for the report and the ideas (GitHub #30).
+A small fix update. Thanks again to **paul-met** for testing the own music (GitHub #30).
 
-### New since v1.11.0
-- **Listen to the original music in the Mod Workshop:** on a piece set to *Original*, **X** plays the game's own piece, so you can compare it with your song. When it stops, the game's music goes on where it was.
-- **Music folder easier to find:** the Music page shows the full path of the music folder and opens it in your file manager (SELECT / F4 / a click on the path). The game creates the `Mods` folders (`lang`, `music`, `import`, `export`) at every start; folders and files you already have stay as they are.
-- **Mod Workshop buttons follow your controls:** the pad buttons of the workshop follow the game's button settings, and the footer shows the real buttons
-- **Save state picker:** the middle box (SAVE STATE / LOAD STATE) has a background now, easier to read
-- **Fix:** after loading certain save states some sound effects (jump, menu cursor) stayed silent; such states now play normally again
-- Lighting: the waterfall cave no longer shows a hard edge in the waterfall or dark patches on the water
+### New since v1.12.0
+- **Own music:** songs on the title, piano and ending pieces now play once, like the originals (the other pieces loop as before). Give a song a loop point (OGG `LOOPSTART` / `LOOPLENGTH`) if you want it to loop anyway.
+- **Own music:** loading a save state switches to the song of the room the state was saved in (or the original music if that room has no song of yours)
+- **Signposts:** the four direction signs show each destination on its own line (English (JP), German, French, Spanish, Italian, Ukrainian)
+- **Capital letters with accents or umlauts** (Ä Ö Ü, É È À ...) have a small gap above the letter, so the mark is easy to see
 - Your settings, save files and mods keep working
 
 ### Downloads
