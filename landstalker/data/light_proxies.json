@@ -8317,6 +8317,18 @@
         "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
       },
       {
+        "op": "ground",
+        "cells": [
+          36,
+          46,
+          43,
+          52,
+          -22
+        ],
+        "replace": true,
+        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+      },
+      {
         "op": "mesh",
         "cells": [
           36,
@@ -8327,7 +8339,8 @@
         "file": "proxies/ship_493.obj",
         "surface": true,
         "floor": -22,
-        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea"
+        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea",
+        "air": true
       },
       {
         "op": "mesh",
@@ -8634,6 +8647,18 @@
         "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
       },
       {
+        "op": "ground",
+        "cells": [
+          36,
+          46,
+          43,
+          52,
+          -22
+        ],
+        "replace": true,
+        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+      },
+      {
         "op": "mesh",
         "cells": [
           36,
@@ -8644,7 +8669,8 @@
         "file": "proxies/ship_493.obj",
         "surface": true,
         "floor": -22,
-        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea"
+        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea",
+        "air": true
       },
       {
         "op": "mesh",
@@ -8951,6 +8977,18 @@
         "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
       },
       {
+        "op": "ground",
+        "cells": [
+          36,
+          46,
+          43,
+          52,
+          -22
+        ],
+        "replace": true,
+        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+      },
+      {
         "op": "mesh",
         "cells": [
           36,
@@ -8961,7 +8999,8 @@
         "file": "proxies/ship_493.obj",
         "surface": true,
         "floor": -22,
-        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea"
+        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea",
+        "air": true
       },
       {
         "op": "mesh",
@@ -9279,6 +9318,18 @@
         "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
       },
       {
+        "op": "ground",
+        "cells": [
+          36,
+          46,
+          43,
+          52,
+          -22
+        ],
+        "replace": true,
+        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+      },
+      {
         "op": "mesh",
         "cells": [
           36,
@@ -9289,7 +9340,8 @@
         "file": "proxies/ship_493.obj",
         "surface": true,
         "floor": -22,
-        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea"
+        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea",
+        "air": true
       },
       {
         "op": "mesh",
