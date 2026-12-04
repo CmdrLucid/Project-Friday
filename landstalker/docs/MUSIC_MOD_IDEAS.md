@@ -101,7 +101,7 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $0D | Dog whistle | repeats | pauses (NOT moddable: left out 2026-12-04, the looping music of the one dog scene) |
 | $0F | Friday appears | 1.24 s | pauses |
 | $53 | Jump | 0.34 s | goes on |
-| $5D | Pick up / falling (disassembly: JumpLand) | 0.10 s | goes on |
+| $5D | Climbing / pick up (disassembly: JumpLand; every 4th frame on a vine / ladder) | 0.10 s | goes on |
 | $54 | Fall | 0.62 s | goes on |
 | $5E | Landing (after a jump or fall; disassembly: LadderClimb) | 0.19 s | goes on |
 | $51 | Sword swing | 0.12 s | goes on |
@@ -110,8 +110,8 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $78 | Slash 2 | 0.35 s | goes on |
 | $56 | Throw | 0.12 s | goes on |
 | $5F | Throw 2 | 0.14 s | goes on |
-| $63 | Put down 1 | 0.23 s | goes on |
-| $62 | Put down 2 | 0.21 s | goes on |
+| $63 | Put down | 0.23 s | goes on |
+| $62 | Passage appears (disassembly: NigelDropObj2; LoadTileSwap) | 0.21 s | goes on |
 | $60 | Rebound | 0.09 s | goes on |
 | $6E | Thud | 0.27 s | goes on |
 | $61 | Nigel hurt 1 | 0.23 s | goes on |
@@ -127,7 +127,7 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $6D | Explosion | 1.52 s | goes on |
 | $5C | Ghost drains life | 0.40 s | goes on |
 | $7A | Poison | 1.61 s | goes on |
-| $69 | Life restored 1 | 0.70 s | goes on |
+| $69 | Healing / Friday's voice (her speech blip too) | 0.70 s | goes on |
 | $5A | Life restored 2 | 0.91 s | goes on |
 | $6A | Gold picked up | 0.79 s | goes on |
 | $55 | Door | 0.51 s | goes on |

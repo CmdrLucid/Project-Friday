@@ -303,7 +303,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_MODS` (tools/modimport.py, tools/modlayer.py, firstrun.py) - firstrun.py sets LANDSTALKER_MODS for the packages (mods_for_app()); without it: <this tools folder>/../Mods. [docs: DEBUGGING, HANDOFF, INDEX, MODDING, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_MUSICMOD` (tools/musicmod/musicmod.c) - LANDSTALKER_MUSICMOD=0: own songs off (the original music) [docs: MODDING]
 - `LANDSTALKER_MUSICMOD_DAT` **(test aid)** (tools/musicmod/musicmod.c) - test aid: another musicmod.dat (never rewritten) [docs: DEBUGGING, HANDOFF]
-- `LANDSTALKER_MUSICMOD_LOG` **(test aid)** (tools/musicmod/musicmod.c) - test aid: print what the own music does
+- `LANDSTALKER_MUSICMOD_LOG` **(test aid)** (tools/musicmod/musicmod.c) - test aid: print what the own music does [docs: HANDOFF]
 - `LANDSTALKER_NAMES` (tools/patch_lang.py) - (Options > Names; ~/.landstalker_names, env LANDSTALKER_NAMES): loads <code>.jpn.bin instead of <code>.bin, and for English the generated en.jpn.bin (the original text with the names swapped) */
 - `LANDSTALKER_NATIVEPACE` (tools/patch_nativepace.py) - LANDSTALKER_NATIVEPACE=1: when the line clock is about to enter the VBlank line and the wait bit is still clear, the clock is held at the end [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_NATIVEPACE_CAP` (tools/patch_nativepace.py) - without the wait bit, room loads): at most LANDSTALKER_NATIVEPACE_CAP lines (default 262 = one frame) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, TIMING_PLAN]

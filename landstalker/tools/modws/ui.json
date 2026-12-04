@@ -1950,26 +1950,6 @@
   "ko": "던지기 2",
   "ja": "なげる 2"
  },
- "Put down 1": {
-  "de": "Abstellen 1",
-  "fr": "Poser 1",
-  "es": "Soltar 1",
-  "it": "Posa 1",
-  "ru": "Поставить 1",
-  "uk": "Поставити 1",
-  "ko": "내려놓기 1",
-  "ja": "おろす 1"
- },
- "Put down 2": {
-  "de": "Abstellen 2",
-  "fr": "Poser 2",
-  "es": "Soltar 2",
-  "it": "Posa 2",
-  "ru": "Поставить 2",
-  "uk": "Поставити 2",
-  "ko": "내려놓기 2",
-  "ja": "おろす 2"
- },
  "Rebound": {
   "de": "Abprall",
   "fr": "Rebond",
@@ -2119,16 +2099,6 @@
   "uk": "Отрута",
   "ko": "독",
   "ja": "どく"
- },
- "Life restored 1": {
-  "de": "Leben aufgefüllt 1",
-  "fr": "Vie restaurée 1",
-  "es": "Vida restaurada 1",
-  "it": "Vita ripristinata 1",
-  "ru": "Жизнь восстановлена 1",
-  "uk": "Життя відновлено 1",
-  "ko": "체력 회복 1",
-  "ja": "かいふく 1"
  },
  "Life restored 2": {
   "de": "Leben aufgefüllt 2",
@@ -2480,14 +2450,44 @@
   "ko": "소리를 아직 불러오는 중 ...",
   "ja": "おとをまだよみこみちゅう ..."
  },
- "Pick up / falling": {
-  "de": "Aufheben / Fallen",
-  "fr": "Ramasser / chute",
-  "es": "Recoger / caída",
-  "it": "Raccogliere / caduta",
-  "ru": "Подъём / падение",
-  "uk": "Підняти / падіння",
-  "ko": "줍기 / 낙하",
-  "ja": "もちあげ / おちる"
+ "Climbing / pick up": {
+  "de": "Klettern / Aufheben",
+  "fr": "Grimper / ramasser",
+  "es": "Trepar / recoger",
+  "it": "Arrampicata / raccogliere",
+  "ru": "Лазание / подъём",
+  "uk": "Лазіння / підняти",
+  "ko": "오르기 / 줍기",
+  "ja": "のぼる / もちあげ"
+ },
+ "Put down": {
+  "de": "Abstellen",
+  "fr": "Poser",
+  "es": "Dejar",
+  "it": "Posare",
+  "ru": "Поставить",
+  "uk": "Поставити",
+  "ko": "내려놓기",
+  "ja": "おろす"
+ },
+ "Passage appears": {
+  "de": "Durchgang erscheint",
+  "fr": "Passage apparaît",
+  "es": "Aparece un paso",
+  "it": "Appare un passaggio",
+  "ru": "Открылся проход",
+  "uk": "Відкрився прохід",
+  "ko": "통로 출현",
+  "ja": "みちがあらわれる"
+ },
+ "Healing / Friday's voice": {
+  "de": "Heilung / Fridays Stimme",
+  "fr": "Soin / voix de Friday",
+  "es": "Curación / voz de Friday",
+  "it": "Cura / voce di Friday",
+  "ru": "Лечение / голос Фрайди",
+  "uk": "Лікування / голос Фрайді",
+  "ko": "회복 / 프라이데이 목소리",
+  "ja": "かいふく / フライデーのこえ"
  }
 }
