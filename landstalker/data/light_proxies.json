@@ -8322,11 +8322,83 @@
           36,
           46,
           43,
-          52,
+          46,
           -22
         ],
         "replace": true,
         "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          47,
+          43,
+          47,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          48,
+          43,
+          48,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          49,
+          43,
+          49,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          37,
+          50,
+          42,
+          50,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          38,
+          51,
+          41,
+          51,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          39,
+          52,
+          40,
+          52,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
         "op": "mesh",
@@ -8652,11 +8724,83 @@
           36,
           46,
           43,
-          52,
+          46,
           -22
         ],
         "replace": true,
         "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          47,
+          43,
+          47,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          48,
+          43,
+          48,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          49,
+          43,
+          49,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          37,
+          50,
+          42,
+          50,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          38,
+          51,
+          41,
+          51,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          39,
+          52,
+          40,
+          52,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
         "op": "mesh",
@@ -8982,11 +9126,83 @@
           36,
           46,
           43,
-          52,
+          46,
           -22
         ],
         "replace": true,
         "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          47,
+          43,
+          47,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          48,
+          43,
+          48,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          49,
+          43,
+          49,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          37,
+          50,
+          42,
+          50,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          38,
+          51,
+          41,
+          51,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          39,
+          52,
+          40,
+          52,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
         "op": "mesh",
@@ -9323,11 +9539,83 @@
           36,
           46,
           43,
-          52,
+          46,
           -22
         ],
         "replace": true,
         "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          47,
+          43,
+          47,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          48,
+          43,
+          48,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          36,
+          49,
+          43,
+          49,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          37,
+          50,
+          42,
+          50,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          38,
+          51,
+          41,
+          51,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
+      },
+      {
+        "op": "ground",
+        "cells": [
+          39,
+          52,
+          40,
+          52,
+          -22
+        ],
+        "replace": true,
+        "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
         "op": "mesh",
