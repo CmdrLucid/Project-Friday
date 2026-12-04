@@ -958,11 +958,11 @@ static void lk_ws_page_sfx(void) {
     int wn = 0, wl = ws_tw("15.24\xC2\xA0s"), wm = 0; const int ell = ws_tw("\xE2\x80\xA6");
     for (int i = 0; i < LK_WS_NE; i++) { const int w = ws_tw(lk_ws_tr(lk_ws_sfx[i].name)); if (w > wn) wn = w; }
     { int w = ws_tw(lk_ws_tr("EFFECT")); if (w > wn) wn = w; w = ws_tw(lk_ws_tr("LENGTH")); if (w > wl) wl = w; }
-    { const char *mw[3] = { "MUSIC", "pauses", "goes on" }; for (int k = 0; k < 3; k++) { const int w = ws_tw(lk_ws_tr(mw[k])); if (w > wm) wm = w; } }
-    int xl1 = 14 + wn + ell + 10 + wl + 10 + wm + ell + 14; if (xl1 > LW * 72 / 100) xl1 = LW * 72 / 100;
-    const int cx3 = xl1 - 14 - ell - wm, cx2 = cx3 - 10 - wl, cx1 = 14;
+    (void)wm;   /* (no music column any more: user 2026-12-04 'für Modder egal'; the panel hint says it for the 8 short pieces, where the length matters) */
+    int xl1 = 14 + wn + ell + 10 + wl + ell + 14; if (xl1 > LW * 72 / 100) xl1 = LW * 72 / 100;
+    const int cx3 = xl1 - 10, cx2 = cx3 - 4 - ell - wl, cx1 = 14;
     ws_box(6, y0, xl1, y1, WS_PUR);
-    ws_text(cx1, y0 + 6, lk_ws_tr("EFFECT"), WS_GOLD, 0); ws_text(cx2, y0 + 6, lk_ws_tr("LENGTH"), WS_GOLD, 0); ws_text(cx3, y0 + 6, lk_ws_tr("MUSIC"), WS_GOLD, 0);
+    ws_text(cx1, y0 + 6, lk_ws_tr("EFFECT"), WS_GOLD, 0); ws_text(cx2, y0 + 6, lk_ws_tr("LENGTH"), WS_GOLD, 0);
     const int ly = y0 + 22, rows = (y1 - 4 - ly) / 14;
     if (lk_ws_esel < lk_ws_etop) lk_ws_etop = lk_ws_esel;
     if (lk_ws_esel >= lk_ws_etop + rows) lk_ws_etop = lk_ws_esel - rows + 1;
@@ -974,7 +974,6 @@ static void lk_ws_page_sfx(void) {
         ws_hit(9, y, xl1 - 9, y + 13, WSH_ROW, i, NULL);
         ws_text(cx1, y + 1, lk_ws_tr(e->name), lk_sfxmod_file(e->num) ? WS_GREEN : WS_WHITE, cx2 - cx1 - 4);   /* green = an own sound */
         lk_ws_sfx_len(t, sizeof t, e->cs); ws_text(cx2, y + 1, t, WS_GREY, cx3 - cx2 - 4);
-        ws_text(cx3, y + 1, lk_ws_tr(e->kind == 1 ? "pauses" : "goes on"), e->kind == 1 ? WS_GOLD : WS_DIMG, xl1 - 12 - cx3);
     }
     if (LK_WS_NE > rows) { int bh = (y1 - ly - 4) * rows / LK_WS_NE; if (bh < 6) bh = 6; int by = ly - 2 + (y1 - ly - 4 - bh) * lk_ws_etop / (LK_WS_NE - rows); ws_rect(xl1 - 6, ly - 2, 2, y1 - ly - 4, WS_DARK); ws_rect(xl1 - 6, by, 2, bh, WS_GREY); }
     const int xr0 = xl1 + 6, xr1 = LW - 7, tw = xr1 - xr0 - 16; const lk_ws_sfx_t *e = &lk_ws_sfx[lk_ws_esel]; const char *f = lk_sfxmod_file(e->num);

@@ -1820,36 +1820,6 @@
   "ko": "길이",
   "ja": "ながさ"
  },
- "MUSIC": {
-  "de": "MUSIK",
-  "fr": "MUSIQUE",
-  "es": "MÚSICA",
-  "it": "MUSICA",
-  "ru": "МУЗЫКА",
-  "uk": "МУЗИКА",
-  "ko": "음악",
-  "ja": "おんがく"
- },
- "pauses": {
-  "de": "Pause",
-  "fr": "pause",
-  "es": "pausa",
-  "it": "pausa",
-  "ru": "пауза",
-  "uk": "пауза",
-  "ko": "멈춤",
-  "ja": "とまる"
- },
- "goes on": {
-  "de": "läuft weiter",
-  "fr": "continue",
-  "es": "sigue",
-  "it": "continua",
-  "ru": "играет",
-  "uk": "грає",
-  "ko": "계속",
-  "ja": "つづく"
- },
  "Length of the original": {
   "de": "Länge des Originals",
   "fr": "Durée de l'original",
