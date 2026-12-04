@@ -57,6 +57,23 @@ def parts():
     # (user's picture: held with both hands before the chest, the head forward and down, the butt inside the robe)
     return {"groups": [{"name": "body", "elements": body}, {"name": "wing", "elements": wing}, {"name": "farwing", "elements": far}, {"name": "spear", "elements": spear}]}
 
+SPINE = [(996.0, 694.0), (998.5, 702.0), (1002.5, 709.0), (1008.0, 712.5), (1013.5, 711.0), (1017.5, 707.5), (1019.5, 706.0)]   # dress spine (picture), hip -> trailing end
+def dress_stations(mask, n=24):   # along the spine: the drawn width across it (both sides to the mask edge) -> centre shifted to the middle + radius in units
+    pts = []
+    L = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(SPINE, SPINE[1:])]; tot = sum(L)
+    for i in range(n + 1):
+        d = tot * i / n; j = 0
+        while j < len(L) - 1 and d > L[j]: d -= L[j]; j += 1
+        a, b = SPINE[j], SPINE[j + 1]; t = d / L[j]; cu, cv = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        tu, tv = (b[0] - a[0]) / L[j], (b[1] - a[1]) / L[j]; nu, nv = -tv, tu
+        def edge(sg):
+            k = 0.0
+            while k < 14 and (int(math.floor(cu + sg * nu * (k + 0.5))), int(math.floor(cv + sg * nv * (k + 0.5)))) in mask: k += 0.5
+            return k
+        dp, dm = edge(1), edge(-1); m = (dp - dm) / 2.0
+        pts.append([cu + nu * m, cv + nv * m, max(1.2, (dp + dm) / 2.0 / 1.25)])
+    return pts
+
 def load(fn):
     V, F = [], []
     for l in open(fn):
@@ -98,16 +115,26 @@ def keep_inside(V, mask, sig=0.7, S=4):   # church_angel_sculpt/post.py: a verte
     return out, moved
 
 if __name__ == "__main__":
-    json.dump(parts(), open(os.path.join(W, "parts.json"), "w"))
-    r = subprocess.run(["flatpak", "run", "--filesystem=home", "org.blender.Blender", "-b", "--python", os.path.join(HERE, "..", "church_angel_sculpt", "mb_blender.py")],
-                       env=dict(os.environ, MB_IN=os.path.join(W, "parts.json"), MB_OUT=os.path.join(W, "raw.obj"), MB_RES=os.environ.get("RES", "0.3")), capture_output=True, text=True)
-    if "mb done" not in r.stdout: sys.exit("Blender failed:\n" + (r.stdout + r.stderr)[-1500:])
+    if "--v2" in sys.argv:   # v2 (2026-12-04, rejected by the user: 'nicht mal nah dran'): metaballs fitted to the outline
+        json.dump(parts(), open(os.path.join(W, "parts.json"), "w"))
+        r = subprocess.run(["flatpak", "run", "--filesystem=home", "org.blender.Blender", "-b", "--python", os.path.join(HERE, "..", "church_angel_sculpt", "mb_blender.py")],
+                           env=dict(os.environ, MB_IN=os.path.join(W, "parts.json"), MB_OUT=os.path.join(W, "raw.obj"), MB_RES=os.environ.get("RES", "0.3")), capture_output=True, text=True)
+        if "mb done" not in r.stdout: sys.exit("Blender failed:\n" + (r.stdout + r.stderr)[-1500:])
+    else:   # v3 sculpt (sculpt_blender.py, removed: rejected by the user); v5 is sculpt3.py via run3.sh; the dress stations measured on the drawing first
+        mask0 = {(u, v) for u, v, k in json.load(open(os.path.join(W, "mask.json")))}
+        json.dump(dress_stations(mask0), open(os.path.join(W, "dress.json"), "w"))
+        json.dump([[u, v] for v in range(672, 690, 2) for u in range(999, 1018, 2) if (u, v) in mask0 and (u + 1, v + 1) in mask0], open(os.path.join(W, "wing.json"), "w"))
+        r = subprocess.run(["flatpak", "run", "--filesystem=home", "org.blender.Blender", "-b", "--python", os.path.join(HERE, "sculpt_blender.py")],
+                           env=dict(os.environ, FIG_OUT=os.path.join(W, "raw.obj"), FIG_DRESS=os.path.join(W, "dress.json"), FIG_WING=os.path.join(W, "wing.json")), capture_output=True, text=True)
+        if "sculpt done" not in r.stdout: sys.exit("Blender failed:\n" + (r.stdout + r.stderr)[-2500:])
+        print("".join(l + "\n" for l in r.stdout.splitlines() if l.startswith("part")), end="")
     mask = {(u, v) for u, v, k in json.load(open(os.path.join(W, "mask.json")))}
     V, F = load(os.path.join(W, "raw.obj")); c0 = cover(V, F)
     print("raw : drawn %d cov %d outside %d missed %d IoU %.3f" % (len(mask), len(c0), len(c0 - mask), len(mask - c0), len(c0 & mask) / len(c0 | mask)))
     V2, moved = keep_inside(V, mask); c = cover(V2, F)
     with open(os.path.join(W, "fig.obj"), "w") as fo:
         fo.write("# ship figurehead, rooms 493..497 (remake/recipes/figurehead_493/fig.py): game coordinates\n")
+        if "--noclamp" in sys.argv: V2 = V
         for p in V2: fo.write("v %.3f %.3f %.3f\n" % p)
         for q in F: fo.write("f " + " ".join(str(i + 1) for i in q) + "\n")
     print("kept: moved %d of %d, drawn %d cov %d outside %d missed %d IoU %.3f" % (moved, len(V2), len(mask), len(c), len(c - mask), len(mask - c), len(c & mask) / len(c | mask)))
