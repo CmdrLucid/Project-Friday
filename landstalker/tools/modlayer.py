@@ -34,14 +34,15 @@ def data_dir():
 
 
 MODS_NAME = "Mods"                    # inside the Project-Friday folder (ZIP / installer / dev repository)
-APPIMAGE_MODS = "Project-Friday Mods"  # next to the AppImage file
+APPIMAGE_MODS = "Project-Friday Mods"  # next to the AppImage file / the Windows one-file exe
 PAGE_NAME = "Mod Workshop.html"
 
 
 def mods_for_app(app_dir):
     """the mods folder of a package whose files lie in app_dir (firstrun.py HERE): next to the AppImage file for an AppImage (its own
     folder is a read-only mount), else <app_dir>/Mods"""
-    if os.environ.get("APPIMAGE"): return os.path.join(os.path.dirname(os.path.abspath(os.environ["APPIMAGE"])), APPIMAGE_MODS)
+    app_file = os.environ.get("APPIMAGE") or os.environ.get("PF_ONEFILE")   # PF_ONEFILE: the Windows one-file exe (packaging/launcher_win.c), same rule
+    if app_file: return os.path.join(os.path.dirname(os.path.abspath(app_file)), APPIMAGE_MODS)
     return os.path.join(app_dir, MODS_NAME)
 
 

@@ -94,7 +94,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_DN_PIXDBG` **(test aid)** (tools/patch_lights.py) - test aid (2026-11-18): LANDSTALKER_DN_PIXDBG=FRAME:LINE prints the door light inputs of every pixel of that line [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_DN_SPRDUMP` **(test aid)** (tools/patch_gpucomp.py) - test aid (2026-11-18): "PATH:FRAME" = this frame's sprite words (224 x 448 uint16) to PATH [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_DOF` **(test aid)** (tools/patch_own.py) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: DEBUGGING, INDEX]
-- `LANDSTALKER_EFFPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F the workshop's effect preview of N (hex), as the X press does; then the frame where it ends by itself [docs: HANDOFF]
+- `LANDSTALKER_EFFPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F the workshop's effect preview of N (hex), as the X press does; then the frame where it ends by itself [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_ENTRYDUMP` (tools/patch_interp.py) - /* LANDSTALKER_ENTRYDUMP=<hex>: print SP and the top stack words each time that function is entered (max 40) */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_EQDIR` **(test aid)** (tools/patch_keys.py) - test aid LANDSTALKER_EQDIR="frame:q" (q 0 up 1 right 2 down 3 left), pressed for 4 frames [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_EQHOLD` **(test aid)** (tools/patch_keys.py) - test aid: Quick Equip held from frame a to b [docs: DEBUGGING, HANDOFF, INDEX]

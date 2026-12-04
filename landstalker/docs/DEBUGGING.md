@@ -2392,3 +2392,9 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - Effect names: LANDSTALKER_MUSICMOD_LOG prints every sound command with its frame; 9 replays (docs/replays with save copies + rec_*.cfg env; scratch script deleted), ~2100 commands, LANDSTALKER_SHOT at the frames.
 - Workshop music silent: WAV title + workshop at frame 600: silent 10.1..12.9 s, effect previews alone, music back at 13.0 s; the landing preview was silent with channel muting only (lk_snd_sfx_mask) -> effect previews send $FE first.
 
+
+## Session 2026-12-04 (evening): workshop previews, Quit Game question, Windows one-file exe (HANDOFF 0a621, 0a622)
+- 'No sound at all' on the Deck: the default sink was a Bluetooth headset (`pactl info` -> Default Sink bluez_output...); a headless LANDSTALKER_WAV run had sound. Check the sink before debugging the game.
+- Effect preview end: LANDSTALKER_EFFPV_TEST=700:61 headless -> 'effect preview over at frame 737'; game way vs preview way of $61 (SNDCMD_TEST 300:61 vs 300:FE,303:61): both 0.20 s, peak 7868 / 8177, correlation 0.83.
+- Quit Game: tools/langsweep_options.py now ends with root Mods row, Quit Game, ONE A ('SURE?'), B (still in the list); the old sweep stopped one row short since the Mods row exists.
+- One-file exe under Wine: Proton 10.0 wine64 (recipe in 'Windows package (2026-10-16)'), WINEPREFIX in ~/Project-Friday-Test/lktest/onefile, exe copied into a folder with an umlaut; `--help` = unpack + Python start without a build (zig does not work under Wine); a copy with other trailer id bytes (python: b[-24:-8]) = 'new version'.

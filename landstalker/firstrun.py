@@ -40,7 +40,10 @@ DEFAULT_DATA = (
 # small text file in the program's own folder (next to the AppImage file for an AppImage, whose own folder is a read-only mount), never elsewhere.
 # The build always goes into our own sub folder BUILD_SUB of the chosen folder, so removing it (uninstaller, change of folder) never touches the player's files.
 BUILD_SUB = "Project-Friday-Build"
-LOCFILE = (os.path.join(os.path.dirname(os.path.abspath(os.environ["APPIMAGE"])), "Project-Friday build folder.txt") if os.environ.get("APPIMAGE")
+# ONE-FILE exe (Windows, packaging/launcher_win.c PF_ONEFILE, 2026-12-04): the launcher unpacked this package into %LOCALAPPDATA%\Project-Friday\app
+# and set PF_ONEFILE = the path of the exe; like the AppImage, everything the player sees or chooses lives NEXT TO THAT EXE.
+APP_FILE = os.environ.get("APPIMAGE") or os.environ.get("PF_ONEFILE")
+LOCFILE = (os.path.join(os.path.dirname(os.path.abspath(APP_FILE)), "Project-Friday build folder.txt") if APP_FILE
            else os.path.join(HERE, "build_folder.txt"))
 
 
