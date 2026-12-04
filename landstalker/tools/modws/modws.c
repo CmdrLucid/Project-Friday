@@ -892,7 +892,7 @@ typedef struct { unsigned char num, kind; short cs; const char *name; } lk_ws_sf
 static const lk_ws_sfx_t lk_ws_sfx[] = {
     { 0x05, 1, 196, "Chest opened" }, { 0x06, 1, 527, "Inn rest" }, { 0x07, 1, 221, "Game saved" }, { 0x08, 1, 389, "Healed" }, { 0x0C, 1, 631, "Fanfare 2" },
     { 0x0B, 1, 1524, "Duke fanfare" }, { 0x0F, 1, 124, "Friday appears" },   /* (dog whistle $0D left out, user 2026-12-04: it is the looping music of the one dog scene, the game stops it after a fixed sleep: no length to give) */
-    { 0x53, 3, 34, "Jump" }, { 0x5D, 3, 10, "Landing" }, { 0x54, 3, 62, "Fall" }, { 0x5E, 3, 19, "Ladder climb" }, { 0x51, 3, 12, "Sword swing" }, { 0x52, 3, 24, "Sword hit" },
+    { 0x53, 3, 34, "Jump" }, { 0x5E, 3, 19, "Landing" }, { 0x54, 3, 62, "Fall" }, { 0x5D, 3, 10, "Pick up / falling" },   /* ($5E is the landing after a jump or fall, CheckForLadderClimb $0021A0 (tools/patch_jumpsnd.py); the disassembly names $5E LadderClimb and $5D JumpLand, but $5D = picking up + every 4th frame of a fall; user 2026-12-04: replacing "Landing" did nothing) */ { 0x51, 3, 12, "Sword swing" }, { 0x52, 3, 24, "Sword hit" },
     { 0x77, 3, 25, "Slash 1" }, { 0x78, 3, 35, "Slash 2" }, { 0x56, 3, 12, "Throw" }, { 0x5F, 3, 14, "Throw 2" }, { 0x63, 3, 23, "Put down 1" }, { 0x62, 3, 21, "Put down 2" },
     { 0x60, 3, 9, "Rebound" }, { 0x6E, 3, 27, "Thud" }, { 0x61, 3, 23, "Nigel hurt 1" }, { 0x64, 3, 28, "Nigel hurt 2" }, { 0x65, 3, 107, "Nigel dies" },
     { 0x67, 3, 74, "Enemy hit 1" }, { 0x70, 3, 147, "Enemy hit 2" }, { 0x66, 3, 50, "Enemy dies 1" }, { 0x6F, 3, 70, "Enemy dies 2" }, { 0x57, 3, 29, "Enemy noise" },

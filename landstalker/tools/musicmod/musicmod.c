@@ -211,6 +211,7 @@ int lk_musmod_mute(void) { return lk_mm_open && !lk_mm_paused && !lk_mm_opv; }  
 int lk_musmod_cmd(unsigned v) {   /* every sound command the 68K writes to the Z80 mailbox $1FFF; 1 = drop it (v12: an own sound effect plays instead) */
     lk_mm_load();
     v &= 0xFF;
+    if (lk_mm_dbg > 0) { extern long platform_frame_number(void); printf("musicmod: command $%02X at frame %ld\n", v, platform_frame_number()); }   /* (test aid LANDSTALKER_MUSICMOD_LOG: every sound command with its frame) */
     if (v >= 0x41 && v <= 0x7A) return lk_sx_n > 0 && !lk_mm_off && !lk_mm_useroff && lk_sx_play((int)v);
     if (v >= 1 && v <= 0x2F) lk_mm_last = (int)v;
     if (lk_mm_useroff && (v == 0xFD || v == 0xFE)) lk_mm_last = -1;   /* (switched on again later: no song starts in a silence) */

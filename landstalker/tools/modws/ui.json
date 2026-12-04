@@ -1890,16 +1890,6 @@
   "ko": "추락",
   "ja": "らっか"
  },
- "Ladder climb": {
-  "de": "Leiter",
-  "fr": "Échelle",
-  "es": "Escalera",
-  "it": "Scala",
-  "ru": "Лестница",
-  "uk": "Драбина",
-  "ko": "사다리",
-  "ja": "はしご"
- },
  "Sword swing": {
   "de": "Schwerthieb",
   "fr": "Coup d'épée",
@@ -2489,5 +2479,15 @@
   "uk": "Звук ще завантажується ...",
   "ko": "소리를 아직 불러오는 중 ...",
   "ja": "おとをまだよみこみちゅう ..."
+ },
+ "Pick up / falling": {
+  "de": "Aufheben / Fallen",
+  "fr": "Ramasser / chute",
+  "es": "Recoger / caída",
+  "it": "Raccogliere / caduta",
+  "ru": "Подъём / падение",
+  "uk": "Підняти / падіння",
+  "ko": "줍기 / 낙하",
+  "ja": "もちあげ / おちる"
  }
 }

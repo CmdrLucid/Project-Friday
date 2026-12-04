@@ -101,9 +101,9 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $0D | Dog whistle | repeats | pauses (NOT moddable: left out 2026-12-04, the looping music of the one dog scene) |
 | $0F | Friday appears | 1.24 s | pauses |
 | $53 | Jump | 0.34 s | goes on |
-| $5D | Landing | 0.10 s | goes on |
+| $5D | Pick up / falling (disassembly: JumpLand) | 0.10 s | goes on |
 | $54 | Fall | 0.62 s | goes on |
-| $5E | Ladder climb | 0.19 s | goes on |
+| $5E | Landing (after a jump or fall; disassembly: LadderClimb) | 0.19 s | goes on |
 | $51 | Sword swing | 0.12 s | goes on |
 | $52 | Sword hit | 0.24 s | goes on |
 | $77 | Slash 1 | 0.25 s | goes on |
