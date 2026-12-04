@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 59-64
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1059-1070
 - 1. Where we are: lines 1071-1272
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1273-1670
-- 3. How the user works (important): lines 1671-1686
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1687-1711
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1712-1720
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1721-1726
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1727-1775
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1776-1785
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1786-1787
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1788-1790
-- NEXT STEPS, newest first: -357 1274, -356 1275, -355 1276, -354 1277, -353 1278, -352 1279, -351 1280, -350 1281, -349 1282, -348 1283
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1273-1671
+- 3. How the user works (important): lines 1672-1687
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1688-1712
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1713-1721
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1722-1727
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1728-1776
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1777-1786
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1787-1788
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1789-1791
+- NEXT STEPS, newest first: -358 1274, -357 1275, -356 1276, -355 1277, -354 1278, -353 1279, -352 1280, -351 1281, -350 1282, -349 1283
 - Newest entries:
   - 0a612 line 196: 2026-12-03, after the release (Deck, Opus 5.5; headless tests, NOT played): GITHUB #30 paul-met follow-up (...
   - 0a608 line 204: 2026-12-03, eighth session, later (Deck, Opus 5.5; GPU hidden-window shots, NOT played): ROOM 583 (waterfal...
@@ -1271,6 +1271,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-358. **TODO (2026-12-04, user: 'auf die To-do-Liste'): ROOM 425 SWORD GLOW HARD EDGES (user rec_20261203_2157, night, frames 2494..2904; reproduced: lightedges --sword with LIGHTEDGES_CELLS '425 20 45' / '425 26 46', swedges 310 / 124 px). Cause: the drawn cliff behind the path (big rock face up to the cave) is only the 48 block x 15..19 y 37..47 + the 32 plateau in the light (dump lt_425); above it the drawn rock is read as far floor -> vertical / top edges of the glow; same for the drop below the path. Fix = real 3D rock walls as light shapes (remake/lib/rockwall.py like 465 / 503: footprint = barrier lines, top = the drawn outline), Blender clay preview for the user's OK first; ask the user to type /effort high. Also open from 0a611 / 0a612: the user answers Paul (#30, draft in the session).**
 -357. **NEXT (2026-12-03, HANDOFF 0a610): v1.12.0 RELEASED. The user answers Paul (#30). Then: room kit / nymph village (-354), or the root of the broken PSG counter if a "psg: ... period counter" line shows up in a log.**
 -356. **DONE (v1.12.0), was: NEXT (2026-12-03, HANDOFF 0a606 / 0a607: the cause was ONE quick save with a broken PSG period counter; fix lkpsg_fixcnt on dev, user to confirm by loading file 3 slot 4 and jumping; then watch the log for "psg: ... period counter" to find the root. Earlier note: user says only AFTER A QUICK LOAD; live capture 1 shows the driver still plays the effects (PSG writes present), so the loss is in the mix: lk_snd_gain / own-song mute; suspect: own song started after the quick load (town). User runs ~/Project-Friday-Test/Ton_Mitschnitt.sh v2 (adds SNDLOG / QS_DEBUG / MUSICMOD_LOG), then read live.sndlog at the jump frames): FIRST the missing SOUND EFFECTS in the user's live game (not reproduced in any test): analyse the user's live.wav / live.trace (command in 0a606; did the 68K send the commands? do Y / P writes follow? are they in the WAV?), bisect builds if needed (dev 39cad9b before today's changes). Then finish the v1.12.0 release check: Windows check (ask before pushing to release-check), show release_notes.md, merge only when the user asks.**
 -355. **NEXT (2026-12-03, HANDOFF 0a605): GitHub #30: LK_MODWS v21 on dev (music folder path + open folder); the user answers Paul (folder next to Project-Friday.exe). NEXT SESSION (user: 'nächste Sitzung Punkt 2'): build 'listen to the original piece' in the workshop (X on a piece set to Original / the Original entry of the drop-down) (sound-only idle frames + driver command, state saved and restored), then a release when the user wants.**

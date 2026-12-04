@@ -327,7 +327,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OFFMAP_ISL` (tools/patch_own.py) - small separate slivers (not checked yet). LANDSTALKER_OFFMAP_ISL=0: off, =2: every room (sweep) */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_OFFMAP_LOG` (tools/patch_own.py) - (a room load in progress: everything would be an island) [docs: INDEX]
 - `LANDSTALKER_OLDTIMING` (tools/patch_timing.py) - LANDSTALKER_OLDTIMING=1 restores the old behaviour (28 per access, no block costs) for A/B comparison. [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: HANDOFF]
+- `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
