@@ -14933,6 +14933,41 @@
           -22
         ],
         "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          23,
+          46,
+          40,
+          -22
+        ],
+        "why": "(pier) the sea under the pier (the pier is its model now)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          39,
+          44,
+          40,
+          -22
+        ],
+        "why": "(pier) the sea under the platform's west strip"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          44,
+          23,
+          46,
+          40
+        ],
+        "file": "proxies/pier_496.obj",
+        "surface": true,
+        "air": true,
+        "why": "user 2026-12-04 ('der Steg muss ... noch die 3D-Form vom Steg hin'; clay preview OK 'mach'): the Mercator / Verla pier (the same drawing, pixel for pixel, in rooms 493..496 and 543) as a real model: planks across, stringers, cross beams, round posts with knobs every 64 on both edges ending at the drawn water line, the south platform of four concentric-board squares + a plank strip with a log (remake/recipes/pier_496.py, fitted IoU 0.941). With \"air\" the deck and beams are slabs over the sea (light under the pier); was the game's walkable cells at 0 = a solid block standing in the water"
       }
     ],
     "494": [
@@ -15328,6 +15363,41 @@
           -22
         ],
         "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          23,
+          46,
+          40,
+          -22
+        ],
+        "why": "(pier) the sea under the pier (the pier is its model now)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          39,
+          44,
+          40,
+          -22
+        ],
+        "why": "(pier) the sea under the platform's west strip"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          44,
+          23,
+          46,
+          40
+        ],
+        "file": "proxies/pier_496.obj",
+        "surface": true,
+        "air": true,
+        "why": "user 2026-12-04 ('der Steg muss ... noch die 3D-Form vom Steg hin'; clay preview OK 'mach'): the Mercator / Verla pier (the same drawing, pixel for pixel, in rooms 493..496 and 543) as a real model: planks across, stringers, cross beams, round posts with knobs every 64 on both edges ending at the drawn water line, the south platform of four concentric-board squares + a plank strip with a log (remake/recipes/pier_496.py, fitted IoU 0.941). With \"air\" the deck and beams are slabs over the sea (light under the pier); was the game's walkable cells at 0 = a solid block standing in the water"
       }
     ],
     "495": [
@@ -15734,6 +15804,41 @@
           -22
         ],
         "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          23,
+          46,
+          40,
+          -22
+        ],
+        "why": "(pier) the sea under the pier (the pier is its model now)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          39,
+          44,
+          40,
+          -22
+        ],
+        "why": "(pier) the sea under the platform's west strip"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          44,
+          23,
+          46,
+          40
+        ],
+        "file": "proxies/pier_496.obj",
+        "surface": true,
+        "air": true,
+        "why": "user 2026-12-04 ('der Steg muss ... noch die 3D-Form vom Steg hin'; clay preview OK 'mach'): the Mercator / Verla pier (the same drawing, pixel for pixel, in rooms 493..496 and 543) as a real model: planks across, stringers, cross beams, round posts with knobs every 64 on both edges ending at the drawn water line, the south platform of four concentric-board squares + a plank strip with a log (remake/recipes/pier_496.py, fitted IoU 0.941). With \"air\" the deck and beams are slabs over the sea (light under the pier); was the game's walkable cells at 0 = a solid block standing in the water"
       }
     ],
     "496": [
@@ -15749,28 +15854,17 @@
         "why": "user rec_20261204_2105 (room 496, Mercator harbour after the ship left: 'immer noch Wasserprobleme'): the painted sea was partly the automatic water fill at 0 and the rest VOID (indoors = walls): boxes and walls standing in the water. Every cell at the sea level -22 like the ship rooms 493..495 / 497, the pier cells keep the game's 0 (ground ops below)"
       },
       {
-        "op": "ground",
+        "op": "mesh",
         "cells": [
-          45,
+          44,
           23,
           46,
-          40,
-          0
+          40
         ],
-        "replace": true,
-        "why": "(same) the pier: the game's walkable cells at 0 (x 45..46, y 23..40)"
-      },
-      {
-        "op": "ground",
-        "cells": [
-          44,
-          39,
-          44,
-          40,
-          0
-        ],
-        "replace": true,
-        "why": "(same) the pier's end platform (x 44, y 39..40)"
+        "file": "proxies/pier_496.obj",
+        "surface": true,
+        "air": true,
+        "why": "user 2026-12-04 ('der Steg muss ... noch die 3D-Form vom Steg hin'; clay preview OK 'mach'): the Mercator / Verla pier (the same drawing, pixel for pixel, in rooms 493..496 and 543) as a real model: planks across, stringers, cross beams, round posts with knobs every 64 on both edges ending at the drawn water line, the south platform of four concentric-board squares + a plank strip with a log (remake/recipes/pier_496.py, fitted IoU 0.941). With \"air\" the deck and beams are slabs over the sea (light under the pier); was the game's walkable cells at 0 = a solid block standing in the water"
       }
     ],
     "497": [
@@ -21227,6 +21321,41 @@
           -22
         ],
         "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          23,
+          46,
+          40,
+          -22
+        ],
+        "why": "(pier) the sea under the pier (the pier is its model now)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          39,
+          44,
+          40,
+          -22
+        ],
+        "why": "(pier) the sea under the platform's west strip"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          44,
+          23,
+          46,
+          40
+        ],
+        "file": "proxies/pier_496.obj",
+        "surface": true,
+        "air": true,
+        "why": "user 2026-12-04 ('der Steg muss ... noch die 3D-Form vom Steg hin'; clay preview OK 'mach'): the Mercator / Verla pier (the same drawing, pixel for pixel, in rooms 493..496 and 543) as a real model: planks across, stringers, cross beams, round posts with knobs every 64 on both edges ending at the drawn water line, the south platform of four concentric-board squares + a plank strip with a log (remake/recipes/pier_496.py, fitted IoU 0.941). With \"air\" the deck and beams are slabs over the sea (light under the pier); was the game's walkable cells at 0 = a solid block standing in the water"
       }
     ],
     "545": [
