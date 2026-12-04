@@ -80,4 +80,5 @@ FIG = [cyl("figurehead", 648, 832, 7, 22, 64)]   # the figurehead stands just st
 #   v2 (user 2026-11-08 'links von der Galionsfigur ist auch noch ein harter Schatten' + background test remake/tools/proxy_bgtest.py): the drawn statue ends at z ~22 (lowest
 #   statue pixel V 720 at U ~1005 on the camera side of the body), water is drawn below it; in the solid mesh the body became a column down to the sea = a wall over the drawn
 #   water. Now its own OBJ with op 'mesh' + "air" (the statue is drawn in layer A, so the view ray sits on the slab)
-proxy.build("ship_493_fig", FIG, "ship at the dock, rooms 493..497: the figurehead (op mesh + air)", target=(648, 832, 40), ground_z=SEA, px_per_unit=4)
+# 2026-12-04: the figurehead is a real figure now (remake/recipes/figurehead_493/fig.py writes data/proxies/ship_493_fig.obj); the cylinder above is not built any more
+# proxy.build("ship_493_fig", FIG, "ship at the dock, rooms 493..497: the figurehead (op mesh + air)", target=(648, 832, 40), ground_z=SEA, px_per_unit=4)

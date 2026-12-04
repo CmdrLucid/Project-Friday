@@ -8332,15 +8332,15 @@
       {
         "op": "mesh",
         "cells": [
+          39,
+          50,
           40,
-          51,
-          41,
-          52
+          53
         ],
         "file": "proxies/ship_493_fig.obj",
         "surface": true,
         "air": true,
-        "why": "user 2026-11-08 'links von der Galionsfigur ist auch noch ein harter Schatten': the figurehead as its own shape from the drawn statue bottom (z 22) to 64 with air below (drawn in layer A); in the solid hull mesh it was a column down to the sea over the drawn water (background test remake/tools/proxy_bgtest.py)"
+        "why": "user 2026-12-04: the figurehead as a real figure (remake/recipes/figurehead_493/fig.py: a winged woman, head forward to the sea, both arms bent and raised side by side, a sword in her hands, one wing back towards the boat, the robe flowing back and down; metaballs measured on the drawing, IoU 0.93) with air below; was a plain cylinder r 7 z 22..64 that let the light past below the statue foot (bright wedge, HANDOFF 0a625). First version 2026-11-08 ('links von der Galionsfigur ist auch noch ein harter Schatten')"
       },
       {
         "op": "water",
@@ -8649,15 +8649,15 @@
       {
         "op": "mesh",
         "cells": [
+          39,
+          50,
           40,
-          51,
-          41,
-          52
+          53
         ],
         "file": "proxies/ship_493_fig.obj",
         "surface": true,
         "air": true,
-        "why": "user 2026-11-08 'links von der Galionsfigur ist auch noch ein harter Schatten': the figurehead as its own shape from the drawn statue bottom (z 22) to 64 with air below (drawn in layer A); in the solid hull mesh it was a column down to the sea over the drawn water (background test remake/tools/proxy_bgtest.py)"
+        "why": "user 2026-12-04: the figurehead as a real figure (remake/recipes/figurehead_493/fig.py: a winged woman, head forward to the sea, both arms bent and raised side by side, a sword in her hands, one wing back towards the boat, the robe flowing back and down; metaballs measured on the drawing, IoU 0.93) with air below; was a plain cylinder r 7 z 22..64 that let the light past below the statue foot (bright wedge, HANDOFF 0a625). First version 2026-11-08 ('links von der Galionsfigur ist auch noch ein harter Schatten')"
       },
       {
         "op": "water",
@@ -8966,15 +8966,15 @@
       {
         "op": "mesh",
         "cells": [
+          39,
+          50,
           40,
-          51,
-          41,
-          52
+          53
         ],
         "file": "proxies/ship_493_fig.obj",
         "surface": true,
         "air": true,
-        "why": "user 2026-11-08 'links von der Galionsfigur ist auch noch ein harter Schatten': the figurehead as its own shape from the drawn statue bottom (z 22) to 64 with air below (drawn in layer A); in the solid hull mesh it was a column down to the sea over the drawn water (background test remake/tools/proxy_bgtest.py)"
+        "why": "user 2026-12-04: the figurehead as a real figure (remake/recipes/figurehead_493/fig.py: a winged woman, head forward to the sea, both arms bent and raised side by side, a sword in her hands, one wing back towards the boat, the robe flowing back and down; metaballs measured on the drawing, IoU 0.93) with air below; was a plain cylinder r 7 z 22..64 that let the light past below the statue foot (bright wedge, HANDOFF 0a625). First version 2026-11-08 ('links von der Galionsfigur ist auch noch ein harter Schatten')"
       },
       {
         "op": "water",
@@ -9294,15 +9294,15 @@
       {
         "op": "mesh",
         "cells": [
+          39,
+          50,
           40,
-          51,
-          41,
-          52
+          53
         ],
         "file": "proxies/ship_493_fig.obj",
         "surface": true,
         "air": true,
-        "why": "user 2026-11-08 'links von der Galionsfigur ist auch noch ein harter Schatten': the figurehead as its own shape from the drawn statue bottom (z 22) to 64 with air below (drawn in layer A); in the solid hull mesh it was a column down to the sea over the drawn water (background test remake/tools/proxy_bgtest.py)"
+        "why": "user 2026-12-04: the figurehead as a real figure (remake/recipes/figurehead_493/fig.py: a winged woman, head forward to the sea, both arms bent and raised side by side, a sword in her hands, one wing back towards the boat, the robe flowing back and down; metaballs measured on the drawing, IoU 0.93) with air below; was a plain cylinder r 7 z 22..64 that let the light past below the statue foot (bright wedge, HANDOFF 0a625). First version 2026-11-08 ('links von der Galionsfigur ist auch noch ein harter Schatten')"
       },
       {
         "op": "water",

@@ -9,17 +9,18 @@ import glob, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); PROX = os.path.join(HERE, "..", "data", "proxies")
 LEGACY = {   # box proxies made before the rule was enforced: TO BE REPLACED by real models (HANDOFF NEXT)
     # empty since 2026-11-18: wall_638 and arcade_486 were replaced by real models
-    # 2026-12-04: found by the stricter cylinder check (only boxes + plain cylinders / cones); user decision on the replacement open (HANDOFF NEXT)
-    "ship_493_fig.obj": "figurehead = one plain cylinder (r 7, z 22..64): its thin shape let light past below the statue foot (bright wedge, HANDOFF 0a625); real model in progress",
-    "castle_32_keep.obj": "keep of room 32: 3 boxes + 2 plain cylinders (stricter check 2026-12-04)",
-    "chimney_560.obj": "chimneys of room 560: 9 boxes + 3 plain cylinders (stricter check 2026-12-04)",
-    "gate_637.obj": "gate of room 637: 10 boxes + 1 plain cylinder (stricter check 2026-12-04)",
-    "slope_610_c0.obj": "one 5 corner wedge (stricter check 2026-12-04)",
 }
 RECTILINEAR = {   # objects DRAWN as straight boxes whose model is made of axis-aligned parts on purpose (grooves / boards >= 1 unit): name -> why.
     # Only with the user's OK; rounding below 1 unit gave dotted light lines (HANDOFF 0a413).
     "counter_island.obj": "shop counter: plank top + boards with 1 x 1 grooves + cloth 1 thick (user OK 2026-11-13: 'das passt')",
     "counter_wall.obj": "shop wall counter: as the island (user OK 2026-11-13: 'das passt')",
+}
+PRIMITIVE_OK = {   # objects that REALLY are boxes / round in the game picture, made of boxes + plain cylinders on purpose (user 2026-12-04: 'Solange die Form im Spiel
+    # wirklich eckig oder rund ist wie ein Zylinder, ist das okay. Wir sollten halt nur nicht einen Zylinder fuer eine Figur verwenden'); figures never go here
+    "castle_32_keep.obj": "keep of room 32: walls + round towers",
+    "chimney_560.obj": "chimneys of room 560: square stacks + round pots",
+    "gate_637.obj": "gate of room 637: walls + a round tower",
+    "slope_610_c0.obj": "one straight wedge of the slope in room 610",
 }
 RECTILINEAR_PREFIX = {   # whole families of such OBJs (same rule: user OK only)
     "cliffedge_": "CLASS B cliff edge blocks (remake/recipes/proxy_cliff_rooms.py): the walkway cells along a cliff from the river level up to their height = the game's own "
@@ -69,7 +70,7 @@ def primitive(path):
 bad = []; legacy = []
 for p in sorted(glob.glob(os.path.join(PROX, "*.obj"))):
     n = os.path.basename(p)
-    if (boxy(p) or primitive(p)) and n not in RECTILINEAR and not any(n.startswith(k) for k in RECTILINEAR_PREFIX): (legacy if n in LEGACY else bad).append(n)
+    if (boxy(p) or (primitive(p) and n not in PRIMITIVE_OK)) and n not in RECTILINEAR and not any(n.startswith(k) for k in RECTILINEAR_PREFIX): (legacy if n in LEGACY else bad).append(n)
 if "-v" in sys.argv: print("check_proxies: legacy box proxies still to replace: %s" % (", ".join(legacy) or "none"))
 if bad:
     print("check_proxies: BOX / PLAIN-CYLINDER-ONLY light shape(s): %s\n  -> build a real near-final 3D model (CLAUDE.md 'LIGHT SHAPES = REAL 3D MODELS', LESSONS top)" % ", ".join(bad)); sys.exit(1)
