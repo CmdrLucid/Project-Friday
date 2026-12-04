@@ -2398,3 +2398,10 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - Effect preview end: LANDSTALKER_EFFPV_TEST=700:61 headless -> 'effect preview over at frame 737'; game way vs preview way of $61 (SNDCMD_TEST 300:61 vs 300:FE,303:61): both 0.20 s, peak 7868 / 8177, correlation 0.83.
 - Quit Game: tools/langsweep_options.py now ends with root Mods row, Quit Game, ONE A ('SURE?'), B (still in the list); the old sweep stopped one row short since the Mods row exists.
 - One-file exe under Wine: Proton 10.0 wine64 (recipe in 'Windows package (2026-10-16)'), WINEPREFIX in ~/Project-Friday-Test/lktest/onefile, exe copied into a folder with an umlaut; `--help` = unpack + Python start without a build (zig does not work under Wine); a copy with other trailer id bytes (python: b[-24:-8]) = 'new version'.
+
+## Session 2026-12-04 ship rooms (HANDOFF 0a624)
+- Rooms of the voyage from the chk (rec_20261204_1342): 700 -> 632 -> 644 (frame 840) -> 494 (1440) -> 497 (3000, map in between) -> 495 (3600) -> 543 (4080). 493..495 share one picture, 497 has its own (no pier); all tileset 3 = indoor light (key light az 330 el 60, no sun).
+- Light height dumps of the replay: EXTRA="LANDSTALKER_LT_DUMPFILE=DIR/lt" tools/lightshots.sh REC DIR FRAME (proxysurvey warps do not reach 497 / 543 / 644); tools/waterray.py DIR ROOMS (+ --feet, --levels; levels only move the painted cells, a scratch test filling void + water to L gave the full picture).
+- Shape over drawn sea: project the OBJ triangles (U = x - y + 1184, V = (x + y) / 2 - z) and count sea colours 0,72,108 / 36,108,144 / 72,216,252: hull 2311 -> 639.
+- Bisecting light faults: LANDSTALKER_LT_KEY=0 (key light), LT_MODELSM=0 (model shadow map), LT_AO=0 (room light off = all 1.0), LT_MODEL=0 (field view ray); ratio picture lit / LANDSTALKER_LIGHTING=0 per 8 px block. Decisive test: the OLD sail moved to the new place also got the edge -> ownership, not geometry.
+- 'sync: DIFFERS' once in a hidden-window replay: rerun gave 'exact' (a timing hiccup, not the data).

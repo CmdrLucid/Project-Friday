@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-725
   - newest status entries: 26 2026-12-04 ship rooms light (dev, HANDOFF 0a624): sea lev...; 27 2026-12-04 Russian revision 2 (dev, HANDOFF 0a623): paul-...; 28 2026-12-04 Windows one-file exe (dev, HANDOFF 0a622): Pro...; 29 2026-12-04 workshop previews + Quit Game question (dev, H...; 30 2026-12-04 used effects decided on the ROM (dev, HANDOFF...; 31 2026-12-04 music silent in the workshop (dev, HANDOFF 0a6...; 32 2026-12-04 effect names checked (dev, HANDOFF 0a618): 9 r...; 33 2026-12-04 OWN SOUND EFFECTS (dev, HANDOFF 0a617): LK_MUS...
 - 2. Environment and working rules (do not ask the user again): lines 726-745
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 746-969
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 970-1071
-- 5. Debug playbook (what worked): lines 1072-1087
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1081
-- 6. Landstalker facts used so far: lines 1088-1096
-- Symbol rule (keep the code human readable; needed for modding): lines 1097-1113
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1107
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 746-972
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 973-1074
+- 5. Debug playbook (what worked): lines 1075-1090
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1084
+- 6. Landstalker facts used so far: lines 1091-1099
+- Symbol rule (keep the code human readable; needed for modding): lines 1100-1116
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1110
 
 <!-- /TOC -->
 
@@ -746,6 +746,9 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 ## 3. Bug catalog (symptom -> root cause -> fix). All fixes are applied by `build.sh`.
 
 | Symptom | Root cause | Fix | DBG § |
+| Ship rooms 493..497 / 543: light / dark boxes and tall shadow walls in the sea (user rec_20261204_1342) | indoor tileset: void sea = walls, far sea filled at 0 instead of -22, 13 bow cells at 0 inside the ship model's rectangle, gangway cells at sea | water ops at -22 (light_proxies.json) | 2026-12-04 ship rooms |
+| Ship: hard dark strip in the water along the port side / left of the figurehead | the hull light shape's port rail was 11 units outside the drawn rail, raked stem from the sea: 2311 shape px over drawn water | proxy_ship_493.py port side as drawn | 2026-12-04 ship rooms |
+| Ship sail: vertical light / dark edge on the cloth, later picket stripes under it | sail listed AFTER the hull = in hull-owned sub columns (first mesh op owns them); then the 240 collision barrier row as the ground below it; separate plates = cracks | sail op first, op ground replace 32, one closed cloth (sail_493.py) | 2026-12-04 ship rooms |
 | Release package: the first build stops at patch_modws.py 'No such file ... tools/modws/modws.c' (package test 2026-12-02, never released) | the package scripts and firstrun.py copied only tools/worldmap of the tools sub folders; modws / musicmod were new | make_appimage / make_windows_zip 'for sub in (worldmap, modws, musicmod)', firstrun.py TOOL_SUBDIRS (copy + build id); check_docs.py checks every sub folder a tool loads | 2026-12-02, part 5 |
 | Workshop: a refused menu word (ui_text) never marked red after Apply, 'Applied. Active' shown (review 3, 2026-12-02) | the log line '<block> <key> - <why>' was read with sscanf %s: ui_text keys are the English words with spaces ('SCALE: %s') | LK_MODWS v17: match the row whose key is followed by ' - ' | 2026-12-02, part 5 |
 | Workshop: a long pasted text with many line breaks lost its end on Enter (review 3) | '\n' -> '{SoftNewLine}' (13 bytes each) into a 2048 byte buffer, cut silently | LK_MODWS v17: 8 KB, a cut = refused 'too long'; texts longer than the edit buffer are not opened | 2026-12-02, part 5 |

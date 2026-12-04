@@ -305,3 +305,5 @@
 - L2378: Session 2026-12-03 / 04 (8th, late): room 425 bushes vs the REAL original, sword glow edges, GitHub #30 follow-up (HANDOFF 0a612, -358)
 - L2384: Session 2026-12-04, music 'Original' came back after a restart (HANDOFF 0a614)
 - L2388: Session 2026-12-04 (later): own sound effects, workshop music silent, effect names (HANDOFF 0a614..0a620)
+- L2396: Session 2026-12-04 (evening): workshop previews, Quit Game question, Windows one-file exe (HANDOFF 0a621, 0a622)
+- L2402: Session 2026-12-04 ship rooms (HANDOFF 0a624)

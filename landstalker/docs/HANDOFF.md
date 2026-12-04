@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 59-64
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1083-1094
-- 1. Where we are: lines 1095-1296
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1297-1699
-- 3. How the user works (important): lines 1700-1715
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1716-1740
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1741-1749
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1750-1755
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1756-1804
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1805-1814
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1815-1816
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1817-1819
-- NEXT STEPS, newest first: -362 1298, -361 1299, -360 1300, -359 1301, -358 1302, -357 1303, -356 1304, -355 1305, -354 1306, -353 1307
+- 1. Where we are: lines 1095-1297
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1298-1700
+- 3. How the user works (important): lines 1701-1716
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1717-1741
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1742-1750
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1751-1756
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1757-1805
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1806-1815
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1816-1817
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1818-1820
+- NEXT STEPS, newest first: -362 1299, -361 1300, -360 1301, -359 1302, -358 1303, -357 1304, -356 1305, -355 1306, -354 1307, -353 1308
 - Newest entries:
   - 0a624 line 196: 2026-12-04 (Deck, Opus 5.5, effort high; GPU hidden-window replays of the user's rec_20261204_1342, NOT pla...
   - 0a623 line 198: 2026-12-04 (Deck, Opus 5.5; ru rebuilt + ru sweeps, NOT played): GITHUB #18 paul-met's SECOND Russian file...
@@ -1093,6 +1093,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-04 SESSION END (Opus 5.5; `dev` = this docs commit, main = v1.12.1, NO release: user 'erst Release-Test und Test am Deck'):** USER CONFIRMED on the Deck: workshop previews (row change stops, short effects end), Quit Game 'SURE?' + B, the 'no sound' was his Bluetooth headset. Built + headless / Wine / GitHub-runner tested, NOT played: Windows one-file exe (0a622, release test green: test_appimage ALL OK, windows-check incl. the one-file step), Russian revision 2 + capital Й redrawn + SABR removed (0a623), ship rooms light (0a624: sea levels, hull port side, new rig model; the user's sail edge mark fixed after he looked). Open: user Deck test of the own sound effects + the ship voyage, then the pier model (-362), then a release when he says so.
 - **2026-12-02 SESSION END 6 (Opus 5.5, no agents; `dev` = this docs commit, main = v1.11.0):** after the release: the Mod Workshop's pad buttons follow the game's keybindings (LK_MODWS v20, HANDOFF 0a602; footer shots with the user's and the default bindings). The user saw 'A Song' / 'A Back' on the Music page = the FIRST v20 build (confirm fixed to Mega Drive C, unbound for him); fixed in the second build, he was told to restart the game. NOT yet confirmed by the user. Test data of the session deleted (older lktest folders kept, user: 'passt schon so').
 - **2026-12-02 SESSION END 5 (Opus 5.5, no agents; `dev` = this docs commit, main = 18c1cc7 = RELEASE v1.11.0):** third workshop review (13 fixes, LK_MODWS v17, 0a594); user wishes: song drop-down, Mods page switches own music / texts (v18, 0a595), opening on the Music tab (v19); GitHub #31 xBR as an own Display row (LK_GPU v3 + LK_XBR v1, 0a598); release check found the packages lacked tools/modws + tools/musicmod (fixed, check_docs guards it, 0a599); RecompLauncher mods checked in the package test, Wine test of the Windows game (0a600); v1.11.0 released (0a601). USER CONFIRMED BY PLAYING: Music page + drop-down ('funktioniert wunderbar'), xBR and the rest ('das war fein'). Headless / Wine only: workshop review fixes, switches, Windows workshop jobs. Fan patch import postponed by the user ('hat Zeit').
 - **2026-12-02 SESSION END 4 (Opus 5.5, no agents; `dev` a199e63 + this docs commit, main = v1.10.0, no release):** Mod Workshop second review (LK_MODWS v16, LK_MUSICMOD v5) + WINDOWS run under Proton's wine (cross-built exe, Windows Python, folder 'Spiel Jürgen'): Apply / Export / Import / own song work after the UTF-8 manifest + newline fixes (HANDOFF 0a593). Verified only by Wine + hidden-window runs; NOT played, NOT on a real Windows PC. Still open from before: the user's play test of the workshop and the light spots of -343.
