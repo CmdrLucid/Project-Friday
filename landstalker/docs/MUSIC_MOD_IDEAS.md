@@ -80,3 +80,10 @@ We ship no music. Players add their own files. New versions of the original melo
   (lk_mm_src_*: open / read / seek / close) for MP3 and OGG; an OGG's LOOPSTART / LOOPLENGTH comments (samples) give the loop when music.json has none. TESTS: the user's OGG plays unchanged
   (same loudness 5751 as the MP3 copy), a test OGG with LOOPSTART=88200 LOOPLENGTH=44100 played notes 0..7 once, then only 0..3 again and again (the 2..3 s part), without songs the WAV
   stays byte identical. The user's setup now uses the OGG itself (the MP3 copy was deleted). The gcc / cmake build with Tremor was NOT built (zig only).
+
+## Which pieces the game really plays (2026-12-04, static check of the reference disassembly + ROM tables, HANDOFF 0a615)
+Sources of a music number: (1) `trap #0` + `dc.w SND_...` in code / cutscene / shop scripts (en), (2) the room music `RoomMusicLUT $002A32` (room header byte 7 & $1F; Evil village -> Happy village by flag, Overworld 1 -> 2 by flag), (3) `g_BGM` writes, (4) figure behaviour scripts: command `$62` = `EB_PlaySound $0190C8` (param = sound number; scripts `SpriteBehaviourTable $09B458`, script i starts at the sum of the byte lengths `SpriteBehaviourOffsets $09B058` [0..i-1]; behaviour id of a room figure = byte 7 | (byte 4 & 3) << 8 of its 8-byte record).
+- NEVER played in the game (only the developers' debug sound menu): Fanfare 1 `$04`, Poisoned `$09` (the poison sound in play is the EFFECT `SND_Poison $7A`, gamefuncs).
+- Only through figure scripts: Boss `$2F` (rooms 111 Nole arena, 348 lake shrine, 410 / 417 labyrinth, 492), Kayla `$16` also (53 throne room, 142 intro, 567), Duke fanfare `$0B` = ONE figure script in room 111 (Nole arena, next to the boss music start; byte alignment inside the script not parsed, so 'very likely').
+- Every other piece of the workshop list has a code / room-table caller. To prove $04 / $09 dead at run time: a sound-trace watch over a full playthrough (not done).
+
