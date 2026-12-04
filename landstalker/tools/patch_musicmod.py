@@ -18,11 +18,13 @@ the other scene pieces loop): their songs play once too (unless music.json / the
 (2) a loaded save state (LK_QSTATE v2, no z80_set_context) restarts the song of the state's room music g_BGM $FF1156 (patch_savestate.py calls lk_musmod_stateload)
 instead of the song of the room before going on.  Test aid LANDSTALKER_ORIGPV_TEST=F:N (hex) = at frame F the driver plays the original piece N.
 v6 (third review 2026-12-02): Windows: one path form ('/'), a volume change in the workshop no longer restarts the song and measures it again; removing a song while the loudness thread runs makes it look once more.
+v10 (2026-12-04, user: Original chosen in the workshop, the old song came back after a restart): every workshop change rewrites <exe dir>/lang/musicmod.dat
+at once (lk_mm_writedat; a start without tools/modlayer.py sync, e.g. the test recording script, read the old list).
 test aids LANDSTALKER_MUSICMOD_LOG=1 (what it does), LANDSTALKER_MUSICMOD_DAT=<file>.  No musicmod.dat = sample identical to before.
 Needs patch_sndsep.py, patch_sndclock.py, patch_sndnative.py, patch_wav.py before it.  Idempotent.  usage: patch_musicmod.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_MUSICMOD v9"
+VER = "LK_MUSICMOD v10"
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(root, "ext", "Genesis-Plus-GX", "core")
 

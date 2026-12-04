@@ -2381,3 +2381,7 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - Sword glow 425: lightedges --sword with LIGHTEDGES_CELLS 425 20 45 / 26 46: swedges 310 / 124 px; dump: the drawn cliff behind the path is only the 48 block + 32 plateau in the light -> rock wall light shapes needed (TODO -358).
 - Original pieces that END (LANDSTALKER_ORIGPV_TEST, SFX-only volume, RMS per 10 s): title $10 ~10 s, piano $2C ~85 s, ending $1B ~200 s; $11 $2E $1D $28 $2D loop.
 
+## Session 2026-12-04, music 'Original' came back after a restart (HANDOFF 0a614)
+- Symptom only when the game starts without tools/modlayer.py sync (Landstalker_Aufnahme.sh runs build/landstalker directly): lang/musicmod.dat (03:58) still had M 16 while Mods/music/music.json (07:31) had no 16. Fix LK_MUSICMOD v10 lk_mm_writedat.
+- Workshop click test recipe (hidden window, no touch of the real mods): LANDSTALKER_MODS=<dir>/mods python3 tools/modwsdata.py ROM lang <dir>/out <dir>/mods, then the game with LANDSTALKER_MODS + LANDSTALKER_WSDATA=<dir>/out/modws.dat (WITHOUT WSDATA the workshop uses the P line of build/lang/modws.dat = the REAL Mods folder and a save would overwrite the real music.json). WSOPEN=600 (title playing, title row selected); '76,0,-2' = Delete = Original; song field click 757,219, first song in the open list 760,287 (WSCLICKS coordinates = wsauto.png pixels, 1024 x 717); Return / Down keys do not reach the drop-down.
+

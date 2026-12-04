@@ -303,3 +303,4 @@
 - L2361: Session 2026-12-03, GitHub #30 music folder (HANDOFF 0a605)
 - L2366: Session 2026-12-03 (8th), original-piece preview, release check, missing sound effects (HANDOFF 0a606)
 - L2378: Session 2026-12-03 / 04 (8th, late): room 425 bushes vs the REAL original, sword glow edges, GitHub #30 follow-up (HANDOFF 0a612, -358)
+- L2384: Session 2026-12-04, music 'Original' came back after a restart (HANDOFF 0a614)

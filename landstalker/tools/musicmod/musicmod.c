@@ -53,13 +53,16 @@ static void lk_mm_slashes(char *p) {
 #endif
 }   /* one path form: musicmod.py writes Windows paths with '\\', the workshop builds '<mods>/music/<file>'; compared as text they differed, so a volume change on
    Windows counted as a new song (the song started again from the beginning and was measured again; review 3, 2026-12-02).  Windows takes '/' too. */
+static char lk_mm_datp[1000];   /* <exe dir>/lang/musicmod.dat (empty = a test file of LANDSTALKER_MUSICMOD_DAT: not rewritten) */
+static void lk_mm_writedat(void);
 static void lk_mm_load(void) {
     char p[1000]; FILE *f = NULL;
     if (lk_mm_n >= 0) return;
     lk_mm_n = 0; lk_mm_dbg = getenv("LANDSTALKER_MUSICMOD_LOG") != NULL;   /* test aid: print what the own music does */
     { const char *e = getenv("LANDSTALKER_MUSICMOD"); if (e && *e == '0') { lk_mm_off = 1; return; } }   /* LANDSTALKER_MUSICMOD=0: own songs off (the original music) */
     { char *b = SDL_GetBasePath(); snprintf(p, sizeof p, "%slang/musicmod.dat", b ? b : "./"); if (b) SDL_free(b); }
-    { const char *e = getenv("LANDSTALKER_MUSICMOD_DAT"); if (e && *e) snprintf(p, sizeof p, "%s", e); }   /* test aid: another musicmod.dat */
+    snprintf(lk_mm_datp, sizeof lk_mm_datp, "%s", p);   /* (v10: the workshop rewrites this file at once, see lk_mm_writedat) */
+    { const char *e = getenv("LANDSTALKER_MUSICMOD_DAT"); if (e && *e) { snprintf(p, sizeof p, "%s", e); lk_mm_datp[0] = 0; } }   /* test aid: another musicmod.dat (never rewritten) */
     if (!(f = fopen(p, "r"))) return;
     char line[1300];
     while (lk_mm_n < 48 && fgets(line, sizeof line, f)) {
@@ -234,7 +237,7 @@ int lk_musmod_playing(void) { return lk_mm_open && !lk_mm_paused ? lk_mm_p[lk_mm
 int lk_musmod_last(void) { return lk_mm_last; }
 int lk_musmod_enabled(void) { lk_mm_load(); return !lk_mm_useroff; }
 void lk_musmod_enable(int on) {   /* the Mods page switch: off = the original music at once, on = the song of the piece playing now starts again */
-    lk_mm_load(); lk_mm_useroff = !on;
+    lk_mm_load(); lk_mm_useroff = !on; lk_mm_writedat();
     if (!on) { lk_mm_close(); return; }
     for (int i = 0; i < lk_mm_n; i++) if (lk_mm_p[i].num == lk_mm_last) { lk_mm_start(i); break; }
 }
@@ -251,7 +254,23 @@ int lk_musmod_save(const char *musicdir) {   /* <mods>/music/music.json from the
 #ifdef _WIN32
     remove(p);
 #endif
-    return rename(tmp, p) == 0;
+    if (rename(tmp, p)) return 0;
+    lk_mm_writedat(); return 1;
+}
+static void lk_mm_writedat(void) {   /* v10 (user 2026-12-04: a piece set back to Original in the workshop played the old song again after a restart): the game reads
+   lang/musicmod.dat, which only tools/musicmod.py rewrites at a start through tools/modlayer.py sync; a start without it (the test recording script) loaded the old list.
+   Now every workshop change (music.json, the Mods page switch) rewrites musicmod.dat too, in musicmod.py's format (OFF line, M lines; no song = no file). */
+    if (!lk_mm_datp[0] || lk_mm_off) return;
+    if (lk_mm_n <= 0) { remove(lk_mm_datp); return; }
+    char tmp[1020]; snprintf(tmp, sizeof tmp, "%s.tmp", lk_mm_datp);
+    FILE *f = fopen(tmp, "w"); if (!f) return;
+    if (lk_mm_useroff) fprintf(f, "OFF\n");
+    for (int i = 0; i < lk_mm_n; i++) fprintf(f, "M\t%d\t%s\t%d\t%.4f\t%.4f\n", lk_mm_p[i].num, lk_mm_p[i].path, lk_mm_p[i].vol, lk_mm_p[i].ls, lk_mm_p[i].le);
+    if (fclose(f)) { remove(tmp); return; }
+#ifdef _WIN32
+    remove(lk_mm_datp);
+#endif
+    if (rename(tmp, lk_mm_datp)) remove(tmp);
 }
 void lk_musmod_set(int num, const char *path0, int vol) {   /* path NULL = the original again; applied at once (the piece playing now changes too) */
     lk_mm_load(); if (lk_mm_off) return;
