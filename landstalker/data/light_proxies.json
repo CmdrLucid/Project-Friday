@@ -8317,7 +8317,7 @@
         "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           46,
@@ -8325,11 +8325,10 @@
           46,
           -22
         ],
-        "replace": true,
-        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs (a WATER op, not ground: the cells the V bow covers only in part are sea in the rest; as plain ground they were shaded unlike the water around = a cell-sized zigzag on the sea, and a later ground op even cleared the water mark of the older bow water cells)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           47,
@@ -8337,11 +8336,10 @@
           47,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           48,
@@ -8349,11 +8347,10 @@
           48,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           49,
@@ -8361,11 +8358,10 @@
           49,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           37,
           50,
@@ -8373,11 +8369,10 @@
           50,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           38,
           51,
@@ -8385,11 +8380,10 @@
           51,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           39,
           52,
@@ -8397,7 +8391,6 @@
           52,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
@@ -8719,7 +8712,7 @@
         "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           46,
@@ -8727,11 +8720,10 @@
           46,
           -22
         ],
-        "replace": true,
-        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs (a WATER op, not ground: the cells the V bow covers only in part are sea in the rest; as plain ground they were shaded unlike the water around = a cell-sized zigzag on the sea, and a later ground op even cleared the water mark of the older bow water cells)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           47,
@@ -8739,11 +8731,10 @@
           47,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           48,
@@ -8751,11 +8742,10 @@
           48,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           49,
@@ -8763,11 +8753,10 @@
           49,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           37,
           50,
@@ -8775,11 +8764,10 @@
           50,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           38,
           51,
@@ -8787,11 +8775,10 @@
           51,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           39,
           52,
@@ -8799,7 +8786,6 @@
           52,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
@@ -9121,7 +9107,7 @@
         "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           46,
@@ -9129,11 +9115,10 @@
           46,
           -22
         ],
-        "replace": true,
-        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs (a WATER op, not ground: the cells the V bow covers only in part are sea in the rest; as plain ground they were shaded unlike the water around = a cell-sized zigzag on the sea, and a later ground op even cleared the water mark of the older bow water cells)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           47,
@@ -9141,11 +9126,10 @@
           47,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           48,
@@ -9153,11 +9137,10 @@
           48,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           49,
@@ -9165,11 +9148,10 @@
           49,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           37,
           50,
@@ -9177,11 +9159,10 @@
           50,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           38,
           51,
@@ -9189,11 +9170,10 @@
           51,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           39,
           52,
@@ -9201,7 +9181,6 @@
           52,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
@@ -9534,7 +9513,7 @@
         "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           46,
@@ -9542,11 +9521,10 @@
           46,
           -22
         ],
-        "replace": true,
-        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs"
+        "why": "2026-12-04 (user: 'harter schwarzer Schatten und das Eck unter der Statue'): under the bow the light took the game's walkable deck (48) for the ground, so the hull model's overhang (the raked stem and the forecastle over the sea, measured bottoms 13 .. 32) counted as a solid column down to the sea: a box standing in the drawn water that cast the box-shaped key shadow and the dark room-light corner below the figurehead. Ground = the sea here; with \"air\" on the hull op the overhang becomes slabs (a WATER op, not ground: the cells the V bow covers only in part are sea in the rest; as plain ground they were shaded unlike the water around = a cell-sized zigzag on the sea, and a later ground op even cleared the water mark of the older bow water cells)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           47,
@@ -9554,11 +9532,10 @@
           47,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           48,
@@ -9566,11 +9543,10 @@
           48,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           36,
           49,
@@ -9578,11 +9554,10 @@
           49,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           37,
           50,
@@ -9590,11 +9565,10 @@
           50,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           38,
           51,
@@ -9602,11 +9576,10 @@
           51,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
-        "op": "ground",
+        "op": "water",
         "cells": [
           39,
           52,
@@ -9614,7 +9587,6 @@
           52,
           -22
         ],
-        "replace": true,
         "why": "(same) only the cells the hull stands in: a rectangle over the water cells beside the bow made them plain ground (a dark triangle with grid edges on the water)"
       },
       {
