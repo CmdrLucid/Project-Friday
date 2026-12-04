@@ -37,12 +37,12 @@ def chain(pts, dx=0.0, side=0.0):   # [(U, V, r), ...] -> balls every ~1 unit al
 def parts():
     body = []
     body += [ell(990.5, 678.5, 3.2, 1.0, 1.0, 1.15), ball(988, 679.5, 1.5), ball(988.6, 682, 1.3)]   # head (V 674..684), face (nose / chin) forward
-    body += [ball(994.5, 679, 2.2), ball(994.5, 682.5, 2.0)]                              # hair falling behind the head
+    body += [ball(994.5, 679, 2.2), ball(994.5, 682.5, 1.8), ball(995.5, 676.8, 1.7)]     # hair put up, a knot at the back of the head (user's picture 2026-12-04)
     body += chain([(991.5, 684, 2.2), (993, 686, 2.0)])                               # neck
     body += chain([(994, 688, 4.6), (996, 694, 5.0), (998, 699, 5.0)])                # torso, leaning forward
-    for sd in (-1.0, 1.0):                                                            # both arms bent and raised side by side: shoulder -> elbow (forward) -> hands up, touching
-        body += chain([(994 - sd, 686.5 - sd / 2, 1.8), (989.5 - sd, 684 - sd / 2, 1.5), (987.8 - sd / 2, 675, 1.2), (987.8 - sd / 2, 664.5, 1.1)], side=sd)
-    body += [ball(987.8, 663, 1.5)]                                                 # the joined hands
+    for sd in (-1.0, 1.0):                                                            # both arms bent, the hands together before the chest holding the spear
+        body += chain([(994 - sd, 687 - sd / 2, 1.8), (995 - sd, 692 - sd / 2, 1.6), (990.5 - sd, 690 - sd / 2, 1.4)], side=sd)
+    body += [ball(989.5, 689.5, 1.6)]                                                 # the hands round the shaft
     body += chain([(999.5, 702, 4.8), (1004.5, 706, 4.6), (1010, 709, 4.2), (1014.5, 710, 3.4), (1017.5, 707.5, 2.3)])   # robe flowing back and down to the hull
     body += chain([(1002, 709.5, 3.6), (1008, 714, 3.0), (1011.5, 716, 2.1)], dx=1.5)                         # lower robe fold
     body += [ball(1005, 690, 3.0), ball(1009, 701.5, 3.3), ball(1015.5, 704, 2.7)]   # back of the robe under the wing
@@ -51,8 +51,11 @@ def parts():
     for v in range(674, 690, 2):   # the wing = the drawn region right of the neck, filled with thin overlapping plates (a smooth sheet, not lumps)
         for u in range(999, 1018, 2):
             if (u, v) in mask and (u + 1, v + 1) in mask: wing.append(ell(u + 0.5, v + 0.8, 1.7, 0.5, 1.0, 1.0, dx=-1.0))
-    sword = [dict(e, stiffness=1.0) for e in chain([(988.5, 690.5, 0.9), (983, 685.5, 0.75), (977.5, 680.5, 0.5)], dx=0.0)]                      # the gold sword held forward and down
-    return {"groups": [{"name": "body", "elements": body}, {"name": "wing", "elements": wing}, {"name": "sword", "elements": sword}]}
+    far = [dict(e, type="ELLIPSOID", size=[0.55, 1.0, 1.0]) for e in chain([(993, 681, 1.7), (990.2, 673, 1.7), (988.8, 666, 1.6), (988.5, 663, 1.25)], dx=-2.0, side=-2.0)]
+    # the OTHER wing (user 2026-12-04): rises behind the head on her far side, seen edge-on = the thin upright piece of the drawing (picture points + 2, + 1 for side -2)
+    spear = [dict(e, stiffness=1.0) for e in chain([(997, 696, 0.7), (989, 689.5, 0.75), (981, 683.5, 0.7), (979.5, 682, 0.95), (977.5, 680.3, 0.45)], dx=0.0)]   # the gold spear
+    # (user's picture: held with both hands before the chest, the head forward and down, the butt inside the robe)
+    return {"groups": [{"name": "body", "elements": body}, {"name": "wing", "elements": wing}, {"name": "farwing", "elements": far}, {"name": "spear", "elements": spear}]}
 
 def load(fn):
     V, F = [], []
