@@ -3,7 +3,7 @@
 Project-Friday is translated with the help of AI, and native speakers can do it better. The **Mod Workshop** is a part of the game. In it you can change any text of your language, the character names and the music, without editing program files. Your changes stay on your computer, updates never overwrite them, and you can send your texts to us so every player gets them.
 
 ## 1. Open the Mod Workshop
-In the game open **Options > Mods**. You find Options in the tab of the Start menu and in the file select window. The game music goes on while the workshop is open. Close it with **B** or **Esc**.
+In the game open **Options > Mods**. You find Options in the tab of the Start menu and in the file select window. The game music is silent while the workshop is open (so you hear the previews alone) and goes on when you close it. Close it with **B** or **Esc**.
 
 You can use a controller, the keyboard or the mouse. The controller buttons are the same as in the game's menus: in this guide **A** means the button that confirms there, **B** the one that goes back and **X** the game's third button. On the Steam Deck with the default buttons that is **B** (confirm), **A** (back) and **X**; the bar at the bottom of the workshop always shows the real buttons. The workshop has its own pointer: click tabs, rows and keys, double click to edit, use the wheel to scroll. **L1 / R1** or **Tab** switch between the pages: **Music, Texts, Names, Mods**.
 
