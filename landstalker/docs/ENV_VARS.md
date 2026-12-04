@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (545)
+## Environment variables (547)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -182,6 +182,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LANGLOG` **(test aid)** (tools/patch_lang.py) - test aid [docs: INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGWRAP` (tools/patch_lang.py) - speaker name length and every language; LANDSTALKER_LANGWRAP=0 = off */
 - `LANDSTALKER_LIGHT` **(test aid)** (tools/patch_shadow.py) - overhead light (no offset, full strength). LANDSTALKER_LIGHT=lx,ly[,strength] (test aid): lx / ly = screen pixels the shadow moves per unit of height above the floor, strength 0..1 scales the HD shadows. A later lighting model only has to set these values. */ [docs: INDEX]
+- `LANDSTALKER_LIGHTDATA` (tools/lightspot.py, tools/patch_lights.py) - With LANDSTALKER_LIGHTDATA=<file> (tools/lightquick.sh writes it) the pictures show the light data of that file: a shape change without a build. [docs: FORMATS, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
+- `LANDSTALKER_LIGHTDATA_SHOT` (tools/lightspot.py, tools/patch_lights.py) - ~/Project-Friday-Test/lktest/lightquick/light.bin) and LANDSTALKER_LIGHTDATA_SHOT=60: [docs: HANDOFF]
 - `LANDSTALKER_LIGHTING` (tools/patch_lights.py) - LK_LTDEFON v1 (user 2026-11-13 'ist reif fuer an als Standard'): default On (was Off); without working GPU filters the light stays off anyway (lk_gl_lighton) [docs: CPU_LIGHT_REMOVAL, DEBUGGING, INDEX]
 - `LANDSTALKER_LIGHTING_DBG` **(test aid)** (tools/patch_lights.py) - that. Test aids LANDSTALKER_LT_AO=0 (off), LANDSTALKER_LIGHTING_DBG=8 (share as grey). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LIGHTING_SWORD` **(test aid)** (tools/patch_lights.py) - test aid: sword glow colour 1..4 without that sword; -1 = no sword glow at all (2026-11-25 bug sweep: same picture with / without the glow) [docs: DEBUGGING, HANDOFF, INDEX]

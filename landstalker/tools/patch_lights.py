@@ -43,7 +43,8 @@ layer A pixels find their surface on the proxies, layer B pixels on the ground (
 Figures: shadows only from their own sprite pixels (lk_lt_spre), flame shadows fade with distance.
 Needs patch_own.py, patch_modernhud.py and patch_swordfx.py before it.  Idempotent.  usage: patch_lights.py path/to/genrecomp"""
 import os, sys
-root = sys.argv[1]
+DATABIN = sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--data-bin" else None   # LK_LTDATABIN v1: write only the light data file for LANDSTALKER_LIGHTDATA (test aid), no patching
+root = None if DATABIN else sys.argv[1]
 VER = "LK_LIGHTS v8"
 import json
 CORR_OPS = {"flat": (1, 4), "water": (2, 5), "remove": (3, 4), "hip": (4, 7), "mesh": (5, 4), "bushes": (6, 4), "pines": (7, 4), "box": (8, 5), "slab": (9, 6), "carve": (10, 4), "unpaint": (11, 4), "ground": (12, 5), "void": (13, 4), "plantcells": (14, 4)}   # plantcells (LK_LTPLANTCELL v1): forest collision cells the tile catalogue did not recognise (drawn mixed with a building) get their plants' ground like catalogue cells (LK_LTPLANT v2)   # ground (LK_LTGROUND v1): cells x0 y0 x1 y1 + height: VOID cells of the game's height map that are drawn as solid (church statue pedestal) get this height
@@ -129,6 +130,9 @@ def _mcache(fn, path, post=None):
     except Exception:
         pass
     return r
+def _tri_bin(out):   # LK_LTDATABIN v1: mesh_tris result -> float32 bytes with the same 3 decimal rounding as the C text of _tri_text
+    from array import array
+    return (len(out), array("f", [float("%.3f" % v) for v in out]).tobytes())
 def _tri_text(out):   # mesh_tris result -> (number of floats, C text of the float list)
     return (len(out), ", ".join("%.3ff" % v for v in out))
 MTRI = {}; MTXT = {}; MSURF = {}; CARRIER = []; LIGHTDATA = ""   # CARRIER: LK_GLCARRIER v1 rows {room, cells x0 y0 x1 y1, radius} of mesh ops with "carrier": radius   # mesh number -> triangle list (only meshes from an OBJ file) / "surface": true
@@ -193,7 +197,7 @@ def corr_table():   # data/light_proxies.json (our own data, LIGHT_PROXY_PLAN st
                 if op == 5 and e.get("fill_ground"):   # LK_LTFILLMESH v1: the painted water around this model inherits the rectangle's ground, not its collision (opt-in per op; survey of the other rooms: HANDOFF 0a514)
                     FILLG.append("{%d, %d, %d, %d, %d, %d}" % (int(room), a[0], a[1], a[2], a[3], int(e.get("floor", -999))))
                 if op == 5:   # mesh: the rectangle's automatic shapes go, the mesh is stamped (a[4] = mesh number)
-                    top = _mcache(mesh_cells, os.path.join(os.path.dirname(path), e["file"])); mi = len(MESHES); MTRI[mi], MTXT[mi] = _mcache(mesh_tris, os.path.join(os.path.dirname(path), e["file"]), _tri_text); MSURF[mi] = 1 if e.get("surface") else 0   # LK_LTMODEL v1: only VERIFIED models are real 3D light shapes ("surface": true; the older outdoor proxies lean on the carve; LANDSTALKER_LT_MODELALL=1 = all, test aid)
+                    top = _mcache(mesh_cells, os.path.join(os.path.dirname(path), e["file"])); mi = len(MESHES); MTRI[mi], MTXT[mi] = _mcache(mesh_tris, os.path.join(os.path.dirname(path), e["file"]), _tri_bin if DATABIN else _tri_text); MSURF[mi] = 1 if e.get("surface") else 0   # LK_LTMODEL v1: only VERIFIED models are real 3D light shapes ("surface": true; the older outdoor proxies lean on the carve; LANDSTALKER_LT_MODELALL=1 = all, test aid)
                     MESHES.append(", ".join("{%d, %d, %d, %d}" % (sx, sy, int(round(h[0])), int(round(h[1]))) for (sx, sy), h in sorted(top.items()) if 0 <= sx < 296 and 0 <= sy < 296))
                     if e.get("carrier"): CARRIER.append("{%d, %d, %d, %d, %d, %d, %d, %d, %d}" % (int(room), a[0], a[1], a[2], a[3], int(e["carrier"]["r"]), int(e["carrier"]["axis"][0]), int(e["carrier"]["axis"][1]), int(e["carrier"]["z"])))   # LK_GLCARRIER v1
                     a = a + [mi, 1 if e.get("air") else 0, int(e.get("floor", -999))]; n += 3   # v9: "air": parts whose bottom floats above the ground become slabs; "floor": indoors the rectangle's sub columns the mesh does not cover get this height
@@ -208,31 +212,103 @@ def corr_table():   # data/light_proxies.json (our own data, LIGHT_PROXY_PLAN st
                 rows.append("{%d, %d, {%s}}" % (int(room), op, ", ".join(str(v) for v in a + [0] * (7 - n))))
     rows += uprows
     print("patch_lights: %d light proxy corrections from %s (%d unpaint, %d unpaint tiles)" % (len(rows), path, len(uprows), len(uptile)))
+    if DATABIN: write_databin(DATABIN, rows, uptile); return ""
     mesh = ""
     data = "".join("static const int16_t lk_lt_mesh%d[][4] = { %s{-1, -1, -1, -1} };\n" % (i, m + ", " if m else "") for i, m in enumerate(MESHES))   # 2026-11-21: a thin model (dead twig) can cover no sub column centre at all -> only the end mark
-    data += "const int16_t (*const lk_lt_meshes[])[4] = { " + ", ".join(["lk_lt_mesh%d" % i for i in range(len(MESHES))] + ["0"]) + " };\n"
+    data += "const int16_t (*const lk_lt_meshes_b[])[4] = { " + ", ".join(["lk_lt_mesh%d" % i for i in range(len(MESHES))] + ["0"]) + " };\n"
     print("patch_lights: %d light proxy meshes (%s cells)" % (len(MESHES), ", ".join(str(m.count("{")) for m in MESHES)))
     data += "".join("static const float lk_lt_mtri%d[] = { %s };\n" % (i, MTXT[i]) for i in sorted(MTRI))
-    data += "const float *const lk_lt_mtris[] = { " + ", ".join(["lk_lt_mtri%d" % i if i in MTRI else "0" for i in range(len(MESHES))] + ["0"]) + " };\n"
+    data += "const float *const lk_lt_mtris_b[] = { " + ", ".join(["lk_lt_mtri%d" % i if i in MTRI else "0" for i in range(len(MESHES))] + ["0"]) + " };\n"
     # LK_LTDATAFILE v1 (2026-11-28, faster test builds): the mesh tables (~680 MB of C text) live in their own file core/lk_lightdata.c, so a light data change
     # recompiles only that file and a renderer change only the (now small) vdp_render.c; vdp_render.c keeps extern declarations (all uses index them, no sizeof)
     global LIGHTDATA
     LIGHTDATA = "/* LK_LTDATAFILE v1: light shape tables, generated by tools/patch_lights.py from data/ (do not edit) */\n#include <stdint.h>\n" + data
-    mesh += "extern const int16_t (*const lk_lt_meshes[])[4];   /* LK_LTDATAFILE v1: core/lk_lightdata.c */\nextern const float *const lk_lt_mtris[];\n"
-    mesh += "static const unsigned char lk_lt_msurf[] = { " + ", ".join([str(MSURF.get(i, 0)) for i in range(len(MESHES))] + ["0"]) + " };\n"
-    mesh += "static const int lk_lt_mtrin[] = { " + ", ".join([str(MTRI[i] // 18) if i in MTRI else "0" for i in range(len(MESHES))] + ["0"]) + " };   /* LK_LTMODEL v1: triangles per mesh */\n"
+    mesh += "extern const int16_t (*const lk_lt_meshes_b[])[4];   /* LK_LTDATAFILE v1: core/lk_lightdata.c */\nextern const float *const lk_lt_mtris_b[];\n"
+    mesh += "static const int16_t (*const *lk_lt_meshes)[4] = lk_lt_meshes_b; static const float *const *lk_lt_mtris = lk_lt_mtris_b;   /* LK_LTDATABIN v1: the tables in use (built in, or LANDSTALKER_LIGHTDATA) */\n"
+    mesh += "static const unsigned char lk_lt_msurf_b[] = { " + ", ".join([str(MSURF.get(i, 0)) for i in range(len(MESHES))] + ["0"]) + " }; static const unsigned char *lk_lt_msurf = lk_lt_msurf_b;\n"
+    mesh += "static const int lk_lt_mtrin_b[] = { " + ", ".join([str(MTRI[i] // 18) if i in MTRI else "0" for i in range(len(MESHES))] + ["0"]) + " }; static const int *lk_lt_mtrin = lk_lt_mtrin_b;   /* LK_LTMODEL v1: triangles per mesh */\n"
     print("patch_lights: model triangles for the GPU: %s" % ", ".join("%d%s" % (MTRI[i] // 18, "" if MSURF.get(i) else "(test)") for i in sorted(MTRI)))
-    mesh += "static const int16_t lk_lt_carrier[][9] = { " + ", ".join(CARRIER + ["{-1, 0, 0, 0, 0, 0, 0, 0, 0}"]) + " };   /* LK_GLCARRIER v1: {room, cells x0 y0 x1 y1, radius, axis x y, flame z}: a flame standing in these cells sits on the stand's axis and is not shadowed by its own stand within radius (data/light_proxies.json \"carrier\") */\n"
-    mesh += "static const int16_t lk_lt_uptile[][3] = { " + ", ".join(uptile + ["{-1, 0, 0}"]) + " };   /* LK_LTUNPAINT v1: tileset, painted shadow tile -> the same tile without the shadow (data/light_proxies.json unpaint_tiles) */\n"
+    mesh += "static const int16_t lk_lt_carrier_b[][9] = { " + ", ".join(CARRIER + ["{-1, 0, 0, 0, 0, 0, 0, 0, 0}"]) + " }; static const int16_t (*lk_lt_carrier)[9] = lk_lt_carrier_b;   /* LK_GLCARRIER v1: {room, cells x0 y0 x1 y1, radius, axis x y, flame z}: a flame standing in these cells sits on the stand's axis and is not shadowed by its own stand within radius (data/light_proxies.json \"carrier\") */\n"
+    mesh += "static const int16_t lk_lt_uptile_b[][3] = { " + ", ".join(uptile + ["{-1, 0, 0}"]) + " }; static const int16_t (*lk_lt_uptile)[3] = lk_lt_uptile_b;   /* LK_LTUNPAINT v1: tileset, painted shadow tile -> the same tile without the shadow (data/light_proxies.json unpaint_tiles) */\n"
     print("patch_lights: %d statues lit as figures (LK_STATFIG v1), %d models whose water fill takes their ground (LK_LTFILLMESH v1)" % (len(STATFIG), len(FILLG)))
-    mesh += "static const int16_t lk_lt_fillg[][6] = { " + ", ".join(FILLG + ["{-1, 0, 0, 0, 0, 0}"]) + " };   /* LK_LTFILLMESH v1: {room, cells x0 y0 x1 y1, floor} */\n"
-    mesh += ("static const int32_t lk_sf_tab[][24] = { " + ", ".join(STATFIG + ["{-1}"]) + " };   /* LK_STATFIG v1: {room, foot x y z, 4 x picture box U0 V0 U1 V1 + its plane A colour mask (an unused one empty)} */\n"
+    mesh += "static const int16_t lk_lt_fillg_b[][6] = { " + ", ".join(FILLG + ["{-1, 0, 0, 0, 0, 0}"]) + " }; static const int16_t (*lk_lt_fillg)[6] = lk_lt_fillg_b;   /* LK_LTFILLMESH v1: {room, cells x0 y0 x1 y1, floor} */\n"
+    mesh += ("static const int32_t lk_sf_tab_b[][24] = { " + ", ".join(STATFIG + ["{-1}"]) + " }; static const int32_t (*lk_sf_tab)[24] = lk_sf_tab_b;   /* LK_STATFIG v1: {room, foot x y z, 4 x picture box U0 V0 U1 V1 + its plane A colour mask (an unused one empty)} */\n"
              "int lk_sf_n, lk_sf_q[4];   /* this frame's statue figures (lk_lt_f tags 240 + n) and their table rows */\n"
              "int lk_sf_on(void) { static int o = -1; if (o < 0) { const char *e = getenv(\"LANDSTALKER_STATFIG\"); o = e ? atoi(e) != 0 : 1; } return o; }   /* test aid LANDSTALKER_STATFIG=0: statues without figure light */\n"
              "int lk_sf_at(int U, int V, int ci) { int n; if (!ci) return 0; for (n = 0; n < lk_sf_n; n++) { const int32_t *t = lk_sf_tab[lk_sf_q[n]]; int b; for (b = 4; b < 24; b += 5) if (((t[b + 4] >> ci) & 1) && U >= t[b] && U <= t[b + 2] && V >= t[b + 1] && V <= t[b + 3]) return 240 + n; } return 0; }   /* tag of the statue whose plane A pixel (colour index ci) lies at picture (U, V), 0 none */\n"
              "void lk_sf_uni(float *f) { int n, b; for (n = 0; n < 2; n++) { const int32_t *t = n < lk_sf_n ? lk_sf_tab[lk_sf_q[n]] : 0; for (b = 0; b < 4; b++) { f[16 * n + 4 * b] = t ? (float)t[4 + 5 * b] : 1.0f; f[16 * n + 4 * b + 1] = t ? (float)t[5 + 5 * b] : 1.0f; f[16 * n + 4 * b + 2] = t ? (float)t[6 + 5 * b] : 0.0f; f[16 * n + 4 * b + 3] = t ? (float)t[7 + 5 * b] : 0.0f;   /* (empty box: U0 > U1) */\n"
              "  f[32 + 4 * n + b] = t ? (float)t[8 + 5 * b] : 0.0f; } f[40 + n] = t ? (float)(240 + n) : 0.0f; } f[42] = f[43] = 0.0f; }   /* GPU picture engine: uSf[0..7] = 4 boxes per statue, uSf[8 + n] = their colour masks, uSf[10] = the 2 tags (patch_gpucomp.py) */\n")
-    return "static const lk_lt_corr_t lk_lt_corr[] = { " + ", ".join(rows + ["{-1, 0, {0}}"]) + " };\n" + mesh
+    return "static const lk_lt_corr_t lk_lt_corr_b[] = { " + ", ".join(rows + ["{-1, 0, {0}}"]) + " }; static const lk_lt_corr_t *lk_lt_corr = lk_lt_corr_b;\n" + mesh + LTDATABIN_C
+def write_databin(out, rows, uptile):   # LK_LTDATABIN v1 (2026-12-04, user: 'schneller pruefen ohne neu bauen'): the tables of corr_table as one binary file for the test aid
+    # LANDSTALKER_LIGHTDATA=<file> (the game reads it at start and again whenever it changes: no build for a light shape / correction change).  Same numbers as the
+    # C tables (triangles with the same 3 decimal rounding); every section starts on 4 bytes; the end marks of the C tables are written too.  Format: docs/FORMATS.md.
+    import re, struct
+    def ints(t): return [int(v, 0) for v in re.findall(r"-?0x[0-9A-Fa-f]+|-?\d+", t)]
+    def i16(vals): b = struct.pack("<%dh" % len(vals), *vals); return b + b"\0" * (-len(b) % 4)
+    def tab(lst, width, end):
+        v = [x for r in lst for x in ints(r)] + end; assert len(v) == width * (len(lst) + 1), ("databin: row width", width)
+        return struct.pack("<I", len(lst) + 1), v
+    o = [b"LKLTDAT1"]
+    n, v = tab(rows, 9, [-1] + [0] * 8); o += [n, i16(v)]
+    o.append(struct.pack("<I", len(MESHES)))
+    for i, m in enumerate(MESHES):
+        cells = ints(m) + [-1, -1, -1, -1]; tb = MTXT.get(i, b"") if i in MTRI else b""
+        o += [struct.pack("<III", MSURF.get(i, 0), MTRI[i] // 18 if i in MTRI else 0, len(cells) // 4), i16(cells), struct.pack("<I", len(tb) // 4), tb]
+    for lst, w in ((CARRIER, 9), (uptile, 3), (FILLG, 6)):
+        n, v = tab(lst, w, [-1] + [0] * (w - 1)); o += [n, i16(v)]
+    n, v = tab(STATFIG, 24, [-1] + [0] * 23); o += [n, struct.pack("<%di" % len(v), *v)]
+    o.append(b"END1")
+    tmp = out + ".tmp"
+    with open(tmp, "wb") as f:
+        for b in o: f.write(b)
+    os.replace(tmp, out)   # whole file at once: the running game never reads half of it
+    print("patch_lights: light data file %s (%.1f MB, %d corrections, %d meshes)" % (out, os.path.getsize(out) / 1e6, len(rows), len(MESHES)))
+if DATABIN:
+    corr_table(); sys.exit(0)
+LTDATABIN_C = r'''/* LK_LTDATABIN v1 (tools/patch_lights.py, 2026-12-04): test aid LANDSTALKER_LIGHTDATA=<file> (written by 'patch_lights.py --data-bin FILE' / tools/lightquick.sh in seconds):
+   the light shape tables (corrections, meshes, model triangles, carriers, unpaint tiles, fill grounds, statue figures) are read from that file instead of the built-in ones,
+   at start and again whenever the file changes (checked every 15 frames): the room's light is rebuilt, no build needed.  Unset = the built-in tables (normal game). */
+#include <sys/stat.h>
+typedef struct { unsigned char *buf; void *aux; } lk_ltd_gen_t;
+long lk_ltd_shot_at = -1;   /* LANDSTALKER_LIGHTDATA_SHOT=N: frame of the next picture after a light data load (patch_gpu.py PRESENT_SHOT writes it) */
+static lk_ltd_gen_t lk_ltd_g[3]; static int lk_ltd_gi;
+static int lk_ltd_load(const char *pth) {
+  FILE *f = fopen(pth, "rb"); long sz; unsigned char *b, *p, *e; uint32_t n, i, nm, k; lk_lt_corr_t *corr; const int16_t (**mesh)[4]; const float **mt; unsigned char *ms; int *mn; void *aux;
+  if (!f) return 0; fseek(f, 0, SEEK_END); sz = ftell(f); fseek(f, 0, SEEK_SET);
+  if (sz < 16 || !(b = (unsigned char *)malloc((size_t)sz))) { fclose(f); return 0; }
+  if (fread(b, 1, (size_t)sz, f) != (size_t)sz || memcmp(b, "LKLTDAT1", 8) || memcmp(b + sz - 4, "END1", 4)) { fclose(f); free(b); printf("lightdata: %s unreadable\n", pth); return 0; }
+  fclose(f); p = b + 8; e = b + sz;
+#define LK_LTD_U32(v) do { if (p + 4 > e) goto bad; memcpy(&(v), p, 4); p += 4; } while (0)
+#define LK_LTD_SKIP(bytes) do { p += ((bytes) + 3) & ~3u; if (p > e) goto bad; } while (0)
+  LK_LTD_U32(n); { const int16_t *r = (const int16_t *)p; LK_LTD_SKIP(18u * n); LK_LTD_U32(nm);
+    aux = calloc(1, n * sizeof(lk_lt_corr_t) + (nm + 1) * (sizeof(void *) * 2 + sizeof(int) + 1) + 16); if (!aux) goto bad;
+    corr = (lk_lt_corr_t *)aux; mesh = (const int16_t (**)[4])(corr + n); mt = (const float **)(mesh + nm + 1); mn = (int *)(mt + nm + 1); ms = (unsigned char *)(mn + nm + 1);
+    for (i = 0; i < n; i++) { corr[i].room = r[9 * i]; corr[i].op = (uint8)r[9 * i + 1]; for (k = 0; k < 7; k++) corr[i].a[k] = r[9 * i + 2 + k]; } }
+  for (i = 0; i < nm; i++) { uint32_t su, tn, nc, nf; LK_LTD_U32(su); LK_LTD_U32(tn); LK_LTD_U32(nc); mesh[i] = (const int16_t (*)[4])p; LK_LTD_SKIP(8u * nc); LK_LTD_U32(nf);
+    mt[i] = nf ? (const float *)p : 0; LK_LTD_SKIP(4u * nf); ms[i] = (unsigned char)su; mn[i] = (int)tn; }
+  mesh[nm] = 0; mt[nm] = 0; mn[nm] = 0; ms[nm] = 0;
+  { const int16_t *cr, *up, *fg; const int32_t *sf;
+    LK_LTD_U32(n); cr = (const int16_t *)p; LK_LTD_SKIP(18u * n); LK_LTD_U32(n); up = (const int16_t *)p; LK_LTD_SKIP(6u * n);
+    LK_LTD_U32(n); fg = (const int16_t *)p; LK_LTD_SKIP(12u * n); LK_LTD_U32(n); sf = (const int32_t *)p; LK_LTD_SKIP(96u * n);
+    if (p + 4 != e) goto bad2;
+    lk_lt_corr = corr; lk_lt_meshes = mesh; lk_lt_mtris = mt; lk_lt_mtrin = mn; lk_lt_msurf = ms;
+    lk_lt_carrier = (const int16_t (*)[9])cr; lk_lt_uptile = (const int16_t (*)[3])up; lk_lt_fillg = (const int16_t (*)[6])fg; lk_sf_tab = (const int32_t (*)[24])sf; }
+  lk_ltd_gi = (lk_ltd_gi + 1) % 3; free(lk_ltd_g[lk_ltd_gi].buf); free(lk_ltd_g[lk_ltd_gi].aux);   /* the one before the last stays alive one more load (nothing may still read it) */
+  lk_ltd_g[lk_ltd_gi].buf = b; lk_ltd_g[lk_ltd_gi].aux = aux;
+  { const char *e = getenv("LANDSTALKER_LIGHTDATA_SHOT"); if (e && atoi(e) > 0) lk_ltd_shot_at = platform_frame_number() + atoi(e); }   /* test aid: a presented GPU picture N frames after each load (tools/lightspot.py --park) */
+  printf("lightdata: %s loaded (%ld bytes, %u meshes) at frame %ld\n", pth, sz, nm, platform_frame_number()); fflush(stdout); return 1;
+ bad2: free(aux);
+ bad: free(b); printf("lightdata: %s damaged\n", pth); fflush(stdout); return 0;
+#undef LK_LTD_U32
+#undef LK_LTD_SKIP
+}
+int lk_ltd_poll(void) { static int on = -1; static const char *pth; static long long mt = -1, sz = -1; static unsigned cnt; struct stat st;
+  if (on < 0) { pth = getenv("LANDSTALKER_LIGHTDATA"); on = pth && *pth; }   /* test aid: light shape tables from this file (tools/lightquick.sh), re-read when it changes */
+  if (!on || (cnt++ % 15u)) return 0;
+  if (stat(pth, &st) || ((long long)st.st_mtime == mt && (long long)st.st_size == sz)) return 0;
+  mt = (long long)st.st_mtime; sz = (long long)st.st_size;
+  return lk_ltd_load(pth); }
+'''
 p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
 s = open(p).read()
 if VER in s:
@@ -2222,6 +2298,7 @@ static void lk_lt_step(void) {   /* once per frame: room / height map change, fl
   lk_lt_frame = fr;
   if (lk_lt_dbg < 0) { const char *e = getenv("LANDSTALKER_LIGHTING_DBG"); lk_lt_dbg = e ? atoi(e) : 0; }
   for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) h = (h ^ (uint32_t)UW(0xFFD192 + 148 * y + 2 * x)) * 16777619u;
+  { extern int lk_ltd_poll(void); extern unsigned lk_lt_mgen; if (lk_ltd_poll()) { lk_lt_room = -2; lk_lt_mgen++; } }   /* LK_LTDATABIN v1: new light data file (test aid LANDSTALKER_LIGHTDATA): rebuild the room's light */
   { static int lastopt = -1; if (lk_lt_get() != lastopt) { lastopt = lk_lt_get(); lk_lt_room = -2; } }   /* v6: the option changes what is built (flames, sun) */
   if (lk_o_room != lk_lt_room || h != lk_lt_hash) { lk_lt_room = lk_o_room; lk_lt_hash = h; lk_lt_retry = 12; lk_lt_newroom(); }
   else if (lk_lt_nfl == 0 && lk_lt_retry > 0 && (fr & 7) == 0) { lk_lt_retry--; if ((!lk_lt_sun && !lk_lt_aor) || lk_lt_pahash() != lk_lt_pah) lk_lt_newroom(); }   /* v8: room light rooms like the sun: only when the picture changed */

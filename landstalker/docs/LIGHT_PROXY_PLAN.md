@@ -105,6 +105,7 @@ Blender-Weg fuer genauere Formen?' -> yes for one-offs like the church / castle 
 - First entries: room 635 the two long flower beds (cells 43..46 x 26..39 and 43..46 x 47..60) flat: Nigel no longer darkened in the bed
   (rec_20261103_2201 frame 2790), the big triangle at the bed's end gone; the bed's raised edge keeps its small shadow.
 - How to add an entry: find the cells with `LANDSTALKER_LIGHTING_PROBE` (position / 16) or the `DBG=5` proxy list, add a line with a `why`, rebuild (13 s).
+- Quick way (2026-12-04): shape changes (OBJ / recipes / light_proxies.json / data tables) need no build: `bash tools/lightquick.sh [RECIPE ...]` writes the light data file, a game started with `LANDSTALKER_LIGHTDATA=<file>` (or the parked games of `tools/lightspot.py --park`, `--grab`) rebuilds the room's light by itself within seconds; `lightspot.py OUTDIR ROOM:X.ss,Y.ss ... --crop` gives the picture at a spot. Prove the result once with a real build before release; light code, plants.json and object_blocks.json still need a build.
 - Open: `mesh` op for Blender shapes of one-offs (church), the cliff edge lines of room 603.
 
 ## Blender shapes for one-offs (2026-11-04, user: 'blender')
