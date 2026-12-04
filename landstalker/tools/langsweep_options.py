@@ -11,7 +11,7 @@ What it does (all inside ~/Project-Friday-Test/lktest/langsweep/, nothing outsid
  2. per language (en de fr es it ru uk ko en_tone; ja only when named explicitly; LANDSTALKER_LANG=<code>) runs build/landstalker headless
     (SDL dummy video / audio) with an input script: the first part of the Massan replay (Nigel walks free in the church, up to frame 4600),
     then Start (menu), RIGHT x2 (tab 'Options'), A (enter the list), and for every root row / every page / every row: DOWN, wait, screenshot
-    (LANDSTALKER_SHOT).  Pad bits: UP 1 DOWN 2 LEFT 4 RIGHT 8 B 10 C 20 A 40 START 80 (tools/patch_inputlog.py).  Quit Game row of the root is only looked at (never pressed);
+    (LANDSTALKER_SHOT).  Pad bits: UP 1 DOWN 2 LEFT 4 RIGHT 8 B 10 C 20 A 40 START 80 (tools/patch_inputlog.py).  Quit Game row of the root: looked at, ONE A (the 'Sure?' question), then B (back, still in the list; a second A would quit);
  3. writes langsweep/<lang>/shot_*.png, one labelled contact sheet langsweep/sheet_<lang>.png per language and langsweep/index.html.
 The row structure (pages, row counts, page names) is parsed from the generated .deps/genrecomp/src/func_table.c (lk_pg_cnt / lk_pg_name, so patch_altpad / patch_kbdir / patch_lang changes count); PAGES has a fallback.  Runtime about 40 s per language, 4 in parallel about 2 min in all."""
 import os, shutil, subprocess, sys, html, glob
@@ -38,7 +38,9 @@ def read_pages():
         names = [n.strip() for n in names]
     except Exception as e: print("warning: could not parse func_table.c (%s), using the built-in table" % e)
     return list(zip(names, cnt[1:])), cnt[0]
-PAGES, ROOTN = read_pages()   # root rows: the pages, then Quit Game (the last root row is only looked at, never pressed)
+PAGES, ROOTN = read_pages()
+try: MODS_ROW = 1 if "#define LK_RMODS" in open(os.path.join(LS, ".deps/genrecomp/src/func_table.c")).read() else 0   # the Mods root row (patch_modwsmenu.py)
+except OSError: MODS_ROW = 1   # root rows: the pages, then Quit Game (the last root row is only looked at, never pressed)
 UP, DOWN, LEFT, RIGHT, B, C, A, START = 1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80
 STEP = 16   # frames per action (press 4 frames, shot 12 frames after the press)
 
@@ -60,7 +62,10 @@ def plan(lang):
         for r in range(1, n):
             press(DOWN); shot("%s %d/%d" % (name, r + 1, n))
         press(B, 4, 40)
-    press(DOWN); shot("root row %d: %s" % (len(PAGES) + 1, "Quit Game"))   # (after the last page the cursor is on its row; one DOWN more = Quit Game)
+    if MODS_ROW: press(DOWN); shot("root row %d: Mods" % (len(PAGES) + 1))   # (Mods row of patch_modwsmenu.py between the pages and Quit Game; only looked at)
+    press(DOWN); shot("root row %d: %s" % (len(PAGES) + 1 + MODS_ROW, "Quit Game"))   # (after the last page the cursor is on its row; one DOWN more per extra row = Quit Game)
+    press(A, 4, 40); shot("Quit Game armed: Sure?")                   # ONE A only asks (a second A would quit)
+    press(B, 4, 40); shot("Quit Game after B: question gone, still in the list")
     return lines, shots, t[0] + 20
 
 def setup():

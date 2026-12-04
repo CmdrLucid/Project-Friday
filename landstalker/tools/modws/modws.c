@@ -820,7 +820,17 @@ static void lk_ws_dd_listen(void) {   /* X in the drop-down: listen to the highl
     lk_musmod_preview(path, cur && !strcmp(cur, lk_ws_songs[lk_ws_ddsel - 1]) ? lk_musmod_vol(pc->num) : 100);
     snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Listening ... ([X] stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
 }
+static int lk_ws_esel;   /* (the Sound effects row, defined with its page below) */
+static int lk_ws_pvkey = -1; static char lk_ws_pvmsg[sizeof lk_ws_msg];
+static void lk_ws_pvwatch(void) {   /* each frame of the Music / Sound effects page: a preview belongs to the row (and drop-down entry) it was started on.
+                                       Moving the selection stops it, so ONE press of the listen button plays the new row (user 2026-12-04); a finished preview takes its 'Listening' line with it */
+    const int key = lk_ws_tab * 100000 + (lk_ws_dd ? 50000 + lk_ws_ddsel : 0) + (lk_ws_tab == 4 ? lk_ws_esel : lk_ws_msel);
+    if (!lk_musmod_previewing()) { if (lk_ws_pvkey >= 0 && !strcmp(lk_ws_msg, lk_ws_pvmsg)) lk_ws_msg[0] = 0; lk_ws_pvkey = -1; return; }
+    if (lk_ws_pvkey < 0) { lk_ws_pvkey = key; snprintf(lk_ws_pvmsg, sizeof lk_ws_pvmsg, "%s", lk_ws_msg); return; }
+    if (key != lk_ws_pvkey) { lk_musmod_preview(NULL, 0); if (!strcmp(lk_ws_msg, lk_ws_pvmsg)) lk_ws_msg[0] = 0; lk_ws_pvkey = -1; }
+}
 static void lk_ws_page_music(void) {
+    lk_ws_pvwatch();
     const int LW = lk_ws_LW, LH = lk_ws_LH, y0 = 30, y1 = LH - 29, xl1 = LW * 58 / 100;
     if (lk_ws_nsongs < 0) lk_ws_scan_songs();
     ws_box(6, y0, xl1, y1, WS_PUR);
@@ -950,6 +960,7 @@ static void lk_ws_sfx_dd_listen(void) {   /* X in the drop-down: the highlighted
     lk_musmod_preview(path, 100); snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Listening ... ([X] stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
 }
 static void lk_ws_page_sfx(void) {
+    lk_ws_pvwatch();
     /* columns from the real text widths of the shown language (user 2026-12-04: nothing cut, the panel had room to spare): the list is exactly as wide as its
        longest name + length + music word, at most 72 % (the smallest window, 480 logical px); the panel gets the rest and wraps */
     const int LW = lk_ws_LW, LH = lk_ws_LH, y0 = 30, y1 = LH - 29;

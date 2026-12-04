@@ -114,7 +114,7 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $62 | Passage appears (disassembly: NigelDropObj2; LoadTileSwap) | 0.21 s | goes on |
 | $60 | Rebound (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.09 s | goes on |
 | $6E | Thud | 0.27 s | goes on |
-| $61 | Nigel hurt 1 | 0.23 s | goes on |
+| $61 | Nigel hurt 1 (the in-game hurt sound: ProcessPlayerDamage $0164D2) | 0.23 s | goes on |
 | $64 | Nigel hurt 2 | 0.28 s | goes on |
 | $65 | Nigel dies | 1.07 s | goes on |
 | $67 | Enemy hit 1 | 0.74 s | goes on |

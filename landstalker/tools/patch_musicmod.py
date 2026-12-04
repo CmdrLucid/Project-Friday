@@ -25,12 +25,13 @@ v12 (2026-12-04, user: make the sound effects replaceable): OWN SOUND EFFECTS fr
 own sound is dropped at the mailbox (lk_musmod_cmd returns 1; the game does not wait for effects) and the decoded file (WAV / OGG / MP3, a thread, at most 10 s) is
 mixed at once, matched to the original effect's loudest 10 ms; the short pieces that pause the music play ONCE through the song player (the original runs on muted:
 the game waits as before), a later music command cuts them, never resumed in the middle.  WAV support for songs too.
+v14 (2026-12-04, user): an EFFECT preview ends by itself (heard, then ~0.3 s silent): one press of the listen button plays the next one.
 v13 (2026-12-04, user): the game's music is silent while the Mod Workshop is open (lk_musmod_wsopen from patch_modws.py; previews play alone; an original MUSIC piece preview unmutes).
 test aids LANDSTALKER_MUSICMOD_LOG=1 (what it does), LANDSTALKER_MUSICMOD_DAT=<file>.  No musicmod.dat = sample identical to before.
 Needs patch_sndsep.py, patch_sndclock.py, patch_sndnative.py, patch_wav.py before it.  Idempotent.  usage: patch_musicmod.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_MUSICMOD v13"
+VER = "LK_MUSICMOD v14"
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(root, "ext", "Genesis-Plus-GX", "core")
 

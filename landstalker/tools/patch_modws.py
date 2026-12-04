@@ -19,6 +19,7 @@ Poisoned $09 dropped (never played, only the debug sound menu).
 v24 (2026-12-04, user: make the effects replaceable): the Sound effects page chooses own sounds like the Music page (A drop-down of <mods>/sounds: WAV / OGG / MP3,
 Y Original, left / right volume, X listen, SELECT / F4 folder; replaced rows green; LK_MUSICMOD v12 lk_sfxmod_*), saved to <mods>/sounds/sounds.json.
 v25 (2026-12-04, user): the game's music is silent while the workshop is open (lk_musmod_wsopen, LK_MUSICMOD v13), so previews are heard alone.
+v26 (2026-12-04, user): a preview stops when the selection moves (Music / Sound effects page, drop-down), so one press of the listen button plays the new row.
 v18 (user 2026-12-02): Music page: the song is chosen from a DROP-DOWN (A / click on the field: Original + every song found; up / down, A take, X listen, B close; mouse click, wheel);
 Mods page: SWITCHES own music on / off (at once, lk_musmod_enable) and own texts + names on / off (every language with own texts is built again, one after the other)
 = <mods>/switches.json (tools/modlayer.py switches: langbuild / jplang / musicmod.py / modwsdata.py); the files stay.
@@ -52,7 +53,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v25"
+VER = "LK_MODWS v26"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
