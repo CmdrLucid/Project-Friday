@@ -87,3 +87,74 @@ Sources of a music number: (1) `trap #0` + `dc.w SND_...` in code / cutscene / s
 - Only through figure scripts: Boss `$2F` (rooms 111 Nole arena, 348 lake shrine, 410 / 417 labyrinth, 492), Kayla `$16` also (53 throne room, 142 intro, 567), Duke fanfare `$0B` = ONE figure script in room 111 (Nole arena, next to the boss music start; byte alignment inside the script not parsed, so 'very likely').
 - Every other piece of the workshop list has a code / room-table caller. To prove $04 / $09 dead at run time: a sound-trace watch over a full playthrough (not done).
 
+## Sound effect lengths (2026-12-04, measured, HANDOFF 0a616)
+Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at frame 600), LANDSTALKER_WAV, end = the last 10 ms block above 1 % of the peak (effects with LANDSTALKER_VOL_MUSIC=0). The same table drives the workshop's Sound effects page (tools/modws/modws.c lk_ws_sfx). "pauses" = the room music stops for it and RestoreBGM waits for the ORIGINAL's end (an own sound should be exactly that long); "goes on" = an effect over the music (an own sound about that long, so it still fits the animation). Dog whistle $0D repeats (~7.5 s period) until the game stops it.
+
+| No. | Name | Length | Music |
+|---|---|---|---|
+| $05 | Chest opened | 1.96 s | pauses |
+| $06 | Inn rest | 5.27 s | pauses |
+| $07 | Game saved | 2.21 s | pauses |
+| $08 | Healed | 3.89 s | pauses |
+| $0C | Fanfare 2 | 6.31 s | pauses |
+| $0B | Duke fanfare | 15.24 s | pauses |
+| $0D | Dog whistle | repeats | pauses |
+| $0F | Friday appears | 1.24 s | pauses |
+| $53 | Jump | 0.34 s | goes on |
+| $5D | Landing | 0.10 s | goes on |
+| $54 | Fall | 0.62 s | goes on |
+| $5E | Ladder climb | 0.19 s | goes on |
+| $51 | Sword swing | 0.12 s | goes on |
+| $52 | Sword hit | 0.24 s | goes on |
+| $77 | Slash 1 | 0.25 s | goes on |
+| $78 | Slash 2 | 0.35 s | goes on |
+| $56 | Throw | 0.12 s | goes on |
+| $5F | Throw 2 | 0.14 s | goes on |
+| $63 | Put down 1 | 0.23 s | goes on |
+| $62 | Put down 2 | 0.21 s | goes on |
+| $60 | Rebound | 0.09 s | goes on |
+| $6E | Thud | 0.27 s | goes on |
+| $61 | Nigel hurt 1 | 0.23 s | goes on |
+| $64 | Nigel hurt 2 | 0.28 s | goes on |
+| $65 | Nigel dies | 1.07 s | goes on |
+| $67 | Enemy hit 1 | 0.74 s | goes on |
+| $70 | Enemy hit 2 | 1.47 s | goes on |
+| $66 | Enemy dies 1 | 0.50 s | goes on |
+| $6F | Enemy dies 2 | 0.70 s | goes on |
+| $57 | Enemy noise | 0.29 s | goes on |
+| $71 | Fireball 1 | 1.08 s | goes on |
+| $72 | Fireball 2 | 1.43 s | goes on |
+| $6D | Explosion | 1.52 s | goes on |
+| $5C | Ghost drains life | 0.40 s | goes on |
+| $7A | Poison | 1.61 s | goes on |
+| $69 | Life restored 1 | 0.70 s | goes on |
+| $5A | Life restored 2 | 0.91 s | goes on |
+| $6A | Gold picked up | 0.79 s | goes on |
+| $55 | Door | 0.51 s | goes on |
+| $58 | Door locked | 0.18 s | goes on |
+| $75 | Latch | 0.31 s | goes on |
+| $6C | Switch | 0.61 s | goes on |
+| $74 | Switch (stays) | 0.71 s | goes on |
+| $59 | Rumble | 2.01 s | goes on |
+| $73 | Short rumble | 0.16 s | goes on |
+| $4D | Warp pad | 1.41 s | goes on |
+| $6B | Kazalt warp | 0.53 s | goes on |
+| $79 | Mir warp | 1.10 s | goes on |
+| $76 | Friday magic | 0.95 s | goes on |
+| $5B | Dog transformation | 0.39 s | goes on |
+| $68 | Menu opens | 0.84 s | goes on |
+| $42 | Cursor moves | 0.30 s | goes on |
+| $43 | Cursor confirms | 0.55 s | goes on |
+| $44 | Error buzz | 0.56 s | goes on |
+| $41 | Skeleton talks | 0.28 s | goes on |
+| $4C | Speech blip 1 | 0.13 s | goes on |
+| $4B | Speech blip 2 | 0.13 s | goes on |
+| $4A | Speech blip 3 | 0.13 s | goes on |
+| $49 | Speech blip 4 | 0.13 s | goes on |
+| $48 | Speech blip 5 | 0.13 s | goes on |
+| $47 | Speech blip 6 | 0.12 s | goes on |
+| $46 | Speech blip 7 | 0.12 s | goes on |
+| $45 | Speech blip 8 | 0.13 s | goes on |
+| $4E | Drum | 1.02 s | goes on |
+| $4F | Cymbal | 0.56 s | goes on |
+| $50 | Snare drum | 0.50 s | goes on |

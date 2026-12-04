@@ -147,10 +147,10 @@ void lk_musmod_preview(const char *path0, int vol) {   /* path NULL = stop (also
     printf("musicmod: preview %s (x%.2f)\n", path, lk_mm_pvg);
 }
 int lk_musmod_previewing(void) { return lk_mm_pvon || lk_mm_opv; }
-int lk_musmod_origpv(int num) {   /* the workshop: listen to the game's own piece num (1..$2F); stop with lk_musmod_preview(NULL, 0).  1 = it plays */
+int lk_musmod_origpv(int num) {   /* the workshop: listen to the game's own piece num (1..$2F, v11: effects $41..$7A of the Sound effects page); stop with lk_musmod_preview(NULL, 0).  1 = it plays */
     extern int lk_snd_origpv(int num);
     if (lk_mm_pvon) { lk_mm_src_close(&lk_mm_pv); lk_mm_pvon = 0; }
-    if (num < 1 || num > 0x2F || !lk_snd_origpv(num)) { printf("musicmod: original preview $%02X not possible\n", num); return 0; }
+    if (num < 1 || (num > 0x2F && (num < 0x41 || num > 0x7A)) || !lk_snd_origpv(num)) { printf("musicmod: original preview $%02X not possible\n", num); return 0; }
     lk_mm_opv = num; printf("musicmod: original preview $%02X\n", num); return 1;
 }
 static int lk_mm_pvnext(float *l, float *r) {

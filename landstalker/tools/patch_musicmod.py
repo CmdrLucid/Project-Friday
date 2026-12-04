@@ -20,11 +20,12 @@ instead of the song of the room before going on.  Test aid LANDSTALKER_ORIGPV_TE
 v6 (third review 2026-12-02): Windows: one path form ('/'), a volume change in the workshop no longer restarts the song and measures it again; removing a song while the loudness thread runs makes it look once more.
 v10 (2026-12-04, user: Original chosen in the workshop, the old song came back after a restart): every workshop change rewrites <exe dir>/lang/musicmod.dat
 at once (lk_mm_writedat; a start without tools/modlayer.py sync, e.g. the test recording script, read the old list).
+v11 (2026-12-04): the workshop preview also plays the driver's effects $41..$7A (Sound effects page of LK_MODWS v23).
 test aids LANDSTALKER_MUSICMOD_LOG=1 (what it does), LANDSTALKER_MUSICMOD_DAT=<file>.  No musicmod.dat = sample identical to before.
 Needs patch_sndsep.py, patch_sndclock.py, patch_sndnative.py, patch_wav.py before it.  Idempotent.  usage: patch_musicmod.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_MUSICMOD v10"
+VER = "LK_MUSICMOD v11"
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(root, "ext", "Genesis-Plus-GX", "core")
 
@@ -66,7 +67,7 @@ patch(os.path.join(root, "src", "platform_sdl.c"), plat)
 def bus(s):   # v8: the original-piece preview's save / restore (zram, the chips and the Z80 are visible here; lk_qst_* come from patch_savestate.py, linked)
     return s + r'''
 /* ---- %s (tools/patch_musicmod.py): listen to an ORIGINAL piece in the Mod Workshop, then the sound exactly as before ---- */
-int lk_snd_origpv(int num) {   /* num 1..$2F: save (once) + start that piece; 0 = put everything back.  1 = done */
+int lk_snd_origpv(int num) {   /* num 1..$2F (v11: or an effect $41..$7A): save (once) + start that piece; 0 = put everything back.  1 = done */
     extern int lk_qst_snd(uint8_t *b, int load), lk_qst_z80(uint8_t *b, int load), lk_nat_snap(uint8_t *b, int load); extern void lk_nat_ram_w(unsigned a, unsigned v);
     static uint8_t *buf; static int ns, nz, nn;
     if (num <= 0) {

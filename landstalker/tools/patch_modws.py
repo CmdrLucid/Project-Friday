@@ -13,6 +13,9 @@ confirm = A's button, the second action = the first free face button; rebinding 
 the footer shows the real caps, texts name them through [A] / [X] / [B].
 v19 (user 2026-12-02): every opening starts on the Music tab (the leftmost; was Texts).
 v22 (2026-12-03, GitHub #30 Paul's wish): Music page X on a piece set to Original (or on the drop-down's Original entry) plays the GAME'S OWN piece (musicmod.c lk_musmod_origpv, the sound state is saved and put back on X / another page / closing).
+v23 (2026-12-04, user: the Short pieces are really sound effects): a SOUND EFFECTS tab beside Music (tab id 4, bar order lk_ws_order): the short pieces that pause
+the music + the driver's effects $41..$7A with the measured original length as a guide for modders, X = listen (preview); own effects later. Fanfare 1 $04 /
+Poisoned $09 dropped (never played, only the debug sound menu).
 v18 (user 2026-12-02): Music page: the song is chosen from a DROP-DOWN (A / click on the field: Original + every song found; up / down, A take, X listen, B close; mouse click, wheel);
 Mods page: SWITCHES own music on / off (at once, lk_musmod_enable) and own texts + names on / off (every language with own texts is built again, one after the other)
 = <mods>/switches.json (tools/modlayer.py switches: langbuild / jplang / musicmod.py / modwsdata.py); the files stay.
@@ -41,12 +44,12 @@ Data: <exe dir>/lang/modws.dat (tools/modwsdata.py, written at every start by to
 Opened only by the test switch LANDSTALKER_WSTEST=1 + key F8 (not in the menu yet); B / Esc / F8 closes.
 The game music goes on while the page is open, as on the map (user 2026-12-02; patch_mapmusic.py lk_mapmus_pump, LANDSTALKER_MAPMUSIC=0 = silent).
 Font: lang/ws_galmuri11.dat (tools/wsfont.py) from <exe dir>/lang or <exe dir>/../lang, or LANDSTALKER_WSFONTDIR.
-Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..3, LANDSTALKER_WSSHOT_SEL row,
+Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row,
 LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: the game state is untouched (closed = bit exact by construction).
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v22"
+VER = "LK_MODWS v23"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -169,7 +172,7 @@ static void lk_ws_shot(long frame) {   /* test aid LANDSTALKER_WSSHOT (like LAND
     if (!on || !lk_shot_wanted(ml, frame)) return;
     int ow = 1280, oh = 800; { const char *z = getenv("LANDSTALKER_OSHOT_SIZE"); if (z) sscanf(z, "%dx%d", &ow, &oh); }
     lk_ws_loadf(&lk_ws_f[0], "ws_galmuri11.dat"); lk_ws_load_data();
-    { const char *e = getenv("LANDSTALKER_WSSHOT_TAB"); if (e && *e) lk_ws_tab = atoi(e) & 3; }   /* test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods) */
+    { const char *e = getenv("LANDSTALKER_WSSHOT_TAB"); if (e && *e) { lk_ws_tab = atoi(e); if (lk_ws_tab < 0 || lk_ws_tab > 4) lk_ws_tab = 0; } }   /* test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_FILTER"); if (e && *e) lk_ws_filter = atoi(e) & 3; }   /* test aid: filter of the Texts page (0 all, 1 changed, 2 not translated, 3 refused) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_LANG"); if (e && *e) for (int i = 0; i < lk_ws_nlang; i++) if (!strcmp(lk_ws_langs[i].code, e)) lk_ws_lang = i; }   /* test aid: language code of the Texts page */
     { const char *e = getenv("LANDSTALKER_WSSHOT_SEARCH"); if (e) snprintf(lk_ws_search, sizeof lk_ws_search, "%s", e); }   /* test aid: search text of the Texts page */

@@ -1789,5 +1789,695 @@
   "uk": "Не вдалося відкрити теку (шлях нижче).",
   "ko": "폴더를 열 수 없습니다 (아래 경로).",
   "ja": "フォルダをひらけませんでした（したのパス）。"
+ },
+ "Sound effects": {
+  "de": "Soundeffekte",
+  "fr": "Effets sonores",
+  "es": "Efectos de sonido",
+  "it": "Effetti sonori",
+  "ru": "Звуки",
+  "uk": "Звуки",
+  "ko": "효과음",
+  "ja": "こうかおん"
+ },
+ "EFFECT": {
+  "de": "EFFEKT",
+  "fr": "EFFET",
+  "es": "EFECTO",
+  "it": "EFFETTO",
+  "ru": "ЗВУК",
+  "uk": "ЗВУК",
+  "ko": "효과",
+  "ja": "おと"
+ },
+ "LENGTH": {
+  "de": "LÄNGE",
+  "fr": "DURÉE",
+  "es": "TIEMPO",
+  "it": "DURATA",
+  "ru": "ДЛИНА",
+  "uk": "ЧАС",
+  "ko": "길이",
+  "ja": "ながさ"
+ },
+ "MUSIC": {
+  "de": "MUSIK",
+  "fr": "MUSIQUE",
+  "es": "MÚSICA",
+  "it": "MUSICA",
+  "ru": "МУЗЫКА",
+  "uk": "МУЗИКА",
+  "ko": "음악",
+  "ja": "おんがく"
+ },
+ "pauses": {
+  "de": "Pause",
+  "fr": "pause",
+  "es": "pausa",
+  "it": "pausa",
+  "ru": "пауза",
+  "uk": "пауза",
+  "ko": "멈춤",
+  "ja": "とまる"
+ },
+ "goes on": {
+  "de": "läuft weiter",
+  "fr": "continue",
+  "es": "sigue",
+  "it": "continua",
+  "ru": "играет",
+  "uk": "грає",
+  "ko": "계속",
+  "ja": "つづく"
+ },
+ "Length of the original": {
+  "de": "Länge des Originals",
+  "fr": "Durée de l'original",
+  "es": "Duración del original",
+  "it": "Durata dell'originale",
+  "ru": "Длина оригинала",
+  "uk": "Тривалість оригіналу",
+  "ko": "원본 길이",
+  "ja": "オリジナルのながさ"
+ },
+ "The music pauses for it. It repeats until the game stops it.": {
+  "de": "Die Musik pausiert dafür. Er wiederholt sich, bis das Spiel ihn stoppt.",
+  "fr": "La musique est mise en pause. Il se répète jusqu'à ce que le jeu l'arrête.",
+  "es": "La música se pausa. Se repite hasta que el juego lo detiene.",
+  "it": "La musica va in pausa. Si ripete finché il gioco non lo ferma.",
+  "ru": "Музыка на паузе. Звук повторяется, пока игра его не остановит.",
+  "uk": "Музика на паузі. Звук повторюється, поки гра його не зупинить.",
+  "ko": "음악이 멈춥니다. 게임이 멈출 때까지 반복됩니다.",
+  "ja": "おんがくはとまる。ゲームがとめるまでくりかえす。"
+ },
+ "The music pauses for it and comes back when the original ends. An own sound should be exactly this long: shorter = a short silence, longer = cut off.": {
+  "de": "Die Musik pausiert dafür und kehrt zurück, wenn das Original endet. Ein eigener Sound sollte genau so lang sein: kürzer = kurze Stille, länger = abgeschnitten.",
+  "fr": "La musique est mise en pause et revient à la fin de l'original. Un son perso doit avoir exactement cette durée : plus court = court silence, plus long = coupé.",
+  "es": "La música se pausa y vuelve cuando termina el original. Un sonido propio debe durar exactamente esto: más corto = breve silencio, más largo = cortado.",
+  "it": "La musica va in pausa e torna quando finisce l'originale. Un suono proprio deve durare esattamente così: più corto = breve silenzio, più lungo = tagliato.",
+  "ru": "Музыка ставится на паузу и возвращается, когда оригинал заканчивается. Свой звук должен быть ровно такой длины: короче = тишина, длиннее = обрежется.",
+  "uk": "Музика ставиться на паузу й повертається, коли оригінал закінчується. Власний звук має бути точно такої довжини: коротший = тиша, довший = обріжеться.",
+  "ko": "음악이 멈췄다가 원본이 끝나면 돌아옵니다. 직접 만든 소리는 정확히 이 길이여야 합니다: 짧으면 잠깐 무음, 길면 잘립니다.",
+  "ja": "おんがくはとまり、オリジナルがおわるともどる。じぶんのおとはこのながさにする: みじかいとすこしむおん、ながいときれる。"
+ },
+ "Plays over the music. An own sound should be about this long, so that it still fits what happens on screen (e.g. the jump).": {
+  "de": "Läuft über der Musik. Ein eigener Sound sollte etwa so lang sein, damit er zum Geschehen passt (z. B. beim Sprung).",
+  "fr": "Joue par-dessus la musique. Un son perso doit avoir à peu près cette durée pour rester synchro avec l'écran (ex. le saut).",
+  "es": "Suena sobre la música. Un sonido propio debe durar más o menos esto para encajar con lo que pasa en pantalla (p. ej. el salto).",
+  "it": "Suona sopra la musica. Un suono proprio dovrebbe durare circa così, per restare in sintonia con lo schermo (es. il salto).",
+  "ru": "Играет поверх музыки. Свой звук должен быть примерно такой длины, чтобы совпадать с происходящим на экране (например, прыжок).",
+  "uk": "Грає поверх музики. Власний звук має бути приблизно такої довжини, щоб збігатися з подіями на екрані (наприклад, стрибок).",
+  "ko": "음악 위에 재생됩니다. 화면의 동작(예: 점프)과 맞도록 직접 만든 소리도 이 정도 길이가 좋습니다.",
+  "ja": "おんがくにかさねてなる。がめんのうごき(れい: ジャンプ)にあうよう、じぶんのおともこのくらいのながさに。"
+ },
+ "Own sound effects come in a later version; this page shows the originals.": {
+  "de": "Eigene Soundeffekte kommen in einer späteren Version; diese Seite zeigt die Originale.",
+  "fr": "Les effets sonores perso arriveront dans une version ultérieure ; cette page montre les originaux.",
+  "es": "Los efectos de sonido propios llegarán en una versión posterior; esta página muestra los originales.",
+  "it": "Gli effetti sonori propri arriveranno in una versione futura; questa pagina mostra gli originali.",
+  "ru": "Свои звуки появятся в следующей версии; здесь показаны оригиналы.",
+  "uk": "Власні звуки з'являться в наступній версії; тут показано оригінали.",
+  "ko": "직접 만든 효과음은 이후 버전에서 지원됩니다. 이 페이지는 원본을 보여줍니다.",
+  "ja": "じぶんのこうかおんはつぎのバージョンで。このページはオリジナルをみせる。"
+ },
+ "Jump": {
+  "de": "Sprung",
+  "fr": "Saut",
+  "es": "Salto",
+  "it": "Salto",
+  "ru": "Прыжок",
+  "uk": "Стрибок",
+  "ko": "점프",
+  "ja": "ジャンプ"
+ },
+ "Landing": {
+  "de": "Landung",
+  "fr": "Atterrissage",
+  "es": "Aterrizaje",
+  "it": "Atterraggio",
+  "ru": "Приземление",
+  "uk": "Приземлення",
+  "ko": "착지",
+  "ja": "ちゃくち"
+ },
+ "Fall": {
+  "de": "Sturz",
+  "fr": "Chute",
+  "es": "Caída",
+  "it": "Caduta",
+  "ru": "Падение",
+  "uk": "Падіння",
+  "ko": "추락",
+  "ja": "らっか"
+ },
+ "Ladder climb": {
+  "de": "Leiter",
+  "fr": "Échelle",
+  "es": "Escalera",
+  "it": "Scala",
+  "ru": "Лестница",
+  "uk": "Драбина",
+  "ko": "사다리",
+  "ja": "はしご"
+ },
+ "Sword swing": {
+  "de": "Schwerthieb",
+  "fr": "Coup d'épée",
+  "es": "Espadazo",
+  "it": "Fendente",
+  "ru": "Взмах меча",
+  "uk": "Помах меча",
+  "ko": "검 휘두르기",
+  "ja": "けんをふる"
+ },
+ "Sword hit": {
+  "de": "Schwerttreffer",
+  "fr": "Épée touche",
+  "es": "Espada acierta",
+  "it": "Colpo di spada",
+  "ru": "Удар мечом",
+  "uk": "Удар мечем",
+  "ko": "검 명중",
+  "ja": "けんがあたる"
+ },
+ "Slash 1": {
+  "de": "Hieb 1",
+  "fr": "Taillade 1",
+  "es": "Tajo 1",
+  "it": "Taglio 1",
+  "ru": "Удар 1",
+  "uk": "Удар 1",
+  "ko": "베기 1",
+  "ja": "きる 1"
+ },
+ "Slash 2": {
+  "de": "Hieb 2",
+  "fr": "Taillade 2",
+  "es": "Tajo 2",
+  "it": "Taglio 2",
+  "ru": "Удар 2",
+  "uk": "Удар 2",
+  "ko": "베기 2",
+  "ja": "きる 2"
+ },
+ "Throw": {
+  "de": "Wurf",
+  "fr": "Lancer",
+  "es": "Lanzar",
+  "it": "Lancio",
+  "ru": "Бросок",
+  "uk": "Кидок",
+  "ko": "던지기",
+  "ja": "なげる"
+ },
+ "Throw 2": {
+  "de": "Wurf 2",
+  "fr": "Lancer 2",
+  "es": "Lanzar 2",
+  "it": "Lancio 2",
+  "ru": "Бросок 2",
+  "uk": "Кидок 2",
+  "ko": "던지기 2",
+  "ja": "なげる 2"
+ },
+ "Put down 1": {
+  "de": "Abstellen 1",
+  "fr": "Poser 1",
+  "es": "Soltar 1",
+  "it": "Posa 1",
+  "ru": "Поставить 1",
+  "uk": "Поставити 1",
+  "ko": "내려놓기 1",
+  "ja": "おろす 1"
+ },
+ "Put down 2": {
+  "de": "Abstellen 2",
+  "fr": "Poser 2",
+  "es": "Soltar 2",
+  "it": "Posa 2",
+  "ru": "Поставить 2",
+  "uk": "Поставити 2",
+  "ko": "내려놓기 2",
+  "ja": "おろす 2"
+ },
+ "Rebound": {
+  "de": "Abprall",
+  "fr": "Rebond",
+  "es": "Rebote",
+  "it": "Rimbalzo",
+  "ru": "Отскок",
+  "uk": "Відскок",
+  "ko": "튕김",
+  "ja": "はねかえる"
+ },
+ "Thud": {
+  "de": "Plumps",
+  "fr": "Bruit sourd",
+  "es": "Golpe seco",
+  "it": "Tonfo",
+  "ru": "Глухой удар",
+  "uk": "Глухий удар",
+  "ko": "쿵",
+  "ja": "ドスン"
+ },
+ "Nigel hurt 1": {
+  "de": "Nigel getroffen 1",
+  "fr": "Nigel blessé 1",
+  "es": "Nigel herido 1",
+  "it": "Nigel ferito 1",
+  "ru": "Найджел ранен 1",
+  "uk": "Найджел поранений 1",
+  "ko": "나이젤 피격 1",
+  "ja": "ナイジェルきず 1"
+ },
+ "Nigel hurt 2": {
+  "de": "Nigel getroffen 2",
+  "fr": "Nigel blessé 2",
+  "es": "Nigel herido 2",
+  "it": "Nigel ferito 2",
+  "ru": "Найджел ранен 2",
+  "uk": "Найджел поранений 2",
+  "ko": "나이젤 피격 2",
+  "ja": "ナイジェルきず 2"
+ },
+ "Nigel dies": {
+  "de": "Nigel stirbt",
+  "fr": "Nigel meurt",
+  "es": "Nigel muere",
+  "it": "Nigel muore",
+  "ru": "Найджел гибнет",
+  "uk": "Найджел гине",
+  "ko": "나이젤 사망",
+  "ja": "ナイジェルしぼう"
+ },
+ "Enemy hit 1": {
+  "de": "Gegner getroffen 1",
+  "fr": "Ennemi touché 1",
+  "es": "Enemigo herido 1",
+  "it": "Nemico colpito 1",
+  "ru": "Враг ранен 1",
+  "uk": "Ворог поранений 1",
+  "ko": "적 피격 1",
+  "ja": "てきにヒット 1"
+ },
+ "Enemy hit 2": {
+  "de": "Gegner getroffen 2",
+  "fr": "Ennemi touché 2",
+  "es": "Enemigo herido 2",
+  "it": "Nemico colpito 2",
+  "ru": "Враг ранен 2",
+  "uk": "Ворог поранений 2",
+  "ko": "적 피격 2",
+  "ja": "てきにヒット 2"
+ },
+ "Enemy dies 1": {
+  "de": "Gegner stirbt 1",
+  "fr": "Ennemi meurt 1",
+  "es": "Enemigo muere 1",
+  "it": "Nemico muore 1",
+  "ru": "Враг гибнет 1",
+  "uk": "Ворог гине 1",
+  "ko": "적 사망 1",
+  "ja": "てきしぼう 1"
+ },
+ "Enemy dies 2": {
+  "de": "Gegner stirbt 2",
+  "fr": "Ennemi meurt 2",
+  "es": "Enemigo muere 2",
+  "it": "Nemico muore 2",
+  "ru": "Враг гибнет 2",
+  "uk": "Ворог гине 2",
+  "ko": "적 사망 2",
+  "ja": "てきしぼう 2"
+ },
+ "Enemy noise": {
+  "de": "Gegnergeräusch",
+  "fr": "Bruit d'ennemi",
+  "es": "Ruido enemigo",
+  "it": "Verso nemico",
+  "ru": "Шум врага",
+  "uk": "Шум ворога",
+  "ko": "적 소리",
+  "ja": "てきのおと"
+ },
+ "Fireball 1": {
+  "de": "Feuerball 1",
+  "fr": "Boule de feu 1",
+  "es": "Bola de fuego 1",
+  "it": "Palla di fuoco 1",
+  "ru": "Огненный шар 1",
+  "uk": "Вогняна куля 1",
+  "ko": "불덩이 1",
+  "ja": "ひのたま 1"
+ },
+ "Fireball 2": {
+  "de": "Feuerball 2",
+  "fr": "Boule de feu 2",
+  "es": "Bola de fuego 2",
+  "it": "Palla di fuoco 2",
+  "ru": "Огненный шар 2",
+  "uk": "Вогняна куля 2",
+  "ko": "불덩이 2",
+  "ja": "ひのたま 2"
+ },
+ "Explosion": {
+  "de": "Explosion",
+  "fr": "Explosion",
+  "es": "Explosión",
+  "it": "Esplosione",
+  "ru": "Взрыв",
+  "uk": "Вибух",
+  "ko": "폭발",
+  "ja": "ばくはつ"
+ },
+ "Ghost drains life": {
+  "de": "Geist saugt Leben",
+  "fr": "Fantôme draine la vie",
+  "es": "Fantasma drena vida",
+  "it": "Fantasma drena vita",
+  "ru": "Призрак пьёт жизнь",
+  "uk": "Привид п'є життя",
+  "ko": "유령이 생명 흡수",
+  "ja": "ゆうれいがHPをすう"
+ },
+ "Poison": {
+  "de": "Gift",
+  "fr": "Poison",
+  "es": "Veneno",
+  "it": "Veleno",
+  "ru": "Яд",
+  "uk": "Отрута",
+  "ko": "독",
+  "ja": "どく"
+ },
+ "Life restored 1": {
+  "de": "Leben aufgefüllt 1",
+  "fr": "Vie restaurée 1",
+  "es": "Vida restaurada 1",
+  "it": "Vita ripristinata 1",
+  "ru": "Жизнь восстановлена 1",
+  "uk": "Життя відновлено 1",
+  "ko": "체력 회복 1",
+  "ja": "かいふく 1"
+ },
+ "Life restored 2": {
+  "de": "Leben aufgefüllt 2",
+  "fr": "Vie restaurée 2",
+  "es": "Vida restaurada 2",
+  "it": "Vita ripristinata 2",
+  "ru": "Жизнь восстановлена 2",
+  "uk": "Життя відновлено 2",
+  "ko": "체력 회복 2",
+  "ja": "かいふく 2"
+ },
+ "Gold picked up": {
+  "de": "Gold aufgesammelt",
+  "fr": "Or ramassé",
+  "es": "Oro recogido",
+  "it": "Oro raccolto",
+  "ru": "Золото подобрано",
+  "uk": "Золото підібрано",
+  "ko": "골드 획득",
+  "ja": "ゴールドをひろう"
+ },
+ "Door": {
+  "de": "Tür",
+  "fr": "Porte",
+  "es": "Puerta",
+  "it": "Porta",
+  "ru": "Дверь",
+  "uk": "Двері",
+  "ko": "문",
+  "ja": "とびら"
+ },
+ "Door locked": {
+  "de": "Tür verschlossen",
+  "fr": "Porte verrouillée",
+  "es": "Puerta cerrada",
+  "it": "Porta chiusa",
+  "ru": "Дверь заперта",
+  "uk": "Двері замкнені",
+  "ko": "문 잠김",
+  "ja": "とびらがあかない"
+ },
+ "Latch": {
+  "de": "Riegel",
+  "fr": "Loquet",
+  "es": "Pestillo",
+  "it": "Chiavistello",
+  "ru": "Засов",
+  "uk": "Засув",
+  "ko": "빗장",
+  "ja": "かんぬき"
+ },
+ "Switch": {
+  "de": "Schalter",
+  "fr": "Interrupteur",
+  "es": "Interruptor",
+  "it": "Interruttore",
+  "ru": "Рычаг",
+  "uk": "Важіль",
+  "ko": "스위치",
+  "ja": "スイッチ"
+ },
+ "Switch (stays)": {
+  "de": "Schalter (bleibt)",
+  "fr": "Interrupteur (reste)",
+  "es": "Interruptor (queda)",
+  "it": "Interruttore (resta)",
+  "ru": "Рычаг (держится)",
+  "uk": "Важіль (тримається)",
+  "ko": "스위치 (유지)",
+  "ja": "スイッチ(のこる)"
+ },
+ "Rumble": {
+  "de": "Beben",
+  "fr": "Grondement",
+  "es": "Temblor",
+  "it": "Rombo",
+  "ru": "Грохот",
+  "uk": "Гуркіт",
+  "ko": "진동",
+  "ja": "じひびき"
+ },
+ "Short rumble": {
+  "de": "Kurzes Beben",
+  "fr": "Court grondement",
+  "es": "Temblor corto",
+  "it": "Rombo breve",
+  "ru": "Короткий грохот",
+  "uk": "Короткий гуркіт",
+  "ko": "짧은 진동",
+  "ja": "みじかいじひびき"
+ },
+ "Warp pad": {
+  "de": "Warp-Feld",
+  "fr": "Plaque de téléport",
+  "es": "Pad de teletransporte",
+  "it": "Pedana di teletrasporto",
+  "ru": "Телепорт",
+  "uk": "Телепорт",
+  "ko": "워프 패드",
+  "ja": "ワープパッド"
+ },
+ "Kazalt warp": {
+  "de": "Kazalt-Warp",
+  "fr": "Warp Kazalt",
+  "es": "Warp a Kazalt",
+  "it": "Warp Kazalt",
+  "ru": "Варп Казальт",
+  "uk": "Варп Казальт",
+  "ko": "카잘트 워프",
+  "ja": "カザルトワープ"
+ },
+ "Mir warp": {
+  "de": "Mir-Warp",
+  "fr": "Warp Mir",
+  "es": "Warp a Mir",
+  "it": "Warp Mir",
+  "ru": "Варп Мир",
+  "uk": "Варп Мір",
+  "ko": "미르 워프",
+  "ja": "ミルワープ"
+ },
+ "Friday magic": {
+  "de": "Friday-Magie",
+  "fr": "Magie de Friday",
+  "es": "Magia de Friday",
+  "it": "Magia di Friday",
+  "ru": "Магия Фрайди",
+  "uk": "Магія Фрайді",
+  "ko": "프라이데이 마법",
+  "ja": "フライデーのまほう"
+ },
+ "Dog transformation": {
+  "de": "Hundeverwandlung",
+  "fr": "Transformation en chien",
+  "es": "Transformación en perro",
+  "it": "Trasformazione in cane",
+  "ru": "Превращение в пса",
+  "uk": "Перетворення на пса",
+  "ko": "강아지 변신",
+  "ja": "いぬにへんしん"
+ },
+ "Menu opens": {
+  "de": "Menü öffnet",
+  "fr": "Menu s'ouvre",
+  "es": "Menú se abre",
+  "it": "Menu si apre",
+  "ru": "Меню открыто",
+  "uk": "Меню відкрито",
+  "ko": "메뉴 열림",
+  "ja": "メニューがひらく"
+ },
+ "Cursor moves": {
+  "de": "Cursor bewegt",
+  "fr": "Curseur bouge",
+  "es": "Cursor se mueve",
+  "it": "Cursore si muove",
+  "ru": "Курсор движется",
+  "uk": "Курсор рухається",
+  "ko": "커서 이동",
+  "ja": "カーソルいどう"
+ },
+ "Cursor confirms": {
+  "de": "Cursor bestätigt",
+  "fr": "Curseur valide",
+  "es": "Cursor confirma",
+  "it": "Cursore conferma",
+  "ru": "Курсор выбор",
+  "uk": "Курсор вибір",
+  "ko": "커서 확인",
+  "ja": "カーソルけってい"
+ },
+ "Error buzz": {
+  "de": "Fehlerton",
+  "fr": "Bip d'erreur",
+  "es": "Zumbido de error",
+  "it": "Segnale d'errore",
+  "ru": "Сигнал ошибки",
+  "uk": "Сигнал помилки",
+  "ko": "오류음",
+  "ja": "エラーおん"
+ },
+ "Skeleton talks": {
+  "de": "Skelett spricht",
+  "fr": "Squelette parle",
+  "es": "Esqueleto habla",
+  "it": "Scheletro parla",
+  "ru": "Скелет говорит",
+  "uk": "Скелет говорить",
+  "ko": "해골 말함",
+  "ja": "ガイコツのこえ"
+ },
+ "Speech blip 1": {
+  "de": "Sprechton 1",
+  "fr": "Bip de voix 1",
+  "es": "Pitido de voz 1",
+  "it": "Bip vocale 1",
+  "ru": "Звук речи 1",
+  "uk": "Звук мови 1",
+  "ko": "말소리 1",
+  "ja": "こえ 1"
+ },
+ "Speech blip 2": {
+  "de": "Sprechton 2",
+  "fr": "Bip de voix 2",
+  "es": "Pitido de voz 2",
+  "it": "Bip vocale 2",
+  "ru": "Звук речи 2",
+  "uk": "Звук мови 2",
+  "ko": "말소리 2",
+  "ja": "こえ 2"
+ },
+ "Speech blip 3": {
+  "de": "Sprechton 3",
+  "fr": "Bip de voix 3",
+  "es": "Pitido de voz 3",
+  "it": "Bip vocale 3",
+  "ru": "Звук речи 3",
+  "uk": "Звук мови 3",
+  "ko": "말소리 3",
+  "ja": "こえ 3"
+ },
+ "Speech blip 4": {
+  "de": "Sprechton 4",
+  "fr": "Bip de voix 4",
+  "es": "Pitido de voz 4",
+  "it": "Bip vocale 4",
+  "ru": "Звук речи 4",
+  "uk": "Звук мови 4",
+  "ko": "말소리 4",
+  "ja": "こえ 4"
+ },
+ "Speech blip 5": {
+  "de": "Sprechton 5",
+  "fr": "Bip de voix 5",
+  "es": "Pitido de voz 5",
+  "it": "Bip vocale 5",
+  "ru": "Звук речи 5",
+  "uk": "Звук мови 5",
+  "ko": "말소리 5",
+  "ja": "こえ 5"
+ },
+ "Speech blip 6": {
+  "de": "Sprechton 6",
+  "fr": "Bip de voix 6",
+  "es": "Pitido de voz 6",
+  "it": "Bip vocale 6",
+  "ru": "Звук речи 6",
+  "uk": "Звук мови 6",
+  "ko": "말소리 6",
+  "ja": "こえ 6"
+ },
+ "Speech blip 7": {
+  "de": "Sprechton 7",
+  "fr": "Bip de voix 7",
+  "es": "Pitido de voz 7",
+  "it": "Bip vocale 7",
+  "ru": "Звук речи 7",
+  "uk": "Звук мови 7",
+  "ko": "말소리 7",
+  "ja": "こえ 7"
+ },
+ "Speech blip 8": {
+  "de": "Sprechton 8",
+  "fr": "Bip de voix 8",
+  "es": "Pitido de voz 8",
+  "it": "Bip vocale 8",
+  "ru": "Звук речи 8",
+  "uk": "Звук мови 8",
+  "ko": "말소리 8",
+  "ja": "こえ 8"
+ },
+ "Drum": {
+  "de": "Trommel",
+  "fr": "Tambour",
+  "es": "Tambor",
+  "it": "Tamburo",
+  "ru": "Барабан",
+  "uk": "Барабан",
+  "ko": "북",
+  "ja": "たいこ"
+ },
+ "Cymbal": {
+  "de": "Becken",
+  "fr": "Cymbale",
+  "es": "Platillo",
+  "it": "Piatto",
+  "ru": "Тарелка",
+  "uk": "Тарілка",
+  "ko": "심벌즈",
+  "ja": "シンバル"
+ },
+ "Snare drum": {
+  "de": "Kleine Trommel",
+  "fr": "Caisse claire",
+  "es": "Caja",
+  "it": "Rullante",
+  "ru": "Малый барабан",
+  "uk": "Малий барабан",
+  "ko": "스네어 드럼",
+  "ja": "スネアドラム"
  }
 }

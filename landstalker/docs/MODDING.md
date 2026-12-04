@@ -32,7 +32,7 @@ Removing a mod file: langbuild writes `<out>/<code>.modded` when it builds a lan
 - The page holds the original English decoded from the user's OWN ROM (reference column): local only, never in git / packages.
 
 ## In-game Mod Workshop (2026-12-02, built; plan and history: MOD_WORKSHOP_PLAN.md)
-Options > Mods opens a page of the game itself (pages Music / Texts / Names / Mods; controller, keyboard, mouse). It replaces `Mod Workshop.html`, which stays for now; the files are the same (`mods/lang/<code>.json`).
+Options > Mods opens a page of the game itself (pages Music / Sound effects / Texts / Names / Mods; controller, keyboard, mouse). It replaces `Mod Workshop.html`, which stays for now; the files are the same (`mods/lang/<code>.json`).
 - Data: `build/lang/modws.dat` (`tools/modwsdata.py`), written at every start by `tools/modlayer.py sync`; local only (it holds text of the player's ROM), never in git or packages.
 - Page code: `tools/modws/modws.c`, put into the game by `tools/patch_modws.py` (LK_MODWS v11). Its own words (all languages): `tools/modws/ui.json`.
 - Helpers the game runs in the background: `tools/langbuild.py` / `tools/jplang.py` (Apply, ~2 s, active at once), `tools/modexport.py` (own texts -> zip in `<mods>/export`), `tools/modimport.py` (`<mods>/import`, asks before own texts are replaced). They start through `core/lk_spawn.c` (Linux posix_spawn, Windows CreateProcessW without a console window).

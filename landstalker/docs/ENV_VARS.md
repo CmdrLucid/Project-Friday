@@ -327,11 +327,11 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OFFMAP_ISL` (tools/patch_own.py) - small separate slivers (not checked yet). LANDSTALKER_OFFMAP_ISL=0: off, =2: every room (sweep) */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_OFFMAP_LOG` (tools/patch_own.py) - (a room load in progress: everything would be an island) [docs: INDEX]
 - `LANDSTALKER_OLDTIMING` (tools/patch_timing.py) - LANDSTALKER_OLDTIMING=1 restores the old behaviour (28 per access, no block costs) for A/B comparison. [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF, MUSIC_MOD_IDEAS]
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
-- `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..3, LANDSTALKER_WSSHOT_SEL row, [docs: INDEX, MAP]
+- `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_OWN_ACT_CRAM` (tools/patch_own.py) - static int lk_o_actcram; /* LANDSTALKER_OWN_ACT_CRAM=1: the fade level is read from the VDP's CRAM (old way) instead of the game's active palette copy $FF0ED0 */ [docs: INDEX]
 - `LANDSTALKER_OWN_ANIM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
@@ -502,7 +502,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_VDP_CHECKLOG` (tools/lkvdp.c) - * Check summary: stderr at exit, and one line appended to LANDSTALKER_VDP_CHECKLOG=<file> (name of the input script + counters). */ [docs: DEBUGGING, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_VFX` **(test aid)** (tools/patch_warp.py) - lk_vfx_cnt; /* LANDSTALKER_VFX_AT=frame LANDSTALKER_VFX="7,8": DoVisualEffect $00E110 with those numbers in a row (7 / 8 = Nole warp out / in, 9 / 10 = Kazalt cutscene warps, 4 / 5 / 6 = black / white / red flash), test aid for the own renderer */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_VFX_AT` **(test aid)** (tools/patch_warp.py) - static long lk_vfx_at = -1; static int lk_vfx_n[8], lk_vfx_cnt; /* LANDSTALKER_VFX_AT=frame LANDSTALKER_VFX="7,8": DoVisualEffect $00E110 with those numbers in a row (7 / 8 = Nole warp out / in, 9 / 10 = Kazalt cutscene warps, 4 / 5 / 6 = black / white / red flash), test aid for the own renderer */ [docs: DEBUGGING, INDEX]
-- `LANDSTALKER_VOL_MUSIC` (tools/patch_sndsep.py) - effects talk", percent / percent / 0|1), env LANDSTALKER_VOL_MUSIC / _SFX. [docs: FORMATS]
+- `LANDSTALKER_VOL_MUSIC` (tools/patch_sndsep.py) - effects talk", percent / percent / 0|1), env LANDSTALKER_VOL_MUSIC / _SFX. [docs: FORMATS, MUSIC_MOD_IDEAS]
 - `LANDSTALKER_VOL_SFX` (tools/patch_sndsep.py) - (no comment at the read) [docs: FORMATS]
 - `LANDSTALKER_WARP` **(test aid)** (tools/patch_warp.py) - Test aid: LANDSTALKER_WARP="610:12.08,20.04[,Z]" puts Nigel into a room at a spot, like the game's own cutscene warps do [docs: ACHIEVEMENTS_IDEAS, BOSS_RUSH_IDEAS, DEBUGGING, DEBUGGING_INDEX, FORMATS, HANDOFF]
 - `LANDSTALKER_WARP_AT` (tools/patch_warp.py) - default: keep the current Z). LANDSTALKER_WARP_AT=frame (default 880, after the load replay prefix of docs/replays/massan.txt): the warp is done the first time the game [docs: DEBUGGING, HANDOFF, INDEX]
@@ -542,7 +542,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSSHOT_LANG` **(test aid)** (tools/patch_modws.py) - test aid: language code of the Texts page
 - `LANDSTALKER_WSSHOT_SEARCH` **(test aid)** (tools/patch_modws.py) - test aid: search text of the Texts page
 - `LANDSTALKER_WSSHOT_SEL` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Texts page
-- `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods)
+- `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects)
 - `LANDSTALKER_WSSHOT_TYPE` **(test aid)** (tools/patch_modws.py) - test aid: type this as the own text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing)
 - `LANDSTALKER_WSTEST` (tools/patch_modws.py) - LK_MODWS: the Mod Workshop on F8 (test switch until it is in the options menu) [docs: HANDOFF, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_XBR` (tools/patch_gpu.py) - LANDSTALKER_XBR=0|1: xBR off / on (wins over the saved choice) [docs: HANDOFF]
