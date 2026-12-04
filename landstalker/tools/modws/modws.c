@@ -102,7 +102,7 @@ extern void lk_musmod_preview(const char *path, int vol); extern int lk_musmod_p
 static int lk_ws_tsel[5], lk_ws_ttop[5]; static int lk_ws_nsongs = -1;   /* (songs: -1 = look into the music folder again; every opening and every visit of the Music page) */
 static const int lk_ws_order[5] = { 0, 4, 1, 2, 3 };   /* the tab bar: Music, Sound effects, Texts, Names, Mods (user 2026-12-04: effects beside Music) */
 static int lk_ws_tabpos(int t) { for (int i = 0; i < 5; i++) if (lk_ws_order[i] == t) return i; return 0; }
-static int lk_ws_dd; static void lk_ws_set_tab(int t) { lk_ws_dd = 0; if (t != lk_ws_tab && lk_musmod_previewing()) lk_musmod_preview(NULL, 0); lk_ws_tsel[lk_ws_tab] = lk_ws_sel; lk_ws_ttop[lk_ws_tab] = lk_ws_top; lk_ws_tab = t >= 0 && t < 5 ? t : 0; if (lk_ws_tab == 0) lk_ws_nsongs = -1; lk_ws_sel = lk_ws_tsel[lk_ws_tab]; lk_ws_top = lk_ws_ttop[lk_ws_tab]; }
+static int lk_ws_dd; static void lk_ws_set_tab(int t) { lk_ws_dd = 0; if (t != lk_ws_tab && lk_musmod_previewing()) lk_musmod_preview(NULL, 0); lk_ws_tsel[lk_ws_tab] = lk_ws_sel; lk_ws_ttop[lk_ws_tab] = lk_ws_top; lk_ws_tab = t >= 0 && t < 5 ? t : 0; if (lk_ws_tab == 0 || lk_ws_tab == 4) lk_ws_nsongs = -1;   /* (the Sound effects page lists <mods>/sounds in the same table) */ lk_ws_sel = lk_ws_tsel[lk_ws_tab]; lk_ws_top = lk_ws_ttop[lk_ws_tab]; }
 static char lk_ws_search[128], lk_ws_vsearch[128] = "\x01"; static int lk_ws_searching;   /* the search text (case-insensitive for A..Z) and whether it is being typed */
 static void lk_ws_pick_lang(void) {
     if (lk_ws_lang >= 0 && lk_ws_lang < lk_ws_nlang) return;
@@ -737,13 +737,13 @@ static const lk_ws_piece_t lk_ws_pieces[] = {
     { 0x2D, 2, "Final cutscene" }, { 0x1B, 2, "Ending" } };   /* (the short pieces moved to the Sound effects page, 2026-12-04) */
 #define LK_WS_NP ((int)(sizeof lk_ws_pieces / sizeof *lk_ws_pieces))
 static int lk_ws_msel, lk_ws_mtop; static char lk_ws_songs[64][256];
-static void lk_ws_musicdir(char *b, size_t n) { snprintf(b, n, "%s/music", lk_ws_modsdir); }
+static void lk_ws_musicdir(char *b, size_t n) { snprintf(b, n, "%s/%s", lk_ws_modsdir, lk_ws_tab == 4 ? "sounds" : "music"); }   /* (the Sound effects page: <mods>/sounds) */
 static void lk_ws_scan_songs(void) {   /* the song files in <mods>/music: plain names, allowed types (.mp3 / .ogg), sorted */
     char d[1100]; lk_ws_musicdir(d, sizeof d); lk_ws_nsongs = 0;
     DIR *dp = opendir(d); struct dirent *e;
     while (dp && (e = readdir(dp)) != NULL && lk_ws_nsongs < 64) { const char *nm = e->d_name; size_t L = strlen(nm);
         if (nm[0] == '.' || L < 5 || L > 250 || strpbrk(nm, "/\\")) continue;
-        if (strcasecmp(nm + L - 4, ".mp3") && strcasecmp(nm + L - 4, ".ogg")) continue;
+        if (strcasecmp(nm + L - 4, ".mp3") && strcasecmp(nm + L - 4, ".ogg") && strcasecmp(nm + L - 4, ".wav")) continue;   /* (WAV since the own sound effects, 2026-12-04) */
         snprintf(lk_ws_songs[lk_ws_nsongs++], 256, "%s", nm); }
     if (dp) closedir(dp);
     for (int i = 1; i < lk_ws_nsongs; i++) for (int j = i; j > 0 && strcasecmp(lk_ws_songs[j - 1], lk_ws_songs[j]) > 0; j--) { char t[256]; memcpy(t, lk_ws_songs[j], 256); memcpy(lk_ws_songs[j], lk_ws_songs[j - 1], 256); memcpy(lk_ws_songs[j - 1], t, 256); }
@@ -906,14 +906,55 @@ static const lk_ws_sfx_t lk_ws_sfx[] = {
 #define LK_WS_NE ((int)(sizeof lk_ws_sfx / sizeof *lk_ws_sfx))
 static int lk_ws_esel, lk_ws_etop;
 static void lk_ws_sfx_len(char *t, size_t n, int cs) { if (cs < 0) snprintf(t, n, "%s", "\xE2\x88\x9E");   /* ∞ (every language; the panel says it repeats; the word did not fit the column) */ else snprintf(t, n, "%d.%02d\xC2\xA0s", cs / 100, cs % 100); }   /* (no-break space: the wrapped panel line kept "0.34" and "s" apart) */
-static void lk_ws_sfx_listen(void) {   /* X: the original effect (again = stop; the game's sound comes back as before) */
+extern int lk_sfxmod_count(void), lk_sfxmod_vol(int num), lk_sfxmod_save(const char *dir), lk_sfxmod_listen(int num, const char *path);
+extern const char *lk_sfxmod_file(int num); extern float lk_sfxmod_level(int num); extern void lk_sfxmod_set(int num, const char *path, int vol);
+static void lk_ws_sfx_listen(void) {   /* X: the own sound if one is set, else the original (again = stop a preview) */
     if (lk_musmod_previewing()) { lk_musmod_preview(NULL, 0); lk_ws_msg[0] = 0; return; }
-    lk_ws_music_origpv(lk_ws_sfx[lk_ws_esel].num);
+    const lk_ws_sfx_t *e = &lk_ws_sfx[lk_ws_esel]; const char *f = lk_sfxmod_file(e->num);
+    if (!f) { lk_ws_music_origpv(e->num); return; }
+    char d[1100], path[1400]; lk_ws_musicdir(d, sizeof d); snprintf(path, sizeof path, "%s/%s", d, f);
+    if (lk_sfxmod_listen(e->num, path)) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Listening ...")); lk_ws_msgcol = WS_GOLD; }
+    else { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr(lk_sfxmod_level(e->num) < 0 ? "This file cannot be played (WAV, OGG or MP3, mono or stereo)." : "The sound is still being loaded ...")); lk_ws_msgcol = WS_GOLD; }
+}
+static void lk_ws_sfx_change(int dfile, int dvol, int orig) {   /* dfile = 1 + the drop-down entry (1 = Original), dvol: volume step, orig: Y */
+    const lk_ws_sfx_t *e = &lk_ws_sfx[lk_ws_esel]; char d[1100], path[1400];
+    if (lk_sfxmod_count() < 0) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Own music is switched off (LANDSTALKER_MUSICMOD=0).")); lk_ws_msgcol = WS_GOLD; return; }
+    lk_ws_musicdir(d, sizeof d); if (lk_ws_nsongs < 0) lk_ws_scan_songs();
+    const char *cur = lk_sfxmod_file(e->num); int vol = lk_sfxmod_vol(e->num);
+    if (orig) { if (!cur) return; lk_sfxmod_set(e->num, NULL, 100); }
+    else if (dfile) {
+        const int k = dfile - 2;
+        if (k < 0 || k >= lk_ws_nsongs) { if (!cur) return; lk_sfxmod_set(e->num, NULL, 100); }
+        else { if (cur && !strcmp(cur, lk_ws_songs[k])) return; snprintf(path, sizeof path, "%s/%s", d, lk_ws_songs[k]); lk_sfxmod_set(e->num, path, cur ? vol : 100); }
+    }
+    else if (dvol) { if (!cur) return; vol += dvol; snprintf(path, sizeof path, "%s/%s", d, cur); lk_sfxmod_set(e->num, path, vol < 0 ? 0 : vol > 200 ? 200 : vol); }
+    if (lk_musmod_previewing()) lk_musmod_preview(NULL, 0);
+    lk_ws_mkdir(lk_ws_modsdir); lk_ws_mkdir(d);
+    const int ok = lk_sfxmod_save(d);
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr(ok ? "Saved. Active at once." : "Could not save!")); lk_ws_msgcol = ok ? WS_GREEN : WS_RED;
+}
+static void lk_ws_sfx_dd_open(void) {
+    if (lk_sfxmod_count() < 0) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("Own music is switched off (LANDSTALKER_MUSICMOD=0).")); lk_ws_msgcol = WS_GOLD; return; }
+    lk_ws_scan_songs();
+    if (!lk_ws_nsongs) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("No sounds found: put .wav, .ogg or .mp3 files into the sounds folder.")); lk_ws_msgcol = WS_GOLD; return; }
+    const char *cur = lk_sfxmod_file(lk_ws_sfx[lk_ws_esel].num); lk_ws_ddsel = 0; lk_ws_ddtop = 0;
+    for (int i = 0; cur && i < lk_ws_nsongs; i++) if (!strcmp(lk_ws_songs[i], cur)) lk_ws_ddsel = i + 1;
+    lk_ws_dd = 1; lk_ws_msg[0] = 0;
+}
+static void lk_ws_sfx_dd_take(void) { lk_ws_dd = 0; lk_ws_sfx_change(lk_ws_ddsel + 1, 0, 0); }
+static void lk_ws_sfx_dd_listen(void) {   /* X in the drop-down: the highlighted file (Original = the game's effect) */
+    if (lk_musmod_previewing()) { lk_musmod_preview(NULL, 0); return; }
+    const int num = lk_ws_sfx[lk_ws_esel].num;
+    if (lk_ws_ddsel == 0) { lk_ws_music_origpv(num); return; }
+    if (lk_ws_ddsel < 1 || lk_ws_ddsel > lk_ws_nsongs) return;
+    char d[1100], path[1400]; lk_ws_musicdir(d, sizeof d); snprintf(path, sizeof path, "%s/%s", d, lk_ws_songs[lk_ws_ddsel - 1]);
+    lk_musmod_preview(path, 100); snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Listening ... ([X] stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
 }
 static void lk_ws_page_sfx(void) {
     /* columns from the real text widths of the shown language (user 2026-12-04: nothing cut, the panel had room to spare): the list is exactly as wide as its
        longest name + length + music word, at most 72 % (the smallest window, 480 logical px); the panel gets the rest and wraps */
     const int LW = lk_ws_LW, LH = lk_ws_LH, y0 = 30, y1 = LH - 29;
+    if (lk_ws_nsongs < 0) lk_ws_scan_songs();
     int wn = 0, wl = ws_tw("15.24\xC2\xA0s"), wm = 0; const int ell = ws_tw("\xE2\x80\xA6");
     for (int i = 0; i < LK_WS_NE; i++) { const int w = ws_tw(lk_ws_tr(lk_ws_sfx[i].name)); if (w > wn) wn = w; }
     { int w = ws_tw(lk_ws_tr("EFFECT")); if (w > wn) wn = w; w = ws_tw(lk_ws_tr("LENGTH")); if (w > wl) wl = w; }
@@ -931,26 +972,60 @@ static void lk_ws_page_sfx(void) {
     for (int k = 0; k < rows && lk_ws_etop + k < LK_WS_NE; k++) {
         const int i = lk_ws_etop + k; const lk_ws_sfx_t *e = &lk_ws_sfx[i]; const int y = ly + k * 14;
         ws_hit(9, y, xl1 - 9, y + 13, WSH_ROW, i, NULL);
-        ws_text(cx1, y + 1, lk_ws_tr(e->name), WS_WHITE, cx2 - cx1 - 4);
+        ws_text(cx1, y + 1, lk_ws_tr(e->name), lk_sfxmod_file(e->num) ? WS_GREEN : WS_WHITE, cx2 - cx1 - 4);   /* green = an own sound */
         lk_ws_sfx_len(t, sizeof t, e->cs); ws_text(cx2, y + 1, t, WS_GREY, cx3 - cx2 - 4);
         ws_text(cx3, y + 1, lk_ws_tr(e->kind == 1 ? "pauses" : "goes on"), e->kind == 1 ? WS_GOLD : WS_DIMG, xl1 - 12 - cx3);
     }
     if (LK_WS_NE > rows) { int bh = (y1 - ly - 4) * rows / LK_WS_NE; if (bh < 6) bh = 6; int by = ly - 2 + (y1 - ly - 4 - bh) * lk_ws_etop / (LK_WS_NE - rows); ws_rect(xl1 - 6, ly - 2, 2, y1 - ly - 4, WS_DARK); ws_rect(xl1 - 6, by, 2, bh, WS_GREY); }
-    const int xr0 = xl1 + 6, xr1 = LW - 7, tw = xr1 - xr0 - 16; const lk_ws_sfx_t *e = &lk_ws_sfx[lk_ws_esel];
+    const int xr0 = xl1 + 6, xr1 = LW - 7, tw = xr1 - xr0 - 16; const lk_ws_sfx_t *e = &lk_ws_sfx[lk_ws_esel]; const char *f = lk_sfxmod_file(e->num);
     ws_box(xr0, y0, xr1, y1, WS_PUR); int y = y0 + 7;
 #define LK_WS_FIT(yy) ((y1 - 6 - (yy)) / 14 > 0 ? (y1 - 6 - (yy)) / 14 : 0)   /* lines that still fit in the panel */
     snprintf(t, sizeof t, "%s  ($%02X)", lk_ws_tr(e->name), e->num); y += 14 * ws_wrap(xr0 + 8, y, tw, 2, t, WS_GOLD) + 4;
-    { char l[40]; lk_ws_sfx_len(l, sizeof l, e->cs); snprintf(t, sizeof t, "%s: %s", lk_ws_tr("Length of the original"), l); y += 14 * ws_wrap(xr0 + 8, y, tw, 2, t, WS_WHITE) + 4; }   /* (wraps: a small window cut the number) */
-    const char *hint = e->cs < 0 ? "The music pauses for it. It repeats until the game stops it." :
-        e->kind == 1 ? "The music pauses for it and comes back when the original ends. An own sound should be exactly this long: shorter = a short silence, longer = cut off." :
-        "Plays over the music. An own sound should be about this long, so that it still fits what happens on screen (e.g. the jump).";
-    if (LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y), lk_ws_tr(hint), WS_GREY) + 6;
-    if (LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y), lk_ws_tr("Own sound effects come in a later version."), WS_DIMG) + 6;
-    if (lk_ws_msg[0] && LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y) < 3 ? LK_WS_FIT(y) : 3, lk_ws_msg, lk_ws_msgcol) + 4;
-    static const char *const keys[] = { "X", "Listen", "B", "Back", NULL };
-    lk_ws_footer(keys, lk_musmod_previewing() ? "Listening ..." : NULL);
-#undef LK_WS_FIT
+    { char l[40]; lk_ws_sfx_len(l, sizeof l, e->cs); snprintf(t, sizeof t, "%s: %s", lk_ws_tr("Length of the original"), l); y += 14 * ws_wrap(xr0 + 8, y, tw, 2, t, WS_WHITE) + 4; }
+    ws_text(xr0 + 8, y, lk_ws_tr("Sound"), WS_WHITE, 0); y += 14;
+    ws_rect(xr0 + 8, y, tw, 18, WS_GREY); ws_rect(xr0 + 9, y + 1, tw - 2, 16, WS_DARK); ws_hit(xr0 + 8, y, xr0 + 8 + tw, y + 18, WSH_EDIT, 0, NULL);
+    ws_text(xr0 + 12, y + 3, f ? f : lk_ws_tr("Original"), f ? WS_WHITE : WS_DIMG, tw - 16); ws_text(xr0 + 8 + tw - 9, y + 3, "v", lk_ws_dd ? WS_GOLD : WS_GREY, 0); const int ddy = y + 18; y += 24;
+    if (lk_ws_dd) {}   /* (the open drop-down covers the rest) */
+    else {
+        if (f) {
+            const int vol = lk_sfxmod_vol(e->num); const float lev = lk_sfxmod_level(e->num);
+            ws_text(xr0 + 8, y, lk_ws_tr("Volume"), WS_WHITE, 0); y += 14;
+            const int bw = tw - 40; ws_rect(xr0 + 8, y, bw, 8, WS_DARK); ws_rect(xr0 + 8, y, bw * vol / 200, 8, WS_GOLD); ws_rect(xr0 + 8 + bw / 2, y - 2, 1, 12, WS_WHITE); ws_hit(xr0 + 8, y - 3, xr0 + 8 + bw, y + 10, WSH_VOL, bw, NULL);
+            snprintf(t, sizeof t, "%d%%", vol); ws_text(xr0 + 12 + bw, y - 1, t, WS_WHITE, 0); y += 14;
+            if (lev < 0) snprintf(t, sizeof t, "%s", lk_ws_tr("This file cannot be played (WAV, OGG or MP3, mono or stereo)."));
+            else if (lev > 0) snprintf(t, sizeof t, "%s x%.2f", lk_ws_tr("Matched to the original:"), lev); else snprintf(t, sizeof t, "%s", lk_ws_tr("Loudness is being measured ..."));
+            if (LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y) < 3 ? LK_WS_FIT(y) : 3, t, lev < 0 ? WS_RED : WS_GREY) + 4;
+        }
+        if (lk_ws_msg[0] && LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y) < 3 ? LK_WS_FIT(y) : 3, lk_ws_msg, lk_ws_msgcol) + 4;
+        const char *hint = e->cs < 0 ? "The music pauses for it. It repeats until the game stops it." :
+            e->kind == 1 ? "The music pauses for it and comes back when the original ends. An own sound should be exactly this long: shorter = a short silence, longer = cut off." :
+            "Plays over the music. An own sound should be about this long, so that it still fits what happens on screen (e.g. the jump).";
+        if (LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y), lk_ws_tr(hint), WS_DIMG) + 6;
+        if (!lk_ws_sw_music && LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y), lk_ws_tr("Own music is switched off (page Mods)."), WS_GOLD) + 4;
+        if (LK_WS_FIT(y) >= 3) {   /* the sounds folder (SELECT / F4 / a click opens it) */
+            char d[1100]; lk_ws_musicdir_shown(d, sizeof d); const int yk = y1 - 6 - 14 * (LK_WS_FIT(y) >= 4 ? 4 : 3);
+            const int xk = ws_key(xr0 + 8, yk, "SELECT"); ws_text(xk + 5, yk, lk_ws_tr("Open folder"), WS_WHITE, xr0 + 8 + tw - xk - 5);
+            ws_wrap(xr0 + 8, yk + 16, tw, LK_WS_FIT(y) >= 4 ? 3 : 2, d, WS_DIMG);
+            ws_hit(xr0 + 8, yk - 4, xr0 + 8 + tw, y1 - 4, WSH_KEY, 0, "SELECT"); }
+    }
+    if (lk_ws_dd) {   /* the drop-down: Original + every file of the sounds folder */
+        const int n = lk_ws_nsongs + 1, x0 = xr0 + 8, w = tw; int vis = (y1 - 6 - ddy - 4) / 14; if (vis > n) vis = n; if (vis < 1) vis = 1;
+        if (lk_ws_ddsel < lk_ws_ddtop) lk_ws_ddtop = lk_ws_ddsel; if (lk_ws_ddsel >= lk_ws_ddtop + vis) lk_ws_ddtop = lk_ws_ddsel - vis + 1; if (lk_ws_ddtop > n - vis) lk_ws_ddtop = n - vis; if (lk_ws_ddtop < 0) lk_ws_ddtop = 0;
+        const int h = vis * 14 + 4; ws_rect(x0, ddy, w, h, WS_GOLD); ws_rect(x0 + 1, ddy + 1, w - 2, h - 2, WS_DARK);
+        ws_hit(x0, ddy, x0 + w, ddy + h, WSH_DDBOX, 0, NULL);
+        for (int r = 0; r < vis; r++) { const int k = lk_ws_ddtop + r, yy = ddy + 2 + r * 14; const char *nm = k == 0 ? lk_ws_tr("Original") : lk_ws_songs[k - 1];
+            if (k == lk_ws_ddsel) ws_rect(x0 + 2, yy, w - 4, 14, WS_HI);
+            ws_text(x0 + 6, yy + 2, nm, (k == 0 ? !f : f && !strcmp(f, nm)) ? WS_GOLD : k == 0 ? WS_DIMG : WS_WHITE, w - 18);
+            ws_hit(x0 + 2, yy, x0 + w - 2, yy + 13, WSH_DD, k, NULL); }
+        if (lk_ws_ddtop > 0) ws_text(x0 + w - 10, ddy + 3, "^", WS_DIMG, 0);
+        if (lk_ws_ddtop + vis < n) ws_text(x0 + w - 10, ddy + h - 15, "v", WS_DIMG, 0);
+        static const char *const dkeys[] = { "A", "Take", "X", "Listen", "B", "Close", NULL };
+        lk_ws_footer(dkeys, lk_musmod_previewing() ? "Listening ..." : NULL); return;
+    }
+    static const char *const keys[] = { "A", "Sound", "X", "Listen", "Y", "Original", "<>", "Volume", "B", "Back", NULL };
+    lk_ws_footer(keys, lk_musmod_previewing() ? "Listening ..." : "Active at once");
 }
+#undef LK_WS_FIT
 
 /* ---------- the Mods page: the own files and the export ---------- */
 static int lk_ws_mfocus, lk_ws_swsel;   /* Mods page: 0 = the switches (lk_ws_swsel 0 music, 1 texts), 1 = the import list */
@@ -1056,10 +1131,10 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     if (lk_ws_apply_poll()) rd = 1;   /* a background job (Apply / Export) finished */
     if (lk_ws_searching) { if (WSB(B)) { lk_ws_search[0] = 0; lk_ws_search_on(0); return 1; } if (WSB(A)) { lk_ws_search_on(0); return 1; } return 0; }   /* searching: A = done, B = search off */
     if (lk_ws_editing) { if (WSB(B)) { lk_ws_edit_end(0); return 1; } if (WSB(A)) { lk_ws_edit_end(1); return 1; } return 0; }   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
-    if (lk_ws_tab == 0 && lk_ws_dd) {   /* the song drop-down: A take, B close, X listen, up / down (held: repeats) */
-        if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { lk_ws_dd_take(); return 1; }
+    if ((lk_ws_tab == 0 || lk_ws_tab == 4) && lk_ws_dd) {   /* the song / sound drop-down: A take, B close, X listen, up / down (held: repeats) */
+        if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { if (lk_ws_tab == 4) lk_ws_sfx_dd_take(); else lk_ws_dd_take(); return 1; }
         if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE) { lk_ws_dd = 0; return 1; }
-        if (WSB(X) || kdown == SDL_SCANCODE_SPACE) { lk_ws_dd_listen(); return 1; }
+        if (WSB(X) || kdown == SDL_SCANCODE_SPACE) { if (lk_ws_tab == 4) lk_ws_sfx_dd_listen(); else lk_ws_dd_listen(); return 1; }
         static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);
         const int dir = ((cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP]) ? -1 : ((cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN]) ? 1 : 0;
         if (!dir) held = 0;
@@ -1080,12 +1155,19 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
         if (WSB(DPAD_UP) || kdown == SDL_SCANCODE_UP) { if (lk_ws_mfocus == 1 && lk_ws_isel > 0) lk_ws_isel--; else if (lk_ws_mfocus == 1) { lk_ws_mfocus = 0; lk_ws_swsel = 1; } else if (lk_ws_swsel > 0) lk_ws_swsel--; return 1; }   /* the switches, then the import files: one list */
         if (WSB(DPAD_DOWN) || kdown == SDL_SCANCODE_DOWN) { if (lk_ws_mfocus == 0 && lk_ws_swsel < 1) lk_ws_swsel++; else if (lk_ws_mfocus == 0) { if (lk_ws_nimp > 0) { lk_ws_mfocus = 1; lk_ws_isel = 0; } } else if (lk_ws_isel + 1 < lk_ws_nimp) lk_ws_isel++; return 1; }
     }
-    if (lk_ws_tab == 4) {   /* Sound effects page: X listen, up / down (held: repeats) */
+    if (lk_ws_tab == 4) {   /* Sound effects page: A sound, X listen, Y original, left / right volume, SELECT / F4 folder, up / down (held: repeats) */
+        if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { lk_ws_sfx_dd_open(); return 1; }
+        if (WSB(Y) || kdown == SDL_SCANCODE_DELETE) { lk_ws_sfx_change(0, 0, 1); return 1; }
         if (WSB(X) || kdown == SDL_SCANCODE_SPACE) { lk_ws_sfx_listen(); return 1; }
+        if (WSB(BACK) || kdown == SDL_SCANCODE_F4) { lk_ws_open_musicdir(); return 1; }
+        { static float lastlev = -2; const float lv = lk_sfxmod_level(lk_ws_sfx[lk_ws_esel].num); if (lv != lastlev) { lastlev = lv; rd = 1; } }   /* the file was decoded: shown at once */
         static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);
         const int dir = ((cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP]) ? -1 : ((cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN]) ? 1 : 0;
-        if (!dir) held = 0;
-        else if (!held || SDL_GetTicks() - trep > (Uint32)(held == 1 ? 300 : 80)) { held = held ? 2 : 1; trep = SDL_GetTicks(); const int s2 = lk_ws_esel + dir; if (s2 >= 0 && s2 < LK_WS_NE) { lk_ws_esel = s2; lk_ws_msg[0] = 0; rd = 1; } }
+        const int dv = ((cur >> SDL_CONTROLLER_BUTTON_DPAD_LEFT & 1) || ks[SDL_SCANCODE_LEFT]) ? -10 : ((cur >> SDL_CONTROLLER_BUTTON_DPAD_RIGHT & 1) || ks[SDL_SCANCODE_RIGHT]) ? 10 : 0;
+        if (!dir && !dv) held = 0;
+        else if (!held || SDL_GetTicks() - trep > (Uint32)(held == 1 ? 300 : 80)) { held = held ? 2 : 1; trep = SDL_GetTicks();
+            if (dir) { const int s2 = lk_ws_esel + dir; if (s2 >= 0 && s2 < LK_WS_NE) { lk_ws_esel = s2; lk_ws_msg[0] = 0; rd = 1; } }
+            else { lk_ws_sfx_change(0, dv, 0); rd = 1; } }
     }
     if (lk_ws_tab == 0) {   /* Music page */
         { static float lastlev = -1; const float lv = lk_musmod_level(lk_ws_pieces[lk_ws_msel].num); if (lv != lastlev) { lastlev = lv; rd = 1; } }   /* the loudness measurement finished: shown at once (it said 'being measured' until a key) */
@@ -1141,7 +1223,8 @@ static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the foote
     if (lk_ws_tab == 3) {
         if (lk_ws_ask) { if (!strcmp(k, "A")) lk_ws_import_answer(1); else if (!strcmp(k, "X")) lk_ws_import_answer(0); else if (!strcmp(k, "B")) lk_ws_import_answer(-1); else return 0; return 1; }
         if (!strcmp(k, "A")) { if (lk_ws_mfocus == 0) lk_ws_switch(lk_ws_swsel); else lk_ws_import_sel(); } else if (!strcmp(k, "X")) lk_ws_export_start(0); else return 0; return 1; }
-    if (lk_ws_tab == 4) { if (!strcmp(k, "X")) lk_ws_sfx_listen(); else return 0; return 1; }
+    if (lk_ws_tab == 4 && lk_ws_dd) { if (!strcmp(k, "A")) lk_ws_sfx_dd_take(); else if (!strcmp(k, "B")) lk_ws_dd = 0; else if (!strcmp(k, "X")) lk_ws_sfx_dd_listen(); else return 0; return 1; }
+    if (lk_ws_tab == 4) { if (!strcmp(k, "A")) lk_ws_sfx_dd_open(); else if (!strcmp(k, "Y")) lk_ws_sfx_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_sfx_change(0, 10, 0); else if (!strcmp(k, "X")) lk_ws_sfx_listen(); else if (!strcmp(k, "SELECT")) lk_ws_open_musicdir(); else return 0; return 1; }
     if (lk_ws_tab == 0) { if (!strcmp(k, "A")) lk_ws_dd_open(); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else if (!strcmp(k, "X")) lk_ws_music_preview(); else if (!strcmp(k, "SELECT")) lk_ws_open_musicdir(); else return 0; return 1; }
     if (!LK_WS_LIST()) return 0;
     if (!strcmp(k, "A")) { lk_ws_edit_begin(); return 1; }
@@ -1163,7 +1246,7 @@ static int lk_ws_mouse(const SDL_Event *ev) {   /* motion / click / double click
     if (ev->type == SDL_MOUSEWHEEL) {
         if (lk_ws_tab == 3) { if (lk_ws_ask || lk_ws_nimp <= 0) return 0; const float wy1 = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; int d = wy1 > 0 ? -1 : wy1 < 0 ? 1 : 0; if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) d = -d;
             lk_ws_isel += d; lk_ws_mfocus = 1; if (lk_ws_isel < 0) lk_ws_isel = 0; if (lk_ws_isel >= lk_ws_nimp) lk_ws_isel = lk_ws_nimp - 1; return 1; }   /* Mods page: the import list */
-        if (lk_ws_tab == 0 && lk_ws_dd) { const float wy2 = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; int d = wy2 > 0 ? -1 : wy2 < 0 ? 1 : 0; if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) d = -d;
+        if ((lk_ws_tab == 0 || lk_ws_tab == 4) && lk_ws_dd) { const float wy2 = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; int d = wy2 > 0 ? -1 : wy2 < 0 ? 1 : 0; if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) d = -d;
             lk_ws_ddsel += d; if (lk_ws_ddsel < 0) lk_ws_ddsel = 0; if (lk_ws_ddsel > lk_ws_nsongs) lk_ws_ddsel = lk_ws_nsongs; return 1; }   /* the drop-down */
         if (lk_ws_tab == 4) { const float wy4 = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; lk_ws_esel += (wy4 > 0 ? -3 : wy4 < 0 ? 3 : 0) * (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1 : 1); if (lk_ws_esel < 0) lk_ws_esel = 0; if (lk_ws_esel >= LK_WS_NE) lk_ws_esel = LK_WS_NE - 1; return 1; }
         if (lk_ws_tab == 0) { const float wy0 = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; lk_ws_msel += (wy0 > 0 ? -3 : wy0 < 0 ? 3 : 0) * (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1 : 1); if (lk_ws_msel < 0) lk_ws_msel = 0; if (lk_ws_msel >= LK_WS_NP) lk_ws_msel = LK_WS_NP - 1; return 1; }
@@ -1177,15 +1260,16 @@ static int lk_ws_mouse(const SDL_Event *ev) {   /* motion / click / double click
     mx = ev->button.x * lk_ws_bw / ww / lk_ws_sc; my = ev->button.y * lk_ws_bh / wh / lk_ws_sc;   /* window points -> buffer pixels (HiDPI) -> logical pixels */
     for (int i = lk_ws_nhit - 1; i >= 0; i--) { const lk_ws_hit_t *h = &lk_ws_hits[i];
         if (mx < h->x0 || mx > h->x1 || my < h->y0 || my > h->y1) continue;
-        if (lk_ws_tab == 0 && lk_ws_dd && h->kind != WSH_DD && h->kind != WSH_DDBOX && h->kind != WSH_KEY) { lk_ws_dd = 0; return 1; }   /* a click beside the open drop-down closes it */
+        if ((lk_ws_tab == 0 || lk_ws_tab == 4) && lk_ws_dd && h->kind != WSH_DD && h->kind != WSH_DDBOX && h->kind != WSH_KEY) { lk_ws_dd = 0; return 1; }   /* a click beside the open drop-down closes it */
         switch (h->kind) {
-        case WSH_DD: lk_ws_ddsel = h->arg; lk_ws_dd_take(); return 1;   /* a click on a song takes it */
+        case WSH_DD: lk_ws_ddsel = h->arg; if (lk_ws_tab == 4) lk_ws_sfx_dd_take(); else lk_ws_dd_take(); return 1;   /* a click on a song takes it */
         case WSH_DDBOX: return 0;
         case WSH_KEY: return lk_ws_key_action(h->key);
         case WSH_TAB: if (lk_ws_editing || lk_ws_searching || lk_ws_ask) return 0; lk_ws_set_tab(h->arg); if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; return 1;
         case WSH_SEARCH: if (lk_ws_editing) return 0; lk_ws_search_on(1); return 1;
-        case WSH_EDIT: if (lk_ws_tab == 0) { lk_ws_dd_open(); return 1; } if (lk_ws_editing) { lk_ws_edit_click(mx, my); return 1; } if (!lk_ws_searching) lk_ws_edit_begin(); return 1;
-        case WSH_VOL: if (lk_ws_tab == 0 && h->arg > 0) { int v = ((mx - h->x0) * 200 / h->arg + 5) / 10 * 10; v = v < 0 ? 0 : v > 200 ? 200 : v; lk_ws_music_change(0, v - lk_musmod_vol(lk_ws_pieces[lk_ws_msel].num), 0); } return 1;
+        case WSH_EDIT: if (lk_ws_tab == 4) { lk_ws_sfx_dd_open(); return 1; } if (lk_ws_tab == 0) { lk_ws_dd_open(); return 1; } if (lk_ws_editing) { lk_ws_edit_click(mx, my); return 1; } if (!lk_ws_searching) lk_ws_edit_begin(); return 1;
+        case WSH_VOL: if (lk_ws_tab == 4 && h->arg > 0) { int v = ((mx - h->x0) * 200 / h->arg + 5) / 10 * 10; v = v < 0 ? 0 : v > 200 ? 200 : v; lk_ws_sfx_change(0, v - lk_sfxmod_vol(lk_ws_sfx[lk_ws_esel].num), 0); return 1; }
+                      if (lk_ws_tab == 0 && h->arg > 0) { int v = ((mx - h->x0) * 200 / h->arg + 5) / 10 * 10; v = v < 0 ? 0 : v > 200 ? 200 : v; lk_ws_music_change(0, v - lk_musmod_vol(lk_ws_pieces[lk_ws_msel].num), 0); } return 1;
         case WSH_SW: if (lk_ws_tab == 3 && !lk_ws_ask) { lk_ws_mfocus = 0; lk_ws_swsel = h->arg; lk_ws_switch(h->arg); } return 1;   /* one click switches */
         case WSH_ROW: if (lk_ws_tab == 4) { lk_ws_esel = h->arg; lk_ws_msg[0] = 0; if (ev->button.clicks >= 2) lk_ws_sfx_listen(); return 1; }
                       if (lk_ws_tab == 3) { if (!lk_ws_ask) { lk_ws_mfocus = 1; lk_ws_isel = h->arg; if (ev->button.clicks >= 2) lk_ws_import_sel(); } return 1; }

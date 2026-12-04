@@ -2470,14 +2470,54 @@
   "ko": "스네어 드럼",
   "ja": "スネアドラム"
  },
- "Own sound effects come in a later version.": {
-  "de": "Eigene Soundeffekte kommen in einer späteren Version.",
-  "fr": "Les effets sonores perso arriveront dans une version ultérieure.",
-  "es": "Los efectos de sonido propios llegarán en una versión posterior.",
-  "it": "Gli effetti sonori propri arriveranno in una versione futura.",
-  "ru": "Свои звуки появятся в следующей версии.",
-  "uk": "Власні звуки з'являться в наступній версії.",
-  "ko": "직접 만든 효과음은 이후 버전에서 지원됩니다.",
-  "ja": "じぶんのこうかおんはつぎのバージョンで。"
+ "Matched to the original:": {
+  "de": "An das Original angeglichen:",
+  "fr": "Aligné sur l'original :",
+  "es": "Igualado al original:",
+  "it": "Allineato all'originale:",
+  "ru": "Подогнано под оригинал:",
+  "uk": "Підігнано під оригінал:",
+  "ko": "원본에 맞춤:",
+  "ja": "オリジナルにあわせた:"
+ },
+ "No sounds found: put .wav, .ogg or .mp3 files into the sounds folder.": {
+  "de": "Keine Sounds gefunden: lege .wav-, .ogg- oder .mp3-Dateien in den Sound-Ordner.",
+  "fr": "Aucun son : mets des fichiers .wav, .ogg ou .mp3 dans le dossier sons.",
+  "es": "Sin sonidos: pon archivos .wav, .ogg o .mp3 en la carpeta de sonidos.",
+  "it": "Nessun suono: metti file .wav, .ogg o .mp3 nella cartella suoni.",
+  "ru": "Звуков нет: положи файлы .wav, .ogg или .mp3 в папку звуков.",
+  "uk": "Звуків немає: поклади файли .wav, .ogg або .mp3 у теку звуків.",
+  "ko": "소리 없음: .wav, .ogg 또는 .mp3 파일을 소리 폴더에 넣으세요.",
+  "ja": "おとがない: .wavか.oggか.mp3ファイルをおとフォルダへ。"
+ },
+ "Sound": {
+  "de": "Sound",
+  "fr": "Son",
+  "es": "Sonido",
+  "it": "Suono",
+  "ru": "Звук",
+  "uk": "Звук",
+  "ko": "소리",
+  "ja": "おと"
+ },
+ "This file cannot be played (WAV, OGG or MP3, mono or stereo).": {
+  "de": "Diese Datei kann nicht abgespielt werden (WAV, OGG oder MP3, Mono oder Stereo).",
+  "fr": "Ce fichier ne peut pas être lu (WAV, OGG ou MP3, mono ou stéréo).",
+  "es": "Este archivo no se puede reproducir (WAV, OGG o MP3, mono o estéreo).",
+  "it": "Questo file non può essere riprodotto (WAV, OGG o MP3, mono o stereo).",
+  "ru": "Этот файл не воспроизводится (WAV, OGG или MP3, моно или стерео).",
+  "uk": "Цей файл не відтворюється (WAV, OGG або MP3, моно або стерео).",
+  "ko": "이 파일은 재생할 수 없습니다 (WAV, OGG 또는 MP3, 모노 또는 스테레오).",
+  "ja": "このファイルはならせない (WAV、OGG、MP3、モノかステレオ)。"
+ },
+ "The sound is still being loaded ...": {
+  "de": "Der Sound wird noch geladen ...",
+  "fr": "Le son est encore en cours de chargement ...",
+  "es": "El sonido aún se está cargando ...",
+  "it": "Il suono è ancora in caricamento ...",
+  "ru": "Звук ещё загружается ...",
+  "uk": "Звук ще завантажується ...",
+  "ko": "소리를 아직 불러오는 중 ...",
+  "ja": "おとをまだよみこみちゅう ..."
  }
 }
