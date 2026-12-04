@@ -1910,26 +1910,6 @@
   "ko": "검 명중",
   "ja": "けんがあたる"
  },
- "Slash 1": {
-  "de": "Hieb 1",
-  "fr": "Taillade 1",
-  "es": "Tajo 1",
-  "it": "Taglio 1",
-  "ru": "Удар 1",
-  "uk": "Удар 1",
-  "ko": "베기 1",
-  "ja": "きる 1"
- },
- "Slash 2": {
-  "de": "Hieb 2",
-  "fr": "Taillade 2",
-  "es": "Tajo 2",
-  "it": "Taglio 2",
-  "ru": "Удар 2",
-  "uk": "Удар 2",
-  "ko": "베기 2",
-  "ja": "きる 2"
- },
  "Throw": {
   "de": "Wurf",
   "fr": "Lancer",
@@ -1939,26 +1919,6 @@
   "uk": "Кидок",
   "ko": "던지기",
   "ja": "なげる"
- },
- "Throw 2": {
-  "de": "Wurf 2",
-  "fr": "Lancer 2",
-  "es": "Lanzar 2",
-  "it": "Lancio 2",
-  "ru": "Бросок 2",
-  "uk": "Кидок 2",
-  "ko": "던지기 2",
-  "ja": "なげる 2"
- },
- "Rebound": {
-  "de": "Abprall",
-  "fr": "Rebond",
-  "es": "Rebote",
-  "it": "Rimbalzo",
-  "ru": "Отскок",
-  "uk": "Відскок",
-  "ko": "튕김",
-  "ja": "はねかえる"
  },
  "Thud": {
   "de": "Plumps",
@@ -1970,26 +1930,6 @@
   "ko": "쿵",
   "ja": "ドスン"
  },
- "Nigel hurt 1": {
-  "de": "Nigel getroffen 1",
-  "fr": "Nigel blessé 1",
-  "es": "Nigel herido 1",
-  "it": "Nigel ferito 1",
-  "ru": "Найджел ранен 1",
-  "uk": "Найджел поранений 1",
-  "ko": "나이젤 피격 1",
-  "ja": "ナイジェルきず 1"
- },
- "Nigel hurt 2": {
-  "de": "Nigel getroffen 2",
-  "fr": "Nigel blessé 2",
-  "es": "Nigel herido 2",
-  "it": "Nigel ferito 2",
-  "ru": "Найджел ранен 2",
-  "uk": "Найджел поранений 2",
-  "ko": "나이젤 피격 2",
-  "ja": "ナイジェルきず 2"
- },
  "Nigel dies": {
   "de": "Nigel stirbt",
   "fr": "Nigel meurt",
@@ -2000,46 +1940,6 @@
   "ko": "나이젤 사망",
   "ja": "ナイジェルしぼう"
  },
- "Enemy hit 1": {
-  "de": "Gegner getroffen 1",
-  "fr": "Ennemi touché 1",
-  "es": "Enemigo herido 1",
-  "it": "Nemico colpito 1",
-  "ru": "Враг ранен 1",
-  "uk": "Ворог поранений 1",
-  "ko": "적 피격 1",
-  "ja": "てきにヒット 1"
- },
- "Enemy hit 2": {
-  "de": "Gegner getroffen 2",
-  "fr": "Ennemi touché 2",
-  "es": "Enemigo herido 2",
-  "it": "Nemico colpito 2",
-  "ru": "Враг ранен 2",
-  "uk": "Ворог поранений 2",
-  "ko": "적 피격 2",
-  "ja": "てきにヒット 2"
- },
- "Enemy dies 1": {
-  "de": "Gegner stirbt 1",
-  "fr": "Ennemi meurt 1",
-  "es": "Enemigo muere 1",
-  "it": "Nemico muore 1",
-  "ru": "Враг гибнет 1",
-  "uk": "Ворог гине 1",
-  "ko": "적 사망 1",
-  "ja": "てきしぼう 1"
- },
- "Enemy dies 2": {
-  "de": "Gegner stirbt 2",
-  "fr": "Ennemi meurt 2",
-  "es": "Enemigo muere 2",
-  "it": "Nemico muore 2",
-  "ru": "Враг гибнет 2",
-  "uk": "Ворог гине 2",
-  "ko": "적 사망 2",
-  "ja": "てきしぼう 2"
- },
  "Enemy noise": {
   "de": "Gegnergeräusch",
   "fr": "Bruit d'ennemi",
@@ -2049,36 +1949,6 @@
   "uk": "Шум ворога",
   "ko": "적 소리",
   "ja": "てきのおと"
- },
- "Fireball 1": {
-  "de": "Feuerball 1",
-  "fr": "Boule de feu 1",
-  "es": "Bola de fuego 1",
-  "it": "Palla di fuoco 1",
-  "ru": "Огненный шар 1",
-  "uk": "Вогняна куля 1",
-  "ko": "불덩이 1",
-  "ja": "ひのたま 1"
- },
- "Fireball 2": {
-  "de": "Feuerball 2",
-  "fr": "Boule de feu 2",
-  "es": "Bola de fuego 2",
-  "it": "Palla di fuoco 2",
-  "ru": "Огненный шар 2",
-  "uk": "Вогняна куля 2",
-  "ko": "불덩이 2",
-  "ja": "ひのたま 2"
- },
- "Explosion": {
-  "de": "Explosion",
-  "fr": "Explosion",
-  "es": "Explosión",
-  "it": "Esplosione",
-  "ru": "Взрыв",
-  "uk": "Вибух",
-  "ko": "폭발",
-  "ja": "ばくはつ"
  },
  "Ghost drains life": {
   "de": "Geist saugt Leben",
@@ -2099,16 +1969,6 @@
   "uk": "Отрута",
   "ko": "독",
   "ja": "どく"
- },
- "Life restored 2": {
-  "de": "Leben aufgefüllt 2",
-  "fr": "Vie restaurée 2",
-  "es": "Vida restaurada 2",
-  "it": "Vita ripristinata 2",
-  "ru": "Жизнь восстановлена 2",
-  "uk": "Життя відновлено 2",
-  "ko": "체력 회복 2",
-  "ja": "かいふく 2"
  },
  "Gold picked up": {
   "de": "Gold aufgesammelt",
@@ -2140,16 +2000,6 @@
   "ko": "문 잠김",
   "ja": "とびらがあかない"
  },
- "Latch": {
-  "de": "Riegel",
-  "fr": "Loquet",
-  "es": "Pestillo",
-  "it": "Chiavistello",
-  "ru": "Засов",
-  "uk": "Засув",
-  "ko": "빗장",
-  "ja": "かんぬき"
- },
  "Switch": {
   "de": "Schalter",
   "fr": "Interrupteur",
@@ -2179,16 +2029,6 @@
   "uk": "Гуркіт",
   "ko": "진동",
   "ja": "じひびき"
- },
- "Short rumble": {
-  "de": "Kurzes Beben",
-  "fr": "Court grondement",
-  "es": "Temblor corto",
-  "it": "Rombo breve",
-  "ru": "Короткий грохот",
-  "uk": "Короткий гуркіт",
-  "ko": "짧은 진동",
-  "ja": "みじかいじひびき"
  },
  "Warp pad": {
   "de": "Warp-Feld",
@@ -2360,46 +2200,6 @@
   "ko": "말소리 7",
   "ja": "こえ 7"
  },
- "Speech blip 8": {
-  "de": "Sprechton 8",
-  "fr": "Bip de voix 8",
-  "es": "Pitido de voz 8",
-  "it": "Bip vocale 8",
-  "ru": "Звук речи 8",
-  "uk": "Звук мови 8",
-  "ko": "말소리 8",
-  "ja": "こえ 8"
- },
- "Drum": {
-  "de": "Trommel",
-  "fr": "Tambour",
-  "es": "Tambor",
-  "it": "Tamburo",
-  "ru": "Барабан",
-  "uk": "Барабан",
-  "ko": "북",
-  "ja": "たいこ"
- },
- "Cymbal": {
-  "de": "Becken",
-  "fr": "Cymbale",
-  "es": "Platillo",
-  "it": "Piatto",
-  "ru": "Тарелка",
-  "uk": "Тарілка",
-  "ko": "심벌즈",
-  "ja": "シンバル"
- },
- "Snare drum": {
-  "de": "Kleine Trommel",
-  "fr": "Caisse claire",
-  "es": "Caja",
-  "it": "Rullante",
-  "ru": "Малый барабан",
-  "uk": "Малий барабан",
-  "ko": "스네어 드럼",
-  "ja": "スネアドラム"
- },
  "Matched to the original:": {
   "de": "An das Original angeglichen:",
   "fr": "Aligné sur l'original :",
@@ -2489,5 +2289,105 @@
   "uk": "Лікування / голос Фрайді",
   "ko": "회복 / 프라이데이 목소리",
   "ja": "かいふく / フライデーのこえ"
+ },
+ "Voice (special character)": {
+  "de": "Stimme (besondere Figur)",
+  "fr": "Voix (personnage spécial)",
+  "es": "Voz (personaje especial)",
+  "it": "Voce (personaggio speciale)",
+  "ru": "Голос (особый персонаж)",
+  "uk": "Голос (особливий персонаж)",
+  "ko": "목소리 (특별 캐릭터)",
+  "ja": "こえ (とくべつなキャラ)"
+ },
+ "Nigel hurt (scene)": {
+  "de": "Nigel getroffen (Szene)",
+  "fr": "Nigel blessé (scène)",
+  "es": "Nigel herido (escena)",
+  "it": "Nigel ferito (scena)",
+  "ru": "Найджел ранен (сцена)",
+  "uk": "Найджел поранений (сцена)",
+  "ko": "나이젤 피격 (장면)",
+  "ja": "ナイジェルきず (シーン)"
+ },
+ "Throw (scene)": {
+  "de": "Wurf (Szene)",
+  "fr": "Lancer (scène)",
+  "es": "Lanzar (escena)",
+  "it": "Lancio (scena)",
+  "ru": "Бросок (сцена)",
+  "uk": "Кидок (сцена)",
+  "ko": "던지기 (장면)",
+  "ja": "なげる (シーン)"
+ },
+ "Zak slash": {
+  "de": "Zak-Hieb",
+  "fr": "Coup de Zak",
+  "es": "Tajo de Zak",
+  "it": "Fendente di Zak",
+  "ru": "Удар Зака",
+  "uk": "Удар Зака",
+  "ko": "잭 베기",
+  "ja": "ザックのこうげき"
+ },
+ "Slash": {
+  "de": "Hieb",
+  "fr": "Taillade",
+  "es": "Tajo",
+  "it": "Fendente",
+  "ru": "Удар",
+  "uk": "Удар",
+  "ko": "베기",
+  "ja": "きる"
+ },
+ "Nigel hurt": {
+  "de": "Nigel getroffen",
+  "fr": "Nigel blessé",
+  "es": "Nigel herido",
+  "it": "Nigel ferito",
+  "ru": "Найджел ранен",
+  "uk": "Найджел поранений",
+  "ko": "나이젤 피격",
+  "ja": "ナイジェルきず"
+ },
+ "Enemy hit": {
+  "de": "Gegner getroffen",
+  "fr": "Ennemi touché",
+  "es": "Enemigo golpeado",
+  "it": "Nemico colpito",
+  "ru": "Враг ранен",
+  "uk": "Ворог поранений",
+  "ko": "적 피격",
+  "ja": "てきにあたる"
+ },
+ "Enemy dies": {
+  "de": "Gegner stirbt",
+  "fr": "Ennemi meurt",
+  "es": "Enemigo muere",
+  "it": "Nemico muore",
+  "ru": "Враг погиб",
+  "uk": "Ворог гине",
+  "ko": "적 사망",
+  "ja": "てきがたおれる"
+ },
+ "Fireball": {
+  "de": "Feuerball",
+  "fr": "Boule de feu",
+  "es": "Bola de fuego",
+  "it": "Palla di fuoco",
+  "ru": "Огненный шар",
+  "uk": "Вогняна куля",
+  "ko": "화염구",
+  "ja": "ひのたま"
+ },
+ "Healing (items)": {
+  "de": "Heilung (Gegenstände)",
+  "fr": "Soin (objets)",
+  "es": "Curación (objetos)",
+  "it": "Cura (oggetti)",
+  "ru": "Лечение (предметы)",
+  "uk": "Лікування (предмети)",
+  "ko": "회복 (아이템)",
+  "ja": "かいふく (アイテム)"
  }
 }

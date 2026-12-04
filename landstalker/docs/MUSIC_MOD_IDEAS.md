@@ -112,19 +112,19 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $5F | Throw 2 | 0.14 s | goes on |
 | $63 | Put down | 0.23 s | goes on |
 | $62 | Passage appears (disassembly: NigelDropObj2; LoadTileSwap) | 0.21 s | goes on |
-| $60 | Rebound | 0.09 s | goes on |
+| $60 | Rebound (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.09 s | goes on |
 | $6E | Thud | 0.27 s | goes on |
 | $61 | Nigel hurt 1 | 0.23 s | goes on |
 | $64 | Nigel hurt 2 | 0.28 s | goes on |
 | $65 | Nigel dies | 1.07 s | goes on |
 | $67 | Enemy hit 1 | 0.74 s | goes on |
-| $70 | Enemy hit 2 | 1.47 s | goes on |
+| $70 | Enemy hit 2 (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 1.47 s | goes on |
 | $66 | Enemy dies 1 | 0.50 s | goes on |
-| $6F | Enemy dies 2 | 0.70 s | goes on |
+| $6F | Enemy dies 2 (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.70 s | goes on |
 | $57 | Enemy noise | 0.29 s | goes on |
 | $71 | Fireball 1 | 1.08 s | goes on |
-| $72 | Fireball 2 | 1.43 s | goes on |
-| $6D | Explosion | 1.52 s | goes on |
+| $72 | Voice (special character) (SpecialCharacterSfxList; disassembly: Fireball2) | 1.43 s | goes on |
+| $6D | Explosion (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 1.52 s | goes on |
 | $5C | Ghost drains life | 0.40 s | goes on |
 | $7A | Poison | 1.61 s | goes on |
 | $69 | Healing / Friday's voice (her speech blip too) | 0.70 s | goes on |
@@ -132,11 +132,11 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $6A | Gold picked up | 0.79 s | goes on |
 | $55 | Door | 0.51 s | goes on |
 | $58 | Door locked | 0.18 s | goes on |
-| $75 | Latch | 0.31 s | goes on |
+| $75 | Latch (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.31 s | goes on |
 | $6C | Switch | 0.61 s | goes on |
 | $74 | Switch (stays) | 0.71 s | goes on |
 | $59 | Rumble | 2.01 s | goes on |
-| $73 | Short rumble | 0.16 s | goes on |
+| $73 | Short rumble (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.16 s | goes on |
 | $4D | Warp pad | 1.41 s | goes on |
 | $6B | Kazalt warp | 0.53 s | goes on |
 | $79 | Mir warp | 1.10 s | goes on |
@@ -147,7 +147,7 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $43 | Cursor confirms | 0.55 s | goes on |
 | $44 | Error buzz | 0.56 s | goes on |
 | $41 | Skeleton talks | 0.28 s | goes on |
-| $4C | Speech blip 1 | 0.13 s | goes on |
+| $4C | Speech blip 1 (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.13 s | goes on |
 | $4B | Speech blip 2 | 0.13 s | goes on |
 | $4A | Speech blip 3 | 0.13 s | goes on |
 | $49 | Speech blip 4 | 0.13 s | goes on |
@@ -155,6 +155,9 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $47 | Speech blip 6 | 0.12 s | goes on |
 | $46 | Speech blip 7 | 0.12 s | goes on |
 | $45 | Speech blip 8 | 0.13 s | goes on |
-| $4E | Drum | 1.02 s | goes on |
-| $4F | Cymbal | 0.56 s | goes on |
-| $50 | Snare drum | 0.50 s | goes on |
+| $4E | Drum (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 1.02 s | goes on |
+| $4F | Cymbal (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.56 s | goes on |
+| $50 | Snare drum (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.50 s | goes on |
+
+### Which effects the game really plays (2026-12-04, checked on the ROM, HANDOFF 0a620)
+A sound number reaches the driver only through `trap #0` (Trap00Handler): (a) an inline word after the trap (whole ROM scanned for 4E40 + word: every hit counted), (b) the word $FFFF = the number in d0; the ROM has 11 such sites: 6 music (RestoreBGM $00085E, LoadRoomMusic, items3 dog whistle end, dialogueactions RestoreBGM_0, scriptfuncs6 RestoreBGM_1 ...), 2 debug menu (MusicMenuPlay_SoundTrap $02A58C + one more), EB_PlaySound_SoundTrap $0190CC (behaviour scripts: every script scanned at both byte alignments = a superset), ProcessChar $023132 (g_TalkSoundEffect from SpriteIdToTalkSfx $0290CA (48 sprite / sound pairs: $41 $45..$4A $51 $55 $5B $6A) or SpecialCharacterSfxList $02913E (15 bytes: 47 69 51 58 57 45 57 51 6B 48 5B 42 43 72 46)), and constant d0 (gamelogic4 SND_Throw, dialogueactions table). NEVER played: $4C $4E $4F $50 $60 $6D $6F $70 $73 $75.
