@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-04 Russian revision 2 (dev, HANDOFF 0a623):** paul-met's second ru.json: 22 adopted, 3 adjusted to fit, 6 kept ours (reasons in HANDOFF). OPEN: the OSD font has no capital Й (ГАЙЯ shows a small й).
+- **2026-12-04 Russian revision 2 (dev, HANDOFF 0a623):** paul-met's second ru.json: 22 adopted, 3 adjusted to fit, 6 kept ours (reasons in HANDOFF). Capital / small Й redrawn (tools/cyrfont.py MENU_FIX), SABR 'МБОК', Friday help 'Селект:' in ru / uk (ja 'セレクト:'), FIREPROOF 'ОГНЕСТУПЫ'. OPEN: quick-equip cells halve long names on 800 px.
 - **2026-12-04 Windows one-file exe (dev, HANDOFF 0a622):** Project-Friday-windows-x64.exe = launcher (miniz) + the zip; unpacks once per version into %LOCALAPPDATA%\Project-Friday\app, Mods / build folder choice next to the exe (PF_ONEFILE like APPIMAGE). Wine-tested; real Windows via windows-check still open.
 - **2026-12-04 workshop previews + Quit Game question (dev, HANDOFF 0a621):** effect previews end by themselves, moving the selection stops a preview (LK_MUSICMOD v14, LK_MODWS v26); Quit Game asks 'SURE?' (all languages), B takes the question back; 'no sound' was the Bluetooth headset. USER CONFIRMED on the Deck.
 - **2026-12-04 used effects decided on the ROM (dev, HANDOFF 0a620):** 10 never played -> off the page; $72 = a voice; clear names for the rare variants.
