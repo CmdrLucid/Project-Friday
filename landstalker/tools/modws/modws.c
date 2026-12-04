@@ -579,9 +579,11 @@ static void lk_ws_tabbar(void) {
     const int LW = lk_ws_LW; ws_box(6, 4, LW - 7, 26, WS_PUR);
     int x = 16; x = ws_text(x, 11, "MOD", WS_GOLD, 0) + 10;
     x = ws_key(x, 11, "L1") + 12;
+    int gap = 20; { int tot = 0; for (int j = 0; j < 5; j++) tot += ws_tw(lk_ws_tr(lk_ws_tabs[lk_ws_order[j]]));   /* five tabs: narrower gaps when the names do not fit (Spanish at 480 logical px pushed R1 out) */
+        const int room = LW - 16 - x - ws_tw("R1") - 7; if (tot + 5 * gap > room) gap = (room - tot) / 5; if (gap < 10) gap = 10; }
     for (int j = 0; j < 5; j++) { const int i = lk_ws_order[j]; const char *n = lk_ws_tr(lk_ws_tabs[i]); int w = ws_tw(n);
         if (i == lk_ws_tab) { ws_rect(x - 5, 7, w + 10, 17, WS_HI); ws_rect(x - 5, 23, w + 10, 1, WS_GOLD); }
-        ws_text(x, 11, n, i == lk_ws_tab ? WS_WHITE : WS_GREY, 0); ws_hit(x - 6, 6, x + w + 6, 25, WSH_TAB, i, NULL); x += w + 20; }
+        ws_text(x, 11, n, i == lk_ws_tab ? WS_WHITE : WS_GREY, 0); ws_hit(x - gap / 2 + 4, 6, x + w + gap / 2 - 4, 25, WSH_TAB, i, NULL); x += w + gap; }
     ws_key(x, 11, "R1");
 }
 static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys = pairs (cap, word), NULL ends */
@@ -909,9 +911,16 @@ static void lk_ws_sfx_listen(void) {   /* X: the original effect (again = stop; 
     lk_ws_music_origpv(lk_ws_sfx[lk_ws_esel].num);
 }
 static void lk_ws_page_sfx(void) {
-    const int LW = lk_ws_LW, LH = lk_ws_LH, y0 = 30, y1 = LH - 29, xl1 = LW * 58 / 100;
+    /* columns from the real text widths of the shown language (user 2026-12-04: nothing cut, the panel had room to spare): the list is exactly as wide as its
+       longest name + length + music word, at most 72 % (the smallest window, 480 logical px); the panel gets the rest and wraps */
+    const int LW = lk_ws_LW, LH = lk_ws_LH, y0 = 30, y1 = LH - 29;
+    int wn = 0, wl = ws_tw("15.24\xC2\xA0s"), wm = 0; const int ell = ws_tw("\xE2\x80\xA6");
+    for (int i = 0; i < LK_WS_NE; i++) { const int w = ws_tw(lk_ws_tr(lk_ws_sfx[i].name)); if (w > wn) wn = w; }
+    { int w = ws_tw(lk_ws_tr("EFFECT")); if (w > wn) wn = w; w = ws_tw(lk_ws_tr("LENGTH")); if (w > wl) wl = w; }
+    { const char *mw[3] = { "MUSIC", "pauses", "goes on" }; for (int k = 0; k < 3; k++) { const int w = ws_tw(lk_ws_tr(mw[k])); if (w > wm) wm = w; } }
+    int xl1 = 14 + wn + ell + 10 + wl + 10 + wm + ell + 14; if (xl1 > LW * 72 / 100) xl1 = LW * 72 / 100;
+    const int cx3 = xl1 - 14 - ell - wm, cx2 = cx3 - 10 - wl, cx1 = 14;
     ws_box(6, y0, xl1, y1, WS_PUR);
-    const int cx1 = 14, cx2 = 14 + (xl1 - 20) * 48 / 100, cx3 = 14 + (xl1 - 20) * 69 / 100;
     ws_text(cx1, y0 + 6, lk_ws_tr("EFFECT"), WS_GOLD, 0); ws_text(cx2, y0 + 6, lk_ws_tr("LENGTH"), WS_GOLD, 0); ws_text(cx3, y0 + 6, lk_ws_tr("MUSIC"), WS_GOLD, 0);
     const int ly = y0 + 22, rows = (y1 - 4 - ly) / 14;
     if (lk_ws_esel < lk_ws_etop) lk_ws_etop = lk_ws_esel;
@@ -929,16 +938,18 @@ static void lk_ws_page_sfx(void) {
     if (LK_WS_NE > rows) { int bh = (y1 - ly - 4) * rows / LK_WS_NE; if (bh < 6) bh = 6; int by = ly - 2 + (y1 - ly - 4 - bh) * lk_ws_etop / (LK_WS_NE - rows); ws_rect(xl1 - 6, ly - 2, 2, y1 - ly - 4, WS_DARK); ws_rect(xl1 - 6, by, 2, bh, WS_GREY); }
     const int xr0 = xl1 + 6, xr1 = LW - 7, tw = xr1 - xr0 - 16; const lk_ws_sfx_t *e = &lk_ws_sfx[lk_ws_esel];
     ws_box(xr0, y0, xr1, y1, WS_PUR); int y = y0 + 7;
-    snprintf(t, sizeof t, "%s  ($%02X)", lk_ws_tr(e->name), e->num); ws_text(xr0 + 8, y, t, WS_GOLD, tw); y += 18;
+#define LK_WS_FIT(yy) ((y1 - 6 - (yy)) / 14 > 0 ? (y1 - 6 - (yy)) / 14 : 0)   /* lines that still fit in the panel */
+    snprintf(t, sizeof t, "%s  ($%02X)", lk_ws_tr(e->name), e->num); y += 14 * ws_wrap(xr0 + 8, y, tw, 2, t, WS_GOLD) + 4;
     { char l[40]; lk_ws_sfx_len(l, sizeof l, e->cs); snprintf(t, sizeof t, "%s: %s", lk_ws_tr("Length of the original"), l); y += 14 * ws_wrap(xr0 + 8, y, tw, 2, t, WS_WHITE) + 4; }   /* (wraps: a small window cut the number) */
     const char *hint = e->cs < 0 ? "The music pauses for it. It repeats until the game stops it." :
         e->kind == 1 ? "The music pauses for it and comes back when the original ends. An own sound should be exactly this long: shorter = a short silence, longer = cut off." :
         "Plays over the music. An own sound should be about this long, so that it still fits what happens on screen (e.g. the jump).";
-    y += 14 * ws_wrap(xr0 + 8, y, tw, 6, lk_ws_tr(hint), WS_GREY) + 6;
-    y += 14 * ws_wrap(xr0 + 8, y, tw, 3, lk_ws_tr("Own sound effects come in a later version; this page shows the originals."), WS_DIMG) + 6;
-    if (lk_ws_msg[0]) y += 14 * ws_wrap(xr0 + 8, y, tw, 3, lk_ws_msg, lk_ws_msgcol) + 4;
+    if (LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y), lk_ws_tr(hint), WS_GREY) + 6;
+    if (LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y), lk_ws_tr("Own sound effects come in a later version."), WS_DIMG) + 6;
+    if (lk_ws_msg[0] && LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y) < 3 ? LK_WS_FIT(y) : 3, lk_ws_msg, lk_ws_msgcol) + 4;
     static const char *const keys[] = { "X", "Listen", "B", "Back", NULL };
     lk_ws_footer(keys, lk_musmod_previewing() ? "Listening ..." : NULL);
+#undef LK_WS_FIT
 }
 
 /* ---------- the Mods page: the own files and the export ---------- */

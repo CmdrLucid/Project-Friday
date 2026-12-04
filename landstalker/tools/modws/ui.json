@@ -1890,16 +1890,6 @@
   "ko": "음악 위에 재생됩니다. 화면의 동작(예: 점프)과 맞도록 직접 만든 소리도 이 정도 길이가 좋습니다.",
   "ja": "おんがくにかさねてなる。がめんのうごき(れい: ジャンプ)にあうよう、じぶんのおともこのくらいのながさに。"
  },
- "Own sound effects come in a later version; this page shows the originals.": {
-  "de": "Eigene Soundeffekte kommen in einer späteren Version; diese Seite zeigt die Originale.",
-  "fr": "Les effets sonores perso arriveront dans une version ultérieure ; cette page montre les originaux.",
-  "es": "Los efectos de sonido propios llegarán en una versión posterior; esta página muestra los originales.",
-  "it": "Gli effetti sonori propri arriveranno in una versione futura; questa pagina mostra gli originali.",
-  "ru": "Свои звуки появятся в следующей версии; здесь показаны оригиналы.",
-  "uk": "Власні звуки з'являться в наступній версії; тут показано оригінали.",
-  "ko": "직접 만든 효과음은 이후 버전에서 지원됩니다. 이 페이지는 원본을 보여줍니다.",
-  "ja": "じぶんのこうかおんはつぎのバージョンで。このページはオリジナルをみせる。"
- },
  "Jump": {
   "de": "Sprung",
   "fr": "Saut",
@@ -2479,5 +2469,15 @@
   "uk": "Малий барабан",
   "ko": "스네어 드럼",
   "ja": "スネアドラム"
+ },
+ "Own sound effects come in a later version.": {
+  "de": "Eigene Soundeffekte kommen in einer späteren Version.",
+  "fr": "Les effets sonores perso arriveront dans une version ultérieure.",
+  "es": "Los efectos de sonido propios llegarán en una versión posterior.",
+  "it": "Gli effetti sonori propri arriveranno in una versione futura.",
+  "ru": "Свои звуки появятся в следующей версии.",
+  "uk": "Власні звуки з'являться в наступній версії.",
+  "ko": "직접 만든 효과음은 이후 버전에서 지원됩니다.",
+  "ja": "じぶんのこうかおんはつぎのバージョンで。"
  }
 }
