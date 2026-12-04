@@ -1,12 +1,12 @@
 **Project-Friday {VERSION} - Landstalker (Mega Drive) recompiled for Steam Deck / Linux and Windows.**
 
-A small fix update. Thanks again to **paul-met** for testing the own music (GitHub #30).
+Own sound effects, and Windows in ONE file. Thanks to **paul-met** for the ideas and the testing (GitHub #30).
 
-### New since v1.12.0
-- **Own music:** songs on the title, piano and ending pieces now play once, like the originals (the other pieces loop as before). Give a song a loop point (OGG `LOOPSTART` / `LOOPLENGTH`) if you want it to loop anyway.
-- **Own music:** loading a save state switches to the song of the room the state was saved in (or the original music if that room has no song of yours)
-- **Signposts:** the four direction signs show each destination on its own line (English (JP), German, French, Spanish, Italian, Ukrainian)
-- **Capital letters with accents or umlauts** (Ä Ö Ü, É È À ...) have a small gap above the letter, so the mark is easy to see
+### New since v1.12.1
+- **Own sound effects:** Options > Mods > Sound effects lists every effect the game really plays (55, with their original length). Put `.wav`, `.ogg` or `.mp3` files into the `sounds` folder of your mods and pick one per effect; it is matched to the original's loudness. The short jingles that pause the music (chest, level up ...) play once and the music goes on after.
+- **Mod Workshop:** the game music is silent while it is open, so you hear previews alone; on a piece or effect set to Original, the listen button plays the game's own sound to compare; moving the selection stops a preview, so one press plays the next one
+- **Quit Game** asks "Sure?" in your language; B takes the question back
+- **Windows, new:** the whole program as ONE exe (see Downloads). Your mods and the build folder choice live next to it.
 - Your settings, save files and mods keep working
 
 ### Downloads
