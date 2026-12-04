@@ -48,11 +48,11 @@ def shaft_at_U(U):
     ua = BUTT.x - BUTT.y + 1184; ub = TIP.x - TIP.y + 1184; return BUTT.lerp(TIP, (U - ua) / (ub - ua))
 def spear():
     sx = AX.cross(UP).normalized(); sy = AX.cross(sx).normalized(); L = SPL
-    prof = [(0.0, 0.0), (0.15, 0.55), (0.7, 0.68), (1.0, 0.5), (L - 7.0, 0.46), (L - 6.8, 0.7), (L - 6.3, 0.76), (L - 5.8, 0.7), (L - 5.6, 0.46),
-            (L - 5.2, 0.6), (L - 4.9, 0.6), (L - 4.7, 0.46), (L - 4.3, 1.0), (L - 3.0, 1.35), (L - 1.6, 1.05), (L - 0.6, 0.45), (L, 0.0)]
+    prof = [(0.0, 0.0), (0.15, 0.6), (0.7, 0.75), (1.0, 0.6), (L - 9.5, 0.62), (L - 7.0, 0.78), (L - 6.8, 1.0), (L - 6.3, 1.08), (L - 5.8, 1.0), (L - 5.6, 0.8),
+            (L - 5.2, 0.92), (L - 4.9, 0.92), (L - 4.7, 0.8), (L - 4.3, 1.25), (L - 3.0, 1.6), (L - 1.6, 1.25), (L - 0.6, 0.55), (L, 0.0)]   # drawn 2 .. 3 px thick
     NS = 32; V = []; F = []
     for z, r in prof:
-        fl = 0.42 if z > L - 4.4 else 1.0   # the leaf head is flat
+        fl = 0.6 if z > L - 4.4 else 1.0   # the leaf head is flat
         for k in range(NS):
             a = 2 * math.pi * k / NS; V.append(tuple(BUTT + AX * z + sx * (r * math.cos(a)) + sy * (r * fl * math.sin(a))))
     for i in range(len(prof) - 1):
@@ -118,6 +118,7 @@ def head():
         if f_ > -0.2 and u_ < 0.5: continue           # the face stays free (hairline over the forehead)
         if u_ < -0.55 and f_ > -0.6: continue          # the neck too
         el(mb, hcx + d * 3.15, 0.4 + 0.08 * math.sin(i * 1.7), st=2.6)
+    for (u_, v_, r_) in ((995.9, 679.0, 1.05), (996.2, 681.5, 1.1), (996.1, 684.0, 1.0)): el(mb, pic(u_, v_, -0.6), r_, st=2.2)   # hair at the nape (drawn U 996; U 997 .. 999 is a gap in the drawing)
     K = P(-3.3, 1.5); el(mb, K, 1.0, "ELLIPSOID", (1.5, 1.4, 1.35), rot=q)   # the curly knot
     for i in range(40):
         z = 1 - 2 * (i + 0.5) / 40; r = math.sqrt(1 - z * z); a = i * 2.39996
@@ -127,15 +128,15 @@ def head():
     OUT.append(("head", mesh_of(ob)))
 
 # ---------------- dress: measured loft with folds and a wavy hem ----------------
-DRESS = [   # per picture column: U, top V, bottom V, half width across her (units). Bottom (and top from U 1006) = the DRAWN outline (mask.json: the light
+DRESS = [   # per picture column (edges ~1 px inside the drawn outline: the slice's lateral width pushes its edge out): U, top V, bottom V, half width across her (units). Bottom (and top from U 1006) = the DRAWN outline (mask.json: the light
     # needs the drawn shape; the Magnific picture is within 1 px except the tail, which the drawing has longer); U 994 .. 1005: the top raised round her waist
     # (hidden behind the near arm in the game view: the dress must reach the body in 3D)
-    (993.6, 701.6, 704.4, 1.6), (994.0, 701.0, 706.0, 2.2), (995.0, 700.0, 709.0, 2.7), (996.0, 699.0, 711.0, 3.0), (997.0, 698.0, 713.0, 3.2),
-    (998.0, 697.2, 715.0, 3.4), (999.0, 696.6, 716.0, 3.5), (1000.0, 696.0, 716.2, 3.6), (1001.0, 695.6, 717.0, 3.6), (1002.0, 695.2, 718.0, 3.6),
-    (1003.0, 694.9, 718.2, 3.6), (1004.0, 694.6, 719.0, 3.6), (1005.0, 694.4, 719.2, 3.6), (1006.0, 694.6, 720.0, 3.5), (1007.0, 695.4, 720.0, 3.4),
-    (1008.0, 696.6, 720.0, 3.3), (1009.0, 697.4, 720.0, 3.2), (1010.0, 698.6, 720.0, 3.1), (1011.0, 699.2, 719.4, 3.0), (1012.0, 699.8, 719.0, 2.9),
-    (1013.0, 700.3, 718.2, 2.8), (1014.0, 700.9, 717.2, 2.6), (1015.0, 701.5, 716.2, 2.4), (1016.0, 701.9, 715.4, 2.2), (1017.0, 702.2, 714.8, 2.0),
-    (1018.0, 702.7, 713.8, 1.8), (1019.0, 703.1, 710.6, 1.5), (1020.0, 703.7, 707.4, 1.1), (1020.8, 704.3, 705.4, 0.6)]
+    (993.6, 701.6, 703.7, 1.44), (994.0, 701.0, 705.3, 1.98), (995.0, 700.0, 708.3, 2.43), (996.0, 699.0, 710.3, 2.70), (997.0, 698.0, 712.3, 2.88),
+    (998.0, 697.2, 714.3, 3.06), (999.0, 696.6, 715.3, 3.15), (1000.0, 696.0, 715.5, 3.24), (1001.0, 695.6, 716.3, 3.24), (1002.0, 695.2, 717.3, 3.24),
+    (1003.0, 694.9, 717.5, 3.24), (1004.0, 694.6, 718.3, 3.24), (1005.0, 694.4, 718.4, 3.60), (1006.0, 694.6, 719.2, 3.50), (1007.0, 695.4, 719.2, 3.40),
+    (1008.0, 696.6, 719.2, 3.30), (1009.0, 697.4, 719.2, 3.20), (1010.0, 698.6, 719.2, 3.10), (1011.0, 699.2, 718.6, 3.00), (1012.0, 699.8, 718.2, 2.90),
+    (1013.0, 700.3, 718.2, 2.80), (1014.0, 700.9, 717.2, 2.60), (1015.0, 701.5, 716.2, 2.40), (1016.0, 701.9, 714.8, 1.87), (1017.0, 702.2, 714.2, 1.70),
+    (1018.0, 702.7, 713.2, 1.53), (1019.0, 703.1, 710.0, 1.27), (1020.0, 703.7, 706.8, 0.94), (1020.8, 704.3, 704.8, 0.51)]
 def dress():
     def at(U):
         for (u0, t0, b0, w0), (u1, t1, b1, w1) in zip(DRESS, DRESS[1:]):
@@ -223,12 +224,12 @@ def wings():
     # (user 2026-12-04: 'der Fluegel liegt hinten am Ruecken an, nicht vorne'): the root sits IN her back (same picture point, deeper along the view ray),
     # so the back and the near arm cover it; the plane nearly upright: its lower part hangs straight down behind her, not forward over the arm
     nN = Vc((1.0, 0.25, 0.05)).normalized(); R0 = pic(*ref(495, 505), side=-1.0)
-    wing("wing", R0, onplane(*ref(845, 395), R0, nN), onplane(*ref(610, 280), R0, nN), nN, low=onplane(1003.5, 699.5, R0, nN))
+    wing("wing", R0, onplane(*ref(845, 395), R0, nN), onplane(*ref(610, 298), R0, nN), nN, low=onplane(1003.5, 699.5, R0, nN))
     # the far wing, raised steeply behind the head, seen nearly edge-on (measured: U 985.2 .. 990.0, V 664.6 .. 677; the root behind the head)
     R1 = pic(989.0, 682.0, side=-3.0)
     tip = pic(985.2, 662.6, side=-3.0)
     A = (tip - R1).normalized(); away = -(RAY - A * RAY.dot(A)).normalized()          # its height points away from the camera (behind her)
-    turn = Qt(A, math.radians(21)); Bd = turn @ away; nF = A.cross(Bd).normalized()
+    turn = Qt(A, math.radians(18)); Bd = turn @ away; nF = A.cross(Bd).normalized()
     if nF.x > 0: nF = -nF                                                              # its outer side faces her left (-x)
     wing("farwing", R1, tip, R1 + A * ((tip - R1).length * 0.38) + Bd * 9.0, nF, far=True)
 
