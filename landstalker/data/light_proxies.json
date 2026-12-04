@@ -8292,6 +8292,31 @@
         "why": "(same) the sea beside the hull; the gangway cells 44..46 x 39..40 and the pier stay at 0"
       },
       {
+        "op": "ground",
+        "cells": [
+          36,
+          44,
+          42,
+          44,
+          32
+        ],
+        "replace": true,
+        "why": "2026-12-04 (user 'die Kanten sind noch nicht gut'): the game's collision under the sail is a 240 high barrier row ($4F) along cells 36..42 of row 44; the picture there is the main deck (32). The sail (op mesh + air, first in the list so it owns its sub columns) took that barrier as the ground below it = a false floor at the sail's bottom (picket stripes under the sail). Replaced by the deck height for the light"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          35,
+          44,
+          42,
+          44
+        ],
+        "file": "proxies/ship_493_sail.obj",
+        "surface": true,
+        "air": true,
+        "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
+      },
+      {
         "op": "mesh",
         "cells": [
           36,
@@ -8302,20 +8327,7 @@
         "file": "proxies/ship_493.obj",
         "surface": true,
         "floor": -22,
-        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0"
-      },
-      {
-        "op": "mesh",
-        "cells": [
-          36,
-          44,
-          42,
-          44
-        ],
-        "file": "proxies/ship_493_sail.obj",
-        "surface": true,
-        "air": true,
-        "why": "the sail as its own shape: floats from 56 to 232 above the deck, the light passes under it"
+        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea"
       },
       {
         "op": "mesh",
@@ -8329,6 +8341,182 @@
         "surface": true,
         "air": true,
         "why": "user 2026-11-08 'links von der Galionsfigur ist auch noch ein harter Schatten': the figurehead as its own shape from the drawn statue bottom (z 22) to 64 with air below (drawn in layer A); in the solid hull mesh it was a column down to the sea over the drawn water (background test remake/tools/proxy_bgtest.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          49,
+          36,
+          51,
+          -22
+        ],
+        "why": "user rec_20261204_1342 frame 3600 (room 495, 'vor der Galionsfigur', 'oben im Eck'): 13 painted sea cells beside the bow lie INSIDE the ship model's rectangle and kept the fill height 0 (the model only stamps the hull): small invisible boxes 22 above the sea, their shadows had cell-sized steps on the water. Sea level -22 like around them"
+      },
+      {
+        "op": "water",
+        "cells": [
+          37,
+          50,
+          37,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          51,
+          38,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          49,
+          43,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          50,
+          42,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          51,
+          41,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          0,
+          73,
+          21,
+          -22
+        ],
+        "why": "user rec_20261204_1342 frame 3600 ('oben im Eck'): the void behind the stern (x 26..44, y 10..32) and the far sea are WALLS for the indoor light (AO band with a diagonal edge at the top of the picture); the 2026-11-08 ops covered only the sea next to the hull. Every void / painted cell except the pier (x 45..46 y 23..40, x 44 y 39..40), the gangway cells (x 34..35 y 41..43) and the ship models at -22 (rooms 493..495 share one picture); tools/waterray.py: 500 cells, 98679 drawn water px"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          22,
+          43,
+          32,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          22,
+          44,
+          38,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          22,
+          46,
+          22,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          47,
+          22,
+          73,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          33,
+          33,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          44,
+          35,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          53,
+          43,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          33,
+          35,
+          40,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          41,
+          46,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
       }
     ],
     "494": [
@@ -8421,6 +8609,31 @@
         "why": "(same) the sea beside the hull; the gangway cells 44..46 x 39..40 and the pier stay at 0"
       },
       {
+        "op": "ground",
+        "cells": [
+          36,
+          44,
+          42,
+          44,
+          32
+        ],
+        "replace": true,
+        "why": "2026-12-04 (user 'die Kanten sind noch nicht gut'): the game's collision under the sail is a 240 high barrier row ($4F) along cells 36..42 of row 44; the picture there is the main deck (32). The sail (op mesh + air, first in the list so it owns its sub columns) took that barrier as the ground below it = a false floor at the sail's bottom (picket stripes under the sail). Replaced by the deck height for the light"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          35,
+          44,
+          42,
+          44
+        ],
+        "file": "proxies/ship_493_sail.obj",
+        "surface": true,
+        "air": true,
+        "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
+      },
+      {
         "op": "mesh",
         "cells": [
           36,
@@ -8431,20 +8644,7 @@
         "file": "proxies/ship_493.obj",
         "surface": true,
         "floor": -22,
-        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0"
-      },
-      {
-        "op": "mesh",
-        "cells": [
-          36,
-          44,
-          42,
-          44
-        ],
-        "file": "proxies/ship_493_sail.obj",
-        "surface": true,
-        "air": true,
-        "why": "the sail as its own shape: floats from 56 to 232 above the deck, the light passes under it"
+        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea"
       },
       {
         "op": "mesh",
@@ -8458,6 +8658,182 @@
         "surface": true,
         "air": true,
         "why": "user 2026-11-08 'links von der Galionsfigur ist auch noch ein harter Schatten': the figurehead as its own shape from the drawn statue bottom (z 22) to 64 with air below (drawn in layer A); in the solid hull mesh it was a column down to the sea over the drawn water (background test remake/tools/proxy_bgtest.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          49,
+          36,
+          51,
+          -22
+        ],
+        "why": "user rec_20261204_1342 frame 3600 (room 495, 'vor der Galionsfigur', 'oben im Eck'): 13 painted sea cells beside the bow lie INSIDE the ship model's rectangle and kept the fill height 0 (the model only stamps the hull): small invisible boxes 22 above the sea, their shadows had cell-sized steps on the water. Sea level -22 like around them"
+      },
+      {
+        "op": "water",
+        "cells": [
+          37,
+          50,
+          37,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          51,
+          38,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          49,
+          43,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          50,
+          42,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          51,
+          41,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          0,
+          73,
+          21,
+          -22
+        ],
+        "why": "user rec_20261204_1342 frame 3600 ('oben im Eck'): the void behind the stern (x 26..44, y 10..32) and the far sea are WALLS for the indoor light (AO band with a diagonal edge at the top of the picture); the 2026-11-08 ops covered only the sea next to the hull. Every void / painted cell except the pier (x 45..46 y 23..40, x 44 y 39..40), the gangway cells (x 34..35 y 41..43) and the ship models at -22 (rooms 493..495 share one picture); tools/waterray.py: 500 cells, 98679 drawn water px"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          22,
+          43,
+          32,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          22,
+          44,
+          38,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          22,
+          46,
+          22,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          47,
+          22,
+          73,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          33,
+          33,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          44,
+          35,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          53,
+          43,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          33,
+          35,
+          40,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          41,
+          46,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
       }
     ],
     "495": [
@@ -8550,6 +8926,31 @@
         "why": "(same) the sea beside the hull; the gangway cells 44..46 x 39..40 and the pier stay at 0"
       },
       {
+        "op": "ground",
+        "cells": [
+          36,
+          44,
+          42,
+          44,
+          32
+        ],
+        "replace": true,
+        "why": "2026-12-04 (user 'die Kanten sind noch nicht gut'): the game's collision under the sail is a 240 high barrier row ($4F) along cells 36..42 of row 44; the picture there is the main deck (32). The sail (op mesh + air, first in the list so it owns its sub columns) took that barrier as the ground below it = a false floor at the sail's bottom (picket stripes under the sail). Replaced by the deck height for the light"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          35,
+          44,
+          42,
+          44
+        ],
+        "file": "proxies/ship_493_sail.obj",
+        "surface": true,
+        "air": true,
+        "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
+      },
+      {
         "op": "mesh",
         "cells": [
           36,
@@ -8560,20 +8961,7 @@
         "file": "proxies/ship_493.obj",
         "surface": true,
         "floor": -22,
-        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0"
-      },
-      {
-        "op": "mesh",
-        "cells": [
-          36,
-          44,
-          42,
-          44
-        ],
-        "file": "proxies/ship_493_sail.obj",
-        "surface": true,
-        "air": true,
-        "why": "the sail as its own shape: floats from 56 to 232 above the deck, the light passes under it"
+        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea"
       },
       {
         "op": "mesh",
@@ -8587,6 +8975,193 @@
         "surface": true,
         "air": true,
         "why": "user 2026-11-08 'links von der Galionsfigur ist auch noch ein harter Schatten': the figurehead as its own shape from the drawn statue bottom (z 22) to 64 with air below (drawn in layer A); in the solid hull mesh it was a column down to the sea over the drawn water (background test remake/tools/proxy_bgtest.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          49,
+          36,
+          51,
+          -22
+        ],
+        "why": "user rec_20261204_1342 frame 3600 (room 495, 'vor der Galionsfigur', 'oben im Eck'): 13 painted sea cells beside the bow lie INSIDE the ship model's rectangle and kept the fill height 0 (the model only stamps the hull): small invisible boxes 22 above the sea, their shadows had cell-sized steps on the water. Sea level -22 like around them"
+      },
+      {
+        "op": "water",
+        "cells": [
+          37,
+          50,
+          37,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          51,
+          38,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          49,
+          43,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          50,
+          42,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          51,
+          41,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          41,
+          35,
+          43,
+          -22
+        ],
+        "why": "user rec_20261204_1342 frame 3600 ('oben im Eck'): AT SEA the dock rooms' gangway cells beside the port side (x 34 walkable at 0, x 35 painted at 0) are not drawn (the hull / rail covers them): a box from the sea up to 0 along the hull threw a long band with stepped edges over the water. Sea level -22 in the sailing rooms only (493 / 494 keep them)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          0,
+          73,
+          21,
+          -22
+        ],
+        "why": "user rec_20261204_1342 frame 3600 ('oben im Eck'): the void behind the stern (x 26..44, y 10..32) and the far sea are WALLS for the indoor light (AO band with a diagonal edge at the top of the picture); the 2026-11-08 ops covered only the sea next to the hull. Every void / painted cell except the pier (x 45..46 y 23..40, x 44 y 39..40), the gangway cells (x 34..35 y 41..43) and the ship models at -22 (rooms 493..495 share one picture); tools/waterray.py: 500 cells, 98679 drawn water px"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          22,
+          43,
+          32,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          22,
+          44,
+          38,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          22,
+          46,
+          22,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          47,
+          22,
+          73,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          33,
+          33,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          44,
+          35,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          53,
+          43,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          33,
+          35,
+          40,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          41,
+          46,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
       }
     ],
     "497": [
@@ -8679,6 +9254,31 @@
         "why": "(same) the sea beside the hull; the gangway cells 44..46 x 39..40 and the pier stay at 0"
       },
       {
+        "op": "ground",
+        "cells": [
+          36,
+          44,
+          42,
+          44,
+          32
+        ],
+        "replace": true,
+        "why": "2026-12-04 (user 'die Kanten sind noch nicht gut'): the game's collision under the sail is a 240 high barrier row ($4F) along cells 36..42 of row 44; the picture there is the main deck (32). The sail (op mesh + air, first in the list so it owns its sub columns) took that barrier as the ground below it = a false floor at the sail's bottom (picket stripes under the sail). Replaced by the deck height for the light"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          35,
+          44,
+          42,
+          44
+        ],
+        "file": "proxies/ship_493_sail.obj",
+        "surface": true,
+        "air": true,
+        "why": "the sail + yard as their own shape (remake/recipes/sail_493.py, 2026-12-04, user rec_20261204_1342 'beim Segel'): measured on the drawn cloth (level bottom ~55, top folds 248..256 at the yard, left edge bellied out to x 564), bulging along the view ray; was 8 flat plates 12 units right of the drawing (a vertical light strip beside the sail). Floats above the deck: the light passes under it"
+      },
+      {
         "op": "mesh",
         "cells": [
           36,
@@ -8689,20 +9289,7 @@
         "file": "proxies/ship_493.obj",
         "surface": true,
         "floor": -22,
-        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0"
-      },
-      {
-        "op": "mesh",
-        "cells": [
-          36,
-          44,
-          42,
-          44
-        ],
-        "file": "proxies/ship_493_sail.obj",
-        "surface": true,
-        "air": true,
-        "why": "the sail as its own shape: floats from 56 to 232 above the deck, the light passes under it"
+        "why": "user 2026-11-08 'mit Blender kannst du die Form des Schiffes besser nachmachen als in Bauklötzen' + 'in der Genauigkeit, dass wir später echte 3D-Modelle fürs Remake drauf setzen können': hull, decks, rails, mast measured on the drawn ship (remake/recipes/proxy_ship_493.py, game coordinates); replaces the cell heights, the rest of the rectangle is the sea at 0 | 2026-12-04 (user 'Keil vor dem Bug' / 'wie bei den Klippen'): port rail + port bow 11 units in (drawn port rail edge x 587), port hull side hidden under the deck, vertical stem below z 2: 2311 -> 643 shape pixels over the drawn sea"
       },
       {
         "op": "mesh",
@@ -8716,6 +9303,182 @@
         "surface": true,
         "air": true,
         "why": "user 2026-11-08 'links von der Galionsfigur ist auch noch ein harter Schatten': the figurehead as its own shape from the drawn statue bottom (z 22) to 64 with air below (drawn in layer A); in the solid hull mesh it was a column down to the sea over the drawn water (background test remake/tools/proxy_bgtest.py)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          0,
+          73,
+          21,
+          -22
+        ],
+        "why": "Ship AT SEA (user rec_20261204_1342 frames 3000 / 3150: light and dark boxes in the water): the sailing view shows far more sea than the dock rooms these ops were made for; the automatic fill put the extra sea at 0 (the pier band x 45..46 is water here) and left void behind the stern = walls. Every void / painted cell (not the deck cells, not the ship / sail / figure models) at the sea level -22; tools/waterray.py: 2096 cells, 497877 drawn water pixels on them"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          22,
+          44,
+          32,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          47,
+          22,
+          73,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          45,
+          25,
+          46,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          33,
+          33,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          44,
+          33,
+          44,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          44,
+          35,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          53,
+          43,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          33,
+          35,
+          40,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          36,
+          49,
+          36,
+          51,
+          -22
+        ],
+        "why": "user rec_20261204_1342 frame 3600 (room 495, 'vor der Galionsfigur', 'oben im Eck'): 13 painted sea cells beside the bow lie INSIDE the ship model's rectangle and kept the fill height 0 (the model only stamps the hull): small invisible boxes 22 above the sea, their shadows had cell-sized steps on the water. Sea level -22 like around them"
+      },
+      {
+        "op": "water",
+        "cells": [
+          37,
+          50,
+          37,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          38,
+          51,
+          38,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          43,
+          49,
+          43,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          42,
+          50,
+          42,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          41,
+          51,
+          41,
+          51,
+          -22
+        ],
+        "why": "(same) bow cell at the sea level"
+      },
+      {
+        "op": "water",
+        "cells": [
+          34,
+          41,
+          35,
+          43,
+          -22
+        ],
+        "why": "user rec_20261204_1342 frame 3600 ('oben im Eck'): AT SEA the dock rooms' gangway cells beside the port side (x 34 walkable at 0, x 35 painted at 0) are not drawn (the hull / rail covers them): a box from the sea up to 0 along the hull threw a long band with stepped edges over the water. Sea level -22 in the sailing rooms only (493 / 494 keep them)"
       }
     ],
     "526": [
@@ -31804,6 +32567,63 @@
         ],
         "replace": true,
         "why": "room 583 (waterfall cave, user 2026-12-03: hard vertical edge in the big waterfall + dark patches on the pond): the lower waterfall falls over the pond's front edge (plane y 40, x 36..42) off the picture; the void below was filled as water at 0 (the falling sheet read as a low floor + an 8 high step at the pond edge) -> deep floor at -160 so the pond's own front face carries the falling sheet (like 226 class B cliffs)"
+      }
+    ],
+    "543": [
+      {
+        "op": "water",
+        "cells": [
+          0,
+          0,
+          73,
+          22,
+          -22
+        ],
+        "why": "Verla dock (user rec_20261204_1342 frames 4200..4650: tall straight shadow walls over the water): the sea is void for the light (an indoor tileset: void = wall), only 541 cells were painted, at 0 = the dock's own height. The same pier drawing as the Mercator ship rooms 493..497, whose sea was measured at -22: every cell except the pier (x 45..46, y 23..40, x 44 at y 39..40) at -22; tools/waterray.py: 1745 cells, 414781 drawn water pixels on them"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          23,
+          44,
+          38,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          39,
+          43,
+          40,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          41,
+          73,
+          73,
+          -22
+        ],
+        "why": "(same) sea at -22"
+      },
+      {
+        "op": "water",
+        "cells": [
+          47,
+          23,
+          73,
+          40,
+          -22
+        ],
+        "why": "(same) sea at -22"
       }
     ]
   },
