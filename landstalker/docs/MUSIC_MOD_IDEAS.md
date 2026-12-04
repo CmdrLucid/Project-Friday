@@ -98,7 +98,7 @@ Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at fr
 | $08 | Healed | 3.89 s | pauses |
 | $0C | Fanfare 2 | 6.31 s | pauses |
 | $0B | Duke fanfare | 15.24 s | pauses |
-| $0D | Dog whistle | repeats | pauses |
+| $0D | Dog whistle | repeats | pauses (NOT moddable: left out 2026-12-04, the looping music of the one dog scene) |
 | $0F | Friday appears | 1.24 s | pauses |
 | $53 | Jump | 0.34 s | goes on |
 | $5D | Landing | 0.10 s | goes on |

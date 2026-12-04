@@ -891,7 +891,7 @@ static void lk_ws_page_music(void) {
 typedef struct { unsigned char num, kind; short cs; const char *name; } lk_ws_sfx_t;   /* kind 1 = the music pauses for it (the game waits for the original's end), 3 = over the music; cs = length in 1/100 s, -1 = repeats */
 static const lk_ws_sfx_t lk_ws_sfx[] = {
     { 0x05, 1, 196, "Chest opened" }, { 0x06, 1, 527, "Inn rest" }, { 0x07, 1, 221, "Game saved" }, { 0x08, 1, 389, "Healed" }, { 0x0C, 1, 631, "Fanfare 2" },
-    { 0x0B, 1, 1524, "Duke fanfare" }, { 0x0D, 1, -1, "Dog whistle" }, { 0x0F, 1, 124, "Friday appears" },
+    { 0x0B, 1, 1524, "Duke fanfare" }, { 0x0F, 1, 124, "Friday appears" },   /* (dog whistle $0D left out, user 2026-12-04: it is the looping music of the one dog scene, the game stops it after a fixed sleep: no length to give) */
     { 0x53, 3, 34, "Jump" }, { 0x5D, 3, 10, "Landing" }, { 0x54, 3, 62, "Fall" }, { 0x5E, 3, 19, "Ladder climb" }, { 0x51, 3, 12, "Sword swing" }, { 0x52, 3, 24, "Sword hit" },
     { 0x77, 3, 25, "Slash 1" }, { 0x78, 3, 35, "Slash 2" }, { 0x56, 3, 12, "Throw" }, { 0x5F, 3, 14, "Throw 2" }, { 0x63, 3, 23, "Put down 1" }, { 0x62, 3, 21, "Put down 2" },
     { 0x60, 3, 9, "Rebound" }, { 0x6E, 3, 27, "Thud" }, { 0x61, 3, 23, "Nigel hurt 1" }, { 0x64, 3, 28, "Nigel hurt 2" }, { 0x65, 3, 107, "Nigel dies" },

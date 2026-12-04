@@ -90,7 +90,7 @@ static void lk_mm_slashes(char *p) {
    headless, LANDSTALKER_ORIGPV_TEST, docs/MUSIC_MOD_IDEAS.md 'Sound effect lengths') / the same of the file, x volume %, x the Effects volume.  Until a file is
    decoded (a thread) the original plays.  The short pieces that pause the music (lk_sx_jingle) are music numbers: they use the song player above (played ONCE,
    the original runs on muted, so the game waits exactly as long as before) and are only stored in sounds.json. ---------- */
-static int lk_sx_jingle(int n) { return n == 5 || n == 6 || n == 7 || n == 8 || n == 0x0B || n == 0x0C || n == 0x0D || n == 0x0F; }
+static int lk_sx_jingle(int n) { return n == 5 || n == 6 || n == 7 || n == 8 || n == 0x0B || n == 0x0C || n == 0x0F; }   /* (not the dog whistle $0D: it loops, user 2026-12-04 left it out) */
 static const unsigned short lk_sx_ref[58] = { 3543,1217,1900,4129,2412,1893,1890,2419,2370,2315,2643,2290,4316,5313,2375,2666,1945,5496,1656,1544,1450,2363,1988,6342,16506,1938,4092,1374,2095,2095,2363,2393,4102,3458,4703,3494,4695,2900,5428,5045,1887,2095,1794,1790,1338,2795,3553,5857,2973,3297,13624,6697,6476,3693,2201,1966,3100,1844 };   /* $41..$7A: the original's loudest 10 ms (RMS, Effects volume 100) */
 typedef struct { int num, vol, frames, state; char path[1024]; int16_t *pcm; float peak; } lk_sx_t;   /* state 0 = to decode, 1 = ready, 2 = cannot be played */
 static lk_sx_t lk_sx[64]; static int lk_sx_n; static SDL_mutex *lk_sx_mx; static SDL_atomic_t lk_sx_busy, lk_sx_again;
@@ -203,7 +203,7 @@ static int lk_mm_start(int i) {
     lk_mm_bn = lk_mm_bi = 0; lk_mm_frame = 0; lk_mm_acc = 1.0; lk_mm_prev[0] = lk_mm_prev[1] = lk_mm_nowf[0] = lk_mm_nowf[1] = 0;
     lk_mm_lsf = (uint64_t)(lk_mm_p[i].ls * lk_mm_hz); lk_mm_lef = (uint64_t)(lk_mm_p[i].le * lk_mm_hz);
     if (lk_mm_p[i].ls <= 0 && lk_mm_p[i].le <= 0 && lk_mm_dec.tag_ls >= 0) { lk_mm_lsf = (uint64_t)lk_mm_dec.tag_ls; if (lk_mm_dec.tag_ll > 0) lk_mm_lef = (uint64_t)(lk_mm_dec.tag_ls + lk_mm_dec.tag_ll); }   /* the file's own loop (OGG LOOPSTART / LOOPLENGTH) when music.json sets none */
-    { const int n = lk_mm_p[i].num; lk_mm_fin = 0; lk_mm_once = (n == 0x10 || n == 0x2C || n == 0x1B || (lk_sx_jingle(n) && n != 0x0D)) && lk_mm_p[i].ls <= 0 && lk_mm_p[i].le <= 0 && lk_mm_dec.tag_ls < 0; }
+    { const int n = lk_mm_p[i].num; lk_mm_fin = 0; lk_mm_once = (n == 0x10 || n == 0x2C || n == 0x1B || lk_sx_jingle(n)) && lk_mm_p[i].ls <= 0 && lk_mm_p[i].le <= 0 && lk_mm_dec.tag_ls < 0; }
     if (lk_mm_dbg) printf("musicmod: piece $%02X -> %s (%d Hz, %d ch, loop frames %llu..%llu%s)\n", lk_mm_p[i].num, lk_mm_p[i].path, lk_mm_hz, lk_mm_ch, (unsigned long long)lk_mm_lsf, (unsigned long long)lk_mm_lef, lk_mm_once ? ", plays once" : "");
     return 1;
 }

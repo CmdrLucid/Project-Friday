@@ -8,7 +8,7 @@ loop_start / loop_end in seconds (default: the whole file repeats; loop_end 0 = 
 SAFETY (files come from mods): only plain file names inside <mods>/music (no paths, no links that lead out), allowed types only, at most 64 MB per file,
 at most 47 pieces; anything else is skipped with a message (the original music plays).  Missing music.json = no own music (the file is removed).
 OWN SOUND EFFECTS (2026-12-04): <mods>/sounds/sounds.json {"sounds": {"83": {"file": "jump.wav", "volume": 100}}}: the effects $41..$7A (65..122) and the short
-pieces that pause the music (5 6 7 8 11 12 13 15), same safety rules inside <mods>/sounds; WAV too (also for songs).
+pieces that pause the music (5 6 7 8 11 12 15), same safety rules inside <mods>/sounds; WAV too (also for songs).
 Output lines (UTF-8, TAB): 'M <number> <absolute path> <volume> <loop start s> <loop end s>' (songs + short pieces), 'E <number> <absolute path> <volume>' (effects); a first line 'OFF' = own music switched off (<mods>/switches.json).  tools/modlayer.py sync calls this at every start."""
 import json, os, sys
 
@@ -16,7 +16,7 @@ TYPES = (".mp3", ".ogg", ".wav")
 MAXSIZE = 64 << 20
 
 
-JINGLES = (5, 6, 7, 8, 0x0B, 0x0C, 0x0D, 0x0F)   # the short pieces that pause the music: chosen on the workshop's Sound effects page, stored in sounds.json
+JINGLES = (5, 6, 7, 8, 0x0B, 0x0C, 0x0F)   # (not the dog whistle $0D: it loops, left out 2026-12-04)   # the short pieces that pause the music: chosen on the workshop's Sound effects page, stored in sounds.json
 
 
 def read_cfg(folder, name, key, ok, what):
