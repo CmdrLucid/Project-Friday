@@ -5,6 +5,9 @@ Own sound effects, and Windows in ONE file. Thanks to **paul-met** for the ideas
 ### New since v1.12.1
 - **Own sound effects:** Options > Mods > Sound effects lists every effect the game really plays (55, with their original length). Put `.wav`, `.ogg` or `.mp3` files into the `sounds` folder of your mods and pick one per effect; it is matched to the original's loudness. The short jingles that pause the music (chest, level up ...) play once and the music goes on after.
 - **Mod Workshop:** the game music is silent while it is open, so you hear previews alone; on a piece or effect set to Original, the listen button plays the game's own sound to compare; moving the selection stops a preview, so one press plays the next one
+- **Mod Workshop, sound effects:** listening to a file in the list sounds exactly as loud as it will in the game; a file that cannot be played is shown red
+- **Lighting:** the ship and the harbours (Mercator, Verla) have day and night like outside, so a night trip stays night; the ship's figurehead, its bow and the piers have real 3D light shapes; rock walls in several forest rooms light softly instead of as bright boxes at night (sword light); no more round "phantom bush" lights on the grass in one forest room
+- **Water reflections:** Nigel is mirrored in the sea when he stands on a pier
 - **Quit Game** asks "Sure?" in your language; B takes the question back
 - **Windows, new:** the whole program as ONE exe (see Downloads). Your mods and the build folder choice live next to it.
 - Your settings, save files and mods keep working
