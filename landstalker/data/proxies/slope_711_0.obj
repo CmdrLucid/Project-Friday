@@ -1,10 +1,10 @@
-# room 711 SLOPED ROCK FACE piece 0: cells 32..34 x 31..31, slope towards +y from 112 (back edge) down to 80 (front edge) (remake/recipes/proxy_slope_rooms.py). GAME coordinates x east, y south, z up.
-v 512 496 112
-v 560 496 112
-v 560 512 80
-v 512 512 80
-v 512 496 80
-v 560 496 80
+# room 711 SLOPED ROCK FACE piece 0: cells 48..49 x 25..25, slope towards +y from 112 (back edge) down to 96 (front edge) (remake/recipes/proxy_slope_rooms.py). GAME coordinates x east, y south, z up.
+v 768 400 112
+v 800 400 112
+v 800 416 96
+v 768 416 96
+v 768 400 96
+v 800 400 96
 f 1 2 3 4
 f 5 4 3 6
 f 1 5 6 2
