@@ -34,7 +34,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_BOOTCOL` (tools/patch_bootcol.py) - / On (id 48, ~/.landstalker_bootcol, env LANDSTALKER_BOOTCOL=0|1), default Off. [docs: INDEX]
 - `LANDSTALKER_BOOTCOL_DBG` **(test aid)** (tools/patch_bootcol.py) - test aid: compare with the Python check [docs: DEBUGGING, FORMATS, HANDOFF]
 - `LANDSTALKER_BOOTCOL_KIND` **(test aid)** (tools/patch_bootcol.py) - Test aid: LANDSTALKER_BOOTCOL_KIND=5..8 = show those boots whatever is equipped (option on); LANDSTALKER_BOOTCOL_DBG=1 prints the boot pixel [docs: INDEX]
-- `LANDSTALKER_BOUNCE` (tools/patch_gpulight.py) - 2026-11-08 (user: options menu clean-up): no menu row any more; the old file is ignored. 2026-12-05 (user, after the Mercator stutter measurement: Bounce Light shows only on ~2 % of the pixels): OFF by default for everyone; LANDSTALKER_BOUNCE=1 switches it back on (LK_BOUNCECELL v1 keeps it cheap then) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_BOUNCE` (tools/patch_gpulight.py) - 2026-11-08 (user: options menu clean-up): no menu row any more; the old file is ignored. 2026-12-05 (user, after the Mercator stutter measurement: Bounce Light shows only on ~2 % of the pixels): OFF by default for everyone; LANDSTALKER_BOUNCE=1 switches it back on (LK_BOUNCECELL v1 keeps it cheap then) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_BOUNCE_CELLPOS` (tools/patch_gpulight.py) - LK_BOUNCECELL v1 (2026-12-05, players: stutter in Mercator; Deck desktop mode: walking frames > 20 ms 22..30 -> 1 with Bounce off): the gather read 4 big textures per sample [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_BOUNCE_D` (tools/patch_gpulight.py) - floor) and distance (LANDSTALKER_BOUNCE_D, 56 units), times its own colour, strength LANDSTALKER_BOUNCE_K (5; first look by eye 2026-11-06: 0.6 / 3 were invisible). Emissive / HUD pixels (mix after the light) and figures stay as they are.
 - `LANDSTALKER_BOUNCE_DBG` (tools/patch_gpulight.py) - (no comment at the read) [docs: DEBUGGING, HANDOFF]
@@ -139,7 +139,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: DEBUGGING, HANDOFF, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_RING` (tools/patch_gpulight.py) - LK_GL5RING v1: look-ahead ring width in blocks (was 1) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_RINGMS` (tools/patch_gpulight.py) - LK_GL5RING v1 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_GL5_STEPMS` (tools/patch_gpulight.py) - LK_GL5STEPSPREAD v1 (2026-12-05, Mercator stutter work: a new Day / Night sun step made every visible block
+- `LANDSTALKER_GL5_STEPMS` (tools/patch_gpulight.py) - LK_GL5STEPSPREAD v1 (2026-12-05, Mercator stutter work: a new Day / Night sun step made every visible block [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py, tools/patch_lightpre.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GOTO` (tools/patch_goto.py) - Closed-loop navigation for headless tests: LANDSTALKER_GOTO="603:37.02,36.02;603:40.00,30.00" walks Nigel to the waypoints [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
