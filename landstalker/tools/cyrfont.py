@@ -9,7 +9,8 @@ Output (both for U+0400..U+04FF, 256 entries; an entry without a glyph is all ze
                           capitals with marks taller than the line (Ї Ґ Й Ё) lose a repeated middle row, like the derived Ä / É)
   lang/cyr_glyphs7.dat = 'CYG7' + u16 first + u16 count + per glyph 8 bytes (8x8 menu tile rows, bit $80 = column 0; row 0 free like the
                           game's menu letters)
-Needs PIL for the .ttf (run once on the developer machine; the .dat files are shipped)."""
+Needs PIL for the .ttf (run once on the developer machine; the .dat files are shipped).  --fix: only put the hand-drawn MENU_FIX glyphs into
+the shipped lang/cyr_glyphs7.dat."""
 import re, struct, sys, os
 
 FIRST, COUNT = 0x400, 0x100
@@ -48,8 +49,25 @@ def menu_glyphs(ttf):
     return out
 
 
+# 8x8 menu glyphs drawn by hand where the font's 8 px rendering does not fit our tile (row 0 free, 7 rows): capital Й came out with its
+# breve in row 0 and only 5 body rows, so the message / help font (rows 1..7) showed a small й (user 2026-12-04, GitHub #18 'СЛОТ %d ПУСТОЙ').
+# Like Ё / Ї: the mark in row 1, the body one row shorter (И without its repeated middle row); small й: breve in row 2 over the body of и.
+MENU_FIX = {0x419: bytes(int(r.replace(".", "0").replace("#", "1"), 2) for r in (
+    "........", "..###...", "##...##.", "##..###.", "##.####.", "####.##.", "###..##.", "##...##.")),
+            0x439: bytes(int(r.replace(".", "0").replace("#", "1"), 2) for r in (   # small й: its breve was in rows 0..2 and the body lost a row
+    "........", "........", "..###...", "##...##.", "##..###.", "##.####.", "####.##.", "###..##."))}
+
+
+def fix_dat():
+    """apply MENU_FIX to the shipped lang/cyr_glyphs7.dat (no PIL / font files needed): python3 tools/cyrfont.py --fix"""
+    p = os.path.join(LANG, "cyr_glyphs7.dat"); d = bytearray(open(p, "rb").read()); first = struct.unpack(">H", d[4:6])[0]
+    for cp, rows in MENU_FIX.items(): d[8 + (cp - first) * 8: 16 + (cp - first) * 8] = rows
+    open(p, "wb").write(bytes(d)); print("cyrfont: %d hand-drawn menu glyph(s) -> %s" % (len(MENU_FIX), p))
+
+
 def main():
-    tg = text_glyphs(sys.argv[1]); mg = menu_glyphs(sys.argv[2])
+    if sys.argv[1:2] == ["--fix"]: return fix_dat()
+    tg = text_glyphs(sys.argv[1]); mg = menu_glyphs(sys.argv[2]); mg.update(MENU_FIX)
     a = b"CYGL" + struct.pack(">HH", FIRST, COUNT) + b"".join(struct.pack(">15H", *tg.get(cp, [0] * 15)) for cp in range(FIRST, FIRST + COUNT))
     b = b"CYG7" + struct.pack(">HH", FIRST, COUNT) + b"".join(mg.get(cp, bytes(8)) for cp in range(FIRST, FIRST + COUNT))
     open(os.path.join(LANG, "cyr_glyphs.dat"), "wb").write(a); open(os.path.join(LANG, "cyr_glyphs7.dat"), "wb").write(b)

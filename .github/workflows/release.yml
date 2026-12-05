@@ -44,6 +44,9 @@ jobs:
           assert not missing, missing
           assert not any("/src/recomp/" in x for x in n), "generated code must not be in the package"
           print("windows package ok,", len(n), "files")
+          one = open("landstalker/dist/Project-Friday-windows-x64.exe", "rb").read()   # the one-file exe: launcher + this zip + trailer
+          assert one[-8:] == b"PFONEFL1" and int.from_bytes(one[-32:-24], "little") == len(open("landstalker/dist/Project-Friday-windows-x64.zip", "rb").read()), "one-file exe trailer"
+          print("one-file exe ok,", len(one) // 1000000, "MB")
           PY
 
       - name: Self-test the AppImage (compiler + SDL2 headers, no ROM needed)
@@ -72,8 +75,9 @@ jobs:
           SHA=$(sha256sum Project-Friday-x86_64.AppImage | cut -d' ' -f1)
           WSHA=$(sha256sum Project-Friday-windows-x64.zip | cut -d' ' -f1)
           ISHA=$(sha256sum Project-Friday-Setup.exe | cut -d' ' -f1)
+          OSHA=$(sha256sum Project-Friday-windows-x64.exe | cut -d' ' -f1)
           VERSION="${GITHUB_REF_NAME:-test}"
-          sed -e "s/{VERSION}/${VERSION}/" -e "s/{SHA256}/${SHA}/" -e "s/{WSHA256}/${WSHA}/" -e "s/{ISHA256}/${ISHA}/" ../packaging/release_notes.md > ../../release_notes.md
+          sed -e "s/{VERSION}/${VERSION}/" -e "s/{SHA256}/${SHA}/" -e "s/{WSHA256}/${WSHA}/" -e "s/{ISHA256}/${ISHA}/" -e "s/{OSHA256}/${OSHA}/" ../packaging/release_notes.md > ../../release_notes.md
           ls -l
 
       - name: Upload as workflow artifact (manual test runs only; a full artifact storage quota must not fail a release)
@@ -86,6 +90,7 @@ jobs:
             landstalker/dist/Project-Friday-x86_64.AppImage
             landstalker/dist/Project-Friday-windows-x64.zip
             landstalker/dist/Project-Friday-Setup.exe
+            landstalker/dist/Project-Friday-windows-x64.exe
 
       - name: Create the GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -96,6 +101,7 @@ jobs:
           case "$GITHUB_REF_NAME" in *-*) PRE="--prerelease";; esac   # v0.4.0-rc1 -> pre-release
           gh release create "$GITHUB_REF_NAME" $PRE \
             landstalker/dist/Project-Friday-x86_64.AppImage \
+            landstalker/dist/Project-Friday-windows-x64.exe \
             landstalker/dist/Project-Friday-Setup.exe \
             landstalker/dist/Project-Friday-windows-x64.zip \
             --title "Project-Friday ${GITHUB_REF_NAME}" \

@@ -2381,3 +2381,47 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - Sword glow 425: lightedges --sword with LIGHTEDGES_CELLS 425 20 45 / 26 46: swedges 310 / 124 px; dump: the drawn cliff behind the path is only the 48 block + 32 plateau in the light -> rock wall light shapes needed (TODO -358).
 - Original pieces that END (LANDSTALKER_ORIGPV_TEST, SFX-only volume, RMS per 10 s): title $10 ~10 s, piano $2C ~85 s, ending $1B ~200 s; $11 $2E $1D $28 $2D loop.
 
+## Session 2026-12-04, music 'Original' came back after a restart (HANDOFF 0a614)
+- Symptom only when the game starts without tools/modlayer.py sync (Landstalker_Aufnahme.sh runs build/landstalker directly): lang/musicmod.dat (03:58) still had M 16 while Mods/music/music.json (07:31) had no 16. Fix LK_MUSICMOD v10 lk_mm_writedat.
+- Workshop click test recipe (hidden window, no touch of the real mods): LANDSTALKER_MODS=<dir>/mods python3 tools/modwsdata.py ROM lang <dir>/out <dir>/mods, then the game with LANDSTALKER_MODS + LANDSTALKER_WSDATA=<dir>/out/modws.dat (WITHOUT WSDATA the workshop uses the P line of build/lang/modws.dat = the REAL Mods folder and a save would overwrite the real music.json). WSOPEN=600 (title playing, title row selected); '76,0,-2' = Delete = Original; song field click 757,219, first song in the open list 760,287 (WSCLICKS coordinates = wsauto.png pixels, 1024 x 717); Return / Down keys do not reach the drop-down.
+
+## Session 2026-12-04 (later): own sound effects, workshop music silent, effect names (HANDOFF 0a614..0a620)
+- Lengths of the original effects: LANDSTALKER_ORIGPV_TEST=600:N headless + LANDSTALKER_WAV (effects with LANDSTALKER_VOL_MUSIC=0), end = last 10 ms block above 1 % of the peak; table MUSIC_MOD_IDEAS 'Sound effect lengths'.
+- Own effects: massan replay with every effect = a 1200 Hz beep: WAV identical to 'no sounds' up to the first effect (3.73 s); Ryuma inn replay with its save copy; LANDSTALKER_SNDCMD_TEST=F:N,.. = a sound command the 68K's way (chest $05 own 1 s tone: plays once, original muted until $10; $10 after 0.5 s cuts it).
+- Workshop click tests: WSCLICKS 'x,y,1' click, 'ms,0,-3' WAIT (NOT 'ms,-3,0' = a wheel of -3 steps); coordinates = wsauto.png pixels; keys pushed before the loop do not switch tabs reliably (click the tab).
+- Effect names: LANDSTALKER_MUSICMOD_LOG prints every sound command with its frame; 9 replays (docs/replays with save copies + rec_*.cfg env; scratch script deleted), ~2100 commands, LANDSTALKER_SHOT at the frames.
+- Workshop music silent: WAV title + workshop at frame 600: silent 10.1..12.9 s, effect previews alone, music back at 13.0 s; the landing preview was silent with channel muting only (lk_snd_sfx_mask) -> effect previews send $FE first.
+
+
+## Session 2026-12-04 (evening): workshop previews, Quit Game question, Windows one-file exe (HANDOFF 0a621, 0a622)
+- 'No sound at all' on the Deck: the default sink was a Bluetooth headset (`pactl info` -> Default Sink bluez_output...); a headless LANDSTALKER_WAV run had sound. Check the sink before debugging the game.
+- Effect preview end: LANDSTALKER_EFFPV_TEST=700:61 headless -> 'effect preview over at frame 737'; game way vs preview way of $61 (SNDCMD_TEST 300:61 vs 300:FE,303:61): both 0.20 s, peak 7868 / 8177, correlation 0.83.
+- Quit Game: tools/langsweep_options.py now ends with root Mods row, Quit Game, ONE A ('SURE?'), B (still in the list); the old sweep stopped one row short since the Mods row exists.
+- One-file exe under Wine: Proton 10.0 wine64 (recipe in 'Windows package (2026-10-16)'), WINEPREFIX in ~/Project-Friday-Test/lktest/onefile, exe copied into a folder with an umlaut; `--help` = unpack + Python start without a build (zig does not work under Wine); a copy with other trailer id bytes (python: b[-24:-8]) = 'new version'.
+
+## Session 2026-12-04 ship rooms (HANDOFF 0a624)
+- Rooms of the voyage from the chk (rec_20261204_1342): 700 -> 632 -> 644 (frame 840) -> 494 (1440) -> 497 (3000, map in between) -> 495 (3600) -> 543 (4080). 493..495 share one picture, 497 has its own (no pier); all tileset 3 = indoor light (key light az 330 el 60, no sun).
+- Light height dumps of the replay: EXTRA="LANDSTALKER_LT_DUMPFILE=DIR/lt" tools/lightshots.sh REC DIR FRAME (proxysurvey warps do not reach 497 / 543 / 644); tools/waterray.py DIR ROOMS (+ --feet, --levels; levels only move the painted cells, a scratch test filling void + water to L gave the full picture).
+- Shape over drawn sea: project the OBJ triangles (U = x - y + 1184, V = (x + y) / 2 - z) and count sea colours 0,72,108 / 36,108,144 / 72,216,252: hull 2311 -> 639.
+- Bisecting light faults: LANDSTALKER_LT_KEY=0 (key light), LT_MODELSM=0 (model shadow map), LT_AO=0 (room light off = all 1.0), LT_MODEL=0 (field view ray); ratio picture lit / LANDSTALKER_LIGHTING=0 per 8 px block. Decisive test: the OLD sail moved to the new place also got the edge -> ownership, not geometry.
+- 'sync: DIFFERS' once in a hidden-window replay: rerun gave 'exact' (a timing hiccup, not the data).
+
+## Session 2026-12-04 night: quick light mode, figurehead sculpt, bow light, room 496, pier (HANDOFF 0a625..0a627)
+- Quick light mode (LANDSTALKER_LIGHTDATA file, reloaded live): pictures pixel identical to the built-in tables (rooms 493 / 632 / 5 at 15 h + 22 h); change to picture (round trip) 9 s instead of a build.
+- Figurehead: the user's Magnific picture is an exact 20x enlargement of the drawing (U = 974.75 + X/20, V = 660.25 + Y/20); sculpt 350 000 triangles -> light shape 43 700 (was 94 900), fit IoU 0.875; rejected: cylinder, metaball blob, skin-modifier sculpt.
+- Bow causes (parked quick-mode games, LT_DUMPFINE, single terms off): deck ground 48 under the bow = solid column (box shadow) -> sea -22 + air; rectangle op over water cells = triangle -> row ops only on the cells the hull covers; bow cells as ground = cell-sized zigzag -> WATER ops. Water ops run before ground ops; a ground op with replace clears the water mark of older water cells.
+- Room 496: LANDSTALKER_LT_DUMPFILE showed fill 0 + void (indoors = walls) for the painted sea; fix water -22 for the whole room.
+- Pier: recipe pier_496.py fitted on plane A pixels of 496 (pier_fit.py), IoU 0.941; the same drawing pixel for pixel (12 264 px) in rooms 493, 494, 495, 496, 543 (compared with rom_picture.py, same window); one OBJ + one op per room, water -22 under cells 45..46 x 23..40, 44 x 39..40.
+
+## Session 2026-12-05 ship day / night (LK_SHIPSUN v1) (HANDOFF 0a628)
+- Symptom (user): at night Mercator harbour -> ship trip shows day -> Verla night again. Cause: lk_dn_on = option && lk_lt_sun; lk_lt_isout decides sun rooms by tileset (0/7/12/13/14/17, room table $0A0A00 byte 4); rooms 493..497 and 543 / 544 have tileset 3 (also the churches 613, 614, 699, 700, 721) = indoor.
+- Fix: rooms 493..497, 543, 544 listed by number in lk_lt_isout (patch_lights.py); no firefly spots there. Existing hand-made data (water -22, meshes with air) work in the outdoor path (corrections drop the auto hip-roof proxies, meshes become slabs). CORRECTION same session: cloud shadows NOT in these rooms (lk_cs_isout keeps the tileset rule; on the open sea they were long dark diagonal streaks over the water, user: 'ganz viele Schatten wieder im Wasser, die da nicht sein sollten'; pictures without clouds checked: only the soft pier / hull shadow).
+- Checks (GPU hidden window): lightspot.py 7 / 9 / 15 / 18 / 20 / 22 h in all 7 rooms (spots 493..497 39.08,42.08,0010; 496 / 543 / 544 44.0C,39.07,0010); gotcha: warping into 495 starts the sailing scene and later warps in that run stay in 495 -> run 494 / 495 in their own runs. lightedges --spots 493,494,495,497: 0 hard pixels (496 / 543 / 544 got no start cell). Normal build verify_build 236 ok.
+## Session 2026-12-05 phantom bushes 456 + rock shapes 449 / 445 (HANDOFF 0a629)
+- 456: plants.json third bush row at y 392 (14 hits, grass behind the hedge) -> NOT_PLANTS[456]; plants.py 456 --write: 72 -> 58 bushes, only room 456 changed. Night sword (lightedges cells 456 20.08 23.08): no round bush lights.
+- 449: back wall edge-on + masses b / c / d from the light's cell heights (blur 9) + front cliff water op -16. Sword edge px (lightedges --spots --sword): spot 5 270 -> 96, spot 2 215 -> 45, spot 4 197 -> 53, spot 8 47 -> 101 (arc trail marks only); daylight 0. Rejected: flat slope prism, flat 128 column.
+- 445: two edge-on polygon rocks; spot 8 rectangles gone (82 px remaining = outline marks). Built game == quick mode pixel for pixel (449 at 40.08,23.08 hour 22). lightedges.py now passes LANDSTALKER_LIGHTDATA.
+
+## Session 2026-12-05 workshop sound effects bug check (HANDOFF 0a630)
+- Five bugs (drop-down loudness, own-effect preview not a preview, Listening line stuck, static decoder buffer, unplayable row not red); see HANDOFF 0a630. Headless: preview vs game way peak 2341 / 2341, RMS 1047 / 1047 (beep_loud / beep_quiet).
+- Window tests in a hidden window with ~/Project-Friday-Test/lktest/sfxws (LANDSTALKER_MODS + WSDATA + MUSICMOD_DAT test files, WSCLICKS; keys are processed after all clicks; state starts empty each run; SDL_AUDIODRIVER=dummy). Test aid LANDSTALKER_SFXPV_TEST='F:N:file' = drop-down preview of file as effect N (hex) at frame F.

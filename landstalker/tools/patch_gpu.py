@@ -192,7 +192,8 @@ static int lk_gpu_present(const uint8_t *fb, int sw, const lk_rect *r, int ow, i
   lk_glActiveTexture(0x84C2); lk_glBindTexture(0x0DE1, (lkGLuint)lk_gpu_t23[0]); lk_glActiveTexture(0x84C3); lk_glBindTexture(0x0DE1, (lkGLuint)lk_gpu_t23[1]); lk_glActiveTexture(0x84C0);   /* LK_SSHARP2 v1: restore units 2 / 3 */
   { static int shot = -1; static const char *list; static int fn;   /* test aid LANDSTALKER_PRESENT_SHOT: the presented GPU picture */
     if (shot < 0) { list = getenv("LANDSTALKER_PRESENT_SHOT"); shot = list != 0; }
-    if (shot && lk_shot_wanted(list, platform_frame_number())) { uint32_t *b = (uint32_t *)malloc((size_t)r->w * r->h * 4), *t = (uint32_t *)malloc((size_t)r->w * r->h * 4); char pth[700]; const char *d = getenv("LANDSTALKER_SHOT_DIR");
+    extern long lk_ltd_shot_at;   /* LK_LTDATABIN v1 (tools/patch_lights.py): also a picture N frames after each light data load (LANDSTALKER_LIGHTDATA_SHOT) */
+    if ((shot && lk_shot_wanted(list, platform_frame_number())) || (lk_ltd_shot_at >= 0 && platform_frame_number() >= lk_ltd_shot_at && (lk_ltd_shot_at = -1, 1))) { uint32_t *b = (uint32_t *)malloc((size_t)r->w * r->h * 4), *t = (uint32_t *)malloc((size_t)r->w * r->h * 4); char pth[700]; const char *d = getenv("LANDSTALKER_SHOT_DIR");
       if (b && t) { int yy; lk_glPixelStorei(0x0D02, 0); lk_glPixelStorei(0x0D05, 4); lk_glReadPixels(r->x, oh - r->y - r->h, r->w, r->h, 0x80E1, 0x1401, b);
         for (yy = 0; yy < r->h; yy++) memcpy(t + (size_t)yy * r->w, b + (size_t)(r->h - 1 - yy) * r->w, (size_t)r->w * 4);
         snprintf(pth, sizeof pth, "%%s/present_%%06ld_gpu.png", d ? d : ".", platform_frame_number()); lk_shot_png(pth, t, r->w, r->h, 1); fn++; }

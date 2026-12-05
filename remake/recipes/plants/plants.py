@@ -34,6 +34,7 @@ TREE_OPS = ("pine_court", "tree_")   # pine_cl (hand-made 4 pine groups) dropped
 
 NOT_PLANTS = {r: {("bush", 536, 392), ("bush", 536, 408), ("bush", 712, 424), ("bush", 536, 440), ("bush", 392, 488)} for r in (641, 642, 643, 644)}   # false template hits on the docks' PAVED PATH (blue-green stone floor, not water; user 2026-11-21: 'da ist kein Busch', 'das ist ein normaler Weg'), dropped
 NOT_PLANTS[560] = {("bush", 408, y) for y in range(760, 857, 16)}   # Greenmaze 560 (user rec_20261202_0521 at the stone chimney, 2026-12-02: 'wirft da irgendwo einen runden Schatten'): a row of 7 bush hits at x 408 (foot 32) whose crowns sit over the drawn PATH; nothing round is drawn there; their sword-light shadows were the round shadow
+NOT_PLANTS[456] = {("bush", x, 392) for x in range(248, 457, 16)}   # forest path 456 (user 2026-12-05: 'Phantombuesche' top left, seen at night with the sword light; '3 Reihen Buesche, es sind aber nur 2'): the drawn hedge is TWO bushes deep (cells y 26 / 27, feet z 16 / 18); a third row of 14 hits at y 392 (cell row 24, on the walkable grass behind the hedge) had no drawn bush of its own
 NO_PLANE_B = {34, 35}   # Mercator castle tower: plane B paints the forest far BELOW the tower (backdrop, not the room's ground)
 
 def planeB(room):

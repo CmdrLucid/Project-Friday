@@ -38,6 +38,7 @@ jobs:
           path: |
             landstalker/dist/Project-Friday-windows-x64.zip
             landstalker/dist/Project-Friday-Setup.exe
+            landstalker/dist/Project-Friday-windows-x64.exe
           retention-days: 1
 
   windows:
@@ -64,6 +65,8 @@ jobs:
           else { gh release download --repo $env:GITHUB_REPOSITORY --pattern "Project-Friday-windows-x64.zip" } }
           if (-not (Test-Path Project-Friday-Setup.exe)) {   # releases before the installer (2026-11-19) have none: the installer steps are skipped
           if ($env:TAG) { gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern "Project-Friday-Setup.exe" } else { gh release download --repo $env:GITHUB_REPOSITORY --pattern "Project-Friday-Setup.exe" } }
+          if (-not (Test-Path Project-Friday-windows-x64.exe)) {   # the one-file exe (2026-12-04); older releases have none: its step is skipped
+          if ($env:TAG) { gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern "Project-Friday-windows-x64.exe" } else { gh release download --repo $env:GITHUB_REPOSITORY --pattern "Project-Friday-windows-x64.exe" } }
           Expand-Archive -Path Project-Friday-windows-x64.zip -DestinationPath pkg
           Get-ChildItem pkg/Project-Friday | Select-Object -First 20 | ForEach-Object { $_.Name }
 
@@ -123,3 +126,24 @@ jobs:
           if (Test-Path "$dir\Project-Friday.exe") { Write-Output "uninstall left the program"; exit 1 }
           if (-not (Test-Path "$env:LANDSTALKER_DATA")) { Write-Output "note: no data folder was made by the self-test" }
           Write-Output "installer ok (install, self-test, uninstall)"
+
+      - name: One-file exe (unpacks itself into LOCALAPPDATA once per version, then the self-tests from there; skipped when there is none)
+        shell: pwsh
+        env:
+          LANDSTALKER_DATA: ${{ runner.temp }}\pf-data-one
+        run: |
+          if (-not (Test-Path Project-Friday-windows-x64.exe)) { Write-Output "no Project-Friday-windows-x64.exe: skipped"; exit 0 }
+          $d = "$env:RUNNER_TEMP\pf-one dir"; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item Project-Friday-windows-x64.exe "$d\Project-Friday.exe"
+          $app = "$env:LOCALAPPDATA\Project-Friday\app"
+          & "$d\Project-Friday.exe" --selftest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($f in "payload_id.txt", "firstrun.py", "python\python.exe", "vendor\zig\zig.exe") { if (-not (Test-Path "$app\$f")) { Write-Output "missing after unpacking: $f"; exit 1 } }
+          $t = Measure-Command { & "$d\Project-Friday.exe" --help | Out-Null }
+          Write-Output "second start (no unpacking): $($t.TotalSeconds) s"
+          if ($t.TotalSeconds -gt 20) { Write-Output "second start unpacked again?"; exit 1 }
+          & "$d\Project-Friday.exe" --selftest-build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item -Recurse -Force $app
+          & "$d\Project-Friday.exe" --help | Out-Null
+          if (-not (Test-Path "$app\payload_id.txt")) { Write-Output "a deleted app folder was not made again"; exit 1 }
+          Write-Output "one-file exe ok (unpack, self-tests, second start, deleted folder made again)"

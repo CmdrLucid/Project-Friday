@@ -21,6 +21,10 @@ PY_EMBED = "https://www.python.org/ftp/python/%s/python-%s-embed-amd64.zip" % (P
 SDL_VERSION = "2.32.10"
 SDL_URL = "https://github.com/libsdl-org/SDL/releases/download/release-%s/SDL2-devel-%s-mingw.tar.gz" % (SDL_VERSION, SDL_VERSION)
 CAPSTONE = "capstone==5.0.6"
+MINIZ_VERSION = "3.0.2"   # unzip code of the one-file exe (packaging/launcher_win.c PF_ONEFILE), MIT
+MINIZ_URL = "https://github.com/richgel999/miniz/releases/download/%s/miniz-%s.zip" % (MINIZ_VERSION, MINIZ_VERSION)
+MINIZ_SHA256 = "ada38db0b703a56d3dd6d57bf84a9c5d664921d870d8fea4db153979fb5332c5"
+ONEFILE = "Project-Friday-windows-x64.exe"   # the one-file exe (user 2026-12-04: one exe for everything; GitHub #30 a portable version)
 
 
 def get_zig_windows():
@@ -51,6 +55,12 @@ def main():
     zig_win = get_zig_windows()
     pyzip = fetch(PY_EMBED, os.path.join(CACHE, os.path.basename(PY_EMBED)))
     sdl_tar = fetch(SDL_URL, os.path.join(CACHE, os.path.basename(SDL_URL)))
+    mzip = fetch(MINIZ_URL, os.path.join(CACHE, os.path.basename(MINIZ_URL)))
+    if hashlib.sha256(open(mzip, "rb").read()).hexdigest() != MINIZ_SHA256:
+        sys.exit("miniz download has the wrong checksum: " + mzip)
+    mzdir = os.path.join(CACHE, "miniz-" + MINIZ_VERSION)
+    with zipfile.ZipFile(mzip) as z:
+        z.extractall(mzdir)
 
     pkg = os.path.join(a.out, "Project-Friday")
     if os.path.isdir(pkg):
@@ -125,6 +135,7 @@ def main():
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "m68k", "m68k.h"), os.path.join(lic, "Musashi-header-with-licence.h.txt"))
     copy(os.path.join(zig_win, "LICENSE"), os.path.join(lic, "zig-LICENSE-MIT.txt"))
     copy(os.path.join(sdl_root, "LICENSE.txt"), os.path.join(lic, "SDL2-LICENSE-zlib.txt"))
+    copy(os.path.join(mzdir, "LICENSE"), os.path.join(lic, "miniz-LICENSE-MIT.txt"))   # the launcher's unzip code (one-file exe)
     for n in glob.glob(os.path.join(sp, "capstone-*.dist-info", "LICENSE*")):
         copy(n, os.path.join(lic, "capstone-LICENSE-BSD.txt"))
     pylic = os.path.join(py, "LICENSE.txt")
@@ -144,7 +155,7 @@ def main():
         "Non-commercial use only: Genesis Plus GX and Musashi are free for non-commercial use only.\n"
         "Complete source of everything in this package: this folder (launcher, patches, tools, vendor\\genrecomp = genrecomp + Genesis Plus GX\n"
         "unmodified; our changes are the tools\\patch_*.py files, applied on your machine) and https://github.com/cmdrlucid/Project-Friday\n"
-        "Bundled: Python (embeddable, PSF licence), zig (MIT, C compiler), SDL2 (zlib), capstone (BSD).\n\n"
+        "Bundled: Python (embeddable, PSF licence), zig (MIT, C compiler), SDL2 (zlib), capstone (BSD), miniz (MIT, in the launcher).\n\n"
         "Start: double-click Project-Friday.exe. On the first start it asks where the built game (about 1 GB) should go: the standard folder\n"
         "C:\\Users\\<your name>\\AppData\\Local\\Project-Friday or a folder you choose (a sub folder Project-Friday-Build is made there; the choice is kept in\n"
         "build_folder.txt in this folder). Change it later with 'Change build folder.bat' (or Project-Friday.exe --choose-build-folder).\n"
@@ -153,14 +164,15 @@ def main():
     open(os.path.join(pkg, "README.txt"), "w", newline="\r\n").write(notice)
     open(os.path.join(pkg, "Change build folder.bat"), "w", newline="\r\n").write('@echo off\n"%~dp0Project-Friday.exe" --choose-build-folder\n')   # GitHub #26
     for need in ("genrecomp-LICENSE-MIT.txt", "Genesis-Plus-GX-LICENSE.txt", "Musashi-header-with-licence.h.txt", "zig-LICENSE-MIT.txt",
-                 "SDL2-LICENSE-zlib.txt", "capstone-LICENSE-BSD.txt", "Project-Friday-LICENSE-MIT.txt", "Galmuri-font-LICENSE-OFL.txt", "NOTICE.txt"):
+                 "SDL2-LICENSE-zlib.txt", "miniz-LICENSE-MIT.txt", "capstone-LICENSE-BSD.txt", "Project-Friday-LICENSE-MIT.txt", "Galmuri-font-LICENSE-OFL.txt", "NOTICE.txt"):
         if not os.path.isfile(os.path.join(lic, need)):
             sys.exit("licence file missing in the package: " + need)
 
     # launcher exe (cross-compiled with the Linux zig)
     zig = os.path.join(zig_linux, "zig")
-    subprocess.check_call([zig, "cc", "-target", "x86_64-windows-gnu", "-municode", "-O2", "-o", os.path.join(pkg, "Project-Friday.exe"),
-                           os.path.join(HERE, "launcher_win.c")], env=dict(os.environ, ZIG_GLOBAL_CACHE_DIR=os.path.join(CACHE, "zigcache")))
+    subprocess.check_call([zig, "cc", "-target", "x86_64-windows-gnu", "-municode", "-O2", "-DPF_ONEFILE", "-I", mzdir, "-o", os.path.join(pkg, "Project-Friday.exe"),
+                           os.path.join(HERE, "launcher_win.c"), os.path.join(mzdir, "miniz.c")], env=dict(os.environ, ZIG_GLOBAL_CACHE_DIR=os.path.join(CACHE, "zigcache")))
+    # (the same launcher in the zip / installer: without the appended trailer it starts python\ next to itself as before)
 
     pdb = os.path.join(pkg, "Project-Friday.pdb")      # debug symbols of the launcher: not needed
     if os.path.isfile(pdb):
@@ -176,6 +188,15 @@ def main():
                 full = os.path.join(r, f)
                 z.write(full, os.path.join("Project-Friday", os.path.relpath(full, pkg)))
     print("built", out, "%.0f MB" % (os.path.getsize(out) / 1e6))
+
+    # one-file exe = the launcher + this zip + trailer (uint64 zip size, 16 hex chars payload id, magic); the launcher unpacks it once per id
+    one = os.path.join(a.out, ONEFILE)
+    zb = open(out, "rb").read()
+    pid = hashlib.sha256(zb).hexdigest()[:16].encode()
+    with open(one, "wb") as f:
+        f.write(open(os.path.join(pkg, "Project-Friday.exe"), "rb").read()); f.write(zb)
+        f.write(len(zb).to_bytes(8, "little")); f.write(pid); f.write(b"PFONEFL1")
+    print("built", one, "%.0f MB" % (os.path.getsize(one) / 1e6), "payload", pid.decode())
 
     # installer exe (user 2026-11-19: one exe instead of a zip; same files as the zip): NSIS makensis (apt-get install nsis)
     setup = os.path.join(a.out, "Project-Friday-Setup.exe")

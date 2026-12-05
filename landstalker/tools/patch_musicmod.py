@@ -18,11 +18,21 @@ the other scene pieces loop): their songs play once too (unless music.json / the
 (2) a loaded save state (LK_QSTATE v2, no z80_set_context) restarts the song of the state's room music g_BGM $FF1156 (patch_savestate.py calls lk_musmod_stateload)
 instead of the song of the room before going on.  Test aid LANDSTALKER_ORIGPV_TEST=F:N (hex) = at frame F the driver plays the original piece N.
 v6 (third review 2026-12-02): Windows: one path form ('/'), a volume change in the workshop no longer restarts the song and measures it again; removing a song while the loudness thread runs makes it look once more.
+v10 (2026-12-04, user: Original chosen in the workshop, the old song came back after a restart): every workshop change rewrites <exe dir>/lang/musicmod.dat
+at once (lk_mm_writedat; a start without tools/modlayer.py sync, e.g. the test recording script, read the old list).
+v11 (2026-12-04): the workshop preview also plays the driver's effects $41..$7A (Sound effects page of LK_MODWS v23).
+v12 (2026-12-04, user: make the sound effects replaceable): OWN SOUND EFFECTS from <mods>/sounds/sounds.json (musicmod.dat 'E' lines): an effect $41..$7A with an
+own sound is dropped at the mailbox (lk_musmod_cmd returns 1; the game does not wait for effects) and the decoded file (WAV / OGG / MP3, a thread, at most 10 s) is
+mixed at once, matched to the original effect's loudest 10 ms; the short pieces that pause the music play ONCE through the song player (the original runs on muted:
+the game waits as before), a later music command cuts them, never resumed in the middle.  WAV support for songs too.
+v15 (2026-12-05, user: 'prüf die Soundeffekte in der Modwerkstatt nochmal auf Bugs'): an OWN effect is previewed as a preview of its own (a copy, matched to the original like in the game, effects volume): it ends / stops like every preview (before it went through the game's voices and the 'Listening' line stayed); the drop-down hears a file AS the effect (lk_sfxmod_listen_file; before: the song preview at a fixed x0.35); the decoder's read buffer is on the stack (the decoder thread and the preview decode at once).
+v14 (2026-12-04, user): an EFFECT preview ends by itself (heard, then ~0.3 s silent): one press of the listen button plays the next one.
+v13 (2026-12-04, user): the game's music is silent while the Mod Workshop is open (lk_musmod_wsopen from patch_modws.py; previews play alone; an original MUSIC piece preview unmutes).
 test aids LANDSTALKER_MUSICMOD_LOG=1 (what it does), LANDSTALKER_MUSICMOD_DAT=<file>.  No musicmod.dat = sample identical to before.
 Needs patch_sndsep.py, patch_sndclock.py, patch_sndnative.py, patch_wav.py before it.  Idempotent.  usage: patch_musicmod.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_MUSICMOD v9"
+VER = "LK_MUSICMOD v15"
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(root, "ext", "Genesis-Plus-GX", "core")
 
@@ -37,7 +47,7 @@ def patch(path, fn):
 
 def mem68k(s):
     a = "      { extern int lk_snd_zw(unsigned a, unsigned v); if (lk_snd_zw(address & 0x1FFF, data)) return; }   /* LK_SNDCLOCK v4: mailbox FIFO */\n"
-    return rep(s, a, "      if ((address & 0x1FFF) == 0x1FFF) { extern void lk_musmod_cmd(unsigned v); lk_musmod_cmd(data); }   /* " + VER + ": the music command (own songs) */\n" + a, "mem68k zram write")
+    return rep(s, a, "      if ((address & 0x1FFF) == 0x1FFF) { extern int lk_musmod_cmd(unsigned v); if (lk_musmod_cmd(data)) return; }   /* " + VER + ": the sound command (own songs; an effect with an own sound never reaches the driver) */\n" + a, "mem68k zram write")
 
 def sound(s):
     s = rep(s, "int lk_snd_gain(int hw) { lk_vol_load(); int v = (lk_snd_sfx_mask() >> hw) & 1 ? lk_vol_sfx : lk_vol_music; return v * 256 / 100; }",
@@ -64,7 +74,8 @@ patch(os.path.join(root, "src", "platform_sdl.c"), plat)
 def bus(s):   # v8: the original-piece preview's save / restore (zram, the chips and the Z80 are visible here; lk_qst_* come from patch_savestate.py, linked)
     return s + r'''
 /* ---- %s (tools/patch_musicmod.py): listen to an ORIGINAL piece in the Mod Workshop, then the sound exactly as before ---- */
-int lk_snd_origpv(int num) {   /* num 1..$2F: save (once) + start that piece; 0 = put everything back.  1 = done */
+void lk_snd_mailbox(int num) { extern void lk_nat_ram_w(unsigned a, unsigned v); zram[0x1FFF] = (uint8)num; lk_nat_ram_w(0x1FFF, (unsigned)num); }   /* test aid LANDSTALKER_SNDCMD_TEST: a command as from the 68K (no saved state) */
+int lk_snd_origpv(int num) {   /* num 1..$2F (v11: or an effect $41..$7A): save (once) + start that piece; 0 = put everything back.  1 = done */
     extern int lk_qst_snd(uint8_t *b, int load), lk_qst_z80(uint8_t *b, int load), lk_nat_snap(uint8_t *b, int load); extern void lk_nat_ram_w(unsigned a, unsigned v);
     static uint8_t *buf; static int ns, nz, nn;
     if (num <= 0) {

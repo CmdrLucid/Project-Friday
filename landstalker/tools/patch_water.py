@@ -14,6 +14,7 @@ read through a small slow ripple (v2: under half a pixel, mixed between two neig
 (docks / sea rooms: few animated tiles among static ones).  Picture only.  Independent of Lighting.  Not with HD graphics.
 Option: Options > Graphics > Water Reflections (id 52, ~/.landstalker_water, env LANDSTALKER_WATER=0|1 wins), default On.
 Test aid: LANDSTALKER_WATER_DBG=1 (room groups + figures every 60 frames), =2 (water pixels magenta).
+v7 (2026-12-05): LK_WRPIER v1: on the pier of the ship rooms 493..497 / Verla 543 / 544 the mirror line is the sea 22 below the planks (the reflection showed only as a faint blob).
 v6 (2026-11-29): no reflection for RAFTS (entity type $35: flat on the water, the flipped copy looked turned by 90 degrees); LANDSTALKER_WATER_DBG=3 prints the figure types every 60 frames.
 v5 (2026-11-18, room 175): pool rim tiles (half floor edge, half water) count in the waterfall shrine rooms (lk_wr_tcls).
 v3 (2026-11-06): the scan box is +-48 px wide (sword swings), Boot Colors recolour the reflection too (lk_bc_pix).
@@ -76,7 +77,9 @@ static void lk_wr_step(void) {   /* once per map frame: the reflection picture f
         if (qx < 0 || qy < 0 || qx >= 74 || qy >= 74) continue;
         w3 = UW(0xFFD192 + 148 * qy + 2 * qx); h3 = w3 == 0x4000 ? 0 : 16 * ((w3 >> 8) & 15); if (h3 < zw) zw = h3; }
       if (lk_wr_foot < 0) { const char *e = getenv("LANDSTALKER_WATER_FOOT"); lk_wr_foot = e ? atoi(e) : 1; }
-      if (lk_wr_foot) zw = gz;   /* default (user 2026-11-06 picked B of A / B): mirror at the floor under the figure, the reflection starts at the feet; LANDSTALKER_WATER_FOOT=0 = mirror at the water plane in front (A, physically offset) */
+      if (lk_wr_foot) zw = gz;
+      if (((lk_o_room >= 493 && lk_o_room <= 497) || lk_o_room == 543 || lk_o_room == 544) && gz <= 16) zw = -22;   /* LK_WRPIER v1 (user 2026-12-05: 'sollte Nigel auf dem Steg nicht eine Reflexion im Wasser haben?'): on the Mercator / Verla pier the sea lies 22 below the planks (the light data's sea level -22 = the posts' drawn water line); mirrored at the planks the reflection fell onto the pier itself and only a faint blob of the head showed below it.  Not on the ship deck (48): the hull hides that water */
+      /* default (user 2026-11-06 picked B of A / B): mirror at the floor under the figure, the reflection starts at the feet; LANDSTALKER_WATER_FOOT=0 = mirror at the water plane in front (A, physically offset) */
       M = ay + (fz > zw ? fz - zw : 0); }   /* mirror line = foot line + the figure's height above the water plane (a jump mirrors at the water too) */
     nf++;
     x0 = ax - 48; x1 = ax + 48;   /* v3: the sword swing reaches ~40 px to the side (user 2026-11-06: the sword was missing in the reflection; was +-28) */ y0 = ay - (M - ay) - 72; if (x0 < 0) x0 = 0; if (x1 > LK_OSW - 1) x1 = LK_OSW - 1; if (y0 < 0) y0 = 0;

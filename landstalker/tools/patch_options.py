@@ -278,7 +278,7 @@ static void lk_opt_arrows(void) {
 static void lk_opt_page(void) {   /* the whole page: labels, values, and the frame when inside the list; uploaded to the window plane */
     int r, c; M68kContext sv = g_m68k;
     for (r = 0; r < 17; r++) for (c = 0; c < 36; c++) bus_write16(0xFF1E04u + (uint32_t)r * 0x80u + (uint32_t)c * 2u, 0xA000);
-    for (r = 0; r < lk_opt_vis(); r++) { int ar = r + lk_opt_scroll, id = lk_opt_rowid(ar); lk_opt_put(3, lk_opt_rowy(r), lk_opt_rowname(ar)); if (id >= 100) lk_opt_put(20, lk_opt_rowy(r), lk_opt_bindtext(id)); else if (id >= 0) lk_opt_put(22, lk_opt_rowy(r), lk_opt_val(id, platform_option_get(id))); else if (id == -1 - LK_RQUIT) lk_opt_put(22, lk_opt_rowy(r), lk_opt_quitarm ? "PRESS A" : ""); else lk_opt_put(31, lk_opt_rowy(r), ">");   /* page rows of the root: the arrow at the right edge (long names such as 'Schwierigkeit / Hilfe', 2026-11-02) */ }
+    for (r = 0; r < lk_opt_vis(); r++) { int ar = r + lk_opt_scroll, id = lk_opt_rowid(ar); lk_opt_put(3, lk_opt_rowy(r), lk_opt_rowname(ar)); if (id >= 100) lk_opt_put(20, lk_opt_rowy(r), lk_opt_bindtext(id)); else if (id >= 0) lk_opt_put(22, lk_opt_rowy(r), lk_opt_val(id, platform_option_get(id))); else if (id == -1 - LK_RQUIT) lk_opt_put(22, lk_opt_rowy(r), lk_opt_quitarm ? "SURE?" : ""); else lk_opt_put(31, lk_opt_rowy(r), ">");   /* page rows of the root: the arrow at the right edge (long names such as 'Schwierigkeit / Hilfe', 2026-11-02) */ }
     lk_opt_blink = 0;   /* every redraw (enter, row, value) starts with the frame visible */
     if (lk_opt_sel) lk_opt_frame(lk_opt_rowy(lk_opt_row - lk_opt_scroll) - 1, 1, 34, 1);
     lk_opt_upload(); g_m68k = sv;
@@ -418,7 +418,7 @@ static void lk_h_conf(void) {
 static void lk_h_cancel(void) {
     if (lk_opt_tab && lk_opt_sel && lk_in_menu()) {   /* B inside the list: back to the tab, like B in the item grid goes back to the bar */
         M68kContext sv = g_m68k;
-        if (lk_opt_pg > 0) { lk_opt_pg = 0; lk_opt_row = lk_opt_rootrow; lk_opt_scroll = 0; lk_opt_fixscroll(); lk_opt_quitarm = 0; } else lk_opt_sel = 0;   /* B on a page: back to Video / Audio, B on the root: back to the tab */
+        if (lk_opt_pg > 0) { lk_opt_pg = 0; lk_opt_row = lk_opt_rootrow; lk_opt_scroll = 0; lk_opt_fixscroll(); lk_opt_quitarm = 0; } else if (lk_opt_quitarm) lk_opt_quitarm = 0; else lk_opt_sel = 0;   /* B on a page: back to Video / Audio; B while 'Quit Game' asks 'Sure?': only the question goes away (user 2026-12-04); B on the root: back to the tab */
         lk_opt_page(); g_m68k = sv; lk_keep_edge_mask();
         func_table_tail(0x024898); return;
     }
@@ -494,7 +494,7 @@ static int lk_win_id(int pg, int r) { return lk_pg_id(pg, r); }
 static void lk_win_rowtext(int pg, int r) {   /* builds the text of row r (0 = title, 1.. = options) of page pg into lk_win_stage[r] */
     const char *title = lk_pg_name[pg];
     if (r == 0) { lk_win_text(0, title, 142 - lk_fs_width(lk_lang_tr(title)) / 2, NULL, 0); return; }   /* centred */
-    if (pg == 0) { char vb[40]; int ar = r - 1 + lk_win_scroll; if (LK_ROWVID(ar) >= 0) { int vid = LK_ROWVID(ar); snprintf(vb, sizeof vb, "< %s >", lk_opt_val(vid, platform_option_get(vid))); lk_win_text(r, lk_id_name[vid], 0, vb, 160); } else lk_win_text(r, ar < LK_NPG ? lk_pg_name[1 + ar] : "Quit Game", 0, ar == LK_RQUIT ? (lk_opt_quitarm ? "PRESS A" : "") : ">", ar == LK_RQUIT ? 200 : 250); }
+    if (pg == 0) { char vb[40]; int ar = r - 1 + lk_win_scroll; if (LK_ROWVID(ar) >= 0) { int vid = LK_ROWVID(ar); snprintf(vb, sizeof vb, "< %s >", lk_opt_val(vid, platform_option_get(vid))); lk_win_text(r, lk_id_name[vid], 0, vb, 160); } else lk_win_text(r, ar < LK_NPG ? lk_pg_name[1 + ar] : "Quit Game", 0, ar == LK_RQUIT ? (lk_opt_quitarm ? "SURE?" : "") : ">", ar == LK_RQUIT ? 200 : 250); }
     else { int id = lk_win_id(pg, r - 1 + lk_win_scroll); char buf[40]; if (id >= 100) lk_win_text(r, id == 114 ? "Reset Defaults" : lk_bind_name(id - 100), 0, lk_opt_bindtext(id), 150); else { snprintf(buf, sizeof buf, "< %s >", lk_opt_val(id, platform_option_get(id))); lk_win_text(r, lk_id_name[id], 0, buf, 160); } }
 }
 static void lk_win_page(int pg, int sel) {   /* pg 0 = root, 1 Video, 2 Audio, 3 Gameplay; sel = selected row (0 based) */
@@ -539,6 +539,7 @@ static void lk_fs_modal(void) {   /* options window in the file select */
         cur = bus_read8(0xFF0F8Eu); e = cur & ~prev; prev = cur;
         { int cp = lk_bind_capturing(); if (cap_was && !cp) { blink = 0; lk_win_value(pg, row); lk_snd(0x00FA54u); } cap_was = cp; }   /* capture finished: show the new binding */
         if (e & 0x10) {   /* B: page -> root, root -> close */
+            if (pg == 0 && lk_opt_quitarm) { lk_opt_quitarm = 0; lk_win_value(0, LK_RQUIT); blink = 0; lk_snd(0x00FA9Eu); continue; }   /* B while 'Quit Game' asks 'Sure?': stay in the options (user 2026-12-04) */
             if (pg == 0) break;
             pg = 0; row = rootrow; lk_win_scroll = 0; lk_win_fix(0, row); lk_opt_quitarm = 0; blink = 0; lk_win_page(0, row); lk_snd(0x00FA9Eu); continue;
         }

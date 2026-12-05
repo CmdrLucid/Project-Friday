@@ -80,3 +80,84 @@ We ship no music. Players add their own files. New versions of the original melo
   (lk_mm_src_*: open / read / seek / close) for MP3 and OGG; an OGG's LOOPSTART / LOOPLENGTH comments (samples) give the loop when music.json has none. TESTS: the user's OGG plays unchanged
   (same loudness 5751 as the MP3 copy), a test OGG with LOOPSTART=88200 LOOPLENGTH=44100 played notes 0..7 once, then only 0..3 again and again (the 2..3 s part), without songs the WAV
   stays byte identical. The user's setup now uses the OGG itself (the MP3 copy was deleted). The gcc / cmake build with Tremor was NOT built (zig only).
+
+## Which pieces the game really plays (2026-12-04, static check of the reference disassembly + ROM tables, HANDOFF 0a615)
+Sources of a music number: (1) `trap #0` + `dc.w SND_...` in code / cutscene / shop scripts (en), (2) the room music `RoomMusicLUT $002A32` (room header byte 7 & $1F; Evil village -> Happy village by flag, Overworld 1 -> 2 by flag), (3) `g_BGM` writes, (4) figure behaviour scripts: command `$62` = `EB_PlaySound $0190C8` (param = sound number; scripts `SpriteBehaviourTable $09B458`, script i starts at the sum of the byte lengths `SpriteBehaviourOffsets $09B058` [0..i-1]; behaviour id of a room figure = byte 7 | (byte 4 & 3) << 8 of its 8-byte record).
+- NEVER played in the game (only the developers' debug sound menu): Fanfare 1 `$04`, Poisoned `$09` (the poison sound in play is the EFFECT `SND_Poison $7A`, gamefuncs).
+- Only through figure scripts: Boss `$2F` (rooms 111 Nole arena, 348 lake shrine, 410 / 417 labyrinth, 492), Kayla `$16` also (53 throne room, 142 intro, 567), Duke fanfare `$0B` = ONE figure script in room 111 (Nole arena, next to the boss music start; byte alignment inside the script not parsed, so 'very likely').
+- Every other piece of the workshop list has a code / room-table caller. To prove $04 / $09 dead at run time: a sound-trace watch over a full playthrough (not done).
+
+## Sound effect lengths (2026-12-04, measured, HANDOFF 0a616)
+Measured headless: LANDSTALKER_ORIGPV_TEST=600:N (the driver plays sound N at frame 600), LANDSTALKER_WAV, end = the last 10 ms block above 1 % of the peak (effects with LANDSTALKER_VOL_MUSIC=0). The same table drives the workshop's Sound effects page (tools/modws/modws.c lk_ws_sfx). "pauses" = the room music stops for it and RestoreBGM waits for the ORIGINAL's end (an own sound should be exactly that long); "goes on" = an effect over the music (an own sound about that long, so it still fits the animation). Dog whistle $0D repeats (~7.5 s period) until the game stops it.
+
+| No. | Name | Length | Music |
+|---|---|---|---|
+| $05 | Chest opened | 1.96 s | pauses |
+| $06 | Inn rest | 5.27 s | pauses |
+| $07 | Game saved | 2.21 s | pauses |
+| $08 | Healed | 3.89 s | pauses |
+| $0C | Fanfare 2 | 6.31 s | pauses |
+| $0B | Duke fanfare | 15.24 s | pauses |
+| $0D | Dog whistle | repeats | pauses (NOT moddable: left out 2026-12-04, the looping music of the one dog scene) |
+| $0F | Friday appears | 1.24 s | pauses |
+| $53 | Jump | 0.34 s | goes on |
+| $5D | Climbing / pick up (disassembly: JumpLand; every 4th frame on a vine / ladder) | 0.10 s | goes on |
+| $54 | Fall | 0.62 s | goes on |
+| $5E | Landing (after a jump or fall; disassembly: LadderClimb) | 0.19 s | goes on |
+| $51 | Sword swing | 0.12 s | goes on |
+| $52 | Sword hit | 0.24 s | goes on |
+| $77 | Slash 1 | 0.25 s | goes on |
+| $78 | Slash 2 | 0.35 s | goes on |
+| $56 | Throw | 0.12 s | goes on |
+| $5F | Throw 2 | 0.14 s | goes on |
+| $63 | Put down | 0.23 s | goes on |
+| $62 | Passage appears (disassembly: NigelDropObj2; LoadTileSwap) | 0.21 s | goes on |
+| $60 | Rebound (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.09 s | goes on |
+| $6E | Thud | 0.27 s | goes on |
+| $61 | Nigel hurt 1 (the in-game hurt sound: ProcessPlayerDamage $0164D2) | 0.23 s | goes on |
+| $64 | Nigel hurt 2 | 0.28 s | goes on |
+| $65 | Nigel dies | 1.07 s | goes on |
+| $67 | Enemy hit 1 | 0.74 s | goes on |
+| $70 | Enemy hit 2 (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 1.47 s | goes on |
+| $66 | Enemy dies 1 | 0.50 s | goes on |
+| $6F | Enemy dies 2 (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.70 s | goes on |
+| $57 | Enemy noise | 0.29 s | goes on |
+| $71 | Fireball 1 | 1.08 s | goes on |
+| $72 | Voice (special character) (SpecialCharacterSfxList; disassembly: Fireball2) | 1.43 s | goes on |
+| $6D | Explosion (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 1.52 s | goes on |
+| $5C | Ghost drains life | 0.40 s | goes on |
+| $7A | Poison | 1.61 s | goes on |
+| $69 | Healing / Friday's voice (her speech blip too) | 0.70 s | goes on |
+| $5A | Life restored 2 | 0.91 s | goes on |
+| $6A | Gold picked up | 0.79 s | goes on |
+| $55 | Door | 0.51 s | goes on |
+| $58 | Door locked | 0.18 s | goes on |
+| $75 | Latch (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.31 s | goes on |
+| $6C | Switch | 0.61 s | goes on |
+| $74 | Switch (stays) | 0.71 s | goes on |
+| $59 | Rumble | 2.01 s | goes on |
+| $73 | Short rumble (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.16 s | goes on |
+| $4D | Warp pad | 1.41 s | goes on |
+| $6B | Kazalt warp | 0.53 s | goes on |
+| $79 | Mir warp | 1.10 s | goes on |
+| $76 | Friday magic | 0.95 s | goes on |
+| $5B | Dog transformation | 0.39 s | goes on |
+| $68 | Menu opens | 0.84 s | goes on |
+| $42 | Cursor moves | 0.30 s | goes on |
+| $43 | Cursor confirms | 0.55 s | goes on |
+| $44 | Error buzz | 0.56 s | goes on |
+| $41 | Skeleton talks | 0.28 s | goes on |
+| $4C | Speech blip 1 (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.13 s | goes on |
+| $4B | Speech blip 2 | 0.13 s | goes on |
+| $4A | Speech blip 3 | 0.13 s | goes on |
+| $49 | Speech blip 4 | 0.13 s | goes on |
+| $48 | Speech blip 5 | 0.13 s | goes on |
+| $47 | Speech blip 6 | 0.12 s | goes on |
+| $46 | Speech blip 7 | 0.12 s | goes on |
+| $45 | Speech blip 8 | 0.13 s | goes on |
+| $4E | Drum (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 1.02 s | goes on |
+| $4F | Cymbal (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.56 s | goes on |
+| $50 | Snare drum (NEVER played by the game: checked on the ROM 2026-12-04; not on the workshop page) | 0.50 s | goes on |
+
+### Which effects the game really plays (2026-12-04, checked on the ROM, HANDOFF 0a620)
+A sound number reaches the driver only through `trap #0` (Trap00Handler): (a) an inline word after the trap (whole ROM scanned for 4E40 + word: every hit counted), (b) the word $FFFF = the number in d0; the ROM has 11 such sites: 6 music (RestoreBGM $00085E, LoadRoomMusic, items3 dog whistle end, dialogueactions RestoreBGM_0, scriptfuncs6 RestoreBGM_1 ...), 2 debug menu (MusicMenuPlay_SoundTrap $02A58C + one more), EB_PlaySound_SoundTrap $0190CC (behaviour scripts: every script scanned at both byte alignments = a superset), ProcessChar $023132 (g_TalkSoundEffect from SpriteIdToTalkSfx $0290CA (48 sprite / sound pairs: $41 $45..$4A $51 $55 $5B $6A) or SpecialCharacterSfxList $02913E (15 bytes: 47 69 51 58 57 45 57 51 6B 48 5B 42 43 72 46)), and constant d0 (gamelogic4 SND_Throw, dialogueactions table). NEVER played: $4C $4E $4F $50 $60 $6D $6F $70 $73 $75.

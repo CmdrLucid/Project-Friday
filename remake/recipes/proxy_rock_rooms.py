@@ -64,6 +64,9 @@ SPECS = {
               note="Ryuma (rock behind the walkways, 2026-11-28): the big RIGHT cliff is a staircase of blocked cells in the game (x 36..57 rows 20..28, 48 .. 208) but drawn as one rock "
                    "face up to its outline (U 1380..1770): the light saw terraces (stripes); solids over its blocked cells rows <= 23 and x 53..57 rows 24..28 (the town house 'right' x 40..46 and its garden in front keep their own shapes); the narrow cliff "
                    "BEHIND-LEFT (above the upper house, U 860..1080): the void left of the town; room 611 = the same map and picture"),
+    437: dict(pieces=[(12, 15, 15, 42)], u=(700, 1200), also=[428],
+              note="forest path (2026-12-05 rock survey, user: 'generell Felswaende ohne 3D-Form'): the long rock ridge west of the path (blocked staircase x 13..15 rows 15..42, 112 / 96 / 64, "
+                   "night sword glow = horizontal step bands) drawn as one rock wall with three round humps behind the pine row; its face x 256 (the pines / bushes on x 16..17 stay in front); room 428 = the same map and picture"),
     514: dict(pieces=[(36, 12, 41, 12), (44, 12, 44, 19), (38, 13, 43, 13), (45, 13, 45, 20), (39, 14, 43, 14), (46, 14, 47, 21), (40, 15, 43, 15), (48, 15, 48, 22), (41, 16, 43, 16), (49, 16, 50, 22), (42, 17, 43, 17), (51, 17, 51, 22), (43, 18, 43, 18), (52, 18, 52, 22)], u=(848, 1743),
               note="the right back cliff (class A, deep hole)"),
 }

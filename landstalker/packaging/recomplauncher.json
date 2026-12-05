@@ -15,13 +15,13 @@
     }
   ],
   "prepare": {
-    "program": ["Project-Friday.exe", "Project-Friday-x86_64.AppImage"],
+    "program": ["Project-Friday.exe", "Project-Friday-windows-x64.exe", "Project-Friday-x86_64.AppImage"],
     "args": ["--rom", "{input:game}", "--no-gui", "--build-only"],
     "label": "Building the game from your ROM (about 5 to 25 minutes, about 1 GB)",
     "done": ["{data}/ready.txt"]
   },
   "start": {
-    "program": ["Project-Friday.exe", "Project-Friday-x86_64.AppImage"],
+    "program": ["Project-Friday.exe", "Project-Friday-windows-x64.exe", "Project-Friday-x86_64.AppImage"],
     "args": ["--rom", "{input:game}"]
   },
   "saves": ["{data}/saves"]
