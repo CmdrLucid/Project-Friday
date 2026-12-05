@@ -154,6 +154,7 @@ chk "Zeitraffer-Taste (L5 + R5)"                    $G/src/input.c "lk_dn_fastto
 chk "Gegner zerfallen (Option)"                     $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_DISSOLVE v2"
 chk "Hitzeflimmern (Option)"                       $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_HAZE v1"
 chk "Wasserspiegelung (Option)"                    $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_WATER v6"
+chk "Wasserspiegelung am Steg (Schiffsraeume)"       $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_WRPIER v1"
 chk "Geldbeutel statt Gold-Buchstabe (Modern HUD)"  $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_MHBAG v2"
 chk "Deckender Rand um Gold / Schluessel / Leben (Modern HUD)" $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_MHSOLID v1"
 chk "Sprint: HUD-Maske ohne Zusatzrand (keine Linie)"   $G/src/platform_sdl.c "LK_SSHUD v2"
