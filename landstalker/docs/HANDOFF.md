@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 59-64
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1099-1110
 - 1. Where we are: lines 1111-1314
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1315-1728
-- 3. How the user works (important): lines 1729-1744
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1745-1769
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1770-1778
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1779-1784
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1785-1833
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1834-1843
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1844-1845
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1846-1848
-- NEXT STEPS, newest first: -372 1316, -371 1317, -370 1318, -369 1319, -368 1320, -367 1321, -366 1322, -365 1323, -364 1324, -363 1325
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1315-1729
+- 3. How the user works (important): lines 1730-1745
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1746-1770
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1771-1779
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1780-1785
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1786-1834
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1835-1844
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1845-1846
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1847-1849
+- NEXT STEPS, newest first: -373 1316, -372 1317, -371 1318, -370 1319, -369 1320, -368 1321, -367 1322, -366 1323, -365 1324, -364 1325
 - Newest entries:
   - 0a634 line 196: 2026-12-05 late night (Deck, Opus 5.5 lead; hidden-window runs, NOT played by the user): COLD SHADER WARM-U...
   - 0a633 line 198: 2026-12-05 night (Deck, Opus 5.5 lead; hidden-window GPU runs in DESKTOP mode, NOT played by the user): STU...
@@ -1313,6 +1313,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-373. **NEXT (2026-12-05 night, user rec_20261205_2041 "Verla hat noch komische Schwertlicht-Stellen", night 3:36, rooms 711 713 715 722 724 721): sword glow check. User MARK: frame 10190 (room 724, Nigel on the grass ledge right of the house): the cliff face BELOW the ledge (towards the black void at the right) shows lit orange spots + the flowers at its foot lit. LANDSTALKER_SWSH_DBG=11 there: the drawn vertical cliff is a SAWTOOTH of top faces (green wedges) and box sides = the height map steps along a world diagonal, top faces catch the glow from above (DBG=3: visible). proxy_slope_rooms.py 724 / 722 / 713 / 715: 0 slope cells; proxy_cliff_rooms.py 724: no seeds (crashes on empty seeds, min() of empty list) -> needs its own cliff light model (Blender clay preview for the user OK, effort Medium). Own suspects, NOT confirmed by the user: frame 5495 (room 711, the lit ridge right of Nigel ends at a hard vertical edge: DBG=11 two side faces, DBG=3 left part in shadow = probably right) and frames 9600 / 9700 (room 724?, a bright vertical band on the rock face right of the stone stairs: a box side face between stairs (top faces) and cliff). Shots: present_* in ~/Project-Friday-Test/lktest/verla.**
 -372. **DONE (user 2026-12-05 after the warm-up fix: "deutlich fluessiger und flotter jetzt"): NEXT (2026-12-05 night, HANDOFF 0a633): USER CHECK with ~/Landstalker.sh (desktop mode): first room entry after loading, Mercator at night, sound crackle at the room change. Note: the first start after this build recompiles the shaders once (longer first load).** (2026-12-05 late: LK_ACO v1 = cold shader warm-up 67 s -> 17 s, HANDOFF 0a634; first start after this build compiles once ~17 s)
 -371. **NEXT (2026-12-05 late evening, HANDOFF 0a632): user ears: does the room change (black frames) still crackle? If yes: real-device sound measurement / a slightly deeper sound cushion; frame 390 = first lit frame after loading a save (~40 ms once) open.** (largely answered by 0a633: the crackle came from shader recompiles)
 -370. **NEXT (2026-12-05 evening, HANDOFF 0a631): USER CHECK in DESKTOP mode with ~/Landstalker.sh: walk through Mercator by day and night + the church: stutter less? Then (if wanted) split expensive look-ahead ring blocks over several frames.** Done since: Bounce off by default, sun step spread (0a632); ring block split dropped.
