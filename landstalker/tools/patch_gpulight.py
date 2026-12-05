@@ -1616,18 +1616,23 @@ static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const fl
   { static int rw = -1; if (rw < 0) { const char *e = getenv("LANDSTALKER_GL5_RING"); rw = e ? atoi(e) : 2; if (rw < 1) rw = 1; if (rw > 4) rw = 4; } lk_g5_rw = rw; }   /* LK_GL5RING v1: look-ahead ring width in blocks (was 1) */
   bxa = (int)floorf((float)u0 / 32.0f) - lk_g5_rw; bxb = (int)floorf((float)u1 / 32.0f) + lk_g5_rw; bya = (int)floorf((float)v0 / 32.0f) - lk_g5_rw; byb = (int)floorf((float)v1 / 32.0f) + lk_g5_rw;
   if (bxa < 0) bxa = 0; if (bya < 0) bya = 0; if (bxb > 75) bxb = 75; if (byb > 37) byb = 37;
-  { int base = 0; for (pass = 0; pass < 2 + 4 * lk_g5_rw && n < 96; pass++) { int cap;   /* LK_GL5RING v1: ring passes per distance (nearest ring first), the side the camera moves to first */   /* 0 visible without data (up to CAP), then visible stale, ring without data, ring stale (together CAP2 more) */
+  { int base = 0, nsn = 0, nscap = 96; for (pass = 0; pass < 2 + 4 * lk_g5_rw && n < 96; pass++) { int cap;   /* LK_GL5RING v1: ring passes per distance (nearest ring first), the side the camera moves to first */   /* 0 visible without data (up to CAP), then visible stale, ring without data, ring stale (together CAP2 more) */
     if (pass == 2) { static double rms = -1.0; int rc = lk_g5_cap2; base = n; if (rms < 0.0) { const char *e = getenv("LANDSTALKER_GL5_RINGMS"); rms = e ? atof(e) : 5.0; }   /* LK_GL5RING v1 */
       if (rms > 0.0) { if (base > 0) rc = 0; else if (lk_g5_bms > 0.0) { int k = (int)(rms / lk_g5_bms); if (k < 1) k = 1; if (k < rc) rc = k; } } lk_g5_rc = rc; }
     if (pass == 0) { static unsigned lhk; static long efr = -1000; static double ems = -1.0; long fr = platform_frame_number(); lk_g5_vc = lk_g5_cap;   /* LK_GL5ENTRY v1 */
       if (ems < 0.0) { const char *e = getenv("LANDSTALKER_GL5_ENTRYMS"); ems = e ? atof(e) : 18.0; }
       if (lk_g5_hk != lhk) { lhk = lk_g5_hk; efr = fr; }
       if (ems > 0.0 && fr - efr < 40) { int k = (int)(ems / (lk_g5_bms > 2.5 ? lk_g5_bms : 2.5));   /* at least 2.5 ms per block assumed: the estimate of the last room can be from a faster clock */ if (k < 2) k = 2; if (k < lk_g5_vc) lk_g5_vc = k; } }
+    if (pass == 1) { static double sms = -1.0; if (sms < 0.0) { const char *e = getenv("LANDSTALKER_GL5_STEPMS"); sms = e ? atof(e) : 1.5; }   /* LK_GL5STEPSPREAD v1 (2026-12-05, Mercator stutter work: a new Day / Night sun step made every visible block
+         'next direction only' stale and 18 of them were redone per frame = 5..6 frames of 21..37 ms at 200 MHz, rec_20261130_0714 frame 1069): those blocks (the shown picture is still right, only the crossfade to the next direction
+         waits) now get LANDSTALKER_GL5_STEPMS (1.5; 5 left 20..26 ms frames) ms per frame at half the measured block cost (they compute one sun direction instead of the whole block), at least 2; LANDSTALKER_GL5_STEPMS=0 = old (all at the visible budget) */
+      if (sms > 0.0 && lk_g5_bms > 0.0) { nscap = (int)(sms / (lk_g5_bms * 0.5)); if (nscap < 2) nscap = 2; } }
     cap = pass < 2 ? lk_g5_vc : base + lk_g5_rc;   /* visible blocks (missing, then stale: a sun step) get the big budget, the ring the small one */
     for (by = bya; by <= byb && n < cap && n < 96; by++) for (bx = bxa; bx <= bxb && n < cap && n < 96; bx++) {
       int vis = bx * 32 + 31 >= u0 && bx * 32 <= u1 && by * 32 + 31 >= v0 && by * 32 <= v1, nod = !lk_g5_bt[by][bx], st = !nod && (lk_g5_bk[by][bx] != lk_g5_sk || lk_g5_ns[by][bx]);
       if ((pass < 2) != (vis != 0)) continue;
       if ((pass & 1) ? !st : !nod) continue;
+      if (pass == 1 && lk_g5_ns[by][bx] && lk_g5_bk[by][bx] == lk_g5_sk) { if (nsn >= nscap) continue; nsn++; }   /* LK_GL5STEPSPREAD v1 */
       if (pass >= 2) { int ex0 = bx * 32 + 31 < u0 ? (u0 - bx * 32) / 32 : bx * 32 > u1 ? (bx * 32 - u1 + 31) / 32 : 0, ey0 = by * 32 + 31 < v0 ? (v0 - by * 32) / 32 : by * 32 > v1 ? (by * 32 - v1 + 31) / 32 : 0, dd = ex0 > ey0 ? ex0 : ey0;   /* LK_GL5RING v1 */
         if (dd < 1) dd = 1; if (dd != 1 + (pass - 2) / 4) continue;
         { int ah = (lk_g5_mu > 0.05f && bx * 32 > u1) || (lk_g5_mu < -0.05f && bx * 32 + 31 < u0) || (lk_g5_mv > 0.05f && by * 32 > v1) || (lk_g5_mv < -0.05f && by * 32 + 31 < v0);
