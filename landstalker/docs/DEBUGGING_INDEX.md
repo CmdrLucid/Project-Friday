@@ -311,3 +311,4 @@
 - L2416: Session 2026-12-05 ship day / night (LK_SHIPSUN v1) (HANDOFF 0a628)
 - L2420: Session 2026-12-05 phantom bushes 456 + rock shapes 449 / 445 (HANDOFF 0a629)
 - L2425: Session 2026-12-05 workshop sound effects bug check (HANDOFF 0a630)
+- L2429: Session 2026-12-05 evening: Bounce Light cost (LK_BOUNCECELL v1; HANDOFF 0a631)

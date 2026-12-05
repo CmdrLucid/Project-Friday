@@ -34,10 +34,10 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_BOOTCOL` (tools/patch_bootcol.py) - / On (id 48, ~/.landstalker_bootcol, env LANDSTALKER_BOOTCOL=0|1), default Off. [docs: INDEX]
 - `LANDSTALKER_BOOTCOL_DBG` **(test aid)** (tools/patch_bootcol.py) - test aid: compare with the Python check [docs: DEBUGGING, FORMATS, HANDOFF]
 - `LANDSTALKER_BOOTCOL_KIND` **(test aid)** (tools/patch_bootcol.py) - Test aid: LANDSTALKER_BOOTCOL_KIND=5..8 = show those boots whatever is equipped (option on); LANDSTALKER_BOOTCOL_DBG=1 prints the boot pixel [docs: INDEX]
-- `LANDSTALKER_BOUNCE` (tools/patch_gpulight.py) - 2026-11-08 (user: options menu clean-up): no menu row any more, ON with Lighting (GPU light); the env still switches it for tests; the old file is ignored [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_BOUNCE_CELLPOS` (tools/patch_gpulight.py) - LK_BOUNCECELL v1 (2026-12-05, players: stutter in Mercator; Deck desktop mode: walking frames > 20 ms 22..30 -> 1 with Bounce off): the gather read 4 big textures per sample
+- `LANDSTALKER_BOUNCE` (tools/patch_gpulight.py) - 2026-11-08 (user: options menu clean-up): no menu row any more, ON with Lighting (GPU light); the env still switches it for tests; the old file is ignored [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_BOUNCE_CELLPOS` (tools/patch_gpulight.py) - LK_BOUNCECELL v1 (2026-12-05, players: stutter in Mercator; Deck desktop mode: walking frames > 20 ms 22..30 -> 1 with Bounce off): the gather read 4 big textures per sample [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_BOUNCE_D` (tools/patch_gpulight.py) - floor) and distance (LANDSTALKER_BOUNCE_D, 56 units), times its own colour, strength LANDSTALKER_BOUNCE_K (5; first look by eye 2026-11-06: 0.6 / 3 were invisible). Emissive / HUD pixels (mix after the light) and figures stay as they are.
-- `LANDSTALKER_BOUNCE_DBG` (tools/patch_gpulight.py) - (no comment at the read)
+- `LANDSTALKER_BOUNCE_DBG` (tools/patch_gpulight.py) - (no comment at the read) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_BOUNCE_K` (tools/patch_gpulight.py) - 56 units), times its own colour, strength LANDSTALKER_BOUNCE_K (5; first look by eye 2026-11-06: 0.6 / 3 were invisible). Emissive / HUD pixels (mix after the light) and figures stay as they are. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_BOUNCE_R` (tools/patch_gpulight.py) - cells around it (spiral, radius LANDSTALKER_BOUNCE_R px, default 96) weighted by the two faces' cosines (only surfaces that face each other exchange light: floor <-> wall, not floor <->
 - `LANDSTALKER_BRAND` (tools/patch_overlay.py) - Env LANDSTALKER_BRAND=0 switches it off, LANDSTALKER_BRAND_Y=N moves it (default 198). Idempotent. usage: patch_overlay.py path/to/genrecomp [docs: HANDOFF, INDEX]
@@ -136,7 +136,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_PRE` (tools/patch_lightpre.py) - LK_GL5PRE v1: 0 = the new room's light starts in its first visible frame (old) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_PRECAP` (tools/patch_lightpre.py) - LK_GL5PRE v1: visible light blocks per black frame [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_PRESPLIT` (tools/patch_lightpre.py) - LK_LPSPLIT v1: 0 = the light world in one black frame, from InitBlocks on (old) [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: DEBUGGING, HANDOFF, RENDERER_IDEAS]
+- `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: DEBUGGING, HANDOFF, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_RING` (tools/patch_gpulight.py) - LK_GL5RING v1: look-ahead ring width in blocks (was 1) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_RINGMS` (tools/patch_gpulight.py) - LK_GL5RING v1 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old) [docs: DEBUGGING, HANDOFF, INDEX]

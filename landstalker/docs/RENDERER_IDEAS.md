@@ -234,3 +234,5 @@ So the soft PCF part is not the cost any more; the blocker search (every pixel, 
 LK_GL5SUNN v1: those blocks get only the next direction's sun share, mixed into the normal batches (a first try with separate batches was not faster: smaller
 batches = idle GPU again). Bit-identical; fast day LANDSTALKER_DAYLEN=3 (10 steps in the Mercator replay): block GPU time 3033 / 2546 -> 2324 / 2284 ms.
 Not done (would change the picture a little): deferring the next direction of NEW blocks to quiet frames.
+**Bounce Light cost (2026-12-05 evening, HANDOFF 0a631):** the walking stutter in Mercator at 200 MHz was the always-on Bounce gather, not the blocks; LK_BOUNCECELL v1 (one sender per 4 x 4 cell in a second render target instead of 4 dependent big-texture reads per sample) cut frames > 20 ms from 22..30 to 1..3 (picture difference max 3..7 levels).
+Idea NOT built (user agreed in principle): split expensive look-ahead RING blocks (never visible while computed; single blocks still cost 22..24 ms frames in some areas) into parts over several frames, for the remaining night / arrival stutter.
