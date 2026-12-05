@@ -426,7 +426,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SEAM_LOG` (tools/patch_own.py) - LANDSTALKER_SEAM_LOG=1: per frame state of room changes (docs/STAGE3_INVENTORY.md S3.5) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_SEAM_TIMEFREE` **(test aid)** (tools/patch_own.py) - LANDSTALKER_SEAM_TIMEFREE=0: the load with emulated time (test aid) [docs: INDEX, LESSONS]
 - `LANDSTALKER_SEAM_WALK` **(test aid)** (tools/patch_own.py) - test aid: 0 = old way (Nigel arrives on the door's arrival cell) [docs: INDEX]
-- `LANDSTALKER_SFXPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: 'F:N:file' = at emulated frame F the workshop's drop-down preview of file as effect N (hex), then the frame where it ends
+- `LANDSTALKER_SFXPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: 'F:N:file' = at emulated frame F the workshop's drop-down preview of file as effect N (hex), then the frame where it ends [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_SFX_NIGDBG` **(test aid)** (tools/patch_swordfx.py) - test aid: sword colour pixels of Nigel / of other sprites per swing frame [docs: INDEX]
 - `LANDSTALKER_SFX_SCRDBG` **(test aid)** (tools/patch_swordfx.py) - platform_frame_number(); /* test aid: LANDSTALKER_SFX_SCRDBG=frame prints the palette entries of the sprite pixels of that frame */ [docs: DEBUGGING, FORMATS, INDEX]
 - `LANDSTALKER_SHADOW` (tools/patch_shadow.py) - Modes (~/.landstalker_gameplay, env LANDSTALKER_SHADOW=0|1): 0 off, 1 on = a shadow under everything that is in the air (Nigel jumping / falling, floating objects and enemies without a shadow of their own); things standing on the ground get none. [docs: HANDOFF]

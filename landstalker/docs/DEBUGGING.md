@@ -2421,3 +2421,7 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - 456: plants.json third bush row at y 392 (14 hits, grass behind the hedge) -> NOT_PLANTS[456]; plants.py 456 --write: 72 -> 58 bushes, only room 456 changed. Night sword (lightedges cells 456 20.08 23.08): no round bush lights.
 - 449: back wall edge-on + masses b / c / d from the light's cell heights (blur 9) + front cliff water op -16. Sword edge px (lightedges --spots --sword): spot 5 270 -> 96, spot 2 215 -> 45, spot 4 197 -> 53, spot 8 47 -> 101 (arc trail marks only); daylight 0. Rejected: flat slope prism, flat 128 column.
 - 445: two edge-on polygon rocks; spot 8 rectangles gone (82 px remaining = outline marks). Built game == quick mode pixel for pixel (449 at 40.08,23.08 hour 22). lightedges.py now passes LANDSTALKER_LIGHTDATA.
+
+## Session 2026-12-05 workshop sound effects bug check (HANDOFF 0a630)
+- Five bugs (drop-down loudness, own-effect preview not a preview, Listening line stuck, static decoder buffer, unplayable row not red); see HANDOFF 0a630. Headless: preview vs game way peak 2341 / 2341, RMS 1047 / 1047 (beep_loud / beep_quiet).
+- Window tests in a hidden window with ~/Project-Friday-Test/lktest/sfxws (LANDSTALKER_MODS + WSDATA + MUSICMOD_DAT test files, WSCLICKS; keys are processed after all clicks; state starts empty each run; SDL_AUDIODRIVER=dummy). Test aid LANDSTALKER_SFXPV_TEST='F:N:file' = drop-down preview of file as effect N (hex) at frame F.
