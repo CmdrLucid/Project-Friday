@@ -123,9 +123,9 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GFXORG_LOG` (tools/patch_gfxorg.py) - (no comment at the read)
 - `LANDSTALKER_GL5_BATCH` (tools/patch_gpulight.py) - LK_GL5BATCH v1 (2026-11-29): blocks per draw (a single 32 x 32 block leaves the GPU mostly idle: 1 / 4 / 8 blocks of area took 2.2 / 2.8 / 4.1 ms); LANDSTALKER_GL5_BATCH=1 = one at a time (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_CAP` (tools/patch_gpulight.py) - budget LANDSTALKER_GL5_CAP (18 visible without data, was 24) / _CAP2 (4 ring + stale) per frame, watchdog (timer query, > LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: INDEX, LESSONS]
-- `LANDSTALKER_GL5_CAP2` (tools/patch_gpulight.py) - blocks without data per frame (18, was 24) / LANDSTALKER_GL5_CAP2 = look-ahead ring + stale blocks per frame (4); ~0.2..0.4 ms per block on the Deck, LANDSTALKER_GL5_TIME=1 prints the GPU time. ---- */
+- `LANDSTALKER_GL5_CAP2` (tools/patch_gpulight.py) - blocks without data per frame (18, was 24) / LANDSTALKER_GL5_CAP2 = look-ahead ring + stale blocks per frame (4); ~0.2..0.4 ms per block on the Deck, LANDSTALKER_GL5_TIME=1 prints the GPU time. ---- */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_GL5_CPUKEEP` **(test aid)** (tools/patch_gpulight.py) - test aid LANDSTALKER_GL5_CPUKEEP=1: the CPU keeps computing its blocks [docs: CPU_LIGHT_REMOVAL, INDEX]
-- `LANDSTALKER_GL5_ENTRYMS` (tools/patch_gpulight.py) - over the fade-in by the measured GPU time (LANDSTALKER_GL5_ENTRYMS, 18 ms, for 40 frames; a frame of 20 or 33 ms both miss exactly one vsync; was CAP 18 at once = 5 frames of 60..87 ms at 200 MHz); a block not computed yet [docs: HANDOFF, INDEX, RENDERER_IDEAS]
+- `LANDSTALKER_GL5_ENTRYMS` (tools/patch_gpulight.py) - over the fade-in by the measured GPU time (LANDSTALKER_GL5_ENTRYMS, 18 ms, for 40 frames; a frame of 20 or 33 ms both miss exactly one vsync; was CAP 18 at once = 5 frames of 60..87 ms at 200 MHz); a block not computed yet [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_FADERING` (tools/patch_lightpre.py) - LK_GL5FADERING v1: 1 = look-ahead ring blocks also during a room fade-in (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_FLUSH` **(test aid)** (tools/patch_gpulight.py) - test aid: all GL5 blocks fresh at this frame [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_MAXMS` (tools/patch_gpulight.py) - CPU light removal 2026-11-12: too slow now means Lighting OFF (no CPU blocks any more), so the limit is 8 ms (Deck at 200 MHz measured up to ~4 ms in Mercator) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
@@ -139,8 +139,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: DEBUGGING, HANDOFF, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_RING` (tools/patch_gpulight.py) - LK_GL5RING v1: look-ahead ring width in blocks (was 1) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_RINGMS` (tools/patch_gpulight.py) - LK_GL5RING v1 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_GL5_SLICE` (tools/patch_gpulight.py) - LK_GL5SLICE v1
-- `LANDSTALKER_GL5_SLICEMS` (tools/patch_gpulight.py) - uRows, as many rows per frame as fit into LANDSTALKER_GL5_SLICEMS (default = the ring budget
+- `LANDSTALKER_GL5_SLICE` (tools/patch_gpulight.py) - LK_GL5SLICE v1 [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_GL5_SLICEMS` (tools/patch_gpulight.py) - uRows, as many rows per frame as fit into LANDSTALKER_GL5_SLICEMS (default = the ring budget [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_GL5_STEPMS` (tools/patch_gpulight.py) - LK_GL5STEPSPREAD v1 (2026-12-05, Mercator stutter work: a new Day / Night sun step made every visible block [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py, tools/patch_lightpre.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
@@ -167,7 +167,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_HUD` (tools/patch_modernhud.py) - env LANDSTALKER_HUD=0|1; the old experiment env LANDSTALKER_NOHUD=1 means Modern too). Only with the own renderer: in map frames it draws the room in lines 0..23 [docs: DEBUGGING, HUD_IDEAS]
 - `LANDSTALKER_ICON_DUMP` **(test aid)** (tools/patch_modernhud.py) - test aid: the icons in the cache file format [docs: HUD_IDEAS]
 - `LANDSTALKER_IMAP_AT` (tools/patch_warp.py) - static long lk_imap_at = -1; /* LANDSTALKER_IMAP_AT=frame: the inn's island map (HandleMap $0250B2: DisplayIslandMap mode 3 via $038610, then LoadRoom $000494 + InitVDPAndFadeIn $0003E0; it waits for a button press) = test of the place name label (GitHub #18, LK_LGWNAME v3) */ [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_INLINEUNI` (tools/patch_gpu.py) - LK_NOINLINE v1 (2026-12-05, user rec_20261205_1853 'erst Betreten ruckelt und knackt, Mercator haengt nachts'): perf showed Mesa's sh_opt threads (LLVM)
+- `LANDSTALKER_INLINEUNI` (tools/patch_gpu.py) - LK_NOINLINE v1 (2026-12-05, user rec_20261205_1853 'erst Betreten ruckelt und knackt, Mercator haengt nachts'): perf showed Mesa's sh_opt threads (LLVM) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_INN_HOUR` **(test aid)** (tools/patch_innmorning.py) - inn: morning (hh:mm -> 07:00)'. Test aid LANDSTALKER_INN_HOUR=h (other hour). [docs: INDEX]
 - `LANDSTALKER_INTERP` (tools/patch_interp.py) - The fallback is OPT-IN since 2026-10-27 (LANDSTALKER_INTERP=1 turns it on; the log of the Deck has been empty for weeks and the user finished the game) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_INTERP_LOG` (tools/patch_interp.py) - Logs "interp: running $XXXXXX ..." once per address (first 200); LANDSTALKER_INTERP_LOG=file appends every distinct address [docs: DEBUGGING, HANDOFF, INDEX]

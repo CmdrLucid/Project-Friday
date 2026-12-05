@@ -312,3 +312,4 @@
 - L2420: Session 2026-12-05 phantom bushes 456 + rock shapes 449 / 445 (HANDOFF 0a629)
 - L2425: Session 2026-12-05 workshop sound effects bug check (HANDOFF 0a630)
 - L2429: Session 2026-12-05 evening: Bounce Light cost (LK_BOUNCECELL v1; HANDOFF 0a631)
+- L2445: Session 2026-12-05 night: shader recompiles + ring slices (LK_NOINLINE v1, LK_GL5SLICE v1; HANDOFF 0a633)
