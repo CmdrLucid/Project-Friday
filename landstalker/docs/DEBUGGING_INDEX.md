@@ -307,3 +307,4 @@
 - L2388: Session 2026-12-04 (later): own sound effects, workshop music silent, effect names (HANDOFF 0a614..0a620)
 - L2396: Session 2026-12-04 (evening): workshop previews, Quit Game question, Windows one-file exe (HANDOFF 0a621, 0a622)
 - L2402: Session 2026-12-04 ship rooms (HANDOFF 0a624)
+- L2409: Session 2026-12-04 night: quick light mode, figurehead sculpt, bow light, room 496, pier (HANDOFF 0a625..0a627)

@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-755
-  - 466 entries, newest at the END; the last 12: 743 (2026-12-03) 'Sound missing after a quick load'...; 744 (2026-12-03) 'A letter is missing its mark' can...; 745 (2026-12-03) 'Is this in the original?' cannot...; 746 (2026-12-04) The reference disassembly's SOUND...; 747 (2026-12-04) A patch's version marker (e.g. 'LK...; 748 (2026-12-04) Settings written by the game must...; 749 (2026-12-04) LIGHT: every 4 unit sub column bel...; 750 (2026-12-04) Light shape changes: no build. too...; 751 (2026-12-04) FIGURE light shapes: work from the...; 752 (2026-12-04) LIGHT DATA order: water ops run BE...; 753 (2026-12-04) "air": true on a mesh op only make...; 754 (2026-12-04) Find light faults with the parked...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-756
+  - 467 entries, newest at the END; the last 12: 744 (2026-12-03) 'A letter is missing its mark' can...; 745 (2026-12-03) 'Is this in the original?' cannot...; 746 (2026-12-04) The reference disassembly's SOUND...; 747 (2026-12-04) A patch's version marker (e.g. 'LK...; 748 (2026-12-04) Settings written by the game must...; 749 (2026-12-04) LIGHT: every 4 unit sub column bel...; 750 (2026-12-04) Light shape changes: no build. too...; 751 (2026-12-04) FIGURE light shapes: work from the...; 752 (2026-12-04) LIGHT DATA order: water ops run BE...; 753 (2026-12-04) "air": true on a mesh op only make...; 754 (2026-12-04) Find light faults with the parked...; 755 (2026-12-04) The same object drawing often repe...
 
 <!-- /TOC -->
 
@@ -752,3 +752,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-04) LIGHT DATA order: water ops run BEFORE ground ops (patch_lights.py), and a ground op with replace CLEARS the water mark (lk_lt_wat / lk_lt_dwat) of older water cells. Cells a model covers only in part must be WATER ops if the rest is sea (as plain ground they give a cell-sized zigzag along the edge).
 - (2026-12-04) "air": true on a mesh op only makes slabs where the cell's ground is BELOW the model bottom: under a ship the game's ground is the deck (collision, 48) -> give those cells their sea level (-22) first, else the overhang is a solid column = box-shaped shadow.
 - (2026-12-04) Find light faults with the parked quick mode (tools/lightspot.py --park) + LANDSTALKER_LT_DUMPFINE + switching single terms off (LT_KEY=0, GL5_PROF=32 shadow map off, LT_AOFLT=0, LT_MODEL=0, LT_FINE=0) on a light/off ratio picture; only the term that makes the fault vanish is the cause (LT_KPEN changed almost nothing here).
+- (2026-12-04) The same object drawing often repeats in several rooms (the harbour pier: 493..496 and 543 pixel for pixel): compare the plane A pixels of the rooms (rom_picture.py, same window) before modelling twice; one OBJ + one op per room.

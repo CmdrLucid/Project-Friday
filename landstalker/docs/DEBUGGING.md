@@ -2405,3 +2405,10 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - Shape over drawn sea: project the OBJ triangles (U = x - y + 1184, V = (x + y) / 2 - z) and count sea colours 0,72,108 / 36,108,144 / 72,216,252: hull 2311 -> 639.
 - Bisecting light faults: LANDSTALKER_LT_KEY=0 (key light), LT_MODELSM=0 (model shadow map), LT_AO=0 (room light off = all 1.0), LT_MODEL=0 (field view ray); ratio picture lit / LANDSTALKER_LIGHTING=0 per 8 px block. Decisive test: the OLD sail moved to the new place also got the edge -> ownership, not geometry.
 - 'sync: DIFFERS' once in a hidden-window replay: rerun gave 'exact' (a timing hiccup, not the data).
+
+## Session 2026-12-04 night: quick light mode, figurehead sculpt, bow light, room 496, pier (HANDOFF 0a625..0a627)
+- Quick light mode (LANDSTALKER_LIGHTDATA file, reloaded live): pictures pixel identical to the built-in tables (rooms 493 / 632 / 5 at 15 h + 22 h); change to picture (round trip) 9 s instead of a build.
+- Figurehead: the user's Magnific picture is an exact 20x enlargement of the drawing (U = 974.75 + X/20, V = 660.25 + Y/20); sculpt 350 000 triangles -> light shape 43 700 (was 94 900), fit IoU 0.875; rejected: cylinder, metaball blob, skin-modifier sculpt.
+- Bow causes (parked quick-mode games, LT_DUMPFINE, single terms off): deck ground 48 under the bow = solid column (box shadow) -> sea -22 + air; rectangle op over water cells = triangle -> row ops only on the cells the hull covers; bow cells as ground = cell-sized zigzag -> WATER ops. Water ops run before ground ops; a ground op with replace clears the water mark of older water cells.
+- Room 496: LANDSTALKER_LT_DUMPFILE showed fill 0 + void (indoors = walls) for the painted sea; fix water -22 for the whole room.
+- Pier: recipe pier_496.py fitted on plane A pixels of 496 (pier_fit.py), IoU 0.941; the same drawing pixel for pixel (12 264 px) in rooms 493, 494, 495, 496, 543 (compared with rom_picture.py, same window); one OBJ + one op per room, water -22 under cells 45..46 x 23..40, 44 x 39..40.
