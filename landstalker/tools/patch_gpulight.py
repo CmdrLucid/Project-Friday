@@ -1186,11 +1186,13 @@ float sunP(vec3 sd, float hs, float ix, float iy, float face, float z, float rob
   if (uKey > 0.5) { if (face < 0.5) return 255.0; vec3 a = anchor(ix, iy, face, z); return keyShare(gBlk.x * 32.0 + a.x, gBlk.y * 32.0 + a.y, face, a.z); }
   return 0.0; }
 uniform float uMrt;   /* LK_GL5MRT v1 */
+uniform vec2 uRows;   /* LK_GL5SLICE v1: pass 2 computes only the block rows uRows.x <= iy < uRows.y (0 / 32 = all) */
 void main() {   /* uMode 0: GL5b geometry (32 x 64: rows 0..31 face / z lo / z hi / layer A, 32..63 robj lo / hi);
      1: compare planes (rows 0..31 terms 0..3, 32..63 terms 4..7, 64..95 AO, 96..127 sun / key share, 128..159 shaft beam / pool);
      2: GL5c packed planes for the room textures (0 roomT0, 1 roomT1, 2 roomA face / sun / sunn / ao, 3 roomB z lo / z hi / beam / pool, 4 roomK key light km) */
   vec2 fc = floor(gl_FragCoord.xy); gK = floor(fc.x / 32.0); gBlk = uBk[0]; gNs = uNs[0]; for (int k = 1; k < 8; k++) if (float(k) == gK) { gBlk = uBk[k]; gNs = uNs[k]; }   /* LK_GL5BATCH v1 */
   float ix = fc.x - 32.0 * gK, plane = floor(fc.y / 32.0), iy = fc.y - 32.0 * plane, U = gBlk.x * 32.0 + ix, V = gBlk.y * 32.0 + iy;
+  if (uMode > 1.5 && (iy < uRows.x || iy >= uRows.y)) { gl_FragColor = vec4(0.0); return; }   /* LK_GL5SLICE v1 */
   if (uMode < 0.5 && pb(16.0)) { gl_FragColor = vec4(0.0); if (uMrt > 0.5) gl_FragData[1] = vec4(0.0); return; }
   if (uMode < 0.5) { float la = B(texture2D(bex, (vec2(ix + 32.0 * gK, iy) + 0.5) / vec2(32.0 * uNB, 32.0)).b); vec3 vr = viewray(U, V, la); float zz = vr.y < 0.0 ? vr.y + 65536.0 : vr.y, ro = vr.z < 0.0 ? vr.z + 65536.0 : vr.z;
     vec4 c0 = vec4(vr.x, mod(zz, 256.0), floor(zz / 256.0), la) / 255.0, c1 = vec4(mod(ro, 256.0), floor(ro / 256.0), gMH * gMB.x, gMH * gMB.y) / 255.0;
@@ -1550,9 +1552,16 @@ static int lk_g5_qb[2]; static double lk_g5_bms = -1.0;   /* LK_GL5RING v1 (2026
    The Deck GPU idles at 200 MHz (measured 88 %% of the time in 632, desktop mode): a look-ahead block then costs ~2.5 ms instead of ~0.4, and 4 ring blocks per frame
    made 21..29 ms frames while walking.  The ring (not visible yet) now gets as many blocks as fit into LANDSTALKER_GL5_RINGMS (5 ms) at the measured cost (ring now 2 blocks wide, LANDSTALKER_GL5_RING; nearest ring first, the side the camera moves to first), at least 1,
    at most CAP2, and none in a frame that already computes visible blocks; visible blocks keep their budget (CAP).  LANDSTALKER_GL5_RINGMS=0 = old fixed CAP2. */   /* GPU+ watchdog: block pass time per frame (120 frame average > LANDSTALKER_GL5_MAXMS, default 5 ms, twice -> GPU (GL4) for the rest of the run) */
+/* LK_GL5SLICE v1 (2026-12-05, user rec_20261205_1853: Mercator at NIGHT still hangs, 'erst Betreten ruckelt und knackt'; Deck desktop mode: frames 1391..1437 of 24..34 ms with ONE look-ahead block each,
+   single night blocks with many lamps cost up to ~10 ms at 200 MHz): the look-ahead ring blocks (never visible while computed) become a JOB of up to LANDSTALKER_GL5_CAP2 blocks that is computed in row slices
+   over several frames: the geometry pass once (into its own texture lk_g5_geoJ), then pass 2 only for rows uRows, as many rows per frame as fit into LANDSTALKER_GL5_SLICEMS (default = the ring budget
+   LANDSTALKER_GL5_RINGMS, 5) at the measured ms per block row; a slice runs only in frames without visible blocks to compute; a job block that becomes visible is computed whole at once (lk_g5_jp = partial);
+   any key change (room / sun step) drops the job (its blocks are computed again).  The particles' read-back takes the finished block from the room textures.  LANDSTALKER_GL5_SLICE=0 = old (whole ring blocks). */
+static int lk_g5_jn, lk_g5_jx[8], lk_g5_jy[8], lk_g5_jlive[8], lk_g5_jr, lk_g5_jsl = -1; static unsigned lk_g5_jhk, lk_g5_jsk; static unsigned char lk_g5_jp[38][76]; static double lk_g5_jrow = -1.0; static lkGLuint lk_g5_geoJ, lk_g5_rdf;
 static void lk_g5_qpoll(void) { int o; lkGLint av; unsigned long long ns; static double mx = -1.0; if (mx < 0.0) { const char *e = getenv("LANDSTALKER_GL5_MAXMS"); mx = e ? atof(e) : 8.0; }   /* CPU light removal 2026-11-12: too slow now means Lighting OFF (no CPU blocks any more), so the limit is 8 ms (Deck at 200 MHz measured up to ~4 ms in Mercator) */
   for (o = 0; o < 2; o++) { if (!lk_g5_qp[o]) continue; av = 0; ns = 0; lk_glGetQueryObjectiv(lk_g5_q[o], 0x8867, &av); if (!av) continue; lk_glGetQueryObjectui64v(lk_g5_q[o], 0x8866, &ns); lk_g5_qp[o] = 0; lk_g5_qsum += (double)ns * 1e-6;
-    if (lk_g5_qb[o] > 0) { double per = (double)ns * 1e-6 / (double)lk_g5_qb[o]; lk_g5_bms = lk_g5_bms < 0.0 ? per : lk_g5_bms * 0.75 + per * 0.25; } }   /* LK_GL5RING v1 */
+    if (lk_g5_qb[o] > 0) { double per = (double)ns * 1e-6 / (double)lk_g5_qb[o]; lk_g5_bms = lk_g5_bms < 0.0 ? per : lk_g5_bms * 0.75 + per * 0.25; }   /* LK_GL5RING v1 */
+    else if (lk_g5_qb[o] < 0) { double per = (double)ns * 1e-6 / (double)(-lk_g5_qb[o]); lk_g5_jrow = lk_g5_jrow < 0.0 ? per : lk_g5_jrow * 0.75 + per * 0.25; } }   /* LK_GL5SLICE v1: ms per block row */
   if (++lk_g5_qn < 120) return;
   { double avg = lk_g5_qsum / lk_g5_qn; lk_g5_qsum = 0.0; lk_g5_qn = 0; if (lk_glt_qdbg) printf("gl5: block passes %%.3f ms per frame on the GPU (120 frame average)\n", avg);
     if (mx > 0.0 && avg > mx) { if (++lk_g5_qover >= 2) { lk_g5_slow = 1; lk_lt_slowtrip("gl5: light block pass", avg, mx); lk_g5_qover = 0; } } else lk_g5_qover = 0; } }
@@ -1604,7 +1613,7 @@ static void lk_g5_prep(void) { unsigned hk, sk; int x, y, sunn; float dirs[6]; l
     lk_g5_sk = sk; lk_g5_wdirty = 1; for (y = 0; y < 38; y++) for (x = 0; x < 76; x++) lk_g5_bt[y][x] &= ~0xFF00u; }   /* stale: no sunn crossfade until recomputed */
   for (x = 0; x < 6; x++) lk_g5_pdir[x] = dirs[x]; lk_g5_psunn = sunn; }
 static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const float *lc, uint32_t *bt, uint32_t *bl0, uint32_t *bl1) {
-  static const lkGLfloat quad[8] = { -1, -1, 1, -1, -1, 1, 1, 1 }; static uint32_t ex[1024]; int lx[96], ly[96], n = 0, pass, bx, by, j, bxa, bxb, bya, byb, L; lkGLint fb0 = 0; Uint64 t0 = 0;
+  static const lkGLfloat quad[8] = { -1, -1, 1, -1, -1, 1, 1, 1 }; static uint32_t ex[1024]; int lx[96], ly[96], n = 0, pass, bx, by, j, bxa, bxb, bya, byb, L, nvis = -1, slice = 0, r0 = 0, r1 = 32, jfin = 0; lkGLint fb0 = 0; Uint64 t0 = 0;
   extern long lk_gl_rowfr[224], lk_gl_capfr; extern int lk_gl_w;
   u0 = v0 = 1 << 30; u1 = v1 = -(1 << 30);   /* only the lines composed this frame (the others hold old positions) */
   for (L = 0; L < 224; L++) { int U, V; if (lk_gl_rowfr[L] != lk_gl_capfr) continue; U = (int)(int16_t)(lk_gl_row[L] & 0xFFFF); V = (int)(int16_t)(lk_gl_row[L] >> 16);
@@ -1612,13 +1621,17 @@ static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const fl
   if (lk_g5_pbst == 0) lk_g5_pbinit();
   if (u1 >= u0) { static int pu = 1 << 30, pv; if (pu != (1 << 30) && abs(u0 - pu) < 64 && abs(v0 - pv) < 64) { lk_g5_mu = lk_g5_mu * 0.9f + 0.1f * (float)(u0 - pu); lk_g5_mv = lk_g5_mv * 0.9f + 0.1f * (float)(v0 - pv); } else lk_g5_mu = lk_g5_mv = 0.0f; pu = u0; pv = v0; }   /* LK_GL5RING v1: camera motion (blocks ahead first) */
   lk_g5_pbdrain();
+  if (lk_g5_jsl < 0) { const char *e = getenv("LANDSTALKER_GL5_SLICE"); lk_g5_jsl = !(e && *e == '0'); }   /* LK_GL5SLICE v1 */
+  if (lk_g5_jn && (lk_g5_hk != lk_g5_jhk || lk_g5_sk != lk_g5_jsk)) { int k; for (k = 0; k < lk_g5_jn; k++) if (lk_g5_jlive[k]) { int x = lk_g5_jx[k], y = lk_g5_jy[k]; lk_g5_jp[y][x] = 0; lk_g5_bt[y][x] = 0; bt[y * 76 + x] = 0; lk_g5_ns[y][x] = 0; } lk_g5_jn = 0; }   /* LK_GL5SLICE v1: a key change drops the job */
   if (u1 < u0) return;
   { static int rw = -1; if (rw < 0) { const char *e = getenv("LANDSTALKER_GL5_RING"); rw = e ? atoi(e) : 2; if (rw < 1) rw = 1; if (rw > 4) rw = 4; } lk_g5_rw = rw; }   /* LK_GL5RING v1: look-ahead ring width in blocks (was 1) */
   bxa = (int)floorf((float)u0 / 32.0f) - lk_g5_rw; bxb = (int)floorf((float)u1 / 32.0f) + lk_g5_rw; bya = (int)floorf((float)v0 / 32.0f) - lk_g5_rw; byb = (int)floorf((float)v1 / 32.0f) + lk_g5_rw;
   if (bxa < 0) bxa = 0; if (bya < 0) bya = 0; if (bxb > 75) bxb = 75; if (byb > 37) byb = 37;
   { int base = 0, nsn = 0, nscap = 96; for (pass = 0; pass < 2 + 4 * lk_g5_rw && n < 96; pass++) { int cap;   /* LK_GL5RING v1: ring passes per distance (nearest ring first), the side the camera moves to first */   /* 0 visible without data (up to CAP), then visible stale, ring without data, ring stale (together CAP2 more) */
-    if (pass == 2) { static double rms = -1.0; int rc = lk_g5_cap2; base = n; if (rms < 0.0) { const char *e = getenv("LANDSTALKER_GL5_RINGMS"); rms = e ? atof(e) : 5.0; }   /* LK_GL5RING v1 */
-      if (rms > 0.0) { if (base > 0) rc = 0; else if (lk_g5_bms > 0.0) { int k = (int)(rms / lk_g5_bms); if (k < 1) k = 1; if (k < rc) rc = k; } } lk_g5_rc = rc; }
+    if (pass == 2) { static double rms = -1.0; int rc = lk_g5_cap2; base = n; nvis = n; if (rms < 0.0) { const char *e = getenv("LANDSTALKER_GL5_RINGMS"); rms = e ? atof(e) : 5.0; }   /* LK_GL5RING v1 */
+      if (rms > 0.0) { if (base > 0) rc = 0; else if (lk_g5_bms > 0.0) { int k = (int)(rms / lk_g5_bms); if (k < 1) k = 1; if (k < rc) rc = k; } }
+      if (lk_g5_jsl > 0) rc = lk_g5_jn || base > 0 ? 0 : (lk_g5_cap2 < lk_g5_wn ? lk_g5_cap2 : lk_g5_wn);   /* LK_GL5SLICE v1: the ring fills a job (sliced below), none while one runs */
+      lk_g5_rc = rc; }
     if (pass == 0) { static unsigned lhk; static long efr = -1000; static double ems = -1.0; long fr = platform_frame_number(); lk_g5_vc = lk_g5_cap;   /* LK_GL5ENTRY v1 */
       if (ems < 0.0) { const char *e = getenv("LANDSTALKER_GL5_ENTRYMS"); ems = e ? atof(e) : 18.0; }
       if (lk_g5_hk != lhk) { lhk = lk_g5_hk; efr = fr; }
@@ -1629,7 +1642,7 @@ static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const fl
       if (sms > 0.0 && lk_g5_bms > 0.0) { nscap = (int)(sms / (lk_g5_bms * 0.5)); if (nscap < 2) nscap = 2; } }
     cap = pass < 2 ? lk_g5_vc : base + lk_g5_rc;   /* visible blocks (missing, then stale: a sun step) get the big budget, the ring the small one */
     for (by = bya; by <= byb && n < cap && n < 96; by++) for (bx = bxa; bx <= bxb && n < cap && n < 96; bx++) {
-      int vis = bx * 32 + 31 >= u0 && bx * 32 <= u1 && by * 32 + 31 >= v0 && by * 32 <= v1, nod = !lk_g5_bt[by][bx], st = !nod && (lk_g5_bk[by][bx] != lk_g5_sk || lk_g5_ns[by][bx]);
+      int vis = bx * 32 + 31 >= u0 && bx * 32 <= u1 && by * 32 + 31 >= v0 && by * 32 <= v1, nod = !lk_g5_bt[by][bx] || lk_g5_jp[by][bx], st = !nod && (lk_g5_bk[by][bx] != lk_g5_sk || lk_g5_ns[by][bx]);
       if ((pass < 2) != (vis != 0)) continue;
       if ((pass & 1) ? !st : !nod) continue;
       if (pass == 1 && lk_g5_ns[by][bx] && lk_g5_bk[by][bx] == lk_g5_sk) { if (nsn >= nscap) continue; nsn++; }   /* LK_GL5STEPSPREAD v1 */
@@ -1641,13 +1654,26 @@ static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const fl
       if (lk_g5_tdbg > 2 && nod && lk_g5_pn[by][bx]) printf("gl5: REPICK frame %%ld block %%d,%%d picked %%d times bt %%08X\n", platform_frame_number(), bx, by, lk_g5_pn[by][bx], lk_g5_bt[by][bx]);
       if (lk_g5_pn[by][bx] < 255) lk_g5_pn[by][bx]++;
       lx[n] = bx; ly[n] = by; n++; } } }
+  if (nvis < 0) nvis = n;
+  if (lk_g5_jsl > 0) { int k;   /* LK_GL5SLICE v1 */
+    for (k = 0; k < nvis; k++) if (lk_g5_jp[ly[k]][lx[k]]) { int q; lk_g5_jp[ly[k]][lx[k]] = 0; for (q = 0; q < lk_g5_jn; q++) if (lk_g5_jx[q] == lx[k] && lk_g5_jy[q] == ly[k]) lk_g5_jlive[q] = 0; }   /* became visible: whole now */
+    if (lk_g5_jn) { int live = 0; for (k = 0; k < lk_g5_jn; k++) live += lk_g5_jlive[k]; if (!live) lk_g5_jn = 0; }
+    if (nvis < n && !lk_g5_jn) { for (k = nvis; k < n && lk_g5_jn < lk_g5_wn; k++) { lk_g5_jx[lk_g5_jn] = lx[k]; lk_g5_jy[lk_g5_jn] = ly[k]; lk_g5_jlive[lk_g5_jn] = 1; lk_g5_jp[ly[k]][lx[k]] = 1; lk_g5_jn++; }
+      lk_g5_jr = 0; lk_g5_jhk = lk_g5_hk; lk_g5_jsk = lk_g5_sk; }
+    n = nvis;
+    if (lk_g5_jn && n == 0) { static double sms = -1.0; int rows, live = 0; if (sms < 0.0) { const char *e = getenv("LANDSTALKER_GL5_SLICEMS"), *e2 = getenv("LANDSTALKER_GL5_RINGMS"); sms = e ? atof(e) : e2 ? atof(e2) : 5.0; if (sms <= 0.0) sms = 5.0; }
+      for (k = 0; k < lk_g5_jn; k++) { lx[k] = lk_g5_jx[k]; ly[k] = lk_g5_jy[k]; live += lk_g5_jlive[k]; } n = lk_g5_jn;
+      rows = lk_g5_jrow > 0.0 ? (int)(sms / (lk_g5_jrow * (double)(live > 0 ? live : 1))) : 8; if (rows < 2) rows = 2; if (rows > 32) rows = 32;
+      slice = 1; r0 = lk_g5_jr; r1 = r0 + rows > 32 ? 32 : r0 + rows; if (r1 > 28 && r1 < 32) r1 = 32; jfin = r1 >= 32;
+      if (!lk_g5_geoJ) { lkGLint t1 = 0; lk_glGetIntegerv(0x8069, &t1); lk_g5_geoJ = lk_glt_tex(32 * lk_g5_wn, 64, 0x1908, 0x1908); lk_glBindTexture(0x0DE1, (lkGLuint)t1); lk_glGenFramebuffers(1, &lk_g5_rdf); }
+      if (lk_g5_tdbg >= 4) printf("gl5: frame %%ld slice rows %%d..%%d of %%d job blocks (%%.3f ms per block row)\n", platform_frame_number(), r0, r1, live, lk_g5_jrow); } }
   if (lk_g5_tdbg >= 4) { int vn = 0, vs = 0, x2, y2; for (y2 = bya; y2 <= byb; y2++) for (x2 = bxa; x2 <= bxb; x2++) { int vis2 = x2 * 32 + 31 >= u0 && x2 * 32 <= u1 && y2 * 32 + 31 >= v0 && y2 * 32 <= v1; if (!vis2) continue; if (!lk_g5_bt[y2][x2]) vn++; else if (lk_g5_bk[y2][x2] != lk_g5_sk) vs++; }
     printf("gl5: frame %%ld computes %%d, visible without data %%d stale %%d\n", platform_frame_number(), n, vn, vs); }
   if (!n) return;
   if (lk_g5_tdbg && lk_glFinish) { lk_glFinish(); t0 = SDL_GetPerformanceCounter(); }
   if (!lk_g5_bind(lp, lc, lk_g5_wdirty)) return;
   if (lk_g5_qst == 0) { if (lk_glt_qst == 0) lk_glt_qinit(); if (lk_glt_qst > 0) { lk_glGenQueries(2, lk_g5_q); lk_g5_qst = 1; } else lk_g5_qst = -1; }
-  if (lk_g5_qst > 0 && !lk_g5_qp[lk_g5_qi]) { lk_glBeginQuery(0x88BF, lk_g5_q[lk_g5_qi]); lk_g5_qb[lk_g5_qi] = n; } else if (lk_g5_qst > 0) lk_g5_qst = 2;   /* 2: slot busy, no query this frame */
+  if (lk_g5_qst > 0 && !lk_g5_qp[lk_g5_qi]) { lk_glBeginQuery(0x88BF, lk_g5_q[lk_g5_qi]); lk_g5_qb[lk_g5_qi] = n; if (slice) { int k, live = 0; for (k = 0; k < n; k++) live += lk_g5_jlive[k]; lk_g5_qb[lk_g5_qi] = -(live * (r1 - r0) > 0 ? live * (r1 - r0) : 1); } } else if (lk_g5_qst > 0) lk_g5_qst = 2;   /* 2: slot busy, no query this frame */
   lk_g5_wdirty = 0;
   for (j = 0; j < n; j++) { uint32_t a, b2; int nl; bx = lx[j]; by = ly[j]; lk_gl_blist5(bx, by, &a, &b2, &nl);
     lk_g5_l0[by][bx] = a; lk_g5_l1[by][bx] = b2; lk_g5_bt[by][bx] = 0xFFu | (lk_g5_sc[17] > 0.5f ? 0xFF00u : 0u) | ((uint32_t)nl << 16);
@@ -1666,14 +1692,28 @@ static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const fl
     lk_glUniform2fv(ubk, 8, bk); lk_glUniform2f(lk_g5_u[7], bk[0], bk[1]);
     { static int pf = -2; static lkGLint pl = -1; if (pf == -2) { const char *e = getenv("LANDSTALKER_GL5_PROF"); pf = e ? atoi(e) : 0; pl = lk_glGetUniformLocation(lk_g5_prog, "uProf"); } if (pl >= 0) lk_glUniform1f(pl, (float)pf); }   /* test aid: parts left out (timing) */
     lk_glUniform1f(lk_g5_u[29], 0.0f);
-    if (lk_g5_mrt) { static const lkGLenum b2[2] = { 0x8CE0, 0x8CE1 }; lk_glDrawBuffers(2, b2); lk_glUniform1f(lk_g5_umrt, 1.0f); lk_glViewport(0, 0, 32 * m, 32); lk_glDrawArrays(0x0005, 0, 4);   /* LK_GL5MRT v1 */
-      lk_glDrawBuffers(1, b2); lk_glUniform1f(lk_g5_umrt, 0.0f); lk_glActiveTexture(0x84CA); lk_glBindTexture(0x0DE1, lk_g5_geo);
+    { lkGLuint gt = slice ? lk_g5_geoJ : lk_g5_geo;   /* LK_GL5SLICE v1: a job keeps its geometry in its own texture (later slices skip this pass) */
+    if (slice && r0 > 0) { lk_glActiveTexture(0x84CA); lk_glBindTexture(0x0DE1, gt); }
+    else if (lk_g5_mrt) { static const lkGLenum b2[2] = { 0x8CE0, 0x8CE1 }; lk_glDrawBuffers(2, b2); lk_glUniform1f(lk_g5_umrt, 1.0f); lk_glViewport(0, 0, 32 * m, 32); lk_glDrawArrays(0x0005, 0, 4);   /* LK_GL5MRT v1 */
+      lk_glDrawBuffers(1, b2); lk_glUniform1f(lk_g5_umrt, 0.0f); lk_glActiveTexture(0x84CA); lk_glBindTexture(0x0DE1, gt);
       lk_glCopyTexSubImage2D(0x0DE1, 0, 0, 0, 0, 0, 32 * m, 32); lk_glReadBuffer(0x8CE1); lk_glCopyTexSubImage2D(0x0DE1, 0, 0, 32, 0, 0, 32 * m, 32); lk_glReadBuffer(0x8CE0); }
     else { lk_glViewport(0, 0, 32 * m, 64); lk_glDrawArrays(0x0005, 0, 4);
-      lk_glActiveTexture(0x84CA); lk_glBindTexture(0x0DE1, lk_g5_geo); lk_glCopyTexSubImage2D(0x0DE1, 0, 0, 0, 0, 0, 32 * m, 64); }
+      lk_glActiveTexture(0x84CA); lk_glBindTexture(0x0DE1, gt); lk_glCopyTexSubImage2D(0x0DE1, 0, 0, 0, 0, 0, 32 * m, 64); } }
+    { static lkGLint urw = -2; if (urw == -2) urw = lk_glGetUniformLocation(lk_g5_prog, "uRows"); if (urw >= 0) lk_glUniform2f(urw, (float)r0, (float)r1); }   /* LK_GL5SLICE v1 */
     lk_glUniform1f(lk_g5_u[29], 2.0f); lk_glViewport(0, 0, 32 * m, 160); lk_glDrawArrays(0x0005, 0, 4);
     lk_glActiveTexture(0x84CC);
     for (k2 = 0; k2 < m; k2++) { bx = lx[j + k2]; by = ly[j + k2]; son = nsf[k2] > 0.5f;
+    if (slice) { if (!lk_g5_jlive[j + k2]) continue;   /* LK_GL5SLICE v1: only the slice's rows; the block is marked done after its last slice */
+      if (son) { lk_glBindTexture(0x0DE1, lk_glt_t[3]); lk_glCopyTexSubImage2D(0x0DE1, 0, bx * 32, by * 32 + r0, 32 * k2, 64 + r0, 32, r1 - r0); }
+      else for (k = 0; k < 5; k++) { lk_glBindTexture(0x0DE1, lk_glt_t[pt[k]]); lk_glCopyTexSubImage2D(0x0DE1, 0, bx * 32, by * 32 + r0, 32 * k2, 32 * k + r0, 32, r1 - r0); }
+      if (!jfin) continue;
+      lk_g5_jp[by][bx] = 0;
+      if (lk_g5_pbst > 0 && lk_g5_pbn[lk_g5_pbi] < 96) { int q = lk_g5_pbn[lk_g5_pbi]++; lk_g5_pbx[lk_g5_pbi][q] = bx; lk_g5_pby[lk_g5_pbi][q] = by; lk_g5_pbsg[lk_g5_pbi] = lk_g5_sc[17] > 0.5f;   /* the particles' read-back from the room textures */
+        lk_glBindFramebuffer(0x8D40, lk_g5_rdf); lk_glBindBuffer(0x88EB, lk_g5_pbo[lk_g5_pbi]); lk_glPixelStorei(0x0D02, 0); lk_glPixelStorei(0x0D05, 4);
+        lk_glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, lk_glt_t[3], 0); lk_glReadPixels(bx * 32, by * 32, 32, 32, 0x1908, 0x1401, (void *)(intptr_t)(q * 32 * 64 * 4));
+        lk_glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, lk_glt_t[7], 0); lk_glReadPixels(bx * 32, by * 32, 32, 32, 0x1908, 0x1401, (void *)(intptr_t)(q * 32 * 64 * 4 + 32 * 32 * 4));
+        lk_glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, 0, 0); lk_glBindBuffer(0x88EB, 0); lk_glBindFramebuffer(0x8D40, lk_g5_fbo); }
+      lk_g5_ns[by][bx] = 0; lk_g5_bk[by][bx] = lk_g5_sk; continue; }
     if (son) { lk_glBindTexture(0x0DE1, lk_glt_t[3]); lk_glCopyTexSubImage2D(0x0DE1, 0, bx * 32, by * 32, 32 * k2, 64, 32, 32); }   /* only roomA (plane 2) */
     else for (k = 0; k < 5; k++) { lk_glBindTexture(0x0DE1, lk_glt_t[pt[k]]); lk_glCopyTexSubImage2D(0x0DE1, 0, bx * 32, by * 32, 32 * k2, 32 * k, 32, 32); }
     if (lk_gm_dbg >= 2 && !son) { static uint32_t gq[32 * 64], pq[32 * 160]; int i2; lk_glPixelStorei(0x0D05, 4); lk_glReadPixels(32 * k2, 0, 32, 160, 0x1908, 0x1401, pq);   /* LK_GLMODEL v1 test aid: per model pixel (every 2nd) face / z / normal / AO / key share */
@@ -1686,6 +1726,7 @@ static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const fl
       lk_glBindBuffer(0x88EB, lk_g5_pbo[lk_g5_pbi]); lk_glPixelStorei(0x0D02, 0); lk_glPixelStorei(0x0D05, 4); lk_glReadPixels(32 * k2, 64, 32, 64, 0x1908, 0x1401, (void *)(intptr_t)(q * 32 * 64 * 4)); lk_glBindBuffer(0x88EB, 0); }   /* room A + room B planes */
     lk_g5_ns[by][bx] = 0; lk_g5_bk[by][bx] = lk_g5_sk; } } }
   lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0); lk_glActiveTexture(0x84C0);
+  if (slice) { lk_g5_jr = r1; if (jfin) lk_g5_jn = 0; }   /* LK_GL5SLICE v1 */
   if (lk_g5_pbst > 0 && lk_g5_pbn[lk_g5_pbi]) lk_g5_pbi ^= 1;   /* next frame drains it */
   if (lk_g5_qst == 1) { lk_glEndQuery(0x88BF); lk_g5_qp[lk_g5_qi] = 1; lk_g5_qi ^= 1; } else if (lk_g5_qst == 2) lk_g5_qst = 1;
   if (lk_g5_tdbg && lk_glFinish) { double ms; lk_glFinish(); ms = (double)(SDL_GetPerformanceCounter() - t0) * 1e3 / (double)SDL_GetPerformanceFrequency();
