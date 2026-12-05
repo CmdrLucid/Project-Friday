@@ -676,7 +676,7 @@ static void lk_am_setup(void) {   /* kinds of the room (lk_lt_newroom, after the
   if (lk_am_force()) lk_am_bio = lk_am_force();
   if (getenv("LANDSTALKER_AM_DBG")) printf("am: room %%d tileset %%d kinds %%X (8 = water drops)\n", lk_o_room, ts, lk_am_bio);   /* LK_AMSWAMP v1 test aid */
   lk_am_nspot = 0; lk_am_ffmax = 0;
-  if (lk_lt_sun && ts != 0 && !(lk_o_room >= 601 && lk_o_room <= 603) && lk_o_room != 737 && !(lk_o_room >= 31 && lk_o_room <= 33)) {   /* v4 FIREFLY SPOTS (user 2026-11-06: 'nur spothaft, nahe Baeumen oder Straeuchern oder am Wasser, nicht in der Stadt;
+  if (lk_lt_sun && ts != 0 && !(lk_o_room >= 601 && lk_o_room <= 603) && lk_o_room != 737 && !(lk_o_room >= 31 && lk_o_room <= 33) && !((lk_o_room >= 493 && lk_o_room <= 497) || lk_o_room == 543 || lk_o_room == 544)) {   /* LK_SHIPSUN v1: no fireflies on the ship / town piers (sun rooms since 2026-12-05) */   /* v4 FIREFLY SPOTS (user 2026-11-06: 'nur spothaft, nahe Baeumen oder Straeuchern oder am Wasser, nicht in der Stadt;
        Ausnahme Destel, aber weniger'): walkable cells next to a bush / pine (lk_lt_tk), a small object (tree, lk_lt_ocl 1) or our water fill; up to 6 spots >= 7 cells apart (Destel 3), 10 fireflies (Destel 4) (v5), not in the towns
        (tileset 0 = Ryuma / Mercator / Verla, Gumi 601..603, Kazalt 737, the castle yard 31..33) */
     static int16_t cand[2048][3]; int nc = 0, x, y, want = lk_o_room == 726 ? 3 : 6, tries;
@@ -897,6 +897,7 @@ static void lk_lt_horizon(void) {   /* v7 speed: lk_lt_hd for the early exit of 
 static int lk_lt_isout(int room) {   /* v5: outdoor room = tileset 0 / 7 / 12 / 13 / 14 / 17 (towns, routes, docks, castle yard; tools: room table $0A0A00 byte 4), not the intro (139..143, 148) and not the dark docks (643) */
   int ts = OB(OL(0xA0A00) + 8u * (uint32_t)room + 4u) & 0x1F;
   if (room < 0 || (room >= 139 && room <= 143) || room == 148 || room == 643) return 0;
+  if ((room >= 493 && room <= 497) || room == 543 || room == 544) return 1;   /* LK_SHIPSUN v1 (user 2026-12-05: 'nachts in den Hafen, auf einmal Tag waehrend der Schifffahrt'): the Mercator pier / ship rooms 493..497 and the Verla piers 543 / 544 are open sea but use tileset 3 like the churches 613 / 614 / 699 / 700 / 721 -> listed by number (sun, day / night, clouds) */
   return ts == 0 || ts == 7 || ts == 12 || ts == 13 || ts == 14 || ts == 17;
 }
 static void lk_lt_free(void) { lk_lt_gen++; }   /* a new room / shaft set: the GPU blocks of the old one are stale (2026-11-12: no CPU blocks, workers or prefetch any more) */
