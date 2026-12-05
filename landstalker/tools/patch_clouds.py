@@ -52,7 +52,7 @@ static void lk_cs_init(void) {
 static int lk_cs_isout(int room) {   /* the same rooms as Lighting's sun (lk_lt_isout) */
   int ts;
   if (room < 0 || (room >= 139 && room <= 143) || room == 148 || room == 643) return 0;
-  if ((room >= 493 && room <= 497) || room == 543 || room == 544) return 1;   /* LK_SHIPSUN v1: the ship / pier rooms (tileset 3 like the churches), see lk_lt_isout */
+  /* LK_SHIPSUN v1 (2026-12-05): the ship / pier rooms 493..497, 543, 544 are sun rooms for Lighting (lk_lt_isout) but get NO cloud shadows: on the open sea they showed as long dark diagonal streaks over the water (user: 'ganz viele Schatten wieder im Wasser, die da nicht sein sollten') */
   ts = OB(OL(0xA0A00) + 8u * (uint32_t)room + 4u) & 0x1F;
   return ts == 0 || ts == 7 || ts == 12 || ts == 13 || ts == 14 || ts == 17;
 }

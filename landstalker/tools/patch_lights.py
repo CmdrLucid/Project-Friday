@@ -897,7 +897,7 @@ static void lk_lt_horizon(void) {   /* v7 speed: lk_lt_hd for the early exit of 
 static int lk_lt_isout(int room) {   /* v5: outdoor room = tileset 0 / 7 / 12 / 13 / 14 / 17 (towns, routes, docks, castle yard; tools: room table $0A0A00 byte 4), not the intro (139..143, 148) and not the dark docks (643) */
   int ts = OB(OL(0xA0A00) + 8u * (uint32_t)room + 4u) & 0x1F;
   if (room < 0 || (room >= 139 && room <= 143) || room == 148 || room == 643) return 0;
-  if ((room >= 493 && room <= 497) || room == 543 || room == 544) return 1;   /* LK_SHIPSUN v1 (user 2026-12-05: 'nachts in den Hafen, auf einmal Tag waehrend der Schifffahrt'): the Mercator pier / ship rooms 493..497 and the Verla piers 543 / 544 are open sea but use tileset 3 like the churches 613 / 614 / 699 / 700 / 721 -> listed by number (sun, day / night, clouds) */
+  if ((room >= 493 && room <= 497) || room == 543 || room == 544) return 1;   /* LK_SHIPSUN v1 (user 2026-12-05: 'nachts in den Hafen, auf einmal Tag waehrend der Schifffahrt'): the Mercator pier / ship rooms 493..497 and the Verla piers 543 / 544 are open sea but use tileset 3 like the churches 613 / 614 / 699 / 700 / 721 -> listed by number (sun, day / night; NOT the cloud shadows, lk_cs_isout) */
   return ts == 0 || ts == 7 || ts == 12 || ts == 13 || ts == 14 || ts == 17;
 }
 static void lk_lt_free(void) { lk_lt_gen++; }   /* a new room / shaft set: the GPU blocks of the old one are stale (2026-11-12: no CPU blocks, workers or prefetch any more) */
