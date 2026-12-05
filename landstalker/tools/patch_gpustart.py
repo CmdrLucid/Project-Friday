@@ -34,7 +34,7 @@ static void lk_gst_first(void) {   /* first present, SDL's GL state is saved */
   if (lk_gc_st == 0) lk_gc_st = lk_gc_init();
   if (lk_glt_st == 0) lk_glt_st = lk_glt_init();
   if (lk_glt_st > 0 && lk_g5_st == 0) lk_g5_st = lk_g5_init();
-  if (lk_glt_st > 0 && lk_bl_get() && lk_gb_st == 0) lk_gb_st = lk_gb_init();
+  if (lk_glt_st > 0 && lk_gb_st == 0) lk_gb_st = lk_gb_init();   /* 2026-12-05: always (the bounce program is also the post pass for the sword glow, fireflies, figures, sprint blend; with Bounce Light off by default it was compiled after the file select: 0.8 + 0.5 s frames with a cold cache) */
   lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0); lk_glUseProgram((lkGLuint)pr); lk_glViewport(vp[0], vp[1], vp[2], vp[3]);
   for (i = 18; i >= 0; i--) { lk_glActiveTexture(0x84C0 + i); lk_glBindTexture(0x0DE1, (lkGLuint)tb[i]); }
   printf("gpustart: light set up in %.0f ms (light %d, blocks %d, bounce %d, composition %d)\n", (double)(SDL_GetPerformanceCounter() - t0) * 1e3 / (double)SDL_GetPerformanceFrequency(), lk_glt_st, lk_g5_st, lk_gb_st, lk_gc_st); }
