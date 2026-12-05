@@ -5971,6 +5971,117 @@
         ],
         "replace": true,
         "why": "phantomcheck none run (13, 16)..(13, 20) z 112 face +x (5 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py; tested 2026-11-26: sword glow / daylight edges at the run not worse, room better)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          0,
+          73,
+          11,
+          -16
+        ],
+        "why": "room 428 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          45,
+          73,
+          73,
+          16
+        ],
+        "why": "room 428 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          12,
+          11,
+          44,
+          -16
+        ],
+        "why": "room 428 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          12,
+          73,
+          44,
+          -16
+        ],
+        "why": "room 428 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          12,
+          18,
+          14,
+          -16
+        ],
+        "why": "room 428 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          12,
+          26,
+          14,
+          -16
+        ],
+        "why": "room 428 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          43,
+          18,
+          44,
+          16
+        ],
+        "why": "room 428 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          43,
+          26,
+          44,
+          16
+        ],
+        "why": "room 428 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          15,
+          26,
+          42,
+          -16
+        ],
+        "why": "room 428 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          12,
+          15,
+          15,
+          42
+        ],
+        "file": "proxies/rock_437_a.obj",
+        "surface": true,
+        "why": "room 428 (same map / picture as 437) ROCK WALL piece a (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: forest path (2026-12-05 rock survey, user: 'generell Felswaende ohne 3D-Form'): the long rock ridge west of the path (blocked staircase x 13..15 rows 15..42, 112 / 96 / 64, night sword glow = horizontal step bands) drawn as one rock wall with three round humps behind the pine row; its face x 256 (the pines / bushes on x 16..17 stay in front); room 428 = the same map and picture"
       }
     ],
     "431": [
@@ -6935,6 +7046,117 @@
         ],
         "replace": true,
         "why": "phantomcheck none run (13, 16)..(13, 20) z 112 face +x (5 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py; tested 2026-11-26: sword glow / daylight edges at the run not worse, room better)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          0,
+          73,
+          11,
+          -16
+        ],
+        "why": "room 437 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          45,
+          73,
+          73,
+          16
+        ],
+        "why": "room 437 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          12,
+          11,
+          44,
+          -16
+        ],
+        "why": "room 437 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          27,
+          12,
+          73,
+          44,
+          -16
+        ],
+        "why": "room 437 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          12,
+          18,
+          14,
+          -16
+        ],
+        "why": "room 437 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          12,
+          26,
+          14,
+          -16
+        ],
+        "why": "room 437 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          12,
+          43,
+          18,
+          44,
+          16
+        ],
+        "why": "room 437 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          21,
+          43,
+          26,
+          44,
+          16
+        ],
+        "why": "room 437 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          26,
+          15,
+          26,
+          42,
+          -16
+        ],
+        "why": "room 437 EDGE VOID (2026-12-05 rock survey): the void around the walkable strip was painted at the neighbours' heights = walls / step bands at the room's edges (night sword glow); measured on the picture: the right edge's drawn earth face reaches 31 / 47 px below the 16 / 32 strip = a floor at -16 (as room 449's front); the bottom end is drawn at 16; behind the ridge's top end nothing is drawn (-16)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          12,
+          15,
+          15,
+          42
+        ],
+        "file": "proxies/rock_437_a.obj",
+        "surface": true,
+        "why": "room 437 ROCK WALL piece a (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: forest path (2026-12-05 rock survey, user: 'generell Felswaende ohne 3D-Form'): the long rock ridge west of the path (blocked staircase x 13..15 rows 15..42, 112 / 96 / 64, night sword glow = horizontal step bands) drawn as one rock wall with three round humps behind the pine row; its face x 256 (the pines / bushes on x 16..17 stay in front); room 428 = the same map and picture"
       }
     ],
     "438": [
