@@ -105,7 +105,7 @@ static int lk_sx_decode(const char *path, int16_t **out, int *frames, float *pea
     lk_mm_src_t d; if (lk_mm_src_open(&d, path)) return 1;
     if (d.ch < 1 || d.ch > 2 || d.hz < 8000 || d.hz > 96000) { lk_mm_src_close(&d); return 1; }
     const int maxf = 44100 * 10; int16_t *o = (int16_t *)malloc((size_t)maxf * 4); if (!o) { lk_mm_src_close(&d); return 1; }
-    static int16_t b[4096 * 2]; size_t bn = 0, bi = 0; int n = 0; double acc = 1.0; const double step = (double)d.hz / 44100.0; float pv[2] = { 0, 0 }, cv[2] = { 0, 0 }; int end = 0;
+    int16_t b[4096 * 2]; size_t bn = 0, bi = 0;   /* (v15: on the stack, not static: the decoder thread and the workshop's preview decode at the same time) */ int n = 0; double acc = 1.0; const double step = (double)d.hz / 44100.0; float pv[2] = { 0, 0 }, cv[2] = { 0, 0 }; int end = 0;
     while (n < maxf) {
         while (acc >= 1.0 && !end) { pv[0] = cv[0]; pv[1] = cv[1];
             if (bi >= bn) { bn = lk_mm_src_read(&d, b, 4096 * 2 - (4096 * 2) % (size_t)d.ch); bi = 0; if (!bn) { end = 1; break; } }
@@ -158,6 +158,8 @@ static int lk_sx_play(int num) {   /* 1 = an own sound plays now (the original c
     if (lk_mm_dbg > 0) printf("musicmod: effect $%02X (own sound)\n", num);
     return 1;
 }
+static int16_t *lk_sx_pvb; static int lk_sx_pvfr, lk_sx_pvpos; static float lk_sx_pvlev;   /* v15: the workshop's preview of an OWN effect: its own copy, matched like in the game */
+static void lk_sx_pvstop(void) { free(lk_sx_pvb); lk_sx_pvb = NULL; lk_sx_pvfr = lk_sx_pvpos = 0; }
 static int lk_sx_active(void) { for (int k = 0; k < 8; k++) if (lk_sx_v[k].pcm) return 1; return 0; }
 static void lk_sx_mixin(int16_t *out, int n) {
     int music, sfx, talk; lk_snd_get(&music, &sfx, &talk); (void)music; (void)talk;
@@ -260,7 +262,7 @@ static int lk_mm_next(float *l, float *r) {   /* the next source frame (loops at
 /* ---------- listening preview (the workshop's Music page): one song alone, the game's sound silent meanwhile (MOD_WORKSHOP_PLAN 3) ---------- */
 static int lk_mm_pvonce; static lk_mm_src_t lk_mm_pv; static int lk_mm_pvon, lk_mm_pvch, lk_mm_pvhz, lk_mm_pvn, lk_mm_pvi; static float lk_mm_pvg, lk_mm_pvp[2], lk_mm_pvc[2]; static double lk_mm_pvacc; static int16_t lk_mm_pvbuf[4096 * 2];
 void lk_musmod_preview(const char *path0, int vol) {   /* path NULL = stop (also an original-piece preview) */
-    lk_mm_pvonce = 0;
+    lk_mm_pvonce = 0; lk_sx_pvstop();
     if (lk_mm_pvon) { lk_mm_src_close(&lk_mm_pv); lk_mm_pvon = 0; }
     lk_mm_opvheard = lk_mm_opvsil = lk_mm_opvblk = lk_mm_opvdone = 0;
     if (lk_mm_opv) { extern int lk_snd_origpv(int num); lk_snd_origpv(0); lk_mm_opv = 0; lk_mm_opvwait = 0; printf("musicmod: original preview ends, the sound as before\n"); }
@@ -274,7 +276,8 @@ void lk_musmod_preview(const char *path0, int vol) {   /* path NULL = stop (also
 }
 int lk_musmod_previewing(void) {   /* (called by the workshop every frame: an effect preview that is over is ended here, in the workshop's thread, like a press would) */
     if (lk_mm_opv && lk_mm_opvdone) { printf("musicmod: effect preview $%02X is over\n", lk_mm_opv); lk_musmod_preview(NULL, 0); }
-    return lk_mm_pvon || lk_mm_opv;
+    if (lk_sx_pvb && lk_sx_pvpos >= lk_sx_pvfr) { printf("musicmod: own effect preview is over\n"); lk_sx_pvstop(); }   /* v15 */
+    return lk_mm_pvon || lk_mm_opv || lk_sx_pvb;
 }
 int lk_musmod_origpv(int num) {   /* the workshop: listen to the game's own piece num (1..$2F, v11: effects $41..$7A of the Sound effects page); stop with lk_musmod_preview(NULL, 0).  1 = it plays */
     extern int lk_snd_origpv(int num);
@@ -304,6 +307,10 @@ static int lk_mm_mix_music(const int16_t *in, int16_t *out, int n) {   /* 1 = ou
       extern long platform_frame_number(void);
       if (f >= 0 && platform_frame_number() >= f) { printf("musicmod: test: effect preview $%02X at frame %ld\n", num, platform_frame_number()); on = lk_musmod_origpv(num); f = -1; }
       if (on && !lk_musmod_previewing()) { printf("musicmod: test: effect preview over at frame %ld\n", platform_frame_number()); on = 0; } }
+    { static long f = -2; static int num, on; static char fp[600]; if (f == -2) { const char *e = getenv("LANDSTALKER_SFXPV_TEST"); f = -1; if (e && *e) sscanf(e, "%ld:%x:%599s", &f, &num, fp); }   /* test aid: 'F:N:file' = at emulated frame F the workshop's drop-down preview of file as effect N (hex), then the frame where it ends */
+      extern long platform_frame_number(void); extern int lk_sfxmod_listen_file(int num, const char *path, int vol);
+      if (f >= 0 && platform_frame_number() >= f) { on = lk_sfxmod_listen_file(num, fp, 100); printf("musicmod: test: file preview as $%02X at frame %ld -> %d\n", num, platform_frame_number(), on); f = -1; }
+      if (on && !lk_musmod_previewing()) { printf("musicmod: test: file preview over at frame %ld\n", platform_frame_number()); on = 0; } }
     if (lk_mm_opv && lk_mm_opvwait > 0 && --lk_mm_opvwait == 0) { extern void lk_snd_mailbox(int num); lk_snd_mailbox(lk_mm_opvnum); }   /* the effect after the stop */
     if (lk_mm_opv >= 0x41 && !lk_mm_opvwait && !lk_mm_opvdone && n > 0) {   /* an effect: over when it was heard and the chips stay silent ~0.3 s (20 blocks), at the latest after 20 s */
         int pk = 0; for (int i = 0; i < 2 * n; i++) { const int v = in[i] < 0 ? -in[i] : in[i]; if (v > pk) pk = v; }
@@ -337,6 +344,11 @@ static int lk_mm_mix_music(const int16_t *in, int16_t *out, int n) {   /* 1 = ou
 
 static int lk_musmod_mix(const int16_t *in, int16_t *out, int n) {   /* the own song, then the own sound effects on top (v12) */
     const int r = lk_mm_mix_music(in, out, n);
+    if (n > 0 && lk_sx_pvb) {   /* v15: the workshop's own-effect preview (the game is silent meanwhile) */
+        int music, sfx, talk; lk_snd_get(&music, &sfx, &talk); (void)music; (void)talk; const float g = lk_sx_pvlev * (float)sfx / 100.0f;
+        if (!r) memcpy(out, in, (size_t)n * 4);
+        for (int i = 0; i < n && lk_sx_pvpos < lk_sx_pvfr; i++, lk_sx_pvpos++) for (int c = 0; c < 2; c++) { float v = (float)out[2 * i + c] + (float)lk_sx_pvb[2 * lk_sx_pvpos + c] * g; out[2 * i + c] = (int16_t)(v > 32767.f ? 32767 : v < -32768.f ? -32768 : v); }
+        return 1; }
     if (n <= 0 || lk_mm_opv || lk_mm_pvon || !lk_sx_active()) return r;   /* (a preview replaces the game's sound) */
     if (!r) memcpy(out, in, (size_t)n * 4);
     lk_sx_mixin(out, n); return 1;
@@ -492,6 +504,23 @@ int lk_sfxmod_save(const char *sounddir) {   /* <mods>/sounds/sounds.json (tempo
 int lk_sfxmod_listen(int num, const char *path) {   /* the workshop: the own sound of num once (path = its file); 1 = it plays */
     lk_mm_load();
     if (lk_sx_jingle(num)) { lk_musmod_preview(path, lk_musmod_vol(num)); if (!lk_mm_pvon) return 0; lk_mm_pvonce = 1; return 1; }
-    lk_musmod_preview(NULL, 0); return lk_sx_play(num);
+    lk_musmod_preview(NULL, 0);   /* v15: a preview of its own (a copy, matched as in the game), so it ends / stops like every preview (before: through the game's voices, the 'Listening' line stayed) */
+    lk_sx_lock(); const int i = lk_sx_find(num); int16_t *c = NULL; int fr = 0; float pk = 1; int vol = 100;
+    if (i >= 0 && lk_sx[i].state == 1 && (c = (int16_t *)malloc((size_t)lk_sx[i].frames * 4))) { memcpy(c, lk_sx[i].pcm, (size_t)lk_sx[i].frames * 4); fr = lk_sx[i].frames; pk = lk_sx[i].peak; vol = lk_sx[i].vol; }
+    lk_sx_unlock();
+    if (!c) return 0;
+    float lev = num >= 0x41 && num <= 0x7A ? (float)lk_sx_ref[num - 0x41] / pk : 1.0f; lev = (lev < 0.02f ? 0.02f : lev > 4.0f ? 4.0f : lev) * vol / 100.0f;
+    lk_sx_pvb = c; lk_sx_pvfr = fr; lk_sx_pvpos = 0; lk_sx_pvlev = lev; printf("musicmod: own effect preview $%02X (x%.2f)\n", num, lev); return 1;
+}
+int lk_sfxmod_listen_file(int num, const char *path0, int vol) {   /* v15, the workshop's drop-down: a file of the sounds folder as the effect num would sound in the game (matched to
+                                                                        the original like an own effect; before: the song preview at a fixed x0.35, louder / quieter than in the game); 1 = it plays */
+    lk_mm_load();
+    if (lk_sx_jingle(num)) { lk_musmod_preview(path0, vol); return lk_mm_pvon; }
+    lk_musmod_preview(NULL, 0);
+    char path[1024]; snprintf(path, sizeof path, "%s", path0); lk_mm_slashes(path);
+    int16_t *c = NULL; int fr = 0; float pk = 1;
+    if (lk_sx_decode(path, &c, &fr, &pk)) { printf("musicmod: preview: %s cannot be played\n", path); return 0; }
+    float lev = num >= 0x41 && num <= 0x7A ? (float)lk_sx_ref[num - 0x41] / pk : 1.0f; lev = (lev < 0.02f ? 0.02f : lev > 4.0f ? 4.0f : lev) * vol / 100.0f;
+    lk_sx_pvb = c; lk_sx_pvfr = fr; lk_sx_pvpos = 0; lk_sx_pvlev = lev; printf("musicmod: preview %s as effect $%02X (x%.2f)\n", path, num, lev); return 1;
 }
 

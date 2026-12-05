@@ -957,7 +957,9 @@ static void lk_ws_sfx_dd_listen(void) {   /* X in the drop-down: the highlighted
     if (lk_ws_ddsel == 0) { lk_ws_music_origpv(num); return; }
     if (lk_ws_ddsel < 1 || lk_ws_ddsel > lk_ws_nsongs) return;
     char d[1100], path[1400]; lk_ws_musicdir(d, sizeof d); snprintf(path, sizeof path, "%s/%s", d, lk_ws_songs[lk_ws_ddsel - 1]);
-    lk_musmod_preview(path, 100); snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Listening ... ([X] stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
+    { const char *f = lk_sfxmod_file(num); extern int lk_sfxmod_listen_file(int num, const char *path, int vol);   /* v27: as loud as it would be in the game (the chosen volume if it is this row's file) */
+      if (!lk_sfxmod_listen_file(num, path, f && !strcmp(f, lk_ws_songs[lk_ws_ddsel - 1]) ? lk_sfxmod_vol(num) : 100)) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("This file cannot be played (WAV, OGG or MP3, mono or stereo).")); lk_ws_msgcol = WS_RED; return; } }
+    snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_trk("Listening ... ([X] stops it, the game is silent meanwhile)")); lk_ws_msgcol = WS_GOLD;
 }
 static void lk_ws_page_sfx(void) {
     lk_ws_pvwatch();
@@ -982,7 +984,7 @@ static void lk_ws_page_sfx(void) {
     for (int k = 0; k < rows && lk_ws_etop + k < LK_WS_NE; k++) {
         const int i = lk_ws_etop + k; const lk_ws_sfx_t *e = &lk_ws_sfx[i]; const int y = ly + k * 14;
         ws_hit(9, y, xl1 - 9, y + 13, WSH_ROW, i, NULL);
-        ws_text(cx1, y + 1, lk_ws_tr(e->name), lk_sfxmod_file(e->num) ? WS_GREEN : WS_WHITE, cx2 - cx1 - 4);   /* green = an own sound */
+        ws_text(cx1, y + 1, lk_ws_tr(e->name), !lk_sfxmod_file(e->num) ? WS_WHITE : lk_sfxmod_level(e->num) < 0 ? WS_RED : WS_GREEN, cx2 - cx1 - 4);   /* green = an own sound (v27: red = its file cannot be played, the original plays) */
         lk_ws_sfx_len(t, sizeof t, e->cs); ws_text(cx2, y + 1, t, WS_GREY, cx3 - cx2 - 4);
     }
     if (LK_WS_NE > rows) { int bh = (y1 - ly - 4) * rows / LK_WS_NE; if (bh < 6) bh = 6; int by = ly - 2 + (y1 - ly - 4 - bh) * lk_ws_etop / (LK_WS_NE - rows); ws_rect(xl1 - 6, ly - 2, 2, y1 - ly - 4, WS_DARK); ws_rect(xl1 - 6, by, 2, bh, WS_GREY); }
@@ -1124,6 +1126,7 @@ static void lk_ws_render(int W, int H) {
 }
 static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of the page's loop: 1 = draw again, -1 = close */
     int rd = 0; const int pg = (lk_ws_LH - 29 - 71) / 14;
+    { static int pvwas; const int pv = (lk_ws_tab == 0 || lk_ws_tab == 4) && lk_musmod_previewing(); if (pv != pvwas) { pvwas = pv; rd = 1; } }   /* v27: a preview that ends by itself redraws the page at once (its 'Listening' line stayed until the next key / mouse move: the end is only noticed while drawing) */
     const uint32_t vn = lk_ws_pad3(NULL), ve = vn & ~lk_ws_vprev; lk_ws_vprev = vn;   /* the roles on the game's buttons (Deck default: B confirm, A back, X second action) */
 #define WSB(b) (WSB_##b)
 #define WSB_A (ve & 1u)
