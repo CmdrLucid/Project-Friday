@@ -7135,6 +7135,34 @@
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       }
     ],
+    "445": [
+      {
+        "op": "mesh",
+        "cells": [
+          13,
+          12,
+          27,
+          19
+        ],
+        "file": "proxies/rock_445_a.obj",
+        "surface": true,
+        "floor": 32,
+        "why": "room 445 ROCK piece a (2026-12-05, user: 'harte Schwertlichter'): the game's staircase of blocked cells / void cells behind it lit as bright rectangles with hard vertical edges; one rock mass as drawn (edge-on top, smooth front), remake/recipes/proxy_rock_445.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          29,
+          12,
+          45,
+          19
+        ],
+        "file": "proxies/rock_445_b.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 445 ROCK piece b (2026-12-05, user: 'harte Schwertlichter'): the game's staircase of blocked cells / void cells behind it lit as bright rectangles with hard vertical edges; one rock mass as drawn (edge-on top, smooth front), remake/recipes/proxy_rock_445.py"
+      }
+    ],
     "447": [
       {
         "op": "remove",
@@ -7393,6 +7421,68 @@
         ],
         "replace": true,
         "why": "phantomcheck none run (31, 20)..(32, 20) z 128 face +y (2 edges): collision above the drawing -> the walkable neighbour's height (tools/phantomfix.py drawn edge height; tested 2026-11-26 round 2: sword glow / daylight not worse at any spot, room better)"
+      },
+      {
+        "op": "water",
+        "cells": [
+          0,
+          31,
+          73,
+          73,
+          -16
+        ],
+        "why": "room 449 FRONT CLIFF below the walkway (2026-12-05, user 'harte Schwertlichter'): the void in front of the walkway / boulder heap (rows >= 31) was painted at the neighbours' heights = lit boxes in front of the heap at night (sword glow); the drawing shows the walkway's rock face 31 px deep at every column (measured U 1016..1528: walkway front V + 31) = a floor at 16 - 32 = -16, the face is the walkway's own"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          12,
+          56,
+          19
+        ],
+        "file": "proxies/rock_449_a.obj",
+        "surface": true,
+        "why": "room 449 ROCK WALL piece a (2026-12-05, user: 'harte Schwertlichter'): the game's staircase of blocked cells / void cells behind it lit as bright rectangles with hard vertical edges; one rock mass as drawn, remake/recipes/proxy_rock_449.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          19,
+          20,
+          21,
+          23
+        ],
+        "file": "proxies/rock_449_b.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 449 ROCK WALL piece b (2026-12-05, user: 'harte Schwertlichter'): the game's staircase of blocked cells / void cells behind it lit as bright rectangles with hard vertical edges; one rock mass as drawn, remake/recipes/proxy_rock_449.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          30,
+          26,
+          38,
+          30
+        ],
+        "file": "proxies/rock_449_d.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 449 ROCK WALL piece d (2026-12-05, user: 'harte Schwertlichter'): the game's staircase of blocked cells / void cells behind it lit as bright rectangles with hard vertical edges; one rock mass as drawn, remake/recipes/proxy_rock_449.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          30,
+          20,
+          40,
+          23
+        ],
+        "file": "proxies/rock_449_c.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "room 449 ROCK WALL piece c (2026-12-05, user: 'harte Schwertlichter'): the game's staircase of blocked cells / void cells behind it lit as bright rectangles with hard vertical edges; one rock mass as drawn, remake/recipes/proxy_rock_449.py"
       }
     ],
     "450": [
