@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-759
-  - 470 entries, newest at the END; the last 12: 747 (2026-12-04) A patch's version marker (e.g. 'LK...; 748 (2026-12-04) Settings written by the game must...; 749 (2026-12-04) LIGHT: every 4 unit sub column bel...; 750 (2026-12-04) Light shape changes: no build. too...; 751 (2026-12-04) FIGURE light shapes: work from the...; 752 (2026-12-04) LIGHT DATA order: water ops run BE...; 753 (2026-12-04) "air": true on a mesh op only make...; 754 (2026-12-04) Find light faults with the parked...; 755 (2026-12-04) The same object drawing often repe...; 756 (2026-12-05) 'Outdoor = tileset rule' (lk_lt_is...; 757 (2026-12-05) A false bush ROW is a repeat fault...; 758 (2026-12-05) A rock drawn over a cell STAIRCASE...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-761
+  - 471 entries, newest at the END; the last 12: 748 (2026-12-04) Settings written by the game must...; 749 (2026-12-04) LIGHT: every 4 unit sub column bel...; 750 (2026-12-04) Light shape changes: no build. too...; 751 (2026-12-04) FIGURE light shapes: work from the...; 752 (2026-12-04) LIGHT DATA order: water ops run BE...; 753 (2026-12-04) "air": true on a mesh op only make...; 754 (2026-12-04) Find light faults with the parked...; 755 (2026-12-04) The same object drawing often repe...; 756 (2026-12-05) 'Outdoor = tileset rule' (lk_lt_is...; 757 (2026-12-05) A false bush ROW is a repeat fault...; 758 (2026-12-05) A rock drawn over a cell STAIRCASE...; 760 (2026-12-05) A staircase finder (tools/rocksurv...
 
 <!-- /TOC -->
 
@@ -756,3 +756,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-05) 'Outdoor = tileset rule' (lk_lt_isout) misses rooms whose tileset is shared with indoor rooms (tileset 3: ship / piers 493..497, 543, 544 vs the churches 613, 614, 699, 700, 721): list such rooms by number in lk_lt_isout (sun, day / night). Do NOT copy blindly into lk_cs_isout (cloud shadows): on open sea they read as dark streaks in the water (user rejected), so decide the cloud list separately.
 - (2026-12-05) A false bush ROW is a repeat fault (rooms 560 Greenmaze, 456): template hits land one row behind a hedge / path on walkable grass. Check: count the drawn rows against the data rows on `plants.py ROOM --png`; drop the extra row via NOT_PLANTS[room].
 - (2026-12-05) A rock drawn over a cell STAIRCASE whose heights fall towards the viewer is a slope facing the camera: model it as a smooth mass from the light's cell heights (blurred), not edge-on and not as a flat prism (boxy, lit faces with vertical edges). Also check the void IN FRONT of walkways (front cliff floor): void painted at neighbour heights = lit boxes.
+
+- (2026-12-05) A staircase finder (tools/rocksurvey.py) finds mostly DRAWN terraces / steps / walls (boxes in the drawing too): confirm every candidate on the picture + night sword pictures before modelling (14 rooms, only 437 / 428 was a real rock mass). The void around a walkable strip at the map edges also needs measured floors (earth face depth on the picture), else walls / bands appear at the edges.

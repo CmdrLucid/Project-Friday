@@ -525,3 +525,6 @@ FINAL = with material, approved by the user.
 
 ## Rock of room 445  (`remake/recipes/proxy_rock_445.py` -> `landstalker/data/proxies/rock_445_{a,b}.obj`; 2026-12-05, user: hard sword lights)
 - Edge-on rockwall with footprint polygons: a = left rock (13,12)(28,12)(28,15)(21,20)(13,20), front along the blocked staircase's outer corners, op floor 32, columns U 1150..1442; b = right rock (29,12)(46,12)(46,20)(32,20)(32,15) to the map edge, own left silhouette U 1380 / V 400 -> U 1452 / V 295 (left_edge_b). Sword spot 8 rectangles gone, daylight clean.
+
+## Rock ridge of room 437 / 428  (`remake/recipes/proxy_rock_rooms.py` SPEC 437; 2026-12-05, rock survey, GPU pictures, not played)
+- Same map + picture for 437 and 428 (forest path). Long ridge west of the path: blocked staircase x 13..15 rows 15..42 (112/96/64), drawn as one rock wall with three humps behind the pine row. Piece (12,15,15,42), edge-on top from `rock_outlines.json` '437' (U 700..1200), face x 256 (pines / bushes on x 16..17 stay in front). EDGE VOID water ops: right edge floor -16 (drawn earth face 31/47 px below the 16/32 strip, as 449's front), bottom end at 16, behind the top end -16. Sword spot 6 right-edge band 391 -> 0 px. Light shape only (as drawn).
