@@ -478,6 +478,7 @@ void main() {
 SHB = r'''
 uniform sampler2D lit; uniform sampler2D unl; uniform sampler2D cls; vec4 clsAt(vec2 p) { if (p.y < 0.0) p.y += 288.0; return texture2D(cls, (p + 0.5) / vec2(448.0, 288.0)); }   /* LK_LTTOPSIL v1: rows 224..287 = the 64 rows above the screen */ uniform sampler2D rows; uniform sampler2D roomA; uniform sampler2D roomB; uniform sampler2D rad; uniform sampler2D post; uniform sampler2D btab;
 uniform float uMode; uniform vec3 uBase; uniform float uW; uniform float uK; uniform float uR; uniform float uD; uniform float uPost; uniform vec2 uPh; uniform float uOut;
+uniform sampler2D bsnd; uniform float uBs;   /* LK_BOUNCECELL v1: per 4 x 4 cell the sender (mean world position of its main face, face * 32 + sending pixels) from pass A */
 uniform sampler2D wld; uniform vec4 uSwP; uniform vec4 uSwC; uniform float uSw; uniform float uSunR;
 uniform vec4 uFfP[8]; uniform float uFfN; uniform vec2 uFfK; uniform float uSsD; uniform float uSsW; uniform float uSsNig; uniform sampler2D ssm; uniform float uSsM;   /* LK_SSGPU v1: smooth sub-pixel blend of the lit picture: neighbour line (-1 / +1, 0 = none), its weight in 16ths */   /* LK_FFGLOW v1: glowing fireflies (world x y z, glow), count, gain / radius */
 uniform vec4 uLP[96]; uniform vec4 uLC[96]; uniform vec4 uLF[96]; uniform vec4 uFG[16]; uniform vec4 uFA[16];
@@ -664,6 +665,13 @@ void main() {
     for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { vec2 q = fc * 4.0 - uPh + vec2(float(i), float(j)); if (q.x < 0.0 || q.y < 0.0 || q.y > 223.0 || q.x >= uW) continue;
       vec2 tc = (q + 0.5) / vec2(448.0, 224.0); if (B(clsAt(floor((tc) * vec2(448.0, 224.0))).r) != 1.0) continue;
       vec3 L = texture2D(lit, tc).rgb * 255.0, C = texture2D(unl, tc).rgb * 255.0; s += max(L - C * uBase, vec3(0.0)); n += 1.0; }
+    vec4 snd = vec4(0.0);
+    if (uBs > 0.5) { float ff[16]; vec3 pp[16]; float nv = 0.0, bf = 0.0, bc = 0.0;   /* LK_BOUNCECELL v1: the cell's pixels as senders (face per pixel, outdoors ground only as before), the most frequent face wins */
+      for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { int k = j * 4 + i; vec2 q = fc * 4.0 - uPh + vec2(float(i), float(j)); ff[k] = 0.0; pp[k] = vec3(0.0);
+        if (q.x < 0.0 || q.y < 0.0 || q.y > 223.0 || q.x >= uW) continue; float fq; vec3 pq = posAt(q, fq); if (uOut > 0.5 && fq != 1.0) fq = 0.0; ff[k] = fq; pp[k] = pq; if (fq > 0.5) nv += 1.0; }
+      for (int a = 0; a < 16; a++) { if (ff[a] < 0.5) continue; float c = 0.0; for (int b = 0; b < 16; b++) if (ff[b] == ff[a]) c += 1.0; if (c > bc) { bc = c; bf = ff[a]; } }
+      if (bf > 0.5) { vec3 ps = vec3(0.0); for (int a = 0; a < 16; a++) if (ff[a] == bf) ps += pp[a]; snd = vec4(ps / bc, bf * 32.0 + nv); } }
+    gl_FragData[1] = snd;
     gl_FragColor = vec4(n > 0.0 ? s / n / 255.0 : vec3(0.0), n / 16.0); return; }   /* (alpha: share of scenery pixels) */
   vec2 tc = (fc + 0.5) / vec2(448.0, 224.0); vec4 L4 = texture2D(lit, tc);
   if (uSsD != 0.0 && fc.x < uW && fc.y + uSsD >= 0.0 && fc.y + uSsD <= 223.0 && (uSsM < 0.5 || (texture2D(ssm, tc).r < 0.5 / 255.0 && texture2D(ssm, (vec2(fc.x, fc.y + uSsD) + 0.5) / vec2(448.0, 224.0)).r < 0.5 / 255.0))) { vec2 tn = (vec2(fc.x, fc.y + uSsD) + 0.5) / vec2(448.0, 224.0); float c0 = B(clsAt(floor((tc) * vec2(448.0, 224.0))).r), c1 = B(clsAt(floor((tn) * vec2(448.0, 224.0))).r);   /* LK_SSHUD v1 (user 2026-11-17 'Hud wird wieder gesmoothed beim Sprinten'): HUD pixels (+1 px) and the Original HUD bar stay out of the sprint blend, as in the CPU blend */
@@ -705,10 +713,12 @@ void main() {
   if (uK > 0.0) for (int k = 0; k < 32; k++) { float a = float(k) * 2.39996, r = uR * sqrt((float(k) + 0.5) / 32.0); vec2 sp = floor(fc + vec2(cos(a), sin(a)) * r);
     if (sp.x < 0.0 || sp.y < 0.0 || sp.x >= uW || sp.y > 223.0) continue;
     vec4 R = texture2D(rad, ((sp + uPh) / 4.0) / vec2(116.0, 60.0)); if (R.a < 0.05 || R.rgb == vec3(0.0)) continue;   /* linear filtered cells: no cell steps (v1 made blocky spots that scrolled) */
-    float fs; vec3 ps = posAt(sp, fs); if (fs < 0.5 || (uOut > 0.5 && fs != 1.0)) continue;   /* outdoors only lit ground sends (tree crowns / proxies are rough shapes: blotches under trees, user 2026-11-06) */
+    float fs, wsh = 1.0; vec3 ps;
+    if (uBs > 0.5) { vec4 S = texture2D(bsnd, (floor((sp + uPh) / 4.0) + 0.5) / vec2(116.0, 60.0)); fs = floor(S.w / 32.0); if (fs < 0.5) continue; wsh = (S.w - fs * 32.0) / 16.0; ps = S.xyz; }   /* LK_BOUNCECELL v1: 1 small texture read instead of 4 big ones (rows, room A / B, block table) per sample; weight = share of the cell's pixels that send */
+    else { ps = posAt(sp, fs); if (fs < 0.5 || (uOut > 0.5 && fs != 1.0)) continue; }   /* outdoors only lit ground sends (tree crowns / proxies are rough shapes: blotches under trees, user 2026-11-06) */
     vec3 d = ps - p; float dl = length(d); if (dl < 6.0) continue; d /= dl;   /* not its own surroundings (a single bright source, e.g. a firefly glow, made a hot spot) */
     float w = max(dot(n, d), 0.0) * max(-dot(nrm(fs), d), 0.0) / (1.0 + (dl / uD) * (dl / uD));   /* the two surfaces must face each other, soft distance falloff */
-    g += w * min(R.rgb, vec3(0.4)) * 255.0; }   /* one source adds at most ~100 levels of light */
+    g += wsh * w * min(R.rgb, vec3(0.4)) * 255.0; }   /* one source adds at most ~100 levels of light */
   vec3 C = texture2D(unl, tc).rgb * 255.0, o = L + uK * (C / 255.0) * g * (1.0 / 8.0);
   if (uSw > 0.5 && uMdl > 0.5) {   /* LK_SWMNRM v1 (bug sweep 2026-11-25: rooms 484 / 488 / 574 at night, a hard vertical line down the middle of pines / trunks in the sword glow; user: 'die 3D-Formen beruecksichtigen'):
        room A keeps only a rounded face code per pixel (often just the box sides +x / +y on plants); where the visible surface is a 3D light shape (trees, pines, bushes, furniture: the GL5 model buffer), the sword glow
@@ -1682,7 +1692,7 @@ static void lk_g5_real(int u0, int u1, int v0, int v1, const float *lp, const fl
    floor) and distance (LANDSTALKER_BOUNCE_D, 56 units), times its own colour, strength LANDSTALKER_BOUNCE_K (5; first look by eye 2026-11-06: 0.6 / 3 were invisible).  Emissive / HUD pixels (mix after the light) and figures stay as they are.
    GPU light engines only (the CPU engine keeps the old look); off without a light source (no flames / sun / key light). ---- */
 extern int lk_bl_get(void);
-static int lk_gb_st; static lkGLuint lk_gb_prog, lk_gb_fa, lk_gb_fb, lk_gb_ra, lk_gb_out, lk_gb_hm; static uint8_t lk_gb_hmb[448 * 224]; static int lk_gb_hmon; int lk_ssg_hudmask(uint8_t *m);   /* LK_SSHUD v1 (mask filled by patch_ddgpu.py) */ unsigned lk_ssw_tex(int which) { extern int lk_gl_lighton(void); return which == 0 ? (lk_gl_lighton() ? (unsigned)lk_glt_t[1] : 0u) : (lk_gb_hmon ? (unsigned)lk_gb_hm : 0u); }   /* LK_SSHARP2 v1: for the present shader (patch_gpu.py) */ static lkGLint lk_gb_u[62];
+static int lk_gb_st, lk_gb_bs; static lkGLuint lk_gb_prog, lk_gb_fa, lk_gb_fb, lk_gb_ra, lk_gb_out, lk_gb_hm, lk_gb_rs; static uint8_t lk_gb_hmb[448 * 224]; static int lk_gb_hmon; int lk_ssg_hudmask(uint8_t *m);   /* LK_SSHUD v1 (mask filled by patch_ddgpu.py) */ unsigned lk_ssw_tex(int which) { extern int lk_gl_lighton(void); return which == 0 ? (lk_gl_lighton() ? (unsigned)lk_glt_t[1] : 0u) : (lk_gb_hmon ? (unsigned)lk_gb_hm : 0u); }   /* LK_SSHARP2 v1: for the present shader (patch_gpu.py) */ static lkGLint lk_gb_u[64];
 static long lk_gsw_fr = -9; static int lk_gsw_on;   /* GL5e: the frame's decision (light pass and post pass must agree) */
 int lk_gsw_frame(int real, int swon) { extern int lk_swsh_get(void); long f = platform_frame_number(); if (lk_gsw_fr != f) { lk_gsw_fr = f; lk_gsw_on = real && swon && lk_swsh_get() && lk_g5_realon() && lk_g5_wh != 0 && lk_gb_st >= 0; } return lk_gsw_on; } static float lk_gb_k = -1.0f, lk_gb_r, lk_gb_d;
 static const char *lk_gb_fs = "#version 120\n" @SHADERB@;
@@ -1776,7 +1786,7 @@ static int lk_swsm_render(float x, float y, float z, float rad) {   /* 1 = the m
   lk_glClearColor(cc[0], cc[1], cc[2], cc[3]); lk_glUseProgram((lkGLuint)pr0); lk_glViewport(vp[0], vp[1], vp[2], vp[3]); lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0);
   { static int dbg = -1; if (dbg < 0) { const char *e = getenv("LANDSTALKER_SWSH_DBG"); dbg = e ? atoi(e) : 0; } if (dbg) { double ms = 0.0; if (lk_glFinish) { lk_glFinish(); ms = (double)(SDL_GetPerformanceCounter() - tq0) * 1e3 / (double)SDL_GetPerformanceFrequency(); } printf("swsm: frame %%ld at %%.0f %%.0f %%.0f r %%.0f: %%d triangles drawn (6 faces), %%.2f ms\n", platform_frame_number(), x, y, z, rad, ndraw, ms); } }
   lk_swsm_valid = gotbox ? 2 : 1; lk_swsm_gen = lk_lt_mgen; lk_swsm_pos[0] = x; lk_swsm_pos[1] = y; lk_swsm_pos[2] = z; lk_swsm_pos[3] = rad; return lk_swsm_valid; }
-static const char *lk_gb_un[] = { "lit", "unl", "cls", "rows", "roomA", "roomB", "rad", "post", "btab", "uMode", "uBase", "uW", "uK", "uR", "uD", "uPost", "uPh", "uOut", "wld", "uSwP", "uSwC", "uSw", "uSunR", "uLP", "uLC", "uLF", "uFG", "uFA", "uNl", "uAmb", "uSS", "uSK", "uAmb3", "uSun3", "uDn", "uKey", "uKA", "uKK", "uSd", "uE", "uSwon", "uFig", "uNf", "uRfK", "uRfD", "fine", "uFn", "uFfP", "uFfN", "uFfK", "uSsD", "uSsW", "uSsNig", "ssm", "uSsM", "uSwR", "mdl", "uMo", "uMdl", "swsm", "uSwM", 0 };
+static const char *lk_gb_un[] = { "lit", "unl", "cls", "rows", "roomA", "roomB", "rad", "post", "btab", "uMode", "uBase", "uW", "uK", "uR", "uD", "uPost", "uPh", "uOut", "wld", "uSwP", "uSwC", "uSw", "uSunR", "uLP", "uLC", "uLF", "uFG", "uFA", "uNl", "uAmb", "uSS", "uSK", "uAmb3", "uSun3", "uDn", "uKey", "uKA", "uKK", "uSd", "uE", "uSwon", "uFig", "uNf", "uRfK", "uRfD", "fine", "uFn", "uFfP", "uFfN", "uFfK", "uSsD", "uSsW", "uSsNig", "ssm", "uSsM", "uSwR", "mdl", "uMo", "uMdl", "swsm", "uSwM", "bsnd", "uBs", 0 };
 static int lk_gb_init(void) {
   lkGLint ok = 0, t0 = 0, fb0 = 0; lkGLuint vs, fs; char log[2048]; int i; lkGLenum st1, st2;
   { static const char *vsrc = "#version 120\nvoid main() { gl_Position = gl_Vertex; }\n"; vs = lk_glCreateShader(0x8B31); lk_glShaderSource(vs, 1, &vsrc, 0); lk_glCompileShader(vs); lk_glGetShaderiv(vs, 0x8B81, &ok); if (!ok) return -1; }
@@ -1788,12 +1798,17 @@ static int lk_gb_init(void) {
   lk_glGetIntegerv(0x8069, &t0); lk_gb_ra = lk_glt_tex(116, 60, 0x1908, 0x1908); lk_glTexParameteri(0x0DE1, 0x2801, 0x2601); lk_glTexParameteri(0x0DE1, 0x2800, 0x2601); lk_gb_out = lk_glt_tex(448, 224, 0x1908, 0x1908); lk_gb_hm = lk_glt_tex(448, 224, 0x1909, 0x1909); lk_glBindTexture(0x0DE1, (lkGLuint)t0);
   lk_glGetIntegerv(0x8CA6, &fb0);
   lk_glGenFramebuffers(1, &lk_gb_fa); lk_glBindFramebuffer(0x8D40, lk_gb_fa); lk_glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, lk_gb_ra, 0); st1 = lk_glCheckFramebufferStatus(0x8D40);
+  { const char *e = getenv("LANDSTALKER_BOUNCE_CELLPOS"); lkGLint t1 = 0;   /* LK_BOUNCECELL v1 (2026-12-05, players: stutter in Mercator; Deck desktop mode: walking frames > 20 ms 22..30 -> 1 with Bounce off): the gather read 4 big textures per sample
+       (32 samples per pixel, 1.5..3.3 ms per frame at 200 MHz); pass A now also writes each cell's sender (RGBA32F) and the gather reads only that.  LANDSTALKER_BOUNCE_CELLPOS=0 = the old per pixel senders */
+    if (st1 == 0x8CD5 && !(e && *e == '0') && lk_glDrawBuffers) { static const lkGLenum b2[2] = { 0x8CE0, 0x8CE1 }; lk_glGetIntegerv(0x8069, &t1); lk_gb_rs = lk_glt_tex(116, 60, 0x8814, 0x1908); lk_glBindTexture(0x0DE1, (lkGLuint)t1);
+      lk_glFramebufferTexture2D(0x8D40, 0x8CE1, 0x0DE1, lk_gb_rs, 0); if (lk_glCheckFramebufferStatus(0x8D40) == 0x8CD5) { lk_glDrawBuffers(2, b2); lk_gb_bs = 1; } else lk_glFramebufferTexture2D(0x8D40, 0x8CE1, 0x0DE1, 0, 0); }
+    printf("bounce: senders %%s\n", lk_gb_bs ? "per 4 x 4 cell (LK_BOUNCECELL v1)" : "per pixel (old)"); }
   lk_glGenFramebuffers(1, &lk_gb_fb); lk_glBindFramebuffer(0x8D40, lk_gb_fb); lk_glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, lk_gb_out, 0); st2 = lk_glCheckFramebufferStatus(0x8D40);
   lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0); if (st1 != 0x8CD5 || st2 != 0x8CD5) { printf("bounce: framebuffer incomplete\n"); return -1; }
   { const char *e = getenv("LANDSTALKER_BOUNCE_K"), *r = getenv("LANDSTALKER_BOUNCE_R"), *d = getenv("LANDSTALKER_BOUNCE_D"); lk_gb_k = e ? (float)atof(e) : 5.0f; lk_gb_r = r ? (float)atof(r) : 96.0f; lk_gb_d = d ? (float)atof(d) : 56.0f; }
   printf("bounce: ready\n"); return 1; }
 static int lk_gb_run(void) {   /* right after the real light pass (lk_glt_out holds the lit picture, unit 0 = the presented unlit picture); returns 1 when lk_gb_out holds the result */
-  static float fu[64], lp[96 * 4], lc[96 * 4], lf[96 * 4], fg[16 * 4], fa[16 * 4]; static int iu[32]; float base[3], phu = 0.0f, phv = 0.0f; int i; lkGLint tb[14], fb0 = 0, unl = 0; static const lkGLfloat quad[8] = { -1, -1, 1, -1, -1, 1, 1, 1 };
+  static float fu[64], lp[96 * 4], lc[96 * 4], lf[96 * 4], fg[16 * 4], fa[16 * 4]; static int iu[32]; float base[3], phu = 0.0f, phv = 0.0f; int i; lkGLint tb[15], fb0 = 0, unl = 0; static const lkGLfloat quad[8] = { -1, -1, 1, -1, -1, 1, 1, 1 };
   extern int lk_gl_postany;
   int bon = lk_bl_get(), sw, fig; extern int lk_rf_get(void);
   if (lk_gb_st < 0) return 0;
@@ -1814,7 +1829,7 @@ static int lk_gb_run(void) {   /* right after the real light pass (lk_glt_out ho
   { static float mr = -1.0f; if (mr < 0.0f) { const char *e = getenv("LANDSTALKER_SWSH_MAPR"); mr = e ? (float)atof(e) : 0.5f; }   /* LK_SWSM v1: share of the glow radius drawn into the map; 0.5 since 2026-11-26 (stutter test, user: 'teste selbst ob es ruckelt': with 0.75 the FIRST swing right after entering a dense forest room (561) had one 20..22 ms frame in 3 of 3 runs, the old march 0; 0.5: 0 of 6; trees beyond half the radius shadow only receivers where the glow is under 1 / 4) */
     { int swm = sw ? lk_swsm_render(fu[16], fu[17], fu[18], (fu[19] > 0.0f ? fu[19] : 120.0f) * mr) : 0; lk_swsm_on = swm; } }   /* LK_SWSM v1: before any state of this pass is set */
   lk_glGetIntegerv(0x8069, &unl);   /* unit 0 (active) = the presented unlit picture */
-  for (i = 0; i < 14; i++) { lk_glActiveTexture(0x84C0 + i); lk_glGetIntegerv(0x8069, &tb[i]); }   /* (LK_SWSM v1: units 12 / 13 too) */
+  for (i = 0; i < 15; i++) { lk_glActiveTexture(0x84C0 + i); lk_glGetIntegerv(0x8069, &tb[i]); }   /* (LK_SWSM v1: units 12 / 13 too; LK_BOUNCECELL v1: 14) */
   { extern long lk_gl_rowfr[224], lk_gl_capfr; extern uint32_t lk_gl_row[224]; int L; for (L = 0; L < 224; L++) if (lk_gl_rowfr[L] == lk_gl_capfr) { int U = (int)(int16_t)(lk_gl_row[L] & 0xFFFF), V = (int)(int16_t)(lk_gl_row[L] >> 16) - L; phu = (float)(((U %% 4) + 4) %% 4); phv = (float)(((V %% 4) + 4) %% 4); break; } }   /* cells on the room picture grid */
   lk_glActiveTexture(0x84C0); lk_glBindTexture(0x0DE1, lk_glt_out); lk_glActiveTexture(0x84C1); lk_glBindTexture(0x0DE1, (lkGLuint)unl); lk_glActiveTexture(0x84C2); lk_glBindTexture(0x0DE1, lk_glt_t[1]);
   lk_glActiveTexture(0x84C3); lk_glBindTexture(0x0DE1, lk_glt_t[2]); lk_glActiveTexture(0x84C4); lk_glBindTexture(0x0DE1, lk_glt_t[3]); lk_glActiveTexture(0x84C5); lk_glBindTexture(0x0DE1, lk_glt_t[7]);
@@ -1835,6 +1850,7 @@ static int lk_gb_run(void) {   /* right after the real light pass (lk_glt_out ho
   lk_glUniform1f(lk_gb_u[28], (float)iu[2]); lk_glUniform1f(lk_gb_u[29], fu[0]); lk_glUniform1f(lk_gb_u[30], fu[1]); lk_glUniform1f(lk_gb_u[31], fu[2]); lk_glUniform3f(lk_gb_u[32], fu[3], fu[4], fu[5]); lk_glUniform3f(lk_gb_u[33], fu[6], fu[7], fu[8]);
   lk_glUniform1f(lk_gb_u[34], (float)iu[5]); lk_glUniform1f(lk_gb_u[35], (float)iu[1]); lk_glUniform1f(lk_gb_u[36], fu[10]); lk_glUniform1f(lk_gb_u[37], fu[11]); lk_glUniform3f(lk_gb_u[38], fu[24], fu[25], fu[26]); lk_glUniform1f(lk_gb_u[39], (float)iu[12]);
   lk_glUniform1f(lk_gb_u[40], (float)iu[4]); lk_glUniform1f(lk_gb_u[41], fig ? 1.0f : 0.0f); lk_glUniform1f(lk_gb_u[42], (float)iu[9]); { static float rk = -1.0f; if (rk < 0.0f) { const char *e = getenv("LANDSTALKER_ROUNDFIG_K"); rk = e ? (float)atof(e) : 2.0f; if (rk < 0.0f) rk = 0.0f; } lk_glUniform1f(lk_gb_u[43], rk); } { static float rd = -1.0f; if (rd < 0.0f) { const char *e = getenv("LANDSTALKER_ROUNDFIG_DBG"); rd = e ? (float)atoi(e) : 0.0f; } lk_glUniform1f(lk_gb_u[44], rd); }
+  lk_glActiveTexture(0x84CE); lk_glBindTexture(0x0DE1, lk_gb_bs ? lk_gb_rs : 0); lk_glActiveTexture(0x84C0); lk_glUniform1i(lk_gb_u[61], 14); lk_glUniform1f(lk_gb_u[62], lk_gb_bs ? 1.0f : 0.0f);   /* LK_BOUNCECELL v1 */
   lk_glUniform3f(lk_gb_u[10], base[0], base[1], base[2]); lk_glUniform1f(lk_gb_u[11], (float)iu[7]); lk_glUniform1f(lk_gb_u[12], bon ? lk_gb_k : 0.0f); lk_glUniform1f(lk_gb_u[13], lk_gb_r); lk_glUniform1f(lk_gb_u[14], lk_gb_d); lk_glUniform1f(lk_gb_u[15], lk_gl_postany ? 1.0f : 0.0f); lk_glUniform2f(lk_gb_u[16], phu, phv); lk_glUniform1f(lk_gb_u[17], iu[0] ? 1.0f : 0.0f);
   lk_glGetIntegerv(0x8CA6, &fb0); lk_glEnableClientState(0x8074); lk_glVertexPointer(2, 0x1406, 0, quad);
   { static int tdb = -1; if (tdb < 0) { const char *e = getenv("LANDSTALKER_BOUNCE_DBG"); tdb = e ? atoi(e) : 0; } if (tdb >= 2 && lk_glFinish) { static double sum; static int n; Uint64 t0; lk_glFinish(); t0 = SDL_GetPerformanceCounter();
@@ -1843,7 +1859,7 @@ static int lk_gb_run(void) {   /* right after the real light pass (lk_glt_out ho
   if (bon) { lk_glUniform1f(lk_gb_u[9], 0.0f); lk_glBindFramebuffer(0x8D40, lk_gb_fa); lk_glViewport(0, 0, 113, 57); lk_glDrawArrays(0x0005, 0, 4); }
   lk_glUniform1f(lk_gb_u[9], 1.0f); lk_glBindFramebuffer(0x8D40, lk_gb_fb); lk_glViewport(0, 0, 448, 224); lk_glDrawArrays(0x0005, 0, 4);
   lk_glBindFramebuffer(0x8D40, (lkGLuint)fb0);
-  for (i = 13; i >= 0; i--) { lk_glActiveTexture(0x84C0 + i); lk_glBindTexture(0x0DE1, (lkGLuint)tb[i]); }
+  for (i = 14; i >= 0; i--) { lk_glActiveTexture(0x84C0 + i); lk_glBindTexture(0x0DE1, (lkGLuint)tb[i]); }
   return 1; }
 
 /* LK_LTSLOW v1 (user 2026-11-18: the GPU time watchdog switched Lighting off SILENTLY and for the rest of the run; seen while Claude's GPU tests shared the Deck GPU in
@@ -1917,6 +1933,7 @@ static int lk_glt_pass(int real) {   /* inside lk_gpu_present after SDL's state 
 }
 
 ''' % VER
+    SHB = SHB.replace("gl_FragColor", "gl_FragData[0]")   # LK_BOUNCECELL v1: pass A writes 2 render targets (gl_FragColor and gl_FragData must not be mixed)
     MODULE = MODULE.replace("@SHADERB@", "\n".join('"%s\\n"' % l.replace("\\", "\\\\").replace('"', '\\"') for l in SHB.strip("\n").split("\n")))
     SH5 = SH5.replace("gl_FragColor", "gl_FragData[0]")   # LK_GL5MRT v1: the shader writes 2 render targets in the geometry pass (GLSL: gl_FragColor and gl_FragData must not be mixed)
     MODULE = MODULE.replace("@SHADER5@", "\n".join('"%s\\n"' % l.replace("\\", "\\\\").replace('"', '\\"') for l in SH5.strip("\n").split("\n")))

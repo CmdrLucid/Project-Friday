@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (548)
+## Environment variables (549)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -35,6 +35,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_BOOTCOL_DBG` **(test aid)** (tools/patch_bootcol.py) - test aid: compare with the Python check [docs: DEBUGGING, FORMATS, HANDOFF]
 - `LANDSTALKER_BOOTCOL_KIND` **(test aid)** (tools/patch_bootcol.py) - Test aid: LANDSTALKER_BOOTCOL_KIND=5..8 = show those boots whatever is equipped (option on); LANDSTALKER_BOOTCOL_DBG=1 prints the boot pixel [docs: INDEX]
 - `LANDSTALKER_BOUNCE` (tools/patch_gpulight.py) - 2026-11-08 (user: options menu clean-up): no menu row any more, ON with Lighting (GPU light); the env still switches it for tests; the old file is ignored [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_BOUNCE_CELLPOS` (tools/patch_gpulight.py) - LK_BOUNCECELL v1 (2026-12-05, players: stutter in Mercator; Deck desktop mode: walking frames > 20 ms 22..30 -> 1 with Bounce off): the gather read 4 big textures per sample
 - `LANDSTALKER_BOUNCE_D` (tools/patch_gpulight.py) - floor) and distance (LANDSTALKER_BOUNCE_D, 56 units), times its own colour, strength LANDSTALKER_BOUNCE_K (5; first look by eye 2026-11-06: 0.6 / 3 were invisible). Emissive / HUD pixels (mix after the light) and figures stay as they are.
 - `LANDSTALKER_BOUNCE_DBG` (tools/patch_gpulight.py) - (no comment at the read)
 - `LANDSTALKER_BOUNCE_K` (tools/patch_gpulight.py) - 56 units), times its own colour, strength LANDSTALKER_BOUNCE_K (5; first look by eye 2026-11-06: 0.6 / 3 were invisible). Emissive / HUD pixels (mix after the light) and figures stay as they are. [docs: HANDOFF, INDEX]
