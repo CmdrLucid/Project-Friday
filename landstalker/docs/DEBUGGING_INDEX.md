@@ -308,3 +308,6 @@
 - L2396: Session 2026-12-04 (evening): workshop previews, Quit Game question, Windows one-file exe (HANDOFF 0a621, 0a622)
 - L2402: Session 2026-12-04 ship rooms (HANDOFF 0a624)
 - L2409: Session 2026-12-04 night: quick light mode, figurehead sculpt, bow light, room 496, pier (HANDOFF 0a625..0a627)
+- L2416: Session 2026-12-05 ship day / night (LK_SHIPSUN v1) (HANDOFF 0a628)
+- L2420: Session 2026-12-05 phantom bushes 456 + rock shapes 449 / 445 (HANDOFF 0a629)
+- L2425: Session 2026-12-05 workshop sound effects bug check (HANDOFF 0a630)
