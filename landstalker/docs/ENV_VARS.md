@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (554)
+## Environment variables (555)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -213,6 +213,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_DOORFILL` (tools/patch_lights.py) - 2026-11-07 DOOR NICHES outdoors (user rec_20261107_1822, [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_LT_DOORIN` (tools/patch_lights.py) - 2026-11-08: door niches filled indoors too [docs: INDEX]
 - `LANDSTALKER_LT_DOORMESH` **(test aid)** (tools/patch_lights.py) - LK_LTDOORMESH v1 test aid (0 = old door niche fill) [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_LT_DOORMIX` **(test aid)** (tools/patch_lights.py) - LK_LTDOORMIX v1 test aid (0 = old: a slot between the void and a tall cell counts as a door)
 - `LANDSTALKER_LT_DOORPIT` **(test aid)** (tools/patch_lights.py) - LK_LTDOORPIT v1 test aid (0 = old door niche fill) [docs: INDEX]
 - `LANDSTALKER_LT_DOORVOID` **(test aid)** (tools/patch_lights.py) - LK_LTDOORVOID v1 test aid [docs: HANDOFF]
 - `LANDSTALKER_LT_DUMPFILE` **(test aid)** (tools/patch_lights.py) - v9 test aid: the light's heights of the whole room (height[w = filled water]:game word per cell) for shaping data [docs: DEBUGGING, FORMATS, HANDOFF, INDEX, LESSONS]
