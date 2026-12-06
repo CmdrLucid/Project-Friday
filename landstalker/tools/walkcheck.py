@@ -7,7 +7,8 @@ units into the space above a walkable floor (the floor .. floor + 40 = where Nig
   476 (2026-12-06): a false bush row on walkable grass (crown 0..27 over the grass at 16 = 27 units in Nigel's space);
   473 (2026-12-06): bushes standing ON a walkable bush field (foot 32 on the field top 32) instead of the ground below.
 A bush inside a walkable bush field whose foot is on the ground below (top - 16) reaches 11 units above the top: that is the drawn crown, not listed.
-Part 2 (the light's height fields after all ops: door niche fills etc.) needs the game: LANDSTALKER_LT_DUMPWALK (patch_lights) + walkcheck_dump.py.
+Part 2 (--dump PREFIX): the light's own geometry after all ops (door niche fills, ground / void ops, fine fields) from a game run with
+LANDSTALKER_LT_DUMPWALK=PREFIX (patch_lights, one file per room entered; e.g. through tools/lightedges.py, which passes LANDSTALKER_LT_* on).
 Tested cells: by default those near Nigel's real paths (every rec_*.chk in ~/Project-Friday-Test/aufnahmen + docs/replays, cells within 2 of a visited cell at the
 same floor): forests drawn on walkable ground beside the paths (425: one step above the path) are never entered. --all: every walkable cell reachable from
 the room's exits / entities (many forest false alarms).  Local test aid: reads the ROM and the recordings, writes nothing."""
@@ -110,16 +111,51 @@ def check(rom, rooms, minin, visited=None):
             if best: hits.setdefault(room, []).append((name, X, Y, z) + best)
     return hits
 
+def check_dump(rom, prefix, visited, minin):
+    """part 2: the game's own light geometry per walkable cell (LANDSTALKER_LT_DUMPWALK=prefix files 'x y floor light_top fine_max slab_bottom', patch_lights):
+    a walkable cell (near Nigel's paths) whose light top is VOID (= wall) or more than N above the floor, or whose fine geometry rises more than N above
+    the floor without a slab gap of BODY over it (a bridge / arch Nigel walks under is fine) = something stands where Nigel walks
+    (252 / 263, 2026-12-06: the door niche fill turned floor strips into wall)."""
+    import glob, re
+    hits = {}
+    for fn in glob.glob(prefix + "_*.txt"):
+        m = re.search(r"_(\d+)\.txt$", fn)
+        if not m: continue
+        room = int(m.group(1))
+        if visited is not None and room not in visited: continue
+        rows = {}
+        for l in open(fn):
+            p = l.split()
+            if len(p) == 6: rows[(int(p[0]), int(p[1]))] = tuple(int(v) for v in p[2:])
+        wf = walk_floors(rom, room)   # ALL walkable cells (the spread around the paths walks over them); the dump lists only the differing ones
+        keep = near_visited(wf, visited[room], 3) if visited is not None else set(wf)   # 3 cells around the paths at the same floor (252: the false wall strip lay 3 cells from where Nigel stood)
+        for c in sorted(keep):
+            if c not in rows: continue
+            g, t, fm, sb = rows[c]
+            why = None
+            if t == -32768: why = "light: WALL (void) on walkable floor %d" % g
+            elif t - g > minin: why = "light top %d over walkable floor %d" % (t, g)
+            elif fm - g > minin and not (sb >= 0 and sb - g >= BODY): why = "fine geometry up to %d over floor %d%s" % (fm, g, (" (slab from %d)" % sb) if sb >= 0 else "")
+            if why: hits.setdefault(room, []).append((c, why))
+    return hits
+
 def main():
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    a = [x for i, x in enumerate(sys.argv) if i > 0 and not x.startswith("--") and sys.argv[i - 1] not in ("--min", "--dump")]
     rom = open(a[0], "rb").read()
     minin = float(sys.argv[sys.argv.index("--min") + 1]) if "--min" in sys.argv else 20.0
-    if "--min" in sys.argv: a = [x for x in a if x != sys.argv[sys.argv.index("--min") + 1]]
     rooms = [int(v) for v in a[1].split(",")] if len(a) > 1 else range(816)
     import glob
     files = [] if "--all" in sys.argv else glob.glob(os.path.expanduser("~/Project-Friday-Test/aufnahmen/*.chk")) + glob.glob(os.path.join(HERE, "..", "docs", "replays", "*.chk"))
     vis = visited_cells(files) if files else None
     if vis is not None: print("walkcheck: cells near Nigel's paths in %d recordings (%d rooms; --all = every reachable walkable cell)" % (len(files), len(vis)))
+    if "--dump" in sys.argv:
+        pre = sys.argv[sys.argv.index("--dump") + 1]
+        dh = check_dump(rom, pre, vis, minin)
+        for room, h in sorted(dh.items()):
+            print("room %d: %d walked cells with light geometry in Nigel's space" % (room, len(h)))
+            for c, why in h: print("   cell %d,%d: %s" % (c[0], c[1], why))
+        print("walkcheck --dump: %d cells in %d rooms" % (sum(len(h) for h in dh.values()), len(dh)))
+        return
     hits = check(rom, rooms, minin, vis)
     for room, h in sorted(hits.items()):
         print("room %d: %d plants in Nigel's space" % (room, len(h)))

@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (555)
+## Environment variables (556)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -219,6 +219,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_DUMPFILE` **(test aid)** (tools/patch_lights.py) - v9 test aid: the light's heights of the whole room (height[w = filled water]:game word per cell) for shaping data [docs: DEBUGGING, FORMATS, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_LT_DUMPFINE` **(test aid)** (tools/patch_lights.py) - 2026-11-08 test aid (remake/tools/proxy_bgtest.py): the light's fine heights indoors after all ops, one line per sub column row: 'height' or 'height/slab bottom/slab top [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_DUMPTOP` **(test aid)** (tools/patch_lights.py) - test aid: the light's heights (lk_lt_top) after the water rule, 12 x 8 cells [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_LT_DUMPWALK` **(test aid)** (tools/patch_lights.py) - test aid (2026-12-06, tools/walkcheck.py part 2): per WALKABLE game cell whose light geometry differs from the game's floor: 'x y floor light_top fine_max slab_bottom' (-32768 = void / none, -1 = no slab)
 - `LANDSTALKER_LT_DWATDOOR` **(test aid)** (tools/patch_lights.py) - LK_LTDWATDOOR v1 test aid (0 = old: the door niche fill could raise data water cells) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LT_EDGEFILL` (tools/patch_lights.py) - LK_LTEDGEFILL v1 (user 2026-11-16, Massan 592 at night: [docs: HANDOFF]
 - `LANDSTALKER_LT_FIGSH_ONLY` **(test aid)** (tools/patch_lights.py) - test aid (2026-11-19): LANDSTALKER_LT_FIGSH_ONLY=K = only light K casts figure shadows, -2 = none [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
