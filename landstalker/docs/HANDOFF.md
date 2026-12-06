@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 59-64
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1099-1110
-- 1. Where we are: lines 1111-1314
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1315-1729
-- 3. How the user works (important): lines 1730-1745
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1746-1770
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1771-1779
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1780-1785
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1786-1834
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1835-1844
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1845-1846
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1847-1849
-- NEXT STEPS, newest first: -373 1316, -372 1317, -371 1318, -370 1319, -369 1320, -368 1321, -367 1322, -366 1323, -365 1324, -364 1325
+- 1. Where we are: lines 1111-1315
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1316-1730
+- 3. How the user works (important): lines 1731-1746
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1747-1771
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1772-1780
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1781-1786
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1787-1835
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1836-1845
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1846-1847
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1848-1850
+- NEXT STEPS, newest first: -373 1317, -372 1318, -371 1319, -370 1320, -369 1321, -368 1322, -367 1323, -366 1324, -365 1325, -364 1326
 - Newest entries:
   - 0a634 line 196: 2026-12-05 late night (Deck, Opus 5.5 lead; hidden-window runs, NOT played by the user): COLD SHADER WARM-U...
   - 0a633 line 198: 2026-12-05 night (Deck, Opus 5.5 lead; hidden-window GPU runs in DESKTOP mode, NOT played by the user): STU...
@@ -1109,6 +1109,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-06 SESSION END (Opus 5.5 lead, Sonnet helpers for docs; `dev` = this docs commit, main = v1.13.0, NO release yet):** USER CONFIRMED on the Deck (desktop mode): the stutter work is 'deutlich fluessiger und flotter' (Bounce Light off by default + LK_BOUNCECELL, LK_GL5STEPSPREAD, LK_GL5SLICE, LK_NOINLINE (Mesa inline-uniform recompiles = the main stutter / crackle cause), LK_ACO (cold shader warm-up 67 -> 17 s), warm-up always with the bounce / post program; 0a631..0a634, NEXT -370..-372). Headless / hidden window only, NOT played: Verla 711 rock face light shape (user mark, NEXT -373), rocksurvey.py --ledges + night sword sweep (only Verla needed a shape). NOT tested on Windows (the two Mesa switches are Linux only by design). Open: a release when the user wants it (release notes: first start after the update compiles shaders once, ~17 s on the Deck), the user's look at Verla at night, Paul (#30) answer.
 - **2026-12-05 SESSION END (Opus 5.5 lead, Sonnet helpers for docs; `dev` = this docs commit, main = v1.13.0 RELEASED):** USER CONFIRMED on the Deck: ship / harbour day and night (0a628, 'passt alles'), pier water reflection, no cloud shadows on the sea, 456 phantom bushes + rock light shapes 449 / 445 / 437 / 428 at night ('is ok', 0a629). Headless / hidden-window tested, NOT played: Mod Workshop sound effects fixes (0a630: drop-down preview as loud as in the game, own-effect preview ends / stops, 'Listening' line goes away, unplayable row red; NEXT -369 = user check). Release v1.13.0 (user 'merge'): test_appimage ALL OK, windows-check green incl. one-file exe, language sweeps, release.yml success. Open: answer Paul (#30) (draft by Claude, posted by the user); drop the installer once players confirm the one-file exe; rock survey tool tools/rocksurvey.py for later rooms.
 - **2026-12-04 SESSION END (Opus 5.5; `dev` = this docs commit, main = v1.12.1, NO release: user 'erst Release-Test und Test am Deck'):** USER CONFIRMED on the Deck: workshop previews (row change stops, short effects end), Quit Game 'SURE?' + B, the 'no sound' was his Bluetooth headset. Built + headless / Wine / GitHub-runner tested, NOT played: Windows one-file exe (0a622, release test green: test_appimage ALL OK, windows-check incl. the one-file step), Russian revision 2 + capital Й redrawn + SABR removed (0a623), ship rooms light (0a624: sea levels, hull port side, new rig model; the user's sail edge mark fixed after he looked). Open: user Deck test of the own sound effects + the ship voyage, then the pier model (-362), then a release when he says so.
 - **2026-12-02 SESSION END 6 (Opus 5.5, no agents; `dev` = this docs commit, main = v1.11.0):** after the release: the Mod Workshop's pad buttons follow the game's keybindings (LK_MODWS v20, HANDOFF 0a602; footer shots with the user's and the default bindings). The user saw 'A Song' / 'A Back' on the Music page = the FIRST v20 build (confirm fixed to Mega Drive C, unbound for him); fixed in the second build, he was told to restart the game. NOT yet confirmed by the user. Test data of the session deleted (older lktest folders kept, user: 'passt schon so').
