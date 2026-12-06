@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 60-65
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1106-1117
-- 1. Where we are: lines 1118-1323
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1324-1743
-- 3. How the user works (important): lines 1744-1759
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1760-1784
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1785-1793
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1794-1799
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1800-1848
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1849-1858
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1859-1860
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1861-1863
-- NEXT STEPS, newest first: -378 1325, -377 1326, -376 1327, -375 1328, -374 1329, -373 1330, -372 1331, -371 1332, -370 1333, -369 1334
+- 1. Where we are: lines 1118-1324
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1325-1744
+- 3. How the user works (important): lines 1745-1760
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1761-1785
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1786-1794
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1795-1800
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1801-1849
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1850-1859
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1860-1861
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1862-1864
+- NEXT STEPS, newest first: -378 1326, -377 1327, -376 1328, -375 1329, -374 1330, -373 1331, -372 1332, -371 1333, -370 1334, -369 1335
 - Newest entries:
   - 0a637 line 197: 2026-12-06 night (Deck, Opus 5.5 lead; offline + hidden-window pictures, NOT played by the user): AUTOMATIC...
   - 0a636 line 199: 2026-12-06 (Deck, Opus 5.5 lead; GPU hidden-window pictures + recording frames, NOT played by the user): PH...
@@ -1116,6 +1116,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-06 SESSION END (Opus 5.5 lead, Sonnet helpers for docs; `dev` = this docs commit, main = v1.13.1 RELEASED today):** USER CONFIRMED on the Deck: 252 / 263 door fill fix ('passt', in v1.13.1), 473 A (lone pine). Built + GPU hidden-window replays of the user's recordings, NOT yet played by the user: 476 + twins phantom bushes, 473 bush field feet (v4), 544 pier light data, Destel 726 left wall + house F cliff column, 483 / 508 ledge bushes (FIX_Z), 525 / 490 phantom plants. New tools: tools/twincheck.py (3 s, run after every light data change), tools/walkcheck.py (+ LANDSTALKER_LT_DUMPWALK). OPEN: 473 B (-377), 525 hard glow edge (-378); 488 left as is (secret ledges, user).
 - **2026-12-06 RELEASE v1.13.1 OUT (main = merge commit 6523db5, tag v1.13.1, release run success, 4 assets: AppImage, Windows one-file exe, Setup.exe, zip; https://github.com/CmdrLucid/Project-Friday/releases/tag/v1.13.1):** dev merged into main after the user confirmed Verla mines 252 / 263 on the Deck ('passt'); NEXT STEPS -374 is DONE. Release checks (3c): test_appimage.sh ALL OK, windows-check on release-check (b350fd4) success, langsweep_options + langsweep_screens (ru / de looked at, no text changes since v1.13.0), check_docs 0 errors. Release notes deliberately short ('Lighting performance improvements' + 'Lighting fixes', no 'Bounce Light'). Content: stutter fixes (Bounce off by default, LK_GL5STEPSPREAD, LK_NOINLINE, LK_GL5SLICE, LK_ACO warm-up 67 -> 17 s), Verla 711 rock face light shape, LK_LTDOORMIX v1.
 - **2026-12-06 SESSION END (Opus 5.5 lead, Sonnet helpers for docs; `dev` = this docs commit, main = v1.13.0, NO release yet):** USER CONFIRMED on the Deck (desktop mode): the stutter work is 'deutlich fluessiger und flotter' (Bounce Light off by default + LK_BOUNCECELL, LK_GL5STEPSPREAD, LK_GL5SLICE, LK_NOINLINE (Mesa inline-uniform recompiles = the main stutter / crackle cause), LK_ACO (cold shader warm-up 67 -> 17 s), warm-up always with the bounce / post program; 0a631..0a634, NEXT -370..-372). Headless / hidden window only, NOT played: Verla 711 rock face light shape (user mark, NEXT -373), rocksurvey.py --ledges + night sword sweep (only Verla needed a shape). NOT tested on Windows (the two Mesa switches are Linux only by design). Open: a release when the user wants it (release notes: first start after the update compiles shaders once, ~17 s on the Deck), the user's look at Verla at night, Paul (#30) answer.
 - **2026-12-05 SESSION END (Opus 5.5 lead, Sonnet helpers for docs; `dev` = this docs commit, main = v1.13.0 RELEASED):** USER CONFIRMED on the Deck: ship / harbour day and night (0a628, 'passt alles'), pier water reflection, no cloud shadows on the sea, 456 phantom bushes + rock light shapes 449 / 445 / 437 / 428 at night ('is ok', 0a629). Headless / hidden-window tested, NOT played: Mod Workshop sound effects fixes (0a630: drop-down preview as loud as in the game, own-effect preview ends / stops, 'Listening' line goes away, unplayable row red; NEXT -369 = user check). Release v1.13.0 (user 'merge'): test_appimage ALL OK, windows-check green incl. one-file exe, language sweeps, release.yml success. Open: answer Paul (#30) (draft by Claude, posted by the user); drop the installer once players confirm the one-file exe; rock survey tool tools/rocksurvey.py for later rooms.
