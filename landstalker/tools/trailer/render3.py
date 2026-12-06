@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Trailer 3 renderer (2026-12-06, user: 'the 2.0 trailer again, with ALL additions over the original, new music, more modern than trailer 1').
+Recipe only: clips (shoot.py with TRAILER_OUT=~/.landstalker_trailer/v3, scenes t3_*) and the output stay in ~/.landstalker_trailer/v3, never in git.
+
+  ~/.landstalker_trailer/venv/bin/python render3.py [--preview] [--from SEC] [--to SEC] [--out NAME]
+Music: the user's song 'Treasure Hunter Nigel' (~/.landstalker_trailer/v3/music/song.mp3, 3:28, 160 BPM, bar 1.49936 s from 0.0116 s, measured).
+The song repeats its form after 46 bars: bars 0..23 + bars 70..138 = 138 s (cut at 36.06 s -> 104.97 s, 50 ms crossfade) -> music/edit_138s.mp3.
+Edited form: 0..36 s loud A (light), 36..58 calmer (comfort / story), 58..72 build (quick feature hits), 72..78 four-bar break (the 'all off' line),
+78..112 the loud climax (fast montage, triple splits), 112..138 outro (platforms, logo, the song's own ending).
+Builds on render2.py (helpers: captions, zoom, vignette, split, wipe, stills); new here: captions on their own track (several shots under one
+headline, a small amber index), triple splits, a horizontal whip blur on hard cuts, a language flicker, fast forward shown by playing the clip faster.
+"""
+import os, sys, subprocess
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import render2 as r2  # noqa
+from render2 import W, H, S, FPS, AMBER, PREVIEW, frame, finish, zoom, label, text_w, spaced, font, arg  # noqa
+
+OUT = os.path.expanduser("~/.landstalker_trailer/v3")
+SONG = os.path.join(OUT, "music", "edit_138s.mp3")
+P, PH = 1.49936, 0.0116
+DUR = 138.0
+r2.OUT, r2.P = OUT, P
+
+
+def put_caption(img, title, sub, t, t0, t1, pos="bl"):
+    """render2's caption (slide in + fade), the top-left one lower so it clears the Modern HUD's hearts"""
+    a_in = min(1.0, max(0.0, (t - t0 - 0.15) / 0.35)); a_out = min(1.0, max(0.0, (t1 - t) / 0.3))
+    a = min(a_in, a_out)
+    if a <= 0:
+        return img
+    lay = r2.caption_layer(title, sub)
+    e = 1 - (1 - a_in) ** 3
+    x = int((70 - 40 * (1 - e)) * S); y = int(H - lay.size[1] - 70 * S) if pos == "bl" else int(215 * S)
+    if a < 1:
+        lay = lay.copy(); lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
+    img = img.convert("RGBA"); img.alpha_composite(lay, (x, y))
+    return img.convert("RGB")
+
+
+_r2cap = r2.put_caption
+r2.put_caption = lambda img, title, *a, **k: _r2cap(img, title, *a, **k) if title else img   # render2's wipe / stills: no empty accent bar (captions come from CAP here)
+
+
+def B(k):
+    return PH + k * P
+
+
+TL, CAP = [], []   # picture track (t0, t1, kind, args) and caption track (t0, t1, title, pos)
+
+
+def shot(k0, k1, name, start, z=(1.0, 1.06), cx=0.5, cy=0.5, speed=1.0, whip=True, flash=0.0, dip=0.0):
+    TL.append((B(k0), B(k1), "clip", dict(name=name, start=start, z=z, cx=cx, cy=cy, speed=speed, whip=whip, flash=flash, dip=dip)))
+
+
+def cap(k0, k1, title, pos="bl"):
+    CAP.append((B(k0), B(k1), title, pos))
+
+
+# ---------------------------------------------------------------- the timeline (bars of the edited song)
+TL.append((0.0, B(8), "intro", {}))                                     # original 4:3 -> 2.0 16:9 reveal -> title over the 2.0 picture
+# A: light (bars 8..24)
+shot(8, 10, "t3_castle", 0, z=(1.0, 1.08));                    cap(8, 10, "DYNAMIC LIGHTING")
+shot(10, 11, "t3_shrine", 30, z=(1.05, 1.1));                   cap(10, 12, "EVERY TORCH LIGHTS THE ROOM")
+shot(11, 12, "t3_dungeon", 30, z=(1.1, 1.05))
+shot(12, 14, "t3_lava", 60, z=(1.0, 1.07));                    cap(12, 14, "HEAT HAZE  ·  LIGHT SHAFTS")
+shot(14, 16, "t3_sun", 20, z=(1.08, 1.0));                     cap(14, 16, "SUN SHADOWS IN REAL 3D")
+shot(16, 18, "t3_tlapse", 20, z=(1.0, 1.05), speed=1.9);       cap(16, 18, "DAY  &  NIGHT")
+shot(18, 19, "t3_verla_n", 20, z=(1.05, 1.1));                  cap(18, 20, "WINDOWS GLOW AT NIGHT")
+shot(19, 20, "t3_destel_n", 20, z=(1.1, 1.05))
+shot(20, 22, "t3_beach", 60, z=(1.35, 1.45), cx=0.47, cy=0.36); cap(20, 22, "WATER REFLECTIONS")
+shot(22, 23, "t3_ff", 120, z=(1.08, 1.14));       cap(22, 24, "FIREFLIES  ·  SPARKS  ·  DROPS")
+shot(23, 24, "t3_drops", 60, z=(1.2, 1.25))
+# calm: comfort and story (bars 24..39)
+TL.append((B(24), B(26), "stills", dict(names=["t3_map"], title="")));  cap(24, 26, "WORLD MAP")
+shot(26, 28, "t3_friday", 40, whip=False);                     cap(26, 28, "FRIDAY HINTS", "tl")
+shot(28, 30, "t3_states", 60, z=(1.3, 1.4), cx=0.3, cy=0.62, whip=False);                     cap(28, 30, "SAVE STATES  ·  4 SLOTS", "tl")
+shot(30, 31, "t3_qe", 78, z=(1.3, 1.35), cx=0.3, cy=0.55, speed=0.6, whip=False)
+shot(31, 32, "t3_qe", 236, z=(1.3, 1.38), cx=0.42, cy=0.5); cap(30, 32, "QUICK EQUIP  ·  QUICK ITEMS", "tl")
+LANGS = (("en", "ENGLISH"), ("de", "DEUTSCH"), ("en_tone", "ENGLISH  ·  JAPANESE TONE"), ("fr", "FRANÇAIS"), ("es", "ESPAÑOL"), ("it", "ITALIANO"),
+         ("ru", "РУССКИЙ"), ("uk", "УКРАЇНСЬКА"), ("ko", "한국어"), ("ja", "日本語"))
+TL.append((B(32), B(35), "langs", {}));                         cap(32, 35, "%d LANGUAGES" % len(LANGS), "tl")
+TL.append((B(35), B(37), "stills", dict(names=["t3_ws_texts", "t3_ws_names"], title="")));  cap(35, 37, "MOD WORKSHOP: YOUR TEXTS, NAMES, MUSIC")
+shot(37, 39, "t3_bath", 160, z=(1.15, 1.2), cx=0.3, cy=0.45, whip=False);                         cap(37, 39, "RESTORED FROM THE JAPANESE RELEASE")
+# build: quick feature hits, one or two bars each (bars 39..48)
+shot(39, 40, "t3_sprint", 10);                                 cap(39, 40, "SPRINT")
+TL.append((B(40), B(42), "wipe", dict(left="t3_hud_o", right="t3_hud_n", start=20, title="")));  cap(40, 42, "MODERN HUD", "tl")
+for k, nm in enumerate(("ICE SWORD", "THUNDER SWORD")):
+    TL.append((B(42 + k), B(43 + k), "split", dict(left="t3_swords_o", right="t3_swords_n", start=225 + 330 * k, crop=(700, 788), cx=1000, cy=470, title="")))
+cap(42, 44, "SWORD EFFECTS")
+shot(44, 45, "t3_boots", 0, z=(2.3, 2.4), cx=0.52, cy=0.44, speed=2.5);  cap(44, 45, "BOOT COLORS")
+shot(45, 46, "t3_fight", 60, z=(1.3, 1.4));                    cap(45, 46, "THE SWORD LIGHTS THE DARK")
+TL.append((B(46), B(47), "ffwd", dict(name="t3_coast", start=0)));  cap(46, 47, "FAST FORWARD  2×  3×  4×")
+TL.append((B(47), B(48), "wide", {}));                           cap(47, 48, "WIDESCREEN  ·  FULL HEIGHT")
+# break: four bars, the promise
+TL.append((B(48), B(52), "card", dict(lines=["EVERY ADDITION CAN BE SWITCHED OFF.", "ALL OFF  =  THE ORIGINAL CARTRIDGE."], bg="t3_shrine", start=0, size=60)))
+# climax: fast montage (bars 52..75)
+shot(52, 53, "t3_destel_r", 0, flash=0.5)
+shot(53, 54, "t3_ship", 200)
+shot(54, 55, "t3_shrine", 120, z=(1.1, 1.0))
+shot(55, 56, "t3_fight", 200, z=(1.2, 1.3))
+TL.append((B(56), B(58), "tri", dict(names=["t3_verla_n", "t3_falls", "t3_coast"], starts=[60, 40, 60])))
+shot(58, 59, "t3_forest", 40)
+shot(59, 60, "t3_lava", 200, z=(1.1, 1.0))
+shot(60, 61, "t3_castle", 100)
+shot(61, 62, "t3_inn", 40)
+TL.append((B(62), B(64), "tri", dict(names=["t3_dungeon", "t3_ff", "t3_beach"], starts=[120, 200, 200])))
+cap(62, 64, "NATIVE PACE  ·  NO SPRITE LIMIT")
+shot(64, 65, "t3_destel_n", 120)
+shot(65, 66, "t3_ship", 700)
+shot(66, 67, "t3_sun", 120)
+shot(67, 68, "t3_fight", 300, z=(1.3, 1.2))
+for k in range(2):
+    TL.append((B(68 + k), B(69 + k), "split", dict(left="t3_swords_o", right="t3_swords_n", start=885 + 330 * k, crop=(700, 788), cx=1000, cy=470, title="")))
+shot(70, 71, "t3_coast", 150)
+shot(71, 72, "t3_verla_n", 150)
+shot(72, 73, "t3_tlapse", 300, speed=1.5)
+shot(73, 75, "t3_castle", 150, z=(1.0, 1.1))
+# outro: platforms, then the logo on the song's ending
+shot(75, 76, "t3_falls", 150)
+shot(76, 77, "t3_forest", 150)
+shot(77, 78, "t3_verla_n", 200, z=(1.1, 1.0))
+TL.append((B(78), B(81), "card", dict(lines=["CRT FILTERS  ·  xBR  ·  DE-DITHER  ·  CLOUD SHADOWS", "ENEMY DISSOLVE  ·  ITEM INFO  ·  BUY QUANTITY", "KEYBINDINGS  ·  DIFFICULTY  ·  NATIVE PACE", "...AND MORE"], bg="t3_falls", start=0, size=40)))
+TL.append((B(81), B(84), "card", dict(lines=["STEAM DECK  ·  LINUX  ·  WINDOWS", "BUILT FROM YOUR OWN ROM"], bg="t3_tlapse", start=300)))
+TL.append((B(84), DUR, "end", dict(bg="t3_falls", start=0)))
+
+
+# ---------------------------------------------------------------- renderers
+def whip(img, u):
+    """horizontal motion blur that fades out over the first 0.12 s of a hard cut"""
+    if u >= 1:
+        return img
+    k = int(60 * S * (1 - u) ** 2)
+    if k < 2:
+        return img
+    a = np.asarray(img).astype(np.float32)
+    o = np.zeros_like(a)
+    for d in range(0, k, max(1, k // 8)):
+        o += np.roll(a, d - k // 2, axis=1)
+    o /= len(range(0, k, max(1, k // 8)))
+    return Image.fromarray(o.astype(np.uint8))
+
+
+def render_clip(t, t0, t1, a):
+    i = a["start"] + (t - t0) * 60 * a["speed"]
+    img = frame(a["name"], i)
+    u = (t - t0) / (t1 - t0); z0, z1 = a["z"]
+    img = zoom(img, z0 + (z1 - z0) * (u * u * (3 - 2 * u) * 0.4 + u * 0.6), a["cx"], a["cy"])
+    if a["whip"]:
+        img = whip(img, (t - t0) / 0.12)
+    fl = max(0.0, 1 - (t - t0) / 0.15) * a["flash"]
+    fd = min(1.0, (t - t0) / a["dip"], (t1 - t) / a["dip"]) if a["dip"] else 1.0
+    return finish(img, flash=fl, fade=fd)
+
+
+def render_intro(t):
+    """bars 0..4: the 1992 original, 4:3, small and centred ('LANDSTALKER · MEGA DRIVE · 1992'); 4..5.5 it opens to 16:9 and becomes 2.0; 5.5..8 the title over 2.0"""
+    i = int(t * 60)
+    fo, fn = frame("t3_open_o", i), frame("t3_open_n", i)
+    # the 4:3 original inside the 1920x1080 clip: find the picture box once (non-black bounding box)
+    org_full = fo   # the WIDE 0 clip is the whole 320 x 224 picture stretched to 16:9: shown again at its real 4:3 shape (OASP)
+    u = min(1.0, max(0.0, (t - B(4)) / (1.5 * P)))
+    e = u * u * (3 - 2 * u)
+    s0 = 0.62
+    bw = W * (s0 + (1 - s0) * e)
+    asp = OASP + (W / H - OASP) * e
+    bh = bw / asp
+    canvas = Image.new("RGB", (W, H), (6, 6, 8))
+    org = org_full.resize((int(bw), int(bh)), Image.BICUBIC)
+    box = org
+    if e > 0:
+        cw = H * bw / bh
+        src = fn.crop(((W - cw) / 2, 0, (W + cw) / 2, H)).resize((int(bw), int(bh)), Image.BICUBIC)
+        box = Image.blend(org, src, min(1.0, e * 1.3))
+    if e < 1:   # the original as an old TV picture: scanlines (one per game line) and a thin bezel, both fade out while the picture opens
+        a = np.asarray(box).astype(np.float32)
+        rows = (np.arange(box.size[1]) * 224.0 / box.size[1]) % 1.0
+        a *= (1 - 0.35 * (1 - e) * (rows > 0.55))[:, None, None]
+        box = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    x0, y0 = int((W - bw) / 2), int((H - bh) / 2)
+    canvas.paste(box, (x0, y0))
+    if e < 1:
+        d = ImageDraw.Draw(canvas); g = int(70 * (1 - e))
+        d.rounded_rectangle([x0 - 14 * S, y0 - 14 * S, x0 + bw + 14 * S, y0 + bh + 14 * S], radius=int(18 * S), outline=(g, g, g + 6), width=max(1, int(3 * S)))
+    img = finish(canvas, fade=min(1.0, t / 0.4), flash=max(0.0, 1 - abs(t - B(4)) / 0.15) * 0.5)
+    if t < B(4):
+        img = put_caption(img, "LANDSTALKER  ·  MEGA DRIVE  ·  1992", "", t, 0.4, B(4) - 0.2)
+    if t >= B(5.5):
+        img = r2.title_card(img, t - B(5.5))
+    return img
+
+
+OASP = 4 / 3
+
+
+def render_tri(t, t0, t1, a):
+    """three clips in slanted panels that slide in one after the other"""
+    out = Image.new("RGB", (W, H))
+    n = len(a["names"]); pw = W / n
+    mask_full = Image.new("L", (W, H), 0)
+    for k, (nm, st) in enumerate(zip(a["names"], a["starts"])):
+        tk = t0 + k * 0.12
+        if t < tk:
+            continue
+        im = frame(nm, st + (t - t0) * 60)
+        im = zoom(im, 1.25, 0.5, 0.5)
+        sl = int(70 * S)
+        x0, x1 = k * pw, (k + 1) * pw
+        m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m)
+        d.polygon([(x0 + sl, 0), (x1 + sl, 0), (x1 - sl, H), (x0 - sl, H)], fill=255)
+        slide = (1 - min(1.0, (t - tk) / 0.25)) ** 3 * H * 0.3
+        im = im.crop((0, 0, W, H)).transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, -slide))
+        m = m.transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, -slide))
+        out.paste(im, (0, 0), m)
+    out = finish(out, flash=max(0.0, 1 - (t - t0) / 0.12) * 0.35)
+    d = ImageDraw.Draw(out)
+    sl = int(70 * S)
+    for k in range(1, n):
+        x = k * pw
+        d.line([(x + sl, 0), (x - sl, H)], fill=AMBER, width=max(2, int(4 * S)))
+    return out
+
+
+def render_langs(t, t0, t1, a):
+    """the priest's first text box in every language, a quick flicker (one language per beat), the language name small at the bottom"""
+    n = len(LANGS); seg = (t1 - t0) / n
+    k = min(n - 1, int((t - t0) / seg))
+    code, nm = LANGS[k]
+    img = frame("t3_lang_" + code, 95 + (t - t0 - k * seg) * 60)
+    img = zoom(img, 1.12, 0.5, 0.86)
+    img = finish(img, flash=max(0.0, 1 - (t - t0 - k * seg) / 0.08) * 0.25)
+    return label(img, nm, W - 330 * S, 70 * S, 1.0, size=34, track=6, color=AMBER)
+
+
+def render_ffwd(t, t0, t1, a):
+    """the clip at 1x, 2x, 3x, 4x in quick steps (what the Fast Forward key does), with the speed tag top right"""
+    u = (t - t0) / (t1 - t0); sp = 1 + min(3, int(u * 4))
+    seg = (t1 - t0) / 4; base = 0.0
+    for s in range(1, sp):
+        base += seg * 60 * s
+    i = a["start"] + base + (t - t0 - (sp - 1) * seg) * 60 * sp
+    img = finish(zoom(frame(a["name"], i), 1.05))
+    return label(img, "▶" * min(sp, 4) + "  %d×" % sp, W - 200 * S, 60 * S, 1.0, size=40, track=4, color=AMBER)
+
+
+def render_wide(t, t0, t1, a):
+    """the 4:3 original box widens to the full 16:9 2.0 picture inside one bar"""
+    i = int(160 + (t - t0) * 60)
+    fn = frame("t3_open_n", i)
+    u = min(1.0, (t - t0) / ((t1 - t0) * 0.7)); e = u * u * (3 - 2 * u)
+    bw0 = H * OASP
+    bw = bw0 + (W - bw0) * e
+    canvas = Image.new("RGB", (W, H), (6, 6, 8))
+    src = fn.crop(((W - bw) / 2, 0, (W + bw) / 2, H))
+    canvas.paste(src, (int((W - bw) / 2), 0))
+    d = ImageDraw.Draw(canvas)
+    if e < 1:
+        for x in ((W - bw) / 2, (W + bw) / 2):
+            d.rectangle([x - 2 * S, 0, x + 2 * S, H], fill=AMBER)
+    return finish(canvas)
+
+
+def render_card(t, t0, t1, a):
+    """blurred, darkened clip behind 1..3 centred lines (the last one amber), lines fade in one after the other"""
+    bg = frame(a["bg"], a["start"] + (t - t0) * 30).filter(ImageFilter.GaussianBlur(14 * S))
+    fade = min(1.0, (t - t0) / 0.4, (t1 - t) / 0.3)
+    img = finish(bg, fade=0.4)
+    n = len(a["lines"]); sz = a.get("size", 50); gap = sz * 1.8
+    for k, line in enumerate(a["lines"]):
+        img = label(img, line, W / 2, H / 2 - (n * gap) / 2 * S + k * gap * S, max(0.0, min(fade, (t - t0 - 0.25 * k) / 0.4)), f="NotoSans-Light.ttf", size=sz, track=8,
+                    color=AMBER if k == n - 1 else (255, 255, 255))
+    return img
+
+
+def render_end(t, t0, t1, a):
+    """the logo over a slow, blurred and darkened clip; the address fades in; everything fades out with the song's last note"""
+    bg = frame(a["bg"], a["start"] + (t - t0) * 20).filter(ImageFilter.GaussianBlur(10 * S))
+    bg = zoom(bg, 1.0 + 0.05 * (t - t0) / (t1 - t0))
+    img = r2.title_card(finish(bg, fade=0.55), t - t0)
+    al = min(1.0, max(0.0, (t - t0 - 1.2) / 0.8))
+    img = label(img, "github.com/cmdrlucid/Project-Friday", W / 2, H / 2 + 150 * S, al, size=32, track=4, color=(210, 210, 210))
+    return finish(img, fade=min(1.0, max(0.0, (t1 - t) / 2.5), (t - t0) / 0.5 + 0.0))
+
+
+def render(t):
+    img = None
+    for t0, t1, kind, a in TL:
+        if t0 <= t < t1:
+            if kind == "intro":
+                img = render_intro(t)
+            elif kind == "clip":
+                img = render_clip(t, t0, t1, a)
+            elif kind == "wipe":
+                img = r2.render_wipe(t, t0, t1, a)
+            elif kind == "split":
+                img = r2.render_split(t, t0, t1, a)
+            elif kind == "stills":
+                img = r2.render_stills(t, t0, t1, a)
+            elif kind == "card":
+                img = render_card(t, t0, t1, a)
+            elif kind == "end":
+                img = render_end(t, t0, t1, a)
+            elif kind == "tri":
+                img = render_tri(t, t0, t1, a)
+            elif kind == "langs":
+                img = render_langs(t, t0, t1, a)
+            elif kind == "ffwd":
+                img = render_ffwd(t, t0, t1, a)
+            elif kind == "wide":
+                img = render_wide(t, t0, t1, a)
+            break
+    if img is None:
+        img = Image.new("RGB", (W, H))
+    for c0, c1, title, pos in CAP:
+        if c0 <= t < c1:
+            img = put_caption(img, title, "", t, c0, c1, pos=pos)
+    return img
+
+
+def main():
+    ta = float(arg("--from", 0)); tb = float(arg("--to", DUR))
+    name = arg("--out", "preview" if PREVIEW else "trailer3")
+    o = os.path.join(OUT, name + ".mp4")
+    fade = "afade=t=out:st=%.2f:d=1.0" % max(0, tb - ta - 1.0) if tb < DUR - 0.5 else "anull"
+    enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                            "-ss", str(ta), "-t", str(tb - ta), "-i", SONG, "-af", fade,
+                            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
+                            "-c:a", "aac", "-b:a", "256k", "-shortest", o], stdin=subprocess.PIPE)
+    n = int((tb - ta) * FPS)
+    for k in range(n):
+        t = ta + k / FPS
+        enc.stdin.write(render(t).tobytes())
+        if k % (FPS * 4) == 0:
+            print(f"[render] {t:5.1f} s / {tb:.1f} s", flush=True)
+    enc.stdin.close(); enc.wait()
+    print("[render] ->", o)
+
+
+if __name__ == "__main__":
+    main()

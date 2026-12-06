@@ -13,7 +13,7 @@ Input mask bits: UP1 DOWN2 LEFT4 RIGHT8 B10 C20 A40 START80 (C = sword, B = jump
 import os, sys, re, shutil, subprocess, glob, time
 
 HOME = os.path.expanduser("~")
-OUT = os.path.join(HOME, ".landstalker_trailer", "v2")
+OUT = os.environ.get("TRAILER_OUT", os.path.join(HOME, ".landstalker_trailer", "v2"))   # trailer 3 (2026-12-06): TRAILER_OUT=~/.landstalker_trailer/v3
 GAME = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ROM = "/home/deck/Documents/NonSteamGames/landstalker/landstalker.md"
 REC = os.path.join(HOME, "Project-Friday-Test", "aufnahmen")
@@ -105,6 +105,10 @@ def run(name, frames, outdir):
            "LANDSTALKER_WINSIZE": sc.get("size", "1920x1080"), "LANDSTALKER_WIDE": str(sc.get("wide", 39)), "LANDSTALKER_TALL": str(sc.get("tall", 1)),
            "GENRECOMP_CHECKLOG": os.path.join(outdir, "check.chk"), "GENRECOMP_CHECKEVERY": "4",
            "LANDSTALKER_GL5_MAXMS": "1000", "LANDSTALKER_GPULT_MAXMS": "1000"}   # the PNG dump makes frames slow: never let the GPU-time guard switch the light off
+    if sc.get("win"):   # the WINDOW picture (with the on-screen overlays: Save State picker, Quick Equip strip) instead of the presented game picture
+        env["LANDSTALKER_PRESENT_SHOT"] = "1"
+        env["LANDSTALKER_WINSHOT"] = "%d-%d" % (min(frames), max(frames)) if len(frames) > 1 else str(frames[0])
+        env["LANDSTALKER_WINSHOT_DIR"] = outdir
     for k in ("DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR"):
         if k in os.environ:
             env[k] = os.environ[k]
@@ -112,7 +116,7 @@ def run(name, frames, outdir):
         env.update(rec_env(sc["rec"]))
         env["LANDSTALKER_WIDE"] = str(sc.get("wide", env.get("LANDSTALKER_WIDE", 39)))
     if "warp" in sc:
-        env["LANDSTALKER_WARP"] = sc["warp"] if ";" in sc["warp"] else resolve_warp(sc["warp"])
+        env["LANDSTALKER_WARP"] = ";".join(resolve_warp(w) for w in sc["warp"].split(";"))   # several warps (LANDSTALKER_WARP_AT list in env)
         env["LANDSTALKER_WARP_AT"] = str(at)
     for k, v in sc.get("env", {}).items():
         env[k] = re.sub(r"r\+(\d+)", lambda m: str(at + int(m.group(1))), v)
@@ -120,7 +124,7 @@ def run(name, frames, outdir):
     t0 = time.time()
     with open(os.path.join(outdir, "out.log"), "w") as log:
         subprocess.run([os.path.join(GAME, "build", "landstalker"), "--frames", str(last + 3), ROM], env=env, cwd=GAME, stdout=log, stderr=subprocess.STDOUT)
-    n = len(glob.glob(os.path.join(outdir, "present_*_gpu.png")))
+    n = len(glob.glob(os.path.join(outdir, "winshot_*.bmp" if sc.get("win") else "present_*_gpu.png")))
     bad = "LIGHT OFF!" if "Lighting off" in open(os.path.join(outdir, "out.log"), errors="replace").read() else ""
     print(f"[{name}] {n}/{len(frames)} pictures in {time.time() - t0:.0f} s {bad}", flush=True)
     if sc.get("rec"):   # replay sync against the recording's own checkpoints (every 120 frames)
@@ -186,6 +190,8 @@ def shoot(name):
     o = os.path.join(OUT, "clips", name + ".mp4")
     lst = os.path.join(d, "list.txt")
     files = sorted(glob.glob(os.path.join(d, "present_*_gpu.png")))
+    if SCENES[name].get("win"):
+        files = sorted(glob.glob(os.path.join(d, "winshot_*.bmp")), key=lambda p: int(re.sub(r"\D", "", os.path.basename(p))))
     with open(lst, "w") as f:
         for p in files:
             f.write(f"file '{p}'\nduration {1/60:.6f}\n")
@@ -204,12 +210,14 @@ def probe(name, fl):
     os.system(f"grep -h 'warp:' {d}/out.log | grep -v armed | head -3")
     from PIL import Image, ImageDraw
     fs = sorted(glob.glob(os.path.join(d, "present_*")))
+    if SCENES[name].get("win"):
+        fs = sorted(glob.glob(os.path.join(d, "winshot_*.bmp")), key=lambda p: int(re.sub(r"\D", "", os.path.basename(p))))
     cols = 2 if len(fs) <= 4 else 3
     tw, th = 1920 // cols, 1080 // cols
     o = Image.new("RGB", (tw * cols, th * ((len(fs) + cols - 1) // cols)))
     for i, f in enumerate(fs):
         o.paste(Image.open(f).convert("RGB").resize((tw, th)), ((i % cols) * tw, (i // cols) * th))
-        ImageDraw.Draw(o).text(((i % cols) * tw + 8, (i // cols) * th + th - 20), "rel %d" % (int(os.path.basename(f)[8:14]) - at), fill=(255, 255, 0))
+        ImageDraw.Draw(o).text(((i % cols) * tw + 8, (i // cols) * th + th - 20), "rel %d" % (int(re.sub(r"\D", "", os.path.basename(f).split("_gpu")[0])) - at), fill=(255, 255, 0))
     o.save(os.path.join(d, "sheet.png"))
     print(os.path.join(d, "sheet.png"))
 

@@ -21,3 +21,14 @@ and drives him with own input lines (`scenes.py`). Each scene becomes `~/.landst
 `render2.py` cuts on the bars of the same song (thin captions, amber accent, push-ins, split screens). Pitfalls: the GPU-time guard switches Lighting off when PNG dumping makes frames slow
 (shoot.py sets `LANDSTALKER_GL5_MAXMS` / `LANDSTALKER_GPULT_MAXMS` = 1000 and prints LIGHT OFF! if it still happens); a warp into the room the base save stands in (700) can leave the
 room black (warp from the room centre); `LANDSTALKER_DAYTIME` starts the clock when the base enters its first outdoor room (frame ~240), not at the warp; `R` = +X, `D` = +Y.
+
+# Trailer 3 (2026-12-06, ALL additions over the original, song 'Treasure Hunter Nigel')
+Same tools, own folder: `export TRAILER_OUT=~/.landstalker_trailer/v3`, scenes `t3_*` in `scenes.py`, cut in `render3.py` (imports render2's helpers).
+Music: the user's song in `v3/music/song.mp3` (160 BPM, bar 1.49936 s from 0.0116 s); the song repeats its form after 46 bars, so bars 0..23 + 70..138 give a clean
+138 s edit (`v3/music/edit_138s.mp3`: ffmpeg atrim 0..36.06 + 104.97..end, 50 ms acrossfade). `shoot.py survey ROOMS DAYTIME TAG` picks rooms (warping into the ship
+495 starts its cutscene and blocks the next warps: take ship footage from a user replay). New: several warps per scene (`warp` 'a;b;c' + `LANDSTALKER_WARP_AT` in env),
+`"win": True` = the WINDOW picture (`LANDSTALKER_WINSHOT=a-b`, tools/patch_display.py) for scenes whose point is an on-screen overlay (Save State picker, Quick Equip strip:
+they are not in LANDSTALKER_PRESENT_SHOT), the Save State picker driven by `LANDSTALKER_SPSIM`, Mod Workshop stills by `LANDSTALKER_WSSHOT` (+ `_TAB`, `_LANG en_tone`:
+the workshop lists translations only). NEVER use the workshop's Music page in public footage: it prints the mods folder path (= the user's home folder).
+Replays that desync on the current build (castle 1209 at 960, beach 1210 at 720) can still be fine as pictures: look at the clip; rec_20261120_0537 (bath) went elsewhere,
+rec_20261121_2208 room 101 at 9000..9720 is exact.

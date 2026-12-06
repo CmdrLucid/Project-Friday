@@ -160,6 +160,7 @@ static void lk_win_shot(int ow, int oh) {   /* test aid LANDSTALKER_WINSHOT=fram
     if (!init) { init = 1; e = getenv("LANDSTALKER_WINSHOT"); }
     if (!e) return;
     snprintf(l, sizeof l, ",%s,", e); snprintf(key, sizeof key, ",%ld,", platform_frame_number());
+    { long a, b, f = platform_frame_number(); const char *q = e; while (q && *q) { if (sscanf(q, "%ld-%ld", &a, &b) == 2 && f >= a && f <= b) { snprintf(l, sizeof l, "%s", key); break; } q = strchr(q, ','); if (q) q++; } }   /* also ranges 'a-b' (trailer 3: whole scenes with the overlays) */
     if (strstr(l, key)) { SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormat(0, ow, oh, 32, SDL_PIXELFORMAT_ARGB8888); if (sf) { char pth[300]; SDL_RenderReadPixels(s_renderer, NULL, SDL_PIXELFORMAT_ARGB8888, sf->pixels, sf->pitch); snprintf(pth, sizeof pth, "%s/winshot_%ld.bmp", getenv("LANDSTALKER_WINSHOT_DIR") ? getenv("LANDSTALKER_WINSHOT_DIR") : ".", platform_frame_number()); SDL_SaveBMP(sf, pth); SDL_FreeSurface(sf); } }
 }
 static void lk_osd_draw(int ow, int oh) {

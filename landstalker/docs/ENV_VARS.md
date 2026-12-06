@@ -628,7 +628,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_swordshadow` (tools/patch_gpulight.py) - v5 GL5e: Options > Graphics > Sword Shadows (id 58, ~/.landstalker_swordshadow, env LANDSTALKER_SWORDSHADOW=0|1 wins), default On; GPU light engine only
 - `~/.landstalker_tbox` (tools/patch_tbox.py) - Options > Video > Map Behind Text Off / On, default On; file ~/.landstalker_tbox, env LANDSTALKER_TBOX=0|1 wins
 - `~/.landstalker_tilepack` (tools/mktilepack.py, tools/patch_own.py) - -
-- `~/.landstalker_trailer` (remake/tools/sprint_mock.py, tools/animsurvey.py, tools/lightsurvey.py) - -
+- `~/.landstalker_trailer` (remake/tools/sprint_mock.py, tools/animsurvey.py, tools/lightsurvey.py) - trailer 3 (2026-12-06): TRAILER_OUT=~/.landstalker_trailer/v3
 - `~/.landstalker_water` (tools/patch_water.py) - -
 - `~/.landstalker_window` (build.sh, tools/patch_winmem.py) - -
 - `~/.landstalker_xbr` (build.sh, tools/patch_gpu.py, tools/patch_xbr.py) - LK_GPU v3: Options > Display > xBR (id 69, tools/patch_xbr.py), ~/.landstalker_xbr 0|1, default Off

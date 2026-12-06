@@ -53,3 +53,70 @@ SCENES["drops"] = {"warp": "283", "keep": (120, 420), "input": []}
 SCENES["drops178"] = {"warp": "178", "keep": (120, 420), "input": []}
 for _n in ("leaves", "fftest", "castle2", "lava", "drops", "drops178"):   # particle finder: the same scene without particles (diff = where they fly)
     SCENES[_n + "_np"] = dict(SCENES[_n], env=dict(SCENES[_n].get("env", {}), LANDSTALKER_AMBIENT="0"))
+
+# ---------------------------------------------------------------- Trailer 3 (2026-12-06, user: '2.0 trailer with ALL additions over the original', new song
+# 'Treasure Hunter Nigel'; output TRAILER_OUT=~/.landstalker_trailer/v3, render3.py). Names t3_*; every scene re-shot with the current light.
+BASES["late"] = {"rec": "20261206_1856", "cut": 250}   # Mercator 700 at frame 120..240, the user's progress of 2026-12-06 (map: many rooms visited)
+def _day(h):
+    return dict(DAY, LANDSTALKER_DAYTIME=str(h))
+_RP = {"wide": 19, "size": "1920x1200", "vf": "crop=1916:1078:0:61,scale=1920:1080"}   # user replays (recorded at WIDE 19 / TALL 1)
+SCENES.update({
+    # opening: the same walk as the 1992 original (4:3, original HUD, no light) and as 2.0
+    "t3_open_o": {"warp": "632:30,40", "keep": (120, 520), "input": [(150, "D"), (330, "L"), (420, "")], "opts": dict(ORIG, smooth="0", clouds="0", water="0", haze="0"), "wide": 0, "tall": 0, "env": _day(17.2)},
+    "t3_open_n": {"warp": "632:30,40", "keep": (120, 520), "input": [(150, "D"), (330, "L"), (420, "")], "env": _day(17.2)},
+    "t3_castle": dict(SCENES["castle2"], rec="20261117_1209"),
+    "t3_shrine": {"warp": "763", "keep": (120, 400), "input": [(150, "D"), (260, "")], "base": "late"},
+    "t3_dungeon": {"warp": "655", "keep": (120, 400), "input": [(150, "R"), (250, "")], "base": "late"},
+    "t3_inn": {"warp": "622", "keep": (120, 400), "input": [(150, "DL"), (210, "")], "base": "late"},
+    "t3_lava": dict(SCENES["lava"]),
+    "t3_sun": dict(SCENES["sun"], env=_day(17.0)),
+    "t3_tlapse": dict(SCENES["tlapse"]),
+    "t3_verla_n": {"warp": "610", "keep": (120, 420), "input": [(150, "U"), (260, "")], "env": _day(22.5), "base": "late"},
+    "t3_destel_n": {"warp": "726", "keep": (120, 420), "input": [(150, "L"), (260, "")], "env": _day(22.0), "base": "late"},
+    "t3_falls": {"warp": "207", "keep": (120, 400), "input": [(150, "DL"), (230, "")], "env": _day(10.5), "base": "late"},
+    "t3_coast": {"warp": "183", "keep": (120, 400), "input": [(150, "UR"), (240, "")], "env": _day(17.6), "base": "late"},
+    "t3_forest": {"warp": "567", "keep": (120, 400), "input": [(150, "D"), (250, "")], "env": _day(16.0), "base": "late"},
+    "t3_ff": dict(SCENES["fftest"], keep=(120, 480)),
+    "t3_fight": {"warp": "446", "keep": (100, 560), "base": "late", "env": _day(22.5),
+                 "input": [(130, "C"), (134, ""), (190, "C"), (194, ""), (250, "C"), (254, ""), (310, "C"), (314, ""), (370, "C"), (374, ""), (430, "C"), (434, ""), (490, "C"), (494, "")]},
+    "t3_beach": dict(SCENES["beach"]),
+    "t3_ship": dict(_RP, rec="20261204_1342", keep=(1500, 2900)),
+    "t3_destel_r": dict(_RP, rec="20261206_1803", keep=(480, 840)),
+    "t3_bath": dict(_RP, rec="20261120_0537", keep=(11900, 12600)),
+    "t3_friday": dict(SCENES["friday"], base="late"),
+    "t3_swords_o": dict(SCENES["swords_o"]),
+    "t3_swords_n": dict(SCENES["swords_n"]),
+    "t3_boots": dict(SCENES["boots"]),
+    "t3_hud_o": dict(SCENES["hud_o"]),
+    "t3_hud_n": dict(SCENES["hud_n"]),
+    "t3_sprint": dict(SCENES["sprint"]),
+    "t3_drops": dict(SCENES["drops"]),
+    "t3_leaves": dict(SCENES["leaves"]),
+    "t3_map": {"warp": "700", "base": "late", "keep": (150, 150), "input": [], "env": {"LANDSTALKER_MAPSHOT": "r+150", "LANDSTALKER_OSHOT_SIZE": "1920x1080"}},
+    "t3_ws_texts": {"warp": "700", "base": "late", "keep": (150, 150), "input": [], "env": {"LANDSTALKER_WSSHOT": "r+150", "LANDSTALKER_OSHOT_SIZE": "1920x1080", "LANDSTALKER_WSSHOT_TAB": "1", "LANDSTALKER_WSSHOT_SEL": "3"}},
+    "t3_ws_names": {"warp": "700", "base": "late", "keep": (150, 150), "input": [], "env": {"LANDSTALKER_WSSHOT": "r+150", "LANDSTALKER_OSHOT_SIZE": "1920x1080", "LANDSTALKER_WSSHOT_TAB": "2"}},
+    "t3_ws_music": {"warp": "700", "base": "late", "keep": (150, 150), "input": [], "env": {"LANDSTALKER_WSSHOT": "r+150", "LANDSTALKER_OSHOT_SIZE": "1920x1080", "LANDSTALKER_WSSHOT_TAB": "0"}},
+})
+for _l in ("en", "de", "en_tone", "fr", "es", "it", "ru", "uk", "ko", "ja"):
+    SCENES["t3_lang_" + _l] = dict(SCENES["lang_en"], opts={"lang": _l})
+# save states: save into slots 1..3 in three rooms (picker: hold S, direction, A), then in a fourth room open the LOAD picker and load slot 1
+_ST = [("763", "U"), ("207", "R"), ("610", "D")]
+_sp = []
+for _i, (_r, _d) in enumerate(_ST):
+    _a = 300 * _i
+    _sp += ["r+%d-r+%d:S" % (_a + 160, _a + 200), "r+%d-r+%d:%s" % (_a + 185, _a + 190, _d), "r+%d:A" % (_a + 195)]
+_sp += ["r+1060-r+1200:L", "r+1110-r+1114:R", "r+1135-r+1139:D", "r+1160-r+1164:U", "r+1185:A"]
+SCENES["t3_states"] = {"warp": ";".join(r for r, _ in _ST) + ";632", "base": "late", "keep": (1000, 1400), "input": [],
+                       "env": {"LANDSTALKER_WARP_AT": "r+0,r+300,r+600,r+900", "LANDSTALKER_SPSIM": ",".join(_sp), "LANDSTALKER_DAYTIME": "21", "LANDSTALKER_DAYLEN": "100000"}}
+# trailer 3 fixes after the first probes (2026-12-06): longer opening walk, the shrine mummies as the fight (they come to Nigel), overlays by window picture
+_OPEN = [(150, "D"), (330, "L"), (385, "U"), (560, "R"), (640, "")]
+SCENES["t3_open_o"].update(keep=(120, 900), input=_OPEN)
+SCENES["t3_open_n"].update(keep=(120, 900), input=_OPEN)
+SCENES["t3_coast"].pop("base")
+SCENES["t3_fight"] = {"warp": "763", "base": "late", "keep": (100, 700),
+                      "input": [(130, "DL"), (134, "")] + [(f, c) for k in range(14) for f, c in ((160 + 38 * k, "C"), (164 + 38 * k, ""))]}
+SCENES["t3_qe"] = dict(SCENES["swords_n"], win=True)
+SCENES["t3_states"]["win"] = True
+for _n in ("t3_ws_texts", "t3_ws_names", "t3_ws_music"):
+    SCENES[_n]["env"]["LANDSTALKER_WSSHOT_LANG"] = "en_tone"   # the workshop lists translations only (English = the ROM): the English (JP tone) page reads in English
+SCENES["t3_bath"] = dict(_RP, rec="20261121_2208", keep=(8900, 9700))   # rec_20261120_0537 desyncs at frame 960 on the current build; 2208: room 101 at 9000..9720
