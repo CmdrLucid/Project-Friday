@@ -32623,6 +32623,19 @@
         "surface": true,
         "floor": 144,
         "why": "Destel house FRONT in the cliff F (south log wall flush in the cliff face y 400, ground 144, door + sign + stub columns): remake/recipes/proxy_houses_726.py, measured on the rectified wall; 2026-11-20, HANDOFF -248"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          12,
+          24,
+          20,
+          61
+        ],
+        "file": "proxies/rock_726_a.obj",
+        "surface": true,
+        "floor": 80,
+        "why": "room 726 LEFT ROCK WALL piece a (2026-12-06, user rec_20261206_1803: 'die Wand hinten links ist noch gar nicht beleuchtet'): drawn over void x 12..20 = no light surface (no sword glow / lamp light on it); vertical face on x = 21, edge-on top from the drawn outline, remake/recipes/proxy_rock_726.py"
       }
     ],
     "727": [
