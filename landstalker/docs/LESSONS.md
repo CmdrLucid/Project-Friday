@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-770
-  - 477 entries, newest at the END; the last 12: 754 (2026-12-04) Find light faults with the parked...; 755 (2026-12-04) The same object drawing often repe...; 756 (2026-12-05) 'Outdoor = tileset rule' (lk_lt_is...; 757 (2026-12-05) A false bush ROW is a repeat fault...; 758 (2026-12-05) A rock drawn over a cell STAIRCASE...; 760 (2026-12-05) A staircase finder (tools/rocksurv...; 762 (2026-12-05) Before tuning the light blocks, sw...; 763 (2026-12-05) Blocks that only miss the NEXT sun...; 765 (2026-12-05) Stutter with a small GPU load can...; 767 (2026-12-05) radeonsi: AMD_DEBUG=useaco (ACO in...; 768 (2026-12-06) A sweep score is per SPOT INDEX (p...; 769 (2026-12-06) A door niche fill must look at wha...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-772
+  - 479 entries, newest at the END; the last 12: 756 (2026-12-05) 'Outdoor = tileset rule' (lk_lt_is...; 757 (2026-12-05) A false bush ROW is a repeat fault...; 758 (2026-12-05) A rock drawn over a cell STAIRCASE...; 760 (2026-12-05) A staircase finder (tools/rocksurv...; 762 (2026-12-05) Before tuning the light blocks, sw...; 763 (2026-12-05) Blocks that only miss the NEXT sun...; 765 (2026-12-05) Stutter with a small GPU load can...; 767 (2026-12-05) radeonsi: AMD_DEBUG=useaco (ACO in...; 768 (2026-12-06) A sweep score is per SPOT INDEX (p...; 769 (2026-12-06) A door niche fill must look at wha...; 770 (2026-12-06) TWIN MAPS: when a false plant row...; 771 (2026-12-06) plants.json is NOT reproducible by...
 
 <!-- /TOC -->
 
@@ -767,3 +767,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-05) radeonsi: AMD_DEBUG=useaco (ACO instead of LLVM) compiles our big light shaders 4x faster (67 -> 17 s cold) with identical pictures; set driver env options before SDL_Init and keep a player's own value.
 - (2026-12-06) A sweep score is per SPOT INDEX (plan.txt: room, frame, batch, spot): map it back to the cell before judging, and compare the with / without glow pair next to the drawing before calling a place broken (468: a 'glowing box' was the riser of a drawn step; 488: the high score belonged to another spot). Say 'suspect' until that check is done.
 - (2026-12-06) A door niche fill must look at what the slot ends on: a strip ending in the void and at a raised PLATFORM (raised in front too) is a floor's back row, no door; check variants on real doors (66, 58, 108, room 5) before widening a door rule.
+- (2026-12-06) TWIN MAPS: when a false plant row (or any per-room plant fix) is made in one room, check plants.json for rooms with the IDENTICAL plant set (456 = 446 / 476 / 507 / 519 / 521) and fix them in the same go (NOT_PLANTS twins line in remake/recipes/plants/plants.py); the user found 476 one day after 456.
+- (2026-12-06) plants.json is NOT reproducible by one full `plants.py --write` re-run: it also moves unrelated plants in 461 / 470 / 475 / 478 (older per-room state). Take over only the intended changes (diff the re-run against the committed file, apply the rule's rows only), and say so in the commit.

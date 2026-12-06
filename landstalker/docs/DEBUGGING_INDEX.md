@@ -315,3 +315,4 @@
 - L2445: Session 2026-12-05 night: shader recompiles + ring slices (LK_NOINLINE v1, LK_GL5SLICE v1; HANDOFF 0a633)
 - L2459: Session 2026-12-06: Verla sword glow spots + ledge sweep (HANDOFF NEXT -373)
 - L2465: Session 2026-12-06: door fill box shadows in Verla mines 252 / 263 (HANDOFF 0a635, NEXT -374)
+- L2473: Session 2026-12-06: phantom bushes 476 (twins of 456) + bush field feet 473 (HANDOFF 0a636, NEXT -375)
