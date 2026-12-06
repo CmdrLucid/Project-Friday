@@ -82,7 +82,24 @@ def catalogue_bushes(room):
     # bush fields whose top is the bushes' crowns (room 362, height 3 between pines of height 4) alike
     # v3 (2026-11-21, room 458 meadow islands): only a bush cell HIGHER than its lowest neighbour is a raised bush block; one at the ground's height stands on it
     def low(k): return min([c[q][0] for q in ((k[0] + 1, k[1]), (k[0] - 1, k[1]), (k[0], k[1] + 1), (k[0], k[1] - 1)) if q in c] or [c[k][0] - 1])
-    return [("bush", 16 * k[0] + 8.0, 16 * k[1] + 8.0, 16 * v[0] - 16 * (low(k) < v[0])) for k, v in sorted(c.items()) if v[2] in ids and v[0] >= 1]
+    # v4 (2026-12-06, user rec_20261206_0959 room 473: 'seltsames Schwertlicht' standing on the bush field): the INNER cells of a raised bush field have neighbours of
+    # their own height only, so v3 left their feet on the field's top (473: bushes at z 32 on the walkable crowns, Nigel stood inside their models and the crowns
+    # shut the sword light in). The whole 4-connected group of bush cells of one height is raised when ANY of its cells touches a lower cell; meadow islands at
+    # the ground's height (458) touch nothing lower and stay as they were
+    isb = lambda k: k in c and c[k][2] in ids and c[k][0] >= 1
+    raised, seen = set(), set()
+    for k0 in sorted(c):
+        if not isb(k0) or k0 in seen: continue
+        grp, st, h0, up = [], [k0], c[k0][0], False; seen.add(k0)
+        while st:
+            k = st.pop(); grp.append(k)
+            for q in ((k[0] + 1, k[1]), (k[0] - 1, k[1]), (k[0], k[1] + 1), (k[0], k[1] - 1)):
+                if q not in c: continue
+                if isb(q) and c[q][0] == h0:
+                    if q not in seen: seen.add(q); st.append(q)
+                elif c[q][0] < h0: up = True
+        if up: raised.update(grp)
+    return [("bush", 16 * k[0] + 8.0, 16 * k[1] + 8.0, 16 * v[0] - 16 * (low(k) < v[0] or k in raised)) for k, v in sorted(c.items()) if v[2] in ids and v[0] >= 1]
 
 def survey(room, T, BIG, SMALL, thr=0.65):
     # 2026-11-21 (user, rooms 427 / 566: 'ganz viele nicht erkannt'): the back rows of a forest are drawn in plane B (with the ground), not only in
