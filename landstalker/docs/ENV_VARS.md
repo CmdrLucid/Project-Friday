@@ -259,7 +259,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_PLANTDBG` (tools/patch_lights.py) - LK_LTPLANT v1: a plant within 40 (2.5 cells) = the drawn plants own this place: the catalogue also marks the cells BEHIND a pine row whose top block is a crown in front (room 425 rows 15 / 16: no pine of their own) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_LT_PLANTLOW` (tools/patch_lights.py) - LK_LTPLANTLOW v1 [docs: HANDOFF]
 - `LANDSTALKER_LT_PLANTS` (tools/patch_lights.py) - footprint's sub columns (ground = its foot). LANDSTALKER_LT_PLANTS=0 = the old [docs: DEBUGGING, HANDOFF]
-- `LANDSTALKER_LT_PLANTSKIP` **(test aid)** (tools/patch_lights.py) - test aid: plants with their foot in cells x0,y0,x1,y1 left out
+- `LANDSTALKER_LT_PLANTSKIP` **(test aid)** (tools/patch_lights.py) - test aid: plants with their foot in cells x0,y0,x1,y1 left out [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LT_PLUNDER` **(test aid)** (tools/patch_lights.py) - test aid: =0 the old rule [docs: HANDOFF]
 - `LANDSTALKER_LT_PROFDBG` **(test aid)** (tools/patch_lights.py) - test aid: the lathe radius per row (-1 = into a wall) [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_LT_PRONG` (tools/patch_gpulight.py) - LK_GLPRONG v2 [docs: INDEX]
