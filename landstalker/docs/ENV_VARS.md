@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (548)
+## Environment variables (555)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -34,9 +34,10 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_BOOTCOL` (tools/patch_bootcol.py) - / On (id 48, ~/.landstalker_bootcol, env LANDSTALKER_BOOTCOL=0|1), default Off. [docs: INDEX]
 - `LANDSTALKER_BOOTCOL_DBG` **(test aid)** (tools/patch_bootcol.py) - test aid: compare with the Python check [docs: DEBUGGING, FORMATS, HANDOFF]
 - `LANDSTALKER_BOOTCOL_KIND` **(test aid)** (tools/patch_bootcol.py) - Test aid: LANDSTALKER_BOOTCOL_KIND=5..8 = show those boots whatever is equipped (option on); LANDSTALKER_BOOTCOL_DBG=1 prints the boot pixel [docs: INDEX]
-- `LANDSTALKER_BOUNCE` (tools/patch_gpulight.py) - 2026-11-08 (user: options menu clean-up): no menu row any more, ON with Lighting (GPU light); the env still switches it for tests; the old file is ignored [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_BOUNCE` (tools/patch_gpulight.py) - 2026-11-08 (user: options menu clean-up): no menu row any more; the old file is ignored. 2026-12-05 (user, after the Mercator stutter measurement: Bounce Light shows only on ~2 % of the pixels): OFF by default for everyone; LANDSTALKER_BOUNCE=1 switches it back on (LK_BOUNCECELL v1 keeps it cheap then) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, RENDERER_IDEAS]
+- `LANDSTALKER_BOUNCE_CELLPOS` (tools/patch_gpulight.py) - LK_BOUNCECELL v1 (2026-12-05, players: stutter in Mercator; Deck desktop mode: walking frames > 20 ms 22..30 -> 1 with Bounce off): the gather read 4 big textures per sample [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_BOUNCE_D` (tools/patch_gpulight.py) - floor) and distance (LANDSTALKER_BOUNCE_D, 56 units), times its own colour, strength LANDSTALKER_BOUNCE_K (5; first look by eye 2026-11-06: 0.6 / 3 were invisible). Emissive / HUD pixels (mix after the light) and figures stay as they are.
-- `LANDSTALKER_BOUNCE_DBG` (tools/patch_gpulight.py) - (no comment at the read)
+- `LANDSTALKER_BOUNCE_DBG` (tools/patch_gpulight.py) - (no comment at the read) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_BOUNCE_K` (tools/patch_gpulight.py) - 56 units), times its own colour, strength LANDSTALKER_BOUNCE_K (5; first look by eye 2026-11-06: 0.6 / 3 were invisible). Emissive / HUD pixels (mix after the light) and figures stay as they are. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_BOUNCE_R` (tools/patch_gpulight.py) - cells around it (spiral, radius LANDSTALKER_BOUNCE_R px, default 96) weighted by the two faces' cosines (only surfaces that face each other exchange light: floor <-> wall, not floor <->
 - `LANDSTALKER_BRAND` (tools/patch_overlay.py) - Env LANDSTALKER_BRAND=0 switches it off, LANDSTALKER_BRAND_Y=N moves it (default 198). Idempotent. usage: patch_overlay.py path/to/genrecomp [docs: HANDOFF, INDEX]
@@ -122,9 +123,9 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GFXORG_LOG` (tools/patch_gfxorg.py) - (no comment at the read)
 - `LANDSTALKER_GL5_BATCH` (tools/patch_gpulight.py) - LK_GL5BATCH v1 (2026-11-29): blocks per draw (a single 32 x 32 block leaves the GPU mostly idle: 1 / 4 / 8 blocks of area took 2.2 / 2.8 / 4.1 ms); LANDSTALKER_GL5_BATCH=1 = one at a time (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_CAP` (tools/patch_gpulight.py) - budget LANDSTALKER_GL5_CAP (18 visible without data, was 24) / _CAP2 (4 ring + stale) per frame, watchdog (timer query, > LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: INDEX, LESSONS]
-- `LANDSTALKER_GL5_CAP2` (tools/patch_gpulight.py) - blocks without data per frame (18, was 24) / LANDSTALKER_GL5_CAP2 = look-ahead ring + stale blocks per frame (4); ~0.2..0.4 ms per block on the Deck, LANDSTALKER_GL5_TIME=1 prints the GPU time. ---- */
+- `LANDSTALKER_GL5_CAP2` (tools/patch_gpulight.py) - blocks without data per frame (18, was 24) / LANDSTALKER_GL5_CAP2 = look-ahead ring + stale blocks per frame (4); ~0.2..0.4 ms per block on the Deck, LANDSTALKER_GL5_TIME=1 prints the GPU time. ---- */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_GL5_CPUKEEP` **(test aid)** (tools/patch_gpulight.py) - test aid LANDSTALKER_GL5_CPUKEEP=1: the CPU keeps computing its blocks [docs: CPU_LIGHT_REMOVAL, INDEX]
-- `LANDSTALKER_GL5_ENTRYMS` (tools/patch_gpulight.py) - over the fade-in by the measured GPU time (LANDSTALKER_GL5_ENTRYMS, 18 ms, for 40 frames; a frame of 20 or 33 ms both miss exactly one vsync; was CAP 18 at once = 5 frames of 60..87 ms at 200 MHz); a block not computed yet [docs: HANDOFF, INDEX, RENDERER_IDEAS]
+- `LANDSTALKER_GL5_ENTRYMS` (tools/patch_gpulight.py) - over the fade-in by the measured GPU time (LANDSTALKER_GL5_ENTRYMS, 18 ms, for 40 frames; a frame of 20 or 33 ms both miss exactly one vsync; was CAP 18 at once = 5 frames of 60..87 ms at 200 MHz); a block not computed yet [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_FADERING` (tools/patch_lightpre.py) - LK_GL5FADERING v1: 1 = look-ahead ring blocks also during a room fade-in (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_FLUSH` **(test aid)** (tools/patch_gpulight.py) - test aid: all GL5 blocks fresh at this frame [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_MAXMS` (tools/patch_gpulight.py) - CPU light removal 2026-11-12: too slow now means Lighting OFF (no CPU blocks any more), so the limit is 8 ms (Deck at 200 MHz measured up to ~4 ms in Mercator) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
@@ -135,9 +136,12 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_PRE` (tools/patch_lightpre.py) - LK_GL5PRE v1: 0 = the new room's light starts in its first visible frame (old) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_PRECAP` (tools/patch_lightpre.py) - LK_GL5PRE v1: visible light blocks per black frame [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_PRESPLIT` (tools/patch_lightpre.py) - LK_LPSPLIT v1: 0 = the light world in one black frame, from InitBlocks on (old) [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: DEBUGGING, HANDOFF, RENDERER_IDEAS]
+- `LANDSTALKER_GL5_PROF` **(test aid)** (tools/patch_gpulight.py) - test aid: parts left out (timing) [docs: DEBUGGING, HANDOFF, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_RING` (tools/patch_gpulight.py) - LK_GL5RING v1: look-ahead ring width in blocks (was 1) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_GL5_RINGMS` (tools/patch_gpulight.py) - LK_GL5RING v1 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_GL5_SLICE` (tools/patch_gpulight.py) - LK_GL5SLICE v1 [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_GL5_SLICEMS` (tools/patch_gpulight.py) - uRows, as many rows per frame as fit into LANDSTALKER_GL5_SLICEMS (default = the ring budget [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_GL5_STEPMS` (tools/patch_gpulight.py) - LK_GL5STEPSPREAD v1 (2026-12-05, Mercator stutter work: a new Day / Night sun step made every visible block [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py, tools/patch_lightpre.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GOTO` (tools/patch_goto.py) - Closed-loop navigation for headless tests: LANDSTALKER_GOTO="603:37.02,36.02;603:40.00,30.00" walks Nigel to the waypoints [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
@@ -163,6 +167,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_HUD` (tools/patch_modernhud.py) - env LANDSTALKER_HUD=0|1; the old experiment env LANDSTALKER_NOHUD=1 means Modern too). Only with the own renderer: in map frames it draws the room in lines 0..23 [docs: DEBUGGING, HUD_IDEAS]
 - `LANDSTALKER_ICON_DUMP` **(test aid)** (tools/patch_modernhud.py) - test aid: the icons in the cache file format [docs: HUD_IDEAS]
 - `LANDSTALKER_IMAP_AT` (tools/patch_warp.py) - static long lk_imap_at = -1; /* LANDSTALKER_IMAP_AT=frame: the inn's island map (HandleMap $0250B2: DisplayIslandMap mode 3 via $038610, then LoadRoom $000494 + InitVDPAndFadeIn $0003E0; it waits for a button press) = test of the place name label (GitHub #18, LK_LGWNAME v3) */ [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_INLINEUNI` (tools/patch_gpu.py) - LK_NOINLINE v1 (2026-12-05, user rec_20261205_1853 'erst Betreten ruckelt und knackt, Mercator haengt nachts'): perf showed Mesa's sh_opt threads (LLVM) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_INN_HOUR` **(test aid)** (tools/patch_innmorning.py) - inn: morning (hh:mm -> 07:00)'. Test aid LANDSTALKER_INN_HOUR=h (other hour). [docs: INDEX]
 - `LANDSTALKER_INTERP` (tools/patch_interp.py) - The fallback is OPT-IN since 2026-10-27 (LANDSTALKER_INTERP=1 turns it on; the log of the Deck has been empty for weeks and the user finished the game) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_INTERP_LOG` (tools/patch_interp.py) - Logs "interp: running $XXXXXX ..." once per address (first 200); LANDSTALKER_INTERP_LOG=file appends every distinct address [docs: DEBUGGING, HANDOFF, INDEX]
@@ -206,8 +211,9 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_CARVEOUT` **(test aid)** (tools/patch_lights.py) - test aid: 0 = outdoor shapes not carved [docs: DEBUGGING, HANDOFF, INDEX, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_CPKDUMP` **(test aid)** (tools/patch_gpulight.py) - test aid: side penumbra records [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_LT_DOORFILL` (tools/patch_lights.py) - 2026-11-07 DOOR NICHES outdoors (user rec_20261107_1822, [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_LT_DOORIN` (tools/patch_lights.py) - 2026-11-08: door niches filled indoors too [docs: INDEX]
+- `LANDSTALKER_LT_DOORIN` (tools/patch_lights.py) - 2026-11-08: door niches filled indoors too [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_LT_DOORMESH` **(test aid)** (tools/patch_lights.py) - LK_LTDOORMESH v1 test aid (0 = old door niche fill) [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_LT_DOORMIX` **(test aid)** (tools/patch_lights.py) - LK_LTDOORMIX v1 test aid (0 = old: a slot between the void and a tall cell counts as a door) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_LT_DOORPIT` **(test aid)** (tools/patch_lights.py) - LK_LTDOORPIT v1 test aid (0 = old door niche fill) [docs: INDEX]
 - `LANDSTALKER_LT_DOORVOID` **(test aid)** (tools/patch_lights.py) - LK_LTDOORVOID v1 test aid [docs: HANDOFF]
 - `LANDSTALKER_LT_DUMPFILE` **(test aid)** (tools/patch_lights.py) - v9 test aid: the light's heights of the whole room (height[w = filled water]:game word per cell) for shaping data [docs: DEBUGGING, FORMATS, HANDOFF, INDEX, LESSONS]
@@ -429,7 +435,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SFXPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: 'F:N:file' = at emulated frame F the workshop's drop-down preview of file as effect N (hex), then the frame where it ends [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_SFX_NIGDBG` **(test aid)** (tools/patch_swordfx.py) - test aid: sword colour pixels of Nigel / of other sprites per swing frame [docs: INDEX]
 - `LANDSTALKER_SFX_SCRDBG` **(test aid)** (tools/patch_swordfx.py) - platform_frame_number(); /* test aid: LANDSTALKER_SFX_SCRDBG=frame prints the palette entries of the sprite pixels of that frame */ [docs: DEBUGGING, FORMATS, INDEX]
-- `LANDSTALKER_SHADOW` (tools/patch_shadow.py) - Modes (~/.landstalker_gameplay, env LANDSTALKER_SHADOW=0|1): 0 off, 1 on = a shadow under everything that is in the air (Nigel jumping / falling, floating objects and enemies without a shadow of their own); things standing on the ground get none. [docs: HANDOFF]
+- `LANDSTALKER_SHADERLLVM` (tools/patch_gpu.py) - LK_ACO v1 (2026-12-05, user: 95 s 'Preparing Lighting' after the build): radeonsi compiles with ACO instead of LLVM: [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_SHADOW` (tools/patch_shadow.py) - Modes (~/.landstalker_gameplay, env LANDSTALKER_SHADOW=0|1): 0 off, 1 on = a shadow under everything that is in the air (Nigel jumping / falling, floating objects and enemies without a shadow of their own); things standing on the ground get none. [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_SHADOW_DEBUG` (tools/patch_shadow.py) - LANDSTALKER_SHADOW_DEBUG=3: what is drawn in every frame [docs: HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_SHADOW_SOFT` (tools/patch_shadow.py) - picture only, ~/.landstalker_softshadow = 1 or LANDSTALKER_SHADOW_SOFT=1 */ [docs: INDEX]
 - `LANDSTALKER_SHARP` (tools/patch_display.py) - LANDSTALKER_SHARP=0 switches it off (old nearest look); exact integer scales are never touched. */ [docs: DEBUGGING, HANDOFF, INDEX]

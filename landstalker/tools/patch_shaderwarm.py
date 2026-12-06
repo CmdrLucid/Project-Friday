@@ -56,7 +56,7 @@ static void lk_shw_boot(void) {
     par = SDL_GL_ExtensionSupported("GL_KHR_parallel_shader_compile") || SDL_GL_ExtensionSupported("GL_ARB_parallel_shader_compile");
     if (par) { *(void **)&maxthr = lk_gpu_fn("glMaxShaderCompilerThreadsKHR"); if (!maxthr) *(void **)&maxthr = lk_gpu_fn("glMaxShaderCompilerThreadsARB"); if (maxthr) maxthr(0xFFFFFFFFu); }
     vsrc[np] = triv; fsrc[np++] = lk_g5_fs;                      /* the biggest first: they start first in the driver's threads */
-    if (lk_bl_get()) { vsrc[np] = triv; fsrc[np++] = lk_gb_fs; }   /* bounce only when the option is On (otherwise compiled when switched on) */
+    { vsrc[np] = triv; fsrc[np++] = lk_gb_fs; }   /* the bounce program always (2026-12-05: it is also the post pass of every lit frame; with Bounce Light off by default it was compiled after the file select) */
     vsrc[np] = triv; fsrc[np++] = lk_glt_fs;
     vsrc[np] = triv; fsrc[np++] = lk_gc_fs;
     vsrc[np] = lk_gm_vs; fsrc[np++] = lk_gm_fs;

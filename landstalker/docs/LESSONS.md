@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-761
-  - 471 entries, newest at the END; the last 12: 748 (2026-12-04) Settings written by the game must...; 749 (2026-12-04) LIGHT: every 4 unit sub column bel...; 750 (2026-12-04) Light shape changes: no build. too...; 751 (2026-12-04) FIGURE light shapes: work from the...; 752 (2026-12-04) LIGHT DATA order: water ops run BE...; 753 (2026-12-04) "air": true on a mesh op only make...; 754 (2026-12-04) Find light faults with the parked...; 755 (2026-12-04) The same object drawing often repe...; 756 (2026-12-05) 'Outdoor = tileset rule' (lk_lt_is...; 757 (2026-12-05) A false bush ROW is a repeat fault...; 758 (2026-12-05) A rock drawn over a cell STAIRCASE...; 760 (2026-12-05) A staircase finder (tools/rocksurv...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-770
+  - 477 entries, newest at the END; the last 12: 754 (2026-12-04) Find light faults with the parked...; 755 (2026-12-04) The same object drawing often repe...; 756 (2026-12-05) 'Outdoor = tileset rule' (lk_lt_is...; 757 (2026-12-05) A false bush ROW is a repeat fault...; 758 (2026-12-05) A rock drawn over a cell STAIRCASE...; 760 (2026-12-05) A staircase finder (tools/rocksurv...; 762 (2026-12-05) Before tuning the light blocks, sw...; 763 (2026-12-05) Blocks that only miss the NEXT sun...; 765 (2026-12-05) Stutter with a small GPU load can...; 767 (2026-12-05) radeonsi: AMD_DEBUG=useaco (ACO in...; 768 (2026-12-06) A sweep score is per SPOT INDEX (p...; 769 (2026-12-06) A door niche fill must look at wha...
 
 <!-- /TOC -->
 
@@ -758,3 +758,12 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-05) A rock drawn over a cell STAIRCASE whose heights fall towards the viewer is a slope facing the camera: model it as a smooth mass from the light's cell heights (blurred), not edge-on and not as a flat prism (boxy, lit faces with vertical edges). Also check the void IN FRONT of walkways (front cliff floor): void painted at neighbour heights = lit boxes.
 
 - (2026-12-05) A staircase finder (tools/rocksurvey.py) finds mostly DRAWN terraces / steps / walls (boxes in the drawing too): confirm every candidate on the picture + night sword pictures before modelling (14 rooms, only 437 / 428 was a real rock mass). The void around a walkable strip at the map edges also needs measured floors (earth face depth on the picture), else walls / bands appear at the edges.
+
+- (2026-12-05) Before tuning the light blocks, switch each GPU pass off once (LANDSTALKER_GL5_PROF=31, LANDSTALKER_BOUNCE=0) and count frames > 20 ms per segment: the Mercator walking stutter came from the always-on Bounce gather (scattered reads of big textures per sample), not from the blocks; per-cell sender data cut it from 22..30 to 1..3 slow frames with a picture difference of a few levels.
+- (2026-12-05) Blocks that only miss the NEXT sun direction can wait (the shown picture is still right): spreading them at 1.5 ms per frame removed the sun step hitch with a picture difference of <= 3 levels; and SDL's dummy audio device under-runs while standing still too, so it cannot judge crackle.
+
+- (2026-12-05) Stutter with a small GPU load can be CPU: check FRAMESTAT emu per second and run perf on the replay; on the Deck Mesa radeonsi recompiles inline-uniform shader variants in background threads (sh_opt*) whenever uniform values change; radeonsi_inline_uniforms=false (set before SDL_Init) removed most Mercator stutter and sound under-runs. Judge crackle only with a real-clock device (PipeWire null sink), never SDL's dummy driver.
+
+- (2026-12-05) radeonsi: AMD_DEBUG=useaco (ACO instead of LLVM) compiles our big light shaders 4x faster (67 -> 17 s cold) with identical pictures; set driver env options before SDL_Init and keep a player's own value.
+- (2026-12-06) A sweep score is per SPOT INDEX (plan.txt: room, frame, batch, spot): map it back to the cell before judging, and compare the with / without glow pair next to the drawing before calling a place broken (468: a 'glowing box' was the riser of a drawn step; 488: the high score belonged to another spot). Say 'suspect' until that check is done.
+- (2026-12-06) A door niche fill must look at what the slot ends on: a strip ending in the void and at a raised PLATFORM (raised in front too) is a floor's back row, no door; check variants on real doors (66, 58, 108, room 5) before widening a door rule.

@@ -220,6 +220,15 @@ static int lk_gpu_present(const uint8_t *fb, int sw, const lk_rect *r, int ow, i
     a = "            SDL_UpdateTexture(lk_fx_tex, NULL, lk_fx_buf, r.w * 4);\n            SDL_Rect d = { r.x, r.y, r.w, r.h }; SDL_RenderCopy(s_renderer, lk_fx_tex, NULL, &d);"
     rep(a, "            { static int shot = -1; static const char *list; if (shot < 0) { list = getenv(\"LANDSTALKER_PRESENT_SHOT\"); shot = list != 0; }   /* %s test aid: the presented CPU picture */\n" % VER +
            "              if (shot && lk_shot_wanted(list, platform_frame_number())) { char pth[700]; const char *dd = getenv(\"LANDSTALKER_SHOT_DIR\"); snprintf(pth, sizeof pth, \"%s/present_%06ld_cpu.png\", dd ? dd : \".\", platform_frame_number()); lk_shot_png(pth, lk_fx_buf, r.w, r.h, 1); } }\n" + a)
+    # LK_NOINLINE v1: the Deck's radeonsi driver must not recompile shaders in the background when uniform values change
+    a = "    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) < 0) {"
+    rep(a, "#ifndef _WIN32\n    if (!getenv(\"LANDSTALKER_INLINEUNI\")) setenv(\"radeonsi_inline_uniforms\", \"false\", 0);   /* LK_NOINLINE v1 (2026-12-05, user rec_20261205_1853 'erst Betreten ruckelt und knackt, Mercator haengt nachts'): perf showed Mesa's sh_opt threads (LLVM)\n"
+           "       recompiling 'inline uniforms' shader variants whenever uniform values change (light counts, sun, key light): emulation time 8..13 ms per frame on the Deck's 4 cores = runs of 20..34 ms frames + empty sound queue;\n"
+           "       radeonsi_inline_uniforms=false (driconf option, the env wins; set before SDL creates the GL screen; a player's own value is kept): Mercator walking frames > 20 ms 26 -> 2, sound under-runs 11 -> 1, pictures identical.\n"
+           "       LANDSTALKER_INLINEUNI=1 = the driver default (test aid). */\n"
+           "    if (!getenv(\"LANDSTALKER_SHADERLLVM\")) setenv(\"AMD_DEBUG\", \"useaco\", 0);   /* LK_ACO v1 (2026-12-05, user: 95 s 'Preparing Lighting' after the build): radeonsi compiles with ACO instead of LLVM:\n"
+           "       cold shader cache 67 s -> 17 s on the Deck, pictures identical (7 frames of rec_20261205_1853), frame times equal or better; a player's own AMD_DEBUG is kept; other drivers ignore it.\n"
+           "       LANDSTALKER_SHADERLLVM=1 = the driver default (test aid). */\n#endif\n" + a)
     # OpenGL renderer when the option is on (Windows defaults to Direct3D)
     a = "    s_renderer = SDL_CreateRenderer(s_window, -1,\n        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);"
     rep(a, "    { extern int lk_gpu_get(void); if (lk_gpu_get() && !getenv(\"SDL_RENDER_DRIVER\")) SDL_SetHint(SDL_HINT_RENDER_DRIVER, \"opengl\"); }   /* %s: the GPU filters need SDL's OpenGL renderer */\n" % VER + a +

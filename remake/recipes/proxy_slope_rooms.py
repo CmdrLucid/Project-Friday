@@ -33,6 +33,11 @@ EXTRA = {610: dict(runs=[(33, 33, 37, 33, 'y', 48, 16), (54, 29, 54, 29, 'y', 48
                         "blocks at 32: the light made it a 32 plateau (lit like a floor, diagonal streaks on the face, a +x step face at x 38); (54, 29) = the last cell of the row-29 run (its picture "
                         "columns are hidden by the big rock on the right: a 32 cube stood at the foot = the user's 'vertical line' at Nigel (51, 30))")}
 EXTRA[611] = EXTRA[610]
+EXTRA[711] = dict(runs=[(48, 25, 49, 25, 'y', 112, 96)],
+                 note="user mark 2026-12-05 (rec_20261205_2041 frame 10190, night sword): right of the house the rock face under the 112 ledge (row 24) falls over row 25 to the "
+                      "flower bed (cells 48..49 / 26..28, game height 96); the game stores row 25 as a blocked 96 ledge and the bed in front is blocked too, so the automatic test "
+                      "(walkable cell in front) missed it: the glow lit the ledge top = orange spots on the drawn rock face (found again by tools/rocksurvey.py --ledges)")
+EXTRA[712] = EXTRA[711]
 
 def picture(rom, room):
     g, r, pa, pb, getpal = romrender.rom_planes(rom, room)
