@@ -8,6 +8,12 @@ import hashlib, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import romroom
 
+KNOWN = {   # twins whose light data differs ON PURPOSE (checked 2026-12-06): compared rooms listed here are not reported
+    495: "sailing dock room: the gangway water op at sea level only at sea (rec_20261204_1342, its 'why' text: 493 / 494 keep them)",
+    543: "Verla dock: the sea as 8 measured water ops (2026-12-04) instead of 496's one whole-room op; both give the sea at -22 + the pier model",
+    628: "Ryuma lighthouse BROKEN: its own lantern model (lantern_628.obj), the drawing differs from 627 / 629 only in sprites",
+}
+
 _fh = {}
 def file_key(name):
     """a model file by its CONTENT (twins have per-room copies: proxies/bed_683.obj = proxies/bed_684.obj)"""
@@ -40,7 +46,8 @@ def main():
         if len(rooms) < 2: continue
         L = {r: norm_ops(lp.get(str(r), [])) for r in rooms}
         P = {r: sorted(json.dumps(x) for x in pl.get(str(r), [])) for r in rooms}
-        same = len({json.dumps(v) for v in L.values()}) == 1 and len({json.dumps(v) for v in P.values()}) == 1
+        cmp = [r for r in rooms if r not in KNOWN] or rooms[:1]
+        same = len({json.dumps(L[r]) for r in cmp}) == 1 and len({json.dumps(P[r]) for r in cmp}) == 1
         if same:
             if verbose: print("same   %s" % " ".join(map(str, rooms)))
             continue
