@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 60-65
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1106-1117
 - 1. Where we are: lines 1118-1323
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1324-1741
-- 3. How the user works (important): lines 1742-1757
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1758-1782
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1783-1791
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1792-1797
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1798-1846
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1847-1856
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1857-1858
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1859-1861
-- NEXT STEPS, newest first: -376 1325, -375 1326, -374 1327, -373 1328, -372 1329, -371 1330, -370 1331, -369 1332, -368 1333, -367 1334
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1324-1742
+- 3. How the user works (important): lines 1743-1758
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1759-1783
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1784-1792
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1793-1798
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1799-1847
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1848-1857
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1858-1859
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1860-1862
+- NEXT STEPS, newest first: -377 1325, -376 1326, -375 1327, -374 1328, -373 1329, -372 1330, -371 1331, -370 1332, -369 1333, -368 1334
 - Newest entries:
   - 0a637 line 197: 2026-12-06 night (Deck, Opus 5.5 lead; offline + hidden-window pictures, NOT played by the user): AUTOMATIC...
   - 0a636 line 199: 2026-12-06 (Deck, Opus 5.5 lead; GPU hidden-window pictures + recording frames, NOT played by the user): PH...
@@ -1322,6 +1322,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-377. **OPEN (2026-12-06 evening, user rec_20261206_1717 room 473 'falsche Schwertlichter', user: 'beide'): A (lone pine on the walkable slope, frame 2175) FIXED + confirmed by the user ('a passt jetzt', NOT_PLANTS[473], commit cb46a44). B (frame 2478 / 2621, Nigel at the foot of the rock at ~35.6,36.4 z16): the glow lights a tall bright column on the drawn rock wall right above Nigel up to the floating stump, with a hard vertical right edge. RULED OUT: the rock light shape itself (remake/recipes/proxy_rock_473.py = measured vertical face on x + y = 68 / x = 36, matches the drawing; the right edge = its corner (36, 32)); the pine ledge shelf (rock_473_a without it: same picture); the glow's falloff shape (test aid 'LK_SWZ' = vertical reach rad / Z in swlight(), patch_gpulight: only the upper halo dimmed, the column stayed; reverted, not committed). NEXT: find which pass lights the column (sword glow term in the light pass vs the post pass swlight, uSwSh; check whether the column pixels map in the light to a surface close to the glow, e.g. the uncovered floor-16 part of piece a's rectangle or bushes / pines in front); LANDSTALKER_GL5_MODELDBG=19 showed no debug view here (outdoor).**
 -376. **NEXT (2026-12-06, HANDOFF 0a637): (1) check the remaining 79 'light top over floor' + 147 'fine geometry' cells of `walkcheck.py --dump` on pictures (night, sword; only rooms where a cell lies on Nigel's path); (2) make walkcheck part 1 more precise, e.g. confirm plants against the drawing instead of cell neighbourhood; (3) user check of room 544 (Mercator pier 2: no night band, pier shadow by day) is NOT urgent.** Run `tools/twincheck.py` after every light data change. (1) DONE 2026-12-06 later: day pictures with / without light, Nigel on the first reported cell, in all 73 rooms with such cells (5 31 32 33 40 56 59 60 62 85 89 94 100 149 156 185 186 220 226 227 238 315 425 430 445 447 454 456 457 458 464 468 472 473 474 478 494 510 512 537 538 539 556 560 561 563 564 565 567 568 610 612 629 630 631 632 635 636 638 648 650 652..659 711 712 737 763): NO new shadow fault; the cells are door niches / arches over Nigel (door fill), ladders, cells behind drawn trees; some warps did not land (black picture). The dungeon class (wall on walkable floor) looks clean after LK_LTDOORMIX v1.
 -375. **NEXT (2026-12-06, HANDOFF 0a636): USER CHECK with ~/Landstalker.sh (the build in /home/deck/ProjectL/landstalker is current): room 476 at the left hedge at night with the sword: no round lit bush shapes on the grass behind the hedge (same for twins 446 / 507 / 519 / 521); room 473 standing on the bush field with the sword: the glow lights the bush tops around Nigel, not only the pines. If a twin room differs from 456 in another way, check plants.json for the identical-set rooms first.**
 -374. **DONE 2026-12-06 (user confirmed 252 / 263 fixed, released as v1.13.1).** **NEXT (2026-12-06, HANDOFF 0a635): USER CHECK with ~/Landstalker.sh (the build in /home/deck/ProjectL/landstalker is current): Verla mines room 252 (top corner) and room 263 (door right): the small box shadows should be gone, real doors (e.g. room 66, castle 108) unchanged. Room 229: platform drop shadow needs the Shadow gameplay option on. Test aid LANDSTALKER_LT_DOORMIX=0 = old behaviour.**
