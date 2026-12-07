@@ -18,7 +18,7 @@ GAME = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ROM = "/home/deck/Documents/NonSteamGames/landstalker/landstalker.md"
 REC = os.path.join(HOME, "Project-Friday-Test", "aufnahmen")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scenes import SCENES, BASES, HARVEST, HLEN  # noqa
+from scenes import SCENES, BASES, HARVEST, HARVEST2, HLEN  # noqa
 
 KEYS = {"U": 1, "D": 2, "L": 4, "R": 8, "B": 0x10, "C": 0x20, "A": 0x40, "S": 0x80, "M": 0x800}   # M = Mode (Select on the pad: Friday Hints)
 
@@ -251,10 +251,10 @@ def encode(files, o, vf):
     os.remove(lst)
 
 
-def harvest(rec):
+def harvest(rec, table=None):
     """ONE replay of a user recording for all its HARVEST parts (scenes.py): 4 x fast forward between the parts (LANDSTALKER_FFWD_RANGES),
     every frame of each part as a picture, then one clip h_<room>.mp4 per part; the replay sync is checked against the recording's checkpoints"""
-    parts = sorted(HARVEST[rec], key=lambda p: p[1])
+    parts = sorted((table or HARVEST)[rec], key=lambda p: p[1])
     names = ["h_%d" % r for r, _ in parts]
     frames = [f for _, f0 in parts for f in range(f0, f0 + HLEN)]
     ff, prev = [], 0
@@ -286,6 +286,9 @@ if __name__ == "__main__":
             print(k, v.get("warp", ""), v["keep"], v.get("note", ""))
     elif sys.argv[1] == "survey":
         survey(*sys.argv[2:5])
+    elif sys.argv[1] == "harvest2":
+        for r in (sys.argv[2:] or list(HARVEST2)):
+            harvest(r, HARVEST2)
     elif sys.argv[1] == "harvest":
         for r in (sys.argv[2:] or list(HARVEST)):
             harvest(r)

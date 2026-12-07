@@ -4,7 +4,8 @@ wrong room (a desynced replay). Reads the replay's own checkpoints (work/h_<rec>
   hcheck.py [REC ..]   -> one line per part: room ok?, % of the part with a held direction but no movement, longest such run (frames)"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scenes import HARVEST, HLEN  # noqa
+from scenes import HARVEST, HARVEST2, HLEN  # noqa
+HARVEST = dict(HARVEST, **{k: HARVEST.get(k, []) + v for k, v in HARVEST2.items()})
 
 OUT = os.environ.get("TRAILER_OUT", os.path.expanduser("~/.landstalker_trailer/v3"))
 
