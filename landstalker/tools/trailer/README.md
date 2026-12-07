@@ -32,3 +32,10 @@ they are not in LANDSTALKER_PRESENT_SHOT), the Save State picker driven by `LAND
 the workshop lists translations only). NEVER use the workshop's Music page in public footage: it prints the mods folder path (= the user's home folder).
 Replays that desync on the current build (castle 1209 at 960, beach 1210 at 720) can still be fine as pictures: look at the clip; rec_20261120_0537 (bath) went elsewhere,
 rec_20261121_2208 room 101 at 9000..9720 is exact.
+Second cut (2026-12-07, user: 'too many repeats, Nigel walks into walls / people'): every room once, most shots from the user's own play.
+`harvest.py` lists one stretch per room where Nigel moves at every checkpoint of a recording (checkpoint X / Y are HEX 'cell.sub', e.g. '14.EE');
+`scenes.py HARVEST` = the chosen parts, `shoot.py harvest [REC..]` = ONE replay per recording, 4 x fast forward between the parts (test aid
+`LANDSTALKER_FFWD_RANGES=a-b,..`, tools/patch_ffwd.py) WITH `LANDSTALKER_SNDCLOCK=0` (without it the fast parts desync the replay: the game reads the sound side),
+clips `h_<room>.mp4`; `hcheck.py` = room right? + frames of pushing (direction held, no movement) + the best 3 s window per part -> v3/hcheck.txt, render3.py starts
+each h_ clip there (HOFF). Recordings before 2026-11-21 desync on the current build (11-19 / 11-20); rec_20261204_0722 hangs at frame ~296 in the hidden window.
+`render3.py --jobs N` renders N parts in parallel and joins them without re-encoding.

@@ -59,71 +59,87 @@ def cap(k0, k1, title, pos="bl"):
 
 
 # ---------------------------------------------------------------- the timeline (bars of the edited song)
+# second cut (2026-12-07, user: 'too many repeats, Nigel walks into walls / people too often'): every room once; most shots are the user's own play
+# (h_<room> clips from shoot.py harvest), each starting at its best 3 s window (hcheck.py: fewest frames of pushing, most distance) -> HOFF
+HOFF = {}
+try:
+    for _l in open(os.path.join(OUT, "hcheck.txt")):
+        if "room ok" in _l:
+            HOFF[_l.split()[0]] = int(_l.split("@")[1].split()[0])
+except OSError:
+    pass
+
+
+def h(k0, k1, room, extra=0, **kw):
+    nm = "h_%d" % room
+    shot(k0, k1, nm, HOFF.get(nm, 0) + extra, **kw)
+
+
 TL.append((0.0, B(8), "intro", {}))                                     # original 4:3 -> 2.0 16:9 reveal -> title over the 2.0 picture
 # A: light (bars 8..24)
 shot(8, 10, "t3_castle", 0, z=(1.0, 1.08));                    cap(8, 10, "DYNAMIC LIGHTING")
-shot(10, 11, "t3_shrine", 30, z=(1.05, 1.1));                   cap(10, 12, "EVERY TORCH LIGHTS THE ROOM")
-shot(11, 12, "t3_dungeon", 30, z=(1.1, 1.05))
-shot(12, 14, "t3_lava", 60, z=(1.0, 1.07));                    cap(12, 14, "HEAT HAZE  ·  LIGHT SHAFTS")
-shot(14, 16, "t3_sun", 20, z=(1.08, 1.0));                     cap(14, 16, "SUN SHADOWS IN REAL 3D")
-shot(16, 18, "t3_tlapse", 20, z=(1.0, 1.05), speed=1.9);       cap(16, 18, "DAY  &  NIGHT")
-shot(18, 19, "t3_verla_n", 20, z=(1.05, 1.1));                  cap(18, 20, "WINDOWS GLOW AT NIGHT")
-shot(19, 20, "t3_destel_n", 20, z=(1.1, 1.05))
+h(10, 11, 657, z=(1.05, 1.1));                                 cap(10, 12, "EVERY TORCH LIGHTS THE ROOM")
+h(11, 12, 755, z=(1.1, 1.05))
+h(12, 14, 252, z=(1.0, 1.07));                                 cap(12, 14, "HEAT HAZE  ·  LIGHT SHAFTS")
+h(14, 16, 611, z=(1.08, 1.0));                                 cap(14, 16, "SUN SHADOWS IN REAL 3D")
+shot(16, 18, "t3_tlapse2", 20, z=(1.0, 1.05), speed=1.9);      cap(16, 18, "DAY  &  NIGHT")
+shot(18, 19, "t3_verla_n", 0, z=(1.05, 1.1));                   cap(18, 20, "WINDOWS GLOW AT NIGHT")
+h(19, 20, 726, z=(1.1, 1.05))
 shot(20, 22, "t3_beach", 60, z=(1.35, 1.45), cx=0.47, cy=0.36); cap(20, 22, "WATER REFLECTIONS")
-shot(22, 23, "t3_ff", 120, z=(1.08, 1.14));       cap(22, 24, "FIREFLIES  ·  SPARKS  ·  DROPS")
-shot(23, 24, "t3_drops", 60, z=(1.2, 1.25))
+shot(22, 24, "t3_drops", 40, z=(1.15, 1.25));                  cap(22, 24, "FIREFLIES  ·  SPARKS  ·  DROPS")
 # calm: comfort and story (bars 24..39)
 TL.append((B(24), B(26), "stills", dict(names=["t3_map"], title="")));  cap(24, 26, "WORLD MAP")
-shot(26, 28, "t3_friday", 40, whip=False);                     cap(26, 28, "FRIDAY HINTS", "tl")
-shot(28, 30, "t3_states", 60, z=(1.3, 1.4), cx=0.3, cy=0.62, whip=False);                     cap(28, 30, "SAVE STATES  ·  4 SLOTS", "tl")
+shot(26, 28, "t3_friday2", 40, whip=False);                    cap(26, 28, "FRIDAY HINTS", "tl")
+shot(28, 30, "t3_states2", 60, z=(1.3, 1.4), cx=0.3, cy=0.62, whip=False); cap(28, 30, "SAVE STATES  ·  4 SLOTS", "tl")
 shot(30, 31, "t3_qe", 78, z=(1.3, 1.35), cx=0.3, cy=0.55, speed=0.6, whip=False)
-shot(31, 32, "t3_qe", 236, z=(1.3, 1.38), cx=0.42, cy=0.5); cap(30, 32, "QUICK EQUIP  ·  QUICK ITEMS", "tl")
+shot(31, 32, "t3_qe", 236, z=(1.3, 1.38), cx=0.42, cy=0.5);    cap(30, 32, "QUICK EQUIP  ·  QUICK ITEMS", "tl")
 LANGS = (("en", "ENGLISH"), ("de", "DEUTSCH"), ("en_tone", "ENGLISH  ·  JAPANESE TONE"), ("fr", "FRANÇAIS"), ("es", "ESPAÑOL"), ("it", "ITALIANO"),
          ("ru", "РУССКИЙ"), ("uk", "УКРАЇНСЬКА"), ("ko", "한국어"), ("ja", "日本語"))
 TL.append((B(32), B(35), "langs", {}));                         cap(32, 35, "%d LANGUAGES" % len(LANGS), "tl")
 TL.append((B(35), B(37), "stills", dict(names=["t3_ws_texts", "t3_ws_names"], title="")));  cap(35, 37, "MOD WORKSHOP: YOUR TEXTS, NAMES, MUSIC")
-shot(37, 39, "t3_bath", 160, z=(1.15, 1.2), cx=0.3, cy=0.45, whip=False);                         cap(37, 39, "RESTORED FROM THE JAPANESE RELEASE")
-# build: quick feature hits, one or two bars each (bars 39..48)
-shot(39, 40, "t3_sprint", 10);                                 cap(39, 40, "SPRINT")
-TL.append((B(40), B(42), "wipe", dict(left="t3_hud_o", right="t3_hud_n", start=20, title="")));  cap(40, 42, "MODERN HUD", "tl")
-for k, nm in enumerate(("ICE SWORD", "THUNDER SWORD")):
+shot(37, 39, "t3_bath", 160, z=(1.15, 1.2), cx=0.3, cy=0.45, whip=False); cap(37, 39, "RESTORED FROM THE JAPANESE RELEASE")
+# build: quick feature hits (bars 39..48)
+shot(39, 40, "t3_sprint2", 10);                                cap(39, 40, "SPRINT")
+TL.append((B(40), B(42), "wipe", dict(left="t3_hud2_o", right="t3_hud2_n", start=20, title="")));  cap(40, 42, "MODERN HUD", "tl")
+for k in range(2):
     TL.append((B(42 + k), B(43 + k), "split", dict(left="t3_swords_o", right="t3_swords_n", start=225 + 330 * k, crop=(700, 788), cx=1000, cy=470, title="")))
 cap(42, 44, "SWORD EFFECTS")
 shot(44, 45, "t3_boots", 0, z=(2.3, 2.4), cx=0.52, cy=0.44, speed=2.5);  cap(44, 45, "BOOT COLORS")
 shot(45, 46, "t3_fight", 60, z=(1.3, 1.4));                    cap(45, 46, "THE SWORD LIGHTS THE DARK")
-TL.append((B(46), B(47), "ffwd", dict(name="t3_coast", start=0)));  cap(46, 47, "FAST FORWARD  2×  3×  4×")
+TL.append((B(46), B(47), "ffwd", dict(name="h_475", start=0)));  cap(46, 47, "FAST FORWARD  2×  3×  4×")
 TL.append((B(47), B(48), "wide", {}));                           cap(47, 48, "WIDESCREEN  ·  FULL HEIGHT")
 # break: four bars, the promise
-TL.append((B(48), B(52), "card", dict(lines=["EVERY ADDITION CAN BE SWITCHED OFF.", "ALL OFF  =  THE ORIGINAL CARTRIDGE."], bg="t3_shrine", start=0, size=60)))
-# climax: fast montage (bars 52..75)
-shot(52, 53, "t3_destel_r", 0, flash=0.5)
+TL.append((B(48), B(52), "card", dict(lines=["EVERY ADDITION CAN BE SWITCHED OFF.", "ALL OFF  =  THE ORIGINAL CARTRIDGE."], bg="h_565", start=0, size=60)))
+# climax: the user's own play, one room per bar (bars 52..75)
+h(52, 53, 185, flash=0.5)
 shot(53, 54, "t3_ship", 200)
-shot(54, 55, "t3_shrine", 120, z=(1.1, 1.0))
-shot(55, 56, "t3_fight", 200, z=(1.2, 1.3))
-TL.append((B(56), B(58), "tri", dict(names=["t3_verla_n", "t3_falls", "t3_coast"], starts=[60, 40, 60])))
-shot(58, 59, "t3_forest", 40)
-shot(59, 60, "t3_lava", 200, z=(1.1, 1.0))
-shot(60, 61, "t3_castle", 100)
-shot(61, 62, "t3_inn", 40)
-TL.append((B(62), B(64), "tri", dict(names=["t3_dungeon", "t3_ff", "t3_beach"], starts=[120, 200, 200])))
+h(54, 55, 772)
+h(55, 56, 629)
+TL.append((B(56), B(58), "tri", dict(names=["h_458", "h_465", "h_183"], starts=[HOFF.get("h_458", 0), HOFF.get("h_465", 0), HOFF.get("h_183", 0)])))
+h(58, 59, 98)
+h(59, 60, 83)
+h(60, 61, 239)
+h(61, 62, 761)
+TL.append((B(62), B(64), "tri", dict(names=["h_231", "h_235", "h_750"], starts=[HOFF.get("h_231", 0), HOFF.get("h_235", 0), HOFF.get("h_750", 0)])))
 cap(62, 64, "NATIVE PACE  ·  NO SPRITE LIMIT")
-shot(64, 65, "t3_destel_n", 120)
-shot(65, 66, "t3_ship", 700)
-shot(66, 67, "t3_sun", 120)
-shot(67, 68, "t3_fight", 300, z=(1.3, 1.2))
-for k in range(2):
-    TL.append((B(68 + k), B(69 + k), "split", dict(left="t3_swords_o", right="t3_swords_n", start=885 + 330 * k, crop=(700, 788), cx=1000, cy=470, title="")))
-shot(70, 71, "t3_coast", 150)
-shot(71, 72, "t3_verla_n", 150)
-shot(72, 73, "t3_tlapse", 300, speed=1.5)
-shot(73, 75, "t3_castle", 150, z=(1.0, 1.1))
-# outro: platforms, then the logo on the song's ending
-shot(75, 76, "t3_falls", 150)
-shot(76, 77, "t3_forest", 150)
-shot(77, 78, "t3_verla_n", 200, z=(1.1, 1.0))
-TL.append((B(78), B(81), "card", dict(lines=["CRT FILTERS  ·  xBR  ·  DE-DITHER  ·  CLOUD SHADOWS", "ENEMY DISSOLVE  ·  ITEM INFO  ·  BUY QUANTITY", "KEYBINDINGS  ·  DIFFICULTY  ·  NATIVE PACE", "...AND MORE"], bg="t3_falls", start=0, size=40)))
-TL.append((B(81), B(84), "card", dict(lines=["STEAM DECK  ·  LINUX  ·  WINDOWS", "BUILT FROM YOUR OWN ROM"], bg="t3_tlapse", start=300)))
-TL.append((B(84), DUR, "end", dict(bg="t3_falls", start=0)))
+h(64, 65, 711)
+h(65, 66, 459)
+h(66, 67, 777)
+h(67, 68, 784)
+h(68, 69, 525)
+h(69, 70, 32)
+h(70, 71, 40)
+h(71, 72, 776)
+h(72, 73, 647)
+h(73, 74, 241)
+h(74, 75, 50)
+h(75, 76, 712)
+h(76, 77, 481)
+h(77, 78, 737)
+# outro: '...and more', platforms, the logo on the song's ending
+TL.append((B(78), B(81), "card", dict(lines=["CRT FILTERS  ·  xBR  ·  DE-DITHER  ·  CLOUD SHADOWS", "ENEMY DISSOLVE  ·  ITEM INFO  ·  BUY QUANTITY", "KEYBINDINGS  ·  DIFFICULTY  ·  NATIVE PACE", "...AND MORE"], bg="h_560", start=0, size=40)))
+TL.append((B(81), B(84), "card", dict(lines=["STEAM DECK  ·  LINUX  ·  WINDOWS", "BUILT FROM YOUR OWN ROM"], bg="h_571", start=0)))
+TL.append((B(84), DUR, "end", dict(bg="h_566", start=0)))
 
 
 # ---------------------------------------------------------------- renderers
@@ -318,10 +334,41 @@ def render(t):
     return img
 
 
+def parallel(ta, tb, name, jobs):
+    """--jobs N: N renderer processes on equal parts (video only), joined without re-encoding, then the song muxed in once"""
+    n = int(round((tb - ta) * FPS)); cuts = [ta + (n * k // jobs) / FPS for k in range(jobs + 1)]
+    base = [a for a in sys.argv[1:] if a == "--preview"]
+    procs = [subprocess.Popen([sys.executable, os.path.abspath(__file__)] + base + ["--from", "%.6f" % cuts[k], "--to", "%.6f" % cuts[k + 1], "--out", "%s_part%d" % (name, k), "--noaudio"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for k in range(jobs)]
+    for p in procs:
+        p.wait()
+    lst = os.path.join(OUT, name + "_parts.txt")
+    with open(lst, "w") as f:
+        for k in range(jobs):
+            f.write("file '%s'\n" % os.path.join(OUT, "%s_part%d.mp4" % (name, k)))
+    o = os.path.join(OUT, name + ".mp4")
+    fade = "afade=t=out:st=%.2f:d=1.0" % max(0, tb - ta - 1.0) if tb < DUR - 0.5 else "anull"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-ss", str(ta), "-t", str(tb - ta), "-i", SONG, "-af", fade,
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", o], check=True)
+    for k in range(jobs):
+        os.remove(os.path.join(OUT, "%s_part%d.mp4" % (name, k)))
+    os.remove(lst)
+    print("[render] ->", o)
+
+
 def main():
     ta = float(arg("--from", 0)); tb = float(arg("--to", DUR))
     name = arg("--out", "preview" if PREVIEW else "trailer3")
+    if "--jobs" in sys.argv:
+        return parallel(ta, tb, name, int(arg("--jobs", 3)))
     o = os.path.join(OUT, name + ".mp4")
+    if "--noaudio" in sys.argv:
+        enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                                "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", o], stdin=subprocess.PIPE)
+        for k in range(int(round((tb - ta) * FPS))):
+            enc.stdin.write(render(ta + k / FPS).tobytes())
+        enc.stdin.close(); enc.wait()
+        return
     fade = "afade=t=out:st=%.2f:d=1.0" % max(0, tb - ta - 1.0) if tb < DUR - 0.5 else "anull"
     enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                             "-ss", str(ta), "-t", str(tb - ta), "-i", SONG, "-af", fade,

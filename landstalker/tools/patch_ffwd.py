@@ -63,7 +63,14 @@ void platform_set_ffwd(int hold) {   /* called every input poll with the bound k
 }
 extern int lk_seam_synth(void), lk_seam_due(void);
 extern int lk_seam_gap(void);   /* S3.5 (patch_own.py): the picture is frozen while the game fades and loads for a seamless door transition: run it fast */
-static int lk_ff_n(void) { static int always = -1; if (lk_seam_gap()) return 16; if (always < 0) always = getenv("LANDSTALKER_FFWD_HOLD") != NULL; return ((lk_ff_pad || lk_ff_kb || always) && lk_ffwd_get() > 0) ? lk_ff_opt + 1 : 1; }   /* emulated frames per displayed frame */
+static int lk_ff_ranges(void) {   /* test aid LANDSTALKER_FFWD_RANGES=a-b,c-d: 4 x fast forward while the frame number is inside a range (trailer footage: fast to the wanted part of a replay, normal speed there) */
+    static const char *e; static int init; long a, b, f; const char *q; extern long platform_frame_number(void);
+    if (!init) { init = 1; e = getenv("LANDSTALKER_FFWD_RANGES"); }
+    if (!e) return 0; f = platform_frame_number();
+    for (q = e; q && *q; q = strchr(q, ',') ? strchr(q, ',') + 1 : NULL) if (sscanf(q, "%ld-%ld", &a, &b) == 2 && f >= a && f <= b) return 1;
+    return 0;
+}
+static int lk_ff_n(void) { static int always = -1; if (lk_seam_gap()) return 16; if (lk_ff_ranges()) return 4; if (always < 0) always = getenv("LANDSTALKER_FFWD_HOLD") != NULL; return ((lk_ff_pad || lk_ff_kb || always) && lk_ffwd_get() > 0) ? lk_ff_opt + 1 : 1; }   /* emulated frames per displayed frame */
 '''
     s = s.replace(a, module + a, 1)
     # skip drawing

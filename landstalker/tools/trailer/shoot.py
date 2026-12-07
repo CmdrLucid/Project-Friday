@@ -18,7 +18,7 @@ GAME = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ROM = "/home/deck/Documents/NonSteamGames/landstalker/landstalker.md"
 REC = os.path.join(HOME, "Project-Friday-Test", "aufnahmen")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scenes import SCENES, BASES  # noqa
+from scenes import SCENES, BASES, HARVEST, HLEN  # noqa
 
 KEYS = {"U": 1, "D": 2, "L": 4, "R": 8, "B": 0x10, "C": 0x20, "A": 0x40, "S": 0x80, "M": 0x800}   # M = Mode (Select on the pad: Friday Hints)
 
@@ -241,6 +241,43 @@ def survey(rooms, daytime, tag):
     print(os.path.join(OUT, "survey", tag + ".png"))
 
 
+def encode(files, o, vf):
+    lst = o + ".list.txt"
+    with open(lst, "w") as f:
+        for p in files:
+            f.write(f"file '{p}'\nduration {1/60:.6f}\n")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-vf", vf + ",fps=60",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "10", "-pix_fmt", "yuv444p", o], check=True)
+    os.remove(lst)
+
+
+def harvest(rec):
+    """ONE replay of a user recording for all its HARVEST parts (scenes.py): 4 x fast forward between the parts (LANDSTALKER_FFWD_RANGES),
+    every frame of each part as a picture, then one clip h_<room>.mp4 per part; the replay sync is checked against the recording's checkpoints"""
+    parts = sorted(HARVEST[rec], key=lambda p: p[1])
+    names = ["h_%d" % r for r, _ in parts]
+    frames = [f for _, f0 in parts for f in range(f0, f0 + HLEN)]
+    ff, prev = [], 0
+    for _, f0 in parts:
+        if f0 - 90 > prev + 30:
+            ff.append("%d-%d" % (prev + 30, f0 - 90))   # normal speed from 90 frames before a part (the light settles), fast again 30 frames after
+        prev = f0 + HLEN
+    SCENES["_h"] = dict(SCENES[names[0]], keep=(frames[0], frames[-1]), env={"LANDSTALKER_FFWD_RANGES": ",".join(ff), "LANDSTALKER_SNDCLOCK": "0"})   # SNDCLOCK 0: the sound chips run every frame also while fast: else the replay desyncs (the game reads the sound side)
+    d = os.path.join(OUT, "work", "h_" + rec)
+    print(f"[harvest {rec}] parts {names}, fast forward {ff}", flush=True)
+    run("_h", frames, d)
+    os.makedirs(os.path.join(OUT, "clips"), exist_ok=True)
+    for (room, f0), nm in zip(parts, names):
+        fs = [os.path.join(d, "present_%06d_gpu.png" % f) for f in range(f0, f0 + HLEN)]
+        fs = [p for p in fs if os.path.exists(p)]
+        if len(fs) < HLEN * 0.9:
+            print(f"[{nm}] only {len(fs)} pictures: skipped", flush=True); continue
+        encode(fs, os.path.join(OUT, "clips", nm + ".mp4"), SCENES[nm].get("vf", "scale=1920:1080"))
+        for p in fs:
+            os.remove(p)
+        print(f"[{nm}] -> clip ({len(fs)} pictures)", flush=True)
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(__doc__); sys.exit(1)
@@ -249,6 +286,9 @@ if __name__ == "__main__":
             print(k, v.get("warp", ""), v["keep"], v.get("note", ""))
     elif sys.argv[1] == "survey":
         survey(*sys.argv[2:5])
+    elif sys.argv[1] == "harvest":
+        for r in (sys.argv[2:] or list(HARVEST)):
+            harvest(r)
     elif sys.argv[1] == "probe":
         probe(sys.argv[2], sys.argv[3])
     else:

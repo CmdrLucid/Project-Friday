@@ -120,3 +120,57 @@ SCENES["t3_states"]["win"] = True
 for _n in ("t3_ws_texts", "t3_ws_names", "t3_ws_music"):
     SCENES[_n]["env"]["LANDSTALKER_WSSHOT_LANG"] = "en_tone"   # the workshop lists translations only (English = the ROM): the English (JP tone) page reads in English
 SCENES["t3_bath"] = dict(_RP, rec="20261121_2208", keep=(8900, 9700))   # rec_20261120_0537 desyncs at frame 960 on the current build; 2208: room 101 at 9000..9720
+
+# trailer 3, second cut (2026-12-06, user: 'too many repeats, too often Nigel walks into a wall or a person, use more recordings'): real play from the user's
+# recordings, one stretch per room where Nigel moves at every checkpoint (harvest.py). HARVEST[rec] = [(room, first frame), ..]; each part = 360 frames.
+# shoot.py harvest REC [REC..]: ONE replay per recording (LANDSTALKER_FFWD_RANGES = 4x between the parts), clips h_<room>.mp4
+HLEN = 360
+HARVEST = {   # from harvest.py --since 20261118 (the middle of each stretch; rec_20261117_1737 desyncs on the current build)
+    "20261119_1209": [(5, 4560)],
+    "20261119_2212": [(183, 2700), (185, 6960), (192, 9780), (195, 10740), (216, 12060), (220, 14100), (204, 33720)],
+    "20261120_0918": [(592, 12540)],
+    "20261121_2208": [(98, 8220), (83, 12180), (32, 36300)],
+    "20261122_2223": [(657, 8880), (647, 17040)],
+    "20261126_1957": [(737, 1440)],
+    "20261128_1023": [(459, 6300), (458, 8220)],
+    "20261128_2013": [(712, 2340), (468, 4320), (469, 5220), (481, 13500)],
+    "20261128_2211": [(629, 7620)],
+    "20261128_2215": [(611, 5640)],
+    "20261129_0604": [(464, 5880), (465, 10440), (475, 14760), (755, 21060), (750, 27720), (759, 33000)],
+    "20261129_0802": [(761, 7980), (776, 11280), (772, 14520), (777, 23760), (784, 30540)],
+    "20261129_1043": [(82, 7440), (40, 8520), (50, 16440)],
+    "20261202_0521": [(571, 9900), (566, 13860), (563, 17640), (560, 30540), (565, 33780)],
+    "20261203_1853": [(564, 1980), (562, 4740), (568, 29640), (583, 36540)],
+    "20261204_0722": [(425, 1440), (452, 5400), (445, 9900)],
+    "20261205_2041": [(711, 9660)],
+    "20261206_0637": [(252, 22440), (231, 36420), (235, 39960), (239, 43560), (241, 48240)],
+    "20261206_1803": [(482, 1380), (726, 6720)],
+    "20261206_1856": [(483, 2040), (490, 9480), (525, 12000)],
+}
+for _rec, _parts in HARVEST.items():
+    for _room, _f in _parts:
+        SCENES["h_%d" % _room] = dict(_RP, rec=_rec, keep=(_f, _f + HLEN - 1))
+SCENES["_sync2208"] = dict(_RP, rec="20261121_2208", keep=(14500, 14500))   # sync test without fast forward
+SCENES["_sync2208f"] = dict(SCENES["_sync2208"], env={"LANDSTALKER_FFWD_RANGES": "30-14400", "LANDSTALKER_SNDCLOCK": "0"})
+# second cut: every room only once; the feature scenes leave Massan 632 (it was in 6 shots); the opening path turns BEFORE the walls (check.chk of the first shoot)
+_OPEN2 = [(150, "D"), (330, "L"), (380, "U"), (495, "R"), (640, "")]
+SCENES["t3_open_o"].update(input=_OPEN2)
+SCENES["t3_open_n"].update(input=_OPEN2)
+SCENES["t3_tlapse2"] = dict(SCENES["tlapse"], warp="424")
+SCENES["t3_hud2_o"] = {"warp": "457", "keep": (120, 420), "input": [(150, "D"), (270, "")], "opts": {"hud": "0"}, "env": _day(11)}
+SCENES["t3_hud2_n"] = dict(SCENES["t3_hud2_o"], opts={"hud": "1"})
+SCENES["t3_sprint2"] = {"warp": "437", "keep": (120, 320), "input": [(150, "D"), (280, "")], "env": dict(_day(11), LANDSTALKER_SPRINTHOLD="r+150-r+280")}
+SCENES["t3_friday2"] = dict(SCENES["friday"], warp="454", keep=(120, 420))
+SCENES["t3_states2"] = dict(SCENES["t3_states"], warp="655;207;610;456")
+_OPEN3 = [(150, "D"), (330, ""), (345, "U"), (500, "")]   # down and back on the same free path, then stand (the R leg left the room into 635)
+SCENES["t3_open_o"].update(input=_OPEN3)
+SCENES["t3_open_n"].update(input=_OPEN3)
+SCENES["t3_hud2_o"].update(input=[(150, "D"), (240, "")])
+SCENES["t3_hud2_n"].update(input=[(150, "D"), (240, "")])
+for _n, _w, _d in (("a", "437", "R"), ("b", "437", "DL"), ("c", "458", "D"), ("d", "458", "R")):
+    SCENES["t3_sprint_" + _n] = {"warp": _w, "keep": (120, 320), "input": [(150, _d), (280, "")], "env": dict(_day(11), LANDSTALKER_SPRINTHOLD="r+150-r+280")}
+SCENES["t3_sprint2"] = dict(SCENES["t3_sprint_b"], input=[(150, "DL"), (230, "")], env=dict(_day(11), LANDSTALKER_SPRINTHOLD="r+150-r+230"))   # 437 down the path, stops at its end
+SCENES["t3_hud2_o"].update(input=[(150, "D"), (205, "")])   # D past 205 reaches the exit to 637
+SCENES["t3_hud2_n"].update(input=[(150, "D"), (205, "")])
+SCENES["t3_open_o"].update(input=[(150, "D"), (330, ""), (345, "U"), (398, "")])   # the village woman blocks the way back at ~406
+SCENES["t3_open_n"].update(input=[(150, "D"), (330, ""), (345, "U"), (398, "")])
