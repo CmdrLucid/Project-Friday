@@ -70,9 +70,21 @@ except OSError:
     pass
 
 
+NOFF = {}   # 2026-12-07 (user: 'Nigel only walking up and down is odd'): the 3 s window with the most NET progress (netscore.txt), preferred over HOFF
+try:
+    for _l in open(os.path.join(OUT, "netscore.txt")):
+        NOFF[_l.split()[0]] = int(_l.split()[2])
+except OSError:
+    pass
+
+
+def off(nm):
+    return NOFF.get(nm, HOFF.get(nm, 0))
+
+
 def h(k0, k1, room, extra=0, **kw):
     nm = "h_%d" % room
-    shot(k0, k1, nm, HOFF.get(nm, 0) + extra, **kw)
+    shot(k0, k1, nm, off(nm) + extra, **kw)
 
 
 TL.append((0.0, B(8), "intro", {}))                                     # original 4:3 -> 2.0 16:9 reveal -> title over the 2.0 picture
@@ -80,13 +92,13 @@ TL.append((0.0, B(8), "intro", {}))                                     # origin
 # part of the features moved into the loud part, the pure montage is 13 bars
 # A: light (bars 8..25)
 shot(8, 10, "t3_castle", 0, z=(1.0, 1.08));                    cap(8, 10, "DYNAMIC LIGHTING")
-h(10, 12, 657, z=(1.05, 1.12));                                cap(10, 12, "EVERY TORCH LIGHTS THE ROOM")
-h(12, 14, 252, z=(1.0, 1.07));                                 cap(12, 14, "HEAT HAZE  ·  LIGHT SHAFTS")
+h(10, 12, 755, z=(1.05, 1.12));                                cap(10, 12, "EVERY TORCH LIGHTS THE ROOM")
+shot(12, 14, "t3_lava", 110, z=(1.0, 1.08));                   cap(12, 14, "LIGHT SHAFTS  ·  HEAT HAZE")
 h(14, 16, 611, z=(1.08, 1.0));                                 cap(14, 16, "SUN SHADOWS IN REAL 3D")
 shot(16, 19, "t3_tlapse3", 0, z=(1.0, 1.06), speed=1.9);       cap(16, 19, "DAY  &  NIGHT")
 shot(19, 21, "t3_verla_n", 0, z=(1.05, 1.12));                  cap(19, 21, "WINDOWS GLOW AT NIGHT")
 shot(21, 23, "t3_beach", 60, z=(1.35, 1.45), cx=0.47, cy=0.36); cap(21, 23, "WATER REFLECTIONS")
-shot(23, 25, "t3_drops", 40, z=(1.15, 1.25));                  cap(23, 25, "FIREFLIES  ·  SPARKS  ·  DROPS")
+shot(23, 25, "t3_swr_a", 30, z=(1.25, 1.35), cx=0.48, cy=0.38); cap(23, 25, "THE SWORD LIGHTS THE NIGHT")
 # calm: comfort and story (bars 25..43)
 TL.append((B(25), B(27), "stills", dict(names=["t3_map"], title="")));  cap(25, 27, "WORLD MAP")
 shot(27, 30, "t3_friday2", 30, whip=False);                    cap(27, 30, "FRIDAY HINTS", "tl")
@@ -103,26 +115,27 @@ shot(43, 45, "t3_sprint2", 20, z=(1.0, 1.06));                 cap(43, 45, "SPRI
 TL.append((B(45), B(48), "wipe", dict(left="t3_hud2_o", right="t3_hud2_n", start=20, title="")));  cap(45, 48, "MODERN HUD", "tl")
 # break: four bars, the promise
 TL.append((B(48), B(52), "card", dict(lines=["EVERY ADDITION CAN BE SWITCHED OFF.", "ALL OFF  =  THE ORIGINAL CARTRIDGE."], bg="h_565", start=0, size=60)))
-# loud part: the action features first (bars 52..63), then the montage of the user's own play (bars 63..76), one room per bar
-TL.append((B(52), B(54), "split", dict(left="t3_swords_o", right="t3_swords_n", start=200, crop=(700, 788), cx=1000, cy=470, title="")));  cap(52, 54, "SWORD EFFECTS")
-shot(54, 56, "t3_boots", 0, z=(2.3, 2.4), cx=0.52, cy=0.44, speed=1.6);  cap(54, 56, "BOOT COLORS")
-shot(56, 58, "t3_fight", 60, z=(1.3, 1.4));                    cap(56, 58, "THE SWORD LIGHTS THE DARK")
-TL.append((B(58), B(59.5), "ffwd", dict(name="h_475", start=0)));  cap(58, 59.5, "FAST FORWARD  2×  3×  4×")
-TL.append((B(59.5), B(61), "wide", {}));                         cap(59.5, 61, "WIDESCREEN  ·  FULL HEIGHT")
-TL.append((B(61), B(63), "tri", dict(names=["h_231", "h_235", "h_750"], starts=[HOFF.get("h_231", 0), HOFF.get("h_235", 0), HOFF.get("h_750", 0)])))
-cap(61, 63, "NATIVE PACE  ·  NO SPRITE LIMIT")
-h(63, 64, 185, flash=0.5)
-shot(64, 65, "t3_ship", 200)
-h(65, 66, 629)
-h(66, 67, 635)
-TL.append((B(67), B(69), "tri", dict(names=["h_458", "h_465", "h_183"], starts=[HOFF.get("h_458", 0), HOFF.get("h_465", 0), HOFF.get("h_183", 0)])))
-h(69, 70, 721)
-h(70, 71, 430)
-h(71, 72, 451)
-h(72, 73, 711)
-h(73, 74, 784)
-h(74, 75, 98)
-h(75, 76, 761)
+# loud part: the action features first (bars 52..62), then the montage of the user's own play (bars 62..76), one room per bar, windows with real progress
+TL.append((B(52), B(53.5), "split", dict(left="t3_swords_o", right="t3_swords_n", start=200, crop=(700, 788), cx=1000, cy=470, title="")))
+TL.append((B(53.5), B(55), "split", dict(left="t3_swords_o", right="t3_swords_n", start=530, crop=(700, 788), cx=1000, cy=470, title="")));  cap(52, 55, "SWORD EFFECTS")
+shot(55, 57, "t3_boots", 0, z=(2.3, 2.4), cx=0.52, cy=0.44, speed=1.6);  cap(55, 57, "BOOT COLORS")
+TL.append((B(57), B(58.5), "ffwd", dict(name="h_475", start=0)));  cap(57, 58.5, "FAST FORWARD  2×  3×  4×")
+TL.append((B(58.5), B(60), "wide", {}));                         cap(58.5, 60, "WIDESCREEN  ·  FULL HEIGHT")
+TL.append((B(60), B(62), "tri", dict(names=["h_83", "h_777", "h_750"], starts=[off("h_83"), off("h_777"), off("h_750")])))
+cap(60, 62, "NATIVE PACE  ·  NO SPRITE LIMIT")
+h(62, 63, 185, flash=0.5)
+shot(63, 64, "t3_ship", 200)
+h(64, 65, 629)
+h(65, 66, 638)
+TL.append((B(66), B(68), "tri", dict(names=["h_465", "h_183", "h_443"], starts=[off("h_465"), off("h_183"), off("h_443")])))
+h(68, 69, 721)
+h(69, 70, 430)
+h(70, 71, 451)
+h(71, 72, 711)
+h(72, 73, 488)
+h(73, 74, 98)
+h(74, 75, 761)
+h(75, 76, 32)
 # outro: '...and more', platforms, the logo on the song's ending
 TL.append((B(76), B(80), "card", dict(lines=["CRT FILTERS  ·  xBR  ·  DE-DITHER  ·  CLOUD SHADOWS", "ENEMY DISSOLVE  ·  ITEM INFO  ·  BUY QUANTITY", "KEYBINDINGS  ·  DIFFICULTY  ·  NATIVE PACE", "...AND MORE"], bg="h_560", start=0, size=40)))
 TL.append((B(80), B(84), "card", dict(lines=["STEAM DECK  ·  LINUX  ·  WINDOWS", "BUILT FROM YOUR OWN ROM"], bg="h_571", start=0)))

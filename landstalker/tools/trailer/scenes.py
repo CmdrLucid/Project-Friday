@@ -195,3 +195,7 @@ for _rec, _parts in HARVEST2.items():
 SCENES["t3_tl_a"] = dict(SCENES["tlapse"], warp="424:28,37")   # 424's centre cell is the big tree's top (user: Nigel stands on the tree)
 SCENES["t3_tl_b"] = dict(SCENES["tlapse"], warp="424:21,39")
 SCENES["t3_tlapse3"] = dict(SCENES["t3_tl_b"])   # time lapse: Nigel on the grass beside the big tree of 424
+# sword light at night at a rock wall (user 2026-12-07: the shrine fight did not show the glow); probes
+_SW = [(f, c) for k in range(10) for f, c in ((160 + 40 * k, "C"), (164 + 40 * k, ""))]
+for _n, _w in (("a", "465"), ("b", "437"), ("c", "489"), ("d", "447")):
+    SCENES["t3_swr_" + _n] = {"warp": _w, "keep": (120, 560), "input": list(_SW), "env": _day(23)}
