@@ -192,3 +192,6 @@ HARVEST2 = {   # second round (2026-12-07): brighter outdoor rooms for the clima
 for _rec, _parts in HARVEST2.items():
     for _room, _f in _parts:
         SCENES["h_%d" % _room] = dict(_RP, rec=_rec, keep=(_f, _f + HLEN - 1))
+SCENES["t3_tl_a"] = dict(SCENES["tlapse"], warp="424:28,37")   # 424's centre cell is the big tree's top (user: Nigel stands on the tree)
+SCENES["t3_tl_b"] = dict(SCENES["tlapse"], warp="424:21,39")
+SCENES["t3_tlapse3"] = dict(SCENES["t3_tl_b"])   # time lapse: Nigel on the grass beside the big tree of 424
