@@ -39,3 +39,7 @@ Second cut (2026-12-07, user: 'too many repeats, Nigel walks into walls / people
 clips `h_<room>.mp4`; `hcheck.py` = room right? + frames of pushing (direction held, no movement) + the best 3 s window per part -> v3/hcheck.txt, render3.py starts
 each h_ clip there (HOFF). Recordings before 2026-11-21 desync on the current build (11-19 / 11-20); rec_20261204_0722 hangs at frame ~296 in the hidden window.
 `render3.py --jobs N` renders N parts in parallel and joins them without re-encoding.
+Cuts F / G (2026-12-07, user accepted G): `wipe` takes `rev=True` (original first, the divider uncovers 2.0) and `hold`; `ws` = the Mod Workshop demo (stills `t3_ws_music`
+with the Folder line painted over in the cut, `t3_ws_type0..3` = typing 'Hero' with LANDSTALKER_WSSHOT_EDIT=1, nothing saved); `lang_list` = all languages, CJK font only for Hangul / kanji;
+triple splits centre each clip in its panel. `shoot.py survey ROOMS HOUR TAG` with TAG ending `_off` = light off; `SURVEY_BASE=late|now` (the 'now' base has Lighting off).
+

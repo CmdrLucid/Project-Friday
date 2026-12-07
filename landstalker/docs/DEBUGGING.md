@@ -2497,3 +2497,9 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - Room 424's centre cell (proxysurvey.start_cell) is the top of the big tree: warps there put Nigel on the tree (user); 424:21,39 = grass. Warping into the ship 495 starts its cutscene and blocks later warps.
 - Mod Workshop Music page prints the mods folder path (= the home folder): never in public footage.
 
+## Session 2026-12-07 evening: trailer 3 E -> G (HANDOFF 0a639, NEXT -380)
+- Day sun shadows (az 90 / el 55, fixed, not by time of day): survey of 16 outdoor rooms at 12:00 light on / off (shoot.py survey ... sh_on / sh_off) and the castle court 32 walk (t3_shw_n / _o): differences too small for a trailer. Night: the sword glow lights only while swinging (437 / 447 walks at 23:00 without swings = no glow). Torch rooms show it clearly: dungeon 655 (lit ledge top, its front face and the floor below in shadow), inn 622 (fireplace, table shadow).
+- Base recordings carry option files: BASES['now'] (rec_20261117_0811) = Lighting OFF (scenes on it without opts are unlit); survey 'off' with env LANDSTALKER_LIGHTING=0 on BASES['late'] stuck at the title (twice), with scene opts lighting=0 it works.
+- Fonts in render3.py: NotoSans-Regular has no Hangul / kanji (empty boxes in trailer E), NotoSansCJK-Regular.ttc has no Ukrainian Ї: per-word font choice.
+- Mod Workshop stills: LANDSTALKER_WSSHOT_TAB=2 + WSSHOT_SEL=0 + WSSHOT_TYPE=text + WSSHOT_EDIT=1 = the Names page while typing, nothing saved (Mods/switches.json md5 7d26272d... unchanged before / after). The Music page's Folder line sits at 1150..1885 x 808..945 in the 1920 x 1080 still.
+
