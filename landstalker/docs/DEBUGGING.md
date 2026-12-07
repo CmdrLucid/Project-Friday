@@ -2488,3 +2488,12 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - Destel 726 (rec_20261206_1803): the big left wall is drawn over void x 12..20 = no light surface -> remake/recipes/proxy_rock_726.py (rockwall.py, face x = 21, outline U 560..1030 straight, max dev 5.4 px; f4de49c). The dark vertical stripe right of house F = the house op owns cells 44..49 but its model ended at x 785, the rest of cell 49 was flattened to the ground (a slot in the cliff) -> proxy_houses_726.py adds the cliff column 785..800 with its front on y = 400.
 - Jump marks (rec_20261206_1856: several jumps on the spot = the user's mark, found as >= 3 jump-button presses within 150 frames with no direction): 483 / 508 ledge bushes foot 16 -> 112 (new FIX_Z in plants.py); 525 bush 552,888 + pine 543,831 and 490 bush 392,488 removed (NOT_PLANTS). Method: night pictures with LANDSTALKER_LT_PLANTS=0 tell whether plants cause it, then LANDSTALKER_LT_PLANTSKIP=x0,y0,x1,y1 bisection down to one plant.
 - 488 (chest ledge 47,48 at 64 and the jump ledge 46,51 at 80) = SECRET invisible ledges on the drawn cliff face; user: leave as is. 525 hard glow edge at x = 50 on the riser plane y = 45 (49,44 darker than 50,44): not plants (PLANTSKIP), not Nigel's shadow (LT_NOFIGSH), drawing matches the height map; OPEN (sword shadow map?).
+
+## Session 2026-12-06 / 07: trailer 3 for 2.0 (HANDOFF 0a638, NEXT -379)
+- Footage: hidden full-HD window, LANDSTALKER_PRESENT_SHOT per frame; overlays (Save State picker, Quick Equip strip) are only in the WINDOW picture -> LANDSTALKER_WINSHOT=a-b (range support added to patch_display.py). No 'LIGHT OFF' in any shot.
+- Replays of user recordings: before 2026-11-21 they desync on the current build (11-19 at 480 / 1440, 11-20 at 960 / 2640); rec_20261204_0722 hangs at frame ~296 in the hidden window (twice); 11-21 and later exact.
+- LANDSTALKER_FFWD_RANGES (4 x between parts, patch_ffwd.py): with the default sound clock the replay desyncs (rec_20261121_2208 at 14400; exact without fast forward); with LANDSTALKER_SNDCLOCK=0 exact and ~2.3 x faster (36k frames in ~110 s).
+- Recording checkpoints (rec_*.chk, GENRECOMP_CHECKLOG): columns frame room X Y ..., X / Y are HEX 'cell.sub' ('14.EE').
+- Room 424's centre cell (proxysurvey.start_cell) is the top of the big tree: warps there put Nigel on the tree (user); 424:21,39 = grass. Warping into the ship 495 starts its cutscene and blocks later warps.
+- Mod Workshop Music page prints the mods folder path (= the home folder): never in public footage.
+

@@ -318,3 +318,4 @@
 - L2473: Session 2026-12-06: phantom bushes 476 (twins of 456) + bush field feet 473 (HANDOFF 0a636, NEXT -375)
 - L2479: Session 2026-12-06: automatic light fault finders (HANDOFF 0a637, NEXT -376)
 - L2486: Session 2026-12-06 evening / night: 473 sword glow, Destel 726, jump marks 483 / 488 / 490 / 525 (HANDOFF -377 / -378)
+- L2492: Session 2026-12-06 / 07: trailer 3 for 2.0 (HANDOFF 0a638, NEXT -379)
