@@ -199,3 +199,20 @@ SCENES["t3_tlapse3"] = dict(SCENES["t3_tl_b"])   # time lapse: Nigel on the gras
 _SW = [(f, c) for k in range(10) for f, c in ((160 + 40 * k, "C"), (164 + 40 * k, ""))]
 for _n, _w in (("a", "465"), ("b", "437"), ("c", "489"), ("d", "447")):
     SCENES["t3_swr_" + _n] = {"warp": _w, "keep": (120, 560), "input": list(_SW), "env": _day(23)}
+# trailer 3 F (2026-12-07, user: 'SUN SHADOWS IN REAL 3D shows hardly any shadow' = Massan 611 at noon): low sun, long shadows; probes
+for _n, _w, _h in (("a", "592:22,38", 17.6), ("b", "632:30,40", 7.6), ("c", "424:21,39", 17.6), ("d", "610", 8.0)):
+    SCENES["t3_sh_" + _n] = {"warp": _w, "keep": (120, 400), "input": [(150, "R"), (260, "")], "env": _day(_h)}
+for _n in ("a", "b", "c", "d"):
+    SCENES["t3_sh_%s_o" % _n] = dict(SCENES["t3_sh_" + _n], opts={"lighting": "0"})
+# trailer 3 F: Mod Workshop demo = renaming Nigel on the Names page while typing (LANDSTALKER_WSSHOT_EDIT=1: nothing is saved, the real Mods folder stays untouched)
+for _k, _t in enumerate(("H", "He", "Her", "Hero")):
+    SCENES["t3_ws_type%d" % _k] = dict(SCENES["t3_ws_names"], env=dict(SCENES["t3_ws_names"]["env"], LANDSTALKER_WSSHOT_SEL="0", LANDSTALKER_WSSHOT_TYPE=_t, LANDSTALKER_WSSHOT_EDIT="1"))
+# trailer 3 F (user: option 1): SUN SHADOWS as a light off / on wipe in the Mercator castle court 32 (the tall tower)
+SCENES["t3_shw_n"] = {"warp": "32", "keep": (120, 420), "input": [(150, "DL"), (230, "")], "env": _day(12)}
+SCENES["t3_shw_o"] = dict(SCENES["t3_shw_n"], opts={"lighting": "0"})
+SCENES["t3_shw_n"].update(base="late", input=[(150, "D"), (260, "")])   # the "now" base has Lighting off in its option files
+SCENES["t3_shw_o"] = dict(SCENES["t3_shw_n"], opts={"lighting": "0"})
+for _n, _w in (("p1", "32:38,42"), ("p2", "32:35,45"), ("p3", "32:40,40")):
+    SCENES["t3_shw_" + _n] = dict(SCENES["t3_shw_n"], warp=_w, input=[(150, "U"), (260, "")])
+SCENES["t3_shw_n"] = dict(SCENES["t3_shw_p2"])   # 32:35,45 walking -X to the tower (35,33 at rel 246): no wall pushing, tree / crate / tower shadows on the cobbles
+SCENES["t3_shw_o"] = dict(SCENES["t3_shw_n"], opts={"lighting": "0"})

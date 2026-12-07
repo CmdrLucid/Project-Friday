@@ -94,7 +94,8 @@ TL.append((0.0, B(8), "intro", {}))                                     # origin
 shot(8, 10, "t3_castle", 0, z=(1.0, 1.08));                    cap(8, 10, "DYNAMIC LIGHTING")
 h(10, 12, 755, z=(1.05, 1.12));                                cap(10, 12, "EVERY TORCH LIGHTS THE ROOM")
 shot(12, 14, "t3_lava", 110, z=(1.0, 1.08));                   cap(12, 14, "LIGHT SHAFTS  ·  HEAT HAZE")
-h(14, 16, 611, z=(1.08, 1.0));                                 cap(14, 16, "SUN SHADOWS IN REAL 3D")
+# F (user: 'hardly any shadow in that scene' = Ryuma 611 at noon; the sun is fixed, az 90 / el 55): light off -> on wipe in the castle court 32
+h(14, 16, 611, z=(1.08, 1.0));                                 cap(14, 16, "SUN SHADOWS IN REAL 3D")   # OPEN: the court 32 off / on wipe (t3_shw_*, wipe rev=True) showed almost no difference either
 shot(16, 19, "t3_tlapse3", 0, z=(1.0, 1.06), speed=1.9);       cap(16, 19, "DAY  &  NIGHT")
 shot(19, 21, "t3_verla_n", 0, z=(1.05, 1.12));                  cap(19, 21, "WINDOWS GLOW AT NIGHT")
 shot(21, 23, "t3_beach", 60, z=(1.35, 1.45), cx=0.47, cy=0.36); cap(21, 23, "WATER REFLECTIONS")
@@ -107,8 +108,9 @@ shot(33, 34, "t3_qe", 78, z=(1.3, 1.35), cx=0.3, cy=0.55, speed=0.6, whip=False)
 shot(34, 35, "t3_qe", 236, z=(1.3, 1.38), cx=0.42, cy=0.5, whip=False);  cap(33, 35, "QUICK EQUIP  ·  QUICK ITEMS", "tl")
 LANGS = (("en", "ENGLISH"), ("de", "DEUTSCH"), ("en_tone", "ENGLISH  ·  JAPANESE TONE"), ("fr", "FRANÇAIS"), ("es", "ESPAÑOL"), ("it", "ITALIANO"),
          ("ru", "РУССКИЙ"), ("uk", "УКРАЇНСЬКА"), ("ko", "한국어"), ("ja", "日本語"))
-TL.append((B(35), B(39), "langs", {}));                         cap(35, 39, "%d LANGUAGES" % len(LANGS), "tl")
-TL.append((B(39), B(41), "stills", dict(names=["t3_ws_texts", "t3_ws_names"], title="")));  cap(39, 41, "MOD WORKSHOP: YOUR TEXTS, NAMES, MUSIC")
+# F (2026-12-07, user): the languages listed (Japanese needs the Japanese ROM), the Mod Workshop shown at work (3 bars instead of 2, languages 3 instead of 4)
+TL.append((B(35), B(38), "langs", {}));                         cap(35, 38, "%d LANGUAGES" % len(LANGS), "tl")
+TL.append((B(38), B(41), "ws", {}));                            cap(38, 39, "MOD WORKSHOP: YOUR OWN MUSIC");  cap(39, 41, "MOD WORKSHOP: YOUR OWN TEXTS AND NAMES")
 shot(41, 43, "t3_bath", 160, z=(1.15, 1.2), cx=0.3, cy=0.45, whip=False); cap(41, 43, "RESTORED FROM THE JAPANESE RELEASE")
 # build (bars 43..48)
 shot(43, 45, "t3_sprint2", 20, z=(1.0, 1.06));                 cap(43, 45, "SPRINT")
@@ -223,10 +225,11 @@ def render_tri(t, t0, t1, a):
         im = zoom(im, 1.25, 0.5, 0.5)
         sl = int(70 * S)
         x0, x1 = k * pw, (k + 1) * pw
+        dx = (x0 + x1) / 2 - W / 2   # F (user: 'left and right only meaningless parts of the picture'): the clip's centre (Nigel) in the middle of its panel
         m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m)
         d.polygon([(x0 + sl, 0), (x1 + sl, 0), (x1 - sl, H), (x0 - sl, H)], fill=255)
         slide = (1 - min(1.0, (t - tk) / 0.25)) ** 3 * H * 0.3
-        im = im.crop((0, 0, W, H)).transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, -slide))
+        im = im.crop((0, 0, W, H)).transform((W, H), Image.AFFINE, (1, 0, -dx, 0, 1, -slide))
         m = m.transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, -slide))
         out.paste(im, (0, 0), m)
     out = finish(out, flash=max(0.0, 1 - (t - t0) / 0.12) * 0.35)
@@ -246,7 +249,65 @@ def render_langs(t, t0, t1, a):
     img = frame("t3_lang_" + code, 95 + (t - t0 - k * seg) * 60)
     img = zoom(img, 1.12, 0.5, 0.86)
     img = finish(img, flash=max(0.0, 1 - (t - t0 - k * seg) / 0.08) * 0.25)
-    return label(img, nm, W - 330 * S, 70 * S, 1.0, size=34, track=6, color=AMBER)
+    return lang_list(img, k, min(1.0, (t - t0) / 0.3))
+
+
+CJK = "../noto-cjk/NotoSansCJK-Regular.ttc"   # F: Hangul / kanji / Cyrillic (NotoSans-Regular drew empty boxes for 한국어 / 日本語 in E)
+LIST = (("ENGLISH", 0), ("DEUTSCH", 1), ("ENGLISH (JP TONE)", 2), ("FRANÇAIS", 3), ("ESPAÑOL", 4), ("ITALIANO", 5), ("РУССКИЙ", 6), ("УКРАЇНСЬКА", 7), ("한국어", 8), ("日本語*", 9))
+
+
+def lang_list(img, k, a):
+    """F (user: 'list which languages they are'): all names in one line under the headline, the shown one amber; the Japanese tone counts as English"""
+    fl, fc = font("NotoSans-Regular.ttf", 27), font(CJK, 27); tr = 2 * S; gap = 30 * S   # CJK font only for Hangul / kanji (it lacks the Ukrainian Ї)
+    fof = lambda n: fc if ord(n[0]) > 0x3000 else fl
+    ws = [text_w(n, fof(n), tr) for n, _ in LIST]
+    x = (W - (sum(ws) + gap * (len(LIST) - 1))) / 2; y = 330 * S
+    band = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(band).rectangle([0, y - 26 * S, W, y + 112 * S], fill=(0, 0, 0, int(150 * a)))
+    img = img.convert("RGBA"); img.alpha_composite(band); img = img.convert("RGB")
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    cur = k
+    for (n, i), w in zip(LIST, ws):
+        spaced(d, (x, y), n, fof(n), (AMBER if i == cur else (235, 235, 235)) + (int(255 * a),), tr); x += w + gap
+    f2 = font(CJK, 24); n2 = "* JAPANESE NEEDS THE JAPANESE ROM"
+    spaced(d, ((W - text_w(n2, f2, tr)) / 2, y + 60 * S), n2, f2, (200, 200, 200, int(220 * a)), tr)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(6 * S)).point(lambda v: v * 0.9))
+    img = img.convert("RGBA"); img.alpha_composite(sh); img.alpha_composite(lay)
+    return img.convert("RGB")
+
+
+WSSTILL = {}
+
+
+def ws_still(nm):
+    """a Mod Workshop still (1920 x 1080 PNG); the Music page's folder line (= the user's home path) and the 'own texts are switched off' status of the
+    test HOME are painted over with the panel colour (F, user: 'paint something over the path, only for the trailer')"""
+    if nm not in WSSTILL:
+        im = Image.open(os.path.join(OUT, "clips", nm + ".png")).convert("RGB")
+        bg = im.getpixel((1500, 600)) if nm == "t3_ws_music" else im.getpixel((1500, 860))
+        d = ImageDraw.Draw(im)
+        if nm == "t3_ws_music":
+            d.rectangle([1150, 808, 1885, 945], fill=bg)
+        else:
+            d.rectangle([840, 930, 1890, 985], fill=bg)
+        WSSTILL[nm] = im.resize((W, H), Image.LANCZOS)
+    return WSSTILL[nm]
+
+
+def render_ws(t, t0, t1, a):
+    """F: Mod Workshop at work: bar 1 the Music page (own songs per piece), bar 2 'Nigel' renamed letter by letter on the Names page,
+    bar 3 the dialogue preview with the new name, zoomed in"""
+    bar = (t1 - t0) / 3; u = (t - t0) / bar
+    if u < 1:
+        im = zoom(ws_still("t3_ws_music"), 1.0 + 0.05 * u, 0.3, 0.4)
+    elif u < 2:
+        k = min(3, int((u - 1) * 5))
+        im = zoom(ws_still("t3_ws_type%d" % k), 1.12, 0.62, 0.4)
+    else:
+        v = u - 2; e = v * v * (3 - 2 * v)
+        im = zoom(ws_still("t3_ws_type3"), 1.12 + 0.5 * e, 0.62 + 0.08 * e, 0.4 + 0.1 * e)
+    g = Image.new("L", (1, H)); g.putdata([int(225 * min(1.0, max(0.0, (y / H - 0.62) / 0.25))) for y in range(H)])   # dark fade at the bottom: the caption stays readable over the lists
+    im = Image.composite(Image.new("RGB", (W, H)), im, g.resize((W, H)))
+    return finish(im, flash=max(0.0, 1 - (t - t0 - (0 if u < 1 else bar)) / 0.12) * (0.4 if u < 2 else 0.0))
 
 
 def render_ffwd(t, t0, t1, a):
@@ -303,7 +364,10 @@ def render_wipe(t, t0, t1, a):
     """2026-12-07 (user): the MODERN HUD first and longer, then a divider sweeps from right to left and uncovers the original HUD; each side labelled"""
     i = a["start"] + (t - t0) * 60
     fn, fo = frame(a["new"], i), frame(a["old"], i)
-    hold = (t1 - t0) * 0.55
+    ln, lo = "PROJECT FRIDAY 2.0", "ORIGINAL"
+    if a.get("rev"):   # F: the original first, the divider uncovers 2.0
+        fn, fo, ln, lo = fo, fn, lo, ln
+    hold = (t1 - t0) * a.get("hold", 0.55)
     u = min(1.0, max(0.0, (t - t0 - hold) / ((t1 - t0) - hold - 0.3)))
     x = int(W * (1.0 - (u * u * (3 - 2 * u))))   # x = left edge of the original part (W = none of it yet)
     out = fn.copy(); out.paste(fo.crop((x, 0, W, H)), (x, 0))
@@ -312,9 +376,9 @@ def render_wipe(t, t0, t1, a):
         d = ImageDraw.Draw(out); d.rectangle([x - int(2 * S), 0, x + int(2 * S), H], fill=AMBER)
     ain = min(1.0, (t - t0) / 0.3)
     if x > 260 * S:
-        out = label(out, "PROJECT FRIDAY 2.0", x / 2, H - 130 * S, ain, size=28, color=AMBER)
+        out = label(out, ln, x / 2, H - 130 * S, ain, size=28, color=AMBER if ln != "ORIGINAL" else (255, 255, 255))
     if x < W - 260 * S:
-        out = label(out, "ORIGINAL", (x + W) / 2, H - 130 * S, min(1.0, u * 3), size=28)
+        out = label(out, lo, (x + W) / 2, H - 130 * S, min(1.0, u * 3), size=28, color=AMBER if lo != "ORIGINAL" else (255, 255, 255))
     return out
 
 
@@ -342,6 +406,8 @@ def render(t):
                 img = render_langs(t, t0, t1, a)
             elif kind == "ffwd":
                 img = render_ffwd(t, t0, t1, a)
+            elif kind == "ws":
+                img = render_ws(t, t0, t1, a)
             elif kind == "wide":
                 img = render_wide(t, t0, t1, a)
             break

@@ -226,9 +226,11 @@ def survey(rooms, daytime, tag):
     """one picture per room (centre cell), all in one run: survey ROOMS(comma) DAYTIME TAG -> ~/.landstalker_trailer/v2/survey/TAG.png"""
     from PIL import Image, ImageDraw
     rl = [r for r in rooms.split(",")]
-    base = BASES["now"]; at0 = base["cut"] + 40
+    base = BASES[os.environ.get("SURVEY_BASE", "now")]; at0 = base["cut"] + 40   # trailer 3 F: SURVEY_BASE=late (the "now" recording stuck at the title once)
     ats = [at0 + 200 * i for i in range(len(rl))]
-    SCENES["_survey"] = {"warp": ";".join(resolve_warp(r) for r in rl), "keep": (0, 0), "env": {"LANDSTALKER_WARP_AT": ",".join(map(str, ats)), "LANDSTALKER_DAYTIME": daytime, "LANDSTALKER_DAYLEN": "100000"}}
+    SCENES["_survey"] = {"warp": ";".join(resolve_warp(r) for r in rl), "keep": (0, 0), "env": {"LANDSTALKER_WARP_AT": ",".join(map(str, ats)), "LANDSTALKER_DAYTIME": daytime, "LANDSTALKER_DAYLEN": "100000"}, "base": os.environ.get("SURVEY_BASE", "now")}
+    if tag.endswith("_off"):   # trailer 3 F: the same rooms without light (TAG ending in _off), for light on / off comparisons
+        SCENES["_survey"]["env"]["LANDSTALKER_LIGHTING"] = "0"
     d = os.path.join(OUT, "survey", tag)
     run("_survey", [a + 150 for a in ats], d)
     fs = sorted(glob.glob(os.path.join(d, "present_*")))
