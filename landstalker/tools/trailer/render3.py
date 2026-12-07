@@ -112,7 +112,7 @@ TL.append((B(39), B(41), "stills", dict(names=["t3_ws_texts", "t3_ws_names"], ti
 shot(41, 43, "t3_bath", 160, z=(1.15, 1.2), cx=0.3, cy=0.45, whip=False); cap(41, 43, "RESTORED FROM THE JAPANESE RELEASE")
 # build (bars 43..48)
 shot(43, 45, "t3_sprint2", 20, z=(1.0, 1.06));                 cap(43, 45, "SPRINT")
-TL.append((B(45), B(48), "wipe", dict(left="t3_hud2_o", right="t3_hud2_n", start=20, title="")));  cap(45, 48, "MODERN HUD", "tl")
+TL.append((B(45), B(48), "wipe", dict(new="t3_hud2_n", old="t3_hud2_o", start=20)));  cap(45, 48, "MODERN HUD", "tl")
 # break: four bars, the promise
 TL.append((B(48), B(52), "card", dict(lines=["EVERY ADDITION CAN BE SWITCHED OFF.", "ALL OFF  =  THE ORIGINAL CARTRIDGE."], bg="h_565", start=0, size=60)))
 # loud part: the action features first (bars 52..62), then the montage of the user's own play (bars 62..76), one room per bar, windows with real progress
@@ -299,6 +299,25 @@ def render_end(t, t0, t1, a):
     return finish(img, fade=min(1.0, max(0.0, (t1 - t) / 2.5), (t - t0) / 0.5 + 0.0))
 
 
+def render_wipe(t, t0, t1, a):
+    """2026-12-07 (user): the MODERN HUD first and longer, then a divider sweeps from right to left and uncovers the original HUD; each side labelled"""
+    i = a["start"] + (t - t0) * 60
+    fn, fo = frame(a["new"], i), frame(a["old"], i)
+    hold = (t1 - t0) * 0.55
+    u = min(1.0, max(0.0, (t - t0 - hold) / ((t1 - t0) - hold - 0.3)))
+    x = int(W * (1.0 - (u * u * (3 - 2 * u))))   # x = left edge of the original part (W = none of it yet)
+    out = fn.copy(); out.paste(fo.crop((x, 0, W, H)), (x, 0))
+    out = finish(out, flash=max(0.0, 1 - (t - t0) / 0.12) * 0.4)
+    if x < W:
+        d = ImageDraw.Draw(out); d.rectangle([x - int(2 * S), 0, x + int(2 * S), H], fill=AMBER)
+    ain = min(1.0, (t - t0) / 0.3)
+    if x > 260 * S:
+        out = label(out, "PROJECT FRIDAY 2.0", x / 2, H - 130 * S, ain, size=28, color=AMBER)
+    if x < W - 260 * S:
+        out = label(out, "ORIGINAL", (x + W) / 2, H - 130 * S, min(1.0, u * 3), size=28)
+    return out
+
+
 def render(t):
     img = None
     for t0, t1, kind, a in TL:
@@ -308,7 +327,7 @@ def render(t):
             elif kind == "clip":
                 img = render_clip(t, t0, t1, a)
             elif kind == "wipe":
-                img = r2.render_wipe(t, t0, t1, a)
+                img = render_wipe(t, t0, t1, a)
             elif kind == "split":
                 img = r2.render_split(t, t0, t1, a)
             elif kind == "stills":
