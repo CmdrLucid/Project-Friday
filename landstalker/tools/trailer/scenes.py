@@ -216,3 +216,9 @@ for _n, _w in (("p1", "32:38,42"), ("p2", "32:35,45"), ("p3", "32:40,40")):
     SCENES["t3_shw_" + _n] = dict(SCENES["t3_shw_n"], warp=_w, input=[(150, "U"), (260, "")])
 SCENES["t3_shw_n"] = dict(SCENES["t3_shw_p2"])   # 32:35,45 walking -X to the tower (35,33 at rel 246): no wall pushing, tree / crate / tower shadows on the cobbles
 SCENES["t3_shw_o"] = dict(SCENES["t3_shw_n"], opts={"lighting": "0"})
+# trailer 3 F (user chose option 2): REAL 3D SHADOWS at night = the sword glow throws moving tree shadows while Nigel walks; probes
+SCENES["t3_shn_a"] = {"warp": "437", "keep": (120, 420), "input": [(150, "DL"), (230, "")], "env": _day(23)}
+SCENES["t3_shn_b"] = {"warp": "437", "keep": (120, 420), "input": [(150, "R"), (260, "")], "env": _day(23)}
+SCENES["t3_shn_c"] = {"warp": "447", "keep": (120, 420), "input": [(150, "UR"), (260, "")], "env": _day(23)}
+for _n in ("t3_dungeon", "t3_shrine", "t3_inn"):
+    SCENES[_n + "_o"] = dict(SCENES[_n], opts={"lighting": "0"})

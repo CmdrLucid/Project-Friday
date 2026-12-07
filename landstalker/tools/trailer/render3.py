@@ -95,7 +95,9 @@ shot(8, 10, "t3_castle", 0, z=(1.0, 1.08));                    cap(8, 10, "DYNAM
 h(10, 12, 755, z=(1.05, 1.12));                                cap(10, 12, "EVERY TORCH LIGHTS THE ROOM")
 shot(12, 14, "t3_lava", 110, z=(1.0, 1.08));                   cap(12, 14, "LIGHT SHAFTS  ·  HEAT HAZE")
 # F (user: 'hardly any shadow in that scene' = Ryuma 611 at noon; the sun is fixed, az 90 / el 55): light off -> on wipe in the castle court 32
-h(14, 16, 611, z=(1.08, 1.0));                                 cap(14, 16, "SUN SHADOWS IN REAL 3D")   # OPEN: the court 32 off / on wipe (t3_shw_*, wipe rev=True) showed almost no difference either
+# F (user: 'hardly any shadow' in Ryuma 611 at noon; the sun is pale by design, the castle court 32 off / on showed almost nothing either; user chose
+# a torch scene): light off -> on wipe in the torch dungeon 655 (lit ledge top, its front face and the floor below in shadow)
+TL.append((B(14), B(16), "wipe", dict(new="t3_dungeon", old="t3_dungeon_o", start=20, rev=True, hold=0.3)));  cap(14, 16, "REAL 3D SHADOWS")
 shot(16, 19, "t3_tlapse3", 0, z=(1.0, 1.06), speed=1.9);       cap(16, 19, "DAY  &  NIGHT")
 shot(19, 21, "t3_verla_n", 0, z=(1.05, 1.12));                  cap(19, 21, "WINDOWS GLOW AT NIGHT")
 shot(21, 23, "t3_beach", 60, z=(1.35, 1.45), cx=0.47, cy=0.36); cap(21, 23, "WATER REFLECTIONS")
