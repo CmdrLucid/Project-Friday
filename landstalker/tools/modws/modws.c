@@ -852,22 +852,30 @@ static void lk_ws_page_music(void) {
     /* right: the selected piece */
     const int xr0 = xl1 + 6, xr1 = LW - 7, tw = xr1 - xr0 - 16; const lk_ws_piece_t *pc = &lk_ws_pieces[lk_ws_msel]; const char *f = lk_musmod_file(pc->num);
     ws_box(xr0, y0, xr1, y1, WS_PUR); int y = y0 + 7; char t[300];
+    /* the upper part flows down, the lower block (counts + folder) has fixed places: the upper texts get only the lines left above it
+       (user 2026-12-08: the green 'Saved' / gold 'Listening' message lay over 'Songs found' / 'Open folder'; the Sound effects page did this already) */
+    const int yb = y1 - 110 - (lk_ws_sw_music ? 0 : 30);
+#define LK_WS_MFIT(m) ((yb - y) / 14 > 0 ? ((yb - y) / 14 < (m) ? (yb - y) / 14 : (m)) : 0)   /* lines (at most m) that still fit above the lower block */
     snprintf(t, sizeof t, "%s  ($%02X)", lk_ws_tr(pc->name), pc->num); ws_text(xr0 + 8, y, t, WS_GOLD, tw); y += 16;
-    if (pc->num == last) y += 14 * ws_wrap(xr0 + 8, y, tw, 2, lk_ws_tr("The game plays this piece now."), WS_GREY);
+    if (pc->num == last && LK_WS_MFIT(2)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_MFIT(2), lk_ws_tr("The game plays this piece now."), WS_GREY);
     y += 6; ws_text(xr0 + 8, y, lk_ws_tr("Song"), WS_WHITE, 0); y += 14;
     ws_rect(xr0 + 8, y, tw, 18, WS_GREY); ws_rect(xr0 + 9, y + 1, tw - 2, 16, WS_DARK); ws_hit(xr0 + 8, y, xr0 + 8 + tw, y + 18, WSH_EDIT, 0, NULL);   /* 18 high: Galmuri caps 11 + descenders (was 14: the letters sat on the edge, user 2026-12-02) */
     ws_text(xr0 + 12, y + 3, f ? f : lk_ws_tr("Original"), f ? WS_WHITE : WS_DIMG, tw - 16); ws_text(xr0 + 8 + tw - 9, y + 3, "v", lk_ws_dd ? WS_GOLD : WS_GREY, 0); const int ddy = y + 18; y += 26;
     if (lk_ws_dd) {}   /* (the open drop-down covers this part: nothing peeks out under it) */
-    else if (f) {
+    else if (f && y + 28 <= yb) {
         const int vol = lk_musmod_vol(pc->num); const float lev = lk_musmod_level(pc->num);
         ws_text(xr0 + 8, y, lk_ws_tr("Volume"), WS_WHITE, 0); y += 14;
         const int bw = tw - 40; ws_rect(xr0 + 8, y, bw, 8, WS_DARK); ws_rect(xr0 + 8, y, bw * vol / 200, 8, WS_GOLD); ws_rect(xr0 + 8 + bw / 2, y - 2, 1, 12, WS_WHITE); ws_hit(xr0 + 8, y - 3, xr0 + 8 + bw, y + 10, WSH_VOL, bw, NULL);   /* a click on the bar sets the volume (louder AND quieter by mouse) */
         snprintf(t, sizeof t, "%d%%", vol); ws_text(xr0 + 12 + bw, y - 1, t, WS_WHITE, 0); y += 14;
         if (lev > 0) snprintf(t, sizeof t, "%s x%.2f", lk_ws_tr("Matched to the original music:"), lev); else snprintf(t, sizeof t, "%s", lk_ws_tr("Loudness is being measured ..."));
-        y += 14 * ws_wrap(xr0 + 8, y, tw, 2, t, WS_GREY) + 4;
-        y += 14 * ws_wrap(xr0 + 8, y, tw, 2, lk_ws_tr("100% = as loud as the original music."), WS_DIMG) + 4;
-    } else if (pc->kind == 1) { y += 14 * ws_wrap(xr0 + 8, y, tw, 3, lk_ws_tr("Short pieces keep the original for now (the game waits for their end)."), WS_DIMG) + 4; }
-    if (lk_ws_msg[0] && !lk_ws_dd) y += 14 * ws_wrap(xr0 + 8, y, tw, 3, lk_ws_msg, lk_ws_msgcol) + 4;
+        if (LK_WS_MFIT(2)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_MFIT(2), t, WS_GREY) + 4;
+        if (lk_ws_msg[0] && LK_WS_MFIT(3)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_MFIT(3), lk_ws_msg, lk_ws_msgcol) + 4;   /* (the message before the dim hint: it matters more when space is short) */
+        if (LK_WS_MFIT(2)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_MFIT(2), lk_ws_tr("100% = as loud as the original music."), WS_DIMG) + 4;
+    } else {
+        if (pc->kind == 1 && LK_WS_MFIT(3)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_MFIT(3), lk_ws_tr("Short pieces keep the original for now (the game waits for their end)."), WS_DIMG) + 4;
+        if (lk_ws_msg[0] && LK_WS_MFIT(3)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_MFIT(3), lk_ws_msg, lk_ws_msgcol) + 4;
+    }
+#undef LK_WS_MFIT
     { int n = 0; for (int i = 0; i < LK_WS_NP; i++) n += lk_musmod_file(lk_ws_pieces[i].num) != NULL;
       if (!lk_ws_sw_music) ws_wrap(xr0 + 8, y1 - 136, tw, 2, lk_ws_tr("Own music is switched off (page Mods)."), WS_GOLD);
       snprintf(t, sizeof t, "%s: %d", lk_ws_tr("Songs found"), lk_ws_nsongs); ws_text(xr0 + 8, y1 - 106, t, WS_GREY, tw);
