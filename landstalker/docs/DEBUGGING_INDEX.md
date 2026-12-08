@@ -320,3 +320,4 @@
 - L2486: Session 2026-12-06 evening / night: 473 sword glow, Destel 726, jump marks 483 / 488 / 490 / 525 (HANDOFF -377 / -378)
 - L2492: Session 2026-12-06 / 07: trailer 3 for 2.0 (HANDOFF 0a638, NEXT -379)
 - L2500: Session 2026-12-07 evening: trailer 3 E -> G (HANDOFF 0a639, NEXT -380)
+- L2506: Light faults rec_20261207_1924 (2026-12-07 night .. 12-08, HANDOFF 0a640)
