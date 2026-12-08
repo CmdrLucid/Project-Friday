@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 60-65
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1114-1125
 - 1. Where we are: lines 1126-1333
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1334-1757
-- 3. How the user works (important): lines 1758-1773
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1774-1798
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1799-1807
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1808-1813
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1814-1862
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1863-1872
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1873-1874
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1875-1877
-- NEXT STEPS, newest first: -382 1335, -381 1336, -380 1337, -379 1338, -378 1339, -377 1340, -376 1341, -375 1342, -374 1343, -373 1344
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1334-1758
+- 3. How the user works (important): lines 1759-1774
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1775-1799
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1800-1808
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1809-1814
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1815-1863
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1864-1873
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1874-1875
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1876-1878
+- NEXT STEPS, newest first: -383 1335, -382 1336, -381 1337, -380 1338, -379 1339, -378 1340, -377 1341, -376 1342, -375 1343, -374 1344
 - Newest entries:
   - 0a641 line 197: 2026-12-08 day (Deck, Opus 5.5 lead + Sonnet helper for docs; GPU hidden-window pictures only, NOT played b...
   - 0a640 line 199: 2026-12-07 night .. 12-08 morning (Deck, Opus 5.5 lead, no agents; GPU hidden-window pictures only, NOT pla...
@@ -1332,6 +1332,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-383. **DONE (2026-12-08 evening): TRAILER 3 H accepted by the user ('passt')** (`~/.landstalker_trailer/v3/trailer3h.mp4`, commit be0ea92: outro cards on bright live clips + 6 s logo, sword night off / on wipe with the new scene t3_swr_a_o, sword effect split cropped 2.3x, mild gamma lift of dark clips in render3.py, language list in two rows). trailer3g.mp4 is still there (not deleted: ask the user). Publishing is the user's step.
 -382. **OPEN (2026-12-08 day, HANDOFF 0a641): USER TESTS the light fixes of rec_20261207_1924 in the build of 2026-12-08 afternoon (all verified only in GPU hidden-window pictures):** 514 west stairs (sword at the steps: no hard vertical edge at the top step), 525 hilltop at 49..50,45 (sword), 505 entrance steps (sword, jump mark 50.08,27.08), 473 rock foot (sword, 35.08,34.08), 515 both entrances (day: no dark blob on the paths), 281 shaft gone. If something is still wrong: LANDSTALKER_SWSH_DBG=12 / 13 + lightedges --sword at the user's mark. Optional: sweep other stairs whose lathe was removed for the 'small object' extrude trap (LESSONS 9, 2026-12-08), multi-room change: ask first.
 -381. **DONE (2026-12-08 day, HANDOFF 0a641): (a) 514 stairs, (b)/(c) decided, (d) 505 / 525 / 473 B, (e) 515 upper entrance all fixed -> user test = -382.** Was: **OPEN (2026-12-08, HANDOFF 0a640): LIGHT FAULTS rec_20261207_1924, rest.** (a) 514 west stairs: the hard vertical edge at the top step (a +x face at x 448, cells 28,28..29, z 176..191 in LANDSTALKER_SWSH_DBG=12 that the heights should hide; many switches ruled out, see 0a640): find which field the GPU view ray reads there (vtAt / FN / the platform boxes into the 88 water pit); (b) user decides: rock_514_w foot over the walkable row 30 as drawn, or end it behind the edge; (c) 514 east stairs: physically right (faces point away), ask if some glow is wanted; (d) 505 entrance, 525 (51,45) bright box face, 473 B: same class, measure per pixel (SWSH_DBG=12 / 13, LT_DUMPFILE) before modelling; (e) 515 upper entrance shadow (not plants). User tests first: 281 / 515 lower entrance / 514 west stairs in the game (build of 2026-12-08).
 -380. **DONE (2026-12-07 evening, HANDOFF 0a639): TRAILER 3 G accepted by the user ('G passt')** (`~/.landstalker_trailer/v3/trailer3g.mp4`; older cuts deleted). NEXT on request: publish (YouTube / release page) is the user's step; open light points -378 (525 riser glow) / -377 B (473 rock column).
