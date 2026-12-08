@@ -17408,9 +17408,9 @@
           51,
           27
         ],
-        "file": "proxies/cliffedge_505_4.obj",
+        "file": "proxies/cliffedge_505_4r.obj",
         "surface": true,
-        "why": "room 505 CLASS B cliff EDGE: the walkway cells along the cliff as real blocks from the zone floor -160 up to their walkway height (the cliff = their own vertical faces, following the walkway edge, user 2026-11-27; as a model its corners have no height-field seam); remake/recipes/proxy_cliff_rooms.py"
+        "why": "room 505 CLASS B cliff EDGE row 27 with the ENTRANCE STEPS (2026-12-08, replaces cliffedge_505_4; user rec_20261207_1924 jump mark at 50.08,27.08: hard sword-glow edge): the block corners (784, 448) / (800, 448) split the lit +x riser from the +y front face facing away (ratio 2.5 vs 1.4) where the drawing shows one dark recess without a crease; one closed solid from -160 with the step corners rounded (radius 6), the 64 terrace corner stays sharp as drawn; remake/recipes/proxy_stairs_505.py"
       },
       {
         "op": "mesh",
