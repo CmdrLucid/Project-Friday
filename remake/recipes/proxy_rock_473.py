@@ -14,7 +14,25 @@ c = x 31..31 y 36..38; + the pine ledge (a shelf 112..128 in front of the face, 
 Run: python3 remake/recipes/proxy_rock_473.py [--ops]   -> landstalker/data/proxies/rock_473_{a,b,c}.obj (our own geometry), --ops prints the light ops."""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "..", "landstalker", "data", "proxies")
-POLY = [(30, 38), (36, 32), (36, 27), (31, 27), (31, 31), (23, 31)]   # any winding: prism() orders it
+RF = 1.5   # 2026-12-08 (user rec_20261206_1717 / rec_20261207_1924, Nigel at the rock foot 35.08,34.08: a tall lit column with a HARD vertical right edge = the knife corner
+# (36, 32) between the x + y = 68 face and the +x face x = 36: glow ratio 1.8 -> 1.26 within 4 px, the drawing shows no crease there): the corner is a round of radius RF cells
+# (24 units, tangent points 10 units from the corner; 1.0 was too small for the 4 unit light field), the glow now fades over ~24 px; the blocky 8 px patches
+# above are in the DRAWING (Lighting off shows them too)
+
+def fillet(P, d1, d2, r, n=6):
+    """round the polygon corner P (incoming edge direction d1, outgoing d2, both unit) with radius r on the rock side (left of the walk = -x / -y here)"""
+    import math
+    n1, n2 = (d1[1], -d1[0]), (d2[1], -d2[0])   # inward normals (the rock lies to the right of the walk (30, 38) -> (36, 32) -> (36, 27): towards -x -y)
+    # C - P = (a, b) with (a, b) . n1 = r and (a, b) . n2 = r
+    det = n1[0] * n2[1] - n1[1] * n2[0]; a = (r * n2[1] - r * n1[1]) / det; b = (n1[0] * r - n2[0] * r) / det
+    C = (P[0] + a, P[1] + b); T1 = (C[0] - n1[0] * r, C[1] - n1[1] * r); T2 = (C[0] - n2[0] * r, C[1] - n2[1] * r)
+    a1, a2 = math.atan2(T1[1] - C[1], T1[0] - C[0]), math.atan2(T2[1] - C[1], T2[0] - C[0])
+    if a2 - a1 > math.pi: a2 -= 2 * math.pi
+    if a1 - a2 > math.pi: a2 += 2 * math.pi
+    return [(C[0] + r * math.cos(a1 + (a2 - a1) * k / n), C[1] + r * math.sin(a1 + (a2 - a1) * k / n)) for k in range(n + 1)]
+
+_s = 2 ** -0.5
+POLY = [(30, 38)] + fillet((36, 32), (_s, -_s), (0.0, -1.0), RF) + [(36, 27), (31, 27), (31, 31), (23, 31)]   # any winding: prism() orders it
 Z0, Z1 = 16, 208
 PIECES = {"a": (31, 27, 35, 35, 16), "b": (23, 31, 30, 39, 24), "c": (31, 36, 31, 38, 24)}   # cells x0 y0 x1 y1, floor under the uncovered part (16 / the forest floor 24)
 LEDGE = [(34, 34), (34, 36), (32, 36)]   # the pine ledge = the part of the game's ledge cells (32..33, 34..35) in front of the face (x + y >= 68)
