@@ -18021,6 +18021,19 @@
         "file": "proxies/rock_514_n.obj",
         "surface": true,
         "why": "room 514 ROCK WALL piece n (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: the right back cliff (class A, deep hole)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          27,
+          30,
+          31,
+          31
+        ],
+        "file": "proxies/rock_514_w.obj",
+        "surface": true,
+        "floor": 144,
+        "why": "room 514 ROCK SPUR in front of the west exit platform (2026-12-08, user rec_20261207_1924 at the west stairs: 'das Felsteil links hinten gar nicht beleuchtet ... da fehlt eine 3D-Form'): the drawn rock below the 208 platform stood on blocked height-0 cells that the water rule filled at 88 / 136 (a pit, no face for the sword glow); rounded rock under the platform and the steps from their front edges (y 480) to the drawn foot bulging to y 506 at x 443, on the 144 floor; remake/recipes/proxy_rock_514w.py"
       }
     ],
     "515": [
