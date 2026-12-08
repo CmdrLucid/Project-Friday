@@ -199,6 +199,7 @@ SCENES["t3_tlapse3"] = dict(SCENES["t3_tl_b"])   # time lapse: Nigel on the gras
 _SW = [(f, c) for k in range(10) for f, c in ((160 + 40 * k, "C"), (164 + 40 * k, ""))]
 for _n, _w in (("a", "465"), ("b", "437"), ("c", "489"), ("d", "447")):
     SCENES["t3_swr_" + _n] = {"warp": _w, "keep": (120, 560), "input": list(_SW), "env": _day(23)}
+SCENES["t3_swr_a_o"] = dict(SCENES["t3_swr_a"], opts={"lighting": "0"})   # trailer 3 H (2026-12-08): the same swings with Lighting off = the original, for the off / on wipe
 # trailer 3 F (2026-12-07, user: 'SUN SHADOWS IN REAL 3D shows hardly any shadow' = Massan 611 at noon): low sun, long shadows; probes
 for _n, _w, _h in (("a", "592:22,38", 17.6), ("b", "632:30,40", 7.6), ("c", "424:21,39", 17.6), ("d", "610", 8.0)):
     SCENES["t3_sh_" + _n] = {"warp": _w, "keep": (120, 400), "input": [(150, "R"), (260, "")], "env": _day(_h)}

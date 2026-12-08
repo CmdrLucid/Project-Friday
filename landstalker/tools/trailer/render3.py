@@ -24,6 +24,39 @@ DUR = 138.0
 r2.OUT, r2.P = OUT, P
 
 
+# H (2026-12-08, user asked for an opinion, then 'ja'): dark NIGHT clips are lifted a little (on a phone / bright room they read as black);
+# per clip one gamma from its mean luminance (a few sample frames): mean below LIFT_AT -> towards LIFT_TO, gamma never below 0.72; the original
+# halves of the light off / on comparisons (names ending _o) stay untouched (the point is the difference)
+LIFT_AT, LIFT_TO = 62.0, 74.0
+_LG, _LUT = {}, {}
+_frame0 = r2.frame
+
+
+def _gamma(name):
+    if name not in _LG:
+        g = 1.0
+        if not name.endswith("_o") and name.startswith(("t3_", "h_")):
+            try:
+                m = float(np.mean([np.asarray(_frame0(name, i).convert("L"), np.float32).mean() for i in (30, 120, 240)]))
+                if m < LIFT_AT:
+                    g = max(0.72, np.log(min(LIFT_TO, m * 1.4) / 255.0) / np.log(max(m, 1.0) / 255.0))
+            except Exception:
+                g = 1.0
+        _LG[name] = g
+        if g < 0.999:
+            print("lift: %s gamma %.2f" % (name, g), flush=True)
+            _LUT[name] = [int(round(255 * (v / 255.0) ** g)) for v in range(256)] * 3
+    return _LG[name]
+
+
+def frame(name, i):
+    img = _frame0(name, i)
+    return img.point(_LUT[name]) if _gamma(name) < 0.999 else img
+
+
+r2.frame = frame
+
+
 def put_caption(img, title, sub, t, t0, t1, pos="bl"):
     """render2's caption (slide in + fade), the top-left one lower so it clears the Modern HUD's hearts"""
     a_in = min(1.0, max(0.0, (t - t0 - 0.15) / 0.35)); a_out = min(1.0, max(0.0, (t1 - t) / 0.3))
@@ -101,7 +134,8 @@ TL.append((B(14), B(16), "wipe", dict(new="t3_dungeon", old="t3_dungeon_o", star
 shot(16, 19, "t3_tlapse3", 0, z=(1.0, 1.06), speed=1.9);       cap(16, 19, "DAY  &  NIGHT")
 shot(19, 21, "t3_verla_n", 0, z=(1.05, 1.12));                  cap(19, 21, "WINDOWS GLOW AT NIGHT")
 shot(21, 23, "t3_beach", 60, z=(1.35, 1.45), cx=0.47, cy=0.36); cap(21, 23, "WATER REFLECTIONS")
-shot(23, 25, "t3_swr_a", 30, z=(1.25, 1.35), cx=0.48, cy=0.38); cap(23, 25, "THE SWORD LIGHTS THE NIGHT")
+# H (2026-12-08): the second clear light comparison: the same night swing with Lighting off (= the original) first, the divider uncovers the glow
+TL.append((B(23), B(25), "wipe", dict(new="t3_swr_a", old="t3_swr_a_o", start=30, rev=True, hold=0.3, z=1.3, cx=0.48, cy=0.38)));  cap(23, 25, "THE SWORD LIGHTS THE NIGHT")
 # calm: comfort and story (bars 25..43)
 TL.append((B(25), B(27), "stills", dict(names=["t3_map"], title="")));  cap(25, 27, "WORLD MAP")
 shot(27, 30, "t3_friday2", 30, whip=False);                    cap(27, 30, "FRIDAY HINTS", "tl")
@@ -120,8 +154,8 @@ TL.append((B(45), B(48), "wipe", dict(new="t3_hud2_n", old="t3_hud2_o", start=20
 # break: four bars, the promise
 TL.append((B(48), B(52), "card", dict(lines=["EVERY ADDITION CAN BE SWITCHED OFF.", "ALL OFF  =  THE ORIGINAL CARTRIDGE."], bg="h_565", start=0, size=60)))
 # loud part: the action features first (bars 52..62), then the montage of the user's own play (bars 62..76), one room per bar, windows with real progress
-TL.append((B(52), B(53.5), "split", dict(left="t3_swords_o", right="t3_swords_n", start=200, crop=(700, 788), cx=1000, cy=470, title="")))
-TL.append((B(53.5), B(55), "split", dict(left="t3_swords_o", right="t3_swords_n", start=530, crop=(700, 788), cx=1000, cy=470, title="")));  cap(52, 55, "SWORD EFFECTS")
+TL.append((B(52), B(53.5), "split", dict(left="t3_swords_o", right="t3_swords_n", start=200, crop=(420, 472), cx=1010, cy=450, title="")))   # H: crop 700 x 788 -> 420 x 472 (2.3x): the trail / sparks were too small to see
+TL.append((B(53.5), B(55), "split", dict(left="t3_swords_o", right="t3_swords_n", start=530, crop=(420, 472), cx=1010, cy=450, title="")));  cap(52, 55, "SWORD EFFECTS")
 shot(55, 57, "t3_boots", 0, z=(2.3, 2.4), cx=0.52, cy=0.44, speed=1.6);  cap(55, 57, "BOOT COLORS")
 TL.append((B(57), B(58.5), "ffwd", dict(name="h_475", start=0)));  cap(57, 58.5, "FAST FORWARD  2×  3×  4×")
 TL.append((B(58.5), B(60), "wide", {}));                         cap(58.5, 60, "WIDESCREEN  ·  FULL HEIGHT")
@@ -141,9 +175,13 @@ h(73, 74, 98)
 h(74, 75, 761)
 h(75, 76, 32)
 # outro: '...and more', platforms, the logo on the song's ending
-TL.append((B(76), B(80), "card", dict(lines=["CRT FILTERS  ·  xBR  ·  DE-DITHER  ·  CLOUD SHADOWS", "ENEMY DISSOLVE  ·  ITEM INFO  ·  BUY QUANTITY", "KEYBINDINGS  ·  DIFFICULTY  ·  NATIVE PACE", "...AND MORE"], bg="h_560", start=0, size=40)))
-TL.append((B(80), B(84), "card", dict(lines=["STEAM DECK  ·  LINUX  ·  WINDOWS", "BUILT FROM YOUR OWN ROM"], bg="h_571", start=0)))
-TL.append((B(84), DUR, "end", dict(bg="h_566", start=0)))
+# H (2026-12-08): the outro was ~30 s of cards on blurred dark forest clips and a 12 s logo; now the cards stand on BRIGHT live clips (a dark band behind
+# the text only), two more bright shots follow, the logo keeps the last 6 s (the song's ending)
+TL.append((B(76), B(80), "card", dict(lines=["CRT FILTERS  ·  xBR  ·  DE-DITHER  ·  CLOUD SHADOWS", "ENEMY DISSOLVE  ·  ITEM INFO  ·  BUY QUANTITY", "KEYBINDINGS  ·  DIFFICULTY  ·  NATIVE PACE", "...AND MORE"], bg="t3_coast", start=0, size=40, live=True)))
+TL.append((B(80), B(84), "card", dict(lines=["STEAM DECK  ·  LINUX  ·  WINDOWS", "BUILT FROM YOUR OWN ROM"], bg="t3_forest", start=0, live=True)))
+shot(84, 86, "t3_sun", 30, z=(1.05, 1.12))
+shot(86, 88, "t3_falls", 30, z=(1.0, 1.08))
+TL.append((B(88), DUR, "end", dict(bg="t3_coast", start=120)))
 
 
 # ---------------------------------------------------------------- renderers
@@ -260,18 +298,20 @@ LIST = (("ENGLISH", 0), ("DEUTSCH", 1), ("ENGLISH (JP TONE)", 2), ("FRANÇAIS", 
 
 def lang_list(img, k, a):
     """F (user: 'list which languages they are'): all names in one line under the headline, the shown one amber; the Japanese tone counts as English"""
-    fl, fc = font("NotoSans-Regular.ttf", 27), font(CJK, 27); tr = 2 * S; gap = 30 * S   # CJK font only for Hangul / kanji (it lacks the Ukrainian Ї)
+    fl, fc = font("NotoSans-Regular.ttf", 38), font(CJK, 38); tr = 3 * S; gap = 46 * S   # H: 27 -> 38 in two rows (unreadable on a phone)   # CJK font only for Hangul / kanji (it lacks the Ukrainian Ї)
     fof = lambda n: fc if ord(n[0]) > 0x3000 else fl
-    ws = [text_w(n, fof(n), tr) for n, _ in LIST]
-    x = (W - (sum(ws) + gap * (len(LIST) - 1))) / 2; y = 330 * S
-    band = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(band).rectangle([0, y - 26 * S, W, y + 112 * S], fill=(0, 0, 0, int(150 * a)))
+    y = 350 * S; rowh = 62 * S
+    band = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(band).rectangle([0, y - 30 * S, W, y + 2 * rowh + 70 * S], fill=(0, 0, 0, int(150 * a)))
     img = img.convert("RGBA"); img.alpha_composite(band); img = img.convert("RGB")
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     cur = k
-    for (n, i), w in zip(LIST, ws):
-        spaced(d, (x, y), n, fof(n), (AMBER if i == cur else (235, 235, 235)) + (int(255 * a),), tr); x += w + gap
-    f2 = font(CJK, 24); n2 = "* JAPANESE NEEDS THE JAPANESE ROM"
-    spaced(d, ((W - text_w(n2, f2, tr)) / 2, y + 60 * S), n2, f2, (200, 200, 200, int(220 * a)), tr)
+    for r, row in enumerate((LIST[:5], LIST[5:])):   # H: two rows of five
+        ws = [text_w(n, fof(n), tr) for n, _ in row]
+        x = (W - (sum(ws) + gap * (len(row) - 1))) / 2
+        for (n, i), w in zip(row, ws):
+            spaced(d, (x, y + r * rowh), n, fof(n), (AMBER if i == cur else (235, 235, 235)) + (int(255 * a),), tr); x += w + gap
+    f2 = font(CJK, 28); n2 = "* JAPANESE NEEDS THE JAPANESE ROM"
+    spaced(d, ((W - text_w(n2, f2, tr)) / 2, y + 2 * rowh + 12 * S), n2, f2, (200, 200, 200, int(220 * a)), tr)
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(6 * S)).point(lambda v: v * 0.9))
     img = img.convert("RGBA"); img.alpha_composite(sh); img.alpha_composite(lay)
     return img.convert("RGB")
@@ -342,10 +382,15 @@ def render_wide(t, t0, t1, a):
 
 def render_card(t, t0, t1, a):
     """blurred, darkened clip behind 1..3 centred lines (the last one amber), lines fade in one after the other"""
-    bg = frame(a["bg"], a["start"] + (t - t0) * 30).filter(ImageFilter.GaussianBlur(14 * S))
     fade = min(1.0, (t - t0) / 0.4, (t1 - t) / 0.3)
-    img = finish(bg, fade=0.4)
     n = len(a["lines"]); sz = a.get("size", 50); gap = sz * 1.8
+    if a.get("live"):   # H: the clip plays sharp and bright, only a soft dark band behind the lines
+        img = finish(zoom(frame(a["bg"], a["start"] + (t - t0) * 60), 1.0 + 0.06 * (t - t0) / (t1 - t0)))
+        hb = (n * gap + 70) * S; y0 = H / 2 - (n * gap) / 2 * S - 45 * S
+        g = Image.new("L", (1, H)); g.putdata([int(165 * max(0.0, 1 - abs((y - (y0 + hb / 2)) / (hb / 2 + 60 * S)) ** 3)) for y in range(H)])
+        img = Image.composite(Image.new("RGB", (W, H)), img, g.resize((W, H)))
+    else:
+        img = finish(frame(a["bg"], a["start"] + (t - t0) * 30).filter(ImageFilter.GaussianBlur(14 * S)), fade=0.4)
     for k, line in enumerate(a["lines"]):
         img = label(img, line, W / 2, H / 2 - (n * gap) / 2 * S + k * gap * S, max(0.0, min(fade, (t - t0 - 0.25 * k) / 0.4)), f="NotoSans-Light.ttf", size=sz, track=8,
                     color=AMBER if k == n - 1 else (255, 255, 255))
@@ -356,7 +401,7 @@ def render_end(t, t0, t1, a):
     """the logo over a slow, blurred and darkened clip; the address fades in; everything fades out with the song's last note"""
     bg = frame(a["bg"], a["start"] + (t - t0) * 20).filter(ImageFilter.GaussianBlur(10 * S))
     bg = zoom(bg, 1.0 + 0.05 * (t - t0) / (t1 - t0))
-    img = r2.title_card(finish(bg, fade=0.55), t - t0)
+    img = r2.title_card(finish(bg, fade=0.62), t - t0)
     al = min(1.0, max(0.0, (t - t0 - 1.2) / 0.8))
     img = label(img, "github.com/cmdrlucid/Project-Friday", W / 2, H / 2 + 150 * S, al, size=32, track=4, color=(210, 210, 210))
     return finish(img, fade=min(1.0, max(0.0, (t1 - t) / 2.5), (t - t0) / 0.5 + 0.0))
@@ -366,6 +411,8 @@ def render_wipe(t, t0, t1, a):
     """2026-12-07 (user): the MODERN HUD first and longer, then a divider sweeps from right to left and uncovers the original HUD; each side labelled"""
     i = a["start"] + (t - t0) * 60
     fn, fo = frame(a["new"], i), frame(a["old"], i)
+    if a.get("z"):   # H: both halves zoomed alike (the sword wipe)
+        fn, fo = zoom(fn, a["z"], a.get("cx", 0.5), a.get("cy", 0.5)), zoom(fo, a["z"], a.get("cx", 0.5), a.get("cy", 0.5))
     ln, lo = "PROJECT FRIDAY 2.0", "ORIGINAL"
     if a.get("rev"):   # F: the original first, the divider uncovers 2.0
         fn, fo, ln, lo = fo, fn, lo, ln
