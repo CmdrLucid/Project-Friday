@@ -21,3 +21,25 @@ and drives him with own input lines (`scenes.py`). Each scene becomes `~/.landst
 `render2.py` cuts on the bars of the same song (thin captions, amber accent, push-ins, split screens). Pitfalls: the GPU-time guard switches Lighting off when PNG dumping makes frames slow
 (shoot.py sets `LANDSTALKER_GL5_MAXMS` / `LANDSTALKER_GPULT_MAXMS` = 1000 and prints LIGHT OFF! if it still happens); a warp into the room the base save stands in (700) can leave the
 room black (warp from the room centre); `LANDSTALKER_DAYTIME` starts the clock when the base enters its first outdoor room (frame ~240), not at the warp; `R` = +X, `D` = +Y.
+
+# Trailer 3 (2026-12-06, ALL additions over the original, song 'Treasure Hunter Nigel')
+Same tools, own folder: `export TRAILER_OUT=~/.landstalker_trailer/v3`, scenes `t3_*` in `scenes.py`, cut in `render3.py` (imports render2's helpers).
+Music: the user's song in `v3/music/song.mp3` (160 BPM, bar 1.49936 s from 0.0116 s); the song repeats its form after 46 bars, so bars 0..23 + 70..138 give a clean
+138 s edit (`v3/music/edit_138s.mp3`: ffmpeg atrim 0..36.06 + 104.97..end, 50 ms acrossfade). `shoot.py survey ROOMS DAYTIME TAG` picks rooms (warping into the ship
+495 starts its cutscene and blocks the next warps: take ship footage from a user replay). New: several warps per scene (`warp` 'a;b;c' + `LANDSTALKER_WARP_AT` in env),
+`"win": True` = the WINDOW picture (`LANDSTALKER_WINSHOT=a-b`, tools/patch_display.py) for scenes whose point is an on-screen overlay (Save State picker, Quick Equip strip:
+they are not in LANDSTALKER_PRESENT_SHOT), the Save State picker driven by `LANDSTALKER_SPSIM`, Mod Workshop stills by `LANDSTALKER_WSSHOT` (+ `_TAB`, `_LANG en_tone`:
+the workshop lists translations only). NEVER use the workshop's Music page in public footage: it prints the mods folder path (= the user's home folder).
+Replays that desync on the current build (castle 1209 at 960, beach 1210 at 720) can still be fine as pictures: look at the clip; rec_20261120_0537 (bath) went elsewhere,
+rec_20261121_2208 room 101 at 9000..9720 is exact.
+Second cut (2026-12-07, user: 'too many repeats, Nigel walks into walls / people'): every room once, most shots from the user's own play.
+`harvest.py` lists one stretch per room where Nigel moves at every checkpoint of a recording (checkpoint X / Y are HEX 'cell.sub', e.g. '14.EE');
+`scenes.py HARVEST` = the chosen parts, `shoot.py harvest [REC..]` = ONE replay per recording, 4 x fast forward between the parts (test aid
+`LANDSTALKER_FFWD_RANGES=a-b,..`, tools/patch_ffwd.py) WITH `LANDSTALKER_SNDCLOCK=0` (without it the fast parts desync the replay: the game reads the sound side),
+clips `h_<room>.mp4`; `hcheck.py` = room right? + frames of pushing (direction held, no movement) + the best 3 s window per part -> v3/hcheck.txt, render3.py starts
+each h_ clip there (HOFF). Recordings before 2026-11-21 desync on the current build (11-19 / 11-20); rec_20261204_0722 hangs at frame ~296 in the hidden window.
+`render3.py --jobs N` renders N parts in parallel and joins them without re-encoding.
+Cuts F / G (2026-12-07, user accepted G): `wipe` takes `rev=True` (original first, the divider uncovers 2.0) and `hold`; `ws` = the Mod Workshop demo (stills `t3_ws_music`
+with the Folder line painted over in the cut, `t3_ws_type0..3` = typing 'Hero' with LANDSTALKER_WSSHOT_EDIT=1, nothing saved); `lang_list` = all languages, CJK font only for Hangul / kanji;
+triple splits centre each clip in its panel. `shoot.py survey ROOMS HOUR TAG` with TAG ending `_off` = light off; `SURVEY_BASE=late|now` (the 'now' base has Lighting off).
+

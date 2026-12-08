@@ -19,6 +19,8 @@ Poisoned $09 dropped (never played, only the debug sound menu).
 v24 (2026-12-04, user: make the effects replaceable): the Sound effects page chooses own sounds like the Music page (A drop-down of <mods>/sounds: WAV / OGG / MP3,
 Y Original, left / right volume, X listen, SELECT / F4 folder; replaced rows green; LK_MUSICMOD v12 lk_sfxmod_*), saved to <mods>/sounds/sounds.json.
 v25 (2026-12-04, user): the game's music is silent while the workshop is open (lk_musmod_wsopen, LK_MUSICMOD v13), so previews are heard alone.
+v29 (2026-12-08, user): Music / Sound effects page + their drop-down: the SECOND action (Deck X) opens the song / sound list and takes an entry, CONFIRM (Deck B) listens; back (Deck A) as before; keyboard Enter = list / take, Space = listen as before.
+v28 (2026-12-08, user rec_20261208_2052): Music page panel texts limited to the lines above the fixed lower block (the green / gold message lay over Songs found / Open folder); test aids LANDSTALKER_WSSHOT_ROW / _MSG.
 v27 (2026-12-05): a preview that ends by itself redraws the Music / Sound effects page at once (the 'Listening' line stayed until a key); the Sound effects drop-down hears a file as loud as the effect would be in the game (lk_sfxmod_listen_file, LK_MUSICMOD v15); a file that cannot be played says so.
 v26 (2026-12-04, user): a preview stops when the selection moves (Music / Sound effects page, drop-down), so one press of the listen button plays the new row.
 v18 (user 2026-12-02): Music page: the song is chosen from a DROP-DOWN (A / click on the field: Original + every song found; up / down, A take, X listen, B close; mouse click, wheel);
@@ -54,7 +56,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v27"
+VER = "LK_MODWS v29"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -185,6 +187,8 @@ static void lk_ws_shot(long frame) {   /* test aid LANDSTALKER_WSSHOT (like LAND
     { const char *e = getenv("LANDSTALKER_WSSHOT_SEL"); lk_ws_pick_lang(); lk_ws_build_vis(); if (e && *e) { lk_ws_sel = atoi(e); if (lk_ws_sel >= lk_ws_nvis) lk_ws_sel = lk_ws_nvis - 1; if (lk_ws_sel < 0) lk_ws_sel = 0; } }   /* test aid: selected row of the Texts page */
     { const char *e = getenv("LANDSTALKER_WSSHOT_TYPE"); if (e && *e) { lk_ws_edit_begin(); snprintf(lk_ws_ebuf, sizeof lk_ws_ebuf, "%s", e); lk_ws_ecur = (int)strlen(lk_ws_ebuf);   /* test aid: type this as the own text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) */
         const char *k = getenv("LANDSTALKER_WSSHOT_EDIT"); if (!(k && *k == '1')) lk_ws_edit_end(1); } }
+    { const char *e = getenv("LANDSTALKER_WSSHOT_ROW"); if (e && *e) { const int r = atoi(e); if (lk_ws_tab == 0) lk_ws_msel = r >= 0 && r < LK_WS_NP ? r : 0; else if (lk_ws_tab == 4) lk_ws_esel = r >= 0 && r < LK_WS_NE ? r : 0; } }   /* test aid: selected row of the Music / Sound effects page */
+    { const char *e = getenv("LANDSTALKER_WSSHOT_MSG"); if (e && *e) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", e); lk_ws_msgcol = WS_GREEN; } }   /* test aid: this message (green) on the page, as after 'Saved' / 'Listening' */
     lk_ws_render(ow, oh);
     if (!lk_ws_buf) return;
     { const char *dir = getenv("LANDSTALKER_SHOT_DIR"); char path[700]; uint32_t *img = (uint32_t *)malloc((size_t)ow * oh * 4); if (!img) return;

@@ -17408,9 +17408,9 @@
           51,
           27
         ],
-        "file": "proxies/cliffedge_505_4.obj",
+        "file": "proxies/cliffedge_505_4r.obj",
         "surface": true,
-        "why": "room 505 CLASS B cliff EDGE: the walkway cells along the cliff as real blocks from the zone floor -160 up to their walkway height (the cliff = their own vertical faces, following the walkway edge, user 2026-11-27; as a model its corners have no height-field seam); remake/recipes/proxy_cliff_rooms.py"
+        "why": "room 505 CLASS B cliff EDGE row 27 with the ENTRANCE STEPS (2026-12-08, replaces cliffedge_505_4; user rec_20261207_1924 jump mark at 50.08,27.08: hard sword-glow edge): the block corners (784, 448) / (800, 448) split the lit +x riser from the +y front face facing away (ratio 2.5 vs 1.4) where the drawing shows one dark recess without a crease; one closed solid from -160 with the step corners rounded (radius 6), the 64 terrace corner stays sharp as drawn; remake/recipes/proxy_stairs_505.py"
       },
       {
         "op": "mesh",
@@ -18021,6 +18021,31 @@
         "file": "proxies/rock_514_n.obj",
         "surface": true,
         "why": "room 514 ROCK WALL piece n (barrier wall pass 2026-11-27): rock drawn over VOID / BARRIER ($4F) cells (void painter: a water hole, no sword glow on the wall); solid behind the walkway up to the barrier lines, top = drawn outline seen edge-on; remake/recipes/proxy_rock_rooms.py: the right back cliff (class A, deep hole)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          27,
+          30,
+          31,
+          31
+        ],
+        "file": "proxies/rock_514_w.obj",
+        "surface": true,
+        "floor": 144,
+        "why": "room 514 ROCK SPUR in front of the west exit platform (2026-12-08, user rec_20261207_1924 at the west stairs: 'das Felsteil links hinten gar nicht beleuchtet ... da fehlt eine 3D-Form'): the drawn rock below the 208 platform stood on blocked height-0 cells that the water rule filled at 88 / 136 (a pit, no face for the sword glow); rounded rock under the platform and the steps from their front edges (y 480) to the drawn foot bulging to y 506 at x 443, on the 144 floor; remake/recipes/proxy_rock_514w.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          29,
+          28,
+          30,
+          29
+        ],
+        "file": "proxies/stairs_514_w.obj",
+        "surface": true,
+        "why": "room 514 WEST EXIT STAIRS, steps 192 / 176 (2026-12-08, user rec_20261207_1924 jump mark at the top step: hard vertical light edge): the object rule made both steps small objects on the 144 ground whose lathes were removed (remove [30,30] / [31,30]), so the view ray saw the platform's +x riser down to 144 = one tall lit wall in the sword glow ending in a hard edge; the drawn steps as a solid with rounded noses; remake/recipes/proxy_stairs_514w.py"
       }
     ],
     "515": [
@@ -21243,6 +21268,18 @@
           0
         ],
         "why": "room 525 INVISIBLE BARRIER IN THE LAKE (2026-11-28, user: dark triangle on the water west of the temple terrace, at night): height map $4200 (blocked, height 2 = 32) cells where the picture shows only water; the light built a 32 block whose shadow lay as a triangle on the lake -> water 0 (the game's collision is untouched)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          45,
+          43,
+          48,
+          44
+        ],
+        "file": "proxies/rock_525_t.obj",
+        "surface": true,
+        "why": "room 525 PINE TERRACE ROCK (2026-12-08, user rec_20261206_1856 / rec_20261207_1924: hard vertical sword-glow edge on the rock behind Nigel at 49.0F,45.07): barrier cells 45..48 x 43..44 were a water hole (32 / 152 / 216) + a 176 floor, so the drawn rock face left of the 224 riser (49, 44) was missing and the glow saw the lake past the riser's end; the drawn face continues the riser plane y 720 up to the 224 pine plateau (measured U 1200 V 506.7), left end x 720; rounded front / left edges; remake/recipes/proxy_rock_525.py"
       }
     ],
     "526": [
@@ -21668,6 +21705,32 @@
         "surface": true,
         "air": true,
         "why": "user 2026-12-04 ('der Steg muss ... noch die 3D-Form vom Steg hin'; clay preview OK 'mach'): the Mercator / Verla pier (the same drawing, pixel for pixel, in rooms 493..496 and 543) as a real model: planks across, stringers, cross beams, round posts with knobs every 64 on both edges ending at the drawn water line, the south platform of four concentric-board squares + a plank strip with a log (remake/recipes/pier_496.py, fitted IoU 0.941). With \"air\" the deck and beams are slabs over the sea (light under the pier); was the game's walkable cells at 0 = a solid block standing in the water"
+      }
+    ],
+    "544": [
+      {
+        "op": "water",
+        "cells": [
+          0,
+          0,
+          73,
+          73,
+          -22
+        ],
+        "why": "room 544 (MERCATOR_PIER_2) = the same map as 496 / 543 (map pointer $10CDEC) but had NO light data (tools/twincheck.py, 2026-12-06): 496's ops copied. 496: user rec_20261204_2105 (room 496, Mercator harbour after the ship left: 'immer noch Wasserprobleme'): the painted sea was partly the automatic water fill at 0 and the rest VOID (indoors = walls): boxes and walls standing in the water. Every cell at the sea level -22 like the ship rooms 493..495 / 497, the pier cells keep the game's 0 (ground ops below)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          44,
+          23,
+          46,
+          40
+        ],
+        "file": "proxies/pier_496.obj",
+        "surface": true,
+        "air": true,
+        "why": "room 544 (MERCATOR_PIER_2) = the same map as 496 / 543 (map pointer $10CDEC) but had NO light data (tools/twincheck.py, 2026-12-06): 496's ops copied. 496: user 2026-12-04 ('der Steg muss ... noch die 3D-Form vom Steg hin'; clay preview OK 'mach'): the Mercator / Verla pier (the same drawing, pixel for pixel, in rooms 493..496 and 543) as a real model: planks across, stringers, cross beams, round posts with knobs every 64 on both edges ending at the drawn water line, the south platform of four concentric-board squares + a plank strip with a log (remake/recipes/pier_496.py, fitted IoU 0.941). With \"air\" the deck and beams are slabs over the sea (light under the pier); was the game's walkable cells at 0 = a solid block standing in the water"
       }
     ],
     "545": [
@@ -32597,6 +32660,19 @@
         "surface": true,
         "floor": 144,
         "why": "Destel house FRONT in the cliff F (south log wall flush in the cliff face y 400, ground 144, door + sign + stub columns): remake/recipes/proxy_houses_726.py, measured on the rectified wall; 2026-11-20, HANDOFF -248"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          12,
+          24,
+          20,
+          61
+        ],
+        "file": "proxies/rock_726_a.obj",
+        "surface": true,
+        "floor": 80,
+        "why": "room 726 LEFT ROCK WALL piece a (2026-12-06, user rec_20261206_1803: 'die Wand hinten links ist noch gar nicht beleuchtet'): drawn over void x 12..20 = no light surface (no sword glow / lamp light on it); vertical face on x = 21, edge-on top from the drawn outline, remake/recipes/proxy_rock_726.py"
       }
     ],
     "727": [

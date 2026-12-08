@@ -35,6 +35,12 @@ TREE_OPS = ("pine_court", "tree_")   # pine_cl (hand-made 4 pine groups) dropped
 NOT_PLANTS = {r: {("bush", 536, 392), ("bush", 536, 408), ("bush", 712, 424), ("bush", 536, 440), ("bush", 392, 488)} for r in (641, 642, 643, 644)}   # false template hits on the docks' PAVED PATH (blue-green stone floor, not water; user 2026-11-21: 'da ist kein Busch', 'das ist ein normaler Weg'), dropped
 NOT_PLANTS[560] = {("bush", 408, y) for y in range(760, 857, 16)}   # Greenmaze 560 (user rec_20261202_0521 at the stone chimney, 2026-12-02: 'wirft da irgendwo einen runden Schatten'): a row of 7 bush hits at x 408 (foot 32) whose crowns sit over the drawn PATH; nothing round is drawn there; their sword-light shadows were the round shadow
 NOT_PLANTS[456] = {("bush", x, 392) for x in range(248, 457, 16)}   # forest path 456 (user 2026-12-05: 'Phantombuesche' top left, seen at night with the sword light; '3 Reihen Buesche, es sind aber nur 2'): the drawn hedge is TWO bushes deep (cells y 26 / 27, feet z 16 / 18); a third row of 14 hits at y 392 (cell row 24, on the walkable grass behind the hedge) had no drawn bush of its own
+for _r in (446, 476, 507, 519, 521): NOT_PLANTS[_r] = NOT_PLANTS[456]   # the same forest path drawing as 456, bush for bush (user rec_20261206_0959, 476: 'wieder Phantombuesche beim Schwertlicht'): the same false third hedge row
+NOT_PLANTS[473] = {("pine", 527, 559)}   # the lone pine drawn on the WALKABLE rock slope (cell 33,34 at 128; user rec_20261206_1717 frame 2175: 'falsche Schwertlichter'): Nigel walks over that cell, in the game it is background he passes; its light model stood where Nigel stands (walkcheck.py listed it) and the glow lit it from inside
+NOT_PLANTS[490] = {("bush", 392, 488)}   # cell 24,30 at the end of the bush row beside the path (user rec_20261206_1856 frame 9049: 'ein Buschschatten links von Nigel, der da nicht hingehoert'): its model covered drawn PATH pixels = a dark band on the lit path; proven with LANDSTALKER_LT_PLANTSKIP=24,30,24,30, the drawn bush row stays as it was
+NOT_PLANTS[525] = {("pine", 543, 831), ("bush", 552, 888)}   # (bush 552,888 = cell 34,55: its model covered drawn PATH pixels = the round dark spot at the jump mark, proven with LANDSTALKER_LT_PLANTSKIP=34,55,34,55) a pine foot on the WALKABLE path cell 34,52 (floor 0) where nothing is drawn (user rec_20261206_1856 frame 10472, jump mark: a round dark shadow on the path in the sword glow; walkcheck.py listed it)
+NOT_PLANTS[515] = {("bush", 376, 488), ("bush", 408, 296)}   # cell 23,30 on the PATH at the end of the drawn bush field by the lower entrance (user rec_20261207_1924, jump mark at 20,29: 'Phantombuesche beim Eingang'): no bush is drawn there (tools/heightview.py: its outline covers path pixels), its shadow was the round dark spot on the path right of the field; proven with LANDSTALKER_LT_PLANTSKIP (21..25 x 28..33 removed the spot); the drawn field bushes keep their models; 2026-12-08: bush 408,296 (cell 25,18) on the UPPER entrance path, the same kind (heightview --tips: outline over path pixels; its sun shadow was a dark double blob on the path, LANDSTALKER_LT_PLANTSKIP=25,18,25,18: darkening 8.7 -> 2.3)
+FIX_Z = {r: {("bush", 399, y): 112 for y in (495, 511, 527, 543)} for r in (483, 508)}   # hand-checked FOOT HEIGHTS (2026-12-06, user rec_20261206_1856 frame 3739, 483: 'als wuerden Buesche da was werfen' on the cliff face behind Nigel): the round bushes drawn on the 112 ledge (cells 24,30..33) in front of the pine clump got their foot on the ground (16) below the cliff, half inside the rock: their crowns threw dark streaks on the lit face; 508 = the same map
 NO_PLANE_B = {34, 35}   # Mercator castle tower: plane B paints the forest far BELOW the tower (backdrop, not the room's ground)
 
 def planeB(room):
@@ -81,7 +87,24 @@ def catalogue_bushes(room):
     # bush fields whose top is the bushes' crowns (room 362, height 3 between pines of height 4) alike
     # v3 (2026-11-21, room 458 meadow islands): only a bush cell HIGHER than its lowest neighbour is a raised bush block; one at the ground's height stands on it
     def low(k): return min([c[q][0] for q in ((k[0] + 1, k[1]), (k[0] - 1, k[1]), (k[0], k[1] + 1), (k[0], k[1] - 1)) if q in c] or [c[k][0] - 1])
-    return [("bush", 16 * k[0] + 8.0, 16 * k[1] + 8.0, 16 * v[0] - 16 * (low(k) < v[0])) for k, v in sorted(c.items()) if v[2] in ids and v[0] >= 1]
+    # v4 (2026-12-06, user rec_20261206_0959 room 473: 'seltsames Schwertlicht' standing on the bush field): the INNER cells of a raised bush field have neighbours of
+    # their own height only, so v3 left their feet on the field's top (473: bushes at z 32 on the walkable crowns, Nigel stood inside their models and the crowns
+    # shut the sword light in). The whole 4-connected group of bush cells of one height is raised when ANY of its cells touches a lower cell; meadow islands at
+    # the ground's height (458) touch nothing lower and stay as they were
+    isb = lambda k: k in c and c[k][2] in ids and c[k][0] >= 1
+    raised, seen = set(), set()
+    for k0 in sorted(c):
+        if not isb(k0) or k0 in seen: continue
+        grp, st, h0, up = [], [k0], c[k0][0], False; seen.add(k0)
+        while st:
+            k = st.pop(); grp.append(k)
+            for q in ((k[0] + 1, k[1]), (k[0] - 1, k[1]), (k[0], k[1] + 1), (k[0], k[1] - 1)):
+                if q not in c: continue
+                if isb(q) and c[q][0] == h0:
+                    if q not in seen: seen.add(q); st.append(q)
+                elif c[q][0] < h0: up = True
+        if up: raised.update(grp)
+    return [("bush", 16 * k[0] + 8.0, 16 * k[1] + 8.0, 16 * v[0] - 16 * (low(k) < v[0] or k in raised)) for k, v in sorted(c.items()) if v[2] in ids and v[0] >= 1]
 
 def survey(room, T, BIG, SMALL, thr=0.65):
     # 2026-11-21 (user, rooms 427 / 566: 'ganz viele nicht erkannt'): the back rows of a forest are drawn in plane B (with the ground), not only in
@@ -341,6 +364,7 @@ def main():
         for k, v in cnt.items(): tot[k] = tot.get(k, 0) + v
         print("room %d: %d pines, %d small, %d bushes, %d big trees%s" % (room, cnt["pine"], cnt["small"], cnt["bush"], cnt["bigtree"], (", %d left to hand tree models" % drop) if drop else ""), flush=True)
         res = [r for r in res if (r[0], int(r[1]), int(r[2])) not in NOT_PLANTS.get(room, ())]   # NOT_PLANTS: hand-checked false hits
+        res = [(r[0], r[1], r[2], FIX_Z[room][(r[0], int(r[1]), int(r[2]))]) + tuple(r[4:]) if (r[0], int(r[1]), int(r[2])) in FIX_Z.get(room, {}) else r for r in res]   # FIX_Z: hand-checked foot heights
         if res: data["rooms"][str(room)] = [r[:4] for r in sorted(res, key=lambda r: (r[2], r[1]))]
         else: data["rooms"].pop(str(room), None)
         if png:

@@ -4,14 +4,14 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (555)
+## Environment variables (559)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
 - `GENRECOMP_CALLTRACE` (tools/patch_calltrace.py) - genrecomp runtime: GENRECOMP_CALLTRACE=lo:hi logs every function entry (idempotent). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `GENRECOMP_CHECKEVERY` **(test aid)** (tools/patch_winsize.py) - LK_CKEVERY v1 test aid
-- `GENRECOMP_CHECKLOG` (tools/patch_checklog.py) - Checkpoint log for input recordings (idempotent). GENRECOMP_CHECKLOG=file writes one line every 120 frames, in a live run AND in a replay: [docs: DEBUGGING, INDEX, LESSONS, SOUND_PLAN]
-- `GENRECOMP_DUMPRANGE` (tools/patch_dumpwrap.py) - # GENRECOMP_DUMPRANGE=from:to restricts --ram-dump to those frames (per-frame dumps of a long replay would be gigabytes) [docs: DEBUGGING, HANDOFF]
+- `GENRECOMP_CHECKEVERY` **(test aid)** (tools/patch_winsize.py) - LK_CKEVERY v1 test aid [docs: FORMATS]
+- `GENRECOMP_CHECKLOG` (tools/patch_checklog.py) - Checkpoint log for input recordings (idempotent). GENRECOMP_CHECKLOG=file writes one line every 120 frames, in a live run AND in a replay: [docs: DEBUGGING, FORMATS, INDEX, LESSONS, SOUND_PLAN]
+- `GENRECOMP_DUMPRANGE` (tools/patch_dumpwrap.py) - # GENRECOMP_DUMPRANGE=from:to restricts --ram-dump to those frames (per-frame dumps of a long replay would be gigabytes) [docs: DEBUGGING, HANDOFF, INDEX]
 - `GENRECOMP_INPUTLOG` (tools/patch_inputlog.py) - GENRECOMP_INPUTLOG=file every frame where the pad state changes, append "frame hexmask [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS]
 - `GENRECOMP_INPUTSCRIPT` (tools/lkvdp.c, tools/patch_centre.py, tools/patch_chipline.py, tools/patch_inputlog.py +5) - default On (user 2026-11-26: 'bitte standardmaessig an'); Off in replays of older recordings (like Native Pace) [docs: ACHIEVEMENTS_IDEAS, DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `GENRECOMP_LINELOG` (tools/patch_linelog.py) - Debug probe (idempotent): GENRECOMP_LINELOG=<frame> prints the VDP register state [docs: DEBUGGING]
@@ -108,6 +108,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_FFWD` (tools/patch_ffwd.py) - default Off (user wish 2026-10-15); Options > Gameplay > Fast Forward turns it on [docs: DEBUGGING, HANDOFF, INDEX, TIMING_PLAN]
 - `LANDSTALKER_FFWD_HOLD` (tools/patch_ffwd.py) - emulated frames per displayed frame [docs: DEBUGGING, HANDOFF, INDEX, TIMING_PLAN]
 - `LANDSTALKER_FFWD_MODE` **(test aid)** (tools/patch_ffwd.py) - second number of ~/.landstalker_ffwd, env LANDSTALKER_FFWD_MODE=0/1, test aid LANDSTALKER_FFWD_TAPS=poll,poll): HOLD pad R2 (right trigger; since patch_keys.py the default pad button is the back paddle R5 / PADDLE4, R2 = Quick Equip) or keyboard Tab = the game runs 2x / 3x / 4x as fast (Options > Game [docs: INDEX]
+- `LANDSTALKER_FFWD_RANGES` **(test aid)** (tools/patch_ffwd.py) - static int lk_ff_ranges(void) { /* test aid LANDSTALKER_FFWD_RANGES=a-b,c-d: 4 x fast forward while the frame number is inside a range (trailer footage: fast to the wanted part of a replay, normal speed there) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_FFWD_TAPS` (tools/patch_ffwd.py) - toggle: one press on, the next off [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_FRAMESTAT` (tools/patch_framestat.py) - LANDSTALKER_FRAMESTAT=1 prints once per second: framestat: n=60 emu avg/max=..ms present avg/max=..ms sync avg/max=..ms frame max=..ms >20ms=N >30ms=N [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN, TIMING_PLAN]
 - `LANDSTALKER_FRAMESTAT_SPIKE` (tools/patch_framestat.py) - LANDSTALKER_FRAMESTAT_SPIKE=ms prints every frame whose emulation part (between two presents) took longer than ms (with the frame number) [docs: DEBUGGING, HANDOFF, INDEX]
@@ -189,7 +190,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LIGHT` **(test aid)** (tools/patch_shadow.py) - overhead light (no offset, full strength). LANDSTALKER_LIGHT=lx,ly[,strength] (test aid): lx / ly = screen pixels the shadow moves per unit of height above the floor, strength 0..1 scales the HD shadows. A later lighting model only has to set these values. */ [docs: INDEX]
 - `LANDSTALKER_LIGHTDATA` (tools/lightspot.py, tools/patch_lights.py) - With LANDSTALKER_LIGHTDATA=<file> (tools/lightquick.sh writes it) the pictures show the light data of that file: a shape change without a build. [docs: DEBUGGING, FORMATS, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LIGHTDATA_SHOT` (tools/lightspot.py, tools/patch_lights.py) - ~/Project-Friday-Test/lktest/lightquick/light.bin) and LANDSTALKER_LIGHTDATA_SHOT=60: [docs: HANDOFF]
-- `LANDSTALKER_LIGHTING` (tools/patch_lights.py) - LK_LTDEFON v1 (user 2026-11-13 'ist reif fuer an als Standard'): default On (was Off); without working GPU filters the light stays off anyway (lk_gl_lighton) [docs: CPU_LIGHT_REMOVAL, DEBUGGING, INDEX]
+- `LANDSTALKER_LIGHTING` (tools/patch_lights.py) - LK_LTDEFON v1 (user 2026-11-13 'ist reif fuer an als Standard'): default On (was Off); without working GPU filters the light stays off anyway (lk_gl_lighton) [docs: CPU_LIGHT_REMOVAL, DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_LIGHTING_DBG` **(test aid)** (tools/patch_lights.py) - that. Test aids LANDSTALKER_LT_AO=0 (off), LANDSTALKER_LIGHTING_DBG=8 (share as grey). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LIGHTING_SWORD` **(test aid)** (tools/patch_lights.py) - test aid: sword glow colour 1..4 without that sword; -1 = no sword glow at all (2026-11-25 bug sweep: same picture with / without the glow) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_LIGHTPROXY_JSON` (tools/patch_lights.py) - (no comment at the read) [docs: INDEX, LIGHT_PROXY_PLAN]
@@ -219,6 +220,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_DUMPFILE` **(test aid)** (tools/patch_lights.py) - v9 test aid: the light's heights of the whole room (height[w = filled water]:game word per cell) for shaping data [docs: DEBUGGING, FORMATS, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_LT_DUMPFINE` **(test aid)** (tools/patch_lights.py) - 2026-11-08 test aid (remake/tools/proxy_bgtest.py): the light's fine heights indoors after all ops, one line per sub column row: 'height' or 'height/slab bottom/slab top [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_DUMPTOP` **(test aid)** (tools/patch_lights.py) - test aid: the light's heights (lk_lt_top) after the water rule, 12 x 8 cells [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_LT_DUMPWALK` **(test aid)** (tools/patch_lights.py) - test aid (2026-12-06, tools/walkcheck.py part 2): per WALKABLE game cell whose light geometry differs from the game's floor: 'x y floor light_top fine_max slab_bottom' (-32768 = void / none, -1 = no slab) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_LT_DWATDOOR` **(test aid)** (tools/patch_lights.py) - LK_LTDWATDOOR v1 test aid (0 = old: the door niche fill could raise data water cells) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LT_EDGEFILL` (tools/patch_lights.py) - LK_LTEDGEFILL v1 (user 2026-11-16, Massan 592 at night: [docs: HANDOFF]
 - `LANDSTALKER_LT_FIGSH_ONLY` **(test aid)** (tools/patch_lights.py) - test aid (2026-11-19): LANDSTALKER_LT_FIGSH_ONLY=K = only light K casts figure shadows, -2 = none [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
@@ -257,8 +259,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_PINEWALK` (tools/patch_lights.py) - 2026-11-07: no catalogue pine on walkable ground of base height [docs: INDEX]
 - `LANDSTALKER_LT_PLANTDBG` (tools/patch_lights.py) - LK_LTPLANT v1: a plant within 40 (2.5 cells) = the drawn plants own this place: the catalogue also marks the cells BEHIND a pine row whose top block is a crown in front (room 425 rows 15 / 16: no pine of their own) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_LT_PLANTLOW` (tools/patch_lights.py) - LK_LTPLANTLOW v1 [docs: HANDOFF]
-- `LANDSTALKER_LT_PLANTS` (tools/patch_lights.py) - footprint's sub columns (ground = its foot). LANDSTALKER_LT_PLANTS=0 = the old [docs: DEBUGGING, HANDOFF]
-- `LANDSTALKER_LT_PLANTSKIP` **(test aid)** (tools/patch_lights.py) - test aid: plants with their foot in cells x0,y0,x1,y1 left out
+- `LANDSTALKER_LT_PLANTS` (tools/patch_lights.py) - footprint's sub columns (ground = its foot). LANDSTALKER_LT_PLANTS=0 = the old [docs: DEBUGGING, HANDOFF, LESSONS]
+- `LANDSTALKER_LT_PLANTSKIP` **(test aid)** (tools/patch_lights.py) - test aid: plants with their foot in cells x0,y0,x1,y1 left out [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_LT_PLUNDER` **(test aid)** (tools/patch_lights.py) - test aid: =0 the old rule [docs: HANDOFF]
 - `LANDSTALKER_LT_PROFDBG` **(test aid)** (tools/patch_lights.py) - test aid: the lathe radius per row (-1 = into a wall) [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_LT_PRONG` (tools/patch_gpulight.py) - LK_GLPRONG v2 [docs: INDEX]
@@ -340,7 +342,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
-- `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: INDEX, MAP]
+- `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_OWN_ACT_CRAM` (tools/patch_own.py) - static int lk_o_actcram; /* LANDSTALKER_OWN_ACT_CRAM=1: the fade level is read from the VDP's CRAM (old way) instead of the game's active palette copy $FF0ED0 */ [docs: INDEX]
 - `LANDSTALKER_OWN_ANIM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
@@ -488,7 +490,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SWSH_MAPR` (tools/patch_gpulight.py) - LK_SWSM v1: share of the glow radius drawn into the map; 0.5 since 2026-11-26 (stutter test, user: 'teste selbst ob es ruckelt': with 0.75 the FIRST swing right after entering a dense forest room (561) had one 20..22 ms frame in 3 of 3 runs, the old march 0; 0.5: 0 of 6; trees beyond half the radius shadow only receive ... [docs: HANDOFF, INDEX]
 - `LANDSTALKER_SWSH_MNRM` (tools/patch_gpulight.py) - LK_SWMNRM v1: =0 = the rounded face codes as before
 - `LANDSTALKER_SWSH_RAYS` (tools/patch_gpulight.py) - /* LK_SWSM v1 */ /* LK_SWSHAREA v1: LANDSTALKER_SWSH_RAYS (6; 1 = the old single ray to the glow centre), LANDSTALKER_SWSH_SIZE (8 units); LK_SWMNRM v1: LANDSTALKER_SWSH_MNRM (1; 0 = rounded face codes) */ /* LK_SWSHFINE v1 (=0: the old 16 unit cells) */ [docs: HANDOFF]
-- `LANDSTALKER_SWSH_SIZE` (tools/patch_gpulight.py) - (PCSS: blocker search + 16 filter taps for an area light of LANDSTALKER_SWSH_SIZE). The glow centre is Nigel's position: one draw per swing while he stands. Only chunks of 128 triangles
+- `LANDSTALKER_SWSH_SIZE` (tools/patch_gpulight.py) - (PCSS: blocker search + 16 filter taps for an area light of LANDSTALKER_SWSH_SIZE). The glow centre is Nigel's position: one draw per swing while he stands. Only chunks of 128 triangles [docs: HANDOFF]
 - `LANDSTALKER_SW_DBG` **(test aid)** (tools/patch_lights.py) - test aid [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_TALK` (tools/patch_sndsep.py) - (no comment at the read) [docs: FORMATS]
 - `LANDSTALKER_TALL` (tools/patch_tall.py) - Full-height picture (LANDSTALKER_TALL): fill the black band at the bottom of the map screen with the map. [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS]
@@ -552,10 +554,12 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSSHOT_EDIT` (tools/patch_modws.py) - text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) */
 - `LANDSTALKER_WSSHOT_FILTER` **(test aid)** (tools/patch_modws.py) - test aid: filter of the Texts page (0 all, 1 changed, 2 not translated, 3 refused)
 - `LANDSTALKER_WSSHOT_LANG` **(test aid)** (tools/patch_modws.py) - test aid: language code of the Texts page
+- `LANDSTALKER_WSSHOT_MSG` **(test aid)** (tools/patch_modws.py) - test aid: this message (green) on the page, as after 'Saved' / 'Listening [docs: DEBUGGING, INDEX]
+- `LANDSTALKER_WSSHOT_ROW` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Music / Sound effects page [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_WSSHOT_SEARCH` **(test aid)** (tools/patch_modws.py) - test aid: search text of the Texts page
 - `LANDSTALKER_WSSHOT_SEL` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Texts page
-- `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects)
-- `LANDSTALKER_WSSHOT_TYPE` **(test aid)** (tools/patch_modws.py) - test aid: type this as the own text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing)
+- `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects) [docs: DEBUGGING]
+- `LANDSTALKER_WSSHOT_TYPE` **(test aid)** (tools/patch_modws.py) - test aid: type this as the own text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) [docs: HANDOFF]
 - `LANDSTALKER_WSTEST` (tools/patch_modws.py) - LK_MODWS: the Mod Workshop on F8 (test switch until it is in the options menu) [docs: HANDOFF, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_XBR` (tools/patch_gpu.py) - LANDSTALKER_XBR=0|1: xBR off / on (wins over the saved choice) [docs: HANDOFF]
 - `LANDSTALKER_Z80BOOT` (tools/sndnative.c) - here): the refresh register's per-fetch count and WZ. Env LANDSTALKER_Z80BOOT=gpgx = GPGX's interpreter; =check = ours AND GPGX's on the same state, every register, [docs: HANDOFF, INDEX, SOUND_PLAN]
@@ -627,7 +631,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_swordshadow` (tools/patch_gpulight.py) - v5 GL5e: Options > Graphics > Sword Shadows (id 58, ~/.landstalker_swordshadow, env LANDSTALKER_SWORDSHADOW=0|1 wins), default On; GPU light engine only
 - `~/.landstalker_tbox` (tools/patch_tbox.py) - Options > Video > Map Behind Text Off / On, default On; file ~/.landstalker_tbox, env LANDSTALKER_TBOX=0|1 wins
 - `~/.landstalker_tilepack` (tools/mktilepack.py, tools/patch_own.py) - -
-- `~/.landstalker_trailer` (remake/tools/sprint_mock.py, tools/animsurvey.py, tools/lightsurvey.py) - -
+- `~/.landstalker_trailer` (remake/tools/sprint_mock.py, tools/animsurvey.py, tools/lightsurvey.py) - trailer 3 (2026-12-06): TRAILER_OUT=~/.landstalker_trailer/v3
 - `~/.landstalker_water` (tools/patch_water.py) - -
 - `~/.landstalker_window` (build.sh, tools/patch_winmem.py) - -
 - `~/.landstalker_xbr` (build.sh, tools/patch_gpu.py, tools/patch_xbr.py) - LK_GPU v3: Options > Display > xBR (id 69, tools/patch_xbr.py), ~/.landstalker_xbr 0|1, default Off

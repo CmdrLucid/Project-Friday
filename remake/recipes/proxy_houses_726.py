@@ -77,6 +77,8 @@ def facade(M):
     M.face("dark", [G(D0, Y - 1.2, Z0), G(D1, Y - 1.2, Z0), G(D1, Y - 1.2, Z0 + 37), G(D0, Y - 1.2, Z0 + 37)][::-1], [(0, 0), (1, 0), (1, 1), (0, 1)])
     M.box("plank", 712.5, 726.0, -(Y + 1.5), -(Y + 0.5), Z0 + 16, Z0 + 34.5)   # framed sign
     M.box("dark", X0, X1, -(Y - 1.0), -(Y - 9.0), Z0, 208.0)   # the core up to the cliff top 208 (closes the logs against the cliff; keeps the cliff columns at their height)
+    M.box("dark", X1, 800.0, -Y, -(Y - 16.0), Z0, 208.0)   # 2026-12-06 (user rec_20261206_1803 frame 3790: a dark vertical stripe right of the house): the op owns cells 44..49 and the
+    # uncovered rest of cell 49 (x 785..800) was flattened to the ground = a slot in the cliff whose unlit side face showed; the cliff column there, front exactly on y = 400
 
 M = blx.Mesh("house_726_f", mats); M.density = 1.0
 facade(M)
