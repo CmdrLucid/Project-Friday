@@ -342,7 +342,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
-- `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: INDEX, MAP]
+- `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_OWN_ACT_CRAM` (tools/patch_own.py) - static int lk_o_actcram; /* LANDSTALKER_OWN_ACT_CRAM=1: the fade level is read from the VDP's CRAM (old way) instead of the game's active palette copy $FF0ED0 */ [docs: INDEX]
 - `LANDSTALKER_OWN_ANIM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
@@ -554,8 +554,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSSHOT_EDIT` (tools/patch_modws.py) - text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) */
 - `LANDSTALKER_WSSHOT_FILTER` **(test aid)** (tools/patch_modws.py) - test aid: filter of the Texts page (0 all, 1 changed, 2 not translated, 3 refused)
 - `LANDSTALKER_WSSHOT_LANG` **(test aid)** (tools/patch_modws.py) - test aid: language code of the Texts page
-- `LANDSTALKER_WSSHOT_MSG` **(test aid)** (tools/patch_modws.py) - test aid: this message (green) on the page, as after 'Saved' / 'Listening [docs: INDEX]
-- `LANDSTALKER_WSSHOT_ROW` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Music / Sound effects page [docs: HANDOFF, INDEX]
+- `LANDSTALKER_WSSHOT_MSG` **(test aid)** (tools/patch_modws.py) - test aid: this message (green) on the page, as after 'Saved' / 'Listening [docs: DEBUGGING, INDEX]
+- `LANDSTALKER_WSSHOT_ROW` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Music / Sound effects page [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_WSSHOT_SEARCH` **(test aid)** (tools/patch_modws.py) - test aid: search text of the Texts page
 - `LANDSTALKER_WSSHOT_SEL` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Texts page
 - `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects) [docs: DEBUGGING]
