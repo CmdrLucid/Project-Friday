@@ -1,8 +1,18 @@
 **Project-Friday {VERSION} - Landstalker (Mega Drive) recompiled for Steam Deck / Linux and Windows.**
 
-### New since v1.13.0
-- Lighting performance improvements
-- Lighting fixes
+### Project-Friday 2.0
+Landstalker, translated from the cartridge's 68000 code into a native program that is built on your machine from your own ROM. What 2.0 brings together:
+- **Own renderer:** widescreen with real map content, full height, CRT / scanline filters, xBR, de-dither, no sprite limit and no flicker
+- **Lighting:** torches, lava, windows and the sword light the rooms; figures, houses and trees cast shadows from their real 3D shape; day and night outdoors; particles, water reflections, heat haze, cloud shadows
+- **Comfort:** modern HUD, save states with pictures, quick items, sprint, fast forward, native pace (no slow motion in busy rooms), dialogue over the map
+- **Languages:** English, German, French, Spanish, Italian, Russian, Ukrainian, Korean, and Japanese from your own Japanese ROM
+- **Mod Workshop:** own music and sound effects, own texts and names, export / import of mods
+- **Steam Deck / Linux and Windows;** every addition can be switched off: with all options off the game plays like the original cartridge
+
+### New since v1.13.1
+- Lighting fixes in many rooms (hard light edges at rocks, stairs and cliffs, phantom bushes on paths, a light shaft in a cave)
+- Sprint: the endless stairs before Nole loop correctly again (sprinting could skip the loop and end in a black room)
+- Mod Workshop: the Music page no longer draws messages over the folder lines; on the Music and Sound effects pages X picks the song / sound and B listens
 - Your settings, save files and mods keep working
 
 ### Downloads
