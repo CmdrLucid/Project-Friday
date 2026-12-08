@@ -18034,6 +18034,18 @@
         "surface": true,
         "floor": 144,
         "why": "room 514 ROCK SPUR in front of the west exit platform (2026-12-08, user rec_20261207_1924 at the west stairs: 'das Felsteil links hinten gar nicht beleuchtet ... da fehlt eine 3D-Form'): the drawn rock below the 208 platform stood on blocked height-0 cells that the water rule filled at 88 / 136 (a pit, no face for the sword glow); rounded rock under the platform and the steps from their front edges (y 480) to the drawn foot bulging to y 506 at x 443, on the 144 floor; remake/recipes/proxy_rock_514w.py"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          29,
+          28,
+          30,
+          29
+        ],
+        "file": "proxies/stairs_514_w.obj",
+        "surface": true,
+        "why": "room 514 WEST EXIT STAIRS, steps 192 / 176 (2026-12-08, user rec_20261207_1924 jump mark at the top step: hard vertical light edge): the object rule made both steps small objects on the 144 ground whose lathes were removed (remove [30,30] / [31,30]), so the view ray saw the platform's +x riser down to 144 = one tall lit wall in the sword glow ending in a hard edge; the drawn steps as a solid with rounded noses; remake/recipes/proxy_stairs_514w.py"
       }
     ],
     "515": [
@@ -21256,6 +21268,18 @@
           0
         ],
         "why": "room 525 INVISIBLE BARRIER IN THE LAKE (2026-11-28, user: dark triangle on the water west of the temple terrace, at night): height map $4200 (blocked, height 2 = 32) cells where the picture shows only water; the light built a 32 block whose shadow lay as a triangle on the lake -> water 0 (the game's collision is untouched)"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          45,
+          43,
+          48,
+          44
+        ],
+        "file": "proxies/rock_525_t.obj",
+        "surface": true,
+        "why": "room 525 PINE TERRACE ROCK (2026-12-08, user rec_20261206_1856 / rec_20261207_1924: hard vertical sword-glow edge on the rock behind Nigel at 49.0F,45.07): barrier cells 45..48 x 43..44 were a water hole (32 / 152 / 216) + a 176 floor, so the drawn rock face left of the 224 riser (49, 44) was missing and the glow saw the lake past the riser's end; the drawn face continues the riser plane y 720 up to the 224 pine plateau (measured U 1200 V 506.7), left end x 720; rounded front / left edges; remake/recipes/proxy_rock_525.py"
       }
     ],
     "526": [
