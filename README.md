@@ -7,7 +7,7 @@ Non-commercial, open source, a hobby project. Not affiliated with Sega or Climax
 
 ## Video
 
-[![Project-Friday on YouTube](https://img.youtube.com/vi/XXYhEBV57Co/hqdefault.jpg)](https://www.youtube.com/watch?v=XXYhEBV57Co)
+[![Project-Friday on YouTube](https://img.youtube.com/vi/dbzS2FSwDFk/hqdefault.jpg)](https://www.youtube.com/watch?v=dbzS2FSwDFk)
 
 ## Download and start
 
