@@ -322,3 +322,4 @@
 - L2500: Session 2026-12-07 evening: trailer 3 E -> G (HANDOFF 0a639, NEXT -380)
 - L2506: Light faults rec_20261207_1924 (2026-12-07 night .. 12-08, HANDOFF 0a640)
 - L2519: Mod Workshop Music page overlap + buttons (2026-12-08 evening, HANDOFF 0a642, NEXT -384)
+- L2525: Room 421 stairs loop skipped by Sprint (2026-12-08 night, HANDOFF 0a643, NEXT -386)
