@@ -64,3 +64,21 @@ Order agreed: 2 -> 6 -> 4 -> 3 -> (1). Each one first as a preview video for the
 2026-11-05 night (dev 0b91956): Particles (id 49) and Enemy Dissolve (id 50, tools/patch_dissolve.py) BUILT; shafts lengthened; next: heat haze.
 2026-11-06 (dev de1396e): Heat Haze (id 51, tools/patch_haze.py), Water Reflections (id 52, tools/patch_water.py; texture kept, original blue, reflection from the feet; glints / wading rings dropped) and Cloud Shadows (id 53, tools/patch_clouds.py) BUILT. List (C) done except item 5/7/8/9 (not chosen). Open idea: day / night cycle (fireflies ready).
 2026-11-06 later (dev d80b624): DAY / NIGHT CYCLE built (Lighting, option id 54; time-lapse L5 + R5). Ideas on top: lit windows at night, indoor brightness by time of day, day length in the menu.
+
+## (D) 8-way walking: straight screen directions (idea only, NOT built; YouTube comment on the 2.0 trailer 2026-12-09, user: 'in die Ideenliste aufnehmen')
+A viewer had it in his own ROM hack: straight up / down / left / right on the d-pad move Nigel straight on the SCREEN (both iso axes) at the
+diagonal speed / sqrt(2). Original (lordmir disasm `HandleDirectionalControl $001936`, 32 x bra.w by d-pad nibble + confusion bit): the four
+walking directions are the d-pad DIAGONALS (HandleUpLeft = NW -X, HandleUpRight = NE -Y, HandleDownLeft, HandleDownRight); a single
+direction picks one of its two diagonals by the sprite's mirror bit (`RotationAndSize` bit 6 = the last facing), e.g. HandleUpButton.
+**User decisions (2026-12-09): an option, DEFAULT OFF (Off = the original bit exact); IN THE AIR the original behaviour** (jump length stays exact:
+alternating axes would halve it per axis, gaps crossed diagonally in the original could not be cleared).
+Plan:
+ * a single direction while on the ground and the option is On: ALTERNATE the two diagonal handlers frame by frame (UP = NW, NE, NW, ..):
+   every single step is an original step (collision, cell-boundary tests, door / stair handlers unchanged), the screen line is straight and the
+   speed is exactly normal / sqrt(2);
+ * facing (viewer's rule): straight up = back sprite mirrored as the last facing, straight down = front sprite mirrored as the last facing,
+   left / right = front (down) sprite, mirrored for right;
+ * Sprint: the sprint step applies to each alternating step as now (patch_sprint.py wraps the same 32 table entries); its existing guards stay
+   (Nole staircase floor $28 = normal step, a blocked sprint step falls back per axis);
+ * to test: doors (HandleFloorDoorXX need SubY > 9), ice, ladders, conveyors, the confusion half of the table (entries 16..31), the analog stick,
+   recordings (the option state must be recorded like Sprint) + timebench IDENTICAL with the option Off.
