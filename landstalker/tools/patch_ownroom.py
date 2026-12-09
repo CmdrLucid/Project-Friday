@@ -20,7 +20,44 @@ Needs patch_own.py first (vdp_render.c part) and the install chain of func_table
 usage: patch_ownroom.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNROOM v5"
+if len(sys.argv) > 2 and sys.argv[2] == "late":   # second call at the end of build.sh (after patch_gpucomp.py): own rooms stay on the CPU picture path
+    VL = "LK_OWNROOM_LATE v2"
+    p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
+    s = open(p).read()
+    if VL not in s:
+        a = "&& !lk_sm_capture_now && !lk_gc_block && lk_o_mode == 2;"
+        assert s.count(a) == 1, "vdp_render.c: run patch_gpucomp.py first (GPU line test not found)"
+        s = s.replace(a, "&& !lk_sm_capture_now && !lk_gc_block && lk_o_mode == 2 && !lk_or_room_on(rm);   /* " + VL + ": an own room's picture is put in by the CPU loop (the GPU light still runs on it) */", 1)
+        # every read of the ROM room table (RoomDataPtr $0A0A00: tileset, palette, heights, music) by the light / day-night / window code: an own room reads its template's entry
+        n0 = s.count("OL(0xA0A00) + 8u * (uint32_t)lk_o_room") + s.count("OL(0xA0A00) + 8u * (uint32_t)room") + s.count("e = tab + 8u * (uint32_t)room,")
+        s = s.replace("OL(0xA0A00) + 8u * (uint32_t)lk_o_room", "OL(0xA0A00) + 8u * (uint32_t)lk_or_tpl(lk_o_room)")
+        s = s.replace("OL(0xA0A00) + 8u * (uint32_t)room", "OL(0xA0A00) + 8u * (uint32_t)lk_or_tpl(room)")
+        s = s.replace("e = tab + 8u * (uint32_t)room,", "e = tab + 8u * (uint32_t)lk_or_tpl(room),")
+        s = "extern int lk_or_tpl(int room);   /* " + VL + " (tools/patch_ownroom.py late) */\n" + s
+        print("vdp_render.c: %d room table reads now use the own room's template" % n0)
+        t0 = "static const int16_t lk_lt_plant[][5] = { "
+        assert s.count(t0) == 1, "vdp_render.c: plant table of patch_lights.py not found"
+        i0 = s.index(t0); i1 = s.index("};\n", i0) + 3
+        s = s[:i0] + s[i0:i1].replace("lk_lt_plant[][5]", "lk_lt_plant_b[][5]", 1) + """static const int16_t (*lk_lt_plant)[5] = lk_lt_plant_b;   /* LK_OWNROOM_LATE: the rows in use (built in, or built in + an own room's) */
+static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plant light models (from its file) are appended to the built in rows */
+  static int last = -99; static int16_t (*buf)[5]; extern int lk_or_plants(int room, const int16_t (**rows)[5]); const int16_t (*own)[5]; int n = 0, m, k;
+  if (room == last) return; last = room;
+  m = lk_or_plants(room, &own);
+  if (m <= 0) { lk_lt_plant = lk_lt_plant_b; return; }
+  while (lk_lt_plant_b[n][0] >= 0) n++;
+  free(buf); buf = (int16_t (*)[5])malloc(sizeof *buf * (size_t)(n + m + 1)); if (!buf) { lk_lt_plant = lk_lt_plant_b; return; }
+  memcpy(buf, lk_lt_plant_b, sizeof *buf * (size_t)n); memcpy(buf + n, own, sizeof *buf * (size_t)m); for (k = 0; k < 5; k++) buf[n + m][k] = k ? 0 : -1;
+  lk_lt_plant = (const int16_t (*)[5])buf;
+}
+""" + s[i1:]
+        fk = "for (k = 0; lk_lt_plant[k][0] >= 0; k++)"
+        nf = s.count(fk); assert nf >= 1, "vdp_render.c: plant room search not found"
+        s = s.replace(fk, "for (k = (lk_or_plantswap(lk_o_room), 0); lk_lt_plant[k][0] >= 0; k++)")
+        print("vdp_render.c: plant table swappable, %d room searches" % nf)
+        open(p, "w").write(s)
+        print("vdp_render.c patched:", VL)
+    sys.exit(0)
+VER = "LK_OWNROOM v6"
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 p = os.path.join(root, "src/func_table.c")
@@ -28,9 +65,9 @@ s = open(p).read()
 if VER not in s:
     anchor = "void func_table_init(void) {\n"
     assert s.count(anchor) == 1, "func_table.c: func_table_init not found"
-    module = r'''/* ---- LK_OWNROOM v5: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
+    module = r'''/* ---- LK_OWNROOM v6: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
 #include <dirent.h>
-typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex; uint8_t ex[32][6]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing; z16: 16 x the height of the 3D point the pixel shows (-32768 none) */
+typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; int16_t (*pl)[5]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing; z16: 16 x the height of the 3D point the pixel shows (-32768 none) */
 static lk_or_t *lk_or_rooms[1024];
 static int lk_or_n, lk_or_state = -1, lk_or_empty = -1, lk_or_applied = -1;
 static gen_func_t lk_or_o_params, lk_or_o_visit, lk_or_o_isp, lk_or_o_setz, lk_or_o_warps;
@@ -41,7 +78,7 @@ static void lk_or_file(const char *fnm) {   /* one .lkroom file (tools/ownroom_e
   fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); d = (uint8_t *)malloc((size_t)n);
   if (!d || fread(d, 1, (size_t)n, f) != (size_t)n) { fclose(f); free(d); fprintf(stderr, "ownroom: read error %s\n", fnm); return; }
   fclose(f);
-  if (n < 22 || memcmp(d, "LKRM", 4) || lk_or_rw(d + 4) != 4) { free(d); fprintf(stderr, "ownroom: %s is not a version 4 own room file (export it again)\n", fnm); return; }
+  if (n < 22 || memcmp(d, "LKRM", 4) || lk_or_rw(d + 4) != 6) { free(d); fprintf(stderr, "ownroom: %s is not a version 6 own room file (export it again)\n", fnm); return; }
   room = lk_or_rw(d + 6); W = lk_or_rw(d + 10); H = lk_or_rw(d + 12);
   if (room < 816 || room > 1023 || lk_or_rw(d + 8) > 815 || n < 23 + 2L * 74 * 74 + 5L * W * H) { free(d); fprintf(stderr, "ownroom: %s: room %d / template %d out of range or file too short\n", fnm, room, lk_or_rw(d + 8)); return; }
   r = (lk_or_t *)calloc(1, sizeof *r); if (!r) { free(d); return; }
@@ -54,9 +91,12 @@ static void lk_or_file(const char *fnm) {   /* one .lkroom file (tools/ownroom_e
       r->z16[i] = (int16_t)z;
       r->pic[i] = none ? 0xFFFF : (uint16_t)((cb > 7 ? 7 : cb) << 6 | (cg > 7 ? 7 : cg) << 3 | (cr > 7 ? 7 : cr)); } }
   { const uint8_t *q = d + 22 + 2 * 74 * 74 + 5L * W * H; int k; r->nex = *q++; if (r->nex > 32 || n < (q - d) + 6L * r->nex) r->nex = 0;
-    for (k = 0; k < r->nex; k++, q += 6) memcpy(r->ex[k], q, 6); }   /* exits: x, y, target room (word), target x, y (game cells) */
+    for (k = 0; k < r->nex; k++, q += 6) memcpy(r->ex[k], q, 6);   /* exits: x, y, target room (word), target x, y (game cells) */
+    if (q + 2 <= d + n) { r->npl = lk_or_rw(q); q += 2; if (q + 7L * r->npl > d + n) r->npl = 0; }   /* plant light models: model, x * 4, y * 4, z (rows of lk_lt_plant) */
+    r->pl = r->npl ? (int16_t (*)[5])calloc((size_t)r->npl, sizeof *r->pl) : NULL; if (!r->pl) r->npl = 0;
+    for (k = 0; k < r->npl; k++, q += 7) { r->pl[k][0] = (int16_t)room; r->pl[k][1] = q[0]; r->pl[k][2] = (int16_t)lk_or_rw(q + 1); r->pl[k][3] = (int16_t)lk_or_rw(q + 3); r->pl[k][4] = (int16_t)lk_or_rw(q + 5); } }
   free(d);
-  if (lk_or_rooms[room]) { free(lk_or_rooms[room]->pic); free(lk_or_rooms[room]->z16); free(lk_or_rooms[room]); } else lk_or_n++;
+  if (lk_or_rooms[room]) { free(lk_or_rooms[room]->pic); free(lk_or_rooms[room]->z16); free(lk_or_rooms[room]->pl); free(lk_or_rooms[room]); } else lk_or_n++;
   lk_or_rooms[room] = r;
   printf("ownroom: %s: room %d (template %d), picture %d x %d, %d exit(s), start cell %d,%d height %d = LANDSTALKER_WARP=%d:%d.08,%d.08\n", fnm, room, r->tpl, W, H, r->nex, r->sx, r->sy, r->sh, room, r->sx + 12, r->sy + 12);
   fflush(stdout);
@@ -127,6 +167,7 @@ int lk_or_z(int room, int U, int V) {   /* z16 of the picture point (U, V), -327
   if (i < 0 || j < 0 || i >= r->W || j >= r->H) return -32768;
   return r->z16[j * r->W + i];
 }
+int lk_or_plants(int room, const int16_t (**rows)[5]) { const lk_or_t *r = lk_or_get(room); *rows = r ? (const int16_t (*)[5])r->pl : NULL; return r ? r->npl : 0; }   /* the light's plant model instances of an own room */
 int lk_or_tpl(int room) { const lk_or_t *r = lk_or_get(room); return r ? r->tpl : room; }   /* the ROM room whose tables stand in for `room` */
 int lk_or_room_on(int room) { return lk_or_get(room) != NULL && lk_or_applied == room; }   /* an own room is loaded and its height map in place */
 int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V): -1 = nothing (black), else 9 bit colour */
@@ -140,7 +181,7 @@ int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V):
     s = s.replace(anchor, module + anchor, 1)
     w = "        lk_warp_install();   /* LANDSTALKER_WARP test aid */\n"
     assert s.count(w) == 1, "func_table.c: run patch_warp.py first (install chain)"
-    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v5 */\n", 1)
+    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v6 */\n", 1)
     open(p, "w").write(s)
     print("func_table.c patched:", VER)
 

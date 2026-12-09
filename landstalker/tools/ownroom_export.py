@@ -17,9 +17,12 @@ Picture: RGB in the own renderer's image coordinates (U = BG-relative x + 1184, 
 U = 16 (X - Y) + 1184, V = 8 (X + Y)); per pixel the surface cell (x, y, height) it shows (terrain: ray cast, element: anchor) for the
 occlusion of figures (z16 = 16 x the height of the 3D point the pixel shows, roomvillage.compose); black pixels with no z = nothing.
 
-File (big endian): 'LKRM', u16 version 4, u16 room number (816..1023), u16 template room, u16 picture W, u16 picture H, i16 U0, i16 V0, u8 start x, u8 start y,
+File (big endian): 'LKRM', u16 version 6, u16 room number (816..1023), u16 template room, u16 picture W, u16 picture H, i16 U0, i16 V0, u8 start x, u8 start y,
 u8 start height, u8 0 (start = room file cell), then 74 x 74 u16 height map words in RAM order (row y, column x = room file cell + 12), W x H x 3 RGB, W x H x i16 z16 (-32768 = none), u8 number of exits,
-per exit u8 x, u8 y (game cells = file cell + 12), u16 target room, u8 target x, u8 target y (game cells).
+per exit u8 x, u8 y (game cells = file cell + 12), u16 target room, u8 target x, u8 target y (game cells),
+u16 number of plant light models, per model u8 model (index in the sorted data/plants.json models), i16 x * 4, i16 y * 4, i16 z (world units).
+Light (--lightdata BIN): data/light_proxies.json + this room's ops (moved element meshes, plant cells) -> 'patch_lights.py --data-bin' -> BIN for
+LANDSTALKER_LIGHTDATA (the plant instances travel in the room file).
 Exits (room file 'exits': [{"at": [x, y], "dir": "NE" | "SE" | "SW" | "NW" | "door", "width": n, "look": set exit look, "to": ROOM,
 "to_at": [x, y]}] (roomstairs.exit_cells; the look = the source exit's picture copied onto the exit cells), to_at in the TARGET's
 game cells, own target rooms' file cells + 12): NE / SE / SW / NW = an edge exit as in the original (door cell type 1..4, a corridor cell
@@ -28,6 +31,43 @@ Use:  python3 tools/ownroom_export.py ROM ROOM.json OUT.lkroom [--room N] [--tem
 import sys, os, json, struct, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roomvillage, roomkit, romroom, romrender
+
+OBJDIR = [None]
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
+
+def light_parts(spec, Hf, room, objdir):
+    """light shapes of the placed elements (elements.json 'light'): plant model instances [model, x, y, z] (world units, like data/plants.json)
+    and light correction ops for the room (data/light_proxies.json format: 'mesh' = the element's measured model, moved; 'plantcells' = its
+    collision cells are a plant's ground, not a box); mesh OBJ files are written moved into objdir (absolute paths in the ops)"""
+    lib = roomkit.lib_load(); plants, ops, done = [], [], {}
+    items = [(p['el'], tuple(p['at'])) for p in spec.get('place', [])]
+    for f in spec.get('forest', []):
+        X0, Y0, X1, Y1 = f['rect']; st = f.get('step', 1)
+        items += [(f.get('el', 'pine'), (x, y)) for y in range(Y0, Y1 + 1, st) for x in range(X0, X1 + 1, st)]
+    for name, (ax, ay) in items:
+        L = lib[name].get('light')
+        if not L: continue
+        h = Hf((ax, ay)); gx, gy = ax + 12, ay + 12
+        for m, ox, oy, oz in L.get('plants', []): plants.append((m, gx * 16 + ox, gy * 16 + oy, h * 16 + oz))
+        if L.get('plantcells'): ops.append({'op': 'plantcells', 'cells': [gx, gy, gx, gy]})
+        M = L.get('mesh')
+        if M:
+            dx, dy, dz = (gx - M['src_cell'][0]) * 16, (gy - M['src_cell'][1]) * 16, h * 16 - M['src_z']
+            key = (M['file'], dx, dy, dz)
+            if key not in done:
+                os.makedirs(objdir, exist_ok=True)
+                fn = os.path.join(objdir, '%s_%d_%d_%d.obj' % (os.path.basename(M['file'])[:-4], dx, dy, dz))
+                with open(os.path.join(DATA, M['file'])) as fi, open(fn, 'w') as fo:
+                    fo.write('# moved copy of data/%s for own room %d (tools/ownroom_export.py; ROM-free, test folder only)\n' % (M['file'], room))
+                    for l in fi:
+                        if l.startswith('v '):
+                            x, y, z = map(float, l.split()[1:4]); fo.write('v %.3f %.3f %.3f\n' % (x + dx, y + dy, z + dz))
+                        elif not l.startswith('#'): fo.write(l)
+                done[key] = fn
+            c = M['cells']; op = {'op': 'mesh', 'cells': [c[0] + dx // 16, c[1] + dy // 16, c[2] + dx // 16, c[3] + dy // 16], 'file': done[key], 'surface': True}
+            if 'floor' in M: op['floor'] = M['floor'] + dz
+            ops.append(op)
+    return plants, ops
 
 def export(rom, spec, room, tpl):
     cellmap = {}
@@ -65,7 +105,8 @@ def export(rom, spec, room, tpl):
         cand = [(abs(x - RW // 2) + (RH - 1 - y), (x, y)) for (x, y) in hm if all(free((x + i, y + j)) for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2))]
         st = list(min(cand)[1])
     sx, sy = st; sh = (hm[(sx, sy)] >> 8) & 15
-    out = bytearray(b'LKRM' + struct.pack('>HHHHHhhBBBB', 4, room, tpl, W, H, x0 + 1184, y0 + 192, sx, sy, sh, 0))
+    plants, lops = light_parts(spec, Hf, room, OBJDIR[0])
+    out = bytearray(b'LKRM' + struct.pack('>HHHHHhhBBBB', 6, room, tpl, W, H, x0 + 1184, y0 + 192, sx, sy, sh, 0))
     for y in range(74):                                          # RAM index = game cell = room file cell + 12 (FORMATS: the ROM stream's height map lands 12 cells in)
         for x in range(74): out += struct.pack('>H', hm.get((x - 12, y - 12), 0x4000))
     out += rgb
@@ -75,18 +116,36 @@ def export(rom, spec, room, tpl):
     assert len(exits) <= 32, 'at most 32 exit cells per room (the game\'s warp list)'
     out += bytes((len(exits),))
     for col in exits: w = col['warp']; out += struct.pack('>BBHBB', w[0] + 12, w[1] + 12, col['to'], col['to_at'][0], col['to_at'][1])
-    return bytes(out), (W, H, rgb), hm, (sx, sy, sh)
+    names = sorted(json.load(open(os.path.join(DATA, 'plants.json')))['models'])   # the same model order as tools/patch_lights.py plant_table
+    out += struct.pack('>H', len(plants))
+    for m, x, y, z in plants: out += struct.pack('>Bhhh', names.index(m), int(round(4 * x)), int(round(4 * y)), int(z))
+    return bytes(out), (W, H, rgb), hm, (sx, sy, sh), (plants, lops)
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('rom'); ap.add_argument('roomfile'); ap.add_argument('out')
     ap.add_argument('--room', type=int, default=900, help='own room number 816..1023 (default 900)')
     ap.add_argument('--template', type=int, default=726, help='original room that lends tileset / palette / music (default 726 Destel, tileset 7)')
     ap.add_argument('--png', help='also write the picture')
+    ap.add_argument('--lightdata', help='also write the light data file (all rooms + this one) for LANDSTALKER_LIGHTDATA')
     a = ap.parse_args()
     rom = open(a.rom, 'rb').read(); spec = json.load(open(a.roomfile))
     print('ownroom_export: composing the picture (about 1 to 2 minutes) ...', flush=True)
     assert 816 <= a.room <= 1023 and 0 <= a.template <= 815, 'room 816..1023, template 0..815'
-    data, (W, H, rgb), hm, start = export(rom, spec, a.room, a.template)
+    OBJDIR[0] = a.out + '.light'
+    data, (W, H, rgb), hm, start, (plants, lops) = export(rom, spec, a.room, a.template)
+    if a.lightdata:
+        import subprocess
+        lp = json.load(open(os.path.join(DATA, 'light_proxies.json')))
+        for r, lst in lp['rooms'].items():
+            for e in lst:
+                if 'file' in e: e['file'] = os.path.abspath(os.path.join(DATA, e['file']))
+        lp['rooms'][str(a.room)] = lops
+        mj = a.out + '.light.json'; json.dump(lp, open(mj, 'w'))
+        print('ownroom_export: light data (%d plant models, %d ops) -> %s ...' % (len(plants), len(lops), a.lightdata), flush=True)
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'patch_lights.py'), '--data-bin', a.lightdata],
+                           env=dict(os.environ, LANDSTALKER_LIGHTPROXY_JSON=mj), capture_output=True, text=True)
+        print((r.stdout + r.stderr).strip().splitlines()[-1] if (r.stdout + r.stderr).strip() else 'patch_lights: no output')
+        if r.returncode: sys.exit('ownroom_export: light data FAILED')
     open(a.out, 'wb').write(data)
     if a.png: romrender.png(a.png, W, H, rgb)
     nb = sum(1 for w in hm.values() if w & 0x4000)

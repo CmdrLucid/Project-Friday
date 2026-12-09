@@ -155,6 +155,17 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   roomterrain.py but not used). (2) exits get a LOOK from the set ('exit_looks'): "path_sw" = the 6 cells of Destel's exit to 482 (door row,
   corridor, warp row, stream 46..47 / 47..49) copied 1:1 onto the exit's cells -> a dirt path tongue over the edge as in the original.
   Room file exits now have "width" (one warp entry per column, target cells side by side). USER CHECK OPEN (picture).
+- STEP 3 LIGHT, first cut (same day, hidden-window GPU pictures, NOT played): (1) Lighting On showed a black room: GPU-composed lines skip
+  lk_own_row's pixel loop -> own room lines stay CPU lines (late part of patch_ownroom.py after patch_gpucomp: '&& !lk_or_room_on(rm)' in the
+  GPU line test; the GPU light still runs on them). (2) 12 h == 22 h: 20 reads of the ROM room table by the light / day-night / window code used
+  room 900 -> all now read the template's entry (outdoor, tileset 7). (3) element light shapes from the ORIGINAL light data, no new models:
+  elements.json "light": pine / bush = plant model instances (data/plants.json models, at game cell * 16 + 15 like their source rooms 457 /
+  424), stone pillar = data/proxies/pillar_564_0.obj, big tree / tree house = warp_tree_510.obj, moved with the element (OBJ copies in the test
+  folder); plant instances travel in the room file (v6) and are appended to the light's plant rows at room load (lk_lt_plant made swappable);
+  meshes + 'plantcells' ops go through 'ownroom_export.py --lightdata BIN' (data/light_proxies.json + the room's ops -> patch_lights.py
+  --data-bin, 335 MB, test aid LANDSTALKER_LIGHTDATA). CHECKED (light / unlit ratio picture, 15 h): pillar, pine group, terrace wall and Nigel
+  cast shadows; night = blue. Open: the light data file is a test aid (a runtime path for own rooms' meshes is needed before the editor),
+  stairs / railings have no light shapes yet (only the height map), the sword glow at night not checked.
 - Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
 
 ## Open

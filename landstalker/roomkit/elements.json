@@ -56,7 +56,24 @@
      17408
     ]
    ],
-   "status": "OK by the user 2026-12-03 (x4 check: capital, shaft and foot complete, no pine)"
+   "status": "OK by the user 2026-12-03 (x4 check: capital, shaft and foot complete, no pine)",
+   "light": {
+    "mesh": {
+     "file": "proxies/pillar_564_0.obj",
+     "cells": [
+      47,
+      21,
+      47,
+      21
+     ],
+     "src_cell": [
+      47,
+      21
+     ],
+     "src_z": 16
+    },
+    "note": "the measured pillar model of room 564 (remake/recipes/pillar_739), moved with the element"
+   }
   },
   "pine_two_oaks": {
    "name": "Pine behind two round trees (Greenmaze)",
@@ -302,7 +319,19 @@
      17152
     ]
    ],
-   "status": "OK by the user 2026-12-03"
+   "status": "OK by the user 2026-12-03",
+   "light": {
+    "plants": [
+     [
+      "pine",
+      15,
+      15,
+      0
+     ]
+    ],
+    "plantcells": true,
+    "note": "light model = the plant model 'pine' (data/plants.json), at game cell * 16 + 15 like room 457's pine at seed (8, 13): (335, 415)"
+   }
   },
   "bushes_four": {
    "name": "Four round bushes (room 488)",
@@ -418,7 +447,18 @@
      256
     ]
    ],
-   "status": "OK by the user 2026-12-03"
+   "status": "OK by the user 2026-12-03",
+   "light": {
+    "plants": [
+     [
+      "bush",
+      15,
+      15,
+      0
+     ]
+    ],
+    "note": "plant model 'bush', like room 424's bush at seed (11, 12): (383, 399)"
+   }
   },
   "big_tree_top": {
    "src": 512,
@@ -2182,7 +2222,25 @@
      0
     ]
    ],
-   "status": "OK by the user 2026-12-03"
+   "status": "OK by the user 2026-12-03",
+   "light": {
+    "mesh": {
+     "file": "proxies/warp_tree_510.obj",
+     "cells": [
+      23,
+      22,
+      38,
+      36
+     ],
+     "src_cell": [
+      32,
+      28
+     ],
+     "src_z": 0,
+     "floor": 0
+    },
+    "note": "the big apple tree model of the tree-warp map (remake/recipes/warp_tree_510), moved with the element (tree house: same tree, the open door is only drawn)"
+   }
   },
   "tree_door_piece": {
    "name": "Big warp tree trunk with the open door, no face (tree room 512 swap piece)",
@@ -2567,7 +2625,25 @@
      0
     ]
    ],
-   "status": "to check"
+   "status": "to check",
+   "light": {
+    "mesh": {
+     "file": "proxies/warp_tree_510.obj",
+     "cells": [
+      23,
+      22,
+      38,
+      36
+     ],
+     "src_cell": [
+      32,
+      28
+     ],
+     "src_z": 0,
+     "floor": 0
+    },
+    "note": "the big apple tree model of the tree-warp map (remake/recipes/warp_tree_510), moved with the element (tree house: same tree, the open door is only drawn)"
+   }
   }
  }
 }
