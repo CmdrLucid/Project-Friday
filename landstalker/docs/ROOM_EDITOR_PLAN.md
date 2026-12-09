@@ -124,6 +124,14 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
 - WORKS (hidden window, carrier 726, LANDSTALKER_WARP=726:35.08,53.08 + LANDSTALKER_GOTO): the village shows, Nigel stands at Z $10
   (ground 1), walks, is blocked by the step in front of a stair. Learned: the RAM height map index = game cell = room file cell + 12
   (the first try wrote it 12 cells off: Z 0, Nigel stuck); warp / overlay tiles are DECIMAL, sub-tile hex.
+- v2 (same day, user: 'brauchen wir den Traegerraum? ... generell einen neuen aufsetzen'): OWN ROOM NUMBERS 816..1023 (the game masks
+  warp / exit room words with $3FF, so below 1024; every room-indexed array of our runtime has 1024 entries). Index tables hooked:
+  LoadRoomParams `$002B4E` (d0 -> template room: tileset / blocks / palette / heights / music), SetRoomVisited `$00293C` (skipped),
+  InitialiseSprites `$01953A` (run with g_RmNum1 = room 11, the first without figures, then back); SetPlayerZ pre-hook as before; own renderer:
+  rooms 816..1023 drawn when loaded, lk_o_room_load reads the template's tileset. Searched lists (exits, transitions, fall / climb, dialogue,
+  gfx swaps) simply do not find the number. CHECKED (hidden window): LANDSTALKER_WARP=900:35.08,53.08 -> room 900 loads (template 726), picture
+  right, Nigel walks, blocked by the pine group (file 26..28 / 40..42 = game 38..40 / 52..54); Lighting On at 12 h / 22 h: no crash, but the
+  room is BLACK (the GPU light composes the scenery from the block layers, empty here) -> step 3.
 - Open in step 1: climbing the stairs (Landstalker steps are jumped: test with jump presses), figures behind scenery (depth per pixel from the
   cell map), the carrier's own figures (clear them), fades (own picture does not darken yet), exits, light (test runs with Lighting Off).
 

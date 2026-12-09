@@ -344,7 +344,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
-- `LANDSTALKER_OWNROOM` (tools/patch_ownroom.py) - test switch: own room file (tools/ownroom_export.py) that replaces its carrier room while loaded; unset = the game is unchanged [docs: ROOM_EDITOR_PLAN]
+- `LANDSTALKER_OWNROOM` (tools/patch_ownroom.py) - test switch: own room file (tools/ownroom_export.py) or a folder of them; the rooms get their own room numbers 816..1023; unset = the game is unchanged [docs: ROOM_EDITOR_PLAN]
 - `LANDSTALKER_OWN_ACT_CRAM` (tools/patch_own.py) - static int lk_o_actcram; /* LANDSTALKER_OWN_ACT_CRAM=1: the fade level is read from the VDP's CRAM (old way) instead of the game's active palette copy $FF0ED0 */ [docs: INDEX]
 - `LANDSTALKER_OWN_ANIM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
 - `LANDSTALKER_OWN_CAM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]

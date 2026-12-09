@@ -162,14 +162,14 @@ python3 tools/patch_gfxorg.py .deps/genrecomp
 python3 tools/patch_own.py .deps/genrecomp
 # Stage 3 groundwork: ROM room decoder (C port of romroom.py) + per frame model, read only, check with LANDSTALKER_SMODEL_CHECK=1 (tools/patch_roommodel.py; needs patch_own.py first)
 python3 tools/patch_roommodel.py .deps/genrecomp
-# Own rooms, feasibility probe: LANDSTALKER_OWNROOM=<file.lkroom> (tools/ownroom_export.py) replaces its carrier room's height map + picture (tools/patch_ownroom.py; needs patch_own.py first; inert without the switch)
-python3 tools/patch_ownroom.py .deps/genrecomp
 # HD graphics, display side: HD picture from the compositor's n x n blocks, optional and Off by default (tools/patch_hd.py; needs patch_shot.py and patch_own.py first)
 python3 tools/patch_hd.py .deps/genrecomp
 # 3D room: Options > Video > 3D Room, the room as a 3D scene, camera on the right stick (tools/patch_room3d.py + tools/room3d_game.c; needs patch_hd.py first)
 python3 tools/patch_room3d.py .deps/genrecomp
 # test aid: LANDSTALKER_WARP="610:12.08,20.04" puts Nigel into a room at a spot (headless tests), see tools/patch_warp.py
 python3 tools/patch_warp.py .deps/genrecomp
+# Own rooms with own room numbers 816..1023: LANDSTALKER_OWNROOM=<file.lkroom or folder> (tools/ownroom_export.py) (tools/patch_ownroom.py; needs patch_own.py + patch_warp.py first; inert without the switch)
+python3 tools/patch_ownroom.py .deps/genrecomp
 # audio capture: LANDSTALKER_WAV=file.wav (recompiled build and genrecomp_ref), compare with tools/wavcmp.py (tools/patch_wav.py)
 python3 tools/patch_wav.py .deps/genrecomp
 # audio buffer: ~3 frames of prefill + overflow valve against crackle (tools/patch_audiobuf.py, LANDSTALKER_AUDIO_PREFILL / _MAXQ)
