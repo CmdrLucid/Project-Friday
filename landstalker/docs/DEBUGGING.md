@@ -2528,3 +2528,15 @@ All hidden-window / headless on the Deck in desktop mode (GPU ~200 MHz 93 % of t
 - Lane 1 (x 57): y 25 cell (type $28) entered, SubY 07 -> loop to (40, 53). Lane 2 (x 40, Sprint held p40834..r41345, step 4): SubY 0D, 09, 05 in y 25 -> no loop, on to y 22 (dead end), standing; after the release Nigel walked down (facing $88): y 25 SubY 08 -> the down branch -> y 25 - 28 = 253.
 - Floor type $28 cells (g_HeightMap $FFD192, 148 bytes per row): y 25 x 39-41 / 56-58 (up loop), y 53 x 22-24 / 39-41 (down loop); lane x 22-24 has no up trigger = the way up.
 - Fix LK_SPRINT v6 (no sprint step while Player_GroundType $FF5423 = $28). Replay with the fix (diverges from 41040 on, expected): loops at 41022, 41221, 41625 (down), 41685; no off-map position. Test start ~/Project-Friday-Test/Raum421_Test.sh. Auto quick load at start (LANDSTALKER_QSPLAY without an input script) does NOT work: the user loads the state by hand.
+
+## Own rooms + room editor (2026-12-09, HANDOFF 0a644, NEXT -387)
+All headless / hidden window on the Deck, nothing played by the user. Room 900 = roomkit/rooms/own_test_900.json (nymph village draft 6 + an SW exit).
+- Carrier room probe (v1): Z 0 + stuck = height map written 12 cells off (RAM index = game cell = file cell + 12); warp / overlay tiles are decimal (sub hex).
+- Own numbers (v2): LoadRoomParams / SetRoomVisited / InitialiseSprites hooks; room 900 walks; pine group blocks (file 26..28 / 40..42).
+- Stairs: jumped like the original (input script Up+Right + jump $0010 every 30 frames): Z $10 -> $51 -> terrace $50.
+- Occlusion (v3): bush legs hidden, pine group in front. Exits (v4/v5): void behind a door cell never fires; type 6 alone needs the walk-out; door / corridor / warp cell as Destel works (900 -> 726 at frame 2280). Fades: lk_o_palette read room 900's ROM entry (level search matched an empty palette at 0) -> template.
+- Light: Lighting On black (GPU lines skip the CPU loop) -> CPU lines for own rooms; 12 h == 22 h (20 room table reads) -> template; shadows via the original plant models / meshes; room-file light blob == 335 MB light data file (mean diff 0); Destel 726 with the switch == without (cmp).
+- Composer in C (ownroom_compose.c): tools/ownroom_compose_check.py C vs Python: SAME ROOM (118 normal components differ: Python rebuilds normals from its moved 3-decimal OBJ copy); game pictures json == .lkroom (cmp, light on / off); 1.3 s -> 0.5 s (zl + z reuse); holes test: SAME ROOM.
+- Range v10: room 5000 picture == room 900 (cmp), exit 5000 -> 726 works.
+- Hooks always in (v9): rec_20261208_2111 replayed 14 400 frames, 121 / 121 checkpoints equal to the recording.
+- Editor page (LK_MODWS v30): wsshot tab 5 pictures (palette, canvas, side bar, room list); first background picture is waited for (the shot path has no input loop).
