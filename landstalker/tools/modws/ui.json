@@ -260,6 +260,16 @@
   "ko": "되돌리기",
   "ja": "もとにもどす"
  },
+ "Saved. Load a game first to test the room.": {
+  "de": "Gespeichert. Zum Testen erst einen Spielstand laden.",
+  "fr": "Enregistré. Chargez d'abord une partie pour tester.",
+  "es": "Guardado. Carga antes una partida para probar.",
+  "it": "Salvato. Carica prima una partita per provare.",
+  "ru": "Сохранено. Для теста сначала загрузите игру.",
+  "uk": "Збережено. Для тесту спершу завантажте гру.",
+  "ko": "저장했습니다. 테스트하려면 먼저 게임을 불러오세요.",
+  "ja": "ほぞんしました。テストするにはさきにゲームをロード。"
+ },
  "Could not save!": {
   "de": "Konnte nicht speichern!",
   "fr": "Échec de l'enregistrement !",

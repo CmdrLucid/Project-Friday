@@ -91,7 +91,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v11"   # v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
+VER = "LK_OWNROOM v12"   # v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -232,8 +232,9 @@ static void lk_or_h_warps(void) {   /* LoadAllWarps: the warp list of an own roo
   bus_write8(0xFF1218u + 6u * (uint32_t)r->nex, 0xFF); bus_write8(0xFF1219u + 6u * (uint32_t)r->nex, 0xFF);
   func_table_rts();
 }
-static gen_func_t lk_or_o_loop; static int lk_or_wroom = -1, lk_or_wx, lk_or_wy;
+static gen_func_t lk_or_o_loop; static int lk_or_wroom = -1, lk_or_wx, lk_or_wy; static long lk_or_loopf = -1000;   /* v12: frame of the last game loop step (= a game is running) */
 static void lk_or_h_loop(void) {   /* game loop step $001788: the editor's 'Test room' warp (as the LANDSTALKER_WARP test aid: room words, position, WarpToRoom $00620E) */
+  lk_or_loopf = platform_frame_number();
   if (lk_or_wroom >= 0) { M68kContext sv = g_m68k; int rm = lk_or_wroom; lk_or_wroom = -1;
     bus_write16(0xFF1204u, (uint16_t)rm); bus_write16(0xFF1206u, (uint16_t)rm);
     bus_write8(0xFF5400u, (uint8_t)lk_or_wx); bus_write8(0xFF5401u, (uint8_t)lk_or_wy); bus_write8(0xFF5402u, 8); bus_write8(0xFF5403u, 8);
@@ -241,12 +242,14 @@ static void lk_or_h_loop(void) {   /* game loop step $001788: the editor's 'Test
     func_table_jsr(0x00620Eu, 0x0016ECu); g_m68k = sv; }
   lk_or_o_loop();
 }
-int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose the saved room file, Nigel goes there when the game runs again; room number or -1 */
+static int lk_in_menu(void);   /* patch_options.py: the Start menu runs (its loop $007624 is on the call stack) */
+int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose the saved room file, Nigel goes there when the game runs again; room number, -1 = error,
+                                        -2 = no game running (v12, user 2026-12-09: from the file select the warp waited until a save was loaded, much later) */
   if (lk_or_state < 0) return -1;
+  if (!lk_in_menu() && platform_frame_number() - lk_or_loopf > 30) return -2;
   lk_or_json(json, 900); if (lk_or_lastroom < 0) return -1;
   { const lk_or_t *r = lk_or_rooms[lk_or_lastroom]; lk_or_wroom = r->room; lk_or_wx = r->sx + 12; lk_or_wy = r->sy + 12; return r->room; }
 }
-static int lk_in_menu(void);   /* patch_options.py: the Start menu runs (its loop $007624 is on the call stack) */
 int lk_or_autoback(void) {   /* v11 (2026-12-09, user: 'Start Raum testen ... da passiert nichts'): a 'Test room' is waiting and the Start menu is still open
                                 (the workshop was opened from Options > Mods): B pulses (8 frames on / 8 off) close the menu, then the game loop warps
                                 (a plain replay never sets lk_or_wroom: only the workshop's START does; the pulses are recorded like any button) */

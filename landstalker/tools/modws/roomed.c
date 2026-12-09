@@ -318,8 +318,10 @@ static void lk_re_page(void) {
     re_diamond(re_cx, re_cy, WS_GOLD, 255, 60, re_cx0, re_cy0, re_cx1, re_cy1);
     { char t[160]; if (re_m.h[re_cx][re_cy]) snprintf(t, sizeof t, "%s %d,%d  %s %d", lk_ws_tr("Cell"), re_cx, re_cy, lk_ws_tr("Floor height"), re_hlevel(re_m.h[re_cx][re_cy])); else snprintf(t, sizeof t, "%s %d,%d  %s", lk_ws_tr("Cell"), re_cx, re_cy, lk_ws_tr("Hole"));
       for (int i = 0; i < re_m.ne; i++) if (abs(re_cx - re_m.e[i].x) <= 1 && abs(re_cy - re_m.e[i].y) <= 1) { int n = (int)strlen(t); const char *tn = lk_ws_tr("back"); for (int f = 0; f < re_nfiles; f++) if (re_froom[f] == re_m.e[i].to) tn = re_fname[f]; snprintf(t + n, sizeof t - n, "  -> %s", re_m.e[i].to == re_from_room ? lk_ws_tr("back") : tn); break; } int w = ws_tw(t); ws_rect(re_cx1 - w - 8, re_cy1 - 14, w + 8, 14, WS_DARK); ws_text(re_cx1 - w - 4, re_cy1 - 13, t, WS_GREY, 0); }
-    if (re_msg[0]) { int w = ws_tw(re_msg); if (w > cw - 8) w = cw - 8; ws_rect(re_cx0, re_cy0, w + 8, 14, WS_DARK); ws_text(re_cx0 + 4, re_cy0 + 1, re_msg, re_msgc, cw - 8); }
-    { /* the room's name, top right of the picture (2026-12-09: it sat in the tab bar and covered the tabs 'Rooms' / R1); a click on it = rename */
+    if (re_msg[0]) { const int tw = ws_tw(re_msg), two = tw > cw - 8;   /* a long message wraps to two lines (2026-12-09: it was cut off and the user missed the hint) */
+        const int nl = two ? (tw / (cw - 24) + 1 > 3 ? 3 : tw / (cw - 24) + 1) : 1;   /* (estimate: word wrap may need a little more than the plain width) */
+        ws_rect(re_cx0, re_cy0, (two ? cw - 8 : tw) + 8, 14 * nl + 1, WS_DARK); ws_wrap(re_cx0 + 4, re_cy0 + 1, cw - 8, nl, re_msg, re_msgc); }
+    if (!re_msg[0] || ws_tw(re_msg) <= cw - 8) { /* the room's name, top right of the picture (2026-12-09: it sat in the tab bar and covered the tabs 'Rooms' / R1); a click on it = rename */
       const char *nm = re_typing ? re_tbuf : re_m.name; const int w = ws_tw(nm) + (re_typing ? 6 : 0), x = re_cx1 - 4 - w, mw = re_msg[0] ? ws_tw(re_msg) + 12 : 0;
       if (re_typing || re_cx0 + mw < x - 4) { ws_rect(x - 4, re_cy0, w + 8, 14, WS_DARK); if (re_typing) ws_rect(x - 3, re_cy0 + 13, w + 6, 1, WS_GOLD);
           const int xe = ws_text(x, re_cy0 + 1, nm, re_typing ? WS_WHITE : WS_GOLD, 0); if (re_typing && (SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, re_cy0, 1, 12, WS_GOLD);
@@ -370,7 +372,9 @@ static int re_test(void) {   /* START: save, compose in the game; 1 = the worksh
                                one had to close the workshop AND the Start menu by hand; now the workshop closes itself and func_table.c lk_or_autoback closes the menu) */
     char p[900]; extern int lk_or_test(const char *json);
     if (!re_save(p, sizeof p)) { re_say("Could not save!", WS_RED); return 0; }
-    if (lk_or_test(p) < 0) { re_say("The room could not be built (see the console).", WS_RED); return 0; }
+    { const int rc = lk_or_test(p);
+      if (rc == -2) { re_say("Saved. Load a game first to test the room.", WS_GOLD); return 0; }   /* file select: no game running yet */
+      if (rc < 0) { re_say("The room could not be built (see the console).", WS_RED); return 0; } }
     return 1;
 }
 static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /* one pass of the page loop: 1 = draw again */
