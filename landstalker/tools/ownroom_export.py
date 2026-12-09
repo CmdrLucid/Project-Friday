@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""ownroom_export.py -- an own room file (roomkit/rooms/*.json) -> the binary room the game loads (LK_OWNROOM, tools/patch_ownroom.py).
+
+Room editor plan step 1 (docs/ROOM_EDITOR_PLAN.md 'Room editor in the Mod Workshop', 2026-12-09): the game loads a CARRIER room, then the
+own room replaces its height map (collision) and the own renderer draws this file's picture instead of the carrier's blocks.
+The file is built from the player's ROM (roomvillage.compose: terrain set + stairs + library elements); it is ROM-derived: never into git,
+it lives in ~/Project-Friday-Test/lktest/... (tests) or later in the player's own Mods folder.
+
+Height map words (the game's g_HeightMap $FFD192 format, FORMATS): bits 8..11 = floor height, $4000 = blocked, low byte = floor type.
+  * terrain + stair steps: their height (roomstairs.paint), floor type 0;
+  * element footprints (elements.json 'footprint', words of the source room): height relative to the element's source ground, put on
+    the terrain height of its anchor cell, blocked flag kept, floor type dropped (the big tree's door cell is a warp in the source);
+  * stairs: cells beside the steps that are blocked in the source stair (railings) are blocked here too;
+  * outside the room: $4000.
+Picture: RGB in the own renderer's image coordinates (U = BG-relative x + 1184, V = BG-relative y + 192; BG block (X, Y) starts at
+U = 16 (X - Y) + 1184, V = 8 (X + Y)); per pixel the surface cell (x, y, height) it shows (terrain: ray cast, element: anchor) for the
+occlusion of figures; black (0, 0, 0) pixels with no cell = nothing (the backdrop).
+
+File (big endian): 'LKRM', u16 version 1, u16 carrier room, u16 picture W, u16 picture H, i16 U0, i16 V0, u8 start x, u8 start y,
+u8 start height, u8 0 (start = room file cell), then 74 x 74 u16 height map words in RAM order (row y, column x = room file cell + 12), W x H x 3 RGB, W x H x 3 cell (x, y, height; 255 255 255 = none).
+Use:  python3 tools/ownroom_export.py ROM ROOM.json OUT.lkroom [--carrier N] [--png OUT.png]"""
+import sys, os, json, struct, argparse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import roomvillage, roomkit, romroom, romrender
+
+def export(rom, spec, carrier):
+    cellmap = {}
+    W, H, rgb, (x0, y0), info = roomvillage.compose(rom, spec, cellmap)
+    hm = {c: (h & 15) << 8 for c, h in info['hm'].items()}
+    Hf = info['H']; RW, RH = info['size']
+    lib = roomkit.lib_load()
+    items = [(p['el'], tuple(p['at'])) for p in spec.get('place', [])]
+    for f in spec.get('forest', []):
+        X0, Y0, X1, Y1 = f['rect']; st = f.get('step', 1)
+        items += [(f.get('el', 'pine'), (x, y)) for y in range(Y0, Y1 + 1, st) for x in range(X0, X1 + 1, st)]
+    for name, (ax, ay) in items:
+        el = lib[name]; g = roomkit.src_ground(rom, el); base = Hf((ax, ay))
+        for dx, dy, w in el.get('footprint', []):
+            c = (ax + dx, ay + dy)
+            if c not in hm: continue
+            h = max(((w >> 8) & 15) - g, 0) + base
+            hm[c] = (w & 0xF000) | (min(h, 15) << 8)
+    sets = json.load(open(os.path.join(roomvillage.T.KIT, 'sets', spec.get('set', 'destel_terrace') + '.json'))).get('stairs', {})
+    for tx, ty, top, name in spec.get('stairs', []):
+        v = sets[name]; a = romroom.arrays(romroom.decode(rom, v['room']))['HM']; fx, fy = v['first_step']
+        for dx in (-1, 2):
+            for dy in (0, 1, 2):
+                sw = a.get((fx + dx, fy + dy), 0); c = (tx + dx, ty + dy)
+                if c in hm and sw & 0x4000: hm[c] = 0x4000 | (min(Hf((tx, ty + dy)) + 2, 15) << 8)
+    st = spec.get('start')
+    if not st:                                                   # default: the cell nearest the room's front centre with 2 free cells all around
+        free = lambda c: c in hm and not hm[c] & 0xF000
+        cand = [(abs(x - RW // 2) + (RH - 1 - y), (x, y)) for (x, y) in hm if all(free((x + i, y + j)) for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2))]
+        st = list(min(cand)[1])
+    sx, sy = st; sh = (hm[(sx, sy)] >> 8) & 15
+    out = bytearray(b'LKRM' + struct.pack('>HHHHhhBBBB', 1, carrier, W, H, x0 + 1184, y0 + 192, sx, sy, sh, 0))
+    for y in range(74):                                          # RAM index = game cell = room file cell + 12 (FORMATS: the ROM stream's height map lands 12 cells in)
+        for x in range(74): out += struct.pack('>H', hm.get((x - 12, y - 12), 0x4000))
+    out += rgb
+    cm = bytearray(b'\xff' * (W * H * 3))
+    for i, (cx, cy, ch) in cellmap.items(): cm[3 * i:3 * i + 3] = bytes((cx & 255, cy & 255, ch & 255))
+    out += cm
+    return bytes(out), (W, H, rgb), hm, (sx, sy, sh)
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(); ap.add_argument('rom'); ap.add_argument('room'); ap.add_argument('out')
+    ap.add_argument('--carrier', type=int, default=726, help='room the game loads first (default 726 Destel, tileset 7)')
+    ap.add_argument('--png', help='also write the picture')
+    a = ap.parse_args()
+    rom = open(a.rom, 'rb').read(); spec = json.load(open(a.room))
+    print('ownroom_export: composing the picture (about 1 to 2 minutes) ...', flush=True)
+    data, (W, H, rgb), hm, start = export(rom, spec, a.carrier)
+    open(a.out, 'wb').write(data)
+    if a.png: romrender.png(a.png, W, H, rgb)
+    nb = sum(1 for w in hm.values() if w & 0x4000)
+    print('ownroom_export: %s: picture %d x %d, %d floor cells (%d blocked), start cell %d,%d height %d, carrier %d, %d bytes'
+          % (a.out, W, H, len(hm), nb, start[0], start[1], start[2], a.carrier, len(data)))

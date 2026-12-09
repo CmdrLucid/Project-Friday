@@ -114,7 +114,7 @@ def paint(rom, spec, info=None):
     blocks = [(X, Y) for X in range(74) for Y in range(74) if (lambda r: r is not None and inside(r[3]))(T.cast(H, T.bg_xy(X, Y)[0] + 8, T.bg_xy(X, Y)[1] + 8))]
     x0 = min(16 * (X - Y) for X, Y in blocks); y0 = min(8 * (X + Y) - 192 for X, Y in blocks) - 48
     PW = max(16 * (X - Y) for X, Y in blocks) - x0 + 16; PH = max(8 * (X + Y) - 192 for X, Y in blocks) - y0 + 16
-    if info is not None: info['origin'] = (x0, y0); info['H'] = H
+    if info is not None: info['origin'] = (x0, y0); info['H'] = H; info['hm'] = hm; info['size'] = (W, Hh)
     out = bytearray(PW * PH * 3)
     for X, Y in blocks:
         sx, sy = T.bg_xy(X, Y)

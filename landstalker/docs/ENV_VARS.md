@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (559)
+## Environment variables (560)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -145,7 +145,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_STEPMS` (tools/patch_gpulight.py) - LK_GL5STEPSPREAD v1 (2026-12-05, Mercator stutter work: a new Day / Night sun step made every visible block [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py, tools/patch_lightpre.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_GOTO` (tools/patch_goto.py) - Closed-loop navigation for headless tests: LANDSTALKER_GOTO="603:37.02,36.02;603:40.00,30.00" walks Nigel to the waypoints [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
+- `LANDSTALKER_GOTO` (tools/patch_goto.py) - Closed-loop navigation for headless tests: LANDSTALKER_GOTO="603:37.02,36.02;603:40.00,30.00" walks Nigel to the waypoints [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_GOTO_FROM` (tools/patch_goto.py) - The driver works only while the game is in the waypoint's room and from frame LANDSTALKER_GOTO_FROM (default 880, after the load replay prefix). [docs: DEBUGGING]
 - `LANDSTALKER_GOTO_MAX` (tools/patch_goto.py) - frame F`, `goto: giving up at frame F` (LANDSTALKER_GOTO_MAX frames, default 6000). [docs: DEBUGGING]
 - `LANDSTALKER_GPU` (tools/patch_gpu.py) - Option: Options > Display > GPU Filters (id 55, ~/.landstalker_gpu, env LANDSTALKER_GPU=0|1 wins), default On. Off = the old CPU path, unchanged. [docs: INDEX]
@@ -344,6 +344,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
+- `LANDSTALKER_OWNROOM` (tools/patch_ownroom.py) - test switch: own room file (tools/ownroom_export.py) that replaces its carrier room while loaded; unset = the game is unchanged [docs: ROOM_EDITOR_PLAN]
 - `LANDSTALKER_OWN_ACT_CRAM` (tools/patch_own.py) - static int lk_o_actcram; /* LANDSTALKER_OWN_ACT_CRAM=1: the fade level is read from the VDP's CRAM (old way) instead of the game's active palette copy $FF0ED0 */ [docs: INDEX]
 - `LANDSTALKER_OWN_ANIM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
 - `LANDSTALKER_OWN_CAM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]

@@ -96,6 +96,7 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
 | First editor version | ground + walls (heights, terraces, Destel walls, stairs), objects from the library, exits between own rooms, figures + chests |
 | Next new elements | village / Destel first (paths, flower beds, fences, houses, canal), one at a time with the user's OK |
 | Off = original | own rooms exist only while the mod is on; with it off the game is bit exact |
+| Editor look + use | layout and handling like RPG Maker (tool bar, layer choice, object palette on the left, drawing area on the right, paint / fill / rectangle / eraser, test button), but in OUR look (options menu style of the workshop) (user 2026-12-09) |
 
 ### Technical plan (lead's proposal 2026-12-09, each step with the user's OK before the next)
 1. **Feasibility probe (dev switch, headless first):** load a room file in the game through a CARRIER room: the game loads a real room
@@ -113,6 +114,18 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
    game's view; pad (D-pad cursor), touch and mouse; undo; files in `Mods/rooms/*.json` (same format as `roomkit/rooms/`).
 5. **Exits between own rooms**, then **figures and chests** (entity list of the carrier room replaced; dialogue from own texts).
 6. **More elements** (village / Destel first), in parallel from step 3 on.
+
+### Progress step 1 (2026-12-09, Deck, Opus 5.5; headless only, NOT played by the user)
+- `tools/ownroom_export.py ROM ROOM.json OUT.lkroom` (roomvillage.compose split out as a function) -> binary own room: height map in RAM
+  order + picture in the own renderer's image coordinates + per pixel surface cell. Draft 6: 1472 x 1172 px, 2116 floor cells, 246 blocked
+  (pines, pillars, trees, stair railings), ~80 s, 10 MB (uncompressed; ROM-derived, test folder only).
+- `tools/patch_ownroom.py` (LK_OWNROOM v1, build.sh after patch_roommodel; switch LANDSTALKER_OWNROOM=file): pre-hook on
+  LoadRoom_SetPlayerZ `$002896` writes the height map + clears the FG / BG arrays; the own renderer's pixel loop shows the file's picture.
+- WORKS (hidden window, carrier 726, LANDSTALKER_WARP=726:35.08,53.08 + LANDSTALKER_GOTO): the village shows, Nigel stands at Z $10
+  (ground 1), walks, is blocked by the step in front of a stair. Learned: the RAM height map index = game cell = room file cell + 12
+  (the first try wrote it 12 cells off: Z 0, Nigel stuck); warp / overlay tiles are DECIMAL, sub-tile hex.
+- Open in step 1: climbing the stairs (Landstalker steps are jumped: test with jump presses), figures behind scenery (depth per pixel from the
+  cell map), the carrier's own figures (clear them), fades (own picture does not darken yet), exits, light (test runs with Lighting Off).
 
 ## Open
 - How the gates name their target (signs, a sister who explains, both).

@@ -162,6 +162,8 @@ python3 tools/patch_gfxorg.py .deps/genrecomp
 python3 tools/patch_own.py .deps/genrecomp
 # Stage 3 groundwork: ROM room decoder (C port of romroom.py) + per frame model, read only, check with LANDSTALKER_SMODEL_CHECK=1 (tools/patch_roommodel.py; needs patch_own.py first)
 python3 tools/patch_roommodel.py .deps/genrecomp
+# Own rooms, feasibility probe: LANDSTALKER_OWNROOM=<file.lkroom> (tools/ownroom_export.py) replaces its carrier room's height map + picture (tools/patch_ownroom.py; needs patch_own.py first; inert without the switch)
+python3 tools/patch_ownroom.py .deps/genrecomp
 # HD graphics, display side: HD picture from the compositor's n x n blocks, optional and Off by default (tools/patch_hd.py; needs patch_shot.py and patch_own.py first)
 python3 tools/patch_hd.py .deps/genrecomp
 # 3D room: Options > Video > 3D Room, the room as a 3D scene, camera on the right stick (tools/patch_room3d.py + tools/room3d_game.c; needs patch_hd.py first)
