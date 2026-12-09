@@ -343,7 +343,9 @@ static void lk_re_page(void) {
     ws_rect(tx0 + 4, y + 2, tx1 - tx0 - 8, 1, WS_HI); y += 7;
     re_icon(tx0 + 7, y, "Undo", re_iundo <= 0); if (!re_coll) ws_text(tx0 + 23, y, lk_ws_tr("Undo"), re_iundo > 0 ? WS_WHITE : WS_GREY, 0); ws_hit(tx0 + 3, y - 1, tx1 - 3, y + 12, WSH_RE, REH_UNDO * 100, NULL); y += 15;
     re_icon(tx0 + 7, y, "Redo", re_iundo + 1 >= re_nundo); if (!re_coll) ws_text(tx0 + 23, y, lk_ws_tr("Redo"), re_iundo + 1 < re_nundo ? WS_WHITE : WS_GREY, 0); ws_hit(tx0 + 3, y - 1, tx1 - 3, y + 12, WSH_RE, REH_REDO * 100, NULL);
-    { static const char *const keys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "B", "Back", NULL }; lk_ws_footer(keys, "START  Test room"); }
+    { static const char *const keys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "B", "Back", NULL }; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */
+      if (lk_input_kb() && !strncmp(rt, "START", 5)) { snprintf(rk, sizeof rk, "F5%s", rt + 5); rt = rk; }
+      lk_ws_footer(keys, rt); }
 }
 static int re_hit(int code) {   /* a click on a palette / side bar entry */
     if (code >= REH_FILE * 1000 && code < REH_FILE * 1000 + 1000) { int i = code - REH_FILE * 1000; if (i < re_nfiles && re_load(re_files[i])) { re_fsel = i; re_nundo = 0; re_iundo = 0; re_snap(); re_view = 0; re_tsel = 0; } return 1; }   /* (a room of the list: up to 999) */

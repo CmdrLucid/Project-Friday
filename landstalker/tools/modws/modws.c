@@ -76,7 +76,10 @@ static const char *lk_ws_tr(const char *en) {   /* the workshop's own words in t
 }
 extern uint32_t lk_ws_pad3(char lab[4][8]);   /* input.c (LK_MODWS v20): confirm / back / second action on the game's bindings */
 static uint32_t lk_ws_vprev;
+extern int lk_input_kb(void);   /* input.c (LK_KEYS v2): 1 = the player used the keyboard last */
+static const char *lk_ws_kcap(const char *k);   /* below: the keyboard key of a footer role on the current page */
 static const char *lk_ws_cap(const char *k) {   /* a footer cap: the roles 'A' (confirm), 'B' (back), 'X' (second action), 'Y' (reset) shown as the real pad buttons (input.c lk_ws_pad3) */
+    if (lk_input_kb()) return lk_ws_kcap(k);   /* GitHub #35: keyboard players saw only pad letters; now the keys that really work on this page */
     static char lab[4][8]; const int i = !strcmp(k, "A") ? 0 : !strcmp(k, "B") ? 1 : !strcmp(k, "X") ? 2 : !strcmp(k, "Y") ? 3 : -1;
     if (i < 0) return k; lk_ws_pad3(lab); return lab[i][0] && strcmp(lab[i], "-") ? lab[i] : k;
 }
@@ -581,13 +584,13 @@ static const char *const lk_ws_filters[4] = { "All", "Changed", "Not translated"
 static void lk_ws_tabbar(void) {
     const int LW = lk_ws_LW; ws_box(6, 4, LW - 7, 26, WS_PUR);
     int x = 16; x = ws_text(x, 11, "MOD", WS_GOLD, 0) + 10;
-    x = ws_key(x, 11, "L1") + 12;
+    x = ws_key(x, 11, lk_ws_cap("L1")) + 12;
     int gap = 20; { int tot = 0; for (int j = 0; j < 6; j++) tot += ws_tw(lk_ws_tr(lk_ws_tabs[lk_ws_order[j]]));   /* five tabs: narrower gaps when the names do not fit (Spanish at 480 logical px pushed R1 out) */
         const int room = LW - 16 - x - ws_tw("R1") - 7; if (tot + 6 * gap > room) gap = (room - tot) / 6; if (gap < 10) gap = 10; }
     for (int j = 0; j < 6; j++) { const int i = lk_ws_order[j]; const char *n = lk_ws_tr(lk_ws_tabs[i]); int w = ws_tw(n);
         if (i == lk_ws_tab) { ws_rect(x - 5, 7, w + 10, 17, WS_HI); ws_rect(x - 5, 23, w + 10, 1, WS_GOLD); }
         ws_text(x, 11, n, i == lk_ws_tab ? WS_WHITE : WS_GREY, 0); ws_hit(x - gap / 2 + 4, 6, x + w + gap / 2 - 4, 25, WSH_TAB, i, NULL); x += w + gap; }
-    ws_key(x, 11, "R1");
+    ws_key(x, 11, lk_ws_cap("R1"));
 }
 static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys = pairs (cap, word), NULL ends */
     const int LW = lk_ws_LW, LH = lk_ws_LH; ws_box(6, LH - 24, LW - 7, LH - 5, WS_PUR);
@@ -884,7 +887,7 @@ static void lk_ws_page_music(void) {
       snprintf(t, sizeof t, "%s: %d", lk_ws_tr("Songs found"), lk_ws_nsongs); ws_text(xr0 + 8, y1 - 106, t, WS_GREY, tw);
       snprintf(t, sizeof t, "%s: %d / %d", lk_ws_tr("replaced"), n, LK_WS_NP); ws_text(xr0 + 8, y1 - 92, t, WS_GREY, tw);
       { char d[1100]; lk_ws_musicdir_shown(d, sizeof d);   /* the music folder: full path (GitHub #30) + SELECT / F4 / a click = open it in the file manager */
-        const int xk = ws_key(xr0 + 8, y1 - 76, "SELECT"); ws_text(xk + 5, y1 - 76, lk_ws_tr("Open folder"), WS_WHITE, xr0 + 8 + tw - xk - 5);
+        const int xk = ws_key(xr0 + 8, y1 - 76, lk_ws_cap("SELECT")); ws_text(xk + 5, y1 - 76, lk_ws_tr("Open folder"), WS_WHITE, xr0 + 8 + tw - xk - 5);
         ws_text(xr0 + 8, y1 - 60, lk_ws_tr("Folder"), WS_GREY, tw); ws_wrap(xr0 + 8, y1 - 46, tw, 3, d, WS_DIMG);
         ws_hit(xr0 + 8, y1 - 80, xr0 + 8 + tw, y1 - 4, WSH_KEY, 0, "SELECT"); } }
     if (lk_ws_dd) {   /* the drop-down over the panel: Original + every song found, the chosen one gold */
@@ -1026,7 +1029,7 @@ static void lk_ws_page_sfx(void) {
         if (!lk_ws_sw_music && LK_WS_FIT(y)) y += 14 * ws_wrap(xr0 + 8, y, tw, LK_WS_FIT(y), lk_ws_tr("Own music is switched off (page Mods)."), WS_GOLD) + 4;
         if (LK_WS_FIT(y) >= 3) {   /* the sounds folder (SELECT / F4 / a click opens it) */
             char d[1100]; lk_ws_musicdir_shown(d, sizeof d); const int yk = y1 - 6 - 14 * (LK_WS_FIT(y) >= 4 ? 4 : 3);
-            const int xk = ws_key(xr0 + 8, yk, "SELECT"); ws_text(xk + 5, yk, lk_ws_tr("Open folder"), WS_WHITE, xr0 + 8 + tw - xk - 5);
+            const int xk = ws_key(xr0 + 8, yk, lk_ws_cap("SELECT")); ws_text(xk + 5, yk, lk_ws_tr("Open folder"), WS_WHITE, xr0 + 8 + tw - xk - 5);
             ws_wrap(xr0 + 8, yk + 16, tw, LK_WS_FIT(y) >= 4 ? 3 : 2, d, WS_DIMG);
             ws_hit(xr0 + 8, yk - 4, xr0 + 8 + tw, y1 - 4, WSH_KEY, 0, "SELECT"); }
     }
@@ -1135,8 +1138,21 @@ static void lk_ws_render(int W, int H) {
     ws_pointer();
     lk_ws_ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
 }
+static const char *lk_ws_kcap(const char *k) {   /* GitHub #35: the keyboard key of a footer cap, as lk_ws_input / lk_re_input below read them (keep both in step) */
+    const int dd = (lk_ws_tab == 0 || lk_ws_tab == 4) && lk_ws_dd;
+    if (!strcmp(k, "B")) return "Esc";
+    if (!strcmp(k, "START")) return "F5";
+    if (!strcmp(k, "SELECT")) return "F4";
+    if (!strcmp(k, "R3")) return "F3";
+    if (!strcmp(k, "L1")) return "PgUp";
+    if (!strcmp(k, "R1")) return "PgDn";
+    if (lk_ws_tab == 5) return !strcmp(k, "A") ? "Enter" : !strcmp(k, "X") ? "Del" : !strcmp(k, "Y") ? "T" : k;   /* rooms (roomed.c lk_re_input) */
+    if (lk_ws_tab == 0 || lk_ws_tab == 4 || dd) return !strcmp(k, "A") ? "Space" : !strcmp(k, "X") ? "Enter" : !strcmp(k, "Y") ? "Del" : k;   /* music / sound effects (+ their drop-down) */
+    return !strcmp(k, "A") ? "Enter" : !strcmp(k, "X") ? "F2" : !strcmp(k, "Y") ? "Del" : k;   /* texts / names / mods */
+}
 static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of the page's loop: 1 = draw again, -1 = close */
-    int rd = 0; const int pg = (lk_ws_LH - 29 - 71) / 14;
+    int rd = 0;
+    { static int pkb = -1; const int kb = lk_input_kb(); if (kb != pkb) { pkb = kb; rd = 1; } }   /* GitHub #35: the footer caps follow the device used last */ const int pg = (lk_ws_LH - 29 - 71) / 14;
     { static int pvwas; const int pv = (lk_ws_tab == 0 || lk_ws_tab == 4) && lk_musmod_previewing(); if (pv != pvwas) { pvwas = pv; rd = 1; } }   /* v27: a preview that ends by itself redraws the page at once (its 'Listening' line stayed until the next key / mouse move: the end is only noticed while drawing) */
     const uint32_t vn = lk_ws_pad3(NULL), ve = vn & ~lk_ws_vprev; lk_ws_vprev = vn;   /* the roles on the game's buttons (Deck default: B confirm, A back, X second action) */
 #define WSB(b) (WSB_##b)
@@ -1174,7 +1190,8 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     else if (WSB(LEFTSHOULDER) || kdown == SDL_SCANCODE_PAGEUP) { lk_ws_set_tab(lk_ws_order[(lk_ws_tabpos(lk_ws_tab) + 5) % 6]); rd = 1; if (lk_ws_tab == 3 && !lk_ws_applying) lk_ws_nimp = -1; }
     if (lk_ws_tab == 5) return lk_re_input(ed, cur, kdown, ve) | rd;   /* the room editor (tools/modws/roomed.c) */
     if (lk_ws_tab == 3) {   /* Mods page: A = import the selected file (asks before own texts change), X = export the own texts */
-        if (lk_ws_ask) { if (WSB(A) || kdown == SDL_SCANCODE_RETURN) lk_ws_import_answer(1); else if (WSB(X)) lk_ws_import_answer(0); else if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE) lk_ws_import_answer(-1); else return rd; return 1; }
+        if (lk_ws_ask) { if (WSB(A) || kdown == SDL_SCANCODE_RETURN) lk_ws_import_answer(1); else if (WSB(X) || kdown == SDL_SCANCODE_F2) lk_ws_import_answer(0);   /* F2 = 'keep mine' on the keyboard (GitHub #35: had no key) */
+          else if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE) lk_ws_import_answer(-1); else return rd; return 1; }
         if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { if (lk_ws_mfocus == 0) lk_ws_switch(lk_ws_swsel); else lk_ws_import_sel(); return 1; }
         if (WSB(X) || kdown == SDL_SCANCODE_F2) { lk_ws_export_start(0); return 1; }
         if (WSB(DPAD_UP) || kdown == SDL_SCANCODE_UP) { if (lk_ws_mfocus == 1 && lk_ws_isel > 0) lk_ws_isel--; else if (lk_ws_mfocus == 1) { lk_ws_mfocus = 0; lk_ws_swsel = 1; } else if (lk_ws_swsel > 0) lk_ws_swsel--; return 1; }   /* the switches, then the import files: one list */

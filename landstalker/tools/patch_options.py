@@ -335,13 +335,14 @@ static const char *lk_opt_help(int id) {
     case 42: return "Hold the Sprint key to run"; case 44: return "How the Sprint key works"; case 43: return "Camera moves without jitter"; case 40: return "Steady game speed, no lost frames";
     case 11: return "Speed the game up on a key"; case 38: return "Hold or toggle fast forward";
     case 14: return "Save anywhere, hold for 4 slots"; case 10: return "Use items on two extra buttons"; case 35: return "Equip with a key and a direction"; case 16: return "Short item texts in this menu";
-    case 17: return "Buy several items at once"; case 36: return "B goes back to the menu bar"; case 15: return "Objects stay on moving platforms"; case 20: return "Gaia attack without freezing";
+    case 17: return "Buy several items at once"; case 36: return "Jump goes back to the menu bar"; case 15: return "Objects stay on moving platforms"; case 20: return "Gaia attack without freezing";
     case 12: return "How much enemies hurt Nigel"; case 13: return "How much health enemies have"; case 45: return "Select: Friday says where to go"; case 37: return "Language of texts and menus"; case 61: return "Localized or Japanese names"; case 62: return "Four items as in the JP original";
+    case 100: return "MD A: sword, talk, pick up, OK"; case 101: return "MD B: jump, back in menus"; case 102: return "MD C: the same as Action";   /* binding rows (GitHub #35: named by their job, the Mega Drive button in the help) */
     default: return NULL; } }
 static void lk_ii_draw(int id);   /* tools/patch_iteminfo.py */
 static void lk_opt_helpbar(void) {   /* every pass of the bar loop: inside the list = the help of the selected row, else the plain bar */
     int id = lk_opt_tab && lk_opt_sel ? lk_opt_rowid(lk_opt_row) : -1;
-    if (id >= 0 && id < 100 && lk_opt_help(id) && !lk_bind_capturing()) lk_ii_draw(0x100 + id); else lk_ii_leave(); }
+    if (id >= 0 && id < 128 && lk_opt_help(id) && !lk_bind_capturing()) lk_ii_draw(0x100 + id); else lk_ii_leave(); }
 static int lk_bar_loop(void) {   /* is the bar loop (sub_02488A and its generated copies) the caller? */
     uint32_t c = func_table_stack(1);
     return (c == 0x02488Au || c == 0x024898u || c == 0x0248EEu) && lk_in_menu();

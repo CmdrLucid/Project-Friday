@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-791
-  - 498 entries, newest at the END; the last 12: 779 (2026-12-08) A hard light edge on drawn continu...; 780 (2026-12-08) A long user recording replay can d...; 781 (2026-12-08) A hand-made 'surface' mesh op does...; 782 (2026-12-08) The sword glow takes a model's rea...; 783 (2026-12-08) The 'small pieces on a bigger obje...; 784 (2026-12-08) A UI panel that mixes text flowing...; 785 (2026-12-08) Game logic that triggers at an EXA...; 786 (2026-12-09, own rooms) The RAM height map / bl...; 787 (2026-12-09) A new room number is safe only whe...; 788 (2026-12-09) GPU-composed lines skip lk_own_row...; 789 (2026-12-09) Door cells need walkable floor BEH...; 790 (2026-12-09) Porting a Python painter to C: cop...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-792
+  - 499 entries, newest at the END; the last 12: 780 (2026-12-08) A long user recording replay can d...; 781 (2026-12-08) A hand-made 'surface' mesh op does...; 782 (2026-12-08) The sword glow takes a model's rea...; 783 (2026-12-08) The 'small pieces on a bigger obje...; 784 (2026-12-08) A UI panel that mixes text flowing...; 785 (2026-12-08) Game logic that triggers at an EXA...; 786 (2026-12-09, own rooms) The RAM height map / bl...; 787 (2026-12-09) A new room number is safe only whe...; 788 (2026-12-09) GPU-composed lines skip lk_own_row...; 789 (2026-12-09) Door cells need walkable floor BEH...; 790 (2026-12-09) Porting a Python painter to C: cop...; 791 (2026-12-09, GitHub #35) Every prompt that name...
 
 <!-- /TOC -->
 
@@ -788,3 +788,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-09) GPU-composed lines skip lk_own_row's per pixel loop: anything that replaces picture pixels on the CPU must keep its lines CPU lines (patch_ownroom.py late part after patch_gpucomp.py), the GPU light still runs on them.
 - (2026-12-09) Door cells need walkable floor BEHIND them (HandleFloorDoorSW fires only at SubY > 9); edge exits = door / corridor $21xx / warp cell $2106 like the original. A lone type 6 cell only fires during the walk-out playback.
 - (2026-12-09) Porting a Python painter to C: copy its rounding exactly (Python round = half to even = nearbyint; many values end in .5) and min() tie order; prove with a byte compare tool (ownroom_compose_check.py), not by eye.
+- (2026-12-09, GitHub #35) Every prompt that names a button must show the REAL binding of the device the player uses (input.c lk_role_caps / lk_input_kb, workshop lk_ws_kcap) and accept the game's own bindings, never fixed pad letters; and any key that means 'back' in an overlay must not also quit the game (poll_events Escape). Test keyboard paths with LANDSTALKER_KEYSIM; its key-down event reaches poll_events one frame later than a real one.
