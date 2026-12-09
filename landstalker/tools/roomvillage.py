@@ -28,6 +28,7 @@ def compose(ROM, spec, cellmap=None):
     items.sort(key=lambda it: (it[1][0] + it[1][1], it[1][0]))
     for name, (ax, ay) in items:
         el = lib[name]; h = H((ax, ay)); g = roomkit.src_ground(ROM, el); sx, sy = el['seed']
+        if h is None: continue                                    # on a hole: nothing stands there
         to = (ax - sx + g - h, ay - sy + g - h)
         parts = [(lib[q], (0, 0), 0) if isinstance(q, str) else (lib[q['el']], tuple(q.get('to', (0, 0))), 2 if q.get('on_top') else 0) for q in el['parts']] if 'parts' in el else [(el, (0, 0), 0)]
         cells = {'FG': {}, 'BG': {}, 'ops': []}

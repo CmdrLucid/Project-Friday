@@ -2509,5 +2509,35 @@
  },
  "Saved. Close the workshop (B): Nigel is put into the room.": {
   "de": "Gespeichert. Schließe die Werkstatt (B): Nigel wird in den Raum gesetzt."
+ },
+ "Hole": {
+  "de": "Loch"
+ },
+ "'Hole' = no floor there.": {
+  "de": "'Loch' = dort ist kein Boden."
+ },
+ "Target": {
+  "de": "Ziel"
+ },
+ "Back (where the workshop opened)": {
+  "de": "Zurück (wo die Werkstatt geöffnet wurde)"
+ },
+ "back": {
+  "de": "zurück"
+ },
+ "Choose a target for the exit first.": {
+  "de": "Wähle zuerst ein Ziel für den Ausgang."
+ },
+ "Exit target changed.": {
+  "de": "Ziel des Ausgangs geändert."
+ },
+ "An exit needs floor.": {
+  "de": "Ein Ausgang braucht Boden."
+ },
+ "Exit set.": {
+  "de": "Ausgang gesetzt."
+ },
+ "Renamed.": {
+  "de": "Umbenannt."
  }
 }

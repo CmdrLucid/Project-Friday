@@ -114,6 +114,9 @@ def paint(rom, spec, info=None):
     for x0, y0, x1, y1, h in spec.get('boxes', []):
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1): hm[(x, y)] = h
+    for x0, y0, x1, y1 in spec.get('holes', []):                  # no floor (room editor 'Hole', 2026-12-09)
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1): hm.pop((x, y), None)
     srcs, freed, places = {}, {}, []
     for tx, ty, top, name in spec.get('stairs', []):
         v = st[name]

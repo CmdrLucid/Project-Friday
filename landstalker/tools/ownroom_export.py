@@ -49,6 +49,7 @@ def light_parts(spec, Hf, room, objdir):
         L = lib[name].get('light')
         if not L: continue
         h = Hf((ax, ay)); gx, gy = ax + 12, ay + 12
+        if h is None: continue                                   # on a hole
         for m, ox, oy, oz in L.get('plants', []): plants.append((m, gx * 16 + ox, gy * 16 + oy, h * 16 + oz))
         if L.get('plantcells'): ops.append({'op': 'plantcells', 'cells': [gx, gy, gx, gy]})
         M = L.get('mesh')
@@ -94,6 +95,7 @@ def export(rom, spec, room, tpl):
         items += [(f.get('el', 'pine'), (x, y)) for y in range(Y0, Y1 + 1, st) for x in range(X0, X1 + 1, st)]
     for name, (ax, ay) in items:
         el = lib[name]; g = roomkit.src_ground(rom, el); base = Hf((ax, ay))
+        if base is None: continue                                 # on a hole
         for dx, dy, w in el.get('footprint', []):
             c = (ax + dx, ay + dy)
             if c not in hm: continue

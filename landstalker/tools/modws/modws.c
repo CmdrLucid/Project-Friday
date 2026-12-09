@@ -259,8 +259,10 @@ static void lk_ws_insert(const char *t) {
     memmove(lk_ws_ebuf + lk_ws_ecur + n, lk_ws_ebuf + lk_ws_ecur, (size_t)(L - lk_ws_ecur + 1)); memcpy(lk_ws_ebuf + lk_ws_ecur, t, (size_t)n); lk_ws_ecur += n;
 }
 static void lk_ws_search_on(int on) { lk_ws_searching = on; if (on) SDL_StartTextInput(); else SDL_StopTextInput(); }
-static int lk_ws_typing(void) { return lk_ws_editing || lk_ws_searching; }
+static int lk_re_typing(void); static int lk_re_event(const SDL_Event *ev); static void lk_re_typedone(int keep);   /* roomed.c: renaming a room */
+static int lk_ws_typing(void) { return lk_ws_editing || lk_ws_searching || lk_re_typing(); }
 static int lk_ws_event(const SDL_Event *ev) {   /* keyboard while editing or searching: 1 = draw again */
+    if (lk_re_typing()) return lk_re_event(ev);
     if (lk_ws_searching) {
         if (ev->type == SDL_TEXTINPUT) { size_t L = strlen(lk_ws_search), n = strlen(ev->text.text); if (L + n < sizeof lk_ws_search) { memcpy(lk_ws_search + L, ev->text.text, n + 1); lk_ws_sel = lk_ws_top = 0; } return 1; }
         if (ev->type != SDL_KEYDOWN) return 0;
@@ -1151,7 +1153,8 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
 #define WSB_DPAD_DOWN (ed & (1u << SDL_CONTROLLER_BUTTON_DPAD_DOWN))
     if (lk_ws_apply_poll()) rd = 1;   /* a background job (Apply / Export) finished */
     if (lk_ws_searching) { if (WSB(B)) { lk_ws_search[0] = 0; lk_ws_search_on(0); return 1; } if (WSB(A)) { lk_ws_search_on(0); return 1; } return 0; }   /* searching: A = done, B = search off */
-    if (lk_ws_editing) { if (WSB(B)) { lk_ws_edit_end(0); return 1; } if (WSB(A)) { lk_ws_edit_end(1); return 1; } return 0; }   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
+    if (lk_ws_editing) { if (WSB(B)) { lk_ws_edit_end(0); return 1; } if (WSB(A)) { lk_ws_edit_end(1); return 1; } return 0; }
+    if (lk_re_typing()) { if (WSB(B)) { lk_re_typedone(0); return 1; } if (WSB(A)) { lk_re_typedone(1); return 1; } return 0; }   /* renaming a room: A = done, B = cancel */   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
     if ((lk_ws_tab == 0 || lk_ws_tab == 4) && lk_ws_dd) {   /* the song / sound drop-down: X take, B close, A listen (user 2026-12-08: the second action opens / takes, confirm listens; keyboard Enter / Space as before), up / down (held: repeats) */
         if (WSB(X) || kdown == SDL_SCANCODE_RETURN) { if (lk_ws_tab == 4) lk_ws_sfx_dd_take(); else lk_ws_dd_take(); return 1; }
         if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE) { lk_ws_dd = 0; return 1; }

@@ -194,6 +194,16 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   pan, wheel = floor height. Stairs go on the cell in front of a wall one floor height up; exits on the room edge lead back to where the
   workshop was opened (2 wide, the dirt path look on SW). LK_OWNROOM v9: the hooks are always in (inert without own rooms), CHECKED:
   rec_20261208_2111 replayed 14 400 frames with quick loads, all 121 checkpoints equal to the recording.
+- STEP 4b EDITOR BASICS ('Punkt 2', 2026-12-09, NOT played by the user): (1) EXIT TARGETS: on the Ausgänge palette a 'Ziel' list = back to
+  where the workshop was opened, or any own room of the list; the pen on an existing exit changes its target; arrival = the target room's exit
+  back to this room (its warp cell), else its front middle; the status line shows '-> target'. (2) RENAME: click on the room name (tab line),
+  L3 or F2; typing through the workshop's text input path (lk_ws_typing / lk_ws_event hooks), Enter / confirm keeps, Esc / back cancels.
+  (3) ROOM LIST: 3 rows with number + name, wheel over the list scrolls, 'n/total'; up to 512 files; names / numbers cached per scan.
+  (4) HOLES: Bodenhöhe 'Loch' (= 0): room file "holes": [[x0, y0, x1, y1], ...] (C composer + roomstairs.py: no floor; elements on a hole are
+  skipped in both; stairs / exits refuse holes); proof: room 900 with 2 holes, C == Python (SAME ROOM), picture: black pits like the room edge.
+  (5) SPEED: composing runs in a background thread (SDL thread + mutex around the JSON reader; the old picture stays until the new one is
+  there; one job at a time, the newest state follows); the first picture of a room is waited for. Every change is SAVED at once
+  (<mods>/rooms/room_N.json). Not yet: pad navigation of the room / target lists (touch / mouse work), pairing exits automatically.
 - Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
 
 ### Goal: whole dungeons / a sequel, shared between players (user 2026-12-09)

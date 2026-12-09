@@ -202,6 +202,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
   for (y = 0; y < Hh; y++) for (x = 0; x < W; x++) lkr_set(&hm, x, y, g);
   for (e = (a = lkj_get(spec, "boxes")) ? a->v : NULL; e; e = e->next) { int bx0 = lkj_i(e, 0, 0), by0 = lkj_i(e, 1, 0), bx1 = lkj_i(e, 2, -1), by1 = lkj_i(e, 3, -1), h = lkj_i(e, 4, g);
     for (y = by0; y <= by1; y++) for (x = bx0; x <= bx1; x++) lkr_set(&hm, x, y, h); }
+  for (e = (a = lkj_get(spec, "holes")) ? a->v : NULL; e; e = e->next) for (y = lkj_i(e, 1, 0); y <= lkj_i(e, 3, -1); y++) for (x = lkj_i(e, 0, 0); x <= lkj_i(e, 2, -1); x++) lkr_set(&hm, x, y, LKR_NONE);   /* no floor (room editor 'Hole') */
   for (e = (a = lkj_get(spec, "stairs")) ? a->v : NULL; e; e = e->next) { lkj *nm = lkj_at(e, 3); const lkc_stair *s = lkr_stair(c, nm && nm->s ? nm->s : "");
     int tx = lkj_i(e, 0, 0), ty = lkj_i(e, 1, 0), top = lkj_i(e, 2, 0), dh, dX, dY; if (!s) FAIL("unknown stair '%s'", nm && nm->s ? nm->s : "?");
     dh = top - s->htop; for (k = 0; k < 6; k++) lkr_set(&hm, tx + (k & 1), ty + k / 2, s->rel[k] + top);
@@ -262,10 +263,10 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
   /* elements, back to front */
   { lkr_item *it = NULL; int ni = 0, cap = 0, ord = 0;
 #define PUSH(E, X_, Y_) do { if (ni == cap) { cap = cap ? 2 * cap : 64; it = (lkr_item *)realloc(it, sizeof *it * (size_t)cap); } it[ni].el = (E); it[ni].ax = (X_); it[ni].ay = (Y_); it[ni].ord = ord++; ni++; } while (0)
-    for (e = (a = lkj_get(spec, "place")) ? a->v : NULL; e; e = e->next) { lkj *en = lkj_get(e, "el"), *at = lkj_get(e, "at"); const lkc_elem *m = lkr_elem(c, en && en->s ? en->s : ""); if (!m) { free(it); lkr_room_free(R); FAIL("unknown element '%s'", en && en->s ? en->s : "?"); } PUSH(m, lkj_i(at, 0, 0), lkj_i(at, 1, 0)); }
+    for (e = (a = lkj_get(spec, "place")) ? a->v : NULL; e; e = e->next) { lkj *en = lkj_get(e, "el"), *at = lkj_get(e, "at"); const lkc_elem *m = lkr_elem(c, en && en->s ? en->s : ""); if (!m) { free(it); lkr_room_free(R); FAIL("unknown element '%s'", en && en->s ? en->s : "?"); } if (lkr_get(&hm, lkj_i(at, 0, 0), lkj_i(at, 1, 0)) == LKR_NONE) continue; PUSH(m, lkj_i(at, 0, 0), lkj_i(at, 1, 0)); }   /* on a hole: nothing stands there */
     for (e = (a = lkj_get(spec, "forest")) ? a->v : NULL; e; e = e->next) { lkj *en = lkj_get(e, "el"), *rc = lkj_get(e, "rect"), *stp = lkj_get(e, "step"); const lkc_elem *m = lkr_elem(c, en && en->s ? en->s : "pine"); int st = stp && stp->t == 1 ? (int)stp->n : 1;
       if (!m) { free(it); lkr_room_free(R); FAIL("unknown forest element"); }
-      for (y = lkj_i(rc, 1, 0); y <= lkj_i(rc, 3, -1); y += st) for (x = lkj_i(rc, 0, 0); x <= lkj_i(rc, 2, -1); x += st) PUSH(m, x, y); }
+      for (y = lkj_i(rc, 1, 0); y <= lkj_i(rc, 3, -1); y += st) for (x = lkj_i(rc, 0, 0); x <= lkj_i(rc, 2, -1); x += st) if (lkr_get(&hm, x, y) != LKR_NONE) PUSH(m, x, y); }
 #undef PUSH
     /* height map words + light parts in the Python order (place, then forests) BEFORE the drawing sort */
     { static uint16_t w[LKR_N][LKR_N]; static uint8_t inr[LKR_N][LKR_N]; const char *FTn = ""; (void)FTn;
