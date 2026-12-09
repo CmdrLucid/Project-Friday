@@ -166,6 +166,11 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   --data-bin, 335 MB, test aid LANDSTALKER_LIGHTDATA). CHECKED (light / unlit ratio picture, 15 h): pillar, pine group, terrace wall and Nigel
   cast shadows; night = blue. Open: the light data file is a test aid (a runtime path for own rooms' meshes is needed before the editor),
   stairs / railings have no light shapes yet (only the height map), the sword glow at night not checked.
+- LIGHT SHAPES IN THE ROOM FILE (v7, same day): the exporter runs 'patch_lights.py --data-bin' on this room's ops ALONE (3.9 MB for room 900:
+  216 corrections, 11 moved meshes) and puts the blob into the .lkroom; at the light's room build (before the corrections block) the game appends
+  its rows (mesh numbers + the built-in mesh count) and meshes to copies of the built-in tables and restores them in any other room
+  (lk_or_ltswap; the LANDSTALKER_LIGHTDATA test aid keeps its own tables). CHECKED: picture == the 335 MB light data file version (mean diff 0);
+  Destel 726 with the switch set == without (cmp equal).
 - Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
 
 ## Open

@@ -17,12 +17,13 @@ Picture: RGB in the own renderer's image coordinates (U = BG-relative x + 1184, 
 U = 16 (X - Y) + 1184, V = 8 (X + Y)); per pixel the surface cell (x, y, height) it shows (terrain: ray cast, element: anchor) for the
 occlusion of figures (z16 = 16 x the height of the 3D point the pixel shows, roomvillage.compose); black pixels with no z = nothing.
 
-File (big endian): 'LKRM', u16 version 6, u16 room number (816..1023), u16 template room, u16 picture W, u16 picture H, i16 U0, i16 V0, u8 start x, u8 start y,
+File (big endian): 'LKRM', u16 version 7, u16 room number (816..1023), u16 template room, u16 picture W, u16 picture H, i16 U0, i16 V0, u8 start x, u8 start y,
 u8 start height, u8 0 (start = room file cell), then 74 x 74 u16 height map words in RAM order (row y, column x = room file cell + 12), W x H x 3 RGB, W x H x i16 z16 (-32768 = none), u8 number of exits,
 per exit u8 x, u8 y (game cells = file cell + 12), u16 target room, u8 target x, u8 target y (game cells),
 u16 number of plant light models, per model u8 model (index in the sorted data/plants.json models), i16 x * 4, i16 y * 4, i16 z (world units).
-Light (--lightdata BIN): data/light_proxies.json + this room's ops (moved element meshes, plant cells) -> 'patch_lights.py --data-bin' -> BIN for
-LANDSTALKER_LIGHTDATA (the plant instances travel in the room file).
+u32 length + this room's light corrections and moved element meshes ('plantcells' + 'mesh' ops) in the light data file format of
+'patch_lights.py --data-bin' (little endian inside; the game appends them to its own tables while the room is loaded).
+--lightdata BIN (old test aid): all rooms + this one as one LANDSTALKER_LIGHTDATA file.
 Exits (room file 'exits': [{"at": [x, y], "dir": "NE" | "SE" | "SW" | "NW" | "door", "width": n, "look": set exit look, "to": ROOM,
 "to_at": [x, y]}] (roomstairs.exit_cells; the look = the source exit's picture copied onto the exit cells), to_at in the TARGET's
 game cells, own target rooms' file cells + 12): NE / SE / SW / NW = an edge exit as in the original (door cell type 1..4, a corridor cell
@@ -69,6 +70,18 @@ def light_parts(spec, Hf, room, objdir):
             ops.append(op)
     return plants, ops
 
+def light_blob(room, lops, tmpdir):
+    """this room's light corrections + moved meshes alone in the light data file format (patch_lights.py --data-bin: 'LKLTDAT1' ... 'END1'; mesh numbers
+    start at 0 here, the game adds its own mesh count when it appends them at room load)"""
+    import subprocess
+    os.makedirs(tmpdir, exist_ok=True)
+    mj = os.path.join(tmpdir, 'own_light.json'); out = os.path.join(tmpdir, 'own_light.bin')
+    json.dump({'rooms': {str(room): lops}}, open(mj, 'w'))
+    r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'patch_lights.py'), '--data-bin', out],
+                       env=dict(os.environ, LANDSTALKER_LIGHTPROXY_JSON=mj), capture_output=True, text=True)
+    if r.returncode: sys.exit('ownroom_export: light shapes FAILED\n' + r.stdout[-2000:] + r.stderr[-2000:])
+    return open(out, 'rb').read()
+
 def export(rom, spec, room, tpl):
     cellmap = {}
     W, H, rgb, (x0, y0), info = roomvillage.compose(rom, spec, cellmap)
@@ -106,7 +119,7 @@ def export(rom, spec, room, tpl):
         st = list(min(cand)[1])
     sx, sy = st; sh = (hm[(sx, sy)] >> 8) & 15
     plants, lops = light_parts(spec, Hf, room, OBJDIR[0])
-    out = bytearray(b'LKRM' + struct.pack('>HHHHHhhBBBB', 6, room, tpl, W, H, x0 + 1184, y0 + 192, sx, sy, sh, 0))
+    out = bytearray(b'LKRM' + struct.pack('>HHHHHhhBBBB', 7, room, tpl, W, H, x0 + 1184, y0 + 192, sx, sy, sh, 0))
     for y in range(74):                                          # RAM index = game cell = room file cell + 12 (FORMATS: the ROM stream's height map lands 12 cells in)
         for x in range(74): out += struct.pack('>H', hm.get((x - 12, y - 12), 0x4000))
     out += rgb
@@ -119,6 +132,8 @@ def export(rom, spec, room, tpl):
     names = sorted(json.load(open(os.path.join(DATA, 'plants.json')))['models'])   # the same model order as tools/patch_lights.py plant_table
     out += struct.pack('>H', len(plants))
     for m, x, y, z in plants: out += struct.pack('>Bhhh', names.index(m), int(round(4 * x)), int(round(4 * y)), int(z))
+    blob = light_blob(room, lops, OBJDIR[0]) if lops else b''
+    out += struct.pack('>I', len(blob)) + blob
     return bytes(out), (W, H, rgb), hm, (sx, sy, sh), (plants, lops)
 
 if __name__ == '__main__':
