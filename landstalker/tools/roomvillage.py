@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roomstairs as RS, roomkit, romrender, roomterrain as T
 def compose(ROM, spec, cellmap=None):
     """-> (W, H, rgb bytes, (x0, y0 - PAD) = BG-relative point of pixel (0, 0), info of roomstairs.paint); cellmap (dict, optional) gets
-    {pixel index: (cell x, cell y, height)} of the surface each drawn pixel shows (terrain: ray cast, element: its anchor cell)"""
+    {pixel index: z16} = 16 x the height of the 3D point each drawn pixel shows (terrain: ray cast hit; element: a vertical billboard through
+    its anchor cell's centre, z = (8 (x + y) - sy) / 16 in room file cells, sy = BG-relative picture row); used for figures behind scenery"""
     info = {}
     PW, PH, trgb = RS.paint(ROM, spec, info); x0, y0 = info['origin']; H = info['H']
     W, Hh = PW, PH + PAD; out = bytearray(b'\x00' * (W * Hh * 3)); out[PAD * W * 3:] = trgb
@@ -18,7 +19,7 @@ def compose(ROM, spec, cellmap=None):
         for j in range(PH):
             for i in range(PW):
                 r = T.cast(H, x0 + i + .5, y0 + j + .5)
-                if r: cellmap[(j + PAD) * W + i] = (r[3][0], r[3][1], H(r[3]))
+                if r: cellmap[(j + PAD) * W + i] = int(round(16 * r[1]))
     lib = roomkit.lib_load()
     items = []
     for p in spec.get('place', []): items.append((p['el'], tuple(p['at'])))
@@ -42,7 +43,7 @@ def compose(ROM, spec, cellmap=None):
                 tx, ty = bx - x0, by - y0 + PAD
                 if 0 <= tx < W and 0 <= ty < Hh:
                     oo = 3 * (ty * W + tx); out[oo:oo + 3] = bytes(c)
-                    if cellmap is not None: cellmap[ty * W + tx] = (ax, ay, h)
+                    if cellmap is not None: cellmap[ty * W + tx] = int(round(8 * (ax + ay + 1) - (by + .5)))
     return W, Hh, bytes(out), (x0, y0 - PAD), info
 
 PAD = 260                                                       # room above for tall crowns

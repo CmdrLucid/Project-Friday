@@ -20,7 +20,7 @@ Needs patch_own.py first (vdp_render.c part) and the install chain of func_table
 usage: patch_ownroom.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNROOM v2"
+VER = "LK_OWNROOM v3"
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 p = os.path.join(root, "src/func_table.c")
@@ -28,9 +28,9 @@ s = open(p).read()
 if VER not in s:
     anchor = "void func_table_init(void) {\n"
     assert s.count(anchor) == 1, "func_table.c: func_table_init not found"
-    module = r'''/* ---- LK_OWNROOM v2: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
+    module = r'''/* ---- LK_OWNROOM v3: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
 #include <dirent.h>
-typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh; uint16_t hm[74 * 74]; uint16_t *pic; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing */
+typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing; z16: 16 x the height of the 3D point the pixel shows (-32768 none) */
 static lk_or_t *lk_or_rooms[1024];
 static int lk_or_n, lk_or_state = -1, lk_or_empty = -1, lk_or_applied = -1;
 static gen_func_t lk_or_o_params, lk_or_o_visit, lk_or_o_isp, lk_or_o_setz;
@@ -41,19 +41,20 @@ static void lk_or_file(const char *fnm) {   /* one .lkroom file (tools/ownroom_e
   fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); d = (uint8_t *)malloc((size_t)n);
   if (!d || fread(d, 1, (size_t)n, f) != (size_t)n) { fclose(f); free(d); fprintf(stderr, "ownroom: read error %s\n", fnm); return; }
   fclose(f);
-  if (n < 22 || memcmp(d, "LKRM", 4) || lk_or_rw(d + 4) != 2) { free(d); fprintf(stderr, "ownroom: %s is not a version 2 own room file (export it again)\n", fnm); return; }
+  if (n < 22 || memcmp(d, "LKRM", 4) || lk_or_rw(d + 4) != 3) { free(d); fprintf(stderr, "ownroom: %s is not a version 3 own room file (export it again)\n", fnm); return; }
   room = lk_or_rw(d + 6); W = lk_or_rw(d + 10); H = lk_or_rw(d + 12);
-  if (room < 816 || room > 1023 || lk_or_rw(d + 8) > 815 || n < 22 + 2L * 74 * 74 + 6L * W * H) { free(d); fprintf(stderr, "ownroom: %s: room %d / template %d out of range or file too short\n", fnm, room, lk_or_rw(d + 8)); return; }
+  if (room < 816 || room > 1023 || lk_or_rw(d + 8) > 815 || n < 22 + 2L * 74 * 74 + 5L * W * H) { free(d); fprintf(stderr, "ownroom: %s: room %d / template %d out of range or file too short\n", fnm, room, lk_or_rw(d + 8)); return; }
   r = (lk_or_t *)calloc(1, sizeof *r); if (!r) { free(d); return; }
   r->room = room; r->tpl = lk_or_rw(d + 8); r->W = W; r->H = H; r->U0 = (int16_t)lk_or_rw(d + 14); r->V0 = (int16_t)lk_or_rw(d + 16); r->sx = d[18]; r->sy = d[19]; r->sh = d[20];
   for (i = 0; i < 74 * 74; i++) r->hm[i] = (uint16_t)lk_or_rw(d + 22 + 2 * i);
-  r->pic = (uint16_t *)malloc(sizeof(uint16_t) * (size_t)W * (size_t)H);
-  if (!r->pic) { free(r); free(d); return; }
+  r->pic = (uint16_t *)malloc(sizeof(uint16_t) * (size_t)W * (size_t)H); r->z16 = (int16_t *)malloc(sizeof(int16_t) * (size_t)W * (size_t)H);
+  if (!r->pic || !r->z16) { free(r->pic); free(r->z16); free(r); free(d); return; }
   { const uint8_t *rgb = d + 22 + 2 * 74 * 74, *cm = rgb + 3L * W * H;
-    for (i = 0; i < W * H; i++) { int cr = (rgb[3 * i] + 18) / 36, cg = (rgb[3 * i + 1] + 18) / 36, cb = (rgb[3 * i + 2] + 18) / 36, none = cm[3 * i] == 255 && cm[3 * i + 1] == 255 && !(cr | cg | cb);
+    for (i = 0; i < W * H; i++) { int cr = (rgb[3 * i] + 18) / 36, cg = (rgb[3 * i + 1] + 18) / 36, cb = (rgb[3 * i + 2] + 18) / 36, z = (int16_t)lk_or_rw(cm + 2 * i), none = z == -32768 && !(cr | cg | cb);
+      r->z16[i] = (int16_t)z;
       r->pic[i] = none ? 0xFFFF : (uint16_t)((cb > 7 ? 7 : cb) << 6 | (cg > 7 ? 7 : cg) << 3 | (cr > 7 ? 7 : cr)); } }
   free(d);
-  if (lk_or_rooms[room]) { free(lk_or_rooms[room]->pic); free(lk_or_rooms[room]); } else lk_or_n++;
+  if (lk_or_rooms[room]) { free(lk_or_rooms[room]->pic); free(lk_or_rooms[room]->z16); free(lk_or_rooms[room]); } else lk_or_n++;
   lk_or_rooms[room] = r;
   printf("ownroom: %s: room %d (template %d), picture %d x %d, start cell %d,%d height %d = LANDSTALKER_WARP=%d:%d.08,%d.08\n", fnm, room, r->tpl, W, H, r->sx, r->sy, r->sh, room, r->sx + 12, r->sy + 12);
   fflush(stdout);
@@ -110,6 +111,13 @@ static void lk_or_install(void) {
   func_table_register(0x002B4Eu, lk_or_h_params); func_table_register(0x00293Cu, lk_or_h_visit); func_table_register(0x01953Au, lk_or_h_isp); func_table_register(0x002896u, lk_or_h_setz);
 }
 /* for the own renderer (vdp_render.c) */
+int lk_or_z(int room, int U, int V) {   /* z16 of the picture point (U, V), -32768 = none */
+  const lk_or_t *r = lk_or_get(room); int i, j;
+  if (!r) return -32768;
+  i = U - r->U0; j = V - r->V0;
+  if (i < 0 || j < 0 || i >= r->W || j >= r->H) return -32768;
+  return r->z16[j * r->W + i];
+}
 int lk_or_tpl(int room) { const lk_or_t *r = lk_or_get(room); return r ? r->tpl : room; }   /* the ROM room whose tables stand in for `room` */
 int lk_or_room_on(int room) { return lk_or_get(room) != NULL && lk_or_applied == room; }   /* an own room is loaded and its height map in place */
 int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V): -1 = nothing (black), else 9 bit colour */
@@ -123,7 +131,7 @@ int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V):
     s = s.replace(anchor, module + anchor, 1)
     w = "        lk_warp_install();   /* LANDSTALKER_WARP test aid */\n"
     assert s.count(w) == 1, "func_table.c: run patch_warp.py first (install chain)"
-    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v2 */\n", 1)
+    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v3 */\n", 1)
     open(p, "w").write(s)
     print("func_table.c patched:", VER)
 
@@ -131,20 +139,33 @@ int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V):
 p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
 s = open(p).read()
 if VER not in s:
-    decl = "extern int lk_or_tpl(int room); extern int lk_or_room_on(int room); extern int lk_or_px(int room, int U, int V);   /* " + VER + " (tools/patch_ownroom.py) */\n"
+    decl = ("extern int lk_or_tpl(int room); extern int lk_or_room_on(int room); extern int lk_or_px(int room, int U, int V); extern int lk_or_z(int room, int U, int V);   /* " + VER + " (tools/patch_ownroom.py) */\n"
+            "static int16_t lk_or_spk[224][448]; static int lk_or_curk = 32767;   /* " + VER + ": per figure pixel K = 8 (x + y) of its figure in room file cells (BG-relative picture rows), 32767 = unknown (always in front) */\n")
     fl = "static void lk_o_room_load(int room) {"
     assert s.count(fl) == 1, "vdp_render.c: run patch_own.py first (lk_o_room_load not found)"
     s = s.replace(fl, decl + fl, 1)
     t = "  uint32_t tab = OL(0xA0A00), e = tab + 8u * (uint32_t)room, tp = OL(0x44010);\n"
     assert s.count(t) == 1, "vdp_render.c: lk_o_room_load layout changed"
-    s = s.replace(t, "  uint32_t tab = OL(0xA0A00), e = tab + 8u * (uint32_t)lk_or_tpl(room), tp = OL(0x44010);   /* LK_OWNROOM v2: an own room uses its template's tileset */\n", 1)
+    s = s.replace(t, "  uint32_t tab = OL(0xA0A00), e = tab + 8u * (uint32_t)lk_or_tpl(room), tp = OL(0x44010);   /* LK_OWNROOM: an own room uses its template's tileset */\n", 1)
     c = "      else if (rm >= 0 && rm <= 815) {"
     assert s.count(c) == 1, "vdp_render.c: own renderer room range changed"
-    s = s.replace(c, "      else if ((rm >= 0 && rm <= 815) || lk_or_room_on(rm)) {   /* LK_OWNROOM v2: own rooms 816..1023 */", 1)
+    s = s.replace(c, "      else if ((rm >= 0 && rm <= 815) || lk_or_room_on(rm)) {   /* LK_OWNROOM: own rooms 816..1023 */", 1)
+    sp = "    lk_o_spr[Y][X] = (uint16)(0x200 | (prio ? 0x100 : 0)"
+    assert s.count(sp) == 2, "vdp_render.c: sprite pixel writes changed"
+    s = s.replace(sp, "    if (X < 448) lk_or_spk[Y][X] = (int16_t)lk_or_curk;   /* LK_OWNROOM */\n" + sp)
+    ent = "    for (pc = 0; pc < e->np; pc++) {\n      int xx; uint32 key = lk_o_pkey(e, pc, &xx);\n"
+    assert s.count(ent) == 1, "vdp_render.c: lk_o_sprites piece loop changed"
+    s = s.replace(ent, "    { int xw = (src[((0xFF5414u + (uint32_t)offs[k]) & 0xFFFF) ^ 1] << 8) | src[((0xFF5415u + (uint32_t)offs[k]) & 0xFFFF) ^ 1], yw = (src[((0xFF5416u + (uint32_t)offs[k]) & 0xFFFF) ^ 1] << 8) | src[((0xFF5417u + (uint32_t)offs[k]) & 0xFFFF) ^ 1];\n"
+                          "      lk_or_curk = (xw + yw) / 2 - 192; }   /* LK_OWNROOM: entity +14 / +16 = X / Y in world units (16 per cell, game cell = file cell + 12) */\n" + ent, 1)
+    pe = "      cum += e->pws[pc] * e->phs[pc];\n    }\n"
+    assert s.count(pe) == 1, "vdp_render.c: lk_o_sprites piece loop end changed"
+    s = s.replace(pe, pe + "    lk_or_curk = 32767;   /* LK_OWNROOM: effect pieces drawn outside a figure have no depth (always in front) */\n", 1)
     b = "      lk_o_shok[i] = (!black"
     assert s.count(b) == 1, "vdp_render.c: own renderer pixel loop changed"
-    hook = ("      if (!black && !margin && src != 1 && src != 4 && lk_or_room_on(rm)) {   /* LK_OWNROOM v2: the own room's picture (figures and windows stay in front) */\n"
-            "        int oc = lk_or_px(rm, ubase + x - lk_sm_sxn, vbase - lk_sm_syn); col = oc < 0 ? pixel_lut[1][0] : pixel_lut[1][oc]; src = oc < 0 ? 0 : 3; }\n")
+    hook = ("      if (!black && !margin && src != 4 && lk_or_room_on(rm)) {   /* LK_OWNROOM: the own room's picture; a figure pixel is hidden where the scenery's 3D point at this pixel is higher than the figure's (same ray: in front) */\n"
+            "        int U = ubase + x - lk_sm_sxn, V = vbase - lk_sm_syn, oc = lk_or_px(rm, U, V), hide = 0;\n"
+            "        if (src == 1 && oc >= 0 && sl >= 0 && sl < 224 && si >= 0 && si < 448 && lk_or_spk[sl][si] != 32767) { int zs = lk_or_z(rm, U, V); if (zs != -32768 && zs > lk_or_spk[sl][si] - (V - 192) + 4) hide = 1; }\n"
+            "        if (src != 1 || hide) { col = oc < 0 ? pixel_lut[1][0] : pixel_lut[1][oc]; src = oc < 0 ? 0 : 3; } }\n")
     s = s.replace(b, hook + b, 1)
     open(p, "w").write(s)
     print("vdp_render.c patched:", VER)

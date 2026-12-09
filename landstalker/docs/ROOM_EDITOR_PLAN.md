@@ -132,8 +132,14 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   gfx swaps) simply do not find the number. CHECKED (hidden window): LANDSTALKER_WARP=900:35.08,53.08 -> room 900 loads (template 726), picture
   right, Nigel walks, blocked by the pine group (file 26..28 / 40..42 = game 38..40 / 52..54); Lighting On at 12 h / 22 h: no crash, but the
   room is BLACK (the GPU light composes the scenery from the block layers, empty here) -> step 3.
-- Open in step 1: climbing the stairs (Landstalker steps are jumped: test with jump presses), figures behind scenery (depth per pixel from the
-  cell map), the carrier's own figures (clear them), fades (own picture does not darken yet), exits, light (test runs with Lighting Off).
+- STAIRS CHECKED (hidden window, input script: Up+Right held, jump $0010 every 30 frames from the foot 900:30.00,52.08): Z $10 -> $21 -> $31
+  -> $41 -> $51, then on the level 5 terrace (Z $50), walks on to the level 9 wall (game Y 20). Steps are jumped as in the original.
+- v3 FIGURES BEHIND SCENERY (same day): the export stores per picture pixel z16 = 16 x the height of the 3D point it shows (terrain: the ray
+  cast's hit; element: a vertical billboard through its anchor cell centre, z = (8 (x + y) - sy) / 16); every figure pixel keeps
+  K = 8 (x + y) of its figure (entity +14 / +16 world words: K = (X + Y) / 2 - 192); on the same screen pixel the figure's z = (K - sy) / 16,
+  so a figure pixel is hidden where z16(scenery) > K - sy + 4 (one comparison, no sorting). CHECKED: Nigel behind the bush (30, 38): legs
+  hidden; beside the pine group: the front pines cover him. Not yet: the sprint pose canvas (patch_sprintanim) keeps the last K of its pixel.
+- Open in step 1: fades (own picture does not darken yet), exits, light (test runs with Lighting Off).
 
 ## Open
 - How the gates name their target (signs, a sister who explains, both).

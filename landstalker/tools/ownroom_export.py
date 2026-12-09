@@ -15,10 +15,10 @@ Height map words (the game's g_HeightMap $FFD192 format, FORMATS): bits 8..11 = 
   * outside the room: $4000.
 Picture: RGB in the own renderer's image coordinates (U = BG-relative x + 1184, V = BG-relative y + 192; BG block (X, Y) starts at
 U = 16 (X - Y) + 1184, V = 8 (X + Y)); per pixel the surface cell (x, y, height) it shows (terrain: ray cast, element: anchor) for the
-occlusion of figures; black (0, 0, 0) pixels with no cell = nothing (the backdrop).
+occlusion of figures (z16 = 16 x the height of the 3D point the pixel shows, roomvillage.compose); black pixels with no z = nothing.
 
-File (big endian): 'LKRM', u16 version 2, u16 room number (816..1023), u16 template room, u16 picture W, u16 picture H, i16 U0, i16 V0, u8 start x, u8 start y,
-u8 start height, u8 0 (start = room file cell), then 74 x 74 u16 height map words in RAM order (row y, column x = room file cell + 12), W x H x 3 RGB, W x H x 3 cell (x, y, height; 255 255 255 = none).
+File (big endian): 'LKRM', u16 version 3, u16 room number (816..1023), u16 template room, u16 picture W, u16 picture H, i16 U0, i16 V0, u8 start x, u8 start y,
+u8 start height, u8 0 (start = room file cell), then 74 x 74 u16 height map words in RAM order (row y, column x = room file cell + 12), W x H x 3 RGB, W x H x i16 z16 (-32768 = none).
 Use:  python3 tools/ownroom_export.py ROM ROOM.json OUT.lkroom [--room N] [--template T] [--png OUT.png]"""
 import sys, os, json, struct, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,13 +54,13 @@ def export(rom, spec, room, tpl):
         cand = [(abs(x - RW // 2) + (RH - 1 - y), (x, y)) for (x, y) in hm if all(free((x + i, y + j)) for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2))]
         st = list(min(cand)[1])
     sx, sy = st; sh = (hm[(sx, sy)] >> 8) & 15
-    out = bytearray(b'LKRM' + struct.pack('>HHHHHhhBBBB', 2, room, tpl, W, H, x0 + 1184, y0 + 192, sx, sy, sh, 0))
+    out = bytearray(b'LKRM' + struct.pack('>HHHHHhhBBBB', 3, room, tpl, W, H, x0 + 1184, y0 + 192, sx, sy, sh, 0))
     for y in range(74):                                          # RAM index = game cell = room file cell + 12 (FORMATS: the ROM stream's height map lands 12 cells in)
         for x in range(74): out += struct.pack('>H', hm.get((x - 12, y - 12), 0x4000))
     out += rgb
-    cm = bytearray(b'\xff' * (W * H * 3))
-    for i, (cx, cy, ch) in cellmap.items(): cm[3 * i:3 * i + 3] = bytes((cx & 255, cy & 255, ch & 255))
-    out += cm
+    zm = [-32768] * (W * H)
+    for i, z in cellmap.items(): zm[i] = max(-32767, min(32767, z))
+    out += struct.pack('>%dh' % (W * H), *zm)
     return bytes(out), (W, H, rgb), hm, (sx, sy, sh)
 
 if __name__ == '__main__':
