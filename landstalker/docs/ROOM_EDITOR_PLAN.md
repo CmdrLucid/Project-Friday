@@ -86,6 +86,34 @@ Claude AND later by modders in a room editor. NOT in any release yet, NOT in the
   show back edges = grass meeting grass, read as floating wall pieces).
 - Next: stairs for the dark wall (mirror?), then paths / flower beds; later FG (sprite occlusion behind terraces) when rooms go into the game.
 
+## Room editor in the Mod Workshop (user decision 2026-12-09)
+User (2026-12-09, after the 2.0 release): extend the Mod Workshop so players build NEW rooms (any number) and link them, painted like in
+RPG Maker; the element library is what they place; the light (shadow map etc.) must be right at once for everything placed; more placeable
+elements are needed. This replaces stage 6 above ('only when the user wants it'): the user wants it now. Decisions:
+| Topic | Decision |
+|---|---|
+| Way into own rooms | for now a 'Test room' button in the workshop (Nigel is put into the room, an exit leads back); real entrances (warp trees / a door in an original room) decided later |
+| First editor version | ground + walls (heights, terraces, Destel walls, stairs), objects from the library, exits between own rooms, figures + chests |
+| Next new elements | village / Destel first (paths, flower beds, fences, houses, canal), one at a time with the user's OK |
+| Off = original | own rooms exist only while the mod is on; with it off the game is bit exact |
+
+### Technical plan (lead's proposal 2026-12-09, each step with the user's OK before the next)
+1. **Feasibility probe (dev switch, headless first):** load a room file in the game through a CARRIER room: the game loads a real room
+   (its tileset / palette / music), right after `LoadRoomPath $002824` the own room replaces the RAM arrays (`g_HeightMap $FFD192`, FG
+   `$FF7C02`, BG `$FFA6CA`; entities cleared) and the own renderer draws the room's own picture instead of the blocks. Goal: Nigel walks
+   draft 6, climbs the stairs, hits walls, leaves through an exit. Biggest unknown: picture (mixed tilesets / palettes: the own renderer
+   draws RGB, so a pre-composed picture with an FG / priority layer is the simplest), exits (the connection table is in the ROM:
+   hook the warp lookup for own rooms).
+2. **Element pictures at first start:** `firstrun.py` (Python + the player's ROM, already there) renders every library element and brush
+   piece into the player's own folder (nothing ROM-derived in git); the game / editor (C) only places these pictures. So the editor needs no
+   port of roomkit.py's ROM decoding.
+3. **Light for own rooms:** terrain light geometry straight from the heights; every library element carries its own near-final 3D light
+   model (LESSONS top: never boxes), placed with the element -> shadow map built automatically. A new element = picture + light model + footprint.
+4. **Editor page 'Rooms' in the workshop:** left bar (ground / height / wall brushes, objects, exits, figures, chests), right the room in the
+   game's view; pad (D-pad cursor), touch and mouse; undo; files in `Mods/rooms/*.json` (same format as `roomkit/rooms/`).
+5. **Exits between own rooms**, then **figures and chests** (entity list of the carrier room replaced; dialogue from own texts).
+6. **More elements** (village / Destel first), in parallel from step 3 on.
+
 ## Open
 - How the gates name their target (signs, a sister who explains, both).
 - 10 trees: one gate each, or one gate for the two Greenmaze trees.

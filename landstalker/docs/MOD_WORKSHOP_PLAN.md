@@ -7,6 +7,8 @@ Related: `MODDING.md` = how mods and the HTML page work today; `../../MOD_WORKSH
 **Contents:** 1 Goal | 2 Decisions | 3 Pages | 4 Display and fonts | 5 Input | 6 Files, import, safety | 7 'Apply' without a restart | 8 Steps with tests | 9 Open questions | 10 Ways not taken
 
 ## 1. Goal
+**2026-12-09 (user): a ROOM EDITOR page ('Rooms') comes into the workshop: own rooms, linked, painted from the element library; its plan lives in `ROOM_EDITOR_PLAN.md` section 'Room editor in the Mod Workshop'.**
+
 One place in the game for all mods: music, texts, character names, switching mods on and off, import. It replaces the HTML page (`Mod Workshop.html`) once it can do everything.
 
 **Why:** a web page may not look into folders, Firefox cannot save into them, the Deck's Flatpak browsers read only the opened file, and the page (2.6 MB with its data) is only rewritten at a game start. Songs
