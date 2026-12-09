@@ -274,10 +274,6 @@ static void lk_re_page(void) {
     if (re_dirty) re_compose();
     re_poll(); if (!re_R && re_busy) { Uint32 t0 = SDL_GetTicks(); while (re_busy && SDL_GetTicks() - t0 < 3000) SDL_Delay(5); re_poll(); }   /* the first picture of a room: wait for it (later changes show when ready) */
     if (re_cx >= re_m.W) re_cx = re_m.W - 1; if (re_cy >= re_m.H) re_cy = re_m.H - 1;
-    { const char *nm = re_typing ? re_tbuf : re_m.name; int w = ws_tw(nm) + (re_typing ? 6 : 0), x = LW - 16 - w;
-        if (re_typing) { ws_rect(x - 3, 8, w + 6, 16, WS_DARK); ws_rect(x - 3, 23, w + 6, 1, WS_GOLD); }
-        x = ws_text(x, 11, nm, re_typing ? WS_WHITE : WS_GOLD, 0); if (re_typing && (SDL_GetTicks() / 400) % 2) ws_rect(x + 1, 10, 1, 12, WS_GOLD);
-        ws_hit(x - w - 4, 6, LW - 8, 25, WSH_RE, REH_NAME * 100, NULL); }   /* a click on the name = rename */
     /* left: palette */
     ws_box(6, 29, PW, LH - 26, WS_PUR); int y = 34;
     for (int i = 0; i < 5; i++) { if (i == re_cat_sel) ws_rect(10, y - 1, PW - 14, 13, WS_HI); ws_text(14, y, lk_ws_tr(re_cats[i]), i == re_cat_sel ? WS_WHITE : WS_GREY, 0); ws_hit(10, y - 1, PW - 4, y + 11, WSH_RE, REH_CAT * 100 + i, NULL); y += 14; }
@@ -323,6 +319,11 @@ static void lk_re_page(void) {
     { char t[160]; if (re_m.h[re_cx][re_cy]) snprintf(t, sizeof t, "%s %d,%d  %s %d", lk_ws_tr("Cell"), re_cx, re_cy, lk_ws_tr("Floor height"), re_hlevel(re_m.h[re_cx][re_cy])); else snprintf(t, sizeof t, "%s %d,%d  %s", lk_ws_tr("Cell"), re_cx, re_cy, lk_ws_tr("Hole"));
       for (int i = 0; i < re_m.ne; i++) if (abs(re_cx - re_m.e[i].x) <= 1 && abs(re_cy - re_m.e[i].y) <= 1) { int n = (int)strlen(t); const char *tn = lk_ws_tr("back"); for (int f = 0; f < re_nfiles; f++) if (re_froom[f] == re_m.e[i].to) tn = re_fname[f]; snprintf(t + n, sizeof t - n, "  -> %s", re_m.e[i].to == re_from_room ? lk_ws_tr("back") : tn); break; } int w = ws_tw(t); ws_rect(re_cx1 - w - 8, re_cy1 - 14, w + 8, 14, WS_DARK); ws_text(re_cx1 - w - 4, re_cy1 - 13, t, WS_GREY, 0); }
     if (re_msg[0]) { int w = ws_tw(re_msg); if (w > cw - 8) w = cw - 8; ws_rect(re_cx0, re_cy0, w + 8, 14, WS_DARK); ws_text(re_cx0 + 4, re_cy0 + 1, re_msg, re_msgc, cw - 8); }
+    { /* the room's name, top right of the picture (2026-12-09: it sat in the tab bar and covered the tabs 'Rooms' / R1); a click on it = rename */
+      const char *nm = re_typing ? re_tbuf : re_m.name; const int w = ws_tw(nm) + (re_typing ? 6 : 0), x = re_cx1 - 4 - w, mw = re_msg[0] ? ws_tw(re_msg) + 12 : 0;
+      if (re_typing || re_cx0 + mw < x - 4) { ws_rect(x - 4, re_cy0, w + 8, 14, WS_DARK); if (re_typing) ws_rect(x - 3, re_cy0 + 13, w + 6, 1, WS_GOLD);
+          const int xe = ws_text(x, re_cy0 + 1, nm, re_typing ? WS_WHITE : WS_GOLD, 0); if (re_typing && (SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, re_cy0, 1, 12, WS_GOLD);
+          ws_hit(x - 4, re_cy0, re_cx1, re_cy0 + 14, WSH_RE, REH_NAME * 100, NULL); } }
     /* right: tool side bar */
     const int tx0 = LW - 7 - TW, tx1 = LW - 7; ws_box(tx0, 29, tx1, LH - 26, WS_PUR); y = 34;
     if (!re_coll) ws_text(tx0 + 6, y, lk_ws_tr("Tool"), WS_GOLD, 0);
@@ -365,17 +366,18 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     }
     return 0;
 }
-static void re_test(void) {   /* START: save, compose in the game, go there when the workshop closes */
+static int re_test(void) {   /* START: save, compose in the game; 1 = the workshop closes and Nigel goes there (2026-12-09, user: START showed only 'Saved',
+                               one had to close the workshop AND the Start menu by hand; now the workshop closes itself and func_table.c lk_or_autoback closes the menu) */
     char p[900]; extern int lk_or_test(const char *json);
-    if (!re_save(p, sizeof p)) { re_say("Could not save!", WS_RED); return; }
-    if (lk_or_test(p) < 0) { re_say("The room could not be built (see the console).", WS_RED); return; }
-    re_say("Saved. Close the workshop (B): Nigel is put into the room.", WS_GREEN);
+    if (!re_save(p, sizeof p)) { re_say("Could not save!", WS_RED); return 0; }
+    if (lk_or_test(p) < 0) { re_say("The room could not be built (see the console).", WS_RED); return 0; }
+    return 1;
 }
 static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /* one pass of the page loop: 1 = draw again */
     int rd = 0;
     if (re_from_room < 0) { extern uint8_t bus_read8(uint32_t a); re_from_room = bus_read8(0xFF1204) << 8 | bus_read8(0xFF1205); re_from_x = bus_read8(0xFF5400); re_from_y = bus_read8(0xFF5401); if (re_from_room > 815) re_from_room = -1; }
     if (re_typing) { if (ve & 1u) { lk_re_typedone(1); return 1; } if (ve & 2u) { lk_re_typedone(0); return 1; } return re_poll(); }
-    if ((ed & (1u << SDL_CONTROLLER_BUTTON_START)) || kdown == SDL_SCANCODE_F5) { re_test(); return 1; }
+    if ((ed & (1u << SDL_CONTROLLER_BUTTON_START)) || kdown == SDL_SCANCODE_F5) return re_test() ? -1 : 1;   /* -1 = the workshop closes */
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSTICK)) || kdown == SDL_SCANCODE_F2) { re_typing = 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.name); SDL_StartTextInput(); return 1; }   /* rename */
     if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 0); return 1; }
     if ((ve & 4u) || kdown == SDL_SCANCODE_DELETE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 1); return 1; }

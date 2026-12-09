@@ -91,7 +91,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v10"
+VER = "LK_OWNROOM v11"   # v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -246,6 +246,13 @@ int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose t
   lk_or_json(json, 900); if (lk_or_lastroom < 0) return -1;
   { const lk_or_t *r = lk_or_rooms[lk_or_lastroom]; lk_or_wroom = r->room; lk_or_wx = r->sx + 12; lk_or_wy = r->sy + 12; return r->room; }
 }
+static int lk_in_menu(void);   /* patch_options.py: the Start menu runs (its loop $007624 is on the call stack) */
+int lk_or_autoback(void) {   /* v11 (2026-12-09, user: 'Start Raum testen ... da passiert nichts'): a 'Test room' is waiting and the Start menu is still open
+                                (the workshop was opened from Options > Mods): B pulses (8 frames on / 8 off) close the menu, then the game loop warps
+                                (a plain replay never sets lk_or_wroom: only the workshop's START does; the pulses are recorded like any button) */
+  if (lk_or_wroom < 0 || !lk_in_menu()) return 0;
+  return (platform_frame_number() & 8) != 0;
+}
 static void lk_or_install(void) {
   static int done; if (done) return; done = 1;
   lk_or_load(); lk_or_state = 1;   /* v9: the hooks are always in (the room editor can add rooms any time); without own rooms every hook only runs the original */
@@ -280,6 +287,14 @@ int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V):
     s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v10 */\n", 1)
     open(p, "w").write(s)
     print("func_table.c patched:", VER)
+
+# ---- input.c (v11): the 'Test room' closes the Start menu by itself (B pulses from lk_or_autoback) ----
+p = os.path.join(root, "src/input.c"); s = open(p).read()
+if "lk_or_autoback" not in s:
+    a = "    lk_keys_step(keys, lk_pads, &buttons);   /* LK_KEYS v1 */\n"
+    assert s.count(a) == 1, "input.c: run patch_keys.py first"
+    s = s.replace(a, a + "    { extern int lk_or_autoback(void); if (lk_or_autoback()) buttons |= GEN_BTN_B; }   /* LK_OWNROOM v11: the editor's 'Test room' leaves the Start menu */\n", 1)
+    open(p, "w").write(s); print("input.c patched: LK_OWNROOM v11")
 
 # ---- vdp_render.c: the own renderer draws own rooms ----
 p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
