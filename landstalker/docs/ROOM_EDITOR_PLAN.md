@@ -139,7 +139,16 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   K = 8 (x + y) of its figure (entity +14 / +16 world words: K = (X + Y) / 2 - 192); on the same screen pixel the figure's z = (K - sy) / 16,
   so a figure pixel is hidden where z16(scenery) > K - sy + 4 (one comparison, no sorting). CHECKED: Nigel behind the bush (30, 38): legs
   hidden; beside the pine group: the front pines cover him. Not yet: the sprint pose canvas (patch_sprintanim) keeps the last K of its pixel.
-- Open in step 1: fades (own picture does not darken yet), exits, light (test runs with Lighting Off).
+- v4 / v5 EXITS + FADES (same day): room file "exits": [{"at": [x, y], "dir": "NE|SE|SW|NW|door", "to": ROOM, "to_at": [X, Y] (target game
+  cells)}]. An edge exit is built like the original (V: Destel 726 front edge to 482: door cells $0103 (type 3 = door SW, height 1), then
+  corridor $2100 (blocked for NPCs only), then the warp cell $2106 (type 6) where the connection sits): HandleFloorDoorSW `$006184`-chunk
+  fires only with SubY > 9 and facing SW, plays the walk-out, the walk-out reaches the type 6 cell and ApplyWarpAtPlayerTile `$00A0C2` finds
+  it in WarpTbl `$FF1218` (6 bytes per entry: x, y, room word, target x, y; $FF end; max 32). LoadAllWarps `$009EF8` is replaced for own
+  rooms (the list = the file's exits). Earlier tries: a door cell with void behind it never fires (SubY > 9 unreachable); a lone type 6 cell
+  needs the walk-out playback. CHECKED: room 900 -> exit (26..27, 45) SW -> Destel 726 at (58, 61) (frame 2280). Fades: the own picture is
+  darkened with the room line's fade level (lk_o_lvl0, DarkenColour); lk_o_palette had to read the TEMPLATE's room palette (else the level
+  search matched an empty palette at level 0): fade in after the warp and fade out at the exit checked on pictures.
+- Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
 
 ## Open
 - How the gates name their target (signs, a sister who explains, both).
