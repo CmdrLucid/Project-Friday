@@ -182,6 +182,18 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   header, height map, picture (game rounding), z16, exits, plant models, light rows, mesh cells EQUAL, mesh corner positions <= 0.0001
   (118 normal components differ: the Python path rebuilds normals from its moved 3 decimal OBJ copy, the composer keeps the original model's);
   game pictures with the json == with the exported .lkroom (cmp, Lighting On and Off, 15 h). Compose time 1.3 s -> 0.5 s (rays start just above the highest floor instead of at 16, the z map reuses the terrain pass' rays; still SAME ROOM).
+- STEP 4 EDITOR PAGE (LK_MODWS v30, 2026-12-09, NOT played by the user yet): tools/modws/roomed.c (appended to modws.c by patch_modws.py) =
+  workshop tab 5 'Rooms' (bar order last): palette (Gelände / Objekte (Baum = pine, user) / Treppen / Ausgänge / Figuren 'later' + thumbnails
+  from the catalogue + room list of <mods>/rooms/*.json + 'New room'), the room drawn from the composer (same code as the game, included
+  again: all composer functions static), grid, golden cursor, ghost of the element, tool side bar (icons + labels, collapsible; Stift /
+  Rechteck / Füllen / Radierer / Pipette, Bodenhöhe 1..4 = 1 / 5 / 9 / 13, Ebenen Boden / Objekte / Figuren / Raster, Rückgängig /
+  Wiederholen = 40 snapshots), recompose after every change (~0.5 s). Keys: D-pad = cursor like Nigel (up = -x -y ...), confirm = set,
+  second action = erase, Y role = next tool, SELECT = next category, R3 = next item, 1..4 = floor height, Ctrl+Z / Ctrl+Y, START / F5 =
+  'Test room' (saves <mods>/rooms/room_N.json, func_table.c lk_or_test composes it, the game loop hook $001788 warps Nigel to its start
+  cell when the workshop closes); mouse / touch: click palette / bar, left = set (drag paints with the pen), right = erase, middle drag =
+  pan, wheel = floor height. Stairs go on the cell in front of a wall one floor height up; exits on the room edge lead back to where the
+  workshop was opened (2 wide, the dirt path look on SW). LK_OWNROOM v9: the hooks are always in (inert without own rooms), CHECKED:
+  rec_20261208_2111 replayed 14 400 frames with quick loads, all 121 checkpoints equal to the recording.
 - Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
 
 ## Open
