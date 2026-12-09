@@ -85,6 +85,14 @@ class TerrainSet:
         if (wkey, X, Y) in self.cache: return self.cache[(wkey, X, Y)]
         key0 = wkey; wkey = wkey[:4]
         axis, k, hi, lo = wkey
+        if lo == 'void':                                             # front edge to the void: the set's edge piece (cfg with null = outside)
+            Hw = (lambda c: hi if c[0] <= k else None) if axis == 'x' else (lambda c: hi if c[1] <= k else None)
+            sx, sy = bg_xy(X, Y); r = cast(Hw, sx + 8, sy + 8); out = self.grass
+            if r and r[0] == 'T':
+                c = r[3]; cfg = config(Hw, c); piece = self.pieces.get((cfg, along(Hw, c, cfg)))
+                if piece: out = piece.get((X - (c[0] + 12 - hi), Y - (c[1] + 12 - hi)), self.grass)
+            self.cache[(key0, X, Y)] = out
+            return out
         if hi - lo != 4:                                             # a shorter step (stair side, 1..3 high): the top of a 4 high wall / the foot of one
             hi, lo = (lo + 4, lo) if key0[4:] == ('foot',) else (hi, hi - 4)
         Hw = (lambda c: hi if c[0] <= k else lo) if axis == 'x' else (lambda c: hi if c[1] <= k else lo)
@@ -98,19 +106,24 @@ class TerrainSet:
         return out
 
 def world_of(H, r, sx, sy):
-    """which straight world a picture point belongs to (None = plain ground)"""
+    """which straight world a picture point belongs to (None = plain ground, 'skip' = black: the side of a cell towards the void outside the
+    room, which the original leaves black; ('y', k, h, 'void') = the front edge to the void, drawn with the set's edge piece)"""
     kind, z, dd, c = r; h = H(c)
+    if kind == 'Y' and H((c[0], c[1] + 1)) is None: return 'skip'
+    if kind == 'X' and H((c[0] + 1, c[1])) is None: return 'skip'
+    lo = lambda q: H(q) is not None and H(q) < h; hi = lambda q: H(q) is not None and H(q) > h
     if kind == 'Y': return ('y', c[1], h, H((c[0], c[1] + 1)))
     if kind == 'X': return ('x', c[0], h, H((c[0] + 1, c[1])))
     a = sx / 16.0; b = sy / 8.0; fx = (b + a) / 2 + z - c[0]; fy = (b - a) / 2 + z - c[1]     # position inside the cell 0..1
     cand = []
-    if H((c[0], c[1] + 1)) < h: cand.append((1 - fy, ('y', c[1], h, H((c[0], c[1] + 1)))))       # lip of a light wall in front
-    if H((c[0] + 1, c[1])) < h: cand.append((1 - fx, ('x', c[0], h, H((c[0] + 1, c[1])))))       # lip of a dark wall
-    if H((c[0], c[1] - 1)) > h: cand.append((fy, ('y', c[1] - 1, H((c[0], c[1] - 1)), h, 'foot')))   # foot of a light wall behind
-    if H((c[0] - 1, c[1])) > h: cand.append((fx, ('x', c[0] - 1, H((c[0] - 1, c[1])), h, 'foot')))   # foot of a dark wall
-    if not cand and H((c[0] - 1, c[1] - 1)) > h:                                                  # inner corner foot
+    if H((c[0], c[1] + 1)) is None: cand.append((1 - fy, ('y', c[1], h, 'void')))                 # front edge to the void (V: Destel 726 cells 12..15 / 47)
+    if lo((c[0], c[1] + 1)): cand.append((1 - fy, ('y', c[1], h, H((c[0], c[1] + 1)))))       # lip of a light wall in front
+    if lo((c[0] + 1, c[1])): cand.append((1 - fx, ('x', c[0], h, H((c[0] + 1, c[1])))))       # lip of a dark wall
+    if hi((c[0], c[1] - 1)): cand.append((fy, ('y', c[1] - 1, H((c[0], c[1] - 1)), h, 'foot')))   # foot of a light wall behind
+    if hi((c[0] - 1, c[1])): cand.append((fx, ('x', c[0] - 1, H((c[0] - 1, c[1])), h, 'foot')))   # foot of a dark wall
+    if not cand and hi((c[0] - 1, c[1] - 1)):                                                  # inner corner foot
         hh = H((c[0] - 1, c[1] - 1)); cand = [(fy, ('y', c[1] - 1, hh, h, 'foot')), (fx, ('x', c[0] - 1, hh, h, 'foot'))]
-    if not cand and H((c[0] + 1, c[1] + 1)) < h:                                                  # outer corner lip
+    if not cand and lo((c[0] + 1, c[1] + 1)):                                                  # outer corner lip
         lo = H((c[0] + 1, c[1] + 1)); cand = [(1 - fy, ('y', c[1], h, lo)), (1 - fx, ('x', c[0], h, lo))]
     return min(cand)[1] if cand else None
 

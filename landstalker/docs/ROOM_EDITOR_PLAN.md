@@ -148,6 +148,13 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   needs the walk-out playback. CHECKED: room 900 -> exit (26..27, 45) SW -> Destel 726 at (58, 61) (frame 2280). Fades: the own picture is
   darkened with the room line's fade level (lk_o_lvl0, DarkenColour); lk_o_palette had to read the TEMPLATE's room palette (else the level
   search matched an empty palette at level 0): fade in after the warp and fade out at the exit checked on pictures.
+- EDGES + EXIT LOOK (same day, user: 'Ausgang ist im Original aber immer angedeutet im Raum ... ausserdem passt der Rand in unserem Raum noch
+  nicht'): (1) the terrain was drawn in whole 16 px blocks and the ground went on outside the room (H defaulted to the ground height) ->
+  saw-tooth edges; now H = None outside the room, pixel exact cut along the cell edge, the side faces towards the void stay black (V: Destel
+  726 front edge = grass block $168 with a transparent lower half, no fringe; an 'edge piece' entry with null cfg is supported by
+  roomterrain.py but not used). (2) exits get a LOOK from the set ('exit_looks'): "path_sw" = the 6 cells of Destel's exit to 482 (door row,
+  corridor, warp row, stream 46..47 / 47..49) copied 1:1 onto the exit's cells -> a dirt path tongue over the edge as in the original.
+  Room file exits now have "width" (one warp entry per column, target cells side by side). USER CHECK OPEN (picture).
 - Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
 
 ## Open

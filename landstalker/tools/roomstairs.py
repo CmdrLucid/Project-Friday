@@ -90,6 +90,22 @@ def free_stair(src, v):
     for _ in range(2): els = {p: q for p, q in els.items() if sum((p[0] + dx, p[1] + dy) in els for dx, dy in N8) >= 3}   # specks
     return els, copied
 
+EXDIR = {'NE': (0, -1), 'SE': (1, 0), 'SW': (0, 1), 'NW': (-1, 0)}
+def exit_cells(spec):
+    """edge exits of a room file, one entry per column: door cell, corridor cell, warp cell (built like the original edge exits, V: Destel 726
+    front edge to 482), target room + cell, look (set 'exit_looks' name) and the column index"""
+    out = []
+    for e in spec.get('exits', []):
+        d = EXDIR.get(e.get('dir'))
+        for i in range(e.get('width', 1)):
+            side = (i, 0) if e.get('dir') in ('NE', 'SW') else (0, i)
+            c = (e['at'][0] + side[0], e['at'][1] + side[1])
+            col = dict(door=c, to=e['to'], to_at=(e['to_at'][0] + side[0], e['to_at'][1] + side[1]), look=e.get('look'), i=i, dir=e.get('dir', 'door'))
+            if d: col['corr'] = (c[0] + d[0], c[1] + d[1]); col['warp'] = (c[0] + 2 * d[0], c[1] + 2 * d[1])
+            else: col['warp'] = c
+            out.append(col)
+    return out
+
 def paint(rom, spec, info=None):
     """-> (w, h, rgb); info (dict, optional) gets 'origin' (BG-relative point of pixel (0, 0)) and 'H' (the height map function)"""
     st = json.load(open(os.path.join(T.KIT, 'sets', spec.get('set', 'destel_terrace') + '.json'))).get('stairs', {})
@@ -109,9 +125,21 @@ def paint(rom, spec, info=None):
             for dy in (0, 1, 2): hm[(tx + dx, ty + dy)] = src.H((fx + dx, fy + dy)) + dh
         dX, dY = (tx - fx) - dh, (ty - fy) - dh
         places.append((16 * (dX - dY), 8 * (dX + dY), tx, ty, name))
-    H = lambda c: hm.get(c, g); inside = lambda c: 0 <= c[0] < W and 0 <= c[1] < Hh
+    looks = json.load(open(os.path.join(T.KIT, 'sets', spec.get('set', 'destel_terrace') + '.json'))).get('exit_looks', {})
+    exmap = {}                                                     # exit cells: target cell -> (source room, source cell, height shift)
+    for col in exit_cells(spec):
+        if 'corr' not in col: continue
+        h = hm[col['door']]; hm[col['corr']] = h; hm[col['warp']] = h
+        lk = looks.get(col['look'])
+        if not lk: continue
+        if lk['room'] not in srcs: srcs[lk['room']] = Source(rom, lk['room'])
+        sd = (lk['door'][0] + (col['i'] if lk['dir'] in ('NE', 'SW') else 0), lk['door'][1] + (0 if lk['dir'] in ('NE', 'SW') else col['i']))
+        dd = EXDIR[lk['dir']]
+        for k, cell in enumerate((col['door'], col['corr'], col['warp'])): exmap[cell] = (lk['room'], (sd[0] + k * dd[0], sd[1] + k * dd[1]))
+    H = lambda c: hm.get(c); inside = lambda c: c in hm   # outside the room = None (void): pixel exact edges (2026-12-09)
+    Hx = lambda c: hm.get(c, hm.get((c[0], c[1] - 1)))          # front (+y) edge cells extended by one row (fringe of the edge piece)
     ts = T.TerrainSet(rom, spec.get('set', 'destel_terrace'))
-    blocks = [(X, Y) for X in range(74) for Y in range(74) if (lambda r: r is not None and inside(r[3]))(T.cast(H, T.bg_xy(X, Y)[0] + 8, T.bg_xy(X, Y)[1] + 8))]
+    blocks = [(X, Y) for X in range(74) for Y in range(74) if any((lambda r: r is not None and (inside(r[3]) or inside((r[3][0], r[3][1] - 1))))(T.cast(Hx, T.bg_xy(X, Y)[0] + u, T.bg_xy(X, Y)[1] + v)) for u, v in ((8, 8), (2, 2), (14, 2), (2, 14), (14, 14)))]
     x0 = min(16 * (X - Y) for X, Y in blocks); y0 = min(8 * (X + Y) - 192 for X, Y in blocks) - 48
     PW = max(16 * (X - Y) for X, Y in blocks) - x0 + 16; PH = max(8 * (X + Y) - 192 for X, Y in blocks) - y0 + 16
     if info is not None: info['origin'] = (x0, y0); info['H'] = H; info['hm'] = hm; info['size'] = (W, Hh)
@@ -120,14 +148,23 @@ def paint(rom, spec, info=None):
         sx, sy = T.bg_xy(X, Y)
         for v in range(16):
             for u in range(16):
-                px, py = sx + u + .5, sy + v + .5; r = T.cast(H, px, py)
-                if r is None: continue
-                rw = ts.straight_block(T.world_of(H, r, px, py), X, Y)
+                px, py = sx + u + .5, sy + v + .5; r = T.cast(H, px, py); fringe = False
+                wo = T.world_of(H, r, px, py) if r else None
+                if r is None or wo == 'skip':                          # the void: black, except the original edge piece's dithered fringe, which
+                    r = T.cast(Hx, px, py)                             # lies beyond the straight edge (V: Destel 726 front edge): look through a
+                    if not (r and r[0] == 'T' and H(r[3]) is None): continue   # one row extension of the front edge cells
+                    wo = ('y', r[3][1] - 1, Hx(r[3]), 'void'); fringe = True
+                rw = ts.straight_block(wo, X, Y)
+                if not fringe and r[0] == 'T' and r[3] in exmap:     # an exit's path: the source exit's block at the same place relative to its cell
+                    sr, sc = exmap[r[3]]; hs = srcs[sr].H(sc); ht = H(r[3])
+                    rw = (sr, roomkit.Src.get(rom, sr).arr['BG'].get((X + (sc[0] - hs) - (r[3][0] - ht), Y + (sc[1] - hs) - (r[3][1] - ht)), 0))
+                if fringe and (rw is None or rw == ts.grass): continue
                 if rw is None: col = (255, 0, 255)
                 else:
                     s = roomkit.Src.get(rom, rw[0]); wd = s.g['blocks'][rw[1] & 0x3FF][(v // 8) * 2 + u // 8]
                     i = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
                     col = romrender.md_to_rgb(s.pal0[i]) if i else (0, 0, 0)
+                if fringe and col == (0, 0, 0): continue
                 o = 3 * ((math.floor(px) - x0) + (math.floor(py) - y0) * PW); out[o:o + 3] = bytes(col)
     for shx, shy, tx0, ty0, name in places:
         v = st[name]; src = srcs[v['room']]; els, copied = freed[name]; fg = v.get('fg', False)
