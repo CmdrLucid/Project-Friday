@@ -91,7 +91,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v13"   # v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
+VER = "LK_OWNROOM v14"   # v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -258,16 +258,26 @@ static void lk_or_h_loop(void) {   /* game loop step $001788: the editor's 'Test
   lk_or_o_loop();
 }
 static int lk_in_menu(void);   /* patch_options.py: the Start menu runs (its loop $007624 is on the call stack) */
+static int lk_or_orig = -1, lk_or_ox, lk_or_oy;   /* v14: the original room + cell the 'Test room' started from */
+int lk_or_testing(void) { return lk_or_orig >= 0 && lk_or_get(lk_or_cur()) != NULL; }   /* Nigel is in an own room that a 'Test room' brought him to */
+int lk_or_end_test(void) {   /* v14 (user 2026-12-09: a way out of the test room; Options 'End Test' + the room editor's 'End test'): back to the start spot, the Start menu closes by itself */
+  if (!lk_or_testing()) return 0;
+  lk_or_wroom = lk_or_orig; lk_or_wx = lk_or_ox; lk_or_wy = lk_or_oy; lk_or_orig = -1;
+  printf("ownroom: frame %ld: end test -> room %d cell %d,%d\n", platform_frame_number(), lk_or_wroom, lk_or_wx, lk_or_wy); fflush(stdout); return 1;
+}
 int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose the saved room file, Nigel goes there when the game runs again; room number, -1 = error,
                                         -2 = no game running (v12, user 2026-12-09: from the file select the warp waited until a save was loaded, much later) */
   if (lk_or_state < 0) return -1;
   if (!lk_in_menu() && platform_frame_number() - lk_or_loopf > 30) return -2;
+  if (lk_or_cur() < 816) { lk_or_orig = lk_or_cur(); lk_or_ox = bus_read8(0xFF5400); lk_or_oy = bus_read8(0xFF5401); }   /* v14: where the test started (a new test from inside an own room keeps it) */
   lk_or_json(json, 900); if (lk_or_lastroom < 0) return -1;
   { const lk_or_t *r = lk_or_rooms[lk_or_lastroom]; lk_or_wroom = r->room; lk_or_wx = r->sx + 12; lk_or_wy = r->sy + 12; return r->room; }
 }
 int lk_or_autoback(void) {
   { static long tf = -2; static char tp[600]; if (tf == -2) { const char *e = getenv("LANDSTALKER_ORTEST"); tf = -1; if (e && sscanf(e, "%ld:%599s", &tf, tp) != 2) tf = -1; }   /* test aid: 'frame:room.json' = the editor's START (Test room) at that frame */
-    if (tf >= 0 && platform_frame_number() >= tf) { printf("ownroom: test aid ORTEST at frame %ld -> %d\n", platform_frame_number(), lk_or_test(tp)); fflush(stdout); tf = -1; } }   /* v11 (2026-12-09, user: 'Start Raum testen ... da passiert nichts'): a 'Test room' is waiting and the Start menu is still open
+    if (tf >= 0 && platform_frame_number() >= tf) { printf("ownroom: test aid ORTEST at frame %ld -> %d\n", platform_frame_number(), lk_or_test(tp)); fflush(stdout); tf = -1; } }
+  { static long ef = -2; if (ef == -2) { const char *e = getenv("LANDSTALKER_OREND"); ef = e && *e ? atol(e) : -1; }   /* test aid: frame of an 'End test' (as the Options row) */
+    if (ef >= 0 && platform_frame_number() >= ef) { ef = -1; lk_or_end_test(); } }   /* v11 (2026-12-09, user: 'Start Raum testen ... da passiert nichts'): a 'Test room' is waiting and the Start menu is still open
                                 (the workshop was opened from Options > Mods): B pulses (8 frames on / 8 off) close the menu, then the game loop warps
                                 (a plain replay never sets lk_or_wroom: only the workshop's START does; the pulses are recorded like any button) */
   if (lk_or_wroom < 0 || !lk_in_menu()) return 0;

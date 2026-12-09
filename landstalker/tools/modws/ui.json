@@ -270,6 +270,16 @@
   "ko": "저장했습니다. 테스트하려면 먼저 게임을 불러오세요.",
   "ja": "ほぞんしました。テストするにはさきにゲームをロード。"
  },
+ "End test": {
+  "de": "Test beenden",
+  "fr": "Fin du test",
+  "es": "Terminar prueba",
+  "it": "Termina test",
+  "ru": "Завершить тест",
+  "uk": "Завершити тест",
+  "ko": "테스트 종료",
+  "ja": "テストをおわる"
+ },
  "Could not save!": {
   "de": "Konnte nicht speichern!",
   "fr": "Échec de l'enregistrement !",

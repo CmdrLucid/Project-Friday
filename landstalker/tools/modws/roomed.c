@@ -229,7 +229,8 @@ static void re_follow(int cw, int ch) {   /* keep the cursor cell in view */
     if (px - re_vx < 40) re_vx = px - 40; if (px - re_vx > cw - 40) re_vx = px - cw + 40; if (py - re_vy < 50) re_vy = py - 50; if (py - re_vy > ch - 30) re_vy = py - ch + 30;
 }
 static int re_cx0, re_cy0, re_cx1, re_cy1;   /* the canvas (logical pixels) of the last drawing */
-enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME };
+enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME, REH_END };
+extern int lk_or_testing(void), lk_or_end_test(void);   /* func_table.c (LK_OWNROOM v14): Nigel is in a test room / back to where the test started */
 #define WSH_RE 60
 static void re_icon(int x, int y, const char *name, int dim) {   /* 12 x 12 pixel icons (own drawings, mock-up 2) */
     static const struct { const char *n; const char *r[12]; } I[] = {
@@ -300,7 +301,9 @@ static void lk_re_page(void) {
             if (on) ws_rect(10, yy - 1, PW - 14, 13, WS_HI); ws_text(14, yy, t, on ? WS_WHITE : WS_GREY, PW - 30); ws_hit(10, yy - 1, PW - 4, yy + 11, WSH_RE, REH_FILE * 1000 + i, NULL); yy += 13; }
         if (re_nfiles > rows) { char t[16]; snprintf(t, sizeof t, "%d/%d", re_ftop + 1, re_nfiles); ws_text(PW - 6 - ws_tw(t), re_ly0 - 14, t, WS_DIMG, 0); }
         re_ly1 = yy; yy = re_ly0 + rows * 13;
-        ws_text(14, yy, lk_ws_tr("New room ..."), WS_GREEN, 0); ws_hit(10, yy - 1, PW - 4, yy + 11, WSH_RE, REH_NEW * 100, NULL); }
+        { const int xn = ws_text(14, yy, lk_ws_tr("New room ..."), WS_GREEN, 0); ws_hit(10, yy - 1, xn + 4, yy + 11, WSH_RE, REH_NEW * 100, NULL);
+          if (lk_or_testing()) { const char *et = lk_ws_tr("End test"); const int xe = PW - 8 - ws_tw(et);   /* 2026-12-09 (user): out of the test room, back to where the test started */
+              if (xe > xn + 6) { ws_text(xe, yy, et, WS_GOLD, 0); ws_hit(xe - 4, yy - 1, PW - 4, yy + 11, WSH_RE, REH_END * 100, NULL); } } } }
     /* middle: the room */
     const int cx0 = PW + 4, cy0 = 29, cx1 = LW - 7 - TW - 3, cy1 = LH - 26; ws_box(cx0, cy0, cx1, cy1, WS_DARK);
     re_cx0 = cx0 + 3; re_cy0 = cy0 + 3; re_cx1 = cx1 - 3; re_cy1 = cy1 - 3; const int cw = re_cx1 - re_cx0, ch = re_cy1 - re_cy0;
@@ -364,6 +367,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_COLL: re_coll = !re_coll; return 1;
     case REH_TGT: re_tsel = arg; return 1;
     case REH_NAME: re_typing = 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.name); SDL_StartTextInput(); return 1;
+    case REH_END: return lk_or_end_test() ? -1 : 1;   /* -1 = the workshop closes, Nigel goes back */
     case REH_NEW: re_newroom(); re_nundo = 0; re_iundo = 0; re_snap(); re_view = 0; re_fsel = -1; re_tsel = 0; return 1;
     }
     return 0;
@@ -381,7 +385,8 @@ static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /*
     int rd = 0;
     if (re_from_room < 0) { extern uint8_t bus_read8(uint32_t a); re_from_room = bus_read8(0xFF1204) << 8 | bus_read8(0xFF1205); re_from_x = bus_read8(0xFF5400); re_from_y = bus_read8(0xFF5401); if (re_from_room > 815) re_from_room = -1; }
     if (re_typing) { if (ve & 1u) { lk_re_typedone(1); return 1; } if (ve & 2u) { lk_re_typedone(0); return 1; } return re_poll(); }
-    if ((ed & (1u << SDL_CONTROLLER_BUTTON_START)) || kdown == SDL_SCANCODE_F5) return re_test() ? -1 : 1;   /* -1 = the workshop closes */
+    if ((ed & (1u << SDL_CONTROLLER_BUTTON_START)) || kdown == SDL_SCANCODE_F5) return re_test() ? -1 : 1;
+    if (kdown == SDL_SCANCODE_E && lk_or_testing()) return lk_or_end_test() ? -1 : 1;   /* E = End test (the pad: Options > End Test) */   /* -1 = the workshop closes */
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSTICK)) || kdown == SDL_SCANCODE_F2) { re_typing = 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.name); SDL_StartTextInput(); return 1; }   /* rename */
     if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 0); return 1; }
     if ((ve & 4u) || kdown == SDL_SCANCODE_DELETE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 1); return 1; }

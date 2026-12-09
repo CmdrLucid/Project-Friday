@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 60-65
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1126-1137
 - 1. Where we are: lines 1138-1345
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1346-1776
-- 3. How the user works (important): lines 1777-1792
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1793-1817
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1818-1826
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1827-1832
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1833-1881
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1882-1891
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1892-1893
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1894-1896
-- NEXT STEPS, newest first: -389 1347, -388 1348, -387 1349, -386 1350, -385 1351, -384 1352, -383 1353, -382 1354, -381 1355, -380 1356
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1346-1777
+- 3. How the user works (important): lines 1778-1793
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1794-1818
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1819-1827
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1828-1833
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1834-1882
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1883-1892
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1893-1894
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1895-1897
+- NEXT STEPS, newest first: -390 1347, -389 1348, -388 1349, -387 1350, -386 1351, -385 1352, -384 1353, -383 1354, -382 1355, -381 1356
 - Newest entries:
   - 0a647 line 197: 2026-12-09 night (Deck, Opus 5.5 lead, no agents; headless replay + GOTO, NOT played by the user): OWN ROOM...
   - 0a646 line 199: 2026-12-09 late (Deck, Opus 5.5 lead, no agents; hidden window only, NOT played by the user): ROOM EDITOR '...
@@ -194,7 +194,7 @@ What was built: `tools/patch_lights.py` marker LK_LTMODEL v1: `mesh_tris()` read
 ## 0a415. 2026-11-12 (Deck, Opus 5.5; dev). **Castle BEDS + BENCH (tileset 15) as near-final 3D light shapes (user: clay preview, 'einsetzen').** remake/recipes/castle_bed/castle_bed.py (legs, frame rail, blanket 9..16, one pillow, headboard top 24; measured on rom_picture 67 by overlay) in 63 / 64 (two each, floor 32: cells 28..30 x 19..20 and 23..24), 67 / 77 (15..17 x 13..14), 108 (13..15 x 15..16); remake/recipes/castle_bench/castle_bench.py (padded seat 9..16 on four cabriole legs from furniture.tube) in 67 / 77 (20..22 x 13). Ops `surface` + `air`. The short bench of 72 (cell 19, 18) is not done yet. GPU warp 67: softer blanket / pillow shading, the hard bright band along the bed's front edge gone. USER TEST OPEN.
 ## 0a462. 2026-11-17 (Deck, Opus 5.5): Destel arched window glow: the two black pixels the user marked in the lit area (native column 7, rows 15 + 16) added to the mask (am rows 0x00C0 / 0x07C0). USER CHECK OPEN (-216).
 
-## 0a647. 2026-12-09 night (Deck, Opus 5.5 lead, no agents; headless replay + GOTO, NOT played by the user): OWN ROOM FIXES after user rec_20261209_2017 (Start menu in the test room broke the room = template maps reloaded by LoadRoom; walk into the big tree = footprint 4 of 12 cells; 'Stairs 2' side blocked one cell early = railing cells). Details INDEX status 2026-12-09 night 2. Mod Workshop tab bar: Mods is now the LEFTMOST tab (user; modws.c lk_ws_order { 3, 0, 4, 1, 2, 5 }; the workshop still opens on Music). OPEN: a way OUT of the test room (user: not START = menu; maybe Quit Game or the Mods page; asked for proposals).
+## 0a647. 2026-12-09 night (Deck, Opus 5.5 lead, no agents; headless replay + GOTO, NOT played by the user): OWN ROOM FIXES after user rec_20261209_2017 (Start menu in the test room broke the room = template maps reloaded by LoadRoom; walk into the big tree = footprint 4 of 12 cells; 'Stairs 2' side blocked one cell early = railing cells). Details INDEX status 2026-12-09 night 2. Mod Workshop tab bar: Mods is now the LEFTMOST tab (user; modws.c lk_ws_order { 3, 0, 4, 1, 2, 5 }; the workshop still opens on Music). Way OUT of the test room (user chose 1 + 2): Options 'End Test' row (only in a test room) + room editor 'End test' / key E -> back to the start spot (INDEX status 2026-12-09 night 3).
 
 ## 0a646. 2026-12-09 late (Deck, Opus 5.5 lead, no agents; hidden window only, NOT played by the user): ROOM EDITOR 'TEST ROOM' (user: 'Start Raum testen ... da passiert nichts, Room Saved'). Cause: START only saved + composed; the warp waited for the game loop, i.e. until the user closed the workshop AND the Start menu (the cut-off message said so). Fix: START closes the workshop (roomed.c re_test -> -1) and LK_OWNROOM v11 lk_or_autoback closes the Start menu with B pulses, then Nigel is in the room (~1 s). Room name moved out of the tab bar (covered 'Rooms' / R1) to the top right of the picture. Details: INDEX status 2026-12-09 late. User then: test works in the game but not from the file select -> v12: from the file select START only saves and tells him to load a game first (no game = no Nigel to put anywhere); messages wrap (INDEX status 2026-12-09 night).
 
@@ -1344,6 +1344,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-390. **NEXT (2026-12-09 night, HANDOFF 0a647): THE USER TESTS the own room fixes** (Start menu inside the test room: no falling; big tree solid; walk along 'Stairs 2'; Options > 'Test beenden' and the editor's 'Test beenden' / E bring Nigel back to where he started; Mods = leftmost workshop tab). Open question: should the workshop OPEN on Mods (now still Music)?
 -389. **NEXT (2026-12-09 late, HANDOFF 0a646): THE USER TRIES 'Test room' AGAIN** (Options > Mods > Räume, START: the workshop and the menu close by themselves, Nigel stands in the room); together with -388 and the room editor test -387.
 -388. **NEXT (2026-12-09 evening, HANDOFF 0a645): THE USER CHECKS GitHub #35 ON THE DECK** (~/Landstalker.sh): Options > Keybindings shows Aktion / Springen / Aktion 2 with help lines; hold L2 in Massan: the picker label says 'B: OK  A: BACK', B saves, A closes; on a keyboard (if one is at hand): hold F9, the label shows 'C: OK  X: BACK', Escape closes the picker WITHOUT quitting; Mod Workshop footer after a key press shows Enter / Esc .. and after a pad press the pad buttons again. Then the user answers paul-met on GitHub himself; delete ~/Project-Friday-Test/lktest/issue35 + langsweep.
 -387. **NEXT (2026-12-09, HANDOFF 0a644): THE USER TRIES THE ROOM EDITOR** (~/Landstalker.sh, load a save, Options > Mods, R1 to 'Räume'; Nymphendorf 900 is there): paint Bodenhöhe / Loch, place trees / bushes / pillars, stairs in front of a wall, an exit on the edge with a target, rename, START = Test room then close the workshop. Then (plan order): his findings first; pad navigation of the room / target lists; MOD PACKAGES (export on Räume, import + list + on / off on the Mods page, per-mod room numbering); more village pieces (paths, flower beds, fences, houses, canal) one at a time with his OK; figures + chests; firstrun.py makes roomkit.cat for players; translations of the new workshop words (only de / en now) before a release. Scratch: ~/Project-Friday-Test/lktest/ownroom (delete when the topic is done); mock-ups ~/Project-Friday-Test/Mockups/raum_editor.
