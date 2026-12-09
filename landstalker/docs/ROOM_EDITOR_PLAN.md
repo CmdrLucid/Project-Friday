@@ -180,7 +180,7 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   default 900 / 726) composes at start. PROOF: tools/ownroom_compose_check.py (standalone build of the composer vs ownroom_export.py):
   header, height map, picture (game rounding), z16, exits, plant models, light rows, mesh cells EQUAL, mesh corner positions <= 0.0001
   (118 normal components differ: the Python path rebuilds normals from its moved 3 decimal OBJ copy, the composer keeps the original model's);
-  game pictures with the json == with the exported .lkroom (cmp, Lighting On and Off, 15 h). Compose time 1.3 s (not optimised yet).
+  game pictures with the json == with the exported .lkroom (cmp, Lighting On and Off, 15 h). Compose time 1.3 s -> 0.5 s (rays start just above the highest floor instead of at 16, the z map reuses the terrain pass' rays; still SAME ROOM).
 - Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
 
 ## Open
