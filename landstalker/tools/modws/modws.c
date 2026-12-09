@@ -103,7 +103,7 @@ static int *lk_ws_vis, lk_ws_nvis, lk_ws_vlang = -2, lk_ws_vfilter = -1, lk_ws_v
 extern void lk_musmod_preview(const char *path, int vol); extern int lk_musmod_previewing(void);
 #define LK_WS_LIST() (lk_ws_tab == 1 || lk_ws_tab == 2)   /* the Texts and the Names page share the list code */
 static int lk_ws_tsel[6], lk_ws_ttop[6]; static int lk_ws_nsongs = -1;   /* (songs: -1 = look into the music folder again; every opening and every visit of the Music page) */
-static const int lk_ws_order[6] = { 0, 4, 1, 2, 3, 5 };   /* the tab bar: Music, Sound effects, Texts, Names, Mods (user 2026-12-04: effects beside Music), Rooms (room editor, 2026-12-09) */
+static const int lk_ws_order[6] = { 3, 0, 4, 1, 2, 5 };   /* the tab bar: Mods (leftmost, user 2026-12-09), Music, Sound effects, Texts, Names, Rooms (user 2026-12-04: effects beside Music; room editor 2026-12-09) */
 static void lk_re_page(void); static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve); static int lk_re_mouse(const SDL_Event *ev); static void lk_re_enter(void);   /* tools/modws/roomed.c (appended) */
 static int lk_ws_tabpos(int t) { for (int i = 0; i < 6; i++) if (lk_ws_order[i] == t) return i; return 0; }
 static int lk_ws_dd; static void lk_ws_set_tab(int t) { lk_ws_dd = 0; if (t != lk_ws_tab && lk_musmod_previewing()) lk_musmod_preview(NULL, 0); lk_ws_tsel[lk_ws_tab] = lk_ws_sel; lk_ws_ttop[lk_ws_tab] = lk_ws_top; lk_ws_tab = t >= 0 && t < 6 ? t : 0; if (lk_ws_tab == 5) lk_re_enter(); if (lk_ws_tab == 0 || lk_ws_tab == 4) lk_ws_nsongs = -1;   /* (the Sound effects page lists <mods>/sounds in the same table) */ lk_ws_sel = lk_ws_tsel[lk_ws_tab]; lk_ws_top = lk_ws_ttop[lk_ws_tab]; }
