@@ -285,8 +285,10 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           R->mesh[mi].cells[n2][0] = R->mesh[mi].cells[n2][1] = R->mesh[mi].cells[n2][2] = R->mesh[mi].cells[n2][3] = -1; R->mesh[mi].nc = (uint32_t)n2 + 1;
           R->mesh[mi].nf = m->nf; R->mesh[mi].tris = (float *)malloc(4 * (size_t)m->nf + 4);
           for (t = 0; t < m->nf; t++) { float v = m->tris[t]; int comp = (int)(t % 6); if (comp == 0) v += (float)dx; else if (comp == 1) v += (float)dy; else if (comp == 2) v += (float)dz; R->mesh[mi].tris[t] = v; } } }
-      /* stair railings: the source's blocked side cells */
-      for (e = (a = lkj_get(spec, "stairs")) ? a->v : NULL; e; e = e->next) { lkj *nm = lkj_at(e, 3); const lkc_stair *s = lkr_stair(c, nm->s); int tx = lkj_i(e, 0, 0), ty = lkj_i(e, 1, 0);
+      /* stair railings: the source's blocked side cells -- OFF since 2026-12-09 (user rec_20261209_2017: beside 'Stairs 2' Nigel stopped one cell early;
+         the railing is drawn ON the edge between the step and its neighbour, a whole blocked neighbour cell made the side unwalkable; now the sides are walkable
+         like at a stair without railing; stepping off a stair sideways is a drop like at any edge).  Python twin: ownroom_export.py RAILS. */
+      if (0) for (e = (a = lkj_get(spec, "stairs")) ? a->v : NULL; e; e = e->next) { lkj *nm = lkj_at(e, 3); const lkc_stair *s = lkr_stair(c, nm->s); int tx = lkj_i(e, 0, 0), ty = lkj_i(e, 1, 0);
         for (k = 0; k < 6; k++) { int dx = (k & 1) ? 2 : -1, dy = k / 2, cx = tx + dx + 12, cy = ty + dy + 12, h; if (!s->side[k] || cx < 0 || cy < 0 || cx >= LKR_N || cy >= LKR_N || !inr[cx][cy]) continue;
           h = lkr_get(&hm, tx, ty + dy) + 2; w[cx][cy] = (uint16_t)(0x4000 | ((h > 15 ? 15 : h) << 8)); } }
       /* exits: door / corridor / warp cells */

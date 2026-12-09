@@ -11,7 +11,7 @@ Height map words (the game's g_HeightMap $FFD192 format, FORMATS): bits 8..11 = 
   * terrain + stair steps: their height (roomstairs.paint), floor type 0;
   * element footprints (elements.json 'footprint', words of the source room): height relative to the element's source ground, put on
     the terrain height of its anchor cell, blocked flag kept, floor type dropped (the big tree's door cell is a warp in the source);
-  * stairs: cells beside the steps that are blocked in the source stair (railings) are blocked here too;
+  * stairs: (until 2026-12-09: cells beside the steps that are blocked in the source stair (railings) were blocked here too; RAILS = False now);
   * outside the room: $4000.
 Picture: RGB in the own renderer's image coordinates (U = BG-relative x + 1184, V = BG-relative y + 192; BG block (X, Y) starts at
 U = 16 (X - Y) + 1184, V = 8 (X + Y)); per pixel the surface cell (x, y, height) it shows (terrain: ray cast, element: anchor) for the
@@ -102,7 +102,8 @@ def export(rom, spec, room, tpl):
             h = max(((w >> 8) & 15) - g, 0) + base
             hm[c] = (w & 0xF000) | (min(h, 15) << 8)
     sets = json.load(open(os.path.join(roomvillage.T.KIT, 'sets', spec.get('set', 'destel_terrace') + '.json'))).get('stairs', {})
-    for tx, ty, top, name in spec.get('stairs', []):
+    RAILS = False   # 2026-12-09 (user rec_20261209_2017): railings no longer block their whole neighbour cell (Nigel stopped one cell early beside 'Stairs 2'); C twin: ownroom_compose.c
+    for tx, ty, top, name in (spec.get('stairs', []) if RAILS else []):
         v = sets[name]; a = romroom.arrays(romroom.decode(rom, v['room']))['HM']; fx, fy = v['first_step']
         for dx in (-1, 2):
             for dy in (0, 1, 2):

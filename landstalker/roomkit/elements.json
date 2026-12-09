@@ -2142,6 +2142,46 @@
    ],
    "footprint": [
     [
+     -3,
+     -1,
+     18944
+    ],
+    [
+     -3,
+     0,
+     18944
+    ],
+    [
+     -3,
+     1,
+     18944
+    ],
+    [
+     -3,
+     2,
+     18944
+    ],
+    [
+     -2,
+     -1,
+     18944
+    ],
+    [
+     -2,
+     0,
+     18944
+    ],
+    [
+     -2,
+     1,
+     18944
+    ],
+    [
+     -2,
+     2,
+     18944
+    ],
+    [
      -1,
      -1,
      18944
@@ -2240,7 +2280,8 @@
      "floor": 0
     },
     "note": "the big apple tree model of the tree-warp map (remake/recipes/warp_tree_510), moved with the element (tree house: same tree, the open door is only drawn)"
-   }
+   },
+   "footprint_note": "2026-12-09 (user: one could walk into the big tree): the trunk of room 512 is 12 blocked cells (x 17..20 y 15..16, x 17..18 y 17..18, door 19,17); the extracted footprint had only the right 4 + the door column; the left 8 added (height 10 blocked like the rest)"
   },
   "tree_door_piece": {
    "name": "Big warp tree trunk with the open door, no face (tree room 512 swap piece)",
@@ -2545,6 +2586,46 @@
    ],
    "footprint": [
     [
+     -3,
+     -1,
+     18944
+    ],
+    [
+     -3,
+     0,
+     18944
+    ],
+    [
+     -3,
+     1,
+     18944
+    ],
+    [
+     -3,
+     2,
+     18944
+    ],
+    [
+     -2,
+     -1,
+     18944
+    ],
+    [
+     -2,
+     0,
+     18944
+    ],
+    [
+     -2,
+     1,
+     18944
+    ],
+    [
+     -2,
+     2,
+     18944
+    ],
+    [
      -1,
      -1,
      18944
@@ -2643,7 +2724,8 @@
      "floor": 0
     },
     "note": "the big apple tree model of the tree-warp map (remake/recipes/warp_tree_510), moved with the element (tree house: same tree, the open door is only drawn)"
-   }
+   },
+   "footprint_note": "2026-12-09 (user: one could walk into the big tree): the trunk of room 512 is 12 blocked cells (x 17..20 y 15..16, x 17..18 y 17..18, door 19,17); the extracted footprint had only the right 4 + the door column; the left 8 added (height 10 blocked like the rest)"
   }
  }
 }
