@@ -3,7 +3,7 @@
 editor in the Mod Workshop, own rooms painted from the element library, 'brauchen wir den Traegerraum? ... generell einen neuen aufsetzen').
 Test switch only, nothing changes without it (Off = bit exact).
 LANDSTALKER_OWNROOM=<room file .json (composed in the game from the room kit catalogue, tools/ownroom_compose.c) or .lkroom, or a folder of them> (.lkroom: tools/ownroom_export.py: a roomkit room file + the player's ROM -> room number N in
-816..1023 (after the game's 0..815; the game compares warp / exit room words masked with $3FF, so numbers stay below 1024), a TEMPLATE room
+816..32767 (after the game's 0..815; v10: the game compares room words in full, only the ROM's own warp list entries are masked with $3FF), a TEMPLATE room
 T (an original room whose tileset / blocks / palette / music the own room borrows for now), height map, picture).  When the game loads room N
 (g_RmNum1 $FF1204, e.g. LANDSTALKER_WARP=N:X.08,Y.08):
  * LoadRoomParams $002B4E (d0 = room; RoomDataPtr $0A0A00 is indexed by it): pre-hook, d0 = T (tileset, blocks, palette, heights, music of T);
@@ -91,7 +91,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v9"
+VER = "LK_OWNROOM v10"
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -101,14 +101,15 @@ s = open(p).read()
 if VER not in s:
     anchor = "void func_table_init(void) {\n"
     assert s.count(anchor) == 1, "func_table.c: func_table_init not found"
-    module = r'''/* ---- LK_OWNROOM v9: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
+    module = r'''/* ---- LK_OWNROOM v10: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
 #include <dirent.h>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
 #include "ownroom_compose.c"   /* the room composer: room file (json) + room kit catalogue -> picture, heights, light (tools/ownroom_compose.c) */
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; int16_t (*pl)[5]; unsigned char *ltd; long nltd; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing; z16: 16 x the height of the 3D point the pixel shows (-32768 none) */
-static lk_or_t *lk_or_rooms[1024];
+#define LK_OR_MAX 32768   /* own room numbers 816 .. 32767 (v10, user 2026-12-09 'die Grenze gleich erweitern': the game compares room words in full (exits, transitions, fall / climb, dialogue), the ROM's own warp list masks only ITS entries; every runtime table indexed by room is bounded) */
+static lk_or_t *lk_or_rooms[LK_OR_MAX];
 static int lk_or_n, lk_or_state = -1, lk_or_empty = -1, lk_or_applied = -1;
 static gen_func_t lk_or_o_params, lk_or_o_visit, lk_or_o_isp, lk_or_o_setz, lk_or_o_warps;
 static int lk_or_rw(const uint8_t *d) { return (d[0] << 8) | d[1]; }
@@ -120,7 +121,7 @@ static void lk_or_file(const char *fnm) {   /* one .lkroom file (tools/ownroom_e
   fclose(f);
   if (n < 22 || memcmp(d, "LKRM", 4) || lk_or_rw(d + 4) != 7) { free(d); fprintf(stderr, "ownroom: %s is not a version 7 own room file (export it again)\n", fnm); return; }
   room = lk_or_rw(d + 6); W = lk_or_rw(d + 10); H = lk_or_rw(d + 12);
-  if (room < 816 || room > 1023 || lk_or_rw(d + 8) > 815 || n < 23 + 2L * 74 * 74 + 5L * W * H) { free(d); fprintf(stderr, "ownroom: %s: room %d / template %d out of range or file too short\n", fnm, room, lk_or_rw(d + 8)); return; }
+  if (room < 816 || room >= LK_OR_MAX || lk_or_rw(d + 8) > 815 || n < 23 + 2L * 74 * 74 + 5L * W * H) { free(d); fprintf(stderr, "ownroom: %s: room %d / template %d out of range or file too short\n", fnm, room, lk_or_rw(d + 8)); return; }
   r = (lk_or_t *)calloc(1, sizeof *r); if (!r) { free(d); return; }
   r->room = room; r->tpl = lk_or_rw(d + 8); r->W = W; r->H = H; r->U0 = (int16_t)lk_or_rw(d + 14); r->V0 = (int16_t)lk_or_rw(d + 16); r->sx = d[18]; r->sy = d[19]; r->sh = d[20];
   for (i = 0; i < 74 * 74; i++) r->hm[i] = (uint16_t)lk_or_rw(d + 22 + 2 * i);
@@ -164,7 +165,7 @@ static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomk
   lkj_p = txt; spec = lkj_val();
   if ((q = lkj_get(spec, "room")) && q->t == 1) room = (int)q->n;
   if ((q = lkj_get(spec, "template")) && q->t == 1) tpl = (int)q->n;
-  if (room < 816 || room > 1023 || tpl < 0 || tpl > 815) { fprintf(stderr, "ownroom: %s: room %d / template %d out of range\n", fnm, room, tpl); lkj_free(spec); free(txt); return; }
+  if (room < 816 || room >= LK_OR_MAX || tpl < 0 || tpl > 815) { fprintf(stderr, "ownroom: %s: room %d / template %d out of range\n", fnm, room, tpl); lkj_free(spec); free(txt); return; }
   { long t0 = platform_frame_number(); (void)t0; }
   R = lkr_compose(lk_or_cat, spec, room, tpl, err, sizeof err); lkj_free(spec); free(txt);
   if (!R) { fprintf(stderr, "ownroom: %s: %s\n", fnm, err); return; }
@@ -194,7 +195,7 @@ static void lk_or_load(void) {
   printf("ownroom: %d own room(s); figures-free stand-in room for InitialiseSprites: %d\n", lk_or_n, lk_or_empty); fflush(stdout);
 }
 static int lk_or_cur(void) { return (bus_read8(0xFF1204) << 8) | bus_read8(0xFF1205); }
-static const lk_or_t *lk_or_get(int room) { return (lk_or_state == 1 && room >= 816 && room <= 1023) ? lk_or_rooms[room] : NULL; }
+static const lk_or_t *lk_or_get(int room) { return (lk_or_state == 1 && room >= 816 && room < LK_OR_MAX) ? lk_or_rooms[room] : NULL; }
 static void lk_or_h_params(void) {   /* LoadRoomParams: d0 = room -> the template room for the ROM tables */
   const lk_or_t *r = lk_or_get((int)(g_m68k.d[0] & 0xFFFF));
   if (r) g_m68k.d[0] = (g_m68k.d[0] & 0xFFFF0000u) | (uint32_t)r->tpl;
@@ -276,7 +277,7 @@ int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V):
     s = s.replace(anchor, module + anchor, 1)
     w = "        lk_warp_install();   /* LANDSTALKER_WARP test aid */\n"
     assert s.count(w) == 1, "func_table.c: run patch_warp.py first (install chain)"
-    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v9 */\n", 1)
+    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v10 */\n", 1)
     open(p, "w").write(s)
     print("func_table.c patched:", VER)
 

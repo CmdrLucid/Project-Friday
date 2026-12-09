@@ -20,7 +20,7 @@ typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N]; int np, ns, ne; 
 static re_model re_m, *re_undo; static int re_nundo, re_iundo, re_have;   /* undo: snapshots (re_iundo = the current one) */
 static lkc_cat *re_cat; static lkr_room *re_R; static int re_dirty = 1, re_cx = 10, re_cy = 10, re_vx, re_vy, re_view = 0;
 static int re_cat_sel = 1, re_item = 0, re_tool = 0, re_hsel = 1, re_coll, re_lay[4] = { 1, 1, 1, 1 }, re_rect = 0, re_rx, re_ry;   /* layers: Boden, Objekte, Figuren, Raster */
-static char re_files[32][256]; static int re_nfiles = -1, re_fsel; static char re_msg[160]; static uint32_t re_msgc; static int re_from_room = -1, re_from_x, re_from_y;
+static char re_files[512][256]; static int re_nfiles = -1, re_fsel; static char re_msg[160]; static uint32_t re_msgc; static int re_from_room = -1, re_from_x, re_from_y;
 static const char *const re_cats[5] = { "Terrain", "Objects", "Stairs", "Exits", "Figures" };
 static const char *const re_tools[5] = { "Pen", "Rectangle", "Fill", "Eraser", "Picker" };
 static const char *const re_layers[4] = { "Ground", "Objects", "Figures", "Grid" };
@@ -38,7 +38,7 @@ static void re_roomsdir(char *b, size_t n) { snprintf(b, n, "%s/rooms", lk_ws_mo
 static void re_scan(void) {
     char d[600]; DIR *dd; struct dirent *de; re_nfiles = 0; re_roomsdir(d, sizeof d);
     if (!(dd = opendir(d))) return;
-    while ((de = readdir(dd)) != NULL && re_nfiles < 32) { size_t L = strlen(de->d_name); if (L > 5 && !strcmp(de->d_name + L - 5, ".json")) snprintf(re_files[re_nfiles++], 256, "%s", de->d_name); }
+    while ((de = readdir(dd)) != NULL && re_nfiles < 512) { size_t L = strlen(de->d_name); if (L > 5 && !strcmp(de->d_name + L - 5, ".json")) snprintf(re_files[re_nfiles++], 256, "%s", de->d_name); }
     closedir(dd);
     for (int i = 0; i < re_nfiles; i++) for (int j = i + 1; j < re_nfiles; j++) if (strcmp(re_files[j], re_files[i]) < 0) { char t[256]; memcpy(t, re_files[i], 256); memcpy(re_files[i], re_files[j], 256); memcpy(re_files[j], t, 256); }
 }
@@ -78,9 +78,10 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
     lkj_free(j); free(t); return 1;
 }
 static void re_newroom(void) {
-    re_model *m = &re_m; int used[124] = { 0 }; memset(m, 0, sizeof *m);
-    for (int i = 0; i < re_nfiles; i++) { re_model keep = re_m; if (re_load(re_files[i]) && re_m.room >= 900 && re_m.room < 1024) used[re_m.room - 900] = 1; re_m = keep; }
-    m->room = 900; while (m->room < 1023 && used[m->room - 900]) m->room++;
+    re_model *m = &re_m; int used[64], nu = 0;   /* new rooms get numbers from 1024 on (own rooms 816..32767, LK_OWNROOM v10) */
+    for (int i = 0; i < re_nfiles && nu < 64; i++) { re_model keep = re_m; if (re_load(re_files[i])) used[nu++] = re_m.room; re_m = keep; }
+    memset(m, 0, sizeof *m); m->room = 1024;
+    for (int again = 1; again; ) { again = 0; for (int i = 0; i < nu; i++) if (used[i] == m->room) { m->room++; again = 1; } }
     m->tpl = 726; m->W = 24; m->H = 24; m->g = 1; snprintf(m->name, sizeof m->name, "%s %d", lk_ws_tr("New room"), m->room);
     for (int x = 0; x < RE_N; x++) for (int y = 0; y < RE_N; y++) m->h[x][y] = 1;
 }

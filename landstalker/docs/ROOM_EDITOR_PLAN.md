@@ -205,9 +205,12 @@ Design (lead's proposal, to build after the editor basics):
   only name kit pieces; every player's game draws them from his own ROM + catalogue) -> free to share like the text mods.
 - Export on the Rooms page (zip into <mods>/export, like the texts' export); import + list on the Mods page (<mods>/import as today); per mod
   On / Off, delete, info.
-- Room numbers: each mod numbers its rooms itself (1, 2, 3 ...); the game maps them to free numbers 816..1023 at load and rewrites the exits
-  inside the mod -> two mods never collide. Limit: 208 own rooms active at once (the game masks room words with $3FF in warp / exit compares);
-  a whole sequel needs more -> later project (e.g. bank switching of own rooms by mod / area).
+- Room numbers: each mod numbers its rooms itself (1, 2, 3 ...); the game maps them to free numbers at load and rewrites the exits inside
+  the mod -> two mods never collide. LIMIT RAISED (LK_OWNROOM v10, same day, user 'die Grenze gleich erweitern'): own rooms 816..32767
+  (~32 000). Checked: the game compares room words in full (CheckForRoomTransition / GetOriginalRoomNum / fall + climb lists / dialogue
+  table / WarpTbl), only the ROM's own connection entries are masked with $3FF (never compared with an own room: LoadAllWarps is replaced
+  there); every runtime table indexed by room is bounded (roommodel, roommap, worldmap 4096, autokey, lagstat & 1023). Test: room 5000
+  composed + lit == room 900 (cmp), exit 5000 -> 726 works. New editor rooms are numbered from 1024 on.
 - Later in a mod: own texts, music, figures, chests, story flags of its own (never the original's flags).
 
 ## Open

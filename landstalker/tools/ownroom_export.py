@@ -138,14 +138,14 @@ def export(rom, spec, room, tpl):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('rom'); ap.add_argument('roomfile'); ap.add_argument('out')
-    ap.add_argument('--room', type=int, default=900, help='own room number 816..1023 (default 900)')
+    ap.add_argument('--room', type=int, default=900, help='own room number 816..32767 (default 900)')
     ap.add_argument('--template', type=int, default=726, help='original room that lends tileset / palette / music (default 726 Destel, tileset 7)')
     ap.add_argument('--png', help='also write the picture')
     ap.add_argument('--lightdata', help='also write the light data file (all rooms + this one) for LANDSTALKER_LIGHTDATA')
     a = ap.parse_args()
     rom = open(a.rom, 'rb').read(); spec = json.load(open(a.roomfile))
     print('ownroom_export: composing the picture (about 1 to 2 minutes) ...', flush=True)
-    assert 816 <= a.room <= 1023 and 0 <= a.template <= 815, 'room 816..1023, template 0..815'
+    assert 816 <= a.room <= 32767 and 0 <= a.template <= 815, 'room 816..32767, template 0..815'
     OBJDIR[0] = a.out + '.light'
     data, (W, H, rgb), hm, start, (plants, lops) = export(rom, spec, a.room, a.template)
     if a.lightdata:
