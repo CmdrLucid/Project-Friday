@@ -5,6 +5,7 @@
    Must give the same room as the Python composer: tools/ownroom_compose_check.py compares both (picture after the game's 9 bit rounding,
    heights, z, height map words, exits, start, plant models, light rows).
    Standalone test build: cc -O2 -DLK_COMPOSE_MAIN tools/ownroom_compose.c -lm -o build/ownroom_compose
+   Everything is static: the file is included where it is used (func_table.c: own rooms at start, platform_sdl.c: the room editor page).
    usage (test): build/ownroom_compose CAT ROOM.json OUT.lkroom [ROOM_NUMBER TEMPLATE]  -> the same .lkroom (version 7) as ownroom_export.py */
 #include <stdio.h>
 #include <stdlib.h>
@@ -175,7 +176,7 @@ static int lkr_straight(const lkc_cat *c, const lkr_world *w, int X, int Y) {   
 /* ------------------------------------------------------------------ composed result */
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; int16_t (*pl)[5];
   int nrow; int16_t (*rows)[9]; int nmesh; struct { uint32_t su, tn, nc, nf; int16_t (*cells)[4]; float *tris; } *mesh; } lkr_room;
-void lkr_room_free(lkr_room *r) { int i; if (!r) return; free(r->pic); free(r->z16); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
+static void lkr_room_free(lkr_room *r) { int i; if (!r) return; free(r->pic); free(r->z16); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
 static const lkc_exit *lkr_look(const lkc_cat *c, const char *n) { int i; if (!n) return NULL; for (i = 0; i < c->nx; i++) if (!strcmp(c->ex[i].name, n)) return &c->ex[i]; return NULL; }
@@ -188,7 +189,7 @@ typedef struct { const lkc_elem *el; int ax, ay, ord; } lkr_item;
 static int lkr_item_cmp(const void *a, const void *b) { const lkr_item *p = (const lkr_item *)a, *q = (const lkr_item *)b; int s = (p->ax + p->ay) - (q->ax + q->ay); if (s) return s; if (p->ax != q->ax) return p->ax - q->ax; return p->ord - q->ord; }
 
 /* compose: spec = parsed room file; returns NULL with a message on errors */
-lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tpl, char *err, size_t errn) {
+static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tpl, char *err, size_t errn) {
   static lkr_hmap hm; lkr_hf HF = { 0, &hm, 0, 0, 0, 0, 0 }, HX = { 1, &hm, 0, 0, 0, 0, 0 }; lkr_room *R; int W, Hh, g, x, y, i, k, X, Y;
   lkr_col cols[32]; int ncol = 0; struct { int shx, shy, tx, ty; const lkc_stair *s; } places[64]; int npl = 0;
   int exmap[LKR_N][LKR_N][3]; static uint16_t terr[2600 * 1600]; static uint8_t terrset[2600 * 1600], zset[2600 * 1600]; static int16_t zbuf[2600 * 1600];
@@ -313,7 +314,7 @@ lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tpl, char
 }
 
 /* the room's light rows + meshes in the patch_lights.py --data-bin format (what the light appends while the room is loaded); NULL / 0 = none */
-unsigned char *lkr_lightblob(const lkr_room *R, size_t *len) {
+static unsigned char *lkr_lightblob(const lkr_room *R, size_t *len) {
   unsigned char *b = NULL; size_t bl = 0, cap = 0; uint32_t u; int16_t s16; int i, k;
 #define PUT(p, l) do { if (bl + (l) > cap) { cap = (bl + (l)) * 2 + 1024; b = (unsigned char *)realloc(b, cap); } memcpy(b + bl, (p), (l)); bl += (l); } while (0)
 #define PAD4() do { static const unsigned char z[4] = { 0 }; PUT(z, (4 - bl % 4) % 4); } while (0)

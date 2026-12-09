@@ -56,7 +56,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v29"
+VER = "LK_MODWS v30"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -114,7 +114,7 @@ static void lk_ws_ch(const lk_wsf_t *f, int x, int y, uint32_t cp, int sc, uint3
     for (int r = 0; r < f->H; r++) { int v = g[6 + 2 * r] << 8 | g[7 + 2 * r]; if (!v) continue;
         for (int k = 0; k < 16; k++) if (v & (0x8000 >> k)) lk_ws_fill(x + k * sc, y + r * sc, sc, sc, c); }
 }
-''' + open(os.path.join(HERE, "modws", "modws.c"), encoding="utf-8").read() + r'''
+''' + open(os.path.join(HERE, "modws", "modws.c"), encoding="utf-8").read() + open(os.path.join(HERE, "modws", "roomed.c"), encoding="utf-8").read() + r'''
 static void lk_ws_draw(int ow, int oh) {   /* called by lk_disp_present after the map while the page is open */
     if (!lk_ws_open || !s_renderer) return;
     if (lk_ws_dirty || lk_ws_bw != ow || lk_ws_bh != oh) { lk_ws_render(ow, oh); lk_ws_dirty = 0;
@@ -180,7 +180,7 @@ static void lk_ws_shot(long frame) {   /* test aid LANDSTALKER_WSSHOT (like LAND
     if (!on || !lk_shot_wanted(ml, frame)) return;
     int ow = 1280, oh = 800; { const char *z = getenv("LANDSTALKER_OSHOT_SIZE"); if (z) sscanf(z, "%dx%d", &ow, &oh); }
     lk_ws_loadf(&lk_ws_f[0], "ws_galmuri11.dat"); lk_ws_load_data();
-    { const char *e = getenv("LANDSTALKER_WSSHOT_TAB"); if (e && *e) { lk_ws_tab = atoi(e); if (lk_ws_tab < 0 || lk_ws_tab > 4) lk_ws_tab = 0; } }   /* test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects) */
+    { const char *e = getenv("LANDSTALKER_WSSHOT_TAB"); if (e && *e) { lk_ws_tab = atoi(e); if (lk_ws_tab < 0 || lk_ws_tab > 5) lk_ws_tab = 0; if (lk_ws_tab == 5) lk_re_enter(); } }   /* test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects, 5 rooms) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_FILTER"); if (e && *e) lk_ws_filter = atoi(e) & 3; }   /* test aid: filter of the Texts page (0 all, 1 changed, 2 not translated, 3 refused) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_LANG"); if (e && *e) for (int i = 0; i < lk_ws_nlang; i++) if (!strcmp(lk_ws_langs[i].code, e)) lk_ws_lang = i; }   /* test aid: language code of the Texts page */
     { const char *e = getenv("LANDSTALKER_WSSHOT_SEARCH"); if (e) snprintf(lk_ws_search, sizeof lk_ws_search, "%s", e); }   /* test aid: search text of the Texts page */

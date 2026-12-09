@@ -91,7 +91,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v8"
+VER = "LK_OWNROOM v9"
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -101,7 +101,7 @@ s = open(p).read()
 if VER not in s:
     anchor = "void func_table_init(void) {\n"
     assert s.count(anchor) == 1, "func_table.c: func_table_init not found"
-    module = r'''/* ---- LK_OWNROOM v8: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
+    module = r'''/* ---- LK_OWNROOM v9: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
 #include <dirent.h>
 #ifndef _WIN32
 #include <unistd.h>
@@ -151,8 +151,12 @@ static const char *lk_or_catpath(void) {
 #endif
   return "build/roomkit.cat";
 }
-static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomkit json): composed here, as the editor will */
+static lk_or_t *lk_or_grave[2]; static int lk_or_gi;
+static void lk_or_bury(lk_or_t *o) { lk_or_t *d = lk_or_grave[lk_or_gi]; if (d) { free(d->pic); free(d->z16); free(d->pl); free(d->ltd); free(d); } lk_or_grave[lk_or_gi] = o; lk_or_gi ^= 1; }
+static int lk_or_lastroom = -1;   /* the room number the last lk_or_json composed (-1 = failed) */
+static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomkit json): composed here (start switch / the editor's 'Test room') */
   FILE *f = fopen(fnm, "rb"); long n; char *txt, err[256]; lkj *spec, *q; lkr_room *R; lk_or_t *r; int room = auto_room, tpl = 726, i; size_t bl;
+  lk_or_lastroom = -1;
   if (!f) { fprintf(stderr, "ownroom: cannot open %s\n", fnm); return; }
   if (!lk_or_cat && !(lk_or_cat = lkc_load(lk_or_catpath()))) { fclose(f); fprintf(stderr, "ownroom: no room kit catalogue %s (tools/roomkit_cat.py)\n", lk_or_catpath()); return; }
   fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); txt = (char *)calloc(1, (size_t)n + 1);
@@ -170,8 +174,8 @@ static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomk
   for (i = 0; i < r->W * r->H; i++) if (r->pic[i] == 0 && r->z16[i] == -32768) r->pic[i] = 0xFFFF;   /* never drawn = nothing (as the file loader) */
   r->npl = R->npl; r->pl = R->pl; R->pl = NULL;
   r->ltd = lkr_lightblob(R, &bl); r->nltd = (long)bl; lkr_room_free(R);
-  if (lk_or_rooms[room]) { free(lk_or_rooms[room]->pic); free(lk_or_rooms[room]->z16); free(lk_or_rooms[room]->pl); free(lk_or_rooms[room]->ltd); free(lk_or_rooms[room]); } else lk_or_n++;
-  lk_or_rooms[room] = r;
+  if (lk_or_rooms[room]) lk_or_bury(lk_or_rooms[room]); else lk_or_n++;   /* the old one may still be drawn this frame: freed two replacements later */
+  lk_or_rooms[room] = r; lk_or_lastroom = room;
   printf("ownroom: %s composed: room %d (template %d), picture %d x %d, %d exit(s), %d plant models, start = LANDSTALKER_WARP=%d:%d.08,%d.08\n", fnm, room, tpl, r->W, r->H, r->nex, r->npl, room, r->sx + 12, r->sy + 12);
   fflush(stdout);
 }
@@ -179,13 +183,13 @@ static void lk_or_load(void) {
   const char *e = getenv("LANDSTALKER_OWNROOM");   /* test switch: own room file (tools/ownroom_export.py) or a folder of them; the rooms get their own room numbers 816..1023; unset = the game is unchanged */
   DIR *dd; struct dirent *de; char pth[1024]; int i;
   lk_or_state = 0;
+  for (i = 0; i <= 815; i++) if (bus_read8(0x01B090u + 2u * (uint32_t)i) == 0 && bus_read8(0x01B091u + 2u * (uint32_t)i) == 0) { lk_or_empty = i; break; }   /* RoomSpriteTableOffset: first room without figures */
   if (!e || !*e) return;
   if ((dd = opendir(e)) != NULL) {
     { int auto_room = 900; while ((de = readdir(dd)) != NULL) { size_t L = strlen(de->d_name); if (L > 7 && !strcmp(de->d_name + L - 7, ".lkroom")) { snprintf(pth, sizeof pth, "%s/%s", e, de->d_name); lk_or_file(pth); }
       else if (L > 5 && !strcmp(de->d_name + L - 5, ".json")) { snprintf(pth, sizeof pth, "%s/%s", e, de->d_name); lk_or_json(pth, auto_room++); } } }
     closedir(dd);
   } else { size_t L = strlen(e); if (L > 5 && !strcmp(e + L - 5, ".json")) lk_or_json(e, 900); else lk_or_file(e); }
-  for (i = 0; i <= 815; i++) if (bus_read8(0x01B090u + 2u * (uint32_t)i) == 0 && bus_read8(0x01B091u + 2u * (uint32_t)i) == 0) { lk_or_empty = i; break; }   /* RoomSpriteTableOffset: first room without figures */
   if (lk_or_n) lk_or_state = 1;
   printf("ownroom: %d own room(s); figures-free stand-in room for InitialiseSprites: %d\n", lk_or_n, lk_or_empty); fflush(stdout);
 }
@@ -227,12 +231,27 @@ static void lk_or_h_warps(void) {   /* LoadAllWarps: the warp list of an own roo
   bus_write8(0xFF1218u + 6u * (uint32_t)r->nex, 0xFF); bus_write8(0xFF1219u + 6u * (uint32_t)r->nex, 0xFF);
   func_table_rts();
 }
+static gen_func_t lk_or_o_loop; static int lk_or_wroom = -1, lk_or_wx, lk_or_wy;
+static void lk_or_h_loop(void) {   /* game loop step $001788: the editor's 'Test room' warp (as the LANDSTALKER_WARP test aid: room words, position, WarpToRoom $00620E) */
+  if (lk_or_wroom >= 0) { M68kContext sv = g_m68k; int rm = lk_or_wroom; lk_or_wroom = -1;
+    bus_write16(0xFF1204u, (uint16_t)rm); bus_write16(0xFF1206u, (uint16_t)rm);
+    bus_write8(0xFF5400u, (uint8_t)lk_or_wx); bus_write8(0xFF5401u, (uint8_t)lk_or_wy); bus_write8(0xFF5402u, 8); bus_write8(0xFF5403u, 8);
+    printf("ownroom: frame %ld: test warp -> room %d cell %d,%d\n", platform_frame_number(), rm, lk_or_wx, lk_or_wy); fflush(stdout);
+    func_table_jsr(0x00620Eu, 0x0016ECu); g_m68k = sv; }
+  lk_or_o_loop();
+}
+int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose the saved room file, Nigel goes there when the game runs again; room number or -1 */
+  if (lk_or_state < 0) return -1;
+  lk_or_json(json, 900); if (lk_or_lastroom < 0) return -1;
+  { const lk_or_t *r = lk_or_rooms[lk_or_lastroom]; lk_or_wroom = r->room; lk_or_wx = r->sx + 12; lk_or_wy = r->sy + 12; return r->room; }
+}
 static void lk_or_install(void) {
   static int done; if (done) return; done = 1;
-  lk_or_load(); if (lk_or_state != 1) return;
+  lk_or_load(); lk_or_state = 1;   /* v9: the hooks are always in (the room editor can add rooms any time); without own rooms every hook only runs the original */
   lk_or_o_params = func_table_lookup(0x002B4Eu); lk_or_o_visit = func_table_lookup(0x00293Cu); lk_or_o_isp = func_table_lookup(0x01953Au); lk_or_o_setz = func_table_lookup(0x002896u); lk_or_o_warps = func_table_lookup(0x009EF8u);
   if (!lk_or_o_params || !lk_or_o_visit || !lk_or_o_isp || !lk_or_o_setz || !lk_or_o_warps) { fprintf(stderr, "ownroom: a room load function was not found, own rooms off\n"); lk_or_state = 0; return; }
   func_table_register(0x002B4Eu, lk_or_h_params); func_table_register(0x00293Cu, lk_or_h_visit); func_table_register(0x01953Au, lk_or_h_isp); func_table_register(0x002896u, lk_or_h_setz); func_table_register(0x009EF8u, lk_or_h_warps);
+  lk_or_o_loop = func_table_lookup(0x001788u); if (lk_or_o_loop) func_table_register(0x001788u, lk_or_h_loop);   /* after the WARP test aid's wrapper (installed before): both run */
 }
 /* for the own renderer (vdp_render.c) */
 int lk_or_z(int room, int U, int V) {   /* z16 of the picture point (U, V), -32768 = none */
@@ -257,7 +276,7 @@ int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V):
     s = s.replace(anchor, module + anchor, 1)
     w = "        lk_warp_install();   /* LANDSTALKER_WARP test aid */\n"
     assert s.count(w) == 1, "func_table.c: run patch_warp.py first (install chain)"
-    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v8 */\n", 1)
+    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v9 */\n", 1)
     open(p, "w").write(s)
     print("func_table.c patched:", VER)
 

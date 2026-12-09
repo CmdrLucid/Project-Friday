@@ -2389,5 +2389,125 @@
   "uk": "Лікування (предмети)",
   "ko": "회복 (아이템)",
   "ja": "かいふく (アイテム)"
+ },
+ "Rooms": {
+  "de": "Räume"
+ },
+ "Terrain": {
+  "de": "Gelände"
+ },
+ "Objects": {
+  "de": "Objekte"
+ },
+ "Stairs": {
+  "de": "Treppen"
+ },
+ "Exits": {
+  "de": "Ausgänge"
+ },
+ "Figures": {
+  "de": "Figuren"
+ },
+ "Pen": {
+  "de": "Stift"
+ },
+ "Rectangle": {
+  "de": "Rechteck"
+ },
+ "Fill": {
+  "de": "Füllen"
+ },
+ "Eraser": {
+  "de": "Radierer"
+ },
+ "Picker": {
+  "de": "Pipette"
+ },
+ "Ground": {
+  "de": "Boden"
+ },
+ "Grid": {
+  "de": "Raster"
+ },
+ "Tree": {
+  "de": "Baum"
+ },
+ "Bush": {
+  "de": "Busch"
+ },
+ "Pillar": {
+  "de": "Säule"
+ },
+ "Big tree": {
+  "de": "Großer Baum"
+ },
+ "Tree house": {
+  "de": "Baumhaus"
+ },
+ "Stairs 1": {
+  "de": "Treppe 1"
+ },
+ "Stairs 2": {
+  "de": "Treppe 2"
+ },
+ "Dirt path": {
+  "de": "Erdweg"
+ },
+ "New room": {
+  "de": "Neuer Raum"
+ },
+ "New room ...": {
+  "de": "Neuer Raum ..."
+ },
+ "Tool": {
+  "de": "Werkzeug"
+ },
+ "Floor height": {
+  "de": "Bodenhöhe"
+ },
+ "Layers": {
+  "de": "Ebenen"
+ },
+ "Redo": {
+  "de": "Wiederholen"
+ },
+ "Cell": {
+  "de": "Feld"
+ },
+ "Set": {
+  "de": "Setzen"
+ },
+ "Erase": {
+  "de": "Löschen"
+ },
+ "START  Test room": {
+  "de": "START  Raum testen"
+ },
+ "Rectangle: now the other corner.": {
+  "de": "Rechteck: jetzt die andere Ecke."
+ },
+ "Stairs go in front of a terrace wall one floor height up (the cell behind the cursor).": {
+  "de": "Treppen kommen vor eine Terrassenmauer, eine Bodenhöhe höher (das Feld hinter dem Cursor)."
+ },
+ "Exits go on the edge of the room.": {
+  "de": "Ausgänge kommen an den Rand des Raums."
+ },
+ "Exit set: it leads back to where you opened the workshop.": {
+  "de": "Ausgang gesetzt: Er führt dorthin zurück, wo du die Werkstatt geöffnet hast."
+ },
+ "The room kit catalogue is missing (roomkit.cat).": {
+  "de": "Der Bauteil-Katalog fehlt (roomkit.cat)."
+ },
+ "Paint the floor height with the tools on the right.": {
+  "de": "Male die Bodenhöhe mit den Werkzeugen rechts."
+ },
+ "Figures come later.": {
+  "de": "Figuren kommen später."
+ },
+ "The room could not be built (see the console).": {
+  "de": "Der Raum ließ sich nicht bauen (siehe Konsole)."
+ },
+ "Saved. Close the workshop (B): Nigel is put into the room.": {
+  "de": "Gespeichert. Schließe die Werkstatt (B): Nigel wird in den Raum gesetzt."
  }
 }
