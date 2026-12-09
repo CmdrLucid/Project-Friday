@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""roomkit_cat.py ROM OUT.cat [SET] -- the ROOM KIT CATALOGUE the game composes own rooms from (room editor plan, 'Room editor in the Mod Workshop',
+user decision 2026-12-09 'A': the game draws the room itself in a fraction of a second; Python only prepares the pieces once).
+
+Written at start by firstrun.py from the PLAYER'S ROM into the build folder (ROM-derived: never into git).  Everything the composer
+(tools/ownroom_compose.c) needs, already cut out by the approved recipes (roomkit/sets/*.json, roomkit/elements.json, roomkit.py masks):
+  * BLOCKS: unique 16 x 16 pixel blocks (u16 GPGX 9 bit colour B << 6 | G << 3 | R; colour index 0 of the source = black 0)
+  * TERRAIN set: grass block, straight pieces {cfg (8 neighbour height differences, -128 = outside), parity, (dX, dY) -> block}
+  * EXIT LOOKS: source exit (dir, width, door cell, source height) + the source room's BG blocks around it
+  * STAIRS: freed stair pixels relative to the source placement (+ 'copied' flag for the railing cut), step heights, blocked side cells
+  * ELEMENTS: picture at a canonical placement (anchor (0, 0) at height 0), footprint, light (plant models, plant cells, mesh: cells on the
+    4 unit grid + triangles exactly as tools/patch_lights.py builds them, at the source position)
+Format (little endian): 'LKCAT001', then sections 'TAG ' + u32 byte length + data, 'END ' last.  docs/ROOM_EDITOR_PLAN.md has the field list.
+Checked against tools/ownroom_export.py (the Python composer) by tools/ownroom_compose.c's test mode: pixel for pixel."""
+import sys, os, json, struct, subprocess
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import roomkit, roomterrain as T, roomstairs as RS, romroom, romrender
+
+HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, '..', 'data')
+NONE = -128
+
+def c9(md):   # Mega Drive colour word -> GPGX 9 bit colour index
+    return ((md >> 9) & 7) << 6 | ((md >> 5) & 7) << 3 | ((md >> 1) & 7)
+def rgb9(c):  # RGB of romrender.md_to_rgb (or a darkened shade) -> nearest 9 bit colour, as the game's loader rounds it
+    r, g, b = [min(7, (v + 18) // 36) for v in c]; return b << 6 | g << 3 | r
+
+class Blocks:
+    def __init__(self, rom): self.rom = rom; self.ids = {}; self.data = []
+    def get(self, room, word):
+        k = (room, word & 0x3FF) if word & 0x3FF else (0, 0)   # the painter uses the block id only (roomterrain / roomstairs: & 0x3FF)
+        if k in self.ids: return self.ids[k]
+        px = []
+        if k == (0, 0): px = [0] * 256                              # block 0 = empty (black)
+        else:
+            s = roomkit.Src.get(self.rom, room); words = s.g['blocks'][word & 0x3FF]
+            for v in range(16):
+                for u in range(16):
+                    wd = words[(v // 8) * 2 + u // 8]; i = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
+                    px.append(c9(s.pal0[i]) if i else 0)
+        self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
+    def blob(self): return struct.pack('<I', len(self.data)) + b''.join(struct.pack('<256H', *p) for p in self.data)
+
+def sec(tag, data): return tag.encode() + struct.pack('<I', len(data)) + data
+
+def terrain(rom, B, setname):
+    ts = T.TerrainSet(rom, setname)
+    out = struct.pack('<H', B.get(*ts.grass)); pcs = sorted(ts.pieces.items(), key=lambda kv: str(kv[0]))
+    out += struct.pack('<I', len(pcs))
+    for (cfg, par), piece in pcs:
+        out += struct.pack('<8bB', *[NONE if v is None else v for v in cfg], par) + struct.pack('<H', len(piece))
+        for (dX, dY), (r, w) in sorted(piece.items()): out += struct.pack('<bbH', dX, dY, B.get(r, w))
+    return out
+
+def exit_looks(rom, B, setname):
+    looks = json.load(open(os.path.join(T.KIT, 'sets', setname + '.json'))).get('exit_looks', {})
+    out = struct.pack('<I', len(looks))
+    for name, lk in sorted(looks.items()):
+        H = T.room_H(rom, lk['room']); a = romroom.arrays(romroom.decode(rom, lk['room']))['BG']
+        sd = lk['door']; hs = H(tuple(sd)); dirs = ['NE', 'SE', 'SW', 'NW', 'door']
+        X0, Y0 = sd[0] + 12 - hs - 8, sd[1] + 12 - hs - 8; N = 24     # a 24 x 24 window of the source's BG blocks around the door cell
+        out += name.encode()[:15].ljust(16, b'\0') + struct.pack('<BBhhhhhH', dirs.index(lk['dir']), lk['width'], sd[0], sd[1], hs, X0, Y0, N)
+        for Y in range(Y0, Y0 + N):
+            for X in range(X0, X0 + N): out += struct.pack('<H', B.get(lk['room'], a.get((X, Y), 0)))
+    return out
+
+def stairs(rom, setname):
+    st = json.load(open(os.path.join(T.KIT, 'sets', setname + '.json'))).get('stairs', {})
+    out = struct.pack('<I', len(st))
+    for name, v in sorted(st.items()):
+        src = RS.Source(rom, v['room']); els, copied = RS.free_stair(src, v); fx, fy = v['first_step']; htop = src.H((fx, fy - 1))
+        a = romroom.arrays(romroom.decode(rom, v['room']))['HM']
+        rel = [src.H((fx + dx, fy + dy)) - htop for dy in (0, 1, 2) for dx in (0, 1)]
+        side = [1 if a.get((fx + dx, fy + dy), 0) & 0x4000 else 0 for dy in (0, 1, 2) for dx in (-1, 2)]
+        fg = v.get('fg', False); px = []
+        for (x, y), (qx, qy) in sorted(els.items()):
+            c = src.P(qx, qy, fg); px.append((x - 8 * 148 + src.ox, y - 192 + src.oy, rgb9(c), 1 if (x, y) in copied else 0))
+        out += name.encode()[:15].ljust(16, b'\0') + struct.pack('<hhh', fx, fy, htop) + struct.pack('<6b', *rel) + struct.pack('<6B', *side) + struct.pack('<I', len(px))
+        for p in px: out += struct.pack('<hhHB', *p)
+    return out
+
+def mesh_blob(ops):   # the element meshes at their source positions through tools/patch_lights.py --data-bin (the same cells / triangles as the built-in light)
+    tmp = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'roomkit_cat_tmp'); os.makedirs(tmp, exist_ok=True)
+    mj = os.path.join(tmp, 'm.json'); mb = os.path.join(tmp, 'm.bin')
+    json.dump({'rooms': {'1000': ops}}, open(mj, 'w'))
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'patch_lights.py'), '--data-bin', mb], env=dict(os.environ, LANDSTALKER_LIGHTPROXY_JSON=mj), capture_output=True, text=True)
+    if r.returncode: sys.exit('roomkit_cat: light meshes FAILED\n' + r.stdout[-1500:] + r.stderr[-1500:])
+    b = open(mb, 'rb').read(); p = 8
+    def u32():
+        nonlocal p; v = struct.unpack_from('<I', b, p)[0]; p += 4; return v
+    def skip(n):
+        nonlocal p; p += (n + 3) & ~3
+    nr = u32(); rows = [struct.unpack_from('<9h', b, p + 18 * i) for i in range(nr)]; skip(18 * nr)
+    nm = u32(); meshes = []
+    for i in range(nm):
+        su, tn, nc = u32(), u32(), u32(); cells = b[p:p + 8 * nc]; skip(8 * nc); nf = u32(); tris = b[p:p + 4 * nf]; skip(4 * nf)
+        meshes.append((su, tn, nc, cells, nf, tris))
+    return [r for r in rows if r[0] >= 0], meshes
+
+def elements(rom):
+    lib = roomkit.lib_load(); names = sorted(json.load(open(os.path.join(DATA, 'plants.json')))['models']); SENT = (1, 2, 3)
+    use = [n for n, e in sorted(lib.items()) if 'seed' in e]          # placeable elements (groups without a seed are parts)
+    ops = []
+    for n in use:
+        M = lib[n].get('light', {}).get('mesh')
+        if M: ops.append({'op': 'mesh', 'cells': M['cells'], 'file': os.path.abspath(os.path.join(DATA, M['file'])), 'surface': True, **({'floor': M['floor']} if 'floor' in M else {})})
+    rows, meshes = mesh_blob(ops) if ops else ([], [])
+    out = struct.pack('<I', len(use)); mi = 0
+    for n in use:
+        el = lib[n]; g = roomkit.src_ground(rom, el); sx, sy = el['seed']; to = (-sx + g, -sy + g)
+        parts = [(lib[q], (0, 0), 0) if isinstance(q, str) else (lib[q['el']], tuple(q.get('to', (0, 0))), 2 if q.get('on_top') else 0) for q in el['parts']] if 'parts' in el else [(el, (0, 0), 0)]
+        cells = {'FG': {}, 'BG': {}, 'ops': []}
+        for part, off, opt in parts: roomkit.element_cells(rom, part, (to[0] + off[0], to[1] + off[1]), opt=opt, cells=cells)
+        ew, eh, ergb, (rx, ry) = roomkit.render(rom, cells, backdrop=SENT)
+        pix = []
+        for j in range(eh):
+            for i in range(ew):
+                c = tuple(ergb[3 * (j * ew + i):3 * (j * ew + i) + 3]); pix.append(0xFFFF if c == SENT else rgb9(c))
+        L = el.get('light', {}); fp = el.get('footprint', [])
+        out += n.encode()[:23].ljust(24, b'\0') + struct.pack('<hhhhhH', g, rx - 1184, ry - 192, ew, eh, len(fp))
+        out += struct.pack('<%dH' % len(pix), *pix)
+        for dx, dy, w in fp: out += struct.pack('<bbH', dx, dy, w)
+        pl = L.get('plants', []); out += struct.pack('<BB', len(pl), 1 if L.get('plantcells') else 0)
+        for m, ox, oy, oz in pl: out += struct.pack('<Bhhh', names.index(m), ox, oy, oz)
+        Mx = L.get('mesh')
+        if Mx:
+            r = rows[mi]; su, tn, nc, cb, nf, tb = meshes[mi]; mi += 1
+            out += struct.pack('<B', 1) + struct.pack('<hhh', Mx['src_cell'][0], Mx['src_cell'][1], Mx['src_z']) + struct.pack('<7h', *r[2:9])
+            out += struct.pack('<III', su, tn, nc) + cb + struct.pack('<I', nf) + tb
+        else: out += struct.pack('<B', 0)
+    return out
+
+if __name__ == '__main__':
+    rom = open(sys.argv[1], 'rb').read(); OUT = sys.argv[2]; setname = sys.argv[3] if len(sys.argv) > 3 else 'destel_terrace'
+    print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
+    B = Blocks(rom)
+    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom)
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('END ', b'')
+    tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
+    print('roomkit_cat: %s (%.1f MB): %d blocks, set %s' % (OUT, len(data) / 1e6, len(B.data), setname))
