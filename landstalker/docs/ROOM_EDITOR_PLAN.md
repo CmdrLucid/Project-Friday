@@ -196,6 +196,20 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   rec_20261208_2111 replayed 14 400 frames with quick loads, all 121 checkpoints equal to the recording.
 - Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
 
+### Goal: whole dungeons / a sequel, shared between players (user 2026-12-09)
+User: with the tool players could build complete own dungeons or even a Landstalker sequel; other players must be able to INSTALL these
+mods, makers must EXPORT them, and players with several must MANAGE them. Decisions: the packages are just called 'Mod' in the game (no own
+name); how a player enters an installed mod is decided later (options: own game start, an entrance in an original room, the warp trees).
+Design (lead's proposal, to build after the editor basics):
+- A room mod = a folder / zip: manifest (name, author, version, description, language texts later) + rooms/*.json; NO ROM data (room files
+  only name kit pieces; every player's game draws them from his own ROM + catalogue) -> free to share like the text mods.
+- Export on the Rooms page (zip into <mods>/export, like the texts' export); import + list on the Mods page (<mods>/import as today); per mod
+  On / Off, delete, info.
+- Room numbers: each mod numbers its rooms itself (1, 2, 3 ...); the game maps them to free numbers 816..1023 at load and rewrites the exits
+  inside the mod -> two mods never collide. Limit: 208 own rooms active at once (the game masks room words with $3FF in warp / exit compares);
+  a whole sequel needs more -> later project (e.g. bank switching of own rooms by mod / area).
+- Later in a mod: own texts, music, figures, chests, story flags of its own (never the original's flags).
+
 ## Open
 - How the gates name their target (signs, a sister who explains, both).
 - 10 trees: one gate each, or one gate for the two Greenmaze trees.
