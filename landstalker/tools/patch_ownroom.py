@@ -2,7 +2,7 @@
 """OWN ROOMS with OWN ROOM NUMBERS (LK_OWNROOM v2, 2026-12-09, docs/ROOM_EDITOR_PLAN.md 'Room editor in the Mod Workshop' step 1; user: room
 editor in the Mod Workshop, own rooms painted from the element library, 'brauchen wir den Traegerraum? ... generell einen neuen aufsetzen').
 Test switch only, nothing changes without it (Off = bit exact).
-LANDSTALKER_OWNROOM=<file.lkroom or folder of *.lkroom> (tools/ownroom_export.py: a roomkit room file + the player's ROM -> room number N in
+LANDSTALKER_OWNROOM=<room file .json (composed in the game from the room kit catalogue, tools/ownroom_compose.c) or .lkroom, or a folder of them> (.lkroom: tools/ownroom_export.py: a roomkit room file + the player's ROM -> room number N in
 816..1023 (after the game's 0..815; the game compares warp / exit room words masked with $3FF, so numbers stay below 1024), a TEMPLATE room
 T (an original room whose tileset / blocks / palette / music the own room borrows for now), height map, picture).  When the game loads room N
 (g_RmNum1 $FF1204, e.g. LANDSTALKER_WARP=N:X.08,Y.08):
@@ -91,16 +91,22 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v7"
+VER = "LK_OWNROOM v8"
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
+import shutil
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ownroom_compose.c"), os.path.join(root, "src", "ownroom_compose.c"))   # the composer (included below)
 p = os.path.join(root, "src/func_table.c")
 s = open(p).read()
 if VER not in s:
     anchor = "void func_table_init(void) {\n"
     assert s.count(anchor) == 1, "func_table.c: func_table_init not found"
-    module = r'''/* ---- LK_OWNROOM v7: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
+    module = r'''/* ---- LK_OWNROOM v8: own rooms with own room numbers (tools/patch_ownroom.py, docs/ROOM_EDITOR_PLAN.md) ---- */
 #include <dirent.h>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
+#include "ownroom_compose.c"   /* the room composer: room file (json) + room kit catalogue -> picture, heights, light (tools/ownroom_compose.c) */
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; int16_t (*pl)[5]; unsigned char *ltd; long nltd; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing; z16: 16 x the height of the 3D point the pixel shows (-32768 none) */
 static lk_or_t *lk_or_rooms[1024];
 static int lk_or_n, lk_or_state = -1, lk_or_empty = -1, lk_or_applied = -1;
@@ -136,15 +142,49 @@ static void lk_or_file(const char *fnm) {   /* one .lkroom file (tools/ownroom_e
   printf("ownroom: %s: room %d (template %d), picture %d x %d, %d exit(s), start cell %d,%d height %d = LANDSTALKER_WARP=%d:%d.08,%d.08\n", fnm, room, r->tpl, W, H, r->nex, r->sx, r->sy, r->sh, room, r->sx + 12, r->sy + 12);
   fflush(stdout);
 }
+static lkc_cat *lk_or_cat;   /* the room kit catalogue (tools/roomkit_cat.py writes it into the build folder at start) */
+static const char *lk_or_catpath(void) {
+  static char pth[1024]; const char *e = getenv("LANDSTALKER_ROOMKIT_CAT");   /* test aid: another room kit catalogue (default: roomkit.cat next to the game binary) */
+  if (e && *e) return e;
+#ifndef _WIN32
+  { ssize_t n = readlink("/proc/self/exe", pth, sizeof pth - 20); if (n > 0) { char *q; pth[n] = 0; q = strrchr(pth, '/'); if (q) { strcpy(q + 1, "roomkit.cat"); return pth; } } }
+#endif
+  return "build/roomkit.cat";
+}
+static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomkit json): composed here, as the editor will */
+  FILE *f = fopen(fnm, "rb"); long n; char *txt, err[256]; lkj *spec, *q; lkr_room *R; lk_or_t *r; int room = auto_room, tpl = 726, i; size_t bl;
+  if (!f) { fprintf(stderr, "ownroom: cannot open %s\n", fnm); return; }
+  if (!lk_or_cat && !(lk_or_cat = lkc_load(lk_or_catpath()))) { fclose(f); fprintf(stderr, "ownroom: no room kit catalogue %s (tools/roomkit_cat.py)\n", lk_or_catpath()); return; }
+  fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); txt = (char *)calloc(1, (size_t)n + 1);
+  if (fread(txt, 1, (size_t)n, f) != (size_t)n) { fclose(f); free(txt); return; } fclose(f);
+  lkj_p = txt; spec = lkj_val();
+  if ((q = lkj_get(spec, "room")) && q->t == 1) room = (int)q->n;
+  if ((q = lkj_get(spec, "template")) && q->t == 1) tpl = (int)q->n;
+  if (room < 816 || room > 1023 || tpl < 0 || tpl > 815) { fprintf(stderr, "ownroom: %s: room %d / template %d out of range\n", fnm, room, tpl); lkj_free(spec); free(txt); return; }
+  { long t0 = platform_frame_number(); (void)t0; }
+  R = lkr_compose(lk_or_cat, spec, room, tpl, err, sizeof err); lkj_free(spec); free(txt);
+  if (!R) { fprintf(stderr, "ownroom: %s: %s\n", fnm, err); return; }
+  r = (lk_or_t *)calloc(1, sizeof *r);
+  r->room = room; r->tpl = tpl; r->W = R->W; r->H = R->H; r->U0 = R->U0; r->V0 = R->V0; r->sx = R->sx; r->sy = R->sy; r->sh = R->sh; r->nex = R->nex; memcpy(r->ex, R->ex, sizeof r->ex);
+  memcpy(r->hm, R->hm, sizeof r->hm); r->pic = R->pic; R->pic = NULL; r->z16 = R->z16; R->z16 = NULL;
+  for (i = 0; i < r->W * r->H; i++) if (r->pic[i] == 0 && r->z16[i] == -32768) r->pic[i] = 0xFFFF;   /* never drawn = nothing (as the file loader) */
+  r->npl = R->npl; r->pl = R->pl; R->pl = NULL;
+  r->ltd = lkr_lightblob(R, &bl); r->nltd = (long)bl; lkr_room_free(R);
+  if (lk_or_rooms[room]) { free(lk_or_rooms[room]->pic); free(lk_or_rooms[room]->z16); free(lk_or_rooms[room]->pl); free(lk_or_rooms[room]->ltd); free(lk_or_rooms[room]); } else lk_or_n++;
+  lk_or_rooms[room] = r;
+  printf("ownroom: %s composed: room %d (template %d), picture %d x %d, %d exit(s), %d plant models, start = LANDSTALKER_WARP=%d:%d.08,%d.08\n", fnm, room, tpl, r->W, r->H, r->nex, r->npl, room, r->sx + 12, r->sy + 12);
+  fflush(stdout);
+}
 static void lk_or_load(void) {
   const char *e = getenv("LANDSTALKER_OWNROOM");   /* test switch: own room file (tools/ownroom_export.py) or a folder of them; the rooms get their own room numbers 816..1023; unset = the game is unchanged */
   DIR *dd; struct dirent *de; char pth[1024]; int i;
   lk_or_state = 0;
   if (!e || !*e) return;
   if ((dd = opendir(e)) != NULL) {
-    while ((de = readdir(dd)) != NULL) { size_t L = strlen(de->d_name); if (L > 7 && !strcmp(de->d_name + L - 7, ".lkroom")) { snprintf(pth, sizeof pth, "%s/%s", e, de->d_name); lk_or_file(pth); } }
+    { int auto_room = 900; while ((de = readdir(dd)) != NULL) { size_t L = strlen(de->d_name); if (L > 7 && !strcmp(de->d_name + L - 7, ".lkroom")) { snprintf(pth, sizeof pth, "%s/%s", e, de->d_name); lk_or_file(pth); }
+      else if (L > 5 && !strcmp(de->d_name + L - 5, ".json")) { snprintf(pth, sizeof pth, "%s/%s", e, de->d_name); lk_or_json(pth, auto_room++); } } }
     closedir(dd);
-  } else lk_or_file(e);
+  } else { size_t L = strlen(e); if (L > 5 && !strcmp(e + L - 5, ".json")) lk_or_json(e, 900); else lk_or_file(e); }
   for (i = 0; i <= 815; i++) if (bus_read8(0x01B090u + 2u * (uint32_t)i) == 0 && bus_read8(0x01B091u + 2u * (uint32_t)i) == 0) { lk_or_empty = i; break; }   /* RoomSpriteTableOffset: first room without figures */
   if (lk_or_n) lk_or_state = 1;
   printf("ownroom: %d own room(s); figures-free stand-in room for InitialiseSprites: %d\n", lk_or_n, lk_or_empty); fflush(stdout);
@@ -217,7 +257,7 @@ int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V):
     s = s.replace(anchor, module + anchor, 1)
     w = "        lk_warp_install();   /* LANDSTALKER_WARP test aid */\n"
     assert s.count(w) == 1, "func_table.c: run patch_warp.py first (install chain)"
-    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v7 */\n", 1)
+    s = s.replace(w, w + "        lk_or_install();   /* LK_OWNROOM v8 */\n", 1)
     open(p, "w").write(s)
     print("func_table.c patched:", VER)
 

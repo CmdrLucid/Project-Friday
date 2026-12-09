@@ -171,6 +171,16 @@ elements are needed. This replaces stage 6 above ('only when the user wants it')
   its rows (mesh numbers + the built-in mesh count) and meshes to copies of the built-in tables and restores them in any other room
   (lk_or_ltswap; the LANDSTALKER_LIGHTDATA test aid keeps its own tables). CHECKED: picture == the 335 MB light data file version (mean diff 0);
   Destel 726 with the switch set == without (cmp equal).
+- COMPOSER IN THE GAME (user 2026-12-09 'A': the game draws own rooms itself, for a live editor): tools/roomkit_cat.py cuts every kit
+  piece from the player's ROM once into build/roomkit.cat (3 MB, ~1 min; build.sh runs it when a recipe changed; TODO firstrun.py for players):
+  blocks, terrain pieces, exit looks, freed stairs, element pictures at a canonical placement + footprints + light (plant models, plant cells,
+  meshes as tools/patch_lights.py builds them). tools/ownroom_compose.c = C port of roomstairs.paint / roomterrain cast, world_of,
+  straight_block / roomvillage.compose / ownroom_export (height map words, exits, start, light rows + moved meshes), with a tiny JSON reader;
+  included into func_table.c by patch_ownroom.py (v8): LANDSTALKER_OWNROOM=<room .json> (or a folder; "room" / "template" in the json,
+  default 900 / 726) composes at start. PROOF: tools/ownroom_compose_check.py (standalone build of the composer vs ownroom_export.py):
+  header, height map, picture (game rounding), z16, exits, plant models, light rows, mesh cells EQUAL, mesh corner positions <= 0.0001
+  (118 normal components differ: the Python path rebuilds normals from its moved 3 decimal OBJ copy, the composer keeps the original model's);
+  game pictures with the json == with the exported .lkroom (cmp, Lighting On and Off, 15 h). Compose time 1.3 s (not optimised yet).
 - Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
 
 ## Open

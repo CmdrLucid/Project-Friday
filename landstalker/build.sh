@@ -374,6 +374,10 @@ python3 tools/worldmap.py "$ROM" build/worldmap
 # generated functions cut off in the middle of an instruction (bogus function starts): informational
 python3 tools/check_splits.py "$ROM" src/recomp 2>&1 | head -12 || true
 
+# Room kit catalogue for own rooms (tools/roomkit_cat.py, from YOUR ROM into build/roomkit.cat; only when a recipe changed; about a minute)
+if [ ! -f build/roomkit.cat ] || [ -n "$(find roomkit tools/roomkit_cat.py tools/roomkit.py tools/roomterrain.py tools/roomstairs.py data/plants.json -newer build/roomkit.cat 2>/dev/null | head -1)" ]; then
+    python3 tools/roomkit_cat.py "$ROM" build/roomkit.cat || echo "roomkit_cat: FAILED (own rooms need it; the game runs without)"
+fi
 echo
 echo "Built: build/landstalker"
 echo "Run:   build/landstalker \"$ROM\""
