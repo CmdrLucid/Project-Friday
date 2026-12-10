@@ -9,6 +9,7 @@ Format (UTF-8 lines, fields split by TAB; inside a field \\n = new line, \\t = t
     P <mods folder>                                   where the game saves the player's texts (<mods>/lang/<code>.json)
     B <python> <tools> <ROM> <lang src> <out>         how the game runs tools/langbuild.py for 'Apply' (no restart)
     U <lang code> <English UI word> <translation>     the workshop's own words (tools/modws/ui.json)
+    T <lang code> <English UI word> <translation>     the options menu words of lang/<code>.json ui_text in UTF-8 (the shader bar's rows / help)
     E <key> <English>                                 originals of strings / names / item_dialog (the ROM); key 'block/id' = a sub-block (ending_jp, items_jp, items_jp_names: our English)
     F <hint id> <English>   M <area key> <English>   C <name key> <English>     originals of Friday hints, map areas, character names
     L <code> <name> <mod file age ms>                 a language; its rows follow:
@@ -46,6 +47,12 @@ def write(rom, src, outdir, mods):
     for k, tr in sorted(ui_words().items()):
         if k.startswith("_"): continue
         for code, t in sorted(tr.items()): L.append("U\t%s\t%s\t%s" % (esc(code), esc(k), esc(t)))
+    for code in sorted(f[:-5] for f in os.listdir(src) if f.endswith(".json")):   # (2026-12-10) T = the options menu words per language in UTF-8 (the shader bar showed the menu font's bytes: 'R?hren')
+        try: lj = json.load(open(os.path.join(src, code + ".json"), encoding="utf-8"))
+        except (OSError, ValueError): continue
+        if code == "ja_map": code = "ja"
+        for k, t in sorted((lj.get("ui_text") or {}).items()):
+            if isinstance(t, str): L.append("T\t%s\t%s\t%s" % (esc(code), esc(k), esc(t)))
     for k, t in sorted(d["en"].items()): L.append("E\t%s\t%s" % (esc(k), esc(t)))
     for k, t in sorted(d.get("nen", {}).items()): L.append("E\t%s\t%s" % (esc(k), esc(t)))   # (2026-12-10) originals of the sub-blocks, key 'block/id' (ending_jp/086B, items_jp/0010, items_jp_names/item:36)
     for k, t in sorted(d["fen"].items()): L.append("F\t%s\t%s" % (esc(k), esc(t)))

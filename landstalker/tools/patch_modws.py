@@ -234,15 +234,17 @@ p = os.path.join(root, "src/input.c"); s = open(p).read()
 if VER in s: print("input.c already patched:", VER)
 else:
     a = "uint16_t recomp_input_read_pad(int port) {"
-    s = rep(s, a, "uint32_t lk_ws_pad3(char lab[4][8]) {   /* " + VER + ": the Mod Workshop's four roles on the game's bindings: bit 0 = confirm (the pad button of Mega Drive C, else of A), bit 1 = back (B),\n"
-              "   bit 2 = second action (A when C has a button, else the first free face button X / B / Y / A), bit 3 = reset (Y when free, else the next free face button); lab = their pad caps */\n"
-              "    extern void lk_pad_kick(void); uint32_t m = 0; int c[4] = { 0, 0, 0, 0 }; static const int face[4] = { LKP(SDL_CONTROLLER_BUTTON_X), LKP(SDL_CONTROLLER_BUTTON_B), LKP(SDL_CONTROLLER_BUTTON_Y), LKP(SDL_CONTROLLER_BUTTON_A) };\n"
+    s = rep(s, a, "uint32_t lk_ws_pad3(char lab[4][8]) {   /* " + VER + ": the Mod Workshop's (and the shader bar's) four roles on the game's bindings: bit 0 = confirm = the pad button of Action (Mega Drive A)\n"
+              "   OR of Action 2 (MD C), both like the game's own menus (user 2026-12-10: 'den Button, den ich im Spiel zum Bestaetigen verwende'; before: C first, so Action = the second action), bit 1 = back = Jump (MD B),\n"
+              "   bit 2 = second action = the first face button Y / X / B / A that none of them uses, bit 3 = reset = the next one, else L3; lab = their pad caps (lab[0] = Action's) */\n"
+              "    extern void lk_pad_kick(void); uint32_t m = 0; int c[4] = { 0, 0, 0, 0 }, c0b; static const int face[4] = { LKP(SDL_CONTROLLER_BUTTON_Y), LKP(SDL_CONTROLLER_BUTTON_X), LKP(SDL_CONTROLLER_BUTTON_B), LKP(SDL_CONTROLLER_BUTTON_A) };\n"
               "    lk_bind_init(); lk_pad_kick(); if (!lk_pt_run) SDL_GameControllerUpdate();\n"
-              "    c[0] = lk_bind_pad[LK_BC] ? lk_bind_pad[LK_BC] : lk_bind_pad[LK_BA]; c[1] = lk_bind_pad[LK_BB]; c[2] = lk_bind_pad[LK_BC] ? lk_bind_pad[LK_BA] : 0;\n"
-              "    for (int k = 0; !c[2] && k < 4; k++) if (face[k] != c[0] && face[k] != c[1]) c[2] = face[k];\n"
-              "    if (LKP(SDL_CONTROLLER_BUTTON_Y) != c[0] && LKP(SDL_CONTROLLER_BUTTON_Y) != c[1] && LKP(SDL_CONTROLLER_BUTTON_Y) != c[2]) c[3] = LKP(SDL_CONTROLLER_BUTTON_Y);\n"
-              "    for (int k = 0; !c[3] && k < 4; k++) if (face[k] != c[0] && face[k] != c[1] && face[k] != c[2]) c[3] = face[k];\n"
+              "    c[0] = lk_bind_pad[LK_BA] ? lk_bind_pad[LK_BA] : lk_bind_pad[LK_BC]; c0b = lk_bind_pad[LK_BC]; c[1] = lk_bind_pad[LK_BB];\n"
+              "    for (int k = 0; !c[2] && k < 4; k++) if (face[k] != c[0] && face[k] != c0b && face[k] != c[1]) c[2] = face[k];\n"
+              "    for (int k = 0; !c[3] && k < 4; k++) if (face[k] != c[0] && face[k] != c0b && face[k] != c[1] && face[k] != c[2]) c[3] = face[k];\n"
+              "    if (!c[3]) c[3] = LKP(SDL_CONTROLLER_BUTTON_LEFTSTICK);   /* L3: View is taken in the workshop (folder / language), the shoulders change pages, R3 = search */\n"
               "    for (int i = 0; i < 4; i++) { if (c[i] && lk_pad_code_down(lk_pads, c[i])) m |= 1u << i; if (lab) lk_bind_padlabel(c[i], lab[i], 8); }\n"
+              "    if (c0b && c0b != c[1] && lk_pad_code_down(lk_pads, c0b)) m |= 1u;   /* Action 2 confirms too */\n"
               "    return m;\n}\n" + a, "input.c read_pad")
     open(p, "w").write(s); print("input.c patched:", VER)
 

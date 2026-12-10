@@ -9541,7 +9541,9 @@
   "Original ending": "오리지널",
   "Alternate ending": "대체",
   "Treasure lost, as in JP / DE": "재보를 잃음 (일본 / 독일판)",
-  "As in US / UK: gold is counted": "미국 / 영국판: 금화가 늘어남"
+  "As in US / UK: gold is counted": "미국 / 영국판: 금화가 늘어남",
+  "Pad: Quick 2 has this button": "패드: 이 버튼은 빠른 2가 사용",
+  "Takes the pad button of Action 2": "행동 2의 패드 버튼을 사용"
  },
  "ending_jp": {
   "strings": {

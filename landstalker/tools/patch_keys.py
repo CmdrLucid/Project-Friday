@@ -75,6 +75,7 @@ static void lk_bind_load(void) {
     for (int i = 0; i < LK_NB; i++) if (!seen[i]) for (int j = 0; j < LK_NB; j++) if (j != i && seen[j]) { if (lk_bind_pad[i] && lk_bind_pad[i] == lk_bind_pad[j]) lk_bind_pad[i] = 0; if (lk_bind_key[i] && lk_bind_key[i] == lk_bind_key[j]) lk_bind_key[i] = 0; }   /* an action added later (Quick Equip) never steals a button from the saved ones */
 }
 static void lk_bind_init(void) { if (!lk_bind_loaded) lk_bind_load(); }
+int lk_bind_c_q2_shared(void) { extern int lk_quick_get(void); lk_bind_init(); return lk_quick_get() && lk_bind_pad[LK_BC] && lk_bind_pad[LK_BC] == lk_bind_pad[LK_BQ2]; }   /* (user 2026-12-10: invisible) Quick Items On and Action 2 on the pad button of Quick 2: Quick 2 wins (the help lines of both rows say so) */
 int lk_bind_count(void) { return LK_NB; }
 const char *lk_bind_name(int i) { return lk_bind_nm[i]; }
 void lk_bind_reset(void) { lk_bind_init(); lk_bind_defaults(); lk_bind_save(); }

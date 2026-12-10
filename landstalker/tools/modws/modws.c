@@ -61,7 +61,7 @@ static void lk_ws_load_data(void) {
             else if (t == 'L' && nf >= 3 && lk_ws_nlang < 24) { lk_ws_lang_t *g = &lk_ws_langs[lk_ws_nlang++]; g->code = f[1]; g->name = f[2]; g->r0 = g->r1 = lk_ws_nrows; }
             else if (t == 'R' && nf >= 5 && lk_ws_nlang) { lk_ws_row_t *r = &lk_ws_rows[lk_ws_nrows++]; r->blk = f[1]; r->key = f[2]; r->cur = f[3]; r->mod = f[4]; r->lang = (short)(lk_ws_nlang - 1); lk_ws_langs[lk_ws_nlang - 1].r1 = lk_ws_nrows; }
             else if (t == 'X' && nf >= 3 && lk_ws_nlang) { lk_ws_lang_t *g = &lk_ws_langs[lk_ws_nlang - 1]; for (int i = g->r0; i < g->r1; i++) if (!strcmp(lk_ws_rows[i].key, f[2]) && !strcmp(lk_ws_rows[i].blk, f[1])) lk_ws_rows[i].refused = 1; }
-            else if ((t == 'U' && nf >= 4) || ((t == 'E' || t == 'F' || t == 'M' || t == 'C') && nf >= 3)) { lk_ws_kv_t *k = &lk_ws_kv[lk_ws_nkv++]; k->t = t; k->a = f[1]; k->b = f[2]; k->c = nf > 3 ? f[3] : ""; }
+            else if (((t == 'U' || t == 'T') && nf >= 4) || ((t == 'E' || t == 'F' || t == 'M' || t == 'C') && nf >= 3)) { lk_ws_kv_t *k = &lk_ws_kv[lk_ws_nkv++]; k->t = t; k->a = f[1]; k->b = f[2]; k->c = nf > 3 ? f[3] : ""; }
         }
         l = nx;
     }
@@ -72,6 +72,7 @@ static const char *lk_ws_curcode(void) { extern const char *lk_lang_curcode(void
 static const char *lk_ws_tr(const char *en) {   /* the workshop's own words in the game's language (tools/modws/ui.json), else English */
     const char *c = lk_ws_curcode();
     for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == 'U' && !strcmp(lk_ws_kv[i].a, c) && !strcmp(lk_ws_kv[i].b, en)) return lk_ws_kv[i].c;
+    for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == 'T' && !strcmp(lk_ws_kv[i].a, c) && !strcmp(lk_ws_kv[i].b, en)) return lk_ws_kv[i].c;   /* (2026-12-10) the options menu words (tools/modwsdata.py T lines, UTF-8) */
     return en;
 }
 extern uint32_t lk_ws_pad3(char lab[4][8]);   /* input.c (LK_MODWS v20): confirm / back / second action on the game's bindings */
@@ -1159,7 +1160,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     int rd = 0;
     { static int pkb = -1; const int kb = lk_input_kb(); if (kb != pkb) { pkb = kb; rd = 1; } }   /* GitHub #35: the footer caps follow the device used last */ const int pg = (lk_ws_LH - 29 - 71) / 14;
     { static int pvwas; const int pv = (lk_ws_tab == 0 || lk_ws_tab == 4) && lk_musmod_previewing(); if (pv != pvwas) { pvwas = pv; rd = 1; } }   /* v27: a preview that ends by itself redraws the page at once (its 'Listening' line stayed until the next key / mouse move: the end is only noticed while drawing) */
-    const uint32_t vn = lk_ws_pad3(NULL), ve = vn & ~lk_ws_vprev; lk_ws_vprev = vn;   /* the roles on the game's buttons (Deck default: B confirm, A back, X second action) */
+    const uint32_t vn = lk_ws_pad3(NULL), ve = vn & ~lk_ws_vprev; lk_ws_vprev = vn;   /* the roles on the game's buttons (Deck default: X or B confirm (Action / Action 2), A back (Jump), Y second action, L3 reset) */
 #define WSB(b) (WSB_##b)
 #define WSB_A (ve & 1u)
 #define WSB_B (ve & 2u)

@@ -305,10 +305,10 @@ else:
     s = rep(s, a, "            else if (pg == 0 && row == LK_RSHADER) { extern void platform_request_shader(int from_fs); platform_request_shader(1); blink = 0; lk_snd(0x00FA54u); }   /* " + VER + ": the shader bar */\n" + a, "func_table.c fs enter")
     s = rep(s, "else if (pg == 0) { rootrow = row; pg = 1 + row;", "else if (pg == 0) { rootrow = row; pg = LK_RPAGE(row);", "func_table.c fs enter page")
     s += ("\n/* " + VER + ": for the shader bar (platform_sdl.c tools/rashader/panel.c): the option rows it shows, in plain UTF-8 */\n"
-          "const char *lk_shb_optname(int id) { return lk_lang_tr(lk_id_name[id]); }\n"
-          "const char *lk_shb_optval(int id, int v) { return lk_lang_tr(lk_opt_val0(id, v)); }\n"
+          "const char *lk_shb_optname(int id) { return lk_id_name[id]; }   /* English: the bar translates them in UTF-8 (tools/modwsdata.py T lines; lk_lang_tr gives the menu font's bytes: 'R?hren', 2026-12-10) */\n"
+          "const char *lk_shb_optval(int id, int v) { return lk_opt_val0(id, v); }\n"
           "int lk_shb_optcnt(int id) { return lk_opt_cnt(id); }\n"
-          "const char *lk_shb_opthelp(int id) { const char *h = lk_opt_help(id); return h ? lk_lang_tr(h) : \"\"; }\n"
+          "const char *lk_shb_opthelp(int id) { const char *h = lk_opt_help(id); return h ? h : \"\"; }\n"
           "int lk_shb_in_menu(void) { return lk_in_menu(); }\n"
           "long lk_shb_loopf(void) { return lk_or_loopf; }   /* the frame of the last game loop step (patch_ownroom.py) */\n")
     a = "    if (id == 0) return wide[v & 3];\n"

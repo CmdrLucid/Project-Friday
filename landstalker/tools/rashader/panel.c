@@ -118,7 +118,7 @@ static void lk_shb_render(int ow, int oh) {
   ws_box(2, 2, LW - 3, LH - 3, WS_PUR);
   ws_text(10, 8, lk_shb_tr("Shader"), WS_GOLD, LW - 20); ws_rect(8, 21, LW - 16, 1, WS_GOLD);
   lk_shb_build_rows(); lk_shb_fix_sel(1);
-  top = 30; rows = (LH - top - infoh - 26) / lh; if (rows < 3) rows = 3;
+  top = 30; rows = (LH - top - infoh - 40) / lh;   /* 40: two footer rows (2026-12-10) */ if (rows < 3) rows = 3;
   if (lk_shb_sel < lk_shb_scroll) lk_shb_scroll = lk_shb_sel; if (lk_shb_sel >= lk_shb_scroll + rows) lk_shb_scroll = lk_shb_sel - rows + 1;
   if (lk_shb_scroll > lk_shb_nrows - rows) lk_shb_scroll = lk_shb_nrows - rows; if (lk_shb_scroll < 0) lk_shb_scroll = 0;
   if (lk_shb_sel > 0 && lk_shb_sel < 4 && lk_shb_scroll == 1) lk_shb_scroll = 0;
@@ -129,7 +129,7 @@ static void lk_shb_render(int ow, int oh) {
     switch (R->kind) {
     case SPR_HEAD: ws_text(10, y + 1, lk_shb_tr(R->arg == 0 ? "Our filters" : R->arg == 1 ? "RetroArch shader" : "Parameters"), WS_GOLD, LW - 20); ws_rect(10, y + lh - 1, LW - 20, 1, WS_EDGE); continue;
     case SPR_NOTE: ws_text(12, y + 1, lk_shb_tr(R->arg == 0 ? "librashader not found" : R->arg == 1 ? "No presets in Mods/shaders" : R->arg == 2 ? "This preset does not load" : "Loading..."), WS_DIMG, LW - 22); continue;
-    case SPR_OPT: nm = lk_shb_optname(R->arg); snprintf(v, sizeof v, "%s", lk_shb_optval(R->arg, platform_option_get(R->arg)));
+    case SPR_OPT: nm = lk_shb_tr(lk_shb_optname(R->arg)); snprintf(v, sizeof v, "%s", lk_shb_tr(lk_shb_optval(R->arg, platform_option_get(R->arg))));   /* English keys, translated in UTF-8 (2026-12-10) */
       if (R->arg != 5 && lk_rs_active()) c = WS_DIMG; break;   /* Filter / xBR have no effect while a RetroArch preset runs */
     case SPR_FOLDER: nm = lk_shb_tr("Folder"); lk_shb_folder_init(); snprintf(v, sizeof v, "%s", lk_shb_folder[0] ? lk_shb_folder : lk_shb_tr("(top folder)")); break;
     case SPR_PRESET: nm = lk_shb_tr("Preset"); if (!lk_rs_cur[0]) snprintf(v, sizeof v, "%s", lk_shb_tr("Off")); else { const char *s = strrchr(lk_rs_cur, '/'); s = s ? s + 1 : lk_rs_cur; snprintf(v, sizeof v, "%.*s", (int)(strlen(s) > 7 ? strlen(s) - 7 : strlen(s)), s); } break;
@@ -155,11 +155,11 @@ static void lk_shb_render(int ow, int oh) {
       ws_text(14, y + 1, t, (lk_shb_pick == 1 ? !strcmp(lk_shb_pitem[it], lk_shb_folder) : (lk_shb_pidx[it] < 0 ? !lk_rs_cur[0] : !strcmp(lk_rs_list[lk_shb_pidx[it]], lk_rs_cur))) ? WS_GOLD : WS_WHITE, LW - 30); }
     for (k = 0; k < 4; k++) { if (lk_shb_pscroll > 0) ws_rect(LW - 14 - k, top - 3 + k, 1 + 2 * k, 1, WS_GOLD); if (lk_shb_pscroll + prow < lk_shb_pn) ws_rect(LW - 14 - k, top + prow * lh - 4 - k, 1 + 2 * k, 1, WS_GOLD); } }
   { /* the info box: the selected row in full (long names / descriptions), its range */
-    const int iy = LH - infoh - 26; char b[700]; const lk_shb_row_t *R = lk_shb_nrows ? &lk_shb_rows[lk_shb_sel] : NULL; b[0] = 0;
+    const int iy = LH - infoh - 40; char b[700]; const lk_shb_row_t *R = lk_shb_nrows ? &lk_shb_rows[lk_shb_sel] : NULL; b[0] = 0;
     ws_box(6, iy, LW - 7, iy + infoh - 2, WS_DARK);
     if (lk_shb_pick == 1) snprintf(b, sizeof b, "Mods/shaders/%s", lk_shb_pitem[lk_shb_psel]);
     else if (lk_shb_pick == 2) snprintf(b, sizeof b, "%s", lk_shb_pidx[lk_shb_psel] < 0 ? lk_shb_tr("Our filters only") : lk_rs_list[lk_shb_pidx[lk_shb_psel]]);
-    else if (R && R->kind == SPR_OPT) snprintf(b, sizeof b, "%s%s", lk_shb_opthelp(R->arg), R->arg != 5 && lk_rs_active() ? lk_shb_tr(" (off while a RetroArch shader runs)") : "");
+    else if (R && R->kind == SPR_OPT) snprintf(b, sizeof b, "%s%s", lk_shb_tr(lk_shb_opthelp(R->arg)), R->arg != 5 && lk_rs_active() ? lk_shb_tr(" (off while a RetroArch shader runs)") : "");
     else if (R && R->kind == SPR_FOLDER) snprintf(b, sizeof b, "Mods/shaders/%s\n%s", lk_shb_folder, lk_ws_trk("[A]: list of the folders"));
     else if (R && R->kind == SPR_PRESET) snprintf(b, sizeof b, "%s\n%s", lk_rs_cur[0] ? lk_rs_cur : lk_shb_tr("Our filters only"), lk_ws_trk("[A]: list of the presets"));
     else if (R && R->kind == SPR_PARAM) { const lk_rs_param_t *p = &lk_rs_p[R->arg]; char a1[24], a2[24], a3[24]; lk_shb_fmt(p, p->min, a1, sizeof a1); lk_shb_fmt(p, p->max, a2, sizeof a2); lk_shb_fmt(p, p->init, a3, sizeof a3);
@@ -171,9 +171,9 @@ static void lk_shb_render(int ow, int oh) {
     if (lk_shb_pick) { x = ws_key(x, fy, kb ? "Enter" : lk_ws_cap("A")) + 3; x = ws_text(x, fy, lk_shb_tr("Choose"), WS_WHITE, 0) + 9;
       x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_shb_tr("Back"), WS_WHITE, LW - x - 6); }
     else {
-    x = ws_key(x, fy, "< >") + 3; x = ws_text(x, fy, lk_shb_tr("Change"), WS_WHITE, 0) + 9;
-    x = ws_key(x, fy, kb ? "Del" : lk_ws_cap("Y")) + 3; x = ws_text(x, fy, lk_shb_tr("Default"), WS_WHITE, 0) + 9;
-    x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_shb_tr("Close"), WS_WHITE, LW - x - 6); } }
+    x = ws_key(x, fy - 14, "<>") + 3; x = ws_text(x, fy - 14, lk_shb_tr("Change"), WS_WHITE, 0) + 6;   /* (2026-12-10) two rows: the reset cap can be 'L3' now and 'Close' was cut in the narrow bar */
+    x = ws_key(x, fy - 14, kb ? "Del" : lk_ws_cap("Y")) + 3; ws_text(x, fy - 14, lk_shb_tr("Default"), WS_WHITE, LW - x - 6);
+    x = 10; x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_shb_tr("Close"), WS_WHITE, LW - x - 6); } }
   lk_ws_buf = sb; lk_ws_bw = sbw; lk_ws_bh = sbh; lk_ws_sc = ssc; lk_ws_LW = sLW; lk_ws_LH = sLH; lk_ws_cy = scy; lk_ws_nhit = snh;
 }
 static int lk_shb_dirty;
@@ -201,7 +201,7 @@ static int lk_shb_rowat(int wx, int wy, int ww, int wh) {   /* a window point ->
   int bx, by, top = 30, lh = 15, rows;
   if (ww <= 0 || wh <= 0 || !lk_shb_bw) return -1;
   bx = wx * (lk_shb_px0 + lk_shb_bw) / ww - lk_shb_px0; by = wy * lk_shb_bh / wh; if (bx < 0) return -2;
-  bx /= lk_shb_sc; by /= lk_shb_sc; rows = (lk_shb_LH - top - 50 - 26) / lh;
+  bx /= lk_shb_sc; by /= lk_shb_sc; rows = (lk_shb_LH - top - 50 - 40) / lh;
   if (by < top - 3 || by >= top - 3 + rows * lh) return -1;
   { int r = lk_shb_scroll + (by - top + 3) / lh; return lk_shb_pick || r < lk_shb_nrows ? r : -1; } }   /* (the list may have more rows than the bar) */
 static int lk_shb_modal(void) {   /* 0 = the window was closed (quit) */
