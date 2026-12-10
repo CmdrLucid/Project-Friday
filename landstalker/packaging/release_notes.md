@@ -16,6 +16,7 @@ Landstalker, translated from the cartridge's 68000 code into a native program th
   1. download the slang shader collection: https://github.com/libretro/slang-shaders (*Code > Download ZIP*)
   2. unpack it into a folder named `shaders` inside your mods folder: next to the AppImage or the Windows one-file exe that is `Project-Friday Mods/shaders`, for the Windows zip / installer `Mods/shaders` in the program folder (the folder `crt` must end up as `.../shaders/crt`)
   3. in the game: Options > Shader, pick the folder and the preset
+  A `.slangp` file is a preset: it chains one or more `.slang` shaders of the collection and may set their parameters; you pick presets, the collection brings the shaders they use. The runtime that runs them, librashader (MPL-2.0), is part of the download
 - **Buttons:** the Mod Workshop and the Shader bar confirm and go back with the same buttons as the game (your own key bindings too); prompts show your real buttons and keys; Escape no longer quits the game from the save state picker; Options > Keybindings says when Quick 2 takes the pad button of Action 2 (Quick Items on)
 - **Mod Workshop:** the lines of the Original ending and of the Japanese items can be changed too; Music / Sound effects pages: confirm opens the list, the second button listens, the third goes back to the original; the workshop opens on the Mods page
 - Your settings, save files and mods keep working
