@@ -61,6 +61,7 @@ static void lk_h_warp(void) {
 /* LANDSTALKER_LITHO_AT=frame: shows the lithograph picture the way the game does after 'Found Lithograph.' (CSA_0068 $0136BE: CSA_015A, text $26, DisplayLithograph $03860C, text $27;
    the room transition at its end is left out) from INSIDE UpdateSprites ($0178C8), where cutscene actions run - to test the picture with the widescreen / full-height code without the story trigger */
 static gen_func_t lk_l_orig; static long lk_l_at = -1, lk_cr_at = -1;
+static long lk_go_at = -1;   /* LANDSTALKER_GAMEOVER_AT=frame: calls GameOver $0004DC the way RunGameLoop $0016CA does after a death (test aid for the achievement game over hook, LK_ACH) */
 static long lk_imap_at = -1;   /* LANDSTALKER_IMAP_AT=frame: the inn's island map (HandleMap $0250B2: DisplayIslandMap mode 3 via $038610, then LoadRoom $000494 + InitVDPAndFadeIn $0003E0; it waits for a button press) = test of the place name label (GitHub #18, LK_LGWNAME v3) */
 static long lk_vfx_at = -1; static int lk_vfx_n[8], lk_vfx_cnt;   /* LANDSTALKER_VFX_AT=frame LANDSTALKER_VFX="7,8": DoVisualEffect $00E110 with those numbers in a row (7 / 8 = Nole warp out / in, 9 / 10 = Kazalt cutscene warps, 4 / 5 / 6 = black / white / red flash), test aid for the own renderer */
 static void lk_h_litho(void) {
@@ -72,6 +73,13 @@ static void lk_h_litho(void) {
         g_m68k.d[0] = 0; g_m68k.d[1] = 0xEF; func_table_jsr(0x00031Au, 0x0178CEu);
         func_table_jsr(0x09B004u, 0x0178CEu);
         printf("credits: frame %ld credits returned\n", platform_frame_number());
+        g_m68k = sv;
+    }
+    if (lk_go_at >= 0 && platform_frame_number() >= lk_go_at) {
+        M68kContext sv = g_m68k; lk_go_at = -1;
+        printf("gameover: frame %ld calling GameOver\n", platform_frame_number());
+        func_table_jsr(0x0004DCu, 0x0178CEu);
+        printf("gameover: frame %ld GameOver returned\n", platform_frame_number());
         g_m68k = sv;
     }
     if (lk_vfx_at >= 0 && platform_frame_number() >= lk_vfx_at) {
@@ -108,6 +116,7 @@ static void lk_warp_install(void) {
     if (done) return;
     done = 1;
     { const char *c = getenv("LANDSTALKER_CREDITS_AT"); if (c && *c) lk_cr_at = atol(c); }
+    { const char *g = getenv("LANDSTALKER_GAMEOVER_AT"); if (g && *g) lk_go_at = atol(g); }
     { const char *pa = getenv("LANDSTALKER_PAD_AT"); if (pa && *pa) lk_pad_at = atol(pa); }
     { const char *v = getenv("LANDSTALKER_VFX"), *va = getenv("LANDSTALKER_VFX_AT");
       if (v && *v) { char vb[64], *t, *sv2; snprintf(vb, sizeof vb, "%s", v);
@@ -115,7 +124,7 @@ static void lk_warp_install(void) {
           lk_vfx_at = (va && *va) ? atol(va) : 880; } }
     { const char *l = getenv("LANDSTALKER_LITHO_AT"); lk_l_orig = func_table_lookup(0x0178C8);
       { const char *im = getenv("LANDSTALKER_IMAP_AT"); if (im && *im) lk_imap_at = atol(im); }
-      if ((lk_cr_at >= 0 || lk_vfx_at >= 0 || lk_imap_at >= 0) && !(l && *l)) l = "999999999";
+      if ((lk_cr_at >= 0 || lk_go_at >= 0 || lk_vfx_at >= 0 || lk_imap_at >= 0) && !(l && *l)) l = "999999999";
       if (l && *l && lk_l_orig) { lk_l_at = atol(l); func_table_register(0x0178C8, lk_h_litho); printf("litho: armed at frame %ld\n", lk_l_at); } }
     { const char *r = getenv("LANDSTALKER_REFILL_AT"); if (r && *r && !getenv("LANDSTALKER_WARP")) { lk_refill_at = atol(r); lk_w_orig = func_table_lookup(0x001788); if (lk_w_orig) { func_table_register(0x001788, lk_h_warp); printf("refill: armed at frame %ld\n", lk_refill_at); } return; } else if (r && *r) lk_refill_at = atol(r); }
     e = getenv("LANDSTALKER_WARP");

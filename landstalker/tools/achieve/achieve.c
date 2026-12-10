@@ -158,6 +158,9 @@ void lk_ach_frame(void) {   /* platform_present_frame, every frame */
     if (!lk_ach_o_end || !lk_ach_o_go) printf("achievements: ending / game over routine not found\n"); }
   { static long tf = -2; static char tk[64]; if (tf == -2) { const char *e = getenv("LANDSTALKER_ACHUNLOCK"); tf = -1; if (e && sscanf(e, "%ld:%63s", &tf, tk) != 2) tf = -1; }   /* test aid: 'frame:key' unlocks that achievement at that frame */
     if (tf >= 0 && f >= tf) { int i; tf = -1; for (i = 0; i < 16; i++) if (!strcmp(tk, lk_ach[i].key)) lk_ach_unlock(i, "test aid"); } }
+  { static int pn = -1; static long pf[8]; static unsigned pa[8], pv[8]; int k;   /* test aid LANDSTALKER_ACHPOKE="frame:FF543E=1;frame:FF10A0=A500": writes those RAM words once at those frames (health 1 + a hit = a real game over) */
+    if (pn < 0) { const char *e = getenv("LANDSTALKER_ACHPOKE"); pn = 0; while (e && *e && pn < 8 && sscanf(e, "%ld:%x=%x", &pf[pn], &pa[pn], &pv[pn]) == 3) { pn++; e = strchr(e, ';'); if (e) e++; } }
+    for (k = 0; k < pn; k++) if (pf[k] >= 0 && f >= pf[k]) { pf[k] = -1; bus_write16(0xFF0000u | (pa[k] & 0xFFFFu), (uint16_t)pv[k]); printf("achievements: frame %ld test poke $%06X = $%04X\n", f, 0xFF0000u | (pa[k] & 0xFFFFu), pv[k] & 0xFFFFu); } }
   if (f == lk_ach_lastf) return; lk_ach_lastf = f;
   run = f - lk_shb_loopf() <= 2;
   if (run) { lk_ach_marks(); if (!(f % 15)) lk_ach_check(); }

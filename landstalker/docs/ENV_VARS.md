@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (579)
+## Environment variables (581)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -18,9 +18,10 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `GENRECOMP_PERLINE` (tools/patch_perline.py) - text-box HInt, status bars) never happen. GENRECOMP_PERLINE=0 restores the old way. [docs: DEBUGGING, LESSONS, TIMING_PLAN]
 - `LANDSTALKER_ACH` (tools/achieve/achieve.c) - LANDSTALKER_ACH=on,sound (e.g. 1,0) wins over ~/.landstalker_ach [docs: FORMATS, INDEX]
 - `LANDSTALKER_ACHFILE` **(test aid)** (tools/achieve/achieve.c) - test aid: the profile file (default ~/.landstalker_achievements) [docs: INDEX]
-- `LANDSTALKER_ACHLIST` **(test aid)** (tools/patch_achieve.py) - test aid: opens the achievement list at frame N
-- `LANDSTALKER_ACHLISTSHOT` **(test aid)** (tools/achieve/achieve.c) - test aid: after N ms the open list writes achlist.png (LANDSTALKER_SHOT_DIR) and closes
-- `LANDSTALKER_ACHUNLOCK` **(test aid)** (tools/achieve/achieve.c) - test aid: 'frame:key' unlocks that achievement at that frame
+- `LANDSTALKER_ACHLIST` **(test aid)** (tools/patch_achieve.py) - test aid: opens the achievement list at frame N [docs: DEBUGGING]
+- `LANDSTALKER_ACHLISTSHOT` **(test aid)** (tools/achieve/achieve.c) - test aid: after N ms the open list writes achlist.png (LANDSTALKER_SHOT_DIR) and closes [docs: DEBUGGING]
+- `LANDSTALKER_ACHPOKE` **(test aid)** (tools/achieve/achieve.c) - unsigned pa[8], pv[8]; int k; /* test aid LANDSTALKER_ACHPOKE="frame:FF543E=1;frame:FF10A0=A500": writes those RAM words once at those frames (health 1 + a hit = a real game over) */ [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_ACHUNLOCK` **(test aid)** (tools/achieve/achieve.c) - test aid: 'frame:key' unlocks that achievement at that frame [docs: DEBUGGING]
 - `LANDSTALKER_ALTPAD` (tools/patch_altpad.py) - Alternate (id 64; ~/.landstalker_altpad, env LANDSTALKER_ALTPAD=0|1 wins; default Original). [docs: HANDOFF, INDEX]
 - `LANDSTALKER_AMBIENT` (tools/patch_lights.py) - im Menue'), ~/.landstalker_particles, env LANDSTALKER_AMBIENT=0|1 wins, default On (needs Lighting On) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_AMBIENT_FORCE` **(test aid)** (tools/patch_lights.py) - test aid: these kinds in every lit room (bits: 1 leaves, 2 fireflies, 4 sparks, 8 drops, 16 embers) [docs: DEBUGGING, INDEX, MODERN_IDEAS]
@@ -126,6 +127,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_FULLSCREEN` (tools/patch_fullscreen.py) - LANDSTALKER_FULLSCREEN=0|1 wins (headless runs ignore it). Idempotent. usage: patch_fullscreen.py path/to/genrecomp [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_FXTHREADS` (tools/patch_display.py, tools/patch_hd.py) - (up to 8 since LK_FXPOOL: the workers are persistent and the rows are handed out in chunks) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GAIA` (tools/patch_gaia.py) - default On since 2026-10-25 [docs: DEBUGGING]
+- `LANDSTALKER_GAMEOVER_AT` **(test aid)** (tools/patch_warp.py) - static long lk_go_at = -1; /* LANDSTALKER_GAMEOVER_AT=frame: calls GameOver $0004DC the way RunGameLoop $0016CA does after a death (test aid for the achievement game over hook, LK_ACH) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GFXORG_LOG` (tools/patch_gfxorg.py) - (no comment at the read)
 - `LANDSTALKER_GL5_BATCH` (tools/patch_gpulight.py) - LK_GL5BATCH v1 (2026-11-29): blocks per draw (a single 32 x 32 block leaves the GPU mostly idle: 1 / 4 / 8 blocks of area took 2.2 / 2.8 / 4.1 ms); LANDSTALKER_GL5_BATCH=1 = one at a time (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_CAP` (tools/patch_gpulight.py) - budget LANDSTALKER_GL5_CAP (18 visible without data, was 24) / _CAP2 (4 ring + stale) per frame, watchdog (timer query, > LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: INDEX, LESSONS]
@@ -189,7 +191,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LAGSTAT` (tools/patch_lagstat.py) - LANDSTALKER_LAGSTAT=path: at every VBlank line bus_advance_inner reads that bit; at exit one line per room is appended to the file: [docs: DEBUGGING, HANDOFF, INDEX, TIMING_PLAN]
 - `LANDSTALKER_LAGSTAT_TRACE` (tools/patch_lagstat.py) - (no comment at the read) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LANDSND` (tools/patch_jumpsnd.py) - env LANDSTALKER_JUMPSND=0|1 / LANDSTALKER_LANDSND=0|1 win.
-- `LANDSTALKER_LANG` (tools/patch_lang.py) - firstrun.py); the setting is ~/.landstalker_lang (LANDSTALKER_LANG=<code> overrides), the Options row (Options > Language) calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are tes [docs: HANDOFF, INDEX, TEXT_LAYER]
+- `LANDSTALKER_LANG` (tools/patch_lang.py) - firstrun.py); the setting is ~/.landstalker_lang (LANDSTALKER_LANG=<code> overrides), the Options row (Options > Language) calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are tes [docs: DEBUGGING, HANDOFF, INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGBIN` **(test aid)** (tools/patch_lang.py) - test aid: an explicit file becomes an extra language called 'Test [docs: HANDOFF, INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGDIR` **(test aid)** (tools/patch_lang.py) - calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are test aids. English = every hook is a plain pass through. [docs: DEBUGGING, HANDOFF, LESSONS, MODDING, MOD_WORKSHOP_PLAN, TEXT_LAYER]
 - `LANDSTALKER_LANGLOG` **(test aid)** (tools/patch_lang.py) - test aid [docs: INDEX, TEXT_LAYER]

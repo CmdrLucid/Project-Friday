@@ -481,6 +481,7 @@ static int ws_tw(const char *t) { int w = 0; while (*t) w += lk_ws_adv(&lk_ws_f[
 static int ws_text(int x, int y, const char *t, uint32_t c, int maxw) {   /* one line at logical (x, y) = top of the capitals; cut with an ellipsis at maxw (0 = no limit); returns the end x */
     const lk_wsf_t *f = &lk_ws_f[0]; int cx = x, ell = lk_ws_adv(f, 0x2026);
     if (!f->d) return x;
+    if (maxw > 0 && ws_tw(t) <= maxw) maxw = 0;   /* the whole text fits: no ellipsis (2026-12-10: the room kept for the '...' cut 'SUCCES DEBLOQUE' that fitted) */
     while (*t) {
         const char *q = t; uint32_t cp = lk_ws_utf8(&q); if (cp == '\n') cp = ' '; int a = lk_ws_adv(f, cp);
         if (maxw > 0 && cx + a > x + maxw - (*q ? ell : 0)) { if (*q || cx + a > x + maxw) lk_ws_ch(f, cx * lk_ws_sc, (y - 3) * lk_ws_sc, 0x2026, lk_ws_sc, c), cx += ell; else { lk_ws_ch(f, cx * lk_ws_sc, (y - 3) * lk_ws_sc, cp, lk_ws_sc, c); cx += a; } break; }

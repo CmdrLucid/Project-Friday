@@ -2545,7 +2545,14 @@
   "de": "Feld"
  },
  "Set": {
-  "de": "Setzen"
+  "de": "Setzen",
+  "fr": "Régler",
+  "es": "Fijar",
+  "it": "Imposta",
+  "ru": "Задать",
+  "uk": "Задати",
+  "ko": "설정",
+  "ja": "セット"
  },
  "Erase": {
   "de": "Löschen"
@@ -2647,7 +2654,14 @@
   "de": "Nur unsere Filter"
  },
  "default": {
-  "de": "Standard"
+  "de": "Standard",
+  "fr": "défaut",
+  "es": "por defecto",
+  "it": "predefinito",
+  "ru": "по умолчанию",
+  "uk": "типово",
+  "ko": "기본값",
+  "ja": "デフォルト"
  },
  "All parameters of this preset back to its own values": {
   "de": "Alle Parameter dieses Presets auf seine eigenen Werte"
@@ -2659,7 +2673,14 @@
   "de": "Standard"
  },
  "Off": {
-  "de": "Aus"
+  "de": "Aus",
+  "fr": "Off",
+  "es": "No",
+  "it": "No",
+  "ru": "Выкл",
+  "uk": "Вимк",
+  "ko": "끔",
+  "ja": "オフ"
  },
  "(top folder)": {
   "de": "(oberster Ordner)"
@@ -2671,141 +2692,463 @@
   "de": "[A]: Liste der Presets"
  },
  "ACHIEVEMENT UNLOCKED": {
-  "de": "ACHIEVEMENT FREIGESCHALTET"
+  "de": "ACHIEVEMENT FREIGESCHALTET",
+  "fr": "SUCCÈS DÉBLOQUÉ",
+  "es": "LOGRO DESBLOQUEADO",
+  "it": "OBIETTIVO SBLOCCATO",
+  "ru": "ДОСТИЖЕНИЕ ПОЛУЧЕНО",
+  "uk": "ДОСЯГНЕННЯ ОТРИМАНО",
+  "ko": "업적 달성",
+  "ja": "実績 解除"
  },
  "Achievements": {
-  "de": "Achievements"
+  "de": "Achievements",
+  "fr": "Succès",
+  "es": "Logros",
+  "it": "Obiettivi",
+  "ru": "Достижения",
+  "uk": "Досягнення",
+  "ko": "업적",
+  "ja": "実績"
  },
  "Scroll": {
-  "de": "Blättern"
+  "de": "Blättern",
+  "fr": "Défiler",
+  "es": "Desplazar",
+  "it": "Scorri",
+  "ru": "Прокрутка",
+  "uk": "Прокрутка",
+  "ko": "스크롤",
+  "ja": "スクロール"
  },
  " (challenge: New Game, 100 % difficulty)": {
-  "de": " (Herausforderung: Neues Spiel, Schwierigkeit 100 %)"
+  "de": " (Herausforderung: Neues Spiel, Schwierigkeit 100 %)",
+  "fr": " (défi : nouvelle partie, difficulté 100 %)",
+  "es": " (desafío: nueva partida, dificultad 100 %)",
+  "it": " (sfida: nuova partita, difficoltà 100 %)",
+  "ru": " (испытание: новая игра, сложность 100 %)",
+  "uk": " (випробування: нова гра, складність 100 %)",
+  "ko": " (도전: 새 게임, 난이도 100 %)",
+  "ja": " (チャレンジ: ニューゲーム、難易度 100 %)"
  },
  "Bridge Builder": {
-  "de": "Brückenbauer"
+  "de": "Brückenbauer",
+  "fr": "Bâtisseur de pont",
+  "es": "Constructor de puentes",
+  "it": "Costruttore di ponti",
+  "ru": "Строитель мостов",
+  "uk": "Будівничий мостів",
+  "ko": "다리 건설자",
+  "ja": "橋の建設者"
  },
  "The bridge to Gumi is repaired": {
-  "de": "Die Brücke nach Gumi ist repariert"
+  "de": "Die Brücke nach Gumi ist repariert",
+  "fr": "Le pont vers Gumi est réparé",
+  "es": "El puente a Gumi está reparado",
+  "it": "Il ponte per Gumi è riparato",
+  "ru": "Мост в Гуми починен",
+  "uk": "Міст до Гумі полагоджено",
+  "ko": "구미로 가는 다리가 수리되었다",
+  "ja": "グミへの橋が直った"
  },
  "Guest of Honour": {
-  "de": "Ehrengast"
+  "de": "Ehrengast",
+  "fr": "Invité d'honneur",
+  "es": "Invitado de honor",
+  "it": "Ospite d'onore",
+  "ru": "Почётный гость",
+  "uk": "Почесний гість",
+  "ko": "귀빈",
+  "ja": "主賓"
  },
  "At the Duke's banquet in Mercator": {
-  "de": "Beim Bankett des Herzogs von Mercator"
+  "de": "Beim Bankett des Herzogs von Mercator",
+  "fr": "Au banquet du duc de Mercator",
+  "es": "En el banquete del duque de Mercator",
+  "it": "Al banchetto del duca di Mercator",
+  "ru": "На пиру у герцога Меркатора",
+  "uk": "На бенкеті в герцога Меркатора",
+  "ko": "메르카토르 공작의 연회에서",
+  "ja": "メルカトル公爵の晩餐会で"
  },
  "Breakout": {
-  "de": "Ausbruch"
+  "de": "Ausbruch",
+  "fr": "Évasion",
+  "es": "Fuga",
+  "it": "Evasione",
+  "ru": "Побег",
+  "uk": "Втеча",
+  "ko": "탈옥",
+  "ja": "脱獄"
  },
  "Escaped from the Mercator dungeon": {
-  "de": "Aus dem Kerker von Mercator entkommen"
+  "de": "Aus dem Kerker von Mercator entkommen",
+  "fr": "Évadé du cachot de Mercator",
+  "es": "Escapaste de la mazmorra de Mercator",
+  "it": "Fuggito dalle segrete di Mercator",
+  "ru": "Сбежал из темницы Меркатора",
+  "uk": "Утік із в'язниці Меркатора",
+  "ko": "메르카토르 지하 감옥에서 탈출",
+  "ja": "メルカトルの地下牢から脱出"
  },
  "Golden Knight": {
-  "de": "Goldener Ritter"
+  "de": "Goldener Ritter",
+  "fr": "Chevalier doré",
+  "es": "Caballero dorado",
+  "it": "Cavaliere d'oro",
+  "ru": "Золотой рыцарь",
+  "uk": "Золотий лицар",
+  "ko": "황금 기사",
+  "ja": "黄金の騎士"
  },
  "Defeated the Golden Knight in Verla": {
-  "de": "Den Goldenen Ritter in Verla besiegt"
+  "de": "Den Goldenen Ritter in Verla besiegt",
+  "fr": "Vaincu le chevalier doré de Verla",
+  "es": "Derrotaste al caballero dorado de Verla",
+  "it": "Sconfitto il cavaliere d'oro a Verla",
+  "ru": "Победил золотого рыцаря в Верле",
+  "uk": "Переміг золотого лицаря у Верлі",
+  "ko": "바라에서 황금 기사를 쓰러뜨렸다",
+  "ja": "黄金の騎士を倒した"
  },
  "Purple Jewel": {
-  "de": "Lila Juwel"
+  "de": "Lila Juwel",
+  "fr": "Joyau violet",
+  "es": "Joya púrpura",
+  "it": "Gioiello viola",
+  "ru": "Фиолетовый камень",
+  "uk": "Фіолетовий камінь",
+  "ko": "보라색 보석",
+  "ja": "紫の宝石"
  },
  "Took the Purple Jewel in Mir's tower": {
-  "de": "Das lila Juwel im Turm von Mir geholt"
+  "de": "Das lila Juwel im Turm von Mir geholt",
+  "fr": "Pris le joyau violet dans la tour de Mir",
+  "es": "Tomaste la joya púrpura en la torre de Mir",
+  "it": "Preso il gioiello viola nella torre di Mir",
+  "ru": "Взял фиолетовый камень в башне Мира",
+  "uk": "Узяв фіолетовий камінь у вежі Міра",
+  "ko": "미르의 탑에서 보라색 보석을 얻었다",
+  "ja": "塔で紫の宝石を手に入れた"
  },
  "Lake Shrine": {
-  "de": "Seeschrein"
+  "de": "Seeschrein",
+  "fr": "Sanctuaire du lac",
+  "es": "Santuario del lago",
+  "it": "Santuario del lago",
+  "ru": "Озёрное святилище",
+  "uk": "Озерне святилище",
+  "ko": "호수 신전",
+  "ja": "湖の神殿"
  },
  "Finished the Lake Shrine": {
-  "de": "Den Seeschrein abgeschlossen"
+  "de": "Den Seeschrein abgeschlossen",
+  "fr": "Terminé le sanctuaire du lac",
+  "es": "Completaste el santuario del lago",
+  "it": "Completato il santuario del lago",
+  "ru": "Прошёл озёрное святилище",
+  "uk": "Пройшов озерне святилище",
+  "ko": "호수 신전을 클리어했다",
+  "ja": "湖の神殿をクリアした"
  },
  "Marley": {
-  "de": "Marley"
+  "de": "Marley",
+  "fr": "Marley",
+  "es": "Marley",
+  "it": "Marley",
+  "ru": "Марли",
+  "uk": "Марлі",
+  "ko": "부기스",
+  "ja": "ブギス"
  },
  "Defeated Marley": {
-  "de": "Marley besiegt"
+  "de": "Marley besiegt",
+  "fr": "Vaincu Marley",
+  "es": "Derrotaste a Marley",
+  "it": "Sconfitto Marley",
+  "ru": "Победил Марли",
+  "uk": "Переміг Марлі",
+  "ko": "부기스를 쓰러뜨렸다",
+  "ja": "ブギスを倒した"
  },
  "Landstalker": {
-  "de": "Landstalker"
+  "de": "Landstalker",
+  "fr": "Landstalker",
+  "es": "Landstalker",
+  "it": "Landstalker",
+  "ru": "Landstalker",
+  "uk": "Landstalker",
+  "ko": "Landstalker",
+  "ja": "Landstalker"
  },
  "Finished the game": {
-  "de": "Das Spiel beendet"
+  "de": "Das Spiel beendet",
+  "fr": "Terminé le jeu",
+  "es": "Terminaste el juego",
+  "it": "Finito il gioco",
+  "ru": "Прошёл игру",
+  "uk": "Пройшов гру",
+  "ko": "게임을 클리어했다",
+  "ja": "ゲームをクリアした"
  },
  "Life Force": {
-  "de": "Lebenskraft"
+  "de": "Lebenskraft",
+  "fr": "Force vitale",
+  "es": "Fuerza vital",
+  "it": "Forza vitale",
+  "ru": "Жизненная сила",
+  "uk": "Життєва сила",
+  "ko": "생명력",
+  "ja": "生命力"
  },
  "Found all 80 Life Stocks": {
-  "de": "Alle 80 Lebensvorräte gefunden"
+  "de": "Alle 80 Lebensvorräte gefunden",
+  "fr": "Trouvé les 80 Réserves de Vie",
+  "es": "Encontraste las 80 Vidas Extra",
+  "it": "Trovate tutte le 80 Scorte Vita",
+  "ru": "Найдены все 80 ячеек здоровья",
+  "uk": "Знайдено всі 80 Часток Життя",
+  "ko": "라이프 스톡 80개를 모두 찾았다",
+  "ja": "ライフストック 80個を全部見つけた"
  },
  "Treasure Hunter": {
-  "de": "Schatzjäger"
+  "de": "Schatzjäger",
+  "fr": "Chasseur de trésors",
+  "es": "Cazatesoros",
+  "it": "Cacciatore di tesori",
+  "ru": "Охотник за сокровищами",
+  "uk": "Мисливець за скарбами",
+  "ko": "보물 사냥꾼",
+  "ja": "トレジャーハンター"
  },
  "Opened all 206 chests": {
-  "de": "Alle 206 Truhen geöffnet"
+  "de": "Alle 206 Truhen geöffnet",
+  "fr": "Ouvert les 206 coffres",
+  "es": "Abriste los 206 cofres",
+  "it": "Aperti tutti i 206 forzieri",
+  "ru": "Открыты все 206 сундуков",
+  "uk": "Відкрито всі 206 скринь",
+  "ko": "상자 206개를 모두 열었다",
+  "ja": "宝箱 206個を全部開けた"
  },
  "Wealthy": {
-  "de": "Reich"
+  "de": "Reich",
+  "fr": "Fortuné",
+  "es": "Adinerado",
+  "it": "Benestante",
+  "ru": "Богач",
+  "uk": "Багатій",
+  "ko": "부자",
+  "ja": "大金持ち"
  },
  "Held 5000 gold at once": {
-  "de": "5000 Gold auf einmal besessen"
+  "de": "5000 Gold auf einmal besessen",
+  "fr": "Possédé 5000 or d'un coup",
+  "es": "Tuviste 5000 de oro a la vez",
+  "it": "Avuto 5000 monete d'oro insieme",
+  "ru": "Держал 5000 золотых сразу",
+  "uk": "Мав 5000 золотих одразу",
+  "ko": "골드를 한 번에 5000 보유",
+  "ja": "一度に 5000 ゴールド持った"
  },
  "Fully Equipped": {
-  "de": "Voll gerüstet"
+  "de": "Voll gerüstet",
+  "fr": "Équipement complet",
+  "es": "Equipo completo",
+  "it": "Equipaggiamento completo",
+  "ru": "Полное снаряжение",
+  "uk": "Повне спорядження",
+  "ko": "완전 무장",
+  "ja": "フル装備"
  },
  "Collected all swords, armours and boots": {
-  "de": "Alle Schwerter, Rüstungen und Stiefel gesammelt"
+  "de": "Alle Schwerter, Rüstungen und Stiefel gesammelt",
+  "fr": "Toutes les épées, armures et bottes",
+  "es": "Todas las espadas, armaduras y botas",
+  "it": "Tutte le spade, armature e stivali",
+  "ru": "Собраны все мечи, доспехи и сапоги",
+  "uk": "Зібрано всі мечі, обладунки й чоботи",
+  "ko": "모든 검, 갑옷, 부츠를 모았다",
+  "ja": "剣・鎧・靴を全部集めた"
  },
  "Four Hearts": {
-  "de": "Vier Herzen"
+  "de": "Vier Herzen",
+  "fr": "Quatre cœurs",
+  "es": "Cuatro corazones",
+  "it": "Quattro cuori",
+  "ru": "Четыре сердца",
+  "uk": "Чотири серця",
+  "ko": "하트 4개",
+  "ja": "ハート 4つ"
  },
  "Finished the game with the 4 starting hearts": {
-  "de": "Das Spiel mit den 4 Startherzen beendet"
+  "de": "Das Spiel mit den 4 Startherzen beendet",
+  "fr": "Terminé le jeu avec les 4 cœurs de départ",
+  "es": "Terminaste el juego con los 4 corazones iniciales",
+  "it": "Finito il gioco con i 4 cuori iniziali",
+  "ru": "Прошёл игру с 4 начальными сердцами",
+  "uk": "Пройшов гру з 4 початковими серцями",
+  "ko": "처음 하트 4개로 게임을 클리어했다",
+  "ja": "最初のハート 4つでクリアした"
  },
  "Speedstalker": {
-  "de": "Speedstalker"
+  "de": "Speedstalker",
+  "fr": "Speedstalker",
+  "es": "Speedstalker",
+  "it": "Speedstalker",
+  "ru": "Speedstalker",
+  "uk": "Speedstalker",
+  "ko": "Speedstalker",
+  "ja": "Speedstalker"
  },
  "Finished the game in under 3 hours of play time": {
-  "de": "Das Spiel in unter 3 Stunden Spielzeit beendet"
+  "de": "Das Spiel in unter 3 Stunden Spielzeit beendet",
+  "fr": "Terminé le jeu en moins de 3 heures de jeu",
+  "es": "Terminaste el juego en menos de 3 horas de juego",
+  "it": "Finito il gioco in meno di 3 ore di gioco",
+  "ru": "Прошёл игру менее чем за 3 часа",
+  "uk": "Пройшов гру менш ніж за 3 години",
+  "ko": "플레이 시간 3시간 안에 클리어했다",
+  "ja": "プレイ時間 3時間未満でクリアした"
  },
  "No Turning Back": {
-  "de": "Kein Zurück"
+  "de": "Kein Zurück",
+  "fr": "Sans retour",
+  "es": "Sin vuelta atrás",
+  "it": "Senza ritorno",
+  "ru": "Без возврата",
+  "uk": "Без вороття",
+  "ko": "되돌릴 수 없다",
+  "ja": "後戻りなし"
  },
  "Finished the game without Quick Load": {
-  "de": "Das Spiel ohne Quick Load beendet"
+  "de": "Das Spiel ohne Quick Load beendet",
+  "fr": "Terminé le jeu sans chargement rapide",
+  "es": "Terminaste el juego sin carga rápida",
+  "it": "Finito il gioco senza caricamento rapido",
+  "ru": "Прошёл игру без быстрой загрузки",
+  "uk": "Пройшов гру без швидкого завантаження",
+  "ko": "빠른 불러오기 없이 클리어했다",
+  "ja": "クイックロードなしでクリアした"
  },
  "Indestructible": {
-  "de": "Unverwüstlich"
+  "de": "Unverwüstlich",
+  "fr": "Indestructible",
+  "es": "Indestructible",
+  "it": "Indistruttibile",
+  "ru": "Несокрушимый",
+  "uk": "Незламний",
+  "ko": "불굴",
+  "ja": "不死身"
  },
  "Finished the game without a Game Over": {
-  "de": "Das Spiel ohne Game Over beendet"
+  "de": "Das Spiel ohne Game Over beendet",
+  "fr": "Terminé le jeu sans Game Over",
+  "es": "Terminaste el juego sin Game Over",
+  "it": "Finito il gioco senza Game Over",
+  "ru": "Прошёл игру без Game Over",
+  "uk": "Пройшов гру без Game Over",
+  "ko": "게임 오버 없이 클리어했다",
+  "ja": "ゲームオーバーなしでクリアした"
  },
  "This run: no challenges": {
-  "de": "Dieser Durchgang: keine Herausforderungen"
+  "de": "Dieser Durchgang: keine Herausforderungen",
+  "fr": "Cette partie : pas de défis",
+  "es": "Esta partida: sin desafíos",
+  "it": "Questa partita: niente sfide",
+  "ru": "Это прохождение: без испытаний",
+  "uk": "Це проходження: без випробувань",
+  "ko": "이번 플레이: 도전 불가",
+  "ja": "今回のプレイ: チャレンジなし"
  },
  "This run: challenges still possible": {
-  "de": "Dieser Durchgang: Herausforderungen noch möglich"
+  "de": "Dieser Durchgang: Herausforderungen noch möglich",
+  "fr": "Cette partie : défis encore possibles",
+  "es": "Esta partida: desafíos aún posibles",
+  "it": "Questa partita: sfide ancora possibili",
+  "ru": "Это прохождение: испытания ещё возможны",
+  "uk": "Це проходження: випробування ще можливі",
+  "ko": "이번 플레이: 도전 가능",
+  "ja": "今回のプレイ: チャレンジ可能"
  },
  "older save, not from a New Game": {
-  "de": "älterer Spielstand, kein neues Spiel"
+  "de": "älterer Spielstand, kein neues Spiel",
+  "fr": "ancienne sauvegarde",
+  "es": "partida antigua, no es una nueva partida",
+  "it": "vecchio salvataggio, non una nuova partita",
+  "ru": "старое сохранение, не новая игра",
+  "uk": "старе збереження, не нова гра",
+  "ko": "이전 세이브, 새 게임 아님",
+  "ja": "古いセーブ、ニューゲームではない"
  },
  "easier difficulty": {
-  "de": "leichtere Schwierigkeit"
+  "de": "leichtere Schwierigkeit",
+  "fr": "difficulté réduite",
+  "es": "dificultad más fácil",
+  "it": "difficoltà più facile",
+  "ru": "лёгкая сложность",
+  "uk": "легша складність",
+  "ko": "쉬운 난이도",
+  "ja": "易しい難易度"
  },
  "a Life Stock was taken": {
-  "de": "Lebensvorrat genommen"
+  "de": "Lebensvorrat genommen",
+  "fr": "une Réserve de Vie a été prise",
+  "es": "se tomó una Vida Extra",
+  "it": "presa una Scorta Vita",
+  "ru": "взята ячейка здоровья",
+  "uk": "узято Частку Життя",
+  "ko": "라이프 스톡을 얻었다",
+  "ja": "ライフストックを取った"
  },
  "over 3 hours": {
-  "de": "über 3 Stunden"
+  "de": "über 3 Stunden",
+  "fr": "plus de 3 heures",
+  "es": "más de 3 horas",
+  "it": "oltre 3 ore",
+  "ru": "больше 3 часов",
+  "uk": "понад 3 години",
+  "ko": "3시간 초과",
+  "ja": "3時間超え"
  },
  "Quick Load used": {
-  "de": "Quick Load benutzt"
+  "de": "Quick Load benutzt",
+  "fr": "chargement rapide utilisé",
+  "es": "carga rápida usada",
+  "it": "caricamento rapido usato",
+  "ru": "была быстрая загрузка",
+  "uk": "було швидке завантаження",
+  "ko": "빠른 불러오기 사용",
+  "ja": "クイックロード使用"
  },
  "Game Over": {
-  "de": "Game Over"
+  "de": "Game Over",
+  "fr": "Game Over",
+  "es": "Game Over",
+  "it": "Game Over",
+  "ru": "Game Over",
+  "uk": "Game Over",
+  "ko": "게임 오버",
+  "ja": "ゲームオーバー"
  },
  "lost": {
-  "de": "verloren"
+  "de": "verloren",
+  "fr": "perdu",
+  "es": "perdido",
+  "it": "perso",
+  "ru": "потеряно",
+  "uk": "втрачено",
+  "ko": "실패",
+  "ja": "失敗"
  },
  "still possible": {
-  "de": "noch möglich"
+  "de": "noch möglich",
+  "fr": "encore possible",
+  "es": "aún posible",
+  "it": "ancora possibile",
+  "ru": "ещё возможно",
+  "uk": "ще можливо",
+  "ko": "아직 가능",
+  "ja": "まだ可能"
  }
 }
