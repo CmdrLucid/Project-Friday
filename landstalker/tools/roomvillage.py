@@ -20,6 +20,7 @@ def compose(ROM, spec, cellmap=None):
             for i in range(PW):
                 r = T.cast(H, x0 + i + .5, y0 + j + .5)
                 if r: cellmap[(j + PAD) * W + i] = int(round(16 * r[1]))
+        for (i, j), z in info.get('stairz', {}).items(): cellmap[(j + PAD) * W + i] = int(round(16 * z))   # stair pixels in front of the left railing edge (roomstairs.paint)
     lib = roomkit.lib_load()
     items = []
     for p in spec.get('place', []): items.append((p['el'], tuple(p['at'])))

@@ -179,6 +179,8 @@ def paint(rom, spec, info=None):
                 if zr < g and (x, y) not in copied: continue                # below the ground: the right railing ends there
             tx, ty = px - x0, py - y0
             if 0 <= tx < PW and 0 <= ty < PH: o = 3 * (ty * PW + tx); out[o:o + 3] = src.P(qx, qy, fg)
+            a_, b_ = (px + .5) / 16.0, (py + .5) / 8.0; xr, yr = (b_ + a_) / 2, (b_ - a_) / 2; zl = tx0 - xr; yl = yr + zl   # 2026-12-09: depth of the left railing edge (C twin: ownroom_compose.c)
+            if zl >= 0 and ty0 <= yl <= ty0 + 3 and 0 <= tx < PW and 0 <= ty < PH and (not rr or zl > rr[1]) and info is not None: info.setdefault('stairz', {})[(tx, ty)] = zl
     return PW, PH, bytes(out)
 
 if __name__ == '__main__':

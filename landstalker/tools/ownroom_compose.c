@@ -254,7 +254,13 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
     for (i = 0; i < npl; i++) { const lkc_stair *s = places[i].s; for (k = 0; k < s->n; k++) { int px = s->px[k][0] + places[i].shx, py = s->px[k][1] + places[i].shy; lkr_ray rr = lkr_cast(&HF, px + .5, py + .5);
         if (rr.ok && rr.kind == 'T' && lkr_get(&hm, rr.cx, rr.cy) == g && rr.cx >= places[i].tx + 2 && places[i].ty - 1 <= rr.cy && rr.cy <= places[i].ty + 4) {
           double zr = places[i].tx + 2 - ((py + .5) / 8 + (px + .5) / 16) / 2; if (zr < g && !s->cop[k]) continue; }
-        { int ox = px - x0, oy = py - y0 + PAD; if (ox >= 0 && oy >= 0 && ox < PW && oy < PH + PAD) { terr[oy * PW + ox] = s->col[k]; terrset[oy * PW + ox] = 1; } } } }
+        { int ox = px - x0, oy = py - y0 + PAD; if (ox >= 0 && oy >= 0 && ox < PW && oy < PH + PAD) { terr[oy * PW + ox] = s->col[k]; terrset[oy * PW + ox] = 1; } }
+        { /* 2026-12-09 (user rec_20261210_0124: Nigel walked THROUGH the left railing posts once their cells were walkable): a stair pixel whose ray crosses
+             the stair's left edge (x = tx, rows ty .. ty + 3) in front of what the ray hits gets the depth of that edge, so a figure beside the stair is behind
+             the posts.  Python twin: roomstairs.py paint (info 'stairz'). */
+          const double a = (px + .5) / 16, b = (py + .5) / 8, xr = (b + a) / 2, yr = (b - a) / 2, zl = places[i].tx - xr, yl = yr + zl;
+          const int zx = px - x0, zy = py - y0;
+          if (zl >= 0 && yl >= places[i].ty && yl <= places[i].ty + 3 && zx >= 0 && zy >= 0 && zx < PW && zy < PH && (!rr.ok || zl > rr.z)) { zbuf[zy * PW + zx] = (int16_t)nearbyint(16 * zl); zset[zy * PW + zx] = 1; } } } }
   }
   R = (lkr_room *)calloc(1, sizeof *R); R->room = room; R->tpl = tpl; R->W = PW; R->H = PH + PAD; R->U0 = x0 + 1184; R->V0 = y0 - PAD + 192;
   R->pic = (uint16_t *)malloc(sizeof(uint16_t) * (size_t)R->W * R->H); R->z16 = (int16_t *)malloc(sizeof(int16_t) * (size_t)R->W * R->H);
