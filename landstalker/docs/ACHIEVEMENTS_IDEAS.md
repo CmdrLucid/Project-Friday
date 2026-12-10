@@ -13,7 +13,7 @@
   (VERLA_GOLDEN_KNIGHT_KILLED), Lila Juwel (TOOK_PURPLE_JEWEL_IN_MIR_TOWER), Seeschrein (FINISHED_LAKE_SHRINE), Marley (MARLEY_KILLED), Landstalker (ending), all Life Stocks,
   all chests, 5000 gold, four hearts, time challenge, no Quick Load. Open: the time limit (speedrun.com any% US record 1:43:14 by Sagaz, a normal first run is far longer), extra ideas.
 - List settled (user 2026-12-10, 16): the 14 above with ONE time challenge Speedstalker = under 3 hours play time (no second tier), plus Voll geruestet (all swords, armours, boots) and Unverwuestlich (finish without Game Over, a challenge). Dropped: enemy count, Friday hints.
-- Look: **B** (dark half-transparent strip with a gold edge, own medal) chosen by the user 2026-12-10. Text box conflict raised by the user: the message must never cover a running text box (decide: wait until it closes, or show at the top centre meanwhile).
+- Look: **B** (dark half-transparent strip with a gold edge, own medal) chosen by the user 2026-12-10. Text box conflict raised by the user: the message must never cover a running text box -> user 2026-12-10: **wait** until no text box / menu / fade runs (the unlock is saved at once, only the message waits; at the next start if the game was closed).
 - Mock-ups 1 (A menu box, B dark glass strip with gold edge, C outlined HUD text + medal; own medallion icon): ~/Project-Friday-Test/Mockups/achievements/sheet.png (local, not in git).
 
 ### The heart challenge: finish the game with the starting hearts
