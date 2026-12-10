@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (574)
+## Environment variables (579)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -16,6 +16,11 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `GENRECOMP_INPUTSCRIPT` (tools/lkvdp.c, tools/patch_centre.py, tools/patch_chipline.py, tools/patch_inputlog.py +5) - default On (user 2026-11-26: 'bitte standardmaessig an'); Off in replays of older recordings (like Native Pace) [docs: ACHIEVEMENTS_IDEAS, DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `GENRECOMP_LINELOG` (tools/patch_linelog.py) - Debug probe (idempotent): GENRECOMP_LINELOG=<frame> prints the VDP register state [docs: DEBUGGING]
 - `GENRECOMP_PERLINE` (tools/patch_perline.py) - text-box HInt, status bars) never happen. GENRECOMP_PERLINE=0 restores the old way. [docs: DEBUGGING, LESSONS, TIMING_PLAN]
+- `LANDSTALKER_ACH` (tools/achieve/achieve.c) - LANDSTALKER_ACH=on,sound (e.g. 1,0) wins over ~/.landstalker_ach [docs: INDEX]
+- `LANDSTALKER_ACHFILE` **(test aid)** (tools/achieve/achieve.c) - test aid: the profile file (default ~/.landstalker_achievements) [docs: INDEX]
+- `LANDSTALKER_ACHLIST` **(test aid)** (tools/patch_achieve.py) - test aid: opens the achievement list at frame N
+- `LANDSTALKER_ACHLISTSHOT` **(test aid)** (tools/achieve/achieve.c) - test aid: after N ms the open list writes achlist.png (LANDSTALKER_SHOT_DIR) and closes
+- `LANDSTALKER_ACHUNLOCK` **(test aid)** (tools/achieve/achieve.c) - test aid: 'frame:key' unlocks that achievement at that frame
 - `LANDSTALKER_ALTPAD` (tools/patch_altpad.py) - Alternate (id 64; ~/.landstalker_altpad, env LANDSTALKER_ALTPAD=0|1 wins; default Original). [docs: HANDOFF, INDEX]
 - `LANDSTALKER_AMBIENT` (tools/patch_lights.py) - im Menue'), ~/.landstalker_particles, env LANDSTALKER_AMBIENT=0|1 wins, default On (needs Lighting On) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_AMBIENT_FORCE` **(test aid)** (tools/patch_lights.py) - test aid: these kinds in every lit room (bits: 1 leaves, 2 fireflies, 4 sparks, 8 drops, 16 embers) [docs: DEBUGGING, INDEX, MODERN_IDEAS]
@@ -458,7 +463,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SHBKEYS` **(test aid)** (tools/rashader/panel.c) - test aid: letters done one per 150 ms in the open bar: U D L R = directions, A = confirm, Y = default, B = back [docs: INDEX]
 - `LANDSTALKER_SHBOPEN` **(test aid)** (tools/patch_rashader.py) - test aid: opens the shader bar at frame N [docs: DEBUGGING]
 - `LANDSTALKER_SHOT` **(test aid)** (tools/patch_gpucomp.py, tools/patch_shot.py, src/main.c) - frame recorder, no test aid that reads rows (LANDSTALKER_SHOT, GENRECOMP_ASCII, LANDSTALKER_MAPSHOT). [docs: CPU_LIGHT_REMOVAL, DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_SHOT_DIR` (tools/patch_gpu.py, tools/patch_modws.py, tools/patch_own.py, tools/patch_roommap.py +4) - to LANDSTALKER_SHOT_DIR as present_<frame>_<gpu|cpu>.png (compare the two paths). [docs: DEBUGGING, LESSONS]
+- `LANDSTALKER_SHOT_DIR` (tools/patch_gpu.py, tools/patch_modws.py, tools/patch_own.py, tools/patch_roommap.py +5) - to LANDSTALKER_SHOT_DIR as present_<frame>_<gpu|cpu>.png (compare the two paths). [docs: DEBUGGING, LESSONS]
 - `LANDSTALKER_SHOT_SCALE` (tools/patch_shot.py) - LANDSTALKER_SHOT_SCALE=<n> repeat every pixel n x n times (default 1) [docs: DEBUGGING]
 - `LANDSTALKER_SHWARM` **(test aid)** (tools/patch_shaderwarm.py) - window, GPU Filters On and Lighting On. LANDSTALKER_SHWARM=0 switches it off (test aid: the old behaviour); LANDSTALKER_SHWARM_SHOT=file.bmp saves the loading screen [docs: HANDOFF]
 - `LANDSTALKER_SHWARM_SHOT` **(test aid)** (tools/patch_shaderwarm.py) - test aid: the loading screen as BMP [docs: HANDOFF]
@@ -551,7 +556,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WIDE_STRIPS` (tools/patch_wide.py) - # native VRAM word write used by the private strip queue (LANDSTALKER_WIDE_STRIPS): same effect as a 68K data port word write into VRAM, but without FIFO / CPU stall / cycles [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_WINMERGE` (tools/patch_lights.py) - LK_DNWIN2 v1 (user 2026-11-16 asked to re-check): every window its own light since the GPU light (Mercator night: 21 merged lights 0.25 ms, 31 single 0.26 ms GPU light pass); =1 the old merge [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_WINSHOT` **(test aid)** (tools/patch_display.py) - static void lk_win_shot(int ow, int oh) { /* test aid LANDSTALKER_WINSHOT=frame[,frame]: the window picture with the on-screen hints / overlays (BMP) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_WINSHOT_DIR` (tools/patch_display.py) - (no comment at the read) [docs: HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_WINSHOT_DIR` (tools/patch_display.py) - (no comment at the read) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_WINSIZE` **(test aid)** (tools/patch_winmem.py, tools/patch_winsize.py) - the test aid wins [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_WMAP` (tools/patch_worldmap.py) - LANDSTALKER_MAPSHOT_ALL=1 every room); LANDSTALKER_WMAP=0 = the old room map.
 - `LANDSTALKER_WMAPDIR` (tools/patch_worldmap.py) - by tools/worldmap.py (<exe dir>/worldmap, LANDSTALKER_WMAPDIR overrides). Without the data the old room map stays. Picture only: the game
@@ -581,8 +586,10 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_ZIG_CACHE_MB` (tools/zigbuild.py) - zig's own cache is emptied after a build above this size in MB (default 1000) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ZRAMDUMP` (tools/patch_sndsep.py) - volume registers (4 numbers, 15 = silent); LANDSTALKER_ZRAMDUMP=file appends the 8 KB Z80 RAM of every frame [docs: FORMATS, HANDOFF]
 
-## Settings files in the home / data folder (68)
+## Settings files in the home / data folder (70)
 
+- `~/.landstalker_ach` (tools/achieve/achieve.c) - LANDSTALKER_ACH=on,sound (e.g. 1,0) wins over ~/.landstalker_ach
+- `~/.landstalker_achievements` (build.sh, tools/achieve/achieve.c) - test aid: the profile file (default ~/.landstalker_achievements)
 - `~/.landstalker_altpad` (tools/patch_altpad.py) - Options > Movement > D-Pad (id 64): ~/.landstalker_altpad, env LANDSTALKER_ALTPAD wins; default 0 = Original
 - `~/.landstalker_audio` (tools/patch_sndsep.py, tools/patch_talk.py) - -
 - `~/.landstalker_autokey` (tools/patch_autokey.py) - -

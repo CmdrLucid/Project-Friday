@@ -2564,3 +2564,9 @@ All headless / hidden window on the Deck, nothing played by the user. Room 900 =
 - Name clash: lk_sp_* is the state picker's prefix (lk_sp_open is a function there); the bar uses lk_shb_*.
 - User rec_20261210_0400: the bar showed only a thin STRIP of the game (with and without a preset). While a modal overlay is open no frame runs; re-presenting makes the GPU compose the picture again from the line data of the frame being emulated = a strip. Fix: while the bar is wanted the finished picture on texture unit 0 is copied (lk_shb_gpupic, 448 x 224) and bound instead while it is open; for the CPU path a copy of the finished framebuffer (lk_shb_snap). The Mod Workshop / room map cover the whole window, so it never showed there. LANDSTALKER_SHBAUTO now reads the window back before the present (after the swap the GL picture was black in it).
 
+## Own achievements (2026-12-10 night, HANDOFF 0a650, NEXT -393)
+- The workshop dictionary (tools/modws/ui.json -> build/lang/modws.dat) is rebuilt by tools/modlayer.py sync, which ~/Landstalker.sh runs at every start; a direct build/landstalker test run after a ui.json change shows English until `python3 tools/modlayer.py sync ROM lang build/lang` ran.
+- lk_ws_tr needs lk_ws_load_data() first (else English): the achievement code loads it once at the first frame.
+- Message test: LANDSTALKER_WINSHOT=frames + LANDSTALKER_WINSHOT_DIR (the window with the overlays, BMP); the message is drawn in lk_osd_draw, which every presentation path calls.
+- rec_20261206_1803: older save (no marks) -> 'untracked run', difficulty file '25 50' = easier -> challenge bit; 6 story achievements unlock at frame 285 (first check after the game loop runs); the priest's text box delays the first message until frame ~560.
+

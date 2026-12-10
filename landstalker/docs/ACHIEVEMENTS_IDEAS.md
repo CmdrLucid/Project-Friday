@@ -1,4 +1,4 @@
-# Achievements: idea, only checked, NOT started
+# Achievements: BUILT 2026-12-10 (LK_ACH v1, tools/patch_achieve.py + tools/achieve/achieve.c; INDEX status 2026-12-10 night)
 
 ## DIRECTION (user 2026-12-01, after the first check)
 "RetroAchievements wird mir so kompliziert, da sehe ich jetzt eher unsere eigenen im Spiel, aber trotzdem sollten wir uns die von RecompLauncher vielleicht noch ansehen."

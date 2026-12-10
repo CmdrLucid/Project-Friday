@@ -289,6 +289,8 @@ python3 tools/patch_modwsmenu.py .deps/genrecomp
 python3 tools/patch_xbr.py .deps/genrecomp
 # RetroArch slang shaders: Options > Display > RetroArch Shader (id 70, after xBR; presets from <mods>/shaders, run by librashader loaded at run time; tools/patch_rashader.py, tools/get_librashader.sh)
 python3 tools/patch_rashader.py .deps/genrecomp
+# Own achievements: 16 for the profile (~/.landstalker_achievements), message + sound, Options > Comfort rows 71..73 (tools/patch_achieve.py, tools/achieve/achieve.c, docs/ACHIEVEMENTS_IDEAS.md)
+python3 tools/patch_achieve.py .deps/genrecomp
 # Own songs instead of the game music: <mods>/music/music.json -> build/lang/musicmod.dat (tools/musicmod.py at every start), player tools/musicmod/musicmod.c (tools/patch_musicmod.py; LANDSTALKER_MUSICMOD=0 = off)
 python3 tools/patch_musicmod.py .deps/genrecomp
 # Quick Items in the Start menu: Modern HUD keeps the two quick discs in the menu; the assigned item's icon flies into its button (Classic + Modern; tools/patch_quickfly.py)

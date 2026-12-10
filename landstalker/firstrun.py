@@ -432,7 +432,7 @@ def rl_saves(rom, rom_sha):
     os.environ["LANDSTALKER_SAVE"] = os.path.join(d, stem + ".srm")
 
 
-TOOL_SUBDIRS = ("worldmap", "modws", "musicmod", "rashader")   # tools/ sub folders the build reads (tools/check_docs.py checks this list and the package scripts against the tools)
+TOOL_SUBDIRS = ("worldmap", "modws", "musicmod", "rashader", "achieve")   # tools/ sub folders the build reads (tools/check_docs.py checks this list and the package scripts against the tools)
 
 
 def build_id(rom_sha):

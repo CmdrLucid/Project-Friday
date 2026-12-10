@@ -2669,5 +2669,113 @@
  },
  "[A]: list of the presets": {
   "de": "[A]: Liste der Presets"
+ },
+ "ACHIEVEMENT UNLOCKED": {
+  "de": "ACHIEVEMENT FREIGESCHALTET"
+ },
+ "Achievements": {
+  "de": "Achievements"
+ },
+ "Scroll": {
+  "de": "Blättern"
+ },
+ " (challenge: New Game, 100 % difficulty)": {
+  "de": " (Herausforderung: Neues Spiel, Schwierigkeit 100 %)"
+ },
+ "Bridge Builder": {
+  "de": "Brückenbauer"
+ },
+ "The bridge to Gumi is repaired": {
+  "de": "Die Brücke nach Gumi ist repariert"
+ },
+ "Guest of Honour": {
+  "de": "Ehrengast"
+ },
+ "At the Duke's banquet in Mercator": {
+  "de": "Beim Bankett des Herzogs von Mercator"
+ },
+ "Breakout": {
+  "de": "Ausbruch"
+ },
+ "Escaped from the Mercator dungeon": {
+  "de": "Aus dem Kerker von Mercator entkommen"
+ },
+ "Golden Knight": {
+  "de": "Goldener Ritter"
+ },
+ "Defeated the Golden Knight in Verla": {
+  "de": "Den Goldenen Ritter in Verla besiegt"
+ },
+ "Purple Jewel": {
+  "de": "Lila Juwel"
+ },
+ "Took the Purple Jewel in Mir's tower": {
+  "de": "Das lila Juwel im Turm von Mir geholt"
+ },
+ "Lake Shrine": {
+  "de": "Seeschrein"
+ },
+ "Finished the Lake Shrine": {
+  "de": "Den Seeschrein abgeschlossen"
+ },
+ "Marley": {
+  "de": "Marley"
+ },
+ "Defeated Marley": {
+  "de": "Marley besiegt"
+ },
+ "Landstalker": {
+  "de": "Landstalker"
+ },
+ "Finished the game": {
+  "de": "Das Spiel beendet"
+ },
+ "Life Force": {
+  "de": "Lebenskraft"
+ },
+ "Found all 80 Life Stocks": {
+  "de": "Alle 80 Lebensvorräte gefunden"
+ },
+ "Treasure Hunter": {
+  "de": "Schatzjäger"
+ },
+ "Opened all 206 chests": {
+  "de": "Alle 206 Truhen geöffnet"
+ },
+ "Wealthy": {
+  "de": "Reich"
+ },
+ "Held 5000 gold at once": {
+  "de": "5000 Gold auf einmal besessen"
+ },
+ "Fully Equipped": {
+  "de": "Voll gerüstet"
+ },
+ "Collected all swords, armours and boots": {
+  "de": "Alle Schwerter, Rüstungen und Stiefel gesammelt"
+ },
+ "Four Hearts": {
+  "de": "Vier Herzen"
+ },
+ "Finished the game with the 4 starting hearts": {
+  "de": "Das Spiel mit den 4 Startherzen beendet"
+ },
+ "Speedstalker": {
+  "de": "Speedstalker"
+ },
+ "Finished the game in under 3 hours of play time": {
+  "de": "Das Spiel in unter 3 Stunden Spielzeit beendet"
+ },
+ "No Safety Net": {
+  "de": "Ohne Netz"
+ },
+ "Finished the game without Quick Load": {
+  "de": "Das Spiel ohne Quick Load beendet"
+ },
+ "Indestructible": {
+  "de": "Unverwüstlich"
+ },
+ "Finished the game without a Game Over": {
+  "de": "Das Spiel ohne Game Over beendet"
  }
 }
