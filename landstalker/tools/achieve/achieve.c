@@ -188,7 +188,7 @@ static void lk_ach_draw(int ow, int oh) {   /* lk_osd_draw (every presentation p
     if (!lk_ach_tbuf) return;
     lk_ws_buf = lk_ach_tbuf; lk_ws_bw = lk_ach_tw; lk_ws_bh = lk_ach_th; lk_ws_sc = sc; lk_ws_LW = tw; lk_ws_LH = 32; lk_ws_cy = 1 << 30; lk_ws_nhit = 0;
     for (i = 0; i < lk_ach_tw * lk_ach_th; i++) lk_ach_tbuf[i] = 0xD70E0A1Cu;   /* dark, a little transparent */
-    ws_rect(0, 0, tw, 1, 0xFFF0C448u); ws_rect(0, 31, tw, 1, 0xFFA87018u); ws_rect(0, 1, 2, 30, 0xFFF0C448u);
+    ws_rect(0, 0, tw, 1, 0xFFF0C448u); ws_rect(0, 31, tw, 1, 0xFFF0C448u); ws_rect(0, 1, 2, 30, 0xFFF0C448u); ws_rect(tw - 2, 1, 2, 30, 0xFFF0C448u);   /* the whole gold frame (user 2026-12-10: 'der goldene Rahmen ist nicht vollstaendig': no right edge, darker bottom) */
     lk_ach_drawmedal(8, 9, 1);
     ws_text(28, 6, lk_ach_tr("ACHIEVEMENT UNLOCKED"), 0xFFF0C448u, tw - 32); ws_text(28, 19, lk_ach_tr(lk_ach[lk_ach_show].name), 0xFFF0F0F0u, tw - 32);
     lk_ws_buf = sb; lk_ws_bw = sbw; lk_ws_bh = sbh; lk_ws_sc = ssc; lk_ws_LW = sLW; lk_ws_LH = sLH; lk_ws_cy = scy; lk_ws_nhit = snh;

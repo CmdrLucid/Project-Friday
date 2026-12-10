@@ -8,7 +8,7 @@
 static volatile int lk_shb_req, lk_shb_want; static int lk_shb_open;
 static uint32_t *lk_shb_buf; static int lk_shb_bw, lk_shb_bh, lk_shb_tw, lk_shb_th; static SDL_Texture *lk_shb_tex;
 static int lk_shb_sel, lk_shb_scroll, lk_shb_LW, lk_shb_LH, lk_shb_sc, lk_shb_px0;   /* px0 = the bar's left edge in window pixels */
-enum { SPR_HEAD, SPR_OPT, SPR_FOLDER, SPR_PRESET, SPR_PARAM, SPR_RESET, SPR_NOTE };
+enum { SPR_HEAD, SPR_OPT, SPR_FOLDER, SPR_PRESET, SPR_PARAM, SPR_RESET, SPR_NOTE, SPR_ONOFF };   /* SPR_ONOFF: RetroArch shader On / Off (2026-12-10) */
 typedef struct { int kind, arg; } lk_shb_row_t;
 static lk_shb_row_t lk_shb_rows[700]; static int lk_shb_nrows;
 static const int lk_shb_ids[3] = { 2, 69, 5 };   /* Filter, xBR, De-Dither */
@@ -24,7 +24,7 @@ int lk_shb_autoback(void) {   /* input.c, every pad read: the Start menu is clos
                                  at the pad read: the first try opened the bar over the menu, user 2026-12-10) */
   static int calm; extern long lk_shb_loopf(void); const long f = platform_frame_number();
   if (!lk_shb_want) return 0;
-  if (f - lk_shb_loopf() > 3) { calm = 0; return (f & 8) != 0; }
+  if (f - lk_shb_loopf() > 3) { calm = 0; return (f & 7) == 0; }   /* one-frame presses (2026-12-10: 8 frames held reached the first game frames after the menu closed: Nigel jumped) */
   { static int need = -1; if (need < 0) { const char *e = getenv("LANDSTALKER_SHBCALM"); need = e && *e ? atoi(e) : 20; } if (++calm >= need) {   /* test aid LANDSTALKER_SHBCALM: game loop frames after the menu before the bar opens */ lk_shb_want = 0; calm = 0; lk_shb_req = 1; printf("shaderpanel: menu closed, frame %ld\n", f); } }
   return 0; }
 /* the folders of the preset list (the list is sorted by path, so a folder's presets are together) */
@@ -56,6 +56,7 @@ static void lk_shb_build_rows(void) {
   if (lk_rs_libst < 0) SPADD(SPR_NOTE, 0);
   else if (!lk_rs_n) SPADD(SPR_NOTE, 1);
   else {
+    SPADD(SPR_ONOFF, 0);
     if (lk_shb_nfolders() > 1) SPADD(SPR_FOLDER, 0);
     SPADD(SPR_PRESET, 0);
     if (lk_rs_cur[0] && lk_rs_bad && !strcmp(lk_rs_live, lk_rs_cur)) SPADD(SPR_NOTE, 2);
@@ -75,6 +76,7 @@ static void lk_shb_fmt(const lk_rs_param_t *p, float v, char *b, size_t n) {   /
 static int lk_shb_change(int d) {   /* left / right on the selected row; 1 = changed */
   lk_shb_row_t *r; if (lk_shb_sel < 0 || lk_shb_sel >= lk_shb_nrows) return 0; r = &lk_shb_rows[lk_shb_sel];
   if (r->kind == SPR_OPT) { int n = lk_shb_optcnt(r->arg), k, steps = d > 0 ? 1 : n - 1; for (k = 0; k < steps; k++) platform_option_step(r->arg); return 1; }
+  if (r->kind == SPR_ONOFF) { lk_rs_toggle(); lk_rs_hold = SDL_GetTicks(); return 1; }
   if (r->kind == SPR_FOLDER) { lk_shb_folder_step(d); return 1; }
   if (r->kind == SPR_PRESET) { lk_shb_preset_step(d); return 1; }
   if (r->kind == SPR_PARAM) { lk_rs_param_t *p = &lk_rs_p[r->arg]; float s = p->step > 0 ? p->step : (p->max - p->min) / 100.0f, v = p->val + d * s;
@@ -131,6 +133,7 @@ static void lk_shb_render(int ow, int oh) {
     case SPR_NOTE: ws_text(12, y + 1, lk_shb_tr(R->arg == 0 ? "librashader not found" : R->arg == 1 ? "No presets in Mods/shaders" : R->arg == 2 ? "This preset does not load" : "Loading..."), WS_DIMG, LW - 22); continue;
     case SPR_OPT: nm = lk_shb_tr(lk_shb_optname(R->arg)); snprintf(v, sizeof v, "%s", lk_shb_tr(lk_shb_optval(R->arg, platform_option_get(R->arg))));   /* English keys, translated in UTF-8 (2026-12-10) */
       if (R->arg != 5 && lk_rs_active()) c = WS_DIMG; break;   /* Filter / xBR have no effect while a RetroArch preset runs */
+    case SPR_ONOFF: nm = lk_shb_tr("RetroArch shader"); snprintf(v, sizeof v, "%s", lk_shb_tr(lk_rs_cur[0] ? "On" : "Off")); break;
     case SPR_FOLDER: nm = lk_shb_tr("Folder"); lk_shb_folder_init(); snprintf(v, sizeof v, "%s", lk_shb_folder[0] ? lk_shb_folder : lk_shb_tr("(top folder)")); break;
     case SPR_PRESET: nm = lk_shb_tr("Preset"); if (!lk_rs_cur[0]) snprintf(v, sizeof v, "%s", lk_shb_tr("Off")); else { const char *s = strrchr(lk_rs_cur, '/'); s = s ? s + 1 : lk_rs_cur; snprintf(v, sizeof v, "%.*s", (int)(strlen(s) > 7 ? strlen(s) - 7 : strlen(s)), s); } break;
     case SPR_PARAM: { const lk_rs_param_t *p = &lk_rs_p[R->arg]; nm = p->desc[0] ? p->desc : p->name;
@@ -160,6 +163,7 @@ static void lk_shb_render(int ow, int oh) {
     if (lk_shb_pick == 1) snprintf(b, sizeof b, "Mods/shaders/%s", lk_shb_pitem[lk_shb_psel]);
     else if (lk_shb_pick == 2) snprintf(b, sizeof b, "%s", lk_shb_pidx[lk_shb_psel] < 0 ? lk_shb_tr("Our filters only") : lk_rs_list[lk_shb_pidx[lk_shb_psel]]);
     else if (R && R->kind == SPR_OPT) snprintf(b, sizeof b, "%s%s", lk_shb_tr(lk_shb_opthelp(R->arg)), R->arg != 5 && lk_rs_active() ? lk_shb_tr(" (off while a RetroArch shader runs)") : "");
+    else if (R && R->kind == SPR_ONOFF) snprintf(b, sizeof b, "%s", lk_shb_tr(lk_rs_last[0] || lk_rs_cur[0] ? "Switches the RetroArch shader off and on again (the preset stays chosen)" : "Choose a preset first (row Preset)"));
     else if (R && R->kind == SPR_FOLDER) snprintf(b, sizeof b, "Mods/shaders/%s\n%s", lk_shb_folder, lk_ws_trk("[A]: list of the folders"));
     else if (R && R->kind == SPR_PRESET) snprintf(b, sizeof b, "%s\n%s", lk_rs_cur[0] ? lk_rs_cur : lk_shb_tr("Our filters only"), lk_ws_trk("[A]: list of the presets"));
     else if (R && R->kind == SPR_PARAM) { const lk_rs_param_t *p = &lk_rs_p[R->arg]; char a1[24], a2[24], a3[24]; lk_shb_fmt(p, p->min, a1, sizeof a1); lk_shb_fmt(p, p->max, a2, sizeof a2); lk_shb_fmt(p, p->init, a3, sizeof a3);
@@ -172,7 +176,7 @@ static void lk_shb_render(int ow, int oh) {
       x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_shb_tr("Back"), WS_WHITE, LW - x - 6); }
     else {
     x = ws_key(x, fy - 14, "<>") + 3; x = ws_text(x, fy - 14, lk_shb_tr("Change"), WS_WHITE, 0) + 6;   /* (2026-12-10) two rows: the reset cap can be 'L3' now and 'Close' was cut in the narrow bar */
-    x = ws_key(x, fy - 14, kb ? "Del" : lk_ws_cap("Y")) + 3; ws_text(x, fy - 14, lk_shb_tr("Default"), WS_WHITE, LW - x - 6);
+    x = ws_key(x, fy - 14, kb ? "Del" : lk_ws_cap("X")) + 3; ws_text(x, fy - 14, lk_shb_tr("Default"), WS_WHITE, LW - x - 6);
     x = 10; x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_shb_tr("Close"), WS_WHITE, LW - x - 6); } }
   lk_ws_buf = sb; lk_ws_bw = sbw; lk_ws_bh = sbh; lk_ws_sc = ssc; lk_ws_LW = sLW; lk_ws_LH = sLH; lk_ws_cy = scy; lk_ws_nhit = snh;
 }
@@ -236,7 +240,7 @@ static int lk_shb_modal(void) {   /* 0 = the window was closed (quit) */
             if (ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) { lk_shb_psel = lk_shb_psel > 10 ? lk_shb_psel - 10 : 0; redraw = 1; }
             if (ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) { lk_shb_psel = lk_shb_psel + 10 < lk_shb_pn ? lk_shb_psel + 10 : lk_shb_pn - 1; redraw = 1; } } }
         else {
-          if ((ve & 8u) || kdown == SDL_SCANCODE_DELETE) redraw |= lk_shb_reset_sel();
+          if ((ve & 4u) || kdown == SDL_SCANCODE_DELETE) redraw |= lk_shb_reset_sel();   /* the second action button = Y on the Deck (user 2026-12-10: 'Y fuer die Defaults') */
           if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) redraw |= lk_shb_confirm();
           ud = ((cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP]) ? -1 : ((cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN]) ? 1 : 0;
           lr = ((cur >> SDL_CONTROLLER_BUTTON_DPAD_LEFT & 1) || ks[SDL_SCANCODE_LEFT]) ? -1 : ((cur >> SDL_CONTROLLER_BUTTON_DPAD_RIGHT & 1) || ks[SDL_SCANCODE_RIGHT]) ? 1 : 0;

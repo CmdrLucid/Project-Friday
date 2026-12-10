@@ -647,7 +647,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_r3dlight` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
 - `~/.landstalker_r3dobjects` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
 - `~/.landstalker_r3dtrees` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
-- `~/.landstalker_rashader` (tools/patch_rashader.py) - -
+- `~/.landstalker_rashader` (tools/patch_rashader.py) - chosen preset (relative path; "" = Off)
 - `~/.landstalker_remake` (remake/tools/build_asset.py, remake/tools/clay_preview.py, remake/tools/editor.py) - ---- object models (trees, bushes, rocks): `.r3m` files made by tools/remake_assets.py (kiln -> GLB -> r3m) in ~/.landstalker_remake/models; Options > Video > 3D Objects ----
 - `~/.landstalker_room3d` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
 - `~/.landstalker_roundfig` (tools/patch_gpulight.py) - v5 GL5f: Options > Graphics > Round Figures (id 59, ~/.landstalker_roundfig, env LANDSTALKER_ROUNDFIG=0|1 wins), default On; GPU light only

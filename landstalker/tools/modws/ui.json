@@ -1580,26 +1580,6 @@
   "ko": "먼저 노래를 고르세요 ([A]).",
   "ja": "まず きょくを えらんでね ([A])。"
  },
- "Listening ... ([X] stops it, the game is silent meanwhile)": {
-  "de": "Hörprobe ... ([X] beendet sie, das Spiel ist solange still)",
-  "fr": "Écoute ... ([X] l'arrête, le jeu se tait pendant ce temps)",
-  "es": "Escuchando ... ([X] la detiene, el juego calla mientras)",
-  "it": "Ascolto ... ([X] lo ferma, il gioco tace nel frattempo)",
-  "ru": "Прослушивание ... ([X] — стоп, игра пока молчит)",
-  "uk": "Прослуховування ... ([X] — стоп, гра поки мовчить)",
-  "ko": "듣는 중 ... ([X]로 멈춤, 그동안 게임 소리는 꺼짐)",
-  "ja": "きいています ... ([X]で とめる、そのあいだ ゲームは しずか)"
- },
- "Listening to the original ... ([X] stops it, then the game's music goes on)": {
-  "de": "Original-Hörprobe ... ([X] beendet sie, danach läuft die Spielmusik weiter)",
-  "fr": "Écoute de l'original ... ([X] l'arrête, puis la musique du jeu reprend)",
-  "es": "Escuchando el original ... ([X] lo detiene, luego sigue la música del juego)",
-  "it": "Ascolto dell'originale ... ([X] lo ferma, poi riprende la musica del gioco)",
-  "ru": "Оригинал ... ([X] — стоп, потом музыка игры продолжится)",
-  "uk": "Оригінал ... ([X] — стоп, потім музика гри продовжиться)",
-  "ko": "원곡 듣는 중 ... ([X]로 멈춤, 그 뒤 게임 음악이 이어짐)",
-  "ja": "オリジナルを きいています ... ([X]で とめる、そのあと ゲームの おんがくに もどる)"
- },
  "The original piece cannot be played here.": {
   "de": "Das Originalstück kann hier nicht gespielt werden.",
   "fr": "Le morceau original ne peut pas être joué ici.",
@@ -3306,5 +3286,55 @@
   "uk": "Оригінал (англійський зразок)",
   "ko": "원본 (영어 기준)",
   "ja": "オリジナル (えいごの もと)"
+ },
+ "Listening to the original ... ([X] stops it, then the game's music goes on)": {
+  "de": "Original-Hörprobe ... ([X] beendet sie, danach läuft die Spielmusik weiter)",
+  "fr": "Écoute de l'original ... ([X] l'arrête, puis la musique du jeu reprend)",
+  "es": "Escuchando el original ... ([X] lo detiene, luego sigue la música del juego)",
+  "it": "Ascolto dell'originale ... ([X] lo ferma, poi riprende la musica del gioco)",
+  "ru": "Оригинал ... ([X] — стоп, потом музыка игры продолжится)",
+  "uk": "Оригінал ... ([X] — стоп, потім музика гри продовжиться)",
+  "ko": "원곡 듣는 중 ... ([X]로 멈춤, 그 뒤 게임 음악이 이어짐)",
+  "ja": "オリジナルを きいています ... ([X]で とめる、そのあと ゲームの おんがくに もどる)"
+ },
+ "Listening ... ([X] stops it, the game is silent meanwhile)": {
+  "de": "Hörprobe ... ([X] beendet sie, das Spiel ist solange still)",
+  "fr": "Écoute ... ([X] l'arrête, le jeu se tait pendant ce temps)",
+  "es": "Escuchando ... ([X] la detiene, el juego calla mientras)",
+  "it": "Ascolto ... ([X] lo ferma, il gioco tace nel frattempo)",
+  "ru": "Прослушивание ... ([X] — стоп, игра пока молчит)",
+  "uk": "Прослуховування ... ([X] — стоп, гра поки мовчить)",
+  "ko": "듣는 중 ... ([X]로 멈춤, 그동안 게임 소리는 꺼짐)",
+  "ja": "きいています ... ([X]で とめる、そのあいだ ゲームは しずか)"
+ },
+ "On": {
+  "de": "An",
+  "fr": "Oui",
+  "es": "Sí",
+  "it": "Sì",
+  "ru": "Вкл",
+  "uk": "Увімк",
+  "ko": "켬",
+  "ja": "オン"
+ },
+ "Switches the RetroArch shader off and on again (the preset stays chosen)": {
+  "de": "Shader aus / an, das Preset bleibt gewählt",
+  "fr": "Shader éteint / allumé, le preset reste",
+  "es": "Shader apagado / encendido, el preset se queda",
+  "it": "Shader spento / acceso, il preset resta",
+  "ru": "Шейдер выкл / вкл, пресет остаётся",
+  "uk": "Шейдер вимк / увімк, пресет лишається",
+  "ko": "셰이더 끄기 / 켜기, 프리셋은 유지",
+  "ja": "シェーダー オフ / オン (プリセットは そのまま)"
+ },
+ "Choose a preset first (row Preset)": {
+  "de": "Zuerst ein Preset wählen (Zeile Preset)",
+  "fr": "Choisis d'abord un preset (ligne Preset)",
+  "es": "Elige primero un preset (fila Preset)",
+  "it": "Scegli prima un preset (riga Preset)",
+  "ru": "Сначала выберите пресет (строка Пресет)",
+  "uk": "Спершу виберіть пресет (рядок Пресет)",
+  "ko": "먼저 프리셋을 고르세요 (프리셋 줄)",
+  "ja": "さきに プリセットを えらぶ (プリセットの ぎょう)"
  }
 }

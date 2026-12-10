@@ -86,7 +86,8 @@ static const char *lk_ws_cap(const char *k) {   /* a footer cap: the roles 'A' (
 }
 static const char *lk_ws_trk(const char *en) {   /* lk_ws_tr + the caps: [A] / [B] / [X] in a text = the real buttons of these roles */
     static char out[2][400]; static int w; char *o = out[w ^= 1]; const char *t = lk_ws_tr(en); int n = 0;
-    while (*t && n < 390) { if (t[0] == '[' && (t[1] == 'A' || t[1] == 'B' || t[1] == 'X') && t[2] == ']') { const char k[2] = { t[1], 0 }; n += snprintf(o + n, 400 - (size_t)n, "%s", lk_ws_cap(k)); t += 3; } else o[n++] = *t++; }
+    while (*t && n < 390) { if (t[0] == '[' && (t[1] == 'A' || t[1] == 'B' || t[1] == 'X') && t[2] == ']') { const char k[2] = { t[1], 0 }; n += snprintf(o + n, 400 - (size_t)n, "%s", lk_ws_cap(k)); t += 3; }
+        else if (!strncmp(t, "[R2]", 4)) { n += snprintf(o + n, 400 - (size_t)n, "%s", lk_ws_cap("R2")); t += 4; } else o[n++] = *t++; }   /* [R2] = listen on the music / sound pages (2026-12-10) */
     o[n < 400 ? n : 399] = 0; return o;
 }
 static const char *lk_ws_orig_find(const lk_ws_row_t *r);
@@ -907,10 +908,10 @@ static void lk_ws_page_music(void) {
             ws_hit(x0 + 2, yy, x0 + w - 2, yy + 13, WSH_DD, k, NULL); }
         if (lk_ws_ddtop > 0) ws_text(x0 + w - 10, ddy + 3, "^", WS_DIMG, 0);
         if (lk_ws_ddtop + vis < n) ws_text(x0 + w - 10, ddy + h - 15, "v", WS_DIMG, 0);
-        static const char *const dkeys[] = { "X", "Take", "A", "Listen", "B", "Close", NULL };
+        static const char *const dkeys[] = { "A", "Take", "X", "Listen", "B", "Close", NULL };
         lk_ws_footer(dkeys, lk_musmod_previewing() ? "Listening ..." : NULL); return;
     }
-    static const char *const keys[] = { "X", "Song", "A", "Listen", "Y", "Original", "<>", "Volume", "B", "Back", NULL };
+    static const char *const keys[] = { "A", "Song", "X", "Listen", "Y", "Original", "<>", "Volume", "B", "Back", NULL };
     lk_ws_footer(keys, lk_musmod_previewing() ? "Listening ..." : "Active at once");
 }
 
@@ -1050,10 +1051,10 @@ static void lk_ws_page_sfx(void) {
             ws_hit(x0 + 2, yy, x0 + w - 2, yy + 13, WSH_DD, k, NULL); }
         if (lk_ws_ddtop > 0) ws_text(x0 + w - 10, ddy + 3, "^", WS_DIMG, 0);
         if (lk_ws_ddtop + vis < n) ws_text(x0 + w - 10, ddy + h - 15, "v", WS_DIMG, 0);
-        static const char *const dkeys[] = { "X", "Take", "A", "Listen", "B", "Close", NULL };
+        static const char *const dkeys[] = { "A", "Take", "X", "Listen", "B", "Close", NULL };
         lk_ws_footer(dkeys, lk_musmod_previewing() ? "Listening ..." : NULL); return;
     }
-    static const char *const keys[] = { "X", "Sound", "A", "Listen", "Y", "Original", "<>", "Volume", "B", "Back", NULL };
+    static const char *const keys[] = { "A", "Sound", "X", "Listen", "Y", "Original", "<>", "Volume", "B", "Back", NULL };
     lk_ws_footer(keys, lk_musmod_previewing() ? "Listening ..." : "Active at once");
 }
 #undef LK_WS_FIT
@@ -1153,7 +1154,7 @@ static const char *lk_ws_kcap(const char *k) {   /* GitHub #35: the keyboard key
     if (!strcmp(k, "L1")) return "PgUp";
     if (!strcmp(k, "R1")) return "PgDn";
     if (lk_ws_tab == 5) return !strcmp(k, "A") ? "Enter" : !strcmp(k, "X") ? "Del" : !strcmp(k, "Y") ? "T" : k;   /* rooms (roomed.c lk_re_input) */
-    if (lk_ws_tab == 0 || lk_ws_tab == 4 || dd) return !strcmp(k, "A") ? "Space" : !strcmp(k, "X") ? "Enter" : !strcmp(k, "Y") ? "Del" : k;   /* music / sound effects (+ their drop-down) */
+    if (lk_ws_tab == 0 || lk_ws_tab == 4 || dd) return !strcmp(k, "A") ? "Enter" : !strcmp(k, "X") ? "Space" : !strcmp(k, "Y") ? "Del" : k;   /* music / sound effects (+ their drop-down): confirm = list / take, second = listen, third = original (user 2026-12-10, face buttons only) */
     return !strcmp(k, "A") ? "Enter" : !strcmp(k, "X") ? "F2" : !strcmp(k, "Y") ? "Del" : k;   /* texts / names / mods */
 }
 static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of the page's loop: 1 = draw again, -1 = close */
@@ -1166,6 +1167,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
 #define WSB_B (ve & 2u)
 #define WSB_X (ve & 4u)
 #define WSB_Y (ve & 8u)
+#define WSB_R2 (ve & 16u)
 #define WSB_START (ed & (1u << SDL_CONTROLLER_BUTTON_START))
 #define WSB_BACK (ed & (1u << SDL_CONTROLLER_BUTTON_BACK))
 #define WSB_RIGHTSTICK (ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSTICK))
@@ -1177,10 +1179,10 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     if (lk_ws_searching) { if (WSB(B)) { lk_ws_search[0] = 0; lk_ws_search_on(0); return 1; } if (WSB(A)) { lk_ws_search_on(0); return 1; } return 0; }   /* searching: A = done, B = search off */
     if (lk_ws_editing) { if (WSB(B)) { lk_ws_edit_end(0); return 1; } if (WSB(A)) { lk_ws_edit_end(1); return 1; } return 0; }
     if (lk_re_typing()) { if (WSB(B)) { lk_re_typedone(0); return 1; } if (WSB(A)) { lk_re_typedone(1); return 1; } return 0; }   /* renaming a room: A = done, B = cancel */   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
-    if ((lk_ws_tab == 0 || lk_ws_tab == 4) && lk_ws_dd) {   /* the song / sound drop-down: X take, B close, A listen (user 2026-12-08: the second action opens / takes, confirm listens; keyboard Enter / Space as before), up / down (held: repeats) */
-        if (WSB(X) || kdown == SDL_SCANCODE_RETURN) { if (lk_ws_tab == 4) lk_ws_sfx_dd_take(); else lk_ws_dd_take(); return 1; }
+    if ((lk_ws_tab == 0 || lk_ws_tab == 4) && lk_ws_dd) {   /* the song / sound drop-down: confirm takes, B closes, R2 listens (user 2026-12-10; keyboard Enter / Space as before), up / down (held: repeats) */
+        if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { if (lk_ws_tab == 4) lk_ws_sfx_dd_take(); else lk_ws_dd_take(); return 1; }   /* (user 2026-12-10: confirm takes, the second action listens) */
         if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE) { lk_ws_dd = 0; return 1; }
-        if (WSB(A) || kdown == SDL_SCANCODE_SPACE) { if (lk_ws_tab == 4) lk_ws_sfx_dd_listen(); else lk_ws_dd_listen(); return 1; }
+        if (WSB(X) || kdown == SDL_SCANCODE_SPACE) { if (lk_ws_tab == 4) lk_ws_sfx_dd_listen(); else lk_ws_dd_listen(); return 1; }
         static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);
         const int dir = ((cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP]) ? -1 : ((cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN]) ? 1 : 0;
         if (!dir) held = 0;
@@ -1205,9 +1207,9 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
         if (WSB(DPAD_DOWN) || kdown == SDL_SCANCODE_DOWN) { if (lk_ws_mfocus == 0 && lk_ws_swsel < 1) lk_ws_swsel++; else if (lk_ws_mfocus == 0) { if (lk_ws_nimp > 0) { lk_ws_mfocus = 1; lk_ws_isel = 0; } } else if (lk_ws_isel + 1 < lk_ws_nimp) lk_ws_isel++; return 1; }
     }
     if (lk_ws_tab == 4) {   /* Sound effects page: X sound, A listen (user 2026-12-08), Y original, left / right volume, SELECT / F4 folder, up / down (held: repeats) */
-        if (WSB(X) || kdown == SDL_SCANCODE_RETURN) { lk_ws_sfx_dd_open(); return 1; }   /* (user 2026-12-08: second action = Sound, confirm = Listen; on the Deck X / B) */
+        if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { lk_ws_sfx_dd_open(); return 1; }   /* (user 2026-12-10: confirm = into the sound list, second action = listen, third = original; face buttons only) */
         if (WSB(Y) || kdown == SDL_SCANCODE_DELETE) { lk_ws_sfx_change(0, 0, 1); return 1; }
-        if (WSB(A) || kdown == SDL_SCANCODE_SPACE) { lk_ws_sfx_listen(); return 1; }
+        if (WSB(X) || kdown == SDL_SCANCODE_SPACE) { lk_ws_sfx_listen(); return 1; }
         if (WSB(BACK) || kdown == SDL_SCANCODE_F4) { lk_ws_open_musicdir(); return 1; }
         { static float lastlev = -2; const float lv = lk_sfxmod_level(lk_ws_sfx[lk_ws_esel].num); if (lv != lastlev) { lastlev = lv; rd = 1; } }   /* the file was decoded: shown at once */
         static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);
@@ -1220,9 +1222,9 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     }
     if (lk_ws_tab == 0) {   /* Music page */
         { static float lastlev = -1; const float lv = lk_musmod_level(lk_ws_pieces[lk_ws_msel].num); if (lv != lastlev) { lastlev = lv; rd = 1; } }   /* the loudness measurement finished: shown at once (it said 'being measured' until a key) */
-        if (WSB(X) || kdown == SDL_SCANCODE_RETURN) { lk_ws_dd_open(); return 1; }   /* (user 2026-12-08: second action = Song, confirm = Listen; on the Deck X / B) */
+        if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { lk_ws_dd_open(); return 1; }   /* (user 2026-12-10: confirm = into the song list, second action = listen to what is set, third = original; face buttons only) */
         if (WSB(Y) || kdown == SDL_SCANCODE_DELETE) { lk_ws_music_change(0, 0, 1); return 1; }
-        if (WSB(A) || kdown == SDL_SCANCODE_SPACE) { lk_ws_music_preview(); return 1; }
+        if (WSB(X) || kdown == SDL_SCANCODE_SPACE) { lk_ws_music_preview(); return 1; }
         if (WSB(BACK) || kdown == SDL_SCANCODE_F4) { lk_ws_open_musicdir(); return 1; }   /* the music folder in the file manager (GitHub #30) */
         static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);
         int U = (cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP], D = (cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN];
@@ -1250,6 +1252,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
 #undef WSB_B
 #undef WSB_X
 #undef WSB_Y
+#undef WSB_R2
 #undef WSB_START
 #undef WSB_BACK
 #undef WSB_RIGHTSTICK
@@ -1266,15 +1269,15 @@ static int lk_ws_key_action(const char *k) {   /* a clicked key cap of the foote
     if (!strcmp(k, "Shift+Enter")) { if (lk_ws_editing) lk_ws_insert("\n"); return 1; }
     if (!strcmp(k, "Ctrl+Z")) { if (lk_ws_editing) { snprintf(lk_ws_ebuf, sizeof lk_ws_ebuf, "%s", lk_ws_eorig); lk_ws_ecur = (int)strlen(lk_ws_ebuf); } return 1; }
     if (lk_ws_editing || lk_ws_searching) return 0;
-    if (lk_ws_tab == 0 && lk_ws_dd) { if (!strcmp(k, "X")) lk_ws_dd_take(); else if (!strcmp(k, "B")) lk_ws_dd = 0; else if (!strcmp(k, "A")) lk_ws_dd_listen(); else return 0; return 1; }
+    if (lk_ws_tab == 0 && lk_ws_dd) { if (!strcmp(k, "A")) lk_ws_dd_take(); else if (!strcmp(k, "B")) lk_ws_dd = 0; else if (!strcmp(k, "X")) lk_ws_dd_listen(); else return 0; return 1; }
     if (lk_ws_tab == 3 && lk_ws_ask && !strcmp(k, "B")) { lk_ws_import_answer(-1); return 1; }
     if (!strcmp(k, "B")) return -1;
     if (lk_ws_tab == 3) {
         if (lk_ws_ask) { if (!strcmp(k, "A")) lk_ws_import_answer(1); else if (!strcmp(k, "X")) lk_ws_import_answer(0); else if (!strcmp(k, "B")) lk_ws_import_answer(-1); else return 0; return 1; }
         if (!strcmp(k, "A")) { if (lk_ws_mfocus == 0) lk_ws_switch(lk_ws_swsel); else lk_ws_import_sel(); } else if (!strcmp(k, "X")) lk_ws_export_start(0); else return 0; return 1; }
-    if (lk_ws_tab == 4 && lk_ws_dd) { if (!strcmp(k, "X")) lk_ws_sfx_dd_take(); else if (!strcmp(k, "B")) lk_ws_dd = 0; else if (!strcmp(k, "A")) lk_ws_sfx_dd_listen(); else return 0; return 1; }
-    if (lk_ws_tab == 4) { if (!strcmp(k, "X")) lk_ws_sfx_dd_open(); else if (!strcmp(k, "Y")) lk_ws_sfx_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_sfx_change(0, 10, 0); else if (!strcmp(k, "A")) lk_ws_sfx_listen(); else if (!strcmp(k, "SELECT")) lk_ws_open_musicdir(); else return 0; return 1; }
-    if (lk_ws_tab == 0) { if (!strcmp(k, "X")) lk_ws_dd_open(); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else if (!strcmp(k, "A")) lk_ws_music_preview(); else if (!strcmp(k, "SELECT")) lk_ws_open_musicdir(); else return 0; return 1; }
+    if (lk_ws_tab == 4 && lk_ws_dd) { if (!strcmp(k, "A")) lk_ws_sfx_dd_take(); else if (!strcmp(k, "B")) lk_ws_dd = 0; else if (!strcmp(k, "X")) lk_ws_sfx_dd_listen(); else return 0; return 1; }
+    if (lk_ws_tab == 4) { if (!strcmp(k, "A")) lk_ws_sfx_dd_open(); else if (!strcmp(k, "Y")) lk_ws_sfx_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_sfx_change(0, 10, 0); else if (!strcmp(k, "X")) lk_ws_sfx_listen(); else if (!strcmp(k, "SELECT")) lk_ws_open_musicdir(); else return 0; return 1; }
+    if (lk_ws_tab == 0) { if (!strcmp(k, "A")) lk_ws_dd_open(); else if (!strcmp(k, "Y")) lk_ws_music_change(0, 0, 1); else if (!strcmp(k, "<>")) lk_ws_music_change(0, 10, 0); else if (!strcmp(k, "X")) lk_ws_music_preview(); else if (!strcmp(k, "SELECT")) lk_ws_open_musicdir(); else return 0; return 1; }
     if (!LK_WS_LIST()) return 0;
     if (!strcmp(k, "A")) { lk_ws_edit_begin(); return 1; }
     if (!strcmp(k, "Y")) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod && !lk_ws_import_busy()) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }

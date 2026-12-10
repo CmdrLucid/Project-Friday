@@ -40,13 +40,13 @@ static lk_rs_err (*lk_rs_chain_free)(void **); static int32_t (*lk_rs_err_write)
 static int32_t (*lk_rs_err_free_str)(char **); static size_t (*lk_rs_abi)(void);
 static void *lk_rs_lib; static int lk_rs_libst;   /* 0 not tried, 1 loaded, -1 missing */
 static char lk_rs_dir[1000]; static char **lk_rs_list; static int lk_rs_n; static Uint32 lk_rs_scan_t; static int lk_rs_scanned;
-static char lk_rs_cur[1000]; static int lk_rs_curok = -1;   /* chosen preset (relative path; "" = Off) */
+static char lk_rs_cur[1000], lk_rs_last[1000]; static int lk_rs_curok = -1;   /* lk_rs_last: the preset to switch on again (2026-12-10: On / Off row; line 2 of ~/.landstalker_rashader) */   /* chosen preset (relative path; "" = Off) */
 static char lk_rs_live[1000]; static int lk_rs_bad;   /* the preset whose chain exists / failed */
 typedef struct { char name[64], desc[160]; float init, min, max, step, val; } lk_rs_param_t;   /* v2: the live preset's parameters (libra_preset_param_t copied) */
 static lk_rs_param_t lk_rs_p[600]; static int lk_rs_np; static Uint32 lk_rs_hold;   /* hold: a preset chosen in the bar is built only when the choice rests 350 ms */
 typedef struct { const char *name, *description; float initial, minimum, maximum, step; } lk_rs_lparam;
 typedef struct { const lk_rs_lparam *parameters; uint64_t length; } lk_rs_lplist;
-static lk_rs_err (*lk_rs_get_params)(void *const *, lk_rs_lplist *); static lk_rs_err (*lk_rs_free_params)(lk_rs_lplist); static lk_rs_err (*lk_rs_set_param)(void **, const char *, float);
+static lk_rs_err (*lk_rs_get_params)(void *const *, lk_rs_lplist *); static lk_rs_err (*lk_rs_free_params)(lk_rs_lplist); static lk_rs_err (*lk_rs_set_param)(void **, const char *, float); static lk_rs_err (*lk_rs_get_param)(void **, const char *, float *); static lk_rs_err (*lk_rs_preset_getp)(void **, const char *, float *);
 typedef struct { char *preset, *name; float v; } lk_rs_saved_t; static lk_rs_saved_t *lk_rs_sv; static int lk_rs_nsv, lk_rs_svload; static char lk_rs_svpath[1100];
 static unsigned lk_rs_tin, lk_rs_tout, lk_rs_fbo; static int lk_rs_iw, lk_rs_ow, lk_rs_oh; static size_t lk_rs_frame;
 const char *lk_ws_mods_path(void);
@@ -69,7 +69,7 @@ static int lk_rs_load(void) {
   LK_RS_FN(lk_rs_chain_frame, "libra_gl_filter_chain_frame") LK_RS_FN(lk_rs_chain_free, "libra_gl_filter_chain_free") LK_RS_FN(lk_rs_err_write, "libra_error_write")
   LK_RS_FN(lk_rs_err_free, "libra_error_free") LK_RS_FN(lk_rs_err_free_str, "libra_error_free_string") LK_RS_FN(lk_rs_abi, "libra_instance_abi_version")
 #undef LK_RS_FN
-  *(void **)&lk_rs_get_params = SDL_LoadFunction(lk_rs_lib, "libra_preset_get_runtime_params"); *(void **)&lk_rs_free_params = SDL_LoadFunction(lk_rs_lib, "libra_preset_free_runtime_params"); *(void **)&lk_rs_set_param = SDL_LoadFunction(lk_rs_lib, "libra_gl_filter_chain_set_param");   /* v2 (no parameters without them) */
+  *(void **)&lk_rs_get_params = SDL_LoadFunction(lk_rs_lib, "libra_preset_get_runtime_params"); *(void **)&lk_rs_free_params = SDL_LoadFunction(lk_rs_lib, "libra_preset_free_runtime_params"); *(void **)&lk_rs_set_param = SDL_LoadFunction(lk_rs_lib, "libra_gl_filter_chain_set_param"); *(void **)&lk_rs_get_param = SDL_LoadFunction(lk_rs_lib, "libra_gl_filter_chain_get_param"); *(void **)&lk_rs_preset_getp = SDL_LoadFunction(lk_rs_lib, "libra_preset_get_param");   /* v2 (no parameters without them) */
   if (lk_rs_abi() != 2) { printf("rashader: librashader ABI %u, expected 2 (RetroArch shaders off)\n", (unsigned)lk_rs_abi()); return 0; }
   lk_rs_libst = 1; return 1; }
 static void lk_rs_params_load(void) {   /* <shaders>/Project-Friday-params.txt: preset TAB parameter TAB value (only values that differ from the preset's own) */
@@ -85,13 +85,23 @@ static void lk_rs_params_save(void) { FILE *f; int i; if (!lk_rs_svdirty || !lk_
 static void *lk_rs_chain;
 static void lk_rs_param_set(int i, float v) {   /* the bar changed parameter i of the live preset: into the chain at once, remembered for the preset */
   int k; if (i < 0 || i >= lk_rs_np) return; lk_rs_p[i].val = v;
-  if (lk_rs_chain && lk_rs_set_param) lk_rs_set_param(&lk_rs_chain, lk_rs_p[i].name, v);
+  if (lk_rs_chain && lk_rs_set_param) { extern void lk_rs_report_ext(lk_rs_err e, const char *what); lk_rs_report_ext(lk_rs_set_param(&lk_rs_chain, lk_rs_p[i].name, v), lk_rs_p[i].name); }   /* (errors were ignored: 'UnknownShaderParameter', 2026-12-10) */
   k = lk_rs_saved_find(lk_rs_live, lk_rs_p[i].name);
   if (v == lk_rs_p[i].init) { if (k >= 0) lk_rs_sv[k].preset[0] = 0; }
   else if (k >= 0) lk_rs_sv[k].v = v;
   else { lk_rs_saved_t *n = (lk_rs_saved_t *)realloc(lk_rs_sv, sizeof *n * (size_t)(lk_rs_nsv + 1)); if (n) { lk_rs_sv = n; lk_rs_sv[lk_rs_nsv].preset = SDL_strdup(lk_rs_live); lk_rs_sv[lk_rs_nsv].name = SDL_strdup(lk_rs_p[i].name); lk_rs_sv[lk_rs_nsv].v = v; lk_rs_nsv++; } }
   lk_rs_svdirty = 1; }
+void lk_rs_report_ext(lk_rs_err e, const char *what);
+static int lk_rs_lists(const char *path, const char *name, int depth) {   /* 1 = the preset file (or one it #references) sets 'name = ...' */
+  FILE *f = fopen(path, "r"); char l[2048]; size_t n = strlen(name); int hit = 0; if (!f) return 0;
+  while (!hit && fgets(l, sizeof l, f)) { char *t = l; while (*t == ' ' || *t == '\t') t++;
+    if (!strncmp(t, name, n) && (t[n] == ' ' || t[n] == '\t' || t[n] == '=')) { char *e = t + n; while (*e == ' ' || *e == '\t') e++; if (*e == '=') hit = 1; }
+    else if (!strncmp(t, "#reference", 10) && depth < 6) { char *a = strchr(t, '"'), *b = a ? strchr(a + 1, '"') : NULL, rp[2100];
+      if (a && b) { *b = 0; if (a[1] == '/' || (a[1] && a[2] == ':')) snprintf(rp, sizeof rp, "%s", a + 1); else { const char *sl = strrchr(path, '/'); int dl = sl ? (int)(sl - path) : 0; snprintf(rp, sizeof rp, "%.*s/%s", dl, path, a + 1); }
+        hit = lk_rs_lists(rp, name, depth + 1); } } }
+  fclose(f); return hit; }
 static void lk_rs_report(lk_rs_err e, const char *what) { char *m = NULL; if (!e) return; if (lk_rs_err_write(e, &m) == 0 && m) { printf("rashader: %s: %s\n", what, m); lk_rs_err_free_str(&m); } else printf("rashader: %s failed\n", what); lk_rs_err_free(&e); }
+void lk_rs_report_ext(lk_rs_err e, const char *what) { lk_rs_report(e, what); }
 static int lk_rs_cmp(const void *a, const void *b) {   /* folder first, then the file name: a folder's presets stay together (sub-folders sorted between them split a folder in the bar's list) */
   const char *x = *(char *const *)a, *y = *(char *const *)b, *sx = strrchr(x, '/'), *sy = strrchr(y, '/'); size_t lx = sx ? (size_t)(sx - x) : 0, ly = sy ? (size_t)(sy - y) : 0; int c;
   { char fx[1000], fy[1000]; memcpy(fx, x, lx < 999 ? lx : 999); fx[lx < 999 ? lx : 999] = 0; memcpy(fy, y, ly < 999 ? ly : 999); fy[ly < 999 ? ly : 999] = 0; c = SDL_strcasecmp(fx, fy); }
@@ -124,10 +134,12 @@ static void lk_rs_cfg(void) {
   if (lk_rs_curok >= 0) return;
   { const char *h = getenv("HOME"), *e = getenv("LANDSTALKER_RASHADER"); char pth[600]; FILE *f; lk_rs_cur[0] = 0;
     snprintf(pth, sizeof pth, "%s/.landstalker_rashader", h ? h : "."); f = fopen(pth, "r");
-    if (f) { if (fgets(lk_rs_cur, sizeof lk_rs_cur, f)) lk_rs_cur[strcspn(lk_rs_cur, "\r\n")] = 0; fclose(f); }
+    if (f) { if (fgets(lk_rs_cur, sizeof lk_rs_cur, f)) lk_rs_cur[strcspn(lk_rs_cur, "\r\n")] = 0; if (fgets(lk_rs_last, sizeof lk_rs_last, f)) lk_rs_last[strcspn(lk_rs_last, "\r\n")] = 0; fclose(f); }
+    if (lk_rs_cur[0]) snprintf(lk_rs_last, sizeof lk_rs_last, "%s", lk_rs_cur);
     if (e) snprintf(lk_rs_cur, sizeof lk_rs_cur, "%s", strcmp(e, "0") ? e : "");   /* LANDSTALKER_RASHADER=preset (relative to the shaders folder or absolute) | 0 = off */
     lk_rs_curok = 1; } }
-static void lk_rs_save(void) { const char *h = getenv("HOME"); char pth[600]; FILE *f; snprintf(pth, sizeof pth, "%s/.landstalker_rashader", h ? h : "."); f = fopen(pth, "w"); if (f) { fprintf(f, "%s\n", lk_rs_cur); fclose(f); } }
+static void lk_rs_save(void) { const char *h = getenv("HOME"); char pth[600]; FILE *f; if (lk_rs_cur[0]) snprintf(lk_rs_last, sizeof lk_rs_last, "%s", lk_rs_cur); snprintf(pth, sizeof pth, "%s/.landstalker_rashader", h ? h : "."); f = fopen(pth, "w"); if (f) { fprintf(f, "%s\n%s\n", lk_rs_cur, lk_rs_last); fclose(f); } }   /* line 1 = in use ("" = off), line 2 = the last preset (On / Off row) */
+static void lk_rs_toggle(void) { lk_rs_cfg(); if (lk_rs_cur[0]) lk_rs_cur[0] = 0; else if (lk_rs_last[0]) snprintf(lk_rs_cur, sizeof lk_rs_cur, "%s", lk_rs_last); else return; lk_rs_save(); }   /* the bar's On / Off row (user 2026-12-10: 'eine einfache Moeglichkeit, die CRT-Shader wieder auszuschalten') */
 static int lk_rs_active(void) { return lk_rs_chain && !lk_rs_bad && lk_rs_cur[0] && !strcmp(lk_rs_live, lk_rs_cur); }
 int lk_rs_count(void) { lk_rs_scan(); return 1 + (lk_rs_load() ? lk_rs_n : 0); }
 int lk_rs_get(void) { int i; lk_rs_cfg(); lk_rs_scan(); if (!lk_rs_cur[0]) return 0; for (i = 0; i < lk_rs_n; i++) if (!strcmp(lk_rs_list[i], lk_rs_cur)) return i + 1; return 0; }
@@ -196,11 +208,19 @@ static int lk_rs_draw(const uint8_t *fb, int sw, const lk_rect *r, int oh) {   /
         if (!lk_rs_get_params(&pr, &pl)) { uint64_t j; for (j = 0; j < pl.length && lk_rs_np < 600; j++) { lk_rs_param_t *q = &lk_rs_p[lk_rs_np++]; int k;
             snprintf(q->name, sizeof q->name, "%s", pl.parameters[j].name ? pl.parameters[j].name : ""); snprintf(q->desc, sizeof q->desc, "%s", pl.parameters[j].description ? pl.parameters[j].description : "");
             { char *d = q->desc; while (*d == ' ') d++; if (d != q->desc) memmove(q->desc, d, strlen(d) + 1); }
-            q->init = q->val = pl.parameters[j].initial; q->min = pl.parameters[j].minimum; q->max = pl.parameters[j].maximum; q->step = pl.parameters[j].step;
+            q->init = q->val = pl.parameters[j].initial; { float pv; if (lk_rs_preset_getp && lk_rs_lists(full, q->name, 0) && !lk_rs_preset_getp(&pr, q->name, &pv)) q->init = q->val = pv; }   /* the preset's own value when it (or a #reference of it) lists one: get_param answers 0 for the others */ q->min = pl.parameters[j].minimum; q->max = pl.parameters[j].maximum; q->step = pl.parameters[j].step;
             if ((k = lk_rs_saved_find(lk_rs_cur, q->name)) >= 0 && lk_rs_sv[k].preset[0]) q->val = lk_rs_sv[k].v < q->min ? q->min : lk_rs_sv[k].v > q->max ? q->max : lk_rs_sv[k].v; }
           lk_rs_free_params(pl); } }
+      if (lk_rs_np > 0) {   /* 2026-12-10: librashader's chain knows only the parameters its preset LISTS (set_param answered 'UnknownShaderParameter' for all others: the bar's
+                               parameters changed nothing, preset_set_param does not add any): a hidden wrapper preset '#reference <preset>' that lists every parameter with its value */
+        char wp[1200], rf[2100]; FILE *wf; size_t z; int j; snprintf(wp, sizeof wp, "%s/.Project-Friday-live.slangp", lk_rs_dir); snprintf(rf, sizeof rf, "%s", full); for (z = 0; rf[z]; z++) if (rf[z] == '\\') rf[z] = '/';
+        if ((wf = fopen(wp, "w"))) { void *pw = NULL; lk_rs_err we;
+          fprintf(wf, "#reference \"%s\"\nparameters = \"", rf); for (j = 0; j < lk_rs_np; j++) fprintf(wf, "%s%s", j ? ";" : "", lk_rs_p[j].name); fprintf(wf, "\"\n");
+          for (j = 0; j < lk_rs_np; j++) fprintf(wf, "%s = \"%.6g\"\n", lk_rs_p[j].name, lk_rs_p[j].val);
+          fclose(wf);
+          if ((we = lk_rs_preset_create(wp, &pw))) lk_rs_report(we, wp); else { if (pr) lk_rs_preset_free(&pr); pr = pw; } } }
       if ((e = lk_rs_chain_create(&pr, lk_rs_gl, &o, &lk_rs_chain))) { lk_rs_report(e, full); lk_rs_bad = 1; lk_rs_chain = NULL; } if (pr) lk_rs_preset_free(&pr); }
-    if (!lk_rs_bad) { int j; if (lk_rs_set_param) for (j = 0; j < lk_rs_np; j++) if (lk_rs_p[j].val != lk_rs_p[j].init) lk_rs_set_param(&lk_rs_chain, lk_rs_p[j].name, lk_rs_p[j].val);
+    if (!lk_rs_bad) { int j; for (j = 0; j < lk_rs_np && lk_rs_get_param; j++) if (lk_rs_p[j].val != lk_rs_p[j].init) { float g = -999; lk_rs_report(lk_rs_get_param(&lk_rs_chain, lk_rs_p[j].name, &g), "get_param"); printf("rashader: parameter %s = %g\n", lk_rs_p[j].name, g); }   /* the saved values (set through the preset above) */
       printf("rashader: %s ready (%u ms, %d parameters)\n", lk_rs_cur, (unsigned)(SDL_GetTicks() - t0), lk_rs_np); }
     else lk_rs_np = 0;
     lk_rs_frame = 0; }
