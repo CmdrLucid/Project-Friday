@@ -90,10 +90,14 @@ static const char *lk_ws_trk(const char *en) {   /* lk_ws_tr + the caps: [A] / [
 }
 static const char *lk_ws_orig_find(const lk_ws_row_t *r);
 static const char *lk_ws_orig(const lk_ws_row_t *r) { if (!r->orig) ((lk_ws_row_t *)r)->orig = lk_ws_orig_find(r); return r->orig; }   /* cached: the search asks it for every row at every typed letter (was a scan of all lines each time) */
+static int lk_ws_sub(const char *b) { return !strcmp(b, "ending_jp") || !strcmp(b, "items_jp") || !strcmp(b, "items_jp_names"); }   /* (2026-12-10) sub-blocks: Ending = Original, Items = Japanese (tools/modlayer.py NESTED) */
+static int lk_ws_strlike(const char *b) { return !strcmp(b, "strings") || !strcmp(b, "ending_jp") || !strcmp(b, "items_jp"); }   /* dialogue lines (codes, text box preview, line code) */
 static const char *lk_ws_orig_find(const lk_ws_row_t *r) {   /* the English original of a row ("" unknown) */
     char t = !strcmp(r->blk, "friday") ? 'F' : !strcmp(r->blk, "map_areas") ? 'M' : !strcmp(r->blk, "charnames") ? 'C' : !strcmp(r->blk, "ui_text") ? 0 : 'E';
+    char sk[96]; const char *k = r->key;
     if (!t) return r->key;
-    for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == t && !strcmp(lk_ws_kv[i].a, r->key)) return lk_ws_kv[i].b;
+    if (lk_ws_sub(r->blk)) { snprintf(sk, sizeof sk, "%s/%s", r->blk, r->key); k = sk; }   /* the sub-blocks' originals: key 'block/id' (tools/modwsdata.py) */
+    for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == t && !strcmp(lk_ws_kv[i].a, k)) return lk_ws_kv[i].b;
     return "";
 }
 
@@ -126,8 +130,8 @@ static void lk_ws_build_vis(void) {   /* the rows of the Texts page for this lan
     if (lk_ws_lang < 0 || lk_ws_lang >= lk_ws_nlang) return;
     const lk_ws_lang_t *g = &lk_ws_langs[lk_ws_lang];
     lk_ws_vis = (int *)malloc(sizeof(int) * (size_t)(g->r1 - g->r0 + 1)); if (!lk_ws_vis) return;
-    static const char *const order_t[] = { "strings", "item_dialog", "map_areas", "ui_text", "friday" }, *const order_n[] = { "charnames", "names" };   /* Texts: dialogue first (mock-ups); Names: the main characters, then the name table */
-    const char *const *order = lk_ws_tab == 2 ? order_n : order_t; const int nord = lk_ws_tab == 2 ? 2 : 5;
+    static const char *const order_t[] = { "strings", "ending_jp", "items_jp", "item_dialog", "map_areas", "ui_text", "friday" }, *const order_n[] = { "charnames", "names", "items_jp_names" };   /* Texts: dialogue first (mock-ups); Names: the main characters, then the name table */
+    const char *const *order = lk_ws_tab == 2 ? order_n : order_t; const int nord = lk_ws_tab == 2 ? 3 : 7;
     for (int b = 0; b < nord; b++)
         for (int i = g->r0; i < g->r1; i++) { const lk_ws_row_t *r = &lk_ws_rows[i];
             if (strcmp(r->blk, order[b])) continue;
@@ -165,8 +169,8 @@ static int lk_ws_save_lang(int li) {   /* writes <mods>/lang/<code>.json from ev
     { FILE *o = fopen(path, "rb"), *b = o ? fopen(bak, "rb") : NULL; if (b) fclose(b); else if (o) { FILE *w = fopen(bak, "wb"); char buf[8192]; size_t n; if (w) { while ((n = fread(buf, 1, sizeof buf, o)) > 0) fwrite(buf, 1, n, w); fclose(w); } } if (o) fclose(o); }   /* the file as it was before the workshop first wrote it: kept once */
     if (!(f = fopen(tmp, "wb"))) return 0;
     fprintf(f, "{\n \"meta\": {\"code\": "); lk_ws_jstr(f, g->code); fprintf(f, ", \"format\": 1, \"by\": \"Mod Workshop (game)\"}");
-    static const char *const blocks[] = { "strings", "names", "item_dialog", "map_areas", "ui_text", "friday", "charnames" };
-    for (int b = 0; b < 7; b++) {
+    static const char *const blocks[] = { "strings", "names", "item_dialog", "map_areas", "ui_text", "friday", "charnames", "ending_jp", "items_jp", "items_jp_names" };
+    for (int b = 0; b < 10; b++) {
         int first = 1;
         for (int i = g->r0; i < g->r1; i++) { const lk_ws_row_t *r = &lk_ws_rows[i]; if (!*r->mod || strcmp(r->blk, blocks[b])) continue;
             fprintf(f, first ? ",\n " : ",\n  "); if (first) { lk_ws_jstr(f, blocks[b]); fprintf(f, ": {\n  "); first = 0; }
@@ -213,7 +217,7 @@ static int lk_ws_replace_all(char *buf, int cap, const char *a, const char *b) {
     tmp[o] = 0; if (o >= cap) cut = 1; snprintf(buf, (size_t)cap, "%s", tmp);
     return !cut;   /* (a long pasted text with many line breaks: each became 13 bytes of {SoftNewLine} and the end was cut off silently; review 3, 2026-12-02) */
 }
-static const char *lk_ws_nl_code(const lk_ws_row_t *r) { return !strcmp(r->blk, "friday") || (!strcmp(r->blk, "strings") && !strcmp(lk_ws_langs[r->lang].code, "ja")) ? "|" : !strcmp(r->blk, "strings") ? "{SoftNewLine}" : NULL; }   /* Japanese: '|' line, '#' page (tools/jplang.py) */   /* what a typed line break becomes in the file */
+static const char *lk_ws_nl_code(const lk_ws_row_t *r) { return !strcmp(r->blk, "friday") || (lk_ws_strlike(r->blk) && !strcmp(lk_ws_langs[r->lang].code, "ja")) ? "|" : lk_ws_strlike(r->blk) ? "{SoftNewLine}" : NULL; }   /* Japanese: '|' line, '#' page (tools/jplang.py) */   /* what a typed line break becomes in the file */
 static int lk_ws_jobkind, lk_ws_applying;
 static int lk_ws_import_busy(void) {   /* an import runs: it rewrites <mods>/lang/<code>.json and reloads every row when done; an edit now could land in another row or overwrite the import (review 2026-12-02) */
     if (!(lk_ws_applying && lk_ws_jobkind == 4)) return 0;
@@ -242,7 +246,7 @@ static int lk_ws_edit_end(int keep) {   /* 0 = stays open (a check failed, the m
             for (int q = 0; q < 2; q++) { int ce = 0, cm = 0; for (const char *x = lk_ws_orig(r); (x = strstr(x, need[q])) != NULL; x++) ce++; for (const char *x = out; (x = strstr(x, need[q])) != NULL; x++) cm++; ok &= ce == cm; }
             if (!ok) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("The codes in brackets must stay as in the original.")); lk_ws_msgcol = WS_RED; return 0; }
         }
-        else if (!strcmp(r->blk, "strings")) { lk_ws_codes(lk_ws_orig(r), a, sizeof a); lk_ws_codes(out, b, sizeof b);
+        else if (lk_ws_strlike(r->blk)) { lk_ws_codes(lk_ws_orig(r), a, sizeof a); lk_ws_codes(out, b, sizeof b);
             if (strcmp(a, b)) { snprintf(lk_ws_msg, sizeof lk_ws_msg, "%s", lk_ws_tr("The codes in brackets must stay as in the original.")); lk_ws_msgcol = WS_RED; return 0; } }
         if (!strcmp(r->blk, "charnames")) { char *a0 = out; while (*a0 == ' ') a0++; memmove(out, a0, strlen(a0) + 1); for (int L = (int)strlen(out); L > 0 && out[L - 1] == ' '; L--) out[L - 1] = 0; }   /* no spaces at the ends of a main character's name (langbuild refused them only at the next Apply) */
         if (!strcmp(r->blk, "charnames") && (strchr(out, '{') || strchr(out, '|'))) WS_REFUSE("A name takes no codes.");
@@ -693,7 +697,7 @@ static void lk_ws_page_texts(void) {
     int y = y0 + 7;
     if (lk_ws_nvis) {
         const lk_ws_row_t *r = &lk_ws_rows[lk_ws_vis[lk_ws_sel]]; char tb[1200];
-        { char h[120]; snprintf(h, sizeof h, "%s   %s %s", lk_ws_tr("Original (from your ROM)"), r->blk, r->key); ws_text(xr0 + 8, y, h, WS_GOLD, tw); }
+        { char h[120]; snprintf(h, sizeof h, "%s   %s %s", lk_ws_tr(lk_ws_sub(r->blk) ? "Original (English reference)" : "Original (from your ROM)"), r->blk, r->key);   /* sub-blocks: our English (lang/en_ending.json / en_items.json) */ ws_text(xr0 + 8, y, h, WS_GOLD, tw); }
         ws_clean(lk_ws_orig(r), tb, sizeof tb); y += 14 * ws_wrap(xr0 + 8, y + 14, tw, 4, tb, WS_WHITE) + 22;
         ws_text(xr0 + 8, y, lk_ws_tr("Current"), WS_GOLD, 0); ws_clean(*r->cur ? r->cur : "-", tb, sizeof tb); y += 14 * ws_wrap(xr0 + 8, y + 14, tw, 4, tb, *r->cur ? WS_WHITE : WS_DIMG) + 22;
         const int nmp = lk_ws_tab == 2, bh = nmp ? 18 : 76;   /* (texts: 5 lines of 14 + 4 above + the last line's descenders) */   /* Names: a one-line field and the name in a dialogue line */
@@ -704,7 +708,7 @@ static void lk_ws_page_texts(void) {
         if (lk_ws_editing) ws_edit_draw(xr0 + 13, y + ty, tw - 10, nmp ? 1 : 5);
         else { ws_clean(*r->mod ? r->mod : "", tb, sizeof tb); ws_wrap(xr0 + 13, y + ty, tw - 10, nmp ? 1 : 5, tb, WS_GREEN); }
         y += bh + 6;
-        if (!nmp && !strcmp(r->blk, "strings") && y < y1 - 90 && (lk_ws_editing ? lk_ws_ebuf[0] : (*r->mod || *r->cur))) {   /* the text boxes as in the game (the text being typed, else the own / current one) */
+        if (!nmp && lk_ws_strlike(r->blk) && y < y1 - 90 && (lk_ws_editing ? lk_ws_ebuf[0] : (*r->mod || *r->cur))) {   /* the text boxes as in the game (the text being typed, else the own / current one) */
             const char *raw = lk_ws_editing ? lk_ws_ebuf : *r->mod ? r->mod : r->cur;   /* (typed line breaks are '\n' in the buffer: the preview takes them as they are, offsets = the cursor's) */
             ws_text(xr0 + 8, y, lk_ws_tr("How it looks in the game"), WS_GOLD, tw); y += 14;
             y += ws_preview(xr0 + 8, y, tw, raw, y1 - 26 - y, lk_ws_editing ? lk_ws_ecur : -1);
@@ -716,7 +720,7 @@ static void lk_ws_page_texts(void) {
             ws_rect(xr0 + 8, y, tw, 34, WS_WHITE); ws_rect(xr0 + 9, y + 1, tw - 2, 32, WS_PUR);
             { char line[300]; snprintf(line, sizeof line, "%s: %s", nmv, lk_ws_tr("Nice to see you!")); ws_wrap(xr0 + 14, y + 6, tw - 12, 2, line, WS_WHITE); }
             y += 40;
-            y += 14 * ws_wrap(xr0 + 8, y, tw, 2, lk_ws_tr(!strcmp(r->blk, "charnames") ? "Only for the chosen language, and only with Options > Language > Names = Localized." : "Only for the chosen language."), WS_DIMG) + 4;
+            y += 14 * ws_wrap(xr0 + 8, y, tw, 2, lk_ws_tr(!strcmp(r->blk, "charnames") ? "Only for the chosen language, and only with Options > Language > Names = Localized." : !strcmp(r->blk, "ending_jp") ? "Only for the chosen language, and only with Options > Language > Ending = Original." : !strcmp(r->blk, "items_jp") || !strcmp(r->blk, "items_jp_names") ? "Only for the chosen language, and only with Options > Language > Items = Japanese." : "Only for the chosen language."), WS_DIMG) + 4;
         }
         if (lk_ws_msg[0]) y += 14 * ws_wrap(xr0 + 8, y, tw, 3, lk_ws_msg, lk_ws_msgcol) + 4;
         if (r->refused) ws_text(xr0 + 8, y, lk_ws_tr("Refused by the last build: the translation stays"), WS_RED, tw);

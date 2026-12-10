@@ -224,3 +224,4 @@ priests char:06 / 12 / 14 / 28 / 38 / 43 / 52 renamed 'テスト'): the dialogue
 
 - 2026-12-05 (HANDOFF 0a630): Sound effects page bug check: the drop-down preview of a file is matched to the original effect like in the game; own-effect listening is a real preview that ends by itself (LK_MUSICMOD v15 / LK_MODWS v27).
 - 2026-12-10 (user): Mods is the leftmost tab (lk_ws_order { 3, 0, 4, 1, 2, 5 }) and the workshop opens on Mods (was Music, 2026-12-02).
+- [x] **Sub-blocks of the language files moddable, 2026-12-10 (user: 'die neuen Texte auch in der Mod-Werkstatt?'):** ending_jp (Options > Ending = Original), items_jp / items_jp_names (Options > Items = Japanese); flat blocks in <mods>/lang/<code>.json (tools/modlayer.py NESTED), originals = our English (lang/en_ending.json / en_items.json), Japanese: ending_jp only.

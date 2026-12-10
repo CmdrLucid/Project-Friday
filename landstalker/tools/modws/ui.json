@@ -3150,5 +3150,35 @@
   "uk": "ще можливо",
   "ko": "아직 가능",
   "ja": "まだ可能"
+ },
+ "Only for the chosen language, and only with Options > Language > Ending = Original.": {
+  "de": "Gilt nur für die gewählte Sprache und nur mit Optionen > Sprache > Ende = Original.",
+  "fr": "Seulement pour la langue choisie, et avec Options > Langue > Fin = Originale.",
+  "es": "Solo para el idioma elegido y con Opciones > Idioma > Final = Original.",
+  "it": "Solo per la lingua scelta e con Opzioni > Lingua > Finale = Originale.",
+  "ru": "Только для выбранного языка и при Настройки > Язык > Концовка = Оригинал.",
+  "uk": "Лише для вибраної мови та з Налаштування > Мова > Фінал = Оригінал.",
+  "ko": "선택한 언어에만, 그리고 옵션 > 언어 > 엔딩 = 오리지널일 때만 적용됩니다.",
+  "ja": "えらんだ ことばだけ、そして オプション > ことば > エンディング = オリジナル の ときだけ。"
+ },
+ "Only for the chosen language, and only with Options > Language > Items = Japanese.": {
+  "de": "Gilt nur für die gewählte Sprache und nur mit Optionen > Sprache > Gegenstände = Japanisch.",
+  "fr": "Seulement pour la langue choisie, et avec Options > Langue > Objets = Japonais.",
+  "es": "Solo para el idioma elegido y con Opciones > Idioma > Obj. = Japonés.",
+  "it": "Solo per la lingua scelta e con Opzioni > Lingua > Ogg. = Giapponese.",
+  "ru": "Только для выбранного языка и при Настройки > Язык > Вещи = Японские.",
+  "uk": "Лише для вибраної мови та з Налаштування > Мова > Речі = Японські.",
+  "ko": "선택한 언어에만, 그리고 옵션 > 언어 > 아이템 = 일본판일 때만 적용됩니다.",
+  "ja": "えらんだ ことばだけ、そして オプション > ことば > アイテム = にほんご の ときだけ。"
+ },
+ "Original (English reference)": {
+  "de": "Original (englische Vorlage)",
+  "fr": "Original (modèle anglais)",
+  "es": "Original (modelo inglés)",
+  "it": "Originale (modello inglese)",
+  "ru": "Оригинал (английский образец)",
+  "uk": "Оригінал (англійський зразок)",
+  "ko": "원본 (영어 기준)",
+  "ja": "オリジナル (えいごの もと)"
  }
 }

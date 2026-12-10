@@ -321,18 +321,18 @@ def build_one(rom, en, lang_path, out_path, variant="local"):
         if hashlib.sha1(src.encode("utf-8")).hexdigest()[:8] != ent["h"]: return "English source differs from the one translated"
         if ctl_names(src) != ctl_names(ent["t"]): return "control codes differ: %s vs %s" % (ctl_names(src), ctl_names(ent["t"]))
         return None
-    sl = [(k, e, int(k, 16)) for k, e in lang.get("strings", {}).items()] + [(k, e, int(k, 16) | 0x8000) for k, e in lang.get("items_jp", {}).get("strings", {}).items()]   # Items = Japanese: id | $8000
-    sl += [(k, e, int(k, 16) | 0x4000) for k, e in lang.get("ending_jp", {}).get("strings", {}).items()]   # LK_ENDING v1 (tools/patch_ending.py): Ending = Original (treasure lost): id | $4000
-    for key, ent, sid in sl:
+    sl = [(k, e, int(k, 16), k) for k, e in lang.get("strings", {}).items()] + [(k, e, int(k, 16) | 0x8000, "items_jp/" + k) for k, e in lang.get("items_jp", {}).get("strings", {}).items()]   # Items = Japanese: id | $8000
+    sl += [(k, e, int(k, 16) | 0x4000, "ending_jp/" + k) for k, e in lang.get("ending_jp", {}).get("strings", {}).items()]   # LK_ENDING v1 (tools/patch_ending.py): Ending = Original (treasure lost): id | $4000
+    for key, ent, sid, dkey in sl:   # dkey: the name of a dropped entry ('block/id' for the sub-blocks: tools/modlayer.py NESTED, text_trial)
         why = check(key, ent)
-        if why: dropped.append((key, why)); continue
+        if why: dropped.append((dkey, why)); continue
         words = []
         try: toks = tokens(quiet_colon(en[key], ent["t"]))   # LK_LGQCOLON v1
-        except ValueError as e: dropped.append((key, str(e))); continue
+        except ValueError as e: dropped.append((dkey, str(e))); continue
         for t, v in toks:
             if t == "g": words.append(v)
             elif t == "c": words.append(~HANDLER[v] & 0xFFFF)
-            else: dropped.append((key, "name-only code in a string")); break
+            else: dropped.append((dkey, "name-only code in a string")); break
         else:
             strs.append((sid, len(blob), len(words))); blob += b"".join(struct.pack(">H", w) for w in words) + b"\xff\xff"
     if fh:   # release 2.0: Friday hints (gentle level), wrapped with the real glyph widths
@@ -343,14 +343,14 @@ def build_one(rom, en, lang_path, out_path, variant="local"):
             words = [v if k == "g" else ~HANDLER[v] & 0xFFFF for k, v in toks if k in ("g", "c")]
             strs.append((sid, len(blob), len(words))); blob += b"".join(struct.pack(">H", w) for w in words) + b"\xff\xff"; nfh += 1
         print("langbuild: %d Friday hints (%s)" % (nfh, fcode))
-    nl = [(k, e, 0) for k, e in lang.get("names", {}).items()] + [(k, e, 0x80) for k, e in lang.get("items_jp", {}).get("names", {}).items()]   # Items = Japanese: item name index | $80
-    nl += [(k, e, 0x40) for k, e in lang.get("item_dialog", {}).items()]   # LK_LGKO v1: item names used only by {Item} in the dialogue (patch_lang.py LK_JPITEMS v3: index | $40)
-    for key, ent, ibit in nl:
+    nl = [(k, e, 0, k) for k, e in lang.get("names", {}).items()] + [(k, e, 0x80, "items_jp_names/" + k) for k, e in lang.get("items_jp", {}).get("names", {}).items()]   # Items = Japanese: item name index | $80
+    nl += [(k, e, 0x40, k) for k, e in lang.get("item_dialog", {}).items()]   # LK_LGKO v1: item names used only by {Item} in the dialogue (patch_lang.py LK_JPITEMS v3: index | $40)
+    for key, ent, ibit, dkey in nl:
         why = check(key, ent)
-        if why: dropped.append((key, why)); continue
+        if why: dropped.append((dkey, why)); continue
         tab, idx = key.split(":")
         try: data = b"".join(struct.pack(">H", v) for t, v in tokens(ent["t"])) if ko else bytes(v for t, v in tokens(ent["t"]))   # LK_LGKO v1: 16-bit name codes (file version 4)
-        except ValueError as e: dropped.append((key, str(e))); continue
+        except ValueError as e: dropped.append((dkey, str(e))); continue
         names.append((TABLES[tab], int(idx) | ibit, len(blob), len(data))); blob += data
     for i, (key, _) in enumerate(MAP_AREAS):   # LK_RMNAMES v1: block 'map_areas' {KEY: name} (no English source to hash: our own text)
         t = lang.get("map_areas", {}).get(key)
@@ -450,7 +450,7 @@ def mod_check(en):
             if len(t) > NAME_MAX: return "longer than %d letters" % NAME_MAX
             return None
         if blk == "friday" and any(not m.startswith("=") for m in re.findall(r"\{([^}]*)\}", t)): return "Friday hints take no codes except {=name} (lines: the | sign)"
-        if blk == "strings":
+        if blk in ("strings", "ending_jp", "items_jp"):   # (2026-12-10) the dialogue sub-blocks keep the codes of the English string too
             src = en.get(key)
             if src is None: return "no such entry in the ROM"
             if codes(src) != codes(t): return "codes differ from the English text: %s vs %s" % (codes(src), codes(t))
@@ -470,16 +470,18 @@ def text_trial(rom, en, lang, orig, tmp):
         if os.path.isfile(tmp): os.remove(tmp)
     hids = [h.get("id") for h in fridaylang.hints()]; bad = []
     for dk in sorted(d1 - d0):
-        if dk.startswith("ui_text:"): blk, k = "ui_text", dk[8:]
+        if "/" in dk: blk, k = dk.split("/", 1)   # (2026-12-10) a sub-block entry (modlayer.NESTED)
+        elif dk.startswith("ui_text:"): blk, k = "ui_text", dk[8:]
         elif dk.startswith("map_areas:"): blk, k = "map_areas", dk[10:]
         elif dk.startswith("friday:"):
             i = int(dk[7:], 16) - fridaylang.FRIDAY_BASE; blk, k = "friday", hids[i] if 0 <= i < len(hids) else None
         elif ":" in dk: blk, k = ("names" if dk in (lang.get("names") or {}) else "item_dialog"), dk
         else: blk, k = "strings", dk
-        if k is None or k not in (lang.get(blk) or {}): continue
-        o = (orig.get(blk) or {}).get(k)
-        if o is None: lang[blk].pop(k, None)
-        else: lang[blk][k] = json.loads(json.dumps(o))
+        import modlayer
+        if k is None or k not in modlayer.block_dict(lang, blk): continue   # (2026-12-10) sub-blocks too
+        o = modlayer.block_dict(orig, blk).get(k)
+        if o is None: modlayer.block_dict(lang, blk).pop(k, None)
+        else: modlayer.block_dict(lang, blk)[k] = json.loads(json.dumps(o))
         bad.append((blk, k, "has letters the game cannot show in this language"))
     return bad
 
@@ -520,7 +522,7 @@ def main():
                 orig = json.loads(json.dumps(lj0)); nmod, bad = modlayer.apply(lj0, mod, en, mod_check(en))
                 if code in modlayer.READ_ERR: bad.append(("file", "", "the file could not be read (broken JSON?): " + modlayer.READ_ERR[code]))
                 if lj0.get("charnames"): nb = names_trial(rom, en, lj0, os.path.join(outdir, code + ".trial.bin")); bad += nb; nmod -= len(nb)
-                if any(b_ != "charnames" and isinstance(mod.get(b_), dict) and mod.get(b_) for b_ in modlayer.LANG_BLOCKS + modlayer.LANG_PLAIN):
+                if any(b_ != "charnames" and isinstance(mod.get(b_), dict) and mod.get(b_) for b_ in modlayer.LANG_BLOCKS + modlayer.LANG_NESTED + modlayer.LANG_PLAIN):
                     orig["charnames"] = lj0.get("charnames") or {}; nb = text_trial(rom, en, lj0, orig, os.path.join(outdir, code + ".trial.bin")); bad += nb; nmod -= len(nb)
                 modlayer.save_report(code, bad)
                 print("langbuild: %s: %d texts from the mod %s, %d refused" % (code, nmod, modlayer.lang_mod_path(code), len(bad)))

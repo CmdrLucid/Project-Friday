@@ -9,7 +9,7 @@ Format (UTF-8 lines, fields split by TAB; inside a field \\n = new line, \\t = t
     P <mods folder>                                   where the game saves the player's texts (<mods>/lang/<code>.json)
     B <python> <tools> <ROM> <lang src> <out>         how the game runs tools/langbuild.py for 'Apply' (no restart)
     U <lang code> <English UI word> <translation>     the workshop's own words (tools/modws/ui.json)
-    E <key> <English>                                 originals of strings / names / item_dialog (the ROM)
+    E <key> <English>                                 originals of strings / names / item_dialog (the ROM); key 'block/id' = a sub-block (ending_jp, items_jp, items_jp_names: our English)
     F <hint id> <English>   M <area key> <English>   C <name key> <English>     originals of Friday hints, map areas, character names
     L <code> <name> <mod file age ms>                 a language; its rows follow:
     R <block> <key> <current text> <mod text>         (ui_text: the key is the English original)
@@ -47,6 +47,7 @@ def write(rom, src, outdir, mods):
         if k.startswith("_"): continue
         for code, t in sorted(tr.items()): L.append("U\t%s\t%s\t%s" % (esc(code), esc(k), esc(t)))
     for k, t in sorted(d["en"].items()): L.append("E\t%s\t%s" % (esc(k), esc(t)))
+    for k, t in sorted(d.get("nen", {}).items()): L.append("E\t%s\t%s" % (esc(k), esc(t)))   # (2026-12-10) originals of the sub-blocks, key 'block/id' (ending_jp/086B, items_jp/0010, items_jp_names/item:36)
     for k, t in sorted(d["fen"].items()): L.append("F\t%s\t%s" % (esc(k), esc(t)))
     for k, t in d["men"].items(): L.append("M\t%s\t%s" % (esc(k), esc(t)))
     for k, t in d["cen"].items(): L.append("C\t%s\t%s" % (esc(k), esc(t[0])))
@@ -65,7 +66,7 @@ def write(rom, src, outdir, mods):
     if jt:
         jm = modlayer.load_lang_mod("ja")
         L.append("L\tja\t日本語\t0")
-        for blk in ("strings", "names", "map_areas", "ui_text", "friday"):   # dialogue, names, map areas, menu words, Friday hints
+        for blk in ("strings", "ending_jp", "names", "map_areas", "ui_text", "friday"):   # dialogue, the Original ending (2026-12-10), names, map areas, menu words, Friday hints
             jst = jm.get(blk) if isinstance(jm.get(blk), dict) else {}
             order = (lambda k: ({"special": 0, "char": 1, "item": 2, "menu": 3}.get(k.split(":")[0], 4), k)) if blk == "names" else None   # names: the main characters (special) first
             for k in sorted(jt.get(blk, {}), key=order): L.append("R\t%s\t%s\t%s\t%s" % (blk, esc(k), esc(jt[blk][k]), esc(jst.get(k, "") if isinstance(jst.get(k, ""), str) else "")))

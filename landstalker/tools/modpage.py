@@ -75,6 +75,8 @@ def build(rom, src, mods):
                 for k, t in cur.items(): rows.append([blk, k, t])
                 for k in ref[blk]:
                     if k not in cur: rows.append([blk, k, ""])
+        for blk in modlayer.LANG_NESTED:   # (2026-12-10) Ending = Original (ending_jp), Items = Japanese (items_jp lines / items_jp_names): only the entries the language has
+            for k, e in sorted(modlayer.block_dict(lang, blk).items()): rows.append([blk, k, e.get("t", "")])
         if code in ("de",) + tuple(fridaylang.NAME):   # MOD LAYER v1: the Friday hints (gentle level, the one the game shows); English reference = our own English hint
             for h in fridaylang.hints():
                 t = h.get(code); rows.append(["friday", h.get("id", ""), t[0] if isinstance(t, list) and t else ""]); fen[h.get("id", "")] = (h.get("en") or [""])[0]
@@ -88,7 +90,16 @@ def build(rom, src, mods):
         langs.append({"code": code, "name": lang.get("meta", {}).get("name", code), "rows": rows, "mod": modlayer.load_lang_mod(code), "modMs": mms, "refused": rep, "chars": font_chars(lang, code), "hangul": lang.get("meta", {}).get("names", code[:2]) == "ko"})
     for k in used:
         if k in en_all: en[k] = en_all[k]
-    return {"generated": time.strftime("%Y-%m-%d %H:%M"), "genMs": int(time.time() * 1000), "mods": os.path.abspath(mods), "modsName": os.path.basename(os.path.abspath(mods)), "en": en, "fen": fen, "men": dict(langbuild.MAP_AREAS), "cen": {k: [e["en"], e["jp"]] for k, e in langbuild.load_names().items()}, "codes": sorted(set(langbuild.CTL) | set(langbuild.NAMECTL)), "nameMax": langbuild.NAME_MAX, "ignored": sorted(f for f in (os.listdir(os.path.join(mods, "lang")) if os.path.isdir(os.path.join(mods, "lang")) else []) if not f.endswith(".report.json") and not f.endswith(".tmp") and not (f.endswith(".json") and f[:-5] in alls)), "languages": langs,
+    nen = {}   # (2026-12-10) originals of the sub-blocks: our English Original ending (lang/en_ending.json) and the English of the Japanese items (lang/en_items.json); else the ROM's English
+    for f in ("en_ending.json", "en_items.json"):
+        try: ej = json.load(open(os.path.join(src, f), encoding="utf-8"))
+        except (OSError, ValueError): continue
+        for blk in modlayer.LANG_NESTED:
+            for k, e in modlayer.block_dict(ej, blk).items(): nen[blk + "/" + k] = e.get("t", "")
+    for lg in langs:
+        for blk, k, _t in lg["rows"]:
+            if blk in modlayer.NESTED and blk + "/" + k not in nen: nen[blk + "/" + k] = en_all.get(k, "")
+    return {"generated": time.strftime("%Y-%m-%d %H:%M"), "genMs": int(time.time() * 1000), "mods": os.path.abspath(mods), "modsName": os.path.basename(os.path.abspath(mods)), "en": en, "nen": nen, "fen": fen, "men": dict(langbuild.MAP_AREAS), "cen": {k: [e["en"], e["jp"]] for k, e in langbuild.load_names().items()}, "codes": sorted(set(langbuild.CTL) | set(langbuild.NAMECTL)), "nameMax": langbuild.NAME_MAX, "ignored": sorted(f for f in (os.listdir(os.path.join(mods, "lang")) if os.path.isdir(os.path.join(mods, "lang")) else []) if not f.endswith(".report.json") and not f.endswith(".tmp") and not (f.endswith(".json") and f[:-5] in alls)), "languages": langs,
             "layout": ["NewLine", "SoftNewLine", "Pause1s", "Pause1sOrInput", "Pause1_5sOrInput", "Pause2sOrInput", "BreakSpace", "BreakPoint", "Hyphen"]}
 
 
