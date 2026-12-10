@@ -170,7 +170,7 @@ chk "Optionen > Mods oeffnet die Werkstatt"       $G/src/func_table.c "LK_MODWSM
 chk "xBR-Glaettung (Option Anzeige)"              $G/src/func_table.c "LK_XBR v1"
 chk "RetroArch-Shader (Option Anzeige)"          $G/src/func_table.c "LK_RASHADER v2"
 chk "RetroArch-Shader (librashader-Anschluss)"   $G/src/platform_sdl.c "LK_RASHADER v2"
-chk "Achievements (eigene, Optionen Komfort)"     $G/src/platform_sdl.c "LK_ACH v3"
+chk "Achievements (eigene, Optionen Komfort)"     $G/src/platform_sdl.c "LK_ACH v4"
 chk "Eigene Songs statt Spielmusik"               $G/src/platform_sdl.c "LK_MUSICMOD v15"
 chk "Eigene Songs: Originalmusik stumm"            $G/ext/Genesis-Plus-GX/core/sound/sound.c "LK_MUSICMOD v15"
 chk "Original-Hoerprobe im Workshop"               $G/src/bus.c "LK_MUSICMOD v15"

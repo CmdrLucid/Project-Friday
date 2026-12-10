@@ -204,6 +204,14 @@ static const char *lk_ach_why(int i) {   /* "" = still possible in this run, els
   if (i == LKA_NODEATH) { if (b & 4) return "Game Over"; for (k = 0; k < lk_ach_ngo; k++) if (lk_ach_go[k] == id) return "Game Over"; }
   return ""; }
 void platform_request_achlist(void) { lk_ach_req = 1; }
+static int lk_ach_prog(int i, int *have, int *need) {   /* progress of the collection achievements in this run (user 2026-12-10: 'Fortschritt anzeigen ja'); 0 = none */
+  int k, n = 0;
+  if (i == 8) { for (k = 0; k <= 221; k++) if (lk_ach_chest_used(k) && bus_read8(0x09EABEu + (uint32_t)k) == 0x3E && lk_ach_chest(k)) n++;   /* the 73 Life Stock chests + 7 shop bits */
+    for (k = 0; k < 8; k++) if (k != 6 && (LKA_RB(0xFF102Cu) >> k & 1)) n++; *have = n; *need = 80; return 1; }
+  if (i == 9) { for (k = 0; k <= 221; k++) if (lk_ach_chest_used(k) && lk_ach_chest(k)) n++; *have = n; *need = 206; return 1; }
+  if (i == 10) { n = bus_read16(0xFF120Eu); *have = n > 5000 ? 5000 : n; *need = 5000; return 1; }   /* gold now (the goal is 5000 at once) */
+  if (i == 11) { for (k = 1; k <= 12; k++) n += lk_ach_owns(k); *have = n; *need = 12; return 1; }
+  return 0; }
 static uint32_t *lk_ach_lbuf; static int lk_ach_lw, lk_ach_lh; static SDL_Texture *lk_ach_ltex; static int lk_ach_ldirty;
 static void lk_ach_lrender(int ow, int oh) {
   uint32_t *sb = lk_ws_buf; int sbw = lk_ws_bw, sbh = lk_ws_bh, ssc = lk_ws_sc, sLW = lk_ws_LW, sLH = lk_ws_LH, scy = lk_ws_cy, snh = lk_ws_nhit;
@@ -234,6 +242,9 @@ static void lk_ach_lrender(int ow, int oh) {
     ws_text(38, y + 16, d, got ? WS_GREY : WS_DIMG, LW - 54);
     if (!got && lk_ach[i].chal && lk_ach_lgame) { const char *w = lk_ach_why(i); char st[120];   /* challenge not yet done: still possible in this run / lost and why */
       snprintf(st, sizeof st, "%s", *w ? lk_ach_tr("lost") : lk_ach_tr("still possible")); ws_text(LW - 16 - ws_tw(st), y + 4, st, *w ? WS_RED : WS_GREEN, 0); }
+    { int hv, nd; if (!got && lk_ach_lgame && lk_ach_prog(i, &hv, &nd)) { char st[32]; int x, bw = 48;   /* LK_ACH v4: 'have / need' + a small bar on the title line */
+        snprintf(st, sizeof st, "%d / %d", hv, nd); x = LW - 16 - ws_tw(st); ws_text(x, y + 4, st, WS_GOLD, 0);
+        { const int bx = LW - 16 - ws_tw("5000 / 5000") - 8 - bw; ws_rect(bx, y + 7, bw, 6, 0xFF2A1F55u); ws_rect(bx, y + 7, hv * bw / nd, 6, WS_GOLD); } } }   /* bars in one column */
     if (got) { time_t t = (time_t)lk_ach_when[i]; struct tm *tm = localtime(&t); char ds[32]; if (tm) { strftime(ds, sizeof ds, "%d.%m.%Y", tm); ws_text(LW - 16 - ws_tw(ds), y + 4, ds, WS_GREEN, 0); } } }
   { int k; for (k = 0; k < 4; k++) { if (lk_ach_lscroll > 0) ws_rect(LW - 20 - k, 30 + k, 1 + 2 * k, 1, WS_GOLD); if (lk_ach_lscroll + rows < 16) ws_rect(LW - 20 - k, LH - 30 - k, 1 + 2 * k, 1, WS_GOLD); } }
   { const int kb = lk_input_kb(), fy = LH - 22; int x = 16; x = ws_key(x, fy, kb ? "Up/Down" : "UP/DOWN") + 3; x = ws_text(x, fy, lk_ach_tr("Scroll"), WS_WHITE, 0) + 10; x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_ach_tr("Close"), WS_WHITE, 0); }

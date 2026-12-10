@@ -7,7 +7,7 @@ Needs patch_modws.py, patch_rashader.py (lk_shb_loopf, id 70), patch_options.py.
 import os, sys
 root = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = "LK_ACH v3"   # v2 (2026-12-10): test aid LANDSTALKER_ACHPOKE; v3: the list is a root row above Quit Game (user: under Comfort it makes no sense)
+VER = "LK_ACH v4"   # v2 (2026-12-10): test aid LANDSTALKER_ACHPOKE; v3: the list is a root row above Quit Game (user: under Comfort it makes no sense); v4: progress (have / need + bar) of Life Stocks, chests, gold, gear in the list
 
 
 def rep(s, old, new, what):
