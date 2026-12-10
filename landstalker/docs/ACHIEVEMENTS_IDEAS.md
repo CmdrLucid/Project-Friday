@@ -12,6 +12,7 @@
 - Draft list (14) in the chat of 2026-12-10: Brueckenbauer (BRIDGE_TO_GUMI_REPAIRED), Ehrengast (ASSISTED_TO_MERCATOR_BANQUET), Ausbruch (Mercator dungeon), Goldener Ritter
   (VERLA_GOLDEN_KNIGHT_KILLED), Lila Juwel (TOOK_PURPLE_JEWEL_IN_MIR_TOWER), Seeschrein (FINISHED_LAKE_SHRINE), Marley (MARLEY_KILLED), Landstalker (ending), all Life Stocks,
   all chests, 5000 gold, four hearts, time challenge, no Quick Load. Open: the time limit (speedrun.com any% US record 1:43:14 by Sagaz, a normal first run is far longer), extra ideas.
+- List settled (user 2026-12-10, 16): the 14 above with ONE time challenge Speedstalker = under 3 hours play time (no second tier), plus Voll geruestet (all swords, armours, boots) and Unverwuestlich (finish without Game Over, a challenge). Dropped: enemy count, Friday hints.
 - Mock-ups 1 (A menu box, B dark glass strip with gold edge, C outlined HUD text + medal; own medallion icon): ~/Project-Friday-Test/Mockups/achievements/sheet.png (local, not in git).
 
 ### The heart challenge: finish the game with the starting hearts
