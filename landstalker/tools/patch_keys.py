@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Key bindings for pad AND keyboard (2026-10-16, user wish; menu pages are added by patch_options.py: Options > 'Buttons' / 'Extras').
 One table of 12 actions, each with a pad binding and a keyboard binding (0 = none), saved in ~/.landstalker_keys (lines 'name padcode scancode').
- * Game buttons (what the Mega Drive pad sends): Button A / B / C, Start, Quick 1 (the item on 'Y'), Quick 2 (the item on 'B'; only while Quick Items is On)
+ * Game buttons (what the Mega Drive pad sends): Action (MD A), Jump (MD B), Action 2 (MD C) (names since v2, GitHub #35; ids a / b / c unchanged), Start, Quick 1 (the item on 'Y'), Quick 2 (the item on 'B'; only while Quick Items is On)
  * Extras: Quick Save, Quick Load (pad: hold 0.5 s), Fast Forward (hold), Fullscreen, Coordinates, Quick Equip (hold + direction, tools/patch_equip.py)
 Not rebindable (kept as they are): directions (D-pad, left stick, arrow keys), Back = Mode, Esc = quit, F1-F4 / F6 display keys, Alt+Enter, S = MD Y.
 Pad codes: 1 + SDL_CONTROLLER_BUTTON_*, 100 = left trigger, 101 = right trigger.  Capture: the menu calls lk_bind_capture(i); the next NEW press (any pad or the keyboard) is assigned (Esc cancels),
@@ -43,7 +43,7 @@ static SDL_GameController *lk_pads[8];
 #define LK_PT_L 100
 #define LK_PT_R 101
 enum { LK_BA, LK_BB, LK_BC, LK_BSTART, LK_BQ1, LK_BQ2, LK_BQSAVE, LK_BQLOAD, LK_BFF, LK_BFS, LK_BCOORD, LK_BEQ, LK_BSPRINT, LK_BMAP, LK_NB };
-static const char *lk_bind_nm[LK_NB] = { "Button A", "Button B", "Button C", "Start", "Quick 1", "Quick 2", "Save State", "Load State", "Fast Forward", "Fullscreen", "Coordinates", "Quick Equip", "Sprint", "Map" };
+static const char *lk_bind_nm[LK_NB] = { "Action", "Jump", "Action 2", "Start", "Quick 1", "Quick 2", "Save State", "Load State", "Fast Forward", "Fullscreen", "Coordinates", "Quick Equip", "Sprint", "Map" };
 static const char *lk_bind_id[LK_NB] = { "a", "b", "c", "start", "q1", "q2", "qsave", "qload", "ff", "fs", "coords", "eq", "sprint", "map" };
 static int lk_bind_pad[LK_NB], lk_bind_key[LK_NB], lk_bind_loaded;
 static int lk_bind_defpad(int i) {
@@ -75,6 +75,7 @@ static void lk_bind_load(void) {
     for (int i = 0; i < LK_NB; i++) if (!seen[i]) for (int j = 0; j < LK_NB; j++) if (j != i && seen[j]) { if (lk_bind_pad[i] && lk_bind_pad[i] == lk_bind_pad[j]) lk_bind_pad[i] = 0; if (lk_bind_key[i] && lk_bind_key[i] == lk_bind_key[j]) lk_bind_key[i] = 0; }   /* an action added later (Quick Equip) never steals a button from the saved ones */
 }
 static void lk_bind_init(void) { if (!lk_bind_loaded) lk_bind_load(); }
+int lk_bind_c_q2_shared(void) { extern int lk_quick_get(void); lk_bind_init(); return lk_quick_get() && lk_bind_pad[LK_BC] && lk_bind_pad[LK_BC] == lk_bind_pad[LK_BQ2]; }   /* (user 2026-12-10: invisible) Quick Items On and Action 2 on the pad button of Quick 2: Quick 2 wins (the help lines of both rows say so) */
 int lk_bind_count(void) { return LK_NB; }
 const char *lk_bind_name(int i) { return lk_bind_nm[i]; }
 void lk_bind_reset(void) { lk_bind_init(); lk_bind_defaults(); lk_bind_save(); }
@@ -88,12 +89,33 @@ static void lk_bind_padlabel(int c, char *o, size_t n) {
 static void lk_bind_keylabel(int sc, char *o, size_t n) {
     const char *nm = sc ? SDL_GetScancodeName((SDL_Scancode)sc) : ""; size_t k = 0;
     if (!nm || !*nm) { snprintf(o, n, "-"); return; }
+    {   /* LK_KEYS v2 (GitHub #35): numeric keypad keys were all cut to 'KEYPAD' (now KP1, KPPLUS, KPENT, ..); symbols the menu font lacks (+ * = [ ] ; ` \\) get words */
+        static const char *const sy[][2] = { { "+", "PLUS" }, { "*", "MUL" }, { "=", "EQ" }, { "[", "LBRKT" }, { "]", "RBRKT" }, { ";", "SEMI" }, { "`", "GRAVE" }, { "\\", "BKSL" }, { "Enter", "ENT" } };
+        const int kp = !strncmp(nm, "Keypad ", 7); const char *r = kp ? nm + 7 : nm;
+        for (unsigned j = 0; j < sizeof sy / sizeof sy[0]; j++) if (!strcmp(r, sy[j][0]) && (kp || j < 8)) { snprintf(o, n, "%s%s", kp ? "KP" : "", sy[j][1]); o[n > 6 ? 6 : n - 1] = 0; return; }
+        if (kp) { snprintf(o, n, "KP%.4s", r); for (char *q = o; *q; q++) if (*q >= 'a' && *q <= 'z') *q = (char)(*q - 32); return; } }
     if (!strcmp(nm, "Return")) nm = "Enter"; else if (!strcmp(nm, "Left Shift")) nm = "LShift"; else if (!strcmp(nm, "Right Shift")) nm = "RShift"; else if (!strcmp(nm, "Left Ctrl")) nm = "LCtrl"; else if (!strcmp(nm, "Right Ctrl")) nm = "RCtrl";
     else if (!strcmp(nm, "Left Alt")) nm = "LAlt"; else if (!strcmp(nm, "Right Alt")) nm = "RAlt"; else if (!strcmp(nm, "Backspace")) nm = "BkSp"; else if (!strcmp(nm, "Space")) nm = "Space";
     for (; *nm && k + 1 < n && k < 6; nm++) { char c = *nm; if (c >= 'a' && c <= 'z') c = (char)(c - 32); if (c == ' ') continue; o[k++] = c; }
     o[k] = 0;
 }
 void lk_bind_label(int i, char *o, size_t n) { char a[16], b[16]; lk_bind_init(); lk_bind_padlabel(lk_bind_pad[i], a, sizeof a); lk_bind_keylabel(lk_bind_key[i], b, sizeof b); snprintf(o, n, "%s  %s", a, b); }
+/* LK_KEYS v2 (GitHub #35): the device the player used last, so prompts show the real keys of that device (keyboard or pad).
+   A pad press always wins; a key press only counts when no pad button came in the last 300 ms (Steam's desktop layout can send keys for pad buttons). */
+static int lk_in_kb = -1; static Uint32 lk_in_padt;
+static int SDLCALL lk_in_watch(void *u, SDL_Event *e) { (void)u;
+    if (e->type == SDL_CONTROLLERBUTTONDOWN || (e->type == SDL_CONTROLLERAXISMOTION && (e->caxis.value > 16000 || e->caxis.value < -16000))) { lk_in_kb = 0; lk_in_padt = SDL_GetTicks(); }
+    else if (e->type == SDL_KEYDOWN && !e->key.repeat && SDL_GetTicks() - lk_in_padt > 300) lk_in_kb = 1;
+    return 1; }
+int lk_input_kb(void) { if (lk_in_kb < 0) { SDL_AddEventWatch(lk_in_watch, NULL); lk_in_kb = SDL_NumJoysticks() > 0 ? 0 : 1; { const char *e = getenv("LANDSTALKER_INPUTKB"); if (e) lk_in_kb = atoi(e) != 0; } } return lk_in_kb; }   /* test aid LANDSTALKER_INPUTKB=1|0: start as keyboard / pad player */
+/* the confirm / back buttons of the game's menus as caps of the device used last: confirm = Mega Drive C (else A), back = Mega Drive B, as bound */
+void lk_role_caps(char ok[8], char back[8]) {
+    lk_bind_init();
+    if (lk_input_kb()) { int k = lk_bind_key[LK_BC] > 0 ? lk_bind_key[LK_BC] : lk_bind_key[LK_BA];
+        if (k > 0) lk_bind_keylabel(k, ok, 8); else snprintf(ok, 8, "ENTER");
+        if (lk_bind_key[LK_BB] > 0) lk_bind_keylabel(lk_bind_key[LK_BB], back, 8); else snprintf(back, 8, "ESC"); }
+    else { lk_bind_padlabel(lk_bind_pad[LK_BC] ? lk_bind_pad[LK_BC] : lk_bind_pad[LK_BA], ok, 8); lk_bind_padlabel(lk_bind_pad[LK_BB], back, 8); }
+}
 void lk_bind_hudlabel(int i, char *o, size_t n) {   /* label for the quick item cells in the HUD: the pad button while a controller is connected, else the key (the other one if that is unbound) */
     char a[16], b[16]; int pad = 0; lk_bind_init();
     for (int k = 0; k < 8; k++) if (lk_pads[k]) pad = 1;
@@ -133,7 +155,18 @@ int lk_eq_is_held(void) { return lk_eq_heldv; }   /* the game side pauses while 
 static void lk_keys_step(const uint8_t *keys, SDL_GameController **pads, uint16_t *buttons) {
     static const uint16_t gen[6] = { GEN_BTN_A, GEN_BTN_B, GEN_BTN_C, GEN_BTN_START, GEN_BTN_X, GEN_BTN_Z };   /* LK_BA, LK_BB, LK_BC, LK_BSTART, LK_BQ1, LK_BQ2 */
     static int prev[LK_NB], hold_pad_ql; int d[LK_NB], dpad[LK_NB], any = 0, quick = lk_quick_get() > 0;
-    long frame = platform_frame_number(); lk_bind_init();
+    long frame = platform_frame_number(); lk_bind_init(); (void)lk_input_kb();   /* LK_KEYS v2: installs the last-device watch early */
+    { /* test aid LANDSTALKER_KEYSIM="f0-f1:NAME,f:NAME,..": the keyboard key NAME (SDL scancode name without spaces, e.g. F9, Escape, C) held from frame f0 to f1;
+         a real key-down event is sent at f0 too (so the Escape quit, the last-device watch and the workshop see it) (LK_KEYS v2, GitHub #35) */
+      static const char *ks; static int ki; static uint8_t kk[SDL_NUM_SCANCODES];
+      if (!ki) { ki = 1; ks = getenv("LANDSTALKER_KEYSIM"); }   /* test aid: 'f0-f1:NAME,..' keyboard key NAME held (SDL scancode name) + a key-down event at f0 */
+      if (ks) { char l[512]; int any2 = 0; snprintf(l, sizeof l, "%s", ks); memcpy(kk, keys, sizeof kk);
+          for (char *t = strtok(l, ","); t; t = strtok(NULL, ",")) { long f0, f1; char nm[40]; int sc;
+              if (sscanf(t, "%ld-%ld:%39s", &f0, &f1, nm) != 3) { if (sscanf(t, "%ld:%39s", &f0, nm) != 2) continue; f1 = f0; }
+              sc = (int)SDL_GetScancodeFromName(nm); if (sc <= 0) continue;
+              if (frame >= f0 && frame <= f1) { kk[sc] = 1; any2 = 1; }
+              if (frame == f0) { SDL_Event ev; memset(&ev, 0, sizeof ev); ev.type = SDL_KEYDOWN; ev.key.keysym.scancode = (SDL_Scancode)sc; ev.key.keysym.sym = SDL_GetKeyFromScancode((SDL_Scancode)sc); ev.key.state = SDL_PRESSED; SDL_PushEvent(&ev); } }
+          if (any2) keys = kk; } }
     { /* test aid: one simulated raw press per listed frame */
         const char *e = getenv("LANDSTALKER_RAWPRESS"); lk_raw_k = lk_raw_p = -1;
         if (e) { char l[256]; snprintf(l, sizeof l, "%s", e); for (char *t = strtok(l, ","); t; t = strtok(NULL, ",")) { long f; char kind; char nm[32]; if (sscanf(t, "%ld:%c:%31s", &f, &kind, nm) == 3 && f == frame) { if (kind == 'k') lk_raw_k = (int)SDL_GetScancodeFromName(nm); else lk_raw_p = atoi(nm); } } }

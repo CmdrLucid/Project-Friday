@@ -9346,7 +9346,7 @@
   "Equip with a key and a direction": "키와 방향으로 장비",
   "Short item texts in this menu": "메뉴용 아이템 글",
   "Buy several items at once": "여러 개를 한 번에 구매",
-  "B goes back to the menu bar": "B: 메뉴 위로 이동",
+  "Jump goes back to the menu bar": "점프: 메뉴 위로 이동",
   "Objects stay on moving platforms": "움직이는 발판에 물체 고정",
   "Gaia attack without freezing": "멈춤 없는 가이아 공격",
   "How much enemies hurt Nigel": "적이 {=nigel}에게 주는 피해",
@@ -9365,6 +9365,7 @@
   "Difficulty": "난이도",
   "Keybindings": "키 설정",
   "Quit Game": "게임 종료",
+  "End Test": "테스트 종료",
   "Mods": "모드",
   "SURE?": "정말?",
   "PRESS KEY": "키 누르기",
@@ -9394,9 +9395,12 @@
   "Start": "시작",
   "Copy": "복사",
   "Delete": "삭제",
-  "Button A": "버튼 A",
-  "Button B": "버튼 B",
-  "Button C": "버튼 C",
+  "Action": "행동",
+  "Jump": "점프",
+  "Action 2": "행동 2",
+  "MD A: sword, talk, pick up, OK": "MD A: 검, 대화, 줍기, 확인",
+  "MD B: jump, back in menus": "MD B: 점프, 메뉴에서 뒤로",
+  "MD C: the same as Action": "MD C: 행동과 같음",
   "Quick 1": "빠른 1",
   "Quick 2": "빠른 2",
   "Quick Load": "빠른 불러오기",
@@ -9510,6 +9514,17 @@
   "Push a key door to open it": "열쇠 문을 밀면 열림",
   "xBR": "xBR",
   "Smooth pixel edges (GPU Filters)": "픽셀 가장자리를 부드럽게 (GPU)",
+  "RetroArch Shader": "RetroArch 셰이더",
+  "Slang shader from Mods/shaders": "Mods/shaders의 slang 셰이더",
+  "Shader": "셰이더",
+  "Achievements": "업적",
+  "Achievement Sound": "업적 효과음",
+  "Achievement List": "업적 목록",
+  "Unlock and show achievements": "업적 달성 및 표시",
+  "A sound with the message": "알림과 함께 효과음",
+  "All achievements and your progress": "모든 업적과 진행 상황",
+  "Below 100 %: no more challenges": "100 % 미만: 도전 불가",
+  "NO MORE CHALLENGES IN THIS RUN": "이번 플레이는 도전 불가",
   "Save State": "상태 저장",
   "Load State": "상태 불러오기",
   "Save anywhere, hold for 4 slots": "어디서나 저장, 길게: 슬롯 4개",
@@ -9521,6 +9536,57 @@
   "SAVE STATE": "저장",
   "LOAD STATE": "불러오기",
   "A: OK  B: BACK": "A: 확인  B: 뒤로",
-  "EMPTY": "비어 있음"
+  "EMPTY": "비어 있음",
+  "Ending": "엔딩",
+  "Original ending": "오리지널",
+  "Alternate ending": "대체",
+  "Treasure lost, as in JP / DE": "재보를 잃음 (일본 / 독일판)",
+  "As in US / UK: gold is counted": "미국 / 영국판: 금화가 늘어남",
+  "Pad: Quick 2 has this button": "패드: 이 버튼은 빠른 2가 사용",
+  "Takes the pad button of Action 2": "행동 2의 패드 버튼을 사용"
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}재, 재보가...{Pause1s} 땅속으로{SoftNewLine}가라앉아 버렸어...{Pause1s} 모처럼 여기까지{SoftNewLine}왔는데..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}금화가 5000만 닢은{SoftNewLine}있었지! 보석도 잔뜩 있었고!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}이 근처에 떨어진 거{SoftNewLine}없을까?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}하나도 없어!{Pause1s}{SoftNewLine}한 닢도 없다고!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}그 많던 재보가...{Pause1s}{SoftNewLine}전부 날아가 버렸어...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}됐어, 이제!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}앗! 화났지? 재보를{SoftNewLine}손에 못 넣어서!{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}화 안 났어! 보물{SoftNewLine}사냥꾼을 하다 보면 이런 일은{SoftNewLine}흔하다고! 쳇!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}자, 자!{Pause1s} 그럼 내가{SoftNewLine}재보보다 훨씬, 훨씬 좋은 걸 줄게!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}내 마음이야!{Pause1s} 어때?{SoftNewLine}기뻐?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
  }
 }

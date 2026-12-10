@@ -86,6 +86,143 @@ Claude AND later by modders in a room editor. NOT in any release yet, NOT in the
   show back edges = grass meeting grass, read as floating wall pieces).
 - Next: stairs for the dark wall (mirror?), then paths / flower beds; later FG (sprite occlusion behind terraces) when rooms go into the game.
 
+## Room editor in the Mod Workshop (user decision 2026-12-09)
+User (2026-12-09, after the 2.0 release): extend the Mod Workshop so players build NEW rooms (any number) and link them, painted like in
+RPG Maker; the element library is what they place; the light (shadow map etc.) must be right at once for everything placed; more placeable
+elements are needed. This replaces stage 6 above ('only when the user wants it'): the user wants it now. Decisions:
+| Topic | Decision |
+|---|---|
+| Way into own rooms | for now a 'Test room' button in the workshop (Nigel is put into the room, an exit leads back); real entrances (warp trees / a door in an original room) decided later |
+| First editor version | ground + walls (heights, terraces, Destel walls, stairs), objects from the library, exits between own rooms, figures + chests |
+| Next new elements | village / Destel first (paths, flower beds, fences, houses, canal), one at a time with the user's OK |
+| Off = original | own rooms exist only while the mod is on; with it off the game is bit exact |
+| Editor look + use | layout and handling like RPG Maker (tool bar, layer choice, object palette on the left, drawing area on the right, paint / fill / rectangle / eraser, test button), but in OUR look (options menu style of the workshop) (user 2026-12-09) |
+| Editor details (mock-up 1, 2026-12-09) | layout OK so far (tool bar, palette left with Gelände / Objekte / Treppen / Ausgänge / Figuren, room list below, room canvas with grid + golden cursor + ghost of the element, keys line); NEW: 'Ebene ausblenden' (show / hide objects, figures, grid). 'Bodenhöhe' 1 / 2 / 3 / 4 = the floor height the pen paints (internally 1 / 5 / 9 / 13: terraces in steps of 4 with the Destel walls; user 2026-12-09: '1/5/9 verwirrend'); 'Ebenen' = show / hide Boden, Objekte, Figuren, Raster like Photoshop layers (user). Mock-up 2 (user: top bar too cramped -> TOOL SIDE BAR on the right, with ICONS + labels, collapsible to icons only): Werkzeug (Stift, Rechteck, Füllen, Radierer, Pipette), Bodenhöhe 1..4 buttons, Ebenen (icon each; hidden = red stroke), Rückgängig / Wiederholen; the top line keeps only the tabs + the room name; palette + room list stay left. Mock-up local: ~/Project-Friday-Test/Mockups/raum_editor/ |
+
+### Technical plan (lead's proposal 2026-12-09, each step with the user's OK before the next)
+1. **Feasibility probe (dev switch, headless first):** load a room file in the game through a CARRIER room: the game loads a real room
+   (its tileset / palette / music), right after `LoadRoomPath $002824` the own room replaces the RAM arrays (`g_HeightMap $FFD192`, FG
+   `$FF7C02`, BG `$FFA6CA`; entities cleared) and the own renderer draws the room's own picture instead of the blocks. Goal: Nigel walks
+   draft 6, climbs the stairs, hits walls, leaves through an exit. Biggest unknown: picture (mixed tilesets / palettes: the own renderer
+   draws RGB, so a pre-composed picture with an FG / priority layer is the simplest), exits (the connection table is in the ROM:
+   hook the warp lookup for own rooms).
+2. **Element pictures at first start:** `firstrun.py` (Python + the player's ROM, already there) renders every library element and brush
+   piece into the player's own folder (nothing ROM-derived in git); the game / editor (C) only places these pictures. So the editor needs no
+   port of roomkit.py's ROM decoding.
+3. **Light for own rooms:** terrain light geometry straight from the heights; every library element carries its own near-final 3D light
+   model (LESSONS top: never boxes), placed with the element -> shadow map built automatically. A new element = picture + light model + footprint.
+4. **Editor page 'Rooms' in the workshop:** left bar (ground / height / wall brushes, objects, exits, figures, chests), right the room in the
+   game's view; pad (D-pad cursor), touch and mouse; undo; files in `Mods/rooms/*.json` (same format as `roomkit/rooms/`).
+5. **Exits between own rooms**, then **figures and chests** (entity list of the carrier room replaced; dialogue from own texts).
+6. **More elements** (village / Destel first), in parallel from step 3 on.
+
+### Progress step 1 (2026-12-09, Deck, Opus 5.5; headless only, NOT played by the user)
+- `tools/ownroom_export.py ROM ROOM.json OUT.lkroom` (roomvillage.compose split out as a function) -> binary own room: height map in RAM
+  order + picture in the own renderer's image coordinates + per pixel surface cell. Draft 6: 1472 x 1172 px, 2116 floor cells, 246 blocked
+  (pines, pillars, trees, stair railings), ~80 s, 10 MB (uncompressed; ROM-derived, test folder only).
+- `tools/patch_ownroom.py` (LK_OWNROOM v1, build.sh after patch_roommodel; switch LANDSTALKER_OWNROOM=file): pre-hook on
+  LoadRoom_SetPlayerZ `$002896` writes the height map + clears the FG / BG arrays; the own renderer's pixel loop shows the file's picture.
+- WORKS (hidden window, carrier 726, LANDSTALKER_WARP=726:35.08,53.08 + LANDSTALKER_GOTO): the village shows, Nigel stands at Z $10
+  (ground 1), walks, is blocked by the step in front of a stair. Learned: the RAM height map index = game cell = room file cell + 12
+  (the first try wrote it 12 cells off: Z 0, Nigel stuck); warp / overlay tiles are DECIMAL, sub-tile hex.
+- v2 (same day, user: 'brauchen wir den Traegerraum? ... generell einen neuen aufsetzen'): OWN ROOM NUMBERS 816..1023 (the game masks
+  warp / exit room words with $3FF, so below 1024; every room-indexed array of our runtime has 1024 entries). Index tables hooked:
+  LoadRoomParams `$002B4E` (d0 -> template room: tileset / blocks / palette / heights / music), SetRoomVisited `$00293C` (skipped),
+  InitialiseSprites `$01953A` (run with g_RmNum1 = room 11, the first without figures, then back); SetPlayerZ pre-hook as before; own renderer:
+  rooms 816..1023 drawn when loaded, lk_o_room_load reads the template's tileset. Searched lists (exits, transitions, fall / climb, dialogue,
+  gfx swaps) simply do not find the number. CHECKED (hidden window): LANDSTALKER_WARP=900:35.08,53.08 -> room 900 loads (template 726), picture
+  right, Nigel walks, blocked by the pine group (file 26..28 / 40..42 = game 38..40 / 52..54); Lighting On at 12 h / 22 h: no crash, but the
+  room is BLACK (the GPU light composes the scenery from the block layers, empty here) -> step 3.
+- STAIRS CHECKED (hidden window, input script: Up+Right held, jump $0010 every 30 frames from the foot 900:30.00,52.08): Z $10 -> $21 -> $31
+  -> $41 -> $51, then on the level 5 terrace (Z $50), walks on to the level 9 wall (game Y 20). Steps are jumped as in the original.
+- v3 FIGURES BEHIND SCENERY (same day): the export stores per picture pixel z16 = 16 x the height of the 3D point it shows (terrain: the ray
+  cast's hit; element: a vertical billboard through its anchor cell centre, z = (8 (x + y) - sy) / 16); every figure pixel keeps
+  K = 8 (x + y) of its figure (entity +14 / +16 world words: K = (X + Y) / 2 - 192); on the same screen pixel the figure's z = (K - sy) / 16,
+  so a figure pixel is hidden where z16(scenery) > K - sy + 4 (one comparison, no sorting). CHECKED: Nigel behind the bush (30, 38): legs
+  hidden; beside the pine group: the front pines cover him. Not yet: the sprint pose canvas (patch_sprintanim) keeps the last K of its pixel.
+- v4 / v5 EXITS + FADES (same day): room file "exits": [{"at": [x, y], "dir": "NE|SE|SW|NW|door", "to": ROOM, "to_at": [X, Y] (target game
+  cells)}]. An edge exit is built like the original (V: Destel 726 front edge to 482: door cells $0103 (type 3 = door SW, height 1), then
+  corridor $2100 (blocked for NPCs only), then the warp cell $2106 (type 6) where the connection sits): HandleFloorDoorSW `$006184`-chunk
+  fires only with SubY > 9 and facing SW, plays the walk-out, the walk-out reaches the type 6 cell and ApplyWarpAtPlayerTile `$00A0C2` finds
+  it in WarpTbl `$FF1218` (6 bytes per entry: x, y, room word, target x, y; $FF end; max 32). LoadAllWarps `$009EF8` is replaced for own
+  rooms (the list = the file's exits). Earlier tries: a door cell with void behind it never fires (SubY > 9 unreachable); a lone type 6 cell
+  needs the walk-out playback. CHECKED: room 900 -> exit (26..27, 45) SW -> Destel 726 at (58, 61) (frame 2280). Fades: the own picture is
+  darkened with the room line's fade level (lk_o_lvl0, DarkenColour); lk_o_palette had to read the TEMPLATE's room palette (else the level
+  search matched an empty palette at level 0): fade in after the warp and fade out at the exit checked on pictures.
+- EDGES + EXIT LOOK (same day, user: 'Ausgang ist im Original aber immer angedeutet im Raum ... ausserdem passt der Rand in unserem Raum noch
+  nicht'): (1) the terrain was drawn in whole 16 px blocks and the ground went on outside the room (H defaulted to the ground height) ->
+  saw-tooth edges; now H = None outside the room, pixel exact cut along the cell edge, the side faces towards the void stay black (V: Destel
+  726 front edge = grass block $168 with a transparent lower half, no fringe; an 'edge piece' entry with null cfg is supported by
+  roomterrain.py but not used). (2) exits get a LOOK from the set ('exit_looks'): "path_sw" = the 6 cells of Destel's exit to 482 (door row,
+  corridor, warp row, stream 46..47 / 47..49) copied 1:1 onto the exit's cells -> a dirt path tongue over the edge as in the original.
+  Room file exits now have "width" (one warp entry per column, target cells side by side). USER CHECK OPEN (picture).
+- STEP 3 LIGHT, first cut (same day, hidden-window GPU pictures, NOT played): (1) Lighting On showed a black room: GPU-composed lines skip
+  lk_own_row's pixel loop -> own room lines stay CPU lines (late part of patch_ownroom.py after patch_gpucomp: '&& !lk_or_room_on(rm)' in the
+  GPU line test; the GPU light still runs on them). (2) 12 h == 22 h: 20 reads of the ROM room table by the light / day-night / window code used
+  room 900 -> all now read the template's entry (outdoor, tileset 7). (3) element light shapes from the ORIGINAL light data, no new models:
+  elements.json "light": pine / bush = plant model instances (data/plants.json models, at game cell * 16 + 15 like their source rooms 457 /
+  424), stone pillar = data/proxies/pillar_564_0.obj, big tree / tree house = warp_tree_510.obj, moved with the element (OBJ copies in the test
+  folder); plant instances travel in the room file (v6) and are appended to the light's plant rows at room load (lk_lt_plant made swappable);
+  meshes + 'plantcells' ops go through 'ownroom_export.py --lightdata BIN' (data/light_proxies.json + the room's ops -> patch_lights.py
+  --data-bin, 335 MB, test aid LANDSTALKER_LIGHTDATA). CHECKED (light / unlit ratio picture, 15 h): pillar, pine group, terrace wall and Nigel
+  cast shadows; night = blue. Open: the light data file is a test aid (a runtime path for own rooms' meshes is needed before the editor),
+  stairs / railings have no light shapes yet (only the height map), the sword glow at night not checked.
+- LIGHT SHAPES IN THE ROOM FILE (v7, same day): the exporter runs 'patch_lights.py --data-bin' on this room's ops ALONE (3.9 MB for room 900:
+  216 corrections, 11 moved meshes) and puts the blob into the .lkroom; at the light's room build (before the corrections block) the game appends
+  its rows (mesh numbers + the built-in mesh count) and meshes to copies of the built-in tables and restores them in any other room
+  (lk_or_ltswap; the LANDSTALKER_LIGHTDATA test aid keeps its own tables). CHECKED: picture == the 335 MB light data file version (mean diff 0);
+  Destel 726 with the switch set == without (cmp equal).
+- COMPOSER IN THE GAME (user 2026-12-09 'A': the game draws own rooms itself, for a live editor): tools/roomkit_cat.py cuts every kit
+  piece from the player's ROM once into build/roomkit.cat (3 MB, ~1 min; build.sh runs it when a recipe changed; TODO firstrun.py for players):
+  blocks, terrain pieces, exit looks, freed stairs, element pictures at a canonical placement + footprints + light (plant models, plant cells,
+  meshes as tools/patch_lights.py builds them). tools/ownroom_compose.c = C port of roomstairs.paint / roomterrain cast, world_of,
+  straight_block / roomvillage.compose / ownroom_export (height map words, exits, start, light rows + moved meshes), with a tiny JSON reader;
+  included into func_table.c by patch_ownroom.py (v8): LANDSTALKER_OWNROOM=<room .json> (or a folder; "room" / "template" in the json,
+  default 900 / 726) composes at start. PROOF: tools/ownroom_compose_check.py (standalone build of the composer vs ownroom_export.py):
+  header, height map, picture (game rounding), z16, exits, plant models, light rows, mesh cells EQUAL, mesh corner positions <= 0.0001
+  (118 normal components differ: the Python path rebuilds normals from its moved 3 decimal OBJ copy, the composer keeps the original model's);
+  game pictures with the json == with the exported .lkroom (cmp, Lighting On and Off, 15 h). Compose time 1.3 s -> 0.5 s (rays start just above the highest floor instead of at 16, the z map reuses the terrain pass' rays; still SAME ROOM).
+- STEP 4 EDITOR PAGE (LK_MODWS v30, 2026-12-09, NOT played by the user yet): tools/modws/roomed.c (appended to modws.c by patch_modws.py) =
+  workshop tab 5 'Rooms' (bar order last): palette (Gelände / Objekte (Baum = pine, user) / Treppen / Ausgänge / Figuren 'later' + thumbnails
+  from the catalogue + room list of <mods>/rooms/*.json + 'New room'), the room drawn from the composer (same code as the game, included
+  again: all composer functions static), grid, golden cursor, ghost of the element, tool side bar (icons + labels, collapsible; Stift /
+  Rechteck / Füllen / Radierer / Pipette, Bodenhöhe 1..4 = 1 / 5 / 9 / 13, Ebenen Boden / Objekte / Figuren / Raster, Rückgängig /
+  Wiederholen = 40 snapshots), recompose after every change (~0.5 s). Keys: D-pad = cursor like Nigel (up = -x -y ...), confirm = set,
+  second action = erase, Y role = next tool, SELECT = next category, R3 = next item, 1..4 = floor height, Ctrl+Z / Ctrl+Y, START / F5 =
+  'Test room' (saves <mods>/rooms/room_N.json, func_table.c lk_or_test composes it, the game loop hook $001788 warps Nigel to its start
+  cell when the workshop closes); mouse / touch: click palette / bar, left = set (drag paints with the pen), right = erase, middle drag =
+  pan, wheel = floor height. Stairs go on the cell in front of a wall one floor height up; exits on the room edge lead back to where the
+  workshop was opened (2 wide, the dirt path look on SW). LK_OWNROOM v9: the hooks are always in (inert without own rooms), CHECKED:
+  rec_20261208_2111 replayed 14 400 frames with quick loads, all 121 checkpoints equal to the recording.
+- STEP 4b EDITOR BASICS ('Punkt 2', 2026-12-09, NOT played by the user): (1) EXIT TARGETS: on the Ausgänge palette a 'Ziel' list = back to
+  where the workshop was opened, or any own room of the list; the pen on an existing exit changes its target; arrival = the target room's exit
+  back to this room (its warp cell), else its front middle; the status line shows '-> target'. (2) RENAME: click on the room name (tab line),
+  L3 or F2; typing through the workshop's text input path (lk_ws_typing / lk_ws_event hooks), Enter / confirm keeps, Esc / back cancels.
+  (3) ROOM LIST: 3 rows with number + name, wheel over the list scrolls, 'n/total'; up to 512 files; names / numbers cached per scan.
+  (4) HOLES: Bodenhöhe 'Loch' (= 0): room file "holes": [[x0, y0, x1, y1], ...] (C composer + roomstairs.py: no floor; elements on a hole are
+  skipped in both; stairs / exits refuse holes); proof: room 900 with 2 holes, C == Python (SAME ROOM), picture: black pits like the room edge.
+  (5) SPEED: composing runs in a background thread (SDL thread + mutex around the JSON reader; the old picture stays until the new one is
+  there; one job at a time, the newest state follows); the first picture of a room is waited for. Every change is SAVED at once
+  (<mods>/rooms/room_N.json). Not yet: pad navigation of the room / target lists (touch / mouse work), pairing exits automatically.
+- Open in step 1: light (Lighting On = black room), the way back INTO an own room from an original room (test button / door), sprint pose depth.
+
+### Goal: whole dungeons / a sequel, shared between players (user 2026-12-09)
+User: with the tool players could build complete own dungeons or even a Landstalker sequel; other players must be able to INSTALL these
+mods, makers must EXPORT them, and players with several must MANAGE them. Decisions: the packages are just called 'Mod' in the game (no own
+name); how a player enters an installed mod is decided later (options: own game start, an entrance in an original room, the warp trees).
+Design (lead's proposal, to build after the editor basics):
+- A room mod = a folder / zip: manifest (name, author, version, description, language texts later) + rooms/*.json; NO ROM data (room files
+  only name kit pieces; every player's game draws them from his own ROM + catalogue) -> free to share like the text mods.
+- Export on the Rooms page (zip into <mods>/export, like the texts' export); import + list on the Mods page (<mods>/import as today); per mod
+  On / Off, delete, info.
+- Room numbers: each mod numbers its rooms itself (1, 2, 3 ...); the game maps them to free numbers at load and rewrites the exits inside
+  the mod -> two mods never collide. LIMIT RAISED (LK_OWNROOM v10, same day, user 'die Grenze gleich erweitern'): own rooms 816..32767
+  (~32 000). Checked: the game compares room words in full (CheckForRoomTransition / GetOriginalRoomNum / fall + climb lists / dialogue
+  table / WarpTbl), only the ROM's own connection entries are masked with $3FF (never compared with an own room: LoadAllWarps is replaced
+  there); every runtime table indexed by room is bounded (roommodel, roommap, worldmap 4096, autokey, lagstat & 1023). Test: room 5000
+  composed + lit == room 900 (cmp), exit 5000 -> 726 works. New editor rooms are numbered from 1024 on.
+- Later in a mod: own texts, music, figures, chests, story flags of its own (never the original's flags).
+
 ## Open
 - How the gates name their target (signs, a sister who explains, both).
 - 10 trees: one gate each, or one gate for the two Greenmaze trees.

@@ -56,7 +56,24 @@
      17408
     ]
    ],
-   "status": "OK by the user 2026-12-03 (x4 check: capital, shaft and foot complete, no pine)"
+   "status": "OK by the user 2026-12-03 (x4 check: capital, shaft and foot complete, no pine)",
+   "light": {
+    "mesh": {
+     "file": "proxies/pillar_564_0.obj",
+     "cells": [
+      47,
+      21,
+      47,
+      21
+     ],
+     "src_cell": [
+      47,
+      21
+     ],
+     "src_z": 16
+    },
+    "note": "the measured pillar model of room 564 (remake/recipes/pillar_739), moved with the element"
+   }
   },
   "pine_two_oaks": {
    "name": "Pine behind two round trees (Greenmaze)",
@@ -302,7 +319,19 @@
      17152
     ]
    ],
-   "status": "OK by the user 2026-12-03"
+   "status": "OK by the user 2026-12-03",
+   "light": {
+    "plants": [
+     [
+      "pine",
+      15,
+      15,
+      0
+     ]
+    ],
+    "plantcells": true,
+    "note": "light model = the plant model 'pine' (data/plants.json), at game cell * 16 + 15 like room 457's pine at seed (8, 13): (335, 415)"
+   }
   },
   "bushes_four": {
    "name": "Four round bushes (room 488)",
@@ -418,7 +447,18 @@
      256
     ]
    ],
-   "status": "OK by the user 2026-12-03"
+   "status": "OK by the user 2026-12-03",
+   "light": {
+    "plants": [
+     [
+      "bush",
+      15,
+      15,
+      0
+     ]
+    ],
+    "note": "plant model 'bush', like room 424's bush at seed (11, 12): (383, 399)"
+   }
   },
   "big_tree_top": {
    "src": 512,
@@ -2102,6 +2142,46 @@
    ],
    "footprint": [
     [
+     -3,
+     -1,
+     18944
+    ],
+    [
+     -3,
+     0,
+     18944
+    ],
+    [
+     -3,
+     1,
+     18944
+    ],
+    [
+     -3,
+     2,
+     18944
+    ],
+    [
+     -2,
+     -1,
+     18944
+    ],
+    [
+     -2,
+     0,
+     18944
+    ],
+    [
+     -2,
+     1,
+     18944
+    ],
+    [
+     -2,
+     2,
+     18944
+    ],
+    [
      -1,
      -1,
      18944
@@ -2182,7 +2262,26 @@
      0
     ]
    ],
-   "status": "OK by the user 2026-12-03"
+   "status": "OK by the user 2026-12-03",
+   "light": {
+    "mesh": {
+     "file": "proxies/warp_tree_510.obj",
+     "cells": [
+      23,
+      22,
+      38,
+      36
+     ],
+     "src_cell": [
+      32,
+      28
+     ],
+     "src_z": 0,
+     "floor": 0
+    },
+    "note": "the big apple tree model of the tree-warp map (remake/recipes/warp_tree_510), moved with the element (tree house: same tree, the open door is only drawn)"
+   },
+   "footprint_note": "2026-12-09 (user: one could walk into the big tree): the trunk of room 512 is 12 blocked cells (x 17..20 y 15..16, x 17..18 y 17..18, door 19,17); the extracted footprint had only the right 4 + the door column; the left 8 added (height 10 blocked like the rest)"
   },
   "tree_door_piece": {
    "name": "Big warp tree trunk with the open door, no face (tree room 512 swap piece)",
@@ -2487,6 +2586,46 @@
    ],
    "footprint": [
     [
+     -3,
+     -1,
+     18944
+    ],
+    [
+     -3,
+     0,
+     18944
+    ],
+    [
+     -3,
+     1,
+     18944
+    ],
+    [
+     -3,
+     2,
+     18944
+    ],
+    [
+     -2,
+     -1,
+     18944
+    ],
+    [
+     -2,
+     0,
+     18944
+    ],
+    [
+     -2,
+     1,
+     18944
+    ],
+    [
+     -2,
+     2,
+     18944
+    ],
+    [
      -1,
      -1,
      18944
@@ -2567,7 +2706,26 @@
      0
     ]
    ],
-   "status": "to check"
+   "status": "to check",
+   "light": {
+    "mesh": {
+     "file": "proxies/warp_tree_510.obj",
+     "cells": [
+      23,
+      22,
+      38,
+      36
+     ],
+     "src_cell": [
+      32,
+      28
+     ],
+     "src_z": 0,
+     "floor": 0
+    },
+    "note": "the big apple tree model of the tree-warp map (remake/recipes/warp_tree_510), moved with the element (tree house: same tree, the open door is only drawn)"
+   },
+   "footprint_note": "2026-12-09 (user: one could walk into the big tree): the trunk of room 512 is 12 blocked cells (x 17..20 y 15..16, x 17..18 y 17..18, door 19,17); the extracted footprint had only the right 4 + the door column; the left 8 added (height 10 blocked like the rest)"
   }
  }
 }

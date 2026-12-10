@@ -1,7 +1,7 @@
 {
  "version": 1,
  "name": "Destel terrace (4 height units, grass)",
- "note": "Pieces per floor cell: key = the cell's 3 x 3 neighbourhood (height differences, order (-1,-1) (0,-1) (1,-1) (-1,0) (1,0) (-1,1) (0,1) (1,1)) + parity along the wall; every BG block the cell owns (block centre shows the cell) is copied from the same offset of the source cell. FG of straight pieces stays empty (the sources' FG holds bush trunks / pine feet). User OK 2026-12-03: straight light + dark wall. Corners, wall ends, inner corners: no pieces of their own; tools/roomterrain.py cuts them pixel by pixel from the straight walls (user OK 2026-12-03: \"sieht gut aus\", hard cuts without an edge line, back edges grass to grass).",
+ "note": "Pieces per floor cell: key = the cell's 3 x 3 neighbourhood (height differences, order (-1,-1) (0,-1) (1,-1) (-1,0) (1,0) (-1,1) (0,1) (1,1)) + parity along the wall; every BG block the cell owns (block centre shows the cell) is copied from the same offset of the source cell. FG of straight pieces stays empty (the sources' FG holds bush trunks / pine feet). User OK 2026-12-03: straight light + dark wall. Corners, wall ends, inner corners: no pieces of their own; tools/roomterrain.py cuts them pixel by pixel from the straight walls (user OK 2026-12-03: \"sieht gut aus\", hard cuts without an edge line, back edges grass to grass). Room edges to the void (2026-12-09): plain straight cut along the cell edge, the side faces towards the void stay black (V: Destel 726 front edge cells 12..15 / 47 = grass block $168 whose lower half is transparent; no fringe). tools/roomterrain.py supports an edge piece (cfg with null) if a set ever needs one.",
  "grass": {
   "room": 726,
   "bg_block": 25
@@ -187,6 +187,20 @@
    ],
    "note": "FG + BG (step fronts in FG hide the post feet); canal water colours dropped; the railing piece between the front and the middle right post repeated one cell along the side where Destel shows only the dark flank above the canal (user 2026-12-03)",
    "ok": "2026-12-03"
+  }
+ },
+ "exit_looks": {
+  "path_sw": {
+   "name": "dirt path tongue at a front (SW) edge exit, 2 cells wide",
+   "room": 726,
+   "door": [
+    46,
+    47
+   ],
+   "dir": "SW",
+   "width": 2,
+   "note": "source = Destel 726 exit to 482 (game cells 58..59 / 59..61 = stream 46..47 / 47..49): door row (type 3), corridor row ($21xx), warp row ($2106); the picture of these 6 cells is copied 1:1 (grass-to-dirt transition included)",
+   "ok": "pending (2026-12-09)"
   }
  }
 }

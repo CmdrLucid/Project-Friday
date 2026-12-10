@@ -111,7 +111,7 @@ _K = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui_keys.json")
 if os.path.isfile(_K):
     _keys = set(json.load(open(_K, encoding="utf-8")))
     for _f in sorted(os.listdir(_L)):
-        if not _f.endswith(".json") or _f in ("names.json", "friday_hints.json", "en_items.json", "en_tone.json"): continue
+        if not _f.endswith(".json") or _f in ("names.json", "friday_hints.json", "en_items.json", "en_ending.json", "en_tone.json"): continue
         _miss = sorted(_keys - set((json.load(open(os.path.join(_L, _f), encoding="utf-8")).get("ui_text") or {})))
         if _miss: errors.append(f"lang/{_f}: {len(_miss)} UI texts not translated (python3 tools/uikeys.py lists them): {_miss[:5]}")
 # 2026-12-02 (release check: the AppImage lacked tools/modws + tools/musicmod and the first build stopped): every tools/ sub folder a tool loads

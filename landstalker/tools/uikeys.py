@@ -137,7 +137,7 @@ def split_args(a):
 def lang_ui():
     out, L = {}, os.path.join(ROOT, "lang")
     for f in sorted(os.listdir(L)):
-        if not f.endswith(".json") or f in ("names.json", "friday_hints.json", "en_items.json"): continue
+        if not f.endswith(".json") or f in ("names.json", "friday_hints.json", "en_items.json", "en_ending.json"): continue
         d = json.load(open(os.path.join(L, f), encoding="utf-8"))
         code = "ja" if f == "ja_map.json" else f[:-5]
         if code == "en_tone": continue   # English (JP) keeps the English menus

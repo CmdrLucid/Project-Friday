@@ -7,6 +7,8 @@ Related: `MODDING.md` = how mods and the HTML page work today; `../../MOD_WORKSH
 **Contents:** 1 Goal | 2 Decisions | 3 Pages | 4 Display and fonts | 5 Input | 6 Files, import, safety | 7 'Apply' without a restart | 8 Steps with tests | 9 Open questions | 10 Ways not taken
 
 ## 1. Goal
+**2026-12-09 (user): a ROOM EDITOR page ('Rooms') comes into the workshop: own rooms, linked, painted from the element library; its plan lives in `ROOM_EDITOR_PLAN.md` section 'Room editor in the Mod Workshop'.**
+
 One place in the game for all mods: music, texts, character names, switching mods on and off, import. It replaces the HTML page (`Mod Workshop.html`) once it can do everything.
 
 **Why:** a web page may not look into folders, Firefox cannot save into them, the Deck's Flatpak browsers read only the opened file, and the page (2.6 MB with its data) is only rewritten at a game start. Songs
@@ -221,3 +223,5 @@ priests char:06 / 12 / 14 / 28 / 38 / 43 / 52 renamed 'テスト'): the dialogue
 - [x] **Own sound effects, 2026-12-04 (LK_MUSICMOD v12 / LK_MODWS v24, HANDOFF 0a617):** replaceable from the Sound effects page (Mods/sounds/sounds.json).
 
 - 2026-12-05 (HANDOFF 0a630): Sound effects page bug check: the drop-down preview of a file is matched to the original effect like in the game; own-effect listening is a real preview that ends by itself (LK_MUSICMOD v15 / LK_MODWS v27).
+- 2026-12-10 (user): Mods is the leftmost tab (lk_ws_order { 3, 0, 4, 1, 2, 5 }) and the workshop opens on Mods (was Music, 2026-12-02).
+- [x] **Sub-blocks of the language files moddable, 2026-12-10 (user: 'die neuen Texte auch in der Mod-Werkstatt?'):** ending_jp (Options > Ending = Original), items_jp / items_jp_names (Options > Items = Japanese); flat blocks in <mods>/lang/<code>.json (tools/modlayer.py NESTED), originals = our English (lang/en_ending.json / en_items.json), Japanese: ending_jp only.

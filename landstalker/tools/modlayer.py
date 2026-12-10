@@ -22,6 +22,8 @@ No game data in a mod file: only the modder's own text.
 import hashlib, json, os, subprocess, sys
 
 LANG_BLOCKS = ("strings", "names", "item_dialog")     # entries {"h": hash of the English source, "t": text}
+NESTED = {"ending_jp": ("ending_jp", "strings"), "items_jp": ("items_jp", "strings"), "items_jp_names": ("items_jp", "names")}   # (2026-12-10) sub-blocks of a language file: Ending = Original (LK_ENDING v1), Items = Japanese lines / names (LK_JPITEMS); mod file: flat {id: text} like 'strings'
+LANG_NESTED = tuple(NESTED)
 LANG_PLAIN = ("map_areas", "ui_text", "friday", "charnames")   # plain strings (our own keys, no English source); friday = Friday hints {hint id: gentle text} (lang/friday_hints.json); charnames = MOD LAYER 2 character names {names.json key: name} (Names = Localized only)
 
 
@@ -54,7 +56,7 @@ def sync(rom, src, outdir):
     """what a start does: rebuild every language whose mod file is newer than its built file, or whose mod file was removed since it was
     built with one (<code>.modded from langbuild) (langbuild --only, ~3 s each), then rewrite the workshop page (tools/modpage.py, only when an input changed)"""
     here = os.path.dirname(os.path.abspath(__file__))
-    for sub in ("lang", "music", "sounds", "import", "export"):   # GitHub #30: the player finds the folders the docs name instead of making them (wrong place)
+    for sub in ("lang", "music", "sounds", "import", "export", "shaders"):   # shaders: RetroArch slang presets (tools/patch_rashader.py)   # GitHub #30: the player finds the folders the docs name instead of making them (wrong place)
         try:
             os.makedirs(os.path.join(mods_dir(), sub), exist_ok=True)
         except OSError:
@@ -152,7 +154,16 @@ def save_lang_mod(code, mod):
 
 
 def count(mod):
-    return sum(len(mod.get(b) or {}) for b in LANG_BLOCKS + LANG_PLAIN)
+    return sum(len(mod.get(b) or {}) for b in LANG_BLOCKS + LANG_NESTED + LANG_PLAIN)
+
+
+def block_dict(lang, blk, create=False):
+    """the entries of a mod block inside a language file: top-level blocks, or the sub-block of NESTED ({} when missing; create = make it)"""
+    if blk in NESTED:
+        top, sub = NESTED[blk]
+        if create: return lang.setdefault(top, {}).setdefault(sub, {})
+        return (lang.get(top) or {}).get(sub) or {}
+    return lang.setdefault(blk, {}) if create else lang.get(blk) or {}
 
 
 def apply(lang, mod, en=None, check=None):
@@ -170,6 +181,15 @@ def apply(lang, mod, en=None, check=None):
             if ent is None:
                 if en is None or en.get(k) is None: bad.append((blk, k, "no such entry")); continue
                 ent = lang[blk][k] = {"h": hashlib.sha1(en[k].encode("utf-8")).hexdigest()[:8]}
+            ent["t"] = t; n += 1
+    for blk in LANG_NESTED:   # (2026-12-10) only entries the language already has (they carry the hash of their English source)
+        if not isinstance(mod.get(blk) or {}, dict): bad.append((blk, "", "not a block of texts (must be {id: text})")); continue
+        for k, t in (mod.get(blk) or {}).items():
+            if not isinstance(t, str): continue
+            why = check(blk, k, t) if check else None
+            if why: bad.append((blk, k, why)); continue
+            ent = block_dict(lang, blk).get(k)
+            if ent is None: bad.append((blk, k, "no such entry")); continue
             ent["t"] = t; n += 1
     for blk in LANG_PLAIN:
         if not isinstance(mod.get(blk) or {}, dict): bad.append((blk, "", "not a block of texts (must be {id: text})")); continue

@@ -24,6 +24,8 @@ CAPSTONE = "capstone==5.0.6"
 MINIZ_VERSION = "3.0.2"   # unzip code of the one-file exe (packaging/launcher_win.c PF_ONEFILE), MIT
 MINIZ_URL = "https://github.com/richgel999/miniz/releases/download/%s/miniz-%s.zip" % (MINIZ_VERSION, MINIZ_VERSION)
 MINIZ_SHA256 = "ada38db0b703a56d3dd6d57bf84a9c5d664921d870d8fea4db153979fb5332c5"
+LIBRA_URL = "https://github.com/SnowflakePowered/librashader/releases/download/librashader-v0.6.2/librashader-x86_64-windows-0.6.1-optimized.zip"   # RetroArch slang shaders (MPL-2.0); ABI 2 / API 2 like the Linux build (2026-12-10)
+LIBRA_SHA256 = "b6a294f4d454df78edafa6819f5e1688d2d3153d7f4a7e495d6a3afbb5bf5f16"
 ONEFILE = "Project-Friday-windows-x64.exe"   # the one-file exe (user 2026-12-04: one exe for everything; GitHub #30 a portable version)
 
 
@@ -56,6 +58,8 @@ def main():
     pyzip = fetch(PY_EMBED, os.path.join(CACHE, os.path.basename(PY_EMBED)))
     sdl_tar = fetch(SDL_URL, os.path.join(CACHE, os.path.basename(SDL_URL)))
     mzip = fetch(MINIZ_URL, os.path.join(CACHE, os.path.basename(MINIZ_URL)))
+    lzip = fetch(LIBRA_URL, os.path.join(CACHE, os.path.basename(LIBRA_URL)))
+    if hashlib.sha256(open(lzip, "rb").read()).hexdigest() != LIBRA_SHA256: sys.exit("librashader download: wrong checksum")
     if hashlib.sha256(open(mzip, "rb").read()).hexdigest() != MINIZ_SHA256:
         sys.exit("miniz download has the wrong checksum: " + mzip)
     mzdir = os.path.join(CACHE, "miniz-" + MINIZ_VERSION)
@@ -86,7 +90,7 @@ def main():
         p = os.path.join(ROOT, "tools", f)
         if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".sh", ".html")):
             copy(p, os.path.join(pkg, "tools", f))
-    for sub in ("worldmap", "modws", "musicmod"):   # worldmap: the world map code + its hand data (tools/worldmap.py; from Project Tuesday by opojp, MIT); modws: the Mod Workshop page code + its words (patch_modws.py, modwsdata.py); musicmod: own songs (patch_musicmod.py) - modws / musicmod were missing = the build stopped (package test 2026-12-02)
+    for sub in ("worldmap", "modws", "musicmod", "rashader", "achieve"):   # worldmap: the world map code + its hand data (tools/worldmap.py; from Project Tuesday by opojp, MIT); modws: the Mod Workshop page code + its words (patch_modws.py, modwsdata.py); musicmod: own songs (patch_musicmod.py) - modws / musicmod were missing = the build stopped (package test 2026-12-02)
         for f in sorted(os.listdir(os.path.join(ROOT, "tools", sub))):
             p = os.path.join(ROOT, "tools", sub, f)
             if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".txt")):
@@ -106,6 +110,8 @@ def main():
     for f in ("libSDL2main.a", "libSDL2.dll.a"):
         shutil.copy2(os.path.join(mg, "lib", f), os.path.join(vs, "lib", f))
     shutil.copy2(os.path.join(mg, "bin", "SDL2.dll"), os.path.join(vs, "bin", "SDL2.dll"))
+    os.makedirs(os.path.join(pkg, "vendor", "librashader"))   # RetroArch slang shaders: firstrun.py copies the dll next to the game
+    with zipfile.ZipFile(lzip) as z: open(os.path.join(pkg, "vendor", "librashader", "librashader.dll"), "wb").write(z.read("librashader.dll"))
 
     # bundled Python (embeddable) + capstone: without python3xx._pth the script folder is on sys.path (the tools import their neighbours)
     py = os.path.join(pkg, "python")
@@ -135,6 +141,7 @@ def main():
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "m68k", "m68k.h"), os.path.join(lic, "Musashi-header-with-licence.h.txt"))
     copy(os.path.join(zig_win, "LICENSE"), os.path.join(lic, "zig-LICENSE-MIT.txt"))
     copy(os.path.join(sdl_root, "LICENSE.txt"), os.path.join(lic, "SDL2-LICENSE-zlib.txt"))
+    copy(os.path.join(ROOT, "tools", "rashader", "LICENSE-librashader-MPL-2.0.txt"), os.path.join(lic, "librashader-LICENSE-MPL-2.0.txt"))   # vendor/librashader (github.com/SnowflakePowered/librashader)
     copy(os.path.join(mzdir, "LICENSE"), os.path.join(lic, "miniz-LICENSE-MIT.txt"))   # the launcher's unzip code (one-file exe)
     for n in glob.glob(os.path.join(sp, "capstone-*.dist-info", "LICENSE*")):
         copy(n, os.path.join(lic, "capstone-LICENSE-BSD.txt"))
@@ -155,7 +162,7 @@ def main():
         "Non-commercial use only: Genesis Plus GX and Musashi are free for non-commercial use only.\n"
         "Complete source of everything in this package: this folder (launcher, patches, tools, vendor\\genrecomp = genrecomp + Genesis Plus GX\n"
         "unmodified; our changes are the tools\\patch_*.py files, applied on your machine) and https://github.com/cmdrlucid/Project-Friday\n"
-        "Bundled: Python (embeddable, PSF licence), zig (MIT, C compiler), SDL2 (zlib), capstone (BSD), miniz (MIT, in the launcher).\n\n"
+        "Bundled: Python (embeddable, PSF licence), zig (MIT, C compiler), SDL2 (zlib), capstone (BSD), miniz (MIT, in the launcher), librashader (MPL-2.0, RetroArch shaders).\n\n"
         "Start: double-click Project-Friday.exe. On the first start it asks where the built game (about 1 GB) should go: the standard folder\n"
         "C:\\Users\\<your name>\\AppData\\Local\\Project-Friday or a folder you choose (a sub folder Project-Friday-Build is made there; the choice is kept in\n"
         "build_folder.txt in this folder). Change it later with 'Change build folder.bat' (or Project-Friday.exe --choose-build-folder).\n"

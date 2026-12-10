@@ -1,8 +1,45 @@
-# Achievements: idea, only checked, NOT started
+# Achievements: BUILT 2026-12-10 (LK_ACH v1, tools/patch_achieve.py + tools/achieve/achieve.c; INDEX status 2026-12-10 night)
 
 ## DIRECTION (user 2026-12-01, after the first check)
 "RetroAchievements wird mir so kompliziert, da sehe ich jetzt eher unsere eigenen im Spiel, aber trotzdem sollten wir uns die von RecompLauncher vielleicht noch ansehen."
 -> **Our own achievements in the game first; the same events can also go to RecompLauncher (Recomp Achievements).** RetroAchievements stays below as a note only.
+
+## DECISIONS (user 2026-12-10)
+- Stored **for the whole profile** (all save slots together, like Steam), not per save.
+- The easier-difficulty mark of a save locks **only the challenges** (four hearts, time, no Quick Load); story / collection achievements still count.
+- **Retroactive:** loading a save where an event already happened unlocks it at once (challenges only from a New Game).
+- Treasure hunter = **all chests** opened.
+- Draft list (14) in the chat of 2026-12-10: Brueckenbauer (BRIDGE_TO_GUMI_REPAIRED), Ehrengast (ASSISTED_TO_MERCATOR_BANQUET), Ausbruch (Mercator dungeon), Goldener Ritter
+  (VERLA_GOLDEN_KNIGHT_KILLED), Lila Juwel (TOOK_PURPLE_JEWEL_IN_MIR_TOWER), Seeschrein (FINISHED_LAKE_SHRINE), Marley (MARLEY_KILLED), Landstalker (ending), all Life Stocks,
+  all chests, 5000 gold, four hearts, time challenge, no Quick Load. Open: the time limit (speedrun.com any% US record 1:43:14 by Sagaz, a normal first run is far longer), extra ideas.
+- List settled (user 2026-12-10, 16): the 14 above with ONE time challenge Speedstalker = under 3 hours play time (no second tier), plus Voll geruestet (all swords, armours, boots) and Unverwuestlich (finish without Game Over, a challenge). Dropped: enemy count, Friday hints.
+- (user 2026-12-10 night) 'Ohne Netz' renamed **Kein Zurueck / No Turning Back** (sounded like 'no internet'); Achievements Off = still counted quietly, no message / sound, no backlog when switched on again; all four challenges can be done in the first run (New Game, 100 % difficulty the whole run).
+- (user 2026-12-10 night) The player must SEE the challenge rule: help line of Damage Taken / Enemy HP says 'Below 100 %: no more challenges' while the value would end them (lk_ach_warn; nothing is lost until the game runs with it: the marks are set only while the game loop runs, so switching back inside the menu is harmless); OSD 'NO MORE CHALLENGES IN THIS RUN' once when it happens; the list shows the running run's state (green 'challenges still possible' / red with the reason) and per open challenge 'still possible' / 'lost'. Tested: New Game from an empty slot (input script) -> 'new tracked run' at frame 689; with '25 50' the OSD shows in the intro and the list says why.
+- Look: **B** (dark half-transparent strip with a gold edge, own medal) chosen by the user 2026-12-10. Text box conflict raised by the user: the message must never cover a running text box -> user 2026-12-10: **wait** until no text box / menu / fade runs (the unlock is saved at once, only the message waits; at the next start if the game was closed).
+- Sound: **D** (own FM two-note stab in the Mega Drive chip's style, ~1 s) chosen by the user 2026-12-10 out of A bell / B arpeggio / C harp / D FM; made by ~/Project-Friday-Test/Mockups/achievements/toene/mk.py (own synthesis, numpy; local only, the game will synthesise it itself or load it from our folder).
+- Mock-ups 1 (A menu box, B dark glass strip with gold edge, C outlined HUD text + medal; own medallion icon): ~/Project-Friday-Test/Mockups/achievements/sheet.png (local, not in git).
+
+## EVENTS (measured 2026-12-10, Sonnet research + lead spot checks in the lordmir disassembly / ROM; Options: Achievements On / Off + sound On / Off, default On)
+Story flag n = bit (n & 7) of $FF1000 + (n >> 3) (scriptfuncs_flags.asm ConvertFlagNumberToBit); FLAGS.md byte.bit = $FF1000 + byte, bit. ($FF1001 is a temp byte cleared on every room load.)
+| achievement | condition | confidence |
+|---|---|---|
+| Brueckenbauer | $FF1002 bit 2 | landstalker-lib + room action test |
+| Ehrengast | $FF1012 bit 4 (flag $94) | verified (the game's progress table scriptflagcheck.asm) |
+| Ausbruch | $FF1020 bit 5 ZAK_FLEW_OFF_MERCATOR_DUNGEON (flag $105, 'escaped; castle invaded') | progress table; set point not seen - check with a recording |
+| Goldener Ritter | $FF1026 bit 4 | landstalker-lib only - check with a recording |
+| Lila Juwel | $FF1017 bit 6 | landstalker-lib + FRIDAY_HINTS |
+| Seeschrein | $FF102A bit 5 (flag $155) | verified |
+| Marley | $FF1028 bit 0 (flag $140) | verified |
+| Landstalker | entry of PlayEndCredits $09EBE0 (only caller CSA_0154_EndSequence; the debug caller needs debug mode); NO save after the ending (EndGame -> title) | verified |
+| Lebenskraft | 73 chest ids with content $3E + the 7 shop sold bits $FF102C bits 0..5, 7 (LifestockSoldFlags $009D18); Kazalt's shop (747) has no flag (unlimited) -> NOT MaxHealth | ROM tables + disassembly |
+| Schatzjaeger | all 206 used chest ids in $FF1080.. (207 used, max 221; id 120 = room $188 church in cave never sets its bit -> excluded) | verified (OpenChest $09EB9C) |
+| Reich | word $FF120E >= 5000 | verified (AddGold clamps 65535) |
+| Voll geruestet | inventory nibbles (id >> 1, even = low) >= 1 for items 1..C (4 swords, 4 boots, 4 armours); latch on first sight | verified |
+| Vier Herzen | $FF547E == $03FF at PlayEndCredits (only AddToMaxHealth $017848 adds) | verified |
+| Speedstalker | $FF0FE2 g_HourCount < 3 at PlayEndCredits (binary words, VBlank counted incl. menus; restored on load) | verified |
+| Kein Zurueck (was Ohne Netz) | own mark: Quick Load used in this run | ours |
+| Unverwuestlich | own mark: GameOver $0004DC ran in this run (with EkeEke Friday revives = no game over; after a game over the player reloads a save) | verified |
+- PER-SAVE MARKS (run started with our build / easier difficulty used / Quick Load used / Game Over seen): $FF10A0..$FF10BF = tail of g_ChestOpenFlags, never touched by the chest code (bytes 0..27 used), saved with the slot, cleared by New Game. Game over -> file select -> the player loads an older save that lacks the mark: so the Game Over mark must ALSO live outside the save (profile file keyed by a run id stored in the marks bytes).
 
 ### The heart challenge: finish the game with the starting hearts
 - **Nigel starts with 4 hearts** (user's guess confirmed in the reference code: ClearGameData sets Player_CurrentHealth and Player_MaxHealth to `$03FF`; the HUD shows (value + $100) >> 8 = 4).

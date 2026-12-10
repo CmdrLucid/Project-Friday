@@ -8469,5 +8469,49 @@
     "t": "{Speaker}Kyaa, thanks, Nigel!{SoftNewLine}I always wanted to wear a{SoftNewLine}bunny girl outfit once!!{WaitInput}"
    }
   }
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}The treasure...{Pause1s} it{SoftNewLine}sank into the earth...{Pause1s} After{SoftNewLine}we came all this way..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}There must've been{SoftNewLine}fifty million golds! And tons{SoftNewLine}of jewels!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}Maybe some fell{SoftNewLine}around here?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}Nothing!{Pause1s}{SoftNewLine}Absolutely nothing!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}Not one single{SoftNewLine}coin...{Pause1s}{SoftNewLine}All that treasure, gone...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}Ugh, forget it{SoftNewLine}already!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}Oh! You're mad,{SoftNewLine}aren't you? Because we didn't{SoftNewLine}get the treasure!{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}I'm not mad! Stuff{SoftNewLine}like this happens all the time{SoftNewLine}when ya hunt treasure! Tch!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}Aw, c'mon!{Pause1s} Then I'll{SoftNewLine}give ya somethin' way, way{SoftNewLine}better than treasure!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}my heart!{Pause1s} How's{SoftNewLine}that? Happy?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
  }
 }

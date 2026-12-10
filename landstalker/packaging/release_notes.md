@@ -9,10 +9,16 @@ Landstalker, translated from the cartridge's 68000 code into a native program th
 - **Mod Workshop:** own music and sound effects, own texts and names, export / import of mods
 - **Steam Deck / Linux and Windows;** every addition can be switched off: with all options off the game plays like the original cartridge
 
-### New since v1.13.1
-- Lighting fixes in many rooms (hard light edges at rocks, stairs and cliffs, phantom bushes on paths, a light shaft in a cave)
-- Sprint: the endless stairs before Nole loop correctly again (sprinting could skip the loop and end in a black room)
-- Mod Workshop: the Music page no longer draws messages over the folder lines; on the Music and Sound effects pages X picks the song / sound and B listens
+### New since v2.0.0
+- **Achievements:** 16 of your own (story milestones, collections, challenges), a short message with sound when one unlocks (never over a text box), and a list with your progress (Options > Achievements). Earlier saves count: what you have reached unlocks when you load it. Switch the messages or the sound off in Options > Comfort
+- **Two endings:** Options > Language / Region > Ending. *Original* (default) is the story of the Japanese and German versions: the treasure sinks into the depths and no gold is added. *Alternate* is the English release ("We're rich!", the gold counter rises). Translated into every language of the game
+- **RetroArch shaders (slang):** the new bar Options > Shader holds our filters and any RetroArch slang preset, with its parameters changed live and kept per preset, plus a quick On / Off. The shaders are not included, get them yourself:
+  1. download the slang shader collection: https://github.com/libretro/slang-shaders (*Code > Download ZIP*)
+  2. unpack it into a folder named `shaders` inside your mods folder: next to the AppImage or the Windows one-file exe that is `Project-Friday Mods/shaders`, for the Windows zip / installer `Mods/shaders` in the program folder (the folder `crt` must end up as `.../shaders/crt`)
+  3. in the game: Options > Shader, pick the folder and the preset
+  A `.slangp` file is a preset: it chains one or more `.slang` shaders of the collection and may set their parameters; you pick presets, the collection brings the shaders they use. The runtime that runs them, librashader (MPL-2.0), is part of the download
+- **Buttons:** the Mod Workshop and the Shader bar confirm and go back with the same buttons as the game (your own key bindings too); prompts show your real buttons and keys; Escape no longer quits the game from the save state picker; Options > Keybindings says when Quick 2 takes the pad button of Action 2 (Quick Items on)
+- **Mod Workshop:** the lines of the Original ending and of the Japanese items can be changed too; Music / Sound effects pages: confirm opens the list, the second button listens, the third goes back to the original; the workshop opens on the Mods page
 - Your settings, save files and mods keep working
 
 ### Downloads

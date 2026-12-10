@@ -2,8 +2,8 @@
 """Save State picker (2026-11-29, user: '4 feste Plaetze mit Auswahl, dargestellt wie unser Quick Equip'): 4 save states per file slot (LK_QSTATE v2,
 tools/patch_savestate.py), chosen in a cross of 4 boxes at the bottom left (up = 1, right = 2, down = 3, left = 4) with a small picture of each state.
  * Save State button (pad L2 / key F9 by default) SHORT press (released within 20 frames) = save into the current slot at once (as before);
-   HELD 20 frames = the picker opens (save mode), the game stands still (like Quick Equip), a direction picks the box, A (pad A / Return / Space) saves
-   there (an occupied box is overwritten, user choice), B (pad B / Escape / Backspace) or releasing the button = nothing.
+   HELD 20 frames = the picker opens (save mode), the game stands still (like Quick Equip), a direction picks the box, OK (since v3: the Action / Action 2 binding, Deck pad B / X, keys C / Z, or Return / Space) saves
+   there (an occupied box is overwritten, user choice), back (since v3: the Jump binding, Deck pad A, key X, or Escape / Backspace) or releasing the button = nothing.
  * Load State button (pad L1 / key F10) HELD 20 frames = the picker in load mode; A loads the chosen state (an empty / unusable box: low beep, stays open).
  * The current slot = the last one saved or loaded in this file slot (start: the newest state file).  The picture is taken from the frame on screen when the
    picker opens / the short press happens (the CPU picture: without the GPU light).
@@ -11,6 +11,8 @@ tools/patch_savestate.py), chosen in a cross of 4 boxes at the bottom left (up =
  * Recordings: picker open / close are logged like Sprint ('o<frame>' / 'c<frame>' in LANDSTALKER_QSLOG), requests with their slot ('s<frame>.<slot>');
    a replay (GENRECOMP_INPUTSCRIPT) pauses / posts only from those events.  Old recordings ('s<frame>') = slot of the last request (start 0).
  * Test aid LANDSTALKER_SPSIM="f0-f1:S,f:R,f:A" (S save held, L load held, A ok, X back, U / R / D / W directions; f or f0-f1) drives the live logic also in replays.
+v3 (2026-12-09, GitHub #35): OK / back = the game's own buttons as bound (pad AND keyboard; Deck default: pad B = OK, pad A = back like the game's menus), the label shows
+  the real buttons of the device used last, Escape no longer quits the game while the picker is open.
 v2 (2026-12-03, user): the middle box of the cross (SAVE STATE / LOAD STATE, A: OK  B: BACK) has the Mod Workshop's purple behind the text (was see-through: hard to read).
 Needs patch_savestate.py, patch_qsrec.py, patch_keys.py, patch_equip.py, patch_display.py, patch_osdwide.py before it.  Idempotent.  usage: patch_statepick.py path/to/genrecomp"""
 import os, sys
@@ -27,8 +29,10 @@ if VER not in s:
     assert s.count(old) == 1, "input.c: quick save / load lines changed (patch_keys.py)"
     new = ("        { extern void lk_sp_step(long frame, int sv, int ld, int ok, int back, int dir, uint16_t *buttons);   /* LK_STPICK v1: short press save / hold = the 4-slot picker */\n"
            "          int dir = (*buttons & GEN_BTN_UP) ? 1 : (*buttons & GEN_BTN_RIGHT) ? 2 : (*buttons & GEN_BTN_DOWN) ? 3 : (*buttons & GEN_BTN_LEFT) ? 4 : 0; (void)kq; (void)pq; (void)hold_pad_ql;\n"
-           "          lk_sp_step(frame, d[LK_BQSAVE], d[LK_BQLOAD], lk_pad_button(pads, SDL_CONTROLLER_BUTTON_A) || keys[SDL_SCANCODE_RETURN] || keys[SDL_SCANCODE_SPACE],\n"
-           "                     lk_pad_button(pads, SDL_CONTROLLER_BUTTON_B) || keys[SDL_SCANCODE_ESCAPE] || keys[SDL_SCANCODE_BACKSPACE], dir, buttons); }\n")
+           "          /* LK_STPICK v3 (GitHub #35): OK / back = the game's own buttons as bound (OK = Action / Action 2 = Mega Drive A / C, back = Jump = Mega Drive B; pad AND keyboard),\n"
+           "             plus the fixed keys Return / Space (OK) and Escape / Backspace (back); before: only the pad's A / B whatever was bound */\n"
+           "          lk_sp_step(frame, d[LK_BQSAVE], d[LK_BQLOAD], d[LK_BC] || d[LK_BA] || keys[SDL_SCANCODE_RETURN] || keys[SDL_SCANCODE_SPACE],\n"
+           "                     d[LK_BB] || keys[SDL_SCANCODE_ESCAPE] || keys[SDL_SCANCODE_BACKSPACE], dir, buttons); }\n")
     s = s.replace(old, new, 1)
     open(p, "w").write(s)
     print("input.c patched:", VER)
@@ -90,9 +94,16 @@ static void lk_sp_overlay(int ow, int oh) {
         SDL_Rect c = { x0 + cw, y0 + ch, cw, ch };
         SDL_SetRenderDrawColor(s_renderer, 0x44, 0x22, 0x88, 235); SDL_RenderFillRect(s_renderer, &c); lk_eq_frame(c, ip, 0xCC, 0xC6, 0xE2);
         const char *t1 = lk_lang_trw(lk_sp_mode == 1 ? "SAVE STATE" : "LOAD STATE"), *t2 = lk_lang_trw("A: OK  B: BACK");
-        int n1 = lk_hf_w(t1), s1 = n1 * ts > cw - 2 * ip ? 1 : ts, n2 = lk_hf_w(t2);
+        /* LK_STPICK v3 (GitHub #35): 'A' / 'B' of the translation replaced by the real buttons of the device used last (input.c lk_role_caps), e.g. 'B: OK  A: BACK' on the Deck,
+           'C: OK  X: BACK' on the keyboard; too wide for the box = two lines */
+        char ok[8], bk[8], l1[64], l2[64]; extern void lk_role_caps(char ok[8], char back[8]); const char *bb = strstr(t2, "  B:"); lk_role_caps(ok, bk);
+        if (t2[0] == 'A' && t2[1] == ':' && bb) { snprintf(l1, sizeof l1, "%s:%.*s", ok, (int)(bb - t2 - 2), t2 + 2); snprintf(l2, sizeof l2, "%s:%s", bk, bb + 4); }
+        else { snprintf(l1, sizeof l1, "%s", t2); l2[0] = 0; }
+        int n1 = lk_hf_w(t1), s1 = n1 * ts > cw - 2 * ip ? 1 : ts;
         lk_eq_text(c.x + (cw - n1 * s1) / 2, c.y + ch / 2 - 9 * s1, t1, s1, 255, 255, 255);
-        lk_eq_text(c.x + (cw - n2) / 2, c.y + ch / 2 + 3 * ip, t2, 1, 200, 200, 200);
+        { char all[132]; snprintf(all, sizeof all, l2[0] ? "%s  %s" : "%s", l1, l2); int na = lk_hf_w(all);
+          if (na <= cw - 2 * ip || !l2[0]) lk_eq_text(c.x + (cw - na) / 2, c.y + ch / 2 + 3 * ip, all, 1, 200, 200, 200);
+          else { int n2 = lk_hf_w(l1), n3 = lk_hf_w(l2); lk_eq_text(c.x + (cw - n2) / 2, c.y + ch / 2 + 2 * ip, l1, 1, 200, 200, 200); lk_eq_text(c.x + (cw - n3) / 2, c.y + ch / 2 + 2 * ip + 10, l2, 1, 200, 200, 200); } }
     }
     (void)ow;
 }
@@ -178,6 +189,9 @@ void lk_sp_step(long frame, int sv, int ld, int ok, int back, int dir, uint16_t 
 }
 '''
     s = s.replace(b, logic + b, 1)
+    e = "        if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_ESCAPE && !lk_bind_capturing()) return false;   /* LK_KEYS v1 */\n"
+    assert s.count(e) == 1, "platform_sdl.c: Esc quit line changed (patch_keys.py)"
+    s = s.replace(e, "        if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_ESCAPE && !ev.key.repeat && !lk_bind_capturing() && !lk_sp_mode && !lk_sp_block) return false;   /* LK_KEYS v1; LK_STPICK v3 (GitHub #35): Esc = back while the picker is open (and until all is released after it), it quit the whole game */\n", 1)
     f = "    framebuffer = lk_ss_apply(framebuffer);   /* LK_SUBPIX v3 */\n"
     assert s.count(f) == 1, "platform_sdl.c: present layout changed"
     s = s.replace(f, f + "    { extern const uint8_t *lk_sp_lastfb; lk_sp_lastfb = framebuffer; }   /* LK_STPICK v1: the preview source */\n", 1)

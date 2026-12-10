@@ -24,13 +24,13 @@ else:
 static int lk_fs_helpid(int pg, int row) {   /* option id whose help line belongs to the row, -1 = none */
     int id;
     if (pg == 0) return LK_ROWVID(row) >= 0 ? LK_ROWVID(row) : -1;   /* root: only the value rows (Language) have help */
-    id = lk_win_id(pg, row); return id >= 0 && id < 100 ? id : -1;
+    id = lk_win_id(pg, row); return id >= 0 && id < 128 ? id : -1;   /* 100.. = binding rows (GitHub #35 help lines) */
 }
 static long lk_fs_shown = -1;   /* the help key the bar shows */
 #define LK_FSH_W 277   /* centre of the visible bar inside the frame (shots: 280 sat 1-2 px right) */
 static void lk_fs_help_check(void) {   /* test aid LANDSTALKER_FSHELP_CHECK=1: measure every help line in the current language with the game font, list the ones wider than the bar */
     static int done; int id, n = 0; if (done || !getenv("LANDSTALKER_FSHELP_CHECK")) return; done = 1;
-    for (id = 0; id < (int)(sizeof lk_id_name / sizeof lk_id_name[0]); id++) { const char *h = lk_opt_help(id); int w; if (!h || !*h) continue; w = lk_fs_width(h); n++;
+    for (id = 0; id < 128; id++) { const char *h = lk_opt_help(id); int w; if (!h || !*h) continue; w = lk_fs_width(h); n++;
         if (w > LK_FSH_W - 4) fprintf(stderr, "fshelp: TOO WIDE id %d '%s' width %d (max %d)\n", id, h, w, LK_FSH_W - 4); }
     fprintf(stderr, "fshelp: %d help lines measured\n", n);
 }

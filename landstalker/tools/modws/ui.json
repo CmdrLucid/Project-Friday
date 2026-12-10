@@ -260,6 +260,76 @@
   "ko": "되돌리기",
   "ja": "もとにもどす"
  },
+ "Saved. Load a game first to test the room.": {
+  "de": "Gespeichert. Zum Testen erst einen Spielstand laden.",
+  "fr": "Enregistré. Chargez d'abord une partie pour tester.",
+  "es": "Guardado. Carga antes una partida para probar.",
+  "it": "Salvato. Carica prima una partita per provare.",
+  "ru": "Сохранено. Для теста сначала загрузите игру.",
+  "uk": "Збережено. Для тесту спершу завантажте гру.",
+  "ko": "저장했습니다. 테스트하려면 먼저 게임을 불러오세요.",
+  "ja": "ほぞんしました。テストするにはさきにゲームをロード。"
+ },
+ "End test": {
+  "de": "Test beenden",
+  "fr": "Fin du test",
+  "es": "Terminar prueba",
+  "it": "Termina test",
+  "ru": "Завершить тест",
+  "uk": "Завершити тест",
+  "ko": "테스트 종료",
+  "ja": "テストをおわる"
+ },
+ "Height / zoom": {
+  "de": "Höhe / Zoom",
+  "fr": "Hauteur / zoom",
+  "es": "Altura / zoom",
+  "it": "Altezza / zoom",
+  "ru": "Высота / масштаб",
+  "uk": "Висота / масштаб",
+  "ko": "높이 / 확대",
+  "ja": "たかさ / ズーム"
+ },
+ "Height": {
+  "de": "Höhe",
+  "fr": "Hauteur",
+  "es": "Altura",
+  "it": "Altezza",
+  "ru": "Высота",
+  "uk": "Висота",
+  "ko": "높이",
+  "ja": "たかさ"
+ },
+ "Area": {
+  "de": "Bereich",
+  "fr": "Zone",
+  "es": "Zona",
+  "it": "Area",
+  "ru": "Область",
+  "uk": "Область",
+  "ko": "영역",
+  "ja": "エリア"
+ },
+ "Choose": {
+  "de": "Wählen",
+  "fr": "Choisir",
+  "es": "Elegir",
+  "it": "Scegli",
+  "ru": "Выбрать",
+  "uk": "Вибрати",
+  "ko": "선택",
+  "ja": "えらぶ"
+ },
+ "Too high: the floor goes up to 15 units.": {
+  "de": "Zu hoch: Der Boden geht bis 15 Einheiten.",
+  "fr": "Trop haut : le sol monte jusqu'à 15 unités.",
+  "es": "Demasiado alto: el suelo llega a 15 unidades.",
+  "it": "Troppo alto: il pavimento arriva a 15 unità.",
+  "ru": "Слишком высоко: пол — до 15 единиц.",
+  "uk": "Зависоко: підлога — до 15 одиниць.",
+  "ko": "너무 높습니다: 바닥은 15단위까지입니다.",
+  "ja": "たかすぎます: ゆかは 15まで。"
+ },
  "Could not save!": {
   "de": "Konnte nicht speichern!",
   "fr": "Échec de l'enregistrement !",
@@ -1510,26 +1580,6 @@
   "ko": "먼저 노래를 고르세요 ([A]).",
   "ja": "まず きょくを えらんでね ([A])。"
  },
- "Listening ... ([X] stops it, the game is silent meanwhile)": {
-  "de": "Hörprobe ... ([X] beendet sie, das Spiel ist solange still)",
-  "fr": "Écoute ... ([X] l'arrête, le jeu se tait pendant ce temps)",
-  "es": "Escuchando ... ([X] la detiene, el juego calla mientras)",
-  "it": "Ascolto ... ([X] lo ferma, il gioco tace nel frattempo)",
-  "ru": "Прослушивание ... ([X] — стоп, игра пока молчит)",
-  "uk": "Прослуховування ... ([X] — стоп, гра поки мовчить)",
-  "ko": "듣는 중 ... ([X]로 멈춤, 그동안 게임 소리는 꺼짐)",
-  "ja": "きいています ... ([X]で とめる、そのあいだ ゲームは しずか)"
- },
- "Listening to the original ... ([X] stops it, then the game's music goes on)": {
-  "de": "Original-Hörprobe ... ([X] beendet sie, danach läuft die Spielmusik weiter)",
-  "fr": "Écoute de l'original ... ([X] l'arrête, puis la musique du jeu reprend)",
-  "es": "Escuchando el original ... ([X] lo detiene, luego sigue la música del juego)",
-  "it": "Ascolto dell'originale ... ([X] lo ferma, poi riprende la musica del gioco)",
-  "ru": "Оригинал ... ([X] — стоп, потом музыка игры продолжится)",
-  "uk": "Оригінал ... ([X] — стоп, потім музика гри продовжиться)",
-  "ko": "원곡 듣는 중 ... ([X]로 멈춤, 그 뒤 게임 음악이 이어짐)",
-  "ja": "オリジナルを きいています ... ([X]で とめる、そのあと ゲームの おんがくに もどる)"
- },
  "The original piece cannot be played here.": {
   "de": "Das Originalstück kann hier nicht gespielt werden.",
   "fr": "Le morceau original ne peut pas être joué ici.",
@@ -2389,5 +2439,902 @@
   "uk": "Лікування (предмети)",
   "ko": "회복 (아이템)",
   "ja": "かいふく (アイテム)"
+ },
+ "Rooms": {
+  "de": "Räume"
+ },
+ "Terrain": {
+  "de": "Gelände"
+ },
+ "Objects": {
+  "de": "Objekte"
+ },
+ "Stairs": {
+  "de": "Treppen"
+ },
+ "Exits": {
+  "de": "Ausgänge"
+ },
+ "Figures": {
+  "de": "Figuren"
+ },
+ "Pen": {
+  "de": "Stift"
+ },
+ "Rectangle": {
+  "de": "Rechteck"
+ },
+ "Fill": {
+  "de": "Füllen"
+ },
+ "Eraser": {
+  "de": "Radierer"
+ },
+ "Picker": {
+  "de": "Pipette"
+ },
+ "Ground": {
+  "de": "Boden"
+ },
+ "Grid": {
+  "de": "Raster"
+ },
+ "Tree": {
+  "de": "Baum"
+ },
+ "Bush": {
+  "de": "Busch"
+ },
+ "Pillar": {
+  "de": "Säule"
+ },
+ "Big tree": {
+  "de": "Großer Baum"
+ },
+ "Warp tree": {
+  "de": "Warp-Baum"
+ },
+ "Stairs 1": {
+  "de": "Treppe 1"
+ },
+ "Stairs 2": {
+  "de": "Treppe 2"
+ },
+ "Dirt path": {
+  "de": "Erdweg"
+ },
+ "New room": {
+  "de": "Neuer Raum"
+ },
+ "New room ...": {
+  "de": "Neuer Raum ..."
+ },
+ "Tool": {
+  "de": "Werkzeug"
+ },
+ "Floor height": {
+  "de": "Bodenhöhe"
+ },
+ "Layers": {
+  "de": "Ebenen"
+ },
+ "Redo": {
+  "de": "Wiederholen"
+ },
+ "Cell": {
+  "de": "Feld"
+ },
+ "Set": {
+  "de": "Setzen",
+  "fr": "Régler",
+  "es": "Fijar",
+  "it": "Imposta",
+  "ru": "Задать",
+  "uk": "Задати",
+  "ko": "설정",
+  "ja": "セット"
+ },
+ "Erase": {
+  "de": "Löschen"
+ },
+ "START  Test room": {
+  "de": "START  Raum testen"
+ },
+ "Rectangle: now the other corner.": {
+  "de": "Rechteck: jetzt die andere Ecke."
+ },
+ "Stairs go in front of a terrace wall one floor height up (the cell behind the cursor).": {
+  "de": "Treppen kommen vor eine Terrassenmauer, eine Bodenhöhe höher (das Feld hinter dem Cursor)."
+ },
+ "Exits go on the edge of the room.": {
+  "de": "Ausgänge kommen an den Rand des Raums."
+ },
+ "Exit set: it leads back to where you opened the workshop.": {
+  "de": "Ausgang gesetzt: Er führt dorthin zurück, wo du die Werkstatt geöffnet hast."
+ },
+ "The room kit catalogue is missing (roomkit.cat).": {
+  "de": "Der Bauteil-Katalog fehlt (roomkit.cat)."
+ },
+ "Paint the floor height with the tools on the right.": {
+  "de": "Male die Bodenhöhe mit den Werkzeugen rechts."
+ },
+ "Figures come later.": {
+  "de": "Figuren kommen später."
+ },
+ "The room could not be built (see the console).": {
+  "de": "Der Raum ließ sich nicht bauen (siehe Konsole)."
+ },
+ "Saved. Close the workshop (B): Nigel is put into the room.": {
+  "de": "Gespeichert. Schließe die Werkstatt (B): Nigel wird in den Raum gesetzt."
+ },
+ "Hole": {
+  "de": "Loch"
+ },
+ "'Hole' = no floor there.": {
+  "de": "'Loch' = dort ist kein Boden."
+ },
+ "Target": {
+  "de": "Ziel"
+ },
+ "Back (where the workshop opened)": {
+  "de": "Zurück (wo die Werkstatt geöffnet wurde)"
+ },
+ "back": {
+  "de": "zurück"
+ },
+ "Choose a target for the exit first.": {
+  "de": "Wähle zuerst ein Ziel für den Ausgang."
+ },
+ "Exit target changed.": {
+  "de": "Ziel des Ausgangs geändert."
+ },
+ "An exit needs floor.": {
+  "de": "Ein Ausgang braucht Boden."
+ },
+ "Exit set.": {
+  "de": "Ausgang gesetzt."
+ },
+ "Renamed.": {
+  "de": "Umbenannt."
+ },
+ "Shader": {
+  "de": "Shader",
+  "fr": "Shader",
+  "es": "Shader",
+  "it": "Shader",
+  "ru": "Шейдеры",
+  "uk": "Шейдери",
+  "ko": "셰이더",
+  "ja": "シェーダー"
+ },
+ "Our filters": {
+  "de": "Unsere Filter",
+  "fr": "Nos filtres",
+  "es": "Nuestros filtros",
+  "it": "I nostri filtri",
+  "ru": "Наши фильтры",
+  "uk": "Наші фільтри",
+  "ko": "우리 필터",
+  "ja": "わたしたちの フィルタ"
+ },
+ "RetroArch shader": {
+  "de": "RetroArch-Shader",
+  "fr": "Shader RetroArch",
+  "es": "Shader RetroArch",
+  "it": "Shader RetroArch",
+  "ru": "Шейдер RetroArch",
+  "uk": "Шейдер RetroArch",
+  "ko": "RetroArch 셰이더",
+  "ja": "RetroArch シェーダー"
+ },
+ "Parameters": {
+  "de": "Parameter",
+  "fr": "Paramètres",
+  "es": "Parámetros",
+  "it": "Parametri",
+  "ru": "Параметры",
+  "uk": "Параметри",
+  "ko": "매개변수",
+  "ja": "パラメータ"
+ },
+ "librashader not found": {
+  "de": "librashader nicht gefunden",
+  "fr": "librashader introuvable",
+  "es": "librashader no encontrada",
+  "it": "librashader non trovata",
+  "ru": "librashader не найдена",
+  "uk": "librashader не знайдено",
+  "ko": "librashader 없음",
+  "ja": "librashader が みつからない"
+ },
+ "No presets in Mods/shaders": {
+  "de": "Keine Presets in Mods/shaders",
+  "fr": "Aucun preset dans Mods/shaders",
+  "es": "No hay presets en Mods/shaders",
+  "it": "Nessun preset in Mods/shaders",
+  "ru": "Нет пресетов в Mods/shaders",
+  "uk": "Немає пресетів у Mods/shaders",
+  "ko": "Mods/shaders 에 프리셋 없음",
+  "ja": "Mods/shaders に プリセットが ない"
+ },
+ "This preset does not load": {
+  "de": "Dieses Preset lädt nicht",
+  "fr": "Ce preset ne se charge pas",
+  "es": "Este preset no carga",
+  "it": "Questo preset non si carica",
+  "ru": "Этот пресет не загружается",
+  "uk": "Цей пресет не завантажується",
+  "ko": "이 프리셋을 불러올 수 없음",
+  "ja": "この プリセットは よみこめない"
+ },
+ "Loading...": {
+  "de": "Lädt ...",
+  "fr": "Chargement ...",
+  "es": "Cargando ...",
+  "it": "Caricamento ...",
+  "ru": "Загрузка ...",
+  "uk": "Завантаження ...",
+  "ko": "불러오는 중 ...",
+  "ja": "よみこみちゅう ..."
+ },
+ "Preset": {
+  "de": "Preset",
+  "fr": "Preset",
+  "es": "Preset",
+  "it": "Preset",
+  "ru": "Пресет",
+  "uk": "Пресет",
+  "ko": "프리셋",
+  "ja": "プリセット"
+ },
+ "Reset all parameters": {
+  "de": "Alle Parameter zurücksetzen",
+  "fr": "Réinitialiser tout",
+  "es": "Restablecer todo",
+  "it": "Ripristina tutto",
+  "ru": "Сбросить все параметры",
+  "uk": "Скинути всі параметри",
+  "ko": "모든 매개변수 초기화",
+  "ja": "パラメータを すべて もどす"
+ },
+ " (off while a RetroArch shader runs)": {
+  "de": " (aus, solange ein RetroArch-Shader läuft)",
+  "fr": " (éteint pendant un shader RetroArch)",
+  "es": " (apagado con un shader RetroArch)",
+  "it": " (spento con uno shader RetroArch)",
+  "ru": " (выкл. при шейдере RetroArch)",
+  "uk": " (вимк. при шейдері RetroArch)",
+  "ko": " (RetroArch 셰이더 사용 중 꺼짐)",
+  "ja": " (RetroArch シェーダーの あいだ オフ)"
+ },
+ "Our filters only": {
+  "de": "Nur unsere Filter",
+  "fr": "Nos filtres seulement",
+  "es": "Solo nuestros filtros",
+  "it": "Solo i nostri filtri",
+  "ru": "Только наши фильтры",
+  "uk": "Лише наші фільтри",
+  "ko": "우리 필터만",
+  "ja": "わたしたちの フィルタだけ"
+ },
+ "default": {
+  "de": "Standard",
+  "fr": "défaut",
+  "es": "por defecto",
+  "it": "predefinito",
+  "ru": "по умолчанию",
+  "uk": "типово",
+  "ko": "기본값",
+  "ja": "デフォルト"
+ },
+ "All parameters of this preset back to its own values": {
+  "de": "Alle Parameter dieses Presets auf seine eigenen Werte",
+  "fr": "Tous les paramètres de ce preset reviennent à ses valeurs",
+  "es": "Todos los parámetros de este preset vuelven a sus valores",
+  "it": "Tutti i parametri di questo preset tornano ai suoi valori",
+  "ru": "Все параметры этого пресета к его значениям",
+  "uk": "Усі параметри цього пресета до його значень",
+  "ko": "이 프리셋의 모든 매개변수를 원래 값으로",
+  "ja": "この プリセットの パラメータを すべて もとの あたいに"
+ },
+ "Change": {
+  "de": "Ändern",
+  "fr": "Changer",
+  "es": "Cambiar",
+  "it": "Cambia",
+  "ru": "Изменить",
+  "uk": "Змінити",
+  "ko": "변경",
+  "ja": "かえる"
+ },
+ "Default": {
+  "de": "Standard",
+  "fr": "Défaut",
+  "es": "Defecto",
+  "it": "Predef.",
+  "ru": "Сброс",
+  "uk": "Типово",
+  "ko": "기본",
+  "ja": "ひょうじゅん"
+ },
+ "Off": {
+  "de": "Aus",
+  "fr": "Off",
+  "es": "No",
+  "it": "No",
+  "ru": "Выкл",
+  "uk": "Вимк",
+  "ko": "끔",
+  "ja": "オフ"
+ },
+ "(top folder)": {
+  "de": "(oberster Ordner)",
+  "fr": "(dossier principal)",
+  "es": "(carpeta principal)",
+  "it": "(cartella principale)",
+  "ru": "(главная папка)",
+  "uk": "(головна тека)",
+  "ko": "(최상위 폴더)",
+  "ja": "(トップ)"
+ },
+ "[A]: list of the folders": {
+  "de": "[A]: Liste der Ordner",
+  "fr": "[A]: liste des dossiers",
+  "es": "[A]: lista de carpetas",
+  "it": "[A]: elenco delle cartelle",
+  "ru": "[A]: список папок",
+  "uk": "[A]: список тек",
+  "ko": "[A]: 폴더 목록",
+  "ja": "[A]: フォルダの リスト"
+ },
+ "[A]: list of the presets": {
+  "de": "[A]: Liste der Presets",
+  "fr": "[A]: liste des presets",
+  "es": "[A]: lista de presets",
+  "it": "[A]: elenco dei preset",
+  "ru": "[A]: список пресетов",
+  "uk": "[A]: список пресетів",
+  "ko": "[A]: 프리셋 목록",
+  "ja": "[A]: プリセットの リスト"
+ },
+ "ACHIEVEMENT UNLOCKED": {
+  "de": "ACHIEVEMENT FREIGESCHALTET",
+  "fr": "SUCCÈS DÉBLOQUÉ",
+  "es": "LOGRO DESBLOQUEADO",
+  "it": "OBIETTIVO SBLOCCATO",
+  "ru": "ДОСТИЖЕНИЕ ПОЛУЧЕНО",
+  "uk": "ДОСЯГНЕННЯ ОТРИМАНО",
+  "ko": "업적 달성",
+  "ja": "実績 解除"
+ },
+ "Achievements": {
+  "de": "Achievements",
+  "fr": "Succès",
+  "es": "Logros",
+  "it": "Obiettivi",
+  "ru": "Достижения",
+  "uk": "Досягнення",
+  "ko": "업적",
+  "ja": "実績"
+ },
+ "Scroll": {
+  "de": "Blättern",
+  "fr": "Défiler",
+  "es": "Desplazar",
+  "it": "Scorri",
+  "ru": "Прокрутка",
+  "uk": "Прокрутка",
+  "ko": "스크롤",
+  "ja": "スクロール"
+ },
+ " (challenge: New Game, 100 % difficulty)": {
+  "de": " (Herausforderung: Neues Spiel, Schwierigkeit 100 %)",
+  "fr": " (défi : nouvelle partie, difficulté 100 %)",
+  "es": " (desafío: nueva partida, dificultad 100 %)",
+  "it": " (sfida: nuova partita, difficoltà 100 %)",
+  "ru": " (испытание: новая игра, сложность 100 %)",
+  "uk": " (випробування: нова гра, складність 100 %)",
+  "ko": " (도전: 새 게임, 난이도 100 %)",
+  "ja": " (チャレンジ: ニューゲーム、難易度 100 %)"
+ },
+ "Bridge Builder": {
+  "de": "Brückenbauer",
+  "fr": "Bâtisseur de pont",
+  "es": "Constructor de puentes",
+  "it": "Costruttore di ponti",
+  "ru": "Строитель мостов",
+  "uk": "Будівничий мостів",
+  "ko": "다리 건설자",
+  "ja": "橋の建設者"
+ },
+ "The bridge to Gumi is repaired": {
+  "de": "Die Brücke nach Gumi ist repariert",
+  "fr": "Le pont vers Gumi est réparé",
+  "es": "El puente a Gumi está reparado",
+  "it": "Il ponte per Gumi è riparato",
+  "ru": "Мост в Гуми починен",
+  "uk": "Міст до Гумі полагоджено",
+  "ko": "구미로 가는 다리가 수리되었다",
+  "ja": "グミへの橋が直った"
+ },
+ "Guest of Honour": {
+  "de": "Ehrengast",
+  "fr": "Invité d'honneur",
+  "es": "Invitado de honor",
+  "it": "Ospite d'onore",
+  "ru": "Почётный гость",
+  "uk": "Почесний гість",
+  "ko": "귀빈",
+  "ja": "主賓"
+ },
+ "At the Duke's banquet in Mercator": {
+  "de": "Beim Bankett des Herzogs von Mercator",
+  "fr": "Au banquet du duc de Mercator",
+  "es": "En el banquete del duque de Mercator",
+  "it": "Al banchetto del duca di Mercator",
+  "ru": "На пиру у герцога Меркатора",
+  "uk": "На бенкеті в герцога Меркатора",
+  "ko": "메르카토르 공작의 연회에서",
+  "ja": "メルカトル公爵の晩餐会で"
+ },
+ "Breakout": {
+  "de": "Ausbruch",
+  "fr": "Évasion",
+  "es": "Fuga",
+  "it": "Evasione",
+  "ru": "Побег",
+  "uk": "Втеча",
+  "ko": "탈옥",
+  "ja": "脱獄"
+ },
+ "Escaped from the Mercator dungeon": {
+  "de": "Aus dem Kerker von Mercator entkommen",
+  "fr": "Évadé du cachot de Mercator",
+  "es": "Escapaste de la mazmorra de Mercator",
+  "it": "Fuggito dalle segrete di Mercator",
+  "ru": "Сбежал из темницы Меркатора",
+  "uk": "Утік із в'язниці Меркатора",
+  "ko": "메르카토르 지하 감옥에서 탈출",
+  "ja": "メルカトルの地下牢から脱出"
+ },
+ "Golden Knight": {
+  "de": "Goldener Ritter",
+  "fr": "Chevalier doré",
+  "es": "Caballero dorado",
+  "it": "Cavaliere d'oro",
+  "ru": "Золотой рыцарь",
+  "uk": "Золотий лицар",
+  "ko": "황금 기사",
+  "ja": "黄金の騎士"
+ },
+ "Defeated the Golden Knight in Verla": {
+  "de": "Den Goldenen Ritter in Verla besiegt",
+  "fr": "Vaincu le chevalier doré de Verla",
+  "es": "Derrotaste al caballero dorado de Verla",
+  "it": "Sconfitto il cavaliere d'oro a Verla",
+  "ru": "Победил золотого рыцаря в Верле",
+  "uk": "Переміг золотого лицаря у Верлі",
+  "ko": "바라에서 황금 기사를 쓰러뜨렸다",
+  "ja": "黄金の騎士を倒した"
+ },
+ "Purple Jewel": {
+  "de": "Lila Juwel",
+  "fr": "Joyau violet",
+  "es": "Joya púrpura",
+  "it": "Gioiello viola",
+  "ru": "Фиолетовый камень",
+  "uk": "Фіолетовий камінь",
+  "ko": "보라색 보석",
+  "ja": "紫の宝石"
+ },
+ "Took the Purple Jewel in Mir's tower": {
+  "de": "Das lila Juwel im Turm von Mir geholt",
+  "fr": "Pris le joyau violet dans la tour de Mir",
+  "es": "Tomaste la joya púrpura en la torre de Mir",
+  "it": "Preso il gioiello viola nella torre di Mir",
+  "ru": "Взял фиолетовый камень в башне Мира",
+  "uk": "Узяв фіолетовий камінь у вежі Міра",
+  "ko": "미르의 탑에서 보라색 보석을 얻었다",
+  "ja": "塔で紫の宝石を手に入れた"
+ },
+ "Lake Shrine": {
+  "de": "Seeschrein",
+  "fr": "Sanctuaire du lac",
+  "es": "Santuario del lago",
+  "it": "Santuario del lago",
+  "ru": "Озёрное святилище",
+  "uk": "Озерне святилище",
+  "ko": "호수 신전",
+  "ja": "湖の神殿"
+ },
+ "Finished the Lake Shrine": {
+  "de": "Den Seeschrein abgeschlossen",
+  "fr": "Terminé le sanctuaire du lac",
+  "es": "Completaste el santuario del lago",
+  "it": "Completato il santuario del lago",
+  "ru": "Прошёл озёрное святилище",
+  "uk": "Пройшов озерне святилище",
+  "ko": "호수 신전을 클리어했다",
+  "ja": "湖の神殿をクリアした"
+ },
+ "Marley": {
+  "de": "Marley",
+  "fr": "Marley",
+  "es": "Marley",
+  "it": "Marley",
+  "ru": "Марли",
+  "uk": "Марлі",
+  "ko": "부기스",
+  "ja": "ブギス"
+ },
+ "Defeated Marley": {
+  "de": "Marley besiegt",
+  "fr": "Vaincu Marley",
+  "es": "Derrotaste a Marley",
+  "it": "Sconfitto Marley",
+  "ru": "Победил Марли",
+  "uk": "Переміг Марлі",
+  "ko": "부기스를 쓰러뜨렸다",
+  "ja": "ブギスを倒した"
+ },
+ "Landstalker": {
+  "de": "Landstalker",
+  "fr": "Landstalker",
+  "es": "Landstalker",
+  "it": "Landstalker",
+  "ru": "Landstalker",
+  "uk": "Landstalker",
+  "ko": "Landstalker",
+  "ja": "Landstalker"
+ },
+ "Finished the game": {
+  "de": "Das Spiel beendet",
+  "fr": "Terminé le jeu",
+  "es": "Terminaste el juego",
+  "it": "Finito il gioco",
+  "ru": "Прошёл игру",
+  "uk": "Пройшов гру",
+  "ko": "게임을 클리어했다",
+  "ja": "ゲームをクリアした"
+ },
+ "Life Force": {
+  "de": "Lebenskraft",
+  "fr": "Force vitale",
+  "es": "Fuerza vital",
+  "it": "Forza vitale",
+  "ru": "Жизненная сила",
+  "uk": "Життєва сила",
+  "ko": "생명력",
+  "ja": "生命力"
+ },
+ "Found all 80 Life Stocks": {
+  "de": "Alle 80 Lebensvorräte gefunden",
+  "fr": "Trouvé les 80 Réserves de Vie",
+  "es": "Encontraste las 80 Vidas Extra",
+  "it": "Trovate tutte le 80 Scorte Vita",
+  "ru": "Найдены все 80 ячеек здоровья",
+  "uk": "Знайдено всі 80 Часток Життя",
+  "ko": "라이프 스톡 80개를 모두 찾았다",
+  "ja": "ライフストック 80個を全部見つけた"
+ },
+ "Treasure Hunter": {
+  "de": "Schatzjäger",
+  "fr": "Chasseur de trésors",
+  "es": "Cazatesoros",
+  "it": "Cacciatore di tesori",
+  "ru": "Охотник за сокровищами",
+  "uk": "Мисливець за скарбами",
+  "ko": "보물 사냥꾼",
+  "ja": "トレジャーハンター"
+ },
+ "Opened all 206 chests": {
+  "de": "Alle 206 Truhen geöffnet",
+  "fr": "Ouvert les 206 coffres",
+  "es": "Abriste los 206 cofres",
+  "it": "Aperti tutti i 206 forzieri",
+  "ru": "Открыты все 206 сундуков",
+  "uk": "Відкрито всі 206 скринь",
+  "ko": "상자 206개를 모두 열었다",
+  "ja": "宝箱 206個を全部開けた"
+ },
+ "Wealthy": {
+  "de": "Reich",
+  "fr": "Fortuné",
+  "es": "Adinerado",
+  "it": "Benestante",
+  "ru": "Богач",
+  "uk": "Багатій",
+  "ko": "부자",
+  "ja": "大金持ち"
+ },
+ "Held 5000 gold at once": {
+  "de": "5000 Gold auf einmal besessen",
+  "fr": "Possédé 5000 or d'un coup",
+  "es": "Tuviste 5000 de oro a la vez",
+  "it": "Avuto 5000 monete d'oro insieme",
+  "ru": "Держал 5000 золотых сразу",
+  "uk": "Мав 5000 золотих одразу",
+  "ko": "골드를 한 번에 5000 보유",
+  "ja": "一度に 5000 ゴールド持った"
+ },
+ "Fully Equipped": {
+  "de": "Voll gerüstet",
+  "fr": "Équipement complet",
+  "es": "Equipo completo",
+  "it": "Equipaggiamento completo",
+  "ru": "Полное снаряжение",
+  "uk": "Повне спорядження",
+  "ko": "완전 무장",
+  "ja": "フル装備"
+ },
+ "Collected all swords, armours and boots": {
+  "de": "Alle Schwerter, Rüstungen und Stiefel gesammelt",
+  "fr": "Toutes les épées, armures et bottes",
+  "es": "Todas las espadas, armaduras y botas",
+  "it": "Tutte le spade, armature e stivali",
+  "ru": "Собраны все мечи, доспехи и сапоги",
+  "uk": "Зібрано всі мечі, обладунки й чоботи",
+  "ko": "모든 검, 갑옷, 부츠를 모았다",
+  "ja": "剣・鎧・靴を全部集めた"
+ },
+ "Four Hearts": {
+  "de": "Vier Herzen",
+  "fr": "Quatre cœurs",
+  "es": "Cuatro corazones",
+  "it": "Quattro cuori",
+  "ru": "Четыре сердца",
+  "uk": "Чотири серця",
+  "ko": "하트 4개",
+  "ja": "ハート 4つ"
+ },
+ "Finished the game with the 4 starting hearts": {
+  "de": "Das Spiel mit den 4 Startherzen beendet",
+  "fr": "Terminé le jeu avec les 4 cœurs de départ",
+  "es": "Terminaste el juego con los 4 corazones iniciales",
+  "it": "Finito il gioco con i 4 cuori iniziali",
+  "ru": "Прошёл игру с 4 начальными сердцами",
+  "uk": "Пройшов гру з 4 початковими серцями",
+  "ko": "처음 하트 4개로 게임을 클리어했다",
+  "ja": "最初のハート 4つでクリアした"
+ },
+ "Speedstalker": {
+  "de": "Speedstalker",
+  "fr": "Speedstalker",
+  "es": "Speedstalker",
+  "it": "Speedstalker",
+  "ru": "Speedstalker",
+  "uk": "Speedstalker",
+  "ko": "Speedstalker",
+  "ja": "Speedstalker"
+ },
+ "Finished the game in under 3 hours of play time": {
+  "de": "Das Spiel in unter 3 Stunden Spielzeit beendet",
+  "fr": "Terminé le jeu en moins de 3 heures de jeu",
+  "es": "Terminaste el juego en menos de 3 horas de juego",
+  "it": "Finito il gioco in meno di 3 ore di gioco",
+  "ru": "Прошёл игру менее чем за 3 часа",
+  "uk": "Пройшов гру менш ніж за 3 години",
+  "ko": "플레이 시간 3시간 안에 클리어했다",
+  "ja": "プレイ時間 3時間未満でクリアした"
+ },
+ "No Turning Back": {
+  "de": "Kein Zurück",
+  "fr": "Sans retour",
+  "es": "Sin vuelta atrás",
+  "it": "Senza ritorno",
+  "ru": "Без возврата",
+  "uk": "Без вороття",
+  "ko": "되돌릴 수 없다",
+  "ja": "後戻りなし"
+ },
+ "Finished the game without Quick Load": {
+  "de": "Das Spiel ohne Quick Load beendet",
+  "fr": "Terminé le jeu sans chargement rapide",
+  "es": "Terminaste el juego sin carga rápida",
+  "it": "Finito il gioco senza caricamento rapido",
+  "ru": "Прошёл игру без быстрой загрузки",
+  "uk": "Пройшов гру без швидкого завантаження",
+  "ko": "빠른 불러오기 없이 클리어했다",
+  "ja": "クイックロードなしでクリアした"
+ },
+ "Indestructible": {
+  "de": "Unverwüstlich",
+  "fr": "Indestructible",
+  "es": "Indestructible",
+  "it": "Indistruttibile",
+  "ru": "Несокрушимый",
+  "uk": "Незламний",
+  "ko": "불굴",
+  "ja": "不死身"
+ },
+ "Finished the game without a Game Over": {
+  "de": "Das Spiel ohne Game Over beendet",
+  "fr": "Terminé le jeu sans Game Over",
+  "es": "Terminaste el juego sin Game Over",
+  "it": "Finito il gioco senza Game Over",
+  "ru": "Прошёл игру без Game Over",
+  "uk": "Пройшов гру без Game Over",
+  "ko": "게임 오버 없이 클리어했다",
+  "ja": "ゲームオーバーなしでクリアした"
+ },
+ "This run: no challenges": {
+  "de": "Dieser Durchgang: keine Herausforderungen",
+  "fr": "Cette partie : pas de défis",
+  "es": "Esta partida: sin desafíos",
+  "it": "Questa partita: niente sfide",
+  "ru": "Это прохождение: без испытаний",
+  "uk": "Це проходження: без випробувань",
+  "ko": "이번 플레이: 도전 불가",
+  "ja": "今回のプレイ: チャレンジなし"
+ },
+ "This run: challenges still possible": {
+  "de": "Dieser Durchgang: Herausforderungen noch möglich",
+  "fr": "Cette partie : défis encore possibles",
+  "es": "Esta partida: desafíos aún posibles",
+  "it": "Questa partita: sfide ancora possibili",
+  "ru": "Это прохождение: испытания ещё возможны",
+  "uk": "Це проходження: випробування ще можливі",
+  "ko": "이번 플레이: 도전 가능",
+  "ja": "今回のプレイ: チャレンジ可能"
+ },
+ "older save, not from a New Game": {
+  "de": "älterer Spielstand",
+  "fr": "ancienne sauvegarde",
+  "es": "partida antigua",
+  "it": "vecchio salvataggio",
+  "ru": "старое сохранение",
+  "uk": "старе збереження",
+  "ko": "이전 세이브",
+  "ja": "古いセーブ"
+ },
+ "easier difficulty": {
+  "de": "leichtere Schwierigkeit",
+  "fr": "difficulté réduite",
+  "es": "dificultad más fácil",
+  "it": "difficoltà più facile",
+  "ru": "лёгкая сложность",
+  "uk": "легша складність",
+  "ko": "쉬운 난이도",
+  "ja": "易しい難易度"
+ },
+ "a Life Stock was taken": {
+  "de": "Lebensvorrat genommen",
+  "fr": "une Réserve de Vie a été prise",
+  "es": "se tomó una Vida Extra",
+  "it": "presa una Scorta Vita",
+  "ru": "взята ячейка здоровья",
+  "uk": "узято Частку Життя",
+  "ko": "라이프 스톡을 얻었다",
+  "ja": "ライフストックを取った"
+ },
+ "over 3 hours": {
+  "de": "über 3 Stunden",
+  "fr": "plus de 3 heures",
+  "es": "más de 3 horas",
+  "it": "oltre 3 ore",
+  "ru": "больше 3 часов",
+  "uk": "понад 3 години",
+  "ko": "3시간 초과",
+  "ja": "3時間超え"
+ },
+ "Quick Load used": {
+  "de": "Quick Load benutzt",
+  "fr": "chargement rapide utilisé",
+  "es": "carga rápida usada",
+  "it": "caricamento rapido usato",
+  "ru": "была быстрая загрузка",
+  "uk": "було швидке завантаження",
+  "ko": "빠른 불러오기 사용",
+  "ja": "クイックロード使用"
+ },
+ "Game Over": {
+  "de": "Game Over",
+  "fr": "Game Over",
+  "es": "Game Over",
+  "it": "Game Over",
+  "ru": "Game Over",
+  "uk": "Game Over",
+  "ko": "게임 오버",
+  "ja": "ゲームオーバー"
+ },
+ "lost": {
+  "de": "verloren",
+  "fr": "perdu",
+  "es": "perdido",
+  "it": "perso",
+  "ru": "потеряно",
+  "uk": "втрачено",
+  "ko": "실패",
+  "ja": "失敗"
+ },
+ "still possible": {
+  "de": "noch möglich",
+  "fr": "encore possible",
+  "es": "aún posible",
+  "it": "ancora possibile",
+  "ru": "ещё возможно",
+  "uk": "ще можливо",
+  "ko": "아직 가능",
+  "ja": "まだ可能"
+ },
+ "Only for the chosen language, and only with Options > Language > Ending = Original.": {
+  "de": "Gilt nur für die gewählte Sprache und nur mit Optionen > Sprache > Ende = Original.",
+  "fr": "Seulement pour la langue choisie, et avec Options > Langue > Fin = Originale.",
+  "es": "Solo para el idioma elegido y con Opciones > Idioma > Final = Original.",
+  "it": "Solo per la lingua scelta e con Opzioni > Lingua > Finale = Originale.",
+  "ru": "Только для выбранного языка и при Настройки > Язык > Концовка = Оригинал.",
+  "uk": "Лише для вибраної мови та з Налаштування > Мова > Фінал = Оригінал.",
+  "ko": "선택한 언어에만, 그리고 옵션 > 언어 > 엔딩 = 오리지널일 때만 적용됩니다.",
+  "ja": "えらんだ ことばだけ、そして オプション > ことば > エンディング = オリジナル の ときだけ。"
+ },
+ "Only for the chosen language, and only with Options > Language > Items = Japanese.": {
+  "de": "Gilt nur für die gewählte Sprache und nur mit Optionen > Sprache > Gegenstände = Japanisch.",
+  "fr": "Seulement pour la langue choisie, et avec Options > Langue > Objets = Japonais.",
+  "es": "Solo para el idioma elegido y con Opciones > Idioma > Obj. = Japonés.",
+  "it": "Solo per la lingua scelta e con Opzioni > Lingua > Ogg. = Giapponese.",
+  "ru": "Только для выбранного языка и при Настройки > Язык > Вещи = Японские.",
+  "uk": "Лише для вибраної мови та з Налаштування > Мова > Речі = Японські.",
+  "ko": "선택한 언어에만, 그리고 옵션 > 언어 > 아이템 = 일본판일 때만 적용됩니다.",
+  "ja": "えらんだ ことばだけ、そして オプション > ことば > アイテム = にほんご の ときだけ。"
+ },
+ "Original (English reference)": {
+  "de": "Original (englische Vorlage)",
+  "fr": "Original (modèle anglais)",
+  "es": "Original (modelo inglés)",
+  "it": "Originale (modello inglese)",
+  "ru": "Оригинал (английский образец)",
+  "uk": "Оригінал (англійський зразок)",
+  "ko": "원본 (영어 기준)",
+  "ja": "オリジナル (えいごの もと)"
+ },
+ "Listening to the original ... ([X] stops it, then the game's music goes on)": {
+  "de": "Original-Hörprobe ... ([X] beendet sie, danach läuft die Spielmusik weiter)",
+  "fr": "Écoute de l'original ... ([X] l'arrête, puis la musique du jeu reprend)",
+  "es": "Escuchando el original ... ([X] lo detiene, luego sigue la música del juego)",
+  "it": "Ascolto dell'originale ... ([X] lo ferma, poi riprende la musica del gioco)",
+  "ru": "Оригинал ... ([X] — стоп, потом музыка игры продолжится)",
+  "uk": "Оригінал ... ([X] — стоп, потім музика гри продовжиться)",
+  "ko": "원곡 듣는 중 ... ([X]로 멈춤, 그 뒤 게임 음악이 이어짐)",
+  "ja": "オリジナルを きいています ... ([X]で とめる、そのあと ゲームの おんがくに もどる)"
+ },
+ "Listening ... ([X] stops it, the game is silent meanwhile)": {
+  "de": "Hörprobe ... ([X] beendet sie, das Spiel ist solange still)",
+  "fr": "Écoute ... ([X] l'arrête, le jeu se tait pendant ce temps)",
+  "es": "Escuchando ... ([X] la detiene, el juego calla mientras)",
+  "it": "Ascolto ... ([X] lo ferma, il gioco tace nel frattempo)",
+  "ru": "Прослушивание ... ([X] — стоп, игра пока молчит)",
+  "uk": "Прослуховування ... ([X] — стоп, гра поки мовчить)",
+  "ko": "듣는 중 ... ([X]로 멈춤, 그동안 게임 소리는 꺼짐)",
+  "ja": "きいています ... ([X]で とめる、そのあいだ ゲームは しずか)"
+ },
+ "On": {
+  "de": "An",
+  "fr": "Oui",
+  "es": "Sí",
+  "it": "Sì",
+  "ru": "Вкл",
+  "uk": "Увімк",
+  "ko": "켬",
+  "ja": "オン"
+ },
+ "Switches the RetroArch shader off and on again (the preset stays chosen)": {
+  "de": "Shader aus / an, das Preset bleibt gewählt",
+  "fr": "Shader éteint / allumé, le preset reste",
+  "es": "Shader apagado / encendido, el preset se queda",
+  "it": "Shader spento / acceso, il preset resta",
+  "ru": "Шейдер выкл / вкл, пресет остаётся",
+  "uk": "Шейдер вимк / увімк, пресет лишається",
+  "ko": "셰이더 끄기 / 켜기, 프리셋은 유지",
+  "ja": "シェーダー オフ / オン (プリセットは そのまま)"
+ },
+ "Choose a preset first (row Preset)": {
+  "de": "Zuerst ein Preset wählen (Zeile Preset)",
+  "fr": "Choisis d'abord un preset (ligne Preset)",
+  "es": "Elige primero un preset (fila Preset)",
+  "it": "Scegli prima un preset (riga Preset)",
+  "ru": "Сначала выберите пресет (строка Пресет)",
+  "uk": "Спершу виберіть пресет (рядок Пресет)",
+  "ko": "먼저 프리셋을 고르세요 (프리셋 줄)",
+  "ja": "さきに プリセットを えらぶ (プリセットの ぎょう)"
  }
 }

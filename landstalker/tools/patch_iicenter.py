@@ -50,8 +50,8 @@ else:
     s = rep(s, "    int want = t ? id : -1;\n", "    int want = t ? id : -1;\n"
             "    { uint16_t ax = bus_read16(0xFF07CEu); if (want >= 0) { if (ax != 1) { lk_ii_ax = ax; bus_write16(0xFF07CEu, 1); } } else if (ax == 1 && lk_ii_ax) bus_write16(0xFF07CEu, lk_ii_ax); }   /* " + VER + ": bar arrow parked under a description */\n", "draw arrow")
     s = rep(s, "        lk_opt_helpbar();\n", "        lk_opt_helpbar();\n        if (!(lk_opt_tab && lk_opt_sel) && bus_read16(0xFF07CEu) == 1 && lk_ii_ax) bus_write16(0xFF07CEu, lk_ii_ax);   /* " + VER + ": back on the bar: the arrow returns */\n", "bar loop arrow")
-    s = rep(s, "    if (id >= 0 && id < 100 && lk_opt_help(id) && !lk_bind_capturing()) lk_ii_draw(0x100 + id); else lk_ii_leave(); }",
-            "    if (id >= 0 && id < 100 && lk_opt_help(id) && !lk_bind_capturing()) { lk_ii_draw(0x100 + id); bus_write16(0xFF07CEu, 1); }   /* " + VER + ": arrow parked under the help */\n"
+    s = rep(s, "    if (id >= 0 && id < 128 && lk_opt_help(id) && !lk_bind_capturing()) lk_ii_draw(0x100 + id); else lk_ii_leave(); }",
+            "    if (id >= 0 && id < 128 && lk_opt_help(id) && !lk_bind_capturing()) { lk_ii_draw(0x100 + id); bus_write16(0xFF07CEu, 1); }   /* " + VER + ": arrow parked under the help */\n"
             "    else { lk_ii_leave(); if (lk_opt_tab && bus_read16(0xFF07CEu) == 1) bus_write16(0xFF07CEu, (uint16_t)LK_X_OPT); } }", "opt helpbar arrow")
     open(p, "w").write(s)
     print("func_table.c patched: " + VER)

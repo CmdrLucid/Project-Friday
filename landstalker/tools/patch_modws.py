@@ -56,7 +56,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v29"
+VER = "LK_MODWS v31"   # v31 (2026-12-10): ws_text no ellipsis when the text fits
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -114,7 +114,7 @@ static void lk_ws_ch(const lk_wsf_t *f, int x, int y, uint32_t cp, int sc, uint3
     for (int r = 0; r < f->H; r++) { int v = g[6 + 2 * r] << 8 | g[7 + 2 * r]; if (!v) continue;
         for (int k = 0; k < 16; k++) if (v & (0x8000 >> k)) lk_ws_fill(x + k * sc, y + r * sc, sc, sc, c); }
 }
-''' + open(os.path.join(HERE, "modws", "modws.c"), encoding="utf-8").read() + r'''
+''' + open(os.path.join(HERE, "modws", "modws.c"), encoding="utf-8").read() + open(os.path.join(HERE, "modws", "roomed.c"), encoding="utf-8").read() + r'''
 static void lk_ws_draw(int ow, int oh) {   /* called by lk_disp_present after the map while the page is open */
     if (!lk_ws_open || !s_renderer) return;
     if (lk_ws_dirty || lk_ws_bw != ow || lk_ws_bh != oh) { lk_ws_render(ow, oh); lk_ws_dirty = 0;
@@ -125,7 +125,7 @@ static void lk_ws_draw(int ow, int oh) {   /* called by lk_disp_present after th
 static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window was closed (quit) */
     extern uint32_t lk_map_pad(void); SDL_Event ev; int closing = 0; Uint32 t0 = SDL_GetTicks(), tclose = 0; uint32_t prev;
     if (!lk_rm_lastfb) return 1;
-    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_set_tab(0); lk_ws_nsongs = -1; { extern void lk_musmod_wsopen(int on); lk_musmod_wsopen(1); } printf("modws: open\n");   /* every opening starts on Music, the tab on the far left (user 2026-12-02) */   /* (songs copied in meanwhile are found) */
+    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_set_tab(3); lk_ws_nimp = -1; lk_ws_nsongs = -1;   /* opens on Mods, the leftmost tab (user 2026-12-10; was Music) */ { extern void lk_musmod_wsopen(int on); lk_musmod_wsopen(1); } printf("modws: open\n");   /* every opening starts on Music, the tab on the far left (user 2026-12-02) */   /* (songs copied in meanwhile are found) */
     if (s_audio_dev > 0 && !lk_mapmus_on()) { SDL_PauseAudioDevice(s_audio_dev, 1); SDL_ClearQueuedAudio(s_audio_dev); }   /* the music goes on (LK_MAPMUSIC), unless switched off */
     const int sysptr = SDL_ShowCursor(SDL_QUERY); SDL_ShowCursor(SDL_DISABLE);   /* our pixel pointer instead of the system one */
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
@@ -180,7 +180,7 @@ static void lk_ws_shot(long frame) {   /* test aid LANDSTALKER_WSSHOT (like LAND
     if (!on || !lk_shot_wanted(ml, frame)) return;
     int ow = 1280, oh = 800; { const char *z = getenv("LANDSTALKER_OSHOT_SIZE"); if (z) sscanf(z, "%dx%d", &ow, &oh); }
     lk_ws_loadf(&lk_ws_f[0], "ws_galmuri11.dat"); lk_ws_load_data();
-    { const char *e = getenv("LANDSTALKER_WSSHOT_TAB"); if (e && *e) { lk_ws_tab = atoi(e); if (lk_ws_tab < 0 || lk_ws_tab > 4) lk_ws_tab = 0; } }   /* test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects) */
+    { const char *e = getenv("LANDSTALKER_WSSHOT_TAB"); if (e && *e) { lk_ws_tab = atoi(e); if (lk_ws_tab < 0 || lk_ws_tab > 5) lk_ws_tab = 0; if (lk_ws_tab == 5) lk_re_enter(); } }   /* test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects, 5 rooms) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_FILTER"); if (e && *e) lk_ws_filter = atoi(e) & 3; }   /* test aid: filter of the Texts page (0 all, 1 changed, 2 not translated, 3 refused) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_LANG"); if (e && *e) for (int i = 0; i < lk_ws_nlang; i++) if (!strcmp(lk_ws_langs[i].code, e)) lk_ws_lang = i; }   /* test aid: language code of the Texts page */
     { const char *e = getenv("LANDSTALKER_WSSHOT_SEARCH"); if (e) snprintf(lk_ws_search, sizeof lk_ws_search, "%s", e); }   /* test aid: search text of the Texts page */
@@ -234,15 +234,17 @@ p = os.path.join(root, "src/input.c"); s = open(p).read()
 if VER in s: print("input.c already patched:", VER)
 else:
     a = "uint16_t recomp_input_read_pad(int port) {"
-    s = rep(s, a, "uint32_t lk_ws_pad3(char lab[4][8]) {   /* " + VER + ": the Mod Workshop's four roles on the game's bindings: bit 0 = confirm (the pad button of Mega Drive C, else of A), bit 1 = back (B),\n"
-              "   bit 2 = second action (A when C has a button, else the first free face button X / B / Y / A), bit 3 = reset (Y when free, else the next free face button); lab = their pad caps */\n"
-              "    extern void lk_pad_kick(void); uint32_t m = 0; int c[4] = { 0, 0, 0, 0 }; static const int face[4] = { LKP(SDL_CONTROLLER_BUTTON_X), LKP(SDL_CONTROLLER_BUTTON_B), LKP(SDL_CONTROLLER_BUTTON_Y), LKP(SDL_CONTROLLER_BUTTON_A) };\n"
+    s = rep(s, a, "uint32_t lk_ws_pad3(char lab[4][8]) {   /* " + VER + ": the Mod Workshop's (and the shader bar's) roles on the game's bindings: bit 0 = confirm = the pad button of Action (Mega Drive A; Action 2 when\n"
+              "   Action has none) (user 2026-12-10: 'die Bestaetigen-Taste, die ich im Spiel verwende' = X on the Deck), bit 1 = back = Jump (MD B), bit 2 = second action = the first face button Y / X / B / A none of\n"
+              "   them uses, bit 3 = third action = the next one (Deck default: Y second, B third; was L3, which did not react for the user), else R2; bit 4 = R2 (listen on the music / sound pages); lab = the pad caps of bits 0..3 */\n"
+              "    extern void lk_pad_kick(void); uint32_t m = 0; int c[4] = { 0, 0, 0, 0 }; static const int face[4] = { LKP(SDL_CONTROLLER_BUTTON_Y), LKP(SDL_CONTROLLER_BUTTON_X), LKP(SDL_CONTROLLER_BUTTON_B), LKP(SDL_CONTROLLER_BUTTON_A) };\n"
               "    lk_bind_init(); lk_pad_kick(); if (!lk_pt_run) SDL_GameControllerUpdate();\n"
-              "    c[0] = lk_bind_pad[LK_BC] ? lk_bind_pad[LK_BC] : lk_bind_pad[LK_BA]; c[1] = lk_bind_pad[LK_BB]; c[2] = lk_bind_pad[LK_BC] ? lk_bind_pad[LK_BA] : 0;\n"
+              "    c[0] = lk_bind_pad[LK_BA] ? lk_bind_pad[LK_BA] : lk_bind_pad[LK_BC]; c[1] = lk_bind_pad[LK_BB];\n"
               "    for (int k = 0; !c[2] && k < 4; k++) if (face[k] != c[0] && face[k] != c[1]) c[2] = face[k];\n"
-              "    if (LKP(SDL_CONTROLLER_BUTTON_Y) != c[0] && LKP(SDL_CONTROLLER_BUTTON_Y) != c[1] && LKP(SDL_CONTROLLER_BUTTON_Y) != c[2]) c[3] = LKP(SDL_CONTROLLER_BUTTON_Y);\n"
               "    for (int k = 0; !c[3] && k < 4; k++) if (face[k] != c[0] && face[k] != c[1] && face[k] != c[2]) c[3] = face[k];\n"
+              "    if (!c[3]) c[3] = LK_PT_R;\n"
               "    for (int i = 0; i < 4; i++) { if (c[i] && lk_pad_code_down(lk_pads, c[i])) m |= 1u << i; if (lab) lk_bind_padlabel(c[i], lab[i], 8); }\n"
+              "    if (lk_pad_code_down(lk_pads, LK_PT_R)) m |= 16u;\n"
               "    return m;\n}\n" + a, "input.c read_pad")
     open(p, "w").write(s); print("input.c patched:", VER)
 

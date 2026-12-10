@@ -15,11 +15,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import modlayer   # noqa: E402
 
-BLOCKS = modlayer.LANG_BLOCKS + modlayer.LANG_PLAIN
+BLOCKS = modlayer.LANG_BLOCKS + modlayer.LANG_NESTED + modlayer.LANG_PLAIN
 
 
 def codes(src):
-    return {f[:-5] for f in os.listdir(src) if f.endswith(".json") and f not in ("friday_hints.json", "names.json", "en_items.json", "ja_map.json")} | {"ja"}
+    return {f[:-5] for f in os.listdir(src) if f.endswith(".json") and f not in ("friday_hints.json", "names.json", "en_items.json", "en_ending.json", "ja_map.json")} | {"ja"}
 
 
 def read_mods(path, known):

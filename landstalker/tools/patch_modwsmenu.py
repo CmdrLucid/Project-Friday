@@ -29,6 +29,26 @@ else:
     s = rep(s, a, "            else if (pg == 0 && row == LK_RMODS) { extern void platform_request_workshop(void); platform_request_workshop(); blink = 0; lk_snd(0x00FA54u); }   /* " + VER + ": the Mod Workshop */\n" + a, "fs_modal enter")
     open(p, "w").write(s); print("func_table.c patched:", VER)
 
+# v2 (2026-12-09, user: a way out of the room editor's test room): root row 'End Test' above 'Mods' in the Start menu tab, ONLY while Nigel is in a test room
+# (func_table.c lk_or_testing, patch_ownroom.py v14); id -50; the rows after it move down by one; the file select window is unchanged (no game there)
+p = os.path.join(root, "src/func_table.c"); s = open(p).read()
+V2 = "LK_MODWSMENU v2"
+if V2 in s: print("func_table.c already patched:", V2)
+else:
+    s = rep(s, "static int lk_opt_nrows(void) { return lk_pg_cnt[lk_opt_pg]; }",
+            "extern int lk_or_testing(void), lk_or_end_test(void);\nstatic int lk_opt_tst(void) { return lk_or_testing(); }   /* " + V2 + ": the row 'End Test' is shown */\n"
+            "static int lk_opt_nrows(void) { return lk_pg_cnt[lk_opt_pg] + (!lk_opt_pg && lk_opt_tst()); }", "nrows")
+    s = rep(s, "static int lk_opt_rowid(int r) { return lk_opt_pg ?", "static int lk_opt_rowid0(int r) { return lk_opt_pg ?", "rowid0")
+    i = s.index("static int lk_opt_rowid0(int r) {"); j = s.index("\n", i) + 1
+    s = s[:j] + "static int lk_opt_rowid(int r) { if (!lk_opt_pg && lk_opt_tst()) { if (r == LK_RMODS) return -50; if (r > LK_RMODS) r--; } return lk_opt_rowid0(r); }   /* " + V2 + ": -50 = End Test */\n" + s[j:]
+    s = rep(s, ': id == -1 - LK_RMODS ? "Mods" : "Quit Game"; }', ': id == -1 - LK_RMODS ? "Mods" : id == -50 ? "End Test" : "Quit Game"; }', "rowname v2")
+    s = rep(s, "    if (lk_opt_row == LK_RMODS) { extern void platform_request_workshop(void); platform_request_workshop(); return; }   /* " + VER + " */\n"
+               "    if (lk_opt_row == LK_RQUIT) {",
+               "    if (lk_opt_rowid(lk_opt_row) == -50) { lk_or_end_test(); return; }   /* " + V2 + ": End Test (the Start menu closes by itself: patch_ownroom.py lk_or_autoback) */\n"
+               "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RMODS) { extern void platform_request_workshop(void); platform_request_workshop(); return; }   /* " + VER + " */\n"
+               "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RQUIT) {", "opt_enter v2")
+    open(p, "w").write(s); print("func_table.c patched:", V2)
+
 p = os.path.join(root, "src/platform_sdl.c"); s = open(p).read()
 if VER in s: print("platform_sdl.c already patched:", VER)
 else:

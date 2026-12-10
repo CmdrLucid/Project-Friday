@@ -80,13 +80,17 @@ def main():
         p = os.path.join(ROOT, "tools", f)
         if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".sh", ".html")):
             copy(p, os.path.join(share, "tools", f))
-    for sub in ("worldmap", "modws", "musicmod"):   # worldmap: the world map code + its hand data (tools/worldmap.py; from Project Tuesday by opojp, MIT); modws: the Mod Workshop page code + its words (patch_modws.py, modwsdata.py); musicmod: own songs (patch_musicmod.py) - modws / musicmod were missing = the build stopped (package test 2026-12-02)
+    for sub in ("worldmap", "modws", "musicmod", "rashader", "achieve"):   # worldmap: the world map code + its hand data (tools/worldmap.py; from Project Tuesday by opojp, MIT); modws: the Mod Workshop page code + its words (patch_modws.py, modwsdata.py); musicmod: own songs (patch_musicmod.py) - modws / musicmod were missing = the build stopped (package test 2026-12-02)
         for f in sorted(os.listdir(os.path.join(ROOT, "tools", sub))):
             p = os.path.join(ROOT, "tools", sub, f)
             if os.path.isfile(p) and f.endswith((".py", ".c", ".h", ".json", ".txt")):
                 copy(p, os.path.join(share, "tools", sub, f))
     shutil.copytree(os.path.join(ROOT, "vendor", "genrecomp"), os.path.join(share, "vendor", "genrecomp"))
     shutil.copytree(zig, os.path.join(share, "vendor", "zig"), symlinks=True)
+    # librashader (RetroArch slang shaders, MPL-2.0; tools/get_librashader.sh fetched it into .deps/librashader): firstrun.py copies it next to the game
+    lra = os.path.join(ROOT, ".deps", "librashader", "librashader.so")
+    if not os.path.isfile(lra): sys.exit("librashader missing: run tools/get_librashader.sh first (RetroArch shaders of the release)")
+    os.makedirs(os.path.join(share, "vendor", "librashader")); shutil.copy2(lra, os.path.join(share, "vendor", "librashader", "librashader.so"))
     # SDL2 headers (the library itself is the user's system SDL2)
     hdr = "/usr/include/SDL2"
     if not os.path.isdir(hdr):
@@ -110,6 +114,7 @@ def main():
     gr = os.path.join(ROOT, "vendor", "genrecomp")
     copy(os.path.join(gr, "LICENSE"), os.path.join(lic, "genrecomp-LICENSE-MIT.txt"))
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "LICENSE.txt"), os.path.join(lic, "Genesis-Plus-GX-LICENSE.txt"))
+    copy(os.path.join(ROOT, "tools", "rashader", "LICENSE-librashader-MPL-2.0.txt"), os.path.join(lic, "librashader-LICENSE-MPL-2.0.txt"))   # vendor/librashader (source: github.com/SnowflakePowered/librashader)
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "sound", "tremor", "COPYING"), os.path.join(lic, "Tremor-OGG-decoder-LICENSE-BSD.txt"))   # LK_MUSICMOD v3: own songs as OGG
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "sound", "minimp3", "LICENSE.txt"), os.path.join(lic, "minimp3-LICENSE-CC0.txt"))   # own songs as MP3
     copy(os.path.join(gr, "ext", "Genesis-Plus-GX", "core", "m68k", "m68k.h"), os.path.join(lic, "Musashi-header-with-licence.h.txt"))

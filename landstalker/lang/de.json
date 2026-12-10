@@ -9201,7 +9201,7 @@
   "Equip with a key and a direction": "Ausrüsten mit Taste und Richtung",
   "Short item texts in this menu": "Kurze Itemtexte in diesem Menü",
   "Buy several items at once": "Mehrere Items auf einmal kaufen",
-  "B goes back to the menu bar": "B führt zurück zur Menüleiste",
+  "Jump goes back to the menu bar": "Springen: zurück zur Menüleiste",
   "Objects stay on moving platforms": "Objekte bleiben auf Plattformen",
   "Gaia attack without freezing": "Gaia-Angriff ohne Standbild",
   "How much enemies hurt Nigel": "Wie stark Gegner {=nigel} treffen",
@@ -9220,6 +9220,7 @@
   "Difficulty": "Schwierigkeit",
   "Keybindings": "Tastenbelegung",
   "Quit Game": "Spiel beenden",
+  "End Test": "Test beenden",
   "Mods": "Mods",
   "SURE?": "SICHER?",
   "PRESS KEY": "TASTE DRÜCKEN",
@@ -9249,9 +9250,12 @@
   "Start": "Start",
   "Copy": "Kopie",
   "Delete": "Löschen",
-  "Button A": "Taste A",
-  "Button B": "Taste B",
-  "Button C": "Taste C",
+  "Action": "Aktion",
+  "Jump": "Springen",
+  "Action 2": "Aktion 2",
+  "MD A: sword, talk, pick up, OK": "MD A: Schwert, reden, heben, OK",
+  "MD B: jump, back in menus": "MD B: springen, in Menüs zurück",
+  "MD C: the same as Action": "MD C: wie Aktion",
   "Quick 1": "Schnell 1",
   "Quick 2": "Schnell 2",
   "Quick Load": "Schnellladen",
@@ -9365,6 +9369,17 @@
   "Push a key door to open it": "Gegen die Tür drücken: öffnet",
   "xBR": "xBR",
   "Smooth pixel edges (GPU Filters)": "Pixelkanten glätten (GPU-Filter)",
+  "RetroArch Shader": "RetroArch-Shader",
+  "Slang shader from Mods/shaders": "Slang-Shader aus Mods/shaders",
+  "Shader": "Shader",
+  "Achievements": "Achievements",
+  "Achievement Sound": "Achievement-Ton",
+  "Achievement List": "Achievement-Liste",
+  "Unlock and show achievements": "Achievements freischalten und zeigen",
+  "A sound with the message": "Ein Ton zur Einblendung",
+  "All achievements and your progress": "Alle Achievements und dein Stand",
+  "Below 100 %: no more challenges": "Unter 100 %: Herausforderungen aus",
+  "NO MORE CHALLENGES IN THIS RUN": "KEINE HERAUSFORDERUNGEN MEHR",
   "Save State": "Save State",
   "Load State": "Load State",
   "Save anywhere, hold for 4 slots": "Überall speichern, halten: 4 Plätze",
@@ -9376,7 +9391,14 @@
   "SAVE STATE": "SAVE STATE",
   "LOAD STATE": "LOAD STATE",
   "A: OK  B: BACK": "A: OK  B: ZURÜCK",
-  "EMPTY": "LEER"
+  "EMPTY": "LEER",
+  "Ending": "Ende",
+  "Original ending": "Original",
+  "Alternate ending": "Alternativ",
+  "Treasure lost, as in JP / DE": "Schatz verloren, wie JP / DE",
+  "As in US / UK: gold is counted": "Wie US / UK: Gold wird gezählt",
+  "Pad: Quick 2 has this button": "Pad: Diese Taste hat Schnell 2",
+  "Takes the pad button of Action 2": "Nimmt die Pad-Taste von Aktion 2"
  },
  "items_jp": {
   "names": {
@@ -9458,5 +9480,49 @@
   "HELGAS_HUT": "Helgas Hütte",
   "TIBOR": "Tibor",
   "RYUMA_LIGHTHOUSE": "Leuchtturm von Ryuma"
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}Der Schatz...{Pause1s}{SoftNewLine}versunken in der Tiefe...{Pause1s} Nach{SoftNewLine}all der Mühe..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}Das müssen über{SoftNewLine}eine Milliarde Taler gewesen{SoftNewLine}sein... und noch mehr Juwelen!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}Ist nichts mehr{SoftNewLine}davon da?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}Nichts!{Pause1s}{SoftNewLine}Absolut gar nichts!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}Nicht eine einzige{SoftNewLine}Münze...{Pause1s}{SoftNewLine}Der ganze Schatz ist weg...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}...Lass gut sein!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}Du bist sauer, weil{SoftNewLine}wir den Schatz nicht bekommen{SoftNewLine}haben, stimmt's?{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}Nicht die Bohne! So{SoftNewLine}was passiert Schatzsuchern{SoftNewLine}ziemlich oft!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}Na, na!{Pause1s} Dann schenk{SoftNewLine}ich dir etwas, das viel, viel{SoftNewLine}besser ist als ein Schatz!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}mein Herz!{Pause1s} Na?{SoftNewLine}Freust du dich?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
  }
 }

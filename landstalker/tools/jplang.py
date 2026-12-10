@@ -218,7 +218,9 @@ def current_blocks(rompath):
     hs = fridaylang.hints()
     name, jrom = find_jp(rompath)
     nms = {k: tokens_text(tok(v)) for k, v in jp_names(jrom).items() if len(v) <= 40} if jrom else {}   # (char:60 is a long leftover, not a name)
-    return {'strings': t, 'names': nms, 'ui_text': dict(jmap.get('ui_text', {})), 'map_areas': dict(jmap.get('map_areas', {})),
+    en = sd.decode_all(open(rompath, 'rb').read())
+    end = {k: tokens_text(p) for k, p in base_pieces(en, jmap.get('ending_jp', {}), jp_strings(jrom)).items()} if jrom else {}   # LK_ENDING v1: the Original ending (the Japanese ROM's own text)
+    return {'strings': t, 'ending_jp': end, 'names': nms, 'ui_text': dict(jmap.get('ui_text', {})), 'map_areas': dict(jmap.get('map_areas', {})),
             'friday': {hs[sid - fridaylang.FRIDAY_BASE].get('id', ''): txt for sid, txt in fridaylang.entries('ja')}}
 
 
@@ -231,7 +233,7 @@ def current_texts(rompath):
     return {k: tokens_text(t) for k, t in base_pieces(en, jmap, jp_strings(jrom)).items()}
 
 
-def apply_mod(pieces, en, jmap=None, fri=None, names=None):
+def apply_mod(pieces, en, jmap=None, fri=None, names=None, end_pieces=None):
     """MOD LAYER (Mod Workshop 2026-12-02): own Japanese texts of <mods>/lang/ja.json: 'strings' replace the pieces (the form of tokens_text);
     'ui_text' (menu words: kana / ASCII only, the 8x8 kana font) and 'map_areas' (the text font's letters) go into jmap; 'friday' {hint id: text, '|' = line}
     into fri {index: text}; 'names' {char:NN / special:NN / item:NN / menu:NN: name} into names (ROM byte form, the text font's letters, at most 12).  -> (number used, [(block, key, why)] refused)"""
@@ -246,6 +248,13 @@ def apply_mod(pieces, en, jmap=None, fri=None, names=None):
         if b: bad.append(('strings', k, 'the Japanese game font has not: ' + ' '.join(b)[:60])); continue
         if en[k].count('{Item}') != t.count('{Item}') or en[k].count('{Number}') != t.count('{Number}'): bad.append(('strings', k, '{Item} / {Number} must be as often as in the English text')); continue
         pieces[k] = text_tokens(t); n += 1
+    if end_pieces is not None:   # LK_ENDING v1: block ending_jp = the lines of Ending = Original (same rules as the dialogue)
+        for k, t in blk('ending_jp').items():
+            if not isinstance(t, str) or not t: continue
+            if k not in end_pieces: bad.append(('ending_jp', k, 'no such line of the Original ending')); continue
+            b = bad_letters(t)
+            if b: bad.append(('ending_jp', k, 'the Japanese game font has not: ' + ' '.join(b)[:60])); continue
+            end_pieces[k] = text_tokens(t); n += 1
     if jmap is not None:
         uit = jmap.setdefault('ui_text', {})
         for k, t in blk('ui_text').items():
@@ -278,7 +287,7 @@ def apply_mod(pieces, en, jmap=None, fri=None, names=None):
             if len(text_tokens(t)) > 12: bad.append(('names', k, 'longer than 12 letters')); continue
             names[k] = tokens_codes(text_tokens(t)); n += 1
     for b_ in mod:
-        if b_ not in ('meta', 'strings', 'ui_text', 'map_areas', 'friday', 'names') and mod[b_]: bad.append((b_, '', 'Japanese: this block cannot be changed'))
+        if b_ not in ('meta', 'strings', 'ending_jp', 'ui_text', 'map_areas', 'friday', 'names') and mod[b_]: bad.append((b_, '', 'Japanese: this block cannot be changed'))
     return n, bad
 
 
@@ -317,8 +326,9 @@ def main():
     js = jp_strings(jrom)
     # pieces per English id
     pieces = base_pieces(en, jmap, js)
+    end_pieces = base_pieces(en, jmap.get('ending_jp', {}), js)   # LK_ENDING v1: Ending = Original = the Japanese ROM's own ending (string id | $4000); the normal lines = Alternate ('We're rich', own kana lines)
     fri = {}; names = jp_names(jrom)
-    nmod, modbad = apply_mod(pieces, en, jmap, fri, names)   # MOD LAYER: own Japanese texts (<mods>/lang/ja.json): dialogue, menu words, map areas, Friday hints, names
+    nmod, modbad = apply_mod(pieces, en, jmap, fri, names, end_pieces)   # MOD LAYER: own Japanese texts (<mods>/lang/ja.json): dialogue, menu words, map areas, Friday hints, names
     # release 2.0: Friday hints in Japanese (lang/friday_hints.json "ja", tools/fridaylang.py): her name + 「text」, own line wrap below
     import fridaylang
     fhj = [(sid, [text_tokens(seg) for seg in (fridaylang.NAME['ja'].rstrip(':') + '「' + fri.get(sid - fridaylang.FRIDAY_BASE, t) + '」').split('|')]) for sid, t in fridaylang.entries('ja')]
@@ -329,7 +339,7 @@ def main():
         except (ValueError, KeyError): return []
     uit = jmap.get('ui_text', {})   # LK_UIWIDE v1 (release 2.0): the options menu in kana (tools/uiwide.py)
     uich = [x for v in uit.values() for ch in v if ord(ch) >= 0x80 for x in _tt(ch)]
-    for p in list(pieces.values()) + [x for _, segs in fhj for x in segs] + [uich]:
+    for p in list(pieces.values()) + list(end_pieces.values()) + [x for _, segs in fhj for x in segs] + [uich]:
         for x in p:
             if x[0] == 'g' and x[1] != J_SPACE: freq[x[1]] = freq.get(x[1], 0) + 1
     name_gl = []
@@ -355,8 +365,8 @@ def main():
     # strings -> words (EN head / tail, Japanese body), line check
     HL = {k: lb.HANDLER[k] for k in range(len(lb.HANDLER))}
     strs, blob, kept, eng = [], bytearray(), 0, 0
-    for k in sorted(pieces):
-        e = en[k]; p = pieces[k]
+    for k, p, sid in [(k, pieces[k], int(k, 16)) for k in sorted(pieces)] + [(k, end_pieces[k], int(k, 16) | 0x4000) for k in sorted(end_pieces)]:   # LK_ENDING v1
+        e = en[k]
         if e.count('{Item}') != sum(1 for x in p if x == ('c', K['Item'])) or e.count('{Number}') != sum(1 for x in p if x == ('c', K['Number'])):
             eng += 1; os.environ.get('JPLANG_V') and print('  stays English:', k); continue
         head = [('c', K['Speaker'])] if e.startswith('{Speaker}') else []
@@ -368,7 +378,7 @@ def main():
         for x in head + p + tail:
             if x[0] == 'c': words.append(~HL[x[1]] & 0xFFFF)
             else: words.append(code[x[1]])
-        strs.append((int(k, 16), len(blob), len(words))); blob += b''.join(struct.pack('>H', w) for w in words) + b'\xff\xff'; kept += 1
+        strs.append((sid, len(blob), len(words))); blob += b''.join(struct.pack('>H', w) for w in words) + b'\xff\xff'; kept += 1
     nfh = 0
     for sid, segs in fhj:   # release 2.0: wrap at the real glyph widths (236 px like tools/langwrap.py), a ContinuePrompt after every 3 lines and at the end
         lines = []
