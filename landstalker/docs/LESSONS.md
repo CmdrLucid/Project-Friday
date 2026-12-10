@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-796
-  - 503 entries, newest at the END; the last 12: 784 (2026-12-08) A UI panel that mixes text flowing...; 785 (2026-12-08) Game logic that triggers at an EXA...; 786 (2026-12-09, own rooms) The RAM height map / bl...; 787 (2026-12-09) A new room number is safe only whe...; 788 (2026-12-09) GPU-composed lines skip lk_own_row...; 789 (2026-12-09) Door cells need walkable floor BEH...; 790 (2026-12-09) Porting a Python painter to C: cop...; 791 (2026-12-09, GitHub #35) Every prompt that name...; 792 (2026-12-10) Own rooms borrow a template room:...; 793 (2026-12-10) librashader (RetroArch shaders) sa...; 794 (2026-12-10) A control binary for a byte compar...; 795 (2026-12-10) With Lighting the CPU framebuffer...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-797
+  - 504 entries, newest at the END; the last 12: 785 (2026-12-08) Game logic that triggers at an EXA...; 786 (2026-12-09, own rooms) The RAM height map / bl...; 787 (2026-12-09) A new room number is safe only whe...; 788 (2026-12-09) GPU-composed lines skip lk_own_row...; 789 (2026-12-09) Door cells need walkable floor BEH...; 790 (2026-12-09) Porting a Python painter to C: cop...; 791 (2026-12-09, GitHub #35) Every prompt that name...; 792 (2026-12-10) Own rooms borrow a template room:...; 793 (2026-12-10) librashader (RetroArch shaders) sa...; 794 (2026-12-10) A control binary for a byte compar...; 795 (2026-12-10) With Lighting the CPU framebuffer...; 796 (2026-12-10) lk_in_menu() (Start menu loop on t...
 
 <!-- /TOC -->
 
@@ -793,3 +793,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-10) librashader (RetroArch shaders) samples its source with mipmap filters: give every texture handed to it GL_TEXTURE_MAX_LEVEL 0 or the picture is black; and around any foreign GL library inside SDL's renderer restore EVERY state SDL caches (textures + sampler objects per unit, VAO, framebuffers, clear colour, blend func) or SDL's next draws go wrong.
 - (2026-12-10) A control binary for a byte compare must lie in build/ like the real one: several features read files next to the executable (roommap/layout.txt for the HUD key count, lang/, librashader); a copy elsewhere differs for that reason alone.
 - (2026-12-10) With Lighting the CPU framebuffer is NOT the finished picture (GPU composition + light pass): anything that post-processes the picture on the GPU must take the texture on unit 0 right before our filter shader, not fb.
+- (2026-12-10) lk_in_menu() (Start menu loop on the recompiled call stack) is FALSE at the pad read in input.c and inside the options handlers' request calls: to know whether the Start menu is still open from there, use 'the game loop step $001788 has not run for a few frames' (lk_or_loopf), and test the whole menu path with an input script, not only a test-aid open.

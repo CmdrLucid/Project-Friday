@@ -266,22 +266,26 @@ else:
     s = rep(s, 'case 69: return "Smooth pixel edges (GPU Filters)";', 'case 69: return "Smooth pixel edges (GPU Filters)"; case 70: return "Slang shader from Mods/shaders";', "func_table.c help")
     s = rep(s, "static const int lk_ids_video[9] = { 0, 1, 67, 4, 2, 69, 5, 55, 3 };", "static const int lk_ids_video[6] = { 0, 1, 67, 4, 55, 3 };   /* " + VER + ": Filter / xBR / De-Dither moved to the shader bar (Options > Shader) */", "func_table.c lk_ids_video")
     s = rep(s, "= { 10, 9, 12, 5, 6, 9, 3, 20, 4 };", "= { 11, 6, 12, 5, 6, 9, 3, 20, 4 };   /* " + VER + ": root + Shader, Display - 3 rows */", "func_table.c lk_pg_cnt")
-    # root row 'Shader' above 'Mods' (root rows: 0..7 pages, 8 Shader, 9 Mods, 10 Quit Game)
-    s = rep(s, "#define LK_RMODS 8 ", "#define LK_RSHADER 8   /* " + VER + ": Shader = the shader bar */\n#define LK_RMODS 9 ", "func_table.c LK_RMODS")
+    # root row 'Shader' right under Display and Graphics (user 2026-12-10: 'gehoert da schon dazu'): root rows 0 Display, 1 Graphics, 2 Shader,
+    # 3..8 the other pages (Audio .. Language), 9 Mods, 10 Quit Game; row id of Shader = -60 (pages keep -1 - page index)
+    s = rep(s, "#define LK_RMODS 8 ", "#define LK_RSHADER 2   /* " + VER + ": Shader = the shader bar, the third root row */\n#define LK_RSHID (-60)   /* its row id */\n#define LK_RPAGE(r) ((r) < LK_RSHADER ? 1 + (r) : (r))   /* root row (not Shader) -> page number */\n#define LK_RMODS 9 ", "func_table.c LK_RMODS")
     s = rep(s, "#define LK_RQUIT 9\n", "#define LK_RQUIT 10\n", "func_table.c LK_RQUIT")
-    s = rep(s, "r == LK_RMODS ? -1 - LK_RMODS : -1 - LK_RQUIT); }", "r == LK_RSHADER ? -1 - LK_RSHADER : r == LK_RMODS ? -1 - LK_RMODS : -1 - LK_RQUIT); }", "func_table.c rowid0")
-    s = rep(s, ': id == -1 - LK_RMODS ? "Mods" : id == -50', ': id == -1 - LK_RSHADER ? "Shader" : id == -1 - LK_RMODS ? "Mods" : id == -50', "func_table.c rowname")
+    s = rep(s, "(r < LK_NPG ? -1 - r : r == LK_RLANG", "(r == LK_RSHADER ? LK_RSHID : r >= 0 && r <= LK_NPG ? -LK_RPAGE(r) : r == LK_RLANG", "func_table.c rowid0 pages")
+    s = rep(s, ': id == -1 - LK_RMODS ? "Mods" : id == -50', ': id == LK_RSHID ? "Shader" : id == -1 - LK_RMODS ? "Mods" : id == -50', "func_table.c rowname")
     a = "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RMODS) {"
-    s = rep(s, a, "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RSHADER) { extern void platform_request_shader(void); platform_request_shader(); return; }   /* " + VER + " */\n" + a, "func_table.c opt_enter")
-    s = rep(s, 'ar == LK_RMODS ? "Mods" : "Quit Game",', 'ar == LK_RSHADER ? "Shader" : ar == LK_RMODS ? "Mods" : "Quit Game",', "func_table.c win rowtext")
+    s = rep(s, a, "    if (lk_opt_rowid(lk_opt_row) == LK_RSHID) { extern void platform_request_shader(int from_fs); platform_request_shader(0); return; }   /* " + VER + " */\n" + a, "func_table.c opt_enter")
+    s = rep(s, "lk_opt_rootrow = lk_opt_row; lk_opt_pg = 1 + lk_opt_row;", "lk_opt_rootrow = lk_opt_row; lk_opt_pg = -lk_opt_rowid(lk_opt_row);   /* " + VER + " (Shader between the pages) */", "func_table.c enter page")
+    s = rep(s, 'lk_win_text(r, ar < LK_NPG ? lk_pg_name[1 + ar] : ar == LK_RMODS ? "Mods" : "Quit Game",', 'lk_win_text(r, ar == LK_RSHADER ? "Shader" : ar <= LK_NPG ? lk_pg_name[LK_RPAGE(ar)] : ar == LK_RMODS ? "Mods" : "Quit Game",', "func_table.c win rowtext")
     a = "            else if (pg == 0 && row == LK_RMODS) {"
-    s = rep(s, a, "            else if (pg == 0 && row == LK_RSHADER) { extern void platform_request_shader(void); platform_request_shader(); blink = 0; lk_snd(0x00FA54u); }   /* " + VER + ": the shader bar */\n" + a, "func_table.c fs enter")
+    s = rep(s, a, "            else if (pg == 0 && row == LK_RSHADER) { extern void platform_request_shader(int from_fs); platform_request_shader(1); blink = 0; lk_snd(0x00FA54u); }   /* " + VER + ": the shader bar */\n" + a, "func_table.c fs enter")
+    s = rep(s, "else if (pg == 0) { rootrow = row; pg = 1 + row;", "else if (pg == 0) { rootrow = row; pg = LK_RPAGE(row);", "func_table.c fs enter page")
     s += ("\n/* " + VER + ": for the shader bar (platform_sdl.c tools/rashader/panel.c): the option rows it shows, in plain UTF-8 */\n"
           "const char *lk_shb_optname(int id) { return lk_lang_tr(lk_id_name[id]); }\n"
           "const char *lk_shb_optval(int id, int v) { return lk_lang_tr(lk_opt_val0(id, v)); }\n"
           "int lk_shb_optcnt(int id) { return lk_opt_cnt(id); }\n"
           "const char *lk_shb_opthelp(int id) { const char *h = lk_opt_help(id); return h ? lk_lang_tr(h) : \"\"; }\n"
-          "int lk_shb_in_menu(void) { return lk_in_menu(); }\n")
+          "int lk_shb_in_menu(void) { return lk_in_menu(); }\n"
+          "long lk_shb_loopf(void) { return lk_or_loopf; }   /* the frame of the last game loop step (patch_ownroom.py) */\n")
     a = "    if (id == 0) return wide[v & 3];\n"
     s = rep(s, a, "    if (id == 70) { extern const char *lk_rs_name(int); return lk_rs_name(v); }   /* " + VER + " */\n" + a, "func_table.c value")
     a = "if (id == 37) return lk_lang_count() > 1 ? lk_lang_count() : 1; return (id >= 0"

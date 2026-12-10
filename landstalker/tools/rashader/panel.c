@@ -15,12 +15,17 @@ static const int lk_shb_ids[3] = { 2, 69, 5 };   /* Filter, xBR, De-Dither */
 extern int platform_option_get(int id); extern void platform_option_step(int id);
 extern const char *lk_shb_optname(int id); extern const char *lk_shb_optval(int id, int v); extern int lk_shb_optcnt(int id); extern const char *lk_shb_opthelp(int id);
 extern int lk_shb_in_menu(void);
-void platform_request_shader(void) { if (lk_shb_in_menu()) lk_shb_want = 1; else lk_shb_req = 1; printf("shaderpanel: requested by Options > Shader\n"); }
-int lk_shb_autoback(void) {   /* input.c, every pad read: the Start menu is closed first (B pulses, as the room editor's Test room), then the bar opens */
-  static int calm;
+void platform_request_shader(int from_fs) {   /* Start menu: lk_shb_want (the menu is closed first, then the bar opens; at this call the menu loop is not on the
+                                               recompiled call stack, so lk_shb_in_menu() can only be asked from the pad read); file select window: at once */
+  if (from_fs) lk_shb_req = 1; else lk_shb_want = 1;
+  printf("shaderpanel: requested by Options > Shader (%s)\n", from_fs ? "file select" : "Start menu"); }
+int lk_shb_autoback(void) {   /* input.c, every pad read: the Start menu is closed first (B pulses), then the bar opens over the free picture.
+                                 'Menu open' = the game loop step $001788 has not run for a few frames (lk_shb_loopf; the call-stack test lk_in_menu is false
+                                 at the pad read: the first try opened the bar over the menu, user 2026-12-10) */
+  static int calm; extern long lk_shb_loopf(void); const long f = platform_frame_number();
   if (!lk_shb_want) return 0;
-  if (lk_shb_in_menu()) { calm = 0; return (platform_frame_number() & 8) != 0; }
-  if (++calm >= 10) { lk_shb_want = 0; calm = 0; lk_shb_req = 1; }
+  if (f - lk_shb_loopf() > 3) { calm = 0; return (f & 8) != 0; }
+  if (++calm >= 20) { lk_shb_want = 0; calm = 0; lk_shb_req = 1; printf("shaderpanel: menu closed, frame %ld\n", f); }
   return 0; }
 /* the folders of the preset list (the list is sorted by path, so a folder's presets are together) */
 static void lk_shb_folder_of(const char *rel, char *out, size_t n) { const char *s = strrchr(rel, '/'); size_t L = s ? (size_t)(s - rel) : 0; if (L >= n) L = n - 1; memcpy(out, rel, L); out[L] = 0; }
@@ -107,7 +112,7 @@ static void lk_shb_render(int ow, int oh) {
     case SPR_NOTE: ws_text(12, y + 1, lk_shb_tr(R->arg == 0 ? "librashader not found" : R->arg == 1 ? "No presets in Mods/shaders" : R->arg == 2 ? "This preset does not load" : "Loading..."), WS_DIMG, LW - 22); continue;
     case SPR_OPT: nm = lk_shb_optname(R->arg); snprintf(v, sizeof v, "%s", lk_shb_optval(R->arg, platform_option_get(R->arg)));
       if (R->arg != 5 && lk_rs_active()) c = WS_DIMG; break;   /* Filter / xBR have no effect while a RetroArch preset runs */
-    case SPR_FOLDER: nm = lk_shb_tr("Folder"); lk_shb_folder_init(); snprintf(v, sizeof v, "%s", lk_shb_folder[0] ? lk_shb_folder : "/"); break;
+    case SPR_FOLDER: nm = lk_shb_tr("Folder"); lk_shb_folder_init(); snprintf(v, sizeof v, "%s", lk_shb_folder[0] ? lk_shb_folder : lk_shb_tr("(top folder)")); break;
     case SPR_PRESET: nm = lk_shb_tr("Preset"); if (!lk_rs_cur[0]) snprintf(v, sizeof v, "%s", lk_shb_tr("Off")); else { const char *s = strrchr(lk_rs_cur, '/'); s = s ? s + 1 : lk_rs_cur; snprintf(v, sizeof v, "%.*s", (int)(strlen(s) > 7 ? strlen(s) - 7 : strlen(s)), s); } break;
     case SPR_PARAM: { const lk_rs_param_t *p = &lk_rs_p[R->arg]; nm = p->desc[0] ? p->desc : p->name;
       if (p->max <= p->min) { ws_text(12, y + 1, nm, WS_GREY, LW - 24); continue; }
