@@ -4,6 +4,16 @@
 "RetroAchievements wird mir so kompliziert, da sehe ich jetzt eher unsere eigenen im Spiel, aber trotzdem sollten wir uns die von RecompLauncher vielleicht noch ansehen."
 -> **Our own achievements in the game first; the same events can also go to RecompLauncher (Recomp Achievements).** RetroAchievements stays below as a note only.
 
+## DECISIONS (user 2026-12-10)
+- Stored **for the whole profile** (all save slots together, like Steam), not per save.
+- The easier-difficulty mark of a save locks **only the challenges** (four hearts, time, no Quick Load); story / collection achievements still count.
+- **Retroactive:** loading a save where an event already happened unlocks it at once (challenges only from a New Game).
+- Treasure hunter = **all chests** opened.
+- Draft list (14) in the chat of 2026-12-10: Brueckenbauer (BRIDGE_TO_GUMI_REPAIRED), Ehrengast (ASSISTED_TO_MERCATOR_BANQUET), Ausbruch (Mercator dungeon), Goldener Ritter
+  (VERLA_GOLDEN_KNIGHT_KILLED), Lila Juwel (TOOK_PURPLE_JEWEL_IN_MIR_TOWER), Seeschrein (FINISHED_LAKE_SHRINE), Marley (MARLEY_KILLED), Landstalker (ending), all Life Stocks,
+  all chests, 5000 gold, four hearts, time challenge, no Quick Load. Open: the time limit (speedrun.com any% US record 1:43:14 by Sagaz, a normal first run is far longer), extra ideas.
+- Mock-ups 1 (A menu box, B dark glass strip with gold edge, C outlined HUD text + medal; own medallion icon): ~/Project-Friday-Test/Mockups/achievements/sheet.png (local, not in git).
+
 ### The heart challenge: finish the game with the starting hearts
 - **Nigel starts with 4 hearts** (user's guess confirmed in the reference code: ClearGameData sets Player_CurrentHealth and Player_MaxHealth to `$03FF`; the HUD shows (value + $100) >> 8 = 4).
 - The maximum only grows through AddToMaxHealth (`+$0100` = one heart per Life Stock); the reference code calls it in two places: GetItem (shops, gifts from scripts) and
