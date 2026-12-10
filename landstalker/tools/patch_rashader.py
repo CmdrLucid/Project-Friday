@@ -92,7 +92,10 @@ static void lk_rs_param_set(int i, float v) {   /* the bar changed parameter i o
   else { lk_rs_saved_t *n = (lk_rs_saved_t *)realloc(lk_rs_sv, sizeof *n * (size_t)(lk_rs_nsv + 1)); if (n) { lk_rs_sv = n; lk_rs_sv[lk_rs_nsv].preset = SDL_strdup(lk_rs_live); lk_rs_sv[lk_rs_nsv].name = SDL_strdup(lk_rs_p[i].name); lk_rs_sv[lk_rs_nsv].v = v; lk_rs_nsv++; } }
   lk_rs_svdirty = 1; }
 static void lk_rs_report(lk_rs_err e, const char *what) { char *m = NULL; if (!e) return; if (lk_rs_err_write(e, &m) == 0 && m) { printf("rashader: %s: %s\n", what, m); lk_rs_err_free_str(&m); } else printf("rashader: %s failed\n", what); lk_rs_err_free(&e); }
-static int lk_rs_cmp(const void *a, const void *b) { return SDL_strcasecmp(*(char *const *)a, *(char *const *)b); }
+static int lk_rs_cmp(const void *a, const void *b) {   /* folder first, then the file name: a folder's presets stay together (sub-folders sorted between them split a folder in the bar's list) */
+  const char *x = *(char *const *)a, *y = *(char *const *)b, *sx = strrchr(x, '/'), *sy = strrchr(y, '/'); size_t lx = sx ? (size_t)(sx - x) : 0, ly = sy ? (size_t)(sy - y) : 0; int c;
+  { char fx[1000], fy[1000]; memcpy(fx, x, lx < 999 ? lx : 999); fx[lx < 999 ? lx : 999] = 0; memcpy(fy, y, ly < 999 ? ly : 999); fy[ly < 999 ? ly : 999] = 0; c = SDL_strcasecmp(fx, fy); }
+  return c ? c : SDL_strcasecmp(sx ? sx + 1 : x, sy ? sy + 1 : y); }
 static void lk_rs_walk(const char *rel, int depth) {
   char d[1100]; DIR *dp; struct dirent *de;
   snprintf(d, sizeof d, "%s%s%s", lk_rs_dir, *rel ? "/" : "", rel);

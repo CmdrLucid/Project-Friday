@@ -83,6 +83,25 @@ static int lk_shb_change(int d) {   /* left / right on the selected row; 1 = cha
   if (r->kind == SPR_RESET && d > 0) { int i; for (i = 0; i < lk_rs_np; i++) lk_rs_param_set(i, lk_rs_p[i].init); return 1; }
   return 0; }
 static int lk_shb_reset_sel(void) { lk_shb_row_t *r = &lk_shb_rows[lk_shb_sel]; if (r->kind == SPR_PARAM) { lk_rs_param_set(r->arg, lk_rs_p[r->arg].init); return 1; } if (r->kind == SPR_RESET) return lk_shb_change(1); return 0; }
+/* the pick LIST (user 2026-12-10 'ja auswahlliste'): A on Ordner / Preset opens all folders / all presets of the folder; up / down, A takes, B back */
+static int lk_shb_pick, lk_shb_psel, lk_shb_pscroll, lk_shb_pn; static char lk_shb_pitem[4001][160]; static int lk_shb_pidx[4001];
+static const char *lk_shb_tr(const char *en);
+static void lk_shb_pick_open(int kind) {   /* 1 = folders, 2 = Off + the presets of the shown folder */
+  int i; char a[600], b[600] = "\x01"; lk_shb_pn = 0; lk_shb_psel = 0;
+  if (kind == 1) { for (i = 0; i < lk_rs_n && lk_shb_pn < 4000; i++) { lk_shb_folder_of(lk_rs_list[i], a, sizeof a); if (strcmp(a, b)) { snprintf(b, sizeof b, "%s", a); snprintf(lk_shb_pitem[lk_shb_pn], sizeof lk_shb_pitem[0], "%s", a); if (!strcmp(a, lk_shb_folder)) lk_shb_psel = lk_shb_pn; lk_shb_pn++; } } }
+  else { lk_shb_pidx[0] = -1; snprintf(lk_shb_pitem[0], sizeof lk_shb_pitem[0], "%s", lk_shb_tr("Off")); lk_shb_pn = 1;
+    for (i = 0; i < lk_rs_n && lk_shb_pn < 4000; i++) { const char *t; size_t L; lk_shb_folder_of(lk_rs_list[i], a, sizeof a); if (strcmp(a, lk_shb_folder)) continue;
+      t = strrchr(lk_rs_list[i], '/'); t = t ? t + 1 : lk_rs_list[i]; L = strlen(t); L = L > 7 ? L - 7 : L; if (L > sizeof lk_shb_pitem[0] - 1) L = sizeof lk_shb_pitem[0] - 1;
+      memcpy(lk_shb_pitem[lk_shb_pn], t, L); lk_shb_pitem[lk_shb_pn][L] = 0; lk_shb_pidx[lk_shb_pn] = i; if (!strcmp(lk_rs_list[i], lk_rs_cur)) lk_shb_psel = lk_shb_pn; lk_shb_pn++; } }
+  lk_shb_pick = lk_shb_pn ? kind : 0; lk_shb_pscroll = lk_shb_psel - 3; if (lk_shb_pscroll < 0) lk_shb_pscroll = 0; }
+static void lk_shb_pick_take(void) {   /* a folder opens its presets at once; a preset is used at once */
+  if (lk_shb_pick == 1) { snprintf(lk_shb_folder, sizeof lk_shb_folder, "%s", lk_shb_pitem[lk_shb_psel]); lk_shb_pick_open(2); return; }
+  { const int idx = lk_shb_pidx[lk_shb_psel]; snprintf(lk_rs_cur, sizeof lk_rs_cur, "%s", idx < 0 ? "" : lk_rs_list[idx]); lk_rs_save(); lk_rs_hold = SDL_GetTicks(); lk_shb_pick = 0; } }
+static int lk_shb_confirm(void) {   /* A on a row: Ordner / Preset = the list, else the next value */
+  const int k = lk_shb_nrows ? lk_shb_rows[lk_shb_sel].kind : -1;
+  if (k == SPR_FOLDER) { lk_shb_pick_open(1); return 1; }
+  if (k == SPR_PRESET) { lk_shb_pick_open(2); return 1; }
+  return lk_shb_change(1); }
 /* ---------- drawing (logical pixels, the workshop's helpers on our buffer) ---------- */
 static const char *lk_shb_tr(const char *en) { return lk_ws_tr(en); }
 static void lk_shb_render(int ow, int oh) {
@@ -126,21 +145,35 @@ static void lk_shb_render(int ow, int oh) {
   { int k; for (k = 0; k < 4; k++) {   /* more rows above / below: small golden triangles */
       if (lk_shb_scroll > 0) ws_rect(LW - 14 - k, top - 9 + k, 1 + 2 * k, 1, WS_GOLD);
       if (lk_shb_scroll + rows < lk_shb_nrows) ws_rect(LW - 14 - k, top + rows * lh + 1 - k, 1 + 2 * k, 1, WS_GOLD); } }
+  if (lk_shb_pick) {   /* the list over the rows */
+    int k, prow = rows; if (lk_shb_psel < lk_shb_pscroll) lk_shb_pscroll = lk_shb_psel; if (lk_shb_psel >= lk_shb_pscroll + prow) lk_shb_pscroll = lk_shb_psel - prow + 1;
+    if (lk_shb_pscroll > lk_shb_pn - prow) lk_shb_pscroll = lk_shb_pn - prow; if (lk_shb_pscroll < 0) lk_shb_pscroll = 0;
+    ws_box(4, top - 6, LW - 5, top + prow * lh, WS_DARK);
+    for (k = 0, y = top; k < prow && lk_shb_pscroll + k < lk_shb_pn; k++, y += lh) { const int it = lk_shb_pscroll + k; const char *t = lk_shb_pitem[it];
+      if (lk_shb_pick == 1 && !*t) t = lk_shb_tr("(top folder)");
+      if (it == lk_shb_psel) ws_sel(8, y - 3, LW - 10, y + lh - 4);
+      ws_text(14, y + 1, t, (lk_shb_pick == 1 ? !strcmp(lk_shb_pitem[it], lk_shb_folder) : (lk_shb_pidx[it] < 0 ? !lk_rs_cur[0] : !strcmp(lk_rs_list[lk_shb_pidx[it]], lk_rs_cur))) ? WS_GOLD : WS_WHITE, LW - 30); }
+    for (k = 0; k < 4; k++) { if (lk_shb_pscroll > 0) ws_rect(LW - 14 - k, top - 3 + k, 1 + 2 * k, 1, WS_GOLD); if (lk_shb_pscroll + prow < lk_shb_pn) ws_rect(LW - 14 - k, top + prow * lh - 4 - k, 1 + 2 * k, 1, WS_GOLD); } }
   { /* the info box: the selected row in full (long names / descriptions), its range */
     const int iy = LH - infoh - 26; char b[700]; const lk_shb_row_t *R = lk_shb_nrows ? &lk_shb_rows[lk_shb_sel] : NULL; b[0] = 0;
     ws_box(6, iy, LW - 7, iy + infoh - 2, WS_DARK);
-    if (R && R->kind == SPR_OPT) snprintf(b, sizeof b, "%s%s", lk_shb_opthelp(R->arg), R->arg != 5 && lk_rs_active() ? lk_shb_tr(" (off while a RetroArch shader runs)") : "");
-    else if (R && R->kind == SPR_FOLDER) snprintf(b, sizeof b, "Mods/shaders/%s", lk_shb_folder);
-    else if (R && R->kind == SPR_PRESET) snprintf(b, sizeof b, "%s", lk_rs_cur[0] ? lk_rs_cur : lk_shb_tr("Our filters only"));
+    if (lk_shb_pick == 1) snprintf(b, sizeof b, "Mods/shaders/%s", lk_shb_pitem[lk_shb_psel]);
+    else if (lk_shb_pick == 2) snprintf(b, sizeof b, "%s", lk_shb_pidx[lk_shb_psel] < 0 ? lk_shb_tr("Our filters only") : lk_rs_list[lk_shb_pidx[lk_shb_psel]]);
+    else if (R && R->kind == SPR_OPT) snprintf(b, sizeof b, "%s%s", lk_shb_opthelp(R->arg), R->arg != 5 && lk_rs_active() ? lk_shb_tr(" (off while a RetroArch shader runs)") : "");
+    else if (R && R->kind == SPR_FOLDER) snprintf(b, sizeof b, "Mods/shaders/%s\n%s", lk_shb_folder, lk_ws_trk("[A]: list of the folders"));
+    else if (R && R->kind == SPR_PRESET) snprintf(b, sizeof b, "%s\n%s", lk_rs_cur[0] ? lk_rs_cur : lk_shb_tr("Our filters only"), lk_ws_trk("[A]: list of the presets"));
     else if (R && R->kind == SPR_PARAM) { const lk_rs_param_t *p = &lk_rs_p[R->arg]; char a1[24], a2[24], a3[24]; lk_shb_fmt(p, p->min, a1, sizeof a1); lk_shb_fmt(p, p->max, a2, sizeof a2); lk_shb_fmt(p, p->init, a3, sizeof a3);
       snprintf(b, sizeof b, "%s\n%s .. %s, %s %s", p->desc[0] ? p->desc : p->name, a1, a2, lk_shb_tr("default"), a3); }
     else if (R && R->kind == SPR_RESET) snprintf(b, sizeof b, "%s", lk_shb_tr("All parameters of this preset back to its own values"));
     ws_wrap(12, iy + 7, LW - 24, 3, b, WS_GREY); }
   { /* footer: the real caps of the roles */
     const int kb = lk_input_kb(), fy = LH - 18; int x = 10;
+    if (lk_shb_pick) { x = ws_key(x, fy, kb ? "Enter" : lk_ws_cap("A")) + 3; x = ws_text(x, fy, lk_shb_tr("Choose"), WS_WHITE, 0) + 9;
+      x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_shb_tr("Back"), WS_WHITE, LW - x - 6); }
+    else {
     x = ws_key(x, fy, "< >") + 3; x = ws_text(x, fy, lk_shb_tr("Change"), WS_WHITE, 0) + 9;
     x = ws_key(x, fy, kb ? "Del" : lk_ws_cap("Y")) + 3; x = ws_text(x, fy, lk_shb_tr("Default"), WS_WHITE, 0) + 9;
-    x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_shb_tr("Close"), WS_WHITE, LW - x - 6); }
+    x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_shb_tr("Close"), WS_WHITE, LW - x - 6); } }
   lk_ws_buf = sb; lk_ws_bw = sbw; lk_ws_bh = sbh; lk_ws_sc = ssc; lk_ws_LW = sLW; lk_ws_LH = sLH; lk_ws_cy = scy; lk_ws_nhit = snh;
 }
 static int lk_shb_dirty;
@@ -156,11 +189,11 @@ static int lk_shb_rowat(int wx, int wy, int ww, int wh) {   /* a window point ->
   bx = wx * (lk_shb_px0 + lk_shb_bw) / ww - lk_shb_px0; by = wy * lk_shb_bh / wh; if (bx < 0) return -2;
   bx /= lk_shb_sc; by /= lk_shb_sc; rows = (lk_shb_LH - top - 50 - 26) / lh;
   if (by < top - 3 || by >= top - 3 + rows * lh) return -1;
-  { int r = lk_shb_scroll + (by - top + 3) / lh; return r < lk_shb_nrows ? r : -1; } }
+  { int r = lk_shb_scroll + (by - top + 3) / lh; return lk_shb_pick || r < lk_shb_nrows ? r : -1; } }   /* (the list may have more rows than the bar) */
 static int lk_shb_modal(void) {   /* 0 = the window was closed (quit) */
   extern uint32_t lk_map_pad(void); SDL_Event ev; uint32_t prev, vprev; int closing = 0, held = 0, hdir = 0, ok = 1; Uint32 tclose = 0, trep = 0, tpres = 0;
   if (!lk_rm_lastfb) return 1;
-  lk_shb_open = 1; lk_shb_dirty = 1; lk_shb_folder_set = 0; lk_rs_scan_t = 0; lk_rs_scanned = 0; lk_rs_scan(); lk_rs_load(); lk_shb_folder_init(); lk_shb_sel = 1;
+  lk_shb_open = 1; lk_shb_dirty = 1; lk_shb_folder_set = 0; lk_shb_pick = 0; lk_rs_scan_t = 0; lk_rs_scanned = 0; lk_rs_scan(); lk_rs_load(); lk_shb_folder_init(); lk_shb_sel = 1;
   printf("shaderpanel: open (%d presets in %s)\n", lk_rs_n, lk_rs_dir);
   lk_disp_present(lk_rm_lastfb);
   prev = lk_map_pad(); vprev = lk_ws_pad3(NULL);
@@ -170,17 +203,27 @@ static int lk_shb_modal(void) {   /* 0 = the window was closed (quit) */
       if (ev.type == SDL_QUIT) { ok = 0; goto done; }
       if (ev.type == SDL_WINDOWEVENT) redraw = 1;
       if (ev.type == SDL_KEYDOWN && !ev.key.repeat) kdown = ev.key.keysym.scancode;
+      if (ev.type == SDL_MOUSEWHEEL && !closing && lk_shb_pick) { lk_shb_psel -= ev.wheel.y * 3; if (lk_shb_psel < 0) lk_shb_psel = 0; if (lk_shb_psel >= lk_shb_pn) lk_shb_psel = lk_shb_pn - 1; redraw = 1; continue; }
       if (ev.type == SDL_MOUSEWHEEL && !closing) { lk_shb_scroll -= ev.wheel.y * 3; if (lk_shb_scroll < 0) lk_shb_scroll = 0; if (lk_shb_sel < lk_shb_scroll) lk_shb_sel = lk_shb_scroll; redraw = 1; }
       if (ev.type == SDL_MOUSEBUTTONDOWN && !closing) { int ww, wh, r; SDL_GetWindowSize(SDL_GetWindowFromID(ev.button.windowID), &ww, &wh); r = lk_shb_rowat(ev.button.x, ev.button.y, ww, wh);
         if (r == -2 && ev.button.button == SDL_BUTTON_LEFT) { closing = 1; tclose = SDL_GetTicks(); }   /* a click on the picture closes the bar */
-        else if (r >= 0 && lk_shb_selectable(r)) { if (r == lk_shb_sel || ev.button.button != SDL_BUTTON_LEFT) lk_shb_change(ev.button.button == SDL_BUTTON_LEFT ? 1 : -1); lk_shb_sel = r; redraw = 1; } }
+        else if (lk_shb_pick) { const int it = r >= 0 ? lk_shb_pscroll + (r - lk_shb_scroll) : -1; if (it >= 0 && it < lk_shb_pn && ev.button.button == SDL_BUTTON_LEFT) { lk_shb_psel = it; lk_shb_pick_take(); } else lk_shb_pick = 0; redraw = 1; }   /* the list: a click takes, elsewhere closes it */
+        else if (r >= 0 && lk_shb_selectable(r)) { if (r == lk_shb_sel || ev.button.button != SDL_BUTTON_LEFT) { if (ev.button.button == SDL_BUTTON_LEFT) lk_shb_confirm(); else lk_shb_change(-1); } lk_shb_sel = r; redraw = 1; } }
     }
     { const uint32_t cur = lk_map_pad(), ed = cur & ~prev, vn = lk_ws_pad3(NULL), ve = vn & ~vprev; const Uint8 *ks = SDL_GetKeyboardState(NULL); int ud, lr; prev = cur; vprev = vn;
       if (!closing) {
-        if ((ve & 2u) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_BACKSPACE || (ed & (1u << SDL_CONTROLLER_BUTTON_START))) { closing = 1; tclose = SDL_GetTicks(); }
+        if (lk_shb_pick && ((ve & 2u) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_BACKSPACE)) { lk_shb_pick = 0; redraw = 1; }   /* B in the list: back to the bar */
+        else if ((ve & 2u) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_BACKSPACE || (ed & (1u << SDL_CONTROLLER_BUTTON_START))) { closing = 1; tclose = SDL_GetTicks(); }
+        else if (lk_shb_pick) {
+          if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) { lk_shb_pick_take(); redraw = 1; }
+          else { const int d = ((cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP]) ? -1 : ((cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN]) ? 1 : 0;
+            if (!d) held = 0;
+            else if (d != hdir || !held || SDL_GetTicks() - trep > (Uint32)(held == 1 ? 320 : 70)) { held = (d == hdir && held) ? 2 : 1; hdir = d; trep = SDL_GetTicks(); if (lk_shb_psel + d >= 0 && lk_shb_psel + d < lk_shb_pn) { lk_shb_psel += d; redraw = 1; } }
+            if (ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) { lk_shb_psel = lk_shb_psel > 10 ? lk_shb_psel - 10 : 0; redraw = 1; }
+            if (ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) { lk_shb_psel = lk_shb_psel + 10 < lk_shb_pn ? lk_shb_psel + 10 : lk_shb_pn - 1; redraw = 1; } } }
         else {
           if ((ve & 8u) || kdown == SDL_SCANCODE_DELETE) redraw |= lk_shb_reset_sel();
-          if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) redraw |= lk_shb_change(1);
+          if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) redraw |= lk_shb_confirm();
           ud = ((cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP]) ? -1 : ((cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN]) ? 1 : 0;
           lr = ((cur >> SDL_CONTROLLER_BUTTON_DPAD_LEFT & 1) || ks[SDL_SCANCODE_LEFT]) ? -1 : ((cur >> SDL_CONTROLLER_BUTTON_DPAD_RIGHT & 1) || ks[SDL_SCANCODE_RIGHT]) ? 1 : 0;
           { const int d = ud ? ud * 10 : lr; if (!d) held = 0;
@@ -190,6 +233,12 @@ static int lk_shb_modal(void) {   /* 0 = the window was closed (quit) */
           if (ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) { lk_shb_sel -= 10; lk_shb_fix_sel(-1); redraw = 1; }
           if (ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) { lk_shb_sel += 10; lk_shb_fix_sel(1); redraw = 1; } } }
       else { int anyk = 0, i; for (i = 4; i < SDL_NUM_SCANCODES && !anyk; i++) anyk = ks[i]; if ((!cur && !anyk) || SDL_GetTicks() - tclose > 1500) break; } }   /* the game must not see the closing press */
+    { static const char *ka; static int kinit; static Uint32 kt; if (!kinit) { kinit = 1; ka = getenv("LANDSTALKER_SHBKEYS"); }   /* test aid: letters done one per 150 ms in the open bar: U D L R = directions, A = confirm, Y = default, B = back */
+      if (ka && *ka && !closing && SDL_GetTicks() - kt >= 150) { const char c = *ka++; kt = SDL_GetTicks(); printf("shaderpanel: test key %c\n", c);
+        if (lk_shb_pick) { if (c == 'U' && lk_shb_psel > 0) lk_shb_psel--; else if (c == 'D' && lk_shb_psel + 1 < lk_shb_pn) lk_shb_psel++; else if (c == 'A') lk_shb_pick_take(); else if (c == 'B') lk_shb_pick = 0; }
+        else if (c == 'U' || c == 'D') { int q = lk_shb_sel, dd = c == 'U' ? -1 : 1; do q += dd; while (q >= 0 && q < lk_shb_nrows && !lk_shb_selectable(q)); if (q >= 0 && q < lk_shb_nrows) lk_shb_sel = q; }
+        else if (c == 'L' || c == 'R') lk_shb_change(c == 'L' ? -1 : 1); else if (c == 'A') lk_shb_confirm(); else if (c == 'Y') lk_shb_reset_sel(); else if (c == 'B') { closing = 1; tclose = SDL_GetTicks(); }
+        lk_shb_dirty = 1; lk_disp_present(lk_rm_lastfb); tpres = SDL_GetTicks(); } }
     lk_mapmus_pump();
     { static long au = -2; if (au == -2) { const char *e = getenv("LANDSTALKER_SHBAUTO"); au = e && *e ? atol(e) : -1; }   /* test aid: after N ms the open shader bar writes spauto.png (presented window, LANDSTALKER_SHOT_DIR) and closes */
       if (au >= 0 && !closing && SDL_GetTicks() - tpres > 0 && lk_shb_open) { static Uint32 t0; if (!t0) t0 = SDL_GetTicks();

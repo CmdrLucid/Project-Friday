@@ -2663,5 +2663,11 @@
  },
  "(top folder)": {
   "de": "(oberster Ordner)"
+ },
+ "[A]: list of the folders": {
+  "de": "[A]: Liste der Ordner"
+ },
+ "[A]: list of the presets": {
+  "de": "[A]: Liste der Presets"
  }
 }
