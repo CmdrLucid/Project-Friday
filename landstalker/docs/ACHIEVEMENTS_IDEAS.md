@@ -13,6 +13,7 @@
   (VERLA_GOLDEN_KNIGHT_KILLED), Lila Juwel (TOOK_PURPLE_JEWEL_IN_MIR_TOWER), Seeschrein (FINISHED_LAKE_SHRINE), Marley (MARLEY_KILLED), Landstalker (ending), all Life Stocks,
   all chests, 5000 gold, four hearts, time challenge, no Quick Load. Open: the time limit (speedrun.com any% US record 1:43:14 by Sagaz, a normal first run is far longer), extra ideas.
 - List settled (user 2026-12-10, 16): the 14 above with ONE time challenge Speedstalker = under 3 hours play time (no second tier), plus Voll geruestet (all swords, armours, boots) and Unverwuestlich (finish without Game Over, a challenge). Dropped: enemy count, Friday hints.
+- (user 2026-12-10 night) 'Ohne Netz' renamed **Kein Zurueck / No Turning Back** (sounded like 'no internet'); Achievements Off = still counted quietly, no message / sound, no backlog when switched on again; all four challenges can be done in the first run (New Game, 100 % difficulty the whole run).
 - Look: **B** (dark half-transparent strip with a gold edge, own medal) chosen by the user 2026-12-10. Text box conflict raised by the user: the message must never cover a running text box -> user 2026-12-10: **wait** until no text box / menu / fade runs (the unlock is saved at once, only the message waits; at the next start if the game was closed).
 - Sound: **D** (own FM two-note stab in the Mega Drive chip's style, ~1 s) chosen by the user 2026-12-10 out of A bell / B arpeggio / C harp / D FM; made by ~/Project-Friday-Test/Mockups/achievements/toene/mk.py (own synthesis, numpy; local only, the game will synthesise it itself or load it from our folder).
 - Mock-ups 1 (A menu box, B dark glass strip with gold edge, C outlined HUD text + medal; own medallion icon): ~/Project-Friday-Test/Mockups/achievements/sheet.png (local, not in git).
@@ -35,7 +36,7 @@ Story flag n = bit (n & 7) of $FF1000 + (n >> 3) (scriptfuncs_flags.asm ConvertF
 | Voll geruestet | inventory nibbles (id >> 1, even = low) >= 1 for items 1..C (4 swords, 4 boots, 4 armours); latch on first sight | verified |
 | Vier Herzen | $FF547E == $03FF at PlayEndCredits (only AddToMaxHealth $017848 adds) | verified |
 | Speedstalker | $FF0FE2 g_HourCount < 3 at PlayEndCredits (binary words, VBlank counted incl. menus; restored on load) | verified |
-| Ohne Netz | own mark: Quick Load used in this run | ours |
+| Kein Zurueck (was Ohne Netz) | own mark: Quick Load used in this run | ours |
 | Unverwuestlich | own mark: GameOver $0004DC ran in this run (with EkeEke Friday revives = no game over; after a game over the player reloads a save) | verified |
 - PER-SAVE MARKS (run started with our build / easier difficulty used / Quick Load used / Game Over seen): $FF10A0..$FF10BF = tail of g_ChestOpenFlags, never touched by the chest code (bytes 0..27 used), saved with the slot, cleared by New Game. Game over -> file select -> the player loads an older save that lacks the mark: so the Game Over mark must ALSO live outside the save (profile file keyed by a run id stored in the marks bytes).
 

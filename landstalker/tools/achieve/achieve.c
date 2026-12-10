@@ -25,7 +25,7 @@ static const lk_ach_t lk_ach[16] = {
   { "gear", "Fully Equipped", "Collected all swords, armours and boots", 0 },
   { "hearts", "Four Hearts", "Finished the game with the 4 starting hearts", 1 },
   { "speed", "Speedstalker", "Finished the game in under 3 hours of play time", 1 },
-  { "noload", "No Safety Net", "Finished the game without Quick Load", 1 },
+  { "noload", "No Turning Back", "Finished the game without Quick Load", 1 },
   { "nodeath", "Indestructible", "Finished the game without a Game Over", 1 } };
 enum { LKA_ENDING = 7, LKA_HEARTS = 12, LKA_SPEED, LKA_NOLOAD, LKA_NODEATH };
 static long lk_ach_when[16]; static int lk_ach_pend[16]; static uint32_t *lk_ach_go; static int lk_ach_ngo; static int lk_ach_loaded;
@@ -58,8 +58,8 @@ static void lk_ach_save(void) {
   fclose(f); remove(lk_ach_path); if (rename(tmp, lk_ach_path)) printf("achievements: cannot replace %s\n", lk_ach_path); }
 static void lk_ach_unlock(int i, const char *why) {
   lk_ach_cfg(); lk_ach_load();
-  if (!lk_ach_on || i < 0 || i >= 16 || lk_ach_when[i]) return;
-  lk_ach_when[i] = (long)time(NULL); lk_ach_pend[i] = 1; lk_ach_save();
+  if (i < 0 || i >= 16 || lk_ach_when[i]) return;
+  lk_ach_when[i] = (long)time(NULL); lk_ach_pend[i] = lk_ach_on; lk_ach_save();   /* switched off: counted quietly, no message later (user 2026-12-10) */
   printf("achievements: frame %ld UNLOCKED %s (%s)\n", platform_frame_number(), lk_ach[i].key, why); fflush(stdout); }
 /* ---- the game's RAM ---- */
 #define LKA_RB(a) bus_read8((uint32_t)(a))
