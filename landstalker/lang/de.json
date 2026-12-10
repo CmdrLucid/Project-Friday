@@ -9371,6 +9371,7 @@
   "Smooth pixel edges (GPU Filters)": "Pixelkanten glätten (GPU-Filter)",
   "RetroArch Shader": "RetroArch-Shader",
   "Slang shader from Mods/shaders": "Slang-Shader aus Mods/shaders",
+  "Shader": "Shader",
   "Save State": "Save State",
   "Load State": "Load State",
   "Save anywhere, hold for 4 slots": "Überall speichern, halten: 4 Plätze",

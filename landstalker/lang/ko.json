@@ -9516,6 +9516,7 @@
   "Smooth pixel edges (GPU Filters)": "픽셀 가장자리를 부드럽게 (GPU)",
   "RetroArch Shader": "RetroArch 셰이더",
   "Slang shader from Mods/shaders": "Mods/shaders의 slang 셰이더",
+  "Shader": "셰이더",
   "Save State": "상태 저장",
   "Load State": "상태 불러오기",
   "Save anywhere, hold for 4 slots": "어디서나 저장, 길게: 슬롯 4개",

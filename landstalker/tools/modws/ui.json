@@ -2609,5 +2609,56 @@
  },
  "Renamed.": {
   "de": "Umbenannt."
+ },
+ "Shader": {
+  "de": "Shader"
+ },
+ "Our filters": {
+  "de": "Unsere Filter"
+ },
+ "RetroArch shader": {
+  "de": "RetroArch-Shader"
+ },
+ "Parameters": {
+  "de": "Parameter"
+ },
+ "librashader not found": {
+  "de": "librashader nicht gefunden"
+ },
+ "No presets in Mods/shaders": {
+  "de": "Keine Presets in Mods/shaders"
+ },
+ "This preset does not load": {
+  "de": "Dieses Preset lädt nicht"
+ },
+ "Loading...": {
+  "de": "Lädt ..."
+ },
+ "Preset": {
+  "de": "Preset"
+ },
+ "Reset all parameters": {
+  "de": "Alle Parameter zurücksetzen"
+ },
+ " (off while a RetroArch shader runs)": {
+  "de": " (aus, solange ein RetroArch-Shader läuft)"
+ },
+ "Our filters only": {
+  "de": "Nur unsere Filter"
+ },
+ "default": {
+  "de": "Standard"
+ },
+ "All parameters of this preset back to its own values": {
+  "de": "Alle Parameter dieses Presets auf seine eigenen Werte"
+ },
+ "Change": {
+  "de": "Ändern"
+ },
+ "Default": {
+  "de": "Standard"
+ },
+ "Off": {
+  "de": "Aus"
  }
 }
