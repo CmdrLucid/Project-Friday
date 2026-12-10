@@ -342,6 +342,8 @@ uint32_t lk_map_pad(void) {
     { int ly = lk_pad_axis(lk_pads, SDL_CONTROLLER_AXIS_LEFTY); if (ly < -20000) m |= 1u << SDL_CONTROLLER_BUTTON_DPAD_UP; if (ly > 20000) m |= 1u << SDL_CONTROLLER_BUTTON_DPAD_DOWN; }
     { int lx = lk_pad_axis(lk_pads, SDL_CONTROLLER_AXIS_LEFTX); if (lx < -20000) m |= 1u << SDL_CONTROLLER_BUTTON_DPAD_LEFT; if (lx > 20000) m |= 1u << SDL_CONTROLLER_BUTTON_DPAD_RIGHT; }
     if (lk_bind_pad[LK_BMAP] && lk_pad_code_down(lk_pads, lk_bind_pad[LK_BMAP])) m |= 1u << 31;
+    if (lk_pad_axis(lk_pads, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 16000) m |= 1u << 29;    /* 2026-12-10: the triggers for the room editor (L2 = height / zoom, R2 = area) */
+    if (lk_pad_axis(lk_pads, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 16000) m |= 1u << 30;
     return m;
 }
 ''' + a, 1)

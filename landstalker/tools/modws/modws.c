@@ -104,7 +104,7 @@ extern void lk_musmod_preview(const char *path, int vol); extern int lk_musmod_p
 #define LK_WS_LIST() (lk_ws_tab == 1 || lk_ws_tab == 2)   /* the Texts and the Names page share the list code */
 static int lk_ws_tsel[6], lk_ws_ttop[6]; static int lk_ws_nsongs = -1;   /* (songs: -1 = look into the music folder again; every opening and every visit of the Music page) */
 static const int lk_ws_order[6] = { 3, 0, 4, 1, 2, 5 };   /* the tab bar: Mods (leftmost, user 2026-12-09), Music, Sound effects, Texts, Names, Rooms (user 2026-12-04: effects beside Music; room editor 2026-12-09) */
-static void lk_re_page(void); static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve); static int lk_re_mouse(const SDL_Event *ev); static void lk_re_enter(void);   /* tools/modws/roomed.c (appended) */
+static int lk_re_back(void); static void lk_re_page(void); static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve); static int lk_re_mouse(const SDL_Event *ev); static void lk_re_enter(void);   /* tools/modws/roomed.c (appended) */
 static int lk_ws_tabpos(int t) { for (int i = 0; i < 6; i++) if (lk_ws_order[i] == t) return i; return 0; }
 static int lk_ws_dd; static void lk_ws_set_tab(int t) { lk_ws_dd = 0; if (t != lk_ws_tab && lk_musmod_previewing()) lk_musmod_preview(NULL, 0); lk_ws_tsel[lk_ws_tab] = lk_ws_sel; lk_ws_ttop[lk_ws_tab] = lk_ws_top; lk_ws_tab = t >= 0 && t < 6 ? t : 0; if (lk_ws_tab == 5) lk_re_enter(); if (lk_ws_tab == 0 || lk_ws_tab == 4) lk_ws_nsongs = -1;   /* (the Sound effects page lists <mods>/sounds in the same table) */ lk_ws_sel = lk_ws_tsel[lk_ws_tab]; lk_ws_top = lk_ws_ttop[lk_ws_tab]; }
 static char lk_ws_search[128], lk_ws_vsearch[128] = "\x01"; static int lk_ws_searching;   /* the search text (case-insensitive for A..Z) and whether it is being typed */
@@ -1182,6 +1182,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
         return rd;
     }
     if (lk_ws_tab == 3 && lk_ws_ask && (WSB(B) || kdown == SDL_SCANCODE_ESCAPE)) { lk_ws_import_answer(-1); return 1; }   /* the question: B cancels it, the page stays */
+    if (lk_ws_tab == 5 && (WSB(B) || kdown == SDL_SCANCODE_ESCAPE) && lk_re_back()) return 1;   /* the room editor: B leaves the pad's area first (2026-12-10) */
     if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_F8) return -1;
     if (LK_WS_LIST() && (WSB(START) || kdown == SDL_SCANCODE_F5 || (kdown == SDL_SCANCODE_S && (SDL_GetModState() & KMOD_CTRL)))) { lk_ws_apply_start(); return 1; }   /* Apply: START / F5 / Ctrl+S, on the Texts / Names pages (it shows there; on the Mods page it ran during the import question and the answer then did nothing; review 3) */
     if (LK_WS_LIST() && (WSB(A) || kdown == SDL_SCANCODE_RETURN)) { lk_ws_edit_begin(); return 1; }

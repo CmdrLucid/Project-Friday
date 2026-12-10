@@ -280,6 +280,56 @@
   "ko": "테스트 종료",
   "ja": "テストをおわる"
  },
+ "Height / zoom": {
+  "de": "Höhe / Zoom",
+  "fr": "Hauteur / zoom",
+  "es": "Altura / zoom",
+  "it": "Altezza / zoom",
+  "ru": "Высота / масштаб",
+  "uk": "Висота / масштаб",
+  "ko": "높이 / 확대",
+  "ja": "たかさ / ズーム"
+ },
+ "Height": {
+  "de": "Höhe",
+  "fr": "Hauteur",
+  "es": "Altura",
+  "it": "Altezza",
+  "ru": "Высота",
+  "uk": "Висота",
+  "ko": "높이",
+  "ja": "たかさ"
+ },
+ "Area": {
+  "de": "Bereich",
+  "fr": "Zone",
+  "es": "Zona",
+  "it": "Area",
+  "ru": "Область",
+  "uk": "Область",
+  "ko": "영역",
+  "ja": "エリア"
+ },
+ "Choose": {
+  "de": "Wählen",
+  "fr": "Choisir",
+  "es": "Elegir",
+  "it": "Scegli",
+  "ru": "Выбрать",
+  "uk": "Вибрати",
+  "ko": "선택",
+  "ja": "えらぶ"
+ },
+ "Too high: the floor goes up to 15 units.": {
+  "de": "Zu hoch: Der Boden geht bis 15 Einheiten.",
+  "fr": "Trop haut : le sol monte jusqu'à 15 unités.",
+  "es": "Demasiado alto: el suelo llega a 15 unidades.",
+  "it": "Troppo alto: il pavimento arriva a 15 unità.",
+  "ru": "Слишком высоко: пол — до 15 единиц.",
+  "uk": "Зависоко: підлога — до 15 одиниць.",
+  "ko": "너무 높습니다: 바닥은 15단위까지입니다.",
+  "ja": "たかすぎます: ゆかは 15まで。"
+ },
  "Could not save!": {
   "de": "Konnte nicht speichern!",
   "fr": "Échec de l'enregistrement !",

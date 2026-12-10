@@ -30,8 +30,11 @@ static const char *re_elname(const char *n) {   /* the editor's names of the ele
     for (size_t i = 0; i < sizeof t / sizeof t[0]; i++) if (!strcmp(n, t[i][0])) return lk_ws_tr(t[i][1]);
     return n;
 }
-static int re_hval(int k) { return k ? 1 + 4 * (k - 1) : 0; }   /* 0 = a hole (no floor) */            /* Bodenhöhe 1..4 -> floor height 1 / 5 / 9 / 13 (user: '1/5/9 verwirrend') */
-static int re_hlevel(int h) { return h ? (h - 1) / 4 + 1 : 0; }
+#define RE_HOLE (-100)   /* re_hsel: no floor */
+static int re_hval(int k) { return k == RE_HOLE ? 0 : re_m.g + k; }   /* Bodenhöhe = height units above the start floor (2026-12-10, user: 'Startfläche ist Bodenhöhe 0', one unit per step, also below 0); was 1..4 = 1 / 5 / 9 / 13 */
+static int re_hlevel(int h) { return h ? h - re_m.g : RE_HOLE; }
+static int re_z;   /* zoom: 0 = 1:1, 1 = 1/2, 2 = 1/4 (2026-12-10, user) */
+static int re_focus, re_lsel;   /* pad areas (R2): 0 = the room, 1 = the palette, 2 = the room list (re_lsel: files .., 'New room', 'End test') */
 static void re_say(const char *m, uint32_t c) { snprintf(re_msg, sizeof re_msg, "%s", lk_ws_tr(m)); re_msgc = c; }
 
 /* ---------- files ---------- */
@@ -142,9 +145,16 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
     if (x < 0 || y < 0 || x >= m->W || y >= m->H) return;
     if (tool == 4) {   /* picker */
         int k = re_elat(x, y); if (k >= 0) { re_cat_sel = 1; for (int i = 0; re_items(1, i); i++) if (!strcmp(re_items(1, i), m->p[k].el)) re_item = i; re_tool = 0; return; }
-        re_hsel = re_hlevel(m->h[x][y]); re_cat_sel = 0; re_item = 0; re_tool = 0; return; }
+        re_hsel = re_hlevel(m->h[x][y]); re_cat_sel = 0; re_item = 0; re_tool = 0; return; }   /* (a hole -> RE_HOLE) */
     if (cat == 0) {
-        const int h = tool == 3 ? m->g : re_hval(re_hsel);
+        int h = tool == 3 ? m->g : re_hval(re_hsel);
+        if (h > 15) { re_say("Too high: the floor goes up to 15 units.", WS_RED); return; }
+        if (re_hsel != RE_HOLE && h < 1) {   /* below the lowest floor: the whole room goes up (the start floor too) */
+            int mx = 0; for (int xx = 0; xx < RE_N; xx++) for (int yy = 0; yy < RE_N; yy++) if (m->h[xx][yy] > mx) mx = m->h[xx][yy];
+            const int d = 1 - h; if (mx + d > 15) { re_say("Too high: the floor goes up to 15 units.", WS_RED); return; }
+            for (int xx = 0; xx < RE_N; xx++) for (int yy = 0; yy < RE_N; yy++) if (m->h[xx][yy]) m->h[xx][yy] = (uint8_t)(m->h[xx][yy] + d);
+            for (int i = 0; i < m->ns; i++) m->s[i].top += d;
+            m->g += d; h = re_hval(re_hsel); }
         if (tool == 1) { if (!re_rect) { re_rect = 1; re_rx = x; re_ry = y; re_say("Rectangle: now the other corner.", WS_GOLD); return; }
             re_rect = 0; for (int yy = (re_ry < y ? re_ry : y); yy <= (re_ry > y ? re_ry : y); yy++) for (int xx = (re_rx < x ? re_rx : x); xx <= (re_rx > x ? re_rx : x); xx++) m->h[xx][yy] = (uint8_t)h; re_snap(); return; }
         if (tool == 2) { const int from = m->h[x][y]; if (from == h) return; static int st[RE_N * RE_N]; int sp = 0; st[sp++] = x * RE_N + y; m->h[x][y] = (uint8_t)h;
@@ -219,14 +229,15 @@ static uint32_t re_rgb(int c9) { return 0xFF000000u | (uint32_t)((c9 & 7) * 36) 
 static void re_cellpt(int x, int y, int h, int *px, int *py) { *px = 16 * (x - y); *py = 8 * (x + y) - 16 * h; }   /* BG-relative picture point of a cell corner */
 static void re_diamond(int x, int y, uint32_t c, int a, int fill, int cx0, int cy0, int cx1, int cy1) {
     int h = re_m.h[x][y], p[4][2]; re_cellpt(x, y, h, &p[0][0], &p[0][1]); re_cellpt(x + 1, y, h, &p[1][0], &p[1][1]); re_cellpt(x + 1, y + 1, h, &p[2][0], &p[2][1]); re_cellpt(x, y + 1, h, &p[3][0], &p[3][1]);
-    for (int k = 0; k < 4; k++) { p[k][0] += cx0 - re_vx; p[k][1] += cy0 - re_vy; }
-    if (fill) for (int yy = p[0][1]; yy <= p[2][1]; yy++) { int d = yy - p[0][1] <= 8 ? yy - p[0][1] : p[2][1] - yy; for (int xx = p[0][0] - 2 * d; xx <= p[0][0] + 2 * d; xx++) if (xx >= cx0 && yy >= cy0 && xx < cx1 && yy < cy1) re_blend(xx, yy, c, fill); }
+    const int Z = 1 << re_z; for (int k = 0; k < 4; k++) { p[k][0] = (int)floor((double)(p[k][0] - re_vx) / Z) + cx0; p[k][1] = (int)floor((double)(p[k][1] - re_vy) / Z) + cy0; }
+    if (fill) for (int yy = p[0][1]; yy <= p[2][1]; yy++) { int d = yy - p[0][1] <= (p[2][1] - p[0][1]) / 2 ? yy - p[0][1] : p[2][1] - yy; for (int xx = p[0][0] - 2 * d; xx <= p[0][0] + 2 * d; xx++) if (xx >= cx0 && yy >= cy0 && xx < cx1 && yy < cy1) re_blend(xx, yy, c, fill); }
     for (int k = 0; k < 4; k++) re_line(p[k][0], p[k][1], p[(k + 1) % 4][0], p[(k + 1) % 4][1], c, a, cx0, cy0, cx1, cy1);
 }
 static void re_follow(int cw, int ch) {   /* keep the cursor cell in view */
     int px, py; re_cellpt(re_cx, re_cy, re_m.h[re_cx][re_cy], &px, &py); py += 8;
-    if (!re_view) { re_vx = px - cw / 2; re_vy = py - ch / 2; re_view = 1; }
-    if (px - re_vx < 40) re_vx = px - 40; if (px - re_vx > cw - 40) re_vx = px - cw + 40; if (py - re_vy < 50) re_vy = py - 50; if (py - re_vy > ch - 30) re_vy = py - ch + 30;
+    const int Z = 1 << re_z;   /* (view offsets are picture pixels; the canvas shows Z picture pixels per logical pixel) */
+    if (!re_view) { re_vx = px - cw * Z / 2; re_vy = py - ch * Z / 2; re_view = 1; }
+    if (px - re_vx < 40 * Z) re_vx = px - 40 * Z; if (px - re_vx > (cw - 40) * Z) re_vx = px - (cw - 40) * Z; if (py - re_vy < 50 * Z) re_vy = py - 50 * Z; if (py - re_vy > (ch - 30) * Z) re_vy = py - (ch - 30) * Z;
 }
 static int re_cx0, re_cy0, re_cx1, re_cy1;   /* the canvas (logical pixels) of the last drawing */
 enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME, REH_END };
@@ -271,6 +282,8 @@ static void re_thumb(int x, int y, int w, int h, const char *name, int cat) {   
 static void lk_re_page(void) {
     const int LW = lk_ws_LW, LH = lk_ws_LH, PW = 168, TW = re_coll ? 24 : 104;
     if (re_nfiles < 0) re_scan();
+    { static int once; const char *e = once ? NULL : getenv("LANDSTALKER_REPAD"); once = 1;   /* test aid: 'zoom,area,listrow,height[,kind]' set once for pictures (e.g. 1,2,1,3) */
+      if (e) { int z = 0, f = 0, l = 0, h = 1, c = -1; if (sscanf(e, "%d,%d,%d,%d,%d", &z, &f, &l, &h, &c) >= 1) { re_z = z; re_focus = f; re_lsel = l; re_hsel = h; if (c >= 0 && c < 5) re_cat_sel = c; } } }   /* (5th: palette kind) */
     if (!re_have) { if (re_nfiles > 0 && re_load(re_files[re_fsel < re_nfiles ? re_fsel : 0])) re_have = 1; else { re_newroom(); re_have = 1; } re_nundo = 0; re_iundo = 0; re_snap(); re_view = 0; }
     if (re_dirty) re_compose();
     re_poll(); if (!re_R && re_busy) { Uint32 t0 = SDL_GetTicks(); while (re_busy && SDL_GetTicks() - t0 < 3000) SDL_Delay(5); re_poll(); }   /* the first picture of a room: wait for it (later changes show when ready) */
@@ -302,14 +315,20 @@ static void lk_re_page(void) {
         if (re_nfiles > rows) { char t[16]; snprintf(t, sizeof t, "%d/%d", re_ftop + 1, re_nfiles); ws_text(PW - 6 - ws_tw(t), re_ly0 - 14, t, WS_DIMG, 0); }
         re_ly1 = yy; yy = re_ly0 + rows * 13;
         { const int xn = ws_text(14, yy, lk_ws_tr("New room ..."), WS_GREEN, 0); ws_hit(10, yy - 1, xn + 4, yy + 11, WSH_RE, REH_NEW * 100, NULL);
-          if (lk_or_testing()) { const char *et = lk_ws_tr("End test"); const int xe = PW - 8 - ws_tw(et);   /* 2026-12-09 (user): out of the test room, back to where the test started */
-              if (xe > xn + 6) { ws_text(xe, yy, et, WS_GOLD, 0); ws_hit(xe - 4, yy - 1, PW - 4, yy + 11, WSH_RE, REH_END * 100, NULL); } } } }
+          int xe = PW; if (lk_or_testing()) { const char *et = lk_ws_tr("End test"); xe = PW - 8 - ws_tw(et);   /* 2026-12-09 (user): out of the test room, back to where the test started */
+              if (xe > xn + 6) { ws_text(xe, yy, et, WS_GOLD, 0); ws_hit(xe - 4, yy - 1, PW - 4, yy + 11, WSH_RE, REH_END * 100, NULL); } }
+          if (re_focus == 2) {   /* the pad's choice in the room list (2026-12-10) */
+              int fx0 = 10, fx1 = PW - 5, fy = -1;
+              if (re_lsel < re_nfiles) { if (re_lsel >= re_ftop && re_lsel < re_ftop + rows) fy = re_ly0 + (re_lsel - re_ftop) * 13 - 1; }
+              else if (re_lsel == re_nfiles) { fy = yy - 1; fx1 = xn + 3; } else { fy = yy - 1; fx0 = xe - 4; }
+              if (fy >= 0) { ws_rect(fx0, fy, fx1 - fx0, 1, WS_GOLD); ws_rect(fx0, fy + 12, fx1 - fx0, 1, WS_GOLD); ws_rect(fx0, fy, 1, 13, WS_GOLD); ws_rect(fx1 - 1, fy, 1, 13, WS_GOLD); } } } }
+    if (re_focus == 1) { const int fy1 = LH - 26 - 78; ws_rect(8, 31, PW - 10, 1, WS_GOLD); ws_rect(8, fy1, PW - 10, 1, WS_GOLD); ws_rect(8, 31, 1, fy1 - 31, WS_GOLD); ws_rect(PW - 3, 31, 1, fy1 - 31, WS_GOLD); }   /* the palette is the pad's area */
     /* middle: the room */
     const int cx0 = PW + 4, cy0 = 29, cx1 = LW - 7 - TW - 3, cy1 = LH - 26; ws_box(cx0, cy0, cx1, cy1, WS_DARK);
     re_cx0 = cx0 + 3; re_cy0 = cy0 + 3; re_cx1 = cx1 - 3; re_cy1 = cy1 - 3; const int cw = re_cx1 - re_cx0, ch = re_cy1 - re_cy0;
     re_follow(cw, ch);
     if (re_R) { const int ox = re_R->U0 - 1184, oy = re_R->V0 - 192;
-        for (int j = 0; j < ch; j++) for (int i = 0; i < cw; i++) { int px = re_vx + i - ox, py = re_vy + j - oy; uint32_t c = 0xFF101010u;
+        const int Z = 1 << re_z; for (int j = 0; j < ch; j++) for (int i = 0; i < cw; i++) { int px = re_vx + i * Z - ox, py = re_vy + j * Z - oy; uint32_t c = 0xFF101010u;
             if (px >= 0 && py >= 0 && px < re_R->W && py < re_R->H) { int k = py * re_R->W + px; if (!(re_R->pic[k] == 0 && re_R->z16[k] == -32768)) c = re_rgb(re_R->pic[k]); }
             if (!re_lay[0] && px >= 0 && py >= 0 && px < re_R->W && py < re_R->H && re_R->z16[py * re_R->W + px] != -32768) c = 0xFF1C1430u;
             ws_rect(re_cx0 + i, re_cy0 + j, 1, 1, c); } }
@@ -317,7 +336,7 @@ static void lk_re_page(void) {
     if (re_rect) { for (int yy = (re_ry < re_cy ? re_ry : re_cy); yy <= (re_ry > re_cy ? re_ry : re_cy); yy++) for (int xx = (re_rx < re_cx ? re_rx : re_cx); xx <= (re_rx > re_cx ? re_rx : re_cx); xx++) re_diamond(xx, yy, WS_GOLD, 140, 40, re_cx0, re_cy0, re_cx1, re_cy1); }
     /* ghost of the element at the cursor */
     if (re_cat_sel == 1 && re_tool == 0 && re_items(1, re_item)) { const lkc_elem *e = lkr_elem(re_cat, re_items(1, re_item)); if (e) { int h = re_m.h[re_cx][re_cy], shx = 16 * (re_cx - re_cy), shy = 8 * (re_cx + re_cy) - 16 * h;
-            for (int j = 0; j < e->h; j++) for (int i = 0; i < e->w; i++) { uint16_t c = e->pix[j * e->w + i]; if (c == 0xFFFF) continue; int X = e->rx + i + shx - re_vx + re_cx0, Y = e->ry + j + shy - re_vy + re_cy0; if (X >= re_cx0 && Y >= re_cy0 && X < re_cx1 && Y < re_cy1) re_blend(X, Y, re_rgb(c), 150); } } }
+            const int Z = 1 << re_z; for (int j = 0; j < e->h; j += Z) for (int i = 0; i < e->w; i += Z) { uint16_t c = e->pix[j * e->w + i]; if (c == 0xFFFF) continue; int X = (int)floor((double)(e->rx + i + shx - re_vx) / Z) + re_cx0, Y = (int)floor((double)(e->ry + j + shy - re_vy) / Z) + re_cy0; if (X >= re_cx0 && Y >= re_cy0 && X < re_cx1 && Y < re_cy1) re_blend(X, Y, re_rgb(c), 150); } } }
     re_diamond(re_cx, re_cy, WS_GOLD, 255, 60, re_cx0, re_cy0, re_cx1, re_cy1);
     { char t[160]; if (re_m.h[re_cx][re_cy]) snprintf(t, sizeof t, "%s %d,%d  %s %d", lk_ws_tr("Cell"), re_cx, re_cy, lk_ws_tr("Floor height"), re_hlevel(re_m.h[re_cx][re_cy])); else snprintf(t, sizeof t, "%s %d,%d  %s", lk_ws_tr("Cell"), re_cx, re_cy, lk_ws_tr("Hole"));
       for (int i = 0; i < re_m.ne; i++) if (abs(re_cx - re_m.e[i].x) <= 1 && abs(re_cy - re_m.e[i].y) <= 1) { int n = (int)strlen(t); const char *tn = lk_ws_tr("back"); for (int f = 0; f < re_nfiles; f++) if (re_froom[f] == re_m.e[i].to) tn = re_fname[f]; snprintf(t + n, sizeof t - n, "  -> %s", re_m.e[i].to == re_from_room ? lk_ws_tr("back") : tn); break; } int w = ws_tw(t); ws_rect(re_cx1 - w - 8, re_cy1 - 14, w + 8, 14, WS_DARK); ws_text(re_cx1 - w - 4, re_cy1 - 13, t, WS_GREY, 0); }
@@ -337,11 +356,14 @@ static void lk_re_page(void) {
         ws_hit(tx0 + 3, y - 1, tx1 - 3, y + 12, WSH_RE, REH_TOOL * 100 + i, NULL); y += 15; }
     ws_rect(tx0 + 4, y + 1, tx1 - tx0 - 8, 1, WS_HI); y += 6;
     if (!re_coll) { ws_text(tx0 + 6, y, lk_ws_tr("Floor height"), WS_GOLD, 0); y += 15;
-        { int bx = tx0 + 8, w = ws_tw(lk_ws_tr("Hole")) + 8; ws_rect(bx, y + 17, w, 14, WS_DARK); if (!re_hsel) { ws_rect(bx, y + 17, w, 1, WS_GOLD); ws_rect(bx, y + 30, w, 1, WS_GOLD); ws_rect(bx, y + 17, 1, 14, WS_GOLD); ws_rect(bx + w - 1, y + 17, 1, 14, WS_GOLD); }
-          ws_text(bx + 4, y + 18, lk_ws_tr("Hole"), !re_hsel ? WS_GOLD : WS_GREY, 0); ws_hit(bx, y + 17, bx + w, y + 30, WSH_RE, REH_H * 100, NULL); }
-        for (int k = 1; k <= 4; k++) { int bx = tx0 + 8 + (k - 1) * 20; char t[4]; snprintf(t, sizeof t, "%d", k); ws_rect(bx, y, 17, 14, WS_DARK); if (k == re_hsel) { ws_rect(bx, y, 17, 1, WS_GOLD); ws_rect(bx, y + 13, 17, 1, WS_GOLD); ws_rect(bx, y, 1, 14, WS_GOLD); ws_rect(bx + 16, y, 1, 14, WS_GOLD); }
-            ws_text(bx + 5, y + 1, t, k == re_hsel ? WS_GOLD : WS_GREY, 0); ws_hit(bx, y, bx + 16, y + 13, WSH_RE, REH_H * 100 + k, NULL); } y += 38; }
-    else { char t[4]; snprintf(t, sizeof t, re_hsel ? "%d" : "-", re_hsel); ws_rect(tx0 + 4, y, tx1 - tx0 - 8, 14, WS_DARK); ws_text(tx0 + 9, y + 1, t, WS_GOLD, 0); ws_hit(tx0 + 3, y, tx1 - 3, y + 13, WSH_RE, REH_H * 100 + (re_hsel + 1) % 5, NULL); y += 20; }
+        { const int bx = tx0 + 8, ho = re_hsel == RE_HOLE; char t[8]; if (ho) snprintf(t, sizeof t, "-"); else snprintf(t, sizeof t, "%d", re_hsel);   /* [-] level [+] (2026-12-10: units above the start floor) */
+          ws_rect(bx, y, 17, 14, WS_DARK); ws_text(bx + 6, y + 1, "-", WS_WHITE, 0); ws_hit(bx, y, bx + 16, y + 13, WSH_RE, REH_H * 100 + 1, NULL);
+          ws_rect(bx + 20, y, 36, 14, WS_DARK); if (!ho) { ws_rect(bx + 20, y, 36, 1, WS_GOLD); ws_rect(bx + 20, y + 13, 36, 1, WS_GOLD); ws_rect(bx + 20, y, 1, 14, WS_GOLD); ws_rect(bx + 55, y, 1, 14, WS_GOLD); }
+          ws_text(bx + 20 + (36 - ws_tw(t)) / 2, y + 1, t, ho ? WS_GREY : WS_GOLD, 0);
+          ws_rect(bx + 59, y, 17, 14, WS_DARK); ws_text(bx + 64, y + 1, "+", WS_WHITE, 0); ws_hit(bx + 59, y, bx + 75, y + 13, WSH_RE, REH_H * 100 + 2, NULL);
+          const int w = ws_tw(lk_ws_tr("Hole")) + 8; ws_rect(bx, y + 17, w, 14, WS_DARK); if (ho) { ws_rect(bx, y + 17, w, 1, WS_GOLD); ws_rect(bx, y + 30, w, 1, WS_GOLD); ws_rect(bx, y + 17, 1, 14, WS_GOLD); ws_rect(bx + w - 1, y + 17, 1, 14, WS_GOLD); }
+          ws_text(bx + 4, y + 18, lk_ws_tr("Hole"), ho ? WS_GOLD : WS_GREY, 0); ws_hit(bx, y + 17, bx + w, y + 30, WSH_RE, REH_H * 100, NULL); y += 38; } }
+    else { char t[8]; if (re_hsel == RE_HOLE) snprintf(t, sizeof t, "-"); else snprintf(t, sizeof t, "%d", re_hsel); ws_rect(tx0 + 4, y, tx1 - tx0 - 8, 14, WS_DARK); ws_text(tx0 + 9, y + 1, t, WS_GOLD, 0); ws_hit(tx0 + 3, y, tx1 - 3, y + 13, WSH_RE, REH_H * 100 + 2, NULL); y += 20; }
     ws_rect(tx0 + 4, y, tx1 - tx0 - 8, 1, WS_HI); y += 5;
     if (!re_coll) { ws_text(tx0 + 6, y, lk_ws_tr("Layers"), WS_GOLD, 0); y += 15; }
     for (int i = 0; i < 4; i++) { re_icon(tx0 + 7, y + 1, re_layers[i], !re_lay[i]); if (!re_lay[i]) for (int k = 0; k < 12; k++) ws_rect(tx0 + 7 + k, y + 12 - k, 1, 1, WS_RED);
@@ -349,10 +371,15 @@ static void lk_re_page(void) {
     ws_rect(tx0 + 4, y + 2, tx1 - tx0 - 8, 1, WS_HI); y += 7;
     re_icon(tx0 + 7, y, "Undo", re_iundo <= 0); if (!re_coll) ws_text(tx0 + 23, y, lk_ws_tr("Undo"), re_iundo > 0 ? WS_WHITE : WS_GREY, 0); ws_hit(tx0 + 3, y - 1, tx1 - 3, y + 12, WSH_RE, REH_UNDO * 100, NULL); y += 15;
     re_icon(tx0 + 7, y, "Redo", re_iundo + 1 >= re_nundo); if (!re_coll) ws_text(tx0 + 23, y, lk_ws_tr("Redo"), re_iundo + 1 < re_nundo ? WS_WHITE : WS_GREY, 0); ws_hit(tx0 + 3, y - 1, tx1 - 3, y + 12, WSH_RE, REH_REDO * 100, NULL);
-    { static const char *const keys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "B", "Back", NULL }; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */
+    { static const char *const keys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "L2", "Height / zoom", "R2", "Area", "B", "Back", NULL };   /* L2 / R2: 2026-12-10 */
+      static const char *const fkeys[] = { "A", "Choose", "R2", "Area", "B", "Back", NULL };
+      static const char *const kkeys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "+/-", "Height", "B", "Back", NULL };
+      const char *const *ks = lk_input_kb() ? kkeys : re_focus ? fkeys : keys; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */
       if (lk_input_kb() && !strncmp(rt, "START", 5)) { snprintf(rk, sizeof rk, "F5%s", rt + 5); rt = rk; }
-      lk_ws_footer(keys, rt); }
+      lk_ws_footer(ks, rt); }
 }
+static void re_hstep(int d) { if (re_hsel == RE_HOLE) re_hsel = 0; else re_hsel += d; if (re_hsel < -14) re_hsel = -14; if (re_hsel > 14) re_hsel = 14; }   /* the floor height one unit up / down */
+static void re_zoom(int d) { const int z = re_z + d; if (z < 0 || z > 2) return; re_z = z; re_view = 0; }   /* d > 0 = out; the view centres on the cursor again */
 static int re_hit(int code) {   /* a click on a palette / side bar entry */
     if (code >= REH_FILE * 1000 && code < REH_FILE * 1000 + 1000) { int i = code - REH_FILE * 1000; if (i < re_nfiles && re_load(re_files[i])) { re_fsel = i; re_nundo = 0; re_iundo = 0; re_snap(); re_view = 0; re_tsel = 0; } return 1; }   /* (a room of the list: up to 999) */
     const int kind = code / 100, arg = code % 100;
@@ -360,7 +387,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_CAT: re_cat_sel = arg; re_item = 0; re_rect = 0; return 1;
     case REH_ITEM: re_item = arg; if (re_tool == 3 || re_tool == 4) re_tool = 0; return 1;
     case REH_TOOL: re_tool = arg; re_rect = 0; return 1;
-    case REH_H: re_hsel = arg; if (re_cat_sel != 0) { re_cat_sel = 0; re_item = 0; } return 1;   /* 0 = hole */
+    case REH_H: if (arg == 0) re_hsel = RE_HOLE; else re_hstep(arg == 1 ? -1 : 1); if (re_cat_sel != 0) { re_cat_sel = 0; re_item = 0; } return 1;   /* 0 = hole, 1 = lower, 2 = higher */
     case REH_LAY: re_lay[arg] = !re_lay[arg]; if (arg == 1) re_dirty = 1; return 1;
     case REH_UNDO: re_undo_go(-1); return 1;
     case REH_REDO: re_undo_go(1); return 1;
@@ -385,6 +412,22 @@ static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /*
     int rd = 0;
     if (re_from_room < 0) { extern uint8_t bus_read8(uint32_t a); re_from_room = bus_read8(0xFF1204) << 8 | bus_read8(0xFF1205); re_from_x = bus_read8(0xFF5400); re_from_y = bus_read8(0xFF5401); if (re_from_room > 815) re_from_room = -1; }
     if (re_typing) { if (ve & 1u) { lk_re_typedone(1); return 1; } if (ve & 2u) { lk_re_typedone(0); return 1; } return re_poll(); }
+    {   /* 2026-12-10 (user: the left side could not be used with the pad): R2 = next area (room -> palette -> room list), L2 held + up / down = floor height, + left / right = zoom */
+        const uint32_t U = 1u << SDL_CONTROLLER_BUTTON_DPAD_UP, D = 1u << SDL_CONTROLLER_BUTTON_DPAD_DOWN, Lf = 1u << SDL_CONTROLLER_BUTTON_DPAD_LEFT, Rt = 1u << SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
+        if (ed & (1u << 30)) { re_focus = (re_focus + 1) % 3; if (re_focus == 2) re_lsel = re_fsel >= 0 && re_fsel < re_nfiles ? re_fsel : 0; return 1; }
+        if (cur & (1u << 29)) { if (ed & U) re_hstep(1); else if (ed & D) re_hstep(-1); else if (ed & Lf) re_zoom(1); else if (ed & Rt) re_zoom(-1); else return re_poll(); if (re_cat_sel != 0 && (ed & (U | D))) { re_cat_sel = 0; re_item = 0; } return 1; }
+        if (re_focus == 1) {   /* palette: up / down = kind, left / right = item (exits: the target), A = back to the room */
+            if (ed & U) return re_hit(REH_CAT * 100 + (re_cat_sel + 4) % 5); if (ed & D) return re_hit(REH_CAT * 100 + (re_cat_sel + 1) % 5);
+            if (ed & (Lf | Rt)) { const int d = (ed & Rt) ? 1 : -1;
+                if (re_cat_sel == 3) { char nb[64]; int n = 0; while (n < 40 && re_target_name(n, nb, sizeof nb)) n++; if (n) re_tsel = (re_tsel + d + n) % n; }
+                else { int n = 0; while (re_items(re_cat_sel, n)) n++; if (n) re_item = (re_item + d + n) % n; } return 1; }
+            if (ve & 1u) { re_focus = 0; return 1; } return re_poll(); }
+        if (re_focus == 2) {   /* room list: up / down, A = open / new room / end test */
+            const int n = re_nfiles + 1 + (lk_or_testing() ? 1 : 0);
+            if (ed & U) { if (re_lsel > 0) re_lsel--; } else if (ed & D) { if (re_lsel + 1 < n) re_lsel++; }
+            if (ed & (U | D)) { if (re_lsel < re_nfiles) { if (re_lsel < re_ftop) re_ftop = re_lsel; if (re_lsel > re_ftop + 2) re_ftop = re_lsel - 2; } return 1; }
+            if (ve & 1u) { int r; if (re_lsel < re_nfiles) r = re_hit(REH_FILE * 1000 + re_lsel); else if (re_lsel == re_nfiles) r = re_hit(REH_NEW * 100); else r = re_hit(REH_END * 100); if (r >= 0) re_focus = 0; return r; }
+            return re_poll(); } }
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_START)) || kdown == SDL_SCANCODE_F5) return re_test() ? -1 : 1;
     if (kdown == SDL_SCANCODE_E && lk_or_testing()) return lk_or_end_test() ? -1 : 1;   /* E = End test (the pad: Options > End Test) */   /* -1 = the workshop closes */
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSTICK)) || kdown == SDL_SCANCODE_F2) { re_typing = 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.name); SDL_StartTextInput(); return 1; }   /* rename */
@@ -393,7 +436,12 @@ static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /*
     if ((ve & 8u) || kdown == SDL_SCANCODE_T) { re_tool = (re_tool + 1) % 5; re_rect = 0; return 1; }
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_BACK)) || kdown == SDL_SCANCODE_C) { re_cat_sel = (re_cat_sel + 1) % 5; re_item = 0; re_rect = 0; return 1; }
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSTICK)) || kdown == SDL_SCANCODE_I) { int n = 0; while (re_items(re_cat_sel, n)) n++; if (n) re_item = (re_item + 1) % n; return 1; }
-    if (kdown >= SDL_SCANCODE_1 && kdown <= SDL_SCANCODE_4) { re_hsel = kdown - SDL_SCANCODE_1 + 1; return 1; }
+    { const int ctrl = (SDL_GetModState() & KMOD_CTRL) != 0;   /* 2026-12-10: 0..9 = floor height, - / + one unit, H = hole; Ctrl + - / + = zoom */
+      if (kdown == SDL_SCANCODE_0) { re_hsel = 0; return 1; }
+      if (kdown >= SDL_SCANCODE_1 && kdown <= SDL_SCANCODE_9) { re_hsel = kdown - SDL_SCANCODE_1 + 1; return 1; }
+      if (kdown == SDL_SCANCODE_MINUS || kdown == SDL_SCANCODE_KP_MINUS) { if (ctrl) re_zoom(1); else re_hstep(-1); return 1; }
+      if (kdown == SDL_SCANCODE_EQUALS || kdown == SDL_SCANCODE_KP_PLUS || kdown == SDL_SCANCODE_RIGHTBRACKET) { if (ctrl) re_zoom(-1); else re_hstep(1); return 1; }
+      if (kdown == SDL_SCANCODE_H) { re_hsel = RE_HOLE; return 1; } }
     if (kdown == SDL_SCANCODE_Z && (SDL_GetModState() & KMOD_CTRL)) { re_undo_go(-1); return 1; }
     if (kdown == SDL_SCANCODE_Y && (SDL_GetModState() & KMOD_CTRL)) { re_undo_go(1); return 1; }
     { static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);   /* the cursor moves like Nigel: up = -x -y, right = +x -y, down = +x +y, left = -x +y (diagonals = one axis) */
@@ -409,7 +457,7 @@ static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /*
 }
 static int re_cellat(int mx, int my, int *ox, int *oy) {   /* the cell under a logical canvas point: the highest floor whose top the point shows */
     if (mx < re_cx0 || my < re_cy0 || mx >= re_cx1 || my >= re_cy1) return 0;
-    double sx = re_vx + (mx - re_cx0) + .5, sy = re_vy + (my - re_cy0) + .5;
+    double sx = re_vx + (mx - re_cx0) * (1 << re_z) + .5, sy = re_vy + (my - re_cy0) * (1 << re_z) + .5;
     for (int h = 15; h >= 0; h--) { double a = sx / 16.0, b = (sy + 16.0 * h) / 8.0; int x = (int)floor((b + a) / 2), y = (int)floor((b - a) / 2);
         if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H && re_m.h[x][y] == h) { *ox = x; *oy = y; return 1; } }
     return 0;
@@ -419,10 +467,10 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
     if (ev->type == SDL_MOUSEWHEEL) { const float wy = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; int d = wy > 0 ? 1 : wy < 0 ? -1 : 0; if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) d = -d;
         const int lx = lk_ws_mx / lk_ws_sc, ly = lk_ws_my / lk_ws_sc;
         if (lx < 168 && ly >= re_ly0 - 16 && ly <= re_ly1 + 2) { re_ftop -= d; if (re_ftop < 0) re_ftop = 0; return 1; }   /* over the room list: scroll it */
-        re_hsel += d; if (re_hsel < 0) re_hsel = 0; if (re_hsel > 4) re_hsel = 4; return 1; }
+        if (SDL_GetModState() & KMOD_CTRL) re_zoom(-d); else re_hstep(d); return 1; }   /* wheel = floor height, Ctrl + wheel = zoom */
     if (ev->type == SDL_MOUSEMOTION) { SDL_GetWindowSize(SDL_GetWindowFromID(ev->motion.windowID), &ww, &wh); if (ww <= 0 || wh <= 0 || !lk_ws_bw) return 0;
         mx = ev->motion.x * lk_ws_bw / ww / lk_ws_sc; my = ev->motion.y * lk_ws_bh / wh / lk_ws_sc;
-        if (drag) { re_vx = dvx - (mx - dmx); re_vy = dvy - (my - dmy); return 1; }
+        if (drag) { re_vx = dvx - (mx - dmx) * (1 << re_z); re_vy = dvy - (my - dmy) * (1 << re_z); return 1; }
         if (re_cellat(mx, my, &x, &y) && (x != re_cx || y != re_cy)) { re_cx = x; re_cy = y; if (ev->motion.state & SDL_BUTTON_LMASK && re_tool == 0) re_apply(x, y, 0); return 1; }
         return 0; }
     if (ev->type == SDL_MOUSEBUTTONUP) { drag = 0; return 0; }
@@ -451,3 +499,4 @@ static int lk_re_event(const SDL_Event *ev) {   /* keyboard while renaming: 1 = 
     if (k == SDLK_ESCAPE) { lk_re_typedone(0); return 1; }
     return 0;
 }
+static int lk_re_back(void) { if (!re_focus) return 0; re_focus = 0; return 1; }   /* B / Escape in the palette or the room list: back to the room (not out of the workshop) */
