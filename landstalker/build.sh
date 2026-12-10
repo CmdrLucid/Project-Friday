@@ -287,6 +287,8 @@ python3 tools/patch_autokey.py .deps/genrecomp
 python3 tools/patch_modwsmenu.py .deps/genrecomp
 # xBR smoothing: Options > Display > xBR (id 69, after Filter; GitHub #31; the shader is in patch_gpu.py LK_GPU v3; GPU only, ~/.landstalker_xbr, default Off)
 python3 tools/patch_xbr.py .deps/genrecomp
+# RetroArch slang shaders: Options > Display > RetroArch Shader (id 70, after xBR; presets from <mods>/shaders, run by librashader loaded at run time; tools/patch_rashader.py, tools/get_librashader.sh)
+python3 tools/patch_rashader.py .deps/genrecomp
 # Own songs instead of the game music: <mods>/music/music.json -> build/lang/musicmod.dat (tools/musicmod.py at every start), player tools/musicmod/musicmod.c (tools/patch_musicmod.py; LANDSTALKER_MUSICMOD=0 = off)
 python3 tools/patch_musicmod.py .deps/genrecomp
 # Quick Items in the Start menu: Modern HUD keeps the two quick discs in the menu; the assigned item's icon flies into its button (Classic + Modern; tools/patch_quickfly.py)
@@ -378,6 +380,8 @@ python3 tools/check_splits.py "$ROM" src/recomp 2>&1 | head -12 || true
 if [ ! -f build/roomkit.cat ] || [ -n "$(find roomkit tools/roomkit_cat.py tools/roomkit.py tools/roomterrain.py tools/roomstairs.py data/plants.json -newer build/roomkit.cat 2>/dev/null | head -1)" ]; then
     python3 tools/roomkit_cat.py "$ROM" build/roomkit.cat || echo "roomkit_cat: FAILED (own rooms need it; the game runs without)"
 fi
+# librashader (RetroArch shaders, MPL-2.0) next to the game when tools/get_librashader.sh fetched it; without it the option row only offers Off
+if [ -f .deps/librashader/librashader.so ]; then cp -f .deps/librashader/librashader.so build/ && echo "librashader: build/librashader.so"; else echo "librashader: not present (RetroArch shaders off; tools/get_librashader.sh fetches it)"; fi
 echo
 echo "Built: build/landstalker"
 echo "Run:   build/landstalker \"$ROM\""

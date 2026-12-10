@@ -9540,6 +9540,8 @@
   "Push a key door to open it": "Двери отворяются при касании",
   "xBR": "Сглаживание xBR",
   "Smooth pixel edges (GPU Filters)": "Сглаживает края пикселей (GPU)",
+  "RetroArch Shader": "Шейдер RetroArch",
+  "Slang shader from Mods/shaders": "Шейдер slang из Mods/shaders",
   "Save State": "Быстрая запись",
   "Load State": "Быстрая загрузка",
   "Save anywhere, hold for 4 slots": "Запись везде, удерж. - 4 слота",

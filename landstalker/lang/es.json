@@ -9456,6 +9456,8 @@
   "Push a key door to open it": "Empuja la puerta para abrirla",
   "xBR": "xBR",
   "Smooth pixel edges (GPU Filters)": "Suaviza bordes de píxel (GPU)",
+  "RetroArch Shader": "Shader RetroArch",
+  "Slang shader from Mods/shaders": "Shader slang de Mods/shaders",
   "Save State": "Guardar estado",
   "Load State": "Cargar estado",
   "Save anywhere, hold for 4 slots": "Guarda donde sea, mantén: 4 huecos",

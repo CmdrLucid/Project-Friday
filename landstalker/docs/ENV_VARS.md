@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (567)
+## Environment variables (570)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -421,6 +421,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_R3D_TREES` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
 - `LANDSTALKER_R3D_YAW` **(test aid)** (tools/room3d_game.c) - fixed camera (test aid) [docs: INDEX]
 - `LANDSTALKER_R3D_ZOOM` **(test aid)** (tools/room3d_game.c) - test aids: zoom out / pan to look at a whole village [docs: INDEX]
+- `LANDSTALKER_RASHADER` (tools/patch_rashader.py) - is kept in ~/.landstalker_rashader; env LANDSTALKER_RASHADER=path|0 wins. [docs: INDEX]
+- `LANDSTALKER_RASHADER_LIB` **(test aid)** (tools/patch_rashader.py) - test aid: path of librashader.so / .dll (default: next to the game, then the system's) [docs: INDEX]
 - `LANDSTALKER_RAWPRESS` **(test aid)** (tools/patch_keys.py) - Test aid: LANDSTALKER_RAWPRESS="frame:k:NAME,frame:p:N" simulates one raw press for the capture only (k = SDL scancode name, p = pad code number). [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_REFILL_AT` (tools/patch_warp.py) - static long lk_refill_at = -1; /* LANDSTALKER_REFILL_AT=frame: reload the margin / full-height strips once (test: do holes at rest vanish?) */ [docs: DEBUGGING, WIDESCREEN_CASES]
 - `LANDSTALKER_REMAKE` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
@@ -446,6 +448,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SFX_NIGDBG` **(test aid)** (tools/patch_swordfx.py) - test aid: sword colour pixels of Nigel / of other sprites per swing frame [docs: INDEX]
 - `LANDSTALKER_SFX_SCRDBG` **(test aid)** (tools/patch_swordfx.py) - platform_frame_number(); /* test aid: LANDSTALKER_SFX_SCRDBG=frame prints the palette entries of the sprite pixels of that frame */ [docs: DEBUGGING, FORMATS, INDEX]
 - `LANDSTALKER_SHADERLLVM` (tools/patch_gpu.py) - LK_ACO v1 (2026-12-05, user: 95 s 'Preparing Lighting' after the build): radeonsi compiles with ACO instead of LLVM: [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_SHADERS` (tools/patch_rashader.py) - the folder of the RetroArch presets (default <mods folder>/shaders) [docs: INDEX]
 - `LANDSTALKER_SHADOW` (tools/patch_shadow.py) - Modes (~/.landstalker_gameplay, env LANDSTALKER_SHADOW=0|1): 0 off, 1 on = a shadow under everything that is in the air (Nigel jumping / falling, floating objects and enemies without a shadow of their own); things standing on the ground get none. [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_SHADOW_DEBUG` (tools/patch_shadow.py) - LANDSTALKER_SHADOW_DEBUG=3: what is drawn in every frame [docs: HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_SHADOW_SOFT` (tools/patch_shadow.py) - picture only, ~/.landstalker_softshadow = 1 or LANDSTALKER_SHADOW_SOFT=1 */ [docs: INDEX]
@@ -574,7 +577,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_ZIG_CACHE_MB` (tools/zigbuild.py) - zig's own cache is emptied after a build above this size in MB (default 1000) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ZRAMDUMP` (tools/patch_sndsep.py) - volume registers (4 numbers, 15 = silent); LANDSTALKER_ZRAMDUMP=file appends the 8 KB Z80 RAM of every frame [docs: FORMATS, HANDOFF]
 
-## Settings files in the home / data folder (67)
+## Settings files in the home / data folder (68)
 
 - `~/.landstalker_altpad` (tools/patch_altpad.py) - Options > Movement > D-Pad (id 64): ~/.landstalker_altpad, env LANDSTALKER_ALTPAD wins; default 0 = Original
 - `~/.landstalker_audio` (tools/patch_sndsep.py, tools/patch_talk.py) - -
@@ -627,6 +630,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_r3dlight` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
 - `~/.landstalker_r3dobjects` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
 - `~/.landstalker_r3dtrees` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
+- `~/.landstalker_rashader` (tools/patch_rashader.py) - -
 - `~/.landstalker_remake` (remake/tools/build_asset.py, remake/tools/clay_preview.py, remake/tools/editor.py) - ---- object models (trees, bushes, rocks): `.r3m` files made by tools/remake_assets.py (kiln -> GLB -> r3m) in ~/.landstalker_remake/models; Options > Video > 3D Objects ----
 - `~/.landstalker_room3d` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
 - `~/.landstalker_roundfig` (tools/patch_gpulight.py) - v5 GL5f: Options > Graphics > Round Figures (id 59, ~/.landstalker_roundfig, env LANDSTALKER_ROUNDFIG=0|1 wins), default On; GPU light only

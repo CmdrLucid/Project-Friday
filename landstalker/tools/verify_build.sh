@@ -168,6 +168,8 @@ chk "Musik bei offener Karte (Sound-Bilder)"        $G/src/bus.c "LK_MAPMUSIC v1
 chk "Mod-Werkstatt (F8, Testschalter)"             $G/src/platform_sdl.c "LK_MODWS v30"
 chk "Optionen > Mods oeffnet die Werkstatt"       $G/src/func_table.c "LK_MODWSMENU v1"
 chk "xBR-Glaettung (Option Anzeige)"              $G/src/func_table.c "LK_XBR v1"
+chk "RetroArch-Shader (Option Anzeige)"          $G/src/func_table.c "LK_RASHADER v1"
+chk "RetroArch-Shader (librashader-Anschluss)"   $G/src/platform_sdl.c "LK_RASHADER v1"
 chk "Eigene Songs statt Spielmusik"               $G/src/platform_sdl.c "LK_MUSICMOD v15"
 chk "Eigene Songs: Originalmusik stumm"            $G/ext/Genesis-Plus-GX/core/sound/sound.c "LK_MUSICMOD v15"
 chk "Original-Hoerprobe im Workshop"               $G/src/bus.c "LK_MUSICMOD v15"
