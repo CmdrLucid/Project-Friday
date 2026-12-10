@@ -3072,14 +3072,14 @@
   "ja": "今回のプレイ: チャレンジ可能"
  },
  "older save, not from a New Game": {
-  "de": "älterer Spielstand, kein neues Spiel",
+  "de": "älterer Spielstand",
   "fr": "ancienne sauvegarde",
-  "es": "partida antigua, no es una nueva partida",
-  "it": "vecchio salvataggio, non una nuova partita",
-  "ru": "старое сохранение, не новая игра",
-  "uk": "старе збереження, не нова гра",
-  "ko": "이전 세이브, 새 게임 아님",
-  "ja": "古いセーブ、ニューゲームではない"
+  "es": "partida antigua",
+  "it": "vecchio salvataggio",
+  "ru": "старое сохранение",
+  "uk": "старе збереження",
+  "ko": "이전 세이브",
+  "ja": "古いセーブ"
  },
  "easier difficulty": {
   "de": "leichtere Schwierigkeit",

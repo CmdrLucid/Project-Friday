@@ -7,7 +7,7 @@ Needs patch_modws.py, patch_rashader.py (lk_shb_loopf, id 70), patch_options.py.
 import os, sys
 root = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = "LK_ACH v2"   # v2 (2026-12-10): test aid LANDSTALKER_ACHPOKE
+VER = "LK_ACH v3"   # v2 (2026-12-10): test aid LANDSTALKER_ACHPOKE; v3: the list is a root row above Quit Game (user: under Comfort it makes no sense)
 
 
 def rep(s, old, new, what):
@@ -49,8 +49,17 @@ else:
     s = rep(s, "static const char *lk_id_name[71] = {", "static const char *lk_id_name[74] = {", "lk_id_name size")
     s = rep(s, '"xBR", "RetroArch Shader" };', '"xBR", "RetroArch Shader", "Achievements", "Achievement Sound", "Achievement List" };   /* 71..73: ' + VER + ' */', "lk_id_name")
     s = rep(s, 'case 70: return "Slang shader from Mods/shaders";', 'case 70: return "Slang shader from Mods/shaders"; case 71: return "Unlock and show achievements"; case 72: return "A sound with the message"; case 73: return "All achievements and your progress";', "help")
-    s = rep(s, "static const int lk_ids_comf[9] = { 14, 10, 68, 35, 16, 17, 36, 15, 20 };", "static const int lk_ids_comf[12] = { 14, 10, 68, 35, 16, 17, 36, 15, 20, 71, 72, 73 };   /* " + VER + ": + Achievements */", "comfort ids")
-    s = rep(s, "= { 11, 6, 12, 5, 6, 9, 3, 20, 4 };", "= { 11, 6, 12, 5, 6, 12, 3, 20, 4 };   /* " + VER + ": Comfort + 3 achievement rows */", "pg_cnt")
+    s = rep(s, "static const int lk_ids_comf[9] = { 14, 10, 68, 35, 16, 17, 36, 15, 20 };", "static const int lk_ids_comf[11] = { 14, 10, 68, 35, 16, 17, 36, 15, 20, 71, 72 };   /* " + VER + ": + Achievements, Achievement Sound */", "comfort ids")
+    s = rep(s, "= { 11, 6, 12, 5, 6, 9, 3, 20, 4 };", "= { 12, 6, 12, 5, 6, 11, 3, 20, 4 };   /* " + VER + ": root + Achievements (the list), Comfort + 2 achievement rows */", "pg_cnt")
+    # the list = a root row 'Achievements' between 'Mods' and 'Quit Game' (user 2026-12-10), in the Start menu tab and the file select window
+    s = rep(s, "#define LK_RQUIT 10\n", "#define LK_RACH 10   /* " + VER + ": Achievements = the achievement list */\n#define LK_RQUIT 11\n", "LK_RQUIT")
+    s = rep(s, "r == LK_RMODS ? -1 - LK_RMODS :", "r == LK_RMODS ? -1 - LK_RMODS : r == LK_RACH ? -1 - LK_RACH :", "rowid")
+    s = rep(s, 'id == -1 - LK_RMODS ? "Mods" :', 'id == -1 - LK_RMODS ? "Mods" : id == -1 - LK_RACH ? "Achievements" :', "rowname")
+    a = "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RMODS) {"
+    s = rep(s, a, "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RACH) { extern void platform_request_achlist(void); platform_request_achlist(); return; }   /* " + VER + " */\n" + a, "opt_enter")
+    s = rep(s, 'ar == LK_RMODS ? "Mods" : "Quit Game"', 'ar == LK_RMODS ? "Mods" : ar == LK_RACH ? "Achievements" : "Quit Game"', "win rowtext")
+    a = "            else if (pg == 0 && row == LK_RMODS) {"
+    s = rep(s, a, "            else if (pg == 0 && row == LK_RACH) { extern void platform_request_achlist(void); platform_request_achlist(); blink = 0; lk_snd(0x00FA54u); }   /* " + VER + ": the achievement list */\n" + a, "fs_modal enter")
     a = "    if (id == 70) { extern const char *lk_rs_name(int); return lk_rs_name(v); }"
     s = rep(s, a, "    if (id == 73) return \">\";   /* " + VER + ": opens the list */\n" + a, "value")
     s = rep(s, 'case 12: return "How much enemies hurt Nigel"; case 13: return "How much health enemies have";',

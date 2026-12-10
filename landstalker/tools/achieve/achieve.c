@@ -1,7 +1,7 @@
 /* ---- LK_ACH v1: OWN ACHIEVEMENTS (docs/ACHIEVEMENTS_IDEAS.md; user 2026-12-10). Included into platform_sdl.c by tools/patch_achieve.py after the
    Mod Workshop code (draws with its helpers ws_box / ws_text / ws_rect).
    - 16 achievements, kept for the whole profile in ~/.landstalker_achievements (U key time = unlocked, P key = message still to show, G runid = a
-     game over happened in that run). Options (Comfort page): Achievements On / Off, Achievement Sound On / Off (~/.landstalker_ach), Achievement List.
+     game over happened in that run). Options (Comfort page): Achievements On / Off, Achievement Sound On / Off (~/.landstalker_ach); the list = root row Achievements above Quit Game (LK_ACH v3).
    - Events are read from the game's RAM while the game loop runs (story flags $FF1000.., chests $FF1080.., inventory $FF1040.., gold $FF120E,
      Life Stock shop bits $FF102C); the ending = entry of PlayEndCredits $09EBE0, a game over = entry of GameOver $0004DC (both wrapped).
    - Per-run marks for the challenges travel WITH the save: the tail of g_ChestOpenFlags $FF10A0.. (never touched by the chest code, saved with the
@@ -191,7 +191,7 @@ static void lk_ach_draw(int ow, int oh) {   /* lk_osd_draw (every presentation p
     if (lk_ach_tex) SDL_UpdateTexture(lk_ach_tex, NULL, lk_ach_tbuf, lk_ach_tw * 4); }
   if (lk_ach_tex) { SDL_Rect d = { (ow - lk_ach_tw) / 2, oh - (int)((float)(LH - (LH - 46)) * sc * k) , lk_ach_tw, lk_ach_th }; SDL_RenderCopy(s_renderer, lk_ach_tex, NULL, &d); }
   (void)LW; }
-/* ---- the list (Options > Comfort > Achievement List): a page over the whole window ---- */
+/* ---- the list (Options > Achievements, root row above Quit Game): a page over the whole window ---- */
 static volatile int lk_ach_req; static int lk_ach_lopen, lk_ach_lscroll;
 static int lk_ach_lgame;   /* the list was opened while a game ran (the RAM holds this run) */
 static const char *lk_ach_why(int i) {   /* "" = still possible in this run, else the reason it is lost */
