@@ -2777,5 +2777,35 @@
  },
  "Finished the game without a Game Over": {
   "de": "Das Spiel ohne Game Over beendet"
+ },
+ "This run: no challenges": {
+  "de": "Dieser Durchgang: keine Herausforderungen"
+ },
+ "This run: challenges still possible": {
+  "de": "Dieser Durchgang: Herausforderungen noch möglich"
+ },
+ "older save, not from a New Game": {
+  "de": "älterer Spielstand, kein neues Spiel"
+ },
+ "easier difficulty": {
+  "de": "leichtere Schwierigkeit"
+ },
+ "a Life Stock was taken": {
+  "de": "Lebensvorrat genommen"
+ },
+ "over 3 hours": {
+  "de": "über 3 Stunden"
+ },
+ "Quick Load used": {
+  "de": "Quick Load benutzt"
+ },
+ "Game Over": {
+  "de": "Game Over"
+ },
+ "lost": {
+  "de": "verloren"
+ },
+ "still possible": {
+  "de": "noch möglich"
  }
 }

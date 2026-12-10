@@ -53,6 +53,8 @@ else:
     s = rep(s, "= { 11, 6, 12, 5, 6, 9, 3, 20, 4 };", "= { 11, 6, 12, 5, 6, 12, 3, 20, 4 };   /* " + VER + ": Comfort + 3 achievement rows */", "pg_cnt")
     a = "    if (id == 70) { extern const char *lk_rs_name(int); return lk_rs_name(v); }"
     s = rep(s, a, "    if (id == 73) return \">\";   /* " + VER + ": opens the list */\n" + a, "value")
+    s = rep(s, 'case 12: return "How much enemies hurt Nigel"; case 13: return "How much health enemies have";',
+            'case 12: { extern int lk_ach_warn(int id); return lk_ach_warn(12) ? "Below 100 %: no more challenges" : "How much enemies hurt Nigel"; } case 13: { extern int lk_ach_warn(int id); return lk_ach_warn(13) ? "Below 100 %: no more challenges" : "How much health enemies have"; }   /* " + VER + " */', "difficulty help")
     a = "    } else if (req == 2) {\n"
     s = rep(s, a, a + "        { extern void lk_ach_quickload(void); lk_ach_quickload(); }   /* " + VER + ": 'No Safety Net' needs a run without Quick Load */\n", "quick load")
     open(p, "w").write(s)

@@ -70,6 +70,10 @@ static int lk_ach_chest_used(int id) {   /* the 206 chest ids that are real ches
   if (id < 0 || id > 221) return 0; for (i = 0; i < sizeof un; i++) if (un[i] == id) return 0; return 1; }
 static int lk_ach_owns(int item) { const int b = LKA_RB(0xFF1040u + (item >> 1)); return ((item & 1) ? b >> 4 : b & 15) != 0; }
 static uint32_t lk_ach_runid(void) { return (uint32_t)LKA_RB(0xFF10A2u) << 24 | (uint32_t)LKA_RB(0xFF10A3u) << 16 | (uint32_t)LKA_RB(0xFF10A4u) << 8 | LKA_RB(0xFF10A5u); }
+int lk_ach_warn(int id) {   /* func_table.c help line of Damage Taken (12) / Enemy HP (13): this value below 100 % ends the challenges of the running tracked run */
+  extern int lk_diff_get(int which);
+  if (LKA_RB(0xFF10A0u) != 0xA5 || (LKA_RB(0xFF10A1u) & 1)) return 0;
+  return id == 12 ? lk_diff_get(0) < 3 : id == 13 ? lk_diff_get(1) < 1 : 0; }
 static int lk_ach_qlpend; static long lk_ach_qlf;
 void lk_ach_quickload(void) { lk_ach_qlpend = 1; lk_ach_qlf = platform_frame_number(); }   /* func_table.c, Start + Quick Load: the mark is set once the loaded game runs */
 static void lk_ach_marks(void) {   /* while the game loop runs */
@@ -79,7 +83,9 @@ static void lk_ach_marks(void) {   /* while the game loop runs */
     bus_write8(0xFF10A0u, (uint8_t)(fresh ? 0xA5 : 0x5A)); bus_write8(0xFF10A1u, 0);
     bus_write8(0xFF10A2u, (uint8_t)(id >> 24)); bus_write8(0xFF10A3u, (uint8_t)(id >> 16)); bus_write8(0xFF10A4u, (uint8_t)(id >> 8)); bus_write8(0xFF10A5u, (uint8_t)id);
     printf("achievements: frame %ld %s run %08X\n", platform_frame_number(), fresh ? "new tracked" : "untracked (older save)", (unsigned)id); }
-  if (lk_diff_get(0) < 3 || lk_diff_get(1) < 1) { if (!(LKA_RB(0xFF10A1u) & 1)) printf("achievements: easier difficulty in this run (no challenges)\n"); bus_write8(0xFF10A1u, (uint8_t)(LKA_RB(0xFF10A1u) | 1)); }
+  if (lk_diff_get(0) < 3 || lk_diff_get(1) < 1) { if (!(LKA_RB(0xFF10A1u) & 1)) { extern void lk_osd_say(const char *t); printf("achievements: easier difficulty in this run (no challenges)\n");
+      if (LKA_RB(0xFF10A0u) == 0xA5 && lk_ach_on) lk_osd_say("NO MORE CHALLENGES IN THIS RUN"); }   /* user 2026-12-10: the player must see it */
+    bus_write8(0xFF10A1u, (uint8_t)(LKA_RB(0xFF10A1u) | 1)); }
   if (lk_ach_qlpend && platform_frame_number() - lk_ach_qlf > 30) { lk_ach_qlpend = 0; bus_write8(0xFF10A1u, (uint8_t)(LKA_RB(0xFF10A1u) | 2)); printf("achievements: Quick Load in this run\n"); } }
 static void lk_ach_check(void) {   /* the events that can happen any time (every 15 loop frames) */
   int i, n;
@@ -184,6 +190,16 @@ static void lk_ach_draw(int ow, int oh) {   /* lk_osd_draw (every presentation p
   (void)LW; }
 /* ---- the list (Options > Comfort > Achievement List): a page over the whole window ---- */
 static volatile int lk_ach_req; static int lk_ach_lopen, lk_ach_lscroll;
+static int lk_ach_lgame;   /* the list was opened while a game ran (the RAM holds this run) */
+static const char *lk_ach_why(int i) {   /* "" = still possible in this run, else the reason it is lost */
+  const int m = LKA_RB(0xFF10A0u), b = LKA_RB(0xFF10A1u); const uint32_t id = lk_ach_runid(); int k;
+  if (m != 0xA5) return "older save, not from a New Game";
+  if (b & 1) return "easier difficulty";
+  if (i == LKA_HEARTS && bus_read16(0xFF547Eu) != 0x03FF) return "a Life Stock was taken";
+  if (i == LKA_SPEED && bus_read16(0xFF0FE2u) >= 3) return "over 3 hours";
+  if (i == LKA_NOLOAD && (b & 2)) return "Quick Load used";
+  if (i == LKA_NODEATH) { if (b & 4) return "Game Over"; for (k = 0; k < lk_ach_ngo; k++) if (lk_ach_go[k] == id) return "Game Over"; }
+  return ""; }
 void platform_request_achlist(void) { lk_ach_req = 1; }
 static uint32_t *lk_ach_lbuf; static int lk_ach_lw, lk_ach_lh; static SDL_Texture *lk_ach_ltex; static int lk_ach_ldirty;
 static void lk_ach_lrender(int ow, int oh) {
@@ -199,13 +215,22 @@ static void lk_ach_lrender(int ow, int oh) {
   ws_box(6, 6, LW - 7, LH - 7, WS_PUR);
   ws_text(16, 14, lk_ach_tr("Achievements"), WS_GOLD, 0); snprintf(b, sizeof b, "%d / 16", n); ws_text(LW - 16 - ws_tw(b), 14, b, WS_GOLD, 0);
   ws_rect(14, 27, LW - 28, 1, WS_GOLD);
-  rows = (LH - 36 - 30) / rh; if (lk_ach_lscroll > 16 - rows) lk_ach_lscroll = 16 - rows; if (lk_ach_lscroll < 0) lk_ach_lscroll = 0;
-  for (i = lk_ach_lscroll, y = 34; i < 16 && y + rh <= LH - 30; i++, y += rh) {
+  { int top = 34;   /* the running run: are the challenges still possible? */
+    if (lk_ach_lgame) { const char *w = LKA_RB(0xFF10A0u) != 0xA5 ? lk_ach_why(LKA_HEARTS) : (LKA_RB(0xFF10A1u) & 1) ? lk_ach_why(LKA_HEARTS) : "";
+      snprintf(b, sizeof b, "%s%s%s", lk_ach_tr(*w ? "This run: no challenges" : "This run: challenges still possible"), *w ? " - " : "", *w ? lk_ach_tr(w) : "");
+      ws_text(16, top, b, *w ? WS_RED : WS_GREEN, LW - 32); top += 16; }
+    rows = (LH - top - 30) / rh;
+    if (lk_ach_lscroll > 16 - rows) lk_ach_lscroll = 16 - rows; if (lk_ach_lscroll < 0) lk_ach_lscroll = 0;
+    y = top; }
+  rows = (LH - (lk_ach_lgame ? 50 : 34) - 30) / rh; if (lk_ach_lscroll > 16 - rows) lk_ach_lscroll = 16 - rows; if (lk_ach_lscroll < 0) lk_ach_lscroll = 0;
+  for (i = lk_ach_lscroll; i < 16 && y + rh <= LH - 30; i++, y += rh) {
     const int got = lk_ach_when[i] != 0; char d[160];
     lk_ach_drawmedal(16, y + 6, got);
     ws_text(38, y + 4, lk_ach_tr(lk_ach[i].name), got ? WS_WHITE : WS_DIMG, LW - 160);
     snprintf(d, sizeof d, "%s%s", lk_ach_tr(lk_ach[i].desc), lk_ach[i].chal ? lk_ach_tr(" (challenge: New Game, 100 % difficulty)") : "");
     ws_text(38, y + 16, d, got ? WS_GREY : WS_DIMG, LW - 54);
+    if (!got && lk_ach[i].chal && lk_ach_lgame) { const char *w = lk_ach_why(i); char st[120];   /* challenge not yet done: still possible in this run / lost and why */
+      snprintf(st, sizeof st, "%s", *w ? lk_ach_tr("lost") : lk_ach_tr("still possible")); ws_text(LW - 16 - ws_tw(st), y + 4, st, *w ? WS_RED : WS_GREEN, 0); }
     if (got) { time_t t = (time_t)lk_ach_when[i]; struct tm *tm = localtime(&t); char ds[32]; if (tm) { strftime(ds, sizeof ds, "%d.%m.%Y", tm); ws_text(LW - 16 - ws_tw(ds), y + 4, ds, WS_GREEN, 0); } } }
   { int k; for (k = 0; k < 4; k++) { if (lk_ach_lscroll > 0) ws_rect(LW - 20 - k, 30 + k, 1 + 2 * k, 1, WS_GOLD); if (lk_ach_lscroll + rows < 16) ws_rect(LW - 20 - k, LH - 30 - k, 1 + 2 * k, 1, WS_GOLD); } }
   { const int kb = lk_input_kb(), fy = LH - 22; int x = 16; x = ws_key(x, fy, kb ? "Up/Down" : "UP/DOWN") + 3; x = ws_text(x, fy, lk_ach_tr("Scroll"), WS_WHITE, 0) + 10; x = ws_key(x, fy, kb ? "Esc" : lk_ws_cap("B")) + 3; ws_text(x, fy, lk_ach_tr("Close"), WS_WHITE, 0); }
@@ -221,6 +246,7 @@ static void lk_ach_ldraw(int ow, int oh) {   /* lk_disp_present, over everything
 static int lk_ach_lmodal(void) {   /* 0 = the window was closed */
   extern uint32_t lk_map_pad(void); SDL_Event ev; uint32_t prev, vprev; int closing = 0, held = 0, hdir = 0; Uint32 tclose = 0, trep = 0, t0 = SDL_GetTicks();
   if (!lk_rm_lastfb) return 1;
+  { extern long lk_shb_loopf(void); lk_ach_lgame = platform_frame_number() - lk_shb_loopf() < 3600 && lk_shb_loopf() > 0; }   /* (opened from the Start menu of a running game) */
   lk_ach_cfg(); lk_ach_load(); lk_ach_lopen = 1; lk_ach_ldirty = 1; lk_ach_lscroll = 0; lk_disp_present(lk_rm_lastfb);
   prev = lk_map_pad(); vprev = lk_ws_pad3(NULL);
   for (;;) {
