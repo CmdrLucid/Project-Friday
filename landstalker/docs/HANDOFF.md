@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 60-65
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1140-1151
 - 1. Where we are: lines 1152-1360
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1361-1799
-- 3. How the user works (important): lines 1800-1815
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1816-1840
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1841-1849
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1850-1855
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1856-1904
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1905-1914
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1915-1916
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1917-1919
-- NEXT STEPS, newest first: -397 1362, -396 1363, -395 1364, -394 1365, -393 1366, -392 1367, -391 1368, -390 1369, -389 1370, -388 1371
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1361-1800
+- 3. How the user works (important): lines 1801-1816
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1817-1841
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1842-1850
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1851-1856
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1857-1905
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1906-1915
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1916-1917
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1918-1920
+- NEXT STEPS, newest first: -398 1362, -397 1363, -396 1364, -395 1365, -394 1366, -393 1367, -392 1368, -391 1369, -390 1370, -389 1371
 - Newest entries:
   - 0a654 line 197: 2026-12-10 night 2 (Deck, Opus 5.5 lead, no agents; hidden window only, NOT played by the user): the user's...
   - 0a653 line 199: 2026-12-10 night (Deck, Opus 5.5 lead, no agents; hidden window / headless only, NOT played by the user): (...
@@ -1359,6 +1359,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-398. **DONE (2026-12-10 night 3): RELEASE v2.1.0 published** (INDEX status). Next: player feedback on GitHub; the user's own Deck test of 0a654 (-397); the Rooms tab stays hidden until the user wants it in a release (LANDSTALKER_ROOMEDIT=1 for his own tests; the launcher was NOT changed).
 -397. **NEXT (2026-12-10 night 2, HANDOFF 0a654): THE USER TRIES AGAIN**: Mods > Musik (X list, Y listen, B original), Shader bar (Y default, row RetroArch-Shader An / Aus, parameters change the picture live), the achievement message frame, no jump after Options > Shader. Open: workshop Apply-in-test question (0a653).
 -396. **NEXT (2026-12-10 night, HANDOFF 0a653): THE USER TRIES THE BUTTONS** in the Mod Workshop and the Shader bar (confirm with his game's confirm button = X / B, back with A; the footers show the caps: Y = second action, L3 = reset / own text off) and the Keybindings help (Quick Items On: Action 2 row says 'Pad: Schnell 2 hat diese Taste'). Then: the open workshop Apply-in-test question. Shader bar words done in all 8 languages (tools/modws/ui.json, 18 keys; shots fr / ru / ko / ja fit; ja '(top folder)' = '(トップ)').
 -395. **NEXT (2026-12-10 late evening, HANDOFF 0a652): THE USER CHECKS THE TWO ENDINGS** (Options > Sprache / Region > Ende: Original = the treasure sinks, no gold from the rain; Alternativ = 'Wir sind reich', the gold counter rises; changes at once). Easiest check: a save near Gola, or ask Claude for a test start with LANDSTALKER_ENDSCENE_AT. Texts of the Original ending were written by Claude after the Japanese ROM (a native speaker may polish them, lang/<l>.json block ending_jp, ja_map.json). The achievement rows (Komfort: Achievements / Achievement-Ton) are only in builds from this commit on (before: missing, see 0a652).
