@@ -2618,40 +2618,124 @@
   "de": "Umbenannt."
  },
  "Shader": {
-  "de": "Shader"
+  "de": "Shader",
+  "fr": "Shader",
+  "es": "Shader",
+  "it": "Shader",
+  "ru": "Шейдеры",
+  "uk": "Шейдери",
+  "ko": "셰이더",
+  "ja": "シェーダー"
  },
  "Our filters": {
-  "de": "Unsere Filter"
+  "de": "Unsere Filter",
+  "fr": "Nos filtres",
+  "es": "Nuestros filtros",
+  "it": "I nostri filtri",
+  "ru": "Наши фильтры",
+  "uk": "Наші фільтри",
+  "ko": "우리 필터",
+  "ja": "わたしたちの フィルタ"
  },
  "RetroArch shader": {
-  "de": "RetroArch-Shader"
+  "de": "RetroArch-Shader",
+  "fr": "Shader RetroArch",
+  "es": "Shader RetroArch",
+  "it": "Shader RetroArch",
+  "ru": "Шейдер RetroArch",
+  "uk": "Шейдер RetroArch",
+  "ko": "RetroArch 셰이더",
+  "ja": "RetroArch シェーダー"
  },
  "Parameters": {
-  "de": "Parameter"
+  "de": "Parameter",
+  "fr": "Paramètres",
+  "es": "Parámetros",
+  "it": "Parametri",
+  "ru": "Параметры",
+  "uk": "Параметри",
+  "ko": "매개변수",
+  "ja": "パラメータ"
  },
  "librashader not found": {
-  "de": "librashader nicht gefunden"
+  "de": "librashader nicht gefunden",
+  "fr": "librashader introuvable",
+  "es": "librashader no encontrada",
+  "it": "librashader non trovata",
+  "ru": "librashader не найдена",
+  "uk": "librashader не знайдено",
+  "ko": "librashader 없음",
+  "ja": "librashader が みつからない"
  },
  "No presets in Mods/shaders": {
-  "de": "Keine Presets in Mods/shaders"
+  "de": "Keine Presets in Mods/shaders",
+  "fr": "Aucun preset dans Mods/shaders",
+  "es": "No hay presets en Mods/shaders",
+  "it": "Nessun preset in Mods/shaders",
+  "ru": "Нет пресетов в Mods/shaders",
+  "uk": "Немає пресетів у Mods/shaders",
+  "ko": "Mods/shaders 에 프리셋 없음",
+  "ja": "Mods/shaders に プリセットが ない"
  },
  "This preset does not load": {
-  "de": "Dieses Preset lädt nicht"
+  "de": "Dieses Preset lädt nicht",
+  "fr": "Ce preset ne se charge pas",
+  "es": "Este preset no carga",
+  "it": "Questo preset non si carica",
+  "ru": "Этот пресет не загружается",
+  "uk": "Цей пресет не завантажується",
+  "ko": "이 프리셋을 불러올 수 없음",
+  "ja": "この プリセットは よみこめない"
  },
  "Loading...": {
-  "de": "Lädt ..."
+  "de": "Lädt ...",
+  "fr": "Chargement ...",
+  "es": "Cargando ...",
+  "it": "Caricamento ...",
+  "ru": "Загрузка ...",
+  "uk": "Завантаження ...",
+  "ko": "불러오는 중 ...",
+  "ja": "よみこみちゅう ..."
  },
  "Preset": {
-  "de": "Preset"
+  "de": "Preset",
+  "fr": "Preset",
+  "es": "Preset",
+  "it": "Preset",
+  "ru": "Пресет",
+  "uk": "Пресет",
+  "ko": "프리셋",
+  "ja": "プリセット"
  },
  "Reset all parameters": {
-  "de": "Alle Parameter zurücksetzen"
+  "de": "Alle Parameter zurücksetzen",
+  "fr": "Réinitialiser tout",
+  "es": "Restablecer todo",
+  "it": "Ripristina tutto",
+  "ru": "Сбросить все параметры",
+  "uk": "Скинути всі параметри",
+  "ko": "모든 매개변수 초기화",
+  "ja": "パラメータを すべて もどす"
  },
  " (off while a RetroArch shader runs)": {
-  "de": " (aus, solange ein RetroArch-Shader läuft)"
+  "de": " (aus, solange ein RetroArch-Shader läuft)",
+  "fr": " (éteint pendant un shader RetroArch)",
+  "es": " (apagado con un shader RetroArch)",
+  "it": " (spento con uno shader RetroArch)",
+  "ru": " (выкл. при шейдере RetroArch)",
+  "uk": " (вимк. при шейдері RetroArch)",
+  "ko": " (RetroArch 셰이더 사용 중 꺼짐)",
+  "ja": " (RetroArch シェーダーの あいだ オフ)"
  },
  "Our filters only": {
-  "de": "Nur unsere Filter"
+  "de": "Nur unsere Filter",
+  "fr": "Nos filtres seulement",
+  "es": "Solo nuestros filtros",
+  "it": "Solo i nostri filtri",
+  "ru": "Только наши фильтры",
+  "uk": "Лише наші фільтри",
+  "ko": "우리 필터만",
+  "ja": "わたしたちの フィルタだけ"
  },
  "default": {
   "de": "Standard",
@@ -2664,13 +2748,34 @@
   "ja": "デフォルト"
  },
  "All parameters of this preset back to its own values": {
-  "de": "Alle Parameter dieses Presets auf seine eigenen Werte"
+  "de": "Alle Parameter dieses Presets auf seine eigenen Werte",
+  "fr": "Tous les paramètres de ce preset reviennent à ses valeurs",
+  "es": "Todos los parámetros de este preset vuelven a sus valores",
+  "it": "Tutti i parametri di questo preset tornano ai suoi valori",
+  "ru": "Все параметры этого пресета к его значениям",
+  "uk": "Усі параметри цього пресета до його значень",
+  "ko": "이 프리셋의 모든 매개변수를 원래 값으로",
+  "ja": "この プリセットの パラメータを すべて もとの あたいに"
  },
  "Change": {
-  "de": "Ändern"
+  "de": "Ändern",
+  "fr": "Changer",
+  "es": "Cambiar",
+  "it": "Cambia",
+  "ru": "Изменить",
+  "uk": "Змінити",
+  "ko": "변경",
+  "ja": "かえる"
  },
  "Default": {
-  "de": "Standard"
+  "de": "Standard",
+  "fr": "Défaut",
+  "es": "Defecto",
+  "it": "Predef.",
+  "ru": "Сброс",
+  "uk": "Типово",
+  "ko": "기본",
+  "ja": "ひょうじゅん"
  },
  "Off": {
   "de": "Aus",
@@ -2683,13 +2788,34 @@
   "ja": "オフ"
  },
  "(top folder)": {
-  "de": "(oberster Ordner)"
+  "de": "(oberster Ordner)",
+  "fr": "(dossier principal)",
+  "es": "(carpeta principal)",
+  "it": "(cartella principale)",
+  "ru": "(главная папка)",
+  "uk": "(головна тека)",
+  "ko": "(최상위 폴더)",
+  "ja": "(トップ)"
  },
  "[A]: list of the folders": {
-  "de": "[A]: Liste der Ordner"
+  "de": "[A]: Liste der Ordner",
+  "fr": "[A]: liste des dossiers",
+  "es": "[A]: lista de carpetas",
+  "it": "[A]: elenco delle cartelle",
+  "ru": "[A]: список папок",
+  "uk": "[A]: список тек",
+  "ko": "[A]: 폴더 목록",
+  "ja": "[A]: フォルダの リスト"
  },
  "[A]: list of the presets": {
-  "de": "[A]: Liste der Presets"
+  "de": "[A]: Liste der Presets",
+  "fr": "[A]: liste des presets",
+  "es": "[A]: lista de presets",
+  "it": "[A]: elenco dei preset",
+  "ru": "[A]: список пресетов",
+  "uk": "[A]: список пресетів",
+  "ko": "[A]: 프리셋 목록",
+  "ja": "[A]: プリセットの リスト"
  },
  "ACHIEVEMENT UNLOCKED": {
   "de": "ACHIEVEMENT FREIGESCHALTET",
