@@ -25,6 +25,9 @@ jobs:
       - name: Fetch genrecomp at the pinned revision (landstalker/vendor.lock)
         run: python3 landstalker/tools/make_vendor.py --fetch
 
+      - name: Fetch librashader (RetroArch slang shaders, MPL-2.0; Linux library for the AppImage)
+        run: bash landstalker/tools/get_librashader.sh
+
       - name: Build the AppImage
         run: python3 landstalker/packaging/make_appimage.py
 
@@ -38,7 +41,7 @@ jobs:
           z = zipfile.ZipFile("landstalker/dist/Project-Friday-windows-x64.zip")
           n = set(z.namelist())
           need = ["Project-Friday/Project-Friday.exe", "Project-Friday/recomplauncher.json", "Project-Friday/firstrun.py", "Project-Friday/python/python.exe",
-                  "Project-Friday/vendor/zig/zig.exe", "Project-Friday/vendor/sdl2/bin/SDL2.dll", "Project-Friday/licenses/NOTICE.txt",
+                  "Project-Friday/vendor/zig/zig.exe", "Project-Friday/vendor/sdl2/bin/SDL2.dll", "Project-Friday/vendor/librashader/librashader.dll", "Project-Friday/licenses/NOTICE.txt",
                   "Project-Friday/licenses/Genesis-Plus-GX-LICENSE.txt", "Project-Friday/vendor/genrecomp/CMakeLists.txt"]
           missing = [x for x in need if x not in n]
           assert not missing, missing

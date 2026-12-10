@@ -673,6 +673,8 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
     log.close()
     if WIN:   # the game needs SDL2.dll next to it
         shutil.copy2(os.path.join(HERE, "vendor", "sdl2", "bin", "SDL2.dll"), os.path.join(work, "out", "SDL2.dll"))
+    lra = os.path.join(HERE, "vendor", "librashader", "librashader.dll" if WIN else "librashader.so")   # RetroArch slang shaders (tools/patch_rashader.py loads it from the game's folder; without it the option offers only Off)
+    if os.path.isfile(lra): shutil.copy2(lra, os.path.join(work, "out", os.path.basename(lra)))
     if os.path.isdir(os.path.join(work, "build", "lang")):   # the language files stay next to the program (<exe dir>/lang)
         shutil.copytree(os.path.join(work, "build", "lang"), os.path.join(work, "out", "lang"))
     if os.path.isdir(os.path.join(work, "build", "roommap")):   # room map data (tools/roommap.py), <exe dir>/roommap
