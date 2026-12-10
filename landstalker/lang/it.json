@@ -9477,7 +9477,12 @@
   "SAVE STATE": "SALVA",
   "LOAD STATE": "CARICA",
   "A: OK  B: BACK": "A: OK  B: INDIETRO",
-  "EMPTY": "VUOTO"
+  "EMPTY": "VUOTO",
+  "Ending": "Finale",
+  "Original ending": "Originale",
+  "Alternate ending": "Alternativo",
+  "Treasure lost, as in JP / DE": "Tesoro perso, come JP / DE",
+  "As in US / UK: gold is counted": "Come US / UK: l'oro si conta"
  },
  "items_jp": {
   "names": {
@@ -9559,5 +9564,49 @@
   "HELGAS_HUT": "Capanna di Helga",
   "TIBOR": "Tibor",
   "RYUMA_LIGHTHOUSE": "Faro di Ryuma"
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}Il tesoro...{Pause1s} è{SoftNewLine}sprofondato...{Pause1s} E siamo arrivati{SoftNewLine}fin qui..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}C'erano almeno{SoftNewLine}cinquanta milioni di monete{SoftNewLine}d'oro! E un sacco di gioielli!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}Ne sarà caduta{SoftNewLine}qualcuna qui intorno?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}Niente!{Pause1s}{SoftNewLine}Proprio niente!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}Nemmeno una{SoftNewLine}moneta...{Pause1s}{SoftNewLine}Tutto il tesoro, sparito...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}Lascia perdere!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}Ah! Sei arrabbiato,{SoftNewLine}vero? Perché non abbiamo{SoftNewLine}preso il tesoro!{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}Non sono{SoftNewLine}arrabbiato! Ai cacciatori di{SoftNewLine}tesori succede spesso! Uff!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}Su, su!{Pause1s} Allora ti{SoftNewLine}darò una cosa molto, molto{SoftNewLine}meglio di un tesoro!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}il mio cuore!{Pause1s}{SoftNewLine}Allora? Contento?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
  }
 }

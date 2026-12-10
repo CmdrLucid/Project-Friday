@@ -1,0 +1,51 @@
+{
+ "meta": {
+  "code": "en",
+  "name": "English",
+  "note": "Options > Language / Region > Ending = Original (the treasure is lost, as in the Japanese / German ROM) for the original English: block ending_jp (tools/langbuild.py -> en.ending.bin; also merged into en.items.bin / en.jpn.bin), LK_ENDING v1 (tools/patch_ending.py)."
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}The treasure...{Pause1s} it{SoftNewLine}sank into the earth...{Pause1s} After{SoftNewLine}we came all this way..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}There must've been{SoftNewLine}fifty million golds! And tons{SoftNewLine}of jewels!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}Maybe some fell{SoftNewLine}around here?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}Nothing!{Pause1s}{SoftNewLine}Absolutely nothing!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}Not one single{SoftNewLine}coin...{Pause1s}{SoftNewLine}All that treasure, gone...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}Forget it already!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}Oh! You're mad,{SoftNewLine}aren't you? Because we didn't{SoftNewLine}get the treasure!{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}I'm not mad! Stuff{SoftNewLine}like this happens all the time{SoftNewLine}to treasure hunters! Tch!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}Now, now!{Pause1s} Then I'll{SoftNewLine}give you something much, much{SoftNewLine}better than treasure!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}my heart!{Pause1s} Well?{SoftNewLine}Happy?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
+ }
+}

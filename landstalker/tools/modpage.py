@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import modlayer   # noqa: E402
 
-SKIP = ("friday_hints.json", "names.json", "en_items.json", "ja_map.json")
+SKIP = ("friday_hints.json", "names.json", "en_items.json", "en_ending.json", "ja_map.json")
 BLOCK_ORDER = ("names", "map_areas", "item_dialog", "strings", "ui_text")   # + "friday" (Friday hints) + "charnames" (MOD LAYER 2, own navigation entry)
 
 

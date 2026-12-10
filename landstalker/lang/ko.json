@@ -9536,6 +9536,55 @@
   "SAVE STATE": "저장",
   "LOAD STATE": "불러오기",
   "A: OK  B: BACK": "A: 확인  B: 뒤로",
-  "EMPTY": "비어 있음"
+  "EMPTY": "비어 있음",
+  "Ending": "엔딩",
+  "Original ending": "오리지널",
+  "Alternate ending": "대체",
+  "Treasure lost, as in JP / DE": "재보를 잃음 (일본 / 독일판)",
+  "As in US / UK: gold is counted": "미국 / 영국판: 금화가 늘어남"
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}재, 재보가...{Pause1s} 땅속으로{SoftNewLine}가라앉아 버렸어...{Pause1s} 모처럼 여기까지{SoftNewLine}왔는데..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}금화가 5000만 닢은{SoftNewLine}있었지! 보석도 잔뜩 있었고!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}이 근처에 떨어진 거{SoftNewLine}없을까?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}하나도 없어!{Pause1s}{SoftNewLine}한 닢도 없다고!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}그 많던 재보가...{Pause1s}{SoftNewLine}전부 날아가 버렸어...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}됐어, 이제!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}앗! 화났지? 재보를{SoftNewLine}손에 못 넣어서!{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}화 안 났어! 보물{SoftNewLine}사냥꾼을 하다 보면 이런 일은{SoftNewLine}흔하다고! 쳇!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}자, 자!{Pause1s} 그럼 내가{SoftNewLine}재보보다 훨씬, 훨씬 좋은 걸 줄게!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}내 마음이야!{Pause1s} 어때?{SoftNewLine}기뻐?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
  }
 }

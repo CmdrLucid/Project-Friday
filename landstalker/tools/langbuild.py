@@ -271,7 +271,7 @@ def ko_codes(lang, extra=()):
         for c in hang(t):
             if c not in first: first.append(c)
     freq = {}
-    for e in list(lang.get("strings", {}).values()) + list(lang.get("items_jp", {}).get("strings", {}).values()):
+    for e in list(lang.get("strings", {}).values()) + list(lang.get("items_jp", {}).get("strings", {}).values()) + list(lang.get("ending_jp", {}).get("strings", {}).values()):   # LK_ENDING v1
         for c in hang(e["t"]): freq[c] = freq.get(c, 0) + 1
     for t in extra:   # release 2.0: the Friday hints of this language (tools/fridaylang.py)
         for c in hang(t): freq[c] = freq.get(c, 0) + 1
@@ -306,10 +306,12 @@ def build_one(rom, en, lang_path, out_path, variant="local"):
         for blk in ("strings", "names", "item_dialog"):
             for ent in lang.get(blk, {}).values():
                 if "{=" in ent.get("t", ""): ent["t"] = resolve(ent["t"], nm_tab, base, variant)
+        for ent in lang.get("ending_jp", {}).get("strings", {}).values():   # LK_ENDING v1
+            if "{=" in ent.get("t", ""): ent["t"] = resolve(ent["t"], nm_tab, base, variant)
         if lang.get("ui_text"): lang["ui_text"] = {k: resolve(v, nm_tab, base, variant) if "{=" in v else v for k, v in lang["ui_text"].items()}   # LK_UIWIDE v1
         EXTRA, UI_BYTES = ko_codes(lang, [t for _, t in fh] + list(lang.get("ui_text", {}).values())), {}
     for blk in ("strings", "names"):
-        for d in (lang.get(blk, {}), lang.get("items_jp", {}).get(blk, {})):   # LK_JPITEMS v1: block 'items_jp' = lines / names for Options > Items = Japanese
+        for d in (lang.get(blk, {}), lang.get("items_jp", {}).get(blk, {}), lang.get("ending_jp", {}).get(blk, {})):   # LK_ENDING v1: block ending_jp; LK_JPITEMS v1: block 'items_jp' = lines / names for Options > Items = Japanese
             for ent in d.values():
                 if "{=" in ent.get("t", ""): ent["t"] = resolve(ent["t"], nm_tab, base, variant)
     strs, names, blob, dropped = [], [], bytearray(), []
@@ -320,6 +322,7 @@ def build_one(rom, en, lang_path, out_path, variant="local"):
         if ctl_names(src) != ctl_names(ent["t"]): return "control codes differ: %s vs %s" % (ctl_names(src), ctl_names(ent["t"]))
         return None
     sl = [(k, e, int(k, 16)) for k, e in lang.get("strings", {}).items()] + [(k, e, int(k, 16) | 0x8000) for k, e in lang.get("items_jp", {}).get("strings", {}).items()]   # Items = Japanese: id | $8000
+    sl += [(k, e, int(k, 16) | 0x4000) for k, e in lang.get("ending_jp", {}).get("strings", {}).items()]   # LK_ENDING v1 (tools/patch_ending.py): Ending = Original (treasure lost): id | $4000
     for key, ent, sid in sl:
         why = check(key, ent)
         if why: dropped.append((key, why)); continue
@@ -508,7 +511,7 @@ def main():
     if os.path.isdir(sys.argv[2]):                  # directory mode: every lang/*.json -> <out>/<code>.bin + <out>/index.txt ("code<TAB>name", English is built in)
         outdir = sys.argv[3]; os.makedirs(outdir, exist_ok=True); idx = []; jl = jp_names_lang(en, load_names())
         for f in sorted(os.listdir(sys.argv[2])):
-            if not f.endswith(".json") or f in ("friday_hints.json", "names.json", "en_items.json", "ja_map.json"): continue   # ja_map.json: tools/jplang.py   # en_items.json = the Japanese items for the original English (en.items.bin, below)   # friday_hints.json = the Friday Hints texts (tools/patch_friday.py), names.json = the Names option table: not languages
+            if not f.endswith(".json") or f in ("friday_hints.json", "names.json", "en_items.json", "en_ending.json", "ja_map.json"): continue   # en_ending.json = the Original ending for the original English (en.ending.bin, below)   # ja_map.json: tools/jplang.py   # en_items.json = the Japanese items for the original English (en.items.bin, below)   # friday_hints.json = the Friday Hints texts (tools/patch_friday.py), names.json = the Names option table: not languages
             code = f[:-5]
             if ONLY and code != ONLY:   # --only CODE (tools/modshop.py, firstrun.py): one language rebuilt, the others only listed in index.txt
                 idx.append("%s\t%s" % (code, json.load(open(os.path.join(sys.argv[2], f), encoding="utf-8")).get("meta", {}).get("name", code))); continue
@@ -536,6 +539,12 @@ def main():
         if ONLY: return   # (the English variants and index.txt stay: tools/jplang.py adds 'ja' to index.txt, rewriting it here dropped Japanese)
         ei = os.path.join(sys.argv[2], "en_items.json")   # LK_JPITEMS v1: Options > Items = Japanese with the original English
         ej = json.load(open(ei, encoding="utf-8")) if os.path.exists(ei) else None
+        ee = os.path.join(sys.argv[2], "en_ending.json")   # LK_ENDING v1: Ending = Original with the original English (block ending_jp, string id | $4000)
+        eb = json.load(open(ee, encoding="utf-8")).get("ending_jp") if os.path.exists(ee) else None
+        if eb:
+            build_one(rom, en, {"meta": {"code": "en", "name": "English"}, "ending_jp": eb}, os.path.join(outdir, "en.ending.bin"))
+            if ej: ej["ending_jp"] = eb
+            if jl: jl["ending_jp"] = eb
         if ej: build_one(rom, en, ej, os.path.join(outdir, "en.items.bin"))
         if jl and ej: jl["items_jp"] = ej.get("items_jp", {})
         if jl: build_one(rom, en, jl, os.path.join(outdir, "en.jpn.bin"), "jp")   # the original English with the Japanese names

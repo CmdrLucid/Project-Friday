@@ -9391,7 +9391,12 @@
   "SAVE STATE": "SAVE STATE",
   "LOAD STATE": "LOAD STATE",
   "A: OK  B: BACK": "A: OK  B: ZURÜCK",
-  "EMPTY": "LEER"
+  "EMPTY": "LEER",
+  "Ending": "Ende",
+  "Original ending": "Original",
+  "Alternate ending": "Alternativ",
+  "Treasure lost, as in JP / DE": "Schatz verloren, wie JP / DE",
+  "As in US / UK: gold is counted": "Wie US / UK: Gold wird gezählt"
  },
  "items_jp": {
   "names": {
@@ -9473,5 +9478,49 @@
   "HELGAS_HUT": "Helgas Hütte",
   "TIBOR": "Tibor",
   "RYUMA_LIGHTHOUSE": "Leuchtturm von Ryuma"
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}Der Schatz...{Pause1s}{SoftNewLine}versunken in der Tiefe...{Pause1s} Nach{SoftNewLine}all der Mühe..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}Das müssen über{SoftNewLine}eine Milliarde Taler gewesen{SoftNewLine}sein... und noch mehr Juwelen!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}Ist nichts mehr{SoftNewLine}davon da?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}Nichts!{Pause1s}{SoftNewLine}Absolut gar nichts!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}Nicht eine einzige{SoftNewLine}Münze...{Pause1s}{SoftNewLine}Der ganze Schatz ist weg...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}...Lass gut sein!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}Du bist sauer, weil{SoftNewLine}wir den Schatz nicht bekommen{SoftNewLine}haben, stimmt's?{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}Nicht die Bohne! So{SoftNewLine}was passiert Schatzsuchern{SoftNewLine}ziemlich oft!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}Na, na!{Pause1s} Dann schenk{SoftNewLine}ich dir etwas, das viel, viel{SoftNewLine}besser ist als ein Schatz!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}mein Herz!{Pause1s} Na?{SoftNewLine}Freust du dich?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
  }
 }

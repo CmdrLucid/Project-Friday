@@ -9387,7 +9387,12 @@
   "SAVE STATE": "SAUVER",
   "LOAD STATE": "CHARGER",
   "A: OK  B: BACK": "A: OK  B: RETOUR",
-  "EMPTY": "VIDE"
+  "EMPTY": "VIDE",
+  "Ending": "Fin",
+  "Original ending": "Originale",
+  "Alternate ending": "Alternative",
+  "Treasure lost, as in JP / DE": "Trésor perdu, comme JP / DE",
+  "As in US / UK: gold is counted": "Comme US / UK: l'or est compté"
  },
  "items_jp": {
   "names": {
@@ -9469,5 +9474,49 @@
   "HELGAS_HUT": "Cabane d'Helga",
   "TIBOR": "Tibor",
   "RYUMA_LIGHTHOUSE": "Phare de Ryuma"
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}Le trésor...{Pause1s}{SoftNewLine}englouti sous terre...{Pause1s} Après{SoftNewLine}tout ce chemin..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}Il y avait au moins{SoftNewLine}cinquante millions d'Ors! Et{SoftNewLine}plein de joyaux!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}Il en reste{SoftNewLine}peut-être par ici?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}Rien!{Pause1s}{SoftNewLine}Absolument rien!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}Pas une seule{SoftNewLine}pièce...{Pause1s}{SoftNewLine}Tout le trésor a disparu...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}Laisse tomber!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}Ah! Tu es fâché,{SoftNewLine}hein? Parce qu'on n'a pas eu{SoftNewLine}le trésor!{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}Pas du tout! Ça{SoftNewLine}arrive tout le temps quand on{SoftNewLine}chasse les trésors! Pff!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}Allons, allons!{Pause1s}{SoftNewLine}Alors je vais te donner bien{SoftNewLine}mieux qu'un trésor!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}mon coeur!{Pause1s} Alors?{SoftNewLine}Content?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
  }
 }

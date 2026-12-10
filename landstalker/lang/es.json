@@ -9478,7 +9478,12 @@
   "SAVE STATE": "GUARDAR",
   "LOAD STATE": "CARGAR",
   "A: OK  B: BACK": "A: OK  B: ATRAS",
-  "EMPTY": "VACIO"
+  "EMPTY": "VACIO",
+  "Ending": "Final",
+  "Original ending": "Original",
+  "Alternate ending": "Alternativo",
+  "Treasure lost, as in JP / DE": "Tesoro perdido, como JP / DE",
+  "As in US / UK: gold is counted": "Como US / UK: se cuenta el oro"
  },
  "items_jp": {
   "names": {
@@ -9560,5 +9565,49 @@
   "HELGAS_HUT": "Cabaña de Helga",
   "TIBOR": "Tibor",
   "RYUMA_LIGHTHOUSE": "Faro de Ryuma"
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}El tesoro...{Pause1s} se{SoftNewLine}hundió bajo tierra...{Pause1s} ¡Y{SoftNewLine}llegamos hasta aquí!"
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}¡Había por lo menos{SoftNewLine}cincuenta millones de oro! ¡Y{SoftNewLine}montones de joyas!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}¿No habrá caído{SoftNewLine}alguna moneda por aquí?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}¡Nada!{Pause1s}{SoftNewLine}¡Absolutamente nada!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}Ni una sola{SoftNewLine}moneda...{Pause1s}{SoftNewLine}Todo el tesoro, perdido...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}¡Déjalo ya!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}¡Ah! Estás{SoftNewLine}enfadado, ¿verdad? ¡Porque no{SoftNewLine}conseguimos el tesoro!{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}¡No estoy enfadado!{SoftNewLine}A los cazadores de tesoros{SoftNewLine}esto les pasa mucho. ¡Bah!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}¡Vale, vale!{Pause1s}{SoftNewLine}Entonces te daré algo mucho,{SoftNewLine}mucho mejor que un tesoro."
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}¡mi corazón!{Pause1s} ¿Qué{SoftNewLine}tal? ¿Contento?{Pause1s}.{Pause1s}.{Pause1s}.¿{=nigel}?"
+   }
+  }
  }
 }

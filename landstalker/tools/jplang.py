@@ -317,6 +317,7 @@ def main():
     js = jp_strings(jrom)
     # pieces per English id
     pieces = base_pieces(en, jmap, js)
+    end_pieces = base_pieces(en, jmap.get('ending_jp', {}), js)   # LK_ENDING v1: Ending = Original = the Japanese ROM's own ending (string id | $4000); the normal lines = Alternate ('We're rich', own kana lines)
     fri = {}; names = jp_names(jrom)
     nmod, modbad = apply_mod(pieces, en, jmap, fri, names)   # MOD LAYER: own Japanese texts (<mods>/lang/ja.json): dialogue, menu words, map areas, Friday hints, names
     # release 2.0: Friday hints in Japanese (lang/friday_hints.json "ja", tools/fridaylang.py): her name + 「text」, own line wrap below
@@ -329,7 +330,7 @@ def main():
         except (ValueError, KeyError): return []
     uit = jmap.get('ui_text', {})   # LK_UIWIDE v1 (release 2.0): the options menu in kana (tools/uiwide.py)
     uich = [x for v in uit.values() for ch in v if ord(ch) >= 0x80 for x in _tt(ch)]
-    for p in list(pieces.values()) + [x for _, segs in fhj for x in segs] + [uich]:
+    for p in list(pieces.values()) + list(end_pieces.values()) + [x for _, segs in fhj for x in segs] + [uich]:
         for x in p:
             if x[0] == 'g' and x[1] != J_SPACE: freq[x[1]] = freq.get(x[1], 0) + 1
     name_gl = []
@@ -355,8 +356,8 @@ def main():
     # strings -> words (EN head / tail, Japanese body), line check
     HL = {k: lb.HANDLER[k] for k in range(len(lb.HANDLER))}
     strs, blob, kept, eng = [], bytearray(), 0, 0
-    for k in sorted(pieces):
-        e = en[k]; p = pieces[k]
+    for k, p, sid in [(k, pieces[k], int(k, 16)) for k in sorted(pieces)] + [(k, end_pieces[k], int(k, 16) | 0x4000) for k in sorted(end_pieces)]:   # LK_ENDING v1
+        e = en[k]
         if e.count('{Item}') != sum(1 for x in p if x == ('c', K['Item'])) or e.count('{Number}') != sum(1 for x in p if x == ('c', K['Number'])):
             eng += 1; os.environ.get('JPLANG_V') and print('  stays English:', k); continue
         head = [('c', K['Speaker'])] if e.startswith('{Speaker}') else []
@@ -368,7 +369,7 @@ def main():
         for x in head + p + tail:
             if x[0] == 'c': words.append(~HL[x[1]] & 0xFFFF)
             else: words.append(code[x[1]])
-        strs.append((int(k, 16), len(blob), len(words))); blob += b''.join(struct.pack('>H', w) for w in words) + b'\xff\xff'; kept += 1
+        strs.append((sid, len(blob), len(words))); blob += b''.join(struct.pack('>H', w) for w in words) + b'\xff\xff'; kept += 1
     nfh = 0
     for sid, segs in fhj:   # release 2.0: wrap at the real glyph widths (236 px like tools/langwrap.py), a ContinuePrompt after every 3 lines and at the end
         lines = []

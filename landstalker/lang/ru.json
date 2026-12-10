@@ -9562,6 +9562,55 @@
   "SAVE STATE": "СОХРАНИТЬ",
   "LOAD STATE": "ЗАГРУЗИТЬ",
   "A: OK  B: BACK": "A: ДА  B: НЕТ",
-  "EMPTY": "ПУСТО"
+  "EMPTY": "ПУСТО",
+  "Ending": "Концовка",
+  "Original ending": "Оригинал",
+  "Alternate ending": "Другая",
+  "Treasure lost, as in JP / DE": "Сокровище потеряно (JP / DE)",
+  "As in US / UK: gold is counted": "Как US / UK: золото считается"
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}Сокровища...{Pause1s} ушли{SoftNewLine}под землю...{Pause1s} А мы столько{SoftNewLine}прошли..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}Там было не{SoftNewLine}меньше пятидесяти миллионов{SoftNewLine}золотых! И куча самоцветов!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}Может, хоть{SoftNewLine}что-то здесь упало?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}Ничего!{Pause1s}{SoftNewLine}Совсем ничего!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}Ни одной{SoftNewLine}монетки...{Pause1s}{SoftNewLine}Все сокровища пропали...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}Да ладно, забудь!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}Ага! Ты злишься,{SoftNewLine}да? Потому что сокровища{SoftNewLine}нам не достались!{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}Не злюсь я! У{SoftNewLine}охотников за сокровищами{SoftNewLine}такое сплошь и рядом! Тьфу!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}Ну-ну!{Pause1s} Тогда я{SoftNewLine}подарю тебе кое-что гораздо{SoftNewLine}лучше сокровищ!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}Моё сердце!{Pause1s} Ну{SoftNewLine}как? Рад?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
  }
 }

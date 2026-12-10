@@ -19,7 +19,7 @@ BLOCKS = modlayer.LANG_BLOCKS + modlayer.LANG_PLAIN
 
 
 def codes(src):
-    return {f[:-5] for f in os.listdir(src) if f.endswith(".json") and f not in ("friday_hints.json", "names.json", "en_items.json", "ja_map.json")} | {"ja"}
+    return {f[:-5] for f in os.listdir(src) if f.endswith(".json") and f not in ("friday_hints.json", "names.json", "en_items.json", "en_ending.json", "ja_map.json")} | {"ja"}
 
 
 def read_mods(path, known):

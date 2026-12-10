@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (582)
+## Environment variables (584)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -102,6 +102,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_DN_SPRDUMP` **(test aid)** (tools/patch_gpucomp.py) - test aid (2026-11-18): "PATH:FRAME" = this frame's sprite words (224 x 448 uint16) to PATH [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_DOF` **(test aid)** (tools/patch_own.py) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_EFFPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F the workshop's effect preview of N (hex), as the X press does; then the frame where it ends by itself [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_ENDING` (tools/patch_ending.py) - Alternate (id 74; ~/.landstalker_ending, env LANDSTALKER_ENDING=0|1 wins; default 0 = Original, user 2026-12-10). [docs: HANDOFF, INDEX]
+- `LANDSTALKER_ENDSCENE_AT` **(test aid)** (tools/patch_warp.py) - static long lk_es_at = -1; /* LANDSTALKER_ENDSCENE_AT=frame: the whole ending cutscene CSA_0154 $01556C (gold rain, Friday's dialogue $144..$14D, credits) from any room, a0 = EntitySlot_1 (test aid for the two endings, tools/patch_ending.py) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ENTRYDUMP` (tools/patch_interp.py) - /* LANDSTALKER_ENTRYDUMP=<hex>: print SP and the top stack words each time that function is entered (max 40) */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_EQDIR` **(test aid)** (tools/patch_keys.py) - test aid LANDSTALKER_EQDIR="frame:q" (q 0 up 1 right 2 down 3 left), pressed for 4 frames [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_EQHOLD` **(test aid)** (tools/patch_keys.py) - test aid: Quick Equip held from frame a to b [docs: DEBUGGING, HANDOFF, INDEX]
@@ -152,7 +154,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_STEPMS` (tools/patch_gpulight.py) - LK_GL5STEPSPREAD v1 (2026-12-05, Mercator stutter work: a new Day / Night sun step made every visible block [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py, tools/patch_lightpre.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_GOLDRAIN_AT` **(test aid)** (tools/patch_warp.py) - static long lk_rain_at = -1; /* LANDSTALKER_GOLDRAIN_AT=frame: calls the ending's gold rain $015914 (CSA_0154 after the last boss; AddGold 13 per step) in the current room - test aid for LK_ACH v5 */ [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_GOLDRAIN_AT` **(test aid)** (tools/patch_warp.py) - static long lk_rain_at = -1; /* LANDSTALKER_GOLDRAIN_AT=frame: calls the ending's gold rain $015914 (CSA_0154 after the last boss; AddGold 13 per step) in the current room - test aid for the achievements (Wealthy ignores the rain) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GOTO` (tools/patch_goto.py) - Closed-loop navigation for headless tests: LANDSTALKER_GOTO="603:37.02,36.02;603:40.00,30.00" walks Nigel to the waypoints [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_GOTO_FROM` (tools/patch_goto.py) - The driver works only while the game is in the waypoint's room and from frame LANDSTALKER_GOTO_FROM (default 880, after the load replay prefix). [docs: DEBUGGING]
 - `LANDSTALKER_GOTO_MAX` (tools/patch_goto.py) - frame F`, `goto: giving up at frame F` (LANDSTALKER_GOTO_MAX frames, default 6000). [docs: DEBUGGING]
@@ -589,7 +591,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_ZIG_CACHE_MB` (tools/zigbuild.py) - zig's own cache is emptied after a build above this size in MB (default 1000) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ZRAMDUMP` (tools/patch_sndsep.py) - volume registers (4 numbers, 15 = silent); LANDSTALKER_ZRAMDUMP=file appends the 8 KB Z80 RAM of every frame [docs: FORMATS, HANDOFF]
 
-## Settings files in the home / data folder (70)
+## Settings files in the home / data folder (71)
 
 - `~/.landstalker_ach` (tools/achieve/achieve.c) - LANDSTALKER_ACH=on,sound (e.g. 1,0) wins over ~/.landstalker_ach
 - `~/.landstalker_achievements` (build.sh, tools/achieve/achieve.c) - test aid: the profile file (default ~/.landstalker_achievements)
@@ -613,6 +615,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_dissolve` (tools/patch_dissolve.py) - -
 - `~/.landstalker_dither` (tools/patch_display.py) - de-dither: 0 off, 1 light, 2 medium, 3 strong (menu names since the edge-preserving rework) (own file ~/.landstalker_dither, tools/display_core.c lk_dedither*)
 - `~/.landstalker_dof` (tools/patch_own.py) - Options > Video > Depth Blur 0..3 (Off / Low / Medium / High), saved in ~/.landstalker_dof (LANDSTALKER_DOF overrides); acts on the HD picture only
+- `~/.landstalker_ending` (tools/patch_ending.py) - Options > Language / Region > Ending (id 74): 0 = Original, 1 = Alternate; ~/.landstalker_ending, env LANDSTALKER_ENDING=0|1 wins; default Original (user 2026-12-10)
 - `~/.landstalker_ffwd` (tools/patch_ffwd.py) - -
 - `~/.landstalker_friday` (tools/patch_friday.py) - -
 - `~/.landstalker_fullscreen` (build.sh, tools/patch_fullscreen.py) - -

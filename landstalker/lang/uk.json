@@ -9562,6 +9562,55 @@
   "SAVE STATE": "ЗБЕРЕГТИ",
   "LOAD STATE": "ЗАВАНТАЖИТИ",
   "A: OK  B: BACK": "A: ОК  B: НАЗАД",
-  "EMPTY": "ПОРОЖНЬО"
+  "EMPTY": "ПОРОЖНЬО",
+  "Ending": "Фінал",
+  "Original ending": "Оригінал",
+  "Alternate ending": "Інший",
+  "Treasure lost, as in JP / DE": "Скарб втрачено (JP / DE)",
+  "As in US / UK: gold is counted": "Як US / UK: золото рахується"
+ },
+ "ending_jp": {
+  "strings": {
+   "086B": {
+    "h": "76be3b62",
+    "t": "{Speaker}Скарби...{Pause1s} пішли під{SoftNewLine}землю...{Pause1s} А ми стільки{SoftNewLine}пройшли..."
+   },
+   "086C": {
+    "h": "c22c2c90",
+    "t": "{Speaker}Там було мільйонів{SoftNewLine}п'ятдесят золотих! І купа{SoftNewLine}самоцвітів!{Pause1s}{Pause1s}"
+   },
+   "086D": {
+    "h": "f8f627cc",
+    "t": "{Speaker}Може, хоч щось{SoftNewLine}тут упало?"
+   },
+   "086E": {
+    "h": "90bf6d7e",
+    "t": "{Speaker}Нічого!{Pause1s}{SoftNewLine}Зовсім нічого!{Pause1s}"
+   },
+   "086F": {
+    "h": "cc3ccb4b",
+    "t": "{Speaker}Жодної монетки...{Pause1s}{SoftNewLine}Усі скарби пропали...{Pause1s}"
+   },
+   "0870": {
+    "h": "42f000fa",
+    "t": "{Speaker}Та годі вже!"
+   },
+   "0871": {
+    "h": "1a24a8d4",
+    "t": "{Speaker}Ага! Ти сердишся,{SoftNewLine}так? Бо скарби нам не{SoftNewLine}дісталися!{Pause1s}"
+   },
+   "0872": {
+    "h": "f93be2d0",
+    "t": "{Speaker}Не серджуся я! У{SoftNewLine}шукачів скарбів таке{SoftNewLine}трапляється постійно! Тьху!"
+   },
+   "0873": {
+    "h": "b4aea10d",
+    "t": "{Speaker}Ну-ну!{Pause1s} Тоді я{SoftNewLine}подарую тобі щось набагато{SoftNewLine}краще за скарби!"
+   },
+   "0875": {
+    "h": "63ab9372",
+    "t": "{Speaker}...{Pause1s}моє серце!{Pause1s} Ну{SoftNewLine}як? Радий?{Pause1s}.{Pause1s}.{Pause1s}.{=nigel}?"
+   }
+  }
  }
 }
