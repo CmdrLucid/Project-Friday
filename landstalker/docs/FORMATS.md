@@ -434,3 +434,11 @@ One line per checkpoint (every 120 frames in user recordings, GENRECOMP_CHECKEVE
 - V (2026-12-10): room file `ground` = the start floor (absolute height); `boxes` / stair `top` are absolute heights 1..15 (0 = hole). The editor shows Bodenhoehe = height - ground (0 = start floor, one unit per step, negative allowed); painting below height 1 lifts every cell, every stair top and `ground` by the same amount. The terrain cutter (roomterrain.py / ownroom_compose.c) draws walls of any height difference (1- and 2-unit walls checked 2026-12-10); stairs still need a 4-unit terrace.
 - V (2026-12-09/10): stair railings no longer block their neighbour cell (composers: RAILS = False / `if (0)`); stair pixels whose ray crosses the stair's LEFT edge (x = tx, rows ty..ty+3) in front of the ray's hit get that edge's depth in z16 (figures beside the stair stand behind the left posts). Element footprints of big_tree / tree_house = all 12 blocked trunk cells of room 512.
 - V (2026-12-09, LK_OWNROOM v13): LoadRoom $002996 (Start menu close) runs LoadRoomParams with the template room and reloads its height map; the own maps are put back right after LoadRoomParams when the SAME own room is reloaded.
+
+## Shader bar and achievements: own files and RAM marks (added 2026-12-10, LK_RASHADER v2 / LK_ACH v1; no game data)
+- V `~/.landstalker_rashader`: one line, the chosen RetroArch preset relative to `<mods>/shaders` ("" = Off); env LANDSTALKER_RASHADER wins.
+- V `<mods>/shaders/Project-Friday-params.txt`: `preset TAB parameter TAB value` per changed parameter (only values that differ from the preset's own).
+- V `~/.landstalker_ach`: `on sound` (default `1 1`); env LANDSTALKER_ACH=on,sound wins.
+- V `~/.landstalker_achievements`: `# comment`, `U key unixtime` (unlocked), `P key` (message not shown yet), `G RUNID` (8 hex digits: a game over happened in that run). Keys: bridge banquet escape knight jewel lake marley ending life chests gold gear hearts speed noload nodeath.
+- V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from a New Game / $5A older save; `$FF10A1` bit 0 easier difficulty used, bit 1 Quick Load used, bit 2 game over; `$FF10A2..A5` run id (big-endian). Chest code uses only bytes $FF1080..$FF109B.
+

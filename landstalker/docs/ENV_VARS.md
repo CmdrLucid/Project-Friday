@@ -16,7 +16,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `GENRECOMP_INPUTSCRIPT` (tools/lkvdp.c, tools/patch_centre.py, tools/patch_chipline.py, tools/patch_inputlog.py +5) - default On (user 2026-11-26: 'bitte standardmaessig an'); Off in replays of older recordings (like Native Pace) [docs: ACHIEVEMENTS_IDEAS, DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `GENRECOMP_LINELOG` (tools/patch_linelog.py) - Debug probe (idempotent): GENRECOMP_LINELOG=<frame> prints the VDP register state [docs: DEBUGGING]
 - `GENRECOMP_PERLINE` (tools/patch_perline.py) - text-box HInt, status bars) never happen. GENRECOMP_PERLINE=0 restores the old way. [docs: DEBUGGING, LESSONS, TIMING_PLAN]
-- `LANDSTALKER_ACH` (tools/achieve/achieve.c) - LANDSTALKER_ACH=on,sound (e.g. 1,0) wins over ~/.landstalker_ach [docs: INDEX]
+- `LANDSTALKER_ACH` (tools/achieve/achieve.c) - LANDSTALKER_ACH=on,sound (e.g. 1,0) wins over ~/.landstalker_ach [docs: FORMATS, INDEX]
 - `LANDSTALKER_ACHFILE` **(test aid)** (tools/achieve/achieve.c) - test aid: the profile file (default ~/.landstalker_achievements) [docs: INDEX]
 - `LANDSTALKER_ACHLIST` **(test aid)** (tools/patch_achieve.py) - test aid: opens the achievement list at frame N
 - `LANDSTALKER_ACHLISTSHOT` **(test aid)** (tools/achieve/achieve.c) - test aid: after N ms the open list writes achlist.png (LANDSTALKER_SHOT_DIR) and closes
@@ -426,7 +426,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_R3D_TREES` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
 - `LANDSTALKER_R3D_YAW` **(test aid)** (tools/room3d_game.c) - fixed camera (test aid) [docs: INDEX]
 - `LANDSTALKER_R3D_ZOOM` **(test aid)** (tools/room3d_game.c) - test aids: zoom out / pan to look at a whole village [docs: INDEX]
-- `LANDSTALKER_RASHADER` (tools/patch_rashader.py) - is kept in ~/.landstalker_rashader; env LANDSTALKER_RASHADER=path|0 wins. [docs: INDEX]
+- `LANDSTALKER_RASHADER` (tools/patch_rashader.py) - is kept in ~/.landstalker_rashader; env LANDSTALKER_RASHADER=path|0 wins. [docs: FORMATS, INDEX]
 - `LANDSTALKER_RASHADER_LIB` **(test aid)** (tools/patch_rashader.py) - test aid: path of librashader.so / .dll (default: next to the game, then the system's) [docs: INDEX]
 - `LANDSTALKER_RAWPRESS` **(test aid)** (tools/patch_keys.py) - Test aid: LANDSTALKER_RAWPRESS="frame:k:NAME,frame:p:N" simulates one raw press for the capture only (k = SDL scancode name, p = pad code number). [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_REFILL_AT` (tools/patch_warp.py) - static long lk_refill_at = -1; /* LANDSTALKER_REFILL_AT=frame: reload the margin / full-height strips once (test: do holes at rest vanish?) */ [docs: DEBUGGING, WIDESCREEN_CASES]
