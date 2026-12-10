@@ -25,7 +25,7 @@ int lk_shb_autoback(void) {   /* input.c, every pad read: the Start menu is clos
   static int calm; extern long lk_shb_loopf(void); const long f = platform_frame_number();
   if (!lk_shb_want) return 0;
   if (f - lk_shb_loopf() > 3) { calm = 0; return (f & 8) != 0; }
-  if (++calm >= 20) { lk_shb_want = 0; calm = 0; lk_shb_req = 1; printf("shaderpanel: menu closed, frame %ld\n", f); }
+  { static int need = -1; if (need < 0) { const char *e = getenv("LANDSTALKER_SHBCALM"); need = e && *e ? atoi(e) : 20; } if (++calm >= need) {   /* test aid LANDSTALKER_SHBCALM: game loop frames after the menu before the bar opens */ lk_shb_want = 0; calm = 0; lk_shb_req = 1; printf("shaderpanel: menu closed, frame %ld\n", f); } }
   return 0; }
 /* the folders of the preset list (the list is sorted by path, so a folder's presets are together) */
 static void lk_shb_folder_of(const char *rel, char *out, size_t n) { const char *s = strrchr(rel, '/'); size_t L = s ? (size_t)(s - rel) : 0; if (L >= n) L = n - 1; memcpy(out, rel, L); out[L] = 0; }
@@ -177,12 +177,26 @@ static void lk_shb_render(int ow, int oh) {
   lk_ws_buf = sb; lk_ws_bw = sbw; lk_ws_bh = sbh; lk_ws_sc = ssc; lk_ws_LW = sLW; lk_ws_LH = sLH; lk_ws_cy = scy; lk_ws_nhit = snh;
 }
 static int lk_shb_dirty;
+/* the picture under the bar: a COPY of the last finished frame (user rec_20261210_0400: the bar showed only a thin strip of the game: lk_rm_lastfb is the
+   buffer the next frame is already being drawn into when the bar opens; the GPU path hid that, the CPU / HD drawing showed the half-drawn buffer) */
+static uint8_t *lk_shb_fb; static size_t lk_shb_fbcap; static int lk_shb_fbok;
+static void lk_shb_snap(const uint8_t *fb) {   /* platform_present_frame, every finished frame while the bar is wanted */
+  extern int lk_wide_e; const size_t n = (size_t)(LK_SRC_W + 2 * lk_wide_e) * LK_SRC_H * 4;
+  if (!fb || lk_shb_open || !(lk_shb_want || lk_shb_req)) return;
+  if (lk_shb_fbcap < n) { free(lk_shb_fb); lk_shb_fb = (uint8_t *)malloc(n); lk_shb_fbcap = lk_shb_fb ? n : 0; }
+  if (lk_shb_fb) { memcpy(lk_shb_fb, fb, n); lk_shb_fbok = 1; } }
+int lk_shb_isopen(void) { return lk_shb_open; }
+int lk_shb_wanted(void) { return lk_shb_want || lk_shb_req; }
+static const uint8_t *lk_shb_pic(void) { return lk_shb_fbok ? lk_shb_fb : lk_rm_lastfb; }
+static int lk_shb_grabreq; static uint32_t *lk_shb_grab; static int lk_shb_gw, lk_shb_gh;   /* test aid LANDSTALKER_SHBAUTO: the window read back before it is shown */
 static void lk_shb_draw(int ow, int oh) {   /* lk_disp_present, after the picture and the other overlays */
   if (!lk_shb_open || !s_renderer) return;
   if (lk_shb_dirty || lk_shb_bh != oh || lk_shb_px0 != ow - lk_shb_bw) { lk_shb_render(ow, oh); lk_shb_dirty = 0;
     if (!lk_shb_tex || lk_shb_tw != lk_shb_bw || lk_shb_th != lk_shb_bh) { if (lk_shb_tex) SDL_DestroyTexture(lk_shb_tex); lk_shb_tex = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, lk_shb_bw, lk_shb_bh); lk_shb_tw = lk_shb_bw; lk_shb_th = lk_shb_bh; }
     if (lk_shb_tex && lk_shb_buf) SDL_UpdateTexture(lk_shb_tex, NULL, lk_shb_buf, lk_shb_bw * 4); }
-  if (lk_shb_tex) { SDL_Rect d = { ow - lk_shb_bw, 0, lk_shb_bw, lk_shb_bh }; SDL_RenderCopy(s_renderer, lk_shb_tex, NULL, &d); } }
+  if (lk_shb_tex) { SDL_Rect d = { ow - lk_shb_bw, 0, lk_shb_bw, lk_shb_bh }; SDL_RenderCopy(s_renderer, lk_shb_tex, NULL, &d); }
+  if (lk_shb_grabreq) { lk_shb_grabreq = 0; free(lk_shb_grab); lk_shb_grab = (uint32_t *)malloc((size_t)ow * oh * 4); lk_shb_gw = ow; lk_shb_gh = oh;
+    if (lk_shb_grab && SDL_RenderReadPixels(s_renderer, NULL, SDL_PIXELFORMAT_ARGB8888, lk_shb_grab, ow * 4)) { free(lk_shb_grab); lk_shb_grab = NULL; } } }
 static int lk_shb_rowat(int wx, int wy, int ww, int wh) {   /* a window point -> row index, -1 none */
   int bx, by, top = 30, lh = 15, rows;
   if (ww <= 0 || wh <= 0 || !lk_shb_bw) return -1;
@@ -195,7 +209,7 @@ static int lk_shb_modal(void) {   /* 0 = the window was closed (quit) */
   if (!lk_rm_lastfb) return 1;
   lk_shb_open = 1; lk_shb_dirty = 1; lk_shb_folder_set = 0; lk_shb_pick = 0; lk_rs_scan_t = 0; lk_rs_scanned = 0; lk_rs_scan(); lk_rs_load(); lk_shb_folder_init(); lk_shb_sel = 1;
   printf("shaderpanel: open (%d presets in %s)\n", lk_rs_n, lk_rs_dir);
-  lk_disp_present(lk_rm_lastfb);
+  lk_disp_present(lk_shb_pic());
   prev = lk_map_pad(); vprev = lk_ws_pad3(NULL);
   for (;;) {
     int redraw = 0, kdown = -1;
@@ -238,19 +252,19 @@ static int lk_shb_modal(void) {   /* 0 = the window was closed (quit) */
         if (lk_shb_pick) { if (c == 'U' && lk_shb_psel > 0) lk_shb_psel--; else if (c == 'D' && lk_shb_psel + 1 < lk_shb_pn) lk_shb_psel++; else if (c == 'A') lk_shb_pick_take(); else if (c == 'B') lk_shb_pick = 0; }
         else if (c == 'U' || c == 'D') { int q = lk_shb_sel, dd = c == 'U' ? -1 : 1; do q += dd; while (q >= 0 && q < lk_shb_nrows && !lk_shb_selectable(q)); if (q >= 0 && q < lk_shb_nrows) lk_shb_sel = q; }
         else if (c == 'L' || c == 'R') lk_shb_change(c == 'L' ? -1 : 1); else if (c == 'A') lk_shb_confirm(); else if (c == 'Y') lk_shb_reset_sel(); else if (c == 'B') { closing = 1; tclose = SDL_GetTicks(); }
-        lk_shb_dirty = 1; lk_disp_present(lk_rm_lastfb); tpres = SDL_GetTicks(); } }
+        lk_shb_dirty = 1; lk_disp_present(lk_shb_pic()); tpres = SDL_GetTicks(); } }
     lk_mapmus_pump();
     { static long au = -2; if (au == -2) { const char *e = getenv("LANDSTALKER_SHBAUTO"); au = e && *e ? atol(e) : -1; }   /* test aid: after N ms the open shader bar writes spauto.png (presented window, LANDSTALKER_SHOT_DIR) and closes */
       if (au >= 0 && !closing && SDL_GetTicks() - tpres > 0 && lk_shb_open) { static Uint32 t0; if (!t0) t0 = SDL_GetTicks();
-        if (SDL_GetTicks() - t0 >= (Uint32)au) { int w = 0, h = 0; uint32_t *px; SDL_GetRendererOutputSize(s_renderer, &w, &h); px = (uint32_t *)malloc((size_t)w * h * 4);
-          lk_shb_dirty = 1; lk_disp_present(lk_rm_lastfb);
-          if (px && SDL_RenderReadPixels(s_renderer, NULL, SDL_PIXELFORMAT_ARGB8888, px, w * 4) == 0) { char path[700]; const char *dir = getenv("LANDSTALKER_SHOT_DIR"); size_t i; for (i = 0; i < (size_t)w * h; i++) px[i] |= 0xFF000000u;
+        if (SDL_GetTicks() - t0 >= (Uint32)au) { int w, h; uint32_t *px;
+          lk_shb_dirty = 1; lk_shb_grabreq = 1; lk_disp_present(lk_shb_pic()); px = lk_shb_grab; lk_shb_grab = NULL; w = lk_shb_gw; h = lk_shb_gh;
+          if (px) { char path[700]; const char *dir = getenv("LANDSTALKER_SHOT_DIR"); size_t i; for (i = 0; i < (size_t)w * h; i++) px[i] |= 0xFF000000u;
             snprintf(path, sizeof path, "%s/spauto.png", dir && *dir ? dir : "shots"); printf("shaderpanel: auto shot %s %s\n", lk_shot_png(path, px, w, h, 1) ? "wrote" : "FAILED", path); }
           free(px); fflush(stdout); t0 = 0; au = -1; break; } } }
-    if (redraw || SDL_GetTicks() - tpres >= 50) { if (redraw) lk_shb_dirty = 1; { const int n0 = lk_shb_nrows, np0 = lk_rs_np; lk_disp_present(lk_rm_lastfb); tpres = SDL_GetTicks(); lk_shb_build_rows(); if (lk_shb_nrows != n0 || lk_rs_np != np0) { lk_shb_dirty = 1; lk_disp_present(lk_rm_lastfb); } } }   /* (a preset that finished loading brings its parameter rows) */
+    if (redraw || SDL_GetTicks() - tpres >= 50) { if (redraw) lk_shb_dirty = 1; { const int n0 = lk_shb_nrows, np0 = lk_rs_np; lk_disp_present(lk_shb_pic()); tpres = SDL_GetTicks(); lk_shb_build_rows(); if (lk_shb_nrows != n0 || lk_rs_np != np0) { lk_shb_dirty = 1; lk_disp_present(lk_shb_pic()); } } }   /* (a preset that finished loading brings its parameter rows) */
     else SDL_Delay(8);
   }
 done:
-  lk_rs_params_save(); lk_shb_open = 0; s_frame_start = SDL_GetPerformanceCounter();
+  lk_rs_params_save(); lk_shb_open = 0; lk_shb_fbok = 0; lk_shb_ptexok = 0; s_frame_start = SDL_GetPerformanceCounter();
   printf("shaderpanel: closed (preset %s)\n", lk_rs_cur[0] ? lk_rs_cur : "off"); fflush(stdout);
   return ok; }

@@ -137,18 +137,11 @@ const char *lk_rs_name(int v) {   /* the value column: the preset's file name wi
   if (v <= 0 || v > lk_rs_n) return "Off";
   s = lk_rs_list[v - 1]; t = strrchr(s, '/'); t = t ? t + 1 : s; L = strlen(t) - 7; if (L > 12) L = 12;
   memcpy(b, t, L); b[L] = 0; return b; }
-static int lk_rs_draw(const uint8_t *fb, int sw, const lk_rect *r, int oh) {   /* 1 = the destination rectangle is drawn */
-  lkGLint dfb = 0, rfb = 0, vao = 0, ebo = 0, act = 0, tex[16], smp[16], bsr, bdr, bsa, bda, beq, bea, packal; lkGLfloat cc[4]; lkGLboolean cull, dep, srgb, blend; int i; lk_rs_err e; (void)fb;
-  static void (*glGenFB)(lkGLsizei, lkGLuint *); static void (*glBindFB)(lkGLenum, lkGLuint); static void (*glFBTex)(lkGLenum, lkGLenum, lkGLenum, lkGLuint, lkGLint);
-  static void (*glBlitFB)(lkGLint, lkGLint, lkGLint, lkGLint, lkGLint, lkGLint, lkGLint, lkGLint, unsigned, lkGLenum); static void (*glBindVA)(lkGLuint); static void (*glBindSmp)(lkGLuint, lkGLuint);
-  static void (*glClearCol)(lkGLfloat, lkGLfloat, lkGLfloat, lkGLfloat); static void (*glBlendFS)(lkGLenum, lkGLenum, lkGLenum, lkGLenum); static void (*glBlendES)(lkGLenum, lkGLenum); static void (*glDelTex)(lkGLsizei, const lkGLuint *);
+static void (*glGenFB)(lkGLsizei, lkGLuint *); static void (*glBindFB)(lkGLenum, lkGLuint); static void (*glFBTex)(lkGLenum, lkGLenum, lkGLenum, lkGLuint, lkGLint);
+static void (*glBlitFB)(lkGLint, lkGLint, lkGLint, lkGLint, lkGLint, lkGLint, lkGLint, lkGLint, unsigned, lkGLenum); static void (*glBindVA)(lkGLuint); static void (*glBindSmp)(lkGLuint, lkGLuint);
+static void (*glClearCol)(lkGLfloat, lkGLfloat, lkGLfloat, lkGLfloat); static void (*glBlendFS)(lkGLenum, lkGLenum, lkGLenum, lkGLenum); static void (*glBlendES)(lkGLenum, lkGLenum); static void (*glDelTex)(lkGLsizei, const lkGLuint *);
+static int lk_rs_glload(void) {   /* the GL 3 functions (framebuffers, samplers ..), once */
   static int fnok;
-  lk_rs_cfg();
-  if (!lk_rs_cur[0]) { if (lk_rs_chain) { lk_rs_chain_free(&lk_rs_chain); lk_rs_chain = NULL; lk_rs_live[0] = 0; } return 0; }
-  if (lk_rs_bad && !strcmp(lk_rs_live, lk_rs_cur)) return 0;
-  if (!lk_rs_load()) return 0;
-  { int want_new = strcmp(lk_rs_live, lk_rs_cur) != 0;
-  if (want_new && (Sint32)(SDL_GetTicks() - lk_rs_hold) < 0) { if (!lk_rs_chain || lk_rs_bad) return 0; want_new = 0; }   /* v2: still choosing in the bar: the old chain (or our filters) meanwhile */
   if (!fnok) {
 #define LK_RS_GL(v, n) if (!(*(void **)&v = SDL_GL_GetProcAddress(n))) { printf("rashader: GL %s missing\n", n); fnok = -1; return 0; }
     LK_RS_GL(glGenFB, "glGenFramebuffers") LK_RS_GL(glBindFB, "glBindFramebuffer") LK_RS_GL(glFBTex, "glFramebufferTexture2D") LK_RS_GL(glBlitFB, "glBlitFramebuffer")
@@ -156,7 +149,34 @@ static int lk_rs_draw(const uint8_t *fb, int sw, const lk_rect *r, int oh) {   /
     LK_RS_GL(glBlendES, "glBlendEquationSeparate") LK_RS_GL(glDelTex, "glDeleteTextures")
 #undef LK_RS_GL
     fnok = 1; }
-  if (fnok < 0) return 0;
+  return fnok > 0; }
+/* v2: the picture under the shader bar (user rec_20261210_0400: only a thin strip of the game showed): the GPU composes the picture from line data
+   of the frame being emulated; while the bar is open no frame runs, so a new composition gives a strip. The last finished picture (texture unit 0
+   right before our filter shader) is copied while the bar is wanted, and bound instead while it is open (our filters and the presets both read unit 0) */
+static unsigned lk_shb_ptex, lk_shb_pfbo[2]; static int lk_shb_ptexok;
+int lk_shb_isopen(void); int lk_shb_wanted(void);
+static void lk_shb_gpupic(void) {
+  lkGLint t0 = 0, rfb = 0, dfb = 0;
+  if (!lk_rs_glload()) return;
+  lk_glActiveTexture(0x84C0); lk_glGetIntegerv(0x8069, &t0);
+  if (lk_shb_isopen()) { if (lk_shb_ptexok) lk_glBindTexture(0x0DE1, lk_shb_ptex); return; }
+  if (!lk_shb_wanted() || !t0) return;
+  if (!lk_shb_ptex) { lk_glGenTextures(1, &lk_shb_ptex); glGenFB(2, lk_shb_pfbo); lk_glBindTexture(0x0DE1, lk_shb_ptex); lk_glTexImage2D(0x0DE1, 0, 0x8058, 448, 224, 0, 0x1908, 0x1401, 0);
+    lk_glTexParameteri(0x0DE1, 0x2801, 0x2600); lk_glTexParameteri(0x0DE1, 0x2800, 0x2600); lk_glTexParameteri(0x0DE1, 0x2802, 0x812F); lk_glTexParameteri(0x0DE1, 0x2803, 0x812F); lk_glTexParameteri(0x0DE1, 0x813D, 0);
+    lk_glBindTexture(0x0DE1, (lkGLuint)t0); }
+  lk_glGetIntegerv(0x8CA6, &dfb); lk_glGetIntegerv(0x8CAA, &rfb);
+  glBindFB(0x8CA8, lk_shb_pfbo[0]); glFBTex(0x8CA8, 0x8CE0, 0x0DE1, (lkGLuint)t0, 0); glBindFB(0x8CA9, lk_shb_pfbo[1]); glFBTex(0x8CA9, 0x8CE0, 0x0DE1, lk_shb_ptex, 0);
+  glBlitFB(0, 0, 448, 224, 0, 0, 448, 224, 0x4000, 0x2600);
+  glBindFB(0x8CA8, (lkGLuint)rfb); glBindFB(0x8CA9, (lkGLuint)dfb); lk_shb_ptexok = 1; }
+static int lk_rs_draw(const uint8_t *fb, int sw, const lk_rect *r, int oh) {   /* 1 = the destination rectangle is drawn */
+  lkGLint dfb = 0, rfb = 0, vao = 0, ebo = 0, act = 0, tex[16], smp[16], bsr, bdr, bsa, bda, beq, bea, packal; lkGLfloat cc[4]; lkGLboolean cull, dep, srgb, blend; int i; lk_rs_err e; (void)fb;
+  lk_rs_cfg();
+  if (!lk_rs_cur[0]) { if (lk_rs_chain) { lk_rs_chain_free(&lk_rs_chain); lk_rs_chain = NULL; lk_rs_live[0] = 0; } return 0; }
+  if (lk_rs_bad && !strcmp(lk_rs_live, lk_rs_cur)) return 0;
+  if (!lk_rs_load()) return 0;
+  { int want_new = strcmp(lk_rs_live, lk_rs_cur) != 0;
+  if (want_new && (Sint32)(SDL_GetTicks() - lk_rs_hold) < 0) { if (!lk_rs_chain || lk_rs_bad) return 0; want_new = 0; }   /* v2: still choosing in the bar: the old chain (or our filters) meanwhile */
+  if (!lk_rs_glload()) return 0;
   /* save what librashader may change (the caller saves program, viewport, scissor, blend on / off, units 0 / 1, arrays, unpack) */
   lk_glGetIntegerv(0x8CA6, &dfb); lk_glGetIntegerv(0x8CAA, &rfb); lk_glGetIntegerv(0x85B5, &vao); lk_glGetIntegerv(0x8895, &ebo); lk_glGetIntegerv(0x84E0, &act);
   for (i = 0; i < 16; i++) { lk_glActiveTexture(0x84C0 + i); lk_glGetIntegerv(0x8069, &tex[i]); lk_glGetIntegerv(0x8919, &smp[i]); }
@@ -221,7 +241,7 @@ else:
     s = rep(s, a, MODULE + a, "platform_sdl.c module")
     # the RetroArch chain draws instead of our shader (the state save / restore of lk_gpu_present around it stays)
     a = "  lk_glUseProgram(lk_gpu_prog);\n  exact = "
-    s = rep(s, a, "  if (lk_rs_draw(fb, sw, r, oh)) goto lk_rs_done;   /* " + VER + " */\n" + a, "platform_sdl.c rs hook")
+    s = rep(s, a, "  lk_shb_gpupic(); if (lk_rs_draw(fb, sw, r, oh)) goto lk_rs_done;   /* " + VER + " */\n" + a, "platform_sdl.c rs hook")
     a = "lk_glActiveTexture(0x84C0);   /* LK_SSHARP2 v1: restore units 2 / 3 */\n"
     s = rep(s, a, a + "  lk_rs_done:;   /* " + VER + ": the presented-picture test aid below works for both */\n", "platform_sdl.c rs label")
     a = "extern int lk_xbr_get(void); extern void lk_xbr_step(void);"
@@ -235,6 +255,8 @@ else:
     # v2: the shader bar (tools/rashader/panel.c), after the workshop code (it draws with ws_box / ws_text ..)
     a = "void platform_present_frame(const uint8_t *framebuffer) {\n"
     s = rep(s, a, open(os.path.join(HERE, "rashader", "panel.c"), encoding="utf-8").read() + a, "platform_sdl.c panel")
+    a = "    lk_rm_lastfb = framebuffer; lk_rm_note_frame();"
+    s = rep(s, a, "    lk_shb_snap(framebuffer);   /* " + VER + ": the bar's picture */\n" + a, "platform_sdl.c snap")
     a = "static void lk_ws_draw(int ow, int oh); static void lk_ws_shot(long frame);"
     s = rep(s, a, a + " static void lk_shb_draw(int ow, int oh);   /* " + VER + " */", "platform_sdl.c sp decl")
     a = "    lk_ws_draw(ow, oh);   /* LK_MODWS"
