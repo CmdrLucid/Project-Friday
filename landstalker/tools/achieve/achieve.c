@@ -10,6 +10,7 @@
    - The message (look B: dark strip with a gold edge, own medal) waits until the game loop has run quietly for a second and no text box is open;
      sound D (own FM two-note stab) mixed into the output with the Effects volume. ---- */
 typedef struct { const char *key, *name, *desc; int chal; } lk_ach_t;
+static int lk_ach_rain, lk_ach_rain_g0;   /* LK_ACH v5: 1 = the ending's gold rain ran (gold no longer counts), gold when it began */
 static const lk_ach_t lk_ach[16] = {
   { "bridge", "Bridge Builder", "The bridge to Gumi is repaired", 0 },
   { "banquet", "Guest of Honour", "At the Duke's banquet in Mercator", 0 },
@@ -100,10 +101,13 @@ static void lk_ach_check(void) {   /* the events that can happen any time (every
     for (i = 0, n = 0; i <= 221; i++) if (lk_ach_chest_used(i) && bus_read8(0x09EABEu + (uint32_t)i) == 0x3E) { if (!lk_ach_chest(i)) break; n++; }
     if (i > 221 && n == 73 && (LKA_RB(0xFF102Cu) & 0xBF) == 0xBF) lk_ach_unlock(8, "80 life stocks"); }
   if (!lk_ach_when[9]) { for (i = 0; i <= 221; i++) if (lk_ach_chest_used(i) && !lk_ach_chest(i)) break; if (i > 221) lk_ach_unlock(9, "206 chests"); }
-  if (bus_read16(0xFF120Eu) >= 5000) lk_ach_unlock(10, "gold");
+  if (lk_ach_rain && bus_read16(0xFF120Eu) <= lk_ach_rain_g0) { lk_ach_rain = 0; printf("achievements: gold back to %u (a save was loaded after the ending), gold counts again\n", (unsigned)bus_read16(0xFF120Eu)); }   /* the rain only adds */
+  if (!lk_ach_rain && bus_read16(0xFF120Eu) >= 5000) lk_ach_unlock(10, "gold");   /* not from the ending's gold rain */
   if (!lk_ach_when[11]) { for (i = 1; i <= 12; i++) if (!lk_ach_owns(i)) break; if (i > 12) lk_ach_unlock(11, "items 1..12"); } }
 /* ---- the ending and the game over (wrapped ROM routines) ---- */
 static gen_func_t lk_ach_o_end, lk_ach_o_go;
+static gen_func_t lk_ach_o_rain;   /* LK_ACH v5: the gold rain after the last boss (CSA_0154 -> GoldRain $015914, AddGold 13 per step in the US game) must not count for 'Wealthy' (user 2026-12-10) */
+static void lk_ach_h_rain(void) { lk_ach_rain = 1; lk_ach_rain_g0 = bus_read16(0xFF120Eu); printf("achievements: gold rain starts (gold %u), gold no longer counts\n", (unsigned)bus_read16(0xFF120Eu)); lk_ach_o_rain(); printf("achievements: gold rain ended (gold %u)\n", (unsigned)bus_read16(0xFF120Eu)); }
 static void lk_ach_h_end(void) {   /* PlayEndCredits $09EBE0: the game does not save after it */
   const int m = LKA_RB(0xFF10A0u), b = LKA_RB(0xFF10A1u); const uint32_t id = lk_ach_runid(); int i, go = 0;
   for (i = 0; i < lk_ach_ngo; i++) if (lk_ach_go[i] == id) go = 1;
@@ -154,6 +158,7 @@ void lk_ach_frame(void) {   /* platform_present_frame, every frame */
   static int inst; const long f = platform_frame_number(); extern long lk_shb_loopf(void); int run;
   if (!inst) { inst = 1; lk_ach_cfg(); lk_ach_load(); lk_ach_mksound(); lk_ws_load_data();   /* the workshop dictionary (ui.json): the message's words in the game's language */
     lk_ach_o_end = func_table_lookup(0x09EBE0u); lk_ach_o_go = func_table_lookup(0x0004DCu);
+    lk_ach_o_rain = func_table_lookup(0x015914u); if (lk_ach_o_rain) func_table_register(0x015914u, lk_ach_h_rain); else printf("achievements: gold rain routine not found\n");
     if (lk_ach_o_end) func_table_register(0x09EBE0u, lk_ach_h_end); if (lk_ach_o_go) func_table_register(0x0004DCu, lk_ach_h_go);
     if (!lk_ach_o_end || !lk_ach_o_go) printf("achievements: ending / game over routine not found\n"); }
   { static long tf = -2; static char tk[64]; if (tf == -2) { const char *e = getenv("LANDSTALKER_ACHUNLOCK"); tf = -1; if (e && sscanf(e, "%ld:%63s", &tf, tk) != 2) tf = -1; }   /* test aid: 'frame:key' unlocks that achievement at that frame */
