@@ -170,7 +170,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_IMAP_AT` (tools/patch_warp.py) - static long lk_imap_at = -1; /* LANDSTALKER_IMAP_AT=frame: the inn's island map (HandleMap $0250B2: DisplayIslandMap mode 3 via $038610, then LoadRoom $000494 + InitVDPAndFadeIn $0003E0; it waits for a button press) = test of the place name label (GitHub #18, LK_LGWNAME v3) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_INLINEUNI` (tools/patch_gpu.py) - LK_NOINLINE v1 (2026-12-05, user rec_20261205_1853 'erst Betreten ruckelt und knackt, Mercator haengt nachts'): perf showed Mesa's sh_opt threads (LLVM) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_INN_HOUR` **(test aid)** (tools/patch_innmorning.py) - inn: morning (hh:mm -> 07:00)'. Test aid LANDSTALKER_INN_HOUR=h (other hour). [docs: INDEX]
-- `LANDSTALKER_INPUTKB` **(test aid)** (tools/patch_keys.py) - test aid LANDSTALKER_INPUTKB=1|0: start as keyboard / pad player [docs: HANDOFF, INDEX]
+- `LANDSTALKER_INPUTKB` **(test aid)** (tools/patch_keys.py) - test aid LANDSTALKER_INPUTKB=1|0: start as keyboard / pad player [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_INTERP` (tools/patch_interp.py) - The fallback is OPT-IN since 2026-10-27 (LANDSTALKER_INTERP=1 turns it on; the log of the Deck has been empty for weeks and the user finished the game) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_INTERP_LOG` (tools/patch_interp.py) - Logs "interp: running $XXXXXX ..." once per address (first 200); LANDSTALKER_INTERP_LOG=file appends every distinct address [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_INTRODE_LOG` (tools/patch_introde.py) - (no comment at the read)
@@ -180,7 +180,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_ITEMS` (tools/patch_lang.py) - Original / Japanese, ~/.landstalker_items, env LANDSTALKER_ITEMS):
 - `LANDSTALKER_JPROM` (tools/patch_lang.py) - Japanese ROM in the folder of the started ROM (LANDSTALKER_JPROM=<file> names one) */ [docs: TEXT_LAYER]
 - `LANDSTALKER_JUMPSND` (tools/patch_jumpsnd.py) - env LANDSTALKER_JUMPSND=0|1 / LANDSTALKER_LANDSND=0|1 win. [docs: HANDOFF]
-- `LANDSTALKER_KEYSIM` **(test aid)** (tools/patch_keys.py) - test aid: 'f0-f1:NAME,..' keyboard key NAME held (SDL scancode name) + a key-down event at f0 [docs: HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_KEYSIM` **(test aid)** (tools/patch_keys.py) - test aid: 'f0-f1:NAME,..' keyboard key NAME held (SDL scancode name) + a key-down event at f0 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_LAGSTAT` (tools/patch_lagstat.py) - LANDSTALKER_LAGSTAT=path: at every VBlank line bus_advance_inner reads that bit; at exit one line per room is appended to the file: [docs: DEBUGGING, HANDOFF, INDEX, TIMING_PLAN]
 - `LANDSTALKER_LAGSTAT_TRACE` (tools/patch_lagstat.py) - (no comment at the read) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LANDSND` (tools/patch_jumpsnd.py) - env LANDSTALKER_JUMPSND=0|1 / LANDSTALKER_LANDSND=0|1 win.
@@ -343,7 +343,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_ORDBG` **(test aid)** (tools/patch_ownroom.py) - test aid: every 10 frames in an own room: Nigel X / Y / Z and how many height map words differ from the own map [docs: INDEX]
 - `LANDSTALKER_OREND` **(test aid)** (tools/patch_ownroom.py) - test aid: frame of an 'End test' (as the Options row) [docs: INDEX]
 - `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF, MUSIC_MOD_IDEAS]
-- `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: INDEX]
+- `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]

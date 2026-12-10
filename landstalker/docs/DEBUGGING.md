@@ -2540,3 +2540,12 @@ All headless / hidden window on the Deck, nothing played by the user. Room 900 =
 - Range v10: room 5000 picture == room 900 (cmp), exit 5000 -> 726 works.
 - Hooks always in (v9): rec_20261208_2111 replayed 14 400 frames, 121 / 121 checkpoints equal to the recording.
 - Editor page (LK_MODWS v30): wsshot tab 5 pictures (palette, canvas, side bar, room list); first background picture is waited for (the shot path has no input loop).
+
+## Own rooms + room editor fixes, GitHub #35 (2026-12-09 evening .. 12-10, HANDOFF 0a645..0a648)
+- GitHub #35 (paul-met): state picker OK / back on the game's bindings + real caps (LK_STPICK v3), Escape no longer quits while it is open (KEYSIM test: picker kb Escape -> closed, game runs, nothing saved; kb C -> 'STATE 1 SAVED'), workshop footers with keyboard keys, KP key names, Action / Jump / Action 2 (langsweep_options en de ru ko). Test aids LANDSTALKER_KEYSIM, LANDSTALKER_INPUTKB.
+- Test room: START closes the workshop + Start menu (lk_or_autoback B pulses); from the file select only saves (lk_or_test -2); End Test (Options row while testing, editor button / E) -> back to the start spot (checked: warp back to 632 25,53).
+- rec_20261209_2017 replays EXACTLY with LANDSTALKER_ORTEST=476:room_900.json (all .chk lines equal). Start menu close: LoadRoomParams reloaded 2169 template height words -> Z 80 -> 0 at frame ~3160; with v13 Z stays 80. Stairs 2: frames 848..980 pushing against railing cell (31,50) -> railings unblocked; GOTO beside the stair now reaches y 49 (plateau edge at 48).
+- rec_20261210_0124 replays EXACTLY with ORTEST=457: Nigel at x 28 beside Stairs 2 drawn over the left posts -> left-edge depth; frames 960 / 1080 behind posts / steps.
+- Floor heights: roomterrain.py test pictures with +1 / +2 / -1 / +4 boxes (walls fine at every height); editor rebase test on a copy: level -1 on a height-5 cell -> ground 1 -> 2, stairs 5 / 9 -> 6 / 10, painted cell = 1.
+- Compose check (ownroom_compose_check.py C vs Python) SAME ROOM after every composer change.
+- Noted: LANDSTALKER_WARP into an own room ends the game headless ('entry point returned') - use LANDSTALKER_ORTEST; LANDSTALKER_WSCLICKS pushes all keys before the workshop loop runs (two keys arrive together, the last wins) and clicks before the first draw hit nothing.

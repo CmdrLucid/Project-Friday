@@ -324,3 +324,4 @@
 - L2519: Mod Workshop Music page overlap + buttons (2026-12-08 evening, HANDOFF 0a642, NEXT -384)
 - L2525: Room 421 stairs loop skipped by Sprint (2026-12-08 night, HANDOFF 0a643, NEXT -386)
 - L2532: Own rooms + room editor (2026-12-09, HANDOFF 0a644, NEXT -387)
+- L2544: Own rooms + room editor fixes, GitHub #35 (2026-12-09 evening .. 12-10, HANDOFF 0a645..0a648)
