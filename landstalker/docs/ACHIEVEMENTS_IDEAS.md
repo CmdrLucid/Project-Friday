@@ -17,6 +17,28 @@
 - Sound: **D** (own FM two-note stab in the Mega Drive chip's style, ~1 s) chosen by the user 2026-12-10 out of A bell / B arpeggio / C harp / D FM; made by ~/Project-Friday-Test/Mockups/achievements/toene/mk.py (own synthesis, numpy; local only, the game will synthesise it itself or load it from our folder).
 - Mock-ups 1 (A menu box, B dark glass strip with gold edge, C outlined HUD text + medal; own medallion icon): ~/Project-Friday-Test/Mockups/achievements/sheet.png (local, not in git).
 
+## EVENTS (measured 2026-12-10, Sonnet research + lead spot checks in the lordmir disassembly / ROM; Options: Achievements On / Off + sound On / Off, default On)
+Story flag n = bit (n & 7) of $FF1000 + (n >> 3) (scriptfuncs_flags.asm ConvertFlagNumberToBit); FLAGS.md byte.bit = $FF1000 + byte, bit. ($FF1001 is a temp byte cleared on every room load.)
+| achievement | condition | confidence |
+|---|---|---|
+| Brueckenbauer | $FF1002 bit 2 | landstalker-lib + room action test |
+| Ehrengast | $FF1012 bit 4 (flag $94) | verified (the game's progress table scriptflagcheck.asm) |
+| Ausbruch | $FF1020 bit 5 ZAK_FLEW_OFF_MERCATOR_DUNGEON (flag $105, 'escaped; castle invaded') | progress table; set point not seen - check with a recording |
+| Goldener Ritter | $FF1026 bit 4 | landstalker-lib only - check with a recording |
+| Lila Juwel | $FF1017 bit 6 | landstalker-lib + FRIDAY_HINTS |
+| Seeschrein | $FF102A bit 5 (flag $155) | verified |
+| Marley | $FF1028 bit 0 (flag $140) | verified |
+| Landstalker | entry of PlayEndCredits $09EBE0 (only caller CSA_0154_EndSequence; the debug caller needs debug mode); NO save after the ending (EndGame -> title) | verified |
+| Lebenskraft | 73 chest ids with content $3E + the 7 shop sold bits $FF102C bits 0..5, 7 (LifestockSoldFlags $009D18); Kazalt's shop (747) has no flag (unlimited) -> NOT MaxHealth | ROM tables + disassembly |
+| Schatzjaeger | all 206 used chest ids in $FF1080.. (207 used, max 221; id 120 = room $188 church in cave never sets its bit -> excluded) | verified (OpenChest $09EB9C) |
+| Reich | word $FF120E >= 5000 | verified (AddGold clamps 65535) |
+| Voll geruestet | inventory nibbles (id >> 1, even = low) >= 1 for items 1..C (4 swords, 4 boots, 4 armours); latch on first sight | verified |
+| Vier Herzen | $FF547E == $03FF at PlayEndCredits (only AddToMaxHealth $017848 adds) | verified |
+| Speedstalker | $FF0FE2 g_HourCount < 3 at PlayEndCredits (binary words, VBlank counted incl. menus; restored on load) | verified |
+| Ohne Netz | own mark: Quick Load used in this run | ours |
+| Unverwuestlich | own mark: GameOver $0004DC ran in this run (with EkeEke Friday revives = no game over; after a game over the player reloads a save) | verified |
+- PER-SAVE MARKS (run started with our build / easier difficulty used / Quick Load used / Game Over seen): $FF10A0..$FF10BF = tail of g_ChestOpenFlags, never touched by the chest code (bytes 0..27 used), saved with the slot, cleared by New Game. Game over -> file select -> the player loads an older save that lacks the mark: so the Game Over mark must ALSO live outside the save (profile file keyed by a run id stored in the marks bytes).
+
 ### The heart challenge: finish the game with the starting hearts
 - **Nigel starts with 4 hearts** (user's guess confirmed in the reference code: ClearGameData sets Player_CurrentHealth and Player_MaxHealth to `$03FF`; the HUD shows (value + $100) >> 8 = 4).
 - The maximum only grows through AddToMaxHealth (`+$0100` = one heart per Life Stock); the reference code calls it in two places: GetItem (shops, gifts from scripts) and
