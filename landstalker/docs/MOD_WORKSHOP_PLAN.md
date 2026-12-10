@@ -223,3 +223,4 @@ priests char:06 / 12 / 14 / 28 / 38 / 43 / 52 renamed 'テスト'): the dialogue
 - [x] **Own sound effects, 2026-12-04 (LK_MUSICMOD v12 / LK_MODWS v24, HANDOFF 0a617):** replaceable from the Sound effects page (Mods/sounds/sounds.json).
 
 - 2026-12-05 (HANDOFF 0a630): Sound effects page bug check: the drop-down preview of a file is matched to the original effect like in the game; own-effect listening is a real preview that ends by itself (LK_MUSICMOD v15 / LK_MODWS v27).
+- 2026-12-10 (user): Mods is the leftmost tab (lk_ws_order { 3, 0, 4, 1, 2, 5 }) and the workshop opens on Mods (was Music, 2026-12-02).
