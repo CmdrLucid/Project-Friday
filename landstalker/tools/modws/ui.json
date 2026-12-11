@@ -4215,6 +4215,36 @@
   "ko": "시작 방 설정됨: '방 테스트'는 항상 여기서 시작합니다.",
   "ja": "スタートのへやを せってい：「へやテスト」は いつも ここから。"
  },
+ "Delete exit": {
+  "de": "Ausgang löschen",
+  "fr": "Supprimer la sortie",
+  "es": "Borrar salida",
+  "it": "Elimina uscita",
+  "ru": "Удалить выход",
+  "uk": "Видалити вихід",
+  "ko": "출구 삭제",
+  "ja": "でぐちを けす"
+ },
+ "Exit chosen: pick its target below, or 'Delete exit' on the right.": {
+  "de": "Ausgang gewählt: unten das Ziel wählen oder rechts „Ausgang löschen“.",
+  "fr": "Sortie choisie : choisissez sa destination en bas, ou « Supprimer la sortie » à droite.",
+  "es": "Salida elegida: elige su destino abajo o «Borrar salida» a la derecha.",
+  "it": "Uscita scelta: scegli la destinazione in basso o «Elimina uscita» a destra.",
+  "ru": "Выход выбран: выберите цель внизу или «Удалить выход» справа.",
+  "uk": "Вихід вибрано: оберіть ціль унизу або «Видалити вихід» праворуч.",
+  "ko": "출구 선택됨: 아래에서 목적지를 고르거나 오른쪽 '출구 삭제'.",
+  "ja": "でぐちを えらんだ：したで いきさきを えらぶか、みぎの「でぐちを けす」。"
+ },
+ "Exit deleted.": {
+  "de": "Ausgang gelöscht.",
+  "fr": "Sortie supprimée.",
+  "es": "Salida borrada.",
+  "it": "Uscita eliminata.",
+  "ru": "Выход удалён.",
+  "uk": "Вихід видалено.",
+  "ko": "출구 삭제됨.",
+  "ja": "でぐちを けした。"
+ },
  "Stone": {
   "de": "Stein",
   "fr": "Pierre",

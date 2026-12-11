@@ -191,7 +191,8 @@ static void lk_or_link(lkj *spec, int room) {   /* v17 (user 2026-12-12: 'zwei E
         for (f = ex->v; f; f = f->next) { lkj *t8 = lkj_get(f, "to"), *t9 = lkj_get(f, "to_exit"); if (t8 && t8->t == 1 && (int)t8->n == b && t9 && t9->t == 1 && (int)t9->n == oi2) tk = 1; }   /* fixed by an exit of this room */
         if (tk) continue; if (j++ != -1 - k) continue; }
       d = lkr_dir(dd && dd->s ? dd->s : NULL); if (d > 3) break;
-      { const int st = (d == 0 || d == 3) ? -1 : 2;   /* bottom edges (SE / SW): its far cell outside, Nigel walks in; top edges (NE / NW): one cell INSIDE the door (stepping on a top door from outside sends him straight back) */
+      { static int ta2 = -99; if (ta2 == -99) { const char *ev = getenv("LANDSTALKER_ORARRIVE"); ta2 = ev && *ev ? atoi(ev) : 0; }   /* test aid: arrival cells outward from a top door (default 0 = ON the door; lk_or_walkin walks him in) */
+        const int st = (d == 0 || d == 3) ? ta2 : 2;   /* bottom edges (SE / SW): its far cell outside, Nigel walks in; top edges (NE / NW): one cell INSIDE the door (stepping on a top door from outside sends him straight back) */
         lkj_at(ta, 0)->n = lkj_i(at, 0, 0) + st * lkr_exd[d][0] + 12; lkj_at(ta, 1)->n = lkj_i(at, 1, 0) + st * lkr_exd[d][1] + 12; }
       printf("ownroom: room %d exit %d -> room %d arrives at its exit back (%d,%d)\n", room, idx, b, (int)lkj_at(ta, 0)->n, (int)lkj_at(ta, 1)->n); break; } }
     lkj_free(o); free(txt); }
@@ -288,12 +289,20 @@ static void lk_or_h_isp(void) {   /* InitialiseSprites: an own room has no figur
   bus_write8(0xFF1204, (uint8_t)(rm >> 8)); bus_write8(0xFF1205, (uint8_t)rm);
   func_table_rts();
 }
+static int lk_or_wdir; static long lk_or_wfrom = -1, lk_or_wto = -1;   /* v17 (user 2026-12-12: at a top-edge exit Nigel 'laeuft nicht wie im Original in den Raum rein'): a short walk inward after arriving */
+int lk_or_walkin(void) {   /* input.c: 1 = hold down + left (SW), 2 = down + right (SE), 0 = nothing */
+  const long f = platform_frame_number(); if (lk_or_wfrom < 0 || f < lk_or_wfrom) return 0; if (f > lk_or_wto) { lk_or_wfrom = -1; return 0; } return lk_or_wdir;
+}
 static void lk_or_h_setz(void) {   /* LoadRoom_SetPlayerZ: the map is built: put the own height map in (pre-hook, nothing runs after the original) */
   int rm = lk_or_cur(); const lk_or_t *r = lk_or_get(rm);
   lk_or_applied = -1; lk_or_reapply = 0;
   if (r) {
     lk_or_put(r);
     lk_or_applied = rm;
+    { const int px = bus_read8(0xFF5400), py = bus_read8(0xFF5401), k0 = 0; int k; (void)k0;   /* arrived ON a top-edge door (NE type 1 / NW type 4): walk one cell in, as the original's entrance */
+      for (k = 0; k < r->nex; k++) if (r->ex[k][0] == px && r->ex[k][1] == py) { const int t = r->hm[py * 74 + px] & 0x0F;
+        if (t == 1 || t == 4) { lk_or_wdir = t == 1 ? 1 : 2; { static int wd = -1, wl = 12; if (wd < 0) { const char *ev = getenv("LANDSTALKER_ORWALK"); wd = 40; if (ev) sscanf(ev, "%d,%d", &wd, &wl); }   /* 40: the fade-in is over, he walks two cells like at a bottom exit */   /* test aid: 'delay,frames' of the walk in */
+            lk_or_wfrom = platform_frame_number() + wd; lk_or_wto = lk_or_wfrom + wl; } printf("ownroom: frame %ld: arrived on a top door, walking in\n", platform_frame_number()); fflush(stdout); } break; } }
     printf("ownroom: frame %ld: own room %d loaded (template %d)\n", platform_frame_number(), rm, r->tpl); fflush(stdout);
   }
   lk_or_o_setz();
@@ -405,7 +414,8 @@ p = os.path.join(root, "src/input.c"); s = open(p).read()
 if "lk_or_autoback" not in s:
     a = "    lk_keys_step(keys, lk_pads, &buttons);   /* LK_KEYS v1 */\n"
     assert s.count(a) == 1, "input.c: run patch_keys.py first"
-    s = s.replace(a, a + "    { extern int lk_or_autoback(void); if (lk_or_autoback()) buttons |= GEN_BTN_B; }   /* LK_OWNROOM v11: the editor's 'Test room' leaves the Start menu */\n", 1)
+    s = s.replace(a, a + "    { extern int lk_or_autoback(void); if (lk_or_autoback()) buttons |= GEN_BTN_B; }   /* LK_OWNROOM v11: the editor's 'Test room' leaves the Start menu */\n"
+                  "    { extern int lk_or_walkin(void); const int w = lk_or_walkin(); if (w == 1) buttons |= GEN_BTN_DOWN | GEN_BTN_LEFT; else if (w == 2) buttons |= GEN_BTN_DOWN | GEN_BTN_RIGHT; }   /* LK_OWNROOM v17: the walk in from a top-edge exit */\n", 1)
     open(p, "w").write(s); print("input.c patched: LK_OWNROOM v11")
 
 # ---- vdp_render.c: the own renderer draws own rooms ----
