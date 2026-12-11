@@ -254,3 +254,5 @@ One catalogue per tileset (Massan, forest, cave, Destel, ...): every 16 x 16 blo
 ## Open
 - How the gates name their target (signs, a sister who explains, both).
 - 10 trees: one gate each, or one gate for the two Greenmaze trees.
+- ROOM EDITOR OWN PAGE + EXITS (2026-12-12, HANDOFF 0a665): Options > Room Editor (own page, no tab bar, L1 / R1 categories; the Rooms tab left the workshop; importing rooms stays under Mods = part of a mod). Plan view (mock-up C kept isometric: flat cells, one colour per height step, legend, object pictures, ghost; R3 / P / chip). Round tool wheel (mock-up B: hold Tool). Exits: click = choose, retarget, 'Delete exit'; one generic 'Exit' card, an exit looks like the ground it joins; links both ways ('to_exit' fixed pair, else by order); start room (<rooms>/start_room.txt: Test room starts there). Grounds 250 / wall sets 32. LATER: a new game in a mod's start room (empty save, no intro).
+

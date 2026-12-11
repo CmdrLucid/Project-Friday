@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-815
-  - 519 entries, newest at the END; the last 12: 800 (2026-12-10 night) lk_lang_tr() returns the opt...; 801 (2026-12-11) Room picture analysis: a 'material...; 802 (2026-12-11) Pieces cut from original rooms pic...; 803 (2026-12-11) HM height is collision, not pictur...; 804 (2026-12-11) Picture-testing the workshop safel...; 805 (2026-12-11) A binary table header size must be...; 806 (2026-12-11 night) Test the editor in the windo...; 808 (2026-12-11 late night) Evaluate a per-pixel Py...; 810 To animate something sampled from an original p...; 811 (2026-12-12) A material can live in the FG laye...; 813 A rotating palette (lava glow) can be animated...; 814 (2026-12-12) When generalising a function by te...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-819
+  - 523 entries, newest at the END; the last 12: 804 (2026-12-11) Picture-testing the workshop safel...; 805 (2026-12-11) A binary table header size must be...; 806 (2026-12-11 night) Test the editor in the windo...; 808 (2026-12-11 late night) Evaluate a per-pixel Py...; 810 To animate something sampled from an original p...; 811 (2026-12-12) A material can live in the FG laye...; 813 A rotating palette (lava glow) can be animated...; 814 (2026-12-12) When generalising a function by te...; 815 (2026-12-12) The FG plane lies HALF A BLOCK bel...; 816 (2026-12-12) Own room exits at a TOP edge: read...; 817 (2026-12-12) Editor picture tests write into <m...; 818 (2026-12-12) The light rebuilds a room when the...
 
 <!-- /TOC -->
 
@@ -812,3 +812,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 
 - A rotating palette (lava glow) can be animated with the same frame machinery as animated tiles: re-render the source with the palette step and read every pixel at its remembered spot (roomkit_border frames(), Magma 2026-12-12).
 - (2026-12-12) When generalising a function by text replacement, check the replaced names do not hit the new parameter lines (grass = ... : grass referred to itself, all walls differed); a byte-identical check of existing test rooms (cmp) caught it.
+- (2026-12-12) The FG plane lies HALF A BLOCK below the BG grid (roomkit.render: FG at column 2 (x - y) + 146, BG + 148, same row x + y): combining one whole FG block over a BG block is wrong by 8 px; a pixel-exact check against the real room picture (0 wrong pixels) settles such questions in minutes.
+- (2026-12-12) Own room exits at a TOP edge: read the original's routine before guessing (room1.asm sub_A0C2 = ApplyWarpAtPlayerTile compares Nigel's TILE with WarpTbl; no match = the room reloads itself). Four guesses at cell types cost four builds; the disassembly answered in one read.
+- (2026-12-12) Editor picture tests write into <mods>/rooms: run them from a test folder with its own mods (LESSONS 2026-12-11 entry) EVERY time, also for 'just a screenshot' (wsshot / RESCRIPT runs re-save the opened room).
+- (2026-12-12) The light rebuilds a room when the height map hash changes and (first 96 frames) when the picture hash changes: anything that writes RAM height words at runtime (muting a door) or a camera that moves on entry makes the light jump; own rooms mask the type nibble and skip the picture retry.
