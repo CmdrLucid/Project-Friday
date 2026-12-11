@@ -226,6 +226,14 @@ Design (lead's proposal, to build after the editor basics):
 ## Tile catalogue (shared with the graphics packs; plan 2026-12-11, user OK)
 One catalogue per tileset (Massan, forest, cave, Destel, ...): every 16 x 16 block with a name, its palette, and where it is used. Used by (1) the editor's ground palette (more ground graphics than the Destel default floor, user 2026-12-11), (2) the graphics-pack template export, (3) the pack loader. Consequence: own rooms are drawn through the same block path as the original rooms, so a pack's replaced blocks appear in own rooms too (no pictures baked once at first start for ground blocks). Details: MOD_WORKSHOP_PLAN section 8b.
 
+## Ground palette + editor redesign (2026-12-11, user decisions; scratch ~/Project-Friday-Test/lktest/boden, NOT in the game yet)
+- Survey of all rooms (flat floor cells with flat 3 x 3 neighbourhood, BG block + the FG block that lies over it = FG (x + 1, y), periodic over 4 x 4 cells): 75 candidate patterns; STRIPE patterns (1 x 4 / 4 x 1) are area EDGES caught in narrow strips (V: room 488 sea shore = black void beyond; throne room 51 carpet + gold border), not paintable fills -> only patterns <= 2 x 2 without holes = 31 FILL GROUNDS, each painted into a test room (Destel terrace): seamless (zoom checked).
+- Wall join: pixels of a wall piece whose ray hits a TOP surface take the new ground (clean edge along the cell edge, no saw-tooth of whole 16 px blocks, no left-over grass specks). User: every ground gets ITS OWN fitting edge, also towards walls (later: per material lip pieces).
+- Groups (user OK): Gras & Wiese / Erde & Sand / Stein & Platten / Höhle & Mine / Wasser & Eis (12 water variants = ONE card with variants) / Lava / Holz / Teppich (the last two = 'grounds with a border', autotile like RPG Maker: centre, edges, corners chosen from the neighbours; source pieces cut where the material ends in the original, e.g. throne room 51 carpet).
+- Animated grounds (water, lava) MUST move in the editor and the game (user).
+- Editor look = mock-up A2 (user: 'um einiges besser'): modern UI (smooth font, dark calm panels, gold accent), big canvas, tool rail with icons left, bottom drawer: 'Zuletzt' (last used) + group cards; SELECT = 'Alle anzeigen' (every ground on one page, grouped, filter by area, selectable). Mock-ups: lktest/boden/mock.html (A / B / C) + mock2.html / mock2.png.
+- Room names: docs/ROOMS.md (landstalker-lib) names 596 of the rooms; the others (e.g. 424, 481, 492, 496, 547, 576, 665, 676) have no name there yet -> own names from observation.
+
 ## Open
 - How the gates name their target (signs, a sister who explains, both).
 - 10 trees: one gate each, or one gate for the two Greenmaze trees.
