@@ -1,5 +1,5 @@
 {
- "about": "Fill grounds for own rooms (room editor 'Grounds' drawer, look A2; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. 'key' is what room files store (never rename); 'label' / group names / areas are English workshop words (tools/modws/ui.json); 'card' = several grounds shown as ONE card with variants (they must follow each other); 'origin' = where it comes from (place + room, not translated). Order = palette order. Groups without grounds show 'comes later'. 'border' = a ground with a border (tools/roomkit_border.py: kind 'mat' = rug method, 'dual' = corner method, 'carpet' = the throne room carpet, 'channel' = the Destel channels; room, seed cell, optional floor cell, fg_ids, center): no pattern, the composer looks its pixels up by the 3 x 3 neighbourhood.",
+ "about": "Fill grounds for own rooms (room editor 'Grounds' drawer, look A2; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. 'key' is what room files store (never rename); 'label' / group names / areas are English workshop words (tools/modws/ui.json); 'card' = several grounds shown as ONE card with variants (they must follow each other); 'origin' = where it comes from (place + room, not translated). Order = palette order. Groups without grounds show 'comes later'. 'blocked': true = Nigel cannot walk there (water; the height map word gets the blocked bit like a railing). 'border' = a ground with a border (tools/roomkit_border.py: kind 'mat' = rug method, 'dual' = corner method, 'carpet' = the throne room carpet, 'channel' = the Destel channels; room, seed cell, optional floor cell, fg_ids, center): no pattern, the composer looks its pixels up by the 3 x 3 neighbourhood.",
  "groups": [
   {
    "key": "grass",
@@ -411,7 +411,8 @@
      27,
      34
     ]
-   }
+   },
+   "blocked": true
   },
   {
    "key": "water_1",
@@ -428,7 +429,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "water_2",
@@ -445,7 +447,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "water_3",
@@ -462,7 +465,8 @@
       283
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "water_4",
@@ -479,7 +483,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "water_5",
@@ -496,7 +501,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "water_6",
@@ -513,7 +519,8 @@
       32
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "water_7",
@@ -530,7 +537,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "water_8",
@@ -547,7 +555,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "water_deep",
@@ -570,7 +579,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "water_night",
@@ -587,7 +597,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "blocked": true
   },
   {
    "key": "cobbles",
