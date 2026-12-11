@@ -4165,6 +4165,56 @@
   "ko": "방 편집기를 나가려면 뒤로를 길게 누르세요 (또는 '닫기' / L1 / R1).",
   "ja": "へやエディタをでるには もどるを ながおし（または「とじる」/ L1 / R1）。"
  },
+ "Start room": {
+  "de": "Startraum",
+  "fr": "Salle de départ",
+  "es": "Sala inicial",
+  "it": "Stanza iniziale",
+  "ru": "Стартовая комната",
+  "uk": "Стартова кімната",
+  "ko": "시작 방",
+  "ja": "スタートのへや"
+ },
+ "Make start room": {
+  "de": "Als Startraum",
+  "fr": "Définir comme départ",
+  "es": "Hacer sala inicial",
+  "it": "Rendi iniziale",
+  "ru": "Сделать стартовой",
+  "uk": "Зробити стартовою",
+  "ko": "시작 방으로",
+  "ja": "スタートにする"
+ },
+ "Start": {
+  "de": "Start",
+  "fr": "Départ",
+  "es": "Inicio",
+  "it": "Inizio",
+  "ru": "Старт",
+  "uk": "Старт",
+  "ko": "시작",
+  "ja": "スタート"
+ },
+ "No start room: 'Test room' starts in the room you edit.": {
+  "de": "Kein Startraum: „Raum testen“ beginnt im bearbeiteten Raum.",
+  "fr": "Pas de salle de départ : « Tester la salle » commence dans la salle éditée.",
+  "es": "Sin sala inicial: «Probar sala» empieza en la sala que editas.",
+  "it": "Nessuna stanza iniziale: «Prova stanza» parte dalla stanza che modifichi.",
+  "ru": "Нет стартовой комнаты: «Тест комнаты» начинается в редактируемой комнате.",
+  "uk": "Немає стартової кімнати: «Тест кімнати» починається у редагованій кімнаті.",
+  "ko": "시작 방 없음: '방 테스트'는 편집 중인 방에서 시작합니다.",
+  "ja": "スタートのへや なし：「へやテスト」は へんしゅうちゅうの へやから。"
+ },
+ "Start room set: 'Test room' always starts here.": {
+  "de": "Startraum gesetzt: „Raum testen“ beginnt immer hier.",
+  "fr": "Salle de départ définie : « Tester la salle » commence toujours ici.",
+  "es": "Sala inicial fijada: «Probar sala» siempre empieza aquí.",
+  "it": "Stanza iniziale impostata: «Prova stanza» parte sempre da qui.",
+  "ru": "Стартовая комната задана: «Тест комнаты» всегда начинается здесь.",
+  "uk": "Стартову кімнату задано: «Тест кімнати» завжди починається тут.",
+  "ko": "시작 방 설정됨: '방 테스트'는 항상 여기서 시작합니다.",
+  "ja": "スタートのへやを せってい：「へやテスト」は いつも ここから。"
+ },
  "Stone": {
   "de": "Stein",
   "fr": "Pierre",
