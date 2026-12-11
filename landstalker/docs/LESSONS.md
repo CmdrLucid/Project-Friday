@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-814
-  - 518 entries, newest at the END; the last 12: 799 (2026-12-10 late) A patch's VER marker text ('L...; 800 (2026-12-10 night) lk_lang_tr() returns the opt...; 801 (2026-12-11) Room picture analysis: a 'material...; 802 (2026-12-11) Pieces cut from original rooms pic...; 803 (2026-12-11) HM height is collision, not pictur...; 804 (2026-12-11) Picture-testing the workshop safel...; 805 (2026-12-11) A binary table header size must be...; 806 (2026-12-11 night) Test the editor in the windo...; 808 (2026-12-11 late night) Evaluate a per-pixel Py...; 810 To animate something sampled from an original p...; 811 (2026-12-12) A material can live in the FG laye...; 813 A rotating palette (lava glow) can be animated...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-815
+  - 519 entries, newest at the END; the last 12: 800 (2026-12-10 night) lk_lang_tr() returns the opt...; 801 (2026-12-11) Room picture analysis: a 'material...; 802 (2026-12-11) Pieces cut from original rooms pic...; 803 (2026-12-11) HM height is collision, not pictur...; 804 (2026-12-11) Picture-testing the workshop safel...; 805 (2026-12-11) A binary table header size must be...; 806 (2026-12-11 night) Test the editor in the windo...; 808 (2026-12-11 late night) Evaluate a per-pixel Py...; 810 To animate something sampled from an original p...; 811 (2026-12-12) A material can live in the FG laye...; 813 A rotating palette (lava glow) can be animated...; 814 (2026-12-12) When generalising a function by te...
 
 <!-- /TOC -->
 
@@ -811,3 +811,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-12) A material can live in the FG layer (lake shrine 316 rug, Destel 726 bed tufts): render the source with FG (fg_ids 'all') when the seed samples floor colours, otherwise the flood takes the floor.
 
 - A rotating palette (lava glow) can be animated with the same frame machinery as animated tiles: re-render the source with the palette step and read every pixel at its remembered spot (roomkit_border frames(), Magma 2026-12-12).
+- (2026-12-12) When generalising a function by text replacement, check the replaced names do not hit the new parameter lines (grass = ... : grass referred to itself, all walls differed); a byte-identical check of existing test rooms (cmp) caught it.
