@@ -4264,5 +4264,25 @@
   "uk": "Трава Тибор",
   "ko": "티보르 풀",
   "ja": "ティボルのくさ"
+ },
+ "Olive rug": {
+  "de": "Olivteppich",
+  "fr": "Tapis olive",
+  "es": "Alfombra oliva",
+  "it": "Tappeto oliva",
+  "ru": "Оливк. ковёр",
+  "uk": "Олив. килим",
+  "ko": "올리브 양탄자",
+  "ja": "オリーブのじゅうたん"
+ },
+ "Flower bed": {
+  "de": "Blumenbeet",
+  "fr": "Parterre",
+  "es": "Macizo flores",
+  "it": "Aiuola",
+  "ru": "Клумба",
+  "uk": "Клумба",
+  "ko": "꽃밭",
+  "ja": "かだん"
  }
 }

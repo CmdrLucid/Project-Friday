@@ -37,7 +37,7 @@ def qpix():
 QPIX = qpix()
 
 class Mat:
-    def __init__(self, rom, room, seed, fg_ids=(), extra_pal=(), floor=None, compose_outer=False, center=False, Hover=None, extra_holes=(), fill_holes=True):
+    def __init__(self, rom, room, seed, fg_ids=(), extra_pal=(), floor=None, compose_outer=False, center=False, Hover=None, extra_holes=(), fill_holes=True, mat_cols=None, min_hits=5, box=None):
         self.compose_outer = compose_outer
         self.room = room; a = romroom.arrays(romroom.decode(rom, room))
         cells = {'BG': {p: [(room, v, 0)] for p, v in a['BG'].items() if v & 0x3FF},
@@ -47,13 +47,16 @@ class Mat:
         self.inner = set()
         for i in range(9):
             for j in range(9): self.inner.add(self.px(seed, 0.3 + 0.05 * i, 0.3 + 0.05 * j))
-        hs = self.H(seed); C = {seed}; todo = [seed]
+        hs = self.H(seed); C = {seed}; todo = [] if box else [seed]
+        if box: C = {(x, y) for x in range(box[0], box[2] + 1) for y in range(box[1], box[3] + 1) if self.H((x, y)) == hs}   # the material = this rectangle (V: 726 flower bed = 3 x 3 blossoms + the tuft ring = 5 x 5 cells)
         while todo:
             c = todo.pop()
             for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 n = (c[0] + d[0], c[1] + d[1])
                 if n in C or self.H(n) != hs: continue
-                if (self.px(n, 0.5, 0.5) in self.inner) if center else any(self.px(n, fx, fy) in self.inner for fx, fy in Q4): C.add(n); todo.append(n)
+                if mat_cols is not None: ok = sum(self.px(n, (i + 0.5) / 8, (j + 0.5) / 8) in mat_cols for i in range(8) for j in range(8)) >= min_hits   # (of 64 samples)   # the material by its own colours (V: 726 flower beds: blossoms dither over grass)
+                else: ok = (self.px(n, 0.5, 0.5) in self.inner) if center else any(self.px(n, fx, fy) in self.inner for fx, fy in Q4)
+                if ok: C.add(n); todo.append(n)
         if floor is not None and not center:   # border in its OWN cells (V: room 685): neighbours of the same height without floor colour at 2+ quadrant centres
             fl = set(self.px(floor, 0.1 + 0.1 * i, 0.1 + 0.1 * j) for i in range(9) for j in range(9))
             for c in list(C):
@@ -287,7 +290,8 @@ class Channel(Dual):
 
 def make(rom, bd):
     """a material from its grounds.json 'border' recipe"""
-    kw = {k: (tuple(v) if k in ('floor',) else v) for k, v in bd.items() if k in ('floor', 'center', 'fg_ids', 'compose_outer')}
+    kw = {k: (tuple(v) if k in ('floor',) else v) for k, v in bd.items() if k in ('floor', 'center', 'fg_ids', 'compose_outer', 'min_hits', 'box')}
+    if 'mat_cols' in bd: kw['mat_cols'] = {tuple(q) for q in bd['mat_cols']}
     if 'fg_ids' in kw and kw['fg_ids'] != 'all': kw['fg_ids'] = tuple(kw['fg_ids'])
     if bd['kind'] == 'channel': return Channel(rom, bd['room'], tuple(bd['seed']))
     if bd['kind'] == 'carpet': return Carpet(rom, bd['room'], tuple(bd['seed']), bd['box'], tuple(bd['heights']), bd['pal'], tuple(bd.get('fg_ids', ())))

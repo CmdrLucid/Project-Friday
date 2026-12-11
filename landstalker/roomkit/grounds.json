@@ -122,6 +122,29 @@
    ]
   },
   {
+   "key": "flower_bed",
+   "label": "Flower bed",
+   "card": "",
+   "group": "grass",
+   "area": "Destel",
+   "origin": "Destel 726",
+   "border": {
+    "kind": "mat",
+    "room": 726,
+    "seed": [
+     21,
+     19
+    ],
+    "box": [
+     19,
+     17,
+     23,
+     21
+    ],
+    "fg_ids": "all"
+   }
+  },
+  {
    "key": "sand_arena",
    "label": "Sand",
    "card": "",
@@ -735,6 +758,23 @@
      16,
      14
     ]
+   }
+  },
+  {
+   "key": "rug_olive",
+   "label": "Olive rug",
+   "card": "",
+   "group": "carpet",
+   "area": "Other",
+   "origin": "Lake shrine 316",
+   "border": {
+    "kind": "mat",
+    "room": 316,
+    "seed": [
+     14,
+     27
+    ],
+    "fg_ids": "all"
    }
   },
   {
