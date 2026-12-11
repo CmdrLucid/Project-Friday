@@ -123,23 +123,6 @@
    ]
   },
   {
-   "key": "bushes",
-   "label": "Leaves",
-   "card": "",
-   "group": "grass",
-   "area": "Castles",
-   "origin": "Mercator tower 35",
-   "room": 35,
-   "pattern": [
-    [
-     [
-      14,
-      0
-     ]
-    ]
-   ]
-  },
-  {
    "key": "flower_bed",
    "label": "Flower bed",
    "card": "",

@@ -91,7 +91,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v17"   # v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c); v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
+VER = "LK_OWNROOM v17"   # v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -241,7 +241,19 @@ static void lk_or_h_warps(void) {   /* LoadAllWarps: the warp list of an own roo
   bus_write8(0xFF1218u + 6u * (uint32_t)r->nex, 0xFF); bus_write8(0xFF1219u + 6u * (uint32_t)r->nex, 0xFF);
   func_table_rts();
 }
-static gen_func_t lk_or_o_loop; static int lk_or_wroom = -1, lk_or_wx, lk_or_wy; static long lk_or_loopf = -1000;   /* v12: frame of the last game loop step (= a game is running) */
+static gen_func_t lk_or_o_loop; static int lk_or_wroom = -1, lk_or_wx, lk_or_wy; static long lk_or_loopf = -1000;
+static int lk_or_veiling, lk_or_reopen; static long lk_or_veil_t0, lk_or_veil_end = -1;   /* v17 (user 2026-12-12: 'zuerst wieder das Menue, dann die Spielwelt, dann springe ich in den Testraum ... bei Test beenden
+   nicht wieder zurueck im Editor'): from 'Test room' / 'End test' until the warped room is in, the picture stays black (platform_sdl.c lk_ws_draw); after 'End test' the workshop opens again on Rooms */
+int lk_or_veil(void) {   /* 1 = cover the picture with black (called every presented frame) */
+  if (!lk_or_veiling) return 0;
+  if (lk_or_wroom < 0 && lk_or_veil_end >= 0 && platform_frame_number() >= lk_or_veil_end) {
+    lk_or_veiling = 0; lk_or_veil_end = -1; printf("ownroom: frame %ld: veil off%s\n", platform_frame_number(), lk_or_reopen ? ", the editor opens again" : ""); fflush(stdout);
+    if (lk_or_reopen) { extern void lk_ws_request_rooms(void); lk_or_reopen = 0; lk_ws_request_rooms(); }   /* back in the editor where it was (same room, cursor, view) */
+    return 0; }
+  if (platform_frame_number() - lk_or_veil_t0 > 900) { lk_or_veiling = 0; lk_or_reopen = 0; return 0; }   /* safety: never more than 15 s black */
+  return 1;
+}
+static void lk_or_veil_on(int reopen) { lk_or_veiling = 1; lk_or_reopen = reopen; lk_or_veil_t0 = platform_frame_number(); lk_or_veil_end = -1; printf("ownroom: frame %ld: veil on\n", platform_frame_number()); fflush(stdout); }   /* v12: frame of the last game loop step (= a game is running) */
 static void lk_or_h_loop(void) {   /* game loop step $001788: the editor's 'Test room' warp (as the LANDSTALKER_WARP test aid: room words, position, WarpToRoom $00620E) */
   lk_or_loopf = platform_frame_number();
   { static long steps; lk_or_t *r = (lk_or_t *)lk_or_get(lk_or_cur()); steps++;   /* moving grounds (water): one step per game loop pass, as the original's animated tiles (sub_9DBC from GameLoop) */
@@ -257,7 +269,7 @@ static void lk_or_h_loop(void) {   /* game loop step $001788: the editor's 'Test
     bus_write16(0xFF1204u, (uint16_t)rm); bus_write16(0xFF1206u, (uint16_t)rm);
     bus_write8(0xFF5400u, (uint8_t)lk_or_wx); bus_write8(0xFF5401u, (uint8_t)lk_or_wy); bus_write8(0xFF5402u, 8); bus_write8(0xFF5403u, 8);
     printf("ownroom: frame %ld: test warp -> room %d cell %d,%d\n", platform_frame_number(), rm, lk_or_wx, lk_or_wy); fflush(stdout);
-    func_table_jsr(0x00620Eu, 0x0016ECu); g_m68k = sv; }
+    func_table_jsr(0x00620Eu, 0x0016ECu); g_m68k = sv; lk_or_veil_end = platform_frame_number() + 30; }   /* v17: the veil lifts 30 frames after the warp (the room has faded in) */
   lk_or_o_loop();
 }
 static int lk_in_menu(void);   /* patch_options.py: the Start menu runs (its loop $007624 is on the call stack) */
@@ -265,7 +277,7 @@ static int lk_or_orig = -1, lk_or_ox, lk_or_oy;   /* v14: the original room + ce
 int lk_or_testing(void) { return lk_or_orig >= 0 && lk_or_get(lk_or_cur()) != NULL; }   /* Nigel is in an own room that a 'Test room' brought him to */
 int lk_or_end_test(void) {   /* v14 (user 2026-12-09: a way out of the test room; Options 'End Test' + the room editor's 'End test'): back to the start spot, the Start menu closes by itself */
   if (!lk_or_testing()) return 0;
-  lk_or_wroom = lk_or_orig; lk_or_wx = lk_or_ox; lk_or_wy = lk_or_oy; lk_or_orig = -1;
+  lk_or_wroom = lk_or_orig; lk_or_wx = lk_or_ox; lk_or_wy = lk_or_oy; lk_or_orig = -1; lk_or_veil_on(getenv("LANDSTALKER_ORNOREOPEN") == NULL);   /* v17; test aid LANDSTALKER_ORNOREOPEN=1: the workshop does not open again */
   printf("ownroom: frame %ld: end test -> room %d cell %d,%d\n", platform_frame_number(), lk_or_wroom, lk_or_wx, lk_or_wy); fflush(stdout); return 1;
 }
 int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose the saved room file, Nigel goes there when the game runs again; room number, -1 = error,
@@ -274,7 +286,7 @@ int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose t
   if (!lk_in_menu() && platform_frame_number() - lk_or_loopf > 30) return -2;
   if (lk_or_cur() < 816) { lk_or_orig = lk_or_cur(); lk_or_ox = bus_read8(0xFF5400); lk_or_oy = bus_read8(0xFF5401); }   /* v14: where the test started (a new test from inside an own room keeps it) */
   lk_or_json(json, 900); if (lk_or_lastroom < 0) return -1;
-  { const lk_or_t *r = lk_or_rooms[lk_or_lastroom]; lk_or_wroom = r->room; lk_or_wx = r->sx + 12; lk_or_wy = r->sy + 12; return r->room; }
+  { const lk_or_t *r = lk_or_rooms[lk_or_lastroom]; lk_or_wroom = r->room; lk_or_wx = r->sx + 12; lk_or_wy = r->sy + 12; lk_or_veil_on(0); return r->room; }   /* v17: black until Nigel stands in the room */
 }
 int lk_or_autoback(void) {
   { static long tf = -2; static char tp[600]; if (tf == -2) { const char *e = getenv("LANDSTALKER_ORTEST"); tf = -1; if (e && sscanf(e, "%ld:%599s", &tf, tp) != 2) tf = -1; }   /* test aid: 'frame:room.json' = the editor's START (Test room) at that frame */

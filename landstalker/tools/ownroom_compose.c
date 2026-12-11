@@ -246,7 +246,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
   /* grounds (room editor 'Grounds'): [x0, y0, x1, y1, "key"] -> per cell fill ground (-1 = the set's default grass); later entries win */
   memset(gmap, -1, sizeof gmap); lkr_qpix_init();
   for (e = (a = lkj_get(spec, "grounds")) ? a->v : NULL; e; e = e->next) { lkj *nm = lkj_at(e, 4); int gi = lkr_ground(c, nm && nm->s ? nm->s : NULL);
-    if (gi < 0) FAIL("unknown ground '%s'", nm && nm->s ? nm->s : "?");
+    if (gi < 0) { fprintf(stderr, "compose: unknown ground '%s' (taken out of the catalogue?), the set's default ground there\n", nm && nm->s ? nm->s : "?"); continue; }   /* 2026-12-12: 'Leaves' (bushes) was taken out; old rooms still compose */
     for (y = lkj_i(e, 1, 0); y <= lkj_i(e, 3, -1); y++) for (x = lkj_i(e, 0, 0); x <= lkj_i(e, 2, -1); x++) if (x + 12 >= 0 && y + 12 >= 0 && x + 12 < LKR_N && y + 12 < LKR_N) gmap[x + 12][y + 12] = (int16_t)gi; }
   for (e = (a = lkj_get(spec, "stairs")) ? a->v : NULL; e; e = e->next) { lkj *nm = lkj_at(e, 3); const lkc_stair *s = lkr_stair(c, nm && nm->s ? nm->s : "");
     int tx = lkj_i(e, 0, 0), ty = lkj_i(e, 1, 0), top = lkj_i(e, 2, 0), dh, dX, dY; if (!s) FAIL("unknown stair '%s'", nm && nm->s ? nm->s : "?");

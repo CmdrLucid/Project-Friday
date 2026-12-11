@@ -643,10 +643,17 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
       if (kdown == SDL_SCANCODE_H) { re_hsel = RE_HOLE; return 1; } }
     if (kdown == SDL_SCANCODE_Z && (SDL_GetModState() & KMOD_CTRL)) { re_undo_go(-1); return 1; }
     if (kdown == SDL_SCANCODE_Y && (SDL_GetModState() & KMOD_CTRL)) { re_undo_go(1); return 1; }
-    { static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);   /* the cursor moves like Nigel: up = -x -y, right = +x -y, down = +x +y, left = -x +y (diagonals = one axis) */
+    { static Uint32 trep; static int held; const Uint8 *ks = SDL_GetKeyboardState(NULL);   /* the cursor: like Options > D-Pad Alternate (user 2026-12-12, editor only): up = one cell up-right (-y),
+                                                                                         right = down-right (+x), down = down-left (+y), left = up-left (-x); a diagonal press = the game's meaning (up + right = up ...);
+                                                                                         LANDSTALKER_RECURSOR=0: the old way (up = straight up on screen = -x -y) */
         int U = (cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1) || ks[SDL_SCANCODE_UP], D = (cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1) || ks[SDL_SCANCODE_DOWN];
         int L = (cur >> SDL_CONTROLLER_BUTTON_DPAD_LEFT & 1) || ks[SDL_SCANCODE_LEFT], R = (cur >> SDL_CONTROLLER_BUTTON_DPAD_RIGHT & 1) || ks[SDL_SCANCODE_RIGHT];
-        int dx = -U + D - L + R, dy = -U + D + L - R; if (dx > 1) dx = 1; if (dx < -1) dx = -1; if (dy > 1) dy = 1; if (dy < -1) dy = -1;
+        static int alt = -1; if (alt < 0) { const char *e = getenv("LANDSTALKER_RECURSOR"); alt = !(e && *e == '0'); }   /* LANDSTALKER_RECURSOR=0: the editor cursor moves the old way (up = straight up on screen) */
+        int dx, dy;
+        if (alt) { dx = 0; dy = 0;
+            if (U && R) dy = -1; else if (D && R) dx = 1; else if (D && L) dy = 1; else if (U && L) dx = -1;   /* diagonals: the game's own meaning (NE / SE / SW / NW) */
+            else if (U) dy = -1; else if (R) dx = 1; else if (D) dy = 1; else if (L) dx = -1; }
+        else { dx = -U + D - L + R; dy = -U + D + L - R; if (dx > 1) dx = 1; if (dx < -1) dx = -1; if (dy > 1) dy = 1; if (dy < -1) dy = -1; }
         if (!dx && !dy) held = 0;
         else if (!held || SDL_GetTicks() - trep > (Uint32)(held == 1 ? 260 : 70)) { held = held ? 2 : 1; trep = SDL_GetTicks();
             int nx = re_cx + dx, ny = re_cy + dy; if (nx >= 0 && ny >= 0 && nx < re_m.W && ny < re_m.H) { re_cx = nx; re_cy = ny; rd = 1; } } }

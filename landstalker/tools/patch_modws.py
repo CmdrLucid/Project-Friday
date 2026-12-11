@@ -56,7 +56,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v34"   # v34 (2026-12-12): the Rooms tab shows again (LANDSTALKER_ROOMEDIT=0 hides it), up to 250 grounds in the editor; v33 (2026-12-11): room editor look A2 (top bar, tool rail, Selection panel, drawer with Recent + group cards, variants, SELECT = Show all) + smooth Noto font on the Rooms tab (lang/ws_aa1..4.dat); v32 (2026-12-11): room editor palette 'Grounds' (fill grounds from roomkit/grounds.json, room file "grounds"); v31 (2026-12-10): ws_text no ellipsis when the text fits
+VER = "LK_MODWS v34"   # v34 (2026-12-12): the Rooms tab shows again (LANDSTALKER_ROOMEDIT=0 hides it), up to 250 grounds in the editor, D-pad like D-Pad Alternate in the editor, black veil + reopen on Rooms for own rooms Test / End test; v33 (2026-12-11): room editor look A2 (top bar, tool rail, Selection panel, drawer with Recent + group cards, variants, SELECT = Show all) + smooth Noto font on the Rooms tab (lang/ws_aa1..4.dat); v32 (2026-12-11): room editor palette 'Grounds' (fill grounds from roomkit/grounds.json, room file "grounds"); v31 (2026-12-10): ws_text no ellipsis when the text fits
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -116,16 +116,19 @@ static void lk_ws_ch(const lk_wsf_t *f, int x, int y, uint32_t cp, int sc, uint3
 }
 ''' + open(os.path.join(HERE, "modws", "modws.c"), encoding="utf-8").read() + open(os.path.join(HERE, "modws", "roomed.c"), encoding="utf-8").read() + r'''
 static void lk_ws_draw(int ow, int oh) {   /* called by lk_disp_present after the map while the page is open */
+    { extern int lk_or_veil(void); if (s_renderer && lk_or_veil()) { SDL_SetRenderDrawColor(s_renderer, 0, 0, 0, 255); SDL_RenderFillRect(s_renderer, NULL); } }   /* v34: own rooms' Test room / End test: black until the room is in (func_table.c LK_OWNROOM v17) */
     if (!lk_ws_open || !s_renderer) return;
     if (lk_ws_dirty || lk_ws_bw != ow || lk_ws_bh != oh) { lk_ws_render(ow, oh); lk_ws_dirty = 0;
         if (!lk_ws_tex || lk_ws_tw != ow || lk_ws_th != oh) { if (lk_ws_tex) SDL_DestroyTexture(lk_ws_tex); lk_ws_tex = SDL_CreateTexture(s_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, ow, oh); lk_ws_tw = ow; lk_ws_th = oh; if (lk_ws_tex) SDL_SetTextureBlendMode(lk_ws_tex, SDL_BLENDMODE_BLEND); }
         if (lk_ws_tex && lk_ws_buf) SDL_UpdateTexture(lk_ws_tex, NULL, lk_ws_buf, ow * 4); }
     if (lk_ws_tex) SDL_RenderCopy(s_renderer, lk_ws_tex, NULL, NULL);
 }
+static int lk_ws_want_rooms;
+void lk_ws_request_rooms(void) { lk_ws_req = 1; lk_ws_want_rooms = 1; }   /* v34: after an own room's End test the workshop opens again on Rooms (func_table.c lk_or_veil) */
 static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window was closed (quit) */
     extern uint32_t lk_map_pad(void); SDL_Event ev; int closing = 0; Uint32 t0 = SDL_GetTicks(), tclose = 0; uint32_t prev;
     if (!lk_rm_lastfb) return 1;
-    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_set_tab(3); { const char *e = getenv("LANDSTALKER_WSTAB"); if (e && *e) { lk_ws_set_tab(atoi(e)); if (lk_ws_tab == 5) lk_re_enter(); } }   /* test aid: open on this tab (0 music .. 5 rooms) */ lk_ws_nimp = -1; lk_ws_nsongs = -1;   /* opens on Mods, the leftmost tab (user 2026-12-10; was Music) */ { extern void lk_musmod_wsopen(int on); lk_musmod_wsopen(1); } printf("modws: open\n");   /* every opening starts on Music, the tab on the far left (user 2026-12-02) */   /* (songs copied in meanwhile are found) */
+    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_set_tab(3); if (lk_ws_want_rooms && lk_ws_ntab() > 5) { lk_ws_set_tab(5); lk_re_enter(); } lk_ws_want_rooms = 0; { const char *e = getenv("LANDSTALKER_WSTAB"); if (e && *e) { lk_ws_set_tab(atoi(e)); if (lk_ws_tab == 5) lk_re_enter(); } }   /* test aid: open on this tab (0 music .. 5 rooms) */ lk_ws_nimp = -1; lk_ws_nsongs = -1;   /* opens on Mods, the leftmost tab (user 2026-12-10; was Music) */ { extern void lk_musmod_wsopen(int on); lk_musmod_wsopen(1); } printf("modws: open\n");   /* every opening starts on Music, the tab on the far left (user 2026-12-02) */   /* (songs copied in meanwhile are found) */
     if (s_audio_dev > 0 && !lk_mapmus_on()) { SDL_PauseAudioDevice(s_audio_dev, 1); SDL_ClearQueuedAudio(s_audio_dev); }   /* the music goes on (LK_MAPMUSIC), unless switched off */
     const int sysptr = SDL_ShowCursor(SDL_QUERY); SDL_ShowCursor(SDL_DISABLE);   /* our pixel pointer instead of the system one */
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
