@@ -113,8 +113,9 @@ def export(rom, spec, room, tpl):
     exits = roomvillage.RS.exit_cells(spec)
     for col in exits:                                            # an edge exit as the original builds it (V: Destel 726 front edge to 482):
         c = col['door']; assert c in hm and not hm[c] & 0x4000, 'exit %s is not a free floor cell' % (c,)
-        h8 = hm[c] & 0x0F00; hm[c] = h8 | FT[col['dir']]        # door cell (type 1..4: the walk-out runs that way once Nigel is near its far edge),
-        if 'corr' in col: hm[col['corr']] = 0x2000 | h8; hm[col['warp']] = 0x2006 | h8   # corridor (flag $2: blocked for NPCs only) + the door's height (2026-12-12: was 0x2100 | h8 = height OR 1), warp cell (type 6)
+        up = col['dir'] in ('NE', 'NW') and 'corr' in col   # top edges: the type on the cell outside the edge (as the original, C twin)
+        h8 = hm[c] & 0x0F00; hm[c] = h8 | (0 if up else FT[col['dir']])        # door cell (type 1..4: the walk-out runs that way once Nigel is near its far edge),
+        if 'corr' in col: hm[col['corr']] = 0x2000 | h8 | (FT[col['dir']] if up else 0); hm[col['warp']] = 0x2006 | h8   # corridor (flag $2: blocked for NPCs only) + the door's height (2026-12-12: was 0x2100 | h8 = height OR 1), warp cell (type 6)
     st = spec.get('start')
     if not st:                                                   # default: the cell nearest the room's front centre with 2 free cells all around
         free = lambda c: c in hm and not hm[c] & 0xF000
@@ -131,7 +132,7 @@ def export(rom, spec, room, tpl):
     out += struct.pack('>%dh' % (W * H), *zm)
     assert len(exits) <= 32, 'at most 32 exit cells per room (the game\'s warp list)'
     out += bytes((len(exits),))
-    for col in exits: w = col['door'] if col['dir'] in ('NE', 'NW') and 'corr' in col else col['warp']; out += struct.pack('>BBHBB', w[0] + 12, w[1] + 12, col['to'], col['to_at'][0], col['to_at'][1])   # NE / NW: the door cell (the walk-out fires on it; C twin)
+    for col in exits: w = col['corr'] if col['dir'] in ('NE', 'NW') and 'corr' in col else col['warp']; out += struct.pack('>BBHBB', w[0] + 12, w[1] + 12, col['to'], col['to_at'][0], col['to_at'][1])   # NE / NW: the door cell (the walk-out fires on it; C twin)
     names = sorted(json.load(open(os.path.join(DATA, 'plants.json')))['models'])   # the same model order as tools/patch_lights.py plant_table
     out += struct.pack('>H', len(plants))
     for m, x, y, z in plants: out += struct.pack('>Bhhh', names.index(m), int(round(4 * x)), int(round(4 * y)), int(z))

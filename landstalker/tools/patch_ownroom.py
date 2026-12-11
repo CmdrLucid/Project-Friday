@@ -304,7 +304,7 @@ static void lk_or_h_setz(void) {   /* LoadRoom_SetPlayerZ: the map is built: put
     lk_or_applied = rm;
     { const int px = bus_read8(0xFF5400), py = bus_read8(0xFF5401); int k;   /* arrived outside a top-edge door (NE type 1: 2 cells -y of it, NW type 4: 2 cells -x): walk in to the door, as at a bottom exit */
       lk_or_wn = 0;
-      for (k = 0; k < r->nex; k++) { const int dx = r->ex[k][0], dy = r->ex[k][1], t = r->hm[dy * 74 + dx] & 0x0F; if (!((t == 1 && px == dx && py == dy - 2) || (t == 4 && px == dx - 2 && py == dy))) continue;
+      for (k = 0; k < r->nex; k++) { const int dx = r->ex[k][0], dy = r->ex[k][1], t = r->hm[dy * 74 + dx] & 0x0F; if (!((t == 1 && px == dx && py == dy - 1) || (t == 4 && px == dx - 1 && py == dy))) continue;   /* (the list names the typed cell outside the edge; he arrives one further out) */
         { int j; for (j = 0; j < r->nex && lk_or_wn < 4; j++) { const int ex2 = r->ex[j][0], ey2 = r->ex[j][1]; if ((r->hm[ey2 * 74 + ex2] & 0x0F) != t || (t == 1 ? ey2 != dy || abs(ex2 - dx) > 1 : ex2 != dx || abs(ey2 - dy) > 1)) continue;   /* this exit's door cells (width 2) */
             const uint32_t a = 0xFFD192u + 2u * (uint32_t)(ey2 * 74 + ex2); lk_or_wc[lk_or_wn][0] = ex2; lk_or_wc[lk_or_wn][1] = ey2; lk_or_wsave[lk_or_wn] = (uint16_t)((bus_read8(a) << 8) | bus_read8(a + 1)); lk_or_wn++;
             bus_write8(a + 1, (uint8_t)(bus_read8(a + 1) & 0xF0)); } }   /* muted until the walk is over */
