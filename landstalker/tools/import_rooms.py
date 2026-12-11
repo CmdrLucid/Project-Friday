@@ -18,10 +18,15 @@ OBSERVED = {  # id: what we saw (user / replay), see FORMATS.md section 2
     185: "first room of the thieves' hideout, overlay, user 2026-10-11",
     430: "shadow flicker test room (X 29.0A Y 29.0B Z 0010), user 2026-10-13",
 }
+OWN = {}   # own names for rooms the library leaves unnamed (docs/rooms_own.tsv, high-confidence evidence from the ROM links; 2026-12-11)
+for l in open(os.path.join(DOCS, "rooms_own.tsv")):
+    if l[0].isdigit(): i, n, why = l.rstrip("\n").split("\t")[:3]; OWN[int(i)] = (n, why)
 rooms = {}
 for l in open(os.path.join(LIB, "constants", "map_codes.hpp")):
     m = re.match(r"constexpr uint16_t (MAP_\w+) = (\d+);", l)
     if m: rooms[int(m.group(2))] = m.group(1)[4:]
+for i, (n, why) in OWN.items():
+    if i not in rooms or rooms[i].isdigit(): rooms[i] = n; OBSERVED.setdefault(i, "own name (" + why[:80] + ")")
 names = {i: n for i, n in rooms.items() if not n.isdigit()}
 json.dump({"source": "Dinopony/landstalker-lib constants/map_codes.hpp (US/EU room ids, decimal)",
            "rooms": {str(i): n for i, n in sorted(rooms.items())}}, open(os.path.join(DOCS, "rooms.json"), "w"), indent=0)

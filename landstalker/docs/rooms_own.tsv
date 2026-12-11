@@ -1,0 +1,45 @@
+# Own room names (rooms the library leaves unnamed). Evidence from the ROM room links / variant table (tools/roomgraph.py), tileset / palette, entities.
+# Only HIGH confidence entries (linked to or a variant of a clearly named room of the same area); checked by the lead 2026-12-11. Columns: id, name, evidence.
+66	MERCATOR_CASTLE_KITCHEN_AISLE_HALLWAY_VARIANT	variant of MERCATOR_CASTLE_KITCHEN_AISLE_HALLWAY (variant table); ts15/p37
+69	MERCATOR_CASTLE_KITCHEN_VARIANT	variant of MERCATOR_CASTLE_KITCHEN (variant table); ts15/p37; ents chef,chest
+75	MERCATOR_CASTLE_BIG_LIBRARY_VARIANT	variant of MERCATOR_CASTLE_BIG_LIBRARY (variant table); ts1/p1; ents old_man
+87	MERCATOR_CASTLE_1F_HALLWAY_VARIANT	variant of MERCATOR_CASTLE_1F_HALLWAY (variant table); ts1/p1
+89	MERCATOR_CASTLE_RIGHT_AISLE_BEDROOM_VARIANT	variant of MERCATOR_CASTLE_RIGHT_AISLE_BEDROOM (variant table); ts1/p1
+95	MERCATOR_CASTLE_2F_HALLWAY_VARIANT	variant of MERCATOR_CASTLE_2F_HALLWAY (variant table); ts1/p1
+102	MERCATOR_CASTLE_KAYLA_BATHROOM_VARIANT	variant of MERCATOR_CASTLE_KAYLA_BATHROOM (variant table); ts1/p1
+105	MERCATOR_DUNGEON_105	links MERCATOR_DUNGEON_HALLWAY_BEFORE_PRINCESS_ROOM; ts15/p37; 1 hop(s) to MERCATOR_DUNGEON_HALLWAY_BEFORE_PRINCESS_ROOM same tileset; ents 
+425	ROUTE_MASSAN_GUMI_425	links ROUTE_MASSAN_GUMI_WATERFALL_SHRINE_ENTRANCE; ts12/p10; 1 hop(s) to ROUTE_MASSAN_GUMI_WATERFALL_SHRINE_ENTRANCE same tileset; ents mass
+429	ROUTE_GUMI_RYUMA_429	links ROUTE_GUMI_RYUMA_KADO_CLIMB; ts7/p10; 1 hop(s) to ROUTE_GUMI_RYUMA_KADO_CLIMB same tileset
+450	ROUTE_GUMI_RYUMA_450	links ROUTE_GUMI_RYUMA_TIBOR_CROSSROADS; same map as 448; ts14/p23; 1 hop(s) to ROUTE_GUMI_RYUMA_TIBOR_CROSSROADS same tileset; ents worm_gr
+494	MERCATOR_PIER_VARIANT_1	variant of MERCATOR_PIER (variant table); ts3/p10; ents sailor,crate,girl,woman_1,old_man
+592	MASSAN_EXTERIOR	links MASSAN_CHURCH,MASSAN_CAVE_804; ts7/p22; ents massan_bear_male,massan_bear_female,dog,chicken,sacred_tree,
+616	RYUMA_HOUSE_616	links RYUMA_EXTERIOR; same map as 617; ts2/p6; ents woman_2
+618	RYUMA_HOUSE_618	links RYUMA_EXTERIOR; same map as 619; ts2/p6; ents woman_2
+622	RYUMA_HOUSE_622	links RYUMA_EXTERIOR; ts2/p6; ents man_2,old_man,man_1,vase,chest,old_man_yellow
+672	MERCATOR_HOUSE_672	links MERCATOR_EXTERIOR_2; ts2/p6; ents man_2,small_gray_ball,small_wood_platform,chest,invisible_cu
+673	MERCATOR_HOUSE_673	links MERCATOR_EXTERIOR_2; same map as 674; ts2/p6; ents woman_2,old_lady,old_man
+674	MERCATOR_HOUSE_673_VARIANT	variant of ?673 (variant table); ts2/p6; ents old_lady,woman_2,old_man
+676	MERCATOR_HOUSE_676	links MERCATOR_EXTERIOR_2; ts2/p7; ents old_man,invisible_cube
+677	MERCATOR_HOUSE_677	ts2/p6; ents woman_1
+685	MERCATOR_HOUSE_685	links MERCATOR_EXTERIOR_1; same map as 686; ts2/p9; ents old_lady,woman_2,boy,old_man
+686	MERCATOR_HOUSE_685_VARIANT	variant of ?685 (variant table); ts2/p9; ents old_lady,boy
+689	MERCATOR_HOUSE_689	links MERCATOR_EXTERIOR_2; same map as 690; ts2/p6; ents old_man
+690	MERCATOR_HOUSE_689_VARIANT	variant of ?689 (variant table); ts2/p6
+713	VERLA_HOUSE_713	links VERLA_EXTERIOR; same map as MERCATOR_HOUSE_NEAR_CASTLE_ENTRANCE,MERCATOR_HOUSE_NEAR_CASTLE_ENTRANCE_VARIANT; ts2/p6
+714	VERLA_HOUSE_713_VARIANT	variant of ?713 (variant table); ts2/p6; ents man_2
+715	VERLA_HOUSE_715	same map as MERCATOR_HOUSE_NEAR_CASTLE_BEDROOM; ts2/p6
+716	VERLA_HOUSE_715_VARIANT	variant of ?715 (variant table); ts2/p6; ents man_1
+717	VERLA_HOUSE_717	same map as 718; ts2/p6
+718	VERLA_HOUSE_717_VARIANT	variant of ?717 (variant table); ts2/p6; ents woman_2,old_lady
+719	VERLA_HOUSE_719	links VERLA_EXTERIOR; same map as MERCATOR_SPECIAL_SHOP,MERCATOR_SPECIAL_SHOP_CONSUMABLE_VARIANT; ts2/p5; ents 192,210,237,old_man,230
+720	VERLA_HOUSE_719_VARIANT	variant of ?719 (variant table); ts2/p5; ents old_man,192,210,237,230,254
+722	VERLA_HOUSE_722	links VERLA_EXTERIOR; same map as 723; ts2/p6; ents knight_gold,invisible_cube
+723	VERLA_HOUSE_722_VARIANT	variant of ?722 (variant table); ts2/p6; ents man_1
+724	VERLA_HOUSE_724	links VERLA_EXTERIOR; same map as RYUMA_MIDDLE_HOUSE,RYUMA_MIDDLE_HOUSE_VARIANT; ts2/p6
+725	VERLA_HOUSE_724_VARIANT	variant of ?724 (variant table); ts2/p6; ents man_2
+727	DESTEL_HOUSE_727	links DESTEL_EXTERIOR; ts8/p27; ents dwarf_male
+728	DESTEL_HOUSE_728	links DESTEL_EXTERIOR; ts8/p27; ents dwarf_female
+731	DESTEL_HOUSE_731	links DESTEL_EXTERIOR; ts8/p27; ents dwarf_male,dwarf_female
+732	DESTEL_HOUSE_732	links DESTEL_EXTERIOR; ts8/p27
+733	DESTEL_HOUSE_733	links DESTEL_EXTERIOR; ts8/p27; ents dwarf_male,192,237,238,210,254
+735	DESTEL_HOUSE_735	links DESTEL_EXTERIOR; same map as ROUTE_AFTER_DESTEL_BOATMAN_HOUSE; ts8/p27; ents old_man
