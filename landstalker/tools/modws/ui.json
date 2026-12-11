@@ -4145,6 +4145,16 @@
   "ko": "보기",
   "ja": "みため"
  },
+ "Stick: choose": {
+  "de": "Stick wählen",
+  "fr": "Choisir au stick",
+  "es": "Elegir con el stick",
+  "it": "Scegli con lo stick",
+  "ru": "Выбор стиком",
+  "uk": "Вибір стіком",
+  "ko": "스틱으로 선택",
+  "ja": "スティックでえらぶ"
+ },
  "Stone": {
   "de": "Stein",
   "fr": "Pierre",

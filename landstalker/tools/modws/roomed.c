@@ -272,7 +272,62 @@ enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_
 extern int lk_or_testing(void), lk_or_end_test(void);   /* func_table.c (LK_OWNROOM v14): Nigel is in a test room / back to where the test started */
 #define WSH_RE 60
 static uint32_t re_icon_ink = 0xFF261254u;   /* the icons' outline: dark on the old purple, light on the A2 panels */
+/* ---- smooth drawing on device pixels (user 2026-12-12: the room editor's tools as in the mock-up, not pixel icons; anti-aliased like the Noto font) ---- */
+static void re_dpx(int X, int Y, uint32_t c, int a) {   /* one DEVICE pixel, alpha 0..255 */
+    if (X < 0 || Y < 0 || X >= lk_ws_bw || Y >= lk_ws_bh || a <= 0) return; if (a > 255) a = 255;
+    uint32_t *q = lk_ws_buf + (size_t)Y * lk_ws_bw + X, o = *q;
+    *q = 0xFF000000u | ((((o >> 16) & 255) * (255 - a) + ((c >> 16) & 255) * a) / 255) << 16 | ((((o >> 8) & 255) * (255 - a) + ((c >> 8) & 255) * a) / 255) << 8 | (((o & 255) * (255 - a) + (c & 255) * a) / 255);
+}
+static void re_aa_seg(double x0, double y0, double x1, double y1, double w, uint32_t c, int a) {   /* a round-capped line, logical coordinates, width w logical */
+    const double S = lk_ws_sc, X0 = x0 * S, Y0 = y0 * S, X1 = x1 * S, Y1 = y1 * S, hw = w * S / 2, dx = X1 - X0, dy = Y1 - Y0, L2 = dx * dx + dy * dy;
+    const int bx0 = (int)floor((X0 < X1 ? X0 : X1) - hw - 1), bx1 = (int)ceil((X0 > X1 ? X0 : X1) + hw + 1), by0 = (int)floor((Y0 < Y1 ? Y0 : Y1) - hw - 1), by1 = (int)ceil((Y0 > Y1 ? Y0 : Y1) + hw + 1);
+    for (int Y = by0; Y <= by1; Y++) for (int X = bx0; X <= bx1; X++) { const double px = X + .5 - X0, py = Y + .5 - Y0; double t = L2 > 0 ? (px * dx + py * dy) / L2 : 0; if (t < 0) t = 0; if (t > 1) t = 1;
+        const double ex = px - t * dx, ey = py - t * dy, d = sqrt(ex * ex + ey * ey), cov = hw + .5 - d; if (cov > 0) re_dpx(X, Y, c, (int)(a * (cov > 1 ? 1 : cov))); }
+}
+static void re_aa_disc(double cx, double cy, double r, uint32_t c, int a) {   /* a filled circle (logical) */
+    const double S = lk_ws_sc, CX = cx * S, CY = cy * S, R = r * S;
+    for (int Y = (int)floor(CY - R - 1); Y <= (int)ceil(CY + R + 1); Y++) for (int X = (int)floor(CX - R - 1); X <= (int)ceil(CX + R + 1); X++) { const double d = sqrt((X + .5 - CX) * (X + .5 - CX) + (Y + .5 - CY) * (Y + .5 - CY)), cov = R + .5 - d;
+        if (cov > 0) re_dpx(X, Y, c, (int)(a * (cov > 1 ? 1 : cov))); }
+}
+static void re_aa_ring(double cx, double cy, double r, double w, uint32_t c, int a) {   /* a circle line (logical) */
+    const double S = lk_ws_sc, CX = cx * S, CY = cy * S, R = r * S, hw = w * S / 2;
+    for (int Y = (int)floor(CY - R - hw - 1); Y <= (int)ceil(CY + R + hw + 1); Y++) for (int X = (int)floor(CX - R - hw - 1); X <= (int)ceil(CX + R + hw + 1); X++) { const double d = fabs(sqrt((X + .5 - CX) * (X + .5 - CX) + (Y + .5 - CY) * (Y + .5 - CY)) - R), cov = hw + .5 - d;
+        if (cov > 0) re_dpx(X, Y, c, (int)(a * (cov > 1 ? 1 : cov))); }
+}
+static void re_aa_rrect(double x, double y, double w, double h, double r, uint32_t c, int a) {   /* a filled rounded rectangle (logical) */
+    const double S = lk_ws_sc, X0 = x * S, Y0 = y * S, X1 = (x + w) * S, Y1 = (y + h) * S, R = r * S;
+    for (int Y = (int)floor(Y0); Y < (int)ceil(Y1); Y++) for (int X = (int)floor(X0); X < (int)ceil(X1); X++) { const double px = X + .5, py = Y + .5;
+        const double qx = px < X0 + R ? X0 + R - px : px > X1 - R ? px - (X1 - R) : 0, qy = py < Y0 + R ? Y0 + R - py : py > Y1 - R ? py - (Y1 - R) : 0;
+        const double cov = (qx > 0 && qy > 0) ? R + .5 - sqrt(qx * qx + qy * qy) : 1;   /* inside the straight parts: full, the corners: round */
+        if (cov > 0) re_dpx(X, Y, c, (int)(a * (cov > 1 ? 1 : cov))); }
+}
+/* outline icons on a 24 x 24 grid (the mock-up's SVG paths); a list of polylines: n points, closed flag */
+typedef struct { const char *n; int np[6], cl[6]; float pt[6][12][2]; } re_vicon_t;
+static const re_vicon_t re_vicons[] = {
+    { "Pen",       { 5, 2 }, { 1, 0 }, { { {4,20},{8,19},{19,8},{16,5},{5,16} }, { {14,7},{17,10} } } },
+    { "Rectangle", { 4 }, { 1 }, { { {4.5f,4.5f},{19.5f,4.5f},{19.5f,19.5f},{4.5f,19.5f} } } },
+    { "Fill",      { 4, 3 }, { 1, 0 }, { { {3,12},{10,5},{17,12},{10,19} }, { {20,13},{21.5f,17},{20,19} } } },
+    { "Eraser",    { 5, 2 }, { 1, 0 }, { { {5,14},{13,5},{19,11},{11,20},{8,20} }, { {8,20},{20,20} } } },
+    { "Picker",    { 5, 4 }, { 1, 0 }, { { {4,20},{5,16},{13,8},{16,11},{8,19} }, { {13,8},{16,4.5f},{19.5f,8},{16,11} } } },
+    { "Undo",      { 3, 6 }, { 0, 0 }, { { {8.5f,13.5f},{4,9},{8.5f,4.5f} }, { {4,9},{14,9},{18,10.5f},{20,14},{18,17.5f},{14,19} } } },
+    { "Redo",      { 3, 6 }, { 0, 0 }, { { {15.5f,13.5f},{20,9},{15.5f,4.5f} }, { {20,9},{10,9},{6,10.5f},{4,14},{6,17.5f},{10,19} } } },
+    { "Ground",    { 4 }, { 1 }, { { {2,12},{12,6},{22,12},{12,18} } } },
+    { "Objects",   { 3, 2 }, { 1, 0 }, { { {12,3},{19,16},{5,16} }, { {12,16},{12,21} } } },
+    { "Figures",   { 5, 2 }, { 1, 0 }, { { {12,4},{15,6.5f},{12,10},{9,6.5f},{12,4} }, { {6,21},{12,12} } } },
+    { "Grid",      { 2, 2, 2, 2 }, { 0, 0, 0, 0 }, { { {9,3},{9,21} }, { {15,3},{15,21} }, { {3,9},{21,9} }, { {3,15},{21,15} } } },
+    { "Plan",      { 4, 2, 2 }, { 1, 0, 0 }, { { {2,12},{12,6},{22,12},{12,18} }, { {7,9},{17,15} }, { {17,9},{7,15} } } },
+};
+static int re_vicon(double x, double y, double size, const char *name, uint32_t c, int a) {   /* 1 = drawn */
+    for (size_t k = 0; k < sizeof re_vicons / sizeof re_vicons[0]; k++) if (!strcmp(re_vicons[k].n, name)) { const double f = size / 24.0, w = 1.9 * f < 1.0 ? 1.0 : 1.9 * f;
+        for (int l = 0; l < 6 && re_vicons[k].np[l]; l++) { const int n = re_vicons[k].np[l];
+            for (int i = 0; i + 1 < n + (re_vicons[k].cl[l] ? 1 : 0); i++) { const float *p0 = re_vicons[k].pt[l][i], *p1 = re_vicons[k].pt[l][(i + 1) % n]; re_aa_seg(x + p0[0] * f, y + p0[1] * f, x + p1[0] * f, y + p1[1] * f, w, c, a); } }
+        if (!strcmp(name, "Figures")) re_aa_seg(x + 18 * f, y + 21 * f, x + 12 * f, y + 12 * f, w, c, a);
+        return 1; }
+    return 0;
+}
 static void re_icon(int x, int y, const char *name, int dim) {   /* 12 x 12 pixel icons (own drawings, mock-up 2) */
+    { const uint32_t vc = re_icon_ink == 0xFF1B1E2Au ? 0xFF1B1E2Au : (dim ? 0xFF9AA0B8u : 0xFFE8EAF2u);   /* (RE_INK / RE_DIM / RE_TXT, defined further down) */
+      if (re_vicon(x - 1, y - 1, 14, name, vc, 255)) return; }   /* smooth outline icon (2026-12-12); the pixel table below = fallback */
     static const struct { const char *n; const char *r[12]; } I[] = {
      { "Pen", { "..........##", ".........#gg", "........#ggo", ".......#ggo#", "......#ggo#.", ".....#ggo#..", "....#ggo#...", "...#ggo#....", "..#wwo#.....", "..#ww#......", "..##........", "............" } },
      { "Rectangle", { "............", ".##########.", ".#........#.", ".#........#.", ".#........#.", ".#........#.", ".#........#.", ".#........#.", ".#........#.", ".##########.", "............", "............" } },
@@ -415,14 +470,20 @@ static uint32_t re_gcol(int gi) {   /* average colour of a ground (or the set's 
 }
 static uint32_t re_shade(uint32_t c, int pct) { int r = (int)((c >> 16) & 255) * pct / 100, g = (int)((c >> 8) & 255) * pct / 100, b = (int)(c & 255) * pct / 100;
     return 0xFF000000u | (uint32_t)(r > 255 ? 255 : r) << 16 | (uint32_t)(g > 255 ? 255 : g) << 8 | (uint32_t)(b > 255 ? 255 : b); }
-static void re_wheel_draw(void) {   /* the tool wheel over the canvas */
-    { static int t = -2; if (t == -2) { const char *e = getenv("LANDSTALKER_REWHEEL"); t = e && *e ? atoi(e) : -1; if (t >= 0) { re_wheel = 1; re_wheel_hover = t % 5; } } }   /* test aid: the wheel open, this tool hovered (pictures) */
+static const char *const re_wheel_items[6] = { "Pen", "Rectangle", "Fill", "Eraser", "Picker", "Undo" };   /* clockwise from the top, as mock-up B (Undo = a step back on release) */
+static int re_wheel_ang(int i) { return -90 + 60 * i; }
+static void re_wheel_draw(void) {   /* the tool wheel over the canvas (mock-up B: a round dark disc, the centre says what it is, the tools as round buttons around it) */
+    { static int t = -2; if (t == -2) { const char *e = getenv("LANDSTALKER_REWHEEL"); t = e && *e ? atoi(e) : -1; if (t >= 0) { re_wheel = 1; re_wheel_hover = t % 6; } } }   /* test aid: the wheel open, this tool hovered (pictures) */
     if (!re_wheel) return;
-    const int mx = (re_cx0 + re_cx1) / 2, my = (re_cy0 + re_cy1) / 2, R = 52;
-    re_pill(mx - R - 34, my - R - 22, 2 * R + 68, 2 * R + 44, RE_PANEL); re_frame(mx - R - 34, my - R - 22, 2 * R + 68, 2 * R + 44, RE_LINE);
-    for (int i = 0; i < 5; i++) { const double an = (-90.0 + 72.0 * i) * 3.14159265 / 180.0; const int tx = mx + (int)(R * cos(an)), ty = my + (int)(R * sin(an)) - 6;
-        const int on = i == (re_wheel_hover >= 0 ? re_wheel_hover : re_tool); re_pill(tx - 13, ty - 12, 26, 24, on ? WS_GOLD : RE_LINE); re_icon_ink = on ? RE_INK : RE_TXT; re_icon(tx - 6, ty - 6, re_tools[i], 0); re_icon_ink = RE_DIM;
-        const char *nm = lk_ws_tr(re_tools[i]); ws_text(tx - ws_tw(nm) / 2, ty + 13, nm, on ? WS_GOLD : RE_TXT, 0); }
+    const double mx = (re_cx0 + re_cx1) / 2.0, my = (re_cy0 + re_cy1) / 2.0 + 6, R = 74, RI = 52;
+    const int cur = re_wheel_hover >= 0 ? re_wheel_hover : re_tool;
+    re_aa_disc(mx, my, R, 0xFF1A1E2Au, 225); re_aa_ring(mx, my, R, 1.2, 0xFF3A4058u, 255);
+    re_aa_disc(mx, my, 33, 0xFF2A3042u, 255);
+    { const char *a = lk_ws_tr("Tool"), *b = lk_ws_tr("Stick: choose"); ws_text((int)mx - ws_tw(a) / 2, (int)my - 11, a, RE_TXT, 0); ws_text((int)mx - ws_tw(b) / 2, (int)my + 2, b, RE_DIM, 0); }
+    for (int i = 0; i < 6; i++) { const double an = re_wheel_ang(i) * 3.14159265 / 180.0, tx = mx + RI * cos(an), ty = my + RI * sin(an); const int on = i == cur;
+        re_aa_rrect(tx - 12, ty - 12, 24, 24, 6, on ? WS_GOLD : 0xFF323850u, 255);
+        re_vicon(tx - 8, ty - 8, 16, re_wheel_items[i], on ? 0xFF1B1E2Au : RE_TXT, 255); }
+    { const char *nm = lk_ws_tr(re_wheel_items[cur]); ws_text((int)mx - ws_tw(nm) / 2, (int)(my - R - 14), nm, WS_GOLD, 0); }   /* the chosen tool's name above the wheel */
 }
 static void lk_re_page(void) {
     { static int t = -2; if (t == -2) { const char *e = getenv("LANDSTALKER_REPLAN"); t = e && *e ? atoi(e) : -1; if (t >= 0) { re_lay[4] = 1; if (t > 0) re_z = t - 1; re_view = 0; } } }   /* test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures */
@@ -561,10 +622,18 @@ static void lk_re_page(void) {
         { int px, py; char nb[8];   /* numbers (floor height) and symbols */
           for (int y = 0; y < re_m.H; y++) for (int x = 0; x < re_m.W; x++) { if (!re_m.h[x][y] || Z > 1) continue; re_cellpt(x, y, 0, &px, &py); px = (px - re_vx) / Z + re_cx0; py = (py + 8 - re_vy) / Z + re_cy0;
               if (px < re_cx0 + 4 || py < re_cy0 + 4 || px > re_cx1 - 8 || py > re_cy1 - 10) continue; snprintf(nb, sizeof nb, "%d", re_m.h[x][y] - re_m.g); ws_text(px - ws_tw(nb) / 2, py - 5, nb, 0xFF0C0E14u, 0); }
-          #define RE_SYM(X, Y) (re_cellpt((X), (Y), 0, &px, &py), px = (px - re_vx) / Z + re_cx0, py = (py + 8 - re_vy) / Z + re_cy0, px > re_cx0 + 3 && py > re_cy0 + 3 && px < re_cx1 - 3 && py < re_cy1 - 3)
-          if (re_lay[1]) for (int i = 0; i < re_m.np; i++) if (RE_SYM(re_m.p[i].x, re_m.p[i].y)) { ws_rect(px - 3, py - 3, 7, 7, 0xFF0C0E14u); ws_rect(px - 2, py - 2, 5, 5, 0xFF7CD070u); }   /* object: green square */
-          for (int i = 0; i < re_m.ns; i++) if (RE_SYM(re_m.s[i].x, re_m.s[i].y)) for (int k = 0; k < 5; k++) { ws_rect(px - k - 1, py - 3 + k, 2 * k + 3, 1, 0xFF0C0E14u); ws_rect(px - k, py - 3 + k, 2 * k + 1, 1, WS_GOLD); }   /* stairs: gold triangle */
-          for (int i = 0; i < re_m.ne; i++) if (RE_SYM(re_m.e[i].x, re_m.e[i].y)) { ws_rect(px - 4, py - 2, 9, 5, 0xFF0C0E14u); ws_rect(px - 3, py - 1, 7, 3, 0xFF40D0F0u); }   /* exit: cyan bar */
+          #define RE_SYM(X, Y) (re_cellpt((X), (Y), 0, &px, &py), px = (px - re_vx) / Z + re_cx0, py = (py + 8 - re_vy) / Z + re_cy0, px > re_cx0 - 12 && py > re_cy0 + 3 && px < re_cx1 + 12 && py < re_cy1 + 24)
+          if (re_lay[1] && re_cat) for (int i = 0; i < re_m.np; i++) if (RE_SYM(re_m.p[i].x, re_m.p[i].y)) {   /* object: a small picture of the object itself (user 2026-12-12: trees, bushes and pillars must look different) */
+              const lkc_elem *e = lkr_elem(re_cat, re_m.p[i].el); const int B = 22 / Z < 7 ? 7 : 22 / Z;   /* thumbnail box (logical px) */
+              if (!e || !e->pix || e->w <= 0 || e->h <= 0) { ws_rect(px - 3, py - 3, 7, 7, 0xFF0C0E14u); ws_rect(px - 2, py - 2, 5, 5, 0xFF7CD070u); continue; }
+              const double f = (double)(e->w > e->h ? e->w : e->h) / B; const int tw = (int)(e->w / f), th = (int)(e->h / f), x0 = px - tw / 2, y0 = py - th + 3;
+              for (int yy = -1; yy <= th; yy++) for (int xx = -1; xx <= tw; xx++) {   /* a dark outline, then the picture */
+                  int any = 0; for (int k = 0; k < 9 && !any; k++) { const int sx = (int)((xx + k % 3 - 1 + .5) * f), sy = (int)((yy + k / 3 - 1 + .5) * f); if (sx >= 0 && sy >= 0 && sx < e->w && sy < e->h && e->pix[sy * e->w + sx] != 0xFFFF) any = 1; }
+                  const int sx = (int)((xx + .5) * f), sy = (int)((yy + .5) * f); const int in = xx >= 0 && yy >= 0 && xx < tw && yy < th && sx < e->w && sy < e->h && e->pix[sy * e->w + sx] != 0xFFFF;
+                  if (x0 + xx < re_cx0 || y0 + yy < re_cy0 || x0 + xx >= re_cx1 || y0 + yy >= re_cy1) continue;   /* inside the canvas only */
+                  if (in) ws_rect(x0 + xx, y0 + yy, 1, 1, re_rgb(e->pix[sy * e->w + sx])); else if (any) ws_rect(x0 + xx, y0 + yy, 1, 1, 0xFF0C0E14u); } }
+          for (int i = 0; i < re_m.ns; i++) if (RE_SYM(re_m.s[i].x, re_m.s[i].y) && px > re_cx0 + 6 && px < re_cx1 - 6 && py < re_cy1 - 3) for (int k = 0; k < 5; k++) { ws_rect(px - k - 1, py - 3 + k, 2 * k + 3, 1, 0xFF0C0E14u); ws_rect(px - k, py - 3 + k, 2 * k + 1, 1, WS_GOLD); }   /* stairs: gold triangle */
+          for (int i = 0; i < re_m.ne; i++) if (RE_SYM(re_m.e[i].x, re_m.e[i].y) && px > re_cx0 + 5 && px < re_cx1 - 5 && py < re_cy1 - 3) { ws_rect(px - 4, py - 2, 9, 5, 0xFF0C0E14u); ws_rect(px - 3, py - 1, 7, 3, 0xFF40D0F0u); }   /* exit: cyan bar */
           #undef RE_SYM
         } }
     else if (re_R) { const int ox = re_R->U0 - 1184, oy = re_R->V0 - 192;
@@ -651,11 +720,11 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
             if (!re_wheel && SDL_GetTicks() - re_wheel_t >= 250) { re_wheel = 1; return 1; }
             if (re_wheel) { const int U = cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1, D = cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1, L = cur >> SDL_CONTROLLER_BUTTON_DPAD_LEFT & 1, R = cur >> SDL_CONTROLLER_BUTTON_DPAD_RIGHT & 1;
                 const int dx = R - L, dy = D - U; int h = re_wheel_hover;
-                if (dx || dy) { const double an = atan2((double)dy, (double)dx) * 180.0 / 3.14159265; double best = 1e9; for (int i = 0; i < 5; i++) { double d = fabs(fmod(an - (-90.0 + 72.0 * i) + 540.0, 360.0) - 180.0); if (d < best) { best = d; h = i; } } }
+                if (dx || dy) { const double an = atan2((double)dy, (double)dx) * 180.0 / 3.14159265; double best = 1e9; for (int i = 0; i < 6; i++) { double d = fabs(fmod(an - re_wheel_ang(i) + 540.0, 360.0) - 180.0); if (d < best) { best = d; h = i; } } }
                 if (h != re_wheel_hover) { re_wheel_hover = h; return 1; } }
             return 0; }
         re_wheel_hold = 0;   /* released */
-        if (re_wheel) { re_wheel = 0; if (re_wheel_hover >= 0) re_tool = re_wheel_hover; } else re_tool = (re_tool + 1) % 5;
+        if (re_wheel) { re_wheel = 0; if (re_wheel_hover == 5) re_undo_go(-1); else if (re_wheel_hover >= 0) re_tool = re_wheel_hover; } else re_tool = (re_tool + 1) % 5;   /* wheel item 5 = Undo */
         re_wheel_hover = -1; re_rect = 0; return 1; }
     int rd = 0;
     if (re_from_room < 0) { extern uint8_t bus_read8(uint32_t a); re_from_room = bus_read8(0xFF1204) << 8 | bus_read8(0xFF1205); re_from_x = bus_read8(0xFF5400); re_from_y = bus_read8(0xFF5401); if (re_from_room > 815) re_from_room = -1; }
