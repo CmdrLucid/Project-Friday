@@ -4125,6 +4125,26 @@
   "ko": "늪 풀",
   "ja": "ぬまのくさ"
  },
+ "Plan": {
+  "de": "Plan",
+  "fr": "Plan",
+  "es": "Plano",
+  "it": "Pianta",
+  "ru": "План",
+  "uk": "План",
+  "ko": "평면도",
+  "ja": "へいめんず"
+ },
+ "View": {
+  "de": "Ansicht",
+  "fr": "Vue",
+  "es": "Vista",
+  "it": "Vista",
+  "ru": "Вид",
+  "uk": "Вигляд",
+  "ko": "보기",
+  "ja": "みため"
+ },
  "Stone": {
   "de": "Stein",
   "fr": "Pierre",

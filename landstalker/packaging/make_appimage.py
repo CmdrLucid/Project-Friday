@@ -73,6 +73,10 @@ def main():
         for f in sorted(fn):
             if f.endswith((".json", ".obj")):
                 rel = os.path.relpath(os.path.join(dp, f), ROOT); copy(os.path.join(ROOT, rel), os.path.join(share, rel))
+    for dp, dn, fn in sorted(os.walk(os.path.join(ROOT, "roomkit"))):   # the room editor's recipes (grounds, wall sets, elements): firstrun.py cuts the room kit catalogue from the player's ROM with tools/roomkit_cat.py
+        for f in sorted(fn):
+            if f.endswith(".json"):
+                rel = os.path.relpath(os.path.join(dp, f), ROOT); copy(os.path.join(ROOT, rel), os.path.join(share, rel))
     for f in sorted(os.listdir(os.path.join(ROOT, "lang"))):   # translations (our own text, tools/langbuild.py builds them on the player's machine)
         if f.endswith(".json") or f in ("ko_glyphs.dat", "ko_glyphs7.dat", "ws_galmuri11.dat", "ja_glyphs7.dat", "OFL-Galmuri.txt", "OFL-NotoSansCJK.txt", "OFL-NotoSans.txt", "ws_aa1.dat", "ws_aa2.dat", "ws_aa3.dat", "ws_aa4.dat", "cyr_glyphs.dat", "cyr_glyphs7.dat", "CC0-PublicPixel.txt"):   # + LK_LGCYR v1 (Russian / Ukrainian: Galmuri 11 OFL + Public Pixel CC0)   # LK_LGKO v1: the Hangul font (Galmuri 11, OFL) for the Korean language
             copy(os.path.join(ROOT, "lang", f), os.path.join(share, "lang", f))
