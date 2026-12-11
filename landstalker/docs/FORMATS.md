@@ -436,7 +436,9 @@ One line per checkpoint (every 120 frames in user recordings, GENRECOMP_CHECKEVE
 - V (2026-12-09, LK_OWNROOM v13): LoadRoom $002996 (Start menu close) runs LoadRoomParams with the template room and reloads its height map; the own maps are put back right after LoadRoomParams when the SAME own room is reloaded.
 
 ## Shader bar and achievements: own files and RAM marks (added 2026-12-10, LK_RASHADER v2 / LK_ACH v1; no game data)
-- V `~/.landstalker_rashader`: one line, the chosen RetroArch preset relative to `<mods>/shaders` ("" = Off); env LANDSTALKER_RASHADER wins.
+- V `~/.landstalker_rashader`: one line, the chosen RetroArch preset relative to `<mods>/shaders` ("" = Off); env LANDSTALKER_RASHADER wins. Since 2026-12-10 (On / Off row): line 2 = the last chosen preset (switched on again).
+- V `<shaders>/.Project-Friday-live.slangp` (2026-12-10, rewritten at every preset load): `#reference "<full path of the chosen preset>"`, `parameters = "a;b;..."` (every runtime parameter) and `name = "value"` per parameter (saved value, else the preset's own when its file chain names it, else the shader default); librashader's chain knows only listed parameters. `<shaders>/Project-Friday-params.txt`: `preset TAB parameter TAB value` (values that differ from the preset's).
+- V `~/.landstalker_ending` (2026-12-10): `0` = Original (default, treasure lost), `1` = Alternate (US); env LANDSTALKER_ENDING wins. Language files: block `ending_jp.strings` (ids 086B..0875, built as id | $4000); English `lang/en_ending.json` -> `build/lang/en.ending.bin`; mod blocks ending_jp / items_jp / items_jp_names (flat {id: text}).
 - V `<mods>/shaders/Project-Friday-params.txt`: `preset TAB parameter TAB value` per changed parameter (only values that differ from the preset's own).
 - V `~/.landstalker_ach`: `on sound` (default `1 1`); env LANDSTALKER_ACH=on,sound wins.
 - V `~/.landstalker_achievements`: `# comment`, `U key unixtime` (unlocked), `P key` (message not shown yet), `G RUNID` (8 hex digits: a game over happened in that run). Keys: bridge banquet escape knight jewel lake marley ending life chests gold gear hearts speed noload nodeath.

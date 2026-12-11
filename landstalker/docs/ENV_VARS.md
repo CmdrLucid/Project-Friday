@@ -102,7 +102,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_DN_SPRDUMP` **(test aid)** (tools/patch_gpucomp.py) - test aid (2026-11-18): "PATH:FRAME" = this frame's sprite words (224 x 448 uint16) to PATH [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_DOF` **(test aid)** (tools/patch_own.py) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_EFFPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F the workshop's effect preview of N (hex), as the X press does; then the frame where it ends by itself [docs: DEBUGGING, HANDOFF]
-- `LANDSTALKER_ENDING` (tools/patch_ending.py) - Alternate (id 74; ~/.landstalker_ending, env LANDSTALKER_ENDING=0|1 wins; default 0 = Original, user 2026-12-10). [docs: HANDOFF, INDEX]
+- `LANDSTALKER_ENDING` (tools/patch_ending.py) - Alternate (id 74; ~/.landstalker_ending, env LANDSTALKER_ENDING=0|1 wins; default 0 = Original, user 2026-12-10). [docs: FORMATS, HANDOFF, INDEX]
 - `LANDSTALKER_ENDSCENE_AT` **(test aid)** (tools/patch_warp.py) - static long lk_es_at = -1; /* LANDSTALKER_ENDSCENE_AT=frame: the whole ending cutscene CSA_0154 $01556C (gold rain, Friday's dialogue $144..$14D, credits) from any room, a0 = EntitySlot_1 (test aid for the two endings, tools/patch_ending.py) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ENTRYDUMP` (tools/patch_interp.py) - /* LANDSTALKER_ENTRYDUMP=<hex>: print SP and the top stack words each time that function is entered (max 40) */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_EQDIR` **(test aid)** (tools/patch_keys.py) - test aid LANDSTALKER_EQDIR="frame:q" (q 0 up 1 right 2 down 3 left), pressed for 4 frames [docs: DEBUGGING, INDEX]

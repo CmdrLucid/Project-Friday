@@ -327,3 +327,5 @@
 - L2544: Own rooms + room editor fixes, GitHub #35 (2026-12-09 evening .. 12-10, HANDOFF 0a645..0a648)
 - L2553: RetroArch slang shaders (2026-12-10 later, HANDOFF 0a649, NEXT -392)
 - L2567: Own achievements (2026-12-10 night, HANDOFF 0a650, NEXT -393)
+- L2580: Two endings: Original / Alternate (2026-12-10 late evening, HANDOFF 0a652, NEXT -395)
+- L2589: Buttons of the Mod Workshop / shader bar = the game's (2026-12-10 night, HANDOFF 0a653, NEXT -396)
