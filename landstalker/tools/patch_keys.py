@@ -107,6 +107,7 @@ static int SDLCALL lk_in_watch(void *u, SDL_Event *e) { (void)u;
     if (e->type == SDL_CONTROLLERBUTTONDOWN || (e->type == SDL_CONTROLLERAXISMOTION && (e->caxis.value > 16000 || e->caxis.value < -16000))) { lk_in_kb = 0; lk_in_padt = SDL_GetTicks(); }
     else if (e->type == SDL_KEYDOWN && !e->key.repeat && SDL_GetTicks() - lk_in_padt > 300) lk_in_kb = 1;
     return 1; }
+void lk_input_padhit(void) { lk_in_kb = 0; lk_in_padt = SDL_GetTicks(); }   /* the controller worker thread (tools/patch_padthread.py): controller events are off there, so it reports pad presses here */
 int lk_input_kb(void) { if (lk_in_kb < 0) { SDL_AddEventWatch(lk_in_watch, NULL); lk_in_kb = SDL_NumJoysticks() > 0 ? 0 : 1; { const char *e = getenv("LANDSTALKER_INPUTKB"); if (e) lk_in_kb = atoi(e) != 0; } } return lk_in_kb; }   /* test aid LANDSTALKER_INPUTKB=1|0: start as keyboard / pad player */
 /* the confirm / back caps of the Save State picker (device used last): confirm = Action = Mega Drive A (else Action 2 = C; LK_STPICK v4, user 2026-12-11: X on the Deck), back = Jump = Mega Drive B, as bound */
 void lk_role_caps(char ok[8], char back[8]) {

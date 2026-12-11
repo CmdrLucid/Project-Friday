@@ -213,7 +213,7 @@ chk "Alte Renderer-Zeilenarbeit aus"         $G/ext/Genesis-Plus-GX/core/vdp_ren
 chk "Z80-Startprogramm uebersetzt"                    $G/ext/Genesis-Plus-GX/core/memz80.c "LK_Z80BOOT v1"
 chk "Friday-Hinweise (Select)"                    $G/src/func_table.c "LK_FRIDAY v3"
 chk "Friday-Hinweise: gehoerte Zeilen (.friday)"  $G/src/genrecomp.c  "LK_FRIDAY v3"
-chk "Controller-Abfrage in eigenem Thread"           $G/src/input.c "LK_PADTHREAD v3"
+chk "Controller-Abfrage in eigenem Thread"           $G/src/input.c "LK_PADTHREAD v4"
 chk "VDP-Arrays 64 Byte ausgerichtet (clang)"   $G/ext/Genesis-Plus-GX/core/vdp_ctrl.c "LK_ALIGN v1"
 chk "Ton: Musik / Effekte getrennte Lautstaerke"   $G/ext/Genesis-Plus-GX/core/sound/sound.c "LK_SNDSEP2"
 chk "Zeit-Trace (LANDSTALKER_TIMETRACE, Timing T0)"      $G/src/bus.c                         "LK_TIMETRACE v1"
