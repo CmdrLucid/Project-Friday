@@ -9397,8 +9397,8 @@
   "Alternate ending": "Alternativ",
   "Treasure lost, as in JP / DE": "Schatz verloren, wie JP / DE",
   "As in US / UK: gold is counted": "Wie US / UK: Gold wird gezählt",
-  "Pad: Quick 2 has this button": "Pad: Diese Taste hat Schnell 2",
-  "Takes the pad button of Action 2": "Nimmt die Pad-Taste von Aktion 2"
+  "Pad: Quick 2 wins (move Quick 2)": "Pad: Schnell 2 gewinnt (verlegen)",
+  "Wins over Action 2 on the pad": "Hat Vorrang vor Aktion 2 (Pad)"
  },
  "items_jp": {
   "names": {

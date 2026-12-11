@@ -9568,8 +9568,8 @@
   "Alternate ending": "Другая",
   "Treasure lost, as in JP / DE": "Сокровище потеряно (JP / DE)",
   "As in US / UK: gold is counted": "Как US / UK: золото считается",
-  "Pad: Quick 2 has this button": "Геймпад: эта кнопка у Слот 2",
-  "Takes the pad button of Action 2": "Берёт кнопку Действие 2"
+  "Pad: Quick 2 wins (move Quick 2)": "Геймпад: важнее Слот 2 (смените)",
+  "Wins over Action 2 on the pad": "Важнее Действия 2 на геймпаде"
  },
  "ending_jp": {
   "strings": {
