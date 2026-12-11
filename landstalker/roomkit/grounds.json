@@ -1,0 +1,482 @@
+{
+ "about": "Fill grounds for own rooms (room editor 'Grounds' palette; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. Group order = palette order.",
+ "groups": [
+  "grass",
+  "earth",
+  "stone",
+  "cave",
+  "water",
+  "lava",
+  "wood"
+ ],
+ "grounds": [
+  {
+   "key": "grass",
+   "label": "Grass",
+   "group": "grass",
+   "room": 424,
+   "pattern": [
+    [
+     [
+      71,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "bushes",
+   "label": "Bushes",
+   "group": "grass",
+   "room": 35,
+   "pattern": [
+    [
+     [
+      14,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "moss",
+   "label": "Moss",
+   "group": "grass",
+   "room": 377,
+   "pattern": [
+    [
+     [
+      6,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "earth",
+   "label": "Earth",
+   "group": "earth",
+   "room": 492,
+   "pattern": [
+    [
+     [
+      39,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "earth_gumi",
+   "label": "Earth (Gumi)",
+   "group": "earth",
+   "room": 601,
+   "pattern": [
+    [
+     [
+      131,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "ochre",
+   "label": "Ochre earth",
+   "group": "earth",
+   "room": 576,
+   "pattern": [
+    [
+     [
+      0,
+      45
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "sand_arena",
+   "label": "Sand",
+   "group": "earth",
+   "room": 111,
+   "pattern": [
+    [
+     [
+      213,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "house_floor",
+   "label": "House floor",
+   "group": "stone",
+   "room": 683,
+   "pattern": [
+    [
+     [
+      40,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "castle_stone",
+   "label": "Castle stone",
+   "group": "stone",
+   "room": 94,
+   "pattern": [
+    [
+     [
+      10,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "grey_stone",
+   "label": "Grey stone",
+   "group": "stone",
+   "room": 665,
+   "pattern": [
+    [
+     [
+      10,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "pebbles",
+   "label": "Pebbles",
+   "group": "stone",
+   "room": 627,
+   "pattern": [
+    [
+     [
+      515,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cobbles",
+   "label": "Cobblestones",
+   "group": "stone",
+   "room": 800,
+   "pattern": [
+    [
+     [
+      52,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cobbles_dark",
+   "label": "Dark cobblestones",
+   "group": "stone",
+   "room": 799,
+   "pattern": [
+    [
+     [
+      0,
+      7
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "scales",
+   "label": "Dark scales",
+   "group": "stone",
+   "room": 773,
+   "pattern": [
+    [
+     [
+      45,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "dark_stone",
+   "label": "Dark stone",
+   "group": "stone",
+   "room": 676,
+   "pattern": [
+    [
+     [
+      283,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "dark_teal",
+   "label": "Dark teal floor",
+   "group": "stone",
+   "room": 695,
+   "pattern": [
+    [
+     [
+      283,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_blue",
+   "label": "Cave floor (blue)",
+   "group": "cave",
+   "room": 285,
+   "pattern": [
+    [
+     [
+      13,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_violet",
+   "label": "Cave floor (violet)",
+   "group": "cave",
+   "room": 224,
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "mine_olive",
+   "label": "Mine floor",
+   "group": "cave",
+   "room": 234,
+   "pattern": [
+    [
+     [
+      13,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "mine_grey",
+   "label": "Grey mine floor",
+   "group": "cave",
+   "room": 547,
+   "pattern": [
+    [
+     [
+      13,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_1",
+   "label": "Water 1",
+   "group": "water",
+   "room": 143,
+   "pattern": [
+    [
+     [
+      1022,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_2",
+   "label": "Water 2",
+   "group": "water",
+   "room": 481,
+   "pattern": [
+    [
+     [
+      32,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_3",
+   "label": "Water 3",
+   "group": "water",
+   "room": 467,
+   "pattern": [
+    [
+     [
+      0,
+      283
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_4",
+   "label": "Water 4",
+   "group": "water",
+   "room": 488,
+   "pattern": [
+    [
+     [
+      350,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_5",
+   "label": "Water 5",
+   "group": "water",
+   "room": 496,
+   "pattern": [
+    [
+     [
+      26,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_6",
+   "label": "Water 6",
+   "group": "water",
+   "room": 524,
+   "pattern": [
+    [
+     [
+      0,
+      32
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_7",
+   "label": "Water 7",
+   "group": "water",
+   "room": 142,
+   "pattern": [
+    [
+     [
+      8,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_8",
+   "label": "Water 8",
+   "group": "water",
+   "room": 627,
+   "pattern": [
+    [
+     [
+      467,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_deep",
+   "label": "Deep water",
+   "group": "water",
+   "room": 183,
+   "pattern": [
+    [
+     [
+      167,
+      0
+     ]
+    ],
+    [
+     [
+      179,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "water_night",
+   "label": "Night water",
+   "group": "water",
+   "room": 628,
+   "pattern": [
+    [
+     [
+      467,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "ice",
+   "label": "Ice",
+   "group": "water",
+   "room": 388,
+   "pattern": [
+    [
+     [
+      0,
+      504
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "lava",
+   "label": "Lava",
+   "group": "lava",
+   "room": 267,
+   "pattern": [
+    [
+     [
+      309,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "wood",
+   "label": "Wood planks",
+   "group": "wood",
+   "room": 705,
+   "pattern": [
+    [
+     [
+      533,
+      0
+     ]
+    ]
+   ]
+  }
+ ]
+}

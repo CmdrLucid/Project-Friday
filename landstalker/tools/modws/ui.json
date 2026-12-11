@@ -3336,5 +3336,345 @@
   "uk": "Спершу виберіть пресет (рядок Пресет)",
   "ko": "먼저 프리셋을 고르세요 (프리셋 줄)",
   "ja": "さきに プリセットを えらぶ (プリセットの ぎょう)"
+ },
+ "Grounds": {
+  "de": "Böden",
+  "fr": "Sols",
+  "es": "Suelos",
+  "it": "Terreni",
+  "ru": "Грунты",
+  "uk": "Ґрунти",
+  "ko": "바닥",
+  "ja": "じめん"
+ },
+ "Grass": {
+  "de": "Gras",
+  "fr": "Herbe",
+  "es": "Hierba",
+  "it": "Erba",
+  "ru": "Трава",
+  "uk": "Трава",
+  "ko": "풀",
+  "ja": "くさ"
+ },
+ "Bushes": {
+  "de": "Büsche",
+  "fr": "Buissons",
+  "es": "Arbustos",
+  "it": "Cespugli",
+  "ru": "Кусты",
+  "uk": "Кущі",
+  "ko": "덤불",
+  "ja": "しげみ"
+ },
+ "Moss": {
+  "de": "Moos",
+  "fr": "Mousse",
+  "es": "Musgo",
+  "it": "Muschio",
+  "ru": "Мох",
+  "uk": "Мох",
+  "ko": "이끼",
+  "ja": "こけ"
+ },
+ "Earth": {
+  "de": "Erde",
+  "fr": "Terre",
+  "es": "Tierra",
+  "it": "Terra",
+  "ru": "Земля",
+  "uk": "Земля",
+  "ko": "흙",
+  "ja": "つち"
+ },
+ "Earth (Gumi)": {
+  "de": "Erde (Gumi)",
+  "fr": "Terre (Gumi)",
+  "es": "Tierra (Gumi)",
+  "it": "Terra (Gumi)",
+  "ru": "Земля (Гуми)",
+  "uk": "Земля (Гуми)",
+  "ko": "흙 (구미)",
+  "ja": "つち (グミ)"
+ },
+ "Ochre earth": {
+  "de": "Ockererde",
+  "fr": "Terre ocre",
+  "es": "Tierra ocre",
+  "it": "Terra ocra",
+  "ru": "Охра",
+  "uk": "Охра",
+  "ko": "황토",
+  "ja": "おうどいろのつち"
+ },
+ "Sand": {
+  "de": "Sand",
+  "fr": "Sable",
+  "es": "Arena",
+  "it": "Sabbia",
+  "ru": "Песок",
+  "uk": "Пісок",
+  "ko": "모래",
+  "ja": "すな"
+ },
+ "House floor": {
+  "de": "Hausboden",
+  "fr": "Sol de maison",
+  "es": "Suelo de casa",
+  "it": "Pavimento casa",
+  "ru": "Пол дома",
+  "uk": "Підлога дому",
+  "ko": "집 바닥",
+  "ja": "いえのゆか"
+ },
+ "Castle stone": {
+  "de": "Burgstein",
+  "fr": "Pierre de château",
+  "es": "Piedra de castillo",
+  "it": "Pietra castello",
+  "ru": "Камень замка",
+  "uk": "Камінь замку",
+  "ko": "성 돌",
+  "ja": "しろのいし"
+ },
+ "Grey stone": {
+  "de": "Grauer Stein",
+  "fr": "Pierre grise",
+  "es": "Piedra gris",
+  "it": "Pietra grigia",
+  "ru": "Серый камень",
+  "uk": "Сірий камінь",
+  "ko": "회색 돌",
+  "ja": "はいいろのいし"
+ },
+ "Pebbles": {
+  "de": "Kiesel",
+  "fr": "Galets",
+  "es": "Guijarros",
+  "it": "Ciottoli",
+  "ru": "Галька",
+  "uk": "Галька",
+  "ko": "자갈",
+  "ja": "こいし"
+ },
+ "Cobblestones": {
+  "de": "Kopfsteinpflaster",
+  "fr": "Pavés",
+  "es": "Adoquines",
+  "it": "Acciottolato",
+  "ru": "Брусчатка",
+  "uk": "Бруківка",
+  "ko": "포석",
+  "ja": "いしだたみ"
+ },
+ "Dark cobblestones": {
+  "de": "Dunkles Pflaster",
+  "fr": "Pavés sombres",
+  "es": "Adoquín oscuro",
+  "it": "Acciottolato scuro",
+  "ru": "Тёмн. брусчатка",
+  "uk": "Темна бруківка",
+  "ko": "어두운 포석",
+  "ja": "くらいいしだたみ"
+ },
+ "Dark scales": {
+  "de": "Dunkle Schuppen",
+  "fr": "Écailles sombres",
+  "es": "Escamas oscuras",
+  "it": "Squame scure",
+  "ru": "Тёмная чешуя",
+  "uk": "Темна луска",
+  "ko": "어두운 비늘",
+  "ja": "くらいうろこ"
+ },
+ "Dark stone": {
+  "de": "Dunkler Stein",
+  "fr": "Pierre sombre",
+  "es": "Piedra oscura",
+  "it": "Pietra scura",
+  "ru": "Тёмный камень",
+  "uk": "Темний камінь",
+  "ko": "어두운 돌",
+  "ja": "くらいいし"
+ },
+ "Dark teal floor": {
+  "de": "Dunkler Türkisboden",
+  "fr": "Sol sarcelle foncé",
+  "es": "Suelo verdeazul osc.",
+  "it": "Pav. verde scuro",
+  "ru": "Тёмно-бирюз. пол",
+  "uk": "Темно-бірюз. підлога",
+  "ko": "어두운 청록 바닥",
+  "ja": "くらいあおみどりのゆか"
+ },
+ "Cave floor (blue)": {
+  "de": "Höhlenboden (blau)",
+  "fr": "Sol de grotte bleu",
+  "es": "Suelo cueva azul",
+  "it": "Grotta blu",
+  "ru": "Пещера (синий)",
+  "uk": "Печера (синій)",
+  "ko": "동굴 바닥 (파랑)",
+  "ja": "ほらあなのゆか (あお)"
+ },
+ "Cave floor (violet)": {
+  "de": "Höhlenboden (violett)",
+  "fr": "Sol grotte violet",
+  "es": "Suelo cueva violeta",
+  "it": "Grotta viola",
+  "ru": "Пещера (фиолет.)",
+  "uk": "Печера (фіолет.)",
+  "ko": "동굴 바닥 (보라)",
+  "ja": "ほらあなのゆか (むらさき)"
+ },
+ "Mine floor": {
+  "de": "Minenboden",
+  "fr": "Sol de mine",
+  "es": "Suelo de mina",
+  "it": "Pavimento miniera",
+  "ru": "Пол шахты",
+  "uk": "Підлога шахти",
+  "ko": "광산 바닥",
+  "ja": "こうざんのゆか"
+ },
+ "Grey mine floor": {
+  "de": "Grauer Minenboden",
+  "fr": "Sol de mine gris",
+  "es": "Suelo mina gris",
+  "it": "Miniera grigia",
+  "ru": "Серый пол шахты",
+  "uk": "Сіра підлога шахти",
+  "ko": "회색 광산 바닥",
+  "ja": "はいいろのこうざんゆか"
+ },
+ "Deep water": {
+  "de": "Tiefes Wasser",
+  "fr": "Eau profonde",
+  "es": "Agua profunda",
+  "it": "Acqua profonda",
+  "ru": "Глубокая вода",
+  "uk": "Глибока вода",
+  "ko": "깊은 물",
+  "ja": "ふかいみず"
+ },
+ "Night water": {
+  "de": "Nachtwasser",
+  "fr": "Eau de nuit",
+  "es": "Agua nocturna",
+  "it": "Acqua notturna",
+  "ru": "Ночная вода",
+  "uk": "Нічна вода",
+  "ko": "밤의 물",
+  "ja": "よるのみず"
+ },
+ "Ice": {
+  "de": "Eis",
+  "fr": "Glace",
+  "es": "Hielo",
+  "it": "Ghiaccio",
+  "ru": "Лёд",
+  "uk": "Лід",
+  "ko": "얼음",
+  "ja": "こおり"
+ },
+ "Lava": {
+  "de": "Lava",
+  "fr": "Lave",
+  "es": "Lava",
+  "it": "Lava",
+  "ru": "Лава",
+  "uk": "Лава",
+  "ko": "용암",
+  "ja": "ようがん"
+ },
+ "Wood planks": {
+  "de": "Holzdielen",
+  "fr": "Planches",
+  "es": "Tablones",
+  "it": "Assi di legno",
+  "ru": "Доски",
+  "uk": "Дошки",
+  "ko": "나무판자",
+  "ja": "きのいた"
+ },
+ "Water 1": {
+  "de": "Wasser 1",
+  "fr": "Eau 1",
+  "es": "Agua 1",
+  "it": "Acqua 1",
+  "ru": "Вода 1",
+  "uk": "Вода 1",
+  "ko": "물 1",
+  "ja": "みず 1"
+ },
+ "Water 2": {
+  "de": "Wasser 2",
+  "fr": "Eau 2",
+  "es": "Agua 2",
+  "it": "Acqua 2",
+  "ru": "Вода 2",
+  "uk": "Вода 2",
+  "ko": "물 2",
+  "ja": "みず 2"
+ },
+ "Water 3": {
+  "de": "Wasser 3",
+  "fr": "Eau 3",
+  "es": "Agua 3",
+  "it": "Acqua 3",
+  "ru": "Вода 3",
+  "uk": "Вода 3",
+  "ko": "물 3",
+  "ja": "みず 3"
+ },
+ "Water 4": {
+  "de": "Wasser 4",
+  "fr": "Eau 4",
+  "es": "Agua 4",
+  "it": "Acqua 4",
+  "ru": "Вода 4",
+  "uk": "Вода 4",
+  "ko": "물 4",
+  "ja": "みず 4"
+ },
+ "Water 5": {
+  "de": "Wasser 5",
+  "fr": "Eau 5",
+  "es": "Agua 5",
+  "it": "Acqua 5",
+  "ru": "Вода 5",
+  "uk": "Вода 5",
+  "ko": "물 5",
+  "ja": "みず 5"
+ },
+ "Water 6": {
+  "de": "Wasser 6",
+  "fr": "Eau 6",
+  "es": "Agua 6",
+  "it": "Acqua 6",
+  "ru": "Вода 6",
+  "uk": "Вода 6",
+  "ko": "물 6",
+  "ja": "みず 6"
+ },
+ "Water 7": {
+  "de": "Wasser 7",
+  "fr": "Eau 7",
+  "es": "Agua 7",
+  "it": "Acqua 7",
+  "ru": "Вода 7",
+  "uk": "Вода 7",
+  "ko": "물 7",
+  "ja": "みず 7"
+ },
+ "Water 8": {
+  "de": "Wasser 8",
+  "fr": "Eau 8",
+  "es": "Agua 8",
+  "it": "Acqua 8",
+  "ru": "Вода 8",
+  "uk": "Вода 8",
+  "ko": "물 8",
+  "ja": "みず 8"
  }
 }

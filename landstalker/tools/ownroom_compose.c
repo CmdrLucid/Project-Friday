@@ -44,11 +44,12 @@ typedef struct { char name[16]; int dir, width, door[2], hs, X0, Y0, N; uint16_t
 typedef struct { char name[16]; int fx, fy, htop; int8_t rel[6]; uint8_t side[6]; int n; int16_t (*px)[2]; uint16_t *col; uint8_t *cop; } lkc_stair;
 typedef struct { char name[24]; int g, rx, ry, w, h, nfp; uint16_t *pix; int8_t (*fpo)[2]; uint16_t *fpw; int npl, plantcells; uint8_t plm[8]; int16_t plo[8][3];
   int mesh, src[3]; int16_t a[7]; uint32_t su, tn, nc, nf; const int16_t (*cells)[4]; const float *tris; } lkc_elem;
-typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; } lkc_cat;
+typedef struct { char key[24], label[32]; int group, py, px; uint16_t blk[4]; } lkc_ground;   /* a fill ground (roomkit/grounds.json): pattern py x px (<= 2 x 2) of blocks, repeated per cell */
+typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; } lkc_cat;
 
 static void lkc_free(lkc_cat *c) { int i; if (!c) return; for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
   for (i = 0; i < c->ns; i++) { free(c->st[i].px); free(c->st[i].col); free(c->st[i].cop); } for (i = 0; i < c->ne; i++) { free(c->el[i].pix); free(c->el[i].fpo); free(c->el[i].fpw); }
-  free(c->pc); free(c->ex); free(c->st); free(c->el); free(c->buf); free(c); }
+  free(c->pc); free(c->ex); free(c->st); free(c->el); free(c->gr); free(c->buf); free(c); }
 #define RD(T, v) do { if (p + sizeof(T) > e) goto bad; memcpy(&(v), p, sizeof(T)); p += sizeof(T); } while (0)
 static lkc_cat *lkc_load(const char *path) {
   FILE *f = fopen(path, "rb"); long sz; lkc_cat *c; const unsigned char *p, *e, *se; int i, k;
@@ -77,6 +78,9 @@ static lkc_cat *lkc_load(const char *path) {
         RD(uint8_t, me); m->mesh = me;
         if (me) { int16_t s3[3]; for (k = 0; k < 3; k++) RD(int16_t, s3[k]); m->src[0] = s3[0]; m->src[1] = s3[1]; m->src[2] = s3[2]; for (k = 0; k < 7; k++) RD(int16_t, m->a[k]);
           RD(uint32_t, m->su); RD(uint32_t, m->tn); RD(uint32_t, m->nc); m->cells = (const int16_t (*)[4])p; p += 8 * m->nc; RD(uint32_t, m->nf); m->tris = (const float *)p; p += 4 * m->nf; if (p > e) goto bad; } } }
+    else if (!strcmp(tag, "GRND")) { uint32_t n; RD(uint32_t, n); c->ng = (int)n; c->gr = (lkc_ground *)calloc(n + 1, sizeof *c->gr);
+      for (i = 0; i < c->ng; i++) { lkc_ground *g = &c->gr[i]; uint8_t a4[4]; memcpy(g->key, p, 24); g->key[23] = 0; p += 24; memcpy(g->label, p, 32); g->label[31] = 0; p += 32; for (k = 0; k < 4; k++) RD(uint8_t, a4[k]);
+        g->group = a4[0]; g->py = a4[1] < 1 ? 1 : a4[1] > 2 ? 2 : a4[1]; g->px = a4[2] < 1 ? 1 : a4[2] > 2 ? 2 : a4[2]; for (k = 0; k < a4[1] * a4[2]; k++) { uint16_t b; RD(uint16_t, b); if (k < 4) g->blk[k] = b; } } }
     p = se; }
   return c;
  bad: fprintf(stderr, "roomkit: catalogue %s damaged\n", path); lkc_free(c); return NULL;
@@ -180,6 +184,7 @@ static void lkr_room_free(lkr_room *r) { int i; if (!r) return; free(r->pic); fr
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
 static const lkc_exit *lkr_look(const lkc_cat *c, const char *n) { int i; if (!n) return NULL; for (i = 0; i < c->nx; i++) if (!strcmp(c->ex[i].name, n)) return &c->ex[i]; return NULL; }
+static int lkr_ground(const lkc_cat *c, const char *n) { int i; if (!n) return -1; for (i = 0; i < c->ng; i++) if (!strcmp(c->gr[i].key, n)) return i; return -1; }
 static const lkc_elem *lkr_elem(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ne; i++) if (!strcmp(c->el[i].name, n)) return &c->el[i]; return NULL; }
 static int lkr_dir(const char *d) { static const char *n[5] = { "NE", "SE", "SW", "NW", "door" }; int i; if (!d) return 4; for (i = 0; i < 5; i++) if (!strcmp(d, n[i])) return i; return 4; }
 static const int lkr_exd[4][2] = { {0, -1}, {1, 0}, {0, 1}, {-1, 0} };
@@ -192,7 +197,7 @@ static int lkr_item_cmp(const void *a, const void *b) { const lkr_item *p = (con
 static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tpl, char *err, size_t errn) {
   static lkr_hmap hm; lkr_hf HF = { 0, &hm, 0, 0, 0, 0, 0 }, HX = { 1, &hm, 0, 0, 0, 0, 0 }; lkr_room *R; int W, Hh, g, x, y, i, k, X, Y;
   lkr_col cols[32]; int ncol = 0; struct { int shx, shy, tx, ty; const lkc_stair *s; } places[64]; int npl = 0;
-  int exmap[LKR_N][LKR_N][3]; static uint16_t terr[2600 * 1600]; static uint8_t terrset[2600 * 1600], zset[2600 * 1600]; static int16_t zbuf[2600 * 1600];
+  int exmap[LKR_N][LKR_N][3]; static int16_t gmap[LKR_N][LKR_N]; static uint16_t terr[2600 * 1600]; static uint8_t terrset[2600 * 1600], zset[2600 * 1600]; static int16_t zbuf[2600 * 1600];
   lkj *a, *e;
   int x0 = 1 << 30, y0 = 1 << 30, x1 = -(1 << 30), y1 = -(1 << 30), PW, PH, PAD = 260;
   #define FAIL(...) do { snprintf(err, errn, __VA_ARGS__); return NULL; } while (0)
@@ -203,6 +208,11 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
   for (e = (a = lkj_get(spec, "boxes")) ? a->v : NULL; e; e = e->next) { int bx0 = lkj_i(e, 0, 0), by0 = lkj_i(e, 1, 0), bx1 = lkj_i(e, 2, -1), by1 = lkj_i(e, 3, -1), h = lkj_i(e, 4, g);
     for (y = by0; y <= by1; y++) for (x = bx0; x <= bx1; x++) lkr_set(&hm, x, y, h); }
   for (e = (a = lkj_get(spec, "holes")) ? a->v : NULL; e; e = e->next) for (y = lkj_i(e, 1, 0); y <= lkj_i(e, 3, -1); y++) for (x = lkj_i(e, 0, 0); x <= lkj_i(e, 2, -1); x++) lkr_set(&hm, x, y, LKR_NONE);   /* no floor (room editor 'Hole') */
+  /* grounds (room editor 'Grounds'): [x0, y0, x1, y1, "key"] -> per cell fill ground (-1 = the set's default grass); later entries win */
+  memset(gmap, -1, sizeof gmap);
+  for (e = (a = lkj_get(spec, "grounds")) ? a->v : NULL; e; e = e->next) { lkj *nm = lkj_at(e, 4); int gi = lkr_ground(c, nm && nm->s ? nm->s : NULL);
+    if (gi < 0) FAIL("unknown ground '%s'", nm && nm->s ? nm->s : "?");
+    for (y = lkj_i(e, 1, 0); y <= lkj_i(e, 3, -1); y++) for (x = lkj_i(e, 0, 0); x <= lkj_i(e, 2, -1); x++) if (x + 12 >= 0 && y + 12 >= 0 && x + 12 < LKR_N && y + 12 < LKR_N) gmap[x + 12][y + 12] = (int16_t)gi; }
   for (e = (a = lkj_get(spec, "stairs")) ? a->v : NULL; e; e = e->next) { lkj *nm = lkj_at(e, 3); const lkc_stair *s = lkr_stair(c, nm && nm->s ? nm->s : "");
     int tx = lkj_i(e, 0, 0), ty = lkj_i(e, 1, 0), top = lkj_i(e, 2, 0), dh, dX, dY; if (!s) FAIL("unknown stair '%s'", nm && nm->s ? nm->s : "?");
     dh = top - s->htop; for (k = 0; k < 6; k++) lkr_set(&hm, tx + (k & 1), ty + k / 2, s->rel[k] + top);
@@ -235,15 +245,21 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
     memset(terrset, 0, (size_t)PW * (PH + PAD)); memset(terr, 0, sizeof(uint16_t) * (size_t)PW * (PH + PAD)); memset(zset, 0, (size_t)PW * PH);
     for (X = 0; X < LKR_N; X++) for (Y = 0; Y < LKR_N; Y++) { int u, v; if (!use[X][Y]) continue;
       for (v = 0; v < 16; v++) for (u = 0; u < 16; u++) {
-        double px = 16.0 * (X - Y) + u + .5, py = 8.0 * (X + Y) - 192 + v + .5; lkr_ray r = lkr_cast(&HF, px, py); lkr_world w; int fringe = 0, rw, col; const uint16_t *bp;
+        double px = 16.0 * (X - Y) + u + .5, py = 8.0 * (X + Y) - 192 + v + .5; lkr_ray r = lkr_cast(&HF, px, py); lkr_world w; int fringe = 0, rw, col, gb; const uint16_t *bp;
         if (r.ok) { int zx = (int)floor(px) - x0, zy = (int)floor(py) - y0; w = lkr_world_of(&HF, &r, px, py); if (zx >= 0 && zy >= 0 && zx < PW && zy < PH) { zbuf[zy * PW + zx] = (int16_t)nearbyint(16 * r.z); zset[zy * PW + zx] = 1; } } else { int zx = (int)floor(px) - x0, zy = (int)floor(py) - y0; w.kind = 0; if (zx >= 0 && zy >= 0 && zx < PW && zy < PH) { zbuf[zy * PW + zx] = -32768; zset[zy * PW + zx] = 1; } }
         if (!r.ok || w.kind == 1) { r = lkr_cast(&HX, px, py); if (!(r.ok && r.kind == 'T' && lkr_get(&hm, r.cx, r.cy) == LKR_NONE)) continue;
           w.kind = 2; w.axis = 1; w.k = r.cy - 1; w.hi = lkr_H(&HX, r.cx, r.cy); w.lo = LKR_NONE; w.foot = 0; fringe = 1; }
-        rw = lkr_straight(c, &w, X, Y);
+        rw = lkr_straight(c, &w, X, Y); gb = -1;
+        if (!fringe && r.kind == 'T') { int gx = r.cx + 12, gy = r.cy + 12; if (gx >= 0 && gy >= 0 && gx < LKR_N && gy < LKR_N && gmap[gx][gy] >= 0) {
+            /* a fill ground: every pixel whose ray hits this cell's TOP (also the top part of a wall piece: clean edge along the cell edge), the pattern by block
+               position relative to the floor height (= by cell, the same phase on every height) */
+            const lkc_ground *G = &c->gr[gmap[gx][gy]]; const int ht = lkr_get(&hm, r.cx, r.cy), iy = (((Y - ht) % G->py) + G->py) % G->py, ix = (((X - ht) % G->px) + G->px) % G->px;
+            gb = G->blk[iy * G->px + ix]; } }
         if (!fringe && r.kind == 'T') { int gx = r.cx + 12, gy = r.cy + 12; if (gx >= 0 && gy >= 0 && gx < LKR_N && gy < LKR_N && exmap[gx][gy][0] >= 0) {
             const lkc_exit *L = &c->ex[exmap[gx][gy][0]]; int scx = exmap[gx][gy][1], scy = exmap[gx][gy][2], ht = lkr_get(&hm, r.cx, r.cy), hs = L->hs;   /* the look's source cells are on one height (Destel exit: all 1) */
             int SX = X + (scx - hs) - (r.cx - ht), SY = Y + (scy - hs) - (r.cy - ht);
-            rw = (SX >= L->X0 && SY >= L->Y0 && SX < L->X0 + L->N && SY < L->Y0 + L->N) ? L->blk[(SY - L->Y0) * L->N + (SX - L->X0)] : 0; } }   /* the Python reads arrays.get(.., 0) = block 0 = empty */
+            rw = (SX >= L->X0 && SY >= L->Y0 && SX < L->X0 + L->N && SY < L->Y0 + L->N) ? L->blk[(SY - L->Y0) * L->N + (SX - L->X0)] : 0; gb = -1; } }   /* an exit look wins over a ground */
+        if (gb >= 0) rw = gb;   /* the Python reads arrays.get(.., 0) = block 0 = empty */
         if (fringe && (rw < 0 || rw == c->grass)) continue;
         if (rw < 0) col = (7 << 3) | 7 | (7 << 6) ;   /* magenta in Python (255, 0, 255) -> 9 bit nearest: r 7 g 0 b 7 */
         else { bp = lkc_block(c, rw); col = bp ? bp[v * 16 + u] : 0; }

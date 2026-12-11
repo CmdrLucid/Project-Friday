@@ -8,6 +8,7 @@ Written at start by firstrun.py from the PLAYER'S ROM into the build folder (ROM
   * TERRAIN set: grass block, straight pieces {cfg (8 neighbour height differences, -128 = outside), parity, (dX, dY) -> block}
   * EXIT LOOKS: source exit (dir, width, door cell, source height) + the source room's BG blocks around it
   * STAIRS: freed stair pixels relative to the source placement (+ 'copied' flag for the railing cut), step heights, blocked side cells
+  * GROUNDS (roomkit/grounds.json): fill grounds for the editor's 'Grounds' palette: key, label, group, py x px pattern of blocks (FG already over BG)
   * ELEMENTS: picture at a canonical placement (anchor (0, 0) at height 0), footprint, light (plant models, plant cells, mesh: cells on the
     4 unit grid + triangles exactly as tools/patch_lights.py builds them, at the source position)
 Format (little endian): 'LKCAT001', then sections 'TAG ' + u32 byte length + data, 'END ' last.  docs/ROOM_EDITOR_PLAN.md has the field list.
@@ -37,6 +38,19 @@ class Blocks:
                 for u in range(16):
                     wd = words[(v // 8) * 2 + u // 8]; i = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
                     px.append(c9(s.pal0[i]) if i else 0)
+        self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
+    def combo(self, room, bg, fg):   # a fill-ground block: the FG block's pixels over the BG block (colour index 0 = see-through), one 16 x 16 block
+        k = ('combo', room, bg & 0x3FF, fg & 0x3FF)
+        if k in self.ids: return self.ids[k]
+        s = roomkit.Src.get(self.rom, room); px = []
+        for v in range(16):
+            for u in range(16):
+                c = 0
+                for w0 in (fg, bg):
+                    if not w0 & 0x3FF: continue
+                    wd = s.g['blocks'][w0 & 0x3FF][(v // 8) * 2 + u // 8]; i = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
+                    if i: c = c9(s.pal0[i]); break
+                px.append(c)
         self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
     def blob(self): return struct.pack('<I', len(self.data)) + b''.join(struct.pack('<256H', *p) for p in self.data)
 
@@ -77,6 +91,16 @@ def stairs(rom, setname):
         out += name.encode()[:15].ljust(16, b'\0') + struct.pack('<hhh', fx, fy, htop) + struct.pack('<6b', *rel) + struct.pack('<6B', *side) + struct.pack('<I', len(px))
         for p in px: out += struct.pack('<hhHB', *p)
     return out
+
+def grounds(B):   # roomkit/grounds.json: fill grounds for the editor's 'Grounds' palette (key, label, group, pattern of combined blocks)
+    g = json.load(open(os.path.join(T.KIT, 'grounds.json'))); groups = g['groups']; L = g['grounds']
+    out = struct.pack('<I', len(L))
+    for e in L:
+        pat = e['pattern']; py, px = len(pat), len(pat[0])
+        out += e['key'].encode()[:23].ljust(24, b'\0') + e['label'].encode()[:31].ljust(32, b'\0') + struct.pack('<BBBB', groups.index(e['group']), py, px, 0)
+        for row in pat:
+            for b, f in row: out += struct.pack('<H', B.combo(e['room'], b, f))
+    return out, len(L)
 
 def mesh_blob(ops):   # the element meshes at their source positions through tools/patch_lights.py --data-bin (the same cells / triangles as the built-in light)
     tmp = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'roomkit_cat_tmp'); os.makedirs(tmp, exist_ok=True)
@@ -133,7 +157,7 @@ if __name__ == '__main__':
     rom = open(sys.argv[1], 'rb').read(); OUT = sys.argv[2]; setname = sys.argv[3] if len(sys.argv) > 3 else 'destel_terrace'
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
-    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('END ', b'')
+    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B)
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRND', gr) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
-    print('roomkit_cat: %s (%.1f MB): %d blocks, set %s' % (OUT, len(data) / 1e6, len(B.data), setname))
+    print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))

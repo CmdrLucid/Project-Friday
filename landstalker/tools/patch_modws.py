@@ -56,7 +56,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v31"   # v31 (2026-12-10): ws_text no ellipsis when the text fits
+VER = "LK_MODWS v32"   # v32 (2026-12-11): room editor palette 'Grounds' (fill grounds from roomkit/grounds.json, room file "grounds"); v31 (2026-12-10): ws_text no ellipsis when the text fits
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
