@@ -42,19 +42,23 @@ class Blocks:
                     wd = words[(v // 8) * 2 + u // 8]; i = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
                     px.append(c9(s.pal0[i]) if i else 0)
         self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
-    def combo(self, room, bg, fg, frame=0):   # a fill-ground block: the FG block's pixels over the BG block (colour index 0 = see-through), one 16 x 16 block;
-        k = ('combo', room, bg & 0x3FF, fg & 0x3FF, frame)          # frame > 0: with the room's animated tiles at that frame (water, LoadAnimTiles $009D36)
+    def combo(self, room, bg, fg, frame=0):   # a fill-ground block: the FG pixels over the BG block (colour index 0 = see-through), one 16 x 16 block;
+        # fg = (top, bottom): the FG plane lies HALF a block (8 px) below the BG grid (roomkit.render: FG (x, y) at column 2 (x - y) + 146, BG at + 148,
+        # both at row x + y), so BG (X, Y) is covered by the BOTTOM tiles of FG (X, Y - 1) (rows 0..7) and the TOP tiles of FG (X + 1, Y) (rows 8..15);
+        # checked 2026-12-12: 0 wrong pixels against the real picture of rooms 492 / 524 / 726 (the old 'whole FG (X + 1, Y) block' gave ~170 000).
+        # frame > 0: with the room's animated tiles at that frame (water, LoadAnimTiles $009D36)
+        ft, fb = (fg if isinstance(fg, tuple) else (0, fg))
+        k = ('combo', room, bg & 0x3FF, ft & 0x3FF, fb & 0x3FF, frame)
         if k in self.ids: return self.ids[k]
         s = roomkit.Src.get(self.rom, room); px = []
         tp = s.tp if not frame else self.anim_tp(room, frame)
+        def pix(w0, v, u):
+            if not w0 & 0x3FF: return 0
+            wd = s.g['blocks'][w0 & 0x3FF][(v // 8) * 2 + u // 8]; return tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
         for v in range(16):
             for u in range(16):
-                c = 0
-                for w0 in (fg, bg):
-                    if not w0 & 0x3FF: continue
-                    wd = s.g['blocks'][w0 & 0x3FF][(v // 8) * 2 + u // 8]; i = tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
-                    if i: c = c9(s.pal0[i]); break
-                px.append(c)
+                i = (pix(ft, v + 8, u) if v < 8 else pix(fb, v - 8, u)) or pix(bg, v, u)
+                px.append(c9(s.pal0[i]) if i else 0)
         self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
     def anim_tp(self, room, frame):   # the tile cache of a room with its animated tiles at `frame`
         if not hasattr(self, 'atp'): self.atp = {}
@@ -67,7 +71,7 @@ def sec(tag, data): return tag.encode() + struct.pack('<I', len(data)) + data
 
 def terrain(rom, B, setname):
     ts = T.TerrainSet(rom, setname)
-    g = B.combo(ts.grass[0], ts.grass[1], ts.grass_fg) if ts.grass_fg else B.get(*ts.grass)
+    g = B.combo(ts.grass[0], ts.grass[1], ts.grass_fg) if any(w & 0x3FF for w in ts.grass_fg) else B.get(*ts.grass)
     out = struct.pack('<H', g); pcs = sorted(ts.pieces.items(), key=lambda kv: str(kv[0]))
     out += struct.pack('<I', len(pcs))
     for (cfg, par), piece in pcs:
@@ -132,15 +136,16 @@ def grounds(B):   # roomkit/grounds.json: the editor's grounds: groups, areas, t
             out += struct.pack('<%dH' % (64 * nf), *([0xFFFF] * 64 * nf)) + b''.join(struct.pack('<%dH' % (64 * nf), *p) for p in pics[1:])
             continue
         src = roomkit.pal_swap(e['room'], e.get('palette_room'))   # 'palette_room': the ground drawn in another room's palette (same tileset; red cave 2026-12-12)
-        for row in pat:
-            for b, f in row: out += struct.pack('<H', B.combo(src, b, f))
+        fgp = lambda r, c: (pat[(r - 1) % py][(c - 1) % px][1], pat[r][c][1])   # pattern [y][x] = (BG (x, y), FG (x + 1, y)): BG (x, y) is covered by FG (x, y - 1) = the FG stored with (x - 1, y - 1), and FG (x + 1, y)
+        for r, row in enumerate(pat):
+            for c, (b, f) in enumerate(row): out += struct.pack('<H', B.combo(src, b, fgp(r, c)))
         # moving grounds (water): the animated tile group whose VRAM tiles the pattern uses -> its frames (2..4) and delay (game loop steps per frame)
         s = roomkit.Src.get(B.rom, src); tiles = {wd & 0x7FF for row in pat for b, f in row for w0 in (b, f) if w0 & 0x3FF for wd in s.g['blocks'][w0 & 0x3FF]}
         hit = [g for g in s.g['anim'] if any(g['dest'] // 32 <= t < (g['dest'] + g['words'] * 2) // 32 for t in tiles)]
         nf = min(4, hit[0]['frames']) if hit else 1; out += struct.pack('<BH', nf, hit[0]['delay'] if hit else 0)
         for fr in range(1, nf):
-            for row in pat:
-                for b, f in row: out += struct.pack('<H', B.combo(src, b, f, fr))
+            for r, row in enumerate(pat):
+                for c, (b, f) in enumerate(row): out += struct.pack('<H', B.combo(src, b, fgp(r, c), fr))
     return out, len(L)
 
 def mesh_blob(ops):   # the element meshes at their source positions through tools/patch_lights.py --data-bin (the same cells / triangles as the built-in light)

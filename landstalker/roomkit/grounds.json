@@ -163,6 +163,7 @@
   },
   {
    "key": "earth",
+   "wall": "earth_cliff",
    "label": "Earth",
    "card": "",
    "group": "earth",
