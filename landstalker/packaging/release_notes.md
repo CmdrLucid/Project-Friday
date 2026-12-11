@@ -1,14 +1,5 @@
 **Project-Friday {VERSION} - Landstalker (Mega Drive) recompiled for Steam Deck / Linux and Windows.**
 
-### Project-Friday 2.0
-Landstalker, translated from the cartridge's 68000 code into a native program that is built on your machine from your own ROM. What 2.0 brings together:
-- **Own renderer:** widescreen with real map content, full height, CRT / scanline filters, xBR, de-dither, no sprite limit and no flicker
-- **Lighting:** torches, lava, windows and the sword light the rooms; figures, houses and trees cast shadows from their real 3D shape; day and night outdoors; particles, water reflections, heat haze, cloud shadows
-- **Comfort:** modern HUD, save states with pictures, quick items, sprint, fast forward, native pace (no slow motion in busy rooms), dialogue over the map
-- **Languages:** English, German, French, Spanish, Italian, Russian, Ukrainian, Korean, and Japanese from your own Japanese ROM
-- **Mod Workshop:** own music and sound effects, own texts and names, export / import of mods
-- **Steam Deck / Linux and Windows;** every addition can be switched off: with all options off the game plays like the original cartridge
-
 ### New since v2.0.0
 - **Achievements:** 16 of your own (story milestones, collections, challenges), a short message with sound when one unlocks (never over a text box), and a list with your progress (Options > Achievements). Earlier saves count: what you have reached unlocks when you load it. Switch the messages or the sound off in Options > Comfort
 - **Two endings:** Options > Language / Region > Ending. *Original* (default) is the story of the Japanese and German versions: the treasure sinks into the depths and no gold is added. *Alternate* is the English release ("We're rich!", the gold counter rises). Translated into every language of the game
