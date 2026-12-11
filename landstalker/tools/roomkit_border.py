@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""roomkit_border.py -- GROUNDS WITH A BORDER for own rooms (rugs, the Tibor dirt path, later the Destel channels): which original pixels a
+cell shows depends on which of its neighbours carry the same material (autotile like RPG Maker, but cut from the ORIGINAL rooms).
+Room editor plan 'Ground palette + editor redesign' (2026-12-11; recipes approved by the user picture by picture in the scratch folder
+lktest/boden/teppich: autotile.py = Mat, dual.py = Dual; moved here unchanged in their decisions, without PIL).
+
+  Mat  (rugs):  the material = connected cells around a seed cell whose quadrant centres show the seed's interior colours; every quadrant of a
+                material cell takes the original pixel at the same spot of a source cell with the same neighbour pattern (side x, side y, diagonal);
+                inner corners the original lacks = the edge piece whose border is nearer (Chebyshev join); outer corners optionally composed.
+  Dual (path):  corner ('dual grid') method: every quadrant of every cell NEAR the material looks at the 4 cells around its corner, so a fringe that
+                reaches into the neighbour cell comes along; patterns the original never shows (path ends) = the nearer straight edge.
+
+table(m) evaluates a material for every 3 x 3 neighbourhood (512 patterns) and quadrant once (tools/roomkit_cat.py, at the player's first start):
+the composer (tools/ownroom_compose.c) then only looks the pixel up.  Pixel order inside a cell = QPIX (same in C: lkr_qpix)."""
+import math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import roomterrain as T, roomkit, romroom
+
+Q4 = ((0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75))
+NONE = None   # 'leave the ground'
+
+def qpix():
+    """the pixels of one cell top in screen offsets from the cell's top corner (16 (x - y), 8 (x + y) - 16 h): per quadrant 0..3
+    (qx < 0 / > 0, qy < 0 / > 0 -> q = (qx > 0) + 2 (qy > 0)) the list of (ox, oy, fx, fy), oy 0..15 then ox -16..15"""
+    out = [[], [], [], []]
+    for oy in range(16):
+        for ox in range(-16, 16):
+            a = (ox + 0.5) / 16.0; b = (oy + 0.5) / 8.0; fx = (b + a) / 2; fy = (b - a) / 2
+            if 0 <= fx < 1 and 0 <= fy < 1: out[(fx >= 0.5) + 2 * (fy >= 0.5)].append((ox, oy, fx, fy))
+    return out
+QPIX = qpix()
+
+class Mat:
+    def __init__(self, rom, room, seed, fg_ids=(), extra_pal=(), floor=None, compose_outer=False, center=False, Hover=None, extra_holes=(), fill_holes=True):
+        self.compose_outer = compose_outer
+        self.room = room; a = romroom.arrays(romroom.decode(rom, room))
+        cells = {'BG': {p: [(room, v, 0)] for p, v in a['BG'].items() if v & 0x3FF},
+                 'FG': {p: [(room, v, 0)] for p, v in a['FG'].items() if (v & 0x3FF) and (fg_ids == 'all' or (v & 0x3FF) in fg_ids)}}
+        self.w, self.h, self.rgb, self.o = roomkit.render(rom, cells)
+        self.H = Hover if Hover is not None else T.room_H(rom, room)
+        self.inner = set()
+        for i in range(9):
+            for j in range(9): self.inner.add(self.px(seed, 0.3 + 0.05 * i, 0.3 + 0.05 * j))
+        hs = self.H(seed); C = {seed}; todo = [seed]
+        while todo:
+            c = todo.pop()
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (c[0] + d[0], c[1] + d[1])
+                if n in C or self.H(n) != hs: continue
+                if (self.px(n, 0.5, 0.5) in self.inner) if center else any(self.px(n, fx, fy) in self.inner for fx, fy in Q4): C.add(n); todo.append(n)
+        if floor is not None and not center:   # border in its OWN cells (V: room 685): neighbours of the same height without floor colour at 2+ quadrant centres
+            fl = set(self.px(floor, 0.1 + 0.1 * i, 0.1 + 0.1 * j) for i in range(9) for j in range(9))
+            for c in list(C):
+                for d in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+                    n = (c[0] + d[0], c[1] + d[1])
+                    if n not in C and self.H(n) == hs and sum(self.px(n, fx, fy) not in fl for fx, fy in Q4) >= 2: C.add(n)
+        xs = [c[0] for c in C]; ys = [c[1] for c in C]; self.holes = set()   # holes = objects on the material (V: crystal ball on the 685 rug): material for the keys, never a source
+        for x in (range(min(xs), max(xs) + 1) if fill_holes else ()):
+            for y in range(min(ys), max(ys) + 1):
+                if (x, y) not in C and all(any((x + d[0] * k, y + d[1] * k) in C for k in range(1, 30)) for d in ((1, 0), (-1, 0), (0, 1), (0, -1))): self.holes.add((x, y))
+        self.holes |= set(extra_holes)
+        C = C | self.holes; self.C = C
+        self.pal = set(self.inner) | set(extra_pal)   # border colours = what the edge cells show that the interior does not
+        for c in C:
+            for t in range(21):
+                for q in ((t / 20, 0.02), (t / 20, 0.98), (0.02, t / 20), (0.98, t / 20), (t / 20, 0.2), (t / 20, 0.8), (0.2, t / 20), (0.8, t / 20)):
+                    if not self.key(C, c, 1 if q[0] > 0.5 else -1, 1 if q[1] > 0.5 else -1) == (True, True, True): self.pal.add(self.px(c, *q))
+        self.src = {}
+        for c in C - self.holes:
+            if any((c[0] + i, c[1] + j) in self.holes for i in (-1, 0, 1) for j in (-1, 0, 1)): continue
+            for qx in (-1, 1):
+                for qy in (-1, 1):
+                    k = (qx, qy) + self.key(C, c, qx, qy)
+                    score = sum((c[0] + i, c[1] + j) in C for i in range(-2, 3) for j in range(-2, 3))
+                    self.src.setdefault(k, []).append((score, c))
+        for k in self.src: self.src[k].sort(reverse=True)
+    def px(self, c, fx, fy):
+        h = self.H(c)
+        if h is None: return (0, 0, 0)
+        x0, y0 = c[0] + fx - h, c[1] + fy - h
+        x = int(math.floor(16 * (x0 - y0) - self.o[0] + 1184)); y = int(math.floor(8 * (x0 + y0) + 192 - self.o[1]))
+        if not (0 <= x < self.w and 0 <= y < self.h): return (0, 0, 0)
+        i = 3 * (y * self.w + x); return (self.rgb[i], self.rgb[i + 1], self.rgb[i + 2])
+    @staticmethod
+    def key(Cs, c, qx, qy):
+        nx, ny = (c[0] + qx, c[1]) in Cs, (c[0], c[1] + qy) in Cs
+        return (nx, ny, nx and ny and (c[0] + qx, c[1] + qy) in Cs)
+    def sample(self, k, fx, fy):
+        first = None
+        for sc, s in self.src[k]:
+            p = self.px(s, fx, fy)
+            if first is None: first = p
+            if p in self.pal: return p
+        return first
+    def pixel(self, Cs, c, fx, fy):
+        qx = -1 if fx < 0.5 else 1; qy = -1 if fy < 0.5 else 1
+        k = (qx, qy) + self.key(Cs, c, qx, qy)
+        if self.compose_outer and k[2:] == (False, False, False):
+            dx = fx if qx < 0 else 1 - fx; dy = fy if qy < 0 else 1 - fy
+            ke = (qx, qy, False, True, False) if dx < dy else (qx, qy, True, False, False)
+            if ke in self.src: return self.sample(ke, fx, fy)
+        if k in self.src: return self.sample(k, fx, fy)
+        if k[2:] == (True, True, False):
+            dx = fx if qx < 0 else 1 - fx; dy = fy if qy < 0 else 1 - fy
+            ke = (qx, qy, True, False, False) if dx < dy else (qx, qy, False, True, False)
+            if ke in self.src: return self.sample(ke, fx, fy)
+        if k[2:] == (True, True, True) and (qx, qy, True, True, True) not in self.src:
+            for kk in self.src:
+                if kk[2:] == (True, True, True): return self.sample(kk, fx, fy)
+        return NONE
+    def cellpixel(self, Cs, c, fx, fy):   # what table() evaluates: None = leave the ground
+        return self.pixel(Cs, c, fx, fy) if c in Cs else NONE
+
+class Dual(Mat):
+    def __init__(self, rom, room, seed, floor=None, **kw):
+        Mat.__init__(self, rom, room, seed, floor=floor, **kw)
+        self.build_sources(seed)
+    def build_sources(self, seed):
+        C = self.C; hs = self.H(seed); self.dsrc = {}; self.dsrc9 = {}
+        ring = {(c[0] + i, c[1] + j) for c in C for i in (-1, 0, 1) for j in (-1, 0, 1)}
+        near_hole = {(h[0] + i, h[1] + j) for h in self.holes for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)}
+        for c in ring:
+            if c in self.holes or c in near_hole or self.H(c) != hs: continue
+            if any(self.H((c[0] + i, c[1] + j)) != hs for i in (-1, 0, 1) for j in (-1, 0, 1)): continue
+            for qx in (-1, 1):
+                for qy in (-1, 1):
+                    k = (qx, qy) + self.bits(C, c, qx, qy)
+                    score = sum(((c[0] + i, c[1] + j) in C) == (c in C) for i in range(-2, 3) for j in range(-2, 3))
+                    self.dsrc.setdefault(k, []).append((score, c))
+                    k9 = (qx, qy) + self.nine(C, c)
+                    self.dsrc9.setdefault(k9, []).append((score, c))
+        for k in self.dsrc: self.dsrc[k].sort(reverse=True)
+        for k in self.dsrc9: self.dsrc9[k].sort(reverse=True)
+    @staticmethod
+    def nine(Cs, c): return tuple((c[0] + i, c[1] + j) in Cs for j in (-1, 0, 1) for i in (-1, 0, 1))
+    @staticmethod
+    def bits(Cs, c, qx, qy): return (c in Cs, (c[0] + qx, c[1]) in Cs, (c[0], c[1] + qy) in Cs, (c[0] + qx, c[1] + qy) in Cs)
+    def dsample(self, k, fx, fy):
+        first = None
+        for sc, s in self.dsrc[k]:
+            p = self.px(s, fx, fy)
+            if first is None: first = p
+            if k[2] is False or p in self.pal: return p
+        return first
+    def cellpixel(self, Cs, c, fx, fy):
+        qx = -1 if fx < 0.5 else 1; qy = -1 if fy < 0.5 else 1
+        b = self.bits(Cs, c, qx, qy); k = (qx, qy) + b
+        if not any(b): return NONE
+        k9 = (qx, qy) + self.nine(Cs, c); bad = getattr(self, 'badsrc', set())
+        if getattr(self, 'use9', False) and k9 in self.dsrc9 and (all(b) or self.dsrc9[k9][0][1] not in bad or not (k in self.dsrc and self.dsrc[k][0][1] not in bad)):
+            first = None
+            for sc, s in self.dsrc9[k9]:
+                p = self.px(s, fx, fy)
+                if first is None: first = p
+                if not k[2] or p in self.pal: return p
+            return first
+        if k in self.dsrc: return self.dsample(k, fx, fy)
+        Kx, Ky = c[0] + (1 if qx > 0 else 0), c[1] + (1 if qy > 0 else 0)
+        four = [(Kx - 1, Ky - 1), (Kx, Ky - 1), (Kx - 1, Ky), (Kx, Ky)]
+        mat = [q for q in four if q in Cs]
+        if len(mat) in (1, 3):
+            odd = mat[0] if len(mat) == 1 else [q for q in four if q not in Cs][0]
+            sx = 1 if odd[0] == Kx else -1; sy = 1 if odd[1] == Ky else -1
+            u = (c[0] + fx - Kx) * sx; v = (c[1] + fy - Ky) * sy
+            partner = (odd[0], odd[1] - sy) if u < v else (odd[0] - sx, odd[1])
+            C2 = (Cs | {partner}) if len(mat) == 1 else (Cs - {partner})
+            k2 = (qx, qy) + self.bits(C2, c, qx, qy)
+            if k2 in self.dsrc: return self.dsample(k2, fx, fy)
+        if b[0]: return self.pixel(Cs, c, fx, fy)
+        return NONE
+
+class Carpet(Mat):
+    """the throne room carpet (scratch tep.py, approved 2026-12-11): the carpet = cells whose ANY quadrant centre is red (the gold border fills
+    the outer half of the edge cells), the connected piece on the given floor heights; cells at a height step are no sources; colours limited to
+    the carpet palette (V: FG $04A of room 51 = the back border, it carries a few wall pixels: the neighbour pixel along the row instead)."""
+    def __init__(self, rom, room, seed, box, heights, pal, fg_ids=()):
+        self.compose_outer = False; self.room = room; a = romroom.arrays(romroom.decode(rom, room))
+        cells = {'BG': {p: [(room, v, 0)] for p, v in a['BG'].items() if v & 0x3FF}, 'FG': {p: [(room, v, 0)] for p, v in a['FG'].items() if (v & 0x3FF) in fg_ids}}
+        self.w, self.h, self.rgb, self.o = roomkit.render(rom, cells); self.H = T.room_H(rom, room)
+        C = set()
+        for y in range(box[1], box[3]):
+            for x in range(box[0], box[2]):
+                if self.H((x, y)) is None: continue
+                if any(self.px((x, y), fx, fy)[0] > 150 and self.px((x, y), fx, fy)[1] < 90 for fx, fy in Q4): C.add((x, y))
+        comp = {seed}; todo = [seed]
+        while todo:
+            c = todo.pop()
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (c[0] + d[0], c[1] + d[1])
+                if n in C and n not in comp and self.H(n) in heights: comp.add(n); todo.append(n)
+        C = comp; self.C = C; self.holes = set(); self.pal = {tuple(q) for q in pal}
+        step = {c for c in C if any(self.H((c[0] + i, c[1] + j)) not in (None, self.H(c)) and (c[0] + i, c[1] + j) in C for i in (-1, 0, 1) for j in (-1, 0, 1))}
+        self.src = {}
+        for c in C - step:
+            for qx in (-1, 1):
+                for qy in (-1, 1):
+                    k = (qx, qy) + self.key(C, c, qx, qy)
+                    score = sum((c[0] + i, c[1] + j) in C for i in range(-2, 3) for j in range(-2, 3)) - (2 if self.H(c) != heights[0] else 0)
+                    self.src.setdefault(k, []).append((score, c))
+        for k in self.src: self.src[k].sort(reverse=True)
+    def sample(self, k, fx, fy):
+        first = None
+        for sc, s in self.src[k]:
+            p = self.px(s, fx, fy)
+            if first is None: first = p
+            if p in self.pal: return p
+        s = self.src[k][0][1]; h = self.H(s); x0, y0 = s[0] + fx - h, s[1] + fy - h
+        X = int(math.floor(16 * (x0 - y0) - self.o[0] + 1184)); Y = int(math.floor(8 * (x0 + y0) + 192 - self.o[1]))
+        for d in (-1, 1, -2, 2):
+            if 0 <= X + d < self.w and 0 <= Y < self.h:
+                i = 3 * (Y * self.w + X + d); p = (self.rgb[i], self.rgb[i + 1], self.rgb[i + 2])
+                if p in self.pal: return p
+        return first
+    def pixel(self, Cs, c, fx, fy):
+        qx = -1 if fx < 0.5 else 1; qy = -1 if fy < 0.5 else 1
+        k = (qx, qy) + self.key(Cs, c, qx, qy)
+        if k in self.src: return self.sample(k, fx, fy)
+        if k[2] and k[3] and not k[4]:
+            dx = fx if qx < 0 else 1 - fx; dy = fy if qy < 0 else 1 - fy
+            ke = (qx, qy, True, False, False) if dx < dy else (qx, qy, False, True, False)
+            if ke in self.src: return self.sample(ke, fx, fy)
+        return NONE
+
+class Channel(Dual):
+    """the Destel channels (scratch bach3.py, approved 2026-12-11): the water is drawn on the LAND plane (height 5; HM height 4 = collision only),
+    so a flat painted groove with the corner method.  Material = connected groups of blocked height-4 cells that show blue water in >= 30 % of
+    their cells (walls at height 4 show none); bridges = walkable height-5 cells with channel on both sides = holes; the whole 3 x 3
+    neighbourhood picks the piece (in a 2 wide channel the 4-cell corner is 'all water' both ways); sources whose 3 x 3 neighbourhood shows
+    thatch, dark wood or bed blossoms go last; land quadrants copy only the bank: a grass / white tuft pixel = our ground."""
+    GRASS = {(0, 72, 72), (0, 180, 0), (108, 72, 72), (0, 216, 180), (216, 216, 216), (252, 252, 252), (252, 216, 0)}
+    def __init__(self, rom, room, seed):
+        a = romroom.arrays(romroom.decode(rom, room)); hm = a['HM']
+        def Hland(c):
+            v = hm.get(c, 0x4000)
+            if v == 0x4000: return None
+            h = (v >> 8) & 15
+            return 5 if h in (4, 5) else h
+        Mat.__init__(self, rom, room, seed, fg_ids='all', Hover=Hland, center=True, fill_holes=False)
+        w4 = {c for c, v in hm.items() if v != 0x4000 and (v >> 8) & 15 == 4 and (v >> 8) & 0x40}
+        def blue(c):
+            n = 0
+            for fx in (0.2, 0.5, 0.8):
+                for fy in (0.2, 0.5, 0.8):
+                    r_, g_, b_ = self.px(c, fx, fy); n += b_ >= 108 and b_ > r_ + 60
+            return n
+        comps = []; seen = set()
+        for c in sorted(w4):
+            if c in seen: continue
+            comp = {c}; todo = [c]; seen.add(c)
+            while todo:
+                q = todo.pop()
+                for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (q[0] + d[0], q[1] + d[1])
+                    if n in w4 and n not in seen: seen.add(n); comp.add(n); todo.append(n)
+            comps.append(comp)
+        C = set()
+        for comp in comps:
+            if sum(blue(c) > 0 for c in comp) >= 0.3 * len(comp): C |= comp
+        br = set()
+        for c, v in hm.items():
+            if v == 0x4000 or (v >> 8) & 0x40 or (v >> 8) & 15 != 5: continue
+            for d in ((1, 0), (0, 1)):
+                if any((c[0] + d[0] * k, c[1] + d[1] * k) in C for k in (1, 2)) and any((c[0] - d[0] * k, c[1] - d[1] * k) in C for k in (1, 2)): br.add(c)
+        self.holes = br; self.C = C | br; self.pal = set()
+        for c in C:
+            for fx in (0.1, 0.3, 0.5, 0.7, 0.9):
+                for fy in (0.1, 0.3, 0.5, 0.7, 0.9): self.pal.add(self.px(c, fx, fy))
+        self.src = {}; self.build_sources(seed); self.use9 = True
+        cols = ((216, 108, 36), (144, 72, 0), (252, 180, 0)); hitc = set(); srcs = {s for d in (self.dsrc, self.dsrc9) for lst in d.values() for _, s in lst}
+        cand = {(s[0] + i, s[1] + j) for s in srcs for i in (-1, 0, 1) for j in (-1, 0, 1)}
+        for c in cand:
+            if self.H(c) is None: continue
+            if any(self.px(c, (i + 0.5) / 10, (j + 0.5) / 10) in cols for i in range(10) for j in range(10)): hitc.add(c)
+        self.badsrc = {s for s in srcs if any((s[0] + i, s[1] + j) in hitc for i in (-1, 0, 1) for j in (-1, 0, 1))}
+        for d in (self.dsrc, self.dsrc9):
+            for k, lst in d.items(): lst.sort(key=lambda e: (e[1] in self.badsrc, -e[0]))
+    def cellpixel(self, Cs, c, fx, fy):
+        p = Dual.cellpixel(self, Cs, c, fx, fy)
+        if p is None or c in Cs: return p
+        return None if p in self.GRASS else p
+
+def make(rom, bd):
+    """a material from its grounds.json 'border' recipe"""
+    kw = {k: (tuple(v) if k in ('floor',) else v) for k, v in bd.items() if k in ('floor', 'center', 'fg_ids', 'compose_outer')}
+    if 'fg_ids' in kw and kw['fg_ids'] != 'all': kw['fg_ids'] = tuple(kw['fg_ids'])
+    if bd['kind'] == 'channel': return Channel(rom, bd['room'], tuple(bd['seed']))
+    if bd['kind'] == 'carpet': return Carpet(rom, bd['room'], tuple(bd['seed']), bd['box'], tuple(bd['heights']), bd['pal'], tuple(bd.get('fg_ids', ())))
+    return (Dual if bd['kind'] == 'dual' else Mat)(rom, bd['room'], tuple(bd['seed']), **kw)
+
+def table(m, rgb9):
+    """-> (index [4 quadrants][512 patterns] of picture numbers (0 = leave the ground), pictures: lists of 64-ish 9 bit colours (0xFFFF = ground)).
+    Pattern bit n = neighbour (i, j) = (n % 3 - 1, n // 3 - 1) carries the material (bit 4 = the cell itself)."""
+    c = (0, 0); pics = [None]; seen = {}; idx = [[0] * 512 for _ in range(4)]
+    for pat in range(512):
+        Cs = {(n % 3 - 1, n // 3 - 1) for n in range(9) if pat >> n & 1}
+        for q in range(4):
+            px = []
+            for ox, oy, fx, fy in QPIX[q]:
+                p = m.cellpixel(Cs, c, fx, fy); px.append(0xFFFF if p is None or p == (255, 0, 255) else rgb9(p))
+            if all(v == 0xFFFF for v in px): continue
+            t = tuple(px)
+            if t not in seen: seen[t] = len(pics); pics.append(t)
+            idx[q][pat] = seen[t]
+    return idx, pics

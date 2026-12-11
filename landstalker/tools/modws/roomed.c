@@ -294,6 +294,15 @@ static void re_thumb(int x, int y, int w, int h, const char *name, int cat) {   
     if (cat == 1) { const lkc_elem *e = lkr_elem(re_cat, name); if (!e) return; int s = 1; while (e->w / s > w || e->h / s > h) s++;
         int ox = x + (w - e->w / s) / 2, oy = y + h - e->h / s;
         for (int j = 0; j < e->h / s; j++) for (int i = 0; i < e->w / s; i++) { uint16_t c = e->pix[(j * s) * e->w + i * s]; if (c != 0xFFFF) ws_rect(ox + i, oy + j, 1, 1, re_rgb(c)); } return; }
+    if (cat == 5 && lkr_ground(re_cat, name) >= 0 && re_cat->gr[lkr_ground(re_cat, name)].kind == 1) {   /* a ground with a border: a 3 x 3 patch of it in the middle of a 5 x 5 field, drawn like the game, fitted */
+        const int gi = lkr_ground(re_cat, name); lkr_qpix_init(); ws_rect(x, y, w, h, 0xFF2E3347u);
+        const double S = 160.0 / w > 80.0 / h ? 160.0 / w : 80.0 / h;   /* 5 cells = 160 x 80 picture pixels */
+        for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { const double px = (i - w / 2.0) * S, py = (j - h / 2.0) * S + 40; const double a = px / 16.0, b = py / 8.0;
+            const int cx = (int)floor((b + a) / 2), cy = (int)floor((b - a) / 2); if (cx < 0 || cy < 0 || cx > 4 || cy > 4) continue;
+            const int ox = (int)floor(px) - 16 * (cx - cy), oy = (int)floor(py) - 8 * (cx + cy); if (ox < -16 || ox >= 16 || oy < 0 || oy >= 16) continue;
+            int pat = 0; for (int q = 0; q < 9; q++) { const int nx = cx + q % 3 - 1, ny = cy + q / 3 - 1; if (nx >= 1 && nx <= 3 && ny >= 1 && ny <= 3) pat |= 1 << q; }
+            const int col = lkr_bpix(re_cat, gi, pat, lkr_qpix[oy][ox + 16]); ws_rect(x + i, y + j, 1, 1, col >= 0 ? re_rgb(col) : 0xFF3A4058u); }
+        return; }
     if (cat == 5) { const int gi = lkr_ground(re_cat, name); if (gi < 0) return; const lkc_ground *G = &re_cat->gr[gi];   /* the pattern tiled 1:1 */
         for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { const uint16_t *b = lkc_block(re_cat, G->blk[((j / 16) % G->py) * G->px + (i / 16) % G->px]); if (b) ws_rect(x + i, y + j, 1, 1, re_rgb(b[(j % 16) * 16 + i % 16])); } return; }
     if (cat == 2) { const lkc_stair *st = lkr_stair(re_cat, name); if (!st || !st->n) return; int mnx = 1 << 30, mny = 1 << 30, mxx = -(1 << 30), mxy = -(1 << 30);

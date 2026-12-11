@@ -1,5 +1,5 @@
 {
- "about": "Fill grounds for own rooms (room editor 'Grounds' drawer, look A2; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. 'key' is what room files store (never rename); 'label' / group names / areas are English workshop words (tools/modws/ui.json); 'card' = several grounds shown as ONE card with variants (they must follow each other); 'origin' = where it comes from (place + room, not translated). Order = palette order. Groups without grounds (carpet) show 'comes later'.",
+ "about": "Fill grounds for own rooms (room editor 'Grounds' drawer, look A2; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. 'key' is what room files store (never rename); 'label' / group names / areas are English workshop words (tools/modws/ui.json); 'card' = several grounds shown as ONE card with variants (they must follow each other); 'origin' = where it comes from (place + room, not translated). Order = palette order. Groups without grounds show 'comes later'. 'border' = a ground with a border (tools/roomkit_border.py: kind 'mat' = rug method, 'dual' = corner method, 'carpet' = the throne room carpet, 'channel' = the Destel channels; room, seed cell, optional floor cell, fg_ids, center): no pattern, the composer looks its pixels up by the 3 x 3 neighbourhood.",
  "groups": [
   {
    "key": "grass",
@@ -82,6 +82,23 @@
     [
      [
       71,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "grass_tibor",
+   "label": "Tibor grass",
+   "card": "",
+   "group": "grass",
+   "area": "Other",
+   "origin": "Tibor crossroads 451",
+   "room": 451,
+   "pattern": [
+    [
+     [
+      231,
       0
      ]
     ]
@@ -171,6 +188,27 @@
      ]
     ]
    ]
+  },
+  {
+   "key": "path",
+   "label": "Dirt path",
+   "card": "",
+   "group": "earth",
+   "area": "Other",
+   "origin": "Tibor crossroads 451",
+   "border": {
+    "kind": "dual",
+    "room": 451,
+    "seed": [
+     10,
+     27
+    ],
+    "floor": [
+     5,
+     27
+    ],
+    "center": true
+   }
   },
   {
    "key": "castle_stone",
@@ -358,6 +396,22 @@
      ]
     ]
    ]
+  },
+  {
+   "key": "channel",
+   "label": "Channel",
+   "card": "",
+   "group": "water",
+   "area": "Destel",
+   "origin": "Destel 726",
+   "border": {
+    "kind": "channel",
+    "room": 726,
+    "seed": [
+     27,
+     34
+    ]
+   }
   },
   {
    "key": "water_1",
@@ -619,6 +673,124 @@
      ]
     ]
    ]
+  },
+  {
+   "key": "rug_green",
+   "label": "Green rug",
+   "card": "",
+   "group": "carpet",
+   "area": "Mercator",
+   "origin": "Mercator house 683",
+   "border": {
+    "kind": "mat",
+    "room": 683,
+    "seed": [
+     9,
+     12
+    ]
+   }
+  },
+  {
+   "key": "rug_red",
+   "label": "Red rug",
+   "card": "",
+   "group": "carpet",
+   "area": "Mercator",
+   "origin": "Mercator house 673",
+   "border": {
+    "kind": "mat",
+    "room": 673,
+    "seed": [
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "key": "rug_orange",
+   "label": "Orange rug",
+   "card": "",
+   "group": "carpet",
+   "area": "Mercator",
+   "origin": "Mercator house 685",
+   "border": {
+    "kind": "mat",
+    "room": 685,
+    "seed": [
+     11,
+     11
+    ],
+    "floor": [
+     16,
+     14
+    ]
+   }
+  },
+  {
+   "key": "carpet_throne",
+   "label": "Throne carpet",
+   "card": "",
+   "group": "carpet",
+   "area": "Castles",
+   "origin": "Mercator throne room 51",
+   "border": {
+    "kind": "carpet",
+    "room": 51,
+    "seed": [
+     17,
+     20
+    ],
+    "box": [
+     5,
+     5,
+     35,
+     45
+    ],
+    "heights": [
+     6,
+     7
+    ],
+    "fg_ids": [
+     74
+    ],
+    "pal": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      108,
+      0,
+      0
+     ],
+     [
+      180,
+      36,
+      36
+     ],
+     [
+      252,
+      72,
+      72
+     ],
+     [
+      216,
+      216,
+      108
+     ],
+     [
+      144,
+      144,
+      36
+     ],
+     [
+      72,
+      72,
+      36
+     ]
+    ]
+   }
   }
  ]
 }
