@@ -114,7 +114,7 @@ def export(rom, spec, room, tpl):
     for col in exits:                                            # an edge exit as the original builds it (V: Destel 726 front edge to 482):
         c = col['door']; assert c in hm and not hm[c] & 0x4000, 'exit %s is not a free floor cell' % (c,)
         h8 = hm[c] & 0x0F00; hm[c] = h8 | FT[col['dir']]        # door cell (type 1..4: the walk-out runs that way once Nigel is near its far edge),
-        if 'corr' in col: hm[col['corr']] = 0x2100 | h8; hm[col['warp']] = 0x2106 | h8   # corridor ($21xx: blocked for NPCs only), warp cell (type 6)
+        if 'corr' in col: hm[col['corr']] = 0x2000 | h8; hm[col['warp']] = 0x2006 | h8   # corridor (flag $2: blocked for NPCs only) + the door's height (2026-12-12: was 0x2100 | h8 = height OR 1), warp cell (type 6)
     st = spec.get('start')
     if not st:                                                   # default: the cell nearest the room's front centre with 2 free cells all around
         free = lambda c: c in hm and not hm[c] & 0xF000

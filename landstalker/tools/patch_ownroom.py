@@ -155,6 +155,7 @@ static const char *lk_or_catpath(void) {
 static lk_or_t *lk_or_grave[2]; static int lk_or_gi;
 static void lk_or_bury(lk_or_t *o) { lk_or_t *d = lk_or_grave[lk_or_gi]; if (d) { free(d->anim); free(d->pic); free(d->z16); free(d->pl); free(d->ltd); free(d); } lk_or_grave[lk_or_gi] = o; lk_or_gi ^= 1; }
 static int lk_or_lastroom = -1;   /* the room number the last lk_or_json composed (-1 = failed) */
+static char lk_or_dir[600];   /* v17: the folder of the room files (the editor's rooms / LANDSTALKER_OWNROOM) */
 static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomkit json): composed here (start switch / the editor's 'Test room') */
   FILE *f = fopen(fnm, "rb"); long n; char *txt, err[256]; lkj *spec, *q; lkr_room *R; lk_or_t *r; int room = auto_room, tpl = 726, i; size_t bl;
   lk_or_lastroom = -1;
@@ -178,6 +179,7 @@ static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomk
   r->ltd = lkr_lightblob(R, &bl); r->nltd = (long)bl; lkr_room_free(R);
   if (lk_or_rooms[room]) lk_or_bury(lk_or_rooms[room]); else lk_or_n++;   /* the old one may still be drawn this frame: freed two replacements later */
   lk_or_rooms[room] = r; lk_or_lastroom = room;
+  { const char *sl = strrchr(fnm, '/'); if (sl && sl - fnm < (long)sizeof lk_or_dir - 1) { memcpy(lk_or_dir, fnm, (size_t)(sl - fnm)); lk_or_dir[sl - fnm] = 0; } }   /* v17: where the next unknown own room is looked for */
   printf("ownroom: %s composed: room %d (template %d), picture %d x %d, %d exit(s), %d plant models, start = LANDSTALKER_WARP=%d:%d.08,%d.08\n", fnm, room, tpl, r->W, r->H, r->nex, r->npl, room, r->sx + 12, r->sy + 12);
   fflush(stdout);
 }
@@ -203,7 +205,21 @@ static void lk_or_put(const lk_or_t *r) {   /* the own height map in, the templa
   for (i = 0; i < 2 * 74 * 74; i++) { bus_write8(0xFF7C02u + (uint32_t)i, 0); bus_write8(0xFFA6CAu + (uint32_t)i, 0); }
 }
 static int lk_or_reapply;   /* v13: LoadRoomParams ran for an own room outside a full room load (LoadRoom $002996 when the Start menu / a shop closes) */
+static int lk_or_orig;   /* (defined with the Test room code below) */
+static int lk_or_find(int room) {   /* v17 (user 2026-12-12: an exit into a room made after the test started crashed: the game read ROM tables of 'room 1024'): compose that room from its file now */
+  DIR *dd; struct dirent *de; char pth[1024]; int found = 0;
+  if (!lk_or_dir[0] || !(dd = opendir(lk_or_dir))) return 0;
+  while (!found && (de = readdir(dd)) != NULL) { size_t L = strlen(de->d_name); FILE *f; char buf[512]; size_t n; const char *q;
+    if (L < 6 || strcmp(de->d_name + L - 5, ".json")) continue; snprintf(pth, sizeof pth, "%s/%s", lk_or_dir, de->d_name);
+    if (!(f = fopen(pth, "rb"))) continue; n = fread(buf, 1, sizeof buf - 1, f); fclose(f); buf[n] = 0;
+    if ((q = strstr(buf, "\"room\":")) && atoi(q + 7) == room) { int st = lk_or_state; lk_or_state = 1; lk_or_json(pth, room); if (!lk_or_rooms[room]) lk_or_state = st; found = lk_or_rooms[room] != NULL; } }
+  closedir(dd); return found;
+}
 static void lk_or_h_params(void) {   /* LoadRoomParams: d0 = room -> the template room for the ROM tables */
+  { const int rm = (int)(g_m68k.d[0] & 0xFFFF);
+    if (rm >= 816 && rm < LK_OR_MAX && !lk_or_get(rm) && !lk_or_find(rm)) {   /* an own room nobody can build: never let the game read ROM tables past room 815 */
+      const int back = lk_or_orig >= 0 ? lk_or_orig : 726; printf("ownroom: frame %ld: room %d is not there (no room file with that number), going to room %d instead\n", platform_frame_number(), rm, back); fflush(stdout);
+      g_m68k.d[0] = (g_m68k.d[0] & 0xFFFF0000u) | (uint32_t)back; bus_write16(0xFF1204u, (uint16_t)back); bus_write16(0xFF1206u, (uint16_t)back); } }   /* (the room words too: SetRoomVisited / sprites read them) */
   const lk_or_t *r = lk_or_get((int)(g_m68k.d[0] & 0xFFFF));
   if (r) { g_m68k.d[0] = (g_m68k.d[0] & 0xFFFF0000u) | (uint32_t)r->tpl; lk_or_reapply = 1; }   /* (a full room load clears the flag again in SetPlayerZ) */
   lk_or_o_params();
