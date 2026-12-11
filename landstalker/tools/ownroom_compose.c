@@ -44,8 +44,8 @@ typedef struct { char name[16]; int dir, width, door[2], hs, X0, Y0, N; uint16_t
 typedef struct { char name[16]; int fx, fy, htop; int8_t rel[6]; uint8_t side[6]; int n; int16_t (*px)[2]; uint16_t *col; uint8_t *cop; } lkc_stair;
 typedef struct { char name[24]; int g, rx, ry, w, h, nfp; uint16_t *pix; int8_t (*fpo)[2]; uint16_t *fpw; int npl, plantcells; uint8_t plm[8]; int16_t plo[8][3];
   int mesh, src[3]; int16_t a[7]; uint32_t su, tn, nc, nf; const int16_t (*cells)[4]; const float *tris; } lkc_elem;
-typedef struct { char key[24], label[32]; int group, py, px; uint16_t blk[4]; } lkc_ground;   /* a fill ground (roomkit/grounds.json): pattern py x px (<= 2 x 2) of blocks, repeated per cell */
-typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; } lkc_cat;
+typedef struct { char key[24], label[32], card[24], origin[32]; int group, area, py, px; uint16_t blk[4]; } lkc_ground;   /* a fill ground (roomkit/grounds.json): pattern py x px (<= 2 x 2) of blocks, repeated per cell; card = variants shown as one card */
+typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; int ngrp, nar; char grs[16][24], grn[16][32], arn[16][24]; } lkc_cat;
 
 static void lkc_free(lkc_cat *c) { int i; if (!c) return; for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
   for (i = 0; i < c->ns; i++) { free(c->st[i].px); free(c->st[i].col); free(c->st[i].cop); } for (i = 0; i < c->ne; i++) { free(c->el[i].pix); free(c->el[i].fpo); free(c->el[i].fpw); }
@@ -78,9 +78,13 @@ static lkc_cat *lkc_load(const char *path) {
         RD(uint8_t, me); m->mesh = me;
         if (me) { int16_t s3[3]; for (k = 0; k < 3; k++) RD(int16_t, s3[k]); m->src[0] = s3[0]; m->src[1] = s3[1]; m->src[2] = s3[2]; for (k = 0; k < 7; k++) RD(int16_t, m->a[k]);
           RD(uint32_t, m->su); RD(uint32_t, m->tn); RD(uint32_t, m->nc); m->cells = (const int16_t (*)[4])p; p += 8 * m->nc; RD(uint32_t, m->nf); m->tris = (const float *)p; p += 4 * m->nf; if (p > e) goto bad; } } }
-    else if (!strcmp(tag, "GRND")) { uint32_t n; RD(uint32_t, n); c->ng = (int)n; c->gr = (lkc_ground *)calloc(n + 1, sizeof *c->gr);
-      for (i = 0; i < c->ng; i++) { lkc_ground *g = &c->gr[i]; uint8_t a4[4]; memcpy(g->key, p, 24); g->key[23] = 0; p += 24; memcpy(g->label, p, 32); g->label[31] = 0; p += 32; for (k = 0; k < 4; k++) RD(uint8_t, a4[k]);
-        g->group = a4[0]; g->py = a4[1] < 1 ? 1 : a4[1] > 2 ? 2 : a4[1]; g->px = a4[2] < 1 ? 1 : a4[2] > 2 ? 2 : a4[2]; for (k = 0; k < a4[1] * a4[2]; k++) { uint16_t b; RD(uint16_t, b); if (k < 4) g->blk[k] = b; } } }
+    else if (!strcmp(tag, "GRN2")) { uint32_t n; uint8_t m; RD(uint8_t, m); c->ngrp = m > 16 ? 16 : m;
+      for (i = 0; i < m; i++) { if (p + 56 > e) goto bad; if (i < 16) { memcpy(c->grs[i], p, 24); c->grs[i][23] = 0; memcpy(c->grn[i], p + 24, 32); c->grn[i][31] = 0; } p += 56; }
+      RD(uint8_t, m); c->nar = m > 16 ? 16 : m; for (i = 0; i < m; i++) { if (p + 24 > e) goto bad; if (i < 16) { memcpy(c->arn[i], p, 24); c->arn[i][23] = 0; } p += 24; }
+      RD(uint32_t, n); c->ng = (int)n; c->gr = (lkc_ground *)calloc(n + 1, sizeof *c->gr);
+      for (i = 0; i < c->ng; i++) { lkc_ground *g = &c->gr[i]; uint8_t a4[4]; if (p + 112 > e) goto bad; memcpy(g->key, p, 24); g->key[23] = 0; memcpy(g->label, p + 24, 32); g->label[31] = 0;
+        memcpy(g->card, p + 56, 24); g->card[23] = 0; memcpy(g->origin, p + 80, 32); g->origin[31] = 0; p += 112; for (k = 0; k < 4; k++) RD(uint8_t, a4[k]);
+        g->group = a4[0]; g->area = a4[1]; g->py = a4[2] < 1 ? 1 : a4[2] > 2 ? 2 : a4[2]; g->px = a4[3] < 1 ? 1 : a4[3] > 2 ? 2 : a4[3]; for (k = 0; k < a4[2] * a4[3]; k++) { uint16_t b; RD(uint16_t, b); if (k < 4) g->blk[k] = b; } } }
     p = se; }
   return c;
  bad: fprintf(stderr, "roomkit: catalogue %s damaged\n", path); lkc_free(c); return NULL;

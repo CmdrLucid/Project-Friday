@@ -484,8 +484,75 @@ static void ws_box(int x0, int y0, int x1, int y1, uint32_t fill) {   /* the men
     ws_rect(x0 + 1, y0, x1 - x0 - 1, 1, WS_EDGE); ws_rect(x0 + 1, y1, x1 - x0 - 1, 1, WS_EDGE); ws_rect(x0, y0 + 1, 1, y1 - y0 - 1, WS_EDGE); ws_rect(x1, y0 + 1, 1, y1 - y0 - 1, WS_EDGE);
     ws_rect(x0 + 1, y0 + 1, x1 - x0 - 1, y1 - y0 - 1, WS_WHITE); ws_rect(x0 + 2, y0 + 2, x1 - x0 - 3, y1 - y0 - 3, fill);
 }
-static int ws_tw(const char *t) { int w = 0; while (*t) w += lk_ws_adv(&lk_ws_f[0], lk_ws_utf8(&t)); return w; }
+/* SMOOTH FONT (room editor look A2, user 2026-12-11: 'weg von der Pixelschrift, damit es uebersichtlicher wird'): Noto Sans tables lang/ws_aa<S>.dat
+   (tools/wsfont_aa.py, 4 bit alpha, one per scale 1..4; larger scales stretch the 4 table).  While lk_ws_smooth is set, ws_tw / ws_text / ws_wrap use it;
+   letters it lacks come from Galmuri 11. */
+static int lk_ws_smooth;
+typedef struct { uint8_t *d; int S, em, asc, tried; uint32_t n; long sz; } lk_wsa_t;
+static lk_wsa_t lk_ws_a;
+static int lk_ws_aa_ok(void) {
+    const int S = lk_ws_sc < 1 ? 1 : lk_ws_sc > 4 ? 4 : lk_ws_sc;
+    if (lk_ws_a.d && lk_ws_a.S == S) return 1;
+    if (lk_ws_a.tried == S) return 0;
+    free(lk_ws_a.d); memset(&lk_ws_a, 0, sizeof lk_ws_a); lk_ws_a.tried = S;
+    char dir[900], p[1000], name[32]; FILE *fp = NULL; long n; snprintf(name, sizeof name, "ws_aa%d.dat", S);
+    for (int k = 0; k < 3 && !fp; k++) { const char *e = getenv("LANDSTALKER_WSFONTDIR");
+        if (k == 0) { if (!(e && *e)) continue; snprintf(dir, sizeof dir, "%s", e); }
+        else { char *b = SDL_GetBasePath(); snprintf(dir, sizeof dir, k == 1 ? "%slang" : "%s../lang", b ? b : "./"); if (b) SDL_free(b); }
+        snprintf(p, sizeof p, "%s/%s", dir, name); fp = fopen(p, "rb"); }
+    if (!fp) { printf("modws: %s missing (pixel font instead)\n", name); return 0; }
+    fseek(fp, 0, SEEK_END); n = ftell(fp); fseek(fp, 0, SEEK_SET);
+    if (n > 16 && n < (32L << 20)) { lk_ws_a.d = (uint8_t *)malloc((size_t)n); if (lk_ws_a.d && fread(lk_ws_a.d, 1, (size_t)n, fp) != (size_t)n) { free(lk_ws_a.d); lk_ws_a.d = NULL; } }
+    fclose(fp);
+    if (!lk_ws_a.d || memcmp(lk_ws_a.d, "WSA1", 4)) { free(lk_ws_a.d); lk_ws_a.d = NULL; printf("modws: %s unreadable\n", name); return 0; }
+    { const uint8_t *d = lk_ws_a.d; lk_ws_a.S = d[4] | d[5] << 8; lk_ws_a.em = d[6] | d[7] << 8; lk_ws_a.asc = d[8] | d[9] << 8; lk_ws_a.n = (uint32_t)d[10] | (uint32_t)d[11] << 8 | (uint32_t)d[12] << 16 | (uint32_t)d[13] << 24; lk_ws_a.sz = n; }
+    if (16 + 8L * lk_ws_a.n > n || lk_ws_a.S != S) { free(lk_ws_a.d); lk_ws_a.d = NULL; printf("modws: %s damaged\n", name); return 0; }
+    lk_ws_a.tried = 0; printf("modws: %s: %u glyphs, em %d px, %ld KB\n", name, lk_ws_a.n, lk_ws_a.em, n / 1024); return 1;
+}
+static const uint8_t *lk_ws_aa_glyph(uint32_t cp) {   /* the record of a code point (binary search in the index), NULL = not in the table */
+    uint32_t lo = 0, hi = lk_ws_a.n; const uint8_t *d = lk_ws_a.d;
+    while (lo < hi) { const uint32_t m = (lo + hi) / 2; const uint8_t *r = d + 16 + 8 * (size_t)m; const uint32_t c = (uint32_t)r[0] | (uint32_t)r[1] << 8 | (uint32_t)r[2] << 16 | (uint32_t)r[3] << 24;
+        if (c == cp) { const uint32_t o = (uint32_t)r[4] | (uint32_t)r[5] << 8 | (uint32_t)r[6] << 16 | (uint32_t)r[7] << 24; return o + 8 < (uint32_t)lk_ws_a.sz ? d + o : NULL; }
+        if (c < cp) lo = m + 1; else hi = m; }
+    return NULL;
+}
+static int lk_ws_aa_adv(uint32_t cp) {   /* advance in 1/16 device pixels */
+    const uint8_t *g = lk_ws_aa_glyph(cp); if (g) return (g[0] | g[1] << 8) * lk_ws_sc / lk_ws_a.S;
+    return lk_ws_adv(&lk_ws_f[0], cp) * lk_ws_sc * 16;
+}
+static void lk_ws_aa_ch(int x16, int y, uint32_t cp, uint32_t c) {   /* one letter: pen at x16 (1/16 device px), logical text top y */
+    const uint8_t *g = lk_ws_aa_glyph(cp);
+    if (!g) { lk_ws_ch(&lk_ws_f[0], x16 / 16, (y - 3) * lk_ws_sc, cp, lk_ws_sc, c); return; }
+    const int S = lk_ws_a.S, sc = lk_ws_sc, xo = (int16_t)(g[2] | g[3] << 8), yo = (int16_t)(g[4] | g[5] << 8), w = g[6], h = g[7], rb = (w + 1) / 2;
+    const uint8_t *a = g + 8; const int px0 = (x16 + 8) / 16 + xo * sc / S, py0 = y * sc + yo * sc / S, W = w * sc / S, H = h * sc / S;
+    const uint32_t cr = (c >> 16) & 255, cg = (c >> 8) & 255, cb = c & 255;
+    for (int j = 0; j < H; j++) { const int Y = py0 + j; if (Y < 0 || Y >= lk_ws_bh || Y >= lk_ws_cy) continue; const int sj = j * S / sc;
+        for (int i = 0; i < W; i++) { const int X = px0 + i; if (X < 0 || X >= lk_ws_bw) continue; const int si = i * S / sc;
+            const int v = (a[sj * rb + si / 2] >> ((si & 1) ? 0 : 4)) & 15; if (!v) continue; const uint32_t al = (uint32_t)v * 17;
+            uint32_t *q = lk_ws_buf + (size_t)Y * lk_ws_bw + X, o = *q;
+            *q = 0xFF000000u | ((((o >> 16) & 255) * (255 - al) + cr * al) / 255) << 16 | ((((o >> 8) & 255) * (255 - al) + cg * al) / 255) << 8 | (((o & 255) * (255 - al) + cb * al) / 255); } }
+}
+static int lk_ws_aa_tw16(const char *t) { int w = 0; while (*t) w += lk_ws_aa_adv(lk_ws_utf8(&t)); return w; }
+static int lk_ws_aa_text(int x, int y, const char *t, uint32_t c, int maxw) {   /* ws_text with the smooth font (logical in / out) */
+    const int sc16 = lk_ws_sc * 16, ell = lk_ws_aa_adv(0x2026); int cx = x * sc16; const int lim = maxw > 0 && lk_ws_aa_tw16(t) > maxw * sc16 ? (x + maxw) * sc16 : 0;
+    while (*t) { const char *q = t; uint32_t cp = lk_ws_utf8(&q); if (cp == '\n') cp = ' '; const int a = lk_ws_aa_adv(cp);
+        if (lim && cx + a > lim - ell) { lk_ws_aa_ch(cx, y, 0x2026, c); cx += ell; break; }
+        lk_ws_aa_ch(cx, y, cp, c); cx += a; t = q; }
+    return (cx + sc16 - 1) / sc16;
+}
+static int lk_ws_aa_wrap(int x, int y, int w, int maxlines, const char *t, uint32_t c) {   /* ws_wrap with the smooth font */
+    const int sc16 = lk_ws_sc * 16, x0 = x * sc16, x1 = (x + w) * sc16; int cx = x0, n = 1;
+    while (*t && n <= maxlines) {
+        if (*t == '\n') { t++; cx = x0; y += 14; n++; continue; }
+        const char *q = t; int ww = 0; while (*q && *q != ' ' && *q != '\n') ww += lk_ws_aa_adv(lk_ws_utf8(&q));
+        if (cx > x0 && cx + ww > x1) { cx = x0; y += 14; if (++n > maxlines) break; }
+        while (t < q) { uint32_t cp = lk_ws_utf8(&t); const int a = lk_ws_aa_adv(cp); if (cx + a > x1 && cx > x0) { cx = x0; y += 14; if (++n > maxlines) return n - 1; } lk_ws_aa_ch(cx, y, cp, c); cx += a; }
+        while (*t == ' ') { t++; cx += lk_ws_aa_adv(' '); } }
+    return n > maxlines ? maxlines : n;
+}
+static int ws_tw(const char *t) { if (lk_ws_smooth && lk_ws_aa_ok()) return (lk_ws_aa_tw16(t) + lk_ws_sc * 16 - 1) / (lk_ws_sc * 16); int w = 0; while (*t) w += lk_ws_adv(&lk_ws_f[0], lk_ws_utf8(&t)); return w; }
 static int ws_text(int x, int y, const char *t, uint32_t c, int maxw) {   /* one line at logical (x, y) = top of the capitals; cut with an ellipsis at maxw (0 = no limit); returns the end x */
+    if (lk_ws_smooth && lk_ws_aa_ok()) return lk_ws_aa_text(x, y, t, c, maxw);
     const lk_wsf_t *f = &lk_ws_f[0]; int cx = x, ell = lk_ws_adv(f, 0x2026);
     if (!f->d) return x;
     if (maxw > 0 && ws_tw(t) <= maxw) maxw = 0;   /* the whole text fits: no ellipsis (2026-12-10: the room kept for the '...' cut 'SUCCES DEBLOQUE' that fitted) */
@@ -497,6 +564,7 @@ static int ws_text(int x, int y, const char *t, uint32_t c, int maxw) {   /* one
     return cx;
 }
 static int ws_wrap(int x, int y, int w, int maxlines, const char *t, uint32_t c) {   /* word wrap (real line breaks kept); returns the number of lines */
+    if (lk_ws_smooth && lk_ws_aa_ok()) return lk_ws_aa_wrap(x, y, w, maxlines, t, c);
     const lk_wsf_t *f = &lk_ws_f[0]; int cx = x, n = 1;
     while (*t && n <= maxlines) {
         if (*t == '\n') { t++; cx = x; y += 14; n++; continue; }
@@ -1141,8 +1209,10 @@ static void lk_ws_render(int W, int H) {
     for (size_t i = 0; i < (size_t)W * H; i++) lk_ws_buf[i] = 0xFF101010u;
     if (!lk_ws_f[0].d) { lk_ws_fill(0, 0, W, 8, WS_RED); return; }
     lk_ws_nhit = 0;
+    lk_ws_smooth = lk_ws_tab == 5 && !LK_WS_LIST();   /* the room editor (look A2): the whole page in the smooth font, tab bar and footer too */
     lk_ws_tabbar();
     if (LK_WS_LIST()) lk_ws_page_texts(); else if (lk_ws_tab == 0) lk_ws_page_music(); else if (lk_ws_tab == 4) lk_ws_page_sfx(); else if (lk_ws_tab == 5) lk_re_page(); else lk_ws_page_mods();
+    lk_ws_smooth = 0;
     ws_pointer();
     lk_ws_ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
 }
