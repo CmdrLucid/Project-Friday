@@ -1,0 +1,117 @@
+{
+ "version": 1,
+ "name": "Lilac cave rock wall (room 220, 3 units)",
+ "note": "Rock terraces of the lilac cave room 220 (tileset + palette of the lilac ground 224; normal floor at the foot). Pieces include the FG layer. Sources found by the 3 x 3 height pattern with exact height differences (survey 2026-12-12; the red cave 522 was dropped: its wall feet stand in the red pool, user 2026-12-12). TRIAL: user OK open.",
+ "step": 3,
+ "grass": {
+  "room": 220,
+  "bg_block": 0,
+  "fg_block": 0,
+  "cell": [
+   17,
+   19
+  ]
+ },
+ "pieces": [
+  {
+   "name": "light wall top (face to +y)",
+   "cfg": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    -3,
+    -3,
+    -3
+   ],
+   "room": 220,
+   "by_parity": {
+    "0": [
+     15,
+     20
+    ],
+    "1": [
+     14,
+     20
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "light wall foot",
+   "cfg": [
+    3,
+    3,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "room": 220,
+   "by_parity": {
+    "0": [
+     14,
+     21
+    ],
+    "1": [
+     15,
+     21
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "dark wall top (face to +x)",
+   "cfg": [
+    0,
+    0,
+    -3,
+    0,
+    -3,
+    0,
+    0,
+    -3
+   ],
+   "room": 220,
+   "by_parity": {
+    "0": [
+     42,
+     9
+    ],
+    "1": [
+     42,
+     10
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "dark wall foot",
+   "cfg": [
+    3,
+    0,
+    0,
+    3,
+    0,
+    3,
+    0,
+    0
+   ],
+   "room": 220,
+   "by_parity": {
+    "0": [
+     43,
+     10
+    ],
+    "1": [
+     43,
+     9
+    ]
+   },
+   "fg": true
+  }
+ ]
+}

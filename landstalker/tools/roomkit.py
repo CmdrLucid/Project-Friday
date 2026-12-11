@@ -21,16 +21,20 @@ import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import romroom, romgfx, romrender
 
+def pal_swap(room, pal_room):
+    """source id for 'room's pieces drawn in 'pal_room's palette (both rooms must share the tileset; user 2026-12-12: red cave = lilac cave 220 in the palette of 522)"""
+    return room | ((pal_room + 1) << 16) if pal_room is not None else room
+
 class Src:
     cache = {}
     @classmethod
     def get(cls, rom, room):
-        if room not in cls.cache:
-            s = cls(); s.room = room
-            s.g = romgfx.room_gfx(rom, room)
+        if room not in cls.cache:   # room >= 0x10000 = palette swap (pal_swap()): the tiles / blocks / arrays of room & 0xFFFF in the palette of room (room >> 16) - 1
+            s = cls(); s.room = room; real = room & 0xFFFF
+            s.g = romgfx.room_gfx(rom, real)
             if s.g['anim']: s.g['tiles'] = romgfx.apply_anim(s.g['tiles'], rom, s.g['anim'], 0)
-            s.arr = romroom.arrays(romroom.decode(rom, room))
-            s.pal0 = [0, 0x0CCC] + s.g['pal0'] + [0]
+            s.arr = romroom.arrays(romroom.decode(rom, real))
+            s.pal0 = [0, 0x0CCC] + (romgfx.room_gfx(rom, (room >> 16) - 1)['pal0'] if room >> 16 else s.g['pal0']) + [0]
             s.tp = romrender.tile_cache(s.g['tiles'])
             cls.cache[room] = s
         return cls.cache[room]

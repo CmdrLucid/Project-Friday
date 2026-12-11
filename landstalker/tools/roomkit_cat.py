@@ -131,15 +131,16 @@ def grounds(B):   # roomkit/grounds.json: the editor's grounds: groups, areas, t
             out += struct.pack('<HBH', len(pics), nf, delay) + b''.join(struct.pack('<512H', *idx[q]) for q in range(4))
             out += struct.pack('<%dH' % (64 * nf), *([0xFFFF] * 64 * nf)) + b''.join(struct.pack('<%dH' % (64 * nf), *p) for p in pics[1:])
             continue
+        src = roomkit.pal_swap(e['room'], e.get('palette_room'))   # 'palette_room': the ground drawn in another room's palette (same tileset; red cave 2026-12-12)
         for row in pat:
-            for b, f in row: out += struct.pack('<H', B.combo(e['room'], b, f))
+            for b, f in row: out += struct.pack('<H', B.combo(src, b, f))
         # moving grounds (water): the animated tile group whose VRAM tiles the pattern uses -> its frames (2..4) and delay (game loop steps per frame)
-        s = roomkit.Src.get(B.rom, e['room']); tiles = {wd & 0x7FF for row in pat for b, f in row for w0 in (b, f) if w0 & 0x3FF for wd in s.g['blocks'][w0 & 0x3FF]}
+        s = roomkit.Src.get(B.rom, src); tiles = {wd & 0x7FF for row in pat for b, f in row for w0 in (b, f) if w0 & 0x3FF for wd in s.g['blocks'][w0 & 0x3FF]}
         hit = [g for g in s.g['anim'] if any(g['dest'] // 32 <= t < (g['dest'] + g['words'] * 2) // 32 for t in tiles)]
         nf = min(4, hit[0]['frames']) if hit else 1; out += struct.pack('<BH', nf, hit[0]['delay'] if hit else 0)
         for fr in range(1, nf):
             for row in pat:
-                for b, f in row: out += struct.pack('<H', B.combo(e['room'], b, f, fr))
+                for b, f in row: out += struct.pack('<H', B.combo(src, b, f, fr))
     return out, len(L)
 
 def mesh_blob(ops):   # the element meshes at their source positions through tools/patch_lights.py --data-bin (the same cells / triangles as the built-in light)

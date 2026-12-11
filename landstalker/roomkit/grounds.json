@@ -269,6 +269,7 @@
   },
   {
    "key": "scales",
+   "wall": "dungeon_brick",
    "label": "Scales",
    "card": "",
    "group": "stone",
@@ -286,6 +287,7 @@
   },
   {
    "key": "cave_violet",
+   "wall": "cave_lilac",
    "label": "Lilac",
    "card": "",
    "group": "stone",
@@ -300,6 +302,18 @@
      ]
     ]
    ]
+  },
+  {
+   "key": "cave_red",
+   "wall": "cave_red",
+   "label": "Red cave",
+   "card": "",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Thieves' hideout 224 (red: 522)",
+   "room": 224,
+   "palette_room": 522,
+   "pattern": [[[69, 0]]]
   },
   {
    "key": "mine_grey",
