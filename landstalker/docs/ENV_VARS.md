@@ -350,7 +350,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OFFMAP_ISL` (tools/patch_own.py) - small separate slivers (not checked yet). LANDSTALKER_OFFMAP_ISL=0: off, =2: every room (sweep) */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_OFFMAP_LOG` (tools/patch_own.py) - (a room load in progress: everything would be an island) [docs: INDEX]
 - `LANDSTALKER_OLDTIMING` (tools/patch_timing.py) - LANDSTALKER_OLDTIMING=1 restores the old behaviour (28 per access, no block costs) for A/B comparison. [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_ORARRIVE` **(test aid)** (tools/patch_ownroom.py) - test aid: arrival cells outward from a top door (default 0 = ON the door; lk_or_walkin walks him in)
+- `LANDSTALKER_ORARRIVE` **(test aid)** (tools/patch_ownroom.py) - test aid: arrival cells outward from a top door (default 2 = the far cell outside, like a bottom exit; lk_or_walkin walks him to the door)
 - `LANDSTALKER_ORDBG` **(test aid)** (tools/patch_ownroom.py) - test aid: where Nigel stands when a room loads + the warp list [docs: INDEX]
 - `LANDSTALKER_OREND` **(test aid)** (tools/patch_ownroom.py) - test aid: frame of an 'End test' (as the Options row) [docs: INDEX]
 - `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF, MUSIC_MOD_IDEAS]

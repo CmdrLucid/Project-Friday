@@ -191,7 +191,7 @@ static void lk_or_link(lkj *spec, int room) {   /* v17 (user 2026-12-12: 'zwei E
         for (f = ex->v; f; f = f->next) { lkj *t8 = lkj_get(f, "to"), *t9 = lkj_get(f, "to_exit"); if (t8 && t8->t == 1 && (int)t8->n == b && t9 && t9->t == 1 && (int)t9->n == oi2) tk = 1; }   /* fixed by an exit of this room */
         if (tk) continue; if (j++ != -1 - k) continue; }
       d = lkr_dir(dd && dd->s ? dd->s : NULL); if (d > 3) break;
-      { static int ta2 = -99; if (ta2 == -99) { const char *ev = getenv("LANDSTALKER_ORARRIVE"); ta2 = ev && *ev ? atoi(ev) : 0; }   /* test aid: arrival cells outward from a top door (default 0 = ON the door; lk_or_walkin walks him in) */
+      { static int ta2 = -99; if (ta2 == -99) { const char *ev = getenv("LANDSTALKER_ORARRIVE"); ta2 = ev && *ev ? atoi(ev) : 2; }   /* test aid: arrival cells outward from a top door (default 2 = the far cell outside, like a bottom exit; lk_or_walkin walks him to the door) */
         const int st = (d == 0 || d == 3) ? ta2 : 2;   /* bottom edges (SE / SW): its far cell outside, Nigel walks in; top edges (NE / NW): one cell INSIDE the door (stepping on a top door from outside sends him straight back) */
         lkj_at(ta, 0)->n = lkj_i(at, 0, 0) + st * lkr_exd[d][0] + 12; lkj_at(ta, 1)->n = lkj_i(at, 1, 0) + st * lkr_exd[d][1] + 12; }
       printf("ownroom: room %d exit %d -> room %d arrives at its exit back (%d,%d)\n", room, idx, b, (int)lkj_at(ta, 0)->n, (int)lkj_at(ta, 1)->n); break; } }
@@ -289,9 +289,12 @@ static void lk_or_h_isp(void) {   /* InitialiseSprites: an own room has no figur
   bus_write8(0xFF1204, (uint8_t)(rm >> 8)); bus_write8(0xFF1205, (uint8_t)rm);
   func_table_rts();
 }
-static int lk_or_wdir; static long lk_or_wfrom = -1, lk_or_wto = -1;   /* v17 (user 2026-12-12: at a top-edge exit Nigel 'laeuft nicht wie im Original in den Raum rein'): a short walk inward after arriving */
+static int lk_or_wdir, lk_or_wn, lk_or_wc[4][2]; static uint16_t lk_or_wsave[4]; static long lk_or_wfrom = -1, lk_or_wto = -1;   /* + the door cells muted during the walk (their type 1 / 4 would send him straight back) */   /* v17 (user 2026-12-12: at a top-edge exit Nigel 'laeuft nicht wie im Original in den Raum rein'): a short walk inward after arriving */
 int lk_or_walkin(void) {   /* input.c: 1 = hold down + left (SW), 2 = down + right (SE), 0 = nothing */
-  const long f = platform_frame_number(); if (lk_or_wfrom < 0 || f < lk_or_wfrom) return 0; if (f > lk_or_wto) { lk_or_wfrom = -1; return 0; } return lk_or_wdir;
+  const long f = platform_frame_number(); int i; if (lk_or_wfrom < 0) return 0;
+  if (f > lk_or_wto) { for (i = 0; i < lk_or_wn; i++) { const uint32_t a = 0xFFD192u + 2u * (uint32_t)(lk_or_wc[i][1] * 74 + lk_or_wc[i][0]); bus_write8(a, (uint8_t)(lk_or_wsave[i] >> 8)); bus_write8(a + 1, (uint8_t)lk_or_wsave[i]); }   /* the doors work again */
+    lk_or_wn = 0; lk_or_wfrom = -1; return 0; }
+  return f < lk_or_wfrom ? 0 : lk_or_wdir;
 }
 static void lk_or_h_setz(void) {   /* LoadRoom_SetPlayerZ: the map is built: put the own height map in (pre-hook, nothing runs after the original) */
   int rm = lk_or_cur(); const lk_or_t *r = lk_or_get(rm);
@@ -299,9 +302,13 @@ static void lk_or_h_setz(void) {   /* LoadRoom_SetPlayerZ: the map is built: put
   if (r) {
     lk_or_put(r);
     lk_or_applied = rm;
-    { const int px = bus_read8(0xFF5400), py = bus_read8(0xFF5401), k0 = 0; int k; (void)k0;   /* arrived ON a top-edge door (NE type 1 / NW type 4): walk one cell in, as the original's entrance */
-      for (k = 0; k < r->nex; k++) if (r->ex[k][0] == px && r->ex[k][1] == py) { const int t = r->hm[py * 74 + px] & 0x0F;
-        if (t == 1 || t == 4) { lk_or_wdir = t == 1 ? 1 : 2; { static int wd = -1, wl = 12; if (wd < 0) { const char *ev = getenv("LANDSTALKER_ORWALK"); wd = 40; if (ev) sscanf(ev, "%d,%d", &wd, &wl); }   /* 40: the fade-in is over, he walks two cells like at a bottom exit */   /* test aid: 'delay,frames' of the walk in */
+    { const int px = bus_read8(0xFF5400), py = bus_read8(0xFF5401); int k;   /* arrived outside a top-edge door (NE type 1: 2 cells -y of it, NW type 4: 2 cells -x): walk in to the door, as at a bottom exit */
+      lk_or_wn = 0;
+      for (k = 0; k < r->nex; k++) { const int dx = r->ex[k][0], dy = r->ex[k][1], t = r->hm[dy * 74 + dx] & 0x0F; if (!((t == 1 && px == dx && py == dy - 2) || (t == 4 && px == dx - 2 && py == dy))) continue;
+        { int j; for (j = 0; j < r->nex && lk_or_wn < 4; j++) { const int ex2 = r->ex[j][0], ey2 = r->ex[j][1]; if ((r->hm[ey2 * 74 + ex2] & 0x0F) != t || (t == 1 ? ey2 != dy || abs(ex2 - dx) > 1 : ex2 != dx || abs(ey2 - dy) > 1)) continue;   /* this exit's door cells (width 2) */
+            const uint32_t a = 0xFFD192u + 2u * (uint32_t)(ey2 * 74 + ex2); lk_or_wc[lk_or_wn][0] = ex2; lk_or_wc[lk_or_wn][1] = ey2; lk_or_wsave[lk_or_wn] = (uint16_t)((bus_read8(a) << 8) | bus_read8(a + 1)); lk_or_wn++;
+            bus_write8(a + 1, (uint8_t)(bus_read8(a + 1) & 0xF0)); } }   /* muted until the walk is over */
+        { lk_or_wdir = t == 1 ? 1 : 2; { static int wd = -1, wl = 12; if (wd < 0) { const char *ev = getenv("LANDSTALKER_ORWALK"); wd = 40; wl = 15; if (ev) sscanf(ev, "%d,%d", &wd, &wl); }   /* 40: the fade-in is over, he walks two cells like at a bottom exit */   /* test aid: 'delay,frames' of the walk in */
             lk_or_wfrom = platform_frame_number() + wd; lk_or_wto = lk_or_wfrom + wl; } printf("ownroom: frame %ld: arrived on a top door, walking in\n", platform_frame_number()); fflush(stdout); } break; } }
     printf("ownroom: frame %ld: own room %d loaded (template %d)\n", platform_frame_number(), rm, r->tpl); fflush(stdout);
   }
