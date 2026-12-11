@@ -41,6 +41,7 @@ static const char *const re_layers[5] = { "Ground", "Objects", "Figures", "Grid"
 static const char *re_elname(const char *n) {   /* the editor's names of the elements (user 2026-12-09: the pine is just 'Tree') */
     static const char *const t[][2] = { { "pine", "Tree" }, { "bush", "Bush" }, { "stone_pillar", "Pillar" }, { "big_tree", "Big tree" }, { "tree_house", "Warp tree" }, { "v1", "Stairs 1" }, { "v2", "Stairs 2" }, { "path_sw", "Dirt path" } };
     for (size_t i = 0; i < sizeof t / sizeof t[0]; i++) if (!strcmp(n, t[i][0])) return lk_ws_tr(t[i][1]);
+    if (!strcmp(n, "exit")) return lk_ws_tr("Exit");
     return n;
 }
 #define RE_HOLE (-100)   /* re_hsel: no floor */
@@ -144,7 +145,7 @@ static const char *re_items(int cat, int k) {   /* palette item k of a category 
         for (int i = 0; i < re_cat->ne; i++) { int known = 0; for (size_t q = 0; q < sizeof pref / sizeof pref[0]; q++) if (!strcmp(re_cat->el[i].name, pref[q])) known = 1; if (known) continue; if (n == k) return re_cat->el[i].name; n++; }
         return NULL; }
     if (cat == 2) return k < re_cat->ns ? re_cat->st[k].name : NULL;
-    if (cat == 3) return k < re_cat->nx ? re_cat->ex[k].name : NULL;
+    if (cat == 3) return k == 0 ? "exit" : NULL;   /* one card 'Exit': an exit looks like the ground it joins (user 2026-12-12); the Destel dirt path look is no longer offered */
     if (cat == 5) return k < re_cat->ng ? re_cat->gr[k].key : NULL;
     return NULL;
 }
@@ -234,7 +235,7 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         if (!m->h[x][y]) { re_say("An exit needs floor.", WS_RED); return; }
         if (m->ne >= 16) return;
         re_exit *q = &m->e[m->ne++]; q->x = x; q->y = y; q->dir = dir; q->width = (dir == 0 || dir == 2) ? (x + 1 < m->W && m->h[x + 1][y] ? 2 : 1) : (y + 1 < m->H && m->h[x][y + 1] ? 2 : 1);
-        snprintf(q->look, sizeof q->look, "%s", re_cat->ex[re_item].dir == dir ? it : ""); q->to = to; q->tx = tx; q->ty = ty; q->toe = toe; re_snap(); re_selx = m->ne - 1;
+        q->look[0] = 0;   /* no look: the ground painted there (2026-12-12) */ q->to = to; q->tx = tx; q->ty = ty; q->toe = toe; re_snap(); re_selx = m->ne - 1;
         re_say("Exit set.", WS_GREEN); return; }
 }
 
@@ -385,6 +386,9 @@ static void re_icon(int x, int y, const char *name, int dim) {   /* 12 x 12 pixe
         return; }
 }
 static void re_thumb(int x, int y, int w, int h, const char *name, int cat) {   /* an element / stair / exit look picture fitted into a palette cell */
+    if (cat == 3 && !strcmp(name, "exit")) { const double cx = x + w / 2.0, cy = y + h / 2.0 + 2, r = (w < h * 2 ? w / 2.0 : h) - 4;   /* the 'Exit' card: a floor diamond with an arrow out */
+        re_aa_seg(cx - r, cy, cx, cy - r / 2, 1.6, 0xFF40D0F0u, 255); re_aa_seg(cx, cy - r / 2, cx + r, cy, 1.6, 0xFF40D0F0u, 255); re_aa_seg(cx + r, cy, cx, cy + r / 2, 1.6, 0xFF40D0F0u, 255); re_aa_seg(cx, cy + r / 2, cx - r, cy, 1.6, 0xFF40D0F0u, 255);
+        re_aa_seg(cx - r / 3, cy + r / 6, cx + r / 2, cy - r / 4, 1.6, 0xFFE8EAF2u, 255); re_aa_seg(cx + r / 2, cy - r / 4, cx + r / 5, cy - r / 4, 1.6, 0xFFE8EAF2u, 255); re_aa_seg(cx + r / 2, cy - r / 4, cx + r / 3, cy, 1.6, 0xFFE8EAF2u, 255); return; }
     if (cat == 1) { const lkc_elem *e = lkr_elem(re_cat, name); if (!e) return; int s = 1; while (e->w / s > w || e->h / s > h) s++;
         int ox = x + (w - e->w / s) / 2, oy = y + h - e->h / s;
         for (int j = 0; j < e->h / s; j++) for (int i = 0; i < e->w / s; i++) { uint16_t c = e->pix[(j * s) * e->w + i * s]; if (c != 0xFFFF) ws_rect(ox + i, oy + j, 1, 1, re_rgb(c)); } return; }
