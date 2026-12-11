@@ -4204,5 +4204,65 @@
   "uk": "Інше",
   "ko": "기타",
   "ja": "そのた"
+ },
+ "Green rug": {
+  "de": "Grüner Teppich",
+  "fr": "Tapis vert",
+  "es": "Alfombra verde",
+  "it": "Tappeto verde",
+  "ru": "Зел. ковёр",
+  "uk": "Зел. килим",
+  "ko": "녹색 깔개",
+  "ja": "みどりラグ"
+ },
+ "Red rug": {
+  "de": "Roter Teppich",
+  "fr": "Tapis rouge",
+  "es": "Alfombra roja",
+  "it": "Tappeto rosso",
+  "ru": "Крас. ковёр",
+  "uk": "Черв. килим",
+  "ko": "빨간 깔개",
+  "ja": "あかラグ"
+ },
+ "Orange rug": {
+  "de": "Oranger Teppich",
+  "fr": "Tapis orange",
+  "es": "Alfombra naranja",
+  "it": "Tappeto arancio",
+  "ru": "Оранж. ковёр",
+  "uk": "Помар. килим",
+  "ko": "주황 깔개",
+  "ja": "オレンジラグ"
+ },
+ "Throne carpet": {
+  "de": "Thronteppich",
+  "fr": "Tapis royal",
+  "es": "Alfombra real",
+  "it": "Tappeto reale",
+  "ru": "Трон. ковёр",
+  "uk": "Трон. килим",
+  "ko": "왕좌 카펫",
+  "ja": "おうざのじゅうたん"
+ },
+ "Channel": {
+  "de": "Kanal",
+  "fr": "Canal",
+  "es": "Canal",
+  "it": "Canale",
+  "ru": "Канал",
+  "uk": "Канал",
+  "ko": "수로",
+  "ja": "すいろ"
+ },
+ "Tibor grass": {
+  "de": "Tibor-Gras",
+  "fr": "Herbe Tibor",
+  "es": "Hierba Tibor",
+  "it": "Erba Tibor",
+  "ru": "Трава Тибор",
+  "uk": "Трава Тибор",
+  "ko": "티보르 풀",
+  "ja": "ティボルのくさ"
  }
 }
