@@ -156,6 +156,34 @@ static lk_or_t *lk_or_grave[2]; static int lk_or_gi;
 static void lk_or_bury(lk_or_t *o) { lk_or_t *d = lk_or_grave[lk_or_gi]; if (d) { free(d->anim); free(d->pic); free(d->z16); free(d->pl); free(d->ltd); free(d); } lk_or_grave[lk_or_gi] = o; lk_or_gi ^= 1; }
 static int lk_or_lastroom = -1;   /* the room number the last lk_or_json composed (-1 = failed) */
 static char lk_or_dir[600];   /* v17: the folder of the room files (the editor's rooms / LANDSTALKER_OWNROOM) */
+static int lk_or_path(int room, char *out, size_t n) {   /* v17: the room file of an own room number in the rooms folder (1 = found) */
+  DIR *dd; struct dirent *de; int found = 0;
+  if (!lk_or_dir[0] || !(dd = opendir(lk_or_dir))) return 0;
+  while (!found && (de = readdir(dd)) != NULL) { size_t L = strlen(de->d_name); FILE *f; char buf[512]; size_t m; const char *q;
+    if (L < 6 || strcmp(de->d_name + L - 5, ".json")) continue; snprintf(out, n, "%s/%s", lk_or_dir, de->d_name);
+    if (!(f = fopen(out, "rb"))) continue; m = fread(buf, 1, sizeof buf - 1, f); fclose(f); buf[m] = 0;
+    if ((q = strstr(buf, "\"room\":")) && atoi(q + 7) == room) found = 1; }
+  closedir(dd); return found;
+}
+static void lk_or_link(lkj *spec, int room) {   /* v17 (user 2026-12-12: 'zwei Exits miteinander verknuepfen ... wie im Originalspiel'): the k-th exit of this room into own room B
+     arrives at the k-th exit of B back into this room (its far cell, the same cell that exit warps from), whenever both exist - so the link holds both ways, whichever exit was made first */
+  lkj *ex = lkj_get(spec, "exits"), *e; int idx = 0;
+  if (!ex || ex->t != 3) return;
+  for (e = ex->v; e; e = e->next, idx++) { lkj *to = lkj_get(e, "to"), *ta = lkj_get(e, "to_at"), *f; int b, k = 0, j = 0; char pth[1024]; FILE *fp; long n; char *txt; lkj *o, *oe, *oex;
+    if (!to || to->t != 1 || !ta || ta->t != 3 || !lkj_at(ta, 1)) continue; b = (int)to->n; if (b < 816 || b == room) continue;
+    for (f = ex->v; f != e; f = f->next) { lkj *t2 = lkj_get(f, "to"); if (t2 && t2->t == 1 && (int)t2->n == b) k++; }   /* this is the k-th exit into b */
+    if (!lk_or_path(b, pth, sizeof pth) || !(fp = fopen(pth, "rb"))) continue;
+    fseek(fp, 0, SEEK_END); n = ftell(fp); fseek(fp, 0, SEEK_SET); txt = (char *)calloc(1, (size_t)n + 1); if (fread(txt, 1, (size_t)n, fp) != (size_t)n) { fclose(fp); free(txt); continue; } fclose(fp);
+    { const char *sp = lkj_p; lkj_p = txt; o = lkj_val(); lkj_p = sp; }
+    oex = lkj_get(o, "exits");
+    for (oe = oex && oex->t == 3 ? oex->v : NULL; oe; oe = oe->next) { lkj *t2 = lkj_get(oe, "to"), *at = lkj_get(oe, "at"), *dd = lkj_get(oe, "dir"); int d;
+      if (!t2 || t2->t != 1 || (int)t2->n != room || !at) continue; if (j++ != k) continue;
+      d = lkr_dir(dd && dd->s ? dd->s : NULL); if (d > 3) break;
+      { const int st = (d == 0 || d == 3) ? -1 : 2;   /* bottom edges (SE / SW): its far cell outside, Nigel walks in; top edges (NE / NW): one cell INSIDE the door (stepping on a top door from outside sends him straight back) */
+        lkj_at(ta, 0)->n = lkj_i(at, 0, 0) + st * lkr_exd[d][0] + 12; lkj_at(ta, 1)->n = lkj_i(at, 1, 0) + st * lkr_exd[d][1] + 12; }
+      printf("ownroom: room %d exit %d -> room %d arrives at its exit back (%d,%d)\n", room, idx, b, (int)lkj_at(ta, 0)->n, (int)lkj_at(ta, 1)->n); break; }
+    lkj_free(o); free(txt); }
+}
 static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomkit json): composed here (start switch / the editor's 'Test room') */
   FILE *f = fopen(fnm, "rb"); long n; char *txt, err[256]; lkj *spec, *q; lkr_room *R; lk_or_t *r; int room = auto_room, tpl = 726, i; size_t bl;
   lk_or_lastroom = -1;
@@ -166,6 +194,8 @@ static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomk
   lkj_p = txt; spec = lkj_val();
   if ((q = lkj_get(spec, "room")) && q->t == 1) room = (int)q->n;
   if ((q = lkj_get(spec, "template")) && q->t == 1) tpl = (int)q->n;
+  if (fnm) { const char *sl = strrchr(fnm, '/'); if (sl && sl - fnm < (long)sizeof lk_or_dir - 1) { memcpy(lk_or_dir, fnm, (size_t)(sl - fnm)); lk_or_dir[sl - fnm] = 0; } }
+  lk_or_link(spec, room);   /* v17: exits into own rooms arrive at those rooms' exits back */
   if (room < 816 || room >= LK_OR_MAX || tpl < 0 || tpl > 815) { fprintf(stderr, "ownroom: %s: room %d / template %d out of range\n", fnm, room, tpl); lkj_free(spec); free(txt); return; }
   { long t0 = platform_frame_number(); (void)t0; }
   R = lkr_compose(lk_or_cat, spec, room, tpl, err, sizeof err); lkj_free(spec); free(txt);
@@ -220,6 +250,10 @@ static void lk_or_h_params(void) {   /* LoadRoomParams: d0 = room -> the templat
     if (rm >= 816 && rm < LK_OR_MAX && !lk_or_get(rm) && !lk_or_find(rm)) {   /* an own room nobody can build: never let the game read ROM tables past room 815 */
       const int back = lk_or_orig >= 0 ? lk_or_orig : 726; printf("ownroom: frame %ld: room %d is not there (no room file with that number), going to room %d instead\n", platform_frame_number(), rm, back); fflush(stdout);
       g_m68k.d[0] = (g_m68k.d[0] & 0xFFFF0000u) | (uint32_t)back; bus_write16(0xFF1204u, (uint16_t)back); bus_write16(0xFF1206u, (uint16_t)back); } }   /* (the room words too: SetRoomVisited / sprites read them) */
+  { static int dbg = -1; if (dbg < 0) dbg = getenv("LANDSTALKER_ORDBG") != NULL;   /* test aid: where Nigel stands when a room loads + the warp list */
+    if (dbg) { int k; printf("ordbg: frame %ld LoadRoomParams room %d, Nigel %02X.%02X %02X.%02X, cur room %d, warps:", platform_frame_number(), (int)(g_m68k.d[0] & 0xFFFF), bus_read8(0xFF5400), bus_read8(0xFF5402), bus_read8(0xFF5401), bus_read8(0xFF5403), lk_or_cur());
+      for (k = 0; k < 8 && bus_read8(0xFF1218u + 6u * (uint32_t)k) != 0xFF; k++) printf(" (%d,%d)->%d@%d,%d", bus_read8(0xFF1218u + 6u * k), bus_read8(0xFF1219u + 6u * k), (bus_read8(0xFF121Au + 6u * k) << 8) | bus_read8(0xFF121Bu + 6u * k), bus_read8(0xFF121Cu + 6u * k), bus_read8(0xFF121Du + 6u * k));
+      printf("\n"); fflush(stdout); } }
   const lk_or_t *r = lk_or_get((int)(g_m68k.d[0] & 0xFFFF));
   if (r) { g_m68k.d[0] = (g_m68k.d[0] & 0xFFFF0000u) | (uint32_t)r->tpl; lk_or_reapply = 1; }   /* (a full room load clears the flag again in SetPlayerZ) */
   lk_or_o_params();

@@ -131,7 +131,7 @@ def export(rom, spec, room, tpl):
     out += struct.pack('>%dh' % (W * H), *zm)
     assert len(exits) <= 32, 'at most 32 exit cells per room (the game\'s warp list)'
     out += bytes((len(exits),))
-    for col in exits: w = col['warp']; out += struct.pack('>BBHBB', w[0] + 12, w[1] + 12, col['to'], col['to_at'][0], col['to_at'][1])
+    for col in exits: w = col['door'] if col['dir'] in ('NE', 'NW') and 'corr' in col else col['warp']; out += struct.pack('>BBHBB', w[0] + 12, w[1] + 12, col['to'], col['to_at'][0], col['to_at'][1])   # NE / NW: the door cell (the walk-out fires on it; C twin)
     names = sorted(json.load(open(os.path.join(DATA, 'plants.json')))['models'])   # the same model order as tools/patch_lights.py plant_table
     out += struct.pack('>H', len(plants))
     for m, x, y, z in plants: out += struct.pack('>Bhhh', names.index(m), int(round(4 * x)), int(round(4 * y)), int(z))

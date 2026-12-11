@@ -147,7 +147,7 @@ static int re_target(int k, int *to, int *tx, int *ty) {   /* exit target k: 0 =
         if (++n != k) continue;
         static re_model keep, o; keep = re_m; if (!re_load(re_files[i])) { re_m = keep; return 0; } o = re_m; re_m = keep;
         *to = o.room; *tx = o.W / 2 + 12; *ty = o.H - 3 + 12;   /* default: the front middle of the target room */
-        for (int e = 0; e < o.ne; e++) if (o.e[e].to == re_m.room && o.e[e].dir < 4) { static const int D[4][2] = { {0, -1}, {1, 0}, {0, 1}, {-1, 0} }; *tx = o.e[e].x + 2 * D[o.e[e].dir][0] + 12; *ty = o.e[e].y + 2 * D[o.e[e].dir][1] + 12; break; }   /* its exit back to this room: arrive on that one's warp cell */
+        for (int e = 0; e < o.ne; e++) if (o.e[e].to == re_m.room && o.e[e].dir < 4) { static const int D[4][2] = { {0, -1}, {1, 0}, {0, 1}, {-1, 0} }; const int st = (o.e[e].dir == 0 || o.e[e].dir == 3) ? -1 : 2; *tx = o.e[e].x + st * D[o.e[e].dir][0] + 12; *ty = o.e[e].y + st * D[o.e[e].dir][1] + 12; break; }   /* its exit back to this room: arrive on that one's warp cell (top edges: one cell inside; the game links both ways at start, LK_OWNROOM v17 lk_or_link) */
         return 1; }
     return 0;
 }
