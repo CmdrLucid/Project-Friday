@@ -642,6 +642,7 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
             int nx = re_cx + dx, ny = re_cy + dy; if (nx >= 0 && ny >= 0 && nx < re_m.W && ny < re_m.H) { re_cx = nx; re_cy = ny; rd = 1; } } }
     if (re_poll()) rd = 1;
     if (re_dirty) rd = 1;
+    if (re_R && re_R->nanim && re_cat && lkr_anim(re_R, re_cat, (long)(SDL_GetTicks() * 60ull / 1000), re_R->pic)) rd = 1;   /* moving grounds (water) also move here: 60 steps a second like the game loop */
     return rd;
 }
 static int re_cellat(int mx, int my, int *ox, int *oy) {   /* the cell under a logical canvas point: the highest floor whose top the point shows */

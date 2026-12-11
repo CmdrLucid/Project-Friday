@@ -8,15 +8,16 @@ Written at start by firstrun.py from the PLAYER'S ROM into the build folder (ROM
   * TERRAIN set: grass block, straight pieces {cfg (8 neighbour height differences, -128 = outside), parity, (dX, dY) -> block}
   * EXIT LOOKS: source exit (dir, width, door cell, source height) + the source room's BG blocks around it
   * STAIRS: freed stair pixels relative to the source placement (+ 'copied' flag for the railing cut), step heights, blocked side cells
-  * GROUNDS (section GRN2, roomkit/grounds.json): group names (short, full), area names, then per fill ground key, label, card, origin, group, area,
-    py x px pattern of blocks (FG already over BG)
+  * GROUNDS (section GRN3, roomkit/grounds.json): group names (short, full), area names, then per fill ground key, label, card, origin, group, area,
+    py x px pattern of blocks (FG already over BG), u8 frames + u16 delay (game loop steps per frame; water = the room's animated tiles),
+    the blocks of frames 1.. (frame 0 = the pattern)
   * ELEMENTS: picture at a canonical placement (anchor (0, 0) at height 0), footprint, light (plant models, plant cells, mesh: cells on the
     4 unit grid + triangles exactly as tools/patch_lights.py builds them, at the source position)
 Format (little endian): 'LKCAT001', then sections 'TAG ' + u32 byte length + data, 'END ' last.  docs/ROOM_EDITOR_PLAN.md has the field list.
 Checked against tools/ownroom_export.py (the Python composer) by tools/ownroom_compose.c's test mode: pixel for pixel."""
 import sys, os, json, struct, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import roomkit, roomterrain as T, roomstairs as RS, romroom, romrender
+import roomkit, roomterrain as T, roomstairs as RS, romroom, romrender, romgfx
 
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, '..', 'data')
 NONE = -128
@@ -40,19 +41,25 @@ class Blocks:
                     wd = words[(v // 8) * 2 + u // 8]; i = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
                     px.append(c9(s.pal0[i]) if i else 0)
         self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
-    def combo(self, room, bg, fg):   # a fill-ground block: the FG block's pixels over the BG block (colour index 0 = see-through), one 16 x 16 block
-        k = ('combo', room, bg & 0x3FF, fg & 0x3FF)
+    def combo(self, room, bg, fg, frame=0):   # a fill-ground block: the FG block's pixels over the BG block (colour index 0 = see-through), one 16 x 16 block;
+        k = ('combo', room, bg & 0x3FF, fg & 0x3FF, frame)          # frame > 0: with the room's animated tiles at that frame (water, LoadAnimTiles $009D36)
         if k in self.ids: return self.ids[k]
         s = roomkit.Src.get(self.rom, room); px = []
+        tp = s.tp if not frame else self.anim_tp(room, frame)
         for v in range(16):
             for u in range(16):
                 c = 0
                 for w0 in (fg, bg):
                     if not w0 & 0x3FF: continue
-                    wd = s.g['blocks'][w0 & 0x3FF][(v // 8) * 2 + u // 8]; i = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
+                    wd = s.g['blocks'][w0 & 0x3FF][(v // 8) * 2 + u // 8]; i = tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
                     if i: c = c9(s.pal0[i]); break
                 px.append(c)
         self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
+    def anim_tp(self, room, frame):   # the tile cache of a room with its animated tiles at `frame`
+        if not hasattr(self, 'atp'): self.atp = {}
+        if (room, frame) not in self.atp:
+            s = roomkit.Src.get(self.rom, room); self.atp[(room, frame)] = romrender.tile_cache(romgfx.apply_anim(s.g['tiles'], self.rom, s.g['anim'], frame))
+        return self.atp[(room, frame)]
     def blob(self): return struct.pack('<I', len(self.data)) + b''.join(struct.pack('<256H', *p) for p in self.data)
 
 def sec(tag, data): return tag.encode() + struct.pack('<I', len(data)) + data
@@ -104,6 +111,13 @@ def grounds(B):   # roomkit/grounds.json: fill grounds for the editor's 'Grounds
         out += z(e['key'], 24) + z(e['label'], 32) + z(e.get('card', ''), 24) + z(e.get('origin', ''), 32) + struct.pack('<BBBB', gk.index(e['group']), areas.index(e['area']), py, px)
         for row in pat:
             for b, f in row: out += struct.pack('<H', B.combo(e['room'], b, f))
+        # moving grounds (water): the animated tile group whose VRAM tiles the pattern uses -> its frames (2..4) and delay (game loop steps per frame)
+        s = roomkit.Src.get(B.rom, e['room']); tiles = {wd & 0x7FF for row in pat for b, f in row for w0 in (b, f) if w0 & 0x3FF for wd in s.g['blocks'][w0 & 0x3FF]}
+        hit = [g for g in s.g['anim'] if any(g['dest'] // 32 <= t < (g['dest'] + g['words'] * 2) // 32 for t in tiles)]
+        nf = min(4, hit[0]['frames']) if hit else 1; out += struct.pack('<BH', nf, hit[0]['delay'] if hit else 0)
+        for fr in range(1, nf):
+            for row in pat:
+                for b, f in row: out += struct.pack('<H', B.combo(e['room'], b, f, fr))
     return out, len(L)
 
 def mesh_blob(ops):   # the element meshes at their source positions through tools/patch_lights.py --data-bin (the same cells / triangles as the built-in light)
@@ -162,6 +176,6 @@ if __name__ == '__main__':
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
     t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN2', gr) + sec('END ', b'')
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN3', gr) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))

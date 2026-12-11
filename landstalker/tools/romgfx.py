@@ -100,7 +100,7 @@ def bigtiles(rom, a0):
 def anim_list(rom, tileset):
     """animated tile groups of a tileset (`LoadAnimTiles $009D36`): list of dict(dest=VRAM byte address, words=DMA length in words, delay, frames, base=ROM address of frame 0).
     Index list `AnimatedTilesetTable $009E04` (one byte per entry, `$FF` ends), entries of `AnimatedTilesetData $009E1C` (10 bytes: dest word, length word, delay byte, frame count byte, long pointer to a long = data address).
-    Frame f lives at base + f * words * 2; the game copies one frame per `delay` + 1 passes by DMA (`sub_9DBC`)."""
+    Frame f lives at base + f * words * 2; the game copies the next frame every `delay` passes of GameLoop by DMA (`sub_9DBC`: counter 0 .. delay - 1; checked 2026-12-11 in an own room: water_1 (delay 8) changes every 8 frames)."""
     out = []; i = 0
     while rom[0x9E04 + i] != 0xFF:
         if rom[0x9E04 + i] == tileset:
