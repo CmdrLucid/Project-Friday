@@ -1,5 +1,5 @@
 {
- "about": "Fill grounds for own rooms (room editor 'Grounds' drawer, look A2; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. 'key' is what room files store (never rename); 'label' / group names / areas are English workshop words (tools/modws/ui.json); 'card' = several grounds shown as ONE card with variants (they must follow each other); 'origin' = where it comes from (place + room, not translated). Order = palette order. Groups without grounds show 'comes later'. 'blocked': true = Nigel cannot walk there (water; the height map word gets the blocked bit like a railing). 'border' = a ground with a border (tools/roomkit_border.py: kind 'mat' = rug method, 'dual' = corner method, 'carpet' = the throne room carpet, 'channel' = the Destel channels, 'runner' = a runner whose ends get the mirrored side border, 'stamp' = one whole original cell copied into every painted cell; room, seed cell, optional floor cell, fg_ids, center): no pattern, the composer looks its pixels up by the 3 x 3 neighbourhood.",
+ "about": "Fill grounds for own rooms (room editor 'Grounds' drawer, look A2; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. 'key' is what room files store (never rename); 'label' / group names / areas are English workshop words (tools/modws/ui.json); 'card' = several grounds shown as ONE card with variants (they must follow each other); 'origin' = where it comes from (place + room, not translated). Order = palette order. Groups without grounds show 'comes later'. 'blocked': true = Nigel cannot walk there (water; the height map word gets the blocked bit like a railing). 'border' = a ground with a border (tools/roomkit_border.py: kind 'mat' = rug method, 'dual' = corner method, 'carpet' = the throne room carpet, 'channel' = the Destel channels, 'runner' = a runner whose ends get the mirrored side border, 'stamp' = one whole original cell copied into every painted cell; 'palrot' = palette colours that rotate like the original (lake shrine 524 magma: idx 8 / 9, table addr = LavaPaletteRotation $00260E, steps, delay in VBlanks); room, seed cell, optional floor cell, fg_ids, center): no pattern, the composer looks its pixels up by the 3 x 3 neighbourhood.",
  "groups": [
   {
    "key": "grass",
@@ -690,6 +690,106 @@
      ]
     ]
    ]
+  },
+  {
+   "key": "magma",
+   "label": "Magma",
+   "card": "Magma",
+   "group": "lava",
+   "area": "Other",
+   "origin": "Lake shrine 524",
+   "border": {
+    "kind": "stamp",
+    "room": 524,
+    "cell": [
+     36,
+     21
+    ],
+    "palrot": {
+     "idx": [
+      8,
+      9
+     ],
+     "addr": 9742,
+     "steps": 8,
+     "delay": 16
+    }
+   }
+  },
+  {
+   "key": "magma_crack_1",
+   "label": "Magma",
+   "card": "Magma",
+   "group": "lava",
+   "area": "Other",
+   "origin": "Lake shrine 524",
+   "border": {
+    "kind": "stamp",
+    "room": 524,
+    "cell": [
+     37,
+     22
+    ],
+    "palrot": {
+     "idx": [
+      8,
+      9
+     ],
+     "addr": 9742,
+     "steps": 8,
+     "delay": 16
+    }
+   }
+  },
+  {
+   "key": "magma_crack_2",
+   "label": "Magma",
+   "card": "Magma",
+   "group": "lava",
+   "area": "Other",
+   "origin": "Lake shrine 524",
+   "border": {
+    "kind": "stamp",
+    "room": 524,
+    "cell": [
+     33,
+     21
+    ],
+    "palrot": {
+     "idx": [
+      8,
+      9
+     ],
+     "addr": 9742,
+     "steps": 8,
+     "delay": 16
+    }
+   }
+  },
+  {
+   "key": "magma_crack_3",
+   "label": "Magma",
+   "card": "Magma",
+   "group": "lava",
+   "area": "Other",
+   "origin": "Lake shrine 524",
+   "border": {
+    "kind": "stamp",
+    "room": 524,
+    "cell": [
+     38,
+     17
+    ],
+    "palrot": {
+     "idx": [
+      8,
+      9
+     ],
+     "addr": 9742,
+     "steps": 8,
+     "delay": 16
+    }
+   }
   },
   {
    "key": "wood",

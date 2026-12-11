@@ -334,12 +334,23 @@ def make(rom, bd):
     if bd['kind'] == 'carpet': return Carpet(rom, bd['room'], tuple(bd['seed']), bd['box'], tuple(bd['heights']), bd['pal'], tuple(bd.get('fg_ids', ())))
     return (Dual if bd['kind'] == 'dual' else Mat)(rom, bd['room'], tuple(bd['seed']), **kw)
 
-def frames(m):
+def frames(m, bd=None):
     """the source room's moving tiles (water, LoadAnimTiles $009D36): -> (frame count, delay, [rgb of frames 1..]) with the same geometry
-    as m's picture; (1, 0, []) when nothing the material could show moves"""
-    import romgfx, romrender
+    as m's picture; (1, 0, []) when nothing the material could show moves.  bd 'palrot' (V: lake shrine 524 magma, CheckAndDoLavaPaletteFx
+    $0025C6): colours idx of the palette take the colour words of the ROM table at addr, step by step (every delay VBlanks)"""
+    import romgfx, romrender, struct
     from math import gcd
     s = roomkit.Src.get(m.rom, m.room); an = s.g['anim']
+    pr = (bd or {}).get('palrot')
+    if pr:
+        keep = list(s.pal0); out = []
+        try:
+            for f in range(1, pr['steps']):
+                for k, i in enumerate(pr['idx']): s.pal0[i] = struct.unpack('>H', m.rom[pr['addr'] + 2 * (len(pr['idx']) * f + k):][:2])[0]
+                w, h, rgb, o = roomkit.render(m.rom, m.cells)
+                out.append(rgb)
+        finally: s.pal0[:] = keep
+        return pr['steps'], pr['delay'], out
     if not an: return 1, 0, []
     nf = 1
     for g in an: nf = nf * g['frames'] // gcd(nf, g['frames'])

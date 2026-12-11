@@ -112,7 +112,7 @@ def grounds(B):   # roomkit/grounds.json: the editor's grounds: groups, areas, t
         out += z(e['key'], 24) + z(e['label'], 32) + z(e.get('card', ''), 24) + z(e.get('origin', ''), 32) + struct.pack('<BBBBBB', gk.index(e['group']), areas.index(e['area']), 1 if bd else 0, py, px, 1 if e.get('blocked') else 0)
         if bd:   # a ground with a border: per quadrant and 3 x 3 neighbourhood the picture number, then the pictures (64 pixels each, roomkit_border.QPIX order)
             m = RB.make(B.rom, bd)
-            idx, pics, nf, delay = RB.table(m, rgb9, RB.frames(m))
+            idx, pics, nf, delay = RB.table(m, rgb9, RB.frames(m, bd))
             out += struct.pack('<HBH', len(pics), nf, delay) + b''.join(struct.pack('<512H', *idx[q]) for q in range(4))
             out += struct.pack('<%dH' % (64 * nf), *([0xFFFF] * 64 * nf)) + b''.join(struct.pack('<%dH' % (64 * nf), *p) for p in pics[1:])
             continue
