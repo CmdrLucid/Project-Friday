@@ -72,13 +72,22 @@ class TerrainSet:
     def __init__(self, rom, name):
         self.rom = rom; self.d = json.load(open(os.path.join(KIT, 'sets', name + '.json')))
         self.grass = (self.d['grass']['room'], self.d['grass']['bg_block'])
-        self.pieces = {}; self.arr = {}; self.cache = {}
+        self.step = self.d.get('step', 4)   # wall height of one step (Destel terrace 4; magma steps 1, 2026-12-12)
+        self.pieces = {}; self.arr = {}; self.cache = {}; self.fgw = {}   # fgw: (cfg, parity) -> {offset: FG word} for pieces with "fg": true (the C composer's catalogue combines FG over BG)
         for p in self.d['pieces']:
             r = p['room']
             if r not in self.arr: self.arr[r] = (romroom.arrays(romroom.decode(rom, r)), room_H(rom, r))
             for par, xy in p['by_parity'].items():
                 a, Hs = self.arr[r]; sc = tuple(xy)
-                self.pieces[(tuple(p['cfg']), int(par))] = {off: (r, a['BG'].get(XY, 0)) for off, XY in owned_by(Hs, sc).items()}
+                own = owned_by(Hs, sc)
+                self.pieces[(tuple(p['cfg']), int(par))] = {off: (r, a['BG'].get(XY, 0)) for off, XY in own.items()}
+                if p.get('fg'): self.fgw[(tuple(p['cfg']), int(par))] = {off: a['FG'].get((XY[0] + 1, XY[1]), 0) for off, XY in own.items()}
+        gc = self.d['grass'].get('cell'); self.grass_fg = 0
+        if gc:   # the plain ground block from a cell (BG + FG)
+            r = self.d['grass']['room']
+            if r not in self.arr: self.arr[r] = (romroom.arrays(romroom.decode(rom, r)), room_H(rom, r))
+            a, Hs = self.arr[r]; h = Hs(tuple(gc)); X, Y = gc[0] + 12 - h, gc[1] + 12 - h
+            self.grass = (r, a['BG'].get((X, Y), 0)); self.grass_fg = a['FG'].get((X + 1, Y), 0)
     def straight_block(self, wkey, X, Y):
         """BG (room, word) of block (X, Y) in a straight world: ('x' | 'y', k, hi, lo) = height hi up to row / column k, lo beyond"""
         if wkey is None: return self.grass
