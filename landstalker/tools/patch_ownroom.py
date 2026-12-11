@@ -290,6 +290,10 @@ static void lk_or_h_isp(void) {   /* InitialiseSprites: an own room has no figur
   func_table_rts();
 }
 static int lk_or_wdir, lk_or_wn, lk_or_wc[4][2]; static uint16_t lk_or_wsave[4]; static long lk_or_wfrom = -1, lk_or_wto = -1;   /* + the door cells muted during the walk (their type 1 / 4 would send him straight back) */   /* v17 (user 2026-12-12: at a top-edge exit Nigel 'laeuft nicht wie im Original in den Raum rein'): a short walk inward after arriving */
+int lk_or_hmw(int x, int y, int w) {   /* patch_lights.py room hash: in an own room the floor TYPE nibble (doors, muted for a walk in) does not count - the light never uses it,
+                                         and a change rebuilt the light twice at the end of the walk in (user 2026-12-12: 'als wuerde das Licht nachladen, da flackert') */
+  (void)x; (void)y; return (lk_or_applied >= 816 && lk_or_get(lk_or_applied)) ? (w & ~0x000F) : w;
+}
 int lk_or_walkin(void) {   /* input.c: 1 = hold down + left (SW), 2 = down + right (SE), 0 = nothing */
   const long f = platform_frame_number(); int i; if (lk_or_wfrom < 0) return 0;
   if (f > lk_or_wto) { for (i = 0; i < lk_or_wn; i++) { const uint32_t a = 0xFFD192u + 2u * (uint32_t)(lk_or_wc[i][1] * 74 + lk_or_wc[i][0]); bus_write8(a, (uint8_t)(lk_or_wsave[i] >> 8)); bus_write8(a + 1, (uint8_t)lk_or_wsave[i]); }   /* the doors work again */
