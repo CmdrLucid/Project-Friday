@@ -45,7 +45,7 @@ typedef struct { char name[16]; int fx, fy, htop; int8_t rel[6]; uint8_t side[6]
 typedef struct { char name[24]; int g, rx, ry, w, h, nfp; uint16_t *pix; int8_t (*fpo)[2]; uint16_t *fpw; int npl, plantcells; uint8_t plm[8]; int16_t plo[8][3];
   int mesh, src[3]; int16_t a[7]; uint32_t su, tn, nc, nf; const int16_t (*cells)[4]; const float *tris; } lkc_elem;
 typedef struct { char key[24], label[32], card[24], origin[32], wall[24]; int group, area, kind, py, px, nf, delay, npic, blocked, wset; uint16_t blk[4], fb[3][4], *bidx, *bpic; } lkc_ground;   /* kind 1 = a ground with a border (tools/roomkit_border.py): bidx[4][512] picture numbers by quadrant + 3 x 3 neighbourhood, bpic npic x 64 pixels */   /* nf frames (water: the room's animated tiles), delay = game loop steps per frame; fb = blocks of frames 1.. */   /* a fill ground (roomkit/grounds.json): pattern py x px (<= 2 x 2) of blocks, repeated per cell; card = variants shown as one card */
-typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; int ngrp, nar; char grs[16][24], grn[16][32], arn[16][24]; int nws; struct lkc_wset { char name[24]; int step, grass, np, nrot, nrc, rdelay; uint16_t rfrom[4], rot[12][4]; lkc_piece *pc; } ws[8]; } lkc_cat;   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
+typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; int ngrp, nar; char grs[16][24], grn[16][32], arn[16][24]; int nws; struct lkc_wset { char name[24]; int step, grass, np, nrot, nrc, rdelay; uint16_t rfrom[4], rot[12][4]; lkc_piece *pc; } ws[32]; } lkc_cat;   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
 
 static void lkc_free(lkc_cat *c) { int i; if (!c) return; for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
   for (i = 0; i < c->ns; i++) { free(c->st[i].px); free(c->st[i].col); free(c->st[i].cop); } for (i = 0; i < c->ne; i++) { free(c->el[i].pix); free(c->el[i].fpo); free(c->el[i].fpw); }
@@ -92,8 +92,8 @@ static lkc_cat *lkc_load(const char *path) {
         for (k = 0; k < a5[3] * a5[4]; k++) { uint16_t b; RD(uint16_t, b); if (k < 4) g->blk[k] = b; }
         { uint8_t nf; uint16_t dl; int fr; RD(uint8_t, nf); RD(uint16_t, dl); g->nf = nf < 1 ? 1 : nf > 4 ? 4 : nf; g->delay = dl < 1 ? 1 : dl;
           for (fr = 1; fr < nf; fr++) for (k = 0; k < a5[3] * a5[4]; k++) { uint16_t b; RD(uint16_t, b); if (fr < 4 && k < 4) g->fb[fr - 1][k] = b; } } } }
-    else if (!strcmp(tag, "WALS")) { uint8_t m; int w; RD(uint8_t, m); c->nws = m > 8 ? 8 : m;
-      for (w = 0; w < m && w < 8; w++) { struct lkc_wset *S = &c->ws[w]; uint8_t st; uint16_t gr; uint32_t n; if (p + 24 > e) goto bad; memcpy(S->name, p, 24); S->name[23] = 0; p += 24; RD(uint8_t, st); S->step = st < 1 ? 1 : st;
+    else if (!strcmp(tag, "WALS")) { uint8_t m; int w; RD(uint8_t, m); c->nws = m > 32 ? 32 : m;   /* up to 32 wall sets (2026-12-12: 11 with the palette swaps); only the first 8 may rotate (afr 64..71): roomkit_cat writes the rotating ones first */
+      for (w = 0; w < m && w < 32; w++) { struct lkc_wset *S = &c->ws[w]; uint8_t st; uint16_t gr; uint32_t n; if (p + 24 > e) goto bad; memcpy(S->name, p, 24); S->name[23] = 0; p += 24; RD(uint8_t, st); S->step = st < 1 ? 1 : st;
         RD(uint16_t, gr); S->grass = gr; RD(uint32_t, n); S->np = (int)n; S->pc = (lkc_piece *)calloc(n + 1, sizeof *S->pc);
         for (i = 0; i < S->np; i++) { lkc_piece *q = &S->pc[i]; uint16_t mm; memcpy(q->cfg, p, 8); p += 8; RD(uint8_t, q->par); RD(uint16_t, mm); q->n = mm; q->off = (int8_t (*)[2])malloc(2 * (size_t)mm + 1); q->blk = (uint16_t *)malloc(2 * (size_t)mm + 2);
           for (k = 0; k < mm; k++) { RD(int8_t, q->off[k][0]); RD(int8_t, q->off[k][1]); RD(uint16_t, q->blk[k]); } }
@@ -311,7 +311,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         else { bp = lkc_block(c, rw); col = bp ? bp[v * 16 + u] : 0; }
         if (rw < 0) col = (7 << 6) | 7;
         if (bcol >= 0) col = bcol;
-        if (wsu >= 0 && bcol < 0 && gb < 0 && c->ws[wsu].nrot > 1) { int q; for (q = 0; q < c->ws[wsu].nrc; q++) if (col == c->ws[wsu].rfrom[q] && wgi >= 0) { gg = wgi; gslot = 254; buv = q; bpn = wsu; break; } }   /* a glowing wall pixel (magma): rotates with its ground's palette steps */
+        if (wsu >= 0 && wsu < 8 && bcol < 0 && gb < 0 && c->ws[wsu].nrot > 1) { int q; for (q = 0; q < c->ws[wsu].nrc; q++) if (col == c->ws[wsu].rfrom[q] && wgi >= 0) { gg = wgi; gslot = 254; buv = q; bpn = wsu; break; } }   /* a glowing wall pixel (magma): rotates with its ground's palette steps */
         if (fringe && col == 0) continue;
         { int ox = (int)floor(px) - x0, oy = (int)floor(py) - y0 + PAD; if (ox >= 0 && oy >= 0 && ox < PW && oy < PH + PAD) { const int ii = oy * PW + ox; terr[ii] = (uint16_t)col; terrset[ii] = 1; amk[ii] = gg >= 0;
             if (gg >= 0) { if (nan == can) { can = can ? 2 * can : 4096; an = (struct lkr_anim_px *)realloc(an, sizeof *an * (size_t)can); } an[nan].i = ii; an[nan].g = (uint16_t)gg; an[nan].slot = (uint8_t)gslot; an[nan].uv = (uint8_t)(gslot >= 254 ? buv : v * 16 + u); an[nan].pic = (uint16_t)bpn; nan++; } } } } }

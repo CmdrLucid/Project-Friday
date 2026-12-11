@@ -73,11 +73,29 @@
   {
    "key": "grass",
    "label": "Meadow",
-   "card": "",
+   "card": "Meadow",
    "group": "grass",
    "area": "Other",
    "origin": "Room 424",
    "room": 424,
+   "pattern": [
+    [
+     [
+      71,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "grass_swamp",
+   "label": "Swamp grass",
+   "card": "Meadow",
+   "group": "grass",
+   "area": "Other",
+   "origin": "Room 424 (swamp: Kazalt 739)",
+   "room": 424,
+   "palette_room": 739,
    "pattern": [
     [
      [
@@ -165,11 +183,49 @@
    "key": "earth",
    "wall": "earth_cliff",
    "label": "Earth",
-   "card": "",
+   "card": "Earth",
    "group": "earth",
    "area": "Other",
    "origin": "Room 492",
    "room": 492,
+   "pattern": [
+    [
+     [
+      39,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "earth_golden",
+   "wall": "earth_cliff_golden",
+   "label": "Golden earth",
+   "card": "Earth",
+   "group": "earth",
+   "area": "Other",
+   "origin": "Room 492 (golden: KN cave 148)",
+   "room": 492,
+   "palette_room": 148,
+   "pattern": [
+    [
+     [
+      39,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "earth_olive",
+   "wall": "earth_cliff_olive",
+   "label": "Olive earth",
+   "card": "Earth",
+   "group": "earth",
+   "area": "Other",
+   "origin": "Room 492 (olive: 362)",
+   "room": 492,
+   "palette_room": 362,
    "pattern": [
     [
      [
@@ -237,11 +293,29 @@
   {
    "key": "castle_stone",
    "label": "Flagstones",
-   "card": "",
+   "card": "Flagstones",
    "group": "stone",
    "area": "Castles",
    "origin": "Mercator castle 94",
    "room": 94,
+   "pattern": [
+    [
+     [
+      10,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "castle_stone_rose",
+   "label": "Rose flagstones",
+   "card": "Flagstones",
+   "group": "stone",
+   "area": "Castles",
+   "origin": "Mercator castle 94 (rose: 680)",
+   "room": 94,
+   "palette_room": 680,
    "pattern": [
     [
      [
@@ -272,7 +346,7 @@
    "key": "scales",
    "wall": "dungeon_brick",
    "label": "Scales",
-   "card": "",
+   "card": "Scales",
    "group": "stone",
    "area": "Castles",
    "origin": "Mir tower 773",
@@ -287,10 +361,29 @@
    ]
   },
   {
+   "key": "scales_olive",
+   "wall": "dungeon_brick_olive",
+   "label": "Olive scales",
+   "card": "Scales",
+   "group": "stone",
+   "area": "Castles",
+   "origin": "Mir tower 773 (olive: 91)",
+   "room": 773,
+   "palette_room": 91,
+   "pattern": [
+    [
+     [
+      45,
+      0
+     ]
+    ]
+   ]
+  },
+  {
    "key": "cave_violet",
    "wall": "cave_lilac",
    "label": "Lilac",
-   "card": "",
+   "card": "Cave",
    "group": "stone",
    "area": "Caves",
    "origin": "Thieves' hideout 224",
@@ -308,13 +401,77 @@
    "key": "cave_red",
    "wall": "cave_red",
    "label": "Red cave",
-   "card": "",
+   "card": "Cave",
    "group": "stone",
    "area": "Caves",
    "origin": "Thieves' hideout 224 (red: 522)",
    "room": 224,
    "palette_room": 522,
-   "pattern": [[[69, 0]]]
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_green",
+   "wall": "cave_green",
+   "label": "Green cave",
+   "card": "Cave",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Thieves' hideout 224 (green: 466)",
+   "room": 224,
+   "palette_room": 466,
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_yellow",
+   "wall": "cave_yellow",
+   "label": "Yellow cave",
+   "card": "Cave",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Thieves' hideout 224 (yellow: 516)",
+   "room": 224,
+   "palette_room": 516,
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_brown",
+   "wall": "cave_brown",
+   "label": "Brown cave",
+   "card": "Cave",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Thieves' hideout 224 (brown: 11)",
+   "room": 224,
+   "palette_room": 11,
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
   },
   {
    "key": "mine_grey",

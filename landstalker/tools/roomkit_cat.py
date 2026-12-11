@@ -82,6 +82,9 @@ def terrain(rom, B, setname):
 
 def wall_sets(rom, B):   # extra wall sets (roomkit/sets/*.json named by a ground's "wall"): u8 n x (name[24], u8 step, terrain() data)
     names = sorted({g['wall'] for g in json.load(open(os.path.join(T.KIT, 'grounds.json')))['grounds'] if g.get('wall')})
+    rot = lambda n: 'palrot' in json.load(open(os.path.join(T.KIT, 'sets', n + '.json')))
+    names = [n for n in names if rot(n)] + [n for n in names if not rot(n)]   # rotating sets first: the composer has animation slots for the first 8 only (ownroom_compose.c afr 64..71)
+    assert len(names) <= 32 and sum(map(rot, names)) <= 8, 'too many wall sets for the composer (32, rotating 8)'
     out = struct.pack('<B', len(names))
     for n in names:
         ts = T.TerrainSet(rom, n); pr = ts.d.get('palrot'); out += n.encode()[:23].ljust(24, b'\0') + struct.pack('<B', ts.step) + terrain(rom, B, n)

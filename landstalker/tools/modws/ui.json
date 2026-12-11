@@ -4045,6 +4045,86 @@
   "ko": "붉은 동굴",
   "ja": "あかいどうくつ"
  },
+ "Green cave": {
+  "de": "Grüne Höhle",
+  "fr": "Grotte verte",
+  "es": "Cueva verde",
+  "it": "Grotta verde",
+  "ru": "Зелёная пещера",
+  "uk": "Зелена печера",
+  "ko": "초록 동굴",
+  "ja": "みどりのどうくつ"
+ },
+ "Yellow cave": {
+  "de": "Gelbe Höhle",
+  "fr": "Grotte jaune",
+  "es": "Cueva amarilla",
+  "it": "Grotta gialla",
+  "ru": "Жёлтая пещера",
+  "uk": "Жовта печера",
+  "ko": "노란 동굴",
+  "ja": "きいろいどうくつ"
+ },
+ "Brown cave": {
+  "de": "Braune Höhle",
+  "fr": "Grotte brune",
+  "es": "Cueva marrón",
+  "it": "Grotta marrone",
+  "ru": "Бурая пещера",
+  "uk": "Бура печера",
+  "ko": "갈색 동굴",
+  "ja": "ちゃいろのどうくつ"
+ },
+ "Golden earth": {
+  "de": "Goldene Erde",
+  "fr": "Terre dorée",
+  "es": "Tierra dorada",
+  "it": "Terra dorata",
+  "ru": "Золотая земля",
+  "uk": "Золота земля",
+  "ko": "황금빛 흙",
+  "ja": "こがねいろのつち"
+ },
+ "Olive earth": {
+  "de": "Olivgrüne Erde",
+  "fr": "Terre olive",
+  "es": "Tierra oliva",
+  "it": "Terra oliva",
+  "ru": "Оливковая земля",
+  "uk": "Оливкова земля",
+  "ko": "올리브색 흙",
+  "ja": "オリーブいろのつち"
+ },
+ "Olive scales": {
+  "de": "Olivgrüne Schuppen",
+  "fr": "Écailles olive",
+  "es": "Escamas oliva",
+  "it": "Scaglie oliva",
+  "ru": "Оливковая чешуя",
+  "uk": "Оливкова луска",
+  "ko": "올리브색 비늘",
+  "ja": "オリーブいろのうろこ"
+ },
+ "Rose flagstones": {
+  "de": "Rosa Steinplatten",
+  "fr": "Dalles roses",
+  "es": "Losas rosadas",
+  "it": "Lastre rosa",
+  "ru": "Розовые плиты",
+  "uk": "Рожеві плити",
+  "ko": "장밋빛 판석",
+  "ja": "ばらいろのいしだたみ"
+ },
+ "Swamp grass": {
+  "de": "Sumpfgras",
+  "fr": "Herbe des marais",
+  "es": "Hierba de pantano",
+  "it": "Erba di palude",
+  "ru": "Болотная трава",
+  "uk": "Болотна трава",
+  "ko": "늪 풀",
+  "ja": "ぬまのくさ"
+ },
  "Stone": {
   "de": "Stein",
   "fr": "Pierre",
