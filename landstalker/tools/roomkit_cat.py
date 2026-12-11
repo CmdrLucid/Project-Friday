@@ -8,9 +8,9 @@ Written at start by firstrun.py from the PLAYER'S ROM into the build folder (ROM
   * TERRAIN set: grass block, straight pieces {cfg (8 neighbour height differences, -128 = outside), parity, (dX, dY) -> block}
   * EXIT LOOKS: source exit (dir, width, door cell, source height) + the source room's BG blocks around it
   * STAIRS: freed stair pixels relative to the source placement (+ 'copied' flag for the railing cut), step heights, blocked side cells
-  * GROUNDS (section GRN4, roomkit/grounds.json): group names (short, full), area names, then per fill ground key, label, card, origin, group, area,
+  * GROUNDS (section GRN5, roomkit/grounds.json): group names (short, full), area names, then per fill ground key, label, card, origin, group, area,
     kind (0 fill, 1 border), fill: py x px pattern of blocks (FG already over BG), u8 frames + u16 delay (game loop steps per frame; water = the room's animated tiles),
-    the blocks of frames 1.. (frame 0 = the pattern); border (tools/roomkit_border.py): u16 pictures, [4][512] picture numbers, pictures of 64 pixels
+    the blocks of frames 1.. (frame 0 = the pattern); border (tools/roomkit_border.py): u16 pictures, u8 frames, u16 delay, [4][512] picture numbers, pictures of frames x 64 pixels
   * ELEMENTS: picture at a canonical placement (anchor (0, 0) at height 0), footprint, light (plant models, plant cells, mesh: cells on the
     4 unit grid + triangles exactly as tools/patch_lights.py builds them, at the source position)
 Format (little endian): 'LKCAT001', then sections 'TAG ' + u32 byte length + data, 'END ' last.  docs/ROOM_EDITOR_PLAN.md has the field list.
@@ -112,9 +112,9 @@ def grounds(B):   # roomkit/grounds.json: the editor's grounds: groups, areas, t
         out += z(e['key'], 24) + z(e['label'], 32) + z(e.get('card', ''), 24) + z(e.get('origin', ''), 32) + struct.pack('<BBBBB', gk.index(e['group']), areas.index(e['area']), 1 if bd else 0, py, px)
         if bd:   # a ground with a border: per quadrant and 3 x 3 neighbourhood the picture number, then the pictures (64 pixels each, roomkit_border.QPIX order)
             m = RB.make(B.rom, bd)
-            idx, pics = RB.table(m, rgb9)
-            out += struct.pack('<H', len(pics)) + b''.join(struct.pack('<512H', *idx[q]) for q in range(4))
-            out += struct.pack('<64H', *([0xFFFF] * 64)) + b''.join(struct.pack('<64H', *p) for p in pics[1:])
+            idx, pics, nf, delay = RB.table(m, rgb9, RB.frames(m))
+            out += struct.pack('<HBH', len(pics), nf, delay) + b''.join(struct.pack('<512H', *idx[q]) for q in range(4))
+            out += struct.pack('<%dH' % (64 * nf), *([0xFFFF] * 64 * nf)) + b''.join(struct.pack('<%dH' % (64 * nf), *p) for p in pics[1:])
             continue
         for row in pat:
             for b, f in row: out += struct.pack('<H', B.combo(e['room'], b, f))
@@ -183,6 +183,6 @@ if __name__ == '__main__':
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
     t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN4', gr) + sec('END ', b'')
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN5', gr) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))

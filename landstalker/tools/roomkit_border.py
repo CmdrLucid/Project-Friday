@@ -17,6 +17,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roomterrain as T, roomkit, romroom
 
 Q4 = ((0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75))
+
+class Px(tuple):
+    """an RGB colour that remembers where in the source picture it was read (loc = (x, y)): the moving frames read the same spot"""
+    loc = None
+def _px(rgb, w, x, y):
+    i = 3 * (y * w + x); p = Px((rgb[i], rgb[i + 1], rgb[i + 2])); p.loc = (x, y); return p
 NONE = None   # 'leave the ground'
 
 def qpix():
@@ -36,7 +42,7 @@ class Mat:
         self.room = room; a = romroom.arrays(romroom.decode(rom, room))
         cells = {'BG': {p: [(room, v, 0)] for p, v in a['BG'].items() if v & 0x3FF},
                  'FG': {p: [(room, v, 0)] for p, v in a['FG'].items() if (v & 0x3FF) and (fg_ids == 'all' or (v & 0x3FF) in fg_ids)}}
-        self.w, self.h, self.rgb, self.o = roomkit.render(rom, cells)
+        self.w, self.h, self.rgb, self.o = roomkit.render(rom, cells); self.cells = cells; self.rom = rom
         self.H = Hover if Hover is not None else T.room_H(rom, room)
         self.inner = set()
         for i in range(9):
@@ -80,7 +86,7 @@ class Mat:
         x0, y0 = c[0] + fx - h, c[1] + fy - h
         x = int(math.floor(16 * (x0 - y0) - self.o[0] + 1184)); y = int(math.floor(8 * (x0 + y0) + 192 - self.o[1]))
         if not (0 <= x < self.w and 0 <= y < self.h): return (0, 0, 0)
-        i = 3 * (y * self.w + x); return (self.rgb[i], self.rgb[i + 1], self.rgb[i + 2])
+        return _px(self.rgb, self.w, x, y)
     @staticmethod
     def key(Cs, c, qx, qy):
         nx, ny = (c[0] + qx, c[1]) in Cs, (c[0], c[1] + qy) in Cs
@@ -176,7 +182,7 @@ class Carpet(Mat):
     def __init__(self, rom, room, seed, box, heights, pal, fg_ids=()):
         self.compose_outer = False; self.room = room; a = romroom.arrays(romroom.decode(rom, room))
         cells = {'BG': {p: [(room, v, 0)] for p, v in a['BG'].items() if v & 0x3FF}, 'FG': {p: [(room, v, 0)] for p, v in a['FG'].items() if (v & 0x3FF) in fg_ids}}
-        self.w, self.h, self.rgb, self.o = roomkit.render(rom, cells); self.H = T.room_H(rom, room)
+        self.w, self.h, self.rgb, self.o = roomkit.render(rom, cells); self.cells = cells; self.rom = rom; self.H = T.room_H(rom, room)
         C = set()
         for y in range(box[1], box[3]):
             for x in range(box[0], box[2]):
@@ -208,7 +214,7 @@ class Carpet(Mat):
         X = int(math.floor(16 * (x0 - y0) - self.o[0] + 1184)); Y = int(math.floor(8 * (x0 + y0) + 192 - self.o[1]))
         for d in (-1, 1, -2, 2):
             if 0 <= X + d < self.w and 0 <= Y < self.h:
-                i = 3 * (Y * self.w + X + d); p = (self.rgb[i], self.rgb[i + 1], self.rgb[i + 2])
+                p = _px(self.rgb, self.w, X + d, Y)
                 if p in self.pal: return p
         return first
     def pixel(self, Cs, c, fx, fy):
@@ -287,18 +293,45 @@ def make(rom, bd):
     if bd['kind'] == 'carpet': return Carpet(rom, bd['room'], tuple(bd['seed']), bd['box'], tuple(bd['heights']), bd['pal'], tuple(bd.get('fg_ids', ())))
     return (Dual if bd['kind'] == 'dual' else Mat)(rom, bd['room'], tuple(bd['seed']), **kw)
 
-def table(m, rgb9):
-    """-> (index [4 quadrants][512 patterns] of picture numbers (0 = leave the ground), pictures: lists of 64-ish 9 bit colours (0xFFFF = ground)).
-    Pattern bit n = neighbour (i, j) = (n % 3 - 1, n // 3 - 1) carries the material (bit 4 = the cell itself)."""
+def frames(m):
+    """the source room's moving tiles (water, LoadAnimTiles $009D36): -> (frame count, delay, [rgb of frames 1..]) with the same geometry
+    as m's picture; (1, 0, []) when nothing the material could show moves"""
+    import romgfx, romrender
+    from math import gcd
+    s = roomkit.Src.get(m.rom, m.room); an = s.g['anim']
+    if not an: return 1, 0, []
+    nf = 1
+    for g in an: nf = nf * g['frames'] // gcd(nf, g['frames'])
+    nf = min(nf, 12); delay = min(g['delay'] for g in an); keep = s.tp; out = []
+    try:
+        for f in range(1, nf):
+            s.tp = romrender.tile_cache(romgfx.apply_anim(s.g['tiles'], m.rom, an, f))
+            w, h, rgb, o = roomkit.render(m.rom, m.cells)
+            if (w, h, o) != (m.w, m.h, m.o): return 1, 0, []
+            out.append(rgb)
+    finally: s.tp = keep
+    return nf, delay, out
+
+def table(m, rgb9, fr=None):
+    """-> (index [4 quadrants][512 patterns] of picture numbers (0 = leave the ground), pictures: per picture nf x 64 9-bit colours, frame by
+    frame (0xFFFF = ground), nf).  Pattern bit n = neighbour (i, j) = (n % 3 - 1, n // 3 - 1) carries the material (bit 4 = the cell itself).
+    fr = frames(m): a moving source (Destel channel water) -> every pixel also read at the same source spot in frames 1.."""
+    nf, delay, rgbs = fr if fr else (1, 0, [])
     c = (0, 0); pics = [None]; seen = {}; idx = [[0] * 512 for _ in range(4)]
     for pat in range(512):
         Cs = {(n % 3 - 1, n // 3 - 1) for n in range(9) if pat >> n & 1}
         for q in range(4):
-            px = []
+            px = [[] for _ in range(nf)]
             for ox, oy, fx, fy in QPIX[q]:
-                p = m.cellpixel(Cs, c, fx, fy); px.append(0xFFFF if p is None or p == (255, 0, 255) else rgb9(p))
-            if all(v == 0xFFFF for v in px): continue
-            t = tuple(px)
+                p = m.cellpixel(Cs, c, fx, fy)
+                if p is None or p == (255, 0, 255): v = [0xFFFF] * nf
+                else:
+                    v = [rgb9(p)]; loc = getattr(p, 'loc', None)
+                    for rgb in rgbs: v.append(rgb9((rgb[3 * (loc[1] * m.w + loc[0])], rgb[3 * (loc[1] * m.w + loc[0]) + 1], rgb[3 * (loc[1] * m.w + loc[0]) + 2])) if loc else v[0])
+                for f in range(nf): px[f].append(v[f])
+            if all(v == 0xFFFF for v in px[0]): continue
+            t = tuple(x for f in range(nf) for x in px[f])
             if t not in seen: seen[t] = len(pics); pics.append(t)
             idx[q][pat] = seen[t]
-    return idx, pics
+    if nf > 1 and all(t[:64] == t[64 * f:64 * f + 64] for t in pics[1:] for f in range(1, nf)): pics = [None] + [t[:64] for t in pics[1:]]; nf = 1   # nothing moves
+    return idx, pics, nf, delay

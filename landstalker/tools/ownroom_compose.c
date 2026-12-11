@@ -78,15 +78,15 @@ static lkc_cat *lkc_load(const char *path) {
         RD(uint8_t, me); m->mesh = me;
         if (me) { int16_t s3[3]; for (k = 0; k < 3; k++) RD(int16_t, s3[k]); m->src[0] = s3[0]; m->src[1] = s3[1]; m->src[2] = s3[2]; for (k = 0; k < 7; k++) RD(int16_t, m->a[k]);
           RD(uint32_t, m->su); RD(uint32_t, m->tn); RD(uint32_t, m->nc); m->cells = (const int16_t (*)[4])p; p += 8 * m->nc; RD(uint32_t, m->nf); m->tris = (const float *)p; p += 4 * m->nf; if (p > e) goto bad; } } }
-    else if (!strcmp(tag, "GRN4")) { uint32_t n; uint8_t m; RD(uint8_t, m); c->ngrp = m > 16 ? 16 : m;
+    else if (!strcmp(tag, "GRN5")) { uint32_t n; uint8_t m; RD(uint8_t, m); c->ngrp = m > 16 ? 16 : m;
       for (i = 0; i < m; i++) { if (p + 56 > e) goto bad; if (i < 16) { memcpy(c->grs[i], p, 24); c->grs[i][23] = 0; memcpy(c->grn[i], p + 24, 32); c->grn[i][31] = 0; } p += 56; }
       RD(uint8_t, m); c->nar = m > 16 ? 16 : m; for (i = 0; i < m; i++) { if (p + 24 > e) goto bad; if (i < 16) { memcpy(c->arn[i], p, 24); c->arn[i][23] = 0; } p += 24; }
       RD(uint32_t, n); c->ng = (int)n; c->gr = (lkc_ground *)calloc(n + 1, sizeof *c->gr);
       for (i = 0; i < c->ng; i++) { lkc_ground *g = &c->gr[i]; uint8_t a5[5]; if (p + 112 > e) goto bad; memcpy(g->key, p, 24); g->key[23] = 0; memcpy(g->label, p + 24, 32); g->label[31] = 0;
         memcpy(g->card, p + 56, 24); g->card[23] = 0; memcpy(g->origin, p + 80, 32); g->origin[31] = 0; p += 112; for (k = 0; k < 5; k++) RD(uint8_t, a5[k]);
         g->group = a5[0]; g->area = a5[1]; g->kind = a5[2]; g->py = a5[3] < 1 ? 1 : a5[3] > 2 ? 2 : a5[3]; g->px = a5[4] < 1 ? 1 : a5[4] > 2 ? 2 : a5[4]; g->nf = 1; g->delay = 1;
-        if (g->kind == 1) { uint16_t np; RD(uint16_t, np); g->npic = np; if (p + 2 * 2048 + 128L * np > e) goto bad;
-          g->bidx = (uint16_t *)malloc(2 * 2048); g->bpic = (uint16_t *)malloc(128 * (size_t)np + 2); memcpy(g->bidx, p, 2 * 2048); p += 2 * 2048; memcpy(g->bpic, p, 128 * (size_t)np); p += 128 * (size_t)np;
+        if (g->kind == 1) { uint16_t np, dl; uint8_t nf; RD(uint16_t, np); RD(uint8_t, nf); RD(uint16_t, dl); g->npic = np; g->nf = nf < 1 ? 1 : nf; g->delay = dl < 1 ? 1 : dl; if (p + 2 * 2048 + 128L * g->nf * np > e) goto bad;
+          g->bidx = (uint16_t *)malloc(2 * 2048); g->bpic = (uint16_t *)malloc(128 * (size_t)g->nf * np + 2); memcpy(g->bidx, p, 2 * 2048); p += 2 * 2048; memcpy(g->bpic, p, 128 * (size_t)g->nf * np); p += 128 * (size_t)g->nf * np;
           for (k = 0; k < 2048; k++) if (g->bidx[k] >= np) g->bidx[k] = 0;
           continue; }
         for (k = 0; k < a5[3] * a5[4]; k++) { uint16_t b; RD(uint16_t, b); if (k < 4) g->blk[k] = b; }
@@ -191,7 +191,7 @@ static int lkr_straight(const lkc_cat *c, const lkr_world *w, int X, int Y) {   
 /* ------------------------------------------------------------------ composed result */
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; int16_t (*pl)[5];
   int nrow; int16_t (*rows)[9]; int nmesh; struct { uint32_t su, tn, nc, nf; int16_t (*cells)[4]; float *tris; } *mesh;
-  int nanim; struct lkr_anim_px { int32_t i; uint16_t g; uint8_t slot, uv; } *anim; int afr[64]; } lkr_room;   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
+  int nanim; struct lkr_anim_px { int32_t i; uint16_t g, pic; uint8_t slot, uv; } *anim; int afr[64]; } lkr_room;   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
 static void lkr_room_free(lkr_room *r) { int i; if (!r) return; free(r->anim); free(r->pic); free(r->z16); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
@@ -202,7 +202,7 @@ static void lkr_qpix_init(void) { static int done; int oy, ox, n[4] = { 0, 0, 0,
     lkr_qpix[oy][ox + 16] = -1; if (fx < 0 || fx >= 1 || fy < 0 || fy >= 1) continue; q = (fx >= 0.5) + 2 * (fy >= 0.5); if (n[q] < 64) lkr_qpix[oy][ox + 16] = (int16_t)(q * 64 + n[q]++); } }
 static int lkr_bpix(const lkc_cat *c, int gi, int pat, int qn) {   /* a ground with a border: colour of pixel qn (lkr_qpix) for the 3 x 3 pattern, -1 = leave the ground */
   int pic; if (gi < 0 || gi >= c->ng || c->gr[gi].kind != 1 || qn < 0 || pat < 0 || pat > 511) return -1;
-  pic = c->gr[gi].bidx[(qn / 64) * 512 + pat]; if (!pic) return -1; { const uint16_t cc = c->gr[gi].bpic[pic * 64 + qn % 64]; return cc == 0xFFFF ? -1 : cc; } }
+  pic = c->gr[gi].bidx[(qn / 64) * 512 + pat]; if (!pic) return -1; { const uint16_t cc = c->gr[gi].bpic[(size_t)pic * c->gr[gi].nf * 64 + qn % 64]; return cc == 0xFFFF ? -1 : cc; } }
 static int lkr_ground(const lkc_cat *c, const char *n) { int i; if (!n) return -1; for (i = 0; i < c->ng; i++) if (!strcmp(c->gr[i].key, n)) return i; return -1; }
 static const lkc_elem *lkr_elem(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ne; i++) if (!strcmp(c->el[i].name, n)) return &c->el[i]; return NULL; }
 static int lkr_dir(const char *d) { static const char *n[5] = { "NE", "SE", "SW", "NW", "door" }; int i; if (!d) return 4; for (i = 0; i < 5; i++) if (!strcmp(d, n[i])) return i; return 4; }
@@ -264,7 +264,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
     memset(terrset, 0, (size_t)PW * (PH + PAD)); memset(amk, 0, (size_t)PW * (PH + PAD)); memset(terr, 0, sizeof(uint16_t) * (size_t)PW * (PH + PAD)); memset(zset, 0, (size_t)PW * PH);
     for (X = 0; X < LKR_N; X++) for (Y = 0; Y < LKR_N; Y++) { int u, v; if (!use[X][Y]) continue;
       for (v = 0; v < 16; v++) for (u = 0; u < 16; u++) {
-        double px = 16.0 * (X - Y) + u + .5, py = 8.0 * (X + Y) - 192 + v + .5; lkr_ray r = lkr_cast(&HF, px, py); lkr_world w; int fringe = 0, rw, col, gb, gslot = 0, gg = -1, bcol = -1, exl = 0; const uint16_t *bp;
+        double px = 16.0 * (X - Y) + u + .5, py = 8.0 * (X + Y) - 192 + v + .5; lkr_ray r = lkr_cast(&HF, px, py); lkr_world w; int fringe = 0, rw, col, gb, gslot = 0, gg = -1, bcol = -1, exl = 0, bpn = 0, buv = 0; const uint16_t *bp;
         if (r.ok) { int zx = (int)floor(px) - x0, zy = (int)floor(py) - y0; w = lkr_world_of(&HF, &r, px, py); if (zx >= 0 && zy >= 0 && zx < PW && zy < PH) { zbuf[zy * PW + zx] = (int16_t)nearbyint(16 * r.z); zset[zy * PW + zx] = 1; } } else { int zx = (int)floor(px) - x0, zy = (int)floor(py) - y0; w.kind = 0; if (zx >= 0 && zy >= 0 && zx < PW && zy < PH) { zbuf[zy * PW + zx] = -32768; zset[zy * PW + zx] = 1; } }
         if (!r.ok || w.kind == 1) { r = lkr_cast(&HX, px, py); if (!(r.ok && r.kind == 'T' && lkr_get(&hm, r.cx, r.cy) == LKR_NONE)) continue;
           w.kind = 2; w.axis = 1; w.k = r.cy - 1; w.hi = lkr_H(&HX, r.cx, r.cy); w.lo = LKR_NONE; w.foot = 0; fringe = 1; }
@@ -287,7 +287,9 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
             if (gx2 < 0 || gy2 < 0 || gx2 >= LKR_N || gy2 >= LKR_N || (gi = gmap[gx2][gy2]) < 0 || c->gr[gi].kind != 1) continue;
             for (i9 = 0; i9 < nd; i9++) if (done[i9] == gi) seen = 1; if (seen) continue; done[nd++] = gi;
             for (j9 = -1; j9 <= 1; j9++) for (i9 = -1; i9 <= 1; i9++) { int ax = r.cx + 12 + i9, ay = r.cy + 12 + j9; if (ax >= 0 && ay >= 0 && ax < LKR_N && ay < LKR_N && gmap[ax][ay] == gi) pat |= 1 << ((j9 + 1) * 3 + (i9 + 1)); }
-            pic = c->gr[gi].bidx[(qn / 64) * 512 + pat]; if (pic) { const uint16_t cc = c->gr[gi].bpic[pic * 64 + qn % 64]; if (cc != 0xFFFF) bcol = cc; } } }   /* the Python reads arrays.get(.., 0) = block 0 = empty */
+            pic = c->gr[gi].bidx[(qn / 64) * 512 + pat]; if (pic) { const lkc_ground *G2 = &c->gr[gi]; const uint16_t *pp = G2->bpic + (size_t)pic * G2->nf * 64; const uint16_t cc = pp[qn % 64];
+              if (cc != 0xFFFF) { int f2, mv = 0; bcol = cc; gg = -1; for (f2 = 1; f2 < G2->nf; f2++) if (pp[f2 * 64 + qn % 64] != cc) mv = 1;
+                if (mv) { gg = gi; gslot = 255; bpn = pic; buv = qn % 64; } } } } }   /* a moving border pixel (Destel channel water) */   /* the Python reads arrays.get(.., 0) = block 0 = empty */
         if (fringe && (rw < 0 || rw == c->grass)) continue;
         if (rw < 0) col = (7 << 3) | 7 | (7 << 6) ;   /* magenta in Python (255, 0, 255) -> 9 bit nearest: r 7 g 0 b 7 */
         else { bp = lkc_block(c, rw); col = bp ? bp[v * 16 + u] : 0; }
@@ -295,7 +297,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         if (bcol >= 0) col = bcol;
         if (fringe && col == 0) continue;
         { int ox = (int)floor(px) - x0, oy = (int)floor(py) - y0 + PAD; if (ox >= 0 && oy >= 0 && ox < PW && oy < PH + PAD) { const int ii = oy * PW + ox; terr[ii] = (uint16_t)col; terrset[ii] = 1; amk[ii] = gg >= 0;
-            if (gg >= 0) { if (nan == can) { can = can ? 2 * can : 4096; an = (struct lkr_anim_px *)realloc(an, sizeof *an * (size_t)can); } an[nan].i = ii; an[nan].g = (uint16_t)gg; an[nan].slot = (uint8_t)gslot; an[nan].uv = (uint8_t)(v * 16 + u); nan++; } } } } }
+            if (gg >= 0) { if (nan == can) { can = can ? 2 * can : 4096; an = (struct lkr_anim_px *)realloc(an, sizeof *an * (size_t)can); } an[nan].i = ii; an[nan].g = (uint16_t)gg; an[nan].slot = (uint8_t)gslot; an[nan].uv = (uint8_t)(gslot == 255 ? buv : v * 16 + u); an[nan].pic = (uint16_t)bpn; nan++; } } } } }
     /* stairs (freed steps + railings) over the terrain */
     for (i = 0; i < npl; i++) { const lkc_stair *s = places[i].s; for (k = 0; k < s->n; k++) { int px = s->px[k][0] + places[i].shx, py = s->px[k][1] + places[i].shy; lkr_ray rr = lkr_cast(&HF, px + .5, py + .5);
         if (rr.ok && rr.kind == 'T' && lkr_get(&hm, rr.cx, rr.cy) == g && rr.cx >= places[i].tx + 2 && places[i].ty - 1 <= rr.cy && rr.cy <= places[i].ty + 4) {
@@ -379,6 +381,7 @@ static int lkr_anim_px(const lkc_cat *c, const struct lkr_anim_px *an, int nanim
   for (i = 0; i < 64 && i < c->ng; i++) { const lkc_ground *G = &c->gr[i]; fr[i] = G->nf > 1 ? (int)((tick / G->delay) % G->nf) : 0; if (fr[i] != afr[i]) ch = 1; }
   if (!ch) return 0;
   for (i = 0; i < nanim; i++) { const struct lkr_anim_px *a = &an[i]; const lkc_ground *G; int f; const uint16_t *b; if (a->g >= 64 || a->g >= c->ng) continue; G = &c->gr[a->g]; f = fr[a->g]; if (f == afr[a->g]) continue;
+    if (a->slot == 255) { if (G->kind == 1 && G->bpic) pic[a->i] = G->bpic[((size_t)a->pic * G->nf + f) * 64 + a->uv]; continue; }   /* border pixel: the same spot of the frame's picture */
     b = lkc_block(c, f ? G->fb[f - 1][a->slot] : G->blk[a->slot]); if (b) pic[a->i] = b[a->uv]; }
   for (i = 0; i < 64 && i < c->ng; i++) afr[i] = fr[i];
   return 1;
