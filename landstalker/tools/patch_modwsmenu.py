@@ -49,6 +49,22 @@ else:
                "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RQUIT) {", "opt_enter v2")
     open(p, "w").write(s); print("func_table.c patched:", V2)
 
+# v3 (2026-12-12, user: 'B als eigenen Punkt im Optionsmenue'): root row 'Room Editor' above 'Mods' / 'End Test' in the Start menu tab (a game is running there:
+# 'Test room' needs one); id -51 opens the room editor on its own page (tools/patch_modws.py lk_ws_edmode, no tab bar); the file select window is unchanged
+p = os.path.join(root, "src/func_table.c"); s = open(p).read()
+V3 = "LK_MODWSMENU v3"
+if V3 in s: print("func_table.c already patched:", V3)
+else:
+    s = rep(s, "static int lk_opt_nrows(void) { return lk_pg_cnt[lk_opt_pg] + (!lk_opt_pg && lk_opt_tst()); }",
+            "static int lk_opt_nrows(void) { return lk_pg_cnt[lk_opt_pg] + (!lk_opt_pg && lk_opt_tst()) + !lk_opt_pg; }   /* " + V3 + ": + Room Editor */", "nrows v3")
+    s = rep(s, "static int lk_opt_rowid(int r) { if (!lk_opt_pg && lk_opt_tst()) {", "static int lk_opt_rowid1(int r) { if (!lk_opt_pg && lk_opt_tst()) {", "rowid1")
+    i = s.index("static int lk_opt_rowid1(int r) {"); j = s.index("\n", i) + 1
+    s = s[:j] + "static int lk_opt_rowid(int r) { if (!lk_opt_pg) { if (r == LK_RMODS) return -51; if (r > LK_RMODS) r--; } return lk_opt_rowid1(r); }   /* " + V3 + ": -51 = Room Editor */\n" + s[j:]
+    s = rep(s, 'id == -50 ? "End Test" :', 'id == -50 ? "End Test" : id == -51 ? "Room Editor" :', "rowname v3")
+    a = "    if (lk_opt_rowid(lk_opt_row) == -50) { lk_or_end_test(); return; }"
+    s = rep(s, a, "    if (lk_opt_rowid(lk_opt_row) == -51) { extern void platform_request_editor(void); platform_request_editor(); return; }   /* " + V3 + ": the room editor */\n" + a, "opt_enter v3")
+    open(p, "w").write(s); print("func_table.c patched:", V3)
+
 p = os.path.join(root, "src/platform_sdl.c"); s = open(p).read()
 if VER in s: print("platform_sdl.c already patched:", VER)
 else:

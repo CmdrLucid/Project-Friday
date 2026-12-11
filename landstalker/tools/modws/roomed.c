@@ -527,7 +527,7 @@ static void re_wheel_draw(void) {   /* the tool wheel over the canvas (mock-up B
 }
 static void lk_re_page(void) {
     { static int t = -2; if (t == -2) { const char *e = getenv("LANDSTALKER_REPLAN"); t = e && *e ? atoi(e) : -1; if (t >= 0) { re_lay[4] = 1; if (t > 0) re_z = t - 1; re_view = 0; } } }   /* test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures */
-    const int LW = lk_ws_LW, LH = lk_ws_LH, X0 = 6, X1 = LW - 7, Y0 = 29, Y1 = LH - 26;
+    const int LW = lk_ws_LW, LH = lk_ws_LH, X0 = 6, X1 = LW - 7, Y0 = lk_ws_edmode ? 4 : 29, Y1 = LH - 26;   /* own page: the tab bar's height for the room */
     re_icon_ink = RE_DIM;
     if (re_nfiles < 0) re_scan();
     { static int once2; const char *e = once2 ? NULL : getenv("LANDSTALKER_RECUR"); once2 = 1; if (e) sscanf(e, "%d,%d", &re_cx, &re_cy); }   /* test aid: the cursor cell 'x,y' at the first drawing */
@@ -838,6 +838,8 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
     if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 0); return 1; }
     if ((ve & 4u) || kdown == SDL_SCANCODE_DELETE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 1); return 1; }
     if (kdown == SDL_SCANCODE_T) { re_tool = (re_tool + 1) % 5; re_rect = 0; return 1; }
+    if (lk_ws_edmode && ((ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) || kdown == SDL_SCANCODE_PAGEUP)) return re_hit(REH_CAT * 100 + re_catstep(-1));   /* own page: L1 / R1 = the drawer's categories */
+    if (lk_ws_edmode && ((ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) || kdown == SDL_SCANCODE_PAGEDOWN)) return re_hit(REH_CAT * 100 + re_catstep(1));
     if (kdown == SDL_SCANCODE_P || (ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSTICK))) { re_lay[4] = !re_lay[4]; re_view = 0; return 1; }   /* Plan / View (keyboard P, pad R3) */
     if (ve & 8u) { re_wheel_hold = 1; re_wheel_t = SDL_GetTicks(); re_wheel_hover = -1; return 0; }   /* Tool on the pad: a tap = next tool, held = the wheel (re_wheel_step) */
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_BACK)) || kdown == SDL_SCANCODE_C) { re_all = 1; re_tocat(5); if (re_cat && re_item >= re_cat->ng) re_item = 0; return 1; }   /* SELECT = 'Show all' grounds (look A2) */
@@ -923,7 +925,7 @@ static int lk_re_back(void) {   /* B / Escape: closes 'Show all' / the room list
     if (re_rooms) { re_rooms = 0; if (re_focus == 2) re_focus = 0; return 1; }
     if (re_focus == 1 && re_cat_sel == 5 && re_gview >= 0) { re_gview = -1; return 1; }
     if (re_focus) { re_focus = 0; return 1; }   /* B / Escape in the palette or the room list: back to the room (not out of the workshop) */
-    re_bhold = 1; re_bt = SDL_GetTicks(); re_say("Hold Back to leave the room editor (or 'Close' / L1 / R1).", WS_GOLD); return 1; }   /* 2026-12-12: Back alone never leaves the room editor */
+    re_bhold = 1; re_bt = SDL_GetTicks(); re_say(lk_ws_edmode ? "Hold Back to leave the room editor (or 'Close')." : "Hold Back to leave the room editor (or 'Close' / L1 / R1).", WS_GOLD); return 1; }   /* 2026-12-12: Back alone never leaves the room editor */
 
 /* test aid LANDSTALKER_RESCRIPT (2026-12-11, bug test of look A2): one step per page pass, ';' between steps:
    U D L R A X Y B SEL START R2 R3 L3 = pad buttons (A = confirm, X = erase, Y = next tool, B = back), L2U L2D L2L L2R = L2 held + a direction,
@@ -944,7 +946,7 @@ static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {
     sp += n; if (*sp == ';') sp++;
     printf("retest: %s (cat %d item %d tool %d focus %d gview %d all %d rooms %d cell %d,%d)\n", tok, re_cat_sel, re_item, re_tool, re_focus, re_gview, re_all, re_rooms, re_cx, re_cy); fflush(stdout);
     static const struct { const char *t; int b; } P[] = { { "U", SDL_CONTROLLER_BUTTON_DPAD_UP }, { "D", SDL_CONTROLLER_BUTTON_DPAD_DOWN }, { "L", SDL_CONTROLLER_BUTTON_DPAD_LEFT }, { "R", SDL_CONTROLLER_BUTTON_DPAD_RIGHT },
-        { "SEL", SDL_CONTROLLER_BUTTON_BACK }, { "START", SDL_CONTROLLER_BUTTON_START }, { "R3", SDL_CONTROLLER_BUTTON_RIGHTSTICK }, { "L3", SDL_CONTROLLER_BUTTON_LEFTSTICK } };
+        { "SEL", SDL_CONTROLLER_BUTTON_BACK }, { "START", SDL_CONTROLLER_BUTTON_START }, { "R3", SDL_CONTROLLER_BUTTON_RIGHTSTICK }, { "L3", SDL_CONTROLLER_BUTTON_LEFTSTICK }, { "L1", SDL_CONTROLLER_BUTTON_LEFTSHOULDER }, { "R1", SDL_CONTROLLER_BUTTON_RIGHTSHOULDER } };
     for (size_t i = 0; i < sizeof P / sizeof P[0]; i++) if (!strcmp(tok, P[i].t)) { const uint32_t b = 1u << P[i].b; return re_input_core(b, b, -1, 0); }
     if (!strcmp(tok, "A")) return re_input_core(0, 0, -1, 1u);
     if (!strcmp(tok, "X")) return re_input_core(0, 0, -1, 4u);

@@ -56,7 +56,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v34"   # v34 (2026-12-12): the Rooms tab shows again (LANDSTALKER_ROOMEDIT=0 hides it), up to 250 grounds in the editor, D-pad like D-Pad Alternate in the editor, black veil + reopen on Rooms for own rooms Test / End test; v33 (2026-12-11): room editor look A2 (top bar, tool rail, Selection panel, drawer with Recent + group cards, variants, SELECT = Show all) + smooth Noto font on the Rooms tab (lang/ws_aa1..4.dat); v32 (2026-12-11): room editor palette 'Grounds' (fill grounds from roomkit/grounds.json, room file "grounds"); v31 (2026-12-10): ws_text no ellipsis when the text fits
+VER = "LK_MODWS v35"   # v35 (2026-12-12): the room editor is its own page (Options > Room Editor, lk_ws_edmode: no tab bar, L1 / R1 = categories), the Rooms tab is gone from the workshop; v34 (2026-12-12): the Rooms tab shows again (LANDSTALKER_ROOMEDIT=0 hides it), up to 250 grounds in the editor, D-pad like D-Pad Alternate in the editor, black veil + reopen on Rooms for own rooms Test / End test; v33 (2026-12-11): room editor look A2 (top bar, tool rail, Selection panel, drawer with Recent + group cards, variants, SELECT = Show all) + smooth Noto font on the Rooms tab (lang/ws_aa1..4.dat); v32 (2026-12-11): room editor palette 'Grounds' (fill grounds from roomkit/grounds.json, room file "grounds"); v31 (2026-12-10): ws_text no ellipsis when the text fits
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -124,11 +124,12 @@ static void lk_ws_draw(int ow, int oh) {   /* called by lk_disp_present after th
     if (lk_ws_tex) SDL_RenderCopy(s_renderer, lk_ws_tex, NULL, NULL);
 }
 static int lk_ws_want_rooms;
-void lk_ws_request_rooms(void) { lk_ws_req = 1; lk_ws_want_rooms = 1; }   /* v34: after an own room's End test the workshop opens again on Rooms (func_table.c lk_or_veil) */
+void lk_ws_request_rooms(void) { lk_ws_req = 1; lk_ws_want_rooms = 1; }
+void platform_request_editor(void) { lk_ws_req = 1; lk_ws_want_rooms = 1; printf("modws: room editor requested by Options > Room Editor\n"); }   /* v35: Options > Room Editor (patch_modwsmenu.py v3) */   /* v34: after an own room's End test the workshop opens again on Rooms (func_table.c lk_or_veil) */
 static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window was closed (quit) */
     extern uint32_t lk_map_pad(void); SDL_Event ev; int closing = 0; Uint32 t0 = SDL_GetTicks(), tclose = 0; uint32_t prev;
     if (!lk_rm_lastfb) return 1;
-    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_set_tab(3); if (lk_ws_want_rooms && lk_ws_ntab() > 5) { lk_ws_set_tab(5); lk_re_enter(); } lk_ws_want_rooms = 0; { const char *e = getenv("LANDSTALKER_WSTAB"); if (e && *e) { lk_ws_set_tab(atoi(e)); if (lk_ws_tab == 5) lk_re_enter(); } }   /* test aid: open on this tab (0 music .. 5 rooms) */ lk_ws_nimp = -1; lk_ws_nsongs = -1;   /* opens on Mods, the leftmost tab (user 2026-12-10; was Music) */ { extern void lk_musmod_wsopen(int on); lk_musmod_wsopen(1); } printf("modws: open\n");   /* every opening starts on Music, the tab on the far left (user 2026-12-02) */   /* (songs copied in meanwhile are found) */
+    lk_ws_open = 1; lk_ws_dirty = 1; lk_ws_set_tab(3); lk_ws_edmode = 0; if (lk_ws_want_rooms) { lk_ws_edmode = 1; lk_ws_tab = 5; lk_re_enter(); } lk_ws_want_rooms = 0; { const char *e = getenv("LANDSTALKER_WSTAB"); if (e && *e) { lk_ws_set_tab(atoi(e)); if (lk_ws_tab == 5) lk_re_enter(); } }   /* test aid: open on this tab (0 music .. 5 rooms) */ lk_ws_nimp = -1; lk_ws_nsongs = -1;   /* opens on Mods, the leftmost tab (user 2026-12-10; was Music) */ { extern void lk_musmod_wsopen(int on); lk_musmod_wsopen(1); } printf("modws: open\n");   /* every opening starts on Music, the tab on the far left (user 2026-12-02) */   /* (songs copied in meanwhile are found) */
     if (s_audio_dev > 0 && !lk_mapmus_on()) { SDL_PauseAudioDevice(s_audio_dev, 1); SDL_ClearQueuedAudio(s_audio_dev); }   /* the music goes on (LK_MAPMUSIC), unless switched off */
     const int sysptr = SDL_ShowCursor(SDL_QUERY); SDL_ShowCursor(SDL_DISABLE);   /* our pixel pointer instead of the system one */
     { int x, y; SDL_GetMouseState(&x, &y); (void)x; (void)y; }
@@ -171,7 +172,7 @@ static int lk_ws_modal(void) {   /* the page is open: returns 0 when the window 
     while (lk_ws_applying) { lk_mapmus_pump(); if (!lk_ws_apply_poll()) SDL_Delay(10); }   /* an Apply still running finishes first (it has a time limit) */
     if (lk_ws_searching) lk_ws_search_on(0);
     SDL_ShowCursor(sysptr);
-    lk_ws_open = 0;
+    lk_ws_open = 0; lk_ws_edmode = 0;
     if (s_audio_dev > 0) SDL_PauseAudioDevice(s_audio_dev, 0);
     s_frame_start = SDL_GetPerformanceCounter();
     { extern void lk_musmod_wsopen(int on); lk_musmod_wsopen(0); }   /* (the game's music again) */
@@ -215,11 +216,12 @@ else:
     s = rep(s, a, a + "static void lk_ws_draw(int ow, int oh); static void lk_ws_shot(long frame);   /* " + VER + " */\n", "map draw decl")
     a = "    if (lk_rm_req) { lk_rm_req = 0; if (!lk_map_modal()) return false; }   /* LK_ROOMMAP v13: the map button was pressed */\n"
     s = rep(s, a, a + "    { static long wo = -2; if (wo == -2) { const char *e = getenv(\"LANDSTALKER_WSOPEN\"); wo = e && *e ? atol(e) : -1; } if (wo >= 0 && s_frame_no >= wo) { wo = -1; lk_ws_req = 1; } }   /* test aid: opens the Mod Workshop at frame N (Windows / Wine job tests) */\n"
+                       "    { static long eo = -2; if (eo == -2) { const char *e = getenv(\"LANDSTALKER_EDOPEN\"); eo = e && *e ? atol(e) : -1; } if (eo >= 0 && s_frame_no >= eo) { eo = -1; platform_request_editor(); } }   /* test aid: opens the room editor page at frame N */\n"
                        "    if (lk_ws_req) { lk_ws_req = 0; if (!lk_ws_modal()) return false; }   /* " + VER + ": F8 with LANDSTALKER_WSTEST=1 */\n", "map req")
     a = "        if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F6) platform_display_cycle_dither();\n"
     s = rep(s, a, a + "        if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F8 && !ev.key.repeat && lk_ws_test()) lk_ws_req = 1;   /* " + VER + " */\n", "F6 key")
     a = "static volatile int lk_rm_req;   /* LK_ROOMMAP v13 (defined with the map code below) */\n"
-    s = rep(s, a, a + "static volatile int lk_ws_req; static int lk_ws_test(void); static int lk_ws_modal(void);   /* " + VER + " (defined below) */\n", "rm_req decl")
+    s = rep(s, a, a + "static volatile int lk_ws_req; static int lk_ws_test(void); static int lk_ws_modal(void); void platform_request_editor(void);   /* " + VER + " (defined below) */\n", "rm_req decl")
     s = s.replace("static volatile int lk_ws_req;\ntypedef struct { const char *lang;", "typedef struct { const char *lang;", 1)
     open(p, "w").write(s); print("platform_sdl.c patched:", VER)
 

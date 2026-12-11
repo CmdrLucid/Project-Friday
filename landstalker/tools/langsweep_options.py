@@ -41,6 +41,8 @@ def read_pages():
 PAGES, ROOTN = read_pages()
 try: MODS_ROW = 1 if "#define LK_RMODS" in open(os.path.join(LS, ".deps/genrecomp/src/func_table.c")).read() else 0   # the Mods root row (patch_modwsmenu.py)
 except OSError: MODS_ROW = 1   # root rows: the pages, then Quit Game (the last root row is only looked at, never pressed)
+try: _ft = open(os.path.join(LS, ".deps/genrecomp/src/func_table.c")).read(); EDIT_ROW = 1 if "LK_MODWSMENU v3" in _ft else 0; ACH_ROW = 1 if "#define LK_RACH" in _ft else 0   # 'Room Editor' above Mods (2026-12-12), Achievements after Mods
+except OSError: EDIT_ROW, ACH_ROW = 1, 1
 try: SHADER_ROW = 1 if "#define LK_RSHADER 2" in open(os.path.join(LS, ".deps/genrecomp/src/func_table.c")).read() else 0   # the Shader root row after Display / Graphics (patch_rashader.py; only looked at: A opens the shader bar)
 except OSError: SHADER_ROW = 1
 UP, DOWN, LEFT, RIGHT, B, C, A, START = 1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80
@@ -65,8 +67,10 @@ def plan(lang):
         for r in range(1, n):
             press(DOWN); shot("%s %d/%d" % (name, r + 1, n))
         press(B, 4, 40)
-    if MODS_ROW: press(DOWN); shot("root row %d: Mods" % (len(PAGES) + 1 + SHADER_ROW))   # (Mods row of patch_modwsmenu.py between the pages and Quit Game; only looked at)
-    press(DOWN); shot("root row %d: %s" % (len(PAGES) + 1 + MODS_ROW + SHADER_ROW, "Quit Game"))   # (after the last page the cursor is on its row; one DOWN more per extra row = Quit Game)
+    if EDIT_ROW: press(DOWN); shot("root row %d: Room Editor" % (len(PAGES) + 1 + SHADER_ROW))   # (patch_modwsmenu.py v3; only looked at)
+    if MODS_ROW: press(DOWN); shot("root row %d: Mods" % (len(PAGES) + 1 + EDIT_ROW + SHADER_ROW))   # (Mods row of patch_modwsmenu.py between the pages and Quit Game; only looked at)
+    if ACH_ROW: press(DOWN); shot("root row %d: Achievements" % (len(PAGES) + 1 + EDIT_ROW + MODS_ROW + SHADER_ROW))   # (only looked at)
+    press(DOWN); shot("root row %d: %s" % (len(PAGES) + 1 + EDIT_ROW + MODS_ROW + ACH_ROW + SHADER_ROW, "Quit Game"))   # (after the last page the cursor is on its row; one DOWN more per extra row = Quit Game)
     press(A, 4, 40); shot("Quit Game armed: Sure?")                   # ONE A only asks (a second A would quit)
     press(B, 4, 40); shot("Quit Game after B: question gone, still in the list")
     return lines, shots, t[0] + 20

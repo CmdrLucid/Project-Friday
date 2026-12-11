@@ -4245,6 +4245,16 @@
   "ko": "출구 삭제됨.",
   "ja": "でぐちを けした。"
  },
+ "Hold Back to leave the room editor (or 'Close').": {
+  "de": "Zurück gedrückt halten, um den Raum-Editor zu verlassen (oder „Schließen“).",
+  "fr": "Maintenez Retour pour quitter l'éditeur de salles (ou « Fermer »).",
+  "es": "Mantén Atrás para salir del editor de salas (o «Cerrar»).",
+  "it": "Tieni premuto Indietro per uscire dall'editor delle stanze (o «Chiudi»).",
+  "ru": "Удерживайте «Назад», чтобы выйти из редактора комнат (или «Закрыть»).",
+  "uk": "Утримуйте «Назад», щоб вийти з редактора кімнат (або «Закрити»).",
+  "ko": "방 편집기를 나가려면 뒤로를 길게 누르세요 (또는 '닫기').",
+  "ja": "へやエディタをでるには もどるを ながおし（または「とじる」）。"
+ },
  "Stone": {
   "de": "Stein",
   "fr": "Pierre",
