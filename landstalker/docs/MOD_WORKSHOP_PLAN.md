@@ -124,6 +124,20 @@ Each step needs the user's OK. Every step is switched off until it is finished, 
 - [ ] **7. Release:** all rows in all languages, player guide, licences, `packaging/test_appimage.sh` (HANDOFF 3c) with a mod, a real Windows test, RecompLauncher (`recompdata/Mods`).
       Switch the HTML page off only when the workshop can do everything, the user has tested it and said so.
 
+## 8b. Graphics packs (idea, NOT built; Reddit wish 2026-12-11 'more colours, like an SNES game', user: 'Grafikpakete ja, ich muss ihnen eine Vorlage geben')
+- No automatic 'more colours': the art itself uses 4 palettes x 15 colours. The real way = packs with redrawn art (community), loaded by the own renderer. Answer for players now: De-Dither + Lighting + RetroArch shaders.
+- **Template from the player's own ROM** (nothing ROM-derived shipped, like firstrun): workshop button 'Export template' writes PNGs into the Project-Friday folder with READABLE names (the own renderer knows what it draws): `Figures/<name>/<anim>_<dir>_<n>.png`, `Tiles/<tileset>.png` (16 x 16 BLOCKS, not 8 x 8 tiles: a block is what an artist recognises in a room) + one overview picture per room, `UI/` (HUD, font, menus, title, island map).
+- **Rule: same name = replaced**, missing = original; any number of colours; size 1 x (same size, more colours) or 2 x / 4 x (HD), detected from the picture size; packs in `Mods/graphics/<pack>/`, workshop list On / Off like the music mods.
+- **Finding things:** 'What is this?' in the workshop (point at a figure / tile in the running game -> file name) + 'Export only what is on screen now'.
+- **Packs can also ADD (import of NEW graphics, user 2026-12-11: 'nicht nur ueberschreiben, sondern auch neue Grafiken importieren ... im gleichen Stil des Spiels')**: new pieces are added to what the room editor offers, beside the original ones:
+  - new GROUND blocks: a PNG of 16 x 16 blocks (any number) + a small json (name, kind = floor / wall face / edge, tileable or not) -> new rows in the editor's 'Boden' palette;
+  - new OBJECTS: PNG + json (name, category, footprint cells + height = collision, anchor cell) -> new element in 'Objekte'; light: an optional OBJ (near-final model, as for our own elements); without one the piece only receives light and casts no own shadow (no automatic boxes);
+  - later new FIGURES (sprite sheet + animation json) for own rooms;
+  - style help: the template export also writes the game's palettes and a few sample blocks per tileset; an optional 'snap to the game's colours' (512-colour grid, 15 per piece) for an authentic look;
+  - import = drop the pack folder into Mods/graphics/ (or the workshop's Import button); a room file names the pieces it uses (pack + name), a missing pack -> the editor shows a placeholder and says which pack is missing.
+- Hard parts: palette effects (lightning, fades, hit flash) must tint the replaced pictures; colour variants of one enemy (auto recolour or one file per palette); a block shared by many rooms changes everywhere (per-room overrides later); light shapes are measured on the original drawing (strongly repainted walls may not match); recolours stay derived Sega art: players share at their own risk, we host no packs, our example pack = own drawings only.
+- **Order (user OK 2026-12-11):** (1) shared TILE CATALOGUE (per tileset: blocks, names, palette) = also the room editor's ground palette (ROOM_EDITOR_PLAN 'Tile catalogue'); (2) export + replace ground blocks (works at once in original AND own rooms: the editor must draw through the pack loader, not through pictures baked at first start); (3) figures; (4) UI and font.
+
 ## 9. Open questions
 1. Steam on-screen keyboard (step 3, the biggest one).
 2. ~~Is Galmuri 11 readable for Japanese at 2x, or is DotGothic16 needed?~~ Galmuri 11 (user 2026-12-02).

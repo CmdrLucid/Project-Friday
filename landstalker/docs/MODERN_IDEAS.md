@@ -82,3 +82,9 @@ Plan:
    (Nole staircase floor $28 = normal step, a blocked sprint step falls back per axis);
  * to test: doors (HandleFloorDoorXX need SubY > 9), ice, ladders, conveyors, the confusion half of the table (entries 16..31), the analog stick,
    recordings (the option state must be recorded like Sprint) + timebench IDENTICAL with the option Off.
+
+## (E) Zoom out: see more of the room (idea only, NOT built; Reddit 2026-12-11 'GPU high-res rendering with viewport expansion, zoom out 1.25 to 1.5 x, goes well with widescreen')
+- = Widescreen (WIDE up to +48 px each side = 416 px) + Full Height, extended in HEIGHT too: e.g. 400 x 280 (1.25 x) or 480 x 336 (1.5 x), scaled to the screen; 'high resolution' itself adds nothing to pixel art, the gain is the larger view.
+- Already solved for widescreen: tile strips at the edges, margin sprites, light over the whole area. New: the game loads only the original height above / below (measure), text boxes / menus / cutscenes must stay centred, Deck performance (1.5 x = 2.25 x the pixels, light costs more), non-integer scaling (our filters handle it). Small indoor rooms just show more black; outdoors gains overview.
+- First step if wanted: a 480 x 336 test picture (hidden window) in 3-4 rooms to see where it breaks; option row 'Zoom 1 x / 1.25 x / 1.5 x' next to Widescreen.
+
