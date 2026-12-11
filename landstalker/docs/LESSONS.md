@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-809
-  - 515 entries, newest at the END; the last 12: 796 (2026-12-10) lk_in_menu() (Start menu loop on t...; 797 (2026-12-10) A modal overlay that leaves the ga...; 798 (2026-12-10) Old input replays go stale when th...; 799 (2026-12-10 late) A patch's VER marker text ('L...; 800 (2026-12-10 night) lk_lang_tr() returns the opt...; 801 (2026-12-11) Room picture analysis: a 'material...; 802 (2026-12-11) Pieces cut from original rooms pic...; 803 (2026-12-11) HM height is collision, not pictur...; 804 (2026-12-11) Picture-testing the workshop safel...; 805 (2026-12-11) A binary table header size must be...; 806 (2026-12-11 night) Test the editor in the windo...; 808 (2026-12-11 late night) Evaluate a per-pixel Py...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-811
+  - 516 entries, newest at the END; the last 12: 797 (2026-12-10) A modal overlay that leaves the ga...; 798 (2026-12-10) Old input replays go stale when th...; 799 (2026-12-10 late) A patch's VER marker text ('L...; 800 (2026-12-10 night) lk_lang_tr() returns the opt...; 801 (2026-12-11) Room picture analysis: a 'material...; 802 (2026-12-11) Pieces cut from original rooms pic...; 803 (2026-12-11) HM height is collision, not pictur...; 804 (2026-12-11) Picture-testing the workshop safel...; 805 (2026-12-11) A binary table header size must be...; 806 (2026-12-11 night) Test the editor in the windo...; 808 (2026-12-11 late night) Evaluate a per-pixel Py...; 810 To animate something sampled from an original p...
 
 <!-- /TOC -->
 
@@ -806,3 +806,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-11 night) Test the editor in the window size players use too: the dummy window (1024 x 717 = 512 x 358 logical) showed the drawer / Recent / chips overflow and pad-focus bugs that the 1280 x 800 pictures never showed. Use LANDSTALKER_RESIZE / LANDSTALKER_RESCRIPT (tools/modws/roomed.c) for a scripted walk through the editor at the Deck and at the dummy size (HANDOFF 0a658).
 
 - (2026-12-11 late night) Evaluate a per-pixel Python recipe ONCE for every neighbourhood pattern (512 3 x 3 neighbourhoods x 4 quadrants, tools/roomkit_border.table()) instead of porting its decision logic to C: the C side becomes a table lookup (lkr_qpix / lkr_bpix) and stays identical to the approved pictures; identical quadrant pictures are shared, so the catalogue stays small.
+
+- To animate something sampled from an original picture, keep WHERE each pixel was read (not only its colour) and read the same spot in the other frames: the selection logic stays frame 0's, nothing jumps (roomkit_border Px / frames(), 2026-12-12).
