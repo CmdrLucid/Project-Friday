@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (590)
+## Environment variables (591)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -441,6 +441,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_REPAD` **(test aid)** (tools/modws/roomed.c) - test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_RESCRIPT` **(test aid)** (tools/modws/roomed.c) - /* test aid LANDSTALKER_RESCRIPT (2026-12-11, bug test of look A2): one step per page pass, ';' between steps: [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_RESIZE` **(test aid)** (tools/modws/roomed.c) - test aid: page size in pixels for LANDSTALKER_RESCRIPT (default: the window) [docs: DEBUGGING, HANDOFF, LESSONS, ROOM_EDITOR_PLAN]
+- `LANDSTALKER_REWHEEL` **(test aid)** (tools/modws/roomed.c) - test aid: the wheel open, this tool hovered (pictures)
 - `LANDSTALKER_ROM` (tools/phantomwater.py, tools/rocksurvey.py, tools/waterray.py, tools/funcdiff/selftest/mk.py +1) - the user's own ROM [docs: HANDOFF]
 - `LANDSTALKER_ROOMDUMP` (tools/patch_own.py) - (tools/room3d_proto.c, docs/RENDERER_IDEAS.md): LANDSTALKER_ROOMDUMP=<dir> LANDSTALKER_ROOMDUMP_ROOM=<n> [LANDSTALKER_ROOMDUMP_FRAME=<f>]: once, the room's two layers as full pictures (RGBA, alpha 0 = transparent, 1 = low priority, 2 = high priority; U = x, V = y of the image), the height map and the camera [docs: DEBUGGING, FORMATS, HANDOFF, INDEX, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_ROOMDUMP_FRAME` (tools/patch_own.py) - LANDSTALKER_ROOMDUMP=<dir> LANDSTALKER_ROOMDUMP_ROOM=<n> [LANDSTALKER_ROOMDUMP_FRAME=<f>]: once, the room's two layers as full pictures (RGBA, alpha 0 = transparent, 1 = low priority, 2 = high priority; U = x, V = y of the image), the height map and the camera; local files only, nothing of it goes into git */ [docs: DEBUGGING, RENDERER_IDEAS]

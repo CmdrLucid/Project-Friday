@@ -19,7 +19,7 @@ typedef struct { int x, y, dir, width, to, tx, ty; char look[16]; } re_exit;
 typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N]; int np, ns, ne; re_place p[RE_MAXP]; re_stair s[16]; re_exit e[16]; char name[48]; } re_model;
 static re_model re_m, *re_undo; static int re_nundo, re_iundo, re_have;   /* undo: snapshots (re_iundo = the current one) */
 static lkc_cat *re_cat; static lkr_room *re_R; static int re_dirty = 1, re_cx = 10, re_cy = 10, re_vx, re_vy, re_view = 0;
-static int re_cat_sel = 5, re_item = 0, re_tool = 0, re_hsel = 1, re_coll, re_lay[4] = { 1, 1, 1, 1 }, re_rect = 0, re_rx, re_ry;   /* layers: Boden, Objekte, Figuren, Raster */
+static int re_cat_sel = 5, re_item = 0, re_tool = 0, re_hsel = 1, re_coll, re_lay[5] = { 1, 1, 1, 1, 1 }, re_rect = 0, re_rx, re_ry;   /* layers: Boden, Objekte, Figuren, Raster */
 static char re_files[512][256]; static int re_froom[512]; static char re_fname[512][48]; static int re_nfiles = -1, re_fsel, re_ftop, re_tsel, re_typing; static char re_tbuf[48];
 static SDL_mutex *re_mx; static lkr_room *re_newR; static volatile int re_busy, re_want; static int re_ly0, re_ly1;   /* background composing; room list rows (logical y) */ static char re_msg[160]; static uint32_t re_msgc; static int re_from_room = -1, re_from_x, re_from_y;
 #define RE_NCAT 6
@@ -33,7 +33,7 @@ static int re_glast;
 static void re_tocat(int c) { if (re_cat_sel == 5) re_glast = re_item; if (re_cat_sel != c) re_item = c == 5 ? re_glast : 0; re_cat_sel = c; re_rect = 0; }   /* the chosen ground stays when the Grounds tab comes back */
 static int re_gid(const char *k) { for (int i = 0; i < re_ngk; i++) if (!strcmp(re_gk[i], k)) return i + 1; if (re_ngk >= RE_MAXG) return 0; snprintf(re_gk[re_ngk], 24, "%s", k); return ++re_ngk; }
 static const char *const re_tools[5] = { "Pen", "Rectangle", "Fill", "Eraser", "Picker" };
-static const char *const re_layers[4] = { "Ground", "Objects", "Figures", "Grid" };
+static const char *const re_layers[5] = { "Ground", "Objects", "Figures", "Grid", "Map" };   /* Map = the overview in the canvas corner (2026-12-12) */
 static const char *re_elname(const char *n) {   /* the editor's names of the elements (user 2026-12-09: the pine is just 'Tree') */
     static const char *const t[][2] = { { "pine", "Tree" }, { "bush", "Bush" }, { "stone_pillar", "Pillar" }, { "big_tree", "Big tree" }, { "tree_house", "Warp tree" }, { "v1", "Stairs 1" }, { "v2", "Stairs 2" }, { "path_sw", "Dirt path" } };
     for (size_t i = 0; i < sizeof t / sizeof t[0]; i++) if (!strcmp(n, t[i][0])) return lk_ws_tr(t[i][1]);
@@ -280,6 +280,7 @@ static void re_icon(int x, int y, const char *name, int dim) {   /* 12 x 12 pixe
      { "Redo", { "............", "........#...", "........##..", "...######g#.", ".#ggggggggg#", ".#g######g#.", "#g#.....##..", "#g#.....#...", "#g#.........", "#g######....", ".#ggggg#....", "..#####....." } },
      { "Collapse", { "............", "............", "...#....#...", "..##...##...", ".#g#..#g#...", "#gg#.#gg#...", ".#g#..#g#...", "..##...##...", "...#....#...", "............", "............", "............" } },
      { "Expand", { "............", "............", "...#....#...", "...##...##..", "...#g#..#g#.", "...#gg#.#gg#", "...#g#..#g#.", "...##...##..", "...#....#...", "............", "............", "............" } },
+     { "Map", { "............", ".....##.....", "...##gg##...", ".##gggwgg##.", "#gggwwwgggg#", ".##ggwgg##..", "...##gg##...", ".....##.....", "............", "............", "............", "............" } },
      { "Ground", { "............", ".....##.....", "...##oo##...", ".##oooooo##.", "#oooooooooo#", ".##oooooo##.", "...##oo##...", ".....##.....", "............", "............", "............", "............" } },
      { "Objects", { ".....##.....", "....#oo#....", "...#oooo#...", "..#oooooo#..", "...#oooo#...", "..#oooooo#..", ".#oooooooo#.", "..########..", ".....gg.....", ".....gg.....", "............", "............" } },
      { "Figures", { "....####....", "...#gggg#...", "...#wwww#...", "....#ww#....", "...#oooo#...", "..#oooooo#..", "..#.oooo.#..", "....#oo#....", "....#..#....", "...##..##...", "............", "............" } },
@@ -400,6 +401,56 @@ static void re_page_all(int X0, int Y0, int X1, int Y1) {   /* SELECT: every gro
         if (nv) yy += ((nv + per - 1) / per) * (th + 18); yy += 6; cy[col] = yy; col = cy[0] <= cy[1] ? 0 : 1; }
     { static const char *const keys[] = { "A", "Choose", "Y", "Region", "B", "Close", NULL }; lk_ws_footer(keys, lk_ws_tr("SELECT  Close")); }
 }
+static int re_mapx0 = -1, re_mapy0, re_mapw, re_maph; static double re_mapox, re_maps;   /* the overview map in the right panel (user 2026-12-12: 'Grid-Uebersicht ... die Draufsicht', mock-ups A / C): origin = top corner of cell (0, 0), s = half width of a cell */
+static int re_wheel, re_wheel_hold, re_wheel_hover = -1; static Uint32 re_wheel_t;   /* the tool wheel (mock-up B, user 2026-12-12): hold Tool (pad) = wheel, stick / D-pad picks, release takes it; a short press = next tool as before */
+static uint32_t re_gcol(int gi) {   /* average colour of a ground (or the set's grass, gi < 0) for the overview map */
+    static int cached[RE_MAXG + 1]; static uint32_t col[RE_MAXG + 1]; const int k = gi < 0 ? RE_MAXG : gi;
+    if (!re_cat || k > RE_MAXG) return 0xFF406040u;
+    if (!cached[k]) { long r = 0, g = 0, b = 0, n = 0; int blk = gi < 0 ? re_cat->grass : (re_cat->gr[gi].kind == 0 ? re_cat->gr[gi].blk[0] : -1);
+        if (blk >= 0 && blk < re_cat->nb) for (int i = 0; i < 256; i++) { const int c9 = re_cat->blocks[(size_t)blk * 256 + i]; if (!c9) continue; r += (c9 & 7) * 36; g += ((c9 >> 3) & 7) * 36; b += ((c9 >> 6) & 7) * 36; n++; }
+        col[k] = n ? 0xFF000000u | (uint32_t)(r / n) << 16 | (uint32_t)(g / n) << 8 | (uint32_t)(b / n) : (gi >= 0 && re_cat->gr[gi].kind == 1 ? 0xFF8A5A3Au : 0xFF406040u); cached[k] = 1; }
+    return col[k];
+}
+static uint32_t re_shade(uint32_t c, int pct) { int r = (int)((c >> 16) & 255) * pct / 100, g = (int)((c >> 8) & 255) * pct / 100, b = (int)(c & 255) * pct / 100;
+    return 0xFF000000u | (uint32_t)(r > 255 ? 255 : r) << 16 | (uint32_t)(g > 255 ? 255 : g) << 8 | (uint32_t)(b > 255 ? 255 : b); }
+static int re_map_cell(int lx, int ly, int *ox, int *oy) {   /* logical point -> cell of the overview map (0 = outside) */
+    if (re_mapx0 < 0 || !re_maps || lx < re_mapx0 || ly < re_mapy0 || lx >= re_mapx0 + re_mapw || ly >= re_mapy0 + re_maph) return 0;
+    const double a = (lx + 0.5 - re_mapox) / re_maps, b = (ly + 0.5 - re_mapy0) / (re_maps * 0.5); const int x = (int)floor((b + a) / 2), y = (int)floor((b - a) / 2);
+    if (x < 0 || y < 0 || x >= re_m.W || y >= re_m.H) return 0; *ox = x; *oy = y; return 1;
+}
+static int re_minimap(int x0, int y0, int w, int hmax) {   /* draws the overview: the room as a flat diamond in the canvas' own direction, colour = ground, brightness = floor height,
+                                                               walls (a lower neighbour in front) dark, objects / stairs / exits as dots, the cursor gold; returns the height used (0 = no room) */
+    const int n = re_m.W + re_m.H; double s = (double)w / n; if (s * n / 2 + 2 > hmax) s = 2.0 * (hmax - 2) / n; if (s > 6) s = 6; if (s < 1) { re_mapx0 = -1; return 0; }
+    const int mw = (int)(n * s), mh = (int)(n * s / 2); re_maps = s; re_mapw = mw; re_maph = mh; re_mapx0 = x0 + (w - mw) / 2; re_mapy0 = y0; re_mapox = re_mapx0 + re_m.H * s;
+    for (int py = 0; py < mh; py++) for (int px = 0; px < mw; px++) { const int lx = re_mapx0 + px, ly = y0 + py;
+        const double a = (lx + 0.5 - re_mapox) / s, b = (ly + 0.5 - y0) / (s * 0.5), fx = (b + a) / 2, fy = (b - a) / 2; const int x = (int)floor(fx), y = (int)floor(fy);
+        if (x < 0 || y < 0 || x >= re_m.W || y >= re_m.H || !re_m.h[x][y]) continue;
+        const int h = re_m.h[x][y]; uint32_t c = re_gcol(re_m.gd[x][y] && re_cat ? lkr_ground(re_cat, re_gk[re_m.gd[x][y] - 1]) : -1);
+        int pct = 75 + 7 * (h - re_m.g); if (pct < 35) pct = 35; if (pct > 125) pct = 125;
+        const double ex = fx - x, ey = fy - y;
+        if ((ex > 0.8 && x + 1 < re_m.W && re_m.h[x + 1][y] && re_m.h[x + 1][y] < h) || (ey > 0.8 && y + 1 < re_m.H && re_m.h[x][y + 1] && re_m.h[x][y + 1] < h)) pct = pct * 45 / 100;   /* a wall edge */
+        c = re_shade(c, pct);
+        if (x == re_cx && y == re_cy) c = (ex < 0.25 || ex > 0.75 || ey < 0.25 || ey > 0.75) ? WS_GOLD : re_shade(c, 130);
+        ws_rect(lx, ly, 1, 1, c); }
+    { int dx, dy;   /* dots: objects white, stairs gold, exits cyan */
+      #define RE_DOT(X, Y, C) do { dx = (int)(re_mapox + ((X) - (Y)) * s); dy = (int)(y0 + ((X) + (Y) + 1) * s / 2); ws_rect(dx - 1, dy - 1, 2, 2, C); } while (0)
+      for (int i = 0; i < re_m.np; i++) { dx = (int)(re_mapox + (re_m.p[i].x - re_m.p[i].y) * s); dy = (int)(y0 + (re_m.p[i].x + re_m.p[i].y + 1) * s / 2); ws_rect(dx, dy, s >= 3 ? 2 : 1, s >= 3 ? 2 : 1, 0xFFC8D0C0u); }   /* objects: small, so rows of trees stay dots */
+      for (int i = 0; i < re_m.ns; i++) RE_DOT(re_m.s[i].x, re_m.s[i].y, WS_GOLD);
+      for (int i = 0; i < re_m.ne; i++) RE_DOT(re_m.e[i].x, re_m.e[i].y, 0xFF40D0F0u);
+      dx = (int)(re_mapox + (re_cx - re_cy) * s); dy = (int)(y0 + (re_cx + re_cy + 1) * s / 2); re_frame(dx - 3, dy - 3, 7, 7, 0xFF101010u); re_frame(dx - 2, dy - 2, 5, 5, WS_GOLD); ws_rect(dx - 1, dy - 1, 3, 3, WS_GOLD);   /* the cursor */
+      #undef RE_DOT
+    }
+    return mh;
+}
+static void re_wheel_draw(void) {   /* the tool wheel over the canvas */
+    { static int t = -2; if (t == -2) { const char *e = getenv("LANDSTALKER_REWHEEL"); t = e && *e ? atoi(e) : -1; if (t >= 0) { re_wheel = 1; re_wheel_hover = t % 5; } } }   /* test aid: the wheel open, this tool hovered (pictures) */
+    if (!re_wheel) return;
+    const int mx = (re_cx0 + re_cx1) / 2, my = (re_cy0 + re_cy1) / 2, R = 52;
+    re_pill(mx - R - 34, my - R - 22, 2 * R + 68, 2 * R + 44, RE_PANEL); re_frame(mx - R - 34, my - R - 22, 2 * R + 68, 2 * R + 44, RE_LINE);
+    for (int i = 0; i < 5; i++) { const double an = (-90.0 + 72.0 * i) * 3.14159265 / 180.0; const int tx = mx + (int)(R * cos(an)), ty = my + (int)(R * sin(an)) - 6;
+        const int on = i == (re_wheel_hover >= 0 ? re_wheel_hover : re_tool); re_pill(tx - 13, ty - 12, 26, 24, on ? WS_GOLD : RE_LINE); re_icon_ink = on ? RE_INK : RE_TXT; re_icon(tx - 6, ty - 6, re_tools[i], 0); re_icon_ink = RE_DIM;
+        const char *nm = lk_ws_tr(re_tools[i]); ws_text(tx - ws_tw(nm) / 2, ty + 13, nm, on ? WS_GOLD : RE_TXT, 0); }
+}
 static void lk_re_page(void) {
     const int LW = lk_ws_LW, LH = lk_ws_LH, X0 = 6, X1 = LW - 7, Y0 = 29, Y1 = LH - 26;
     re_icon_ink = RE_DIM;
@@ -511,9 +562,9 @@ static void lk_re_page(void) {
       if (re_m.h[re_cx][re_cy]) snprintf(t, sizeof t, "%d", re_hlevel(re_m.h[re_cx][re_cy])); else snprintf(t, sizeof t, "%s", lk_ws_tr("Hole")); re_row(RX0, RW, &y, "Floor height", t, RE_TXT);
       { int gi = re_m.gd[re_cx][re_cy] && re_cat ? lkr_ground(re_cat, re_gk[re_m.gd[re_cx][re_cy] - 1]) : -1; re_row(RX0, RW, &y, "Ground", gi >= 0 ? re_glabel(gi) : "-", RE_TXT); }   /* (no own ground: the set's grass) */
       for (int i = 0; i < re_m.ne; i++) if (abs(re_cx - re_m.e[i].x) <= 1 && abs(re_cy - re_m.e[i].y) <= 1) { const char *tn = lk_ws_tr("back"); for (int f = 0; f < re_nfiles; f++) if (re_froom[f] == re_m.e[i].to) tn = re_fname[f]; re_row(RX0, RW, &y, "Exit", re_m.e[i].to == re_from_room ? lk_ws_tr("back") : tn, RE_TXT); break; }
-      y += 3; if (y + 14 * 5 <= RY1) { ws_text(RX0 + 6, y, lk_ws_tr("Layers"), RE_DIM, 0); y += 14;
-          for (int i = 0; i < 4; i++) { re_icon(RX0 + 8, y, re_layers[i], !re_lay[i]); if (!re_lay[i]) for (int k = 0; k < 12; k++) ws_rect(RX0 + 8 + k, y + 11 - k, 1, 1, WS_RED);
-              ws_text(RX0 + 26, y, lk_ws_tr(re_layers[i]), re_lay[i] ? RE_TXT : RE_DIM, 0); ws_hit(RX0 + 4, y - 1, RX0 + RW - 4, y + 12, WSH_RE, REH_LAY * 100 + i, NULL); y += 14; } } }
+      y += 3; if (y + 14 + 45 <= RY1) { ws_text(RX0 + 6, y, lk_ws_tr("Layers"), RE_DIM, 0); y += 14; const int cw2 = (RW - 8) / 2;   /* two columns (2026-12-12) */
+          for (int i = 0; i < 5; i++) { const int lx = RX0 + 4 + (i & 1) * cw2, ly = y + (i >> 1) * 15; re_icon(lx + 4, ly, re_layers[i], !re_lay[i]); if (!re_lay[i]) for (int k = 0; k < 12; k++) ws_rect(lx + 4 + k, ly + 11 - k, 1, 1, WS_RED);
+              ws_text(lx + 20, ly, lk_ws_tr(re_layers[i]), re_lay[i] ? RE_TXT : RE_DIM, cw2 - 22); ws_hit(lx, ly - 1, lx + cw2 - 2, ly + 12, WSH_RE, REH_LAY * 100 + i, NULL); } } }
     /* middle: the room */
     const int cx0 = X0 + 36, cy0 = Y0 + 26, cx1 = RX0 - 4, cy1 = DY0 - 4; re_pill(cx0, cy0, cx1 - cx0, cy1 - cy0, 0xFF101218u);
     re_cx0 = cx0 + 2; re_cy0 = cy0 + 2; re_cx1 = cx1 - 2; re_cy1 = cy1 - 2; const int cw = re_cx1 - re_cx0, ch = re_cy1 - re_cy0;
@@ -528,6 +579,10 @@ static void lk_re_page(void) {
     if (re_cat_sel == 1 && re_tool == 0 && re_items(1, re_item)) { const lkc_elem *e = lkr_elem(re_cat, re_items(1, re_item)); if (e) { int h = re_m.h[re_cx][re_cy], shx = 16 * (re_cx - re_cy), shy = 8 * (re_cx + re_cy) - 16 * h;   /* ghost of the element at the cursor */
             const int Z = 1 << re_z; for (int j = 0; j < e->h; j += Z) for (int i = 0; i < e->w; i += Z) { uint16_t c = e->pix[j * e->w + i]; if (c == 0xFFFF) continue; int X = (int)floor((double)(e->rx + i + shx - re_vx) / Z) + re_cx0, Y = (int)floor((double)(e->ry + j + shy - re_vy) / Z) + re_cy0; if (X >= re_cx0 && Y >= re_cy0 && X < re_cx1 && Y < re_cy1) re_blend(X, Y, re_rgb(c), 150); } } }
     re_diamond(re_cx, re_cy, WS_GOLD, 255, 60, re_cx0, re_cy0, re_cx1, re_cy1);
+    re_mapx0 = -1; if (re_lay[4] && re_m.W > 0) { const int mw = cw / 3 < 150 ? cw / 3 : 150, mhx = ch / 3 < 90 ? ch / 3 : 90;   /* the overview map, top right in the canvas (layer 'Map') */
+        const int n = re_m.W + re_m.H; double sc = (double)mw / n; if (sc * n / 2 + 2 > mhx) sc = 2.0 * (mhx - 2) / n; if (sc > 6) sc = 6;
+        if (mw >= 40 && sc >= 1) { const int w2 = (int)(n * sc), h2 = (int)(n * sc / 2), bx = re_cx1 - w2 - 8, by = re_cy0 + 6; re_pill(bx - 4, by - 4, w2 + 8, h2 + 8, 0xFF181C26u);
+            if (re_minimap(bx, by, w2, h2 + 2)) re_frame(bx - 4, by - 4, w2 + 8, h2 + 8, RE_LINE); } }
     if (re_focus == 0) re_frame(cx0 - 1, cy0 - 1, cx1 - cx0 + 2, cy1 - cy0 + 2, RE_LINE);
     if (re_msg[0]) { const int tw = ws_tw(re_msg), two = tw > cw - 8;   /* a long message wraps (2026-12-09: it was cut off and the user missed the hint) */
         const int nl = two ? (tw / (cw - 24) + 1 > 3 ? 3 : tw / (cw - 24) + 1) : 1;
@@ -546,6 +601,7 @@ static void lk_re_page(void) {
         { const int xn = ws_text(px + 8, yy, lk_ws_tr("New room ..."), WS_GREEN, 0); ws_hit(px + 4, yy - 1, xn + 4, yy + 11, WSH_RE, REH_NEW * 100, NULL);
           if (re_focus == 2 && re_lsel == re_nfiles) re_frame(px + 4, yy - 2, xn - px, 14, WS_GOLD);
           if (lk_or_testing()) { const char *et = lk_ws_tr("End test"); const int xe = px + pw - 8 - ws_tw(et); if (xe > xn + 6) { ws_text(xe, yy, et, WS_GOLD, 0); ws_hit(xe - 4, yy - 1, px + pw - 4, yy + 11, WSH_RE, REH_END * 100, NULL); if (re_focus == 2 && re_lsel > re_nfiles) re_frame(xe - 4, yy - 2, px + pw - xe, 14, WS_GOLD); } } } }
+    re_wheel_draw();
     { static const char *const keys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "L2", "Height / zoom", "R2", "Area", "SELECT", "Show all", NULL };   /* L2 / R2: 2026-12-10; SELECT = 'Show all' (A2) */
       static const char *const fkeys[] = { "A", "Choose", "R2", "Area", "B", "Back", NULL };
       static const char *const kkeys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "+/-", "Height", "C", "Show all", NULL };
@@ -593,6 +649,17 @@ static int re_test(void) {   /* START: save, compose in the game; 1 = the worksh
 }
 static int lk_re_mouse(const SDL_Event *ev);
 static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /* one pass of the page loop: 1 = draw again */
+    if (re_wheel_hold) {   /* the Tool button is (was) held */
+        if (lk_ws_vprev & 8u) {
+            if (!re_wheel && SDL_GetTicks() - re_wheel_t >= 250) { re_wheel = 1; return 1; }
+            if (re_wheel) { const int U = cur >> SDL_CONTROLLER_BUTTON_DPAD_UP & 1, D = cur >> SDL_CONTROLLER_BUTTON_DPAD_DOWN & 1, L = cur >> SDL_CONTROLLER_BUTTON_DPAD_LEFT & 1, R = cur >> SDL_CONTROLLER_BUTTON_DPAD_RIGHT & 1;
+                const int dx = R - L, dy = D - U; int h = re_wheel_hover;
+                if (dx || dy) { const double an = atan2((double)dy, (double)dx) * 180.0 / 3.14159265; double best = 1e9; for (int i = 0; i < 5; i++) { double d = fabs(fmod(an - (-90.0 + 72.0 * i) + 540.0, 360.0) - 180.0); if (d < best) { best = d; h = i; } } }
+                if (h != re_wheel_hover) { re_wheel_hover = h; return 1; } }
+            return 0; }
+        re_wheel_hold = 0;   /* released */
+        if (re_wheel) { re_wheel = 0; if (re_wheel_hover >= 0) re_tool = re_wheel_hover; } else re_tool = (re_tool + 1) % 5;
+        re_wheel_hover = -1; re_rect = 0; return 1; }
     int rd = 0;
     if (re_from_room < 0) { extern uint8_t bus_read8(uint32_t a); re_from_room = bus_read8(0xFF1204) << 8 | bus_read8(0xFF1205); re_from_x = bus_read8(0xFF5400); re_from_y = bus_read8(0xFF5401); if (re_from_room > 815) re_from_room = -1; }
     if (re_typing) { if (ve & 1u) { lk_re_typedone(1); return 1; } if (ve & 2u) { lk_re_typedone(0); return 1; } return re_poll(); }
@@ -632,7 +699,8 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSTICK)) || kdown == SDL_SCANCODE_F2) { re_typing = 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.name); SDL_StartTextInput(); return 1; }   /* rename */
     if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 0); return 1; }
     if ((ve & 4u) || kdown == SDL_SCANCODE_DELETE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 1); return 1; }
-    if ((ve & 8u) || kdown == SDL_SCANCODE_T) { re_tool = (re_tool + 1) % 5; re_rect = 0; return 1; }
+    if (kdown == SDL_SCANCODE_T) { re_tool = (re_tool + 1) % 5; re_rect = 0; return 1; }
+    if (ve & 8u) { re_wheel_hold = 1; re_wheel_t = SDL_GetTicks(); re_wheel_hover = -1; return 0; }   /* Tool on the pad: a tap = next tool, held = the wheel (re_wheel_step) */
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_BACK)) || kdown == SDL_SCANCODE_C) { re_all = 1; re_tocat(5); if (re_cat && re_item >= re_cat->ng) re_item = 0; return 1; }   /* SELECT = 'Show all' grounds (look A2) */
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSTICK)) || kdown == SDL_SCANCODE_I) { int n = 0; while (re_items(re_cat_sel, n)) n++; if (n) re_item = (re_item + 1) % n; return 1; }
     { const int ctrl = (SDL_GetModState() & KMOD_CTRL) != 0;   /* 2026-12-10: 0..9 = floor height, - / + one unit, H = hole; Ctrl + - / + = zoom */
@@ -688,6 +756,7 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
     mx = ev->button.x * lk_ws_bw / ww / lk_ws_sc; my = ev->button.y * lk_ws_bh / wh / lk_ws_sc;
     for (int i = lk_ws_nhit - 1; i >= 0; i--) { const lk_ws_hit_t *h = &lk_ws_hits[i]; if (h->kind != WSH_RE || mx < h->x0 || mx > h->x1 || my < h->y0 || my > h->y1) continue; re_msg[0] = 0; return re_hit(h->arg); }
     if (re_all && my >= 29 && my < lk_ws_LH - 26) return 1;   /* 'Show all' covers the page */
+    if (re_map_cell(mx, my, &x, &y)) { re_cx = x; re_cy = y; re_msg[0] = 0; return 1; }   /* a click on the overview map: the cursor goes there (the canvas follows) */
     if (re_rooms && mx >= re_cx0 && my >= re_cy0 && mx < re_cx1 && my < re_cy1) { if (!(mx >= re_ox0 && mx < re_ox1 && my >= re_oy0 && my < re_oy1)) re_rooms = 0; return 1; }   /* a click beside the room list closes it */
     if (mx >= re_cx0 && my >= re_cy0 && mx < re_cx1 && my < re_cy1) {
         if (ev->button.button == SDL_BUTTON_MIDDLE) { drag = 1; dmx = mx; dmy = my; dvx = re_vx; dvy = re_vy; return 0; }
