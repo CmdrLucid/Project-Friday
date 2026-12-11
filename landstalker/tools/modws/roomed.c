@@ -253,13 +253,14 @@ static void re_line(int x0, int y0, int x1, int y1, uint32_t c, int a, int cx0, 
 static uint32_t re_rgb(int c9) { return 0xFF000000u | (uint32_t)((c9 & 7) * 36) << 16 | (uint32_t)(((c9 >> 3) & 7) * 36) << 8 | (uint32_t)(((c9 >> 6) & 7) * 36); }
 #define re_plan (re_lay[4])   /* the PLAN view (user 2026-12-12, mock-up C 'Plan + Ansicht' kept isometric: 'komplett aus der Vogelperspektive, so dass ich dort vernuenftig setzen kann'):
                                    every cell flat at height 0, nothing hidden behind walls; colour = ground, tint + number = floor height, symbols for objects / stairs / exits */
-static uint32_t re_hcol(int lv) {   /* Plan: one colour per floor height (mock-up C: 1 dark green, 5 green, 9 light green, 13 pale yellow; below the start floor blue; user 2026-12-12) */
-    static const int K[][4] = { { -8, 0x1E, 0x2E, 0x6E }, { -1, 0x3C, 0x78, 0xB4 }, { 0, 0x2F, 0x6D, 0x4A }, { 4, 0x5F, 0x9D, 0x5A }, { 8, 0x9B, 0xBF, 0x63 }, { 12, 0xD9, 0xD6, 0x8A }, { 16, 0xE8, 0xA0, 0x60 }, { 24, 0xE0, 0x70, 0x70 } };
-    const int n = sizeof K / sizeof K[0]; if (lv <= K[0][0]) return 0xFF000000u | (uint32_t)K[0][1] << 16 | (uint32_t)K[0][2] << 8 | (uint32_t)K[0][3];
-    for (int i = 0; i + 1 < n; i++) if (lv <= K[i + 1][0]) { const int a = lv - K[i][0], d = K[i + 1][0] - K[i][0];
-        return 0xFF000000u | (uint32_t)(K[i][1] + (K[i + 1][1] - K[i][1]) * a / d) << 16 | (uint32_t)(K[i][2] + (K[i + 1][2] - K[i][2]) * a / d) << 8 | (uint32_t)(K[i][3] + (K[i + 1][3] - K[i][3]) * a / d); }
-    return 0xFF000000u | (uint32_t)K[n - 1][1] << 16 | (uint32_t)K[n - 1][2] << 8 | (uint32_t)K[n - 1][3];
+static uint32_t re_hcol(int lv) {   /* Plan: one clearly own colour per floor height = per jumpable step (user 2026-12-12: 'Hoehe 1, 2, 3' must be told apart at a glance) */
+    static const uint32_t neg[3] = { 0xFF7FB2E6u, 0xFF3C78C8u, 0xFF243C7Cu };   /* -1 light blue, -2 blue, -3 and below navy */
+    static const uint32_t pos[13] = { 0xFF2F6D4Au, 0xFF4FA04Fu, 0xFF9CCB4Eu, 0xFFE2D45Au, 0xFFEFA548u, 0xFFE0705Au, 0xFFC85A9Eu, 0xFF8C6AD6u,
+                                      0xFFC9CDD8u, 0xFFA87C52u, 0xFFF2EEAAu, 0xFFF2C6C6u, 0xFFFFFFFFu };   /* 0 dark green, 1 green, 2 lime, 3 yellow, 4 orange, 5 coral, 6 magenta, 7 violet, 8 silver, 9 brown, 10..12 pale */
+    if (lv < 0) return neg[-lv - 1 < 2 ? -lv - 1 : 2];
+    return pos[lv < 12 ? lv : 12];
 }
+static int re_hdark(uint32_t c) { return (((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255)) / 10 > 140; }   /* a light colour: dark text on it */
 static int re_hh(int x, int y) { return re_plan ? 0 : re_m.h[x][y]; }
 static void re_cellpt(int x, int y, int h, int *px, int *py) { *px = 16 * (x - y); *py = 8 * (x + y) - 16 * h; }   /* BG-relative picture point of a cell corner */
 static void re_diamond(int x, int y, uint32_t c, int a, int fill, int cx0, int cy0, int cx1, int cy1) {
@@ -640,7 +641,7 @@ static void lk_re_page(void) {
           { int seen[64], ns = 0; for (int y = 0; y < re_m.H; y++) for (int x = 0; x < re_m.W; x++) if (re_m.h[x][y]) { const int lv = re_m.h[x][y] - re_m.g; int k = 0; while (k < ns && seen[k] != lv) k++; if (k == ns && ns < 64) seen[ns++] = lv; }   /* legend: the heights in this room */
             for (int a = 0; a < ns; a++) for (int b = a + 1; b < ns; b++) if (seen[b] < seen[a]) { const int t2 = seen[a]; seen[a] = seen[b]; seen[b] = t2; }
             int lx = re_cx0 + 6; const int ly = re_cy1 - 20, lw = ws_tw(lk_ws_tr("Height")) + 10 + ns * 30; if (lw < re_cx1 - re_cx0 - 12) { re_pill(lx - 3, ly - 3, lw + 2, 20, RE_PANEL); ws_text(lx, ly + 1, lk_ws_tr("Height"), RE_DIM, 0); lx += ws_tw(lk_ws_tr("Height")) + 6;
-              for (int a = 0; a < ns; a++) { snprintf(nb, sizeof nb, "%d", seen[a]); re_pill(lx, ly, 26, 14, re_hcol(seen[a])); ws_text(lx + 13 - ws_tw(nb) / 2, ly + 1, nb, seen[a] < 0 || seen[a] < 8 ? 0xFFF0F0F0u : 0xFF0C0E14u, 0); if (seen[a] == re_hsel) re_frame(lx - 1, ly - 1, 28, 16, WS_GOLD); lx += 30; } } }
+              for (int a = 0; a < ns; a++) { snprintf(nb, sizeof nb, "%d", seen[a]); re_pill(lx, ly, 26, 14, re_hcol(seen[a])); ws_text(lx + 13 - ws_tw(nb) / 2, ly + 1, nb, re_hdark(re_hcol(seen[a])) ? 0xFF0C0E14u : 0xFFF0F0F0u, 0); if (seen[a] == re_hsel) re_frame(lx - 1, ly - 1, 28, 16, WS_GOLD); lx += 30; } } }
         } }
     else if (re_R) { const int ox = re_R->U0 - 1184, oy = re_R->V0 - 192;
         const int Z = 1 << re_z; for (int j = 0; j < ch; j++) for (int i = 0; i < cw; i++) { int px = re_vx + i * Z - ox, py = re_vy + j * Z - oy; uint32_t c = 0xFF101218u;
