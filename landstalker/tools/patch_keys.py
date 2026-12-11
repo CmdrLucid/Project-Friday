@@ -108,13 +108,13 @@ static int SDLCALL lk_in_watch(void *u, SDL_Event *e) { (void)u;
     else if (e->type == SDL_KEYDOWN && !e->key.repeat && SDL_GetTicks() - lk_in_padt > 300) lk_in_kb = 1;
     return 1; }
 int lk_input_kb(void) { if (lk_in_kb < 0) { SDL_AddEventWatch(lk_in_watch, NULL); lk_in_kb = SDL_NumJoysticks() > 0 ? 0 : 1; { const char *e = getenv("LANDSTALKER_INPUTKB"); if (e) lk_in_kb = atoi(e) != 0; } } return lk_in_kb; }   /* test aid LANDSTALKER_INPUTKB=1|0: start as keyboard / pad player */
-/* the confirm / back buttons of the game's menus as caps of the device used last: confirm = Mega Drive C (else A), back = Mega Drive B, as bound */
+/* the confirm / back caps of the Save State picker (device used last): confirm = Action = Mega Drive A (else Action 2 = C; LK_STPICK v4, user 2026-12-11: X on the Deck), back = Jump = Mega Drive B, as bound */
 void lk_role_caps(char ok[8], char back[8]) {
     lk_bind_init();
-    if (lk_input_kb()) { int k = lk_bind_key[LK_BC] > 0 ? lk_bind_key[LK_BC] : lk_bind_key[LK_BA];
+    if (lk_input_kb()) { int k = lk_bind_key[LK_BA] > 0 ? lk_bind_key[LK_BA] : lk_bind_key[LK_BC];
         if (k > 0) lk_bind_keylabel(k, ok, 8); else snprintf(ok, 8, "ENTER");
         if (lk_bind_key[LK_BB] > 0) lk_bind_keylabel(lk_bind_key[LK_BB], back, 8); else snprintf(back, 8, "ESC"); }
-    else { lk_bind_padlabel(lk_bind_pad[LK_BC] ? lk_bind_pad[LK_BC] : lk_bind_pad[LK_BA], ok, 8); lk_bind_padlabel(lk_bind_pad[LK_BB], back, 8); }
+    else { lk_bind_padlabel(lk_bind_pad[LK_BA] ? lk_bind_pad[LK_BA] : lk_bind_pad[LK_BC], ok, 8); lk_bind_padlabel(lk_bind_pad[LK_BB], back, 8); }
 }
 void lk_bind_hudlabel(int i, char *o, size_t n) {   /* label for the quick item cells in the HUD: the pad button while a controller is connected, else the key (the other one if that is unbound) */
     char a[16], b[16]; int pad = 0; lk_bind_init();
