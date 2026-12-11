@@ -4155,6 +4155,16 @@
   "ko": "스틱으로 선택",
   "ja": "スティックでえらぶ"
  },
+ "Hold Back to leave the room editor (or 'Close' / L1 / R1).": {
+  "de": "Zurück gedrückt halten, um den Raum-Editor zu verlassen (oder „Schließen“ / L1 / R1).",
+  "fr": "Maintenez Retour pour quitter l'éditeur de salles (ou « Fermer » / L1 / R1).",
+  "es": "Mantén Atrás para salir del editor de salas (o «Cerrar» / L1 / R1).",
+  "it": "Tieni premuto Indietro per uscire dall'editor delle stanze (o «Chiudi» / L1 / R1).",
+  "ru": "Удерживайте «Назад», чтобы выйти из редактора комнат (или «Закрыть» / L1 / R1).",
+  "uk": "Утримуйте «Назад», щоб вийти з редактора кімнат (або «Закрити» / L1 / R1).",
+  "ko": "방 편집기를 나가려면 뒤로를 길게 누르세요 (또는 '닫기' / L1 / R1).",
+  "ja": "へやエディタをでるには もどるを ながおし（または「とじる」/ L1 / R1）。"
+ },
  "Stone": {
   "de": "Stein",
   "fr": "Pierre",
