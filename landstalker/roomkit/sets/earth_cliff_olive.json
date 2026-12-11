@@ -1,7 +1,7 @@
 {
  "version": 1,
  "name": "Olive earth cliff (room 492 in the palette of 362, 2 units)",
- "note": "Palette swap of earth_cliff in the palette of room 362 (user rule 2026-12-12: same graphic, other palette = swap; candidates from the palette survey, checked next to room 362).",
+ "note": "Palette swap of earth_cliff in the palette of room 362 (user rule 2026-12-12: same graphic, other palette = swap; candidates from the palette survey, checked next to room 362). palette_remap 5 -> 2, 6 -> 3, 7 -> 4, 15 -> 2: the moss slots and the black specks of 492 take earth colours of the new palette (user 2026-12-12: \"auffaellig gruene grosse Punkte\", then \"zu viele schwarze Punkte\": slots 5 and 15).",
  "step": 2,
  "grass": {
   "room": 492,
@@ -114,5 +114,11 @@
    "fg": true
   }
  ],
- "palette_room": 362
+ "palette_room": 362,
+ "palette_remap": {
+  "5": "2",
+  "6": "3",
+  "7": "4",
+  "15": "2"
+ }
 }

@@ -12,6 +12,8 @@
 #include <string.h>
 #include <stdint.h>
 #include <math.h>
+#define LKR_MAXG 256              /* grounds with a frame slot (was 64 until 2026-12-12) */
+#define LKR_NAFR (LKR_MAXG + 8)       /* afr: the frame shown per ground (0 .. LKR_MAXG - 1), then per rotating wall set (8) */
 
 /* ------------------------------------------------------------------ tiny JSON reader (objects, arrays, numbers, strings, literals) */
 typedef struct lkj { int t; double n; char *s; struct lkj *k, *v, *next; int len; } lkj;   /* t: 0 null 1 num 2 str 3 arr 4 obj 5 true 6 false; arrays / objects: v = first child (objects: k = key node) */
@@ -92,7 +94,7 @@ static lkc_cat *lkc_load(const char *path) {
         for (k = 0; k < a5[3] * a5[4]; k++) { uint16_t b; RD(uint16_t, b); if (k < 4) g->blk[k] = b; }
         { uint8_t nf; uint16_t dl; int fr; RD(uint8_t, nf); RD(uint16_t, dl); g->nf = nf < 1 ? 1 : nf > 4 ? 4 : nf; g->delay = dl < 1 ? 1 : dl;
           for (fr = 1; fr < nf; fr++) for (k = 0; k < a5[3] * a5[4]; k++) { uint16_t b; RD(uint16_t, b); if (fr < 4 && k < 4) g->fb[fr - 1][k] = b; } } } }
-    else if (!strcmp(tag, "WALS")) { uint8_t m; int w; RD(uint8_t, m); c->nws = m > 32 ? 32 : m;   /* up to 32 wall sets (2026-12-12: 11 with the palette swaps); only the first 8 may rotate (afr 64..71): roomkit_cat writes the rotating ones first */
+    else if (!strcmp(tag, "WALS")) { uint8_t m; int w; RD(uint8_t, m); c->nws = m > 32 ? 32 : m;   /* up to 32 wall sets (2026-12-12: 11 with the palette swaps); only the first 8 may rotate (afr LKR_MAXG + 0..7): roomkit_cat writes the rotating ones first */
       for (w = 0; w < m && w < 32; w++) { struct lkc_wset *S = &c->ws[w]; uint8_t st; uint16_t gr; uint32_t n; if (p + 24 > e) goto bad; memcpy(S->name, p, 24); S->name[23] = 0; p += 24; RD(uint8_t, st); S->step = st < 1 ? 1 : st;
         RD(uint16_t, gr); S->grass = gr; RD(uint32_t, n); S->np = (int)n; S->pc = (lkc_piece *)calloc(n + 1, sizeof *S->pc);
         for (i = 0; i < S->np; i++) { lkc_piece *q = &S->pc[i]; uint16_t mm; memcpy(q->cfg, p, 8); p += 8; RD(uint8_t, q->par); RD(uint16_t, mm); q->n = mm; q->off = (int8_t (*)[2])malloc(2 * (size_t)mm + 1); q->blk = (uint16_t *)malloc(2 * (size_t)mm + 2);
@@ -205,7 +207,7 @@ static int lkr_straight_s(const lkc_cat *c, int ws, const lkr_world *w, int X, i
 /* ------------------------------------------------------------------ composed result */
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; int16_t (*pl)[5];
   int nrow; int16_t (*rows)[9]; int nmesh; struct { uint32_t su, tn, nc, nf; int16_t (*cells)[4]; float *tris; } *mesh;
-  int nanim; struct lkr_anim_px { int32_t i; uint16_t g, pic; uint8_t slot, uv; } *anim; int afr[72]; } lkr_room;   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
+  int nanim; struct lkr_anim_px { int32_t i; uint16_t g, pic; uint8_t slot, uv; } *anim; int afr[LKR_NAFR]; } lkr_room;   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
 static void lkr_room_free(lkr_room *r) { int i; if (!r) return; free(r->anim); free(r->pic); free(r->z16); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
@@ -385,7 +387,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         { int tx = bx - x0, ty = by - y0 + PAD; if (tx >= 0 && ty >= 0 && tx < R->W && ty < R->H) { R->pic[ty * R->W + tx] = col; amk[ty * R->W + tx] = 0; R->z16[ty * R->W + tx] = (int16_t)nearbyint(8.0 * (ax + ay + 1) - (by + .5)); } } } }
     free(it); }
   /* moving ground pixels that nothing covered */
-  { int k2 = 0; for (i = 0; i < nan; i++) if (amk[an[i].i]) an[k2++] = an[i]; R->nanim = k2; R->anim = an; an = NULL; for (i = 0; i < 72; i++) R->afr[i] = 0; }
+  { int k2 = 0; for (i = 0; i < nan; i++) if (amk[an[i].i]) an[k2++] = an[i]; R->nanim = k2; R->anim = an; an = NULL; for (i = 0; i < LKR_NAFR; i++) R->afr[i] = 0; }
   return R;
   #undef FAIL
 }
@@ -395,17 +397,17 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
 static int lkr_anim_px(const lkc_cat *c, const struct lkr_anim_px *an, int nanim, int *afr, long tick, uint16_t *pic);
 static int lkr_anim(lkr_room *R, const lkc_cat *c, long tick, uint16_t *pic) { return R ? lkr_anim_px(c, R->anim, R->nanim, R->afr, tick, pic) : 0; }
 static int lkr_anim_px(const lkc_cat *c, const struct lkr_anim_px *an, int nanim, int *afr, long tick, uint16_t *pic) {   /* (the game keeps the list without the composed room) */
-  int i, ch = 0, fr[72]; if (!an || !nanim || !c) return 0;
-  for (i = 0; i < 8; i++) { fr[64 + i] = (i < c->nws && c->ws[i].nrot > 1) ? (int)((tick / c->ws[i].rdelay) % c->ws[i].nrot) : 0; if (fr[64 + i] != afr[64 + i]) ch = 1; }   /* wall sets with a rotating palette */
-  for (i = 0; i < 64 && i < c->ng; i++) { const lkc_ground *G = &c->gr[i]; fr[i] = G->nf > 1 ? (int)((tick / G->delay) % G->nf) : 0; if (fr[i] != afr[i]) ch = 1; }
+  int i, ch = 0, fr[LKR_NAFR]; if (!an || !nanim || !c) return 0;
+  for (i = 0; i < 8; i++) { fr[LKR_MAXG + i] = (i < c->nws && c->ws[i].nrot > 1) ? (int)((tick / c->ws[i].rdelay) % c->ws[i].nrot) : 0; if (fr[LKR_MAXG + i] != afr[LKR_MAXG + i]) ch = 1; }   /* wall sets with a rotating palette */
+  for (i = 0; i < LKR_MAXG && i < c->ng; i++) { const lkc_ground *G = &c->gr[i]; fr[i] = G->nf > 1 ? (int)((tick / G->delay) % G->nf) : 0; if (fr[i] != afr[i]) ch = 1; }
   if (!ch) return 0;
   for (i = 0; i < nanim; i++) { const struct lkr_anim_px *a = &an[i]; const lkc_ground *G; int f; const uint16_t *b;
-    if (a->slot == 254) { const int w = a->pic < 8 ? a->pic : 0; const struct lkc_wset *S = &c->ws[w]; if (S->nrot > 1 && fr[64 + w] != afr[64 + w]) pic[a->i] = S->rot[fr[64 + w]][a->uv & 3]; continue; }   /* glowing wall pixel: the set's palette step = its ground's frame */
-    if (a->g >= 64 || a->g >= c->ng) continue; G = &c->gr[a->g]; f = fr[a->g]; if (f == afr[a->g]) continue;
+    if (a->slot == 254) { const int w = a->pic < 8 ? a->pic : 0; const struct lkc_wset *S = &c->ws[w]; if (S->nrot > 1 && fr[LKR_MAXG + w] != afr[LKR_MAXG + w]) pic[a->i] = S->rot[fr[LKR_MAXG + w]][a->uv & 3]; continue; }   /* glowing wall pixel: the set's palette step = its ground's frame */
+    if (a->g >= LKR_MAXG || a->g >= c->ng) continue; G = &c->gr[a->g]; f = fr[a->g]; if (f == afr[a->g]) continue;
     if (a->slot == 255) { if (G->kind == 1 && G->bpic) pic[a->i] = G->bpic[((size_t)a->pic * G->nf + f) * 64 + a->uv]; continue; }   /* border pixel: the same spot of the frame's picture */
     b = lkc_block(c, f ? G->fb[f - 1][a->slot] : G->blk[a->slot]); if (b) pic[a->i] = b[a->uv]; }
-  for (i = 0; i < 64 && i < c->ng; i++) afr[i] = fr[i];
-  for (i = 0; i < 8; i++) afr[64 + i] = fr[64 + i];
+  for (i = 0; i < LKR_MAXG && i < c->ng; i++) afr[i] = fr[i];
+  for (i = 0; i < 8; i++) afr[LKR_MAXG + i] = fr[LKR_MAXG + i];
   return 1;
 }
 
@@ -436,7 +438,7 @@ int main(int argc, char **argv) {
   f = fopen(argv[2], "rb"); if (!f) return 1; fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); txt = (char *)calloc(1, (size_t)n + 1); if (fread(txt, 1, (size_t)n, f) != (size_t)n) return 1; fclose(f);
   lkj_p = txt; spec = lkj_val();
   R = lkr_compose(c, spec, room, tpl, err, sizeof err); if (!R) { fprintf(stderr, "compose: %s\n", err); return 1; }
-  { const char *e = getenv("LKC_ANIM_TICK"); if (e && *e) { long t = atol(e); R->afr[0] = -1; for (i = 0; i < 64; i++) R->afr[i] = -1; lkr_anim(R, c, t, R->pic); printf("ownroom_compose: %d moving pixels, tick %ld\n", R->nanim, t); } }   /* test: the picture of game loop step N (moving grounds) */
+  { const char *e = getenv("LKC_ANIM_TICK"); if (e && *e) { long t = atol(e); R->afr[0] = -1; for (i = 0; i < LKR_MAXG; i++) R->afr[i] = -1; lkr_anim(R, c, t, R->pic); printf("ownroom_compose: %d moving pixels, tick %ld\n", R->nanim, t); } }   /* test: the picture of game loop step N (moving grounds) */
   f = fopen(argv[3], "wb"); fwrite("LKRM", 1, 4, f); be16(f, 7); be16(f, room); be16(f, tpl); be16(f, R->W); be16(f, R->H); be16(f, R->U0); be16(f, R->V0);
   fputc(R->sx, f); fputc(R->sy, f); fputc(R->sh, f); fputc(0, f);
   for (i = 0; i < 74 * 74; i++) be16(f, R->hm[i]);

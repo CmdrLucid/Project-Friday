@@ -138,7 +138,7 @@ def grounds(B):   # roomkit/grounds.json: the editor's grounds: groups, areas, t
             out += struct.pack('<HBH', len(pics), nf, delay) + b''.join(struct.pack('<512H', *idx[q]) for q in range(4))
             out += struct.pack('<%dH' % (64 * nf), *([0xFFFF] * 64 * nf)) + b''.join(struct.pack('<%dH' % (64 * nf), *p) for p in pics[1:])
             continue
-        src = roomkit.pal_swap(e['room'], e.get('palette_room'))   # 'palette_room': the ground drawn in another room's palette (same tileset; red cave 2026-12-12)
+        src = roomkit.pal_swap(e['room'], e.get('palette_room'), e.get('palette_remap'))   # 'palette_room': the ground drawn in another room's palette (same tileset; red cave 2026-12-12)
         fgp = lambda r, c: (pat[(r - 1) % py][(c - 1) % px][1], pat[r][c][1])   # pattern [y][x] = (BG (x, y), FG (x + 1, y)): BG (x, y) is covered by FG (x, y - 1) = the FG stored with (x - 1, y - 1), and FG (x + 1, y)
         for r, row in enumerate(pat):
             for c, (b, f) in enumerate(row): out += struct.pack('<H', B.combo(src, b, fgp(r, c)))

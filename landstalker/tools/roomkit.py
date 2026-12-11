@@ -21,20 +21,29 @@ import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import romroom, romgfx, romrender
 
-def pal_swap(room, pal_room):
-    """source id for 'room's pieces drawn in 'pal_room's palette (both rooms must share the tileset; user 2026-12-12: red cave = lilac cave 220 in the palette of 522)"""
-    return room | ((pal_room + 1) << 16) if pal_room is not None else room
+_SWAPS = []   # registered palette swaps: index -> (palette room, remap)
+def pal_swap(room, pal_room, remap=None):
+    """source id for 'room's pieces drawn in 'pal_room's palette (both rooms must share the tileset; user 2026-12-12: red cave = lilac cave 220 in the
+    palette of 522).  remap {colour index: colour index} (optional, json keys may be strings): those colour slots take another slot's colour of the
+    new palette (golden / olive earth: the bright green moss slots 6 / 7 of room 492 would shine, user 2026-12-12)."""
+    if pal_room is None: return room
+    key = (pal_room, tuple(sorted((int(a), int(b)) for a, b in (remap or {}).items())))
+    if key not in _SWAPS: _SWAPS.append(key)
+    return room | ((_SWAPS.index(key) + 1) << 16)
 
 class Src:
     cache = {}
     @classmethod
     def get(cls, rom, room):
-        if room not in cls.cache:   # room >= 0x10000 = palette swap (pal_swap()): the tiles / blocks / arrays of room & 0xFFFF in the palette of room (room >> 16) - 1
+        if room not in cls.cache:   # room >= 0x10000 = palette swap (pal_swap()): the tiles / blocks / arrays of room & 0xFFFF in a registered palette (_SWAPS[(room >> 16) - 1])
             s = cls(); s.room = room; real = room & 0xFFFF
             s.g = romgfx.room_gfx(rom, real)
             if s.g['anim']: s.g['tiles'] = romgfx.apply_anim(s.g['tiles'], rom, s.g['anim'], 0)
             s.arr = romroom.arrays(romroom.decode(rom, real))
-            s.pal0 = [0, 0x0CCC] + (romgfx.room_gfx(rom, (room >> 16) - 1)['pal0'] if room >> 16 else s.g['pal0']) + [0]
+            if room >> 16:
+                pr, rm = _SWAPS[(room >> 16) - 1]; s.pal0 = [0, 0x0CCC] + romgfx.room_gfx(rom, pr)['pal0'] + [0]
+                for a, b in rm: s.pal0[a] = s.pal0[b]
+            else: s.pal0 = [0, 0x0CCC] + s.g['pal0'] + [0]
             s.tp = romrender.tile_cache(s.g['tiles'])
             cls.cache[room] = s
         return cls.cache[room]
