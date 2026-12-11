@@ -253,6 +253,13 @@ static void re_line(int x0, int y0, int x1, int y1, uint32_t c, int a, int cx0, 
 static uint32_t re_rgb(int c9) { return 0xFF000000u | (uint32_t)((c9 & 7) * 36) << 16 | (uint32_t)(((c9 >> 3) & 7) * 36) << 8 | (uint32_t)(((c9 >> 6) & 7) * 36); }
 #define re_plan (re_lay[4])   /* the PLAN view (user 2026-12-12, mock-up C 'Plan + Ansicht' kept isometric: 'komplett aus der Vogelperspektive, so dass ich dort vernuenftig setzen kann'):
                                    every cell flat at height 0, nothing hidden behind walls; colour = ground, tint + number = floor height, symbols for objects / stairs / exits */
+static uint32_t re_hcol(int lv) {   /* Plan: one colour per floor height (mock-up C: 1 dark green, 5 green, 9 light green, 13 pale yellow; below the start floor blue; user 2026-12-12) */
+    static const int K[][4] = { { -8, 0x1E, 0x2E, 0x6E }, { -1, 0x3C, 0x78, 0xB4 }, { 0, 0x2F, 0x6D, 0x4A }, { 4, 0x5F, 0x9D, 0x5A }, { 8, 0x9B, 0xBF, 0x63 }, { 12, 0xD9, 0xD6, 0x8A }, { 16, 0xE8, 0xA0, 0x60 }, { 24, 0xE0, 0x70, 0x70 } };
+    const int n = sizeof K / sizeof K[0]; if (lv <= K[0][0]) return 0xFF000000u | (uint32_t)K[0][1] << 16 | (uint32_t)K[0][2] << 8 | (uint32_t)K[0][3];
+    for (int i = 0; i + 1 < n; i++) if (lv <= K[i + 1][0]) { const int a = lv - K[i][0], d = K[i + 1][0] - K[i][0];
+        return 0xFF000000u | (uint32_t)(K[i][1] + (K[i + 1][1] - K[i][1]) * a / d) << 16 | (uint32_t)(K[i][2] + (K[i + 1][2] - K[i][2]) * a / d) << 8 | (uint32_t)(K[i][3] + (K[i + 1][3] - K[i][3]) * a / d); }
+    return 0xFF000000u | (uint32_t)K[n - 1][1] << 16 | (uint32_t)K[n - 1][2] << 8 | (uint32_t)K[n - 1][3];
+}
 static int re_hh(int x, int y) { return re_plan ? 0 : re_m.h[x][y]; }
 static void re_cellpt(int x, int y, int h, int *px, int *py) { *px = 16 * (x - y); *py = 8 * (x + y) - 16 * h; }   /* BG-relative picture point of a cell corner */
 static void re_diamond(int x, int y, uint32_t c, int a, int fill, int cx0, int cy0, int cx1, int cy1) {
@@ -605,23 +612,18 @@ static void lk_re_page(void) {
     re_cx0 = cx0 + 2; re_cy0 = cy0 + 2; re_cx1 = cx1 - 2; re_cy1 = cy1 - 2; const int cw = re_cx1 - re_cx0, ch = re_cy1 - re_cy0;
     re_follow(cw, ch);
     if (re_plan && re_m.W > 0) {   /* PLAN: flat cells */
-        static const uint32_t hc[7] = { 0xFF2A4A8Cu, 0xFF3C78B4u, 0xFF2F6D4Au, 0xFF5F9D5Au, 0xFF9BBF63u, 0xFFD9D68Au, 0xFFE0A060u };   /* height tint: below 0 blue, 0 dark green, up to light yellow / orange */
         const int Z = 1 << re_z;
         for (int j = 0; j < ch; j++) for (int i = 0; i < cw; i++) { const double sx = re_vx + i * Z + .5, sy = re_vy + j * Z + .5, a = sx / 16.0, b = sy / 8.0, fx = (b + a) / 2, fy = (b - a) / 2;
             const int x = (int)floor(fx), y = (int)floor(fy); uint32_t c = 0xFF101218u;
             if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H) { const int h = re_m.h[x][y], ex = (int)((fx - x) * 32), ey = (int)((fy - y) * 32);
                 if (!h) c = ((x + y) & 1) ? 0xFF16161Cu : 0xFF1C1C24u;   /* a hole: dark checker */
-                else { int lv = h - re_m.g; int ti = lv < 0 ? (lv < -1 ? 0 : 1) : 2 + (lv / 4 > 4 ? 4 : lv / 4);
-                    c = re_gcol(re_m.gd[x][y] && re_cat ? lkr_ground(re_cat, re_gk[re_m.gd[x][y] - 1]) : -1);
-                    { const uint32_t t2 = hc[ti]; c = 0xFF000000u | ((((c >> 16) & 255) * 55 + ((t2 >> 16) & 255) * 45) / 100) << 16 | ((((c >> 8) & 255) * 55 + ((t2 >> 8) & 255) * 45) / 100) << 8 | (((c & 255) * 55 + (t2 & 255) * 45) / 100); }
-                    if (lv && (lv % 4)) c = re_shade(c, 100 + 6 * (lv % 4)); }
+                else c = re_hcol(h - re_m.g);   /* one colour per height (the ground is in the View) */
                 const int wx = x + 1 < re_m.W ? re_m.h[x + 1][y] : -1, wy = y + 1 < re_m.H ? re_m.h[x][y + 1] : -1, vx = x > 0 ? re_m.h[x - 1][y] : -1, vy = y > 0 ? re_m.h[x][y - 1] : -1;
                 if ((ex >= 30 && wx >= 0 && wx != h) || (ey >= 30 && wy >= 0 && wy != h) || (ex <= 1 && vx >= 0 && vx != h) || (ey <= 1 && vy >= 0 && vy != h)) c = 0xFFF0E6C8u;   /* a height step: a light line */
-                else if (ex == 0 || ey == 0) c = re_shade(c, 60); }   /* the grid */
+                else if (ex < Z || ey < Z) c = re_shade(c, 72); }   /* the grid (one logical pixel wide at every zoom) */
             ws_rect(re_cx0 + i, re_cy0 + j, 1, 1, c); }
         { int px, py; char nb[8];   /* numbers (floor height) and symbols */
-          for (int y = 0; y < re_m.H; y++) for (int x = 0; x < re_m.W; x++) { if (!re_m.h[x][y] || Z > 1) continue; re_cellpt(x, y, 0, &px, &py); px = (px - re_vx) / Z + re_cx0; py = (py + 8 - re_vy) / Z + re_cy0;
-              if (px < re_cx0 + 4 || py < re_cy0 + 4 || px > re_cx1 - 8 || py > re_cy1 - 10) continue; snprintf(nb, sizeof nb, "%d", re_m.h[x][y] - re_m.g); ws_text(px - ws_tw(nb) / 2, py - 5, nb, 0xFF0C0E14u, 0); }
+
           #define RE_SYM(X, Y) (re_cellpt((X), (Y), 0, &px, &py), px = (px - re_vx) / Z + re_cx0, py = (py + 8 - re_vy) / Z + re_cy0, px > re_cx0 - 12 && py > re_cy0 + 3 && px < re_cx1 + 12 && py < re_cy1 + 24)
           if (re_lay[1] && re_cat) for (int i = 0; i < re_m.np; i++) if (RE_SYM(re_m.p[i].x, re_m.p[i].y)) {   /* object: a small picture of the object itself (user 2026-12-12: trees, bushes and pillars must look different) */
               const lkc_elem *e = lkr_elem(re_cat, re_m.p[i].el); const int B = 22 / Z < 7 ? 7 : 22 / Z;   /* thumbnail box (logical px) */
@@ -635,6 +637,10 @@ static void lk_re_page(void) {
           for (int i = 0; i < re_m.ns; i++) if (RE_SYM(re_m.s[i].x, re_m.s[i].y) && px > re_cx0 + 6 && px < re_cx1 - 6 && py < re_cy1 - 3) for (int k = 0; k < 5; k++) { ws_rect(px - k - 1, py - 3 + k, 2 * k + 3, 1, 0xFF0C0E14u); ws_rect(px - k, py - 3 + k, 2 * k + 1, 1, WS_GOLD); }   /* stairs: gold triangle */
           for (int i = 0; i < re_m.ne; i++) if (RE_SYM(re_m.e[i].x, re_m.e[i].y) && px > re_cx0 + 5 && px < re_cx1 - 5 && py < re_cy1 - 3) { ws_rect(px - 4, py - 2, 9, 5, 0xFF0C0E14u); ws_rect(px - 3, py - 1, 7, 3, 0xFF40D0F0u); }   /* exit: cyan bar */
           #undef RE_SYM
+          { int seen[64], ns = 0; for (int y = 0; y < re_m.H; y++) for (int x = 0; x < re_m.W; x++) if (re_m.h[x][y]) { const int lv = re_m.h[x][y] - re_m.g; int k = 0; while (k < ns && seen[k] != lv) k++; if (k == ns && ns < 64) seen[ns++] = lv; }   /* legend: the heights in this room */
+            for (int a = 0; a < ns; a++) for (int b = a + 1; b < ns; b++) if (seen[b] < seen[a]) { const int t2 = seen[a]; seen[a] = seen[b]; seen[b] = t2; }
+            int lx = re_cx0 + 6; const int ly = re_cy1 - 20, lw = ws_tw(lk_ws_tr("Height")) + 10 + ns * 30; if (lw < re_cx1 - re_cx0 - 12) { re_pill(lx - 3, ly - 3, lw + 2, 20, RE_PANEL); ws_text(lx, ly + 1, lk_ws_tr("Height"), RE_DIM, 0); lx += ws_tw(lk_ws_tr("Height")) + 6;
+              for (int a = 0; a < ns; a++) { snprintf(nb, sizeof nb, "%d", seen[a]); re_pill(lx, ly, 26, 14, re_hcol(seen[a])); ws_text(lx + 13 - ws_tw(nb) / 2, ly + 1, nb, seen[a] < 0 || seen[a] < 8 ? 0xFFF0F0F0u : 0xFF0C0E14u, 0); if (seen[a] == re_hsel) re_frame(lx - 1, ly - 1, 28, 16, WS_GOLD); lx += 30; } } }
         } }
     else if (re_R) { const int ox = re_R->U0 - 1184, oy = re_R->V0 - 192;
         const int Z = 1 << re_z; for (int j = 0; j < ch; j++) for (int i = 0; i < cw; i++) { int px = re_vx + i * Z - ox, py = re_vy + j * Z - oy; uint32_t c = 0xFF101218u;
