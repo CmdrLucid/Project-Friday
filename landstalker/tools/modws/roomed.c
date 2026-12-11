@@ -28,6 +28,8 @@ static const int re_cord[RE_NCAT] = { 5, 0, 1, 2, 3, 4 };   /* the drawer's tab 
 static int re_catstep(int d) { int i; for (i = 0; i < RE_NCAT; i++) if (re_cord[i] == re_cat_sel) break; return re_cord[(i + d + RE_NCAT) % RE_NCAT]; }
 static char re_gk[64][24]; static int re_ngk;   /* ground keys seen (model gd = 1 + index here, 0 = the set's default grass); the table only grows, so undo snapshots stay valid */
 static void re_recent(int gi);   /* (look A2 page below) */
+static int re_glast;
+static void re_tocat(int c) { if (re_cat_sel == 5) re_glast = re_item; if (re_cat_sel != c) re_item = c == 5 ? re_glast : 0; re_cat_sel = c; re_rect = 0; }   /* the chosen ground stays when the Grounds tab comes back */
 static int re_gid(const char *k) { for (int i = 0; i < re_ngk; i++) if (!strcmp(re_gk[i], k)) return i + 1; if (re_ngk >= 64) return 0; snprintf(re_gk[re_ngk], 24, "%s", k); return ++re_ngk; }
 static const char *const re_tools[5] = { "Pen", "Rectangle", "Fill", "Eraser", "Picker" };
 static const char *const re_layers[4] = { "Ground", "Objects", "Figures", "Grid" };
@@ -265,6 +267,7 @@ static int re_cx0, re_cy0, re_cx1, re_cy1;   /* the canvas (logical pixels) of t
 enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME, REH_END, REH_GRP, REH_REC, REH_VAR, REH_ALL, REH_AREA, REH_ROOMS, REH_TEST };
 extern int lk_or_testing(void), lk_or_end_test(void);   /* func_table.c (LK_OWNROOM v14): Nigel is in a test room / back to where the test started */
 #define WSH_RE 60
+static uint32_t re_icon_ink = 0xFF261254u;   /* the icons' outline: dark on the old purple, light on the A2 panels */
 static void re_icon(int x, int y, const char *name, int dim) {   /* 12 x 12 pixel icons (own drawings, mock-up 2) */
     static const struct { const char *n; const char *r[12]; } I[] = {
      { "Pen", { "..........##", ".........#gg", "........#ggo", ".......#ggo#", "......#ggo#.", ".....#ggo#..", "....#ggo#...", "...#ggo#....", "..#wwo#.....", "..#ww#......", "..##........", "............" } },
@@ -282,7 +285,7 @@ static void re_icon(int x, int y, const char *name, int dim) {   /* 12 x 12 pixe
      { "Grid", { "#...#...#...", ".#.#.#.#.#..", "..#...#...#.", ".#.#.#.#.#..", "#...#...#...", ".#.#.#.#.#..", "..#...#...#.", ".#.#.#.#.#..", "#...#...#...", "............", "............", "............" } } };
     for (size_t k = 0; k < sizeof I / sizeof I[0]; k++) if (!strcmp(I[k].n, name)) {
         for (int j = 0; j < 12; j++) for (int i = 0; i < 12; i++) { char ch = I[k].r[j][i]; uint32_t c;
-            if (ch == '#') c = 0xFF261254u; else if (ch == 'o') c = WS_GREY; else if (ch == 'g') c = WS_GOLD; else if (ch == 'w') c = WS_WHITE; else continue;
+            if (ch == '#') c = re_icon_ink; else if (ch == 'o') c = WS_GREY; else if (ch == 'g') c = WS_GOLD; else if (ch == 'w') c = WS_WHITE; else continue;
             if (dim && ch != '#') c = 0xFF000000u | (((c >> 16) & 255) * 3 / 4) << 16 | (((c >> 8) & 255) * 3 / 4) << 8 | ((c & 255) * 3 / 4);
             ws_rect(x + i, y + j, 1, 1, c); }
         return; }
@@ -315,7 +318,7 @@ static void re_thumb(int x, int y, int w, int h, const char *name, int cat) {   
 #define RE_INK   0xFF1B1E2Au
 static int re_cfirst[64], re_ccount[64], re_ncards, re_cardof[64], re_cvar[64];   /* ground cards: variants of one card follow each other in the catalogue */
 static int re_rec[3], re_nrec;   /* 'Recent': ground indices, newest first, one per card */
-static int re_gview = -1, re_all, re_area = -1, re_rooms, re_dslot, re_lrows = 10;   /* group shown in the drawer (-1 = the groups), 'Show all' open, its area filter, room list open, the pad's slot in the groups view */
+static int re_nrs = 3, re_gview = -1, re_all, re_area = -1, re_rooms, re_dslot, re_lrows = 10;   /* group shown in the drawer (-1 = the groups), 'Show all' open, its area filter, room list open, the pad's slot in the groups view */
 static int re_vx0[64], re_vy0[64], re_vx1[64], re_vy1[64], re_nvr, re_vcard[64];   /* variant cards on screen (the wheel flips them) */
 static int re_ox0, re_oy0, re_ox1, re_oy1;   /* the room list panel (a click outside closes it) */
 static void re_buildcards(void) {
@@ -348,7 +351,7 @@ static void re_gcard(int x, int y, int w, int th, int c, int sel, int sub) {   /
     const char *nm = re_glabel(gi); ws_text(x + 1, y + th + 2, nm, sel ? WS_GOLD : RE_TXT, w - 1);
     if (re_ccount[c] > 1) { char t[16]; snprintf(t, sizeof t, "%d/%d", gi - re_cfirst[c] + 1, re_ccount[c]); const int tw = ws_tw(t);
         ws_rect(x + w - tw - 4, y + th - 13, tw + 4, 13, 0xC0000000u | (RE_INK & 0xFFFFFF)); ws_text(x + w - tw - 2, y + th - 12, t, RE_TXT, 0);
-        re_tri(x + 2, y + 3, -1, RE_TXT); re_tri(x + w - 6, y + 3, 1, RE_TXT);
+        if (th >= 20) { re_tri(x + 2, y + 3, -1, RE_TXT); re_tri(x + w - 6, y + 3, 1, RE_TXT); }   /* (flat cards in small windows: no arrows over the n/N) */
         ws_hit(x, y, x + 9, y + 12, WSH_RE, REH_VAR * 100 + 2 * c, NULL); ws_hit(x + w - 9, y, x + w, y + 12, WSH_RE, REH_VAR * 100 + 2 * c + 1, NULL);
         if (re_nvr < 64) { re_vx0[re_nvr] = x; re_vy0[re_nvr] = y; re_vx1[re_nvr] = x + w; re_vy1[re_nvr] = y + th; re_vcard[re_nvr++] = c; } }
     if (sub) ws_text(x + 1, y + th + 14, re_cat->gr[gi].origin, RE_DIM, w - 1);
@@ -364,10 +367,16 @@ static void re_page_all(int X0, int Y0, int X1, int Y1) {   /* SELECT: every gro
     { const char *ct = lk_ws_tr("Close"); const int w = ws_tw(ct) + 22, bx = X1 - 8 - w; re_pill(bx, y - 2, w, 16, RE_CARD); for (int k = 0; k < 7; k++) { ws_rect(bx + 5 + k, y + 2 + k, 1, 1, RE_TXT); ws_rect(bx + 11 - k, y + 2 + k, 1, 1, RE_TXT); }
       ws_text(bx + 16, y, ct, RE_TXT, 0); ws_hit(bx, y - 2, bx + w, y + 14, WSH_RE, REH_ALL * 100 + 1, NULL); }
     y += 18; x = X0 + 10;
-    for (int a = -1; a < re_cat->nar; a++) { const char *at = a < 0 ? lk_ws_tr("All areas") : lk_ws_tr(re_cat->arn[a]); const int w = ws_tw(at) + 12; if (x + w > X1 - 8) break;
+    for (int a = -1; a < re_cat->nar; a++) { const char *at = a < 0 ? lk_ws_tr("All areas") : lk_ws_tr(re_cat->arn[a]); const int w = ws_tw(at) + 12; if (x + w > X1 - 8) { x = X0 + 10; y += 20; }   /* (narrow windows: a second row) */
         re_pill(x, y, w, 16, a == re_area ? WS_GOLD : RE_CARD); ws_text(x + 6, y + 2, at, a == re_area ? RE_INK : RE_TXT, 0); ws_hit(x, y, x + w, y + 15, WSH_RE, REH_AREA * 100 + a + 1, NULL); x += w + 4; }
     y += 24;
-    const int colw = (X1 - X0 - 20) / 2, cw = 50, th = 28, step = cw + 5; int cy[2] = { y, y };
+    const int colw = (X1 - X0 - 20) / 2, cw = 50, step = cw + 5; int th = 28;
+    for (int pass = 0; pass < 3; pass++) {   /* small windows (bug test 2026-12-11, 512 x 358 logical): flatter cards until every group fits */
+        th = pass == 0 ? 28 : pass == 1 ? 20 : 12; int hy[2] = { y, y };
+        for (int g = 0, col = 0; g < re_cat->ngrp; g++) { int nv = 0, total = 0; for (int c = 0; c < re_ncards; c++) { if (re_cat->gr[re_cfirst[c]].group != g) continue; total++; int ok = re_area < 0; for (int k = 0; k < re_ccount[c] && !ok; k++) ok = re_cat->gr[re_cfirst[c] + k].area == re_area; nv += ok; }
+            if (!nv && (total || re_area >= 0)) continue; const int per = colw / step < 1 ? 1 : colw / step; hy[col] += 15 + (nv ? ((nv + per - 1) / per) * (th + 18) : 0) + 6; col = hy[0] <= hy[1] ? 0 : 1; }
+        if ((hy[0] > hy[1] ? hy[0] : hy[1]) <= Y1 - 2) break; }
+    int cy[2] = { y, y };
     for (int g = 0, col = 0; g < re_cat->ngrp; g++) {
         int vis[64], nv = 0, total = 0; for (int c = 0; c < re_ncards; c++) { if (re_cat->gr[re_cfirst[c]].group != g) continue; total++; int ok = re_area < 0; for (int k = 0; k < re_ccount[c] && !ok; k++) ok = re_cat->gr[re_cfirst[c] + k].area == re_area; if (ok) vis[nv++] = c; }
         if (!nv && (total || re_area >= 0)) continue;
@@ -376,12 +385,14 @@ static void re_page_all(int X0, int Y0, int X1, int Y1) {   /* SELECT: every gro
         ws_text(cx0, yy, t, total ? WS_GOLD : RE_DIM, colw); yy += 15;
         const int per = colw / step < 1 ? 1 : colw / step;
         for (int k = 0; k < nv; k++) { const int c = vis[k], xx = cx0 + (k % per) * step, ty = yy + (k / per) * (th + 18);
+            if (re_area >= 0 && re_cardof[re_item] != c && re_cat->gr[re_card_shown(c)].area != re_area) for (int v = 0; v < re_ccount[c]; v++) if (re_cat->gr[re_cfirst[c] + v].area == re_area) { re_cvar[c] = v; break; }   /* (filtered: a variant of this area) */
             re_gcard(xx, ty, cw, th, c, re_cardof[re_item] == c, 0); ws_hit(xx, ty, xx + cw, ty + th + 14, WSH_RE, REH_ITEM * 100 + re_card_shown(c), NULL); }
         if (nv) yy += ((nv + per - 1) / per) * (th + 18); yy += 6; cy[col] = yy; col = cy[0] <= cy[1] ? 0 : 1; }
     { static const char *const keys[] = { "A", "Choose", "Y", "Region", "B", "Close", NULL }; lk_ws_footer(keys, lk_ws_tr("SELECT  Close")); }
 }
 static void lk_re_page(void) {
     const int LW = lk_ws_LW, LH = lk_ws_LH, X0 = 6, X1 = LW - 7, Y0 = 29, Y1 = LH - 26;
+    re_icon_ink = RE_DIM;
     if (re_nfiles < 0) re_scan();
     { static int once; const char *e = once ? NULL : getenv("LANDSTALKER_REPAD"); once = 1;   /* test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) */
       if (e) { int z = 0, f = 0, l = 0, h = 1, c = -1, gv = -1, al = 0; if (sscanf(e, "%d,%d,%d,%d,%d,%d,%d", &z, &f, &l, &h, &c, &gv, &al) >= 1) { re_z = z; re_focus = f; re_lsel = l; re_hsel = h; if (c >= 0 && c < RE_NCAT) re_cat_sel = c; re_gview = gv; re_all = al; } } }   /* (5th: palette kind, 6th: group in the drawer, 7th: 'Show all') */
@@ -397,9 +408,8 @@ static void lk_re_page(void) {
     /* top bar */
     const int ty = Y0 + 4; int x = X0 + 4;
     { const char *rt = lk_ws_tr("Rooms"); const int w = ws_tw(rt) + 18; re_pill(x, ty, w, 16, (re_rooms || re_focus == 2) ? RE_LINE : RE_CARD); re_tri(x + 5, ty + 4, -1, RE_TXT); ws_text(x + 13, ty + 2, rt, RE_TXT, 0); ws_hit(x, ty, x + w, ty + 15, WSH_RE, REH_ROOMS * 100, NULL); x += w + 6; }
-    { const char *nm = re_typing ? re_tbuf : re_m.name; const int w = ws_tw(nm) + 14 + (re_typing ? 4 : 0); re_pill(x, ty, w, 16, RE_CARD); if (re_typing) ws_rect(x + 3, ty + 14, w - 6, 1, WS_GOLD);
-      const int xe = ws_text(x + 7, ty + 2, nm, RE_TXT, 0); if (re_typing && (SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, ty + 2, 1, 12, WS_GOLD); ws_hit(x, ty, x + w, ty + 15, WSH_RE, REH_NAME * 100, NULL); x += w + 6; }
-    const int xname_end = x; int xr = X1 - 4;
+    const int xname = x;
+    int xr = X1 - 4;
     { const char *tt = lk_ws_tr("Test room"); const char *cap = lk_input_kb() ? "F5" : "START"; const int cw2 = ws_tw(cap) + 8, w = 16 + ws_tw(tt) + 6 + cw2 + 4; xr -= w;
       re_pill(xr, ty, w, 16, WS_GOLD); re_tri(xr + 6, ty + 4, 1, RE_INK); ws_text(xr + 14, ty + 2, tt, RE_INK, 0); re_pill(xr + w - cw2 - 3, ty + 2, cw2, 12, 0xFFC89A2Eu); ws_text(xr + w - cw2 + 1, ty + 2, cap, RE_INK, 0);
       ws_hit(xr, ty, xr + w, ty + 15, WSH_RE, REH_TEST * 100, NULL); xr -= 8; }
@@ -412,9 +422,11 @@ static void lk_re_page(void) {
       ws_rect(bx + 3, ty + 7, 7, 2, RE_TXT); ws_rect(bx + 5, ty + 5, 2, 6, RE_TXT); ws_rect(bx + 6, ty + 4, 1, 1, RE_BG); ws_rect(bx + 5, ty + 4, 2, 8, RE_TXT); ws_hit(bx, ty, bx + 13, ty + 15, WSH_RE, REH_H * 100 + 2, NULL); bx += 20;
       re_pill(bx, ty + 2, wh, 12, ho ? WS_GOLD : RE_LINE); ws_text(bx + 6, ty + 2, hl, ho ? RE_INK : RE_TXT, 0); ws_hit(bx, ty, bx + wh, ty + 15, WSH_RE, REH_H * 100, NULL); xr -= 8; }
     for (int k = 1; k >= 0; k--) { const int on = k ? re_iundo + 1 < re_nundo : re_iundo > 0; xr -= 20; re_pill(xr, ty, 18, 16, RE_CARD); re_icon(xr + 3, ty + 2, k ? "Redo" : "Undo", !on); ws_hit(xr, ty, xr + 18, ty + 15, WSH_RE, (k ? REH_REDO : REH_UNDO) * 100, NULL); xr -= 2; }
-    (void)xname_end;
+    { const char *nm = re_typing ? re_tbuf : re_m.name; int w = ws_tw(nm) + 14 + (re_typing ? 4 : 0); x = xname; if (w > xr - 6 - x) w = xr - 6 - x;   /* the name takes what the right side leaves (narrow windows) */
+      if (w > 20) { re_pill(x, ty, w, 16, RE_CARD); if (re_typing) ws_rect(x + 3, ty + 14, w - 6, 1, WS_GOLD);
+        const int xe = ws_text(x + 7, ty + 2, nm, RE_TXT, w - 12); if (re_typing && (SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, ty + 2, 1, 12, WS_GOLD); ws_hit(x, ty, x + w, ty + 15, WSH_RE, REH_NAME * 100, NULL); } }
     /* tool rail */
-    for (int i = 0; i < 5; i++) { const int ry = Y0 + 26 + i * 28, rx = X0 + 4; re_pill(rx, ry, 26, 24, i == re_tool ? WS_GOLD : RE_PANEL); re_icon(rx + 7, ry + 6, re_tools[i], 0);
+    for (int i = 0; i < 5; i++) { const int ry = Y0 + 26 + i * 28, rx = X0 + 4; re_pill(rx, ry, 26, 24, i == re_tool ? WS_GOLD : RE_PANEL); re_icon_ink = i == re_tool ? RE_INK : RE_DIM; re_icon(rx + 7, ry + 6, re_tools[i], 0); re_icon_ink = RE_DIM;
         ws_hit(rx, ry, rx + 26, ry + 24, WSH_RE, REH_TOOL * 100 + i, NULL); }
     { const char *tn = lk_ws_tr(re_tools[re_tool]); (void)tn; }
     /* drawer */
@@ -429,17 +441,22 @@ static void lk_re_page(void) {
     ws_rect(DX0 + 6, DY0 + 20, DX1 - DX0 - 12, 1, RE_LINE);
     const int CY = DY0 + 26;
     if (re_focus == 1) re_frame(DX0 - 1, DY0 - 1, DX1 - DX0 + 2, DH + 2, WS_GOLD);   /* the drawer is the pad's area */
+    if (re_cat_sel == 5 && re_cat && re_gview >= 0 && re_item >= 0 && re_item < re_cat->ng) re_gview = re_cat->gr[re_item].group;   /* a group shown follows the ground chosen elsewhere (picker, Show all, Recent; bug test 2026-12-11) */
     if (re_cat_sel == 5 && re_cat) {
         if (re_gview < 0 || re_gview >= re_cat->ngrp) { re_gview = -1;
-            const int cw = 48, th = 30, step = cw + 3; int xx = DX0 + 10;
+            const int avail = DX1 - DX0 - 20, ng = re_cat->ngrp; int cw = 48;   /* narrow windows (2026-12-11 bug test, 1024 x 717 = 512 logical): Recent gets fewer cards, then none; group cards shrink */
+            int nrs = 0; for (; cw >= 40; cw--) { nrs = (avail - ng * (cw + 3) - 10) / (cw + 3); if (nrs >= 3) break; } if (cw < 40) cw = 40; if (nrs > 3) nrs = 3; if (nrs < 0) nrs = 0; if (!nrs) { cw = avail / ng - 3; if (cw > 48) cw = 48; if (cw < 24) cw = 24; }
+            const int th = 30, step = cw + 3; int xx = DX0 + 10; re_nrs = nrs;
+            if (nrs) {
             ws_text(xx, CY, lk_ws_tr("Recent"), RE_DIM, 0);
             if (!re_nrec) ws_text(xx, CY + 18, "-", RE_DIM, 0);
-            for (int k = 0; k < re_nrec; k++) { const int c = re_cardof[re_rec[k]], px = xx + k * step; const int gi = re_rec[k];
+            for (int k = 0; k < re_nrec && k < nrs; k++) { const int c = re_cardof[re_rec[k]], px = xx + k * step; const int gi = re_rec[k];
                 re_gthumb(px, CY + 14, cw, th, gi); re_frame(px - 1, CY + 13, cw + 2, th + 2, gi == re_item ? WS_GOLD : RE_LINE);
                 ws_text(px + 1, CY + 16 + th, re_glabel(gi), gi == re_item ? WS_GOLD : RE_TXT, cw - 1); (void)c;   /* (the origin is in 'Selection': it did not fit under the card) */
                 ws_hit(px, CY + 14, px + cw, CY + 14 + th + 26, WSH_RE, REH_REC * 100 + k, NULL);
                 if (re_focus == 1 && re_dslot == k) re_frame(px - 3, CY + 11, cw + 6, th + 6, RE_TXT); }
-            xx += 3 * step + 10; ws_text(xx, CY, lk_ws_tr("Groups"), RE_DIM, 0);
+            xx += nrs * step + 10; }
+            ws_text(xx, CY, lk_ws_tr("Groups"), RE_DIM, 0);
             for (int g = 0; g < re_cat->ngrp; g++) { const int px = xx + g * step; int first = -1, n = 0; for (int c = 0; c < re_ncards; c++) if (re_cat->gr[re_cfirst[c]].group == g) { if (first < 0) first = re_card_shown(c); n++; }
                 const int on = re_item >= 0 && re_item < re_cat->ng && re_cat->gr[re_item].group == g;
                 re_gthumb(px, CY + 14, cw, th, first); re_frame(px - 1, CY + 13, cw + 2, th + 2, on ? WS_GOLD : RE_LINE);
@@ -450,7 +467,8 @@ static void lk_re_page(void) {
         else {   /* one group: its cards (variants on one card) */
             int xx = DX0 + 10; const char *bt = lk_ws_tr("Groups"); const int bw = ws_tw(bt) + 16; re_pill(xx, CY - 2, bw, 14, RE_CARD); re_tri(xx + 4, CY + 1, -1, RE_TXT); ws_text(xx + 11, CY - 1, bt, RE_TXT, 0);
             ws_hit(xx, CY - 2, xx + bw, CY + 12, WSH_RE, REH_GRP * 100 + 99, NULL); ws_text(xx + bw + 8, CY - 1, lk_ws_tr(re_cat->grn[re_gview]), WS_GOLD, 0);
-            const int cw = 56, th = 40, step = cw + 5; int k = 0;
+            int nc = 0; for (int c = 0; c < re_ncards; c++) if (re_cat->gr[re_cfirst[c]].group == re_gview) nc++;
+            int cw = nc ? (DX1 - DX0 - 20) / nc - 5 : 56; if (cw > 56) cw = 56; if (cw < 30) cw = 30; const int th = cw * 40 / 56, step = cw + 5; int k = 0;
             for (int c = 0; c < re_ncards; c++) { if (re_cat->gr[re_cfirst[c]].group != re_gview) continue; const int px = xx + k * step; k++; if (px + cw > DX1 - 6) break;
                 re_gcard(px, CY + 16, cw, th, c, re_item >= 0 && re_item < re_cat->ng && re_cardof[re_item] == c, 0);
                 ws_hit(px + 9, CY + 16, px + cw - 9, CY + 16 + th + 26, WSH_RE, REH_ITEM * 100 + re_card_shown(c), NULL); ws_hit(px, CY + 28, px + cw, CY + 16 + th + 26, WSH_RE, REH_ITEM * 100 + re_card_shown(c), NULL); } } }
@@ -532,7 +550,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     if (code >= REH_FILE * 1000 && code < REH_FILE * 1000 + 1000) { int i = code - REH_FILE * 1000; if (i < re_nfiles && re_load(re_files[i])) { re_rooms = 0; re_fsel = i; re_nundo = 0; re_iundo = 0; re_snap(); re_view = 0; re_tsel = 0; } return 1; }   /* (a room of the list: up to 999) */
     const int kind = code / 100, arg = code % 100;
     switch (kind) {
-    case REH_CAT: { static int glast; if (re_cat_sel == 5) glast = re_item; re_cat_sel = arg; re_item = arg == 5 ? glast : 0; re_rect = 0; return 1; }   /* the chosen ground stays when the tab comes back */
+    case REH_CAT: re_tocat(arg); return 1;
     case REH_ITEM: re_item = arg; if (re_cat_sel == 5 && re_cat && arg < re_cat->ng) { re_cvar[re_cardof[arg]] = arg - re_cfirst[re_cardof[arg]]; if (re_all) re_all = 0; } if (re_tool == 3 || re_tool == 4) re_tool = 0; return 1;
     case REH_TOOL: re_tool = arg; re_rect = 0; return 1;
     case REH_H: if (arg == 0) re_hsel = RE_HOLE; else re_hstep(arg == 1 ? -1 : 1); if (re_cat_sel != 0) { re_cat_sel = 0; re_item = 0; } return 1;   /* 0 = hole, 1 = lower, 2 = higher */
@@ -546,7 +564,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_GRP: if (arg == 99) re_gview = -1; else { re_gview = arg; if (!(re_item >= 0 && re_cat && re_item < re_cat->ng && re_cat->gr[re_item].group == arg)) for (int c = 0; c < re_ncards; c++) if (re_cat->gr[re_cfirst[c]].group == arg) { re_item = re_card_shown(c); break; } } if (re_tool == 3 || re_tool == 4) re_tool = 0; return 1;
     case REH_REC: if (arg < re_nrec) { re_item = re_rec[arg]; re_cat_sel = 5; if (re_tool == 3 || re_tool == 4) re_tool = 0; } return 1;
     case REH_VAR: { const int c = arg / 2; if (c >= re_ncards) return 1; const int cur = re_card_shown(c) - re_cfirst[c], nv = (cur + (arg & 1 ? 1 : -1) + re_ccount[c]) % re_ccount[c]; re_cvar[c] = nv; re_item = re_cfirst[c] + nv; re_cat_sel = 5; return 1; }
-    case REH_ALL: re_all = arg == 0; if (re_all) re_cat_sel = 5; return 1;
+    case REH_ALL: re_all = arg == 0; if (re_all) re_tocat(5); return 1;
     case REH_AREA: re_area = arg - 1; return 1;
     case REH_ROOMS: re_rooms = !re_rooms; if (re_focus == 2) { re_focus = 0; re_rooms = 0; } return 1;
     case REH_TEST: return re_test() ? -1 : 1;
@@ -563,12 +581,14 @@ static int re_test(void) {   /* START: save, compose in the game; 1 = the worksh
       if (rc < 0) { re_say("The room could not be built (see the console).", WS_RED); return 0; } }
     return 1;
 }
-static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /* one pass of the page loop: 1 = draw again */
+static int lk_re_mouse(const SDL_Event *ev);
+static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /* one pass of the page loop: 1 = draw again */
     int rd = 0;
     if (re_from_room < 0) { extern uint8_t bus_read8(uint32_t a); re_from_room = bus_read8(0xFF1204) << 8 | bus_read8(0xFF1205); re_from_x = bus_read8(0xFF5400); re_from_y = bus_read8(0xFF5401); if (re_from_room > 815) re_from_room = -1; }
     if (re_typing) { if (ve & 1u) { lk_re_typedone(1); return 1; } if (ve & 2u) { lk_re_typedone(0); return 1; } return re_poll(); }
     {   /* 2026-12-10 (user: the left side could not be used with the pad): R2 = next area (room -> palette -> room list), L2 held + up / down = floor height, + left / right = zoom */
         const uint32_t U = 1u << SDL_CONTROLLER_BUTTON_DPAD_UP, D = 1u << SDL_CONTROLLER_BUTTON_DPAD_DOWN, Lf = 1u << SDL_CONTROLLER_BUTTON_DPAD_LEFT, Rt = 1u << SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
+        if ((ed & (1u << SDL_CONTROLLER_BUTTON_BACK)) || kdown == SDL_SCANCODE_C) { if (re_all) { re_all = 0; return 1; } re_all = 1; re_tocat(5); re_rooms = 0; if (re_focus == 2) re_focus = 0; if (re_cat && re_item >= re_cat->ng) re_item = 0; return 1; }   /* SELECT = 'Show all' from every area (bug test 2026-12-11: not from the drawer / room list) */
         if (ed & (1u << 30)) { re_focus = (re_focus + 1) % 3; if (re_focus == 2) re_lsel = re_fsel >= 0 && re_fsel < re_nfiles ? re_fsel : 0; return 1; }
         if (cur & (1u << 29)) { if (ed & U) re_hstep(1); else if (ed & D) re_hstep(-1); else if (ed & Lf) re_zoom(1); else if (ed & Rt) re_zoom(-1); else return re_poll(); if (re_cat_sel != 0 && (ed & (U | D))) { re_cat_sel = 0; re_item = 0; } return 1; }
         if (re_all && re_cat) {   /* 'Show all': left / right = ground (filtered), up / down = group, Y = next area, A = take it, B / SELECT = close */
@@ -582,7 +602,7 @@ static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /*
         if (re_focus == 1) {   /* drawer: up / down = tab, left / right = item (grounds: Recent + groups, in a group its grounds; exits: the target), A = choose / back to the room */
             if (ed & U) return re_hit(REH_CAT * 100 + re_catstep(-1)); if (ed & D) return re_hit(REH_CAT * 100 + re_catstep(1));
             if (re_cat_sel == 5 && re_cat && re_gview < 0) { const int ns = 3 + re_cat->ngrp;
-                if (ed & (Lf | Rt)) { const int d = (ed & Rt) ? 1 : -1; int k = re_dslot; for (int n = 0; n < ns; n++) { k = (k + d + ns) % ns; if (k < 3 ? k < re_nrec : 1) { int any = k < 3; for (int c = 0; c < re_ncards && !any; c++) any = re_cat->gr[re_cfirst[c]].group == k - 3; if (any) break; } } re_dslot = k; return 1; }
+                if (ed & (Lf | Rt)) { const int d = (ed & Rt) ? 1 : -1; int k = re_dslot; for (int n = 0; n < ns; n++) { k = (k + d + ns) % ns; if (k < 3 ? k < re_nrec && k < re_nrs : 1) { int any = k < 3; for (int c = 0; c < re_ncards && !any; c++) any = re_cat->gr[re_cfirst[c]].group == k - 3; if (any) break; } } re_dslot = k; return 1; }
                 if (ve & 1u) { if (re_dslot < 3) { re_hit(REH_REC * 100 + re_dslot); re_focus = 0; } else re_hit(REH_GRP * 100 + re_dslot - 3); return 1; }
                 return re_poll(); }
             if (re_cat_sel == 5 && re_cat && re_gview >= 0 && (ed & (Lf | Rt))) { int idx[64], n = 0, cur = 0; for (int i = 0; i < re_cat->ng; i++) if (re_cat->gr[i].group == re_gview) { if (i == re_item) cur = n; idx[n++] = i; }
@@ -603,7 +623,7 @@ static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   /*
     if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 0); return 1; }
     if ((ve & 4u) || kdown == SDL_SCANCODE_DELETE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 1); return 1; }
     if ((ve & 8u) || kdown == SDL_SCANCODE_T) { re_tool = (re_tool + 1) % 5; re_rect = 0; return 1; }
-    if ((ed & (1u << SDL_CONTROLLER_BUTTON_BACK)) || kdown == SDL_SCANCODE_C) { re_all = 1; re_cat_sel = 5; re_rect = 0; if (re_cat && re_item >= re_cat->ng) re_item = 0; return 1; }   /* SELECT = 'Show all' grounds (look A2) */
+    if ((ed & (1u << SDL_CONTROLLER_BUTTON_BACK)) || kdown == SDL_SCANCODE_C) { re_all = 1; re_tocat(5); if (re_cat && re_item >= re_cat->ng) re_item = 0; return 1; }   /* SELECT = 'Show all' grounds (look A2) */
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSTICK)) || kdown == SDL_SCANCODE_I) { int n = 0; while (re_items(re_cat_sel, n)) n++; if (n) re_item = (re_item + 1) % n; return 1; }
     { const int ctrl = (SDL_GetModState() & KMOD_CTRL) != 0;   /* 2026-12-10: 0..9 = floor height, - / + one unit, H = hole; Ctrl + - / + = zoom */
       if (kdown == SDL_SCANCODE_0) { re_hsel = 0; return 1; }
@@ -677,3 +697,40 @@ static int lk_re_back(void) {   /* B / Escape: closes 'Show all' / the room list
     if (re_rooms) { re_rooms = 0; if (re_focus == 2) re_focus = 0; return 1; }
     if (re_focus == 1 && re_cat_sel == 5 && re_gview >= 0) { re_gview = -1; return 1; }
     if (!re_focus) return 0; re_focus = 0; return 1; }   /* B / Escape in the palette or the room list: back to the room (not out of the workshop) */
+
+/* test aid LANDSTALKER_RESCRIPT (2026-12-11, bug test of look A2): one step per page pass, ';' between steps:
+   U D L R A X Y B SEL START R2 R3 L3 = pad buttons (A = confirm, X = erase, Y = next tool, B = back), L2U L2D L2L L2R = L2 held + a direction,
+   k<scancode> = key, c<x>,<y> / r<x>,<y> = left / right click at a LOGICAL point, v<x>,<y>,<d> = wheel there, s<name> = picture re_<name>.png
+   (LANDSTALKER_SHOT_DIR; waits until the room is composed), Q = close the workshop.  Every step is printed ('retest: ...'). */
+static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {
+    static const char *sp; static int init; static int shotwait;
+    if (!init) { init = 1; sp = getenv("LANDSTALKER_RESCRIPT"); if (sp && !*sp) sp = NULL; }
+    if (!sp || !*sp) return re_input_core(ed, cur, kdown, ve);
+    { static int rw, rh; if (!rw) { const char *e = getenv("LANDSTALKER_RESIZE"); if (!(e && sscanf(e, "%dx%d", &rw, &rh) == 2 && rw >= 480 && rh >= 300)) rw = -1; }   /* test aid: page size in pixels for LANDSTALKER_RESCRIPT (default: the window) */
+      lk_ws_render(rw > 0 ? rw : lk_ws_bw > 0 ? lk_ws_bw : 1280, rw > 0 ? rh : lk_ws_bh > 0 ? lk_ws_bh : 800); }   /* draw the page here: with SDL's dummy video driver the workshop loop's present does not draw it */
+    char tok[64]; int n = 0; while (sp[n] && sp[n] != ';' && n < 63) { tok[n] = sp[n]; n++; } tok[n] = 0;
+    if (tok[0] == 's' && tok[1]) {   /* picture: after the composer is idle and the page was drawn with the last step */
+        if (re_busy || re_dirty || re_want || shotwait < 2) { shotwait++; re_poll(); return 1; }
+        shotwait = 0; const char *dir = getenv("LANDSTALKER_SHOT_DIR"); char path[700]; uint32_t *img = lk_ws_buf ? (uint32_t *)malloc((size_t)lk_ws_bw * lk_ws_bh * 4) : NULL;
+        if (img) { for (size_t i = 0; i < (size_t)lk_ws_bw * lk_ws_bh; i++) img[i] = 0xFF000000u | (lk_ws_buf[i] & 0xFFFFFFu); snprintf(path, sizeof path, "%s/re_%s.png", dir && *dir ? dir : "shots", tok + 1); printf("retest: shot %s %s\n", path, lk_shot_png(path, img, lk_ws_bw, lk_ws_bh, 1) ? "ok" : "FAILED"); free(img); }
+        sp += n; if (*sp == ';') sp++; return 1; }
+    sp += n; if (*sp == ';') sp++;
+    printf("retest: %s (cat %d item %d tool %d focus %d gview %d all %d rooms %d cell %d,%d)\n", tok, re_cat_sel, re_item, re_tool, re_focus, re_gview, re_all, re_rooms, re_cx, re_cy); fflush(stdout);
+    static const struct { const char *t; int b; } P[] = { { "U", SDL_CONTROLLER_BUTTON_DPAD_UP }, { "D", SDL_CONTROLLER_BUTTON_DPAD_DOWN }, { "L", SDL_CONTROLLER_BUTTON_DPAD_LEFT }, { "R", SDL_CONTROLLER_BUTTON_DPAD_RIGHT },
+        { "SEL", SDL_CONTROLLER_BUTTON_BACK }, { "START", SDL_CONTROLLER_BUTTON_START }, { "R3", SDL_CONTROLLER_BUTTON_RIGHTSTICK }, { "L3", SDL_CONTROLLER_BUTTON_LEFTSTICK } };
+    for (size_t i = 0; i < sizeof P / sizeof P[0]; i++) if (!strcmp(tok, P[i].t)) { const uint32_t b = 1u << P[i].b; return re_input_core(b, b, -1, 0); }
+    if (!strcmp(tok, "A")) return re_input_core(0, 0, -1, 1u);
+    if (!strcmp(tok, "X")) return re_input_core(0, 0, -1, 4u);
+    if (!strcmp(tok, "Y")) return re_input_core(0, 0, -1, 8u);
+    if (!strcmp(tok, "B")) { lk_re_back(); return 1; }
+    if (!strcmp(tok, "R2")) return re_input_core(1u << 30, 0, -1, 0);
+    if (tok[0] == 'L' && tok[1] == '2' && tok[2]) { const int b = tok[2] == 'U' ? SDL_CONTROLLER_BUTTON_DPAD_UP : tok[2] == 'D' ? SDL_CONTROLLER_BUTTON_DPAD_DOWN : tok[2] == 'L' ? SDL_CONTROLLER_BUTTON_DPAD_LEFT : SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
+        return re_input_core(1u << b, (1u << b) | (1u << 29), -1, 0); }
+    if (!strcmp(tok, "Q")) return -1;
+    if (tok[0] == 'k') return re_input_core(0, 0, atoi(tok + 1), 0);
+    { int x = 0, y = 0, d = 0, ww = 0, wh = 0; SDL_Event ev; memset(&ev, 0, sizeof ev); SDL_GetWindowSize(s_window, &ww, &wh); if (ww <= 0 || wh <= 0) { ww = lk_ws_bw; wh = lk_ws_bh; }
+      if ((tok[0] == 'c' || tok[0] == 'r') && sscanf(tok + 1, "%d,%d", &x, &y) == 2) { ev.type = SDL_MOUSEBUTTONDOWN; ev.button.windowID = SDL_GetWindowID(s_window); ev.button.button = tok[0] == 'c' ? SDL_BUTTON_LEFT : SDL_BUTTON_RIGHT; ev.button.state = SDL_PRESSED; ev.button.clicks = 1;
+          ev.button.x = (x * lk_ws_sc + lk_ws_sc / 2) * ww / lk_ws_bw; ev.button.y = (y * lk_ws_sc + lk_ws_sc / 2) * wh / lk_ws_bh; return lk_re_mouse(&ev); }
+      if (tok[0] == 'v' && sscanf(tok + 1, "%d,%d,%d", &x, &y, &d) == 3) { lk_ws_mx = x * lk_ws_sc; lk_ws_my = y * lk_ws_sc; ev.type = SDL_MOUSEWHEEL; ev.wheel.windowID = SDL_GetWindowID(s_window); ev.wheel.y = d; ev.wheel.preciseY = (float)d; return lk_re_mouse(&ev); } }
+    printf("retest: unknown step '%s'\n", tok); return 1;
+}
