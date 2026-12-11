@@ -4284,5 +4284,45 @@
   "uk": "Клумба",
   "ko": "꽃밭",
   "ja": "かだん"
+ },
+ "Purple runner": {
+  "de": "Lila Läufer",
+  "fr": "Tapis violet",
+  "es": "Alfombra lila",
+  "it": "Passatoia viola",
+  "ru": "Лил. дорожка",
+  "uk": "Бузк. доріжка",
+  "ko": "보라 러너",
+  "ja": "むらさきのしきもの"
+ },
+ "Red plates": {
+  "de": "Rote Platten",
+  "fr": "Dalles rouges",
+  "es": "Losas rojas",
+  "it": "Lastre rosse",
+  "ru": "Красн. плиты",
+  "uk": "Черв. плити",
+  "ko": "붉은 판석",
+  "ja": "あかいいたいし"
+ },
+ "Red plate": {
+  "de": "Rote Platte",
+  "fr": "Dalle rouge",
+  "es": "Losa roja",
+  "it": "Lastra rossa",
+  "ru": "Красн. плита",
+  "uk": "Черв. плита",
+  "ko": "붉은 판",
+  "ja": "あかいいた"
+ },
+ "Ring plate": {
+  "de": "Kreisplatte",
+  "fr": "Dalle à anneau",
+  "es": "Losa de anillo",
+  "it": "Lastra ad anello",
+  "ru": "Плита с кругом",
+  "uk": "Плита з колом",
+  "ko": "고리 판",
+  "ja": "わのいた"
  }
 }

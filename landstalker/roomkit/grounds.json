@@ -1,5 +1,5 @@
 {
- "about": "Fill grounds for own rooms (room editor 'Grounds' drawer, look A2; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. 'key' is what room files store (never rename); 'label' / group names / areas are English workshop words (tools/modws/ui.json); 'card' = several grounds shown as ONE card with variants (they must follow each other); 'origin' = where it comes from (place + room, not translated). Order = palette order. Groups without grounds show 'comes later'. 'blocked': true = Nigel cannot walk there (water; the height map word gets the blocked bit like a railing). 'border' = a ground with a border (tools/roomkit_border.py: kind 'mat' = rug method, 'dual' = corner method, 'carpet' = the throne room carpet, 'channel' = the Destel channels; room, seed cell, optional floor cell, fg_ids, center): no pattern, the composer looks its pixels up by the 3 x 3 neighbourhood.",
+ "about": "Fill grounds for own rooms (room editor 'Grounds' drawer, look A2; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. 'key' is what room files store (never rename); 'label' / group names / areas are English workshop words (tools/modws/ui.json); 'card' = several grounds shown as ONE card with variants (they must follow each other); 'origin' = where it comes from (place + room, not translated). Order = palette order. Groups without grounds show 'comes later'. 'blocked': true = Nigel cannot walk there (water; the height map word gets the blocked bit like a railing). 'border' = a ground with a border (tools/roomkit_border.py: kind 'mat' = rug method, 'dual' = corner method, 'carpet' = the throne room carpet, 'channel' = the Destel channels, 'runner' = a runner whose ends get the mirrored side border, 'stamp' = one whole original cell copied into every painted cell; room, seed cell, optional floor cell, fg_ids, center): no pattern, the composer looks its pixels up by the 3 x 3 neighbourhood.",
  "groups": [
   {
    "key": "grass",
@@ -840,6 +840,62 @@
       72,
       36
      ]
+    ]
+   }
+  },
+  {
+   "key": "runner_purple",
+   "label": "Purple runner",
+   "card": "",
+   "group": "carpet",
+   "area": "Other",
+   "origin": "Swamp shrine 28",
+   "border": {
+    "kind": "runner",
+    "room": 28,
+    "seed": [
+     17,
+     15
+    ],
+    "mat_cols": [
+     [
+      36,
+      0,
+      72
+     ]
+    ],
+    "min_hits": 20
+   }
+  },
+  {
+   "key": "plate_red",
+   "label": "Red plate",
+   "card": "Red plates",
+   "group": "carpet",
+   "area": "Caves",
+   "origin": "KN cave 163",
+   "border": {
+    "kind": "stamp",
+    "room": 163,
+    "cell": [
+     13,
+     17
+    ]
+   }
+  },
+  {
+   "key": "plate_ring",
+   "label": "Ring plate",
+   "card": "Red plates",
+   "group": "carpet",
+   "area": "Caves",
+   "origin": "KN cave 163",
+   "border": {
+    "kind": "stamp",
+    "room": 163,
+    "cell": [
+     12,
+     14
     ]
    }
   }

@@ -288,11 +288,48 @@ class Channel(Dual):
         if p is None or c in Cs: return p
         return None if p in self.GRASS else p
 
+class Runner(Mat):
+    """a runner whose original only has a border along its length (V: swamp shrine 28 purple runner, ends at walls / steps): the missing
+    end border = the side border mirrored (in this view the cell's x and y swap = a left-right mirror of the picture), corners composed from
+    both edges like the rug corners (user 2026-12-12: may differ from the original, built only from its pieces).  Source cells next to the
+    ends (steps) are no sources."""
+    def __init__(self, rom, room, seed, fg_ids='all', mat_cols=None, min_hits=20):
+        Mat.__init__(self, rom, room, seed, fg_ids=fg_ids, mat_cols=mat_cols, min_hits=min_hits)
+        C = self.C
+        for k in list(self.src):
+            self.src[k] = [e for e in self.src[k] if (e[1][0], e[1][1] - 1) in C and (e[1][0], e[1][1] + 1) in C and (e[1][0] - 1, e[1][1]) in C or
+                           ((e[1][0], e[1][1] - 1) in C and (e[1][0], e[1][1] + 1) in C)]
+            if not self.src[k]: del self.src[k]
+    def get(self, k, fx, fy):
+        if k in self.src: return self.sample(k, fx, fy)
+        km = (k[1], k[0], k[3], k[2], k[4])   # mirrored: x and y swap
+        if km in self.src: return self.sample(km, fy, fx)
+        return NONE
+    def pixel(self, Cs, c, fx, fy):
+        qx = -1 if fx < 0.5 else 1; qy = -1 if fy < 0.5 else 1
+        k = (qx, qy) + self.key(Cs, c, qx, qy); p = self.get(k, fx, fy)
+        if p is not NONE: return p
+        dx = fx if qx < 0 else 1 - fx; dy = fy if qy < 0 else 1 - fy
+        if k[2:] == (False, False, False):   # outer corner: the edge piece of the nearer side
+            return self.get((qx, qy, False, True, False) if dx < dy else (qx, qy, True, False, False), fx, fy)
+        if k[2:] == (True, True, False):     # inner corner: Chebyshev join
+            return self.get((qx, qy, True, False, False) if dx < dy else (qx, qy, False, True, False), fx, fy)
+        return NONE
+
+class Stamp(Mat):
+    """one whole original cell, copied into every painted cell as it is (user 2026-12-12 for the KN cave 163 plates: 'einfach setzbar machen'):
+    the cell's own pixels at the same spot, neighbours do not matter (the dotted middle tiles seamlessly like in the original)."""
+    def __init__(self, rom, room, cell, fg_ids='all'):
+        Mat.__init__(self, rom, room, cell, fg_ids=fg_ids, box=(cell[0], cell[1], cell[0], cell[1])); self.cell = tuple(cell)
+    def cellpixel(self, Cs, c, fx, fy): return self.px(self.cell, fx, fy) if c in Cs else NONE
+
 def make(rom, bd):
     """a material from its grounds.json 'border' recipe"""
     kw = {k: (tuple(v) if k in ('floor',) else v) for k, v in bd.items() if k in ('floor', 'center', 'fg_ids', 'compose_outer', 'min_hits', 'box')}
     if 'mat_cols' in bd: kw['mat_cols'] = {tuple(q) for q in bd['mat_cols']}
     if 'fg_ids' in kw and kw['fg_ids'] != 'all': kw['fg_ids'] = tuple(kw['fg_ids'])
+    if bd['kind'] == 'stamp': return Stamp(rom, bd['room'], tuple(bd['cell']), bd.get('fg_ids', 'all'))
+    if bd['kind'] == 'runner': return Runner(rom, bd['room'], tuple(bd['seed']), mat_cols={tuple(q) for q in bd['mat_cols']} if 'mat_cols' in bd else None, min_hits=bd.get('min_hits', 20))
     if bd['kind'] == 'channel': return Channel(rom, bd['room'], tuple(bd['seed']))
     if bd['kind'] == 'carpet': return Carpet(rom, bd['room'], tuple(bd['seed']), bd['box'], tuple(bd['heights']), bd['pal'], tuple(bd.get('fg_ids', ())))
     return (Dual if bd['kind'] == 'dual' else Mat)(rom, bd['room'], tuple(bd['seed']), **kw)
