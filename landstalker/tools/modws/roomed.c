@@ -740,7 +740,7 @@ static void lk_re_page(void) {
         for (; re_items(0, k); k++) { const int px = xx + k * step; if (px + cw > DX1 - 6) break;
             re_pill(px, CY, cw, chh, RE_CARD); if (k == re_item) re_frame(px - 1, CY - 1, cw + 2, chh + 2, WS_GOLD);
             re_thumb(px + 3, CY + 2, cw - 6, chh - 17, re_items(0, k), 0);
-            const char *nm = re_cardname(re_items(0, k)); ws_text(px + (cw - ws_tw(nm)) / 2, CY + chh - 13, nm, k == re_item ? WS_GOLD : RE_TXT, cw - 2);
+            const char *nm = re_cardname(re_items(0, k)); { const int tw = ws_tw(nm); ws_text(px + (tw < cw - 2 ? (cw - tw) / 2 : 2), CY + chh - 13, nm, k == re_item ? WS_GOLD : RE_TXT, cw - 4); }
             ws_hit(px, CY, px + cw, CY + chh, WSH_RE, REH_ITEM * 100 + k, NULL); }
         if (DX1 - (xx + k * step + 6) - 10 >= 150) { const int tx = xx + k * step + 6, tw = DX1 - tx - 10; const char *it = re_items(0, re_item);
         if (it && !strncmp(it, "bw:", 3)) { ws_text(tx, CY + 2, lk_ws_tr("Back walls go on the back edges of the room (top left / top right)."), RE_TXT, tw); ws_text(tx, CY + 18, lk_ws_tr("Pen / Rectangle: wall, Eraser: away."), RE_DIM, tw); }
@@ -752,7 +752,7 @@ static void lk_re_page(void) {
         for (; re_items(re_cat_sel, k) && (re_cat_sel != 3 || k < 2); k++) { const int px = xx + k * step; if (px + cw > DX1 - 6) break;
             re_pill(px, CY, cw, chh, RE_CARD); if (k == re_item) re_frame(px - 1, CY - 1, cw + 2, chh + 2, WS_GOLD);
             re_thumb(px + 3, CY + 2, cw - 6, chh - 17, re_items(re_cat_sel, k), re_cat_sel);
-            const char *nm = re_elname(re_items(re_cat_sel, k)); ws_text(px + (cw - ws_tw(nm)) / 2, CY + chh - 13, nm, k == re_item ? WS_GOLD : RE_TXT, cw - 2);
+            const char *nm = re_elname(re_items(re_cat_sel, k)); { const int tw = ws_tw(nm); ws_text(px + (tw < cw - 2 ? (cw - tw) / 2 : 2), CY + chh - 13, nm, k == re_item ? WS_GOLD : RE_TXT, cw - 4); }   /* a long name starts at the card's left edge and is cut there (user 2026-12-12: names ran into the next card) */
             ws_hit(px, CY, px + cw, CY + chh, WSH_RE, REH_ITEM * 100 + k, NULL); }
         if (re_cat_sel == 3) { int tx = xx + k * step + 10, yy = CY; char nb[64]; ws_text(tx, yy, lk_ws_tr("Target"), RE_DIM, 0); yy += 14;
             int n = 0; while (n < 200 && re_target_name(n, nb, sizeof nb)) n++; const int rows = (DY1 - 4 - yy) / 13, top = re_tsel >= rows ? re_tsel - rows + 1 : 0;
