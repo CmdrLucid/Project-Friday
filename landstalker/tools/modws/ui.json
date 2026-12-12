@@ -4235,16 +4235,6 @@
   "ko": "높이",
   "ja": "たかさ"
  },
- "Door in the wall": {
-  "de": "Tür in der Wand",
-  "fr": "Porte dans le mur",
-  "es": "Puerta en el muro",
-  "it": "Porta nel muro",
-  "ru": "Дверь в стене",
-  "uk": "Двері в стіні",
-  "ko": "벽 속의 문",
-  "ja": "かべの とびら"
- },
  "Cave wall (green)": {
   "de": "Höhlenwand (grün)",
   "fr": "Paroi de grotte (verte)",
@@ -4275,46 +4265,6 @@
   "ko": "동굴 벽 (파랑)",
   "ja": "ほらあなの かべ (あお)"
  },
- "Doors go into a back wall (the top left or top right edge).": {
-  "de": "Türen kommen in eine hintere Wand (oberer linker oder oberer rechter Rand).",
-  "fr": "Les portes vont dans un mur du fond (bord en haut à gauche ou en haut à droite).",
-  "es": "Las puertas van en un muro del fondo (borde superior izquierdo o superior derecho).",
-  "it": "Le porte vanno in un muro di fondo (bordo in alto a sinistra o in alto a destra).",
-  "ru": "Двери ставятся в заднюю стену (верхний левый или верхний правый край).",
-  "uk": "Двері ставляться в задню стіну (верхній лівий або верхній правий край).",
-  "ko": "문은 뒤쪽 벽(왼쪽 위 또는 오른쪽 위 가장자리)에 놓습니다.",
-  "ja": "とびらは うしろの かべ (ひだりうえ または みぎうえの はし) に おくよ。"
- },
- "Door taken out.": {
-  "de": "Tür entfernt.",
-  "fr": "Porte retirée.",
-  "es": "Puerta quitada.",
-  "it": "Porta rimossa.",
-  "ru": "Дверь убрана.",
-  "uk": "Двері прибрано.",
-  "ko": "문을 뺐습니다.",
-  "ja": "とびらを とったよ。"
- },
- "A door needs the wall on 3 cells.": {
-  "de": "Eine Tür braucht die Wand auf 3 Feldern.",
-  "fr": "Une porte demande le mur sur 3 cases.",
-  "es": "Una puerta necesita el muro en 3 casillas.",
-  "it": "Una porta richiede il muro su 3 celle.",
-  "ru": "Для двери нужна стена на 3 клетках.",
-  "uk": "Для дверей потрібна стіна на 3 клітинках.",
-  "ko": "문에는 벽이 3칸 필요합니다.",
-  "ja": "とびらには かべが 3マス ひつようだよ。"
- },
- "A door needs the wall on 4 cells.": {
-  "de": "Eine Tür braucht die Wand auf 4 Feldern.",
-  "fr": "Une porte demande le mur sur 4 cases.",
-  "es": "Una puerta necesita el muro en 4 casillas.",
-  "it": "Una porta richiede il muro su 4 celle.",
-  "ru": "Для двери нужна стена на 4 клетках.",
-  "uk": "Для дверей потрібна стіна на 4 клітинках.",
-  "ko": "문에는 벽이 4칸 필요합니다.",
-  "ja": "とびらには かべが 4マス ひつようだよ。"
- },
  "Too close to the other door.": {
   "de": "Zu nah an der anderen Tür.",
   "fr": "Trop près de l'autre porte.",
@@ -4325,16 +4275,6 @@
   "ko": "다른 문과 너무 가깝습니다.",
   "ja": "ほかの とびらに ちかすぎるよ。"
  },
- "Door set.": {
-  "de": "Tür gesetzt.",
-  "fr": "Porte placée.",
-  "es": "Puerta colocada.",
-  "it": "Porta posizionata.",
-  "ru": "Дверь поставлена.",
-  "uk": "Двері поставлено.",
-  "ko": "문을 놓았습니다.",
-  "ja": "とびらを おいたよ。"
- },
  "Back walls go on the back edges of the room (top left / top right).": {
   "de": "Hintere Wände kommen an die hinteren Ränder des Raums (oben links / oben rechts).",
   "fr": "Les murs du fond vont aux bords du fond de la salle (en haut à gauche / en haut à droite).",
@@ -4344,26 +4284,6 @@
   "uk": "Задні стіни ставляться на задніх краях кімнати (вгорі ліворуч / вгорі праворуч).",
   "ko": "뒤쪽 벽은 방의 뒤쪽 가장자리(왼쪽 위 / 오른쪽 위)에 놓습니다.",
   "ja": "うしろの かべは へやの うしろの はし (ひだりうえ / みぎうえ) に おくよ。"
- },
- "Click a back wall: a door there; click the door again: away.": {
-  "de": "Klick auf eine hintere Wand: dort eine Tür; die Tür nochmal anklicken: weg.",
-  "fr": "Clique sur un mur du fond : une porte ici ; reclique sur la porte : elle disparaît.",
-  "es": "Haz clic en un muro del fondo: una puerta ahí; haz clic otra vez en la puerta: se quita.",
-  "it": "Clicca un muro di fondo: lì una porta; clicca di nuovo la porta: sparisce.",
-  "ru": "Щёлкни по задней стене: там дверь; щёлкни по двери ещё раз: она исчезнет.",
-  "uk": "Клацни по задній стіні: там двері; клацни по дверях ще раз: зникнуть.",
-  "ko": "뒤쪽 벽을 클릭하면 문이 생기고, 문을 다시 클릭하면 사라집니다.",
-  "ja": "うしろの かべを クリック: そこに とびら。とびらを もういちど クリック: きえるよ。"
- },
- "For a way out put an exit on the same cells.": {
-  "de": "Für einen Weg nach draußen setze einen Ausgang auf dieselben Felder.",
-  "fr": "Pour une issue, place une sortie sur les mêmes cases.",
-  "es": "Para una salida, pon una salida en las mismas casillas.",
-  "it": "Per una via d'uscita metti un'uscita sulle stesse celle.",
-  "ru": "Для выхода поставь выход на те же клетки.",
-  "uk": "Для виходу постав вихід на ті самі клітинки.",
-  "ko": "나갈 길이 필요하면 같은 칸에 출구를 놓으세요.",
-  "ja": "でぐちに するには おなじ マスに でぐちを おいてね。"
  },
  "Pen / Rectangle: wall, Eraser: away.": {
   "de": "Stift / Rechteck: Wand, Radierer: weg.",
@@ -4714,5 +4634,55 @@
   "uk": "Магма",
   "ko": "마그마",
   "ja": "マグマ"
+ },
+ "Cave door": {
+  "de": "Höhlentür",
+  "fr": "Porte de grotte",
+  "es": "Puerta de cueva",
+  "it": "Porta della grotta",
+  "ru": "Дверь пещеры",
+  "uk": "Двері печери",
+  "ko": "동굴 문",
+  "ja": "どうくつの とびら"
+ },
+ "A cave door goes into a back wall (the top left or top right edge).": {
+  "de": "Eine Höhlentür kommt in eine hintere Wand (oberer linker oder oberer rechter Rand).",
+  "fr": "Une porte de grotte se place dans un mur du fond (bord en haut à gauche ou en haut à droite).",
+  "es": "Una puerta de cueva va en un muro del fondo (borde superior izquierdo o derecho).",
+  "it": "Una porta della grotta va in un muro di fondo (bordo in alto a sinistra o a destra).",
+  "ru": "Дверь пещеры ставится в заднюю стену (верхний левый или верхний правый край).",
+  "uk": "Двері печери ставляться в задню стіну (верхній лівий або верхній правий край).",
+  "ko": "동굴 문은 뒤쪽 벽(왼쪽 위 또는 오른쪽 위 가장자리)에 놓습니다.",
+  "ja": "どうくつの とびらは おくの かべ（ひだりうえ か みぎうえの はし）に おくよ。"
+ },
+ "Put a back wall there first (Walls & heights).": {
+  "de": "Dort zuerst eine hintere Wand setzen (Wände & Höhen).",
+  "fr": "Placez d'abord un mur du fond ici (Murs et hauteurs).",
+  "es": "Primero pon un muro del fondo ahí (Muros y alturas).",
+  "it": "Prima metti lì un muro di fondo (Muri e altezze).",
+  "ru": "Сначала поставьте там заднюю стену (Стены и высоты).",
+  "uk": "Спершу поставте там задню стіну (Стіни й висоти).",
+  "ko": "먼저 그곳에 뒤쪽 벽을 놓으세요 (벽 & 높이).",
+  "ja": "さきに そこへ おくの かべを おいてね（かべと たかさ）。"
+ },
+ "Cave door set.": {
+  "de": "Höhlentür gesetzt.",
+  "fr": "Porte de grotte placée.",
+  "es": "Puerta de cueva colocada.",
+  "it": "Porta della grotta messa.",
+  "ru": "Дверь пещеры поставлена.",
+  "uk": "Двері печери поставлено.",
+  "ko": "동굴 문을 놓았습니다.",
+  "ja": "どうくつの とびらを おいたよ。"
+ },
+ "Cave door: click a back wall (choose the target first).": {
+  "de": "Höhlentür: auf eine hintere Wand klicken (vorher das Ziel wählen).",
+  "fr": "Porte de grotte : cliquez sur un mur du fond (choisissez d'abord la destination).",
+  "es": "Puerta de cueva: haz clic en un muro del fondo (elige antes el destino).",
+  "it": "Porta della grotta: clicca su un muro di fondo (prima scegli la meta).",
+  "ru": "Дверь пещеры: щёлкните по задней стене (сначала выберите цель).",
+  "uk": "Двері печери: клацніть по задній стіні (спершу виберіть ціль).",
+  "ko": "동굴 문: 뒤쪽 벽을 클릭하세요 (먼저 목적지 선택).",
+  "ja": "どうくつの とびら：おくの かべを クリック（さきに いきさきを えらんでね）。"
  }
 }
