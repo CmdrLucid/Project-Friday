@@ -459,7 +459,7 @@ if VER not in s:
     s = s.replace(pe, pe + "    lk_or_curk = 32767;   /* LK_OWNROOM: effect pieces drawn outside a figure have no depth (always in front) */\n", 1)
     b = "      lk_o_shok[i] = (!black"
     assert s.count(b) == 1, "vdp_render.c: own renderer pixel loop changed"
-    hook = ("      if (!black && !margin && src != 4 && lk_or_room_on(rm)) {   /* LK_OWNROOM: the own room's picture; a figure pixel is hidden where the scenery's 3D point at this pixel is higher than the figure's (same ray: in front) */\n"
+    hook = ("      if (!black && src != 4 && lk_or_room_on(rm)) {   /* LK_OWNROOM: the own room's picture (2026-12-12: also in the widescreen margins: they were black, user '16:10 greift nicht'); a figure pixel is hidden where the scenery's 3D point at this pixel is higher than the figure's (same ray: in front) */\n"
             "        int U = ubase + x - lk_sm_sxn, V = vbase - lk_sm_syn, oc = lk_or_px(rm, U, V), hide = 0;\n"
             "        if (src == 1 && oc >= 0 && sl >= 0 && sl < 224 && si >= 0 && si < 448 && lk_or_spk[sl][si] != 32767) { int zs = lk_or_z(rm, U, V); if (zs != -32768 && zs > lk_or_spk[sl][si] - (V - 192) + 4) hide = 1; }\n"
             "        if (src != 1 || hide) { if (oc >= 0 && lk_o_lvl0) { int md = lk_o_darken(((oc >> 6) & 7) << 9 | ((oc >> 3) & 7) << 5 | (oc & 7) << 1, lk_o_lvl0); oc = ((md >> 9) & 7) << 6 | ((md >> 5) & 7) << 3 | ((md >> 1) & 7); }   /* fades: the room line's fade level (DarkenColour, as the original tiles) */\n"
