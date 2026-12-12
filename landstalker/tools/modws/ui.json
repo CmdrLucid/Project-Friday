@@ -5284,5 +5284,45 @@
   "uk": "Герцог на стільці",
   "ko": "의자에 앉은 공작",
   "ja": "いすに すわる こうしゃく"
+ },
+ "Movement": {
+  "de": "Bewegung",
+  "fr": "Mouvement",
+  "es": "Movimiento",
+  "it": "Movimento",
+  "ru": "Движение",
+  "uk": "Рух",
+  "ko": "움직임",
+  "ja": "うごき"
+ },
+ "Stands still": {
+  "de": "Steht still",
+  "fr": "Reste immobile",
+  "es": "Se queda quieto",
+  "it": "Sta fermo",
+  "ru": "Стоит на месте",
+  "uk": "Стоїть на місці",
+  "ko": "가만히 서 있음",
+  "ja": "とまっている"
+ },
+ "Walks around": {
+  "de": "Läuft herum",
+  "fr": "Se promène",
+  "es": "Camina por ahí",
+  "it": "Va in giro",
+  "ru": "Ходит вокруг",
+  "uk": "Ходить навколо",
+  "ko": "돌아다님",
+  "ja": "うろうろする"
+ },
+ "Walk range": {
+  "de": "Laufbereich",
+  "fr": "Zone",
+  "es": "Radio",
+  "it": "Raggio",
+  "ru": "Радиус",
+  "uk": "Радіус",
+  "ko": "이동 범위",
+  "ja": "うごく はんい"
  }
 }

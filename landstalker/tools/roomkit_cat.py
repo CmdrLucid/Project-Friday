@@ -144,13 +144,9 @@ def figures(rom):   # roomkit/figures.json -> section FIGS: u16 n; per figure u8
                     for j in range(6): p[2 + j] = W(0x1A47E0 + 12 * (v & 0x7F) + 2 * j)
             a += 2
         return p
-    out = b''; n = 0
-    for f in d['figures']:
-        t = f['type']; g = gfx_of(t)
-        if g is None: continue
-        pal = pal_of(t); rec = struct.pack('<B', t) + f['key'].encode()[:23].ljust(24, b'\0') + f['label'].encode()[:31].ljust(32, b'\0')
-        for r in range(4):
-            fr = romsprite.frame(rom, g, 4 if r in (1, 2) else 0, 0); flip = r & 1; px = {}; ti = 0
+    out = b''; n = 0; walk = b''
+    def pose(g, r, k, pal):   # one picture: facing r, animation frame k (0 = standing; 1..3 = the walk cycle of the same animation, 4 frames per animation)
+            fr = romsprite.frame(rom, g, 4 if r in (1, 2) else 0, 4 * k); flip = r & 1; px = {}; ti = 0
             for (x, y, w, h) in fr['pieces']:
                 for cx in range(w):
                     for cy in range(h):
@@ -163,9 +159,16 @@ def figures(rom):   # roomkit/figures.json -> section FIGS: u16 n; per figure u8
                         ti += 1
             if not px: px = {(0, 0): 0xFFFF}
             x0 = min(k[0] for k in px); x1 = max(k[0] for k in px); y0 = min(k[1] for k in px); y1 = max(k[1] for k in px); w = x1 - x0 + 1; h = y1 - y0 + 1
-            rec += struct.pack('<hhHH', x0, y0, w, h) + struct.pack('<%dH' % (w * h), *[px.get((x0 + i, y0 + j), 0xFFFF) for j in range(h) for i in range(w)])
+            return struct.pack('<hhHH', x0, y0, w, h) + struct.pack('<%dH' % (w * h), *[px.get((x0 + i, y0 + j), 0xFFFF) for j in range(h) for i in range(w)])
+    for f in d['figures']:
+        t = f['type']; g = gfx_of(t)
+        if g is None: continue
+        pal = pal_of(t); rec = struct.pack('<B', t) + f['key'].encode()[:23].ljust(24, b'\0') + f['label'].encode()[:31].ljust(32, b'\0')
+        for r in range(4): rec += pose(g, r, 0, pal)
+        for r in range(4):
+            for k in (1, 2, 3): walk += pose(g, r, k, pal)
         out += rec; n += 1
-    return struct.pack('<H', n) + out
+    return struct.pack('<H', n) + out, struct.pack('<H', n) + walk   # FIGS, FIGW (2026-12-12, own figures stage 2: per figure 4 facings x walk frames 1..3, same picture format)
 
 def exit_looks(rom, B, setname):
     looks = json.load(open(os.path.join(T.KIT, 'sets', setname + '.json'))).get('exit_looks', {})
@@ -279,6 +282,6 @@ if __name__ == '__main__':
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
     t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('FIGS', fg) + sec('END ', b'')
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))
