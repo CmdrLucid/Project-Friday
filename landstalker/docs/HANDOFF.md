@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 61-66
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1192-1203
-- 1. Where we are: lines 1204-1414
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1415-1878
-- 3. How the user works (important): lines 1879-1894
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1895-1919
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1920-1928
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1929-1934
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1935-1983
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1984-1993
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1994-1995
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1996-1998
-- NEXT STEPS, newest first: -423 1416, -422 1417, -420 1418, -419 1419, -418 1420, -417 1421, -416 1422, -415 1423, -414 1424, -413 1425
+- 1. Where we are: lines 1204-1415
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1416-1879
+- 3. How the user works (important): lines 1880-1895
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1896-1920
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1921-1929
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1930-1935
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1936-1984
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1985-1994
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1995-1996
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1997-1999
+- NEXT STEPS, newest first: -423 1417, -422 1418, -420 1419, -419 1420, -418 1421, -417 1422, -416 1423, -415 1424, -414 1425, -413 1426
 - Newest entries:
   - 0a675 line 198: 2026-12-13 later (Deck, Opus 5.5 lead, no agents; headless climbing runs + scripted isolated editor run, NO...
   - 0a674 line 200: 2026-12-13 (Deck, Opus 5.5 lead, no agents; composer pictures only, NOT seen in the game by the user): CHAN...
@@ -1202,6 +1202,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-13 later SESSION END (Opus 5.5 lead, no agents; `dev` = this docs commit, main unchanged):** NOTHING of this session was played by the user (headless climbs, composer pictures, scripted isolated editor runs). Built: room editor objects 'Well' + 'Stone block' (user marked the bucket edge once, fixed), LADDERS in own rooms + editor card 'Ladder' (0a675; Nigel's ladder rules from the user). Answered: why the recomp is ~500 MB (light triangle tables, NEXT -422). NEXT -423: the user tries them.
 - **2026-12-12 evening SESSION END (Opus 5.5 lead; `dev` = this docs commit, main unchanged):** after the night session: LIGHT FLICKER WITH MANY FIGURES fixed + JUMPING ON FIGURES (0a670), 16:10 MARGINS IN OWN ROOMS, RIDING ON WALKING FIGURES, NO GLOW THROUGH FIGURES (0a671), NO SWORD CLANK AT FIGURES + ROOM SIZE IN THE ROOM LIST (0a672), ROOM EDITOR SHOWCASE VIDEO + THUMBNAIL (0a673, USER: 'video passt'). Game changes verified headless / hidden window only (rec_20261206_1803 exact after each); the user reported the flicker / jump / margins / glow / sword issues by playing and has NOT yet re-checked the fixes. Next: the user plays own rooms with figures (NEXT -416 / -417), later channel ground (-418), >16 figures in the light (-412).
 - **2026-12-12 night SESSION END (Opus 5.5 lead, 3 Sonnet agents (docs, UI sweep); `dev` = this docs commit, main unchanged):** NOTHING of this session was played by the user (headless / hidden-window pictures, scripted isolated editor runs). Built: OWN FIGURES IN THE GAME (0a667: drawn with own colours, occlusion, fades, talk with the editor's pages; (2) light + shadows), WALKING FIGURES (0a668: FIGW walk frames, move / area, editor rows Movement / Walk range), ROOM EDITOR BUG TEST (0a669: 9 fixes, small points written down). Original game unchanged: rec_20261206_1803 replays exact. Next: the user tries figures + editor fixes (NEXT -414 / -413 / -411); later more than 16 figures in the light (-412). Scratch kept for the user's test: ~/Project-Friday-Test/lktest/ownfig (test rooms room_1300..1303, edrun / edrun2 isolated editor copies; delete when the figure topic is done).
 - **2026-12-10 SESSION END (Opus 5.5 lead, 1 Sonnet research agent; `dev` = this docs commit, main unchanged):** NOTHING of this session was played by the user yet (all headless / hidden-window). Built: room editor 'Warp tree' label; RetroArch slang shaders via librashader (LK_RASHADER v2: Options > Shader bar with our filters, folder / preset pick lists, live preset parameters, picture kept under the bar; Linux library only in the Deck build via tools/get_librashader.sh, release packages NOT yet); own achievements (LK_ACH v1: 16, message B + sound D, Options > Comfort rows + list, challenge rule visible). Local-only work for the user: sprint frame template + reading of the user's drawing (SPRINT_IDEAS, user to rework in a pixel program), achievement mock-ups / sounds (~/Project-Friday-Test/Mockups). Open: user tests -392 (shader bar) and -393 (achievements), release packaging of librashader, translations of the new words beyond de.

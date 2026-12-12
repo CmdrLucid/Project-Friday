@@ -2639,3 +2639,11 @@ Wall sets per ground (2026-12-12 later, HANDOFF 0a664, LK_OWNROOM v16): the room
 - Sword (v6): Nigel off-centre at 21.02,24.08 facing the dog at 8,11: talk probe misses, sub_6BC0 test 'free' every swing frame (before: the raised cell = wall).
 - Depth probes (temporary LANDSTALKER_OWNFIG_PX prints): 'old man over Nigel' / 'woman over Nigel' were adjacency (no sprite pixel there); where both have pixels the nearer wins.
 - Showcase: isolated editor copy ~/.landstalker_trailer/editor/run, LANDSTALKER_REVIDEO through a fifo into ffmpeg (1920x1080, 71 s of steps in ~73 s); pitfalls in tools/trailer/README.md 'Room editor showcase'.
+
+## 2026-12-13 later: room editor well / stone block, ladders in own rooms (HANDOFF 0a675)
+- Builds: three ./build.sh runs (zig), all exit 0; build/roomkit.cat 5.6 MB with section LADR.
+- Element masks: scratch ~/Project-Friday-Test/lktest/objekte/mask.py box() = iso box corners from the height map (BG lattice P(X, Y, z) = (16 (bx - by) + 1184, 8 (bx + by)), bx = X + 12 - z); first guess with +8 / +8 was one cell off. Bucket of the Verla well: index grid printed (wall and bucket share 1 / 2 / 3 / 4), flat cut at row 58.5 of the element.
+- Ladder climb, original room 462: LANDSTALKER_WARP=462:31.08,25.08 + GOTO 462:33.08,24.08;462:33.08,22.08 -> climbs (GOTO's corrections made him drop repeatedly; not the game).
+- Own room lad.json (3 ladders) with LANDSTALKER_ORTEST=900:<full path>: GOTO to 20.0A (sub 10) -> no climb; to 20.08 -> climbs NE and walks on the terrace. NW: GOTO to the foot, then pad 0005 (UP+LEFT = -x) from frame 1150 -> climbs and walks on; pad 0004 / 0001 move diagonally (patch_goto.py pad table).
+- Scripted editor run (lktest/objekte/edrun/run.sh): card 'Ladder' in tab Stairs, U x4 + A at cell 10,6 -> saved [10, 6, "NE", "ladder_rock"], drawn. The first run without the P line patch re-saved the user's Mods/rooms/room_1024.json ("ladders": [] removed again).
+- Size: size -A build/landstalker: .rodata 332 MB, .text 4.9 MB, .bss 167 MB (not on disk); nm: lk_lt_mtri* 328.7 MB, lk_lt_mesh 2.5 MB.

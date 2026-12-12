@@ -335,3 +335,4 @@
 - L2625: Own figures in the game (2026-12-12 night, HANDOFF 0a667)
 - L2630: Own figures: shadows, walking, room editor bug test (2026-12-12 night, HANDOFF 0a667 (2) / 0a668 / 0a669)
 - L2636: Own figures v4..v6 + editor showcase (2026-12-12 afternoon / evening, HANDOFF 0a670..0a673)
+- L2643: 2026-12-13 later: room editor well / stone block, ladders in own rooms (HANDOFF 0a675)
