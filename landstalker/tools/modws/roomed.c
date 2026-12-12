@@ -164,13 +164,16 @@ int re_save_q(char *path, size_t pn) { return re_save(path, pn); }
 
 /* ---------- edits ---------- */
 static void re_snap(void) {   /* after an edit: a new undo step */
+    { const int n0 = re_m.nf; int j = 0;   /* bug test 2026-12-12: figures outside the room (size made smaller) or on a hole go (the game left them out unseen); undo brings them back */
+      for (int i = 0; i < re_m.nf; i++) { const re_fig *F = &re_m.f[i]; if (F->x >= 0 && F->y >= 0 && F->x < re_m.W && F->y < re_m.H && re_m.h[F->x][F->y]) { if (j != i) re_m.f[j] = *F; j++; } }
+      re_m.nf = j; if (j < n0) { re_fpi = -1; re_fpop = 0; re_say("Figure taken out (no floor there any more).", WS_GOLD); } }
     if (!re_undo) re_undo = (re_model *)calloc(40, sizeof *re_undo);
     if (!re_undo) return;
     if (re_iundo + 1 >= 40) { memmove(re_undo, re_undo + 1, 39 * sizeof *re_undo); re_iundo--; }
     if (re_nundo) re_iundo++; re_undo[re_iundo] = re_m; re_nundo = re_iundo + 1; re_dirty = 1;
     { char p[900]; extern int re_save_q(char *, size_t); re_save_q(p, sizeof p); }   /* every change is saved at once (<mods>/rooms/room_N.json) */
 }
-static void re_undo_go(int d) { int i = re_iundo + d; if (!re_undo || i < 0 || i >= re_nundo) return; re_iundo = i; re_m = re_undo[i]; re_dirty = 1; { char p[900]; extern int re_save_q(char *, size_t); re_save_q(p, sizeof p); } }
+static void re_undo_go(int d) { int i = re_iundo + d; if (!re_undo || i < 0 || i >= re_nundo) return; re_iundo = i; re_m = re_undo[i]; re_fpop = 0; re_fpi = -1; re_xpop = 0;   /* (an open figure / exit window would show another one after undo) */ re_dirty = 1; { char p[900]; extern int re_save_q(char *, size_t); re_save_q(p, sizeof p); } }
 static int re_figat(int x, int y) { for (int i = re_m.nf - 1; i >= 0; i--) if (re_m.f[i].x == x && re_m.f[i].y == y) return i; return -1; }
 static int re_elat(int x, int y) { for (int i = re_m.np - 1; i >= 0; i--) if (re_m.p[i].x == x && re_m.p[i].y == y) return i; return -1; }
 static const char *re_items(int cat, int k) {   /* palette item k of a category (NULL = past the end) */
@@ -225,7 +228,7 @@ static void re_resize(int dw, int dh) {   /* room size (user 2026-12-12: 'Feld r
     for (int a = 0; a < RE_N; a++) { if (a >= W) { m->wl[0][a] = 0; } if (a >= H) { m->wl[1][a] = 0; } }
     for (int sd = 0; sd < 2; sd++) for (int a = 0; a < RE_N; a++) if (m->wdr[sd][a] && a + re_dwidth(sd) > (sd ? H : W)) m->wdr[sd][a] = 0;   /* a door that no longer fits its wall */
     m->W = W; m->H = H; if (re_cx >= W) re_cx = W - 1; if (re_cy >= H) re_cy = H - 1;
-    re_snap(); snprintf(re_msg, sizeof re_msg, "%s %d x %d", lk_ws_tr("Room size"), W, H); re_msgc = WS_GREEN;
+    { const int nf0 = m->nf; re_snap(); if (m->nf == nf0) { snprintf(re_msg, sizeof re_msg, "%s %d x %d", lk_ws_tr("Room size"), W, H); re_msgc = WS_GREEN; } }   /* (a figure that went keeps its message) */
 }
 static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a click; erase = X / right click) */
     re_model *m = &re_m; const int cat = re_cat_sel, tool = erase ? 3 : re_tool; const char *it = re_items(cat, re_item);
@@ -237,6 +240,11 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         if (tool == 4) { if (k >= 0) for (int i = 0; re_items(4, i); i++) if (!strcmp(re_items(4, i), m->f[k].fig)) re_item = i; re_tool = 0; return; }
         if (k >= 0) { re_fpi = k; re_fpop = 1; re_fprow = 0; re_msg[0] = 0; return; }
         if (!it) return; if (!m->h[x][y]) { re_say("A figure needs floor.", WS_RED); return; }
+        { int bad = 0;   /* bug test 2026-12-12: only free plain floor (the composer leaves a figure out on an exit door, stairs, an object, water or a wall cell) */
+          for (int i = 0; i < m->ne && !bad; i++) { const re_exit *q = &m->e[i]; for (int j = 0; j < q->width; j++) if (q->x + ((q->dir == 0 || q->dir == 2) ? j : 0) == x && q->y + ((q->dir == 1 || q->dir == 3) ? j : 0) == y) bad = 1; }
+          if (!bad && re_R && x + 12 < 74 && y + 12 < 74) { const uint16_t w = re_R->hm[(y + 12) * 74 + x + 12]; int was = 0; for (int i = 0; i < re_R->nfig; i++) if (re_R->fig[i].x == x && re_R->fig[i].y == y) was = 1;   /* (the composed picture may still hold an erased figure here) */
+            if ((w & 0x20FF) || ((w & 0x4000) && !was)) bad = 1; }
+          if (bad) { re_say("A figure needs free floor (no exit, stairs, object or water).", WS_RED); return; } }
         if (m->nf >= RE_MAXF) { re_say("The editor holds 128 figures per room.", WS_RED); return; }
         re_fig *F = &m->f[m->nf]; memset(F, 0, sizeof *F); snprintf(F->fig, sizeof F->fig, "%s", it); F->x = x; F->y = y; F->face = 2; F->area = 2; snprintf(F->name, sizeof F->name, "%s", re_elname(it));
         m->nf++; re_snap(); re_say("Figure set. Click it for its name and text.", WS_GREEN); return; }
@@ -1115,7 +1123,7 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
     if (ev->type == SDL_MOUSEMOTION) { SDL_GetWindowSize(SDL_GetWindowFromID(ev->motion.windowID), &ww, &wh); if (ww <= 0 || wh <= 0 || !lk_ws_bw) return 0;
         mx = ev->motion.x * lk_ws_bw / ww / lk_ws_sc; my = ev->motion.y * lk_ws_bh / wh / lk_ws_sc;
         if (drag) { re_vx = dvx - (mx - dmx) * (1 << re_z); re_vy = dvy - (my - dmy) * (1 << re_z); return 1; }
-        if (re_cellat(mx, my, &x, &y) && (x != re_cx || y != re_cy)) { re_cx = x; re_cy = y; if (ev->motion.state & SDL_BUTTON_LMASK && re_tool == 0) re_apply(x, y, 0); return 1; }
+        if (re_cellat(mx, my, &x, &y) && (x != re_cx || y != re_cy)) { re_cx = x; re_cy = y; if (ev->motion.state & SDL_BUTTON_LMASK && re_tool == 0 && re_cat_sel != 4) re_apply(x, y, 0);   /* (dragging does not set a figure on every cell: bug test 2026-12-12) */ return 1; }
         return 0; }
     if (ev->type == SDL_MOUSEBUTTONUP) { drag = 0; return 0; }
     if (ev->type != SDL_MOUSEBUTTONDOWN) return 0;
@@ -1143,7 +1151,8 @@ static void lk_re_typedone(int keep) {   /* typing finished: Enter / confirm kee
     if (keep && re_tbuf[0] && strcmp(re_tbuf, re_m.name)) { snprintf(re_m.name, sizeof re_m.name, "%s", re_tbuf); re_snap(); re_nfiles = -1; re_say("Renamed.", WS_GREEN); }
 }
 static int lk_re_event(const SDL_Event *ev) {   /* keyboard while renaming: 1 = draw again */
-    if (ev->type == SDL_TEXTINPUT) { size_t L = strlen(re_tbuf), n = strlen(ev->text.text); if (L + n < sizeof re_tbuf && !strpbrk(ev->text.text, "\"\\")) memcpy(re_tbuf + L, ev->text.text, n + 1); return 1; }
+    if (ev->type == SDL_TEXTINPUT) { size_t L = strlen(re_tbuf), n = strlen(ev->text.text); const size_t cap = re_typing == 3 ? sizeof re_tbuf : sizeof re_m.name;   /* bug test 2026-12-12: names hold 47 bytes (a longer one was cut inside a letter = broken UTF-8 in the room file) */
+        if (L + n < cap && !strpbrk(ev->text.text, "\"\\")) memcpy(re_tbuf + L, ev->text.text, n + 1); return 1; }
     if (ev->type != SDL_KEYDOWN) return 0;
     const SDL_Keycode k = ev->key.keysym.sym;
     if (k == SDLK_BACKSPACE) { int L = (int)strlen(re_tbuf); if (L) re_tbuf[lk_ws_prevcp(re_tbuf, L)] = 0; return 1; }

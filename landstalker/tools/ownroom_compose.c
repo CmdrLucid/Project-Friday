@@ -430,16 +430,6 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
     { static uint16_t w[LKR_N][LKR_N]; static uint8_t inr[LKR_N][LKR_N]; const char *FTn = ""; (void)FTn;
       for (x = 0; x < LKR_N; x++) for (y = 0; y < LKR_N; y++) { int h = hm.H[x][y]; inr[x][y] = h != LKR_NONE; w[x][y] = inr[x][y] ? (uint16_t)((h & 15) << 8) : 0x4000;
         if (inr[x][y] && gmap[x][y] >= 0 && c->gr[gmap[x][y]].blocked) w[x][y] |= 0x4000; }   /* water grounds: Nigel cannot walk there (blocked like a railing cell) */
-      { lkj *fa = lkj_get(spec, "figures"), *fe; int nf = fa && fa->t == 3 ? fa->len : 0, k;   /* own figures: their cells are blocked (stage 1: standing figures; Nigel walks around them) */
-        R->fig = (lkr_figure *)calloc((size_t)nf + 1, sizeof *R->fig);
-        for (fe = fa && fa->t == 3 ? fa->v : NULL; fe; fe = fe->next) { lkj *fk = lkj_get(fe, "fig"), *at = lkj_get(fe, "at"), *fc = lkj_get(fe, "face"), *nm = lkj_get(fe, "name"), *tk = lkj_get(fe, "talk"); lkr_figure *F = &R->fig[R->nfig];
-          int fi = lkr_figure_of(c, fk && fk->s ? fk->s : NULL), fx = lkj_i(at, 0, -1), fy = lkj_i(at, 1, -1);
-          if (fi < 0 || fx < 0 || fy < 0 || fx + 12 >= LKR_N || fy + 12 >= LKR_N || !inr[fx + 12][fy + 12]) { fprintf(stderr, "compose: figure %s at %d,%d left out\n", fk && fk->s ? fk->s : "?", fx, fy); continue; }
-          F->fig = fi; F->x = fx; F->y = fy; F->h = lkr_get(&hm, fx, fy); F->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2;
-          { lkj *mv = lkj_get(fe, "move"), *ar = lkj_get(fe, "area"); F->move = mv && mv->s && !strcmp(mv->s, "walk"); F->area = ar && ar->t == 1 ? (int)ar->n : 2; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; }   /* stage 2: "move": "walk" = walks around within "area" cells of its place */
-          snprintf(F->name, sizeof F->name, "%s", nm && nm->s ? nm->s : "");
-          { lkj *t0 = tk && tk->t == 3 ? tk->v : NULL, *pg = t0 ? lkj_get(t0, "pages") : NULL, *pe; for (pe = pg && pg->t == 3 ? pg->v : NULL; pe && F->npage < LKR_PAGES; pe = pe->next) if (pe->s) F->page[F->npage++] = strdup(pe->s); }
-          w[fx + 12][fy + 12] |= 0x4000; R->nfig++; } (void)k; }
       R->pl = (int16_t (*)[5])calloc((size_t)ni * 8 + 1, sizeof *R->pl); R->rows = (int16_t (*)[9])calloc((size_t)ni * 2 + 2, sizeof *R->rows); R->mesh = calloc((size_t)ni + 1, sizeof *R->mesh);
       for (i = 0; i < ni; i++) { const lkc_elem *m = it[i].el; int ax = it[i].ax, ay = it[i].ay, base = lkr_get(&hm, ax, ay), gx = ax + 12, gy = ay + 12;
         for (k = 0; k < m->nfp; k++) { int cx = ax + m->fpo[k][0] + 12, cy = ay + m->fpo[k][1] + 12, h; if (cx < 0 || cy < 0 || cx >= LKR_N || cy >= LKR_N || !inr[cx][cy]) continue;
@@ -460,13 +450,24 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
       if (0) for (e = (a = lkj_get(spec, "stairs")) ? a->v : NULL; e; e = e->next) { lkj *nm = lkj_at(e, 3); const lkc_stair *s = lkr_stair(c, nm->s); int tx = lkj_i(e, 0, 0), ty = lkj_i(e, 1, 0);
         for (k = 0; k < 6; k++) { int dx = (k & 1) ? 2 : -1, dy = k / 2, cx = tx + dx + 12, cy = ty + dy + 12, h; if (!s->side[k] || cx < 0 || cy < 0 || cx >= LKR_N || cy >= LKR_N || !inr[cx][cy]) continue;
           h = lkr_get(&hm, tx, ty + dy) + 2; w[cx][cy] = (uint16_t)(0x4000 | ((h > 15 ? 15 : h) << 8)); } }
+      static uint8_t exd[LKR_N][LKR_N]; memset(exd, 0, sizeof exd);   /* the exits' door cells (figures are left out there: Nigel walks through them) */
       /* exits: door / corridor / warp cells */
       for (i = 0; i < ncol; i++) { lkr_col *q = &cols[i]; int cx = q->door[0] + 12, cy = q->door[1] + 12, h8; static const int FT[5] = { 1, 2, 3, 4, 6 };
-        if (cx < 0 || cy < 0 || cx >= LKR_N || cy >= LKR_N || !inr[cx][cy] || (w[cx][cy] & 0x4000)) { free(it); lkr_room_free(R); FAIL("exit %d,%d is not a free floor cell", q->door[0], q->door[1]); }
+        if (cx < 0 || cy < 0 || cx >= LKR_N || cy >= LKR_N || !inr[cx][cy] || (w[cx][cy] & 0x4000)) { free(it); lkr_room_free(R); FAIL("exit %d,%d is not a free floor cell", q->door[0], q->door[1]); } exd[cx][cy] = 1;
         const int up = q->has && (q->dir == 0 || q->dir == 3);   /* top edges (NE / NW): the door type goes on the cell OUTSIDE the edge, as the original (451: the edge row $2001 / $2101) - the transition fires there, not one cell early (user rec_20261211_2309) */
         h8 = w[cx][cy] & 0x0F00; w[cx][cy] = (uint16_t)(h8 | (up ? 0 : FT[q->dir]));
         if (q->has) { int a1 = q->corr[0] + 12, b1 = q->corr[1] + 12, a2 = q->warp[0] + 12, b2 = q->warp[1] + 12; if (a1 >= 0 && b1 >= 0 && a1 < LKR_N && b1 < LKR_N) w[a1][b1] = (uint16_t)(0x2000 | h8 | (up ? FT[q->dir] : 0)); if (a2 >= 0 && b2 >= 0 && a2 < LKR_N && b2 < LKR_N) w[a2][b2] = (uint16_t)(0x2006 | h8); }   /* corridor / warp cell: flag $2 + the door's height (warp: type 6 = ApplyWarpAtPlayerTile) (2026-12-12: was 0x2100 | h8 = the height OR 1 -> one step too high on even floors, user had to jump) */
         if (R->nex < 32) { uint8_t *xe = R->ex[R->nex++]; xe[0] = (uint8_t)((up ? q->corr[0] : q->warp[0]) + 12); xe[1] = (uint8_t)((up ? q->corr[1] : q->warp[1]) + 12);   /* NE / NW: the walk-out fires while Nigel is ON the typed cell (outside the edge), and ApplyWarpAtPlayerTile $00A0C2 compares his tile with the list: that cell */ xe[2] = (uint8_t)(q->to >> 8); xe[3] = (uint8_t)q->to; xe[4] = (uint8_t)q->to_at[0]; xe[5] = (uint8_t)q->to_at[1]; } }
+      { lkj *fa = lkj_get(spec, "figures"), *fe; int nf = fa && fa->t == 3 ? fa->len : 0, k;   /* own figures: their cells are blocked (stage 1: standing figures; Nigel walks around them); 2026-12-12 bug test: after exits / stairs / objects, a figure on a cell that is not free plain floor (exit door / corridor, stair, object, water, wall) is left out (on the cell behind a top exit it made the exit check FAIL the whole room) */
+        R->fig = (lkr_figure *)calloc((size_t)nf + 1, sizeof *R->fig);
+        for (fe = fa && fa->t == 3 ? fa->v : NULL; fe; fe = fe->next) { lkj *fk = lkj_get(fe, "fig"), *at = lkj_get(fe, "at"), *fc = lkj_get(fe, "face"), *nm = lkj_get(fe, "name"), *tk = lkj_get(fe, "talk"); lkr_figure *F = &R->fig[R->nfig];
+          int fi = lkr_figure_of(c, fk && fk->s ? fk->s : NULL), fx = lkj_i(at, 0, -1), fy = lkj_i(at, 1, -1);
+          if (fi < 0 || fx < 0 || fy < 0 || fx + 12 >= LKR_N || fy + 12 >= LKR_N || !inr[fx + 12][fy + 12] || (w[fx + 12][fy + 12] & 0x60FF) || exd[fx + 12][fy + 12]) { fprintf(stderr, "compose: figure %s at %d,%d left out\n", fk && fk->s ? fk->s : "?", fx, fy); continue; }
+          F->fig = fi; F->x = fx; F->y = fy; F->h = lkr_get(&hm, fx, fy); F->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2;
+          { lkj *mv = lkj_get(fe, "move"), *ar = lkj_get(fe, "area"); F->move = mv && mv->s && !strcmp(mv->s, "walk"); F->area = ar && ar->t == 1 ? (int)ar->n : 2; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; }   /* stage 2: "move": "walk" = walks around within "area" cells of its place */
+          snprintf(F->name, sizeof F->name, "%s", nm && nm->s ? nm->s : "");
+          { lkj *t0 = tk && tk->t == 3 ? tk->v : NULL, *pg = t0 ? lkj_get(t0, "pages") : NULL, *pe; for (pe = pg && pg->t == 3 ? pg->v : NULL; pe && F->npage < LKR_PAGES; pe = pe->next) if (pe->s) F->page[F->npage++] = strdup(pe->s); }
+          w[fx + 12][fy + 12] |= 0x4000; R->nfig++; } (void)k; }
       for (y = 0; y < LKR_N; y++) for (x = 0; x < LKR_N; x++) R->hm[y * 74 + x] = w[x][y];
       /* start: the room file's, else the cell nearest the front centre with 2 free cells all around */
       { lkj *st = lkj_get(spec, "start"); if (st && st->t == 3) { R->sx = lkj_i(st, 0, 0); R->sy = lkj_i(st, 1, 0); }

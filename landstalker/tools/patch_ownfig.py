@@ -15,7 +15,7 @@ lkr_compose) reads them and blocks their cells (0x4000).  This patch shows and r
    rows 'Movement' / 'Walk range').  One step per game loop pass (GameLoop step $001788, so nothing moves while a text box / menu runs): wait, try a
    random direction, walk one cell at 1 unit per frame (16 frames per cell) with the catalogue's walk frames (section FIGW = animation frames 1..3 of
    the standing animation, changed every 6 frames).  Only onto a free plain floor cell of the same height (height map word == height << 8: no step,
-   exit, water, wall, cell type), inside its range, no other figure there, Nigel not within 16 units (cell half 8 + his box half 7.5: no overlap; the next cell stays free for figures); the target cell is blocked ($4000 in
+   exit, water, wall, cell type), inside its range, no other figure there, Nigel not within 16 units (cell half 8 + his box half 7.5: no overlap; the next cell stays free for figures), not next to an exit cell (bug test: Nigel must be able to walk in); the target cell is blocked ($4000 in
    g_HeightMap $FFD192) when it starts, the old one freed on arrival; after the game reloads the height map (Start menu / shop: lk_or_put) the
    blocks are set again.  Own random numbers per room (an LCG seeded by the room number): replays stay exact, the game's random state is untouched.
    Talking: the figure in front (its cell or the one it walks to) stops (the game loop does not run during the text) and turns to Nigel.
@@ -174,6 +174,11 @@ static uint32_t lk_of_rand(lk_of_t *o) { o->rnd = o->rnd * 1664525u + 1013904223
 static uint32_t lk_of_hma(int x, int y) { return 0xFFD192u + 2u * (uint32_t)((y + 12) * 74 + (x + 12)); }   /* g_HeightMap word of file cell (x, y): height << 8 | $4000 blocked | cell type */
 static int lk_of_occ(const lk_of_t *o, int x, int y, int skip) { int i; for (i = 0; i < o->n; i++) if (i != skip && ((o->f[i].x == x && o->f[i].y == y) || (o->f[i].tx == x && o->f[i].ty == y))) return 1; return 0; }
 static void lk_of_block(int x, int y, int on) { const uint32_t a = lk_of_hma(x, y); uint16_t w; if (x < -12 || y < -12 || x >= 62 || y >= 62) return; w = bus_read16(a); w = on ? (uint16_t)(w | 0x4000) : (uint16_t)(w & ~0x4000); bus_write16(a, w); }
+static int lk_of_nearexit(int x, int y) {   /* bug test 2026-12-12: a cell next to an exit cell (door / corridor type in the height map): walking figures keep off, so Nigel can always walk in */
+  static const int d[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }; int k;
+  for (k = 0; k < 4; k++) { const int a = x + d[k][0], b = y + d[k][1]; if (a < -12 || b < -12 || a >= 62 || b >= 62) continue; if (bus_read16(lk_of_hma(a, b)) & 0x20FF) return 1; }
+  return 0;
+}
 static void lk_of_step(void) {
   static const int dx[4] = { 0, 1, 0, -1 }, dy[4] = { -1, 0, 1, 0 };
   lk_of_t *o = lk_of_get((int)bus_read16(0xFF1204u)); int i, ch = 0, resync = 0; int pxw, pyw;
@@ -191,7 +196,7 @@ static void lk_of_step(void) {
       if (F->wait > 0) { F->wait--; continue; }
       d = (int)(lk_of_rand(o) & 3); nx = F->x + dx[d]; ny = F->y + dy[d]; cx = (nx + 12) * 16 + 8; cy = (ny + 12) * 16 + 8;
       w = (nx >= -12 && ny >= -12 && nx < 62 && ny < 62) ? bus_read16(lk_of_hma(nx, ny)) : 0x4000;
-      if (abs(nx - F->hx) > F->area || abs(ny - F->hy) > F->area || w != (uint16_t)((F->h & 15) << 8) || lk_of_occ(o, nx, ny, i) || (abs(cx - pxw) < 16 && abs(cy - pyw) < 16)) { F->wait = 12 + (int)(lk_of_rand(o) % 40); continue; }   /* only a free plain floor cell of the same height (no step, exit, water, wall), inside its range, nobody there, Nigel not near */
+      if (abs(nx - F->hx) > F->area || abs(ny - F->hy) > F->area || w != (uint16_t)((F->h & 15) << 8) || lk_of_occ(o, nx, ny, i) || (abs(cx - pxw) < 16 && abs(cy - pyw) < 16) || lk_of_nearexit(nx, ny)) { F->wait = 12 + (int)(lk_of_rand(o) % 40); continue; }   /* only a free plain floor cell of the same height (no step, exit, water, wall), inside its range, nobody there, Nigel not near */
       F->tx = nx; F->ty = ny; F->face = d; F->wf = 0; lk_of_block(nx, ny, 1); ch = 1;
       if (lk_of_log) printf("ownfig: frame %ld figure %d walks %d,%d -> %d,%d\n", platform_frame_number(), i, F->x, F->y, nx, ny);
     } else {

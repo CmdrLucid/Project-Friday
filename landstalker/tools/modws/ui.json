@@ -5324,5 +5324,25 @@
   "uk": "Радіус",
   "ko": "이동 범위",
   "ja": "うごく はんい"
+ },
+ "Figure taken out (no floor there any more).": {
+  "de": "Figur entfernt (dort ist kein Boden mehr).",
+  "fr": "Personnage retiré (il n'y a plus de sol ici).",
+  "es": "Personaje quitado (ya no hay suelo ahí).",
+  "it": "Personaggio rimosso (lì non c'è più pavimento).",
+  "ru": "Фигура убрана (там больше нет пола).",
+  "uk": "Фігуру прибрано (там більше немає підлоги).",
+  "ko": "인물을 뺐습니다 (그곳에 바닥이 없습니다).",
+  "ja": "じんぶつを とりのぞきました (そこには もう ゆかが ありません)。"
+ },
+ "A figure needs free floor (no exit, stairs, object or water).": {
+  "de": "Eine Figur braucht freien Boden (kein Ausgang, keine Treppe, kein Objekt, kein Wasser).",
+  "fr": "Un personnage a besoin d'un sol libre (pas de sortie, d'escalier, d'objet ni d'eau).",
+  "es": "Un personaje necesita suelo libre (sin salida, escalera, objeto ni agua).",
+  "it": "Un personaggio ha bisogno di pavimento libero (niente uscita, scale, oggetti o acqua).",
+  "ru": "Фигуре нужен свободный пол (не выход, не лестница, не объект и не вода).",
+  "uk": "Фігурі потрібна вільна підлога (не вихід, не сходи, не об'єкт і не вода).",
+  "ko": "인물은 빈 바닥이 필요합니다 (출구, 계단, 사물, 물 위는 안 됩니다).",
+  "ja": "じんぶつには あいた ゆかが ひつようです (でぐち、かいだん、もの、みずの うえは だめ)。"
  }
 }
