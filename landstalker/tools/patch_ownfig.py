@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OWN FIGURES IN THE GAME (LK_OWNFIG v1, 2026-12-12, docs/ROOM_EDITOR_PLAN.md 'FIGURES', HANDOFF NEXT -410; user 2026-12-12: own figure table,
+"""OWN FIGURES IN THE GAME (LK_OWNFIG v1..v4, v4 2026-12-12 afternoon: figure cells raised by the figure height (Nigel jumps on them, user), the light reads the figure-free height map (flicker fix); 2026-12-12, docs/ROOM_EDITOR_PLAN.md 'FIGURES', HANDOFF NEXT -410; user 2026-12-12: own figure table,
 own colours without a palette limit (choice (b)), stage 1 = stand + turn + one text).
 The room editor puts figures into a room file ("figures": [{fig, at, face, name, move, talk: [{if, pages}]}]); the composer (tools/ownroom_compose.c
 lkr_compose) reads them and blocks their cells (0x4000).  This patch shows and runs them in the game:
@@ -33,7 +33,7 @@ LANDSTALKER_OWNFIG_LOG=1 = test aid (talk probes, layer builds).
 Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp [late]"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFIG v3"
+VER = "LK_OWNFIG v4"
 LATE = len(sys.argv) > 2 and sys.argv[2] == "late"
 
 p = os.path.join(root, "src/func_table.c")
@@ -52,8 +52,8 @@ if not LATE and VER not in s:
     s += r'''
 /* ---- LK_OWNFIG v1: own figures of own rooms in the game (tools/patch_ownfig.py, docs/ROOM_EDITOR_PLAN.md 'FIGURES') ---- */
 #define LK_OF_MAXF 128
-typedef struct { int fi, x, y, h, face, npage; char *page[LKR_PAGES]; int hx, hy, wx, wy, tx, ty, move, area, wait, wf; } lk_of_fig;   /* v3: x, y = current cell; hx, hy = its place; wx, wy = world position (units, 16 per cell, game cell = file cell + 12) of its centre; tx, ty = the cell it walks to (-1 none); wf = walk frame counter */
-typedef struct { int room, W, H, U0, V0, n; lk_of_fig f[LK_OF_MAXF]; uint16_t *col; int16_t *k, *gv; uint8_t *id; uint32_t rnd; int nmove; } lk_of_t;   /* col: 9-bit colour (0x200 black, 0xFFFF none); k: depth 8 (x + y + 1); gv: picture row (V) of the figure's feet */
+typedef struct { int fi, x, y, h, face, npage; char *page[LKR_PAGES]; int hx, hy, wx, wy, tx, ty, move, area, wait, wf, fh; } lk_of_fig;   /* v4: fh = height in floor steps (1 small animals, 2 people): its cells are raised by it (Nigel can stand / jump on it as in the original) */   /* v3: x, y = current cell; hx, hy = its place; wx, wy = world position (units, 16 per cell, game cell = file cell + 12) of its centre; tx, ty = the cell it walks to (-1 none); wf = walk frame counter */
+typedef struct { int room, W, H, U0, V0, n; lk_of_fig f[LK_OF_MAXF]; uint16_t *col; int16_t *k, *gv; uint8_t *id; uint32_t rnd; int nmove; uint16_t base[74 * 74]; uint8_t touched[74 * 74], inlight[LK_OF_MAXF]; } lk_of_t;   /* v4: base = the composed height map without figures; touched = cells a figure raised (the light reads base there) */   /* col: 9-bit colour (0x200 black, 0xFFFF none); k: depth 8 (x + y + 1); gv: picture row (V) of the figure's feet */
 static lk_of_t *lk_of_rooms[LK_OR_MAX];
 static void *lk_of_grave[8]; static int lk_of_gi;   /* replaced layers / rooms are freed some replacements later (the old one may still be drawn) */
 static int lk_of_log = -1;
@@ -86,12 +86,15 @@ static void lk_of_take(const lk_or_t *r, lkr_room *R) {   /* lk_or_json: the com
   lk_of_t *o; int i, k;
   if (lk_of_log < 0) lk_of_log = getenv("LANDSTALKER_OWNFIG_LOG") != NULL;   /* test aid: talk probes / layer builds */
   if (r->room < 816 || r->room >= LK_OR_MAX) return;
+  { extern void lk_of_curclear(void); lk_of_curclear(); }   /* v4: the light's figure-free map pointer goes with the old room */
   if (lk_of_rooms[r->room]) { lk_of_t *d = lk_of_rooms[r->room]; for (i = 0; i < d->n; i++) for (k = 0; k < d->f[i].npage; k++) free(d->f[i].page[k]); lk_of_bury(d->col); lk_of_bury(d->k); lk_of_bury(d->gv); lk_of_bury(d->id); lk_of_rooms[r->room] = NULL; lk_of_bury(d); }
   if (!R->nfig) return;
   o = (lk_of_t *)calloc(1, sizeof *o); if (!o) return;
   o->rnd = 0x9E3779B9u ^ (uint32_t)r->room * 2654435761u;   /* v3: own random numbers per room (replays stay exact; the game's random state is not touched) */
-  o->room = r->room; o->W = r->W; o->H = r->H; o->U0 = r->U0; o->V0 = r->V0;
+  o->room = r->room; o->W = r->W; o->H = r->H; o->U0 = r->U0; o->V0 = r->V0; memcpy(o->base, r->hm, sizeof o->base);
   for (i = 0; i < R->nfig && o->n < LK_OF_MAXF; i++) { lk_of_fig *F = &o->f[o->n++]; F->fi = R->fig[i].fig; F->x = R->fig[i].x; F->y = R->fig[i].y; F->h = R->fig[i].h; F->face = R->fig[i].face & 3;
+    { const int bi = (F->y + 12) * 74 + F->x + 12; if (bi >= 0 && bi < 74 * 74) { o->base[bi] &= (uint16_t)~0x4000; o->touched[bi] = 1; } }   /* (the composer blocked its place) */
+    { const struct lkc_fig *G = (lk_or_cat && F->fi >= 0 && F->fi < lk_or_cat->nfig) ? &lk_or_cat->fig[F->fi] : NULL; F->fh = (G && -G->pose[2].y0 - 8 <= 16) ? 1 : 2; }   /* picture top above the feet minus the box depth: dog / chicken 1 step, people 2 */
     F->hx = F->x; F->hy = F->y; F->wx = (F->x + 12) * 16 + 8; F->wy = (F->y + 12) * 16 + 8; F->tx = F->ty = -1; F->move = R->fig[i].move; F->area = R->fig[i].area; F->wait = 30 + 17 * i; if (F->move) o->nmove++;
     F->npage = R->fig[i].npage; for (k = 0; k < F->npage; k++) { F->page[k] = R->fig[i].page[k]; R->fig[i].page[k] = NULL; } R->fig[i].npage = 0; }
   lk_of_paint(o);
@@ -106,12 +109,15 @@ int lk_of_px(int room, int U, int V, int *kk, int *gv, int *tg) {   /* for the o
   c = o->col[j * o->W + i]; if (c == 0xFFFF) return -1;
   *kk = o->k[j * o->W + i]; *gv = o->gv[j * o->W + i]; *tg = o->id[j * o->W + i] < 40 ? 200 + o->id[j * o->W + i] : 0; return c;
 }
+static int lk_of_isqrt(int v) { int r = 0; while ((r + 1) * (r + 1) <= v) r++; return r; }   /* (distances up to ~1200 units) */
 int lk_of_light(int room, int16_t (*out)[4], int max) {   /* v2: the own figures for the light's figure list, nearest to Nigel first: world foot x, y, z, tag 200 + index (figures 40.. get no tag) */
   const lk_of_t *o = lk_of_get(room); int n = 0, i, j, d[LK_OF_MAXF], ord[LK_OF_MAXF]; const int px = bus_read16(0xFF5414u), py = bus_read16(0xFF5416u);
   if (!o || max <= 0) return 0;
-  for (i = 0; i < o->n && i < 40; i++) { const int fx = o->f[i].wx, fy = o->f[i].wy; d[n] = (fx - px) * (fx - px) + (fy - py) * (fy - py); ord[n++] = i; }
+  for (i = 0; i < o->n && i < 40; i++) { const int fx = o->f[i].wx, fy = o->f[i].wy; d[n] = lk_of_isqrt((fx - px) * (fx - px) + (fy - py) * (fy - py)) - (o->inlight[i] ? 48 : 0); ord[n++] = i; }   /* v4: the ones in the list keep their place unless another is 48 units nearer (no swapping back and forth) */
   for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (d[j] < d[i]) { int t = d[i]; d[i] = d[j]; d[j] = t; t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
   if (n > max) n = max;
+  { lk_of_t *ow = (lk_of_t *)o; memset(ow->inlight, 0, sizeof ow->inlight); for (i = 0; i < n; i++) ow->inlight[ord[i]] = 1; }
+  for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (ord[j] < ord[i]) { int t = ord[i]; ord[i] = ord[j]; ord[j] = t; }   /* slots in figure order: a figure keeps its light slot */
   for (i = 0; i < n; i++) { const lk_of_fig *F = &o->f[ord[i]]; out[i][0] = (int16_t)F->wx; out[i][1] = (int16_t)F->wy; out[i][2] = (int16_t)(16 * F->h); out[i][3] = (int16_t)(200 + ord[i]); }
   return n;
 }
@@ -168,12 +174,20 @@ static void lk_of_h_ct(void) {   /* CheckTalk $006E20: the game's entities first
   bus_write8(0xFF0F8Eu, (uint8_t)(bus_read8(0xFF0F8Eu) & 0x60)); bus_write8(0xFF113Du, 0x60);   /* loc_6F5A: the button is used up */
   g_m68k.flag_C = true;
 }
+static lk_of_t *lk_of_cur;   /* v4: own room with figures the game is in (set by the game loop step) */
+void lk_of_curclear(void) { lk_of_cur = NULL; }
+int lk_of_hmf(uint32_t a, int w) {   /* v4: height map word for the light / renderer: on cells a figure raised, the composed figure-free word (a changing figure cell rebuilt the whole light = flicker, user 2026-12-12) */
+  uint32_t i; const lk_of_t *o = lk_of_cur;
+  if (!o || a < 0xFFD192u || a >= 0xFFD192u + 2u * 74u * 74u) return w;
+  i = (a - 0xFFD192u) >> 1; return o->touched[i] ? (int)o->base[i] : w;
+}
 /* v3: walking around (room file "move": "walk", "area": N cells around its place); one step per game loop pass ($001788: not while a text box / menu runs) */
 static gen_func_t lk_of_o_loop;
 static uint32_t lk_of_rand(lk_of_t *o) { o->rnd = o->rnd * 1664525u + 1013904223u; return o->rnd >> 16; }
 static uint32_t lk_of_hma(int x, int y) { return 0xFFD192u + 2u * (uint32_t)((y + 12) * 74 + (x + 12)); }   /* g_HeightMap word of file cell (x, y): height << 8 | $4000 blocked | cell type */
 static int lk_of_occ(const lk_of_t *o, int x, int y, int skip) { int i; for (i = 0; i < o->n; i++) if (i != skip && ((o->f[i].x == x && o->f[i].y == y) || (o->f[i].tx == x && o->f[i].ty == y))) return 1; return 0; }
-static void lk_of_block(int x, int y, int on) { const uint32_t a = lk_of_hma(x, y); uint16_t w; if (x < -12 || y < -12 || x >= 62 || y >= 62) return; w = bus_read16(a); w = on ? (uint16_t)(w | 0x4000) : (uint16_t)(w & ~0x4000); bus_write16(a, w); }
+static uint16_t lk_of_raised(const lk_of_t *o, const lk_of_fig *F, int x, int y) { const uint16_t b = o->base[(y + 12) * 74 + x + 12]; int h = ((b >> 8) & 15) + F->fh; if (h > 15) h = 15; return (uint16_t)((b & ~0x4F00) | (h << 8)); }   /* v4: the cell top = the figure's head (no $4000: Nigel can stand on it) */
+static void lk_of_put(lk_of_t *o, const lk_of_fig *F, int x, int y, int on) { int i; if (x < -12 || y < -12 || x >= 62 || y >= 62) return; i = (y + 12) * 74 + x + 12; o->touched[i] = 1; bus_write16(lk_of_hma(x, y), on ? lk_of_raised(o, F, x, y) : o->base[i]); }
 static int lk_of_nearexit(int x, int y) {   /* bug test 2026-12-12: a cell next to an exit cell (door / corridor type in the height map): walking figures keep off, so Nigel can always walk in */
   static const int d[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }; int k;
   for (k = 0; k < 4; k++) { const int a = x + d[k][0], b = y + d[k][1]; if (a < -12 || b < -12 || a >= 62 || b >= 62) continue; if (bus_read16(lk_of_hma(a, b)) & 0x20FF) return 1; }
@@ -182,27 +196,29 @@ static int lk_of_nearexit(int x, int y) {   /* bug test 2026-12-12: a cell next 
 static void lk_of_step(void) {
   static const int dx[4] = { 0, 1, 0, -1 }, dy[4] = { -1, 0, 1, 0 };
   lk_of_t *o = lk_of_get((int)bus_read16(0xFF1204u)); int i, ch = 0, resync = 0; int pxw, pyw;
-  if (!o || !o->nmove) return;
+  lk_of_cur = o;   /* v4: the light reads the figure-free map of this room (lk_of_hmf) */
+  if (!o) return;
   pxw = bus_read16(0xFF5414u); pyw = bus_read16(0xFF5416u);
-  for (i = 0; i < o->n; i++) if (o->f[i].move && (!(bus_read16(lk_of_hma(o->f[i].x, o->f[i].y)) & 0x4000) || (o->f[i].tx >= 0 && !(bus_read16(lk_of_hma(o->f[i].tx, o->f[i].ty)) & 0x4000)))) resync = 1;
-  if (resync) {   /* the game reloaded the height map (LoadRoom after the Start menu / a shop: lk_or_put writes the composed map with the places blocked) */
-    for (i = 0; i < o->n; i++) if (o->f[i].move && !lk_of_occ(o, o->f[i].hx, o->f[i].hy, -1)) lk_of_block(o->f[i].hx, o->f[i].hy, 0);
-    for (i = 0; i < o->n; i++) { lk_of_block(o->f[i].x, o->f[i].y, 1); if (o->f[i].tx >= 0) lk_of_block(o->f[i].tx, o->f[i].ty, 1); }
+  for (i = 0; i < o->n; i++) { const lk_of_fig *F = &o->f[i]; if (bus_read16(lk_of_hma(F->x, F->y)) != lk_of_raised(o, F, F->x, F->y) || (F->tx >= 0 && bus_read16(lk_of_hma(F->tx, F->ty)) != lk_of_raised(o, F, F->tx, F->ty))) resync = 1; }
+  if (resync) {   /* first step in the room, or the game reloaded the height map (LoadRoom after the Start menu / a shop: lk_or_put writes the composed map) */
+    for (i = 0; i < 74 * 74; i++) if (o->touched[i]) bus_write16(0xFFD192u + 2u * (uint32_t)i, o->base[i]);
+    for (i = 0; i < o->n; i++) { lk_of_put(o, &o->f[i], o->f[i].x, o->f[i].y, 1); if (o->f[i].tx >= 0) lk_of_put(o, &o->f[i], o->f[i].tx, o->f[i].ty, 1); }
     if (lk_of_log) printf("ownfig: frame %ld height map blocks set again\n", platform_frame_number()); }
   for (i = 0; i < o->n; i++) { lk_of_fig *F = &o->f[i];
     if (!F->move) continue;
     if (F->tx < 0) {
       int d, nx, ny, cx, cy; uint16_t w;
       if (F->wait > 0) { F->wait--; continue; }
+      if (abs((F->x + 12) * 16 + 8 - pxw) < 16 && abs((F->y + 12) * 16 + 8 - pyw) < 16) { F->wait = 30; continue; }   /* v4: Nigel stands on it: it stays */
       d = (int)(lk_of_rand(o) & 3); nx = F->x + dx[d]; ny = F->y + dy[d]; cx = (nx + 12) * 16 + 8; cy = (ny + 12) * 16 + 8;
       w = (nx >= -12 && ny >= -12 && nx < 62 && ny < 62) ? bus_read16(lk_of_hma(nx, ny)) : 0x4000;
       if (abs(nx - F->hx) > F->area || abs(ny - F->hy) > F->area || w != (uint16_t)((F->h & 15) << 8) || lk_of_occ(o, nx, ny, i) || (abs(cx - pxw) < 16 && abs(cy - pyw) < 16) || lk_of_nearexit(nx, ny)) { F->wait = 12 + (int)(lk_of_rand(o) % 40); continue; }   /* only a free plain floor cell of the same height (no step, exit, water, wall), inside its range, nobody there, Nigel not near */
-      F->tx = nx; F->ty = ny; F->face = d; F->wf = 0; lk_of_block(nx, ny, 1); ch = 1;
+      F->tx = nx; F->ty = ny; F->face = d; F->wf = 0; lk_of_put(o, F, nx, ny, 1); ch = 1;
       if (lk_of_log) printf("ownfig: frame %ld figure %d walks %d,%d -> %d,%d\n", platform_frame_number(), i, F->x, F->y, nx, ny);
     } else {
       const int tx = (F->tx + 12) * 16 + 8, ty = (F->ty + 12) * 16 + 8;
       F->wx += tx > F->wx ? 1 : tx < F->wx ? -1 : 0; F->wy += ty > F->wy ? 1 : ty < F->wy ? -1 : 0; F->wf++; ch = 1;
-      if (F->wx == tx && F->wy == ty) { lk_of_block(F->x, F->y, 0); F->x = F->tx; F->y = F->ty; F->tx = F->ty = -1; F->wf = 0;
+      if (F->wx == tx && F->wy == ty) { lk_of_put(o, F, F->x, F->y, 0); F->x = F->tx; F->y = F->ty; F->tx = F->ty = -1; F->wf = 0;
         F->wait = (lk_of_rand(o) & 1) ? (int)(lk_of_rand(o) % 8) : 40 + (int)(lk_of_rand(o) % 140); }   /* half the time on at once, else a pause */
     } }
   if (ch) lk_of_paint(o);
@@ -232,7 +248,7 @@ if not LATE and VER not in s:
             "      if (!black && !margin && src != 4 && lk_or_room_on(rm)) {   /* " + VER + ": own figures (their layer in the picture's image space); hidden by scenery in front (z16 rule) and by game figures further in front */\n"
             "        int U = ubase + x - lk_sm_sxn, V = vbase - lk_sm_syn, fk = 0, fg = 0, ft = 0, fc = lk_of_px(rm, U, V, &fk, &fg, &ft);\n"
             "        if (fc >= 0) { const int sok = sl >= 0 && sl < 224 && si >= 0 && si < 448, zs = lk_or_z(rm, U, V); int show = !(zs != -32768 && zs > fk - (V - 192) + 4);\n"
-            "          if (show && src == 1 && (!sok || lk_or_spk[sl][si] == 32767 || lk_or_spk[sl][si] > fk)) show = 0;\n"
+            "          if (show && src == 1 && (!sok || lk_or_spk[sl][si] == 32767 || lk_or_spk[sl][si] >= fk)) show = 0;   /* (>=: Nigel standing on a figure shares its depth) */\n"
             "          if (show) { int c = fc & 0x1FF; if (c && lk_o_lvl0) { int md = lk_o_darken(((c >> 6) & 7) << 9 | ((c >> 3) & 7) << 5 | (c & 7) << 1, lk_o_lvl0); c = ((md >> 9) & 7) << 6 | ((md >> 5) & 7) << 3 | ((md >> 1) & 7); }   /* fades as the room picture */\n"
             "            col = pixel_lut[1][c]; pick = 0; lk_of_tg = ft; if (sok) { src = 1; lk_o_sprd[sl][si] = (int16_t)(line + fg - V); } else src = 3; } } }\n")
     s = s.replace(b, hook + b, 1)
@@ -241,7 +257,7 @@ if not LATE and VER not in s:
 
 # ---- late part (v2, after patch_gpulight.py): light + shadows of own figures ----
 if LATE:
-    VL = "LK_OWNFIG_LATE v2"
+    VL = "LK_OWNFIG_LATE v4"
     p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
     s = open(p).read()
     if VL not in s:
@@ -266,5 +282,10 @@ if LATE:
       F->sun = lk_lt_sun ? lk_lt_sd[2] * fminf(lk_lt_sunvis(F->fx, F->fy, F->fz + 20.0f, 0), lk_lt_plantvis(F->fx, F->fy, F->fz + 20.0f)) : lk_lt_key ? lk_lt_keyvis(F->fx, F->fy, F->fz + 20.0f) : 0.0f;
       lk_lt_nf++; } }
 """, 1)
+        a = "#define UW(a) ((int)((UB(a) << 8) | UB((a) + 1)))"
+        assert s.count(a) == 1, "vdp_render.c: UW macro changed"
+        n0 = s.count("UW(0xFFD192")
+        s = s.replace("UW(0xFFD192", "LK_OF_UW(0xFFD192")
+        s = s.replace(a, a + "\nextern int lk_of_hmf(uint32_t a, int w); /* LK_OWNFIG_LATE v4: the light / renderer read the height map without own figures (tools/patch_ownfig.py) */\n#define LK_OF_UW(a) lk_of_hmf((uint32_t)(a), UW(a))", 1)
         open(p, "w").write(s)
-        print("vdp_render.c patched:", VL)
+        print("vdp_render.c patched:", VL, "-", n0, "height map reads see the room without own figures")
