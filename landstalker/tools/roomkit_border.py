@@ -284,22 +284,36 @@ class Channel(Dual):
         self.badsrc = {s for s in srcs if any((s[0] + i, s[1] + j) in hitc for i in (-1, 0, 1) for j in (-1, 0, 1))}
         for d in (self.dsrc, self.dsrc9):
             for k, lst in d.items(): lst.sort(key=lambda e: (e[1] in self.badsrc, -e[0]))
-    BAND = 0.85   # the far bank cliff is painted in the top 0.85 of the far channel row (measured on Destel 726, rows 36 / 37)
-    @staticmethod
-    def endcell(Cs, e):   # the far row's last cell before land at +x: the original's only such corner is cut by the map edge
-        return e in Cs and (e[0] + 1, e[1]) not in Cs and (e[0], e[1] - 1) not in Cs
+    BAND = 0.85   # the bank cliffs are painted in 0.85 of a cell of the channel's far row / column (measured on Destel 726)
+    VCH = frozenset((i, j) for i in (0, 1) for j in (-1, 0, 1))   # a straight channel along y; (0, 0) = its far (-x) column
+    HCH = frozenset((i, j) for i in (-1, 0, 1) for j in (0, 1))   # a straight channel along x; (0, 0) = its far (-y) row
     def cellpixel(self, Cs, c, fx, fy):
-        if self.fill and fy < self.BAND:
-            # channel END toward +x (user 2026-12-13: 'die kleine Felsklippe abgehackt'): the cliff gets lower over the last cell and runs
-            # out at the end; the water below it is the straight piece moved up (its foam follows the cliff foot); the land beyond keeps
-            # no cliff pixels.  Only within the 3 x 3 neighbourhood (the composer's table).
-            if self.endcell(Cs, c) and (c[0] - 1, c[1]) in Cs:
-                sc = max(0.0, 1.0 - fx); C2 = Cs | {(c[0] + 1, c[1])}
-                if fy < self.BAND * sc: return self.cellpixel(C2, c, fx, fy / sc)
-                y2 = fy + self.BAND * (1 - sc)
-                if y2 < 1: return self.cellpixel(C2, c, fx, y2)
-                return self.px(self.fill[(fx >= 0.5) + 2 * (fy >= 0.5)], fx, fy)
-            if c not in Cs and self.endcell(Cs, (c[0] - 1, c[1])):
+        if self.fill and c in Cs:
+            # channel ENDS / BENDS (user 2026-12-13: the cliff must run round the corner, no water in the corner): where a far cliff
+            # meets a near bank (land at +x and -y, or at +y and -x) the original's only corner is cut by the map edge.  There the cliff
+            # turns the corner inside that cell: +x = the -x bank cliff mirrored (dark like the original's side walls), +y = the -y bank
+            # cliff mirrored (bright); every pixel takes the nearest cliff (mitre).  Not at the near (+x +y) corner: with the 3 x 3
+            # neighbourhood (the composer's table) a channel end and a bend look the same there, a wall would box every bend.
+            nx = (c[0] + 1, c[1]) not in Cs; ny = (c[0], c[1] + 1) not in Cs
+            mx = (c[0] - 1, c[1]) not in Cs; my = (c[0], c[1] - 1) not in Cs
+            ex = nx and my; ey = ny and mx
+            if ex or ey:
+                cand = []
+                if ex and fx > 1 - self.BAND: cand.append(((1 - fx) / self.BAND, 0))
+                if ey and fy > 1 - self.BAND: cand.append(((1 - fy) / self.BAND, 1))
+                if my and fy < self.BAND: cand.append((fy / self.BAND, 2))
+                if mx and fx < self.BAND: cand.append((fx / self.BAND, 3))
+                if cand:
+                    d, w = min(cand)
+                    if w == 0: return self._cellpixel(self.VCH, (0, 0), d * self.BAND, fy)
+                    if w == 1: return self._cellpixel(self.HCH, (0, 0), fx, d * self.BAND)
+                    C2 = set(Cs)
+                    if ex: C2.add((c[0] + 1, c[1]))
+                    if ey: C2.add((c[0], c[1] + 1))
+                    return self._cellpixel(C2, c, fx, fy)
+        if self.fill and c not in Cs:
+            q = (c[0] - 1, c[1]); r = (c[0], c[1] - 1)   # land beyond an end wall: no copied cliff / water pixels
+            if (q in Cs and (q[0], q[1] - 1) not in Cs) or (r in Cs and (r[0] - 1, r[1]) not in Cs):
                 p = self._cellpixel(Cs, c, fx, fy)
                 return None if p is not None and tuple(p) not in self.GRASS else p
         return self._cellpixel(Cs, c, fx, fy)
