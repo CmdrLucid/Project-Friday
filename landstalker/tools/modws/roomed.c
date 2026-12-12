@@ -785,12 +785,7 @@ static void lk_re_page(void) {
       else if ((re_cat_sel == 1 || re_cat_sel == 2 || re_cat_sel == 3 || re_cat_sel == 4) && re_items(re_cat_sel, re_item)) { re_row(RX0, RW, &y, re_cat_sel == 1 ? "Object" : re_cat_sel == 2 ? "Stairs" : re_cat_sel == 4 ? "Figure" : "Exit", re_elname(re_items(re_cat_sel, re_item)), WS_GOLD);
           if (re_cat_sel == 4) { char nb[32]; snprintf(nb, sizeof nb, "%d", re_m.nf); re_row(RX0, RW, &y, "Figures", nb, RE_TXT); }
           if (re_cat_sel == 3) { char nb[64]; if (re_target_name(re_tsel, nb, sizeof nb)) re_row(RX0, RW, &y, "Target", nb, RE_TXT); } }
-      y += 3; { const char *h0 = lk_ws_tr("Room"), *h1 = lk_ws_tr("Width"), *h2 = lk_ws_tr("Length"); char hd[96]; snprintf(hd, sizeof hd, "%s  (%s x %s)", h0, h1, h2); ws_text(RX0 + 6, y, hd, RE_DIM, RW - 10); y += 14; }   /* room size (2026-12-12): one row  - W +  x  - L +  (pad: R2 to this area, up / down = width / length, left / right = value) */
-      for (int r = 0; r < 2; r++) { const int v = r ? re_m.H : re_m.W, bx = RX0 + 8 + r * 74; char nb[16]; snprintf(nb, sizeof nb, "%d", v);
-          re_pill(bx, y - 1, 15, 13, RE_CARD); ws_text(bx + 5, y, "-", RE_TXT, 0); ws_text(bx + 30 - ws_tw(nb) / 2, y, nb, WS_GOLD, 0); re_pill(bx + 45, y - 1, 15, 13, RE_CARD); ws_text(bx + 49, y, "+", RE_TXT, 0);
-          ws_hit(bx, y - 1, bx + 15, y + 12, WSH_RE, REH_SIZE * 100 + 2 * r, NULL); ws_hit(bx + 45, y - 1, bx + 60, y + 12, WSH_RE, REH_SIZE * 100 + 2 * r + 1, NULL);
-          if (re_focus == 3 && re_szsel == r) re_frame(bx - 2, y - 3, 64, 17, WS_GOLD); }
-      ws_text(RX0 + 8 + 64, y, "x", RE_DIM, 0); y += 17;
+      /* (room size: in the room list since 2026-12-12, user 'in den Raumreiter verschieben') */
       y += 3; if (y + 14 + 13 <= RY1) { ws_text(RX0 + 6, y, lk_ws_tr("Cell"), RE_DIM, 0); y += 14; } else y = RY1;   /* (rows that do not fit the panel are left out, 2026-12-12) */
       snprintf(t, sizeof t, "%d, %d", re_cx, re_cy); if (y + 13 <= RY1) re_row(RX0, RW, &y, "Position", t, RE_TXT);
       if (re_m.h[re_cx][re_cy]) snprintf(t, sizeof t, "%d", re_hlevel(re_m.h[re_cx][re_cy])); else snprintf(t, sizeof t, "%s", lk_ws_tr("Hole")); if (y + 13 <= RY1) re_row(RX0, RW, &y, "Floor height", t, RE_TXT);
@@ -878,9 +873,9 @@ static void lk_re_page(void) {
         const int nl = two ? (tw / (mw - 24) + 1 > 3 ? 3 : tw / (mw - 24) + 1) : 1;
         re_pill(re_cx0 + 2, re_cy0 + 2, (two ? mw - 8 : tw) + 8, 14 * nl + 1, RE_PANEL); ws_wrap(re_cx0 + 6, re_cy0 + 3, mw - 12, nl, re_msg, re_msgc); }
     /* room list (top bar 'Rooms' or the pad's area 3) */
-    if (re_rooms || re_focus == 2) { const int px = re_cx0 + 4, py = re_cy0 + 4, pw = 240 < cw - 8 ? 240 : cw - 8; int yy = py + 6;
-        re_lrows = (ch - 8 - 6 - 16 - 22) / 13; if (re_lrows < 3) re_lrows = 3;
-        const int rows = re_lrows, ph = 6 + 16 + rows * 13 + 22; re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph;
+    if (re_rooms || re_focus == 2 || re_focus == 3) { const int px = re_cx0 + 4, py = re_cy0 + 4, pw = 240 < cw - 8 ? 240 : cw - 8; int yy = py + 6;
+        re_lrows = (ch - 8 - 6 - 16 - 22 - 34) / 13; if (re_lrows < 3) re_lrows = 3;
+        const int rows = re_lrows, ph = 6 + 16 + rows * 13 + 22 + 34; re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph;
         re_pill(px, py, pw, ph, RE_PANEL); re_frame(px, py, pw, ph, RE_LINE); const int xt = ws_text(px + 8, yy, lk_ws_tr("Rooms"), RE_DIM, 0);
         if (re_startroom == -2) re_start_read();
         { const int is = re_have && re_startroom == re_m.room; const char *st = lk_ws_tr(is ? "Start room" : "Make start room"); const int sw = ws_tw(st) + 10, sx = xt + 8;   /* 'Test room' starts in the start room (user 2026-12-12) */
@@ -891,6 +886,12 @@ static void lk_re_page(void) {
             if (on) re_pill(px + 4, yy - 1, pw - 8, 13, RE_LINE); if (re_focus == 2 && re_lsel == i) re_frame(px + 4, yy - 1, pw - 8, 13, WS_GOLD);
             ws_text(px + 8, yy, t, on ? WS_GOLD : RE_TXT, pw - 16); ws_hit(px + 4, yy - 1, px + pw - 4, yy + 11, WSH_RE, REH_FILE * 1000 + i, NULL); yy += 13; }
         re_ly1 = yy; yy = re_ly0 + rows * 13 + 6;
+        { const char *h0 = lk_ws_tr("Room"), *h1 = lk_ws_tr("Width"), *h2 = lk_ws_tr("Length"); char hd[96]; snprintf(hd, sizeof hd, "%s %d  (%s x %s)", h0, re_m.room, h1, h2); ws_text(px + 8, yy, hd, RE_DIM, pw - 16); yy += 14;   /* room size of the open room (moved here from the side panel, user 2026-12-12; pad: R2 to this area, up / down = width / length, left / right = value) */
+          for (int r = 0; r < 2; r++) { const int v = r ? re_m.H : re_m.W, bx = px + 10 + r * 74; char nb[16]; snprintf(nb, sizeof nb, "%d", v);
+            re_pill(bx, yy - 1, 15, 13, RE_CARD); ws_text(bx + 5, yy, "-", RE_TXT, 0); ws_text(bx + 30 - ws_tw(nb) / 2, yy, nb, WS_GOLD, 0); re_pill(bx + 45, yy - 1, 15, 13, RE_CARD); ws_text(bx + 49, yy, "+", RE_TXT, 0);
+            ws_hit(bx, yy - 1, bx + 15, yy + 12, WSH_RE, REH_SIZE * 100 + 2 * r, NULL); ws_hit(bx + 45, yy - 1, bx + 60, yy + 12, WSH_RE, REH_SIZE * 100 + 2 * r + 1, NULL);
+            if (re_focus == 3 && re_szsel == r) re_frame(bx - 2, yy - 3, 64, 17, WS_GOLD); }
+          ws_text(px + 10 + 64, yy, "x", RE_DIM, 0); yy += 20; }
         { const int xn = ws_text(px + 8, yy, lk_ws_tr("New room ..."), WS_GREEN, 0); ws_hit(px + 4, yy - 1, xn + 4, yy + 11, WSH_RE, REH_NEW * 100, NULL);
           if (re_focus == 2 && re_lsel == re_nfiles) re_frame(px + 4, yy - 2, xn - px, 14, WS_GOLD);
           if (lk_or_testing()) { const char *et = lk_ws_tr("End test"); const int xe = px + pw - 8 - ws_tw(et); if (xe > xn + 6) { ws_text(xe, yy, et, WS_GOLD, 0); ws_hit(xe - 4, yy - 1, px + pw - 4, yy + 11, WSH_RE, REH_END * 100, NULL); if (re_focus == 2 && re_lsel > re_nfiles) re_frame(xe - 4, yy - 2, px + pw - xe, 14, WS_GOLD); } } } }
