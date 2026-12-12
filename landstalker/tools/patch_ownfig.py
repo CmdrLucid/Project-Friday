@@ -33,7 +33,7 @@ LANDSTALKER_OWNFIG_LOG=1 = test aid (talk probes, layer builds).
 Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp [late]"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFIG v5"
+VER = "LK_OWNFIG v6"
 LATE = len(sys.argv) > 2 and sys.argv[2] == "late"
 
 p = os.path.join(root, "src/func_table.c")
@@ -242,11 +242,22 @@ static void lk_of_step(void) {
   if (ch) lk_of_paint(o);
 }
 static void lk_of_h_loop(void) { lk_of_o_loop(); lk_of_step(); }
+static gen_func_t lk_of_o_sw;
+static void lk_of_h_sw(void) {   /* v6: sub_6BC0 (ProcessActionButton's sword wall test: the player's box 16 units longer in the facing, height scan sub_3302; higher than Nigel = SND_SwordHit + carry): the raised figure cells
+     counted as a wall (user: 'klingt als wuerde sein Schwert gegen eine Wand schlagen') -> for this one test the figure cells are back at floor height (the game's own figures are entities, never walls) */
+  lk_of_t *o = lk_of_cur; int i;
+  if (!o || !lk_or_get((int)bus_read16(0xFF1204u))) { lk_of_o_sw(); return; }
+  for (i = 0; i < 74 * 74; i++) if (o->touched[i]) bus_write16(0xFFD192u + 2u * (uint32_t)i, o->base[i]);
+  lk_of_o_sw();
+  for (i = 0; i < o->n; i++) { lk_of_put(o, &o->f[i], o->f[i].x, o->f[i].y, 1); if (o->f[i].tx >= 0) lk_of_put(o, &o->f[i], o->f[i].tx, o->f[i].ty, 1); }
+  if (lk_of_log) printf("ownfig: frame %ld sword wall test without figures: %s\n", platform_frame_number(), g_m68k.flag_C ? "wall" : "free");
+}
 void lk_of_install(void) {
   static int done; if (done) return; done = 1;
   if (lk_of_log < 0) lk_of_log = getenv("LANDSTALKER_OWNFIG_LOG") != NULL;
   lk_of_o_ct = func_table_lookup(0x006E20); lk_of_o_ics = func_table_lookup(0x022FCC);
   if (lk_of_o_ct && lk_of_o_ics) { func_table_register(0x006E20, lk_of_h_ct); func_table_register(0x022FCC, lk_of_h_ics); }
+  lk_of_o_sw = func_table_lookup(0x006BC0u); if (lk_of_o_sw) func_table_register(0x006BC0u, lk_of_h_sw); else fprintf(stderr, "ownfig: sword wall test $006BC0 not found\n");   /* v6 */
   lk_of_o_loop = func_table_lookup(0x001788u); if (lk_of_o_loop) func_table_register(0x001788u, lk_of_h_loop);   /* v3: after LK_OWNROOM's wrapper (installed before): all run */
   else fprintf(stderr, "ownfig: CheckTalk / InitCompString not found\n");
 }
