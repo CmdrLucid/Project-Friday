@@ -4675,16 +4675,6 @@
   "ko": "동굴 문을 놓았습니다.",
   "ja": "どうくつの とびらを おいたよ。"
  },
- "Cave door: click a back wall (choose the target first).": {
-  "de": "Höhlentür: auf eine hintere Wand klicken (vorher das Ziel wählen).",
-  "fr": "Porte de grotte : cliquez sur un mur du fond (choisissez d'abord la destination).",
-  "es": "Puerta de cueva: haz clic en un muro del fondo (elige antes el destino).",
-  "it": "Porta della grotta: clicca su un muro di fondo (prima scegli la meta).",
-  "ru": "Дверь пещеры: щёлкните по задней стене (сначала выберите цель).",
-  "uk": "Двері печери: клацніть по задній стіні (спершу виберіть ціль).",
-  "ko": "동굴 문: 뒤쪽 벽을 클릭하세요 (먼저 목적지 선택).",
-  "ja": "どうくつの とびら：おくの かべを クリック（さきに いきさきを えらんでね）。"
- },
  "Room": {
   "de": "Raum",
   "fr": "Pièce",
@@ -4744,5 +4734,45 @@
   "uk": "Більше кімната бути не може (62 клітинки).",
   "ko": "방을 더 크게 할 수 없습니다 (62칸).",
   "ja": "これより おおきく できないよ（62マス）。"
+ },
+ "There is no room to lead to yet (make a second room first).": {
+  "de": "Es gibt noch keinen Raum als Ziel (erst einen zweiten Raum anlegen).",
+  "fr": "Il n'y a pas encore de pièce de destination (créez d'abord une deuxième pièce).",
+  "es": "Aún no hay ninguna sala de destino (crea primero una segunda sala).",
+  "it": "Non c'è ancora una stanza di destinazione (crea prima una seconda stanza).",
+  "ru": "Пока нет комнаты для выхода (сначала создайте вторую комнату).",
+  "uk": "Поки немає кімнати для виходу (спершу створіть другу кімнату).",
+  "ko": "아직 연결할 방이 없습니다 (먼저 두 번째 방을 만드세요).",
+  "ja": "まだ いきさきの へやが ないよ（さきに ふたつめの へやを つくってね）。"
+ },
+ "where does it lead?": {
+  "de": "wohin führt er?",
+  "fr": "où mène-t-elle ?",
+  "es": "¿adónde lleva?",
+  "it": "dove porta?",
+  "ru": "куда ведёт?",
+  "uk": "куди веде?",
+  "ko": "어디로 이어지나요?",
+  "ja": "どこへ つながる？"
+ },
+ "Cave door: click a back wall; then choose where it leads.": {
+  "de": "Höhlentür: auf eine hintere Wand klicken, dann wählen, wohin sie führt.",
+  "fr": "Porte de grotte : cliquez sur un mur du fond, puis choisissez où elle mène.",
+  "es": "Puerta de cueva: haz clic en un muro del fondo y elige adónde lleva.",
+  "it": "Porta della grotta: clicca su un muro di fondo, poi scegli dove porta.",
+  "ru": "Дверь пещеры: щёлкните по задней стене, затем выберите, куда она ведёт.",
+  "uk": "Двері печери: клацніть по задній стіні, потім виберіть, куди вони ведуть.",
+  "ko": "동굴 문: 뒤쪽 벽을 클릭한 뒤 어디로 이어질지 고르세요.",
+  "ja": "どうくつの とびら：おくの かべを クリックして、いきさきを えらんでね。"
+ },
+ "Click the room edge for a new exit, or an exit to change it.": {
+  "de": "Auf den Raumrand klicken für einen neuen Ausgang, oder auf einen Ausgang, um ihn zu ändern.",
+  "fr": "Cliquez sur le bord de la pièce pour une nouvelle sortie, ou sur une sortie pour la modifier.",
+  "es": "Haz clic en el borde de la sala para una salida nueva, o en una salida para cambiarla.",
+  "it": "Clicca sul bordo della stanza per una nuova uscita, o su un'uscita per cambiarla.",
+  "ru": "Щёлкните по краю комнаты для нового выхода или по выходу, чтобы изменить его.",
+  "uk": "Клацніть по краю кімнати для нового виходу або по виходу, щоб змінити його.",
+  "ko": "새 출구는 방 가장자리를, 바꾸려면 출구를 클릭하세요.",
+  "ja": "あたらしい でぐちは へやの はしを、かえるなら でぐちを クリックしてね。"
  }
 }

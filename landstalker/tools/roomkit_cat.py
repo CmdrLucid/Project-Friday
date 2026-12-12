@@ -42,13 +42,13 @@ class Blocks:
                     wd = words[(v // 8) * 2 + u // 8]; i = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
                     px.append(c9(s.pal0[i]) if i else 0)
         self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
-    def combo(self, room, bg, fg, frame=0, hf=False, ob=False):   # a fill-ground block: the FG pixels over the BG block (colour index 0 = see-through), one 16 x 16 block;
+    def combo(self, room, bg, fg, frame=0, hf=False, ob=False, fm=0, fgeo=None):   # a fill-ground block: the FG pixels over the BG block (colour index 0 = see-through), one 16 x 16 block;
         # fg = (top, bottom): the FG plane lies HALF a block (8 px) below the BG grid (roomkit.render: FG (x, y) at column 2 (x - y) + 146, BG at + 148,
         # both at row x + y), so BG (X, Y) is covered by the BOTTOM tiles of FG (X, Y - 1) (rows 0..7) and the TOP tiles of FG (X + 1, Y) (rows 8..15);
         # checked 2026-12-12: 0 wrong pixels against the real picture of rooms 492 / 524 / 726 (the old 'whole FG (X + 1, Y) block' gave ~170 000).
         # frame > 0: with the room's animated tiles at that frame (water, LoadAnimTiles $009D36)
         ft, fb = (fg if isinstance(fg, tuple) else (0, fg))
-        k = ('combo', room, bg & 0x3FF, ft & 0x3FF, fb & 0x3FF, frame) + (('hf',) if hf else ()) + (('ob',) if ob else ())   # ob: opaque black pixels (colour index != 0 that shows black) = 0x200 (back walls: the cap / door darkness must cover); hf: the BG block mirrored (back walls: the left wall's mixed-in mirrored right wall)
+        k = ('combo', room, bg & 0x3FF, ft & 0x3FF, fb & 0x3FF, frame) + (('hf',) if hf else ()) + (('ob',) if ob else ()) + (('fm', fm & 0x3FF, fgeo) if fm else ())   # fgeo = (X, Y, floor cells x0, x1, y0, y1, height): only pixels that lie on the source's floor top count; fm: a floor block word: BG pixels equal to it (same pixel of the floor pattern) become see-through (back walls: the source's floor inside wall blocks, user 2026-12-12 'brauner Streifen'); ob: opaque black pixels (colour index != 0 that shows black) = 0x200 (back walls: the cap / door darkness must cover); hf: the BG block mirrored (back walls: the left wall's mixed-in mirrored right wall)
         if k in self.ids: return self.ids[k]
         s = roomkit.Src.get(self.rom, room); px = []
         tp = s.tp if not frame else self.anim_tp(room, frame)
@@ -57,7 +57,12 @@ class Blocks:
             wd = s.g['blocks'][w0 & 0x3FF][(v // 8) * 2 + u // 8]; return tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
         for v in range(16):
             for u in range(16):
-                i = (pix(ft, v + 8, u) if v < 8 else pix(fb, v - 8, u)) or pix(bg, v, 15 - u if hf else u)
+                ib = pix(bg, v, 15 - u if hf else u)
+                if fm and ib and ib == pix(fm, v, u):   # the same pixel as the floor pattern AND on the source's floor top (a wall pixel can share the colour index)
+                    X_, Y_, x0_, x1_, y0_, y1_, h_ = fgeo; a_ = (16 * (X_ - Y_) + u + .5) / 16; b_ = (8 * (X_ + Y_) - 192 + v + .5) / 8
+                    fx_, fy_ = (b_ + a_) / 2 + h_, (b_ - a_) / 2 + h_
+                    if x0_ <= fx_ < x1_ and y0_ <= fy_ < y1_: ib = 0
+                i = (pix(ft, v + 8, u) if v < 8 else pix(fb, v - 8, u)) or ib
                 px.append((c9(s.pal0[i]) or (0x200 if ob else 0)) if i else 0)
         self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
     def anim_tp(self, room, frame):   # the tile cache of a room with its animated tiles at `frame`
@@ -96,24 +101,24 @@ def wall_sets(rom, B):   # extra wall sets (roomkit/sets/*.json named by a groun
     return out
 
 def back_walls(rom, B):   # roomkit/backwalls.json -> section BWAL: u8 n sets; header u8 F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N;
-    # per set key[24], label[32], origin[32], then three N x N maps of block ids by SOURCE block (X, Y) (index Y * N + X, 0xFFFF = none):
+    # per set key[24], label[32], origin[32], floor[24] (the ground of the same floor: the foot lip only there), then three N x N maps of block ids by SOURCE block (X, Y) (index Y * N + X, 0xFFFF = none):
     # BG blocks, mirrored BG (left wall middle columns: the right wall block of the same phase, flipped), FG blocks.  The composer maps BG and FG
     # positions separately and lays the FG half a block lower over the BG (as the game draws the planes), exactly like the preview lktest/wand/bw2.py
     d = json.load(open(os.path.join(T.KIT, 'backwalls.json'))); r0 = d['source']; F, O, NS, N = d['F'], d['O'], d['NS'], d['N']; IDX, IDY = d['id']; MX0, MX1 = d['mix']['x']; SH = d['mix']['shift']
-    a = romroom.arrays(romroom.decode(rom, r0)); BG, FG = a['BG'], a['FG']; NO = 0xFFFF
+    a = romroom.arrays(romroom.decode(rom, r0)); BG, FG = a['BG'], a['FG']; NO = 0xFFFF; FW = BG.get((F + 3, F + 3), 0)   # a plain floor block of the source
     out = struct.pack('<B', len(d['sets'])) + struct.pack('<13B', F, O, NS, IDX, IDY, d['rdoor'][0], d['rdoor'][1], d['ldoor'][0], d['ldoor'][1], MX0, MX1, SH, N)
     for st in d['sets']:
         room = roomkit.pal_swap(r0, st.get('palette_room')); bg, mi, fg = [], [], []
         for Y in range(N):
             for X in range(N):
-                w = BG.get((X, Y), 0); bg.append(B.combo(room, w, (0, 0), ob=True) if w & 0x3FF else NO)
+                w = BG.get((X, Y), 0); bg.append(B.combo(room, w, (0, 0), ob=True, fm=FW, fgeo=(X, Y, 7, 7 + NS, 7, 7 + NS, F - O - 5)) if w & 0x3FF and w & 0x3FF != FW & 0x3FF else NO)
                 w = FG.get((X, Y), 0); fg.append(B.combo(room, w, (0, 0), ob=True) if w & 0x3FF else NO)
                 m = NO
                 if MX0 <= X <= MX1 and Y > X:   # left wall middle column: mirrored right wall block (transpose + flip: right row X + 1, along cell xs of the same phase)
                     y = Y - X + 7; xs = IDX + ((y - IDY + SH) % 4); Yr = X + 1; rb = BG.get((xs - 7 + Yr, Yr), 0)
-                    if rb & 0x3FF: m = B.combo(room, rb, (0, 0), hf=True, ob=True)
+                    if rb & 0x3FF: m = B.combo(room, rb, (0, 0), hf=True, ob=True, fm=FW, fgeo=(X, Y, 7, 7 + NS, 7, 7 + NS, F - O - 5))
                 mi.append(m)
-        out += st['key'].encode()[:23].ljust(24, b'\0') + st['label'].encode()[:31].ljust(32, b'\0') + st.get('origin', '').encode()[:31].ljust(32, b'\0')
+        out += st['key'].encode()[:23].ljust(24, b'\0') + st['label'].encode()[:31].ljust(32, b'\0') + st.get('origin', '').encode()[:31].ljust(32, b'\0') + st.get('floor', '').encode()[:23].ljust(24, b'\0')
         out += struct.pack('<%dH' % (N * N), *bg) + struct.pack('<%dH' % (N * N), *mi) + struct.pack('<%dH' % (N * N), *fg)
     return out
 

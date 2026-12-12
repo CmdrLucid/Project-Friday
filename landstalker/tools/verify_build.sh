@@ -194,6 +194,9 @@ chk "Meldungen in Kyrillisch / Koreanisch (#18)" $G/src/platform_sdl.c "LK_OSDWI
 chk "Hilfezeile im Startbildschirm-Optionsmenue" $G/src/func_table.c "LK_FSHELP v1"
 chk "Item Info / Hilfe mittig ohne Woerter in der Leiste" $G/src/func_table.c "LK_IICENTER v1"
 python3 tools/uikeys.py > /dev/null 2>&1 || echo "  [WARNUNG] Eigene Menuetexte: Liste tools/ui_keys.json veraltet oder Uebersetzungen fehlen (python3 tools/uikeys.py zeigt was)"
+# room kit catalogue older than its recipes (2026-12-12: a stopped build left the old format, the editor said 'catalogue damaged')
+if [ -f build/roomkit.cat ] && [ -n "$(find roomkit tools/roomkit_cat.py tools/roomkit.py tools/roomkit_border.py tools/roomterrain.py -newer build/roomkit.cat 2>/dev/null | head -1)" ]; then
+  echo "  [WARNUNG] Raum-Katalog build/roomkit.cat ist aelter als seine Rezepte: python3 tools/roomkit_cat.py ROM build/roomkit.cat (oder ./build.sh)"; fi
 chk "Titel-Untertitel kyrillisch + ko/ja" $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_TSCYR v1"
 chk "Licht: verdeckte Figuren werfen ganze Schatten" $G/ext/Genesis-Plus-GX/core/vdp_render.c "LK_LTHIDE v1"
 chk "GPU-Licht: verdeckte Figuren (Shader)"   $G/src/platform_sdl.c "LK_LTHIDE v1"

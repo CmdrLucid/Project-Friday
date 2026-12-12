@@ -48,7 +48,7 @@ typedef struct { char name[24]; int g, rx, ry, w, h, nfp; uint16_t *pix; int8_t 
   int mesh, src[3]; int16_t a[7]; uint32_t su, tn, nc, nf; const int16_t (*cells)[4]; const float *tris; } lkc_elem;
 typedef struct { char key[24], label[32], card[24], origin[32], wall[24]; int group, area, kind, py, px, nf, delay, npic, blocked, wset; uint16_t blk[4], fb[3][4], *bidx, *bpic; } lkc_ground;   /* kind 1 = a ground with a border (tools/roomkit_border.py): bidx[4][512] picture numbers by quadrant + 3 x 3 neighbourhood, bpic npic x 64 pixels */   /* nf frames (water: the room's animated tiles), delay = game loop steps per frame; fb = blocks of frames 1.. */   /* a fill ground (roomkit/grounds.json): pattern py x px (<= 2 x 2) of blocks, repeated per cell; card = variants shown as one card */
 typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; int ngrp, nar; char grs[16][24], grn[16][32], arn[16][24]; int nws; struct lkc_wset { char name[24]; int step, grass, np, nrot, nrc, rdelay; uint16_t rfrom[4], rot[12][4]; lkc_piece *pc; } ws[32];
-  int nbw; uint8_t bwp[13]; struct lkc_bwall { char key[24], label[32], origin[32]; const uint16_t *bg, *mi, *fg; } bw[8]; } lkc_cat;   /* bw: BACK WALLS (BWAL, roomkit/backwalls.json): bwp = F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N; maps N x N block ids by source block (0xFFFF none) */   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
+  int nbw; uint8_t bwp[13]; struct lkc_bwall { char key[24], label[32], origin[32], floor[24]; const uint16_t *bg, *mi, *fg; } bw[8]; } lkc_cat;   /* bw: BACK WALLS (BWAL, roomkit/backwalls.json): bwp = F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N; maps N x N block ids by source block (0xFFFF none) */   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
 
 static void lkc_free(lkc_cat *c) { int i; if (!c) return; for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
   for (i = 0; i < c->ns; i++) { free(c->st[i].px); free(c->st[i].col); free(c->st[i].cop); } for (i = 0; i < c->ne; i++) { free(c->el[i].pix); free(c->el[i].fpo); free(c->el[i].fpw); }
@@ -104,8 +104,8 @@ static lkc_cat *lkc_load(const char *path) {
           for (k = 0; k < nc; k++) { RD(uint16_t, v); if (k < 4) S->rfrom[k] = v; }
           for (f2 = 0; f2 < nr; f2++) for (k = 0; k < nc; k++) { RD(uint16_t, v); if (f2 < 12 && k < 4) S->rot[f2][k] = v; } } } }
     else if (!strcmp(tag, "BWAL")) { uint8_t m; int w, N; RD(uint8_t, m); if (p + 13 > e) goto bad; memcpy(c->bwp, p, 13); p += 13; N = c->bwp[12]; c->nbw = m > 8 ? 8 : m;
-      for (w = 0; w < m; w++) { if (p + 88 + 6L * N * N > e) goto bad; if (w < 8) { struct lkc_bwall *B = &c->bw[w]; memcpy(B->key, p, 24); B->key[23] = 0; memcpy(B->label, p + 24, 32); B->label[31] = 0; memcpy(B->origin, p + 56, 32); B->origin[31] = 0;
-          B->bg = (const uint16_t *)(p + 88); B->mi = B->bg + N * N; B->fg = B->mi + N * N; } p += 88 + 6L * N * N; } }
+      for (w = 0; w < m; w++) { if (p + 112 + 6L * N * N > e) goto bad; if (w < 8) { struct lkc_bwall *B = &c->bw[w]; memcpy(B->key, p, 24); B->key[23] = 0; memcpy(B->label, p + 24, 32); B->label[31] = 0; memcpy(B->origin, p + 56, 32); B->origin[31] = 0; memcpy(B->floor, p + 88, 24); B->floor[23] = 0;
+          B->bg = (const uint16_t *)(p + 112); B->mi = B->bg + N * N; B->fg = B->mi + N * N; } p += 112 + 6L * N * N; } }
     p = se; }
   if (c->gr) for (i = 0; i < c->ng; i++) { int w; for (w = 0; w < c->nws; w++) if (c->gr[i].wall[0] && !strcmp(c->gr[i].wall, c->ws[w].name)) c->gr[i].wset = w; }   /* a ground's own wall set */
   return c;
@@ -238,26 +238,32 @@ static int lkr_item_cmp(const void *a, const void *b) { const lkr_item *p = (con
    scratch preview lktest/wand/bw2.py: a block (X, Y) above the back edge belongs to the wall cell X - Y (right) or Y - X (left); source = the same block
    of room 234 shifted to that cell's height, the along cell mapped to the corner / one of 4 repeating cells / the door / the front end.
    ov: 1 = only the FG over a floor block (foot lip), 0 = a wall block.  Returns the block id, -1 = none. */
-typedef struct { int8_t set[2][64], door[2][64]; int8_t h[2][64]; } lkr_bws;
+typedef struct { int8_t set[2][64], door[2][64]; int8_t h[2][64], fl[2][64]; } lkr_bws;   /* fl: the edge cell has floor */
 /* -> 1 and the block ids (BG: mirrored where the mix says so; FG: the FG block at this FG position), *fl: bit 0 left wall, bit 1 edge row (the floor row of the
    back edge cells: its BG only where no floor shows), bit 2 a door cell; 0 = no wall here */
-static int lkr_bw_block(const lkc_cat *c, const lkr_bws *S, int X, int Y, int *bg, int *fg, int *fl) {
+static int lkr_bw_block(const lkc_cat *c, const lkr_bws *S, int X, int Y, int *bg, int *fg, int *fl, int pre) {   /* pre: only the 'before the start' FG (k -1), for a one-cell gap where an end piece holds the cell */
   const uint8_t *P = c->bwp; const int F = P[0], O = P[1], NS = P[2], N = P[12]; int side = X - Y >= 0 ? 0 : 1, a, k = 0, set, h, src, Xf, Yf, sx, sy, mir = 0, edge = 0, door; const struct lkc_bwall *B;
   *bg = *fg = -1; *fl = 0; if (!c->nbw) return 0;
   if (side == 0 && X == Y && S->set[0][0] < 0) side = 1;   /* the corner column goes with the left wall when there is no right wall at x = 0 */
   a = side ? Y - X : X - Y; if (a < 0 || a >= 64) return 0;
-  if (S->set[side][a] >= 0) k = 0; else if (a >= 1 && S->set[side][a - 1] >= 0) k = 1; else if (a >= 2 && S->set[side][a - 2] >= 0 && S->set[side][a - 1] < 0) k = 2; else return 0;
+  if (pre) { if (S->set[side][a] < 0 && a + 1 < 64 && S->set[side][a + 1] >= 0) k = -1; else return 0; }
+  else if (S->set[side][a] >= 0) k = 0; else if (a >= 1 && S->set[side][a - 1] >= 0) k = 1; else if (a >= 2 && S->set[side][a - 2] >= 0 && S->set[side][a - 1] < 0) k = 2;
+  else if (a + 1 < 64 && S->set[side][a + 1] >= 0) k = -1; else return 0;   /* k -1: the cell before a wall's start: only its FG (the black cap that cuts the top of the first cell, user 2026-12-12 'oben schliesst es nicht sauber ab') */
   set = S->set[side][a - k]; h = S->h[side][a - k]; if (set >= c->nbw) return 0; B = &c->bw[set];
+  { const int mid = k > 0 && S->fl[side][a - k + 1];   /* a wall ending INSIDE the edge (floor after it): the source's end reaches down past the floor's front edge, so here the end comes one cell earlier and nothing after it */
+    if (mid && k == 2) return 0; if (mid && k == 1) k = 2 + 8; }   /* (k 10 = the left end piece on the first cell after the wall) */
   Xf = X + 5 + h; Yf = Y + 5 + h; door = !k && S->door[side][a] >= 0;
-  if (k) src = 6 + NS + k;                                                                   /* past the last wall cell: the front end */
+  if (k > 8) src = side ? 6 + NS + 2 : 6 + NS + 1;                                            /* mid-edge end: the end piece (left wall: source cell 22, right: 21) */
+  else if (k > 0) src = 6 + NS + k;                                                          /* past the last wall cell: the front end */
+  else if (k < 0) { int id0 = P[3 + side]; src = a + 7 < id0 ? a + 7 : id0 + (a + 7 - id0) % 4; }   /* before the start: the cell's own phase (FG only) */
   else if (door) src = P[side ? 7 : 5] + S->door[side][a];                                   /* a door cell */
   else { int id0 = P[3 + side]; src = a + 7 < id0 ? a + 7 : id0 + (a + 7 - id0) % 4; }     /* corner, then the 4 repeating cells */
-  if (side == 0) { if (Yf < F) { sx = src - 7 + Yf; sy = Yf; } else if (Yf == F && Xf >= F) { sx = src + O; sy = F; edge = 1; } else return 0; }
+  if (side == 0) { if (Yf < F) { sx = src - 7 + Yf; sy = Yf; } else if (Yf == F && Xf >= F && k >= 0) { sx = src + O; sy = F; edge = 1; } else return 0; }
   else { if (Xf < F) { sx = Xf; sy = src - 7 + Xf; mir = !k && !door && Xf >= P[9] && Xf <= P[10] && a + 7 >= P[4] && ((a + 7 - P[4]) / 4) % 2 == 1; }
-         else if (Xf == F && Yf > F) { sx = F; sy = src + O; edge = 1; } else return 0; }
+         else if (Xf == F && Yf > F && k >= 0) { sx = F; sy = src + O; edge = 1; } else return 0; }
   if (sx < 0 || sy < 0 || sx >= N || sy >= N) return 0;
-  { int b0 = (mir ? B->mi : B->bg)[sy * N + sx], f0 = B->fg[sy * N + sx]; *bg = b0 == 0xFFFF ? -1 : b0; *fg = f0 == 0xFFFF ? -1 : f0; }
-  *fl = side | (edge ? 2 : 0) | (door ? 4 : 0); return 1;
+  { int b0 = (mir ? B->mi : B->bg)[sy * N + sx], f0 = B->fg[sy * N + sx]; *bg = b0 == 0xFFFF || k < 0 ? -1 : b0; *fg = f0 == 0xFFFF ? -1 : f0; }
+  *fl = side | (edge ? 2 : 0) | (door ? 4 : 0) | (k > 0 ? 8 : 0); return 1;   /* bit 3: an end piece (drawn only where no floor of the room shows) */
 }
 static int lkr_bwset(const lkc_cat *c, const char *n) { int i; if (!n) return -1; for (i = 0; i < c->nbw; i++) if (!strcmp(c->bw[i].key, n)) return i; return -1; }
 
@@ -301,14 +307,18 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         exmap[gx][gy][0] = (int)(q->look - c->ex); exmap[gx][gy][1] = sd0 + k * lkr_exd[ld][0]; exmap[gx][gy][2] = sd1 + k * lkr_exd[ld][1]; } } }
   { int mx = 0; for (x = 0; x < LKR_N; x++) for (y = 0; y < LKR_N; y++) if (hm.H[x][y] != LKR_NONE && hm.H[x][y] > mx) mx = hm.H[x][y]; HF.zl = HX.zl = mx + 1; }
   /* back walls (lkr_bw_block): per edge cell the set / door / height, then per block the BG / FG ids and flags */
-  static int16_t bwb[LKR_N][LKR_N], bwf[LKR_N][LKR_N]; static int8_t bwo[LKR_N][LKR_N];   /* bwo: 0 none, else 1 + flags (lkr_bw_block) */
-  { lkr_bws BS; memset(BS.set, -1, sizeof BS.set); memset(BS.door, -1, sizeof BS.door); memset(BS.h, 0, sizeof BS.h);
+  static int16_t bwb[LKR_N][LKR_N], bwf[LKR_N][LKR_N]; static int8_t bwo[LKR_N][LKR_N], bwon[2][64];   /* bwon: the edge cell carries a wall (its floor strip may be covered by the wall foot) */   /* bwo: 0 none, else 1 + flags (lkr_bw_block) */
+  { lkr_bws BS; memset(BS.set, -1, sizeof BS.set); memset(BS.door, -1, sizeof BS.door); memset(BS.h, 0, sizeof BS.h); memset(BS.fl, 0, sizeof BS.fl);
     for (e = (a = lkj_get(spec, "walls")) ? a->v : NULL; e; e = e->next) { lkj *sd = lkj_at(e, 0), *nm = lkj_at(e, 3); int side = sd && sd->s && sd->s[0] == 'L', st = lkr_bwset(c, nm && nm->s ? nm->s : NULL), q;
       if (st < 0) { fprintf(stderr, "compose: unknown back wall '%s'\n", nm && nm->s ? nm->s : "?"); continue; }
       for (q = lkj_i(e, 1, 0); q <= lkj_i(e, 2, -1); q++) { int hh = side ? lkr_get(&hm, 0, q) : lkr_get(&hm, q, 0); if (q < 0 || q >= 64 || hh == LKR_NONE) continue; BS.set[side][q] = (int8_t)st; BS.h[side][q] = (int8_t)hh; } }
+    { int sd, q; for (sd = 0; sd < 2; sd++) for (q = 0; q < 64; q++) bwon[sd][q] = (int8_t)(BS.set[sd][q] + 1); }   /* (1 + set index) */
+    { int sd, q; for (sd = 0; sd < 2; sd++) for (q = 0; q < 64; q++) BS.fl[sd][q] = (int8_t)((sd ? lkr_get(&hm, 0, q) : lkr_get(&hm, q, 0)) != LKR_NONE); }
     for (e = (a = lkj_get(spec, "wdoors")) ? a->v : NULL; e; e = e->next) { lkj *sd = lkj_at(e, 0); int side = sd && sd->s && sd->s[0] == 'L', q0 = lkj_i(e, 1, 0), q, wd = c->nbw ? c->bwp[side ? 8 : 6] - c->bwp[side ? 7 : 5] + 1 : 0;
       for (q = 0; q < wd; q++) if (q0 + q >= 0 && q0 + q < 64) BS.door[side][q0 + q] = (int8_t)q; }
-    for (X = 0; X < LKR_N; X++) for (Y = 0; Y < LKR_N; Y++) { int b0, f0, fl, on = lkr_bw_block(c, &BS, X, Y, &b0, &f0, &fl); bwb[X][Y] = (int16_t)b0; bwf[X][Y] = (int16_t)f0; bwo[X][Y] = (int8_t)(on ? 1 + fl : 0); } }
+    for (X = 0; X < LKR_N; X++) for (Y = 0; Y < LKR_N; Y++) { int b0, f0, fl, on = lkr_bw_block(c, &BS, X, Y, &b0, &f0, &fl, 0); if (on && f0 < 0) { int b1, f1, fl1; if (lkr_bw_block(c, &BS, X, Y, &b1, &f1, &fl1, 1) && f1 >= 0) f0 = f1; }   /* a one-cell gap: the end piece's BG + the next wall's cap FG */
+      if (!on) { on = lkr_bw_block(c, &BS, X, Y, &b0, &f0, &fl, 1); }
+      bwb[X][Y] = (int16_t)b0; bwf[X][Y] = (int16_t)f0; bwo[X][Y] = (int8_t)(on ? 1 + fl : 0); } }
   /* the blocks to draw: any of 5 sample points shows the room (or the one row extension) */
   { static uint8_t use[LKR_N][LKR_N]; static const int sp[5][2] = { {8, 8}, {2, 2}, {14, 2}, {2, 14}, {14, 14} };
     memset(use, 0, sizeof use);
@@ -327,17 +337,21 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         { /* back wall pixel (BG of this block, FG half a block lower: rows 0..7 from the FG block above (X, Y - 1), rows 8..15 from (X + 1, Y)): a wall block wins where the ray
              shows nothing of the room, only cells behind the back edge (an exit's corridor cells) or the edge cells' own floor (the original's wall blocks reach a little over the
              floor of the back row, left wall foot); the edge row's BG only where no floor shows (a door cell: always, the dark threshold); FG pixels (lip, door arch) always */
-          int wfc = 0, wbc = 0, fo = 0, lw = 0, er = 0, dr = 0, edge; const uint16_t *wp;
+          int wfc = 0, wbc = 0, fo = 0, lw = 0, en = 0, fen = 0, fdr = 0, edge; const uint16_t *wp;   /* (the BG blocks have the source's floor pixels see-through: roomkit_cat combo fm) */
           if (Y >= 1 && bwo[X][Y - 1] && bwf[X][Y - 1] >= 0 && v < 8 && (wp = lkc_block(c, bwf[X][Y - 1]))) { wfc = wp[(v + 8) * 16 + u]; fo = bwo[X][Y - 1]; }
           if (X + 1 < LKR_N && bwo[X + 1][Y] && bwf[X + 1][Y] >= 0 && v >= 8 && (wp = lkc_block(c, bwf[X + 1][Y]))) { wfc = wp[(v - 8) * 16 + u]; fo = bwo[X + 1][Y]; }
-          if (bwo[X][Y]) { lw = (bwo[X][Y] - 1) & 1; er = (bwo[X][Y] - 1) & 2; dr = (bwo[X][Y] - 1) & 4; if (bwb[X][Y] >= 0 && (wp = lkc_block(c, bwb[X][Y]))) wbc = wp[v * 16 + u]; }
+          if (bwo[X][Y]) { lw = (bwo[X][Y] - 1) & 1; en = (bwo[X][Y] - 1) & 8; if (bwb[X][Y] >= 0 && (wp = lkc_block(c, bwb[X][Y]))) wbc = wp[v * 16 + u]; }
           else if (fo) lw = (fo - 1) & 1;
-          edge = r.ok && r.kind == 'T' && (lw ? r.cx == 0 : r.cy == 0) && lkr_get(&hm, r.cx, r.cy) <= (lw ? lkr_get(&hm, 0, r.cy) : lkr_get(&hm, r.cx, 0));
-          if ((bwo[X][Y] || fo) && (wfc || ((wbc || dr) && bwo[X][Y]))) {
-            const int nothing = !r.ok || r.cx < 0 || r.cy < 0, take = wfc ? (nothing || edge) : er ? (nothing || (dr && edge)) : (nothing || edge);
-            if (take && (wfc || wbc || (dr && er))) { const double aa = px / 16.0, bb = py / 8.0, zp = !lw ? -(bb - aa) / 2 : -(bb + aa) / 2; const int ox = (int)floor(px) - x0, oy = (int)floor(py) - y0;
-              if (ox >= 0 && oy >= 0 && ox < PW && oy < PH) { const int ii = (oy + PAD) * PW + ox; terr[ii] = (uint16_t)((wfc ? wfc : wbc) & 0x1FF); terrset[ii] = 1; amk[ii] = 0;   /* 0x200 = opaque black (roomkit_cat combo ob) */
-                if (nothing || !er) { zbuf[oy * PW + ox] = (int16_t)nearbyint(16 * zp); zset[oy * PW + ox] = 1; } else { zbuf[oy * PW + ox] = (int16_t)nearbyint(16 * r.z); zset[oy * PW + ox] = 1; } }
+          if (fo) { fen = (fo - 1) & 8; fdr = (fo - 1) & 4; }
+          edge = r.ok && r.kind == 'T' && (lw ? r.cx == 0 : r.cy == 0) && (lw ? r.cy : r.cx) >= 0 && (lw ? r.cy : r.cx) < 64 && bwon[lw][lw ? r.cy : r.cx] && lkr_get(&hm, r.cx, r.cy) <= (lw ? lkr_get(&hm, 0, r.cy) : lkr_get(&hm, r.cx, 0));   /* only over the floor of an edge cell that has a wall itself: the cover ends on the cell edge (user 2026-12-12: triangles at wall gaps) */
+          { const int nothing = !r.ok || r.cx < 0 || r.cy < 0; int tf = wfc && (nothing || (edge && !fen && fdr)); const int tb = wbc && (nothing || (edge && !en && ((bwo[X][Y] - 1) & 4)));   /* over the edge floor only at doors (the dark threshold): elsewhere the cover gave steps at wall gaps (user 2026-12-12) */
+            if (wfc && !nothing && edge && !fen && !fdr) { const int hc = lw ? r.cy : r.cx, si = hc >= 0 && hc < 64 ? bwon[lw][hc] - 1 : -1, gx = r.cx + 12, gy = r.cy + 12;   /* the foot lip only on the set's own floor (there it is the original's shadow) */
+              if (si >= 0 && gx >= 0 && gy >= 0 && gx < LKR_N && gy < LKR_N && gmap[gx][gy] >= 0 && c->bw[si].floor[0] && !strcmp(c->gr[gmap[gx][gy]].key, c->bw[si].floor)) tf = 1; }
+            /* else the wall's foot lip over the floor is left out (user 2026-12-12: 'olivgruene Ecken'): the original paints a shadow triangle per cell in ITS floor colours; on another
+               ground it shows as olive corners, and darkening the room's floor there gave a saw-tooth edge (tried). Only door cells keep their FG over the floor (arch / threshold). */   /* end pieces only where no floor of the room shows (user 2026-12-12: 'Zacken in den Boden') */
+            if (tf || tb) { const double aa = px / 16.0, bb = py / 8.0, zp = !lw ? -(bb - aa) / 2 : -(bb + aa) / 2; const int ox = (int)floor(px) - x0, oy = (int)floor(py) - y0;
+              if (ox >= 0 && oy >= 0 && ox < PW && oy < PH) { const int ii = (oy + PAD) * PW + ox; terr[ii] = (uint16_t)((tf ? wfc : wbc) & 0x1FF); terrset[ii] = 1; amk[ii] = 0;   /* 0x200 = opaque black (roomkit_cat combo ob) */
+                zbuf[oy * PW + ox] = (int16_t)nearbyint(16 * (nothing ? zp : r.z)); zset[oy * PW + ox] = 1; }
               continue; } } }
         if (!r.ok || w.kind == 1) { r = lkr_cast(&HX, px, py); if (!(r.ok && r.kind == 'T' && lkr_get(&hm, r.cx, r.cy) == LKR_NONE)) continue;
           w.kind = 2; w.axis = 1; w.k = r.cy - 1; w.hi = lkr_H(&HX, r.cx, r.cy); w.lo = LKR_NONE; w.foot = 0; fringe = 1; }
