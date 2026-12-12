@@ -233,7 +233,8 @@
       45
      ]
     ]
-   ]
+   ],
+   "wall": "earth_loam"
   },
   {
    "key": "earth_gumi",
@@ -556,7 +557,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "wall": "earth_loam_olive"
   },
   {
    "key": "cave_blue",
@@ -573,7 +575,8 @@
       0
      ]
     ]
-   ]
+   ],
+   "wall": "earth_loam_blue"
   },
   {
    "key": "channel",
