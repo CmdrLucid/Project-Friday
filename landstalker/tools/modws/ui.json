@@ -4684,5 +4684,65 @@
   "uk": "Двері печери: клацніть по задній стіні (спершу виберіть ціль).",
   "ko": "동굴 문: 뒤쪽 벽을 클릭하세요 (먼저 목적지 선택).",
   "ja": "どうくつの とびら：おくの かべを クリック（さきに いきさきを えらんでね）。"
+ },
+ "Room": {
+  "de": "Raum",
+  "fr": "Pièce",
+  "es": "Sala",
+  "it": "Stanza",
+  "ru": "Комната",
+  "uk": "Кімната",
+  "ko": "방",
+  "ja": "へや"
+ },
+ "Width": {
+  "de": "Breite",
+  "fr": "Largeur",
+  "es": "Anchura",
+  "it": "Larghezza",
+  "ru": "Ширина",
+  "uk": "Ширина",
+  "ko": "너비",
+  "ja": "よこ"
+ },
+ "Length": {
+  "de": "Länge",
+  "fr": "Longueur",
+  "es": "Longitud",
+  "it": "Lunghezza",
+  "ru": "Длина",
+  "uk": "Довжина",
+  "ko": "길이",
+  "ja": "たて"
+ },
+ "Room size": {
+  "de": "Raumgröße",
+  "fr": "Taille de la pièce",
+  "es": "Tamaño de la sala",
+  "it": "Dimensione stanza",
+  "ru": "Размер комнаты",
+  "uk": "Розмір кімнати",
+  "ko": "방 크기",
+  "ja": "へやの おおきさ"
+ },
+ "The room is as small as it gets (4 cells).": {
+  "de": "Kleiner geht der Raum nicht (4 Felder).",
+  "fr": "La pièce ne peut pas être plus petite (4 cases).",
+  "es": "La sala no puede ser más pequeña (4 casillas).",
+  "it": "La stanza non può essere più piccola (4 caselle).",
+  "ru": "Меньше комната быть не может (4 клетки).",
+  "uk": "Менше кімната бути не може (4 клітинки).",
+  "ko": "방을 더 작게 할 수 없습니다 (4칸).",
+  "ja": "これより ちいさく できないよ（4マス）。"
+ },
+ "The room is as big as it gets (62 cells).": {
+  "de": "Größer geht der Raum nicht (62 Felder).",
+  "fr": "La pièce ne peut pas être plus grande (62 cases).",
+  "es": "La sala no puede ser más grande (62 casillas).",
+  "it": "La stanza non può essere più grande (62 caselle).",
+  "ru": "Больше комната быть не может (62 клетки).",
+  "uk": "Більше кімната бути не може (62 клітинки).",
+  "ko": "방을 더 크게 할 수 없습니다 (62칸).",
+  "ja": "これより おおきく できないよ（62マス）。"
  }
 }
