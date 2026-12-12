@@ -356,7 +356,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OREND` **(test aid)** (tools/patch_ownroom.py) - test aid: frame of an 'End test' (as the Options row) [docs: INDEX]
 - `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF, MUSIC_MOD_IDEAS]
 - `LANDSTALKER_ORNOREOPEN` **(test aid)** (tools/patch_ownroom.py) - v17; test aid LANDSTALKER_ORNOREOPEN=1: the workshop does not open again
-- `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, INDEX]
+- `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_ORWALK` (tools/patch_ownroom.py) - 40: the fade-in is over, he walks two cells like at a bottom exit
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]

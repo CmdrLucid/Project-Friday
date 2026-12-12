@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "note": "BACK WALLS of own rooms (user 2026-12-12): the high room-boundary walls along the two back edges (left wall along x = 0, right wall along y = 0), always the same height, plus a door part inside them. Source: the green cave 234 (both walls, corner, front ends and a door in each wall; the walls of 547 are one block row lower and have no door). Geometry in the source frame (block coordinates of 234): floor top row / column F, cell index = block - O, wall cells 7 .. 7 + NS - 1; cells below 'id' are the corner (copied as they are), then the wall repeats every 4 cells; the cell after the last wall cell gets the front end (source cell 7 + NS). 'mix': the middle block columns of the LEFT wall take the mirrored right wall (transpose + horizontal flip) in every second group of 4 cells, so its dark stripe does not run through (user chose variant B, 2026-12-12). Doors: source wall cells rdoor / ldoor (incl. the arch). Palette swaps by 'palette_room' (same tileset 36). Checked with the scratch preview lktest/wand/bw2.py: the source size + its door positions give room 234 exactly (except the exit stub at the front right).",
+ "source": 234,
+ "F": 17,
+ "O": 10,
+ "NS": 14,
+ "id": [9, 8],
+ "rdoor": [13, 16],
+ "ldoor": [13, 15],
+ "mix": {"x": [12, 15], "shift": 1},
+ "N": 40,
+ "sets": [
+  {"key": "cave_green", "label": "Cave wall (green)", "origin": "Room 234"},
+  {"key": "cave_grey", "label": "Cave wall (grey)", "origin": "Room 234 / 547", "palette_room": 547},
+  {"key": "cave_blue", "label": "Cave wall (blue)", "origin": "Room 234 / 285", "palette_room": 285}
+ ]
+}
