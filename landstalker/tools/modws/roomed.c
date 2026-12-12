@@ -227,7 +227,7 @@ static void re_resize(int dw, int dh) {   /* room size (user 2026-12-12: 'Feld r
     for (int i = m->ns - 1; i >= 0; i--) if (m->s[i].x + 1 >= W || m->s[i].y + 2 >= H) { memmove(&m->s[i], &m->s[i + 1], (size_t)(m->ns - i - 1) * sizeof m->s[0]); m->ns--; }
     for (int a = 0; a < RE_N; a++) { if (a >= W) { m->wl[0][a] = 0; } if (a >= H) { m->wl[1][a] = 0; } }
     for (int sd = 0; sd < 2; sd++) for (int a = 0; a < RE_N; a++) if (m->wdr[sd][a] && a + re_dwidth(sd) > (sd ? H : W)) m->wdr[sd][a] = 0;   /* a door that no longer fits its wall */
-    m->W = W; m->H = H; if (re_cx >= W) re_cx = W - 1; if (re_cy >= H) re_cy = H - 1;
+    m->W = W; m->H = H; if (re_cx >= W) re_cx = W - 1; if (re_cy >= H) re_cy = H - 1; re_view = 0;   /* bug test 2026-12-12: the view centres again (a 4 x 17 room sat in the corner) */
     { const int nf0 = m->nf; re_snap(); if (m->nf == nf0) { snprintf(re_msg, sizeof re_msg, "%s %d x %d", lk_ws_tr("Room size"), W, H); re_msgc = WS_GREEN; } }   /* (a figure that went keeps its message) */
 }
 static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a click; erase = X / right click) */
@@ -873,9 +873,10 @@ static void lk_re_page(void) {
       re_pill(bx - 2, by - 2, w1 + w2 + 4, 18, RE_PANEL); re_pill(re_plan ? bx : bx + w1, by, re_plan ? w1 : w2, 14, WS_GOLD);
       ws_text(bx + 6, by + 1, t1, re_plan ? RE_INK : RE_TXT, 0); ws_text(bx + w1 + 6, by + 1, t2, re_plan ? RE_TXT : RE_INK, 0); ws_hit(bx - 2, by - 2, bx + w1 + w2 + 2, by + 16, WSH_RE, REH_LAY * 100 + 4, NULL); }
     if (re_focus == 0) re_frame(cx0 - 1, cy0 - 1, cx1 - cx0 + 2, cy1 - cy0 + 2, RE_LINE);
-    if (re_msg[0]) { const int tw = ws_tw(re_msg), two = tw > cw - 8;   /* a long message wraps (2026-12-09: it was cut off and the user missed the hint) */
-        const int nl = two ? (tw / (cw - 24) + 1 > 3 ? 3 : tw / (cw - 24) + 1) : 1;
-        re_pill(re_cx0 + 2, re_cy0 + 2, (two ? cw - 8 : tw) + 8, 14 * nl + 1, RE_PANEL); ws_wrap(re_cx0 + 6, re_cy0 + 3, cw - 12, nl, re_msg, re_msgc); }
+    if (re_msg[0]) { const int mw = re_cx1 - (ws_tw(lk_ws_tr("Plan")) + ws_tw(lk_ws_tr("View")) + 24) - 14 - re_cx0;   /* bug test 2026-12-12: the message stays left of the Plan / View switch (it covered it) */
+        const int tw = ws_tw(re_msg), two = tw > mw - 8;   /* a long message wraps (2026-12-09: it was cut off and the user missed the hint) */
+        const int nl = two ? (tw / (mw - 24) + 1 > 3 ? 3 : tw / (mw - 24) + 1) : 1;
+        re_pill(re_cx0 + 2, re_cy0 + 2, (two ? mw - 8 : tw) + 8, 14 * nl + 1, RE_PANEL); ws_wrap(re_cx0 + 6, re_cy0 + 3, mw - 12, nl, re_msg, re_msgc); }
     /* room list (top bar 'Rooms' or the pad's area 3) */
     if (re_rooms || re_focus == 2) { const int px = re_cx0 + 4, py = re_cy0 + 4, pw = 240 < cw - 8 ? 240 : cw - 8; int yy = py + 6;
         re_lrows = (ch - 8 - 6 - 16 - 22) / 13; if (re_lrows < 3) re_lrows = 3;

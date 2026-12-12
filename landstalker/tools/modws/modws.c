@@ -672,12 +672,13 @@ static void lk_ws_tabbar(void) {
 static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys = pairs (cap, word), NULL ends */
     const int LW = lk_ws_LW, LH = lk_ws_LH; ws_box(6, LH - 24, LW - 7, LH - 5, WS_PUR);
     int n = 0; while (keys[n]) n += 2;
-    int full = 12, caps = 12; for (int i = 0; i < n; i += 2) { int kw = ws_tw(lk_ws_cap(keys[i])) + 7 + 3, ww = ws_tw(lk_ws_tr(keys[i + 1])) + 12; full += kw + ww; caps += (i == 0 || i == n - 2) ? kw + ww : kw + 6; }
-    const int room = LW - 24, mode = full <= room ? 0 : caps <= room ? 1 : 2;   /* narrow window: the middle keys without their word (1), or only the first and the last key (2) */
+    int full = 12, caps = 12, wwd[32] = { 0 }; uint8_t sw[32]; for (int i = 0; i < n; i += 2) { int kw = ws_tw(lk_ws_cap(keys[i])) + 7 + 3, ww = ws_tw(lk_ws_tr(keys[i + 1])) + 12; full += kw + ww; caps += (i == 0 || i == n - 2) ? kw + ww : kw + 6; if (i / 2 < 32) { wwd[i / 2] = ww; sw[i / 2] = 1; } }
+    const int room = LW - 24, mode = full <= room ? 0 : caps <= room ? 1 : 2;   /* narrow window: middle keys lose their word (1), or only the first and the last key (2) */
+    if (mode == 1) { int t = full; while (t > room) { int bi = -1; for (int i = 2; i < n - 2 && i / 2 < 32; i += 2) if (sw[i / 2] && (bi < 0 || wwd[i / 2] > wwd[bi / 2])) bi = i; if (bi < 0) break; sw[bi / 2] = 0; t -= wwd[bi / 2] - 6; } }   /* bug test 2026-12-12: only as many words go as needed, the longest first (German lost all four middle words for one too many) */
     int x = 12; for (int i = 0; i < n; i += 2) { const int edge = i == 0 || i == n - 2;
         if (mode == 2 && !edge) continue;
         const int kx = x; x = ws_key(x, LH - 18, lk_ws_cap(keys[i])) + 3;   /* (the role key stays the hit key) */
-        if (mode == 0 || edge) x = ws_text(x, LH - 18, lk_ws_tr(keys[i + 1]), WS_WHITE, 0) + 12; else x += 3;
+        if (mode == 0 || edge || (i / 2 < 32 && sw[i / 2])) x = ws_text(x, LH - 18, lk_ws_tr(keys[i + 1]), WS_WHITE, 0) + 12; else x += 3;
         ws_hit(kx - 2, LH - 22, x - 4, LH - 6, WSH_KEY, 0, keys[i]); }
     if (right) { const char *r = lk_ws_tr(right); int rx = LW - 12 - ws_tw(r); if (rx > x) ws_text(rx, LH - 18, r, WS_GREY, 0); }   /* only when there is room */
 }
