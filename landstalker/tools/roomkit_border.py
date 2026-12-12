@@ -284,7 +284,26 @@ class Channel(Dual):
         self.badsrc = {s for s in srcs if any((s[0] + i, s[1] + j) in hitc for i in (-1, 0, 1) for j in (-1, 0, 1))}
         for d in (self.dsrc, self.dsrc9):
             for k, lst in d.items(): lst.sort(key=lambda e: (e[1] in self.badsrc, -e[0]))
+    BAND = 0.85   # the far bank cliff is painted in the top 0.85 of the far channel row (measured on Destel 726, rows 36 / 37)
+    @staticmethod
+    def endcell(Cs, e):   # the far row's last cell before land at +x: the original's only such corner is cut by the map edge
+        return e in Cs and (e[0] + 1, e[1]) not in Cs and (e[0], e[1] - 1) not in Cs
     def cellpixel(self, Cs, c, fx, fy):
+        if self.fill and fy < self.BAND:
+            # channel END toward +x (user 2026-12-13: 'die kleine Felsklippe abgehackt'): the cliff gets lower over the last cell and runs
+            # out at the end; the water below it is the straight piece moved up (its foam follows the cliff foot); the land beyond keeps
+            # no cliff pixels.  Only within the 3 x 3 neighbourhood (the composer's table).
+            if self.endcell(Cs, c) and (c[0] - 1, c[1]) in Cs:
+                sc = max(0.0, 1.0 - fx); C2 = Cs | {(c[0] + 1, c[1])}
+                if fy < self.BAND * sc: return self.cellpixel(C2, c, fx, fy / sc)
+                y2 = fy + self.BAND * (1 - sc)
+                if y2 < 1: return self.cellpixel(C2, c, fx, y2)
+                return self.px(self.fill[(fx >= 0.5) + 2 * (fy >= 0.5)], fx, fy)
+            if c not in Cs and self.endcell(Cs, (c[0] - 1, c[1])):
+                p = self._cellpixel(Cs, c, fx, fy)
+                return None if p is not None and tuple(p) not in self.GRASS else p
+        return self._cellpixel(Cs, c, fx, fy)
+    def _cellpixel(self, Cs, c, fx, fy):
         if self.fill and c in Cs:
             # the original channels are all 2 cells wide: a neighbourhood they never show (inside a wide area) took a 2-wide piece = the
             # far bank in every row (stripes, user 2026-12-12).  Such a quadrant with water on its own side and behind it (-x / -y) = pure
