@@ -61,7 +61,7 @@ CAP = [("empty", "Start with an empty room"), ("path", "Paint grounds"), ("plaza
        ("figwin", "Facing, texts, walking around"), ("plan", "Plan view"), ("done", "")]
 T0 = 4.0; TED = NED / 30.0; T1 = T0 + TED; T2 = T1 + 2.6
 GA0, GA1 = 70, 575; GB0, GB1 = 95, 305
-T3 = T2 + (GA1 - GA0) / 60.0; T4 = T3 + (GB1 - GB0) / 60.0; T5 = T4 + 5.5
+T3 = T2 + (GA1 - GA0) / 60.0; T4 = T3; T5 = T4 + 5.5   # (user 2026-12-12: the jump scene gB is left out)
 print("timeline: editor %.1f s, total %.1f s" % (TED, T5))
 def frame(t):
     if t < T0:   # title over the finished room (blurred)
@@ -82,7 +82,7 @@ def frame(t):
         return Image.blend(Image.new("RGB", (W, H)), img, min(1.0, (t - T2) / 0.4))
     if t < T4:
         img = GB.get(GB0 + (t - T3) * 60); return put_cap(img, "Jump on people and animals", t - T3, 0.2, T4 - T3, "tl")
-    bg = GB.get(GB1 - 1); a = min(1.0, (t - T4) / 0.6); f = min(1.0, (T5 - t) / 1.2)
+    bg = GA.get(GA1 - 1); a = min(1.0, (t - T4) / 0.6); f = min(1.0, (T5 - t) / 1.2)
     img = card(bg, [("ROOM EDITOR", "NotoSans-Medium.ttf", 96, AMBER, 12), ("EARLY PREVIEW  ·  WORK IN PROGRESS", "NotoSans-Regular.ttf", 32, (235, 235, 235), 6), ("PROJECT FRIDAY", "NotoSans-Thin.ttf", 60, (255, 255, 255), 10)], a, 170)
     return Image.blend(Image.new("RGB", (W, H)), img, f)
 def main():
