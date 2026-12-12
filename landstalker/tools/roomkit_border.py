@@ -284,36 +284,40 @@ class Channel(Dual):
         self.badsrc = {s for s in srcs if any((s[0] + i, s[1] + j) in hitc for i in (-1, 0, 1) for j in (-1, 0, 1))}
         for d in (self.dsrc, self.dsrc9):
             for k, lst in d.items(): lst.sort(key=lambda e: (e[1] in self.badsrc, -e[0]))
+    WATERC = frozenset({(0, 36, 144), (0, 108, 216), (108, 216, 252), (216, 216, 216)})   # the channel's water colours (Destel 726)
     BAND = 0.85   # the bank cliffs are painted in 0.85 of a cell of the channel's far row / column (measured on Destel 726)
-    VCH = frozenset((i, j) for i in (0, 1) for j in (-1, 0, 1))   # a straight channel along y; (0, 0) = its far (-x) column
-    HCH = frozenset((i, j) for i in (-1, 0, 1) for j in (0, 1))   # a straight channel along x; (0, 0) = its far (-y) row
     def cellpixel(self, Cs, c, fx, fy):
         if self.fill and c in Cs:
             # channel ENDS / BENDS (user 2026-12-13: the cliff must run round the corner, no water in the corner): where a far cliff
-            # meets a near bank (land at +x and -y, or at +y and -x) the original's only corner is cut by the map edge.  There the cliff
-            # turns the corner inside that cell: +x = the -x bank cliff mirrored (dark like the original's side walls), +y = the -y bank
-            # cliff mirrored (bright); every pixel takes the nearest cliff (mitre).  Not at the near (+x +y) corner: with the 3 x 3
-            # neighbourhood (the composer's table) a channel end and a bend look the same there, a wall would box every bend.
+            # meets a near bank (land at +x and -y, or at +y and -x) the original's only corner is cut by the map edge (the cliff stopped
+            # short of the corner).  There the cell is drawn as if the channel went on, so the cliff runs into the corner (user: 'die helle
+            # Klippe muss einfach noch in das Eck weitergehen'); the land beyond keeps no copied cliff / water pixels.  (Tried and rejected:
+            # the cliff running out over the cell, a mirrored dark side wall in the corner.)
             nx = (c[0] + 1, c[1]) not in Cs; ny = (c[0], c[1] + 1) not in Cs
             mx = (c[0] - 1, c[1]) not in Cs; my = (c[0], c[1] - 1) not in Cs
             ex = nx and my; ey = ny and mx
             if ex or ey:
-                cand = []
-                if ex and fx > 1 - self.BAND: cand.append(((1 - fx) / self.BAND, 0))
-                if ey and fy > 1 - self.BAND: cand.append(((1 - fy) / self.BAND, 1))
-                if my and fy < self.BAND: cand.append((fy / self.BAND, 2))
-                if mx and fx < self.BAND: cand.append((fx / self.BAND, 3))
-                if cand:
-                    d, w = min(cand)
-                    if w == 0: return self._cellpixel(self.VCH, (0, 0), d * self.BAND, fy)
-                    if w == 1: return self._cellpixel(self.HCH, (0, 0), fx, d * self.BAND)
-                    C2 = set(Cs)
-                    if ex: C2.add((c[0] + 1, c[1]))
-                    if ey: C2.add((c[0], c[1] + 1))
-                    return self._cellpixel(C2, c, fx, fy)
+                # the cell as if the channel went on (the far cliff runs into the corner) ...
+                C2 = set(Cs)
+                if ex: C2.add((c[0] + 1, c[1]))
+                if ey: C2.add((c[0], c[1] + 1))
+                p = self._cellpixel(C2, c, fx, fy)
+                # ... cut by the grass edge of the long near bank, carried straight up to the top of the cliff (user 2026-12-13: like the
+                # corner of two cliffs, only against a grass edge): where the near bank piece shows no water, its pixel wins
+                Ce = set(Cs)
+                if ex: Ce |= {(c[0], c[1] - 1), (c[0] - 1, c[1] - 1)}
+                if ey: Ce |= {(c[0] - 1, c[1]), (c[0] - 1, c[1] - 1)}
+                if ex and ey: Ce.add((c[0] - 1, c[1] - 1))
+                if (ex and fx > 0.5) or (ey and fy > 0.5):
+                    e = self._cellpixel(Ce, c, fx, fy)
+                    if e is None or tuple(e) not in self.WATERC: return e
+                return p
         if self.fill and c not in Cs:
-            q = (c[0] - 1, c[1]); r = (c[0], c[1] - 1)   # land beyond an end wall: no copied cliff / water pixels
-            if (q in Cs and (q[0], q[1] - 1) not in Cs) or (r in Cs and (r[0] - 1, r[1]) not in Cs):
+            q = (c[0] - 1, c[1]); r = (c[0], c[1] - 1)   # land beyond / beside a far-cliff corner: no copied cliff / water pixels
+            q2 = (c[0] - 1, c[1] + 1); r2 = (c[0] + 1, c[1] - 1)
+            def ex_(e): return e in Cs and (e[0] + 1, e[1]) not in Cs and (e[0], e[1] - 1) not in Cs
+            def ey_(e): return e in Cs and (e[0], e[1] + 1) not in Cs and (e[0] - 1, e[1]) not in Cs
+            if ex_(q) or ey_(r) or ex_(q2) or ey_(r2):
                 p = self._cellpixel(Cs, c, fx, fy)
                 return None if p is not None and tuple(p) not in self.GRASS else p
         return self._cellpixel(Cs, c, fx, fy)
