@@ -1,0 +1,221 @@
+{
+ "version": 1,
+ "note": "Figures for own rooms (room editor 'Figures', user 2026-12-12: own figure table, any number). The NPC entity types of docs/ENTITIES.md (ENTITY_NPC_*); pictures, colours and the four facings are cut from the player's ROM by tools/roomkit_cat.py (section FIGS): sprite graphic from SpriteGfxIdxLookup $01ABF2, colours 2..7 / 8..14 from SpritePaletteLUT $1A453A (lo $1A47E0 / hi $1A4BA0), 1 = $0CCC, 15 = black; standing frame 0, facing r (rotation r << 6): animation 0 (back) for r 0 / 3, 4 (front) for r 1 / 2, mirrored for r 1 / 3 (SetSpriteRotationAnimFlags $01979C). Origin = the entity's centre on the floor (sub_4144: screen x = X - Y, y = (X + Y) / 2 - Z, the same geometry as the room pictures).",
+ "figures": [
+  {
+   "type": 1,
+   "key": "old_man",
+   "label": "Old man"
+  },
+  {
+   "type": 2,
+   "key": "massan_bear_male",
+   "label": "Massan bear male"
+  },
+  {
+   "type": 3,
+   "key": "boy",
+   "label": "Boy"
+  },
+  {
+   "type": 11,
+   "key": "man_1",
+   "label": "Man 1"
+  },
+  {
+   "type": 12,
+   "key": "woman_1",
+   "label": "Woman 1"
+  },
+  {
+   "type": 13,
+   "key": "girl",
+   "label": "Girl"
+  },
+  {
+   "type": 14,
+   "key": "dog",
+   "label": "Dog"
+  },
+  {
+   "type": 15,
+   "key": "chicken",
+   "label": "Chicken"
+  },
+  {
+   "type": 16,
+   "key": "priest",
+   "label": "Priest"
+  },
+  {
+   "type": 47,
+   "key": "massan_bear_child",
+   "label": "Massan bear child"
+  },
+  {
+   "type": 48,
+   "key": "dwarf_male",
+   "label": "Dwarf male"
+  },
+  {
+   "type": 49,
+   "key": "gumi_bear_female",
+   "label": "Gumi bear female"
+  },
+  {
+   "type": 50,
+   "key": "soldier",
+   "label": "Soldier"
+  },
+  {
+   "type": 51,
+   "key": "madame_yard",
+   "label": "Madame yard"
+  },
+  {
+   "type": 52,
+   "key": "dexter",
+   "label": "Dexter"
+  },
+  {
+   "type": 63,
+   "key": "old_lady",
+   "label": "Old lady"
+  },
+  {
+   "type": 64,
+   "key": "gumi_bear_male",
+   "label": "Gumi bear male"
+  },
+  {
+   "type": 65,
+   "key": "gumi_bear_child",
+   "label": "Gumi bear child"
+  },
+  {
+   "type": 66,
+   "key": "fara_stake",
+   "label": "Fara stake"
+  },
+  {
+   "type": 67,
+   "key": "gumi_bear_praying",
+   "label": "Gumi bear praying"
+  },
+  {
+   "type": 69,
+   "key": "massan_bear_praying",
+   "label": "Massan bear praying"
+  },
+  {
+   "type": 71,
+   "key": "massan_bear_female",
+   "label": "Massan bear female"
+  },
+  {
+   "type": 72,
+   "key": "dwarf_female",
+   "label": "Dwarf female"
+  },
+  {
+   "type": 79,
+   "key": "woman_2",
+   "label": "Woman 2"
+  },
+  {
+   "type": 80,
+   "key": "man_2",
+   "label": "Man 2"
+  },
+  {
+   "type": 82,
+   "key": "ink",
+   "label": "Ink"
+  },
+  {
+   "type": 105,
+   "key": "kayla",
+   "label": "Kayla"
+  },
+  {
+   "type": 106,
+   "key": "wally",
+   "label": "Wally"
+  },
+  {
+   "type": 107,
+   "key": "woman_3",
+   "label": "Woman 3"
+  },
+  {
+   "type": 109,
+   "key": "man_in_bed",
+   "label": "Man in bed"
+  },
+  {
+   "type": 110,
+   "key": "arthur",
+   "label": "Arthur"
+  },
+  {
+   "type": 111,
+   "key": "kayla_in_bath",
+   "label": "Kayla in bath"
+  },
+  {
+   "type": 115,
+   "key": "old_man_yellow",
+   "label": "Old man yellow"
+  },
+  {
+   "type": 116,
+   "key": "man_blue_shirt",
+   "label": "Man blue shirt"
+  },
+  {
+   "type": 117,
+   "key": "chef",
+   "label": "Chef"
+  },
+  {
+   "type": 118,
+   "key": "princess",
+   "label": "Princess"
+  },
+  {
+   "type": 121,
+   "key": "sailor",
+   "label": "Sailor"
+  },
+  {
+   "type": 122,
+   "key": "pockets",
+   "label": "Pockets"
+  },
+  {
+   "type": 123,
+   "key": "skeleton_priest",
+   "label": "Skeleton priest"
+  },
+  {
+   "type": 128,
+   "key": "moralis",
+   "label": "Moralis"
+  },
+  {
+   "type": 132,
+   "key": "gnome",
+   "label": "Gnome"
+  },
+  {
+   "type": 156,
+   "key": "magic_fox",
+   "label": "Magic fox"
+  },
+  {
+   "type": 158,
+   "key": "duke_chair",
+   "label": "Duke chair"
+  }
+ ]
+}

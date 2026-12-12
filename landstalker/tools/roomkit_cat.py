@@ -122,6 +122,51 @@ def back_walls(rom, B):   # roomkit/backwalls.json -> section BWAL: u8 n sets; h
         out += struct.pack('<%dH' % (N * N), *bg) + struct.pack('<%dH' % (N * N), *mi) + struct.pack('<%dH' % (N * N), *fg)
     return out
 
+def figures(rom):   # roomkit/figures.json -> section FIGS: u16 n; per figure u8 type, key[24], label[32], 4 poses (facing r = rotation r << 6): int16 x0, y0 (top left relative to the
+    # origin = the entity's centre on the floor), u16 w, h, then w * h u16 pixels (9 bit colour, 0xFFFF = see-through); colours from the figure's own palette (no per-room palette limit)
+    import romsprite
+    d = json.load(open(os.path.join(T.KIT, 'figures.json'))); W = lambda a: struct.unpack('>H', rom[a:a + 2])[0]
+    def gfx_of(t):
+        a = 0x1ABF2
+        for _ in range(512):
+            if rom[a + 1] == t: return rom[a]
+            if rom[a] == 0xFF and rom[a + 1] == 0xFF: return None
+            a += 2
+        return None
+    def pal_of(t):
+        p = [0] * 16; p[1] = 0x0CCC; a = 0x1A453A
+        while rom[a] != 0xFF:
+            if rom[a] == t:
+                v = rom[a + 1]
+                if v & 0x80:
+                    for j in range(7): p[8 + j] = W(0x1A4BA0 + 14 * (v & 0x7F) + 2 * j)
+                else:
+                    for j in range(6): p[2 + j] = W(0x1A47E0 + 12 * (v & 0x7F) + 2 * j)
+            a += 2
+        return p
+    out = b''; n = 0
+    for f in d['figures']:
+        t = f['type']; g = gfx_of(t)
+        if g is None: continue
+        pal = pal_of(t); rec = struct.pack('<B', t) + f['key'].encode()[:23].ljust(24, b'\0') + f['label'].encode()[:31].ljust(32, b'\0')
+        for r in range(4):
+            fr = romsprite.frame(rom, g, 4 if r in (1, 2) else 0, 0); flip = r & 1; px = {}; ti = 0
+            for (x, y, w, h) in fr['pieces']:
+                for cx in range(w):
+                    for cy in range(h):
+                        for yy in range(8):
+                            for xx in range(8):
+                                b = fr['tiles'][ti * 32 + yy * 4 + xx // 2] if ti * 32 + yy * 4 + xx // 2 < len(fr['tiles']) else 0; c = (b >> 4) & 15 if xx % 2 == 0 else b & 15
+                                if c:
+                                    X = x + cx * 8 + xx; Y = y + cy * 8 + yy
+                                    px[(-X - 1 if flip else X, Y)] = c9(pal[c]) if pal[c] else 0x200   # (0x200: opaque black, the outline)
+                        ti += 1
+            if not px: px = {(0, 0): 0xFFFF}
+            x0 = min(k[0] for k in px); x1 = max(k[0] for k in px); y0 = min(k[1] for k in px); y1 = max(k[1] for k in px); w = x1 - x0 + 1; h = y1 - y0 + 1
+            rec += struct.pack('<hhHH', x0, y0, w, h) + struct.pack('<%dH' % (w * h), *[px.get((x0 + i, y0 + j), 0xFFFF) for j in range(h) for i in range(w)])
+        out += rec; n += 1
+    return struct.pack('<H', n) + out
+
 def exit_looks(rom, B, setname):
     looks = json.load(open(os.path.join(T.KIT, 'sets', setname + '.json'))).get('exit_looks', {})
     out = struct.pack('<I', len(looks))
@@ -233,7 +278,7 @@ if __name__ == '__main__':
     rom = open(sys.argv[1], 'rb').read(); OUT = sys.argv[2]; setname = sys.argv[3] if len(sys.argv) > 3 else 'destel_terrace'
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
-    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('END ', b'')
+    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom)
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('FIGS', fg) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))
