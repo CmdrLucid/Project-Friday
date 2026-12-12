@@ -10,8 +10,10 @@ lkr_compose) reads them and blocks their cells (0x4000).  This patch shows and r
  * DRAWING (vdp_render.c, own renderer CPU loop; own rooms never take the GPU line path, patch_ownroom.py late): a figure pixel shows unless the
    scenery's 3D point is in front (z16 > K - row + 4, the rule of the game's figures in own rooms) or a game sprite pixel of a figure further in
    front (lk_or_spk > K) or an effect piece without depth (32767) is there; the text box / HUD (src 4) always wins.  Fades: the room line's
-   fade level (DarkenColour, lk_o_darken), as the own room picture.  Light: drawn as a sprite pixel (no shading of the scenery kind); figure
-   shadows not yet.
+   fade level (DarkenColour, lk_o_darken), as the own room picture.
+ * LIGHT + SHADOWS (v2, 'late' call after patch_gpulight.py): the own figures nearest to Nigel join the light's figure list lk_lt_f (as the
+   statues of LK_STATFIG: world foot, screen anchor through Nigel's own, type -1) with tags 200 + figure index; every figure pixel carries
+   its tag (lk_sf_t -> lk_gl_classify = lit as that figure, lk_gl_clstag = its silhouette), so they are lit like Nigel and cast shadows.
  * TALKING: CheckTalk $006E20 (ProcessActionButton -> the entity in front of Nigel) runs first; when it found nobody, an own figure on the cell in
    front of Nigel (8 and 14 units ahead in his facing, height within 2.5 units) turns to him, its first talk tab's pages are shown with the game's
    own text box: per page DisplayTextFromScriptWord $028DAC with a carrier string id; the next InitCompString $022FCC serves the page from the
@@ -20,14 +22,15 @@ lkr_compose) reads them and blocks their cells (0x4000).  This patch shows and r
    (loc_6F5A: g_Controller1State &= $60, g_SwordButtonMask $FF113D = $60, carry set).
 Inert outside own rooms (Off = bit exact): the hooks pass through when the room has no own figures.
 LANDSTALKER_OWNFIG_LOG=1 = test aid (talk probes, layer builds).
-Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp"""
+Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp [late]"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFIG v1"
+VER = "LK_OWNFIG v2"
+LATE = len(sys.argv) > 2 and sys.argv[2] == "late"
 
 p = os.path.join(root, "src/func_table.c")
 s = open(p).read()
-if VER not in s:
+if not LATE and VER not in s:
     assert "typedef struct { uint16_t id; uint16_t n; const uint8_t *w; } LkLgStr;" in s, "func_table.c: run patch_lang.py first"
     j = "static void lk_or_json(const char *fnm, int auto_room) {"
     assert s.count(j) == 1, "func_table.c: run patch_ownroom.py first (lk_or_json not found)"
@@ -42,16 +45,16 @@ if VER not in s:
 /* ---- LK_OWNFIG v1: own figures of own rooms in the game (tools/patch_ownfig.py, docs/ROOM_EDITOR_PLAN.md 'FIGURES') ---- */
 #define LK_OF_MAXF 128
 typedef struct { int fi, x, y, h, face, npage; char *page[LKR_PAGES]; } lk_of_fig;
-typedef struct { int room, W, H, U0, V0, n; lk_of_fig f[LK_OF_MAXF]; uint16_t *col; int16_t *k, *gv; } lk_of_t;   /* col: 9-bit colour (0x200 black, 0xFFFF none); k: depth 8 (x + y + 1); gv: picture row (V) of the figure's feet */
+typedef struct { int room, W, H, U0, V0, n; lk_of_fig f[LK_OF_MAXF]; uint16_t *col; int16_t *k, *gv; uint8_t *id; } lk_of_t;   /* col: 9-bit colour (0x200 black, 0xFFFF none); k: depth 8 (x + y + 1); gv: picture row (V) of the figure's feet */
 static lk_of_t *lk_of_rooms[LK_OR_MAX];
 static void *lk_of_grave[8]; static int lk_of_gi;   /* replaced layers / rooms are freed some replacements later (the old one may still be drawn) */
 static int lk_of_log = -1;
 static void lk_of_bury(void *q) { free(lk_of_grave[lk_of_gi]); lk_of_grave[lk_of_gi] = q; lk_of_gi = (lk_of_gi + 1) & 7; }
 static void lk_of_paint(lk_of_t *o) {   /* the figure layer, back to front (x + y), as the editor's View */
-  const size_t N = (size_t)o->W * (size_t)o->H; uint16_t *col; int16_t *k, *gv; int ord[LK_OF_MAXF], i, a, b, ox = o->U0 - 1184, oy = o->V0 - 192;
+  const size_t N = (size_t)o->W * (size_t)o->H; uint16_t *col; int16_t *k, *gv; uint8_t *id; int ord[LK_OF_MAXF], i, a, b, ox = o->U0 - 1184, oy = o->V0 - 192;
   if (!lk_or_cat || N == 0) return;
-  col = (uint16_t *)malloc(N * sizeof *col); k = (int16_t *)malloc(N * sizeof *k); gv = (int16_t *)malloc(N * sizeof *gv);
-  if (!col || !k || !gv) { free(col); free(k); free(gv); return; }
+  col = (uint16_t *)malloc(N * sizeof *col); k = (int16_t *)malloc(N * sizeof *k); gv = (int16_t *)malloc(N * sizeof *gv); id = (uint8_t *)malloc(N);
+  if (!col || !k || !gv || !id) { free(col); free(k); free(gv); free(id); return; }
   for (i = 0; i < (int)N; i++) col[i] = 0xFFFF;
   for (i = 0; i < o->n; i++) ord[i] = i;
   for (a = 0; a < o->n; a++) for (b = a + 1; b < o->n; b++) if (o->f[ord[b]].x + o->f[ord[b]].y < o->f[ord[a]].x + o->f[ord[a]].y) { const int t2 = ord[a]; ord[a] = ord[b]; ord[b] = t2; }
@@ -63,15 +66,15 @@ static void lk_of_paint(lk_of_t *o) {   /* the figure layer, back to front (x + 
       if (c == 0xFFFF) continue;
       pi = fx + G->pose[r].x0 + u - ox; pj = fy + G->pose[r].y0 + v - oy;
       if (pi < 0 || pj < 0 || pi >= o->W || pj >= o->H) continue;
-      col[pj * o->W + pi] = c; k[pj * o->W + pi] = (int16_t)K; gv[pj * o->W + pi] = (int16_t)(fy + 192); } }
-  { uint16_t *oc = o->col; int16_t *okk = o->k, *og = o->gv; o->col = col; o->k = k; o->gv = gv; if (oc) { lk_of_bury(oc); lk_of_bury(okk); lk_of_bury(og); } }
+      col[pj * o->W + pi] = c; k[pj * o->W + pi] = (int16_t)K; gv[pj * o->W + pi] = (int16_t)(fy + 192); id[pj * o->W + pi] = (uint8_t)ord[i]; } }
+  { uint16_t *oc = o->col; int16_t *okk = o->k, *og = o->gv; uint8_t *oi = o->id; o->col = col; o->k = k; o->gv = gv; o->id = id; if (oc) { lk_of_bury(oc); lk_of_bury(okk); lk_of_bury(og); lk_of_bury(oi); } }
   if (lk_of_log) printf("ownfig: room %d layer painted, %d figure(s)\n", o->room, o->n);
 }
 static void lk_of_take(const lk_or_t *r, lkr_room *R) {   /* lk_or_json: the composed room's figures (the pages are taken over) */
   lk_of_t *o; int i, k;
   if (lk_of_log < 0) lk_of_log = getenv("LANDSTALKER_OWNFIG_LOG") != NULL;   /* test aid: talk probes / layer builds */
   if (r->room < 816 || r->room >= LK_OR_MAX) return;
-  if (lk_of_rooms[r->room]) { lk_of_t *d = lk_of_rooms[r->room]; for (i = 0; i < d->n; i++) for (k = 0; k < d->f[i].npage; k++) free(d->f[i].page[k]); lk_of_bury(d->col); lk_of_bury(d->k); lk_of_bury(d->gv); lk_of_rooms[r->room] = NULL; lk_of_bury(d); }
+  if (lk_of_rooms[r->room]) { lk_of_t *d = lk_of_rooms[r->room]; for (i = 0; i < d->n; i++) for (k = 0; k < d->f[i].npage; k++) free(d->f[i].page[k]); lk_of_bury(d->col); lk_of_bury(d->k); lk_of_bury(d->gv); lk_of_bury(d->id); lk_of_rooms[r->room] = NULL; lk_of_bury(d); }
   if (!R->nfig) return;
   o = (lk_of_t *)calloc(1, sizeof *o); if (!o) return;
   o->room = r->room; o->W = r->W; o->H = r->H; o->U0 = r->U0; o->V0 = r->V0;
@@ -81,13 +84,22 @@ static void lk_of_take(const lk_or_t *r, lkr_room *R) {   /* lk_or_json: the com
   lk_of_rooms[r->room] = o;
 }
 static lk_of_t *lk_of_get(int room) { return (lk_or_get(room) && lk_of_rooms[room] && lk_of_rooms[room]->n) ? lk_of_rooms[room] : NULL; }
-int lk_of_px(int room, int U, int V, int *kk, int *gv) {   /* for the own renderer: figure pixel at image point (U, V), -1 = none, else 9-bit colour (0x200 = black); kk = depth, gv = picture row of the feet */
+int lk_of_px(int room, int U, int V, int *kk, int *gv, int *tg) {   /* for the own renderer: figure pixel at image point (U, V), -1 = none, else 9-bit colour (0x200 = black); kk = depth, gv = picture row of the feet, tg = light tag 200 + figure index (v2) */
   const lk_of_t *o = lk_of_get(room); int i, j, c;
   if (!o || !o->col) return -1;
   i = U - o->U0; j = V - o->V0;
   if (i < 0 || j < 0 || i >= o->W || j >= o->H) return -1;
   c = o->col[j * o->W + i]; if (c == 0xFFFF) return -1;
-  *kk = o->k[j * o->W + i]; *gv = o->gv[j * o->W + i]; return c;
+  *kk = o->k[j * o->W + i]; *gv = o->gv[j * o->W + i]; *tg = o->id[j * o->W + i] < 40 ? 200 + o->id[j * o->W + i] : 0; return c;
+}
+int lk_of_light(int room, int16_t (*out)[4], int max) {   /* v2: the own figures for the light's figure list, nearest to Nigel first: world foot x, y, z, tag 200 + index (figures 40.. get no tag) */
+  const lk_of_t *o = lk_of_get(room); int n = 0, i, j, d[LK_OF_MAXF], ord[LK_OF_MAXF]; const int px = bus_read16(0xFF5414u), py = bus_read16(0xFF5416u);
+  if (!o || max <= 0) return 0;
+  for (i = 0; i < o->n && i < 40; i++) { const int fx = (o->f[i].x + 12) * 16 + 8, fy = (o->f[i].y + 12) * 16 + 8; d[n] = (fx - px) * (fx - px) + (fy - py) * (fy - py); ord[n++] = i; }
+  for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (d[j] < d[i]) { int t = d[i]; d[i] = d[j]; d[j] = t; t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
+  if (n > max) n = max;
+  for (i = 0; i < n; i++) { const lk_of_fig *F = &o->f[ord[i]]; out[i][0] = (int16_t)((F->x + 12) * 16 + 8); out[i][1] = (int16_t)((F->y + 12) * 16 + 8); out[i][2] = (int16_t)(16 * F->h); out[i][3] = (int16_t)(200 + ord[i]); }
+  return n;
 }
 /* talking */
 static gen_func_t lk_of_o_ct, lk_of_o_ics;
@@ -155,18 +167,49 @@ void lk_of_install(void) {
 
 p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
 s = open(p).read()
-if VER not in s:
+if not LATE and VER not in s:
     d = "static int16_t lk_or_spk[224][448];"
     assert s.count(d) == 1, "vdp_render.c: run patch_ownroom.py first"
-    s = s.replace(d, "extern int lk_of_px(int room, int U, int V, int *kk, int *gv);   /* " + VER + " (tools/patch_ownfig.py) */\n" + d, 1)
+    s = s.replace(d, "extern int lk_of_px(int room, int U, int V, int *kk, int *gv, int *tg);   /* " + VER + " (tools/patch_ownfig.py) */\n" + d, 1)
     b = "      lk_o_shok[i] = (!black"
     assert s.count(b) == 1, "vdp_render.c: own renderer pixel loop changed"
-    hook = ("      if (!black && !margin && src != 4 && lk_or_room_on(rm)) {   /* " + VER + ": own figures (their layer in the picture's image space); hidden by scenery in front (z16 rule) and by game figures further in front */\n"
-            "        int U = ubase + x - lk_sm_sxn, V = vbase - lk_sm_syn, fk = 0, fg = 0, fc = lk_of_px(rm, U, V, &fk, &fg);\n"
+    hook = ("      int lk_of_tg = 0;   /* v2: light tag of a drawn own figure pixel (read by the late part: lk_sf_t) */\n"
+            "      if (!black && !margin && src != 4 && lk_or_room_on(rm)) {   /* " + VER + ": own figures (their layer in the picture's image space); hidden by scenery in front (z16 rule) and by game figures further in front */\n"
+            "        int U = ubase + x - lk_sm_sxn, V = vbase - lk_sm_syn, fk = 0, fg = 0, ft = 0, fc = lk_of_px(rm, U, V, &fk, &fg, &ft);\n"
             "        if (fc >= 0) { const int sok = sl >= 0 && sl < 224 && si >= 0 && si < 448, zs = lk_or_z(rm, U, V); int show = !(zs != -32768 && zs > fk - (V - 192) + 4);\n"
             "          if (show && src == 1 && (!sok || lk_or_spk[sl][si] == 32767 || lk_or_spk[sl][si] > fk)) show = 0;\n"
             "          if (show) { int c = fc & 0x1FF; if (c && lk_o_lvl0) { int md = lk_o_darken(((c >> 6) & 7) << 9 | ((c >> 3) & 7) << 5 | (c & 7) << 1, lk_o_lvl0); c = ((md >> 9) & 7) << 6 | ((md >> 5) & 7) << 3 | ((md >> 1) & 7); }   /* fades as the room picture */\n"
-            "            col = pixel_lut[1][c]; pick = 0; if (sok) { src = 1; lk_o_sprd[sl][si] = (int16_t)(line + fg - V); } else src = 3; } } }\n")
+            "            col = pixel_lut[1][c]; pick = 0; lk_of_tg = ft; if (sok) { src = 1; lk_o_sprd[sl][si] = (int16_t)(line + fg - V); } else src = 3; } } }\n")
     s = s.replace(b, hook + b, 1)
     open(p, "w").write(s)
     print("vdp_render.c patched:", VER)
+
+# ---- late part (v2, after patch_gpulight.py): light + shadows of own figures ----
+if LATE:
+    VL = "LK_OWNFIG_LATE v2"
+    p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
+    s = open(p).read()
+    if VL not in s:
+        assert "int lk_of_tg = 0;" in s, "vdp_render.c: run patch_ownfig.py (first part) first"
+        a = "      int lk_sf_t = (lk_gl_real && lk_sf_n && !black && !lk_o_ovw) ? lk_sf_at(ubase + x - lk_sm_sxn, vbase - lk_sm_syn, ai) : 0;"
+        assert s.count(a) == 1, "vdp_render.c: run patch_gpulight.py first (LK_STATFIG tag line not found)"
+        s = s.replace(a, "      int lk_sf_t = (lk_gl_real && lk_of_tg && !lk_o_ovw) ? lk_of_tg : (lk_gl_real && lk_sf_n && !black && !lk_o_ovw) ? lk_sf_at(ubase + x - lk_sm_sxn, vbase - lk_sm_syn, ai) : 0;   /* " + VL + ": an own figure pixel carries its figure's tag */", 1)
+        a = "  if (sft && (src == 2 || src == 3)) for (j = 0;"
+        assert s.count(a) == 1, "vdp_render.c: lk_gl_classify statue line changed"
+        s = s.replace(a, "  if (sft && (src == 2 || src == 3 || (src == 1 && sft >= 200 && sft < 240))) for (j = 0;", 1)
+        a = "o[y * 448 + x] = c | (c << 8) | ((uint32_t)(sp ? (lk_lt_spre2[y][x] ? lk_lt_spre2[y][x] : sf) : 0) << 16) | ((uint32_t)(sp ? lk_lt_spre[y][x] : sf) << 24); }"
+        assert s.count(a) == 1, "vdp_render.c: lk_gl_clstag changed"
+        s = s.replace(a, "if (sf >= 200 && sf < 240) sp = 0;   /* " + VL + ": an own figure drawn over a game sprite: its own silhouette */ " + a, 1)
+        a = "      lk_sf_q[lk_sf_n++] = q; lk_lt_nf++; } }\n"
+        assert s.count(a) == 1, "vdp_render.c: LK_STATFIG figure list block changed"
+        s = s.replace(a, a + r"""  { extern int lk_of_light(int room, int16_t (*o)[4], int max); int16_t of[16][4]; int nj = -1, n, k;   /* """ + VL + r""": own figures join the figure list (as the statues) */
+    for (k = 0; k < lk_lt_nf; k++) if (lk_lt_f[k].tag == 1) { nj = k; break; }
+    n = (nj >= 0 && lk_lt_nf < 16) ? lk_of_light(lk_o_room, of, 16 - lk_lt_nf) : 0;
+    for (k = 0; k < n; k++) { const lk_lt_fig *N = &lk_lt_f[nj]; lk_lt_fig *F = &lk_lt_f[lk_lt_nf]; float du = (float)N->ax - (N->fx - N->fy), dv = (float)N->ay - ((N->fx + N->fy) * 0.5f - N->fz);
+      F->fx = (float)of[k][0]; F->fy = (float)of[k][1]; F->fz = (float)of[k][2];
+      F->ax = (int)lroundf(F->fx - F->fy + du); F->ay = (int)lroundf((F->fx + F->fy) * 0.5f - F->fz + dv); F->tag = of[k][3]; F->type = -1; F->bsplit = 0.0f;
+      F->sun = lk_lt_sun ? lk_lt_sd[2] * fminf(lk_lt_sunvis(F->fx, F->fy, F->fz + 20.0f, 0), lk_lt_plantvis(F->fx, F->fy, F->fz + 20.0f)) : lk_lt_key ? lk_lt_keyvis(F->fx, F->fy, F->fz + 20.0f) : 0.0f;
+      lk_lt_nf++; } }
+""", 1)
+        open(p, "w").write(s)
+        print("vdp_render.c patched:", VL)

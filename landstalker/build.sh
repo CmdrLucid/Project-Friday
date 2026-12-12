@@ -253,6 +253,8 @@ python3 tools/patch_winmem.py .deps/genrecomp
 python3 tools/patch_gpucomp.py .deps/genrecomp
 # Own rooms, late part: their lines stay on the CPU picture path (tools/patch_ownroom.py late; after patch_gpucomp.py)
 python3 tools/patch_ownroom.py .deps/genrecomp late
+# Own figures, late part: lit as figures + their shadows (tools/patch_ownfig.py late; after patch_gpulight.py)
+python3 tools/patch_ownfig.py .deps/genrecomp late
 # Light of a new room prepared in the black frames of the room change (LK_GL5PRE v1, LANDSTALKER_GL5_PRE=0 = old; tools/patch_lightpre.py; needs patch_gpucomp)
 python3 tools/patch_lightpre.py .deps/genrecomp
 # De-Dither on the GPU: the smoothing as a shader pass after the GPU composition, the GPU lines stay on (LK_DDGPU v1, tools/patch_ddgpu.py; CPU de-dither = fallback)
