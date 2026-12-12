@@ -350,6 +350,15 @@ static uint32_t re_hcol(int lv) {   /* Plan: one clearly own colour per floor he
     if (lv < 0) return neg[-lv - 1 < 2 ? -lv - 1 : 2];
     return pos[lv < 12 ? lv : 12];
 }
+static int re_wkind(int x, int y) {   /* Plan: 1 = water (rivers / channels / lakes, the 'Water' group without ice), 2 = lava, 0 = other (user 2026-12-12: 'Wasser sollte erkennbar sein, auch in der Planuebersicht') */
+    if (!re_cat || !re_m.gd[x][y]) return 0; const int gi = lkr_ground(re_cat, re_gk[re_m.gd[x][y] - 1]); if (gi < 0) return 0; const lkc_ground *G = &re_cat->gr[gi];
+    if (G->group >= 0 && G->group < re_cat->ngrp && !strcmp(re_cat->grs[G->group], "Lava")) return 2;
+    if ((G->group >= 0 && G->group < re_cat->ngrp && !strcmp(re_cat->grs[G->group], "Water") && strcmp(G->key, "ice")) || G->blocked) return 1;
+    return 0; }
+static uint32_t re_wpat(int k, int ex, int ey) {   /* Plan: water / lava pattern inside a cell (ex, ey 0..31 along x / y): waves, so it is not taken for the blue minus heights */
+    const int wv = (ey + ((ex >> 2) & 1 ? 1 : 0) * 2 + ((ex >> 3) & 1 ? 1 : 0)) & 7;
+    if (k == 2) return wv == 0 ? 0xFFFFD27Au : 0xFFC8461Eu;
+    return wv == 0 ? 0xFFA8DCFAu : 0xFF1E5FB4u; }
 static int re_hdark(uint32_t c) { return (((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255)) / 10 > 140; }   /* a light colour: dark text on it */
 static int re_hh(int x, int y) { return re_plan ? 0 : re_m.h[x][y]; }
 static void re_cellpt(int x, int y, int h, int *px, int *py) { *px = 16 * (x - y); *py = 8 * (x + y) - 16 * h; }   /* BG-relative picture point of a cell corner */
@@ -760,7 +769,7 @@ static void lk_re_page(void) {
             const int x = (int)floor(fx), y = (int)floor(fy); uint32_t c = 0xFF101218u;
             if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H) { const int h = re_m.h[x][y], ex = (int)((fx - x) * 32), ey = (int)((fy - y) * 32);
                 if (!h) c = ((x + y) & 1) ? 0xFF16161Cu : 0xFF1C1C24u;   /* a hole: dark checker */
-                else c = re_hcol(h - re_m.g);   /* one colour per height (the ground is in the View) */
+                else { const int wk = re_wkind(x, y); c = wk ? re_wpat(wk, ex, ey) : re_hcol(h - re_m.g); }   /* one colour per height (the ground is in the View); water / lava: their wave pattern */
                 const int wx = x + 1 < re_m.W ? re_m.h[x + 1][y] : -1, wy = y + 1 < re_m.H ? re_m.h[x][y + 1] : -1, vx = x > 0 ? re_m.h[x - 1][y] : -1, vy = y > 0 ? re_m.h[x][y - 1] : -1;
                 if ((ex >= 30 && wx >= 0 && wx != h) || (ey >= 30 && wy >= 0 && wy != h) || (ex <= 1 && vx >= 0 && vx != h) || (ey <= 1 && vy >= 0 && vy != h)) c = 0xFFF0E6C8u;   /* a height step: a light line */
                 else if (ex < Z || ey < Z) c = re_shade(c, 72); }   /* the grid (one logical pixel wide at every zoom) */
@@ -782,7 +791,13 @@ static void lk_re_page(void) {
           #undef RE_SYM
           { int seen[64], ns = 0; for (int y = 0; y < re_m.H; y++) for (int x = 0; x < re_m.W; x++) if (re_m.h[x][y]) { const int lv = re_m.h[x][y] - re_m.g; int k = 0; while (k < ns && seen[k] != lv) k++; if (k == ns && ns < 64) seen[ns++] = lv; }   /* legend: the heights in this room */
             for (int a = 0; a < ns; a++) for (int b = a + 1; b < ns; b++) if (seen[b] < seen[a]) { const int t2 = seen[a]; seen[a] = seen[b]; seen[b] = t2; }
-            int lx = re_cx0 + 6; const int ly = re_cy1 - 20, lw = ws_tw(lk_ws_tr("Height")) + 10 + ns * 30; if (lw < re_cx1 - re_cx0 - 12) { re_pill(lx - 3, ly - 3, lw + 2, 20, RE_PANEL); ws_text(lx, ly + 1, lk_ws_tr("Height"), RE_DIM, 0); lx += ws_tw(lk_ws_tr("Height")) + 6;
+            int lx = re_cx0 + 6; const int ly = re_cy1 - 20; int hw = 0, hl = 0, cww = 0;   /* water / lava chips first (2026-12-12), then 'Height' and the heights */
+            for (int y = 0; y < re_m.H; y++) for (int x = 0; x < re_m.W; x++) if (re_m.h[x][y]) { const int k = re_wkind(x, y); hw |= k == 1; hl |= k == 2; }
+            if (hw) cww += ws_tw(lk_ws_tr("Water")) + 14; if (hl) cww += ws_tw(lk_ws_tr("Lava")) + 14;
+            const int lw = cww + ws_tw(lk_ws_tr("Height")) + 10 + ns * 30; if (lw < re_cx1 - re_cx0 - 12) { re_pill(lx - 3, ly - 3, lw + 2, 20, RE_PANEL);
+              for (int k = 1; k <= 2; k++) if (k == 1 ? hw : hl) { const char *wl = lk_ws_tr(k == 1 ? "Water" : "Lava"); const int ww = ws_tw(wl) + 10;
+                  for (int j = 0; j < 14; j++) for (int i = 0; i < ww; i++) ws_rect(lx + i, ly + j, 1, 1, re_wpat(k, i * 2, j * 2)); ws_rect(lx + 3, ly + 1, ww - 6, 12, k == 1 ? 0xFF1E5FB4u : 0xFFC8461Eu); ws_text(lx + 5, ly + 1, wl, 0xFFF0F0F0u, 0); lx += ww + 4; }
+              ws_text(lx, ly + 1, lk_ws_tr("Height"), RE_DIM, 0); lx += ws_tw(lk_ws_tr("Height")) + 6;
               for (int a = 0; a < ns; a++) { snprintf(nb, sizeof nb, "%d", seen[a]); re_pill(lx, ly, 26, 14, re_hcol(seen[a])); ws_text(lx + 13 - ws_tw(nb) / 2, ly + 1, nb, re_hdark(re_hcol(seen[a])) ? 0xFF0C0E14u : 0xFFF0F0F0u, 0); if (seen[a] == re_hsel) re_frame(lx - 1, ly - 1, 28, 16, WS_GOLD); lx += 30; } } }
         } }
     else if (re_R) { const int ox = re_R->U0 - 1184, oy = re_R->V0 - 192;
