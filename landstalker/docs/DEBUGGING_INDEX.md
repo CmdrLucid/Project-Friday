@@ -333,3 +333,4 @@
 - L2610: Room editor rework + own room exits (2026-12-12, HANDOFF 0a665)
 - L2618: 2026-12-12 late (HANDOFF 0a666): back walls, cave doors, room size, plan water, figures stage 1 (editor)
 - L2625: Own figures in the game (2026-12-12 night, HANDOFF 0a667)
+- L2630: Own figures: shadows, walking, room editor bug test (2026-12-12 night, HANDOFF 0a667 (2) / 0a668 / 0a669)

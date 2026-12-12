@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 61-66
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1180-1191
-- 1. Where we are: lines 1192-1400
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1401-1856
-- 3. How the user works (important): lines 1857-1872
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1873-1897
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1898-1906
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1907-1912
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1913-1961
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1962-1971
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1972-1973
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1974-1976
-- NEXT STEPS, newest first: -414 1402, -413 1403, -412 1404, -411 1405, -410 1406, -409 1407, -408 1408, -407 1409, -406 1410, -405 1411
+- 1. Where we are: lines 1192-1401
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1402-1857
+- 3. How the user works (important): lines 1858-1873
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1874-1898
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1899-1907
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1908-1913
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1914-1962
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1963-1972
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1973-1974
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1975-1977
+- NEXT STEPS, newest first: -414 1403, -413 1404, -412 1405, -411 1406, -410 1407, -409 1408, -408 1409, -407 1410, -406 1411, -405 1412
 - Newest entries:
   - 0a669 line 198: 2026-12-12 night 3 (Deck, Opus 5.5 lead + 1 Sonnet agent (scripted UI sweep, isolated copy edrun/); code re...
   - 0a668 line 200: 2026-12-12 night 2 (Deck, Opus 5.5 lead, no agents; headless / hidden-window pictures + scripted editor run...
@@ -1190,6 +1190,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-12 night SESSION END (Opus 5.5 lead, 3 Sonnet agents (docs, UI sweep); `dev` = this docs commit, main unchanged):** NOTHING of this session was played by the user (headless / hidden-window pictures, scripted isolated editor runs). Built: OWN FIGURES IN THE GAME (0a667: drawn with own colours, occlusion, fades, talk with the editor's pages; (2) light + shadows), WALKING FIGURES (0a668: FIGW walk frames, move / area, editor rows Movement / Walk range), ROOM EDITOR BUG TEST (0a669: 9 fixes, small points written down). Original game unchanged: rec_20261206_1803 replays exact. Next: the user tries figures + editor fixes (NEXT -414 / -413 / -411); later more than 16 figures in the light (-412). Scratch kept for the user's test: ~/Project-Friday-Test/lktest/ownfig (test rooms room_1300..1303, edrun / edrun2 isolated editor copies; delete when the figure topic is done).
 - **2026-12-10 SESSION END (Opus 5.5 lead, 1 Sonnet research agent; `dev` = this docs commit, main unchanged):** NOTHING of this session was played by the user yet (all headless / hidden-window). Built: room editor 'Warp tree' label; RetroArch slang shaders via librashader (LK_RASHADER v2: Options > Shader bar with our filters, folder / preset pick lists, live preset parameters, picture kept under the bar; Linux library only in the Deck build via tools/get_librashader.sh, release packages NOT yet); own achievements (LK_ACH v1: 16, message B + sound D, Options > Comfort rows + list, challenge rule visible). Local-only work for the user: sprint frame template + reading of the user's drawing (SPRINT_IDEAS, user to rework in a pixel program), achievement mock-ups / sounds (~/Project-Friday-Test/Mockups). Open: user tests -392 (shader bar) and -393 (achievements), release packaging of librashader, translations of the new words beyond de.
 - **2026-12-07 SESSION END (Opus 5.5 lead, no agents; `dev` = this docs commit, main = v1.13.1):** TRAILER 3 FOR 2.0 (0a638, NEXT -379): five cuts on the user's song 'Treasure Hunter Nigel' (138 s edit), the user reviewed C / D / E-candidates and steered (repeats, wall-walking, too fast features, long montage, tree, particles, sword light at a rock wall, lava shafts, pendulum walks, HUD order). Current: ~/.landstalker_trailer/v3/trailer3e.mp4 (NOT yet seen by the user; C and D still there for comparison, delete when E is accepted). New tools: tools/trailer/render3.py (--jobs N parallel), harvest.py / hcheck.py, shoot.py harvest / harvest2 / win scenes; test aids LANDSTALKER_WINSHOT ranges (patch_display.py) and LANDSTALKER_FFWD_RANGES (patch_ffwd.py; replays need LANDSTALKER_SNDCLOCK=0 with it). Nothing in the game changed (test aids only, off by default). Build in /home/deck/ProjectL/landstalker is current.
 - **2026-12-06 SESSION END (Opus 5.5 lead, Sonnet helpers for docs; `dev` = this docs commit, main = v1.13.1 RELEASED today):** USER CONFIRMED on the Deck: 252 / 263 door fill fix ('passt', in v1.13.1), 473 A (lone pine). Built + GPU hidden-window replays of the user's recordings, NOT yet played by the user: 476 + twins phantom bushes, 473 bush field feet (v4), 544 pier light data, Destel 726 left wall + house F cliff column, 483 / 508 ledge bushes (FIX_Z), 525 / 490 phantom plants. New tools: tools/twincheck.py (3 s, run after every light data change), tools/walkcheck.py (+ LANDSTALKER_LT_DUMPWALK). OPEN: 473 B (-377), 525 hard glow edge (-378); 488 left as is (secret ledges, user).
