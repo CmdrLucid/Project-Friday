@@ -4774,5 +4774,515 @@
   "uk": "Клацніть по краю кімнати для нового виходу або по виходу, щоб змінити його.",
   "ko": "새 출구는 방 가장자리를, 바꾸려면 출구를 클릭하세요.",
   "ja": "あたらしい でぐちは へやの はしを、かえるなら でぐちを クリックしてね。"
+ },
+ "Figure": {
+  "de": "Figur",
+  "fr": "Personnage",
+  "es": "Figura",
+  "it": "Personaggio",
+  "ru": "Фигура",
+  "uk": "Фігура",
+  "ko": "인물",
+  "ja": "ひと"
+ },
+ "Facing": {
+  "de": "Blickrichtung",
+  "fr": "Orientation",
+  "es": "Orientación",
+  "it": "Direzione",
+  "ru": "Направление взгляда",
+  "uk": "Напрямок погляду",
+  "ko": "바라보는 방향",
+  "ja": "むき"
+ },
+ "Always (text pages; tabs with story flags come later)": {
+  "de": "Immer (Textseiten; Reiter mit Story-Flags folgen später)",
+  "fr": "Toujours (pages de texte ; les onglets avec indicateurs d'histoire viendront plus tard)",
+  "es": "Siempre (páginas de texto; las pestañas con indicadores de historia vendrán después)",
+  "it": "Sempre (pagine di testo; le schede con i flag della storia arriveranno più avanti)",
+  "ru": "Всегда (страницы текста; вкладки с флагами сюжета появятся позже)",
+  "uk": "Завжди (сторінки тексту; вкладки з прапорцями сюжету з'являться пізніше)",
+  "ko": "항상 (텍스트 페이지; 스토리 플래그 탭은 나중에 추가됩니다)",
+  "ja": "いつも (テキストの ページ。ストーリーフラグの タブは あとで ふえるよ)"
+ },
+ "+ New page": {
+  "de": "+ Neue Seite",
+  "fr": "+ Nouvelle page",
+  "es": "+ Página nueva",
+  "it": "+ Nuova pagina",
+  "ru": "+ Новая страница",
+  "uk": "+ Нова сторінка",
+  "ko": "+ 새 페이지",
+  "ja": "+ あたらしい ページ"
+ },
+ "Delete figure": {
+  "de": "Figur löschen",
+  "fr": "Supprimer le personnage",
+  "es": "Borrar figura",
+  "it": "Elimina personaggio",
+  "ru": "Удалить фигуру",
+  "uk": "Видалити фігуру",
+  "ko": "인물 삭제",
+  "ja": "ひとを けす"
+ },
+ "Figure taken out.": {
+  "de": "Figur entfernt.",
+  "fr": "Personnage retiré.",
+  "es": "Figura quitada.",
+  "it": "Personaggio rimosso.",
+  "ru": "Фигура убрана.",
+  "uk": "Фігуру прибрано.",
+  "ko": "인물을 치웠습니다.",
+  "ja": "ひとを とりのぞいたよ。"
+ },
+ "A figure needs floor.": {
+  "de": "Eine Figur braucht Boden.",
+  "fr": "Un personnage a besoin de sol.",
+  "es": "Una figura necesita suelo.",
+  "it": "Un personaggio ha bisogno del pavimento.",
+  "ru": "Фигуре нужен пол.",
+  "uk": "Фігурі потрібна підлога.",
+  "ko": "인물은 바닥이 필요합니다.",
+  "ja": "ひとには ゆかが ひつようだよ。"
+ },
+ "The editor holds 128 figures per room.": {
+  "de": "Der Editor fasst 128 Figuren pro Raum.",
+  "fr": "L'éditeur accepte 128 personnages par salle.",
+  "es": "El editor admite 128 figuras por sala.",
+  "it": "L'editor accetta 128 personaggi per stanza.",
+  "ru": "Редактор вмещает 128 фигур на комнату.",
+  "uk": "Редактор вміщує 128 фігур на кімнату.",
+  "ko": "편집기는 방 하나에 인물 128명까지 담을 수 있습니다.",
+  "ja": "エディターは へやに ひとを 128にんまで おけるよ。"
+ },
+ "Figure set. Click it for its name and text.": {
+  "de": "Figur gesetzt. Anklicken für Name und Text.",
+  "fr": "Personnage placé. Cliquez dessus pour son nom et son texte.",
+  "es": "Figura colocada. Haz clic para ver su nombre y texto.",
+  "it": "Personaggio posizionato. Clicca per nome e testo.",
+  "ru": "Фигура поставлена. Нажмите на неё: имя и текст.",
+  "uk": "Фігуру поставлено. Натисніть на неї: ім'я та текст.",
+  "ko": "인물을 놓았습니다. 클릭하면 이름과 대사를 볼 수 있습니다.",
+  "ja": "ひとを おいたよ。クリックすると なまえと セリフが でるよ。"
+ },
+ "Old man": {
+  "de": "Alter Mann",
+  "fr": "Vieil homme",
+  "es": "Anciano",
+  "it": "Vecchio",
+  "ru": "Старик",
+  "uk": "Старий",
+  "ko": "노인",
+  "ja": "おじいさん"
+ },
+ "Massan bear male": {
+  "de": "Massan-Bär (männlich)",
+  "fr": "Ours de Massan (mâle)",
+  "es": "Oso de Massan (macho)",
+  "it": "Orso di Massan (maschio)",
+  "ru": "Медведь из Массана (самец)",
+  "uk": "Ведмідь із Массана (самець)",
+  "ko": "마산 곰 (수컷)",
+  "ja": "マッサンの クマ (オス)"
+ },
+ "Boy": {
+  "de": "Junge",
+  "fr": "Garçon",
+  "es": "Niño",
+  "it": "Ragazzo",
+  "ru": "Мальчик",
+  "uk": "Хлопчик",
+  "ko": "소년",
+  "ja": "おとこのこ"
+ },
+ "Man 1": {
+  "de": "Mann 1",
+  "fr": "Homme 1",
+  "es": "Hombre 1",
+  "it": "Uomo 1",
+  "ru": "Мужчина 1",
+  "uk": "Чоловік 1",
+  "ko": "남자 1",
+  "ja": "おとこの ひと 1"
+ },
+ "Woman 1": {
+  "de": "Frau 1",
+  "fr": "Femme 1",
+  "es": "Mujer 1",
+  "it": "Donna 1",
+  "ru": "Женщина 1",
+  "uk": "Жінка 1",
+  "ko": "여자 1",
+  "ja": "おんなの ひと 1"
+ },
+ "Girl": {
+  "de": "Mädchen",
+  "fr": "Fille",
+  "es": "Niña",
+  "it": "Ragazza",
+  "ru": "Девочка",
+  "uk": "Дівчинка",
+  "ko": "소녀",
+  "ja": "おんなのこ"
+ },
+ "Dog": {
+  "de": "Hund",
+  "fr": "Chien",
+  "es": "Perro",
+  "it": "Cane",
+  "ru": "Собака",
+  "uk": "Собака",
+  "ko": "개",
+  "ja": "いぬ"
+ },
+ "Chicken": {
+  "de": "Huhn",
+  "fr": "Poule",
+  "es": "Gallina",
+  "it": "Gallina",
+  "ru": "Курица",
+  "uk": "Курка",
+  "ko": "닭",
+  "ja": "にわとり"
+ },
+ "Priest": {
+  "de": "Priester",
+  "fr": "Prêtre",
+  "es": "Sacerdote",
+  "it": "Sacerdote",
+  "ru": "Священник",
+  "uk": "Священик",
+  "ko": "사제",
+  "ja": "しんぷさま"
+ },
+ "Massan bear child": {
+  "de": "Massan-Bär (Kind)",
+  "fr": "Ours de Massan (enfant)",
+  "es": "Oso de Massan (cría)",
+  "it": "Orso di Massan (cucciolo)",
+  "ru": "Медведь из Массана (детёныш)",
+  "uk": "Ведмідь із Массана (дитинча)",
+  "ko": "마산 곰 (아이)",
+  "ja": "マッサンの クマ (こども)"
+ },
+ "Dwarf male": {
+  "de": "Zwerg (männlich)",
+  "fr": "Nain (homme)",
+  "es": "Enano (hombre)",
+  "it": "Nano (maschio)",
+  "ru": "Гном (мужчина)",
+  "uk": "Гном (чоловік)",
+  "ko": "난쟁이 (남자)",
+  "ja": "ドワーフ (おとこ)"
+ },
+ "Gumi bear female": {
+  "de": "Gumi-Bär (weiblich)",
+  "fr": "Ours de Gumi (femelle)",
+  "es": "Oso de Gumi (hembra)",
+  "it": "Orso di Gumi (femmina)",
+  "ru": "Медведь из Гуми (самка)",
+  "uk": "Ведмідь із Гумі (самиця)",
+  "ko": "구미 곰 (암컷)",
+  "ja": "グミの クマ (メス)"
+ },
+ "Soldier": {
+  "de": "Soldat",
+  "fr": "Soldat",
+  "es": "Soldado",
+  "it": "Soldato",
+  "ru": "Солдат",
+  "uk": "Солдат",
+  "ko": "병사",
+  "ja": "へいし"
+ },
+ "Madame yard": {
+  "de": "Madame Yard",
+  "fr": "Madame Yard",
+  "es": "Madame Yard",
+  "it": "Madame Yard",
+  "ru": "Мадам Ярд",
+  "uk": "Мадам Ярд",
+  "ko": "마담 야드",
+  "ja": "マダム ヤード"
+ },
+ "Dexter": {
+  "de": "Dexter",
+  "fr": "Dexter",
+  "es": "Dexter",
+  "it": "Dexter",
+  "ru": "Декстер",
+  "uk": "Декстер",
+  "ko": "덱스터",
+  "ja": "デクスター"
+ },
+ "Old lady": {
+  "de": "Alte Frau",
+  "fr": "Vieille dame",
+  "es": "Anciana",
+  "it": "Vecchia signora",
+  "ru": "Старушка",
+  "uk": "Стара пані",
+  "ko": "할머니",
+  "ja": "おばあさん"
+ },
+ "Gumi bear male": {
+  "de": "Gumi-Bär (männlich)",
+  "fr": "Ours de Gumi (mâle)",
+  "es": "Oso de Gumi (macho)",
+  "it": "Orso di Gumi (maschio)",
+  "ru": "Медведь из Гуми (самец)",
+  "uk": "Ведмідь із Гумі (самець)",
+  "ko": "구미 곰 (수컷)",
+  "ja": "グミの クマ (オス)"
+ },
+ "Gumi bear child": {
+  "de": "Gumi-Bär (Kind)",
+  "fr": "Ours de Gumi (enfant)",
+  "es": "Oso de Gumi (cría)",
+  "it": "Orso di Gumi (cucciolo)",
+  "ru": "Медведь из Гуми (детёныш)",
+  "uk": "Ведмідь із Гумі (дитинча)",
+  "ko": "구미 곰 (아이)",
+  "ja": "グミの クマ (こども)"
+ },
+ "Fara stake": {
+  "de": "Fara am Pfahl",
+  "fr": "Fara attachée au poteau",
+  "es": "Fara atada al poste",
+  "it": "Fara legata al palo",
+  "ru": "Фара у столба",
+  "uk": "Фара біля стовпа",
+  "ko": "기둥에 묶인 파라",
+  "ja": "ぼうに しばられた ファラ"
+ },
+ "Gumi bear praying": {
+  "de": "Gumi-Bär (betend)",
+  "fr": "Ours de Gumi (en prière)",
+  "es": "Oso de Gumi (rezando)",
+  "it": "Orso di Gumi (in preghiera)",
+  "ru": "Медведь из Гуми (молится)",
+  "uk": "Ведмідь із Гумі (молиться)",
+  "ko": "구미 곰 (기도 중)",
+  "ja": "グミの クマ (いのっている)"
+ },
+ "Massan bear praying": {
+  "de": "Massan-Bär (betend)",
+  "fr": "Ours de Massan (en prière)",
+  "es": "Oso de Massan (rezando)",
+  "it": "Orso di Massan (in preghiera)",
+  "ru": "Медведь из Массана (молится)",
+  "uk": "Ведмідь із Массана (молиться)",
+  "ko": "마산 곰 (기도 중)",
+  "ja": "マッサンの クマ (いのっている)"
+ },
+ "Massan bear female": {
+  "de": "Massan-Bär (weiblich)",
+  "fr": "Ours de Massan (femelle)",
+  "es": "Oso de Massan (hembra)",
+  "it": "Orso di Massan (femmina)",
+  "ru": "Медведь из Массана (самка)",
+  "uk": "Ведмідь із Массана (самиця)",
+  "ko": "마산 곰 (암컷)",
+  "ja": "マッサンの クマ (メス)"
+ },
+ "Dwarf female": {
+  "de": "Zwerg (weiblich)",
+  "fr": "Naine (femme)",
+  "es": "Enana (mujer)",
+  "it": "Nana (femmina)",
+  "ru": "Гном (женщина)",
+  "uk": "Гном (жінка)",
+  "ko": "난쟁이 (여자)",
+  "ja": "ドワーフ (おんな)"
+ },
+ "Woman 2": {
+  "de": "Frau 2",
+  "fr": "Femme 2",
+  "es": "Mujer 2",
+  "it": "Donna 2",
+  "ru": "Женщина 2",
+  "uk": "Жінка 2",
+  "ko": "여자 2",
+  "ja": "おんなの ひと 2"
+ },
+ "Man 2": {
+  "de": "Mann 2",
+  "fr": "Homme 2",
+  "es": "Hombre 2",
+  "it": "Uomo 2",
+  "ru": "Мужчина 2",
+  "uk": "Чоловік 2",
+  "ko": "남자 2",
+  "ja": "おとこの ひと 2"
+ },
+ "Ink": {
+  "de": "Ink",
+  "fr": "Ink",
+  "es": "Ink",
+  "it": "Ink",
+  "ru": "Инк",
+  "uk": "Інк",
+  "ko": "잉크",
+  "ja": "インク"
+ },
+ "Wally": {
+  "de": "Wally",
+  "fr": "Wally",
+  "es": "Wally",
+  "it": "Wally",
+  "ru": "Уолли",
+  "uk": "Воллі",
+  "ko": "월리",
+  "ja": "ウォーリー"
+ },
+ "Woman 3": {
+  "de": "Frau 3",
+  "fr": "Femme 3",
+  "es": "Mujer 3",
+  "it": "Donna 3",
+  "ru": "Женщина 3",
+  "uk": "Жінка 3",
+  "ko": "여자 3",
+  "ja": "おんなの ひと 3"
+ },
+ "Man in bed": {
+  "de": "Mann im Bett",
+  "fr": "Homme au lit",
+  "es": "Hombre en la cama",
+  "it": "Uomo a letto",
+  "ru": "Мужчина в постели",
+  "uk": "Чоловік у ліжку",
+  "ko": "침대에 누운 남자",
+  "ja": "ベッドの おとこの ひと"
+ },
+ "Arthur": {
+  "de": "Arthur",
+  "fr": "Arthur",
+  "es": "Arthur",
+  "it": "Arthur",
+  "ru": "Артур",
+  "uk": "Артур",
+  "ko": "아서",
+  "ja": "アーサー"
+ },
+ "Kayla in bath": {
+  "de": "Kayla in der Wanne",
+  "fr": "Kayla dans le bain",
+  "es": "Kayla en la bañera",
+  "it": "Kayla nella vasca",
+  "ru": "Кайла в ванне",
+  "uk": "Кайла у ванні",
+  "ko": "욕조의 카일라",
+  "ja": "おふろの ケイラ"
+ },
+ "Old man yellow": {
+  "de": "Alter Mann (gelb)",
+  "fr": "Vieil homme (jaune)",
+  "es": "Anciano (amarillo)",
+  "it": "Vecchio (giallo)",
+  "ru": "Старик (жёлтый)",
+  "uk": "Старий (жовтий)",
+  "ko": "노인 (노랑)",
+  "ja": "おじいさん (きいろ)"
+ },
+ "Man blue shirt": {
+  "de": "Mann im blauen Hemd",
+  "fr": "Homme à chemise bleue",
+  "es": "Hombre de camisa azul",
+  "it": "Uomo con camicia blu",
+  "ru": "Мужчина в синей рубашке",
+  "uk": "Чоловік у синій сорочці",
+  "ko": "파란 셔츠 남자",
+  "ja": "あおい シャツの おとこの ひと"
+ },
+ "Chef": {
+  "de": "Koch",
+  "fr": "Chef",
+  "es": "Cocinero",
+  "it": "Cuoco",
+  "ru": "Повар",
+  "uk": "Кухар",
+  "ko": "요리사",
+  "ja": "コック"
+ },
+ "Princess": {
+  "de": "Prinzessin",
+  "fr": "Princesse",
+  "es": "Princesa",
+  "it": "Principessa",
+  "ru": "Принцесса",
+  "uk": "Принцеса",
+  "ko": "공주",
+  "ja": "おひめさま"
+ },
+ "Sailor": {
+  "de": "Matrose",
+  "fr": "Marin",
+  "es": "Marinero",
+  "it": "Marinaio",
+  "ru": "Матрос",
+  "uk": "Матрос",
+  "ko": "선원",
+  "ja": "せんいん"
+ },
+ "Pockets": {
+  "de": "Pockets",
+  "fr": "Pockets",
+  "es": "Pockets",
+  "it": "Pockets",
+  "ru": "Покетс",
+  "uk": "Покетс",
+  "ko": "포켓츠",
+  "ja": "ポケッツ"
+ },
+ "Skeleton priest": {
+  "de": "Skelett-Priester",
+  "fr": "Prêtre squelette",
+  "es": "Sacerdote esqueleto",
+  "it": "Sacerdote scheletro",
+  "ru": "Священник-скелет",
+  "uk": "Священик-скелет",
+  "ko": "해골 사제",
+  "ja": "ガイコツの しんぷ"
+ },
+ "Moralis": {
+  "de": "Moralis",
+  "fr": "Moralis",
+  "es": "Moralis",
+  "it": "Moralis",
+  "ru": "Моралис",
+  "uk": "Мораліс",
+  "ko": "모랄리스",
+  "ja": "モラリス"
+ },
+ "Gnome": {
+  "de": "Gnom",
+  "fr": "Gnome",
+  "es": "Gnomo",
+  "it": "Gnomo",
+  "ru": "Гном",
+  "uk": "Гном",
+  "ko": "노움",
+  "ja": "ノーム"
+ },
+ "Magic fox": {
+  "de": "Zauberfuchs",
+  "fr": "Renard magique",
+  "es": "Zorro mágico",
+  "it": "Volpe magica",
+  "ru": "Волшебная лиса",
+  "uk": "Чарівна лисиця",
+  "ko": "마법 여우",
+  "ja": "まほうの キツネ"
+ },
+ "Duke chair": {
+  "de": "Herzog auf dem Stuhl",
+  "fr": "Duc sur sa chaise",
+  "es": "Duque en su silla",
+  "it": "Duca sulla sedia",
+  "ru": "Герцог на стуле",
+  "uk": "Герцог на стільці",
+  "ko": "의자에 앉은 공작",
+  "ja": "いすに すわる こうしゃく"
  }
 }
