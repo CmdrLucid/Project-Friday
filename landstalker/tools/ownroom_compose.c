@@ -48,6 +48,7 @@ typedef struct { char name[24]; int g, rx, ry, w, h, nfp; uint16_t *pix; int8_t 
   int mesh, src[3]; int16_t a[7]; uint32_t su, tn, nc, nf; const int16_t (*cells)[4]; const float *tris; } lkc_elem;
 typedef struct { char key[24], label[32], card[24], origin[32], wall[24]; int group, area, kind, py, px, nf, delay, npic, blocked, wset; uint16_t blk[4], fb[3][4], *bidx, *bpic; } lkc_ground;   /* kind 1 = a ground with a border (tools/roomkit_border.py): bidx[4][512] picture numbers by quadrant + 3 x 3 neighbourhood, bpic npic x 64 pixels */   /* nf frames (water: the room's animated tiles), delay = game loop steps per frame; fb = blocks of frames 1.. */   /* a fill ground (roomkit/grounds.json): pattern py x px (<= 2 x 2) of blocks, repeated per cell; card = variants shown as one card */
 typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; int ngrp, nar; char grs[16][24], grn[16][32], arn[16][24]; int nws; struct lkc_wset { char name[24]; int step, grass, np, nrot, nrc, rdelay; uint16_t rfrom[4], rot[12][4]; lkc_piece *pc; } ws[32];
+  int nld; struct lkc_ladder { char name[16], label[32]; const uint16_t *mid, *bot; } ld[8];   /* LADR (roomkit/ladders.json): ladder styles, two 16 x 16 pieces (0xFFFF = see-through) */
   int nbw; uint8_t bwp[13]; struct lkc_bwall { char key[24], label[32], origin[32], floor[24]; const uint16_t *bg, *mi, *fg; } bw[8];
   int nfig; struct lkc_fig { int type; char key[24], label[32]; struct { int x0, y0, w, h; const uint16_t *px; } pose[4], walk[4][3]; } *fig; } lkc_cat;   /* fig: FIGURES (FIGS, roomkit/figures.json): own figure table of own rooms; pose r = facing (rotation r << 6), origin = the figure's centre on the floor */   /* bw: BACK WALLS (BWAL, roomkit/backwalls.json): bwp = F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N; maps N x N block ids by source block (0xFFFF none) */   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
 
@@ -113,6 +114,9 @@ static lkc_cat *lkc_load(const char *path) {
     else if (!strcmp(tag, "BWAL")) { uint8_t m; int w, N; RD(uint8_t, m); if (p + 13 > e) goto bad; memcpy(c->bwp, p, 13); p += 13; N = c->bwp[12]; c->nbw = m > 8 ? 8 : m;
       for (w = 0; w < m; w++) { if (p + 112 + 6L * N * N > e) goto bad; if (w < 8) { struct lkc_bwall *B = &c->bw[w]; memcpy(B->key, p, 24); B->key[23] = 0; memcpy(B->label, p + 24, 32); B->label[31] = 0; memcpy(B->origin, p + 56, 32); B->origin[31] = 0; memcpy(B->floor, p + 88, 24); B->floor[23] = 0;
           B->bg = (const uint16_t *)(p + 112); B->mi = B->bg + N * N; B->fg = B->mi + N * N; } p += 112 + 6L * N * N; } }
+    else if (!strcmp(tag, "LADR")) { uint8_t m; int w; RD(uint8_t, m); c->nld = m > 8 ? 8 : m;
+      for (w = 0; w < m; w++) { if (p + 48 + 1024 > e) goto bad; if (w < 8) { struct lkc_ladder *D = &c->ld[w]; memcpy(D->name, p, 16); D->name[15] = 0; memcpy(D->label, p + 16, 32); D->label[31] = 0;
+          D->mid = (const uint16_t *)(p + 48); D->bot = D->mid + 256; } p += 48 + 1024; } }
     p = se; }
   if (c->gr) for (i = 0; i < c->ng; i++) { int w; for (w = 0; w < c->nws; w++) if (c->gr[i].wall[0] && !strcmp(c->gr[i].wall, c->ws[w].name)) c->gr[i].wset = w; }   /* a ground's own wall set */
   return c;
@@ -279,6 +283,7 @@ static int lkr_bw_block(const lkc_cat *c, const lkr_bws *S, int X, int Y, int *b
   { int b0 = (mir ? B->mi : B->bg)[sy * N + sx], f0 = B->fg[sy * N + sx]; *bg = b0 == 0xFFFF || k < 0 ? -1 : b0; *fg = f0 == 0xFFFF ? -1 : f0; }
   *fl = side | (edge ? 2 : 0) | (door ? 4 : 0) | (k > 0 ? 8 : 0); return 1;   /* bit 3: an end piece (drawn only where no floor of the room shows) */
 }
+static int lkr_ladder(const lkc_cat *c, const char *n) { int i; if (!n || !*n) return c->nld ? 0 : -1; for (i = 0; i < c->nld; i++) if (!strcmp(c->ld[i].name, n)) return i; return -1; }   /* "" = the first style */
 static int lkr_bwset(const lkc_cat *c, const char *n) { int i; if (!n) return -1; for (i = 0; i < c->nbw; i++) if (!strcmp(c->bw[i].key, n)) return i; return -1; }
 
 static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tpl, char *err, size_t errn) {
@@ -413,6 +418,17 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           const double a = (px + .5) / 16, b = (py + .5) / 8, xr = (b + a) / 2, yr = (b - a) / 2, zl = places[i].tx - xr, yl = yr + zl;
           const int zx = px - x0, zy = py - y0;
           if (zl >= 0 && yl >= places[i].ty && yl <= places[i].ty + 3 && zx >= 0 && zy >= 0 && zx < PW && zy < PH && (!rr.ok || zl > rr.z)) { zbuf[zy * PW + zx] = (int16_t)nearbyint(16 * zl); zset[zy * PW + zx] = 1; } } } }
+    /* ladders (room file "ladders": [[x, y, "NE" | "NW", style]], roomkit/ladders.json, user 2026-12-13): the FG pieces on the face of the wall cell from the foot up,
+       placed like the source (NE: FG cell (gx - f - k, gy - 1 - f - k), k = 0 the bottom piece .. h = the wall height, mid pieces above); NW = the NE ladder of the swapped
+       cell, mirrored; a pixel is drawn only where its ray hits that wall face (or, bottom piece, the foot cell's floor): no rails over the wall top; the depth stays the wall's */
+    for (e = (a = lkj_get(spec, "ladders")) ? a->v : NULL; e; e = e->next) { lkj *dd = lkj_at(e, 2), *nm = lkj_at(e, 3); const int lx = lkj_i(e, 0, 0), ly = lkj_i(e, 1, 0), nw = dd && dd->s && !strcmp(dd->s, "NW"), li = lkr_ladder(c, nm && nm->s ? nm->s : "");
+      const int wx = nw ? lx - 1 : lx, wy = nw ? ly : ly - 1, f = lkr_get(&hm, lx, ly), t = lkr_get(&hm, wx, wy), A = (nw ? ly : lx) + 12, B = (nw ? lx : ly) + 12;
+      if (li < 0 || f == LKR_NONE || t == LKR_NONE || t <= f) { fprintf(stderr, "compose: ladder at %d,%d left out (no wall behind it)\n", lx, ly); continue; }
+      for (k = 0; k <= t - f; k++) { const uint16_t *pc = k ? c->ld[li].mid : c->ld[li].bot; const int FX = A - f - k, FY = B - 1 - f - k, u0 = 16 * (FX - FY) - 16, v0 = 8 * (FX + FY) - 192; int u, v;
+        for (v = 0; v < 16; v++) for (u = 0; u < 16; u++) { const uint16_t col = pc[v * 16 + u]; int sx = u0 + u, sy = v0 + v, ox, oy; lkr_ray rr; if (col == 0xFFFF) continue; if (nw) sx = -sx - 1;
+          rr = lkr_cast(&HF, sx + .5, sy + .5); if (!rr.ok) continue;
+          if (!((rr.kind == (nw ? 'X' : 'Y') && rr.cx == wx && rr.cy == wy) || (!k && rr.kind == 'T' && rr.cx == lx && rr.cy == ly))) continue;
+          ox = sx - x0; oy = sy - y0 + PAD; if (ox >= 0 && oy >= 0 && ox < PW && oy < PH + PAD) { terr[oy * PW + ox] = col; terrset[oy * PW + ox] = 1; amk[oy * PW + ox] = 0; } } } }
   }
   R = (lkr_room *)calloc(1, sizeof *R); R->room = room; R->tpl = tpl; R->W = PW; R->H = PH + PAD; R->U0 = x0 + 1184; R->V0 = y0 - PAD + 192;
   R->pic = (uint16_t *)malloc(sizeof(uint16_t) * (size_t)R->W * R->H); R->z16 = (int16_t *)malloc(sizeof(int16_t) * (size_t)R->W * R->H);
@@ -450,6 +466,9 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
       if (0) for (e = (a = lkj_get(spec, "stairs")) ? a->v : NULL; e; e = e->next) { lkj *nm = lkj_at(e, 3); const lkc_stair *s = lkr_stair(c, nm->s); int tx = lkj_i(e, 0, 0), ty = lkj_i(e, 1, 0);
         for (k = 0; k < 6; k++) { int dx = (k & 1) ? 2 : -1, dy = k / 2, cx = tx + dx + 12, cy = ty + dy + 12, h; if (!s->side[k] || cx < 0 || cy < 0 || cx >= LKR_N || cy >= LKR_N || !inr[cx][cy]) continue;
           h = lkr_get(&hm, tx, ty + dy) + 2; w[cx][cy] = (uint16_t)(0x4000 | ((h > 15 ? 15 : h) << 8)); } }
+      for (e = (a = lkj_get(spec, "ladders")) ? a->v : NULL; e; e = e->next) { lkj *dd = lkj_at(e, 2); const int lx = lkj_i(e, 0, 0), ly = lkj_i(e, 1, 0), nw = dd && dd->s && !strcmp(dd->s, "NW"), f = lkr_get(&hm, lx, ly), t = lkr_get(&hm, nw ? lx - 1 : lx, nw ? ly : ly - 1);
+        if (f == LKR_NONE || t == LKR_NONE || t <= f || lx + 12 < 0 || ly + 12 < 0 || lx + 12 >= LKR_N || ly + 12 >= LKR_N || (w[lx + 12][ly + 12] & 0x4000)) continue;
+        w[lx + 12][ly + 12] = (uint16_t)((w[lx + 12][ly + 12] & 0x0F00) | (nw ? 0x0B : 0x0C)); }   /* the foot cell: floor type ladder ($0B NW / $0C NE, FORMATS) = the game's own climbing */
       static uint8_t exd[LKR_N][LKR_N]; memset(exd, 0, sizeof exd);   /* the exits' door cells (figures are left out there: Nigel walks through them) */
       /* exits: door / corridor / warp cells */
       for (i = 0; i < ncol; i++) { lkr_col *q = &cols[i]; int cx = q->door[0] + 12, cy = q->door[1] + 12, h8; static const int FT[5] = { 1, 2, 3, 4, 6 };

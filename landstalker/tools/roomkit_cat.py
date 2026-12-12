@@ -14,6 +14,7 @@ Written at start by firstrun.py from the PLAYER'S ROM into the build folder (ROM
   * WALS: extra wall sets for grounds with their own wall ("wall" in grounds.json): name, step height, the TERR data of that set
   * ELEMENTS: picture at a canonical placement (anchor (0, 0) at height 0), footprint, light (plant models, plant cells, mesh: cells on the
     4 unit grid + triangles exactly as tools/patch_lights.py builds them, at the source position)
+  * LADR (roomkit/ladders.json): u8 count, per ladder style name[16], label[32], the mid and the bottom piece (256 u16 each: 9 bit colour, 0xFFFF = see-through)
 Format (little endian): 'LKCAT001', then sections 'TAG ' + u32 byte length + data, 'END ' last.  docs/ROOM_EDITOR_PLAN.md has the field list.
 Checked against tools/ownroom_export.py (the Python composer) by tools/ownroom_compose.c's test mode: pixel for pixel."""
 import sys, os, json, struct, subprocess
@@ -197,6 +198,19 @@ def stairs(rom, setname):
         for p in px: out += struct.pack('<hhHB', *p)
     return out
 
+def ladders(rom):   # roomkit/ladders.json: per style name, label, two 16 x 16 pieces (mid, bottom) as 9 bit colours, 0xFFFF = see-through (black = 0, opaque)
+    L = json.load(open(os.path.join(T.KIT, 'ladders.json')))['ladders']; out = struct.pack('<B', len(L))
+    for name, v in sorted(L.items()):
+        s = roomkit.Src.get(rom, v['src'])
+        def idx(b, vv, u):
+            wd = s.g['blocks'][b][(vv // 8) * 2 + u // 8]; return s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[vv % 8][u % 8]
+        mid = [idx(v['mid'], vv, u) for vv in range(16) for u in range(16)]
+        bot = [idx(v['bottom'], vv, u) for vv in range(16) for u in range(16)]
+        bot = [b if (n < 128 or b == mid[n]) else 0 for n, b in enumerate(bot)]   # lower half: only the rails (= the mid piece's pixel at the same place), the source's floor goes
+        out += name.encode()[:15].ljust(16, b'\0') + v.get('label', name).encode()[:31].ljust(32, b'\0')
+        for piece in (mid, bot): out += struct.pack('<256H', *[c9(s.pal0[i]) if i else 0xFFFF for i in piece])
+    return out
+
 def grounds(B):   # roomkit/grounds.json: the editor's grounds: groups, areas, then per ground key, label, card, origin, group, area, kind and its pixels
     import roomkit_border as RB
     g = json.load(open(os.path.join(T.KIT, 'grounds.json'))); groups = g['groups']; areas = g['areas']; L = g['grounds']
@@ -281,7 +295,7 @@ if __name__ == '__main__':
     rom = open(sys.argv[1], 'rb').read(); OUT = sys.argv[2]; setname = sys.argv[3] if len(sys.argv) > 3 else 'destel_terrace'
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
-    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('END ', b'')
+    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom); ld = ladders(rom)
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))

@@ -16,11 +16,12 @@ static const char *lk_or_catpath_ws(void) {   /* the room kit catalogue: LANDSTA
 #define RE_MAXP 600
 typedef struct { char el[24]; int x, y; } re_place;
 typedef struct { int x, y, top; char name[16]; } re_stair;
+typedef struct { int x, y, nw; char name[16]; } re_ladder;   /* a ladder (2026-12-13): the foot cell, NW (wall at x - 1) or NE (wall at y - 1), the style (roomkit/ladders.json) */
 typedef struct { int x, y, dir, width, to, tx, ty, toe; char look[16]; } re_exit;   /* toe: the target room's exit it is linked with (-1 = by order; 2026-12-12) */
 #define RE_MAXF 128   /* own figures per room in the editor (the game's own figure table has no fixed limit) */
 #define RE_FPG 8
 typedef struct { char fig[24]; int x, y, face, move, area; char name[48]; int npage; char page[RE_FPG][200]; } re_fig;   /* an own figure (user 2026-12-12): stage 1 = one text tab 'Always' with pages */
-typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N], wl[2][RE_N], wdr[2][RE_N]; int np, ns, ne; re_place p[RE_MAXP]; re_stair s[16]; re_exit e[16]; int nf; re_fig f[RE_MAXF]; char name[48]; } re_model;
+typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N], wl[2][RE_N], wdr[2][RE_N]; int np, ns, ne; re_place p[RE_MAXP]; re_stair s[16]; re_exit e[16]; int nl; re_ladder l[16]; int nf; re_fig f[RE_MAXF]; char name[48]; } re_model;
 static re_model re_m, *re_undo; static int re_nundo, re_iundo, re_have;   /* undo: snapshots (re_iundo = the current one) */
 static lkc_cat *re_cat; static lkr_room *re_R; static int re_dirty = 1, re_cx = 10, re_cy = 10, re_vx, re_vy, re_view = 0;
 static int re_cat_sel = 5, re_item = 0, re_tool = 0, re_hsel = 1, re_coll, re_lay[5] = { 1, 1, 1, 1, 0 }, re_rect = 0, re_rx, re_ry;   /* layers: Boden, Objekte, Figuren, Raster */
@@ -51,6 +52,7 @@ static const char *const re_layers[5] = { "Ground", "Objects", "Figures", "Grid"
 static const char *re_elname(const char *n) {   /* the editor's names of the elements (user 2026-12-09: the pine is just 'Tree') */
     static const char *const t[][2] = { { "pine", "Tree" }, { "bush", "Bush" }, { "stone_pillar", "Pillar" }, { "big_tree", "Big tree" }, { "tree_house", "Warp tree" }, { "well", "Well" }, { "stone_block", "Stone block" }, { "v1", "Stairs 1" }, { "v2", "Stairs 2" }, { "path_sw", "Dirt path" } };
     for (size_t i = 0; i < sizeof t / sizeof t[0]; i++) if (!strcmp(n, t[i][0])) return lk_ws_tr(t[i][1]);
+    if (!strncmp(n, "lad:", 4) && re_cat) { const int i = lkr_ladder(re_cat, n + 4); if (i >= 0) return lk_ws_tr(re_cat->ld[i].label); }
     if (!strcmp(n, "exit")) return lk_ws_tr("Exit");
     if (!strcmp(n, "ground")) return lk_ws_tr("Heights");
     if (re_cat) { const int fi = lkr_figure_of(re_cat, n); if (fi >= 0) return lk_ws_tr(re_cat->fig[fi].label); }
@@ -100,6 +102,7 @@ static char *re_json(const re_model *m, int objects) {   /* the room file text (
         AP("%s[%d, %d, %d, %d, \"%s\"]", first ? "" : ", ", x, y, x1, y, re_gk[gq - 1]); first = 0; x = x1 + 1; }
     AP("],\n \"stairs\": ["); for (int i = 0; i < m->ns; i++) AP("%s[%d, %d, %d, \"%s\"]", i ? ", " : "", m->s[i].x, m->s[i].y, m->s[i].top, m->s[i].name);
     AP("],\n \"place\": ["); if (objects) for (int i = 0; i < m->np; i++) AP("%s{\"el\": \"%s\", \"at\": [%d, %d]}", i ? ", " : "", m->p[i].el, m->p[i].x, m->p[i].y);
+    AP("],\n \"ladders\": ["); for (int i = 0; i < m->nl; i++) AP("%s[%d, %d, \"%s\", \"%s\"]", i ? ", " : "", m->l[i].x, m->l[i].y, m->l[i].nw ? "NW" : "NE", m->l[i].name);
     AP("],\n \"exits\": ["); for (int i = 0; i < m->ne; i++) { static const char *const D[5] = { "NE", "SE", "SW", "NW", "door" };
         AP("%s{\"at\": [%d, %d], \"dir\": \"%s\", \"width\": %d, %s%s%s\"to\": %d, \"to_at\": [%d, %d]", i ? ", " : "", m->e[i].x, m->e[i].y, D[m->e[i].dir], m->e[i].width, *m->e[i].look ? "\"look\": \"" : "", m->e[i].look, *m->e[i].look ? "\", " : "", m->e[i].to, m->e[i].tx, m->e[i].ty);
         if (m->e[i].toe >= 0) AP(", \"to_exit\": %d", m->e[i].toe); AP("}"); }
@@ -129,6 +132,7 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
     for (e = (a = lkj_get(j, "grounds")) ? a->v : NULL; e; e = e->next) { lkj *k = lkj_at(e, 4); const int gq = k && k->s ? re_gid(k->s) : 0;
         for (int y = lkj_i(e, 1, 0); y <= lkj_i(e, 3, -1); y++) for (int x = lkj_i(e, 0, 0); x <= lkj_i(e, 2, -1); x++) if (x >= 0 && y >= 0 && x < RE_N && y < RE_N) m->gd[x][y] = (uint8_t)gq; }
     for (e = (a = lkj_get(j, "stairs")) ? a->v : NULL; e && m->ns < 16; e = e->next) { re_stair *s = &m->s[m->ns++]; lkj *nm = lkj_at(e, 3); s->x = lkj_i(e, 0, 0); s->y = lkj_i(e, 1, 0); s->top = lkj_i(e, 2, 5); snprintf(s->name, sizeof s->name, "%s", nm && nm->s ? nm->s : "v1"); }
+    for (e = (a = lkj_get(j, "ladders")) ? a->v : NULL; e && m->nl < 16; e = e->next) { re_ladder *L = &m->l[m->nl++]; lkj *dd = lkj_at(e, 2), *nm = lkj_at(e, 3); L->x = lkj_i(e, 0, 0); L->y = lkj_i(e, 1, 0); L->nw = dd && dd->s && !strcmp(dd->s, "NW"); snprintf(L->name, sizeof L->name, "%s", nm && nm->s ? nm->s : ""); }
     for (e = (a = lkj_get(j, "place")) ? a->v : NULL; e && m->np < RE_MAXP; e = e->next) { re_place *q = &m->p[m->np++]; lkj *el = lkj_get(e, "el"), *at = lkj_get(e, "at"); snprintf(q->el, sizeof q->el, "%s", el && el->s ? el->s : "pine"); q->x = lkj_i(at, 0, 0); q->y = lkj_i(at, 1, 0); }
     for (e = (a = lkj_get(j, "forest")) ? a->v : NULL; e; e = e->next) { lkj *el = lkj_get(e, "el"), *rc = lkj_get(e, "rect"), *st = lkj_get(e, "step"); int s1 = st && st->t == 1 ? (int)st->n : 1;
         for (int y = lkj_i(rc, 1, 0); y <= lkj_i(rc, 3, -1); y += s1) for (int x = lkj_i(rc, 0, 0); x <= lkj_i(rc, 2, -1); x += s1) if (m->np < RE_MAXP) { re_place *q = &m->p[m->np++]; snprintf(q->el, sizeof q->el, "%s", el && el->s ? el->s : "pine"); q->x = x; q->y = y; } }
@@ -183,7 +187,7 @@ static const char *re_items(int cat, int k) {   /* palette item k of a category 
         for (size_t i = 0; i < sizeof pref / sizeof pref[0]; i++) if (lkr_elem(re_cat, pref[i])) { if (n == k) return pref[i]; n++; }
         for (int i = 0; i < re_cat->ne; i++) { int known = 0; for (size_t q = 0; q < sizeof pref / sizeof pref[0]; q++) if (!strcmp(re_cat->el[i].name, pref[q])) known = 1; if (known) continue; if (n == k) return re_cat->el[i].name; n++; }
         return NULL; }
-    if (cat == 2) return k < re_cat->ns ? re_cat->st[k].name : NULL;
+    if (cat == 2) { static char ln[8][24]; if (k < re_cat->ns) return re_cat->st[k].name; k -= re_cat->ns; if (k < re_cat->nld && k < 8) { snprintf(ln[k], 24, "lad:%s", re_cat->ld[k].name); return ln[k]; } return NULL; }   /* stairs, then the ladder styles (2026-12-13) */
     if (cat == 3) return k == 0 ? "exit" : k == 1 && re_cat->nbw ? "cave_door" : NULL;   /* 'Cave door' (user 2026-12-12): the door in a back wall + its exit in one step */   /* one card 'Exit': an exit looks like the ground it joins (user 2026-12-12); the Destel dirt path look is no longer offered */
     if (cat == 5) return k < re_cat->ng ? re_cat->gr[k].key : NULL;
     if (cat == 4) return k < re_cat->nfig ? re_cat->fig[k].key : NULL;   /* own figures (2026-12-12) */
@@ -224,6 +228,7 @@ static void re_resize(int dw, int dh) {   /* room size (user 2026-12-12: 'Feld r
         const int x1 = q->x + ((q->dir == 0 || q->dir == 2) ? q->width - 1 : 0), y1 = q->y + ((q->dir == 1 || q->dir == 3) ? q->width - 1 : 0);
         if (x1 >= W || y1 >= H) { re_door_of_exit(i); memmove(&m->e[i], &m->e[i + 1], (size_t)(m->ne - i - 1) * sizeof m->e[0]); m->ne--; if (re_selx == i) re_selx = -1; } }
     for (int i = m->np - 1; i >= 0; i--) if (m->p[i].x >= W || m->p[i].y >= H) { memmove(&m->p[i], &m->p[i + 1], (size_t)(m->np - i - 1) * sizeof m->p[0]); m->np--; }
+    for (int i = m->nl - 1; i >= 0; i--) if (m->l[i].x >= W || m->l[i].y >= H) { memmove(&m->l[i], &m->l[i + 1], (size_t)(m->nl - i - 1) * sizeof m->l[0]); m->nl--; }
     for (int i = m->ns - 1; i >= 0; i--) if (m->s[i].x + 1 >= W || m->s[i].y + 2 >= H) { memmove(&m->s[i], &m->s[i + 1], (size_t)(m->ns - i - 1) * sizeof m->s[0]); m->ns--; }
     for (int a = 0; a < RE_N; a++) { if (a >= W) { m->wl[0][a] = 0; } if (a >= H) { m->wl[1][a] = 0; } }
     for (int sd = 0; sd < 2; sd++) for (int a = 0; a < RE_N; a++) if (m->wdr[sd][a] && a + re_dwidth(sd) > (sd ? H : W)) m->wdr[sd][a] = 0;   /* a door that no longer fits its wall */
@@ -289,8 +294,9 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
                 for (int d = 0; d < 4; d++) { int nx = cx + D[d][0], ny = cy + D[d][1]; if (nx < 0 || ny < 0 || nx >= m->W || ny >= m->H || m->h[nx][ny] != from) continue; m->h[nx][ny] = (uint8_t)h; st[sp++] = nx * RE_N + ny; } }
             re_snap(); return; }
         if (m->h[x][y] == h) return; m->h[x][y] = (uint8_t)h; re_snap(); return; }
-    if (tool == 3) {   /* eraser: element, then stair, then exit at the cell */
+    if (tool == 3) {   /* eraser: element, then ladder, then stair, then exit at the cell */
         int k = re_elat(x, y); if (k >= 0) { memmove(&m->p[k], &m->p[k + 1], (size_t)(m->np - k - 1) * sizeof m->p[0]); m->np--; re_snap(); return; }
+        for (int i = 0; i < m->nl; i++) if (x == m->l[i].x && y == m->l[i].y) { memmove(&m->l[i], &m->l[i + 1], (size_t)(m->nl - i - 1) * sizeof m->l[0]); m->nl--; re_snap(); return; }
         for (int i = 0; i < m->ns; i++) if (x >= m->s[i].x && x <= m->s[i].x + 1 && y >= m->s[i].y && y <= m->s[i].y + 2) { memmove(&m->s[i], &m->s[i + 1], (size_t)(m->ns - i - 1) * sizeof m->s[0]); m->ns--; re_snap(); return; }
         for (int i = 0; i < m->ne; i++) if (abs(x - m->e[i].x) <= 1 && abs(y - m->e[i].y) <= 1) { re_door_of_exit(i); memmove(&m->e[i], &m->e[i + 1], (size_t)(m->ne - i - 1) * sizeof m->e[0]); m->ne--; re_snap(); return; }
         return; }
@@ -302,6 +308,12 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         int k = re_elat(x, y); if (k >= 0 && !strcmp(m->p[k].el, it)) return;
         if (k >= 0) snprintf(m->p[k].el, sizeof m->p[k].el, "%s", it); else if (m->np < RE_MAXP) { re_place *q = &m->p[m->np++]; snprintf(q->el, sizeof q->el, "%s", it); q->x = x; q->y = y; }
         re_snap(); return; }
+    if (cat == 2 && !strncmp(it, "lad:", 4)) {   /* ladder (2026-12-13): the foot cell in front of a higher wall: NE = the cell behind (y - 1), NW = the cell to the left (x - 1); a second click on a ladder with both walls turns it */
+        const int f = m->h[x][y], ne = y > 0 && f && m->h[x][y - 1] > f, nw = x > 0 && f && m->h[x - 1][y] > f; int k = -1;
+        for (int i = 0; i < m->nl; i++) if (m->l[i].x == x && m->l[i].y == y) k = i;
+        if (!ne && !nw) { re_say("A ladder goes in front of a higher wall (the cell behind or left of the cursor).", WS_RED); return; }
+        if (k >= 0) { re_ladder *L = &m->l[k]; const int want = (ne && nw) ? !L->nw : nw; if (want == L->nw && !strcmp(L->name, it + 4)) return; L->nw = want; snprintf(L->name, sizeof L->name, "%s", it + 4); re_snap(); return; }
+        if (m->nl >= 16) return; re_ladder *L = &m->l[m->nl++]; L->x = x; L->y = y; L->nw = !ne; snprintf(L->name, sizeof L->name, "%s", it + 4); re_snap(); return; }
     if (cat == 2) {   /* stairs: the first step cell in front of a higher terrace (the cell behind it) */
         const int top = y > 0 ? m->h[x][y - 1] : 0;
         if (y < 1 || x + 1 >= m->W || y + 3 > m->H || !m->h[x][y] || top - m->h[x][y] != 4 || m->h[x + 1][y - 1] != top) { re_say("Stairs go in front of a terrace wall one floor height up (the cell behind the cursor).", WS_RED); return; }
@@ -530,6 +542,8 @@ static void re_thumb(int x, int y, int w, int h, const char *name, int cat) {   
         return; }
     if (cat == 5) { const int gi = lkr_ground(re_cat, name); if (gi < 0) return; const lkc_ground *G = &re_cat->gr[gi];   /* the pattern tiled 1:1 */
         for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { const uint16_t *b = lkc_block(re_cat, G->blk[((j / 16) % G->py) * G->px + (i / 16) % G->px]); if (b) ws_rect(x + i, y + j, 1, 1, re_rgb(b[(j % 16) * 16 + i % 16])); } return; }
+    if (cat == 2 && !strncmp(name, "lad:", 4)) { const int li = lkr_ladder(re_cat, name + 4); if (li < 0) return; const struct lkc_ladder *D = &re_cat->ld[li];   /* the ladder: the bottom piece + mid pieces up the card, 1:1 */
+        for (int j = 0; j < h; j++) for (int i = 0; i < 16 && i < w; i++) { const int up = h - 1 - j, k = up / 16, v = 15 - up % 16; const uint16_t c = (k ? D->mid : D->bot)[v * 16 + i]; if (c != 0xFFFF) ws_rect(x + (w - 16) / 2 + i, y + j, 1, 1, re_rgb(c)); } return; }
     if (cat == 2) { const lkc_stair *st = lkr_stair(re_cat, name); if (!st || !st->n) return; int mnx = 1 << 30, mny = 1 << 30, mxx = -(1 << 30), mxy = -(1 << 30);
         for (int k = 0; k < st->n; k++) { if (st->px[k][0] < mnx) mnx = st->px[k][0]; if (st->px[k][1] < mny) mny = st->px[k][1]; if (st->px[k][0] > mxx) mxx = st->px[k][0]; if (st->px[k][1] > mxy) mxy = st->px[k][1]; }
         int s = 1; while ((mxx - mnx + 1) / s > w || (mxy - mny + 1) / s > h) s++;
@@ -823,6 +837,7 @@ static void lk_re_page(void) {
                   if (in) ws_rect(x0 + xx, y0 + yy, 1, 1, re_rgb(e->pix[sy * e->w + sx])); else if (any) ws_rect(x0 + xx, y0 + yy, 1, 1, 0xFF0C0E14u); } }
           if (re_lay[2] && re_cat) for (int i = 0; i < re_m.nf; i++) if (RE_SYM(re_m.f[i].x, re_m.f[i].y)) { const int fi = lkr_figure_of(re_cat, re_m.f[i].fig), B = 24 / Z < 14 ? 14 : 24 / Z;   /* own figures: a small picture, facing as set */
               re_figdraw(fi, re_m.f[i].face, px, py + 2, B, B + 4, re_cx0, re_cy0, re_cx1, re_cy1); }
+          for (int i = 0; i < re_m.nl; i++) if (RE_SYM(re_m.l[i].x, re_m.l[i].y) && px > re_cx0 + 5 && px < re_cx1 - 5 && py > re_cy0 + 6 && py < re_cy1 - 6) { ws_rect(px - 4, py - 6, 9, 13, 0xFF0C0E14u); ws_rect(px - 3, py - 5, 1, 11, WS_GOLD); ws_rect(px + 3, py - 5, 1, 11, WS_GOLD); for (int k = 0; k < 3; k++) ws_rect(px - 2, py - 3 + 3 * k, 5, 1, WS_GOLD); }   /* ladder: a small gold ladder */
           for (int i = 0; i < re_m.ns; i++) if (RE_SYM(re_m.s[i].x, re_m.s[i].y) && px > re_cx0 + 6 && px < re_cx1 - 6 && py < re_cy1 - 3) for (int k = 0; k < 5; k++) { ws_rect(px - k - 1, py - 3 + k, 2 * k + 3, 1, 0xFF0C0E14u); ws_rect(px - k, py - 3 + k, 2 * k + 1, 1, WS_GOLD); }   /* stairs: gold triangle */
           for (int i = 0; i < re_m.ne; i++) if (RE_SYM(re_m.e[i].x, re_m.e[i].y) && px > re_cx0 + 5 && px < re_cx1 - 5 && py < re_cy1 - 3) { ws_rect(px - 4, py - 2, 9, 5, 0xFF0C0E14u); ws_rect(px - 3, py - 1, 7, 3, 0xFF40D0F0u); }   /* exit: cyan bar */
           #undef RE_SYM

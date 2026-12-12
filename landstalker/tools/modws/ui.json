@@ -5364,5 +5364,25 @@
   "uk": "Кам'яний блок",
   "ko": "돌 블록",
   "ja": "いしの ブロック"
+ },
+ "Ladder": {
+  "de": "Leiter",
+  "fr": "Échelle",
+  "es": "Escalera de mano",
+  "it": "Scala a pioli",
+  "ru": "Лестница",
+  "uk": "Драбина",
+  "ko": "사다리",
+  "ja": "はしご"
+ },
+ "A ladder goes in front of a higher wall (the cell behind or left of the cursor).": {
+  "de": "Eine Leiter gehört vor eine höhere Wand (das Feld hinter oder links vom Cursor).",
+  "fr": "Une échelle se place devant un mur plus haut (la case derrière ou à gauche du curseur).",
+  "es": "Una escalera va delante de una pared más alta (la casilla detrás o a la izquierda del cursor).",
+  "it": "Una scala va davanti a un muro più alto (la casella dietro o a sinistra del cursore).",
+  "ru": "Лестница ставится перед более высокой стеной (клетка за курсором или слева от него).",
+  "uk": "Драбина ставиться перед вищою стіною (клітинка за курсором або ліворуч від нього).",
+  "ko": "사다리는 더 높은 벽 앞에 놓습니다 (커서 뒤 또는 왼쪽 칸).",
+  "ja": "はしごは たかい かべの まえに おきます (カーソルの うしろか ひだりの マス)。"
  }
 }
