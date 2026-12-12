@@ -237,7 +237,8 @@ class Channel(Dual):
     neighbourhood picks the piece (in a 2 wide channel the 4-cell corner is 'all water' both ways); sources whose 3 x 3 neighbourhood shows
     thatch, dark wood or bed blossoms go last; land quadrants copy only the bank: a grass / white tuft pixel = our ground."""
     GRASS = {(0, 72, 72), (0, 180, 0), (108, 72, 72), (0, 216, 180), (216, 216, 216), (252, 252, 252), (252, 216, 0)}
-    def __init__(self, rom, room, seed):
+    def __init__(self, rom, room, seed, fill=None):
+        self.fill = [tuple(q) for q in fill] if fill else None   # per quadrant 0..3 a source cell of pure water: the inside of a wide area
         a = romroom.arrays(romroom.decode(rom, room)); hm = a['HM']
         def Hland(c):
             v = hm.get(c, 0x4000)
@@ -284,6 +285,14 @@ class Channel(Dual):
         for d in (self.dsrc, self.dsrc9):
             for k, lst in d.items(): lst.sort(key=lambda e: (e[1] in self.badsrc, -e[0]))
     def cellpixel(self, Cs, c, fx, fy):
+        if self.fill and c in Cs:
+            # the original channels are all 2 cells wide: a neighbourhood they never show (inside a wide area) took a 2-wide piece = the
+            # far bank in every row (stripes, user 2026-12-12).  Such a quadrant with water on its own side and behind it (-x / -y) = pure
+            # water from the recipe's 'fill' cells; the edge rows keep the original pieces.
+            qx = -1 if fx < 0.5 else 1; qy = -1 if fy < 0.5 else 1
+            if (qx, qy) + self.nine(Cs, c) not in self.dsrc9 and all(self.bits(Cs, c, qx, qy)) and \
+               all((c[0] + i, c[1] + j) in Cs for i, j in ((-1, 0), (0, -1), (-1, -1))):
+                return self.px(self.fill[(fx >= 0.5) + 2 * (fy >= 0.5)], fx, fy)
         p = Dual.cellpixel(self, Cs, c, fx, fy)
         if p is None or c in Cs: return p
         return None if p in self.GRASS else p
@@ -330,7 +339,7 @@ def make(rom, bd):
     if 'fg_ids' in kw and kw['fg_ids'] != 'all': kw['fg_ids'] = tuple(kw['fg_ids'])
     if bd['kind'] == 'stamp': return Stamp(rom, bd['room'], tuple(bd['cell']), bd.get('fg_ids', 'all'))
     if bd['kind'] == 'runner': return Runner(rom, bd['room'], tuple(bd['seed']), mat_cols={tuple(q) for q in bd['mat_cols']} if 'mat_cols' in bd else None, min_hits=bd.get('min_hits', 20))
-    if bd['kind'] == 'channel': return Channel(rom, bd['room'], tuple(bd['seed']))
+    if bd['kind'] == 'channel': return Channel(rom, bd['room'], tuple(bd['seed']), bd.get('fill'))
     if bd['kind'] == 'carpet': return Carpet(rom, bd['room'], tuple(bd['seed']), bd['box'], tuple(bd['heights']), bd['pal'], tuple(bd.get('fg_ids', ())))
     return (Dual if bd['kind'] == 'dual' else Mat)(rom, bd['room'], tuple(bd['seed']), **kw)
 
