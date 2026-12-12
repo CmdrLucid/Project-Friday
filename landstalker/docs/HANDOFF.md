@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 61-66
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1173-1184
 - 1. Where we are: lines 1185-1393
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1394-1844
-- 3. How the user works (important): lines 1845-1860
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1861-1885
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1886-1894
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1895-1900
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1901-1949
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1950-1959
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1960-1961
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1962-1964
-- NEXT STEPS, newest first: -409 1395, -408 1396, -407 1397, -406 1398, -405 1399, -404 1400, -403 1401, -402 1402, -401 1403, -400 1404
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1394-1845
+- 3. How the user works (important): lines 1846-1861
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1862-1886
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1887-1895
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1896-1901
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1902-1950
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 1951-1960
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 1961-1962
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 1963-1965
+- NEXT STEPS, newest first: -410 1395, -409 1396, -408 1397, -407 1398, -406 1399, -405 1400, -404 1401, -403 1402, -402 1403, -401 1404
 - Newest entries:
   - 0a666 line 198: 2026-12-12 late (Deck, Opus 5.5 lead + 2 Sonnet agents (words, docs); headless / hidden-window pictures + s...
   - 0a665 line 201: 2026-12-12 (Deck, Opus 5.5 lead + 1 Sonnet agent (palette survey); headless / hidden-window pictures and sc...
@@ -1392,6 +1392,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-410. **NEXT (0a666 (7)): own figures in the GAME** (user chose (b), no colour limit): parallel sprite buffer lk_o_xspr with own 9-bit colours (fade = lk_o_darken with the line-1 level, light tag lk_lt_spre, depth lk_o_sprd, text-box flag), read next to sp in the compositing loop and lk_gc_src1; lines with own figure pixels take the CPU row first (lk_gc_gl), shader branch later; occlusion like own-room figures (z16 > 8 (x + y) - row + 4); talking: hook CheckTalk $006E20 for own figures in front of Nigel -> turn the figure -> ProcessScriptWord with a small word list in RAM (bit 15 display, 14 clear, 13 end) and own string ids served by the text layer. Then the user tries figures in the editor (typing!) and in the game; stage 2 random walk.
 -409. **NEXT (0a666): the user tries the back walls in the room editor** (Options > Room Editor > Walls & heights: Cave wall green / grey / blue; Exits > Cave door) with a real pad and in the game (walk along the wall, through a door with an exit on the same cells). Open: more back wall styles (castle / house walls), walls on uneven edges, the grey stone blocks of room 162 as a terrace set (hand-picked cells).
 -408. **LATER (user 2026-12-12): a NEW GAME in a mod's start room** - rooms of a mod are imported under Mods (they are part of a mod), then an empty save file can start in the mod's start room without the intro. Plan only.
 -407. **NEXT (0a665): the user tries the room editor page (Options > Room Editor) with a real pad** (hold Tool = wheel, R3 = Plan, L1 / R1, hold Back, exits: click / retarget / delete, start room, walk 900 <-> 1024 both ways, light when entering). Then (room size: DONE 0a666 (4)): package test (packaging/test_appimage.sh, checks roomkit.cat) before the next release.
