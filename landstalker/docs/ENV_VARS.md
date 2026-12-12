@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (597)
+## Environment variables (598)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -447,6 +447,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_REPLAN` **(test aid)** (tools/modws/roomed.c) - test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures
 - `LANDSTALKER_RESCRIPT` **(test aid)** (tools/modws/roomed.c) - /* test aid LANDSTALKER_RESCRIPT (2026-12-11, bug test of look A2): one step per page pass, ';' between steps: [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_RESIZE` **(test aid)** (tools/modws/roomed.c) - test aid: page size in pixels for LANDSTALKER_RESCRIPT (default: the window) [docs: DEBUGGING, HANDOFF, LESSONS, ROOM_EDITOR_PLAN]
+- `LANDSTALKER_REVIDEO` **(test aid)** (tools/modws/roomed.c) - { static FILE *vf; static int vinit; /* test aid LANDSTALKER_REVIDEO=<file>: raw RGB24 frames of the page (its size: LANDSTALKER_RESIZE), one per step / per wait frame, each only after the composer is idle (videos of the editor, 2026-12-12) */
 - `LANDSTALKER_REWHEEL` **(test aid)** (tools/modws/roomed.c) - test aid: the wheel open, this tool hovered (pictures)
 - `LANDSTALKER_ROM` (tools/phantomwater.py, tools/rocksurvey.py, tools/waterray.py, tools/funcdiff/selftest/mk.py +1) - the user's own ROM [docs: HANDOFF]
 - `LANDSTALKER_ROOMDUMP` (tools/patch_own.py) - (tools/room3d_proto.c, docs/RENDERER_IDEAS.md): LANDSTALKER_ROOMDUMP=<dir> LANDSTALKER_ROOMDUMP_ROOM=<n> [LANDSTALKER_ROOMDUMP_FRAME=<f>]: once, the room's two layers as full pictures (RGBA, alpha 0 = transparent, 1 = low priority, 2 = high priority; U = x, V = y of the image), the height map and the camera [docs: DEBUGGING, FORMATS, HANDOFF, INDEX, LESSONS, RENDERER_IDEAS]
@@ -634,7 +635,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_fullscreen` (build.sh, tools/patch_fullscreen.py) - -
 - `~/.landstalker_gaia` (tools/patch_gaia.py) - Options > Gameplay > Gaia Effect Original / Live, default Live since 2026-10-25; file ~/.landstalker_gaia, env LANDSTALKER_GAIA=0|1 wins
 - `~/.landstalker_gameplay` (tools/patch_shadow.py) - -
-- `~/.landstalker_gpu` (tools/patch_gpu.py) - -
+- `~/.landstalker_gpu` (tools/patch_gpu.py, tools/trailer/editor_showcase/gshot.sh) - -
 - `~/.landstalker_haze` (tools/patch_haze.py) - -
 - `~/.landstalker_hd` (tools/mktilepack.py, tools/patch_hd.py, tools/patch_options.py) - HD Graphics switch, saved in ~/.landstalker_hd, takes effect at the next start (tools/patch_own.py)
 - `~/.landstalker_houses` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
@@ -643,7 +644,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_items` (tools/patch_lang.py) - -
 - `~/.landstalker_jumpsnd` (tools/patch_jumpsnd.py) - ~/.landstalker_jumpsnd "jump landing"; env LANDSTALKER_JUMPSND / LANDSTALKER_LANDSND win; default 1 1 = original
 - `~/.landstalker_keys` (tools/patch_kbdir.py, tools/patch_keys.py) - -
-- `~/.landstalker_lang` (tools/patch_lang.py, tools/patch_options.py) - Options > Language (root row above Quit Game): next language, applied at once and saved in ~/.landstalker_lang
+- `~/.landstalker_lang` (tools/patch_lang.py, tools/patch_options.py, tools/trailer/editor_showcase/gshot.sh) - Options > Language (root row above Quit Game): next language, applied at once and saved in ~/.landstalker_lang
 - `~/.landstalker_lightengine` (tools/patch_gpulight.py) - v5: Options > Display > Light Engine (id 56, ~/.landstalker_lightengine, env LANDSTALKER_LIGHTENGINE=0|1 wins): 1 GPU (default; the GPU also computes the light blocks, GL5c, user 2026-11-06 'GPU+ kann einfach Standard werden'; old value 2 = GPU), 0 CPU
 - `~/.landstalker_lighting` (tools/gpucmp.sh, tools/lightedges.py, tools/lightshots.sh) - 2026-11-15: CRT filter 0 (the CRT Pro scanlines turned soft light gradients into rows of false edges)
 - `~/.landstalker_names` (tools/patch_lang.py) - -

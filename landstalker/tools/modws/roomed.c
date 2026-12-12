@@ -1175,14 +1175,21 @@ static int lk_re_back(void) {   /* B / Escape: closes 'Show all' / the room list
 /* test aid LANDSTALKER_RESCRIPT (2026-12-11, bug test of look A2): one step per page pass, ';' between steps:
    U D L R A X Y B SEL START R2 R3 L3 = pad buttons (A = confirm, X = erase, Y = next tool, B = back), L2U L2D L2L L2R = L2 held + a direction,
    k<scancode> = key, c<x>,<y> / r<x>,<y> = left / right click at a LOGICAL point, v<x>,<y>,<d> = wheel there, s<name> = picture re_<name>.png
-   (LANDSTALKER_SHOT_DIR; waits until the room is composed), Q = close the workshop.  Every step is printed ('retest: ...'). */
+   (LANDSTALKER_SHOT_DIR; waits until the room is composed), w<n> = wait n page passes, Q = close the workshop.  Every step is printed ('retest: ...'). */
 static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {
     static const char *sp; static int init; static int shotwait;
     if (!init) { init = 1; sp = getenv("LANDSTALKER_RESCRIPT"); if (sp && !*sp) sp = NULL; }
     if (!sp || !*sp) return re_input_core(ed, cur, kdown, ve);
     { static int rw, rh; if (!rw) { const char *e = getenv("LANDSTALKER_RESIZE"); if (!(e && sscanf(e, "%dx%d", &rw, &rh) == 2 && rw >= 480 && rh >= 300)) rw = -1; }   /* test aid: page size in pixels for LANDSTALKER_RESCRIPT (default: the window) */
       lk_ws_render(rw > 0 ? rw : lk_ws_bw > 0 ? lk_ws_bw : 1280, rw > 0 ? rh : lk_ws_bh > 0 ? lk_ws_bh : 800); }   /* draw the page here: with SDL's dummy video driver the workshop loop's present does not draw it */
+    { static FILE *vf; static int vinit;   /* test aid LANDSTALKER_REVIDEO=<file>: raw RGB24 frames of the page (its size: LANDSTALKER_RESIZE), one per step / per wait frame, each only after the composer is idle (videos of the editor, 2026-12-12) */
+      if (!vinit) { const char *e = getenv("LANDSTALKER_REVIDEO"); vinit = 1; if (e && *e) vf = fopen(e, "wb"); }
+      if (vf) { if (re_busy || re_dirty || re_want) { re_poll(); return 1; }
+        if (lk_ws_buf) { static uint8_t *row; static size_t rn; const size_t need = (size_t)lk_ws_bw * 3; if (rn < need) { free(row); row = (uint8_t *)malloc(need); rn = need; }
+          for (int y = 0; y < lk_ws_bh && row; y++) { for (int x = 0; x < lk_ws_bw; x++) { const uint32_t c = lk_ws_buf[(size_t)y * lk_ws_bw + x]; row[3 * x] = (uint8_t)(c >> 16); row[3 * x + 1] = (uint8_t)(c >> 8); row[3 * x + 2] = (uint8_t)c; } fwrite(row, 1, need, vf); }
+          fflush(vf); static int said; if (!said) { said = 1; printf("revideo: %d x %d frames\n", lk_ws_bw, lk_ws_bh); } } } }
     char tok[64]; int n = 0; while (sp[n] && sp[n] != ';' && n < 63) { tok[n] = sp[n]; n++; } tok[n] = 0;
+    if (tok[0] == 'w' && tok[1] >= '0' && tok[1] <= '9') { static int wl = -1; if (wl < 0) wl = atoi(tok + 1); if (--wl > 0) { re_poll(); return 1; } wl = -1; sp += n; if (*sp == ';') sp++; return 1; }   /* w<n> = n frames of nothing (with LANDSTALKER_REVIDEO: a pause in the video) */
     if (tok[0] == 's' && tok[1]) {   /* picture: after the composer is idle and the page was drawn with the last step */
         if (re_busy || re_dirty || re_want || shotwait < 2) { shotwait++; re_poll(); return 1; }
         shotwait = 0; const char *dir = getenv("LANDSTALKER_SHOT_DIR"); char path[700]; uint32_t *img = lk_ws_buf ? (uint32_t *)malloc((size_t)lk_ws_bw * lk_ws_bh * 4) : NULL;
