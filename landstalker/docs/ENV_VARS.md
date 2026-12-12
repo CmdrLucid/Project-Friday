@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (596)
+## Environment variables (597)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -356,13 +356,14 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OREND` **(test aid)** (tools/patch_ownroom.py) - test aid: frame of an 'End test' (as the Options row) [docs: INDEX]
 - `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF, MUSIC_MOD_IDEAS]
 - `LANDSTALKER_ORNOREOPEN` **(test aid)** (tools/patch_ownroom.py) - v17; test aid LANDSTALKER_ORNOREOPEN=1: the workshop does not open again
-- `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, INDEX, LESSONS]
+- `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_ORWALK` (tools/patch_ownroom.py) - 40: the fade-in is over, he walks two cells like at a bottom exit
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
+- `LANDSTALKER_OWNFIG_LOG` **(test aid)** (tools/patch_ownfig.py) - test aid: talk probes / layer builds [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_OWNROOM` (tools/patch_ownroom.py) - test switch: own room file (tools/ownroom_export.py) or a folder of them; the rooms get their own room numbers 816..1023; unset = the game is unchanged [docs: DEBUGGING, HANDOFF, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_OWN_ACT_CRAM` (tools/patch_own.py) - static int lk_o_actcram; /* LANDSTALKER_OWN_ACT_CRAM=1: the fade level is read from the VDP's CRAM (old way) instead of the game's active palette copy $FF0ED0 */ [docs: INDEX]
 - `LANDSTALKER_OWN_ANIM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]

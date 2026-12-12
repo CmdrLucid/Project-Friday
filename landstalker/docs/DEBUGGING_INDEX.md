@@ -332,3 +332,4 @@
 - L2600: Room editor grounds from the original (2026-12-11, HANDOFF 0a656, NEXT -400)
 - L2610: Room editor rework + own room exits (2026-12-12, HANDOFF 0a665)
 - L2618: 2026-12-12 late (HANDOFF 0a666): back walls, cave doors, room size, plan water, figures stage 1 (editor)
+- L2625: Own figures in the game (2026-12-12 night, HANDOFF 0a667)

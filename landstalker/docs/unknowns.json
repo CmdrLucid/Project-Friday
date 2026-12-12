@@ -7588,23 +7588,6 @@
    "class_by": "hand"
   },
   {
-   "addr": "0xFF5404",
-   "first_seen": "2026-11-15",
-   "hits": 0,
-   "sightings": [
-    {
-     "type": "doc",
-     "where": "FORMATS.md:79",
-     "date": "2026-12-12",
-     "snippet": "* Slot layout (V, 2026-10-30 + 2026-11-15, disassembly of `GetSaveSlotAddress $001580` / `SaveGame $001592` / `LoadSavedGame $0015C2` / `Ver"
-    }
-   ],
-   "callers": [],
-   "notes": [],
-   "mentions": 1,
-   "class": "ram"
-  },
-  {
    "addr": "0xFF5417",
    "first_seen": "2026-10-10",
    "hits": 0,

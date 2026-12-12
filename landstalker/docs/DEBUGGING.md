@@ -2621,3 +2621,8 @@ Wall sets per ground (2026-12-12 later, HANDOFF 0a664, LK_OWNROOM v16): the room
 - Editor runs only in an isolated copy (run/build hard link + patched modws.dat P line + lang/), never against the user's Mods (the editor re-saves the room it opens; room_900.json was rewritten twice early in the session, content kept + two empty lists).
 - Catalogue: a stopped / overlapping build left build/roomkit.cat in the old BWAL format -> 'catalogue damaged'; verify_build.sh now warns when the catalogue is older than its recipes.
 - Figures: picture sheet of the 43 ENTITY_NPC_* types from the ROM (lktest/figuren/sheet.py): colours / poses right; sub_4144 screen formula = our picture geometry; CheckTalk / PlayerTalk / ProcessScriptWord word format read in the disassembly. Editor: cards, set, window, facing checked by script; typing not scriptable.
+
+## Own figures in the game (2026-12-12 night, HANDOFF 0a667)
+- Test: LANDSTALKER_ORTEST=476:<full path of the test room json> on rec_20261209_2017, LANDSTALKER_GOTO=1300:20.08,20.08, an input script with A presses at frames 1100 / 1500 / 1900 (one per figure talk); LANDSTALKER_OWNFIG_LOG=1 prints talk probes and layer builds. Test room: ~/Project-Friday-Test/lktest/ownfig/room_1300.json.
+- Depth probe result: Nigel's standing frame is narrower than his walking frame, and lk_or_spk keeps stale values where no sprite pixel is; harmless, because it is read only where lk_o_spr has a pixel.
+- Quick relink after a debug print in a patched .deps file: zigbuild.py with ZIG_GLOBAL_CACHE_DIR=$HOME/.cache/project-friday-build/zigcache (~20 s); the next build.sh resets the sources.
