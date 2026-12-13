@@ -2674,3 +2674,8 @@ Wall sets per ground (2026-12-12 later, HANDOFF 0a664, LK_OWNROOM v16): the room
 ## 2026-12-13 evening: texture mods in HD (HANDOFF 0a684)
 - Test pack: lktest/texmod/runtime/hdmods (4x, white 1-fine-pixel diagonals every 8 fine px over the 726 / 271 sheets) -> hdout/texmods.dat; shots hd/ (sharp), hdf1 / hdf3 / hdf4 (FILTER=), hdrs (advanced_crt preset via LANDSTALKER_RASHADER=<full path>; the ~/.landstalker_rashader file starts with an empty line), *x1 = LANDSTALKER_TEXMOD_HD=0.
 - Build failures met: 'hd code: anchor found 0 times' (lk_dd_ongpu line comes from patch_ddgpu later), 'hdcur decl' (lk_rs_* from patch_rashader later) -> late part; GLSL string broken by a raw newline in the replacement (platform_sdl.c:2501 expected identifier).
+
+## 2026-12-13 late: room editor folders / layout A, material templates, release v2.2.0 (HANDOFF 0a692 .. 0a696)
+- Room editor tests: LANDSTALKER_RESCRIPT with a test mods copy + LANDSTALKER_WSDATA (P line -> test folder; never the user's Mods); pad roles in the editor are read from ve (4 = erase / X, 8 = tool / Y), not raw buttons; text typing is not scriptable. A stale modws.dat copy shows new ui.json strings in English (regenerate with modlayer sync).
+- Material templates: drawing_sigs (index pattern, all animation frames, cyclic shifts + mirrorings) merged 33 -> 19 surfaces; water_2 = water_1 turned by 180 degrees.
+- Release v2.2.0: test_appimage.sh ALL OK (12 min build), windows-check green, release.yml green (12 min); langsweep tools need Pillow (hdvenv python).

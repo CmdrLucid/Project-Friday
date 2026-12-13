@@ -1,10 +1,9 @@
 **Project-Friday {VERSION} - Landstalker (Mega Drive) recompiled for Steam Deck / Linux and Windows.**
 
-### New since v2.1.0
-- **Room editor (early work in progress):** build your own rooms in the game: Start menu > Room Editor. Grounds and walls of 250 original looks (meadows, earth, caves, castle stone, water, magma, rugs ...), heights and terraces, back walls with doors, stairs, ladders, objects (trees, houses, wells ...), exits that link your rooms with each other and with the game, and figures that stand, turn, talk and walk. *Test room* (START) takes Nigel there at once; hold START for a second to come back. Rooms can be sorted into folders. This is an early version: expect rough edges, missing pieces and changes to come, and keep copies of rooms you care about (they are files in the `rooms` folder of your mods folder).
-- **Texture mods (early work in progress):** replace the game's ground graphics with your own pictures, also in 2x / 4x detail (HD) with every filter, including CRT and RetroArch presets. The easy way: put one seamless top-down picture per surface into `textures/materials` of your mods folder (for example `dirt.png`); the game paints every place of that surface with it and draws the edges to the neighbouring ground anew. `textures/materials/_templates` holds the original of each surface to paint over, and a README lists the names. Only a few surfaces are measured by hand so far (dirt around Massan); the others are detected automatically and may catch things that are not ground. Water stands still under a picture for now. On / off: Mod Workshop > Mods > Textures. Without your own pictures nothing changes.
-- **Light:** the towers beside the Mercator castle gate get round light shapes; fixes for light and shadows in own rooms.
-- **Buttons:** prompts follow the pad again; the Action 2 / Quick 2 help says which button wins (GitHub #35); the Save State picker confirms with Action only.
+### New since v2.2.0 (small fix release)
+- **Room editor:** typing a room or folder name no longer blocks the pad: START (test room), SELECT (show all), the tool wheel and a click / tap anywhere else end the typing and keep the text.
+- **Own rooms:** figures at the top edge of the screen keep their whole shadow.
+- Room editor and texture mods stay **early work in progress** (see v2.2.0 for what they do).
 - Your settings, save files and mods keep working
 
 ### Downloads

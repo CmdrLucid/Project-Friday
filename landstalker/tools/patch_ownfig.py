@@ -286,14 +286,16 @@ if not LATE and VER not in s:
 
 # ---- late part (v2, after patch_gpulight.py): light + shadows of own figures ----
 if LATE:
-    VL = "LK_OWNFIG_LATE v4"
+    VL = "LK_OWNFIG_LATE v5"   # v5 (2026-12-13): LK_OWNFIG_TOPSIL v1, own figures keep their tags above the screen (whole shadows at the top edge)
     p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
     s = open(p).read()
     if VL not in s:
         assert "int lk_of_tg = 0;" in s, "vdp_render.c: run patch_ownfig.py (first part) first"
         a = "      int lk_sf_t = (lk_gl_real && lk_sf_n && !black && !lk_o_ovw) ? lk_sf_at(ubase + x - lk_sm_sxn, vbase - lk_sm_syn, ai) : 0;"
         assert s.count(a) == 1, "vdp_render.c: run patch_gpulight.py first (LK_STATFIG tag line not found)"
-        s = s.replace(a, "      int lk_sf_t = (lk_gl_real && lk_of_tg && !lk_o_ovw) ? lk_of_tg : (lk_gl_real && lk_sf_n && !black && !lk_o_ovw) ? lk_sf_at(ubase + x - lk_sm_sxn, vbase - lk_sm_syn, ai) : 0;   /* " + VL + ": an own figure pixel carries its figure's tag */", 1)
+        s = s.replace(a, "      if (line == 0 && i == 0 && lk_gl_real && lk_or_room_on(rm)) { int yy, ii;   /* LK_OWNFIG_TOPSIL v1 (user 2026-12-13: shadows of own figures cut at the top edge, as LK_LTTOPSIL fixed for the game's figures): their tags in the 64 rows above the screen */\n"
+            "        for (yy = -LK_LT_TOPN; yy < 0; yy++) for (ii = 0; ii < w && ii < LK_OSW; ii++) { int fk2 = 0, fg2 = 0, ft2 = 0; if (lk_of_px(rm, ubase + ii - lk_wide_e - lk_sm_sxn, vbase - lk_sm_syn + yy, &fk2, &fg2, &ft2) >= 0 && ft2 && !lk_lt_sprt[yy + LK_LT_TOPN][ii]) lk_lt_sprt[yy + LK_LT_TOPN][ii] = (uint8)ft2; } }\n"
+            "      int lk_sf_t = (lk_gl_real && lk_of_tg && !lk_o_ovw) ? lk_of_tg : (lk_gl_real && lk_sf_n && !black && !lk_o_ovw) ? lk_sf_at(ubase + x - lk_sm_sxn, vbase - lk_sm_syn, ai) : 0;   /* " + VL + ": an own figure pixel carries its figure's tag */", 1)
         a = "  if (sft && (src == 2 || src == 3)) for (j = 0;"
         assert s.count(a) == 1, "vdp_render.c: lk_gl_classify statue line changed"
         s = s.replace(a, "  if (sft && (src == 2 || src == 3 || (src == 1 && sft >= 200 && sft < 240))) for (j = 0;", 1)

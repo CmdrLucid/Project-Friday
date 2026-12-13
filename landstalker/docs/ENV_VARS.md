@@ -295,7 +295,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_THIN` **(test aid)** (tools/patch_lights.py) - test aid: LANDSTALKER_LT_THIN=0 switches the rule off [docs: INDEX]
 - `LANDSTALKER_LT_THINRAY` (tools/patch_lightpre.py, tools/patch_lights.py) - LK_LPSPLIT v1: thin columns, trees / bushes / room model [docs: INDEX]
 - `LANDSTALKER_LT_TIME` (tools/patch_lights.py) - 2 = also every frame > 12 ms [docs: DEBUGGING, INDEX]
-- `LANDSTALKER_LT_TOPSIL` **(test aid)** (tools/patch_gpulight.py) - test aid: =0 the old cut shadow [docs: DEBUGGING, INDEX]
+- `LANDSTALKER_LT_TOPSIL` **(test aid)** (tools/patch_gpulight.py) - test aid: =0 the old cut shadow [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_LT_UNPAINT` (tools/patch_gpulight.py) - # (unpaint_tiles, per tileset). Lighting off / CPU light / LANDSTALKER_LT_UNPAINT=0: the original tiles (the CPU light keeps the table as a box). [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LT_VWNEAR` (tools/patch_lights.py) - 2026-11-08: back walls need the room in front of them [docs: INDEX]
 - `LANDSTALKER_LT_WALLOFF` **(test aid)** (tools/patch_lights.py) - test aid (2026-11-19, room 19 dark box): distance of a wall flame from its wall (default 6) [docs: HANDOFF, INDEX]
