@@ -5384,5 +5384,45 @@
   "uk": "Драбина ставиться перед вищою стіною (клітинка за курсором або ліворуч від нього).",
   "ko": "사다리는 더 높은 벽 앞에 놓습니다 (커서 뒤 또는 왼쪽 칸).",
   "ja": "はしごは たかい かべの まえに おきます (カーソルの うしろか ひだりの マス)。"
+ },
+ "Walks fast": {
+  "de": "Läuft schnell",
+  "fr": "Marche vite",
+  "es": "Camina rápido",
+  "it": "Cammina veloce",
+  "ru": "Ходит быстро",
+  "uk": "Ходить швидко",
+  "ko": "빨리 걸음",
+  "ja": "はやく あるく"
+ },
+ "Runs": {
+  "de": "Rennt",
+  "fr": "Court",
+  "es": "Corre",
+  "it": "Corre",
+  "ru": "Бегает",
+  "uk": "Бігає",
+  "ko": "달림",
+  "ja": "はしる"
+ },
+ "Races": {
+  "de": "Flitzt",
+  "fr": "Fonce",
+  "es": "Va a toda prisa",
+  "it": "Sfreccia",
+  "ru": "Носится",
+  "uk": "Носиться",
+  "ko": "질주함",
+  "ja": "かけまわる"
+ },
+ "This figure has no walk animation in the original: it stands.": {
+  "de": "Diese Figur hat im Original keine Laufanimation: sie steht.",
+  "fr": "Ce personnage n'a pas d'animation de marche dans l'original : il reste immobile.",
+  "es": "Este personaje no tiene animación de caminar en el original: se queda quieto.",
+  "it": "Questo personaggio non ha animazione di camminata nell'originale: sta fermo.",
+  "ru": "У этого персонажа в оригинале нет анимации ходьбы: он стоит.",
+  "uk": "У цього персонажа в оригіналі немає анімації ходьби: він стоїть.",
+  "ko": "이 캐릭터는 원작에 걷기 애니메이션이 없어 서 있습니다.",
+  "ja": "この キャラは オリジナルに あるく アニメが ないので とまっています。"
  }
 }

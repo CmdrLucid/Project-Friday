@@ -20,7 +20,7 @@ typedef struct { int x, y, nw; char name[16]; } re_ladder;   /* a ladder (2026-1
 typedef struct { int x, y, dir, width, to, tx, ty, toe; char look[16]; } re_exit;   /* toe: the target room's exit it is linked with (-1 = by order; 2026-12-12) */
 #define RE_MAXF 128   /* own figures per room in the editor (the game's own figure table has no fixed limit) */
 #define RE_FPG 8
-typedef struct { char fig[24]; int x, y, face, move, area; char name[48]; int npage; char page[RE_FPG][200]; } re_fig;   /* an own figure (user 2026-12-12): stage 1 = one text tab 'Always' with pages */
+typedef struct { char fig[24]; int x, y, face, move, area, speed; char name[48]; int npage; char page[RE_FPG][200]; } re_fig;   /* an own figure (user 2026-12-12): stage 1 = one text tab 'Always' with pages */
 typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N], wl[2][RE_N], wdr[2][RE_N]; int np, ns, ne; re_place p[RE_MAXP]; re_stair s[16]; re_exit e[16]; int nl; re_ladder l[16]; int nf; re_fig f[RE_MAXF]; char name[48]; } re_model;
 static re_model re_m, *re_undo; static int re_nundo, re_iundo, re_have;   /* undo: snapshots (re_iundo = the current one) */
 static lkc_cat *re_cat; static lkr_room *re_R; static int re_dirty = 1, re_cx = 10, re_cy = 10, re_vx, re_vy, re_view = 0;
@@ -71,6 +71,7 @@ static int re_hlevel(int h) { return h ? h - re_m.g : RE_HOLE; }
 static int re_z;   /* zoom: 0 = 1:1, 1 = 1/2, 2 = 1/4 (2026-12-10, user) */
 static int re_focus, re_lsel, re_szsel;   /* pad areas (R2): 0 = the room, 1 = the palette, 2 = the room list (re_lsel: files .., 'New room', 'End test'), 3 = the room size in 'Selection' (re_szsel 0 = width, 1 = length; 2026-12-12) */
 static void re_say(const char *m, uint32_t c) { snprintf(re_msg, sizeof re_msg, "%s", lk_ws_tr(m)); re_msgc = c; }
+static const char *re_mvname(const re_fig *F); static void re_mvstep(re_fig *F, int d);   /* figure Movement row (speeds, 2026-12-13) */
 
 /* ---------- files ---------- */
 static int re_load(const char *file); static void re_compose(void); static int re_poll(void); static int lk_re_typing(void); static void lk_re_typedone(int keep);
@@ -112,7 +113,9 @@ static char *re_json(const re_model *m, int objects) {   /* the room file text (
     AP("],\n \"wdoors\": ["); first = 1;
     for (int sd = 0; sd < 2; sd++) for (int a = 0; a < RE_N; a++) if (m->wdr[sd][a]) { AP("%s[\"%s\", %d]", first ? "" : ", ", sd ? "L" : "R", a); first = 0; }
     AP("],\n \"figures\": [");   /* own figures (stage 1: stand, one tab 'Always'); the text has no quote / backslash (the typing filter) */
-    for (int i = 0; i < m->nf; i++) { const re_fig *F = &m->f[i]; AP("%s\n  {\"fig\": \"%s\", \"at\": [%d, %d], \"face\": %d, \"name\": \"%s\", \"move\": \"%s\", \"area\": %d, \"talk\": [{\"if\": \"\", \"pages\": [", i ? "," : "", F->fig, F->x, F->y, F->face, F->name, F->move ? "walk" : "stand", F->area > 0 ? F->area : 2);
+    for (int i = 0; i < m->nf; i++) { const re_fig *F = &m->f[i]; AP("%s\n  {\"fig\": \"%s\", \"at\": [%d, %d], \"face\": %d, \"name\": \"%s\", \"move\": \"%s\", \"area\": %d, ", i ? "," : "", F->fig, F->x, F->y, F->face, F->name, F->move ? "walk" : "stand", F->area > 0 ? F->area : 2);
+        if (F->move && F->speed > 0) AP("\"speed\": %d, ", F->speed);   /* walking speed in units per frame (2026-12-13; missing = the figure's own, roomkit/figures.json) */
+        AP("\"talk\": [{\"if\": \"\", \"pages\": [");
         for (int k = 0; k < F->npage; k++) AP("%s\"%s\"", k ? ", " : "", F->page[k]); AP("]}]}"); }
     AP("]\n}\n");
 #undef AP
@@ -144,6 +147,7 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
     for (e = (a = lkj_get(j, "figures")) ? a->v : NULL; e && m->nf < RE_MAXF; e = e->next) { re_fig *F = &m->f[m->nf]; lkj *fk = lkj_get(e, "fig"), *at = lkj_get(e, "at"), *fc = lkj_get(e, "face"), *nm = lkj_get(e, "name"), *tk = lkj_get(e, "talk");
         if (!fk || !fk->s) continue; memset(F, 0, sizeof *F); snprintf(F->fig, sizeof F->fig, "%s", fk->s); F->x = lkj_i(at, 0, 0); F->y = lkj_i(at, 1, 0); F->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2; snprintf(F->name, sizeof F->name, "%s", nm && nm->s ? nm->s : "");
         { lkj *mv = lkj_get(e, "move"), *ar = lkj_get(e, "area"); F->move = mv && mv->s && !strcmp(mv->s, "walk"); F->area = ar && ar->t == 1 ? (int)ar->n : 2; if (F->area < 1 || F->area > 6) F->area = 2; }   /* stage 2 (2026-12-12): walks around */
+        { lkj *sp = lkj_get(e, "speed"); F->speed = sp && sp->t == 1 ? (int)sp->n : 0; }   /* 0 = the figure's own speed */
         { lkj *t0 = tk && tk->t == 3 ? tk->v : NULL, *pg = t0 ? lkj_get(t0, "pages") : NULL, *pe; for (pe = pg && pg->t == 3 ? pg->v : NULL; pe && F->npage < RE_FPG; pe = pe->next) if (pe->s) snprintf(F->page[F->npage++], sizeof F->page[0], "%s", pe->s); }
         m->nf++; }
     for (e = (a = lkj_get(j, "wdoors")) ? a->v : NULL; e; e = e->next) { lkj *sd = lkj_at(e, 0); const int side = sd && sd->s && sd->s[0] == 'L', q = lkj_i(e, 1, -1); if (q >= 0 && q < RE_N) m->wdr[side][q] = 1; }
@@ -935,8 +939,8 @@ static void lk_re_page(void) {
           if (ty && (SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, yy, 1, 11, WS_GOLD); ws_hit(px + lx, yy - 1, px + pw - 8, yy + 12, WSH_RE, REH_FNAME * 100, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
         /* row 1: facing */ { ws_text(px + 8, yy, lk_ws_tr("Facing"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); ws_text(px + lx + 22, yy, D[F->face & 3], WS_GOLD, 0); re_pill(px + lx + 46, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 51, yy + 2, 1, RE_TXT);
           ws_hit(px + lx, yy - 1, px + lx + 14, yy + 12, WSH_RE, REH_FFACE * 100, NULL); ws_hit(px + lx + 46, yy - 1, px + lx + 60, yy + 12, WSH_RE, REH_FFACE * 100 + 1, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
-        /* row 2: movement (stage 2, 2026-12-12) */ { const char *mv = lk_ws_tr(F->move ? "Walks around" : "Stands still"); ws_text(px + 8, yy, lk_ws_tr("Movement"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); const int xe = ws_text(px + lx + 22, yy, mv, WS_GOLD, 0); re_pill(xe + 8, yy - 1, 14, 13, RE_CARD); re_tri(xe + 13, yy + 2, 1, RE_TXT);
-          ws_hit(px + lx, yy - 1, xe + 22, yy + 12, WSH_RE, REH_FMOVE * 100, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
+        /* row 2: movement (stage 2, 2026-12-12; speeds 2026-12-13) */ { const char *mv = lk_ws_tr(re_mvname(F)); ws_text(px + 8, yy, lk_ws_tr("Movement"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); const int xe = ws_text(px + lx + 22, yy, mv, WS_GOLD, 0); re_pill(xe + 8, yy - 1, 14, 13, RE_CARD); re_tri(xe + 13, yy + 2, 1, RE_TXT);
+          ws_hit(px + lx, yy - 1, px + lx + 14, yy + 12, WSH_RE, REH_FMOVE * 100, NULL); ws_hit(px + lx + 15, yy - 1, xe + 22, yy + 12, WSH_RE, REH_FMOVE * 100 + 1, NULL);   /* left arrow = back, the rest = next */ if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
         /* row 3: area (cells around its place) */ { snprintf(nb, sizeof nb, "%d", F->area > 0 ? F->area : 2); ws_text(px + 8, yy, lk_ws_tr("Walk range"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); ws_text(px + lx + 26, yy, nb, F->move ? WS_GOLD : RE_DIM, 0); re_pill(px + lx + 46, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 51, yy + 2, 1, RE_TXT);
           ws_hit(px + lx, yy - 1, px + lx + 14, yy + 12, WSH_RE, REH_FAREA * 100, NULL); ws_hit(px + lx + 46, yy - 1, px + lx + 60, yy + 12, WSH_RE, REH_FAREA * 100 + 1, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
         ws_text(px + 8, yy, lk_ws_tr("Always (text pages; tabs with story flags come later)"), RE_DIM, pw - 16); yy += 14;
@@ -962,6 +966,15 @@ static void lk_re_page(void) {
 static void re_hstep(int d) { if (re_hsel == RE_HOLE) re_hsel = 0; else re_hsel += d; if (re_hsel < -14) re_hsel = -14; if (re_hsel > 14) re_hsel = 14; }   /* the floor height one unit up / down */
 static void re_zoom(int d) { const int z = re_z + d; if (z < 0 || z > 2) return; re_z = z; re_view = 0; }   /* d > 0 = out; the view centres on the cursor again */
 static int re_test(void);
+static int re_figspd(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return F->speed > 0 ? F->speed : fi >= 0 ? re_cat->fig[fi].speed : 1; }   /* units per frame */
+static const char *re_mvname(const re_fig *F) { const int v = re_figspd(F); return !F->move ? "Stands still" : v >= 8 ? "Races" : v >= 4 ? "Runs" : v >= 2 ? "Walks fast" : "Walks around"; }
+static void re_mvstep(re_fig *F, int d) {   /* the Movement row (user 2026-12-13): stands still, walks around (1 unit per frame), walks fast (2), runs (4), races (8) = the original's speeds;
+       a figure without a real walk animation in the original (roomkit/figures.json 'walks': false, e.g. the girl) only stands */
+    static const int sp[5] = { 0, 1, 2, 4, 8 }; const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; int k = 0;
+    if (fi >= 0 && !re_cat->fig[fi].walks) { F->move = 0; re_say("This figure has no walk animation in the original: it stands.", WS_RED); return; }
+    if (F->move) { const int v = re_figspd(F); k = v >= 8 ? 4 : v >= 4 ? 3 : v >= 2 ? 2 : 1; }
+    k = (k + d + 5) % 5; F->move = k > 0; if (k) F->speed = sp[k]; if (F->area < 1) F->area = 2; re_snap();
+}
 static int re_hit(int code) {   /* a click on a palette / side bar entry */
     if (code >= REH_FILE * 1000 && code < REH_FILE * 1000 + 1000) { int i = code - REH_FILE * 1000; re_selx = -1; if (i < re_nfiles && re_load(re_files[i])) { re_rooms = 0; re_fsel = i; re_nundo = 0; re_iundo = 0; re_snap(); re_view = 0; re_tsel = 0; } return 1; }   /* (a room of the list: up to 999) */
     const int kind = code / 100, arg = code % 100;
@@ -984,7 +997,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_FPDEL: if (re_fpi >= 0 && arg < re_m.f[re_fpi].npage) { re_fig *F = &re_m.f[re_fpi]; for (int k = arg; k + 1 < F->npage; k++) memcpy(F->page[k], F->page[k + 1], sizeof F->page[0]); F->npage--; re_snap(); } return 1;
     case REH_FDEL: if (re_fpi >= 0 && re_fpi < re_m.nf) { memmove(&re_m.f[re_fpi], &re_m.f[re_fpi + 1], (size_t)(re_m.nf - re_fpi - 1) * sizeof re_m.f[0]); re_m.nf--; re_fpi = -1; re_fpop = 0; re_snap(); re_say("Figure taken out.", WS_GREEN); } return 1;
     case REH_FOK: re_fpop = 0; return 1;
-    case REH_FMOVE: if (re_fpi >= 0) { re_m.f[re_fpi].move = !re_m.f[re_fpi].move; if (re_m.f[re_fpi].area < 1) re_m.f[re_fpi].area = 2; re_snap(); } return 1;   /* stage 2: stands still <-> walks around */
+    case REH_FMOVE: if (re_fpi >= 0) re_mvstep(&re_m.f[re_fpi], arg ? 1 : -1); return 1;   /* stands still -> walks (1) -> fast (2) -> runs (4) -> races (8) (2026-12-13) */
     case REH_FAREA: if (re_fpi >= 0) { re_fig *F = &re_m.f[re_fpi]; F->area += arg ? 1 : -1; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; re_snap(); } return 1;
     case REH_XT: re_tsel = arg; re_exit_retarget(); re_xpop = 0; return 1;   /* a target row in the exit window: take it, close */
     case REH_XOK: re_xpop = 0; return 1;
@@ -1039,9 +1052,9 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
         if (re_fpop && re_fpi >= 0 && re_fpi < re_m.nf) {   /* the figure window has the pad: up / down = row, left / right = facing (on its row), A = edit / add / delete / done, X = delete the page; B closes */
             const re_fig *F = &re_m.f[re_fpi]; const int nr = 4 + F->npage + (F->npage < RE_FPG ? 1 : 0) + 2, r = re_fprow;
             if (ed & U) { if (re_fprow > 0) re_fprow--; return 1; } if (ed & D) { if (re_fprow + 1 < nr) re_fprow++; return 1; }
-            if ((ed & (Lf | Rt)) && r == 1) return re_hit(REH_FFACE * 100 + ((ed & Rt) ? 1 : 0)); if ((ed & (Lf | Rt)) && r == 2) return re_hit(REH_FMOVE * 100); if ((ed & (Lf | Rt)) && r == 3) return re_hit(REH_FAREA * 100 + ((ed & Rt) ? 1 : 0));
+            if ((ed & (Lf | Rt)) && r == 1) return re_hit(REH_FFACE * 100 + ((ed & Rt) ? 1 : 0)); if ((ed & (Lf | Rt)) && r == 2) return re_hit(REH_FMOVE * 100 + ((ed & Rt) ? 1 : 0)); if ((ed & (Lf | Rt)) && r == 3) return re_hit(REH_FAREA * 100 + ((ed & Rt) ? 1 : 0));
             if ((ed & (Lf | Rt)) && r == nr - 2) { re_fprow = nr - 1; return 1; } if ((ed & Lf) && r == nr - 1) { re_fprow = nr - 2; return 1; }
-            if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) { if (r == 0) return re_hit(REH_FNAME * 100); if (r == 1 || r == 3) return 1; if (r == 2) return re_hit(REH_FMOVE * 100); if (r >= 4 && r < 4 + F->npage) return re_hit(REH_FPG * 100 + r - 4);
+            if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) { if (r == 0) return re_hit(REH_FNAME * 100); if (r == 1 || r == 3) return 1; if (r == 2) return re_hit(REH_FMOVE * 100 + 1); if (r >= 4 && r < 4 + F->npage) return re_hit(REH_FPG * 100 + r - 4);
                 if (F->npage < RE_FPG && r == 4 + F->npage) return re_hit(REH_FPADD * 100); if (r == nr - 2) return re_hit(REH_FDEL * 100); return re_hit(REH_FOK * 100); }
             if ((ve & 4u) && r >= 4 && r < 4 + F->npage) return re_hit(REH_FPDEL * 100 + r - 4);
             return re_poll(); }

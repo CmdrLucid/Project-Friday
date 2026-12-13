@@ -50,7 +50,7 @@ typedef struct { char key[24], label[32], card[24], origin[32], wall[24]; int gr
 typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; int ngrp, nar; char grs[16][24], grn[16][32], arn[16][24]; int nws; struct lkc_wset { char name[24]; int step, grass, np, nrot, nrc, rdelay; uint16_t rfrom[4], rot[12][4]; lkc_piece *pc; } ws[32];
   int nld; struct lkc_ladder { char name[16], label[32]; const uint16_t *mid, *bot; } ld[8];   /* LADR (roomkit/ladders.json): ladder styles, two 16 x 16 pieces (0xFFFF = see-through) */
   int nbw; uint8_t bwp[13]; struct lkc_bwall { char key[24], label[32], origin[32], floor[24]; const uint16_t *bg, *mi, *fg; } bw[8];
-  int nfig; struct lkc_fig { int type; char key[24], label[32]; struct { int x0, y0, w, h; const uint16_t *px; } pose[4], walk[4][3]; } *fig; } lkc_cat;   /* fig: FIGURES (FIGS, roomkit/figures.json): own figure table of own rooms; pose r = facing (rotation r << 6), origin = the figure's centre on the floor */   /* bw: BACK WALLS (BWAL, roomkit/backwalls.json): bwp = F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N; maps N x N block ids by source block (0xFFFF none) */   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
+  int nfig; struct lkc_fig { int type; char key[24], label[32]; struct { int x0, y0, w, h; const uint16_t *px; } pose[4], walk[4][3]; int walks, speed; } *fig; } lkc_cat;   /* fig: FIGURES (FIGS, roomkit/figures.json): own figure table of own rooms; pose r = facing (rotation r << 6), origin = the figure's centre on the floor */   /* bw: BACK WALLS (BWAL, roomkit/backwalls.json): bwp = F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N; maps N x N block ids by source block (0xFFFF none) */   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
 
 static void lkc_free(lkc_cat *c) { int i; if (!c) return; free(c->fig); for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
   for (i = 0; i < c->ns; i++) { free(c->st[i].px); free(c->st[i].col); free(c->st[i].cop); } for (i = 0; i < c->ne; i++) { free(c->el[i].pix); free(c->el[i].fpo); free(c->el[i].fpw); }
@@ -106,8 +106,10 @@ static lkc_cat *lkc_load(const char *path) {
           for (k = 0; k < nc; k++) { RD(uint16_t, v); if (k < 4) S->rfrom[k] = v; }
           for (f2 = 0; f2 < nr; f2++) for (k = 0; k < nc; k++) { RD(uint16_t, v); if (f2 < 12 && k < 4) S->rot[f2][k] = v; } } } }
     else if (!strcmp(tag, "FIGS")) { uint16_t n; int f, r; RD(uint16_t, n); c->nfig = n; c->fig = (struct lkc_fig *)calloc((size_t)n + 1, sizeof *c->fig);
-      for (f = 0; f < n; f++) { struct lkc_fig *F = &c->fig[f]; uint8_t t; RD(uint8_t, t); F->type = t; if (p + 56 > e) goto bad; memcpy(F->key, p, 24); F->key[23] = 0; memcpy(F->label, p + 24, 32); F->label[31] = 0; p += 56;
+      for (f = 0; f < n; f++) { struct lkc_fig *F = &c->fig[f]; uint8_t t; RD(uint8_t, t); F->type = t; F->walks = 1; F->speed = 1; if (p + 56 > e) goto bad; memcpy(F->key, p, 24); F->key[23] = 0; memcpy(F->label, p + 24, 32); F->label[31] = 0; p += 56;
         for (r = 0; r < 4; r++) { int16_t x0, y0; uint16_t w, h; RD(int16_t, x0); RD(int16_t, y0); RD(uint16_t, w); RD(uint16_t, h); if (p + 2L * w * h > e) goto bad; F->pose[r].x0 = x0; F->pose[r].y0 = y0; F->pose[r].w = w; F->pose[r].h = h; F->pose[r].px = (const uint16_t *)p; p += 2L * w * h; } } }
+    else if (!strcmp(tag, "FIGP") && c->fig) { uint16_t n; int f; RD(uint16_t, n); if (p + 2L * n > e) goto bad;   /* walks + speed per figure (2026-12-13, roomkit/figures.json 'walks' / 'speed'), same order as FIGS */
+      for (f = 0; f < n && f < c->nfig; f++) { c->fig[f].walks = p[2 * f]; c->fig[f].speed = p[2 * f + 1] ? p[2 * f + 1] : 1; } p += 2L * n; }
     else if (!strcmp(tag, "FIGW") && c->fig) { uint16_t n; int f, r, k; RD(uint16_t, n);   /* own figures' walk frames 1..3 per facing (2026-12-12, stage 2), same order as FIGS */
       for (f = 0; f < n && f < c->nfig; f++) for (r = 0; r < 4; r++) for (k = 0; k < 3; k++) { struct lkc_fig *F = &c->fig[f]; int16_t x0, y0; uint16_t w, h; RD(int16_t, x0); RD(int16_t, y0); RD(uint16_t, w); RD(uint16_t, h); if (p + 2L * w * h > e) goto bad;
         F->walk[r][k].x0 = x0; F->walk[r][k].y0 = y0; F->walk[r][k].w = w; F->walk[r][k].h = h; F->walk[r][k].px = (const uint16_t *)p; p += 2L * w * h; } }
@@ -222,10 +224,10 @@ static int lkr_straight_s(const lkc_cat *c, int ws, const lkr_world *w, int X, i
 }
 
 /* ------------------------------------------------------------------ composed result */
-/* an own figure (room file "figures": [{"fig": key, "at": [x, y], "face": 0..3, "name": "...", "move": "stand", "talk": [{"if": "", "pages": ["...", ...]}]}]; user 2026-12-12:
+/* an own figure (room file "figures": [{"fig": key, "at": [x, y], "face": 0..3, "name": "...", "move": "stand" | "walk", "speed": 1 | 2 | 4 | 8, "talk": [{"if": "", "pages": ["...", ...]}]}]; user 2026-12-12:
    own table, any number; talk tabs: the rightmost whose flag is set wins (stage 3), stage 1 uses the first tab) */
 #define LKR_PAGES 8
-typedef struct lkr_figure { int fig, x, y, h, face, move, area; char name[48]; int npage; char *page[LKR_PAGES]; } lkr_figure;
+typedef struct lkr_figure { int fig, x, y, h, face, move, area, speed; char name[48]; int npage; char *page[LKR_PAGES]; } lkr_figure;
 static void lkr_figs_free(lkr_figure *f, int n) { int i, k; if (!f) return; for (i = 0; i < n; i++) for (k = 0; k < f[i].npage; k++) free(f[i].page[k]); free(f); }
 static int lkr_figure_of(const lkc_cat *c, const char *k) { int i; if (!k) return -1; for (i = 0; i < c->nfig; i++) if (!strcmp(c->fig[i].key, k)) return i; return -1; }
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; int16_t (*pl)[5];
@@ -486,6 +488,8 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           if (fi < 0 || fx < 0 || fy < 0 || fx + 12 >= LKR_N || fy + 12 >= LKR_N || !inr[fx + 12][fy + 12] || (w[fx + 12][fy + 12] & 0x60FF) || exd[fx + 12][fy + 12]) { fprintf(stderr, "compose: figure %s at %d,%d left out\n", fk && fk->s ? fk->s : "?", fx, fy); continue; }
           F->fig = fi; F->x = fx; F->y = fy; F->h = lkr_get(&hm, fx, fy); F->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2;
           { lkj *mv = lkj_get(fe, "move"), *ar = lkj_get(fe, "area"); F->move = mv && mv->s && !strcmp(mv->s, "walk"); F->area = ar && ar->t == 1 ? (int)ar->n : 2; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; }   /* stage 2: "move": "walk" = walks around within "area" cells of its place */
+          { lkj *sp = lkj_get(fe, "speed"); const int v = sp && sp->t == 1 ? (int)sp->n : c->fig[fi].speed; F->speed = v >= 8 ? 8 : v >= 4 ? 4 : v >= 2 ? 2 : 1;   /* "speed": units per frame 1 / 2 / 4 / 8 (the original's SpeedLUT steps; default: the figure's own, roomkit/figures.json) */
+            if (!c->fig[fi].walks) F->move = 0; }   /* a figure without a real walk animation in the original never walks (user 2026-12-13: the girl only slid) */
           snprintf(F->name, sizeof F->name, "%s", nm && nm->s ? nm->s : "");
           { lkj *t0 = tk && tk->t == 3 ? tk->v : NULL, *pg = t0 ? lkj_get(t0, "pages") : NULL, *pe; for (pe = pg && pg->t == 3 ? pg->v : NULL; pe && F->npage < LKR_PAGES; pe = pe->next) if (pe->s) F->page[F->npage++] = strdup(pe->s); }
           w[fx + 12][fy + 12] |= 0x4000; R->nfig++; } (void)k; }

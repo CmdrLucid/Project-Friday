@@ -33,7 +33,7 @@ LANDSTALKER_OWNFIG_LOG=1 = test aid (talk probes, layer builds).
 Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp [late]"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFIG v6"
+VER = "LK_OWNFIG v7"   # v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
 LATE = len(sys.argv) > 2 and sys.argv[2] == "late"
 
 p = os.path.join(root, "src/func_table.c")
@@ -55,7 +55,7 @@ if not LATE and VER not in s:
 #ifndef LK_OF_RIDESPD
 #define LK_OF_RIDESPD 1   /* v5: g_PlayerSpeed of the ride push (measured to match the figure's 1 unit per frame) */
 #endif
-typedef struct { int fi, x, y, h, face, npage; char *page[LKR_PAGES]; int hx, hy, wx, wy, tx, ty, move, area, wait, wf, fh; } lk_of_fig;   /* v4: fh = height in floor steps (1 small animals, 2 people): its cells are raised by it (Nigel can stand / jump on it as in the original) */   /* v3: x, y = current cell; hx, hy = its place; wx, wy = world position (units, 16 per cell, game cell = file cell + 12) of its centre; tx, ty = the cell it walks to (-1 none); wf = walk frame counter */
+typedef struct { int fi, x, y, h, face, npage; char *page[LKR_PAGES]; int hx, hy, wx, wy, tx, ty, move, area, wait, wf, fh, spd; } lk_of_fig;   /* v4: fh = height in floor steps (1 small animals, 2 people): its cells are raised by it (Nigel can stand / jump on it as in the original) */   /* v3: x, y = current cell; hx, hy = its place; wx, wy = world position (units, 16 per cell, game cell = file cell + 12) of its centre; tx, ty = the cell it walks to (-1 none); wf = walk frame counter */
 typedef struct { int room, W, H, U0, V0, n; lk_of_fig f[LK_OF_MAXF]; uint16_t *col; int16_t *k, *gv; uint8_t *id; uint32_t rnd; int nmove; uint16_t base[74 * 74]; uint8_t touched[74 * 74], inlight[LK_OF_MAXF]; } lk_of_t;   /* v4: base = the composed height map without figures; touched = cells a figure raised (the light reads base there) */   /* col: 9-bit colour (0x200 black, 0xFFFF none); k: depth 8 (x + y + 1); gv: picture row (V) of the figure's feet */
 static lk_of_t *lk_of_rooms[LK_OR_MAX];
 static void *lk_of_grave[8]; static int lk_of_gi;   /* replaced layers / rooms are freed some replacements later (the old one may still be drawn) */
@@ -98,7 +98,7 @@ static void lk_of_take(const lk_or_t *r, lkr_room *R) {   /* lk_or_json: the com
   for (i = 0; i < R->nfig && o->n < LK_OF_MAXF; i++) { lk_of_fig *F = &o->f[o->n++]; F->fi = R->fig[i].fig; F->x = R->fig[i].x; F->y = R->fig[i].y; F->h = R->fig[i].h; F->face = R->fig[i].face & 3;
     { const int bi = (F->y + 12) * 74 + F->x + 12; if (bi >= 0 && bi < 74 * 74) { o->base[bi] &= (uint16_t)~0x4000; o->touched[bi] = 1; } }   /* (the composer blocked its place) */
     { const struct lkc_fig *G = (lk_or_cat && F->fi >= 0 && F->fi < lk_or_cat->nfig) ? &lk_or_cat->fig[F->fi] : NULL; F->fh = (G && -G->pose[2].y0 - 8 <= 16) ? 1 : 2; }   /* picture top above the feet minus the box depth: dog / chicken 1 step, people 2 */
-    F->hx = F->x; F->hy = F->y; F->wx = (F->x + 12) * 16 + 8; F->wy = (F->y + 12) * 16 + 8; F->tx = F->ty = -1; F->move = R->fig[i].move; F->area = R->fig[i].area; F->wait = 30 + 17 * i; if (F->move) o->nmove++;
+    F->hx = F->x; F->hy = F->y; F->wx = (F->x + 12) * 16 + 8; F->wy = (F->y + 12) * 16 + 8; F->tx = F->ty = -1; F->move = R->fig[i].move; F->area = R->fig[i].area; F->spd = R->fig[i].speed > 0 ? R->fig[i].speed : 1;   /* v7: units per frame (user 2026-12-13: the Massan chicken is faster) */ F->wait = 30 + 17 * i; if (F->move) o->nmove++;
     F->npage = R->fig[i].npage; for (k = 0; k < F->npage; k++) { F->page[k] = R->fig[i].page[k]; R->fig[i].page[k] = NULL; } R->fig[i].npage = 0; }
   lk_of_paint(o);
   lk_of_rooms[r->room] = o;
@@ -202,11 +202,11 @@ static int lk_of_onfig(const lk_of_t *o, const lk_of_fig *F, int pxw, int pyw) {
   if (!((cx == F->x && cy == F->y) || (cx == F->tx && cy == F->ty))) return 0;
   return z == 16 * (F->h + F->fh);
 }
-static void lk_of_ride(int face) {   /* v5: one push step of the player like a moving platform: HandlePlayerLinkedEntity $0017EE with a borrowed entity slot (15) that has the figure's direction (+$2D Action1) and speed (+9) */
+static void lk_of_ride(int face, int spd) {   /* v5: one push step of the player like a moving platform: HandlePlayerLinkedEntity $0017EE with a borrowed entity slot (15) that has the figure's direction (+$2D Action1) and speed (+9) */
   static const uint8_t act[4] = { 1, 8, 2, 4 };   /* facing 0 NE (-Y) bit 0, 1 SE (+X) bit 3, 2 SW (+Y) bit 1, 3 NW (-X) bit 2 */
   const uint32_t e = 0xFF5400u + 0x780u; uint8_t s9 = bus_read8(e + 9), s2d = bus_read8(e + 0x2D); uint16_t und = bus_read16(0xFF5430u); uint32_t sd[8], sa[8]; int k;
   for (k = 0; k < 8; k++) { sd[k] = g_m68k.d[k]; sa[k] = g_m68k.a[k]; }
-  bus_write8(e + 9, (uint8_t)((s9 & 0xF0) | LK_OF_RIDESPD)); bus_write8(e + 0x2D, act[face & 3]); bus_write16(0xFF5430u, 0x780);
+  bus_write8(e + 9, (uint8_t)((s9 & 0xF0) | (LK_OF_RIDESPD * spd)));   /* v7: as fast as the figure */ bus_write8(e + 0x2D, act[face & 3]); bus_write16(0xFF5430u, 0x780);
   lk_call(0x0017EEu);
   bus_write16(0xFF5430u, und); bus_write8(e + 9, s9); bus_write8(e + 0x2D, s2d);
   for (k = 0; k < 8; k++) { g_m68k.d[k] = sd[k]; if (k < 7) g_m68k.a[k] = sa[k]; }
@@ -234,8 +234,8 @@ static void lk_of_step(void) {
       if (lk_of_log) printf("ownfig: frame %ld figure %d walks %d,%d -> %d,%d\n", platform_frame_number(), i, F->x, F->y, nx, ny);
     } else {
       const int tx = (F->tx + 12) * 16 + 8, ty = (F->ty + 12) * 16 + 8;
-      if (lk_of_onfig(o, F, pxw, pyw)) lk_of_ride(F->face);   /* v5: Nigel stands on it: he rides along (the game's platform push, as HandlePlayerLinkedEntity) */
-      F->wx += tx > F->wx ? 1 : tx < F->wx ? -1 : 0; F->wy += ty > F->wy ? 1 : ty < F->wy ? -1 : 0; F->wf++; ch = 1;
+      if (lk_of_onfig(o, F, pxw, pyw)) lk_of_ride(F->face, F->spd);   /* v5: Nigel stands on it: he rides along (the game's platform push, as HandlePlayerLinkedEntity) */
+      { const int s = F->spd, ddx = tx - F->wx, ddy = ty - F->wy; F->wx += ddx > s ? s : ddx < -s ? -s : ddx; F->wy += ddy > s ? s : ddy < -s ? -s : ddy; } F->wf += F->spd; ch = 1;   /* v7: F->spd units per frame (16 / spd frames per cell); the walk frames change by distance (every 6 units, as at speed 1) */
       if (F->wx == tx && F->wy == ty) { lk_of_put(o, F, F->x, F->y, 0); F->x = F->tx; F->y = F->ty; F->tx = F->ty = -1; F->wf = 0;
         F->wait = (lk_of_rand(o) & 1) ? (int)(lk_of_rand(o) % 8) : 40 + (int)(lk_of_rand(o) % 140); }   /* half the time on at once, else a pause */
     } }
