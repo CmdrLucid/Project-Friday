@@ -75,9 +75,9 @@ room, the surface bright = exactly what gets replaced). At the next start every 
 laid on the ground plane, edges to the neighbouring surface drawn again finely, colours moved to the original's; the game then tints each block
 to the palette of the room it shows (Massan browner, the route yellower) and uses material blocks on the GROUND layer only (fences, bridges and
 beams drawn with the same colours stay original). Surfaces are measured into tools/texsurfaces.json (lists, colours, grains, min_share,
-ground_only, exclude, palette_room, preview_room); now: `dirt` (route 424 area g0C, Massan g07p / g07s4).
+ground_only, exclude, palette_room, preview_room); now: `dirt` (route 424 area g0C, Massan g07p / g07s4), `grass` (route 424 area g0C). Where two materials meet in one block, the stronger one wins per fine pixel; the original's light / dark along the edges (ledge rims) is kept (`shading`).
 **Painted pieces (exact control):** `tools/texmod.py ROM OUT` makes block sheets `<key>.png` from the player's ROM; paint over them (1x / 2x / 4x,
-transparent = original) and put them into any other folder under `textures/` (planned: `textures/pieces/`, cut as the room editor's pieces).
+transparent = original) and put them into a folder of your own under `textures/pieces/` (only there; later cut as the room editor's pieces). Figures will get their own folder.
 They win over materials. Advanced per-folder `material.json` (own lists / colours) still works.
 
 ## Later layers (ideas)

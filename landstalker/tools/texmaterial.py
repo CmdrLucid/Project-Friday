@@ -93,8 +93,8 @@ def is_surface(idx, m, min_share=0.0):
     return area >= 24 and drawn > 0 and area >= min_share * drawn
 
 
-def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=print, min_share=0.0, palette_room=None, exclude=None):
-    """picture = (w, h, RGBA bytes); keys = block list keys -> {key: {block index: (N, 16N x 16N RGBA bytes, colour mask, reference palette)}}:
+def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=print, min_share=0.0, palette_room=None, exclude=None, edge_shadow=True, include=None, shading=0.0):
+    """picture = (w, h, RGBA bytes); keys = block list keys -> {key: {block index: (N, 16N x 16N RGBA bytes, colour mask, reference palette, strength per fine pixel)}}:
     colour mask = bit i set for the palette colours the block's surface is drawn with, reference palette = the 13 room colours 2..14 (Mega Drive words)
     the material was matched to (palette_room, else the list's first room); the game tints each block to the palette of the room it shows (LK_TEXMOD v4)"""
     L = L or texmod.lists(rom); cell = 16 * N; mat0 = material_cell(picture[0], picture[1], picture[2], cell); nz = noise(cell); res = {}
@@ -120,11 +120,29 @@ def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=pr
             n = len(px); mm = [sum(p[k] for p in px) / n for k in range(3)]; return mm, [max(1e-3, (sum((p[k] - mm[k]) ** 2 for p in px) / n) ** 0.5) for k in range(3)]
         om, od = st(orig); mm, md = st([c for row in mat0 for c in row])
         mt = [[tuple(max(0, min(255, int((c[k] - mm[k]) * od[k] / md[k] * contrast + om[k]))) for k in range(3)) for c in row] for row in mat0]
+        def lum(c): return 0.30 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+        lmean = sum(lum(c) for c in orig) / len(orig)
         out = res.setdefault(key, {})
         for i, (idx, l0) in enumerate(pics):
             m = masks[i]; area = sum(map(sum, m))
-            if not is_surface(idx, m, min_share) or i in (exclude or {}).get(key, ()): continue   # (exclude: blocks measured as no surface, e.g. bridge planks)
-            full = area >= 250; buf = bytearray(16 * N * 16 * N * 4)
+            if (not is_surface(idx, m, min_share) and i not in (include or {}).get(key, ())) or i in (exclude or {}).get(key, ()) or not sum(map(sum, m)): continue   # (exclude: blocks measured as no surface, e.g. bridge planks)
+            full = area >= 250; buf = bytearray(16 * N * 16 * N * 4); sb = bytearray(16 * N * 16 * N)   # sb: the strength of this surface per fine pixel (merging two materials in one block)
+            shade = None
+            if shading > 0:   # the ORIGINAL's large light / dark (edges of ledges, worn bands), blurred over 5 x 5 surface pixels, as a factor on the material
+                shade = [[1.0] * 16 for _ in range(16)]
+                for y in range(16):
+                    for x in range(16):
+                        sm = n_ = 0.0
+                        for dy in range(-2, 3):
+                            for dx in range(-2, 3):
+                                a, c = x + dx, y + dy
+                                if 0 <= a < 16 and 0 <= c < 16 and m[c][a] and idx[c][a]: sm += lum(prgb[idx[c][a]]); n_ += 1
+                        if not n_: continue
+                        d = 9   # distance to the nearest pixel that is not the surface (inside the block): the original's shading only along the edges (ledge rims); inside, its per-block pattern would show as a grid
+                        for r in range(1, 5):
+                            if any(0 <= x + dx < 16 and 0 <= y + dy < 16 and not m[y + dy][x + dx] for dx in range(-r, r + 1) for dy in range(-r, r + 1)): d = r; break
+                        wgt = max(0.0, 1.0 - (d - 1) / 4.0)
+                        f = sm / n_ / max(lmean, 1.0); shade[y][x] = max(0.55, min(1.6, 1.0 + wgt * shading * (f - 1.0)))
             def other_near(x, y):   # the nearest original pixel of the OTHER surface
                 for r in (1, 2, 3):
                     for dy in range(-r, r + 1):
@@ -143,16 +161,20 @@ def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=pr
                     o = (fy * 16 * N + fx) * 4
                     if val >= 0.5:
                         c = mt[my][mx]
-                        if val < 0.8: f = 0.72 + 0.28 * (val - 0.5) / 0.3; c = (int(c[0] * f), int(c[1] * f), int(c[2] * f))   # soft shadow along the edge
-                        buf[o:o + 4] = bytes((c[0], c[1], c[2], 255))
+                        if shade:   # bilinear inside the block
+                            sx_, sy_ = min(max(u - 0.5, 0), 15), min(max(v - 0.5, 0), 15); a0, b0 = int(sx_), int(sy_); a1, b1 = min(a0 + 1, 15), min(b0 + 1, 15); ta, tb = sx_ - a0, sy_ - b0
+                            f = (shade[b0][a0] * (1 - ta) + shade[b0][a1] * ta) * (1 - tb) + (shade[b1][a0] * (1 - ta) + shade[b1][a1] * ta) * tb
+                            c = (min(255, int(c[0] * f)), min(255, int(c[1] * f)), min(255, int(c[2] * f)))
+                        if val < 0.8 and edge_shadow: f = 0.72 + 0.28 * (val - 0.5) / 0.3; c = (int(c[0] * f), int(c[1] * f), int(c[2] * f))   # soft shadow along the edge (dirt under grass)
+                        buf[o:o + 4] = bytes((c[0], c[1], c[2], 255)); sb[o >> 2] = min(255, int(val * 200))
                     elif m[int(v)][int(u)] == 1.0:
                         c = other_near(int(u), int(v))
-                        if c: buf[o:o + 4] = bytes((c[0], c[1], c[2], 255))
+                        if c: buf[o:o + 4] = bytes((c[0], c[1], c[2], 255)); sb[o >> 2] = max(0, int(val * 200))
             cm = 0
             for y in range(16):
                 for x in range(16):
                     if m[y][x]: cm |= 1 << idx[y][x]
-            out[i] = (N, bytes(buf), cm & 0x7FFC, list(g['pal0'][:13]))
+            out[i] = (N, bytes(buf), cm & 0x7FFC, list(g['pal0'][:13]), bytes(sb))
         log('texmaterial: %s: %d blocks painted at %dx (colours %s)' % (key, len(out), N, sorted(core_c)))
     return res
 
@@ -174,7 +196,7 @@ def main():
     for keys, cc, sc, ms in jobs:
         for key, blocks in paint(rom, pic, keys, cc, sc, N, float(arg('--contrast', '0.8')), L, min_share=ms).items():
             n = max(blocks) + 1; W, H = 256 * N, 16 * N * ((n + 15) // 16); px = bytearray(W * H * 4); B = 16 * N
-            for i, (_, buf, _cm, _rp) in blocks.items():
+            for i, (_, buf, _cm, _rp, _sb) in blocks.items():
                 bx, by = B * (i % 16), B * (i // 16)
                 for y in range(B): px[((by + y) * W + bx) * 4:((by + y) * W + bx + B) * 4] = buf[y * B * 4:(y + 1) * B * 4]
             texmod.png_rgba(os.path.join(dd, key + '.png'), W, H, px); total += len(blocks)

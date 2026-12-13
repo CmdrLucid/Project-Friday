@@ -101,25 +101,33 @@ def collect(mods, rom=None):
     MATERIAL MODS first (material.json -> tools/texmaterial.py, needs the ROM), then its painted sheets (they win over its materials)"""
     root = os.path.join(mods, 'textures'); real = os.path.realpath(root); got = {}
     if not os.path.isdir(root): return got
-    items = []
-    for dp, dn, fn in os.walk(root):
+    items = []; proot = os.path.join(root, 'pieces')   # PAINTED PIECES: <mods>/textures/pieces/** only (user 2026-12-13: materials/ for surfaces, pieces/ for single parts, figures later in their own folder)
+    for dp, dn, fn in os.walk(proot):
         dn.sort()
         for f in fn:
-            if os.path.realpath(dp) == os.path.realpath(os.path.join(root, 'materials')): continue   # (the materials folder: above)
             if f.lower() == 'material.json': items.append((dp, 0, os.path.join(dp, f)))
             elif f.lower().endswith('.png') and KEY.match(f[:-4]): items.append((dp, 1, os.path.join(dp, f)))
     L = None
     if rom is not None:   # the MATERIALS FOLDER (<mods>/textures/materials/<surface>.png, tools/texmatfolder.py): first, every other folder wins over it
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import texmatfolder, texmaterial, texmod
         L = texmod.lists(rom); sf = texmaterial.surfaces()
+        strength = {}
         for s, pic, con in texmatfolder.jobs_cache:
             try: picture = png_read(pic)
             except (ValueError, zlib.error, struct.error, OSError) as e: print('texmodpack: materials/%s.png: %s (skipped; 8 bit PNG needed)' % (s, e)); continue
             for q in sf.get(s, []):
-                res = texmaterial.paint(rom, picture, q['lists'], q['colours'], q.get('specks', []), 4, con, L, log=lambda t: print(t.replace('texmaterial:', 'texmodpack: material ' + s + ':', 1)), min_share=q.get('min_share', 0.0), palette_room=q.get('palette_room'), exclude=q.get('exclude'))
+                res = texmaterial.paint(rom, picture, q['lists'], q['colours'], q.get('specks', []), 4, q.get('contrast', con) if con == 0.8 else con, L, log=lambda t: print(t.replace('texmaterial:', 'texmodpack: material ' + s + ':', 1)), min_share=q.get('min_share', 0.0), palette_room=q.get('palette_room'), exclude=q.get('exclude'), edge_shadow=q.get('edge_shadow', True), include=q.get('include'), shading=q.get('shading', 0.8))
                 for key, blocks in res.items():
                     m = KEY.match(key); grp = int(m.group(1), 16); lst = 0xFF if m.group(2) == 'p' else int(m.group(3))
-                    for idx, (n, blk, cm, rp) in blocks.items(): got[(grp, lst, idx)] = (n, blk, pic, (1 if q.get('ground_only', True) else 0) | 2, cm, rp)   # flags 1 = ground layer only (texsurfaces 'ground_only', default true), 2 = tint to the room's palette
+                    for idx, (n, blk, cm, rp, sb) in blocks.items():
+                        k = (grp, lst, idx); fl = (1 if q.get('ground_only', True) else 0) | 2   # flags 1 = ground layer only (texsurfaces 'ground_only', default true), 2 = tint to the room's palette
+                        if idx in (q.get('include') or {}).get(key, ()): fl &= 2   # measured pieces of the surface that also lie on the front layer (grass ledges)
+                        if k in strength and got[k][0] == n:   # a second material in the same block (dirt meets grass): per fine pixel the stronger surface
+                            ob = bytearray(got[k][1]); os_ = bytearray(strength[k])
+                            for j in range(len(sb)):
+                                if blk[4 * j + 3] and (not ob[4 * j + 3] or sb[j] > os_[j]): ob[4 * j:4 * j + 4] = blk[4 * j:4 * j + 4]; os_[j] = sb[j]
+                            got[k] = (n, bytes(ob), got[k][2], got[k][3] & fl, got[k][4] | cm, got[k][5]); strength[k] = bytes(os_)
+                        else: got[k] = (n, blk, pic, fl, cm, rp); strength[k] = sb
     for _, kind, p in sorted(items):
         if kind == 0:
             if rom is None: print('texmodpack: %s: material mods need the ROM (skipped)' % p); continue
@@ -131,7 +139,7 @@ def collect(mods, rom=None):
                 res = texmaterial.paint(rom, picture, keys, cc, sc, N, con, L, log=lambda t: print(t.replace('texmaterial:', 'texmodpack: material', 1)))
                 for key, blocks in res.items():
                     m = KEY.match(key); grp = int(m.group(1), 16); lst = 0xFF if m.group(2) == 'p' else int(m.group(3))
-                    for idx, (n, blk, cm, rp) in blocks.items(): got[(grp, lst, idx)] = (n, blk, pic, 3, cm, rp)   # flags 1 = ground layer only, 2 = tint to the room's palette
+                    for idx, (n, blk, cm, rp, _sb) in blocks.items(): got[(grp, lst, idx)] = (n, blk, pic, 3, cm, rp)   # flags 1 = ground layer only, 2 = tint to the room's palette
                 print('texmodpack: %s: material %s' % (os.path.relpath(p, root), os.path.basename(pic)))
             continue
         rp = os.path.realpath(p)
@@ -165,6 +173,13 @@ def main():
     try:
         import json; on = json.load(open(os.path.join(mods, 'switches.json'), encoding='utf-8-sig')).get('textures', True) is not False
     except (OSError, ValueError, AttributeError): pass
+    try:   # the pieces folder and its README (English; the materials README is in the game language)
+        pd = os.path.join(mods, 'textures', 'pieces'); os.makedirs(pd, exist_ok=True); rp = os.path.join(pd, 'README.txt')
+        txt = ("PIECES - painted single parts (a house, a sign, stairs ...)\n\nPainted block sheets <key>.png (made from your ROM by tools/texmod.py) go here, in a folder of your own,\n"
+               "e.g. pieces/my_house/g07p.png. Paint over the sheet at 1x, 2x or 4x size; transparent pixels keep the original. Pieces win over materials.\n"
+               "Surfaces (dirt, grass ...) are easier in ../materials: one picture per surface.\n")
+        if not os.path.isfile(rp) or open(rp, encoding='utf-8').read() != txt: open(rp, 'w', encoding='utf-8').write(txt)
+    except OSError: pass
     if rom is not None:   # the materials folder: materials.json / README.txt / previews every start (texmatfolder)
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import texmatfolder
         try: texmatfolder.jobs_cache = texmatfolder.refresh(rom, mods)
