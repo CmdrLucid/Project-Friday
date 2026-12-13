@@ -5644,5 +5644,15 @@
   "uk": "Видалити теку",
   "ko": "폴더 지우기",
   "ja": "フォルダを けす"
+ },
+ "Height here": {
+  "de": "Höhe hier",
+  "fr": "Hauteur ici",
+  "es": "Altura aquí",
+  "it": "Altezza qui",
+  "ru": "Высота здесь",
+  "uk": "Висота тут",
+  "ko": "이곳 높이",
+  "ja": "ここの たかさ"
  }
 }
