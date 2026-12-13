@@ -18,48 +18,48 @@ README = {
         "e.g. dirt.png. At the next start the game paints every place of that surface with it, in full HD detail, with fine new edges.\n"
         "_templates holds the ORIGINAL of every surface, seen from above: paint over it (or make your own) and save it HERE under the same name. materials.json is written by the game; you may change \"contrast\"\n"
         "(how much of the picture's own light / dark stays, 0.8 = default) or \"on\" (false = this material is not used).\n"
-        "Pictures: PNG, 8 bit (RGB or RGBA), any size (1024 x 1024 works well). All texture mods: Mod Workshop > Mods > Textures on / off.\n\nSurfaces:\n"),
+        "Pictures: PNG, 8 bit (RGB or RGBA), any size (1024 x 1024 works well). All texture mods: Mod Workshop > Mods > Textures on / off.\nWater: a picture makes it stand still (moving materials come later).\nSurfaces:\n"),
  'de': ("MATERIALIEN - Textur-Mods aus einem Bild pro Oberflaeche\n\n"
         "Lege ein nahtloses Bild einer Oberflaeche, genau von oben gesehen, in diesen Ordner und benenne es nach der Oberflaeche (Liste unten),\n"
         "z. B. dirt.png. Beim naechsten Start malt das Spiel jede Stelle dieser Oberflaeche damit, in voller HD-Schaerfe, mit feinen neuen Raendern.\n"
         "In _templates liegt das ORIGINAL jeder Oberflaeche, von oben gesehen: male darueber (oder mach ein eigenes) und speichere es HIER unter demselben Namen. materials.json schreibt das Spiel; du darfst \"contrast\" aendern\n"
         "(wie viel vom Hell / Dunkel des Bildes bleibt, 0.8 = Standard) oder \"on\" (false = dieses Material wird nicht benutzt).\n"
-        "Bilder: PNG, 8 Bit (RGB oder RGBA), beliebige Groesse (1024 x 1024 ist gut). Alle Textur-Mods: Mod-Workshop > Mods > Textures an / aus.\n\nOberflaechen:\n"),
+        "Bilder: PNG, 8 Bit (RGB oder RGBA), beliebige Groesse (1024 x 1024 ist gut). Alle Textur-Mods: Mod-Workshop > Mods > Textures an / aus.\nWasser: ein Bild laesst es stillstehen (bewegte Materialien kommen spaeter).\nOberflaechen:\n"),
  'fr': ("MATERIAUX - mods de textures a partir d'une image par surface\n\n"
         "Placez dans ce dossier une image sans raccord d'une surface, vue du dessus, nommee comme la surface (liste ci-dessous), p. ex. dirt.png.\n"
         "Au prochain demarrage, le jeu peint chaque endroit de cette surface avec elle, en pleine definition HD, avec de nouveaux bords fins.\n"
         "_templates contient l'ORIGINAL de chaque surface vue du dessus : peignez dessus et enregistrez-la ICI sous le meme nom. materials.json est ecrit par le jeu ; vous pouvez changer \"contrast\" (0.8 par defaut) ou \"on\".\n"
-        "Images : PNG 8 bits, toute taille. Tous les mods de textures : Mod Workshop > Mods > Textures.\n\nSurfaces :\n"),
+        "Images : PNG 8 bits, toute taille. Tous les mods de textures : Mod Workshop > Mods > Textures.\nEau : une image la rend immobile (materiaux animes plus tard).\nSurfaces :\n"),
  'es': ("MATERIALES - mods de texturas con una imagen por superficie\n\n"
         "Pon en esta carpeta una imagen sin costuras de una superficie, vista desde arriba, con el nombre de la superficie (lista abajo), p. ej. dirt.png.\n"
         "En el siguiente inicio el juego pinta cada lugar de esa superficie con ella, en HD completo, con bordes nuevos y finos.\n"
         "_templates contiene el ORIGINAL de cada superficie visto desde arriba: pinta encima y guardalo AQUI con el mismo nombre. materials.json lo escribe el juego; puedes cambiar \"contrast\" (0.8 por defecto) u \"on\".\n"
-        "Imagenes: PNG de 8 bits, cualquier tamano. Todos los mods de texturas: Mod Workshop > Mods > Textures.\n\nSuperficies:\n"),
+        "Imagenes: PNG de 8 bits, cualquier tamano. Todos los mods de texturas: Mod Workshop > Mods > Textures.\nAgua: una imagen la deja quieta (materiales animados, mas adelante).\nSuperficies:\n"),
  'it': ("MATERIALI - mod di texture da un'immagine per superficie\n\n"
         "Metti in questa cartella un'immagine senza giunture di una superficie, vista dall'alto, col nome della superficie (elenco sotto), es. dirt.png.\n"
         "Al prossimo avvio il gioco dipinge ogni punto di quella superficie con essa, in pieno HD, con bordi nuovi e fini.\n"
         "_templates contiene l'ORIGINALE di ogni superficie vista dall'alto: dipingici sopra e salvala QUI con lo stesso nome. materials.json lo scrive il gioco; puoi cambiare \"contrast\" (0.8 predefinito) o \"on\".\n"
-        "Immagini: PNG a 8 bit, qualsiasi dimensione. Tutte le mod di texture: Mod Workshop > Mods > Textures.\n\nSuperfici:\n"),
+        "Immagini: PNG a 8 bit, qualsiasi dimensione. Tutte le mod di texture: Mod Workshop > Mods > Textures.\nAcqua: un'immagine la rende ferma (materiali animati in seguito).\nSuperfici:\n"),
  'ru': ("МАТЕРИАЛЫ - текстурные моды из одной картинки на поверхность\n\n"
         "Положите в эту папку бесшовную картинку поверхности, вид строго сверху, с именем поверхности (список ниже), напр. dirt.png.\n"
         "При следующем запуске игра раскрасит ею каждое место этой поверхности в полном HD, с новыми тонкими краями.\n"
         "В _templates лежит ОРИГИНАЛ каждой поверхности (вид сверху): рисуйте поверх и сохраните ЗДЕСЬ под тем же именем. materials.json пишет игра; можно менять \"contrast\" (0.8 по умолчанию) или \"on\".\n"
-        "Картинки: PNG 8 бит, любой размер. Все текстурные моды: Mod Workshop > Mods > Textures.\n\nПоверхности:\n"),
+        "Картинки: PNG 8 бит, любой размер. Все текстурные моды: Mod Workshop > Mods > Textures.\nВода: картинка делает её неподвижной (анимированные материалы позже).\nПоверхности:\n"),
  'uk': ("МАТЕРІАЛИ - текстурні моди з однієї картинки на поверхню\n\n"
         "Покладіть у цю папку безшовну картинку поверхні, вид згори, з назвою поверхні (список нижче), напр. dirt.png.\n"
         "Під час наступного запуску гра розфарбує нею кожне місце цієї поверхні в повному HD, з новими тонкими краями.\n"
         "У _templates лежить ОРИГІНАЛ кожної поверхні (вид згори): малюйте поверх і збережіть ТУТ під тією ж назвою. materials.json пише гра; можна змінити \"contrast\" (0.8 типово) або \"on\".\n"
-        "Картинки: PNG 8 біт, будь-який розмір. Усі текстурні моди: Mod Workshop > Mods > Textures.\n\nПоверхні:\n"),
+        "Картинки: PNG 8 біт, будь-який розмір. Усі текстурні моди: Mod Workshop > Mods > Textures.\nВода: картинка робить її нерухомою (анімовані матеріали пізніше).\nПоверхні:\n"),
  'ko': ("재질 - 표면마다 그림 한 장으로 만드는 텍스처 모드\n\n"
         "표면을 바로 위에서 본 이음매 없는 그림을 이 폴더에 넣고 표면 이름으로 저장하세요 (아래 목록), 예: dirt.png.\n"
         "다음 실행 때 게임이 그 표면의 모든 곳을 이 그림으로 칠합니다 (완전한 HD, 새 가장자리).\n"
         "_templates 에 각 표면의 원본 (위에서 본 모습) 이 있습니다. 그 위에 그려서 같은 이름으로 여기에 저장하세요. materials.json 은 게임이 씁니다. \"contrast\" (기본 0.8) 나 \"on\" 은 바꿔도 됩니다.\n"
-        "그림: PNG 8비트, 크기 자유. 모든 텍스처 모드: Mod Workshop > Mods > Textures.\n\n표면:\n"),
+        "그림: PNG 8비트, 크기 자유. 모든 텍스처 모드: Mod Workshop > Mods > Textures.\n물: 그림을 넣으면 움직이지 않습니다 (움직이는 재질은 나중에).\n표면:\n"),
  'ja': ("ざいしつ - ひょうめん ひとつに え 1まいの テクスチャ モッド\n\n"
         "ひょうめんを まうえから みた つなぎめの ない え を この フォルダに いれ、ひょうめんの なまえ (したの リスト) に して ください。れい: dirt.png\n"
         "つぎの きどうで ゲームが その ひょうめんの すべての ばしょを その え で ぬります (HD、あたらしい ふち)。\n"
         "_templates に かく ひょうめんの もとの え (まうえから) が あります。うえに かいて、おなじ なまえで ここに ほぞん して ください。materials.json は ゲームが かきます。\"contrast\" (0.8) と \"on\" は かえて よいです。\n"
-        "え: PNG 8ビット、おおきさ じゆう。すべての テクスチャ モッド: Mod Workshop > Mods > Textures\n\nひょうめん:\n"),
+        "え: PNG 8ビット、おおきさ じゆう。すべての テクスチャ モッド: Mod Workshop > Mods > Textures\nみず: え を いれると うごかなく なります (うごく ざいしつは あとで)。\nひょうめん:\n"),
 }
 
 
@@ -164,6 +164,41 @@ def auto_surfaces(rom, hand):
         out[g['key']] = [{"lists": lists, "colours": cols, "specks": [], "min_share": 0.5, "ground_only": True, "palette_room": room, "auto": True,
                           "label": g.get('label', ''), "group": g.get('group', ''), "room": room, "pattern": pat, "crop": 256 * max(ph, pw)}]
         seen[sig] = g['key']
+    return merge_same(rom, hand, out)
+
+
+def drawing_sigs(rom, e):
+    """the surface's drawing as colour indices (palette independent), at every animation frame of its room (water: the same water at another moment)"""
+    import romgfx, romrender
+    room = e.get('template_room', e.get('room')); pat = e.get('pattern') or ([[[e['template_block'], 0]]] if e.get('template_block') is not None else None)
+    if room is None or not pat: return set()
+    g = romgfx.room_gfx(rom, room); B = g['blocks']; sigs = set(); nf = max([a['frames'] for a in g['anim']] + [1])
+    for f in range(min(nf, 16)):
+        tc = romrender.tile_cache(romgfx.apply_anim(g['tiles'], rom, g['anim'], f) if g['anim'] else g['tiles']); out = []
+        for row in pat:
+            for bg, fg in row:
+                b = (bg or fg) & 0x3FF
+                for k in range(4):
+                    w = B[b][k]; out += [ci for r in tc(w & 0x7FF, (w >> 11) & 1, (w >> 12) & 1) for ci in r]
+        if len(out) == 256:   # one block: the same drawing shifted (a water pattern starting elsewhere) counts as the same: the smallest of all cyclic shifts
+            out = min(tuple(out[((y + dy) % 16) * 16 + (x + dx) % 16] for y in range(16) for x in range(16)) for dy in range(16) for dx in range(16))
+        sigs.add(tuple(out))
+    return sigs
+
+
+def merge_same(rom, hand, auto):
+    """surfaces with the SAME DRAWING (same colour-index pattern, palette ignored; animated water: at any of its frames) become ONE surface:
+    one picture covers all of them, the game tints it per room (user 2026-12-13: 'Gras und Gras Tibor ist doch ein und dasselbe')"""
+    sig = {}
+    for k, es in list(hand.items()) + list(auto.items()): sig[k] = drawing_sigs(rom, es[0])
+    out = {}
+    for k in list(auto):
+        tgt = next((h for h in list(hand) + list(out) if h != k and sig.get(h) and sig[h] & sig[k]), None)
+        if tgt is None: out[k] = auto[k]; continue
+        dest = hand[tgt] if tgt in hand else out[tgt]
+        for e in auto[k]: dest.append(dict(e, merged_from=k))
+        dest[0].setdefault('aliases', []).extend([k] + auto[k][0].get('aliases', []))
+        sig[tgt] |= sig[k]
     return out
 
 
@@ -221,6 +256,11 @@ def refresh(rom, mods, log=print):
             if e0 and template(rom, e0, tpl): log('texmodpack: template %s written' % os.path.relpath(tpl, mods))
         out[s] = {"picture": s + '.png', "picture found": found, "on": on, "contrast": con, "used in": where(rom, lists, L, names) if rom else [], "template": "_templates/" + s + ".png", "label": sf[s][0].get('label', ''), "also": sf[s][0].get('aliases', []), "checked by eye": not sf[s][0].get('auto', False)}
         if found and on: jobs.append((s, pic, con))
+    try:   # templates of surfaces that are gone (merged into another: same drawing) are removed; only the game writes into _templates
+        td = os.path.join(d, '_templates')
+        for f in os.listdir(td):
+            if f.endswith('.png') and f[:-4] not in sf: os.remove(os.path.join(td, f)); log('texmodpack: template %s removed (merged)' % f)
+    except OSError: pass
     txt = json.dumps({"_about": "Written by the game at every start (tools/texmatfolder.py). Put <surface>.png next to this file; you may change \"contrast\" and \"on\".", "materials": out}, ensure_ascii=False, indent=1) + "\n"
     try:
         if not os.path.isfile(jp) or open(jp, encoding='utf-8').read() != txt: open(jp, 'w', encoding='utf-8').write(txt)
