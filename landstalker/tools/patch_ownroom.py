@@ -91,7 +91,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v18"   # v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
+VER = "LK_OWNROOM v19"   # v19 (2026-12-13): LK_ORLADDER v1, Nigel is moved to the centre of an NE ladder foot while he pushes (lk_or_h_hdi); v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -385,13 +385,36 @@ int lk_or_autoback(void) {
   if (lk_or_wroom < 0 || !lk_in_menu()) return 0;
   return (platform_frame_number() & 8) != 0;
 }
+int lk_or_room_on(int room);
+static gen_func_t lk_or_o_hdi;
+static int lk_or_lad_push, lk_or_lad_n;
+static void lk_or_h_hdi(void) {   /* LK_ORLADDER v1 (user 2026-12-13: 'ich kann dann nicht hochklettern'): HandleDirectionalInput $0018C4 in an OWN room.  The game climbs an NE ladder
+     (foot floor type $0C, HandleUpRight loc $1A98) only when Nigel's SubX is 7 or 8; off centre he just pushes against the wall.  In room 462 the wall behind the
+     ladder is one cell wide, so the game's corner slide carries him across the centre; in front of a long own wall nothing does.  So: while he stands on a $0C cell,
+     does not climb and is pushed against something (no move in the last frame) off centre, the d-pad nibble becomes the diagonal toward the centre (SE +X or NW -X,
+     speed 2 per frame) for this call only, at most 16 frames per push; centred, the player's own press climbs.  (NW ladders test SubX along the climb axis: no help needed.)
+     Original rooms: untouched. */
+  const uint8_t c = bus_read8(0xFF0F8Eu), sx = bus_read8(0xFF5402u);
+  uint32_t before;
+  const int foot = (c & 0x0F) && lk_or_room_on(lk_or_cur()) && (bus_read8(0xFF5423u) & 0x3F) == 0x0C && !(bus_read8(0xFF542Cu) & 0x10) && bus_read16(0xFF12DEu) == 0;
+  if (!foot) { lk_or_lad_push = 0; lk_or_lad_n = 0; lk_or_o_hdi(); return; }
+  if (lk_or_lad_push && ((sx + 1) & 0xFE) != 8 && lk_or_lad_n < 16) { lk_or_lad_n++;
+    bus_write8(0xFF0F8Eu, (uint8_t)((c & 0xF0) | (sx < 7 ? 0x0A : 0x05))); lk_or_o_hdi(); bus_write8(0xFF0F8Eu, c); return; }
+  if (lk_or_lad_push && lk_or_lad_n > 0 && ((sx + 1) & 0xFE) == 8) { lk_or_lad_n = 0;   /* centred after a nudge: one NE press (a plain Up would now pick its axis by the sideways facing) */
+    bus_write8(0xFF0F8Eu, (uint8_t)((c & 0xF0) | 0x09)); lk_or_o_hdi(); bus_write8(0xFF0F8Eu, c); return; }
+  before = ((uint32_t)bus_read8(0xFF5400u) << 24) | ((uint32_t)bus_read8(0xFF5401u) << 16) | ((uint32_t)sx << 8) | bus_read8(0xFF5403u);
+  lk_or_o_hdi();
+  lk_or_lad_push = before == (((uint32_t)bus_read8(0xFF5400u) << 24) | ((uint32_t)bus_read8(0xFF5401u) << 16) | ((uint32_t)bus_read8(0xFF5402u) << 8) | bus_read8(0xFF5403u));
+  if (!lk_or_lad_push) lk_or_lad_n = 0;
+}
 static void lk_or_install(void) {
   static int done; if (done) return; done = 1;
   lk_or_load(); lk_or_state = 1;   /* v9: the hooks are always in (the room editor can add rooms any time); without own rooms every hook only runs the original */
   lk_or_o_params = func_table_lookup(0x002B4Eu); lk_or_o_visit = func_table_lookup(0x00293Cu); lk_or_o_isp = func_table_lookup(0x01953Au); lk_or_o_setz = func_table_lookup(0x002896u); lk_or_o_warps = func_table_lookup(0x009EF8u);
   if (!lk_or_o_params || !lk_or_o_visit || !lk_or_o_isp || !lk_or_o_setz || !lk_or_o_warps) { fprintf(stderr, "ownroom: a room load function was not found, own rooms off\n"); lk_or_state = 0; return; }
   func_table_register(0x002B4Eu, lk_or_h_params); func_table_register(0x00293Cu, lk_or_h_visit); func_table_register(0x01953Au, lk_or_h_isp); func_table_register(0x002896u, lk_or_h_setz); func_table_register(0x009EF8u, lk_or_h_warps);
-  lk_or_o_loop = func_table_lookup(0x001788u); if (lk_or_o_loop) func_table_register(0x001788u, lk_or_h_loop);   /* after the WARP test aid's wrapper (installed before): both run */
+  lk_or_o_loop = func_table_lookup(0x001788u); if (lk_or_o_loop) func_table_register(0x001788u, lk_or_h_loop);
+  lk_or_o_hdi = func_table_lookup(0x0018C4u); if (lk_or_o_hdi) func_table_register(0x0018C4u, lk_or_h_hdi);   /* LK_ORLADDER v1: centring at an NE ladder foot (own rooms only) */   /* after the WARP test aid's wrapper (installed before): both run */
 }
 /* for the own renderer (vdp_render.c) */
 int lk_or_z(int room, int U, int V) {   /* z16 of the picture point (U, V), -32768 = none */

@@ -1129,6 +1129,21 @@ static int re_cellat(int mx, int my, int *ox, int *oy) {   /* the cell under a l
         if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H && (re_plan ? h == 0 : re_m.h[x][y] == h)) { *ox = x; *oy = y; return 1; } }   /* plan: every cell flat (holes too: they can be painted) */
     return 0;
 }
+static int re_ladfoot(int mx, int my, int *ox, int *oy) {   /* ladder card in the picture view (user 2026-12-13: 'im normalen View kann ich die Leiter vor den hohen Waenden nicht setzen'):
+       a tap ON A WALL FACE means the ladder on that face: the view ray goes from the front down through the height map; where it first enters a cell higher than the
+       point, through that cell's front face (+y: NE wall, +x: NW wall), the cell in front of the face is the ladder's foot.  0 = no wall face under the point */
+    if (re_plan || mx < re_cx0 || my < re_cy0 || mx >= re_cx1 || my >= re_cy1) return 0;
+    const double sx = re_vx + (mx - re_cx0) * (1 << re_z) + .5, sy = re_vy + (my - re_cy0) * (1 << re_z) + .5, a = sx / 16.0;
+    int px = -9999, py = -9999;
+    for (int st = 16 * 32; st >= 0; st--) { const double z = st / 32.0, b = (sy + 16.0 * z) / 8.0; const int x = (int)floor((b + a) / 2), y = (int)floor((b - a) / 2);
+        if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H && re_m.h[x][y] && re_m.h[x][y] > z) {
+            if (px == x && py == y + 1 && y + 1 < re_m.H && re_m.h[x][y + 1] && re_m.h[x][y + 1] < re_m.h[x][y]) { *ox = x; *oy = y + 1; return 1; }   /* entered through the +y face: NE ladder */
+            if (py == y && px == x + 1 && x + 1 < re_m.W && re_m.h[x + 1][y] && re_m.h[x + 1][y] < re_m.h[x][y]) { *ox = x + 1; *oy = y; return 1; }   /* through the +x face: NW ladder */
+            return 0; }   /* the ray met a top (or a face without a lower cell in front): not a wall face */
+        px = x; py = y; }
+    return 0;
+}
+static int re_ladcard(void) { const char *it = re_cat ? re_items(re_cat_sel, re_item) : NULL; return re_cat_sel == 2 && it && !strncmp(it, "lad:", 4); }
 static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours (the workshop handles tabs / footer) */
     int ww = 0, wh = 0, mx, my, x, y; static int drag, dmx, dmy, dvx, dvy;
     if (ev->type == SDL_MOUSEWHEEL) { const float wy = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; int d = wy > 0 ? 1 : wy < 0 ? -1 : 0; if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) d = -d;
@@ -1140,7 +1155,7 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
     if (ev->type == SDL_MOUSEMOTION) { SDL_GetWindowSize(SDL_GetWindowFromID(ev->motion.windowID), &ww, &wh); if (ww <= 0 || wh <= 0 || !lk_ws_bw) return 0;
         mx = ev->motion.x * lk_ws_bw / ww / lk_ws_sc; my = ev->motion.y * lk_ws_bh / wh / lk_ws_sc;
         if (drag) { re_vx = dvx - (mx - dmx) * (1 << re_z); re_vy = dvy - (my - dmy) * (1 << re_z); return 1; }
-        if (re_cellat(mx, my, &x, &y) && (x != re_cx || y != re_cy)) { re_cx = x; re_cy = y; if (ev->motion.state & SDL_BUTTON_LMASK && re_tool == 0 && re_cat_sel != 4) re_apply(x, y, 0);   /* (dragging does not set a figure on every cell: bug test 2026-12-12) */ return 1; }
+        if (((re_ladcard() && re_ladfoot(mx, my, &x, &y)) || re_cellat(mx, my, &x, &y)) && (x != re_cx || y != re_cy)) { re_cx = x; re_cy = y; if (ev->motion.state & SDL_BUTTON_LMASK && re_tool == 0 && re_cat_sel != 4) re_apply(x, y, 0);   /* (dragging does not set a figure on every cell: bug test 2026-12-12) */ return 1; }
         return 0; }
     if (ev->type == SDL_MOUSEBUTTONUP) { drag = 0; return 0; }
     if (ev->type != SDL_MOUSEBUTTONDOWN) return 0;
@@ -1151,7 +1166,7 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
     if (re_rooms && mx >= re_cx0 && my >= re_cy0 && mx < re_cx1 && my < re_cy1) { if (!(mx >= re_ox0 && mx < re_ox1 && my >= re_oy0 && my < re_oy1)) re_rooms = 0; return 1; }   /* a click beside the room list closes it */
     if (mx >= re_cx0 && my >= re_cy0 && mx < re_cx1 && my < re_cy1) {
         if (ev->button.button == SDL_BUTTON_MIDDLE) { drag = 1; dmx = mx; dmy = my; dvx = re_vx; dvy = re_vy; return 0; }
-        if (re_cellat(mx, my, &x, &y)) { re_cx = x; re_cy = y; re_msg[0] = 0; re_apply(x, y, ev->button.button == SDL_BUTTON_RIGHT); }
+        if ((re_ladcard() && re_ladfoot(mx, my, &x, &y)) || re_cellat(mx, my, &x, &y)) { re_cx = x; re_cy = y; re_msg[0] = 0; re_apply(x, y, ev->button.button == SDL_BUTTON_RIGHT); }   /* ladder card: a tap on a wall face = its foot (re_ladfoot) */
         return 1; }
     return 0;
 }
