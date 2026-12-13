@@ -7,8 +7,8 @@ Landstalker draws every room from 16 x 16 BLOCKS (2 x 2 tiles of 8 x 8, docs/FOR
   OUTDIR/<key>/<key>_grid.png   the same size, transparent with the block grid and every 4th block index as dots (a helper layer, not read by the game)
   OUTDIR/<key>/info.txt         where the sheet is used (room numbers + names from docs/ROOMS.md) and the rules
 key = g<group byte, 2 hex digits>p (primary list) or g<group>s<secondary index> (secondary list).  A modder paints over <key>.png at 1x, 2x or 4x the size
-(32 / 64 pixels per block); alpha 0 = the original pixel stays; a block left fully transparent is not replaced.  The game (later: tools/patch_blockrep.py)
-reads <key>.png from Mods/textures/<any folder>/ and replaces whole blocks (not 8 x 8 tiles: tiles shared or mirrored between blocks give no conflicts).
+(32 / 64 pixels per block); alpha 0 = the original pixel stays; a block left fully transparent is not replaced.  The game
+reads <key>.png from Mods/textures/<any folder>/ (tools/texmodpack.py at every start -> lang/texmods.dat, tools/patch_texmod.py in the game) and replaces whole blocks (not 8 x 8 tiles: tiles shared or mirrored between blocks give no conflicts).
 Colours: the palette of the FIRST room that uses the sheet (line 0, the room palette; room blocks use only line 0).  --used: only blocks that some room's
 map uses are drawn (others transparent).
 --rooms R1,R2,..: also ROOM SHEETS (see room_sheet) (readable: the blocks as they lie in real rooms): OUTDIR/<key>/areas/<room>_bg.png / <room>_fg.png = the room's background /

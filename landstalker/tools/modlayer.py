@@ -56,7 +56,7 @@ def sync(rom, src, outdir):
     """what a start does: rebuild every language whose mod file is newer than its built file, or whose mod file was removed since it was
     built with one (<code>.modded from langbuild) (langbuild --only, ~3 s each), then rewrite the workshop page (tools/modpage.py, only when an input changed)"""
     here = os.path.dirname(os.path.abspath(__file__))
-    for sub in ("lang", "music", "sounds", "import", "export", "shaders"):   # shaders: RetroArch slang presets (tools/patch_rashader.py)   # GitHub #30: the player finds the folders the docs name instead of making them (wrong place)
+    for sub in ("lang", "music", "sounds", "import", "export", "shaders", "textures"):   # shaders: RetroArch slang presets (tools/patch_rashader.py)   # GitHub #30: the player finds the folders the docs name instead of making them (wrong place)
         try:
             os.makedirs(os.path.join(mods_dir(), sub), exist_ok=True)
         except OSError:
@@ -90,6 +90,8 @@ def sync(rom, src, outdir):
     r = subprocess.run([sys.executable, os.path.join(here, "modpage.py"), rom, src, mods_dir()], capture_output=True, text=True, timeout=120)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
     r = subprocess.run([sys.executable, os.path.join(here, "modwsdata.py"), rom, src, outdir, mods_dir()], capture_output=True, text=True, timeout=120)   # the in-game Mod Workshop's data (outdir/modws.dat, only when an input changed)
+    sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+    r = subprocess.run([sys.executable, os.path.join(here, "texmodpack.py"), outdir, mods_dir()], capture_output=True, text=True, timeout=600)   # texture mods (<mods>/textures/**/<key>.png -> outdir/texmods.dat, tools/patch_texmod.py)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
     r = subprocess.run([sys.executable, os.path.join(here, "musicmod.py"), outdir, mods_dir()], capture_output=True, text=True, timeout=60)   # own songs (<mods>/music/music.json -> outdir/musicmod.dat)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])

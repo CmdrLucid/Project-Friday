@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""texmodpack.py OUT_LANG [MODS_DIR]  -- TEXTURE MODS, the collect step (HANDOFF NEXT -429; user 2026-12-13 'direkt mit dem Einbau anfangen').
+Reads every painted texture template under <mods>/textures/ (any sub folder, one folder per mod) and writes OUT_LANG/texmods.dat for the game
+(tools/patch_texmod.py reads it at the first room; tools/modlayer.py sync runs this at every start).  No template painted = the file is removed
+(the game is bit exact then).
+
+Templates understood now: LIST SHEETS <key>.png (tools/texmod.py: key g<group 2 hex>p = primary block list, g<group>s<0..7> = secondary list;
+16 blocks of 16 x 16 per row, block index = row * 16 + column), painted at 1x, 2x or 4x (width 256 / 512 / 1024).  Editor piece templates
+(HANDOFF -429) are cut from the same lists and resolve to the same (key, index) entries, so the game side does not change for them.
+Rules: alpha 0 keeps the original pixel; a block that is fully transparent is not replaced.  Two mods painting the same block: the folder
+that sorts LAST wins (a line names the overlap).  <mods>/switches.json "textures": false = no texture mods (the file is removed).
+
+texmods.dat (little endian): 'LKTX' u32 version 1, u32 count, then count entries sorted by key:
+  u8 group, u8 list (0xFF = primary, 0..7 = secondary), u16 block index, u8 scale N (1 / 2 / 4), 3 bytes 0, 16N x 16N x RGBA bytes (row by row).
+SAFETY (files come from mods): only .png files inside <mods>/textures (real paths, no links that lead out), at most 32 MB per file and 4096 pixels
+per side, 8 bit RGB / RGBA / grey / palette PNGs (others are skipped with a message); nothing else is read."""
+import os, re, struct, sys, zlib
+
+KEY = re.compile(r'^g([0-9A-Fa-f]{2})(p|s([0-7]))$')
+MAXSIZE = 32 << 20
+
+
+def png_read(path):
+    """-> (w, h, RGBA bytes) or raises ValueError (8 bit, not interlaced; colour types 0 / 2 / 3 / 4 / 6, tRNS for 2 / 3)"""
+    d = open(path, 'rb').read()
+    if d[:8] != b'\x89PNG\r\n\x1a\n': raise ValueError('not a PNG')
+    pos = 8; idat = []; plte = b''; trns = b''; w = h = 0; bd = ct = il = 0
+    while pos + 8 <= len(d):
+        n, t = struct.unpack('>I4s', d[pos:pos + 8]); c = d[pos + 8:pos + 8 + n]; pos += 12 + n
+        if t == b'IHDR': w, h, bd, ct, _, _, il = struct.unpack('>IIBBBBB', c)
+        elif t == b'PLTE': plte = c
+        elif t == b'tRNS': trns = c
+        elif t == b'IDAT': idat.append(c)
+        elif t == b'IEND': break
+    if bd != 8 or il or ct not in (0, 2, 3, 4, 6): raise ValueError('only 8 bit, not interlaced PNGs (this one: %d bit, type %d, interlace %d)' % (bd, ct, il))
+    if not (0 < w <= 4096 and 0 < h <= 4096): raise ValueError('size %d x %d' % (w, h))
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ct]; st = w * bpp
+    raw = zlib.decompress(b''.join(idat))
+    if len(raw) < h * (st + 1): raise ValueError('picture data too short')
+    out = bytearray(h * st); prev = bytearray(st)
+    for y in range(h):
+        f = raw[y * (st + 1)]; line = bytearray(raw[y * (st + 1) + 1:(y + 1) * (st + 1)])
+        if f == 1:
+            for i in range(bpp, st): line[i] = (line[i] + line[i - bpp]) & 255
+        elif f == 2:
+            for i in range(st): line[i] = (line[i] + prev[i]) & 255
+        elif f == 3:
+            for i in range(st): line[i] = (line[i] + ((line[i - bpp] if i >= bpp else 0) + prev[i]) // 2) & 255
+        elif f == 4:
+            for i in range(st):
+                a = line[i - bpp] if i >= bpp else 0; b = prev[i]; c = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        elif f != 0: raise ValueError('bad filter %d' % f)
+        out[y * st:(y + 1) * st] = line; prev = line
+    if ct == 6: return w, h, bytes(out)
+    rgba = bytearray(w * h * 4)
+    if ct == 2:
+        tk = struct.unpack('>HHH', trns) if len(trns) == 6 else None
+        for i in range(w * h):
+            r, g, b = out[3 * i:3 * i + 3]; rgba[4 * i:4 * i + 4] = bytes((r, g, b, 0 if tk and (r, g, b) == tk else 255))
+    elif ct == 0:
+        for i in range(w * h): v = out[i]; rgba[4 * i:4 * i + 4] = bytes((v, v, v, 255))
+    elif ct == 4:
+        for i in range(w * h): v, a = out[2 * i:2 * i + 2]; rgba[4 * i:4 * i + 4] = bytes((v, v, v, a))
+    else:
+        for i in range(w * h):
+            k = out[i]; r, g, b = plte[3 * k:3 * k + 3] if 3 * k + 3 <= len(plte) else (0, 0, 0)
+            rgba[4 * i:4 * i + 4] = bytes((r, g, b, trns[k] if k < len(trns) else 255))
+    return w, h, bytes(rgba)
+
+
+def collect(mods):
+    """{(group, list, index): (scale, RGBA bytes, source)} from <mods>/textures"""
+    root = os.path.join(mods, 'textures'); real = os.path.realpath(root); got = {}
+    if not os.path.isdir(root): return got
+    files = []
+    for dp, dn, fn in os.walk(root):
+        dn.sort()
+        for f in fn:
+            if f.lower().endswith('.png') and KEY.match(f[:-4]): files.append(os.path.join(dp, f))
+    for p in sorted(files):
+        rp = os.path.realpath(p)
+        if not rp.startswith(real + os.sep): print('texmodpack: %s leads outside the textures folder (skipped)' % p); continue
+        if os.path.getsize(rp) > MAXSIZE: print('texmodpack: %s is larger than 32 MB (skipped)' % p); continue
+        m = KEY.match(os.path.basename(p)[:-4]); grp = int(m.group(1), 16); lst = 0xFF if m.group(2) == 'p' else int(m.group(3))
+        try: w, h, px = png_read(rp)
+        except (ValueError, zlib.error, struct.error, OSError) as e: print('texmodpack: %s: %s (skipped)' % (p, e)); continue
+        N = w // 256
+        if w % 256 or N not in (1, 2, 4) or h % (16 * N): print('texmodpack: %s: size %d x %d, expected the template size at 1x, 2x or 4x (width 256 / 512 / 1024, height a multiple of 16 / 32 / 64) (skipped)' % (p, w, h)); continue
+        B = 16 * N; n = 0
+        for idx in range((h // B) * 16):
+            bx, by = (idx % 16) * B, (idx // 16) * B
+            blk = b''.join(px[((by + y) * w + bx) * 4:((by + y) * w + bx + B) * 4] for y in range(B))
+            if not any(blk[3::4]): continue
+            k = (grp, lst, idx)
+            if k in got: print('texmodpack: block %d of %s is painted in %s and %s: %s wins' % (idx, os.path.basename(p), got[k][2], p, p))
+            got[k] = (N, blk, p); n += 1
+        print('texmodpack: %s: %d blocks at %dx' % (os.path.relpath(p, root), n, N))
+    return got
+
+
+def main():
+    if len(sys.argv) < 2: print(__doc__); sys.exit(1)
+    out = os.path.join(sys.argv[1], 'texmods.dat')
+    if len(sys.argv) > 2: mods = sys.argv[2]
+    else:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import modlayer; mods = modlayer.mods_dir()
+    on = True
+    try:
+        import json; on = json.load(open(os.path.join(mods, 'switches.json'), encoding='utf-8-sig')).get('textures', True) is not False
+    except (OSError, ValueError, AttributeError): pass
+    stamp = out + '.stamp'; root = os.path.join(mods, 'textures'); sig = ['on' if on else 'off']
+    if on and os.path.isdir(root):
+        for dp, dn, fn in os.walk(root):
+            dn.sort()
+            for f in sorted(fn):
+                if f.lower().endswith('.png'):
+                    st = os.stat(os.path.join(dp, f)); sig.append('%s %d %d' % (os.path.join(dp, f), st.st_size, int(st.st_mtime)))
+    sig = '\n'.join(sig)
+    try:
+        if open(stamp, encoding='utf-8').read() == sig and (os.path.isfile(out) or len(sig.split('\n')) == 1): return
+    except OSError: pass
+    got = collect(mods) if on else {}
+    if not got:
+        if os.path.isfile(out): os.remove(out); print('texmodpack: no texture mods (%s removed)' % out)
+    else:
+        os.makedirs(sys.argv[1], exist_ok=True); tmp = out + '.tmp'
+        with open(tmp, 'wb') as f:
+            f.write(b'LKTX' + struct.pack('<II', 1, len(got)))
+            for k in sorted(got):
+                N, blk, _ = got[k]; f.write(struct.pack('<BBHB3x', k[0], k[1], k[2], N)); f.write(blk)
+        os.replace(tmp, out); print('texmodpack: %d replaced blocks -> %s' % (len(got), out))
+    with open(stamp, 'w', encoding='utf-8') as f: f.write(sig)
+
+
+if __name__ == '__main__': main()

@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (598)
+## Environment variables (600)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -537,6 +537,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_TALL_STRIPS` (tools/patch_tall.py) - lk_strip_extend in func_table.c, tools/patch_wide.py); LANDSTALKER_TALL_STRIPS overrides */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_TBOX` (tools/patch_tbox.py) - File ~/.landstalker_tbox, env LANDSTALKER_TBOX=0|1 wins (tests). Needs patch_wide.py before it (lk_map_decide, lk_wide_margins). Idempotent. [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_TBOX_DEBUG` (tools/patch_tbox.py) - (no comment at the read) [docs: DEBUGGING]
+- `LANDSTALKER_TEXMODS` **(test aid)** (tools/patch_texmod.py) - texture mods: =file another pack (test aid), =0 off [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_TEXMOD_LOG` **(test aid)** (tools/patch_texmod.py) - test aid: one line per room load
 - `LANDSTALKER_TILEDUMP` (tools/patch_own.py) - static void lk_tile_dump(int tile, int pal) { /* LANDSTALKER_TILEDUMP=dir: authoring aid, writes every tile of known origin once as 8 x 8 RGBA (1x, the palette line of its first use) named like a tile pack entry: `XXXXXX_NNNN.rgba` */ [docs: HANDOFF, INDEX]
 - `LANDSTALKER_TILEPACK` (tools/patch_own.py) - ~/.landstalker_hd = 1, default Off). Entries: LANDSTALKER_TILEPACK=dir (default ~/.landstalker_tilepack): files `XXXXXX_NNNN.rgba` (XXXXXX = hex ROM address of the compressed block, NNNN = decimal tile index in it, 8 x 8 x RGBA = 256 bytes, [docs: INDEX]
 - `LANDSTALKER_TILETEST` (tools/patch_own.py) - alpha 0 = keep the game's pixel), and the test rule LANDSTALKER_TILETEST="0386E4,03DF8A:12" (a whole block, or one tile `block:index`): the tile is tinted magenta (shading kept). Screen renderer only. ---- */ [docs: DEBUGGING, INDEX]
