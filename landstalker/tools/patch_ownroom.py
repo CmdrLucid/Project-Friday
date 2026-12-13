@@ -91,7 +91,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v19"   # v19 (2026-12-13): LK_ORLADDER v1, Nigel is moved to the centre of an NE ladder foot while he pushes (lk_or_h_hdi); v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
+VER = "LK_OWNROOM v20"   # v20 (2026-12-13): holding START in a test room ends the test (lk_or_starthold, input.c), hint on screen at the test start and while held; v19 (2026-12-13): LK_ORLADDER v1, Nigel is moved to the centre of an NE ladder foot while he pushes (lk_or_h_hdi); v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -332,6 +332,7 @@ int lk_or_veil(void) {   /* 1 = cover the picture with black (called every prese
   if (!lk_or_veiling) return 0;
   if (lk_or_wroom < 0 && lk_or_veil_end >= 0 && platform_frame_number() >= lk_or_veil_end) {
     lk_or_veiling = 0; lk_or_veil_end = -1; printf("ownroom: frame %ld: veil off%s\n", platform_frame_number(), lk_or_reopen ? ", the editor opens again" : ""); fflush(stdout);
+    { extern long lk_or_hint_t; if (!lk_or_reopen) lk_or_hint_t = platform_frame_number(); }   /* v20: the test room is in: show 'hold START' for a few seconds */
     if (lk_or_reopen) { extern void lk_ws_request_rooms(void); lk_or_reopen = 0; lk_ws_request_rooms(); }   /* back in the editor where it was (same room, cursor, view) */
     return 0; }
   if (platform_frame_number() - lk_or_veil_t0 > 900) { lk_or_veiling = 0; lk_or_reopen = 0; return 0; }   /* safety: never more than 15 s black */
@@ -363,6 +364,18 @@ int lk_or_end_test(void) {   /* v14 (user 2026-12-09: a way out of the test room
   if (!lk_or_testing()) return 0;
   lk_or_wroom = lk_or_orig; lk_or_wx = lk_or_ox; lk_or_wy = lk_or_oy; lk_or_orig = -1; lk_or_veil_on(getenv("LANDSTALKER_ORNOREOPEN") == NULL);   /* v17; test aid LANDSTALKER_ORNOREOPEN=1: the workshop does not open again */
   printf("ownroom: frame %ld: end test -> room %d cell %d,%d\n", platform_frame_number(), lk_or_wroom, lk_or_wx, lk_or_wy); fflush(stdout); return 1;
+}
+long lk_or_hint_t = -100000;   /* v20: frame the test room appeared (the hint shows for 5 s) */
+void lk_or_starthold(int held) {   /* v20 (user 2026-12-13: 'Start laenger gedrueckt halten beendet den Testmodus, und das im Testmodus anzeigen'): input.c every frame with the START bit.
+     In a test room: START held 60 frames (1 s) = End test (a short press still opens the Start menu; if it opened, lk_or_autoback closes it again).
+     Armed only after START was seen released in the test room (the editor's START that started the test does not end it).  Outside a test room: nothing. */
+  static long t0 = -1, lastsay = -1; static int armed; extern void lk_osd_say(const char *t); const long f = platform_frame_number();   /* (input is read more than once per frame: count FRAMES, not calls) */
+  if (!lk_or_testing() || lk_or_veiling) { t0 = -1; armed = 0; return; }
+  if (!held) { t0 = -1; armed = 1; }
+  else if (armed) { if (t0 < 0) t0 = f;
+    if (f - t0 >= 10 && f - lastsay >= 30) { lastsay = f; lk_osd_say("HOLD START: END TEST"); }
+    if (f - t0 >= 60) { t0 = -1; armed = 0; lk_or_end_test(); return; } }   /* 1 s */
+  if (f - lk_or_hint_t >= 0 && f - lk_or_hint_t < 300 && f - lastsay >= 60) { lastsay = f; lk_osd_say("HOLD START: END TEST"); }
 }
 int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose the saved room file, Nigel goes there when the game runs again; room number, -1 = error,
                                         -2 = no game running (v12, user 2026-12-09: from the file select the warp waited until a save was loaded, much later) */
@@ -451,6 +464,12 @@ if "lk_or_autoback" not in s:
     s = s.replace(a, a + "    { extern int lk_or_autoback(void); if (lk_or_autoback()) buttons |= GEN_BTN_B; }   /* LK_OWNROOM v11: the editor's 'Test room' leaves the Start menu */\n"
                   "    { extern int lk_or_walkin(void); const int w = lk_or_walkin(); if (w == 1) buttons |= GEN_BTN_DOWN | GEN_BTN_LEFT; else if (w == 2) buttons |= GEN_BTN_DOWN | GEN_BTN_RIGHT; }   /* LK_OWNROOM v17: the walk in from a top-edge exit */\n", 1)
     open(p, "w").write(s); print("input.c patched: LK_OWNROOM v11")
+s = open(p).read()
+if "lk_or_starthold" not in s:
+    a = "    buttons |= platform_scripted_buttons();\n"
+    assert s.count(a) == 1, "input.c: platform_scripted_buttons line missing"
+    s = s.replace(a, a + "    { extern void lk_or_starthold(int held); lk_or_starthold((buttons & GEN_BTN_START) != 0); }   /* LK_OWNROOM v20: START held in a test room = End test (after the scripted buttons: replays too) */\n", 1)
+    open(p, "w").write(s); print("input.c patched: LK_OWNROOM v20")
 
 # ---- vdp_render.c: the own renderer draws own rooms ----
 p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")

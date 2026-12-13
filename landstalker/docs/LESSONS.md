@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-837
-  - 541 entries, newest at the END; the last 12: 825 (2026-12-12) Own text through the game's text b...; 826 (2026-12-12) Own walking figures: keep the "Nig...; 827 (2026-12-12) Scripted editor clicks after an ed...; 828 (2026-12-12) The light rebuilds the whole room...; 829 2026-12-13 Own-room border grounds: when the or...; 830 (2026-12-13) Element masks: cut a source object...; 831 (2026-12-13) A Landstalker ladder is one height...; 832 (2026-12-13) Before EVERY scripted editor run c...; 833 (2026-12-13) LANDSTALKER_GOTO takes the tile DE...; 834 (2026-12-13) A check picture of light shapes mu...; 835 (2026-12-13) Room kit wall sets with fixed piec...; 836 (2026-12-13) Own room pictures: 'outside the ro...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-838
+  - 542 entries, newest at the END; the last 12: 826 (2026-12-12) Own walking figures: keep the "Nig...; 827 (2026-12-12) Scripted editor clicks after an ed...; 828 (2026-12-12) The light rebuilds the whole room...; 829 2026-12-13 Own-room border grounds: when the or...; 830 (2026-12-13) Element masks: cut a source object...; 831 (2026-12-13) A Landstalker ladder is one height...; 832 (2026-12-13) Before EVERY scripted editor run c...; 833 (2026-12-13) LANDSTALKER_GOTO takes the tile DE...; 834 (2026-12-13) A check picture of light shapes mu...; 835 (2026-12-13) Room kit wall sets with fixed piec...; 836 (2026-12-13) Own room pictures: 'outside the ro...; 837 (2026-12-13) Button hold timers: src/input.c is...
 
 <!-- /TOC -->
 
@@ -834,3 +834,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-13) A check picture of light shapes must apply ALL light data ops of the room (water / flat / remove), not only the meshes: the moat collision block beside the Mercator drawbridge looked like a light fault but the 'water' op flattens it in the game.
 - (2026-12-13) Room kit wall sets with fixed piece heights (Destel 4 units): test every new terrain rule with walls of 1..8 units; heights that are not a multiple of the piece height showed a grass strip at the foot (fixed for 5..7, 8+ not measured).
 - (2026-12-13) Own room pictures: 'outside the room' = black RGB in the plain room, NOT z16 == -32768 (the black margin carries z values too); a first 'outside' count with z16 said 0 for the magma row that the user saw plainly. A ground's own wall set (magma steps) must not reach the front edge fringe.
+- (2026-12-13) Button hold timers: src/input.c is read more than once per frame (count frame numbers, not calls) and scripted / replayed buttons are OR'ed in at the END (platform_scripted_buttons): a hook placed before that line never sees replay presses. Screenshots with on-screen messages: LANDSTALKER_WINSHOT (the OSD is drawn after LANDSTALKER_PRESENT_SHOT); test-room veils only lift with presented frames (dummy video, not --headless).
