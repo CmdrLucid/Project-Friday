@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 61-66
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1212-1223
-- 1. Where we are: lines 1224-1437
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1438-1907
-- 3. How the user works (important): lines 1908-1923
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1924-1948
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1949-1957
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1958-1963
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1964-2012
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2013-2022
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2023-2024
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2025-2027
-- NEXT STEPS, newest first: -429 1439, -428 1440, -427 1441, -426 1442, -425 1443, -424 1444, -423 1445, -422 1446, -420 1447, -419 1448
+- 1. Where we are: lines 1224-1438
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1439-1908
+- 3. How the user works (important): lines 1909-1924
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1925-1949
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1950-1958
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1959-1964
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1965-2013
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2014-2023
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2024-2025
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2026-2028
+- NEXT STEPS, newest first: -429 1440, -428 1441, -427 1442, -426 1443, -425 1444, -424 1445, -423 1446, -422 1447, -420 1448, -419 1449
 - Newest entries:
   - 0a685 line 198: 2026-12-13 evening 2 (Deck, Opus 5.5 lead, no agents; hidden-window GPU replays, NOT seen in the game by th...
   - 0a684 line 200: 2026-12-13 evening (Deck, Opus 5.5 lead, no agents; hidden-window GPU replays, NOT seen by the user): TEXTU...
@@ -1222,6 +1222,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-13 end of day (dev 28a9eda9 + docs):** TEXTURE MODS work in the game: list sheets / material pictures in <mods>/textures -> lang/texmods.dat at start -> whole blocks replaced, HD 2x / 4x after the light, all filters (sharp, scanlines, CRT Pro / Curved, RetroArch presets), Mods page switch 'Textures' (at once). Verified HEADLESS / hidden-window only (GPU replays, CPU == GPU 0 diffs, no mods = byte-identical); the USER has seen only pictures (dirt path zoom), not played with it. The user's Mods/textures/test_streifen (1x / 2x stripes, rooms 726 / 271) is still there for his test: delete after. Material tool tools/texmaterial.py (dirt near Massan from a Magnific picture) = test output only (lktest/texmod/erdpfad), not in his Mods yet.
 - **2026-12-13 day SESSION END (Opus 5.5 lead, no agents; `dev` = this docs commit, main unchanged):** USER CONFIRMED by playing: the ladder centring at an NE ladder foot ('Das Mittelleiter passt jetzt'). NOT played (headless / hidden-window / offline only): Mercator 632 castle towers as round light models (0a678), magma on the front row + room eraser / room grows where floor is painted (0a679), hold START 1 s = End test (0a680), texture mods stage 1 (0a681: tools/texmod.py, AI material test, decision: templates = the editor's pieces, way B = HD with the light). Build on the Deck is current (verify 241 ok). Open for the user: NEXT -428 / -427 / -426 / -425 (START hold, magma row + growing room, walking speeds, ladder by wall tap). Next work: NEXT -429 (texture templates from the editor pieces).
 - **2026-12-13 evening / night SESSION END (Opus 5.5 lead, no agents; `dev` = this docs commit, main unchanged):** NOTHING of this session was played by the user (headless climbs / figure runs, composer pictures, scripted isolated editor runs). Done: showcase picture room picture vs. clay light shapes (local tool lktest/splitscreen/split.py, Mercator; 0a676), ladder placing by tapping the wall face + centring at NE ladder feet (LK_ORLADDER v1, 0a676), no grass strip at the foot of own walls 5..7 high (ownroom_compose.c, 0a676), own figures: walking only with a walk animation + walking speeds 1 / 2 / 4 / 8 (FIGP, LK_OWNFIG v7, 0a677). Open: user test of ladders / walls / figure speeds (NEXT -425 / -426), Mercator gate towers as round light models (NEXT -424), build size (NEXT -422).
 - **2026-12-13 later SESSION END (Opus 5.5 lead, no agents; `dev` = this docs commit, main unchanged):** NOTHING of this session was played by the user (headless climbs, composer pictures, scripted isolated editor runs). Built: room editor objects 'Well' + 'Stone block' (user marked the bucket edge once, fixed), LADDERS in own rooms + editor card 'Ladder' (0a675; Nigel's ladder rules from the user). Answered: why the recomp is ~500 MB (light triangle tables, NEXT -422). NEXT -423: the user tries them.

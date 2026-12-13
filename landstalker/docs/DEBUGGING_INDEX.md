@@ -338,3 +338,5 @@
 - L2643: 2026-12-13 later: room editor well / stone block, ladders in own rooms (HANDOFF 0a675)
 - L2651: 2026-12-13 evening / night: showcase picture, ladder fixes, wall foot, figure speeds (HANDOFF 0a676 / 0a677)
 - L2660: 2026-12-13 day: castle towers 632, magma front row, room eraser / growing room, START hold, texture mods stage 1 (HANDOFF 0a678..0a681)
+- L2667: 2026-12-13 afternoon: texture mods in the game, stage R1 (HANDOFF 0a682)
+- L2674: 2026-12-13 evening: texture mods in HD (HANDOFF 0a684)
