@@ -4,11 +4,11 @@ the file name says the surface, English names; HANDOFF 0a687).  Called by tools/
     <mods>/textures/materials/<surface>.png      a seamless top-down picture of that surface (dirt.png, grass.png ...), any size, 8 bit PNG
     <mods>/textures/materials/materials.json     WRITTEN BY THE GAME: every known surface (tools/texsurfaces.json) with 'picture found', where it
                                                  is used and its settings; a player may change "contrast" (0..3) or "on" (true / false): kept
-    <mods>/textures/materials/_preview/<surface>.png   WRITTEN BY THE GAME: a piece of a real room, the surface bright, the rest dimmed
+    <mods>/textures/materials/_templates/<surface>.png WRITTEN BY THE GAME: the ORIGINAL surface seen from above (1024 x 1024, seamless) to paint over
     <mods>/textures/materials/README.txt         WRITTEN BY THE GAME in the game language (~/.landstalker_lang or LANDSTALKER_LANG)
 Materials are always painted at 4x (full HD detail).  Previews are rendered from the player's ROM (never shipped, never committed).
     python3 texmatfolder.py ROM MODS     refresh the folder by hand (prints what it did)"""
-import json, os, sys
+import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
 jobs_cache = []   # set by texmodpack (refresh result of this start)
@@ -16,49 +16,49 @@ README = {
  'en': ("MATERIALS - texture mods from one picture per surface\n\n"
         "Put a seamless picture of a surface, seen straight from above, into this folder and name it after the surface (list below),\n"
         "e.g. dirt.png. At the next start the game paints every place of that surface with it, in full HD detail, with fine new edges.\n"
-        "The pictures in _preview show what each surface is. materials.json is written by the game; you may change \"contrast\"\n"
+        "_templates holds the ORIGINAL of every surface, seen from above: paint over it (or make your own) and save it HERE under the same name. materials.json is written by the game; you may change \"contrast\"\n"
         "(how much of the picture's own light / dark stays, 0.8 = default) or \"on\" (false = this material is not used).\n"
         "Pictures: PNG, 8 bit (RGB or RGBA), any size (1024 x 1024 works well). All texture mods: Mod Workshop > Mods > Textures on / off.\n\nSurfaces:\n"),
  'de': ("MATERIALIEN - Textur-Mods aus einem Bild pro Oberflaeche\n\n"
         "Lege ein nahtloses Bild einer Oberflaeche, genau von oben gesehen, in diesen Ordner und benenne es nach der Oberflaeche (Liste unten),\n"
         "z. B. dirt.png. Beim naechsten Start malt das Spiel jede Stelle dieser Oberflaeche damit, in voller HD-Schaerfe, mit feinen neuen Raendern.\n"
-        "Die Bilder in _preview zeigen, was jede Oberflaeche ist. materials.json schreibt das Spiel; du darfst \"contrast\" aendern\n"
+        "In _templates liegt das ORIGINAL jeder Oberflaeche, von oben gesehen: male darueber (oder mach ein eigenes) und speichere es HIER unter demselben Namen. materials.json schreibt das Spiel; du darfst \"contrast\" aendern\n"
         "(wie viel vom Hell / Dunkel des Bildes bleibt, 0.8 = Standard) oder \"on\" (false = dieses Material wird nicht benutzt).\n"
         "Bilder: PNG, 8 Bit (RGB oder RGBA), beliebige Groesse (1024 x 1024 ist gut). Alle Textur-Mods: Mod-Workshop > Mods > Textures an / aus.\n\nOberflaechen:\n"),
  'fr': ("MATERIAUX - mods de textures a partir d'une image par surface\n\n"
         "Placez dans ce dossier une image sans raccord d'une surface, vue du dessus, nommee comme la surface (liste ci-dessous), p. ex. dirt.png.\n"
         "Au prochain demarrage, le jeu peint chaque endroit de cette surface avec elle, en pleine definition HD, avec de nouveaux bords fins.\n"
-        "Les images de _preview montrent chaque surface. materials.json est ecrit par le jeu ; vous pouvez changer \"contrast\" (0.8 par defaut) ou \"on\".\n"
+        "_templates contient l'ORIGINAL de chaque surface vue du dessus : peignez dessus et enregistrez-la ICI sous le meme nom. materials.json est ecrit par le jeu ; vous pouvez changer \"contrast\" (0.8 par defaut) ou \"on\".\n"
         "Images : PNG 8 bits, toute taille. Tous les mods de textures : Mod Workshop > Mods > Textures.\n\nSurfaces :\n"),
  'es': ("MATERIALES - mods de texturas con una imagen por superficie\n\n"
         "Pon en esta carpeta una imagen sin costuras de una superficie, vista desde arriba, con el nombre de la superficie (lista abajo), p. ej. dirt.png.\n"
         "En el siguiente inicio el juego pinta cada lugar de esa superficie con ella, en HD completo, con bordes nuevos y finos.\n"
-        "Las imagenes de _preview muestran cada superficie. materials.json lo escribe el juego; puedes cambiar \"contrast\" (0.8 por defecto) u \"on\".\n"
+        "_templates contiene el ORIGINAL de cada superficie visto desde arriba: pinta encima y guardalo AQUI con el mismo nombre. materials.json lo escribe el juego; puedes cambiar \"contrast\" (0.8 por defecto) u \"on\".\n"
         "Imagenes: PNG de 8 bits, cualquier tamano. Todos los mods de texturas: Mod Workshop > Mods > Textures.\n\nSuperficies:\n"),
  'it': ("MATERIALI - mod di texture da un'immagine per superficie\n\n"
         "Metti in questa cartella un'immagine senza giunture di una superficie, vista dall'alto, col nome della superficie (elenco sotto), es. dirt.png.\n"
         "Al prossimo avvio il gioco dipinge ogni punto di quella superficie con essa, in pieno HD, con bordi nuovi e fini.\n"
-        "Le immagini in _preview mostrano ogni superficie. materials.json lo scrive il gioco; puoi cambiare \"contrast\" (0.8 predefinito) o \"on\".\n"
+        "_templates contiene l'ORIGINALE di ogni superficie vista dall'alto: dipingici sopra e salvala QUI con lo stesso nome. materials.json lo scrive il gioco; puoi cambiare \"contrast\" (0.8 predefinito) o \"on\".\n"
         "Immagini: PNG a 8 bit, qualsiasi dimensione. Tutte le mod di texture: Mod Workshop > Mods > Textures.\n\nSuperfici:\n"),
  'ru': ("МАТЕРИАЛЫ - текстурные моды из одной картинки на поверхность\n\n"
         "Положите в эту папку бесшовную картинку поверхности, вид строго сверху, с именем поверхности (список ниже), напр. dirt.png.\n"
         "При следующем запуске игра раскрасит ею каждое место этой поверхности в полном HD, с новыми тонкими краями.\n"
-        "Картинки в _preview показывают каждую поверхность. materials.json пишет игра; можно менять \"contrast\" (0.8 по умолчанию) или \"on\".\n"
+        "В _templates лежит ОРИГИНАЛ каждой поверхности (вид сверху): рисуйте поверх и сохраните ЗДЕСЬ под тем же именем. materials.json пишет игра; можно менять \"contrast\" (0.8 по умолчанию) или \"on\".\n"
         "Картинки: PNG 8 бит, любой размер. Все текстурные моды: Mod Workshop > Mods > Textures.\n\nПоверхности:\n"),
  'uk': ("МАТЕРІАЛИ - текстурні моди з однієї картинки на поверхню\n\n"
         "Покладіть у цю папку безшовну картинку поверхні, вид згори, з назвою поверхні (список нижче), напр. dirt.png.\n"
         "Під час наступного запуску гра розфарбує нею кожне місце цієї поверхні в повному HD, з новими тонкими краями.\n"
-        "Картинки в _preview показують кожну поверхню. materials.json пише гра; можна змінити \"contrast\" (0.8 типово) або \"on\".\n"
+        "У _templates лежить ОРИГІНАЛ кожної поверхні (вид згори): малюйте поверх і збережіть ТУТ під тією ж назвою. materials.json пише гра; можна змінити \"contrast\" (0.8 типово) або \"on\".\n"
         "Картинки: PNG 8 біт, будь-який розмір. Усі текстурні моди: Mod Workshop > Mods > Textures.\n\nПоверхні:\n"),
  'ko': ("재질 - 표면마다 그림 한 장으로 만드는 텍스처 모드\n\n"
         "표면을 바로 위에서 본 이음매 없는 그림을 이 폴더에 넣고 표면 이름으로 저장하세요 (아래 목록), 예: dirt.png.\n"
         "다음 실행 때 게임이 그 표면의 모든 곳을 이 그림으로 칠합니다 (완전한 HD, 새 가장자리).\n"
-        "_preview 의 그림이 각 표면을 보여 줍니다. materials.json 은 게임이 씁니다. \"contrast\" (기본 0.8) 나 \"on\" 은 바꿔도 됩니다.\n"
+        "_templates 에 각 표면의 원본 (위에서 본 모습) 이 있습니다. 그 위에 그려서 같은 이름으로 여기에 저장하세요. materials.json 은 게임이 씁니다. \"contrast\" (기본 0.8) 나 \"on\" 은 바꿔도 됩니다.\n"
         "그림: PNG 8비트, 크기 자유. 모든 텍스처 모드: Mod Workshop > Mods > Textures.\n\n표면:\n"),
  'ja': ("ざいしつ - ひょうめん ひとつに え 1まいの テクスチャ モッド\n\n"
         "ひょうめんを まうえから みた つなぎめの ない え を この フォルダに いれ、ひょうめんの なまえ (したの リスト) に して ください。れい: dirt.png\n"
         "つぎの きどうで ゲームが その ひょうめんの すべての ばしょを その え で ぬります (HD、あたらしい ふち)。\n"
-        "_preview の え が かく ひょうめんを しめします。materials.json は ゲームが かきます。\"contrast\" (0.8) と \"on\" は かえて よいです。\n"
+        "_templates に かく ひょうめんの もとの え (まうえから) が あります。うえに かいて、おなじ なまえで ここに ほぞん して ください。materials.json は ゲームが かきます。\"contrast\" (0.8) と \"on\" は かえて よいです。\n"
         "え: PNG 8ビット、おおきさ じゆう。すべての テクスチャ モッド: Mod Workshop > Mods > Textures\n\nひょうめん:\n"),
 }
 
@@ -131,11 +131,79 @@ def preview(rom, room, colours, specks, path, min_share=0.0, max_group=12, size=
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True); texmod.png_rgba(path, W * S, H * S, px); return True
 
 
+def auto_surfaces(rom, hand):
+    """one surface per room editor FILL ground with a block pattern (roomkit/grounds.json): lists of its source room, the palette colours
+    of its pattern blocks (>= 3 % of their pixels), ground layer only, min_share 0.5; palette variants (same room + pattern) are one surface
+    (aliases); a ground whose blocks a measured surface already covers (a shared list, most colours shared) is left to that one"""
+    import romgfx, romrender, collections
+    try: gr = json.load(open(os.path.join(HERE, '..', 'roomkit', 'grounds.json'), encoding='utf-8'))['grounds']
+    except (OSError, ValueError, KeyError): return {}
+    out = {}; seen = {}
+    for g in gr:
+        pat, room = g.get('pattern'), g.get('room')
+        if not pat or room is None or g.get('kind', 0): continue
+        sig = (room, json.dumps(pat))
+        if sig in seen: out[seen[sig]][0].setdefault('aliases', []).append(g['key']); continue
+        gg = romgfx.room_gfx(rom, room); e = gg['entry']; tc = romrender.tile_cache(gg['tiles']); B = gg['blocks']
+        lists = ['g%02Xp' % e[4], 'g%02Xs%d' % (e[4], e[7] >> 5)]
+        cnt = collections.Counter()
+        for row in pat:
+            for bg, fg in row:
+                for b in (bg, fg):
+                    if not b & 0x3FF: continue
+                    for k in range(4):
+                        w = B[b & 0x3FF][k]
+                        if (w >> 13) & 3: continue
+                        for r_ in tc(w & 0x7FF, (w >> 11) & 1, (w >> 12) & 1):
+                            for ci in r_:
+                                if ci: cnt[ci] += 1
+        tot = sum(cnt.values()) or 1; cols = sorted(c for c, n in cnt.items() if n >= 0.03 * tot)
+        if not cols: continue
+        if any(set(he['lists']) & set(lists) and len(set(he['colours']) & set(cols)) * 2 >= len(cols) for es in hand.values() for he in es): continue
+        ph, pw = len(pat), max(len(r) for r in pat)
+        out[g['key']] = [{"lists": lists, "colours": cols, "specks": [], "min_share": 0.5, "ground_only": True, "palette_room": room, "auto": True,
+                          "label": g.get('label', ''), "group": g.get('group', ''), "room": room, "pattern": pat, "crop": 256 * max(ph, pw)}]
+        seen[sig] = g['key']
+    return out
+
+
+def template(rom, e, path):
+    """the ORIGINAL surface seen from above, 1024 x 1024: ground point (gx, gy) -> screen (gx - gy, (gx + gy) / 2) -> the pattern block on the
+    BG lattice (block (x, y) at (16 (x - y), 8 (x + y)), 16 x 16) -> its pixel; 256 px = one ground cell (16 units); seamless (the pattern repeats)"""
+    import romgfx, romrender, texmod
+    room = e.get('template_room', e.get('room')); pat = e.get('pattern')
+    if room is None: return False
+    g = romgfx.room_gfx(rom, room); tc = romrender.tile_cache(g['tiles']); B = g['blocks']; prgb = [romrender.md_to_rgb(c) for c in [0, 0x0CCC] + g['pal0'] + [0]]
+    if not pat: pat = [[[e['template_block'], 0]]]
+    ph = len(pat); cache = {}
+    def pix(b, u, v):
+        if (b, u, v) not in cache:
+            w = B[b][(v // 8) * 2 + u // 8]; ci = tc(w & 0x7FF, (w >> 11) & 1, (w >> 12) & 1)[v % 8][u % 8]
+            cache[(b, u, v)] = prgb[ci] if ci and not (w >> 13) & 3 else None
+        return cache[(b, u, v)]
+    S = 1024; px = bytearray(S * S * 4)
+    for Y in range(S):
+        for X in range(S):
+            gx, gy = X / 16.0, Y / 16.0; sx, sy = gx - gy, (gx + gy) / 2.0
+            d = int(math.floor(sx / 16.0)); s0 = int(math.floor(sy / 8.0)); s_ = s0 if (s0 - d) % 2 == 0 else s0 - 1
+            x, y = (s_ + d) // 2, (s_ - d) // 2; u, v = int(sx - 16 * d), int(sy - 8 * s_)
+            row = pat[y % ph]; bg, fg = row[x % len(row)]
+            c = (pix(bg & 0x3FF, u, v) if bg & 0x3FF else None) or (pix(fg & 0x3FF, u, v) if fg & 0x3FF else None) or (0, 0, 0)
+            o = (Y * S + X) * 4; px[o:o + 4] = bytes((c[0], c[1], c[2], 255))
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True); texmod.png_rgba(path, S, S, px); return True
+
+
+surf_cache = None   # the surfaces of this start (hand + auto), set by refresh for texmodpack
+
+
 def refresh(rom, mods, log=print):
-    """write materials.json / README.txt / _preview of <mods>/textures/materials; -> [(surface, picture path, contrast)] of the materials to paint"""
+    """write materials.json / README.txt / _templates of <mods>/textures/materials; -> [(surface, picture path, contrast)] of the materials to paint"""
     import texmaterial, texmod
     d = os.path.join(mods, 'textures', 'materials'); os.makedirs(d, exist_ok=True)
-    sf = texmaterial.surfaces(); jp = os.path.join(d, 'materials.json'); old = {}
+    global surf_cache
+    sf = dict(texmaterial.surfaces())
+    if rom: sf.update(auto_surfaces(rom, sf))
+    surf_cache = sf; jp = os.path.join(d, 'materials.json'); old = {}
     try: old = json.load(open(jp, encoding='utf-8-sig')).get('materials', {})
     except (OSError, ValueError, AttributeError): pass
     L = texmod.lists(rom) if rom else {}; names = texmod.room_names(); out = {}; jobs = []
@@ -147,17 +215,17 @@ def refresh(rom, mods, log=print):
         if found and (not os.path.realpath(pic).startswith(os.path.realpath(d) + os.sep) or os.path.getsize(pic) > (32 << 20)):   # own-folder rule + size limit (as the pieces)
             log('texmodpack: materials/%s.png is larger than 32 MB or leads outside the folder (skipped)' % s); found = False
         lists = sorted(set(k for e in sf[s] for k in e['lists']))
-        prev = os.path.join(d, '_preview', s + '.png')
-        if rom and not os.path.isfile(prev):
-            e0 = next((e for e in sf[s] if e.get('preview_room') is not None), None); room = e0['preview_room'] if e0 else None
-            if room is not None and preview(rom, room, e0['colours'], e0.get('specks', []), prev, e0.get('min_share', 0.0), layers=('BG',) if e0.get('ground_only', True) else ('BG', 'FG'), exclude=e0.get('exclude')): log('texmodpack: preview %s written' % os.path.relpath(prev, mods))
-        out[s] = {"picture": s + '.png', "picture found": found, "on": on, "contrast": con, "used in": where(rom, lists, L, names) if rom else [], "preview": "_preview/" + s + ".png"}
+        tpl = os.path.join(d, '_templates', s + '.png')
+        if rom and not os.path.isfile(tpl):
+            e0 = next((e for e in sf[s] if e.get('pattern') or e.get('template_room') is not None), None)
+            if e0 and template(rom, e0, tpl): log('texmodpack: template %s written' % os.path.relpath(tpl, mods))
+        out[s] = {"picture": s + '.png', "picture found": found, "on": on, "contrast": con, "used in": where(rom, lists, L, names) if rom else [], "template": "_templates/" + s + ".png", "label": sf[s][0].get('label', ''), "also": sf[s][0].get('aliases', []), "checked by eye": not sf[s][0].get('auto', False)}
         if found and on: jobs.append((s, pic, con))
     txt = json.dumps({"_about": "Written by the game at every start (tools/texmatfolder.py). Put <surface>.png next to this file; you may change \"contrast\" and \"on\".", "materials": out}, ensure_ascii=False, indent=1) + "\n"
     try:
         if not os.path.isfile(jp) or open(jp, encoding='utf-8').read() != txt: open(jp, 'w', encoding='utf-8').write(txt)
     except OSError: pass
-    lang = game_lang(); rd = README[lang] + ''.join('  %-10s %s\n' % (s + '.png', ', '.join(out[s]['used in'][:6])) for s in sorted(out))
+    lang = game_lang(); rd = README[lang] + ''.join('  %-22s %-16s %s\n' % (s + '.png', out[s]['label'], ', '.join(out[s]['used in'][:4])) for s in sorted(out))
     rp = os.path.join(d, 'README.txt')
     try:
         if not os.path.isfile(rp) or open(rp, encoding='utf-8').read() != rd: open(rp, 'w', encoding='utf-8').write(rd)

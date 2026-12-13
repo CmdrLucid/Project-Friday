@@ -110,7 +110,7 @@ def collect(mods, rom=None):
     L = None
     if rom is not None:   # the MATERIALS FOLDER (<mods>/textures/materials/<surface>.png, tools/texmatfolder.py): first, every other folder wins over it
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import texmatfolder, texmaterial, texmod
-        L = texmod.lists(rom); sf = texmaterial.surfaces()
+        L = texmod.lists(rom); sf = texmatfolder.surf_cache or texmaterial.surfaces()   # (hand-measured + the room editor's grounds)
         strength = {}
         for s, pic, con in texmatfolder.jobs_cache:
             try: picture = png_read(pic)

@@ -70,12 +70,12 @@ Everything lives in `<mods>/textures/`; the Mod Workshop's Mods page switches al
 **Materials (the easy way; user 2026-12-13: no names, scales or JSON to know):** `<mods>/textures/materials/<surface>.png` = ONE seamless
 top-down picture per surface, the file name says the surface (English names: `dirt.png`, later `grass.png`, `stone.png` ...). The game writes
 into that folder at every start (tools/texmatfolder.py): `README.txt` (game language, the list of surfaces and where they are), `materials.json`
-(every known surface, 'picture found', where used; a player may change `contrast` 0..3 and `on`), `_preview/<surface>.png` (a piece of a real
-room, the surface bright = exactly what gets replaced). At the next start every block of the surface is painted at 4x (tools/texmaterial.py):
+(every known surface, 'picture found', where used; a player may change `contrast` 0..3 and `on`), `_templates/<surface>.png` (the ORIGINAL surface seen from above,
+1024 x 1024, seamless: paint over it and save it one folder up under the same name). At the next start every block of the surface is painted at 4x (tools/texmaterial.py):
 laid on the ground plane, edges to the neighbouring surface drawn again finely, colours moved to the original's; the game then tints each block
 to the palette of the room it shows (Massan browner, the route yellower) and uses material blocks on the GROUND layer only (fences, bridges and
 beams drawn with the same colours stay original). Surfaces are measured into tools/texsurfaces.json (lists, colours, grains, min_share,
-ground_only, exclude, palette_room, preview_room); now: `dirt` (route 424 area g0C, Massan g07p / g07s4), `grass` (route 424 area g0C). Where two materials meet in one block, the stronger one wins per fine pixel; the original's light / dark along the edges (ledge rims) is kept (`shading`).
+ground_only, exclude, palette_room, template_room / template_block) plus one surface per room editor fill ground (automatic, 33 with the measured ones); measured by eye: `dirt` (route 424 area g0C, Massan g07p / g07s4), `grass` (route 424 area g0C). Where two materials meet in one block, the stronger one wins per fine pixel; the original's light / dark along the edges (ledge rims) is kept (`shading`).
 **Painted pieces (exact control):** `tools/texmod.py ROM OUT` makes block sheets `<key>.png` from the player's ROM; paint over them (1x / 2x / 4x,
 transparent = original) and put them into a folder of your own under `textures/pieces/` (only there; later cut as the room editor's pieces). Figures will get their own folder.
 They win over materials. Advanced per-folder `material.json` (own lists / colours) still works.
