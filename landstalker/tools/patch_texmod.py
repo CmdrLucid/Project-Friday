@@ -17,7 +17,8 @@ Not yet: the HD picture (2x / 4x shown at full detail; HANDOFF -429 way B), scre
 fade factor follows the palette).  Run after patch_gpucomp.py, patch_ownroom.py, patch_lightpre.py.  Idempotent.  usage: patch_texmod.py path/to/genrecomp"""
 import os, sys
 
-VER = "LK_TEXMOD v3"   # v3 (2026-12-13, user: 'die hoehere Aufloesung ... die machen wir zuerst', CRT filters must keep working): the HD picture (2x / 4x replaced blocks at full detail after the light)
+VER = "LK_TEXMOD v4"   # v4 (2026-12-13, material mods): pack v2 = per block flags (ground layer only, tint to the room palette), colour mask, reference palette
+# v3   # v3 (2026-12-13, user: 'die hoehere Aufloesung ... die machen wir zuerst', CRT filters must keep working): the HD picture (2x / 4x replaced blocks at full detail after the light)
 VER2 = "LK_TEXMOD v2"   # v2 (2026-12-13, user: 'den Ein-/Ausschalter machen'): on / off at once from the Mod Workshop (lk_tx_enable), pack flag = start state
 root = sys.argv[1]
 
@@ -51,7 +52,7 @@ s = open(p).read()
 if VER not in s:
     CORE = r'''/* LK_TEXMOD v2 (tools/patch_texmod.py): texture mods, whole blocks replaced at 1x (lk_tx_*) */
 extern int lk_tx_path(char *b, int n);   /* platform_sdl.c: <exe dir>/lang/texmods.dat */
-typedef struct { uint32_t key; int n; const uint8_t *px; } lk_tx_e;   /* key = group << 24 | list << 16 | index (list 0xFF = primary) */
+typedef struct { uint32_t key; int n, fl, cm; uint16_t ref[13]; const uint8_t *px; } lk_tx_e;   /* v4: fl 1 = ground (BG) layer only, 2 = tint to the room's palette; cm = the surface's colours; ref = colours 2..14 it was matched to */   /* key = group << 24 | list << 16 | index (list 0xFF = primary) */
 static lk_tx_e *lk_tx_ent; static int lk_tx_ne, lk_tx_st, lk_tx_off, lk_tx_last = -2;   /* st: 0 = not loaded yet, 1 = loaded, -1 = no pack; off: switched off (Mod Workshop, pack flag); last: the room of the atlas */
 int lk_tx_rn;   /* replaced blocks of the current room (0 = every texmod path is skipped) */
 long lk_tx_ver;   /* +1 every time lk_tx_atl changes (the GPU uploads it then) */
@@ -66,31 +67,38 @@ static void lk_tx_load(void) {
   f = fopen(path, "rb"); if (!f) return;
   fseek(f, 0, SEEK_END); sz = ftell(f); fseek(f, 0, SEEK_SET);
   if (sz < 12 || sz > (1L << 30) || !(d = (uint8_t *)malloc((size_t)sz))) { fclose(f); return; }
-  if (fread(d, 1, (size_t)sz, f) != (size_t)sz || memcmp(d, "LKTX", 4) || d[4] != 1) { fclose(f); free(d); printf("texmod: %s unreadable\n", path); return; }
+  if (fread(d, 1, (size_t)sz, f) != (size_t)sz || memcmp(d, "LKTX", 4) || (d[4] != 1 && d[4] != 2)) { fclose(f); free(d); printf("texmod: %s unreadable\n", path); return; }
   fclose(f); n = d[8] | d[9] << 8 | d[10] << 16 | d[11] << 24;
   if (n <= 0 || n > 200000 || !(lk_tx_ent = (lk_tx_e *)calloc((size_t)n, sizeof *lk_tx_ent))) { free(d); return; }
-  { long pos = 12; for (i = 0; i < n; i++) { int N; if (pos + 8 > sz) { ok = 0; break; } N = d[pos + 4]; if (N != 1 && N != 2 && N != 4) { ok = 0; break; }
-      lk_tx_ent[i].key = (uint32_t)d[pos] << 24 | (uint32_t)d[pos + 1] << 16 | (uint32_t)(d[pos + 2] | d[pos + 3] << 8); lk_tx_ent[i].n = N; lk_tx_ent[i].px = d + pos + 8;
-      pos += 8 + 256L * N * N * 4; if (pos > sz) { ok = 0; break; } } }
+  { long pos = 12, hs = d[4] >= 2 ? 36 : 8; for (i = 0; i < n; i++) { int N, q; if (pos + hs > sz) { ok = 0; break; } N = d[pos + 4]; if (N != 1 && N != 2 && N != 4) { ok = 0; break; }
+      if (hs == 36) { lk_tx_ent[i].fl = d[pos + 5]; lk_tx_ent[i].cm = d[pos + 6] | d[pos + 7] << 8; for (q = 0; q < 13; q++) lk_tx_ent[i].ref[q] = (uint16_t)(d[pos + 8 + 2 * q] | d[pos + 9 + 2 * q] << 8); }
+      lk_tx_ent[i].key = (uint32_t)d[pos] << 24 | (uint32_t)d[pos + 1] << 16 | (uint32_t)(d[pos + 2] | d[pos + 3] << 8); lk_tx_ent[i].n = N; lk_tx_ent[i].px = d + pos + hs;
+      pos += hs + 256L * N * N * 4; if (pos > sz) { ok = 0; break; } } }
   if (!ok) { printf("texmod: %s is damaged (entry %d)\n", path, i); free(lk_tx_ent); lk_tx_ent = 0; free(d); return; }
   lk_tx_ne = n; lk_tx_st = 1; lk_tx_off = d[5] & 1; printf("texmod: %d replaced blocks from %s%s\n", n, path, lk_tx_off ? " (switched off)" : ""); }
 static const lk_tx_e *lk_tx_find(uint32_t key) { int lo = 0, hi = lk_tx_ne - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (lk_tx_ent[m].key == key) return &lk_tx_ent[m]; if (lk_tx_ent[m].key < key) lo = m + 1; else hi = m - 1; } return 0; }
 int lk_tx_hn = 1; uint8_t *lk_tx_atlh;   /* LK_TEXMOD v3: the room's HD scale (largest painted scale of its blocks, 1 / 2 / 4) and its HD atlas (1024 N x 256 N RGBA) */
 uint8_t lk_tx_idb[224 * 448 * 4]; long lk_tx_idfr[224];   /* the CPU lines' replaced pixels: atlas position (x | (x >> 8) + 8 | y) per screen pixel, frame stamp per line */
+static uint8_t lk_tx_gonly[1024]; static int lk_tx_tint[1024][3];   /* v4: per block of the room: ground layer only; tint x256 per channel */
+static void lk_tx_tintof(const lk_tx_e *t, const int *cur, int *f) {   /* the room's colours / the reference colours of the surface's palette entries, x256 (64..1024) */
+  int c, i, sc[3] = { 0, 0, 0 }, sr[3] = { 0, 0, 0 }; f[0] = f[1] = f[2] = 256; if (!(t->fl & 2) || !t->cm) return;
+  for (i = 0; i < 13; i++) if (t->cm >> (i + 2) & 1) { int w = t->ref[i]; uint32_t vr = (uint32_t)pixel_lut[1][((w >> 9) & 7) << 6 | ((w >> 5) & 7) << 3 | ((w >> 1) & 7)], vc = (uint32_t)pixel_lut[1][((cur[i] >> 9) & 7) << 6 | ((cur[i] >> 5) & 7) << 3 | ((cur[i] >> 1) & 7)];
+    for (c = 0; c < 3; c++) { sr[c] += (int)(vr >> (16 - 8 * c) & 255); sc[c] += (int)(vc >> (16 - 8 * c) & 255); } }
+  for (c = 0; c < 3; c++) { int v = sr[c] > 0 ? (int)((long)sc[c] * 256 / sr[c]) : 256; f[c] = v < 64 ? 64 : v > 1024 ? 1024 : v; } }
 static void lk_tx_room(int room) {   /* lk_o_room_load: the room's replacement atlas */
   uint32_t e, bl, lst, prim; int grp, sec, np, b, had = lk_tx_rn > 0;
   if (lk_tx_st == 0) lk_tx_load();
   if (lk_tx_st < 0 || room == lk_tx_last) return;
   if (lk_tx_off) { lk_tx_last = -2; lk_tx_hn = 1; if (had) { lk_tx_rn = 0; lk_tx_ver++; } return; }
-  lk_tx_last = room; lk_tx_rn = 0; memset(lk_tx_atl, 0, sizeof lk_tx_atl);
+  lk_tx_last = room; lk_tx_rn = 0; memset(lk_tx_atl, 0, sizeof lk_tx_atl); memset(lk_tx_gonly, 0, sizeof lk_tx_gonly);
   e = OL(0xA0A00) + 8u * (uint32_t)lk_or_tpl(room); grp = OB(e + 4); sec = OB(e + 7) >> 5;
   bl = OL(0x1AF800); lst = OL(bl + 4u * (uint32_t)grp); prim = OL(lst); np = OW(prim);
   for (b = 0; b < 1024; b++) {
     const lk_tx_e *t = lk_tx_find(b < np ? ((uint32_t)grp << 24 | 0xFFu << 16 | (uint32_t)b) : ((uint32_t)grp << 24 | (uint32_t)sec << 16 | (uint32_t)(b - np))); int x, y, N;
-    if (!t) continue; N = t->n;
+    if (!t) continue; N = t->n; lk_tx_gonly[b] = (uint8_t)(t->fl & 1); { int cur[13], q; uint32_t pb = 0x11C926u + 26u * (uint32_t)OB(e + 5); for (q = 0; q < 13; q++) cur[q] = OW(pb + 2u * (uint32_t)q); lk_tx_tintof(t, cur, lk_tx_tint[b]); }   /* v4 */
     for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) { int sx, sy, r = 0, g = 0, bb = 0, a = 0; uint8_t *o = &lk_tx_atl[(((b >> 6) * 16 + y) * 1024 + (b & 63) * 16 + x) * 4];
       for (sy = 0; sy < N; sy++) for (sx = 0; sx < N; sx++) { const uint8_t *q = t->px + (((size_t)(y * N + sy) * 16 * N) + x * N + sx) * 4; if (q[3]) { r += q[0]; g += q[1]; bb += q[2]; a++; } }
-      if (a * 2 >= N * N && a) { o[0] = (uint8_t)(r / a); o[1] = (uint8_t)(g / a); o[2] = (uint8_t)(bb / a); o[3] = 255; } }
+      if (a * 2 >= N * N && a) { int v0 = r / a * lk_tx_tint[b][0] >> 8, v1 = g / a * lk_tx_tint[b][1] >> 8, v2 = bb / a * lk_tx_tint[b][2] >> 8; o[0] = (uint8_t)(v0 > 255 ? 255 : v0); o[1] = (uint8_t)(v1 > 255 ? 255 : v1); o[2] = (uint8_t)(v2 > 255 ? 255 : v2); o[3] = 255; } }
     lk_tx_rn++; }
   { int N = 1, b2; for (b2 = 0; b2 < 1024; b2++) { const lk_tx_e *t = lk_tx_find(b2 < np ? ((uint32_t)grp << 24 | 0xFFu << 16 | (uint32_t)b2) : ((uint32_t)grp << 24 | (uint32_t)sec << 16 | (uint32_t)(b2 - np))); if (t && t->n > N) N = t->n; }   /* v3: the HD atlas at the largest painted scale */
     { const char *e = getenv("LANDSTALKER_TEXMOD_HD"); if (e && *e == '0') N = 1; }   /* test aid: =0 = the 1x picture only (HD off) */
@@ -98,7 +106,8 @@ static void lk_tx_room(int room) {   /* lk_o_room_load: the room's replacement a
     if (N > 1 && (lk_tx_atlh = (uint8_t *)calloc((size_t)1024 * N * 256 * N, 4)) != 0)
       for (b2 = 0; b2 < 1024; b2++) { const lk_tx_e *t = lk_tx_find(b2 < np ? ((uint32_t)grp << 24 | 0xFFu << 16 | (uint32_t)b2) : ((uint32_t)grp << 24 | (uint32_t)sec << 16 | (uint32_t)(b2 - np))); int x, y, n;
         if (!t) continue; n = t->n;
-        for (y = 0; y < 16 * N; y++) for (x = 0; x < 16 * N; x++) memcpy(&lk_tx_atlh[(((size_t)(b2 >> 6) * 16 * N + y) * 1024 * N + (size_t)(b2 & 63) * 16 * N + x) * 4], t->px + (((size_t)(y * n / N) * 16 * n) + x * n / N) * 4, 4); }
+        for (y = 0; y < 16 * N; y++) for (x = 0; x < 16 * N; x++) { uint8_t *o = &lk_tx_atlh[(((size_t)(b2 >> 6) * 16 * N + y) * 1024 * N + (size_t)(b2 & 63) * 16 * N + x) * 4]; const uint8_t *q = t->px + (((size_t)(y * n / N) * 16 * n) + x * n / N) * 4; int c;
+          for (c = 0; c < 3; c++) { int v = q[c] * lk_tx_tint[b2][c] >> 8; o[c] = (uint8_t)(v > 255 ? 255 : v); } o[3] = q[3]; } }   /* v4: tinted to the room's palette */
     else lk_tx_hn = 1; }
   if (lk_tx_rn || had) lk_tx_ver++;
   if (getenv("LANDSTALKER_TEXMOD_LOG")) printf("texmod: room %d (group %02X, secondary %d, %d primary blocks): %d blocks replaced\n", room, grp, sec, np, lk_tx_rn); }   /* test aid: one line per room load */
@@ -115,7 +124,7 @@ static void lk_tx_setbase(const int *pal) { int i; for (i = 0; i < 13; i++) { in
     s = rep(s, "memset(lk_o_pa, 0, sizeof lk_o_pa); memset(lk_o_pb, 0, sizeof lk_o_pb);",
             "memset(lk_o_pa, 0, sizeof lk_o_pa); memset(lk_o_pb, 0, sizeof lk_o_pb); if (lk_tx_rn) memset(lk_tx_cell, 0, sizeof lk_tx_cell);   /* " + VER + " */", "build clear")
     s = rep(s, "(lay ? lk_o_pa : lk_o_pb)[rr][cc] = 0x10000u | (uint32_t)w;",
-            "{ (lay ? lk_o_pa : lk_o_pb)[rr][cc] = 0x10000u | (uint32_t)w; if (lk_tx_rn) lk_tx_cell[lay ? 0 : 1][rr][cc] = (uint16_t)(id * 4 + k + 1); }   /* " + VER + " */", "build cell")
+            "{ (lay ? lk_o_pa : lk_o_pb)[rr][cc] = 0x10000u | (uint32_t)w; if (lk_tx_rn && !(lay && lk_tx_gonly[id])) lk_tx_cell[lay ? 0 : 1][rr][cc] = (uint16_t)(id * 4 + k + 1); }   /* v4: material blocks only on the ground (BG) layer */   /* " + VER + " */", "build cell")
     s = rep(s, "  for (i = 0; i < 13; i++) pal[2 + i] = OW(pbase + 2u * (uint32_t)i);",
             "  for (i = 0; i < 13; i++) pal[2 + i] = OW(pbase + 2u * (uint32_t)i);\n  if (lk_tx_rn) lk_tx_setbase(pal);   /* " + VER + ": the room's base colours (fade factor of replaced pixels) */", "palette base")
     PX = r'''static PIXEL_OUT_T lk_o_pix[64];

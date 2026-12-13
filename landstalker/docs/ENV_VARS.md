@@ -195,7 +195,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LAGSTAT` (tools/patch_lagstat.py) - LANDSTALKER_LAGSTAT=path: at every VBlank line bus_advance_inner reads that bit; at exit one line per room is appended to the file: [docs: DEBUGGING, HANDOFF, INDEX, TIMING_PLAN]
 - `LANDSTALKER_LAGSTAT_TRACE` (tools/patch_lagstat.py) - (no comment at the read) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LANDSND` (tools/patch_jumpsnd.py) - env LANDSTALKER_JUMPSND=0|1 / LANDSTALKER_LANDSND=0|1 win.
-- `LANDSTALKER_LANG` (tools/patch_lang.py) - firstrun.py); the setting is ~/.landstalker_lang (LANDSTALKER_LANG=<code> overrides), the Options row (Options > Language) calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are tes [docs: DEBUGGING, HANDOFF, INDEX, TEXT_LAYER]
+- `LANDSTALKER_LANG` (tools/patch_lang.py, tools/texmatfolder.py) - firstrun.py); the setting is ~/.landstalker_lang (LANDSTALKER_LANG=<code> overrides), the Options row (Options > Language) calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are tes [docs: DEBUGGING, HANDOFF, INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGBIN` **(test aid)** (tools/patch_lang.py) - test aid: an explicit file becomes an extra language called 'Test [docs: DEBUGGING, HANDOFF, INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGDIR` **(test aid)** (tools/patch_lang.py) - calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are test aids. English = every hook is a plain pass through. [docs: DEBUGGING, HANDOFF, LESSONS, MODDING, MOD_WORKSHOP_PLAN, TEXT_LAYER]
 - `LANDSTALKER_LANGLOG` **(test aid)** (tools/patch_lang.py) - test aid [docs: INDEX, TEXT_LAYER]
@@ -647,7 +647,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_items` (tools/patch_lang.py) - -
 - `~/.landstalker_jumpsnd` (tools/patch_jumpsnd.py) - ~/.landstalker_jumpsnd "jump landing"; env LANDSTALKER_JUMPSND / LANDSTALKER_LANDSND win; default 1 1 = original
 - `~/.landstalker_keys` (tools/patch_kbdir.py, tools/patch_keys.py) - -
-- `~/.landstalker_lang` (tools/patch_lang.py, tools/patch_options.py, tools/trailer/editor_showcase/gshot.sh) - Options > Language (root row above Quit Game): next language, applied at once and saved in ~/.landstalker_lang
+- `~/.landstalker_lang` (tools/patch_lang.py, tools/patch_options.py, tools/texmatfolder.py) - Options > Language (root row above Quit Game): next language, applied at once and saved in ~/.landstalker_lang
 - `~/.landstalker_lightengine` (tools/patch_gpulight.py) - v5: Options > Display > Light Engine (id 56, ~/.landstalker_lightengine, env LANDSTALKER_LIGHTENGINE=0|1 wins): 1 GPU (default; the GPU also computes the light blocks, GL5c, user 2026-11-06 'GPU+ kann einfach Standard werden'; old value 2 = GPU), 0 CPU
 - `~/.landstalker_lighting` (tools/gpucmp.sh, tools/lightedges.py, tools/lightshots.sh) - 2026-11-15: CRT filter 0 (the CRT Pro scanlines turned soft light gradients into rows of false edges)
 - `~/.landstalker_names` (tools/patch_lang.py) - -

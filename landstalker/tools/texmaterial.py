@@ -63,13 +63,45 @@ def noise(P, seed=7):
     return out
 
 
-def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=print):
-    """picture = (w, h, RGBA bytes); keys = block list keys -> {key: {block index: (N, 16N x 16N RGBA bytes)}}"""
+def surface_mask(idx, l0, core_c, speck_c, max_group=12, big_ratio=4.0):   # 1.0 = a pixel of the surface: its colours, plus every group of grain colours not lying mostly among other colours
+    def core(x, y): return l0[y][x] and idx[y][x] in core_c
+    m = [[1.0 if core(x, y) else 0.0 for x in range(16)] for y in range(16)]; seen = set()
+    for y in range(16):
+        for x in range(16):
+            if (x, y) in seen or not (l0[y][x] and idx[y][x] in speck_c): continue
+            grp, st_ = [], [(x, y)]; seen.add((x, y))
+            while st_:
+                a, c = st_.pop(); grp.append((a, c))
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        q = (a + dx, c + dy)
+                        if (dx or dy) and 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in seen and l0[q[1]][q[0]] and idx[q[1]][q[0]] in speck_c: seen.add(q); st_.append(q)
+            rim = set((a + dx, c + dy) for a, c in grp for dx in (-1, 0, 1) for dy in (-1, 0, 1)) - set(grp); oc = oo = 0
+            for q in rim:
+                if 0 <= q[0] < 16 and 0 <= q[1] < 16:
+                    if core(*q): oc += 1
+                    else: oo += 1
+            if oc and ((2 * oc >= oo and len(grp) <= max_group) or oc >= big_ratio * oo):   # small grain groups: mostly beside the surface; big dark areas (worn patches): almost only beside it
+                for a, c in grp: m[c][a] = 1.0
+    return m
+
+
+def is_surface(idx, m, min_share=0.0):
+    """a block counts as the surface: >= 24 surface pixels (a few are bark or a flower) and at least min_share of its drawn pixels
+    (tools/texsurfaces.json 'min_share': where the same colours also shade cliffs, stairs or beams, e.g. Massan's g07 lists)"""
+    area = sum(map(sum, m)); drawn = sum(1 for row in idx for c in row if c)
+    return area >= 24 and drawn > 0 and area >= min_share * drawn
+
+
+def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=print, min_share=0.0, palette_room=None):
+    """picture = (w, h, RGBA bytes); keys = block list keys -> {key: {block index: (N, 16N x 16N RGBA bytes, colour mask, reference palette)}}:
+    colour mask = bit i set for the palette colours the block's surface is drawn with, reference palette = the 13 room colours 2..14 (Mega Drive words)
+    the material was matched to (palette_room, else the list's first room); the game tints each block to the palette of the room it shows (LK_TEXMOD v4)"""
     L = L or texmod.lists(rom); cell = 16 * N; mat0 = material_cell(picture[0], picture[1], picture[2], cell); nz = noise(cell); res = {}
     core_c = set(core_c); speck_c = set(speck_c)
     for key in keys:
         if key not in L: log('texmaterial: block list %s is not used by any room (skipped)' % key); continue
-        g = romgfx.room_gfx(rom, L[key]['rooms'][0]); tc = romrender.tile_cache(g['tiles'])
+        g = romgfx.room_gfx(rom, palette_room if palette_room in L[key]['rooms'] else L[key]['rooms'][0]); tc = romrender.tile_cache(g['tiles'])
         blocks = g['blocks'][:g['primary']] if key.endswith('p') else g['blocks'][g['primary']:]
         prgb = [romrender.md_to_rgb(c) for c in [0, 0x0CCC] + g['pal0'] + [0]]
         pics = []
@@ -81,29 +113,8 @@ def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=pr
                     for xx in range(8): idx[8 * (k >> 1) + yy][8 * (k & 1) + xx] = pix[yy][xx]; l0[8 * (k >> 1) + yy][8 * (k & 1) + xx] = ((w >> 13) & 3) == 0
             pics.append((idx, l0))
 
-        def mask(idx, l0):   # 1.0 = a pixel of the surface: its colours, plus every group of grain colours not lying mostly among other colours
-            def core(x, y): return l0[y][x] and idx[y][x] in core_c
-            m = [[1.0 if core(x, y) else 0.0 for x in range(16)] for y in range(16)]; seen = set()
-            for y in range(16):
-                for x in range(16):
-                    if (x, y) in seen or not (l0[y][x] and idx[y][x] in speck_c): continue
-                    grp, st_ = [], [(x, y)]; seen.add((x, y))
-                    while st_:
-                        a, c = st_.pop(); grp.append((a, c))
-                        for dx in (-1, 0, 1):
-                            for dy in (-1, 0, 1):
-                                q = (a + dx, c + dy)
-                                if (dx or dy) and 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in seen and l0[q[1]][q[0]] and idx[q[1]][q[0]] in speck_c: seen.add(q); st_.append(q)
-                    rim = set((a + dx, c + dy) for a, c in grp for dx in (-1, 0, 1) for dy in (-1, 0, 1)) - set(grp); oc = oo = 0
-                    for q in rim:
-                        if 0 <= q[0] < 16 and 0 <= q[1] < 16:
-                            if core(*q): oc += 1
-                            else: oo += 1
-                    if oc and 2 * oc >= oo and len(grp) <= 12:
-                        for a, c in grp: m[c][a] = 1.0
-            return m
-        masks = [mask(idx, l0) for idx, l0 in pics]
-        orig = [prgb[idx[y][x]] for (idx, l0), m in zip(pics, masks) if sum(map(sum, m)) >= 24 for y in range(16) for x in range(16) if m[y][x]]
+        masks = [surface_mask(idx, l0, core_c, speck_c) for idx, l0 in pics]
+        orig = [prgb[idx[y][x]] for (idx, l0), m in zip(pics, masks) if is_surface(idx, m, min_share) for y in range(16) for x in range(16) if m[y][x]]
         if not orig: log('texmaterial: %s has no pixels of colours %s' % (key, sorted(core_c))); continue
         def st(px):
             n = len(px); mm = [sum(p[k] for p in px) / n for k in range(3)]; return mm, [max(1e-3, (sum((p[k] - mm[k]) ** 2 for p in px) / n) ** 0.5) for k in range(3)]
@@ -112,7 +123,7 @@ def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=pr
         out = res.setdefault(key, {})
         for i, (idx, l0) in enumerate(pics):
             m = masks[i]; area = sum(map(sum, m))
-            if area < 24: continue   # a few such pixels (bark, a flower) are no surface
+            if not is_surface(idx, m, min_share): continue
             full = area >= 250; buf = bytearray(16 * N * 16 * N * 4)
             def other_near(x, y):   # the nearest original pixel of the OTHER surface
                 for r in (1, 2, 3):
@@ -137,7 +148,11 @@ def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=pr
                     elif m[int(v)][int(u)] == 1.0:
                         c = other_near(int(u), int(v))
                         if c: buf[o:o + 4] = bytes((c[0], c[1], c[2], 255))
-            out[i] = (N, bytes(buf))
+            cm = 0
+            for y in range(16):
+                for x in range(16):
+                    if m[y][x]: cm |= 1 << idx[y][x]
+            out[i] = (N, bytes(buf), cm & 0x7FFC, list(g['pal0'][:13]))
         log('texmaterial: %s: %d blocks painted at %dx (colours %s)' % (key, len(out), N, sorted(core_c)))
     return res
 
@@ -148,18 +163,18 @@ def main():
     rom = open(sys.argv[1], 'rb').read(); outm = sys.argv[2]; N = int(arg('--scale', '4')); name = arg('--name', 'material')
     pic = texmodpack.png_read(arg('--material')); L = texmod.lists(rom); jobs = []
     if '--surface' in sys.argv:
-        for e in surfaces().get(arg('--surface'), []): jobs.append((e['lists'], e['colours'], e.get('specks', [])))
+        for e in surfaces().get(arg('--surface'), []): jobs.append((e['lists'], e['colours'], e.get('specks', []), e.get('min_share', 0.0)))
     else:
         if '--rooms' in sys.argv:
             keys = []
             for r in arg('--rooms').split(','): e = romgfx.room_gfx(rom, int(r))['entry']; keys += ['g%02Xp' % e[4], 'g%02Xs%d' % (e[4], e[7] >> 5)]
         else: keys = arg('--lists').split(',')
-        jobs.append((sorted(set(keys)), [int(v) for v in arg('--colours', '3,4').split(',')], [int(v) for v in arg('--specks', '2,13').split(',') if v]))
+        jobs.append((sorted(set(keys)), [int(v) for v in arg('--colours', '3,4').split(',')], [int(v) for v in arg('--specks', '2,13').split(',') if v], float(arg('--min-share', '0'))))
     dd = os.path.join(outm, 'textures', name); os.makedirs(dd, exist_ok=True); total = 0
-    for keys, cc, sc in jobs:
-        for key, blocks in paint(rom, pic, keys, cc, sc, N, float(arg('--contrast', '0.8')), L).items():
+    for keys, cc, sc, ms in jobs:
+        for key, blocks in paint(rom, pic, keys, cc, sc, N, float(arg('--contrast', '0.8')), L, min_share=ms).items():
             n = max(blocks) + 1; W, H = 256 * N, 16 * N * ((n + 15) // 16); px = bytearray(W * H * 4); B = 16 * N
-            for i, (_, buf) in blocks.items():
+            for i, (_, buf, _cm, _rp) in blocks.items():
                 bx, by = B * (i % 16), B * (i // 16)
                 for y in range(B): px[((by + y) * W + bx) * 4:((by + y) * W + bx + B) * 4] = buf[y * B * 4:(y + 1) * B * 4]
             texmod.png_rgba(os.path.join(dd, key + '.png'), W, H, px); total += len(blocks)
