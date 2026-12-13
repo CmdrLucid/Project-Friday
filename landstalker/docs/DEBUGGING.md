@@ -2647,3 +2647,12 @@ Wall sets per ground (2026-12-12 later, HANDOFF 0a664, LK_OWNROOM v16): the room
 - Own room lad.json (3 ladders) with LANDSTALKER_ORTEST=900:<full path>: GOTO to 20.0A (sub 10) -> no climb; to 20.08 -> climbs NE and walks on the terrace. NW: GOTO to the foot, then pad 0005 (UP+LEFT = -x) from frame 1150 -> climbs and walks on; pad 0004 / 0001 move diagonally (patch_goto.py pad table).
 - Scripted editor run (lktest/objekte/edrun/run.sh): card 'Ladder' in tab Stairs, U x4 + A at cell 10,6 -> saved [10, 6, "NE", "ladder_rock"], drawn. The first run without the P line patch re-saved the user's Mods/rooms/room_1024.json ("ladders": [] removed again).
 - Size: size -A build/landstalker: .rodata 332 MB, .text 4.9 MB, .bss 167 MB (not on disk); nm: lk_lt_mtri* 328.7 MB, lk_lt_mesh 2.5 MB.
+
+## 2026-12-13 evening / night: showcase picture, ladder fixes, wall foot, figure speeds (HANDOFF 0a676 / 0a677)
+- Builds: three ./build.sh runs (zig), exit 0, verify_build 241 ok. Composer rebuilt by hand (gcc -O2 -DLK_COMPOSE_MAIN).
+- Showcase: ~/Project-Friday-Test/lktest/splitscreen/split.py ROM ROOM DIR (numpy rasterizer, U = x - y + 1184, V = (x + y) / 2 - z, height map + light_proxies mesh / water ops + plants.json, sun shadow map). First version ignored 'water' ops -> a block beside the Mercator drawbridge (the moat collision cells 43,17 = 128 / 42,18 = 96 / 42,19 = 64, flattened to 8 for the light).
+- Ladder climb test: copy of room_1024 (step boxes removed), LANDSTALKER_ORTEST=900:t.json, LANDSTALKER_GOTO tiles are DECIMAL ('%d.%x'; the ordbg print is hex), GOTO_MAX 1490, pad 0009 from frame 1500, LANDSTALKER_ORDBG Z: sub 2 / sub E -> centred 08, Z 16 -> 96, walks on the wall top. ROM + srm copied into the scratch folder (the game may write the save).
+- Original 462 climbs because of loc_1B0A's corner slide (the wall behind the ladder is one cell wide); NW ladders check SubX along the climb axis.
+- Editor tap test: 20 clicks over the walls (edrun, room copy 1200, k19 twice re-centres the view on the cursor): feet (10,1) (12,2) (13,2) (14,2) NE, (15,1) (15,0) NW.
+- Wall foot: median gap base line -> lowest rock pixel (red > green + 20): original 726 2.5 px, own walls 2 / 4 units 2.5, 5 units 9 (old) -> 2.5 (new); walls 1..4 byte-identical old vs new composer.
+- Figure speeds: survey of the room sprite table ($01B090 / $01B932, byte 2 & 7 -> SpeedLUT $0195F0); headless test room chicken / man_1 / girl 'walk' with LANDSTALKER_OWNFIG_LOG: shortest step gaps 9 / 17 frames, girl 0 steps.

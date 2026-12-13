@@ -14,6 +14,7 @@ Written at start by firstrun.py from the PLAYER'S ROM into the build folder (ROM
   * WALS: extra wall sets for grounds with their own wall ("wall" in grounds.json): name, step height, the TERR data of that set
   * ELEMENTS: picture at a canonical placement (anchor (0, 0) at height 0), footprint, light (plant models, plant cells, mesh: cells on the
     4 unit grid + triangles exactly as tools/patch_lights.py builds them, at the source position)
+  * FIGP (2026-12-13): u16 n, per figure (FIGS order) u8 walks (0 = roomkit/figures.json 'walks': false or walk frames = standing frame), u8 speed (units per frame, default 1)
   * LADR (roomkit/ladders.json): u8 count, per ladder style name[16], label[32], the mid and the bottom piece (256 u16 each: 9 bit colour, 0xFFFF = see-through)
 Format (little endian): 'LKCAT001', then sections 'TAG ' + u32 byte length + data, 'END ' last.  docs/ROOM_EDITOR_PLAN.md has the field list.
 Checked against tools/ownroom_export.py (the Python composer) by tools/ownroom_compose.c's test mode: pixel for pixel."""
