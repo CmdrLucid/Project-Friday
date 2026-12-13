@@ -112,6 +112,22 @@ static void re_toggle(int k) {   /* open / close folder k */
     if (k < 0 || k >= re_nfold) return; int w = -1; for (int q = 0; q < re_nopened; q++) if (!strcmp(re_opened[q], re_foldn[k])) w = q;
     if (w >= 0) { memmove(re_opened[w], re_opened[w + 1], (size_t)(re_nopened - w - 1) * 48); re_nopened--; if (!strcmp(re_curfold, re_foldn[k])) re_curfold[0] = 0; } else { if (re_nopened < 64) snprintf(re_opened[re_nopened++], 48, "%s", re_foldn[k]); snprintf(re_curfold, sizeof re_curfold, "%s", re_foldn[k]); }
     re_rows(); }
+static char *re_json(const re_model *m, int objects);   /* (below) */
+static int re_renfold = -1;   /* the folder being renamed (typing kind 6) */
+static void re_refolder(const char *from, const char *to) {   /* every room in folder `from` -> `to` ('' = out of any folder; the rooms themselves stay), folders.txt and the open / current names follow */
+    char d[600], pth[900]; re_roomsdir(d, sizeof d);
+    for (int i = 0; i < re_nfiles; i++) { if (strcmp(re_ffold[i], from)) continue; static re_model keep; keep = re_m;
+        if (re_load(re_files[i])) { snprintf(re_m.folder, sizeof re_m.folder, "%s", to); snprintf(pth, sizeof pth, "%s/%s", d, re_files[i]); { char *t = re_json(&re_m, 1); FILE *f = fopen(pth, "wb"); if (f) { fwrite(t, 1, strlen(t), f); fclose(f); } free(t); } }   /* (written to its own file: re_save would name it room_N.json) */
+        re_m = keep; }
+    if (re_have && !strcmp(re_m.folder, from)) snprintf(re_m.folder, sizeof re_m.folder, "%s", to);
+    { char fp[700], ln[64], out[64][48]; int n = 0, have = 0; FILE *f; re_fdir_path(fp, sizeof fp);
+      if ((f = fopen(fp, "r"))) { while (fgets(ln, sizeof ln, f) && n < 64) { size_t L = strlen(ln); while (L && (ln[L - 1] == '\n' || ln[L - 1] == '\r' || ln[L - 1] == ' ')) ln[--L] = 0; if (!ln[0]) continue;
+          if (!strcmp(ln, from)) { if (!to[0]) continue; snprintf(ln, sizeof ln, "%s", to); } if (!strcmp(ln, to)) { if (have) continue; have = 1; } snprintf(out[n++], 48, "%s", ln); } fclose(f); }
+      if (to[0] && !have && n < 64) snprintf(out[n++], 48, "%s", to);   /* (a renamed folder stays even when it is empty) */
+      if ((f = fopen(fp, "w"))) { for (int k = 0; k < n; k++) fprintf(f, "%s\n", out[k]); fclose(f); } }
+    for (int q = 0; q < re_nopened; q++) if (!strcmp(re_opened[q], from)) { if (to[0]) snprintf(re_opened[q], 48, "%s", to); else { memmove(re_opened[q], re_opened[q + 1], (size_t)(re_nopened - q - 1) * 48); re_nopened--; q--; } }
+    if (!strcmp(re_curfold, from)) snprintf(re_curfold, sizeof re_curfold, "%s", to);
+    re_nfiles = -1; }
 static void re_setfolder(const char *f) {   /* the open room into folder f ('' = none): saved at once, the folder opens */
     snprintf(re_m.folder, sizeof re_m.folder, "%s", f); if (f[0] && !re_isopen(f) && re_nopened < 64) snprintf(re_opened[re_nopened++], 48, "%s", f);
     re_snap(); re_nfiles = -1; }
@@ -464,7 +480,7 @@ static void re_follow(int cw, int ch) {   /* keep the cursor cell in view */
     if (px - re_vx < 40 * Z) re_vx = px - 40 * Z; if (px - re_vx > (cw - 40) * Z) re_vx = px - (cw - 40) * Z; if (py - re_vy < 50 * Z) re_vy = py - 50 * Z; if (py - re_vy > (ch - 30) * Z) re_vy = py - (ch - 30) * Z;
 }
 static int re_cx0, re_cy0, re_cx1, re_cy1;   /* the canvas (logical pixels) of the last drawing */
-enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME, REH_END, REH_GRP, REH_REC, REH_VAR, REH_ALL, REH_AREA, REH_ROOMS, REH_TEST, REH_CLOSE, REH_PIN, REH_START, REH_DELX, REH_SIZE, REH_XT, REH_XOK, REH_FNAME, REH_FFACE, REH_FPG, REH_FPDEL, REH_FPADD, REH_FDEL, REH_FOK, REH_FMOVE, REH_FAREA, REH_FOLD, REH_FSET };   /* REH_FOLD * 1000 + k: open / close folder k; REH_FSET: the open room's folder (0 previous, 1 next, 2 type a name) */
+enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME, REH_END, REH_GRP, REH_REC, REH_VAR, REH_ALL, REH_AREA, REH_ROOMS, REH_TEST, REH_CLOSE, REH_PIN, REH_START, REH_DELX, REH_SIZE, REH_XT, REH_XOK, REH_FNAME, REH_FFACE, REH_FPG, REH_FPDEL, REH_FPADD, REH_FDEL, REH_FOK, REH_FMOVE, REH_FAREA, REH_FOLD, REH_FSET, REH_FREN, REH_FDELF };   /* REH_FREN / REH_FDELF * 100 + k: rename / delete folder k (2026-12-13) */   /* REH_FOLD * 1000 + k: open / close folder k; REH_FSET: the open room's folder (0 previous, 1 next, 2 type a name) */
 extern int lk_or_testing(void), lk_or_end_test(void);   /* func_table.c (LK_OWNROOM v14): Nigel is in a test room / back to where the test started */
 #define WSH_RE 60
 static uint32_t re_icon_ink = 0xFF261254u;   /* the icons' outline: dark on the old purple, light on the A2 panels */
@@ -945,7 +961,12 @@ static void lk_re_page(void) {
         for (int r = re_ftop; r < re_nrow && r < re_ftop + rows; r++) { const int k = re_rowk[r];
             if (k < 0) { const int fk = -k - 1; int cnt = 0; for (int q = 0; q < re_nfiles; q++) cnt += !strcmp(re_ffold[q], re_foldn[fk]);   /* a folder row: + closed, - open */
                 snprintf(t, sizeof t, "%s  %s  (%d)", re_fopen[fk] ? "-" : "+", re_foldn[fk], cnt); if (re_focus == 2 && re_lsel == r) re_frame(px + 4, yy - 1, pw - 8, 13, WS_GOLD);
-                ws_text(px + 8, yy, t, WS_GOLD, pw - 16); ws_hit(px + 4, yy - 1, px + pw - 4, yy + 11, WSH_RE, REH_FOLD * 1000 + fk, NULL); yy += 13; continue; }
+                { const char *rn = lk_ws_tr("Rename"); const int xr = px + pw - 26 - ws_tw(rn), ty = re_typing == 6 && re_renfold == fk;   /* rename / delete (2026-12-13) */
+                  if (ty) { re_pill(px + 6, yy - 1, pw - 12, 13, RE_LINE); const int xe = ws_text(px + 10, yy, re_tbuf, WS_GOLD, pw - 20); if ((SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, yy, 1, 11, WS_GOLD); yy += 13; continue; }
+                  ws_text(px + 8, yy, t, WS_GOLD, xr - px - 14); ws_hit(px + 4, yy - 1, xr - 6, yy + 11, WSH_RE, REH_FOLD * 1000 + fk, NULL);
+                  ws_text(xr, yy, rn, RE_DIM, 0); ws_hit(xr - 3, yy - 1, xr + ws_tw(rn) + 3, yy + 11, WSH_RE, REH_FREN * 100 + fk, NULL);
+                  ws_text(px + pw - 16, yy, "x", 0xFFE08080u, 0); ws_hit(px + pw - 20, yy - 1, px + pw - 4, yy + 11, WSH_RE, REH_FDELF * 100 + fk, NULL); }
+                yy += 13; continue; }
             const int i = k, ind = re_ffold[i][0] ? 14 : 0, on = re_have && re_froom[i] == re_m.room; snprintf(t, sizeof t, "%d  %s%s%s", re_froom[i], re_fname[i], re_froom[i] == re_startroom ? "  · " : "", re_froom[i] == re_startroom ? lk_ws_tr("Start") : "");
             if (on) re_pill(px + 4 + ind, yy - 1, pw - 8 - ind, 13, RE_LINE); if (re_focus == 2 && re_lsel == r) re_frame(px + 4 + ind, yy - 1, pw - 8 - ind, 13, WS_GOLD);
             ws_text(px + 8 + ind, yy, t, on ? WS_GOLD : RE_TXT, pw - 16 - ind); ws_hit(px + 4, yy - 1, px + pw - 4, yy + 11, WSH_RE, REH_FILE * 1000 + i, NULL); yy += 13; }
@@ -1013,7 +1034,8 @@ static void lk_re_page(void) {
     { static const char *const keys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "L1/R1", "Height", "L2", "Zoom", "R2", "Area", "SELECT", "Show all", NULL };   /* L1 / R1 = height (2026-12-13) */   /* L2 / R2: 2026-12-10; SELECT = 'Show all' (A2) */
       static const char *const fkeys[] = { "A", "Choose", "R2", "Area", "B", "Back", NULL };
       static const char *const kkeys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "+/-", "Height", "C", "Show all", NULL };
-      const char *const *ks = lk_input_kb() ? kkeys : re_focus ? fkeys : keys; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */
+      static const char *const dkeys[] = { "A", "Open / close", "Y", "Rename", "X", "Delete folder", "B", "Back", NULL };   /* the pad on a folder row (2026-12-13) */
+      const char *const *ks = lk_input_kb() ? kkeys : (re_focus == 2 && re_lsel < re_nrow && re_rowk[re_lsel] < 0) ? dkeys : re_focus ? fkeys : keys; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */
       if (lk_input_kb() && !strncmp(rt, "START", 5)) { snprintf(rk, sizeof rk, "F5%s", rt + 5); rt = rk; }
       lk_ws_footer(ks, rt); }
 }
@@ -1034,6 +1056,8 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     if (code >= REH_FOLD * 1000 && code < REH_FOLD * 1000 + 1000) { re_toggle(code - REH_FOLD * 1000); return 1; }   /* a folder row: open / close */
     const int kind = code / 100, arg = code % 100;
     switch (kind) {
+    case REH_FREN: if (arg < re_nfold) { re_renfold = arg; re_typing = 6; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_foldn[arg]); SDL_StartTextInput(); } return 1;
+    case REH_FDELF: if (arg < re_nfold) { char nm[48]; snprintf(nm, sizeof nm, "%s", re_foldn[arg]); re_refolder(nm, ""); re_say("Folder removed: its rooms are now without a folder.", WS_GOLD); } return 1;
     case REH_FSET: if (!re_have && arg != 3) return 1;
         if (arg == 3) { re_typing = 5; re_tbuf[0] = 0; SDL_StartTextInput(); return 1; }   /* 'New folder ...' */
         if (arg == 2) { re_typing = 4; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.folder); SDL_StartTextInput(); return 1; }
@@ -1156,6 +1180,8 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
             if (ed & U) { if (re_lsel > 0) re_lsel--; } else if (ed & D) { if (re_lsel + 1 < n) re_lsel++; }
             if (ed & (U | D)) { if (re_lsel < re_nrow) { if (re_lsel < re_ftop) re_ftop = re_lsel; if (re_lsel > re_ftop + re_lrows - 1) re_ftop = re_lsel - re_lrows + 1; } return 1; }
             if ((ve & 1u) && re_lsel < re_nrow && re_rowk[re_lsel] < 0) { re_toggle(-re_rowk[re_lsel] - 1); return 1; }   /* A on a folder: open / close (focus stays) */
+            if (re_lsel < re_nrow && re_rowk[re_lsel] < 0 && (ve & 4u)) return re_hit(REH_FDELF * 100 + (-re_rowk[re_lsel] - 1));   /* X on a folder: delete (its rooms stay) */
+            if (re_lsel < re_nrow && re_rowk[re_lsel] < 0 && (ve & 8u)) return re_hit(REH_FREN * 100 + (-re_rowk[re_lsel] - 1));   /* Y on a folder: rename */
             if (ve & 1u) { int r; if (re_lsel < re_nrow) r = re_hit(REH_FILE * 1000 + re_rowk[re_lsel]); else if (re_lsel == re_nrow) r = re_hit(REH_NEW * 100); else if (re_lsel == re_nrow + 1) return re_hit(REH_FSET * 100 + 3); else r = re_hit(REH_END * 100); if (r >= 0) re_focus = 0; return r; }
             return re_poll(); } }
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_START)) || kdown == SDL_SCANCODE_F5) return re_test() ? -1 : 1;
@@ -1248,13 +1274,15 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
 }
 static void lk_re_enter(void) { re_from_room = -1; re_nfiles = -1; }   /* every visit: where Nigel stands now (the exits' target), the room list again */
 static int lk_re_typing(void) { return lk_ws_tab == 5 && re_typing; }
-static void lk_re_typedone(int keep) {   /* typing finished: Enter / confirm keeps, Esc / back cancels (1 room name, 2 figure name, 3 figure page, 4 the room's folder, 5 a new folder) */
+static void lk_re_typedone(int keep) {   /* typing finished: Enter / confirm keeps, Esc / back cancels (1 room name, 2 figure name, 3 figure page, 4 the room's folder, 5 a new folder, 6 rename a folder) */
     const int kind = re_typing; re_typing = 0; SDL_StopTextInput();
     if (kind == 2 && keep && re_fpi >= 0 && re_fpi < re_m.nf) { snprintf(re_m.f[re_fpi].name, sizeof re_m.f[0].name, "%s", re_tbuf); re_snap(); return; }
     if (kind == 3 && keep && re_fpi >= 0 && re_fpi < re_m.nf) { re_fig *F = &re_m.f[re_fpi];
         if (re_tpage < F->npage) { if (re_tbuf[0]) snprintf(F->page[re_tpage], sizeof F->page[0], "%s", re_tbuf); else { for (int k = re_tpage; k + 1 < F->npage; k++) memcpy(F->page[k], F->page[k + 1], sizeof F->page[0]); F->npage--; } re_snap(); }   /* an emptied page goes */
         else if (re_tbuf[0] && F->npage < RE_FPG) { snprintf(F->page[F->npage++], sizeof F->page[0], "%s", re_tbuf); re_snap(); }
         return; }
+    if (kind == 6) { if (keep && re_renfold >= 0 && re_renfold < re_nfold) { char *q = re_tbuf; while (*q == ' ') q++; size_t L = strlen(q); while (L && q[L - 1] == ' ') q[--L] = 0; char old[48]; snprintf(old, sizeof old, "%s", re_foldn[re_renfold]);
+        if (*q && strcmp(q, old)) { re_refolder(old, q); re_say("Folder renamed.", WS_GREEN); } } re_renfold = -1; return; }   /* rename a folder */
     if (kind == 5) { if (keep) { char *q = re_tbuf; while (*q == ' ') q++; size_t L = strlen(q); while (L && q[L - 1] == ' ') q[--L] = 0; if (*q) { re_newfolder(q); re_say("Folder made: new rooms go into it.", WS_GREEN); } } return; }   /* 'New folder' */
     if (kind == 4) { if (keep) { char *q = re_tbuf; while (*q == ' ') q++; size_t L = strlen(q); while (L && q[L - 1] == ' ') q[--L] = 0; re_setfolder(q); re_say(*q ? "Moved into the folder." : "Out of the folder.", WS_GREEN); } return; }   /* the room's folder (typed) */
     if (kind != 1) return;

@@ -5594,5 +5594,55 @@
   "uk": "Теку створено: нові кімнати потраплять до неї.",
   "ko": "폴더를 만들었습니다: 새 방이 여기로 들어갑니다.",
   "ja": "フォルダを つくりました: あたらしい へやは ここに はいります。"
+ },
+ "Rename": {
+  "de": "Umbenennen",
+  "fr": "Renommer",
+  "es": "Renombrar",
+  "it": "Rinomina",
+  "ru": "Переименовать",
+  "uk": "Перейменувати",
+  "ko": "이름 바꾸기",
+  "ja": "なまえを かえる"
+ },
+ "Folder renamed.": {
+  "de": "Ordner umbenannt.",
+  "fr": "Dossier renomme.",
+  "es": "Carpeta renombrada.",
+  "it": "Cartella rinominata.",
+  "ru": "Папка переименована.",
+  "uk": "Теку перейменовано.",
+  "ko": "폴더 이름을 바꿨습니다.",
+  "ja": "フォルダの なまえを かえました。"
+ },
+ "Folder removed: its rooms are now without a folder.": {
+  "de": "Ordner entfernt: seine Räume sind jetzt ohne Ordner.",
+  "fr": "Dossier supprime : ses salles sont maintenant sans dossier.",
+  "es": "Carpeta quitada: sus salas quedan sin carpeta.",
+  "it": "Cartella tolta: le sue stanze ora sono senza cartella.",
+  "ru": "Папка удалена: её комнаты теперь без папки.",
+  "uk": "Теку видалено: її кімнати тепер без теки.",
+  "ko": "폴더를 지웠습니다: 그 방들은 이제 폴더 밖에 있습니다.",
+  "ja": "フォルダを けしました: へやは フォルダの そとに でました。"
+ },
+ "Open / close": {
+  "de": "Auf / zu",
+  "fr": "Ouvrir / fermer",
+  "es": "Abrir / cerrar",
+  "it": "Apri / chiudi",
+  "ru": "Открыть / закрыть",
+  "uk": "Відкрити / закрити",
+  "ko": "열기 / 닫기",
+  "ja": "ひらく / とじる"
+ },
+ "Delete folder": {
+  "de": "Ordner löschen",
+  "fr": "Supprimer le dossier",
+  "es": "Borrar carpeta",
+  "it": "Elimina cartella",
+  "ru": "Удалить папку",
+  "uk": "Видалити теку",
+  "ko": "폴더 지우기",
+  "ja": "フォルダを けす"
  }
 }
