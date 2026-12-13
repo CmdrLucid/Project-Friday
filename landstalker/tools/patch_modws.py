@@ -215,7 +215,7 @@ else:
     a = "static void lk_map_draw(int ow, int oh);   /* LK_ROOMMAP v13 */\n"
     s = rep(s, a, a + "static void lk_ws_draw(int ow, int oh); static void lk_ws_shot(long frame);   /* " + VER + " */\n", "map draw decl")
     a = "    if (lk_rm_req) { lk_rm_req = 0; if (!lk_map_modal()) return false; }   /* LK_ROOMMAP v13: the map button was pressed */\n"
-    s = rep(s, a, a + "    { static long wo = -2; if (wo == -2) { const char *e = getenv(\"LANDSTALKER_WSOPEN\"); wo = e && *e ? atol(e) : -1; } if (wo >= 0 && s_frame_no >= wo) { wo = -1; lk_ws_req = 1; } }   /* test aid: opens the Mod Workshop at frame N (Windows / Wine job tests) */\n"
+    s = rep(s, a, a + "    { static long wo = -2; static int wed; if (wo == -2) { const char *e = getenv(\"LANDSTALKER_WSOPEN\"); wo = e && *e ? atol(e) : -1; wed = e && strchr(e, 'e'); } if (wo >= 0 && s_frame_no >= wo) { wo = -1; lk_ws_req = 1; if (wed) lk_ws_want_rooms = 1; } }   /* test aid: opens the Mod Workshop at frame N (Windows / Wine job tests) */\n"
                        "    { static long eo = -2; if (eo == -2) { const char *e = getenv(\"LANDSTALKER_EDOPEN\"); eo = e && *e ? atol(e) : -1; } if (eo >= 0 && s_frame_no >= eo) { eo = -1; platform_request_editor(); } }   /* test aid: opens the room editor page at frame N */\n"
                        "    if (lk_ws_req) { lk_ws_req = 0; if (!lk_ws_modal()) return false; }   /* " + VER + ": F8 with LANDSTALKER_WSTEST=1 */\n", "map req")
     a = "        if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F6) platform_display_cycle_dither();\n"

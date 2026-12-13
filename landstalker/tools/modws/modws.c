@@ -1254,7 +1254,9 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     if (lk_ws_apply_poll()) rd = 1;   /* a background job (Apply / Export) finished */
     if (lk_ws_searching) { if (WSB(B)) { lk_ws_search[0] = 0; lk_ws_search_on(0); return 1; } if (WSB(A)) { lk_ws_search_on(0); return 1; } return 0; }   /* searching: A = done, B = search off */
     if (lk_ws_editing) { if (WSB(B)) { lk_ws_edit_end(0); return 1; } if (WSB(A)) { lk_ws_edit_end(1); return 1; } return 0; }
-    if (lk_re_typing()) { if (WSB(B)) { lk_re_typedone(0); return 1; } if (WSB(A)) { lk_re_typedone(1); return 1; } return 0; }   /* renaming a room: A = done, B = cancel */   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
+    if (lk_re_typing()) { if (WSB(B)) { lk_re_typedone(0); return 1; } if (WSB(A)) { lk_re_typedone(1); return 1; }
+        if (!(ed & ((1u << SDL_CONTROLLER_BUTTON_START) | (1u << SDL_CONTROLLER_BUTTON_BACK) | (1u << 30))) && !(ve & (4u | 8u))) return 0;
+        lk_re_typedone(1); }   /* 2026-12-13 (user: START / SELECT / the tool wheel did nothing): another button ends the typing (kept) and then works as usual */   /* renaming a room: A = done, B = cancel */   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
     if ((lk_ws_tab == 0 || lk_ws_tab == 4) && lk_ws_dd) {   /* the song / sound drop-down: confirm takes, B closes, R2 listens (user 2026-12-10; keyboard Enter / Space as before), up / down (held: repeats) */
         if (WSB(A) || kdown == SDL_SCANCODE_RETURN) { if (lk_ws_tab == 4) lk_ws_sfx_dd_take(); else lk_ws_dd_take(); return 1; }   /* (user 2026-12-10: confirm takes, the second action listens) */
         if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE) { lk_ws_dd = 0; return 1; }
