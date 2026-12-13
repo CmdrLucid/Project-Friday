@@ -337,3 +337,4 @@
 - L2636: Own figures v4..v6 + editor showcase (2026-12-12 afternoon / evening, HANDOFF 0a670..0a673)
 - L2643: 2026-12-13 later: room editor well / stone block, ladders in own rooms (HANDOFF 0a675)
 - L2651: 2026-12-13 evening / night: showcase picture, ladder fixes, wall foot, figure speeds (HANDOFF 0a676 / 0a677)
+- L2660: 2026-12-13 day: castle towers 632, magma front row, room eraser / growing room, START hold, texture mods stage 1 (HANDOFF 0a678..0a681)

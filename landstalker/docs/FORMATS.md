@@ -449,3 +449,8 @@ One line per checkpoint (every 120 frames in user recordings, GENRECOMP_CHECKEVE
 - V `~/.landstalker_achievements`: `# comment`, `U key unixtime` (unlocked), `P key` (message not shown yet), `G RUNID` (8 hex digits: a game over happened in that run). Keys: bridge banquet escape knight jewel lake marley ending life chests gold gear hearts speed noload nodeath.
 - V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from a New Game / $5A older save; `$FF10A1` bit 0 easier difficulty used, bit 1 Quick Load used, bit 2 game over; `$FF10A2..A5` run id (big-endian). Chest code uses only bytes $FF1080..$FF109B.
 
+## Texture mod templates (tools/texmod.py, 2026-12-13; our own format)
+- I (2026-12-13): a room's blocks = PRIMARY list of its block group (room table entry byte 4 -> BlocksetsGroupsTablePointer $1AF800) + one SECONDARY list (byte 7 >> 5); the group byte also picks the tileset (byte 4 & $1F), so a list's pictures are fixed: template key `g<byte 4 hex>p` / `g<byte 4 hex>s<n>`, 105 lists in the US ROM.
+- V (2026-12-13, picture check): on ONE layer the 16 x 16 blocks never overlap (block (x, y): BG tile column 2 (x - y) + 148, FG + 146, row x + y = a brick pattern); room blocks use palette line 0 only.
+- List sheet `<key>.png`: 16 blocks per row, 16 x 16 each (1x; 2x / 4x painted = HD), index = row * 16 + column, alpha 0 = keep the original; `<key>_grid.png` helper; `info.txt`. Room sheet (developer aid): `bg.png` / `fg.png` / `view.png` + `blocks.map` lines 'layer px py key index'. User decision: player templates will be the room editor's pieces (HANDOFF NEXT -429).
+
