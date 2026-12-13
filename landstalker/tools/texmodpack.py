@@ -189,7 +189,7 @@ def main():
         for dp, dn, fn in os.walk(root):
             dn.sort()
             for f in sorted(fn):
-                if (f.lower().endswith('.png') and '_preview' not in dp) or f.lower() in ('material.json', 'materials.json'):
+                if (f.lower().endswith('.png') and '_templates' not in dp) or f.lower() in ('material.json', 'materials.json'):   # (the templates the game writes itself are no input)
                     st = os.stat(os.path.join(dp, f)); sig.append('%s %d %d' % (os.path.join(dp, f), st.st_size, int(st.st_mtime)))
     if rom is not None: sig.append('rom %d' % len(rom))
     for t in ('texmaterial.py', 'texsurfaces.json', 'texmodpack.py', 'texmatfolder.py'):   # a new tool / surface table paints again
