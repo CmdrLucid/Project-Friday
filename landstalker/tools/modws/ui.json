@@ -5514,5 +5514,65 @@
   "uk": "Власні текстури вимкнено: показано оригінальні зображення.",
   "ko": "내 텍스처 꺼짐: 원래 그림이 보입니다.",
   "ja": "じぶんの テクスチャ オフ: もとの え を ひょうじ します。"
+ },
+ "(no folder)": {
+  "de": "(kein Ordner)",
+  "fr": "(aucun dossier)",
+  "es": "(sin carpeta)",
+  "it": "(nessuna cartella)",
+  "ru": "(без папки)",
+  "uk": "(без теки)",
+  "ko": "(폴더 없음)",
+  "ja": "(フォルダ なし)"
+ },
+ "Moved into the folder.": {
+  "de": "In den Ordner verschoben.",
+  "fr": "Deplace dans le dossier.",
+  "es": "Movido a la carpeta.",
+  "it": "Spostato nella cartella.",
+  "ru": "Перемещено в папку.",
+  "uk": "Переміщено в теку.",
+  "ko": "폴더로 옮겼습니다.",
+  "ja": "フォルダに いれました。"
+ },
+ "Out of the folder.": {
+  "de": "Aus dem Ordner genommen.",
+  "fr": "Sorti du dossier.",
+  "es": "Fuera de la carpeta.",
+  "it": "Fuori dalla cartella.",
+  "ru": "Убрано из папки.",
+  "uk": "Прибрано з теки.",
+  "ko": "폴더에서 뺐습니다.",
+  "ja": "フォルダから だしました。"
+ },
+ "Height chosen: A sets it.": {
+  "de": "Höhe gewählt: A setzt sie.",
+  "fr": "Hauteur choisie : A la pose.",
+  "es": "Altura elegida: A la pone.",
+  "it": "Altezza scelta: A la imposta.",
+  "ru": "Высота выбрана: A ставит её.",
+  "uk": "Висоту вибрано: A ставить її.",
+  "ko": "높이 선택: A 로 설정.",
+  "ja": "たかさを えらびました: A で おきます。"
+ },
+ "Zoom": {
+  "de": "Zoom",
+  "fr": "Zoom",
+  "es": "Zoom",
+  "it": "Zoom",
+  "ru": "Масштаб",
+  "uk": "Масштаб",
+  "ko": "확대",
+  "ja": "ズーム"
+ },
+ "Wheel / L1 / R1: floor height": {
+  "de": "Mausrad / L1 / R1: Bodenhöhe",
+  "fr": "Molette / L1 / R1 : hauteur du sol",
+  "es": "Rueda / L1 / R1: altura del suelo",
+  "it": "Rotella / L1 / R1: altezza del pavimento",
+  "ru": "Колесо / L1 / R1: высота пола",
+  "uk": "Коліщатко / L1 / R1: висота підлоги",
+  "ko": "휠 / L1 / R1: 바닥 높이",
+  "ja": "ホイール / L1 / R1: ゆかの たかさ"
  }
 }
