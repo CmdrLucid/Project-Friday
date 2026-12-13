@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 62-67
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1235-1246
-- 1. Where we are: lines 1247-1461
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1462-1933
-- 3. How the user works (important): lines 1934-1949
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1950-1974
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1975-1983
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1984-1989
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1990-2038
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2039-2048
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2049-2050
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2051-2053
-- NEXT STEPS, newest first: -431 1463, -430 1464, -429 1465, -428 1466, -427 1467, -426 1468, -425 1469, -424 1470, -423 1471, -422 1472
+- 1. Where we are: lines 1247-1462
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1463-1934
+- 3. How the user works (important): lines 1935-1950
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1951-1975
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1976-1984
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1985-1990
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1991-2039
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2040-2049
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2050-2051
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2052-2054
+- NEXT STEPS, newest first: -431 1464, -430 1465, -429 1466, -428 1467, -427 1468, -426 1469, -425 1470, -424 1471, -423 1472, -422 1473
 - Newest entries:
   - 0a696 line 199: 2026-12-13 night (Deck, Opus 5.5 lead): RELEASE CHECK for v2.2.0 (user: 'Release-Check', version 'v2.2.0',...
   - 0a695 line 201: 2026-12-13 evening 7 (Deck, Opus 5.5 lead; scripted dummy-window runs, NOT played): ROOM EDITOR LAYOUT A. U...
@@ -1245,6 +1245,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-13 end of session (main = dev = v2.2.0, released):** room editor: folders (new / rename / delete, folders.txt), L1 / R1 = floor height, layout A (palette right, status line, layer icons); texture mods: material templates for every editor ground (_templates), same drawings merged, own editor rooms get texture mods; release v2.2.0 (AppImage ALL OK, windows-check green, release.yml green). Verified by scripts / hidden-window pictures only; the USER has NOT played the new editor layout / folders / textures yet. The user's Mods: textures/materials/dirt.png active (his textures switch is OFF in the workshop), grass taken out. Scratch kept: lktest/texmod (erdpfad material pictures, ki/), lktest/langsweep.
 - **2026-12-13 end of day (dev 28a9eda9 + docs):** TEXTURE MODS work in the game: list sheets / material pictures in <mods>/textures -> lang/texmods.dat at start -> whole blocks replaced, HD 2x / 4x after the light, all filters (sharp, scanlines, CRT Pro / Curved, RetroArch presets), Mods page switch 'Textures' (at once). Verified HEADLESS / hidden-window only (GPU replays, CPU == GPU 0 diffs, no mods = byte-identical); the USER has seen only pictures (dirt path zoom), not played with it. The user's Mods/textures/test_streifen (1x / 2x stripes, rooms 726 / 271) is still there for his test: delete after. Material tool tools/texmaterial.py (dirt near Massan from a Magnific picture) = test output only (lktest/texmod/erdpfad), not in his Mods yet.
 - **2026-12-13 day SESSION END (Opus 5.5 lead, no agents; `dev` = this docs commit, main unchanged):** USER CONFIRMED by playing: the ladder centring at an NE ladder foot ('Das Mittelleiter passt jetzt'). NOT played (headless / hidden-window / offline only): Mercator 632 castle towers as round light models (0a678), magma on the front row + room eraser / room grows where floor is painted (0a679), hold START 1 s = End test (0a680), texture mods stage 1 (0a681: tools/texmod.py, AI material test, decision: templates = the editor's pieces, way B = HD with the light). Build on the Deck is current (verify 241 ok). Open for the user: NEXT -428 / -427 / -426 / -425 (START hold, magma row + growing room, walking speeds, ladder by wall tap). Next work: NEXT -429 (texture templates from the editor pieces).
 - **2026-12-13 evening / night SESSION END (Opus 5.5 lead, no agents; `dev` = this docs commit, main unchanged):** NOTHING of this session was played by the user (headless climbs / figure runs, composer pictures, scripted isolated editor runs). Done: showcase picture room picture vs. clay light shapes (local tool lktest/splitscreen/split.py, Mercator; 0a676), ladder placing by tapping the wall face + centring at NE ladder feet (LK_ORLADDER v1, 0a676), no grass strip at the foot of own walls 5..7 high (ownroom_compose.c, 0a676), own figures: walking only with a walk animation + walking speeds 1 / 2 / 4 / 8 (FIGP, LK_OWNFIG v7, 0a677). Open: user test of ladders / walls / figure speeds (NEXT -425 / -426), Mercator gate towers as round light models (NEXT -424), build size (NEXT -422).

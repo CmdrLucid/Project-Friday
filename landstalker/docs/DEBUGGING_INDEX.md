@@ -340,3 +340,4 @@
 - L2660: 2026-12-13 day: castle towers 632, magma front row, room eraser / growing room, START hold, texture mods stage 1 (HANDOFF 0a678..0a681)
 - L2667: 2026-12-13 afternoon: texture mods in the game, stage R1 (HANDOFF 0a682)
 - L2674: 2026-12-13 evening: texture mods in HD (HANDOFF 0a684)
+- L2678: 2026-12-13 late: room editor folders / layout A, material templates, release v2.2.0 (HANDOFF 0a692 .. 0a696)
