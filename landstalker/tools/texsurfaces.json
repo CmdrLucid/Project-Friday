@@ -1,5 +1,5 @@
 {
- "_about": "Surfaces for material mods (tools/texmaterial.py, tools/texmodpack.py material.json; HANDOFF 0a686). Per surface: the block lists (tools/texmod.py keys g<group>p / g<group>s<n>) it appears in, its palette colours (line 0) and its grain colours. Grows as surfaces are measured (each entry: where it was checked). min_share = the part of a block's drawn pixels that must be the surface (where the same colours also shade cliffs / stairs / beams); preview_room = the room the Mods/textures/materials/_preview picture is cut from. palette_room = the room whose colours the material is matched to (the game tints it for other rooms). ground_only (default true) = only on the ground (BG) layer; exclude = {list: [block indices]} measured as no surface. include = {list: [indices]} pieces that belong to the surface although the tests miss them, also allowed on the front layer; edge_shadow = darken the surface along its edge (dirt under grass: yes, grass: no). shading = how much of the original's blurred light / dark is kept on the material (0 = none, 1 = all; default 0.8); contrast = the surface's default contrast of the material (a player's value in materials.json wins when not 0.8).",
+ "_about": "Surfaces for material mods (tools/texmaterial.py, tools/texmodpack.py material.json; HANDOFF 0a686). Per surface: the block lists (tools/texmod.py keys g<group>p / g<group>s<n>) it appears in, its palette colours (line 0) and its grain colours. Grows as surfaces are measured (each entry: where it was checked). min_share = the part of a block's drawn pixels that must be the surface (where the same colours also shade cliffs / stairs / beams); preview_room = the room the Mods/textures/materials/_preview picture is cut from. palette_room = the room whose colours the material is matched to (the game tints it for other rooms). ground_only (default true) = only on the ground (BG) layer; exclude = {list: [block indices]} measured as no surface. include = {list: [indices]} pieces that belong to the surface although the tests miss them, also allowed on the front layer; edge_shadow = darken the surface along its edge (dirt under grass: yes, grass: no). shading = how much of the original's blurred light / dark is kept on the material (0 = none, 1 = all; default 0.8); contrast = the surface's default contrast of the material (a player's value in materials.json wins when not 0.8). crop = the size of the picture's centre used for one ground cell (smaller = bigger details; grass 128: its blades turned to noise at 256); shade_r = the blur radius of the original's shading (1 keeps thin bright ledge rims).",
  "surfaces": {
   "dirt": [
    {
@@ -91,7 +91,9 @@
     "preview_room": 424,
     "checked": "2026-12-13: route 424 (mask previews: BG = the grass fields, plant tufts stay original; FG = trees and the big bush (excluded by ground_only) + the grass ledges along the path (include: room ids 844 846 848 849 866 880 890 926))",
     "contrast": 0.55,
-    "shading": 1.0
+    "shading": 1.0,
+    "crop": 128,
+    "shade_r": 1
    }
   ]
  }

@@ -116,7 +116,7 @@ def collect(mods, rom=None):
             try: picture = png_read(pic)
             except (ValueError, zlib.error, struct.error, OSError) as e: print('texmodpack: materials/%s.png: %s (skipped; 8 bit PNG needed)' % (s, e)); continue
             for q in sf.get(s, []):
-                res = texmaterial.paint(rom, picture, q['lists'], q['colours'], q.get('specks', []), 4, q.get('contrast', con) if con == 0.8 else con, L, log=lambda t: print(t.replace('texmaterial:', 'texmodpack: material ' + s + ':', 1)), min_share=q.get('min_share', 0.0), palette_room=q.get('palette_room'), exclude=q.get('exclude'), edge_shadow=q.get('edge_shadow', True), include=q.get('include'), shading=q.get('shading', 0.8))
+                res = texmaterial.paint(rom, picture, q['lists'], q['colours'], q.get('specks', []), 4, q.get('contrast', con) if con == 0.8 else con, L, log=lambda t: print(t.replace('texmaterial:', 'texmodpack: material ' + s + ':', 1)), min_share=q.get('min_share', 0.0), palette_room=q.get('palette_room'), exclude=q.get('exclude'), edge_shadow=q.get('edge_shadow', True), include=q.get('include'), shading=q.get('shading', 0.8), crop=q.get('crop', 256), shade_r=q.get('shade_r', 2))
                 for key, blocks in res.items():
                     m = KEY.match(key); grp = int(m.group(1), 16); lst = 0xFF if m.group(2) == 'p' else int(m.group(3))
                     for idx, (n, blk, cm, rp, sb) in blocks.items():

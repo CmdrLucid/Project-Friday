@@ -93,11 +93,11 @@ def is_surface(idx, m, min_share=0.0):
     return area >= 24 and drawn > 0 and area >= min_share * drawn
 
 
-def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=print, min_share=0.0, palette_room=None, exclude=None, edge_shadow=True, include=None, shading=0.0):
+def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=print, min_share=0.0, palette_room=None, exclude=None, edge_shadow=True, include=None, shading=0.0, crop=256, shade_r=2):
     """picture = (w, h, RGBA bytes); keys = block list keys -> {key: {block index: (N, 16N x 16N RGBA bytes, colour mask, reference palette, strength per fine pixel)}}:
     colour mask = bit i set for the palette colours the block's surface is drawn with, reference palette = the 13 room colours 2..14 (Mega Drive words)
     the material was matched to (palette_room, else the list's first room); the game tints each block to the palette of the room it shows (LK_TEXMOD v4)"""
-    L = L or texmod.lists(rom); cell = 16 * N; mat0 = material_cell(picture[0], picture[1], picture[2], cell); nz = noise(cell); res = {}
+    L = L or texmod.lists(rom); cell = 16 * N; mat0 = material_cell(picture[0], picture[1], picture[2], cell, crop); nz = noise(cell); res = {}
     core_c = set(core_c); speck_c = set(speck_c)
     for key in keys:
         if key not in L: log('texmaterial: block list %s is not used by any room (skipped)' % key); continue
@@ -133,8 +133,8 @@ def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=pr
                 for y in range(16):
                     for x in range(16):
                         sm = n_ = 0.0
-                        for dy in range(-2, 3):
-                            for dx in range(-2, 3):
+                        for dy in range(-shade_r, shade_r + 1):
+                            for dx in range(-shade_r, shade_r + 1):
                                 a, c = x + dx, y + dy
                                 if 0 <= a < 16 and 0 <= c < 16 and m[c][a] and idx[c][a]: sm += lum(prgb[idx[c][a]]); n_ += 1
                         if not n_: continue

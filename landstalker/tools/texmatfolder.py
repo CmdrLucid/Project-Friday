@@ -144,6 +144,8 @@ def refresh(rom, mods, log=print):
         con = o.get('contrast', 0.8); con = con if isinstance(con, (int, float)) and 0 <= con <= 3 else 0.8
         on = o.get('on', True) is not False
         pic = os.path.join(d, s + '.png'); found = os.path.isfile(pic)
+        if found and (not os.path.realpath(pic).startswith(os.path.realpath(d) + os.sep) or os.path.getsize(pic) > (32 << 20)):   # own-folder rule + size limit (as the pieces)
+            log('texmodpack: materials/%s.png is larger than 32 MB or leads outside the folder (skipped)' % s); found = False
         lists = sorted(set(k for e in sf[s] for k in e['lists']))
         prev = os.path.join(d, '_preview', s + '.png')
         if rom and not os.path.isfile(prev):
