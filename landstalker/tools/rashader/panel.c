@@ -264,7 +264,7 @@ static int lk_shb_modal(void) {   /* 0 = the window was closed (quit) */
           lk_shb_dirty = 1; lk_shb_grabreq = 1; lk_disp_present(lk_shb_pic()); px = lk_shb_grab; lk_shb_grab = NULL; w = lk_shb_gw; h = lk_shb_gh;
           if (px) { char path[700]; const char *dir = getenv("LANDSTALKER_SHOT_DIR"); size_t i; for (i = 0; i < (size_t)w * h; i++) px[i] |= 0xFF000000u;
             snprintf(path, sizeof path, "%s/spauto.png", dir && *dir ? dir : "shots"); printf("shaderpanel: auto shot %s %s\n", lk_shot_png(path, px, w, h, 1) ? "wrote" : "FAILED", path); }
-          free(px); fflush(stdout); t0 = 0; au = -1; break; } } }
+          free(px); fflush(stdout); t0 = 0; break; } } }   /* (2026-12-13: au stays set: every later open of the bar closes too; was -1 = only the first, a replay that opened the bar twice waited forever) */
     if (redraw || SDL_GetTicks() - tpres >= 50) { if (redraw) lk_shb_dirty = 1; { const int n0 = lk_shb_nrows, np0 = lk_rs_np; lk_disp_present(lk_shb_pic()); tpres = SDL_GetTicks(); lk_shb_build_rows(); if (lk_shb_nrows != n0 || lk_rs_np != np0) { lk_shb_dirty = 1; lk_disp_present(lk_shb_pic()); } } }   /* (a preset that finished loading brings its parameter rows) */
     else SDL_Delay(8);
   }

@@ -5464,5 +5464,55 @@
   "uk": "У цього персонажа в оригіналі немає анімації ходьби: він стоїть.",
   "ko": "이 캐릭터는 원작에 걷기 애니메이션이 없어 서 있습니다.",
   "ja": "この キャラは オリジナルに あるく アニメが ないので とまっています。"
+ },
+ "Textures": {
+  "de": "Texturen",
+  "fr": "Textures",
+  "es": "Texturas",
+  "it": "Texture",
+  "ru": "Текстуры",
+  "uk": "Текстури",
+  "ko": "텍스처",
+  "ja": "テクスチャ"
+ },
+ "blocks replaced": {
+  "de": "Blöcke ersetzt",
+  "fr": "blocs remplacés",
+  "es": "bloques reemplazados",
+  "it": "blocchi sostituiti",
+  "ru": "блоков заменено",
+  "uk": "блоків замінено",
+  "ko": "블록 교체됨",
+  "ja": "ブロック おきかえ"
+ },
+ "No own textures yet.": {
+  "de": "Noch keine eigenen Texturen.",
+  "fr": "Pas encore de textures perso.",
+  "es": "Aún no hay texturas propias.",
+  "it": "Nessuna texture propria.",
+  "ru": "Своих текстур пока нет.",
+  "uk": "Власних текстур ще немає.",
+  "ko": "아직 내 텍스처 없음.",
+  "ja": "じぶんの テクスチャは まだ ありません。"
+ },
+ "Own textures on.": {
+  "de": "Eigene Texturen an.",
+  "fr": "Textures perso activées.",
+  "es": "Texturas propias activadas.",
+  "it": "Texture proprie attive.",
+  "ru": "Свои текстуры включены.",
+  "uk": "Власні текстури увімкнено.",
+  "ko": "내 텍스처 켜짐.",
+  "ja": "じぶんの テクスチャ オン。"
+ },
+ "Own textures off: the original pictures are shown.": {
+  "de": "Eigene Texturen aus: die Originalbilder werden gezeigt.",
+  "fr": "Textures perso désactivées : les images d'origine s'affichent.",
+  "es": "Texturas propias desactivadas: se muestran las imágenes originales.",
+  "it": "Texture proprie disattivate: si vedono le immagini originali.",
+  "ru": "Свои текстуры выключены: показаны оригинальные изображения.",
+  "uk": "Власні текстури вимкнено: показано оригінальні зображення.",
+  "ko": "내 텍스처 꺼짐: 원래 그림이 보입니다.",
+  "ja": "じぶんの テクスチャ オフ: もとの え を ひょうじ します。"
  }
 }

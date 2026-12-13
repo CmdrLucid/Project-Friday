@@ -99,12 +99,12 @@ def sync(rom, src, outdir):
 
 def switches(mods=None):
     """<mods>/switches.json: the Mod Workshop's on / off switches (Mods page; user 2026-12-02 'Musikmods an oder aus, selbiges fuer die Texte'):
-    {"music": true, "texts": true}; missing / unreadable = everything on.  Off keeps the player's files: only the builds / the game leave them out."""
+    {"music": true, "texts": true, "textures": true}; missing / unreadable = everything on.  Off keeps the player's files: only the builds / the game leave them out."""
     try:
         d = json.load(open(os.path.join(mods or mods_dir(), "switches.json"), encoding="utf-8-sig"))
         if not isinstance(d, dict): d = {}
     except (OSError, ValueError): d = {}
-    return {"music": d.get("music", True) is not False, "texts": d.get("texts", True) is not False}
+    return {"music": d.get("music", True) is not False, "texts": d.get("texts", True) is not False, "textures": d.get("textures", True) is not False}
 
 
 def build_lang_mod(code):

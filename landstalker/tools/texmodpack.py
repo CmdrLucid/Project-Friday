@@ -8,9 +8,9 @@ Templates understood now: LIST SHEETS <key>.png (tools/texmod.py: key g<group 2 
 16 blocks of 16 x 16 per row, block index = row * 16 + column), painted at 1x, 2x or 4x (width 256 / 512 / 1024).  Editor piece templates
 (HANDOFF -429) are cut from the same lists and resolve to the same (key, index) entries, so the game side does not change for them.
 Rules: alpha 0 keeps the original pixel; a block that is fully transparent is not replaced.  Two mods painting the same block: the folder
-that sorts LAST wins (a line names the overlap).  <mods>/switches.json "textures": false = no texture mods (the file is removed).
+that sorts LAST wins (a line names the overlap).  <mods>/switches.json "textures": false = the pack is written with the OFF flag (the game starts with texture mods off; the Mod Workshop's Mods page switches them on / off at once).
 
-texmods.dat (little endian): 'LKTX' u32 version 1, u32 count, then count entries sorted by key:
+texmods.dat (little endian): 'LKTX' u8 version 1, u8 flags (bit 0 = switched off), 2 bytes 0, u32 count, then count entries sorted by key:
   u8 group, u8 list (0xFF = primary, 0..7 = secondary), u16 block index, u8 scale N (1 / 2 / 4), 3 bytes 0, 16N x 16N x RGBA bytes (row by row).
 SAFETY (files come from mods): only .png files inside <mods>/textures (real paths, no links that lead out), at most 32 MB per file and 4096 pixels
 per side, 8 bit RGB / RGBA / grey / palette PNGs (others are skipped with a message); nothing else is read."""
@@ -121,16 +121,16 @@ def main():
     try:
         if open(stamp, encoding='utf-8').read() == sig and (os.path.isfile(out) or len(sig.split('\n')) == 1): return
     except OSError: pass
-    got = collect(mods) if on else {}
+    got = collect(mods)
     if not got:
         if os.path.isfile(out): os.remove(out); print('texmodpack: no texture mods (%s removed)' % out)
     else:
         os.makedirs(sys.argv[1], exist_ok=True); tmp = out + '.tmp'
         with open(tmp, 'wb') as f:
-            f.write(b'LKTX' + struct.pack('<II', 1, len(got)))
+            f.write(b'LKTX' + struct.pack('<BBxxI', 1, 0 if on else 1, len(got)))
             for k in sorted(got):
                 N, blk, _ = got[k]; f.write(struct.pack('<BBHB3x', k[0], k[1], k[2], N)); f.write(blk)
-        os.replace(tmp, out); print('texmodpack: %d replaced blocks -> %s' % (len(got), out))
+        os.replace(tmp, out); print('texmodpack: %d replaced blocks -> %s%s' % (len(got), out, '' if on else ' (switched off in the Mod Workshop)'))
     with open(stamp, 'w', encoding='utf-8') as f: f.write(sig)
 
 

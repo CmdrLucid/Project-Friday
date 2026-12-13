@@ -6,6 +6,7 @@
 # Checkpoints of the run go to OUTDIR/check.chk (compare columns 1-4 with REC.chk: the replay must stay in sync).
 # Example: EXTRA="LANDSTALKER_LIGHTING=0" tools/lightshots.sh ~/Project-Friday-Test/aufnahmen/rec_20261103_2114 /tmp/off 1300,1900
 #          then tools/contactsheet.py --ratio /tmp/off/shot_001900_w358.png /tmp/on/shot_001900_w358.png /tmp/r.png
+# The shader bar (Options > Shader) closes itself after SHBAUTO ms (default 300): its keys are not in a recording, it waited forever (rec_20261210_0400, 2026-12-13).
 # NOCRT=1 = sharp picture filter. Local test aid only (ROM + recordings stay on the Deck).
 R=$1; O=$2; F=$3; B=${4:-build/landstalker}; ROM=/home/deck/Documents/NonSteamGames/landstalker/landstalker.md
 cd "$(dirname "$0")/.." || exit 1
@@ -19,6 +20,6 @@ cp ~/Project-Friday-Test/aufnahmen/save_$T.srm "$O/s.srm" || exit 1
 echo "lightshots: $R frames $F -> $O"
 env -i $EXTRA PATH=$PATH HOME=$O/home $(grep -h -o 'LANDSTALKER_[A-Z_]*=[^ ]*' "$R.cfg" | grep -v QSPLAY) ${QS:+LANDSTALKER_QSPLAY=$QS} GENRECOMP_INPUTSCRIPT=$R.txt GENRECOMP_CHECKLOG=$O/check.chk \
   LANDSTALKER_SAVE=$O/s.srm LANDSTALKER_SHOT_DIR=$O \
-  $( [ -n "$HEADLESS" ] && echo "LANDSTALKER_SHOT=$F LANDSTALKER_SHOT_SCALE=2" || echo "LANDSTALKER_PRESENT_SHOT=$F LANDSTALKER_HIDDEN=1 LANDSTALKER_NOFOCUSPAUSE=1 SDL_AUDIODRIVER=dummy DISPLAY=$DISPLAY WAYLAND_DISPLAY=$WAYLAND_DISPLAY XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" ) \
+  $( [ -n "$HEADLESS" ] && echo "LANDSTALKER_SHOT=$F LANDSTALKER_SHOT_SCALE=2" || echo "LANDSTALKER_SHBAUTO=${SHBAUTO:-300} LANDSTALKER_PRESENT_SHOT=$F LANDSTALKER_HIDDEN=1 LANDSTALKER_NOFOCUSPAUSE=1 SDL_AUDIODRIVER=dummy DISPLAY=$DISPLAY WAYLAND_DISPLAY=$WAYLAND_DISPLAY XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" ) \
   "$B" $( [ -n "$HEADLESS" ] && echo --headless ) --frames $((last + 5)) $ROM > "$O/out.log" 2>&1
 echo "lightshots: done, $(ls "$O"/shot_* "$O"/present_* 2>/dev/null | wc -l) shots; sync: $(diff <(awk -v L=$last '$1 <= L {print $1,$2,$3,$4}' "$R.chk") <(awk '{print $1,$2,$3,$4}' "$O/check.chk") >/dev/null && echo exact || echo DIFFERS)"

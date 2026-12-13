@@ -17,7 +17,7 @@ Not yet: the HD picture (2x / 4x shown at full detail; HANDOFF -429 way B), scre
 fade factor follows the palette).  Run after patch_gpucomp.py, patch_ownroom.py, patch_lightpre.py.  Idempotent.  usage: patch_texmod.py path/to/genrecomp"""
 import os, sys
 
-VER = "LK_TEXMOD v1"
+VER = "LK_TEXMOD v2"   # v2 (2026-12-13, user: 'den Ein-/Ausschalter machen'): on / off at once from the Mod Workshop (lk_tx_enable), pack flag = start state
 root = sys.argv[1]
 
 
@@ -33,10 +33,10 @@ def rep(s, old, new, what, after_line=False):
 p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
 s = open(p).read()
 if VER not in s:
-    CORE = r'''/* LK_TEXMOD v1 (tools/patch_texmod.py): texture mods, whole blocks replaced at 1x (lk_tx_*) */
+    CORE = r'''/* LK_TEXMOD v2 (tools/patch_texmod.py): texture mods, whole blocks replaced at 1x (lk_tx_*) */
 extern int lk_tx_path(char *b, int n);   /* platform_sdl.c: <exe dir>/lang/texmods.dat */
 typedef struct { uint32_t key; int n; const uint8_t *px; } lk_tx_e;   /* key = group << 24 | list << 16 | index (list 0xFF = primary) */
-static lk_tx_e *lk_tx_ent; static int lk_tx_ne, lk_tx_st;   /* st: 0 = not loaded yet, 1 = loaded, -1 = no pack */
+static lk_tx_e *lk_tx_ent; static int lk_tx_ne, lk_tx_st, lk_tx_off, lk_tx_last = -2;   /* st: 0 = not loaded yet, 1 = loaded, -1 = no pack; off: switched off (Mod Workshop, pack flag); last: the room of the atlas */
 int lk_tx_rn;   /* replaced blocks of the current room (0 = every texmod path is skipped) */
 long lk_tx_ver;   /* +1 every time lk_tx_atl changes (the GPU uploads it then) */
 uint8_t lk_tx_atl[256 * 1024 * 4];   /* the room's replacement blocks at 1x, RGBA */
@@ -57,13 +57,14 @@ static void lk_tx_load(void) {
       lk_tx_ent[i].key = (uint32_t)d[pos] << 24 | (uint32_t)d[pos + 1] << 16 | (uint32_t)(d[pos + 2] | d[pos + 3] << 8); lk_tx_ent[i].n = N; lk_tx_ent[i].px = d + pos + 8;
       pos += 8 + 256L * N * N * 4; if (pos > sz) { ok = 0; break; } } }
   if (!ok) { printf("texmod: %s is damaged (entry %d)\n", path, i); free(lk_tx_ent); lk_tx_ent = 0; free(d); return; }
-  lk_tx_ne = n; lk_tx_st = 1; printf("texmod: %d replaced blocks from %s\n", n, path); }
+  lk_tx_ne = n; lk_tx_st = 1; lk_tx_off = d[5] & 1; printf("texmod: %d replaced blocks from %s%s\n", n, path, lk_tx_off ? " (switched off)" : ""); }
 static const lk_tx_e *lk_tx_find(uint32_t key) { int lo = 0, hi = lk_tx_ne - 1; while (lo <= hi) { int m = (lo + hi) / 2; if (lk_tx_ent[m].key == key) return &lk_tx_ent[m]; if (lk_tx_ent[m].key < key) lo = m + 1; else hi = m - 1; } return 0; }
 static void lk_tx_room(int room) {   /* lk_o_room_load: the room's replacement atlas */
-  static int last = -2; uint32_t e, bl, lst, prim; int grp, sec, np, b, had = lk_tx_rn > 0;
+  uint32_t e, bl, lst, prim; int grp, sec, np, b, had = lk_tx_rn > 0;
   if (lk_tx_st == 0) lk_tx_load();
-  if (lk_tx_st < 0 || room == last) return;
-  last = room; lk_tx_rn = 0; memset(lk_tx_atl, 0, sizeof lk_tx_atl);
+  if (lk_tx_st < 0 || room == lk_tx_last) return;
+  if (lk_tx_off) { lk_tx_last = -2; if (had) { lk_tx_rn = 0; lk_tx_ver++; } return; }
+  lk_tx_last = room; lk_tx_rn = 0; memset(lk_tx_atl, 0, sizeof lk_tx_atl);
   e = OL(0xA0A00) + 8u * (uint32_t)lk_or_tpl(room); grp = OB(e + 4); sec = OB(e + 7) >> 5;
   bl = OL(0x1AF800); lst = OL(bl + 4u * (uint32_t)grp); prim = OL(lst); np = OW(prim);
   for (b = 0; b < 1024; b++) {
@@ -75,6 +76,12 @@ static void lk_tx_room(int room) {   /* lk_o_room_load: the room's replacement a
     lk_tx_rn++; }
   if (lk_tx_rn || had) lk_tx_ver++;
   if (getenv("LANDSTALKER_TEXMOD_LOG")) printf("texmod: room %d (group %02X, secondary %d, %d primary blocks): %d blocks replaced\n", room, grp, sec, np, lk_tx_rn); }   /* test aid: one line per room load */
+int lk_tx_count(void) { if (lk_tx_st == 0) lk_tx_load(); return lk_tx_st > 0 ? lk_tx_ne : 0; }   /* the Mod Workshop's Mods page: replaced blocks in the pack */
+int lk_tx_on(void) { if (lk_tx_st == 0) lk_tx_load(); return !lk_tx_off; }
+void lk_tx_enable(int on) {   /* the Mod Workshop's Textures switch: at once (the atlas of the current room is built / dropped now) */
+  if (lk_tx_st == 0) lk_tx_load(); lk_tx_off = !on; lk_tx_last = -2;
+  if (!on) { if (lk_tx_rn) { lk_tx_rn = 0; lk_tx_ver++; } } else if (lk_o_room >= 0) lk_tx_room(lk_o_room);
+  printf("texmod: switched %s (%d blocks in this room)\n", on ? "on" : "off", lk_tx_rn); }
 static void lk_tx_setbase(const int *pal) { int i; for (i = 0; i < 13; i++) { int c = pal[2 + i]; uint32_t v = (uint32_t)pixel_lut[1][((c >> 9) & 7) << 6 | ((c >> 5) & 7) << 3 | ((c >> 1) & 7)]; lk_tx_base[i][0] = (int)(v >> 16 & 255); lk_tx_base[i][1] = (int)(v >> 8 & 255); lk_tx_base[i][2] = (int)(v & 255); } lk_tx_ffr = -9; }
 '''
     s = rep(s, "static void lk_o_room_load(int room) {", CORE + "static void lk_o_room_load(int room) {", "room_load def")
@@ -86,7 +93,7 @@ static void lk_tx_setbase(const int *pal) { int i; for (i = 0; i < 13; i++) { in
     s = rep(s, "  for (i = 0; i < 13; i++) pal[2 + i] = OW(pbase + 2u * (uint32_t)i);",
             "  for (i = 0; i < 13; i++) pal[2 + i] = OW(pbase + 2u * (uint32_t)i);\n  if (lk_tx_rn) lk_tx_setbase(pal);   /* " + VER + ": the room's base colours (fade factor of replaced pixels) */", "palette base")
     PX = r'''static PIXEL_OUT_T lk_o_pix[64];
-static void lk_tx_fade(void) {   /* LK_TEXMOD v1: the frame's fade factor (shown room colours 2..14 / base colours) x256 per channel */
+static void lk_tx_fade(void) {   /* LK_TEXMOD v2: the frame's fade factor (shown room colours 2..14 / base colours) x256 per channel */
   static PIXEL_OUT_T last[13]; int i, c, sc[3] = { 0, 0, 0 }, sb[3] = { 0, 0, 0 }; if (lk_tx_ffr == lk_tx_ver && !memcmp(last, &lk_o_pix[2], sizeof last)) return; lk_tx_ffr = lk_tx_ver; memcpy(last, &lk_o_pix[2], sizeof last);   /* again whenever the shown colours change (not once per frame: the CPU lines and the GPU upload must see the same factor) */
   for (i = 0; i < 13; i++) { uint32_t v = (uint32_t)lk_o_pix[2 + i]; sc[0] += (int)(v >> 16 & 255); sc[1] += (int)(v >> 8 & 255); sc[2] += (int)(v & 255); for (c = 0; c < 3; c++) sb[c] += lk_tx_base[i][c]; }
   for (c = 0; c < 3; c++) { int f = sb[c] > 0 ? (int)((long)sc[c] * 256 / sb[c]) : 256; lk_tx_f[c] = f < 0 ? 0 : f > 1024 ? 1024 : f; } }
@@ -120,7 +127,7 @@ if VER not in s:
           '"      vec4 tx = texture2D(txa, (ap + 0.5) / vec2(1024.0, 256.0)); if (tx.a > 0.5) col = min(floor(by3(tx.rgb) * uTf / 256.0), vec3(255.0)); } } }\\n"   /* ' + VER + ': a replaced block pixel (lk_tx_px) */\n')
     s = rep(s, '"  vec3 col = black ? by3(margin ? rowt(5.0, line).rgb : rowt(6.0, line).rgb) : by3(texture2D(pal, vec2((pick + 0.5) / 64.0, (line + 0.5) / 224.0)).rgb);\\n"',
             SH, "shader colour", after_line=True)
-    UP = r'''/* LK_TEXMOD v1 (tools/patch_texmod.py) */
+    UP = r'''/* LK_TEXMOD v2 (tools/patch_texmod.py) */
 int lk_tx_path(char *b, int n) { char *bp = SDL_GetBasePath(); snprintf(b, (size_t)n, "%slang/texmods.dat", bp ? bp : "./"); if (bp) SDL_free(bp); return 1; }
 extern int lk_tx_gpu(const uint8_t **atl, long *ver, int *f); extern const uint16_t *lk_tx_cells(void);
 static void lk_tx_gcup(void) {   /* inside lk_gc_upload (program in use): cell map unit 19, atlas unit 20, uTx / uTf */
