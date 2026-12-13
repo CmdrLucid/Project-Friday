@@ -180,6 +180,8 @@ python3 tools/patch_focuspause.py .deps/genrecomp
 python3 tools/patch_region.py .deps/genrecomp
 # text layer runtime: language binary (tools/langbuild.py), translated strings / names / font (tools/patch_lang.py, docs/TEXT_LAYER.md)
 python3 tools/patch_lang.py .deps/genrecomp
+# Own figures of own rooms in the game: drawn from their own colours, hidden by scenery / figures in front, talk with the editor's pages (tools/patch_ownfig.py; needs patch_lang.py + patch_ownroom.py first; inert outside own rooms)
+python3 tools/patch_ownfig.py .deps/genrecomp
 # Friday Hints: Select = Friday says where to go next (game's story stage GetFlagProgress + our texts lang/friday_hints.json, text box of the chest messages; tools/patch_friday.py; needs patch_lang / patch_options)
 python3 tools/patch_friday.py .deps/genrecomp
 # sound diagnostics + separate music / effect volumes (tools/patch_sndsep.py, LANDSTALKER_SNDLOG / LANDSTALKER_ZRAMDUMP)
@@ -251,8 +253,12 @@ python3 tools/patch_winmem.py .deps/genrecomp
 python3 tools/patch_gpucomp.py .deps/genrecomp
 # Own rooms, late part: their lines stay on the CPU picture path (tools/patch_ownroom.py late; after patch_gpucomp.py)
 python3 tools/patch_ownroom.py .deps/genrecomp late
+# Own figures, late part: lit as figures + their shadows (tools/patch_ownfig.py late; after patch_gpulight.py)
+python3 tools/patch_ownfig.py .deps/genrecomp late
 # Light of a new room prepared in the black frames of the room change (LK_GL5PRE v1, LANDSTALKER_GL5_PRE=0 = old; tools/patch_lightpre.py; needs patch_gpucomp)
 python3 tools/patch_lightpre.py .deps/genrecomp
+# Texture mods: whole room blocks replaced from <exe dir>/lang/texmods.dat (tools/texmodpack.py from <mods>/textures), CPU + GPU picture, inert without the file (LK_TEXMOD v1, tools/patch_texmod.py; after patch_gpucomp / ownroom / lightpre)
+python3 tools/patch_texmod.py .deps/genrecomp
 # De-Dither on the GPU: the smoothing as a shader pass after the GPU composition, the GPU lines stay on (LK_DDGPU v1, tools/patch_ddgpu.py; CPU de-dither = fallback)
 python3 tools/patch_ddgpu.py .deps/genrecomp
 # Shader warm-up before the title (LK_SHWARM v1, user 2026-11-11: loading a save froze ~18 s while the GPU light shaders compiled on a cold driver cache): all big GPU programs compiled at the first frame, loading screen 'PREPARING LIGHTING' only when it takes longer than 0.25 s (tools/patch_shaderwarm.py; LANDSTALKER_SHWARM=0 = off)
@@ -289,6 +295,8 @@ python3 tools/patch_modwsmenu.py .deps/genrecomp
 python3 tools/patch_xbr.py .deps/genrecomp
 # RetroArch slang shaders: Options > Display > RetroArch Shader (id 70, after xBR; presets from <mods>/shaders, run by librashader loaded at run time; tools/patch_rashader.py, tools/get_librashader.sh)
 python3 tools/patch_rashader.py .deps/genrecomp
+# Texture mods, late part: RetroArch presets get the HD picture of the texture mods (tools/patch_texmod.py late; after patch_rashader.py)
+python3 tools/patch_texmod.py .deps/genrecomp late
 # Own achievements: 16 for the profile (~/.landstalker_achievements), message + sound, Options > Comfort rows 71..73 (tools/patch_achieve.py, tools/achieve/achieve.c, docs/ACHIEVEMENTS_IDEAS.md)
 python3 tools/patch_achieve.py .deps/genrecomp
 # The two endings: Options > Language / Region > Ending  Original (treasure lost, JP / DE; default) / Alternate (US / UK: 'We're rich', gold counted) (id 74; tools/patch_ending.py, langbuild block 'ending_jp')
@@ -381,7 +389,7 @@ python3 tools/worldmap.py "$ROM" build/worldmap
 python3 tools/check_splits.py "$ROM" src/recomp 2>&1 | head -12 || true
 
 # Room kit catalogue for own rooms (tools/roomkit_cat.py, from YOUR ROM into build/roomkit.cat; only when a recipe changed; about a minute)
-if [ ! -f build/roomkit.cat ] || [ -n "$(find roomkit tools/roomkit_cat.py tools/roomkit.py tools/roomterrain.py tools/roomstairs.py data/plants.json -newer build/roomkit.cat 2>/dev/null | head -1)" ]; then
+if [ ! -f build/roomkit.cat ] || [ -n "$(find roomkit tools/roomkit_cat.py tools/roomkit.py tools/roomkit_border.py tools/romgfx.py tools/roomterrain.py tools/roomstairs.py data/plants.json -newer build/roomkit.cat 2>/dev/null | head -1)" ]; then
     python3 tools/roomkit_cat.py "$ROM" build/roomkit.cat || echo "roomkit_cat: FAILED (own rooms need it; the game runs without)"
 fi
 # librashader (RetroArch shaders, MPL-2.0) next to the game when tools/get_librashader.sh fetched it; without it the option row only offers Off

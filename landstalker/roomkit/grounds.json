@@ -1,0 +1,1166 @@
+{
+ "about": "Fill grounds for own rooms (room editor 'Grounds' drawer, look A2; ROOM_EDITOR_PLAN 'Ground palette'). Recipe only: source room + block ids of a seamless 1 x 1 / 2 x 1 pattern found by the 2026-12-11 survey of all rooms (user OK per picture); tools/roomkit_cat.py cuts the pixels from the player's ROM. pattern[row][col] = [BG block, FG block] (FG over BG), repeated per cell. 'key' is what room files store (never rename); 'label' / group names / areas are English workshop words (tools/modws/ui.json); 'card' = several grounds shown as ONE card with variants (they must follow each other); 'origin' = where it comes from (place + room, not translated). Order = palette order. Groups without grounds show 'comes later'. 'wall': a wall set (roomkit/sets) for walls below this ground (magma steps); 'blocked': true = Nigel cannot walk there (water; the height map word gets the blocked bit like a railing). 'border' = a ground with a border (tools/roomkit_border.py: kind 'mat' = rug method, 'dual' = corner method, 'carpet' = the throne room carpet, 'channel' = the Destel channels (optional 'fill' = per quadrant 0..3 a source cell of pure water for the inside of wide areas), 'runner' = a runner whose ends get the mirrored side border, 'stamp' = one whole original cell copied into every painted cell; 'palrot' = palette colours that rotate like the original (lake shrine 524 magma: idx 8 / 9, table addr = LavaPaletteRotation $00260E, steps, delay in VBlanks); room, seed cell, optional floor cell, fg_ids, center): no pattern, the composer looks its pixels up by the 3 x 3 neighbourhood.",
+ "groups": [
+  {
+   "key": "grass",
+   "short": "Grass",
+   "name": "Grass & meadow"
+  },
+  {
+   "key": "earth",
+   "short": "Earth",
+   "name": "Earth & sand"
+  },
+  {
+   "key": "stone",
+   "short": "Stone",
+   "name": "Stone & flagstones"
+  },
+  {
+   "key": "cave",
+   "short": "Cave",
+   "name": "Cave & mine"
+  },
+  {
+   "key": "water",
+   "short": "Water",
+   "name": "Water & ice"
+  },
+  {
+   "key": "lava",
+   "short": "Lava",
+   "name": "Lava"
+  },
+  {
+   "key": "wood",
+   "short": "Wood",
+   "name": "Wood"
+  },
+  {
+   "key": "carpet",
+   "short": "Carpet",
+   "name": "Carpet"
+  }
+ ],
+ "areas": [
+  "Mercator",
+  "Verla",
+  "Destel",
+  "Ryuma",
+  "Labyrinth",
+  "Castles",
+  "Caves",
+  "Other"
+ ],
+ "grounds": [
+  {
+   "key": "moss",
+   "label": "Green",
+   "card": "",
+   "group": "grass",
+   "area": "Labyrinth",
+   "origin": "Labyrinth 377",
+   "room": 377,
+   "pattern": [
+    [
+     [
+      6,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "grass",
+   "label": "Meadow",
+   "card": "Meadow",
+   "group": "grass",
+   "area": "Other",
+   "origin": "Room 424",
+   "room": 424,
+   "pattern": [
+    [
+     [
+      71,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "grass_swamp",
+   "label": "Swamp grass",
+   "card": "Meadow",
+   "group": "grass",
+   "area": "Other",
+   "origin": "Room 424 (swamp: Kazalt 739)",
+   "room": 424,
+   "palette_room": 739,
+   "pattern": [
+    [
+     [
+      71,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "grass_tibor",
+   "label": "Tibor grass",
+   "card": "",
+   "group": "grass",
+   "area": "Other",
+   "origin": "Tibor crossroads 451",
+   "room": 451,
+   "pattern": [
+    [
+     [
+      231,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "flower_bed",
+   "label": "Flower bed",
+   "card": "",
+   "group": "grass",
+   "area": "Destel",
+   "origin": "Destel 726",
+   "border": {
+    "kind": "mat",
+    "room": 726,
+    "seed": [
+     21,
+     19
+    ],
+    "box": [
+     19,
+     17,
+     23,
+     21
+    ],
+    "fg_ids": "all"
+   }
+  },
+  {
+   "key": "sand_arena",
+   "label": "Sand",
+   "card": "",
+   "group": "earth",
+   "area": "Castles",
+   "origin": "Nole arena 111",
+   "room": 111,
+   "pattern": [
+    [
+     [
+      213,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "earth",
+   "wall": "earth_cliff",
+   "label": "Earth",
+   "card": "Earth",
+   "group": "earth",
+   "area": "Other",
+   "origin": "Room 492",
+   "room": 492,
+   "pattern": [
+    [
+     [
+      39,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "earth_golden",
+   "wall": "earth_cliff_golden",
+   "label": "Golden earth",
+   "card": "Earth",
+   "group": "earth",
+   "area": "Other",
+   "origin": "Room 492 (golden: KN cave 148)",
+   "room": 492,
+   "palette_room": 148,
+   "pattern": [
+    [
+     [
+      39,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "earth_olive",
+   "wall": "earth_cliff_olive",
+   "label": "Olive earth",
+   "card": "Earth",
+   "group": "earth",
+   "area": "Other",
+   "origin": "Room 492 (olive: 362)",
+   "room": 492,
+   "palette_room": 362,
+   "pattern": [
+    [
+     [
+      39,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "ochre",
+   "label": "Loam",
+   "card": "",
+   "group": "earth",
+   "area": "Other",
+   "origin": "Room 576",
+   "room": 576,
+   "pattern": [
+    [
+     [
+      0,
+      45
+     ]
+    ]
+   ],
+   "wall": "earth_loam"
+  },
+  {
+   "key": "earth_gumi",
+   "label": "Path",
+   "card": "",
+   "group": "earth",
+   "area": "Other",
+   "origin": "Gumi 601",
+   "room": 601,
+   "pattern": [
+    [
+     [
+      131,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "path",
+   "label": "Dirt path",
+   "card": "",
+   "group": "earth",
+   "area": "Other",
+   "origin": "Tibor crossroads 451",
+   "border": {
+    "kind": "dual",
+    "room": 451,
+    "seed": [
+     10,
+     27
+    ],
+    "floor": [
+     5,
+     27
+    ],
+    "center": true
+   }
+  },
+  {
+   "key": "castle_stone",
+   "label": "Flagstones",
+   "card": "Flagstones",
+   "group": "stone",
+   "area": "Castles",
+   "origin": "Mercator castle 94",
+   "room": 94,
+   "pattern": [
+    [
+     [
+      10,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "castle_stone_rose",
+   "label": "Rose flagstones",
+   "card": "Flagstones",
+   "group": "stone",
+   "area": "Castles",
+   "origin": "Mercator castle 94 (rose: 680)",
+   "room": 94,
+   "palette_room": 680,
+   "pattern": [
+    [
+     [
+      10,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "grey_stone",
+   "label": "Grey",
+   "card": "",
+   "group": "stone",
+   "area": "Other",
+   "origin": "Room 665",
+   "room": 665,
+   "pattern": [
+    [
+     [
+      10,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "scales",
+   "wall": "dungeon_brick",
+   "label": "Scales",
+   "card": "Scales",
+   "group": "stone",
+   "area": "Castles",
+   "origin": "Mir tower 773",
+   "room": 773,
+   "pattern": [
+    [
+     [
+      45,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "scales_olive",
+   "wall": "dungeon_brick_olive",
+   "label": "Olive scales",
+   "card": "Scales",
+   "group": "stone",
+   "area": "Castles",
+   "origin": "Mir tower 773 (olive: 91)",
+   "room": 773,
+   "palette_room": 91,
+   "pattern": [
+    [
+     [
+      45,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_violet",
+   "wall": "cave_lilac",
+   "label": "Lilac",
+   "card": "Cave",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Thieves' hideout 224",
+   "room": 224,
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_red",
+   "wall": "cave_red",
+   "label": "Red cave",
+   "card": "Cave",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Thieves' hideout 224 (red: 522)",
+   "room": 224,
+   "palette_room": 522,
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_green",
+   "wall": "cave_green",
+   "label": "Green cave",
+   "card": "Cave",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Thieves' hideout 224 (green: 466)",
+   "room": 224,
+   "palette_room": 466,
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_yellow",
+   "wall": "cave_yellow",
+   "label": "Yellow cave",
+   "card": "Cave",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Thieves' hideout 224 (yellow: 516)",
+   "room": 224,
+   "palette_room": 516,
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cave_brown",
+   "wall": "cave_brown",
+   "label": "Brown cave",
+   "card": "Cave",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Thieves' hideout 224 (brown: 11)",
+   "room": 224,
+   "palette_room": 11,
+   "pattern": [
+    [
+     [
+      69,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "mine_grey",
+   "label": "Stone",
+   "card": "",
+   "group": "stone",
+   "area": "Caves",
+   "origin": "Room 547",
+   "room": 547,
+   "pattern": [
+    [
+     [
+      13,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "dark_teal",
+   "label": "Dark",
+   "card": "",
+   "group": "stone",
+   "area": "Mercator",
+   "origin": "Mercator shop 695",
+   "room": 695,
+   "pattern": [
+    [
+     [
+      283,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "dark_stone",
+   "label": "Slate",
+   "card": "",
+   "group": "stone",
+   "area": "Mercator",
+   "origin": "Mercator house 676",
+   "room": 676,
+   "pattern": [
+    [
+     [
+      283,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "pebbles",
+   "label": "Pebbles",
+   "card": "",
+   "group": "stone",
+   "area": "Ryuma",
+   "origin": "Ryuma lighthouse 627",
+   "room": 627,
+   "pattern": [
+    [
+     [
+      515,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "house_floor",
+   "label": "House floor",
+   "card": "",
+   "group": "stone",
+   "area": "Mercator",
+   "origin": "Mercator house 683",
+   "room": 683,
+   "pattern": [
+    [
+     [
+      40,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "mine_olive",
+   "label": "Mine",
+   "card": "",
+   "group": "cave",
+   "area": "Verla",
+   "origin": "Verla mines 234",
+   "room": 234,
+   "pattern": [
+    [
+     [
+      13,
+      0
+     ]
+    ]
+   ],
+   "wall": "earth_loam_olive"
+  },
+  {
+   "key": "cave_blue",
+   "label": "Blue gravel",
+   "card": "",
+   "group": "cave",
+   "area": "Destel",
+   "origin": "Destel well 285",
+   "room": 285,
+   "pattern": [
+    [
+     [
+      13,
+      0
+     ]
+    ]
+   ],
+   "wall": "earth_loam_blue"
+  },
+  {
+   "key": "channel",
+   "label": "Channel",
+   "card": "",
+   "group": "water",
+   "area": "Destel",
+   "origin": "Destel 726",
+   "border": {
+    "kind": "channel",
+    "room": 726,
+    "seed": [
+     27,
+     34
+    ],
+    "fill": [[39, 43], [28, 42], [39, 42], [28, 17]]
+   },
+   "blocked": true
+  },
+  {
+   "key": "water_1",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Other",
+   "origin": "Intro 143",
+   "room": 143,
+   "pattern": [
+    [
+     [
+      1022,
+      0
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "water_2",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Other",
+   "origin": "Room 481",
+   "room": 481,
+   "pattern": [
+    [
+     [
+      32,
+      0
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "water_3",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Verla",
+   "origin": "Verla shore 467",
+   "room": 467,
+   "pattern": [
+    [
+     [
+      0,
+      283
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "water_4",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Destel",
+   "origin": "Route after Destel 488",
+   "room": 488,
+   "pattern": [
+    [
+     [
+      350,
+      0
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "water_5",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Other",
+   "origin": "Room 496",
+   "room": 496,
+   "pattern": [
+    [
+     [
+      26,
+      0
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "water_6",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Other",
+   "origin": "Lake shrine 524",
+   "room": 524,
+   "pattern": [
+    [
+     [
+      0,
+      32
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "water_7",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Other",
+   "origin": "Intro 142",
+   "room": 142,
+   "pattern": [
+    [
+     [
+      8,
+      0
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "water_8",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Ryuma",
+   "origin": "Ryuma lighthouse 627",
+   "room": 627,
+   "pattern": [
+    [
+     [
+      467,
+      0
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "water_deep",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Ryuma",
+   "origin": "Ryuma pier 183",
+   "room": 183,
+   "pattern": [
+    [
+     [
+      167,
+      0
+     ]
+    ],
+    [
+     [
+      179,
+      0
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "water_night",
+   "label": "Water",
+   "card": "Water",
+   "group": "water",
+   "area": "Ryuma",
+   "origin": "Ryuma lighthouse 628",
+   "room": 628,
+   "pattern": [
+    [
+     [
+      467,
+      0
+     ]
+    ]
+   ],
+   "blocked": true
+  },
+  {
+   "key": "cobbles",
+   "label": "Swamp",
+   "card": "Swamp",
+   "group": "water",
+   "area": "Other",
+   "origin": "Helga's hut 800",
+   "room": 800,
+   "pattern": [
+    [
+     [
+      52,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "cobbles_dark",
+   "label": "Swamp",
+   "card": "Swamp",
+   "group": "water",
+   "area": "Other",
+   "origin": "Helga's hut 799",
+   "room": 799,
+   "pattern": [
+    [
+     [
+      0,
+      7
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "ice",
+   "label": "Ice",
+   "card": "",
+   "group": "water",
+   "area": "Labyrinth",
+   "origin": "Labyrinth 388",
+   "room": 388,
+   "pattern": [
+    [
+     [
+      0,
+      504
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "lava",
+   "label": "Lava",
+   "card": "",
+   "group": "lava",
+   "area": "Verla",
+   "origin": "Verla mines 267",
+   "room": 267,
+   "pattern": [
+    [
+     [
+      309,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "magma",
+   "label": "Magma",
+   "card": "Magma",
+   "group": "lava",
+   "area": "Other",
+   "origin": "Lake shrine 524",
+   "border": {
+    "kind": "stamp",
+    "room": 524,
+    "cell": [
+     36,
+     21
+    ],
+    "palrot": {
+     "idx": [
+      8,
+      9
+     ],
+     "addr": 9742,
+     "steps": 8,
+     "delay": 16
+    }
+   },
+   "wall": "magma_steps"
+  },
+  {
+   "key": "magma_crack_1",
+   "label": "Magma",
+   "card": "Magma",
+   "group": "lava",
+   "area": "Other",
+   "origin": "Lake shrine 524",
+   "border": {
+    "kind": "stamp",
+    "room": 524,
+    "cell": [
+     37,
+     22
+    ],
+    "palrot": {
+     "idx": [
+      8,
+      9
+     ],
+     "addr": 9742,
+     "steps": 8,
+     "delay": 16
+    }
+   },
+   "wall": "magma_steps"
+  },
+  {
+   "key": "magma_crack_2",
+   "label": "Magma",
+   "card": "Magma",
+   "group": "lava",
+   "area": "Other",
+   "origin": "Lake shrine 524",
+   "border": {
+    "kind": "stamp",
+    "room": 524,
+    "cell": [
+     33,
+     21
+    ],
+    "palrot": {
+     "idx": [
+      8,
+      9
+     ],
+     "addr": 9742,
+     "steps": 8,
+     "delay": 16
+    }
+   },
+   "wall": "magma_steps"
+  },
+  {
+   "key": "magma_crack_3",
+   "label": "Magma",
+   "card": "Magma",
+   "group": "lava",
+   "area": "Other",
+   "origin": "Lake shrine 524",
+   "border": {
+    "kind": "stamp",
+    "room": 524,
+    "cell": [
+     38,
+     17
+    ],
+    "palrot": {
+     "idx": [
+      8,
+      9
+     ],
+     "addr": 9742,
+     "steps": 8,
+     "delay": 16
+    }
+   },
+   "wall": "magma_steps"
+  },
+  {
+   "key": "wood",
+   "label": "Wood planks",
+   "card": "",
+   "group": "wood",
+   "area": "Mercator",
+   "origin": "Mercator house 705",
+   "room": 705,
+   "pattern": [
+    [
+     [
+      533,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "key": "rug_green",
+   "label": "Green rug",
+   "card": "",
+   "group": "carpet",
+   "area": "Mercator",
+   "origin": "Mercator house 683",
+   "border": {
+    "kind": "mat",
+    "room": 683,
+    "seed": [
+     9,
+     12
+    ]
+   }
+  },
+  {
+   "key": "rug_red",
+   "label": "Red rug",
+   "card": "",
+   "group": "carpet",
+   "area": "Mercator",
+   "origin": "Mercator house 673",
+   "border": {
+    "kind": "mat",
+    "room": 673,
+    "seed": [
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "key": "rug_orange",
+   "label": "Orange rug",
+   "card": "",
+   "group": "carpet",
+   "area": "Mercator",
+   "origin": "Mercator house 685",
+   "border": {
+    "kind": "mat",
+    "room": 685,
+    "seed": [
+     11,
+     11
+    ],
+    "floor": [
+     16,
+     14
+    ]
+   }
+  },
+  {
+   "key": "rug_olive",
+   "label": "Olive rug",
+   "card": "",
+   "group": "carpet",
+   "area": "Other",
+   "origin": "Lake shrine 316",
+   "border": {
+    "kind": "mat",
+    "room": 316,
+    "seed": [
+     14,
+     27
+    ],
+    "fg_ids": "all"
+   }
+  },
+  {
+   "key": "carpet_throne",
+   "label": "Throne carpet",
+   "card": "",
+   "group": "carpet",
+   "area": "Castles",
+   "origin": "Mercator throne room 51",
+   "border": {
+    "kind": "carpet",
+    "room": 51,
+    "seed": [
+     17,
+     20
+    ],
+    "box": [
+     5,
+     5,
+     35,
+     45
+    ],
+    "heights": [
+     6,
+     7
+    ],
+    "fg_ids": [
+     74
+    ],
+    "pal": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      108,
+      0,
+      0
+     ],
+     [
+      180,
+      36,
+      36
+     ],
+     [
+      252,
+      72,
+      72
+     ],
+     [
+      216,
+      216,
+      108
+     ],
+     [
+      144,
+      144,
+      36
+     ],
+     [
+      72,
+      72,
+      36
+     ]
+    ]
+   }
+  },
+  {
+   "key": "runner_purple",
+   "label": "Purple runner",
+   "card": "",
+   "group": "carpet",
+   "area": "Other",
+   "origin": "Swamp shrine 28",
+   "border": {
+    "kind": "runner",
+    "room": 28,
+    "seed": [
+     17,
+     15
+    ],
+    "mat_cols": [
+     [
+      36,
+      0,
+      72
+     ]
+    ],
+    "min_hits": 20
+   }
+  },
+  {
+   "key": "plate_red",
+   "label": "Red plate",
+   "card": "Red plates",
+   "group": "carpet",
+   "area": "Caves",
+   "origin": "KN cave 163",
+   "border": {
+    "kind": "stamp",
+    "room": 163,
+    "cell": [
+     13,
+     17
+    ]
+   }
+  },
+  {
+   "key": "plate_ring",
+   "label": "Ring plate",
+   "card": "Red plates",
+   "group": "carpet",
+   "area": "Caves",
+   "origin": "KN cave 163",
+   "border": {
+    "kind": "stamp",
+    "room": 163,
+    "cell": [
+     12,
+     14
+    ]
+   }
+  }
+ ]
+}

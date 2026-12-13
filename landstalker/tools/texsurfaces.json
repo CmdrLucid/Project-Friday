@@ -1,0 +1,106 @@
+{
+ "_about": "Surfaces for material mods (tools/texmaterial.py, tools/texmodpack.py material.json; HANDOFF 0a686). Per surface: the block lists (tools/texmod.py keys g<group>p / g<group>s<n>) it appears in, its palette colours (line 0) and its grain colours. Grows as surfaces are measured (each entry: where it was checked). min_share = the part of a block's drawn pixels that must be the surface (where the same colours also shade cliffs / stairs / beams); preview_room = the room the Mods/textures/materials/_preview picture is cut from. palette_room = the room whose colours the material is matched to (the game tints it for other rooms). ground_only (default true) = only on the ground (BG) layer; exclude = {list: [block indices]} measured as no surface. include = {list: [indices]} pieces that belong to the surface although the tests miss them, also allowed on the front layer; edge_shadow = darken the surface along its edge (dirt under grass: yes, grass: no). shading = how much of the original's blurred light / dark is kept on the material (0 = none, 1 = all; default 0.8); contrast = the surface's default contrast of the material (a player's value in materials.json wins when not 0.8). crop = the size of the picture's centre used for one ground cell (smaller = bigger details; grass 128: its blades turned to noise at 256); shade_r = the blur radius of the original's shading (1 keeps thin bright ledge rims). template_room / template_block = the block shown as the _templates picture (the room editor grounds bring their own pattern); label = the name in README.txt.",
+ "surfaces": {
+  "dirt": [
+   {
+    "lists": [
+     "g0Cp",
+     "g0Cs0"
+    ],
+    "colours": [
+     3,
+     4
+    ],
+    "specks": [
+     2,
+     13
+    ],
+    "checked": "2026-12-13: route 424 after Massan + Massan 592 paths (rec_20261117_1737 pictures); FG pieces: the small dirt triangles at grass tips and cliff tops are ground (painted), the bridge planks are excluded (room ids 13 14 18 859 861 862)",
+    "preview_room": 424,
+    "palette_room": 424,
+    "ground_only": false,
+    "exclude": {
+     "g0Cp": [
+      13,
+      14,
+      18
+     ],
+     "g0Cs0": [
+      121,
+      123,
+      124
+     ]
+    },
+    "shading": 0.8,
+    "template_room": 601,
+    "template_block": 131,
+    "label": "Dirt path"
+   },
+   {
+    "lists": [
+     "g07p",
+     "g07s4"
+    ],
+    "colours": [
+     3,
+     4
+    ],
+    "specks": [
+     2,
+     13
+    ],
+    "min_share": 0.5,
+    "checked": "2026-12-13: Massan 592 (previews: min_share 0 also took the stone stairs, house beams, cliff patches; 0.7 lost edge pieces of the ground); FG pieces here = cliff faces and fence parts: ground layer only",
+    "palette_room": 592,
+    "ground_only": true,
+    "shading": 0.8
+   }
+  ],
+  "grass": [
+   {
+    "lists": [
+     "g0Cp",
+     "g0Cs0"
+    ],
+    "colours": [
+     5,
+     6,
+     7
+    ],
+    "specks": [
+     2,
+     8,
+     9,
+     13,
+     1,
+     15
+    ],
+    "min_share": 0.5,
+    "ground_only": true,
+    "include": {
+     "g0Cs0": [
+      106,
+      108,
+      110,
+      111,
+      128,
+      142,
+      152,
+      188
+     ]
+    },
+    "edge_shadow": false,
+    "palette_room": 424,
+    "preview_room": 424,
+    "checked": "2026-12-13: route 424 (mask previews: BG = the grass fields, plant tufts stay original; FG = trees and the big bush (excluded by ground_only) + the grass ledges along the path (include: room ids 844 846 848 849 866 880 890 926))",
+    "contrast": 0.55,
+    "shading": 1.0,
+    "crop": 128,
+    "shade_r": 1,
+    "template_room": 424,
+    "template_block": 71,
+    "label": "Meadow"
+   }
+  ]
+ }
+}

@@ -2441,88 +2441,270 @@
   "ja": "かいふく (アイテム)"
  },
  "Rooms": {
-  "de": "Räume"
+  "de": "Räume",
+  "fr": "Salles",
+  "es": "Salas",
+  "it": "Stanze",
+  "ru": "Комнаты",
+  "uk": "Кімнати",
+  "ko": "방",
+  "ja": "へや"
  },
  "Terrain": {
   "de": "Gelände"
  },
  "Objects": {
-  "de": "Objekte"
+  "de": "Objekte",
+  "fr": "Objets",
+  "es": "Objetos",
+  "it": "Oggetti",
+  "ru": "Объекты",
+  "uk": "Об'єкти",
+  "ko": "오브젝트",
+  "ja": "オブジェクト"
  },
  "Stairs": {
-  "de": "Treppen"
+  "de": "Treppen",
+  "fr": "Escaliers",
+  "es": "Escaleras",
+  "it": "Scale",
+  "ru": "Лестницы",
+  "uk": "Сходи",
+  "ko": "계단",
+  "ja": "かいだん"
  },
  "Exits": {
-  "de": "Ausgänge"
+  "de": "Ausgänge",
+  "fr": "Sorties",
+  "es": "Salidas",
+  "it": "Uscite",
+  "ru": "Выходы",
+  "uk": "Виходи",
+  "ko": "출구",
+  "ja": "でぐち"
  },
  "Figures": {
-  "de": "Figuren"
+  "de": "Figuren",
+  "fr": "Personnages",
+  "es": "Personajes",
+  "it": "Personaggi",
+  "ru": "Фигуры",
+  "uk": "Фігури",
+  "ko": "캐릭터",
+  "ja": "キャラクター"
  },
  "Pen": {
-  "de": "Stift"
+  "de": "Stift",
+  "fr": "Crayon",
+  "es": "Lápiz",
+  "it": "Penna",
+  "ru": "Карандаш",
+  "uk": "Олівець",
+  "ko": "펜",
+  "ja": "ペン"
  },
  "Rectangle": {
-  "de": "Rechteck"
+  "de": "Rechteck",
+  "fr": "Rectangle",
+  "es": "Rectángulo",
+  "it": "Rettangolo",
+  "ru": "Прямоугольник",
+  "uk": "Прямокутник",
+  "ko": "직사각형",
+  "ja": "しかく"
  },
  "Fill": {
-  "de": "Füllen"
+  "de": "Füllen",
+  "fr": "Remplir",
+  "es": "Rellenar",
+  "it": "Riempi",
+  "ru": "Заливка",
+  "uk": "Заливка",
+  "ko": "채우기",
+  "ja": "ぬりつぶし"
  },
  "Eraser": {
-  "de": "Radierer"
+  "de": "Radierer",
+  "fr": "Gomme",
+  "es": "Borrador",
+  "it": "Gomma",
+  "ru": "Ластик",
+  "uk": "Гумка",
+  "ko": "지우개",
+  "ja": "けしゴム"
  },
  "Picker": {
-  "de": "Pipette"
+  "de": "Pipette",
+  "fr": "Pipette",
+  "es": "Cuentagotas",
+  "it": "Contagocce",
+  "ru": "Пипетка",
+  "uk": "Піпетка",
+  "ko": "스포이트",
+  "ja": "スポイト"
  },
  "Ground": {
-  "de": "Boden"
+  "de": "Boden",
+  "fr": "Sol",
+  "es": "Suelo",
+  "it": "Terreno",
+  "ru": "Земля",
+  "uk": "Земля",
+  "ko": "지면",
+  "ja": "じめん"
  },
  "Grid": {
-  "de": "Raster"
+  "de": "Raster",
+  "fr": "Grille",
+  "es": "Cuadrícula",
+  "it": "Griglia",
+  "ru": "Сетка",
+  "uk": "Сітка",
+  "ko": "격자",
+  "ja": "グリッド"
  },
  "Tree": {
-  "de": "Baum"
+  "de": "Baum",
+  "fr": "Arbre",
+  "es": "Árbol",
+  "it": "Albero",
+  "ru": "Дерево",
+  "uk": "Дерево",
+  "ko": "나무",
+  "ja": "き"
  },
  "Bush": {
-  "de": "Busch"
+  "de": "Busch",
+  "fr": "Buisson",
+  "es": "Arbusto",
+  "it": "Cespuglio",
+  "ru": "Куст",
+  "uk": "Кущ",
+  "ko": "덤불",
+  "ja": "しげみ"
  },
  "Pillar": {
-  "de": "Säule"
+  "de": "Säule",
+  "fr": "Pilier",
+  "es": "Pilar",
+  "it": "Pilastro",
+  "ru": "Столб",
+  "uk": "Стовп",
+  "ko": "기둥",
+  "ja": "はしら"
  },
  "Big tree": {
-  "de": "Großer Baum"
+  "de": "Großer Baum",
+  "fr": "Grand arbre",
+  "es": "Árbol grande",
+  "it": "Grande albero",
+  "ru": "Большое дерево",
+  "uk": "Велике дерево",
+  "ko": "큰 나무",
+  "ja": "おおきなき"
  },
  "Warp tree": {
-  "de": "Warp-Baum"
+  "de": "Warp-Baum",
+  "fr": "Arbre de warp",
+  "es": "Árbol de salto",
+  "it": "Albero warp",
+  "ru": "Дерево-портал",
+  "uk": "Дерево-портал",
+  "ko": "워프 나무",
+  "ja": "ワープのき"
  },
  "Stairs 1": {
-  "de": "Treppe 1"
+  "de": "Treppe 1",
+  "fr": "Escalier 1",
+  "es": "Escaleras 1",
+  "it": "Scale 1",
+  "ru": "Лестница 1",
+  "uk": "Сходи 1",
+  "ko": "계단 1",
+  "ja": "かいだん 1"
  },
  "Stairs 2": {
-  "de": "Treppe 2"
+  "de": "Treppe 2",
+  "fr": "Escalier 2",
+  "es": "Escaleras 2",
+  "it": "Scale 2",
+  "ru": "Лестница 2",
+  "uk": "Сходи 2",
+  "ko": "계단 2",
+  "ja": "かいだん 2"
  },
  "Dirt path": {
-  "de": "Erdweg"
+  "de": "Erdweg",
+  "fr": "Chemin de terre",
+  "es": "Camino de tierra",
+  "it": "Sentiero sterrato",
+  "ru": "Грунтовая тропа",
+  "uk": "Ґрунтова стежка",
+  "ko": "흙길",
+  "ja": "つちのみち"
  },
  "New room": {
-  "de": "Neuer Raum"
+  "de": "Neuer Raum",
+  "fr": "Nouvelle salle",
+  "es": "Sala nueva",
+  "it": "Nuova stanza",
+  "ru": "Новая комната",
+  "uk": "Нова кімната",
+  "ko": "새 방",
+  "ja": "あたらしいへや"
  },
  "New room ...": {
-  "de": "Neuer Raum ..."
+  "de": "Neuer Raum ...",
+  "fr": "Nouvelle salle ...",
+  "es": "Sala nueva ...",
+  "it": "Nuova stanza ...",
+  "ru": "Новая комната ...",
+  "uk": "Нова кімната ...",
+  "ko": "새 방 ...",
+  "ja": "あたらしいへや ..."
  },
  "Tool": {
-  "de": "Werkzeug"
+  "de": "Werkzeug",
+  "fr": "Outil",
+  "es": "Herramienta",
+  "it": "Strumento",
+  "ru": "Инструмент",
+  "uk": "Інструмент",
+  "ko": "도구",
+  "ja": "どうぐ"
  },
  "Floor height": {
-  "de": "Bodenhöhe"
+  "de": "Bodenhöhe",
+  "fr": "Hauteur du sol",
+  "es": "Altura del suelo",
+  "it": "Altezza pavimento",
+  "ru": "Высота пола",
+  "uk": "Висота підлоги",
+  "ko": "바닥 높이",
+  "ja": "ゆかのたかさ"
  },
  "Layers": {
-  "de": "Ebenen"
+  "de": "Ebenen",
+  "fr": "Calques",
+  "es": "Capas",
+  "it": "Livelli",
+  "ru": "Слои",
+  "uk": "Шари",
+  "ko": "레이어",
+  "ja": "レイヤー"
  },
  "Redo": {
   "de": "Wiederholen"
  },
  "Cell": {
-  "de": "Feld"
+  "de": "Feld",
+  "fr": "Case",
+  "es": "Casilla",
+  "it": "Cella",
+  "ru": "Клетка",
+  "uk": "Клітинка",
+  "ko": "칸",
+  "ja": "マス"
  },
  "Set": {
   "de": "Setzen",
@@ -2535,67 +2717,233 @@
   "ja": "セット"
  },
  "Erase": {
-  "de": "Löschen"
+  "de": "Löschen",
+  "fr": "Effacer",
+  "es": "Borrar",
+  "it": "Cancella",
+  "ru": "Стереть",
+  "uk": "Стерти",
+  "ko": "지우기",
+  "ja": "けす"
  },
  "START  Test room": {
-  "de": "START  Raum testen"
+  "de": "START  Raum testen",
+  "fr": "START  Tester la salle",
+  "es": "START  Probar sala",
+  "it": "START  Prova stanza",
+  "ru": "START  Тест комнаты",
+  "uk": "START  Тест кімнати",
+  "ko": "START  방 테스트",
+  "ja": "START  へやをテスト"
  },
  "Rectangle: now the other corner.": {
-  "de": "Rechteck: jetzt die andere Ecke."
+  "de": "Rechteck: jetzt die andere Ecke.",
+  "fr": "Rectangle : maintenant l'autre coin.",
+  "es": "Rectángulo: ahora la otra esquina.",
+  "it": "Rettangolo: ora l'altro angolo.",
+  "ru": "Прямоугольник: теперь второй угол.",
+  "uk": "Прямокутник: тепер інший кут.",
+  "ko": "직사각형: 이제 반대쪽 모서리를 고르세요.",
+  "ja": "しかく: つぎはたいかくのかどをえらんでね。"
  },
  "Stairs go in front of a terrace wall one floor height up (the cell behind the cursor).": {
-  "de": "Treppen kommen vor eine Terrassenmauer, eine Bodenhöhe höher (das Feld hinter dem Cursor)."
+  "de": "Treppen kommen vor eine Terrassenmauer, eine Bodenhöhe höher (das Feld hinter dem Cursor).",
+  "fr": "L'escalier se place devant un mur de terrasse plus haut d'un étage (la case derrière le curseur).",
+  "es": "Las escaleras van frente a un muro de terraza una altura más arriba (la casilla tras el cursor).",
+  "it": "Le scale vanno davanti a un muro di terrazza più alto di un livello (la cella dietro il cursore).",
+  "ru": "Лестница ставится перед стеной террасы на один уровень выше (клетка за курсором).",
+  "uk": "Сходи ставляться перед стіною тераси на один рівень вище (клітинка за курсором).",
+  "ko": "계단은 한 층 높은 테라스 벽 앞에 놓습니다 (커서 뒤의 칸).",
+  "ja": "かいだんは ひとだんたかいテラスのかべのまえに おくよ (カーソルのうしろのマス)。"
  },
  "Exits go on the edge of the room.": {
-  "de": "Ausgänge kommen an den Rand des Raums."
+  "de": "Ausgänge kommen an den Rand des Raums.",
+  "fr": "Les sorties vont au bord de la salle.",
+  "es": "Las salidas van en el borde de la sala.",
+  "it": "Le uscite vanno sul bordo della stanza.",
+  "ru": "Выходы ставятся на краю комнаты.",
+  "uk": "Виходи ставляться на краю кімнати.",
+  "ko": "출구는 방 가장자리에 놓습니다.",
+  "ja": "でぐちは へやのはしに おくよ。"
  },
  "Exit set: it leads back to where you opened the workshop.": {
   "de": "Ausgang gesetzt: Er führt dorthin zurück, wo du die Werkstatt geöffnet hast."
  },
  "The room kit catalogue is missing (roomkit.cat).": {
-  "de": "Der Bauteil-Katalog fehlt (roomkit.cat)."
+  "de": "Der Bauteil-Katalog fehlt (roomkit.cat).",
+  "fr": "Le catalogue du kit de salles est introuvable (roomkit.cat).",
+  "es": "Falta el catálogo del kit de salas (roomkit.cat).",
+  "it": "Manca il catalogo del kit stanze (roomkit.cat).",
+  "ru": "Каталог набора комнат не найден (roomkit.cat).",
+  "uk": "Каталог набору кімнат не знайдено (roomkit.cat).",
+  "ko": "방 키트 목록이 없습니다 (roomkit.cat).",
+  "ja": "へやキットのカタログが ないよ (roomkit.cat)。"
  },
  "Paint the floor height with the tools on the right.": {
   "de": "Male die Bodenhöhe mit den Werkzeugen rechts."
  },
  "Figures come later.": {
-  "de": "Figuren kommen später."
+  "de": "Figuren kommen später.",
+  "fr": "Les personnages viendront plus tard.",
+  "es": "Los personajes llegarán más tarde.",
+  "it": "I personaggi arriveranno più tardi.",
+  "ru": "Фигуры появятся позже.",
+  "uk": "Фігури з'являться пізніше.",
+  "ko": "캐릭터는 나중에 추가됩니다.",
+  "ja": "キャラクターは あとで くるよ。"
  },
  "The room could not be built (see the console).": {
-  "de": "Der Raum ließ sich nicht bauen (siehe Konsole)."
+  "de": "Der Raum ließ sich nicht bauen (siehe Konsole).",
+  "fr": "La salle n'a pas pu être construite (voir la console).",
+  "es": "No se pudo construir la sala (ver la consola).",
+  "it": "Impossibile costruire la stanza (vedi la console).",
+  "ru": "Не удалось построить комнату (см. консоль).",
+  "uk": "Не вдалося побудувати кімнату (див. консоль).",
+  "ko": "방을 만들 수 없습니다 (콘솔 참조).",
+  "ja": "へやを つくれなかったよ (コンソールをみてね)。"
  },
  "Saved. Close the workshop (B): Nigel is put into the room.": {
   "de": "Gespeichert. Schließe die Werkstatt (B): Nigel wird in den Raum gesetzt."
  },
  "Hole": {
-  "de": "Loch"
+  "de": "Loch",
+  "fr": "Trou",
+  "es": "Hueco",
+  "it": "Buco",
+  "ru": "Дыра",
+  "uk": "Діра",
+  "ko": "구멍",
+  "ja": "あな"
  },
  "'Hole' = no floor there.": {
-  "de": "'Loch' = dort ist kein Boden."
+  "de": "'Loch' = dort ist kein Boden.",
+  "fr": "« Trou » = pas de sol ici.",
+  "es": "«Hueco» = sin suelo ahí.",
+  "it": "«Buco» = nessun pavimento lì.",
+  "ru": "«Дыра» = там нет пола.",
+  "uk": "«Діра» = там немає підлоги.",
+  "ko": "'구멍' = 그곳에 바닥 없음.",
+  "ja": "「あな」＝ そこに ゆかが ない。"
+ },
+ "Room eraser": {
+  "de": "Raum-Radierer",
+  "fr": "Gomme de salle",
+  "es": "Borrador de sala",
+  "it": "Gomma stanza",
+  "ru": "Ластик комнаты",
+  "uk": "Гумка кімнати",
+  "ko": "방 지우개",
+  "ja": "へや けしゴム"
+ },
+ "No room": {
+  "de": "Kein Raum",
+  "fr": "Hors salle",
+  "es": "Fuera de la sala",
+  "it": "Fuori stanza",
+  "ru": "Вне комнаты",
+  "uk": "Поза кімнатою",
+  "ko": "방 밖",
+  "ja": "へやの そと"
+ },
+ "'Room eraser' = the room ends there. Floor painted outside the room makes it bigger (up to 62 x 62).": {
+  "de": "'Raum-Radierer' = dort endet der Raum. Boden außerhalb des Raums gemalt macht ihn größer (bis 62 x 62).",
+  "fr": "« Gomme de salle » = la salle s'arrête là. Du sol peint hors de la salle l'agrandit (jusqu'à 62 x 62).",
+  "es": "«Borrador de sala» = ahí termina la sala. Suelo pintado fuera de la sala la agranda (hasta 62 x 62).",
+  "it": "«Gomma stanza» = lì finisce la stanza. Pavimento dipinto fuori dalla stanza la ingrandisce (fino a 62 x 62).",
+  "ru": "«Ластик комнаты» = здесь комната кончается. Пол, нарисованный вне комнаты, увеличивает её (до 62 x 62).",
+  "uk": "«Гумка кімнати» = тут кімната закінчується. Підлога, намальована поза кімнатою, збільшує її (до 62 x 62).",
+  "ko": "'방 지우개' = 방이 거기서 끝남. 방 밖에 바닥을 칠하면 방이 커짐 (최대 62 x 62).",
+  "ja": "「へや けしゴム」＝ そこで へやが おわる。へやの そとに ゆかを ぬると へやが ひろがる (さいだい 62 x 62)。"
+ },
+ "Outside the room: paint floor there first (Floor, a height).": {
+  "de": "Außerhalb des Raums: dort zuerst Boden malen (Boden, eine Höhe).",
+  "fr": "Hors de la salle : peins d'abord du sol ici (Sol, une hauteur).",
+  "es": "Fuera de la sala: pinta suelo ahí primero (Suelo, una altura).",
+  "it": "Fuori dalla stanza: prima dipingi lì il pavimento (Pavimento, un'altezza).",
+  "ru": "Вне комнаты: сначала нарисуй там пол (Пол, высота).",
+  "uk": "Поза кімнатою: спочатку намалюй там підлогу (Підлога, висота).",
+  "ko": "방 밖: 먼저 그곳에 바닥을 칠하세요 (바닥, 높이).",
+  "ja": "へやの そと: まず そこに ゆかを ぬってね (ゆか、たかさ)。"
  },
  "Target": {
-  "de": "Ziel"
+  "de": "Ziel",
+  "fr": "Cible",
+  "es": "Destino",
+  "it": "Destinazione",
+  "ru": "Цель",
+  "uk": "Ціль",
+  "ko": "목적지",
+  "ja": "いきさき"
  },
  "Back (where the workshop opened)": {
-  "de": "Zurück (wo die Werkstatt geöffnet wurde)"
+  "de": "Zurück (wo die Werkstatt geöffnet wurde)",
+  "fr": "Retour (où l'atelier s'est ouvert)",
+  "es": "Volver (donde se abrió el taller)",
+  "it": "Indietro (dove si è aperto il laboratorio)",
+  "ru": "Назад (где открылась мастерская)",
+  "uk": "Назад (де відкрилась майстерня)",
+  "ko": "돌아가기 (작업실을 연 곳)",
+  "ja": "もどる (こうぼうをひらいたばしょ)"
  },
  "back": {
-  "de": "zurück"
+  "de": "zurück",
+  "fr": "retour",
+  "es": "atrás",
+  "it": "indietro",
+  "ru": "назад",
+  "uk": "назад",
+  "ko": "뒤로",
+  "ja": "もどる"
  },
  "Choose a target for the exit first.": {
-  "de": "Wähle zuerst ein Ziel für den Ausgang."
+  "de": "Wähle zuerst ein Ziel für den Ausgang.",
+  "fr": "Choisissez d'abord une destination pour la sortie.",
+  "es": "Elige primero un destino para la salida.",
+  "it": "Scegli prima una destinazione per l'uscita.",
+  "ru": "Сначала выберите цель для выхода.",
+  "uk": "Спершу виберіть ціль для виходу.",
+  "ko": "먼저 출구의 목적지를 고르세요.",
+  "ja": "さきに でぐちのいきさきを えらんでね。"
  },
  "Exit target changed.": {
-  "de": "Ziel des Ausgangs geändert."
+  "de": "Ziel des Ausgangs geändert.",
+  "fr": "Destination de la sortie modifiée.",
+  "es": "Destino de la salida cambiado.",
+  "it": "Destinazione dell'uscita cambiata.",
+  "ru": "Цель выхода изменена.",
+  "uk": "Ціль виходу змінено.",
+  "ko": "출구 목적지가 바뀌었습니다.",
+  "ja": "でぐちのいきさきを かえたよ。"
  },
  "An exit needs floor.": {
-  "de": "Ein Ausgang braucht Boden."
+  "de": "Ein Ausgang braucht Boden.",
+  "fr": "Une sortie a besoin d'un sol.",
+  "es": "Una salida necesita suelo.",
+  "it": "Un'uscita ha bisogno del pavimento.",
+  "ru": "Для выхода нужен пол.",
+  "uk": "Для виходу потрібна підлога.",
+  "ko": "출구에는 바닥이 필요합니다.",
+  "ja": "でぐちには ゆかが ひつようだよ。"
  },
  "Exit set.": {
-  "de": "Ausgang gesetzt."
+  "de": "Ausgang gesetzt.",
+  "fr": "Sortie placée.",
+  "es": "Salida colocada.",
+  "it": "Uscita posizionata.",
+  "ru": "Выход поставлен.",
+  "uk": "Вихід поставлено.",
+  "ko": "출구를 놓았습니다.",
+  "ja": "でぐちを おいたよ。"
  },
  "Renamed.": {
-  "de": "Umbenannt."
+  "de": "Umbenannt.",
+  "fr": "Renommée.",
+  "es": "Renombrada.",
+  "it": "Rinominata.",
+  "ru": "Переименовано.",
+  "uk": "Перейменовано.",
+  "ko": "이름을 바꿨습니다.",
+  "ja": "なまえを かえたよ。"
  },
  "Shader": {
   "de": "Shader",
@@ -3336,5 +3684,1975 @@
   "uk": "Спершу виберіть пресет (рядок Пресет)",
   "ko": "먼저 프리셋을 고르세요 (프리셋 줄)",
   "ja": "さきに プリセットを えらぶ (プリセットの ぎょう)"
+ },
+ "Grounds": {
+  "de": "Böden",
+  "fr": "Sols",
+  "es": "Suelos",
+  "it": "Terreni",
+  "ru": "Грунты",
+  "uk": "Ґрунти",
+  "ko": "바닥",
+  "ja": "じめん"
+ },
+ "Grass": {
+  "de": "Gras",
+  "fr": "Herbe",
+  "es": "Hierba",
+  "it": "Erba",
+  "ru": "Трава",
+  "uk": "Трава",
+  "ko": "풀",
+  "ja": "くさ"
+ },
+ "Earth": {
+  "de": "Erde",
+  "fr": "Terre",
+  "es": "Tierra",
+  "it": "Terra",
+  "ru": "Земля",
+  "uk": "Земля",
+  "ko": "흙",
+  "ja": "つち"
+ },
+ "Sand": {
+  "de": "Sand",
+  "fr": "Sable",
+  "es": "Arena",
+  "it": "Sabbia",
+  "ru": "Песок",
+  "uk": "Пісок",
+  "ko": "모래",
+  "ja": "すな"
+ },
+ "House floor": {
+  "de": "Hausboden",
+  "fr": "Sol de maison",
+  "es": "Suelo de casa",
+  "it": "Pavimento casa",
+  "ru": "Пол дома",
+  "uk": "Підлога дому",
+  "ko": "집 바닥",
+  "ja": "いえのゆか"
+ },
+ "Pebbles": {
+  "de": "Kiesel",
+  "fr": "Galets",
+  "es": "Guijarros",
+  "it": "Ciottoli",
+  "ru": "Галька",
+  "uk": "Галька",
+  "ko": "자갈",
+  "ja": "こいし"
+ },
+ "Ice": {
+  "de": "Eis",
+  "fr": "Glace",
+  "es": "Hielo",
+  "it": "Ghiaccio",
+  "ru": "Лёд",
+  "uk": "Лід",
+  "ko": "얼음",
+  "ja": "こおり"
+ },
+ "Lava": {
+  "de": "Lava",
+  "fr": "Lave",
+  "es": "Lava",
+  "it": "Lava",
+  "ru": "Лава",
+  "uk": "Лава",
+  "ko": "용암",
+  "ja": "ようがん"
+ },
+ "Wood planks": {
+  "de": "Holzdielen",
+  "fr": "Planches",
+  "es": "Tablones",
+  "it": "Assi di legno",
+  "ru": "Доски",
+  "uk": "Дошки",
+  "ko": "나무판자",
+  "ja": "きのいた"
+ },
+ "Walls & heights": {
+  "de": "Wände & Höhen",
+  "fr": "Murs & hauteurs",
+  "es": "Muros y alturas",
+  "it": "Muri e altezze",
+  "ru": "Стены и высоты",
+  "uk": "Стіни й висоти",
+  "ko": "벽과 높이",
+  "ja": "かべとたかさ"
+ },
+ "Show all": {
+  "de": "Alle anzeigen",
+  "fr": "Tout voir",
+  "es": "Ver todo",
+  "it": "Mostra tutto",
+  "ru": "Показать все",
+  "uk": "Показати все",
+  "ko": "모두 보기",
+  "ja": "すべてみる"
+ },
+ "Recent": {
+  "de": "Zuletzt",
+  "fr": "Récents",
+  "es": "Recientes",
+  "it": "Recenti",
+  "ru": "Недавние",
+  "uk": "Нещодавні",
+  "ko": "최근",
+  "ja": "さいきん"
+ },
+ "Groups": {
+  "de": "Gruppen",
+  "fr": "Groupes",
+  "es": "Grupos",
+  "it": "Gruppi",
+  "ru": "Группы",
+  "uk": "Групи",
+  "ko": "그룹",
+  "ja": "グループ"
+ },
+ "later": {
+  "de": "später",
+  "fr": "plus tard",
+  "es": "más tarde",
+  "it": "più tardi",
+  "ru": "позже",
+  "uk": "пізніше",
+  "ko": "나중에",
+  "ja": "あとで"
+ },
+ "comes later": {
+  "de": "kommt später",
+  "fr": "viendra plus tard",
+  "es": "llegará más tarde",
+  "it": "arriverà più tardi",
+  "ru": "появится позже",
+  "uk": "з'явиться пізніше",
+  "ko": "나중에 추가됨",
+  "ja": "あとでくわわる"
+ },
+ "Selection": {
+  "de": "Auswahl",
+  "fr": "Sélection",
+  "es": "Selección",
+  "it": "Selezione",
+  "ru": "Выбор",
+  "uk": "Вибір",
+  "ko": "선택",
+  "ja": "せんたく"
+ },
+ "Group": {
+  "de": "Gruppe",
+  "fr": "Groupe",
+  "es": "Grupo",
+  "it": "Gruppo",
+  "ru": "Группа",
+  "uk": "Група",
+  "ko": "그룹",
+  "ja": "グループ"
+ },
+ "Variant": {
+  "de": "Variante",
+  "fr": "Variante",
+  "es": "Variante",
+  "it": "Variante",
+  "ru": "Вариант",
+  "uk": "Варіант",
+  "ko": "변형",
+  "ja": "バリエーション"
+ },
+ "Origin": {
+  "de": "Herkunft",
+  "fr": "Origine",
+  "es": "Origen",
+  "it": "Origine",
+  "ru": "Источник",
+  "uk": "Джерело",
+  "ko": "출처",
+  "ja": "でどころ"
+ },
+ "Object": {
+  "de": "Objekt",
+  "fr": "Objet",
+  "es": "Objeto",
+  "it": "Oggetto",
+  "ru": "Объект",
+  "uk": "Об'єкт",
+  "ko": "오브젝트",
+  "ja": "オブジェクト"
+ },
+ "Exit": {
+  "de": "Ausgang",
+  "fr": "Sortie",
+  "es": "Salida",
+  "it": "Uscita",
+  "ru": "Выход",
+  "uk": "Вихід",
+  "ko": "출구",
+  "ja": "でぐち"
+ },
+ "Position": {
+  "de": "Position",
+  "fr": "Position",
+  "es": "Posición",
+  "it": "Posizione",
+  "ru": "Позиция",
+  "uk": "Позиція",
+  "ko": "위치",
+  "ja": "いち"
+ },
+ "Test room": {
+  "de": "Raum testen",
+  "fr": "Tester la salle",
+  "es": "Probar sala",
+  "it": "Prova stanza",
+  "ru": "Тест комнаты",
+  "uk": "Тест кімнати",
+  "ko": "방 테스트",
+  "ja": "へやをテスト"
+ },
+ "grounds": {
+  "de": "Böden",
+  "fr": "sols",
+  "es": "suelos",
+  "it": "suoli",
+  "ru": "полы",
+  "uk": "підлоги",
+  "ko": "바닥",
+  "ja": "ゆか"
+ },
+ "groups": {
+  "de": "Gruppen",
+  "fr": "groupes",
+  "es": "grupos",
+  "it": "gruppi",
+  "ru": "группы",
+  "uk": "групи",
+  "ko": "그룹",
+  "ja": "グループ"
+ },
+ "All areas": {
+  "de": "Alle Gebiete",
+  "fr": "Toutes zones",
+  "es": "Todas las zonas",
+  "it": "Tutte le aree",
+  "ru": "Все области",
+  "uk": "Усі області",
+  "ko": "모든 지역",
+  "ja": "ぜんエリア"
+ },
+ "Region": {
+  "de": "Gebiet",
+  "fr": "Zone",
+  "es": "Zona",
+  "it": "Area",
+  "ru": "Область",
+  "uk": "Область",
+  "ko": "지역",
+  "ja": "エリア"
+ },
+ "SELECT  Close": {
+  "de": "SELECT  Schließen",
+  "fr": "SELECT  Fermer",
+  "es": "SELECT  Cerrar",
+  "it": "SELECT  Chiudi",
+  "ru": "SELECT  Закрыть",
+  "uk": "SELECT  Закрити",
+  "ko": "SELECT  닫기",
+  "ja": "SELECT  とじる"
+ },
+ "Paint walls and terraces with the floor height (top bar) and the tools on the left.": {
+  "de": "Wände und Terrassen mit der Bodenhöhe (oben) und den Werkzeugen links malen.",
+  "fr": "Peins murs et terrasses avec la hauteur du sol (en haut) et les outils à gauche.",
+  "es": "Pinta muros y terrazas con la altura del suelo (arriba) y las herramientas de la izquierda.",
+  "it": "Dipingi muri e terrazze con l'altezza del suolo (in alto) e gli strumenti a sinistra.",
+  "ru": "Рисуйте стены и террасы, выбрав высоту пола (вверху) и инструменты слева.",
+  "uk": "Малюйте стіни й тераси, обравши висоту підлоги (угорі) та інструменти ліворуч.",
+  "ko": "바닥 높이(위)와 왼쪽 도구로 벽과 테라스를 그리세요.",
+  "ja": "ゆかのたかさ(うえ)とひだりのどうぐで、かべとテラスをかこう。"
+ },
+ "Wheel / L2 + up / down: floor height": {
+  "de": "Mausrad / L2 + hoch / runter: Bodenhöhe",
+  "fr": "Molette / L2 + haut / bas : hauteur du sol",
+  "es": "Rueda / L2 + arriba / abajo: altura del suelo",
+  "it": "Rotella / L2 + su / giù: altezza del suolo",
+  "ru": "Колесо / L2 + вверх / вниз: высота пола",
+  "uk": "Колесо / L2 + вгору / вниз: висота підлоги",
+  "ko": "휠 / L2 + 위 / 아래: 바닥 높이",
+  "ja": "ホイール / L2 + うえ / した: ゆかのたかさ"
+ },
+ "Green": {
+  "de": "Grün",
+  "fr": "Vert",
+  "es": "Verde",
+  "it": "Verde",
+  "ru": "Зелень",
+  "uk": "Зелень",
+  "ko": "초록",
+  "ja": "みどり"
+ },
+ "Meadow": {
+  "de": "Wiese",
+  "fr": "Prairie",
+  "es": "Prado",
+  "it": "Prato",
+  "ru": "Луг",
+  "uk": "Луг",
+  "ko": "초원",
+  "ja": "くさはら"
+ },
+ "Leaves": {
+  "de": "Laub",
+  "fr": "Feuilles",
+  "es": "Hojas",
+  "it": "Foglie",
+  "ru": "Листва",
+  "uk": "Листя",
+  "ko": "낙엽",
+  "ja": "おちば"
+ },
+ "Loam": {
+  "de": "Lehm",
+  "fr": "Argile",
+  "es": "Arcilla",
+  "it": "Argilla",
+  "ru": "Глина",
+  "uk": "Глина",
+  "ko": "점토",
+  "ja": "ねんど"
+ },
+ "Path": {
+  "de": "Weg",
+  "fr": "Chemin",
+  "es": "Camino",
+  "it": "Sentiero",
+  "ru": "Тропа",
+  "uk": "Стежка",
+  "ko": "길",
+  "ja": "みち"
+ },
+ "Flagstones": {
+  "de": "Platten",
+  "fr": "Dalles",
+  "es": "Losas",
+  "it": "Lastre",
+  "ru": "Плиты",
+  "uk": "Плити",
+  "ko": "판석",
+  "ja": "いしだたみ"
+ },
+ "Grey": {
+  "de": "Grau",
+  "fr": "Gris",
+  "es": "Gris",
+  "it": "Grigio",
+  "ru": "Серый",
+  "uk": "Сірий",
+  "ko": "회색",
+  "ja": "グレー"
+ },
+ "Scales": {
+  "de": "Schuppen",
+  "fr": "Écailles",
+  "es": "Escamas",
+  "it": "Scaglie",
+  "ru": "Чешуя",
+  "uk": "Луска",
+  "ko": "비늘",
+  "ja": "うろこ"
+ },
+ "Lilac": {
+  "de": "Lila",
+  "fr": "Lilas",
+  "es": "Lila",
+  "it": "Lilla",
+  "ru": "Сирень",
+  "uk": "Бузок",
+  "ko": "연보라",
+  "ja": "ラベンダー"
+ },
+ "Red cave": {
+  "de": "Rote Höhle",
+  "fr": "Grotte rouge",
+  "es": "Cueva roja",
+  "it": "Grotta rossa",
+  "ru": "Красная пещера",
+  "uk": "Червона печера",
+  "ko": "붉은 동굴",
+  "ja": "あかいどうくつ"
+ },
+ "Green cave": {
+  "de": "Grüne Höhle",
+  "fr": "Grotte verte",
+  "es": "Cueva verde",
+  "it": "Grotta verde",
+  "ru": "Зелёная пещера",
+  "uk": "Зелена печера",
+  "ko": "초록 동굴",
+  "ja": "みどりのどうくつ"
+ },
+ "Yellow cave": {
+  "de": "Gelbe Höhle",
+  "fr": "Grotte jaune",
+  "es": "Cueva amarilla",
+  "it": "Grotta gialla",
+  "ru": "Жёлтая пещера",
+  "uk": "Жовта печера",
+  "ko": "노란 동굴",
+  "ja": "きいろいどうくつ"
+ },
+ "Brown cave": {
+  "de": "Braune Höhle",
+  "fr": "Grotte brune",
+  "es": "Cueva marrón",
+  "it": "Grotta marrone",
+  "ru": "Бурая пещера",
+  "uk": "Бура печера",
+  "ko": "갈색 동굴",
+  "ja": "ちゃいろのどうくつ"
+ },
+ "Golden earth": {
+  "de": "Goldene Erde",
+  "fr": "Terre dorée",
+  "es": "Tierra dorada",
+  "it": "Terra dorata",
+  "ru": "Золотая земля",
+  "uk": "Золота земля",
+  "ko": "황금빛 흙",
+  "ja": "こがねいろのつち"
+ },
+ "Olive earth": {
+  "de": "Olivgrüne Erde",
+  "fr": "Terre olive",
+  "es": "Tierra oliva",
+  "it": "Terra oliva",
+  "ru": "Оливковая земля",
+  "uk": "Оливкова земля",
+  "ko": "올리브색 흙",
+  "ja": "オリーブいろのつち"
+ },
+ "Olive scales": {
+  "de": "Olivgrüne Schuppen",
+  "fr": "Écailles olive",
+  "es": "Escamas oliva",
+  "it": "Scaglie oliva",
+  "ru": "Оливковая чешуя",
+  "uk": "Оливкова луска",
+  "ko": "올리브색 비늘",
+  "ja": "オリーブいろのうろこ"
+ },
+ "Rose flagstones": {
+  "de": "Rosa Steinplatten",
+  "fr": "Dalles roses",
+  "es": "Losas rosadas",
+  "it": "Lastre rosa",
+  "ru": "Розовые плиты",
+  "uk": "Рожеві плити",
+  "ko": "장밋빛 판석",
+  "ja": "ばらいろのいしだたみ"
+ },
+ "Swamp grass": {
+  "de": "Sumpfgras",
+  "fr": "Herbe des marais",
+  "es": "Hierba de pantano",
+  "it": "Erba di palude",
+  "ru": "Болотная трава",
+  "uk": "Болотна трава",
+  "ko": "늪 풀",
+  "ja": "ぬまのくさ"
+ },
+ "Plan": {
+  "de": "Plan",
+  "fr": "Plan",
+  "es": "Plano",
+  "it": "Pianta",
+  "ru": "План",
+  "uk": "План",
+  "ko": "평면도",
+  "ja": "へいめんず"
+ },
+ "View": {
+  "de": "Ansicht",
+  "fr": "Vue",
+  "es": "Vista",
+  "it": "Vista",
+  "ru": "Вид",
+  "uk": "Вигляд",
+  "ko": "보기",
+  "ja": "みため"
+ },
+ "Stick: choose": {
+  "de": "Stick wählen",
+  "fr": "Choisir au stick",
+  "es": "Elegir con el stick",
+  "it": "Scegli con lo stick",
+  "ru": "Выбор стиком",
+  "uk": "Вибір стіком",
+  "ko": "스틱으로 선택",
+  "ja": "スティックでえらぶ"
+ },
+ "Hold Back to leave the room editor (or 'Close' / L1 / R1).": {
+  "de": "Zurück gedrückt halten, um den Raum-Editor zu verlassen (oder „Schließen“ / L1 / R1).",
+  "fr": "Maintenez Retour pour quitter l'éditeur de salles (ou « Fermer » / L1 / R1).",
+  "es": "Mantén Atrás para salir del editor de salas (o «Cerrar» / L1 / R1).",
+  "it": "Tieni premuto Indietro per uscire dall'editor delle stanze (o «Chiudi» / L1 / R1).",
+  "ru": "Удерживайте «Назад», чтобы выйти из редактора комнат (или «Закрыть» / L1 / R1).",
+  "uk": "Утримуйте «Назад», щоб вийти з редактора кімнат (або «Закрити» / L1 / R1).",
+  "ko": "방 편집기를 나가려면 뒤로를 길게 누르세요 (또는 '닫기' / L1 / R1).",
+  "ja": "へやエディタをでるには もどるを ながおし（または「とじる」/ L1 / R1）。"
+ },
+ "Start room": {
+  "de": "Startraum",
+  "fr": "Salle de départ",
+  "es": "Sala inicial",
+  "it": "Stanza iniziale",
+  "ru": "Стартовая комната",
+  "uk": "Стартова кімната",
+  "ko": "시작 방",
+  "ja": "スタートのへや"
+ },
+ "Make start room": {
+  "de": "Als Startraum",
+  "fr": "Définir comme départ",
+  "es": "Hacer sala inicial",
+  "it": "Rendi iniziale",
+  "ru": "Сделать стартовой",
+  "uk": "Зробити стартовою",
+  "ko": "시작 방으로",
+  "ja": "スタートにする"
+ },
+ "Start": {
+  "de": "Start",
+  "fr": "Départ",
+  "es": "Inicio",
+  "it": "Inizio",
+  "ru": "Старт",
+  "uk": "Старт",
+  "ko": "시작",
+  "ja": "スタート"
+ },
+ "No start room: 'Test room' starts in the room you edit.": {
+  "de": "Kein Startraum: „Raum testen“ beginnt im bearbeiteten Raum.",
+  "fr": "Pas de salle de départ : « Tester la salle » commence dans la salle éditée.",
+  "es": "Sin sala inicial: «Probar sala» empieza en la sala que editas.",
+  "it": "Nessuna stanza iniziale: «Prova stanza» parte dalla stanza che modifichi.",
+  "ru": "Нет стартовой комнаты: «Тест комнаты» начинается в редактируемой комнате.",
+  "uk": "Немає стартової кімнати: «Тест кімнати» починається у редагованій кімнаті.",
+  "ko": "시작 방 없음: '방 테스트'는 편집 중인 방에서 시작합니다.",
+  "ja": "スタートのへや なし：「へやテスト」は へんしゅうちゅうの へやから。"
+ },
+ "Start room set: 'Test room' always starts here.": {
+  "de": "Startraum gesetzt: „Raum testen“ beginnt immer hier.",
+  "fr": "Salle de départ définie : « Tester la salle » commence toujours ici.",
+  "es": "Sala inicial fijada: «Probar sala» siempre empieza aquí.",
+  "it": "Stanza iniziale impostata: «Prova stanza» parte sempre da qui.",
+  "ru": "Стартовая комната задана: «Тест комнаты» всегда начинается здесь.",
+  "uk": "Стартову кімнату задано: «Тест кімнати» завжди починається тут.",
+  "ko": "시작 방 설정됨: '방 테스트'는 항상 여기서 시작합니다.",
+  "ja": "スタートのへやを せってい：「へやテスト」は いつも ここから。"
+ },
+ "Delete exit": {
+  "de": "Ausgang löschen",
+  "fr": "Supprimer la sortie",
+  "es": "Borrar salida",
+  "it": "Elimina uscita",
+  "ru": "Удалить выход",
+  "uk": "Видалити вихід",
+  "ko": "출구 삭제",
+  "ja": "でぐちを けす"
+ },
+ "Heights": {
+  "de": "Höhen",
+  "fr": "Hauteurs",
+  "es": "Alturas",
+  "it": "Altezze",
+  "ru": "Высоты",
+  "uk": "Висоти",
+  "ko": "높이",
+  "ja": "たかさ"
+ },
+ "Cave wall (green)": {
+  "de": "Höhlenwand (grün)",
+  "fr": "Paroi de grotte (verte)",
+  "es": "Pared de cueva (verde)",
+  "it": "Parete di grotta (verde)",
+  "ru": "Стена пещеры (зелёная)",
+  "uk": "Стіна печери (зелена)",
+  "ko": "동굴 벽 (초록)",
+  "ja": "ほらあなの かべ (みどり)"
+ },
+ "Cave wall (grey)": {
+  "de": "Höhlenwand (grau)",
+  "fr": "Paroi de grotte (grise)",
+  "es": "Pared de cueva (gris)",
+  "it": "Parete di grotta (grigia)",
+  "ru": "Стена пещеры (серая)",
+  "uk": "Стіна печери (сіра)",
+  "ko": "동굴 벽 (회색)",
+  "ja": "ほらあなの かべ (はいいろ)"
+ },
+ "Cave wall (blue)": {
+  "de": "Höhlenwand (blau)",
+  "fr": "Paroi de grotte (bleue)",
+  "es": "Pared de cueva (azul)",
+  "it": "Parete di grotta (blu)",
+  "ru": "Стена пещеры (синяя)",
+  "uk": "Стіна печери (синя)",
+  "ko": "동굴 벽 (파랑)",
+  "ja": "ほらあなの かべ (あお)"
+ },
+ "Too close to the other door.": {
+  "de": "Zu nah an der anderen Tür.",
+  "fr": "Trop près de l'autre porte.",
+  "es": "Demasiado cerca de la otra puerta.",
+  "it": "Troppo vicino all'altra porta.",
+  "ru": "Слишком близко к другой двери.",
+  "uk": "Надто близько до інших дверей.",
+  "ko": "다른 문과 너무 가깝습니다.",
+  "ja": "ほかの とびらに ちかすぎるよ。"
+ },
+ "Back walls go on the back edges of the room (top left / top right).": {
+  "de": "Hintere Wände kommen an die hinteren Ränder des Raums (oben links / oben rechts).",
+  "fr": "Les murs du fond vont aux bords du fond de la salle (en haut à gauche / en haut à droite).",
+  "es": "Los muros del fondo van en los bordes traseros de la sala (arriba a la izquierda / arriba a la derecha).",
+  "it": "I muri di fondo vanno sui bordi posteriori della stanza (in alto a sinistra / in alto a destra).",
+  "ru": "Задние стены ставятся на задних краях комнаты (вверху слева / вверху справа).",
+  "uk": "Задні стіни ставляться на задніх краях кімнати (вгорі ліворуч / вгорі праворуч).",
+  "ko": "뒤쪽 벽은 방의 뒤쪽 가장자리(왼쪽 위 / 오른쪽 위)에 놓습니다.",
+  "ja": "うしろの かべは へやの うしろの はし (ひだりうえ / みぎうえ) に おくよ。"
+ },
+ "Pen / Rectangle: wall, Eraser: away.": {
+  "de": "Stift / Rechteck: Wand, Radierer: weg.",
+  "fr": "Crayon / Rectangle : mur, Gomme : effacer.",
+  "es": "Lápiz / Rectángulo: muro, Borrador: quitar.",
+  "it": "Penna / Rettangolo: muro, Gomma: via.",
+  "ru": "Карандаш / Прямоугольник: стена, Ластик: убрать.",
+  "uk": "Олівець / Прямокутник: стіна, Гумка: прибрати.",
+  "ko": "펜 / 직사각형: 벽, 지우개: 지우기.",
+  "ja": "ペン / しかく: かべ、けしゴム: けす。"
+ },
+ "Wall": {
+  "de": "Wand",
+  "fr": "Mur",
+  "es": "Muro",
+  "it": "Muro",
+  "ru": "Стена",
+  "uk": "Стіна",
+  "ko": "벽",
+  "ja": "かべ"
+ },
+ "Exit chosen: pick its target below, or 'Delete exit' on the right.": {
+  "de": "Ausgang gewählt: unten das Ziel wählen oder rechts „Ausgang löschen“.",
+  "fr": "Sortie choisie : choisissez sa destination en bas, ou « Supprimer la sortie » à droite.",
+  "es": "Salida elegida: elige su destino abajo o «Borrar salida» a la derecha.",
+  "it": "Uscita scelta: scegli la destinazione in basso o «Elimina uscita» a destra.",
+  "ru": "Выход выбран: выберите цель внизу или «Удалить выход» справа.",
+  "uk": "Вихід вибрано: оберіть ціль унизу або «Видалити вихід» праворуч.",
+  "ko": "출구 선택됨: 아래에서 목적지를 고르거나 오른쪽 '출구 삭제'.",
+  "ja": "でぐちを えらんだ：したで いきさきを えらぶか、みぎの「でぐちを けす」。"
+ },
+ "Exit deleted.": {
+  "de": "Ausgang gelöscht.",
+  "fr": "Sortie supprimée.",
+  "es": "Salida borrada.",
+  "it": "Uscita eliminata.",
+  "ru": "Выход удалён.",
+  "uk": "Вихід видалено.",
+  "ko": "출구 삭제됨.",
+  "ja": "でぐちを けした。"
+ },
+ "Hold Back to leave the room editor (or 'Close').": {
+  "de": "Zurück gedrückt halten, um den Raum-Editor zu verlassen (oder „Schließen“).",
+  "fr": "Maintenez Retour pour quitter l'éditeur de salles (ou « Fermer »).",
+  "es": "Mantén Atrás para salir del editor de salas (o «Cerrar»).",
+  "it": "Tieni premuto Indietro per uscire dall'editor delle stanze (o «Chiudi»).",
+  "ru": "Удерживайте «Назад», чтобы выйти из редактора комнат (или «Закрыть»).",
+  "uk": "Утримуйте «Назад», щоб вийти з редактора кімнат (або «Закрити»).",
+  "ko": "방 편집기를 나가려면 뒤로를 길게 누르세요 (또는 '닫기').",
+  "ja": "へやエディタをでるには もどるを ながおし（または「とじる」）。"
+ },
+ "Stone": {
+  "de": "Stein",
+  "fr": "Pierre",
+  "es": "Piedra",
+  "it": "Pietra",
+  "ru": "Камень",
+  "uk": "Камінь",
+  "ko": "돌",
+  "ja": "いし"
+ },
+ "Dark": {
+  "de": "Dunkel",
+  "fr": "Sombre",
+  "es": "Oscuro",
+  "it": "Scuro",
+  "ru": "Тёмный",
+  "uk": "Темний",
+  "ko": "어둠",
+  "ja": "くらい"
+ },
+ "Slate": {
+  "de": "Schiefer",
+  "fr": "Ardoise",
+  "es": "Pizarra",
+  "it": "Ardesia",
+  "ru": "Сланец",
+  "uk": "Сланець",
+  "ko": "점판암",
+  "ja": "スレート"
+ },
+ "Mine": {
+  "de": "Mine",
+  "fr": "Mine",
+  "es": "Mina",
+  "it": "Miniera",
+  "ru": "Шахта",
+  "uk": "Шахта",
+  "ko": "광산",
+  "ja": "こうざん"
+ },
+ "Blue gravel": {
+  "de": "Blauer Kies",
+  "fr": "Gravier bleu",
+  "es": "Grava azul",
+  "it": "Ghiaia blu",
+  "ru": "Син. гравий",
+  "uk": "Син. гравій",
+  "ko": "푸른 자갈",
+  "ja": "あおいじゃり"
+ },
+ "Water": {
+  "de": "Wasser",
+  "fr": "Eau",
+  "es": "Agua",
+  "it": "Acqua",
+  "ru": "Вода",
+  "uk": "Вода",
+  "ko": "물",
+  "ja": "みず"
+ },
+ "Swamp": {
+  "de": "Sumpf",
+  "fr": "Marais",
+  "es": "Pantano",
+  "it": "Palude",
+  "ru": "Болото",
+  "uk": "Болото",
+  "ko": "늪",
+  "ja": "ぬま"
+ },
+ "Wood": {
+  "de": "Holz",
+  "fr": "Bois",
+  "es": "Madera",
+  "it": "Legno",
+  "ru": "Дерево",
+  "uk": "Дерево",
+  "ko": "나무",
+  "ja": "もく"
+ },
+ "Carpet": {
+  "de": "Teppich",
+  "fr": "Tapis",
+  "es": "Alfombra",
+  "it": "Tappeto",
+  "ru": "Ковёр",
+  "uk": "Килим",
+  "ko": "카펫",
+  "ja": "じゅうたん"
+ },
+ "Grass & meadow": {
+  "de": "Gras & Wiese",
+  "fr": "Herbe & prairie",
+  "es": "Hierba y prado",
+  "it": "Erba e prato",
+  "ru": "Трава и луг",
+  "uk": "Трава і луг",
+  "ko": "풀과 초원",
+  "ja": "くさとくさはら"
+ },
+ "Earth & sand": {
+  "de": "Erde & Sand",
+  "fr": "Terre & sable",
+  "es": "Tierra y arena",
+  "it": "Terra e sabbia",
+  "ru": "Земля и песок",
+  "uk": "Земля і пісок",
+  "ko": "흙과 모래",
+  "ja": "つちとすな"
+ },
+ "Stone & flagstones": {
+  "de": "Stein & Platten",
+  "fr": "Pierre & dalles",
+  "es": "Piedra y losas",
+  "it": "Pietra e lastre",
+  "ru": "Камень и плиты",
+  "uk": "Камінь і плити",
+  "ko": "돌과 판석",
+  "ja": "いしといしだたみ"
+ },
+ "Cave & mine": {
+  "de": "Höhle & Mine",
+  "fr": "Grotte & mine",
+  "es": "Cueva y mina",
+  "it": "Grotta e miniera",
+  "ru": "Пещера и шахта",
+  "uk": "Печера і шахта",
+  "ko": "동굴과 광산",
+  "ja": "どうくつとこうざん"
+ },
+ "Water & ice": {
+  "de": "Wasser & Eis",
+  "fr": "Eau & glace",
+  "es": "Agua y hielo",
+  "it": "Acqua e ghiaccio",
+  "ru": "Вода и лёд",
+  "uk": "Вода і лід",
+  "ko": "물과 얼음",
+  "ja": "みずとこおり"
+ },
+ "Castles": {
+  "de": "Burgen",
+  "fr": "Châteaux",
+  "es": "Castillos",
+  "it": "Castelli",
+  "ru": "Замки",
+  "uk": "Замки",
+  "ko": "성",
+  "ja": "おしろ"
+ },
+ "Caves": {
+  "de": "Höhlen",
+  "fr": "Grottes",
+  "es": "Cuevas",
+  "it": "Grotte",
+  "ru": "Пещеры",
+  "uk": "Печери",
+  "ko": "동굴",
+  "ja": "どうくつ"
+ },
+ "Other": {
+  "de": "Andere",
+  "fr": "Autres",
+  "es": "Otros",
+  "it": "Altri",
+  "ru": "Другое",
+  "uk": "Інше",
+  "ko": "기타",
+  "ja": "そのた"
+ },
+ "Green rug": {
+  "de": "Grüner Teppich",
+  "fr": "Tapis vert",
+  "es": "Alfombra verde",
+  "it": "Tappeto verde",
+  "ru": "Зел. ковёр",
+  "uk": "Зел. килим",
+  "ko": "녹색 깔개",
+  "ja": "みどりラグ"
+ },
+ "Red rug": {
+  "de": "Roter Teppich",
+  "fr": "Tapis rouge",
+  "es": "Alfombra roja",
+  "it": "Tappeto rosso",
+  "ru": "Крас. ковёр",
+  "uk": "Черв. килим",
+  "ko": "빨간 깔개",
+  "ja": "あかラグ"
+ },
+ "Orange rug": {
+  "de": "Oranger Teppich",
+  "fr": "Tapis orange",
+  "es": "Alfombra naranja",
+  "it": "Tappeto arancio",
+  "ru": "Оранж. ковёр",
+  "uk": "Помар. килим",
+  "ko": "주황 깔개",
+  "ja": "オレンジラグ"
+ },
+ "Throne carpet": {
+  "de": "Thronteppich",
+  "fr": "Tapis royal",
+  "es": "Alfombra real",
+  "it": "Tappeto reale",
+  "ru": "Трон. ковёр",
+  "uk": "Трон. килим",
+  "ko": "왕좌 카펫",
+  "ja": "おうざのじゅうたん"
+ },
+ "Channel": {
+  "de": "Kanal",
+  "fr": "Canal",
+  "es": "Canal",
+  "it": "Canale",
+  "ru": "Канал",
+  "uk": "Канал",
+  "ko": "수로",
+  "ja": "すいろ"
+ },
+ "Tibor grass": {
+  "de": "Tibor-Gras",
+  "fr": "Herbe Tibor",
+  "es": "Hierba Tibor",
+  "it": "Erba Tibor",
+  "ru": "Трава Тибор",
+  "uk": "Трава Тибор",
+  "ko": "티보르 풀",
+  "ja": "ティボルのくさ"
+ },
+ "Olive rug": {
+  "de": "Olivteppich",
+  "fr": "Tapis olive",
+  "es": "Alfombra oliva",
+  "it": "Tappeto oliva",
+  "ru": "Оливк. ковёр",
+  "uk": "Олив. килим",
+  "ko": "올리브 양탄자",
+  "ja": "オリーブのじゅうたん"
+ },
+ "Flower bed": {
+  "de": "Blumenbeet",
+  "fr": "Parterre",
+  "es": "Macizo flores",
+  "it": "Aiuola",
+  "ru": "Клумба",
+  "uk": "Клумба",
+  "ko": "꽃밭",
+  "ja": "かだん"
+ },
+ "Purple runner": {
+  "de": "Lila Läufer",
+  "fr": "Tapis violet",
+  "es": "Alfombra lila",
+  "it": "Passatoia viola",
+  "ru": "Лил. дорожка",
+  "uk": "Бузк. доріжка",
+  "ko": "보라 러너",
+  "ja": "むらさきのしきもの"
+ },
+ "Red plates": {
+  "de": "Rote Platten",
+  "fr": "Dalles rouges",
+  "es": "Losas rojas",
+  "it": "Lastre rosse",
+  "ru": "Красн. плиты",
+  "uk": "Черв. плити",
+  "ko": "붉은 판석",
+  "ja": "あかいいたいし"
+ },
+ "Red plate": {
+  "de": "Rote Platte",
+  "fr": "Dalle rouge",
+  "es": "Losa roja",
+  "it": "Lastra rossa",
+  "ru": "Красн. плита",
+  "uk": "Черв. плита",
+  "ko": "붉은 판",
+  "ja": "あかいいた"
+ },
+ "Ring plate": {
+  "de": "Kreisplatte",
+  "fr": "Dalle à anneau",
+  "es": "Losa de anillo",
+  "it": "Lastra ad anello",
+  "ru": "Плита с кругом",
+  "uk": "Плита з колом",
+  "ko": "고리 판",
+  "ja": "わのいた"
+ },
+ "Magma": {
+  "de": "Magma",
+  "fr": "Magma",
+  "es": "Magma",
+  "it": "Magma",
+  "ru": "Магма",
+  "uk": "Магма",
+  "ko": "마그마",
+  "ja": "マグマ"
+ },
+ "Cave door": {
+  "de": "Höhlentür",
+  "fr": "Porte de grotte",
+  "es": "Puerta de cueva",
+  "it": "Porta della grotta",
+  "ru": "Дверь пещеры",
+  "uk": "Двері печери",
+  "ko": "동굴 문",
+  "ja": "どうくつの とびら"
+ },
+ "A cave door goes into a back wall (the top left or top right edge).": {
+  "de": "Eine Höhlentür kommt in eine hintere Wand (oberer linker oder oberer rechter Rand).",
+  "fr": "Une porte de grotte se place dans un mur du fond (bord en haut à gauche ou en haut à droite).",
+  "es": "Una puerta de cueva va en un muro del fondo (borde superior izquierdo o derecho).",
+  "it": "Una porta della grotta va in un muro di fondo (bordo in alto a sinistra o a destra).",
+  "ru": "Дверь пещеры ставится в заднюю стену (верхний левый или верхний правый край).",
+  "uk": "Двері печери ставляться в задню стіну (верхній лівий або верхній правий край).",
+  "ko": "동굴 문은 뒤쪽 벽(왼쪽 위 또는 오른쪽 위 가장자리)에 놓습니다.",
+  "ja": "どうくつの とびらは おくの かべ（ひだりうえ か みぎうえの はし）に おくよ。"
+ },
+ "Put a back wall there first (Walls & heights).": {
+  "de": "Dort zuerst eine hintere Wand setzen (Wände & Höhen).",
+  "fr": "Placez d'abord un mur du fond ici (Murs et hauteurs).",
+  "es": "Primero pon un muro del fondo ahí (Muros y alturas).",
+  "it": "Prima metti lì un muro di fondo (Muri e altezze).",
+  "ru": "Сначала поставьте там заднюю стену (Стены и высоты).",
+  "uk": "Спершу поставте там задню стіну (Стіни й висоти).",
+  "ko": "먼저 그곳에 뒤쪽 벽을 놓으세요 (벽 & 높이).",
+  "ja": "さきに そこへ おくの かべを おいてね（かべと たかさ）。"
+ },
+ "Cave door set.": {
+  "de": "Höhlentür gesetzt.",
+  "fr": "Porte de grotte placée.",
+  "es": "Puerta de cueva colocada.",
+  "it": "Porta della grotta messa.",
+  "ru": "Дверь пещеры поставлена.",
+  "uk": "Двері печери поставлено.",
+  "ko": "동굴 문을 놓았습니다.",
+  "ja": "どうくつの とびらを おいたよ。"
+ },
+ "Room": {
+  "de": "Raum",
+  "fr": "Pièce",
+  "es": "Sala",
+  "it": "Stanza",
+  "ru": "Комната",
+  "uk": "Кімната",
+  "ko": "방",
+  "ja": "へや"
+ },
+ "Width": {
+  "de": "Breite",
+  "fr": "Largeur",
+  "es": "Anchura",
+  "it": "Larghezza",
+  "ru": "Ширина",
+  "uk": "Ширина",
+  "ko": "너비",
+  "ja": "よこ"
+ },
+ "Length": {
+  "de": "Länge",
+  "fr": "Longueur",
+  "es": "Longitud",
+  "it": "Lunghezza",
+  "ru": "Длина",
+  "uk": "Довжина",
+  "ko": "길이",
+  "ja": "たて"
+ },
+ "Room size": {
+  "de": "Raumgröße",
+  "fr": "Taille de la pièce",
+  "es": "Tamaño de la sala",
+  "it": "Dimensione stanza",
+  "ru": "Размер комнаты",
+  "uk": "Розмір кімнати",
+  "ko": "방 크기",
+  "ja": "へやの おおきさ"
+ },
+ "The room is as small as it gets (4 cells).": {
+  "de": "Kleiner geht der Raum nicht (4 Felder).",
+  "fr": "La pièce ne peut pas être plus petite (4 cases).",
+  "es": "La sala no puede ser más pequeña (4 casillas).",
+  "it": "La stanza non può essere più piccola (4 caselle).",
+  "ru": "Меньше комната быть не может (4 клетки).",
+  "uk": "Менше кімната бути не може (4 клітинки).",
+  "ko": "방을 더 작게 할 수 없습니다 (4칸).",
+  "ja": "これより ちいさく できないよ（4マス）。"
+ },
+ "The room is as big as it gets (62 cells).": {
+  "de": "Größer geht der Raum nicht (62 Felder).",
+  "fr": "La pièce ne peut pas être plus grande (62 cases).",
+  "es": "La sala no puede ser más grande (62 casillas).",
+  "it": "La stanza non può essere più grande (62 caselle).",
+  "ru": "Больше комната быть не может (62 клетки).",
+  "uk": "Більше кімната бути не може (62 клітинки).",
+  "ko": "방을 더 크게 할 수 없습니다 (62칸).",
+  "ja": "これより おおきく できないよ（62マス）。"
+ },
+ "There is no room to lead to yet (make a second room first).": {
+  "de": "Es gibt noch keinen Raum als Ziel (erst einen zweiten Raum anlegen).",
+  "fr": "Il n'y a pas encore de pièce de destination (créez d'abord une deuxième pièce).",
+  "es": "Aún no hay ninguna sala de destino (crea primero una segunda sala).",
+  "it": "Non c'è ancora una stanza di destinazione (crea prima una seconda stanza).",
+  "ru": "Пока нет комнаты для выхода (сначала создайте вторую комнату).",
+  "uk": "Поки немає кімнати для виходу (спершу створіть другу кімнату).",
+  "ko": "아직 연결할 방이 없습니다 (먼저 두 번째 방을 만드세요).",
+  "ja": "まだ いきさきの へやが ないよ（さきに ふたつめの へやを つくってね）。"
+ },
+ "where does it lead?": {
+  "de": "wohin führt er?",
+  "fr": "où mène-t-elle ?",
+  "es": "¿adónde lleva?",
+  "it": "dove porta?",
+  "ru": "куда ведёт?",
+  "uk": "куди веде?",
+  "ko": "어디로 이어지나요?",
+  "ja": "どこへ つながる？"
+ },
+ "Cave door: click a back wall; then choose where it leads.": {
+  "de": "Höhlentür: auf eine hintere Wand klicken, dann wählen, wohin sie führt.",
+  "fr": "Porte de grotte : cliquez sur un mur du fond, puis choisissez où elle mène.",
+  "es": "Puerta de cueva: haz clic en un muro del fondo y elige adónde lleva.",
+  "it": "Porta della grotta: clicca su un muro di fondo, poi scegli dove porta.",
+  "ru": "Дверь пещеры: щёлкните по задней стене, затем выберите, куда она ведёт.",
+  "uk": "Двері печери: клацніть по задній стіні, потім виберіть, куди вони ведуть.",
+  "ko": "동굴 문: 뒤쪽 벽을 클릭한 뒤 어디로 이어질지 고르세요.",
+  "ja": "どうくつの とびら：おくの かべを クリックして、いきさきを えらんでね。"
+ },
+ "Click the room edge for a new exit, or an exit to change it.": {
+  "de": "Auf den Raumrand klicken für einen neuen Ausgang, oder auf einen Ausgang, um ihn zu ändern.",
+  "fr": "Cliquez sur le bord de la pièce pour une nouvelle sortie, ou sur une sortie pour la modifier.",
+  "es": "Haz clic en el borde de la sala para una salida nueva, o en una salida para cambiarla.",
+  "it": "Clicca sul bordo della stanza per una nuova uscita, o su un'uscita per cambiarla.",
+  "ru": "Щёлкните по краю комнаты для нового выхода или по выходу, чтобы изменить его.",
+  "uk": "Клацніть по краю кімнати для нового виходу або по виходу, щоб змінити його.",
+  "ko": "새 출구는 방 가장자리를, 바꾸려면 출구를 클릭하세요.",
+  "ja": "あたらしい でぐちは へやの はしを、かえるなら でぐちを クリックしてね。"
+ },
+ "Figure": {
+  "de": "Figur",
+  "fr": "Personnage",
+  "es": "Figura",
+  "it": "Personaggio",
+  "ru": "Фигура",
+  "uk": "Фігура",
+  "ko": "인물",
+  "ja": "ひと"
+ },
+ "Facing": {
+  "de": "Blickrichtung",
+  "fr": "Orientation",
+  "es": "Orientación",
+  "it": "Direzione",
+  "ru": "Направление взгляда",
+  "uk": "Напрямок погляду",
+  "ko": "바라보는 방향",
+  "ja": "むき"
+ },
+ "Always (text pages; tabs with story flags come later)": {
+  "de": "Immer (Textseiten; Reiter mit Story-Flags folgen später)",
+  "fr": "Toujours (pages de texte ; les onglets avec indicateurs d'histoire viendront plus tard)",
+  "es": "Siempre (páginas de texto; las pestañas con indicadores de historia vendrán después)",
+  "it": "Sempre (pagine di testo; le schede con i flag della storia arriveranno più avanti)",
+  "ru": "Всегда (страницы текста; вкладки с флагами сюжета появятся позже)",
+  "uk": "Завжди (сторінки тексту; вкладки з прапорцями сюжету з'являться пізніше)",
+  "ko": "항상 (텍스트 페이지; 스토리 플래그 탭은 나중에 추가됩니다)",
+  "ja": "いつも (テキストの ページ。ストーリーフラグの タブは あとで ふえるよ)"
+ },
+ "+ New page": {
+  "de": "+ Neue Seite",
+  "fr": "+ Nouvelle page",
+  "es": "+ Página nueva",
+  "it": "+ Nuova pagina",
+  "ru": "+ Новая страница",
+  "uk": "+ Нова сторінка",
+  "ko": "+ 새 페이지",
+  "ja": "+ あたらしい ページ"
+ },
+ "Delete figure": {
+  "de": "Figur löschen",
+  "fr": "Supprimer le personnage",
+  "es": "Borrar figura",
+  "it": "Elimina personaggio",
+  "ru": "Удалить фигуру",
+  "uk": "Видалити фігуру",
+  "ko": "인물 삭제",
+  "ja": "ひとを けす"
+ },
+ "Figure taken out.": {
+  "de": "Figur entfernt.",
+  "fr": "Personnage retiré.",
+  "es": "Figura quitada.",
+  "it": "Personaggio rimosso.",
+  "ru": "Фигура убрана.",
+  "uk": "Фігуру прибрано.",
+  "ko": "인물을 치웠습니다.",
+  "ja": "ひとを とりのぞいたよ。"
+ },
+ "A figure needs floor.": {
+  "de": "Eine Figur braucht Boden.",
+  "fr": "Un personnage a besoin de sol.",
+  "es": "Una figura necesita suelo.",
+  "it": "Un personaggio ha bisogno del pavimento.",
+  "ru": "Фигуре нужен пол.",
+  "uk": "Фігурі потрібна підлога.",
+  "ko": "인물은 바닥이 필요합니다.",
+  "ja": "ひとには ゆかが ひつようだよ。"
+ },
+ "The editor holds 128 figures per room.": {
+  "de": "Der Editor fasst 128 Figuren pro Raum.",
+  "fr": "L'éditeur accepte 128 personnages par salle.",
+  "es": "El editor admite 128 figuras por sala.",
+  "it": "L'editor accetta 128 personaggi per stanza.",
+  "ru": "Редактор вмещает 128 фигур на комнату.",
+  "uk": "Редактор вміщує 128 фігур на кімнату.",
+  "ko": "편집기는 방 하나에 인물 128명까지 담을 수 있습니다.",
+  "ja": "エディターは へやに ひとを 128にんまで おけるよ。"
+ },
+ "Figure set. Click it for its name and text.": {
+  "de": "Figur gesetzt. Anklicken für Name und Text.",
+  "fr": "Personnage placé. Cliquez dessus pour son nom et son texte.",
+  "es": "Figura colocada. Haz clic para ver su nombre y texto.",
+  "it": "Personaggio posizionato. Clicca per nome e testo.",
+  "ru": "Фигура поставлена. Нажмите на неё: имя и текст.",
+  "uk": "Фігуру поставлено. Натисніть на неї: ім'я та текст.",
+  "ko": "인물을 놓았습니다. 클릭하면 이름과 대사를 볼 수 있습니다.",
+  "ja": "ひとを おいたよ。クリックすると なまえと セリフが でるよ。"
+ },
+ "Old man": {
+  "de": "Alter Mann",
+  "fr": "Vieil homme",
+  "es": "Anciano",
+  "it": "Vecchio",
+  "ru": "Старик",
+  "uk": "Старий",
+  "ko": "노인",
+  "ja": "おじいさん"
+ },
+ "Massan bear male": {
+  "de": "Massan-Bär (männlich)",
+  "fr": "Ours de Massan (mâle)",
+  "es": "Oso de Massan (macho)",
+  "it": "Orso di Massan (maschio)",
+  "ru": "Медведь из Массана (самец)",
+  "uk": "Ведмідь із Массана (самець)",
+  "ko": "마산 곰 (수컷)",
+  "ja": "マッサンの クマ (オス)"
+ },
+ "Boy": {
+  "de": "Junge",
+  "fr": "Garçon",
+  "es": "Niño",
+  "it": "Ragazzo",
+  "ru": "Мальчик",
+  "uk": "Хлопчик",
+  "ko": "소년",
+  "ja": "おとこのこ"
+ },
+ "Man 1": {
+  "de": "Mann 1",
+  "fr": "Homme 1",
+  "es": "Hombre 1",
+  "it": "Uomo 1",
+  "ru": "Мужчина 1",
+  "uk": "Чоловік 1",
+  "ko": "남자 1",
+  "ja": "おとこの ひと 1"
+ },
+ "Woman 1": {
+  "de": "Frau 1",
+  "fr": "Femme 1",
+  "es": "Mujer 1",
+  "it": "Donna 1",
+  "ru": "Женщина 1",
+  "uk": "Жінка 1",
+  "ko": "여자 1",
+  "ja": "おんなの ひと 1"
+ },
+ "Girl": {
+  "de": "Mädchen",
+  "fr": "Fille",
+  "es": "Niña",
+  "it": "Ragazza",
+  "ru": "Девочка",
+  "uk": "Дівчинка",
+  "ko": "소녀",
+  "ja": "おんなのこ"
+ },
+ "Dog": {
+  "de": "Hund",
+  "fr": "Chien",
+  "es": "Perro",
+  "it": "Cane",
+  "ru": "Собака",
+  "uk": "Собака",
+  "ko": "개",
+  "ja": "いぬ"
+ },
+ "Chicken": {
+  "de": "Huhn",
+  "fr": "Poule",
+  "es": "Gallina",
+  "it": "Gallina",
+  "ru": "Курица",
+  "uk": "Курка",
+  "ko": "닭",
+  "ja": "にわとり"
+ },
+ "Priest": {
+  "de": "Priester",
+  "fr": "Prêtre",
+  "es": "Sacerdote",
+  "it": "Sacerdote",
+  "ru": "Священник",
+  "uk": "Священик",
+  "ko": "사제",
+  "ja": "しんぷさま"
+ },
+ "Massan bear child": {
+  "de": "Massan-Bär (Kind)",
+  "fr": "Ours de Massan (enfant)",
+  "es": "Oso de Massan (cría)",
+  "it": "Orso di Massan (cucciolo)",
+  "ru": "Медведь из Массана (детёныш)",
+  "uk": "Ведмідь із Массана (дитинча)",
+  "ko": "마산 곰 (아이)",
+  "ja": "マッサンの クマ (こども)"
+ },
+ "Dwarf male": {
+  "de": "Zwerg (männlich)",
+  "fr": "Nain (homme)",
+  "es": "Enano (hombre)",
+  "it": "Nano (maschio)",
+  "ru": "Гном (мужчина)",
+  "uk": "Гном (чоловік)",
+  "ko": "난쟁이 (남자)",
+  "ja": "ドワーフ (おとこ)"
+ },
+ "Gumi bear female": {
+  "de": "Gumi-Bär (weiblich)",
+  "fr": "Ours de Gumi (femelle)",
+  "es": "Oso de Gumi (hembra)",
+  "it": "Orso di Gumi (femmina)",
+  "ru": "Медведь из Гуми (самка)",
+  "uk": "Ведмідь із Гумі (самиця)",
+  "ko": "구미 곰 (암컷)",
+  "ja": "グミの クマ (メス)"
+ },
+ "Soldier": {
+  "de": "Soldat",
+  "fr": "Soldat",
+  "es": "Soldado",
+  "it": "Soldato",
+  "ru": "Солдат",
+  "uk": "Солдат",
+  "ko": "병사",
+  "ja": "へいし"
+ },
+ "Madame yard": {
+  "de": "Madame Yard",
+  "fr": "Madame Yard",
+  "es": "Madame Yard",
+  "it": "Madame Yard",
+  "ru": "Мадам Ярд",
+  "uk": "Мадам Ярд",
+  "ko": "마담 야드",
+  "ja": "マダム ヤード"
+ },
+ "Dexter": {
+  "de": "Dexter",
+  "fr": "Dexter",
+  "es": "Dexter",
+  "it": "Dexter",
+  "ru": "Декстер",
+  "uk": "Декстер",
+  "ko": "덱스터",
+  "ja": "デクスター"
+ },
+ "Old lady": {
+  "de": "Alte Frau",
+  "fr": "Vieille dame",
+  "es": "Anciana",
+  "it": "Vecchia signora",
+  "ru": "Старушка",
+  "uk": "Стара пані",
+  "ko": "할머니",
+  "ja": "おばあさん"
+ },
+ "Gumi bear male": {
+  "de": "Gumi-Bär (männlich)",
+  "fr": "Ours de Gumi (mâle)",
+  "es": "Oso de Gumi (macho)",
+  "it": "Orso di Gumi (maschio)",
+  "ru": "Медведь из Гуми (самец)",
+  "uk": "Ведмідь із Гумі (самець)",
+  "ko": "구미 곰 (수컷)",
+  "ja": "グミの クマ (オス)"
+ },
+ "Gumi bear child": {
+  "de": "Gumi-Bär (Kind)",
+  "fr": "Ours de Gumi (enfant)",
+  "es": "Oso de Gumi (cría)",
+  "it": "Orso di Gumi (cucciolo)",
+  "ru": "Медведь из Гуми (детёныш)",
+  "uk": "Ведмідь із Гумі (дитинча)",
+  "ko": "구미 곰 (아이)",
+  "ja": "グミの クマ (こども)"
+ },
+ "Fara stake": {
+  "de": "Fara am Pfahl",
+  "fr": "Fara attachée au poteau",
+  "es": "Fara atada al poste",
+  "it": "Fara legata al palo",
+  "ru": "Фара у столба",
+  "uk": "Фара біля стовпа",
+  "ko": "기둥에 묶인 파라",
+  "ja": "ぼうに しばられた ファラ"
+ },
+ "Gumi bear praying": {
+  "de": "Gumi-Bär (betend)",
+  "fr": "Ours de Gumi (en prière)",
+  "es": "Oso de Gumi (rezando)",
+  "it": "Orso di Gumi (in preghiera)",
+  "ru": "Медведь из Гуми (молится)",
+  "uk": "Ведмідь із Гумі (молиться)",
+  "ko": "구미 곰 (기도 중)",
+  "ja": "グミの クマ (いのっている)"
+ },
+ "Massan bear praying": {
+  "de": "Massan-Bär (betend)",
+  "fr": "Ours de Massan (en prière)",
+  "es": "Oso de Massan (rezando)",
+  "it": "Orso di Massan (in preghiera)",
+  "ru": "Медведь из Массана (молится)",
+  "uk": "Ведмідь із Массана (молиться)",
+  "ko": "마산 곰 (기도 중)",
+  "ja": "マッサンの クマ (いのっている)"
+ },
+ "Massan bear female": {
+  "de": "Massan-Bär (weiblich)",
+  "fr": "Ours de Massan (femelle)",
+  "es": "Oso de Massan (hembra)",
+  "it": "Orso di Massan (femmina)",
+  "ru": "Медведь из Массана (самка)",
+  "uk": "Ведмідь із Массана (самиця)",
+  "ko": "마산 곰 (암컷)",
+  "ja": "マッサンの クマ (メス)"
+ },
+ "Dwarf female": {
+  "de": "Zwerg (weiblich)",
+  "fr": "Naine (femme)",
+  "es": "Enana (mujer)",
+  "it": "Nana (femmina)",
+  "ru": "Гном (женщина)",
+  "uk": "Гном (жінка)",
+  "ko": "난쟁이 (여자)",
+  "ja": "ドワーフ (おんな)"
+ },
+ "Woman 2": {
+  "de": "Frau 2",
+  "fr": "Femme 2",
+  "es": "Mujer 2",
+  "it": "Donna 2",
+  "ru": "Женщина 2",
+  "uk": "Жінка 2",
+  "ko": "여자 2",
+  "ja": "おんなの ひと 2"
+ },
+ "Man 2": {
+  "de": "Mann 2",
+  "fr": "Homme 2",
+  "es": "Hombre 2",
+  "it": "Uomo 2",
+  "ru": "Мужчина 2",
+  "uk": "Чоловік 2",
+  "ko": "남자 2",
+  "ja": "おとこの ひと 2"
+ },
+ "Ink": {
+  "de": "Ink",
+  "fr": "Ink",
+  "es": "Ink",
+  "it": "Ink",
+  "ru": "Инк",
+  "uk": "Інк",
+  "ko": "잉크",
+  "ja": "インク"
+ },
+ "Wally": {
+  "de": "Wally",
+  "fr": "Wally",
+  "es": "Wally",
+  "it": "Wally",
+  "ru": "Уолли",
+  "uk": "Воллі",
+  "ko": "월리",
+  "ja": "ウォーリー"
+ },
+ "Woman 3": {
+  "de": "Frau 3",
+  "fr": "Femme 3",
+  "es": "Mujer 3",
+  "it": "Donna 3",
+  "ru": "Женщина 3",
+  "uk": "Жінка 3",
+  "ko": "여자 3",
+  "ja": "おんなの ひと 3"
+ },
+ "Man in bed": {
+  "de": "Mann im Bett",
+  "fr": "Homme au lit",
+  "es": "Hombre en la cama",
+  "it": "Uomo a letto",
+  "ru": "Мужчина в постели",
+  "uk": "Чоловік у ліжку",
+  "ko": "침대에 누운 남자",
+  "ja": "ベッドの おとこの ひと"
+ },
+ "Arthur": {
+  "de": "Arthur",
+  "fr": "Arthur",
+  "es": "Arthur",
+  "it": "Arthur",
+  "ru": "Артур",
+  "uk": "Артур",
+  "ko": "아서",
+  "ja": "アーサー"
+ },
+ "Kayla in bath": {
+  "de": "Kayla in der Wanne",
+  "fr": "Kayla dans le bain",
+  "es": "Kayla en la bañera",
+  "it": "Kayla nella vasca",
+  "ru": "Кайла в ванне",
+  "uk": "Кайла у ванні",
+  "ko": "욕조의 카일라",
+  "ja": "おふろの ケイラ"
+ },
+ "Old man yellow": {
+  "de": "Alter Mann (gelb)",
+  "fr": "Vieil homme (jaune)",
+  "es": "Anciano (amarillo)",
+  "it": "Vecchio (giallo)",
+  "ru": "Старик (жёлтый)",
+  "uk": "Старий (жовтий)",
+  "ko": "노인 (노랑)",
+  "ja": "おじいさん (きいろ)"
+ },
+ "Man blue shirt": {
+  "de": "Mann im blauen Hemd",
+  "fr": "Homme à chemise bleue",
+  "es": "Hombre de camisa azul",
+  "it": "Uomo con camicia blu",
+  "ru": "Мужчина в синей рубашке",
+  "uk": "Чоловік у синій сорочці",
+  "ko": "파란 셔츠 남자",
+  "ja": "あおい シャツの おとこの ひと"
+ },
+ "Chef": {
+  "de": "Koch",
+  "fr": "Chef",
+  "es": "Cocinero",
+  "it": "Cuoco",
+  "ru": "Повар",
+  "uk": "Кухар",
+  "ko": "요리사",
+  "ja": "コック"
+ },
+ "Princess": {
+  "de": "Prinzessin",
+  "fr": "Princesse",
+  "es": "Princesa",
+  "it": "Principessa",
+  "ru": "Принцесса",
+  "uk": "Принцеса",
+  "ko": "공주",
+  "ja": "おひめさま"
+ },
+ "Sailor": {
+  "de": "Matrose",
+  "fr": "Marin",
+  "es": "Marinero",
+  "it": "Marinaio",
+  "ru": "Матрос",
+  "uk": "Матрос",
+  "ko": "선원",
+  "ja": "せんいん"
+ },
+ "Pockets": {
+  "de": "Pockets",
+  "fr": "Pockets",
+  "es": "Pockets",
+  "it": "Pockets",
+  "ru": "Покетс",
+  "uk": "Покетс",
+  "ko": "포켓츠",
+  "ja": "ポケッツ"
+ },
+ "Skeleton priest": {
+  "de": "Skelett-Priester",
+  "fr": "Prêtre squelette",
+  "es": "Sacerdote esqueleto",
+  "it": "Sacerdote scheletro",
+  "ru": "Священник-скелет",
+  "uk": "Священик-скелет",
+  "ko": "해골 사제",
+  "ja": "ガイコツの しんぷ"
+ },
+ "Moralis": {
+  "de": "Moralis",
+  "fr": "Moralis",
+  "es": "Moralis",
+  "it": "Moralis",
+  "ru": "Моралис",
+  "uk": "Мораліс",
+  "ko": "모랄리스",
+  "ja": "モラリス"
+ },
+ "Gnome": {
+  "de": "Gnom",
+  "fr": "Gnome",
+  "es": "Gnomo",
+  "it": "Gnomo",
+  "ru": "Гном",
+  "uk": "Гном",
+  "ko": "노움",
+  "ja": "ノーム"
+ },
+ "Magic fox": {
+  "de": "Zauberfuchs",
+  "fr": "Renard magique",
+  "es": "Zorro mágico",
+  "it": "Volpe magica",
+  "ru": "Волшебная лиса",
+  "uk": "Чарівна лисиця",
+  "ko": "마법 여우",
+  "ja": "まほうの キツネ"
+ },
+ "Duke chair": {
+  "de": "Herzog auf dem Stuhl",
+  "fr": "Duc sur sa chaise",
+  "es": "Duque en su silla",
+  "it": "Duca sulla sedia",
+  "ru": "Герцог на стуле",
+  "uk": "Герцог на стільці",
+  "ko": "의자에 앉은 공작",
+  "ja": "いすに すわる こうしゃく"
+ },
+ "Movement": {
+  "de": "Bewegung",
+  "fr": "Mouvement",
+  "es": "Movimiento",
+  "it": "Movimento",
+  "ru": "Движение",
+  "uk": "Рух",
+  "ko": "움직임",
+  "ja": "うごき"
+ },
+ "Stands still": {
+  "de": "Steht still",
+  "fr": "Reste immobile",
+  "es": "Se queda quieto",
+  "it": "Sta fermo",
+  "ru": "Стоит на месте",
+  "uk": "Стоїть на місці",
+  "ko": "가만히 서 있음",
+  "ja": "とまっている"
+ },
+ "Walks around": {
+  "de": "Läuft herum",
+  "fr": "Se promène",
+  "es": "Camina por ahí",
+  "it": "Va in giro",
+  "ru": "Ходит вокруг",
+  "uk": "Ходить навколо",
+  "ko": "돌아다님",
+  "ja": "うろうろする"
+ },
+ "Walk range": {
+  "de": "Laufbereich",
+  "fr": "Zone",
+  "es": "Radio",
+  "it": "Raggio",
+  "ru": "Радиус",
+  "uk": "Радіус",
+  "ko": "이동 범위",
+  "ja": "うごく はんい"
+ },
+ "Figure taken out (no floor there any more).": {
+  "de": "Figur entfernt (dort ist kein Boden mehr).",
+  "fr": "Personnage retiré (il n'y a plus de sol ici).",
+  "es": "Personaje quitado (ya no hay suelo ahí).",
+  "it": "Personaggio rimosso (lì non c'è più pavimento).",
+  "ru": "Фигура убрана (там больше нет пола).",
+  "uk": "Фігуру прибрано (там більше немає підлоги).",
+  "ko": "인물을 뺐습니다 (그곳에 바닥이 없습니다).",
+  "ja": "じんぶつを とりのぞきました (そこには もう ゆかが ありません)。"
+ },
+ "A figure needs free floor (no exit, stairs, object or water).": {
+  "de": "Eine Figur braucht freien Boden (kein Ausgang, keine Treppe, kein Objekt, kein Wasser).",
+  "fr": "Un personnage a besoin d'un sol libre (pas de sortie, d'escalier, d'objet ni d'eau).",
+  "es": "Un personaje necesita suelo libre (sin salida, escalera, objeto ni agua).",
+  "it": "Un personaggio ha bisogno di pavimento libero (niente uscita, scale, oggetti o acqua).",
+  "ru": "Фигуре нужен свободный пол (не выход, не лестница, не объект и не вода).",
+  "uk": "Фігурі потрібна вільна підлога (не вихід, не сходи, не об'єкт і не вода).",
+  "ko": "인물은 빈 바닥이 필요합니다 (출구, 계단, 사물, 물 위는 안 됩니다).",
+  "ja": "じんぶつには あいた ゆかが ひつようです (でぐち、かいだん、もの、みずの うえは だめ)。"
+ },
+ "Well": {
+  "de": "Brunnen",
+  "fr": "Puits",
+  "es": "Pozo",
+  "it": "Pozzo",
+  "ru": "Колодец",
+  "uk": "Криниця",
+  "ko": "우물",
+  "ja": "いど"
+ },
+ "Stone block": {
+  "de": "Steinblock",
+  "fr": "Bloc de pierre",
+  "es": "Bloque de piedra",
+  "it": "Blocco di pietra",
+  "ru": "Каменный блок",
+  "uk": "Кам'яний блок",
+  "ko": "돌 블록",
+  "ja": "いしの ブロック"
+ },
+ "Ladder": {
+  "de": "Leiter",
+  "fr": "Échelle",
+  "es": "Escalera de mano",
+  "it": "Scala a pioli",
+  "ru": "Лестница",
+  "uk": "Драбина",
+  "ko": "사다리",
+  "ja": "はしご"
+ },
+ "A ladder goes in front of a higher wall (the cell behind or left of the cursor).": {
+  "de": "Eine Leiter gehört vor eine höhere Wand (das Feld hinter oder links vom Cursor).",
+  "fr": "Une échelle se place devant un mur plus haut (la case derrière ou à gauche du curseur).",
+  "es": "Una escalera va delante de una pared más alta (la casilla detrás o a la izquierda del cursor).",
+  "it": "Una scala va davanti a un muro più alto (la casella dietro o a sinistra del cursore).",
+  "ru": "Лестница ставится перед более высокой стеной (клетка за курсором или слева от него).",
+  "uk": "Драбина ставиться перед вищою стіною (клітинка за курсором або ліворуч від нього).",
+  "ko": "사다리는 더 높은 벽 앞에 놓습니다 (커서 뒤 또는 왼쪽 칸).",
+  "ja": "はしごは たかい かべの まえに おきます (カーソルの うしろか ひだりの マス)。"
+ },
+ "Walks fast": {
+  "de": "Läuft schnell",
+  "fr": "Marche vite",
+  "es": "Camina rápido",
+  "it": "Cammina veloce",
+  "ru": "Ходит быстро",
+  "uk": "Ходить швидко",
+  "ko": "빨리 걸음",
+  "ja": "はやく あるく"
+ },
+ "Runs": {
+  "de": "Rennt",
+  "fr": "Court",
+  "es": "Corre",
+  "it": "Corre",
+  "ru": "Бегает",
+  "uk": "Бігає",
+  "ko": "달림",
+  "ja": "はしる"
+ },
+ "Races": {
+  "de": "Flitzt",
+  "fr": "Fonce",
+  "es": "Va a toda prisa",
+  "it": "Sfreccia",
+  "ru": "Носится",
+  "uk": "Носиться",
+  "ko": "질주함",
+  "ja": "かけまわる"
+ },
+ "This figure has no walk animation in the original: it stands.": {
+  "de": "Diese Figur hat im Original keine Laufanimation: sie steht.",
+  "fr": "Ce personnage n'a pas d'animation de marche dans l'original : il reste immobile.",
+  "es": "Este personaje no tiene animación de caminar en el original: se queda quieto.",
+  "it": "Questo personaggio non ha animazione di camminata nell'originale: sta fermo.",
+  "ru": "У этого персонажа в оригинале нет анимации ходьбы: он стоит.",
+  "uk": "У цього персонажа в оригіналі немає анімації ходьби: він стоїть.",
+  "ko": "이 캐릭터는 원작에 걷기 애니메이션이 없어 서 있습니다.",
+  "ja": "この キャラは オリジナルに あるく アニメが ないので とまっています。"
+ },
+ "Textures": {
+  "de": "Texturen",
+  "fr": "Textures",
+  "es": "Texturas",
+  "it": "Texture",
+  "ru": "Текстуры",
+  "uk": "Текстури",
+  "ko": "텍스처",
+  "ja": "テクスチャ"
+ },
+ "blocks replaced": {
+  "de": "Blöcke ersetzt",
+  "fr": "blocs remplacés",
+  "es": "bloques reemplazados",
+  "it": "blocchi sostituiti",
+  "ru": "блоков заменено",
+  "uk": "блоків замінено",
+  "ko": "블록 교체됨",
+  "ja": "ブロック おきかえ"
+ },
+ "No own textures yet.": {
+  "de": "Noch keine eigenen Texturen.",
+  "fr": "Pas encore de textures perso.",
+  "es": "Aún no hay texturas propias.",
+  "it": "Nessuna texture propria.",
+  "ru": "Своих текстур пока нет.",
+  "uk": "Власних текстур ще немає.",
+  "ko": "아직 내 텍스처 없음.",
+  "ja": "じぶんの テクスチャは まだ ありません。"
+ },
+ "Own textures on.": {
+  "de": "Eigene Texturen an.",
+  "fr": "Textures perso activées.",
+  "es": "Texturas propias activadas.",
+  "it": "Texture proprie attive.",
+  "ru": "Свои текстуры включены.",
+  "uk": "Власні текстури увімкнено.",
+  "ko": "내 텍스처 켜짐.",
+  "ja": "じぶんの テクスチャ オン。"
+ },
+ "Own textures off: the original pictures are shown.": {
+  "de": "Eigene Texturen aus: die Originalbilder werden gezeigt.",
+  "fr": "Textures perso désactivées : les images d'origine s'affichent.",
+  "es": "Texturas propias desactivadas: se muestran las imágenes originales.",
+  "it": "Texture proprie disattivate: si vedono le immagini originali.",
+  "ru": "Свои текстуры выключены: показаны оригинальные изображения.",
+  "uk": "Власні текстури вимкнено: показано оригінальні зображення.",
+  "ko": "내 텍스처 꺼짐: 원래 그림이 보입니다.",
+  "ja": "じぶんの テクスチャ オフ: もとの え を ひょうじ します。"
+ },
+ "(no folder)": {
+  "de": "(kein Ordner)",
+  "fr": "(aucun dossier)",
+  "es": "(sin carpeta)",
+  "it": "(nessuna cartella)",
+  "ru": "(без папки)",
+  "uk": "(без теки)",
+  "ko": "(폴더 없음)",
+  "ja": "(フォルダ なし)"
+ },
+ "Moved into the folder.": {
+  "de": "In den Ordner verschoben.",
+  "fr": "Deplace dans le dossier.",
+  "es": "Movido a la carpeta.",
+  "it": "Spostato nella cartella.",
+  "ru": "Перемещено в папку.",
+  "uk": "Переміщено в теку.",
+  "ko": "폴더로 옮겼습니다.",
+  "ja": "フォルダに いれました。"
+ },
+ "Out of the folder.": {
+  "de": "Aus dem Ordner genommen.",
+  "fr": "Sorti du dossier.",
+  "es": "Fuera de la carpeta.",
+  "it": "Fuori dalla cartella.",
+  "ru": "Убрано из папки.",
+  "uk": "Прибрано з теки.",
+  "ko": "폴더에서 뺐습니다.",
+  "ja": "フォルダから だしました。"
+ },
+ "Height chosen: A sets it.": {
+  "de": "Höhe gewählt: A setzt sie.",
+  "fr": "Hauteur choisie : A la pose.",
+  "es": "Altura elegida: A la pone.",
+  "it": "Altezza scelta: A la imposta.",
+  "ru": "Высота выбрана: A ставит её.",
+  "uk": "Висоту вибрано: A ставить її.",
+  "ko": "높이 선택: A 로 설정.",
+  "ja": "たかさを えらびました: A で おきます。"
+ },
+ "Zoom": {
+  "de": "Zoom",
+  "fr": "Zoom",
+  "es": "Zoom",
+  "it": "Zoom",
+  "ru": "Масштаб",
+  "uk": "Масштаб",
+  "ko": "확대",
+  "ja": "ズーム"
+ },
+ "Wheel / L1 / R1: floor height": {
+  "de": "Mausrad / L1 / R1: Bodenhöhe",
+  "fr": "Molette / L1 / R1 : hauteur du sol",
+  "es": "Rueda / L1 / R1: altura del suelo",
+  "it": "Rotella / L1 / R1: altezza del pavimento",
+  "ru": "Колесо / L1 / R1: высота пола",
+  "uk": "Коліщатко / L1 / R1: висота підлоги",
+  "ko": "휠 / L1 / R1: 바닥 높이",
+  "ja": "ホイール / L1 / R1: ゆかの たかさ"
+ },
+ "New folder ...": {
+  "de": "Neuer Ordner ...",
+  "fr": "Nouveau dossier ...",
+  "es": "Nueva carpeta ...",
+  "it": "Nuova cartella ...",
+  "ru": "Новая папка ...",
+  "uk": "Нова тека ...",
+  "ko": "새 폴더 ...",
+  "ja": "あたらしい フォルダ ..."
+ },
+ "Folder made: new rooms go into it.": {
+  "de": "Ordner angelegt: neue Räume kommen hinein.",
+  "fr": "Dossier cree : les nouvelles salles y vont.",
+  "es": "Carpeta creada: las salas nuevas van dentro.",
+  "it": "Cartella creata: le nuove stanze vanno dentro.",
+  "ru": "Папка создана: новые комнаты попадут в неё.",
+  "uk": "Теку створено: нові кімнати потраплять до неї.",
+  "ko": "폴더를 만들었습니다: 새 방이 여기로 들어갑니다.",
+  "ja": "フォルダを つくりました: あたらしい へやは ここに はいります。"
+ },
+ "Rename": {
+  "de": "Umbenennen",
+  "fr": "Renommer",
+  "es": "Renombrar",
+  "it": "Rinomina",
+  "ru": "Переименовать",
+  "uk": "Перейменувати",
+  "ko": "이름 바꾸기",
+  "ja": "なまえを かえる"
+ },
+ "Folder renamed.": {
+  "de": "Ordner umbenannt.",
+  "fr": "Dossier renomme.",
+  "es": "Carpeta renombrada.",
+  "it": "Cartella rinominata.",
+  "ru": "Папка переименована.",
+  "uk": "Теку перейменовано.",
+  "ko": "폴더 이름을 바꿨습니다.",
+  "ja": "フォルダの なまえを かえました。"
+ },
+ "Folder removed: its rooms are now without a folder.": {
+  "de": "Ordner entfernt: seine Räume sind jetzt ohne Ordner.",
+  "fr": "Dossier supprime : ses salles sont maintenant sans dossier.",
+  "es": "Carpeta quitada: sus salas quedan sin carpeta.",
+  "it": "Cartella tolta: le sue stanze ora sono senza cartella.",
+  "ru": "Папка удалена: её комнаты теперь без папки.",
+  "uk": "Теку видалено: її кімнати тепер без теки.",
+  "ko": "폴더를 지웠습니다: 그 방들은 이제 폴더 밖에 있습니다.",
+  "ja": "フォルダを けしました: へやは フォルダの そとに でました。"
+ },
+ "Open / close": {
+  "de": "Auf / zu",
+  "fr": "Ouvrir / fermer",
+  "es": "Abrir / cerrar",
+  "it": "Apri / chiudi",
+  "ru": "Открыть / закрыть",
+  "uk": "Відкрити / закрити",
+  "ko": "열기 / 닫기",
+  "ja": "ひらく / とじる"
+ },
+ "Delete folder": {
+  "de": "Ordner löschen",
+  "fr": "Supprimer le dossier",
+  "es": "Borrar carpeta",
+  "it": "Elimina cartella",
+  "ru": "Удалить папку",
+  "uk": "Видалити теку",
+  "ko": "폴더 지우기",
+  "ja": "フォルダを けす"
+ },
+ "Height here": {
+  "de": "Höhe hier",
+  "fr": "Hauteur ici",
+  "es": "Altura aquí",
+  "it": "Altezza qui",
+  "ru": "Высота здесь",
+  "uk": "Висота тут",
+  "ko": "이곳 높이",
+  "ja": "ここの たかさ"
  }
 }

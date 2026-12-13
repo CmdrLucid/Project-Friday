@@ -13,6 +13,7 @@ tools/patch_savestate.py), chosen in a cross of 4 boxes at the bottom left (up =
  * Test aid LANDSTALKER_SPSIM="f0-f1:S,f:R,f:A" (S save held, L load held, A ok, X back, U / R / D / W directions; f or f0-f1) drives the live logic also in replays.
 v3 (2026-12-09, GitHub #35): OK / back = the game's own buttons as bound (pad AND keyboard; Deck default: pad B = OK, pad A = back like the game's menus), the label shows
   the real buttons of the device used last, Escape no longer quits the game while the picker is open.
+v4 (2026-12-11, user): OK = Action only (Deck X; Action 2 only when Action has no button), the label too (input.c lk_role_caps).
 v2 (2026-12-03, user): the middle box of the cross (SAVE STATE / LOAD STATE, A: OK  B: BACK) has the Mod Workshop's purple behind the text (was see-through: hard to read).
 Needs patch_savestate.py, patch_qsrec.py, patch_keys.py, patch_equip.py, patch_display.py, patch_osdwide.py before it.  Idempotent.  usage: patch_statepick.py path/to/genrecomp"""
 import os, sys
@@ -31,7 +32,9 @@ if VER not in s:
            "          int dir = (*buttons & GEN_BTN_UP) ? 1 : (*buttons & GEN_BTN_RIGHT) ? 2 : (*buttons & GEN_BTN_DOWN) ? 3 : (*buttons & GEN_BTN_LEFT) ? 4 : 0; (void)kq; (void)pq; (void)hold_pad_ql;\n"
            "          /* LK_STPICK v3 (GitHub #35): OK / back = the game's own buttons as bound (OK = Action / Action 2 = Mega Drive A / C, back = Jump = Mega Drive B; pad AND keyboard),\n"
            "             plus the fixed keys Return / Space (OK) and Escape / Backspace (back); before: only the pad's A / B whatever was bound */\n"
-           "          lk_sp_step(frame, d[LK_BQSAVE], d[LK_BQLOAD], d[LK_BC] || d[LK_BA] || keys[SDL_SCANCODE_RETURN] || keys[SDL_SCANCODE_SPACE],\n"
+           "          /* LK_STPICK v4 (user 2026-12-11: 'Action 1 bestaetigen, nicht Action 2' = X on the Deck): OK = Action only (Mega Drive A), Action 2 only when Action has no button\n"
+           "             (like the Mod Workshop, input.c lk_ws_pad3); was Action OR Action 2 */\n"
+           "          lk_sp_step(frame, d[LK_BQSAVE], d[LK_BQLOAD], ((lk_bind_pad[LK_BA] || lk_bind_key[LK_BA] > 0) ? d[LK_BA] : d[LK_BC]) || keys[SDL_SCANCODE_RETURN] || keys[SDL_SCANCODE_SPACE],\n"
            "                     d[LK_BB] || keys[SDL_SCANCODE_ESCAPE] || keys[SDL_SCANCODE_BACKSPACE], dir, buttons); }\n")
     s = s.replace(old, new, 1)
     open(p, "w").write(s)

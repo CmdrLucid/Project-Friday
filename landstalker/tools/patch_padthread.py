@@ -24,7 +24,7 @@ def rep(s, a, b):
 
 # 1. state shared with the readers
 s = rep(s, "#include <stdio.h>\n", r'''#include <stdio.h>
-/* LK_PADTHREAD v3 (tools/patch_padthread.py): all controller work on a worker thread, the Steam Deck HIDAPI driver blocks ~8 ms every 3.4 s */
+/* LK_PADTHREAD v4 (tools/patch_padthread.py): all controller work on a worker thread, the Steam Deck HIDAPI driver blocks ~8 ms every 3.4 s */
 static volatile int lk_pt_run; static SDL_Thread *lk_pt; static SDL_sem *lk_pt_sem;
 static volatile int lk_pc_btn[8][SDL_CONTROLLER_BUTTON_MAX], lk_pc_axis[8][SDL_CONTROLLER_AXIS_MAX], lk_pc_have;
 ''')
@@ -35,6 +35,7 @@ s = rep(s, "static int lk_pad_axis(SDL_GameController **pads, SDL_GameController
         "static int lk_pad_axis(SDL_GameController **pads, SDL_GameControllerAxis a) {\n    int best = 0;\n    if (lk_pt_run) { for (int k = 0; k < 8; k++) { int v = lk_pc_axis[k][a]; if ((v < 0 ? -v : v) > (best < 0 ? -best : best)) best = v; } return best; }   /* LK_PADTHREAD */\n")
 # 3. the worker, after the controller table
 s = rep(s, "static SDL_GameController *lk_pads[8];\n", r'''static SDL_GameController *lk_pads[8];
+void lk_input_padhit(void);   /* input.c LK_KEYS (tools/patch_keys.py): a pad press -> prompts show the pad's buttons */
 static int lk_pt_fn(void *u) {
     int scan = 0; (void)u;
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
@@ -64,9 +65,13 @@ static int lk_pt_fn(void *u) {
             }
         }
         for (int k = 0; k < 8; k++) {
-            if (lk_pads[k]) {
-                for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; b++) lk_pc_btn[k][b] = SDL_GameControllerGetButton(lk_pads[k], (SDL_GameControllerButton)b);
-                for (int a = 0; a < SDL_CONTROLLER_AXIS_MAX; a++) lk_pc_axis[k][a] = SDL_GameControllerGetAxis(lk_pads[k], (SDL_GameControllerAxis)a);
+            if (lk_pads[k]) {   /* v4 (2026-12-12, GitHub #35 Paul: with a pad the prompts showed keyboard keys): the controller events are off, so the worker reports
+                                   every new press / clear stick or trigger move itself (lk_input_padhit); before, one key press switched the prompts to the keyboard for good */
+                int hit = 0;
+                for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; b++) { const int v = SDL_GameControllerGetButton(lk_pads[k], (SDL_GameControllerButton)b); if (v && !lk_pc_btn[k][b]) hit = 1; lk_pc_btn[k][b] = v; }
+                for (int a = 0; a < SDL_CONTROLLER_AXIS_MAX; a++) { const int v = SDL_GameControllerGetAxis(lk_pads[k], (SDL_GameControllerAxis)a), o = lk_pc_axis[k][a];
+                    if ((v > 16000 || v < -16000) && !(o > 16000 || o < -16000)) hit = 1; lk_pc_axis[k][a] = v; }
+                if (hit) lk_input_padhit();
             } else {
                 for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; b++) lk_pc_btn[k][b] = 0;
                 for (int a = 0; a < SDL_CONTROLLER_AXIS_MAX; a++) lk_pc_axis[k][a] = 0;

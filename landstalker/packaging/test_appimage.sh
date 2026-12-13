@@ -49,7 +49,7 @@ echo "== 2/5 built files"
 set -- "$W"/data/builds/*/out
 [ $# -eq 1 ] || fail "expected exactly one build, found $#"
 OUT="$1"
-for f in landstalker lang/index.txt roommap/layout.txt worldmap/map.bin worldmap/rooms.txt; do
+for f in landstalker lang/index.txt roommap/layout.txt worldmap/map.bin worldmap/rooms.txt roomkit.cat; do
     [ -s "$OUT/$f" ] || fail "missing or empty: $f"
 done
 [ -f "$OUT/../DONE" ] || fail "DONE is missing"

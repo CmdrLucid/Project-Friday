@@ -1,0 +1,117 @@
+{
+ "version": 1,
+ "name": "Earth cliff (room 492, 2 units)",
+ "note": "Earth terraces of room 492 (the earth ground comes from the same room). Pieces include the FG layer. Sources found by the 3 x 3 height pattern with exact height differences (survey 2026-12-12, tops with their full FG lip (fg blocks = owned blocks), top + foot pairs). TRIAL: user OK open.",
+ "step": 2,
+ "grass": {
+  "room": 492,
+  "bg_block": 0,
+  "fg_block": 0,
+  "cell": [
+   29,
+   37
+  ]
+ },
+ "pieces": [
+  {
+   "name": "light wall top (face to +y)",
+   "cfg": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    -2,
+    -2,
+    -2
+   ],
+   "room": 492,
+   "by_parity": {
+    "0": [
+     29,
+     35
+    ],
+    "1": [
+     28,
+     35
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "light wall foot",
+   "cfg": [
+    2,
+    2,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "room": 492,
+   "by_parity": {
+    "0": [
+     29,
+     36
+    ],
+    "1": [
+     28,
+     36
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "dark wall top (face to +x)",
+   "cfg": [
+    0,
+    0,
+    -2,
+    0,
+    -2,
+    0,
+    0,
+    -2
+   ],
+   "room": 492,
+   "by_parity": {
+    "0": [
+     45,
+     23
+    ],
+    "1": [
+     45,
+     28
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "dark wall foot",
+   "cfg": [
+    2,
+    0,
+    0,
+    2,
+    0,
+    2,
+    0,
+    0
+   ],
+   "room": 492,
+   "by_parity": {
+    "0": [
+     46,
+     23
+    ],
+    "1": [
+     46,
+     28
+    ]
+   },
+   "fg": true
+  }
+ ]
+}

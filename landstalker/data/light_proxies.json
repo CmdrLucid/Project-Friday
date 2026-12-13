@@ -28673,6 +28673,32 @@
         "why": "the two chains of the castle drawbridge (plane A; the deck itself is walkable floor): remake/recipes/drawbridge_632 (links every 2.6, turned in turn; ends measured: deck edge x 656 / 592 at y 320 z 25 -> wall face y 224 z 69); the rectangle drops the automatic lathes #16 / #17; 2026-11-21, to be checked"
       },
       {
+        "op": "mesh",
+        "cells": [
+          24,
+          13,
+          26,
+          14
+        ],
+        "file": "proxies/tower_632_l.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "the LEFT slim ROUND TOWER of the castle wall beside the drawbridge gate: the height map holds it as a BOX of three blocked cells of height 13 (x 24..26 y 14) in front of the wall (row 13); the drawing is pixel-identical to the 635 round tower, so the measured tower_635 model moved by (+16, -48, 0), remake/recipes/proxy_towers_632.py (HANDOFF NEXT -424, user 2026-12-13 'die sind gleich, 1 Modell reicht')"
+      },
+      {
+        "op": "mesh",
+        "cells": [
+          51,
+          13,
+          53,
+          14
+        ],
+        "file": "proxies/tower_632_r.obj",
+        "surface": true,
+        "floor": 16,
+        "why": "the RIGHT slim ROUND TOWER of the castle wall beside the drawbridge gate: the height map holds it as a BOX of three blocked cells of height 13 (x 51..53 y 14) in front of the wall (row 13); the drawing is pixel-identical to the 635 round tower, so the measured tower_635 model moved by (+448, -48, 0), remake/recipes/proxy_towers_632.py (HANDOFF NEXT -424, user 2026-12-13 'die sind gleich, 1 Modell reicht')"
+      },
+      {
         "op": "remove",
         "cells": [
           44,

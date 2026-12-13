@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "about": "LADDERS of own rooms (user 2026-12-13: first the grey ladder on the rock wall). Every style = FG blocks of a source room: 'mid' (one height unit of rails + rungs, repeated up the wall) and 'bottom' (the foot piece: its upper half are rails, its lower half rails over the source's floor; only the pixels equal to the mid piece at the same place are kept = the rails, the floor goes). The composer (tools/ownroom_compose.c, room file \"ladders\": [[x, y, \"NE\" | \"NW\", style]]) draws the pieces on the face of the wall cell (NE: (x, y - 1), NW: (x - 1, y)) from the foot up to its top, like the source: FG cell (gx - f - k, gy - 1 - f - k), k = 0 (bottom) .. h (wall height); NW = the NE ladder mirrored; the foot cell gets the floor type ladder ($0C NE, $0B NW) and the game's own climbing does the rest (Nigel climbs while the direction toward the wall is held, stays when nothing is pressed, drops with the opposite direction; user 2026-12-13).",
+ "ladders": {
+  "ladder_rock": {
+   "label": "Ladder",
+   "src": 462,
+   "mid": 891,
+   "bottom": 918,
+   "note": "room 462 (Friday's home town, the ladder up the green rock wall at HM (21, 12), floor type $0C, wall height 9): FG blocks $37B (mid, k = 1 .. 8) and $396 (bottom, k = 0); the top block $376 is the ledge lip of the source (our terrain draws its own), the rails above the wall top are clipped by the composer"
+  }
+ }
+}

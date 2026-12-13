@@ -43,3 +43,17 @@ Cuts F / G (2026-12-07, user accepted G): `wipe` takes `rev=True` (original firs
 with the Folder line painted over in the cut, `t3_ws_type0..3` = typing 'Hero' with LANDSTALKER_WSSHOT_EDIT=1, nothing saved); `lang_list` = all languages, CJK font only for Hangul / kanji;
 triple splits centre each clip in its panel. `shoot.py survey ROOMS HOUR TAG` with TAG ending `_off` = light off; `SURVEY_BASE=late|now` (the 'now' base has Lighting off).
 
+
+# Room editor showcase (2026-12-12, user: 'Early Feature Showcase des Raumeditors', music 'Bustling Street' from the user's Mods/music)
+Recipe in `editor_showcase/`, output in `~/.landstalker_trailer/editor/` (never in git): `showcase.mp4` (95 s, 1920x1080 60 fps) + `thumbnail_room_editor.jpg`.
+1. Editor footage: an isolated editor copy (`ed.sh`: own HOME / Mods, modws.dat P line patched, `lang/ws_*.dat` fonts, `--frames 1200`) runs the
+   `storyboard.py` steps (LANDSTALKER_RESCRIPT) at `LANDSTALKER_RESIZE=1920x1080` with the test aid `LANDSTALKER_REVIDEO=<fifo>`: one raw RGB frame per
+   step / per `w<n>` frame, written only after the composer is idle (no half-built pictures); ffmpeg reads the fifo -> `editor_raw.mp4` (30 fps).
+   No rooms in Mods/rooms = the editor starts with an empty 'New room 1024'. Logical points = picture / 3; cursor moves need a no-input step between
+   two presses (`k0`: the editor debounces held directions in real time); the figure cards scroll when a card near the right edge is chosen (pick
+   left to right, the rightmost last); the exit window closes with `B` (a click beside it outside the canvas does not); stairs need a terrace exactly
+   4 heights up (the height selector counts from the ground: 4).
+2. Game clips: `gshot.sh NAME GOTO INPUT FIRST LAST` = hidden full-HD GPU window, ORTEST on rec_20261209_2017 into `game_room.json` (the editor's room
+   + English texts, girl / chicken walking, dog standing), LANDSTALKER_GOTO + input lines, PRESENT_SHOT for every frame -> NAME.mp4.
+3. `render_ed.py [--preview]`: title over the blurred finished room, editor at 86 % on a dark band with captions at the storyboard marks, 'ONE BUTTON:
+   PLAY YOUR ROOM' card, gA (talk) + gB (jump on the dog), end card; music fades out over the last 4 s. `thumb.py` = the YouTube thumbnail (BUILD | PLAY!).

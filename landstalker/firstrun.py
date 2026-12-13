@@ -570,6 +570,8 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
         shutil.copytree(os.path.join(HERE, "lang"), os.path.join(work, "lang"))
     if not os.path.isfile(os.path.join(HERE, "data", "light_proxies.json")):   # v1.9.1 (v1.9.0 bug: data/ was packaged but never copied, the game was built WITHOUT the 3D light shapes)
         raise RuntimeError("The package is incomplete: data/light_proxies.json is missing (" + os.path.join(HERE, "data") + ").")
+    if os.path.isdir(os.path.join(HERE, "roomkit")):   # the room editor's recipes (tools/roomkit_cat.py reads tools/../roomkit), 2026-12-12
+        shutil.copytree(os.path.join(HERE, "roomkit"), os.path.join(work, "roomkit"))
     shutil.copytree(os.path.join(HERE, "data"), os.path.join(work, "data"))   # read by tools/patch_lights.py (tools/../data): light proxy corrections, Blender shapes, object catalogue
     os.makedirs(os.path.join(work, "build", "lang"), exist_ok=True)
     shutil.copy2(os.path.join(HERE, "docs", "symbols.json"), os.path.join(work, "docs", "symbols.json"))
@@ -684,6 +686,14 @@ def build(ui, rom, rom_sha, bid, cc, test=False):
         for n in ("map.bin", "layout.map", "layout_overworld.map", "layout_overworld.map.bake", "rooms.txt"):
             if os.path.isfile(os.path.join(work, "build", "worldmap", n)):
                 shutil.copy2(os.path.join(work, "build", "worldmap", n), os.path.join(work, "out", "worldmap", n))
+    if os.path.isdir(os.path.join(work, "roomkit")):   # own rooms / the room editor (user 2026-12-12: players see the Rooms tab with its grounds): the room kit catalogue
+        ui.progress(97, "Room kit for the room editor (about a minute) ...")   # cut from THIS player's ROM, <exe dir>/roomkit.cat; without it the game runs, the editor has no grounds
+        try:
+            with open(os.path.join(work, "build.log"), "a") as log:
+                r = subprocess.run([sys.executable, os.path.join(work, "tools", "roomkit_cat.py"), rom, os.path.join(work, "out", "roomkit.cat")], cwd=work, stdout=log, stderr=subprocess.STDOUT, env=penv)
+            if r.returncode: print("firstrun: the room kit catalogue failed (see build.log); the game runs without it")
+        except Exception as e:
+            print("firstrun: the room kit catalogue failed:", e)
     # the generated sources are no longer needed: keep only the program (saves disk space)
     rmtree(os.path.join(work, "src"))
     rmtree(os.path.join(work, ".deps"))

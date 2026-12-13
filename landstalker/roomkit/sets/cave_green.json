@@ -1,0 +1,118 @@
+{
+ "version": 1,
+ "name": "Green cave rock wall (room 220 in the palette of 466, 3 units)",
+ "note": "Palette swap of cave_lilac in the palette of room 466 (user rule 2026-12-12: same graphic, other palette = swap; candidates from the palette survey, checked next to room 466).",
+ "step": 3,
+ "grass": {
+  "room": 220,
+  "bg_block": 0,
+  "fg_block": 0,
+  "cell": [
+   17,
+   19
+  ]
+ },
+ "pieces": [
+  {
+   "name": "light wall top (face to +y)",
+   "cfg": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    -3,
+    -3,
+    -3
+   ],
+   "room": 220,
+   "by_parity": {
+    "0": [
+     15,
+     20
+    ],
+    "1": [
+     14,
+     20
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "light wall foot",
+   "cfg": [
+    3,
+    3,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "room": 220,
+   "by_parity": {
+    "0": [
+     14,
+     21
+    ],
+    "1": [
+     15,
+     21
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "dark wall top (face to +x)",
+   "cfg": [
+    0,
+    0,
+    -3,
+    0,
+    -3,
+    0,
+    0,
+    -3
+   ],
+   "room": 220,
+   "by_parity": {
+    "0": [
+     42,
+     9
+    ],
+    "1": [
+     42,
+     10
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "dark wall foot",
+   "cfg": [
+    3,
+    0,
+    0,
+    3,
+    0,
+    3,
+    0,
+    0
+   ],
+   "room": 220,
+   "by_parity": {
+    "0": [
+     43,
+     10
+    ],
+    "1": [
+     43,
+     9
+    ]
+   },
+   "fg": true
+  }
+ ],
+ "palette_room": 466
+}

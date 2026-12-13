@@ -8,13 +8,19 @@ Written at start by firstrun.py from the PLAYER'S ROM into the build folder (ROM
   * TERRAIN set: grass block, straight pieces {cfg (8 neighbour height differences, -128 = outside), parity, (dX, dY) -> block}
   * EXIT LOOKS: source exit (dir, width, door cell, source height) + the source room's BG blocks around it
   * STAIRS: freed stair pixels relative to the source placement (+ 'copied' flag for the railing cut), step heights, blocked side cells
+  * GROUNDS (section GRN7, roomkit/grounds.json): group names (short, full), area names, then per fill ground key, label, card, origin, group, area,
+    kind (0 fill, 1 border), flags (1 = blocked: water), wall set name[24] ('' = the room's set), fill: py x px pattern of blocks (FG already over BG), u8 frames + u16 delay (game loop steps per frame; water = the room's animated tiles),
+    the blocks of frames 1.. (frame 0 = the pattern); border (tools/roomkit_border.py): u16 pictures, u8 frames, u16 delay, [4][512] picture numbers, pictures of frames x 64 pixels
+  * WALS: extra wall sets for grounds with their own wall ("wall" in grounds.json): name, step height, the TERR data of that set
   * ELEMENTS: picture at a canonical placement (anchor (0, 0) at height 0), footprint, light (plant models, plant cells, mesh: cells on the
     4 unit grid + triangles exactly as tools/patch_lights.py builds them, at the source position)
+  * FIGP (2026-12-13): u16 n, per figure (FIGS order) u8 walks (0 = roomkit/figures.json 'walks': false or walk frames = standing frame), u8 speed (units per frame, default 1)
+  * LADR (roomkit/ladders.json): u8 count, per ladder style name[16], label[32], the mid and the bottom piece (256 u16 each: 9 bit colour, 0xFFFF = see-through)
 Format (little endian): 'LKCAT001', then sections 'TAG ' + u32 byte length + data, 'END ' last.  docs/ROOM_EDITOR_PLAN.md has the field list.
 Checked against tools/ownroom_export.py (the Python composer) by tools/ownroom_compose.c's test mode: pixel for pixel."""
 import sys, os, json, struct, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import roomkit, roomterrain as T, roomstairs as RS, romroom, romrender
+import roomkit, roomterrain as T, roomstairs as RS, romroom, romrender, romgfx
 
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, '..', 'data')
 NONE = -128
@@ -25,7 +31,7 @@ def rgb9(c):  # RGB of romrender.md_to_rgb (or a darkened shade) -> nearest 9 bi
     r, g, b = [min(7, (v + 18) // 36) for v in c]; return b << 6 | g << 3 | r
 
 class Blocks:
-    def __init__(self, rom): self.rom = rom; self.ids = {}; self.data = []
+    def __init__(self, rom): self.rom = rom; self.ids = {}; self.data = []; self.org = []   # org: per block 256 x (source room, block id, pixel in that block, layer 0 BG / 1 FG) or None (texture mods in own rooms, section BORG)
     def get(self, room, word):
         k = (room, word & 0x3FF) if word & 0x3FF else (0, 0)   # the painter uses the block id only (roomterrain / roomstairs: & 0x3FF)
         if k in self.ids: return self.ids[k]
@@ -37,19 +43,150 @@ class Blocks:
                 for u in range(16):
                     wd = words[(v // 8) * 2 + u // 8]; i = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
                     px.append(c9(s.pal0[i]) if i else 0)
-        self.ids[k] = len(self.data); self.data.append(px); return self.ids[k]
+        og = [None] * 256 if k == (0, 0) else [(room, word & 0x3FF, n, 0) if px[n] else None for n in range(256)]
+        self.ids[k] = len(self.data); self.data.append(px); self.org.append(og); return self.ids[k]
+    def combo(self, room, bg, fg, frame=0, hf=False, ob=False, fm=0, fgeo=None):   # a fill-ground block: the FG pixels over the BG block (colour index 0 = see-through), one 16 x 16 block;
+        # fg = (top, bottom): the FG plane lies HALF a block (8 px) below the BG grid (roomkit.render: FG (x, y) at column 2 (x - y) + 146, BG at + 148,
+        # both at row x + y), so BG (X, Y) is covered by the BOTTOM tiles of FG (X, Y - 1) (rows 0..7) and the TOP tiles of FG (X + 1, Y) (rows 8..15);
+        # checked 2026-12-12: 0 wrong pixels against the real picture of rooms 492 / 524 / 726 (the old 'whole FG (X + 1, Y) block' gave ~170 000).
+        # frame > 0: with the room's animated tiles at that frame (water, LoadAnimTiles $009D36)
+        ft, fb = (fg if isinstance(fg, tuple) else (0, fg))
+        k = ('combo', room, bg & 0x3FF, ft & 0x3FF, fb & 0x3FF, frame) + (('hf',) if hf else ()) + (('ob',) if ob else ()) + (('fm', fm & 0x3FF, fgeo) if fm else ())   # fgeo = (X, Y, floor cells x0, x1, y0, y1, height): only pixels that lie on the source's floor top count; fm: a floor block word: BG pixels equal to it (same pixel of the floor pattern) become see-through (back walls: the source's floor inside wall blocks, user 2026-12-12 'brauner Streifen'); ob: opaque black pixels (colour index != 0 that shows black) = 0x200 (back walls: the cap / door darkness must cover); hf: the BG block mirrored (back walls: the left wall's mixed-in mirrored right wall)
+        if k in self.ids: return self.ids[k]
+        s = roomkit.Src.get(self.rom, room); px = []; og = []
+        tp = s.tp if not frame else self.anim_tp(room, frame)
+        def pix(w0, v, u):
+            if not w0 & 0x3FF: return 0
+            wd = s.g['blocks'][w0 & 0x3FF][(v // 8) * 2 + u // 8]; return tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[v % 8][u % 8]
+        for v in range(16):
+            for u in range(16):
+                ib = pix(bg, v, 15 - u if hf else u)
+                if fm and ib and ib == pix(fm, v, u):   # the same pixel as the floor pattern AND on the source's floor top (a wall pixel can share the colour index)
+                    X_, Y_, x0_, x1_, y0_, y1_, h_ = fgeo; a_ = (16 * (X_ - Y_) + u + .5) / 16; b_ = (8 * (X_ + Y_) - 192 + v + .5) / 8
+                    fx_, fy_ = (b_ + a_) / 2 + h_, (b_ - a_) / 2 + h_
+                    if x0_ <= fx_ < x1_ and y0_ <= fy_ < y1_: ib = 0
+                fi = pix(ft, v + 8, u) if v < 8 else pix(fb, v - 8, u); i = fi or ib
+                px.append((c9(s.pal0[i]) or (0x200 if ob else 0)) if i else 0)
+                og.append(None if not i or frame else (room, (ft if v < 8 else fb) & 0x3FF, ((v + 8) if v < 8 else (v - 8)) * 16 + u, 1) if fi else (room, bg & 0x3FF, v * 16 + (15 - u if hf else u), 0))   # (animated frames: no origin, they change)
+        self.ids[k] = len(self.data); self.data.append(px); self.org.append(og); return self.ids[k]
+    def anim_tp(self, room, frame):   # the tile cache of a room with its animated tiles at `frame`
+        if not hasattr(self, 'atp'): self.atp = {}
+        if (room, frame) not in self.atp:
+            s = roomkit.Src.get(self.rom, room); self.atp[(room, frame)] = romrender.tile_cache(romgfx.apply_anim(s.g['tiles'], self.rom, s.g['anim'], frame))
+        return self.atp[(room, frame)]
     def blob(self): return struct.pack('<I', len(self.data)) + b''.join(struct.pack('<256H', *p) for p in self.data)
+    def borg(self):   # section BORG (texture mods in own rooms, tools/patch_texmod.py): u32 nkeys, per key u32 (group << 24 | list << 16 | index; list 0xFF = primary)
+        # + u16 palette room (the room whose colours the source block shows: a palette swap's palette room) + u16 0; then per block 256 x u32: 0 = no origin,
+        # else (key + 1) << 9 | layer << 8 | pixel in the source block (v * 16 + u)
+        keys = {}; kl = []; ent = {}
+        def key(room, bid):
+            if (room, bid) not in keys:
+                real = room & 0xFFFF
+                if real not in ent: g = romgfx.room_gfx(self.rom, real); ent[real] = (g['entry'][4], g['entry'][7] >> 5, g['primary'])
+                grp, sec_, npr = ent[real]; pr = roomkit._SWAPS[(room >> 16) - 1][0] if room >> 16 else real
+                kl.append(struct.pack('<IHH', grp << 24 | (0xFF if bid < npr else sec_) << 16 | (bid if bid < npr else bid - npr), pr, 0)); keys[(room, bid)] = len(kl) - 1
+            return keys[(room, bid)]
+        body = b''.join(struct.pack('<256I', *[0 if o is None else (key(o[0], o[1]) + 1) << 9 | o[3] << 8 | o[2] for o in og]) for og in self.org)
+        return struct.pack('<I', len(kl)) + b''.join(kl) + body
 
 def sec(tag, data): return tag.encode() + struct.pack('<I', len(data)) + data
 
 def terrain(rom, B, setname):
     ts = T.TerrainSet(rom, setname)
-    out = struct.pack('<H', B.get(*ts.grass)); pcs = sorted(ts.pieces.items(), key=lambda kv: str(kv[0]))
+    g = B.combo(ts.grass[0], ts.grass[1], ts.grass_fg) if any(w & 0x3FF for w in ts.grass_fg) else B.get(*ts.grass)
+    out = struct.pack('<H', g); pcs = sorted(ts.pieces.items(), key=lambda kv: str(kv[0]))
     out += struct.pack('<I', len(pcs))
     for (cfg, par), piece in pcs:
         out += struct.pack('<8bB', *[NONE if v is None else v for v in cfg], par) + struct.pack('<H', len(piece))
-        for (dX, dY), (r, w) in sorted(piece.items()): out += struct.pack('<bbH', dX, dY, B.get(r, w))
+        fw = ts.fgw.get((cfg, par))
+        for (dX, dY), (r, w) in sorted(piece.items()): out += struct.pack('<bbH', dX, dY, B.combo(r, w, fw[(dX, dY)]) if fw else B.get(r, w))
     return out
+
+def wall_sets(rom, B):   # extra wall sets (roomkit/sets/*.json named by a ground's "wall"): u8 n x (name[24], u8 step, terrain() data)
+    names = sorted({g['wall'] for g in json.load(open(os.path.join(T.KIT, 'grounds.json')))['grounds'] if g.get('wall')})
+    rot = lambda n: 'palrot' in json.load(open(os.path.join(T.KIT, 'sets', n + '.json')))
+    names = [n for n in names if rot(n)] + [n for n in names if not rot(n)]   # rotating sets first: the composer has animation slots for the first 8 only (ownroom_compose.c afr 64..71)
+    assert len(names) <= 32 and sum(map(rot, names)) <= 8, 'too many wall sets for the composer (32, rotating 8)'
+    out = struct.pack('<B', len(names))
+    for n in names:
+        ts = T.TerrainSet(rom, n); pr = ts.d.get('palrot'); out += n.encode()[:23].ljust(24, b'\0') + struct.pack('<B', ts.step) + terrain(rom, B, n)
+        if pr:   # rotating palette colours (magma glow): their colour at step 0 = the source room's, then every step's colours (9 bit)
+            pal = roomkit.Src.get(rom, ts.d['grass']['room']).pal0; k = len(pr['idx'])
+            out += struct.pack('<BBH', pr['steps'], k, pr['delay']) + struct.pack('<%dH' % k, *[c9(pal[i]) for i in pr['idx']])
+            for f in range(pr['steps']): out += struct.pack('<%dH' % k, *[c9(struct.unpack('>H', rom[pr['addr'] + 2 * (k * f + j):][:2])[0]) for j in range(k)])
+        else: out += struct.pack('<BBH', 0, 0, 0)
+    return out
+
+def back_walls(rom, B):   # roomkit/backwalls.json -> section BWAL: u8 n sets; header u8 F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N;
+    # per set key[24], label[32], origin[32], floor[24] (the ground of the same floor: the foot lip only there), then three N x N maps of block ids by SOURCE block (X, Y) (index Y * N + X, 0xFFFF = none):
+    # BG blocks, mirrored BG (left wall middle columns: the right wall block of the same phase, flipped), FG blocks.  The composer maps BG and FG
+    # positions separately and lays the FG half a block lower over the BG (as the game draws the planes), exactly like the preview lktest/wand/bw2.py
+    d = json.load(open(os.path.join(T.KIT, 'backwalls.json'))); r0 = d['source']; F, O, NS, N = d['F'], d['O'], d['NS'], d['N']; IDX, IDY = d['id']; MX0, MX1 = d['mix']['x']; SH = d['mix']['shift']
+    a = romroom.arrays(romroom.decode(rom, r0)); BG, FG = a['BG'], a['FG']; NO = 0xFFFF; FW = BG.get((F + 3, F + 3), 0)   # a plain floor block of the source
+    out = struct.pack('<B', len(d['sets'])) + struct.pack('<13B', F, O, NS, IDX, IDY, d['rdoor'][0], d['rdoor'][1], d['ldoor'][0], d['ldoor'][1], MX0, MX1, SH, N)
+    for st in d['sets']:
+        room = roomkit.pal_swap(r0, st.get('palette_room')); bg, mi, fg = [], [], []
+        for Y in range(N):
+            for X in range(N):
+                w = BG.get((X, Y), 0); bg.append(B.combo(room, w, (0, 0), ob=True, fm=FW, fgeo=(X, Y, 7, 7 + NS, 7, 7 + NS, F - O - 5)) if w & 0x3FF and w & 0x3FF != FW & 0x3FF else NO)
+                w = FG.get((X, Y), 0); fg.append(B.combo(room, w, (0, 0), ob=True) if w & 0x3FF else NO)
+                m = NO
+                if MX0 <= X <= MX1 and Y > X:   # left wall middle column: mirrored right wall block (transpose + flip: right row X + 1, along cell xs of the same phase)
+                    y = Y - X + 7; xs = IDX + ((y - IDY + SH) % 4); Yr = X + 1; rb = BG.get((xs - 7 + Yr, Yr), 0)
+                    if rb & 0x3FF: m = B.combo(room, rb, (0, 0), hf=True, ob=True, fm=FW, fgeo=(X, Y, 7, 7 + NS, 7, 7 + NS, F - O - 5))
+                mi.append(m)
+        out += st['key'].encode()[:23].ljust(24, b'\0') + st['label'].encode()[:31].ljust(32, b'\0') + st.get('origin', '').encode()[:31].ljust(32, b'\0') + st.get('floor', '').encode()[:23].ljust(24, b'\0')
+        out += struct.pack('<%dH' % (N * N), *bg) + struct.pack('<%dH' % (N * N), *mi) + struct.pack('<%dH' % (N * N), *fg)
+    return out
+
+def figures(rom):   # roomkit/figures.json -> section FIGS: u16 n; per figure u8 type, key[24], label[32], 4 poses (facing r = rotation r << 6): int16 x0, y0 (top left relative to the
+    # origin = the entity's centre on the floor), u16 w, h, then w * h u16 pixels (9 bit colour, 0xFFFF = see-through); colours from the figure's own palette (no per-room palette limit)
+    import romsprite
+    d = json.load(open(os.path.join(T.KIT, 'figures.json'))); W = lambda a: struct.unpack('>H', rom[a:a + 2])[0]
+    def gfx_of(t):
+        a = 0x1ABF2
+        for _ in range(512):
+            if rom[a + 1] == t: return rom[a]
+            if rom[a] == 0xFF and rom[a + 1] == 0xFF: return None
+            a += 2
+        return None
+    def pal_of(t):
+        p = [0] * 16; p[1] = 0x0CCC; a = 0x1A453A
+        while rom[a] != 0xFF:
+            if rom[a] == t:
+                v = rom[a + 1]
+                if v & 0x80:
+                    for j in range(7): p[8 + j] = W(0x1A4BA0 + 14 * (v & 0x7F) + 2 * j)
+                else:
+                    for j in range(6): p[2 + j] = W(0x1A47E0 + 12 * (v & 0x7F) + 2 * j)
+            a += 2
+        return p
+    out = b''; n = 0; walk = b''; prm = b''
+    def pose(g, r, k, pal):   # one picture: facing r, animation frame k (0 = standing; 1..3 = the walk cycle of the same animation, 4 frames per animation)
+            fr = romsprite.frame(rom, g, 4 if r in (1, 2) else 0, 4 * k); flip = r & 1; px = {}; ti = 0
+            for (x, y, w, h) in fr['pieces']:
+                for cx in range(w):
+                    for cy in range(h):
+                        for yy in range(8):
+                            for xx in range(8):
+                                b = fr['tiles'][ti * 32 + yy * 4 + xx // 2] if ti * 32 + yy * 4 + xx // 2 < len(fr['tiles']) else 0; c = (b >> 4) & 15 if xx % 2 == 0 else b & 15
+                                if c:
+                                    X = x + cx * 8 + xx; Y = y + cy * 8 + yy
+                                    px[(-X - 1 if flip else X, Y)] = c9(pal[c]) if pal[c] else 0x200   # (0x200: opaque black, the outline)
+                        ti += 1
+            if not px: px = {(0, 0): 0xFFFF}
+            x0 = min(k[0] for k in px); x1 = max(k[0] for k in px); y0 = min(k[1] for k in px); y1 = max(k[1] for k in px); w = x1 - x0 + 1; h = y1 - y0 + 1
+            return struct.pack('<hhHH', x0, y0, w, h) + struct.pack('<%dH' % (w * h), *[px.get((x0 + i, y0 + j), 0xFFFF) for j in range(h) for i in range(w)])
+    for f in d['figures']:
+        t = f['type']; g = gfx_of(t)
+        if g is None: continue
+        pal = pal_of(t); rec = struct.pack('<B', t) + f['key'].encode()[:23].ljust(24, b'\0') + f['label'].encode()[:31].ljust(32, b'\0')
+        fstand = b''.join(pose(g, r, 0, pal) for r in range(4)); rec += fstand
+        fwalk = b''.join(pose(g, r, k, pal) for r in range(4) for k in (1, 2, 3)); walk += fwalk
+        fstand = b''.join(pose(g, r, 0, pal) for r in range(4) for k in (1, 2, 3))   # (the standing frame in the walk order, to compare)
+        out += rec; n += 1
+        prm += struct.pack('<BB', 1 if f.get('walks', True) and fwalk != fstand else 0, int(f.get('speed', 1)))   # FIGP: walks (own walk frames differ from standing + not 'walks': false), speed (units per frame)
+    return struct.pack('<H', n) + out, struct.pack('<H', n) + walk, struct.pack('<H', n) + prm   # FIGS, FIGW (2026-12-12, own figures stage 2: per figure 4 facings x walk frames 1..3, same picture format)
 
 def exit_looks(rom, B, setname):
     looks = json.load(open(os.path.join(T.KIT, 'sets', setname + '.json'))).get('exit_looks', {})
@@ -77,6 +214,48 @@ def stairs(rom, setname):
         out += name.encode()[:15].ljust(16, b'\0') + struct.pack('<hhh', fx, fy, htop) + struct.pack('<6b', *rel) + struct.pack('<6B', *side) + struct.pack('<I', len(px))
         for p in px: out += struct.pack('<hhHB', *p)
     return out
+
+def ladders(rom):   # roomkit/ladders.json: per style name, label, two 16 x 16 pieces (mid, bottom) as 9 bit colours, 0xFFFF = see-through (black = 0, opaque)
+    L = json.load(open(os.path.join(T.KIT, 'ladders.json')))['ladders']; out = struct.pack('<B', len(L))
+    for name, v in sorted(L.items()):
+        s = roomkit.Src.get(rom, v['src'])
+        def idx(b, vv, u):
+            wd = s.g['blocks'][b][(vv // 8) * 2 + u // 8]; return s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)[vv % 8][u % 8]
+        mid = [idx(v['mid'], vv, u) for vv in range(16) for u in range(16)]
+        bot = [idx(v['bottom'], vv, u) for vv in range(16) for u in range(16)]
+        bot = [b if (n < 128 or b == mid[n]) else 0 for n, b in enumerate(bot)]   # lower half: only the rails (= the mid piece's pixel at the same place), the source's floor goes
+        out += name.encode()[:15].ljust(16, b'\0') + v.get('label', name).encode()[:31].ljust(32, b'\0')
+        for piece in (mid, bot): out += struct.pack('<256H', *[c9(s.pal0[i]) if i else 0xFFFF for i in piece])
+    return out
+
+def grounds(B):   # roomkit/grounds.json: the editor's grounds: groups, areas, then per ground key, label, card, origin, group, area, kind and its pixels
+    import roomkit_border as RB
+    g = json.load(open(os.path.join(T.KIT, 'grounds.json'))); groups = g['groups']; areas = g['areas']; L = g['grounds']
+    z = lambda t, n: t.encode()[:n - 1].ljust(n, b'\0')
+    out = struct.pack('<B', len(groups)) + b''.join(z(q['short'], 24) + z(q['name'], 32) for q in groups)
+    out += struct.pack('<B', len(areas)) + b''.join(z(a, 24) for a in areas) + struct.pack('<I', len(L))
+    gk = [q['key'] for q in groups]
+    for e in L:
+        bd = e.get('border'); pat = e.get('pattern', [[[0, 0]]]); py, px = len(pat), len(pat[0])
+        out += z(e['key'], 24) + z(e['label'], 32) + z(e.get('card', ''), 24) + z(e.get('origin', ''), 32) + struct.pack('<BBBBBB', gk.index(e['group']), areas.index(e['area']), 1 if bd else 0, py, px, 1 if e.get('blocked') else 0) + z(e.get('wall', ''), 24)
+        if bd:   # a ground with a border: per quadrant and 3 x 3 neighbourhood the picture number, then the pictures (64 pixels each, roomkit_border.QPIX order)
+            m = RB.make(B.rom, bd)
+            idx, pics, nf, delay = RB.table(m, rgb9, RB.frames(m, bd))
+            out += struct.pack('<HBH', len(pics), nf, delay) + b''.join(struct.pack('<512H', *idx[q]) for q in range(4))
+            out += struct.pack('<%dH' % (64 * nf), *([0xFFFF] * 64 * nf)) + b''.join(struct.pack('<%dH' % (64 * nf), *p) for p in pics[1:])
+            continue
+        src = roomkit.pal_swap(e['room'], e.get('palette_room'), e.get('palette_remap'))   # 'palette_room': the ground drawn in another room's palette (same tileset; red cave 2026-12-12)
+        fgp = lambda r, c: (pat[(r - 1) % py][(c - 1) % px][1], pat[r][c][1])   # pattern [y][x] = (BG (x, y), FG (x + 1, y)): BG (x, y) is covered by FG (x, y - 1) = the FG stored with (x - 1, y - 1), and FG (x + 1, y)
+        for r, row in enumerate(pat):
+            for c, (b, f) in enumerate(row): out += struct.pack('<H', B.combo(src, b, fgp(r, c)))
+        # moving grounds (water): the animated tile group whose VRAM tiles the pattern uses -> its frames (2..4) and delay (game loop steps per frame)
+        s = roomkit.Src.get(B.rom, src); tiles = {wd & 0x7FF for row in pat for b, f in row for w0 in (b, f) if w0 & 0x3FF for wd in s.g['blocks'][w0 & 0x3FF]}
+        hit = [g for g in s.g['anim'] if any(g['dest'] // 32 <= t < (g['dest'] + g['words'] * 2) // 32 for t in tiles)]
+        nf = min(4, hit[0]['frames']) if hit else 1; out += struct.pack('<BH', nf, hit[0]['delay'] if hit else 0)
+        for fr in range(1, nf):
+            for r, row in enumerate(pat):
+                for c, (b, f) in enumerate(row): out += struct.pack('<H', B.combo(src, b, fgp(r, c), fr))
+    return out, len(L)
 
 def mesh_blob(ops):   # the element meshes at their source positions through tools/patch_lights.py --data-bin (the same cells / triangles as the built-in light)
     tmp = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'roomkit_cat_tmp'); os.makedirs(tmp, exist_ok=True)
@@ -133,7 +312,7 @@ if __name__ == '__main__':
     rom = open(sys.argv[1], 'rb').read(); OUT = sys.argv[2]; setname = sys.argv[3] if len(sys.argv) > 3 else 'destel_terrace'
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
-    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('END ', b'')
+    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom); ld = ladders(rom)
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('BORG', B.borg()) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
-    print('roomkit_cat: %s (%.1f MB): %d blocks, set %s' % (OUT, len(data) / 1e6, len(B.data), setname))
+    print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))

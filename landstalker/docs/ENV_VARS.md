@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (585)
+## Environment variables (601)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -13,7 +13,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `GENRECOMP_CHECKLOG` (tools/patch_checklog.py) - Checkpoint log for input recordings (idempotent). GENRECOMP_CHECKLOG=file writes one line every 120 frames, in a live run AND in a replay: [docs: DEBUGGING, FORMATS, INDEX, LESSONS, SOUND_PLAN]
 - `GENRECOMP_DUMPRANGE` (tools/patch_dumpwrap.py) - # GENRECOMP_DUMPRANGE=from:to restricts --ram-dump to those frames (per-frame dumps of a long replay would be gigabytes) [docs: DEBUGGING, HANDOFF, INDEX]
 - `GENRECOMP_INPUTLOG` (tools/patch_inputlog.py) - GENRECOMP_INPUTLOG=file every frame where the pad state changes, append "frame hexmask [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS]
-- `GENRECOMP_INPUTSCRIPT` (tools/lkvdp.c, tools/patch_centre.py, tools/patch_chipline.py, tools/patch_inputlog.py +5) - default On (user 2026-11-26: 'bitte standardmaessig an'); Off in replays of older recordings (like Native Pace) [docs: ACHIEVEMENTS_IDEAS, DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `GENRECOMP_INPUTSCRIPT` (tools/lkvdp.c, tools/patch_centre.py, tools/patch_chipline.py, tools/patch_inputlog.py +5) - default On (user 2026-11-26: 'bitte standardmaessig an'); Off in replays of older recordings (like Native Pace) [docs: ACHIEVEMENTS_IDEAS, DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `GENRECOMP_LINELOG` (tools/patch_linelog.py) - Debug probe (idempotent): GENRECOMP_LINELOG=<frame> prints the VDP register state [docs: DEBUGGING]
 - `GENRECOMP_PERLINE` (tools/patch_perline.py) - text-box HInt, status bars) never happen. GENRECOMP_PERLINE=0 restores the old way. [docs: DEBUGGING, LESSONS, TIMING_PLAN]
 - `LANDSTALKER_ACH` (tools/achieve/achieve.c) - LANDSTALKER_ACH=on,sound (e.g. 1,0) wins over ~/.landstalker_ach [docs: FORMATS, INDEX]
@@ -101,8 +101,9 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_DN_PIXDBG` **(test aid)** (tools/patch_lights.py) - test aid (2026-11-18): LANDSTALKER_DN_PIXDBG=FRAME:LINE prints the door light inputs of every pixel of that line [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_DN_SPRDUMP` **(test aid)** (tools/patch_gpucomp.py) - test aid (2026-11-18): "PATH:FRAME" = this frame's sprite words (224 x 448 uint16) to PATH [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_DOF` **(test aid)** (tools/patch_own.py) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: DEBUGGING, INDEX]
+- `LANDSTALKER_EDOPEN` **(test aid)** (tools/patch_modws.py) - test aid: opens the room editor page at frame N
 - `LANDSTALKER_EFFPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F the workshop's effect preview of N (hex), as the X press does; then the frame where it ends by itself [docs: DEBUGGING, HANDOFF]
-- `LANDSTALKER_ENDING` (tools/patch_ending.py) - Alternate (id 74; ~/.landstalker_ending, env LANDSTALKER_ENDING=0|1 wins; default 0 = Original, user 2026-12-10). [docs: HANDOFF, INDEX]
+- `LANDSTALKER_ENDING` (tools/patch_ending.py) - Alternate (id 74; ~/.landstalker_ending, env LANDSTALKER_ENDING=0|1 wins; default 0 = Original, user 2026-12-10). [docs: FORMATS, HANDOFF, INDEX]
 - `LANDSTALKER_ENDSCENE_AT` **(test aid)** (tools/patch_warp.py) - static long lk_es_at = -1; /* LANDSTALKER_ENDSCENE_AT=frame: the whole ending cutscene CSA_0154 $01556C (gold rain, Friday's dialogue $144..$14D, credits) from any room, a0 = EntitySlot_1 (test aid for the two endings, tools/patch_ending.py) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ENTRYDUMP` (tools/patch_interp.py) - /* LANDSTALKER_ENTRYDUMP=<hex>: print SP and the top stack words each time that function is entered (max 40) */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_EQDIR` **(test aid)** (tools/patch_keys.py) - test aid LANDSTALKER_EQDIR="frame:q" (q 0 up 1 right 2 down 3 left), pressed for 4 frames [docs: DEBUGGING, INDEX]
@@ -194,7 +195,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LAGSTAT` (tools/patch_lagstat.py) - LANDSTALKER_LAGSTAT=path: at every VBlank line bus_advance_inner reads that bit; at exit one line per room is appended to the file: [docs: DEBUGGING, HANDOFF, INDEX, TIMING_PLAN]
 - `LANDSTALKER_LAGSTAT_TRACE` (tools/patch_lagstat.py) - (no comment at the read) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LANDSND` (tools/patch_jumpsnd.py) - env LANDSTALKER_JUMPSND=0|1 / LANDSTALKER_LANDSND=0|1 win.
-- `LANDSTALKER_LANG` (tools/patch_lang.py) - firstrun.py); the setting is ~/.landstalker_lang (LANDSTALKER_LANG=<code> overrides), the Options row (Options > Language) calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are tes [docs: DEBUGGING, HANDOFF, INDEX, TEXT_LAYER]
+- `LANDSTALKER_LANG` (tools/patch_lang.py, tools/texmatfolder.py) - firstrun.py); the setting is ~/.landstalker_lang (LANDSTALKER_LANG=<code> overrides), the Options row (Options > Language) calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are tes [docs: DEBUGGING, HANDOFF, INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGBIN` **(test aid)** (tools/patch_lang.py) - test aid: an explicit file becomes an extra language called 'Test [docs: DEBUGGING, HANDOFF, INDEX, TEXT_LAYER]
 - `LANDSTALKER_LANGDIR` **(test aid)** (tools/patch_lang.py) - calls lk_lang_step() and switches AT ONCE; LANDSTALKER_LANGDIR / LANDSTALKER_LANGBIN=<file> (an extra language 'Test') / LANDSTALKER_LANGLOG=1 (lists every string the game starts) are test aids. English = every hook is a plain pass through. [docs: DEBUGGING, HANDOFF, LESSONS, MODDING, MOD_WORKSHOP_PLAN, TEXT_LAYER]
 - `LANDSTALKER_LANGLOG` **(test aid)** (tools/patch_lang.py) - test aid [docs: INDEX, TEXT_LAYER]
@@ -323,7 +324,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_MODEL_AT` (tools/patch_model.py) - LANDSTALKER_MODEL_AT="f1,f2" toggles at those frames (headless tests); LANDSTALKER_MODEL_GRID=0 hides the grid. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_MODEL_GRID` (tools/patch_model.py) - LANDSTALKER_MODEL_AT="f1,f2" toggles at those frames (headless tests); LANDSTALKER_MODEL_GRID=0 hides the grid. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_MODEL_LOG` (tools/patch_model.py) - Env LANDSTALKER_MODEL=1 switches it on (off by default, debug aid); LANDSTALKER_MODEL_LOG=N prints, every N frames, per entity the game's screen position and the model's (they must agree). [docs: FORMATS]
-- `LANDSTALKER_MODS` (tools/modimport.py, tools/modlayer.py, firstrun.py) - firstrun.py sets LANDSTALKER_MODS for the packages (mods_for_app()); without it: <this tools folder>/../Mods. [docs: DEBUGGING, HANDOFF, INDEX, MODDING, MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_MODS` (tools/modimport.py, tools/modlayer.py, firstrun.py) - firstrun.py sets LANDSTALKER_MODS for the packages (mods_for_app()); without it: <this tools folder>/../Mods. [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MODDING, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_MUSICMOD` (tools/musicmod/musicmod.c) - LANDSTALKER_MUSICMOD=0: own songs off (the original music) [docs: MODDING]
 - `LANDSTALKER_MUSICMOD_DAT` **(test aid)** (tools/musicmod/musicmod.c) - test aid: another musicmod.dat (never rewritten) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_MUSICMOD_LOG` **(test aid)** (tools/musicmod/musicmod.c) - test aid: print what the own music does [docs: DEBUGGING, HANDOFF, LESSONS]
@@ -350,16 +351,20 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OFFMAP_ISL` (tools/patch_own.py) - small separate slivers (not checked yet). LANDSTALKER_OFFMAP_ISL=0: off, =2: every room (sweep) */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_OFFMAP_LOG` (tools/patch_own.py) - (a room load in progress: everything would be an island) [docs: INDEX]
 - `LANDSTALKER_OLDTIMING` (tools/patch_timing.py) - LANDSTALKER_OLDTIMING=1 restores the old behaviour (28 per access, no block costs) for A/B comparison. [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_ORDBG` **(test aid)** (tools/patch_ownroom.py) - test aid: every 10 frames in an own room: Nigel X / Y / Z and how many height map words differ from the own map [docs: INDEX]
+- `LANDSTALKER_ORARRIVE` **(test aid)** (tools/patch_ownroom.py) - test aid: arrival cells outward from a top door (default 2 = the far cell outside, like a bottom exit; lk_or_walkin walks him to the door)
+- `LANDSTALKER_ORDBG` **(test aid)** (tools/patch_ownroom.py) - test aid: where Nigel stands when a room loads + the warp list [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_OREND` **(test aid)** (tools/patch_ownroom.py) - test aid: frame of an 'End test' (as the Options row) [docs: INDEX]
 - `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF, MUSIC_MOD_IDEAS]
-- `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, INDEX]
+- `LANDSTALKER_ORNOREOPEN` **(test aid)** (tools/patch_ownroom.py) - v17; test aid LANDSTALKER_ORNOREOPEN=1: the workshop does not open again
+- `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_ORWALK` (tools/patch_ownroom.py) - 40: the fade-in is over, he walks two cells like at a bottom exit
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
-- `LANDSTALKER_OWNROOM` (tools/patch_ownroom.py) - test switch: own room file (tools/ownroom_export.py) or a folder of them; the rooms get their own room numbers 816..1023; unset = the game is unchanged [docs: ROOM_EDITOR_PLAN]
+- `LANDSTALKER_OWNFIG_LOG` **(test aid)** (tools/patch_ownfig.py) - test aid: talk probes / layer builds [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_OWNROOM` (tools/patch_ownroom.py) - test switch: own room file (tools/ownroom_export.py) or a folder of them; the rooms get their own room numbers 816..1023; unset = the game is unchanged [docs: DEBUGGING, HANDOFF, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_OWN_ACT_CRAM` (tools/patch_own.py) - static int lk_o_actcram; /* LANDSTALKER_OWN_ACT_CRAM=1: the fade level is read from the VDP's CRAM (old way) instead of the game's active palette copy $FF0ED0 */ [docs: INDEX]
 - `LANDSTALKER_OWN_ANIM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
 - `LANDSTALKER_OWN_CAM` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
@@ -431,18 +436,25 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_R3D_TREES` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
 - `LANDSTALKER_R3D_YAW` **(test aid)** (tools/room3d_game.c) - fixed camera (test aid) [docs: INDEX]
 - `LANDSTALKER_R3D_ZOOM` **(test aid)** (tools/room3d_game.c) - test aids: zoom out / pan to look at a whole village [docs: INDEX]
-- `LANDSTALKER_RASHADER` (tools/patch_rashader.py) - is kept in ~/.landstalker_rashader; env LANDSTALKER_RASHADER=path|0 wins. [docs: FORMATS, INDEX]
+- `LANDSTALKER_RASHADER` (tools/patch_rashader.py) - is kept in ~/.landstalker_rashader; env LANDSTALKER_RASHADER=path|0 wins. [docs: DEBUGGING, FORMATS, INDEX]
 - `LANDSTALKER_RASHADER_LIB` **(test aid)** (tools/patch_rashader.py) - test aid: path of librashader.so / .dll (default: next to the game, then the system's) [docs: INDEX]
 - `LANDSTALKER_RAWPRESS` **(test aid)** (tools/patch_keys.py) - Test aid: LANDSTALKER_RAWPRESS="frame:k:NAME,frame:p:N" simulates one raw press for the capture only (k = SDL scancode name, p = pad code number). [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_RECUR` **(test aid)** (tools/modws/roomed.c) - test aid: the cursor cell 'x,y' at the first drawing
+- `LANDSTALKER_RECURSOR` (tools/modws/roomed.c) - LANDSTALKER_RECURSOR=0: the editor cursor moves the old way (up = straight up on screen)
 - `LANDSTALKER_REFILL_AT` (tools/patch_warp.py) - static long lk_refill_at = -1; /* LANDSTALKER_REFILL_AT=frame: reload the margin / full-height strips once (test: do holes at rest vanish?) */ [docs: DEBUGGING, WIDESCREEN_CASES]
 - `LANDSTALKER_REMAKE` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
-- `LANDSTALKER_REPAD` **(test aid)** (tools/modws/roomed.c) - test aid: 'zoom,area,listrow,height[,kind]' set once for pictures (e.g. 1,2,1,3) [docs: INDEX]
+- `LANDSTALKER_REPAD` **(test aid)** (tools/modws/roomed.c) - test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
+- `LANDSTALKER_REPLAN` **(test aid)** (tools/modws/roomed.c) - test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures
+- `LANDSTALKER_RESCRIPT` **(test aid)** (tools/modws/roomed.c) - /* test aid LANDSTALKER_RESCRIPT (2026-12-11, bug test of look A2): one step per page pass, ';' between steps: [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
+- `LANDSTALKER_RESIZE` **(test aid)** (tools/modws/roomed.c) - test aid: page size in pixels for LANDSTALKER_RESCRIPT (default: the window) [docs: DEBUGGING, HANDOFF, LESSONS, ROOM_EDITOR_PLAN]
+- `LANDSTALKER_REVIDEO` **(test aid)** (tools/modws/roomed.c) - { static FILE *vf; static int vinit; /* test aid LANDSTALKER_REVIDEO=<file>: raw RGB24 frames of the page (its size: LANDSTALKER_RESIZE), one per step / per wait frame, each only after the composer is idle (videos of the editor, 2026-12-12) */ [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_REWHEEL` **(test aid)** (tools/modws/roomed.c) - test aid: the wheel open, this tool hovered (pictures)
 - `LANDSTALKER_ROM` (tools/phantomwater.py, tools/rocksurvey.py, tools/waterray.py, tools/funcdiff/selftest/mk.py +1) - the user's own ROM [docs: HANDOFF]
 - `LANDSTALKER_ROOMDUMP` (tools/patch_own.py) - (tools/room3d_proto.c, docs/RENDERER_IDEAS.md): LANDSTALKER_ROOMDUMP=<dir> LANDSTALKER_ROOMDUMP_ROOM=<n> [LANDSTALKER_ROOMDUMP_FRAME=<f>]: once, the room's two layers as full pictures (RGBA, alpha 0 = transparent, 1 = low priority, 2 = high priority; U = x, V = y of the image), the height map and the camera [docs: DEBUGGING, FORMATS, HANDOFF, INDEX, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_ROOMDUMP_FRAME` (tools/patch_own.py) - LANDSTALKER_ROOMDUMP=<dir> LANDSTALKER_ROOMDUMP_ROOM=<n> [LANDSTALKER_ROOMDUMP_FRAME=<f>]: once, the room's two layers as full pictures (RGBA, alpha 0 = transparent, 1 = low priority, 2 = high priority; U = x, V = y of the image), the height map and the camera; local files only, nothing of it goes into git */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `LANDSTALKER_ROOMDUMP_ROOM` (tools/patch_own.py) - docs/RENDERER_IDEAS.md): LANDSTALKER_ROOMDUMP=<dir> LANDSTALKER_ROOMDUMP_ROOM=<n> [LANDSTALKER_ROOMDUMP_FRAME=<f>]: once, the room's two layers as full pictures (RGBA, alpha 0 = transparent, 1 = low priority, 2 = high priority; U = x, V = y of the image), the height map and the camera; local files only, nothing [docs: DEBUGGING, RENDERER_IDEAS]
-- `LANDSTALKER_ROOMEDIT` (tools/modws/modws.c) - the room editor tab (Rooms, last in lk_ws_order) stays hidden unless LANDSTALKER_ROOMEDIT=1 (user 2026-12-10: hidden for the release, nothing removed)
-- `LANDSTALKER_ROOMKIT_CAT` **(test aid)** (tools/patch_ownroom.py, tools/modws/roomed.c) - test aid: another room kit catalogue (default: roomkit.cat next to the game binary)
+- `LANDSTALKER_ROOMEDIT` **(test aid)** (tools/modws/modws.c) - the Rooms tab is gone from the workshop (user 2026-12-12: the room editor is its own Options row); LANDSTALKER_ROOMEDIT=1 shows it again (test aid) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
+- `LANDSTALKER_ROOMKIT_CAT` **(test aid)** (tools/patch_ownroom.py, tools/modws/roomed.c) - test aid: another room kit catalogue (default: roomkit.cat next to the game binary) [docs: DEBUGGING, HANDOFF, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_ROUNDFIG` (tools/patch_gpulight.py) - 2026-11-08 (user: options menu clean-up): no menu row any more, ON with Lighting (GPU light); the env still switches it for tests; the old file is ignored [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_ROUNDFIG_DBG` **(test aid)** (tools/patch_gpulight.py) - Nigel lights the other figure'). Test aid LANDSTALKER_ROUNDFIG_DBG bits: 1 no terrain shadow, 2 no figure-on-figure shadow, 4 no shape, 8 show the figure classes, 16 show the position across the body */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_ROUNDFIG_K` (tools/patch_gpulight.py) - light on the lit pixel, its deviation x LANDSTALKER_ROUNDFIG_K (2.0 since 2026-11-07, was 2.5 after the user's 'mach den Effekt staerker' 2026-11-06; v2 soft knee towards 0.6 .. 1.9). Step 2: figures shadow each other (flames: another figure's silhouette card turned to the light, as lk_lt_shadowed [docs: HANDOFF, INDEX]
@@ -464,12 +476,12 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SHADOW_DEBUG` (tools/patch_shadow.py) - LANDSTALKER_SHADOW_DEBUG=3: what is drawn in every frame [docs: HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_SHADOW_SOFT` (tools/patch_shadow.py) - picture only, ~/.landstalker_softshadow = 1 or LANDSTALKER_SHADOW_SOFT=1 */ [docs: INDEX]
 - `LANDSTALKER_SHARP` (tools/patch_display.py) - LANDSTALKER_SHARP=0 switches it off (old nearest look); exact integer scales are never touched. */ [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_SHBAUTO` **(test aid)** (tools/rashader/panel.c) - test aid: after N ms the open shader bar writes spauto.png (presented window, LANDSTALKER_SHOT_DIR) and closes [docs: DEBUGGING]
+- `LANDSTALKER_SHBAUTO` **(test aid)** (tools/rashader/panel.c) - test aid: after N ms the open shader bar writes spauto.png (presented window, LANDSTALKER_SHOT_DIR) and closes [docs: DEBUGGING, HANDOFF, LESSONS]
 - `LANDSTALKER_SHBCALM` **(test aid)** (tools/rashader/panel.c) - test aid LANDSTALKER_SHBCALM: game loop frames after the menu before the bar opens
 - `LANDSTALKER_SHBKEYS` **(test aid)** (tools/rashader/panel.c) - test aid: letters done one per 150 ms in the open bar: U D L R = directions, A = confirm, Y = default, B = back [docs: INDEX]
 - `LANDSTALKER_SHBOPEN` **(test aid)** (tools/patch_rashader.py) - test aid: opens the shader bar at frame N [docs: DEBUGGING]
 - `LANDSTALKER_SHOT` **(test aid)** (tools/patch_gpucomp.py, tools/patch_shot.py, src/main.c) - frame recorder, no test aid that reads rows (LANDSTALKER_SHOT, GENRECOMP_ASCII, LANDSTALKER_MAPSHOT). [docs: CPU_LIGHT_REMOVAL, DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_SHOT_DIR` (tools/patch_gpu.py, tools/patch_modws.py, tools/patch_own.py, tools/patch_roommap.py +5) - to LANDSTALKER_SHOT_DIR as present_<frame>_<gpu|cpu>.png (compare the two paths). [docs: DEBUGGING, LESSONS]
+- `LANDSTALKER_SHOT_DIR` (tools/patch_gpu.py, tools/patch_modws.py, tools/patch_own.py, tools/patch_roommap.py +6) - to LANDSTALKER_SHOT_DIR as present_<frame>_<gpu|cpu>.png (compare the two paths). [docs: DEBUGGING, HANDOFF, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_SHOT_SCALE` (tools/patch_shot.py) - LANDSTALKER_SHOT_SCALE=<n> repeat every pixel n x n times (default 1) [docs: DEBUGGING]
 - `LANDSTALKER_SHWARM` **(test aid)** (tools/patch_shaderwarm.py) - window, GPU Filters On and Lighting On. LANDSTALKER_SHWARM=0 switches it off (test aid: the old behaviour); LANDSTALKER_SHWARM_SHOT=file.bmp saves the loading screen [docs: HANDOFF]
 - `LANDSTALKER_SHWARM_SHOT` **(test aid)** (tools/patch_shaderwarm.py) - test aid: the loading screen as BMP [docs: HANDOFF]
@@ -525,6 +537,9 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_TALL_STRIPS` (tools/patch_tall.py) - lk_strip_extend in func_table.c, tools/patch_wide.py); LANDSTALKER_TALL_STRIPS overrides */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_TBOX` (tools/patch_tbox.py) - File ~/.landstalker_tbox, env LANDSTALKER_TBOX=0|1 wins (tests). Needs patch_wide.py before it (lk_map_decide, lk_wide_margins). Idempotent. [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_TBOX_DEBUG` (tools/patch_tbox.py) - (no comment at the read) [docs: DEBUGGING]
+- `LANDSTALKER_TEXMODS` **(test aid)** (tools/patch_texmod.py) - texture mods: =file another pack (test aid), =0 off [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_TEXMOD_HD` **(test aid)** (tools/patch_texmod.py) - test aid: =0 = the 1x picture only (HD off) [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_TEXMOD_LOG` **(test aid)** (tools/patch_texmod.py) - test aid: one line per room load
 - `LANDSTALKER_TILEDUMP` (tools/patch_own.py) - static void lk_tile_dump(int tile, int pal) { /* LANDSTALKER_TILEDUMP=dir: authoring aid, writes every tile of known origin once as 8 x 8 RGBA (1x, the palette line of its first use) named like a tile pack entry: `XXXXXX_NNNN.rgba` */ [docs: HANDOFF, INDEX]
 - `LANDSTALKER_TILEPACK` (tools/patch_own.py) - ~/.landstalker_hd = 1, default Off). Entries: LANDSTALKER_TILEPACK=dir (default ~/.landstalker_tilepack): files `XXXXXX_NNNN.rgba` (XXXXXX = hex ROM address of the compressed block, NNNN = decimal tile index in it, 8 x 8 x RGBA = 256 bytes, [docs: INDEX]
 - `LANDSTALKER_TILETEST` (tools/patch_own.py) - alpha 0 = keep the game's pixel), and the test rule LANDSTALKER_TILETEST="0386E4,03DF8A:12" (a whole block, or one tile `block:index`): the tile is tinted magenta (shading kept). Screen renderer only. ---- */ [docs: DEBUGGING, INDEX]
@@ -545,7 +560,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_VOL_MUSIC` (tools/patch_sndsep.py) - effects talk", percent / percent / 0|1), env LANDSTALKER_VOL_MUSIC / _SFX. [docs: DEBUGGING, FORMATS, MUSIC_MOD_IDEAS]
 - `LANDSTALKER_VOL_SFX` (tools/patch_sndsep.py) - (no comment at the read) [docs: FORMATS]
 - `LANDSTALKER_WARP` **(test aid)** (tools/patch_warp.py) - Test aid: LANDSTALKER_WARP="610:12.08,20.04[,Z]" puts Nigel into a room at a spot, like the game's own cutscene warps do [docs: ACHIEVEMENTS_IDEAS, BOSS_RUSH_IDEAS, DEBUGGING, DEBUGGING_INDEX, FORMATS, HANDOFF]
-- `LANDSTALKER_WARP_AT` (tools/patch_warp.py) - default: keep the current Z). LANDSTALKER_WARP_AT=frame (default 880, after the load replay prefix of docs/replays/massan.txt): the warp is done the first time the game [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_WARP_AT` (tools/patch_warp.py) - default: keep the current Z). LANDSTALKER_WARP_AT=frame (default 880, after the load replay prefix of docs/replays/massan.txt): the warp is done the first time the game [docs: DEBUGGING, HANDOFF, INDEX, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_WATER` (tools/patch_water.py) - Reflections (id 52, ~/.landstalker_water, env LANDSTALKER_WATER=0|1 wins), default On. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_WATER_ALPHA` (tools/patch_water.py) - mirror line; water pixels mix it in (alpha LANDSTALKER_WATER_ALPHA, default 0.6 (user 2026-11-06: 'etwas staerker, aber nicht viel'; was 0.5))
 - `LANDSTALKER_WATER_DBG` **(test aid)** (tools/patch_water.py) - Test aid: LANDSTALKER_WATER_DBG=1 (room groups + figures every 60 frames), =2 (water pixels magenta). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
@@ -572,11 +587,11 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSAUTOIMPORT` **(test aid)** (tools/patch_modws.py, tools/modws/modws.c) - test aid (modws.c): ask / keep / replace = import the first good file of <mods>/import at open [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSAUTOMOD` **(test aid)** (tools/patch_modws.py) - test aid: 'block key=text' sets that own text of the shown language at open, saves and applies it [docs: MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_WSCLICKS` **(test aid)** (tools/patch_modws.py) - test aid: 'x,y,clicks;..' window points = left clicks sent to the open workshop (wheel: clicks 0 and y = steps; clicks -1 = a move; clicks -2 = key, x = scancode; clicks -3 = wait x ms) [docs: DEBUGGING, HANDOFF, MOD_WORKSHOP_PLAN]
-- `LANDSTALKER_WSDATA` **(test aid)** (tools/modws/modws.c) - test aid: path of modws.dat (default <exe dir>/lang/modws.dat, then <exe dir>/../build/lang/modws.dat) [docs: DEBUGGING, HANDOFF, MOD_WORKSHOP_PLAN]
-- `LANDSTALKER_WSFONTDIR` **(test aid)** (tools/patch_modws.py) - test aid: folder of the ws_*.dat font table (default <exe dir>/lang, then <exe dir>/../lang) [docs: MOD_WORKSHOP_PLAN]
-- `LANDSTALKER_WSOPEN` **(test aid)** (tools/patch_modws.py) - test aid: opens the Mod Workshop at frame N (Windows / Wine job tests) [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_WSDATA` **(test aid)** (tools/modws/modws.c) - test aid: path of modws.dat (default <exe dir>/lang/modws.dat, then <exe dir>/../build/lang/modws.dat) [docs: DEBUGGING, HANDOFF, LESSONS, MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_WSFONTDIR` **(test aid)** (tools/patch_modws.py, tools/modws/modws.c) - test aid: folder of the ws_*.dat font table (default <exe dir>/lang, then <exe dir>/../lang) [docs: MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_WSOPEN` **(test aid)** (tools/patch_modws.py) - test aid: opens the Mod Workshop at frame N (Windows / Wine job tests) [docs: DEBUGGING, HANDOFF, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_WSPREVIEW_SPEAKER` **(test aid)** (tools/modws/modws.c) - test aid: the speaker's name in the preview [docs: MOD_WORKSHOP_PLAN]
-- `LANDSTALKER_WSSHOT` **(test aid)** (tools/patch_modws.py) - test aid: frames at which the Mod Workshop is written as wsshot_FRAME.png [docs: DEBUGGING]
+- `LANDSTALKER_WSSHOT` **(test aid)** (tools/patch_modws.py) - test aid: frames at which the Mod Workshop is written as wsshot_FRAME.png [docs: DEBUGGING, LESSONS]
 - `LANDSTALKER_WSSHOT_EDIT` (tools/patch_modws.py) - text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) */
 - `LANDSTALKER_WSSHOT_FILTER` **(test aid)** (tools/patch_modws.py) - test aid: filter of the Texts page (0 all, 1 changed, 2 not translated, 3 refused)
 - `LANDSTALKER_WSSHOT_LANG` **(test aid)** (tools/patch_modws.py) - test aid: language code of the Texts page
@@ -584,8 +599,9 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSSHOT_ROW` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Music / Sound effects page [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_WSSHOT_SEARCH` **(test aid)** (tools/patch_modws.py) - test aid: search text of the Texts page
 - `LANDSTALKER_WSSHOT_SEL` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Texts page
-- `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects, 5 rooms) [docs: DEBUGGING]
+- `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects, 5 rooms) [docs: DEBUGGING, LESSONS]
 - `LANDSTALKER_WSSHOT_TYPE` **(test aid)** (tools/patch_modws.py) - test aid: type this as the own text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) [docs: HANDOFF]
+- `LANDSTALKER_WSTAB` **(test aid)** (tools/patch_modws.py) - test aid: open on this tab (0 music .. 5 rooms) [docs: DEBUGGING, HANDOFF, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_WSTEST` (tools/patch_modws.py) - LK_MODWS: the Mod Workshop on F8 (test switch until it is in the options menu) [docs: HANDOFF, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_XBR` (tools/patch_gpu.py) - LANDSTALKER_XBR=0|1: xBR off / on (wins over the saved choice) [docs: HANDOFF]
 - `LANDSTALKER_Z80BOOT` (tools/sndnative.c) - here): the refresh register's per-fetch count and WZ. Env LANDSTALKER_Z80BOOT=gpgx = GPGX's interpreter; =check = ours AND GPGX's on the same state, every register, [docs: HANDOFF, INDEX, SOUND_PLAN]
@@ -622,7 +638,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_fullscreen` (build.sh, tools/patch_fullscreen.py) - -
 - `~/.landstalker_gaia` (tools/patch_gaia.py) - Options > Gameplay > Gaia Effect Original / Live, default Live since 2026-10-25; file ~/.landstalker_gaia, env LANDSTALKER_GAIA=0|1 wins
 - `~/.landstalker_gameplay` (tools/patch_shadow.py) - -
-- `~/.landstalker_gpu` (tools/patch_gpu.py) - -
+- `~/.landstalker_gpu` (tools/patch_gpu.py, tools/trailer/editor_showcase/gshot.sh) - -
 - `~/.landstalker_haze` (tools/patch_haze.py) - -
 - `~/.landstalker_hd` (tools/mktilepack.py, tools/patch_hd.py, tools/patch_options.py) - HD Graphics switch, saved in ~/.landstalker_hd, takes effect at the next start (tools/patch_own.py)
 - `~/.landstalker_houses` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
@@ -631,7 +647,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_items` (tools/patch_lang.py) - -
 - `~/.landstalker_jumpsnd` (tools/patch_jumpsnd.py) - ~/.landstalker_jumpsnd "jump landing"; env LANDSTALKER_JUMPSND / LANDSTALKER_LANDSND win; default 1 1 = original
 - `~/.landstalker_keys` (tools/patch_kbdir.py, tools/patch_keys.py) - -
-- `~/.landstalker_lang` (tools/patch_lang.py, tools/patch_options.py) - Options > Language (root row above Quit Game): next language, applied at once and saved in ~/.landstalker_lang
+- `~/.landstalker_lang` (tools/patch_lang.py, tools/patch_options.py, tools/texmatfolder.py) - Options > Language (root row above Quit Game): next language, applied at once and saved in ~/.landstalker_lang
 - `~/.landstalker_lightengine` (tools/patch_gpulight.py) - v5: Options > Display > Light Engine (id 56, ~/.landstalker_lightengine, env LANDSTALKER_LIGHTENGINE=0|1 wins): 1 GPU (default; the GPU also computes the light blocks, GL5c, user 2026-11-06 'GPU+ kann einfach Standard werden'; old value 2 = GPU), 0 CPU
 - `~/.landstalker_lighting` (tools/gpucmp.sh, tools/lightedges.py, tools/lightshots.sh) - 2026-11-15: CRT filter 0 (the CRT Pro scanlines turned soft light gradients into rows of false edges)
 - `~/.landstalker_names` (tools/patch_lang.py) - -

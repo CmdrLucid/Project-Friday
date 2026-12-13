@@ -1,0 +1,118 @@
+{
+ "version": 1,
+ "name": "Rock wall of the loam cave 576 in the palette of the blue gravel cave 285 (4 units)",
+ "note": "Palette swap of earth_loam (user rule 2026-12-12: same graphic, other palette = swap; both tileset 36). TRIAL: user OK open.",
+ "step": 4,
+ "grass": {
+  "room": 576,
+  "bg_block": 0,
+  "fg_block": 0,
+  "cell": [
+   17,
+   34
+  ]
+ },
+ "pieces": [
+  {
+   "name": "light wall top (face to +y)",
+   "cfg": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    -4,
+    -4,
+    -4
+   ],
+   "room": 576,
+   "by_parity": {
+    "0": [
+     21,
+     27
+    ],
+    "1": [
+     22,
+     27
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "light wall foot",
+   "cfg": [
+    4,
+    4,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "room": 576,
+   "by_parity": {
+    "0": [
+     22,
+     28
+    ],
+    "1": [
+     21,
+     28
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "dark wall top (face to +x)",
+   "cfg": [
+    0,
+    0,
+    -4,
+    0,
+    -4,
+    0,
+    0,
+    -4
+   ],
+   "room": 576,
+   "by_parity": {
+    "0": [
+     15,
+     34
+    ],
+    "1": [
+     15,
+     35
+    ]
+   },
+   "fg": true
+  },
+  {
+   "name": "dark wall foot",
+   "cfg": [
+    4,
+    0,
+    0,
+    4,
+    0,
+    4,
+    0,
+    0
+   ],
+   "room": 576,
+   "by_parity": {
+    "0": [
+     16,
+     34
+    ],
+    "1": [
+     16,
+     35
+    ]
+   },
+   "fg": true
+  }
+ ],
+ "palette_room": 285
+}
