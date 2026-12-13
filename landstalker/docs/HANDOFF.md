@@ -1420,10 +1420,10 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 -426. **NEXT (0a677): the user sets walking speeds in the editor (Movement row) and checks the girl stands.**
--425. **NEXT (0a676): the user tries the ladder again (tap on the wall in the View; climbing from off centre) and looks at walls 5..7 high (grass strip at the foot fixed).**
+-425. **NEXT (0a676): the user tries the ladder again (tap on the wall in the View; climbing from off centre) and looks at walls 5..7 high (grass strip at the foot fixed).** User 2026-12-13: centring at the ladder foot CONFIRMED ('Das Mittelleiter passt jetzt'); placing by wall tap + walls 5..7 not reported yet.
 -424. **LATER (user 2026-12-13, noted on the showcase picture): Mercator 632 castle wall towers beside the gate (both sides) are only height map blocks for the light; build them as round near-final 3D light models (like tower_635 / gate_637 / wall_638), clay preview for the user's OK.**
 -423. **NEXT (0a675): the user tries Well / Stone block (Objects) and Ladder (Stairs) in the room editor and climbs a ladder in Test room.** Then: dog house, round well, rock (need near-final Blender light models first), more ladder styles, the well with a ladder down (exit).
--422. **LATER (0a675): shrink the build: 329 MB light triangles in .rodata (lk_lt_mtri*): share rooms with one map, store compact (int16 / file, LK_LTDATABIN exists), strip debug info; goal < 100 MB.**
+-422. **LATER (0a675): shrink the build: 329 MB light triangles in .rodata (lk_lt_mtri*): share rooms with one map, store compact (int16 / file, LK_LTDATABIN exists), strip debug info; goal < 100 MB.** User 2026-12-13: explained (float -> int16 halves, shared maps, one compressed data file next to the game, read at start), 'lassen wir vorerst, aber behalte es auf der To-Do' -> keep, do not start without asking.
 -420. **LATER (0a674): Channel end corners still 'nicht ganz' right (user 2026-12-13, parked by him: 'lassen wir jetzt mal bleiben'). Before any new try ask him for a sketch of the exact outline; rejected forms are listed in 0a674.**
 -419. **NEXT (0a674): the user paints a wide Channel area in the room editor (stripes gone?) - composer pictures only so far.**
 -418. **DONE 2026-12-13 (0a674, user check = -419). LATER (0a673): ground 'Channel' as an area shows banks on every cell (stripes, user saw it in the showcase draft)** - a channel ground needs edge-aware pieces (banks only at the area border) or stays a 1-cell line ground.
