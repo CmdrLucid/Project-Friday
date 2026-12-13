@@ -10,7 +10,13 @@ key = g<group byte, 2 hex digits>p (primary list) or g<group>s<secondary index> 
 (32 / 64 pixels per block); alpha 0 = the original pixel stays; a block left fully transparent is not replaced.  The game (later: tools/patch_blockrep.py)
 reads <key>.png from Mods/textures/<any folder>/ and replaces whole blocks (not 8 x 8 tiles: tiles shared or mirrored between blocks give no conflicts).
 Colours: the palette of the FIRST room that uses the sheet (line 0, the room palette; room blocks use only line 0).  --used: only blocks that some room's
-map uses are drawn (others transparent).  ROM-derived output: never commit it (the player makes it from his own ROM)."""
+map uses are drawn (others transparent).
+--rooms R1,R2,..: also ROOM SHEETS (see room_sheet) (readable: the blocks as they lie in real rooms): OUTDIR/<key>/areas/<room>_bg.png / <room>_fg.png = the room's background /
+  foreground layer with only this list's blocks, each block at its FIRST place only (later places stay transparent, so a block is painted once);
+  on a layer the 16 x 16 blocks never overlap (block (x, y): BG tile column 2 (x - y) + 148, FG + 146, row x + y = a brick pattern), so the layer picture
+  is a clean template; <room>_view.png = the whole room composed (orientation only); <room>.map = 'layer px py index' per block (the tool that collects a
+  painted area sheet back into <key>.png reads it).  Rooms are chosen greedily (most new blocks first, at most 8) until every used block is placed.
+ROM-derived output: never commit it (the player makes it from his own ROM)."""
 import os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import romgfx, romrender, romroom
@@ -44,6 +50,52 @@ def png_rgba(path, w, h, px):
     raw = b''.join(b'\x00' + bytes(px[y * w * 4:(y + 1) * w * 4]) for y in range(h))
     def c(t, d): x = struct.pack('>I', len(d)) + t + d; return x + struct.pack('>I', zlib.crc32(t + d) & 0xFFFFFFFF)
     open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + c(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + c(b'IDAT', zlib.compress(raw, 9)) + c(b'IEND', b''))
+
+def room_sheet(rom, room, out, names, L):
+    """ROOM SHEETS (--rooms / --areas): the whole room as the modder sees it, background and foreground layer complete (every place of every block,
+    repeats too: a surface is painted as a surface); OUT/rooms/<room>_<NAME>/bg.png, fg.png (16 x 16 blocks in a brick pattern, never overlapping:
+    block (x, y) at BG tile column 2 (x - y) + 148, FG + 146, row x + y), view.png (the composed room, orientation only), blocks.map
+    ('layer px py key index' per placed block; the collect step takes the first PAINTED place of a block and warns when two places of one block differ)."""
+    try: arr = romroom.arrays(romroom.decode(rom, room)); g = romgfx.room_gfx(rom, room)
+    except Exception as ex: print("texmod: room %d: %s" % (room, ex)); return set()
+    e = g['entry']; kp = 'g%02Xp' % e[4]; ks = 'g%02Xs%d' % (e[4], e[7] >> 5)
+    tc = romrender.tile_cache(g['tiles']); pal0 = [0, 0x0CCC] + g['pal0'] + [0]; blocks = g['blocks']; cells = []
+    for lay in ('BG', 'FG'):
+        for (x, y), v in arr[lay].items():
+            if v & 0x3FF and (v & 0x3FF) < len(blocks): cells.append((lay, x, y, v & 0x3FF))
+    if not cells: return set()
+    def place(c): return (8 * (2 * (c[1] - c[2]) + (148 if c[0] == 'BG' else 146)), 8 * (c[1] + c[2]))
+    xs = [place(c)[0] for c in cells]; ys = [place(c)[1] for c in cells]
+    X0, Y0 = min(xs) - 16, min(ys) - 16; W, H = max(xs) - X0 + 32, max(ys) - Y0 + 32
+    nm = names.get(room, '') or 'ROOM'; dd = os.path.join(out, 'rooms', '%d_%s' % (room, nm)); os.makedirs(dd, exist_ok=True)
+    mp = []; got = set()
+    for lay in ('BG', 'FG'):
+        px = bytearray(W * H * 4)
+        for c in cells:
+            if c[0] != lay: continue
+            bx, by = place(c); bx -= X0; by -= Y0; b = blocks[c[3]]
+            key, idx = (kp, c[3]) if c[3] < g['primary'] else (ks, c[3] - g['primary'])
+            mp.append('%s %d %d %s %d' % (lay, bx, by, key, idx)); got.add((key, idx))
+            for k in range(4):
+                w = b[k]; line = (w >> 13) & 3; pix = tc(w & 0x7FF, (w >> 11) & 1, (w >> 12) & 1)
+                for yy in range(8):
+                    for xx in range(8):
+                        ci = pix[yy][xx]
+                        if not ci: continue
+                        rgb = romrender.md_to_rgb(pal0[ci]) if line == 0 else (255, 0, 255)
+                        o = ((by + 8 * (k >> 1) + yy) * W + bx + 8 * (k & 1) + xx) * 4; px[o:o + 4] = bytes((rgb[0], rgb[1], rgb[2], 255))
+        png_rgba(os.path.join(dd, lay.lower() + '.png'), W, H, px)
+    g2, r2, pa, pb, getpal = romrender.rom_planes(rom, room)
+    romrender.png(os.path.join(dd, 'view.png'), W, H, romrender.compose(pa, pb, getpal, X0, Y0, W, H, (0, 0, 0), g2['tiles']))
+    with open(os.path.join(dd, 'blocks.map'), 'w') as f: f.write('# layer px py key index: the 16 x 16 block at px, py of bg.png / fg.png is block <index> of sheet <key>\n' + '\n'.join(mp) + '\n')
+    with open(os.path.join(dd, 'info.txt'), 'w', encoding='utf-8') as f:
+        f.write("Texture template: room %d %s (sheets %s, %s)\n\n" % (room, nm, kp, ks) +
+                "bg.png = the background layer, fg.png = the foreground layer (walls, objects drawn over the background), view.png = the room as seen in the game.\n"
+                "Paint over bg.png / fg.png (same size, or exactly 2x / 4x).  Transparent = the original stays.  The picture is made of 16 x 16 blocks; the same block\n"
+                "appears in many places (a floor, water): the game uses the FIRST place you painted, so paint every place of a block the same way (a warning names\n"
+                "the places that differ).  A change applies in every room that uses the block.\n")
+    print("texmod: room %d (%s): %d placed blocks, %d different" % (room, nm, len(cells), len(got)), flush=True)
+    return got
 
 def main():
     if len(sys.argv) < 3: print(__doc__); sys.exit(1)
@@ -101,5 +153,7 @@ def main():
                     "Colours come from room %d; other rooms using this sheet may have other colours.\n" % (key, key, key, key, room))
         n_done += 1; print("texmod: %s: %d blocks, first room %d (%s), %d rooms" % (key, n, room, names.get(room, '?'), len(rl)), flush=True)
     print("texmod: %d sheets -> %s" % (n_done, out))
+    if '--rooms' in sys.argv:
+        for r in sys.argv[sys.argv.index('--rooms') + 1].split(','): room_sheet(rom, int(r), out, names, L)
 
 if __name__ == '__main__': main()
