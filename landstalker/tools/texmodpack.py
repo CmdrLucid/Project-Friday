@@ -116,10 +116,10 @@ def collect(mods, rom=None):
             try: picture = png_read(pic)
             except (ValueError, zlib.error, struct.error, OSError) as e: print('texmodpack: materials/%s.png: %s (skipped; 8 bit PNG needed)' % (s, e)); continue
             for q in sf.get(s, []):
-                res = texmaterial.paint(rom, picture, q['lists'], q['colours'], q.get('specks', []), 4, con, L, log=lambda t: print(t.replace('texmaterial:', 'texmodpack: material ' + s + ':', 1)), min_share=q.get('min_share', 0.0), palette_room=q.get('palette_room'))
+                res = texmaterial.paint(rom, picture, q['lists'], q['colours'], q.get('specks', []), 4, con, L, log=lambda t: print(t.replace('texmaterial:', 'texmodpack: material ' + s + ':', 1)), min_share=q.get('min_share', 0.0), palette_room=q.get('palette_room'), exclude=q.get('exclude'))
                 for key, blocks in res.items():
                     m = KEY.match(key); grp = int(m.group(1), 16); lst = 0xFF if m.group(2) == 'p' else int(m.group(3))
-                    for idx, (n, blk, cm, rp) in blocks.items(): got[(grp, lst, idx)] = (n, blk, pic, 3, cm, rp)   # flags 1 = ground layer only, 2 = tint to the room's palette
+                    for idx, (n, blk, cm, rp) in blocks.items(): got[(grp, lst, idx)] = (n, blk, pic, (1 if q.get('ground_only', True) else 0) | 2, cm, rp)   # flags 1 = ground layer only (texsurfaces 'ground_only', default true), 2 = tint to the room's palette
     for _, kind, p in sorted(items):
         if kind == 0:
             if rom is None: print('texmodpack: %s: material mods need the ROM (skipped)' % p); continue

@@ -1,5 +1,5 @@
 {
- "_about": "Surfaces for material mods (tools/texmaterial.py, tools/texmodpack.py material.json; HANDOFF 0a686). Per surface: the block lists (tools/texmod.py keys g<group>p / g<group>s<n>) it appears in, its palette colours (line 0) and its grain colours. Grows as surfaces are measured (each entry: where it was checked). min_share = the part of a block's drawn pixels that must be the surface (where the same colours also shade cliffs / stairs / beams); preview_room = the room the Mods/textures/materials/_preview picture is cut from. palette_room = the room whose colours the material is matched to (the game tints it for other rooms).",
+ "_about": "Surfaces for material mods (tools/texmaterial.py, tools/texmodpack.py material.json; HANDOFF 0a686). Per surface: the block lists (tools/texmod.py keys g<group>p / g<group>s<n>) it appears in, its palette colours (line 0) and its grain colours. Grows as surfaces are measured (each entry: where it was checked). min_share = the part of a block's drawn pixels that must be the surface (where the same colours also shade cliffs / stairs / beams); preview_room = the room the Mods/textures/materials/_preview picture is cut from. palette_room = the room whose colours the material is matched to (the game tints it for other rooms). ground_only (default true) = only on the ground (BG) layer; exclude = {list: [block indices]} measured as no surface.",
  "surfaces": {
   "dirt": [
    {
@@ -15,9 +15,22 @@
      2,
      13
     ],
-    "checked": "2026-12-13: route 424 after Massan + Massan 592 paths (rec_20261117_1737 pictures)",
+    "checked": "2026-12-13: route 424 after Massan + Massan 592 paths (rec_20261117_1737 pictures); FG pieces: the small dirt triangles at grass tips and cliff tops are ground (painted), the bridge planks are excluded (room ids 13 14 18 859 861 862)",
     "preview_room": 424,
-    "palette_room": 424
+    "palette_room": 424,
+    "ground_only": false,
+    "exclude": {
+     "g0Cp": [
+      13,
+      14,
+      18
+     ],
+     "g0Cs0": [
+      121,
+      123,
+      124
+     ]
+    }
    },
    {
     "lists": [
@@ -33,8 +46,9 @@
      13
     ],
     "min_share": 0.5,
-    "checked": "2026-12-13: Massan 592 (previews: min_share 0 also took the stone stairs, house beams, cliff patches; 0.7 lost edge pieces of the ground)",
-    "palette_room": 592
+    "checked": "2026-12-13: Massan 592 (previews: min_share 0 also took the stone stairs, house beams, cliff patches; 0.7 lost edge pieces of the ground); FG pieces here = cliff faces and fence parts: ground layer only",
+    "palette_room": 592,
+    "ground_only": true
    }
   ]
  }

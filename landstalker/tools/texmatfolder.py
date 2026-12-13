@@ -87,7 +87,7 @@ def where(rom, lists, L, names):
     return out
 
 
-def preview(rom, room, colours, specks, path, min_share=0.0, max_group=12, size=(320, 200), S=2, maskview=False, layers=('BG', 'FG')):
+def preview(rom, room, colours, specks, path, min_share=0.0, max_group=12, size=(320, 200), S=2, maskview=False, layers=('BG', 'FG'), exclude=None):
     """a piece of the room (both layers), the surface's pixels bright, the rest dimmed to 30 %, at 2x -> PNG"""
     import romgfx, romrender, romroom, texmod, texmaterial
     masks = {}
@@ -100,6 +100,9 @@ def preview(rom, room, colours, specks, path, min_share=0.0, max_group=12, size=
             if not b or b >= len(B): continue
             ox, oy = 8 * (2 * (x - y) + (148 if lay == 'BG' else 146)), 8 * (x + y)
             m = masks.get(b)
+            if m is None and exclude:   # a block measured as no surface
+                ek, ei = ('g%02Xp' % g['entry'][4], b) if b < g['primary'] else ('g%02Xs%d' % (g['entry'][4], g['entry'][7] >> 5), b - g['primary'])
+                if ei in exclude.get(ek, ()): m = masks[b] = [[0.0] * 16 for _ in range(16)]
             if m is None:   # the same surface test as the painting (tools/texmaterial.py surface_mask, >= 24 pixels)
                 idx = [[0] * 16 for _ in range(16)]; l0 = [[False] * 16 for _ in range(16)]
                 for k in range(4):
@@ -145,7 +148,7 @@ def refresh(rom, mods, log=print):
         prev = os.path.join(d, '_preview', s + '.png')
         if rom and not os.path.isfile(prev):
             e0 = next((e for e in sf[s] if e.get('preview_room') is not None), None); room = e0['preview_room'] if e0 else None
-            if room is not None and preview(rom, room, e0['colours'], e0.get('specks', []), prev, e0.get('min_share', 0.0)): log('texmodpack: preview %s written' % os.path.relpath(prev, mods))
+            if room is not None and preview(rom, room, e0['colours'], e0.get('specks', []), prev, e0.get('min_share', 0.0), layers=('BG',) if e0.get('ground_only', True) else ('BG', 'FG'), exclude=e0.get('exclude')): log('texmodpack: preview %s written' % os.path.relpath(prev, mods))
         out[s] = {"picture": s + '.png', "picture found": found, "on": on, "contrast": con, "used in": where(rom, lists, L, names) if rom else [], "preview": "_preview/" + s + ".png"}
         if found and on: jobs.append((s, pic, con))
     txt = json.dumps({"_about": "Written by the game at every start (tools/texmatfolder.py). Put <surface>.png next to this file; you may change \"contrast\" and \"on\".", "materials": out}, ensure_ascii=False, indent=1) + "\n"

@@ -93,7 +93,7 @@ def is_surface(idx, m, min_share=0.0):
     return area >= 24 and drawn > 0 and area >= min_share * drawn
 
 
-def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=print, min_share=0.0, palette_room=None):
+def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=print, min_share=0.0, palette_room=None, exclude=None):
     """picture = (w, h, RGBA bytes); keys = block list keys -> {key: {block index: (N, 16N x 16N RGBA bytes, colour mask, reference palette)}}:
     colour mask = bit i set for the palette colours the block's surface is drawn with, reference palette = the 13 room colours 2..14 (Mega Drive words)
     the material was matched to (palette_room, else the list's first room); the game tints each block to the palette of the room it shows (LK_TEXMOD v4)"""
@@ -123,7 +123,7 @@ def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=pr
         out = res.setdefault(key, {})
         for i, (idx, l0) in enumerate(pics):
             m = masks[i]; area = sum(map(sum, m))
-            if not is_surface(idx, m, min_share): continue
+            if not is_surface(idx, m, min_share) or i in (exclude or {}).get(key, ()): continue   # (exclude: blocks measured as no surface, e.g. bridge planks)
             full = area >= 250; buf = bytearray(16 * N * 16 * N * 4)
             def other_near(x, y):   # the nearest original pixel of the OTHER surface
                 for r in (1, 2, 3):
