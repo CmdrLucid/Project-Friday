@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 61-66
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1202-1213
 - 1. Where we are: lines 1214-1426
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1427-1895
-- 3. How the user works (important): lines 1896-1911
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1912-1936
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1937-1945
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1946-1951
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1952-2000
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2001-2010
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2011-2012
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2013-2015
-- NEXT STEPS, newest first: -428 1428, -427 1429, -426 1430, -425 1431, -424 1432, -423 1433, -422 1434, -420 1435, -419 1436, -418 1437
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1427-1896
+- 3. How the user works (important): lines 1897-1912
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1913-1937
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1938-1946
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1947-1952
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 1953-2001
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2002-2011
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2012-2013
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2014-2016
+- NEXT STEPS, newest first: -429 1428, -428 1429, -427 1430, -426 1431, -425 1432, -424 1433, -423 1434, -422 1435, -420 1436, -419 1437
 - Newest entries:
   - 0a680 line 198: 2026-12-13 morning 2 (Deck, Opus 5.5 lead, no agents; hidden-window runs with window shots, NOT played by t...
   - 0a679 line 200: 2026-12-13 morning (Deck, Opus 5.5 lead, no agents; composer test rooms + scripted isolated editor run, NOT...
@@ -1425,6 +1425,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-429. **NEXT (user 2026-12-13): TEXTURE MODS in the Mod Workshop.** Decisions: a 'Textures' area; templates = sheets of 16 x 16 BLOCKS (Landstalker's 2 x 2 tile blocks; what belongs together lies together, e.g. a whole house), cut from the player's ROM into Mods/textures/<name>/ + a grid helper file + short how-to; the modder paints 1x / 2x / 4x (bigger = HD, which then switches on by itself); REPLACEMENT PER BLOCK, NOT PER 8 x 8 TILE (variant 2: the renderer knows the block map, so tiles shared / mirrored between blocks give no conflicts); move the old tile pack (~/.landstalker_tilepack, LK_HD tile replacement in patch_own.py lk_rep_*) into the Project-Friday folder (own-folder rule); own editor rooms later. AI TEST (Magnific, free plan: upscale is paid-only, images_generate with the 1x magma crop of room 524 as reference, 2 variants; scratch ~/Project-Friday-Test/lktest/texmod/vergleich_a/b.png): pretty painted basalt + lava, but the LAYOUT is NOT kept (slabs, steps and cracks invented elsewhere) -> AI pictures cannot replace a room crop 1:1; for AI-made textures generate a seamless material and let our tool map it onto the blocks.
 -428. **NEXT (0a680): the user holds START in a test room (1 s ends the test; hint at the start and while held).**
 -427. **NEXT (0a679): the user checks magma / lava on the front row (no row outside any more) and paints floor outside the room in the Plan (the room grows; 'Room eraser' ends it).**
 -426. **NEXT (0a677): the user sets walking speeds in the editor (Movement row) and checks the girl stands.**
