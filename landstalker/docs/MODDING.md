@@ -65,6 +65,23 @@ Friday hints: block `friday` {hint id: gentle text} (the level the game shows); 
 - Longer names: the line breaks were made for ~6 letters (langwrap NAMEW); the runtime word wrap LK_LGWRAP v1 breaks a line that gets too long, so a long name may only add a line.
 - Tested headless 2026-11-22: de nigel = Siegfried -> de.bin +1056 bytes (4 letters x 2 bytes x 132 uses), de.jpn.bin identical; ru 'Fräulein' / '{x}' / unknown key refused; mod deleted -> `modlayer sync` rebuilt de byte-identical to the plain build; page (Chrome headless, lone copy) shows 23 names, refused ones red.
 
+## Texture mods (2026-12-13; tools/texmodpack.py at every start, game side tools/patch_texmod.py LK_TEXMOD v3)
+Everything lives in `<mods>/textures/<your mod folder>/`; the Mod Workshop's Mods page switches all texture mods on / off at once (row 'Textures').
+**Material mods (the easy way, user 2026-12-13: one material instead of dozens of tiles):** put ONE seamless top-down picture of a surface
+(8 bit PNG, e.g. 1024 x 1024) and a `material.json` into the folder:
+
+    {"materials": [{"picture": "dirt.png", "surface": "dirt", "scale": 4, "contrast": 0.8}]}
+
+At the next start every block of that surface in every room is painted from it (tools/texmaterial.py): the picture is laid on the ground (isometric),
+the edges to the neighbouring surface (grass) are drawn again finely, the colours are moved to the original's (`contrast` = how strong the picture's
+own light / dark variation stays, 0.8 default). `scale` 4 = full HD detail (2 = half). Known surfaces: tools/texsurfaces.json (now: `dirt` around
+Massan; more as they are measured). Advanced: `"lists": ["g0Cp", "g0Cs0"], "colours": [3, 4], "specks": [2, 13]` instead of `surface`.
+The first start after a change paints (a few seconds); later starts reuse the result. Problems are printed by the start script (unknown surface,
+missing picture, picture outside the textures folder, not an 8 bit PNG).
+**Painted sheets (exact control):** `tools/texmod.py ROM OUT` makes the block sheets `<key>.png` of the player's ROM; paint over them (1x, 2x or 4x
+size; transparent = original) and put them into the folder. A painted sheet wins over a material in the same folder; a folder that sorts later wins
+over an earlier one.
+
 ## Later layers (ideas)
 Only after the user asks (not listed on the page).
 

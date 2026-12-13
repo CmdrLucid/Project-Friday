@@ -91,7 +91,7 @@ def sync(rom, src, outdir):
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
     r = subprocess.run([sys.executable, os.path.join(here, "modwsdata.py"), rom, src, outdir, mods_dir()], capture_output=True, text=True, timeout=120)   # the in-game Mod Workshop's data (outdir/modws.dat, only when an input changed)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
-    r = subprocess.run([sys.executable, os.path.join(here, "texmodpack.py"), outdir, mods_dir()], capture_output=True, text=True, timeout=600)   # texture mods (<mods>/textures/**/<key>.png -> outdir/texmods.dat, tools/patch_texmod.py)
+    r = subprocess.run([sys.executable, os.path.join(here, "texmodpack.py"), outdir, mods_dir(), rom], capture_output=True, text=True, timeout=600)   # texture mods (<mods>/textures/**/<key>.png -> outdir/texmods.dat, tools/patch_texmod.py)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
     r = subprocess.run([sys.executable, os.path.join(here, "musicmod.py"), outdir, mods_dir()], capture_output=True, text=True, timeout=60)   # own songs (<mods>/music/music.json -> outdir/musicmod.dat)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])

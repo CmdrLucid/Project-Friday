@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""texmodpack.py OUT_LANG [MODS_DIR]  -- TEXTURE MODS, the collect step (HANDOFF NEXT -429; user 2026-12-13 'direkt mit dem Einbau anfangen').
+"""texmodpack.py OUT_LANG [MODS_DIR [ROM]]  -- TEXTURE MODS, the collect step (HANDOFF NEXT -429; user 2026-12-13 'direkt mit dem Einbau anfangen').
 Reads every painted texture template under <mods>/textures/ (any sub folder, one folder per mod) and writes OUT_LANG/texmods.dat for the game
 (tools/patch_texmod.py reads it at the first room; tools/modlayer.py sync runs this at every start).  No template painted = the file is removed
 (the game is bit exact then).
 
+MATERIAL MODS (2026-12-13, HANDOFF 0a686): a folder with material.json {"materials": [{"picture": "dirt.png", "surface": "dirt", "scale": 4, "contrast": 0.8}]}
+(surface from tools/texsurfaces.json; advanced: "lists" + "colours" [+ "specks"] instead) -> tools/texmaterial.py paints every block of that surface from
+the one seamless picture (needs the ROM argument); painted sheets in the same folder win over its materials.
 Templates understood now: LIST SHEETS <key>.png (tools/texmod.py: key g<group 2 hex>p = primary block list, g<group>s<0..7> = secondary list;
 16 blocks of 16 x 16 per row, block index = row * 16 + column), painted at 1x, 2x or 4x (width 256 / 512 / 1024).  Editor piece templates
 (HANDOFF -429) are cut from the same lists and resolve to the same (key, index) entries, so the game side does not change for them.
@@ -70,16 +73,53 @@ def png_read(path):
     return w, h, bytes(rgba)
 
 
-def collect(mods):
-    """{(group, list, index): (scale, RGBA bytes, source)} from <mods>/textures"""
+def material_jobs(path, root, real):
+    """the jobs of one material.json: [(picture path, list keys, colours, specks, scale, contrast)] (bad entries: a line, skipped)"""
+    import json
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import texmaterial
+    try: d = json.load(open(path, encoding='utf-8-sig'))
+    except (OSError, ValueError) as e: print('texmodpack: %s unreadable (%s)' % (path, e)); return []
+    jobs = []; sf = texmaterial.surfaces()
+    for k, e in enumerate(d.get('materials', []) if isinstance(d, dict) else []):
+        if not isinstance(e, dict) or not isinstance(e.get('picture'), str): print('texmodpack: %s entry %d: no "picture"' % (path, k + 1)); continue
+        pic = os.path.realpath(os.path.join(os.path.dirname(path), e['picture']))
+        if not pic.startswith(real + os.sep) or not os.path.isfile(pic) or os.path.getsize(pic) > MAXSIZE: print('texmodpack: %s entry %d: picture %s missing, too large or outside the textures folder' % (path, k + 1, e['picture'])); continue
+        N = e.get('scale', 4); N = N if N in (1, 2, 4) else 4; con = e.get('contrast', 0.8); con = con if isinstance(con, (int, float)) and 0 <= con <= 3 else 0.8
+        if isinstance(e.get('surface'), str):
+            if e['surface'] not in sf: print('texmodpack: %s entry %d: surface "%s" unknown (known: %s)' % (path, k + 1, e['surface'], ', '.join(sorted(sf)))); continue
+            for q in sf[e['surface']]: jobs.append((pic, q['lists'], q['colours'], q.get('specks', []), N, con))
+        elif isinstance(e.get('lists'), list) and isinstance(e.get('colours'), list):   # advanced: own block lists and colours
+            jobs.append((pic, [str(v) for v in e['lists']], [int(v) for v in e['colours']], [int(v) for v in e.get('specks', [])], N, con))
+        else: print('texmodpack: %s entry %d: needs "surface" (or "lists" + "colours")' % (path, k + 1))
+    return jobs
+
+
+def collect(mods, rom=None):
+    """{(group, list, index): (scale, RGBA bytes, source)} from <mods>/textures: per folder (sorted; a later folder wins an overlap) its
+    MATERIAL MODS first (material.json -> tools/texmaterial.py, needs the ROM), then its painted sheets (they win over its materials)"""
     root = os.path.join(mods, 'textures'); real = os.path.realpath(root); got = {}
     if not os.path.isdir(root): return got
-    files = []
+    items = []
     for dp, dn, fn in os.walk(root):
         dn.sort()
         for f in fn:
-            if f.lower().endswith('.png') and KEY.match(f[:-4]): files.append(os.path.join(dp, f))
-    for p in sorted(files):
+            if f.lower() == 'material.json': items.append((dp, 0, os.path.join(dp, f)))
+            elif f.lower().endswith('.png') and KEY.match(f[:-4]): items.append((dp, 1, os.path.join(dp, f)))
+    L = None
+    for _, kind, p in sorted(items):
+        if kind == 0:
+            if rom is None: print('texmodpack: %s: material mods need the ROM (skipped)' % p); continue
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import texmaterial, texmod
+            if L is None: L = texmod.lists(rom)
+            for pic, keys, cc, sc, N, con in material_jobs(p, root, real):
+                try: picture = png_read(pic)
+                except (ValueError, zlib.error, struct.error, OSError) as e: print('texmodpack: %s: %s (skipped; material pictures: 8 bit PNG)' % (pic, e)); continue
+                res = texmaterial.paint(rom, picture, keys, cc, sc, N, con, L, log=lambda t: print(t.replace('texmaterial:', 'texmodpack: material', 1)))
+                for key, blocks in res.items():
+                    m = KEY.match(key); grp = int(m.group(1), 16); lst = 0xFF if m.group(2) == 'p' else int(m.group(3))
+                    for idx, (n, blk) in blocks.items(): got[(grp, lst, idx)] = (n, blk, pic)
+                print('texmodpack: %s: material %s' % (os.path.relpath(p, root), os.path.basename(pic)))
+            continue
         rp = os.path.realpath(p)
         if not rp.startswith(real + os.sep): print('texmodpack: %s leads outside the textures folder (skipped)' % p); continue
         if os.path.getsize(rp) > MAXSIZE: print('texmodpack: %s is larger than 32 MB (skipped)' % p); continue
@@ -94,7 +134,7 @@ def collect(mods):
             blk = b''.join(px[((by + y) * w + bx) * 4:((by + y) * w + bx + B) * 4] for y in range(B))
             if not any(blk[3::4]): continue
             k = (grp, lst, idx)
-            if k in got: print('texmodpack: block %d of %s is painted in %s and %s: %s wins' % (idx, os.path.basename(p), got[k][2], p, p))
+            if k in got and os.path.dirname(got[k][2]) != os.path.dirname(p): print('texmodpack: block %d of %s is painted in %s and %s: %s wins' % (idx, os.path.basename(p), got[k][2], p, p))
             got[k] = (N, blk, p); n += 1
         print('texmodpack: %s: %d blocks at %dx' % (os.path.relpath(p, root), n, N))
     return got
@@ -103,6 +143,7 @@ def collect(mods):
 def main():
     if len(sys.argv) < 2: print(__doc__); sys.exit(1)
     out = os.path.join(sys.argv[1], 'texmods.dat')
+    rom = open(sys.argv[3], 'rb').read() if len(sys.argv) > 3 and os.path.isfile(sys.argv[3]) else None   # the ROM (material mods)
     if len(sys.argv) > 2: mods = sys.argv[2]
     else:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import modlayer; mods = modlayer.mods_dir()
@@ -115,13 +156,17 @@ def main():
         for dp, dn, fn in os.walk(root):
             dn.sort()
             for f in sorted(fn):
-                if f.lower().endswith('.png'):
+                if f.lower().endswith('.png') or f.lower() == 'material.json':
                     st = os.stat(os.path.join(dp, f)); sig.append('%s %d %d' % (os.path.join(dp, f), st.st_size, int(st.st_mtime)))
+    if rom is not None: sig.append('rom %d' % len(rom))
+    for t in ('texmaterial.py', 'texsurfaces.json', 'texmodpack.py'):   # a new tool / surface table paints again
+        try: sig.append('%s %d' % (t, int(os.path.getmtime(os.path.join(os.path.dirname(os.path.abspath(__file__)), t)))))
+        except OSError: pass
     sig = '\n'.join(sig)
     try:
         if open(stamp, encoding='utf-8').read() == sig and (os.path.isfile(out) or len(sig.split('\n')) == 1): return
     except OSError: pass
-    got = collect(mods)
+    got = collect(mods, rom)
     if not got:
         if os.path.isfile(out): os.remove(out); print('texmodpack: no texture mods (%s removed)' % out)
     else:
@@ -131,6 +176,7 @@ def main():
             for k in sorted(got):
                 N, blk, _ = got[k]; f.write(struct.pack('<BBHB3x', k[0], k[1], k[2], N)); f.write(blk)
         os.replace(tmp, out); print('texmodpack: %d replaced blocks -> %s%s' % (len(got), out, '' if on else ' (switched off in the Mod Workshop)'))
+    os.makedirs(sys.argv[1], exist_ok=True)
     with open(stamp, 'w', encoding='utf-8') as f: f.write(sig)
 
 

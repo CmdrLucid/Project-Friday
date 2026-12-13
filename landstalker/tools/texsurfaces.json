@@ -1,0 +1,8 @@
+{
+ "_about": "Surfaces for material mods (tools/texmaterial.py, tools/texmodpack.py material.json; HANDOFF 0a686). Per surface: the block lists (tools/texmod.py keys g<group>p / g<group>s<n>) it appears in, its palette colours (line 0) and its grain colours. Grows as surfaces are measured (each entry: where it was checked).",
+ "surfaces": {
+  "dirt": [
+   {"lists": ["g0Cp", "g0Cs0"], "colours": [3, 4], "specks": [2, 13], "checked": "2026-12-13: route 424 after Massan + Massan 592 paths (rec_20261117_1737 pictures)"}
+  ]
+ }
+}

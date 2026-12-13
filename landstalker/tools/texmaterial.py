@@ -1,44 +1,56 @@
 #!/usr/bin/env python3
-"""texmaterial.py ROM OUTMODS --material IMG --colours 3,4 [--specks 2,13] [--lists g0Cp,g0Cs0 | --rooms 424] [--name erde] [--scale 4]
+"""texmaterial.py ROM OUTMODS --material IMG.png (--surface dirt | --colours 3,4 [--specks 2,13] --lists g0Cp,g0Cs0 | --rooms 424) [--name N] [--scale 4] [--contrast 0.8]
 TEXTURE MODS FROM ONE MATERIAL PICTURE (user 2026-12-13: 'ein Material mit Vorgaben waere fuer Modder viel viel besser als 79 Einzelkacheln';
-HANDOFF 0a685).  A ground surface (a dirt path) is drawn by Landstalker from dozens of 16 x 16 blocks: plain pieces and many edge pieces where it
-meets grass.  This tool paints ALL of them from one seamless top-down material picture:
-- which pixels are the material: palette colours --colours (line 0; the artists drew a surface with fixed colour indices: dirt = 3 / 4 in the
-  outdoor tilesets), plus --specks colours lying mostly between them (the dark grains inside the dirt);
+HANDOFF 0a685 / 0a686).  A ground surface (a dirt path) is drawn by Landstalker from dozens of 16 x 16 blocks: plain pieces and many edge pieces where
+it meets grass.  This paints ALL of them from one seamless top-down material picture:
+- which pixels are the material: palette colours (line 0; the artists drew a surface with fixed colour indices, e.g. dirt = 3 / 4 in the outdoor
+  tilesets) plus groups of grain colours not lying mostly among other colours; the surfaces per block list are in tools/texsurfaces.json;
 - the material is laid on the GROUND: block pixel (u, v) -> ground (u / 2 + v, v - u / 2); a block's ground origin is (16 x, 16 y) wherever it
   lies, so one ground cell (16 x 16) = one period of the material and every placement of a shared block fits its neighbours;
-- the EDGE to the other surface is drawn again at the fine scale: the 1x material mask interpolated (in the block) + a little tileable noise,
-  cut at 0.5 = a smooth, slightly ragged line instead of pixel steps; fine pixels that fall on the grass side take the colour of the nearest
-  original grass pixel, the material gets a slightly darker rim along the line; everything else (grass, stones, cliffs) stays original;
-- colours: the material is moved to the mean and spread of the original surface colours (x --contrast, default 0.8), so it sits in the
-  game's look and its fades / light (texture mods: the light of the 1x pixel is carried over, tools/patch_texmod.py v3).
-Output: OUTMODS/textures/<name>/<key>.png list sheets at --scale (2 / 4), read by tools/texmodpack.py like painted sheets.
-Needs Pillow (the remake venv).  ROM-derived output: never commit it."""
-import math, os, sys
+- the EDGE to the other surface is drawn again at the fine scale: the 1x mask interpolated in the block + a little tileable noise, cut at 0.5;
+  fine pixels on the other side take the nearest original pixel of that side, the material gets a soft shadow along the line (the original's
+  dark line under the grass); everything else (grass, stones, cliffs) stays original;
+- colours: the material is moved to the mean and spread of the original surface colours (x contrast), so it sits in the game's look.
+PURE PYTHON (no Pillow: it runs at every start on the players' machines through tools/texmodpack.py, material.json mods): the picture is read
+with texmodpack.png_read (8 bit PNG); paint() returns {key: {index: (N, RGBA bytes)}}; the command line writes list sheets OUTMODS/textures/<name>/<key>.png.
+ROM-derived output: never commit it."""
+import json, math, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from PIL import Image
-import romgfx, romrender, texmod
+import romgfx, romrender, texmod, texmodpack
+
+SURFACES = os.path.join(HERE, 'texsurfaces.json')
 
 
-def arg(name, default=None):
-    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+def surfaces():
+    """{surface name: [{"lists": [...], "colours": [...], "specks": [...]}, ...]} (tools/texsurfaces.json)"""
+    try: return json.load(open(SURFACES, encoding='utf-8'))['surfaces']
+    except (OSError, ValueError, KeyError): return {}
 
 
-def seamless(img, P):
-    """the centre P x P of img, cross-faded with its half-shifted copy: tiles without a seam"""
-    W, H = img.size; t = img.crop((W // 2 - P // 2, H // 2 - P // 2, W // 2 + P // 2, H // 2 + P // 2)).load()
-    out = Image.new('RGB', (P, P)); s = out.load()
+def material_cell(w, h, px, cell, P=256):
+    """the picture's centre P x P made seamless (cross-faded with its half-shifted copy), box-scaled to cell x cell -> [[(r, g, b)]]"""
+    P = min(P, w, h) & ~1; x0, y0 = (w - P) // 2, (h - P) // 2
+    def at(x, y): o = ((y0 + y) * w + x0 + x) * 4; return px[o], px[o + 1], px[o + 2]
+    seam = [[None] * P for _ in range(P)]
     for y in range(P):
         for x in range(P):
-            w = math.sqrt(math.sin(math.pi * (x + 0.5) / P) * math.sin(math.pi * (y + 0.5) / P))
-            a = t[x, y]; b = t[(x + P // 2) % P, (y + P // 2) % P]
-            s[x, y] = tuple(int(a[k] * w + b[k] * (1 - w)) for k in range(3))
+            wt = math.sqrt(math.sin(math.pi * (x + 0.5) / P) * math.sin(math.pi * (y + 0.5) / P))
+            a = at(x, y); b = at((x + P // 2) % P, (y + P // 2) % P)
+            seam[y][x] = tuple(a[k] * wt + b[k] * (1 - wt) for k in range(3))
+    out = [[None] * cell for _ in range(cell)]
+    for y in range(cell):
+        ya, yb = y * P // cell, max(y * P // cell + 1, (y + 1) * P // cell)
+        for x in range(cell):
+            xa, xb = x * P // cell, max(x * P // cell + 1, (x + 1) * P // cell); n = (yb - ya) * (xb - xa); s = [0.0, 0.0, 0.0]
+            for yy in range(ya, yb):
+                for xx in range(xa, xb):
+                    c = seam[yy][xx]; s[0] += c[0]; s[1] += c[1]; s[2] += c[2]
+            out[y][x] = (s[0] / n, s[1] / n, s[2] / n)
     return out
 
 
 def noise(P, seed=7):
-    """tileable value noise P x P in -1..1 (two octaves)"""
-    import random
+    """tileable value noise P x P in about -1..1 (two octaves)"""
     out = [[0.0] * P for _ in range(P)]
     for oct_, amp in ((4, 0.7), (8, 0.3)):
         rnd = random.Random(seed + oct_); g = [[rnd.uniform(-1, 1) for _ in range(oct_)] for _ in range(oct_)]
@@ -51,27 +63,15 @@ def noise(P, seed=7):
     return out
 
 
-def main():
-    if len(sys.argv) < 3 or '--material' not in sys.argv: print(__doc__); sys.exit(1)
-    rom = open(sys.argv[1], 'rb').read(); outm = sys.argv[2]
-    N = int(arg('--scale', '4')); name = arg('--name', 'material'); contrast = float(arg('--contrast', '0.8'))
-    core_c = set(int(v) for v in arg('--colours', '3,4').split(',')); speck_c = set(int(v) for v in arg('--specks', '2,13').split(',') if v)
-    L = texmod.lists(rom)
-    if '--rooms' in sys.argv:
-        keys = []
-        for r in arg('--rooms').split(','):
-            e = romgfx.room_gfx(rom, int(r))['entry']; keys += ['g%02Xp' % e[4], 'g%02Xs%d' % (e[4], e[7] >> 5)]
-    else: keys = arg('--lists').split(',')
-    keys = sorted(set(keys))
-    cell = 16 * N
-    mat = seamless(Image.open(arg('--material')).convert('RGB'), 256).resize((cell, cell), Image.LANCZOS)
-    nz = noise(cell)
-    total = 0
+def paint(rom, picture, keys, core_c, speck_c, N=4, contrast=0.8, L=None, log=print):
+    """picture = (w, h, RGBA bytes); keys = block list keys -> {key: {block index: (N, 16N x 16N RGBA bytes)}}"""
+    L = L or texmod.lists(rom); cell = 16 * N; mat0 = material_cell(picture[0], picture[1], picture[2], cell); nz = noise(cell); res = {}
+    core_c = set(core_c); speck_c = set(speck_c)
     for key in keys:
-        d = L[key]; room = d['rooms'][0]; g = romgfx.room_gfx(rom, room); tc = romrender.tile_cache(g['tiles'])
+        if key not in L: log('texmaterial: block list %s is not used by any room (skipped)' % key); continue
+        g = romgfx.room_gfx(rom, L[key]['rooms'][0]); tc = romrender.tile_cache(g['tiles'])
         blocks = g['blocks'][:g['primary']] if key.endswith('p') else g['blocks'][g['primary']:]
         prgb = [romrender.md_to_rgb(c) for c in [0, 0x0CCC] + g['pal0'] + [0]]
-        # 1x pictures of the blocks: colour index + line 0 flag
         pics = []
         for b in blocks:
             idx = [[0] * 16 for _ in range(16)]; l0 = [[False] * 16 for _ in range(16)]
@@ -80,48 +80,41 @@ def main():
                 for yy in range(8):
                     for xx in range(8): idx[8 * (k >> 1) + yy][8 * (k & 1) + xx] = pix[yy][xx]; l0[8 * (k >> 1) + yy][8 * (k & 1) + xx] = ((w >> 13) & 3) == 0
             pics.append((idx, l0))
-        def mask(idx, l0):   # 1.0 = a pixel of the surface: its colours, plus every group of grain colours lying mostly inside it
+
+        def mask(idx, l0):   # 1.0 = a pixel of the surface: its colours, plus every group of grain colours not lying mostly among other colours
             def core(x, y): return l0[y][x] and idx[y][x] in core_c
-            m = [[1.0 if core(x, y) else 0.0 for x in range(16)] for y in range(16)]
-            seen = set()
+            m = [[1.0 if core(x, y) else 0.0 for x in range(16)] for y in range(16)]; seen = set()
             for y in range(16):
                 for x in range(16):
                     if (x, y) in seen or not (l0[y][x] and idx[y][x] in speck_c): continue
-                    grp, st_, out_core, out_other = [], [(x, y)], 0, 0; seen.add((x, y))
-                    while st_:   # the connected group of grain pixels (8 neighbours)
+                    grp, st_ = [], [(x, y)]; seen.add((x, y))
+                    while st_:
                         a, c = st_.pop(); grp.append((a, c))
                         for dx in (-1, 0, 1):
                             for dy in (-1, 0, 1):
                                 q = (a + dx, c + dy)
-                                if (dx or dy) and 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in seen:
-                                    if l0[q[1]][q[0]] and idx[q[1]][q[0]] in speck_c: seen.add(q); st_.append(q)
-                    rim = set((a + dx, c + dy) for a, c in grp for dx in (-1, 0, 1) for dy in (-1, 0, 1)) - set(grp)
+                                if (dx or dy) and 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in seen and l0[q[1]][q[0]] and idx[q[1]][q[0]] in speck_c: seen.add(q); st_.append(q)
+                    rim = set((a + dx, c + dy) for a, c in grp for dx in (-1, 0, 1) for dy in (-1, 0, 1)) - set(grp); oc = oo = 0
                     for q in rim:
                         if 0 <= q[0] < 16 and 0 <= q[1] < 16:
-                            if core(*q): out_core += 1
-                            else: out_other += 1
-                    if out_core and 2 * out_core >= out_other and len(grp) <= 12:   # inside the surface or on its edge (the original's shadow line under the grass); dark pixels mostly among greens stay grass
+                            if core(*q): oc += 1
+                            else: oo += 1
+                    if oc and 2 * oc >= oo and len(grp) <= 12:
                         for a, c in grp: m[c][a] = 1.0
             return m
         masks = [mask(idx, l0) for idx, l0 in pics]
-        # colour transfer onto the original surface colours of this list (all its pixels, the dark grains too)
         orig = [prgb[idx[y][x]] for (idx, l0), m in zip(pics, masks) if sum(map(sum, m)) >= 24 for y in range(16) for x in range(16) if m[y][x]]
-        if not orig: print('texmaterial: %s has no pixels of colours %s' % (key, sorted(core_c))); continue
+        if not orig: log('texmaterial: %s has no pixels of colours %s' % (key, sorted(core_c))); continue
         def st(px):
-            n = len(px); m = [sum(p[k] for p in px) / n for k in range(3)]; return m, [max(1e-3, (sum((p[k] - m[k]) ** 2 for p in px) / n) ** 0.5) for k in range(3)]
-        om, od = st(orig); mm, md = st(list(mat.get_flattened_data() if hasattr(mat, 'get_flattened_data') else mat.getdata()))
-        mt = mat.copy(); mp = mt.load()
-        for y in range(cell):
-            for x in range(cell):
-                c = mp[x, y]; mp[x, y] = tuple(max(0, min(255, int((c[k] - mm[k]) * od[k] / md[k] * contrast + om[k]))) for k in range(3))
-        rows = (len(blocks) + 15) // 16
-        sheet = Image.new('RGBA', (256 * N, 16 * N * rows), (0, 0, 0, 0)); sh = sheet.load(); nb = 0
+            n = len(px); mm = [sum(p[k] for p in px) / n for k in range(3)]; return mm, [max(1e-3, (sum((p[k] - mm[k]) ** 2 for p in px) / n) ** 0.5) for k in range(3)]
+        om, od = st(orig); mm, md = st([c for row in mat0 for c in row])
+        mt = [[tuple(max(0, min(255, int((c[k] - mm[k]) * od[k] / md[k] * contrast + om[k]))) for k in range(3)) for c in row] for row in mat0]
+        out = res.setdefault(key, {})
         for i, (idx, l0) in enumerate(pics):
-            m = masks[i]
-            if sum(map(sum, m)) < 24: continue   # a few such pixels (bark, a flower) are no surface
-            full = sum(map(sum, m)) >= 250
-            bx, by = 16 * N * (i % 16), 16 * N * (i // 16); nb += 1
-            def grass_near(x, y):   # the nearest original pixel of the OTHER surface (the grass side of the edge)
+            m = masks[i]; area = sum(map(sum, m))
+            if area < 24: continue   # a few such pixels (bark, a flower) are no surface
+            full = area >= 250; buf = bytearray(16 * N * 16 * N * 4)
+            def other_near(x, y):   # the nearest original pixel of the OTHER surface
                 for r in (1, 2, 3):
                     for dy in range(-r, r + 1):
                         for dx in range(-r, r + 1):
@@ -133,21 +126,44 @@ def main():
                     u, v = (fx + 0.5) / N, (fy + 0.5) / N
                     gx, gy = u / 2 + v, v - u / 2; mx, my = int(gx * N) % cell, int(gy * N) % cell
                     if full: val = 1.0
-                    else:   # the 1x mask interpolated inside the block (pixel centres), + noise along the line
+                    else:
                         px_, py_ = min(max(u - 0.5, 0), 15), min(max(v - 0.5, 0), 15); x0, y0 = int(px_), int(py_); x1, y1 = min(x0 + 1, 15), min(y0 + 1, 15); tx, ty = px_ - x0, py_ - y0
-                        val = (m[y0][x0] * (1 - tx) + m[y0][x1] * tx) * (1 - ty) + (m[y1][x0] * (1 - tx) + m[y1][x1] * tx) * ty
-                        val += 0.16 * nz[my][mx]
-                    x1x, y1x = int(u), int(v)
+                        val = (m[y0][x0] * (1 - tx) + m[y0][x1] * tx) * (1 - ty) + (m[y1][x0] * (1 - tx) + m[y1][x1] * tx) * ty + 0.16 * nz[my][mx]
+                    o = (fy * 16 * N + fx) * 4
                     if val >= 0.5:
-                        c = mp[mx, my]
-                        if val < 0.8: f = 0.72 + 0.28 * (val - 0.5) / 0.3; c = tuple(int(q * f) for q in c)   # a soft shadow along the edge (the original draws a dark line under the grass)
-                        sh[bx + fx, by + fy] = (c[0], c[1], c[2], 255)
-                    elif m[y1x][x1x] == 1.0:   # the edge moved over a 1x material pixel: grass colour there
-                        c = grass_near(x1x, y1x)
-                        if c: sh[bx + fx, by + fy] = (c[0], c[1], c[2], 255)
-        dd = os.path.join(outm, 'textures', name); os.makedirs(dd, exist_ok=True); sheet.save(os.path.join(dd, key + '.png'))
-        print('texmaterial: %s: %d blocks painted at %dx (colours %s, first room %d)' % (key, nb, N, sorted(core_c), room), flush=True); total += nb
-    print('texmaterial: %d blocks -> %s' % (total, os.path.join(outm, 'textures', name)))
+                        c = mt[my][mx]
+                        if val < 0.8: f = 0.72 + 0.28 * (val - 0.5) / 0.3; c = (int(c[0] * f), int(c[1] * f), int(c[2] * f))   # soft shadow along the edge
+                        buf[o:o + 4] = bytes((c[0], c[1], c[2], 255))
+                    elif m[int(v)][int(u)] == 1.0:
+                        c = other_near(int(u), int(v))
+                        if c: buf[o:o + 4] = bytes((c[0], c[1], c[2], 255))
+            out[i] = (N, bytes(buf))
+        log('texmaterial: %s: %d blocks painted at %dx (colours %s)' % (key, len(out), N, sorted(core_c)))
+    return res
+
+
+def main():
+    def arg(name, default=None): return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+    if len(sys.argv) < 3 or '--material' not in sys.argv: print(__doc__); sys.exit(1)
+    rom = open(sys.argv[1], 'rb').read(); outm = sys.argv[2]; N = int(arg('--scale', '4')); name = arg('--name', 'material')
+    pic = texmodpack.png_read(arg('--material')); L = texmod.lists(rom); jobs = []
+    if '--surface' in sys.argv:
+        for e in surfaces().get(arg('--surface'), []): jobs.append((e['lists'], e['colours'], e.get('specks', [])))
+    else:
+        if '--rooms' in sys.argv:
+            keys = []
+            for r in arg('--rooms').split(','): e = romgfx.room_gfx(rom, int(r))['entry']; keys += ['g%02Xp' % e[4], 'g%02Xs%d' % (e[4], e[7] >> 5)]
+        else: keys = arg('--lists').split(',')
+        jobs.append((sorted(set(keys)), [int(v) for v in arg('--colours', '3,4').split(',')], [int(v) for v in arg('--specks', '2,13').split(',') if v]))
+    dd = os.path.join(outm, 'textures', name); os.makedirs(dd, exist_ok=True); total = 0
+    for keys, cc, sc in jobs:
+        for key, blocks in paint(rom, pic, keys, cc, sc, N, float(arg('--contrast', '0.8')), L).items():
+            n = max(blocks) + 1; W, H = 256 * N, 16 * N * ((n + 15) // 16); px = bytearray(W * H * 4); B = 16 * N
+            for i, (_, buf) in blocks.items():
+                bx, by = B * (i % 16), B * (i // 16)
+                for y in range(B): px[((by + y) * W + bx) * 4:((by + y) * W + bx + B) * 4] = buf[y * B * 4:(y + 1) * B * 4]
+            texmod.png_rgba(os.path.join(dd, key + '.png'), W, H, px); total += len(blocks)
+    print('texmaterial: %d blocks -> %s' % (total, dd))
 
 
 if __name__ == '__main__': main()
