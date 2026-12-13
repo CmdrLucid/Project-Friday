@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (600)
+## Environment variables (601)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -436,7 +436,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_R3D_TREES` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
 - `LANDSTALKER_R3D_YAW` **(test aid)** (tools/room3d_game.c) - fixed camera (test aid) [docs: INDEX]
 - `LANDSTALKER_R3D_ZOOM` **(test aid)** (tools/room3d_game.c) - test aids: zoom out / pan to look at a whole village [docs: INDEX]
-- `LANDSTALKER_RASHADER` (tools/patch_rashader.py) - is kept in ~/.landstalker_rashader; env LANDSTALKER_RASHADER=path|0 wins. [docs: FORMATS, INDEX]
+- `LANDSTALKER_RASHADER` (tools/patch_rashader.py) - is kept in ~/.landstalker_rashader; env LANDSTALKER_RASHADER=path|0 wins. [docs: DEBUGGING, FORMATS, INDEX]
 - `LANDSTALKER_RASHADER_LIB` **(test aid)** (tools/patch_rashader.py) - test aid: path of librashader.so / .dll (default: next to the game, then the system's) [docs: INDEX]
 - `LANDSTALKER_RAWPRESS` **(test aid)** (tools/patch_keys.py) - Test aid: LANDSTALKER_RAWPRESS="frame:k:NAME,frame:p:N" simulates one raw press for the capture only (k = SDL scancode name, p = pad code number). [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_RECUR` **(test aid)** (tools/modws/roomed.c) - test aid: the cursor cell 'x,y' at the first drawing
@@ -538,6 +538,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_TBOX` (tools/patch_tbox.py) - File ~/.landstalker_tbox, env LANDSTALKER_TBOX=0|1 wins (tests). Needs patch_wide.py before it (lk_map_decide, lk_wide_margins). Idempotent. [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_TBOX_DEBUG` (tools/patch_tbox.py) - (no comment at the read) [docs: DEBUGGING]
 - `LANDSTALKER_TEXMODS` **(test aid)** (tools/patch_texmod.py) - texture mods: =file another pack (test aid), =0 off [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_TEXMOD_HD` **(test aid)** (tools/patch_texmod.py) - test aid: =0 = the 1x picture only (HD off) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_TEXMOD_LOG` **(test aid)** (tools/patch_texmod.py) - test aid: one line per room load
 - `LANDSTALKER_TILEDUMP` (tools/patch_own.py) - static void lk_tile_dump(int tile, int pal) { /* LANDSTALKER_TILEDUMP=dir: authoring aid, writes every tile of known origin once as 8 x 8 RGBA (1x, the palette line of its first use) named like a tile pack entry: `XXXXXX_NNNN.rgba` */ [docs: HANDOFF, INDEX]
 - `LANDSTALKER_TILEPACK` (tools/patch_own.py) - ~/.landstalker_hd = 1, default Off). Entries: LANDSTALKER_TILEPACK=dir (default ~/.landstalker_tilepack): files `XXXXXX_NNNN.rgba` (XXXXXX = hex ROM address of the compressed block, NNNN = decimal tile index in it, 8 x 8 x RGBA = 256 bytes, [docs: INDEX]

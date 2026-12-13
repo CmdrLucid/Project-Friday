@@ -16,6 +16,8 @@ QS=$(grep -h QSPLAY "$R.cfg" 2>/dev/null | cut -d= -f2)
 rm -rf "$O"; mkdir -p "$O/home"; cp ~/Project-Friday-Test/aufnahmen/opts_$T/.landstalker_* "$O/home/" 2>/dev/null; echo 1 > "$O/home/.landstalker_lighting"
 # NOCRT=1: picture filter 0 (sharp) instead of the recorded one (CRT hides single-pixel light errors)
 [ -n "$NOCRT" ] && [ -f "$O/home/.landstalker_display" ] && awk '{ $2 = 0; print }' "$O/home/.landstalker_display" > "$O/home/d" && mv "$O/home/d" "$O/home/.landstalker_display"
+# FILTER=n: picture filter n instead of the recorded one (0 sharp, 1 scanlines, 2 CRT, 3 CRT Pro, 4 CRT curved)
+[ -n "$FILTER" ] && [ -f "$O/home/.landstalker_display" ] && awk -v f="$FILTER" '{ $2 = f; print }' "$O/home/.landstalker_display" > "$O/home/d" && mv "$O/home/d" "$O/home/.landstalker_display"
 cp ~/Project-Friday-Test/aufnahmen/save_$T.srm "$O/s.srm" || exit 1
 echo "lightshots: $R frames $F -> $O"
 env -i $EXTRA PATH=$PATH HOME=$O/home $(grep -h -o 'LANDSTALKER_[A-Z_]*=[^ ]*' "$R.cfg" | grep -v QSPLAY) ${QS:+LANDSTALKER_QSPLAY=$QS} GENRECOMP_INPUTSCRIPT=$R.txt GENRECOMP_CHECKLOG=$O/check.chk \

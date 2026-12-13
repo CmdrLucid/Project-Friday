@@ -295,6 +295,8 @@ python3 tools/patch_modwsmenu.py .deps/genrecomp
 python3 tools/patch_xbr.py .deps/genrecomp
 # RetroArch slang shaders: Options > Display > RetroArch Shader (id 70, after xBR; presets from <mods>/shaders, run by librashader loaded at run time; tools/patch_rashader.py, tools/get_librashader.sh)
 python3 tools/patch_rashader.py .deps/genrecomp
+# Texture mods, late part: RetroArch presets get the HD picture of the texture mods (tools/patch_texmod.py late; after patch_rashader.py)
+python3 tools/patch_texmod.py .deps/genrecomp late
 # Own achievements: 16 for the profile (~/.landstalker_achievements), message + sound, Options > Comfort rows 71..73 (tools/patch_achieve.py, tools/achieve/achieve.c, docs/ACHIEVEMENTS_IDEAS.md)
 python3 tools/patch_achieve.py .deps/genrecomp
 # The two endings: Options > Language / Region > Ending  Original (treasure lost, JP / DE; default) / Alternate (US / UK: 'We're rich', gold counted) (id 74; tools/patch_ending.py, langbuild block 'ending_jp')
