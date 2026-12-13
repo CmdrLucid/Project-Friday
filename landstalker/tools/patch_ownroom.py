@@ -107,7 +107,7 @@ if VER not in s:
 #include <unistd.h>
 #endif
 #include "ownroom_compose.c"   /* the room composer: room file (json) + room kit catalogue -> picture, heights, light (tools/ownroom_compose.c) */
-typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; int16_t (*pl)[5]; unsigned char *ltd; long nltd; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; struct lkr_anim_px *anim; int nanim, afr[LKR_NAFR]; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing; z16: 16 x the height of the 3D point the pixel shows (-32768 none) */
+typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; int16_t (*pl)[5]; unsigned char *ltd; long nltd; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; struct lkr_anim_px *anim; int nanim, afr[LKR_NAFR]; uint32_t *org; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing; z16: 16 x the height of the 3D point the pixel shows (-32768 none) */
 #define LK_OR_MAX 32768   /* own room numbers 816 .. 32767 (v10, user 2026-12-09 'die Grenze gleich erweitern': the game compares room words in full (exits, transitions, fall / climb, dialogue), the ROM's own warp list masks only ITS entries; every runtime table indexed by room is bounded) */
 static lk_or_t *lk_or_rooms[LK_OR_MAX];
 static int lk_or_n, lk_or_state = -1, lk_or_empty = -1, lk_or_applied = -1;
@@ -138,7 +138,7 @@ static void lk_or_file(const char *fnm) {   /* one .lkroom file (tools/ownroom_e
     for (k = 0; k < r->npl; k++, q += 7) { r->pl[k][0] = (int16_t)room; r->pl[k][1] = q[0]; r->pl[k][2] = (int16_t)lk_or_rw(q + 1); r->pl[k][3] = (int16_t)lk_or_rw(q + 3); r->pl[k][4] = (int16_t)lk_or_rw(q + 5); }
     if (q + 4 <= d + n) { long L = ((long)lk_or_rw(q) << 16) | lk_or_rw(q + 2); q += 4; if (L > 0 && q + L <= d + n && (r->ltd = (unsigned char *)malloc((size_t)L)) != NULL) { memcpy(r->ltd, q, (size_t)L); r->nltd = L; } } }   /* light shapes (light data file format) */
   free(d);
-  if (lk_or_rooms[room]) { free(lk_or_rooms[room]->anim); free(lk_or_rooms[room]->pic); free(lk_or_rooms[room]->z16); free(lk_or_rooms[room]->pl); free(lk_or_rooms[room]->ltd); free(lk_or_rooms[room]); } else lk_or_n++;
+  if (lk_or_rooms[room]) { free(lk_or_rooms[room]->anim); free(lk_or_rooms[room]->org); free(lk_or_rooms[room]->pic); free(lk_or_rooms[room]->z16); free(lk_or_rooms[room]->pl); free(lk_or_rooms[room]->ltd); free(lk_or_rooms[room]); } else lk_or_n++;
   lk_or_rooms[room] = r;
   printf("ownroom: %s: room %d (template %d), picture %d x %d, %d exit(s), start cell %d,%d height %d = LANDSTALKER_WARP=%d:%d.08,%d.08\n", fnm, room, r->tpl, W, H, r->nex, r->sx, r->sy, r->sh, room, r->sx + 12, r->sy + 12);
   fflush(stdout);
@@ -153,7 +153,7 @@ static const char *lk_or_catpath(void) {
   return "build/roomkit.cat";
 }
 static lk_or_t *lk_or_grave[2]; static int lk_or_gi;
-static void lk_or_bury(lk_or_t *o) { lk_or_t *d = lk_or_grave[lk_or_gi]; if (d) { free(d->anim); free(d->pic); free(d->z16); free(d->pl); free(d->ltd); free(d); } lk_or_grave[lk_or_gi] = o; lk_or_gi ^= 1; }
+static void lk_or_bury(lk_or_t *o) { lk_or_t *d = lk_or_grave[lk_or_gi]; if (d) { free(d->anim); free(d->org); free(d->pic); free(d->z16); free(d->pl); free(d->ltd); free(d); } lk_or_grave[lk_or_gi] = o; lk_or_gi ^= 1; }
 static int lk_or_lastroom = -1;   /* the room number the last lk_or_json composed (-1 = failed) */
 static char lk_or_stale[LK_OR_MAX];   /* v17: own rooms composed before the last 'Test room' (their files may have changed): composed again when entered */
 static char lk_or_dir[600];   /* v17: the folder of the room files (the editor's rooms / LANDSTALKER_OWNROOM) */
@@ -215,7 +215,7 @@ static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomk
   if (!R) { fprintf(stderr, "ownroom: %s: %s\n", fnm, err); return; }
   r = (lk_or_t *)calloc(1, sizeof *r);
   r->room = room; r->tpl = tpl; r->W = R->W; r->H = R->H; r->U0 = R->U0; r->V0 = R->V0; r->sx = R->sx; r->sy = R->sy; r->sh = R->sh; r->nex = R->nex; memcpy(r->ex, R->ex, sizeof r->ex);
-  memcpy(r->hm, R->hm, sizeof r->hm); r->pic = R->pic; R->pic = NULL; r->z16 = R->z16; R->z16 = NULL;
+  memcpy(r->hm, R->hm, sizeof r->hm); r->pic = R->pic; R->pic = NULL; r->z16 = R->z16; R->z16 = NULL; r->org = R->org; R->org = NULL;   /* org: texture mods (tools/patch_texmod.py) */
   for (i = 0; i < r->W * r->H; i++) if (r->pic[i] == 0 && r->z16[i] == -32768) r->pic[i] = 0xFFFF;   /* never drawn = nothing (as the file loader) */
   r->npl = R->npl; r->pl = R->pl; R->pl = NULL;
   r->anim = R->anim; R->anim = NULL; r->nanim = R->nanim; memcpy(r->afr, R->afr, sizeof r->afr);   /* moving grounds (water), stepped by the game loop below */
@@ -439,6 +439,8 @@ int lk_or_z(int room, int U, int V) {   /* z16 of the picture point (U, V), -327
 }
 int lk_or_plants(int room, const int16_t (**rows)[5]) { const lk_or_t *r = lk_or_get(room); *rows = r ? (const int16_t (*)[5])r->pl : NULL; return r ? r->npl : 0; }   /* the light's plant model instances of an own room */
 int lk_or_ltblob(int room, const unsigned char **b) { const lk_or_t *r = lk_or_get(room); *b = r ? r->ltd : NULL; return r ? (int)r->nltd : 0; }   /* the own room's light shapes (patch_lights.py --data-bin format) */
+int lk_or_orgs(int room, const uint32_t **org, int *W, int *H, int *U0, int *V0) { const lk_or_t *r = lk_or_get(room); if (!r || !r->org) return 0; *org = r->org; *W = r->W; *H = r->H; *U0 = r->U0; *V0 = r->V0; return 1; }   /* texture mods: the own room's pixel origins (catalogue BORG) */
+int lk_or_borgkey(uint32_t ref, uint32_t *key, int *palroom) { const unsigned char *q; if (!lk_or_cat || !lk_or_cat->borgk || ref == 0 || ref > lk_or_cat->nborgk) return 0; q = lk_or_cat->borgk + 8 * (size_t)(ref - 1); *key = (uint32_t)q[0] | (uint32_t)q[1] << 8 | (uint32_t)q[2] << 16 | (uint32_t)q[3] << 24; *palroom = q[4] | q[5] << 8; return 1; }   /* the (group, list, index) key + palette room of an origin's key number */
 int lk_or_tpl(int room) { const lk_or_t *r = lk_or_get(room); return r ? r->tpl : room; }   /* the ROM room whose tables stand in for `room` */
 int lk_or_room_on(int room) { return lk_or_get(room) != NULL && lk_or_applied == room; }   /* an own room is loaded and its height map in place */
 int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V): -1 = nothing (black), else 9 bit colour */
