@@ -239,10 +239,19 @@ static void re_resize(int dw, int dh) {   /* room size (user 2026-12-12: 'Feld r
     m->W = W; m->H = H; if (re_cx >= W) re_cx = W - 1; if (re_cy >= H) re_cy = H - 1; re_view = 0;   /* bug test 2026-12-12: the view centres again (a 4 x 17 room sat in the corner) */
     { const int nf0 = m->nf; re_snap(); if (m->nf == nf0) { snprintf(re_msg, sizeof re_msg, "%s %d x %d", lk_ws_tr("Room size"), W, H); re_msgc = WS_GREEN; } }   /* (a figure that went keeps its message) */
 }
+static int re_inframe(void) {   /* 1 = the floor pen may paint outside the room (user 2026-12-13: 'der Raum ist da, wo Boden ist'; the rectangle is only an invisible frame up to RE_N) */
+    const char *it = re_cat ? re_items(0, re_item) : NULL; return re_cat_sel == 0 && re_hsel != RE_HOLE && re_tool != 3 && re_tool != 4 && !(it && !strncmp(it, "bw", 2)); }
+static void re_grow(int x, int y) {   /* floor painted outside: the frame grows to the cell; the new cells are no room (nothing moves, unlike re_resize which stretches the front row) */
+    re_model *m = &re_m; int W = x + 1 > m->W ? x + 1 : m->W, H = y + 1 > m->H ? y + 1 : m->H; if (W > RE_N) W = RE_N; if (H > RE_N) H = RE_N;
+    for (int xx = 0; xx < RE_N; xx++) for (int yy = 0; yy < RE_N; yy++) if ((xx >= m->W || yy >= m->H) && xx < W && yy < H) { m->h[xx][yy] = 0; m->gd[xx][yy] = 0; }
+    m->W = W; m->H = H; }
 static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a click; erase = X / right click) */
     re_model *m = &re_m; const int cat = re_cat_sel, tool = erase ? 3 : re_tool; const char *it = re_items(cat, re_item);
     if (re_xpop) { re_xpop = 0; return; }   /* a click beside the exit window closes it */
     if (re_fpop) { re_fpop = 0; return; }   /* (the figure window as well) */
+    if (x >= m->W || y >= m->H) {   /* outside the room (only the floor pen gets here): the room grows, a rectangle at its second corner */
+        if (x >= RE_N || y >= RE_N || erase || !re_inframe()) { re_say("Outside the room: paint floor there first (Floor, a height).", WS_RED); return; }
+        if (tool != 1) re_grow(x, y); }
     if (cat == 4) {   /* own figures (2026-12-12): pen = set (a click on a figure opens its window), eraser = away, picker = its kind */
         const int k = re_figat(x, y);
         if (tool == 3) { if (k >= 0) { memmove(&m->f[k], &m->f[k + 1], (size_t)(m->nf - k - 1) * sizeof m->f[0]); m->nf--; re_fpi = -1; re_snap(); re_say("Figure taken out.", WS_GREEN); } return; }
@@ -292,7 +301,7 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
             for (int i = 0; i < m->ns; i++) m->s[i].top += d;
             m->g += d; h = re_hval(re_hsel); }
         if (tool == 1) { if (!re_rect) { re_rect = 1; re_rx = x; re_ry = y; re_say("Rectangle: now the other corner.", WS_GOLD); return; }
-            re_rect = 0; for (int yy = (re_ry < y ? re_ry : y); yy <= (re_ry > y ? re_ry : y); yy++) for (int xx = (re_rx < x ? re_rx : x); xx <= (re_rx > x ? re_rx : x); xx++) m->h[xx][yy] = (uint8_t)h; re_snap(); return; }
+            re_rect = 0; re_grow(re_rx > x ? re_rx : x, re_ry > y ? re_ry : y); for (int yy = (re_ry < y ? re_ry : y); yy <= (re_ry > y ? re_ry : y); yy++) for (int xx = (re_rx < x ? re_rx : x); xx <= (re_rx > x ? re_rx : x); xx++) if (xx < m->W && yy < m->H) m->h[xx][yy] = (uint8_t)h; re_snap(); return; }
         if (tool == 2) { const int from = m->h[x][y]; if (from == h) return; static int st[RE_N * RE_N]; int sp = 0; st[sp++] = x * RE_N + y; m->h[x][y] = (uint8_t)h;
             while (sp) { int c = st[--sp], cx = c / RE_N, cy = c % RE_N; static const int D[4][2] = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
                 for (int d = 0; d < 4; d++) { int nx = cx + D[d][0], ny = cy + D[d][1]; if (nx < 0 || ny < 0 || nx >= m->W || ny >= m->H || m->h[nx][ny] != from) continue; m->h[nx][ny] = (uint8_t)h; st[sp++] = nx * RE_N + ny; } }
@@ -409,7 +418,7 @@ static uint32_t re_wpat(int k, int ex, int ey) {   /* Plan: water / lava pattern
     if (k == 2) return wv == 0 ? 0xFFFFD27Au : 0xFFC8461Eu;
     return wv == 0 ? 0xFFA8DCFAu : 0xFF1E5FB4u; }
 static int re_hdark(uint32_t c) { return (((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255)) / 10 > 140; }   /* a light colour: dark text on it */
-static int re_hh(int x, int y) { return re_plan ? 0 : re_m.h[x][y]; }
+static int re_hh(int x, int y) { return re_plan ? 0 : (x >= re_m.W || y >= re_m.H) ? re_m.g : re_m.h[x][y]; }   /* outside the room (the floor pen on the frame): at the start floor */
 static void re_cellpt(int x, int y, int h, int *px, int *py) { *px = 16 * (x - y); *py = 8 * (x + y) - 16 * h; }   /* BG-relative picture point of a cell corner */
 static void re_diamond(int x, int y, uint32_t c, int a, int fill, int cx0, int cy0, int cx1, int cy1) {
     int h = re_hh(x, y), p[4][2]; re_cellpt(x, y, h, &p[0][0], &p[0][1]); re_cellpt(x + 1, y, h, &p[1][0], &p[1][1]); re_cellpt(x + 1, y + 1, h, &p[2][0], &p[2][1]); re_cellpt(x, y + 1, h, &p[3][0], &p[3][1]);
@@ -686,7 +695,7 @@ static void lk_re_page(void) {
     re_poll(); if (!re_R && re_busy) { Uint32 t0 = SDL_GetTicks(); while (re_busy && SDL_GetTicks() - t0 < 3000) SDL_Delay(5); re_poll(); }   /* the first picture of a room: wait for it (later changes show when ready) */
     if (re_cat && !re_ncards) { re_buildcards();   /* 'Recent' starts with the grounds of the room */
         for (int y = re_m.H - 1; y >= 0; y--) for (int x = re_m.W - 1; x >= 0; x--) if (re_m.gd[x][y]) { int gi = lkr_ground(re_cat, re_gk[re_m.gd[x][y] - 1]); int dup = 0; for (int i = 0; i < re_nrec; i++) if (gi >= 0 && re_cardof[re_rec[i]] == re_cardof[gi]) dup = 1; if (gi >= 0 && !dup && re_nrec < 3) re_rec[re_nrec++] = gi; } }
-    if (re_cx >= re_m.W) re_cx = re_m.W - 1; if (re_cy >= re_m.H) re_cy = re_m.H - 1;
+    { const int lw = re_inframe() ? RE_N : re_m.W, lh = re_inframe() ? RE_N : re_m.H; if (re_cx >= lw) re_cx = lw - 1; if (re_cy >= lh) re_cy = lh - 1; }   /* the floor pen may stand outside the room (re_frame) */
     if (re_all && re_cat) { re_page_all(X0, Y0, X1, Y1); return; }
     ws_rect(X0, Y0, X1 - X0, Y1 - Y0, RE_BG); re_nvr = 0;
     char t[200];
@@ -702,7 +711,7 @@ static void lk_re_page(void) {
       ws_hit(xr, ty, xr + w, ty + 15, WSH_RE, REH_TEST * 100, NULL); xr -= 8; }
     {   /* height: [-] level [+]  Hole  (units above the start floor; L2 + up / down) */
       const int ho = re_hsel == RE_HOLE; char v[8]; if (ho) snprintf(v, sizeof v, "-"); else snprintf(v, sizeof v, "%d", re_hsel);
-      const char *hl = lk_ws_tr("Hole"), *hn = lk_ws_tr("Height"); const int wh = ws_tw(hl) + 12, wn = ws_tw(hn), w = 6 + wn + 6 + 14 + 26 + 14 + 6 + wh + 4; xr -= w; int bx = xr;
+      const char *hl = lk_ws_tr("Room eraser"), *hn = lk_ws_tr("Height"); const int wh = ws_tw(hl) + 12, wn = ws_tw(hn), w = 6 + wn + 6 + 14 + 26 + 14 + 6 + wh + 4; xr -= w; int bx = xr;
       re_pill(bx, ty, w, 16, RE_CARD); ws_text(bx + 6, ty + 2, hn, RE_DIM, 0); bx += 12 + wn;
       ws_rect(bx + 3, ty + 7, 7, 2, RE_TXT); ws_hit(bx, ty, bx + 13, ty + 15, WSH_RE, REH_H * 100 + 1, NULL); bx += 14;
       ws_text(bx + (26 - ws_tw(v)) / 2, ty + 2, v, ho ? RE_DIM : WS_GOLD, 0); bx += 26;
@@ -772,7 +781,7 @@ static void lk_re_page(void) {
         if (DX1 - (xx + k * step + 6) - 10 >= 150) { const int tx = xx + k * step + 6, tw = DX1 - tx - 10; const char *it = re_items(0, re_item);
         if (it && !strncmp(it, "bw:", 3)) { ws_text(tx, CY + 2, lk_ws_tr("Back walls go on the back edges of the room (top left / top right)."), RE_TXT, tw); ws_text(tx, CY + 18, lk_ws_tr("Pen / Rectangle: wall, Eraser: away."), RE_DIM, tw); }
         else { ws_text(tx, CY + 2, lk_ws_tr("Paint walls and terraces with the floor height (top bar) and the tools on the left."), RE_TXT, tw);
-            ws_text(tx, CY + 18, lk_ws_tr("'Hole' = no floor there."), RE_DIM, tw); ws_text(tx, CY + 34, lk_ws_tr("Wheel / L2 + up / down: floor height"), RE_DIM, tw); } } }
+            ws_text(tx, CY + 18, lk_ws_trk("'Room eraser' = the room ends there. Floor painted outside the room makes it bigger (up to 62 x 62)."), RE_DIM, tw); ws_text(tx, CY + 34, lk_ws_tr("Wheel / L2 + up / down: floor height"), RE_DIM, tw); } } }
     else {   /* objects, stairs, exit looks: cards; exits: the target list beside them */
         const int cw = re_cat_sel == 4 ? 52 : 70, chh = 64, step = cw + 6; int k = 0, xx = DX0 + 10;
         if (re_cat_sel == 4) { const int nvis = (DX1 - 6 - xx) / step; if (re_item < re_ftop) re_ftop = re_item; if (nvis > 0 && re_item >= re_ftop + nvis) re_ftop = re_item - nvis + 1; k = re_ftop; xx -= re_ftop * step; }   /* 43 figures: the cards scroll with the choice (left / right, wheel) */
@@ -794,7 +803,7 @@ static void lk_re_page(void) {
           if (re_ccount[c] > 1) { snprintf(t, sizeof t, "%d / %d", re_item - re_cfirst[c] + 1, re_ccount[c]); re_row(RX0, RW, &y, "Variant", t, RE_TXT); }
           re_row(RX0, RW, &y, "Origin", g->origin, RE_TXT); }
       else if (re_cat_sel == 0 && re_item > 0 && re_items(0, re_item)) re_row(RX0, RW, &y, "Wall", re_elname(re_items(0, re_item)), WS_GOLD);
-      else if (re_cat_sel == 0) { if (re_hsel == RE_HOLE) snprintf(t, sizeof t, "%s", lk_ws_tr("Hole")); else snprintf(t, sizeof t, "%d", re_hsel); re_row(RX0, RW, &y, "Floor height", t, WS_GOLD); }
+      else if (re_cat_sel == 0) { if (re_hsel == RE_HOLE) snprintf(t, sizeof t, "%s", lk_ws_tr("Room eraser")); else snprintf(t, sizeof t, "%d", re_hsel); re_row(RX0, RW, &y, "Floor height", t, WS_GOLD); }
       else if (re_cat_sel == 3 && re_selx >= 0 && re_selx < re_m.ne) { static const char *const D[5] = { "NE", "SE", "SW", "NW", "door" }; const re_exit *q = &re_m.e[re_selx]; char nb[64];   /* the chosen exit */
           snprintf(t, sizeof t, "%d · %s", re_selx + 1, D[q->dir >= 0 && q->dir < 5 ? q->dir : 4]); re_row(RX0, RW, &y, "Exit", t, WS_GOLD);
           { int kk = -1; for (int k = 0; k < 200 && re_target_name(k, nb, sizeof nb); k++) { int t2, a2, b2, e2; if (re_target(k, &t2, &a2, &b2, &e2) && t2 == q->to && e2 == q->toe) { kk = k; break; } }   /* the exit's own target (not the highlighted row) */
@@ -806,7 +815,7 @@ static void lk_re_page(void) {
       /* (room size: in the room list since 2026-12-12, user 'in den Raumreiter verschieben') */
       y += 3; if (y + 14 + 13 <= RY1) { ws_text(RX0 + 6, y, lk_ws_tr("Cell"), RE_DIM, 0); y += 14; } else y = RY1;   /* (rows that do not fit the panel are left out, 2026-12-12) */
       snprintf(t, sizeof t, "%d, %d", re_cx, re_cy); if (y + 13 <= RY1) re_row(RX0, RW, &y, "Position", t, RE_TXT);
-      if (re_m.h[re_cx][re_cy]) snprintf(t, sizeof t, "%d", re_hlevel(re_m.h[re_cx][re_cy])); else snprintf(t, sizeof t, "%s", lk_ws_tr("Hole")); if (y + 13 <= RY1) re_row(RX0, RW, &y, "Floor height", t, RE_TXT);
+      if (re_cx < re_m.W && re_cy < re_m.H && re_m.h[re_cx][re_cy]) snprintf(t, sizeof t, "%d", re_hlevel(re_m.h[re_cx][re_cy])); else snprintf(t, sizeof t, "%s", lk_ws_tr("No room")); if (y + 13 <= RY1) re_row(RX0, RW, &y, "Floor height", t, RE_TXT);
       { int gi = re_m.gd[re_cx][re_cy] && re_cat ? lkr_ground(re_cat, re_gk[re_m.gd[re_cx][re_cy] - 1]) : -1; if (y + 13 <= RY1) re_row(RX0, RW, &y, "Ground", gi >= 0 ? re_glabel(gi) : "-", RE_TXT); }   /* (no own ground: the set's grass) */
       for (int i = 0; i < re_m.ne; i++) if (abs(re_cx - re_m.e[i].x) <= 1 && abs(re_cy - re_m.e[i].y) <= 1) { const char *tn = lk_ws_tr("back"); for (int f = 0; f < re_nfiles; f++) if (re_froom[f] == re_m.e[i].to) tn = re_fname[f]; if (y + 13 <= RY1) re_row(RX0, RW, &y, "Exit", re_m.e[i].to == re_from_room ? lk_ws_tr("back") : tn, RE_TXT); break; }
       y += 3; if (y + 14 + 45 <= RY1) { ws_text(RX0 + 6, y, lk_ws_tr("Layers"), RE_DIM, 0); y += 14; const int cw2 = (RW - 8) / 2;   /* two columns (2026-12-12) */
@@ -820,7 +829,8 @@ static void lk_re_page(void) {
         const int Z = 1 << re_z;
         for (int j = 0; j < ch; j++) for (int i = 0; i < cw; i++) { const double sx = re_vx + i * Z + .5, sy = re_vy + j * Z + .5, a = sx / 16.0, b = sy / 8.0, fx = (b + a) / 2, fy = (b - a) / 2;
             const int x = (int)floor(fx), y = (int)floor(fy); uint32_t c = 0xFF101218u;
-            if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H) { const int h = re_m.h[x][y], ex = (int)((fx - x) * 32), ey = (int)((fy - y) * 32);
+            if (x >= 0 && y >= 0 && x < RE_N && y < RE_N && (x >= re_m.W || y >= re_m.H)) { const int ex = (int)((fx - x) * 32), ey = (int)((fy - y) * 32); if (ex < Z || ey < Z) c = 0xFF1E2028u; }   /* the invisible frame (up to 62 x 62): the floor pen paints there and the room grows */
+            else if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H) { const int h = re_m.h[x][y], ex = (int)((fx - x) * 32), ey = (int)((fy - y) * 32);
                 if (!h) c = ((x + y) & 1) ? 0xFF16161Cu : 0xFF1C1C24u;   /* a hole: dark checker */
                 else { const int wk = re_wkind(x, y); c = wk ? re_wpat(wk, ex, ey) : re_hcol(h - re_m.g); }   /* one colour per height (the ground is in the View); water / lava: their wave pattern */
                 const int wx = x + 1 < re_m.W ? re_m.h[x + 1][y] : -1, wy = y + 1 < re_m.H ? re_m.h[x][y + 1] : -1, vx = x > 0 ? re_m.h[x - 1][y] : -1, vy = y > 0 ? re_m.h[x][y - 1] : -1;
@@ -1129,7 +1139,7 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
         else { dx = -U + D - L + R; dy = -U + D + L - R; if (dx > 1) dx = 1; if (dx < -1) dx = -1; if (dy > 1) dy = 1; if (dy < -1) dy = -1; }
         if (!dx && !dy) held = 0;
         else if (!held || SDL_GetTicks() - trep > (Uint32)(held == 1 ? 260 : 70)) { held = held ? 2 : 1; trep = SDL_GetTicks();
-            int nx = re_cx + dx, ny = re_cy + dy; if (nx >= 0 && ny >= 0 && nx < re_m.W && ny < re_m.H) { re_cx = nx; re_cy = ny; rd = 1; } } }
+            int nx = re_cx + dx, ny = re_cy + dy; const int fr = re_inframe(); if (nx >= 0 && ny >= 0 && nx < (fr ? RE_N : re_m.W) && ny < (fr ? RE_N : re_m.H)) { re_cx = nx; re_cy = ny; rd = 1; } } }
     if (re_poll()) rd = 1;
     if (re_dirty) rd = 1;
     if (re_R && re_R->nanim && re_cat && lkr_anim(re_R, re_cat, (long)(SDL_GetTicks() * 60ull / 1000), re_R->pic)) rd = 1;   /* moving grounds (water) also move here: 60 steps a second like the game loop */
@@ -1139,7 +1149,8 @@ static int re_cellat(int mx, int my, int *ox, int *oy) {   /* the cell under a l
     if (mx < re_cx0 || my < re_cy0 || mx >= re_cx1 || my >= re_cy1) return 0;
     double sx = re_vx + (mx - re_cx0) * (1 << re_z) + .5, sy = re_vy + (my - re_cy0) * (1 << re_z) + .5;
     for (int h = 15; h >= 0; h--) { double a = sx / 16.0, b = (sy + 16.0 * h) / 8.0; int x = (int)floor((b + a) / 2), y = (int)floor((b - a) / 2);
-        if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H && (re_plan ? h == 0 : re_m.h[x][y] == h)) { *ox = x; *oy = y; return 1; } }   /* plan: every cell flat (holes too: they can be painted) */
+        if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H && (re_plan ? h == 0 : re_m.h[x][y] == h)) { *ox = x; *oy = y; return 1; }   /* plan: every cell flat (holes too: they can be painted) */
+        if (re_inframe() && x >= 0 && y >= 0 && x < RE_N && y < RE_N && (x >= re_m.W || y >= re_m.H) && h == (re_plan ? 0 : re_m.g)) { *ox = x; *oy = y; return 1; } }   /* the floor pen: outside the room = on the frame (plan flat, picture at the start floor) */
     return 0;
 }
 static int re_ladfoot(int mx, int my, int *ox, int *oy) {   /* ladder card in the picture view (user 2026-12-13: 'im normalen View kann ich die Leiter vor den hohen Waenden nicht setzen'):

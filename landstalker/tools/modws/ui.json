@@ -2825,6 +2825,46 @@
   "ko": "'구멍' = 그곳에 바닥 없음.",
   "ja": "「あな」＝ そこに ゆかが ない。"
  },
+ "Room eraser": {
+  "de": "Raum-Radierer",
+  "fr": "Gomme de salle",
+  "es": "Borrador de sala",
+  "it": "Gomma stanza",
+  "ru": "Ластик комнаты",
+  "uk": "Гумка кімнати",
+  "ko": "방 지우개",
+  "ja": "へや けしゴム"
+ },
+ "No room": {
+  "de": "Kein Raum",
+  "fr": "Hors salle",
+  "es": "Fuera de la sala",
+  "it": "Fuori stanza",
+  "ru": "Вне комнаты",
+  "uk": "Поза кімнатою",
+  "ko": "방 밖",
+  "ja": "へやの そと"
+ },
+ "'Room eraser' = the room ends there. Floor painted outside the room makes it bigger (up to 62 x 62).": {
+  "de": "'Raum-Radierer' = dort endet der Raum. Boden außerhalb des Raums gemalt macht ihn größer (bis 62 x 62).",
+  "fr": "« Gomme de salle » = la salle s'arrête là. Du sol peint hors de la salle l'agrandit (jusqu'à 62 x 62).",
+  "es": "«Borrador de sala» = ahí termina la sala. Suelo pintado fuera de la sala la agranda (hasta 62 x 62).",
+  "it": "«Gomma stanza» = lì finisce la stanza. Pavimento dipinto fuori dalla stanza la ingrandisce (fino a 62 x 62).",
+  "ru": "«Ластик комнаты» = здесь комната кончается. Пол, нарисованный вне комнаты, увеличивает её (до 62 x 62).",
+  "uk": "«Гумка кімнати» = тут кімната закінчується. Підлога, намальована поза кімнатою, збільшує її (до 62 x 62).",
+  "ko": "'방 지우개' = 방이 거기서 끝남. 방 밖에 바닥을 칠하면 방이 커짐 (최대 62 x 62).",
+  "ja": "「へや けしゴム」＝ そこで へやが おわる。へやの そとに ゆかを ぬると へやが ひろがる (さいだい 62 x 62)。"
+ },
+ "Outside the room: paint floor there first (Floor, a height).": {
+  "de": "Außerhalb des Raums: dort zuerst Boden malen (Boden, eine Höhe).",
+  "fr": "Hors de la salle : peins d'abord du sol ici (Sol, une hauteur).",
+  "es": "Fuera de la sala: pinta suelo ahí primero (Suelo, una altura).",
+  "it": "Fuori dalla stanza: prima dipingi lì il pavimento (Pavimento, un'altezza).",
+  "ru": "Вне комнаты: сначала нарисуй там пол (Пол, высота).",
+  "uk": "Поза кімнатою: спочатку намалюй там підлогу (Підлога, висота).",
+  "ko": "방 밖: 먼저 그곳에 바닥을 칠하세요 (바닥, 높이).",
+  "ja": "へやの そと: まず そこに ゆかを ぬってね (ゆか、たかさ)。"
+ },
  "Target": {
   "de": "Ziel",
   "fr": "Cible",
