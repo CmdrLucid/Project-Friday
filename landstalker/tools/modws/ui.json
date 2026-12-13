@@ -5574,5 +5574,25 @@
   "uk": "Коліщатко / L1 / R1: висота підлоги",
   "ko": "휠 / L1 / R1: 바닥 높이",
   "ja": "ホイール / L1 / R1: ゆかの たかさ"
+ },
+ "New folder ...": {
+  "de": "Neuer Ordner ...",
+  "fr": "Nouveau dossier ...",
+  "es": "Nueva carpeta ...",
+  "it": "Nuova cartella ...",
+  "ru": "Новая папка ...",
+  "uk": "Нова тека ...",
+  "ko": "새 폴더 ...",
+  "ja": "あたらしい フォルダ ..."
+ },
+ "Folder made: new rooms go into it.": {
+  "de": "Ordner angelegt: neue Räume kommen hinein.",
+  "fr": "Dossier cree : les nouvelles salles y vont.",
+  "es": "Carpeta creada: las salas nuevas van dentro.",
+  "it": "Cartella creata: le nuove stanze vanno dentro.",
+  "ru": "Папка создана: новые комнаты попадут в неё.",
+  "uk": "Теку створено: нові кімнати потраплять до неї.",
+  "ko": "폴더를 만들었습니다: 새 방이 여기로 들어갑니다.",
+  "ja": "フォルダを つくりました: あたらしい へやは ここに はいります。"
  }
 }
