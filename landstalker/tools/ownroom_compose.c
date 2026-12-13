@@ -200,7 +200,6 @@ static lkr_world lkr_world_of(const lkr_hf *f, const lkr_ray *r, double sx, doub
 }
 static const lkc_piece *lkr_piece_s(const lkc_piece *pcs, int np, const int8_t *cfg, int par) { int i; for (i = 0; i < np; i++) if (pcs[i].par == par && !memcmp(pcs[i].cfg, cfg, 8)) return &pcs[i]; return NULL; }
 static int lkr_straight_s(const lkc_cat *c, int ws, const lkr_world *w, int X, int Y, double zf);
-static int lkr_straight(const lkc_cat *c, const lkr_world *w, int X, int Y) { return lkr_straight_s(c, -1, w, X, Y, 0); }
 static int lkr_straight_s(const lkc_cat *c, int ws, const lkr_world *w, int X, int Y, double zf) {   /* roomterrain.TerrainSet.straight_block: block id, -1 = magenta (missing piece);
      ws >= 0 = a ground's own wall set (WALS, e.g. magma steps 1 unit high: a higher wall = stacked steps, the band of the pixel's height zf) */
   lkr_hf hw; lkr_ray r; int8_t cfg[8]; const lkc_piece *pc; double sx = 16.0 * (X - Y), sy = 8.0 * (X + Y) - 192; int hi = w->hi, lo = w->lo, i, any = 0; const lkc_piece *pcs = ws >= 0 ? c->ws[ws].pc : c->pc; const int npc = ws >= 0 ? c->ws[ws].np : c->np, grass = ws >= 0 ? c->ws[ws].grass : c->grass, st = ws >= 0 ? c->ws[ws].step : 4;
@@ -209,7 +208,10 @@ static int lkr_straight_s(const lkc_cat *c, int ws, const lkr_world *w, int X, i
   if (lo == LKR_NONE) { hw.hi = hi; hw.lo = LKR_NONE; hw.zl = hi + 1; r = lkr_cast(&hw, sx + 8, sy + 8);
     if (r.ok && r.kind == 'T') { int b; lkr_config(&hw, r.cx, r.cy, cfg); pc = lkr_piece_s(pcs, npc, cfg, lkr_along(&hw, r.cx, r.cy, cfg)); if (pc) { b = lkr_poff(pc, X - (r.cx + 12 - hi), Y - (r.cy + 12 - hi)); return b == -2 ? grass : b; } }
     return grass; }
-  if (ws < 0) { if (hi - lo != 4) { if (w->foot) { hi = lo + 4; } else { lo = hi - 4; } } }
+  if (ws < 0 && hi - lo > 4 && hi - lo < 8 && !w->foot && zf < (lo + hi) / 2.0) { hi = lo + 4; }   /* a wall 5..7 units high (user 2026-12-13: 'unten eine Graswand' at walls of 5): the strip below the upper 4 unit band
+       (z < hi - 4, not a foot block) hit the virtual wall's floor = grass; the LOWER HALF of the face takes the BOTTOM 4 unit band instead (the joint in the middle of both bands:
+       no lip, no foot shading there; stacked bands gave a dark ledge line, the joint at hi - 4 showed the upper band's foot shading as a seam, both tried) */
+  else if (ws < 0) { if (hi - lo != 4) { if (w->foot) { hi = lo + 4; } else { lo = hi - 4; } } }
   else if (hi - lo != st) { if (w->foot || hi - lo < st) { hi = lo + st; } else { int t = lo + st * (int)ceil((zf - lo) / st - 1e-9); if (t > hi) t = hi; if (t < lo + st) t = lo + st; hi = t; lo = t - st; } }
   hw.hi = hi; hw.lo = lo; hw.zl = (hi > lo ? hi : lo) + 1; r = lkr_cast(&hw, sx + 8, sy + 8);
   if (!r.ok) return grass;
@@ -376,7 +378,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           w.kind = 2; w.axis = 1; w.k = r.cy - 1; w.hi = lkr_H(&HX, r.cx, r.cy); w.lo = LKR_NONE; w.foot = 0; fringe = 1; }
         wsu = -1; wgi = -1;
         { int ws = -1; if (w.kind == 2) { const int hx = (w.axis == 0 ? w.k : r.cx) + 12, hy = (w.axis == 0 ? r.cy : w.k) + 12; if (hx >= 0 && hy >= 0 && hx < LKR_N && hy < LKR_N && gmap[hx][hy] >= 0) { ws = c->gr[gmap[hx][hy]].wset; wgi = gmap[hx][hy]; } }   /* the wall takes the set of the ground on top */
-          wsu = ws; rw = ws >= 0 ? lkr_straight_s(c, ws, &w, X, Y, r.ok ? r.z : w.hi) : lkr_straight(c, &w, X, Y); } gb = -1;
+          wsu = ws; rw = lkr_straight_s(c, ws, &w, X, Y, r.ok ? r.z : w.hi); } gb = -1;
         if (!fringe && r.kind == 'T') { int gx = r.cx + 12, gy = r.cy + 12; if (gx >= 0 && gy >= 0 && gx < LKR_N && gy < LKR_N && gmap[gx][gy] >= 0 && c->gr[gmap[gx][gy]].kind == 0) {
             /* a fill ground: every pixel whose ray hits this cell's TOP (also the top part of a wall piece: clean edge along the cell edge), the pattern by block
                position relative to the floor height (= by cell, the same phase on every height) */
