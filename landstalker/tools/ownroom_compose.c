@@ -379,7 +379,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         if (!r.ok || w.kind == 1) { r = lkr_cast(&HX, px, py); if (!(r.ok && r.kind == 'T' && lkr_get(&hm, r.cx, r.cy) == LKR_NONE)) continue;
           w.kind = 2; w.axis = 1; w.k = r.cy - 1; w.hi = lkr_H(&HX, r.cx, r.cy); w.lo = LKR_NONE; w.foot = 0; fringe = 1; }
         wsu = -1; wgi = -1;
-        { int ws = -1; if (w.kind == 2) { const int hx = (w.axis == 0 ? w.k : r.cx) + 12, hy = (w.axis == 0 ? r.cy : w.k) + 12; if (hx >= 0 && hy >= 0 && hx < LKR_N && hy < LKR_N && gmap[hx][hy] >= 0) { ws = c->gr[gmap[hx][hy]].wset; wgi = gmap[hx][hy]; } }   /* the wall takes the set of the ground on top */
+        { int ws = -1; if (w.kind == 2 && !fringe) { const int hx = (w.axis == 0 ? w.k : r.cx) + 12, hy = (w.axis == 0 ? r.cy : w.k) + 12; if (hx >= 0 && hy >= 0 && hx < LKR_N && hy < LKR_N && gmap[hx][hy] >= 0) { ws = c->gr[gmap[hx][hy]].wset; wgi = gmap[hx][hy]; } }   /* the wall takes the set of the ground on top; NOT the front edge fringe (user 2026-12-13: magma at the front row drew a whole magma step row outside the room): the fringe keeps the main set (invisible on grass) */
           wsu = ws; rw = lkr_straight_s(c, ws, &w, X, Y, r.ok ? r.z : w.hi); } gb = -1;
         if (!fringe && r.kind == 'T') { int gx = r.cx + 12, gy = r.cy + 12; if (gx >= 0 && gy >= 0 && gx < LKR_N && gy < LKR_N && gmap[gx][gy] >= 0 && c->gr[gmap[gx][gy]].kind == 0) {
             /* a fill ground: every pixel whose ray hits this cell's TOP (also the top part of a wall piece: clean edge along the cell edge), the pattern by block
