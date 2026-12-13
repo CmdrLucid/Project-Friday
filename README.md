@@ -9,6 +9,10 @@ Non-commercial, open source, a hobby project. Not affiliated with Sega or Climax
 
 [![Project-Friday on YouTube](https://img.youtube.com/vi/dbzS2FSwDFk/hqdefault.jpg)](https://www.youtube.com/watch?v=dbzS2FSwDFk)
 
+**Room editor preview** (early work in progress):
+
+[![Project-Friday room editor preview on YouTube](https://img.youtube.com/vi/ihY9kCSIf1M/hqdefault.jpg)](https://www.youtube.com/watch?v=ihY9kCSIf1M)
+
 ## Download and start
 
 Get the latest release from the [Releases page](https://github.com/cmdrlucid/Project-Friday/releases):
