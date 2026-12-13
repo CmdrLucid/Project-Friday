@@ -181,7 +181,7 @@ def drawing_sigs(rom, e):
                 for k in range(4):
                     w = B[b][k]; out += [ci for r in tc(w & 0x7FF, (w >> 11) & 1, (w >> 12) & 1) for ci in r]
         if len(out) == 256:   # one block: the same drawing shifted (a water pattern starting elsewhere) counts as the same: the smallest of all cyclic shifts
-            out = min(tuple(out[((y + dy) % 16) * 16 + (x + dx) % 16] for y in range(16) for x in range(16)) for dy in range(16) for dx in range(16))
+            out = min(tuple(out[((fy * 15 + (1 - 2 * fy) * y + dy) % 16) * 16 + (fx * 15 + (1 - 2 * fx) * x + dx) % 16] for y in range(16) for x in range(16)) for dy in range(16) for dx in range(16) for fx in (0, 1) for fy in (0, 1))   # + mirrored / turned (water_2 = water_1 turned by 180 degrees)
         sigs.add(tuple(out))
     return sigs
 
