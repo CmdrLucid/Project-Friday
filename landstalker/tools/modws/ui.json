@@ -5654,5 +5654,745 @@
   "uk": "Висота тут",
   "ko": "이곳 높이",
   "ja": "ここの たかさ"
+ },
+ "Duke": {
+  "de": "Herzog",
+  "fr": "Duc",
+  "es": "Duque",
+  "it": "Duca",
+  "ru": "Герцог",
+  "uk": "Герцог",
+  "ko": "공작",
+  "ja": "こうしゃく"
+ },
+ "Zak": {
+  "de": "Zak",
+  "fr": "Zak",
+  "es": "Zak",
+  "it": "Zak",
+  "ru": "Зак",
+  "uk": "Зак",
+  "ko": "잭",
+  "ja": "ザック"
+ },
+ "Friday": {
+  "de": "Friday",
+  "fr": "Friday",
+  "es": "Friday",
+  "it": "Friday",
+  "ru": "Фрайдей",
+  "uk": "Фрайдей",
+  "ko": "프라이데이",
+  "ja": "フライデー"
+ },
+ "Soldier (gold)": {
+  "de": "Soldat (gold)",
+  "fr": "Soldat (or)",
+  "es": "Soldado (oro)",
+  "it": "Soldato (oro)",
+  "ru": "Солдат (золотой)",
+  "uk": "Солдат (золотий)",
+  "ko": "병사 (금색)",
+  "ja": "兵士 (金)"
+ },
+ "Girl (intro)": {
+  "de": "Mädchen (Intro)",
+  "fr": "Fille (intro)",
+  "es": "Chica (intro)",
+  "it": "Ragazza (intro)",
+  "ru": "Девочка (интро)",
+  "uk": "Дівчинка (інтро)",
+  "ko": "소녀 (인트로)",
+  "ja": "女の子 (イントロ)"
+ },
+ "Miro": {
+  "de": "Miro",
+  "fr": "Miro",
+  "es": "Miro",
+  "it": "Miro",
+  "ru": "Миро",
+  "uk": "Міро",
+  "ko": "미로",
+  "ja": "ミロ"
+ },
+ "Orc (yellow)": {
+  "de": "Ork (gelb)",
+  "fr": "Orc (jaune)",
+  "es": "Orco (amarillo)",
+  "it": "Orco (giallo)",
+  "ru": "Орк (жёлтый)",
+  "uk": "Орк (жовтий)",
+  "ko": "오크 (노랑)",
+  "ja": "オーク (黄)"
+ },
+ "Orc (dark red)": {
+  "de": "Ork (dunkelrot)",
+  "fr": "Orc (rouge foncé)",
+  "es": "Orco (rojo oscuro)",
+  "it": "Orco (rosso scuro)",
+  "ru": "Орк (тёмно-красный)",
+  "uk": "Орк (темно-червоний)",
+  "ko": "오크 (진홍)",
+  "ja": "オーク (暗赤)"
+ },
+ "Orc (light red)": {
+  "de": "Ork (hellrot)",
+  "fr": "Orc (rouge clair)",
+  "es": "Orco (rojo claro)",
+  "it": "Orco (rosso chiaro)",
+  "ru": "Орк (светло-красный)",
+  "uk": "Орк (світло-червоний)",
+  "ko": "오크 (연빨강)",
+  "ja": "オーク (明赤)"
+ },
+ "Worm (green)": {
+  "de": "Wurm (grün)",
+  "fr": "Ver (vert)",
+  "es": "Gusano (verde)",
+  "it": "Verme (verde)",
+  "ru": "Червь (зелёный)",
+  "uk": "Черв (зелений)",
+  "ko": "웜 (초록)",
+  "ja": "ワーム (緑)"
+ },
+ "Worm (red)": {
+  "de": "Wurm (rot)",
+  "fr": "Ver (rouge)",
+  "es": "Gusano (rojo)",
+  "it": "Verme (rosso)",
+  "ru": "Червь (красный)",
+  "uk": "Черв (червоний)",
+  "ko": "웜 (빨강)",
+  "ja": "ワーム (赤)"
+ },
+ "Worm (blue)": {
+  "de": "Wurm (blau)",
+  "fr": "Ver (bleu)",
+  "es": "Gusano (azul)",
+  "it": "Verme (blu)",
+  "ru": "Червь (синий)",
+  "uk": "Черв (синій)",
+  "ko": "웜 (파랑)",
+  "ja": "ワーム (青)"
+ },
+ "Ninja (black)": {
+  "de": "Ninja (schwarz)",
+  "fr": "Ninja (noir)",
+  "es": "Ninja (negro)",
+  "it": "Ninja (nero)",
+  "ru": "Ниндзя (чёрный)",
+  "uk": "Ніндзя (чорний)",
+  "ko": "닌자 (검정)",
+  "ja": "ニンジャ (黒)"
+ },
+ "Ninja (red)": {
+  "de": "Ninja (rot)",
+  "fr": "Ninja (rouge)",
+  "es": "Ninja (rojo)",
+  "it": "Ninja (rosso)",
+  "ru": "Ниндзя (красный)",
+  "uk": "Ніндзя (червоний)",
+  "ko": "닌자 (빨강)",
+  "ja": "ニンジャ (赤)"
+ },
+ "Ninja (purple)": {
+  "de": "Ninja (lila)",
+  "fr": "Ninja (violet)",
+  "es": "Ninja (morado)",
+  "it": "Ninja (viola)",
+  "ru": "Ниндзя (фиолетовый)",
+  "uk": "Ніндзя (фіолетовий)",
+  "ko": "닌자 (보라)",
+  "ja": "ニンジャ (紫)"
+ },
+ "Lizard (green)": {
+  "de": "Echsenmann (grün)",
+  "fr": "Homme-lézard (vert)",
+  "es": "Hombre lagarto (verde)",
+  "it": "Uomo lucertola (verde)",
+  "ru": "Ящер (зелёный)",
+  "uk": "Ящір (зелений)",
+  "ko": "리저드맨 (초록)",
+  "ja": "リザードマン (緑)"
+ },
+ "Lizard (red)": {
+  "de": "Echsenmann (rot)",
+  "fr": "Homme-lézard (rouge)",
+  "es": "Hombre lagarto (rojo)",
+  "it": "Uomo lucertola (rosso)",
+  "ru": "Ящер (красный)",
+  "uk": "Ящір (червоний)",
+  "ko": "리저드맨 (빨강)",
+  "ja": "リザードマン (赤)"
+ },
+ "Lizard (blue)": {
+  "de": "Echsenmann (blau)",
+  "fr": "Homme-lézard (bleu)",
+  "es": "Hombre lagarto (azul)",
+  "it": "Uomo lucertola (blu)",
+  "ru": "Ящер (синий)",
+  "uk": "Ящір (синій)",
+  "ko": "리저드맨 (파랑)",
+  "ja": "リザードマン (青)"
+ },
+ "Knight (teal)": {
+  "de": "Ritter (türkis)",
+  "fr": "Chevalier (turquoise)",
+  "es": "Caballero (turquesa)",
+  "it": "Cavaliere (turchese)",
+  "ru": "Рыцарь (бирюзовый)",
+  "uk": "Лицар (бірюзовий)",
+  "ko": "기사 (청록)",
+  "ja": "ナイト (青緑)"
+ },
+ "Knight (white)": {
+  "de": "Ritter (weiß)",
+  "fr": "Chevalier (blanc)",
+  "es": "Caballero (blanco)",
+  "it": "Cavaliere (bianco)",
+  "ru": "Рыцарь (белый)",
+  "uk": "Лицар (білий)",
+  "ko": "기사 (하양)",
+  "ja": "ナイト (白)"
+ },
+ "Knight (gold)": {
+  "de": "Ritter (gold)",
+  "fr": "Chevalier (or)",
+  "es": "Caballero (oro)",
+  "it": "Cavaliere (oro)",
+  "ru": "Рыцарь (золотой)",
+  "uk": "Лицар (золотий)",
+  "ko": "기사 (금색)",
+  "ja": "ナイト (金)"
+ },
+ "Ghost (gray)": {
+  "de": "Geist (grau)",
+  "fr": "Fantôme (gris)",
+  "es": "Fantasma (gris)",
+  "it": "Fantasma (grigio)",
+  "ru": "Призрак (серый)",
+  "uk": "Привид (сірий)",
+  "ko": "유령 (회색)",
+  "ja": "ゴースト (灰)"
+ },
+ "Ghost (green)": {
+  "de": "Geist (grün)",
+  "fr": "Fantôme (vert)",
+  "es": "Fantasma (verde)",
+  "it": "Fantasma (verde)",
+  "ru": "Призрак (зелёный)",
+  "uk": "Привид (зелений)",
+  "ko": "유령 (초록)",
+  "ja": "ゴースト (緑)"
+ },
+ "Ghost (blue)": {
+  "de": "Geist (blau)",
+  "fr": "Fantôme (bleu)",
+  "es": "Fantasma (azul)",
+  "it": "Fantasma (blu)",
+  "ru": "Призрак (синий)",
+  "uk": "Привид (синій)",
+  "ko": "유령 (파랑)",
+  "ja": "ゴースト (青)"
+ },
+ "Mummy (white)": {
+  "de": "Mumie (weiß)",
+  "fr": "Momie (blanc)",
+  "es": "Momia (blanco)",
+  "it": "Mummia (bianco)",
+  "ru": "Мумия (белый)",
+  "uk": "Мумія (білий)",
+  "ko": "미라 (하양)",
+  "ja": "マミー (白)"
+ },
+ "Mummy (green)": {
+  "de": "Mumie (grün)",
+  "fr": "Momie (vert)",
+  "es": "Momia (verde)",
+  "it": "Mummia (verde)",
+  "ru": "Мумия (зелёный)",
+  "uk": "Мумія (зелений)",
+  "ko": "미라 (초록)",
+  "ja": "マミー (緑)"
+ },
+ "Mummy (red)": {
+  "de": "Mumie (rot)",
+  "fr": "Momie (rouge)",
+  "es": "Momia (rojo)",
+  "it": "Mummia (rosso)",
+  "ru": "Мумия (красный)",
+  "uk": "Мумія (червоний)",
+  "ko": "미라 (빨강)",
+  "ja": "マミー (赤)"
+ },
+ "Unicorn (blue)": {
+  "de": "Einhorn (blau)",
+  "fr": "Licorne (bleu)",
+  "es": "Unicornio (azul)",
+  "it": "Unicorno (blu)",
+  "ru": "Единорог (синий)",
+  "uk": "Єдиноріг (синій)",
+  "ko": "유니콘 (파랑)",
+  "ja": "ユニコーン (青)"
+ },
+ "Unicorn (red)": {
+  "de": "Einhorn (rot)",
+  "fr": "Licorne (rouge)",
+  "es": "Unicornio (rojo)",
+  "it": "Unicorno (rosso)",
+  "ru": "Единорог (красный)",
+  "uk": "Єдиноріг (червоний)",
+  "ko": "유니콘 (빨강)",
+  "ja": "ユニコーン (赤)"
+ },
+ "Unicorn (green)": {
+  "de": "Einhorn (grün)",
+  "fr": "Licorne (vert)",
+  "es": "Unicornio (verde)",
+  "it": "Unicorno (verde)",
+  "ru": "Единорог (зелёный)",
+  "uk": "Єдиноріг (зелений)",
+  "ko": "유니콘 (초록)",
+  "ja": "ユニコーン (緑)"
+ },
+ "Skeleton (white)": {
+  "de": "Skelett (weiß)",
+  "fr": "Squelette (blanc)",
+  "es": "Esqueleto (blanco)",
+  "it": "Scheletro (bianco)",
+  "ru": "Скелет (белый)",
+  "uk": "Скелет (білий)",
+  "ko": "스켈레톤 (하양)",
+  "ja": "スケルトン (白)"
+ },
+ "Skeleton (purple)": {
+  "de": "Skelett (lila)",
+  "fr": "Squelette (violet)",
+  "es": "Esqueleto (morado)",
+  "it": "Scheletro (viola)",
+  "ru": "Скелет (фиолетовый)",
+  "uk": "Скелет (фіолетовий)",
+  "ko": "스켈레톤 (보라)",
+  "ja": "スケルトン (紫)"
+ },
+ "Skeleton (green)": {
+  "de": "Skelett (grün)",
+  "fr": "Squelette (vert)",
+  "es": "Esqueleto (verde)",
+  "it": "Scheletro (verde)",
+  "ru": "Скелет (зелёный)",
+  "uk": "Скелет (зелений)",
+  "ko": "스켈레톤 (초록)",
+  "ja": "スケルトン (緑)"
+ },
+ "Mimic (black)": {
+  "de": "Mimic (schwarz)",
+  "fr": "Mimic (noir)",
+  "es": "Mímico (negro)",
+  "it": "Mimic (nero)",
+  "ru": "Мимик (чёрный)",
+  "uk": "Мімік (чорний)",
+  "ko": "미믹 (검정)",
+  "ja": "ミミック (黒)"
+ },
+ "Mimic (brown)": {
+  "de": "Mimic (braun)",
+  "fr": "Mimic (brun)",
+  "es": "Mímico (marrón)",
+  "it": "Mimic (marrone)",
+  "ru": "Мимик (коричневый)",
+  "uk": "Мімік (коричневий)",
+  "ko": "미믹 (갈색)",
+  "ja": "ミミック (茶)"
+ },
+ "Mimic (blue)": {
+  "de": "Mimic (blau)",
+  "fr": "Mimic (bleu)",
+  "es": "Mímico (azul)",
+  "it": "Mimic (blu)",
+  "ru": "Мимик (синий)",
+  "uk": "Мімік (синій)",
+  "ko": "미믹 (파랑)",
+  "ja": "ミミック (青)"
+ },
+ "Mushroom (green)": {
+  "de": "Pilz (grün)",
+  "fr": "Champignon (vert)",
+  "es": "Seta (verde)",
+  "it": "Fungo (verde)",
+  "ru": "Гриб (зелёный)",
+  "uk": "Гриб (зелений)",
+  "ko": "버섯 (초록)",
+  "ja": "キノコ (緑)"
+ },
+ "Mushroom (red)": {
+  "de": "Pilz (rot)",
+  "fr": "Champignon (rouge)",
+  "es": "Seta (rojo)",
+  "it": "Fungo (rosso)",
+  "ru": "Гриб (красный)",
+  "uk": "Гриб (червоний)",
+  "ko": "버섯 (빨강)",
+  "ja": "キノコ (赤)"
+ },
+ "Mushroom (black)": {
+  "de": "Pilz (schwarz)",
+  "fr": "Champignon (noir)",
+  "es": "Seta (negro)",
+  "it": "Fungo (nero)",
+  "ru": "Гриб (чёрный)",
+  "uk": "Гриб (чорний)",
+  "ko": "버섯 (검정)",
+  "ja": "キノコ (黒)"
+ },
+ "Giant (purple)": {
+  "de": "Riese (lila)",
+  "fr": "Géant (violet)",
+  "es": "Gigante (morado)",
+  "it": "Gigante (viola)",
+  "ru": "Великан (фиолетовый)",
+  "uk": "Велетень (фіолетовий)",
+  "ko": "거인 (보라)",
+  "ja": "ジャイアント (紫)"
+ },
+ "Giant (brown)": {
+  "de": "Riese (braun)",
+  "fr": "Géant (brun)",
+  "es": "Gigante (marrón)",
+  "it": "Gigante (marrone)",
+  "ru": "Великан (коричневый)",
+  "uk": "Велетень (коричневий)",
+  "ko": "거인 (갈색)",
+  "ja": "ジャイアント (茶)"
+ },
+ "Giant (black)": {
+  "de": "Riese (schwarz)",
+  "fr": "Géant (noir)",
+  "es": "Gigante (negro)",
+  "it": "Gigante (nero)",
+  "ru": "Великан (чёрный)",
+  "uk": "Велетень (чорний)",
+  "ko": "거인 (검정)",
+  "ja": "ジャイアント (黒)"
+ },
+ "Slime (white)": {
+  "de": "Schleim (weiß)",
+  "fr": "Slime (blanc)",
+  "es": "Limo (blanco)",
+  "it": "Melma (bianco)",
+  "ru": "Слизень (белый)",
+  "uk": "Слиз (білий)",
+  "ko": "슬라임 (하양)",
+  "ja": "スライム (白)"
+ },
+ "Slime (blue)": {
+  "de": "Schleim (blau)",
+  "fr": "Slime (bleu)",
+  "es": "Limo (azul)",
+  "it": "Melma (blu)",
+  "ru": "Слизень (синий)",
+  "uk": "Слиз (синій)",
+  "ko": "슬라임 (파랑)",
+  "ja": "スライム (青)"
+ },
+ "Slime (brown)": {
+  "de": "Schleim (braun)",
+  "fr": "Slime (brun)",
+  "es": "Limo (marrón)",
+  "it": "Melma (marrone)",
+  "ru": "Слизень (коричневый)",
+  "uk": "Слиз (коричневий)",
+  "ko": "슬라임 (갈색)",
+  "ja": "スライム (茶)"
+ },
+ "Slime (yellow)": {
+  "de": "Schleim (gelb)",
+  "fr": "Slime (jaune)",
+  "es": "Limo (amarillo)",
+  "it": "Melma (giallo)",
+  "ru": "Слизень (жёлтый)",
+  "uk": "Слиз (жовтий)",
+  "ko": "슬라임 (노랑)",
+  "ja": "スライム (黄)"
+ },
+ "Slime (green)": {
+  "de": "Schleim (grün)",
+  "fr": "Slime (vert)",
+  "es": "Limo (verde)",
+  "it": "Melma (verde)",
+  "ru": "Слизень (зелёный)",
+  "uk": "Слиз (зелений)",
+  "ko": "슬라임 (초록)",
+  "ja": "スライム (緑)"
+ },
+ "Slime (purple)": {
+  "de": "Schleim (lila)",
+  "fr": "Slime (violet)",
+  "es": "Limo (morado)",
+  "it": "Melma (viola)",
+  "ru": "Слизень (фиолетовый)",
+  "uk": "Слиз (фіолетовий)",
+  "ko": "슬라임 (보라)",
+  "ja": "スライム (紫)"
+ },
+ "Mir": {
+  "de": "Mir",
+  "fr": "Mir",
+  "es": "Mir",
+  "it": "Mir",
+  "ru": "Мир",
+  "uk": "Мір",
+  "ko": "미르",
+  "ja": "ミール"
+ },
+ "Bird 1": {
+  "de": "Vogel 1",
+  "fr": "Oiseau 1",
+  "es": "Pájaro 1",
+  "it": "Uccello 1",
+  "ru": "Птица 1",
+  "uk": "Птах 1",
+  "ko": "새 1",
+  "ja": "バード 1"
+ },
+ "Bird 2": {
+  "de": "Vogel 2",
+  "fr": "Oiseau 2",
+  "es": "Pájaro 2",
+  "it": "Uccello 2",
+  "ru": "Птица 2",
+  "uk": "Птах 2",
+  "ko": "새 2",
+  "ja": "バード 2"
+ },
+ "Bird 3": {
+  "de": "Vogel 3",
+  "fr": "Oiseau 3",
+  "es": "Pájaro 3",
+  "it": "Uccello 3",
+  "ru": "Птица 3",
+  "uk": "Птах 3",
+  "ko": "새 3",
+  "ja": "バード 3"
+ },
+ "Reaper (black)": {
+  "de": "Sensenmann (schwarz)",
+  "fr": "Faucheuse (noir)",
+  "es": "Segador (negro)",
+  "it": "Mietitore (nero)",
+  "ru": "Жнец (чёрный)",
+  "uk": "Жнець (чорний)",
+  "ko": "사신 (검정)",
+  "ja": "リーパー (黒)"
+ },
+ "Reaper (yellow)": {
+  "de": "Sensenmann (gelb)",
+  "fr": "Faucheuse (jaune)",
+  "es": "Segador (amarillo)",
+  "it": "Mietitore (giallo)",
+  "ru": "Жнец (жёлтый)",
+  "uk": "Жнець (жовтий)",
+  "ko": "사신 (노랑)",
+  "ja": "リーパー (黄)"
+ },
+ "Reaper 3": {
+  "de": "Sensenmann 3",
+  "fr": "Faucheuse 3",
+  "es": "Segador 3",
+  "it": "Mietitore 3",
+  "ru": "Жнец 3",
+  "uk": "Жнець 3",
+  "ko": "사신 3",
+  "ja": "リーパー 3"
+ },
+ "Golem statue": {
+  "de": "Golem-Statue",
+  "fr": "Statue de golem",
+  "es": "Estatua de gólem",
+  "it": "Statua di golem",
+  "ru": "Статуя голема",
+  "uk": "Статуя голема",
+  "ko": "골렘 석상",
+  "ja": "ゴーレム像"
+ },
+ "Ghost spawner (white)": {
+  "de": "Geisterquelle (weiß)",
+  "fr": "Source de fantômes (blanc)",
+  "es": "Fuente de fantasmas (blanco)",
+  "it": "Fonte di fantasmi (bianco)",
+  "ru": "Источник призраков (белый)",
+  "uk": "Джерело привидів (білий)",
+  "ko": "유령 소환체 (하양)",
+  "ja": "ゴースト発生源 (白)"
+ },
+ "Ghost spawner (gray)": {
+  "de": "Geisterquelle (grau)",
+  "fr": "Source de fantômes (gris)",
+  "es": "Fuente de fantasmas (gris)",
+  "it": "Fonte di fantasmi (grigio)",
+  "ru": "Источник призраков (серый)",
+  "uk": "Джерело привидів (сірий)",
+  "ko": "유령 소환체 (회색)",
+  "ja": "ゴースト発生源 (灰)"
+ },
+ "Ghost spawner (metal)": {
+  "de": "Geisterquelle (Metall)",
+  "fr": "Source de fantômes (métal)",
+  "es": "Fuente de fantasmas (metal)",
+  "it": "Fonte di fantasmi (metallo)",
+  "ru": "Источник призраков (металл)",
+  "uk": "Джерело привидів (метал)",
+  "ko": "유령 소환체 (금속)",
+  "ja": "ゴースト発生源 (メタル)"
+ },
+ "Golem (green)": {
+  "de": "Golem (grün)",
+  "fr": "Golem (vert)",
+  "es": "Gólem (verde)",
+  "it": "Golem (verde)",
+  "ru": "Голем (зелёный)",
+  "uk": "Голем (зелений)",
+  "ko": "골렘 (초록)",
+  "ja": "ゴーレム (緑)"
+ },
+ "Golem (white)": {
+  "de": "Golem (weiß)",
+  "fr": "Golem (blanc)",
+  "es": "Gólem (blanco)",
+  "it": "Golem (bianco)",
+  "ru": "Голем (белый)",
+  "uk": "Голем (білий)",
+  "ko": "골렘 (하양)",
+  "ja": "ゴーレム (白)"
+ },
+ "Golem (gold)": {
+  "de": "Golem (gold)",
+  "fr": "Golem (or)",
+  "es": "Gólem (oro)",
+  "it": "Golem (oro)",
+  "ru": "Голем (золотой)",
+  "uk": "Голем (золотий)",
+  "ko": "골렘 (금색)",
+  "ja": "ゴーレム (金)"
+ },
+ "Spectre (gray)": {
+  "de": "Gespenst (grau)",
+  "fr": "Spectre (gris)",
+  "es": "Espectro (gris)",
+  "it": "Spettro (grigio)",
+  "ru": "Спектр (серый)",
+  "uk": "Спектр (сірий)",
+  "ko": "스펙터 (회색)",
+  "ja": "スペクター (灰)"
+ },
+ "Spectre (orange)": {
+  "de": "Gespenst (orange)",
+  "fr": "Spectre (orange)",
+  "es": "Espectro (naranja)",
+  "it": "Spettro (arancione)",
+  "ru": "Спектр (оранжевый)",
+  "uk": "Спектр (помаранчевий)",
+  "ko": "스펙터 (주황)",
+  "ja": "スペクター (橙)"
+ },
+ "Spectre (purple)": {
+  "de": "Gespenst (lila)",
+  "fr": "Spectre (violet)",
+  "es": "Espectro (morado)",
+  "it": "Spettro (viola)",
+  "ru": "Спектр (фиолетовый)",
+  "uk": "Спектр (фіолетовий)",
+  "ko": "스펙터 (보라)",
+  "ja": "スペクター (紫)"
+ },
+ "Spinner (white)": {
+  "de": "Kreisel (weiß)",
+  "fr": "Toupie (blanc)",
+  "es": "Peonza (blanco)",
+  "it": "Trottola (bianco)",
+  "ru": "Волчок (белый)",
+  "uk": "Дзиґа (білий)",
+  "ko": "스피너 (하양)",
+  "ja": "スピナー (白)"
+ },
+ "Spinner (red)": {
+  "de": "Kreisel (rot)",
+  "fr": "Toupie (rouge)",
+  "es": "Peonza (rojo)",
+  "it": "Trottola (rosso)",
+  "ru": "Волчок (красный)",
+  "uk": "Дзиґа (червоний)",
+  "ko": "스피너 (빨강)",
+  "ja": "スピナー (赤)"
+ },
+ "Miro 2": {
+  "de": "Miro 2",
+  "fr": "Miro 2",
+  "es": "Miro 2",
+  "it": "Miro 2",
+  "ru": "Миро 2",
+  "uk": "Міро 2",
+  "ko": "미로 2",
+  "ja": "ミロ 2"
+ },
+ "Ifrit": {
+  "de": "Ifrit",
+  "fr": "Ifrit",
+  "es": "Ifrit",
+  "it": "Ifrit",
+  "ru": "Ифрит",
+  "uk": "Іфрит",
+  "ko": "이프리트",
+  "ja": "イフリート"
+ },
+ "Gola": {
+  "de": "Gola",
+  "fr": "Gola",
+  "es": "Gola",
+  "it": "Gola",
+  "ru": "Гола",
+  "uk": "Гола",
+  "ko": "골라",
+  "ja": "ゴーラ"
+ },
+ "Nole": {
+  "de": "Nole",
+  "fr": "Nole",
+  "es": "Nole",
+  "it": "Nole",
+  "ru": "Ноул",
+  "uk": "Ноул",
+  "ko": "놀",
+  "ja": "ノール"
+ },
+ "Quake (gray)": {
+  "de": "Beben (grau)",
+  "fr": "Séisme (gris)",
+  "es": "Temblor (gris)",
+  "it": "Terremoto (grigio)",
+  "ru": "Землетряс (серый)",
+  "uk": "Землетрус (сірий)",
+  "ko": "퀘이크 (회색)",
+  "ja": "クエイク (灰)"
+ },
+ "Quake (gold)": {
+  "de": "Beben (gold)",
+  "fr": "Séisme (or)",
+  "es": "Temblor (oro)",
+  "it": "Terremoto (oro)",
+  "ru": "Землетряс (золотой)",
+  "uk": "Землетрус (золотий)",
+  "ko": "퀘이크 (금색)",
+  "ja": "クエイク (金)"
+ },
+ "Enemies": {
+  "de": "Gegner",
+  "fr": "Ennemis",
+  "es": "Enemigos",
+  "it": "Nemici",
+  "ru": "Враги",
+  "uk": "Вороги",
+  "ko": "적",
+  "ja": "てき"
  }
 }

@@ -161,7 +161,19 @@ def figures(rom):   # roomkit/figures.json -> section FIGS: u16 n; per figure u8
                     for j in range(6): p[2 + j] = W(0x1A47E0 + 12 * (v & 0x7F) + 2 * j)
             a += 2
         return p
-    out = b''; n = 0; walk = b''; prm = b''
+    G = {}
+    def room_pal(t, room, pf):   # the colours a figure shows in a given room of the original (2026-12-14, palette variants: e.g. the gold soldier of room 638 = palette 2): line pf
+        # of that room as the game builds it (romsprite.sprite_palettes from the room's entities; line 0 = the room palette RoomPals $11C926), colour 1 = $0CCC
+        import roomgraph
+        if not G: G.update(roomgraph.read(rom)['entities'])
+        lst = G.get(room, [])
+        if not any(x['type'] == t and x['palette'] == pf for x in lst): raise SystemExit('roomkit_cat: figures.json: type %d with palette %d is not in room %d' % (t, pf, room))
+        if pf == 0:
+            tab = struct.unpack('>I', rom[0xA0A00:0xA0A04])[0]; pb = 0x11C926 + 26 * rom[tab + 8 * room + 5]
+            return [0, 0x0CCC] + [W(pb + 2 * i) for i in range(13)] + [0]
+        p = romsprite.sprite_palettes(rom, [(x['type'], x['palette'] << 13) for x in lst], 0, 0)[16 * pf:16 * pf + 16]; p[0] = 0; p[1] = 0x0CCC
+        return p
+    out = b''; n = 0; walk = b''; prm = b''; grp = b''
     def pose(g, r, k, pal):   # one picture: facing r, animation frame k (0 = standing; 1..3 = the walk cycle of the same animation, 4 frames per animation)
             fr = romsprite.frame(rom, g, 4 if r in (1, 2) else 0, 4 * k); flip = r & 1; px = {}; ti = 0
             for (x, y, w, h) in fr['pieces']:
@@ -180,13 +192,13 @@ def figures(rom):   # roomkit/figures.json -> section FIGS: u16 n; per figure u8
     for f in d['figures']:
         t = f['type']; g = gfx_of(t)
         if g is None: continue
-        pal = pal_of(t); rec = struct.pack('<B', t) + f['key'].encode()[:23].ljust(24, b'\0') + f['label'].encode()[:31].ljust(32, b'\0')
+        pal = room_pal(t, f['room'], f.get('pal', 1)) if 'room' in f else pal_of(t); rec = struct.pack('<B', t) + f['key'].encode()[:23].ljust(24, b'\0') + f['label'].encode()[:31].ljust(32, b'\0')
         fstand = b''.join(pose(g, r, 0, pal) for r in range(4)); rec += fstand
         fwalk = b''.join(pose(g, r, k, pal) for r in range(4) for k in (1, 2, 3)); walk += fwalk
         fstand = b''.join(pose(g, r, 0, pal) for r in range(4) for k in (1, 2, 3))   # (the standing frame in the walk order, to compare)
-        out += rec; n += 1
+        out += rec; n += 1; grp += struct.pack('<B', 1 if f.get('group') == 'enemy' else 0)   # FIGG: 0 = people (tab Figures), 1 = enemies (tab Enemies, 2026-12-14)
         prm += struct.pack('<BB', 1 if f.get('walks', True) and fwalk != fstand else 0, int(f.get('speed', 1)))   # FIGP: walks (own walk frames differ from standing + not 'walks': false), speed (units per frame)
-    return struct.pack('<H', n) + out, struct.pack('<H', n) + walk, struct.pack('<H', n) + prm   # FIGS, FIGW (2026-12-12, own figures stage 2: per figure 4 facings x walk frames 1..3, same picture format)
+    return struct.pack('<H', n) + out, struct.pack('<H', n) + walk, struct.pack('<H', n) + prm, struct.pack('<H', n) + grp   # FIGS, FIGW (2026-12-12, own figures stage 2: per figure 4 facings x walk frames 1..3, same picture format)
 
 def exit_looks(rom, B, setname):
     looks = json.load(open(os.path.join(T.KIT, 'sets', setname + '.json'))).get('exit_looks', {})
@@ -313,6 +325,6 @@ if __name__ == '__main__':
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
     t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom); ld = ladders(rom)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('BORG', B.borg()) + sec('END ', b'')
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('FIGG', fg[3]) + sec('BORG', B.borg()) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))
