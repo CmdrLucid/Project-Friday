@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Figures for own rooms (room editor 'Figures', user 2026-12-12: own figure table, any number). The NPC entity types of docs/ENTITIES.md (ENTITY_NPC_*); pictures, colours and the four facings are cut from the player's ROM by tools/roomkit_cat.py (section FIGS): sprite graphic from SpriteGfxIdxLookup $01ABF2, colours 2..7 / 8..14 from SpritePaletteLUT $1A453A (lo $1A47E0 / hi $1A4BA0), 1 = $0CCC, 15 = black; standing frame 0, facing r (rotation r << 6): animation 0 (back) for r 0 / 3, 4 (front) for r 1 / 2, mirrored for r 1 / 3 (SetSpriteRotationAnimFlags $01979C). Origin = the entity's centre on the floor (sub_4144: screen x = X - Y, y = (X + Y) / 2 - Z, the same geometry as the room pictures). WALKING (user 2026-12-13): 'walks': false = never walks in the editor / game (no real walk animation in the original: the girl's frames 1..3 are her standing frame; lying / sitting / praying figures); 'speed' = the default walking speed in units per frame (the original's room sprite table byte 2 & 7 -> SpeedLUT $0195EE-ish {0, 1, 2, 4, 8}: most people 1, the chicken 2); missing = walks, speed 1. GROUPS + VARIANTS (user 2026-12-14): 'group': 'enemy' = shown in the editor tab 'Enemies' (placed like a figure; fighting comes later), missing = people (tab 'Figures'); 'room' + 'pal' = take the colours of palette line 'pal' (0..3) as that room of the original builds them (palette variants such as the gold soldier), missing = the figure's own SpritePaletteLUT colours (checked 2026-12-14: equal to the colours the game shows for all 43 earlier figures).",
+ "note": "Figures for own rooms (room editor 'Figures', user 2026-12-12: own figure table, any number). The NPC entity types of docs/ENTITIES.md (ENTITY_NPC_*); pictures, colours and the four facings are cut from the player's ROM by tools/roomkit_cat.py (section FIGS): sprite graphic from SpriteGfxIdxLookup $01ABF2, colours 2..7 / 8..14 from SpritePaletteLUT $1A453A (lo $1A47E0 / hi $1A4BA0), 1 = $0CCC, 15 = black; standing frame 0, facing r (rotation r << 6): animation 0 (back) for r 0 / 3, 4 (front) for r 1 / 2, mirrored for r 1 / 3 (SetSpriteRotationAnimFlags $01979C). Origin = the entity's centre on the floor (sub_4144: screen x = X - Y, y = (X + Y) / 2 - Z, the same geometry as the room pictures). WALKING (user 2026-12-13): 'walks': false = never walks in the editor / game (no real walk animation in the original: the girl's frames 1..3 are her standing frame; lying / sitting / praying figures); 'speed' = the default walking speed in units per frame (the original's room sprite table byte 2 & 7 -> SpeedLUT $0195EE-ish {0, 1, 2, 4, 8}: most people 1, the chicken 2); missing = walks, speed 1. GROUPS + VARIANTS (user 2026-12-14): 'group': 'enemy' = shown in the editor tab 'Enemies' (placed like a figure; fighting comes later), missing = people (tab 'Figures'); 'room' + 'pal' = take the colours of palette line 'pal' (0..3) as that room of the original builds them (palette variants such as the gold soldier), missing = the figure's own SpritePaletteLUT colours (checked 2026-12-14: equal to the colours the game shows for all 43 earlier figures). 'anims': [back, front] = the animations used for the standing / walking pictures instead of 0 / 4 (worms: 8 / 12, out of the ground).",
  "figures": [
   {
    "type": 1,
@@ -293,19 +293,37 @@
    "type": 7,
    "key": "worm_green",
    "label": "Worm (green)",
-   "group": "enemy"
+   "group": "enemy",
+   "anims": [
+    8,
+    12
+   ],
+   "why": "animations 0 / 4 = buried (a mound), 8 / 12 = out of the ground (as when it attacks)",
+   "walks": false
   },
   {
    "type": 8,
    "key": "worm_red",
    "label": "Worm (red)",
-   "group": "enemy"
+   "group": "enemy",
+   "anims": [
+    8,
+    12
+   ],
+   "why": "animations 0 / 4 = buried (a mound), 8 / 12 = out of the ground (as when it attacks)",
+   "walks": false
   },
   {
    "type": 9,
    "key": "worm_blue",
    "label": "Worm (blue)",
-   "group": "enemy"
+   "group": "enemy",
+   "anims": [
+    8,
+    12
+   ],
+   "why": "animations 0 / 4 = buried (a mound), 8 / 12 = out of the ground (as when it attacks)",
+   "walks": false
   },
   {
    "type": 23,

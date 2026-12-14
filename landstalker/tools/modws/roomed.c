@@ -566,9 +566,10 @@ static void re_icon(int x, int y, const char *name, int dim) {   /* 12 x 12 pixe
         return; }
 }
 static void re_figdraw(int fi, int r, int cx, int cy, int bw, int bh, int kx0, int ky0, int kx1, int ky1) {   /* a figure pose with its origin (the centre on the floor) at screen (cx, cy), scaled down to fit bw x bh when bigger (cards / plan symbols), clipped to (kx0, ky0)-(kx1, ky1) */
-    if (!re_cat || fi < 0 || fi >= re_cat->nfig) return; const struct lkc_fig *F = &re_cat->fig[fi]; const int w = F->pose[r & 3].w, h = F->pose[r & 3].h; int s = 1; while ((w + s - 1) / s > bw || (h + s - 1) / s > bh) s++;
-    const int x0 = cx + F->pose[r & 3].x0 / s, y0 = cy + F->pose[r & 3].y0 / s;
-    for (int j = 0; j < h / s; j++) for (int i = 0; i < w / s; i++) { const uint16_t c = F->pose[r & 3].px[(j * s) * w + i * s]; if (c == 0xFFFF) continue; const int X = x0 + i, Y = y0 + j; if (X < kx0 || Y < ky0 || X >= kx1 || Y >= ky1) continue; ws_rect(X, Y, 1, 1, (c & 0x1FF) ? re_rgb(c & 0x1FF) : 0xFF000000u); } }
+    if (!re_cat || fi < 0 || fi >= re_cat->nfig) return; const struct lkc_fig *F = &re_cat->fig[fi]; const int w = F->pose[r & 3].w, h = F->pose[r & 3].h;
+    int q = 256; if (bw > 0 && w > bw && bw * 256 / w < q) q = bw * 256 / w; if (bh > 0 && h > bh && bh * 256 / h < q) q = bh * 256 / h; if (q < 16) q = 16;   /* scale in 1/256 (2026-12-14: was whole steps 1/2, 1/3: a knight one pixel taller than its card came out at half size) */
+    const int x0 = cx + F->pose[r & 3].x0 * q / 256, y0 = cy + F->pose[r & 3].y0 * q / 256, ow = w * q / 256, oh = h * q / 256;
+    for (int j = 0; j < oh; j++) for (int i = 0; i < ow; i++) { const int si = i * 256 / q, sj = j * 256 / q; if (si >= w || sj >= h) continue; const uint16_t c = F->pose[r & 3].px[sj * w + si]; if (c == 0xFFFF) continue; const int X = x0 + i, Y = y0 + j; if (X < kx0 || Y < ky0 || X >= kx1 || Y >= ky1) continue; ws_rect(X, Y, 1, 1, (c & 0x1FF) ? re_rgb(c & 0x1FF) : 0xFF000000u); } }
 static void re_thumb(int x, int y, int w, int h, const char *name, int cat) {   /* an element / stair / exit look picture fitted into a palette cell */
     if (cat == 3 && !strcmp(name, "cave_door")) { cat = 0; name = "bw_door"; }
     if (cat == 0 && re_cat && re_cat->nbw && (!strncmp(name, "bw", 2))) {   /* a back wall / its door: a piece of the source wall at half size (BG, FG half a block lower) */
