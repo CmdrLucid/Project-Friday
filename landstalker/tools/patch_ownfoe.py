@@ -54,7 +54,7 @@ if len(sys.argv) > 2 and sys.argv[2] == "late":   # v6: at the end of build.sh (
 """ + a, 1)
         open(p, "w").write(s); print("vdp_render.c patched: %s (%d sprite pixel writers draw nearer figures over farther ones in own rooms; light list)" % (VL, n))
     sys.exit(0)
-VER = "LK_OWNFOE v7"   # v7 (2026-12-15): light + shadows for the other pages' enemies (the 12 nearest to Nigel: tags 244..255); v6 (2026-12-15): own rooms: overlapping figures are drawn by depth (the nearer one wins), late part; v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
+VER = "LK_OWNFOE v9"   # v9 (2026-12-16): a wave enemy blinks for 48 game loop steps when it comes (Flags2 bit 6 = hidden, the game's own blink bit); v8 (2026-12-16): the pages not in the slots cost no Mega Drive time (lk_no_charge): 72 enemies slowed the emulated game loop (40.1 s instead of 36 s for 2100 frames); v7 (2026-12-15): light + shadows for the other pages' enemies (the 12 nearest to Nigel: tags 244..255); v6 (2026-12-15): own rooms: overlapping figures are drawn by depth (the nearer one wins), late part; v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
 
 p = os.path.join(root, "src/bus.c"); s = open(p).read()
 if "lk_rom_poke8" not in s:
@@ -118,6 +118,16 @@ int lk_fo_pal_for(int room, int type) {   /* v2, vdp_render.c: 1.. = own colour 
 const uint16_t *lk_fo_palp(int k) { return (k >= 1 && k <= 16) ? lk_fo_ppal[k - 1] : lk_fo_ppal[0]; }
 static int lk_fo_wroom = -1, lk_fo_nr; static uint8_t lk_fo_st[16], lk_fo_ty[16], lk_fo_snap[16][128];   /* v3: per loaded record (slot j + 1): 0 fighting, 1 waiting (wave), 2 defeated; its type; a waiting one's fresh slot */
 static gen_func_t lk_fo_o_loop; static int lk_fo_wnew;
+static int lk_fo_bn, lk_fo_tick; static int16_t lk_fo_bl[16][3];   /* v9: blinking newcomers: page (-1 = no pages), slot, steps left */
+static void lk_fo_blink_add(int p, int k) { if (lk_fo_bn < 16) { lk_fo_bl[lk_fo_bn][0] = (int16_t)p; lk_fo_bl[lk_fo_bn][1] = (int16_t)k; lk_fo_bl[lk_fo_bn][2] = 48; lk_fo_bn++; } }
+static uint8_t *lk_fo_pagebyte(int p, int k, int off);
+static void lk_fo_blink_step(void) {   /* v9: once per game loop step: the newcomers blink (Flags2 +0C bit 6, as the game's own hurt blink), visible again at the end */
+  int i; lk_fo_tick++;
+  for (i = 0; i < lk_fo_bn; i++) { const int p = lk_fo_bl[i][0], k = lk_fo_bl[i][1]; uint8_t *pb = p >= 0 ? lk_fo_pagebyte(p, k, 0x0C) : NULL; const uint32_t a = 0xFF5480u + 128u * (uint32_t)k + 0x0Cu; int v = pb ? *pb : bus_read8(a);
+    lk_fo_bl[i][2]--; v = (lk_fo_bl[i][2] > 0 && ((lk_fo_tick / 3) & 1)) ? (v | 0x40) : (v & ~0x40);
+    if (pb) *pb = (uint8_t)v; else bus_write8(a, (uint8_t)v);
+    if (lk_fo_bl[i][2] <= 0) { lk_fo_bl[i][0] = lk_fo_bl[lk_fo_bn - 1][0]; lk_fo_bl[i][1] = lk_fo_bl[lk_fo_bn - 1][1]; lk_fo_bl[i][2] = lk_fo_bl[lk_fo_bn - 1][2]; lk_fo_bn--; i--; } }
+}
 static int lk_fo_gone(int j) {   /* v3: the fighting enemy of record j is defeated */
   const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)j;
   return (bus_read8(a + 8u) & 1) || bus_read8(a) == 0x7F || bus_read8(a + 0x3Bu) != lk_fo_ty[j];
@@ -133,11 +143,11 @@ static void lk_fo_step(void) {   /* v3: once per game loop step in the room the 
   for (w = 0; w < lk_fo_nr && free > 0; w++) if (lk_fo_st[w] == 1) {
     const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)w; int k;
     for (k = 0; k < 128; k++) bus_write8(a + (uint32_t)k, lk_fo_snap[w][k]);
-    lk_fo_st[w] = 0; free--;
+    lk_fo_st[w] = 0; free--; lk_fo_blink_add(-1, w);   /* v9 */
     if (w + 1 < lk_fo_nr && lk_fo_st[w + 1] == 1) bus_write8(a + 0x80u, 0xFF);   /* the list end moves behind it (the waves come in load order) */
     if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld wave enemy %d (type %d) comes\n", platform_frame_number(), w, lk_fo_ty[w]); fflush(stdout); } }
 }
-static void lk_fo_h_loop(void) { lk_fo_o_loop(); lk_fo_step(); }
+static void lk_fo_h_loop(void) { lk_fo_o_loop(); lk_fo_step(); if (((bus_read8(0xFF1204) << 8) | bus_read8(0xFF1205)) == lk_fo_wroom) lk_fo_blink_step(); }
 #define LK_FO_PG 12   /* v4: enemies per page (3 slots stay free for projectiles / the charged shot) */
 #define LK_FO_MAXP 6
 static int lk_fo_np, lk_fo_res, lk_fo_proom2 = -1, lk_fo_home; static uint8_t lk_fo_page[LK_FO_MAXP][15 * 128], lk_fo_pcache[LK_FO_MAXP][15 * 64];   /* v4: page = slots 1..15 + their $FF1400 part */
@@ -181,6 +191,7 @@ static void lk_fo_block(void) {   /* v5: the live enemies of the pages NOT in th
         w = (uint16_t)((w & ~0x0F00) | 0x4000 | (h << 8)); bus_write8(a, (uint8_t)(w >> 8)); bus_write8(a + 1u, (uint8_t)w); } } }
 }
 static void lk_fo_unblock(void) { while (lk_fo_nb > 0) { lk_fo_nb--; bus_write8(lk_fo_ba[lk_fo_nb], (uint8_t)(lk_fo_bv[lk_fo_nb] >> 8)); bus_write8(lk_fo_ba[lk_fo_nb] + 1u, (uint8_t)lk_fo_bv[lk_fo_nb]); } }
+static uint8_t *lk_fo_pagebyte(int p, int k, int off) { return p == lk_fo_res ? NULL : lk_fo_page[p] + 128 * k + off; }   /* v9: NULL = the page is in the slots (RAM) */
 static void lk_fo_waves(void) {   /* v5: once per frame (after the animation part): defeated ones counted, as many waiting waves put into free page slots */
   int p, k, pend = 0; uint8_t tmp[128];
   for (p = 0; p < lk_fo_np; p++) for (k = 0; k < 15; k++) if (lk_fo_pt[p][k]) { const uint8_t *e = lk_fo_ent(p, k, tmp);
@@ -194,7 +205,7 @@ static void lk_fo_waves(void) {   /* v5: once per frame (after the animation par
     if (fp == lk_fo_res) { int i; for (i = 0; i < 128; i++) bus_write8(0xFF5480u + 128u * (uint32_t)slot + (uint32_t)i, lk_fo_wv[lk_fo_wnext][i]); for (i = 0; i < 64; i++) bus_write8(0xFF1440u + 64u * (uint32_t)slot + (uint32_t)i, lk_fo_wc[lk_fo_wnext][i]);
       if (last && slot + 1 < 15) bus_write8(0xFF5480u + 128u * (uint32_t)(slot + 1), 0xFF); }
     else { memcpy(lk_fo_page[fp] + 128 * slot, lk_fo_wv[lk_fo_wnext], 128); memcpy(lk_fo_pcache[fp] + 64 * slot, lk_fo_wc[lk_fo_wnext], 64); if (last && slot + 1 < 15) lk_fo_page[fp][128 * (slot + 1)] = 0xFF; }
-    lk_fo_pt[fp][slot] = lk_fo_wt[lk_fo_wnext];
+    lk_fo_pt[fp][slot] = lk_fo_wt[lk_fo_wnext]; lk_fo_blink_add(fp, slot);   /* v9 */
     if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld wave %d (type %d) comes into page %d slot %d\n", platform_frame_number(), lk_fo_wnext, lk_fo_wt[lk_fo_wnext], fp, slot); fflush(stdout); }
     lk_fo_wnext++; }
 }
@@ -202,6 +213,8 @@ static gen_func_t lk_fo_o_hdi;
 static void lk_fo_h_hdi(void) { int on; if (!lk_fo_o_hdi) return; on = lk_fo_pon(); if (on) lk_fo_block(); lk_fo_o_hdi(); if (on) lk_fo_unblock(); }   /* v5: Nigel's move (HandleDirectionalInput $0018C4, after LK_ORLADDER's wrapper): the other pages' enemies are solid */
 static const uint32_t lk_fo_addr[8] = { 0x010348u, 0x010358u, 0x0024F4u, 0x0021DEu, 0x010300u, 0x002540u, 0x0103D8u, 0x010310u };   /* j_HandleAttack, sub_10358 (drops), sub_24F4 (stand on), sub_21DE (gravity), j_UpdateEntities (AI), sub_2540, sub_103D8 (riders), j_UpdateFrames */
 static gen_func_t lk_fo_orig[8]; static void (*lk_fo_hk[8])(void);
+extern int lk_no_charge;
+static void lk_fo_callf(int k, uint32_t ret);
 static void lk_fo_call(int k, uint32_t ret) { if (k == 4) lk_fo_block(); func_table_register(lk_fo_addr[k], lk_fo_orig[k]); func_table_jsr(lk_fo_addr[k], ret); func_table_register(lk_fo_addr[k], lk_fo_hk[k]); if (k == 4) lk_fo_unblock(); }   /* v5: while a page's AI moves, the other pages' enemies are obstacles */
 static void lk_fo_run(int k) {   /* v4: one per-page part of GameLoop for every page; the resident (home) page runs last and stays (first for HandleAttack: its side effects count) */
   uint32_t ret; int p;
@@ -213,12 +226,12 @@ static void lk_fo_run(int k) {   /* v4: one per-page part of GameLoop for every 
     t57 = bus_read8(0xFF1157); tch = bus_read8(0xFF12E5); t3f = bus_read8(0xFF113F);
     for (p = 0; p < lk_fo_np; p++) if (p != lk_fo_home) { int e0, e1;
       lk_fo_swap(p); e0 = lk_fo_end(); bus_write8(0xFF1157, s57); bus_write8(0xFF12E5, sch); bus_write8(0xFF113F, s3f);
-      lk_fo_call(k, ret); e1 = lk_fo_end(); if (e1 > e0 && e0 < 15) bus_write8(0xFF5480u + 128u * (uint32_t)e0, 0xFF); }
+      lk_fo_callf(k, ret); e1 = lk_fo_end(); if (e1 > e0 && e0 < 15) bus_write8(0xFF5480u + 128u * (uint32_t)e0, 0xFF); }
     bus_write8(0xFF1157, t57); bus_write8(0xFF12E5, tch); bus_write8(0xFF113F, t3f);
     lk_fo_swap(lk_fo_home); func_table_rts(); return; }
-  for (p = 0; p < lk_fo_np; p++) if (p != lk_fo_home) { lk_fo_swap(p); lk_fo_call(k, ret); }
+  for (p = 0; p < lk_fo_np; p++) if (p != lk_fo_home) { lk_fo_swap(p); lk_fo_callf(k, ret); }
   lk_fo_swap(lk_fo_home); lk_fo_call(k, ret);
-  if (k == 7) lk_fo_waves();   /* v5 */
+  if (k == 7) { lk_fo_waves(); lk_fo_blink_step(); }   /* v5, v9 */
   static int lk_fo_lc; if (k == 7 && lk_fo_dbg > 0 && ++lk_fo_lc % 30 == 0) {   /* test aid (LANDSTALKER_OWNFOE_LOG): per page live enemies and the nearest one's distance (cells) */
     const int px = bus_read8(0xFF5400), py = bus_read8(0xFF5401); int i; lk_fo_pcopy(lk_fo_res, 1);
     printf("ownfoe: frame %ld home %d health %d |", platform_frame_number(), lk_fo_home, bus_read8(0xFF543E));
@@ -238,6 +251,7 @@ int lk_fo_extra(int room, int i, uint8_t *ent, uint8_t *cache) {   /* v4, vdp_re
       if (i-- == 0) { memcpy(ent, lk_fo_page[p] + 128 * k, 128); memcpy(cache, lk_fo_pcache[p] + 64 * k, 64); return 1; } } }
   return 0;
 }
+static void lk_fo_callf(int k, uint32_t ret) { const int nc = lk_no_charge; lk_no_charge = 1; lk_fo_call(k, ret); lk_no_charge = nc; }   /* v8: a page not in the slots: free in Mega Drive time (the page in the slots costs what the original's room would) */
 #define LK_FO_HK(n) static void lk_fo_hk##n(void) { lk_fo_run(n); }
 LK_FO_HK(0) LK_FO_HK(1) LK_FO_HK(2) LK_FO_HK(3) LK_FO_HK(4) LK_FO_HK(5) LK_FO_HK(6) LK_FO_HK(7)
 static void lk_fo_hookall(void) { static int done; int k; if (done) return; done = 1;
@@ -269,7 +283,7 @@ static void lk_fo_rec(const lk_or_t *r, int q2, uint8_t *rec) {   /* our record 
 }
 static int lk_fo_isp_pages(const lk_or_t *r, int rm, uint32_t ret) {   /* v4: more than 15 fighting enemies: one InitialiseSprites call per page */
   uint8_t recs[LK_FO_PG][8]; int i, n = 0, p = 0, tot = 0;
-  lk_fo_hookall(); lk_fo_np = 0; lk_fo_proom2 = -1; lk_fo_wn = 0; lk_fo_wnext = 0; memset(lk_fo_pt, 0, sizeof lk_fo_pt);
+  lk_fo_hookall(); lk_fo_bn = 0; lk_fo_np = 0; lk_fo_proom2 = -1; lk_fo_wn = 0; lk_fo_wnext = 0; memset(lk_fo_pt, 0, sizeof lk_fo_pt);
   for (i = 0; i <= r->nfoe; i++) {   /* v5: the waves first, in batches, into the waiting pool */
     const int t = i < r->nfoe ? (r->foe[i][0] & 0xFF) : 0;
     if (i < r->nfoe && (!lk_fo_has[t] || !r->foe[i][5] || lk_fo_wn + n >= 64)) continue;
@@ -305,7 +319,7 @@ static int lk_fo_isp(const lk_or_t *r, int rm, uint32_t ret) {   /* ''' + VER + 
   lk_fo_proom = rm; lk_fo_pn = 0; lk_fo_np = 0; lk_fo_proom2 = -1;
   { int nf = 0; for (i = 0; i < r->nfoe; i++) nf += lk_fo_has[r->foe[i][0] & 0xFF] != 0; if (nf > 15) return lk_fo_isp_pages(r, rm, ret); }   /* v4: more than one page */
   if (!lk_fo_o_loop) { lk_fo_o_loop = func_table_lookup(0x001788u); if (lk_fo_o_loop) func_table_register(0x001788u, lk_fo_h_loop); }   /* v3: after LK_OWNROOM's / LK_OWNFIG's wrappers: all run */
-  lk_fo_wroom = -1; lk_fo_nr = 0; if (lk_fo_dbg < 0) lk_fo_dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL;
+  lk_fo_bn = 0; lk_fo_wroom = -1; lk_fo_nr = 0; if (lk_fo_dbg < 0) lk_fo_dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL;
   for (i = 0; i < 2 * r->nfoe && n < lk_fo_dlen && n < 15; i++) {   /* v3: the fighting ones first, then the waves */
     const int q2 = i % r->nfoe, wave = i >= r->nfoe, t = r->foe[q2][0] & 0xFF; uint8_t rec[8];
     if (!lk_fo_has[t] || (r->foe[q2][5] != 0) != wave) continue;   /* (a type the original never places) */

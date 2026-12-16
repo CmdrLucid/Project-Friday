@@ -104,3 +104,19 @@ of OTHER slots.
   casts a visible shadow); to be checked in a room with clear figure shadows. Pixels of other pages' enemies beyond the 12 carry no
   tag (lit like the room, no shadow).
 * Test script ~/Project-Friday-Test/lktest/figcat/foe/rungpu.sh (hidden window, Lighting On; LIT=0 = off).
+
+## Status 2026-12-16 (LK_OWNFOE v8 + v9, headless + hidden-window runs on the Deck, NOT played)
+
+* PERFORMANCE (user: 'wissen wir schon wie viele ohne Ruckeln gehen?'): own room 30 x 30 with 0 / 24 / 48 / 72 orcs (perfN.json),
+  2100 frames (room from ~957).
+  - headless, unpaced (host CPU of the game logic): 11.7 / 12.3 / 12.5 / 12.6 s = +0.56 / 0.70 / 0.79 ms per room frame (of 16.7).
+  - hidden window, Lighting On, real time (2100 frames = 35.0 s): 0 = 36.0 s, 24 = 37.5 s, 48 = 39.1 s, 72 = 40.1 s. The cause was NOT
+    the Deck: every page run charged Mega Drive cycles, so the EMULATED game loop overran its frame (the original slows down the same
+    way when overloaded). v8: the pages not in the slots run with lk_no_charge = 1 (bus.c: no cycles, LK_NCGUARD protects against a
+    polling loop); the page in the slots costs what the original's room would. After: 72 = 36.3 s (0 = 36.0 s): 72 enemies run at
+    60 frames per second on the Deck (this room, lighting on). Behaviour unchanged (r24o: Nigel 63 -> 55, 0 overlaps).
+  - Seen once: a segfault at the END of a hidden-window --frames run (exit() -> xmlCleanupParser while an SDL thread runs, stack only
+    passed through lk_fo_run because exit came mid frame): a shutdown race of test runs, not of play. Noted, not chased.
+* WAVE APPEAR EFFECT (v9, user idea): a wave enemy blinks for 48 game loop steps when it comes (Flags2 +0C bit 6 = hidden, the bit of
+  the game's own blink, toggled every 3 steps, cleared at the end; small rooms in the game loop wrapper, pages after the animation
+  part). Pictures (r3.json): lizard + ninja appear blinking.
