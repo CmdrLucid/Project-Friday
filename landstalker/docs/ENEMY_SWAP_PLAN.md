@@ -64,3 +64,19 @@ of OTHER slots.
   the home page; light + shadows for the other pages' enemies; the draw order between pages (first drawn wins); performance on the Deck
   (user's own test); the extras block sits inside the entity loop of lk_o_sprites (drawn once per figure: correct but wasteful, move it
   after the loop).
+
+## Status 2026-12-15 later (LK_OWNFOE v5, headless, NOT played)
+
+* WAVES WITH PAGES: the "wave" enemies are loaded first (InitialiseSprites in batches of 12 + sub_1038E) into a waiting pool
+  (lk_fo_wv / lk_fo_wc); per page slot lk_fo_pt keeps the type of OUR fighting enemy; once per frame (after the animation part)
+  every one that is hidden / at X $7F / another type (money bag) counts as defeated, and as many waves go into free page slots
+  (the list end while k < 13, so 2 slots stay free, or a hidden slot = the game's own free-slot rule). Verified (r24w.json: 20 + 4
+  waves): the 4 waves came into pages 0 / 1 after defeats. Note: with the Gaia sword's charged swing (loc_160B6 = hit ALL enemies)
+  the other pages' enemies are hit too (globals restored per page), as the original hits every enemy of the room.
+* NO OVERLAP BETWEEN PAGES: while a page's AI runs (j_UpdateEntities wrapper) and while Nigel moves (HandleDirectionalInput $0018C4,
+  wrapped after LK_ORLADDER), every cell touched by the 16 x 16 box of a live enemy of the OTHER pages is raised by 2 and blocked
+  ($4000) in g_HeightMap, restored right after. Measured (r24o.json, 24 orcs chasing Nigel, LANDSTALKER_OWNFOE_LOG 'same cell across
+  pages', 17 samples over 1300 frames): 0 with the block vs 1-3 without (LANDSTALKER_OWNFOE_NOBLOCK); the first version (one cell
+  per enemy) still left 1-2. The orcs still reach and hit Nigel (63 -> 56).
+* OPEN: draw order between pages (the other pages are drawn after the slots' figures: behind them where they overlap; Nigel was hard
+  to see in the crowd), light + shadows for the other pages, the extras block inside the entity loop, Deck performance.
