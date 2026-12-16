@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-851
-  - 554 entries, newest at the END; the last 12: 838 (2026-12-13) Mod Workshop tests write the PLAYE...; 839 (2026-12-13) patch_*.py order: an anchor must e...; 840 (2026-12-14) Room editor typing states: every w...; 841 (2026-12-14) A card list that does not fit must...; 842 (2026-12-15) Calling game routines several time...; 843 (2026-12-15) New C prefixes: check that no othe...; 844 (2026-12-16) Screen formulas of the game mask w...; 845 (2026-12-16) Calling a game routine several tim...; 846 (2026-12-16) A test that looks at the first fra...; 847 (2026-12-16) An original entity reused as a pro...; 848 (2026-12-16) Per-entity lookups made during Ini...; 849 (2026-12-16) One entity type can show completel...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-852
+  - 555 entries, newest at the END; the last 12: 839 (2026-12-13) patch_*.py order: an anchor must e...; 840 (2026-12-14) Room editor typing states: every w...; 841 (2026-12-14) A card list that does not fit must...; 842 (2026-12-15) Calling game routines several time...; 843 (2026-12-15) New C prefixes: check that no othe...; 844 (2026-12-16) Screen formulas of the game mask w...; 845 (2026-12-16) Calling a game routine several tim...; 846 (2026-12-16) A test that looks at the first fra...; 847 (2026-12-16) An original entity reused as a pro...; 848 (2026-12-16) Per-entity lookups made during Ini...; 849 (2026-12-16) One entity type can show completel...; 850 (2026-12-16) Everything the player can interact...
 
 <!-- /TOC -->
 
@@ -847,4 +847,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-16) An original entity reused as a prop brings its own behaviour script: the gates' script opened them on the game's own 'room clear' test (slots empty) - too early with waves. Props we control get behaviour 0 (idle) and we do their show / hide ourselves; check with dense dumps (every 5 frames) across every pause of a fight.
 - (2026-12-16) Per-entity lookups made during InitialiseSprites cannot match by position (the cell is written after LookupChestContents runs): match by the game's own counter (g_chestCount) and reset it before each own loader call. Game routines that answer through the CCR (CheckIfChestOpened) are hooked by setting g_m68k.flag_Z before func_table_rts().
 - (2026-12-16) One entity type can show completely different pictures per facing (the chest: facings 0 / 3 = the wooden chest, 1 / 2 = a flat box). Copy facings from the original's placements (count them) and compare CLOSED / unchanged states with the original (a save copy with the state bits cleared), not an opened one.
+- (2026-12-16) Everything the player can interact with must be in the page that is in the slots (the game's own searches, e.g. CheckOpenChest, see only slots 1..15): with pages, decide the resident page also by what Nigel is about to use, not only by the nearest enemy.
 
