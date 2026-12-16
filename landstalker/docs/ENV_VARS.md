@@ -380,7 +380,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OWN_CMCHK` **(test aid)** (tools/patch_own.py) - test aid: compares the CRAM mirror of the DMA queue (patch_ownvb.py) with the VDP's CRAM, prints the frames where they differ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OWN_DBG` (tools/patch_own.py) - LK_MENUMAP v1: the planes of this map frame [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OWN_ENTS` (tools/patch_own.py) - LK_OWNLIE v1: Nigel in a cutscene shape (lying) = only the real sprite table [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_OWN_EXTRA` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]
+- `LANDSTALKER_OWN_EXTRA` (tools/patch_own.py) - (no comment at the read) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_OWN_FADELOG` (tools/patch_own.py) - matched / where the search had to take over (LANDSTALKER_OWN_FADELOG=1 prints the misses) */ [docs: INDEX]
 - `LANDSTALKER_OWN_FX` (tools/patch_own.py) - static int lk_o_fx; /* LANDSTALKER_OWN_FX=0: the visual effects (warp pad, tree warp) stay the game's picture (old way) */ [docs: HANDOFF, INDEX]
 - `LANDSTALKER_OWN_FXOFF` (tools/patch_own.py) - (no comment at the read)
