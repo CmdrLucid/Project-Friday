@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 62-67
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1243-1254
 - 1. Where we are: lines 1255-1470
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1471-1944
-- 3. How the user works (important): lines 1945-1960
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1961-1985
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1986-1994
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1995-2000
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2001-2049
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2050-2059
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2060-2061
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2062-2064
-- NEXT STEPS, newest first: -433 1472, -432 1473, -431 1474, -430 1475, -429 1476, -428 1477, -427 1478, -426 1479, -425 1480, -424 1481
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1471-1945
+- 3. How the user works (important): lines 1946-1961
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1962-1986
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 1987-1995
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 1996-2001
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2002-2050
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2051-2060
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2061-2062
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2063-2065
+- NEXT STEPS, newest first: -434 1472, -433 1473, -432 1474, -431 1475, -430 1476, -429 1477, -428 1478, -427 1479, -426 1480, -425 1481
 - Newest entries:
   - 0a700 line 199: 2026-12-15 (Deck, Opus 5.5 lead, no agents; headless runs + dummy-window editor pictures, NOT played): FIGH...
   - 0a699 line 201: 2026-12-14 evening (Deck, Opus 5.5 lead, no agents; scripted dummy-window editor pictures, NOT played): ROO...
@@ -1469,6 +1469,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+-434. **NOTED (user 2026-12-16, for later): 'ROOM CLEARED' HOOK: when all fighting enemies of an own room (waves included) are defeated, the room's actions run (open a locked door / exit, a chest appears, a sound, a mod flag); sketch in docs/ENEMY_SWAP_PLAN.md (end). Look at the original's own 'chest after all enemies' rooms first.**
 -433. **IN PROGRESS (0a700): FIGHTING ENEMIES IN OWN ROOMS. Stage 1 done (up to 15, original code, editor Behaviour row) + own colours (v2) + waves (v3) + pages for more than 15 (v4 + v5 waves with pages, no overlap between pages + v6 draw order by depth + v7 light + v8 free pages (72 at 60 fps) + v9 / v11 wave appear effect (particles); docs/ENEMY_SWAP_PLAN.md; open: the user's Deck test). Was next: more than 15 by swapping groups of an own table through the game's slots within each frame (user: all move + attack; Weg 1). User test on the Deck of stage 1 open.**
 -432. **NEXT (0a699): the user tries the room editor figures (wheel over the cards, SELECT in every tab, tab 'Enemies', Duke / Zak / Friday / gold soldier / intro girl) on the Deck. Then: enemies that FIGHT in own rooms (the user wants both: talkable like an NPC or a real enemy), better card frames for worms (emerged frame) and the teal knight.**
 -431. **NOTED (2026-12-13): texture pack size for big mods: 4x = 16 KB per block, all loaded at start; a whole-game 4x mod would be hundreds of MB -> load only the room's blocks (index + file offsets), compress, or 2x as default. Grass material: redo with exact block measuring (bushes!) before it goes back into the user's Mods.**

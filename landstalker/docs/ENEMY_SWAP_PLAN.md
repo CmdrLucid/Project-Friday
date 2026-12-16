@@ -160,3 +160,14 @@ of OTHER slots.
   LANDSTALKER_OWNFOE_FRONT got its comment; $FF1157 named g_GaiaAttackLatch in symbols.json.
 * Regression runs after the fixes: small-room waves (r3), only waves (rwave: first comes at 1039), pages + waves (r24w), 24 orcs
   (r24o: Nigel 63 -> 57, 0 overlaps), far cell (rbig).
+
+## Idea for later (user 2026-12-16): 'room cleared' hook
+
+User: 'was wir noch brauchen fuer spaeter ist ein Hook fuer alle Gegner der Welle besiegt, damit sich dann z. B. verschlossene Tueren
+wieder oeffnen'. Sketch (not started):
+* TRIGGER: all fighting enemies of the room defeated, waves included (lk_fo_pt / lk_fo_st already count every defeat; 'cleared' =
+  no live enemy of ours left in any page / slot and no wave waiting or sparkling).
+* ACTIONS (room file, editor room settings): open a locked exit / door (an exit that stays shut until then), let a chest appear, a
+  sound, set a mod flag (later: talk tabs / figures with flags, ROOM_EDITOR_PLAN 'FIGURES' stage 3).
+* ORIGINAL to look at first: rooms where a chest appears only after all enemies are defeated (the game's own 'room clear' check,
+  chest flags / g_chestCount); reuse its mechanism where possible.
