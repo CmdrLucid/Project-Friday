@@ -33,16 +33,28 @@ usage: patch_ownfoe.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
 if len(sys.argv) > 2 and sys.argv[2] == "late":   # v6: at the end of build.sh (after the light patches wrote the 'pixel already drawn' test): own rooms draw overlapping figures by depth
-    VL = "LK_OWNFOE_LATE v1"
+    VL = "LK_OWNFOE_LATE v2"
     p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c"); s = open(p).read()
     if VL not in s:
         a = "if (lk_o_spr[Y][X] & 0x200) { if (lk_lt_hide"
         n = s.count(a); assert n >= 2, "vdp_render.c: the sprite pixel 'already drawn' test changed"
         s = s.replace(a, "if ((lk_o_spr[Y][X] & 0x200) && !lk_fo_front(Y, X)) { if (lk_lt_hide")
         s = s.replace("static int lk_fo_own;   /* v6:", "static int lk_fo_own;   /* " + VL + " (%d sprite pixel writers) v6:" % n, 1)
-        open(p, "w").write(s); print("vdp_render.c patched: %s (%d sprite pixel writers draw nearer figures over farther ones in own rooms)" % (VL, n))
+        a = "  lk_lt_nfb = 0;\n"
+        assert s.count(a) == 1, "vdp_render.c: light figure list end changed"
+        s = s.replace(a, """  { int nj = -1, k; static float du0, dv0; static int have0;   /* LK_OWNFOE_LATE v2 (v7): the other pages' enemies nearest to Nigel join the figure list (tags 244.., as their pixels) */
+    for (k = 0; k < lk_lt_nf; k++) if (lk_lt_f[k].tag == 1) { nj = k; break; }
+    if (nj >= 0) { const lk_lt_fig *N = &lk_lt_f[nj]; du0 = (float)N->ax - (N->fx - N->fy); dv0 = (float)N->ay - ((N->fx + N->fy) * 0.5f - N->fz); have0 = 1; }   /* world -> screen offset through Nigel; kept for the frames his hurt blink hides him (else their light would flicker) */
+    for (k = 0; have0 && lk_or_room_on(lk_o_room) && k < lk_fo_ltn && lk_lt_nf < 16; k++) { lk_lt_fig *F = &lk_lt_f[lk_lt_nf]; const float du = du0, dv = dv0;
+      F->fx = (float)lk_fo_lt[k][0]; F->fy = (float)lk_fo_lt[k][1]; F->fz = (float)lk_fo_lt[k][2];
+      F->ax = (int)lroundf(F->fx - F->fy + du); F->ay = (int)lroundf((F->fx + F->fy) * 0.5f - F->fz + dv); F->tag = 244 + k; F->type = -1; F->bsplit = 0.0f;
+      F->sun = lk_lt_sun ? lk_lt_sd[2] * fminf(lk_lt_sunvis(F->fx, F->fy, F->fz + 20.0f, 0), lk_lt_plantvis(F->fx, F->fy, F->fz + 20.0f)) : lk_lt_key ? lk_lt_keyvis(F->fx, F->fy, F->fz + 20.0f) : 0.0f;
+      lk_lt_nf++; }
+    { static int dbg = -1, c; if (dbg < 0) dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL; if (dbg && lk_fo_ltn && ++c % 120 == 0) { int q, ne = 0; for (q = 0; q < lk_lt_nf; q++) ne += lk_lt_f[q].tag >= 244; printf("ownfoe: light list %d figures, %d of them from other pages (%d wanted)\\n", lk_lt_nf, ne, lk_fo_ltn); fflush(stdout); } } }
+""" + a, 1)
+        open(p, "w").write(s); print("vdp_render.c patched: %s (%d sprite pixel writers draw nearer figures over farther ones in own rooms; light list)" % (VL, n))
     sys.exit(0)
-VER = "LK_OWNFOE v6"   # v6 (2026-12-15): own rooms: overlapping figures are drawn by depth (the nearer one wins), late part; v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
+VER = "LK_OWNFOE v7"   # v7 (2026-12-15): light + shadows for the other pages' enemies (the 12 nearest to Nigel: tags 244..255); v6 (2026-12-15): own rooms: overlapping figures are drawn by depth (the nearer one wins), late part; v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
 
 p = os.path.join(root, "src/bus.c"); s = open(p).read()
 if "lk_rom_poke8" not in s:
@@ -334,6 +346,7 @@ if VER not in s:
     a = "static void lk_o_room_load(int room) {"
     assert s.count(a) == 1, "vdp_render.c: lk_o_room_load not found"
     s = s.replace(a, "extern int lk_fo_extra(int room, int i, uint8_t *ent, uint8_t *cache); extern int lk_fo_pal_for(int room, int type); extern const uint16_t *lk_fo_palp(int k);   /* " + VER + " (tools/patch_ownfoe.py): own colours of fighting enemies */\n"
+                     "static int lk_fo_ltn; static int16_t lk_fo_lt[12][4];   /* v7: the other pages' enemies that join the light's figure list this frame: world x, y, z, tag 244.. */\n"
                      "static int lk_fo_own;   /* v6: the figures being drawn belong to an own room */\n"
                      "static inline int lk_fo_front(int Y, int X) { return lk_fo_own && X < 448 && lk_or_curk != 32767 && lk_or_spk[Y][X] != 32767 && lk_or_curk > lk_or_spk[Y][X]; }   /* v6: this figure pixel is nearer than the one already drawn (K = (x + y) / 2 of the world position, as the scenery rule) */\n"
                      "static uint8 lk_fo_spc[224][448]; static int lk_fo_curp;   /* per sprite pixel: its enemy's own colour table (0 = the game's colours) */\n" + a, 1)
@@ -345,16 +358,22 @@ if VER not in s:
     s = s.replace(a, a + "    lk_fo_curp = 0;   /* " + VER + " */\n"
                   "    if (draw && k == n - 1) { const int orm = (src[0x1204 ^ 1] << 8) | src[0x1205 ^ 1]; static uint8 fsnap[0x10000], ftl[0x4000]; uint8_t ent[128], cch[64]; int fi, fw = 0;   /* v4: the enemies of the pages not in the slots (ENEMY_SWAP_PLAN.md): each one in slot 1 of a copy of this pass state, placed by the game's own screen formula, drawn like the figures above; once, after the last figure of the list (k == n - 1) */\n"
                   "      static int fno = -1; if (fno < 0) fno = getenv(\"LANDSTALKER_OWNFOE_NOEXTRA\") != NULL;   /* test aid: the other pages are not drawn (before / after pictures) */\n"
-                  "      for (fi = 0; !fno && orm >= 816 && lk_fo_extra(orm, fi, ent, cch); fi++) { lk_o_ent_t fe; int fx, fy, q, cm = 0, xw, yw;\n"
+                  "      { int d2[64], ix[64], ne = 0, a2, b2, px0 = (src[0x5414 ^ 1] << 8) | src[0x5415 ^ 1], py0 = (src[0x5416 ^ 1] << 8) | src[0x5417 ^ 1]; lk_fo_ltn = 0;   /* v7: the 12 nearest to Nigel get light tags 244..255 */\n"
+                  "        for (fi = 0; !fno && orm >= 816 && ne < 64 && lk_fo_extra(orm, fi, ent, cch); fi++) { const int ex = (ent[0x14] << 8) | ent[0x15], ey = (ent[0x16] << 8) | ent[0x17]; if (!(ent[0x0C] & 0x80) && ent[0x3B] == 10) continue; d2[ne] = abs(ex - px0) + abs(ey - py0); ix[ne++] = fi; }\n"
+                  "        for (a2 = 0; a2 < ne && lk_fo_ltn < 12; a2++) { int bi = a2; for (b2 = a2 + 1; b2 < ne; b2++) if (d2[b2] < d2[bi]) bi = b2; { int t = d2[a2]; d2[a2] = d2[bi]; d2[bi] = t; t = ix[a2]; ix[a2] = ix[bi]; ix[bi] = t; }\n"
+                  "          if (lk_fo_extra(orm, ix[a2], ent, cch)) { lk_fo_lt[lk_fo_ltn][0] = (int16_t)((ent[0x14] << 8) | ent[0x15]); lk_fo_lt[lk_fo_ltn][1] = (int16_t)((ent[0x16] << 8) | ent[0x17]); lk_fo_lt[lk_fo_ltn][2] = (int16_t)((ent[0x12] << 8) | ent[0x13]); lk_fo_lt[lk_fo_ltn][3] = (int16_t)ix[a2]; lk_fo_ltn++; } } }\n"
+                  "      for (fi = 0; !fno && orm >= 816 && lk_fo_extra(orm, fi, ent, cch); fi++) { lk_o_ent_t fe; int fx, fy, q, cm = 0, xw, yw, tg = 0, keepc = lk_lt_ecur;\n"
+                  "        for (q = 0; q < lk_fo_ltn; q++) if (lk_fo_lt[q][3] == fi) tg = 244 + q;   /* (its pixels carry the tag the light list gets) */\n"
                   "        if (!fw) { memcpy(fsnap, src, sizeof fsnap); fw = 1; }\n"
                   "        for (q = 0; q < 128; q++) fsnap[((0xFF5480u + (uint32_t)q) & 0xFFFF) ^ 1] = ent[q]; for (q = 0; q < 64; q++) fsnap[((0xFF1440u + (uint32_t)q) & 0xFFFF) ^ 1] = cch[q];\n"
                   "        if (!lk_o_formula(fsnap, 0x80, &fx, &fy)) { static int nf; if (getenv(\"LANDSTALKER_OWNFOE_LOG\") && ++nf % 600 == 0) { printf(\"ownfoe: renderer: off screen x %d y %d cx %d cy %d z %d f1 %d f2 %d cam %d %d\\n\", ent[0], ent[1], (ent[0x14] << 8) | ent[0x15], (ent[0x16] << 8) | ent[0x17], (ent[0x12] << 8) | ent[0x13], ent[8], ent[0x0C], (src[0x1200 ^ 1] << 8) | src[0x1201 ^ 1], (src[0x1202 ^ 1] << 8) | src[0x1203 ^ 1]); fflush(stdout); } continue; }\n"
                   "        lk_o_entload(fsnap, 0x80, &fe, ftl, 1, 0); if (!fe.vis && !fe.np) continue; fe.ax = fx; fe.ay = fy; fe.prio = 1;   /* (its $FF1400 part is only filled by LoadSprites for the page in the slots; own rooms hide figures by the depth rule) */\n"
                   "        { static int nd; if (getenv(\"LANDSTALKER_OWNFOE_LOG\") && ++nd % 997 == 0) { printf(\"ownfoe: renderer: draws x %d y %d at screen %d,%d vis %d np %d sgi %d\\n\", ent[0], ent[1], fx - 128, fy - 128, fe.vis, fe.np, fe.sgi); fflush(stdout); } }\n"
                   "        xw = (ent[0x14] << 8) | ent[0x15]; yw = (ent[0x16] << 8) | ent[0x17]; lk_or_curk = getenv(\"LANDSTALKER_OWNFOE_FRONT\") ? 32767 : (xw + yw) / 2 - 192; lk_fo_curp = lk_fo_pal_for(orm, ent[0x3B]);\n"
+                  "        lk_lt_ecur = tg;\n"
                   "        for (q = 0; q < fe.np; q++) { int xx; (void)lk_o_pkey(&fe, q, &xx); lk_o_sprpiece(fe.tiles, cm, fe.ax + xx - 128, fe.ay + fe.pys[q] - 128, fe.pws[q], fe.phs[q], (fe.ts >> 13) & 3, fe.prio, (fe.ts >> 11) & 1, (fe.ts >> 12) & 1); cm += fe.pws[q] * fe.phs[q]; }\n"
                   "        { static int nd2; if (getenv(\"LANDSTALKER_OWNFOE_LOG\") && ++nd2 % 997 == 0) { int yy, xx2, cnt2 = 0; for (yy = 0; yy < 224; yy++) for (xx2 = 0; xx2 < LK_OSW; xx2++) cnt2 += (lk_o_spr[yy][xx2] & 0x200) != 0; printf(\"ownfoe: renderer: after drawing, %d sprite pixels in the buffer (np %d, tile bytes %d)\\n\", cnt2, fe.np, cm); fflush(stdout); } }\n"
-                  "        lk_or_curk = 32767; lk_fo_curp = 0; }\n"
+                  "        lk_or_curk = 32767; lk_fo_curp = 0; lk_lt_ecur = keepc; }\n"
                   "      { static int dbg = -1, cnt; if (dbg < 0) dbg = getenv(\"LANDSTALKER_OWNFOE_LOG\") != NULL; if (dbg && fi && ++cnt % 120 == 0) { printf(\"ownfoe: renderer: %d entities of other pages\\n\", fi); fflush(stdout); } } }\n", 1)
     a = "    if (X < 448) lk_or_spk[Y][X] = (int16_t)lk_or_curk;   /* LK_OWNROOM */\n"
     assert s.count(a) == 2, "vdp_render.c: sprite pixel depth writes not found"

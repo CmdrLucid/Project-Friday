@@ -79,7 +79,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_DATA` (tools/modlayer.py, firstrun.py) - GitHub #26: where the ~1 GB build goes [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, TIMING_PLAN]
 - `LANDSTALKER_DAYLEN` (tools/patch_lights.py) - 3600.0)) + 48.0, 24.0); /* normal: a day in LANDSTALKER_DAYLEN minutes (24 = one hour per minute); time-lapse: a day in 60 s */ [docs: HANDOFF, INDEX, LESSONS, RENDERER_IDEAS]
 - `LANDSTALKER_DAYNIGHT` (tools/patch_lights.py) - Night (id 54, ~/.landstalker_daynight, env LANDSTALKER_DAYNIGHT=0|1 wins), default On; needs Lighting On (outdoor sun rooms) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, LIGHT_PROXY_PLAN]
-- `LANDSTALKER_DAYTIME` (tools/patch_lights.py) - the time of day goes on where it was (~/.landstalker_daytime), first start 9:00 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_DAYTIME` (tools/patch_lights.py) - the time of day goes on where it was (~/.landstalker_daytime), first start 9:00 [docs: DEBUGGING, ENEMY_SWAP_PLAN, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_DEDITHER` (tools/patch_display.py) - (no comment at the read) [docs: HANDOFF, INDEX]
 - `LANDSTALKER_DIFF` (tools/patch_difficulty.py) - older file with index pairs is ignored), env LANDSTALKER_DIFF="d,h" (percent values) overrides (tests). Needs patch_options / patch_quicksave before it. Idempotent. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_DISSOLVE` (tools/patch_dissolve.py) - Dissolve (id 50, ~/.landstalker_dissolve, env LANDSTALKER_DISSOLVE=0|1 wins), default On. [docs: DEBUGGING, INDEX]

@@ -90,3 +90,17 @@ of OTHER slots.
   unchanged). The other pages are now drawn once per frame (after the last figure of the list), not after every figure.
   Verified (rord.json: Nigel + one orc of page 0 behind him + one of page 1 in front): Nigel in front of the orc behind him, the
   front orc over Nigel; Nigel's hurt blink (every other frame, original) made him look missing in single pictures.
+
+## Status 2026-12-15 night (LK_OWNFOE v7, hidden-window GPU pictures, NOT played)
+
+* LIGHT + SHADOWS for the other pages' enemies (user: 'mach mit Licht und Schatten weiter'): while drawing, the 12 nearest to Nigel
+  (Manhattan distance of the centres; dropped money bags left out) get light tags 244..255 (game figures 1..16, own figures 200..239,
+  statues 240..) on their pixels (lk_lt_ecur); the late part adds them to the light's figure list lk_lt_f (world centre / Z; screen
+  anchor through Nigel's world -> screen offset like LK_STATFIG / LK_OWNFIG) while it has room (16). The offset is KEPT from the last
+  frame Nigel was in the list: his hurt blink takes him out of the visible list every other frame, and without the kept offset the
+  other pages' enemies fell out of the light list in those frames (= flicker). Measured (rord.json, LANDSTALKER_OWNFOE_LOG 'light
+  list'): 6 of 6 wanted in every sample after the fix (before: 0 in blink frames). GPU pictures (day + LANDSTALKER_DAYTIME=17.5): the
+  other page's orc is lit like the slots' orc. NOT SHOWN: their ground shadows (in this flat test room no figure, not even Nigel,
+  casts a visible shadow); to be checked in a room with clear figure shadows. Pixels of other pages' enemies beyond the 12 carry no
+  tag (lit like the room, no shadow).
+* Test script ~/Project-Friday-Test/lktest/figcat/foe/rungpu.sh (hidden window, Lighting On; LIT=0 = off).
