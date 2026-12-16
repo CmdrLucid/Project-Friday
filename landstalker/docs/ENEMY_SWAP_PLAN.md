@@ -140,3 +140,23 @@ of OTHER slots.
   - Test aid LANDSTALKER_OWNFOE_WAVETEST=<frame>: from that frame every waiting wave comes as if an enemy had been defeated (pictures
     without fighting: the test save's Gaia sword rains rocks on every charged swing). Pictures: lktest/figcat/foe/partw.png.
   - OPEN: option row for the effect? (memory 'effects optional'): asked the user.
+
+## Status 2026-12-16 evening (LK_OWNFOE v12 = code review of the whole enemy part, user: 'dann Bugpruefung des ganzen Gegner-Teils')
+
+* Shadows of the other pages' enemies CONFIRMED first (user idea: afternoon in-game time): LANDSTALKER_DAYTIME=15, GPU, rsh.json (one
+  orc of another page far right): with it in the light list it casts its ground shadow and is lit; with LANDSTALKER_OWNFOE_NOLIGHT=1
+  (new test aid) shadow and light are gone (difference picture lktest/figcat/foe/shcmp.png).
+* /code-review high over patch_ownfoe.py, ownroom_compose.c, roomed.c, roomkit_cat.py: 5 bugs + 5 nits, ALL fixed:
+  1. state of an earlier load survived (an emptied own room got its old pages back): every load resets pages / waves / sparkles first.
+  2. records hold 6 bits per cell: enemies at room cells >= 52 were placed wrapped (55 -> game cell 3): after every load the real cell
+     goes into slot X / Y / InitX / InitY and sub_1038E recomputes centre / hit box (lk_fo_fixcells). Verified: cell 55,55 -> 67,67, centre 1072.
+  3. editor promised 72, arrays held 64 (65..72 vanished): composer / lk_or_t / wave pool 72, composer prints a 'left out' line past 72.
+  4. waves were lost when 16 sparkles were active (pool advanced anyway): defeats wait in lk_fo_pend until the sparkle list has room.
+  5. small rooms: a wave came back into its OLD slot and overwrote projectiles / Gaia rocks that the game had put there (the list end
+     sat on it): a wave now takes a free slot by the game's own rule (list end, or a hidden slot no live enemy of ours holds), its
+     record remembers the slot (lk_fo_sl).
+  nits: an all-waves room stayed empty (now the first wave comes on entry, editor says so, 8 languages); lk_fo_vent recounted all
+  extras per call (now linear, lk_fo_extra continues where it stopped); getenv per enemy and frame in the renderer (cached);
+  LANDSTALKER_OWNFOE_FRONT got its comment; $FF1157 named g_GaiaAttackLatch in symbols.json.
+* Regression runs after the fixes: small-room waves (r3), only waves (rwave: first comes at 1039), pages + waves (r24w), 24 orcs
+  (r24o: Nigel 63 -> 57, 0 overlaps), far cell (rbig).

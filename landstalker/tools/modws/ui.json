@@ -6474,5 +6474,15 @@
   "uk": "Ворога поставлено. У кімнаті б'ються не більше 72 ворогів; цього пропущено.",
   "ko": "적 배치. 방마다 최대 72명까지 싸웁니다. 이 적은 제외됩니다.",
   "ja": "てきをおいた。へやごとに 72たいまで たたかう。このてきは でない。"
+ },
+ "Only waves in this room: the first one comes when the room starts, the next when it is defeated.": {
+  "de": "Nur Wellen in diesem Raum: die erste kommt beim Betreten, die nächste, sobald sie besiegt ist.",
+  "fr": "Seulement des vagues ici : la première arrive à l'entrée, la suivante quand elle est vaincue.",
+  "es": "Solo oleadas en esta sala: la primera llega al entrar, la siguiente al derrotarla.",
+  "it": "Solo ondate in questa stanza: la prima arriva all'ingresso, la successiva quando viene sconfitta.",
+  "ru": "Только волны в этой комнате: первая появляется при входе, следующая — когда она побеждена.",
+  "uk": "Лише хвилі в цій кімнаті: перша з'являється при вході, наступна — коли її переможено.",
+  "ko": "이 방은 웨이브뿐: 첫 번째는 입장할 때, 다음은 쓰러뜨리면 나옵니다.",
+  "ja": "この へやは ウェーブだけ：さいしょは はいると、つぎは たおすと でる。"
  }
 }

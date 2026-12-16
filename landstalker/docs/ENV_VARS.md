@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (606)
+## Environment variables (607)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -364,10 +364,11 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_OWNFIG_LOG` **(test aid)** (tools/patch_ownfig.py) - test aid: talk probes / layer builds [docs: DEBUGGING, HANDOFF]
-- `LANDSTALKER_OWNFOE_FRONT` (tools/patch_ownfoe.py) - (no comment at the read) [docs: ENEMY_SWAP_PLAN]
+- `LANDSTALKER_OWNFOE_FRONT` **(test aid)** (tools/patch_ownfoe.py) - test aid LANDSTALKER_OWNFOE_FRONT: the other pages' enemies always in front (depth test off for them) [docs: ENEMY_SWAP_PLAN]
 - `LANDSTALKER_OWNFOE_LOG` **(test aid)** (tools/patch_ownfoe.py) - test aid: the own colour tables and the renderer's asks [docs: ENEMY_SWAP_PLAN, HANDOFF]
 - `LANDSTALKER_OWNFOE_NOBLOCK` **(test aid)** (tools/patch_ownfoe.py) - test aid: no obstacles between pages (before / after) [docs: ENEMY_SWAP_PLAN]
 - `LANDSTALKER_OWNFOE_NOEXTRA` **(test aid)** (tools/patch_ownfoe.py) - test aid: the other pages are not drawn (before / after pictures) [docs: ENEMY_SWAP_PLAN]
+- `LANDSTALKER_OWNFOE_NOLIGHT` **(test aid)** (tools/patch_ownfoe.py) - test aid: the other pages' enemies stay out of the light list (before / after pictures of their light + shadows) [docs: ENEMY_SWAP_PLAN]
 - `LANDSTALKER_OWNFOE_WAVETEST` **(test aid)** (tools/patch_ownfoe.py) - test aid: from this frame on every waiting wave comes as if an enemy had been defeated (pictures of the appear effect without fighting) [docs: ENEMY_SWAP_PLAN, HANDOFF]
 - `LANDSTALKER_OWNROOM` (tools/patch_ownroom.py) - test switch: own room file (tools/ownroom_export.py) or a folder of them; the rooms get their own room numbers 816..1023; unset = the game is unchanged [docs: DEBUGGING, HANDOFF, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_OWN_ACT_CRAM` (tools/patch_own.py) - static int lk_o_actcram; /* LANDSTALKER_OWN_ACT_CRAM=1: the fade level is read from the VDP's CRAM (old way) instead of the game's active palette copy $FF0ED0 */ [docs: INDEX]
