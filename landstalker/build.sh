@@ -257,6 +257,8 @@ python3 tools/patch_gpucomp.py .deps/genrecomp
 python3 tools/patch_ownroom.py .deps/genrecomp late
 # Own figures, late part: lit as figures + their shadows (tools/patch_ownfig.py late; after patch_gpulight.py)
 python3 tools/patch_ownfig.py .deps/genrecomp late
+# Fighting enemies, late part: in own rooms overlapping figures are drawn by depth (tools/patch_ownfoe.py late; after the light patches)
+python3 tools/patch_ownfoe.py .deps/genrecomp late
 # Light of a new room prepared in the black frames of the room change (LK_GL5PRE v1, LANDSTALKER_GL5_PRE=0 = old; tools/patch_lightpre.py; needs patch_gpucomp)
 python3 tools/patch_lightpre.py .deps/genrecomp
 # Texture mods: whole room blocks replaced from <exe dir>/lang/texmods.dat (tools/texmodpack.py from <mods>/textures), CPU + GPU picture, inert without the file (LK_TEXMOD v1, tools/patch_texmod.py; after patch_gpucomp / ownroom / lightpre)

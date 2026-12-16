@@ -78,5 +78,15 @@ of OTHER slots.
   ($4000) in g_HeightMap, restored right after. Measured (r24o.json, 24 orcs chasing Nigel, LANDSTALKER_OWNFOE_LOG 'same cell across
   pages', 17 samples over 1300 frames): 0 with the block vs 1-3 without (LANDSTALKER_OWNFOE_NOBLOCK); the first version (one cell
   per enemy) still left 1-2. The orcs still reach and hit Nigel (63 -> 56).
-* OPEN: draw order between pages (the other pages are drawn after the slots' figures: behind them where they overlap; Nigel was hard
-  to see in the crowd), light + shadows for the other pages, the extras block inside the entity loop, Deck performance.
+* OPEN (then): draw order between pages (DONE v6 below), light + shadows for the other pages, the extras block inside the entity loop (DONE v6), Deck performance.
+
+## Status 2026-12-15 evening (LK_OWNFOE v6, headless, NOT played)
+
+* DRAW ORDER (user: 'mach mit der Zeichenreihenfolge weiter'): in own rooms a figure pixel that is NEARER (K = (centre x + centre y) / 2
+  of the world position, the same K as the scenery rule lk_or_spk) replaces a farther one already drawn; before, the first drawn
+  pixel won (the game's sprite table order, which does not know the other pages, and the other pages were drawn last = always behind).
+  Effect pieces (K 32767) keep first-wins. Late part of tools/patch_ownfoe.py (build.sh end): the 3 sprite pixel writers' 'already
+  drawn' test (LK_LTHIDE form) gets `&& !lk_fo_front(Y, X)`; lk_fo_own = the drawn figures belong to an own room (original rooms
+  unchanged). The other pages are now drawn once per frame (after the last figure of the list), not after every figure.
+  Verified (rord.json: Nigel + one orc of page 0 behind him + one of page 1 in front): Nigel in front of the orc behind him, the
+  front orc over Nigel; Nigel's hurt blink (every other frame, original) made him look missing in single pictures.

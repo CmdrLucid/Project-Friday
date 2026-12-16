@@ -32,7 +32,17 @@ Off = bit exact: nothing changes for original rooms or own rooms without fightin
 usage: patch_ownfoe.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFOE v5"   # v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
+if len(sys.argv) > 2 and sys.argv[2] == "late":   # v6: at the end of build.sh (after the light patches wrote the 'pixel already drawn' test): own rooms draw overlapping figures by depth
+    VL = "LK_OWNFOE_LATE v1"
+    p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c"); s = open(p).read()
+    if VL not in s:
+        a = "if (lk_o_spr[Y][X] & 0x200) { if (lk_lt_hide"
+        n = s.count(a); assert n >= 2, "vdp_render.c: the sprite pixel 'already drawn' test changed"
+        s = s.replace(a, "if ((lk_o_spr[Y][X] & 0x200) && !lk_fo_front(Y, X)) { if (lk_lt_hide")
+        s = s.replace("static int lk_fo_own;   /* v6:", "static int lk_fo_own;   /* " + VL + " (%d sprite pixel writers) v6:" % n, 1)
+        open(p, "w").write(s); print("vdp_render.c patched: %s (%d sprite pixel writers draw nearer figures over farther ones in own rooms)" % (VL, n))
+    sys.exit(0)
+VER = "LK_OWNFOE v6"   # v6 (2026-12-15): own rooms: overlapping figures are drawn by depth (the nearer one wins), late part; v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
 
 p = os.path.join(root, "src/bus.c"); s = open(p).read()
 if "lk_rom_poke8" not in s:
@@ -324,14 +334,16 @@ if VER not in s:
     a = "static void lk_o_room_load(int room) {"
     assert s.count(a) == 1, "vdp_render.c: lk_o_room_load not found"
     s = s.replace(a, "extern int lk_fo_extra(int room, int i, uint8_t *ent, uint8_t *cache); extern int lk_fo_pal_for(int room, int type); extern const uint16_t *lk_fo_palp(int k);   /* " + VER + " (tools/patch_ownfoe.py): own colours of fighting enemies */\n"
+                     "static int lk_fo_own;   /* v6: the figures being drawn belong to an own room */\n"
+                     "static inline int lk_fo_front(int Y, int X) { return lk_fo_own && X < 448 && lk_or_curk != 32767 && lk_or_spk[Y][X] != 32767 && lk_or_curk > lk_or_spk[Y][X]; }   /* v6: this figure pixel is nearer than the one already drawn (K = (x + y) / 2 of the world position, as the scenery rule) */\n"
                      "static uint8 lk_fo_spc[224][448]; static int lk_fo_curp;   /* per sprite pixel: its enemy's own colour table (0 = the game's colours) */\n" + a, 1)
     a = "      lk_or_curk = (xw + yw) / 2 - 192; }"
     assert s.count(a) == 1, "vdp_render.c: run patch_ownroom.py first (entity depth line not found)"
-    s = s.replace(a, a + "\n    { const int orm = (src[0x1204 ^ 1] << 8) | src[0x1205 ^ 1]; lk_fo_curp = (offs[k] && orm >= 816) ? lk_fo_pal_for(orm, src[((0xFF543Bu + (uint32_t)offs[k]) & 0xFFFF) ^ 1]) : 0; }   /* " + VER + ": the entity's own colours (type +3B) */", 1)
+    s = s.replace(a, a + "\n    { const int orm = (src[0x1204 ^ 1] << 8) | src[0x1205 ^ 1]; lk_fo_own = orm >= 816; lk_fo_curp = (offs[k] && orm >= 816) ? lk_fo_pal_for(orm, src[((0xFF543Bu + (uint32_t)offs[k]) & 0xFFFF) ^ 1]) : 0; }   /* " + VER + ": the entity's own colours (type +3B) */", 1)
     a = "    lk_or_curk = 32767;   /* LK_OWNROOM: effect pieces drawn outside a figure have no depth (always in front) */\n"
     assert s.count(a) == 1, "vdp_render.c: entity loop end not found"
     s = s.replace(a, a + "    lk_fo_curp = 0;   /* " + VER + " */\n"
-                  "    if (draw) { const int orm = (src[0x1204 ^ 1] << 8) | src[0x1205 ^ 1]; static uint8 fsnap[0x10000], ftl[0x4000]; uint8_t ent[128], cch[64]; int fi, fw = 0;   /* v4: the enemies of the pages not in the slots (ENEMY_SWAP_PLAN.md): each one in slot 1 of a copy of this pass state, placed by the game's own screen formula, drawn like the figures above */\n"
+                  "    if (draw && k == n - 1) { const int orm = (src[0x1204 ^ 1] << 8) | src[0x1205 ^ 1]; static uint8 fsnap[0x10000], ftl[0x4000]; uint8_t ent[128], cch[64]; int fi, fw = 0;   /* v4: the enemies of the pages not in the slots (ENEMY_SWAP_PLAN.md): each one in slot 1 of a copy of this pass state, placed by the game's own screen formula, drawn like the figures above; once, after the last figure of the list (k == n - 1) */\n"
                   "      static int fno = -1; if (fno < 0) fno = getenv(\"LANDSTALKER_OWNFOE_NOEXTRA\") != NULL;   /* test aid: the other pages are not drawn (before / after pictures) */\n"
                   "      for (fi = 0; !fno && orm >= 816 && lk_fo_extra(orm, fi, ent, cch); fi++) { lk_o_ent_t fe; int fx, fy, q, cm = 0, xw, yw;\n"
                   "        if (!fw) { memcpy(fsnap, src, sizeof fsnap); fw = 1; }\n"
