@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (611)
+## Environment variables (612)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -366,6 +366,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_OWNFIG_LOG` **(test aid)** (tools/patch_ownfig.py) - test aid: talk probes / layer builds [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_OWNFOE_CELLS` **(test aid)** (tools/patch_ownfoe.py) - test aid: every live enemy of every page: slot:cell x,y anim (finds ones that never move) [docs: HANDOFF]
+- `LANDSTALKER_OWNFOE_CHARGE` **(test aid)** (tools/patch_ownfoe.py) - v23 (user 2026-12-17: '20 Miros should not stutter on a Steam Deck'): the home page's enemy work is free in Mega Drive time too (lag frames = the 68000 budget, not the Deck); test aid LANDSTALKER_OWNFOE_CHARGE=1 = charged as before [docs: HANDOFF]
 - `LANDSTALKER_OWNFOE_CHESTTYPE` **(test aid)** (tools/patch_ownfoe.py) - test aid: another entity type with the chest's record (pictures of the item box 96) [docs: HANDOFF]
 - `LANDSTALKER_OWNFOE_FRONT` **(test aid)** (tools/patch_ownfoe.py) - test aid LANDSTALKER_OWNFOE_FRONT: the other pages' enemies always in front (depth test off for them) [docs: ENEMY_SWAP_PLAN]
 - `LANDSTALKER_OWNFOE_GATES` **(test aid)** (tools/patch_ownfoe.py) - test aid "t0:f0,t1:f1,t2:f2,t3:f3": gate type + facing per exit direction NE / SE / SW / NW (f -1 = the template's) [docs: ENEMY_SWAP_PLAN]
