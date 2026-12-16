@@ -110,7 +110,7 @@ static int lk_fp_pix(int line, int i, int col) { uint32_t b; if (i < 0 || i >= L
         s = s.replace(a, a + "\n      if (lk_fp_ln && !black && src != 4) { if (lk_gl_k) { if (lk_fp_pix(line, i, col) != col) { lk_gl_p0 = (uint32_t)lk_fp_pix(line, i, (int)(0xFF000000u | lk_gl_p0)) & 0xFFFFFFu; lk_gl_p1 = (uint32_t)lk_fp_pix(line, i, (int)(0xFF000000u | lk_gl_p1)) & 0xFFFFFFu; } } else col = lk_fp_pix(line, i, col); }   /* LK_FOPART v1 (as LK_DISSOLVE with the GPU light) */", 1)
         open(p, "w").write(s); print("vdp_render.c patched: %s (%d sprite pixel writers draw nearer figures over farther ones in own rooms; light list; LK_FOPART v1)" % (VL, n))
     sys.exit(0)
-VER = "LK_OWNFOE v18"   # v18 (2026-12-16, user: fix the two known limits): the chest hooks read the room's current composition (lk_fo_crr) instead of a pointer kept from the load; v17 (2026-12-16, bug test of chests): rooms with pages: Nigel next to a chest brings its page into the slots (it could not be opened while another page was there); v16 (2026-12-16, user: chests in own rooms with a chosen content - an item, gold with its amount, whatever the game's chests hold): room file "chests" -> the original chest entity (type 18) loaded with the room's other entities; LookupChestContents / CheckIfChestOpened / OpenChest (via j_ $09B008 / $09B010 / $09B00C) answer for own rooms from our list and our marks ($FF10A6.., shared with the room-cleared bits); gold of any amount (content $3A, j_AddGold $010328 called from CheckOpenChest $0070F6 gets our amount); "after_clear" chests stay hidden until the room is cleared; v15 (2026-12-16, bug test of room cleared): gates idle (their own script opened them in the pause before a wave), shown by us; v14 (2026-12-16, user: 'Raum geschafft' = exits locked until all enemies of the room (waves included) are defeated, an original gate stands in them, the room remembers it): exits with "locked": true get the original gate entity (gate_south 103 / gate_north 104, the game's own room-clear gates) on their door cell + the cell blocked; when every fighting enemy and wave is defeated the gates go (as UnlockDoor $01A4BC moves its door away), the cells open and the room's bit (room file "clear_flag" 0..207 at $FF10A6.., the unused tail of g_ChestOpenFlags: travels with each save slot) is set; a cleared room loads without enemies and gates; v13 (2026-12-16, bug test of the enemy part): the Gaia / charged 'hit all' swing (HandleAttack_HitAllEnemies $0160B6 hits only enemies with a screen position +0E, which LoadSprites -> BuildVisibleEntityList $0040F2 writes only for the page in the slots) now also hits the other pages' enemies that are on screen (their +0E computed as CheckEntityOnScreen $004144 for that call, put back after); GaiaEffect $016712 (rock rain) runs at most once per swing (before: once more per page with a hit); up to 64 own colour tables per room (was 16: a room with more enemy kinds showed the extra kinds in wrong colours); a room without enemies forgets the last room's colour tables; v12 (2026-12-16, code review of the enemy part): state reset on every own room load, real cells >= 52 (records hold 6 bits), 72 enemies, waiting waves never lost, small-room waves into a free slot, all-waves rooms, cheaper drawing; v11 (2026-12-16, user: 'sonst mach selbst einen Partikeleffekt wie beim Schwert oder Gegner sterben'): the sparkle phase is an own particle effect (gold / white / light cyan light gathering at the place, a short burst when the enemy comes; late part LK_FOPART, mixed in like LK_DISSOLVE); the Ifrit fire stars of v10 are gone; v10 (2026-12-16, user: blinking alone is not enough, chose 'Magisches Funkeln'): six gold sparkle stars (graphic 104 = the Ifrit's fire star, its own colours) spiral in for 40 steps before a wave enemy comes, then a short blink; v9 (2026-12-16): a wave enemy blinks for 48 game loop steps when it comes (Flags2 bit 6 = hidden, the game's own blink bit); v8 (2026-12-16): the pages not in the slots cost no Mega Drive time (lk_no_charge): 72 enemies slowed the emulated game loop (40.1 s instead of 36 s for 2100 frames); v7 (2026-12-15): light + shadows for the other pages' enemies (the 12 nearest to Nigel: tags 244..255); v6 (2026-12-15): own rooms: overlapping figures are drawn by depth (the nearer one wins), late part; v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
+VER = "LK_OWNFOE v19"   # v19 (2026-12-16, user: numbered waves instead of one-per-defeat): "wave" = wave number 1..9 (0 = from the start); a wave comes WHOLE (every enemy sparkles, then appears) when every enemy before it is defeated and nothing sparkles; rooms with pages get empty pages for the biggest wave; the one-per-defeat refill is gone; v18 (2026-12-16, user: fix the two known limits): the chest hooks read the room's current composition (lk_fo_crr) instead of a pointer kept from the load; v17 (2026-12-16, bug test of chests): rooms with pages: Nigel next to a chest brings its page into the slots (it could not be opened while another page was there); v16 (2026-12-16, user: chests in own rooms with a chosen content - an item, gold with its amount, whatever the game's chests hold): room file "chests" -> the original chest entity (type 18) loaded with the room's other entities; LookupChestContents / CheckIfChestOpened / OpenChest (via j_ $09B008 / $09B010 / $09B00C) answer for own rooms from our list and our marks ($FF10A6.., shared with the room-cleared bits); gold of any amount (content $3A, j_AddGold $010328 called from CheckOpenChest $0070F6 gets our amount); "after_clear" chests stay hidden until the room is cleared; v15 (2026-12-16, bug test of room cleared): gates idle (their own script opened them in the pause before a wave), shown by us; v14 (2026-12-16, user: 'Raum geschafft' = exits locked until all enemies of the room (waves included) are defeated, an original gate stands in them, the room remembers it): exits with "locked": true get the original gate entity (gate_south 103 / gate_north 104, the game's own room-clear gates) on their door cell + the cell blocked; when every fighting enemy and wave is defeated the gates go (as UnlockDoor $01A4BC moves its door away), the cells open and the room's bit (room file "clear_flag" 0..207 at $FF10A6.., the unused tail of g_ChestOpenFlags: travels with each save slot) is set; a cleared room loads without enemies and gates; v13 (2026-12-16, bug test of the enemy part): the Gaia / charged 'hit all' swing (HandleAttack_HitAllEnemies $0160B6 hits only enemies with a screen position +0E, which LoadSprites -> BuildVisibleEntityList $0040F2 writes only for the page in the slots) now also hits the other pages' enemies that are on screen (their +0E computed as CheckEntityOnScreen $004144 for that call, put back after); GaiaEffect $016712 (rock rain) runs at most once per swing (before: once more per page with a hit); up to 64 own colour tables per room (was 16: a room with more enemy kinds showed the extra kinds in wrong colours); a room without enemies forgets the last room's colour tables; v12 (2026-12-16, code review of the enemy part): state reset on every own room load, real cells >= 52 (records hold 6 bits), 72 enemies, waiting waves never lost, small-room waves into a free slot, all-waves rooms, cheaper drawing; v11 (2026-12-16, user: 'sonst mach selbst einen Partikeleffekt wie beim Schwert oder Gegner sterben'): the sparkle phase is an own particle effect (gold / white / light cyan light gathering at the place, a short burst when the enemy comes; late part LK_FOPART, mixed in like LK_DISSOLVE); the Ifrit fire stars of v10 are gone; v10 (2026-12-16, user: blinking alone is not enough, chose 'Magisches Funkeln'): six gold sparkle stars (graphic 104 = the Ifrit's fire star, its own colours) spiral in for 40 steps before a wave enemy comes, then a short blink; v9 (2026-12-16): a wave enemy blinks for 48 game loop steps when it comes (Flags2 bit 6 = hidden, the game's own blink bit); v8 (2026-12-16): the pages not in the slots cost no Mega Drive time (lk_no_charge): 72 enemies slowed the emulated game loop (40.1 s instead of 36 s for 2100 frames); v7 (2026-12-15): light + shadows for the other pages' enemies (the 12 nearest to Nigel: tags 244..255); v6 (2026-12-15): own rooms: overlapping figures are drawn by depth (the nearer one wins), late part; v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
 
 p = os.path.join(root, "src/bus.c"); s = open(p).read()
 if "lk_rom_poke8" not in s:
@@ -180,6 +180,7 @@ int lk_fo_pal_for(int room, int type) {   /* v2, vdp_render.c: 1.. = own colour 
   return 0;
 }
 const uint16_t *lk_fo_palp(int k) { return (k >= 1 && k <= LK_FO_NPAL) ? lk_fo_ppal[k - 1] : lk_fo_ppal[0]; }
+static uint8_t lk_fo_wnr[16];   /* v19: wave number per loaded record (0 = from the start) */
 static int lk_fo_wroom = -1, lk_fo_nr, lk_fo_pend; static uint8_t lk_fo_st[16], lk_fo_ty[16], lk_fo_sl[16], lk_fo_snap[16][128];   /* (v12: lk_fo_sl = the slot record j sits in now; lk_fo_pend = defeats still owed a wave) */   /* v3: per loaded record (slot j + 1): 0 fighting, 1 waiting (wave), 2 defeated; its type; a waiting one's fresh slot */
 static gen_func_t lk_fo_o_loop; static int lk_fo_wnew;
 static int lk_fo_bn, lk_fo_tick; static int16_t lk_fo_bl[16][3];   /* v9: blinking newcomers: page (-1 = no pages), slot, steps left */
@@ -238,14 +239,14 @@ static void lk_fo_step(void) {   /* v3: once per game loop step in the room the 
   if (lk_fo_wnew) { lk_fo_wnew = 0; for (j = 0; j < lk_fo_nr; j++) if (lk_fo_st[j] == 1) {   /* first step in the room: keep each wave's slot as the finished load left it, then hide it (HideSprite's marks) */
       const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)j; int k; for (k = 0; k < 128; k++) lk_fo_snap[j][k] = bus_read8(a + (uint32_t)k); lk_fo_snap[j][0x0C] &= (uint8_t)~0x40; }
     for (j = 0; j < lk_fo_nr; j++) if (lk_fo_st[j] == 1) { bus_write8(0xFF5480u + 0x80u * (uint32_t)j, 0xFF); break; }   /* the entity list ends before the first waiting wave: the game does not know the waiting ones at all */
-    { int nf = 0; for (j = 0; j < lk_fo_nr; j++) nf += lk_fo_st[j] == 0; if (!nf) lk_fo_pend = 1; }   /* v12: only waves in the room: the first one comes at once */
     return; }
   for (j = 0; j < lk_fo_nr; j++) if (lk_fo_st[j] == 0 && lk_fo_gone(j)) { lk_fo_st[j] = 2; free++; }
   { static long tf = -2; if (tf == -2) { const char *e = getenv("LANDSTALKER_OWNFOE_WAVETEST"); tf = e ? atol(e) : -1; }   /* test aid: from this frame on every waiting wave comes as if an enemy had been defeated (pictures of the appear effect without fighting) */
     if (tf >= 0 && platform_frame_number() >= tf) free = 99; }
-  free += lk_fo_pend; lk_fo_pend = 0;
-  for (w = 0; w < lk_fo_nr && free > 0 && lk_fo_sn < 16; w++) if (lk_fo_st[w] == 1) { lk_fo_st[w] = 3; free--; lk_fo_spark_add(lk_fo_snap[w], 0, w, rm); }   /* v10: it sparkles first (state 3) */
-  { int any = 0; for (w = 0; w < lk_fo_nr; w++) any |= lk_fo_st[w] == 1; if (any && free > 0 && free < 99) lk_fo_pend = free; }   /* v12: defeats the sparkle list could not take yet wait (never lost) */
+  { int fighting = 0, sparkling = 0, nextw = 99;   /* v19: the next WAVE comes whole when nothing fights or sparkles any more (test aid WAVETEST: at once) */
+    for (w = 0; w < lk_fo_nr; w++) { fighting += lk_fo_st[w] == 0; sparkling += lk_fo_st[w] == 3; if (lk_fo_st[w] == 1 && lk_fo_wnr[w] < nextw) nextw = lk_fo_wnr[w]; }
+    if ((free >= 99 || (!fighting && !sparkling)) && nextw < 99) for (w = 0; w < lk_fo_nr && lk_fo_sn < 16; w++) if (lk_fo_st[w] == 1 && lk_fo_wnr[w] == nextw) { lk_fo_st[w] = 3; lk_fo_spark_add(lk_fo_snap[w], 0, w, rm); }   /* v10: it sparkles first (state 3) */
+    if (lk_fo_dbg > 0 && nextw < 99 && (free >= 99 || (!fighting && !sparkling))) { printf("ownfoe: frame %ld wave %d comes\n", platform_frame_number(), nextw); fflush(stdout); } }
   for (j = 0; j < lk_fo_sn; j++) if (lk_fo_sq[j][4] == 0 && ++lk_fo_sq[j][3] >= LK_FO_SPN) {   /* the sparkle is over: the enemy comes (its kept slot back) */
     int k, sl = -1, last = 0, q; uint32_t a;
     w = lk_fo_sq[j][5]; if (w < 0 || w >= lk_fo_nr || lk_fo_st[w] != 3) { lk_fo_spark_del2(j); j--; continue; }
@@ -262,7 +263,7 @@ static void lk_fo_step(void) {   /* v3: once per game loop step in the room the 
 static void lk_fo_lockstep(void);   /* v14 (below the page state) */
 static void lk_fo_h_loop(void) { lk_fo_o_loop(); lk_fo_step(); lk_fo_lockstep(); if (((bus_read8(0xFF1204) << 8) | bus_read8(0xFF1205)) == lk_fo_wroom) lk_fo_blink_step(); }
 #define LK_FO_PG 12   /* v4: enemies per page (3 slots stay free for projectiles / the charged shot) */
-#define LK_FO_MAXP 6
+#define LK_FO_MAXP 8   /* (v19: 6 for 72 enemies + 2 for waves; money bags of the dead keep their slots) */
 static int lk_fo_np, lk_fo_res, lk_fo_proom2 = -1, lk_fo_home; static uint8_t lk_fo_page[LK_FO_MAXP][15 * 128], lk_fo_pcache[LK_FO_MAXP][15 * 64];   /* v4: page = slots 1..15 + their $FF1400 part */
 static void lk_fo_pcopy(int p, int out) {   /* v4: slots 1..15 (+ cache) <-> page p (out = 1: slots -> page) */
   int i;
@@ -288,7 +289,7 @@ static int lk_fo_pickhome(void) {   /* v4: the page whose live enemy (Flags2 bit
 }
 static int lk_fo_end(void) { int i; for (i = 0; i < 15; i++) if (bus_read8(0xFF5480u + 128u * (uint32_t)i) & 0x80) return i; return 15; }
 static uint8_t lk_fo_pt[LK_FO_MAXP][15];   /* v5: type of OUR fighting enemy in page slot k (0 = none / defeated) */
-static uint8_t lk_fo_wv[72][128], lk_fo_wc[72][64], lk_fo_wt[72]; static int lk_fo_wnext;   /* v5: waves of a room with pages: loaded, waiting */
+static uint8_t lk_fo_wv[72][128], lk_fo_wc[72][64], lk_fo_wt[72]; static int lk_fo_wnext; static uint8_t lk_fo_wno[72], lk_fo_wst[72];   /* v19: pool entry's wave number; state 0 waiting, 1 called, 2 sparkling / in */   /* v5: waves of a room with pages: loaded, waiting */
 static uint32_t lk_fo_ba[288]; static uint16_t lk_fo_bv[288]; static int lk_fo_nb;   /* v5: height map words raised for the other pages (restored after) */
 static uint8_t *lk_fo_ent(int p, int k, uint8_t *tmp) {   /* v5: page p slot k: the slot itself (page in the slots) or the page copy */
   int q; if (p != lk_fo_res) return lk_fo_page[p] + 128 * k;
@@ -313,9 +314,14 @@ static void lk_fo_waves(void) {   /* v5: once per frame (after the animation par
   int p, k, pend = 0, j; uint8_t tmp[128]; const int rm = (bus_read8(0xFF1204) << 8) | bus_read8(0xFF1205);
   for (p = 0; p < lk_fo_np; p++) for (k = 0; k < 15; k++) if (lk_fo_pt[p][k]) { const uint8_t *e = lk_fo_ent(p, k, tmp);
       if ((e[8] & 1) || e[0] == 0x7F || e[0x3B] != lk_fo_pt[p][k]) { if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld page %d slot %d defeated: flags1 %02X x %02X type %d (ours %d) f2 %02X hp %d\n", platform_frame_number(), p, k, e[8], e[0], e[0x3B], lk_fo_pt[p][k], e[0x0C], e[0x3E]); fflush(stdout); } lk_fo_pt[p][k] = 0; pend++; } }
-  lk_fo_pend += pend;
-  for (; lk_fo_pend > 0 && lk_fo_wnext < lk_fo_wn && lk_fo_sn < 16; lk_fo_pend--) { lk_fo_spark_add(lk_fo_wv[lk_fo_wnext], 1, lk_fo_wnext, rm); lk_fo_wnext++; }   /* v10: it sparkles first; v12: while the sparkle list is full the defeats wait (a wave was lost before) */
-  if (lk_fo_wnext >= lk_fo_wn) lk_fo_pend = 0;
+  { int live = 0, busy = 0, nextw = 99, i; static long tf = -2; (void)pend;   /* v19: the next wave comes whole when no enemy of ours lives and nothing sparkles */
+    if (tf == -2) { const char *e = getenv("LANDSTALKER_OWNFOE_WAVETEST"); tf = e ? atol(e) : -1; }
+    for (p = 0; p < lk_fo_np; p++) for (k = 0; k < 15; k++) live += lk_fo_pt[p][k] != 0;
+    for (i = 0; i < lk_fo_sn; i++) busy += lk_fo_sq[i][4] == 1;
+    for (i = 0; i < lk_fo_wn; i++) { busy += lk_fo_wst[i] == 1; if (lk_fo_wst[i] == 0 && lk_fo_wno[i] < nextw) nextw = lk_fo_wno[i]; }
+    if (((tf >= 0 && platform_frame_number() >= tf) || (!live && !busy)) && nextw < 99) { for (i = 0; i < lk_fo_wn; i++) if (lk_fo_wst[i] == 0 && lk_fo_wno[i] == nextw) lk_fo_wst[i] = 1;
+      if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld wave %d comes (pages)\n", platform_frame_number(), nextw); fflush(stdout); } }
+    for (i = 0; i < lk_fo_wn && lk_fo_sn < 16; i++) if (lk_fo_wst[i] == 1) { lk_fo_spark_add(lk_fo_wv[i], 1, i, rm); lk_fo_wst[i] = 2; } }   /* (more than 16 at once: the rest follow as sparkles end) */
   for (j = 0; j < lk_fo_sn; j++) { int q, slot = -1, fp = -1, last, wi;
     if (lk_fo_sq[j][4] != 1) continue;
     if (lk_fo_sq[j][3] < LK_FO_SPN) { lk_fo_sq[j][3]++; continue; }
@@ -430,7 +436,7 @@ static int lk_fo_live(void) {   /* fighting enemies / waves of the room still to
   int j, p, k, n = 0;
   if (lk_fo_proom2 >= 0) { uint8_t tmp[128];   /* v15: the page entities themselves (lk_fo_pt is only brought up to date by lk_fo_waves, which runs only with more than one page or waves) */
     for (p = 0; p < lk_fo_np; p++) for (k = 0; k < 15; k++) if (lk_fo_pt[p][k]) { const uint8_t *e = lk_fo_ent(p, k, tmp); n += !((e[8] & 1) || e[0] == 0x7F || e[0x3B] != lk_fo_pt[p][k]); }
-    n += lk_fo_wn - lk_fo_wnext + lk_fo_sn; return n; }
+    { int i; for (i = 0; i < lk_fo_wn; i++) n += lk_fo_wst[i] < 2; } n += lk_fo_sn; return n; }   /* (v19: waves not yet in) */
   for (j = 0; j < lk_fo_nr; j++) n += lk_fo_st[j] <= 1 || lk_fo_st[j] == 3; return n;
 }
 static void lk_fo_gatesgo(void) {   /* the gates go: hidden by the game's own marks (X / Y $7F, Flags1 bit 0), in the slots and in every page copy */
@@ -543,12 +549,12 @@ static void lk_fo_rec(const lk_or_t *r, int q2, uint8_t *rec, int16_t *cell) {  
 }
 static int lk_fo_isp_pages(const lk_or_t *r, int rm, uint32_t ret) {   /* v4: more than 15 fighting enemies: one InitialiseSprites call per page */
   uint8_t recs[15][8]; int16_t cells[15][2];   /* (v14: up to 13 with gates) */ int i, n = 0, p = 0, tot = 0;
-  lk_fo_hookall(); lk_fo_bn = 0; lk_fo_sn = 0; lk_fo_np = 0; lk_fo_proom2 = -1; lk_fo_wn = 0; lk_fo_wnext = 0; memset(lk_fo_pt, 0, sizeof lk_fo_pt);
+  lk_fo_hookall(); lk_fo_bn = 0; lk_fo_sn = 0; lk_fo_np = 0; lk_fo_proom2 = -1; lk_fo_wn = 0; lk_fo_wnext = 0; memset(lk_fo_pt, 0, sizeof lk_fo_pt); memset(lk_fo_wst, 0, sizeof lk_fo_wst);
   for (i = 0; i <= r->nfoe; i++) {   /* v5: the waves first, in batches, into the waiting pool */
     const int t = i < r->nfoe ? (r->foe[i][0] & 0xFF) : 0;
     if (i < r->nfoe && (!lk_fo_has[t] || !r->foe[i][5] || lk_fo_wn + n >= 72)) continue;
     if (i < r->nfoe) { if ((lk_fo_tpl[t][1] >> 6) != 2) { int q; for (q = 0; q < lk_fo_pn && lk_fo_ptype[q] != t; q++) ; if (q == lk_fo_pn && lk_fo_pn < LK_FO_NPAL) { lk_fo_ptype[lk_fo_pn] = (uint8_t)t; lk_fo_mkpal(t, lk_fo_ppal[lk_fo_pn]); lk_fo_pn++; } }
-      lk_fo_wt[lk_fo_wn + n] = (uint8_t)t; lk_fo_rec(r, i, recs[n], cells[n]); n++; }
+      lk_fo_wt[lk_fo_wn + n] = (uint8_t)t; lk_fo_wno[lk_fo_wn + n] = (uint8_t)r->foe[i][5]; lk_fo_rec(r, i, recs[n], cells[n]); n++; }
     if (n == LK_FO_PG || (i == r->nfoe && n > 0)) { int q, j;
       lk_fo_loadrec((const uint8_t (*)[8])recs, n, rm, ret); lk_fo_fixcells(n, (const int16_t (*)[2])cells, ret);
       for (q = 0; q < n; q++) {
@@ -569,8 +575,12 @@ static int lk_fo_isp_pages(const lk_or_t *r, int rm, uint32_t ret) {   /* v4: mo
       cx0 = (bus_read8(0xFF5494u) << 8) | bus_read8(0xFF5495u);
       if (lk_fo_dbg > 0) { printf("ownfoe: page %d loaded: %d enemies, first at %d,%d centre %d\n", p, n, bus_read8(0xFF5480u), bus_read8(0xFF5481u), cx0); fflush(stdout); }
       lk_fo_pcopy(p, 1); p++; n = 0; } }
-  if (p == 0 && lk_fo_wn > 0) { bus_write8(0xFF5480u, 0xFF); lk_fo_pcopy(0, 1); p = 1; lk_fo_pend = 1; }   /* v12: only waves: one empty page, the first wave comes at once */
-  lk_fo_np = p; lk_fo_res = p - 1; lk_fo_home = p - 1; lk_fo_proom2 = rm;
+  if (p == 0 && lk_fo_wn > 0) { bus_write8(0xFF5480u, 0xFF); lk_fo_pcopy(0, 1); p = 1; }   /* v12: only waves: one empty page (v19: the first wave comes at the first step: nothing lives) */
+  { const int loaded = p; int wv2, need = 0;   /* v19: enough pages for the biggest wave (13 free slots per page) */
+    for (wv2 = 1; wv2 <= 9; wv2++) { int c2 = 0, i2; for (i2 = 0; i2 < lk_fo_wn; i2++) c2 += lk_fo_wno[i2] == wv2; if ((c2 + 12) / 13 > need) need = (c2 + 12) / 13; }
+    need += loaded;   /* (own empty pages for the biggest wave: the loaded pages may still be full - money bags of the dead keep their slots) */
+    while (p < need && p < LK_FO_MAXP) { memset(lk_fo_page[p], 0, sizeof lk_fo_page[p]); lk_fo_page[p][0] = 0xFF; memset(lk_fo_pcache[p], 0, sizeof lk_fo_pcache[p]); memset(lk_fo_pt[p], 0, sizeof lk_fo_pt[p]); p++; }
+    lk_fo_np = p; lk_fo_res = loaded - 1; lk_fo_home = loaded - 1; lk_fo_proom2 = rm; }
   printf("ownfoe: room %d: %d fighting enemies in %d pages of up to %d, %d waiting as waves\n", rm, tot, p, LK_FO_PG, lk_fo_wn); fflush(stdout);
   func_table_rts(); return 1;
 }
@@ -602,7 +612,7 @@ static int lk_fo_isp(const lk_or_t *r, int rm, uint32_t ret) {   /* ''' + VER + 
       if ((lk_fo_tpl[t][1] >> 6) != 2) { int q; for (q = 0; q < lk_fo_pn && lk_fo_ptype[q] != t; q++) ; if (q == lk_fo_pn && lk_fo_pn < LK_FO_NPAL) { lk_fo_ptype[lk_fo_pn] = (uint8_t)t; lk_fo_mkpal(t, lk_fo_ppal[lk_fo_pn]); lk_fo_pn++; } }   /* v2: own colours (not for Nigel's line 2) */
       lk_fo_rec(r, i, rec, cells[n]);
       for (k = 0; k < 8; k++) lk_rom_poke8(lk_fo_dadr + 8u * (uint32_t)n + (uint32_t)k, rec[k]);
-      lk_fo_st[n] = (uint8_t)wave; lk_fo_ty[n] = (uint8_t)t; lk_fo_sl[n] = (uint8_t)n; n++; } } }
+      lk_fo_st[n] = (uint8_t)wave; lk_fo_ty[n] = (uint8_t)t; lk_fo_sl[n] = (uint8_t)n; lk_fo_wnr[n] = (uint8_t)r->foe[i][5]; n++; } } }
   lk_fo_nr = n;
   lk_rom_poke8(lk_fo_dadr + 8u * (uint32_t)n, 0xFF); lk_rom_poke8(lk_fo_dadr + 8u * (uint32_t)n + 1u, 0xFF);
   {   /* the game sees the usual figure-free stand-in room (lk_or_empty, as without enemies), whose offset word points at the donor's records for this call only

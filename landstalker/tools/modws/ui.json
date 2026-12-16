@@ -6644,5 +6644,75 @@
   "uk": "Усі 208 позначок «кімнату пройдено» й відкритих скринь зайняті: щось не запам'ятається.",
   "ko": "'방 클리어'와 연 상자 표시 208개가 모두 사용 중: 일부는 기억되지 않습니다.",
   "ja": "「へや クリア」と あけた はこの しるし 208こが ぜんぶ つかわれている：おぼえられない ものが ある。"
+ },
+ "Comes": {
+  "de": "Kommt",
+  "fr": "Arrive",
+  "es": "Llega",
+  "it": "Arriva",
+  "ru": "Появляется",
+  "uk": "З'являється",
+  "ko": "등장",
+  "ja": "でる"
+ },
+ "From the start": {
+  "de": "Von Anfang an",
+  "fr": "Dès le début",
+  "es": "Desde el inicio",
+  "it": "Dall'inizio",
+  "ru": "С начала",
+  "uk": "Від початку",
+  "ko": "처음부터",
+  "ja": "さいしょから"
+ },
+ "Wave": {
+  "de": "Welle",
+  "fr": "Vague",
+  "es": "Oleada",
+  "it": "Ondata",
+  "ru": "Волна",
+  "uk": "Хвиля",
+  "ko": "웨이브",
+  "ja": "ウェーブ"
+ },
+ "Count": {
+  "de": "Anzahl",
+  "fr": "Nombre",
+  "es": "Cantidad",
+  "it": "Numero",
+  "ru": "Количество",
+  "uk": "Кількість",
+  "ko": "수",
+  "ja": "かず"
+ },
+ "A wave comes whole when every enemy before it is defeated.": {
+  "de": "Eine Welle kommt komplett, sobald alle Gegner davor besiegt sind.",
+  "fr": "Une vague arrive entière quand tous les ennemis d'avant sont vaincus.",
+  "es": "Una oleada llega entera cuando todos los enemigos anteriores han caído.",
+  "it": "Un'ondata arriva intera quando tutti i nemici prima sono sconfitti.",
+  "ru": "Волна приходит целиком, когда все враги до неё побеждены.",
+  "uk": "Хвиля приходить цілком, коли всіх ворогів перед нею переможено.",
+  "ko": "이전 적을 모두 쓰러뜨리면 웨이브가 한꺼번에 나옵니다.",
+  "ja": "まえの てきを ぜんぶ たおすと ウェーブが まとめて でる。"
+ },
+ "More than 72 enemies in this room: the ones past 72 are left out.": {
+  "de": "Mehr als 72 Gegner in diesem Raum: die über 72 fehlen im Spiel.",
+  "fr": "Plus de 72 ennemis dans cette salle : ceux au-delà de 72 sont omis.",
+  "es": "Más de 72 enemigos en esta sala: los que pasan de 72 se omiten.",
+  "it": "Più di 72 nemici in questa stanza: quelli oltre 72 sono esclusi.",
+  "ru": "Больше 72 врагов в комнате: лишние пропускаются.",
+  "uk": "Понад 72 ворогів у кімнаті: зайві пропускаються.",
+  "ko": "이 방의 적이 72명을 넘습니다: 72명 이후는 제외됩니다.",
+  "ja": "この へやの てきが 72たいを こえた：こえた ぶんは でない。"
+ },
+ "Enemy set: it fights. Click it for its wave and count.": {
+  "de": "Gegner gesetzt: er kämpft. Anklicken für Welle und Anzahl.",
+  "fr": "Ennemi posé : il combat. Cliquez dessus pour sa vague et son nombre.",
+  "es": "Enemigo colocado: lucha. Haz clic para su oleada y cantidad.",
+  "it": "Nemico messo: combatte. Cliccalo per ondata e numero.",
+  "ru": "Враг поставлен: он сражается. Нажмите, чтобы выбрать волну и количество.",
+  "uk": "Ворога поставлено: він б'ється. Натисніть, щоб вибрати хвилю й кількість.",
+  "ko": "적 배치: 싸웁니다. 클릭해 웨이브와 수를 정하세요.",
+  "ja": "てきを おいた：たたかう。クリックで ウェーブと かずを きめる。"
  }
 }

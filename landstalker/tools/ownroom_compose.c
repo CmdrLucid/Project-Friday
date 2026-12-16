@@ -239,7 +239,7 @@ typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[3
   int nrow; int16_t (*rows)[9]; int nmesh; struct { uint32_t su, tn, nc, nf; int16_t (*cells)[4]; float *tris; } *mesh;
   int nanim; struct lkr_anim_px { int32_t i; uint16_t g, pic; uint8_t slot, uv; } *anim; int afr[LKR_NAFR];
   int nfig; struct lkr_figure *fig;
-  int nfoe; struct lkr_foe { int type, x, y, h, face, wave; } foe[72];
+  int nfoe; struct lkr_foe { int type, x, y, h, face, wave; } foe[72];   /* wave: 0 = from the start, 1..9 = wave number (2026-12-16) */
   int nlock, cflag; int16_t lock[32][4];
   int nchest; struct lkr_chest { int x, y, h, face, content, gold, mark, after; } chest[16]; } lkr_room;   /* chests (2026-12-16): game cells, floor height, facing, content byte (item 0..$39, $3A gold, $3E life stock, $3F empty), gold amount, 'opened' mark 0..207 ($FF10A6.., -1 none), after = appears when the room is cleared */   /* 2026-12-16 'room cleared': exits locked until every fighting enemy is defeated (door cell in game cells x, y + direction 0 NE 1 SE 2 SW 3 NW + floor height), cflag = the room's 'cleared' bit (room file "clear_flag", 0..207; -1 none; tools/patch_ownfoe.py) */   /* (72 = 6 pages of 12, tools/patch_ownfoe.py) */   /* foe: FIGHTING enemies (2026-12-14, room file figure with "fight": true): real game entities, loaded by tools/patch_ownroom.py (InitialiseSprites) */   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
 static void lkr_room_free(lkr_room *r) { int i; if (!r) return; lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
@@ -513,8 +513,18 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
               C->mark = mk && mk->t == 1 && mk->n >= 0 && mk->n < 208 ? (int)mk->n : -1; C->after = af && af->t == 5; }
             continue; }
           { lkj *ft = lkj_get(fe, "fight"), *wv = lkj_get(fe, "wave"); if (ft && ft->t == 5) {   /* a fighting enemy (2026-12-14): no own figure, the game's entity code runs it; its cell stays free */
-              if (R->nfoe >= 72) fprintf(stderr, "compose: fighting enemy %s at %d,%d left out (at most 72 per room)\n", fk && fk->s ? fk->s : "?", fx, fy);
-              if (R->nfoe < 72) { struct lkr_foe *E = &R->foe[R->nfoe++]; E->type = c->fig[fi].type; E->x = fx; E->y = fy; E->h = lkr_get(&hm, fx, fy); E->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2; E->wave = wv && wv->t == 5; }
+              { lkj *cn = lkj_get(fe, "count"); const int wn = wv && wv->t == 5 ? 1 : wv && wv->t == 1 && wv->n > 0 ? (wv->n > 9 ? 9 : (int)wv->n) : 0, cnt = cn && cn->t == 1 ? (cn->n < 1 ? 1 : cn->n > 20 ? 20 : (int)cn->n) : 1;
+                /* 2026-12-16 (user: numbered waves, a placed enemy = a troop with a count): "wave": 0 = from the start, 1..9 = comes when everything before it is defeated (old files: true = 1); "count": 1..20 copies on the nearest free floor cells around its cell */
+                int got = 0, rr;
+                for (rr = 0; rr <= 8 && got < cnt; rr++) { int dx, dy; for (dy = -rr; dy <= rr && got < cnt; dy++) for (dx = -rr; dx <= rr && got < cnt; dx++) { const int cx2 = fx + dx, cy2 = fy + dy, gx = cx2 + 12, gy = cy2 + 12; int q, taken = 0;
+                    if ((dx > -rr && dx < rr && dy > -rr && dy < rr) || gx < 0 || gy < 0 || gx >= LKR_N || gy >= LKR_N || !inr[gx][gy] || (w[gx][gy] & 0x60FF) || exd[gx][gy]) continue;   /* (the ring rr only; free floor, no exit / stairs / object / water) */
+                    for (q = 0; q < R->nfoe; q++) if (R->foe[q].x == cx2 && R->foe[q].y == cy2) taken = 1;
+                    for (q = 0; q < R->nchest; q++) if (R->chest[q].x == gx && R->chest[q].y == gy) taken = 1;
+                    { lkj *f2; for (f2 = fa->v; f2 && !taken; f2 = f2->next) { lkj *a2 = lkj_get(f2, "at"), *g2 = lkj_get(f2, "fight"); if (f2 != fe && !(g2 && g2->t == 5) && lkj_i(a2, 0, -1) == cx2 && lkj_i(a2, 1, -1) == cy2) taken = 1; } }   /* (an own figure stands there) */
+                    if (taken) continue;
+                    if (R->nfoe >= 72) { fprintf(stderr, "compose: fighting enemy %s at %d,%d left out (at most 72 per room)\n", fk && fk->s ? fk->s : "?", cx2, cy2); got = cnt; break; }
+                    { struct lkr_foe *E = &R->foe[R->nfoe++]; E->type = c->fig[fi].type; E->x = cx2; E->y = cy2; E->h = lkr_get(&hm, cx2, cy2); E->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2; E->wave = wn; } got++; } }
+                if (got < cnt) fprintf(stderr, "compose: enemy %s at %d,%d: only %d of %d found free floor around it\n", fk && fk->s ? fk->s : "?", fx, fy, got, cnt); }
               continue; } }
           F->fig = fi; F->x = fx; F->y = fy; F->h = lkr_get(&hm, fx, fy); F->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2;
           { lkj *mv = lkj_get(fe, "move"), *ar = lkj_get(fe, "area"); F->move = mv && mv->s && !strcmp(mv->s, "walk"); F->area = ar && ar->t == 1 ? (int)ar->n : 2; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; }   /* stage 2: "move": "walk" = walks around within "area" cells of its place */

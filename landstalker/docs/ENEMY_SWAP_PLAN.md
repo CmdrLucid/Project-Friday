@@ -198,3 +198,8 @@ wieder oeffnen'. Sketch (not started):
 * LATER (user): a chest appears when cleared (needs chests in own rooms first).
 * BUG TEST (v15): gates idle (behaviour 0; their own script opened them when the slots were empty before a wave), shown by us at the first
   loop step; fighting + waves + gates > 15 -> pages; lk_fo_live reads page entities; editor test resets the bit (lk_fo_forget).
+
+## Numbered waves (2026-12-16, LK_OWNFOE v19)
+* "wave": 0..9 + "count": 1..20 per fighting figure; composer spreads the count on free cells around it; a wave comes whole when nothing
+  of ours lives and nothing sparkles (single path: lk_fo_wnr + states; pages: pool lk_fo_wno / lk_fo_wst + own empty pages for the biggest
+  wave, MAXP 8). The one-per-defeat refill (v3 / v5) is gone. Tests: lktest/foebug rwn.json, rwbig.json (WAVETEST), lockB2.
