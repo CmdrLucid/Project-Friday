@@ -17,8 +17,8 @@ over as (entity type, cell, floor height, facing, wave).  This patch makes the g
  * WAVES (v3, user 2026-12-15): "wave": true enemies are loaded with the others (after them, record j -> slot j + 1), then each one's fresh
    128 byte slot is kept at the first game loop step in the room (the load has finished then) and the entity list END mark (X = $FF, the
    game's and the renderer's loops stop there) is written into the first waiting slot: the game does not know the waiting ones at all.
-   (First try, hidden like HideSprite with Flags1 bit 0 + X / Y $7F: their behaviour went on off the map and a heap of brown rock sprites
-   rained over the room after the reveal.)  The game loop step (GameLoop step $001788 wrapped like
+   (First try, hidden like HideSprite with Flags1 bit 0 + X / Y $7F: invisible and inert after the reveal; the brown rocks seen in those
+   tests were the Gaia sword's charged attack, not this.)  The game loop step (GameLoop step $001788 wrapped like
    LK_OWNROOM / LK_OWNFIG) watches the fighting ones: one counts as defeated when its slot is hidden (Flags1 bit 0), off the map (X $7F) or holds
    another type (+3B, e.g. the money bag it dropped); for each defeated one the next waiting wave enemy gets its kept slot back = it stands at
    its own cell as freshly loaded and fights.
