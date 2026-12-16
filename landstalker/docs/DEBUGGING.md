@@ -2690,3 +2690,11 @@ Wall sets per ground (2026-12-12 later, HANDOFF 0a664, LK_OWNROOM v16): the room
 - The rock rain in the wave tests = the Gaia sword's charged swing (test save), also in the original room 354.
 - Code review (high) of the enemy part: 5 bugs + 5 nits fixed (v12), regression runs r3 / rwave / r24w / r24o / rbig in ~/Project-Friday-Test/lktest/figcat/foe.
 
+## 2026-12-16 afternoon .. late night: enemy bug test, room cleared, chests, numbered waves (HANDOFF 0a701 .. 0a704; LK_OWNFOE v13 .. v19)
+- Builds: all ./build.sh on the Deck, exit 0 except three caught at once (unterminated string in patch_ownfoe.py (raw newline in a plain Python string), page state used before its declaration -> block moved, unterminated C comment after LK_FO_MAXP).
+- Test kit (scratch, kept until the user's Deck test): ~/Project-Friday-Test/lktest/foebug: suite.sh (13 foe rooms), reg.sh (one room vs old/), walk.sh + walkcheck.py (Nigel stuck check), gaia.sh, lock.sh (any room json + input, RAM dumps), save copies closedsave/ (all chest bits clear) and clearedsave/ (room bit 0 set); editor: ~/Project-Friday-Test/lktest/cards (own build copy + own mods folder, edshot.sh).
+- Gaia swing over pages: HitAll $0160B6 needs +0E (only LoadSprites writes it) AND LK_GAIA's lk_h_hatk blocks a second charged hit while rocks fall -> both fixed (v13).
+- Gates: own behaviour script ($6A) opened them on TA_02 in the pause before a wave (dumps every 5 frames) -> idle behaviour (v15). Gate type / facing per edge measured on pictures (103 top, 104 bottom; facing 0 NE / SW, 1 SE / NW).
+- Chests: content by g_chestCount order (cell not set yet in LookupChestContents); CheckIfChestOpened answered via g_m68k.flag_Z; custom gold through j_AddGold called from $0070F6; type 18 facings 0 / 3 = wooden chest, 1 / 2 = flat box (closed originals seen with the closedsave copy); enemy drop = item box type 96 (combat.asm loc_162B8). Page rooms: chest page resident when Nigel is next to it (v17). marks_used.txt read bug (fscanf stopped at the # line).
+- Waves: numbered + count (v19); 20-wave fitted only 13 at first (money bags keep slots) -> own empty pages, MAXP 8.
+

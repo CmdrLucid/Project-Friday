@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-807
   - newest status entries: 26 2026-12-16 late night (dev, Opus 5.5; headless + editor p...; 27 2026-12-16 night (dev, Opus 5.5; headless runs + editor p...; 28 2026-12-16 evening (dev, Opus 5.5; headless runs + pictur...; 29 2026-12-16 afternoon (dev, Opus 5.5; headless runs, NOT p...; 30 2026-12-15 (dev, Opus 5.5; headless runs + dummy-window e...; 31 2026-12-14 evening (dev, Opus 5.5; scripted dummy-window...; 32 2026-12-14 (dev + main, Opus 5.5; build only, NOT played;...; 33 2026-12-13 late (dev, Opus 5.5; scripted runs + GPU pictu...
 - 2. Environment and working rules (do not ask the user again): lines 808-827
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 828-1072
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1073-1177
-- 5. Debug playbook (what worked): lines 1178-1195
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1189
-- 6. Landstalker facts used so far: lines 1196-1204
-- Symbol rule (keep the code human readable; needed for modding): lines 1205-1221
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1215
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 828-1077
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1078-1182
+- 5. Debug playbook (what worked): lines 1183-1200
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1194
+- 6. Landstalker facts used so far: lines 1201-1209
+- Symbol rule (keep the code human readable; needed for modding): lines 1210-1226
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1220
 
 <!-- /TOC -->
 
@@ -1068,6 +1068,11 @@ Generic lesson: every `func_table: no function` / `RTS to ... has no function` l
 | Dark band with hard edges above a castle door (room 66, 2026-11-15) | the door cells ($2000, floor height) form a slot in a wall of VOID cells; the niche fill only handled tall cells beside the door | LK_LTDOORVOID v1: a 1..3 cell slot in a void wall with void behind becomes void for the light |
 | Hard light edge across the drapes of a wall (room 28, 2026-11-15) | game wall cells 48 lower than the drawn wall: its upper third was a flat top the flames below could not light | near-final light model remake/recipes/wall_28 (light_proxies.json room 28) |
 | Item Info: wrong / missing descriptions after scrolling the Use list (GitHub issue #17, 2026-11-15) | the scroll word $FF2C06 counts tile rows (4 per item row), the index took it as item rows | LK_ITEMINFO v4: (scroll >> 2 + row) * 2 + column; + LK_UIWIDE v2 (ko / ja item texts were English) |
+| Gaia / charged swing killed only one enemy page in own rooms with > 15 enemies (2026-12-16) | HitAll $0160B6 hits only enemies with a screen position +0E (written by LoadSprites for the slot page only) + LK_GAIA's 'no second charged hit while rocks fall' blocked the later pages | LK_OWNFOE v13: +0E computed per page for that call, lk_fo_gpass, GaiaEffect once per swing |
+| Gate of a locked exit vanished before the last wave (2026-12-16) | the original gate's behaviour script opens it on TA_02 (slots empty) - true in the pause before a wave | LK_OWNFOE v15: gate behaviour 0 (idle), shown / hidden by our room-cleared check |
+| Chest in an own room with > 15 enemies could not be opened (2026-12-16) | CheckOpenChest searches only the slots; the chest's page was not in them | LK_OWNFOE v17: Nigel within 2 cells of a chest brings its page into the slots |
+| Placed chest showed a flat orange box (2026-12-16) | chest type 18: facings 1 / 2 show the box picture, 0 / 3 the wooden chest; the default was 1 | two cards Chest (wood) 0 / 3 and Chest (box) 1 / 2 |
+| A big wave (20) came only partly (2026-12-16) | page slots full (money bags of the dead keep their slots) | LK_OWNFOE v19: own empty pages for the biggest wave, 8 pages max |
 | Water drops landed on wall / pillar / box tops and appeared out of nothing in the middle of the picture (2026-11-05) | the light geometry's 'floor faces' include the tops of walls, pillars and boxes; the drop spawn height was inside the picture | drops spawn only above WALKABLE floor (height map word not $4000, no $60 flags, z = 16 * height) and start above the top of the picture (`lk_lt_vmin`) | Modern effects | LESSONS 9 (floor face) |
 
 ## 4. Tool cheat sheet (all local, none contain ROM data)

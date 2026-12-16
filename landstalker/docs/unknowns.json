@@ -74,7 +74,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:271",
+     "where": "INDEX.md:275",
      "date": "2026-12-16",
      "snippet": "- **2026-11-18 late night (dev, Opus 5.5, no agents; NOT played): ROOM 182 LIGHT STRIP + FRIDAY HINTS RE-CHECK.** (1) User: 'hier verlaeuft "
     }
@@ -208,7 +208,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1196",
+     "where": "INDEX.md:1205",
      "date": "2026-12-16",
      "snippet": "- RAM: Player struct `$FF5400` (X +0, Y +1, Z word +$12, FallRate +$20, JumpRate +$21, GroundHeight +$22, Action word +$2C; bits 0-3 walk, 4"
     }
@@ -730,7 +730,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:679",
+     "where": "INDEX.md:683",
      "date": "2026-12-16",
      "snippet": "- **2026-10-21 (dev, Sonnet 5.5, user: 'im Item Use Men\u00fc nach unten scrollen: Grafikm\u00fcll statt der richtigen Grafiken, im eigenen Renderer, "
     }
@@ -859,7 +859,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:679",
+     "where": "INDEX.md:683",
      "date": "2026-12-16",
      "snippet": "- **2026-10-21 (dev, Sonnet 5.5, user: 'im Item Use Men\u00fc nach unten scrollen: Grafikm\u00fcll statt der richtigen Grafiken, im eigenen Renderer, "
     }
@@ -998,7 +998,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:661",
+     "where": "INDEX.md:665",
      "date": "2026-12-16",
      "snippet": "- **2026-10-23 (dev, Sonnet 5.5, user: 'figuren-urspr\u00fcnge, HD an den breitbild-r\u00e4ndern - das machen'): (1) FIGURE TILE ORIGINS 62 % -> 95 % "
     }
@@ -1024,7 +1024,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:563",
+     "where": "INDEX.md:567",
      "date": "2026-12-16",
      "snippet": "- **2026-10-28 (dev, Sonnet 5.5, user recording `rec_20261028_2054` (intro, rooms 139 / 140; replays up to frame ~1900, then drifts by one p"
     }
@@ -1274,7 +1274,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:786",
+     "where": "INDEX.md:790",
      "date": "2026-12-16",
      "snippet": "4. Startup log lines `RTS to $00FFFC (expected $0016D2)` (ResetGame calls `$8D84`, which resets SP) and"
     }
@@ -1460,7 +1460,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:502",
+     "where": "HANDOFF.md:510",
      "date": "2026-12-16",
      "snippet": "## 0a531. 2026-11-26 evening (Deck, Opus 5.5, no agents; headless, NOT played): TWO YOUTUBE COMMENTS (user forwarded a screenshot). (1) 'an "
     }
@@ -1551,7 +1551,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:570",
+     "where": "INDEX.md:574",
      "date": "2026-12-16",
      "snippet": "- **2026-10-28 (dev, Opus 5.5, user: 'ja' to the switch): NATIVE SOUND, OPT-IN (`LANDSTALKER_SND=native`; `tools/sndnative.c` `lk_nat_native"
     }
@@ -1585,13 +1585,13 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:568",
+     "where": "INDEX.md:572",
      "date": "2026-12-16",
      "snippet": "- **2026-10-28 (dev, Sonnet 5.5, user: 'eigene Uhr bauen' = GitHub issue #11 PART 2: MUSIC AT NORMAL SPEED WHILE FAST FORWARDING; `tools/pat"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:571",
+     "where": "INDEX.md:575",
      "date": "2026-12-16",
      "snippet": "- **2026-10-28 (dev, Opus 5.5, user: 'sound' = SOUND STEP S0: GOLDEN TRACE + PLAN; `tools/patch_sndtrace.py` (build.sh after patch_sndsep.py"
     },
@@ -1614,13 +1614,13 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:568",
+     "where": "INDEX.md:572",
      "date": "2026-12-16",
      "snippet": "- **2026-10-28 (dev, Sonnet 5.5, user: 'eigene Uhr bauen' = GitHub issue #11 PART 2: MUSIC AT NORMAL SPEED WHILE FAST FORWARDING; `tools/pat"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:571",
+     "where": "INDEX.md:575",
      "date": "2026-12-16",
      "snippet": "- **2026-10-28 (dev, Opus 5.5, user: 'sound' = SOUND STEP S0: GOLDEN TRACE + PLAN; `tools/patch_sndtrace.py` (build.sh after patch_sndsep.py"
     },
@@ -1661,13 +1661,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:392",
+     "where": "HANDOFF.md:400",
      "date": "2026-12-16",
      "snippet": "## 0a606. 2026-12-03, eighth session (Deck, Opus 5.5, no agents; hidden-window / headless tests + user play): (1) GITHUB #30 follow-ups: mod"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:394",
+     "where": "HANDOFF.md:402",
      "date": "2026-12-16",
      "snippet": "## 0a605. 2026-12-03, after the session end (Deck, Opus 5.5; hidden-window shots, NOT played): GITHUB #30 (paul-met, Win11): put mp3s into `"
     }
@@ -1708,7 +1708,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:654",
+     "where": "HANDOFF.md:662",
      "date": "2026-12-16",
      "snippet": "## 0a449. 2026-11-15 midday (Deck, Opus 5.5): user 'Raum 66 harte Kante im Schatten bei der grossen Tuer rechts oben; warum hat der Sweep da"
     }
@@ -1757,19 +1757,19 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:448",
+     "where": "HANDOFF.md:456",
      "date": "2026-12-16",
      "snippet": "## 0a569. 2026-11-30 (Deck, Opus 5.5, no agents; headless, NOT played): GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1."
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:502",
+     "where": "HANDOFF.md:510",
      "date": "2026-12-16",
      "snippet": "## 0a531. 2026-11-26 evening (Deck, Opus 5.5, no agents; headless, NOT played): TWO YOUTUBE COMMENTS (user forwarded a screenshot). (1) 'an "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:155",
+     "where": "INDEX.md:159",
      "date": "2026-12-16",
      "snippet": "- **2026-11-30 GitHub (dev, Opus 5.5, no agents; headless, NOT played; HANDOFF 0a569):** GITHUB (paul-met, read 2026-11-30, his comments of "
     }
@@ -1950,13 +1950,13 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:262",
+     "where": "INDEX.md:266",
      "date": "2026-12-16",
      "snippet": "- **2026-11-19 (dev, Opus 5.5, no agents; GPU hidden-window shots only, NOT played): ROOM 19 HARD WALL BOX FIXED = LK_LTWATDOOR v1 + LK_LTVO"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:278",
+     "where": "INDEX.md:282",
      "date": "2026-12-16",
      "snippet": "- **2026-11-18 night later (dev, Opus 5.5; user confirmed room 0 'passt jetzt'): phantom pine shadow on the exit strip of room 431 (LK_PINEE"
     }
@@ -1988,7 +1988,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:278",
+     "where": "INDEX.md:282",
      "date": "2026-12-16",
      "snippet": "- **2026-11-18 night later (dev, Opus 5.5; user confirmed room 0 'passt jetzt'): phantom pine shadow on the exit strip of room 431 (LK_PINEE"
     }
@@ -2182,7 +2182,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1027",
+     "where": "INDEX.md:1031",
      "date": "2026-12-16",
      "snippet": "| Nigel \"walks in the air\", scene 2->3 black, repeated warp, `RTS to $002324` | failed call (`$2458`) left its return address on the 68K sta"
     }
@@ -2486,13 +2486,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:484",
+     "where": "HANDOFF.md:492",
      "date": "2026-12-16",
      "snippet": "## 0a542. 2026-11-28 evening (Deck, Opus 5.5, no agents; GPU headless, NOT played after the fix): user: 'in 490 / 525 still strange dark spo"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:179",
+     "where": "INDEX.md:183",
      "date": "2026-12-16",
      "snippet": "- **2026-11-28 evening (dev, Opus 5.5; GPU headless, NOT played): 490 / 525 DARK SPOTS ON THE WATER (user, clouds off) = filled lake cells a"
     }
@@ -2515,13 +2515,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:437",
+     "where": "HANDOFF.md:445",
      "date": "2026-12-16",
      "snippet": "## 0a580. 2026-12-01 afternoon (Deck, Opus 5.5, no agents; effort high; GPU hidden window + calculations, NOT played): ROOM 489: THE LIGHT E"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:145",
+     "where": "INDEX.md:149",
      "date": "2026-12-16",
      "snippet": "- **2026-12-01 afternoon room 489: no light edge beside the hut (dev, Opus 5.5, no agents; GPU hidden window, NOT played; HANDOFF 0a580):** "
     }
@@ -2573,19 +2573,19 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:492",
+     "where": "HANDOFF.md:500",
      "date": "2026-12-16",
      "snippet": "## 0a538. 2026-11-28 later (Deck, Opus 5.5, no agents; effort high; GPU headless only, NOT played; user OK on the keep + lower tower clay sh"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:492",
+     "where": "HANDOFF.md:500",
      "date": "2026-12-16",
      "snippet": "## 0a538. 2026-11-28 later (Deck, Opus 5.5, no agents; effort high; GPU headless only, NOT played; user OK on the keep + lower tower clay sh"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:184",
+     "where": "INDEX.md:188",
      "date": "2026-12-16",
      "snippet": "- **2026-11-28 later (dev, Opus 5.5; GPU headless only, NOT played): CASTLE LEFT COURT 32 / 33** keep (notched block + round corner tower + "
     }
@@ -2640,7 +2640,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:624",
+     "where": "HANDOFF.md:632",
      "date": "2026-12-16",
      "snippet": "## 0a465. 2026-11-18 (Deck, Opus 5.5, no agents): GITHUB #21 / #22 / #23 (paul-met). User confirmed the sprint scrolling ('Scrolling while s"
     }
@@ -2689,13 +2689,13 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:682",
+     "where": "INDEX.md:686",
      "date": "2026-12-16",
      "snippet": "- **2026-10-20 (dev, Sonnet 5.5, user: 'weiter mit den Dialogen'): DIALOGUE TEXT TILES OF THE OWN RENDERER (`tools/patch_owntext.py`, `LK_OW"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:683",
+     "where": "INDEX.md:687",
      "date": "2026-12-16",
      "snippet": "- **2026-10-20 (dev, Sonnet 5.5, user: 'nehmen wir uns HUD vor, dann Dialoge'): HUD LOGIC OF THE OWN RENDERER (`tools/patch_own.py lk_o_hudb"
     },
@@ -2974,6 +2974,29 @@
    "class_by": "hand"
   },
   {
+   "addr": "0x0070F6",
+   "first_seen": "2026-12-16",
+   "hits": 0,
+   "sightings": [
+    {
+     "type": "doc",
+     "where": "DEBUGGING.md:2698",
+     "date": "2026-12-16",
+     "snippet": "- Chests: content by g_chestCount order (cell not set yet in LookupChestContents); CheckIfChestOpened answered via g_m68k.flag_Z; custom gol"
+    },
+    {
+     "type": "doc",
+     "where": "HANDOFF.md:201",
+     "date": "2026-12-16",
+     "snippet": "## 0a703. 2026-12-16 night (Deck, Opus 5.5 lead, no agents; headless runs + dummy-window editor pictures, NOT played): CHESTS IN OWN ROOMS ("
+    }
+   ],
+   "callers": [],
+   "notes": [],
+   "mentions": 2,
+   "class": "other"
+  },
+  {
    "addr": "0x007756",
    "first_seen": "2026-10-10",
    "hits": 0,
@@ -3129,13 +3152,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1393",
+     "where": "HANDOFF.md:1401",
      "date": "2026-12-16",
      "snippet": "- **2026-10-16 (dev, user feedback): Keybindings page shows more rows and the SAME scroll arrows as the item list.** Start menu: 7 visible r"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:731",
+     "where": "INDEX.md:735",
      "date": "2026-12-16",
      "snippet": "- **2026-10-16 (dev, user feedback): Keybindings page shows more rows and the SAME scroll arrows as the item list.** Start menu: 7 visible r"
     }
@@ -3161,7 +3184,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:671",
+     "where": "INDEX.md:675",
      "date": "2026-12-16",
      "snippet": "- **2026-10-22 (dev, Sonnet 5.5, user: 'hol bitte den rest zum eigenen renderer', swords are all fine): NOLE / KAZALT WARP, FLASHES AND THE "
     }
@@ -3386,13 +3409,13 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:233",
+     "where": "INDEX.md:237",
      "date": "2026-12-16",
      "snippet": "- **2026-11-22 (dev, Opus 5.5, no agents; NOT played): GITHUB #23 update / #24 / #25 (paul-met).** (1) #23 EINSTEIN WHISTLE (room 564 Greenm"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:941",
+     "where": "INDEX.md:945",
      "date": "2026-12-16",
      "snippet": "| Modern HUD / widescreen: old HUD bar + narrow picture for ~4 s after using the Einstein Whistle at the sunstone (room 564, GitHub #23 upda"
     }
@@ -3473,19 +3496,19 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:624",
+     "where": "HANDOFF.md:632",
      "date": "2026-12-16",
      "snippet": "## 0a465. 2026-11-18 (Deck, Opus 5.5, no agents): GITHUB #21 / #22 / #23 (paul-met). User confirmed the sprint scrolling ('Scrolling while s"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:624",
+     "where": "HANDOFF.md:632",
      "date": "2026-12-16",
      "snippet": "## 0a465. 2026-11-18 (Deck, Opus 5.5, no agents): GITHUB #21 / #22 / #23 (paul-met). User confirmed the sprint scrolling ('Scrolling while s"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:282",
+     "where": "INDEX.md:286",
      "date": "2026-12-16",
      "snippet": "- **2026-11-18 (dev, Opus 5.5, no agents; NOT played): GITHUB #22 / #23 (paul-met) + sprint scrolling USER CONFIRMED ('Scrolling while sprin"
     }
@@ -3529,7 +3552,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:282",
+     "where": "INDEX.md:286",
      "date": "2026-12-16",
      "snippet": "- **2026-11-18 (dev, Opus 5.5, no agents; NOT played): GITHUB #22 / #23 (paul-met) + sprint scrolling USER CONFIRMED ('Scrolling while sprin"
     }
@@ -3555,13 +3578,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:825",
+     "where": "HANDOFF.md:833",
      "date": "2026-12-16",
      "snippet": "## 0a234. 2026-11-01 (Deck, Opus 5.5): VDP STEP 3.5 DONE: our VDP data path is the DEFAULT (LK_VDPPORT v6; LANDSTALKER_VDP=gpgx = rollback, "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1014",
+     "where": "INDEX.md:1018",
      "date": "2026-12-16",
      "snippet": "| Own VDP path (step 3.5): one VRAM word wrong in our copy after a VRAM fill (rec_20261012_2106 frame 30772, $9780; dump differs, picture co"
     }
@@ -3590,7 +3613,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:317",
+     "where": "INDEX.md:321",
      "date": "2026-12-16",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     }
@@ -3691,7 +3714,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:679",
+     "where": "INDEX.md:683",
      "date": "2026-12-16",
      "snippet": "- **2026-10-21 (dev, Sonnet 5.5, user: 'im Item Use Men\u00fc nach unten scrollen: Grafikm\u00fcll statt der richtigen Grafiken, im eigenen Renderer, "
     }
@@ -3797,7 +3820,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1457",
+     "where": "HANDOFF.md:1465",
      "date": "2026-12-16",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
@@ -3960,7 +3983,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:693",
+     "where": "INDEX.md:697",
      "date": "2026-12-16",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, user recording `rec_20261018_1834` (WIDE 48 + TALL, rooms 425 / 427, replays EXACTLY with `LANDSTALKER_QUIC"
     }
@@ -3992,13 +4015,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:488",
+     "where": "HANDOFF.md:496",
      "date": "2026-12-16",
      "snippet": "## 0a540. 2026-11-28 night (Deck, Opus 5.5, no agents; GPU headless only, NOT played): user recording rec_20261128_1023 (forest 457..459, en"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:693",
+     "where": "INDEX.md:697",
      "date": "2026-12-16",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, user recording `rec_20261018_1834` (WIDE 48 + TALL, rooms 425 / 427, replays EXACTLY with `LANDSTALKER_QUIC"
     }
@@ -4030,7 +4053,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:674",
+     "where": "INDEX.md:678",
      "date": "2026-12-16",
      "snippet": "- **2026-10-22 (dev, Sonnet 5.5, user recording `rec_20261022_0602` = `docs/replays/all_swords_room166.txt` (room 166, every sword used: Gai"
     }
@@ -4062,7 +4085,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:693",
+     "where": "INDEX.md:697",
      "date": "2026-12-16",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, user recording `rec_20261018_1834` (WIDE 48 + TALL, rooms 425 / 427, replays EXACTLY with `LANDSTALKER_QUIC"
     }
@@ -4094,13 +4117,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:488",
+     "where": "HANDOFF.md:496",
      "date": "2026-12-16",
      "snippet": "## 0a540. 2026-11-28 night (Deck, Opus 5.5, no agents; GPU headless only, NOT played): user recording rec_20261128_1023 (forest 457..459, en"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:674",
+     "where": "INDEX.md:678",
      "date": "2026-12-16",
      "snippet": "- **2026-10-22 (dev, Sonnet 5.5, user recording `rec_20261022_0602` = `docs/replays/all_swords_room166.txt` (room 166, every sword used: Gai"
     }
@@ -4120,7 +4143,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1457",
+     "where": "HANDOFF.md:1465",
      "date": "2026-12-16",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
@@ -4158,7 +4181,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:694",
+     "where": "INDEX.md:698",
      "date": "2026-12-16",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, same recording `rec_20261018_1807`; user: 'Men\u00fc verlassen besser, aber nicht perfekt: 1. blaues breites Ban"
     }
@@ -4236,13 +4259,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:684",
+     "where": "HANDOFF.md:692",
      "date": "2026-12-16",
      "snippet": "## 0a430. 2026-11-13 night, later (Deck, Opus 5.5): Japanese item names (kana, from the Japanese ROM) in the DIALOGUE ({Item}, LK_JPITEMS v3"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:317",
+     "where": "INDEX.md:321",
      "date": "2026-12-16",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     }
@@ -4268,13 +4291,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:670",
+     "where": "HANDOFF.md:678",
      "date": "2026-12-16",
      "snippet": "## 0a441. 2026-11-14 night, later (Deck, Opus 5.5 + Sonnet agents): user 'do both 1 and 2 plus translate what is missing in each language's "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:305",
+     "where": "INDEX.md:309",
      "date": "2026-12-16",
      "snippet": "- **2026-11-14 night, later (dev, Opus 5.5 + 4 Sonnet translation agents): 2.0 LANGUAGE GAPS.** German intro captions (LK_INTRODE v1, tools/"
     },
@@ -4323,7 +4346,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:665",
+     "where": "INDEX.md:669",
      "date": "2026-12-16",
      "snippet": "- **2026-10-23 (dev, Sonnet 5.5, user: 'bei der neuesten Aufnahme fehlt der Auswahlpfeil bei Yes / No im Dialog' = `rec_20261022_2150`, Fahl"
     }
@@ -4370,7 +4393,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:681",
+     "where": "INDEX.md:685",
      "date": "2026-12-16",
      "snippet": "- **2026-10-20 (dev, Sonnet 5.5, user recording `rec_20261020_1841` (new game, intro, statue, owner dialogue; WIDE 16 + TALL; replays EXACTL"
     }
@@ -4645,7 +4668,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:2060",
+     "where": "HANDOFF.md:2071",
      "date": "2026-12-16",
      "snippet": "6. Reference-comparison pitfalls (each cost hours): `genrecomp_ref` did not load the save (diverged at frame 160); dumps were taken at diffe"
     },
@@ -4677,7 +4700,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:2060",
+     "where": "HANDOFF.md:2071",
      "date": "2026-12-16",
      "snippet": "6. Reference-comparison pitfalls (each cost hours): `genrecomp_ref` did not load the save (diverged at frame 160); dumps were taken at diffe"
     },
@@ -4778,7 +4801,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1469",
+     "where": "HANDOFF.md:1477",
      "date": "2026-12-16",
      "snippet": "- **Deck round 10 (2026-10-11, user played full height in Gumi, save slot 1):** R4 works but moved to R2 (right trigger, the last free shoul"
     }
@@ -4850,19 +4873,19 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:318",
+     "where": "INDEX.md:322",
      "date": "2026-12-16",
      "snippet": "- **2026-11-13 night, later (dev, Opus 5.5; user: 'in der japanischen Fassung haben die Items sehr wohl Kana-Namen'): (1) JAPANESE ITEM NAME"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:945",
+     "where": "INDEX.md:949",
      "date": "2026-12-16",
      "snippet": "| A letter / kana at the line end appeared at the START of the same line (Japanese merchant '\u30d2\u30d2\u30d2', 2026-11-13; likely the same as the German"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:945",
+     "where": "INDEX.md:949",
      "date": "2026-12-16",
      "snippet": "| A letter / kana at the line end appeared at the START of the same line (Japanese merchant '\u30d2\u30d2\u30d2', 2026-11-13; likely the same as the German"
     }
@@ -4912,13 +4935,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1457",
+     "where": "HANDOFF.md:1465",
      "date": "2026-12-16",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:786",
+     "where": "INDEX.md:790",
      "date": "2026-12-16",
      "snippet": "4. Startup log lines `RTS to $00FFFC (expected $0016D2)` (ResetGame calls `$8D84`, which resets SP) and"
     },
@@ -4948,13 +4971,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1419",
+     "where": "HANDOFF.md:1427",
      "date": "2026-12-16",
      "snippet": "- **2026-10-15 (dev, night): QUICK SAVE / QUICK LOAD anywhere built (`tools/patch_quicksave.py`).** Pad L2 or key F9 = quick save; pad L1 HE"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:747",
+     "where": "INDEX.md:751",
      "date": "2026-12-16",
      "snippet": "- **2026-10-15 (dev, night): QUICK SAVE / QUICK LOAD anywhere built (`tools/patch_quicksave.py`).** Pad L2 or key F9 = quick save; pad L1 HE"
     }
@@ -5007,7 +5030,7 @@
    "notes": [
     "2026-10-10: mask/garbage value in docs"
    ],
-   "mentions": 17,
+   "mentions": 18,
    "class": "not-an-address",
    "class_by": "hand"
   },
@@ -5071,7 +5094,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:67",
+     "where": "INDEX.md:71",
      "date": "2026-12-16",
      "snippet": "- **2026-12-10 late evening (dev, Opus 5.5; headless only, NOT played; HANDOFF 0a652): TWO ENDINGS (tools/patch_ending.py LK_ENDING v1).** O"
     }
@@ -5094,7 +5117,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:683",
+     "where": "INDEX.md:687",
      "date": "2026-12-16",
      "snippet": "- **2026-10-20 (dev, Sonnet 5.5, user: 'nehmen wir uns HUD vor, dann Dialoge'): HUD LOGIC OF THE OWN RENDERER (`tools/patch_own.py lk_o_hudb"
     }
@@ -5269,7 +5292,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:2059",
+     "where": "HANDOFF.md:2070",
      "date": "2026-12-16",
      "snippet": "5. **Bogus function start `$017CC0`** (a seed copied from the interpreter log) lay in the middle of `btst.b #6,$48(a5)` at `$017CBE`, so `$0"
     }
@@ -5311,7 +5334,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:2059",
+     "where": "HANDOFF.md:2070",
      "date": "2026-12-16",
      "snippet": "5. **Bogus function start `$017CC0`** (a seed copied from the interpreter log) lay in the middle of `btst.b #6,$48(a5)` at `$017CBE`, so `$0"
     }
@@ -5710,7 +5733,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1029",
+     "where": "INDEX.md:1033",
      "date": "2026-12-16",
      "snippet": "| Item pickup / text box crash, `RTS to $024B14 (expected $024B12)`, SP garbage | scripts call helpers that read inline data after the call "
     }
@@ -5748,7 +5771,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1029",
+     "where": "INDEX.md:1033",
      "date": "2026-12-16",
      "snippet": "| Item pickup / text box crash, `RTS to $024B14 (expected $024B12)`, SP garbage | scripts call helpers that read inline data after the call "
     }
@@ -5900,7 +5923,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:317",
+     "where": "INDEX.md:321",
      "date": "2026-12-16",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     },
@@ -5932,7 +5955,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:317",
+     "where": "INDEX.md:321",
      "date": "2026-12-16",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     },
@@ -5970,13 +5993,13 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:317",
+     "where": "INDEX.md:321",
      "date": "2026-12-16",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:318",
+     "where": "INDEX.md:322",
      "date": "2026-12-16",
      "snippet": "- **2026-11-13 night, later (dev, Opus 5.5; user: 'in der japanischen Fassung haben die Items sehr wohl Kana-Namen'): (1) JAPANESE ITEM NAME"
     }
@@ -6171,7 +6194,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1457",
+     "where": "HANDOFF.md:1465",
      "date": "2026-12-16",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
@@ -6249,7 +6272,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1005",
+     "where": "HANDOFF.md:1013",
      "date": "2026-12-16",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
@@ -6286,7 +6309,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:486",
+     "where": "HANDOFF.md:494",
      "date": "2026-12-16",
      "snippet": "## 0a541. 2026-11-28 night, later (Deck, Opus 5.5, no agents; NOT played): GITHUB #21 / #18 comments of paul-met (2026-11-28, he plays v1.9."
     }
@@ -6303,7 +6326,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:486",
+     "where": "HANDOFF.md:494",
      "date": "2026-12-16",
      "snippet": "## 0a541. 2026-11-28 night, later (Deck, Opus 5.5, no agents; NOT played): GITHUB #21 / #18 comments of paul-met (2026-11-28, he plays v1.9."
     }
@@ -6346,7 +6369,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1457",
+     "where": "HANDOFF.md:1465",
      "date": "2026-12-16",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
@@ -6421,7 +6444,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1005",
+     "where": "HANDOFF.md:1013",
      "date": "2026-12-16",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
@@ -6438,7 +6461,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1005",
+     "where": "HANDOFF.md:1013",
      "date": "2026-12-16",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
@@ -6455,7 +6478,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1005",
+     "where": "HANDOFF.md:1013",
      "date": "2026-12-16",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
@@ -6478,7 +6501,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1005",
+     "where": "HANDOFF.md:1013",
      "date": "2026-12-16",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
@@ -6567,7 +6590,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1005",
+     "where": "HANDOFF.md:1013",
      "date": "2026-12-16",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
@@ -6707,13 +6730,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:448",
+     "where": "HANDOFF.md:456",
      "date": "2026-12-16",
      "snippet": "## 0a569. 2026-11-30 (Deck, Opus 5.5, no agents; headless, NOT played): GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1."
     },
     {
      "type": "doc",
-     "where": "INDEX.md:155",
+     "where": "INDEX.md:159",
      "date": "2026-12-16",
      "snippet": "- **2026-11-30 GitHub (dev, Opus 5.5, no agents; headless, NOT played; HANDOFF 0a569):** GITHUB (paul-met, read 2026-11-30, his comments of "
     }
@@ -6773,7 +6796,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:2060",
+     "where": "HANDOFF.md:2071",
      "date": "2026-12-16",
      "snippet": "6. Reference-comparison pitfalls (each cost hours): `genrecomp_ref` did not load the save (diverged at frame 160); dumps were taken at diffe"
     },
@@ -6825,13 +6848,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:448",
+     "where": "HANDOFF.md:456",
      "date": "2026-12-16",
      "snippet": "## 0a569. 2026-11-30 (Deck, Opus 5.5, no agents; headless, NOT played): GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1."
     },
     {
      "type": "doc",
-     "where": "INDEX.md:155",
+     "where": "INDEX.md:159",
      "date": "2026-12-16",
      "snippet": "- **2026-11-30 GitHub (dev, Opus 5.5, no agents; headless, NOT played; HANDOFF 0a569):** GITHUB (paul-met, read 2026-11-30, his comments of "
     }
@@ -6926,13 +6949,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:457",
+     "where": "HANDOFF.md:465",
      "date": "2026-12-16",
      "snippet": "## 0a561. 2026-11-29 (Deck, Opus 5.5 lead + Sonnet doc agent; headless replays, NOT played): LK_QSTATE v1 = QUICK SAVE AS A REAL SAVE STATE "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:457",
+     "where": "HANDOFF.md:465",
      "date": "2026-12-16",
      "snippet": "## 0a561. 2026-11-29 (Deck, Opus 5.5 lead + Sonnet doc agent; headless replays, NOT played): LK_QSTATE v1 = QUICK SAVE AS A REAL SAVE STATE "
     }
@@ -6993,7 +7016,7 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:590",
+     "where": "HANDOFF.md:598",
      "date": "2026-12-16",
      "snippet": "## 0a482. 2026-11-20 (Deck, Opus 5.5, no agents; dev): user recording rec_20261119_2244 (Mercator castle, ends in room 94). (1) SPRINT IN CU"
     }
@@ -7033,7 +7056,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:869",
+     "where": "INDEX.md:873",
      "date": "2026-12-16",
      "snippet": "| Quick load after a quick save during the room 449 road crew scene: the road stays blocked, the bears talk as if done (soft-lock; YouTube v"
     }
@@ -7090,7 +7113,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:69",
+     "where": "INDEX.md:73",
      "date": "2026-12-16",
      "snippet": "- **2026-12-10 night (dev, Opus 5.5 + Sonnet research; hidden window / headless, NOT played; HANDOFF 0a650): OWN ACHIEVEMENTS (LK_ACH v1).**"
     }
@@ -7113,7 +7136,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:690",
+     "where": "INDEX.md:694",
      "date": "2026-12-16",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, user: 'Raum 389 (aktueller Quicksave), dunkler Raum: die Laterne ist im Inventar, benutzt bleibt der Raum i"
     }
@@ -7133,7 +7156,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:558",
+     "where": "HANDOFF.md:566",
      "date": "2026-12-16",
      "snippet": "## 0a498. 2026-11-22 (Deck, Opus 5.5, no agents; dev): GITHUB #23 update / #24 / #25 (paul-met; user: 'Schau dir das Update von Issue 23 an "
     }
@@ -7150,7 +7173,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:464",
+     "where": "HANDOFF.md:472",
      "date": "2026-12-16",
      "snippet": "## 0a554. 2026-11-29 night (Deck, Opus 5.5, no agents; headless warp tests, NOT played): KEY COMFORT 'wie Zelda' (user): LK_AUTOKEY v1 (tool"
     }
@@ -7196,13 +7219,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:308",
+     "where": "HANDOFF.md:316",
      "date": "2026-12-16",
      "snippet": "## 0a650. 2026-12-10 night (Deck, Opus 5.5 lead + 1 Sonnet research agent; headless / hidden-window only, NOT played by the user): OWN ACHIE"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:69",
+     "where": "INDEX.md:73",
      "date": "2026-12-16",
      "snippet": "- **2026-12-10 night (dev, Opus 5.5 + Sonnet research; hidden window / headless, NOT played; HANDOFF 0a650): OWN ACHIEVEMENTS (LK_ACH v1).**"
     }
@@ -7225,7 +7248,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:69",
+     "where": "INDEX.md:73",
      "date": "2026-12-16",
      "snippet": "- **2026-12-10 night (dev, Opus 5.5 + Sonnet research; hidden window / headless, NOT played; HANDOFF 0a650): OWN ACHIEVEMENTS (LK_ACH v1).**"
     }
@@ -7248,7 +7271,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:69",
+     "where": "INDEX.md:73",
      "date": "2026-12-16",
      "snippet": "- **2026-12-10 night (dev, Opus 5.5 + Sonnet research; hidden window / headless, NOT played; HANDOFF 0a650): OWN ACHIEVEMENTS (LK_ACH v1).**"
     }
@@ -7256,6 +7279,47 @@
    "callers": [],
    "notes": [],
    "mentions": 2,
+   "class": "ram"
+  },
+  {
+   "addr": "0xFF10A6",
+   "first_seen": "2026-12-16",
+   "hits": 0,
+   "sightings": [
+    {
+     "type": "doc",
+     "where": "ENEMY_SWAP_PLAN.md:194",
+     "date": "2026-12-16",
+     "snippet": "loop step; cleared -> cells restored, gates hidden (X / Y $7F, Flags1 bit 0), bit \"clear_flag\" set at $FF10A6.. (unused tail of"
+    },
+    {
+     "type": "doc",
+     "where": "FORMATS.md:451",
+     "date": "2026-12-16",
+     "snippet": "- V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from"
+    },
+    {
+     "type": "doc",
+     "where": "HANDOFF.md:201",
+     "date": "2026-12-16",
+     "snippet": "## 0a703. 2026-12-16 night (Deck, Opus 5.5 lead, no agents; headless runs + dummy-window editor pictures, NOT played): CHESTS IN OWN ROOMS ("
+    },
+    {
+     "type": "doc",
+     "where": "HANDOFF.md:203",
+     "date": "2026-12-16",
+     "snippet": "## 0a702. 2026-12-16 evening (Deck, Opus 5.5 lead, no agents; headless runs + pictures, NOT played): ROOM CLEARED, STAGE 1 (LK_OWNFOE v14) +"
+    },
+    {
+     "type": "doc",
+     "where": "HANDOFF.md:203",
+     "date": "2026-12-16",
+     "snippet": "## 0a702. 2026-12-16 evening (Deck, Opus 5.5 lead, no agents; headless runs + pictures, NOT played): ROOM CLEARED, STAGE 1 (LK_OWNFOE v14) +"
+    }
+   ],
+   "callers": [],
+   "notes": [],
+   "mentions": 8,
    "class": "ram"
   },
   {
@@ -7268,6 +7332,29 @@
      "where": "ACHIEVEMENTS_IDEAS.md:42",
      "date": "2026-12-16",
      "snippet": "- PER-SAVE MARKS (run started with our build / easier difficulty used / Quick Load used / Game Over seen): $FF10A0..$FF10BF = tail of g_Ches"
+    },
+    {
+     "type": "doc",
+     "where": "FORMATS.md:451",
+     "date": "2026-12-16",
+     "snippet": "- V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from"
+    }
+   ],
+   "callers": [],
+   "notes": [],
+   "mentions": 2,
+   "class": "ram"
+  },
+  {
+   "addr": "0xFF10FF",
+   "first_seen": "2026-12-16",
+   "hits": 0,
+   "sightings": [
+    {
+     "type": "doc",
+     "where": "HANDOFF.md:203",
+     "date": "2026-12-16",
+     "snippet": "## 0a702. 2026-12-16 evening (Deck, Opus 5.5 lead, no agents; headless runs + pictures, NOT played): ROOM CLEARED, STAGE 1 (LK_OWNFOE v14) +"
     }
    ],
    "callers": [],
@@ -7282,7 +7369,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:459",
+     "where": "HANDOFF.md:467",
      "date": "2026-12-16",
      "snippet": "## 0a559. 2026-11-29 (Deck, Opus 5.5, no agents; headless map shots, NOT played): WORLD MAP step 2 = LK_WMAP v1 (tools/patch_worldmap.py, bu"
     },
@@ -7359,6 +7446,23 @@
    "class_by": "hand"
   },
   {
+   "addr": "0xFF1878",
+   "first_seen": "2026-12-16",
+   "hits": 0,
+   "sightings": [
+    {
+     "type": "doc",
+     "where": "HANDOFF.md:201",
+     "date": "2026-12-16",
+     "snippet": "## 0a703. 2026-12-16 night (Deck, Opus 5.5 lead, no agents; headless runs + dummy-window editor pictures, NOT played): CHESTS IN OWN ROOMS ("
+    }
+   ],
+   "callers": [],
+   "notes": [],
+   "mentions": 1,
+   "class": "ram"
+  },
+  {
    "addr": "0xFF2020",
    "first_seen": "2026-10-21",
    "hits": 0,
@@ -7431,13 +7535,13 @@
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:448",
+     "where": "HANDOFF.md:456",
      "date": "2026-12-16",
      "snippet": "## 0a569. 2026-11-30 (Deck, Opus 5.5, no agents; headless, NOT played): GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1."
     },
     {
      "type": "doc",
-     "where": "INDEX.md:155",
+     "where": "INDEX.md:159",
      "date": "2026-12-16",
      "snippet": "- **2026-11-30 GitHub (dev, Opus 5.5, no agents; headless, NOT played; HANDOFF 0a569):** GITHUB (paul-met, read 2026-11-30, his comments of "
     }
@@ -7723,7 +7827,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1031",
+     "where": "INDEX.md:1035",
      "date": "2026-12-16",
      "snippet": "| NPCs ignore obstacles; reads of high RAM ($FF8000+) via `($XXXX).w` return ROM bytes; CMPM/BCD/ASL/ROX/MOVEM wrong | generator treated abs"
     }
@@ -7839,7 +7943,7 @@
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1027",
+     "where": "INDEX.md:1031",
      "date": "2026-12-16",
      "snippet": "| Nigel \"walks in the air\", scene 2->3 black, repeated warp, `RTS to $002324` | failed call (`$2458`) left its return address on the 68K sta"
     }
@@ -7859,7 +7963,7 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:640",
+     "where": "INDEX.md:644",
      "date": "2026-12-16",
      "snippet": "- **2026-10-23 (dev, Opus 5.5, user: 'ja' = SEAMLESS STEP 2: TIME-FREE ROOM LOAD; `tools/patch_own.py` (LK_SEAMWALK v3, LK_NCGUARD v1 in bus"
     }
