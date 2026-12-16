@@ -6465,14 +6465,14 @@
   "ko": "적 배치. 지금은 방마다 15명까지만 동시에 싸웁니다 (나중에 늘어납니다).",
   "ja": "てきをおいた。いまは へやごとに 15たいまで たたかう（あとで ふえる）。"
  },
- "Waves come in a later step; for now this enemy is not loaded.": {
-  "de": "Wellen kommen in einem späteren Schritt; vorerst wird dieser Gegner nicht geladen.",
-  "fr": "Les vagues viendront plus tard ; pour l'instant cet ennemi n'est pas chargé.",
-  "es": "Las oleadas llegarán más adelante; por ahora este enemigo no se carga.",
-  "it": "Le ondate arriveranno più avanti; per ora questo nemico non viene caricato.",
-  "ru": "Волны появятся позже; пока этот враг не загружается.",
-  "uk": "Хвилі з'являться пізніше; поки цей ворог не завантажується.",
-  "ko": "웨이브는 나중에 추가됩니다. 지금은 이 적이 불러와지지 않습니다.",
-  "ja": "ウェーブは あとで つくる。いまは このてきは でない。"
+ "Comes as a wave: it appears when another enemy is defeated.": {
+  "de": "Kommt als Welle: erscheint, sobald ein anderer Gegner besiegt ist.",
+  "fr": "Arrive en vague : apparaît quand un autre ennemi est vaincu.",
+  "es": "Llega en oleada: aparece cuando otro enemigo es derrotado.",
+  "it": "Arriva a ondate: compare quando un altro nemico viene sconfitto.",
+  "ru": "Приходит волной: появляется, когда побеждён другой враг.",
+  "uk": "Приходить хвилею: з'являється, коли переможено іншого ворога.",
+  "ko": "웨이브로 등장: 다른 적이 쓰러지면 나타납니다.",
+  "ja": "ウェーブで でる：ほかの てきを たおすと あらわれる。"
  }
 }

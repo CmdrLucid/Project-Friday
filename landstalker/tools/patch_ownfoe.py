@@ -13,7 +13,15 @@ over as (entity type, cell, floor height, facing, wave).  This patch makes the g
    dialogue) with its position replaced: byte 0 = (cell x + 12) | facing << 6, byte 1 = (cell y + 12) | the template's palette bits, byte 3 =
    the template's flags with both 'half' bits set (the centre of the cell, like own figures), byte 6 = the template's high nibble | floor height.
  * STAGE 1 LIMITS (stage 2 = swapping groups of a bigger own table through the game's slots every frame, user 2026-12-14 'Weg 1'):
-   at most 15 fighting enemies per room (the game's slots); "wave": true ones are not loaded yet.
+   at most 15 fighting enemies per room (the game's slots, waves included).
+ * WAVES (v3, user 2026-12-15): "wave": true enemies are loaded with the others (after them, record j -> slot j + 1), then each one's fresh
+   128 byte slot is kept at the first game loop step in the room (the load has finished then) and the entity list END mark (X = $FF, the
+   game's and the renderer's loops stop there) is written into the first waiting slot: the game does not know the waiting ones at all.
+   (First try, hidden like HideSprite with Flags1 bit 0 + X / Y $7F: their behaviour went on off the map and a heap of brown rock sprites
+   rained over the room after the reveal.)  The game loop step (GameLoop step $001788 wrapped like
+   LK_OWNROOM / LK_OWNFIG) watches the fighting ones: one counts as defeated when its slot is hidden (Flags1 bit 0), off the map (X $7F) or holds
+   another type (+3B, e.g. the money bag it dropped); for each defeated one the next waiting wave enemy gets its kept slot back = it stands at
+   its own cell as freshly loaded and fights.
  * OWN COLOURS (v2, user 2026-12-15): kinds that share a palette line in the original (ninja red + lizard blue: both line 3 lo) would show each
    other's colours.  Per enemy type of the room lk_fo_mkpal builds the 16 colours the ORIGINAL shows for its first placement (that room's entity
    list through SpritePaletteLUT $1A453A lo / hi in order, as InitSpritePalettes / GetSpritePalette; line 0 = that room's palette RoomPals
@@ -24,7 +32,7 @@ Off = bit exact: nothing changes for original rooms or own rooms without fightin
 usage: patch_ownfoe.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFOE v2"   # v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
+VER = "LK_OWNFOE v3"   # v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
 
 p = os.path.join(root, "src/bus.c"); s = open(p).read()
 if "lk_rom_poke8" not in s:
@@ -86,23 +94,48 @@ int lk_fo_pal_for(int room, int type) {   /* v2, vdp_render.c: 1.. = own colour 
   return 0;
 }
 const uint16_t *lk_fo_palp(int k) { return (k >= 1 && k <= 16) ? lk_fo_ppal[k - 1] : lk_fo_ppal[0]; }
+static int lk_fo_wroom = -1, lk_fo_nr; static uint8_t lk_fo_st[16], lk_fo_ty[16], lk_fo_snap[16][128];   /* v3: per loaded record (slot j + 1): 0 fighting, 1 waiting (wave), 2 defeated; its type; a waiting one's fresh slot */
+static gen_func_t lk_fo_o_loop; static int lk_fo_wnew;
+static int lk_fo_gone(int j) {   /* v3: the fighting enemy of record j is defeated */
+  const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)j;
+  return (bus_read8(a + 8u) & 1) || bus_read8(a) == 0x7F || bus_read8(a + 0x3Bu) != lk_fo_ty[j];
+}
+static void lk_fo_step(void) {   /* v3: once per game loop step in the room the waves belong to */
+  int j, w, free = 0; const int rm = (bus_read8(0xFF1204) << 8) | bus_read8(0xFF1205);
+  if (rm != lk_fo_wroom) return;
+  if (lk_fo_wnew) { lk_fo_wnew = 0; for (j = 0; j < lk_fo_nr; j++) if (lk_fo_st[j] == 1) {   /* first step in the room: keep each wave's slot as the finished load left it, then hide it (HideSprite's marks) */
+      const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)j; int k; for (k = 0; k < 128; k++) lk_fo_snap[j][k] = bus_read8(a + (uint32_t)k); }
+    for (j = 0; j < lk_fo_nr; j++) if (lk_fo_st[j] == 1) { bus_write8(0xFF5480u + 0x80u * (uint32_t)j, 0xFF); break; }   /* the entity list ends before the first waiting wave: the game does not know the waiting ones at all */
+    return; }
+  for (j = 0; j < lk_fo_nr; j++) if (lk_fo_st[j] == 0 && lk_fo_gone(j)) { lk_fo_st[j] = 2; free++; }
+  for (w = 0; w < lk_fo_nr && free > 0; w++) if (lk_fo_st[w] == 1) {
+    const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)w; int k;
+    for (k = 0; k < 128; k++) bus_write8(a + (uint32_t)k, lk_fo_snap[w][k]);
+    lk_fo_st[w] = 0; free--;
+    if (w + 1 < lk_fo_nr && lk_fo_st[w + 1] == 1) bus_write8(a + 0x80u, 0xFF);   /* the list end moves behind it (the waves come in load order) */
+    if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld wave enemy %d (type %d) comes\n", platform_frame_number(), w, lk_fo_ty[w]); fflush(stdout); } }
+}
+static void lk_fo_h_loop(void) { lk_fo_o_loop(); lk_fo_step(); }
 static int lk_fo_isp(const lk_or_t *r, int rm, uint32_t ret) {   /* ''' + VER + r''': load the room's fighting enemies through the game's own loader; 0 = none (the caller runs the figure-free room) */
   uint8_t save[16 * 8 + 2]; int n = 0, i, k;
   if (!r->nfoe) return 0;
   lk_fo_scan(); if (lk_fo_donor < 0 || lk_or_empty < 0) return 0;
   for (i = 0; i < lk_fo_dlen * 8 + 2; i++) save[i] = bus_read8(lk_fo_dadr + (uint32_t)i);
   lk_fo_proom = rm; lk_fo_pn = 0;
-  for (i = 0; i < r->nfoe && n < lk_fo_dlen && n < 15; i++) {
-    const int t = r->foe[i][0] & 0xFF; uint8_t rec[8];
-    if (!lk_fo_has[t] || r->foe[i][5]) continue;   /* (a type the original never places; waves: later) */
+  if (!lk_fo_o_loop) { lk_fo_o_loop = func_table_lookup(0x001788u); if (lk_fo_o_loop) func_table_register(0x001788u, lk_fo_h_loop); }   /* v3: after LK_OWNROOM's / LK_OWNFIG's wrappers: all run */
+  lk_fo_wroom = -1; lk_fo_nr = 0; if (lk_fo_dbg < 0) lk_fo_dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL;
+  for (i = 0; i < 2 * r->nfoe && n < lk_fo_dlen && n < 15; i++) {   /* v3: the fighting ones first, then the waves */
+    const int q2 = i % r->nfoe, wave = i >= r->nfoe, t = r->foe[q2][0] & 0xFF; uint8_t rec[8];
+    if (!lk_fo_has[t] || (r->foe[q2][5] != 0) != wave) continue;   /* (a type the original never places) */
     if ((lk_fo_tpl[t][1] >> 6) != 2) { int q; for (q = 0; q < lk_fo_pn && lk_fo_ptype[q] != t; q++) ; if (q == lk_fo_pn && lk_fo_pn < 16) { lk_fo_ptype[lk_fo_pn] = (uint8_t)t; lk_fo_mkpal(t, lk_fo_ppal[lk_fo_pn]); lk_fo_pn++; } }   /* v2: own colours (not for Nigel's line 2) */
     memcpy(rec, lk_fo_tpl[t], 8);
-    rec[0] = (uint8_t)(((r->foe[i][1] + 12) & 0x3F) | ((r->foe[i][4] & 3) << 6));
-    rec[1] = (uint8_t)(((r->foe[i][2] + 12) & 0x3F) | (rec[1] & 0xC0));
+    rec[0] = (uint8_t)(((r->foe[q2][1] + 12) & 0x3F) | ((r->foe[q2][4] & 3) << 6));
+    rec[1] = (uint8_t)(((r->foe[q2][2] + 12) & 0x3F) | (rec[1] & 0xC0));
     rec[3] = (uint8_t)(rec[3] | 0xC0);
-    rec[6] = (uint8_t)((rec[6] & 0xF0) | (r->foe[i][3] & 0x0F));
+    rec[6] = (uint8_t)((rec[6] & 0xF0) | (r->foe[q2][3] & 0x0F));
     for (k = 0; k < 8; k++) lk_rom_poke8(lk_fo_dadr + 8u * (uint32_t)n + (uint32_t)k, rec[k]);
-    n++; }
+    lk_fo_st[n] = (uint8_t)wave; lk_fo_ty[n] = (uint8_t)t; n++; }
+  lk_fo_nr = n;
   lk_rom_poke8(lk_fo_dadr + 8u * (uint32_t)n, 0xFF); lk_rom_poke8(lk_fo_dadr + 8u * (uint32_t)n + 1u, 0xFF);
   {   /* the game sees the usual figure-free stand-in room (lk_or_empty, as without enemies), whose offset word points at the donor's records for this call only
          (no room-specific code of the donor room, e.g. the Swamp Shrine boss room 28, sees its own number) */
@@ -113,6 +146,9 @@ static int lk_fo_isp(const lk_or_t *r, int rm, uint32_t ret) {   /* ''' + VER + 
     bus_write8(0xFF1204, (uint8_t)(rm >> 8)); bus_write8(0xFF1205, (uint8_t)rm);
     lk_rom_poke8(oa, (uint8_t)o0); lk_rom_poke8(oa + 1u, (uint8_t)o1); }
   for (i = 0; i < lk_fo_dlen * 8 + 2; i++) lk_rom_poke8(lk_fo_dadr + (uint32_t)i, save[i]);
+  { int nw = 0; for (i = 0; i < n; i++) nw += lk_fo_st[i] == 1;   /* v3: the waves are kept + hidden at the first game loop step in the room (lk_fo_step: the room load has finished then) */
+    if (nw) { lk_fo_wroom = rm; lk_fo_wnew = 1; }
+    printf("ownfoe: room %d: %d of them wait as waves\n", rm, nw); }
   printf("ownfoe: room %d: %d fighting enem%s loaded (of %d), %d own colour table(s)\n", rm, n, n == 1 ? "y" : "ies", r->nfoe, lk_fo_pn); fflush(stdout);
   if (getenv("LANDSTALKER_OWNFOE_LOG")) for (i = 0;   /* test aid (see lk_fo_pal_for): the own colour tables of the room */ i < lk_fo_pn; i++) { printf("ownfoe: type %d (first in room %d):", lk_fo_ptype[i], lk_fo_troom[lk_fo_ptype[i]]); for (k = 0; k < 16; k++) printf(" %03X", lk_fo_ppal[i][k]); printf("\n"); }
   func_table_rts(); return 1;

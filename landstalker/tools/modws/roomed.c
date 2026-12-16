@@ -1078,7 +1078,7 @@ static void re_foestep(re_fig *F, int d) {   /* talks + stands -> talks + walks 
     int k = F->fight ? 2 + F->wave : F->move ? 1 : 0; const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1;
     k = (k + d + 4) % 4; if (k == 1 && fi >= 0 && !re_cat->fig[fi].walks) k = (k + d + 4) % 4;   /* (no walk animation: never walks around) */
     F->fight = k >= 2; F->wave = k == 3; F->move = k == 1; if (k == 1 && !F->speed) F->speed = 0;
-    if (F->wave) re_say("Waves come in a later step; for now this enemy is not loaded.", WS_GOLD);
+    if (F->wave) re_say("Comes as a wave: it appears when another enemy is defeated.", WS_GOLD);
     re_snap();
 }
 static void re_mvstep(re_fig *F, int d) {   /* the Movement row (user 2026-12-13): stands still, walks around (1 unit per frame), walks fast (2), runs (4), races (8) = the original's speeds;
