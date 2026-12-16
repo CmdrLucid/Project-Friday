@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (609)
+## Environment variables (610)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -357,6 +357,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF, MUSIC_MOD_IDEAS]
 - `LANDSTALKER_ORNOREOPEN` **(test aid)** (tools/patch_ownroom.py) - v17; test aid LANDSTALKER_ORNOREOPEN=1: the workshop does not open again
 - `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_ORTOUCH` **(test aid)** (tools/patch_ownroom.py) - test aid: at this frame act as if the editor saved the room Nigel stands in (lk_or_touch: entered again at his cell) [docs: HANDOFF]
 - `LANDSTALKER_ORWALK` (tools/patch_ownroom.py) - 40: the fade-in is over, he walks two cells like at a bottom exit
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]

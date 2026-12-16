@@ -221,12 +221,23 @@ static void re_newroom(void) {
     for (int x = 0; x < RE_N; x++) for (int y = 0; y < RE_N; y++) m->h[x][y] = 1;
 }
 int re_save_q(char *path, size_t pn);
+static void re_marks_io(uint8_t *used, int write) {   /* <rooms>/marks_used.txt (2026-12-16, user: a deleted chest / room must not give its number to a new one - old saves remember it): read = mark every listed number; write = the list = used[] */
+    char d[600], f[700]; FILE *fp; re_roomsdir(d, sizeof d); snprintf(f, sizeof f, "%s/marks_used.txt", d);
+    if (!write) { char ln[64]; int v; if ((fp = fopen(f, "r"))) { while (fgets(ln, sizeof ln, fp)) if (ln[0] != '#' && sscanf(ln, "%d", &v) == 1 && v >= 0 && v < 208) used[v] = 1; fclose(fp); } return; }   /* (line by line: the # comment line stopped a plain fscanf at once - bug test 2026-12-16) */
+    lk_ws_mkdir(d); if ((fp = fopen(f, "w"))) { fprintf(fp, "# numbers of 'room cleared' / opened-chest marks ever given in this mod (never given again; saves remember them)\n"); for (int v = 0; v < 208; v++) if (used[v]) fprintf(fp, "%d\n", v); fclose(fp); }
+}
+static void re_marks_keep(void) {   /* after a save: this room's numbers go into the list (kept even when the chest / room is deleted later) */
+    static uint8_t u[208]; int add = 0; memset(u, 0, sizeof u); re_marks_io(u, 0);
+    if (re_m.cflag >= 0 && re_m.cflag < 208 && !u[re_m.cflag]) { u[re_m.cflag] = 1; add = 1; }
+    for (int k = 0; k < re_m.nf; k++) if (re_m.f[k].mark >= 0 && re_m.f[k].mark < 208 && !u[re_m.f[k].mark]) { u[re_m.f[k].mark] = 1; add = 1; }
+    if (add) re_marks_io(u, 1);
+}
 static void re_needflag(void) {   /* 2026-12-16: the room's 'cleared' bit (a locked exit or a chest that appears when cleared) and every chest's 'opened' mark: the lowest numbers 0..207 no other room of the list uses (kept for good: saves remember them) */
     int need = 0, nch = 0; for (int i = 0; i < re_m.ne; i++) need |= re_m.e[i].lock;
     for (int i = 0; i < re_m.nf; i++) if (re_ischest(&re_m.f[i])) { if (re_m.f[i].after) need = 1; if (re_m.f[i].mark < 0) nch++; }
     if ((!need || re_m.cflag >= 0) && !nch) return;
     if (re_nfiles < 0) re_scan();
-    static uint8_t used[208]; memset(used, 0, sizeof used); static re_model keep; keep = re_m;
+    static uint8_t used[208]; memset(used, 0, sizeof used); static re_model keep; keep = re_m; re_marks_io(used, 0);   /* (2026-12-16: every number ever given stays taken: <rooms>/marks_used.txt) */
     for (int i = 0; i < re_nfiles; i++) { if (re_froom[i] == keep.room) continue; if (!re_load(re_files[i])) continue;
         if (re_m.cflag >= 0 && re_m.cflag < 208) used[re_m.cflag] = 1; for (int k = 0; k < re_m.nf; k++) if (re_m.f[k].mark >= 0 && re_m.f[k].mark < 208) used[re_m.f[k].mark] = 1; }
     re_m = keep; if (re_m.cflag >= 0 && re_m.cflag < 208) used[re_m.cflag] = 1; for (int k = 0; k < re_m.nf; k++) if (re_m.f[k].mark >= 0 && re_m.f[k].mark < 208) used[re_m.f[k].mark] = 1;
@@ -238,6 +249,7 @@ static void re_needflag(void) {   /* 2026-12-16: the room's 'cleared' bit (a loc
 static int re_save(char *path, size_t pn) {
     char d[600], fn[64]; re_roomsdir(d, sizeof d); re_needflag(); lk_ws_mkdir(d); snprintf(fn, sizeof fn, "room_%d.json", re_m.room); snprintf(path, pn, "%s/%s", d, fn);
     char *t = re_json(&re_m, 1); FILE *f = fopen(path, "wb"); int ok = f && fwrite(t, 1, strlen(t), f) == strlen(t); if (f) fclose(f); free(t);
+    if (ok) { extern void lk_or_touch(int room); re_marks_keep(); lk_or_touch(re_m.room); }   /* 2026-12-16: numbers kept for good; the game enters this room again if Nigel stands in it */
     if (ok && re_nfiles >= 0) { int k = -1; const char *b = strrchr(path, '/'); b = b ? b + 1 : path; for (int i = 0; i < re_nfiles; i++) if (!strcmp(re_files[i], b)) k = i; if (k < 0) re_nfiles = -1; else re_fsel = k; }
     return ok;
 }

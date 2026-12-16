@@ -326,6 +326,8 @@ static void lk_or_h_warps(void) {   /* LoadAllWarps: the warp list of an own roo
   func_table_rts();
 }
 static gen_func_t lk_or_o_loop; static int lk_or_wroom = -1, lk_or_wx, lk_or_wy; static long lk_or_loopf = -1000;
+static int lk_or_reload = -1;   /* 2026-12-16: >= 0 = the editor saved an own room (lk_or_stale marks which); when the game runs again and Nigel stands in it, it is entered again at his cell (its file is composed anew) */
+void lk_or_touch(int room) { if (room >= 816 && room < LK_OR_MAX && lk_or_rooms[room]) { lk_or_stale[room] = 1; lk_or_reload = 1; } }   /* the room editor after every save */
 static int lk_or_veiling, lk_or_reopen; static long lk_or_veil_t0, lk_or_veil_end = -1;   /* v17 (user 2026-12-12: 'zuerst wieder das Menue, dann die Spielwelt, dann springe ich in den Testraum ... bei Test beenden
    nicht wieder zurueck im Editor'): from 'Test room' / 'End test' until the warped room is in, the picture stays black (platform_sdl.c lk_ws_draw); after 'End test' the workshop opens again on Rooms */
 int lk_or_veil(void) {   /* 1 = cover the picture with black (called every presented frame) */
@@ -350,6 +352,8 @@ static void lk_or_h_loop(void) {   /* game loop step $001788: the editor's 'Test
   if (lk_or_reapply) { const lk_or_t *r = lk_or_get(lk_or_cur()); lk_or_reapply = 0;   /* v13 (user rec_20261209_2017: after the Start menu Nigel fell through the floor, the template's
                                                                                           heights + water were back): LoadRoom reloaded the template's maps; ours go in again */
     if (r && lk_or_applied == r->room) { lk_or_put(r); printf("ownroom: frame %ld: own room %d maps put back after a reload\n", platform_frame_number(), r->room); fflush(stdout); } }
+  if (lk_or_reload >= 0) { const int cr = lk_or_cur(); if (lk_or_wroom < 0 && cr >= 816 && cr < LK_OR_MAX && lk_or_stale[cr] && lk_or_get(cr)) { lk_or_wroom = cr; lk_or_wx = bus_read8(0xFF5400); lk_or_wy = bus_read8(0xFF5401);
+      printf("ownroom: frame %ld: room %d was changed in the editor: entered again at %d,%d\n", platform_frame_number(), cr, lk_or_wx, lk_or_wy); fflush(stdout); } lk_or_reload = -1; }   /* 2026-12-16 */
   if (lk_or_wroom >= 0) { M68kContext sv = g_m68k; int rm = lk_or_wroom; lk_or_wroom = -1;
     bus_write16(0xFF1204u, (uint16_t)rm); bus_write16(0xFF1206u, (uint16_t)rm);
     bus_write8(0xFF5400u, (uint8_t)lk_or_wx); bus_write8(0xFF5401u, (uint8_t)lk_or_wy); bus_write8(0xFF5402u, 8); bus_write8(0xFF5403u, 8);
@@ -381,6 +385,7 @@ int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose t
                                         -2 = no game running (v12, user 2026-12-09: from the file select the warp waited until a save was loaded, much later) */
   if (lk_or_state < 0) return -1;
   if (!lk_in_menu() && platform_frame_number() - lk_or_loopf > 30) return -2;
+  lk_or_reload = -1;   /* (the test warp enters the room anyway) */
   if (lk_or_cur() < 816) { lk_or_orig = lk_or_cur(); lk_or_ox = bus_read8(0xFF5400); lk_or_oy = bus_read8(0xFF5401); }   /* v14: where the test started (a new test from inside an own room keeps it) */
   { int i; for (i = 816; i < LK_OR_MAX; i++) if (lk_or_rooms[i]) lk_or_stale[i] = 1; }   /* v17: the editor may have changed any room file */
   lk_or_json(json, 900); if (lk_or_lastroom < 0) return -1;
@@ -391,6 +396,8 @@ int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose t
 int lk_or_autoback(void) {
   { static long tf = -2; static char tp[600]; if (tf == -2) { const char *e = getenv("LANDSTALKER_ORTEST"); tf = -1; if (e && sscanf(e, "%ld:%599s", &tf, tp) != 2) tf = -1; }   /* test aid: 'frame:room.json' = the editor's START (Test room) at that frame */
     if (tf >= 0 && platform_frame_number() >= tf) { printf("ownroom: test aid ORTEST at frame %ld -> %d\n", platform_frame_number(), lk_or_test(tp)); fflush(stdout); tf = -1; } }
+  { static long tt = -2; if (tt == -2) { const char *e = getenv("LANDSTALKER_ORTOUCH"); tt = e && *e ? atol(e) : -1; }   /* test aid: at this frame act as if the editor saved the room Nigel stands in (lk_or_touch: entered again at his cell) */
+    if (tt >= 0 && platform_frame_number() >= tt) { tt = -1; lk_or_touch(lk_or_cur()); } }
   { static long ef = -2; if (ef == -2) { const char *e = getenv("LANDSTALKER_OREND"); ef = e && *e ? atol(e) : -1; }   /* test aid: frame of an 'End test' (as the Options row) */
     if (ef >= 0 && platform_frame_number() >= ef) { ef = -1; lk_or_end_test(); } }   /* v11 (2026-12-09, user: 'Start Raum testen ... da passiert nichts'): a 'Test room' is waiting and the Start menu is still open
                                 (the workshop was opened from Options > Mods): B pulses (8 frames on / 8 off) close the menu, then the game loop warps
