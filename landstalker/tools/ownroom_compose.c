@@ -503,6 +503,14 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         for (fe = fa && fa->t == 3 ? fa->v : NULL; fe; fe = fe->next) { lkj *fk = lkj_get(fe, "fig"), *at = lkj_get(fe, "at"), *fc = lkj_get(fe, "face"), *nm = lkj_get(fe, "name"), *tk = lkj_get(fe, "talk"); lkr_figure *F = &R->fig[R->nfig];
           int fi = lkr_figure_of(c, fk && fk->s ? fk->s : NULL), fx = lkj_i(at, 0, -1), fy = lkj_i(at, 1, -1);
           if (fi < 0 || fx < 0 || fy < 0 || fx + 12 >= LKR_N || fy + 12 >= LKR_N || !inr[fx + 12][fy + 12] || (w[fx + 12][fy + 12] & 0x60FF) || exd[fx + 12][fy + 12]) { fprintf(stderr, "compose: figure %s at %d,%d left out\n", fk && fk->s ? fk->s : "?", fx, fy); continue; }
+          if (c->fig[fi].group == 2) {   /* a chest (2026-12-16, room editor tab 'Chests'): the original wooden chest, loaded with the room's entities (tools/patch_ownfoe.py v16) */
+            lkj *it = lkj_get(fe, "item"), *gd = lkj_get(fe, "gold"), *mk = lkj_get(fe, "mark"), *af = lkj_get(fe, "after_clear");
+            if (R->nchest >= 12) { fprintf(stderr, "compose: chest at %d,%d left out (at most 12 per room)\n", fx, fy); continue; }
+            { struct lkr_chest *C = &R->chest[R->nchest++]; C->x = fx + 12; C->y = fy + 12; C->h = lkr_get(&hm, fx, fy); C->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 1;
+              C->gold = gd && gd->t == 1 ? (int)gd->n : 0; if (C->gold < 0) C->gold = 0; if (C->gold > 30000) C->gold = 30000;
+              C->content = C->gold > 0 ? 0x3A : it && it->t == 1 && it->n >= 0 && it->n <= 0x3F && !(it->n >= 0x3A && it->n <= 0x3D) ? (int)it->n : 0x3F;
+              C->mark = mk && mk->t == 1 && mk->n >= 0 && mk->n < 208 ? (int)mk->n : -1; C->after = af && af->t == 5; }
+            continue; }
           { lkj *ft = lkj_get(fe, "fight"), *wv = lkj_get(fe, "wave"); if (ft && ft->t == 5) {   /* a fighting enemy (2026-12-14): no own figure, the game's entity code runs it; its cell stays free */
               if (R->nfoe >= 72) fprintf(stderr, "compose: fighting enemy %s at %d,%d left out (at most 72 per room)\n", fk && fk->s ? fk->s : "?", fx, fy);
               if (R->nfoe < 72) { struct lkr_foe *E = &R->foe[R->nfoe++]; E->type = c->fig[fi].type; E->x = fx; E->y = fy; E->h = lkr_get(&hm, fx, fy); E->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2; E->wave = wv && wv->t == 5; }

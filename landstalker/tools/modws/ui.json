@@ -6524,5 +6524,125 @@
   "uk": "Усі 208 позначок «кімнату пройдено» зайняті: ця кімната не зможе запам'ятати, що її пройдено.",
   "ko": "'방 클리어' 표시 208개가 모두 사용 중입니다. 이 방은 클리어를 기억할 수 없습니다.",
   "ja": "「へや クリア」の しるし 208こが ぜんぶ つかわれている：この へやは クリアを おぼえられない。"
+ },
+ "Chests": {
+  "de": "Truhen",
+  "fr": "Coffres",
+  "es": "Cofres",
+  "it": "Forzieri",
+  "ru": "Сундуки",
+  "uk": "Скрині",
+  "ko": "상자",
+  "ja": "たからばこ"
+ },
+ "Chest": {
+  "de": "Truhe",
+  "fr": "Coffre",
+  "es": "Cofre",
+  "it": "Forziere",
+  "ru": "Сундук",
+  "uk": "Скриня",
+  "ko": "상자",
+  "ja": "たからばこ"
+ },
+ "Content": {
+  "de": "Inhalt",
+  "fr": "Contenu",
+  "es": "Contenido",
+  "it": "Contenuto",
+  "ru": "Содержимое",
+  "uk": "Вміст",
+  "ko": "내용물",
+  "ja": "なかみ"
+ },
+ "Gold": {
+  "de": "Gold",
+  "fr": "Or",
+  "es": "Oro",
+  "it": "Oro",
+  "ru": "Золото",
+  "uk": "Золото",
+  "ko": "골드",
+  "ja": "ゴールド"
+ },
+ "Empty": {
+  "de": "Leer",
+  "fr": "Vide",
+  "es": "Vacío",
+  "it": "Vuoto",
+  "ru": "Пусто",
+  "uk": "Порожньо",
+  "ko": "비어 있음",
+  "ja": "からっぽ"
+ },
+ "Appears when the room is cleared": {
+  "de": "Erscheint, wenn der Raum geschafft ist",
+  "fr": "Apparaît quand la salle est terminée",
+  "es": "Aparece al superar la sala",
+  "it": "Appare quando la stanza è superata",
+  "ru": "Появляется, когда комната пройдена",
+  "uk": "З'являється, коли кімнату пройдено",
+  "ko": "방을 클리어하면 나타남",
+  "ja": "へやを クリアすると でる"
+ },
+ "A wooden chest. The small chests enemies drop stay the game's own random drops.": {
+  "de": "Eine Holztruhe. Die kleinen Truhen, die Gegner fallen lassen, bleiben der Zufall des Spiels.",
+  "fr": "Un coffre en bois. Les petits coffres lâchés par les ennemis restent le hasard du jeu.",
+  "es": "Un cofre de madera. Los cofres pequeños que sueltan los enemigos siguen siendo azar del juego.",
+  "it": "Un forziere di legno. I piccoli forzieri lasciati dai nemici restano casuali come nel gioco.",
+  "ru": "Деревянный сундук. Маленькие сундуки от врагов остаются случайными, как в игре.",
+  "uk": "Дерев'яна скриня. Маленькі скрині від ворогів лишаються випадковими, як у грі.",
+  "ko": "나무 상자. 적이 떨어뜨리는 작은 상자는 게임의 무작위 그대로입니다.",
+  "ja": "きの たからばこ。てきが おとす ちいさな はこは ゲームの ぐうぜんの まま。"
+ },
+ "Chest set (100 gold). Click it to choose what is inside.": {
+  "de": "Truhe gesetzt (100 Gold). Anklicken, um den Inhalt zu wählen.",
+  "fr": "Coffre posé (100 or). Cliquez dessus pour choisir son contenu.",
+  "es": "Cofre colocado (100 de oro). Haz clic para elegir el contenido.",
+  "it": "Forziere messo (100 oro). Cliccalo per scegliere il contenuto.",
+  "ru": "Сундук поставлен (100 золота). Нажмите, чтобы выбрать содержимое.",
+  "uk": "Скриню поставлено (100 золота). Натисніть, щоб вибрати вміст.",
+  "ko": "상자 배치 (골드 100). 클릭해 내용물을 고르세요.",
+  "ja": "たからばこを おいた（100ゴールド）。クリックで なかみを えらぶ。"
+ },
+ "Chest set. At most 12 chests per room; this one is left out.": {
+  "de": "Truhe gesetzt. Höchstens 12 Truhen pro Raum; diese fehlt im Spiel.",
+  "fr": "Coffre posé. 12 coffres au plus par salle ; celui-ci est omis.",
+  "es": "Cofre colocado. Como máximo 12 cofres por sala; este se omite.",
+  "it": "Forziere messo. Al massimo 12 forzieri per stanza; questo è escluso.",
+  "ru": "Сундук поставлен. Не больше 12 сундуков в комнате; этот пропущен.",
+  "uk": "Скриню поставлено. Не більше 12 скринь у кімнаті; цю пропущено.",
+  "ko": "상자 배치. 방마다 최대 12개; 이 상자는 제외됩니다.",
+  "ja": "たからばこを おいた。へやごとに 12こまで；これは でない。"
+ },
+ "The chest appears when every enemy of the room (waves too) is defeated.": {
+  "de": "Die Truhe erscheint, wenn alle Gegner des Raums (auch die Wellen) besiegt sind.",
+  "fr": "Le coffre apparaît quand tous les ennemis de la salle (vagues comprises) sont vaincus.",
+  "es": "El cofre aparece al derrotar a todos los enemigos de la sala (también las oleadas).",
+  "it": "Il forziere appare quando tutti i nemici della stanza (anche le ondate) sono sconfitti.",
+  "ru": "Сундук появится, когда все враги комнаты (и волны) побеждены.",
+  "uk": "Скриня з'явиться, коли всіх ворогів кімнати (і хвилі) переможено.",
+  "ko": "방의 모든 적(웨이브 포함)을 쓰러뜨리면 상자가 나타납니다.",
+  "ja": "へやの てきを ぜんぶ（ウェーブも）たおすと たからばこが でる。"
+ },
+ "The chest stands there from the start.": {
+  "de": "Die Truhe steht von Anfang an da.",
+  "fr": "Le coffre est là dès le début.",
+  "es": "El cofre está ahí desde el principio.",
+  "it": "Il forziere c'è fin dall'inizio.",
+  "ru": "Сундук стоит с самого начала.",
+  "uk": "Скриня стоїть від початку.",
+  "ko": "상자가 처음부터 있습니다.",
+  "ja": "たからばこは さいしょから ある。"
+ },
+ "All 208 marks for 'room cleared' and opened chests are taken: some will not be remembered.": {
+  "de": "Alle 208 Merker für 'Raum geschafft' und geöffnete Truhen sind vergeben: manches wird nicht gemerkt.",
+  "fr": "Les 208 marques 'salle terminée' et coffres ouverts sont prises : certaines ne seront pas retenues.",
+  "es": "Las 208 marcas de 'sala superada' y cofres abiertos están ocupadas: algo no se recordará.",
+  "it": "Tutti i 208 segni per 'stanza superata' e forzieri aperti sono occupati: qualcosa non verrà ricordato.",
+  "ru": "Все 208 отметок «комната пройдена» и открытых сундуков заняты: что-то не запомнится.",
+  "uk": "Усі 208 позначок «кімнату пройдено» й відкритих скринь зайняті: щось не запам'ятається.",
+  "ko": "'방 클리어'와 연 상자 표시 208개가 모두 사용 중: 일부는 기억되지 않습니다.",
+  "ja": "「へや クリア」と あけた はこの しるし 208こが ぜんぶ つかわれている：おぼえられない ものが ある。"
  }
 }

@@ -690,6 +690,14 @@
    "key": "quake_gold",
    "label": "Quake (gold)",
    "group": "enemy"
+  },
+  {
+   "type": 18,
+   "key": "chest",
+   "label": "Chest",
+   "group": "chest",
+   "walks": false,
+   "why": "the wooden chest (ENTITY_CHEST); room editor tab 'Chests' (2026-12-16): content = an item, gold of any amount, life stock or nothing (tools/patch_ownfoe.py v16). The small chest some enemies drop stays the original's random drop."
   }
  ]
 }

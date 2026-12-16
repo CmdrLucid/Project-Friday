@@ -20,7 +20,7 @@ typedef struct { int x, y, nw; char name[16]; } re_ladder;   /* a ladder (2026-1
 typedef struct { int x, y, dir, width, to, tx, ty, toe, lock; char look[16]; } re_exit;   /* lock (2026-12-16): shut (an original gate) until every fighting enemy of the room is defeated */   /* toe: the target room's exit it is linked with (-1 = by order; 2026-12-12) */
 #define RE_MAXF 128   /* own figures per room in the editor (the game's own figure table has no fixed limit) */
 #define RE_FPG 8
-typedef struct { char fig[24]; int x, y, face, move, area, speed, fight, wave; char name[48]; int npage; char page[RE_FPG][200]; } re_fig;   /* an own figure (user 2026-12-12): stage 1 = one text tab 'Always' with pages */
+typedef struct { char fig[24]; int x, y, face, move, area, speed, fight, wave, item, gold, after, mark; char name[48]; int npage; char page[RE_FPG][200]; } re_fig;   /* an own figure (user 2026-12-12): stage 1 = one text tab 'Always' with pages */
 typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N], wl[2][RE_N], wdr[2][RE_N]; int np, ns, ne; re_place p[RE_MAXP]; re_stair s[16]; re_exit e[16]; int nl; re_ladder l[16]; int nf; re_fig f[RE_MAXF]; char name[48]; char folder[48]; int cflag; } re_model;   /* cflag (2026-12-16): the room's 'cleared' bit 0..207 (-1 none; given when an exit is locked, never reused by another room) */   /* folder: the room list's folder ('' = none; user 2026-12-13: rooms of a dungeon together) */
 static re_model re_m, *re_undo; static int re_nundo, re_iundo, re_have;   /* undo: snapshots (re_iundo = the current one) */
 static lkc_cat *re_cat; static lkr_room *re_R; static int re_dirty = 1, re_cx = 10, re_cy = 10, re_vx, re_vy, re_view = 0;
@@ -37,10 +37,10 @@ static int re_fgtop, re_fglast = -1, re_fgcat = -1, re_fgnc = 3, re_fgx0, re_fgy
 static int re_atop, re_alast = -1, re_anc = 1, re_anv = 1;   /* 'Show all' of the other tabs (2026-12-14): first card shown, the choice it followed, columns, cards that fit */
 static int re_startroom = -2;   /* the start room for 'Test room' (<rooms>/start_room.txt; -1 none, -2 not read yet) */ static char re_fname[512][48]; static int re_nfiles = -1, re_fsel, re_ftop, re_tsel, re_typing; static char re_tbuf[200];   /* re_typing: 1 room name, 2 figure name, 3 figure page re_tpage */
 static SDL_mutex *re_mx; static lkr_room *re_newR; static volatile int re_busy, re_want; static int re_ly0, re_ly1;   /* background composing; room list rows (logical y) */ static char re_msg[160]; static uint32_t re_msgc; static int re_from_room = -1, re_from_x, re_from_y;
-#define RE_NCAT 7
-static const char *const re_cats[RE_NCAT] = { "Walls & heights", "Objects", "Stairs", "Exits", "Figures", "Grounds", "Enemies" };   /* Enemies (user 2026-12-14): the enemy pictures, placed like figures (roomkit/figures.json group "enemy") */
-#define RE_FIG(c) ((c) == 4 || (c) == 6)   /* the two figure tabs: 4 = people, 6 = enemies */   /* (A2: tab "Walls & heights", was "Terrain") */
-static const int re_cord[RE_NCAT] = { 5, 0, 1, 2, 3, 4, 6 };   /* the drawer's tab order (look A2, 2026-12-11): Grounds first, then Walls & heights */
+#define RE_NCAT 8
+static const char *const re_cats[RE_NCAT] = { "Walls & heights", "Objects", "Stairs", "Exits", "Figures", "Grounds", "Enemies", "Chests" };   /* Chests (2026-12-16): the wooden chest, its content in its window */   /* Enemies (user 2026-12-14): the enemy pictures, placed like figures (roomkit/figures.json group "enemy") */
+#define RE_FIG(c) ((c) == 4 || (c) == 6 || (c) == 7)   /* 7 = chests (2026-12-16) */   /* the two figure tabs: 4 = people, 6 = enemies */   /* (A2: tab "Walls & heights", was "Terrain") */
+static const int re_cord[RE_NCAT] = { 5, 0, 1, 2, 3, 4, 6, 7 };   /* the drawer's tab order (look A2, 2026-12-11): Grounds first, then Walls & heights */
 static int re_catstep(int d) { int i; for (i = 0; i < RE_NCAT; i++) if (re_cord[i] == re_cat_sel) break; return re_cord[(i + d + RE_NCAT) % RE_NCAT]; }
 /* back walls (2026-12-12): wl[side][cell] = 1 + index in re_wk (0 none; side 0 = the right wall along y = 0, 1 = the left wall along x = 0), wdr = 1 where a door starts */
 static char re_wk[8][24]; static int re_nwk;
@@ -117,6 +117,8 @@ static void re_toggle(int k) {   /* open / close folder k */
     if (w >= 0) { memmove(re_opened[w], re_opened[w + 1], (size_t)(re_nopened - w - 1) * 48); re_nopened--; if (!strcmp(re_curfold, re_foldn[k])) re_curfold[0] = 0; } else { if (re_nopened < 64) snprintf(re_opened[re_nopened++], 48, "%s", re_foldn[k]); snprintf(re_curfold, sizeof re_curfold, "%s", re_foldn[k]); }
     re_rows(); }
 static char *re_json(const re_model *m, int objects);   /* (below) */
+static int re_ischest(const re_fig *F);   /* (below; 2026-12-16) */
+static const char *re_chname(const re_fig *F, char *b, size_t n); static void re_chstep(re_fig *F, int d); static void re_goldstep(re_fig *F, int d);
 static int re_renfold = -1;   /* the folder being renamed (typing kind 6) */
 static void re_refolder(const char *from, const char *to) {   /* every room in folder `from` -> `to` ('' = out of any folder; the rooms themselves stay), folders.txt and the open / current names follow */
     char d[600], pth[900]; re_roomsdir(d, sizeof d);
@@ -165,7 +167,8 @@ static char *re_json(const re_model *m, int objects) {   /* the room file text (
     AP("],\n \"figures\": [");   /* own figures (stage 1: stand, one tab 'Always'); the text has no quote / backslash (the typing filter) */
     for (int i = 0; i < m->nf; i++) { const re_fig *F = &m->f[i]; AP("%s\n  {\"fig\": \"%s\", \"at\": [%d, %d], \"face\": %d, \"name\": \"%s\", \"move\": \"%s\", \"area\": %d, ", i ? "," : "", F->fig, F->x, F->y, F->face, F->name, F->move ? "walk" : "stand", F->area > 0 ? F->area : 2);
         if (F->move && F->speed > 0) AP("\"speed\": %d, ", F->speed);
-        if (F->fight) AP("\"fight\": true, %s", F->wave ? "\"wave\": true, " : "");   /* a fighting enemy (2026-12-14, tools/patch_ownfoe.py) */   /* walking speed in units per frame (2026-12-13; missing = the figure's own, roomkit/figures.json) */
+        if (F->fight) AP("\"fight\": true, %s", F->wave ? "\"wave\": true, " : "");
+        if (re_ischest(F)) { if (F->gold > 0) AP("\"gold\": %d, ", F->gold); else AP("\"item\": %d, ", F->item); if (F->after) AP("\"after_clear\": true, "); if (F->mark >= 0) AP("\"mark\": %d, ", F->mark); }   /* a chest (2026-12-16) */   /* a fighting enemy (2026-12-14, tools/patch_ownfoe.py) */   /* walking speed in units per frame (2026-12-13; missing = the figure's own, roomkit/figures.json) */
         AP("\"talk\": [{\"if\": \"\", \"pages\": [");
         for (int k = 0; k < F->npage; k++) AP("%s\"%s\"", k ? ", " : "", F->page[k]); AP("]}]}"); }
     AP("]\n}\n");
@@ -201,7 +204,8 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
         if (!fk || !fk->s) continue; memset(F, 0, sizeof *F); snprintf(F->fig, sizeof F->fig, "%s", fk->s); F->x = lkj_i(at, 0, 0); F->y = lkj_i(at, 1, 0); F->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2; snprintf(F->name, sizeof F->name, "%s", nm && nm->s ? nm->s : "");
         { lkj *mv = lkj_get(e, "move"), *ar = lkj_get(e, "area"); F->move = mv && mv->s && !strcmp(mv->s, "walk"); F->area = ar && ar->t == 1 ? (int)ar->n : 2; if (F->area < 1 || F->area > 6) F->area = 2; }   /* stage 2 (2026-12-12): walks around */
         { lkj *sp = lkj_get(e, "speed"); F->speed = sp && sp->t == 1 ? (int)sp->n : 0; }   /* 0 = the figure's own speed */
-        { lkj *ft = lkj_get(e, "fight"), *wv = lkj_get(e, "wave"); F->fight = ft && ft->t == 5; F->wave = F->fight && wv && wv->t == 5; }   /* fighting enemy (2026-12-14) */
+        { lkj *ft = lkj_get(e, "fight"), *wv = lkj_get(e, "wave"); F->fight = ft && ft->t == 5; F->wave = F->fight && wv && wv->t == 5; }
+        { lkj *it = lkj_get(e, "item"), *gd = lkj_get(e, "gold"), *af = lkj_get(e, "after_clear"), *mk = lkj_get(e, "mark"); F->gold = gd && gd->t == 1 ? (int)gd->n : 0; F->item = F->gold > 0 ? 0x3A : it && it->t == 1 ? (int)it->n : 0x3F; F->after = af && af->t == 5; F->mark = mk && mk->t == 1 ? (int)mk->n : -1; }   /* chests (2026-12-16) */   /* fighting enemy (2026-12-14) */
         { lkj *t0 = tk && tk->t == 3 ? tk->v : NULL, *pg = t0 ? lkj_get(t0, "pages") : NULL, *pe; for (pe = pg && pg->t == 3 ? pg->v : NULL; pe && F->npage < RE_FPG; pe = pe->next) if (pe->s) snprintf(F->page[F->npage++], sizeof F->page[0], "%s", pe->s); }
         m->nf++; }
     for (e = (a = lkj_get(j, "wdoors")) ? a->v : NULL; e; e = e->next) { lkj *sd = lkj_at(e, 0); const int side = sd && sd->s && sd->s[0] == 'L', q = lkj_i(e, 1, -1); if (q >= 0 && q < RE_N) m->wdr[side][q] = 1; }
@@ -217,13 +221,19 @@ static void re_newroom(void) {
     for (int x = 0; x < RE_N; x++) for (int y = 0; y < RE_N; y++) m->h[x][y] = 1;
 }
 int re_save_q(char *path, size_t pn);
-static void re_needflag(void) {   /* 2026-12-16: a room with a locked exit gets the lowest 'cleared' bit no other room of the list uses (kept for good: saves remember it) */
-    int lk = 0; for (int i = 0; i < re_m.ne; i++) lk |= re_m.e[i].lock; if (!lk || re_m.cflag >= 0) return;
+static void re_needflag(void) {   /* 2026-12-16: the room's 'cleared' bit (a locked exit or a chest that appears when cleared) and every chest's 'opened' mark: the lowest numbers 0..207 no other room of the list uses (kept for good: saves remember them) */
+    int need = 0, nch = 0; for (int i = 0; i < re_m.ne; i++) need |= re_m.e[i].lock;
+    for (int i = 0; i < re_m.nf; i++) if (re_ischest(&re_m.f[i])) { if (re_m.f[i].after) need = 1; if (re_m.f[i].mark < 0) nch++; }
+    if ((!need || re_m.cflag >= 0) && !nch) return;
     if (re_nfiles < 0) re_scan();
     static uint8_t used[208]; memset(used, 0, sizeof used); static re_model keep; keep = re_m;
-    for (int i = 0; i < re_nfiles; i++) { if (re_froom[i] == keep.room) continue; if (re_load(re_files[i]) && re_m.cflag >= 0 && re_m.cflag < 208) used[re_m.cflag] = 1; }
-    re_m = keep; for (int f = 0; f < 208; f++) if (!used[f]) { re_m.cflag = f; return; }
-    re_say("All 208 'room cleared' marks are taken: this room cannot remember being cleared.", WS_GOLD);
+    for (int i = 0; i < re_nfiles; i++) { if (re_froom[i] == keep.room) continue; if (!re_load(re_files[i])) continue;
+        if (re_m.cflag >= 0 && re_m.cflag < 208) used[re_m.cflag] = 1; for (int k = 0; k < re_m.nf; k++) if (re_m.f[k].mark >= 0 && re_m.f[k].mark < 208) used[re_m.f[k].mark] = 1; }
+    re_m = keep; if (re_m.cflag >= 0 && re_m.cflag < 208) used[re_m.cflag] = 1; for (int k = 0; k < re_m.nf; k++) if (re_m.f[k].mark >= 0 && re_m.f[k].mark < 208) used[re_m.f[k].mark] = 1;
+    int f = 0, full = 0;
+    if (need && re_m.cflag < 0) { while (f < 208 && used[f]) f++; if (f < 208) { re_m.cflag = f; used[f] = 1; } else full = 1; }
+    for (int k = 0; k < re_m.nf; k++) if (re_ischest(&re_m.f[k]) && re_m.f[k].mark < 0) { while (f < 208 && used[f]) f++; if (f < 208) { re_m.f[k].mark = f; used[f] = 1; } else full = 1; }
+    if (full) re_say("All 208 marks for 'room cleared' and opened chests are taken: some will not be remembered.", WS_GOLD);
 }
 static int re_save(char *path, size_t pn) {
     char d[600], fn[64]; re_roomsdir(d, sizeof d); re_needflag(); lk_ws_mkdir(d); snprintf(fn, sizeof fn, "room_%d.json", re_m.room); snprintf(path, pn, "%s/%s", d, fn);
@@ -257,7 +267,7 @@ static const char *re_items(int cat, int k) {   /* palette item k of a category 
     if (cat == 2) { static char ln[8][24]; if (k < re_cat->ns) return re_cat->st[k].name; k -= re_cat->ns; if (k < re_cat->nld && k < 8) { snprintf(ln[k], 24, "lad:%s", re_cat->ld[k].name); return ln[k]; } return NULL; }   /* stairs, then the ladder styles (2026-12-13) */
     if (cat == 3) return k == 0 ? "exit" : k == 1 && re_cat->nbw ? "cave_door" : NULL;   /* 'Cave door' (user 2026-12-12): the door in a back wall + its exit in one step */   /* one card 'Exit': an exit looks like the ground it joins (user 2026-12-12); the Destel dirt path look is no longer offered */
     if (cat == 5) return k < re_cat->ng ? re_cat->gr[k].key : NULL;
-    if (RE_FIG(cat)) { const int g = cat == 6; for (int i = 0; i < re_cat->nfig; i++) if (re_cat->fig[i].group == g && k-- == 0) return re_cat->fig[i].key; return NULL; }   /* own figures (2026-12-12); tab 6 = the enemies (2026-12-14) */
+    if (RE_FIG(cat)) { const int g = cat == 6 ? 1 : cat == 7 ? 2 : 0; for (int i = 0; i < re_cat->nfig; i++) if (re_cat->fig[i].group == g && k-- == 0) return re_cat->fig[i].key; return NULL; }   /* own figures (2026-12-12); tab 6 = the enemies (2026-12-14) */
     return NULL;
 }
 static int re_trow(int k, int *fi, int *ei) {   /* target row k (k >= 1): own room file fi, its exit ei (-1 = the room itself: linked by order); 0 = past the end */
@@ -328,6 +338,8 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
           if (bad) { re_say("A figure needs free floor (no exit, stairs, object or water).", WS_RED); return; } }
         if (m->nf >= RE_MAXF) { re_say("The editor holds 128 figures per room.", WS_RED); return; }
         re_fig *F = &m->f[m->nf]; memset(F, 0, sizeof *F); snprintf(F->fig, sizeof F->fig, "%s", it); F->x = x; F->y = y; F->face = 2; F->area = 2; snprintf(F->name, sizeof F->name, "%s", re_elname(it));
+        if (cat == 7) { int nch = 0; for (int i = 0; i < m->nf; i++) nch += re_ischest(&m->f[i]); F->item = 0x3A; F->gold = 100; F->mark = -1; F->face = 1;   /* a chest (2026-12-16): 100 gold until its window says otherwise */
+            m->nf++; re_snap(); re_say(nch >= 12 ? "Chest set. At most 12 chests per room; this one is left out." : "Chest set (100 gold). Click it to choose what is inside.", nch >= 12 ? WS_RED : WS_GREEN); return; }
         if (cat == 6) { int nfo = 0; for (int i = 0; i < m->nf; i++) nfo += m->f[i].fight; F->fight = 1;   /* an enemy fights by default (user 2026-12-14); click it to make it talk or come as a wave */
             m->nf++; re_snap(); re_say(nfo >= 72 ? "Enemy set. At most 72 enemies fight per room; this one is left out." : "Enemy set: it fights. Click it to make it talk or come as a wave.", nfo >= 72 ? WS_RED : WS_GREEN);   /* 6 pages of 12 (tools/patch_ownfoe.py v4) */ return; }
         m->nf++; re_snap(); re_say("Figure set. Click it for its name and text.", WS_GREEN); return; }
@@ -1055,18 +1067,24 @@ static void lk_re_page(void) {
           if (ty && (SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, yy, 1, 11, WS_GOLD); ws_hit(px + lx, yy - 1, px + pw - 8, yy + 12, WSH_RE, REH_FNAME * 100, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
         /* row 1: facing */ { ws_text(px + 8, yy, lk_ws_tr("Facing"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); ws_text(px + lx + 22, yy, D[F->face & 3], WS_GOLD, 0); re_pill(px + lx + 46, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 51, yy + 2, 1, RE_TXT);
           ws_hit(px + lx, yy - 1, px + lx + 14, yy + 12, WSH_RE, REH_FFACE * 100, NULL); ws_hit(px + lx + 46, yy - 1, px + lx + 60, yy + 12, WSH_RE, REH_FFACE * 100 + 1, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
-        /* row 2: movement (stage 2, 2026-12-12; speeds 2026-12-13); enemies: Behaviour (2026-12-14) */ { const int foe = re_isfoe(F); const char *mv = lk_ws_tr(foe ? re_foename(F) : re_mvname(F)); ws_text(px + 8, yy, lk_ws_tr(foe ? "Behaviour" : "Movement"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); const int xe = ws_text(px + lx + 22, yy, mv, WS_GOLD, 0); re_pill(xe + 8, yy - 1, 14, 13, RE_CARD); re_tri(xe + 13, yy + 2, 1, RE_TXT);
+        /* row 2: movement (stage 2, 2026-12-12; speeds 2026-12-13); enemies: Behaviour (2026-12-14) */ { const int foe = re_isfoe(F), chs = re_ischest(F); char chb[64]; const char *mv = chs ? re_chname(F, chb, sizeof chb) : lk_ws_tr(foe ? re_foename(F) : re_mvname(F)); ws_text(px + 8, yy, lk_ws_tr(chs ? "Content" : foe ? "Behaviour" : "Movement"), RE_DIM, 0);   /* chests (2026-12-16): Content */ re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); const int xe = ws_text(px + lx + 22, yy, mv, WS_GOLD, 0); re_pill(xe + 8, yy - 1, 14, 13, RE_CARD); re_tri(xe + 13, yy + 2, 1, RE_TXT);
           ws_hit(px + lx, yy - 1, px + lx + 14, yy + 12, WSH_RE, REH_FMOVE * 100, NULL); ws_hit(px + lx + 15, yy - 1, xe + 22, yy + 12, WSH_RE, REH_FMOVE * 100 + 1, NULL);   /* left arrow = back, the rest = next */ if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
-        /* row 3: area (cells around its place) */ { snprintf(nb, sizeof nb, "%d", F->area > 0 ? F->area : 2); ws_text(px + 8, yy, lk_ws_tr("Walk range"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); ws_text(px + lx + 26, yy, nb, F->move ? WS_GOLD : RE_DIM, 0); re_pill(px + lx + 46, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 51, yy + 2, 1, RE_TXT);
+        /* row 3: area (cells around its place); chests: the gold amount (2026-12-16; arrows or typed) */ { const int chs = re_ischest(F), tg = re_typing == 7; if (chs) { if (tg) snprintf(nb, sizeof nb, "%s", re_tbuf); else if (F->gold > 0) snprintf(nb, sizeof nb, "%d", F->gold); else snprintf(nb, sizeof nb, "-"); } else snprintf(nb, sizeof nb, "%d", F->area > 0 ? F->area : 2);
+          ws_text(px + 8, yy, lk_ws_tr(chs ? "Gold" : "Walk range"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); if (tg) re_pill(px + lx + 16, yy - 1, 28, 13, RE_LINE); ws_text(px + lx + (chs ? 18 : 26), yy, nb, (chs ? F->gold > 0 : F->move) ? WS_GOLD : RE_DIM, 0); if (chs && F->gold > 0) ws_hit(px + lx + 15, yy - 1, px + lx + 45, yy + 12, WSH_RE, REH_FAREA * 100 + 2, NULL); re_pill(px + lx + 46, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 51, yy + 2, 1, RE_TXT);
           ws_hit(px + lx, yy - 1, px + lx + 14, yy + 12, WSH_RE, REH_FAREA * 100, NULL); ws_hit(px + lx + 46, yy - 1, px + lx + 60, yy + 12, WSH_RE, REH_FAREA * 100 + 1, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
-        ws_text(px + 8, yy, lk_ws_tr("Always (text pages; tabs with story flags come later)"), RE_DIM, pw - 16); yy += 14;
+        if (re_ischest(F)) {   /* chests (2026-12-16): instead of text pages, 'appears when the room is cleared' (row 4 = the new-page row of figures) */
+            ws_text(px + 8, yy, lk_ws_tr("A wooden chest. The small chests enemies drop stay the game's own random drops."), RE_DIM, pw - 16); yy += 14;
+            { const char *lt = lk_ws_tr("Appears when the room is cleared"), *ov = lk_ws_tr(F->after ? "On" : "Off"); const int wv = ws_tw(ov) + 14;
+              ws_text(px + 8, yy, lt, RE_DIM, pw - 24 - wv); re_pill(px + pw - 6 - wv, yy - 2, wv, 15, F->after ? 0xFF2A5A30u : RE_CARD); ws_text(px + pw - 6 - wv + 7, yy - 1, ov, F->after ? WS_GOLD : RE_TXT, 0);
+              ws_hit(px + 4, yy - 2, px + pw - 6, yy + 13, WSH_RE, REH_FPADD * 100, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 14; row++; } }
+        else { ws_text(px + 8, yy, lk_ws_tr("Always (text pages; tabs with story flags come later)"), RE_DIM, pw - 16); yy += 14;
         for (int k = 0; k < F->npage; k++) { const int ty = re_typing == 3 && re_tpage == k; snprintf(nb, sizeof nb, "%d", k + 1); ws_text(px + 8, yy, nb, RE_DIM, 0);
             re_pill(px + 22, yy - 1, pw - 48, 13, ty ? RE_LINE : RE_CARD); const int xe = ws_text(px + 26, yy, ty ? re_tbuf : F->page[k], RE_TXT, pw - 56); if (ty && (SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, yy, 1, 11, WS_GOLD);
             ws_hit(px + 22, yy - 1, px + pw - 26, yy + 12, WSH_RE, REH_FPG * 100 + k, NULL); ws_text(px + pw - 18, yy, "x", 0xFFE08080u, 0); ws_hit(px + pw - 22, yy - 1, px + pw - 6, yy + 12, WSH_RE, REH_FPDEL * 100 + k, NULL);
             if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 14; row++; }
         if (F->npage < RE_FPG) { const int ty = re_typing == 3 && re_tpage == F->npage; if (ty) { re_pill(px + 22, yy - 1, pw - 48, 13, RE_LINE); const int xe = ws_text(px + 26, yy, re_tbuf, RE_TXT, pw - 56); if ((SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, yy, 1, 11, WS_GOLD); }
             else { const int xe = ws_text(px + 26, yy, lk_ws_tr("+ New page"), WS_GREEN, 0); ws_hit(px + 22, yy - 1, xe + 4, yy + 12, WSH_RE, REH_FPADD * 100, NULL); }
-            if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 14; row++; }
+            if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 14; row++; } }
         yy = py + ph - 20;
         { const char *dt = lk_ws_tr("Delete figure"), *ok = lk_ws_tr("Done"); const int w1 = ws_tw(dt) + 14, w2 = ws_tw(ok) + 14;
           re_pill(px + 6, yy, w1, 15, 0xFF6A2A30u); ws_text(px + 13, yy + 1, dt, RE_TXT, 0); ws_hit(px + 6, yy, px + 6 + w1, yy + 15, WSH_RE, REH_FDEL * 100, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, w1 + 4, 19, WS_GOLD);
@@ -1085,6 +1103,22 @@ static void re_zoom(int d) { const int z = re_z + d; if (z < 0 || z > 2) return;
 static int re_test(void);
 static int re_figspd(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return F->speed > 0 ? F->speed : fi >= 0 ? re_cat->fig[fi].speed : 1; }   /* units per frame */
 static const char *re_mvname(const re_fig *F) { const int v = re_figspd(F); return !F->move ? "Stands still" : v >= 8 ? "Races" : v >= 4 ? "Runs" : v >= 2 ? "Walks fast" : "Walks around"; }
+static int re_ischest(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return fi >= 0 && re_cat->fig[fi].group == 2; }   /* 2026-12-16 */
+static const char *re_itemname(int id, char *b, size_t n) {   /* the item's name in the game's language (the workshop's Names rows "item:NN", the player's own names included), else English */
+    char key[16]; const char *c = lk_ws_curcode(), *t = NULL; snprintf(key, sizeof key, "item:%02d", id);
+    for (int L = 0; L < lk_ws_nlang && !t; L++) { if (strcmp(lk_ws_langs[L].code, c)) continue;
+        for (int i = lk_ws_langs[L].r0; i < lk_ws_langs[L].r1; i++) { const lk_ws_row_t *r = &lk_ws_rows[i]; if (strcmp(r->blk, "names") || strcmp(r->key, key)) continue; t = *r->mod ? r->mod : *r->cur ? r->cur : lk_ws_orig(r); break; } }
+    if (!t || !*t) for (int i = 0; i < lk_ws_nrows && (!t || !*t); i++) { const lk_ws_row_t *r = &lk_ws_rows[i]; if (!strcmp(r->blk, "names") && !strcmp(r->key, key)) t = lk_ws_orig(r); }
+    size_t k = 0; for (const char *q = t ? t : ""; *q && k + 1 < n; q++) { if (*q == '{') { const char *e = strchr(q, '}'); if (!e) break; if (!strncmp(q, "{BreakSpace}", 12) || !strncmp(q, "{BreakPoint}", 12)) { if (k && b[k - 1] != ' ') b[k++] = ' '; } q = e; continue; } b[k++] = *q; }
+    b[k] = 0; if (!k) snprintf(b, n, "Item %d", id); return b;
+}
+static const char *re_chname(const re_fig *F, char *b, size_t n) {   /* the chest's content in words */
+    if (F->gold > 0) { snprintf(b, n, "%s", lk_ws_tr("Gold")); return b; } if (F->item == 0x3F) { snprintf(b, n, "%s", lk_ws_tr("Empty")); return b; } return re_itemname(F->item, b, n); }
+static void re_chstep(re_fig *F, int d) {   /* content: gold -> items $00..$39 -> life stock $3E -> empty $3F -> gold */
+    static const int L[] = { 0x3A, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57, 0x3E, 0x3F }; const int N = (int)(sizeof L / sizeof L[0]);
+    int k = 0; const int cur = F->gold > 0 ? 0x3A : F->item; for (int i = 0; i < N; i++) if (L[i] == cur) k = i;
+    k = (k + d + N) % N; F->item = L[k]; F->gold = L[k] == 0x3A ? (F->gold > 0 ? F->gold : 100) : 0; re_snap(); }
+static void re_goldstep(re_fig *F, int d) { const int g = F->gold, st = g < 100 ? 10 : g < 1000 ? 50 : g < 10000 ? 500 : 1000; if (F->gold <= 0) return; F->gold += d * st; if (F->gold < 1) F->gold = 1; if (F->gold > 30000) F->gold = 30000; re_snap(); }
 static int re_isfoe(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return fi >= 0 && re_cat->fig[fi].group == 1; }
 static const char *re_foename(const re_fig *F) { return F->fight ? (F->wave ? "Fights, comes as a wave" : "Fights") : (F->move ? "Talks, walks around" : "Talks, stands"); }
 static void re_foestep(re_fig *F, int d) {   /* talks + stands -> talks + walks -> fights -> fights as a wave (the wave: when another enemy is defeated, stage 2) */
@@ -1126,12 +1160,14 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_FNAME: if (re_fpi >= 0) { re_typing = 2; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.f[re_fpi].name); SDL_StartTextInput(); } return 1;
     case REH_FFACE: if (re_fpi >= 0) { re_m.f[re_fpi].face = (re_m.f[re_fpi].face + (arg ? 1 : 3)) & 3; re_snap(); } return 1;
     case REH_FPG: if (re_fpi >= 0 && arg < re_m.f[re_fpi].npage) { re_typing = 3; re_tpage = arg; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.f[re_fpi].page[arg]); SDL_StartTextInput(); } return 1;
-    case REH_FPADD: if (re_fpi >= 0 && re_m.f[re_fpi].npage < RE_FPG) { re_typing = 3; re_tpage = re_m.f[re_fpi].npage; re_tbuf[0] = 0; SDL_StartTextInput(); } return 1;
+    case REH_FPADD: if (re_fpi >= 0 && re_ischest(&re_m.f[re_fpi])) { re_fig *F = &re_m.f[re_fpi]; F->after = !F->after; re_say(F->after ? "The chest appears when every enemy of the room (waves too) is defeated." : "The chest stands there from the start.", WS_GOLD); re_snap(); return 1; }   /* chests: appears when cleared (2026-12-16) */
+    if (re_fpi >= 0 && re_m.f[re_fpi].npage < RE_FPG) { re_typing = 3; re_tpage = re_m.f[re_fpi].npage; re_tbuf[0] = 0; SDL_StartTextInput(); } return 1;
     case REH_FPDEL: if (re_fpi >= 0 && arg < re_m.f[re_fpi].npage) { re_fig *F = &re_m.f[re_fpi]; for (int k = arg; k + 1 < F->npage; k++) memcpy(F->page[k], F->page[k + 1], sizeof F->page[0]); F->npage--; re_snap(); } return 1;
     case REH_FDEL: if (re_fpi >= 0 && re_fpi < re_m.nf) { memmove(&re_m.f[re_fpi], &re_m.f[re_fpi + 1], (size_t)(re_m.nf - re_fpi - 1) * sizeof re_m.f[0]); re_m.nf--; re_fpi = -1; re_fpop = 0; re_snap(); re_say("Figure taken out.", WS_GREEN); } return 1;
     case REH_FOK: re_fpop = 0; return 1;
-    case REH_FMOVE: if (re_fpi >= 0) { re_fig *F = &re_m.f[re_fpi]; if (re_isfoe(F)) re_foestep(F, arg ? 1 : -1); else re_mvstep(F, arg ? 1 : -1); } return 1;   /* stands still -> walks (1) -> fast (2) -> runs (4) -> races (8) (2026-12-13) */
-    case REH_FAREA: if (re_fpi >= 0) { re_fig *F = &re_m.f[re_fpi]; F->area += arg ? 1 : -1; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; re_snap(); } return 1;
+    case REH_FMOVE: if (re_fpi >= 0) { re_fig *F = &re_m.f[re_fpi]; if (re_ischest(F)) re_chstep(F, arg ? 1 : -1); else if (re_isfoe(F)) re_foestep(F, arg ? 1 : -1); else re_mvstep(F, arg ? 1 : -1); } return 1;   /* stands still -> walks (1) -> fast (2) -> runs (4) -> races (8) (2026-12-13) */
+    case REH_FAREA: if (re_fpi >= 0 && re_ischest(&re_m.f[re_fpi])) { re_fig *F = &re_m.f[re_fpi]; if (arg == 2) { if (F->gold > 0) { re_typing = 7; snprintf(re_tbuf, sizeof re_tbuf, "%d", F->gold); SDL_StartTextInput(); } } else re_goldstep(F, arg ? 1 : -1); return 1; }   /* chests: gold amount (2026-12-16) */
+    if (re_fpi >= 0) { re_fig *F = &re_m.f[re_fpi]; F->area += arg ? 1 : -1; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; re_snap(); } return 1;
     case REH_XT: re_tsel = arg; re_exit_retarget(); re_xpop = 0; return 1;   /* a target row in the exit window: take it, close */
     case REH_XOK: re_xpop = 0; return 1;
     case REH_XLOCK: if (re_selx >= 0 && re_selx < re_m.ne) { re_m.e[re_selx].lock = !re_m.e[re_selx].lock;   /* 2026-12-16: shut until the room is cleared */
@@ -1191,7 +1227,7 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
             if (ed & U) { if (re_fprow > 0) re_fprow--; return 1; } if (ed & D) { if (re_fprow + 1 < nr) re_fprow++; return 1; }
             if ((ed & (Lf | Rt)) && r == 1) return re_hit(REH_FFACE * 100 + ((ed & Rt) ? 1 : 0)); if ((ed & (Lf | Rt)) && r == 2) return re_hit(REH_FMOVE * 100 + ((ed & Rt) ? 1 : 0)); if ((ed & (Lf | Rt)) && r == 3) return re_hit(REH_FAREA * 100 + ((ed & Rt) ? 1 : 0));
             if ((ed & (Lf | Rt)) && r == nr - 2) { re_fprow = nr - 1; return 1; } if ((ed & Lf) && r == nr - 1) { re_fprow = nr - 2; return 1; }
-            if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) { if (r == 0) return re_hit(REH_FNAME * 100); if (r == 1 || r == 3) return 1; if (r == 2) return re_hit(REH_FMOVE * 100 + 1); if (r >= 4 && r < 4 + F->npage) return re_hit(REH_FPG * 100 + r - 4);
+            if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) { if (r == 0) return re_hit(REH_FNAME * 100); if (r == 3 && re_ischest(F)) return re_hit(REH_FAREA * 100 + 2); if (r == 1 || r == 3) return 1; if (r == 2) return re_hit(REH_FMOVE * 100 + 1); if (r >= 4 && r < 4 + F->npage) return re_hit(REH_FPG * 100 + r - 4);
                 if (F->npage < RE_FPG && r == 4 + F->npage) return re_hit(REH_FPADD * 100); if (r == nr - 2) return re_hit(REH_FDEL * 100); return re_hit(REH_FOK * 100); }
             if ((ve & 4u) && r >= 4 && r < 4 + F->npage) return re_hit(REH_FPDEL * 100 + r - 4);
             return re_poll(); }
@@ -1346,6 +1382,7 @@ static void lk_re_typedone(int keep) {   /* typing finished: Enter / confirm kee
         if (re_tpage < F->npage) { if (re_tbuf[0]) snprintf(F->page[re_tpage], sizeof F->page[0], "%s", re_tbuf); else { for (int k = re_tpage; k + 1 < F->npage; k++) memcpy(F->page[k], F->page[k + 1], sizeof F->page[0]); F->npage--; } re_snap(); }   /* an emptied page goes */
         else if (re_tbuf[0] && F->npage < RE_FPG) { snprintf(F->page[F->npage++], sizeof F->page[0], "%s", re_tbuf); re_snap(); }
         return; }
+    if (kind == 7) { if (keep && re_fpi >= 0 && re_fpi < re_m.nf) { const int v = atoi(re_tbuf); if (v > 0) { re_m.f[re_fpi].gold = v > 30000 ? 30000 : v; re_m.f[re_fpi].item = 0x3A; re_snap(); } } return; }   /* a chest's gold amount (2026-12-16) */
     if (kind == 6) { if (keep && re_renfold >= 0 && re_renfold < re_nfold) { char *q = re_tbuf; while (*q == ' ') q++; size_t L = strlen(q); while (L && q[L - 1] == ' ') q[--L] = 0; char old[48]; snprintf(old, sizeof old, "%s", re_foldn[re_renfold]);
         if (*q && strcmp(q, old)) { re_refolder(old, q); re_say("Folder renamed.", WS_GREEN); } } re_renfold = -1; return; }   /* rename a folder */
     if (kind == 5) { if (keep) { char *q = re_tbuf; while (*q == ' ') q++; size_t L = strlen(q); while (L && q[L - 1] == ' ') q[--L] = 0; if (*q) { re_newfolder(q); re_say("Folder made: new rooms go into it.", WS_GREEN); } } return; }   /* 'New folder' */
