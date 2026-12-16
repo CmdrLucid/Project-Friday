@@ -268,7 +268,7 @@
   {
    "type": 0,
    "key": "miro_1",
-   "label": "Miro (Mir Tower)",
+   "label": "Miro",
    "group": "enemy"
   },
   {
@@ -658,7 +658,7 @@
   {
    "type": 159,
    "key": "miro_2",
-   "label": "Miro 2",
+   "label": "Miro",
    "group": "enemy"
   },
   {

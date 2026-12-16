@@ -78,7 +78,7 @@ static int re_focus, re_lsel, re_szsel;   /* pad areas (R2): 0 = the room, 1 = t
 static void re_snap(void); static void re_rows(void);   /* (folders, 2026-12-13) */
 static void re_say(const char *m, uint32_t c) { snprintf(re_msg, sizeof re_msg, "%s", lk_ws_tr(m)); re_msgc = c; }
 static const char *re_mvname(const re_fig *F); static void re_mvstep(re_fig *F, int d);
-static int re_nofight(const re_fig *F);   /* Miro of Mir Tower (type 0) never fights (below) */ static int re_isfoe(const re_fig *F); static const char *re_foename(const re_fig *F); static void re_foestep(re_fig *F, int d);   /* enemies (2026-12-14): the Behaviour row = talks (stands / walks) or fights (at once / as a wave) */   /* figure Movement row (speeds, 2026-12-13) */
+static void re_miroset(re_fig *F);   /* one Miro in the editor (below) */ static int re_isfoe(const re_fig *F); static const char *re_foename(const re_fig *F); static void re_foestep(re_fig *F, int d);   /* enemies (2026-12-14): the Behaviour row = talks (stands / walks) or fights (at once / as a wave) */   /* figure Movement row (speeds, 2026-12-13) */
 
 /* ---------- files ---------- */
 static int re_load(const char *file); static void re_compose(void); static int re_poll(void); static int lk_re_typing(void); static void lk_re_typedone(int keep);
@@ -204,7 +204,7 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
         if (!fk || !fk->s) continue; memset(F, 0, sizeof *F); snprintf(F->fig, sizeof F->fig, "%s", fk->s); F->x = lkj_i(at, 0, 0); F->y = lkj_i(at, 1, 0); F->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2; snprintf(F->name, sizeof F->name, "%s", nm && nm->s ? nm->s : "");
         { lkj *mv = lkj_get(e, "move"), *ar = lkj_get(e, "area"); F->move = mv && mv->s && !strcmp(mv->s, "walk"); F->area = ar && ar->t == 1 ? (int)ar->n : 2; if (F->area < 1 || F->area > 6) F->area = 2; }   /* stage 2 (2026-12-12): walks around */
         { lkj *sp = lkj_get(e, "speed"); F->speed = sp && sp->t == 1 ? (int)sp->n : 0; }   /* 0 = the figure's own speed */
-        { lkj *ft = lkj_get(e, "fight"), *wv = lkj_get(e, "wave"), *cn = lkj_get(e, "count"); F->fight = ft && ft->t == 5 && !re_nofight(F); F->wave = !F->fight ? 0 : wv && wv->t == 5 ? 1 : wv && wv->t == 1 ? (wv->n < 0 ? 0 : wv->n > 9 ? 9 : (int)wv->n) : 0; F->count = cn && cn->t == 1 ? (cn->n < 1 ? 1 : cn->n > 20 ? 20 : (int)cn->n) : 1; }   /* (old files: "wave": true = wave 1) */
+        { lkj *ft = lkj_get(e, "fight"), *wv = lkj_get(e, "wave"), *cn = lkj_get(e, "count"); F->fight = ft && ft->t == 5; re_miroset(F); F->wave = !F->fight ? 0 : wv && wv->t == 5 ? 1 : wv && wv->t == 1 ? (wv->n < 0 ? 0 : wv->n > 9 ? 9 : (int)wv->n) : 0; F->count = cn && cn->t == 1 ? (cn->n < 1 ? 1 : cn->n > 20 ? 20 : (int)cn->n) : 1; }   /* (old files: "wave": true = wave 1) */
         { lkj *it = lkj_get(e, "item"), *gd = lkj_get(e, "gold"), *af = lkj_get(e, "after_clear"), *mk = lkj_get(e, "mark"); F->gold = gd && gd->t == 1 ? (int)gd->n : 0; F->item = F->gold > 0 ? 0x3A : it && it->t == 1 ? (int)it->n : 0x3F; F->after = af && af->t == 5; F->mark = mk && mk->t == 1 ? (int)mk->n : -1; }   /* chests (2026-12-16) */   /* fighting enemy (2026-12-14) */
         { lkj *t0 = tk && tk->t == 3 ? tk->v : NULL, *pg = t0 ? lkj_get(t0, "pages") : NULL, *pe; for (pe = pg && pg->t == 3 ? pg->v : NULL; pe && F->npage < RE_FPG; pe = pe->next) if (pe->s) snprintf(F->page[F->npage++], sizeof F->page[0], "%s", pe->s); }
         m->nf++; }
@@ -279,7 +279,7 @@ static const char *re_items(int cat, int k) {   /* palette item k of a category 
     if (cat == 2) { static char ln[8][24]; if (k < re_cat->ns) return re_cat->st[k].name; k -= re_cat->ns; if (k < re_cat->nld && k < 8) { snprintf(ln[k], 24, "lad:%s", re_cat->ld[k].name); return ln[k]; } return NULL; }   /* stairs, then the ladder styles (2026-12-13) */
     if (cat == 3) return k == 0 ? "exit" : k == 1 && re_cat->nbw ? "cave_door" : NULL;   /* 'Cave door' (user 2026-12-12): the door in a back wall + its exit in one step */   /* one card 'Exit': an exit looks like the ground it joins (user 2026-12-12); the Destel dirt path look is no longer offered */
     if (cat == 5) return k < re_cat->ng ? re_cat->gr[k].key : NULL;
-    if (RE_FIG(cat)) { const int g = cat == 6 ? 1 : cat == 7 ? 2 : 0; for (int i = 0; i < re_cat->nfig; i++) if (re_cat->fig[i].group == g && k-- == 0) return re_cat->fig[i].key; return NULL; }   /* own figures (2026-12-12); tab 6 = the enemies (2026-12-14) */
+    if (RE_FIG(cat)) { const int g = cat == 6 ? 1 : cat == 7 ? 2 : 0; for (int i = 0; i < re_cat->nfig; i++) if (re_cat->fig[i].group == g && strcmp(re_cat->fig[i].key, "miro_2") && k-- == 0) return re_cat->fig[i].key; return NULL; }   /* own figures (2026-12-12); tab 6 = the enemies (2026-12-14) */
     return NULL;
 }
 static int re_trow(int k, int *fi, int *ei) {   /* target row k (k >= 1): own room file fi, its exit ei (-1 = the room itself: linked by order); 0 = past the end */
@@ -352,8 +352,7 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         re_fig *F = &m->f[m->nf]; memset(F, 0, sizeof *F); snprintf(F->fig, sizeof F->fig, "%s", it); F->x = x; F->y = y; F->face = 2; F->area = 2; snprintf(F->name, sizeof F->name, "%s", re_elname(it));
         if (cat == 7) { int nch = 0; for (int i = 0; i < m->nf; i++) nch += re_ischest(&m->f[i]); F->item = 0x3A; F->gold = 100; F->mark = -1; F->face = strcmp(F->fig, "chest_box") ? 0 : 1;   /* (wood: NE, box: SE) */   /* a chest (2026-12-16): 100 gold until its window says otherwise */
             m->nf++; re_snap(); re_say(nch >= 12 ? "Chest set. At most 12 chests per room; this one is left out." : "Chest set (100 gold). Click it to choose what is inside.", nch >= 12 ? WS_RED : WS_GREEN); return; }
-        if (cat == 6 && re_nofight(F)) { m->nf++; re_snap(); re_say("This Miro (Mir Tower) cannot be defeated (in the original he only appears and vanishes): he talks. For a Miro fight take 'Miro 2'.", WS_RED); return; }
-        if (cat == 6) { int nfo = 0; for (int i = 0; i < m->nf; i++) if (m->f[i].fight) nfo += m->f[i].count > 0 ? m->f[i].count : 1; F->fight = 1; F->count = 1; F->wave = 0;   /* an enemy fights by default (user 2026-12-14); click it to make it talk or come as a wave */
+        if (cat == 6) { int nfo = 0; for (int i = 0; i < m->nf; i++) if (m->f[i].fight) nfo += m->f[i].count > 0 ? m->f[i].count : 1; F->fight = 1; F->count = 1; F->wave = 0; re_miroset(F);   /* an enemy fights by default (user 2026-12-14); click it to make it talk or come as a wave */
             m->nf++; re_snap(); re_say(nfo >= 72 ? "Enemy set. At most 72 enemies fight per room; this one is left out." : "Enemy set: it fights. Click it for its wave and count.", nfo >= 72 ? WS_RED : WS_GREEN);   /* 6 pages of 12 (tools/patch_ownfoe.py v4) */ return; }
         m->nf++; re_snap(); re_say("Figure set. Click it for its name and text.", WS_GREEN); return; }
     if (x < 0 || y < 0 || x >= m->W || y >= m->H) return;
@@ -1141,13 +1140,12 @@ static void re_chstep(re_fig *F, int d) {   /* content: gold -> items $00..$39 -
     k = (k + d + N) % N; F->item = L[k]; F->gold = L[k] == 0x3A ? (F->gold > 0 ? F->gold : 100) : 0; re_snap(); }
 static void re_goldstep(re_fig *F, int d) { const int g = F->gold, st = g < 100 ? 10 : g < 1000 ? 50 : g < 10000 ? 500 : 1000; if (F->gold <= 0) return; F->gold += d * st; if (F->gold < 1) F->gold = 1; if (F->gold > 30000) F->gold = 30000; re_snap(); }
 static int re_isfoe(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return fi >= 0 && re_cat->fig[fi].group == 1; }
-static int re_nofight(const re_fig *F) { return !strcmp(F->fig, "miro_1"); }   /* Miro as in Mir Tower (type 0, user 2026-12-16; Mir the wizard is type 124): 0 HP in the original (he appears, casts, vanishes), cannot be defeated: talks only */
+static void re_miroset(re_fig *F) { if (!strcmp(F->fig, "miro_1") || !strcmp(F->fig, "miro_2")) snprintf(F->fig, sizeof F->fig, "%s", F->fight ? "miro_2" : "miro_1"); }   /* user 2026-12-16: ONE Miro in the editor (same picture); fighting = miro_2 (type 159, Cave Miro: 220 HP), talking = miro_1 (type 0, Miro as in Mir Tower: 0 HP, appears / vanishes, cannot be defeated); miro_2 is not offered in the palette */
 static const char *re_foename(const re_fig *F) { return F->fight ? "Fights" : (F->move ? "Talks, walks around" : "Talks, stands"); }   /* (2026-12-16: waves have their own rows Comes / Count) */
 static void re_foestep(re_fig *F, int d) {   /* talks + stands -> talks + walks -> fights (2026-12-16: the wave and the count are rows of their own) */
     int k = F->fight ? 2 : F->move ? 1 : 0; const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1;
     k = (k + d + 3) % 3; if (k == 1 && fi >= 0 && !re_cat->fig[fi].walks) k = (k + d + 3) % 3;   /* (no walk animation: never walks around) */
-    if (k == 2 && re_nofight(F)) { k = (k + d + 3) % 3; if (k == 1 && fi >= 0 && !re_cat->fig[fi].walks) k = (k + d + 3) % 3; if (k == 2) k = 0; re_say("This Miro (Mir Tower) cannot be defeated (in the original he only appears and vanishes): he talks. For a Miro fight take 'Miro 2'.", WS_RED); }
-    F->fight = k == 2; F->move = k == 1; if (F->count < 1) F->count = 1;
+    F->fight = k == 2; F->move = k == 1; if (F->count < 1) F->count = 1; re_miroset(F);
     re_snap();
 }
 static void re_mvstep(re_fig *F, int d) {   /* the Movement row (user 2026-12-13): stands still, walks around (1 unit per frame), walks fast (2), runs (4), races (8) = the original's speeds;
