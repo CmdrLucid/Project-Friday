@@ -196,3 +196,5 @@ wieder oeffnen'. Sketch (not started):
   (lockA), walks out after the last wave died (lockB, room 1024 -> 726), re-entering the cleared room (rl_self.json) loads it without
   enemies and gates (lockC). Test aid LANDSTALKER_OWNFOE_GATES (type:facing per direction).
 * LATER (user): a chest appears when cleared (needs chests in own rooms first).
+* BUG TEST (v15): gates idle (behaviour 0; their own script opened them when the slots were empty before a wave), shown by us at the first
+  loop step; fighting + waves + gates > 15 -> pages; lk_fo_live reads page entities; editor test resets the bit (lk_fo_forget).

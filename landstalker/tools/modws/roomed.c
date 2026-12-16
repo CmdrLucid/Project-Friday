@@ -1158,6 +1158,7 @@ static int re_test(void) {   /* START: save, compose in the game; 1 = the worksh
                                one had to close the workshop AND the Start menu by hand; now the workshop closes itself and func_table.c lk_or_autoback closes the menu) */
     char p[900]; extern int lk_or_test(const char *json);
     if (!re_save(p, sizeof p)) { re_say("Could not save!", WS_RED); return 0; }
+    { extern void lk_fo_forget(int f); if (re_m.cflag >= 0) lk_fo_forget(re_m.cflag); }   /* 2026-12-16: a test from the editor starts the room uncleared (else a room cleared once in this session stayed empty) */
     { const int rc = lk_or_test(p);
       if (rc == -2) { re_say("Saved. Load a game first to test the room.", WS_GOLD); return 0; }   /* file select: no game running yet */
       if (rc < 0) { re_say("The room could not be built (see the console).", WS_RED); return 0; } }
