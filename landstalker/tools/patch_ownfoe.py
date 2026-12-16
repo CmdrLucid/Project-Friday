@@ -33,7 +33,7 @@ usage: patch_ownfoe.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
 if len(sys.argv) > 2 and sys.argv[2] == "late":   # v6: at the end of build.sh (after the light patches wrote the 'pixel already drawn' test): own rooms draw overlapping figures by depth
-    VL = "LK_OWNFOE_LATE v2"
+    VL = "LK_OWNFOE_LATE v3"
     p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c"); s = open(p).read()
     if VL not in s:
         a = "if (lk_o_spr[Y][X] & 0x200) { if (lk_lt_hide"
@@ -52,9 +52,63 @@ if len(sys.argv) > 2 and sys.argv[2] == "late":   # v6: at the end of build.sh (
       lk_lt_nf++; }
     { static int dbg = -1, c; if (dbg < 0) dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL; if (dbg && lk_fo_ltn && ++c % 120 == 0) { int q, ne = 0; for (q = 0; q < lk_lt_nf; q++) ne += lk_lt_f[q].tag >= 244; printf("ownfoe: light list %d figures, %d of them from other pages (%d wanted)\\n", lk_lt_nf, ne, lk_fo_ltn); fflush(stdout); } } }
 """ + a, 1)
-        open(p, "w").write(s); print("vdp_render.c patched: %s (%d sprite pixel writers draw nearer figures over farther ones in own rooms; light list)" % (VL, n))
+        MOD = r"""/* ---- LK_FOPART v1 (tools/patch_ownfoe.py late, v11): the 'magic' before a waiting enemy comes: light gathers at its place, a short burst when it is there.
+   Screen particles relative to the place's screen point (recomputed every frame from the world place + camera: they stay with the room), mixed in like LK_DISSOLVE. */
+extern int lk_fo_sparkq(int room, int i, int *x, int *y, int *z, int *t); extern int lk_fo_finpop(int room, int *x, int *y, int *z);
+#define LK_FP_N 900
+typedef struct { int16_t wx, wy, wz; float ox, oy, vx, vy; uint32_t rgb; uint8 age, life, in; } lk_fp_p;
+static lk_fp_p lk_fp_ps[LK_FP_N]; static int lk_fp_np, lk_fp_room = -1; static long lk_fp_frame = -1; static uint32_t lk_fp_rng = 4711u;
+static uint32_t lk_fp_buf[224][LK_OSW]; static uint8 lk_fp_line[224];
+static float lk_fp_rnd(void) { lk_fp_rng = lk_fp_rng * 1664525u + 1013904223u; return (float)((lk_fp_rng >> 8) & 0xFFFF) / 65536.0f; }
+static const uint32_t lk_fp_col[4] = { 0xFFE89Au, 0xFFFFFFu, 0xA8ECFFu, 0xFFC860u };   /* gold, white, light cyan, deep gold */
+static int lk_fp_scr(int wx, int wy, int wz, float *sx, float *sy) {   /* world point -> screen pixel (as lk_o_formula: CheckEntityOnScreen sub_4144) */
+  const int a = (int16_t)(wx - wz - (int16_t)SW(0xFF1200)), b = (int16_t)(wy - wz - (int16_t)SW(0xFF1202));
+  *sx = (float)(a - b + 0x120 - 128 + lk_wide_e); *sy = (float)(((((uint16_t)(a + b)) >> 1) + 0xE8) & 0x7FF) - 128.0f; return 1; }   /* (& $7FF as the game's formula: a + b may be negative) */
+static void lk_fp_put(int x, int y, uint32_t rgb, float a) {
+  if (y < 0 || y >= 224 || x < 0 || x >= LK_OSW || a <= 0.0f) return; if (a > 1.0f) a = 1.0f;
+  { uint32_t al = (uint32_t)(a * 255.0f); if ((lk_fp_buf[y][x] >> 24) < al) lk_fp_buf[y][x] = (al << 24) | (rgb & 0xFFFFFF); lk_fp_line[y] = 1; } }
+static void lk_fp_add(int wx, int wy, int wz, float ox, float oy, float vx, float vy, int life, int in) {
+  lk_fp_p *P; if (lk_fp_np >= LK_FP_N) return; P = &lk_fp_ps[lk_fp_np++];
+  P->wx = (int16_t)wx; P->wy = (int16_t)wy; P->wz = (int16_t)wz; P->ox = ox; P->oy = oy; P->vx = vx; P->vy = vy; P->rgb = lk_fp_col[(int)(lk_fp_rnd() * 4.0f) & 3]; P->age = 0; P->life = (uint8)life; P->in = (uint8)in; }
+static void lk_fp_step(void) {   /* once per frame (first composed line) */
+  int y, k, keep, room = SW(0xFF1204), x0, y0, z0, t, i;
+  lk_fp_frame = platform_frame_number();
+  for (y = 0; y < 224; y++) if (lk_fp_line[y]) { memset(lk_fp_buf[y], 0, sizeof lk_fp_buf[y]); lk_fp_line[y] = 0; }
+  if (room != lk_fp_room) { lk_fp_room = room; lk_fp_np = 0; }
+  if (room < 816) return;
+  for (i = 0; lk_fo_sparkq(room, i, &x0, &y0, &z0, &t); i++) { int q; const float f = (float)t / 40.0f;   /* gathering: new light from a ring, flying to the middle of the body */
+    if (t % 10 == 2 && getenv("LANDSTALKER_OWNFOE_LOG")) { float sx, sy; lk_fp_scr(x0, y0, z0, &sx, &sy); printf("ownfoe: particles %d at screen %.0f,%.0f (cam %d,%d, %d particles)\n", i, sx, sy, (int16_t)SW(0xFF1200), (int16_t)SW(0xFF1202), lk_fp_np); fflush(stdout); }
+    for (q = 0; q < 6 + (int)(f * 8.0f); q++) { const float an = lk_fp_rnd() * 6.2832f, r = 26.0f + lk_fp_rnd() * 18.0f - f * 10.0f, life = 12.0f + lk_fp_rnd() * 8.0f;
+      const float ox = cosf(an) * r, oy = sinf(an) * r * 0.75f - 16.0f; lk_fp_add(x0, y0, z0, ox, oy, -ox / life, -(oy + 16.0f) / life, (int)life, 1); }
+    { float sx, sy; int dx, dy; const float rr = 2.0f + f * 7.0f; lk_fp_scr(x0, y0, z0, &sx, &sy); sy -= 16.0f;   /* a soft glowing core that grows */
+      for (dy = -(int)rr - 1; dy <= (int)rr + 1; dy++) for (dx = -(int)rr - 1; dx <= (int)rr + 1; dx++) { const float d = sqrtf((float)(dx * dx) + (float)(dy * dy) * 1.6f) / rr; if (d < 1.0f) lk_fp_put((int)sx + dx, (int)sy + dy, d < 0.4f ? 0xFFFFFFu : 0xFFF0B0u, (1.0f - d) * (0.35f + 0.5f * f)); } } }
+  while (lk_fo_finpop(room, &x0, &y0, &z0)) { int q;   /* it came: a short burst */
+    for (q = 0; q < 110; q++) { const float an = lk_fp_rnd() * 6.2832f, sp = 0.8f + lk_fp_rnd() * 2.2f; lk_fp_add(x0, y0, z0, 0.0f, -16.0f, cosf(an) * sp, sinf(an) * sp * 0.75f - 0.3f, 10 + (int)(lk_fp_rnd() * 10.0f), 0); } }
+  for (k = 0, keep = 0; k < lk_fp_np; k++) { lk_fp_p *P = &lk_fp_ps[k]; float sx, sy, a;
+    if (++P->age >= P->life) continue;
+    P->ox += P->vx; P->oy += P->vy; if (!P->in) { P->vx *= 0.92f; P->vy *= 0.92f; }
+    a = P->in ? (float)P->age / (float)P->life : 1.0f - (float)P->age / (float)P->life;   /* gathering ones grow brighter, burst ones fade */
+    lk_fp_scr(P->wx, P->wy, P->wz, &sx, &sy);
+    { const int px = (int)(sx + P->ox), py = (int)(sy + P->oy); const float al = 0.5f + 0.5f * a;   /* 2 x 2 pixels, a dimmer cross around the bright ones */
+      lk_fp_put(px, py, P->rgb, al); lk_fp_put(px + 1, py, P->rgb, al); lk_fp_put(px, py + 1, P->rgb, al); lk_fp_put(px + 1, py + 1, P->rgb, al);
+      if (a > 0.5f) { lk_fp_put(px - 1, py, P->rgb, 0.4f * a); lk_fp_put(px + 2, py + 1, P->rgb, 0.4f * a); lk_fp_put(px, py - 1, P->rgb, 0.4f * a); lk_fp_put(px + 1, py + 2, P->rgb, 0.4f * a); } }
+    lk_fp_ps[keep++] = *P; }
+  lk_fp_np = keep; }
+static int lk_fp_linebegin(int line) { if (lk_fp_frame != platform_frame_number()) lk_fp_step(); return line >= 0 && line < 224 && lk_fp_line[line]; }
+static int lk_fp_pix(int line, int i, int col) { uint32_t b; if (i < 0 || i >= LK_OSW) return col; b = lk_fp_buf[line][i]; if (!(b >> 24)) return col; return lk_sfx_mix(col, b, b >> 24); }
+"""
+        a = "static void lk_own_row(PIXEL_OUT_T *row, int w, int line) {\n"
+        assert s.count(a) == 1, "vdp_render.c: lk_own_row not found"
+        s = s.replace(a, MOD + a, 1)
+        a = "    int lk_dz_ln = lk_dz_linebegin(line);"
+        assert s.count(a) == 1, "vdp_render.c: run patch_dissolve.py first"
+        s = s.replace(a, "    int lk_fp_ln = lk_fp_linebegin(line);   /* LK_FOPART v1 */\n" + a, 1)
+        a = "else col = lk_dz_pix(line, i, col); }   /* LK_GPULT v5 */   /* LK_DISSOLVE v2 */"
+        assert s.count(a) == 1, "vdp_render.c: LK_DISSOLVE pixel line (GPU light form) not found"
+        s = s.replace(a, a + "\n      if (lk_fp_ln && !black && src != 4) { if (lk_gl_k) { if (lk_fp_pix(line, i, col) != col) { lk_gl_p0 = (uint32_t)lk_fp_pix(line, i, (int)(0xFF000000u | lk_gl_p0)) & 0xFFFFFFu; lk_gl_p1 = (uint32_t)lk_fp_pix(line, i, (int)(0xFF000000u | lk_gl_p1)) & 0xFFFFFFu; } } else col = lk_fp_pix(line, i, col); }   /* LK_FOPART v1 (as LK_DISSOLVE with the GPU light) */", 1)
+        open(p, "w").write(s); print("vdp_render.c patched: %s (%d sprite pixel writers draw nearer figures over farther ones in own rooms; light list; LK_FOPART v1)" % (VL, n))
     sys.exit(0)
-VER = "LK_OWNFOE v9"   # v9 (2026-12-16): a wave enemy blinks for 48 game loop steps when it comes (Flags2 bit 6 = hidden, the game's own blink bit); v8 (2026-12-16): the pages not in the slots cost no Mega Drive time (lk_no_charge): 72 enemies slowed the emulated game loop (40.1 s instead of 36 s for 2100 frames); v7 (2026-12-15): light + shadows for the other pages' enemies (the 12 nearest to Nigel: tags 244..255); v6 (2026-12-15): own rooms: overlapping figures are drawn by depth (the nearer one wins), late part; v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
+VER = "LK_OWNFOE v11"   # v11 (2026-12-16, user: 'sonst mach selbst einen Partikeleffekt wie beim Schwert oder Gegner sterben'): the sparkle phase is an own particle effect (gold / white / light cyan light gathering at the place, a short burst when the enemy comes; late part LK_FOPART, mixed in like LK_DISSOLVE); the Ifrit fire stars of v10 are gone; v10 (2026-12-16, user: blinking alone is not enough, chose 'Magisches Funkeln'): six gold sparkle stars (graphic 104 = the Ifrit's fire star, its own colours) spiral in for 40 steps before a wave enemy comes, then a short blink; v9 (2026-12-16): a wave enemy blinks for 48 game loop steps when it comes (Flags2 bit 6 = hidden, the game's own blink bit); v8 (2026-12-16): the pages not in the slots cost no Mega Drive time (lk_no_charge): 72 enemies slowed the emulated game loop (40.1 s instead of 36 s for 2100 frames); v7 (2026-12-15): light + shadows for the other pages' enemies (the 12 nearest to Nigel: tags 244..255); v6 (2026-12-15): own rooms: overlapping figures are drawn by depth (the nearer one wins), late part; v5 (2026-12-15): waves with pages (a pool loaded first, one per defeated enemy into a free page slot) + no overlap between pages (cells of the other pages' enemies raised + blocked while a page moves and while Nigel moves); v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
 
 p = os.path.join(root, "src/bus.c"); s = open(p).read()
 if "lk_rom_poke8" not in s:
@@ -107,6 +161,13 @@ static void lk_fo_mkpal(int t, uint16_t *p) {   /* v2: the 16 colours type t sho
         if (v & 0x80) { if (pf == 1) for (i = 0; i < 7; i++) p[8 + i] = (uint16_t)lk_fo_w(0x1A4BA0u + 14u * (uint32_t)(v & 0x7F) + 2u * (uint32_t)i); }
         else for (i = 0; i < 6; i++) p[2 + i] = (uint16_t)lk_fo_w(0x1A47E0u + 12u * (uint32_t)(v & 0x7F) + 2u * (uint32_t)i); } } }
 }
+static void lk_fo_lutpal(int t, uint16_t *p) {   /* v10: the colours of type t straight from SpritePaletteLUT (lo 2..7, hi 8..14): for the sparkle stars (type 161, never placed in a room) */
+  uint32_t l = 0x1A453Au; int i; memset(p, 0, 16 * sizeof *p); p[1] = 0x0CCC;
+  for (; bus_read8(l) != 0xFF; l += 2u) { int v; if (bus_read8(l) != t) continue; v = bus_read8(l + 1u);
+    if (v & 0x80) for (i = 0; i < 7; i++) p[8 + i] = (uint16_t)lk_fo_w(0x1A4BA0u + 14u * (uint32_t)(v & 0x7F) + 2u * (uint32_t)i);
+    else for (i = 0; i < 6; i++) p[2 + i] = (uint16_t)lk_fo_w(0x1A47E0u + 12u * (uint32_t)(v & 0x7F) + 2u * (uint32_t)i); }
+}
+static void lk_fo_sparkpal(void) { int q; for (q = 0; q < lk_fo_pn && lk_fo_ptype[q] != 161; q++) ; if (q == lk_fo_pn && lk_fo_pn < 16) { lk_fo_ptype[lk_fo_pn] = 161; lk_fo_lutpal(161, lk_fo_ppal[lk_fo_pn]); lk_fo_pn++; } }
 static int lk_fo_dbg = -1;
 int lk_fo_pal_for(int room, int type) {   /* v2, vdp_render.c: 1.. = own colour table of this enemy type in this own room, 0 = the game's colours */
   int k; if (lk_fo_dbg < 0) lk_fo_dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL;   /* test aid: the own colour tables and the renderer's asks */
@@ -119,7 +180,7 @@ const uint16_t *lk_fo_palp(int k) { return (k >= 1 && k <= 16) ? lk_fo_ppal[k - 
 static int lk_fo_wroom = -1, lk_fo_nr; static uint8_t lk_fo_st[16], lk_fo_ty[16], lk_fo_snap[16][128];   /* v3: per loaded record (slot j + 1): 0 fighting, 1 waiting (wave), 2 defeated; its type; a waiting one's fresh slot */
 static gen_func_t lk_fo_o_loop; static int lk_fo_wnew;
 static int lk_fo_bn, lk_fo_tick; static int16_t lk_fo_bl[16][3];   /* v9: blinking newcomers: page (-1 = no pages), slot, steps left */
-static void lk_fo_blink_add(int p, int k) { if (lk_fo_bn < 16) { lk_fo_bl[lk_fo_bn][0] = (int16_t)p; lk_fo_bl[lk_fo_bn][1] = (int16_t)k; lk_fo_bl[lk_fo_bn][2] = 48; lk_fo_bn++; } }
+static void lk_fo_blink_add(int p, int k) { if (lk_fo_bn < 16) { lk_fo_bl[lk_fo_bn][0] = (int16_t)p; lk_fo_bl[lk_fo_bn][1] = (int16_t)k; lk_fo_bl[lk_fo_bn][2] = 18; lk_fo_bn++; } }
 static uint8_t *lk_fo_pagebyte(int p, int k, int off);
 static void lk_fo_blink_step(void) {   /* v9: once per game loop step: the newcomers blink (Flags2 +0C bit 6, as the game's own hurt blink), visible again at the end */
   int i; lk_fo_tick++;
@@ -132,19 +193,59 @@ static int lk_fo_gone(int j) {   /* v3: the fighting enemy of record j is defeat
   const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)j;
   return (bus_read8(a + 8u) & 1) || bus_read8(a) == 0x7F || bus_read8(a + 0x3Bu) != lk_fo_ty[j];
 }
+#define LK_FO_SPN 40   /* v10: steps of the sparkle before the enemy comes */
+static int lk_fo_sn; static int16_t lk_fo_sq[16][6];   /* v10: sparkles: world centre x, y, z, steps done, kind (0 small room wave index, 1 page pool index), index */
+static uint8_t lk_fo_sbase[16][128];   /* the enemy's slot bytes (the virtual sparkle entities are built from them) */
+static int lk_fo_sroom = -1;
+static void lk_fo_spark_add(const uint8_t *e, int kind, int idx, int room) {
+  if (lk_fo_sn >= 16) return; lk_fo_sroom = room;
+  lk_fo_sq[lk_fo_sn][0] = (int16_t)(e[0] * 16 + e[2]); lk_fo_sq[lk_fo_sn][1] = (int16_t)(e[1] * 16 + e[3]);   /* (from the cell + sub cell: the centre words of a kept slot can still be 0) */ lk_fo_sq[lk_fo_sn][2] = (int16_t)((e[0x12] << 8) | e[0x13]);
+  lk_fo_sq[lk_fo_sn][3] = 0; lk_fo_sq[lk_fo_sn][4] = (int16_t)kind; lk_fo_sq[lk_fo_sn][5] = (int16_t)idx; memcpy(lk_fo_sbase[lk_fo_sn], e, 128); lk_fo_sn++; lk_fo_sparkpal();
+}
+static int16_t lk_fo_fin[16][3]; static int lk_fo_nfin;   /* v11: places where a waiting enemy just came (the burst) */
+int lk_fo_sparkq(int room, int i, int *x, int *y, int *z, int *t) {   /* v11, vdp_render.c: the i-th gathering sparkle: world place + steps done (of 40) */
+  if (room != lk_fo_sroom || i < 0 || i >= lk_fo_sn) return 0;
+  *x = lk_fo_sq[i][0]; *y = lk_fo_sq[i][1]; *z = lk_fo_sq[i][2]; *t = lk_fo_sq[i][3];
+  if (lk_fo_dbg > 0 && *t % 10 == 1) { printf("ownfoe: sparkle %d at world %d,%d,%d step %d\n", i, *x, *y, *z, *t); fflush(stdout); }
+  return 1;
+}
+int lk_fo_finpop(int room, int *x, int *y, int *z) {   /* v11, vdp_render.c: one 'it came' event (the burst), 0 = none */
+  if (!lk_fo_nfin) return 0; lk_fo_nfin--; if (room != lk_fo_sroom) return 0;
+  *x = lk_fo_fin[lk_fo_nfin][0]; *y = lk_fo_fin[lk_fo_nfin][1]; *z = lk_fo_fin[lk_fo_nfin][2]; return 1;
+}
+static void lk_fo_spark_del2(int s);
+static void lk_fo_spark_del(int s) { if (s >= 0 && s < lk_fo_sn && lk_fo_nfin < 16) { lk_fo_fin[lk_fo_nfin][0] = lk_fo_sq[s][0]; lk_fo_fin[lk_fo_nfin][1] = lk_fo_sq[s][1]; lk_fo_fin[lk_fo_nfin][2] = lk_fo_sq[s][2]; lk_fo_nfin++; }
+  lk_fo_spark_del2(s); }
+static void lk_fo_spark_del2(int s) { if (s < 0 || s >= lk_fo_sn) return; lk_fo_sn--; if (s != lk_fo_sn) { memcpy(lk_fo_sq[s], lk_fo_sq[lk_fo_sn], sizeof lk_fo_sq[0]); memcpy(lk_fo_sbase[s], lk_fo_sbase[lk_fo_sn], 128); } }
+int lk_fo_sparks(int room, int i, uint8_t *ent) {   /* v10, vdp_render.c: the i-th sparkle star now (6 per waiting enemy): a virtual entity = the enemy's bytes with graphic 104, its animation frame, its place */
+  int s, j, t, f, dx, dy, x, y, z; double an, r;
+  if (room != lk_fo_sroom || i < 0) return 0; s = i / 6; j = i % 6; if (s >= lk_fo_sn) return 0;
+  t = lk_fo_sq[s][3]; an = (j * 60.0 + t * 9.0) * 3.14159265 / 180.0; r = 28.0 * (1.0 - (double)t / LK_FO_SPN) + 3.0;
+  dx = (int)(r * __builtin_cos(an)); dy = (int)(r * __builtin_sin(an)); f = ((t / 3) + j) & 3;
+  memcpy(ent, lk_fo_sbase[s], 128);
+  x = lk_fo_sq[s][0] + dx; y = lk_fo_sq[s][1] + dy; z = lk_fo_sq[s][2] + 10 + (int)(10.0 * (double)t / LK_FO_SPN) + ((j & 1) ? 6 : 0);
+  ent[0x14] = (uint8_t)(x >> 8); ent[0x15] = (uint8_t)x; ent[0x16] = (uint8_t)(y >> 8); ent[0x17] = (uint8_t)y; ent[0x12] = (uint8_t)(z >> 8); ent[0x13] = (uint8_t)z;
+  ent[0x0B] = 104; ent[0x24] = 0; ent[0x25] = 0; ent[0x26] = 0; ent[0x27] = (uint8_t)(4 * f); ent[0x3B] = 161; ent[0x08] &= (uint8_t)~1; ent[0x0C] &= (uint8_t)~0x40; ent[0x06] &= (uint8_t)~0x18;
+  ent[0x0E] = 0; ent[0x0F] = 1; ent[0x10] = 0; ent[0x11] = 1;   /* (a non-zero screen position: lk_o_entload skips 0,0; the renderer places it by the world position) */
+  return 1;
+}
 static void lk_fo_step(void) {   /* v3: once per game loop step in the room the waves belong to */
   int j, w, free = 0; const int rm = (bus_read8(0xFF1204) << 8) | bus_read8(0xFF1205);
   if (rm != lk_fo_wroom) return;
   if (lk_fo_wnew) { lk_fo_wnew = 0; for (j = 0; j < lk_fo_nr; j++) if (lk_fo_st[j] == 1) {   /* first step in the room: keep each wave's slot as the finished load left it, then hide it (HideSprite's marks) */
-      const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)j; int k; for (k = 0; k < 128; k++) lk_fo_snap[j][k] = bus_read8(a + (uint32_t)k); }
+      const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)j; int k; for (k = 0; k < 128; k++) lk_fo_snap[j][k] = bus_read8(a + (uint32_t)k); lk_fo_snap[j][0x0C] &= (uint8_t)~0x40; }
     for (j = 0; j < lk_fo_nr; j++) if (lk_fo_st[j] == 1) { bus_write8(0xFF5480u + 0x80u * (uint32_t)j, 0xFF); break; }   /* the entity list ends before the first waiting wave: the game does not know the waiting ones at all */
     return; }
   for (j = 0; j < lk_fo_nr; j++) if (lk_fo_st[j] == 0 && lk_fo_gone(j)) { lk_fo_st[j] = 2; free++; }
-  for (w = 0; w < lk_fo_nr && free > 0; w++) if (lk_fo_st[w] == 1) {
-    const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)w; int k;
+  { static long tf = -2; if (tf == -2) { const char *e = getenv("LANDSTALKER_OWNFOE_WAVETEST"); tf = e ? atol(e) : -1; }   /* test aid: from this frame on every waiting wave comes as if an enemy had been defeated (pictures of the appear effect without fighting) */
+    if (tf >= 0 && platform_frame_number() >= tf) free = 99; }
+  for (w = 0; w < lk_fo_nr && free > 0; w++) if (lk_fo_st[w] == 1) { lk_fo_st[w] = 3; free--; lk_fo_spark_add(lk_fo_snap[w], 0, w, rm); }   /* v10: it sparkles first (state 3) */
+  for (j = 0; j < lk_fo_sn; j++) if (lk_fo_sq[j][4] == 0 && ++lk_fo_sq[j][3] >= LK_FO_SPN) {   /* the sparkle is over: the enemy comes (its kept slot back) */
+    const uint32_t a = 0xFF5480u + 0x80u * (uint32_t)(w = lk_fo_sq[j][5]); int k;
+    lk_fo_spark_del(j); j--; if (w < 0 || w >= lk_fo_nr || lk_fo_st[w] != 3) continue;
     for (k = 0; k < 128; k++) bus_write8(a + (uint32_t)k, lk_fo_snap[w][k]);
-    lk_fo_st[w] = 0; free--; lk_fo_blink_add(-1, w);   /* v9 */
-    if (w + 1 < lk_fo_nr && lk_fo_st[w + 1] == 1) bus_write8(a + 0x80u, 0xFF);   /* the list end moves behind it (the waves come in load order) */
+    lk_fo_st[w] = 0; lk_fo_blink_add(-1, w);   /* v9 */
+    if (w + 1 < lk_fo_nr && (lk_fo_st[w + 1] == 1 || lk_fo_st[w + 1] == 3)) bus_write8(a + 0x80u, 0xFF);   /* the list end moves behind it (the waves come in load order) */
     if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld wave enemy %d (type %d) comes\n", platform_frame_number(), w, lk_fo_ty[w]); fflush(stdout); } }
 }
 static void lk_fo_h_loop(void) { lk_fo_o_loop(); lk_fo_step(); if (((bus_read8(0xFF1204) << 8) | bus_read8(0xFF1205)) == lk_fo_wroom) lk_fo_blink_step(); }
@@ -192,22 +293,25 @@ static void lk_fo_block(void) {   /* v5: the live enemies of the pages NOT in th
 }
 static void lk_fo_unblock(void) { while (lk_fo_nb > 0) { lk_fo_nb--; bus_write8(lk_fo_ba[lk_fo_nb], (uint8_t)(lk_fo_bv[lk_fo_nb] >> 8)); bus_write8(lk_fo_ba[lk_fo_nb] + 1u, (uint8_t)lk_fo_bv[lk_fo_nb]); } }
 static uint8_t *lk_fo_pagebyte(int p, int k, int off) { return p == lk_fo_res ? NULL : lk_fo_page[p] + 128 * k + off; }   /* v9: NULL = the page is in the slots (RAM) */
-static void lk_fo_waves(void) {   /* v5: once per frame (after the animation part): defeated ones counted, as many waiting waves put into free page slots */
-  int p, k, pend = 0; uint8_t tmp[128];
+static void lk_fo_waves(void) {   /* v5: once per frame (after the animation part): defeated ones counted, as many waiting waves sparkle (v10) and then go into free page slots */
+  int p, k, pend = 0, j; uint8_t tmp[128]; const int rm = (bus_read8(0xFF1204) << 8) | bus_read8(0xFF1205);
   for (p = 0; p < lk_fo_np; p++) for (k = 0; k < 15; k++) if (lk_fo_pt[p][k]) { const uint8_t *e = lk_fo_ent(p, k, tmp);
       if ((e[8] & 1) || e[0] == 0x7F || e[0x3B] != lk_fo_pt[p][k]) { if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld page %d slot %d defeated: flags1 %02X x %02X type %d (ours %d) f2 %02X hp %d\n", platform_frame_number(), p, k, e[8], e[0], e[0x3B], lk_fo_pt[p][k], e[0x0C], e[0x3E]); fflush(stdout); } lk_fo_pt[p][k] = 0; pend++; } }
-  for (; pend > 0 && lk_fo_wnext < lk_fo_wn; pend--) { int q, slot = -1, fp = -1, last;
+  for (; pend > 0 && lk_fo_wnext < lk_fo_wn; pend--) { lk_fo_spark_add(lk_fo_wv[lk_fo_wnext], 1, lk_fo_wnext, rm); lk_fo_wnext++; }   /* v10: it sparkles first */
+  for (j = 0; j < lk_fo_sn; j++) { int q, slot = -1, fp = -1, last, wi;
+    if (lk_fo_sq[j][4] != 1) continue;
+    if (lk_fo_sq[j][3] < LK_FO_SPN) { lk_fo_sq[j][3]++; continue; }
     for (q = 0; q < lk_fo_np && slot < 0; q++) for (k = 0; k < 13; k++) { const uint8_t *e = lk_fo_ent(q, k, tmp);
         if (e[0] & 0x80) { slot = k; fp = q; break; }   /* the list end (a free slot after it is kept for projectiles: k < 13) */
         if (e[0] == 0x7F && (e[8] & 1) && !lk_fo_pt[q][k]) { slot = k; fp = q; break; } }   /* a hidden one (picked-up money bag): the game's own free-slot rule */
-    if (slot < 0) break;
+    if (slot < 0) continue;   /* (no free slot yet: it keeps sparkling at full size) */
+    wi = lk_fo_sq[j][5]; lk_fo_spark_del(j); j--;
     { const uint8_t *e = lk_fo_ent(fp, slot, tmp); last = (e[0] & 0x80) != 0; }
-    if (fp == lk_fo_res) { int i; for (i = 0; i < 128; i++) bus_write8(0xFF5480u + 128u * (uint32_t)slot + (uint32_t)i, lk_fo_wv[lk_fo_wnext][i]); for (i = 0; i < 64; i++) bus_write8(0xFF1440u + 64u * (uint32_t)slot + (uint32_t)i, lk_fo_wc[lk_fo_wnext][i]);
+    if (fp == lk_fo_res) { int i; for (i = 0; i < 128; i++) bus_write8(0xFF5480u + 128u * (uint32_t)slot + (uint32_t)i, lk_fo_wv[wi][i]); for (i = 0; i < 64; i++) bus_write8(0xFF1440u + 64u * (uint32_t)slot + (uint32_t)i, lk_fo_wc[wi][i]);
       if (last && slot + 1 < 15) bus_write8(0xFF5480u + 128u * (uint32_t)(slot + 1), 0xFF); }
-    else { memcpy(lk_fo_page[fp] + 128 * slot, lk_fo_wv[lk_fo_wnext], 128); memcpy(lk_fo_pcache[fp] + 64 * slot, lk_fo_wc[lk_fo_wnext], 64); if (last && slot + 1 < 15) lk_fo_page[fp][128 * (slot + 1)] = 0xFF; }
-    lk_fo_pt[fp][slot] = lk_fo_wt[lk_fo_wnext]; lk_fo_blink_add(fp, slot);   /* v9 */
-    if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld wave %d (type %d) comes into page %d slot %d\n", platform_frame_number(), lk_fo_wnext, lk_fo_wt[lk_fo_wnext], fp, slot); fflush(stdout); }
-    lk_fo_wnext++; }
+    else { memcpy(lk_fo_page[fp] + 128 * slot, lk_fo_wv[wi], 128); memcpy(lk_fo_pcache[fp] + 64 * slot, lk_fo_wc[wi], 64); if (last && slot + 1 < 15) lk_fo_page[fp][128 * (slot + 1)] = 0xFF; }
+    lk_fo_pt[fp][slot] = lk_fo_wt[wi]; lk_fo_blink_add(fp, slot);   /* v9 */
+    if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld wave %d (type %d) comes into page %d slot %d\n", platform_frame_number(), wi, lk_fo_wt[wi], fp, slot); fflush(stdout); } }
 }
 static gen_func_t lk_fo_o_hdi;
 static void lk_fo_h_hdi(void) { int on; if (!lk_fo_o_hdi) return; on = lk_fo_pon(); if (on) lk_fo_block(); lk_fo_o_hdi(); if (on) lk_fo_unblock(); }   /* v5: Nigel's move (HandleDirectionalInput $0018C4, after LK_ORLADDER's wrapper): the other pages' enemies are solid */
@@ -252,6 +356,11 @@ int lk_fo_extra(int room, int i, uint8_t *ent, uint8_t *cache) {   /* v4, vdp_re
   return 0;
 }
 static void lk_fo_callf(int k, uint32_t ret) { const int nc = lk_no_charge; lk_no_charge = 1; lk_fo_call(k, ret); lk_no_charge = nc; }   /* v8: a page not in the slots: free in Mega Drive time (the page in the slots costs what the original's room would) */
+int lk_fo_vent(int room, int i, uint8_t *ent, uint8_t *cache) {   /* v10, vdp_render.c: what the renderer draws beside the slots: the other pages' entities, then the sparkle stars */
+  uint8_t e2[128], c2[64]; int n = 0; while (lk_fo_extra(room, n, e2, c2)) n++;
+  if (i < n) return lk_fo_extra(room, i, ent, cache);
+  (void)lk_fo_sparks; return 0;   /* v11: the sparkle is a particle effect now (late part LK_FOPART), no sprite stars */
+}
 #define LK_FO_HK(n) static void lk_fo_hk##n(void) { lk_fo_run(n); }
 LK_FO_HK(0) LK_FO_HK(1) LK_FO_HK(2) LK_FO_HK(3) LK_FO_HK(4) LK_FO_HK(5) LK_FO_HK(6) LK_FO_HK(7)
 static void lk_fo_hookall(void) { static int done; int k; if (done) return; done = 1;
@@ -283,7 +392,7 @@ static void lk_fo_rec(const lk_or_t *r, int q2, uint8_t *rec) {   /* our record 
 }
 static int lk_fo_isp_pages(const lk_or_t *r, int rm, uint32_t ret) {   /* v4: more than 15 fighting enemies: one InitialiseSprites call per page */
   uint8_t recs[LK_FO_PG][8]; int i, n = 0, p = 0, tot = 0;
-  lk_fo_hookall(); lk_fo_bn = 0; lk_fo_np = 0; lk_fo_proom2 = -1; lk_fo_wn = 0; lk_fo_wnext = 0; memset(lk_fo_pt, 0, sizeof lk_fo_pt);
+  lk_fo_hookall(); lk_fo_bn = 0; lk_fo_sn = 0; lk_fo_np = 0; lk_fo_proom2 = -1; lk_fo_wn = 0; lk_fo_wnext = 0; memset(lk_fo_pt, 0, sizeof lk_fo_pt);
   for (i = 0; i <= r->nfoe; i++) {   /* v5: the waves first, in batches, into the waiting pool */
     const int t = i < r->nfoe ? (r->foe[i][0] & 0xFF) : 0;
     if (i < r->nfoe && (!lk_fo_has[t] || !r->foe[i][5] || lk_fo_wn + n >= 64)) continue;
@@ -319,7 +428,7 @@ static int lk_fo_isp(const lk_or_t *r, int rm, uint32_t ret) {   /* ''' + VER + 
   lk_fo_proom = rm; lk_fo_pn = 0; lk_fo_np = 0; lk_fo_proom2 = -1;
   { int nf = 0; for (i = 0; i < r->nfoe; i++) nf += lk_fo_has[r->foe[i][0] & 0xFF] != 0; if (nf > 15) return lk_fo_isp_pages(r, rm, ret); }   /* v4: more than one page */
   if (!lk_fo_o_loop) { lk_fo_o_loop = func_table_lookup(0x001788u); if (lk_fo_o_loop) func_table_register(0x001788u, lk_fo_h_loop); }   /* v3: after LK_OWNROOM's / LK_OWNFIG's wrappers: all run */
-  lk_fo_bn = 0; lk_fo_wroom = -1; lk_fo_nr = 0; if (lk_fo_dbg < 0) lk_fo_dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL;
+  lk_fo_bn = 0; lk_fo_sn = 0; lk_fo_wroom = -1; lk_fo_nr = 0; if (lk_fo_dbg < 0) lk_fo_dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL;
   for (i = 0; i < 2 * r->nfoe && n < lk_fo_dlen && n < 15; i++) {   /* v3: the fighting ones first, then the waves */
     const int q2 = i % r->nfoe, wave = i >= r->nfoe, t = r->foe[q2][0] & 0xFF; uint8_t rec[8];
     if (!lk_fo_has[t] || (r->foe[q2][5] != 0) != wave) continue;   /* (a type the original never places) */
@@ -342,7 +451,7 @@ static int lk_fo_isp(const lk_or_t *r, int rm, uint32_t ret) {   /* ''' + VER + 
     bus_write8(0xFF1204, (uint8_t)(rm >> 8)); bus_write8(0xFF1205, (uint8_t)rm);
     lk_rom_poke8(oa, (uint8_t)o0); lk_rom_poke8(oa + 1u, (uint8_t)o1); }
   for (i = 0; i < lk_fo_dlen * 8 + 2; i++) lk_rom_poke8(lk_fo_dadr + (uint32_t)i, save[i]);
-  { int nw = 0; for (i = 0; i < n; i++) nw += lk_fo_st[i] == 1;   /* v3: the waves are kept + hidden at the first game loop step in the room (lk_fo_step: the room load has finished then) */
+  { int nw = 0; for (i = 0; i < n; i++) if (lk_fo_st[i] == 1) { const uint32_t a6 = 0xFF5480u + 0x80u * (uint32_t)i + 0x0Cu; bus_write8(a6, (uint8_t)(bus_read8(a6) | 0x40)); nw++; }   /* v3: the waves are kept + hidden at the first game loop step in the room (lk_fo_step: the room load has finished then); v11: not drawn meanwhile (Flags2 bit 6, the blink bit: the game loop does not run while the room fades in) */
     if (nw) { lk_fo_wroom = rm; lk_fo_wnew = 1; }
     printf("ownfoe: room %d: %d of them wait as waves\n", rm, nw); }
   printf("ownfoe: room %d: %d fighting enem%s loaded (of %d), %d own colour table(s)\n", rm, n, n == 1 ? "y" : "ies", r->nfoe, lk_fo_pn); fflush(stdout);
@@ -359,7 +468,7 @@ p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c"); s = open(p).rea
 if VER not in s:
     a = "static void lk_o_room_load(int room) {"
     assert s.count(a) == 1, "vdp_render.c: lk_o_room_load not found"
-    s = s.replace(a, "extern int lk_fo_extra(int room, int i, uint8_t *ent, uint8_t *cache); extern int lk_fo_pal_for(int room, int type); extern const uint16_t *lk_fo_palp(int k);   /* " + VER + " (tools/patch_ownfoe.py): own colours of fighting enemies */\n"
+    s = s.replace(a, "extern int lk_fo_extra(int room, int i, uint8_t *ent, uint8_t *cache); extern int lk_fo_vent(int room, int i, uint8_t *ent, uint8_t *cache); extern int lk_fo_pal_for(int room, int type); extern const uint16_t *lk_fo_palp(int k);   /* " + VER + " (tools/patch_ownfoe.py): own colours of fighting enemies */\n"
                      "static int lk_fo_ltn; static int16_t lk_fo_lt[12][4];   /* v7: the other pages' enemies that join the light's figure list this frame: world x, y, z, tag 244.. */\n"
                      "static int lk_fo_own;   /* v6: the figures being drawn belong to an own room */\n"
                      "static inline int lk_fo_front(int Y, int X) { return lk_fo_own && X < 448 && lk_or_curk != 32767 && lk_or_spk[Y][X] != 32767 && lk_or_curk > lk_or_spk[Y][X]; }   /* v6: this figure pixel is nearer than the one already drawn (K = (x + y) / 2 of the world position, as the scenery rule) */\n"
@@ -376,7 +485,7 @@ if VER not in s:
                   "        for (fi = 0; !fno && orm >= 816 && ne < 64 && lk_fo_extra(orm, fi, ent, cch); fi++) { const int ex = (ent[0x14] << 8) | ent[0x15], ey = (ent[0x16] << 8) | ent[0x17]; if (!(ent[0x0C] & 0x80) && ent[0x3B] == 10) continue; d2[ne] = abs(ex - px0) + abs(ey - py0); ix[ne++] = fi; }\n"
                   "        for (a2 = 0; a2 < ne && lk_fo_ltn < 12; a2++) { int bi = a2; for (b2 = a2 + 1; b2 < ne; b2++) if (d2[b2] < d2[bi]) bi = b2; { int t = d2[a2]; d2[a2] = d2[bi]; d2[bi] = t; t = ix[a2]; ix[a2] = ix[bi]; ix[bi] = t; }\n"
                   "          if (lk_fo_extra(orm, ix[a2], ent, cch)) { lk_fo_lt[lk_fo_ltn][0] = (int16_t)((ent[0x14] << 8) | ent[0x15]); lk_fo_lt[lk_fo_ltn][1] = (int16_t)((ent[0x16] << 8) | ent[0x17]); lk_fo_lt[lk_fo_ltn][2] = (int16_t)((ent[0x12] << 8) | ent[0x13]); lk_fo_lt[lk_fo_ltn][3] = (int16_t)ix[a2]; lk_fo_ltn++; } } }\n"
-                  "      for (fi = 0; !fno && orm >= 816 && lk_fo_extra(orm, fi, ent, cch); fi++) { lk_o_ent_t fe; int fx, fy, q, cm = 0, xw, yw, tg = 0, keepc = lk_lt_ecur;\n"
+                  "      for (fi = 0; !fno && orm >= 816 && lk_fo_vent(orm, fi, ent, cch); fi++) { lk_o_ent_t fe; int fx, fy, q, cm = 0, xw, yw, tg = 0, keepc = lk_lt_ecur;   /* v10: + the sparkle stars */\n"
                   "        for (q = 0; q < lk_fo_ltn; q++) if (lk_fo_lt[q][3] == fi) tg = 244 + q;   /* (its pixels carry the tag the light list gets) */\n"
                   "        if (!fw) { memcpy(fsnap, src, sizeof fsnap); fw = 1; }\n"
                   "        for (q = 0; q < 128; q++) fsnap[((0xFF5480u + (uint32_t)q) & 0xFFFF) ^ 1] = ent[q]; for (q = 0; q < 64; q++) fsnap[((0xFF1440u + (uint32_t)q) & 0xFFFF) ^ 1] = cch[q];\n"

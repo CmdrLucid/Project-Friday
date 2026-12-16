@@ -120,3 +120,23 @@ of OTHER slots.
 * WAVE APPEAR EFFECT (v9, user idea): a wave enemy blinks for 48 game loop steps when it comes (Flags2 +0C bit 6 = hidden, the bit of
   the game's own blink, toggled every 3 steps, cleared at the end; small rooms in the game loop wrapper, pages after the animation
   part). Pictures (r3.json): lizard + ninja appear blinking.
+
+## Status 2026-12-16 later (LK_OWNFOE v10 / v11, headless pictures, NOT played)
+
+* WAVE APPEAR EFFECT (user: blinking alone 'gefaellt mir noch nicht', chose 'Magisches Funkeln', then: 'sonst mach selbst einen
+  Partikeleffekt wie beim Schwert oder Gegner sterben'): a defeated enemy no longer lets the next wave in at once: it SPARKLES first
+  for 40 game loop steps (small rooms: state 3; pages: the pool entry is reserved, it goes into a free page slot when the sparkle ends;
+  meanwhile it is not in the game: no attack, no hit), then a burst, then it is there with a short blink (18 steps).
+  - v10 tried six sprite stars of graphic 104 (the Ifrit's fire star, its LUT colours): big orange fire balls, not 'magic'; graphic
+    104 has no small sparkle (its other frames are sword arcs, rings, a puff). Dropped.
+  - v11 = own particle effect LK_FOPART v1 (late part, vdp_render.c, built like LK_DISSOLVE: a screen particle buffer mixed into the
+    pixel line, with the GPU light form of the dissolve line): per sparkle every frame 6..14 particles (2 x 2 px + a dim cross; gold,
+    white, light cyan, deep gold) fly from a ring (26..44 px) to the body middle (16 px above the feet) and get brighter, a soft
+    glowing core grows (2 -> 9 px); when it comes, 110 particles burst outwards and fade. Particles hang on the WORLD place (screen point
+    recomputed every frame through the camera $FF1200 / $FF1202 with the game's formula incl. its & $7FF: without the mask a place
+    up-left of the camera was drawn at y 32840 = invisible).
+  - waiting waves of small rooms carry Flags2 bit 6 (hidden) from the load on: the game loop does not run while the room fades in,
+    so before they were visible until the first step put the list END mark in front of them.
+  - Test aid LANDSTALKER_OWNFOE_WAVETEST=<frame>: from that frame every waiting wave comes as if an enemy had been defeated (pictures
+    without fighting: the test save's Gaia sword rains rocks on every charged swing). Pictures: lktest/figcat/foe/partw.png.
+  - OPEN: option row for the effect? (memory 'effects optional'): asked the user.
