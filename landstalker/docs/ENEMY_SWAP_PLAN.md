@@ -175,7 +175,7 @@ of OTHER slots.
   Verified r24o + gaia.txt: 11 + 5 on-screen enemies die at 1540, the 6 off-screen ones live (shots 1600 / 1700).
 * Also: own colour tables 16 -> 64 per room; a room without enemies resets them.
 
-## Idea for later (user 2026-12-16): 'room cleared' hook
+## 'Room cleared' (user 2026-12-16; STAGE 1 DONE in LK_OWNFOE v14, see below; chest = later)
 
 User: 'was wir noch brauchen fuer spaeter ist ein Hook fuer alle Gegner der Welle besiegt, damit sich dann z. B. verschlossene Tueren
 wieder oeffnen'. Sketch (not started):
@@ -185,3 +185,14 @@ wieder oeffnen'. Sketch (not started):
   sound, set a mod flag (later: talk tabs / figures with flags, ROOM_EDITOR_PLAN 'FIGURES' stage 3).
 * ORIGINAL to look at first: rooms where a chest appears only after all enemies are defeated (the game's own 'room clear' check,
   chest flags / g_chestCount); reuse its mechanism where possible.
+* ORIGINAL (2026-12-16, disassembly): gates / chests that appear after a fight are entities whose behaviour script waits with
+  EB_WaitForCondition on trigger TA_02 $010FE8 (no live enemy in slots 1..15), then sets a g_Flags bit; at the next load
+  RoomClearFlags $01A9BE hides the room's enemies (CheckFlagsToHideMultipleSprites $01A44C). TA_02 sees only the 15 slots, so own
+  rooms count themselves (lk_fo_live: fighting ones, waiting / sparkling waves, every page).
+* STAGE 1 (v14): exits "locked": true (editor exit window) -> an original gate on the door cell (103 top edges / 104 bottom edges,
+  facing 0 NE / SW, 1 SE / NW; measured on pictures lktest/foebug gates_*.png) + the door cell blocked ($4000) from the first game
+  loop step; cleared -> cells restored, gates hidden (X / Y $7F, Flags1 bit 0), bit "clear_flag" set at $FF10A6.. (unused tail of
+  g_ChestOpenFlags, saved per slot). Verified headless (lktest/foebug rl.json, lock.sh): Nigel stops at the gate while enemies live
+  (lockA), walks out after the last wave died (lockB, room 1024 -> 726), re-entering the cleared room (rl_self.json) loads it without
+  enemies and gates (lockC). Test aid LANDSTALKER_OWNFOE_GATES (type:facing per direction).
+* LATER (user): a chest appears when cleared (needs chests in own rooms first).

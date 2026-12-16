@@ -6484,5 +6484,45 @@
   "uk": "Лише хвилі в цій кімнаті: перша з'являється при вході, наступна — коли її переможено.",
   "ko": "이 방은 웨이브뿐: 첫 번째는 입장할 때, 다음은 쓰러뜨리면 나옵니다.",
   "ja": "この へやは ウェーブだけ：さいしょは はいると、つぎは たおすと でる。"
+ },
+ "Locked until every enemy is defeated": {
+  "de": "Verschlossen, bis alle Gegner besiegt sind",
+  "fr": "Fermée jusqu'à ce que tous les ennemis soient vaincus",
+  "es": "Cerrada hasta derrotar a todos los enemigos",
+  "it": "Chiusa finché tutti i nemici non sono sconfitti",
+  "ru": "Закрыт, пока не побеждены все враги",
+  "uk": "Зачинений, доки не переможено всіх ворогів",
+  "ko": "모든 적을 쓰러뜨릴 때까지 잠김",
+  "ja": "てきを ぜんぶ たおすまで とじている"
+ },
+ "Locked: an iron gate stands in this exit until every enemy of the room (waves too) is defeated. The room remembers it.": {
+  "de": "Verschlossen: In diesem Ausgang steht ein Eisentor, bis alle Gegner des Raums (auch die Wellen) besiegt sind. Der Raum merkt sich das.",
+  "fr": "Fermée : une grille de fer bloque cette sortie jusqu'à ce que tous les ennemis de la salle (vagues comprises) soient vaincus. La salle s'en souvient.",
+  "es": "Cerrada: una reja de hierro bloquea esta salida hasta derrotar a todos los enemigos de la sala (también las oleadas). La sala lo recuerda.",
+  "it": "Chiusa: un cancello di ferro blocca questa uscita finché tutti i nemici della stanza (anche le ondate) non sono sconfitti. La stanza lo ricorda.",
+  "ru": "Закрыт: в этом выходе стоит железная решётка, пока не побеждены все враги комнаты (и волны). Комната это запоминает.",
+  "uk": "Зачинено: у цьому виході стоїть залізна решітка, доки не переможено всіх ворогів кімнати (і хвилі). Кімната це запам'ятовує.",
+  "ko": "잠김: 방의 모든 적(웨이브 포함)을 쓰러뜨릴 때까지 이 출구에 철문이 있습니다. 방은 이를 기억합니다.",
+  "ja": "とじた：へやの てきを ぜんぶ（ウェーブも）たおすまで、この でぐちに てつの とびらが たつ。へやは それを おぼえる。"
+ },
+ "Locked: an iron gate stands in this exit until every enemy is defeated - this room has no fighting enemies yet, so it stays open.": {
+  "de": "Verschlossen: Ein Eisentor steht im Ausgang, bis alle Gegner besiegt sind - dieser Raum hat noch keine kämpfenden Gegner, darum bleibt er offen.",
+  "fr": "Fermée : une grille de fer bloque la sortie jusqu'à ce que tous les ennemis soient vaincus - cette salle n'a pas encore d'ennemis combattants, elle reste donc ouverte.",
+  "es": "Cerrada: una reja de hierro bloquea la salida hasta derrotar a todos los enemigos; esta sala aún no tiene enemigos que luchen, así que sigue abierta.",
+  "it": "Chiusa: un cancello di ferro blocca l'uscita finché tutti i nemici non sono sconfitti - questa stanza non ha ancora nemici che combattono, quindi resta aperta.",
+  "ru": "Закрыт: решётка стоит в выходе, пока не побеждены все враги — в этой комнате ещё нет сражающихся врагов, поэтому выход открыт.",
+  "uk": "Зачинено: решітка стоїть у виході, доки не переможено всіх ворогів — у цій кімнаті ще немає ворогів, що б'ються, тому вихід відчинений.",
+  "ko": "잠김: 모든 적을 쓰러뜨릴 때까지 출구에 철문이 있습니다. 이 방에는 아직 싸우는 적이 없어 열려 있습니다.",
+  "ja": "とじた：てきを ぜんぶ たおすまで でぐちに てつの とびらが たつ。この へやには まだ たたかう てきが いないので ひらいたまま。"
+ },
+ "All 208 'room cleared' marks are taken: this room cannot remember being cleared.": {
+  "de": "Alle 208 Merker für 'Raum geschafft' sind vergeben: Dieser Raum kann sich nicht merken, dass er geschafft ist.",
+  "fr": "Les 208 marques 'salle terminée' sont prises : cette salle ne peut pas se souvenir d'avoir été terminée.",
+  "es": "Las 208 marcas de 'sala superada' están ocupadas: esta sala no puede recordar que se superó.",
+  "it": "Tutti i 208 segni 'stanza superata' sono occupati: questa stanza non può ricordare di essere stata superata.",
+  "ru": "Все 208 отметок «комната пройдена» заняты: эта комната не сможет запомнить, что пройдена.",
+  "uk": "Усі 208 позначок «кімнату пройдено» зайняті: ця кімната не зможе запам'ятати, що її пройдено.",
+  "ko": "'방 클리어' 표시 208개가 모두 사용 중입니다. 이 방은 클리어를 기억할 수 없습니다.",
+  "ja": "「へや クリア」の しるし 208こが ぜんぶ つかわれている：この へやは クリアを おぼえられない。"
  }
 }

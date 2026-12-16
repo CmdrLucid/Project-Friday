@@ -239,7 +239,8 @@ typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[3
   int nrow; int16_t (*rows)[9]; int nmesh; struct { uint32_t su, tn, nc, nf; int16_t (*cells)[4]; float *tris; } *mesh;
   int nanim; struct lkr_anim_px { int32_t i; uint16_t g, pic; uint8_t slot, uv; } *anim; int afr[LKR_NAFR];
   int nfig; struct lkr_figure *fig;
-  int nfoe; struct lkr_foe { int type, x, y, h, face, wave; } foe[72]; } lkr_room;   /* (72 = 6 pages of 12, tools/patch_ownfoe.py) */   /* foe: FIGHTING enemies (2026-12-14, room file figure with "fight": true): real game entities, loaded by tools/patch_ownroom.py (InitialiseSprites) */   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
+  int nfoe; struct lkr_foe { int type, x, y, h, face, wave; } foe[72];
+  int nlock, cflag; int16_t lock[32][4]; } lkr_room;   /* 2026-12-16 'room cleared': exits locked until every fighting enemy is defeated (door cell in game cells x, y + direction 0 NE 1 SE 2 SW 3 NW + floor height), cflag = the room's 'cleared' bit (room file "clear_flag", 0..207; -1 none; tools/patch_ownfoe.py) */   /* (72 = 6 pages of 12, tools/patch_ownfoe.py) */   /* foe: FIGHTING enemies (2026-12-14, room file figure with "fight": true): real game entities, loaded by tools/patch_ownroom.py (InitialiseSprites) */   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
 static void lkr_room_free(lkr_room *r) { int i; if (!r) return; lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
@@ -256,7 +257,7 @@ static const lkc_elem *lkr_elem(const lkc_cat *c, const char *n) { int i; for (i
 static int lkr_dir(const char *d) { static const char *n[5] = { "NE", "SE", "SW", "NW", "door" }; int i; if (!d) return 4; for (i = 0; i < 5; i++) if (!strcmp(d, n[i])) return i; return 4; }
 static const int lkr_exd[4][2] = { {0, -1}, {1, 0}, {0, 1}, {-1, 0} };
 
-typedef struct { int door[2], corr[2], warp[2], to, to_at[2], dir, i, has; const lkc_exit *look; } lkr_col;
+typedef struct { int door[2], corr[2], warp[2], to, to_at[2], dir, i, has, lock; const lkc_exit *look; } lkr_col;   /* lock: "locked": true = shut until the room is cleared (2026-12-16) */
 typedef struct { const lkc_elem *el; int ax, ay, ord; } lkr_item;
 static int lkr_item_cmp(const void *a, const void *b) { const lkr_item *p = (const lkr_item *)a, *q = (const lkr_item *)b; int s = (p->ax + p->ay) - (q->ax + q->ay); if (s) return s; if (p->ax != q->ax) return p->ax - q->ax; return p->ord - q->ord; }
 
@@ -324,7 +325,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
     int d = lkr_dir(dd && dd->s ? dd->s : NULL), wd = w && w->t == 1 ? (int)w->n : 1;
     for (i = 0; i < wd && ncol < 32; i++) { lkr_col *q = &cols[ncol++]; int sdx = (d == 0 || d == 2) ? i : 0, sdy = (d == 0 || d == 2) ? 0 : i;
       q->door[0] = lkj_i(at, 0, 0) + sdx; q->door[1] = lkj_i(at, 1, 0) + sdy; q->to = to && to->t == 1 ? (int)to->n : 0; q->to_at[0] = lkj_i(ta, 0, 0) + sdx; q->to_at[1] = lkj_i(ta, 1, 0) + sdy; q->dir = d; q->i = i;
-      q->look = lkr_look(c, lk && lk->s ? lk->s : NULL); q->has = d < 4;
+      q->look = lkr_look(c, lk && lk->s ? lk->s : NULL); q->has = d < 4; { lkj *lo = lkj_get(e, "locked"); q->lock = lo && lo->t == 5; }
       if (q->has) { q->corr[0] = q->door[0] + lkr_exd[d][0]; q->corr[1] = q->door[1] + lkr_exd[d][1]; q->warp[0] = q->door[0] + 2 * lkr_exd[d][0]; q->warp[1] = q->door[1] + 2 * lkr_exd[d][1]; }
       else { q->warp[0] = q->door[0]; q->warp[1] = q->door[1]; } } }
   for (i = 0; i < ncol; i++) { lkr_col *q = &cols[i]; int h;
@@ -440,7 +441,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           if (!((rr.kind == (nw ? 'X' : 'Y') && rr.cx == wx && rr.cy == wy) || (!k && rr.kind == 'T' && rr.cx == lx && rr.cy == ly))) continue;
           ox = sx - x0; oy = sy - y0 + PAD; if (ox >= 0 && oy >= 0 && ox < PW && oy < PH + PAD) { terr[oy * PW + ox] = col; torg[oy * PW + ox] = 0; terrset[oy * PW + ox] = 1; amk[oy * PW + ox] = 0; } } } }
   }
-  R = (lkr_room *)calloc(1, sizeof *R); R->room = room; R->tpl = tpl; R->W = PW; R->H = PH + PAD; R->U0 = x0 + 1184; R->V0 = y0 - PAD + 192;
+  R = (lkr_room *)calloc(1, sizeof *R); { lkj *cf = lkj_get(spec, "clear_flag"); R->cflag = cf && cf->t == 1 && cf->n >= 0 && cf->n < 208 ? (int)cf->n : -1; } R->room = room; R->tpl = tpl; R->W = PW; R->H = PH + PAD; R->U0 = x0 + 1184; R->V0 = y0 - PAD + 192;
   R->pic = (uint16_t *)malloc(sizeof(uint16_t) * (size_t)R->W * R->H); R->z16 = (int16_t *)malloc(sizeof(int16_t) * (size_t)R->W * R->H); R->org = c->borg ? (uint32_t *)malloc(sizeof(uint32_t) * (size_t)R->W * R->H) : NULL;
   for (i = 0; i < R->W * R->H; i++) { R->pic[i] = terr[i]; R->z16[i] = -32768; if (R->org) R->org[i] = torg[i]; }   /* org: texture mods (tools/patch_texmod.py) */
   for (y = 0; y < PH; y++) for (x = 0; x < PW; x++) { if (zset[y * PW + x]) { R->z16[(y + PAD) * PW + x] = zbuf[y * PW + x]; continue; } { lkr_ray r = lkr_cast(&HF, x0 + x + .5, y0 + y + .5); if (r.ok) R->z16[(y + PAD) * PW + x] = (int16_t)nearbyint(16 * r.z); } }   /* the terrain pass already cast most of them */
@@ -486,6 +487,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         const int up = q->has && (q->dir == 0 || q->dir == 3);   /* top edges (NE / NW): the door type goes on the cell OUTSIDE the edge, as the original (451: the edge row $2001 / $2101) - the transition fires there, not one cell early (user rec_20261211_2309) */
         h8 = w[cx][cy] & 0x0F00; w[cx][cy] = (uint16_t)(h8 | (up ? 0 : FT[q->dir]));
         if (q->has) { int a1 = q->corr[0] + 12, b1 = q->corr[1] + 12, a2 = q->warp[0] + 12, b2 = q->warp[1] + 12; if (a1 >= 0 && b1 >= 0 && a1 < LKR_N && b1 < LKR_N) w[a1][b1] = (uint16_t)(0x2000 | h8 | (up ? FT[q->dir] : 0)); if (a2 >= 0 && b2 >= 0 && a2 < LKR_N && b2 < LKR_N) w[a2][b2] = (uint16_t)(0x2006 | h8); }   /* corridor / warp cell: flag $2 + the door's height (warp: type 6 = ApplyWarpAtPlayerTile) (2026-12-12: was 0x2100 | h8 = the height OR 1 -> one step too high on even floors, user had to jump) */
+        if (q->lock && q->has && R->nlock < 32) { R->lock[R->nlock][0] = (int16_t)cx; R->lock[R->nlock][1] = (int16_t)cy; R->lock[R->nlock][2] = (int16_t)q->dir; R->lock[R->nlock][3] = (int16_t)(h8 >> 8); R->nlock++; }   /* (2026-12-16) */
         if (R->nex < 32) { uint8_t *xe = R->ex[R->nex++]; xe[0] = (uint8_t)((up ? q->corr[0] : q->warp[0]) + 12); xe[1] = (uint8_t)((up ? q->corr[1] : q->warp[1]) + 12);   /* NE / NW: the walk-out fires while Nigel is ON the typed cell (outside the edge), and ApplyWarpAtPlayerTile $00A0C2 compares his tile with the list: that cell */ xe[2] = (uint8_t)(q->to >> 8); xe[3] = (uint8_t)q->to; xe[4] = (uint8_t)q->to_at[0]; xe[5] = (uint8_t)q->to_at[1]; } }
       { lkj *fa = lkj_get(spec, "figures"), *fe; int nf = fa && fa->t == 3 ? fa->len : 0, k;   /* own figures: their cells are blocked (stage 1: standing figures; Nigel walks around them); 2026-12-12 bug test: after exits / stairs / objects, a figure on a cell that is not free plain floor (exit door / corridor, stair, object, water, wall) is left out (on the cell behind a top exit it made the exit check FAIL the whole room) */
         R->fig = (lkr_figure *)calloc((size_t)nf + 1, sizeof *R->fig);

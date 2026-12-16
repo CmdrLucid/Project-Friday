@@ -17,11 +17,11 @@ static const char *lk_or_catpath_ws(void) {   /* the room kit catalogue: LANDSTA
 typedef struct { char el[24]; int x, y; } re_place;
 typedef struct { int x, y, top; char name[16]; } re_stair;
 typedef struct { int x, y, nw; char name[16]; } re_ladder;   /* a ladder (2026-12-13): the foot cell, NW (wall at x - 1) or NE (wall at y - 1), the style (roomkit/ladders.json) */
-typedef struct { int x, y, dir, width, to, tx, ty, toe; char look[16]; } re_exit;   /* toe: the target room's exit it is linked with (-1 = by order; 2026-12-12) */
+typedef struct { int x, y, dir, width, to, tx, ty, toe, lock; char look[16]; } re_exit;   /* lock (2026-12-16): shut (an original gate) until every fighting enemy of the room is defeated */   /* toe: the target room's exit it is linked with (-1 = by order; 2026-12-12) */
 #define RE_MAXF 128   /* own figures per room in the editor (the game's own figure table has no fixed limit) */
 #define RE_FPG 8
 typedef struct { char fig[24]; int x, y, face, move, area, speed, fight, wave; char name[48]; int npage; char page[RE_FPG][200]; } re_fig;   /* an own figure (user 2026-12-12): stage 1 = one text tab 'Always' with pages */
-typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N], wl[2][RE_N], wdr[2][RE_N]; int np, ns, ne; re_place p[RE_MAXP]; re_stair s[16]; re_exit e[16]; int nl; re_ladder l[16]; int nf; re_fig f[RE_MAXF]; char name[48]; char folder[48]; } re_model;   /* folder: the room list's folder ('' = none; user 2026-12-13: rooms of a dungeon together) */
+typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N], wl[2][RE_N], wdr[2][RE_N]; int np, ns, ne; re_place p[RE_MAXP]; re_stair s[16]; re_exit e[16]; int nl; re_ladder l[16]; int nf; re_fig f[RE_MAXF]; char name[48]; char folder[48]; int cflag; } re_model;   /* cflag (2026-12-16): the room's 'cleared' bit 0..207 (-1 none; given when an exit is locked, never reused by another room) */   /* folder: the room list's folder ('' = none; user 2026-12-13: rooms of a dungeon together) */
 static re_model re_m, *re_undo; static int re_nundo, re_iundo, re_have;   /* undo: snapshots (re_iundo = the current one) */
 static lkc_cat *re_cat; static lkr_room *re_R; static int re_dirty = 1, re_cx = 10, re_cy = 10, re_vx, re_vy, re_view = 0;
 static int re_cat_sel = 5, re_item = 0, re_tool = 0, re_hsel = 1, re_coll, re_lay[5] = { 1, 1, 1, 1, 0 }, re_rect = 0, re_rx, re_ry;   /* layers: Boden, Objekte, Figuren, Raster */
@@ -140,7 +140,8 @@ static char *re_json(const re_model *m, int objects) {   /* the room file text (
 #define AP(...) do { int k_ = snprintf(b + n, cap - n, __VA_ARGS__); if (k_ < 0) k_ = 0; if (n + (size_t)k_ + 256 >= cap) { cap = cap * 2 + (size_t)k_; b = (char *)realloc(b, cap); k_ = snprintf(b + n, cap - n, __VA_ARGS__); } n += (size_t)k_; } while (0)
     AP("{\n \"about\": \"own room made in the Mod Workshop room editor\",\n \"name\": \""); for (const char *q = m->name; *q; q++) { if (*q == '"' || *q == '\\') AP("\\"); AP("%c", *q); }
     if (m->folder[0]) { AP("\",\n \"folder\": \""); for (const char *q = m->folder; *q; q++) { if (*q == '"' || *q == '\\') AP("\\"); AP("%c", *q); } }
-    AP("\",\n \"room\": %d,\n \"template\": %d,\n \"set\": \"destel_terrace\",\n \"size\": [%d, %d],\n \"ground\": %d,\n \"boxes\": [", m->room, m->tpl, m->W, m->H, m->g);
+    AP("\",\n \"room\": %d,\n", m->room); if (m->cflag >= 0) AP(" \"clear_flag\": %d,\n", m->cflag);   /* (2026-12-16) */
+    AP(" \"template\": %d,\n \"set\": \"destel_terrace\",\n \"size\": [%d, %d],\n \"ground\": %d,\n \"boxes\": [", m->tpl, m->W, m->H, m->g);
     int first = 1;
     for (int y = 0; y < m->H; y++) for (int x = 0; x < m->W; ) { int h = m->h[x][y]; if (h == m->g || !h) { x++; continue; } int x1 = x; while (x1 + 1 < m->W && m->h[x1 + 1][y] == h) x1++;
         AP("%s[%d, %d, %d, %d, %d]", first ? "" : ", ", x, y, x1, y, h); first = 0; x = x1 + 1; }
@@ -155,7 +156,7 @@ static char *re_json(const re_model *m, int objects) {   /* the room file text (
     AP("],\n \"ladders\": ["); for (int i = 0; i < m->nl; i++) AP("%s[%d, %d, \"%s\", \"%s\"]", i ? ", " : "", m->l[i].x, m->l[i].y, m->l[i].nw ? "NW" : "NE", m->l[i].name);
     AP("],\n \"exits\": ["); for (int i = 0; i < m->ne; i++) { static const char *const D[5] = { "NE", "SE", "SW", "NW", "door" };
         AP("%s{\"at\": [%d, %d], \"dir\": \"%s\", \"width\": %d, %s%s%s\"to\": %d, \"to_at\": [%d, %d]", i ? ", " : "", m->e[i].x, m->e[i].y, D[m->e[i].dir], m->e[i].width, *m->e[i].look ? "\"look\": \"" : "", m->e[i].look, *m->e[i].look ? "\", " : "", m->e[i].to, m->e[i].tx, m->e[i].ty);
-        if (m->e[i].toe >= 0) AP(", \"to_exit\": %d", m->e[i].toe); AP("}"); }
+        if (m->e[i].toe >= 0) AP(", \"to_exit\": %d", m->e[i].toe); if (m->e[i].lock) AP(", \"locked\": true"); AP("}"); }
     AP("],\n \"walls\": ["); first = 1;   /* back walls: runs of one set per side, ["R" | "L", a0, a1, key] */
     for (int sd = 0; sd < 2; sd++) for (int a = 0; a < RE_N; ) { const int w = m->wl[sd][a]; if (!w) { a++; continue; } int a1 = a; while (a1 + 1 < RE_N && m->wl[sd][a1 + 1] == w) a1++;
         AP("%s[\"%s\", %d, %d, \"%s\"]", first ? "" : ", ", sd ? "L" : "R", a, a1, re_wk[w - 1]); first = 0; a = a1 + 1; }
@@ -180,6 +181,7 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
     e = lkj_get(j, "ground"); m->g = e && e->t == 1 ? (int)e->n : 1; e = lkj_get(j, "room"); m->room = e && e->t == 1 ? (int)e->n : 900; e = lkj_get(j, "template"); m->tpl = e && e->t == 1 ? (int)e->n : 726;
     e = lkj_get(j, "name"); snprintf(m->name, sizeof m->name, "%s", e && e->s ? e->s : file);
     e = lkj_get(j, "folder"); snprintf(m->folder, sizeof m->folder, "%s", e && e->s ? e->s : "");
+    e = lkj_get(j, "clear_flag"); m->cflag = e && e->t == 1 && e->n >= 0 && e->n < 208 ? (int)e->n : -1;
     for (int x = 0; x < RE_N; x++) for (int y = 0; y < RE_N; y++) m->h[x][y] = (uint8_t)m->g;
     for (e = (a = lkj_get(j, "boxes")) ? a->v : NULL; e; e = e->next) for (int y = lkj_i(e, 1, 0); y <= lkj_i(e, 3, -1); y++) for (int x = lkj_i(e, 0, 0); x <= lkj_i(e, 2, -1); x++) if (x >= 0 && y >= 0 && x < RE_N && y < RE_N) m->h[x][y] = (uint8_t)lkj_i(e, 4, m->g);
     for (e = (a = lkj_get(j, "holes")) ? a->v : NULL; e; e = e->next) for (int y = lkj_i(e, 1, 0); y <= lkj_i(e, 3, -1); y++) for (int x = lkj_i(e, 0, 0); x <= lkj_i(e, 2, -1); x++) if (x >= 0 && y >= 0 && x < RE_N && y < RE_N) m->h[x][y] = 0;   /* no floor */
@@ -192,7 +194,7 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
         for (int y = lkj_i(rc, 1, 0); y <= lkj_i(rc, 3, -1); y += s1) for (int x = lkj_i(rc, 0, 0); x <= lkj_i(rc, 2, -1); x += s1) if (m->np < RE_MAXP) { re_place *q = &m->p[m->np++]; snprintf(q->el, sizeof q->el, "%s", el && el->s ? el->s : "pine"); q->x = x; q->y = y; } }
     for (e = (a = lkj_get(j, "exits")) ? a->v : NULL; e && m->ne < 16; e = e->next) { re_exit *q = &m->e[m->ne++]; lkj *at = lkj_get(e, "at"), *dd = lkj_get(e, "dir"), *w = lkj_get(e, "width"), *lk = lkj_get(e, "look"), *to = lkj_get(e, "to"), *ta = lkj_get(e, "to_at");
         q->x = lkj_i(at, 0, 0); q->y = lkj_i(at, 1, 0); q->dir = lkr_dir(dd && dd->s ? dd->s : NULL); q->width = w && w->t == 1 ? (int)w->n : 1; snprintf(q->look, sizeof q->look, "%s", lk && lk->s ? lk->s : "");
-        q->to = to && to->t == 1 ? (int)to->n : 726; q->tx = lkj_i(ta, 0, 0); q->ty = lkj_i(ta, 1, 0); { lkj *te = lkj_get(e, "to_exit"); q->toe = te && te->t == 1 ? (int)te->n : -1; } }
+        q->to = to && to->t == 1 ? (int)to->n : 726; q->tx = lkj_i(ta, 0, 0); q->ty = lkj_i(ta, 1, 0); { lkj *te = lkj_get(e, "to_exit"); q->toe = te && te->t == 1 ? (int)te->n : -1; } { lkj *lo = lkj_get(e, "locked"); q->lock = lo && lo->t == 5; } }
     for (e = (a = lkj_get(j, "walls")) ? a->v : NULL; e; e = e->next) { lkj *sd = lkj_at(e, 0), *k = lkj_at(e, 3); const int side = sd && sd->s && sd->s[0] == 'L', w = k && k->s ? re_wid(k->s) : 0;
         for (int q = lkj_i(e, 1, 0); q <= lkj_i(e, 2, -1); q++) if (q >= 0 && q < RE_N) m->wl[side][q] = (uint8_t)w; }
     for (e = (a = lkj_get(j, "figures")) ? a->v : NULL; e && m->nf < RE_MAXF; e = e->next) { re_fig *F = &m->f[m->nf]; lkj *fk = lkj_get(e, "fig"), *at = lkj_get(e, "at"), *fc = lkj_get(e, "face"), *nm = lkj_get(e, "name"), *tk = lkj_get(e, "talk");
@@ -208,15 +210,23 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
 static void re_newroom(void) {
     re_model *m = &re_m;   /* new rooms get numbers from 1024 on (own rooms 816..32767, LK_OWNROOM v10) */
     if (re_nfiles < 0) re_scan();
-    memset(m, 0, sizeof *m); m->room = 1024;
+    memset(m, 0, sizeof *m); m->room = 1024; m->cflag = -1;
     for (int again = 1; again; ) { again = 0; for (int i = 0; i < re_nfiles; i++) if (re_froom[i] == m->room) { m->room++; again = 1; } }
     m->tpl = 726; m->W = 24; m->H = 24; m->g = 1; snprintf(m->name, sizeof m->name, "%s %d", lk_ws_tr("New room"), m->room);
     if (re_curfold[0] && re_isopen(re_curfold)) snprintf(m->folder, sizeof m->folder, "%s", re_curfold);   /* (2026-12-13: into the open folder last opened / made) */
     for (int x = 0; x < RE_N; x++) for (int y = 0; y < RE_N; y++) m->h[x][y] = 1;
 }
 int re_save_q(char *path, size_t pn);
+static void re_needflag(void) {   /* 2026-12-16: a room with a locked exit gets the lowest 'cleared' bit no other room of the list uses (kept for good: saves remember it) */
+    int lk = 0; for (int i = 0; i < re_m.ne; i++) lk |= re_m.e[i].lock; if (!lk || re_m.cflag >= 0) return;
+    if (re_nfiles < 0) re_scan();
+    static uint8_t used[208]; memset(used, 0, sizeof used); static re_model keep; keep = re_m;
+    for (int i = 0; i < re_nfiles; i++) { if (re_froom[i] == keep.room) continue; if (re_load(re_files[i]) && re_m.cflag >= 0 && re_m.cflag < 208) used[re_m.cflag] = 1; }
+    re_m = keep; for (int f = 0; f < 208; f++) if (!used[f]) { re_m.cflag = f; return; }
+    re_say("All 208 'room cleared' marks are taken: this room cannot remember being cleared.", WS_GOLD);
+}
 static int re_save(char *path, size_t pn) {
-    char d[600], fn[64]; re_roomsdir(d, sizeof d); lk_ws_mkdir(d); snprintf(fn, sizeof fn, "room_%d.json", re_m.room); snprintf(path, pn, "%s/%s", d, fn);
+    char d[600], fn[64]; re_roomsdir(d, sizeof d); re_needflag(); lk_ws_mkdir(d); snprintf(fn, sizeof fn, "room_%d.json", re_m.room); snprintf(path, pn, "%s/%s", d, fn);
     char *t = re_json(&re_m, 1); FILE *f = fopen(path, "wb"); int ok = f && fwrite(t, 1, strlen(t), f) == strlen(t); if (f) fclose(f); free(t);
     if (ok && re_nfiles >= 0) { int k = -1; const char *b = strrchr(path, '/'); b = b ? b + 1 : path; for (int i = 0; i < re_nfiles; i++) if (!strcmp(re_files[i], b)) k = i; if (k < 0) re_nfiles = -1; else re_fsel = k; }
     return ok;
@@ -488,7 +498,7 @@ static void re_follow(int cw, int ch) {   /* keep the cursor cell in view */
     if (px - re_vx < 40 * Z) re_vx = px - 40 * Z; if (px - re_vx > (cw - 40) * Z) re_vx = px - (cw - 40) * Z; if (py - re_vy < 50 * Z) re_vy = py - 50 * Z; if (py - re_vy > (ch - 30) * Z) re_vy = py - (ch - 30) * Z;
 }
 static int re_cx0, re_cy0, re_cx1, re_cy1;   /* the canvas (logical pixels) of the last drawing */
-enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME, REH_END, REH_GRP, REH_REC, REH_VAR, REH_ALL, REH_AREA, REH_ROOMS, REH_TEST, REH_CLOSE, REH_PIN, REH_START, REH_DELX, REH_SIZE, REH_XT, REH_XOK, REH_FNAME, REH_FFACE, REH_FPG, REH_FPDEL, REH_FPADD, REH_FDEL, REH_FOK, REH_FMOVE, REH_FAREA, REH_FOLD, REH_FSET, REH_FREN, REH_FDELF };   /* REH_FREN / REH_FDELF * 100 + k: rename / delete folder k (2026-12-13) */   /* REH_FOLD * 1000 + k: open / close folder k; REH_FSET: the open room's folder (0 previous, 1 next, 2 type a name) */
+enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME, REH_END, REH_GRP, REH_REC, REH_VAR, REH_ALL, REH_AREA, REH_ROOMS, REH_TEST, REH_CLOSE, REH_PIN, REH_START, REH_DELX, REH_SIZE, REH_XT, REH_XOK, REH_FNAME, REH_FFACE, REH_FPG, REH_FPDEL, REH_FPADD, REH_FDEL, REH_FOK, REH_FMOVE, REH_FAREA, REH_FOLD, REH_FSET, REH_FREN, REH_FDELF, REH_XLOCK };   /* REH_FREN / REH_FDELF * 100 + k: rename / delete folder k (2026-12-13) */   /* REH_FOLD * 1000 + k: open / close folder k; REH_FSET: the open room's folder (0 previous, 1 next, 2 type a name) */
 extern int lk_or_testing(void), lk_or_end_test(void);   /* func_table.c (LK_OWNROOM v14): Nigel is in a test room / back to where the test started */
 #define WSH_RE 60
 static uint32_t re_icon_ink = 0xFF261254u;   /* the icons' outline: dark on the old purple, light on the A2 panels */
@@ -1020,14 +1030,17 @@ static void lk_re_page(void) {
     if (re_xpop && re_selx >= 0 && re_selx < re_m.ne) {   /* the exit window: 'Exit N · NE  ->  where?' with the targets, Delete exit, Done (mouse / touch: tap; pad: up / down, A = take, B = close) */
         static const char *const D[5] = { "NE", "SE", "SW", "NW", "door" }; const re_exit *q = &re_m.e[re_selx]; char nb[96];
         const int px = re_cx0 + 4, py = re_cy0 + 4, pw = 260 < cw - 8 ? 260 : cw - 8; int n = 0; while (n < 200 && re_target_name(n, nb, sizeof nb)) n++;
-        int rows = (ch - 8 - 6 - 16 - 24) / 13; if (rows < 3) rows = 3; if (rows > n) rows = n; if (re_tsel < re_xtop) re_xtop = re_tsel; if (re_tsel >= re_xtop + rows) re_xtop = re_tsel - rows + 1; if (re_xtop > n - rows) re_xtop = n - rows; if (re_xtop < 0) re_xtop = 0;
-        const int ph = 6 + 16 + rows * 13 + 24; int yy = py + 6; re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph;
+        int rows = (ch - 8 - 6 - 16 - 24 - 16) / 13; if (rows < 3) rows = 3; if (rows > n) rows = n; if (re_tsel < re_xtop) re_xtop = re_tsel; if (re_tsel >= re_xtop + rows) re_xtop = re_tsel - rows + 1; if (re_xtop > n - rows) re_xtop = n - rows; if (re_xtop < 0) re_xtop = 0;
+        const int ph = 6 + 16 + rows * 13 + 16 + 24; int yy = py + 6; re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph;
         re_pill(px, py, pw, ph, RE_PANEL); re_frame(px, py, pw, ph, WS_GOLD);
         snprintf(nb, sizeof nb, "%s %d · %s  -  %s", lk_ws_tr("Exit"), re_selx + 1, D[q->dir >= 0 && q->dir < 5 ? q->dir : 4], lk_ws_tr("where does it lead?")); ws_text(px + 8, yy, nb, WS_GOLD, pw - 16); yy += 16;
         for (int i = re_xtop; i < n && i < re_xtop + rows; i++) { int t2, a2, b2, e2; const int cur = re_target(i, &t2, &a2, &b2, &e2) && t2 == q->to && e2 == q->toe; re_target_name(i, nb, sizeof nb);
             if (i == re_tsel) re_pill(px + 4, yy - 1, pw - 8, 13, RE_LINE); ws_text(px + 8, yy, nb, cur ? WS_GOLD : RE_TXT, pw - 16); if (cur) ws_text(px + pw - 16, yy, "*", WS_GOLD, 0);
             ws_hit(px + 4, yy - 1, px + pw - 4, yy + 11, WSH_RE, REH_XT * 100 + i, NULL); yy += 13; }
         yy = py + 6 + 16 + rows * 13 + 6;
+        { const char *lt = lk_ws_tr("Locked until every enemy is defeated"), *ov = lk_ws_tr(q->lock ? "On" : "Off"); const int wv = ws_tw(ov) + 14;   /* 2026-12-16: 'room cleared' (pad: Y) */
+          ws_text(px + 8, yy, lt, RE_DIM, pw - 24 - wv); re_pill(px + pw - 6 - wv, yy - 2, wv, 15, q->lock ? 0xFF2A5A30u : RE_CARD); ws_text(px + pw - 6 - wv + 7, yy - 1, ov, q->lock ? WS_GOLD : RE_TXT, 0);
+          ws_hit(px + 4, yy - 2, px + pw - 6, yy + 13, WSH_RE, REH_XLOCK * 100, NULL); yy += 16; }
         { const char *dt = lk_ws_tr("Delete exit"), *ok = lk_ws_tr("Done"); const int w1 = ws_tw(dt) + 14, w2 = ws_tw(ok) + 14;
           re_pill(px + 6, yy - 2, w1, 15, 0xFF6A2A30u); ws_text(px + 13, yy - 1, dt, RE_TXT, 0); ws_hit(px + 6, yy - 2, px + 6 + w1, yy + 13, WSH_RE, REH_DELX * 100, NULL);
           re_pill(px + pw - 6 - w2, yy - 2, w2, 15, RE_CARD); ws_text(px + pw - 6 - w2 + 7, yy - 1, ok, RE_TXT, 0); ws_hit(px + pw - 6 - w2, yy - 2, px + pw - 6, yy + 13, WSH_RE, REH_XOK * 100, NULL); } }
@@ -1121,6 +1134,9 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_FAREA: if (re_fpi >= 0) { re_fig *F = &re_m.f[re_fpi]; F->area += arg ? 1 : -1; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; re_snap(); } return 1;
     case REH_XT: re_tsel = arg; re_exit_retarget(); re_xpop = 0; return 1;   /* a target row in the exit window: take it, close */
     case REH_XOK: re_xpop = 0; return 1;
+    case REH_XLOCK: if (re_selx >= 0 && re_selx < re_m.ne) { re_m.e[re_selx].lock = !re_m.e[re_selx].lock;   /* 2026-12-16: shut until the room is cleared */
+        if (re_m.e[re_selx].lock) { int nfo = 0; for (int i = 0; i < re_m.nf; i++) nfo += re_m.f[i].fight; re_say(nfo ? "Locked: an iron gate stands in this exit until every enemy of the room (waves too) is defeated. The room remembers it." : "Locked: an iron gate stands in this exit until every enemy is defeated - this room has no fighting enemies yet, so it stays open.", WS_GOLD); }
+        re_snap(); } return 1;
     case REH_DELX: re_xpop = 0; if (re_selx >= 0 && re_selx < re_m.ne) { re_door_of_exit(re_selx); memmove(&re_m.e[re_selx], &re_m.e[re_selx + 1], (size_t)(re_m.ne - re_selx - 1) * sizeof re_m.e[0]); re_m.ne--; re_selx = -1; re_snap(); re_say("Exit deleted.", WS_GREEN); } return 1;
     case REH_NAME: re_typing = 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.name); SDL_StartTextInput(); return 1;
     case REH_END: return lk_or_end_test() ? -1 : 1;   /* -1 = the workshop closes, Nigel goes back */
@@ -1183,6 +1199,7 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
             if (ed & U) { if (re_tsel > 0) re_tsel--; return 1; } if (ed & D) { if (re_tsel + 1 < n) re_tsel++; return 1; }
             if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) return re_hit(REH_XT * 100 + re_tsel);
             if (ve & 4u) return re_hit(REH_DELX * 100);
+            if (ve & 8u) return re_hit(REH_XLOCK * 100);   /* Y: locked until cleared (2026-12-16) */
             return re_poll(); }
         if (ed & (1u << 30)) { re_focus = (re_focus + 1) % 4; if (re_focus == 2) re_lsel = re_fsel >= 0 && re_fsel < re_nfiles ? re_fsel : 0; return 1; }
         if (cur & (1u << 29)) { if (ed & U) re_hstep(1); else if (ed & D) re_hstep(-1); else if (ed & Lf) re_zoom(1); else if (ed & Rt) re_zoom(-1); else return re_poll(); if (re_cat_sel != 0 && (ed & (U | D))) { re_cat_sel = 0; re_item = 0; } return 1; }
