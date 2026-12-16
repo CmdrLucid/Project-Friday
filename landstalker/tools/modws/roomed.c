@@ -1115,7 +1115,7 @@ static const char *re_itemname(int id, char *b, size_t n) {   /* the item's name
 static const char *re_chname(const re_fig *F, char *b, size_t n) {   /* the chest's content in words */
     if (F->gold > 0) { snprintf(b, n, "%s", lk_ws_tr("Gold")); return b; } if (F->item == 0x3F) { snprintf(b, n, "%s", lk_ws_tr("Empty")); return b; } return re_itemname(F->item, b, n); }
 static void re_chstep(re_fig *F, int d) {   /* content: gold -> items $00..$39 -> life stock $3E -> empty $3F -> gold */
-    static const int L[] = { 0x3A, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57, 0x3E, 0x3F }; const int N = (int)(sizeof L / sizeof L[0]);
+    static const int L[] = { 0x3A, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16, 18,19,20,21,22,23,24,25,26,27,28,29,30,31,32, 37,38,39,40,41,42,43,44,45,46,47,48,49,50,51, 53,54,55,56,57, 0x3E, 0x3F };   /* without the church books ($11 Awakening, $21 / $22 detox / anti-curse, $23 Record, $24 Spell: the church's services, in no original chest; user 2026-12-16) and the unused $34 (green jewel, 'No52') - ChestContents $09EABE holds none of them */ const int N = (int)(sizeof L / sizeof L[0]);
     int k = 0; const int cur = F->gold > 0 ? 0x3A : F->item; for (int i = 0; i < N; i++) if (L[i] == cur) k = i;
     k = (k + d + N) % N; F->item = L[k]; F->gold = L[k] == 0x3A ? (F->gold > 0 ? F->gold : 100) : 0; re_snap(); }
 static void re_goldstep(re_fig *F, int d) { const int g = F->gold, st = g < 100 ? 10 : g < 1000 ? 50 : g < 10000 ? 500 : 1000; if (F->gold <= 0) return; F->gold += d * st; if (F->gold < 1) F->gold = 1; if (F->gold > 30000) F->gold = 30000; re_snap(); }
