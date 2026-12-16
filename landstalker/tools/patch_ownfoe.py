@@ -32,7 +32,7 @@ Off = bit exact: nothing changes for original rooms or own rooms without fightin
 usage: patch_ownfoe.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFOE v3"   # v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
+VER = "LK_OWNFOE v4"   # v4 (2026-12-15): PAGES for more than 15 (docs/ENEMY_SWAP_PLAN.md: per-page wrappers of the per-group GameLoop parts, resident page = nearest to Nigel); v3 (2026-12-15): waves (loaded hidden with HideSprite's marks, revealed one per defeated enemy by the game loop step); v2 (2026-12-15): own colours per enemy type (lk_fo_mkpal, vdp_render.c lk_fo_spc); v1 (2026-12-14): stage 1 loader
 
 p = os.path.join(root, "src/bus.c"); s = open(p).read()
 if "lk_rom_poke8" not in s:
@@ -116,12 +116,115 @@ static void lk_fo_step(void) {   /* v3: once per game loop step in the room the 
     if (lk_fo_dbg > 0) { printf("ownfoe: frame %ld wave enemy %d (type %d) comes\n", platform_frame_number(), w, lk_fo_ty[w]); fflush(stdout); } }
 }
 static void lk_fo_h_loop(void) { lk_fo_o_loop(); lk_fo_step(); }
+#define LK_FO_PG 12   /* v4: enemies per page (3 slots stay free for projectiles / the charged shot) */
+#define LK_FO_MAXP 6
+static int lk_fo_np, lk_fo_res, lk_fo_proom2 = -1, lk_fo_home; static uint8_t lk_fo_page[LK_FO_MAXP][15 * 128], lk_fo_pcache[LK_FO_MAXP][15 * 64];   /* v4: page = slots 1..15 + their $FF1400 part */
+static void lk_fo_pcopy(int p, int out) {   /* v4: slots 1..15 (+ cache) <-> page p (out = 1: slots -> page) */
+  int i;
+  for (i = 0; i < 15 * 128; i++) { if (out) lk_fo_page[p][i] = bus_read8(0xFF5480u + (uint32_t)i); else bus_write8(0xFF5480u + (uint32_t)i, lk_fo_page[p][i]); }
+  for (i = 0; i < 15 * 64; i++) { if (out) lk_fo_pcache[p][i] = bus_read8(0xFF1440u + (uint32_t)i); else bus_write8(0xFF1440u + (uint32_t)i, lk_fo_pcache[p][i]); }
+}
+static void lk_fo_swap(int p) { if (p == lk_fo_res || p < 0 || p >= lk_fo_np) return; lk_fo_pcopy(lk_fo_res, 1); lk_fo_pcopy(p, 0); lk_fo_res = p; }
+static int lk_fo_pon(void) { return lk_fo_np > 1 && ((bus_read8(0xFF1204) << 8) | bus_read8(0xFF1205)) == lk_fo_proom2; }
+static int lk_fo_pickhome(void) {   /* v4: the page whose live enemy (Flags2 bit 7) is nearest to Nigel */
+  const int px = bus_read8(0xFF5400), py = bus_read8(0xFF5401); int p, i, best = 1 << 30, bp = lk_fo_res;
+  for (p = 0; p < lk_fo_np; p++) for (i = 0; i < 15; i++) {
+    const uint8_t *e = p == lk_fo_res ? NULL : lk_fo_page[p] + 128 * i; int x, y, f2, d;
+    x = e ? e[0] : bus_read8(0xFF5480u + 128u * (uint32_t)i); if (x & 0x80) break;
+    y = e ? e[1] : bus_read8(0xFF5481u + 128u * (uint32_t)i); f2 = e ? e[0x0C] : bus_read8(0xFF548Cu + 128u * (uint32_t)i);
+    if (!(f2 & 0x80) || x == 0x7F) continue;
+    d = (x - px) * (x - px) + (y - py) * (y - py); if (d < best) { best = d; bp = p; } }
+  return bp;
+}
+static int lk_fo_end(void) { int i; for (i = 0; i < 15; i++) if (bus_read8(0xFF5480u + 128u * (uint32_t)i) & 0x80) return i; return 15; }
+static const uint32_t lk_fo_addr[8] = { 0x010348u, 0x010358u, 0x0024F4u, 0x0021DEu, 0x010300u, 0x002540u, 0x0103D8u, 0x010310u };   /* j_HandleAttack, sub_10358 (drops), sub_24F4 (stand on), sub_21DE (gravity), j_UpdateEntities (AI), sub_2540, sub_103D8 (riders), j_UpdateFrames */
+static gen_func_t lk_fo_orig[8]; static void (*lk_fo_hk[8])(void);
+static void lk_fo_call(int k, uint32_t ret) { func_table_register(lk_fo_addr[k], lk_fo_orig[k]); func_table_jsr(lk_fo_addr[k], ret); func_table_register(lk_fo_addr[k], lk_fo_hk[k]); }
+static void lk_fo_run(int k) {   /* v4: one per-page part of GameLoop for every page; the resident (home) page runs last and stays (first for HandleAttack: its side effects count) */
+  uint32_t ret; int p;
+  if (!lk_fo_pon()) { lk_fo_orig[k](); return; }
+  ret = bus_read32(g_m68k.a[7]);
+  if (k == 0) {   /* HandleAttack: every page is tested against the swing; byte_FF1157 (Gaia / charged latch), g_SwordCharge $FF12E5, byte_FF113F as before for every page, the home page's result kept; a shot spawned by another page goes */
+    const uint8_t s57 = bus_read8(0xFF1157), sch = bus_read8(0xFF12E5), s3f = bus_read8(0xFF113F); uint8_t t57, tch, t3f;
+    lk_fo_home = lk_fo_pickhome(); lk_fo_swap(lk_fo_home); lk_fo_call(k, ret);
+    t57 = bus_read8(0xFF1157); tch = bus_read8(0xFF12E5); t3f = bus_read8(0xFF113F);
+    for (p = 0; p < lk_fo_np; p++) if (p != lk_fo_home) { int e0, e1;
+      lk_fo_swap(p); e0 = lk_fo_end(); bus_write8(0xFF1157, s57); bus_write8(0xFF12E5, sch); bus_write8(0xFF113F, s3f);
+      lk_fo_call(k, ret); e1 = lk_fo_end(); if (e1 > e0 && e0 < 15) bus_write8(0xFF5480u + 128u * (uint32_t)e0, 0xFF); }
+    bus_write8(0xFF1157, t57); bus_write8(0xFF12E5, tch); bus_write8(0xFF113F, t3f);
+    lk_fo_swap(lk_fo_home); func_table_rts(); return; }
+  for (p = 0; p < lk_fo_np; p++) if (p != lk_fo_home) { lk_fo_swap(p); lk_fo_call(k, ret); }
+  lk_fo_swap(lk_fo_home); lk_fo_call(k, ret);
+  static int lk_fo_lc; if (k == 7 && lk_fo_dbg > 0 && ++lk_fo_lc % 30 == 0) {   /* test aid (LANDSTALKER_OWNFOE_LOG): per page live enemies and the nearest one's distance (cells) */
+    const int px = bus_read8(0xFF5400), py = bus_read8(0xFF5401); int i; lk_fo_pcopy(lk_fo_res, 1);
+    printf("ownfoe: frame %ld home %d health %d |", platform_frame_number(), lk_fo_home, bus_read8(0xFF543E));
+    for (p = 0; p < lk_fo_np; p++) { int live = 0, best = 999; for (i = 0; i < 15 && !(lk_fo_page[p][128 * i] & 0x80); i++) { const uint8_t *e = lk_fo_page[p] + 128 * i; int d; if (!(e[0x0C] & 0x80) || e[0] == 0x7F) continue; live++; d = abs(e[0] - px) + abs(e[1] - py); if (d < best) best = d; }
+      printf(" p%d live %d near %d", p, live, best); }
+    printf("\n"); fflush(stdout); }
+  func_table_rts();
+}
+int lk_fo_extra(int room, int i, uint8_t *ent, uint8_t *cache) {   /* v4, vdp_render.c: the i-th entity of the pages NOT in the slots (its 128 bytes + its $FF1400 part); 0 = no more */
+  int p, k;
+  if (lk_fo_np < 2 || room != lk_fo_proom2) return 0;
+  for (p = 0; p < lk_fo_np; p++) { if (p == lk_fo_res) continue;
+    for (k = 0; k < 15 && !(lk_fo_page[p][128 * k] & 0x80); k++) { if (lk_fo_page[p][128 * k] == 0x7F) continue;
+      if (i-- == 0) { memcpy(ent, lk_fo_page[p] + 128 * k, 128); memcpy(cache, lk_fo_pcache[p] + 64 * k, 64); return 1; } } }
+  return 0;
+}
+#define LK_FO_HK(n) static void lk_fo_hk##n(void) { lk_fo_run(n); }
+LK_FO_HK(0) LK_FO_HK(1) LK_FO_HK(2) LK_FO_HK(3) LK_FO_HK(4) LK_FO_HK(5) LK_FO_HK(6) LK_FO_HK(7)
+static void lk_fo_hookall(void) { static int done; int k; if (done) return; done = 1;
+  lk_fo_hk[0] = lk_fo_hk0; lk_fo_hk[1] = lk_fo_hk1; lk_fo_hk[2] = lk_fo_hk2; lk_fo_hk[3] = lk_fo_hk3; lk_fo_hk[4] = lk_fo_hk4; lk_fo_hk[5] = lk_fo_hk5; lk_fo_hk[6] = lk_fo_hk6; lk_fo_hk[7] = lk_fo_hk7;
+  for (k = 0; k < 8; k++) { lk_fo_orig[k] = func_table_lookup(lk_fo_addr[k]); if (lk_fo_orig[k]) func_table_register(lk_fo_addr[k], lk_fo_hk[k]); else fprintf(stderr, "ownfoe: $%06X not found, pages off\n", (unsigned)lk_fo_addr[k]); }
+}
+static int lk_fo_loadrec(const uint8_t (*recs)[8], int n, int rm, uint32_t ret) {   /* v4: one call of InitialiseSprites with these records (as v1: donor records + the stand-in room's offset word, both put back) */
+  uint8_t save[16 * 8 + 2]; int i, k;
+  for (i = 0; i < lk_fo_dlen * 8 + 2; i++) save[i] = bus_read8(lk_fo_dadr + (uint32_t)i);
+  for (i = 0; i < n; i++) for (k = 0; k < 8; k++) lk_rom_poke8(lk_fo_dadr + 8u * (uint32_t)i + (uint32_t)k, recs[i][k]);
+  lk_rom_poke8(lk_fo_dadr + 8u * (uint32_t)n, 0xFF); lk_rom_poke8(lk_fo_dadr + 8u * (uint32_t)n + 1u, 0xFF);
+  { const uint32_t oa = 0x01B090u + 2u * (uint32_t)lk_or_empty, off = lk_fo_dadr - 0x01B932u + 1u; const int o0 = bus_read8(oa), o1 = bus_read8(oa + 1u);
+    lk_rom_poke8(oa, (uint8_t)(off >> 8)); lk_rom_poke8(oa + 1u, (uint8_t)off);
+    bus_write8(0xFF1204, (uint8_t)(lk_or_empty >> 8)); bus_write8(0xFF1205, (uint8_t)lk_or_empty);
+    func_table_register(0x01953Au, lk_or_o_isp); func_table_jsr(0x01953Au, ret); func_table_register(0x01953Au, lk_or_h_isp);
+    bus_write8(0xFF1204, (uint8_t)(rm >> 8)); bus_write8(0xFF1205, (uint8_t)rm);
+    lk_rom_poke8(oa, (uint8_t)o0); lk_rom_poke8(oa + 1u, (uint8_t)o1); }
+  for (i = 0; i < lk_fo_dlen * 8 + 2; i++) lk_rom_poke8(lk_fo_dadr + (uint32_t)i, save[i]);
+  return n;
+}
+static void lk_fo_rec(const lk_or_t *r, int q2, uint8_t *rec) {   /* our record for enemy q2: the template + position */
+  const int t = r->foe[q2][0] & 0xFF;
+  memcpy(rec, lk_fo_tpl[t], 8);
+  rec[0] = (uint8_t)(((r->foe[q2][1] + 12) & 0x3F) | ((r->foe[q2][4] & 3) << 6));
+  rec[1] = (uint8_t)(((r->foe[q2][2] + 12) & 0x3F) | (rec[1] & 0xC0));
+  rec[3] = (uint8_t)(rec[3] | 0xC0);
+  rec[6] = (uint8_t)((rec[6] & 0xF0) | (r->foe[q2][3] & 0x0F));
+}
+static int lk_fo_isp_pages(const lk_or_t *r, int rm, uint32_t ret) {   /* v4: more than 15 fighting enemies: one InitialiseSprites call per page */
+  uint8_t recs[LK_FO_PG][8]; int i, n = 0, p = 0, tot = 0;
+  lk_fo_hookall(); lk_fo_np = 0; lk_fo_proom2 = -1;
+  for (i = 0; i <= r->nfoe; i++) {
+    const int t = i < r->nfoe ? (r->foe[i][0] & 0xFF) : 0;
+    if (i < r->nfoe && (!lk_fo_has[t] || r->foe[i][5])) continue;   /* (waves: not yet with pages) */
+    if (i < r->nfoe) { if ((lk_fo_tpl[t][1] >> 6) != 2) { int q; for (q = 0; q < lk_fo_pn && lk_fo_ptype[q] != t; q++) ; if (q == lk_fo_pn && lk_fo_pn < 16) { lk_fo_ptype[lk_fo_pn] = (uint8_t)t; lk_fo_mkpal(t, lk_fo_ppal[lk_fo_pn]); lk_fo_pn++; } }
+      lk_fo_rec(r, i, recs[n++]); tot++; }
+    if ((n == LK_FO_PG || (i == r->nfoe && n > 0)) && p < LK_FO_MAXP) { int q, cx0;
+      lk_fo_loadrec((const uint8_t (*)[8])recs, n, rm, ret);
+      for (q = 0; q < n; q++) { const uint32_t sa = g_m68k.a[1]; g_m68k.a[1] = 0xFF5480u + 128u * (uint32_t)q; func_table_jsr(0x01038Eu, ret); g_m68k.a[1] = sa; }   /* sub_1038E -> sub_19AC8: centre, hit box, height map offset from the cell (as LoadRoom_0 does for Nigel): the pages not in the slots need them for drawing and the sword test */
+      cx0 = (bus_read8(0xFF5494u) << 8) | bus_read8(0xFF5495u);
+      if (lk_fo_dbg > 0) { printf("ownfoe: page %d loaded: %d enemies, first at %d,%d centre %d\n", p, n, bus_read8(0xFF5480u), bus_read8(0xFF5481u), cx0); fflush(stdout); }
+      lk_fo_pcopy(p, 1); p++; n = 0; } }
+  lk_fo_np = p; lk_fo_res = p - 1; lk_fo_home = p - 1; lk_fo_proom2 = rm;
+  printf("ownfoe: room %d: %d fighting enemies in %d pages of up to %d\n", rm, tot, p, LK_FO_PG); fflush(stdout);
+  func_table_rts(); return 1;
+}
 static int lk_fo_isp(const lk_or_t *r, int rm, uint32_t ret) {   /* ''' + VER + r''': load the room's fighting enemies through the game's own loader; 0 = none (the caller runs the figure-free room) */
   uint8_t save[16 * 8 + 2]; int n = 0, i, k;
   if (!r->nfoe) return 0;
   lk_fo_scan(); if (lk_fo_donor < 0 || lk_or_empty < 0) return 0;
   for (i = 0; i < lk_fo_dlen * 8 + 2; i++) save[i] = bus_read8(lk_fo_dadr + (uint32_t)i);
-  lk_fo_proom = rm; lk_fo_pn = 0;
+  if (lk_fo_dbg < 0) lk_fo_dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL;
+  lk_fo_proom = rm; lk_fo_pn = 0; lk_fo_np = 0; lk_fo_proom2 = -1;
+  { int nf = 0; for (i = 0; i < r->nfoe; i++) nf += lk_fo_has[r->foe[i][0] & 0xFF] != 0; if (nf > 15) return lk_fo_isp_pages(r, rm, ret); }   /* v4: more than one page */
   if (!lk_fo_o_loop) { lk_fo_o_loop = func_table_lookup(0x001788u); if (lk_fo_o_loop) func_table_register(0x001788u, lk_fo_h_loop); }   /* v3: after LK_OWNROOM's / LK_OWNFIG's wrappers: all run */
   lk_fo_wroom = -1; lk_fo_nr = 0; if (lk_fo_dbg < 0) lk_fo_dbg = getenv("LANDSTALKER_OWNFOE_LOG") != NULL;
   for (i = 0; i < 2 * r->nfoe && n < lk_fo_dlen && n < 15; i++) {   /* v3: the fighting ones first, then the waves */
@@ -163,14 +266,27 @@ p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c"); s = open(p).rea
 if VER not in s:
     a = "static void lk_o_room_load(int room) {"
     assert s.count(a) == 1, "vdp_render.c: lk_o_room_load not found"
-    s = s.replace(a, "extern int lk_fo_pal_for(int room, int type); extern const uint16_t *lk_fo_palp(int k);   /* " + VER + " (tools/patch_ownfoe.py): own colours of fighting enemies */\n"
+    s = s.replace(a, "extern int lk_fo_extra(int room, int i, uint8_t *ent, uint8_t *cache); extern int lk_fo_pal_for(int room, int type); extern const uint16_t *lk_fo_palp(int k);   /* " + VER + " (tools/patch_ownfoe.py): own colours of fighting enemies */\n"
                      "static uint8 lk_fo_spc[224][448]; static int lk_fo_curp;   /* per sprite pixel: its enemy's own colour table (0 = the game's colours) */\n" + a, 1)
     a = "      lk_or_curk = (xw + yw) / 2 - 192; }"
     assert s.count(a) == 1, "vdp_render.c: run patch_ownroom.py first (entity depth line not found)"
     s = s.replace(a, a + "\n    { const int orm = (src[0x1204 ^ 1] << 8) | src[0x1205 ^ 1]; lk_fo_curp = (offs[k] && orm >= 816) ? lk_fo_pal_for(orm, src[((0xFF543Bu + (uint32_t)offs[k]) & 0xFFFF) ^ 1]) : 0; }   /* " + VER + ": the entity's own colours (type +3B) */", 1)
     a = "    lk_or_curk = 32767;   /* LK_OWNROOM: effect pieces drawn outside a figure have no depth (always in front) */\n"
     assert s.count(a) == 1, "vdp_render.c: entity loop end not found"
-    s = s.replace(a, a + "    lk_fo_curp = 0;   /* " + VER + " */\n", 1)
+    s = s.replace(a, a + "    lk_fo_curp = 0;   /* " + VER + " */\n"
+                  "    if (draw) { const int orm = (src[0x1204 ^ 1] << 8) | src[0x1205 ^ 1]; static uint8 fsnap[0x10000], ftl[0x4000]; uint8_t ent[128], cch[64]; int fi, fw = 0;   /* v4: the enemies of the pages not in the slots (ENEMY_SWAP_PLAN.md): each one in slot 1 of a copy of this pass state, placed by the game's own screen formula, drawn like the figures above */\n"
+                  "      static int fno = -1; if (fno < 0) fno = getenv(\"LANDSTALKER_OWNFOE_NOEXTRA\") != NULL;   /* test aid: the other pages are not drawn (before / after pictures) */\n"
+                  "      for (fi = 0; !fno && orm >= 816 && lk_fo_extra(orm, fi, ent, cch); fi++) { lk_o_ent_t fe; int fx, fy, q, cm = 0, xw, yw;\n"
+                  "        if (!fw) { memcpy(fsnap, src, sizeof fsnap); fw = 1; }\n"
+                  "        for (q = 0; q < 128; q++) fsnap[((0xFF5480u + (uint32_t)q) & 0xFFFF) ^ 1] = ent[q]; for (q = 0; q < 64; q++) fsnap[((0xFF1440u + (uint32_t)q) & 0xFFFF) ^ 1] = cch[q];\n"
+                  "        if (!lk_o_formula(fsnap, 0x80, &fx, &fy)) { static int nf; if (getenv(\"LANDSTALKER_OWNFOE_LOG\") && ++nf % 600 == 0) { printf(\"ownfoe: renderer: off screen x %d y %d cx %d cy %d z %d f1 %d f2 %d cam %d %d\\n\", ent[0], ent[1], (ent[0x14] << 8) | ent[0x15], (ent[0x16] << 8) | ent[0x17], (ent[0x12] << 8) | ent[0x13], ent[8], ent[0x0C], (src[0x1200 ^ 1] << 8) | src[0x1201 ^ 1], (src[0x1202 ^ 1] << 8) | src[0x1203 ^ 1]); fflush(stdout); } continue; }\n"
+                  "        lk_o_entload(fsnap, 0x80, &fe, ftl, 1, 0); if (!fe.vis && !fe.np) continue; fe.ax = fx; fe.ay = fy; fe.prio = 1;   /* (its $FF1400 part is only filled by LoadSprites for the page in the slots; own rooms hide figures by the depth rule) */\n"
+                  "        { static int nd; if (getenv(\"LANDSTALKER_OWNFOE_LOG\") && ++nd % 997 == 0) { printf(\"ownfoe: renderer: draws x %d y %d at screen %d,%d vis %d np %d sgi %d\\n\", ent[0], ent[1], fx - 128, fy - 128, fe.vis, fe.np, fe.sgi); fflush(stdout); } }\n"
+                  "        xw = (ent[0x14] << 8) | ent[0x15]; yw = (ent[0x16] << 8) | ent[0x17]; lk_or_curk = getenv(\"LANDSTALKER_OWNFOE_FRONT\") ? 32767 : (xw + yw) / 2 - 192; lk_fo_curp = lk_fo_pal_for(orm, ent[0x3B]);\n"
+                  "        for (q = 0; q < fe.np; q++) { int xx; (void)lk_o_pkey(&fe, q, &xx); lk_o_sprpiece(fe.tiles, cm, fe.ax + xx - 128, fe.ay + fe.pys[q] - 128, fe.pws[q], fe.phs[q], (fe.ts >> 13) & 3, fe.prio, (fe.ts >> 11) & 1, (fe.ts >> 12) & 1); cm += fe.pws[q] * fe.phs[q]; }\n"
+                  "        { static int nd2; if (getenv(\"LANDSTALKER_OWNFOE_LOG\") && ++nd2 % 997 == 0) { int yy, xx2, cnt2 = 0; for (yy = 0; yy < 224; yy++) for (xx2 = 0; xx2 < LK_OSW; xx2++) cnt2 += (lk_o_spr[yy][xx2] & 0x200) != 0; printf(\"ownfoe: renderer: after drawing, %d sprite pixels in the buffer (np %d, tile bytes %d)\\n\", cnt2, fe.np, cm); fflush(stdout); } }\n"
+                  "        lk_or_curk = 32767; lk_fo_curp = 0; }\n"
+                  "      { static int dbg = -1, cnt; if (dbg < 0) dbg = getenv(\"LANDSTALKER_OWNFOE_LOG\") != NULL; if (dbg && fi && ++cnt % 120 == 0) { printf(\"ownfoe: renderer: %d entities of other pages\\n\", fi); fflush(stdout); } } }\n", 1)
     a = "    if (X < 448) lk_or_spk[Y][X] = (int16_t)lk_or_curk;   /* LK_OWNROOM */\n"
     assert s.count(a) == 2, "vdp_render.c: sprite pixel depth writes not found"
     s = s.replace(a, a + "    if (X < 448) lk_fo_spc[Y][X] = (uint8)lk_fo_curp;   /* " + VER + " */\n")

@@ -1,0 +1,66 @@
+# More than 15 fighting enemies in own rooms ("Durchwechseln", user 2026-12-15)
+
+User decision (HANDOFF 0a700, 'Weg 1'): every placed enemy moves and attacks every frame with the ORIGINAL enemy code; no own enemy
+logic (exactness, and no game code in git). The game has 16 entity slots of $80 bytes at $FF5400 (slot 0 = Nigel, list end = the
+first slot whose X byte has bit 7 set). Our own table holds every enemy; within ONE frame the enemies are swapped through slots 1..15
+in PAGES and the per-group parts of GameLoop run once per page.
+
+## What the game does per frame (survey 2026-12-15, Sonnet agent, disassembly static reading)
+
+GameLoop $001788 (gamelogic1.asm:22) order and classification:
+
+| call | what | runs |
+|---|---|---|
+| ProcessFloorType, ProcessControlScript, menu / debug / ladder | player, scripts | once |
+| ProcessActionButton $... | pick up / talk / chest, loop 1..15 | once (resident page) |
+| HandleDirectionalInput | player move; CheckForCollision / CollisionDetect scan all resident slots (enemies are solid) | once (resident page) |
+| j_HandleAttack $010348 -> HandleAttack $015C1C | sword vs slots 1..15 (Flags2 & $82 == $80 = live enemy); damage, death mark (Flags4 bit 2), hit flicker; byte_FF1157 latch (Gaia / charged), g_SwordCharge = 4, charged shot spawn (free slot) | PER PAGE, side effects once |
+| sub_10358 -> sub_16220 | dying -> drop IN PLACE (money bag / item box / HideSprite), RNG | per page |
+| sub_24F4 | who stands on whom (SpriteUnderneath +30, entity-vs-entity), player on enemy = contact damage | per page |
+| sub_21DE | gravity / floor per slot | per page |
+| j_UpdateEntities $010300 | AI (BehaviourLUTPtr +32), enemy attack box vs player -> byte_FF1143 / Player_AttackStrength (latched), projectile spawns (sub_19288 free slot) | per page |
+| sub_2540 | clear stale SpriteUnderneath | per page |
+| sub_1858, sub_17EE | player riding a platform (Player_SpriteUnderneath) | once |
+| sub_103D8 -> sub_190D4 | riders follow their supporter | per page |
+| sub_1034C -> sub_16420 | APPLY damage to Nigel (byte_FF1143), invulnerability byte_FF1142 | once (after all pages) |
+| sub_7274 | player animation | once |
+| j_UpdateFrames $010310 | QueuedAction -> AnimationIndex / Frame, Unk0A bit 7 (reload tiles) | per page |
+| LoadSprites $00401C | SAT buffer, visible list $FF11DE, per-slot cache $FF1400 + idx * $40, tile DMA (TileSource assigned at room load) | once (resident page); the own renderer draws the other pages itself |
+| HUD, scroll, status (sub_10380) | | once |
+
+RAM tied to a slot index outside the slot: $FF1400 + idx * $40 (sprite part cache), $FF11DE visible list (rebuilt every frame),
+VRAM tiles per slot (TileSource +06, assigned at room load), SpriteUnderneath +30 / TileCopySource +71 / script BehavParam = offsets
+of OTHER slots.
+
+## Design (LK_OWNFOE v4)
+
+* PAGES: an own room with more fighting enemies (waves included) than fit one page uses pages of at most 12 enemies (3 slots stay free
+  for projectiles / the charged shot); a page = a full copy of slots 1..15 ($780 bytes) + its $FF1400 cache part ($3C0 bytes).
+  Membership is fixed (enemy i is always in page i / 12, same slot): slot links inside a page stay valid.
+* LOADING: InitialiseSprites once per page (each call gets that page's records through the stand-in room's offset word as in v1); the
+  slots are copied into the page after each call; the resident page is loaded last.
+* PER FRAME: each per-page routine is wrapped (func_table): for every non-resident page: page in, original, page out; then the resident
+  page runs last and stays in the slots. HandleAttack: globals byte_FF1157 / g_SwordCharge / byte_FF113F as before the first call for
+  every page, the state after the resident page's call is kept; a charged shot spawned by a non-resident page call is removed.
+* RESIDENT PAGE: chosen once per frame (first wrapped call) = the page with the live enemy nearest to Nigel; it is in the slots for the
+  once-per-frame code (player collision, pick-up of its money bags, LoadSprites).
+* DRAWING: the own renderer (vdp_render.c lk_o_sprites) draws the entities of the other pages from the pages (ROM frames from graphic /
+  animation / frame as for every entity, screen position from the world position like its 'inF' path), with the own colours (v2).
+* NOT YET: enemies of different pages may overlap each other; player collision / stand-on only against the resident page; item-box
+  uniqueness and ghost generators see one page.
+
+## Status 2026-12-15 (LK_OWNFOE v4, headless + dummy-window pictures, NOT played)
+
+* DONE: pages of 12 (up to 6 = 72 fighting enemies), one InitialiseSprites call per page + sub_1038E (-> sub_19AC8: centre, hit box,
+  height map offset) for every enemy of the page (without it the pages not in the slots had centre 0 = not drawable, no sword box);
+  the 8 per-page parts wrapped (lk_fo_run; HandleAttack globals as planned); home page = nearest live enemy; the renderer draws the
+  other pages (lk_fo_extra -> a copy of the pass state with the enemy in slot 1, lk_o_formula + lk_o_entload + lk_o_sprpiece,
+  priority forced to front: their $FF1400 part is only filled by LoadSprites for the slots; own rooms hide figures by the depth rule).
+  Verified (lktest/figcat/foe r24.json / r24b.json, LANDSTALKER_OWNFOE_LOG): 24 enemies in 2 pages, both pages move every frame,
+  the home page's enemies hit Nigel (63 -> 56 over 1000 frames), the other page's orcs are drawn and walk up to Nigel.
+* Test aids: LANDSTALKER_OWNFOE_LOG (pages, renderer counts), LANDSTALKER_OWNFOE_NOEXTRA (other pages not drawn),
+  LANDSTALKER_OWNFOE_FRONT (other pages always in front).
+* OPEN: waves in rooms with pages (not loaded yet); enemies of different pages overlap each other; Nigel collides / stands only with
+  the home page; light + shadows for the other pages' enemies; the draw order between pages (first drawn wins); performance on the Deck
+  (user's own test); the extras block sits inside the entity loop of lk_o_sprites (drawn once per figure: correct but wasteful, move it
+  after the loop).

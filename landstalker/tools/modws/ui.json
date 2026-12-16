@@ -6455,16 +6455,6 @@
   "ko": "적 배치: 싸웁니다. 클릭하면 말하거나 웨이브로 등장하게 할 수 있습니다.",
   "ja": "てきをおいた：たたかう。クリックで はなす／ウェーブに できる。"
  },
- "Enemy set. For now only 15 enemies fight at once per room (more come later).": {
-  "de": "Gegner gesetzt. Vorerst kämpfen nur 15 Gegner pro Raum gleichzeitig (mehr kommt später).",
-  "fr": "Ennemi placé. Pour l'instant, 15 ennemis maximum combattent à la fois par salle (plus viendra).",
-  "es": "Enemigo colocado. Por ahora solo 15 enemigos luchan a la vez por sala (más después).",
-  "it": "Nemico piazzato. Per ora solo 15 nemici combattono insieme per stanza (di più in futuro).",
-  "ru": "Враг поставлен. Пока в комнате одновременно сражаются только 15 врагов (больше позже).",
-  "uk": "Ворога поставлено. Поки в кімнаті одночасно б'ються лише 15 ворогів (більше згодом).",
-  "ko": "적 배치. 지금은 방마다 15명까지만 동시에 싸웁니다 (나중에 늘어납니다).",
-  "ja": "てきをおいた。いまは へやごとに 15たいまで たたかう（あとで ふえる）。"
- },
  "Comes as a wave: it appears when another enemy is defeated.": {
   "de": "Kommt als Welle: erscheint, sobald ein anderer Gegner besiegt ist.",
   "fr": "Arrive en vague : apparaît quand un autre ennemi est vaincu.",
@@ -6474,5 +6464,15 @@
   "uk": "Приходить хвилею: з'являється, коли переможено іншого ворога.",
   "ko": "웨이브로 등장: 다른 적이 쓰러지면 나타납니다.",
   "ja": "ウェーブで でる：ほかの てきを たおすと あらわれる。"
+ },
+ "Enemy set. At most 72 enemies fight per room; this one is left out.": {
+  "de": "Gegner gesetzt. Pro Raum kämpfen höchstens 72 Gegner; dieser wird weggelassen.",
+  "fr": "Ennemi placé. Au plus 72 ennemis combattent par salle ; celui-ci est ignoré.",
+  "es": "Enemigo colocado. Como máximo 72 enemigos luchan por sala; este se omite.",
+  "it": "Nemico piazzato. Al massimo 72 nemici combattono per stanza; questo viene escluso.",
+  "ru": "Враг поставлен. В комнате сражаются не более 72 врагов; этот не учитывается.",
+  "uk": "Ворога поставлено. У кімнаті б'ються не більше 72 ворогів; цього пропущено.",
+  "ko": "적 배치. 방마다 최대 72명까지 싸웁니다. 이 적은 제외됩니다.",
+  "ja": "てきをおいた。へやごとに 72たいまで たたかう。このてきは でない。"
  }
 }

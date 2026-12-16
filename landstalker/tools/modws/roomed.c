@@ -318,8 +318,8 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
           if (bad) { re_say("A figure needs free floor (no exit, stairs, object or water).", WS_RED); return; } }
         if (m->nf >= RE_MAXF) { re_say("The editor holds 128 figures per room.", WS_RED); return; }
         re_fig *F = &m->f[m->nf]; memset(F, 0, sizeof *F); snprintf(F->fig, sizeof F->fig, "%s", it); F->x = x; F->y = y; F->face = 2; F->area = 2; snprintf(F->name, sizeof F->name, "%s", re_elname(it));
-        if (cat == 6) { int nfo = 0; for (int i = 0; i < m->nf; i++) nfo += m->f[i].fight && !m->f[i].wave; F->fight = 1;   /* an enemy fights by default (user 2026-12-14); click it to make it talk or come as a wave */
-            m->nf++; re_snap(); re_say(nfo >= 15 ? "Enemy set. For now only 15 enemies fight at once per room (more come later)." : "Enemy set: it fights. Click it to make it talk or come as a wave.", nfo >= 15 ? WS_RED : WS_GREEN); return; }
+        if (cat == 6) { int nfo = 0; for (int i = 0; i < m->nf; i++) nfo += m->f[i].fight; F->fight = 1;   /* an enemy fights by default (user 2026-12-14); click it to make it talk or come as a wave */
+            m->nf++; re_snap(); re_say(nfo >= 72 ? "Enemy set. At most 72 enemies fight per room; this one is left out." : "Enemy set: it fights. Click it to make it talk or come as a wave.", nfo >= 72 ? WS_RED : WS_GREEN);   /* 6 pages of 12 (tools/patch_ownfoe.py v4) */ return; }
         m->nf++; re_snap(); re_say("Figure set. Click it for its name and text.", WS_GREEN); return; }
     if (x < 0 || y < 0 || x >= m->W || y >= m->H) return;
     if (cat == 5) {   /* grounds (2026-12-11): pen / rectangle / fill (the connected area of the same ground) / eraser (back to the default) / picker */
