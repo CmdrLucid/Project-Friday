@@ -6714,5 +6714,25 @@
   "uk": "Ворога поставлено: він б'ється. Натисніть, щоб вибрати хвилю й кількість.",
   "ko": "적 배치: 싸웁니다. 클릭해 웨이브와 수를 정하세요.",
   "ja": "てきを おいた：たたかう。クリックで ウェーブと かずを きめる。"
+ },
+ "Miro (Mir Tower)": {
+  "de": "Miro (Mir-Turm)",
+  "fr": "Miro (tour de Mir)",
+  "es": "Miro (torre de Mir)",
+  "it": "Miro (torre di Mir)",
+  "ru": "Миро (башня Мира)",
+  "uk": "Міро (вежа Міра)",
+  "ko": "미로 (미르의 탑)",
+  "ja": "ミロ（ミールのとう）"
+ },
+ "This Miro (Mir Tower) cannot be defeated (in the original he only appears and vanishes): he talks. For a Miro fight take 'Miro 2'.": {
+  "de": "Dieser Miro (Mir-Turm) ist nicht zu besiegen (im Original taucht er nur auf und verschwindet): er spricht. Für einen Miro-Kampf 'Miro 2' nehmen.",
+  "fr": "Ce Miro (tour de Mir) ne peut pas être vaincu (dans l'original il apparaît puis disparaît) : il parle. Pour combattre Miro, prenez « Miro 2 ».",
+  "es": "Este Miro (torre de Mir) no puede ser derrotado (en el original solo aparece y desaparece): habla. Para luchar contra Miro, elige 'Miro 2'.",
+  "it": "Questo Miro (torre di Mir) non si può sconfiggere (nell'originale appare e svanisce): parla. Per combattere Miro scegli 'Miro 2'.",
+  "ru": "Этого Миро (башня Мира) нельзя победить (в оригинале он лишь появляется и исчезает): он говорит. Для боя с Миро возьмите «Miro 2».",
+  "uk": "Цього Міро (вежа Міра) не можна перемогти (в оригіналі він лише з'являється і зникає): він говорить. Для бою з Міро візьміть «Miro 2».",
+  "ko": "이 미로(미르의 탑)는 쓰러뜨릴 수 없습니다(원작에서는 나타났다 사라질 뿐): 말만 합니다. 미로와 싸우려면 'Miro 2'를 고르세요.",
+  "ja": "この ミロ（ミールのとう）は たおせない（げんさくでは あらわれて きえるだけ）：はなすだけ。ミロと たたかうなら 'Miro 2'。"
  }
 }

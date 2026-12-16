@@ -512,7 +512,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
               C->content = C->gold > 0 ? 0x3A : it && it->t == 1 && it->n >= 0 && it->n <= 0x3F && !(it->n >= 0x3A && it->n <= 0x3D) ? (int)it->n : 0x3F;
               C->mark = mk && mk->t == 1 && mk->n >= 0 && mk->n < 208 ? (int)mk->n : -1; C->after = af && af->t == 5; }
             continue; }
-          { lkj *ft = lkj_get(fe, "fight"), *wv = lkj_get(fe, "wave"); if (ft && ft->t == 5) {   /* a fighting enemy (2026-12-14): no own figure, the game's entity code runs it; its cell stays free */
+          { lkj *ft = lkj_get(fe, "fight"), *wv = lkj_get(fe, "wave"); if (ft && ft->t == 5 && !(fi >= 0 && !strcmp(c->fig[fi].key, "miro_1"))) {   /* (2026-12-16: Miro of Mir Tower, type 0, never fights: 0 HP in the original, a wave of him would never end; an old file's "fight" makes him a talking figure) */   /* a fighting enemy (2026-12-14): no own figure, the game's entity code runs it; its cell stays free */
               { lkj *cn = lkj_get(fe, "count"); const int wn = wv && wv->t == 5 ? 1 : wv && wv->t == 1 && wv->n > 0 ? (wv->n > 9 ? 9 : (int)wv->n) : 0, cnt = cn && cn->t == 1 ? (cn->n < 1 ? 1 : cn->n > 20 ? 20 : (int)cn->n) : 1;
                 /* 2026-12-16 (user: numbered waves, a placed enemy = a troop with a count): "wave": 0 = from the start, 1..9 = comes when everything before it is defeated (old files: true = 1); "count": 1..20 copies on the nearest free floor cells around its cell */
                 int got = 0, rr;
