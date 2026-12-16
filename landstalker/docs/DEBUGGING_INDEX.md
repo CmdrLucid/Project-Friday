@@ -341,3 +341,4 @@
 - L2667: 2026-12-13 afternoon: texture mods in the game, stage R1 (HANDOFF 0a682)
 - L2674: 2026-12-13 evening: texture mods in HD (HANDOFF 0a684)
 - L2678: 2026-12-13 late: room editor folders / layout A, material templates, release v2.2.0 (HANDOFF 0a692 .. 0a696)
+- L2683: 2026-12-14 .. 12-16: room editor figures / enemies tab, fighting enemies in own rooms (HANDOFF 0a699, 0a700; docs/ENEMY_SWAP_PLAN.md)
