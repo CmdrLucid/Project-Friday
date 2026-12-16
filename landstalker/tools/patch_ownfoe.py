@@ -440,8 +440,10 @@ static void lk_fo_gatesgo(void) {   /* the gates go: hidden by the game's own ma
 static const lk_or_t *lk_fo_cr; static int lk_fo_loading;   /* the own room whose chests are loaded / open; 1 while our loader runs InitialiseSprites (the game sees the stand-in room number then) */
 static int lk_fo_chrec(const lk_or_t *r, int c, uint8_t *rec, int16_t *cell) {   /* our record of chest c (template = the first chest of the original) */
   if (!lk_fo_has[18]) return 0; memcpy(rec, lk_fo_tpl[18], 8);
-  rec[0] = (uint8_t)((r->chest[c][0] & 0x3F) | ((r->chest[c][3] & 3) << 6)); rec[1] = (uint8_t)((r->chest[c][1] & 0x3F) | (rec[1] & 0xC0)); rec[3] = (uint8_t)(rec[3] | 0xC0);
-  rec[6] = (uint8_t)((rec[6] & 0xF0) | (r->chest[c][2] & 0x0F)); cell[0] = r->chest[c][0]; cell[1] = r->chest[c][1]; return 1;
+  rec[0] = (uint8_t)((r->chest[c][0] & 0x3F) | ((r->chest[c][3] & 3) << 6));   /* (facing 0 / 3 = the wooden chest's NE / NW side, 1 / 2 = its flat side) */ rec[1] = (uint8_t)((r->chest[c][1] & 0x3F) | (rec[1] & 0xC0)); rec[3] = (uint8_t)(rec[3] | 0xC0);
+  rec[6] = (uint8_t)((rec[6] & 0xF0) | (r->chest[c][2] & 0x0F)); cell[0] = r->chest[c][0]; cell[1] = r->chest[c][1];
+  { static int ty = -2; if (ty == -2) { const char *e = getenv("LANDSTALKER_OWNFOE_CHESTTYPE"); ty = e ? atoi(e) : -1; } if (ty >= 0) rec[5] = (uint8_t)ty; }   /* test aid: another entity type with the chest's record (pictures of the item box 96) */
+  return 1;
 }
 static int lk_fo_chfind(int x, int y, int wrap) {   /* our chest at this cell (wrap: compare the 6-bit record cells) */
   int c; if (!lk_fo_cr) return -1;

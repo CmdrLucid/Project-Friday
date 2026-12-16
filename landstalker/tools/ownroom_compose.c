@@ -506,7 +506,8 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           if (c->fig[fi].group == 2) {   /* a chest (2026-12-16, room editor tab 'Chests'): the original wooden chest, loaded with the room's entities (tools/patch_ownfoe.py v16) */
             lkj *it = lkj_get(fe, "item"), *gd = lkj_get(fe, "gold"), *mk = lkj_get(fe, "mark"), *af = lkj_get(fe, "after_clear");
             if (R->nchest >= 12) { fprintf(stderr, "compose: chest at %d,%d left out (at most 12 per room)\n", fx, fy); continue; }
-            { struct lkr_chest *C = &R->chest[R->nchest++]; C->x = fx + 12; C->y = fy + 12; C->h = lkr_get(&hm, fx, fy); C->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 1;
+            { struct lkr_chest *C = &R->chest[R->nchest++]; C->x = fx + 12; C->y = fy + 12; C->h = lkr_get(&hm, fx, fy); C->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 0;
+              { const int box = !strcmp(c->fig[fi].key, "chest_box"); if (box) C->face = (C->face == 0 || C->face == 1) ? 1 : 2; else C->face = (C->face == 0 || C->face == 1) ? 0 : 3; }   /* the wooden chest = facing 0 / 3 (its NE / NW side), 'chest_box' = 1 / 2 (the flat side); measured 2026-12-16 */
               C->gold = gd && gd->t == 1 ? (int)gd->n : 0; if (C->gold < 0) C->gold = 0; if (C->gold > 30000) C->gold = 30000;
               C->content = C->gold > 0 ? 0x3A : it && it->t == 1 && it->n >= 0 && it->n <= 0x3F && !(it->n >= 0x3A && it->n <= 0x3D) ? (int)it->n : 0x3F;
               C->mark = mk && mk->t == 1 && mk->n >= 0 && mk->n < 208 ? (int)mk->n : -1; C->after = af && af->t == 5; }

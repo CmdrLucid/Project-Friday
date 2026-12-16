@@ -694,10 +694,30 @@
   {
    "type": 18,
    "key": "chest",
-   "label": "Chest",
+   "label": "Chest (wood)",
    "group": "chest",
+   "room": 1,
+   "pal": 2,
+   "anims": [
+    0,
+    0
+   ],
    "walks": false,
-   "why": "the wooden chest (ENTITY_CHEST); room editor tab 'Chests' (2026-12-16): content = an item, gold of any amount, life stock or nothing (tools/patch_ownfoe.py v16). The small chest some enemies drop stays the original's random drop."
+   "why": "the wooden chest of the world (ENTITY_CHEST, type 18) seen from its NE / NW side (facing 0 / 3: 220 of the original's 222 chests); room editor tab 'Chests' (2026-12-16); 211 placements use palette line 2 (room 1 here)"
+  },
+  {
+   "type": 18,
+   "key": "chest_box",
+   "label": "Chest (box)",
+   "group": "chest",
+   "room": 1,
+   "pal": 2,
+   "anims": [
+    4,
+    4
+   ],
+   "walks": false,
+   "why": "the same chest seen from its SE / SW side (facing 1 / 2: a flat orange box; 2 placements in the original); user 2026-12-16 wanted the choice"
   }
  ]
 }
