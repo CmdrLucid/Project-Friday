@@ -170,6 +170,8 @@ python3 tools/patch_room3d.py .deps/genrecomp
 python3 tools/patch_warp.py .deps/genrecomp
 # Own rooms with own room numbers 816..1023: LANDSTALKER_OWNROOM=<file.lkroom or folder> (tools/ownroom_export.py) (tools/patch_ownroom.py; needs patch_own.py + patch_warp.py first; inert without the switch)
 python3 tools/patch_ownroom.py .deps/genrecomp
+# Fighting enemies in own rooms: the game's own entity loader runs them (tools/patch_ownfoe.py; after patch_ownroom.py; inert without own rooms with fighting enemies)
+python3 tools/patch_ownfoe.py .deps/genrecomp
 # audio capture: LANDSTALKER_WAV=file.wav (recompiled build and genrecomp_ref), compare with tools/wavcmp.py (tools/patch_wav.py)
 python3 tools/patch_wav.py .deps/genrecomp
 # audio buffer: ~3 frames of prefill + overflow valve against crackle (tools/patch_audiobuf.py, LANDSTALKER_AUDIO_PREFILL / _MAXQ)

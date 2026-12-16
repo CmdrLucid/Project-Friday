@@ -238,7 +238,8 @@ static int lkr_figure_of(const lkc_cat *c, const char *k) { int i; if (!k) retur
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; uint32_t *org; int16_t (*pl)[5];
   int nrow; int16_t (*rows)[9]; int nmesh; struct { uint32_t su, tn, nc, nf; int16_t (*cells)[4]; float *tris; } *mesh;
   int nanim; struct lkr_anim_px { int32_t i; uint16_t g, pic; uint8_t slot, uv; } *anim; int afr[LKR_NAFR];
-  int nfig; struct lkr_figure *fig; } lkr_room;   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
+  int nfig; struct lkr_figure *fig;
+  int nfoe; struct lkr_foe { int type, x, y, h, face, wave; } foe[64]; } lkr_room;   /* foe: FIGHTING enemies (2026-12-14, room file figure with "fight": true): real game entities, loaded by tools/patch_ownroom.py (InitialiseSprites) */   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
 static void lkr_room_free(lkr_room *r) { int i; if (!r) return; lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
@@ -491,6 +492,9 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         for (fe = fa && fa->t == 3 ? fa->v : NULL; fe; fe = fe->next) { lkj *fk = lkj_get(fe, "fig"), *at = lkj_get(fe, "at"), *fc = lkj_get(fe, "face"), *nm = lkj_get(fe, "name"), *tk = lkj_get(fe, "talk"); lkr_figure *F = &R->fig[R->nfig];
           int fi = lkr_figure_of(c, fk && fk->s ? fk->s : NULL), fx = lkj_i(at, 0, -1), fy = lkj_i(at, 1, -1);
           if (fi < 0 || fx < 0 || fy < 0 || fx + 12 >= LKR_N || fy + 12 >= LKR_N || !inr[fx + 12][fy + 12] || (w[fx + 12][fy + 12] & 0x60FF) || exd[fx + 12][fy + 12]) { fprintf(stderr, "compose: figure %s at %d,%d left out\n", fk && fk->s ? fk->s : "?", fx, fy); continue; }
+          { lkj *ft = lkj_get(fe, "fight"), *wv = lkj_get(fe, "wave"); if (ft && ft->t == 5) {   /* a fighting enemy (2026-12-14): no own figure, the game's entity code runs it; its cell stays free */
+              if (R->nfoe < 64) { struct lkr_foe *E = &R->foe[R->nfoe++]; E->type = c->fig[fi].type; E->x = fx; E->y = fy; E->h = lkr_get(&hm, fx, fy); E->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2; E->wave = wv && wv->t == 5; }
+              continue; } }
           F->fig = fi; F->x = fx; F->y = fy; F->h = lkr_get(&hm, fx, fy); F->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2;
           { lkj *mv = lkj_get(fe, "move"), *ar = lkj_get(fe, "area"); F->move = mv && mv->s && !strcmp(mv->s, "walk"); F->area = ar && ar->t == 1 ? (int)ar->n : 2; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; }   /* stage 2: "move": "walk" = walks around within "area" cells of its place */
           { lkj *sp = lkj_get(fe, "speed"); const int v = sp && sp->t == 1 ? (int)sp->n : c->fig[fi].speed; F->speed = v >= 8 ? 8 : v >= 4 ? 4 : v >= 2 ? 2 : 1;   /* "speed": units per frame 1 / 2 / 4 / 8 (the original's SpeedLUT steps; default: the figure's own, roomkit/figures.json) */

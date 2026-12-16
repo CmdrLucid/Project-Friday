@@ -6394,5 +6394,85 @@
   "uk": "Вороги",
   "ko": "적",
   "ja": "てき"
+ },
+ "Behaviour": {
+  "de": "Verhalten",
+  "fr": "Comportement",
+  "es": "Comportamiento",
+  "it": "Comportamento",
+  "ru": "Поведение",
+  "uk": "Поведінка",
+  "ko": "행동",
+  "ja": "こうどう"
+ },
+ "Fights": {
+  "de": "Kämpft",
+  "fr": "Combat",
+  "es": "Lucha",
+  "it": "Combatte",
+  "ru": "Сражается",
+  "uk": "Б'ється",
+  "ko": "싸운다",
+  "ja": "たたかう"
+ },
+ "Fights, comes as a wave": {
+  "de": "Kämpft, kommt als Welle",
+  "fr": "Combat, arrive en vague",
+  "es": "Lucha, llega en oleada",
+  "it": "Combatte, arriva a ondate",
+  "ru": "Сражается, приходит волной",
+  "uk": "Б'ється, приходить хвилею",
+  "ko": "싸운다, 웨이브로 등장",
+  "ja": "たたかう、ウェーブで出る"
+ },
+ "Talks, walks around": {
+  "de": "Spricht, läuft herum",
+  "fr": "Parle, se promène",
+  "es": "Habla, pasea",
+  "it": "Parla, cammina",
+  "ru": "Говорит, ходит",
+  "uk": "Говорить, ходить",
+  "ko": "말한다, 돌아다닌다",
+  "ja": "はなす、あるきまわる"
+ },
+ "Talks, stands": {
+  "de": "Spricht, steht",
+  "fr": "Parle, immobile",
+  "es": "Habla, quieto",
+  "it": "Parla, fermo",
+  "ru": "Говорит, стоит",
+  "uk": "Говорить, стоїть",
+  "ko": "말한다, 서 있다",
+  "ja": "はなす、たっている"
+ },
+ "Enemy set: it fights. Click it to make it talk or come as a wave.": {
+  "de": "Gegner gesetzt: er kämpft. Anklicken, damit er spricht oder als Welle kommt.",
+  "fr": "Ennemi placé : il combat. Cliquez dessus pour qu'il parle ou arrive en vague.",
+  "es": "Enemigo colocado: lucha. Haz clic para que hable o llegue en oleada.",
+  "it": "Nemico piazzato: combatte. Cliccalo per farlo parlare o arrivare a ondate.",
+  "ru": "Враг поставлен: он сражается. Нажмите, чтобы он говорил или приходил волной.",
+  "uk": "Ворога поставлено: він б'ється. Натисніть, щоб він говорив або приходив хвилею.",
+  "ko": "적 배치: 싸웁니다. 클릭하면 말하거나 웨이브로 등장하게 할 수 있습니다.",
+  "ja": "てきをおいた：たたかう。クリックで はなす／ウェーブに できる。"
+ },
+ "Enemy set. For now only 15 enemies fight at once per room (more come later).": {
+  "de": "Gegner gesetzt. Vorerst kämpfen nur 15 Gegner pro Raum gleichzeitig (mehr kommt später).",
+  "fr": "Ennemi placé. Pour l'instant, 15 ennemis maximum combattent à la fois par salle (plus viendra).",
+  "es": "Enemigo colocado. Por ahora solo 15 enemigos luchan a la vez por sala (más después).",
+  "it": "Nemico piazzato. Per ora solo 15 nemici combattono insieme per stanza (di più in futuro).",
+  "ru": "Враг поставлен. Пока в комнате одновременно сражаются только 15 врагов (больше позже).",
+  "uk": "Ворога поставлено. Поки в кімнаті одночасно б'ються лише 15 ворогів (більше згодом).",
+  "ko": "적 배치. 지금은 방마다 15명까지만 동시에 싸웁니다 (나중에 늘어납니다).",
+  "ja": "てきをおいた。いまは へやごとに 15たいまで たたかう（あとで ふえる）。"
+ },
+ "Waves come in a later step; for now this enemy is not loaded.": {
+  "de": "Wellen kommen in einem späteren Schritt; vorerst wird dieser Gegner nicht geladen.",
+  "fr": "Les vagues viendront plus tard ; pour l'instant cet ennemi n'est pas chargé.",
+  "es": "Las oleadas llegarán más adelante; por ahora este enemigo no se carga.",
+  "it": "Le ondate arriveranno più avanti; per ora questo nemico non viene caricato.",
+  "ru": "Волны появятся позже; пока этот враг не загружается.",
+  "uk": "Хвилі з'являться пізніше; поки цей ворог не завантажується.",
+  "ko": "웨이브는 나중에 추가됩니다. 지금은 이 적이 불러와지지 않습니다.",
+  "ja": "ウェーブは あとで つくる。いまは このてきは でない。"
  }
 }
