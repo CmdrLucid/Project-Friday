@@ -400,7 +400,9 @@ static void lk_fo_run(int k) {   /* v4: one per-page part of GameLoop for every 
     const int px = bus_read8(0xFF5400), py = bus_read8(0xFF5401); int i; lk_fo_pcopy(lk_fo_res, 1);
     printf("ownfoe: frame %ld home %d health %d |", platform_frame_number(), lk_fo_home, bus_read8(0xFF543E));
     for (p = 0; p < lk_fo_np; p++) { int live = 0, best = 999; for (i = 0; i < 15 && !(lk_fo_page[p][128 * i] & 0x80); i++) { const uint8_t *e = lk_fo_page[p] + 128 * i; int d; if (!(e[0x0C] & 0x80) || e[0] == 0x7F) continue; live++; d = abs(e[0] - px) + abs(e[1] - py); if (d < best) best = d; }
-      printf(" p%d live %d near %d", p, live, best); }
+      printf(" p%d live %d near %d", p, live, best);
+      { static int cl = -1; if (cl < 0) cl = getenv("LANDSTALKER_OWNFOE_CELLS") != NULL;   /* test aid: every live enemy of every page: slot:cell x,y anim (finds ones that never move) */
+        if (cl) { printf(" ["); for (i = 0; i < 15 && !(lk_fo_page[p][128 * i] & 0x80); i++) { const uint8_t *e = lk_fo_page[p] + 128 * i; if (!(e[0x0C] & 0x80) || e[0] == 0x7F) continue; printf(" %d:%d,%d a%d", i, e[0], e[1], (e[0x24] << 8) | e[0x25]); } printf(" ]"); } } }
     { int same = 0, p2, i2, j2; for (p = 0; p < lk_fo_np; p++) for (p2 = p + 1; p2 < lk_fo_np; p2++) for (i = 0; i < 15 && !(lk_fo_page[p][128 * i] & 0x80); i++) for (j2 = 0; j2 < 15 && !(lk_fo_page[p2][128 * j2] & 0x80); j2++) { const uint8_t *a2 = lk_fo_page[p] + 128 * i, *b2 = lk_fo_page[p2] + 128 * j2; (void)i2;
         if ((a2[0x0C] & 0x80) && (b2[0x0C] & 0x80) && a2[0] != 0x7F && b2[0] != 0x7F && a2[0] == b2[0] && a2[1] == b2[1]) same++; }
       printf(" | same cell across pages %d", same); }
