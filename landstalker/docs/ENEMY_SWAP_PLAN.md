@@ -72,7 +72,8 @@ of OTHER slots.
   every one that is hidden / at X $7F / another type (money bag) counts as defeated, and as many waves go into free page slots
   (the list end while k < 13, so 2 slots stay free, or a hidden slot = the game's own free-slot rule). Verified (r24w.json: 20 + 4
   waves): the 4 waves came into pages 0 / 1 after defeats. Note: with the Gaia sword's charged swing (loc_160B6 = hit ALL enemies)
-  the other pages' enemies are hit too (globals restored per page), as the original hits every enemy of the room.
+  the other pages' enemies are hit too (globals restored per page), as the original hits every enemy of the room. [WRONG, fixed in v13:
+  HitAll hits only enemies ON SCREEN (+0E), and LK_GAIA blocked the later pages; see 'Status 2026-12-16 afternoon'.]
 * NO OVERLAP BETWEEN PAGES: while a page's AI runs (j_UpdateEntities wrapper) and while Nigel moves (HandleDirectionalInput $0018C4,
   wrapped after LK_ORLADDER), every cell touched by the 16 x 16 box of a live enemy of the OTHER pages is raised by 2 and blocked
   ($4000) in g_HeightMap, restored right after. Measured (r24o.json, 24 orcs chasing Nigel, LANDSTALKER_OWNFOE_LOG 'same cell across
@@ -160,6 +161,19 @@ of OTHER slots.
   LANDSTALKER_OWNFOE_FRONT got its comment; $FF1157 named g_GaiaAttackLatch in symbols.json.
 * Regression runs after the fixes: small-room waves (r3), only waves (rwave: first comes at 1039), pages + waves (r24w), 24 orcs
   (r24o: Nigel 63 -> 57, 0 overlaps), far cell (rbig).
+
+## Status 2026-12-16 afternoon (LK_OWNFOE v13 = bug test, headless, NOT played)
+* All 13 foe rooms rerun (lktest/foebug/suite.sh): no crash; without swings identical to v12. Walk-and-swing runs (walk.sh, walkcheck.py):
+  Nigel never stuck between pages.
+* BUG: the Gaia / charged swing hit only the page in the slots. (1) HandleAttack_HitAllEnemies $0160B6 skips enemies whose screen
+  position +0E is 0 (= off screen); +0E is written only by LoadSprites -> BuildVisibleEntityList $0040F2 -> CheckEntityOnScreen $004144,
+  i.e. only for the page in the slots: lk_fo_scrpos computes it the same way (camera $FF1200 / $FF1202, d4 $100, d5 $200,
+  a5 = g_VScrollPhase ^ 1) for each page that LoadSprites did not see last frame, and puts the old 4 bytes back after the call.
+  (2) LK_GAIA's HandleAttack wrapper lk_h_hatk (tools/patch_gaia.py) turns a charged hit into a plain one while its rocks fall: the
+  first page started the rocks, so every later page was blocked; lk_fo_gpass() exempts the other pages of the SAME swing, and
+  lk_fo_h_gaia lets GaiaEffect $016712 run once per swing. Off-screen enemies stay unhit, as in the original (user agreed).
+  Verified r24o + gaia.txt: 11 + 5 on-screen enemies die at 1540, the 6 off-screen ones live (shots 1600 / 1700).
+* Also: own colour tables 16 -> 64 per room; a room without enemies resets them.
 
 ## Idea for later (user 2026-12-16): 'room cleared' hook
 
