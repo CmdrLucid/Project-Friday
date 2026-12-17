@@ -347,3 +347,4 @@
 - L2710: Many-enemy flashes in own rooms, part 2 (2026-12-17 morning; HANDOFF 0a707; LK_OWNFOE v26, LK_LAGMAP v1)
 - L2718: Many-enemy flashes in own rooms, part 3 (2026-12-17 evening; HANDOFF 0a708; LK_OWNFOE v27, LK_MENUREAL v1)
 - L2725: Many-enemy flashes in own rooms, part 4 (2026-12-17 late; HANDOFF 0a709; LK_GAIA_OVER v1, LK_MENUFADE v1)
+- L2731: Trigger areas (2026-12-18; HANDOFF 0a710; LK_OWNFOE v28)

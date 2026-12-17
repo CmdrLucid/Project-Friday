@@ -203,3 +203,9 @@ wieder oeffnen'. Sketch (not started):
 * "wave": 0..9 + "count": 1..20 per fighting figure; composer spreads the count on free cells around it; a wave comes whole when nothing
   of ours lives and nothing sparkles (single path: lk_fo_wnr + states; pages: pool lk_fo_wno / lk_fo_wst + own empty pages for the biggest
   wave, MAXP 8). The one-per-defeat refill (v3 / v5) is gone. Tests: lktest/foebug rwn.json, rwbig.json (WAVETEST), lockB2.
+
+## Trigger areas (2026-12-17/18, LK_OWNFOE v28)
+* User: 'when you step on a certain area the doors shut and the fight starts'; general on purpose (other actions later: the ACTIONS list above).
+* Room file "triggers": [{"area": [x0, y0, x1, y1], "do": ["fight"]}] (editor cells, game cell = +12, corners inclusive; max 16); composer struct lkr_trig, LKR_TA_FIGHT. A 'fight' area: every fighting enemy's wave +1 (nobody from the start).
+* Runtime: lk_fo_hold (set at the room load when a 'fight' area exists and the room is not cleared) blocks waves (lk_fo_step / lk_fo_waves), gates + door cells (lk_fo_lockstep), the clear check; 'after_clear' chests hidden. lk_fo_trigstep (before lk_fo_step) compares Nigel's cell with each area once per visit; 'fight' clears the hold -> gates shut, wave 1 with sparkle. Trigger rooms without locked exits run the clear check too.
+* Tests (lktest/mirolauf, tfar / tstart / tband.json, run2.sh / run6.sh INP=walk4.txt): far area = quiet room, gates open; area at the start = fight at once; four band areas = exactly the one walked into fires. Editor: tab 'Triggers' (HANDOFF 0a710).
