@@ -345,3 +345,4 @@
 - L2693: 2026-12-16 afternoon .. late night: enemy bug test, room cleared, chests, numbered waves (HANDOFF 0a701 .. 0a704; LK_OWNFOE v13 .. v19)
 - L2701: 2026-12-16 night .. 12-17: Miro in waves, many-enemy glitches, Animations tab (HANDOFF 0a705, 0a706)
 - L2710: Many-enemy flashes in own rooms, part 2 (2026-12-17 morning; HANDOFF 0a707; LK_OWNFOE v26, LK_LAGMAP v1)
+- L2718: Many-enemy flashes in own rooms, part 3 (2026-12-17 evening; HANDOFF 0a708; LK_OWNFOE v27, LK_MENUREAL v1)
