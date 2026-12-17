@@ -86,7 +86,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_DIFF` (tools/patch_difficulty.py) - older file with index pairs is ignored), env LANDSTALKER_DIFF="d,h" (percent values) overrides (tests). Needs patch_options / patch_quicksave before it. Idempotent. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_DISSOLVE` (tools/patch_dissolve.py) - Dissolve (id 50, ~/.landstalker_dissolve, env LANDSTALKER_DISSOLVE=0|1 wins), default On. [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_DISSOLVE_DBG` **(test aid)** (tools/patch_dissolve.py) - Test aid: LANDSTALKER_DISSOLVE_DBG=1 prints every health change of an enemy slot and every burst. [docs: DEBUGGING, FORMATS, INDEX]
-- `LANDSTALKER_DMALOG_FROM` **(test aid)** (tools/patch_vdplog.py) - test aid: the DMA lines of LANDSTALKER_VDPLOG start at this frame (the 4000 lines are spent on the boot otherwise)
+- `LANDSTALKER_DMALOG_FROM` **(test aid)** (tools/patch_vdplog.py) - test aid: the DMA lines of LANDSTALKER_VDPLOG start at this frame (the 4000 lines are spent on the boot otherwise) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_DNCHDOOR_K` **(test aid)** (tools/patch_lights.py) - test aids [docs: HANDOFF, INDEX]
 - `LANDSTALKER_DNCHDOOR_R` **(test aid)** (tools/patch_lights.py) - test aids
 - `LANDSTALKER_DNDOOR` (tools/patch_lights.py) - LK_DNDOORISO v1: 2 (default) = the hand-drawn iso parallelogram below; 1 = the old flooded fill; 0 = no door glow [docs: DEBUGGING, HANDOFF, LESSONS]
@@ -133,8 +133,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_FULLSCREEN` (tools/patch_fullscreen.py) - LANDSTALKER_FULLSCREEN=0|1 wins (headless runs ignore it). Idempotent. usage: patch_fullscreen.py path/to/genrecomp [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_FXTHREADS` (tools/patch_display.py, tools/patch_hd.py) - (up to 8 since LK_FXPOOL: the workers are persistent and the rows are handed out in chunks) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GAIA` (tools/patch_gaia.py) - default On since 2026-10-25 [docs: DEBUGGING]
-- `LANDSTALKER_GAIA_LOG` **(test aid)** (tools/patch_gaia.py) - test aid: per pass how many rocks found a sprite slot
-- `LANDSTALKER_GAIA_OVER` (tools/patch_gaia.py) - the own renderer draws the rocks without a sprite slot (default on; =0 off)
+- `LANDSTALKER_GAIA_LOG` **(test aid)** (tools/patch_gaia.py) - test aid: per pass how many rocks found a sprite slot [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_GAIA_OVER` (tools/patch_gaia.py) - the own renderer draws the rocks without a sprite slot (default on; =0 off) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GAMEOVER_AT` **(test aid)** (tools/patch_warp.py) - static long lk_go_at = -1; /* LANDSTALKER_GAMEOVER_AT=frame: calls GameOver $0004DC the way RunGameLoop $0016CA does after a death (test aid for the achievement game over hook, LK_ACH) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GFXORG_LOG` (tools/patch_gfxorg.py) - (no comment at the read)
 - `LANDSTALKER_GL5_BATCH` (tools/patch_gpulight.py) - LK_GL5BATCH v1 (2026-11-29): blocks per draw (a single 32 x 32 block leaves the GPU mostly idle: 1 / 4 / 8 blocks of area took 2.2 / 2.8 / 4.1 ms); LANDSTALKER_GL5_BATCH=1 = one at a time (old) [docs: DEBUGGING, HANDOFF, INDEX]
@@ -320,7 +320,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_MAPSHOT_PAN` **(test aid)** (tools/patch_roommap.py, tools/patch_worldmap.py) - test aid: scroll offset in pixels [docs: MAP]
 - `LANDSTALKER_MAPSHOT_SEL` **(test aid)** (tools/patch_roommap.py) - v13 test aids: selected room / flag (room numbers) [docs: INDEX]
 - `LANDSTALKER_MAP_STACK` **(test aid)** (tools/patch_wide.py) - test aid (2026-11-06): once per frame the map decision + the shadow call stack [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_MENUFADE` **(test aid)** (tools/patch_own.py) - Test aid LANDSTALKER_MENUFADE=0 */
+- `LANDSTALKER_MENUFADE` **(test aid)** (tools/patch_own.py) - Test aid LANDSTALKER_MENUFADE=0 */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_MENUMAP` **(test aid)** (tools/patch_own.py) - (it has the whole room, no gap). Test aid LANDSTALKER_MENUMAP=0. */ [docs: INDEX]
 - `LANDSTALKER_MENUMAP_LOG` (tools/patch_own.py) - planes A / B of the last own map frame (LANDSTALKER_MENUMAP_LOG=1 prints which plane rows differ in a menu frame) */ [docs: DEBUGGING]
 - `LANDSTALKER_MENUREAL` (tools/patch_shadow.py) - the menu flag only when Start is down (default on; =0 the old rule) [docs: DEBUGGING, HANDOFF, INDEX]
