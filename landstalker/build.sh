@@ -263,6 +263,8 @@ python3 tools/patch_ownfoe.py .deps/genrecomp late
 python3 tools/patch_lightpre.py .deps/genrecomp
 # Texture mods: whole room blocks replaced from <exe dir>/lang/texmods.dat (tools/texmodpack.py from <mods>/textures), CPU + GPU picture, inert without the file (LK_TEXMOD v1, tools/patch_texmod.py; after patch_gpucomp / ownroom / lightpre)
 python3 tools/patch_texmod.py .deps/genrecomp
+# Animation mods: Nigel - Sprint (and later more) drawn from the player's sheet <mods>/animations/<id>.png via <exe dir>/lang/animmods.dat (tools/animmodpack.py), inert without the file (LK_ANIMMOD v1, tools/patch_animmod.py; needs patch_texmod / patch_sprintanim / patch_bootcol)
+python3 tools/patch_animmod.py .deps/genrecomp
 # De-Dither on the GPU: the smoothing as a shader pass after the GPU composition, the GPU lines stay on (LK_DDGPU v1, tools/patch_ddgpu.py; CPU de-dither = fallback)
 python3 tools/patch_ddgpu.py .deps/genrecomp
 # Shader warm-up before the title (LK_SHWARM v1, user 2026-11-11: loading a save froze ~18 s while the GPU light shaders compiled on a cold driver cache): all big GPU programs compiled at the first frame, loading screen 'PREPARING LIGHTING' only when it takes longer than 0.25 s (tools/patch_shaderwarm.py; LANDSTALKER_SHWARM=0 = off)

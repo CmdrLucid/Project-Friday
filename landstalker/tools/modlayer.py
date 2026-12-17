@@ -56,7 +56,7 @@ def sync(rom, src, outdir):
     """what a start does: rebuild every language whose mod file is newer than its built file, or whose mod file was removed since it was
     built with one (<code>.modded from langbuild) (langbuild --only, ~3 s each), then rewrite the workshop page (tools/modpage.py, only when an input changed)"""
     here = os.path.dirname(os.path.abspath(__file__))
-    for sub in ("lang", "music", "sounds", "import", "export", "shaders", "textures"):   # shaders: RetroArch slang presets (tools/patch_rashader.py)   # GitHub #30: the player finds the folders the docs name instead of making them (wrong place)
+    for sub in ("lang", "music", "sounds", "import", "export", "shaders", "textures", "animations"):   # animations: own sheets <id>.png (tools/animmodpack.py)   # shaders: RetroArch slang presets (tools/patch_rashader.py)   # GitHub #30: the player finds the folders the docs name instead of making them (wrong place)
         try:
             os.makedirs(os.path.join(mods_dir(), sub), exist_ok=True)
         except OSError:
@@ -93,18 +93,23 @@ def sync(rom, src, outdir):
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
     r = subprocess.run([sys.executable, os.path.join(here, "texmodpack.py"), outdir, mods_dir(), rom], capture_output=True, text=True, timeout=600)   # texture mods (<mods>/textures/**/<key>.png -> outdir/texmods.dat, tools/patch_texmod.py)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+    r = subprocess.run([sys.executable, os.path.join(here, "animmodpack.py"), outdir, mods_dir(), rom], capture_output=True, text=True, timeout=120)   # animation mods (<mods>/animations/<id>.png -> outdir/animmods.dat, tools/patch_animmod.py)
+    sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
     r = subprocess.run([sys.executable, os.path.join(here, "musicmod.py"), outdir, mods_dir()], capture_output=True, text=True, timeout=60)   # own songs (<mods>/music/music.json -> outdir/musicmod.dat)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
 
 
 def switches(mods=None):
     """<mods>/switches.json: the Mod Workshop's on / off switches (Mods page; user 2026-12-02 'Musikmods an oder aus, selbiges fuer die Texte'):
-    {"music": true, "texts": true, "textures": true}; missing / unreadable = everything on.  Off keeps the player's files: only the builds / the game leave them out."""
+    {"music": true, "texts": true, "textures": true, "animations": {"nigel_sprint": true}}; missing / unreadable = everything on (animations: one switch
+    per animation id of tools/animmodpack.py ANIMS, page 'Animations').  Off keeps the player's files: only the builds / the game leave them out."""
     try:
         d = json.load(open(os.path.join(mods or mods_dir(), "switches.json"), encoding="utf-8-sig"))
         if not isinstance(d, dict): d = {}
     except (OSError, ValueError): d = {}
-    return {"music": d.get("music", True) is not False, "texts": d.get("texts", True) is not False, "textures": d.get("textures", True) is not False}
+    an = d.get("animations") if isinstance(d.get("animations"), dict) else {}
+    return {"music": d.get("music", True) is not False, "texts": d.get("texts", True) is not False, "textures": d.get("textures", True) is not False,
+            "animations": {k: v is not False for k, v in sorted(an.items()) if isinstance(k, str)}}
 
 
 def build_lang_mod(code):

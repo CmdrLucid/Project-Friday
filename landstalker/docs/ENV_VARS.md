@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (612)
+## Environment variables (614)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -26,6 +26,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_AMBIENT` (tools/patch_lights.py) - im Menue'), ~/.landstalker_particles, env LANDSTALKER_AMBIENT=0|1 wins, default On (needs Lighting On) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_AMBIENT_FORCE` **(test aid)** (tools/patch_lights.py) - test aid: these kinds in every lit room (bits: 1 leaves, 2 fireflies, 4 sparks, 8 drops, 16 embers) [docs: DEBUGGING, INDEX, MODERN_IDEAS]
 - `LANDSTALKER_AM_DBG` **(test aid)** (tools/patch_lights.py) - LK_AMSWAMP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX]
+- `LANDSTALKER_ANIMMODS` **(test aid)** (tools/patch_animmod.py) - animation mods: =file another pack (test aid), =0 off
+- `LANDSTALKER_ANIMMOD_LOG` **(test aid)** (tools/patch_animmod.py) - test aid: one line per drawn sprint frame (row, sheet frame, mirror, anchor)
 - `LANDSTALKER_AUDIO_MAXQ` (tools/patch_audiobuf.py) - * safety valve: if more than LANDSTALKER_AUDIO_MAXQ=<frames> (default 10) of audio are waiting the new block is dropped (the queue cannot grow without bound if the device runs slower than the emulation) [docs: DEBUGGING]
 - `LANDSTALKER_AUDIO_PREFILL` (tools/patch_audiobuf.py) - * start-up: LANDSTALKER_AUDIO_PREFILL=<frames> of silence are queued before the first block (default 3 = ~50 ms extra latency; 0 = old behaviour) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_AUTOKEY` (tools/patch_autokey.py) - Comfort, id 68, ~/.landstalker_autokey 0|1, env LANDSTALKER_AUTOKEY wins; default 1, 0 = the original: keys only from the menu): [docs: HANDOFF]
@@ -324,7 +326,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_MODEL_AT` (tools/patch_model.py) - LANDSTALKER_MODEL_AT="f1,f2" toggles at those frames (headless tests); LANDSTALKER_MODEL_GRID=0 hides the grid. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_MODEL_GRID` (tools/patch_model.py) - LANDSTALKER_MODEL_AT="f1,f2" toggles at those frames (headless tests); LANDSTALKER_MODEL_GRID=0 hides the grid. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_MODEL_LOG` (tools/patch_model.py) - Env LANDSTALKER_MODEL=1 switches it on (off by default, debug aid); LANDSTALKER_MODEL_LOG=N prints, every N frames, per entity the game's screen position and the model's (they must agree). [docs: FORMATS]
-- `LANDSTALKER_MODS` (tools/modimport.py, tools/modlayer.py, firstrun.py) - firstrun.py sets LANDSTALKER_MODS for the packages (mods_for_app()); without it: <this tools folder>/../Mods. [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MODDING, MOD_WORKSHOP_PLAN]
+- `LANDSTALKER_MODS` (tools/animmodpack.py, tools/modimport.py, tools/modlayer.py, firstrun.py) - firstrun.py sets LANDSTALKER_MODS for the packages (mods_for_app()); without it: <this tools folder>/../Mods. [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MODDING, MOD_WORKSHOP_PLAN]
 - `LANDSTALKER_MUSICMOD` (tools/musicmod/musicmod.c) - LANDSTALKER_MUSICMOD=0: own songs off (the original music) [docs: MODDING]
 - `LANDSTALKER_MUSICMOD_DAT` **(test aid)** (tools/musicmod/musicmod.c) - test aid: another musicmod.dat (never rewritten) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_MUSICMOD_LOG` **(test aid)** (tools/musicmod/musicmod.c) - test aid: print what the own music does [docs: DEBUGGING, HANDOFF, LESSONS]
@@ -362,7 +364,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
-- `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
+- `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..6 (6 = Animations), LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
 - `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_OWNFIG_LOG` **(test aid)** (tools/patch_ownfig.py) - test aid: talk probes / layer builds [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_OWNFOE_CELLS` **(test aid)** (tools/patch_ownfoe.py) - test aid: every live enemy of every page: slot:cell x,y anim (finds ones that never move) [docs: HANDOFF]
@@ -509,8 +511,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SND_DBGFROM` (tools/sndnative.c) - (no comment at the read) [docs: SOUND_PLAN]
 - `LANDSTALKER_SND_SHADOW` (tools/patch_sndnative.py, tools/sndnative.c) - LK_SNDNATIVE dbg [docs: INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_SPRINT` (tools/patch_sprint.py) - 42), default On; ~/.landstalker_sprint, env LANDSTALKER_SPRINT=0|1 wins */ [docs: SPRINT_IDEAS]
-- `LANDSTALKER_SPRINTANIM` (tools/patch_sprintanim.py) - OFF by default since 2026-10-30 (user: keep the game's walk animation for now); LANDSTALKER_SPRINTANIM=1 shows the pose [docs: SPRINT_IDEAS]
-- `LANDSTALKER_SPRINTHOLD` **(test aid)** (tools/patch_sprint.py) - Test aid: LANDSTALKER_SPRINTHOLD=a-b holds Sprint from frame a to b; LANDSTALKER_SPRINT_DBG=1 prints one line per moving frame; LANDSTALKER_SPRINT_STEP=n (2..8) changes the step. [docs: DEBUGGING]
+- `LANDSTALKER_SPRINTANIM` (tools/patch_sprintanim.py) - OFF by default since 2026-10-30 (user: keep the game's walk animation for now); LANDSTALKER_SPRINTANIM=1 shows the pose [docs: HANDOFF, SPRINT_IDEAS]
+- `LANDSTALKER_SPRINTHOLD` **(test aid)** (tools/patch_sprint.py) - Test aid: LANDSTALKER_SPRINTHOLD=a-b holds Sprint from frame a to b; LANDSTALKER_SPRINT_DBG=1 prints one line per moving frame; LANDSTALKER_SPRINT_STEP=n (2..8) changes the step. [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_SPRINT_ALT` **(test aid)** (tools/patch_sprint.py) - static int lk_sprint_alt = 1; /* LANDSTALKER_SPRINT_ALT=0: an odd step stays odd (test aid) */ [docs: SPRINT_IDEAS]
 - `LANDSTALKER_SPRINT_DBG` **(test aid)** (tools/patch_sprint.py) - Test aid: LANDSTALKER_SPRINTHOLD=a-b holds Sprint from frame a to b; LANDSTALKER_SPRINT_DBG=1 prints one line per moving frame; LANDSTALKER_SPRINT_STEP=n (2..8) changes the step. [docs: HANDOFF]
 - `LANDSTALKER_SPRINT_KEY` (tools/patch_sprint.py) - ~/.landstalker_sprint_key, env LANDSTALKER_SPRINT_KEY=0|1 wins). Toggle: one press on, the next off; a room change / script keeps it on. In Toggle the RESULTING
@@ -610,7 +612,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_WSSHOT_ROW` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Music / Sound effects page [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_WSSHOT_SEARCH` **(test aid)** (tools/patch_modws.py) - test aid: search text of the Texts page
 - `LANDSTALKER_WSSHOT_SEL` **(test aid)** (tools/patch_modws.py) - test aid: selected row of the Texts page
-- `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects, 5 rooms) [docs: DEBUGGING, LESSONS]
+- `LANDSTALKER_WSSHOT_TAB` **(test aid)** (tools/patch_modws.py) - test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects, 5 rooms, 6 animations) [docs: DEBUGGING, LESSONS]
 - `LANDSTALKER_WSSHOT_TYPE` **(test aid)** (tools/patch_modws.py) - test aid: type this as the own text of the selected row (saved like Enter; LANDSTALKER_WSSHOT_EDIT=1: shot while still typing) [docs: HANDOFF]
 - `LANDSTALKER_WSTAB` **(test aid)** (tools/patch_modws.py) - test aid: open on this tab (0 music .. 5 rooms) [docs: DEBUGGING, HANDOFF, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_WSTEST` (tools/patch_modws.py) - LK_MODWS: the Mod Workshop on F8 (test switch until it is in the options menu) [docs: HANDOFF, MOD_WORKSHOP_PLAN]

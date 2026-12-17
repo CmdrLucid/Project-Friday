@@ -27,6 +27,12 @@ MAXSIZE = 32 << 20
 
 def png_read(path):
     """-> (w, h, RGBA bytes) or raises ValueError (8 bit, not interlaced; colour types 0 / 2 / 3 / 4 / 6, tRNS for 2 / 3)"""
+    w, h, ct, out, plte, trns = png_decode(path)
+    return w, h, png_rgba(w, h, ct, out, plte, trns)
+
+
+def png_decode(path):
+    """-> (w, h, colour type, unfiltered pixel bytes, PLTE, tRNS) or raises ValueError (also used by tools/animmodpack.py: palette indices of type 3)"""
     d = open(path, 'rb').read()
     if d[:8] != b'\x89PNG\r\n\x1a\n': raise ValueError('not a PNG')
     pos = 8; idat = []; plte = b''; trns = b''; w = h = 0; bd = ct = il = 0
@@ -37,9 +43,10 @@ def png_read(path):
         elif t == b'tRNS': trns = c
         elif t == b'IDAT': idat.append(c)
         elif t == b'IEND': break
-    if bd != 8 or il or ct not in (0, 2, 3, 4, 6): raise ValueError('only 8 bit, not interlaced PNGs (this one: %d bit, type %d, interlace %d)' % (bd, ct, il))
+    low = ct == 3 and bd in (1, 2, 4)   # palette PNGs with 2 / 4 / 16 colours (2026-12-17: the animation sheets are 4 bit), unpacked to one byte per pixel below
+    if (bd != 8 and not low) or il or ct not in (0, 2, 3, 4, 6): raise ValueError('only 8 bit (palette: 1..8 bit), not interlaced PNGs (this one: %d bit, type %d, interlace %d)' % (bd, ct, il))
     if not (0 < w <= 4096 and 0 < h <= 4096): raise ValueError('size %d x %d' % (w, h))
-    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ct]; st = w * bpp
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ct]; st = (w * bd + 7) // 8 if low else w * bpp
     raw = zlib.decompress(b''.join(idat))
     if len(raw) < h * (st + 1): raise ValueError('picture data too short')
     out = bytearray(h * st); prev = bytearray(st)
@@ -58,7 +65,17 @@ def png_read(path):
                 line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         elif f != 0: raise ValueError('bad filter %d' % f)
         out[y * st:(y + 1) * st] = line; prev = line
-    if ct == 6: return w, h, bytes(out)
+    if low:
+        px = bytearray(w * h); per = 8 // bd; m = (1 << bd) - 1
+        for y in range(h):
+            for x in range(w): px[y * w + x] = (out[y * st + x // per] >> (8 - bd * (x % per + 1))) & m
+        out = px
+    return w, h, ct, bytes(out), plte, trns
+
+
+def png_rgba(w, h, ct, out, plte, trns):
+    """the decoded pixels of png_decode as RGBA bytes"""
+    if ct == 6: return bytes(out)
     rgba = bytearray(w * h * 4)
     if ct == 2:
         tk = struct.unpack('>HHH', trns) if len(trns) == 6 else None
@@ -72,7 +89,7 @@ def png_read(path):
         for i in range(w * h):
             k = out[i]; r, g, b = plte[3 * k:3 * k + 3] if 3 * k + 3 <= len(plte) else (0, 0, 0)
             rgba[4 * i:4 * i + 4] = bytes((r, g, b, trns[k] if k < len(trns) else 255))
-    return w, h, bytes(rgba)
+    return bytes(rgba)
 
 
 def material_jobs(path, root, real):

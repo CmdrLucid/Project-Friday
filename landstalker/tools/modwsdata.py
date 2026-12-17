@@ -15,7 +15,8 @@ Format (UTF-8 lines, fields split by TAB; inside a field \\n = new line, \\t = t
     L <code> <name> <mod file age ms>                 a language; its rows follow:
     R <block> <key> <current text> <mod text>         (ui_text: the key is the English original)
     X <block> <key> <why>                             refused by the last build of this language (<mods>/lang/<code>.report.json)
-    S <music|texts|textures> <0|1>                           the Mods page switches (<mods>/switches.json, tools/modlayer.py switches)"""
+    S <music|texts|textures> <0|1>                           the Mods page switches (<mods>/switches.json, tools/modlayer.py switches)
+    S anim:<id> <0|1>                                        the Animations page switches (switches.json "animations", ids of tools/animmodpack.py ANIMS)"""
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +25,14 @@ sys.path.insert(0, HERE)
 
 def esc(t):
     return str(t).replace("\\", "\\\\").replace("\t", "\\t").replace("\r", "").replace("\n", "\\n")
+
+
+def anim_ids():
+    """the replaceable animations (tools/animmodpack.py ANIMS)"""
+    try:
+        import animmodpack
+        return [a[0] for a in animmodpack.ANIMS]
+    except ImportError: return []
 
 
 def ui_words():
@@ -42,7 +51,7 @@ def write(rom, src, outdir, mods):
     except OSError: pass
     d = modpage.build(rom, src, mods)
     L = ["PFWS1 " + esc(stamp), "P\t" + esc(os.path.abspath(mods)),   # P = the mods folder (the game saves <mods>/lang/<code>.json there)
-         "S\tmusic\t%d" % modlayer.switches(mods)["music"], "S\ttexts\t%d" % modlayer.switches(mods)["texts"], "S\ttextures\t%d" % modlayer.switches(mods)["textures"],   # S = the Mods page switches (<mods>/switches.json)
+         "S\tmusic\t%d" % modlayer.switches(mods)["music"], "S\ttexts\t%d" % modlayer.switches(mods)["texts"], "S\ttextures\t%d" % modlayer.switches(mods)["textures"], *["S\tanim:%s\t%d" % (aid, modlayer.switches(mods)["animations"].get(aid, True)) for aid in anim_ids()],   # S = the Mods page switches (<mods>/switches.json)
          "B\t%s\t%s\t%s\t%s\t%s" % (esc(sys.executable), esc(HERE), esc(os.path.abspath(rom)), esc(os.path.abspath(src)), esc(os.path.abspath(outdir)))]   # B = how the game rebuilds a language for 'Apply' (python, tools, ROM, lang sources, built languages)
     for k, tr in sorted(ui_words().items()):
         if k.startswith("_"): continue

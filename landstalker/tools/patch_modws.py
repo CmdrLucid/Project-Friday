@@ -51,12 +51,12 @@ Data: <exe dir>/lang/modws.dat (tools/modwsdata.py, written at every start by to
 Opened only by the test switch LANDSTALKER_WSTEST=1 + key F8 (not in the menu yet); B / Esc / F8 closes.
 The game music goes on while the page is open, as on the map (user 2026-12-02; patch_mapmusic.py lk_mapmus_pump, LANDSTALKER_MAPMUSIC=0 = silent).
 Font: lang/ws_galmuri11.dat (tools/wsfont.py) from <exe dir>/lang or <exe dir>/../lang, or LANDSTALKER_WSFONTDIR.
-Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..4, LANDSTALKER_WSSHOT_SEL row,
+Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..6 (6 = Animations), LANDSTALKER_WSSHOT_SEL row,
 LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: the game state is untouched (closed = bit exact by construction).
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v36"   # v36 (2026-12-12): back walls in the room editor (Walls & heights: Heights, the cave walls of roomkit/backwalls.json, Door in the wall; room file "walls" / "wdoors"); v35 (2026-12-12): the room editor is its own page (Options > Room Editor, lk_ws_edmode: no tab bar, L1 / R1 = categories), the Rooms tab is gone from the workshop; v34 (2026-12-12): the Rooms tab shows again (LANDSTALKER_ROOMEDIT=0 hides it), up to 250 grounds in the editor, D-pad like D-Pad Alternate in the editor, black veil + reopen on Rooms for own rooms Test / End test; v33 (2026-12-11): room editor look A2 (top bar, tool rail, Selection panel, drawer with Recent + group cards, variants, SELECT = Show all) + smooth Noto font on the Rooms tab (lang/ws_aa1..4.dat); v32 (2026-12-11): room editor palette 'Grounds' (fill grounds from roomkit/grounds.json, room file "grounds"); v31 (2026-12-10): ws_text no ellipsis when the text fits
+VER = "LK_MODWS v37"   # v37 (2026-12-17): the ANIMATIONS tab (id 6, after Sound effects): replaceable animations, first Nigel - Sprint (tools/patch_animmod.py), on / off per animation in <mods>/switches.json "animations"; v36 (2026-12-12): back walls in the room editor (Walls & heights: Heights, the cave walls of roomkit/backwalls.json, Door in the wall; room file "walls" / "wdoors"); v35 (2026-12-12): the room editor is its own page (Options > Room Editor, lk_ws_edmode: no tab bar, L1 / R1 = categories), the Rooms tab is gone from the workshop; v34 (2026-12-12): the Rooms tab shows again (LANDSTALKER_ROOMEDIT=0 hides it), up to 250 grounds in the editor, D-pad like D-Pad Alternate in the editor, black veil + reopen on Rooms for own rooms Test / End test; v33 (2026-12-11): room editor look A2 (top bar, tool rail, Selection panel, drawer with Recent + group cards, variants, SELECT = Show all) + smooth Noto font on the Rooms tab (lang/ws_aa1..4.dat); v32 (2026-12-11): room editor palette 'Grounds' (fill grounds from roomkit/grounds.json, room file "grounds"); v31 (2026-12-10): ws_text no ellipsis when the text fits
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -184,7 +184,7 @@ static void lk_ws_shot(long frame) {   /* test aid LANDSTALKER_WSSHOT (like LAND
     if (!on || !lk_shot_wanted(ml, frame)) return;
     int ow = 1280, oh = 800; { const char *z = getenv("LANDSTALKER_OSHOT_SIZE"); if (z) sscanf(z, "%dx%d", &ow, &oh); }
     lk_ws_loadf(&lk_ws_f[0], "ws_galmuri11.dat"); lk_ws_load_data();
-    { const char *e = getenv("LANDSTALKER_WSSHOT_TAB"); if (e && *e) { lk_ws_tab = atoi(e); if (lk_ws_tab < 0 || lk_ws_tab > 5) lk_ws_tab = 0; if (lk_ws_tab == 5) lk_re_enter(); } }   /* test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects, 5 rooms) */
+    { const char *e = getenv("LANDSTALKER_WSSHOT_TAB"); if (e && *e) { lk_ws_tab = atoi(e); if (lk_ws_tab < 0 || lk_ws_tab > 6) lk_ws_tab = 0; if (lk_ws_tab == 5) lk_re_enter(); } }   /* test aid: workshop tab of the shot (0 music, 1 texts, 2 names, 3 mods, 4 sound effects, 5 rooms, 6 animations) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_FILTER"); if (e && *e) lk_ws_filter = atoi(e) & 3; }   /* test aid: filter of the Texts page (0 all, 1 changed, 2 not translated, 3 refused) */
     { const char *e = getenv("LANDSTALKER_WSSHOT_LANG"); if (e && *e) for (int i = 0; i < lk_ws_nlang; i++) if (!strcmp(lk_ws_langs[i].code, e)) lk_ws_lang = i; }   /* test aid: language code of the Texts page */
     { const char *e = getenv("LANDSTALKER_WSSHOT_SEARCH"); if (e) snprintf(lk_ws_search, sizeof lk_ws_search, "%s", e); }   /* test aid: search text of the Texts page */

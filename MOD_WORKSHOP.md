@@ -1,4 +1,4 @@
-# Mod Workshop: change texts, names, music and sound effects in the game
+# Mod Workshop: change texts, names, music, sound effects and animations in the game
 
 Project-Friday is translated with the help of AI, and native speakers can do it better. The **Mod Workshop** is a part of the game. In it you can change any text of your language, the character names and the music, without editing program files. Your changes stay on your computer, updates never overwrite them, and you can send your texts to us so every player gets them.
 
@@ -48,6 +48,9 @@ Put your `.wav`, `.ogg` or `.mp3` files into `Mods/sounds` (mono or stereo; at m
 - **Goes on** (jump, landing, sword, doors, gold ...): your sound plays over the music instead of the original. Make it about as long as the original, so it still fits what happens on screen (the jump, the landing).
 - **Pauses** (chest, inn, saved, healed, fanfares, Friday appears): the room music stops for it and comes back when the ORIGINAL piece ends; the game waits exactly as long as before. Make your sound exactly as long as shown: shorter leaves a short silence, longer is cut off when the music comes back.
 - Every sound is matched to the loudness of the original automatically; 100 % = as loud as the original.
+
+## 5c. Animations
+The Animations page lists the animations you can replace with your own drawing; the first one is **Nigel - Sprint** (shown while Nigel sprints). Put your sheet into `Mods/animations` as `nigel_sprint.png`: **2 rows of 8 frames, each frame 32 x 48 pixels** (256 x 96 in all), row 1 = Nigel seen from the front, row 2 = from the back (the game mirrors them for the other two directions), background **magenta (255, 0, 255)**. Paint with Nigel's colours, best as a palette PNG: colour number 1..15 = the same colour number of Nigel's palette, so armour, sword and boots still change colour in the game. The page shows your sheet and Nigel running with it; **A** switches it on / off at once, **SELECT** / **F4** opens the folder. A new or changed file counts after the next start of the game.
 
 ## 6. Mods page: your mods, import, export
 - **Your mods** shows two switches: **Music** (also your sound effects) and **Texts and names**. Press **A** (or click) to switch them **on / off**. Off means the original music, or the normal translation, everywhere; your files stay and come back when you switch on again. Music switches at once; texts take a few seconds (every language with own texts is built again). The switches are kept after a restart.

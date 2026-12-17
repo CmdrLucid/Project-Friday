@@ -6714,5 +6714,105 @@
   "uk": "Ворога поставлено: він б'ється. Натисніть, щоб вибрати хвилю й кількість.",
   "ko": "적 배치: 싸웁니다. 클릭해 웨이브와 수를 정하세요.",
   "ja": "てきを おいた：たたかう。クリックで ウェーブと かずを きめる。"
+ },
+ "Animations": {
+  "de": "Animationen",
+  "fr": "Animations",
+  "es": "Animaciones",
+  "it": "Animazioni",
+  "ru": "Анимации",
+  "uk": "Анімації",
+  "ko": "애니메이션",
+  "ja": "アニメ"
+ },
+ "ANIMATIONS": {
+  "de": "ANIMATIONEN",
+  "fr": "ANIMATIONS",
+  "es": "ANIMACIONES",
+  "it": "ANIMAZIONI",
+  "ru": "АНИМАЦИИ",
+  "uk": "АНІМАЦІЇ",
+  "ko": "애니메이션",
+  "ja": "アニメ"
+ },
+ "Nigel - Sprint": {
+  "de": "Nigel - Sprint",
+  "fr": "Nigel - Sprint",
+  "es": "Nigel - Sprint",
+  "it": "Nigel - Scatto",
+  "ru": "Найджел - Бег",
+  "uk": "Найджел - Спринт",
+  "ko": "나이젤 - 달리기",
+  "ja": "ナイジェル - ダッシュ"
+ },
+ "Own sheet found.": {
+  "de": "Eigenes Bildblatt gefunden.",
+  "fr": "Planche perso trouvée.",
+  "es": "Hoja propia encontrada.",
+  "it": "Foglio proprio trovato.",
+  "ru": "Свой лист найден.",
+  "uk": "Власний аркуш знайдено.",
+  "ko": "내 시트 있음.",
+  "ja": "じぶんの シート あり。"
+ },
+ "No own sheet yet: the game's animation plays.": {
+  "de": "Noch kein eigenes Bildblatt: die Animation des Spiels läuft.",
+  "fr": "Pas encore de planche perso : l'animation du jeu est jouée.",
+  "es": "Aún no hay hoja propia: se ve la animación del juego.",
+  "it": "Nessun foglio proprio: si vede l'animazione del gioco.",
+  "ru": "Своего листа пока нет: играет анимация игры.",
+  "uk": "Власного аркуша ще немає: грає анімація гри.",
+  "ko": "아직 내 시트 없음: 게임 애니메이션이 나옵니다.",
+  "ja": "じぶんの シートは まだ ありません: ゲームの アニメが うごきます。"
+ },
+ "File:": {
+  "de": "Datei:",
+  "fr": "Fichier :",
+  "es": "Archivo:",
+  "it": "File:",
+  "ru": "Файл:",
+  "uk": "Файл:",
+  "ko": "파일:",
+  "ja": "ファイル:"
+ },
+ "Sheet: 2 rows of 8 frames, each frame 32 x 48 pixels. Row 1 = Nigel from the front, row 2 = from the back (the game mirrors them for the other two directions). Background magenta (255, 0, 255). Colours: Nigel's palette, best as a palette PNG (colour numbers 1..15).": {
+  "de": "Bildblatt: 2 Reihen mit je 8 Bildern, jedes Bild 32 x 48 Pixel. Reihe 1 = Nigel von vorn, Reihe 2 = von hinten (das Spiel spiegelt sie für die anderen zwei Richtungen). Hintergrund Magenta (255, 0, 255). Farben: Nigels Palette, am besten als Paletten-PNG (Farbnummern 1..15).",
+  "fr": "Planche : 2 rangées de 8 images, chaque image 32 x 48 pixels. Rangée 1 = Nigel de face, rangée 2 = de dos (le jeu les retourne pour les deux autres directions). Fond magenta (255, 0, 255). Couleurs : la palette de Nigel, de préférence en PNG à palette (couleurs 1..15).",
+  "es": "Hoja: 2 filas de 8 cuadros, cada cuadro 32 x 48 píxeles. Fila 1 = Nigel de frente, fila 2 = de espaldas (el juego las refleja para las otras dos direcciones). Fondo magenta (255, 0, 255). Colores: la paleta de Nigel, mejor como PNG con paleta (colores 1..15).",
+  "it": "Foglio: 2 righe di 8 fotogrammi, ogni fotogramma 32 x 48 pixel. Riga 1 = Nigel di fronte, riga 2 = di spalle (il gioco le specchia per le altre due direzioni). Sfondo magenta (255, 0, 255). Colori: la tavolozza di Nigel, meglio come PNG a tavolozza (colori 1..15).",
+  "ru": "Лист: 2 ряда по 8 кадров, каждый кадр 32 x 48 пикселей. Ряд 1 = Найджел спереди, ряд 2 = сзади (для двух других направлений игра их отражает). Фон пурпурный (255, 0, 255). Цвета: палитра Найджела, лучше PNG с палитрой (цвета 1..15).",
+  "uk": "Аркуш: 2 ряди по 8 кадрів, кожен кадр 32 x 48 пікселів. Ряд 1 = Найджел спереду, ряд 2 = ззаду (для двох інших напрямків гра їх віддзеркалює). Тло пурпурне (255, 0, 255). Кольори: палітра Найджела, найкраще PNG з палітрою (кольори 1..15).",
+  "ko": "시트: 2줄에 8프레임씩, 각 프레임 32 x 48 픽셀. 1줄 = 앞에서 본 나이젤, 2줄 = 뒤에서 본 모습 (나머지 두 방향은 게임이 좌우 반전). 배경은 마젠타 (255, 0, 255). 색: 나이젤의 팔레트, 팔레트 PNG 권장 (색 번호 1..15).",
+  "ja": "シート: 2れつ x 8コマ、1コマ 32 x 48 ピクセル。1れつめ = まえから みた ナイジェル、2れつめ = うしろから (ほかの 2ほうこうは ゲームが はんてん)。はいけいは マゼンタ (255, 0, 255)。いろ: ナイジェルの パレット、パレット PNG が おすすめ (いろばんごう 1..15)。"
+ },
+ "Own animation on.": {
+  "de": "Eigene Animation an.",
+  "fr": "Animation perso activée.",
+  "es": "Animación propia activada.",
+  "it": "Animazione propria attiva.",
+  "ru": "Своя анимация включена.",
+  "uk": "Власну анімацію увімкнено.",
+  "ko": "내 애니메이션 켜짐.",
+  "ja": "じぶんの アニメ オン。"
+ },
+ "Own animation off: the game's animation plays.": {
+  "de": "Eigene Animation aus: die Animation des Spiels läuft.",
+  "fr": "Animation perso désactivée : l'animation du jeu est jouée.",
+  "es": "Animación propia desactivada: se ve la animación del juego.",
+  "it": "Animazione propria spenta: si vede l'animazione del gioco.",
+  "ru": "Своя анимация выключена: играет анимация игры.",
+  "uk": "Власну анімацію вимкнено: грає анімація гри.",
+  "ko": "내 애니메이션 꺼짐: 게임 애니메이션이 나옵니다.",
+  "ja": "じぶんの アニメ オフ: ゲームの アニメが うごきます。"
+ },
+ "Shown while Nigel sprints. A new or changed file counts after the next start.": {
+  "de": "Zu sehen, während Nigel sprintet. Eine neue oder geänderte Datei gilt ab dem nächsten Start.",
+  "fr": "Visible quand Nigel sprinte. Un fichier nouveau ou modifié compte au prochain démarrage.",
+  "es": "Se ve cuando Nigel esprinta. Un archivo nuevo o cambiado cuenta tras el próximo inicio.",
+  "it": "Si vede quando Nigel scatta. Un file nuovo o cambiato vale dal prossimo avvio.",
+  "ru": "Видно, когда Найджел бежит. Новый или изменённый файл действует после следующего запуска.",
+  "uk": "Видно, коли Найджел біжить. Новий або змінений файл діє після наступного запуску.",
+  "ko": "나이젤이 달릴 때 보입니다. 새 파일이나 바뀐 파일은 다음 시작부터 적용됩니다.",
+  "ja": "ナイジェルが ダッシュ するときに みえます。あたらしい ファイルは つぎの きどうから。"
  }
 }
