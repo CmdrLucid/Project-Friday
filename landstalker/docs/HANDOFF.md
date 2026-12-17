@@ -1482,7 +1482,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 -439. **NEXT (0a706): the user tries the Animations tab + his Nigel - Sprint sheet on the Deck (sheet into Mods/animations/nigel_sprint.png, start, sprint in all four directions, switch On / Off in the workshop). Open: foot point / size by eye (frame pixel 16, 36), boot mask for Boot Colors.**
--438. **NEXT (0a705): the user's Deck test of room 1025 (v23: no stuck Miro pair, idle Miros turn to Nigel, no lag frames / flashing with 27 enemies). Then: Mod Workshop tab 'Animations' (user 2026-12-17: his own Nigel sprint sheet 1:1, modders replace existing animations).**
+-438. **NEXT (0a705, 2026-12-17): the user's Deck test of room 1025 with 20 Miros (v20..v25: no stuck pair, idle Miros turn, no lag / flashing groups / view jumps / endless sparkle) + his sprint sheet (Animations tab, 0a706). OPEN: floor streaks + sprite fragments for ~2 frames (his video second 11, just before Nigel took damage) - not reproduced; ask for a video + what Nigel did at that moment.**
 -437. **NEXT (0a704): the user's Deck test of numbered waves (Comes / Count) together with chests, gates and room cleared.**
 -436. **NEXT (0a703): the user's Deck test of chests (tab Chests, window, gold amount, item, appears when cleared) + room cleared + gates.**
 -435. **DONE 0a703 (v16): 'a chest appears when the room is cleared' = second room-cleared action, after chests exist in own rooms (editor + content + opened bit).**

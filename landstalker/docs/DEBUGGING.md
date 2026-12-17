@@ -2698,3 +2698,11 @@ Wall sets per ground (2026-12-12 later, HANDOFF 0a664, LK_OWNROOM v16): the room
 - Chests: content by g_chestCount order (cell not set yet in LookupChestContents); CheckIfChestOpened answered via g_m68k.flag_Z; custom gold through j_AddGold called from $0070F6; type 18 facings 0 / 3 = wooden chest, 1 / 2 = flat box (closed originals seen with the closedsave copy); enemy drop = item box type 96 (combat.asm loc_162B8). Page rooms: chest page resident when Nigel is next to it (v17). marks_used.txt read bug (fscanf stopped at the # line).
 - Waves: numbered + count (v19); 20-wave fitted only 13 at first (money bags keep slots) -> own empty pages, MAXP 8.
 
+## 2026-12-16 night .. 12-17: Miro in waves, many-enemy glitches, Animations tab (HANDOFF 0a705, 0a706)
+- Miro type 0 = Miro as in Mir Tower (0 HP, appears / vanishes); bogus room-0 template; one 'Miro' in the editor (fight = Cave Miro 159). LK_OWNFOE v20.
+- Black blob = sprite table entry of an enemy's own body with stale batch-load tile / palette, drawn by the extras path from VRAM (lk_fo_bodyx, v21). Found by bisecting the user's settings (centre uncovered it; never copy settings DIRECTORIES into test homes: .landstalker_trailer is 13 GB).
+- Flashing groups: VBlank snapshot in lag frames (g_InterruptFlags bit 7 clear) + other pages drawn from live arrays (v22); lag frames 201 -> 1 by running the home page's enemy work uncharged (v23); view jumps from the hscroll table overrun (v24, scroll from RAM variables); endless sparkle of a waiting wave enemy -> relocation (v25).
+- Tools (lktest/foebug, not in git): flick.py (whole-frame single-frame outliers), blockflick.py (16 px blocks, camera shift removed, Nigel area skipped), jitter / shift.py, jump.txt (input bits: 1..8 directions, $10 jump, $40 sword), user0011.txt (user inputs on a renumbered copy of his room as start room 900: ORTEST always starts in start_room.txt).
+- Recordings that start a test room from the editor do not replay (editor keys / mouse are not recorded).
+- OPEN: floor streaks + sprite fragments for ~2 frames (user video second 11, just before Nigel took damage); not reproduced in 600 GPU frames.
+- Animations tab (agent, LK_ANIMMOD v1): see HANDOFF 0a706.
