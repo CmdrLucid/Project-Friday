@@ -6814,5 +6814,145 @@
   "uk": "Видно, коли Найджел біжить. Новий або змінений файл діє після наступного запуску.",
   "ko": "나이젤이 달릴 때 보입니다. 새 파일이나 바뀐 파일은 다음 시작부터 적용됩니다.",
   "ja": "ナイジェルが ダッシュ するときに みえます。あたらしい ファイルは つぎの きどうから。"
+ },
+ "Triggers": {
+  "de": "Auslöser",
+  "fr": "Déclencheurs",
+  "es": "Activadores",
+  "it": "Attivatori",
+  "ru": "Триггеры",
+  "uk": "Тригери",
+  "ko": "트리거",
+  "ja": "しかけ"
+ },
+ "Trigger area": {
+  "de": "Auslösefläche",
+  "fr": "Zone de déclenchement",
+  "es": "Zona activadora",
+  "it": "Zona attivatrice",
+  "ru": "Зона-триггер",
+  "uk": "Зона-тригер",
+  "ko": "트리거 구역",
+  "ja": "しかけ エリア"
+ },
+ "Trigger areas": {
+  "de": "Auslöseflächen",
+  "fr": "Zones de déclenchement",
+  "es": "Zonas activadoras",
+  "it": "Zone attivatrici",
+  "ru": "Зоны-триггеры",
+  "uk": "Зони-тригери",
+  "ko": "트리거 구역",
+  "ja": "しかけ エリア"
+ },
+ "Starts the fight": {
+  "de": "Startet den Kampf",
+  "fr": "Lance le combat",
+  "es": "Empieza el combate",
+  "it": "Avvia il combattimento",
+  "ru": "Начинает бой",
+  "uk": "Починає бій",
+  "ko": "전투 시작",
+  "ja": "たたかいが はじまる"
+ },
+ "Gates of locked exits shut and the enemies come when Nigel steps on this area": {
+  "de": "Die Tore verschlossener Ausgänge gehen zu und die Gegner kommen, sobald Nigel diese Fläche betritt",
+  "fr": "Les grilles des sorties fermées se baissent et les ennemis arrivent quand Nigel marche sur cette zone",
+  "es": "Las rejas de las salidas cerradas bajan y llegan los enemigos cuando Nigel pisa esta zona",
+  "it": "I cancelli delle uscite chiuse si abbassano e arrivano i nemici quando Nigel calpesta questa zona",
+  "ru": "Решётки запертых выходов закрываются и появляются враги, когда Найджел наступает на эту зону",
+  "uk": "Решітки зачинених виходів закриваються і з'являються вороги, коли Найджел ступає на цю зону",
+  "ko": "나이젤이 이 구역을 밟으면 잠긴 출구의 철문이 닫히고 적이 나타납니다",
+  "ja": "ナイジェルが この エリアに のると、とじた でぐちの とびらが しまり、てきが でてくる"
+ },
+ "This area starts nothing yet: place enemies or lock an exit": {
+  "de": "Diese Fläche löst noch nichts aus: Setze Gegner oder verschließe einen Ausgang",
+  "fr": "Cette zone ne déclenche encore rien : placez des ennemis ou fermez une sortie",
+  "es": "Esta zona aún no activa nada: coloca enemigos o cierra una salida",
+  "it": "Questa zona non attiva ancora nulla: metti dei nemici o chiudi un'uscita",
+  "ru": "Эта зона пока ничего не запускает: поставьте врагов или заприте выход",
+  "uk": "Ця зона поки нічого не запускає: поставте ворогів або зачиніть вихід",
+  "ko": "이 구역은 아직 아무것도 시작하지 않습니다: 적을 놓거나 출구를 잠그세요",
+  "ja": "この エリアは まだ なにも おこさない：てきを おくか でぐちを とじて"
+ },
+ "This area does nothing: switch an action on.": {
+  "de": "Diese Fläche tut nichts: Schalte eine Aktion ein.",
+  "fr": "Cette zone ne fait rien : activez une action.",
+  "es": "Esta zona no hace nada: activa una acción.",
+  "it": "Questa zona non fa nulla: attiva un'azione.",
+  "ru": "Эта зона ничего не делает: включите действие.",
+  "uk": "Ця зона нічого не робить: увімкніть дію.",
+  "ko": "이 구역은 아무것도 하지 않습니다: 동작을 켜세요.",
+  "ja": "この エリアは なにも しない：アクションを オンに して。"
+ },
+ "Delete area": {
+  "de": "Fläche löschen",
+  "fr": "Supprimer la zone",
+  "es": "Borrar zona",
+  "it": "Elimina zona",
+  "ru": "Удалить зону",
+  "uk": "Видалити зону",
+  "ko": "구역 삭제",
+  "ja": "エリアを けす"
+ },
+ "Trigger area set.": {
+  "de": "Auslösefläche gesetzt.",
+  "fr": "Zone de déclenchement placée.",
+  "es": "Zona activadora colocada.",
+  "it": "Zona attivatrice posizionata.",
+  "ru": "Зона-триггер поставлена.",
+  "uk": "Зону-тригер поставлено.",
+  "ko": "트리거 구역을 놓았습니다.",
+  "ja": "しかけ エリアを おいたよ。"
+ },
+ "Trigger area deleted.": {
+  "de": "Auslösefläche gelöscht.",
+  "fr": "Zone de déclenchement supprimée.",
+  "es": "Zona activadora borrada.",
+  "it": "Zona attivatrice eliminata.",
+  "ru": "Зона-триггер удалена.",
+  "uk": "Зону-тригер видалено.",
+  "ko": "트리거 구역을 삭제했습니다.",
+  "ja": "しかけ エリアを けしたよ。"
+ },
+ "Trigger area changed.": {
+  "de": "Auslösefläche geändert.",
+  "fr": "Zone de déclenchement modifiée.",
+  "es": "Zona activadora cambiada.",
+  "it": "Zona attivatrice cambiata.",
+  "ru": "Зона-триггер изменена.",
+  "uk": "Зону-тригер змінено.",
+  "ko": "트리거 구역을 바꿨습니다.",
+  "ja": "しかけ エリアを かえたよ。"
+ },
+ "Trigger area: now the other corner.": {
+  "de": "Auslösefläche: jetzt die andere Ecke.",
+  "fr": "Zone de déclenchement : maintenant l'autre coin.",
+  "es": "Zona activadora: ahora la otra esquina.",
+  "it": "Zona attivatrice: ora l'altro angolo.",
+  "ru": "Зона-триггер: теперь другой угол.",
+  "uk": "Зона-тригер: тепер інший кут.",
+  "ko": "트리거 구역: 이제 반대쪽 모서리.",
+  "ja": "しかけ エリア：つぎは はんたいの かど。"
+ },
+ "At most 16 trigger areas per room.": {
+  "de": "Höchstens 16 Auslöseflächen pro Raum.",
+  "fr": "16 zones de déclenchement au plus par salle.",
+  "es": "Como máximo 16 zonas activadoras por sala.",
+  "it": "Al massimo 16 zone attivatrici per stanza.",
+  "ru": "Не больше 16 зон-триггеров на комнату.",
+  "uk": "Не більше 16 зон-тригерів на кімнату.",
+  "ko": "방마다 트리거 구역은 최대 16개입니다.",
+  "ja": "へや ひとつに しかけ エリアは 16こまで。"
+ },
+ "Drag a rectangle on the floor (pad: A on two corners). Click an area to choose what it does.": {
+  "de": "Zieh ein Rechteck auf den Boden (Pad: A auf zwei Ecken). Klick eine Fläche an, um zu wählen, was sie auslöst.",
+  "fr": "Tracez un rectangle au sol (manette : A sur deux coins). Cliquez une zone pour choisir ce qu'elle fait.",
+  "es": "Arrastra un rectángulo en el suelo (mando: A en dos esquinas). Haz clic en una zona para elegir qué hace.",
+  "it": "Trascina un rettangolo sul pavimento (pad: A su due angoli). Clicca una zona per scegliere cosa fa.",
+  "ru": "Протяните прямоугольник по полу (геймпад: A на двух углах). Нажмите на зону, чтобы выбрать, что она делает.",
+  "uk": "Протягніть прямокутник по підлозі (геймпад: A на двох кутах). Натисніть на зону, щоб вибрати, що вона робить.",
+  "ko": "바닥에 사각형을 끌어 그리세요 (패드: 두 모서리에서 A). 구역을 누르면 하는 일을 고릅니다.",
+  "ja": "ゆかに しかくを ひいて（パッド：ふたつの かどで A）。エリアを おすと する ことを えらべる。"
  }
 }
