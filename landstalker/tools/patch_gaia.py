@@ -50,7 +50,12 @@ static uint32_t lk_g_rand(uint32_t range) { lk_g.rng = lk_g.rng * 1664525u + 101
 static void lk_g_gfx(void) {   /* sword graphics + palette for the equipped sword (original GaiaEffect end sequence) */
     func_table_jsr(0x000464, 0x016782); func_table_jsr(0x00046A, 0x016788); func_table_jsr(0x000242, 0x01678E);
 }
+static int16_t lk_g_ov[LK_G_N][3]; static int lk_g_ovn;   /* LK_GAIA_OVER v1: the rocks of this pass that found no sprite slot (sprite table y, x, tile word) */
+int lk_gaia_over(int16_t (*r)[3], int max) {   /* LK_GAIA_OVER v1 (2026-12-17, user: with 20 Miros a charged Gaia swing showed the next wave appearing, or Miros, instead of the rocks): the game's sprite table has 80 entries;
+  with many big enemies on screen the rocks found few or no free slots (circle run room 1025: 431 of 1253 passes lost rocks). The own renderer draws these overflow rocks itself (tools/patch_own.py lk_o_extras_upto); the chip picture shows what fits, as the original */
+  int i, n = lk_g.active ? lk_g_ovn : 0; if (n > max) n = max; for (i = 0; i < n; i++) { r[i][0] = lk_g_ov[i][0]; r[i][1] = lk_g_ov[i][1]; r[i][2] = lk_g_ov[i][2]; } return n; }
 static void lk_g_end(int restore) {
+    lk_g_ovn = 0;
     if (!lk_g.active) return;
     lk_g.active = 0;
     bus_write8(0xFF05CBu, 0x10); bus_write8(0xFF07C3u, 0x4F);   /* slot 15 -> 16, slot 78 -> 79 as the original leaves them */
@@ -102,8 +107,14 @@ static void lk_g_step(void) {   /* once per game pass, after LoadSprites has reb
     for (i = 0; i < LK_G_N; i++) if (lk_g.tile[i]) alive = 1;   /* sub_0168F4 */
     if (!alive) { lk_g_end(1); return; }
     for (k = 16; k < 80; k++) if (bus_read16(0xFF05D0u + 8u * (uint32_t)(k - 16)) == 0) { d3 = k; break; }   /* first free sprite slot (sub_016794 scan) */
+    n = d3 < 0 ? 0 : 80 - d3; if (n > LK_G_N) n = LK_G_N;
+    { static int lg = -1; if (lg < 0) lg = getenv("LANDSTALKER_GAIA_LOG") != NULL; if (lg) { int al = 0; for (i = 0; i < LK_G_N; i++) al += lk_g.tile[i] != 0; printf("gaia: frame %ld step %d first free sprite slot %d, rocks alive %d, written %d\n", platform_frame_number(), lk_g.step, d3, al, n); fflush(stdout); } }   /* test aid: per pass how many rocks found a sprite slot */
+    { static int ovon = -1; if (ovon < 0) { const char *e = getenv("LANDSTALKER_GAIA_OVER"); ovon = !e || atoi(e) != 0; }   /* the own renderer draws the rocks without a sprite slot (default on; =0 off) */
+      int dh2 = (int16_t)((int16_t)bus_read16(0xFF0100u) - lk_g.hs0), dv2 = (int16_t)((int16_t)bus_read16(0xFF0500u) - lk_g.vs0);
+      lk_g_ovn = 0; if (ovon) for (i = n; i < LK_G_N; i++) { int ty = (int)lk_g.y[i] - dv2, tx = (int)lk_g.x[i] + dh2;
+        if (!lk_g.tile[i] || ty < -200 || ty > 400 || tx <= 0 || tx >= 0x1FF) continue;
+        lk_g_ov[lk_g_ovn][0] = (int16_t)ty; lk_g_ov[lk_g_ovn][1] = (int16_t)tx; lk_g_ov[lk_g_ovn][2] = (int16_t)lk_g.tile[i]; lk_g_ovn++; } }
     if (d3 < 0) return;
-    n = 80 - d3; if (n > LK_G_N) n = LK_G_N;
     dh = (int16_t)((int16_t)bus_read16(0xFF0100u) - lk_g.hs0); dv = (int16_t)((int16_t)bus_read16(0xFF0500u) - lk_g.vs0);
     bus_write8(0xFF05CBu, (uint8_t)d3);   /* slot 15 -> rocks ... last rock -> slot 16 (entities) */
     for (i = 0; i < n; i++) {

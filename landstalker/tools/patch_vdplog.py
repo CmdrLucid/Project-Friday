@@ -58,7 +58,7 @@ static void lk_vl_dma(int kind, unsigned int length)
 {
   static const char *nm[5] = { "fill", "vram-copy", "68k-ram", "68k-rom", "68k-io" };
   if (lk_vl_on < 0) lk_vl_on = getenv("LANDSTALKER_VDPLOG") != NULL;
-  if (!lk_vl_on || lk_dma_lines >= 4000) return;
+  { static long from = -2; if (from == -2) { const char *f = getenv("LANDSTALKER_DMALOG_FROM"); from = f && *f ? atol(f) : 0; } if (!lk_vl_on || platform_frame_number() < from || lk_dma_lines >= (from > 0 ? 400000 : 4000)) return; }   /* test aid: the DMA lines of LANDSTALKER_VDPLOG start at this frame (the 4000 lines are spent on the boot otherwise) */
   lk_dma_lines++;
   printf("vdpdma %s f=%ld code=%02X addr=%04X len=%u by $%06X($%06X)\n", nm[kind], platform_frame_number(), code & 0x0F, addr, length, func_table_stack(0), func_table_stack(1));
   fflush(stdout);

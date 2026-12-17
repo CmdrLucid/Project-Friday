@@ -363,7 +363,7 @@ static int lk_o_formula(const uint8 *st, int off, int *ax, int *ay) {   /* the g
   lk_o_sp = keep; return ok;
 }
 static int lk_o_satn_all;   /* the real number of sprite table entries (lk_o_satn is 0 with No Sprite Limit: it only steers the figures' draw order / hiding, NOT the extras below: Gaia rocks, spell effects) */
-static uint32 lk_o_dk2[96]; static int lk_o_dn2, lk_o_exon, lk_o_exnext;   /* sprite table entries no figure accounts for are drawn between the figures at their table position: dk2 = keys the first figure pass drew, exnext = next table index to look at */
+static uint32 lk_o_dk2[96]; static int lk_o_dn2, lk_o_exon, lk_o_exnext, lk_o_ovdone;   /* sprite table entries no figure accounts for are drawn between the figures at their table position: dk2 = keys the first figure pass drew, exnext = next table index to look at */
 static void lk_o_extras_upto(int upto) {                            /* effects that write the sprite table directly (Gaia rocks, the Fire / Thunder / Ice effect at a target): the entries that no figure piece accounts for, from the game's VRAM tiles, in the order of the table (lower index = in front, the figure loop calls this before every figure with that figure's first table index) */
   static int ex = -1; int i2;
   if (ex < 0) { const char *c = getenv("LANDSTALKER_OWN_EXTRA"); ex = c && *c == '0' ? 0 : 1; }
@@ -374,6 +374,13 @@ static void lk_o_extras_upto(int upto) {                            /* effects t
     if (covered) continue;
     lk_o_cidx = j;
     lk_o_vpiece(w2 & 0x7FF, (int)((k2 >> 20) & 0x1FF) - 128, (int)((k2 >> 8) & 0x3FF) - 128, (int)((k2 >> 2) & 3) + 1, (int)(k2 & 3) + 1, (w2 >> 13) & 3, (w2 >> 15) & 1, (w2 >> 11) & 1, (w2 >> 12) & 1);
+  }
+  if (ex && !lk_o_ovdone) {   /* LK_GAIA_OVER v1 (tools/patch_gaia.py lk_gaia_over): the Gaia rocks that found no slot in the game's 80-entry sprite table, drawn right after the rocks that did (behind them, in front of the figures) */
+    extern int lk_gaia_over(int16_t (*r)[3], int max); int16_t ov[48][3]; int j, lr = -1, n;
+    for (j = 0; j < lk_o_satn_all; j++) { const int t = lk_o_satw[j] & 0x7FF; if (t >= 0x78C && t < 0x7BC) lr = j; }
+    if (lk_o_exnext > lr || lk_o_exnext >= lk_o_satn_all) { lk_o_ovdone = 1; n = lk_gaia_over(ov, 48);
+      if (lr >= 0) lk_o_cidx = lr;
+      for (j = 0; j < n; j++) { const uint16_t w2 = (uint16_t)ov[j][2]; lk_o_vpiece(w2 & 0x7FF, ov[j][1] - 128, ov[j][0] - 128, 4, 4, (w2 >> 13) & 3, (w2 >> 15) & 1, (w2 >> 11) & 1, (w2 >> 12) & 1); } }
   }
 }
 /* LK_OFFMAP v1 / v2 (user 2026-11-22, widescreen: 'ausserhalb der eigentlichen Karte im Raum noch Assets ... das komische Kartenstueck links', room 667 above the crypt cellar):
@@ -614,7 +621,7 @@ static void lk_o_build(void) {                                       /* everythi
   lk_om_apply();   /* LK_OFFMAP v1 */
   lk_o_exon = 0; lk_o_sprites(chosen, 1, 0, lk_o_simple ? 0 : chosen == lk_o_cc ? lk_o_cp : lk_o_cc); lk_o_sp = lk_o_r;   /* pass 1: which table entries do the figures account for */
   memcpy(lk_o_dk2, lk_o_dk, sizeof lk_o_dk); lk_o_dn2 = lk_o_dn;
-  lk_o_exon = 1; lk_o_exnext = 0; lk_o_sprites(chosen, 1, 0, lk_o_simple ? 0 : chosen == lk_o_cc ? lk_o_cp : lk_o_cc); lk_o_sp = lk_o_r;   /* pass 2: the same figures with the other table entries drawn between them */
+  lk_o_exon = 1; lk_o_exnext = 0; lk_o_ovdone = 0; lk_o_sprites(chosen, 1, 0, lk_o_simple ? 0 : chosen == lk_o_cc ? lk_o_cp : lk_o_cc); lk_o_sp = lk_o_r;   /* pass 2: the same figures with the other table entries drawn between them */
   lk_o_extras_upto(1 << 20); lk_o_exon = 0;
   (void)o;
 }
