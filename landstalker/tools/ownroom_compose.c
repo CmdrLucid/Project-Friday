@@ -241,7 +241,9 @@ typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[3
   int nfig; struct lkr_figure *fig;
   int nfoe; struct lkr_foe { int type, x, y, h, face, wave; } foe[72];   /* wave: 0 = from the start, 1..9 = wave number (2026-12-16) */
   int nlock, cflag; int16_t lock[32][4];
-  int nchest; struct lkr_chest { int x, y, h, face, content, gold, mark, after; } chest[16]; } lkr_room;   /* chests (2026-12-16): game cells, floor height, facing, content byte (item 0..$39, $3A gold, $3E life stock, $3F empty), gold amount, 'opened' mark 0..207 ($FF10A6.., -1 none), after = appears when the room is cleared */   /* 2026-12-16 'room cleared': exits locked until every fighting enemy is defeated (door cell in game cells x, y + direction 0 NE 1 SE 2 SW 3 NW + floor height), cflag = the room's 'cleared' bit (room file "clear_flag", 0..207; -1 none; tools/patch_ownfoe.py) */   /* (72 = 6 pages of 12, tools/patch_ownfoe.py) */   /* foe: FIGHTING enemies (2026-12-14, room file figure with "fight": true): real game entities, loaded by tools/patch_ownroom.py (InitialiseSprites) */   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
+  int nchest; struct lkr_chest { int x, y, h, face, content, gold, mark, after; } chest[16];
+  int ntrig; struct lkr_trig { int x0, y0, x1, y1, acts; } trig[16]; } lkr_room;   /* TRIGGER AREAS (2026-12-17, user: 'Nigel steps on an area -> the doors shut and the fight starts'; general: an area can start any action, more actions later): game cells x0..x1 / y0..y1 (inclusive), acts = bits LKR_TA_* */
+#define LKR_TA_FIGHT 1   /* "fight": the fighting enemies (every wave one later) and the locked exits' gates wait until Nigel first steps on the area */   /* chests (2026-12-16): game cells, floor height, facing, content byte (item 0..$39, $3A gold, $3E life stock, $3F empty), gold amount, 'opened' mark 0..207 ($FF10A6.., -1 none), after = appears when the room is cleared */   /* 2026-12-16 'room cleared': exits locked until every fighting enemy is defeated (door cell in game cells x, y + direction 0 NE 1 SE 2 SW 3 NW + floor height), cflag = the room's 'cleared' bit (room file "clear_flag", 0..207; -1 none; tools/patch_ownfoe.py) */   /* (72 = 6 pages of 12, tools/patch_ownfoe.py) */   /* foe: FIGHTING enemies (2026-12-14, room file figure with "fight": true): real game entities, loaded by tools/patch_ownroom.py (InitialiseSprites) */   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
 static void lkr_room_free(lkr_room *r) { int i; if (!r) return; lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
@@ -498,6 +500,14 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           C->gold = gd && gd->t == 1 ? (int)gd->n : 0; if (C->gold < 0) C->gold = 0; if (C->gold > 30000) C->gold = 30000;
           C->content = C->gold > 0 ? 0x3A : it && it->t == 1 && it->n >= 0 && it->n <= 0x3F && !(it->n >= 0x3A && it->n <= 0x3D) ? (int)it->n : 0x3F;
           C->mark = mk && mk->t == 1 && mk->n >= 0 && mk->n < 208 ? (int)mk->n : -1; C->after = af && af->t == 5; R->nchest++; } }
+      { lkj *ta = lkj_get(spec, "triggers"), *te;   /* trigger areas (2026-12-17): {"area": [x0, y0, x1, y1], "do": ["fight", ...]} in editor cells; unknown action names are left out (a newer file in an older game) */
+        for (te = ta && ta->t == 3 ? ta->v : NULL; te && R->ntrig < 16; te = te->next) { lkj *ar = lkj_get(te, "area"), *dd = lkj_get(te, "do"), *de; struct lkr_trig *T = &R->trig[R->ntrig];
+          int x0 = lkj_i(ar, 0, -1), y0 = lkj_i(ar, 1, -1), x1 = lkj_i(ar, 2, -1), y1 = lkj_i(ar, 3, -1), t;
+          if (x0 > x1) { t = x0; x0 = x1; x1 = t; } if (y0 > y1) { t = y0; y0 = y1; y1 = t; }
+          if (x0 < 0 || y0 < 0 || x1 + 12 >= LKR_N || y1 + 12 >= LKR_N) { fprintf(stderr, "compose: trigger area %d,%d..%d,%d left out (outside the room)\n", x0, y0, x1, y1); continue; }
+          T->x0 = x0 + 12; T->y0 = y0 + 12; T->x1 = x1 + 12; T->y1 = y1 + 12; T->acts = 0;
+          for (de = dd && dd->t == 3 ? dd->v : NULL; de; de = de->next) { if (de->s && !strcmp(de->s, "fight")) T->acts |= LKR_TA_FIGHT; else fprintf(stderr, "compose: trigger action '%s' unknown, left out\n", de->s ? de->s : "?"); }
+          if (T->acts) R->ntrig++; } }
       { lkj *fa = lkj_get(spec, "figures"), *fe; int nf = fa && fa->t == 3 ? fa->len : 0, k;   /* own figures: their cells are blocked (stage 1: standing figures; Nigel walks around them); 2026-12-12 bug test: after exits / stairs / objects, a figure on a cell that is not free plain floor (exit door / corridor, stair, object, water, wall) is left out (on the cell behind a top exit it made the exit check FAIL the whole room) */
         R->fig = (lkr_figure *)calloc((size_t)nf + 1, sizeof *R->fig);
         for (fe = fa && fa->t == 3 ? fa->v : NULL; fe; fe = fe->next) { lkj *fk = lkj_get(fe, "fig"), *at = lkj_get(fe, "at"), *fc = lkj_get(fe, "face"), *nm = lkj_get(fe, "name"), *tk = lkj_get(fe, "talk"); lkr_figure *F = &R->fig[R->nfig];
@@ -533,6 +543,8 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           snprintf(F->name, sizeof F->name, "%s", nm && nm->s ? nm->s : "");
           { lkj *t0 = tk && tk->t == 3 ? tk->v : NULL, *pg = t0 ? lkj_get(t0, "pages") : NULL, *pe; for (pe = pg && pg->t == 3 ? pg->v : NULL; pe && F->npage < LKR_PAGES; pe = pe->next) if (pe->s) F->page[F->npage++] = strdup(pe->s); }
           w[fx + 12][fy + 12] |= 0x4000; R->nfig++; } (void)k; }
+      { int t, fight = 0; for (t = 0; t < R->ntrig; t++) fight |= R->trig[t].acts & LKR_TA_FIGHT;
+        if (fight) for (t = 0; t < R->nfoe; t++) R->foe[t].wave++; }   /* a 'fight' trigger: nobody is there from the start, every wave comes one later (wave 1 = the old 'from the start'); the game holds them until the area is stepped on */
       for (y = 0; y < LKR_N; y++) for (x = 0; x < LKR_N; x++) R->hm[y * 74 + x] = w[x][y];
       /* start: the room file's, else the cell nearest the front centre with 2 free cells all around */
       { lkj *st = lkj_get(spec, "start"); if (st && st->t == 3) { R->sx = lkj_i(st, 0, 0); R->sy = lkj_i(st, 1, 0); }
