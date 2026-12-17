@@ -12,7 +12,7 @@ like every game piece, so palette line 2 (equipment colours, fades), depth, the 
 (LANDSTALKER_SPRINTANIM=1) is used when the mod is off / missing.
 Mod Workshop: page 'Animations' (tools/modws/modws.c) lists lk_an_cat; on / off at once (lk_an_enable) and saved in <mods>/switches.json
 "animations": {"<id>": bool}; the pack's flag = the start state.
-Test aid: LANDSTALKER_ANIMMODS=file (another pack) / =0 (off).  Keep lk_an_cat in step with ANIMS of tools/animmodpack.py.
+HIDDEN for now (user 2026-12-17, his sprint sheet does not fit yet): off unless LANDSTALKER_ANIMMODS=1 (own sheets + the workshop tab) or =file (another pack).  Keep lk_an_cat in step with ANIMS of tools/animmodpack.py.
 Needs patch_texmod.py (lk_tx_path), patch_sprintanim.py and patch_bootcol.py before it.  Idempotent.  usage: patch_animmod.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
@@ -34,10 +34,10 @@ static const lk_an_cat_t lk_an_cat[] = { { "nigel_sprint", "Nigel - Sprint", 2, 
 typedef struct { int have, off, rows, cols, fw, fh, ax, ay; uint8_t rgb[48]; const uint8_t *px; } lk_an_e;
 static lk_an_e lk_an[LK_AN_N]; static int lk_an_st; static uint8_t *lk_an_data;
 static void lk_an_load(void) {
-  char path[1100]; FILE *f; long sz, pos = 8; int i, n; const char *e = getenv("LANDSTALKER_ANIMMODS");   /* animation mods: =file another pack (test aid), =0 off */
+  char path[1100]; FILE *f; long sz, pos = 8; int i, n; const char *e = getenv("LANDSTALKER_ANIMMODS");   /* animation mods (hidden for now, user 2026-12-17): unset / =0 off (game animations, no Animations tab), =1 on + the workshop tab, =file another pack */
   lk_an_st = -1;
-  if (e && !strcmp(e, "0")) return;
-  if (e && *e) snprintf(path, sizeof path, "%s", e);
+  if (!e || !*e || !strcmp(e, "0")) return;
+  if (strcmp(e, "1")) snprintf(path, sizeof path, "%s", e);
   else { char b[1024]; size_t L; if (!lk_tx_path(b, (int)sizeof b)) return; L = strlen(b); if (L >= 11 && !strcmp(b + L - 11, "texmods.dat")) b[L - 11] = 0; snprintf(path, sizeof path, "%sanimmods.dat", b); }
   f = fopen(path, "rb"); if (!f) return;
   fseek(f, 0, SEEK_END); sz = ftell(f); fseek(f, 0, SEEK_SET);

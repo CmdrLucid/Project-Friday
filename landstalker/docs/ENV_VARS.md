@@ -26,7 +26,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_AMBIENT` (tools/patch_lights.py) - im Menue'), ~/.landstalker_particles, env LANDSTALKER_AMBIENT=0|1 wins, default On (needs Lighting On) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_AMBIENT_FORCE` **(test aid)** (tools/patch_lights.py) - test aid: these kinds in every lit room (bits: 1 leaves, 2 fireflies, 4 sparks, 8 drops, 16 embers) [docs: DEBUGGING, INDEX, MODERN_IDEAS]
 - `LANDSTALKER_AM_DBG` **(test aid)** (tools/patch_lights.py) - LK_AMSWAMP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_ANIMMODS` **(test aid)** (tools/patch_animmod.py) - animation mods: =file another pack (test aid), =0 off
+- `LANDSTALKER_ANIMMODS` (tools/patch_animmod.py, tools/modws/modws.c) - animation mods (hidden for now, user 2026-12-17): unset / =0 off (game animations, no Animations tab), =1 on + the workshop tab, =file another pack
 - `LANDSTALKER_ANIMMOD_LOG` **(test aid)** (tools/patch_animmod.py) - test aid: one line per drawn sprint frame (row, sheet frame, mirror, anchor)
 - `LANDSTALKER_AUDIO_MAXQ` (tools/patch_audiobuf.py) - * safety valve: if more than LANDSTALKER_AUDIO_MAXQ=<frames> (default 10) of audio are waiting the new block is dropped (the queue cannot grow without bound if the device runs slower than the emulation) [docs: DEBUGGING]
 - `LANDSTALKER_AUDIO_PREFILL` (tools/patch_audiobuf.py) - * start-up: LANDSTALKER_AUDIO_PREFILL=<frames> of silence are queued before the first block (default 3 = ~50 ms extra latency; 0 = old behaviour) [docs: DEBUGGING, HANDOFF]
