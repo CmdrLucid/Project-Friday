@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (615)
+## Environment variables (616)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -319,6 +319,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_MAP_STACK` **(test aid)** (tools/patch_wide.py) - test aid (2026-11-06): once per frame the map decision + the shadow call stack [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_MENUMAP` **(test aid)** (tools/patch_own.py) - (it has the whole room, no gap). Test aid LANDSTALKER_MENUMAP=0. */ [docs: INDEX]
 - `LANDSTALKER_MENUMAP_LOG` (tools/patch_own.py) - planes A / B of the last own map frame (LANDSTALKER_MENUMAP_LOG=1 prints which plane rows differ in a menu frame) */ [docs: DEBUGGING]
+- `LANDSTALKER_MENUREAL` (tools/patch_shadow.py) - the menu flag only when Start is down (default on; =0 the old rule)
 - `LANDSTALKER_MESH_CACHE_MB` (tools/zigbuild.py) - limit of the light shape cache in MB (default 1000) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_MHUD_DBG` (tools/patch_modernhud.py) - (no comment at the read) [docs: DEBUGGING]
 - `LANDSTALKER_MIX` (tools/lksnd_mix.c) - Switch: LANDSTALKER_MIX=gpgx = Genesis Plus GX's glue (reference for A/B tests: the audio capture LANDSTALKER_WAV must be sample identical). [docs: HANDOFF, INDEX, SOUND_PLAN]

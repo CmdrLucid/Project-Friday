@@ -317,7 +317,10 @@ static void lk_h_ls(void) {
 }
 static gen_func_t lk_o_shmenu;
 static gen_func_t lk_o_shfade;
-static void lk_h_shmenu(void) { extern int lk_sh_hide; lk_sh_hide = 1; lk_o_shmenu(); lk_sh_hide = 0; }   /* no shadows over the Start menu */
+static void lk_h_shmenu(void) { extern int lk_sh_hide; static int on = -1; if (on < 0) { const char *e = getenv("LANDSTALKER_MENUREAL"); on = !e || atoi(e) != 0; }   /* the menu flag only when Start is down (default on; =0 the old rule) */
+  lk_sh_hide = !on || (bus_read8(0xFF0F8Eu) & 0x80) != 0; lk_o_shmenu(); lk_sh_hide = 0; }   /* no shadows over the Start menu. LK_MENUREAL v1 (2026-12-17, user: 'still glitches' with 20 Miros): GameLoop calls
+  CheckForMenuOpen $007624 EVERY pass and it returns at once unless Start (g_Controller1State $FF0F8E bit 7) is down; a frame that began inside those few instructions (often while a heavy pass runs long)
+  counted as 'Start menu open': the own renderer drew the game's picture (black planes in own rooms, figures in chip colours) and the shadows vanished, for one frame (circle run room 1025: 7 frames) */
 static void lk_h_shfade(void) { extern int lk_sh_mapfade; int keep = lk_sh_mapfade; lk_sh_mapfade = 1; lk_o_shfade(); lk_sh_mapfade = keep; }   /* InitVDPAndFadeIn $008E9C: the map fades in again (end of the Start menu): the shadows fade in with it, not at the end of the fade (user: shadows pop up when the menu is left) */
 static void lk_shadow_install(void) {
     static int done;
