@@ -393,6 +393,19 @@ static int lk_om_room = -2, lk_om_n; static uint16_t lk_om_tile[4096]; static ui
    HUD and fades the MAP out; while it runs (lk_sh_hide) the game's picture was drawn, whose bottom tile row (lines ~213..221) was never filled by the game (the HUD covers
    it otherwise) = stale tiles / black boxes (the chip shows the same).  While the planes A / B in VRAM are still exactly those of the last own map frame (no menu drawn yet:
    the fade), the own map path goes on drawing (it has the whole room, no gap).  Test aid LANDSTALKER_MENUMAP=0. */
+static int lk_o_menufade(int rm) {   /* LK_MENUFADE v1 (user 2026-12-17: 'nicer if the floor does not go black for a moment in own rooms'): own rooms (816..) are not in the VDP's planes, so LK_MENUMAP's plane test
+  never holds there and the menu's fades showed the game's picture (black floor, figures fading). The own map path goes on drawing while CheckForMenuOpen $007624 fades the MAP: its own FadeOutToDarkness $008EF4
+  (the menu opens) or FadeInFromDarkness $008EB4 / InitVDPAndFadeIn $008E9C inside CloseMenuAndReloadRoom $007766 (the room comes back); the menu screen's own fade-out ($007766 -> $008EF4) stays the game's.
+  Test aid LANDSTALKER_MENUFADE=0 */
+  static int on = -1; int i, d, m = -1, c = -1;
+  if (on < 0) { const char *e = getenv("LANDSTALKER_MENUFADE"); on = !e || atoi(e) != 0; }
+  if (!on || rm < 816) return 0;
+  d = func_table_depth(); for (i = 0; i < d; i++) { const uint32_t f = func_table_stack(i); if (f == 0x007624u) m = i; else if (f == 0x007766u && c < 0) c = i; }
+  if (m < 1) return 0;
+  if (c < 0 && func_table_stack(m - 1) == 0x008EF4u) return 1;
+  if (c > 0) for (i = 0; i < c; i++) { const uint32_t f = func_table_stack(i); if (f == 0x008EB4u || f == 0x008E9Cu) return 1; }
+  return 0;
+}
 static uint32_t lk_o_mmh; static int lk_o_mmok;
 static uint32_t lk_o_planehash(const uint8 *vram) { uint32_t h = 2166136261u; int k, pa = (bus_get_ram()[(0x0FB1 + 4) ^ 1] & 0x38) << 10, pb = (bus_get_ram()[(0x0FB1 + 8) ^ 1] & 7) << 13;   /* the game's shadows of VDP registers 2 / 4 (as LK_REG) */
   for (k = 0; k < 0x2000; k++) { uint8 b1 = lk_o_vmirror ? lk_vm[(pa + k) & 0xFFFF] : vram[((pa + k) & 0xFFFF) ^ 1], b2 = lk_o_vmirror ? lk_vm[(pb + k) & 0xFFFF] : vram[((pb + k) & 0xFFFF) ^ 1]; h = (h ^ b1) * 16777619u; h = (h ^ b2) * 16777619u; }
@@ -1483,7 +1496,7 @@ static void lk_own_row(PIXEL_OUT_T *row, int w, int line) {
       if (lk_sm_state == 1) { fr_done = lk_sm_due && lk_o_valid; lk_o_why = 8; }   /* S3.5: the gap: the old room's saved picture is drawn, shifted by the glide, while the game fades and loads (nothing is rebuilt) */
       else if (rm != lk_o_room && lk_o_room >= 0 && !lk_o_blanked && !lk_o_fx) { fr_done = 0; lk_o_why = 1; }   /* with the effects on the OLD room goes on being drawn (fade out, white fade, warp) until the new one is loaded */   /* the room number changes while the OLD room is still on screen (fade-out): keep the game's picture until the load has blanked the screen */
       else if (lk_warpfx() && !lk_o_fx) { fr_done = 0; lk_o_why = 2; }                                        /* the warp pad (teleport) effect: the game's picture stays (the effect is not ported) */
-      else if (lk_sh_hide && !lk_o_menumap(vram)) { fr_done = 0; lk_o_why = 3; }                                         /* the Start menu is running (CheckForMenuOpen, also its fades): the game's picture stays, the map of RAM is not what is on screen then */
+      else if (lk_sh_hide && !lk_o_menumap(vram) && !lk_o_menufade(rm)) { fr_done = 0; lk_o_why = 3; }                                         /* the Start menu is running (CheckForMenuOpen, also its fades): the game's picture stays, the map of RAM is not what is on screen then */
       else if (!(LK_REG(1) & 0x40)) { fr_done = 0; lk_o_why = 4; }                                  /* display switched off at the top of the frame (room load, blackout): the game's black picture stays */
       else if (rm == 141 && (hint & 0xFF) != 0xA0) { fr_done = 0; lk_o_why = 6; }   /* INTRO_141 without a text box (the scene change / black cover frames; the generic renderer is 3 px off in the text box lines and loses sprites at the right margin, so 142 / 143 and the text frames keep the map path): the scripts rewrite the planes / tiles themselves (room 141: a black cover, scene changes), the room's block arrays are not what is on screen: the generic screen renderer follows the VDP's planes (user, rec_20261028_2107) */
       else if (rm >= 0 && rm <= 815) { /* LK_ROOM0 v1 (user 2026-11-18, Swamp Shrine room 0: no light, Gaia stones green, sun lost after it): rooms 0..815 (was 1..799: room 0 and Tibor 808..815 were never loaded) */ if (rm != lk_o_room && (!lk_o_fx || lk_o_blanked || lk_o_room < 0)) { lk_o_room_load(rm); lk_o_blanked = 0; } { /* which pass are the VDP's sprites from? (the game runs 0, 1 or 2 passes per frame, so the sprite table is sometimes the previous pass' and sometimes the current one): the candidate whose sprite boxes equal the real sprite table's best wins */
