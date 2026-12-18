@@ -8135,26 +8135,6 @@
   "ko": "사제: 앞의 독서대에 책 = 저장 / 치료.",
   "ja": "しさい: まえの だいに ほん = セーブ / ちりょう。"
  },
- "A church book: Nigel lays it on the lectern in front of the priest.": {
-  "de": "Kirchenbuch: Nigel legt es aufs Lesepult vor dem Priester.",
-  "fr": "Livre d'église : Nigel le pose sur le lutrin devant le prêtre.",
-  "es": "Libro de iglesia: Nigel lo deja en el atril ante el sacerdote.",
-  "it": "Libro della chiesa: Nigel lo posa sul leggio davanti al sacerdote.",
-  "ru": "Церковная книга: Найджел кладёт её на аналой перед священником.",
-  "uk": "Церковна книга: Найджел кладе її на аналой перед священником.",
-  "ko": "교회 책: 나이젤이 사제 앞 독서대에 놓는다.",
-  "ja": "きょうかいの ほん: しさいの まえの だいに おく。"
- },
- "Set: Nigel lays the book on the lectern in front of the priest.": {
-  "de": "Gesetzt: Nigel legt das Buch aufs Lesepult vor dem Priester.",
-  "fr": "Placé : Nigel pose le livre sur le lutrin devant le prêtre.",
-  "es": "Colocado: Nigel deja el libro en el atril ante el sacerdote.",
-  "it": "Piazzato: Nigel posa il libro sul leggio davanti al sacerdote.",
-  "ru": "Поставлено: Найджел кладёт книгу на аналой перед священником.",
-  "uk": "Поставлено: Найджел кладе книгу на аналой перед священником.",
-  "ko": "놓았다: 나이젤이 책을 사제 앞 독서대에 놓는다.",
-  "ja": "おいた: ほんを しさいの まえの だいに おく。"
- },
  "Taken out. Without a priest Nigel takes the church books as items.": {
   "de": "Entfernt. Ohne Priester nimmt Nigel die Kirchenbücher einfach mit.",
   "fr": "Retiré. Sans prêtre, Nigel prend les livres d'église comme objets.",
@@ -8184,5 +8164,155 @@
   "uk": "Поставлено. Без священника це простий предмет: додай його.",
   "ko": "놓았다. 사제가 없으면 그냥 아이템: 사제를 놓아라.",
   "ja": "おいた。 しさいが いないと ただの アイテム: しさいを おこう。"
+ },
+ "Start values": {
+  "de": "Startwerte",
+  "fr": "Valeurs de départ",
+  "es": "Valores iniciales",
+  "it": "Valori iniziali",
+  "ru": "Начальные",
+  "uk": "Початкові",
+  "ko": "시작 값",
+  "ja": "はじめの あたい"
+ },
+ "Own values": {
+  "de": "Eigene Werte",
+  "fr": "Valeurs perso",
+  "es": "Valores propios",
+  "it": "Valori propri",
+  "ru": "Свои значения",
+  "uk": "Свої значення",
+  "ko": "직접 설정",
+  "ja": "じぶんで きめる"
+ },
+ "Test save": {
+  "de": "Testspeicher",
+  "fr": "Sauvegarde test",
+  "es": "Partida de prueba",
+  "it": "Salvataggio test",
+  "ru": "Тест-сохранение",
+  "uk": "Тест-збереження",
+  "ko": "테스트 저장",
+  "ja": "テストセーブ"
+ },
+ "all rooms": {
+  "de": "alle Räume",
+  "fr": "toutes les salles",
+  "es": "todas las salas",
+  "it": "tutte le stanze",
+  "ru": "все комнаты",
+  "uk": "усі кімнати",
+  "ko": "모든 방",
+  "ja": "すべての へや"
+ },
+ "Hearts": {
+  "de": "Herzen",
+  "fr": "Cœurs",
+  "es": "Corazones",
+  "it": "Cuori",
+  "ru": "Сердца",
+  "uk": "Серця",
+  "ko": "하트",
+  "ja": "ハート"
+ },
+ "Sword": {
+  "de": "Schwert",
+  "fr": "Épée",
+  "es": "Espada",
+  "it": "Spada",
+  "ru": "Меч",
+  "uk": "Меч",
+  "ko": "검",
+  "ja": "けん"
+ },
+ "Boots": {
+  "de": "Stiefel",
+  "fr": "Bottes",
+  "es": "Botas",
+  "it": "Stivali",
+  "ru": "Сапоги",
+  "uk": "Чоботи",
+  "ko": "부츠",
+  "ja": "くつ"
+ },
+ "Ring": {
+  "de": "Ring",
+  "fr": "Anneau",
+  "es": "Anillo",
+  "it": "Anello",
+  "ru": "Кольцо",
+  "uk": "Кільце",
+  "ko": "반지",
+  "ja": "ゆびわ"
+ },
+ "None": {
+  "de": "Keine",
+  "fr": "Aucun",
+  "es": "Ninguno",
+  "it": "Nessuno",
+  "ru": "Нет",
+  "uk": "Немає",
+  "ko": "없음",
+  "ja": "なし"
+ },
+ "Test games start with the values of a new game.": {
+  "de": "Testspiele starten mit den Werten eines neuen Spiels.",
+  "fr": "Les parties test commencent avec les valeurs d'une nouvelle partie.",
+  "es": "Las partidas de prueba empiezan con los valores de una partida nueva.",
+  "it": "Le partite di prova iniziano con i valori di una nuova partita.",
+  "ru": "Тест-игры начинаются со значений новой игры.",
+  "uk": "Тест-ігри починаються зі значень нової гри.",
+  "ko": "테스트 게임은 새 게임 값으로 시작한다.",
+  "ja": "テストは あたらしい ゲームの あたいで はじまる。"
+ },
+ "Test games start with your own values (all rooms).": {
+  "de": "Testspiele starten mit deinen eigenen Werten (alle Räume).",
+  "fr": "Les parties test commencent avec tes valeurs (toutes les salles).",
+  "es": "Las partidas de prueba empiezan con tus valores (todas las salas).",
+  "it": "Le partite di prova iniziano con i tuoi valori (tutte le stanze).",
+  "ru": "Тест-игры начинаются с твоих значений (все комнаты).",
+  "uk": "Тест-ігри починаються з твоїх значень (усі кімнати).",
+  "ko": "테스트 게임은 직접 정한 값으로 시작한다 (모든 방).",
+  "ja": "テストは じぶんの あたいで はじまる (すべての へや)。"
+ },
+ "Test %s": {
+  "de": "Test-%s",
+  "fr": "%s de test",
+  "es": "%s de prueba",
+  "it": "%s di prova",
+  "ru": "Тестовый %s",
+  "uk": "Тестовий %s",
+  "ko": "테스트 %s",
+  "ja": "テスト%s"
+ },
+ "Test games start with %s of the last save in a test game.": {
+  "de": "Testspiele starten mit %s aus dem letzten Speichern im Testspiel.",
+  "fr": "Les parties test commencent avec %s de la dernière sauvegarde de test.",
+  "es": "Las partidas de prueba empiezan con %s del último guardado de prueba.",
+  "it": "Le partite di prova iniziano con %s dell'ultimo salvataggio di prova.",
+  "ru": "Тест-игры начинаются с персонажем %s из последнего тест-сохранения.",
+  "uk": "Тест-ігри починаються з персонажем %s з останнього тест-збереження.",
+  "ko": "테스트 게임은 마지막 테스트 저장의 %s(으)로 시작한다.",
+  "ja": "テストは さいごの テストセーブの %sで はじまる。"
+ },
+ "A church book: %s lays it on the lectern in front of the priest.": {
+  "de": "Kirchenbuch: %s legt es aufs Lesepult vor dem Priester.",
+  "fr": "Livre d'église : %s le pose sur le lutrin devant le prêtre.",
+  "es": "Libro de iglesia: %s lo deja en el atril ante el sacerdote.",
+  "it": "Libro della chiesa: %s lo posa sul leggio davanti al sacerdote.",
+  "ru": "Церковная книга: %s кладёт её на аналой перед священником.",
+  "uk": "Церковна книга: %s кладе її на аналой перед священником.",
+  "ko": "교회 책: %s이(가) 사제 앞 독서대에 놓는다.",
+  "ja": "きょうかいの ほん: %sが しさいの まえの だいに おく。"
+ },
+ "Set: %s lays the book on the lectern in front of the priest.": {
+  "de": "Gesetzt: %s legt das Buch aufs Lesepult vor dem Priester.",
+  "fr": "Placé : %s pose le livre sur le lutrin devant le prêtre.",
+  "es": "Colocado: %s deja el libro en el atril ante el sacerdote.",
+  "it": "Piazzato: %s posa il libro sul leggio davanti al sacerdote.",
+  "ru": "Поставлено: %s кладёт книгу на аналой перед священником.",
+  "uk": "Поставлено: %s кладе книгу на аналой перед священником.",
+  "ko": "놓았다: %s이(가) 책을 사제 앞 독서대에 놓는다.",
+  "ja": "おいた: %sが ほんを しさいの まえの だいに おく。"
  }
 }

@@ -11,7 +11,7 @@ Format (UTF-8 lines, fields split by TAB; inside a field \\n = new line, \\t = t
     U <lang code> <English UI word> <translation>     the workshop's own words (tools/modws/ui.json)
     T <lang code> <English UI word> <translation>     the options menu words of lang/<code>.json ui_text in UTF-8 (the shader bar's rows / help)
     E <key> <English>                                 originals of strings / names / item_dialog (the ROM); key 'block/id' = a sub-block (ending_jp, items_jp, items_jp_names: our English)
-    F <hint id> <English>   M <area key> <English>   C <name key> <English>     originals of Friday hints, map areas, character names
+    F <hint id> <English>   M <area key> <English>   C <name key> <English> <Japanese>     originals of Friday hints, map areas, character names (+ the Japanese original)
     L <code> <name> <mod file age ms>                 a language; its rows follow:
     R <block> <key> <current text> <mod text>         (ui_text: the key is the English original)
     X <block> <key> <why>                             refused by the last build of this language (<mods>/lang/<code>.report.json)
@@ -66,7 +66,7 @@ def write(rom, src, outdir, mods):
     for k, t in sorted(d.get("nen", {}).items()): L.append("E\t%s\t%s" % (esc(k), esc(t)))   # (2026-12-10) originals of the sub-blocks, key 'block/id' (ending_jp/086B, items_jp/0010, items_jp_names/item:36)
     for k, t in sorted(d["fen"].items()): L.append("F\t%s\t%s" % (esc(k), esc(t)))
     for k, t in d["men"].items(): L.append("M\t%s\t%s" % (esc(k), esc(t)))
-    for k, t in d["cen"].items(): L.append("C\t%s\t%s" % (esc(k), esc(t[0])))
+    for k, t in d["cen"].items(): L.append("C\t%s\t%s\t%s" % (esc(k), esc(t[0]), esc(t[1])))   # (2026-12-18) + the Japanese original name (the room editor's hero name when Options > Names = Japanese)
     for lg in d["languages"]:
         mod = lg.get("mod") or {}
         L.append("L\t%s\t%s\t%d" % (esc(lg["code"]), esc(lg["name"]), lg.get("modMs", 0)))
