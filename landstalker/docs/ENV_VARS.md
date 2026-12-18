@@ -11,7 +11,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `GENRECOMP_CALLTRACE` (tools/patch_calltrace.py) - genrecomp runtime: GENRECOMP_CALLTRACE=lo:hi logs every function entry (idempotent). [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `GENRECOMP_CHECKEVERY` **(test aid)** (tools/patch_winsize.py) - LK_CKEVERY v1 test aid [docs: FORMATS]
 - `GENRECOMP_CHECKLOG` (tools/patch_checklog.py) - Checkpoint log for input recordings (idempotent). GENRECOMP_CHECKLOG=file writes one line every 120 frames, in a live run AND in a replay: [docs: DEBUGGING, FORMATS, INDEX, LESSONS, SOUND_PLAN]
-- `GENRECOMP_DUMPRANGE` (tools/patch_dumpwrap.py) - # GENRECOMP_DUMPRANGE=from:to restricts --ram-dump to those frames (per-frame dumps of a long replay would be gigabytes) [docs: DEBUGGING, HANDOFF, INDEX]
+- `GENRECOMP_DUMPRANGE` (tools/patch_dumpwrap.py) - # GENRECOMP_DUMPRANGE=from:to restricts --ram-dump to those frames (per-frame dumps of a long replay would be gigabytes) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `GENRECOMP_INPUTLOG` (tools/patch_inputlog.py) - GENRECOMP_INPUTLOG=file every frame where the pad state changes, append "frame hexmask [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS]
 - `GENRECOMP_INPUTSCRIPT` (tools/lkvdp.c, tools/patch_centre.py, tools/patch_chipline.py, tools/patch_inputlog.py +5) - default On (user 2026-11-26: 'bitte standardmaessig an'); Off in replays of older recordings (like Native Pace) [docs: ACHIEVEMENTS_IDEAS, DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `GENRECOMP_LINELOG` (tools/patch_linelog.py) - Debug probe (idempotent): GENRECOMP_LINELOG=<frame> prints the VDP register state [docs: DEBUGGING]
@@ -364,7 +364,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF, MUSIC_MOD_IDEAS]
 - `LANDSTALKER_ORNOREOPEN` **(test aid)** (tools/patch_ownroom.py) - v17; test aid LANDSTALKER_ORNOREOPEN=1: the workshop does not open again
 - `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
-- `LANDSTALKER_ORTOUCH` **(test aid)** (tools/patch_ownroom.py) - test aid: at this frame act as if the editor saved the room Nigel stands in (lk_or_touch: entered again at his cell) [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_ORTOUCH` **(test aid)** (tools/patch_ownroom.py) - test aid: at this frame act as if the editor saved the room Nigel stands in (lk_or_touch: entered again at his cell) [docs: DEBUGGING, HANDOFF, LESSONS]
 - `LANDSTALKER_ORWALK` (tools/patch_ownroom.py) - 40: the fade-in is over, he walks two cells like at a bottom exit
 - `LANDSTALKER_OSDSAY` **(test aid)** (tools/patch_osdwide.py) - + VER + " test aid [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
