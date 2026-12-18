@@ -2733,3 +2733,10 @@ Wall sets per ground (2026-12-12 later, HANDOFF 0a664, LK_OWNROOM v16): the room
 - Game side (commit 5119b422): room file "triggers" -> composer lkr_trig (max 16, LKR_TA_FIGHT) -> lk_or_t ntrig / trig[16][5]. lk_fo_hold set at the room load (a 'fight' area, room not cleared) blocks wave logic, gates / door cells (first-step block in lk_fo_lockstep), clear check; lk_fo_trigstep (GameLoop step wrapper) compares Nigel's cell ($FF5400 / $FF5401) once per visit. Log lines: 'ownfoe: room N: the fight waits for a trigger area', 'trigger area k (...) stepped on at x,y: actions n'. Results: far area = empty quiet room, gates open; area at the start = fight at once; four band areas = only the walked-into one fires.
 - Editor (commit 0515fb83, tools/modws/roomed.c): mouse drag needs re_input_core to poll SDL_GetMouseState (the workshop loop passes no button-up). Known, not fixed: middle-mouse panning never ends; a new area cannot start on an existing one (click opens its window).
 - NOT played; OPEN: the user's Deck test; further actions wanted?
+
+## Nigel and the room 71 barrel in Blender (2026-12-18)
+
+- Remake art only, based on dev e3c0da7b. The barrel GLB reimport gave height 19 and diameter 20.23 with two packed textures. The user approved the preview.
+- Local Blender 5.2 study in ~/.landstalker_remake/assets/nigel_study/. The user supplied a sprite sheet and approved the revised proportions, grip, outward sword arc, controlled set-down, loaded jump and ladder motion. See remake/MODELS.md for versions and references.
+- Compared impact01/Nigel.glb against climb01/Nigel.glb. All 13 prior animation tracks were preserved, including the sword grip. Hit (0.65 s) starts and ends in Stand. Death (1 s) starts in Stand and holds its final pose. Checked the new facial weights, limb contact in the rendered poses and the loop seams of both climbs. Hit and Death still await user feedback. No in-game test or integration.
+- The archived Python recipes use a separate output directory. Checked their syntax and both jump paths against the working versions. The archived sequence has not been rerun from scratch.

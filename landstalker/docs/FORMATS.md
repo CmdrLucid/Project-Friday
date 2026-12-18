@@ -463,3 +463,8 @@ One line per checkpoint (every 120 frames in user recordings, GENRECOMP_CHECKEVE
 - Runtime ids (LK_TEXMOD v3): lk_tx_cell = block id * 4 + quarter + 1 per placed tile; 1x atlas 1024 x 256 (block b at ((b & 63) * 16, (b >> 6) * 16)); HD id per screen pixel = atlas x low byte, (x >> 8) + 8, y, 255.
 - Room kit catalogue section BORG (2026-12-13, tools/roomkit_cat.py Blocks.borg, read by ownroom_compose.c lkc_borg): u32 nkeys; per key u32 (group << 24 | list << 16 | index, list 0xFF = primary), u16 palette room, u16 0; then per BLKS block 256 x u32: 0 = no origin, else (key + 1) << 9 | layer (0 BG / 1 FG) << 8 | pixel in the source block (v * 16 + u; mirrored blocks already resolved). V (orgtest).
 - Material mods (tools/texmaterial.py, 2026-12-13): ground mapping block pixel (u, v) -> (u / 2 + v, v - u / 2); a block's ground origin is (16 x, 16 y) for its map cell (x, y) on both layers, so a material with a 16 x 16 ground period fits every placement. Dirt in lists g0Cp / g0Cs0 (Massan, route 424) = colours 3 / 4 + grains 2 / 13 (I).
+
+## Nigel climbing and damage poses (2026-12-18)
+
+- V (disassembly, PlayerClimb and FrameNumbers). AnimationIndex 64 uses the four byte offsets 0, 4, 0, 8 into the frame table. The first pose separates the two reaching poses.
+- V (disassembly, PlayerTakeDamage, PlayerDeath and LoadPlayerSpecialAnimation). Facing selects animation offset 68 or 72. Frame offset 0 is the recoil pose. The special fall sequence selects offsets 4, 8, 12 and 16 as the counter reaches 2, 15, 20 and 25. The counter is g_PlayerDamageBlocked, called g_PlayerAnimation in the disassembly. The 3D study interprets the timing between these poses.

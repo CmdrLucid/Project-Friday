@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 62-67
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1259-1270
-- 1. Where we are: lines 1271-1487
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1488-1971
-- 3. How the user works (important): lines 1972-1987
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1988-2012
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2013-2021
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2022-2027
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2028-2076
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2077-2086
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2087-2088
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2089-2091
-- NEXT STEPS, newest first: -443 1489, -442 1490, -441 1491, -440 1492, -439 1493, -438 1494, -437 1495, -436 1496, -435 1497, -434 1498
+- 1. Where we are: lines 1271-1488
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1489-1973
+- 3. How the user works (important): lines 1974-1989
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 1990-2014
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2015-2023
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2024-2029
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2030-2078
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2079-2088
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2089-2090
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2091-2093
+- NEXT STEPS, newest first: -443 1491, -442 1492, -441 1493, -440 1494, -439 1495, -438 1496, -437 1497, -436 1498, -435 1499, -434 1500
 - Newest entries:
   - 0a710 line 199: 2026-12-18 night (Deck, Opus 5.5 lead; headless runs + dummy-window editor pictures, NOT played): TRIGGER A...
   - 0a709 line 200: 2026-12-17 late evening (Deck, Opus 5.5 lead; headless runs + pictures, NOT played): GAIA ROCKS WITH MANY M...
@@ -1269,6 +1269,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-18, remake art (dev e3c0da7b base).** The user approved the room 71 textured barrel and the 3D Nigel study through the ladder preview. Local `~/.landstalker_remake/assets/nigel_study/impact01/` contains the current Nigel.blend and Nigel.glb with 15 clips. Hit and Death await feedback. Blender renders and GLB channel checks only. The game still uses sprites. See `remake/MODELS.md` and `remake/recipes/nigel/README.md`.
 - **2026-12-13 end of session (main = dev = v2.2.0, released):** room editor: folders (new / rename / delete, folders.txt), L1 / R1 = floor height, layout A (palette right, status line, layer icons); texture mods: material templates for every editor ground (_templates), same drawings merged, own editor rooms get texture mods; release v2.2.0 (AppImage ALL OK, windows-check green, release.yml green). Verified by scripts / hidden-window pictures only; the USER has NOT played the new editor layout / folders / textures yet. The user's Mods: textures/materials/dirt.png active (his textures switch is OFF in the workshop), grass taken out. Scratch kept: lktest/texmod (erdpfad material pictures, ki/), lktest/langsweep.
 - **2026-12-13 end of day (dev 28a9eda9 + docs):** TEXTURE MODS work in the game: list sheets / material pictures in <mods>/textures -> lang/texmods.dat at start -> whole blocks replaced, HD 2x / 4x after the light, all filters (sharp, scanlines, CRT Pro / Curved, RetroArch presets), Mods page switch 'Textures' (at once). Verified HEADLESS / hidden-window only (GPU replays, CPU == GPU 0 diffs, no mods = byte-identical); the USER has seen only pictures (dirt path zoom), not played with it. The user's Mods/textures/test_streifen (1x / 2x stripes, rooms 726 / 271) is still there for his test: delete after. Material tool tools/texmaterial.py (dirt near Massan from a Magnific picture) = test output only (lktest/texmod/erdpfad), not in his Mods yet.
 - **2026-12-13 day SESSION END (Opus 5.5 lead, no agents; `dev` = this docs commit, main unchanged):** USER CONFIRMED by playing: the ladder centring at an NE ladder foot ('Das Mittelleiter passt jetzt'). NOT played (headless / hidden-window / offline only): Mercator 632 castle towers as round light models (0a678), magma on the front row + room eraser / room grows where floor is painted (0a679), hold START 1 s = End test (0a680), texture mods stage 1 (0a681: tools/texmod.py, AI material test, decision: templates = the editor's pieces, way B = HD with the light). Build on the Deck is current (verify 241 ok). Open for the user: NEXT -428 / -427 / -426 / -425 (START hold, magma row + growing room, walking speeds, ladder by wall tap). Next work: NEXT -429 (texture templates from the editor pieces).
@@ -1486,6 +1487,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+- **Remake art (2026-12-18, dev e3c0da7b).** For the next Nigel session review Treffer.gif and Sterben.gif in impact01 with the user before changing another animation. Continue from impact01/Nigel.blend. Keep the editor test below as a separate task.
 -443. **NEXT (0a710): the user tries trigger areas on the Deck: room editor tab 'Triggers', draw an area (drag) in a room with enemies + a locked exit, Test room, walk onto it - do the gates shut and wave 1 come only then? ASK: which further actions does he want next (ideas: sound, open a door, a chest appears, text)? Plus everything from -442. Known: middle-mouse panning never ends; a new area cannot start on an existing one.**
 -442. **NEXT (0a709): the user plays room 1025 (20 Miros): (a) several charged Gaia swings - do the rocks always show (no 'enemies spawning' sparkle instead)? (b) open and close the Start menu in an own room - does the floor fade with the figures, no black moment? Plus everything from -441 (black frames, frozen Miros). Still open from 0a707: Miros outside the drawn floor.**
 -441. **NEXT (0a708): the user plays room 1025 (20 Miros) again and says whether graphic glitches (black frames) or frozen Miros (no walk animation) remain; a video helps. ASK: does the floor going black while the Start menu fades out in an own room bother him? Still open from 0a707: Miros outside the drawn floor.**
