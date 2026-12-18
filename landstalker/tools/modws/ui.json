@@ -8034,5 +8034,45 @@
   "uk": "Надворі: сонце, день і ніч і тіні хмар.",
   "ko": "실외: 해, 낮과 밤, 구름 그림자.",
   "ja": "そと: たいよう・ひるよる・くもの かげ。"
+ },
+ "Light shafts": {
+  "de": "Lichtsäulen",
+  "fr": "Rayons de lumière",
+  "es": "Rayos de luz",
+  "it": "Raggi di luce",
+  "ru": "Лучи света",
+  "uk": "Промені світла",
+  "ko": "빛줄기",
+  "ja": "ひかりの はしら"
+ },
+ "Light shafts come only in indoor rooms: set Light to Indoors first.": {
+  "de": "Lichtsäulen gibt es nur in Innenräumen: zuerst Licht auf Innen stellen.",
+  "fr": "Les rayons de lumière n'existent qu'à l'intérieur : réglez d'abord la lumière sur Intérieur.",
+  "es": "Los rayos de luz solo existen en interiores: pon primero la luz en Interior.",
+  "it": "I raggi di luce esistono solo all'interno: imposta prima la luce su Interno.",
+  "ru": "Лучи света бывают только внутри: сначала выберите «Внутри».",
+  "uk": "Промені світла бувають лише всередині: спершу оберіть «Всередині».",
+  "ko": "빛줄기는 실내에만 있습니다. 먼저 빛을 실내로 하세요.",
+  "ja": "ひかりの はしらは なかだけ。さきに ひかりを なかに してね。"
+ },
+ "Light shafts on: beams of light from above, as in the dungeons.": {
+  "de": "Lichtsäulen an: Lichtstrahlen von oben wie in den Dungeons.",
+  "fr": "Rayons activés : des faisceaux de lumière d'en haut, comme dans les donjons.",
+  "es": "Rayos activados: haces de luz desde arriba, como en las mazmorras.",
+  "it": "Raggi attivi: fasci di luce dall'alto, come nei dungeon.",
+  "ru": "Лучи включены: свет сверху, как в подземельях.",
+  "uk": "Промені увімкнено: світло згори, як у підземеллях.",
+  "ko": "빛줄기 켜짐: 던전처럼 위에서 빛이 내려옵니다.",
+  "ja": "ひかりの はしら オン: ダンジョンの ように うえから ひかり。"
+ },
+ "Light shafts off: no beams from above (houses).": {
+  "de": "Lichtsäulen aus: keine Strahlen von oben (Häuser).",
+  "fr": "Rayons désactivés : aucun faisceau d'en haut (maisons).",
+  "es": "Rayos desactivados: sin haces desde arriba (casas).",
+  "it": "Raggi spenti: nessun fascio dall'alto (case).",
+  "ru": "Лучи выключены: без света сверху (дома).",
+  "uk": "Промені вимкнено: без світла згори (будинки).",
+  "ko": "빛줄기 꺼짐: 위에서 빛이 없습니다 (집).",
+  "ja": "ひかりの はしら オフ: うえから ひかり なし (いえ)。"
  }
 }

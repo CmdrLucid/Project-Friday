@@ -35,7 +35,7 @@ static const struct { const char *json, *label, *help; } re_tacts[] = {
 #define RE_NTACT ((int)(sizeof re_tacts / sizeof re_tacts[0]))
 static void re_tload_pages(re_trig *T, const lkj *e) { const lkj *tx = lkj_get(e, "text"), *pe; T->npage = 0; for (pe = tx && tx->t == 3 ? tx->v : NULL; pe && T->npage < RE_FPG; pe = pe->next) if (pe->s && pe->s[0]) snprintf(T->page[T->npage++], sizeof T->page[0], "%s", pe->s); }   /* the 'text' pages of a trigger area / floor switch (2026-12-18) */
 static int re_tbit(const char *json) { for (int k = 0; k < RE_NTACT; k++) if (!strcmp(re_tacts[k].json, json)) return 1 << k; return 0; }   /* an action's bit in re_trig.acts */
-typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N], wl[2][RE_N], wdr[2][RE_N]; int np, ns, ne; re_place p[RE_MAXP]; re_stair s[16]; re_exit e[16]; int nl; re_ladder l[16]; int nf; re_fig f[RE_MAXF]; char name[48]; char folder[48]; int cflag; int indoor; int nt; re_trig t[RE_MAXT]; } re_model;   /* nt / t: trigger areas (2026-12-18; inside the model, so undo keeps them) */   /* cflag (2026-12-16): the room's 'cleared' bit 0..207 (-1 none; given when an exit is locked, never reused by another room) */   /* folder: the room list's folder ('' = none; user 2026-12-13: rooms of a dungeon together) */
+typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N], wl[2][RE_N], wdr[2][RE_N]; int np, ns, ne; re_place p[RE_MAXP]; re_stair s[16]; re_exit e[16]; int nl; re_ladder l[16]; int nf; re_fig f[RE_MAXF]; char name[48]; char folder[48]; int cflag; int indoor, shafts; int nt; re_trig t[RE_MAXT]; } re_model;   /* nt / t: trigger areas (2026-12-18; inside the model, so undo keeps them) */   /* cflag (2026-12-16): the room's 'cleared' bit 0..207 (-1 none; given when an exit is locked, never reused by another room) */   /* folder: the room list's folder ('' = none; user 2026-12-13: rooms of a dungeon together) */
 static re_model re_m, *re_undo; static int re_nundo, re_iundo, re_have;   /* undo: snapshots (re_iundo = the current one) */
 static lkc_cat *re_cat; static lkr_room *re_R; static int re_dirty = 1, re_cx = 10, re_cy = 10, re_vx, re_vy, re_view = 0;
 static int re_cat_sel = 5, re_item = 0, re_tool = 0, re_hsel = 1, re_coll, re_lay[5] = { 1, 1, 1, 1, 0 }, re_rect = 0, re_rx, re_ry;   /* layers: Boden, Objekte, Figuren, Raster */
@@ -163,7 +163,7 @@ static char *re_json(const re_model *m, int objects) {   /* the room file text (
     AP("{\n \"about\": \"own room made in the Mod Workshop room editor\",\n \"name\": \""); for (const char *q = m->name; *q; q++) { if (*q == '"' || *q == '\\') AP("\\"); AP("%c", *q); }
     if (m->folder[0]) { AP("\",\n \"folder\": \""); for (const char *q = m->folder; *q; q++) { if (*q == '"' || *q == '\\') AP("\\"); AP("%c", *q); } }
     AP("\",\n \"room\": %d,\n", m->room); if (m->cflag >= 0) AP(" \"clear_flag\": %d,\n", m->cflag);   /* (2026-12-16) */
-    if (m->indoor) AP(" \"indoor\": true,\n");   /* (2026-12-18, user) an indoor room: the light has no sun / day-night / clouds there (LK_OWNROOM v21) */
+    if (m->indoor) AP(" \"indoor\": true,\n"); if (m->indoor && m->shafts) AP(" \"shafts\": true,\n");   /* light shafts from above (indoor rooms; default off, user 2026-12-18) */   /* (2026-12-18, user) an indoor room: the light has no sun / day-night / clouds there (LK_OWNROOM v21) */
     AP(" \"template\": %d,\n \"set\": \"destel_terrace\",\n \"size\": [%d, %d],\n \"ground\": %d,\n \"boxes\": [", m->tpl, m->W, m->H, m->g);
     int first = 1;
     for (int y = 0; y < m->H; y++) for (int x = 0; x < m->W; ) { int h = m->h[x][y]; if (h == m->g || !h) { x++; continue; } int x1 = x; while (x1 + 1 < m->W && m->h[x1 + 1][y] == h) x1++;
@@ -216,7 +216,7 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
     e = lkj_get(j, "ground"); m->g = e && e->t == 1 ? (int)e->n : 1; e = lkj_get(j, "room"); m->room = e && e->t == 1 ? (int)e->n : 900; e = lkj_get(j, "template"); m->tpl = e && e->t == 1 ? (int)e->n : 726;
     e = lkj_get(j, "name"); snprintf(m->name, sizeof m->name, "%s", e && e->s ? e->s : file);
     e = lkj_get(j, "folder"); snprintf(m->folder, sizeof m->folder, "%s", e && e->s ? e->s : "");
-    e = lkj_get(j, "indoor"); m->indoor = e && e->t == 5;
+    e = lkj_get(j, "indoor"); m->indoor = e && e->t == 5; e = lkj_get(j, "shafts"); m->shafts = e && e->t == 5;
     e = lkj_get(j, "clear_flag"); m->cflag = e && e->t == 1 && e->n >= 0 && e->n < 208 ? (int)e->n : -1;
     for (int x = 0; x < RE_N; x++) for (int y = 0; y < RE_N; y++) m->h[x][y] = (uint8_t)m->g;
     for (e = (a = lkj_get(j, "boxes")) ? a->v : NULL; e; e = e->next) for (int y = lkj_i(e, 1, 0); y <= lkj_i(e, 3, -1); y++) for (int x = lkj_i(e, 0, 0); x <= lkj_i(e, 2, -1); x++) if (x >= 0 && y >= 0 && x < RE_N && y < RE_N) m->h[x][y] = (uint8_t)lkj_i(e, 4, m->g);
@@ -1176,8 +1176,8 @@ static void lk_re_page(void) {
         re_pill(re_cx0 + 2, re_cy0 + 2, (two ? mw - 8 : tw) + 8, 14 * nl + 1, RE_PANEL); ws_wrap(re_cx0 + 6, re_cy0 + 3, mw - 12, nl, re_msg, re_msgc); }
     /* room list (top bar 'Rooms' or the pad's area 3) */
     if (re_rooms || re_focus == 2 || re_focus == 3) { const int px = re_cx0 + 4, py = re_cy0 + 4, pw = 240 < cw - 8 ? 240 : cw - 8; int yy = py + 6;
-        re_lrows = (ch - 8 - 6 - 16 - 22 - 34 - 16 - 16) / 13; if (re_lrows < 3) re_lrows = 3;
-        const int rows = re_lrows, ph = 6 + 16 + rows * 13 + 22 + 34 + 16 + 16;   /* (+16: the folder row) */ re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph;
+        re_lrows = (ch - 8 - 6 - 16 - 22 - 34 - 16 - 16 - 16) / 13; if (re_lrows < 3) re_lrows = 3;
+        const int rows = re_lrows, ph = 6 + 16 + rows * 13 + 22 + 34 + 16 + 16 + 16;   /* (+16: the folder row) */ re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph;
         re_pill(px, py, pw, ph, RE_PANEL); re_frame(px, py, pw, ph, RE_LINE); const int xt = ws_text(px + 8, yy, lk_ws_tr("Rooms"), RE_DIM, 0);
         if (re_startroom == -2) re_start_read();
         { const int is = re_have && re_startroom == re_m.room; const char *st = lk_ws_tr(is ? "Start room" : "Make start room"); const int sw = ws_tw(st) + 10, sx = xt + 8;   /* 'Test room' starts in the start room (user 2026-12-12) */
@@ -1213,6 +1213,10 @@ static void lk_re_page(void) {
           for (int q = 0; q < 2; q++) { const char *w = lk_ws_tr(q ? "Indoors" : "Outdoors"); const int on = re_m.indoor == q, bx = xl + q * (ws_tw(lk_ws_tr("Outdoors")) + 16), bw = ws_tw(w) + 10;
             re_pill(bx, yy - 1, bw, 13, on ? WS_GOLD : RE_CARD); ws_text(bx + 5, yy, w, on ? RE_INK : RE_TXT, 0); ws_hit(bx, yy - 1, bx + bw, yy + 12, WSH_RE, REH_FSET * 100 + 4 + q, NULL); }
           if (re_focus == 3 && re_szsel == 3) re_frame(px + 4, yy - 3, pw - 8, 17, WS_GOLD); yy += 16; }
+        { const char *ll = lk_ws_tr("Light shafts"); const int xl = ws_text(px + 8, yy, ll, RE_DIM, 0) + 8;   /* light shafts from above (2026-12-18, user: not in houses; default off): only indoor rooms have them */
+          for (int q = 0; q < 2; q++) { const char *w = lk_ws_tr(q ? "On" : "Off"); const int on = re_m.indoor && re_m.shafts == q, bx = xl + q * (ws_tw(lk_ws_tr("Off")) + 16), bw = ws_tw(w) + 10;
+            re_pill(bx, yy - 1, bw, 13, on ? WS_GOLD : RE_CARD); ws_text(bx + 5, yy, w, on ? RE_INK : re_m.indoor ? RE_TXT : RE_DIM, 0); ws_hit(bx, yy - 1, bx + bw, yy + 12, WSH_RE, REH_FSET * 100 + 6 + q, NULL); }
+          if (re_focus == 3 && re_szsel == 4) re_frame(px + 4, yy - 3, pw - 8, 17, WS_GOLD); yy += 16; }
         { int xn = ws_text(px + 8, yy, lk_ws_tr("New room ..."), WS_GREEN, 0); ws_hit(px + 4, yy - 1, xn + 4, yy + 11, WSH_RE, REH_NEW * 100, NULL);
           if (re_focus == 2 && re_lsel == re_nrow) re_frame(px + 4, yy - 2, xn - px, 14, WS_GOLD);
           { const int ty = re_typing == 5, x0 = xn + 12; const char *nf = ty ? re_tbuf : lk_ws_tr("New folder ...");   /* 2026-12-13 (user): folders made by hand, also empty */
@@ -1368,6 +1372,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_FREN: if (arg < re_nfold) { re_renfold = arg; re_typing = 6; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_foldn[arg]); SDL_StartTextInput(); } return 1;
     case REH_FDELF: if (arg < re_nfold) { char nm[48]; snprintf(nm, sizeof nm, "%s", re_foldn[arg]); re_refolder(nm, ""); re_say("Folder removed: its rooms are now without a folder.", WS_GOLD); } return 1;
     case REH_FSET: if (!re_have && arg != 3) return 1;
+        if (arg == 6 || arg == 7) { if (!re_m.indoor) { re_say("Light shafts come only in indoor rooms: set Light to Indoors first.", WS_GOLD); return 1; } if (re_m.shafts != arg - 6) { re_m.shafts = arg - 6; re_snap(); re_say(re_m.shafts ? "Light shafts on: beams of light from above, as in the dungeons." : "Light shafts off: no beams from above (houses).", WS_GOLD); } return 1; }   /* (2026-12-18) */
         if (arg == 4 || arg == 5) { if (re_m.indoor != arg - 4) { re_m.indoor = arg - 4; re_snap(); re_say(re_m.indoor ? "Indoors: no sun, no day and night, no clouds; soft light from above." : "Outdoors: sun, day and night and cloud shadows.", WS_GOLD); } return 1; }   /* indoor / outdoor (2026-12-18) */
         if (arg == 3) { re_typing = 5; re_tbuf[0] = 0; SDL_StartTextInput(); return 1; }   /* 'New folder ...' */
         if (arg == 2) { re_typing = 4; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.folder); SDL_StartTextInput(); return 1; }
@@ -1535,9 +1540,9 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
                 else { int n = 0; while (re_items(re_cat_sel, n)) n++; if (n) re_item = (re_item + d + n) % n; } return 1; }
             if (ve & 1u) { re_focus = 0; return 1; } return re_poll(); }
         if (re_focus == 3) {   /* room size: up / down = width / length, left / right = smaller / bigger, A = back to the room */
-            if (ed & (U | D)) { re_szsel = (re_szsel + ((ed & D) ? 1 : 3)) % 4; return 1; }   /* 0 width, 1 length, 2 folder (2026-12-13), 3 indoor / outdoor (2026-12-18) */
-            if ((ed & (Lf | Rt)) && re_szsel == 3) return re_hit(REH_FSET * 100 + 4 + !re_m.indoor);
-            if ((ve & 1u) && re_szsel == 3) return re_hit(REH_FSET * 100 + 4 + !re_m.indoor);
+            if (ed & (U | D)) { re_szsel = (re_szsel + ((ed & D) ? 1 : 4)) % 5; return 1; }   /* 0 width, 1 length, 2 folder (2026-12-13), 3 indoor / outdoor, 4 light shafts (2026-12-18) */
+            if (((ed & (Lf | Rt)) || (ve & 1u)) && re_szsel == 3) return re_hit(REH_FSET * 100 + 4 + !re_m.indoor);
+            if (((ed & (Lf | Rt)) || (ve & 1u)) && re_szsel == 4) return re_hit(REH_FSET * 100 + 6 + !re_m.shafts);
             if ((ed & (Lf | Rt)) && re_szsel == 2) return re_hit(REH_FSET * 100 + ((ed & Rt) ? 1 : 0));
             if (ed & (Lf | Rt)) { const int d = (ed & Rt) ? 1 : -1; re_resize(re_szsel ? 0 : d, re_szsel ? d : 0); return 1; }
             if ((ve & 1u) && re_szsel == 2) return re_hit(REH_FSET * 100 + 2);   /* A on the folder: type a new name */
