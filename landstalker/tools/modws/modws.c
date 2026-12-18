@@ -1317,7 +1317,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     if (lk_ws_apply_poll()) rd = 1;   /* a background job (Apply / Export) finished */
     if (lk_ws_searching) { if (WSB(B)) { lk_ws_search[0] = 0; lk_ws_search_on(0); return 1; } if (WSB(A)) { lk_ws_search_on(0); return 1; } return 0; }   /* searching: A = done, B = search off */
     if (lk_ws_editing) { if (WSB(B)) { lk_ws_edit_end(0); return 1; } if (WSB(A)) { lk_ws_edit_end(1); return 1; } return 0; }
-    if (lk_re_typing()) { { static int rs = -1; if (rs < 0) { const char *e = getenv("LANDSTALKER_RESCRIPT"); rs = e && *e; } if (rs) return lk_re_input(ed, cur, kdown, ve) | rd; }   /* test aid LANDSTALKER_RESCRIPT: its steps go on while a field is being typed (t<text>, A ends it; 2026-12-18) */
+    if (lk_re_typing()) { { static int rs = -1; if (rs < 0) { const char *e = getenv("LANDSTALKER_RESCRIPT"); rs = e && *e; } if (rs) return lk_re_input(ed, cur, kdown, ve) | rd; }   /* test aid: the room editor's step script (pad / keys / clicks / pictures, roomed.c lk_re_input; t<text> types into a field, A ends it); 2026-12-18: its steps go on while a field is being typed */
         if (WSB(B)) { lk_re_typedone(0); return 1; } if (WSB(A)) { lk_re_typedone(1); return 1; }
         if (!(ed & ((1u << SDL_CONTROLLER_BUTTON_START) | (1u << SDL_CONTROLLER_BUTTON_BACK) | (1u << 30))) && !(ve & (4u | 8u))) return 0;
         lk_re_typedone(1); }   /* 2026-12-13 (user: START / SELECT / the tool wheel did nothing): another button ends the typing (kept) and then works as usual */   /* renaming a room: A = done, B = cancel */   /* typing: the keyboard goes to the text (lk_ws_event), A = done, B = cancel */
