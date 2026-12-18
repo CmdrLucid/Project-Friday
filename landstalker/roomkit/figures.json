@@ -550,19 +550,19 @@
   {
    "type": 125,
    "key": "bird_1",
-   "label": "Bird 1",
+   "label": "Harpy 1",
    "group": "enemy"
   },
   {
    "type": 126,
    "key": "bird_2",
-   "label": "Bird 2",
+   "label": "Harpy 2",
    "group": "enemy"
   },
   {
    "type": 127,
    "key": "bird_3",
-   "label": "Bird 3",
+   "label": "Harpy 3",
    "group": "enemy"
   },
   {

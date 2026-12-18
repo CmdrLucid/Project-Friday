@@ -6145,36 +6145,6 @@
   "ko": "미르",
   "ja": "ミール"
  },
- "Bird 1": {
-  "de": "Vogel 1",
-  "fr": "Oiseau 1",
-  "es": "Pájaro 1",
-  "it": "Uccello 1",
-  "ru": "Птица 1",
-  "uk": "Птах 1",
-  "ko": "새 1",
-  "ja": "バード 1"
- },
- "Bird 2": {
-  "de": "Vogel 2",
-  "fr": "Oiseau 2",
-  "es": "Pájaro 2",
-  "it": "Uccello 2",
-  "ru": "Птица 2",
-  "uk": "Птах 2",
-  "ko": "새 2",
-  "ja": "バード 2"
- },
- "Bird 3": {
-  "de": "Vogel 3",
-  "fr": "Oiseau 3",
-  "es": "Pájaro 3",
-  "it": "Uccello 3",
-  "ru": "Птица 3",
-  "uk": "Птах 3",
-  "ko": "새 3",
-  "ja": "バード 3"
- },
  "Reaper (black)": {
   "de": "Sensenmann (schwarz)",
   "fr": "Faucheuse (noir)",
@@ -8314,5 +8284,65 @@
   "uk": "Поставлено: %s кладе книгу на аналой перед священником.",
   "ko": "놓았다: %s이(가) 책을 사제 앞 독서대에 놓는다.",
   "ja": "おいた: %sが ほんを しさいの まえの だいに おく。"
+ },
+ "None (keeps playing)": {
+  "de": "Keine (läuft weiter)",
+  "fr": "Aucune (continue)",
+  "es": "Ninguna (sigue sonando)",
+  "it": "Nessuna (continua)",
+  "ru": "Нет (играет дальше)",
+  "uk": "Немає (грає далі)",
+  "ko": "없음 (계속 재생)",
+  "ja": "なし (そのまま つづく)"
+ },
+ "Music set: it starts when {hero} enters this room.": {
+  "de": "Musik gewählt: sie beginnt, wenn {hero} diesen Raum betritt.",
+  "fr": "Musique choisie : elle commence quand {hero} entre dans cette salle.",
+  "es": "Música elegida: empieza cuando {hero} entra en esta sala.",
+  "it": "Musica scelta: inizia quando {hero} entra in questa stanza.",
+  "ru": "Музыка выбрана: она начнётся, когда {hero} войдёт в эту комнату.",
+  "uk": "Музику вибрано: вона почнеться, коли {hero} увійде в цю кімнату.",
+  "ko": "음악 선택: {hero}이(가) 이 방에 들어오면 시작됩니다.",
+  "ja": "おんがく せってい: {hero}が この へやに はいると はじまる。"
+ },
+ "No music: the music of the room before keeps playing.": {
+  "de": "Keine Musik: die Musik des vorigen Raums läuft weiter.",
+  "fr": "Pas de musique : la musique de la salle précédente continue.",
+  "es": "Sin música: sigue sonando la música de la sala anterior.",
+  "it": "Nessuna musica: continua la musica della stanza precedente.",
+  "ru": "Без музыки: продолжает играть музыка предыдущей комнаты.",
+  "uk": "Без музики: далі грає музика попередньої кімнати.",
+  "ko": "음악 없음: 이전 방의 음악이 계속 재생됩니다.",
+  "ja": "おんがく なし: まえの へやの おんがくが つづく。"
+ },
+ "Harpy 1": {
+  "de": "Harpyie 1",
+  "fr": "Harpie 1",
+  "es": "Arpía 1",
+  "it": "Arpia 1",
+  "ru": "Гарпия 1",
+  "uk": "Гарпія 1",
+  "ko": "하피 1",
+  "ja": "ハーピー 1"
+ },
+ "Harpy 2": {
+  "de": "Harpyie 2",
+  "fr": "Harpie 2",
+  "es": "Arpía 2",
+  "it": "Arpia 2",
+  "ru": "Гарпия 2",
+  "uk": "Гарпія 2",
+  "ko": "하피 2",
+  "ja": "ハーピー 2"
+ },
+ "Harpy 3": {
+  "de": "Harpyie 3",
+  "fr": "Harpie 3",
+  "es": "Arpía 3",
+  "it": "Arpia 3",
+  "ru": "Гарпия 3",
+  "uk": "Гарпія 3",
+  "ko": "하피 3",
+  "ja": "ハーピー 3"
  }
 }
