@@ -9502,10 +9502,130 @@
      35
     ]
    ],
-   "bg": [],
-   "blob": 0.25,
-   "status": "NOT yet seen by the user (2026-12-18)",
-   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "bg": [
+    [
+     11,
+     28
+    ],
+    [
+     11,
+     29
+    ],
+    [
+     11,
+     30
+    ],
+    [
+     11,
+     31
+    ],
+    [
+     12,
+     29
+    ],
+    [
+     12,
+     30
+    ],
+    [
+     12,
+     31
+    ],
+    [
+     12,
+     32
+    ],
+    [
+     13,
+     30
+    ],
+    [
+     13,
+     31
+    ],
+    [
+     13,
+     32
+    ],
+    [
+     13,
+     33
+    ],
+    [
+     14,
+     31
+    ],
+    [
+     14,
+     32
+    ],
+    [
+     14,
+     33
+    ],
+    [
+     14,
+     34
+    ]
+   ],
+   "keep": [
+    [
+     [
+      15.5,
+      39.5
+     ],
+     [
+      47.5,
+      23.5
+     ],
+     [
+      81,
+      7.5
+     ],
+     [
+      96.5,
+      15.5
+     ],
+     [
+      96.5,
+      61
+     ],
+     [
+      32.5,
+      95
+     ],
+     [
+      15.5,
+      86
+     ]
+    ]
+   ],
+   "cut": [
+    [
+     [
+      0,
+      71
+     ],
+     [
+      16,
+      71
+     ],
+     [
+      32,
+      79.5
+     ],
+     [
+      32,
+      110
+     ],
+     [
+      0,
+      110
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18); fixed after the user saw cut parts",
+   "note": "FG + BG cells (user 2026-12-18: 'Teile abgeschnitten': top, side face and the vase lie in the BG layer of the original) with a 'keep' outline of the piece; 'cut' = the barrel in front",
    "light": {
     "mesh": {
      "file": "proxies/castle_wardrobes_65.obj",
@@ -9771,6 +9891,14 @@
    ],
    "fg": [
     [
+     21,
+     15
+    ],
+    [
+     21,
+     16
+    ],
+    [
      22,
      16
     ],
@@ -9827,30 +9955,82 @@
      19
     ]
    ],
-   "bg": [],
-   "blob": 0.25,
-   "cut": [
+   "bg": [
+    [
+     23,
+     16
+    ],
+    [
+     24,
+     16
+    ],
+    [
+     24,
+     17
+    ],
+    [
+     25,
+     17
+    ],
+    [
+     25,
+     18
+    ],
+    [
+     26,
+     18
+    ],
+    [
+     26,
+     19
+    ],
+    [
+     27,
+     19
+    ]
+   ],
+   "keep": [
     [
      [
-      -5,
-      -5
+      32.5,
+      35.5
      ],
      [
-      32,
-      -5
+      47,
+      28
      ],
      [
-      32,
-      100
+      47,
+      22
      ],
      [
-      -5,
-      100
+      63,
+      22
+     ],
+     [
+      63,
+      28.5
+     ],
+     [
+      79.5,
+      37
+     ],
+     [
+      79.5,
+      78.5
+     ],
+     [
+      62,
+      95.5
+     ],
+     [
+      32.5,
+      81
      ]
     ]
    ],
-   "status": "NOT yet seen by the user (2026-12-18)",
-   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "status": "NOT yet seen by the user (2026-12-18); fixed after the user saw cut parts",
+   "note": "FG + BG cells (user 2026-12-18: 'Teile abgeschnitten': top, side face and the vase lie in the BG layer of the original) with a 'keep' outline of the piece",
    "light": {
     "mesh": {
      "file": "proxies/merc_glass_622.obj",
@@ -9914,8 +10094,20 @@
    ],
    "fg": [
     [
+     12,
+     10
+    ],
+    [
+     13,
+     10
+    ],
+    [
      13,
      11
+    ],
+    [
+     14,
+     10
     ],
     [
      14,
@@ -9928,6 +10120,10 @@
     [
      14,
      14
+    ],
+    [
+     15,
+     10
     ],
     [
      15,
@@ -9948,6 +10144,10 @@
     [
      15,
      15
+    ],
+    [
+     16,
+     10
     ],
     [
      16,
@@ -9994,30 +10194,82 @@
      15
     ]
    ],
-   "bg": [],
-   "blob": 0.25,
-   "cut": [
+   "bg": [
+    [
+     14,
+     13
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     15,
+     13
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     15,
+     15
+    ],
+    [
+     16,
+     13
+    ],
+    [
+     16,
+     14
+    ],
+    [
+     16,
+     15
+    ],
+    [
+     17,
+     14
+    ],
+    [
+     17,
+     15
+    ]
+   ],
+   "keep": [
     [
      [
-      66,
-      -5
+      -0.5,
+      53.5
      ],
      [
-      120,
-      -5
+      26,
+      40
      ],
      [
-      120,
-      120
+      46,
+      40
      ],
      [
-      66,
-      120
+      65.5,
+      52
+     ],
+     [
+      65.5,
+      80
+     ],
+     [
+      48.7,
+      95.5
+     ],
+     [
+      -0.5,
+      71.5
      ]
     ]
    ],
-   "status": "NOT yet seen by the user (2026-12-18)",
-   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "status": "NOT yet seen by the user (2026-12-18); fixed after the user saw cut parts",
+   "note": "FG + BG cells (user 2026-12-18: 'Teile abgeschnitten': top, side face and the vase lie in the BG layer of the original) with a 'keep' outline of the piece",
    "light": {
     "mesh": {
      "file": "proxies/boat_bed_491.obj",
@@ -10036,163 +10288,6 @@
      "floor": 0
     },
     "note": "the light model of the original room (data/proxies/boat_bed_491.obj)"
-   }
-  },
-  "cabinet": {
-   "name": "Cabinet (room 673)",
-   "group": "inside",
-   "src": 673,
-   "seed": [
-    8,
-    5
-   ],
-   "ground": 0,
-   "footprint": [
-    [
-     0,
-     0,
-     17152
-    ],
-    [
-     1,
-     0,
-     17152
-    ],
-    [
-     2,
-     0,
-     17152
-    ],
-    [
-     3,
-     0,
-     17152
-    ]
-   ],
-   "fg": [
-    [
-     17,
-     15
-    ],
-    [
-     17,
-     16
-    ],
-    [
-     18,
-     12
-    ],
-    [
-     18,
-     13
-    ],
-    [
-     18,
-     14
-    ],
-    [
-     18,
-     15
-    ],
-    [
-     18,
-     16
-    ],
-    [
-     18,
-     17
-    ],
-    [
-     19,
-     12
-    ],
-    [
-     19,
-     13
-    ],
-    [
-     19,
-     14
-    ],
-    [
-     19,
-     15
-    ],
-    [
-     19,
-     16
-    ],
-    [
-     19,
-     17
-    ],
-    [
-     19,
-     18
-    ],
-    [
-     20,
-     14
-    ],
-    [
-     20,
-     16
-    ],
-    [
-     20,
-     17
-    ],
-    [
-     21,
-     14
-    ],
-    [
-     21,
-     17
-    ]
-   ],
-   "bg": [],
-   "blob": 0.25,
-   "cut": [
-    [
-     [
-      -5,
-      -5
-     ],
-     [
-      33.5,
-      -5
-     ],
-     [
-      33.5,
-      100
-     ],
-     [
-      -5,
-      100
-     ]
-    ]
-   ],
-   "status": "NOT yet seen by the user (2026-12-18)",
-   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
-   "light": {
-    "mesh": {
-     "file": "proxies/merc_case_673.obj",
-     "cells": [
-      20,
-      17,
-      23,
-      17
-     ],
-     "src_cell": [
-      20,
-      17
-     ],
-     "src_z": 0,
-     "air": true,
-     "floor": 0
-    },
-    "note": "the light model of the original room (data/proxies/merc_case_673.obj)"
    }
   }
  }
