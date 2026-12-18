@@ -7774,5 +7774,135 @@
   "uk": "Купа колод",
   "ko": "통나무 더미",
   "ja": "まるたの やま"
+ },
+ "Stone stack": {
+  "de": "Steinstapel",
+  "fr": "Pile de pierres",
+  "es": "Pila de piedras",
+  "it": "Pila di pietre",
+  "ru": "Каменная кладка",
+  "uk": "Кам'яна кладка",
+  "ko": "돌 더미",
+  "ja": "いしの やま"
+ },
+ "Reeds": {
+  "de": "Schilf",
+  "fr": "Roseaux",
+  "es": "Juncos",
+  "it": "Canne",
+  "ru": "Камыш",
+  "uk": "Очерет",
+  "ko": "갈대",
+  "ja": "あし"
+ },
+ "Stone pier": {
+  "de": "Steinsockel",
+  "fr": "Socle de pierre",
+  "es": "Pilar de piedra",
+  "it": "Pilastro",
+  "ru": "Каменная опора",
+  "uk": "Кам'яна опора",
+  "ko": "돌 기둥",
+  "ja": "いしの だい"
+ },
+ "Jetty": {
+  "de": "Steg",
+  "fr": "Ponton",
+  "es": "Embarcadero",
+  "it": "Pontile",
+  "ru": "Мостки",
+  "uk": "Місток",
+  "ko": "부두",
+  "ja": "さんばし"
+ },
+ "Tulip row": {
+  "de": "Tulpenreihe",
+  "fr": "Rangée de tulipes",
+  "es": "Fila de tulipanes",
+  "it": "Fila di tulipani",
+  "ru": "Ряд тюльпанов",
+  "uk": "Ряд тюльпанів",
+  "ko": "튤립 줄",
+  "ja": "チューリップ"
+ },
+ "Signpost (1 arm)": {
+  "de": "Wegweiser (1 Arm)",
+  "fr": "Panneau (1 bras)",
+  "es": "Señal (1 brazo)",
+  "it": "Cartello (1 braccio)",
+  "ru": "Указатель (1)",
+  "uk": "Вказівник (1)",
+  "ko": "표지판 (1)",
+  "ja": "ひょうしき 1"
+ },
+ "Signpost (2 arms)": {
+  "de": "Wegweiser (2 Arme)",
+  "fr": "Panneau (2 bras)",
+  "es": "Señal (2 brazos)",
+  "it": "Cartello (2 bracci)",
+  "ru": "Указатель (2)",
+  "uk": "Вказівник (2)",
+  "ko": "표지판 (2)",
+  "ja": "ひょうしき 2"
+ },
+ "Signpost (3 arms)": {
+  "de": "Wegweiser (3 Arme)",
+  "fr": "Panneau (3 bras)",
+  "es": "Señal (3 brazos)",
+  "it": "Cartello (3 bracci)",
+  "ru": "Указатель (3)",
+  "uk": "Вказівник (3)",
+  "ko": "표지판 (3)",
+  "ja": "ひょうしき 3"
+ },
+ "Goddess statue": {
+  "de": "Göttinnenstatue",
+  "fr": "Statue de déesse",
+  "es": "Estatua de diosa",
+  "it": "Statua della dea",
+  "ru": "Статуя богини",
+  "uk": "Статуя богині",
+  "ko": "여신상",
+  "ja": "めがみぞう"
+ },
+ "Sacred tree": {
+  "de": "Heiliger Baum",
+  "fr": "Arbre sacré",
+  "es": "Árbol sagrado",
+  "it": "Albero sacro",
+  "ru": "Священное дерево",
+  "uk": "Священне дерево",
+  "ko": "신성한 나무",
+  "ja": "せいなる き"
+ },
+ "Boulder": {
+  "de": "Felsbrocken",
+  "fr": "Rocher",
+  "es": "Roca",
+  "it": "Masso",
+  "ru": "Валун",
+  "uk": "Валун",
+  "ko": "바위",
+  "ja": "いわ"
+ },
+ "Dark block": {
+  "de": "Dunkler Block",
+  "fr": "Bloc sombre",
+  "es": "Bloque oscuro",
+  "it": "Blocco scuro",
+  "ru": "Тёмный блок",
+  "uk": "Темний блок",
+  "ko": "어두운 블록",
+  "ja": "くろい ブロック"
+ },
+ "Stone ball": {
+  "de": "Steinkugel",
+  "fr": "Boule de pierre",
+  "es": "Bola de piedra",
+  "it": "Sfera di pietra",
+  "ru": "Каменный шар",
+  "uk": "Кам'яна куля",
+  "ko": "돌 공",
+  "ja": "いしの たま"
  }
 }

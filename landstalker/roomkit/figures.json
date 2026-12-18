@@ -774,6 +774,78 @@
    ],
    "walks": false,
    "why": "room editor tab 'Chests' (2026-12-18, user: 'crates, vases, everything Nigel can lift and set down; they press the floor switches too, as in the original'): the vase (ENTITY_VASE, type 17; 33 placements, liftable bit set), same use as the crate; palette line 2 of its first room 82"
+  },
+  {
+   "type": 169,
+   "key": "signpost_1",
+   "label": "Signpost (1 arm)",
+   "room": 475,
+   "pal": 2,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 2 of its first room 475; blocks only its own cell"
+  },
+  {
+   "type": 101,
+   "key": "signpost_2",
+   "label": "Signpost (2 arms)",
+   "room": 460,
+   "pal": 2,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 2 of its first room 460; blocks only its own cell"
+  },
+  {
+   "type": 102,
+   "key": "signpost_3",
+   "label": "Signpost (3 arms)",
+   "room": 425,
+   "pal": 2,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 2 of its first room 425; blocks only its own cell"
+  },
+  {
+   "type": 100,
+   "key": "goddess_statue",
+   "label": "Goddess statue",
+   "room": 117,
+   "pal": 1,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 1 of its first room 117; blocks only its own cell"
+  },
+  {
+   "type": 75,
+   "key": "sacred_tree",
+   "label": "Sacred tree",
+   "room": 362,
+   "pal": 1,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 1 of its first room 362; blocks only its own cell"
+  },
+  {
+   "type": 98,
+   "key": "boulder",
+   "label": "Boulder",
+   "room": 449,
+   "pal": 0,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 0 of its first room 449; blocks only its own cell"
+  },
+  {
+   "type": 83,
+   "key": "dark_block",
+   "label": "Dark block",
+   "room": 6,
+   "pal": 1,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 1 of its first room 6; blocks only its own cell"
+  },
+  {
+   "type": 20,
+   "key": "stone_ball",
+   "label": "Stone ball",
+   "room": 18,
+   "pal": 1,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 1 of its first room 18; blocks only its own cell"
   }
  ]
 }

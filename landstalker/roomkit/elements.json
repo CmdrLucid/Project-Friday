@@ -8516,6 +8516,553 @@
     "flat": true,
     "note": "NO light model yet (user 2026-12-18: objects first, the 3D models later): light op 'flat' over the footprint = it casts and carries no shape (no automatic box), it only receives light"
    }
+  },
+  "stone_stack_tall": {
+   "name": "Stone stack (room 32)",
+   "group": "outside",
+   "src": 32,
+   "seed": [
+    33,
+    44
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     16896
+    ]
+   ],
+   "fg": [
+    [
+     42,
+     52
+    ],
+    [
+     42,
+     53
+    ],
+    [
+     42,
+     54
+    ],
+    [
+     42,
+     55
+    ],
+    [
+     43,
+     52
+    ],
+    [
+     43,
+     53
+    ],
+    [
+     43,
+     54
+    ],
+    [
+     43,
+     55
+    ],
+    [
+     43,
+     56
+    ],
+    [
+     44,
+     52
+    ],
+    [
+     44,
+     53
+    ],
+    [
+     44,
+     54
+    ],
+    [
+     44,
+     55
+    ],
+    [
+     44,
+     56
+    ],
+    [
+     44,
+     57
+    ],
+    [
+     45,
+     53
+    ],
+    [
+     45,
+     54
+    ],
+    [
+     45,
+     55
+    ],
+    [
+     45,
+     56
+    ],
+    [
+     45,
+     57
+    ],
+    [
+     46,
+     54
+    ],
+    [
+     46,
+     55
+    ],
+    [
+     46,
+     56
+    ],
+    [
+     46,
+     57
+    ],
+    [
+     47,
+     55
+    ],
+    [
+     47,
+     56
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "keep": [
+    [
+     [
+      31.5,
+      31.5
+     ],
+     [
+      48,
+      23
+     ],
+     [
+      64.5,
+      31.5
+     ],
+     [
+      64.5,
+      63
+     ],
+     [
+      48,
+      71.5
+     ],
+     [
+      31.5,
+      63
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "cut from the FG layer of its room ('key' = water / lawn colours see-through, 'keep' / 'cut' = ground and plants around left behind); found by the outdoor deco survey 2026-12-18",
+   "light": {
+    "flat": true,
+    "note": "NO light model yet (user 2026-12-18): light op 'flat' + 'ground' over the footprint, no automatic box"
+   }
+  },
+  "reed_tuft": {
+   "name": "Reeds (room 443)",
+   "group": "outside",
+   "src": 443,
+   "seed": [
+    14,
+    17
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     25,
+     27
+    ],
+    [
+     25,
+     28
+    ],
+    [
+     26,
+     28
+    ],
+    [
+     26,
+     29
+    ],
+    [
+     27,
+     29
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "key": [
+    10,
+    11,
+    12
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "cut from the FG layer of its room ('key' = water / lawn colours see-through, 'keep' / 'cut' = ground and plants around left behind); found by the outdoor deco survey 2026-12-18",
+   "light": {
+    "flat": true,
+    "note": "NO light model yet (user 2026-12-18): light op 'flat' + 'ground' over the footprint, no automatic box"
+   }
+  },
+  "stone_pier": {
+   "name": "Stone pier (room 636)",
+   "group": "outside",
+   "src": 636,
+   "seed": [
+    11,
+    6
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     17152
+    ]
+   ],
+   "fg": [
+    [
+     19,
+     13
+    ],
+    [
+     20,
+     13
+    ],
+    [
+     20,
+     14
+    ],
+    [
+     20,
+     15
+    ],
+    [
+     21,
+     13
+    ],
+    [
+     21,
+     15
+    ],
+    [
+     21,
+     16
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     21,
+     18
+    ],
+    [
+     22,
+     16
+    ],
+    [
+     22,
+     17
+    ],
+    [
+     22,
+     18
+    ],
+    [
+     23,
+     16
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     24,
+     16
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "cut": [
+    [
+     [
+      0,
+      40
+     ],
+     [
+      31.5,
+      40
+     ],
+     [
+      31.5,
+      80
+     ],
+     [
+      0,
+      80
+     ]
+    ],
+    [
+     [
+      65,
+      55
+     ],
+     [
+      100,
+      55
+     ],
+     [
+      100,
+      90
+     ],
+     [
+      65,
+      90
+     ]
+    ]
+   ],
+   "key": [
+    5,
+    6,
+    7,
+    10,
+    11,
+    12
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "cut from the FG layer of its room ('key' = water / lawn colours see-through, 'keep' / 'cut' = ground and plants around left behind); found by the outdoor deco survey 2026-12-18",
+   "light": {
+    "flat": true,
+    "note": "NO light model yet (user 2026-12-18): light op 'flat' + 'ground' over the footprint, no automatic box"
+   }
+  },
+  "jetty": {
+   "name": "Jetty (room 183)",
+   "group": "outside",
+   "src": 183,
+   "seed": [
+    28,
+    27
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     16640
+    ]
+   ],
+   "fg": [
+    [
+     38,
+     37
+    ],
+    [
+     38,
+     38
+    ],
+    [
+     38,
+     39
+    ],
+    [
+     39,
+     37
+    ],
+    [
+     39,
+     38
+    ],
+    [
+     39,
+     39
+    ],
+    [
+     40,
+     38
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "key": [
+    11
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "cut from the FG layer of its room ('key' = water / lawn colours see-through, 'keep' / 'cut' = ground and plants around left behind); found by the outdoor deco survey 2026-12-18",
+   "light": {
+    "flat": true,
+    "note": "NO light model yet (user 2026-12-18): light op 'flat' + 'ground' over the footprint, no automatic box"
+   }
+  },
+  "flower_row": {
+   "name": "Tulip row (room 630)",
+   "group": "outside",
+   "src": 630,
+   "seed": [
+    15,
+    24
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     16896
+    ],
+    [
+     0,
+     1,
+     16896
+    ],
+    [
+     0,
+     2,
+     16896
+    ]
+   ],
+   "fg": [
+    [
+     24,
+     32
+    ],
+    [
+     24,
+     33
+    ],
+    [
+     24,
+     34
+    ],
+    [
+     24,
+     35
+    ],
+    [
+     24,
+     36
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     25,
+     33
+    ],
+    [
+     25,
+     34
+    ],
+    [
+     25,
+     35
+    ],
+    [
+     25,
+     36
+    ],
+    [
+     26,
+     34
+    ],
+    [
+     26,
+     35
+    ],
+    [
+     26,
+     36
+    ],
+    [
+     26,
+     37
+    ],
+    [
+     27,
+     35
+    ],
+    [
+     27,
+     36
+    ],
+    [
+     27,
+     37
+    ],
+    [
+     28,
+     35
+    ],
+    [
+     28,
+     36
+    ],
+    [
+     28,
+     37
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "keep": [
+    [
+     [
+      33,
+      50
+     ],
+     [
+      85,
+      24
+     ],
+     [
+      100,
+      30
+     ],
+     [
+      100,
+      44
+     ],
+     [
+      48,
+      72
+     ],
+     [
+      33,
+      66
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "cut from the FG layer of its room ('key' = water / lawn colours see-through, 'keep' / 'cut' = ground and plants around left behind); found by the outdoor deco survey 2026-12-18",
+   "light": {
+    "flat": true,
+    "note": "NO light model yet (user 2026-12-18): light op 'flat' + 'ground' over the footprint, no automatic box"
+   }
   }
  }
 }
