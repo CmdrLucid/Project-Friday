@@ -350,3 +350,4 @@
 - L2731: Trigger areas (2026-12-18; HANDOFF 0a710; LK_OWNFOE v28)
 - L2738: Switches and floor switches (2026-12-18; HANDOFF 0a712; LK_OWNFOE v29)
 - L2751: Nigel and the room 71 barrel in Blender (2026-12-18)
+- L2758: 2026-12-18 night: church bug test, file select editor, test game, Test Nigel (Deck, dummy-video runs, NOT played)

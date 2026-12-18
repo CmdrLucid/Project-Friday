@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 62-67
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1273-1284
-- 1. Where we are: lines 1285-1502
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1503-1998
-- 3. How the user works (important): lines 1999-2014
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2015-2039
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2040-2048
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2049-2054
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2055-2103
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2104-2113
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2114-2115
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2116-2118
-- NEXT STEPS, newest first: -454 1505, -453 1506, -452 1507, -451 1508, -450 1509, -449 1510, -448 1511, -447 1512, -446 1513, -445 1514
+- 1. Where we are: lines 1285-1503
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1504-1999
+- 3. How the user works (important): lines 2000-2015
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2016-2040
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2041-2049
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2050-2055
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2056-2104
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2105-2114
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2115-2116
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2117-2119
+- NEXT STEPS, newest first: -454 1506, -453 1507, -452 1508, -451 1509, -450 1510, -449 1511, -448 1512, -447 1513, -446 1514, -445 1515
 - Newest entries:
   - 0a724 line 199: 2026-12-18 night 3 (Deck, Opus 5.5 lead, no agents; dummy-video runs + isolated editor pictures, NOT played...
   - 0a723 line 200: 2026-12-18 night 2 (Deck, Opus 5.5 lead, no agents; dummy-video runs, NOT played): BUG TEST of 0a722. OK: D...
@@ -1283,6 +1283,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-18 night (dev a0ab1059, headless only, NOT played by the user):** own church bug-tested + 3 fixes (0a721); room editor at the FILE SELECT (bar Start / Options / Editor, Copy / Delete Save in its Options window), 'Test room' there = test game with its own test save, End test / in-game Quit Game -> file select (0a722, 0a723); Test Nigel (start values / own values / test save) and the hero's real name in all workshop texts (0a724). Next: the user tries it on the Deck (NEXT -453 / -454).
 - **2026-12-18, remake art (dev e3c0da7b base).** The user approved the room 71 textured barrel and the 3D Nigel study through the ladder preview. Local `~/.landstalker_remake/assets/nigel_study/impact01/` contains the current Nigel.blend and Nigel.glb with 15 clips. Hit and Death await feedback. Blender renders and GLB channel checks only. The game still uses sprites. See `remake/MODELS.md` and `remake/recipes/nigel/README.md`.
 - **2026-12-13 end of session (main = dev = v2.2.0, released):** room editor: folders (new / rename / delete, folders.txt), L1 / R1 = floor height, layout A (palette right, status line, layer icons); texture mods: material templates for every editor ground (_templates), same drawings merged, own editor rooms get texture mods; release v2.2.0 (AppImage ALL OK, windows-check green, release.yml green). Verified by scripts / hidden-window pictures only; the USER has NOT played the new editor layout / folders / textures yet. The user's Mods: textures/materials/dirt.png active (his textures switch is OFF in the workshop), grass taken out. Scratch kept: lktest/texmod (erdpfad material pictures, ki/), lktest/langsweep.
 - **2026-12-13 end of day (dev 28a9eda9 + docs):** TEXTURE MODS work in the game: list sheets / material pictures in <mods>/textures -> lang/texmods.dat at start -> whole blocks replaced, HD 2x / 4x after the light, all filters (sharp, scanlines, CRT Pro / Curved, RetroArch presets), Mods page switch 'Textures' (at once). Verified HEADLESS / hidden-window only (GPU replays, CPU == GPU 0 diffs, no mods = byte-identical); the USER has seen only pictures (dirt path zoom), not played with it. The user's Mods/textures/test_streifen (1x / 2x stripes, rooms 726 / 271) is still there for his test: delete after. Material tool tools/texmaterial.py (dirt near Massan from a Magnific picture) = test output only (lktest/texmod/erdpfad), not in his Mods yet.
