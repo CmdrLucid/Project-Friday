@@ -36,7 +36,7 @@ static re_model re_m, *re_undo; static int re_nundo, re_iundo, re_have;   /* und
 static lkc_cat *re_cat; static lkr_room *re_R; static int re_dirty = 1, re_cx = 10, re_cy = 10, re_vx, re_vy, re_view = 0;
 static int re_cat_sel = 5, re_item = 0, re_tool = 0, re_hsel = 1, re_coll, re_lay[5] = { 1, 1, 1, 1, 0 }, re_rect = 0, re_rx, re_ry;   /* layers: Boden, Objekte, Figuren, Raster */
 static int re_xpop, re_xtop;   /* the exit window (user 2026-12-12: 'diesen Exit anklicken und dann die Optionen, wo der hinfuehren soll'): open while an exit is chosen */
-static int re_selt = -1, re_tpop, re_tprow, re_tdrag;   /* trigger areas (2026-12-18): the area chosen in 'Triggers', its window open, the pad's row there, a mouse drag drawing a new area */
+static int re_selt = -1, re_tpop, re_tprow, re_tdrag, re_tclick = -1;   /* trigger areas (2026-12-18): the area chosen in 'Triggers', its window open, the pad's row there, a mouse drag drawing a new area */
 static int re_selx = -1;   /* the exit chosen with a click in 'Exits' (its target and Delete in the panel; user 2026-12-12) */
 static void re_exit_retarget(void);   /* (below) */
 static void re_door_of_exit(int i);   /* (below) a cave door's door goes with its exit */
@@ -397,7 +397,7 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         if (re_rect) { re_rect = 0; if (m->nt >= RE_MAXT) { re_say("At most 16 trigger areas per room.", WS_RED); return; }
             re_trig *T = &m->t[m->nt++]; T->x0 = re_rx < x ? re_rx : x; T->x1 = re_rx > x ? re_rx : x; T->y0 = re_ry < y ? re_ry : y; T->y1 = re_ry > y ? re_ry : y; T->acts = re_tbit("fight");   /* a new area starts the fight (user 2026-12-17) */
             re_selt = m->nt - 1; re_tpop = 1; re_tprow = 0; re_snap(); re_say("Trigger area set.", WS_GREEN); return; }
-        if (k >= 0) { re_selt = k; re_tpop = 1; re_tprow = 0; re_msg[0] = 0; return; }
+        if (k >= 0 && !(re_selt == k && !re_tpop)) { re_selt = k; re_tpop = 1; re_tprow = 0; re_msg[0] = 0; return; }   /* (A again on the chosen area after its window was closed = a new area begins there: areas may overlap, 2026-12-18 late) */
         if (m->nt >= RE_MAXT) { re_say("At most 16 trigger areas per room.", WS_RED); return; }
         re_rect = 1; re_rx = x; re_ry = y; re_selt = -1; re_say("Trigger area: now the other corner.", WS_GOLD); return; }
     if (cat == 5) {   /* grounds (2026-12-11): pen / rectangle / fill (the connected area of the same ground) / eraser (back to the default) / picker */
@@ -1337,7 +1337,9 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
         re_wheel_hover = -1; re_rect = 0; return 1; }
     int rd = 0;
     if (re_tdrag && !(SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_LMASK)) { re_tdrag = 0;   /* a trigger area dragged (2026-12-18): the workshop loop passes no button-up, so the release is seen here (mouse and touch) */
-        if (re_rect && re_cat_sel == 8 && (re_cx != re_rx || re_cy != re_ry)) re_apply(re_cx, re_cy, 0); return 1; }
+        if (re_rect && re_cat_sel == 8 && (re_cx != re_rx || re_cy != re_ry)) re_apply(re_cx, re_cy, 0);
+        else if (re_tclick >= 0 && re_tclick < re_m.nt) { re_rect = 0; re_selt = re_tclick; re_tpop = 1; re_tprow = 0; re_msg[0] = 0; }   /* pressed and released on an area = its window */
+        re_tclick = -1; return 1; }
     if (re_from_room < 0) { extern uint8_t bus_read8(uint32_t a); re_from_room = bus_read8(0xFF1204) << 8 | bus_read8(0xFF1205); re_from_x = bus_read8(0xFF5400); re_from_y = bus_read8(0xFF5401); if (re_from_room > 815) re_from_room = -1; }
     if (re_typing) { if (ve & 1u) { lk_re_typedone(1); return 1; } if (ve & 2u) { lk_re_typedone(0); return 1; } return re_poll(); }
     {   /* 2026-12-10 (user: the left side could not be used with the pad): R2 = next area (room -> palette -> room list), L2 held + up / down = floor height, + left / right = zoom */
@@ -1487,11 +1489,13 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
         if (SDL_GetModState() & KMOD_CTRL) re_zoom(-d); else re_hstep(d); return 1; }   /* wheel = floor height, Ctrl + wheel = zoom */
     if (ev->type == SDL_MOUSEMOTION) { SDL_GetWindowSize(SDL_GetWindowFromID(ev->motion.windowID), &ww, &wh); if (ww <= 0 || wh <= 0 || !lk_ws_bw) return 0;
         mx = ev->motion.x * lk_ws_bw / ww / lk_ws_sc; my = ev->motion.y * lk_ws_bh / wh / lk_ws_sc;
+        if (drag && !(ev->motion.state & SDL_BUTTON_MMASK)) drag = 0;   /* the workshop loop passes no button-up (user 2026-12-18: 'middle-mouse panning never ends'): a move without the middle button ends the pan */
         if (drag) { re_vx = dvx - (mx - dmx) * (1 << re_z); re_vy = dvy - (my - dmy) * (1 << re_z); return 1; }
         if (((re_ladcard() && re_ladfoot(mx, my, &x, &y)) || re_cellat(mx, my, &x, &y)) && (x != re_cx || y != re_cy)) { re_cx = x; re_cy = y; if (ev->motion.state & SDL_BUTTON_LMASK && re_tool == 0 && !RE_FIG(re_cat_sel) && re_cat_sel != 8) re_apply(x, y, 0);   /* (trigger areas: the drag only moves the second corner, the release sets it) */   /* (dragging does not set a figure on every cell: bug test 2026-12-12) */ return 1; }
         return 0; }
     if (ev->type == SDL_MOUSEBUTTONUP) { drag = 0;   /* a trigger area dragged (2026-12-18; only the RESCRIPT step d sends a button-up, the workshop loop does not: re_input_core polls the button): the release cell = the second corner; released on the first cell = a click, the next click / A sets the second corner (as the pad) */
-        if (re_tdrag && ev->button.button == SDL_BUTTON_LEFT) { re_tdrag = 0; if (re_rect && re_cat_sel == 8 && (re_cx != re_rx || re_cy != re_ry)) { re_apply(re_cx, re_cy, 0); return 1; } }
+        if (re_tdrag && ev->button.button == SDL_BUTTON_LEFT) { re_tdrag = 0; const int tk = re_tclick; re_tclick = -1; if (re_rect && re_cat_sel == 8 && (re_cx != re_rx || re_cy != re_ry)) { re_apply(re_cx, re_cy, 0); return 1; }
+            if (tk >= 0 && tk < re_m.nt) { re_rect = 0; re_selt = tk; re_tpop = 1; re_tprow = 0; re_msg[0] = 0; return 1; } }   /* pressed and released on an area = its window */
         return 0; }
     if (ev->type != SDL_MOUSEBUTTONDOWN) return 0;
     SDL_GetWindowSize(SDL_GetWindowFromID(ev->button.windowID), &ww, &wh); if (ww <= 0 || wh <= 0 || !lk_ws_bw) return 0;
@@ -1501,6 +1505,8 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
     if (re_rooms && mx >= re_cx0 && my >= re_cy0 && mx < re_cx1 && my < re_cy1) { if (!(mx >= re_ox0 && mx < re_ox1 && my >= re_oy0 && my < re_oy1)) re_rooms = 0; return 1; }   /* a click beside the room list closes it */
     if (mx >= re_cx0 && my >= re_cy0 && mx < re_cx1 && my < re_cy1) {
         if (ev->button.button == SDL_BUTTON_MIDDLE) { drag = 1; dmx = mx; dmy = my; dvx = re_vx; dvy = re_vy; return 0; }
+        if (re_cat_sel == 8 && ev->button.button == SDL_BUTTON_LEFT && !re_rect && re_tool != 3 && re_tool != 4 && re_cellat(mx, my, &x, &y) && re_tat(x, y) >= 0) {   /* a press on an existing trigger area (user 2026-12-18 late: 'a new area cannot start on an existing one'): a drag draws a new area over it, a click opens the area's window */
+            re_cx = x; re_cy = y; re_msg[0] = 0; re_tclick = re_tat(x, y); re_tpop = 0; re_rect = 1; re_rx = x; re_ry = y; re_tdrag = 1; return 1; }
         if ((re_ladcard() && re_ladfoot(mx, my, &x, &y)) || re_cellat(mx, my, &x, &y)) { const int r0 = re_rect; re_cx = x; re_cy = y; re_msg[0] = 0; re_apply(x, y, ev->button.button == SDL_BUTTON_RIGHT); re_tdrag = re_cat_sel == 8 && !r0 && re_rect && ev->button.button == SDL_BUTTON_LEFT; }   /* (a trigger area begun: a drag follows) */   /* ladder card: a tap on a wall face = its foot (re_ladfoot) */
         return 1; }
     return 0;
