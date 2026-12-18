@@ -1,6 +1,6 @@
 # Nigel model and animation recipes
 
-These Blender 5.2 scripts preserve the steps that produced the 15-clip study on 2026-12-18.
+These Blender 5.2 scripts preserve the steps that produced the 16-clip study on 2026-12-18.
 The working files and previews on the Deck are under `~/.landstalker_remake/assets/nigel_study/`.
 Rebuilding writes to the separate `~/.landstalker_remake/assets/nigel_rebuild/` directory.
 The input and output paths in the table are relative to that directory.
@@ -24,8 +24,19 @@ In the run step the optional argument `-- --export-only` skips preview rendering
 | carryjump01.py | putdown01/Nigel.blend | carryjump01/Nigel.blend |
 | climb01.py | carryjump01/Nigel.blend | climb01/Nigel.blend |
 | impact01.py | climb01/Nigel.blend | impact01/Nigel.blend |
+| review01.py | impact01/Nigel.blend | review01/Nigel.blend |
+| fit01.py | review01/Nigel.blend | fit01/Nigel.blend |
+| belt01.py | fit01/Nigel.blend | belt01/Nigel.blend |
 
-The final character export is `impact01/Nigel.glb`. The active Blender action also shows the hit and fall in sequence.
+The current character export is `belt01/Nigel.glb`. The matching scene opens on Stand.
+The leather loop moves with the sheath. Its inner attachment follows the waist belt. Slash preserves the drawn blade in world space.
+In Carry, CarryWalk and CarryJump the barrel is parented to Hand.R. Use the existing Carried barrel in these actions.
+Do not add a second barrel or reuse the traveling preview from carryjump01. For external playback use the matching
+CarryWalk.json or CarryJump.json at 60 fps. Both give the barrel base in character space. Apply actor travel once
+to both the model and the barrel. In Blender the visibility drivers also switch the mouth droplets on for Hit.
+The fit01 step checks ear clearance and compares hand positions with review01 for each frame of the six barrel actions.
+Use the belt01 scene for the upward spray in Hit. The character export includes the ear and sleeve shape keys.
+Death falls forward. Sleep loops on the back over 3.6 seconds.
 The sword trail, carried barrel, ladder and white hit particles are preview elements. For motion distances, timing,
 user feedback, sprite references and the separate barrel track see [MODELS.md](../../MODELS.md).
 The two jump scripts interpolate the vertical path between key poses. All 25 vertical samples match the local studies.

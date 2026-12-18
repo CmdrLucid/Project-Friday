@@ -4,7 +4,7 @@ Goal: the whole world as real 3D models in STYLE C (user 2026-10-25, after three
 The recompiled game (`landstalker/`) stays the LOGIC CORE; the remake draws its state (plan: docs in `landstalker/docs/RENDERER_IDEAS.md`, 'Godot front end'). Logic changes are allowed in the remake only, as switchable hooks; with the remake off the original stays bit exact.
 
 ## 2026-12-17 art direction
-Keep style C and its soft diorama materials with a more mature adventure atmosphere. Nigel is a youthful, lean elven treasure hunter with a mischievous expression. The [3D study with 15 animation clips](recipes/nigel/README.md) is separate from the current sprite-based demo. See [MODELS.md](MODELS.md) for user feedback and references.
+Keep style C and its soft diorama materials with a more mature adventure atmosphere. Nigel is a youthful, lean elven treasure hunter with a mischievous expression. The [3D study with 16 animation clips](recipes/nigel/README.md) is separate from the current sprite-based demo. See [MODELS.md](MODELS.md) for user feedback and references.
 
 ## Rules
 - `MODELS.md` = every 3D form with its REFERENCE in the game (rooms, cells, blocks, reference picture window), its code, fit numbers and state (LIGHT / NEAR-FINAL / FINAL); update it with every model change (user 2026-11-10). `MODELING_LESSONS.md` = what we learned building them (read before modelling, add new lessons there).
