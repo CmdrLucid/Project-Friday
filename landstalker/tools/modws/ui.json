@@ -8344,5 +8344,335 @@
   "uk": "Гарпія 3",
   "ko": "하피 3",
   "ja": "ハーピー 3"
+ },
+ "Game objects": {
+  "de": "Spiel-Objekte",
+  "fr": "Objets du jeu",
+  "es": "Objetos del juego",
+  "it": "Oggetti del gioco",
+  "ru": "Объекты игры",
+  "uk": "Об'єкти гри",
+  "ko": "게임 오브젝트",
+  "ja": "ゲームの もの"
+ },
+ "Things": {
+  "de": "Dinge",
+  "fr": "Choses",
+  "es": "Cosas",
+  "it": "Cose",
+  "ru": "Предметы",
+  "uk": "Предмети",
+  "ko": "사물",
+  "ja": "もの"
+ },
+ "Beings": {
+  "de": "Wesen",
+  "fr": "Êtres",
+  "es": "Seres",
+  "it": "Esseri",
+  "ru": "Существа",
+  "uk": "Істоти",
+  "ko": "생물",
+  "ja": "いきもの"
+ },
+ "Logic": {
+  "de": "Logik",
+  "fr": "Logique",
+  "es": "Lógica",
+  "it": "Logica",
+  "ru": "Логика",
+  "uk": "Логіка",
+  "ko": "논리",
+  "ja": "しかけ"
+ },
+ "Settings": {
+  "de": "Einstellungen",
+  "fr": "Réglages",
+  "es": "Ajustes",
+  "it": "Impostazioni",
+  "ru": "Настройки",
+  "uk": "Налаштування",
+  "ko": "설정",
+  "ja": "せってい"
+ },
+ "Room settings": {
+  "de": "Raum-Einstellungen",
+  "fr": "Réglages de la salle",
+  "es": "Ajustes de la sala",
+  "it": "Impostazioni della stanza",
+  "ru": "Настройки комнаты",
+  "uk": "Налаштування кімнати",
+  "ko": "방 설정",
+  "ja": "へやの せってい"
+ },
+ "Game": {
+  "de": "Spiel",
+  "fr": "Jeu",
+  "es": "Juego",
+  "it": "Gioco",
+  "ru": "Игра",
+  "uk": "Гра",
+  "ko": "게임",
+  "ja": "ゲーム"
+ },
+ "Own song": {
+  "de": "Eigener Song",
+  "fr": "Chanson perso",
+  "es": "Canción propia",
+  "it": "Brano proprio",
+  "ru": "Своя песня",
+  "uk": "Своя пісня",
+  "ko": "내 노래",
+  "ja": "じぶんの きょく"
+ },
+ "Room width in cells.": {
+  "de": "Breite des Raums in Feldern.",
+  "fr": "Largeur de la salle en cases.",
+  "es": "Ancho de la sala en casillas.",
+  "it": "Larghezza della stanza in caselle.",
+  "ru": "Ширина комнаты в клетках.",
+  "uk": "Ширина кімнати в клітинках.",
+  "ko": "방의 너비(칸).",
+  "ja": "へやの はば (マス)。"
+ },
+ "Room length in cells.": {
+  "de": "Länge des Raums in Feldern.",
+  "fr": "Longueur de la salle en cases.",
+  "es": "Largo de la sala en casillas.",
+  "it": "Lunghezza della stanza in caselle.",
+  "ru": "Длина комнаты в клетках.",
+  "uk": "Довжина кімнати в клітинках.",
+  "ko": "방의 길이(칸).",
+  "ja": "へやの ながさ (マス)。"
+ },
+ "The room list groups rooms by folder. A: type a new one.": {
+  "de": "Die Raumliste ordnet Räume nach Ordnern. A: neuen Namen tippen.",
+  "fr": "La liste range les salles par dossier. A : taper un nouveau nom.",
+  "es": "La lista agrupa las salas por carpeta. A: escribir un nombre nuevo.",
+  "it": "L'elenco raggruppa le stanze per cartella. A: scrivi un nuovo nome.",
+  "ru": "Список группирует комнаты по папкам. A: ввести новое имя.",
+  "uk": "Список групує кімнати за теками. A: ввести нову назву.",
+  "ko": "방 목록은 폴더별로 묶입니다. A: 새 이름 입력.",
+  "ja": "へやは フォルダごとに ならぶ。A: あたらしい なまえ。"
+ },
+ "Outdoors: sun, day and night, clouds. Indoors: soft light from above.": {
+  "de": "Außen: Sonne, Tag und Nacht, Wolken. Innen: weiches Licht von oben.",
+  "fr": "Extérieur : soleil, jour et nuit, nuages. Intérieur : lumière douce d'en haut.",
+  "es": "Exterior: sol, día y noche, nubes. Interior: luz suave desde arriba.",
+  "it": "Esterno: sole, giorno e notte, nuvole. Interno: luce morbida dall'alto.",
+  "ru": "Снаружи: солнце, день и ночь, облака. Внутри: мягкий свет сверху.",
+  "uk": "Надворі: сонце, день і ніч, хмари. Всередині: м'яке світло згори.",
+  "ko": "실외: 해, 낮과 밤, 구름. 실내: 위에서 부드러운 빛.",
+  "ja": "そと: たいよう・ひるよる・くも。なか: うえから やわらかい ひかり。"
+ },
+ "Beams of light from above (indoor rooms only).": {
+  "de": "Lichtsäulen von oben (nur Innenräume).",
+  "fr": "Rayons de lumière d'en haut (intérieur seulement).",
+  "es": "Rayos de luz desde arriba (solo interiores).",
+  "it": "Raggi di luce dall'alto (solo interni).",
+  "ru": "Лучи света сверху (только внутри).",
+  "uk": "Промені світла згори (лише всередині).",
+  "ko": "위에서 내리는 빛줄기 (실내만).",
+  "ja": "うえからの ひかりの はしら (なか だけ)。"
+ },
+ "Starts when {hero} enters the room. None: the music before keeps playing.": {
+  "de": "Beginnt, wenn {hero} den Raum betritt. Keine: die Musik davor läuft weiter.",
+  "fr": "Commence quand {hero} entre. Aucune : la musique d'avant continue.",
+  "es": "Empieza cuando {hero} entra. Ninguna: sigue la música anterior.",
+  "it": "Inizia quando {hero} entra. Nessuna: continua la musica di prima.",
+  "ru": "Начнётся, когда {hero} войдёт. Нет: играет прежняя музыка.",
+  "uk": "Почнеться, коли {hero} увійде. Немає: грає попередня музика.",
+  "ko": "{hero}이(가) 방에 들어오면 시작. 없음: 이전 음악이 계속됩니다.",
+  "ja": "{hero}が はいると はじまる。なし: まえの おんがくが つづく。"
+ },
+ "For every test game, all rooms.": {
+  "de": "Für jedes Testspiel, alle Räume.",
+  "fr": "Pour chaque partie test, toutes les salles.",
+  "es": "Para cada partida de prueba, todas las salas.",
+  "it": "Per ogni partita di prova, tutte le stanze.",
+  "ru": "Для каждой тестовой игры, все комнаты.",
+  "uk": "Для кожної тестової гри, усі кімнати.",
+  "ko": "모든 테스트 게임, 모든 방.",
+  "ja": "すべての テストに、すべての へや。"
+ },
+ "The room's name in the room list. A: type it.": {
+  "de": "Der Name des Raums in der Raumliste. A: tippen.",
+  "fr": "Le nom de la salle dans la liste. A : le taper.",
+  "es": "El nombre de la sala en la lista. A: escribirlo.",
+  "it": "Il nome della stanza nell'elenco. A: scriverlo.",
+  "ru": "Имя комнаты в списке. A: ввести.",
+  "uk": "Назва кімнати у списку. A: ввести.",
+  "ko": "방 목록에 보이는 방 이름. A: 입력.",
+  "ja": "へやリストの なまえ。A: にゅうりょく。"
+ },
+ "Kind": {
+  "de": "Art",
+  "fr": "Type",
+  "es": "Tipo",
+  "it": "Tipo",
+  "ru": "Вид",
+  "uk": "Вид",
+  "ko": "종류",
+  "ja": "しゅるい"
+ },
+ "Action": {
+  "de": "Aktion",
+  "fr": "Action",
+  "es": "Acción",
+  "it": "Azione",
+  "ru": "Действие",
+  "uk": "Дія",
+  "ko": "동작",
+  "ja": "うごき"
+ },
+ "Nothing": {
+  "de": "Nichts",
+  "fr": "Rien",
+  "es": "Nada",
+  "it": "Niente",
+  "ru": "Ничего",
+  "uk": "Нічого",
+  "ko": "없음",
+  "ja": "なし"
+ },
+ "Stays on": {
+  "de": "Bleibt an",
+  "fr": "Reste activé",
+  "es": "Se queda activado",
+  "it": "Resta acceso",
+  "ru": "Остаётся вкл.",
+  "uk": "Лишається ввімк.",
+  "ko": "계속 켜짐",
+  "ja": "ずっと オン"
+ },
+ "Only while pressed": {
+  "de": "Nur solange draufsteht",
+  "fr": "Seulement si pressé",
+  "es": "Solo mientras se pisa",
+  "it": "Solo finché premuto",
+  "ru": "Пока нажат",
+  "uk": "Поки натиснуто",
+  "ko": "밟는 동안만",
+  "ja": "のっている あいだ"
+ },
+ "Toggles": {
+  "de": "Umschalten",
+  "fr": "Bascule",
+  "es": "Alterna",
+  "it": "Alterna",
+  "ru": "Переключает",
+  "uk": "Перемикає",
+  "ko": "전환",
+  "ja": "きりかえ"
+ },
+ "Jump on it once: it stays on.": {
+  "de": "Einmal draufspringen: bleibt an.",
+  "fr": "Sautez dessus une fois : il reste activé.",
+  "es": "Salta encima una vez: se queda activado.",
+  "it": "Saltaci sopra una volta: resta acceso.",
+  "ru": "Прыгни один раз: остаётся включённой.",
+  "uk": "Стрибни один раз: лишається ввімкненою.",
+  "ko": "한 번 밟으면 계속 켜집니다.",
+  "ja": "いちど のれば ずっと オン。"
+ },
+ "On while {hero}, a crate or a vase stands on it.": {
+  "de": "An, solange {hero}, eine Kiste oder Vase darauf steht.",
+  "fr": "Activé tant que {hero}, une caisse ou un vase est dessus.",
+  "es": "Activado mientras {hero}, una caja o un jarrón esté encima.",
+  "it": "Acceso finché {hero}, una cassa o un vaso ci sta sopra.",
+  "ru": "Включена, пока на ней {hero}, ящик или ваза.",
+  "uk": "Увімкнена, поки на ній {hero}, ящик чи ваза.",
+  "ko": "{hero}, 상자나 항아리가 올라가 있는 동안 켜짐.",
+  "ja": "{hero}か はこ か つぼが のっている あいだ オン。"
+ },
+ "Every new jump switches it on or off.": {
+  "de": "Jedes neue Draufspringen schaltet an oder aus.",
+  "fr": "Chaque nouveau saut l'active ou le désactive.",
+  "es": "Cada nuevo salto lo activa o desactiva.",
+  "it": "Ogni nuovo salto lo accende o spegne.",
+  "ru": "Каждый новый прыжок включает или выключает.",
+  "uk": "Кожен новий стрибок вмикає або вимикає.",
+  "ko": "새로 밟을 때마다 켜고 끕니다.",
+  "ja": "のるたびに オン と オフが かわる。"
+ },
+ "The switch this action turns on or off. Exits and chests in any room can wait for it.": {
+  "de": "Der Schalter, den diese Aktion an- oder ausschaltet. Ausgänge und Truhen in jedem Raum können darauf warten.",
+  "fr": "L'interrupteur que cette action active ou désactive. Sorties et coffres de toute salle peuvent l'attendre.",
+  "es": "El interruptor que esta acción activa o desactiva. Salidas y cofres de cualquier sala pueden esperarlo.",
+  "it": "L'interruttore che questa azione accende o spegne. Uscite e forzieri di ogni stanza possono aspettarlo.",
+  "ru": "Переключатель, который это действие включает или выключает. Выходы и сундуки в любой комнате могут его ждать.",
+  "uk": "Перемикач, який ця дія вмикає або вимикає. Виходи й скрині в будь-якій кімнаті можуть на нього чекати.",
+  "ko": "이 동작이 켜거나 끄는 스위치. 어느 방의 출구와 상자든 이것을 기다릴 수 있습니다.",
+  "ja": "この うごきが オン オフ する スイッチ。どの へやの でぐち や たからばこも まてる。"
+ },
+ "This floor switch does nothing: choose an action.": {
+  "de": "Dieser Bodenschalter tut nichts: wähle eine Aktion.",
+  "fr": "Cet interrupteur ne fait rien : choisissez une action.",
+  "es": "Este interruptor no hace nada: elige una acción.",
+  "it": "Questo interruttore non fa nulla: scegli un'azione.",
+  "ru": "Эта кнопка ничего не делает: выбери действие.",
+  "uk": "Ця кнопка нічого не робить: обери дію.",
+  "ko": "이 바닥 스위치는 아무것도 안 합니다: 동작을 고르세요.",
+  "ja": "この スイッチは なにも しない: うごきを えらぶ。"
+ },
+ "This area does nothing: choose an action.": {
+  "de": "Dieser Bereich tut nichts: wähle eine Aktion.",
+  "fr": "Cette zone ne fait rien : choisissez une action.",
+  "es": "Esta zona no hace nada: elige una acción.",
+  "it": "Questa area non fa nulla: scegli un'azione.",
+  "ru": "Эта зона ничего не делает: выбери действие.",
+  "uk": "Ця зона нічого не робить: обери дію.",
+  "ko": "이 영역은 아무것도 안 합니다: 동작을 고르세요.",
+  "ja": "この エリアは なにも しない: うごきを えらぶ。"
+ },
+ "Choose a switch: the arrows go through your switches and make a new one at the end.": {
+  "de": "Wähle einen Schalter: die Pfeile gehen durch deine Schalter und machen am Ende einen neuen.",
+  "fr": "Choisissez un interrupteur : les flèches parcourent vos interrupteurs et en créent un nouveau à la fin.",
+  "es": "Elige un interruptor: las flechas recorren tus interruptores y crean uno nuevo al final.",
+  "it": "Scegli un interruttore: le frecce scorrono i tuoi interruttori e ne creano uno nuovo alla fine.",
+  "ru": "Выбери переключатель: стрелки листают твои переключатели, в конце создают новый.",
+  "uk": "Обери перемикач: стрілки гортають твої перемикачі, наприкінці створюють новий.",
+  "ko": "스위치를 고르세요: 화살표로 넘기고, 끝에서 새로 만듭니다.",
+  "ja": "スイッチを えらぶ: やじるしで えらび、さいごで あたらしく つくる。"
+ },
+ "Start fight": {
+  "de": "Kampf starten",
+  "fr": "Lancer le combat",
+  "es": "Iniciar combate",
+  "it": "Inizia lo scontro",
+  "ru": "Начать бой",
+  "uk": "Почати бій",
+  "ko": "전투 시작",
+  "ja": "たたかい かいし"
+ },
+ "Switch on": {
+  "de": "Schalter an",
+  "fr": "Activer",
+  "es": "Activar",
+  "it": "Accendi",
+  "ru": "Включить",
+  "uk": "Увімкнути",
+  "ko": "스위치 켜기",
+  "ja": "スイッチ オン"
+ },
+ "Switch off": {
+  "de": "Schalter aus",
+  "fr": "Désactiver",
+  "es": "Desactivar",
+  "it": "Spegni",
+  "ru": "Выключить",
+  "uk": "Вимкнути",
+  "ko": "스위치 끄기",
+  "ja": "スイッチ オフ"
+ },
+ "Show text": {
+  "de": "Text zeigen",
+  "fr": "Afficher un texte",
+  "es": "Mostrar texto",
+  "it": "Mostra testo",
+  "ru": "Показать текст",
+  "uk": "Показати текст",
+  "ko": "글 보이기",
+  "ja": "ぶんしょう を だす"
  }
 }

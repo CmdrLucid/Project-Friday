@@ -410,7 +410,9 @@ void lk_musmod_enable(int on) {   /* the Mods page switch: off = the original mu
     for (int i = 0; i < lk_mm_n; i++) if (lk_mm_p[i].num == lk_mm_last) { lk_mm_start(i); break; }
 }
 static void lk_mm_jstr(FILE *f, const char *t) { fputc('"', f); for (; *t; t++) { if (*t == '"' || *t == '\\') fputc('\\', f); fputc(*t, f); } fputc('"', f); }
+int lk_musmod_roomsong(const char *path, int num);
 int lk_musmod_save(const char *musicdir) {   /* <mods>/music/music.json from the table (temporary file, then rename) */
+    lk_musmod_roomsong(NULL, 0);   /* (an own room's song is a TEMPORARY mapping: never saved) */
     char p[1100], tmp[1120]; snprintf(p, sizeof p, "%s/music.json", musicdir); snprintf(tmp, sizeof tmp, "%s.tmp", p);
     FILE *f = fopen(tmp, "w"); if (!f) return 0;
     fprintf(f, "{\n \"pieces\": {");
@@ -458,6 +460,20 @@ void lk_musmod_set(int num, const char *path0, int vol) {   /* path NULL = the o
     if (strcmp(lk_mm_p[i].path, path)) { snprintf(lk_mm_p[i].path, sizeof lk_mm_p[i].path, "%s", path); lk_mm_p[i].ls = lk_mm_p[i].le = 0; lk_mm_rms[i] = 0; changed = 1; }
     lk_mm_p[i].vol = vol < 0 ? 0 : vol > 200 ? 200 : vol;
     if (changed) { lk_mm_measure_start(); if (lk_mm_cur == i) lk_mm_close(); if (lk_mm_last == num && !lk_mm_useroff) lk_mm_start(i); }   /* the game plays this piece right now: the new song starts */
+}
+
+/* an own room's song (2026-12-18, user: every song of the music folder for a room; tools/patch_ownroom.py LK_OWNROOM v29): the song is mapped TEMPORARILY on the game's
+   piece num (the old mapping kept aside), the room then plays num through the game (RestoreBGM): fanfares pause it and the game's RestoreBGM resumes it, like any own song.
+   path NULL = the room song ends, num's own mapping (or the original) is back.  0 = own music off (switched off on the Mods page / LANDSTALKER_MUSICMOD=0). */
+static int lk_mm_rsnum, lk_mm_rshad; static lk_mm_piece_t lk_mm_rsold;
+int lk_musmod_roomsong(const char *path, int num) {
+    lk_mm_load(); if (lk_mm_off || lk_mm_useroff) return 0;
+    if (path) {
+        if (lk_mm_rsnum && lk_mm_rsnum != num) lk_musmod_roomsong(NULL, 0);
+        if (!lk_mm_rsnum) { const int i = lk_musmod_find(num); lk_mm_rshad = i >= 0; if (i >= 0) lk_mm_rsold = lk_mm_p[i]; lk_mm_rsnum = num; }
+        lk_musmod_set(num, path, 100); if (lk_mm_dbg) printf("musicmod: room song %s on piece $%02X\n", path, num); return 1; }
+    if (lk_mm_rsnum) { const int n = lk_mm_rsnum; lk_mm_rsnum = 0; if (lk_mm_rshad) lk_musmod_set(n, lk_mm_rsold.path, lk_mm_rsold.vol); else lk_musmod_set(n, NULL, 0); }
+    return 1;
 }
 
 /* ---------- the Mod Workshop's Sound effects page (v12): effects $41..$7A in lk_sx, the short pieces (lk_sx_jingle) in the song table; both saved to sounds.json ---------- */

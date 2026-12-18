@@ -498,9 +498,9 @@ static int lk_ws_apply_poll(void) {   /* every loop pass: 1 = finished now (draw
 /* ---------- mouse: regions registered while drawing (logical pixels), looked up on a click ---------- */
 typedef struct { short x0, y0, x1, y1, kind, arg; const char *key; } lk_ws_hit_t;
 enum { WSH_TAB = 1, WSH_ROW, WSH_EDIT, WSH_SEARCH, WSH_KEY, WSH_LIST, WSH_VOL, WSH_DD, WSH_DDBOX, WSH_SW };
-static lk_ws_hit_t lk_ws_hits[96]; static int lk_ws_nhit;
+static lk_ws_hit_t lk_ws_hits[192]; static int lk_ws_nhit;   /* (192: the room editor's category list, 2026-12-18) */
 static void ws_hit(int x0, int y0, int x1, int y1, int kind, int arg, const char *key) {
-    if (lk_ws_nhit < 96) { lk_ws_hit_t *h = &lk_ws_hits[lk_ws_nhit++]; h->x0 = (short)x0; h->y0 = (short)y0; h->x1 = (short)x1; h->y1 = (short)y1; h->kind = (short)kind; h->arg = (short)arg; h->key = key; }
+    if (lk_ws_nhit < 192) { lk_ws_hit_t *h = &lk_ws_hits[lk_ws_nhit++]; h->x0 = (short)x0; h->y0 = (short)y0; h->x1 = (short)x1; h->y1 = (short)y1; h->kind = (short)kind; h->arg = (short)arg; h->key = key; }
 }
 /* ---------- drawing in logical pixels ---------- */
 
@@ -698,8 +698,9 @@ static void lk_ws_tabbar(void) {   /* (2026-12-17, sixth tab Animations: at 480 
         ws_text(x, 11, nm, i == lk_ws_tab ? WS_WHITE : WS_GREY, cut ? maxw : 0); ws_hit(x - gap / 2 + 4, 6, x + w + gap / 2 - 4, 25, WSH_TAB, i, NULL); x += w + gap; }
     ws_key(x, 11, lk_ws_cap("R1"));
 }
+static int lk_ws_foot_dark;   /* the room editor's footer: its own dark panel instead of the purple box (2026-12-18, user) */
 static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys = pairs (cap, word), NULL ends */
-    const int LW = lk_ws_LW, LH = lk_ws_LH; ws_box(6, LH - 24, LW - 7, LH - 5, WS_PUR);
+    const int LW = lk_ws_LW, LH = lk_ws_LH; if (lk_ws_foot_dark) { ws_rect(7, LH - 24, LW - 14, 19, 0xFF242838u); ws_rect(6, LH - 23, 1, 17, 0xFF242838u); ws_rect(LW - 7, LH - 23, 1, 17, 0xFF242838u); } else ws_box(6, LH - 24, LW - 7, LH - 5, WS_PUR);
     int n = 0; while (keys[n]) n += 2;
     int full = 12, caps = 12, wwd[32] = { 0 }; uint8_t sw[32]; for (int i = 0; i < n; i += 2) { int kw = ws_tw(lk_ws_cap(keys[i])) + 7 + 3, ww = ws_tw(lk_ws_tr(keys[i + 1])) + 12; full += kw + ww; caps += (i == 0 || i == n - 2) ? kw + ww : kw + 6; if (i / 2 < 32) { wwd[i / 2] = ww; sw[i / 2] = 1; } }
     const int room = LW - 24, mode = full <= room ? 0 : caps <= room ? 1 : 2;   /* narrow window: middle keys lose their word (1), or only the first and the last key (2) */
@@ -709,7 +710,7 @@ static void lk_ws_footer(const char *const *keys, const char *right) {   /* keys
         const int kx = x; x = ws_key(x, LH - 18, lk_ws_cap(keys[i])) + 3;   /* (the role key stays the hit key) */
         if (mode == 0 || edge || (i / 2 < 32 && sw[i / 2])) x = ws_text(x, LH - 18, lk_ws_tr(keys[i + 1]), WS_WHITE, 0) + 12; else x += 3;
         ws_hit(kx - 2, LH - 22, x - 4, LH - 6, WSH_KEY, 0, keys[i]); }
-    if (right) { const char *r = lk_ws_tr(right); int rx = LW - 12 - ws_tw(r); if (rx > x) ws_text(rx, LH - 18, r, WS_GREY, 0); }   /* only when there is room */
+    if (right) { const char *r = lk_ws_tr(right); int rx = LW - 12 - ws_tw(r); if (rx > x) ws_text(rx, LH - 18, r, lk_ws_foot_dark ? WS_GOLD : WS_GREY, 0); }   /* only when there is room */
 }
 
 /* ---------- "how it looks in the game": the game's line breaking (PrintString_CheckLineWidth / LK_LGWRAP: a word that would end past x 276 starts a new line,
