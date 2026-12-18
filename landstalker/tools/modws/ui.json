@@ -2051,12 +2051,12 @@
   "ja": "とびらがあかない"
  },
  "Switch": {
-  "de": "Schalter",
+  "de": "Switch",
   "fr": "Interrupteur",
   "es": "Interruptor",
   "it": "Interruttore",
-  "ru": "Рычаг",
-  "uk": "Важіль",
+  "ru": "Переключатель",
+  "uk": "Перемикач",
   "ko": "스위치",
   "ja": "スイッチ"
  },
@@ -6954,5 +6954,295 @@
   "uk": "Протягніть прямокутник по підлозі (геймпад: A на двох кутах). Натисніть на зону, щоб вибрати, що вона робить.",
   "ko": "바닥에 사각형을 끌어 그리세요 (패드: 두 모서리에서 A). 구역을 누르면 하는 일을 고릅니다.",
   "ja": "ゆかに しかくを ひいて（パッド：ふたつの かどで A）。エリアを おすと する ことを えらべる。"
+ },
+ "Turns the switch on": {
+  "de": "Schaltet den Switch an",
+  "fr": "Active l'interrupteur",
+  "es": "Activa el interruptor",
+  "it": "Attiva l'interruttore",
+  "ru": "Включает переключатель",
+  "uk": "Вмикає перемикач",
+  "ko": "스위치를 켠다",
+  "ja": "スイッチを オンにする"
+ },
+ "The switch chosen below goes on (saved). Exits and chests in any room can wait for it.": {
+  "de": "Der unten gewählte Switch geht an (wird gespeichert). Ausgänge und Truhen in jedem Raum können darauf warten.",
+  "fr": "L'interrupteur choisi ci-dessous s'active (sauvegardé). Les sorties et coffres de n'importe quelle salle peuvent l'attendre.",
+  "es": "El interruptor elegido abajo se activa (se guarda). Salidas y cofres de cualquier sala pueden esperarlo.",
+  "it": "L'interruttore scelto qui sotto si attiva (salvato). Uscite e forzieri di qualsiasi stanza possono attenderlo.",
+  "ru": "Выбранный ниже переключатель включается (сохраняется). Выходы и сундуки в любой комнате могут его ждать.",
+  "uk": "Вибраний нижче перемикач вмикається (зберігається). Виходи й скрині в будь-якій кімнаті можуть на нього чекати.",
+  "ko": "아래에서 고른 스위치가 켜진다 (저장됨). 어느 방의 출구와 상자든 이것을 기다릴 수 있다.",
+  "ja": "したで えらんだ スイッチが オンになる (セーブされる)。 どの へやの でぐちや たからばこも これを まてる。"
+ },
+ "Turns the switch off": {
+  "de": "Schaltet den Switch aus",
+  "fr": "Désactive l'interrupteur",
+  "es": "Desactiva el interruptor",
+  "it": "Disattiva l'interruttore",
+  "ru": "Выключает переключатель",
+  "uk": "Вимикає перемикач",
+  "ko": "스위치를 끈다",
+  "ja": "スイッチを オフにする"
+ },
+ "The switch chosen below goes off (saved).": {
+  "de": "Der unten gewählte Switch geht aus (wird gespeichert).",
+  "fr": "L'interrupteur choisi ci-dessous se désactive (sauvegardé).",
+  "es": "El interruptor elegido abajo se desactiva (se guarda).",
+  "it": "L'interruttore scelto qui sotto si disattiva (salvato).",
+  "ru": "Выбранный ниже переключатель выключается (сохраняется).",
+  "uk": "Вибраний нижче перемикач вимикається (зберігається).",
+  "ko": "아래에서 고른 스위치가 꺼진다 (저장됨).",
+  "ja": "したで えらんだ スイッチが オフになる (セーブされる)。"
+ },
+ "(no switch)": {
+  "de": "(kein Switch)",
+  "fr": "(aucun interrupteur)",
+  "es": "(sin interruptor)",
+  "it": "(nessun interruttore)",
+  "ru": "(без переключателя)",
+  "uk": "(без перемикача)",
+  "ko": "(스위치 없음)",
+  "ja": "(スイッチ なし)"
+ },
+ "(always)": {
+  "de": "(immer)",
+  "fr": "(toujours)",
+  "es": "(siempre)",
+  "it": "(sempre)",
+  "ru": "(всегда)",
+  "uk": "(завжди)",
+  "ko": "(항상)",
+  "ja": "(いつも)"
+ },
+ "is on": {
+  "de": "ist an",
+  "fr": "est actif",
+  "es": "está activo",
+  "it": "è attivo",
+  "ru": "включён",
+  "uk": "увімкнено",
+  "ko": "켜짐",
+  "ja": "が オン"
+ },
+ "is off": {
+  "de": "ist aus",
+  "fr": "est inactif",
+  "es": "está inactivo",
+  "it": "è disattivo",
+  "ru": "выключен",
+  "uk": "вимкнено",
+  "ko": "꺼짐",
+  "ja": "が オフ"
+ },
+ "Open only while": {
+  "de": "Offen nur solange",
+  "fr": "Ouverte seulement si",
+  "es": "Abierta solo si",
+  "it": "Aperta solo se",
+  "ru": "Открыт, только пока",
+  "uk": "Відкритий, лише поки",
+  "ko": "열리는 조건",
+  "ja": "ひらく じょうけん"
+ },
+ "Appears while": {
+  "de": "Erscheint solange",
+  "fr": "Apparaît si",
+  "es": "Aparece si",
+  "it": "Appare se",
+  "ru": "Появляется, пока",
+  "uk": "З'являється, поки",
+  "ko": "나타나는 조건",
+  "ja": "でる じょうけん"
+ },
+ "Only while Nigel stands on it": {
+  "de": "Nur solange Nigel draufsteht",
+  "fr": "Seulement tant que Nigel est dessus",
+  "es": "Solo mientras Nigel esté encima",
+  "it": "Solo finché Nigel ci sta sopra",
+  "ru": "Только пока Найджел стоит на нём",
+  "uk": "Лише поки Найджел стоїть на ньому",
+  "ko": "나이젤이 올라서 있는 동안만",
+  "ja": "ナイジェルが のっている あいだだけ"
+ },
+ "Floor switch": {
+  "de": "Bodenschalter",
+  "fr": "Interrupteur au sol",
+  "es": "Interruptor de suelo",
+  "it": "Interruttore a pavimento",
+  "ru": "Напольный переключатель",
+  "uk": "Підлоговий перемикач",
+  "ko": "바닥 스위치",
+  "ja": "ゆかの スイッチ"
+ },
+ "Delete floor switch": {
+  "de": "Bodenschalter löschen",
+  "fr": "Supprimer l'interrupteur",
+  "es": "Borrar interruptor",
+  "it": "Elimina interruttore",
+  "ru": "Удалить переключатель",
+  "uk": "Видалити перемикач",
+  "ko": "바닥 스위치 삭제",
+  "ja": "ゆかの スイッチを けす"
+ },
+ "Floor switch (round)": {
+  "de": "Bodenschalter (rund)",
+  "fr": "Interrupteur au sol (rond)",
+  "es": "Interruptor de suelo (redondo)",
+  "it": "Interruttore a pavimento (tondo)",
+  "ru": "Напольный переключатель (круглый)",
+  "uk": "Підлоговий перемикач (круглий)",
+  "ko": "바닥 스위치 (둥근)",
+  "ja": "ゆかの スイッチ (まるい)"
+ },
+ "Floor switch (square)": {
+  "de": "Bodenschalter (eckig)",
+  "fr": "Interrupteur au sol (carré)",
+  "es": "Interruptor de suelo (cuadrado)",
+  "it": "Interruttore a pavimento (quadrato)",
+  "ru": "Напольный переключатель (квадратный)",
+  "uk": "Підлоговий перемикач (квадратний)",
+  "ko": "바닥 스위치 (네모)",
+  "ja": "ゆかの スイッチ (しかく)"
+ },
+ "This floor switch does nothing: switch an action on.": {
+  "de": "Dieser Bodenschalter tut nichts: schalte eine Aktion an.",
+  "fr": "Cet interrupteur ne fait rien : active une action.",
+  "es": "Este interruptor no hace nada: activa una acción.",
+  "it": "Questo interruttore non fa nulla: attiva un'azione.",
+  "ru": "Этот переключатель ничего не делает: включите действие.",
+  "uk": "Цей перемикач нічого не робить: увімкніть дію.",
+  "ko": "이 바닥 스위치는 아무것도 하지 않는다: 동작을 켜자.",
+  "ja": "この スイッチは なにも しない: アクションを オンに しよう。"
+ },
+ "Choose a switch below: the arrows go through your switches and make a new one at the end.": {
+  "de": "Wähle unten einen Switch: Die Pfeile gehen deine Switches durch und machen am Ende einen neuen.",
+  "fr": "Choisis un interrupteur ci-dessous : les flèches parcourent tes interrupteurs et en créent un nouveau à la fin.",
+  "es": "Elige un interruptor abajo: las flechas recorren tus interruptores y crean uno nuevo al final.",
+  "it": "Scegli un interruttore qui sotto: le frecce scorrono i tuoi interruttori e alla fine ne creano uno nuovo.",
+  "ru": "Выберите переключатель ниже: стрелки перебирают ваши переключатели и в конце создают новый.",
+  "uk": "Виберіть перемикач нижче: стрілки перебирають ваші перемикачі й наприкінці створюють новий.",
+  "ko": "아래에서 스위치를 고르자: 화살표로 스위치를 넘기고, 끝에서 새로 만든다.",
+  "ja": "したで スイッチを えらぼう: やじるしで スイッチを えらび、 さいごで あたらしく つくる。"
+ },
+ "New switch made. Click its name to rename it.": {
+  "de": "Neuer Switch angelegt. Klick auf den Namen, um ihn umzubenennen.",
+  "fr": "Nouvel interrupteur créé. Clique sur son nom pour le renommer.",
+  "es": "Nuevo interruptor creado. Haz clic en su nombre para renombrarlo.",
+  "it": "Nuovo interruttore creato. Clicca sul nome per rinominarlo.",
+  "ru": "Создан новый переключатель. Нажмите на имя, чтобы переименовать.",
+  "uk": "Створено новий перемикач. Натисніть на назву, щоб перейменувати.",
+  "ko": "새 스위치를 만들었다. 이름을 눌러 바꿀 수 있다.",
+  "ja": "あたらしい スイッチを つくった。 なまえを おすと かえられる。"
+ },
+ "All 208 numbers for switches and marks are taken.": {
+  "de": "Alle 208 Nummern für Switches und Merker sind vergeben.",
+  "fr": "Les 208 numéros d'interrupteurs et de marques sont tous pris.",
+  "es": "Los 208 números de interruptores y marcas están ocupados.",
+  "it": "Tutti i 208 numeri per interruttori e segni sono occupati.",
+  "ru": "Все 208 номеров для переключателей и отметок заняты.",
+  "uk": "Усі 208 номерів для перемикачів і позначок зайняті.",
+  "ko": "스위치와 표시용 번호 208개가 모두 쓰였다.",
+  "ja": "スイッチと しるしの ばんごう 208こが ぜんぶ つかわれている。"
+ },
+ "A floor switch needs floor.": {
+  "de": "Ein Bodenschalter braucht Boden.",
+  "fr": "Un interrupteur au sol a besoin de sol.",
+  "es": "Un interruptor de suelo necesita suelo.",
+  "it": "Un interruttore a pavimento ha bisogno di pavimento.",
+  "ru": "Напольному переключателю нужен пол.",
+  "uk": "Підлоговому перемикачу потрібна підлога.",
+  "ko": "바닥 스위치에는 바닥이 필요하다.",
+  "ja": "ゆかの スイッチには ゆかが ひつよう。"
+ },
+ "At most 16 trigger areas and floor switches per room.": {
+  "de": "Höchstens 16 Auslöseflächen und Bodenschalter pro Raum.",
+  "fr": "16 zones et interrupteurs au maximum par salle.",
+  "es": "Como máximo 16 zonas e interruptores por sala.",
+  "it": "Al massimo 16 zone e interruttori per stanza.",
+  "ru": "Не более 16 зон и переключателей на комнату.",
+  "uk": "Не більше 16 зон і перемикачів на кімнату.",
+  "ko": "방마다 트리거 구역과 바닥 스위치는 최대 16개.",
+  "ja": "へやごとに しかけ エリアと スイッチは 16こ まで。"
+ },
+ "Floor switch set: jumping onto it turns its switch on. Exits and chests can wait for that switch.": {
+  "de": "Bodenschalter gesetzt: Draufspringen schaltet seinen Switch an. Ausgänge und Truhen können auf diesen Switch warten.",
+  "fr": "Interrupteur posé : sauter dessus active son interrupteur. Sorties et coffres peuvent l'attendre.",
+  "es": "Interruptor colocado: saltar encima activa su interruptor. Salidas y cofres pueden esperarlo.",
+  "it": "Interruttore piazzato: saltarci sopra lo attiva. Uscite e forzieri possono attenderlo.",
+  "ru": "Переключатель поставлен: прыжок на него включает его переключатель. Выходы и сундуки могут его ждать.",
+  "uk": "Перемикач поставлено: стрибок на нього вмикає його перемикач. Виходи й скрині можуть на нього чекати.",
+  "ko": "바닥 스위치를 놓았다: 위로 뛰어오르면 스위치가 켜진다. 출구와 상자가 이 스위치를 기다릴 수 있다.",
+  "ja": "スイッチを おいた: うえに とびのると スイッチが オンになる。 でぐちや たからばこが この スイッチを まてる。"
+ },
+ "The floor switch goes back up when Nigel steps off (its switch goes back too).": {
+  "de": "Der Bodenschalter geht wieder hoch, wenn Nigel runtergeht (sein Switch auch).",
+  "fr": "L'interrupteur remonte quand Nigel en descend (son interrupteur aussi).",
+  "es": "El interruptor vuelve a subir cuando Nigel se baja (su interruptor también).",
+  "it": "L'interruttore torna su quando Nigel scende (anche il suo interruttore).",
+  "ru": "Переключатель поднимается, когда Найджел сходит (его переключатель тоже).",
+  "uk": "Перемикач піднімається, коли Найджел сходить (його перемикач теж).",
+  "ko": "나이젤이 내려오면 바닥 스위치가 다시 올라간다 (스위치도 되돌아간다).",
+  "ja": "ナイジェルが おりると スイッチは もどる (スイッチも もとに もどる)。"
+ },
+ "The floor switch stays down once Nigel jumped onto it.": {
+  "de": "Der Bodenschalter bleibt unten, sobald Nigel draufgesprungen ist.",
+  "fr": "L'interrupteur reste enfoncé une fois que Nigel a sauté dessus.",
+  "es": "El interruptor se queda abajo una vez que Nigel salta encima.",
+  "it": "L'interruttore resta giù una volta che Nigel ci salta sopra.",
+  "ru": "Переключатель остаётся нажатым, когда Найджел на него прыгнул.",
+  "uk": "Перемикач лишається натиснутим, щойно Найджел на нього стрибнув.",
+  "ko": "나이젤이 한번 뛰어오르면 바닥 스위치는 눌린 채로 있다.",
+  "ja": "いちど とびのると スイッチは おされた ままに なる。"
+ },
+ "An iron gate stands in this exit while the switch is not as chosen.": {
+  "de": "Ein Eisengitter steht in diesem Ausgang, solange der Switch nicht wie gewählt steht.",
+  "fr": "Une grille ferme cette sortie tant que l'interrupteur n'est pas comme choisi.",
+  "es": "Una reja cierra esta salida mientras el interruptor no esté como se eligió.",
+  "it": "Un cancello chiude questa uscita finché l'interruttore non è come scelto.",
+  "ru": "Решётка закрывает выход, пока переключатель не в выбранном положении.",
+  "uk": "Ґрати закривають вихід, поки перемикач не в обраному стані.",
+  "ko": "스위치가 고른 상태가 아니면 이 출구에 철문이 선다.",
+  "ja": "スイッチが えらんだ じょうたいで ないあいだ、 この でぐちに てつの さくが たつ。"
+ },
+ "Switch renamed.": {
+  "de": "Switch umbenannt.",
+  "fr": "Interrupteur renommé.",
+  "es": "Interruptor renombrado.",
+  "it": "Interruttore rinominato.",
+  "ru": "Переключатель переименован.",
+  "uk": "Перемикач перейменовано.",
+  "ko": "스위치 이름을 바꿨다.",
+  "ja": "スイッチの なまえを かえた。"
+ },
+ "Click the floor to set a floor switch. Click it again for its switch and what it does.": {
+  "de": "Klick auf den Boden setzt einen Bodenschalter. Nochmal draufklicken: sein Switch und was er tut.",
+  "fr": "Clique sur le sol pour poser un interrupteur. Clique dessus pour son interrupteur et son effet.",
+  "es": "Haz clic en el suelo para poner un interruptor. Haz clic otra vez para su interruptor y lo que hace.",
+  "it": "Clicca sul pavimento per piazzare un interruttore. Cliccalo di nuovo per il suo interruttore e cosa fa.",
+  "ru": "Нажмите на пол, чтобы поставить переключатель. Нажмите снова, чтобы выбрать переключатель и действие.",
+  "uk": "Натисніть на підлогу, щоб поставити перемикач. Натисніть знову, щоб вибрати перемикач і дію.",
+  "ko": "바닥을 눌러 바닥 스위치를 놓는다. 다시 누르면 스위치와 동작을 고른다.",
+  "ja": "ゆかを おすと スイッチを おく。 もういちど おすと スイッチと うごきを えらべる。"
+ },
+ "Round switch": {
+  "de": "Rund",
+  "fr": "Rond",
+  "es": "Redondo",
+  "it": "Tondo",
+  "ru": "Круглый",
+  "uk": "Круглий",
+  "ko": "둥근",
+  "ja": "まるい"
+ },
+ "Square switch": {
+  "de": "Eckig",
+  "fr": "Carré",
+  "es": "Cuadrado",
+  "it": "Quadrato",
+  "ru": "Квадратный",
+  "uk": "Квадратний",
+  "ko": "네모",
+  "ja": "しかくい"
  }
 }

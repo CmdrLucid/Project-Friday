@@ -718,6 +718,34 @@
    ],
    "walks": false,
    "why": "the same chest seen from its SE / SW side (facing 1 / 2: a flat orange box; 2 placements in the original); user 2026-12-16 wanted the choice"
+  },
+  {
+   "type": 85,
+   "key": "switch_round",
+   "label": "Floor switch (round)",
+   "group": "switch",
+   "room": 12,
+   "pal": 1,
+   "anims": [
+    0,
+    4
+   ],
+   "walks": false,
+   "why": "the round floor switch (ENTITY_BUTTON, type 85): facing NE = brown (up), SW = red (pressed, EB_ActivateSwitch); room editor tab 'Triggers' (2026-12-18), placed as room file \"plates\" (tools/patch_ownfoe.py v29); palette line 1 of its first room 12"
+  },
+  {
+   "type": 84,
+   "key": "switch_square",
+   "label": "Floor switch (square)",
+   "group": "switch",
+   "room": 21,
+   "pal": 2,
+   "anims": [
+    0,
+    4
+   ],
+   "walks": false,
+   "why": "the square floor switch (ENTITY_BUTTON_CUBE, type 84), the same use as the round one; palette line 2 of its first room 21"
   }
  ]
 }
