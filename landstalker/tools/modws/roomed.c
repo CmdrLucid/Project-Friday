@@ -1236,13 +1236,15 @@ static void lk_re_page(void) {
         int nh[RE_NTACT > 0 ? RE_NTACT : 1], ph = 6 + 18 + 24 + 4 + 17 + (pl ? 17 : 0) + (ntx ? 14 * ntx + 4 : 0);
         const char *w1 = (txa && !T->npage) ? lk_ws_tr("Write a page below: without one no text appears.") : !T->acts ? lk_ws_tr(pl ? "This floor switch does nothing: switch an action on." : "This area does nothing: switch an action on.") : (swa && T->swp <= 0) ? lk_ws_tr("Choose a switch below: the arrows go through your switches and make a new one at the end.") : (T->acts & re_tbit("fight")) && re_tidle() ? lk_ws_tr("This area starts nothing yet: place enemies or lock an exit") : NULL; const int nw = w1 ? re_nlines(w1, pw - 16) : 0;
         for (int k = 0; k < RE_NTACT; k++) { nh[k] = re_nlines(lk_ws_tr(re_tacts[k].help), tw); ph += 17 + 14 * nh[k] + 4; } if (nw) ph += 14 * nw + 4;
+        if (py + ph > re_cy0 + ch - 4) for (int k = 0; k < RE_NTACT; k++) if (k != re_tprow && nh[k]) { ph -= 14 * nh[k]; nh[k] = 0; }
+        if (py + ph > re_cy0 + ch - 4) for (int k = 0; k < RE_NTACT; k++) if (nh[k]) { ph -= 14 * nh[k]; nh[k] = 0; }   /* (still too tall: no help lines at all) */   /* bug test 2026-12-18 (a floor switch with 3 'text' pages ran past the room view: Delete / Done cut off): too tall -> only the chosen row keeps its help lines */
         int yy = py + 6; re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph;
         re_pill(px, py, pw, ph, RE_PANEL); re_frame(px, py, pw, ph, WS_GOLD);
         if (pl) snprintf(nb, sizeof nb, "%s %d  ·  %d,%d", lk_ws_tr("Floor switch"), re_selt + 1, T->x0, T->y0); else snprintf(nb, sizeof nb, "%s %d  ·  %d,%d - %d,%d", lk_ws_tr("Trigger area"), re_selt + 1, T->x0, T->y0, T->x1, T->y1); ws_text(px + 8, yy, nb, WS_GOLD, pw - 16); yy += 18;
         for (int k = 0; k < RE_NTACT; k++) { const int on = T->acts >> k & 1; const char *lt = lk_ws_tr(re_tacts[k].label), *ov = lk_ws_tr(on ? "On" : "Off"); const int wv = ws_tw(ov) + 14;
             ws_text(px + 8, yy, lt, RE_TXT, pw - 24 - wv); re_pill(px + pw - 6 - wv, yy - 2, wv, 15, on ? 0xFF2A5A30u : RE_CARD); ws_text(px + pw - 6 - wv + 7, yy - 1, ov, on ? WS_GOLD : RE_TXT, 0);
             ws_hit(px + 4, yy - 2, px + pw - 6, yy + 13, WSH_RE, REH_TACT * 100 + k, NULL); if (re_tprow == k) re_frame(px + 4, yy - 3, pw - 8, 18, WS_GOLD); yy += 17;
-            ws_wrap(px + 16, yy, tw, nh[k], lk_ws_tr(re_tacts[k].help), RE_DIM); yy += 14 * nh[k] + 4; }
+            if (nh[k]) ws_wrap(px + 16, yy, tw, nh[k], lk_ws_tr(re_tacts[k].help), RE_DIM); yy += 14 * nh[k] + 4; }
         { int lx = ws_tw(lk_ws_tr("Switch")) + 16; if (lx < 70) lx = 70; re_sw_row(px, yy, pw, lx, lk_ws_tr("Switch"), T->swp, NULL, REH_TSW, re_tprow == RE_NTACT); yy += 17; }
         if (pl) { const char *lt = lk_ws_tr("Only while Nigel stands on it"), *ov = lk_ws_tr(T->hold ? "On" : "Off"); const int wv = ws_tw(ov) + 14;
             ws_text(px + 8, yy, lt, RE_TXT, pw - 24 - wv); re_pill(px + pw - 6 - wv, yy - 2, wv, 15, T->hold ? 0xFF2A5A30u : RE_CARD); ws_text(px + pw - 6 - wv + 7, yy - 1, ov, T->hold ? WS_GOLD : RE_TXT, 0);

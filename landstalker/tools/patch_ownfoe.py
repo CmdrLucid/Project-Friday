@@ -819,14 +819,17 @@ static int lk_fo_isp_pages(const lk_or_t *r, int rm, uint32_t ret) {   /* v4: mo
     if (i < r->nfoe && (!lk_fo_has[t] || r->foe[i][5])) continue;   /* (waves: the pool above) */
     if (i < r->nfoe) { if ((lk_fo_tpl[t][1] >> 6) != 2) { int q; for (q = 0; q < lk_fo_pn && lk_fo_ptype[q] != t; q++) ; if (q == lk_fo_pn && lk_fo_pn < LK_FO_NPAL) { lk_fo_ptype[lk_fo_pn] = (uint8_t)t; lk_fo_mkpal(t, lk_fo_ppal[lk_fo_pn]); lk_fo_pn++; } }
       lk_fo_pt[p < LK_FO_MAXP ? p : 0][n] = (uint16_t)(t + 1); lk_fo_rec(r, i, recs[n], cells[n]); n++; tot++; }
-    if (i == r->nfoe && lk_fo_nlk) { int g, ng = 0; for (g = 0; g < lk_fo_nlk && n < 13; g++) if (lk_fo_gaterec(g, recs[n])) { cells[n][0] = lk_fo_lk[g][0]; cells[n][1] = lk_fo_lk[g][1]; n++; ng++; }   /* v14: the gates go with the last page (their slots are not ours: lk_fo_pt stays 0) */
-      if (ng < lk_fo_nlk) { printf("ownfoe: %d of %d gates not shown (last page full; the exits stay shut all the same)\n", lk_fo_nlk - ng, lk_fo_nlk); fflush(stdout); } }
-    if (i == r->nfoe && r->nchest) { int c, nc = 0; for (c = 0; c < r->nchest && n < 13; c++) if (lk_fo_chrec(r, c, recs[n], cells[n])) { n++; nc++; }   /* v16: chests with the last page too */
-      if (nc < r->nchest) { printf("ownfoe: %d of %d chests left out (last page full)\n", r->nchest - nc, r->nchest); fflush(stdout); } }
-    if (i == r->nfoe && lk_fo_npl) { int c, nc = 0; for (c = 0; c < lk_fo_npl && n < 13; c++) if (lk_fo_plrec(c, recs[n], cells[n])) { n++; nc++; }   /* v29: floor switches with the last page */
-      if (nc < lk_fo_npl) { printf("ownfoe: %d of %d floor switches left out (last page full)\n", lk_fo_npl - nc, lk_fo_npl); fflush(stdout); } }
-    if (i == r->nfoe && lk_fo_nli) { int c, nc = 0; for (c = 0; c < lk_fo_nli && n < 13; c++) if (lk_fo_lirec(c, recs[n], cells[n])) { n++; nc++; }   /* v31: things Nigel lifts with the last page */
-      if (nc < lk_fo_nli) { printf("ownfoe: %d of %d crates / vases left out (last page full)\n", lk_fo_nli - nc, lk_fo_nli); fflush(stdout); } }
+    if (i == r->nfoe) {   /* v31 (bug test 2026-12-18: 4 gates + a floor switch + 12 crates = 5 crates left out): the room's other entities - floor switches + crates / vases first (one page: a crate only presses a switch of its own page), then chests, then gates - fill the last enemy page up to 13; what does not fit goes onto new pages (lk_fo_pickhome brings a page with a chest / switch / crate within 2 cells into the slots) */
+      const int nx = lk_fo_npl + lk_fo_nli + r->nchest + lk_fo_nlk; int x, left = 0;
+      if (n > 0 && n + lk_fo_npl + lk_fo_nli > 13 && lk_fo_npl + lk_fo_nli <= 13 && p + 1 < LK_FO_MAXP) { lk_fo_loadrec((const uint8_t (*)[8])recs, n, rm, ret); lk_fo_fixcells(n, (const int16_t (*)[2])cells, ret); lk_fo_pcopy(p, 1); p++; n = 0; }   /* (switches + crates together on a fresh page) */
+      for (x = 0; x < nx; x++) { int ok;
+        if (n == 13) { if (p + 1 >= LK_FO_MAXP) { left = nx - x; break; } lk_fo_loadrec((const uint8_t (*)[8])recs, n, rm, ret); lk_fo_fixcells(n, (const int16_t (*)[2])cells, ret); lk_fo_pcopy(p, 1); p++; n = 0; }
+        if (x < lk_fo_npl) ok = lk_fo_plrec(x, recs[n], cells[n]);
+        else if (x < lk_fo_npl + lk_fo_nli) ok = lk_fo_lirec(x - lk_fo_npl, recs[n], cells[n]);
+        else if (x < lk_fo_npl + lk_fo_nli + r->nchest) ok = lk_fo_chrec(r, x - lk_fo_npl - lk_fo_nli, recs[n], cells[n]);
+        else { const int g = x - lk_fo_npl - lk_fo_nli - r->nchest; ok = lk_fo_gaterec(g, recs[n]); if (ok) { cells[n][0] = lk_fo_lk[g][0]; cells[n][1] = lk_fo_lk[g][1]; } }   /* (gates: their slots are not ours, lk_fo_pt stays 0; the exits stay shut without them all the same) */
+        if (ok) n++; }
+      if (left) { printf("ownfoe: %d floor switches / crates / chests / gates left out (all %d pages full)\n", left, LK_FO_MAXP); fflush(stdout); } }
     if ((n == LK_FO_PG || (i == r->nfoe && n > 0)) && p < LK_FO_MAXP) { int q, cx0;
       lk_fo_loadrec((const uint8_t (*)[8])recs, n, rm, ret); lk_fo_fixcells(n, (const int16_t (*)[2])cells, ret);   /* (v12: real cells, then) sub_1038E -> sub_19AC8: centre, hit box, height map offset from the cell (as LoadRoom_0 does for Nigel): the pages not in the slots need them for drawing and the sword test */
       cx0 = (bus_read8(0xFF5494u) << 8) | bus_read8(0xFF5495u);
