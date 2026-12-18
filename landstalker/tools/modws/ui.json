@@ -7904,5 +7904,85 @@
   "uk": "Кам'яна куля",
   "ko": "돌 공",
   "ja": "いしの たま"
+ },
+ "Plate rack": {
+  "de": "Tellerregal",
+  "fr": "Vaisselier",
+  "es": "Platero",
+  "it": "Piattaia",
+  "ru": "Полка с посудой",
+  "uk": "Полиця з посудом",
+  "ko": "접시 선반",
+  "ja": "さらだな"
+ },
+ "Spear rack": {
+  "de": "Speerständer",
+  "fr": "Râtelier",
+  "es": "Armero",
+  "it": "Rastrelliera",
+  "ru": "Стойка копий",
+  "uk": "Стійка списів",
+  "ko": "창 걸이",
+  "ja": "やりたて"
+ },
+ "Double wardrobe": {
+  "de": "Doppelschrank",
+  "fr": "Double armoire",
+  "es": "Armario doble",
+  "it": "Armadio doppio",
+  "ru": "Двойной шкаф",
+  "uk": "Подвійна шафа",
+  "ko": "이중 옷장",
+  "ja": "おおきな たんす"
+ },
+ "Chest of drawers": {
+  "de": "Kommode",
+  "fr": "Commode",
+  "es": "Cómoda",
+  "it": "Cassettiera",
+  "ru": "Комод",
+  "uk": "Комод",
+  "ko": "서랍장",
+  "ja": "ひきだし"
+ },
+ "Covered table": {
+  "de": "Tisch mit Decke",
+  "fr": "Table nappée",
+  "es": "Mesa con mantel",
+  "it": "Tavolo con tovaglia",
+  "ru": "Стол со скатертью",
+  "uk": "Стіл зі скатертиною",
+  "ko": "식탁보 탁자",
+  "ja": "テーブルクロス"
+ },
+ "Glass cabinet": {
+  "de": "Vitrine",
+  "fr": "Vitrine",
+  "es": "Vitrina",
+  "it": "Vetrina",
+  "ru": "Витрина",
+  "uk": "Вітрина",
+  "ko": "유리장",
+  "ja": "ガラスだな"
+ },
+ "Ship bunk": {
+  "de": "Koje",
+  "fr": "Couchette",
+  "es": "Litera",
+  "it": "Cuccetta",
+  "ru": "Койка",
+  "uk": "Койка",
+  "ko": "선실 침대",
+  "ja": "ふねの ベッド"
+ },
+ "Cabinet": {
+  "de": "Glasschrank",
+  "fr": "Cabinet",
+  "es": "Gabinete",
+  "it": "Credenza",
+  "ru": "Шкафчик",
+  "uk": "Шафка",
+  "ko": "진열장",
+  "ja": "とだな"
  }
 }

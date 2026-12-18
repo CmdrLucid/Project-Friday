@@ -9063,6 +9063,1137 @@
     "flat": true,
     "note": "NO light model yet (user 2026-12-18): light op 'flat' + 'ground' over the footprint, no automatic box"
    }
+  },
+  "plate_rack": {
+   "name": "Plate rack (room 68)",
+   "group": "inside",
+   "src": 68,
+   "seed": [
+    1,
+    5
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     17152
+    ],
+    [
+     0,
+     1,
+     17152
+    ],
+    [
+     0,
+     2,
+     17152
+    ],
+    [
+     0,
+     3,
+     17152
+    ],
+    [
+     0,
+     4,
+     17152
+    ]
+   ],
+   "fg": [
+    [
+     10,
+     13
+    ],
+    [
+     10,
+     14
+    ],
+    [
+     10,
+     15
+    ],
+    [
+     10,
+     16
+    ],
+    [
+     10,
+     17
+    ],
+    [
+     10,
+     18
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     11,
+     15
+    ],
+    [
+     11,
+     16
+    ],
+    [
+     11,
+     17
+    ],
+    [
+     11,
+     18
+    ],
+    [
+     11,
+     19
+    ],
+    [
+     12,
+     15
+    ],
+    [
+     12,
+     16
+    ],
+    [
+     12,
+     17
+    ],
+    [
+     12,
+     18
+    ],
+    [
+     12,
+     19
+    ],
+    [
+     12,
+     20
+    ],
+    [
+     13,
+     16
+    ],
+    [
+     13,
+     17
+    ],
+    [
+     13,
+     18
+    ],
+    [
+     13,
+     19
+    ],
+    [
+     13,
+     20
+    ],
+    [
+     13,
+     21
+    ],
+    [
+     14,
+     17
+    ],
+    [
+     14,
+     18
+    ],
+    [
+     14,
+     19
+    ],
+    [
+     14,
+     20
+    ],
+    [
+     14,
+     21
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "light": {
+    "mesh": {
+     "file": "proxies/castle_plate_rack_68.obj",
+     "cells": [
+      13,
+      17,
+      13,
+      21
+     ],
+     "src_cell": [
+      13,
+      17
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/castle_plate_rack_68.obj)"
+   }
+  },
+  "spear_rack": {
+   "name": "Spear rack (room 78)",
+   "group": "inside",
+   "src": 78,
+   "seed": [
+    5,
+    16
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     17152
+    ],
+    [
+     0,
+     1,
+     17152
+    ]
+   ],
+   "fg": [
+    [
+     14,
+     23
+    ],
+    [
+     14,
+     24
+    ],
+    [
+     14,
+     25
+    ],
+    [
+     14,
+     26
+    ],
+    [
+     15,
+     23
+    ],
+    [
+     15,
+     24
+    ],
+    [
+     15,
+     25
+    ],
+    [
+     15,
+     26
+    ],
+    [
+     15,
+     27
+    ],
+    [
+     16,
+     24
+    ],
+    [
+     16,
+     26
+    ],
+    [
+     16,
+     27
+    ],
+    [
+     16,
+     28
+    ],
+    [
+     17,
+     27
+    ],
+    [
+     17,
+     28
+    ],
+    [
+     17,
+     29
+    ],
+    [
+     18,
+     28
+    ],
+    [
+     18,
+     29
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "light": {
+    "mesh": {
+     "file": "proxies/castle_spear_rack_78.obj",
+     "cells": [
+      17,
+      28,
+      17,
+      29
+     ],
+     "src_cell": [
+      17,
+      28
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/castle_spear_rack_78.obj)"
+   }
+  },
+  "wardrobe_double": {
+   "name": "Double wardrobe (room 65)",
+   "group": "inside",
+   "src": 65,
+   "seed": [
+    2,
+    19
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     17152
+    ],
+    [
+     0,
+     1,
+     17152
+    ],
+    [
+     0,
+     2,
+     17152
+    ],
+    [
+     0,
+     3,
+     17152
+    ]
+   ],
+   "fg": [
+    [
+     11,
+     27
+    ],
+    [
+     11,
+     28
+    ],
+    [
+     11,
+     29
+    ],
+    [
+     11,
+     30
+    ],
+    [
+     11,
+     31
+    ],
+    [
+     12,
+     28
+    ],
+    [
+     12,
+     29
+    ],
+    [
+     12,
+     30
+    ],
+    [
+     12,
+     31
+    ],
+    [
+     12,
+     32
+    ],
+    [
+     13,
+     29
+    ],
+    [
+     13,
+     30
+    ],
+    [
+     13,
+     31
+    ],
+    [
+     13,
+     32
+    ],
+    [
+     13,
+     33
+    ],
+    [
+     13,
+     34
+    ],
+    [
+     14,
+     30
+    ],
+    [
+     14,
+     31
+    ],
+    [
+     14,
+     32
+    ],
+    [
+     14,
+     33
+    ],
+    [
+     14,
+     34
+    ],
+    [
+     14,
+     35
+    ],
+    [
+     15,
+     31
+    ],
+    [
+     15,
+     32
+    ],
+    [
+     15,
+     33
+    ],
+    [
+     15,
+     34
+    ],
+    [
+     15,
+     35
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "light": {
+    "mesh": {
+     "file": "proxies/castle_wardrobes_65.obj",
+     "cells": [
+      14,
+      31,
+      14,
+      34
+     ],
+     "src_cell": [
+      14,
+      31
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/castle_wardrobes_65.obj)"
+   }
+  },
+  "drawers": {
+   "name": "Chest of drawers (room 65)",
+   "group": "inside",
+   "src": 65,
+   "seed": [
+    3,
+    9
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     17152
+    ]
+   ],
+   "fg": [
+    [
+     12,
+     17
+    ],
+    [
+     12,
+     18
+    ],
+    [
+     13,
+     18
+    ],
+    [
+     13,
+     19
+    ],
+    [
+     13,
+     20
+    ],
+    [
+     13,
+     21
+    ],
+    [
+     14,
+     19
+    ],
+    [
+     14,
+     20
+    ],
+    [
+     14,
+     21
+    ],
+    [
+     14,
+     22
+    ],
+    [
+     15,
+     20
+    ],
+    [
+     15,
+     21
+    ],
+    [
+     15,
+     22
+    ],
+    [
+     16,
+     21
+    ],
+    [
+     16,
+     22
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "light": {
+    "mesh": {
+     "file": "proxies/castle_chest_65.obj",
+     "cells": [
+      15,
+      21,
+      15,
+      23
+     ],
+     "src_cell": [
+      15,
+      21
+     ],
+     "src_z": 0,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/castle_chest_65.obj)"
+   }
+  },
+  "table_cloth": {
+   "name": "Covered table (room 668)",
+   "group": "inside",
+   "src": 668,
+   "seed": [
+    23,
+    15
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ],
+    [
+     0,
+     1,
+     256
+    ],
+    [
+     1,
+     0,
+     256
+    ],
+    [
+     1,
+     1,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     33,
+     24
+    ],
+    [
+     34,
+     24
+    ],
+    [
+     34,
+     25
+    ],
+    [
+     34,
+     26
+    ],
+    [
+     34,
+     27
+    ],
+    [
+     35,
+     25
+    ],
+    [
+     35,
+     26
+    ],
+    [
+     35,
+     27
+    ],
+    [
+     35,
+     28
+    ],
+    [
+     36,
+     26
+    ],
+    [
+     36,
+     27
+    ],
+    [
+     36,
+     28
+    ],
+    [
+     37,
+     26
+    ],
+    [
+     37,
+     27
+    ],
+    [
+     37,
+     28
+    ],
+    [
+     37,
+     29
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "light": {
+    "mesh": {
+     "file": "proxies/merc_cloth_668.obj",
+     "cells": [
+      35,
+      27,
+      36,
+      28
+     ],
+     "src_cell": [
+      35,
+      27
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/merc_cloth_668.obj)"
+   }
+  },
+  "glass_cabinet": {
+   "name": "Glass cabinet (room 622)",
+   "group": "inside",
+   "src": 622,
+   "seed": [
+    14,
+    7
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     17152
+    ],
+    [
+     1,
+     0,
+     17152
+    ]
+   ],
+   "fg": [
+    [
+     22,
+     16
+    ],
+    [
+     22,
+     17
+    ],
+    [
+     23,
+     14
+    ],
+    [
+     23,
+     15
+    ],
+    [
+     23,
+     16
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     24,
+     15
+    ],
+    [
+     24,
+     16
+    ],
+    [
+     24,
+     17
+    ],
+    [
+     25,
+     17
+    ],
+    [
+     25,
+     18
+    ],
+    [
+     26,
+     18
+    ],
+    [
+     26,
+     19
+    ],
+    [
+     27,
+     19
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "cut": [
+    [
+     [
+      -5,
+      -5
+     ],
+     [
+      32,
+      -5
+     ],
+     [
+      32,
+      100
+     ],
+     [
+      -5,
+      100
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "light": {
+    "mesh": {
+     "file": "proxies/merc_glass_622.obj",
+     "cells": [
+      26,
+      19,
+      27,
+      19
+     ],
+     "src_cell": [
+      26,
+      19
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/merc_glass_622.obj)"
+   }
+  },
+  "bunk": {
+   "name": "Ship bunk (room 491)",
+   "group": "inside",
+   "src": 491,
+   "seed": [
+    3,
+    2
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ],
+    [
+     0,
+     1,
+     256
+    ],
+    [
+     1,
+     0,
+     256
+    ],
+    [
+     1,
+     1,
+     256
+    ],
+    [
+     2,
+     0,
+     256
+    ],
+    [
+     2,
+     1,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     13,
+     11
+    ],
+    [
+     14,
+     12
+    ],
+    [
+     14,
+     13
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     15,
+     11
+    ],
+    [
+     15,
+     12
+    ],
+    [
+     15,
+     13
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     15,
+     15
+    ],
+    [
+     16,
+     11
+    ],
+    [
+     16,
+     12
+    ],
+    [
+     16,
+     13
+    ],
+    [
+     16,
+     14
+    ],
+    [
+     16,
+     15
+    ],
+    [
+     17,
+     11
+    ],
+    [
+     17,
+     12
+    ],
+    [
+     17,
+     13
+    ],
+    [
+     17,
+     14
+    ],
+    [
+     17,
+     15
+    ],
+    [
+     18,
+     15
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "cut": [
+    [
+     [
+      66,
+      -5
+     ],
+     [
+      120,
+      -5
+     ],
+     [
+      120,
+      120
+     ],
+     [
+      66,
+      120
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "light": {
+    "mesh": {
+     "file": "proxies/boat_bed_491.obj",
+     "cells": [
+      15,
+      14,
+      17,
+      15
+     ],
+     "src_cell": [
+      15,
+      14
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/boat_bed_491.obj)"
+   }
+  },
+  "cabinet": {
+   "name": "Cabinet (room 673)",
+   "group": "inside",
+   "src": 673,
+   "seed": [
+    8,
+    5
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     17152
+    ],
+    [
+     1,
+     0,
+     17152
+    ],
+    [
+     2,
+     0,
+     17152
+    ],
+    [
+     3,
+     0,
+     17152
+    ]
+   ],
+   "fg": [
+    [
+     17,
+     15
+    ],
+    [
+     17,
+     16
+    ],
+    [
+     18,
+     12
+    ],
+    [
+     18,
+     13
+    ],
+    [
+     18,
+     14
+    ],
+    [
+     18,
+     15
+    ],
+    [
+     18,
+     16
+    ],
+    [
+     18,
+     17
+    ],
+    [
+     19,
+     12
+    ],
+    [
+     19,
+     13
+    ],
+    [
+     19,
+     14
+    ],
+    [
+     19,
+     15
+    ],
+    [
+     19,
+     16
+    ],
+    [
+     19,
+     17
+    ],
+    [
+     19,
+     18
+    ],
+    [
+     20,
+     14
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     20,
+     17
+    ],
+    [
+     21,
+     14
+    ],
+    [
+     21,
+     17
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "cut": [
+    [
+     [
+      -5,
+      -5
+     ],
+     [
+      33.5,
+      -5
+     ],
+     [
+      33.5,
+      100
+     ],
+     [
+      -5,
+      100
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture against a wall in the original, cut from the FG layer ('blob' / 'cut' leave wall pictures, windows and the neighbour furniture behind); light = its confirmed light model",
+   "light": {
+    "mesh": {
+     "file": "proxies/merc_case_673.obj",
+     "cells": [
+      20,
+      17,
+      23,
+      17
+     ],
+     "src_cell": [
+      20,
+      17
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/merc_case_673.obj)"
+   }
   }
  }
 }
