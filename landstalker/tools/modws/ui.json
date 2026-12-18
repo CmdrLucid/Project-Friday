@@ -7664,5 +7664,115 @@
   "uk": "Кам'яний куб",
   "ko": "돌 큐브",
   "ja": "いしの キューブ"
+ },
+ "Bear statue": {
+  "de": "Bärenstatue",
+  "fr": "Statue d'ours",
+  "es": "Estatua de oso",
+  "it": "Statua d'orso",
+  "ru": "Статуя медведя",
+  "uk": "Статуя ведмедя",
+  "ko": "곰 석상",
+  "ja": "くまの ぞう"
+ },
+ "Round well": {
+  "de": "Runder Brunnen",
+  "fr": "Puits rond",
+  "es": "Pozo redondo",
+  "it": "Pozzo rotondo",
+  "ru": "Круглый колодец",
+  "uk": "Кругла криниця",
+  "ko": "둥근 우물",
+  "ja": "まるい いど"
+ },
+ "Dog house": {
+  "de": "Hundehütte",
+  "fr": "Niche",
+  "es": "Caseta",
+  "it": "Cuccia",
+  "ru": "Будка",
+  "uk": "Буда",
+  "ko": "개집",
+  "ja": "いぬごや"
+ },
+ "Planters": {
+  "de": "Blumentrog",
+  "fr": "Jardinière",
+  "es": "Jardinera",
+  "it": "Fioriera",
+  "ru": "Клумба",
+  "uk": "Клумба",
+  "ko": "화단",
+  "ja": "かだん"
+ },
+ "Statue on plinth": {
+  "de": "Denkmal",
+  "fr": "Monument",
+  "es": "Monumento",
+  "it": "Monumento",
+  "ru": "Памятник",
+  "uk": "Пам'ятник",
+  "ko": "기념상",
+  "ja": "どうぞう"
+ },
+ "Orb on a stand": {
+  "de": "Kugelständer",
+  "fr": "Orbe sur socle",
+  "es": "Orbe en pie",
+  "it": "Sfera su base",
+  "ru": "Шар на подставке",
+  "uk": "Куля на підставці",
+  "ko": "받침 구슬",
+  "ja": "だいの たま"
+ },
+ "Dragon statue": {
+  "de": "Drachenstatue",
+  "fr": "Statue de dragon",
+  "es": "Estatua de dragón",
+  "it": "Statua di drago",
+  "ru": "Статуя дракона",
+  "uk": "Статуя дракона",
+  "ko": "용 석상",
+  "ja": "りゅうの ぞう"
+ },
+ "Fire cauldron": {
+  "de": "Feuerkessel",
+  "fr": "Chaudron de feu",
+  "es": "Caldero de fuego",
+  "it": "Calderone",
+  "ru": "Огненный котёл",
+  "uk": "Вогняний казан",
+  "ko": "불 가마솥",
+  "ja": "ひの かま"
+ },
+ "Crystal": {
+  "de": "Kristall",
+  "fr": "Cristal",
+  "es": "Cristal",
+  "it": "Cristallo",
+  "ru": "Кристалл",
+  "uk": "Кристал",
+  "ko": "수정",
+  "ja": "すいしょう"
+ },
+ "Tentacle eye": {
+  "de": "Tentakelauge",
+  "fr": "Œil à tentacules",
+  "es": "Ojo tentáculo",
+  "it": "Occhio tentacolare",
+  "ru": "Глаз со щупальцами",
+  "uk": "Око з щупальцями",
+  "ko": "촉수 눈",
+  "ja": "しょくしゅの め"
+ },
+ "Log pile": {
+  "de": "Holzstapel",
+  "fr": "Tas de bûches",
+  "es": "Pila de troncos",
+  "it": "Cataste di tronchi",
+  "ru": "Поленница",
+  "uk": "Купа колод",
+  "ko": "통나무 더미",
+  "ja": "まるたの やま"
  }
 }

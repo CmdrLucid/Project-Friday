@@ -52,6 +52,10 @@ def light_parts(spec, Hf, room, objdir):
         if h is None: continue                                   # on a hole
         for m, ox, oy, oz in L.get('plants', []): plants.append((m, gx * 16 + ox, gy * 16 + oy, h * 16 + oz))
         if L.get('plantcells'): ops.append({'op': 'plantcells', 'cells': [gx, gy, gx, gy]})
+        if L.get('flat'):                                        # no light model yet: its cells cast / carry no shape (no automatic box)
+            fx = [gx + dx for dx, dy, w in lib[name].get('footprint', [[0, 0, 0]])]; fy = [gy + dy for dx, dy, w in lib[name].get('footprint', [[0, 0, 0]])]
+            ops.append({'op': 'flat', 'cells': [min(fx), min(fy), max(fx), max(fy)]})
+            ops.append({'op': 'ground', 'cells': [min(fx), min(fy), max(fx), max(fy), h * 16], 'replace': True})   # the light sees them at the floor height (no terrace shadow)
         M = L.get('mesh')
         if M:
             dx, dy, dz = (gx - M['src_cell'][0]) * 16, (gy - M['src_cell'][1]) * 16, h * 16 - M['src_z']

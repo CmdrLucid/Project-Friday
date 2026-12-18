@@ -483,7 +483,11 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         for (k = 0; k < m->nfp; k++) { int cx = ax + m->fpo[k][0] + 12, cy = ay + m->fpo[k][1] + 12, h; if (cx < 0 || cy < 0 || cx >= LKR_N || cy >= LKR_N || !inr[cx][cy]) continue;
           h = ((m->fpw[k] >> 8) & 15) - m->g; if (h < 0) h = 0; h += base; w[cx][cy] = (uint16_t)((m->fpw[k] & 0xF000) | ((h > 15 ? 15 : h) << 8)); }
         for (k = 0; k < m->npl; k++) { int16_t *p = R->pl[R->npl++]; p[0] = (int16_t)room; p[1] = m->plm[k]; p[2] = (int16_t)nearbyint(4.0 * (gx * 16 + m->plo[k][0])); p[3] = (int16_t)nearbyint(4.0 * (gy * 16 + m->plo[k][1])); p[4] = (int16_t)(base * 16 + m->plo[k][2]); }
-        if (m->plantcells) { int16_t *q = R->rows[R->nrow++]; q[0] = (int16_t)room; q[1] = 14; q[2] = (int16_t)gx; q[3] = (int16_t)gy; q[4] = (int16_t)gx; q[5] = (int16_t)gy; }
+        if (m->plantcells == 2) { int16_t *q = R->rows[R->nrow++]; int x0 = gx, y0 = gy, x1 = gx, y1 = gy;   /* "flat" (2026-12-18, objects without a light model yet): their cells cast and carry no shape (light op 1), no automatic box */
+          for (k = 0; k < m->nfp; k++) { const int cx = gx + m->fpo[k][0], cy = gy + m->fpo[k][1]; if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy; }
+          q[0] = (int16_t)room; q[1] = 1; q[2] = (int16_t)x0; q[3] = (int16_t)y0; q[4] = (int16_t)x1; q[5] = (int16_t)y1;
+          q = R->rows[R->nrow++]; q[0] = (int16_t)room; q[1] = 12; q[2] = (int16_t)x0; q[3] = (int16_t)y0; q[4] = (int16_t)x1; q[5] = (int16_t)y1; q[6] = (int16_t)(base * 16); q[7] = 1; }   /* + op 12 "ground" with replace: the light sees these cells at the floor height (a raised walkable top such as the log pile cast a terrace shadow) */
+        else if (m->plantcells) { int16_t *q = R->rows[R->nrow++]; q[0] = (int16_t)room; q[1] = 14; q[2] = (int16_t)gx; q[3] = (int16_t)gy; q[4] = (int16_t)gx; q[5] = (int16_t)gy; }
         if (m->mesh) { int dx = (gx - m->src[0]) * 16, dy = (gy - m->src[1]) * 16, dz = base * 16 - m->src[2], mi = R->nmesh++, n2 = 0; int16_t *q = R->rows[R->nrow++]; uint32_t t;
           q[0] = (int16_t)room; q[1] = 5; q[2] = (int16_t)(m->a[0] + dx / 16); q[3] = (int16_t)(m->a[1] + dy / 16); q[4] = (int16_t)(m->a[2] + dx / 16); q[5] = (int16_t)(m->a[3] + dy / 16); q[6] = (int16_t)mi; q[7] = m->a[5]; q[8] = (int16_t)(m->a[6] == -999 ? -999 : m->a[6] + dz);
           R->mesh[mi].su = m->su; R->mesh[mi].tn = m->tn; R->mesh[mi].cells = (int16_t (*)[4])calloc(m->nc + 1, sizeof *R->mesh[mi].cells);

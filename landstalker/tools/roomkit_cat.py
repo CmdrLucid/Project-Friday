@@ -311,7 +311,7 @@ def elements(rom):
         out += n.encode()[:23].ljust(24, b'\0') + struct.pack('<hhhhhH', g, rx - 1184, ry - 192, ew, eh, len(fp))
         out += struct.pack('<%dH' % len(pix), *pix)
         for dx, dy, w in fp: out += struct.pack('<bbH', dx, dy, w)
-        pl = L.get('plants', []); out += struct.pack('<BB', len(pl), 1 if L.get('plantcells') else 0)
+        pl = L.get('plants', []); out += struct.pack('<BB', len(pl), 1 if L.get('plantcells') else 2 if L.get('flat') else 0)   # 2 = "flat": no light model yet, its cells cast / carry no shape (ownroom_compose.c light op 1)
         for m, ox, oy, oz in pl: out += struct.pack('<Bhhh', names.index(m), ox, oy, oz)
         Mx = L.get('mesh')
         if Mx:
