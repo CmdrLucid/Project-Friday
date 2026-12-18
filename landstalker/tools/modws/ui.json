@@ -7225,26 +7225,6 @@
   "ko": "바닥을 눌러 바닥 스위치를 놓는다. 다시 누르면 스위치와 동작을 고른다.",
   "ja": "ゆかを おすと スイッチを おく。 もういちど おすと スイッチと うごきを えらべる。"
  },
- "Round switch": {
-  "de": "Rund",
-  "fr": "Rond",
-  "es": "Redondo",
-  "it": "Tondo",
-  "ru": "Круглый",
-  "uk": "Круглий",
-  "ko": "둥근",
-  "ja": "まるい"
- },
- "Square switch": {
-  "de": "Eckig",
-  "fr": "Carré",
-  "es": "Cuadrado",
-  "it": "Quadrato",
-  "ru": "Квадратный",
-  "uk": "Квадратний",
-  "ko": "네모",
-  "ja": "しかくい"
- },
  "A floor switch needs free floor (no exit, stairs, object, water or figure).": {
   "de": "Ein Bodenschalter braucht freien Boden (kein Ausgang, keine Treppe, kein Objekt, kein Wasser, keine Figur).",
   "fr": "Un interrupteur au sol a besoin d'un sol libre (pas de sortie, d'escalier, d'objet, d'eau ni de personnage).",
@@ -7254,5 +7234,75 @@
   "uk": "Підлоговому перемикачу потрібна вільна підлога (без виходу, сходів, предмета, води й фігури).",
   "ko": "바닥 스위치에는 빈 바닥이 필요하다 (출구, 계단, 물건, 물, 인물 없이).",
   "ja": "ゆかの スイッチには あいた ゆかが ひつよう (でぐち、 かいだん、 もの、 みず、 ひとの ない ところ)。"
+ },
+ "card:trigger": {
+  "de": "Fläche",
+  "fr": "Zone",
+  "es": "Zona",
+  "it": "Zona",
+  "ru": "Зона",
+  "uk": "Зона",
+  "ko": "구역",
+  "ja": "エリア"
+ },
+ "card:chest": {
+  "de": "Holz",
+  "fr": "Bois",
+  "es": "Madera",
+  "it": "Legno",
+  "ru": "Деревянный",
+  "uk": "Дерев'яна",
+  "ko": "나무",
+  "ja": "きの はこ"
+ },
+ "card:chest_box": {
+  "de": "Kiste",
+  "fr": "Caisse",
+  "es": "Caja",
+  "it": "Cassa",
+  "ru": "Ящик",
+  "uk": "Ящик",
+  "ko": "상자",
+  "ja": "はこ"
+ },
+ "card:switch_round": {
+  "de": "Rund",
+  "fr": "Rond",
+  "es": "Redondo",
+  "it": "Tondo",
+  "ru": "Круглый",
+  "uk": "Круглий",
+  "ko": "둥근",
+  "ja": "まるい"
+ },
+ "card:switch_square": {
+  "de": "Eckig",
+  "fr": "Carré",
+  "es": "Cuadrado",
+  "it": "Quadrato",
+  "ru": "Квадратный",
+  "uk": "Квадратний",
+  "ko": "네모",
+  "ja": "しかくい"
+ },
+ "Chest (wood)": {
+  "de": "Truhe (Holz)",
+  "fr": "Coffre (bois)",
+  "es": "Cofre (madera)",
+  "it": "Forziere (legno)",
+  "ru": "Сундук (деревянный)",
+  "uk": "Скриня (дерев'яна)",
+  "ko": "상자 (나무)",
+  "ja": "たからばこ (き)"
+ },
+ "Chest (box)": {
+  "de": "Truhe (Kiste)",
+  "fr": "Coffre (caisse)",
+  "es": "Cofre (caja)",
+  "it": "Forziere (cassa)",
+  "ru": "Сундук (ящик)",
+  "uk": "Скриня (ящик)",
+  "ko": "상자 (박스)",
+  "ja": "たからばこ (はこ)"
  }
 }

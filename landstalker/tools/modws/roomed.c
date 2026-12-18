@@ -81,7 +81,8 @@ static const char *re_elname(const char *n) {   /* the editor's names of the ele
 }
 static const char *re_cardname(const char *n) {   /* a card's short name: back walls only their colour ('Cave wall (green)' -> 'Green'), the door 'Door' (2026-12-12: the long names did not fit the cards) */
     static char b[48]; if (!strcmp(n, "bw_door") || !strcmp(n, "cave_door")) return lk_ws_tr("Cave door");
-    if (!strcmp(n, "switch_round")) return lk_ws_tr("Round switch"); if (!strcmp(n, "switch_square")) return lk_ws_tr("Square switch");   /* floor switches (2026-12-18) */
+    { static const char *const ck[][2] = { { "trigger", "Trigger area" }, { "chest", "Wooden" }, { "chest_box", "Box" }, { "switch_round", "Round" }, { "switch_square", "Square" } };   /* cards whose full names did not fit (user 2026-12-18: 'where something is cut off, fix it'): own short card words, ui.json key "card:<item>" */
+      for (size_t i = 0; i < sizeof ck / sizeof ck[0]; i++) if (!strcmp(n, ck[i][0])) { snprintf(b, sizeof b, "card:%s", n); const char *t = lk_ws_tr(b); return strncmp(t, "card:", 5) ? t : ck[i][1]; } }
     if (!strncmp(n, "bw:", 3)) { const char *l = re_elname(n), *o = strchr(l, '('), *c = o ? strchr(o, ')') : NULL; if (o && c && c > o + 1) { snprintf(b, sizeof b, "%.*s", (int)(c - o - 1), o + 1); if (b[0] >= 'a' && b[0] <= 'z') b[0] -= 32; return b; } return l; }
     return re_elname(n);
 }
@@ -1246,7 +1247,8 @@ static void lk_re_page(void) {
         static const char *const D[4] = { "NE", "SE", "SW", "NW" }; re_fig *F = &re_m.f[re_fpi]; char nb[240];
         const int px = re_cx0 + 4, py = re_cy0 + 4, pw = 300 < cw - 8 ? 300 : cw - 8; int yy = py + 6, row = 0;
         int lx = 70; { static const char *const lb[5] = { "Name", "Facing", "Movement", "Walk range", "Appears while" }; for (int q = 0; q < (re_ischest(F) ? 5 : 4); q++) { const int w = ws_tw(lk_ws_tr(lb[q])) + 14; if (w > lx) lx = w; } }   /* label column as wide as the longest label (German 'Blickrichtung' ran under the arrow) */
-        const int nrows = 2 + F->npage + (F->npage < RE_FPG ? 1 : 0) + 1 + (re_ischest(F) ? 1 : 0), ph = 6 + 16 + 4 * 15 + 14 + (nrows - 3) * 14 + 24;   /* (chests: + the switch row, 2026-12-18) */ re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph;
+        const char *note = lk_ws_tr(re_isfoe(F) && F->fight ? "A wave comes whole when every enemy before it is defeated." : re_ischest(F) ? "A wooden chest. The small chests enemies drop stay the game's own random drops." : "Always (text pages; tabs with story flags come later)"); const int nnl = re_nlines(note, pw - 16);   /* the note line wraps (user 2026-12-18: 'where something is cut off, fix it') */
+        const int nrows = 2 + F->npage + (F->npage < RE_FPG ? 1 : 0) + 1 + (re_ischest(F) ? 1 : 0), ph = 6 + 16 + 4 * 15 + 14 * nnl + (nrows - 3) * 14 + 24;   /* (chests: + the switch row, 2026-12-18) */ re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph;
         re_pill(px, py, pw, ph, RE_PANEL); re_frame(px, py, pw, ph, WS_GOLD);
         snprintf(nb, sizeof nb, "%s · %s %d", re_elname(F->fig), lk_ws_tr("Figure"), re_fpi + 1); ws_text(px + 8, yy, nb, WS_GOLD, pw - 16); yy += 16;
         /* row 0: name */ { const int ty = re_typing == 2; ws_text(px + 8, yy, lk_ws_tr("Name"), RE_DIM, 0); const char *nm = ty ? re_tbuf : F->name; re_pill(px + lx, yy - 1, pw - lx - 8, 13, ty ? RE_LINE : RE_CARD); const int xe = ws_text(px + lx + 4, yy, nm, RE_TXT, pw - lx - 16);
@@ -1263,16 +1265,16 @@ static void lk_re_page(void) {
           ws_text(px + 8, yy, lk_ws_tr(chs ? "Gold" : "Walk range"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); if (tg) re_pill(px + lx + 16, yy - 1, 28, 13, RE_LINE); ws_text(px + lx + (chs ? 18 : 26), yy, nb, (chs ? F->gold > 0 : F->move) ? WS_GOLD : RE_DIM, 0); if (chs && F->gold > 0) ws_hit(px + lx + 15, yy - 1, px + lx + 45, yy + 12, WSH_RE, REH_FAREA * 100 + 2, NULL); re_pill(px + lx + 46, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 51, yy + 2, 1, RE_TXT);
           ws_hit(px + lx, yy - 1, px + lx + 14, yy + 12, WSH_RE, REH_FAREA * 100, NULL); ws_hit(px + lx + 46, yy - 1, px + lx + 60, yy + 12, WSH_RE, REH_FAREA * 100 + 1, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 15; row++; }
         if (re_isfoe(F) && F->fight) {   /* fighting enemies (2026-12-16): instead of text pages, Count (row 4 = the new-page row of figures) */
-            ws_text(px + 8, yy, lk_ws_tr("A wave comes whole when every enemy before it is defeated."), RE_DIM, pw - 16); yy += 14;
+            ws_wrap(px + 8, yy, pw - 16, nnl, note, RE_DIM); yy += 14 * nnl;
             { snprintf(nb, sizeof nb, "%d", F->count > 0 ? F->count : 1); ws_text(px + 8, yy, lk_ws_tr("Count"), RE_DIM, 0); re_pill(px + lx, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 4, yy + 2, -1, RE_TXT); ws_text(px + lx + 22, yy, nb, WS_GOLD, 0); re_pill(px + lx + 46, yy - 1, 14, 13, RE_CARD); re_tri(px + lx + 51, yy + 2, 1, RE_TXT);
               ws_hit(px + lx, yy - 1, px + lx + 14, yy + 12, WSH_RE, REH_FPADD * 100, NULL); ws_hit(px + lx + 46, yy - 1, px + lx + 60, yy + 12, WSH_RE, REH_FPADD * 100 + 1, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 14; row++; } }
         else if (re_ischest(F)) {   /* chests (2026-12-16): instead of text pages, 'appears when the room is cleared' (row 4 = the new-page row of figures) */
-            ws_text(px + 8, yy, lk_ws_tr("A wooden chest. The small chests enemies drop stay the game's own random drops."), RE_DIM, pw - 16); yy += 14;
+            ws_wrap(px + 8, yy, pw - 16, nnl, note, RE_DIM); yy += 14 * nnl;
             { const char *lt = lk_ws_tr("Appears when the room is cleared"), *ov = lk_ws_tr(F->after ? "On" : "Off"); const int wv = ws_tw(ov) + 14;
               ws_text(px + 8, yy, lt, RE_DIM, pw - 24 - wv); re_pill(px + pw - 6 - wv, yy - 2, wv, 15, F->after ? 0xFF2A5A30u : RE_CARD); ws_text(px + pw - 6 - wv + 7, yy - 1, ov, F->after ? WS_GOLD : RE_TXT, 0);
               ws_hit(px + 4, yy - 2, px + pw - 6, yy + 13, WSH_RE, REH_FPADD * 100, NULL); if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 14; row++; }
             { re_sw_row(px, yy + 1, pw, lx, lk_ws_tr("Appears while"), F->swp, &F->swoff, REH_FSW, re_fprow == row); yy += 14; row++; } }   /* 2026-12-18: a chest that waits for a switch (row 5) */
-        else { ws_text(px + 8, yy, lk_ws_tr("Always (text pages; tabs with story flags come later)"), RE_DIM, pw - 16); yy += 14;
+        else { ws_wrap(px + 8, yy, pw - 16, nnl, note, RE_DIM); yy += 14 * nnl;
         for (int k = 0; k < F->npage; k++) { const int ty = re_typing == 3 && re_tpage == k; snprintf(nb, sizeof nb, "%d", k + 1); ws_text(px + 8, yy, nb, RE_DIM, 0);
             re_pill(px + 22, yy - 1, pw - 48, 13, ty ? RE_LINE : RE_CARD); const int xe = ws_text(px + 26, yy, ty ? re_tbuf : F->page[k], RE_TXT, pw - 56); if (ty && (SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, yy, 1, 11, WS_GOLD);
             ws_hit(px + 22, yy - 1, px + pw - 26, yy + 12, WSH_RE, REH_FPG * 100 + k, NULL); ws_text(px + pw - 18, yy, "x", 0xFFE08080u, 0); ws_hit(px + pw - 22, yy - 1, px + pw - 6, yy + 12, WSH_RE, REH_FPDEL * 100 + k, NULL);
