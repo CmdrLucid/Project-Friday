@@ -7244,5 +7244,15 @@
   "uk": "Квадратний",
   "ko": "네모",
   "ja": "しかくい"
+ },
+ "A floor switch needs free floor (no exit, stairs, object, water or figure).": {
+  "de": "Ein Bodenschalter braucht freien Boden (kein Ausgang, keine Treppe, kein Objekt, kein Wasser, keine Figur).",
+  "fr": "Un interrupteur au sol a besoin d'un sol libre (pas de sortie, d'escalier, d'objet, d'eau ni de personnage).",
+  "es": "Un interruptor de suelo necesita suelo libre (sin salida, escalera, objeto, agua ni personaje).",
+  "it": "Un interruttore a pavimento ha bisogno di pavimento libero (niente uscite, scale, oggetti, acqua o personaggi).",
+  "ru": "Напольному переключателю нужен свободный пол (без выхода, лестницы, предмета, воды и фигуры).",
+  "uk": "Підлоговому перемикачу потрібна вільна підлога (без виходу, сходів, предмета, води й фігури).",
+  "ko": "바닥 스위치에는 빈 바닥이 필요하다 (출구, 계단, 물건, 물, 인물 없이).",
+  "ja": "ゆかの スイッチには あいた ゆかが ひつよう (でぐち、 かいだん、 もの、 みず、 ひとの ない ところ)。"
  }
 }

@@ -344,7 +344,7 @@ static int lk_fo_pickhome(void) {   /* v4: the page whose live enemy (Flags2 bit
   for (p = 0; p < lk_fo_np; p++) for (i = 0; i < 15; i++) {   /* v17 (bug test of chests): Nigel next to a chest (at most 2 cells) -> its page goes into the slots, else CheckOpenChest $007052 (slots only) never finds it */
     const uint8_t *e = p == lk_fo_res ? NULL : lk_fo_page[p] + 128 * i; const int x = e ? e[0] : bus_read8(0xFF5480u + 128u * (uint32_t)i); int y, t, f1;
     if (x & 0x80) break; y = e ? e[1] : bus_read8(0xFF5481u + 128u * (uint32_t)i); t = e ? e[0x3B] : bus_read8(0xFF54BBu + 128u * (uint32_t)i); f1 = e ? e[8] : bus_read8(0xFF5488u + 128u * (uint32_t)i);
-    if (t == 18 && x != 0x7F && !(f1 & 1) && abs(x - px) <= 2 && abs(y - py) <= 2) return p; }
+    if ((t == 18 || t == 84 || t == 85) && x != 0x7F && !(f1 & 1) && abs(x - px) <= 2 && abs(y - py) <= 2) return p; }   /* (v29 bug test: floor switches too - in another page Nigel walked over it, no SpriteUnderneath link) */
   return bp;
 }
 static int lk_fo_end(void) { int i; for (i = 0; i < 15; i++) if (bus_read8(0xFF5480u + 128u * (uint32_t)i) & 0x80) return i; return 15; }
@@ -685,8 +685,11 @@ static void lk_fo_acts(int acts, int sw, int undo, const char *who, int i) {   /
 static void lk_fo_platestep(void) {   /* floor switches: Nigel on one = pressed */
   int q; const int link = (bus_read8(0xFF5430u) << 8) | bus_read8(0xFF5431u);
   { static int ol = -1; if (lk_fo_dbg > 0 && link != ol) { printf("ownfoe: frame %ld: Nigel's SpriteUnderneath (+30) = %04X\n", platform_frame_number(), link); fflush(stdout); } ol = link; }   /* test aid (LANDSTALKER_OWNFOE_LOG) */
+  if (lk_fo_dbg > 0 && lk_fo_npl && platform_frame_number() % 20 == 0) { printf("ownfoe: frame %ld: floor switch 0 in page %d slot %d (slots hold page %d of %d), Nigel at %d,%d\n", platform_frame_number(), lk_fo_pp[0], lk_fo_ps[0], lk_fo_res, lk_fo_np, bus_read8(0xFF5400u), bus_read8(0xFF5401u)); fflush(stdout); }   /* test aid (LANDSTALKER_OWNFOE_LOG) */
   for (q = 0; q < lk_fo_npl; q++) { int on; if (lk_fo_ps[q] < 0) continue;
-    on = (lk_fo_pp[q] < 0 || lk_fo_pp[q] == lk_fo_res) && link == 0x80 * (lk_fo_ps[q] + 1);   /* (+30 = the offset from $FF5400 of the entity he stands on, $FFFF none; measured: slot 6 -> $0380) */
+    on = (lk_fo_pp[q] < 0 || lk_fo_pp[q] == lk_fo_res) && link == 0x80 * (lk_fo_ps[q] + 1);
+    if (!on && bus_read8(0xFF5400u) == lk_fo_pl[q][0] && bus_read8(0xFF5401u) == lk_fo_pl[q][1]) {   /* (bug test: in a room with enemy pages the +30 link never came although Nigel stood on the switch's cell; the switch is 1 unit high: his cell + his Z at its height (not in a jump over it) count too) */
+      const int nz = (bus_read8(0xFF5412u) << 8) | bus_read8(0xFF5413u), pz = (lk_fo_eget(lk_fo_pp[q], lk_fo_ps[q], 0x12) << 8) | lk_fo_eget(lk_fo_pp[q], lk_fo_ps[q], 0x13); on = nz >= pz - 2 && nz <= pz + 4; }   /* (+30 = the offset from $FF5400 of the entity he stands on, $FFFF none; measured: slot 6 -> $0380) */
     if (on && !lk_fo_pdn[q]) { lk_fo_pdn[q] = 1; lk_fo_face(lk_fo_pp[q], lk_fo_ps[q], 0x80); lk_fo_snd(0x018C26u);
       if (lk_fo_pl[q][5] || !((lk_fo_pfired >> q) & 1)) lk_fo_acts(lk_fo_pl[q][6], lk_fo_pl[q][4], 0, "floor switch", q); lk_fo_pfired |= 1 << q; }   /* (a 'stay' one acts once per visit) */
     else if (!on && lk_fo_pdn[q] && lk_fo_pl[q][5]) { lk_fo_pdn[q] = 0; lk_fo_face(lk_fo_pp[q], lk_fo_ps[q], 0x00); lk_fo_acts(lk_fo_pl[q][6], lk_fo_pl[q][4], 1, "floor switch", q); } }
@@ -749,7 +752,7 @@ static void lk_fo_rec(const lk_or_t *r, int q2, uint8_t *rec, int16_t *cell) {  
 static int lk_fo_plrec(int q, uint8_t *rec, int16_t *cell) {   /* v29: our record of floor switch q (template = the first placement of 85 round / 84 square in the original, behaviour 0); pressed look when its switch is on already (a 'stay' one with switch_on) */
   const int t = lk_fo_pl[q][3] ? 84 : 85; int down;
   if (!lk_fo_has[t]) return 0; memcpy(rec, lk_fo_tpl[t], 8);
-  down = !lk_fo_pl[q][5] && lk_fo_pl[q][4] >= 0 && (((lk_fo_pl[q][6] & LKR_TA_SWON) && lk_fo_cbit(lk_fo_pl[q][4])) || ((lk_fo_pl[q][6] & LKR_TA_SWOFF) && !lk_fo_cbit(lk_fo_pl[q][4])));
+  down = !lk_fo_pl[q][5] && lk_fo_pl[q][4] >= 0 && (lk_fo_pl[q][6] & LKR_TA_SWON) && lk_fo_cbit(lk_fo_pl[q][4]);   /* (bug test: not for 'switch_off' ones - every switch starts off, they looked pressed from the start) */
   lk_fo_pdn[q] = down; if (down) lk_fo_pfired |= 1 << q;
   rec[0] = (uint8_t)((lk_fo_pl[q][0] & 0x3F) | (down ? 0x80 : 0x00)); rec[1] = (uint8_t)((lk_fo_pl[q][1] & 0x3F) | (rec[1] & 0xC0)); rec[3] = (uint8_t)(rec[3] | 0xC0);
   rec[6] = (uint8_t)((rec[6] & 0xF0) | (lk_fo_pl[q][2] & 0x0F)); rec[7] = 0; rec[4] = (uint8_t)(rec[4] & ~3);

@@ -378,7 +378,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OWNFOE_CHESTTYPE` **(test aid)** (tools/patch_ownfoe.py) - test aid: another entity type with the chest's record (pictures of the item box 96) [docs: HANDOFF]
 - `LANDSTALKER_OWNFOE_FRONT` **(test aid)** (tools/patch_ownfoe.py) - test aid LANDSTALKER_OWNFOE_FRONT: the other pages' enemies always in front (depth test off for them) [docs: ENEMY_SWAP_PLAN]
 - `LANDSTALKER_OWNFOE_GATES` **(test aid)** (tools/patch_ownfoe.py) - test aid "t0:f0,t1:f1,t2:f2,t3:f3": gate type + facing per exit direction NE / SE / SW / NW (f -1 = the template's) [docs: ENEMY_SWAP_PLAN]
-- `LANDSTALKER_OWNFOE_LOG` **(test aid)** (tools/patch_ownfoe.py) - test aid LANDSTALKER_OWNFOE_FRONT: the other pages' enemies always in front (depth test off for them) [docs: ENEMY_SWAP_PLAN, HANDOFF]
+- `LANDSTALKER_OWNFOE_LOG` **(test aid)** (tools/patch_ownfoe.py) - test aid LANDSTALKER_OWNFOE_FRONT: the other pages' enemies always in front (depth test off for them) [docs: DEBUGGING, ENEMY_SWAP_PLAN, HANDOFF]
 - `LANDSTALKER_OWNFOE_NOBLOCK` **(test aid)** (tools/patch_ownfoe.py) - test aid: no obstacles between pages (before / after) [docs: ENEMY_SWAP_PLAN]
 - `LANDSTALKER_OWNFOE_NOEXTRA` **(test aid)** (tools/patch_ownfoe.py) - test aid: the other pages are not drawn (before / after pictures) [docs: ENEMY_SWAP_PLAN]
 - `LANDSTALKER_OWNFOE_NOLIGHT` **(test aid)** (tools/patch_ownfoe.py) - test aid: the other pages' enemies stay out of the light list (before / after pictures of their light + shadows) [docs: ENEMY_SWAP_PLAN]

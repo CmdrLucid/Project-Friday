@@ -285,7 +285,7 @@ static int re_sw_list(int *L) { int n = 0; if (!re_swl) re_sw_io(0); for (int v 
 static void re_sw_step(int *swp, int *swoff, int d) {   /* the switch chooser: (no switch) -> each switch (with swoff: 'is on', 'is off') -> 'New switch' (makes one) -> (no switch) ... */
     int L[208]; const int n = re_sw_list(L), per = swoff ? 2 : 1, np = 1 + n * per + 1; int pos = 0;
     for (int i = 0; i < n; i++) if (*swp == L[i] + 1) pos = 1 + i * per + (swoff && *swoff ? 1 : 0);
-    pos = (pos + d + np) % np;
+    pos = (pos + d + np) % np; if (d < 0 && pos == np - 1) pos = np - 2;   /* (bug test: going back never makes a new switch; only 'next' after the last one does) */
     if (pos == 0) { *swp = 0; if (swoff) *swoff = 0; return; }
     if (pos == np - 1) { const int v = re_sw_new(); if (v >= 0) { *swp = v + 1; if (swoff) *swoff = 0; re_say("New switch made. Click its name to rename it.", WS_GREEN); } else *swp = 0; return; }
     *swp = L[(pos - 1) / per] + 1; if (swoff) *swoff = (pos - 1) % per;
@@ -426,6 +426,7 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
           for (int i = 0; i < m->ne && !bad; i++) { const re_exit *q = &m->e[i]; for (int j = 0; j < q->width; j++) if (q->x + ((q->dir == 0 || q->dir == 2) ? j : 0) == x && q->y + ((q->dir == 1 || q->dir == 3) ? j : 0) == y) bad = 1; }
           if (!bad && re_R && x + 12 < 74 && y + 12 < 74) { const uint16_t w = re_R->hm[(y + 12) * 74 + x + 12]; int was = 0; for (int i = 0; i < re_R->nfig; i++) if (re_R->fig[i].x == x && re_R->fig[i].y == y) was = 1;   /* (the composed picture may still hold an erased figure here) */
             if ((w & 0x20FF) || ((w & 0x4000) && !was)) bad = 1; }
+          if (!bad) for (int i = 0; i < m->nt; i++) if (m->t[i].plate && m->t[i].x0 == x && m->t[i].y0 == y) bad = 1;   /* (2026-12-18: not on a floor switch) */
           if (bad) { re_say("A figure needs free floor (no exit, stairs, object or water).", WS_RED); return; } }
         if (m->nf >= RE_MAXF) { re_say("The editor holds 128 figures per room.", WS_RED); return; }
         re_fig *F = &m->f[m->nf]; memset(F, 0, sizeof *F); snprintf(F->fig, sizeof F->fig, "%s", it); F->x = x; F->y = y; F->face = 2; F->area = 2; snprintf(F->name, sizeof F->name, "%s", re_elname(it));
@@ -442,6 +443,10 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         if (re_item > 0 && !re_rect) {   /* a FLOOR SWITCH card (2026-12-18): a click on the floor sets one (with a new switch it turns on), a click on an area / floor switch opens its window */
             if (k >= 0) { re_selt = k; re_tpop = 1; re_tprow = 0; re_msg[0] = 0; return; }
             if (!m->h[x][y]) { re_say("A floor switch needs floor.", WS_RED); return; }
+            { int bad = re_figat(x, y) >= 0;   /* (bug test 2026-12-18: the composer leaves a floor switch out on an exit door, an object, stairs, water or a figure's cell) */
+              for (int i = 0; i < m->ne && !bad; i++) { const re_exit *q = &m->e[i]; for (int j = 0; j < q->width; j++) if (q->x + ((q->dir == 0 || q->dir == 2) ? j : 0) == x && q->y + ((q->dir == 1 || q->dir == 3) ? j : 0) == y) bad = 1; }
+              if (!bad && re_R && x + 12 < 74 && y + 12 < 74) { const uint16_t w = re_R->hm[(y + 12) * 74 + x + 12]; int was = 0; for (int i = 0; i < re_R->nfig; i++) if (re_R->fig[i].x == x && re_R->fig[i].y == y) was = 1; if ((w & 0x20FF) || ((w & 0x4000) && !was)) bad = 1; }
+              if (bad) { re_say("A floor switch needs free floor (no exit, stairs, object, water or figure).", WS_RED); return; } }
             if (m->nt >= RE_MAXT) { re_say("At most 16 trigger areas and floor switches per room.", WS_RED); return; }
             { const char *it8 = re_items(8, re_item); re_trig *T = &m->t[m->nt++]; T->x0 = T->x1 = x; T->y0 = T->y1 = y; T->plate = it8 && !strcmp(it8, "switch_square") ? 2 : 1; T->hold = 0; T->acts = re_tbit("switch_on"); T->swp = 0;
               { const int v = re_sw_new(); if (v >= 0) T->swp = v + 1; } }
