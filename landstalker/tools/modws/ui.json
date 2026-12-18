@@ -7394,5 +7394,275 @@
   "uk": "Ящик",
   "ko": "나무 상자",
   "ja": "きばこ"
+ },
+ "Barrel": {
+  "de": "Fass",
+  "fr": "Tonneau",
+  "es": "Barril",
+  "it": "Botte",
+  "ru": "Бочка",
+  "uk": "Бочка",
+  "ko": "통",
+  "ja": "たる"
+ },
+ "Jar": {
+  "de": "Krug",
+  "fr": "Jarre",
+  "es": "Tinaja",
+  "it": "Giara",
+  "ru": "Кувшин",
+  "uk": "Глечик",
+  "ko": "항아리",
+  "ja": "つぼ"
+ },
+ "Long table": {
+  "de": "Langer Tisch",
+  "fr": "Longue table",
+  "es": "Mesa larga",
+  "it": "Tavolo lungo",
+  "ru": "Длинный стол",
+  "uk": "Довгий стіл",
+  "ko": "긴 탁자",
+  "ja": "ながい テーブル"
+ },
+ "Table": {
+  "de": "Tisch",
+  "fr": "Table",
+  "es": "Mesa",
+  "it": "Tavolo",
+  "ru": "Стол",
+  "uk": "Стіл",
+  "ko": "탁자",
+  "ja": "テーブル"
+ },
+ "Small table": {
+  "de": "Kleiner Tisch",
+  "fr": "Petite table",
+  "es": "Mesa pequeña",
+  "it": "Tavolino",
+  "ru": "Столик",
+  "uk": "Столик",
+  "ko": "작은 탁자",
+  "ja": "ちいさな テーブル"
+ },
+ "Gold table": {
+  "de": "Goldtisch",
+  "fr": "Table dorée",
+  "es": "Mesa dorada",
+  "it": "Tavolo dorato",
+  "ru": "Золотой стол",
+  "uk": "Золотий стіл",
+  "ko": "금빛 탁자",
+  "ja": "きんの テーブル"
+ },
+ "Laid table": {
+  "de": "Esstisch",
+  "fr": "Table dressée",
+  "es": "Mesa puesta",
+  "it": "Tavola apparecchiata",
+  "ru": "Накрытый стол",
+  "uk": "Накритий стіл",
+  "ko": "차려진 식탁",
+  "ja": "しょくたく"
+ },
+ "Ship table": {
+  "de": "Schiffstisch",
+  "fr": "Table de navire",
+  "es": "Mesa de barco",
+  "it": "Tavolo di bordo",
+  "ru": "Корабельный стол",
+  "uk": "Корабельний стіл",
+  "ko": "배 탁자",
+  "ja": "ふねの テーブル"
+ },
+ "Stool": {
+  "de": "Hocker",
+  "fr": "Tabouret",
+  "es": "Taburete",
+  "it": "Sgabello",
+  "ru": "Табурет",
+  "uk": "Табурет",
+  "ko": "의자",
+  "ja": "こしかけ"
+ },
+ "Bench": {
+  "de": "Bank",
+  "fr": "Banc",
+  "es": "Banco",
+  "it": "Panca",
+  "ru": "Скамья",
+  "uk": "Лава",
+  "ko": "벤치",
+  "ja": "ベンチ"
+ },
+ "Sofa": {
+  "de": "Sofa",
+  "fr": "Sofa",
+  "es": "Sofá",
+  "it": "Divano",
+  "ru": "Диван",
+  "uk": "Диван",
+  "ko": "소파",
+  "ja": "ソファ"
+ },
+ "Bed": {
+  "de": "Bett",
+  "fr": "Lit",
+  "es": "Cama",
+  "it": "Letto",
+  "ru": "Кровать",
+  "uk": "Ліжко",
+  "ko": "침대",
+  "ja": "ベッド"
+ },
+ "Wardrobe": {
+  "de": "Schrank",
+  "fr": "Armoire",
+  "es": "Armario",
+  "it": "Armadio",
+  "ru": "Шкаф",
+  "uk": "Шафа",
+  "ko": "옷장",
+  "ja": "たんす"
+ },
+ "Bookshelf": {
+  "de": "Bücherregal",
+  "fr": "Bibliothèque",
+  "es": "Estantería",
+  "it": "Libreria",
+  "ru": "Книжная полка",
+  "uk": "Книжкова полиця",
+  "ko": "책장",
+  "ja": "ほんだな"
+ },
+ "Crystal ball": {
+  "de": "Kristallkugel",
+  "fr": "Boule de cristal",
+  "es": "Bola de cristal",
+  "it": "Sfera di cristallo",
+  "ru": "Хрустальный шар",
+  "uk": "Кришталева куля",
+  "ko": "수정구",
+  "ja": "すいしょうだま"
+ },
+ "Lectern": {
+  "de": "Lesepult",
+  "fr": "Lutrin",
+  "es": "Atril",
+  "it": "Leggio",
+  "ru": "Кафедра",
+  "uk": "Пюпітр",
+  "ko": "독서대",
+  "ja": "どくしょだい"
+ },
+ "Altar": {
+  "de": "Altar",
+  "fr": "Autel",
+  "es": "Altar",
+  "it": "Altare",
+  "ru": "Алтарь",
+  "uk": "Вівтар",
+  "ko": "제단",
+  "ja": "さいだん"
+ },
+ "Angel statue": {
+  "de": "Engelsstatue",
+  "fr": "Statue d'ange",
+  "es": "Estatua de ángel",
+  "it": "Statua d'angelo",
+  "ru": "Статуя ангела",
+  "uk": "Статуя ангела",
+  "ko": "천사상",
+  "ja": "てんしの ぞう"
+ },
+ "Knight": {
+  "de": "Ritter",
+  "fr": "Chevalier",
+  "es": "Caballero",
+  "it": "Cavaliere",
+  "ru": "Рыцарь",
+  "uk": "Лицар",
+  "ko": "기사",
+  "ja": "きし"
+ },
+ "Armour": {
+  "de": "Rüstung",
+  "fr": "Armure",
+  "es": "Armadura",
+  "it": "Armatura",
+  "ru": "Доспехи",
+  "uk": "Обладунок",
+  "ko": "갑옷",
+  "ja": "よろい"
+ },
+ "Brazier": {
+  "de": "Feuerschale",
+  "fr": "Brasero",
+  "es": "Brasero",
+  "it": "Braciere",
+  "ru": "Жаровня",
+  "uk": "Жаровня",
+  "ko": "화로",
+  "ja": "かがりび"
+ },
+ "Sack": {
+  "de": "Sack",
+  "fr": "Sac",
+  "es": "Saco",
+  "it": "Sacco",
+  "ru": "Мешок",
+  "uk": "Мішок",
+  "ko": "자루",
+  "ja": "ふくろ"
+ },
+ "Low box": {
+  "de": "Flache Kiste",
+  "fr": "Caisse basse",
+  "es": "Caja baja",
+  "it": "Cassa bassa",
+  "ru": "Низкий ящик",
+  "uk": "Низька скриня",
+  "ko": "낮은 상자",
+  "ja": "ひくい はこ"
+ },
+ "Bollard": {
+  "de": "Poller",
+  "fr": "Bollard",
+  "es": "Bolardo",
+  "it": "Bitta",
+  "ru": "Кнехт",
+  "uk": "Кнехт",
+  "ko": "계선주",
+  "ja": "ボラード"
+ },
+ "Stone face": {
+  "de": "Steingesicht",
+  "fr": "Visage de pierre",
+  "es": "Rostro de piedra",
+  "it": "Volto di pietra",
+  "ru": "Каменное лицо",
+  "uk": "Кам'яне обличчя",
+  "ko": "돌 얼굴",
+  "ja": "いしの かお"
+ },
+ "Lighthouse": {
+  "de": "Leuchtturm",
+  "fr": "Phare",
+  "es": "Faro",
+  "it": "Faro",
+  "ru": "Маяк",
+  "uk": "Маяк",
+  "ko": "등대",
+  "ja": "とうだい"
+ },
+ "Stone cube": {
+  "de": "Steinwürfel",
+  "fr": "Cube de pierre",
+  "es": "Cubo de piedra",
+  "it": "Cubo di pietra",
+  "ru": "Каменный куб",
+  "uk": "Кам'яний куб",
+  "ko": "돌 큐브",
+  "ja": "いしの キューブ"
  }
 }

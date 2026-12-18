@@ -1,6 +1,6 @@
 {
  "version": 1,
- "about": "Element library for own rooms (docs/ROOM_EDITOR_PLAN.md). Only recipes: source room, its height map cell (seed), the picture cells (FG / BG of romroom.arrays) and the footprint; the pictures come from the player's ROM. Picture rule: HM cell (hx, hy) at height h = BG cell (hx + 12 - h, hy + 12 - h).",
+ "about": "Element library for own rooms (docs/ROOM_EDITOR_PLAN.md). Only recipes: source room, its height map cell (seed), the picture cells (FG / BG of romroom.arrays) and the footprint; the pictures come from the player's ROM. Picture rule: HM cell (hx, hy) at height h = BG cell (hx + 12 - h, hy + 12 - h). Furniture (2026-12-18, group 'inside'): cut from the FG layer only (bg [] = the floor of the source room stays behind), 'blob' f = only the pixel groups of at least f x the biggest one (wall pictures / candles in the same cells go), 'holes' = BG cells inside the FG's convex hull show (roomkit.blob_keep).",
  "elements": {
   "stone_pillar": {
    "name": "Stone pillar (Greenmaze shrine)",
@@ -3520,6 +3520,3463 @@
      "src_z": 16
     },
     "note": "the measured stone block model of Mercator (remake/recipes/stone_cube_486, params_632)"
+   }
+  },
+  "barrel": {
+   "name": "Barrel (room 71)",
+   "group": "inside",
+   "src": 71,
+   "seed": [
+    2,
+    3
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     512
+    ]
+   ],
+   "fg": [
+    [
+     12,
+     12
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     13,
+     14
+    ],
+    [
+     14,
+     14
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/barrel_71.obj",
+     "cells": [
+      14,
+      15,
+      14,
+      15
+     ],
+     "src_cell": [
+      14,
+      15
+     ],
+     "src_z": 16,
+     "floor": 16
+    },
+    "note": "the light model of the original room (data/proxies/barrel_71.obj)"
+   }
+  },
+  "jar": {
+   "name": "Jar (room 607)",
+   "group": "inside",
+   "src": 607,
+   "seed": [
+    18,
+    13
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     28,
+     22
+    ],
+    [
+     29,
+     23
+    ],
+    [
+     29,
+     24
+    ],
+    [
+     30,
+     24
+    ],
+    [
+     30,
+     25
+    ],
+    [
+     31,
+     25
+    ],
+    [
+     31,
+     26
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/jar_607.obj",
+     "cells": [
+      30,
+      25,
+      30,
+      25
+     ],
+     "src_cell": [
+      30,
+      25
+     ],
+     "src_z": 0,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/jar_607.obj)"
+   }
+  },
+  "table_long": {
+   "name": "Long table (room 65)",
+   "group": "inside",
+   "src": 65,
+   "seed": [
+    7,
+    22
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ],
+    [
+     0,
+     1,
+     256
+    ],
+    [
+     0,
+     2,
+     256
+    ],
+    [
+     0,
+     3,
+     256
+    ],
+    [
+     1,
+     0,
+     256
+    ],
+    [
+     1,
+     1,
+     256
+    ],
+    [
+     1,
+     2,
+     256
+    ],
+    [
+     1,
+     3,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     18,
+     32
+    ],
+    [
+     18,
+     33
+    ],
+    [
+     18,
+     34
+    ],
+    [
+     18,
+     35
+    ],
+    [
+     18,
+     36
+    ],
+    [
+     19,
+     32
+    ],
+    [
+     19,
+     33
+    ],
+    [
+     19,
+     34
+    ],
+    [
+     19,
+     35
+    ],
+    [
+     19,
+     36
+    ],
+    [
+     19,
+     37
+    ],
+    [
+     20,
+     33
+    ],
+    [
+     20,
+     34
+    ],
+    [
+     20,
+     35
+    ],
+    [
+     20,
+     36
+    ],
+    [
+     20,
+     37
+    ],
+    [
+     21,
+     37
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/table_65.obj",
+     "cells": [
+      19,
+      34,
+      20,
+      37
+     ],
+     "src_cell": [
+      19,
+      34
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/table_65.obj)"
+   }
+  },
+  "table": {
+   "name": "Table (room 63)",
+   "group": "inside",
+   "src": 63,
+   "seed": [
+    17,
+    18
+   ],
+   "ground": 2,
+   "footprint": [
+    [
+     0,
+     0,
+     768
+    ],
+    [
+     0,
+     1,
+     768
+    ],
+    [
+     1,
+     0,
+     768
+    ],
+    [
+     1,
+     1,
+     768
+    ],
+    [
+     2,
+     0,
+     768
+    ],
+    [
+     2,
+     1,
+     768
+    ]
+   ],
+   "fg": [
+    [
+     26,
+     26
+    ],
+    [
+     26,
+     27
+    ],
+    [
+     26,
+     28
+    ],
+    [
+     27,
+     26
+    ],
+    [
+     27,
+     27
+    ],
+    [
+     27,
+     28
+    ],
+    [
+     27,
+     29
+    ],
+    [
+     28,
+     26
+    ],
+    [
+     28,
+     27
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     28,
+     29
+    ],
+    [
+     29,
+     27
+    ],
+    [
+     29,
+     28
+    ],
+    [
+     29,
+     29
+    ],
+    [
+     30,
+     29
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/table_63.obj",
+     "cells": [
+      29,
+      30,
+      31,
+      31
+     ],
+     "src_cell": [
+      29,
+      30
+     ],
+     "src_z": 32,
+     "air": true,
+     "floor": 32
+    },
+    "note": "the light model of the original room (data/proxies/table_63.obj)"
+   }
+  },
+  "table_small": {
+   "name": "Small table (room 67)",
+   "group": "inside",
+   "src": 67,
+   "seed": [
+    7,
+    5
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ],
+    [
+     0,
+     1,
+     256
+    ],
+    [
+     1,
+     0,
+     256
+    ],
+    [
+     1,
+     1,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     17,
+     14
+    ],
+    [
+     18,
+     14
+    ],
+    [
+     18,
+     15
+    ],
+    [
+     18,
+     16
+    ],
+    [
+     18,
+     17
+    ],
+    [
+     19,
+     15
+    ],
+    [
+     19,
+     16
+    ],
+    [
+     19,
+     17
+    ],
+    [
+     19,
+     18
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     20,
+     17
+    ],
+    [
+     20,
+     18
+    ],
+    [
+     21,
+     18
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/table_67.obj",
+     "cells": [
+      19,
+      17,
+      20,
+      18
+     ],
+     "src_cell": [
+      19,
+      17
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/table_67.obj)"
+   }
+  },
+  "table_gold": {
+   "name": "Gold table (room 96)",
+   "group": "inside",
+   "src": 96,
+   "seed": [
+    8,
+    9
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ],
+    [
+     0,
+     1,
+     256
+    ],
+    [
+     0,
+     2,
+     256
+    ],
+    [
+     1,
+     0,
+     256
+    ],
+    [
+     1,
+     1,
+     256
+    ],
+    [
+     1,
+     2,
+     256
+    ],
+    [
+     2,
+     0,
+     256
+    ],
+    [
+     2,
+     1,
+     256
+    ],
+    [
+     2,
+     2,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     19,
+     19
+    ],
+    [
+     19,
+     20
+    ],
+    [
+     19,
+     21
+    ],
+    [
+     19,
+     22
+    ],
+    [
+     20,
+     19
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     20,
+     21
+    ],
+    [
+     20,
+     22
+    ],
+    [
+     20,
+     23
+    ],
+    [
+     21,
+     19
+    ],
+    [
+     21,
+     20
+    ],
+    [
+     21,
+     21
+    ],
+    [
+     21,
+     22
+    ],
+    [
+     21,
+     23
+    ],
+    [
+     22,
+     20
+    ],
+    [
+     22,
+     21
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     22,
+     23
+    ],
+    [
+     23,
+     21
+    ],
+    [
+     23,
+     22
+    ],
+    [
+     23,
+     23
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/table_96.obj",
+     "cells": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "src_cell": [
+      20,
+      21
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/table_96.obj)"
+   }
+  },
+  "table_laid": {
+   "name": "Laid table (room 68)",
+   "group": "inside",
+   "src": 68,
+   "seed": [
+    7,
+    6
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     16640
+    ],
+    [
+     0,
+     1,
+     16640
+    ],
+    [
+     0,
+     2,
+     16640
+    ],
+    [
+     0,
+     3,
+     16640
+    ],
+    [
+     1,
+     0,
+     16640
+    ],
+    [
+     1,
+     1,
+     16640
+    ],
+    [
+     1,
+     2,
+     16640
+    ],
+    [
+     1,
+     3,
+     16640
+    ],
+    [
+     2,
+     0,
+     16640
+    ],
+    [
+     2,
+     1,
+     16640
+    ],
+    [
+     2,
+     2,
+     16640
+    ],
+    [
+     2,
+     3,
+     16640
+    ],
+    [
+     3,
+     0,
+     16640
+    ],
+    [
+     3,
+     1,
+     16640
+    ],
+    [
+     3,
+     2,
+     16640
+    ],
+    [
+     3,
+     3,
+     16640
+    ]
+   ],
+   "fg": [
+    [
+     18,
+     16
+    ],
+    [
+     18,
+     17
+    ],
+    [
+     18,
+     18
+    ],
+    [
+     18,
+     19
+    ],
+    [
+     18,
+     20
+    ],
+    [
+     19,
+     16
+    ],
+    [
+     19,
+     17
+    ],
+    [
+     19,
+     18
+    ],
+    [
+     19,
+     19
+    ],
+    [
+     19,
+     20
+    ],
+    [
+     19,
+     21
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     20,
+     17
+    ],
+    [
+     20,
+     18
+    ],
+    [
+     20,
+     19
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     20,
+     21
+    ],
+    [
+     21,
+     16
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     21,
+     18
+    ],
+    [
+     21,
+     19
+    ],
+    [
+     21,
+     20
+    ],
+    [
+     21,
+     21
+    ],
+    [
+     22,
+     17
+    ],
+    [
+     22,
+     18
+    ],
+    [
+     22,
+     19
+    ],
+    [
+     22,
+     20
+    ],
+    [
+     22,
+     21
+    ],
+    [
+     23,
+     21
+    ]
+   ],
+   "bg": [
+    [
+     19,
+     19
+    ],
+    [
+     19,
+     20
+    ],
+    [
+     20,
+     19
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     20,
+     21
+    ],
+    [
+     21,
+     19
+    ],
+    [
+     21,
+     20
+    ]
+   ],
+   "blob": 0.25,
+   "holes": true,
+   "cut": [
+    [
+     [
+      12,
+      48
+     ],
+     [
+      56,
+      72.5
+     ],
+     [
+      56,
+      100
+     ],
+     [
+      12,
+      100
+     ]
+    ],
+    [
+     [
+      68,
+      72.5
+     ],
+     [
+      118,
+      47.5
+     ],
+     [
+      118,
+      100
+     ],
+     [
+      68,
+      100
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element; 'holes': pot / bowls lie in BG cells (BG cells listed = not the room's plain floor block), shown inside the convex hull of the FG",
+   "light": {
+    "mesh": {
+     "file": "proxies/kitchen_table_68.obj",
+     "cells": [
+      19,
+      18,
+      22,
+      21
+     ],
+     "src_cell": [
+      19,
+      18
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/kitchen_table_68.obj)"
+   }
+  },
+  "table_boat": {
+   "name": "Ship table (room 491)",
+   "group": "inside",
+   "src": 491,
+   "seed": [
+    5,
+    7
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     16640
+    ],
+    [
+     0,
+     1,
+     16640
+    ],
+    [
+     1,
+     0,
+     16640
+    ],
+    [
+     1,
+     1,
+     16640
+    ],
+    [
+     2,
+     0,
+     16640
+    ],
+    [
+     2,
+     1,
+     16640
+    ]
+   ],
+   "fg": [
+    [
+     16,
+     17
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     20
+    ],
+    [
+     17,
+     17
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     17,
+     19
+    ],
+    [
+     17,
+     20
+    ],
+    [
+     18,
+     17
+    ],
+    [
+     18,
+     18
+    ],
+    [
+     18,
+     19
+    ],
+    [
+     18,
+     20
+    ],
+    [
+     19,
+     18
+    ],
+    [
+     19,
+     19
+    ],
+    [
+     19,
+     20
+    ],
+    [
+     20,
+     20
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "edge_black": true,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/boat_table_491.obj",
+     "cells": [
+      17,
+      19,
+      19,
+      20
+     ],
+     "src_cell": [
+      17,
+      19
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/boat_table_491.obj)"
+   },
+   "cut": [
+    [
+     [
+      50,
+      54
+     ],
+     [
+      60.5,
+      54
+     ],
+     [
+      60.5,
+      70
+     ],
+     [
+      50,
+      70
+     ]
+    ]
+   ]
+  },
+  "stool": {
+   "name": "Stool (room 705)",
+   "group": "inside",
+   "src": 705,
+   "seed": [
+    24,
+    23
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     526
+    ]
+   ],
+   "fg": [
+    [
+     34,
+     32
+    ],
+    [
+     34,
+     33
+    ],
+    [
+     34,
+     34
+    ],
+    [
+     35,
+     33
+    ],
+    [
+     35,
+     34
+    ],
+    [
+     36,
+     33
+    ],
+    [
+     36,
+     34
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "edge_black": true,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/stool_705.obj",
+     "cells": [
+      36,
+      35,
+      36,
+      35
+     ],
+     "src_cell": [
+      36,
+      35
+     ],
+     "src_z": 16,
+     "air": true,
+     "floor": 16
+    },
+    "note": "the light model of the original room (data/proxies/stool_705.obj)"
+   }
+  },
+  "bench": {
+   "name": "Bench (room 77)",
+   "group": "inside",
+   "src": 77,
+   "seed": [
+    8,
+    1
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ],
+    [
+     1,
+     0,
+     256
+    ],
+    [
+     2,
+     0,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     19,
+     11
+    ],
+    [
+     19,
+     12
+    ],
+    [
+     20,
+     11
+    ],
+    [
+     20,
+     12
+    ],
+    [
+     20,
+     13
+    ],
+    [
+     21,
+     11
+    ],
+    [
+     21,
+     12
+    ],
+    [
+     21,
+     13
+    ],
+    [
+     22,
+     12
+    ],
+    [
+     22,
+     13
+    ],
+    [
+     23,
+     13
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/castle_bench_77.obj",
+     "cells": [
+      20,
+      13,
+      22,
+      13
+     ],
+     "src_cell": [
+      20,
+      13
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/castle_bench_77.obj)"
+   }
+  },
+  "sofa": {
+   "name": "Sofa (room 664)",
+   "group": "inside",
+   "src": 664,
+   "seed": [
+    16,
+    4
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     512
+    ],
+    [
+     0,
+     1,
+     512
+    ],
+    [
+     1,
+     1,
+     526
+    ],
+    [
+     2,
+     1,
+     526
+    ]
+   ],
+   "fg": [
+    [
+     25,
+     15
+    ],
+    [
+     25,
+     16
+    ],
+    [
+     26,
+     13
+    ],
+    [
+     26,
+     14
+    ],
+    [
+     26,
+     15
+    ],
+    [
+     27,
+     14
+    ],
+    [
+     27,
+     15
+    ],
+    [
+     27,
+     16
+    ],
+    [
+     28,
+     14
+    ],
+    [
+     28,
+     15
+    ],
+    [
+     28,
+     16
+    ],
+    [
+     29,
+     15
+    ],
+    [
+     29,
+     16
+    ],
+    [
+     30,
+     15
+    ],
+    [
+     30,
+     16
+    ],
+    [
+     30,
+     17
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "edge_black": true,
+   "cut": [
+    [
+     [
+      88,
+      50
+     ],
+     [
+      130,
+      50
+     ],
+     [
+      130,
+      100
+     ],
+     [
+      88,
+      100
+     ]
+    ],
+    [
+     [
+      100,
+      44
+     ],
+     [
+      130,
+      44
+     ],
+     [
+      130,
+      60
+     ],
+     [
+      100,
+      60
+     ]
+    ],
+    [
+     [
+      40,
+      65
+     ],
+     [
+      88,
+      65
+     ],
+     [
+      88,
+      100
+     ],
+     [
+      40,
+      100
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/castle_sofa_664.obj",
+     "cells": [
+      28,
+      16,
+      30,
+      17
+     ],
+     "src_cell": [
+      28,
+      16
+     ],
+     "src_z": 16,
+     "air": true,
+     "floor": 16
+    },
+    "note": "the light model of the original room (data/proxies/castle_sofa_664.obj)"
+   }
+  },
+  "bed": {
+   "name": "Bed (room 618)",
+   "group": "inside",
+   "src": 618,
+   "seed": [
+    4,
+    8
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ],
+    [
+     0,
+     1,
+     256
+    ],
+    [
+     0,
+     2,
+     256
+    ],
+    [
+     1,
+     0,
+     256
+    ],
+    [
+     1,
+     1,
+     256
+    ],
+    [
+     1,
+     2,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     14,
+     17
+    ],
+    [
+     14,
+     18
+    ],
+    [
+     14,
+     19
+    ],
+    [
+     14,
+     20
+    ],
+    [
+     15,
+     18
+    ],
+    [
+     15,
+     19
+    ],
+    [
+     15,
+     20
+    ],
+    [
+     15,
+     21
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     16,
+     20
+    ],
+    [
+     16,
+     21
+    ],
+    [
+     16,
+     22
+    ],
+    [
+     17,
+     19
+    ],
+    [
+     17,
+     20
+    ],
+    [
+     17,
+     21
+    ],
+    [
+     17,
+     22
+    ],
+    [
+     18,
+     20
+    ],
+    [
+     18,
+     21
+    ],
+    [
+     18,
+     22
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/bed_618.obj",
+     "cells": [
+      16,
+      20,
+      17,
+      22
+     ],
+     "src_cell": [
+      16,
+      20
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/bed_618.obj)"
+   }
+  },
+  "wardrobe": {
+   "name": "Wardrobe (room 72)",
+   "group": "inside",
+   "src": 72,
+   "seed": [
+    12,
+    6
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     17408
+    ],
+    [
+     1,
+     0,
+     17408
+    ]
+   ],
+   "fg": [
+    [
+     19,
+     14
+    ],
+    [
+     19,
+     15
+    ],
+    [
+     20,
+     13
+    ],
+    [
+     20,
+     14
+    ],
+    [
+     20,
+     15
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     21,
+     13
+    ],
+    [
+     21,
+     14
+    ],
+    [
+     21,
+     15
+    ],
+    [
+     21,
+     16
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     22,
+     14
+    ],
+    [
+     22,
+     15
+    ],
+    [
+     22,
+     16
+    ],
+    [
+     22,
+     17
+    ],
+    [
+     23,
+     15
+    ],
+    [
+     23,
+     16
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     24,
+     16
+    ],
+    [
+     24,
+     17
+    ],
+    [
+     25,
+     17
+    ]
+   ],
+   "bg": [],
+   "blob": 0.5,
+   "cut": [
+    [
+     [
+      -9,
+      -9
+     ],
+     [
+      32,
+      -9
+     ],
+     [
+      32,
+      120
+     ],
+     [
+      -9,
+      120
+     ]
+    ],
+    [
+     [
+      57,
+      -10
+     ],
+     [
+      100,
+      -10
+     ],
+     [
+      100,
+      32.3
+     ],
+     [
+      57,
+      12.3
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/castle_wardrobe_72.obj",
+     "cells": [
+      24,
+      18,
+      25,
+      18
+     ],
+     "src_cell": [
+      24,
+      18
+     ],
+     "src_z": 16,
+     "air": true,
+     "floor": 16
+    },
+    "note": "the light model of the original room (data/proxies/castle_wardrobe_72.obj)"
+   }
+  },
+  "bookshelf": {
+   "name": "Bookshelf (room 677)",
+   "group": "inside",
+   "src": 677,
+   "seed": [
+    11,
+    5
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     768
+    ]
+   ],
+   "fg": [
+    [
+     19,
+     12
+    ],
+    [
+     19,
+     13
+    ],
+    [
+     20,
+     13
+    ],
+    [
+     20,
+     14
+    ],
+    [
+     20,
+     15
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     21,
+     14
+    ],
+    [
+     21,
+     15
+    ],
+    [
+     22,
+     15
+    ],
+    [
+     22,
+     16
+    ],
+    [
+     23,
+     16
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     24,
+     17
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/merc_books_677.obj",
+     "cells": [
+      23,
+      17,
+      23,
+      17
+     ],
+     "src_cell": [
+      23,
+      17
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/merc_books_677.obj)"
+   }
+  },
+  "crystal_ball": {
+   "name": "Crystal ball (room 685)",
+   "group": "inside",
+   "src": 685,
+   "seed": [
+    12,
+    12
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     16896
+    ]
+   ],
+   "fg": [
+    [
+     21,
+     20
+    ],
+    [
+     21,
+     21
+    ],
+    [
+     21,
+     22
+    ],
+    [
+     22,
+     20
+    ],
+    [
+     22,
+     21
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     23,
+     20
+    ],
+    [
+     23,
+     22
+    ],
+    [
+     23,
+     23
+    ],
+    [
+     24,
+     23
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     25,
+     24
+    ],
+    [
+     25,
+     25
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/merc_crystal_685.obj",
+     "cells": [
+      24,
+      24,
+      24,
+      24
+     ],
+     "src_cell": [
+      24,
+      24
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/merc_crystal_685.obj)"
+   }
+  },
+  "lectern": {
+   "name": "Lectern (room 597)",
+   "group": "inside",
+   "src": 597,
+   "seed": [
+    15,
+    14
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     270
+    ]
+   ],
+   "fg": [
+    [
+     25,
+     25
+    ],
+    [
+     25,
+     26
+    ],
+    [
+     26,
+     23
+    ],
+    [
+     26,
+     24
+    ],
+    [
+     26,
+     25
+    ],
+    [
+     27,
+     23
+    ],
+    [
+     27,
+     25
+    ],
+    [
+     27,
+     26
+    ],
+    [
+     28,
+     26
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/lectern_597.obj",
+     "cells": [
+      27,
+      26,
+      27,
+      26
+     ],
+     "src_cell": [
+      27,
+      26
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/lectern_597.obj)"
+   }
+  },
+  "altar": {
+   "name": "Altar (room 613)",
+   "group": "inside",
+   "src": 613,
+   "seed": [
+    14,
+    15
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     526
+    ],
+    [
+     0,
+     1,
+     526
+    ]
+   ],
+   "fg": [
+    [
+     23,
+     23
+    ],
+    [
+     23,
+     24
+    ],
+    [
+     23,
+     25
+    ],
+    [
+     23,
+     26
+    ],
+    [
+     23,
+     27
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     25
+    ],
+    [
+     24,
+     26
+    ],
+    [
+     25,
+     25
+    ],
+    [
+     25,
+     26
+    ],
+    [
+     25,
+     27
+    ],
+    [
+     26,
+     25
+    ],
+    [
+     26,
+     26
+    ],
+    [
+     26,
+     27
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "edge_black": true,
+   "cut": [
+    [
+     [
+      45,
+      64
+     ],
+     [
+      80,
+      64
+     ],
+     [
+      80,
+      80
+     ],
+     [
+      45,
+      80
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/altar_613.obj",
+     "cells": [
+      26,
+      27,
+      26,
+      28
+     ],
+     "src_cell": [
+      26,
+      27
+     ],
+     "src_z": 16,
+     "air": true,
+     "floor": 16
+    },
+    "note": "the light model of the original room (data/proxies/altar_613.obj)"
+   }
+  },
+  "angel": {
+   "name": "Angel statue (room 597)",
+   "group": "inside",
+   "src": 597,
+   "seed": [
+    15,
+    12
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     -1,
+     0,
+     16640
+    ],
+    [
+     0,
+     0,
+     16640
+    ],
+    [
+     1,
+     0,
+     16640
+    ]
+   ],
+   "fg": [
+    [
+     22,
+     19
+    ],
+    [
+     22,
+     20
+    ],
+    [
+     22,
+     21
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     23,
+     20
+    ],
+    [
+     23,
+     21
+    ],
+    [
+     23,
+     22
+    ],
+    [
+     23,
+     23
+    ],
+    [
+     24,
+     19
+    ],
+    [
+     24,
+     20
+    ],
+    [
+     24,
+     21
+    ],
+    [
+     25,
+     20
+    ],
+    [
+     25,
+     21
+    ],
+    [
+     25,
+     22
+    ],
+    [
+     26,
+     20
+    ],
+    [
+     26,
+     21
+    ],
+    [
+     26,
+     22
+    ],
+    [
+     26,
+     23
+    ],
+    [
+     26,
+     24
+    ],
+    [
+     26,
+     25
+    ],
+    [
+     27,
+     21
+    ],
+    [
+     27,
+     22
+    ],
+    [
+     27,
+     23
+    ],
+    [
+     27,
+     25
+    ],
+    [
+     27,
+     26
+    ],
+    [
+     28,
+     22
+    ],
+    [
+     28,
+     26
+    ],
+    [
+     29,
+     23
+    ],
+    [
+     29,
+     24
+    ],
+    [
+     30,
+     24
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "keep": [
+    [
+     [
+      40,
+      -20
+     ],
+     [
+      82,
+      -20
+     ],
+     [
+      82,
+      82
+     ],
+     [
+      40,
+      82
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/angel_597.obj",
+     "cells": [
+      27,
+      24,
+      27,
+      24
+     ],
+     "src_cell": [
+      27,
+      24
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 16
+    },
+    "note": "the light model of the original room (data/proxies/angel_597.obj)"
+   }
+  },
+  "knight": {
+   "name": "Knight (room 695)",
+   "group": "inside",
+   "src": 695,
+   "seed": [
+    11,
+    11
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     512
+    ]
+   ],
+   "fg": [
+    [
+     20,
+     21
+    ],
+    [
+     20,
+     22
+    ],
+    [
+     21,
+     19
+    ],
+    [
+     21,
+     20
+    ],
+    [
+     21,
+     21
+    ],
+    [
+     22,
+     19
+    ],
+    [
+     22,
+     20
+    ],
+    [
+     22,
+     21
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     23,
+     20
+    ],
+    [
+     23,
+     21
+    ],
+    [
+     23,
+     22
+    ],
+    [
+     23,
+     23
+    ],
+    [
+     24,
+     21
+    ],
+    [
+     24,
+     23
+    ]
+   ],
+   "bg": [],
+   "blob": 0.5,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/knight_695.obj",
+     "cells": [
+      23,
+      23,
+      23,
+      23
+     ],
+     "src_cell": [
+      23,
+      23
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/knight_695.obj)"
+   }
+  },
+  "armour": {
+   "name": "Armour (room 79)",
+   "group": "inside",
+   "src": 79,
+   "seed": [
+    17,
+    5
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     512
+    ]
+   ],
+   "fg": [
+    [
+     27,
+     14
+    ],
+    [
+     27,
+     15
+    ],
+    [
+     28,
+     15
+    ],
+    [
+     28,
+     16
+    ],
+    [
+     29,
+     16
+    ],
+    [
+     29,
+     17
+    ],
+    [
+     30,
+     17
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/stand_79_1.obj",
+     "cells": [
+      29,
+      17,
+      29,
+      17
+     ],
+     "src_cell": [
+      29,
+      17
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/stand_79_1.obj)"
+   }
+  },
+  "brazier": {
+   "name": "Brazier (room 51)",
+   "group": "inside",
+   "src": 51,
+   "seed": [
+    20,
+    32
+   ],
+   "ground": 6,
+   "footprint": [
+    [
+     0,
+     0,
+     18432
+    ]
+   ],
+   "fg": [
+    [
+     24,
+     35
+    ],
+    [
+     24,
+     36
+    ],
+    [
+     25,
+     36
+    ],
+    [
+     25,
+     37
+    ],
+    [
+     26,
+     37
+    ],
+    [
+     26,
+     38
+    ],
+    [
+     27,
+     38
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/brazier_51_2.obj",
+     "cells": [
+      32,
+      44,
+      32,
+      44
+     ],
+     "src_cell": [
+      32,
+      44
+     ],
+     "src_z": 96,
+     "floor": 96
+    },
+    "note": "the light model of the original room (data/proxies/brazier_51_2.obj)"
+   }
+  },
+  "sack": {
+   "name": "Sack (room 491)",
+   "group": "inside",
+   "src": 491,
+   "seed": [
+    8,
+    2
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     16640
+    ]
+   ],
+   "fg": [
+    [
+     19,
+     12
+    ],
+    [
+     19,
+     13
+    ],
+    [
+     20,
+     13
+    ],
+    [
+     20,
+     14
+    ],
+    [
+     21,
+     14
+    ],
+    [
+     21,
+     15
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "edge_black": true,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/boat_sack_491.obj",
+     "cells": [
+      20,
+      14,
+      20,
+      14
+     ],
+     "src_cell": [
+      20,
+      14
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/boat_sack_491.obj)"
+   }
+  },
+  "box_low": {
+   "name": "Low box (room 618)",
+   "group": "inside",
+   "src": 618,
+   "seed": [
+    8,
+    6
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ],
+    [
+     0,
+     1,
+     256
+    ],
+    [
+     1,
+     0,
+     256
+    ],
+    [
+     1,
+     1,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     18,
+     16
+    ],
+    [
+     19,
+     15
+    ],
+    [
+     19,
+     16
+    ],
+    [
+     19,
+     17
+    ],
+    [
+     19,
+     18
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     20,
+     17
+    ],
+    [
+     20,
+     18
+    ],
+    [
+     20,
+     19
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     21,
+     18
+    ],
+    [
+     21,
+     19
+    ],
+    [
+     22,
+     18
+    ],
+    [
+     22,
+     19
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "cut": [
+    [
+     [
+      0,
+      -10
+     ],
+     [
+      45,
+      -10
+     ],
+     [
+      45,
+      15
+     ],
+     [
+      0,
+      15
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "furniture cut from the FG layer of its room (the floor is BG there); 'blob' keeps the piece's own pixel groups; light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/merc_box_618.obj",
+     "cells": [
+      20,
+      18,
+      21,
+      19
+     ],
+     "src_cell": [
+      20,
+      18
+     ],
+     "src_z": 0,
+     "air": true,
+     "floor": 0
+    },
+    "note": "the light model of the original room (data/proxies/merc_box_618.obj)"
+   }
+  },
+  "bollard": {
+   "name": "Bollard (room 641)",
+   "group": "outside",
+   "src": 641,
+   "seed": [
+    13,
+    25
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     512
+    ]
+   ],
+   "fg": [
+    [
+     23,
+     34
+    ],
+    [
+     23,
+     35
+    ],
+    [
+     24,
+     35
+    ],
+    [
+     24,
+     36
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     25,
+     36
+    ],
+    [
+     25,
+     37
+    ]
+   ],
+   "bg": [],
+   "blob": 0.6,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "cut from the FG layer of its room like the furniture ('blob' / 'keep' leave water, grass and flowers behind); light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/bollard_641_0.obj",
+     "cells": [
+      25,
+      37,
+      25,
+      37
+     ],
+     "src_cell": [
+      25,
+      37
+     ],
+     "src_z": 16
+    },
+    "note": "the light model of the original room (data/proxies/bollard_641_0.obj)"
+   }
+  },
+  "stone_face": {
+   "name": "Stone face (room 433)",
+   "group": "outside",
+   "src": 433,
+   "seed": [
+    7,
+    10
+   ],
+   "ground": 1,
+   "footprint": [
+    [
+     0,
+     0,
+     17152
+    ]
+   ],
+   "fg": [
+    [
+     16,
+     18
+    ],
+    [
+     16,
+     19
+    ],
+    [
+     17,
+     19
+    ],
+    [
+     17,
+     20
+    ],
+    [
+     18,
+     20
+    ],
+    [
+     18,
+     21
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "cut from the FG layer of its room like the furniture ('blob' / 'keep' leave water, grass and flowers behind); light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/stone_face_433_0.obj",
+     "cells": [
+      19,
+      22,
+      19,
+      22
+     ],
+     "src_cell": [
+      19,
+      22
+     ],
+     "src_z": 16
+    },
+    "note": "the light model of the original room (data/proxies/stone_face_433_0.obj)"
+   }
+  },
+  "stone_cube": {
+   "name": "Stone cube (room 486)",
+   "group": "outside",
+   "src": 486,
+   "seed": [
+    37,
+    23
+   ],
+   "ground": 0,
+   "footprint": [
+    [
+     0,
+     0,
+     256
+    ]
+   ],
+   "fg": [
+    [
+     48,
+     33
+    ],
+    [
+     48,
+     34
+    ],
+    [
+     49,
+     34
+    ],
+    [
+     49,
+     35
+    ],
+    [
+     49,
+     36
+    ],
+    [
+     50,
+     34
+    ],
+    [
+     50,
+     35
+    ],
+    [
+     50,
+     36
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "cut from the FG layer of its room like the furniture ('blob' / 'keep' leave water, grass and flowers behind); light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/stone_cube_486_0.obj",
+     "cells": [
+      49,
+      35,
+      50,
+      36
+     ],
+     "src_cell": [
+      49,
+      35
+     ],
+     "src_z": 0
+    },
+    "note": "the light model of the original room (data/proxies/stone_cube_486_0.obj)"
+   }
+  },
+  "lighthouse": {
+   "name": "Lighthouse (room 610)",
+   "group": "outside",
+   "src": 610,
+   "seed": [
+    3,
+    44
+   ],
+   "ground": 2,
+   "footprint": [
+    [
+     0,
+     0,
+     19456
+    ],
+    [
+     0,
+     1,
+     19456
+    ],
+    [
+     0,
+     2,
+     19456
+    ],
+    [
+     1,
+     0,
+     19456
+    ],
+    [
+     1,
+     1,
+     19456
+    ],
+    [
+     1,
+     2,
+     19456
+    ],
+    [
+     2,
+     0,
+     19456
+    ],
+    [
+     2,
+     2,
+     19456
+    ]
+   ],
+   "fg": [
+    [
+     3,
+     43
+    ],
+    [
+     3,
+     44
+    ],
+    [
+     3,
+     45
+    ],
+    [
+     3,
+     46
+    ],
+    [
+     4,
+     43
+    ],
+    [
+     4,
+     44
+    ],
+    [
+     4,
+     45
+    ],
+    [
+     4,
+     46
+    ],
+    [
+     4,
+     47
+    ],
+    [
+     5,
+     43
+    ],
+    [
+     5,
+     44
+    ],
+    [
+     5,
+     45
+    ],
+    [
+     5,
+     46
+    ],
+    [
+     5,
+     47
+    ],
+    [
+     5,
+     48
+    ],
+    [
+     6,
+     44
+    ],
+    [
+     6,
+     45
+    ],
+    [
+     6,
+     46
+    ],
+    [
+     6,
+     47
+    ],
+    [
+     6,
+     48
+    ],
+    [
+     6,
+     49
+    ],
+    [
+     7,
+     45
+    ],
+    [
+     7,
+     46
+    ],
+    [
+     7,
+     47
+    ],
+    [
+     7,
+     48
+    ],
+    [
+     7,
+     49
+    ],
+    [
+     7,
+     50
+    ],
+    [
+     8,
+     46
+    ],
+    [
+     8,
+     47
+    ],
+    [
+     8,
+     48
+    ],
+    [
+     8,
+     49
+    ],
+    [
+     8,
+     50
+    ],
+    [
+     8,
+     51
+    ],
+    [
+     9,
+     47
+    ],
+    [
+     9,
+     48
+    ],
+    [
+     9,
+     49
+    ],
+    [
+     9,
+     50
+    ],
+    [
+     9,
+     51
+    ],
+    [
+     9,
+     52
+    ],
+    [
+     10,
+     48
+    ],
+    [
+     10,
+     49
+    ],
+    [
+     10,
+     50
+    ],
+    [
+     10,
+     51
+    ],
+    [
+     10,
+     52
+    ],
+    [
+     10,
+     53
+    ],
+    [
+     11,
+     49
+    ],
+    [
+     11,
+     50
+    ],
+    [
+     11,
+     51
+    ],
+    [
+     11,
+     52
+    ],
+    [
+     11,
+     53
+    ],
+    [
+     11,
+     54
+    ],
+    [
+     12,
+     50
+    ],
+    [
+     12,
+     51
+    ],
+    [
+     12,
+     52
+    ],
+    [
+     12,
+     53
+    ],
+    [
+     12,
+     54
+    ],
+    [
+     12,
+     55
+    ],
+    [
+     13,
+     51
+    ],
+    [
+     13,
+     52
+    ],
+    [
+     13,
+     53
+    ],
+    [
+     13,
+     54
+    ],
+    [
+     13,
+     55
+    ],
+    [
+     13,
+     56
+    ],
+    [
+     13,
+     57
+    ],
+    [
+     13,
+     58
+    ],
+    [
+     14,
+     52
+    ],
+    [
+     14,
+     53
+    ],
+    [
+     14,
+     54
+    ],
+    [
+     14,
+     55
+    ],
+    [
+     14,
+     56
+    ],
+    [
+     14,
+     57
+    ],
+    [
+     14,
+     58
+    ],
+    [
+     15,
+     52
+    ],
+    [
+     15,
+     53
+    ],
+    [
+     15,
+     54
+    ],
+    [
+     15,
+     55
+    ],
+    [
+     15,
+     56
+    ],
+    [
+     15,
+     58
+    ],
+    [
+     16,
+     52
+    ],
+    [
+     16,
+     53
+    ],
+    [
+     16,
+     54
+    ],
+    [
+     16,
+     55
+    ],
+    [
+     16,
+     56
+    ],
+    [
+     17,
+     53
+    ]
+   ],
+   "bg": [],
+   "blob": 0.25,
+   "keep": [
+    [
+     [
+      33,
+      -10
+     ],
+     [
+      128.5,
+      -10
+     ],
+     [
+      128.5,
+      192
+     ],
+     [
+      80,
+      218
+     ],
+     [
+      33,
+      192
+     ]
+    ]
+   ],
+   "status": "NOT yet seen by the user (2026-12-18)",
+   "note": "cut from the FG layer of its room like the furniture ('blob' / 'keep' leave water, grass and flowers behind); light = its confirmed light model of data/light_proxies.json, moved with the element",
+   "light": {
+    "mesh": {
+     "file": "proxies/lighthouse_610.obj",
+     "cells": [
+      15,
+      56,
+      17,
+      58
+     ],
+     "src_cell": [
+      15,
+      56
+     ],
+     "src_z": 32
+    },
+    "note": "the light model of the original room (data/proxies/lighthouse_610.obj)"
    }
   }
  }

@@ -294,7 +294,7 @@ def elements(rom):
     ops = []
     for n in use:
         M = lib[n].get('light', {}).get('mesh')
-        if M: ops.append({'op': 'mesh', 'cells': M['cells'], 'file': os.path.abspath(os.path.join(DATA, M['file'])), 'surface': True, **({'floor': M['floor']} if 'floor' in M else {})})
+        if M: ops.append({'op': 'mesh', 'cells': M['cells'], 'file': os.path.abspath(os.path.join(DATA, M['file'])), 'surface': True, **({'floor': M['floor']} if 'floor' in M else {}), **({'air': True} if M.get('air') else {})})   # "air" (furniture on legs): parts floating above the ground are slabs
     rows, meshes = mesh_blob(ops) if ops else ([], [])
     out = struct.pack('<I', len(use)); mi = 0
     for n in use:

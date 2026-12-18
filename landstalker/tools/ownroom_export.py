@@ -68,6 +68,7 @@ def light_parts(spec, Hf, room, objdir):
                 done[key] = fn
             c = M['cells']; op = {'op': 'mesh', 'cells': [c[0] + dx // 16, c[1] + dy // 16, c[2] + dx // 16, c[3] + dy // 16], 'file': done[key], 'surface': True}
             if 'floor' in M: op['floor'] = M['floor'] + dz
+            if M.get('air'): op['air'] = True
             ops.append(op)
     return plants, ops
 
