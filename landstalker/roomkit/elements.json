@@ -7322,11 +7322,56 @@
     ]
    ],
    "status": "NOT yet seen by the user (2026-12-18)",
-   "note": "cut from the FG layer of its room ('blob' / 'keep' leave the ground, walls and plants around behind)",
+   "note": "cut from the FG layer of room 633; 'key' 5 / 6 / 7 = the lawn greens, 11 / 12 = the blue ground in the doorway see-through, 'cut' = flower bits on the roof (user 2026-12-18: grass away like the round well)",
    "light": {
     "flat": true,
     "note": "NO light model yet (user 2026-12-18: objects first, the 3D models later): light op 'flat' over the footprint = it casts and carries no shape (no automatic box), it only receives light"
-   }
+   },
+   "key": [
+    5,
+    6,
+    7,
+    11,
+    12
+   ],
+   "cut": [
+    [
+     [
+      44,
+      10
+     ],
+     [
+      54,
+      10
+     ],
+     [
+      54,
+      23.5
+     ],
+     [
+      44,
+      23.5
+     ]
+    ],
+    [
+     [
+      63.5,
+      25
+     ],
+     [
+      70,
+      25
+     ],
+     [
+      70,
+      31.5
+     ],
+     [
+      63.5,
+      31.5
+     ]
+    ]
+   ]
   },
   "planters": {
    "name": "Planters (room 610)",
