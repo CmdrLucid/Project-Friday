@@ -7256,14 +7256,14 @@
   "ja": "きの はこ"
  },
  "card:chest_box": {
-  "de": "Kiste",
-  "fr": "Caisse",
-  "es": "Caja",
-  "it": "Cassa",
-  "ru": "Ящик",
-  "uk": "Ящик",
-  "ko": "상자",
-  "ja": "はこ"
+  "de": "Flach",
+  "fr": "Plat",
+  "es": "Plano",
+  "it": "Piatto",
+  "ru": "Плоский",
+  "uk": "Плаский",
+  "ko": "납작",
+  "ja": "ひらたい"
  },
  "card:switch_round": {
   "de": "Rund",
@@ -7296,7 +7296,7 @@
   "ja": "たからばこ (き)"
  },
  "Chest (box)": {
-  "de": "Truhe (Kiste)",
+  "de": "Truhe (flach)",
   "fr": "Coffre (caisse)",
   "es": "Cofre (caja)",
   "it": "Forziere (cassa)",
@@ -7334,5 +7334,65 @@
   "uk": "Напиши сторінку нижче: без неї текст не з'явиться.",
   "ko": "아래에 페이지를 써라: 없으면 글이 나오지 않는다.",
   "ja": "したに ページを かいて。 ないと テキストは でない。"
+ },
+ "Crate": {
+  "de": "Holzkiste",
+  "fr": "Caisse",
+  "es": "Caja",
+  "it": "Cassa",
+  "ru": "Ящик",
+  "uk": "Ящик",
+  "ko": "나무 상자",
+  "ja": "きばこ"
+ },
+ "Vase": {
+  "de": "Vase",
+  "fr": "Vase",
+  "es": "Jarrón",
+  "it": "Vaso",
+  "ru": "Ваза",
+  "uk": "Ваза",
+  "ko": "항아리",
+  "ja": "つぼ"
+ },
+ "Nigel can lift it, carry it and set it down; on a floor switch it keeps the switch pressed. The eraser takes it away.": {
+  "de": "Nigel kann es hochheben, tragen und absetzen; auf einem Bodenschalter hält es den Schalter gedrückt. Der Radierer nimmt es weg.",
+  "fr": "Nigel peut le soulever, le porter et le poser ; sur un interrupteur au sol, il le maintient enfoncé. La gomme l'enlève.",
+  "es": "Nigel puede levantarlo, llevarlo y dejarlo; sobre un interruptor de suelo lo mantiene pulsado. La goma lo quita.",
+  "it": "Nigel può sollevarlo, portarlo e posarlo; su un interruttore a pavimento lo tiene premuto. La gomma lo toglie.",
+  "ru": "Найджел может поднять его, нести и поставить; на напольном переключателе он держит его нажатым. Ластик убирает его.",
+  "uk": "Найджел може підняти його, нести й поставити; на підлоговому перемикачі він тримає його натиснутим. Гумка прибирає його.",
+  "ko": "나이젤이 들어 올리고 옮기고 내려놓을 수 있다. 바닥 스위치 위에서는 스위치를 눌린 채로 둔다. 지우개로 없앤다.",
+  "ja": "ナイジェルが もちあげて はこび おろせる。 ゆかスイッチの うえでは スイッチを おしたままに する。 けしゴムで けせる。"
+ },
+ "Set. At most 12 things to lift per room; this one is left out.": {
+  "de": "Gesetzt. Höchstens 12 hebbare Dinge pro Raum; dieses fällt weg.",
+  "fr": "Placé. Au plus 12 objets à soulever par salle ; celui-ci est ignoré.",
+  "es": "Colocado. Como mucho 12 objetos levantables por sala; este se omite.",
+  "it": "Piazzato. Al massimo 12 oggetti sollevabili per stanza; questo viene escluso.",
+  "ru": "Поставлено. Не больше 12 поднимаемых предметов в комнате; этот не учитывается.",
+  "uk": "Поставлено. Не більше 12 предметів, які можна підняти, на кімнату; цей не враховується.",
+  "ko": "놓았다. 방마다 들 수 있는 것은 12개까지; 이것은 빠진다.",
+  "ja": "おいた。 もちあげられる ものは へやに 12こまで。 これは はぶかれる。"
+ },
+ "Set: Nigel can lift it and set it down, also onto a floor switch.": {
+  "de": "Gesetzt: Nigel kann es hochheben und absetzen, auch auf einen Bodenschalter.",
+  "fr": "Placé : Nigel peut le soulever et le poser, aussi sur un interrupteur au sol.",
+  "es": "Colocado: Nigel puede levantarlo y dejarlo, también sobre un interruptor de suelo.",
+  "it": "Piazzato: Nigel può sollevarlo e posarlo, anche su un interruttore a pavimento.",
+  "ru": "Поставлено: Найджел может поднять его и поставить, также на напольный переключатель.",
+  "uk": "Поставлено: Найджел може підняти його й поставити, також на підлоговий перемикач.",
+  "ko": "놓았다: 나이젤이 들어 올려 내려놓을 수 있다. 바닥 스위치 위에도.",
+  "ja": "おいた: ナイジェルが もちあげて おろせる。 ゆかスイッチの うえにも。"
+ },
+ "card:crate": {
+  "de": "Kiste",
+  "fr": "Caisse",
+  "es": "Caja",
+  "it": "Cassa",
+  "ru": "Ящик",
+  "uk": "Ящик",
+  "ko": "나무 상자",
+  "ja": "きばこ"
  }
 }

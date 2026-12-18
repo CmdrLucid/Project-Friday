@@ -248,6 +248,7 @@ typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[3
   int nchest; struct lkr_chest { int x, y, h, face, content, gold, mark, after, sw, swon; } chest[16];   /* sw / swon (2026-12-18, SWITCHES): shown only while switch sw (0..207, -1 none) is on (swon 1) / off (0) */
   int16_t lock2[32][3];   /* per locked exit (2026-12-18, SWITCHES): [0] 1 = shut until the room is cleared ("locked"), [1] switch 0..207 (-1 none), [2] the exit is OPEN while that switch is on (1) / off (0) */
   int nplate; struct lkr_plate { int x, y, h, kind, sw, hold, acts, npage; char *page[LKR_PAGES]; } plate[16];   /* FLOOR SWITCHES (2026-12-18, user: 'the switches you jump on, brown then red; they trigger things, also in other rooms'): game cell, floor height, kind 0 round (entity 85) / 1 square (84), switch 0..207 (-1 none), hold 1 = only while Nigel stands on it, acts = LKR_TA_* run when pressed */
+  int nlift; struct lkr_lift { int type, x, y, h; } lift[12];   /* THINGS NIGEL LIFTS (2026-12-18, user: crates, vases ... that also press floor switches): catalogue figures of group 4 (roomkit/figures.json 'lift'), entity type, game cell, floor height; loaded as original entities with their liftable bit (tools/patch_ownfoe.py v31) */
   int ntrig; struct lkr_trig { int x0, y0, x1, y1, acts, sw, npage; char *page[LKR_PAGES]; } trig[16]; } lkr_room;   /* npage / page (2026-12-18, action 'text'): the text box pages (strdup, freed by lkr_room_free unless taken over) */   /* TRIGGER AREAS (2026-12-17, user: 'Nigel steps on an area -> the doors shut and the fight starts'; general: an area can start any action, more actions later): game cells x0..x1 / y0..y1 (inclusive), acts = bits LKR_TA_* */
 #define LKR_TA_SWON 2   /* "switch_on" / "switch_off" (2026-12-18): turn the area's / floor switch's switch on / off (saved with the slot: bit n of the $FF10A6.. pool, shared with the cleared / chest marks) */
 #define LKR_TA_SWOFF 4
@@ -546,6 +547,10 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
               C->gold = gd && gd->t == 1 ? (int)gd->n : 0; if (C->gold < 0) C->gold = 0; if (C->gold > 30000) C->gold = 30000;
               C->content = C->gold > 0 ? 0x3A : it && it->t == 1 && it->n >= 0 && it->n <= 0x3F && !(it->n >= 0x3A && it->n <= 0x3D) ? (int)it->n : 0x3F;
               C->mark = mk && mk->t == 1 && mk->n >= 0 && mk->n < 208 ? (int)mk->n : -1; C->after = af && af->t == 5; C->sw = cs && cs->t == 1 && cs->n >= 0 && cs->n < 208 ? (int)cs->n : -1; C->swon = !(cw && cw->s && !strcmp(cw->s, "off")); }
+            continue; }
+          if (c->fig[fi].group == 4) {   /* a thing Nigel lifts (2026-12-18): crate / vase, loaded with the room's entities (its cell stays free: the game's entity blocks it) */
+            if (R->nlift >= 12) { fprintf(stderr, "compose: %s at %d,%d left out (at most 12 per room)\n", c->fig[fi].key, fx, fy); continue; }
+            { struct lkr_lift *L = &R->lift[R->nlift++]; L->type = c->fig[fi].type; L->x = fx + 12; L->y = fy + 12; L->h = lkr_get(&hm, fx, fy); }
             continue; }
           { lkj *ft = lkj_get(fe, "fight"), *wv = lkj_get(fe, "wave"); if (ft && ft->t == 5) {   /* (2026-12-16: "miro_1" fighting = type 159 "miro_2", see E->type) */   /* a fighting enemy (2026-12-14): no own figure, the game's entity code runs it; its cell stays free */
               { lkj *cn = lkj_get(fe, "count"); const int wn = wv && wv->t == 5 ? 1 : wv && wv->t == 1 && wv->n > 0 ? (wv->n > 9 ? 9 : (int)wv->n) : 0, cnt = cn && cn->t == 1 ? (cn->n < 1 ? 1 : cn->n > 20 ? 20 : (int)cn->n) : 1;
