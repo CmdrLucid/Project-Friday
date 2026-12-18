@@ -8114,5 +8114,75 @@
   "uk": "Книга (галюцинації)",
   "ko": "책 (환각)",
   "ja": "ほん (まぼろし)"
+ },
+ "Set: the church priest. A book on the lectern in front of him = save / cure.": {
+  "de": "Gesetzt: der Priester. Buch aufs Lesepult vor ihm = sichern / heilen.",
+  "fr": "Placé : le prêtre. Un livre sur le lutrin devant lui = sauver / soigner.",
+  "es": "Colocado: el sacerdote. Libro en el atril ante él = guardar / curar.",
+  "it": "Piazzato: il sacerdote. Libro sul leggio davanti a lui = salvare / curare.",
+  "ru": "Поставлен священник. Книга на аналой перед ним = сохранить / лечить.",
+  "uk": "Поставлено священника. Книга на аналой перед ним = зберегти / лікувати.",
+  "ko": "놓았다: 사제. 앞의 독서대에 책 = 저장 / 치료.",
+  "ja": "おいた: しさい。 まえの だいに ほん = セーブ / ちりょう。"
+ },
+ "The church priest: a book on the lectern in front of him = save / cure.": {
+  "de": "Der Priester: Buch aufs Lesepult vor ihm = sichern / heilen.",
+  "fr": "Le prêtre : un livre sur le lutrin devant lui = sauver / soigner.",
+  "es": "El sacerdote: libro en el atril ante él = guardar / curar.",
+  "it": "Il sacerdote: libro sul leggio davanti a lui = salvare / curare.",
+  "ru": "Священник: книга на аналой перед ним = сохранить / лечить.",
+  "uk": "Священник: книга на аналой перед ним = зберегти / лікувати.",
+  "ko": "사제: 앞의 독서대에 책 = 저장 / 치료.",
+  "ja": "しさい: まえの だいに ほん = セーブ / ちりょう。"
+ },
+ "A church book: Nigel lays it on the lectern in front of the priest.": {
+  "de": "Kirchenbuch: Nigel legt es aufs Lesepult vor dem Priester.",
+  "fr": "Livre d'église : Nigel le pose sur le lutrin devant le prêtre.",
+  "es": "Libro de iglesia: Nigel lo deja en el atril ante el sacerdote.",
+  "it": "Libro della chiesa: Nigel lo posa sul leggio davanti al sacerdote.",
+  "ru": "Церковная книга: Найджел кладёт её на аналой перед священником.",
+  "uk": "Церковна книга: Найджел кладе її на аналой перед священником.",
+  "ko": "교회 책: 나이젤이 사제 앞 독서대에 놓는다.",
+  "ja": "きょうかいの ほん: しさいの まえの だいに おく。"
+ },
+ "Set: Nigel lays the book on the lectern in front of the priest.": {
+  "de": "Gesetzt: Nigel legt das Buch aufs Lesepult vor dem Priester.",
+  "fr": "Placé : Nigel pose le livre sur le lutrin devant le prêtre.",
+  "es": "Colocado: Nigel deja el libro en el atril ante el sacerdote.",
+  "it": "Piazzato: Nigel posa il libro sul leggio davanti al sacerdote.",
+  "ru": "Поставлено: Найджел кладёт книгу на аналой перед священником.",
+  "uk": "Поставлено: Найджел кладе книгу на аналой перед священником.",
+  "ko": "놓았다: 나이젤이 책을 사제 앞 독서대에 놓는다.",
+  "ja": "おいた: ほんを しさいの まえの だいに おく。"
+ },
+ "Taken out. Without a priest Nigel takes the church books as items.": {
+  "de": "Entfernt. Ohne Priester nimmt Nigel die Kirchenbücher einfach mit.",
+  "fr": "Retiré. Sans prêtre, Nigel prend les livres d'église comme objets.",
+  "es": "Quitado. Sin sacerdote, Nigel se lleva los libros de iglesia.",
+  "it": "Tolto. Senza sacerdote Nigel prende i libri della chiesa.",
+  "ru": "Убрано. Без священника Найджел заберёт церковные книги.",
+  "uk": "Прибрано. Без священника Найджел забере церковні книги.",
+  "ko": "지웠다. 사제가 없으면 교회 책을 가져간다.",
+  "ja": "けした。 しさいが いないと ほんを もっていく。"
+ },
+ "Without a priest this book is a plain item. Add the church priest.": {
+  "de": "Ohne Priester wird das Buch zum Fundstück. Setze den Priester dazu.",
+  "fr": "Sans prêtre, ce livre est un simple objet. Ajoute le prêtre.",
+  "es": "Sin sacerdote, este libro es un objeto. Añade el sacerdote.",
+  "it": "Senza sacerdote il libro è un oggetto. Aggiungi il sacerdote.",
+  "ru": "Без священника книга — простой предмет. Добавь священника.",
+  "uk": "Без священника книга — простий предмет. Додай священника.",
+  "ko": "사제가 없으면 책은 그냥 아이템. 사제를 놓아라.",
+  "ja": "しさいが いないと ほんは ただの アイテム。 しさいを おこう。"
+ },
+ "Set. Without a priest this book is a plain item: add the priest.": {
+  "de": "Gesetzt. Ohne Priester wird das Buch zum Fundstück: Priester dazu!",
+  "fr": "Placé. Sans prêtre, ce livre est un simple objet : ajoute le prêtre.",
+  "es": "Colocado. Sin sacerdote es un objeto: añade el sacerdote.",
+  "it": "Piazzato. Senza sacerdote è un oggetto: aggiungi il sacerdote.",
+  "ru": "Поставлено. Без священника это простой предмет: добавь его.",
+  "uk": "Поставлено. Без священника це простий предмет: додай його.",
+  "ko": "놓았다. 사제가 없으면 그냥 아이템: 사제를 놓아라.",
+  "ja": "おいた。 しさいが いないと ただの アイテム: しさいを おこう。"
  }
 }

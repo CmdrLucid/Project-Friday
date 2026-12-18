@@ -136,7 +136,7 @@ static void re_toggle(int k) {   /* open / close folder k */
     if (w >= 0) { memmove(re_opened[w], re_opened[w + 1], (size_t)(re_nopened - w - 1) * 48); re_nopened--; if (!strcmp(re_curfold, re_foldn[k])) re_curfold[0] = 0; } else { if (re_nopened < 64) snprintf(re_opened[re_nopened++], 48, "%s", re_foldn[k]); snprintf(re_curfold, sizeof re_curfold, "%s", re_foldn[k]); }
     re_rows(); }
 static char *re_json(const re_model *m, int objects);   /* (below) */
-static int re_ischest(const re_fig *F); static int re_islift(const re_fig *F);   /* (below; 2026-12-16) */
+static int re_ischest(const re_fig *F); static int re_islift(const re_fig *F); static int re_isbook(const re_fig *F); static int re_nbook(const re_fig *f, int n, int *pr);   /* (below; 2026-12-16) */
 static const char *re_chname(const re_fig *F, char *b, size_t n); static void re_chstep(re_fig *F, int d); static void re_goldstep(re_fig *F, int d);
 static int re_renfold = -1;   /* the folder being renamed (typing kind 6) */
 static void re_refolder(const char *from, const char *to) {   /* every room in folder `from` -> `to` ('' = out of any folder; the rooms themselves stay), folders.txt and the open / current names follow */
@@ -428,8 +428,10 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         if (tool != 1) re_grow(x, y); }
     if (RE_FIG(cat)) {   /* own figures (2026-12-12): pen = set (a click on a figure opens its window), eraser = away, picker = its kind */
         const int k = re_figat(x, y);
-        if (tool == 3) { if (k >= 0) { memmove(&m->f[k], &m->f[k + 1], (size_t)(m->nf - k - 1) * sizeof m->f[0]); m->nf--; re_fpi = -1; re_snap(); re_say("Figure taken out.", WS_GREEN); } return; }
+        if (tool == 3) { if (k >= 0) { int pr; memmove(&m->f[k], &m->f[k + 1], (size_t)(m->nf - k - 1) * sizeof m->f[0]); m->nf--; re_fpi = -1; re_snap(); if (re_nbook(m->f, m->nf, &pr) && !pr) re_say("Taken out. Without a priest Nigel takes the church books as items.", WS_GOLD); else re_say("Figure taken out.", WS_GREEN); } return; }   /* (2026-12-18: books without a priest) */
         if (tool == 4) { if (k >= 0) for (int c = 4; c <= 6; c += 2) for (int i = 0; re_items(c, i); i++) if (!strcmp(re_items(c, i), m->f[k].fig)) { re_cat_sel = c; re_item = i; } re_tool = 0; return; }   /* (picker: the tab of its kind) */
+        if (k >= 0 && !strcmp(m->f[k].fig, "church_priest")) { re_say("The church priest: a book on the lectern in front of him = save / cure.", WS_GOLD); return; }
+        if (k >= 0 && re_isbook(&m->f[k])) { int pr; re_nbook(m->f, m->nf, &pr); re_say(pr ? "A church book: Nigel lays it on the lectern in front of the priest." : "Without a priest this book is a plain item. Add the church priest.", pr ? WS_GOLD : WS_RED); return; }   /* (2026-12-18 church bug test) */
         if (k >= 0 && re_islift(&m->f[k])) { re_say("Nigel can lift it, carry it and set it down; on a floor switch it keeps the switch pressed. The eraser takes it away.", WS_GOLD); return; }   /* (2026-12-18: nothing to set, no window) */
         if (k >= 0) { re_fpi = k; re_fpop = 1; re_fprow = 0; re_msg[0] = 0; return; }
         if (!it) return; if (!m->h[x][y]) { re_say("A figure needs floor.", WS_RED); return; }
@@ -442,7 +444,10 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         if (m->nf >= RE_MAXF) { re_say("The editor holds 128 figures per room.", WS_RED); return; }
         re_fig *F = &m->f[m->nf]; memset(F, 0, sizeof *F); snprintf(F->fig, sizeof F->fig, "%s", it); F->x = x; F->y = y; F->face = 2; F->area = 2; snprintf(F->name, sizeof F->name, "%s", re_elname(it));
         if (cat == 7 && re_islift(F)) { int nl = 0; for (int i = 0; i < m->nf; i++) nl += re_islift(&m->f[i]); F->face = 0;   /* a crate / vase (2026-12-18) */
-            m->nf++; re_snap(); re_say(nl >= 12 ? "Set. At most 12 things to lift per room; this one is left out." : "Set: Nigel can lift it and set it down, also onto a floor switch.", nl >= 12 ? WS_RED : WS_GREEN); return; }
+            m->nf++; re_snap();
+            if (nl < 12 && !strcmp(F->fig, "church_priest")) { re_say("Set: the church priest. A book on the lectern in front of him = save / cure.", WS_GREEN); return; }   /* (not liftable) */
+            if (nl < 12 && re_isbook(F)) { int pr; re_nbook(m->f, m->nf, &pr); re_say(pr ? "Set: Nigel lays the book on the lectern in front of the priest." : "Set. Without a priest this book is a plain item: add the priest.", pr ? WS_GREEN : WS_GOLD); return; }   /* (2026-12-18 church bug test) */
+            re_say(nl >= 12 ? "Set. At most 12 things to lift per room; this one is left out." : "Set: Nigel can lift it and set it down, also onto a floor switch.", nl >= 12 ? WS_RED : WS_GREEN); return; }
         if (cat == 7) { int nch = 0; for (int i = 0; i < m->nf; i++) nch += re_ischest(&m->f[i]); F->item = 0x3A; F->gold = 100; F->mark = -1; F->face = strcmp(F->fig, "chest_box") ? 0 : 1;   /* (wood: NE, box: SE) */   /* a chest (2026-12-16): 100 gold until its window says otherwise */
             m->nf++; re_snap(); re_say(nch >= 12 ? "Chest set. At most 12 chests per room; this one is left out." : "Chest set (100 gold). Click it to choose what is inside.", nch >= 12 ? WS_RED : WS_GREEN); return; }
         if (cat == 6) { int nfo = 0; for (int i = 0; i < m->nf; i++) if (m->f[i].fight) nfo += m->f[i].count > 0 ? m->f[i].count : 1; F->fight = 1; F->count = 1; F->wave = 0; re_miroset(F);   /* an enemy fights by default (user 2026-12-14); click it to make it talk or come as a wave */
@@ -1347,6 +1352,8 @@ static void re_chstep(re_fig *F, int d) {   /* content: gold -> items $00..$39 -
     int k = 0; const int cur = F->gold > 0 ? 0x3A : F->item; for (int i = 0; i < N; i++) if (L[i] == cur) k = i;
     k = (k + d + N) % N; F->item = L[k]; F->gold = L[k] == 0x3A ? (F->gold > 0 ? F->gold : 100) : 0; re_snap(); }
 static void re_goldstep(re_fig *F, int d) { const int g = F->gold, st = g < 100 ? 10 : g < 1000 ? 50 : g < 10000 ? 500 : 1000; if (F->gold <= 0) return; F->gold += d * st; if (F->gold < 1) F->gold = 1; if (F->gold > 30000) F->gold = 30000; re_snap(); }
+static int re_isbook(const re_fig *F) { return !strncmp(F->fig, "book_", 5); }   /* a church book (2026-12-18 church bug test): without a church priest in the room it is a plain item Nigel takes */
+static int re_nbook(const re_fig *f, int n, int *pr) { int nb = 0; *pr = 0; for (int i = 0; i < n; i++) { nb += re_isbook(&f[i]); *pr |= !strcmp(f[i].fig, "church_priest"); } return nb; }
 static int re_islift(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return fi >= 0 && re_cat->fig[fi].group == 4; }   /* a thing Nigel lifts (2026-12-18) */
 static int re_isfoe(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return fi >= 0 && re_cat->fig[fi].group == 1; }
 static void re_miroset(re_fig *F) { if (!strcmp(F->fig, "miro_1") || !strcmp(F->fig, "miro_2")) snprintf(F->fig, sizeof F->fig, "%s", F->fight ? "miro_2" : "miro_1"); }   /* user 2026-12-16: ONE Miro in the editor (same picture); fighting = miro_2 (type 159, Cave Miro: 220 HP), talking = miro_1 (type 0, Miro as in Mir Tower: 0 HP, appears / vanishes, cannot be defeated); miro_2 is not offered in the palette */
