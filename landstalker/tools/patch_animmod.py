@@ -29,7 +29,7 @@ def rep(s, a, b, what):
 if VER not in s:
     module = r'''/* ---- LK_ANIMMOD v1: animation mods (tools/patch_animmod.py, data tools/animmodpack.py) ---- */
 typedef struct { const char *id, *name; int rows, cols, fw, fh; } lk_an_cat_t;
-static const lk_an_cat_t lk_an_cat[] = { { "nigel_sprint", "Nigel - Sprint", 2, 8, 32, 48 } };   /* the replaceable animations (Mod Workshop list); 0 = Nigel's sprint */
+static const lk_an_cat_t lk_an_cat[] = { { "nigel_sprint", "{hero} - Sprint", 2, 8, 32, 48 } };   /* the replaceable animations (Mod Workshop list); 0 = Nigel's sprint */
 #define LK_AN_N ((int)(sizeof lk_an_cat / sizeof lk_an_cat[0]))
 typedef struct { int have, off, rows, cols, fw, fh, ax, ay; uint8_t rgb[48]; const uint8_t *px; } lk_an_e;
 static lk_an_e lk_an[LK_AN_N]; static int lk_an_st; static uint8_t *lk_an_data;

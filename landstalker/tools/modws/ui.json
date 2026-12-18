@@ -1980,15 +1980,15 @@
   "ko": "쿵",
   "ja": "ドスン"
  },
- "Nigel dies": {
-  "de": "Nigel stirbt",
-  "fr": "Nigel meurt",
-  "es": "Nigel muere",
-  "it": "Nigel muore",
-  "ru": "Найджел гибнет",
-  "uk": "Найджел гине",
-  "ko": "나이젤 사망",
-  "ja": "ナイジェルしぼう"
+ "{hero} dies": {
+  "de": "{hero} stirbt",
+  "fr": "{hero} meurt",
+  "es": "{hero} muere",
+  "it": "{hero} muore",
+  "ru": "{hero} гибнет",
+  "uk": "{hero} гине",
+  "ko": "{hero} 사망",
+  "ja": "{hero}しぼう"
  },
  "Enemy noise": {
   "de": "Gegnergeräusch",
@@ -2350,15 +2350,15 @@
   "ko": "목소리 (특별 캐릭터)",
   "ja": "こえ (とくべつなキャラ)"
  },
- "Nigel hurt (scene)": {
-  "de": "Nigel getroffen (Szene)",
-  "fr": "Nigel blessé (scène)",
-  "es": "Nigel herido (escena)",
-  "it": "Nigel ferito (scena)",
-  "ru": "Найджел ранен (сцена)",
-  "uk": "Найджел поранений (сцена)",
-  "ko": "나이젤 피격 (장면)",
-  "ja": "ナイジェルきず (シーン)"
+ "{hero} hurt (scene)": {
+  "de": "{hero} getroffen (Szene)",
+  "fr": "{hero} blessé (scène)",
+  "es": "{hero} herido (escena)",
+  "it": "{hero} ferito (scena)",
+  "ru": "{hero} ранен (сцена)",
+  "uk": "{hero} поранений (сцена)",
+  "ko": "{hero} 피격 (장면)",
+  "ja": "{hero}きず (シーン)"
  },
  "Throw (scene)": {
   "de": "Wurf (Szene)",
@@ -2390,15 +2390,15 @@
   "ko": "베기",
   "ja": "きる"
  },
- "Nigel hurt": {
-  "de": "Nigel getroffen",
-  "fr": "Nigel blessé",
-  "es": "Nigel herido",
-  "it": "Nigel ferito",
-  "ru": "Найджел ранен",
-  "uk": "Найджел поранений",
-  "ko": "나이젤 피격",
-  "ja": "ナイジェルきず"
+ "{hero} hurt": {
+  "de": "{hero} getroffen",
+  "fr": "{hero} blessé",
+  "es": "{hero} herido",
+  "it": "{hero} ferito",
+  "ru": "{hero} ранен",
+  "uk": "{hero} поранений",
+  "ko": "{hero} 피격",
+  "ja": "{hero}きず"
  },
  "Enemy hit": {
   "de": "Gegner getroffen",
@@ -2802,8 +2802,8 @@
   "ko": "방을 만들 수 없습니다 (콘솔 참조).",
   "ja": "へやを つくれなかったよ (コンソールをみてね)。"
  },
- "Saved. Close the workshop (B): Nigel is put into the room.": {
-  "de": "Gespeichert. Schließe die Werkstatt (B): Nigel wird in den Raum gesetzt."
+ "Saved. Close the workshop (B): {hero} is put into the room.": {
+  "de": "Gespeichert. Schließe die Werkstatt (B): {hero} wird in den Raum gesetzt."
  },
  "Hole": {
   "de": "Loch",
@@ -6735,15 +6735,15 @@
   "ko": "애니메이션",
   "ja": "アニメ"
  },
- "Nigel - Sprint": {
-  "de": "Nigel - Sprint",
-  "fr": "Nigel - Sprint",
-  "es": "Nigel - Sprint",
-  "it": "Nigel - Scatto",
-  "ru": "Найджел - Бег",
-  "uk": "Найджел - Спринт",
-  "ko": "나이젤 - 달리기",
-  "ja": "ナイジェル - ダッシュ"
+ "{hero} - Sprint": {
+  "de": "{hero} - Sprint",
+  "fr": "{hero} - Sprint",
+  "es": "{hero} - Sprint",
+  "it": "{hero} - Scatto",
+  "ru": "{hero} - Бег",
+  "uk": "{hero} - Спринт",
+  "ko": "{hero} - 달리기",
+  "ja": "{hero} - ダッシュ"
  },
  "Own sheet found.": {
   "de": "Eigenes Bildblatt gefunden.",
@@ -6775,15 +6775,15 @@
   "ko": "파일:",
   "ja": "ファイル:"
  },
- "Sheet: 2 rows of 8 frames, each frame 32 x 48 pixels. Row 1 = Nigel from the front, row 2 = from the back (the game mirrors them for the other two directions). Background magenta (255, 0, 255). Colours: Nigel's palette, best as a palette PNG (colour numbers 1..15).": {
-  "de": "Bildblatt: 2 Reihen mit je 8 Bildern, jedes Bild 32 x 48 Pixel. Reihe 1 = Nigel von vorn, Reihe 2 = von hinten (das Spiel spiegelt sie für die anderen zwei Richtungen). Hintergrund Magenta (255, 0, 255). Farben: Nigels Palette, am besten als Paletten-PNG (Farbnummern 1..15).",
-  "fr": "Planche : 2 rangées de 8 images, chaque image 32 x 48 pixels. Rangée 1 = Nigel de face, rangée 2 = de dos (le jeu les retourne pour les deux autres directions). Fond magenta (255, 0, 255). Couleurs : la palette de Nigel, de préférence en PNG à palette (couleurs 1..15).",
-  "es": "Hoja: 2 filas de 8 cuadros, cada cuadro 32 x 48 píxeles. Fila 1 = Nigel de frente, fila 2 = de espaldas (el juego las refleja para las otras dos direcciones). Fondo magenta (255, 0, 255). Colores: la paleta de Nigel, mejor como PNG con paleta (colores 1..15).",
-  "it": "Foglio: 2 righe di 8 fotogrammi, ogni fotogramma 32 x 48 pixel. Riga 1 = Nigel di fronte, riga 2 = di spalle (il gioco le specchia per le altre due direzioni). Sfondo magenta (255, 0, 255). Colori: la tavolozza di Nigel, meglio come PNG a tavolozza (colori 1..15).",
-  "ru": "Лист: 2 ряда по 8 кадров, каждый кадр 32 x 48 пикселей. Ряд 1 = Найджел спереди, ряд 2 = сзади (для двух других направлений игра их отражает). Фон пурпурный (255, 0, 255). Цвета: палитра Найджела, лучше PNG с палитрой (цвета 1..15).",
-  "uk": "Аркуш: 2 ряди по 8 кадрів, кожен кадр 32 x 48 пікселів. Ряд 1 = Найджел спереду, ряд 2 = ззаду (для двох інших напрямків гра їх віддзеркалює). Тло пурпурне (255, 0, 255). Кольори: палітра Найджела, найкраще PNG з палітрою (кольори 1..15).",
-  "ko": "시트: 2줄에 8프레임씩, 각 프레임 32 x 48 픽셀. 1줄 = 앞에서 본 나이젤, 2줄 = 뒤에서 본 모습 (나머지 두 방향은 게임이 좌우 반전). 배경은 마젠타 (255, 0, 255). 색: 나이젤의 팔레트, 팔레트 PNG 권장 (색 번호 1..15).",
-  "ja": "シート: 2れつ x 8コマ、1コマ 32 x 48 ピクセル。1れつめ = まえから みた ナイジェル、2れつめ = うしろから (ほかの 2ほうこうは ゲームが はんてん)。はいけいは マゼンタ (255, 0, 255)。いろ: ナイジェルの パレット、パレット PNG が おすすめ (いろばんごう 1..15)。"
+ "Sheet: 2 rows of 8 frames, each frame 32 x 48 pixels. Row 1 = {hero} from the front, row 2 = from the back (the game mirrors them for the other two directions). Background magenta (255, 0, 255). Colours: {hero}'s palette, best as a palette PNG (colour numbers 1..15).": {
+  "de": "Bildblatt: 2 Reihen mit je 8 Bildern, jedes Bild 32 x 48 Pixel. Reihe 1 = {hero} von vorn, Reihe 2 = von hinten (das Spiel spiegelt sie für die anderen zwei Richtungen). Hintergrund Magenta (255, 0, 255). Farben: die Palette von {hero}, am besten als Paletten-PNG (Farbnummern 1..15).",
+  "fr": "Planche : 2 rangées de 8 images, chaque image 32 x 48 pixels. Rangée 1 = {hero} de face, rangée 2 = de dos (le jeu les retourne pour les deux autres directions). Fond magenta (255, 0, 255). Couleurs : la palette de {hero}, de préférence en PNG à palette (couleurs 1..15).",
+  "es": "Hoja: 2 filas de 8 cuadros, cada cuadro 32 x 48 píxeles. Fila 1 = {hero} de frente, fila 2 = de espaldas (el juego las refleja para las otras dos direcciones). Fondo magenta (255, 0, 255). Colores: la paleta de {hero}, mejor como PNG con paleta (colores 1..15).",
+  "it": "Foglio: 2 righe di 8 fotogrammi, ogni fotogramma 32 x 48 pixel. Riga 1 = {hero} di fronte, riga 2 = di spalle (il gioco le specchia per le altre due direzioni). Sfondo magenta (255, 0, 255). Colori: la tavolozza di {hero}, meglio come PNG a tavolozza (colori 1..15).",
+  "ru": "Лист: 2 ряда по 8 кадров, каждый кадр 32 x 48 пикселей. Ряд 1 = {hero} спереди, ряд 2 = сзади (для двух других направлений игра их отражает). Фон пурпурный (255, 0, 255). Цвета: палитра персонажа {hero}, лучше PNG с палитрой (цвета 1..15).",
+  "uk": "Аркуш: 2 ряди по 8 кадрів, кожен кадр 32 x 48 пікселів. Ряд 1 = {hero} спереду, ряд 2 = ззаду (для двох інших напрямків гра їх віддзеркалює). Тло пурпурне (255, 0, 255). Кольори: палітра персонажа {hero}, найкраще PNG з палітрою (кольори 1..15).",
+  "ko": "시트: 2줄에 8프레임씩, 각 프레임 32 x 48 픽셀. 1줄 = 앞에서 본 {hero}, 2줄 = 뒤에서 본 모습 (나머지 두 방향은 게임이 좌우 반전). 배경은 마젠타 (255, 0, 255). 색: {hero}의 팔레트, 팔레트 PNG 권장 (색 번호 1..15).",
+  "ja": "シート: 2れつ x 8コマ、1コマ 32 x 48 ピクセル。1れつめ = まえから みた {hero}、2れつめ = うしろから (ほかの 2ほうこうは ゲームが はんてん)。はいけいは マゼンタ (255, 0, 255)。いろ: {hero}の パレット、パレット PNG が おすすめ (いろばんごう 1..15)。"
  },
  "Own animation on.": {
   "de": "Eigene Animation an.",
@@ -6805,15 +6805,15 @@
   "ko": "내 애니메이션 꺼짐: 게임 애니메이션이 나옵니다.",
   "ja": "じぶんの アニメ オフ: ゲームの アニメが うごきます。"
  },
- "Shown while Nigel sprints. A new or changed file counts after the next start.": {
-  "de": "Zu sehen, während Nigel sprintet. Eine neue oder geänderte Datei gilt ab dem nächsten Start.",
-  "fr": "Visible quand Nigel sprinte. Un fichier nouveau ou modifié compte au prochain démarrage.",
-  "es": "Se ve cuando Nigel esprinta. Un archivo nuevo o cambiado cuenta tras el próximo inicio.",
-  "it": "Si vede quando Nigel scatta. Un file nuovo o cambiato vale dal prossimo avvio.",
-  "ru": "Видно, когда Найджел бежит. Новый или изменённый файл действует после следующего запуска.",
-  "uk": "Видно, коли Найджел біжить. Новий або змінений файл діє після наступного запуску.",
-  "ko": "나이젤이 달릴 때 보입니다. 새 파일이나 바뀐 파일은 다음 시작부터 적용됩니다.",
-  "ja": "ナイジェルが ダッシュ するときに みえます。あたらしい ファイルは つぎの きどうから。"
+ "Shown while {hero} sprints. A new or changed file counts after the next start.": {
+  "de": "Zu sehen, während {hero} sprintet. Eine neue oder geänderte Datei gilt ab dem nächsten Start.",
+  "fr": "Visible quand {hero} sprinte. Un fichier nouveau ou modifié compte au prochain démarrage.",
+  "es": "Se ve cuando {hero} esprinta. Un archivo nuevo o cambiado cuenta tras el próximo inicio.",
+  "it": "Si vede quando {hero} scatta. Un file nuovo o cambiato vale dal prossimo avvio.",
+  "ru": "Видно, когда {hero} бежит. Новый или изменённый файл действует после следующего запуска.",
+  "uk": "Видно, коли {hero} біжить. Новий або змінений файл діє після наступного запуску.",
+  "ko": "{hero}이 달릴 때 보입니다. 새 파일이나 바뀐 파일은 다음 시작부터 적용됩니다.",
+  "ja": "{hero}が ダッシュ するときに みえます。あたらしい ファイルは つぎの きどうから。"
  },
  "Triggers": {
   "de": "Auslöser",
@@ -6855,15 +6855,15 @@
   "ko": "전투 시작",
   "ja": "たたかいが はじまる"
  },
- "Gates of locked exits shut and the enemies come when Nigel steps on this area": {
-  "de": "Die Tore verschlossener Ausgänge gehen zu und die Gegner kommen, sobald Nigel diese Fläche betritt",
-  "fr": "Les grilles des sorties fermées se baissent et les ennemis arrivent quand Nigel marche sur cette zone",
-  "es": "Las rejas de las salidas cerradas bajan y llegan los enemigos cuando Nigel pisa esta zona",
-  "it": "I cancelli delle uscite chiuse si abbassano e arrivano i nemici quando Nigel calpesta questa zona",
-  "ru": "Решётки запертых выходов закрываются и появляются враги, когда Найджел наступает на эту зону",
-  "uk": "Решітки зачинених виходів закриваються і з'являються вороги, коли Найджел ступає на цю зону",
-  "ko": "나이젤이 이 구역을 밟으면 잠긴 출구의 철문이 닫히고 적이 나타납니다",
-  "ja": "ナイジェルが この エリアに のると、とじた でぐちの とびらが しまり、てきが でてくる"
+ "Gates of locked exits shut and the enemies come when {hero} steps on this area": {
+  "de": "Die Tore verschlossener Ausgänge gehen zu und die Gegner kommen, sobald {hero} diese Fläche betritt",
+  "fr": "Les grilles des sorties fermées se baissent et les ennemis arrivent quand {hero} marche sur cette zone",
+  "es": "Las rejas de las salidas cerradas bajan y llegan los enemigos cuando {hero} pisa esta zona",
+  "it": "I cancelli delle uscite chiuse si abbassano e arrivano i nemici quando {hero} calpesta questa zona",
+  "ru": "Решётки запертых выходов закрываются и появляются враги, когда {hero} наступает на эту зону",
+  "uk": "Решітки зачинених виходів закриваються і з'являються вороги, коли {hero} ступає на цю зону",
+  "ko": "{hero}이 이 구역을 밟으면 잠긴 출구의 철문이 닫히고 적이 나타납니다",
+  "ja": "{hero}が この エリアに のると、とじた でぐちの とびらが しまり、てきが でてくる"
  },
  "This area starts nothing yet: place enemies or lock an exit": {
   "de": "Diese Fläche löst noch nichts aus: Setze Gegner oder verschließe einen Ausgang",
@@ -7055,15 +7055,15 @@
   "ko": "나타나는 조건",
   "ja": "でる じょうけん"
  },
- "Only while Nigel stands on it": {
-  "de": "Nur solange Nigel draufsteht",
-  "fr": "Seulement tant que Nigel est dessus",
-  "es": "Solo mientras Nigel esté encima",
-  "it": "Solo finché Nigel ci sta sopra",
-  "ru": "Только пока Найджел стоит на нём",
-  "uk": "Лише поки Найджел стоїть на ньому",
-  "ko": "나이젤이 올라서 있는 동안만",
-  "ja": "ナイジェルが のっている あいだだけ"
+ "Only while {hero} stands on it": {
+  "de": "Nur solange {hero} draufsteht",
+  "fr": "Seulement tant que {hero} est dessus",
+  "es": "Solo mientras {hero} esté encima",
+  "it": "Solo finché {hero} ci sta sopra",
+  "ru": "Только пока {hero} стоит на нём",
+  "uk": "Лише поки {hero} стоїть на ньому",
+  "ko": "{hero}이 올라서 있는 동안만",
+  "ja": "{hero}が のっている あいだだけ"
  },
  "Floor switch": {
   "de": "Bodenschalter",
@@ -7175,24 +7175,24 @@
   "ko": "바닥 스위치를 놓았다: 위로 뛰어오르면 스위치가 켜진다. 출구와 상자가 이 스위치를 기다릴 수 있다.",
   "ja": "スイッチを おいた: うえに とびのると スイッチが オンになる。 でぐちや たからばこが この スイッチを まてる。"
  },
- "The floor switch goes back up when Nigel steps off (its switch goes back too).": {
-  "de": "Der Bodenschalter geht wieder hoch, wenn Nigel runtergeht (sein Switch auch).",
-  "fr": "L'interrupteur remonte quand Nigel en descend (son interrupteur aussi).",
-  "es": "El interruptor vuelve a subir cuando Nigel se baja (su interruptor también).",
-  "it": "L'interruttore torna su quando Nigel scende (anche il suo interruttore).",
-  "ru": "Переключатель поднимается, когда Найджел сходит (его переключатель тоже).",
-  "uk": "Перемикач піднімається, коли Найджел сходить (його перемикач теж).",
-  "ko": "나이젤이 내려오면 바닥 스위치가 다시 올라간다 (스위치도 되돌아간다).",
-  "ja": "ナイジェルが おりると スイッチは もどる (スイッチも もとに もどる)。"
+ "The floor switch goes back up when {hero} steps off (its switch goes back too).": {
+  "de": "Der Bodenschalter geht wieder hoch, wenn {hero} runtergeht (sein Switch auch).",
+  "fr": "L'interrupteur remonte quand {hero} en descend (son interrupteur aussi).",
+  "es": "El interruptor vuelve a subir cuando {hero} se baja (su interruptor también).",
+  "it": "L'interruttore torna su quando {hero} scende (anche il suo interruttore).",
+  "ru": "Переключатель поднимается, когда {hero} сходит (его переключатель тоже).",
+  "uk": "Перемикач піднімається, коли {hero} сходить (його перемикач теж).",
+  "ko": "{hero}이 내려오면 바닥 스위치가 다시 올라간다 (스위치도 되돌아간다).",
+  "ja": "{hero}が おりると スイッチは もどる (スイッチも もとに もどる)。"
  },
- "The floor switch stays down once Nigel jumped onto it.": {
-  "de": "Der Bodenschalter bleibt unten, sobald Nigel draufgesprungen ist.",
-  "fr": "L'interrupteur reste enfoncé une fois que Nigel a sauté dessus.",
-  "es": "El interruptor se queda abajo una vez que Nigel salta encima.",
-  "it": "L'interruttore resta giù una volta che Nigel ci salta sopra.",
-  "ru": "Переключатель остаётся нажатым, когда Найджел на него прыгнул.",
-  "uk": "Перемикач лишається натиснутим, щойно Найджел на нього стрибнув.",
-  "ko": "나이젤이 한번 뛰어오르면 바닥 스위치는 눌린 채로 있다.",
+ "The floor switch stays down once {hero} jumped onto it.": {
+  "de": "Der Bodenschalter bleibt unten, sobald {hero} draufgesprungen ist.",
+  "fr": "L'interrupteur reste enfoncé une fois que {hero} a sauté dessus.",
+  "es": "El interruptor se queda abajo una vez que {hero} salta encima.",
+  "it": "L'interruttore resta giù una volta che {hero} ci salta sopra.",
+  "ru": "Переключатель остаётся нажатым, когда {hero} на него прыгнул.",
+  "uk": "Перемикач лишається натиснутим, щойно {hero} на нього стрибнув.",
+  "ko": "{hero}이 한번 뛰어오르면 바닥 스위치는 눌린 채로 있다.",
   "ja": "いちど とびのると スイッチは おされた ままに なる。"
  },
  "An iron gate stands in this exit while the switch is not as chosen.": {
@@ -7315,15 +7315,15 @@
   "ko": "글을 보여 준다",
   "ja": "テキストを だす"
  },
- "The game's text box shows the pages below (an area: once each time Nigel enters the room).": {
-  "de": "Das Textfenster des Spiels zeigt die Seiten unten (ein Bereich: einmal, jedes Mal wenn Nigel den Raum betritt).",
-  "fr": "La boîte de texte du jeu affiche les pages ci-dessous (une zone : une fois à chaque entrée de Nigel dans la salle).",
-  "es": "El cuadro de texto del juego muestra las páginas de abajo (un área: una vez cada vez que Nigel entra en la sala).",
-  "it": "Il riquadro di testo del gioco mostra le pagine qui sotto (un'area: una volta ogni volta che Nigel entra nella stanza).",
-  "ru": "Текстовое окно игры показывает страницы ниже (область: один раз при каждом входе Найджела в комнату).",
-  "uk": "Текстове вікно гри показує сторінки нижче (область: один раз щоразу, коли Найджел заходить до кімнати).",
-  "ko": "게임의 글상자가 아래 페이지를 보여 준다 (구역: 나이젤이 방에 들어올 때마다 한 번).",
-  "ja": "ゲームの テキストまどに したの ページが でる (エリアは ナイジェルが へやに はいるたびに 1かい)。"
+ "The game's text box shows the pages below (an area: once each time {hero} enters the room).": {
+  "de": "Das Textfenster des Spiels zeigt die Seiten unten (ein Bereich: einmal, jedes Mal wenn {hero} den Raum betritt).",
+  "fr": "La boîte de texte du jeu affiche les pages ci-dessous (une zone : une fois à chaque entrée de {hero} dans la salle).",
+  "es": "El cuadro de texto del juego muestra las páginas de abajo (un área: una vez cada vez que {hero} entra en la sala).",
+  "it": "Il riquadro di testo del gioco mostra le pagine qui sotto (un'area: una volta ogni volta che {hero} entra nella stanza).",
+  "ru": "Текстовое окно игры показывает страницы ниже (область: один раз каждый раз, когда {hero} входит в комнату).",
+  "uk": "Текстове вікно гри показує сторінки нижче (область: один раз щоразу, коли {hero} заходить до кімнати).",
+  "ko": "게임의 글상자가 아래 페이지를 보여 준다 (구역: {hero}이 방에 들어올 때마다 한 번).",
+  "ja": "ゲームの テキストまどに したの ページが でる (エリアは {hero}が へやに はいるたびに 1かい)。"
  },
  "Write a page below: without one no text appears.": {
   "de": "Schreib unten eine Seite: ohne sie erscheint kein Text.",
@@ -7355,15 +7355,15 @@
   "ko": "항아리",
   "ja": "つぼ"
  },
- "Nigel can lift it, carry it and set it down; on a floor switch it keeps the switch pressed. The eraser takes it away.": {
-  "de": "Nigel kann es hochheben, tragen und absetzen; auf einem Bodenschalter hält es den Schalter gedrückt. Der Radierer nimmt es weg.",
-  "fr": "Nigel peut le soulever, le porter et le poser ; sur un interrupteur au sol, il le maintient enfoncé. La gomme l'enlève.",
-  "es": "Nigel puede levantarlo, llevarlo y dejarlo; sobre un interruptor de suelo lo mantiene pulsado. La goma lo quita.",
-  "it": "Nigel può sollevarlo, portarlo e posarlo; su un interruttore a pavimento lo tiene premuto. La gomma lo toglie.",
-  "ru": "Найджел может поднять его, нести и поставить; на напольном переключателе он держит его нажатым. Ластик убирает его.",
-  "uk": "Найджел може підняти його, нести й поставити; на підлоговому перемикачі він тримає його натиснутим. Гумка прибирає його.",
-  "ko": "나이젤이 들어 올리고 옮기고 내려놓을 수 있다. 바닥 스위치 위에서는 스위치를 눌린 채로 둔다. 지우개로 없앤다.",
-  "ja": "ナイジェルが もちあげて はこび おろせる。 ゆかスイッチの うえでは スイッチを おしたままに する。 けしゴムで けせる。"
+ "{hero} can lift it, carry it and set it down; on a floor switch it keeps the switch pressed. The eraser takes it away.": {
+  "de": "{hero} kann es hochheben, tragen und absetzen; auf einem Bodenschalter hält es den Schalter gedrückt. Der Radierer nimmt es weg.",
+  "fr": "{hero} peut le soulever, le porter et le poser ; sur un interrupteur au sol, il le maintient enfoncé. La gomme l'enlève.",
+  "es": "{hero} puede levantarlo, llevarlo y dejarlo; sobre un interruptor de suelo lo mantiene pulsado. La goma lo quita.",
+  "it": "{hero} può sollevarlo, portarlo e posarlo; su un interruttore a pavimento lo tiene premuto. La gomma lo toglie.",
+  "ru": "{hero} может поднять его, нести и поставить; на напольном переключателе он держит его нажатым. Ластик убирает его.",
+  "uk": "{hero} може підняти його, нести й поставити; на підлоговому перемикачі він тримає його натиснутим. Гумка прибирає його.",
+  "ko": "{hero}이 들어 올리고 옮기고 내려놓을 수 있다. 바닥 스위치 위에서는 스위치를 눌린 채로 둔다. 지우개로 없앤다.",
+  "ja": "{hero}が もちあげて はこび おろせる。 ゆかスイッチの うえでは スイッチを おしたままに する。 けしゴムで けせる。"
  },
  "Set. At most 12 things to lift per room; this one is left out.": {
   "de": "Gesetzt. Höchstens 12 hebbare Dinge pro Raum; dieses fällt weg.",
@@ -7375,15 +7375,15 @@
   "ko": "놓았다. 방마다 들 수 있는 것은 12개까지; 이것은 빠진다.",
   "ja": "おいた。 もちあげられる ものは へやに 12こまで。 これは はぶかれる。"
  },
- "Set: Nigel can lift it and set it down, also onto a floor switch.": {
-  "de": "Gesetzt: Nigel kann es hochheben und absetzen, auch auf einen Bodenschalter.",
-  "fr": "Placé : Nigel peut le soulever et le poser, aussi sur un interrupteur au sol.",
-  "es": "Colocado: Nigel puede levantarlo y dejarlo, también sobre un interruptor de suelo.",
-  "it": "Piazzato: Nigel può sollevarlo e posarlo, anche su un interruttore a pavimento.",
-  "ru": "Поставлено: Найджел может поднять его и поставить, также на напольный переключатель.",
-  "uk": "Поставлено: Найджел може підняти його й поставити, також на підлоговий перемикач.",
-  "ko": "놓았다: 나이젤이 들어 올려 내려놓을 수 있다. 바닥 스위치 위에도.",
-  "ja": "おいた: ナイジェルが もちあげて おろせる。 ゆかスイッチの うえにも。"
+ "Set: {hero} can lift it and set it down, also onto a floor switch.": {
+  "de": "Gesetzt: {hero} kann es hochheben und absetzen, auch auf einen Bodenschalter.",
+  "fr": "Placé : {hero} peut le soulever et le poser, aussi sur un interrupteur au sol.",
+  "es": "Colocado: {hero} puede levantarlo y dejarlo, también sobre un interruptor de suelo.",
+  "it": "Piazzato: {hero} può sollevarlo e posarlo, anche su un interruttore a pavimento.",
+  "ru": "Поставлено: {hero} может поднять его и поставить, также на напольный переключатель.",
+  "uk": "Поставлено: {hero} може підняти його й поставити, також на підлоговий перемикач.",
+  "ko": "놓았다: {hero}이 들어 올려 내려놓을 수 있다. 바닥 스위치 위에도.",
+  "ja": "おいた: {hero}が もちあげて おろせる。 ゆかスイッチの うえにも。"
  },
  "card:crate": {
   "de": "Kiste",
@@ -8135,13 +8135,13 @@
   "ko": "사제: 앞의 독서대에 책 = 저장 / 치료.",
   "ja": "しさい: まえの だいに ほん = セーブ / ちりょう。"
  },
- "Taken out. Without a priest Nigel takes the church books as items.": {
-  "de": "Entfernt. Ohne Priester nimmt Nigel die Kirchenbücher einfach mit.",
-  "fr": "Retiré. Sans prêtre, Nigel prend les livres d'église comme objets.",
-  "es": "Quitado. Sin sacerdote, Nigel se lleva los libros de iglesia.",
-  "it": "Tolto. Senza sacerdote Nigel prende i libri della chiesa.",
-  "ru": "Убрано. Без священника Найджел заберёт церковные книги.",
-  "uk": "Прибрано. Без священника Найджел забере церковні книги.",
+ "Taken out. Without a priest {hero} takes the church books as items.": {
+  "de": "Entfernt. Ohne Priester nimmt {hero} die Kirchenbücher einfach mit.",
+  "fr": "Retiré. Sans prêtre, {hero} prend les livres d'église comme objets.",
+  "es": "Quitado. Sin sacerdote, {hero} se lleva los libros de iglesia.",
+  "it": "Tolto. Senza sacerdote {hero} prende i libri della chiesa.",
+  "ru": "Убрано. Без священника {hero} заберёт церковные книги.",
+  "uk": "Прибрано. Без священника {hero} забере церковні книги.",
   "ko": "지웠다. 사제가 없으면 교회 책을 가져간다.",
   "ja": "けした。 しさいが いないと ほんを もっていく。"
  },

@@ -74,12 +74,25 @@ static void lk_ws_load_data(void) {
     printf("modws: %s: %d languages, %d texts\n", p, lk_ws_nlang, lk_ws_nrows);
 }
 static const char *lk_ws_curcode(void) { extern const char *lk_lang_curcode(void); const char *c = lk_lang_curcode(); return c && *c ? c : "en"; }
-static const char *lk_ws_tr(const char *en) {   /* the workshop's own words in the game's language (tools/modws/ui.json), else English */
+static const char *lk_ws_hero(void) {   /* the hero's name as the game prints it (2026-12-18, user: never a fixed 'Nigel'): Options > Names = Japanese -> the original (Ryle, modws.dat C line),
+                                           else the game language's name (Niels in German), the player's own name of the Names page first; Japanese = the Japanese ROM's ライル */
+    extern int lk_names_get(void); static char b[64]; const char *t = NULL, *c = lk_ws_curcode();
+    if (lk_names_get()) { for (int i = 0; i < lk_ws_nkv && !t; i++) if (lk_ws_kv[i].t == 'C' && !strcmp(lk_ws_kv[i].a, "nigel") && lk_ws_kv[i].c && *lk_ws_kv[i].c) t = lk_ws_kv[i].c; }
+    else for (int L = 0; L < lk_ws_nlang && !t; L++) { if (strcmp(lk_ws_langs[L].code, c)) continue;
+        for (int i = lk_ws_langs[L].r0; i < lk_ws_langs[L].r1; i++) { const lk_ws_row_t *r = &lk_ws_rows[i]; if (!strcmp(r->blk, "charnames") && !strcmp(r->key, "nigel")) { t = *r->mod ? r->mod : *r->cur ? r->cur : NULL; break; } } }
+    if ((!t || !*t) && !strcmp(c, "ja")) t = "\xE3\x83\xA9\xE3\x82\xA4\xE3\x83\xAB";
+    snprintf(b, sizeof b, "%s", t && *t ? t : "Nigel"); return b; }
+static const char *lk_ws_tr0(const char *en) {   /* the workshop's own words in the game's language (tools/modws/ui.json), else English */
     const char *c = lk_ws_curcode();
     for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == 'U' && !strcmp(lk_ws_kv[i].a, c) && !strcmp(lk_ws_kv[i].b, en)) return lk_ws_kv[i].c;
     for (int i = 0; i < lk_ws_nkv; i++) if (lk_ws_kv[i].t == 'T' && !strcmp(lk_ws_kv[i].a, c) && !strcmp(lk_ws_kv[i].b, en)) return lk_ws_kv[i].c;   /* (2026-12-10) the options menu words (tools/modwsdata.py T lines, UTF-8) */
     return en;
 }
+static const char *lk_ws_tr(const char *en) {   /* (2026-12-18) + '{hero}' in a text = the hero's name (lk_ws_hero); 8 rotating buffers */
+    const char *t = lk_ws_tr0(en), *p = strstr(t, "{hero}"); static char buf[8][640]; static int k; char *o; size_t n = 0;
+    if (!p) return t; o = buf[k = (k + 1) & 7];
+    while (*t && n + 1 < sizeof buf[0]) { if (!strncmp(t, "{hero}", 6)) { const char *h = lk_ws_hero(); while (*h && n + 1 < sizeof buf[0]) o[n++] = *h++; t += 6; } else o[n++] = *t++; }
+    o[n] = 0; return o; }
 extern uint32_t lk_ws_pad3(char lab[4][8]);   /* input.c (LK_MODWS v20): confirm / back / second action on the game's bindings */
 static uint32_t lk_ws_vprev;
 extern int lk_input_kb(void);   /* input.c (LK_KEYS v2): 1 = the player used the keyboard last */
@@ -1013,7 +1026,7 @@ static const lk_ws_sfx_t lk_ws_sfx[] = {   /* (2026-12-04: the 10 effects the ga
     { 0x0B, 1, 1524, "Duke fanfare" }, { 0x0F, 1, 124, "Friday appears" }, { 0x53, 3, 34, "Jump" }, { 0x5E, 3, 19, "Landing" }, { 0x54, 3, 62, "Fall" },
     { 0x5D, 3, 10, "Climbing / pick up" }, { 0x51, 3, 12, "Sword swing" }, { 0x52, 3, 24, "Sword hit" }, { 0x77, 3, 25, "Slash" }, { 0x78, 3, 35, "Zak slash" },
     { 0x56, 3, 12, "Throw" }, { 0x5F, 3, 14, "Throw (scene)" }, { 0x63, 3, 23, "Put down" }, { 0x62, 3, 21, "Passage appears" }, { 0x6E, 3, 27, "Thud" },
-    { 0x61, 3, 23, "Nigel hurt" }, { 0x64, 3, 28, "Nigel hurt (scene)" }, { 0x65, 3, 107, "Nigel dies" }, { 0x67, 3, 74, "Enemy hit" }, { 0x66, 3, 50, "Enemy dies" },
+    { 0x61, 3, 23, "{hero} hurt" }, { 0x64, 3, 28, "{hero} hurt (scene)" }, { 0x65, 3, 107, "{hero} dies" }, { 0x67, 3, 74, "Enemy hit" }, { 0x66, 3, 50, "Enemy dies" },
     { 0x57, 3, 29, "Enemy noise" }, { 0x71, 3, 108, "Fireball" }, { 0x72, 3, 143, "Voice (special character)" }, { 0x5C, 3, 40, "Ghost drains life" }, { 0x7A, 3, 161, "Poison" },
     { 0x69, 3, 70, "Healing / Friday's voice" }, { 0x5A, 3, 91, "Healing (items)" }, { 0x6A, 3, 79, "Gold picked up" }, { 0x55, 3, 51, "Door" }, { 0x58, 3, 18, "Door locked" },
     { 0x6C, 3, 61, "Switch" }, { 0x74, 3, 71, "Switch (stays)" }, { 0x59, 3, 201, "Rumble" }, { 0x4D, 3, 141, "Warp pad" }, { 0x6B, 3, 53, "Kazalt warp" },
@@ -1152,7 +1165,7 @@ static void lk_ws_page_sfx(void) {
    pace of one frame per 3 game frames) and where the file goes / how the sheet is laid out ---------- */
 static int lk_ws_asel;   /* the selected animation */
 static const char *lk_ws_anim_help(const char *id) {   /* the sheet layout of an animation (English key of ui.json) */
-    if (!strcmp(id, "nigel_sprint")) return "Sheet: 2 rows of 8 frames, each frame 32 x 48 pixels. Row 1 = Nigel from the front, row 2 = from the back (the game mirrors them for the other two directions). Background magenta (255, 0, 255). Colours: Nigel's palette, best as a palette PNG (colour numbers 1..15).";
+    if (!strcmp(id, "nigel_sprint")) return "Sheet: 2 rows of 8 frames, each frame 32 x 48 pixels. Row 1 = {hero} from the front, row 2 = from the back (the game mirrors them for the other two directions). Background magenta (255, 0, 255). Colours: {hero}'s palette, best as a palette PNG (colour numbers 1..15).";
     return "";
 }
 static void lk_ws_anim_switch(int i) {   /* A / a click: own animation i on / off (at once; saved in <mods>/switches.json) */
@@ -1191,7 +1204,7 @@ static void lk_ws_page_anims(void) {
         snprintf(t, sizeof t, "%s %s.png", lk_ws_tr("File:"), lk_an_id(lk_ws_asel)); if (nl > 0) { ws_text(16, y, t, WS_WHITE, tw); y += 14; nl--; }   /* (in the folder named above) */
         if (nl > 0) { const int k = ws_wrap(16, y, tw, nl, lk_ws_tr(lk_ws_anim_help(lk_an_id(lk_ws_asel))), WS_DIMG); y += 14 * k; nl -= k; }
         if (nl > 0 && lk_ws_msg[0]) ws_wrap(16, y, tw, nl, lk_ws_msg, lk_ws_msgcol);   /* switched on / off, folder */
-        else if (nl > 0 && !strcmp(lk_an_id(lk_ws_asel), "nigel_sprint")) ws_wrap(16, y, tw, nl, lk_ws_tr("Shown while Nigel sprints. A new or changed file counts after the next start."), WS_DIMG); }   /* (when an animation shows: one line per entry, like lk_ws_anim_help) */
+        else if (nl > 0 && !strcmp(lk_an_id(lk_ws_asel), "nigel_sprint")) ws_wrap(16, y, tw, nl, lk_ws_tr("Shown while {hero} sprints. A new or changed file counts after the next start."), WS_DIMG); }   /* (when an animation shows: one line per entry, like lk_ws_anim_help) */
     static const char *const keys[] = { "A", "On / off", "SELECT", "Open folder", "B", "Back", NULL };
     lk_ws_footer(keys, "Active at once");
 }

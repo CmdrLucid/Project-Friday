@@ -27,10 +27,10 @@ typedef struct { char fig[24]; int x, y, face, move, area, speed, fight, wave, c
 #define RE_MAXT 16   /* areas per room (the composer's lkr_room.trig[16]) */
 typedef struct { int x0, y0, x1, y1, acts, swp, plate, hold, npage; char page[RE_FPG][200]; } re_trig;   /* npage / page (2026-12-18, action 'text'): the text box pages (room file "text": [...]) */   /* x0 <= x1, y0 <= y1; acts: bit k = re_tacts[k]; swp = the switch of 'switch_on / off' + 1 (0 none); plate (2026-12-18): 0 = a trigger area, 1 / 2 = a FLOOR SWITCH (round / square, one cell, room file "plates"), hold = it goes back up when Nigel steps off */
 static const struct { const char *json, *label, *help; } re_tacts[] = {
-    { "fight", "Starts the fight", "Gates of locked exits shut and the enemies come when Nigel steps on this area" },   /* LKR_TA_FIGHT (tools/patch_ownfoe.py lk_fo_trigstep) */
+    { "fight", "Starts the fight", "Gates of locked exits shut and the enemies come when {hero} steps on this area" },   /* LKR_TA_FIGHT (tools/patch_ownfoe.py lk_fo_trigstep) */
     { "switch_on", "Turns the switch on", "The switch chosen below goes on (saved). Exits and chests in any room can wait for it." },   /* LKR_TA_SWON (2026-12-18, patch_ownfoe.py v29 lk_fo_acts) */
     { "switch_off", "Turns the switch off", "The switch chosen below goes off (saved)." },   /* LKR_TA_SWOFF */
-    { "text", "Shows a text", "The game's text box shows the pages below (an area: once each time Nigel enters the room)." },   /* LKR_TA_TEXT (2026-12-18, patch_ownfoe.py v30 lk_fo_acts -> patch_ownfig.py lk_of_say) */
+    { "text", "Shows a text", "The game's text box shows the pages below (an area: once each time {hero} enters the room)." },   /* LKR_TA_TEXT (2026-12-18, patch_ownfoe.py v30 lk_fo_acts -> patch_ownfig.py lk_of_say) */
 };
 #define RE_NTACT ((int)(sizeof re_tacts / sizeof re_tacts[0]))
 static void re_tload_pages(re_trig *T, const lkj *e) { const lkj *tx = lkj_get(e, "text"), *pe; T->npage = 0; for (pe = tx && tx->t == 3 ? tx->v : NULL; pe && T->npage < RE_FPG; pe = pe->next) if (pe->s && pe->s[0]) snprintf(T->page[T->npage++], sizeof T->page[0], "%s", pe->s); }   /* the 'text' pages of a trigger area / floor switch (2026-12-18) */
@@ -96,14 +96,7 @@ static int re_z;   /* zoom: 0 = 1:1, 1 = 1/2, 2 = 1/4 (2026-12-10, user) */
 static int re_focus, re_lsel, re_szsel;   /* pad areas (R2): 0 = the room, 1 = the palette, 2 = the room list (re_lsel: files .., 'New room', 'End test'), 3 = the room size in 'Selection' (re_szsel 0 = width, 1 = length; 2026-12-12) */
 static void re_snap(void); static void re_rows(void);   /* (folders, 2026-12-13) */
 static void re_say(const char *m, uint32_t c) { snprintf(re_msg, sizeof re_msg, "%s", lk_ws_tr(m)); re_msgc = c; }
-static const char *re_hero(void) {   /* the hero's name as the game prints it (2026-12-18, user: never a fixed 'Nigel'): Options > Names = Japanese -> the original (Ryle), else the game
-                                        language's name (Niels in German), the player's own name of the workshop's Names page first */
-    extern int lk_names_get(void); static char b[64]; const char *t = NULL;
-    if (lk_names_get()) { for (int i = 0; i < lk_ws_nkv && !t; i++) if (lk_ws_kv[i].t == 'C' && !strcmp(lk_ws_kv[i].a, "nigel") && lk_ws_kv[i].c && *lk_ws_kv[i].c) t = lk_ws_kv[i].c; }
-    else { const char *c = lk_ws_curcode(); for (int L = 0; L < lk_ws_nlang && !t; L++) { if (strcmp(lk_ws_langs[L].code, c)) continue;
-        for (int i = lk_ws_langs[L].r0; i < lk_ws_langs[L].r1; i++) { const lk_ws_row_t *r = &lk_ws_rows[i]; if (!strcmp(r->blk, "charnames") && !strcmp(r->key, "nigel")) { t = *r->mod ? r->mod : *r->cur ? r->cur : NULL; break; } } } }
-    if ((!t || !*t) && !strcmp(lk_ws_curcode(), "ja")) t = "\xE3\x83\xA9\xE3\x82\xA4\xE3\x83\xAB";   /* Japanese: the Japanese ROM's own name (ライル), with either Names setting */
-    snprintf(b, sizeof b, "%s", t && *t ? t : "Nigel"); return b; }
+static const char *re_hero(void) { return lk_ws_hero(); }   /* (modws.c) */
 static const char *re_fmt1(const char *key, const char *arg) {   /* the translated text of key with its one '%s' replaced by arg (a translation is never used as a format) */
     static char b[400]; const char *t = lk_ws_tr(key), *p = strstr(t, "%s"); if (!p) { snprintf(b, sizeof b, "%s", t); return b; }
     snprintf(b, sizeof b, "%.*s%s%s", (int)(p - t), t, arg, p + 2); return b; }
@@ -465,11 +458,11 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         if (tool != 1) re_grow(x, y); }
     if (RE_FIG(cat)) {   /* own figures (2026-12-12): pen = set (a click on a figure opens its window), eraser = away, picker = its kind */
         const int k = re_figat(x, y);
-        if (tool == 3) { if (k >= 0) { int pr; memmove(&m->f[k], &m->f[k + 1], (size_t)(m->nf - k - 1) * sizeof m->f[0]); m->nf--; re_fpi = -1; re_snap(); if (re_nbook(m->f, m->nf, &pr) && !pr) re_say("Taken out. Without a priest Nigel takes the church books as items.", WS_GOLD); else re_say("Figure taken out.", WS_GREEN); } return; }   /* (2026-12-18: books without a priest) */
+        if (tool == 3) { if (k >= 0) { int pr; memmove(&m->f[k], &m->f[k + 1], (size_t)(m->nf - k - 1) * sizeof m->f[0]); m->nf--; re_fpi = -1; re_snap(); if (re_nbook(m->f, m->nf, &pr) && !pr) re_say("Taken out. Without a priest {hero} takes the church books as items.", WS_GOLD); else re_say("Figure taken out.", WS_GREEN); } return; }   /* (2026-12-18: books without a priest) */
         if (tool == 4) { if (k >= 0) for (int c = 4; c <= 6; c += 2) for (int i = 0; re_items(c, i); i++) if (!strcmp(re_items(c, i), m->f[k].fig)) { re_cat_sel = c; re_item = i; } re_tool = 0; return; }   /* (picker: the tab of its kind) */
         if (k >= 0 && !strcmp(m->f[k].fig, "church_priest")) { re_say("The church priest: a book on the lectern in front of him = save / cure.", WS_GOLD); return; }
         if (k >= 0 && re_isbook(&m->f[k])) { int pr; re_nbook(m->f, m->nf, &pr); if (pr) re_sayh("A church book: %s lays it on the lectern in front of the priest.", WS_GOLD); else re_say("Without a priest this book is a plain item. Add the church priest.", WS_RED); return; }   /* (2026-12-18 church bug test) */
-        if (k >= 0 && re_islift(&m->f[k])) { re_say("Nigel can lift it, carry it and set it down; on a floor switch it keeps the switch pressed. The eraser takes it away.", WS_GOLD); return; }   /* (2026-12-18: nothing to set, no window) */
+        if (k >= 0 && re_islift(&m->f[k])) { re_say("{hero} can lift it, carry it and set it down; on a floor switch it keeps the switch pressed. The eraser takes it away.", WS_GOLD); return; }   /* (2026-12-18: nothing to set, no window) */
         if (k >= 0) { re_fpi = k; re_fpop = 1; re_fprow = 0; re_msg[0] = 0; return; }
         if (!it) return; if (!m->h[x][y]) { re_say("A figure needs floor.", WS_RED); return; }
         { int bad = 0;   /* bug test 2026-12-12: only free plain floor (the composer leaves a figure out on an exit door, stairs, an object, water or a wall cell) */
@@ -484,7 +477,7 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
             m->nf++; re_snap();
             if (nl < 12 && !strcmp(F->fig, "church_priest")) { re_say("Set: the church priest. A book on the lectern in front of him = save / cure.", WS_GREEN); return; }   /* (not liftable) */
             if (nl < 12 && re_isbook(F)) { int pr; re_nbook(m->f, m->nf, &pr); if (pr) re_sayh("Set: %s lays the book on the lectern in front of the priest.", WS_GREEN); else re_say("Set. Without a priest this book is a plain item: add the priest.", WS_GOLD); return; }   /* (2026-12-18 church bug test) */
-            re_say(nl >= 12 ? "Set. At most 12 things to lift per room; this one is left out." : "Set: Nigel can lift it and set it down, also onto a floor switch.", nl >= 12 ? WS_RED : WS_GREEN); return; }
+            re_say(nl >= 12 ? "Set. At most 12 things to lift per room; this one is left out." : "Set: {hero} can lift it and set it down, also onto a floor switch.", nl >= 12 ? WS_RED : WS_GREEN); return; }
         if (cat == 7) { int nch = 0; for (int i = 0; i < m->nf; i++) nch += re_ischest(&m->f[i]); F->item = 0x3A; F->gold = 100; F->mark = -1; F->face = strcmp(F->fig, "chest_box") ? 0 : 1;   /* (wood: NE, box: SE) */   /* a chest (2026-12-16): 100 gold until its window says otherwise */
             m->nf++; re_snap(); re_say(nch >= 12 ? "Chest set. At most 12 chests per room; this one is left out." : "Chest set (100 gold). Click it to choose what is inside.", nch >= 12 ? WS_RED : WS_GREEN); return; }
         if (cat == 6) { int nfo = 0; for (int i = 0; i < m->nf; i++) if (m->f[i].fight) nfo += m->f[i].count > 0 ? m->f[i].count : 1; F->fight = 1; F->count = 1; F->wave = 0; re_miroset(F);   /* an enemy fights by default (user 2026-12-14); click it to make it talk or come as a wave */
@@ -1316,7 +1309,7 @@ static void lk_re_page(void) {
             ws_hit(px + 4, yy - 2, px + pw - 6, yy + 13, WSH_RE, REH_TACT * 100 + k, NULL); if (re_tprow == k) re_frame(px + 4, yy - 3, pw - 8, 18, WS_GOLD); yy += 17;
             if (nh[k]) ws_wrap(px + 16, yy, tw, nh[k], lk_ws_tr(re_tacts[k].help), RE_DIM); yy += 14 * nh[k] + 4; }
         { int lx = ws_tw(lk_ws_tr("Switch")) + 16; if (lx < 70) lx = 70; re_sw_row(px, yy, pw, lx, lk_ws_tr("Switch"), T->swp, NULL, REH_TSW, re_tprow == RE_NTACT); yy += 17; }
-        if (pl) { const char *lt = lk_ws_tr("Only while Nigel stands on it"), *ov = lk_ws_tr(T->hold ? "On" : "Off"); const int wv = ws_tw(ov) + 14;
+        if (pl) { const char *lt = lk_ws_tr("Only while {hero} stands on it"), *ov = lk_ws_tr(T->hold ? "On" : "Off"); const int wv = ws_tw(ov) + 14;
             ws_text(px + 8, yy, lt, RE_TXT, pw - 24 - wv); re_pill(px + pw - 6 - wv, yy - 2, wv, 15, T->hold ? 0xFF2A5A30u : RE_CARD); ws_text(px + pw - 6 - wv + 7, yy - 1, ov, T->hold ? WS_GOLD : RE_TXT, 0);
             ws_hit(px + 4, yy - 2, px + pw - 6, yy + 13, WSH_RE, REH_THOLD * 100, NULL); if (re_tprow == RE_NTACT + 1) re_frame(px + 4, yy - 3, pw - 8, 18, WS_GOLD); yy += 17; }
         if (ntx) { const int r0 = RE_NTACT + 1 + pl; yy += 2;   /* the 'text' pages (2026-12-18): as a figure's pages (click = type, x = delete, '+ New page') */
@@ -1482,7 +1475,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
         if (arg == 2 && T->swp > 0) { re_typing = 8; re_tswn = T->swp - 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_sw_name(re_tswn)); SDL_StartTextInput(); return 1; }
         re_sw_step(&T->swp, NULL, arg == 0 ? -1 : 1); re_snap(); } return 1;
     case REH_THOLD: if (re_selt >= 0 && re_selt < re_m.nt) { re_trig *T = &re_m.t[re_selt]; T->hold = !T->hold; re_tprow = RE_NTACT + 1; re_snap();
-        re_say(T->hold ? "The floor switch goes back up when Nigel steps off (its switch goes back too)." : "The floor switch stays down once Nigel jumped onto it.", WS_GOLD); } return 1;
+        re_say(T->hold ? "The floor switch goes back up when {hero} steps off (its switch goes back too)." : "The floor switch stays down once {hero} jumped onto it.", WS_GOLD); } return 1;
     case REH_XSW: if (re_selx >= 0 && re_selx < re_m.ne) { re_exit *q = &re_m.e[re_selx];   /* an exit that is open only while a switch is on / off (2026-12-18) */
         if (arg == 2 && q->swp > 0) { re_typing = 8; re_tswn = q->swp - 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_sw_name(re_tswn)); SDL_StartTextInput(); return 1; }
         re_sw_step(&q->swp, &q->swoff, arg == 0 ? -1 : 1); if (q->swp > 0) re_say("An iron gate stands in this exit while the switch is not as chosen.", WS_GOLD); re_snap(); } return 1;
