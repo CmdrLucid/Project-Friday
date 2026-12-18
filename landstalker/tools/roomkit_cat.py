@@ -174,8 +174,8 @@ def figures(rom):   # roomkit/figures.json -> section FIGS: u16 n; per figure u8
         p = romsprite.sprite_palettes(rom, [(x['type'], x['palette'] << 13) for x in lst], 0, 0)[16 * pf:16 * pf + 16]; p[0] = 0; p[1] = 0x0CCC
         return p
     out = b''; n = 0; walk = b''; prm = b''; grp = b''
-    def pose(g, r, k, pal, an=(0, 4)):   # one picture: facing r, animation frame k (0 = standing; 1..3 = the walk cycle of the same animation, 4 frames per animation); an = (back, front) animation
-            fr = romsprite.frame(rom, g, an[1] if r in (1, 2) else an[0], 4 * k); flip = r & 1; px = {}; ti = 0
+    def pose(g, r, k, pal, an=(0, 4), f0=0):   # one picture: facing r, animation frame k (0 = standing; 1..3 = the walk cycle of the same animation, 4 frames per animation); an = (back, front) animation
+            fr = romsprite.frame(rom, g, an[1] if r in (1, 2) else an[0], 4 * k + f0); flip = r & 1; px = {}; ti = 0
             for (x, y, w, h) in fr['pieces']:
                 for cx in range(w):
                     for cy in range(h):
@@ -190,13 +190,13 @@ def figures(rom):   # roomkit/figures.json -> section FIGS: u16 n; per figure u8
             x0 = min(k[0] for k in px); x1 = max(k[0] for k in px); y0 = min(k[1] for k in px); y1 = max(k[1] for k in px); w = x1 - x0 + 1; h = y1 - y0 + 1
             return struct.pack('<hhHH', x0, y0, w, h) + struct.pack('<%dH' % (w * h), *[px.get((x0 + i, y0 + j), 0xFFFF) for j in range(h) for i in range(w)])
     for f in d['figures']:
-        t = f['type']; g = gfx_of(t)
+        t = f['type']; g = 0x23 if 'item' in f else gfx_of(t)   # 'item' (2026-12-18, church books): an item entity ($C0 + item) shows the item sprite $23, animation (item >> 3) * 4, frame (item & 7) * 4 (GetSpriteGfxParams $0046EE)
         if g is None: continue
         pal = room_pal(t, f['room'], f.get('pal', 1)) if 'room' in f else pal_of(t); rec = struct.pack('<B', t) + f['key'].encode()[:23].ljust(24, b'\0') + f['label'].encode()[:31].ljust(32, b'\0')
-        an = tuple(f.get('anims', (0, 4)))   # 'anims': [back, front] (2026-12-14: the worms' animations 0 / 4 are the buried mound, 8 / 12 the worm out of the ground)
-        fstand = b''.join(pose(g, r, 0, pal, an) for r in range(4)); rec += fstand
-        fwalk = b''.join(pose(g, r, k, pal, an) for r in range(4) for k in (1, 2, 3)); walk += fwalk
-        fstand = b''.join(pose(g, r, 0, pal, an) for r in range(4) for k in (1, 2, 3))   # (the standing frame in the walk order, to compare)
+        an = tuple(f.get('anims', (0, 4))) if 'item' not in f else ((f['item'] >> 3) * 4,) * 2; f0 = (f['item'] & 7) * 4 if 'item' in f else 0   # 'anims': [back, front] (2026-12-14: the worms' animations 0 / 4 are the buried mound, 8 / 12 the worm out of the ground)
+        fstand = b''.join(pose(g, r, 0, pal, an, f0) for r in range(4)); rec += fstand
+        fwalk = b''.join(pose(g, r, k if 'item' not in f else 0, pal, an, f0) for r in range(4) for k in (1, 2, 3)); walk += fwalk
+        fstand = b''.join(pose(g, r, 0, pal, an, f0) for r in range(4) for k in (1, 2, 3))   # (the standing frame in the walk order, to compare)
         out += rec; n += 1; grp += struct.pack('<B', {'enemy': 1, 'chest': 2, 'switch': 3, 'lift': 4}.get(f.get('group'), 0))   # FIGG: 0 = people (tab Figures), 1 = enemies (tab Enemies, 2026-12-14), 2 = chests (tab Chests, 2026-12-16), 3 = floor switches (tab Triggers), 4 = things Nigel lifts (tab Chests, 2026-12-18: crate / vase)
         prm += struct.pack('<BB', 1 if f.get('walks', True) and fwalk != fstand else 0, int(f.get('speed', 1)))   # FIGP: walks (own walk frames differ from standing + not 'walks': false), speed (units per frame)
     return struct.pack('<H', n) + out, struct.pack('<H', n) + walk, struct.pack('<H', n) + prm, struct.pack('<H', n) + grp   # FIGS, FIGW (2026-12-12, own figures stage 2: per figure 4 facings x walk frames 1..3, same picture format)

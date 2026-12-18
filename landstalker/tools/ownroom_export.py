@@ -105,7 +105,7 @@ def export(rom, spec, room, tpl):
             c = (ax + dx, ay + dy)
             if c not in hm: continue
             h = max(((w >> 8) & 15) - g, 0) + base
-            hm[c] = (w & 0xF000) | (min(h, 15) << 8)
+            hm[c] = (w & 0xF000) | (min(h, 15) << 8) | (0x0E if (w & 0x3F) == 0x0E else 0)   # shop counter type kept (church lectern, 2026-12-18)
     sets = json.load(open(os.path.join(roomvillage.T.KIT, 'sets', spec.get('set', 'destel_terrace') + '.json'))).get('stairs', {})
     RAILS = False   # 2026-12-09 (user rec_20261209_2017): railings no longer block their whole neighbour cell (Nigel stopped one cell early beside 'Stairs 2'); C twin: ownroom_compose.c
     for tx, ty, top, name in (spec.get('stairs', []) if RAILS else []):

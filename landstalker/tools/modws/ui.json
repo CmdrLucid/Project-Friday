@@ -8064,5 +8064,55 @@
   "uk": "Промені вимкнено: без світла згори (будинки).",
   "ko": "빛줄기 꺼짐: 위에서 빛이 없습니다 (집).",
   "ja": "ひかりの はしら オフ: うえから ひかり なし (いえ)。"
+ },
+ "Priest (church)": {
+  "de": "Priester (Kirche)",
+  "fr": "Prêtre (église)",
+  "es": "Sacerdote (iglesia)",
+  "it": "Sacerdote (chiesa)",
+  "ru": "Священник (церковь)",
+  "uk": "Священник (церква)",
+  "ko": "신부 (교회)",
+  "ja": "しんぷ (きょうかい)"
+ },
+ "Book (save)": {
+  "de": "Buch (Sichern)",
+  "fr": "Livre (sauver)",
+  "es": "Libro (guardar)",
+  "it": "Libro (salva)",
+  "ru": "Книга (запись)",
+  "uk": "Книга (запис)",
+  "ko": "책 (기록)",
+  "ja": "ほん (きろく)"
+ },
+ "Book (poison)": {
+  "de": "Buch (Gift)",
+  "fr": "Livre (poison)",
+  "es": "Libro (veneno)",
+  "it": "Libro (veleno)",
+  "ru": "Книга (яд)",
+  "uk": "Книга (отрута)",
+  "ko": "책 (해독)",
+  "ja": "ほん (どく)"
+ },
+ "Book (curse)": {
+  "de": "Buch (Fluch)",
+  "fr": "Livre (malédiction)",
+  "es": "Libro (maldición)",
+  "it": "Libro (maledizione)",
+  "ru": "Книга (проклятие)",
+  "uk": "Книга (прокляття)",
+  "ko": "책 (저주)",
+  "ja": "ほん (のろい)"
+ },
+ "Book (hallucination)": {
+  "de": "Buch (Wahn)",
+  "fr": "Livre (hallucination)",
+  "es": "Libro (alucinación)",
+  "it": "Libro (allucinazione)",
+  "ru": "Книга (галлюцинации)",
+  "uk": "Книга (галюцинації)",
+  "ko": "책 (환각)",
+  "ja": "ほん (まぼろし)"
  }
 }

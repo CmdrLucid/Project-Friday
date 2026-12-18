@@ -846,6 +846,60 @@
    "pal": 1,
    "walks": false,
    "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 1 of its first room 18; blocks only its own cell"
+  },
+  {
+   "type": 16,
+   "key": "church_priest",
+   "label": "Priest (church)",
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): the priest as a REAL entity (record of the Massan church 597, dialogue 0): an own room with him is a church (the game looks his dialogue / shop entries up as room 597); tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 227,
+   "key": "book_record",
+   "label": "Book (save)",
+   "item": 35,
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): item entity $C0 + $23 RECORD_BOOK: the priest offers to save; tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 225,
+   "key": "book_detox",
+   "label": "Book (poison)",
+   "item": 33,
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): item entity $C0 + $21 (DETOX_BOOK in the disassembly; landstalker-lib calls $21 BLUE_JEWEL): cures poison; tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 226,
+   "key": "book_anticurse",
+   "label": "Book (curse)",
+   "item": 34,
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): item entity $C0 + $22 (ANTI_CURSE in the disassembly; landstalker-lib: YELLOW_JEWEL): lifts curses; tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 209,
+   "key": "book_awakening",
+   "label": "Book (hallucination)",
+   "item": 17,
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): item entity $C0 + $11 AWAKENING_BOOK: cures hallucinations; tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
   }
  ]
 }

@@ -98,7 +98,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v22"   # v22 (2026-12-18): light shafts in own rooms only with room file "shafts": true (room list row of indoor rooms, default off; late patch v5: lk_lt_shsetup); v21 (2026-12-18): room file "indoor": true (room editor room list Light: Outdoors / Indoors) -> lk_or_indoor(): no sun, day-night or cloud shadows (late patch v4: lk_lt_isout / lk_cs_isout); v20 (2026-12-13): holding START in a test room ends the test (lk_or_starthold, input.c), hint on screen at the test start and while held; v19 (2026-12-13): LK_ORLADDER v1, Nigel is moved to the centre of an NE ladder foot while he pushes (lk_or_h_hdi); v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
+VER = "LK_OWNROOM v23"   # v23 (2026-12-18): an unknown own room is looked for in <mods>/rooms (modws.dat P line) also before any room was composed: a save made in an own room (church) loads there after a restart (lk_or_dirdefault); v22 (2026-12-18): light shafts in own rooms only with room file "shafts": true (room list row of indoor rooms, default off; late patch v5: lk_lt_shsetup); v21 (2026-12-18): room file "indoor": true (room editor room list Light: Outdoors / Indoors) -> lk_or_indoor(): no sun, day-night or cloud shadows (late patch v4: lk_lt_isout / lk_cs_isout); v20 (2026-12-13): holding START in a test room ends the test (lk_or_starthold, input.c), hint on screen at the test start and while held; v19 (2026-12-13): LK_ORLADDER v1, Nigel is moved to the centre of an NE ladder foot while he pushes (lk_or_h_hdi); v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -259,8 +259,21 @@ static void lk_or_put(const lk_or_t *r) {   /* the own height map in, the templa
 }
 static int lk_or_reapply;   /* v13: LoadRoomParams ran for an own room outside a full room load (LoadRoom $002996 when the Start menu / a shop closes) */
 static int lk_or_orig;   /* (defined with the Test room code below) */
+static void lk_or_dirdefault(void) {   /* v23 (2026-12-18, own church: a save made in an own room loads INTO that room after a restart): no room composed yet = the rooms folder of the Mods folder, read from <game dir>/lang/modws.dat (line 'P<TAB><mods>', written by tools/modlayer.py sync at every start) */
+  char pth[1024], line[1024]; FILE *f; int k = 0;
+  if (lk_or_dir[0]) return;
+  pth[0] = 0;
+#ifndef _WIN32
+  { ssize_t n = readlink("/proc/self/exe", pth, sizeof pth - 40); if (n > 0) { char *q; pth[n] = 0; q = strrchr(pth, '/'); if (q) strcpy(q + 1, "lang/modws.dat"); else pth[0] = 0; } else pth[0] = 0; }
+#endif
+  if (!pth[0]) snprintf(pth, sizeof pth, "lang/modws.dat");
+  if (!(f = fopen(pth, "rb"))) return;
+  while (k++ < 8 && fgets(line, sizeof line, f)) if (line[0] == 'P' && line[1] == '\t') { size_t L = strlen(line); while (L && (line[L - 1] == '\n' || line[L - 1] == '\r')) line[--L] = 0; snprintf(lk_or_dir, sizeof lk_or_dir, "%s/rooms", line + 2); break; }
+  fclose(f);
+}
 static int lk_or_find(int room) {   /* v17 (user 2026-12-12: an exit into a room made after the test started crashed: the game read ROM tables of 'room 1024'): compose that room from its file now */
   DIR *dd; struct dirent *de; char pth[1024]; int found = 0;
+  lk_or_dirdefault();   /* v23 */
   if (!lk_or_dir[0] || !(dd = opendir(lk_or_dir))) return 0;
   while (!found && (de = readdir(dd)) != NULL) { size_t L = strlen(de->d_name); FILE *f; char buf[512]; size_t n; const char *q;
     if (L < 6 || strcmp(de->d_name + L - 5, ".json")) continue; snprintf(pth, sizeof pth, "%s/%s", lk_or_dir, de->d_name);
