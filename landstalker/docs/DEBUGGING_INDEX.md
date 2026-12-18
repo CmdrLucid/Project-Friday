@@ -349,4 +349,4 @@
 - L2725: Many-enemy flashes in own rooms, part 4 (2026-12-17 late; HANDOFF 0a709; LK_GAIA_OVER v1, LK_MENUFADE v1)
 - L2731: Trigger areas (2026-12-18; HANDOFF 0a710; LK_OWNFOE v28)
 - L2738: Switches and floor switches (2026-12-18; HANDOFF 0a712; LK_OWNFOE v29)
-- L2737: Nigel and the room 71 barrel in Blender (2026-12-18)
+- L2747: Nigel and the room 71 barrel in Blender (2026-12-18)

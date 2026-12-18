@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-816
   - newest status entries: 26 2026-12-18 late 2 (dev, Opus 5.5; headless runs + dummy-w...; 27 2026-12-18 late (dev, Opus 5.5; dummy-window editor pictu...; 28 2026-12-18, remake art (dev, Codex). Added the room 71 ba...; 29 2026-12-18 night (dev, Opus 5.5; headless runs + dummy-wi...; 30 2026-12-17 late evening (dev, Opus 5.5; headless, NOT pla...; 31 2026-12-17 evening (dev, Opus 5.5; headless, NOT played;...; 32 2026-12-17 morning (dev, Opus 5.5; headless, NOT played;...; 33 2026-12-17 (branch anim-tab, Opus 5.5 sub-agent; headless...
 - 2. Environment and working rules (do not ask the user again): lines 817-836
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 837-1093
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1094-1198
-- 5. Debug playbook (what worked): lines 1199-1216
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1210
-- 6. Landstalker facts used so far: lines 1217-1225
-- Symbol rule (keep the code human readable; needed for modding): lines 1226-1242
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1236
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 837-1095
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1096-1200
+- 5. Debug playbook (what worked): lines 1201-1218
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1212
+- 6. Landstalker facts used so far: lines 1219-1227
+- Symbol rule (keep the code human readable; needed for modding): lines 1228-1244
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1238
 
 <!-- /TOC -->
 
@@ -1086,6 +1086,8 @@ Generic lesson: every `func_table: no function` / `RTS to ... has no function` l
 | Item Info: wrong / missing descriptions after scrolling the Use list (GitHub issue #17, 2026-11-15) | the scroll word $FF2C06 counts tile rows (4 per item row), the index took it as item rows | LK_ITEMINFO v4: (scroll >> 2 + row) * 2 + column; + LK_UIWIDE v2 (ko / ja item texts were English) |
 | Gaia / charged swing killed only one enemy page in own rooms with > 15 enemies (2026-12-16) | HitAll $0160B6 hits only enemies with a screen position +0E (written by LoadSprites for the slot page only) + LK_GAIA's 'no second charged hit while rocks fall' blocked the later pages | LK_OWNFOE v13: +0E computed per page for that call, lk_fo_gpass, GaiaEffect once per swing |
 | Gate of a locked exit vanished before the last wave (2026-12-16) | the original gate's behaviour script opens it on TA_02 (slots empty) - true in the pause before a wave | LK_OWNFOE v15: gate behaviour 0 (idle), shown / hidden by our room-cleared check |
+| Room editor: chests lost content / gold / mark / 'appears when cleared' when the editor was opened (since 2026-12-16; found 2026-12-18) | the editor saves the room at once on opening (re_snap) BEFORE the room kit catalogue was loaded: re_ischest() was 0, the chest was written as a plain figure | re_json loads the catalogue first (tools/modws/roomed.c); the user's rooms had no chests | Switches and floor switches |
+| Floor switch never pressed in an own room with enemy pages (2026-12-18 bug test, 20 Miros) | Nigel's +30 SpriteUnderneath link never named the switch although he stood on its cell (cause open) | LK_OWNFOE v29: Nigel's cell + Z at the switch's height count too; the switch's page comes into the slots near Nigel | Switches and floor switches |
 | Chest in an own room with > 15 enemies could not be opened (2026-12-16) | CheckOpenChest searches only the slots; the chest's page was not in them | LK_OWNFOE v17: Nigel within 2 cells of a chest brings its page into the slots |
 | Placed chest showed a flat orange box (2026-12-16) | chest type 18: facings 1 / 2 show the box picture, 0 / 3 the wooden chest; the default was 1 | two cards Chest (wood) 0 / 3 and Chest (box) 1 / 2 |
 | A big wave (20) came only partly (2026-12-16) | page slots full (money bags of the dead keep their slots) | LK_OWNFOE v19: own empty pages for the biggest wave, 8 pages max |
