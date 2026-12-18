@@ -98,7 +98,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v23"   # v23 (2026-12-18): an unknown own room is looked for in <mods>/rooms (modws.dat P line) also before any room was composed: a save made in an own room (church) loads there after a restart (lk_or_dirdefault); v22 (2026-12-18): light shafts in own rooms only with room file "shafts": true (room list row of indoor rooms, default off; late patch v5: lk_lt_shsetup); v21 (2026-12-18): room file "indoor": true (room editor room list Light: Outdoors / Indoors) -> lk_or_indoor(): no sun, day-night or cloud shadows (late patch v4: lk_lt_isout / lk_cs_isout); v20 (2026-12-13): holding START in a test room ends the test (lk_or_starthold, input.c), hint on screen at the test start and while held; v19 (2026-12-13): LK_ORLADDER v1, Nigel is moved to the centre of an NE ladder foot while he pushes (lk_or_h_hdi); v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
+VER = "LK_OWNROOM v24"   # v24 (2026-12-18, user: the room editor lives at the FILE SELECT): 'Test room' there starts a TEST GAME (LoadSavedGame $0015C2 loads nothing = a new game, ClearGameData $0027B2 then puts Nigel in the start room; no intro); End test / in-game Quit Game go back to the file select through EndGame $0004BE without SEGA logo / title (j_DisplaySegaLogo $038600 / j_DisplayTitle $038604 skipped), the editor opens again after an End test; v23 (2026-12-18): an unknown own room is looked for in <mods>/rooms (modws.dat P line) also before any room was composed: a save made in an own room (church) loads there after a restart (lk_or_dirdefault); v22 (2026-12-18): light shafts in own rooms only with room file "shafts": true (room list row of indoor rooms, default off; late patch v5: lk_lt_shsetup); v21 (2026-12-18): room file "indoor": true (room editor room list Light: Outdoors / Indoors) -> lk_or_indoor(): no sun, day-night or cloud shadows (late patch v4: lk_lt_isout / lk_cs_isout); v20 (2026-12-13): holding START in a test room ends the test (lk_or_starthold, input.c), hint on screen at the test start and while held; v19 (2026-12-13): LK_ORLADDER v1, Nigel is moved to the centre of an NE ladder foot while he pushes (lk_or_h_hdi); v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -348,6 +348,7 @@ static void lk_or_h_warps(void) {   /* LoadAllWarps: the warp list of an own roo
   func_table_rts();
 }
 static gen_func_t lk_or_o_loop; static int lk_or_wroom = -1, lk_or_wx, lk_or_wy; static long lk_or_loopf = -1000;
+static int lk_or_fstest, lk_or_tofs, lk_or_fsreopen, lk_or_skiplogo;   /* v24: a test game from the file select runs / go back to the file select at the next game loop step / open the editor there again */
 static int lk_or_reload = -1;   /* 2026-12-16: >= 0 = the editor saved an own room (lk_or_stale marks which); when the game runs again and Nigel stands in it, it is entered again at his cell (its file is composed anew) */
 void lk_or_touch(int room) { if (room >= 816 && room < LK_OR_MAX && lk_or_rooms[room]) { lk_or_stale[room] = 1; lk_or_reload = 1; } }   /* the room editor after every save */
 static int lk_or_veiling, lk_or_reopen; static long lk_or_veil_t0, lk_or_veil_end = -1;   /* v17 (user 2026-12-12: 'zuerst wieder das Menue, dann die Spielwelt, dann springe ich in den Testraum ... bei Test beenden
@@ -381,13 +382,15 @@ static void lk_or_h_loop(void) {   /* game loop step $001788: the editor's 'Test
     bus_write8(0xFF5400u, (uint8_t)lk_or_wx); bus_write8(0xFF5401u, (uint8_t)lk_or_wy); bus_write8(0xFF5402u, 8); bus_write8(0xFF5403u, 8);
     printf("ownroom: frame %ld: test warp -> room %d cell %d,%d\n", platform_frame_number(), rm, lk_or_wx, lk_or_wy); fflush(stdout);
     func_table_jsr(0x00620Eu, 0x0016ECu); g_m68k = sv; lk_or_veil_end = platform_frame_number() + 30; }   /* v17: the veil lifts 30 frames after the warp (the room has faded in) */
+  if (lk_or_tofs) { extern void lk_sram_test(int on); lk_sram_test(0); lk_or_tofs = 0; lk_or_skiplogo = 1; printf("ownroom: frame %ld: back to the file select (EndGame)\n", platform_frame_number()); fflush(stdout); func_table_jsr(0x000254u, 0x0016ECu); func_table_jsr(0x0004BEu, 0x0016ECu); return; }   /* v24: FadeToBlack $000254 first (the figures stayed on black during the music fade), EndGame never returns */
   lk_or_o_loop();
 }
 static int lk_in_menu(void);   /* patch_options.py: the Start menu runs (its loop $007624 is on the call stack) */
 static int lk_or_orig = -1, lk_or_ox, lk_or_oy;   /* v14: the original room + cell the 'Test room' started from */
-int lk_or_testing(void) { return lk_or_orig >= 0 && lk_or_get(lk_or_cur()) != NULL; }   /* Nigel is in an own room that a 'Test room' brought him to */
+int lk_or_testing(void) { return (lk_or_orig >= 0 || lk_or_fstest) && lk_or_get(lk_or_cur()) != NULL; }   /* Nigel is in an own room that a 'Test room' brought him to */
 int lk_or_end_test(void) {   /* v14 (user 2026-12-09: a way out of the test room; Options 'End Test' + the room editor's 'End test'): back to the start spot, the Start menu closes by itself */
   if (!lk_or_testing()) return 0;
+  if (lk_or_fstest) { lk_or_fstest = 0; lk_or_tofs = 1; lk_or_fsreopen = 1; lk_or_orig = -1; printf("ownroom: frame %ld: end test -> file select\n", platform_frame_number()); fflush(stdout); return 1; }   /* v24: the test game ends at the file select, the editor opens again */
   lk_or_wroom = lk_or_orig; lk_or_wx = lk_or_ox; lk_or_wy = lk_or_oy; lk_or_orig = -1; lk_or_veil_on(getenv("LANDSTALKER_ORNOREOPEN") == NULL);   /* v17; test aid LANDSTALKER_ORNOREOPEN=1: the workshop does not open again */
   printf("ownroom: frame %ld: end test -> room %d cell %d,%d\n", platform_frame_number(), lk_or_wroom, lk_or_wx, lk_or_wy); fflush(stdout); return 1;
 }
@@ -403,16 +406,40 @@ void lk_or_starthold(int held) {   /* v20 (user 2026-12-13: 'Start laenger gedru
     if (f - t0 >= 60) { t0 = -1; armed = 0; lk_or_end_test(); return; } }   /* 1 s */
   if (f - lk_or_hint_t >= 0 && f - lk_or_hint_t < 300 && f - lastsay >= 60) { lastsay = f; lk_osd_say("HOLD START: END TEST"); }
 }
+static int lk_or_fsgo = -1, lk_or_fsx, lk_or_fsy;   /* v24: a test game is waiting to start in this own room / cell */
+int lk_or_fsgo_pending(void) { return lk_or_fsgo >= 0; }
+int lk_or_fs_reopen(void) { const int r = lk_or_fsreopen; lk_or_fsreopen = 0; return r; }
+extern int func_table_depth(void); extern uint32_t func_table_stack(int k);
+static int lk_or_in_fs(void) { int i, d = func_table_depth(); for (i = 0; i < d; i++) if (func_table_stack(i) == 0x00EE84u) return 1; return 0; }   /* InitGameSelectScreen runs */
+void lk_or_to_filesel(void) { lk_or_fstest = 0; lk_or_orig = -1; lk_or_tofs = 1; }   /* v24: in-game Quit Game = back to the file select (patch_modwsmenu.py v4) */
+static gen_func_t lk_or_o_lsg, lk_or_o_cgd, lk_or_o_logo, lk_or_o_title;
+static void lk_or_h_lsg(void) {   /* v24 LoadSavedGame $0015C2: for the test game every saved RAM range is cleared (SaveGameRamPtrs $001628: long address, word byte count - 1; 0 = end) = a new game */
+  uint32_t a = 0x001628u; if (lk_or_fsgo < 0) { lk_or_o_lsg(); return; }
+  for (;;) { const uint32_t p = bus_read32(a); int n, i; if (!p) break; n = bus_read16(a + 4u); a += 6u; for (i = 0; i <= n; i++) bus_write8(p + (uint32_t)i, 0); }
+  func_table_rts(); }
+static void lk_or_h_cgd(void) {   /* v24 ClearGameData $0027B2 (the new game values: health, no items, intro room 139): the test game starts in the own room instead */
+  lk_or_o_cgd(); if (lk_or_fsgo < 0) return;
+  bus_write16(0xFF1204u, (uint16_t)lk_or_fsgo); bus_write16(0xFF1206u, (uint16_t)lk_or_fsgo);
+  bus_write8(0xFF5400u, (uint8_t)lk_or_fsx); bus_write8(0xFF5401u, (uint8_t)lk_or_fsy); bus_write8(0xFF5402u, 8); bus_write8(0xFF5403u, 8);
+  bus_write16(0xFF12DEu, 0);   /* g_ControllerPlayback: ClearGameData set $00FE (the intro plays the pad) */
+  bus_write8(0xFF0010u, 0); { extern void lk_sram_test(int on); lk_sram_test(1); }   /* g_SaveSlot 0 of the TEST save file (patch_sram.py LK_SRAMTEST): the church book never writes a real slot */
+  printf("ownroom: frame %ld: test game starts in room %d\n", platform_frame_number(), lk_or_fsgo); fflush(stdout);
+  lk_or_fsgo = -1; lk_or_fstest = 1; lk_or_hint_t = platform_frame_number(); }
+static void lk_or_h_logo(void) { if (!lk_or_skiplogo) { lk_or_o_logo(); return; } func_table_rts(); }   /* v24: back to the file select without the SEGA logo ... */
+static void lk_or_h_title(void) { if (!lk_or_skiplogo) { lk_or_o_title(); return; } lk_or_skiplogo = 0; g_m68k.flag_C = 1; func_table_rts(); }   /* ... and the title (carry set = 'start pressed') */
 int lk_or_test(const char *json) {   /* the room editor's 'Test room': compose the saved room file, Nigel goes there when the game runs again; room number, -1 = error,
                                         -2 = no game running (v12, user 2026-12-09: from the file select the warp waited until a save was loaded, much later) */
   if (lk_or_state < 0) return -1;
-  if (!lk_in_menu() && platform_frame_number() - lk_or_loopf > 30) return -2;
+  const int fsel = !lk_in_menu() && platform_frame_number() - lk_or_loopf > 30;   /* no game runs */
+  if (fsel && !lk_or_in_fs()) return -2;   /* v24: only the file select can start a test game */
   lk_or_reload = -1;   /* (the test warp enters the room anyway) */
   if (lk_or_cur() < 816) { lk_or_orig = lk_or_cur(); lk_or_ox = bus_read8(0xFF5400); lk_or_oy = bus_read8(0xFF5401); }   /* v14: where the test started (a new test from inside an own room keeps it) */
   { int i; for (i = 816; i < LK_OR_MAX; i++) if (lk_or_rooms[i]) lk_or_stale[i] = 1; }   /* v17: the editor may have changed any room file */
   lk_or_json(json, 900); if (lk_or_lastroom < 0) return -1;
   { char sf[700]; FILE *fp; int sr = -1; snprintf(sf, sizeof sf, "%s/start_room.txt", lk_or_dir); if ((fp = fopen(sf, "r"))) { if (fscanf(fp, "%d", &sr) != 1) sr = -1; fclose(fp); }   /* v17 (user 2026-12-12): the start room - 'Test room' always starts there */
     if (sr >= 816 && sr < LK_OR_MAX && sr != lk_or_lastroom) { char pth[1024]; const int cur = lk_or_lastroom; if (lk_or_path(sr, pth, sizeof pth)) { lk_or_json(pth, sr); if (lk_or_lastroom != sr) lk_or_lastroom = cur; } } }
+  if (fsel) { const lk_or_t *r = lk_or_rooms[lk_or_lastroom]; lk_or_fsgo = r->room; lk_or_fsx = r->sx + 12; lk_or_fsy = r->sy + 12; lk_or_orig = -1;   /* v24: the file select starts the test game (patch_options.py lk_h_fsel) */
+    printf("ownroom: test game from the file select -> room %d cell %d,%d\n", r->room, lk_or_fsx, lk_or_fsy); fflush(stdout); return r->room; }
   { const lk_or_t *r = lk_or_rooms[lk_or_lastroom]; lk_or_wroom = r->room; lk_or_wx = r->sx + 12; lk_or_wy = r->sy + 12; lk_or_veil_on(0); return r->room; }   /* v17: black until Nigel stands in the room */
 }
 int lk_or_autoback(void) {
@@ -424,7 +451,7 @@ int lk_or_autoback(void) {
     if (ef >= 0 && platform_frame_number() >= ef) { ef = -1; lk_or_end_test(); } }   /* v11 (2026-12-09, user: 'Start Raum testen ... da passiert nichts'): a 'Test room' is waiting and the Start menu is still open
                                 (the workshop was opened from Options > Mods): B pulses (8 frames on / 8 off) close the menu, then the game loop warps
                                 (a plain replay never sets lk_or_wroom: only the workshop's START does; the pulses are recorded like any button) */
-  if (lk_or_wroom < 0 || !lk_in_menu()) return 0;
+  if ((lk_or_wroom < 0 && !lk_or_tofs) || !lk_in_menu()) return 0;   /* (v24: also for the way back to the file select) */
   return (platform_frame_number() & 8) != 0;
 }
 int lk_or_room_on(int room);
@@ -456,7 +483,10 @@ static void lk_or_install(void) {
   if (!lk_or_o_params || !lk_or_o_visit || !lk_or_o_isp || !lk_or_o_setz || !lk_or_o_warps) { fprintf(stderr, "ownroom: a room load function was not found, own rooms off\n"); lk_or_state = 0; return; }
   func_table_register(0x002B4Eu, lk_or_h_params); func_table_register(0x00293Cu, lk_or_h_visit); func_table_register(0x01953Au, lk_or_h_isp); func_table_register(0x002896u, lk_or_h_setz); func_table_register(0x009EF8u, lk_or_h_warps);
   lk_or_o_loop = func_table_lookup(0x001788u); if (lk_or_o_loop) func_table_register(0x001788u, lk_or_h_loop);
-  lk_or_o_hdi = func_table_lookup(0x0018C4u); if (lk_or_o_hdi) func_table_register(0x0018C4u, lk_or_h_hdi);   /* LK_ORLADDER v1: centring at an NE ladder foot (own rooms only) */   /* after the WARP test aid's wrapper (installed before): both run */
+  lk_or_o_hdi = func_table_lookup(0x0018C4u); if (lk_or_o_hdi) func_table_register(0x0018C4u, lk_or_h_hdi);
+  lk_or_o_lsg = func_table_lookup(0x0015C2u); lk_or_o_cgd = func_table_lookup(0x0027B2u); lk_or_o_logo = func_table_lookup(0x038600u); lk_or_o_title = func_table_lookup(0x038604u);   /* v24 */
+  if (lk_or_o_lsg && lk_or_o_cgd && lk_or_o_logo && lk_or_o_title) { func_table_register(0x0015C2u, lk_or_h_lsg); func_table_register(0x0027B2u, lk_or_h_cgd); func_table_register(0x038600u, lk_or_h_logo); func_table_register(0x038604u, lk_or_h_title); }
+  else fprintf(stderr, "ownroom: file select test game functions not found\n");   /* LK_ORLADDER v1: centring at an NE ladder foot (own rooms only) */   /* after the WARP test aid's wrapper (installed before): both run */
 }
 /* for the own renderer (vdp_render.c) */
 int lk_or_z(int room, int U, int V) {   /* z16 of the picture point (U, V), -32768 = none */
