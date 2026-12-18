@@ -362,7 +362,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_ORDBG` **(test aid)** (tools/patch_ownroom.py) - test aid: where Nigel stands when a room loads + the warp list [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_OREND` **(test aid)** (tools/patch_ownroom.py) - test aid: frame of an 'End test' (as the Options row) [docs: INDEX]
 - `LANDSTALKER_ORIGPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F write piece N (hex) to the driver (does the original piece end or loop?) [docs: DEBUGGING, HANDOFF, MUSIC_MOD_IDEAS]
-- `LANDSTALKER_ORNOREOPEN` **(test aid)** (tools/patch_ownroom.py) - v17; test aid LANDSTALKER_ORNOREOPEN=1: the workshop does not open again
+- `LANDSTALKER_ORNOREOPEN` (tools/patch_ownroom.py) - v24: the test game ends at the file select, the editor opens again [docs: HANDOFF]
 - `LANDSTALKER_ORTEST` **(test aid)** (tools/patch_ownroom.py) - test aid: 'frame:room.json' = the editor's START (Test room) at that frame [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_ORTOUCH` **(test aid)** (tools/patch_ownroom.py) - test aid: at this frame act as if the editor saved the room Nigel stands in (lk_or_touch: entered again at his cell) [docs: DEBUGGING, HANDOFF, LESSONS]
 - `LANDSTALKER_ORWALK` (tools/patch_ownroom.py) - 40: the fade-in is over, he walks two cells like at a bottom exit
