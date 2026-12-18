@@ -7984,5 +7984,55 @@
   "uk": "Шафка",
   "ko": "진열장",
   "ja": "とだな"
+ },
+ "Light": {
+  "de": "Licht",
+  "fr": "Lumière",
+  "es": "Luz",
+  "it": "Luce",
+  "ru": "Свет",
+  "uk": "Світло",
+  "ko": "빛",
+  "ja": "ひかり"
+ },
+ "Indoors": {
+  "de": "Innen",
+  "fr": "Intérieur",
+  "es": "Interior",
+  "it": "Interno",
+  "ru": "Внутри",
+  "uk": "Всередині",
+  "ko": "실내",
+  "ja": "なか"
+ },
+ "Outdoors": {
+  "de": "Außen",
+  "fr": "Extérieur",
+  "es": "Exterior",
+  "it": "Esterno",
+  "ru": "Снаружи",
+  "uk": "Надворі",
+  "ko": "실외",
+  "ja": "そと"
+ },
+ "Indoors: no sun, no day and night, no clouds; soft light from above.": {
+  "de": "Innen: keine Sonne, kein Tag und Nacht, keine Wolken; weiches Licht von oben.",
+  "fr": "Intérieur : pas de soleil, ni jour ni nuit, ni nuages ; lumière douce d'en haut.",
+  "es": "Interior: sin sol, sin día y noche, sin nubes; luz suave desde arriba.",
+  "it": "Interno: niente sole, giorno e notte o nuvole; luce morbida dall'alto.",
+  "ru": "Внутри: нет солнца, дня и ночи, облаков; мягкий свет сверху.",
+  "uk": "Всередині: немає сонця, дня і ночі, хмар; м'яке світло згори.",
+  "ko": "실내: 해, 낮과 밤, 구름이 없고 위에서 부드러운 빛.",
+  "ja": "なか: たいよう・ひるよる・くもなし。うえから やわらかい ひかり。"
+ },
+ "Outdoors: sun, day and night and cloud shadows.": {
+  "de": "Außen: Sonne, Tag und Nacht und Wolkenschatten.",
+  "fr": "Extérieur : soleil, jour et nuit et ombres des nuages.",
+  "es": "Exterior: sol, día y noche y sombras de nubes.",
+  "it": "Esterno: sole, giorno e notte e ombre delle nuvole.",
+  "ru": "Снаружи: солнце, день и ночь и тени облаков.",
+  "uk": "Надворі: сонце, день і ніч і тіні хмар.",
+  "ko": "실외: 해, 낮과 밤, 구름 그림자.",
+  "ja": "そと: たいよう・ひるよる・くもの かげ。"
  }
 }

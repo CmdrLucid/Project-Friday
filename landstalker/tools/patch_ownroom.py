@@ -21,7 +21,7 @@ usage: patch_ownroom.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
 if len(sys.argv) > 2 and sys.argv[2] == "late":   # second call at the end of build.sh (after patch_gpucomp.py): own rooms stay on the CPU picture path
-    VL = "LK_OWNROOM_LATE v3"
+    VL = "LK_OWNROOM_LATE v4"
     p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
     s = open(p).read()
     if VL not in s:
@@ -33,7 +33,10 @@ if len(sys.argv) > 2 and sys.argv[2] == "late":   # second call at the end of bu
         s = s.replace("OL(0xA0A00) + 8u * (uint32_t)lk_o_room", "OL(0xA0A00) + 8u * (uint32_t)lk_or_tpl(lk_o_room)")
         s = s.replace("OL(0xA0A00) + 8u * (uint32_t)room", "OL(0xA0A00) + 8u * (uint32_t)lk_or_tpl(room)")
         s = s.replace("e = tab + 8u * (uint32_t)room,", "e = tab + 8u * (uint32_t)lk_or_tpl(room),")
-        s = "extern int lk_or_tpl(int room); static void lk_or_ltswap(int room);   /* " + VL + " (tools/patch_ownroom.py late) */\n" + s
+        for fn in ("static int lk_lt_isout(int room) {", "static int lk_cs_isout(int room) {"):   # v4 (2026-12-18): an own room marked 'Indoors' is an indoor room for the light and the clouds
+            assert s.count(fn) == 1, "vdp_render.c: %s not found (patch_lights.py / patch_clouds.py)" % fn
+            s = s.replace(fn, fn + "\n  if (lk_or_indoor(room)) return 0;   /* " + VL + ": own room marked 'Indoors' (room list) */", 1)
+        s = "extern int lk_or_tpl(int room); extern int lk_or_indoor(int room); static void lk_or_ltswap(int room);   /* " + VL + " (tools/patch_ownroom.py late) */\n" + s
         print("vdp_render.c: %d room table reads now use the own room's template" % n0)
         t0 = "static const int16_t lk_lt_plant[][5] = { "
         assert s.count(t0) == 1, "vdp_render.c: plant table of patch_lights.py not found"
@@ -91,7 +94,7 @@ static void lk_or_plantswap(int room) {   /* LK_OWNROOM_LATE: an own room's plan
         open(p, "w").write(s)
         print("vdp_render.c patched:", VL)
     sys.exit(0)
-VER = "LK_OWNROOM v20"   # v20 (2026-12-13): holding START in a test room ends the test (lk_or_starthold, input.c), hint on screen at the test start and while held; v19 (2026-12-13): LK_ORLADDER v1, Nigel is moved to the centre of an NE ladder foot while he pushes (lk_or_h_hdi); v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
+VER = "LK_OWNROOM v21"   # v21 (2026-12-18): room file "indoor": true (room editor room list Light: Outdoors / Indoors) -> lk_or_indoor(): no sun, day-night or cloud shadows (late patch v4: lk_lt_isout / lk_cs_isout); v20 (2026-12-13): holding START in a test room ends the test (lk_or_starthold, input.c), hint on screen at the test start and while held; v19 (2026-12-13): LK_ORLADDER v1, Nigel is moved to the centre of an NE ladder foot while he pushes (lk_or_h_hdi); v18 (2026-12-12): back walls (room file "walls" / "wdoors", catalogue section BWAL, tools/ownroom_compose.c lkr_bw_block); v17 (2026-12-12): 256 grounds / 32 wall sets (afr LKR_NAFR from ownroom_compose.c), Test room / End test behind a black veil, End test reopens the editor; v16 (2026-12-12): wall sets per ground (WALS, magma steps 1 unit, stacked; glowing wall pixels rotate), afr 72; v15 (2026-12-11): moving grounds (water frames from the room kit catalogue, one step per game loop pass); v14 (2026-12-09): End test (lk_or_testing / lk_or_end_test: back to where the test started); v13 (2026-12-09): own maps put back after LoadRoom (Start menu close); test aid LANDSTALKER_ORTEST; v12 (2026-12-09): no test warp from the file select (lk_or_test -2); v11 (2026-12-09): START in the room editor closes the workshop + the Start menu (lk_or_autoback)
 
 # ---- func_table.c: the own rooms (files, hooks into the game's room load) ----
 import shutil
@@ -107,7 +110,7 @@ if VER not in s:
 #include <unistd.h>
 #endif
 #include "ownroom_compose.c"   /* the room composer: room file (json) + room kit catalogue -> picture, heights, light (tools/ownroom_compose.c) */
-typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; int16_t (*pl)[5]; unsigned char *ltd; long nltd; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; struct lkr_anim_px *anim; int nanim, afr[LKR_NAFR]; uint32_t *org; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing; z16: 16 x the height of the 3D point the pixel shows (-32768 none) */
+typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; int16_t (*pl)[5]; unsigned char *ltd; long nltd; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; struct lkr_anim_px *anim; int nanim, afr[LKR_NAFR], indoor; uint32_t *org; } lk_or_t;   /* pic: 9 bit GPGX colour (B << 6 | G << 3 | R), 0xFFFF = nothing; z16: 16 x the height of the 3D point the pixel shows (-32768 none) */
 #define LK_OR_MAX 32768   /* own room numbers 816 .. 32767 (v10, user 2026-12-09 'die Grenze gleich erweitern': the game compares room words in full (exits, transitions, fall / climb, dialogue), the ROM's own warp list masks only ITS entries; every runtime table indexed by room is bounded) */
 static lk_or_t *lk_or_rooms[LK_OR_MAX];
 static int lk_or_n, lk_or_state = -1, lk_or_empty = -1, lk_or_applied = -1;
@@ -207,6 +210,7 @@ static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomk
   lkj_p = txt; spec = lkj_val();
   if ((q = lkj_get(spec, "room")) && q->t == 1) room = (int)q->n;
   if ((q = lkj_get(spec, "template")) && q->t == 1) tpl = (int)q->n;
+  int indoor = (q = lkj_get(spec, "indoor")) && q->t == 5;   /* v21 (2026-12-18, user): the room list's 'Indoors': no sun / day-night / clouds for the light */
   if (fnm) { const char *sl = strrchr(fnm, '/'); if (sl && sl - fnm < (long)sizeof lk_or_dir - 1) { memcpy(lk_or_dir, fnm, (size_t)(sl - fnm)); lk_or_dir[sl - fnm] = 0; } }
   lk_or_link(spec, room);   /* v17: exits into own rooms arrive at those rooms' exits back */
   if (room < 816 || room >= LK_OR_MAX || tpl < 0 || tpl > 815) { fprintf(stderr, "ownroom: %s: room %d / template %d out of range\n", fnm, room, tpl); lkj_free(spec); free(txt); return; }
@@ -214,7 +218,7 @@ static void lk_or_json(const char *fnm, int auto_room) {   /* a room file (roomk
   R = lkr_compose(lk_or_cat, spec, room, tpl, err, sizeof err); lkj_free(spec); free(txt);
   if (!R) { fprintf(stderr, "ownroom: %s: %s\n", fnm, err); return; }
   r = (lk_or_t *)calloc(1, sizeof *r);
-  r->room = room; r->tpl = tpl; r->W = R->W; r->H = R->H; r->U0 = R->U0; r->V0 = R->V0; r->sx = R->sx; r->sy = R->sy; r->sh = R->sh; r->nex = R->nex; memcpy(r->ex, R->ex, sizeof r->ex);
+  r->room = room; r->tpl = tpl; r->indoor = indoor; r->W = R->W; r->H = R->H; r->U0 = R->U0; r->V0 = R->V0; r->sx = R->sx; r->sy = R->sy; r->sh = R->sh; r->nex = R->nex; memcpy(r->ex, R->ex, sizeof r->ex);
   memcpy(r->hm, R->hm, sizeof r->hm); r->pic = R->pic; R->pic = NULL; r->z16 = R->z16; R->z16 = NULL; r->org = R->org; R->org = NULL;   /* org: texture mods (tools/patch_texmod.py) */
   for (i = 0; i < r->W * r->H; i++) if (r->pic[i] == 0 && r->z16[i] == -32768) r->pic[i] = 0xFFFF;   /* never drawn = nothing (as the file loader) */
   r->npl = R->npl; r->pl = R->pl; R->pl = NULL;
@@ -449,6 +453,7 @@ int lk_or_ltblob(int room, const unsigned char **b) { const lk_or_t *r = lk_or_g
 int lk_or_orgs(int room, const uint32_t **org, int *W, int *H, int *U0, int *V0) { const lk_or_t *r = lk_or_get(room); if (!r || !r->org) return 0; *org = r->org; *W = r->W; *H = r->H; *U0 = r->U0; *V0 = r->V0; return 1; }   /* texture mods: the own room's pixel origins (catalogue BORG) */
 int lk_or_borgkey(uint32_t ref, uint32_t *key, int *palroom) { const unsigned char *q; if (!lk_or_cat || !lk_or_cat->borgk || ref == 0 || ref > lk_or_cat->nborgk) return 0; q = lk_or_cat->borgk + 8 * (size_t)(ref - 1); *key = (uint32_t)q[0] | (uint32_t)q[1] << 8 | (uint32_t)q[2] << 16 | (uint32_t)q[3] << 24; *palroom = q[4] | q[5] << 8; return 1; }   /* the (group, list, index) key + palette room of an origin's key number */
 int lk_or_tpl(int room) { const lk_or_t *r = lk_or_get(room); return r ? r->tpl : room; }   /* the ROM room whose tables stand in for `room` */
+int lk_or_indoor(int room) { const lk_or_t *r = lk_or_get(room); return r && r->indoor; }   /* v21: an own room marked 'Indoors' in the room list (light: no sun, AO + key light like the original's indoor rooms; no cloud shadows) */
 int lk_or_room_on(int room) { return lk_or_get(room) != NULL && lk_or_applied == room; }   /* an own room is loaded and its height map in place */
 int lk_or_px(int room, int U, int V) {   /* picture pixel at image point (U, V): -1 = nothing (black), else 9 bit colour */
   const lk_or_t *r = lk_or_get(room); int i, j, c;
