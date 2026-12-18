@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """rom_sprite.py ROM GFX ANIM FRAME OUT.png [--scale2x]
 One figure frame from the user's own ROM as an RGBA cut-out (LOCAL only, never into git): frame pieces + tiles by landstalker/tools/romsprite.py
-(port of LoadSpriteFrame $004230), colours = DefaultPlayerPal $901C (palette line of Nigel; other figures need their own palette).
+(port of LoadSpriteFrame $004230), colours = palette line 2 as the game builds it (DefaultPlayerPal $901C + armour / sword colours 11..14 of UpdateEquipPal, no equipment; other figures need their own palette).
 GFX = SpriteGraphic (entity +0B; Nigel 0), ANIM = AnimationIndex (entity +24, steps of 4), FRAME = AnimationFrame (entity +26, steps of 4).
 Writes OUT.png and OUT.txt ('ox oy' = pixel of the image that sits on the figure's anchor, the piece origin 0,0).
 Used by the remake previews to stand a figure billboard next to an asset (remake/recipes/*: R_FIGURE)."""
@@ -23,7 +23,7 @@ def scale2x(w, h, px):
 def main():
     rom = open(sys.argv[1], 'rb').read(); gfx, anim, frm = (int(v, 0) for v in sys.argv[2:5]); outp = sys.argv[5]
     f = romsprite.frame(rom, gfx, anim, frm)
-    pal = [struct.unpack('>H', rom[romsprite.DEFAULT_PLAYER_PAL + 2 * i: romsprite.DEFAULT_PLAYER_PAL + 2 * i + 2])[0] for i in range(16)]
+    pal = romsprite.sprite_palettes(rom, [], 0, 0)[32:48]   # line 2 incl. colours 11..14 (armour / sword, here without equipment); DefaultPlayerPal alone leaves them black
     rgb = [(((c >> 1) & 7) * 36, ((c >> 5) & 7) * 36, ((c >> 9) & 7) * 36) for c in pal]
     x0 = min(x for x, y, w, h in f['pieces']); y0 = min(y for x, y, w, h in f['pieces'])
     x1 = max(x + w * 8 for x, y, w, h in f['pieces']); y1 = max(y + h * 8 for x, y, w, h in f['pieces'])
