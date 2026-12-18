@@ -12,6 +12,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <math.h>
+#include <ctype.h>
 #define LKR_MAXG 256              /* grounds with a frame slot (was 64 until 2026-12-12) */
 #define LKR_NAFR (LKR_MAXG + 8)       /* afr: the frame shown per ground (0 .. LKR_MAXG - 1), then per rotating wall set (8) */
 
@@ -21,7 +22,10 @@ static const char *lkj_p;
 static void lkj_ws(void) { while (*lkj_p == ' ' || *lkj_p == '\n' || *lkj_p == '\r' || *lkj_p == '\t') lkj_p++; }
 static lkj *lkj_val(void);
 static char *lkj_str(void) { const char *a; char *o, *q; if (*lkj_p != '"') return NULL; a = ++lkj_p; while (*lkj_p && *lkj_p != '"') { if (*lkj_p == '\\' && lkj_p[1]) lkj_p++; lkj_p++; }
-  o = (char *)malloc((size_t)(lkj_p - a) + 1); q = o; while (a < lkj_p) { if (*a == '\\') { a++; *q++ = *a == 'n' ? '\n' : *a; a++; } else *q++ = *a++; } *q = 0; if (*lkj_p) lkj_p++; return o; }
+  o = (char *)malloc((size_t)(lkj_p - a) + 1); q = o; while (a < lkj_p) { if (*a == '\\') { a++;
+      if (*a == 'u' && isxdigit((unsigned char)a[1]) && isxdigit((unsigned char)a[2]) && isxdigit((unsigned char)a[3]) && isxdigit((unsigned char)a[4])) { unsigned c = (unsigned)strtoul((char[5]){ a[1], a[2], a[3], a[4], 0 }, NULL, 16); a += 5;   /* \uXXXX (2026-12-18: files written by other tools, e.g. Python's json with its ASCII escapes) -> UTF-8; surrogate halves -> '?' */
+        if (c >= 0xD800 && c < 0xE000) *q++ = '?'; else if (c < 0x80) *q++ = (char)c; else if (c < 0x800) { *q++ = (char)(0xC0 | c >> 6); *q++ = (char)(0x80 | (c & 0x3F)); } else { *q++ = (char)(0xE0 | c >> 12); *q++ = (char)(0x80 | ((c >> 6) & 0x3F)); *q++ = (char)(0x80 | (c & 0x3F)); } continue; }
+      *q++ = *a == 'n' ? '\n' : *a == 't' ? '\t' : *a; a++; } else *q++ = *a++; } *q = 0; if (*lkj_p) lkj_p++; return o; }
 static lkj *lkj_val(void) {
   lkj *j = (lkj *)calloc(1, sizeof *j), **tail; lkj_ws();
   if (*lkj_p == '{' || *lkj_p == '[') { int obj = *lkj_p == '{'; j->t = obj ? 4 : 3; lkj_p++; tail = &j->v; lkj_ws();
@@ -243,16 +247,21 @@ typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[3
   int nlock, cflag; int16_t lock[32][4];
   int nchest; struct lkr_chest { int x, y, h, face, content, gold, mark, after, sw, swon; } chest[16];   /* sw / swon (2026-12-18, SWITCHES): shown only while switch sw (0..207, -1 none) is on (swon 1) / off (0) */
   int16_t lock2[32][3];   /* per locked exit (2026-12-18, SWITCHES): [0] 1 = shut until the room is cleared ("locked"), [1] switch 0..207 (-1 none), [2] the exit is OPEN while that switch is on (1) / off (0) */
-  int nplate; struct lkr_plate { int x, y, h, kind, sw, hold, acts; } plate[16];   /* FLOOR SWITCHES (2026-12-18, user: 'the switches you jump on, brown then red; they trigger things, also in other rooms'): game cell, floor height, kind 0 round (entity 85) / 1 square (84), switch 0..207 (-1 none), hold 1 = only while Nigel stands on it, acts = LKR_TA_* run when pressed */
-  int ntrig; struct lkr_trig { int x0, y0, x1, y1, acts, sw; } trig[16]; } lkr_room;   /* TRIGGER AREAS (2026-12-17, user: 'Nigel steps on an area -> the doors shut and the fight starts'; general: an area can start any action, more actions later): game cells x0..x1 / y0..y1 (inclusive), acts = bits LKR_TA_* */
+  int nplate; struct lkr_plate { int x, y, h, kind, sw, hold, acts, npage; char *page[LKR_PAGES]; } plate[16];   /* FLOOR SWITCHES (2026-12-18, user: 'the switches you jump on, brown then red; they trigger things, also in other rooms'): game cell, floor height, kind 0 round (entity 85) / 1 square (84), switch 0..207 (-1 none), hold 1 = only while Nigel stands on it, acts = LKR_TA_* run when pressed */
+  int ntrig; struct lkr_trig { int x0, y0, x1, y1, acts, sw, npage; char *page[LKR_PAGES]; } trig[16]; } lkr_room;   /* npage / page (2026-12-18, action 'text'): the text box pages (strdup, freed by lkr_room_free unless taken over) */   /* TRIGGER AREAS (2026-12-17, user: 'Nigel steps on an area -> the doors shut and the fight starts'; general: an area can start any action, more actions later): game cells x0..x1 / y0..y1 (inclusive), acts = bits LKR_TA_* */
 #define LKR_TA_SWON 2   /* "switch_on" / "switch_off" (2026-12-18): turn the area's / floor switch's switch on / off (saved with the slot: bit n of the $FF10A6.. pool, shared with the cleared / chest marks) */
 #define LKR_TA_SWOFF 4
+#define LKR_TA_TEXT 8   /* "text" (2026-12-18, user's wish list: 'text appears'): the game's text box shows the area's / floor switch's "text" pages (room file "text": ["page", ...]) */
 #define LKR_TA_FIGHT 1   /* "fight": the fighting enemies (every wave one later) and the locked exits' gates wait until Nigel first steps on the area */   /* chests (2026-12-16): game cells, floor height, facing, content byte (item 0..$39, $3A gold, $3E life stock, $3F empty), gold amount, 'opened' mark 0..207 ($FF10A6.., -1 none), after = appears when the room is cleared */   /* 2026-12-16 'room cleared': exits locked until every fighting enemy is defeated (door cell in game cells x, y + direction 0 NE 1 SE 2 SW 3 NW + floor height), cflag = the room's 'cleared' bit (room file "clear_flag", 0..207; -1 none; tools/patch_ownfoe.py) */   /* (72 = 6 pages of 12, tools/patch_ownfoe.py) */   /* foe: FIGHTING enemies (2026-12-14, room file figure with "fight": true): real game entities, loaded by tools/patch_ownroom.py (InitialiseSprites) */   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
+static int lkr_tpages(const lkj *e, char **page) {   /* the "text" pages of a trigger area / floor switch (2026-12-18) -> strdup'd, count */
+  const lkj *tx = lkj_get(e, "text"), *pe; int n = 0;
+  for (pe = tx && tx->t == 3 ? tx->v : NULL; pe && n < LKR_PAGES; pe = pe->next) if (pe->s && pe->s[0]) page[n++] = strdup(pe->s);
+  return n; }
 static int lkr_tacts(const lkj *dd) {   /* the action names of a trigger area / floor switch ("do": [...]) -> LKR_TA_* bits; unknown names are left out (a newer file in an older game) */
   const lkj *de; int a = 0;
-  for (de = dd && dd->t == 3 ? dd->v : NULL; de; de = de->next) { if (de->s && !strcmp(de->s, "fight")) a |= LKR_TA_FIGHT; else if (de->s && !strcmp(de->s, "switch_on")) a |= LKR_TA_SWON; else if (de->s && !strcmp(de->s, "switch_off")) a |= LKR_TA_SWOFF; else fprintf(stderr, "compose: trigger action '%s' unknown, left out\n", de->s ? de->s : "?"); }
+  for (de = dd && dd->t == 3 ? dd->v : NULL; de; de = de->next) { if (de->s && !strcmp(de->s, "fight")) a |= LKR_TA_FIGHT; else if (de->s && !strcmp(de->s, "switch_on")) a |= LKR_TA_SWON; else if (de->s && !strcmp(de->s, "switch_off")) a |= LKR_TA_SWOFF; else if (de->s && !strcmp(de->s, "text")) a |= LKR_TA_TEXT; else fprintf(stderr, "compose: trigger action '%s' unknown, left out\n", de->s ? de->s : "?"); }
   return a; }
-static void lkr_room_free(lkr_room *r) { int i; if (!r) return; lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
+static void lkr_room_free(lkr_room *r) { int i, k; if (!r) return; for (i = 0; i < 16; i++) { for (k = 0; k < r->trig[i].npage; k++) free(r->trig[i].page[k]); for (k = 0; k < r->plate[i].npage; k++) free(r->plate[i].page[k]); } lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
 static const lkc_exit *lkr_look(const lkc_cat *c, const char *n) { int i; if (!n) return NULL; for (i = 0; i < c->nx; i++) if (!strcmp(c->ex[i].name, n)) return &c->ex[i]; return NULL; }
@@ -515,13 +524,15 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           if (x0 < 0 || y0 < 0 || x1 + 12 >= LKR_N || y1 + 12 >= LKR_N) { fprintf(stderr, "compose: trigger area %d,%d..%d,%d left out (outside the room)\n", x0, y0, x1, y1); continue; }
           T->x0 = x0 + 12; T->y0 = y0 + 12; T->x1 = x1 + 12; T->y1 = y1 + 12; T->acts = lkr_tacts(dd); { lkj *sw = lkj_get(te, "switch"); T->sw = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n : -1; }
           if (T->sw < 0) T->acts &= ~(LKR_TA_SWON | LKR_TA_SWOFF);
-          if (T->acts) R->ntrig++; } }
+          T->npage = 0; if (T->acts & LKR_TA_TEXT) T->npage = lkr_tpages(te, T->page); if (!T->npage) T->acts &= ~LKR_TA_TEXT;   /* 'text' without a page does nothing */
+          if (T->acts) R->ntrig++; else { for (t = 0; t < T->npage; t++) free(T->page[t]); T->npage = 0; } } }
       { lkj *pa = lkj_get(spec, "plates"), *pe;   /* FLOOR SWITCHES (2026-12-18): {"at": [x, y], "kind": "round" | "square", "switch": n, "hold": true, "do": ["switch_on", "fight", ...]} in editor cells; without "do" a plate with a switch turns it on */
         for (pe = pa && pa->t == 3 ? pa->v : NULL; pe && R->nplate < 12; pe = pe->next) { lkj *at = lkj_get(pe, "at"), *kd = lkj_get(pe, "kind"), *sw = lkj_get(pe, "switch"), *hd = lkj_get(pe, "hold"), *dd = lkj_get(pe, "do");
           const int px = lkj_i(at, 0, -1), py = lkj_i(at, 1, -1); struct lkr_plate *P = &R->plate[R->nplate];
           if (px < 0 || py < 0 || px + 12 >= LKR_N || py + 12 >= LKR_N || !inr[px + 12][py + 12] || (w[px + 12][py + 12] & 0x4000) || exd[px + 12][py + 12]) { fprintf(stderr, "compose: floor switch at %d,%d left out (no free floor cell)\n", px, py); continue; }
           P->x = px + 12; P->y = py + 12; P->h = lkr_get(&hm, px, py); P->kind = kd && kd->s && !strcmp(kd->s, "square"); P->sw = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n : -1; P->hold = hd && hd->t == 5;
-          P->acts = dd ? lkr_tacts(dd) : LKR_TA_SWON; if (P->sw < 0) P->acts &= ~(LKR_TA_SWON | LKR_TA_SWOFF); R->nplate++; } }
+          P->acts = dd ? lkr_tacts(dd) : LKR_TA_SWON; if (P->sw < 0) P->acts &= ~(LKR_TA_SWON | LKR_TA_SWOFF);
+          P->npage = 0; if (P->acts & LKR_TA_TEXT) P->npage = lkr_tpages(pe, P->page); if (!P->npage) P->acts &= ~LKR_TA_TEXT; R->nplate++; } }
       { lkj *fa = lkj_get(spec, "figures"), *fe; int nf = fa && fa->t == 3 ? fa->len : 0, k;   /* own figures: their cells are blocked (stage 1: standing figures; Nigel walks around them); 2026-12-12 bug test: after exits / stairs / objects, a figure on a cell that is not free plain floor (exit door / corridor, stair, object, water, wall) is left out (on the cell behind a top exit it made the exit check FAIL the whole room) */
         R->fig = (lkr_figure *)calloc((size_t)nf + 1, sizeof *R->fig);
         for (fe = fa && fa->t == 3 ? fa->v : NULL; fe; fe = fe->next) { lkj *fk = lkj_get(fe, "fig"), *at = lkj_get(fe, "at"), *fc = lkj_get(fe, "face"), *nm = lkj_get(fe, "name"), *tk = lkj_get(fe, "talk"); lkr_figure *F = &R->fig[R->nfig];

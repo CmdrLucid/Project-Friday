@@ -7304,5 +7304,35 @@
   "uk": "Скриня (ящик)",
   "ko": "상자 (박스)",
   "ja": "たからばこ (はこ)"
+ },
+ "Shows a text": {
+  "de": "Zeigt einen Text",
+  "fr": "Affiche un texte",
+  "es": "Muestra un texto",
+  "it": "Mostra un testo",
+  "ru": "Показывает текст",
+  "uk": "Показує текст",
+  "ko": "글을 보여 준다",
+  "ja": "テキストを だす"
+ },
+ "The game's text box shows the pages below (an area: once each time Nigel enters the room).": {
+  "de": "Das Textfenster des Spiels zeigt die Seiten unten (ein Bereich: einmal, jedes Mal wenn Nigel den Raum betritt).",
+  "fr": "La boîte de texte du jeu affiche les pages ci-dessous (une zone : une fois à chaque entrée de Nigel dans la salle).",
+  "es": "El cuadro de texto del juego muestra las páginas de abajo (un área: una vez cada vez que Nigel entra en la sala).",
+  "it": "Il riquadro di testo del gioco mostra le pagine qui sotto (un'area: una volta ogni volta che Nigel entra nella stanza).",
+  "ru": "Текстовое окно игры показывает страницы ниже (область: один раз при каждом входе Найджела в комнату).",
+  "uk": "Текстове вікно гри показує сторінки нижче (область: один раз щоразу, коли Найджел заходить до кімнати).",
+  "ko": "게임의 글상자가 아래 페이지를 보여 준다 (구역: 나이젤이 방에 들어올 때마다 한 번).",
+  "ja": "ゲームの テキストまどに したの ページが でる (エリアは ナイジェルが へやに はいるたびに 1かい)。"
+ },
+ "Write a page below: without one no text appears.": {
+  "de": "Schreib unten eine Seite: ohne sie erscheint kein Text.",
+  "fr": "Écris une page ci-dessous : sans elle, aucun texte n'apparaît.",
+  "es": "Escribe una página abajo: sin ella no aparece ningún texto.",
+  "it": "Scrivi una pagina qui sotto: senza, non appare nessun testo.",
+  "ru": "Напиши страницу ниже: без неё текст не появится.",
+  "uk": "Напиши сторінку нижче: без неї текст не з'явиться.",
+  "ko": "아래에 페이지를 써라: 없으면 글이 나오지 않는다.",
+  "ja": "したに ページを かいて。 ないと テキストは でない。"
  }
 }
