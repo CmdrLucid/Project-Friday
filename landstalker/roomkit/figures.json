@@ -230,7 +230,6 @@
    "type": 158,
    "key": "duke_chair",
    "label": "Duke chair",
-   "group": "thing",
    "walks": false,
    "why": "sits in his chair"
   },
