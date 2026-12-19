@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-839
   - newest status entries: 26 2026-12-19 night 2 (dev, Opus 5.5; headless + editor pict...; 27 2026-12-19 night (dev, Opus 5.5; headless + editor pictur...; 28 2026-12-19 evening 5 (dev, Opus 5.5; headless + RAM dumps...; 29 2026-12-19 evening 4 (dev, Opus 5.5; editor pictures, NOT...; 30 2026-12-19 evening 3 (dev, Opus 5.5; editor pictures, NOT...; 31 2026-12-19 evening 2 (dev, Opus 5.5; headless + RAM dumps...; 32 2026-12-19 evening (dev, Opus 5.5; headless pictures, NOT...; 33 2026-12-19 later (dev, Opus 5.5; headless / GPU pictures...
 - 2. Environment and working rules (do not ask the user again): lines 840-859
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 860-1133
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1134-1238
-- 5. Debug playbook (what worked): lines 1239-1256
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1250
-- 6. Landstalker facts used so far: lines 1257-1265
-- Symbol rule (keep the code human readable; needed for modding): lines 1266-1282
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1276
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 860-1134
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1135-1239
+- 5. Debug playbook (what worked): lines 1240-1257
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1251
+- 6. Landstalker facts used so far: lines 1258-1266
+- Symbol rule (keep the code human readable; needed for modding): lines 1267-1283
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1277
 
 <!-- /TOC -->
 
@@ -860,6 +860,7 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 ## 3. Bug catalog (symptom -> root cause -> fix). All fixes are applied by `build.sh`.
 
 | Symptom | Root cause | Fix | DBG § |
+| Own rooms (2026-12-19): Room-eraser holes not fallable with a room below; editor could not refill a hole; platform picture cut; Nigel on a platform's NW part drawn behind it | pits only under platform paths; re_cellat looked for holes at height 0; the own-figure scenery test; sprite depth K from the centre | every hole a pit with "below"; holes picked at ground height; platforms without the test; rider K >= ridden entity (Player_SpriteUnderneath) | HANDOFF 0a746 |
 | Own-room platform stopped at a hole; the editor dropped platforms over holes at save (2026-12-19) | MoveRelative $11 collides with hole cells (walls for entities); re_snap removed figures on holes (catalogue not loaded at load time) | composer writes MoveNoClip $4F; platforms kept (key 'platform_' fallback) | 2026-12-19 room editor session |
 | Room editor: B / Escape did not close the category list or the room settings window (2026-12-19) | modws.c gives B to lk_re_back before the editor's input; lk_re_back had no branch for them (settings: only re_focus cleared, set back next input) | branches for re_ddopen, re_mdd, re_setw in lk_re_back | 2026-12-19 room editor session |
 | Placed Harpy very passive, hits only now and then (own room, 2026-12-19) | the made record had behaviour 1 (wander); the Harpy AI only starts through the behaviour command EB_LoadSpecialAI, so it stayed idle and only bumped | LK_OWNFOE v38: behaviour 895 (script '2B 00') | 2026-12-19 room editor session |

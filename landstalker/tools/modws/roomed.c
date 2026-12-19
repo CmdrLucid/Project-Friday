@@ -501,8 +501,10 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
     if (re_ppop) { re_ppop = 0; return; }   /* (the platform window, 2026-12-19) */
     if (re_padd >= 0 && re_padd < m->nf && !erase) { re_fig *P = &m->f[re_padd];   /* waypoints by clicks (2026-12-19) */
         if (x < 0 || y < 0 || x >= m->W || y >= m->H) return; if (P->np >= 16) { re_say("At most 16 waypoints.", WS_RED); return; }
-        { const int lx = P->np ? P->pt[P->np - 1][0] : P->x, ly = P->np ? P->pt[P->np - 1][1] : P->y; if (x == lx && y == ly) return; }
-        P->pt[P->np][0] = x; P->pt[P->np][1] = y; P->pt[P->np][2] = P->np ? P->pt[P->np - 1][2] : P->ph; P->np++; re_snap(); { char b[120]; snprintf(b, sizeof b, lk_ws_tr("Waypoint %d set. Click the next cell, B = done."), P->np); re_say(b, WS_GREEN); } return; }
+        { const int lx = P->np ? P->pt[P->np - 1][0] : P->x, ly = P->np ? P->pt[P->np - 1][1] : P->y, lh = P->np ? P->pt[P->np - 1][2] : P->ph; const int same = x == lx && y == ly;   /* the same cell again = straight up one step (user 2026-12-19: a platform that only goes up and down) */
+        P->pt[P->np][0] = x; P->pt[P->np][1] = y; P->pt[P->np][2] = same ? (lh < 15 ? lh + 1 : 15) : lh; P->np++; } re_snap(); { char b[120]; snprintf(b, sizeof b, lk_ws_tr("Waypoint %d set. Click the next cell, B = done."), P->np); re_say(b, WS_GREEN); } return; }
+    if (!erase && tool == 0 && cat != 0 && cat != 2 && cat != 3 && cat != 5) for (int i = m->nf - 1; i >= 0; i--) { const re_fig *P = &m->f[i];   /* a click on a platform opens its window from every tab but the terrain ones (user 2026-12-19: 'I must know it lies in Game objects'); its picture covers its cell and the ones NW / NE of it */
+        if (re_isplat(P) && x >= P->x - 1 && x <= P->x && y >= P->y - 1 && y <= P->y) { re_ppi = i; re_ppop = 1; re_pprow = 0; re_msg[0] = 0; return; } }
     if (x >= m->W || y >= m->H) {   /* outside the room (only the floor pen gets here): the room grows, a rectangle at its second corner */
         if (x >= RE_N || y >= RE_N || erase || !re_inframe()) { re_say("Outside the room: paint floor there first (Floor, a height).", WS_RED); return; }
         if (tool != 1) re_grow(x, y); }
@@ -1258,11 +1260,11 @@ static void lk_re_page(void) {
                     ws_rect(re_cx0 + i, re_cy0 + j, 1, 1, (c & 0x1FF) ? re_rgb(c & 0x1FF) : 0xFF000000u); } }
             int ord[RE_MAXF]; for (int i = 0; i < re_m.nf; i++) ord[i] = i;
             for (int a = 0; a < re_m.nf; a++) for (int b = a + 1; b < re_m.nf; b++) if (re_m.f[ord[b]].x + re_m.f[ord[b]].y < re_m.f[ord[a]].x + re_m.f[ord[a]].y) { const int t2 = ord[a]; ord[a] = ord[b]; ord[b] = t2; }
-            for (int q = 0; q < re_m.nf; q++) { const re_fig *F = &re_m.f[ord[q]]; const int fi = lkr_figure_of(re_cat, F->fig); if (fi < 0 || F->x >= re_m.W || F->y >= re_m.H) continue; const int hh = re_m.h[F->x][F->y], K = 8 * (F->x + F->y + 1);
+            for (int q = 0; q < re_m.nf; q++) { const re_fig *F = &re_m.f[ord[q]]; const int fi = lkr_figure_of(re_cat, F->fig); if (fi < 0 || F->x >= re_m.W || F->y >= re_m.H) continue; const int pl = re_isplat(F), hh = pl && F->ph >= 0 ? F->ph : re_m.h[F->x][F->y], K = 8 * (F->x + F->y + 1);   /* (a platform: at its start height, 2026-12-19) */
                 const int fx = 16 * (F->x - F->y), fy = 8 * (F->x + F->y) + 8 - 16 * hh; const struct lkc_fig *G = &re_cat->fig[fi]; const int r = F->face & 3, gw = G->pose[r].w, gh = G->pose[r].h;
                 for (int v = 0; v < gh; v++) for (int u = 0; u < gw; u++) { const uint16_t c = G->pose[r].px[v * gw + u]; if (c == 0xFFFF) continue; const int ax = fx + G->pose[r].x0 + u, ay = fy + G->pose[r].y0 + v;
                     if ((ax - re_vx) % Z || (ay - re_vy) % Z) continue; const int i = (ax - re_vx) / Z, j = (ay - re_vy) / Z; if (ax < re_vx || ay < re_vy || i >= cw || j >= ch) continue;
-                    const int pxi = ax - ox, pyi = ay - oy; if (pxi >= 0 && pyi >= 0 && pxi < re_R->W && pyi < re_R->H) { const int zs = re_R->z16[pyi * re_R->W + pxi]; if (zs != -32768 && zs > K - ay + 4) continue; }
+                    const int pxi = ax - ox, pyi = ay - oy; if (!pl && pxi >= 0 && pyi >= 0 && pxi < re_R->W && pyi < re_R->H) { const int zs = re_R->z16[pyi * re_R->W + pxi]; if (zs != -32768 && zs > K - ay + 4) continue; }   /* (bug test 2026-12-19: not for a platform - it hovers; the test hid its far corner) */
                     ws_rect(re_cx0 + i, re_cy0 + j, 1, 1, (c & 0x1FF) ? re_rgb(c & 0x1FF) : 0xFF000000u); } } } }
     if (re_lay[3] && !re_plan) for (int yy = 0; yy < re_m.H; yy++) for (int xx = 0; xx < re_m.W; xx++) if (re_m.h[xx][yy]) re_diamond(xx, yy, 0xFFFFFFFFu, 60, 0, re_cx0, re_cy0, re_cx1, re_cy1);
     for (int i = 0; i < re_m.nt; i++) { const re_trig *T = &re_m.t[i]; const int on = re_cat_sel == 8, sel = on && i == re_selt; if (T->plate && !on && !(re_cat_sel == 6 && (T->acts & 1))) continue;   /* (floor switches: their picture; the cell only in 'Triggers' - and in Enemies when it starts the fight) */   /* trigger areas (2026-12-18): amber in 'Triggers' (the chosen one brighter), a faint outline in the other tabs */
@@ -1891,7 +1893,7 @@ static int re_cellat(int mx, int my, int *ox, int *oy) {   /* the cell under a l
     if (mx < re_cx0 || my < re_cy0 || mx >= re_cx1 || my >= re_cy1) return 0;
     double sx = re_vx + (mx - re_cx0) * (1 << re_z) + .5, sy = re_vy + (my - re_cy0) * (1 << re_z) + .5;
     for (int h = 15; h >= 0; h--) { double a = sx / 16.0, b = (sy + 16.0 * h) / 8.0; int x = (int)floor((b + a) / 2), y = (int)floor((b - a) / 2);
-        if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H && (re_plan ? h == 0 : re_m.h[x][y] == h)) { *ox = x; *oy = y; return 1; }   /* plan: every cell flat (holes too: they can be painted) */
+        if (x >= 0 && y >= 0 && x < re_m.W && y < re_m.H && (re_plan ? h == 0 : (re_m.h[x][y] == h || (!re_m.h[x][y] && h == re_m.g)))) { *ox = x; *oy = y; return 1; }   /* (bug test 2026-12-19, user: a hole could not be painted again - holes are picked at the ground height where they are drawn) */   /* plan: every cell flat (holes too: they can be painted) */
         if (re_inframe() && x >= 0 && y >= 0 && x < RE_N && y < RE_N && (x >= re_m.W || y >= re_m.H) && h == (re_plan ? 0 : re_m.g)) { *ox = x; *oy = y; return 1; } }   /* the floor pen: outside the room = on the frame (plan flat, picture at the start floor) */
     return 0;
 }
