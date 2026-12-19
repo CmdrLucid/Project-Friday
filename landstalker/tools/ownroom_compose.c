@@ -530,6 +530,8 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
       for (e = (a = lkj_get(spec, "ladders")) ? a->v : NULL; e; e = e->next) { lkj *dd = lkj_at(e, 2); const int lx = lkj_i(e, 0, 0), ly = lkj_i(e, 1, 0), nw = dd && dd->s && !strcmp(dd->s, "NW"), f = lkr_get(&hm, lx, ly), t = lkr_get(&hm, nw ? lx - 1 : lx, nw ? ly : ly - 1);
         if (f == LKR_NONE || t == LKR_NONE || t <= f || lx + 12 < 0 || ly + 12 < 0 || lx + 12 >= LKR_N || ly + 12 >= LKR_N || (w[lx + 12][ly + 12] & 0x4000)) continue;
         w[lx + 12][ly + 12] = (uint16_t)((w[lx + 12][ly + 12] & 0x0F00) | (nw ? 0x0B : 0x0C)); }   /* the foot cell: floor type ladder ($0B NW / $0C NE, FORMATS) = the game's own climbing */
+      { lkj *bl = lkj_get(spec, "below"); if (bl && bl->t == 1 && bl->n >= 0) { int px2, py2;   /* a room below (2026-12-19, user: 'holes made with the Room eraser, a room below set, cannot fall in'): EVERY hole inside the room becomes FLOOR_PIT $07 (as the original's pits: walkable, the fall leads into the room below) */
+          for (px2 = 0; px2 < W; px2++) for (py2 = 0; py2 < Hh; py2++) { const int cx = px2 + 12, cy = py2 + 12; if (cx < LKR_N && cy < LKR_N && !inr[cx][cy] && w[cx][cy] == 0x4000) w[cx][cy] = 0x0007; } } }
       static uint8_t exd[LKR_N][LKR_N]; memset(exd, 0, sizeof exd);   /* the exits' door cells (figures are left out there: Nigel walks through them) */
       /* exits: door / corridor / warp cells */
       for (i = 0; i < ncol; i++) { lkr_col *q = &cols[i]; int cx = q->door[0] + 12, cy = q->door[1] + 12, h8; static const int FT[5] = { 1, 2, 3, 4, 6 };
