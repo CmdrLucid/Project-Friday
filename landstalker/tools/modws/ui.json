@@ -8864,5 +8864,105 @@
   "uk": "Свої значення (усі кімнати)",
   "ko": "내 값 (모든 방)",
   "ja": "じぶんの あたい (すべての へや)"
+ },
+ "Plants": {
+  "de": "Pflanzen",
+  "fr": "Plantes",
+  "es": "Plantas",
+  "it": "Piante",
+  "ru": "Растения",
+  "uk": "Рослини",
+  "ko": "식물",
+  "ja": "しょくぶつ"
+ },
+ "Buildings": {
+  "de": "Bauten",
+  "fr": "Bâtiments",
+  "es": "Edificios",
+  "it": "Edifici",
+  "ru": "Постройки",
+  "uk": "Будівлі",
+  "ko": "건물",
+  "ja": "たてもの"
+ },
+ "Furniture": {
+  "de": "Möbel",
+  "fr": "Meubles",
+  "es": "Muebles",
+  "it": "Mobili",
+  "ru": "Мебель",
+  "uk": "Меблі",
+  "ko": "가구",
+  "ja": "かぐ"
+ },
+ "Storage": {
+  "de": "Behälter",
+  "fr": "Rangement",
+  "es": "Recipientes",
+  "it": "Contenitori",
+  "ru": "Ёмкости",
+  "uk": "Ємності",
+  "ko": "보관함",
+  "ja": "いれもの"
+ },
+ "Copy": {
+  "de": "Kopieren",
+  "fr": "Copier",
+  "es": "Copiar",
+  "it": "Copia",
+  "ru": "Копировать",
+  "uk": "Копіювати",
+  "ko": "복사",
+  "ja": "コピー"
+ },
+ "(copy)": {
+  "de": "(Kopie)",
+  "fr": "(copie)",
+  "es": "(copia)",
+  "it": "(copia)",
+  "ru": "(копия)",
+  "uk": "(копія)",
+  "ko": "(사본)",
+  "ja": "(コピー)"
+ },
+ "Copied: the copy is open now.": {
+  "de": "Kopiert: die Kopie ist jetzt offen.",
+  "fr": "Copié : la copie est ouverte.",
+  "es": "Copiado: la copia está abierta.",
+  "it": "Copiato: la copia è aperta.",
+  "ru": "Скопировано: открыта копия.",
+  "uk": "Скопійовано: відкрито копію.",
+  "ko": "복사됨: 사본이 열렸습니다.",
+  "ja": "コピーした: コピーを ひらいた。"
+ },
+ "Press x again to delete this room.": {
+  "de": "Noch einmal x drücken, um diesen Raum zu löschen.",
+  "fr": "Appuyez encore sur x pour supprimer cette salle.",
+  "es": "Pulsa x otra vez para borrar esta sala.",
+  "it": "Premi di nuovo x per eliminare questa stanza.",
+  "ru": "Нажми x ещё раз, чтобы удалить комнату.",
+  "uk": "Натисни x ще раз, щоб видалити кімнату.",
+  "ko": "이 방을 지우려면 x를 한 번 더 누르세요.",
+  "ja": "もう いちど x で この へやを けす。"
+ },
+ "The room file could not be renamed.": {
+  "de": "Die Raumdatei konnte nicht umbenannt werden.",
+  "fr": "Le fichier de la salle n'a pas pu être renommé.",
+  "es": "No se pudo renombrar el archivo de la sala.",
+  "it": "Impossibile rinominare il file della stanza.",
+  "ru": "Не удалось переименовать файл комнаты.",
+  "uk": "Не вдалося перейменувати файл кімнати.",
+  "ko": "방 파일 이름을 바꿀 수 없습니다.",
+  "ja": "へやの ファイルの なまえを かえられない。"
+ },
+ "Room deleted (kept as a .deleted file in the rooms folder).": {
+  "de": "Raum gelöscht (als .deleted-Datei im Raum-Ordner aufbewahrt).",
+  "fr": "Salle supprimée (gardée en fichier .deleted dans le dossier des salles).",
+  "es": "Sala borrada (guardada como archivo .deleted en la carpeta de salas).",
+  "it": "Stanza eliminata (conservata come file .deleted nella cartella delle stanze).",
+  "ru": "Комната удалена (сохранена как файл .deleted в папке комнат).",
+  "uk": "Кімнату видалено (збережено як файл .deleted у теці кімнат).",
+  "ko": "방 삭제됨 (방 폴더에 .deleted 파일로 보관).",
+  "ja": "へやを けした (.deleted ファイルとして のこる)。"
  }
 }
