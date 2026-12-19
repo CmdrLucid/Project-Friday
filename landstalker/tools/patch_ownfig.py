@@ -33,7 +33,7 @@ LANDSTALKER_OWNFIG_LOG=1 = test aid (talk probes, layer builds).
 Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp [late]"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFIG v8"   # v8 (2026-12-18): lk_of_say, the text box for the trigger areas' / floor switches' action 'text' (tools/patch_ownfoe.py v30); v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
+VER = "LK_OWNFIG v9"   # v9 (2026-12-19, user: Nigel standing on the placed fox was drawn behind it): a game figure pixel at or above the own figure pixel's height is in front (the scenery's height rule, foot height clamp of LK_OWNROOM v32); v8 (2026-12-18): lk_of_say, the text box for the trigger areas' / floor switches' action 'text' (tools/patch_ownfoe.py v30); v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
 LATE = len(sys.argv) > 2 and sys.argv[2] == "late"
 
 p = os.path.join(root, "src/func_table.c")
@@ -287,6 +287,7 @@ if not LATE and VER not in s:
             "        int U = ubase + x - lk_sm_sxn, V = vbase - lk_sm_syn, fk = 0, fg = 0, ft = 0, fc = lk_of_px(rm, U, V, &fk, &fg, &ft);\n"
             "        if (fc >= 0) { const int sok = sl >= 0 && sl < 224 && si >= 0 && si < 448, zs = lk_or_z(rm, U, V); int show = !(zs != -32768 && zs > fk - (V - 192) + 4);\n"
             "          if (show && src == 1 && (!sok || lk_or_spk[sl][si] == 32767 || lk_or_spk[sl][si] >= fk)) show = 0;   /* (>=: Nigel standing on a figure shares its depth) */\n"
+            "          if (show && src == 1 && sok) { int zn = lk_or_spk[sl][si] - (V - 192); if (zn < lk_or_spz[sl][si]) zn = lk_or_spz[sl][si]; if (fk - (V - 192) <= zn + 2) show = 0; }   /* (2026-12-19, user: Nigel standing ON a figure was drawn behind it: the height rule of the scenery - a game figure pixel at or above this figure pixel's height is in front) */\n"
             "          if (show) { int c = fc & 0x1FF; if (c && lk_o_lvl0) { int md = lk_o_darken(((c >> 6) & 7) << 9 | ((c >> 3) & 7) << 5 | (c & 7) << 1, lk_o_lvl0); c = ((md >> 9) & 7) << 6 | ((md >> 5) & 7) << 3 | ((md >> 1) & 7); }   /* fades as the room picture */\n"
             "            col = pixel_lut[1][c]; pick = 0; sp = 0; lk_of_tg = ft;   /* v5: sp = 0: the sprite under the figure is gone for the later effects (the Healing Boots glow shone through the figure, user) */ if (sok) { src = 1; lk_o_sprd[sl][si] = (int16_t)(line + fg - V); } else src = 3; } } }\n")
     s = s.replace(b, hook + b, 1)
