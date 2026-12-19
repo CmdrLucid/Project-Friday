@@ -8724,5 +8724,145 @@
   "uk": "Грає під час вибору",
   "ko": "고르는 동안 재생",
   "ja": "えらぶと ながれる"
+ },
+ "After the fight": {
+  "de": "Nach dem Kampf",
+  "fr": "Après le combat",
+  "es": "Tras el combate",
+  "it": "Dopo lo scontro",
+  "ru": "После боя",
+  "uk": "Після бою",
+  "ko": "전투 후",
+  "ja": "たたかいの あと"
+ },
+ "Delete enemy": {
+  "de": "Gegner löschen",
+  "fr": "Supprimer l'ennemi",
+  "es": "Borrar enemigo",
+  "it": "Elimina nemico",
+  "ru": "Удалить врага",
+  "uk": "Видалити ворога",
+  "ko": "적 삭제",
+  "ja": "てきを けす"
+ },
+ "Delete chest": {
+  "de": "Truhe löschen",
+  "fr": "Supprimer le coffre",
+  "es": "Borrar cofre",
+  "it": "Elimina forziere",
+  "ru": "Удалить сундук",
+  "uk": "Видалити скриню",
+  "ko": "상자 삭제",
+  "ja": "たからばこを けす"
+ },
+ "How many of this enemy stand here.": {
+  "de": "Wie viele dieses Gegners hier stehen.",
+  "fr": "Combien de cet ennemi se tiennent ici.",
+  "es": "Cuántos de este enemigo hay aquí.",
+  "it": "Quanti di questo nemico stanno qui.",
+  "ru": "Сколько таких врагов здесь стоит.",
+  "uk": "Скільки таких ворогів тут стоїть.",
+  "ko": "이 적이 여기에 몇 마리 있는지.",
+  "ja": "この てきが ここに なんびき いるか。"
+ },
+ "Fights: it attacks. Talks: it speaks like a figure.": {
+  "de": "Kämpft: greift an. Spricht: redet wie eine Figur.",
+  "fr": "Combat : il attaque. Parle : il parle comme un personnage.",
+  "es": "Lucha: ataca. Habla: habla como un personaje.",
+  "it": "Combatte: attacca. Parla: parla come un personaggio.",
+  "ru": "Сражается: нападает. Говорит: говорит как персонаж.",
+  "uk": "Б'ється: нападає. Говорить: говорить як персонаж.",
+  "ko": "싸움: 공격합니다. 대화: 인물처럼 말합니다.",
+  "ja": "たたかう: おそう。はなす: ひとと おなじく はなす。"
+ },
+ "What is inside: an item, gold, or nothing.": {
+  "de": "Was drin ist: ein Gegenstand, Gold oder nichts.",
+  "fr": "Ce qu'il contient : un objet, de l'or ou rien.",
+  "es": "Qué hay dentro: un objeto, oro o nada.",
+  "it": "Cosa contiene: un oggetto, oro o niente.",
+  "ru": "Что внутри: предмет, золото или ничего.",
+  "uk": "Що всередині: предмет, золото або нічого.",
+  "ko": "안에 든 것: 아이템, 골드, 또는 없음.",
+  "ja": "なかみ: どうぐ・ゴールド・なし。"
+ },
+ "Hidden until the room is cleared or the switch is on.": {
+  "de": "Versteckt, bis der Raum geschafft oder der Schalter an ist.",
+  "fr": "Caché jusqu'à ce que la salle soit vidée ou l'interrupteur activé.",
+  "es": "Oculto hasta superar la sala o activar el interruptor.",
+  "it": "Nascosto finché la stanza è superata o l'interruttore è acceso.",
+  "ru": "Скрыт, пока комната не пройдена или переключатель не включён.",
+  "uk": "Прихований, доки кімнату не пройдено або перемикач не ввімкнено.",
+  "ko": "방을 클리어하거나 스위치가 켜질 때까지 숨겨짐.",
+  "ja": "へやを クリア か スイッチ オンまで かくれる。"
+ },
+ "Stands still or walks around inside its walk range.": {
+  "de": "Steht still oder läuft im Laufbereich herum.",
+  "fr": "Reste immobile ou se promène dans sa zone.",
+  "es": "Se queda quieto o camina dentro de su zona.",
+  "it": "Sta fermo o cammina nella sua zona.",
+  "ru": "Стоит или ходит в своей зоне.",
+  "uk": "Стоїть або ходить у своїй зоні.",
+  "ko": "가만히 있거나 이동 범위 안을 걷습니다.",
+  "ja": "とまる か はんいの なかを あるく。"
+ },
+ "How many cells around its place it walks.": {
+  "de": "Wie viele Felder um seinen Platz herum er läuft.",
+  "fr": "Combien de cases autour de sa place il parcourt.",
+  "es": "Cuántas casillas alrededor de su sitio camina.",
+  "it": "Quante caselle intorno al suo posto percorre.",
+  "ru": "На сколько клеток вокруг места он ходит.",
+  "uk": "На скільки клітинок навколо місця він ходить.",
+  "ko": "자기 자리 주변 몇 칸을 걷는지.",
+  "ja": "ばしょの まわり なんマス あるくか。"
+ },
+ "What it says, one text box per page.": {
+  "de": "Was er sagt, ein Textfenster pro Seite.",
+  "fr": "Ce qu'il dit, une bulle par page.",
+  "es": "Lo que dice, un cuadro de texto por página.",
+  "it": "Cosa dice, un riquadro per pagina.",
+  "ru": "Что он говорит, одно окно текста на страницу.",
+  "uk": "Що він каже, одне вікно тексту на сторінку.",
+  "ko": "하는 말, 페이지마다 글상자 하나.",
+  "ja": "はなす ことば、1ページ 1まど。"
+ },
+ "Leads to": {
+  "de": "Führt zu",
+  "fr": "Mène à",
+  "es": "Lleva a",
+  "it": "Porta a",
+  "ru": "Ведёт в",
+  "uk": "Веде до",
+  "ko": "연결",
+  "ja": "いきさき"
+ },
+ "Locked until cleared": {
+  "de": "Zu bis geschafft",
+  "fr": "Fermé jusqu'à victoire",
+  "es": "Cerrado hasta superar",
+  "it": "Chiuso fino a vittoria",
+  "ru": "Закрыт до победы",
+  "uk": "Зачинено до перемоги",
+  "ko": "클리어까지 잠김",
+  "ja": "クリアまで とじる"
+ },
+ "Choose where it leads. Locked: shut until every enemy of the room is defeated.": {
+  "de": "Wähle, wohin er führt. Zu: geschlossen, bis jeder Gegner im Raum besiegt ist.",
+  "fr": "Choisissez où elle mène. Fermé : jusqu'à ce que tous les ennemis soient vaincus.",
+  "es": "Elige adónde lleva. Cerrado: hasta vencer a todos los enemigos de la sala.",
+  "it": "Scegli dove porta. Chiuso: finché tutti i nemici della stanza sono sconfitti.",
+  "ru": "Выбери, куда он ведёт. Закрыт: пока не побеждены все враги комнаты.",
+  "uk": "Обери, куди він веде. Зачинено: доки не переможено всіх ворогів кімнати.",
+  "ko": "어디로 가는지 고르세요. 잠김: 방의 모든 적을 물리칠 때까지.",
+  "ja": "いきさきを えらぶ。とじる: へやの てきを ぜんぶ たおすまで。"
+ },
+ "Own values (all rooms)": {
+  "de": "Eigene Werte (alle Räume)",
+  "fr": "Valeurs perso (toutes les salles)",
+  "es": "Valores propios (todas las salas)",
+  "it": "Valori propri (tutte le stanze)",
+  "ru": "Свои значения (все комнаты)",
+  "uk": "Свої значення (усі кімнати)",
+  "ko": "내 값 (모든 방)",
+  "ja": "じぶんの あたい (すべての へや)"
  }
 }
