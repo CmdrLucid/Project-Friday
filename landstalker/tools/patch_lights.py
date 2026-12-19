@@ -964,6 +964,8 @@ static int lk_lt_extrude(void) {   /* v5: OWN LIGHT HEIGHT MAP outdoors (user 20
      to the top of the layer A pixels in the picture column above the cell's top face.  The game's height map is not touched.  Returns the cells raised. */
   static uint8 comp[74][74]; static int16_t st[5476][2]; int x, y, n = 0;
   memset(comp, 0, sizeof comp);
+  extern int lk_or_room_on(int room), lk_or_objcell(int room, int x, int y); static int oe = -1; if (oe < 0) { const char *e = getenv("LANDSTALKER_LT_OWNEXTRUDE"); oe = e && *e == '1'; }   /* test aid: =1 = own rooms extruded as before (comparison pictures) */
+  const int ownb = !oe && lk_or_room_on(lk_o_room);   /* LK_LTOWNBOX v1 (2026-12-19, user: Nigel's shadow showed through a raised block of an own room): in an own room only boxes holding a PLACED OBJECT's footprint are objects (trees, pillars: extruded / their models); a plain height box of the room file is real terrain (a 2 x 2 box was a 'small object' card and vanished from the light) */
   for (y = 0; y < 74; y++) for (x = 0; x < 74; x++) {
     int h = lk_lt_top[y][x], sp = 0, cnt = 0, ok = 1, low = 0, i;
     if (comp[y][x] || h == -32768 || lk_lt_wat[y][x]) continue;   /* water (our fill) is no object: it merged the church with the painted border into one terrain object */
@@ -975,6 +977,7 @@ static int lk_lt_extrude(void) {   /* v5: OWN LIGHT HEIGHT MAP outdoors (user 20
         else if (t > h) ok = 0; else low = 1; } }
     if (lk_lt_dbg == 5 && cnt > 1) printf("extrude: room %%d comp at (%%d, %%d) h %%d cells %%d ok %%d low %%d\n", lk_o_room, x, y, h, cnt, ok, low);
     if (!low || cnt > 128) continue;
+    if (ownb) { int any = 0; for (i = 0; i < sp && !any; i++) any = lk_or_objcell(lk_o_room, st[i][0], st[i][1]); if (!any) continue; }   /* LK_LTOWNBOX v1 */
     for (i = 0; i < sp; i++) comp[st[i][1]][st[i][0]] = 2;   /* 2 = candidate (a house's eave ring and core are separate boxes of different height) */
   }
   { static uint8 ob[74][74]; int no = 0;   /* objects = 4-connected candidate cells (a whole house / tree) */
