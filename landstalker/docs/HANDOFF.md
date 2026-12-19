@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 63-68
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1284-1295
 - 1. Where we are: lines 1296-1514
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1515-2014
-- 3. How the user works (important): lines 2015-2030
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2031-2055
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2056-2064
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2065-2070
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2071-2119
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2120-2129
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2130-2131
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2132-2134
-- NEXT STEPS, newest first: -458 1517, -457 1518, -456 1519, -455 1520, -454 1521, -453 1522, -452 1523, -451 1524, -450 1525, -449 1526
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1515-2015
+- 3. How the user works (important): lines 2016-2031
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2032-2056
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2057-2065
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2066-2071
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2072-2120
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2121-2130
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2131-2132
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2133-2135
+- NEXT STEPS, newest first: -459 1517, -458 1518, -457 1519, -456 1520, -455 1521, -454 1522, -453 1523, -452 1524, -451 1525, -450 1526
 - Newest entries:
   - 0a734 line 200: 2026-12-19 (Deck, Opus 5.5 lead; hidden-window GPU runs + RAM dumps, NOT played): (1) Nigel ON the fox chec...
   - 0a733 line 201: 2026-12-19 (Deck, Opus 5.5 lead; dummy-video + hidden-window GPU runs, NOT played): (1) user: Nigel standin...
@@ -1514,6 +1514,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-18, dev e3c0da7b).** For the next Nigel session review Treffer.gif and Sterben.gif in impact01 with the user before changing another animation. Continue from impact01/Nigel.blend. Keep the editor test below as a separate task.
+-459. **LATER (user 2026-12-19, not now): real 3D light shapes (Blender clay preview for the user's OK, one at a time) for the 16 room kit objects marked 'flat' in roomkit/elements.json and the 7 without a 'light' entry (pine_two_oaks, pines_oaks_group, three_oaks, bushes_four, big_tree_top, big_tree_roots, tree_door_piece). Possible later clean-up: own rooms take light shapes only from the catalogue (no lk_lt_extrude path at all; the plant models still depend on it - first try without extrusion turned trees into light boxes).**
 -458. **NEXT (0a728): the user tries the reworked editor on the Deck (all windows, Objects filter, room Copy / delete, test end straight into the editor). Then the open items of -457 (Harpy stairs video).**
 -457. **NEXT (0a727): the user tries the new editor UI on the Deck (category list, room settings via the room name, music list with listening + own songs in a room, floor switch Kind / one Action, game objects category) and a toggle switch in a test game. Then the remaining windows (chests, figures, enemies, exits, Test hero) in the same line style; Harpy stairs: wait for the user's video.**
 -456. **NEXT (0a726): the user places a Harpy (tab Enemies) in a room and fights it on the Deck (look, attack, defeat, drop). Open idea: the Magic fox (gfx 6, no AI) as a talking figure.**
