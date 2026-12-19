@@ -232,12 +232,13 @@ extern void lk_shadow_seton(int ent, int cx, int cy, int wx, int wy);
 static int lk_sh_angular(int t) { return t == 21 || t == 22 || t == 53 || t == 76 || t == 83 || (t >= 86 && t <= 95) || t == 113 || t == 114; }   /* entity types (byte +0B, ENTITIES.md ids) with a box shaped body: platforms, crate, raft, concrete block (ENTITIES.md) */
 extern int lk_no_charge;
 static int lk_sh_surfent;   /* LK_SHPLAT v1: slot + 1 of the entity lk_sh_surface took its top from (0 none) */
-static int lk_sh_surface(uint32_t ent, int z) {   /* the top of the highest entity below (z) whose box contains the CENTRE of this entity (the game's FindEntitySurfaceBelow $00338C counts any overlap of the boxes, even a touch: Nigel next to a platform got its top as 'ground', user recording room 430), +1 like the game; 0 = none */
+static int lk_sh_surface(uint32_t ent, int z, int angonly) {   /* the top of the highest entity below (z) whose box contains the CENTRE of this entity (the game's FindEntitySurfaceBelow $00338C counts any overlap of the boxes, even a touch: Nigel next to a platform got its top as 'ground', user recording room 430), +1 like the game; 0 = none */
     int cx = (int)(int16_t)bus_read16(ent + 0x14), cy = (int)(int16_t)bus_read16(ent + 0x16), best = 0, k; lk_sh_surfent = 0;
     for (k = 0; k < 16; k++) {
         uint32_t o = 0xFF5400u + 0x80u * (uint32_t)k; int top;
         if (k && (bus_read8(o) & 0x80)) break;
         if (o == ent || bus_read8(o + 8)) continue;
+        if (angonly && !lk_sh_angular(bus_read8(o + 0x3B))) continue;   /* (user 2026-12-19: a platform's shadow lay on Nigel's head under it and jumped with him - platforms / blocks cast on the floor and on other platforms / blocks only) */
         if (cx < (int)(int16_t)bus_read16(o + 0x18) || cx > (int)(int16_t)bus_read16(o + 0x1A) || cy < (int)(int16_t)bus_read16(o + 0x1C) || cy > (int)(int16_t)bus_read16(o + 0x1E)) continue;
         top = (int)(int16_t)bus_read16(o + 0x54);
         if (top >= z) continue;
@@ -285,7 +286,7 @@ static void lk_h_ls(void) {
           flr = bus_read8(ent + 0x39);                                           /* the height-map floor under the entity (the game caches it in +39 before it merges in the entity surfaces) */
           bus_write8(ent + 0x39, b39); g_m68k = sv; }
         { int z = (int)(int16_t)bus_read16(ent + 0x12), g = flr, ang = ent != 0xFF5400u && lk_sh_angular(bus_read8(ent + 0x3B));
-          onent = 0; if (ent == 0xFF5400u || ang) { int su = lk_sh_surface(ent, z); if (su > g) { g = su; onent = lk_sh_surfent; } dist = z - g; }   /* Nigel and platforms / blocks: the floor is the height map or a platform really under the centre (a shadow falls on a platform below, not on one next to it) */
+          onent = 0; if (ent == 0xFF5400u || ang) { int su = lk_sh_surface(ent, z, ang); if (su > g) { g = su; onent = lk_sh_surfent; } dist = z - g; }   /* Nigel and platforms / blocks: the floor is the height map or a platform really under the centre (a shadow falls on a platform below, not on one next to it) */
           else dist = z - flr;                                                   /* other objects: the height-map floor only (a block passing under another made the shadow jump) */
           if (dist < 0) dist = 0;
           if (ent != 0xFF5400u && dist > (ang ? 1024 : 40)) continue; }   /* objects far above the floor get no shadow, except platforms (user, room 430: every platform casts its shadow on the grass / the platform below; LK_SHOFF v1 2026-11-15: no 160 cap any more, the room 473 lift at the top is higher and its shadow vanished) */
