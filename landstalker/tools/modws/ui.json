@@ -9101,5 +9101,35 @@
   "uk": "Коли починається бій, залізні ґрати зачиняють ці виходи, доки не переможено всіх ворогів.",
   "ko": "전투가 시작되면 모든 적을 물리칠 때까지 철창이 이 출구들을 닫습니다.",
   "ja": "たたかいが はじまると てきを ぜんぶ たおすまで てつごうしが この でぐちを とじる。"
+ },
+ "Key door": {
+  "de": "Schlüsseltür",
+  "fr": "Porte à clé",
+  "es": "Puerta con llave",
+  "it": "Porta a chiave",
+  "ru": "Дверь с ключом",
+  "uk": "Двері з ключем",
+  "ko": "열쇠 문",
+  "ja": "かぎの とびら"
+ },
+ "Key door removed.": {
+  "de": "Schlüsseltür entfernt.",
+  "fr": "Porte à clé retirée.",
+  "es": "Puerta con llave quitada.",
+  "it": "Porta a chiave tolta.",
+  "ru": "Дверь с ключом убрана.",
+  "uk": "Двері з ключем прибрано.",
+  "ko": "열쇠 문을 없앴습니다.",
+  "ja": "かぎの とびらを はずした。"
+ },
+ "Key door: the door stands in this exit until {hero} opens it with a key (a chest can hold one).": {
+  "de": "Schlüsseltür: Die Tür steht in diesem Ausgang, bis {hero} sie mit einem Schlüssel öffnet (eine Truhe kann einen enthalten).",
+  "fr": "Porte à clé : la porte reste dans cette sortie jusqu'à ce que {hero} l'ouvre avec une clé (un coffre peut en contenir une).",
+  "es": "Puerta con llave: la puerta está en esta salida hasta que {hero} la abre con una llave (un cofre puede tener una).",
+  "it": "Porta a chiave: la porta resta in questa uscita finché {hero} la apre con una chiave (uno scrigno può contenerne una).",
+  "ru": "Дверь с ключом: дверь стоит в этом выходе, пока {hero} не откроет её ключом (ключ может лежать в сундуке).",
+  "uk": "Двері з ключем: двері стоять у цьому виході, доки {hero} не відчинить їх ключем (ключ може лежати в скрині).",
+  "ko": "열쇠 문: {hero}이(가) 열쇠로 열 때까지 이 출구에 문이 있습니다 (상자에 열쇠를 넣을 수 있습니다).",
+  "ja": "かぎの とびら: {hero}が かぎで あけるまで この でぐちに とびらが ある (たからばこに かぎを いれられる)。"
  }
 }

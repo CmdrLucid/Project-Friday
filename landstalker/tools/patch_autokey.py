@@ -16,7 +16,7 @@ Test aid: LANDSTALKER_AUTOKEY_GIVE=n sets n keys once (first pass in the game); 
 Needs patch_quick.py, patch_roommap.py, patch_modernhud.py (LK_MHBAG v2), patch_centre.py (option id 67) first.  Idempotent.  usage: patch_autokey.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_AUTOKEY v3"
+VER = "LK_AUTOKEY v4"   # v4: own rooms with key doors show the key count
 
 def rep(s, a, b, what):
     assert s.count(a) == 1, ("anchor not found once: " + what, a[:90])
@@ -83,6 +83,7 @@ else:
     dun = r'''/* ---- ''' + VER + r''': is a room part of a dungeon with key doors? (room map areas, roommap/layout.txt; own parse, read once) ---- */
 static volatile int lk_akd_ready; static uint8_t lk_akd_room[1024];
 int lk_ak_dungeon(int room) {
+    if (room >= 816) { extern int lk_fo_haskey(int room); return lk_fo_haskey(room); }   /* v4 (2026-12-19): own rooms with a key door (tools/patch_ownfoe.py v39) */
     if (!lk_akd_ready) {
         static const char *D[] = { "SWAMP_SHRINE", "MERCATOR_DUNGEON", "KN_CAVE", "WATERFALL_SHRINE", "THIEVES_HIDEOUT", "VERLA_MINES", "DESTEL_WELL", "LAKE_SHRINE", "KN_LABYRINTH", "MIR_TOWER" };
         static uint8_t isd[256]; char dir[700], path[760], l[256], nm[64]; FILE *f; int a, b, i;
