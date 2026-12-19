@@ -580,6 +580,12 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
             continue; }
           if (c->fig[fi].group == 6) {   /* a moving platform (2026-12-19): the original entity + a script from its path */
             lkj *hh = lkj_get(fe, "h"); if (R->nplat >= 8) { fprintf(stderr, "compose: platform at %d,%d left out (at most 8 per room)\n", fx, fy); continue; }
+            { lkj *pa = lkj_get(fe, "path"), *pe; int px[18], py[18], np = 0, k2;   /* pits (2026-12-19, user): the HOLE cells along the path (+1 around) become FLOOR_PIT $07 at height 0 (walkable; the game's pit = a fall into the room "below", else back to the last firm cell) - holes are walls, Nigel could not ride across */
+              px[np] = fx; py[np++] = fy; for (pe = pa && pa->t == 3 ? pa->v : NULL; pe && np < 17; pe = pe->next) { px[np] = lkj_i(pe, 0, fx); py[np++] = lkj_i(pe, 1, fy); } px[np] = fx; py[np++] = fy;
+              for (k2 = 0; k2 + 1 < np; k2++) { const int sx[2] = { px[k2], px[k2 + 1] }, sy[2] = { py[k2], py[k2 + 1] }; int seg, gx, gy;   /* each leg: x first, then y (as lkr_pl_leg) */
+                for (seg = 0; seg < 2; seg++) { const int ax = seg ? sx[1] : sx[0], bx = sx[1], ay = sy[0], by = seg ? sy[1] : sy[0];
+                  for (gx = (ax < bx ? ax : bx) - 1; gx <= (ax > bx ? ax : bx) + 1; gx++) for (gy = (ay < by ? ay : by) - 1; gy <= (ay > by ? ay : by) + 1; gy++) { const int cx = gx + 12, cy = gy + 12;
+                    if (cx >= 0 && cy >= 0 && cx < LKR_N && cy < LKR_N && !inr[cx][cy] && w[cx][cy] == 0x4000) w[cx][cy] = 0x0007; } } } }
             { struct lkr_plat *P = &R->plat[R->nplat++]; P->type = c->fig[fi].type; P->x = fx + 12; P->y = fy + 12; P->h = hh && hh->t == 1 ? (int)hh->n : lkr_get(&hm, fx, fy); P->n = lkr_pl_script(fe, fx, fy, P->h, P->scr); }
             continue; }
           if (c->fig[fi].group == 4) {   /* a thing Nigel lifts (2026-12-18): crate / vase, loaded with the room's entities (its cell stays free: the game's entity blocks it) */

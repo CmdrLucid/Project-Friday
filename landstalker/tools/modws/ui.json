@@ -9381,5 +9381,85 @@
   "uk": "Жовта платформа",
   "ko": "노란 발판",
   "ja": "きいろい だい"
+ },
+ "Room below": {
+  "de": "Raum darunter",
+  "fr": "Salle en dessous",
+  "es": "Sala de abajo",
+  "it": "Stanza sotto",
+  "ru": "Комната ниже",
+  "uk": "Кімната нижче",
+  "ko": "아래 방",
+  "ja": "したの へや"
+ },
+ "A fall into a pit (a hole under a platform's path) leads into this room, at the same cell.": {
+  "de": "Ein Sturz in den Abgrund (ein Loch unter der Strecke einer Plattform) führt in diesen Raum, auf dasselbe Feld.",
+  "fr": "Une chute dans le vide (un trou sous le trajet d'une plateforme) mène dans cette salle, à la même case.",
+  "es": "Caer al vacío (un hueco bajo el recorrido de una plataforma) lleva a esta sala, a la misma casilla.",
+  "it": "Una caduta nel vuoto (un buco sotto il percorso di una piattaforma) porta in questa stanza, nella stessa casella.",
+  "ru": "Падение в пропасть (дыра под путём платформы) ведёт в эту комнату, на ту же клетку.",
+  "uk": "Падіння в прірву (діра під шляхом платформи) веде в цю кімнату, на ту саму клітинку.",
+  "ko": "낭떠러지(플랫폼 경로 아래의 구멍)에 떨어지면 이 방의 같은 칸으로 갑니다.",
+  "ja": "がけ(ゆかの あなの うえを うごく だいの みち)から おちると この へやの おなじ マスへ。"
+ },
+ "No room below: after a fall {hero} is back on his last firm cell, one heart less.": {
+  "de": "Kein Raum darunter: Nach einem Sturz steht {hero} wieder auf dem letzten festen Feld, ein Herz weniger.",
+  "fr": "Pas de salle en dessous : après une chute, {hero} revient sur sa dernière case solide, un cœur en moins.",
+  "es": "Sin sala debajo: tras caer, {hero} vuelve a su última casilla firme, con un corazón menos.",
+  "it": "Nessuna stanza sotto: dopo una caduta {hero} torna sull'ultima casella solida, un cuore in meno.",
+  "ru": "Нет комнаты ниже: после падения {hero} возвращается на последнюю твёрдую клетку, минус одно сердце.",
+  "uk": "Немає кімнати нижче: після падіння {hero} повертається на останню тверду клітинку, мінус одне серце.",
+  "ko": "아래 방 없음: 떨어지면 {hero}은(는) 마지막 단단한 칸으로 돌아오고 하트가 하나 줄어듭니다.",
+  "ja": "したの へや なし: おちると {hero}は さいごの かたい マスに もどり ハートが ひとつ へる。"
+ },
+ "Where a fall into a pit leads (a hole under a platform's path). None: back on the last firm cell, one heart less.": {
+  "de": "Wohin ein Sturz in den Abgrund führt (ein Loch unter der Strecke einer Plattform). Keiner: zurück aufs letzte feste Feld, ein Herz weniger.",
+  "fr": "Où mène une chute dans le vide (un trou sous le trajet d'une plateforme). Aucune : retour à la dernière case solide, un cœur en moins.",
+  "es": "Adónde lleva caer al vacío (un hueco bajo el recorrido de una plataforma). Ninguna: vuelta a la última casilla firme, un corazón menos.",
+  "it": "Dove porta una caduta nel vuoto (un buco sotto il percorso di una piattaforma). Nessuna: si torna all'ultima casella solida, un cuore in meno.",
+  "ru": "Куда ведёт падение в пропасть (дыра под путём платформы). Нет: назад на последнюю твёрдую клетку, минус сердце.",
+  "uk": "Куди веде падіння в прірву (діра під шляхом платформи). Немає: назад на останню тверду клітинку, мінус серце.",
+  "ko": "낭떠러지(플랫폼 경로 아래 구멍)에 떨어지면 갈 곳. 없음: 마지막 단단한 칸으로, 하트 하나 감소.",
+  "ja": "がけから おちた ときの いきさき(だいの みちの したの あな)。なし: さいごの かたい マスへ もどり ハート ひとつ へる。"
+ },
+ "Room above": {
+  "de": "Raum darüber",
+  "fr": "Salle au-dessus",
+  "es": "Sala de arriba",
+  "it": "Stanza sopra",
+  "ru": "Комната выше",
+  "uk": "Кімната вище",
+  "ko": "위 방",
+  "ja": "うえの へや"
+ },
+ "No room above.": {
+  "de": "Kein Raum darüber.",
+  "fr": "Pas de salle au-dessus.",
+  "es": "Sin sala arriba.",
+  "it": "Nessuna stanza sopra.",
+  "ru": "Нет комнаты выше.",
+  "uk": "Немає кімнати вище.",
+  "ko": "위 방 없음.",
+  "ja": "うえの へや なし。"
+ },
+ "Up there: climbing a ladder or riding a platform above the highest floor of this room leads into this room, at the same cell.": {
+  "de": "Nach oben: Wer per Leiter oder Plattform höher als der höchste Boden dieses Raums kommt, gelangt in diesen Raum, auf dasselbe Feld.",
+  "fr": "Vers le haut : grimper à une échelle ou monter sur une plateforme au-delà du sol le plus haut de cette salle mène dans cette salle, à la même case.",
+  "es": "Hacia arriba: subir por una escalera o una plataforma por encima del suelo más alto de esta sala lleva a esta sala, a la misma casilla.",
+  "it": "Verso l'alto: salire con una scala o una piattaforma oltre il pavimento più alto di questa stanza porta in questa stanza, nella stessa casella.",
+  "ru": "Наверх: подъём по лестнице или на платформе выше самого высокого пола этой комнаты ведёт в эту комнату, на ту же клетку.",
+  "uk": "Нагору: підйом драбиною чи платформою вище найвищої підлоги цієї кімнати веде в цю кімнату, на ту саму клітинку.",
+  "ko": "위로: 사다리나 플랫폼으로 이 방의 가장 높은 바닥보다 올라가면 이 방의 같은 칸으로 갑니다.",
+  "ja": "うえへ: はしごや だいで この へやの いちばん たかい ゆかより うえへ いくと この へやの おなじ マスへ。"
+ },
+ "Where a ladder or a rising platform leads up to: climbing or riding above the highest floor of this room.": {
+  "de": "Wohin Leiter oder aufsteigende Plattform führen: höher als der höchste Boden dieses Raums klettern oder fahren.",
+  "fr": "Où mènent une échelle ou une plateforme qui monte : grimper ou monter plus haut que le sol le plus haut de cette salle.",
+  "es": "Adónde llevan una escalera o una plataforma que sube: subir más alto que el suelo más alto de esta sala.",
+  "it": "Dove portano una scala o una piattaforma che sale: salire più in alto del pavimento più alto di questa stanza.",
+  "ru": "Куда ведут лестница или поднимающаяся платформа: подняться выше самого высокого пола этой комнаты.",
+  "uk": "Куди ведуть драбина чи платформа, що піднімається: піднятися вище найвищої підлоги цієї кімнати.",
+  "ko": "사다리나 올라가는 플랫폼이 이끄는 곳: 이 방의 가장 높은 바닥보다 위로 오르면.",
+  "ja": "はしごや のぼる だいの いきさき: この へやの いちばん たかい ゆかより うえへ。"
  }
 }
