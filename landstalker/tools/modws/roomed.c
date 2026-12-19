@@ -535,7 +535,7 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
               { const int v = re_sw_new(); if (v >= 0) T->swp = v + 1; } }
             re_selt = m->nt - 1; re_tpop = 1; re_tprow = 0; re_snap(); re_say("Floor switch set: jumping onto it turns its switch on. Exits and chests can wait for that switch.", WS_GREEN); return; }
         if (re_rect) { re_rect = 0; if (m->nt >= RE_MAXT) { re_say("At most 16 trigger areas per room.", WS_RED); return; }
-            re_trig *T = &m->t[m->nt++]; T->x0 = re_rx < x ? re_rx : x; T->x1 = re_rx > x ? re_rx : x; T->y0 = re_ry < y ? re_ry : y; T->y1 = re_ry > y ? re_ry : y; T->acts = re_tbit("fight"); T->swp = 0; T->plate = 0; T->hold = 0; T->npage = 0;   /* a new area starts the fight (user 2026-12-17) */
+            re_trig *T = &m->t[m->nt++]; T->x0 = re_rx < x ? re_rx : x; T->x1 = re_rx > x ? re_rx : x; T->y0 = re_ry < y ? re_ry : y; T->y1 = re_ry > y ? re_ry : y; T->acts = 0; T->swp = 0; T->plate = 0; T->hold = 0; T->npage = 0;   /* a new area does nothing until an action is chosen in its window (user 2026-12-19: a forgotten 'Start fight' default made all enemies wait; was 'fight' since 2026-12-17) */
             re_selt = m->nt - 1; re_tpop = 1; re_tprow = 0; re_snap(); re_say("Trigger area set.", WS_GREEN); return; }
         if (k >= 0 && !(re_selt == k && !re_tpop)) { re_selt = k; re_tpop = 1; re_tprow = 0; re_msg[0] = 0; return; }   /* (A again on the chosen area after its window was closed = a new area begins there: areas may overlap, 2026-12-18 late) */
         if (m->nt >= RE_MAXT) { re_say("At most 16 trigger areas per room.", WS_RED); return; }
