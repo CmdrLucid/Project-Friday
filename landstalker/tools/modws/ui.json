@@ -9131,5 +9131,255 @@
   "uk": "Двері з ключем: двері стоять у цьому виході, доки {hero} не відчинить їх ключем (ключ може лежати в скрині).",
   "ko": "열쇠 문: {hero}이(가) 열쇠로 열 때까지 이 출구에 문이 있습니다 (상자에 열쇠를 넣을 수 있습니다).",
   "ja": "かぎの とびら: {hero}が かぎで あけるまで この でぐちに とびらが ある (たからばこに かぎを いれられる)。"
+ },
+ "Platform": {
+  "de": "Plattform",
+  "fr": "Plateforme",
+  "es": "Plataforma",
+  "it": "Piattaforma",
+  "ru": "Платформа",
+  "uk": "Платформа",
+  "ko": "발판",
+  "ja": "だい"
+ },
+ "click to add": {
+  "de": "Klicken zum Setzen",
+  "fr": "cliquer pour ajouter",
+  "es": "clic para añadir",
+  "it": "clic per aggiungere",
+  "ru": "клик — добавить",
+  "uk": "клік — додати",
+  "ko": "클릭하여 추가",
+  "ja": "クリックで ついか"
+ },
+ "Waypoints": {
+  "de": "Wegpunkte",
+  "fr": "Étapes",
+  "es": "Puntos de ruta",
+  "it": "Tappe",
+  "ru": "Точки пути",
+  "uk": "Точки шляху",
+  "ko": "경유점",
+  "ja": "いどうてん"
+ },
+ "Last point height": {
+  "de": "Höhe letzter Punkt",
+  "fr": "Hauteur dernier point",
+  "es": "Altura último punto",
+  "it": "Altezza ultimo punto",
+  "ru": "Высота посл. точки",
+  "uk": "Висота ост. точки",
+  "ko": "마지막 지점 높이",
+  "ja": "さいごの てんの たかさ"
+ },
+ "Remove last point": {
+  "de": "Letzten Punkt entf.",
+  "fr": "Retirer dernier point",
+  "es": "Quitar último punto",
+  "it": "Togli ultimo punto",
+  "ru": "Убрать посл. точку",
+  "uk": "Прибрати ост. точку",
+  "ko": "마지막 지점 제거",
+  "ja": "さいごの てんを けす"
+ },
+ "Wait (frames)": {
+  "de": "Warten (Frames)",
+  "fr": "Attente (images)",
+  "es": "Espera (frames)",
+  "it": "Attesa (frame)",
+  "ru": "Пауза (кадры)",
+  "uk": "Пауза (кадри)",
+  "ko": "대기 (프레임)",
+  "ja": "まつ (フレーム)"
+ },
+ "Round": {
+  "de": "Rundlauf",
+  "fr": "Boucle",
+  "es": "Circular",
+  "it": "Circolare",
+  "ru": "По кругу",
+  "uk": "По колу",
+  "ko": "순환",
+  "ja": "ぐるっと"
+ },
+ "There and back": {
+  "de": "Hin und zurück",
+  "fr": "Aller-retour",
+  "es": "Ida y vuelta",
+  "it": "Andata e ritorno",
+  "ru": "Туда и обратно",
+  "uk": "Туди й назад",
+  "ko": "왕복",
+  "ja": "いって もどる"
+ },
+ "Speed": {
+  "de": "Tempo",
+  "fr": "Vitesse",
+  "es": "Velocidad",
+  "it": "Velocità",
+  "ru": "Скорость",
+  "uk": "Швидкість",
+  "ko": "속도",
+  "ja": "はやさ"
+ },
+ "Delete platform": {
+  "de": "Plattform löschen",
+  "fr": "Supprimer plateforme",
+  "es": "Borrar plataforma",
+  "it": "Elimina piattaforma",
+  "ru": "Удалить платформу",
+  "uk": "Видалити платформу",
+  "ko": "발판 삭제",
+  "ja": "だいを けす"
+ },
+ "Waypoint %d set. Click the next cell, B = done.": {
+  "de": "Wegpunkt %d gesetzt. Nächstes Feld klicken, B = fertig.",
+  "fr": "Étape %d posée. Clique la case suivante, B = fini.",
+  "es": "Punto %d fijado. Clic en la siguiente celda, B = hecho.",
+  "it": "Tappa %d messa. Clicca la cella dopo, B = fatto.",
+  "ru": "Точка %d задана. Клик на след. клетку, B = готово.",
+  "uk": "Точку %d задано. Клік на наст. клітинку, B = готово.",
+  "ko": "경유점 %d 설정. 다음 칸 클릭, B = 완료.",
+  "ja": "いどうてん %d を きめた。つぎの マスを クリック、B = かんりょう。"
+ },
+ "Click the cells it moves to, one after another. B = done.": {
+  "de": "Zielfelder nacheinander anklicken, B = fertig.",
+  "fr": "Clique les cases où elle va, une par une. B = fini.",
+  "es": "Haz clic en las celdas a las que va, una tras otra. B = hecho.",
+  "it": "Clicca le celle a cui va, una dopo l'altra. B = fatto.",
+  "ru": "Кликайте клетки, куда она едет, по очереди. B = готово.",
+  "uk": "Клікайте клітинки, куди вона їде, по черзі. B = готово.",
+  "ko": "이동할 칸을 차례로 클릭. B = 완료.",
+  "ja": "いどうする マスを じゅんばんに クリック。B = かんりょう。"
+ },
+ "Platform set. 'Waypoints': click the cells it moves to.": {
+  "de": "Plattform gesetzt. 'Wegpunkte': Zielfelder anklicken.",
+  "fr": "Plateforme posée. 'Étapes' : clique les cases visées.",
+  "es": "Plataforma puesta. 'Puntos de ruta': clic en las celdas destino.",
+  "it": "Piattaforma messa. 'Tappe': clicca le celle di destinazione.",
+  "ru": "Платформа задана. 'Точки пути': кликайте клетки маршрута.",
+  "uk": "Платформу задано. 'Точки шляху': клікайте клітинки маршруту.",
+  "ko": "발판 설정. '경유점': 이동할 칸을 클릭.",
+  "ja": "だいを おいた。'いどうてん': いどうする マスを クリック。"
+ },
+ "At most 16 waypoints.": {
+  "de": "Höchstens 16 Wegpunkte.",
+  "fr": "16 étapes au maximum.",
+  "es": "Máximo 16 puntos de ruta.",
+  "it": "Massimo 16 tappe.",
+  "ru": "Не более 16 точек пути.",
+  "uk": "Не більше 16 точок шляху.",
+  "ko": "경유점은 최대 16개.",
+  "ja": "いどうてんは 16こまで。"
+ },
+ "At most 8 platforms per room.": {
+  "de": "Höchstens 8 Plattformen pro Raum.",
+  "fr": "8 plateformes max. par salle.",
+  "es": "Máximo 8 plataformas por sala.",
+  "it": "Massimo 8 piattaforme per stanza.",
+  "ru": "Не более 8 платформ в комнате.",
+  "uk": "Не більше 8 платформ у кімнаті.",
+  "ko": "방마다 발판 최대 8개.",
+  "ja": "1へやに だいは 8こまで。"
+ },
+ "Platform deleted.": {
+  "de": "Plattform gelöscht.",
+  "fr": "Plateforme supprimée.",
+  "es": "Plataforma borrada.",
+  "it": "Piattaforma eliminata.",
+  "ru": "Платформа удалена.",
+  "uk": "Платформу видалено.",
+  "ko": "발판을 삭제했다.",
+  "ja": "だいを けした。"
+ },
+ "The height it starts at (floor steps).": {
+  "de": "Die Starthöhe (Bodenstufen).",
+  "fr": "La hauteur de départ (marches).",
+  "es": "La altura de inicio (escalones).",
+  "it": "L'altezza di partenza (gradini).",
+  "ru": "Начальная высота (ступени пола).",
+  "uk": "Початкова висота (щаблі підлоги).",
+  "ko": "시작 높이 (바닥 단계).",
+  "ja": "はじまりの たかさ (ゆかの だん)。"
+ },
+ "Click: the window closes, then click the cells it moves to, one after another; B = done.": {
+  "de": "Klick: Fenster schließt sich, dann nacheinander die Zielfelder anklicken; B = fertig.",
+  "fr": "Clic : la fenêtre se ferme, puis clique les cases visées une par une ; B = fini.",
+  "es": "Clic: la ventana se cierra; luego haz clic en las celdas destino, una tras otra; B = hecho.",
+  "it": "Clic: la finestra si chiude, poi clicca le celle di destinazione una dopo l'altra; B = fatto.",
+  "ru": "Клик: окно закроется, затем кликайте клетки маршрута по очереди; B = готово.",
+  "uk": "Клік: вікно закриється, потім клікайте клітинки маршруту по черзі; B = готово.",
+  "ko": "클릭: 창이 닫히면 이동할 칸을 차례로 클릭; B = 완료.",
+  "ja": "クリックすると まどが とじる。いどうする マスを じゅんばんに クリック。B = かんりょう。"
+ },
+ "The height of the last waypoint (it rises or sinks on the way there).": {
+  "de": "Die Höhe des letzten Wegpunkts (unterwegs steigt oder sinkt sie).",
+  "fr": "La hauteur de la dernière étape (elle monte ou descend en chemin).",
+  "es": "La altura del último punto (sube o baja por el camino).",
+  "it": "L'altezza dell'ultima tappa (sale o scende lungo il percorso).",
+  "ru": "Высота последней точки (по пути платформа поднимается или опускается).",
+  "uk": "Висота останньої точки (дорогою платформа підіймається або опускається).",
+  "ko": "마지막 경유점의 높이 (가는 길에 오르내림).",
+  "ja": "さいごの いどうてんの たかさ (とちゅうで あがったり さがったり)。"
+ },
+ "Takes the last waypoint away.": {
+  "de": "Nimmt den letzten Wegpunkt weg.",
+  "fr": "Retire la dernière étape.",
+  "es": "Quita el último punto de ruta.",
+  "it": "Toglie l'ultima tappa.",
+  "ru": "Убирает последнюю точку пути.",
+  "uk": "Прибирає останню точку шляху.",
+  "ko": "마지막 경유점을 없앤다.",
+  "ja": "さいごの いどうてんを けす。"
+ },
+ "How long it waits at each waypoint (60 = one second).": {
+  "de": "Wartezeit an jedem Wegpunkt (60 = eine Sekunde).",
+  "fr": "Durée d'attente à chaque étape (60 = une seconde).",
+  "es": "Cuánto espera en cada punto (60 = un segundo).",
+  "it": "Quanto attende a ogni tappa (60 = un secondo).",
+  "ru": "Сколько ждёт в каждой точке (60 = одна секунда).",
+  "uk": "Скільки чекає в кожній точці (60 = одна секунда).",
+  "ko": "각 경유점에서 기다리는 시간 (60 = 1초).",
+  "ja": "いどうてんで まつ じかん (60 = 1びょう)。"
+ },
+ "There and back: it returns the same way. Round: from the last point straight back to the start.": {
+  "de": "Hin und zurück: gleicher Weg zurück. Rundlauf: vom letzten Punkt direkt zum Start.",
+  "fr": "Aller-retour : même chemin au retour. Boucle : du dernier point droit au départ.",
+  "es": "Ida y vuelta: vuelve por el mismo camino. Circular: del último punto directo al inicio.",
+  "it": "Andata e ritorno: torna per la stessa strada. Circolare: dall'ultima tappa dritto al via.",
+  "ru": "Туда и обратно: тем же путём. По кругу: из последней точки сразу к старту.",
+  "uk": "Туди й назад: тим самим шляхом. По колу: з останньої точки одразу до старту.",
+  "ko": "왕복: 같은 길로 돌아옴. 순환: 마지막 지점에서 바로 시작점으로.",
+  "ja": "いって もどる: おなじ みちを もどる。ぐるっと: さいごの てんから まっすぐ スタートへ。"
+ },
+ "1 = as the original platforms, 2 = twice as fast.": {
+  "de": "1 = wie die Originalplattformen, 2 = doppelt so schnell.",
+  "fr": "1 = comme les plateformes d'origine, 2 = deux fois plus vite.",
+  "es": "1 = como las plataformas originales, 2 = el doble de rápido.",
+  "it": "1 = come le piattaforme originali, 2 = il doppio più veloce.",
+  "ru": "1 = как у оригинальных платформ, 2 = вдвое быстрее.",
+  "uk": "1 = як в оригінальних платформ, 2 = удвічі швидше.",
+  "ko": "1 = 원작 발판과 같음, 2 = 두 배 빠름.",
+  "ja": "1 = もとの だいと おなじ、2 = 2ばい はやい。"
+ },
+ "Wooden platform": {
+  "de": "Holzplattform",
+  "fr": "Plateforme en bois",
+  "es": "Plataforma de madera",
+  "it": "Piattaforma di legno",
+  "ru": "Деревянная платформа",
+  "uk": "Дерев'яна платформа",
+  "ko": "나무 발판",
+  "ja": "きの だい"
+ },
+ "Yellow platform": {
+  "de": "Gelbe Plattform",
+  "fr": "Plateforme jaune",
+  "es": "Plataforma amarilla",
+  "it": "Piattaforma gialla",
+  "ru": "Жёлтая платформа",
+  "uk": "Жовта платформа",
+  "ko": "노란 발판",
+  "ja": "きいろい だい"
  }
 }

@@ -908,6 +908,34 @@
    "walks": false,
    "group": "lift",
    "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): item entity $C0 + $11 AWAKENING_BOOK: cures hallucinations; tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 76,
+   "key": "platform_wood",
+   "label": "Wooden platform",
+   "group": "platform",
+   "room": 1,
+   "pal": 2,
+   "anims": [
+    0,
+    0
+   ],
+   "walks": false,
+   "why": "the large wooden platform (ENTITY_LARGE_WOOD_PLATFORM, type 76; 120+ placements, first room 1, palette line 2): Nigel rides it with the game's own code; it moves along the waypoints of the room file (\"path\"), turned into an original behaviour script (tools/ownroom_compose.c lkr_pl_script, tools/patch_ownfoe.py v40; user 2026-12-19)"
+  },
+  {
+   "type": 21,
+   "key": "platform_yellow",
+   "label": "Yellow platform",
+   "group": "platform",
+   "room": 1,
+   "pal": 2,
+   "anims": [
+    0,
+    0
+   ],
+   "walks": false,
+   "why": "the small yellow platform (ENTITY_SMALL_YELLOW_PLATFORM, type 21; first room 1, palette line 2): as the wooden one (user 2026-12-19: 'the yellowish square')"
   }
  ]
 }
