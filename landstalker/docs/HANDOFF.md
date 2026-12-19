@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 63-68
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1298-1309
-- 1. Where we are: lines 1310-1529
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1530-2040
-- 3. How the user works (important): lines 2041-2056
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2057-2081
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2082-2090
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2091-2096
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2097-2145
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2146-2155
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2156-2157
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2158-2160
-- NEXT STEPS, newest first: -469 1532, -468 1533, -467 1534, -466 1535, -465 1536, -464 1537, -463 1538, -462 1539, -461 1540, -460 1541
+- 1. Where we are: lines 1310-1530
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1531-2042
+- 3. How the user works (important): lines 2043-2058
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2059-2083
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2084-2092
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2093-2098
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2099-2147
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2148-2157
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2158-2159
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2160-2162
+- NEXT STEPS, newest first: -470 1533, -469 1534, -468 1535, -467 1536, -466 1537, -465 1538, -464 1539, -463 1540, -462 1541, -461 1542
 - Newest entries:
   - 0a748 line 200: 2026-12-19 late night (Deck, Opus 5.5 lead; dummy-video + hidden-window GPU runs, NOT played): PLATFORM ABO...
   - 0a747 line 201: 2026-12-19 late night (Deck, Opus 5.5 lead; editor pictures, NOT played): EDITOR DISCOVERABILITY (user: 'ho...
@@ -1308,6 +1308,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-19 late night (end of session, dev, Opus 5.5 lead + one Sonnet agent for translations; NOTHING played by the user this evening, all headless / hidden-window GPU / editor pictures):** Nigel on the fox at its NW edge (LK_OWNFIG v10); Harpy attacks (behaviour 895, LK_OWNFOE v38); 2nd editor bug test (B closes lists / settings, new trigger area = 'Nothing'); 'Shuts exits' line in fight areas + 'Iron gate in fights' + red locked exits; KEY DOORS (LK_OWNFOE v39, Auto Key Doors works, positions measured on originals, NE / NW adjusted after user pictures - user: 'sieht jetzt richtig aus' for the positions on pictures); MOVING PLATFORMS (LK_OWNFOE v40, editor window with waypoints / Start + End height / wait / loop / speed, Nigel rides, bug test); PITS + Room below / above (LK_OWNROOM v34, LK_OWNFOE v41, every hole a pit with a room below, safe landing, back on the last firm cell without one); platform draw order (rider in front, platform above the head in front), platform shadow not on Nigel; editor: holes refill with Grounds, any figure opens from any non-terrain tab. HANDOFF 0a737 .. 0a748.
 - **2026-12-19 (end of session, dev):** room editor reworked (line-style windows, category drop-down, room settings with music list + own songs, floor switch kinds, room Copy / delete, Objects filter, test game behind the veil), Harpy fights, fixes for the loot crash (room 1025), Gola freeze, lying Nigel, own figures, the light of own-room height boxes. All checked HEADLESS (dummy-video runs, GPU pictures, RAM dumps) and by a full bug test (HANDOFF 0a736); NOT played by the user yet - sound (own songs / music preview) and feel are his to judge. Open: start menu 'black stripes' (not reproduced), libz exit crash of hidden GPU runs, -459 light shapes later.
 - **2026-12-18 night (dev a0ab1059, headless only, NOT played by the user):** own church bug-tested + 3 fixes (0a721); room editor at the FILE SELECT (bar Start / Options / Editor, Copy / Delete Save in its Options window), 'Test room' there = test game with its own test save, End test / in-game Quit Game -> file select (0a722, 0a723); Test Nigel (start values / own values / test save) and the hero's real name in all workshop texts (0a724). Next: the user tries it on the Deck (NEXT -453 / -454).
 - **2026-12-18, remake art (dev e3c0da7b base).** The user approved the room 71 textured barrel and the 3D Nigel study through the ladder preview. Local `~/.landstalker_remake/assets/nigel_study/impact01/` contains the current Nigel.blend and Nigel.glb with 15 clips. Hit and Death await feedback. Blender renders and GLB channel checks only. The game still uses sprites. See `remake/MODELS.md` and `remake/recipes/nigel/README.md`.
@@ -1529,6 +1530,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-18, dev e3c0da7b).** For the next Nigel session review Treffer.gif and Sterben.gif in impact01 with the user before changing another animation. Continue from impact01/Nigel.blend. Keep the editor test below as a separate task.
+-470. **NEXT (end of session 2026-12-19, 0a737 .. 0a748): the user PLAYS on the Deck: key doors (all directions, key from a chest, Auto Key Doors), platforms (Game objects, End height, waypoints, riding, under it), pits with / without Room below, Room above (platform up, a ladder up), the Harpy, Nigel on the fox. Then step 4: wall torches + crypt / swamp shrine walls (agreed order 2026-12-18).**
 -469. **NEXT (0a745): the user tries pits / Room below / Room above (platform over a hole, fall without and with a room below, ride up into the room above; a ladder up); then step 4 wall torches.**
 -468. **DONE (0a745) (0a744): user decision on holes under platforms (pits with fall damage + return, or holes stay walls); the user rides a platform on the Deck.**
 -467. **NEXT (0a743): the user builds a platform in the editor (Game objects: Wooden / Yellow platform, window: Waypoints, Height, Wait, Path) and rides it in a test game; then step 4 wall torches.**

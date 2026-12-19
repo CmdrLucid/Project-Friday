@@ -353,3 +353,4 @@
 - L2758: 2026-12-18 night: church bug test, file select editor, test game, Test Nigel (Deck, dummy-video runs, NOT played)
 - L2764: 2026-12-18 night 4: test game slot choice, loot pickup crash, room music, Harpy (Deck, dummy-video runs, NOT played)
 - L2770: 2026-12-19 room editor session (Deck, dummy-video + hidden-window GPU runs, NOT played)
+- L2780: 2026-12-19 evening / night: Harpy, key doors, platforms, pits (Deck, dummy-video + hidden-window GPU runs + RAM dumps, NOT played)

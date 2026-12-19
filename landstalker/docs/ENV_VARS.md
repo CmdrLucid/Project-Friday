@@ -104,7 +104,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_DN_PIXDBG` **(test aid)** (tools/patch_lights.py) - test aid (2026-11-18): LANDSTALKER_DN_PIXDBG=FRAME:LINE prints the door light inputs of every pixel of that line [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_DN_SPRDUMP` **(test aid)** (tools/patch_gpucomp.py) - test aid (2026-11-18): "PATH:FRAME" = this frame's sprite words (224 x 448 uint16) to PATH [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_DOF` **(test aid)** (tools/patch_own.py) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: DEBUGGING, INDEX]
-- `LANDSTALKER_DOORS_SHUT` **(test aid)** (tools/patch_autokey.py) - static void lk_ak_noflags(void) { } /* test aid LANDSTALKER_DOORS_SHUT=1: CheckLockedDoorSpriteFlags $01A446 does nothing = every original key door stands (reference pictures, 2026-12-19) */ [docs: HANDOFF]
+- `LANDSTALKER_DOORS_SHUT` **(test aid)** (tools/patch_autokey.py) - static void lk_ak_noflags(void) { } /* test aid LANDSTALKER_DOORS_SHUT=1: CheckLockedDoorSpriteFlags $01A446 does nothing = every original key door stands (reference pictures, 2026-12-19) */ [docs: DEBUGGING, HANDOFF, LESSONS]
 - `LANDSTALKER_EDOPEN` **(test aid)** (tools/patch_modws.py) - test aid: opens the room editor page at frame N
 - `LANDSTALKER_EFFPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F the workshop's effect preview of N (hex), as the X press does; then the frame where it ends by itself [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_ENDING` (tools/patch_ending.py) - Alternate (id 74; ~/.landstalker_ending, env LANDSTALKER_ENDING=0|1 wins; default 0 = Original, user 2026-12-10). [docs: FORMATS, HANDOFF, INDEX]
