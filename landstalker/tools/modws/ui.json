@@ -8674,5 +8674,55 @@
   "uk": "Показати текст",
   "ko": "글 보이기",
   "ja": "ぶんしょう を だす"
+ },
+ "Delete": {
+  "de": "Löschen",
+  "fr": "Supprimer",
+  "es": "Borrar",
+  "it": "Elimina",
+  "ru": "Удалить",
+  "uk": "Видалити",
+  "ko": "삭제",
+  "ja": "けす"
+ },
+ "Open": {
+  "de": "Öffnen",
+  "fr": "Ouvrir",
+  "es": "Abrir",
+  "it": "Apri",
+  "ru": "Открыть",
+  "uk": "Відкрити",
+  "ko": "열기",
+  "ja": "ひらく"
+ },
+ "Music list": {
+  "de": "Musikliste",
+  "fr": "Liste des musiques",
+  "es": "Lista de música",
+  "it": "Elenco musiche",
+  "ru": "Список музыки",
+  "uk": "Список музики",
+  "ko": "음악 목록",
+  "ja": "おんがく リスト"
+ },
+ "Type name": {
+  "de": "Namen tippen",
+  "fr": "Taper le nom",
+  "es": "Escribir nombre",
+  "it": "Scrivi il nome",
+  "ru": "Ввести имя",
+  "uk": "Ввести назву",
+  "ko": "이름 입력",
+  "ja": "なまえを うつ"
+ },
+ "Plays as you move": {
+  "de": "Spielt beim Blättern",
+  "fr": "Joue en parcourant",
+  "es": "Suena al recorrer",
+  "it": "Suona scorrendo",
+  "ru": "Играет при выборе",
+  "uk": "Грає під час вибору",
+  "ko": "고르는 동안 재생",
+  "ja": "えらぶと ながれる"
  }
 }

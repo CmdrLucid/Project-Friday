@@ -583,7 +583,7 @@ static void lk_h_fsel(void) {
     if (!(lk_in_fileselect() && (g_m68k.d[0] & 0xFFFF) == 0x00B0 && (g_m68k.d[1] & 0xFFFF) == 0x0134 && (g_m68k.d[2] & 0xFFFF) == 0x0050 && (g_m68k.d[3] & 0xFFFF) == 3)) { lk_o_fsel(); return; }
     lk_fs_arrow(0, 0);
     lk_call(0x00090Eu); lk_call(0x000B5Eu); lk_call(0x00F306u);
-    { extern int lk_or_fs_reopen(void); extern void platform_request_editor(void); if (lk_or_fs_reopen()) platform_request_editor(); }   /* 2026-12-18: after a test game's End test the room editor opens again */
+    { extern int lk_or_fs_reopen(void); extern void platform_request_editor(void); if (lk_or_fs_reopen()) { extern void lk_or_veil_release(int frames); platform_request_editor(); lk_or_veil_release(4); } }   /* 2026-12-18: after a test game's End test the room editor opens again */
     for (;;) {
         { extern int lk_or_fsgo_pending(void); if (lk_or_fsgo_pending()) { res = 0; break; } }   /* 2026-12-18: the editor's 'Test room' here = Start (a new game that begins in the own start room, patch_ownroom.py v24) */
         lk_call(0x00F2E2u);   /* sub_F2E2: UpdateControllerInputs + one press per release */

@@ -952,7 +952,7 @@ static void re_page_all(int X0, int Y0, int X1, int Y1) {   /* SELECT: every gro
             if (re_area >= 0 && re_cardof[re_item] != c && re_cat->gr[re_card_shown(c)].area != re_area) for (int v = 0; v < re_ccount[c]; v++) if (re_cat->gr[re_cfirst[c] + v].area == re_area) { re_cvar[c] = v; break; }   /* (filtered: a variant of this area) */
             re_gcard(xx, ty, cw, th, c, re_cardof[re_item] == c, 0); ws_hit(xx, ty, xx + cw, ty + th + 14, WSH_RE, REH_ITEM * 100 + re_card_shown(c), NULL); }
         if (nv) yy += ((nv + per - 1) / per) * (th + 18); yy += 6; cy[col] = yy; col = cy[0] <= cy[1] ? 0 : 1; }
-    { static const char *const keys[] = { "A", "Choose", "Y", "Region", "B", "Close", NULL }; lk_ws_footer(keys, lk_ws_tr("SELECT  Close")); }
+    { static const char *const keys[] = { "A", "Choose", "Y", "Region", "B", "Close", NULL }; lk_ws_foot_dark = 1; lk_ws_footer(keys, lk_ws_tr("SELECT  Close")); lk_ws_foot_dark = 0; }
 }
 static void re_page_items(int X0, int Y0, int X1, int Y1) {   /* SELECT on the other tabs (user 2026-12-14: 'Show all' = always the tab I am in): every card of the tab on one page */
     ws_rect(X0, Y0, X1 - X0, Y1 - Y0, RE_BG); re_nvr = 0;
@@ -976,7 +976,7 @@ static void re_page_items(int X0, int Y0, int X1, int Y1) {   /* SELECT on the o
           if (b[0]) ws_text(px + (tb < cw - 2 ? (cw - tb) / 2 : 2), py + chh - 12, b, RE_DIM, cw - 4); }
         ws_hit(px, py, px + cw, py + chh, WSH_RE, REH_ITEM * 100 + k, NULL); }
     if (n > nvis) { snprintf(t, sizeof t, "%d-%d / %d", re_atop + 1, re_atop + nvis < n ? re_atop + nvis : n, n); ws_text(xn + 12, Y0 + 6, t, RE_DIM, 0); }   /* (more than fit: the wheel / the pad scroll) */
-    { static const char *const keys[] = { "A", "Choose", "B", "Close", NULL }; lk_ws_footer(keys, lk_ws_tr("SELECT  Close")); }
+    { static const char *const keys[] = { "A", "Choose", "B", "Close", NULL }; lk_ws_foot_dark = 1; lk_ws_footer(keys, lk_ws_tr("SELECT  Close")); lk_ws_foot_dark = 0; }
 }
 static int re_pin;   /* the drawer stays open (clicked open); otherwise it folds in while the pad works in the room (user 2026-12-12: 'wenig Raum zu sehen am Deck') */
 static int re_bhold; static Uint32 re_bt;   /* Back pressed with nothing left to close: held ~1 s = leave the workshop (user 2026-12-12: Back must not throw out of the room editor by accident) */
@@ -1427,7 +1427,16 @@ static void lk_re_page(void) {
       static const char *const fkeys[] = { "A", "Choose", "R2", "Area", "B", "Back", NULL };
       static const char *const kkeys[] = { "A", "Set", "X", "Erase", "Y", "Tool", "+/-", "Height", "C", "Show all", NULL };
       static const char *const dkeys[] = { "A", "Open / close", "Y", "Rename", "X", "Delete folder", "B", "Back", NULL };   /* the pad on a folder row (2026-12-13) */
-      const char *const *ks = lk_input_kb() ? kkeys : (re_focus == 2 && re_lsel < re_nrow && re_rowk[re_lsel] < 0) ? dkeys : re_focus ? fkeys : keys; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */
+      static const char *const wkeys[] = { "<>", "Change", "A", "Edit", "X", "Delete", "B", "Done", NULL };   /* 2026-12-19 (user: the footer must fit the open window) */
+      static const char *const xkeys[] = { "A", "Take", "X", "Delete exit", "B", "Done", NULL };
+      static const char *const tnkeys[] = { "<>", "Change", "B", "Done", NULL };
+      static const char *const mkeys[] = { "A", "Take", "B", "Close", NULL };
+      static const char *const lkeys[] = { "A", "Open", "B", "Back", NULL };
+      static const char *sk[9] = { "<>", "Change", "A", "", "B", "Done", NULL, NULL, NULL };   /* the room settings: A's word follows the line */
+      sk[3] = re_szsel == 5 ? "Music list" : (re_szsel == 2 || re_szsel == 7) ? "Type name" : re_szsel == 6 ? "Own values" : "Change";
+      const int win = re_tpop || re_fpop || re_xpop || re_tnpop || re_setw || re_focus == 3;
+      const char *const *ks = lk_input_kb() && !win ? kkeys : re_tnpop ? tnkeys : (re_setw || re_focus == 3) ? (re_mdd ? mkeys : sk) : re_xpop ? xkeys : (re_tpop || re_fpop) ? wkeys
+                            : (re_focus == 2 && re_lsel < re_nrow && re_rowk[re_lsel] < 0) ? dkeys : (re_rooms || re_focus == 2) ? lkeys : re_focus ? fkeys : keys; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */
       if (lk_input_kb() && !strncmp(rt, "START", 5)) { snprintf(rk, sizeof rk, "F5%s", rt + 5); rt = rk; }
       if ((re_ddopen || SDL_GetTicks() < re_ddshow) && re_ddw > 0) { int y = re_ddy, n = 0; for (int o = 0; o < RE_NCAT; o++) n += 1 + (o == 0 || re_cgrp[o] != re_cgrp[o - 1]);   /* the category list (2026-12-18): group headings + categories, drawn last = on top */
         const int h = 6 + n * 13 + 4; re_pill(re_ddx, y, re_ddw, h, RE_CARD); re_frame(re_ddx, y, re_ddw, h, WS_GOLD); y += 4;
@@ -1435,7 +1444,8 @@ static void lk_re_page(void) {
           if (o == 0 || re_cgrp[o] != re_cgrp[o - 1]) { ws_text(re_ddx + 8, y, lk_ws_tr(re_cgrpn[re_cgrp[o]]), RE_DIM, re_ddw - 16); y += 13; }
           if (i == re_cat_sel) re_pill(re_ddx + 3, y - 1, re_ddw - 6, 13, WS_GOLD);
           ws_text(re_ddx + 16, y, lk_ws_tr(re_cats[i]), i == re_cat_sel ? RE_INK : RE_TXT, re_ddw - 22); if (re_ddopen) ws_hit(re_ddx, y - 1, re_ddx + re_ddw, y + 12, WSH_RE, REH_CAT * 100 + i, NULL); y += 13; } }
-      lk_ws_foot_dark = 1; lk_ws_footer(ks, rt); lk_ws_foot_dark = 0; }
+      if (re_mdd) rt = lk_ws_tr("Plays as you move");
+      lk_ws_foot_dark = 1; lk_ws_footer(ks, win && !re_mdd ? NULL : rt); lk_ws_foot_dark = 0; }
 }
 static void re_hstep(int d) { if (re_hsel == RE_HOLE) re_hsel = 0; else re_hsel += d; if (re_hsel < -14) re_hsel = -14; if (re_hsel > 14) re_hsel = 14; }   /* the floor height one unit up / down */
 static void re_zoom(int d) { const int z = re_z + d; if (z < 0 || z > 2) return; re_z = z; re_view = 0; }   /* d > 0 = out; the view centres on the cursor again */
