@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 63-68
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1286-1297
-- 1. Where we are: lines 1298-1516
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1517-2017
-- 3. How the user works (important): lines 2018-2033
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2034-2058
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2059-2067
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2068-2073
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2074-2122
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2123-2132
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2133-2134
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2135-2137
-- NEXT STEPS, newest first: -459 1519, -458 1520, -457 1521, -456 1522, -455 1523, -454 1524, -453 1525, -452 1526, -451 1527, -450 1528
+- 1. Where we are: lines 1298-1517
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1518-2019
+- 3. How the user works (important): lines 2020-2035
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2036-2060
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2061-2069
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2070-2075
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2076-2124
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2125-2134
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2135-2136
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2137-2139
+- NEXT STEPS, newest first: -460 1520, -459 1521, -458 1522, -457 1523, -456 1524, -455 1525, -454 1526, -453 1527, -452 1528, -451 1529
 - Newest entries:
   - 0a736 line 200: 2026-12-19 (Deck, Opus 5.5 lead; dummy-video runs, editor pictures, RAM dumps, NOT played): BUG TEST of the...
   - 0a735 line 201: 2026-12-19 (Deck, Opus 5.5 lead; hidden-window GPU runs, NOT played): UNTANGLING the light of own rooms fro...
@@ -1296,6 +1296,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-19 (end of session, dev):** room editor reworked (line-style windows, category drop-down, room settings with music list + own songs, floor switch kinds, room Copy / delete, Objects filter, test game behind the veil), Harpy fights, fixes for the loot crash (room 1025), Gola freeze, lying Nigel, own figures, the light of own-room height boxes. All checked HEADLESS (dummy-video runs, GPU pictures, RAM dumps) and by a full bug test (HANDOFF 0a736); NOT played by the user yet - sound (own songs / music preview) and feel are his to judge. Open: start menu 'black stripes' (not reproduced), libz exit crash of hidden GPU runs, -459 light shapes later.
 - **2026-12-18 night (dev a0ab1059, headless only, NOT played by the user):** own church bug-tested + 3 fixes (0a721); room editor at the FILE SELECT (bar Start / Options / Editor, Copy / Delete Save in its Options window), 'Test room' there = test game with its own test save, End test / in-game Quit Game -> file select (0a722, 0a723); Test Nigel (start values / own values / test save) and the hero's real name in all workshop texts (0a724). Next: the user tries it on the Deck (NEXT -453 / -454).
 - **2026-12-18, remake art (dev e3c0da7b base).** The user approved the room 71 textured barrel and the 3D Nigel study through the ladder preview. Local `~/.landstalker_remake/assets/nigel_study/impact01/` contains the current Nigel.blend and Nigel.glb with 15 clips. Hit and Death await feedback. Blender renders and GLB channel checks only. The game still uses sprites. See `remake/MODELS.md` and `remake/recipes/nigel/README.md`.
 - **2026-12-13 end of session (main = dev = v2.2.0, released):** room editor: folders (new / rename / delete, folders.txt), L1 / R1 = floor height, layout A (palette right, status line, layer icons); texture mods: material templates for every editor ground (_templates), same drawings merged, own editor rooms get texture mods; release v2.2.0 (AppImage ALL OK, windows-check green, release.yml green). Verified by scripts / hidden-window pictures only; the USER has NOT played the new editor layout / folders / textures yet. The user's Mods: textures/materials/dirt.png active (his textures switch is OFF in the workshop), grass taken out. Scratch kept: lktest/texmod (erdpfad material pictures, ki/), lktest/langsweep.
@@ -1516,6 +1517,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-18, dev e3c0da7b).** For the next Nigel session review Treffer.gif and Sterben.gif in impact01 with the user before changing another animation. Continue from impact01/Nigel.blend. Keep the editor test below as a separate task.
+-460. **NEXT (0a736): the user plays the reworked room editor on the Deck (windows, music list with listening, own song in a room, switch kinds, Harpy, Gola, room 1025 loot) and reports what feels wrong; then -459 when he asks.**
 -459. **LATER (user 2026-12-19, not now): real 3D light shapes (Blender clay preview for the user's OK, one at a time) for the 16 room kit objects marked 'flat' in roomkit/elements.json and the 7 without a 'light' entry (pine_two_oaks, pines_oaks_group, three_oaks, bushes_four, big_tree_top, big_tree_roots, tree_door_piece). Possible later clean-up: own rooms take light shapes only from the catalogue (no lk_lt_extrude path at all; the plant models still depend on it - first try without extrusion turned trees into light boxes).**
 -458. **NEXT (0a728): the user tries the reworked editor on the Deck (all windows, Objects filter, room Copy / delete, test end straight into the editor). Then the open items of -457 (Harpy stairs video).**
 -457. **NEXT (0a727): the user tries the new editor UI on the Deck (category list, room settings via the room name, music list with listening + own songs in a room, floor switch Kind / one Action, game objects category) and a toggle switch in a test game. Then the remaining windows (chests, figures, enemies, exits, Test hero) in the same line style; Harpy stairs: wait for the user's video.**

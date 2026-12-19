@@ -351,3 +351,5 @@
 - L2738: Switches and floor switches (2026-12-18; HANDOFF 0a712; LK_OWNFOE v29)
 - L2751: Nigel and the room 71 barrel in Blender (2026-12-18)
 - L2758: 2026-12-18 night: church bug test, file select editor, test game, Test Nigel (Deck, dummy-video runs, NOT played)
+- L2764: 2026-12-18 night 4: test game slot choice, loot pickup crash, room music, Harpy (Deck, dummy-video runs, NOT played)
+- L2770: 2026-12-19 room editor session (Deck, dummy-video + hidden-window GPU runs, NOT played)
