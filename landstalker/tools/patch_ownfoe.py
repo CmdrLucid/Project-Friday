@@ -756,6 +756,7 @@ static void lk_fo_platestep(void) {   /* floor switches: Nigel on one = pressed 
       lk_fo_pct[q] = on; continue; }
     if (on && !lk_fo_pdn[q]) { lk_fo_pdn[q] = 1; lk_fo_face(lk_fo_pp[q], lk_fo_ps[q], 0x80); lk_fo_snd(0x018C26u);
       if (lk_fo_pl[q][5] || !((lk_fo_pfired >> q) & 1)) lk_fo_acts(lk_fo_pl[q][6], lk_fo_pl[q][4], 0, "floor switch", q); lk_fo_pfired |= 1 << q; }   /* (a 'stay' one acts once per visit) */
+    if (lk_fo_dbg > 0 && platform_frame_number() % 20 == 10) { printf("ownfoe: frame %ld: floor switch %d kind %d down %d on %d\n", platform_frame_number(), q, lk_fo_pl[q][5], lk_fo_pdn[q], on); fflush(stdout); }   /* test aid (LANDSTALKER_OWNFOE_LOG): the switch state */
     else if (!on && lk_fo_pdn[q] && lk_fo_pl[q][5]) { lk_fo_pdn[q] = 0; lk_fo_face(lk_fo_pp[q], lk_fo_ps[q], 0x00); lk_fo_acts(lk_fo_pl[q][6], lk_fo_pl[q][4], 1, "floor switch", q); } }
 }
 static void lk_fo_lockstep(void) {   /* once per game loop step in an own room with locked exits / switch exits / chests that wait / floor switches (v29: every exit for itself) */

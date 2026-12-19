@@ -1461,7 +1461,8 @@ static void lk_re_page(void) {
       static const char *const mkeys[] = { "A", "Take", "B", "Close", NULL };
       static const char *const lkeys[] = { "A", "Open", "B", "Back", NULL };
       static const char *sk[9] = { "<>", "Change", "A", "", "B", "Done", NULL, NULL, NULL };   /* the room settings: A's word follows the line */
-      sk[3] = re_szsel == 5 ? "Music list" : (re_szsel == 2 || re_szsel == 7) ? "Type name" : re_szsel == 6 && re_tn.mode == 1 ? "Own values" : "Change";
+      sk[3] = re_szsel == 5 ? "Music list" : (re_szsel == 2 || re_szsel == 7) ? "Type name" : re_szsel == 6 && re_tn.mode == 1 ? "Own values" : NULL;
+      if (!sk[3]) { sk[2] = "B"; sk[3] = "Done"; sk[4] = NULL; } else { sk[2] = "A"; sk[4] = "B"; sk[5] = "Done"; }   /* (bug test 2026-12-19: no second 'Change' when A does what left / right does) */
       const int win = re_tpop || re_fpop || re_xpop || re_tnpop || re_setw || re_focus == 3;
       const char *const *ks = lk_input_kb() && !win ? kkeys : re_tnpop ? tnkeys : (re_setw || re_focus == 3) ? (re_mdd ? mkeys : sk) : re_xpop ? xkeys : (re_tpop || re_fpop) ? wkeys
                             : (re_focus == 2 && re_lsel < re_nrow && re_rowk[re_lsel] < 0) ? dkeys : (re_rooms || re_focus == 2) ? lkeys : re_focus == 1 && re_cat_sel == 1 ? okeys : re_focus ? fkeys : keys; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */

@@ -2451,7 +2451,14 @@
   "ja": "へや"
  },
  "Terrain": {
-  "de": "Gelände"
+  "de": "Gelände",
+  "fr": "Terrain",
+  "es": "Terreno",
+  "it": "Terreno",
+  "ru": "Местность",
+  "uk": "Місцевість",
+  "ko": "지형",
+  "ja": "ちけい"
  },
  "Objects": {
   "de": "Objekte",
@@ -8383,7 +8390,7 @@
   "ru": "Логика",
   "uk": "Логіка",
   "ko": "논리",
-  "ja": "しかけ"
+  "ja": "ロジック"
  },
  "Settings": {
   "de": "Einstellungen",
