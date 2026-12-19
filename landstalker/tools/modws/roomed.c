@@ -405,7 +405,7 @@ int re_save_q(char *path, size_t pn) { return re_save(path, pn); }
 /* ---------- edits ---------- */
 static void re_snap(void) {   /* after an edit: a new undo step */
     { const int n0 = re_m.nf; int j = 0;   /* bug test 2026-12-12: figures outside the room (size made smaller) or on a hole go (the game left them out unseen); undo brings them back */
-      for (int i = 0; i < re_m.nf; i++) { const re_fig *F = &re_m.f[i]; if (F->x >= 0 && F->y >= 0 && F->x < re_m.W && F->y < re_m.H && re_m.h[F->x][F->y]) { if (j != i) re_m.f[j] = *F; j++; } }
+      for (int i = 0; i < re_m.nf; i++) { const re_fig *F = &re_m.f[i]; if (F->x >= 0 && F->y >= 0 && F->x < re_m.W && F->y < re_m.H && (re_m.h[F->x][F->y] || re_isplat(F))) { if (j != i) re_m.f[j] = *F; j++; } }   /* (bug test 2026-12-19: a moving platform may hover over a hole) */
       re_m.nf = j; if (j < n0) { re_fpi = -1; re_fpop = 0; re_say("Figure taken out (no floor there any more).", WS_GOLD); } }
     if (!re_undo) re_undo = (re_model *)calloc(40, sizeof *re_undo);
     if (!re_undo) return;
@@ -1544,7 +1544,7 @@ static void re_chstep(re_fig *F, int d) {   /* content: gold -> items $00..$39 -
 static void re_goldstep(re_fig *F, int d) { const int g = F->gold, st = g < 100 ? 10 : g < 1000 ? 50 : g < 10000 ? 500 : 1000; if (F->gold <= 0) return; F->gold += d * st; if (F->gold < 1) F->gold = 1; if (F->gold > 30000) F->gold = 30000; re_snap(); }
 static int re_isbook(const re_fig *F) { return !strncmp(F->fig, "book_", 5); }   /* a church book (2026-12-18 church bug test): without a church priest in the room it is a plain item Nigel takes */
 static int re_nbook(const re_fig *f, int n, int *pr) { int nb = 0; *pr = 0; for (int i = 0; i < n; i++) { nb += re_isbook(&f[i]); *pr |= !strcmp(f[i].fig, "church_priest"); } return nb; }
-static int re_isplat(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return fi >= 0 && re_cat->fig[fi].group == 6; }   /* a moving platform (2026-12-19) */
+static int re_isplat(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return fi >= 0 ? re_cat->fig[fi].group == 6 : !strncmp(F->fig, "platform_", 9); }   /* (bug test 2026-12-19: the room is loaded before the catalogue - by the key then) */   /* a moving platform (2026-12-19) */
 static int re_islift(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return fi >= 0 && re_cat->fig[fi].group == 4; }   /* a thing Nigel lifts (2026-12-18) */
 static int re_isfoe(const re_fig *F) { const int fi = re_cat ? lkr_figure_of(re_cat, F->fig) : -1; return fi >= 0 && re_cat->fig[fi].group == 1; }
 static void re_miroset(re_fig *F) { if (!strcmp(F->fig, "miro_1") || !strcmp(F->fig, "miro_2")) snprintf(F->fig, sizeof F->fig, "%s", F->fight ? "miro_2" : "miro_1"); }   /* user 2026-12-16: ONE Miro in the editor (same picture); fighting = miro_2 (type 159, Cave Miro: 220 HP), talking = miro_1 (type 0, Miro as in Mir Tower: 0 HP, appears / vanishes, cannot be defeated); miro_2 is not offered in the palette */

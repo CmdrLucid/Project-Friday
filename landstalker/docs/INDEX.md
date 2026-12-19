@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-838
   - newest status entries: 26 2026-12-19 night (dev, Opus 5.5; headless + editor pictur...; 27 2026-12-19 evening 5 (dev, Opus 5.5; headless + RAM dumps...; 28 2026-12-19 evening 4 (dev, Opus 5.5; editor pictures, NOT...; 29 2026-12-19 evening 3 (dev, Opus 5.5; editor pictures, NOT...; 30 2026-12-19 evening 2 (dev, Opus 5.5; headless + RAM dumps...; 31 2026-12-19 evening (dev, Opus 5.5; headless pictures, NOT...; 32 2026-12-19 later (dev, Opus 5.5; headless / GPU pictures...; 33 2026-12-19 (dev, Opus 5.5; headless + editor pictures, NO...
 - 2. Environment and working rules (do not ask the user again): lines 839-858
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 859-1131
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1132-1236
-- 5. Debug playbook (what worked): lines 1237-1254
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1248
-- 6. Landstalker facts used so far: lines 1255-1263
-- Symbol rule (keep the code human readable; needed for modding): lines 1264-1280
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1274
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 859-1132
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1133-1237
+- 5. Debug playbook (what worked): lines 1238-1255
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1249
+- 6. Landstalker facts used so far: lines 1256-1264
+- Symbol rule (keep the code human readable; needed for modding): lines 1265-1281
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1275
 
 <!-- /TOC -->
 
@@ -859,6 +859,7 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 ## 3. Bug catalog (symptom -> root cause -> fix). All fixes are applied by `build.sh`.
 
 | Symptom | Root cause | Fix | DBG § |
+| Own-room platform stopped at a hole; the editor dropped platforms over holes at save (2026-12-19) | MoveRelative $11 collides with hole cells (walls for entities); re_snap removed figures on holes (catalogue not loaded at load time) | composer writes MoveNoClip $4F; platforms kept (key 'platform_' fallback) | 2026-12-19 room editor session |
 | Room editor: B / Escape did not close the category list or the room settings window (2026-12-19) | modws.c gives B to lk_re_back before the editor's input; lk_re_back had no branch for them (settings: only re_focus cleared, set back next input) | branches for re_ddopen, re_mdd, re_setw in lk_re_back | 2026-12-19 room editor session |
 | Placed Harpy very passive, hits only now and then (own room, 2026-12-19) | the made record had behaviour 1 (wander); the Harpy AI only starts through the behaviour command EB_LoadSpecialAI, so it stayed idle and only bumped | LK_OWNFOE v38: behaviour 895 (script '2B 00') | 2026-12-19 room editor session |
 | Nigel standing on a placed own figure (magic fox) at its NW edge drawn behind it (2026-12-19) | the v9 height rule compares pixel heights from depth; further NW Nigel's depth is smaller and the fox's upper pixels (taller than its box) won | LK_OWNFIG v10: a game figure whose foot height is at / above the own figure's top (16 (h + fh)) is in front of all its pixels | 2026-12-19 room editor session |
