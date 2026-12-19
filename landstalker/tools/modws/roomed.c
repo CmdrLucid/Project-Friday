@@ -1022,7 +1022,7 @@ static void lk_re_page(void) {
     { static int t = -2; if (t == -2) { const char *e = getenv("LANDSTALKER_REPLAN"); t = e && *e ? atoi(e) : -1; if (t >= 0) { re_lay[4] = 1; if (t > 0) re_z = t - 1; re_view = 0; } } }   /* test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures */
     const int LW = lk_ws_LW, LH = lk_ws_LH, X0 = 6, X1 = LW - 7, Y0 = lk_ws_edmode ? 4 : 29, Y1 = LH - 26;   /* own page: the tab bar's height for the room */
     re_icon_ink = RE_DIM;
-    if (re_typing >= 4 && re_typing <= 6) re_rooms = 1;   /* a folder name being typed: the room list stays open (an invisible typing state blocked the pad, 2026-12-13) */
+    if (re_typing >= 4 && re_typing <= 6 && !(re_typing == 4 && re_setw)) re_rooms = 1;   /* (bug test 2026-12-19: the folder typed in the room settings window shows there; the room list stayed open after it) */   /* a folder name being typed: the room list stays open (an invisible typing state blocked the pad, 2026-12-13) */
     if (re_nfiles < 0) re_scan();
     { static int once2; const char *e = once2 ? NULL : getenv("LANDSTALKER_RECUR"); once2 = 1; if (e) sscanf(e, "%d,%d", &re_cx, &re_cy); }   /* test aid: the cursor cell 'x,y' at the first drawing */
     { static int once; const char *e = once ? NULL : getenv("LANDSTALKER_REPAD"); once = 1;   /* test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) */
@@ -1891,6 +1891,9 @@ static int lk_re_event(const SDL_Event *ev) {   /* keyboard while renaming: 1 = 
     return 0;
 }
 static int lk_re_back(void) {   /* B / Escape: closes 'Show all' / the room list, a group goes back to the groups, the drawer back to the room (not out of the workshop) */
+    if (re_ddopen) { re_ddopen = 0; return 1; }
+    if (re_mdd) { re_mdd = 0; lk_musmod_preview(NULL, 0); return 1; }   /* the music list of the room settings (bug test 2026-12-19: B did not reach its handler) */
+    if (re_setw || re_focus == 3) { re_setw = 0; re_focus = 0; lk_musmod_preview(NULL, 0); return 1; }   /* the room settings window (bug test 2026-12-19: B only cleared the focus, the next input gave it back - the window could not be closed with B) */   /* the open category list (bug test 2026-12-19: B / Escape reach this before the editor's input, the list stayed open under every window) */
     if (re_tnpop) { re_tnpop = 0; return 1; }   /* the Test Nigel window (2026-12-18) */
     if (re_xpop) { re_xpop = 0; return 1; }   /* the exit window */
     if (re_fpop) { re_fpop = 0; return 1; }   /* the figure window */
@@ -1929,14 +1932,14 @@ static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {
         if (img) { for (size_t i = 0; i < (size_t)lk_ws_bw * lk_ws_bh; i++) img[i] = 0xFF000000u | (lk_ws_buf[i] & 0xFFFFFFu); snprintf(path, sizeof path, "%s/re_%s.png", dir && *dir ? dir : "shots", tok + 1); printf("retest: shot %s %s\n", path, lk_shot_png(path, img, lk_ws_bw, lk_ws_bh, 1) ? "ok" : "FAILED"); free(img); }
         sp += n; if (*sp == ';') sp++; return 1; }
     sp += n; if (*sp == ';') sp++;
-    printf("retest: %s (cat %d item %d tool %d focus %d gview %d all %d rooms %d cell %d,%d)\n", tok, re_cat_sel, re_item, re_tool, re_focus, re_gview, re_all, re_rooms, re_cx, re_cy); fflush(stdout);
+    printf("retest: %s (cat %d item %d tool %d focus %d gview %d all %d rooms %d cell %d,%d view %d,%d)\n", tok, re_cat_sel, re_item, re_tool, re_focus, re_gview, re_all, re_rooms, re_cx, re_cy, re_vx, re_vy); fflush(stdout);
     static const struct { const char *t; int b; } P[] = { { "U", SDL_CONTROLLER_BUTTON_DPAD_UP }, { "D", SDL_CONTROLLER_BUTTON_DPAD_DOWN }, { "L", SDL_CONTROLLER_BUTTON_DPAD_LEFT }, { "R", SDL_CONTROLLER_BUTTON_DPAD_RIGHT },
         { "SEL", SDL_CONTROLLER_BUTTON_BACK }, { "START", SDL_CONTROLLER_BUTTON_START }, { "R3", SDL_CONTROLLER_BUTTON_RIGHTSTICK }, { "L3", SDL_CONTROLLER_BUTTON_LEFTSTICK }, { "L1", SDL_CONTROLLER_BUTTON_LEFTSHOULDER }, { "R1", SDL_CONTROLLER_BUTTON_RIGHTSHOULDER } };
     for (size_t i = 0; i < sizeof P / sizeof P[0]; i++) if (!strcmp(tok, P[i].t)) { const uint32_t b = 1u << P[i].b; return re_input_core(b, b, -1, 0); }
     if (!strcmp(tok, "A")) return re_input_core(0, 0, -1, 1u);
     if (!strcmp(tok, "X")) return re_input_core(0, 0, -1, 4u);
     if (!strcmp(tok, "Y")) return re_input_core(0, 0, -1, 8u);
-    if (!strcmp(tok, "B")) { lk_re_back(); return 1; }
+    if (!strcmp(tok, "B")) { if (re_typing) lk_re_typedone(0); else lk_re_back(); return 1; }   /* (as modws.c: B while typing cancels the typing first) */
     if (!strcmp(tok, "R2")) return re_input_core(1u << 30, 0, -1, 0);
     if (tok[0] == 'L' && tok[1] == '2' && tok[2]) { const int b = tok[2] == 'U' ? SDL_CONTROLLER_BUTTON_DPAD_UP : tok[2] == 'D' ? SDL_CONTROLLER_BUTTON_DPAD_DOWN : tok[2] == 'L' ? SDL_CONTROLLER_BUTTON_DPAD_LEFT : SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
         return re_input_core(1u << b, (1u << b) | (1u << 29), -1, 0); }
