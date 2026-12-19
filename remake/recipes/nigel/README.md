@@ -31,8 +31,11 @@ In the run step the optional argument `-- --export-only` skips preview rendering
 | outfit01.py | friday01/Nigel.blend | outfit01/Nigel.blend |
 | shoulder01.py | outfit01/Nigel.blend | shoulder01/Nigel.blend |
 | strike01.py | shoulder01/Nigel.blend | strike01/Nigel.blend |
+| strike02.py | strike01/Nigel.blend | strike02/Nigel.blend |
+| jump02.py | strike02/Nigel.blend | jump02/Nigel.blend |
+| hit02.py | jump02/Nigel.blend | hit02/Nigel.blend |
 
-The current character export is `strike01/Nigel.glb`. The matching scene opens on Stand.
+The current character export is `hit02/Nigel.glb`. The matching scene opens on Stand.
 In Blender, select the armature and toggle the custom property `FridayInPack`. It defaults to true.
 The GLB has a separate skinned mesh node named `FridayTail`. Hide that node when Friday leaves the pack and show it when she returns.
 The tail joints follow Pack. All clips keep their tail motion while the node is invisible. The leather flap remains visible in both states.
@@ -43,7 +46,7 @@ Do not add a second barrel or reuse the traveling preview from carryjump01. For 
 CarryWalk.json or CarryJump.json at 60 fps. Both give the barrel base in character space. Apply actor travel once
 to both the model and the barrel. In Blender the visibility drivers also switch the mouth droplets on for Hit.
 The fit01 step checks ear clearance and compares hand positions with review01 for each frame of the six barrel actions.
-Use the strike01 scene for the upward spray in Hit. The character export includes the ear and sleeve shape keys.
+In hit02, Hit opens the mouth with Gasp on the character and the skinned Mouth interior mesh. The forward spray is a Blender preview effect. The character export includes the ear and sleeve shape keys.
 Death falls forward. Sleep loops on the back over 3.6 seconds.
 The sword trail, carried barrel, ladder and white hit particles are preview elements. For motion distances, timing,
 user feedback, sprite references and the separate barrel track see [MODELS.md](../../MODELS.md).
