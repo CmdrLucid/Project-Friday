@@ -30,61 +30,64 @@ You need a supported ROM (US or European version), described under [Compatible R
 
 ## How is this different from running the ROM in an emulator?
 
-The game logic is no longer interpreted: the 68000 code of the ROM is translated into C and compiled into a native program on your machine. The picture is drawn by the project's own renderer, and the timing, the video chip's data path, the system start-up, both sound chips, the sound mixer and the Z80 sound driver run on the project's own code; Genesis Plus GX is still the frame around it and the base of the FM chip core, and its renderer is only kept as a test picture. Because the game code is now ordinary C that we can hook into, the project can change things an emulator cannot: draw a wider picture with real map content, fix old bugs, or add comfort features inside the game's own menus.
-
-Out of the box most of the comfort and graphics additions are **on** (see the defaults below). Every one of them can be switched off: with all options off, the game plays like the original cartridge. They are set in a new **Options** tab in the game's Start menu (next to *Use* / *Equip*; also on the file select screen).
+- The ROM's 68000 code is translated to C and compiled into a native program on your machine.
+- Own renderer, timing, video data path, start-up, both sound chips, mixer and Z80 sound driver.
+- Genesis Plus GX is only the frame and the base of the FM core (its renderer is just a test picture).
+- So it can do what an emulator can't: wider picture with real map content, bug fixes, comfort features in the game's own menus.
+- Everything is set in the **Options** tab of the Start menu (next to *Use* / *Equip*; also on the file select screen) and can be switched off; all off = plays like the cartridge.
 
 **Display**
-- **Widescreen** Off / 16:10 / 16:9: real map content in the side margins, not stretched. The project draws the picture with its own renderer, and sprites, scrolling and effects are handled for the wider view.
-- **Full Height:** shows the map in the band at the bottom of the screen that the original leaves empty while you walk.
-- **Filter** (Off, Scanlines, CRT, CRT Pro, CRT Curved), **xBR** (smooths the pixel stairs on edges; mixes with every filter, needs GPU Filters) and **De-Dither** (smooths the checkerboard dither patterns of the original art), **Scaling** (Fit, 4:3, Integer, Fill), borderless **Fullscreen**.
-- **RetroArch shaders (Options > Shader):** a bar beside the picture with our filters and any RetroArch slang preset (`.slangp`); the preset's parameters change live and are kept per preset, and a row switches the RetroArch shader on / off. The shaders are **not included** (each has its own licence), get them yourself: download the collection [libretro/slang-shaders](https://github.com/libretro/slang-shaders) (*Code > Download ZIP*) and unpack it into the folder `shaders` of your mods folder (next to the AppImage / the Windows one-file exe: `Project-Friday Mods/shaders`; Windows zip / installer: `Mods/shaders` in the program folder), so that e.g. `shaders/crt` exists. A `.slangp` file is a preset: it chains one or more `.slang` shaders of the collection and may set their parameters. The runtime that runs them, [librashader](https://github.com/SnowflakePowered/librashader) (MPL-2.0), is part of the download.
+- **Widescreen** Off / 16:10 / 16:9 - real map content in the side margins, not stretched (16:9 default)
+- **Full Height** - map also fills the empty band at the bottom (on)
+- **Filter** Off / Scanlines / CRT / CRT Pro / CRT Curved (CRT Pro default), **xBR** (smooths pixel stairs, needs GPU Filters), **De-Dither**, **Scaling** (Fit, 4:3, Integer, Fill), borderless **Fullscreen**
+- **RetroArch shaders** (Options > Shader) - any `.slangp` preset, live parameters
+  - Shaders not included: unpack [libretro/slang-shaders](https://github.com/libretro/slang-shaders) into `Project-Friday Mods/shaders` (Windows zip: `Mods/shaders`); runtime [librashader](https://github.com/SnowflakePowered/librashader) (MPL-2.0) is included
 
 **Graphics**
-- **HUD** Original / Modern: the modern HUD drops the status bar and lays hearts (with the life numbers), the sword charge, gold and the button icons (sword, Quick Items, with the name of the bound button) over the map, so the room fills the whole screen.
-- **Shadows** (Off / On / Soft, off by default): a ground shadow under Nigel and airborne objects, which makes jumps easier to judge.
-- **Sword Effects** (On by default): while Nigel swings one of the four special swords the arc takes the sword's colour and a few small particles come off it: embers (Magic Sword), frost glitter (Ice Sword), little bolts (Thunder Sword), green light motes (Gaia Sword); also during the swing on the file select screen.
-- **Boot Colors** (off by default): Nigel's boots take the colour of the equipped boots (Fireproof, Iron, Healing, Spike), like his sword and armour already do in the original; on the map and on the file select screen.
-- **Lighting** (On by default, needs GPU Filters): torches, lava, lit windows and the sword light the rooms, figures and furniture cast shadows that follow their real 3D shape; outdoors a sun casts shadows of houses, trees and Nigel. Runs on the graphics chip; without working GPU filters it stays off. Still tuned room by room: please report odd shadows (a screenshot and the room help a lot).
-- **Day / Night** (On by default, with Lighting): the sun moves over the day, shadows get longer in the morning and evening, the light takes the colour of the time of day, windows glow at night.
-- **Particles, Enemy Dissolve, Heat Haze, Water Reflections, Cloud Shadows** (On by default, each with its own switch): fireflies, sparks and drops; defeated enemies burst apart; air shimmers above lava; figures are mirrored on water; cloud shadows drift over the land.
-- **Map Behind Text** (On by default): dialogue boxes sit over the map instead of a black band.
-- **No sprite limit** (always on, no option): every figure of a room is drawn, without the cartridge's limit of 20 sprites per line and its flicker.
+- **HUD** Original / Modern - Modern puts hearts, gold and buttons over the map (Original)
+- **Shadows** Off / On / Soft - ground shadow under Nigel and airborne objects (off)
+- **Sword Effects** - coloured arcs and particles for the special swords (on)
+- **Boot Colors** - boots take the colour of the equipped boots (off)
+- **Lighting** - torches, lava, windows, sun; real 3D shadows; needs GPU Filters (on)
+- **Day / Night** - moving sun, time-of-day colour, windows glow at night (on, with Lighting)
+- **Particles, Enemy Dissolve, Heat Haze, Water Reflections, Cloud Shadows** - one switch each (on)
+- **Map Behind Text** - dialogue boxes over the map, no black band (on)
+- **No sprite limit** - no 20-sprites-per-line limit or flicker (always on)
 
-**Audio:** separate music and effect volume; speech blips can be switched off.
+**Audio:** separate music / effect volume; speech blips can be switched off.
 
 **Movement**
-- **Sprint** (On by default): hold R2 (keyboard Left Shift) and Nigel runs faster on the ground (jumps stay exactly as in the original). Sprint Key: Hold or Toggle.
-  While sprinting the room scrolls evenly and stays sharp (the sprint is 1.5 x).
-- **D-Pad:** Original or Alternate (the four directions walk along the diagonal axes of the isometric view: Up = up-right, Right = down-right, ...).
-- **Native Pace:** busy rooms no longer run in slow motion; the picture waits for the game instead of the game losing frames like on the console.
-- **Fast Forward** 2x / 3x / 4x while a button is held, or as a toggle (Fast Forward Key: Hold / Toggle).
+- **Sprint** - hold R2 (keyboard Left Shift) to run 1.5 x faster; jumps unchanged; Sprint Key Hold / Toggle (on)
+- **D-Pad** Original / Alternate - Alternate walks along the isometric diagonals
+- **Native Pace** - busy rooms no longer run in slow motion (on)
+- **Fast Forward** 2x / 3x / 4x - held or toggled (off)
 
 **Comfort**
-- **Save State / Load State** anywhere, on a button, also in the middle of a scene: the whole game is frozen at that moment. Press the Save State button = save into the current slot; hold Save State or Load State = 4 slots with a small picture each (choose with the D-pad, A = save / load, the game stands still meanwhile). The states are files next to your save file (`landstalker.qs0`, `landstalker.qs0-2` .. per save slot), your four normal save files are not touched.
-- **Quick Items:** put consumable items (e.g. EkeEke) on two buttons, shown in the HUD.
-- **Quick Equip:** hold a button (R1) and press a direction to open the strip of swords, armour, boots or rings, then pick a piece with left / right, without opening the menu.
-- **Achievements:** 16 of your own (story, collections, challenges) with a short message and sound; the list with your progress is in Options > Achievements. Earlier saves count when you load them.
-- **Item Info:** a short description of the item under the cursor.
-- **Buy Quantity:** buy several of an item in one go in shops.
-- **Better Menu:** B in Use / Equip goes back to the menu bar instead of closing the menu.
-- **Fix Ride Objects:** Nigel now rides along on an object that stands on a moving platform. In the original he slides off; this is a bug fix.
-- **Live Gaia Effect:** the Gaia rocks stay in the world while the screen scrolls.
+- **Save / Load State** - anywhere, 4 slots with picture; normal saves untouched (off)
+- **Quick Items** - consumables on two buttons, shown in the HUD (on)
+- **Quick Equip** - R1 + direction swaps equipment without the menu (on)
+- **Achievements** - 16 of your own, list in Options > Achievements; earlier saves count
+- **Item Info** - short description under the cursor (off)
+- **Buy Quantity** - several items per purchase (on)
+- **Better Menu** - B in Use / Equip returns to the menu bar (on)
+- **Fix Ride Objects** - Nigel rides objects on moving platforms (original bug) (on)
+- **Live Gaia Effect** - Gaia rocks stay in the world while scrolling (on)
 
-**Difficulty / Help:** damage taken (25 % to 200 %), enemy HP (50 % to 300 %) and *Friday Hints* (on by default; press Select and Friday flies out of Nigel's bag and tells you where to go next). The hints follow your progress and only mention what Nigel has actually been told: if you listened to an optional character, Friday remembers it (per save file) and gets more precise. In English, German, French, Korean and Japanese.
+**Difficulty / Help**
+- Damage taken 25 % to 200 %, enemy HP 50 % to 300 %
+- **Friday Hints** - Select: Friday says where to go next, no spoilers (on)
 
-**World map** (R3 on the controller, M on the keyboard; changeable in Keybindings): an isometric map of every room you have visited, drawn like the game itself. Scroll with the D-pad, zoom with L1 / R1; rooms you have not been to stay grey shapes (no spoilers). The music keeps playing while the map is open.
+**World map** (R3 / M) - isometric map of visited rooms, unvisited ones grey.
 
-**Keybindings:** every action can be remapped, for both controller and keyboard, including the keyboard directions; one row switches the keyboard to W A S D.
+**Keybindings:** every action remappable (controller + keyboard, incl. directions); one row switches to W A S D.
 
-**Language / Region** (own options page):
-- **Language:** English, **Deutsch** (all dialogue, with the names of the original German release), **English (JP)** (every line rewritten in the tone of the Japanese original: its jokes, characters' voices and the scenes the Western release toned down), **Francais**, **Español**, **Italiano**, **Russian**, **Ukrainian** and **Korean** (all translated in the Japanese original's tone), and **Japanese**: the original Japanese text, only with your own Japanese ROM in the same folder as your ROM (see [Download and start](#download-and-start)). The translations are written with Claude (see below) and not all have been read by native speakers yet; corrections are very welcome.
-- **Mod Workshop (Options > Mods):** change any text of your language, the character names and the music, right in the game (controller, keyboard or mouse). Your texts apply at once with START; your own songs (`.ogg` / `.mp3` in the Mods folder) replace the game's music, matched to its loudness. Import texts from others, export your own, switch your mods off and on. Please send us your corrections in a GitHub issue so every player gets them. Step by step: [MOD_WORKSHOP.md](MOD_WORKSHOP.md).
-- **Names:** localized or the Japanese original names (Ryle instead of Nigel, ...). **Items:** the four items that are different things in the Japanese original (also needs the Japanese ROM).
-- **Bath Scene** (on by default): restores the scene in Kayla's room at Mercator castle that the Western releases block with a maid on the door (the Japanese release lets you in; the scene itself is in every version's data).
-- **Ending** (Original by default): *Original* is the story of the Japanese and German releases (the treasure sinks into the depths, no gold is added); *Alternate* is the English release ("We're rich!", the gold counter rises).
-
-**Defaults for a new install:** 16:9, Full Height, CRT Pro filter, Lighting with Day / Night and all its effects, Sword Effects, Map Behind Text, Sprint, Native Pace, Quick Items, Quick Equip, Buy Quantity, Better Menu, Fix Ride Objects, Live Gaia Effect, Friday Hints and Bath Scene are **on**. **Off** (the original behaviour) until you switch them on: Modern HUD (HUD: Original), Shadows, Boot Colors, Fast Forward, Quick Save and Item Info. Change anything you like in Options.
+**Language / Region**
+- **Language** - English, **Deutsch** (original German names), **English (JP)** (Japanese-original tone), Francais, Español, Italiano, Russian, Ukrainian, Korean, **Japanese** (needs the Japanese ROM, see [Download and start](#download-and-start)); translations made with Claude, corrections welcome
+- **Mod Workshop** (Options > Mods) - own texts, names and music (`.ogg` / `.mp3`) in-game; [MOD_WORKSHOP.md](MOD_WORKSHOP.md)
+- **Names** - localized or Japanese originals (Ryle for Nigel, ...)
+- **Items** - the four items that differ in the Japanese original (needs the Japanese ROM)
+- **Bath Scene** - restores Kayla's room scene at Mercator castle (on)
+- **Ending** - *Original* (Japanese / German: treasure sinks) or *Alternate* (English: "We're rich!") (Original)
 
 ## Vision and what comes next
 
