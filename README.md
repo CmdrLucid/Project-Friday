@@ -15,14 +15,12 @@ Non-commercial, open source, a hobby project. Not affiliated with Sega or Climax
 
 ## Download and start
 
-Get the latest release from the [Releases page](https://github.com/cmdrlucid/Project-Friday/releases):
+[Releases page](https://github.com/cmdrlucid/Project-Friday/releases):
 
-- **Steam Deck / Linux:** `Project-Friday-x86_64.AppImage`. Make it executable, start it and pick your ROM. The first start builds the game from your ROM (this takes a few minutes); later starts go straight into the game. On the Deck, add it in Desktop mode via *Steam > Add a Non-Steam Game*.
-- **Windows 10 / 11 (experimental):** `Project-Friday-Setup.exe`. Run it, pick a folder (your user folder by default, no admin rights needed) and start Project-Friday from the Start menu; uninstall in *Settings > Apps*. Windows may warn that the file is unknown (it is not signed): *More info > Run anyway*. The same files also come as `Project-Friday-windows-x64.zip` (extract the whole zip, start `Project-Friday.exe`).
-
-You need a supported ROM (US or European version), described under [Compatible ROMs](#compatible-roms).
-
-**Japanese text and Japanese items (optional):** the language *Japanese* (the original Japanese text) and the option *Items: Japanese* (the four items that are different things in the Japanese original) are read from **your own Japanese ROM**. Put it **in the same folder as your US / European ROM** (any file name); the game finds it at every start. Without it the two options are hidden or stay on *Original*. It is only a source of text and pictures: you still start the game with the US or European ROM.
+- **Steam Deck / Linux:** `Project-Friday-x86_64.AppImage` - make executable, start, pick your ROM; first start builds the game (a few minutes). Deck: *Steam > Add a Non-Steam Game* in Desktop mode.
+- **Windows 10 / 11 (experimental):** `Project-Friday-Setup.exe` (no admin rights; unsigned: *More info > Run anyway*) or `Project-Friday-windows-x64.zip` (extract all, start `Project-Friday.exe`).
+- Needs a supported US or European ROM, see [Compatible ROMs](#compatible-roms).
+- **Optional Japanese ROM** (same folder as your ROM, any name): unlocks the *Japanese* language and *Items: Japanese*; only a text / picture source, you still play with the US / EU ROM.
 
 | Version | SHA-1 |
 |---|---|
@@ -91,66 +89,62 @@ You need a supported ROM (US or European version), described under [Compatible R
 
 ## Vision and what comes next
 
-The goal is the **definitive way to play Landstalker on PC and Steam Deck**: the original game at its core, with modern comfort and graphics switched on out of the box, and the original look and feel always one menu away. Planned or being looked at (no promises, this is a hobby project):
+Goal: the definitive way to play Landstalker on PC and Steam Deck - modern by default, the original one menu away. Planned (hobby project, no promises):
 
-- **More comfort features and fixes**, driven by player feedback. Suggestions are welcome in [Discussions](https://github.com/cmdrlucid/Project-Friday/discussions) / Issues.
-- **Seamless room transitions** (prototype exists, paused) and **HD texture packs** for the 2D picture (tools exist, paused until there are textures).
-- **A 3D remake** ([`remake/`](remake/README.md), early stage): the recompiled game stays the logic core, and a new front end draws the world as hand-made 3D models in a "toy diorama" style, with the sprites kept. Assets are made and approved one at a time.
-- **Modding:** the in-game Mod Workshop does texts, names and music today; thousands of functions, variables and tables are named and documented ([`landstalker/docs/`](landstalker/docs/INDEX.md)) as groundwork for more (items, scripts, importing fan translation patches).
-- **Windows** is built and tested automatically but is still experimental. Reports from real PCs help a lot.
+- More comfort features and fixes from player feedback ([Discussions](https://github.com/cmdrlucid/Project-Friday/discussions) / Issues)
+- Seamless room transitions and HD texture packs (paused)
+- A 3D remake in a "toy diorama" style, sprites kept ([`remake/`](remake/README.md), early)
+- More modding, built on thousands of documented names ([`landstalker/docs/`](landstalker/docs/INDEX.md))
+- Windows: experimental, reports from real PCs welcome
 
 ## Compatible ROMs
 
-Two ROMs are supported, both as a raw 2 MB dump (`.md`, `.bin` or `.gen`, 2,097,152 bytes) of *Landstalker: The Treasures of King Nole* for the Mega Drive / Genesis:
+*Landstalker: The Treasures of King Nole* (Mega Drive / Genesis), raw 2 MB dump (`.md` / `.bin` / `.gen`, 2,097,152 bytes):
 
 | Version | SHA-1 |
 |---|---|
 | **US** | `24345e29427b000b90df778965dd8834300a9dde` |
 | **Europe** | `9fbadc86319936855831ecd096d82d716b304215` |
 
-The European version is the US game with 50 Hz timing constants; the game still runs at the speed of the US version. European support is new and has had less play testing than the US version.
+- Europe = US game with 50 Hz constants, runs at US speed; less play-tested.
+- Checked at every start. Not supported: other / patched / translated dumps, `.smd`, zipped ROMs.
 
-The launcher checks size and SHA-1 at every start and refuses any other file with a message. Not supported: other dumps or patched / translated ROMs, `.smd` (interleaved) dumps and ROMs inside zip files (convert / unpack them first).
+## For developers
 
-- Project: [`landstalker/`](landstalker/README.md) (build instructions, tools, documentation)
-- Entry point for the documentation: [`landstalker/docs/HANDOFF.md`](landstalker/docs/HANDOFF.md), then `LESSONS.md` and `INDEX.md`
-- Workflow: work happens on `dev`; `main` is the last state verified on a Steam Deck
-- Formerly called *ProjectL* (the repository and the project were renamed to Project-Friday; GitHub redirects the old address)
+- Project, build, tools: [`landstalker/`](landstalker/README.md); docs start at [`landstalker/docs/HANDOFF.md`](landstalker/docs/HANDOFF.md)
+- Work happens on `dev`; `main` = last state verified on a Steam Deck
+- Formerly *ProjectL* (old address redirects)
 
-## Credits and what is used from whom
+## Credits
 
-This project stands on the work of others. Thank you!
-
-| Project / people | What we use it for |
+| Who | Used for |
 |---|---|
-| **Landstalker** (Climax Entertainment / Sega, 1992) | The game itself. We own none of it; you need your own legal ROM. |
-| [**genrecomp**](https://github.com/sp00nznet/genrecomp) by sp00nznet (MIT) | The recompiler: turns the 68000 code of the ROM into C on your machine, plus the runtime around it. `build.sh` downloads it and applies our patches (`landstalker/tools/patch_*.py`); the patched copy is not part of this repo. |
-| [**Genesis Plus GX**](https://github.com/ekeeke/Genesis-Plus-GX) by Eke-Eke, Charles MacDonald and others (own non-commercial licence; contains the 68000 core Musashi by Karl Stenerud, also free for non-commercial use only, and code of the MAME team) | Emulation of the Mega Drive chips (video, sound, I/O) inside genrecomp. We patch it (widescreen, filters, sound mixing, timing). **Because of its licence, builds of this project must stay non-commercial.** |
-| [**lordmir/landstalker_disasm**](https://github.com/lordmir/landstalker_disasm) | Human-made disassembly: its labels give code / data boundaries and thousands of names (`landstalker/docs/symbols.json`, tier `auto-seq`). Used locally, not copied into the repo. |
-| [**lordmir/landstalker_editor**](https://github.com/lordmir/landstalker_editor) | Documentation of data formats (maps, entities, text) as a reference when checking the loaded data. |
-| [**Dinopony/landstalker-lib**](https://github.com/Dinopony/landstalker-lib) | Room names, entity types, items, story flags and ROM table offsets (`docs/ROOMS.md`, `ENTITIES.md`, `ITEMS.md`, `FLAGS.md`, imported by `tools/import_rooms.py`, `tools/import_lib_constants.py`). |
-| [**opojp**](https://github.com/opojp) (MIT, used with his permission) | The world map: the isometric map drawing code and the hand-placed room layout (`landstalker/tools/worldmap/`). |
-| [**paul-met**](https://github.com/paul-met) | Help with the Russian translation (texts revised by a native speaker). |
-| [**SDL2**](https://www.libsdl.org/) (zlib licence) | Window, graphics output, audio and controller input. |
-| [**Galmuri**](https://github.com/quiple/galmuri) by Lee Minseo (SIL Open Font License) | The letters of the Mod Workshop in every language. |
-| **Tremor** (BSD) and **minimp3** (CC0), both inside Genesis Plus GX | Playing your own songs (`.ogg` / `.mp3`). |
-| [**Zig**](https://ziglang.org/) (MIT) | The C compiler that builds the game on your machine from your ROM (bundled in the release packages; `zig cc`, also cross-builds the Windows package). |
-| [**Python**](https://www.python.org/) (PSF licence) | Runs the launcher and the patch tools; the Windows package bundles the embeddable distribution. |
-| [**Capstone**](https://www.capstone-engine.org/) (BSD 3-clause) | 68000 disassembly in our analysis tools (`tools/disasm.py` and others). |
+| **Landstalker** (Climax Entertainment / Sega, 1992) | The game; not ours, bring your own ROM |
+| [**genrecomp**](https://github.com/sp00nznet/genrecomp) by sp00nznet (MIT) | The recompiler + runtime; downloaded and patched by `build.sh`, not in this repo |
+| [**Genesis Plus GX**](https://github.com/ekeeke/Genesis-Plus-GX) by Eke-Eke, Charles MacDonald et al. (non-commercial licence; includes Musashi by Karl Stenerud, non-commercial, and MAME code) | Mega Drive chip emulation inside genrecomp, patched by us. **Builds must stay non-commercial.** |
+| [**lordmir/landstalker_disasm**](https://github.com/lordmir/landstalker_disasm) | Labels / names (`symbols.json`, tier `auto-seq`); used locally, not copied |
+| [**lordmir/landstalker_editor**](https://github.com/lordmir/landstalker_editor) | Data format reference |
+| [**Dinopony/landstalker-lib**](https://github.com/Dinopony/landstalker-lib) | Room, entity, item, flag names + ROM tables (`docs/ROOMS.md` etc.) |
+| [**opojp**](https://github.com/opojp) (MIT, with permission) | World map drawing code + room layout (`tools/worldmap/`) |
+| [**paul-met**](https://github.com/paul-met) | Russian translation review |
+| [**SDL2**](https://www.libsdl.org/) (zlib) | Window, graphics, audio, controllers |
+| [**Galmuri**](https://github.com/quiple/galmuri) by Lee Minseo (OFL) | Mod Workshop font |
+| **Tremor** (BSD), **minimp3** (CC0), in Genesis Plus GX | Own songs (`.ogg` / `.mp3`) |
+| [**Zig**](https://ziglang.org/) (MIT) | C compiler that builds the game on your machine (bundled) |
+| [**Python**](https://www.python.org/) (PSF) | Launcher + patch tools (bundled on Windows) |
+| [**Capstone**](https://www.capstone-engine.org/) (BSD-3) | 68000 disassembly in our tools |
 
-Details and licence notes: [`landstalker/README.md`](landstalker/README.md). If you think someone is missing here, please open an issue.
+Licence details: [`landstalker/README.md`](landstalker/README.md). Someone missing? Please open an issue.
 
 ## License
 
-The files of this repository (patches, tools, launcher, documentation) are under the [MIT License](LICENSE).
-**A built game is non-commercial only:** it contains Genesis Plus GX and Musashi, which are free for non-commercial use only
-(see the table above). Landstalker itself belongs to Sega / Climax Entertainment; this repository contains no ROM, no game data
-and no code generated from the ROM. The game code is generated locally on your machine from your own ROM when you build and is never committed.
+- Repository files (patches, tools, launcher, docs): [MIT](LICENSE)
+- **A built game is non-commercial only** (contains Genesis Plus GX and Musashi)
+- No ROM, game data or ROM-generated code in this repo; the game code is generated on your machine from your ROM
+- Landstalker belongs to Sega / Climax Entertainment
 
-## How AI is used in this project
+## How AI is used
 
-This project is built with **Claude** (Claude Code, an AI assistant by Anthropic). To be fully transparent:
-
-- **All code is written by Claude:** the recompilation patches, tools, launcher, packaging scripts, test aids and the documentation (including this README). Many commits carry a `Co-Authored-By: Claude` line.
-- **CmdrLucid provides the ideas and does the testing:** what should be built, feature wishes, decisions (for example the release approach and the licence), and playing the game on a real Steam Deck to judge look, sound and feel. Claude can only run the game without a screen, so everything that has to be seen or heard is confirmed by CmdrLucid (the documentation says which checks are still open).
-- **Limits:** Claude makes mistakes. Results are checked with automated comparisons (RAM dumps against the reference emulator core, replays) and by playing, but the code has not been audited by a human programmer. Please report bugs as issues.
+- **All code and docs are written by Claude** (Claude Code by Anthropic); commits carry `Co-Authored-By: Claude`
+- **CmdrLucid:** ideas, decisions, and testing on a real Steam Deck (look, sound, feel)
+- **Limits:** Claude makes mistakes; checked by automated comparisons (RAM dumps, replays) and playing, not audited by a human programmer. Please report bugs.
