@@ -9011,5 +9011,95 @@
   "uk": "Вороги чекають на зону «Почати бій» (див. Вороги).",
   "ko": "적이 '전투 시작' 영역을 기다립니다 (적 참고).",
   "ja": "てきは「たたかい かいし」を まつ (てき を みる)。"
+ },
+ "No exits": {
+  "de": "Keine Ausgänge",
+  "fr": "Aucune sortie",
+  "es": "Sin salidas",
+  "it": "Nessuna uscita",
+  "ru": "Нет выходов",
+  "uk": "Немає виходів",
+  "ko": "출구 없음",
+  "ja": "でぐち なし"
+ },
+ "%d of %d": {
+  "de": "%d von %d",
+  "fr": "%d sur %d",
+  "es": "%d de %d",
+  "it": "%d di %d",
+  "ru": "%d из %d",
+  "uk": "%d з %d",
+  "ko": "%d / %d",
+  "ja": "%d / %d"
+ },
+ "Shuts exits": {
+  "de": "Schließt Ausgänge",
+  "fr": "Ferme les sorties",
+  "es": "Cierra salidas",
+  "it": "Chiude le uscite",
+  "ru": "Закрывает выходы",
+  "uk": "Зачиняє виходи",
+  "ko": "출구를 닫음",
+  "ja": "でぐちを とじる"
+ },
+ "Iron gates shut every exit in this fight until every enemy is defeated.": {
+  "de": "In diesem Kampf schließen Eisengitter jeden Ausgang, bis jeder Gegner besiegt ist.",
+  "fr": "Dans ce combat, des grilles ferment chaque sortie jusqu'à ce que tous les ennemis soient vaincus.",
+  "es": "En este combate, rejas de hierro cierran cada salida hasta vencer a todos los enemigos.",
+  "it": "In questo scontro, grate di ferro chiudono ogni uscita finché tutti i nemici sono sconfitti.",
+  "ru": "В этом бою железные решётки закрывают все выходы, пока не побеждены все враги.",
+  "uk": "У цьому бою залізні ґрати зачиняють усі виходи, доки не переможено всіх ворогів.",
+  "ko": "이 전투에서는 모든 적을 물리칠 때까지 철창이 모든 출구를 닫습니다.",
+  "ja": "この たたかいでは てきを ぜんぶ たおすまで てつごうしが すべての でぐちを とじる。"
+ },
+ "No exit shuts in this fight.": {
+  "de": "In diesem Kampf schließt sich kein Ausgang.",
+  "fr": "Aucune sortie ne se ferme dans ce combat.",
+  "es": "Ninguna salida se cierra en este combate.",
+  "it": "Nessuna uscita si chiude in questo scontro.",
+  "ru": "В этом бою выходы не закрываются.",
+  "uk": "У цьому бою жоден вихід не зачиняється.",
+  "ko": "이 전투에서는 출구가 닫히지 않습니다.",
+  "ja": "この たたかいでは でぐちは とじない。"
+ },
+ "Iron gate in fights": {
+  "de": "Gitter bei Kampf",
+  "fr": "Grille en combat",
+  "es": "Reja en combate",
+  "it": "Grata in battaglia",
+  "ru": "Решётка в бою",
+  "uk": "Ґрати в бою",
+  "ko": "전투 시 철창",
+  "ja": "たたかいで こうし"
+ },
+ "Shuts": {
+  "de": "Schließt",
+  "fr": "Ferme",
+  "es": "Cierra",
+  "it": "Chiude",
+  "ru": "Закрывает",
+  "uk": "Зачиняє",
+  "ko": "닫음",
+  "ja": "とじる"
+ },
+ "Choose where it leads. Iron gate: in a fight an iron gate shuts this exit until every enemy of the room is defeated.": {
+  "de": "Wähle, wohin er führt. Gitter: Im Kampf schließt ein Eisengitter diesen Ausgang, bis jeder Gegner im Raum besiegt ist.",
+  "fr": "Choisissez où elle mène. Grille : en combat, une grille ferme cette sortie jusqu'à ce que tous les ennemis de la salle soient vaincus.",
+  "es": "Elige adónde lleva. Reja: en combate, una reja cierra esta salida hasta vencer a todos los enemigos de la sala.",
+  "it": "Scegli dove porta. Grata: in battaglia una grata chiude questa uscita finché tutti i nemici della stanza sono sconfitti.",
+  "ru": "Выбери, куда он ведёт. Решётка: в бою решётка закрывает этот выход, пока не побеждены все враги комнаты.",
+  "uk": "Обери, куди він веде. Ґрати: у бою ґрати зачиняють цей вихід, доки не переможено всіх ворогів кімнати.",
+  "ko": "어디로 가는지 고르세요. 철창: 전투 중 방의 모든 적을 물리칠 때까지 철창이 이 출구를 닫습니다.",
+  "ja": "いきさきを えらぶ。こうし: たたかいでは へやの てきを ぜんぶ たおすまで こうしが この でぐちを とじる。"
+ },
+ "When the fight starts, iron gates shut these exits until every enemy is defeated.": {
+  "de": "Beginnt der Kampf, schließen Eisengitter diese Ausgänge, bis jeder Gegner besiegt ist.",
+  "fr": "Quand le combat commence, des grilles ferment ces sorties jusqu'à ce que tous les ennemis soient vaincus.",
+  "es": "Al empezar el combate, rejas de hierro cierran estas salidas hasta vencer a todos los enemigos.",
+  "it": "Quando inizia lo scontro, grate di ferro chiudono queste uscite finché tutti i nemici sono sconfitti.",
+  "ru": "Когда начинается бой, железные решётки закрывают эти выходы, пока не побеждены все враги.",
+  "uk": "Коли починається бій, залізні ґрати зачиняють ці виходи, доки не переможено всіх ворогів.",
+  "ko": "전투가 시작되면 모든 적을 물리칠 때까지 철창이 이 출구들을 닫습니다.",
+  "ja": "たたかいが はじまると てきを ぜんぶ たおすまで てつごうしが この でぐちを とじる。"
  }
 }

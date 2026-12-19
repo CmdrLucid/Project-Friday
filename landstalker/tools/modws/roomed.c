@@ -1251,7 +1251,8 @@ static void lk_re_page(void) {
     else if (re_rect) { for (int yy = (re_ry < re_cy ? re_ry : re_cy); yy <= (re_ry > re_cy ? re_ry : re_cy); yy++) for (int xx = (re_rx < re_cx ? re_rx : re_cx); xx <= (re_rx > re_cx ? re_rx : re_cx); xx++) re_diamond(xx, yy, WS_GOLD, 140, 40, re_cx0, re_cy0, re_cx1, re_cy1); }
     if (re_cat_sel == 1 && re_tool == 0 && !re_plan && re_items(1, re_item)) { const lkc_elem *e = lkr_elem(re_cat, re_items(1, re_item)); if (e) { int h = re_m.h[re_cx][re_cy], shx = 16 * (re_cx - re_cy), shy = 8 * (re_cx + re_cy) - 16 * h;   /* ghost of the element at the cursor */
             const int Z = 1 << re_z; for (int j = 0; j < e->h; j += Z) for (int i = 0; i < e->w; i += Z) { uint16_t c = e->pix[j * e->w + i]; if (c == 0xFFFF) continue; int X = (int)floor((double)(e->rx + i + shx - re_vx) / Z) + re_cx0, Y = (int)floor((double)(e->ry + j + shy - re_vy) / Z) + re_cy0; if (X >= re_cx0 && Y >= re_cy0 && X < re_cx1 && Y < re_cy1) re_blend(X, Y, re_rgb(c), 150); } } }
-    if (re_cat_sel == 3) for (int i = 0; i < re_m.ne; i++) { const re_exit *q = &re_m.e[i]; if (i == re_selx) continue; for (int k = 0; k < q->width; k++) { const int ex = q->x + ((q->dir == 0 || q->dir == 2) ? k : 0), ey = q->y + ((q->dir == 1 || q->dir == 3) ? k : 0); if (ex < re_m.W && ey < re_m.H) re_diamond(ex, ey, 0xFF40D0F0u, 160, 40, re_cx0, re_cy0, re_cx1, re_cy1); } }   /* all exits in 'Exits' (an exit without a look is invisible otherwise) */
+    if (re_cat_sel == 3) for (int i = 0; i < re_m.ne; i++) { const re_exit *q = &re_m.e[i]; if (i == re_selx) continue; for (int k = 0; k < q->width; k++) { const int ex = q->x + ((q->dir == 0 || q->dir == 2) ? k : 0), ey = q->y + ((q->dir == 1 || q->dir == 3) ? k : 0); if (ex < re_m.W && ey < re_m.H) re_diamond(ex, ey, q->lock ? 0xFFFF5040u : 0xFF40D0F0u, 160, q->lock ? 70 : 40, re_cx0, re_cy0, re_cx1, re_cy1); } }   /* all exits in 'Exits' (an exit without a look is invisible otherwise); red = an iron gate in fights (2026-12-19) */
+    if (re_cat_sel == 6 || re_cat_sel == 8) for (int i = 0; i < re_m.ne; i++) { const re_exit *q = &re_m.e[i]; if (!q->lock) continue; for (int k = 0; k < q->width; k++) { const int ex = q->x + ((q->dir == 0 || q->dir == 2) ? k : 0), ey = q->y + ((q->dir == 1 || q->dir == 3) ? k : 0); if (ex < re_m.W && ey < re_m.H) re_diamond(ex, ey, 0xFFFF5040u, 200, 70, re_cx0, re_cy0, re_cx1, re_cy1); } }   /* enemies / triggers: the exits a fight shuts, red (2026-12-19, user) */
     if (re_cat_sel == 3 && re_selx >= 0 && re_selx < re_m.ne) { const re_exit *q = &re_m.e[re_selx]; for (int k = 0; k < q->width; k++) { const int ex = q->x + ((q->dir == 0 || q->dir == 2) ? k : 0), ey = q->y + ((q->dir == 1 || q->dir == 3) ? k : 0); if (ex < re_m.W && ey < re_m.H) re_diamond(ex, ey, 0xFF40D0F0u, 255, 110, re_cx0, re_cy0, re_cx1, re_cy1); } }   /* the chosen exit: cyan */
     re_diamond(re_cx, re_cy, WS_GOLD, 255, 60, re_cx0, re_cy0, re_cx1, re_cy1);
     if (re_plan && re_cat_sel == 1 && re_tool == 0 && re_cat && re_items(1, re_item)) {   /* Plan: the chosen object see-through at the cursor before it is set (as the View's ghost; user 2026-12-12) */
@@ -1371,11 +1372,11 @@ static void lk_re_page(void) {
             if (i == re_tsel) { re_pill(px + 8, yy - 1, pw - 16, 13, RE_CARD); ws_rect(px + 8, yy, 2, 11, WS_GOLD); } ws_text(px + 14, yy, nb, cur ? WS_GOLD : RE_TXT, pw - 40); if (cur) ws_text(px + pw - 22, yy, "*", WS_GOLD, 0);
             ws_hit(px + 6, yy - 1, px + pw - 6, yy + 11, WSH_RE, REH_XT * 100 + i, NULL); yy += 13; }
         yy += 8;
-        re_srow(px, yy, pw, RH, lk_ws_tr("Locked until cleared"), lk_ws_tr(q->lock ? "On" : "Off"), 0, 0, REH_XLOCK * 100, REH_XLOCK * 100, -1, -1, RE_TXT); yy += RH;
+        re_srow(px, yy, pw, RH, lk_ws_tr("Iron gate in fights"), lk_ws_tr(q->lock ? "Shuts" : "Off"), 0, 0, REH_XLOCK * 100, REH_XLOCK * 100, -1, -1, q->lock ? 0xFFFF7050u : RE_DIM);   /* (2026-12-19, user: more visible) */ yy += RH;
         { char sb[120]; re_sw_text(sb, sizeof sb, q->swp, &q->swoff); const int tyy = re_typing == 8 && q->swp > 0 && re_tswn == q->swp - 1;
           re_srow(px, yy, pw, RH, lk_ws_tr("Open only while"), tyy ? re_tbuf : sb, 0, 0, REH_XSW * 100, REH_XSW * 100 + 1, REH_XSW * 100 + 2, -1, q->swp > 0 ? WS_GOLD : RE_DIM); yy += RH; }
         ws_rect(px + 1, yy, pw - 2, 1, RE_LINE); yy += 4;
-        ws_wrap(px + 10, yy, pw - 20, 2, lk_ws_trk("Choose where it leads. Locked: shut until every enemy of the room is defeated."), RE_DIM);
+        ws_wrap(px + 10, yy, pw - 20, 2, lk_ws_trk("Choose where it leads. Iron gate: in a fight an iron gate shuts this exit until every enemy of the room is defeated."), RE_DIM);
         yy = py + ph - 20;
         { const char *dt = lk_ws_tr("Delete exit"), *ok = lk_ws_tr("Done"); const int w1 = ws_tw(dt) + 14, w2 = ws_tw(ok) + 14;
           re_pill(px + 6, yy, w1, 15, 0xFF6A2A30u); ws_text(px + 13, yy + 1, dt, RE_TXT, 0); ws_hit(px + 6, yy, px + 6 + w1, yy + 15, WSH_RE, REH_DELX * 100, NULL);
@@ -1392,7 +1393,11 @@ static void lk_re_page(void) {
         if (pl) { static const char *const K[3] = { "Stays on", "Only while pressed", "Toggles" }; const int hk = T->hold < 0 || T->hold > 2 ? 0 : T->hold;
             re_srow(px, yy, pw, RH, lk_ws_tr("Kind"), lk_ws_tr(K[hk]), re_tprow == RE_NTACT + 1, 0, REH_THOLD * 100 + 0, REH_THOLD * 100 + 1, -1, REH_THOLD * 100 + 9, RE_TXT); yy += RH; }
         re_srow(px, yy, pw, RH, lk_ws_tr("Action"), act >= 0 ? lk_ws_tr(re_tacts[act].label) : lk_ws_tr("Nothing"), re_tprow < RE_NTACT, 0, REH_TACT * 100 + 50, REH_TACT * 100 + 51, -1, REH_TACT * 100 + 59, act >= 0 ? RE_TXT : RE_DIM); yy += RH;
-        { char sb[120]; re_sw_text(sb, sizeof sb, T->swp, NULL); const int tyy = re_typing == 8 && T->swp > 0 && re_tswn == T->swp - 1;
+        const int fga = act >= 0 && !strcmp(re_tacts[act].json, "fight");   /* (2026-12-19, user: the fight says which exits it shuts) */
+        if (fga) { int nl = 0; char vb2[40]; for (int i = 0; i < re_m.ne; i++) nl += re_m.e[i].lock != 0;
+          if (!re_m.ne) snprintf(vb2, sizeof vb2, "%s", lk_ws_tr("No exits")); else if (nl == re_m.ne) snprintf(vb2, sizeof vb2, "%s (%d)", lk_ws_tr("All"), nl); else if (!nl) snprintf(vb2, sizeof vb2, "%s", lk_ws_tr("None")); else snprintf(vb2, sizeof vb2, lk_ws_tr("%d of %d"), nl, re_m.ne);
+          re_srow(px, yy, pw, RH, lk_ws_tr("Shuts exits"), vb2, re_tprow == RE_NTACT, !re_m.ne, re_m.ne ? REH_TSW * 100 + 0 : -1, re_m.ne ? REH_TSW * 100 + 1 : -1, re_m.ne ? REH_TSW * 100 + 2 : -1, -1, nl ? 0xFFFF7050u : RE_DIM); yy += RH; }
+        else { char sb[120]; re_sw_text(sb, sizeof sb, T->swp, NULL); const int tyy = re_typing == 8 && T->swp > 0 && re_tswn == T->swp - 1;
           re_srow(px, yy, pw, RH, lk_ws_tr("Switch"), tyy ? re_tbuf : sb, re_tprow == RE_NTACT, !swa, swa ? REH_TSW * 100 + 0 : -1, swa ? REH_TSW * 100 + 1 : -1, swa ? REH_TSW * 100 + 2 : -1, -1, T->swp > 0 ? WS_GOLD : RE_DIM); yy += RH; }
         ws_rect(px + 1, yy, pw - 2, 1, RE_LINE);
         if (ntx) { const int r0 = RE_NTACT + 1 + pl; yy += 6;   /* the 'text' pages (as a figure's pages: click = type, x = delete, '+ New page') */
@@ -1405,7 +1410,7 @@ static void lk_re_page(void) {
                 if (re_tprow == r0 + T->npage) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 14; } }
         yy += 4;
         { static const char *const KH[3] = { "Jump on it once: it stays on.", "On while {hero}, a crate or a vase stands on it.", "Every new jump switches it on or off." };
-          const char *h = w1 ? w1 : re_tprow == RE_NTACT + 1 && pl ? lk_ws_tr(KH[T->hold < 0 || T->hold > 2 ? 0 : T->hold]) : re_tprow == RE_NTACT ? lk_ws_tr("The switch this action turns on or off. Exits and chests in any room can wait for it.") : act >= 0 ? lk_ws_tr(re_tacts[act].help) : "";
+          const char *h = w1 ? w1 : re_tprow == RE_NTACT + 1 && pl ? lk_ws_tr(KH[T->hold < 0 || T->hold > 2 ? 0 : T->hold]) : re_tprow == RE_NTACT && fga ? lk_ws_tr("When the fight starts, iron gates shut these exits until every enemy is defeated.") : re_tprow == RE_NTACT ? lk_ws_tr("The switch this action turns on or off. Exits and chests in any room can wait for it.") : act >= 0 ? lk_ws_tr(re_tacts[act].help) : "";
           ws_wrap(px + 10, yy, pw - 20, 2, h, w1 ? WS_GOLD : RE_DIM); }
         yy = py + ph - 20;
         { const char *dt = lk_ws_tr(pl ? "Delete floor switch" : "Delete area"), *ok = lk_ws_tr("Done"); const int b1 = ws_tw(dt) + 14, b2 = ws_tw(ok) + 14;
@@ -1586,7 +1591,10 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_TPG: if (re_selt >= 0 && re_selt < re_m.nt && arg <= re_m.t[re_selt].npage && arg < RE_FPG) { re_trig *T = &re_m.t[re_selt]; re_typing = 9; re_tpage = arg; re_tprow = RE_NTACT + 1 + (T->plate > 0) + arg;   /* a 'text' page (2026-12-18): type it (arg = npage: a new one) */
         if (arg < T->npage) snprintf(re_tbuf, sizeof re_tbuf, "%s", T->page[arg]); else re_tbuf[0] = 0; SDL_StartTextInput(); } return 1;
     case REH_TPDEL: if (re_selt >= 0 && re_selt < re_m.nt && arg < re_m.t[re_selt].npage) { re_trig *T = &re_m.t[re_selt]; for (int k = arg; k + 1 < T->npage; k++) memcpy(T->page[k], T->page[k + 1], sizeof T->page[0]); T->npage--; re_snap(); } return 1;
-    case REH_TSW: if (re_selt >= 0 && re_selt < re_m.nt) { re_trig *T = &re_m.t[re_selt]; re_tprow = RE_NTACT;   /* the switch of a trigger area / floor switch (2026-12-18): < > choose, a click on the name = rename */
+    case REH_TSW: if (re_selt >= 0 && re_selt < re_m.nt) { re_trig *T = &re_m.t[re_selt]; re_tprow = RE_NTACT;
+        if (T->acts & re_tbit("fight")) { int nl = 0; for (int i = 0; i < re_m.ne; i++) nl += re_m.e[i].lock != 0;   /* a fight: the row 'Shuts exits' (2026-12-19, user): right = all exits, left = none, A = flip */
+            if (!re_m.ne) return 1; const int on = arg == 1 ? 1 : arg == 0 ? 0 : nl < re_m.ne; for (int i = 0; i < re_m.ne; i++) re_m.e[i].lock = on;
+            re_say(on ? "Iron gates shut every exit in this fight until every enemy is defeated." : "No exit shuts in this fight.", on ? WS_GOLD : WS_GREEN); re_snap(); return 1; }   /* the switch of a trigger area / floor switch (2026-12-18): < > choose, a click on the name = rename */
         if (arg == 2 && T->swp > 0) { re_typing = 8; re_tswn = T->swp - 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_sw_name(re_tswn)); SDL_StartTextInput(); return 1; }
         re_sw_step(&T->swp, NULL, arg == 0 ? -1 : 1); re_snap(); } return 1;
     case REH_THOLD: if (re_selt >= 0 && re_selt < re_m.nt) { re_trig *T = &re_m.t[re_selt]; re_tprow = RE_NTACT + 1; if (arg == 9) return 1; T->hold = ((T->hold < 0 || T->hold > 2 ? 0 : T->hold) + (arg == 1 ? 1 : 2)) % 3; re_snap(); } return 1;   /* the floor switch's kind (2026-12-18): 0 stays on, 1 only while pressed, 2 toggles */
