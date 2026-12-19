@@ -505,6 +505,8 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         P->pt[P->np][0] = x; P->pt[P->np][1] = y; P->pt[P->np][2] = same ? (lh < 15 ? lh + 1 : 15) : lh; P->np++; } re_snap(); { char b[120]; snprintf(b, sizeof b, lk_ws_tr("Waypoint %d set. Click the next cell, B = done."), P->np); re_say(b, WS_GREEN); } return; }
     if (!erase && tool == 0 && cat != 0 && cat != 2 && cat != 3 && cat != 5) for (int i = m->nf - 1; i >= 0; i--) { const re_fig *P = &m->f[i];   /* a click on a platform opens its window from every tab but the terrain ones (user 2026-12-19: 'I must know it lies in Game objects'); its picture covers its cell and the ones NW / NE of it */
         if (re_isplat(P) && x >= P->x - 1 && x <= P->x && y >= P->y - 1 && y <= P->y) { re_ppi = i; re_ppop = 1; re_pprow = 0; re_msg[0] = 0; return; } }
+    if (!erase && tool == 0 && cat != 0 && cat != 2 && cat != 3 && cat != 5) { const int k = re_figat(x, y);   /* user 2026-12-19: a click on ANY placed figure / enemy / chest opens its window, whatever tab is open (in Triggers an area / floor switch there comes first) */
+        if (k >= 0 && !(cat == 8 && re_tat(x, y) >= 0) && !re_isplat(&m->f[k])) { if (re_islift(&m->f[k])) { re_say("{hero} can lift it, carry it and set it down; on a floor switch it keeps the switch pressed. The eraser takes it away.", WS_GOLD); return; } re_fpi = k; re_fpop = 1; re_fprow = 0; re_msg[0] = 0; return; } }
     if (x >= m->W || y >= m->H) {   /* outside the room (only the floor pen gets here): the room grows, a rectangle at its second corner */
         if (x >= RE_N || y >= RE_N || erase || !re_inframe()) { re_say("Outside the room: paint floor there first (Floor, a height).", WS_RED); return; }
         if (tool != 1) re_grow(x, y); }
@@ -566,11 +568,12 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
         if (tool == 4) { if (m->gd[x][y]) for (int i = 0; re_items(5, i); i++) if (!strcmp(re_items(5, i), re_gk[m->gd[x][y] - 1])) re_item = i; re_tool = 0; return; }
         const int gq = tool == 3 ? 0 : (it ? re_gid(it) : -1); if (gq < 0) return; if (gq) re_recent(lkr_ground(re_cat, it));
         if (tool == 1) { if (!re_rect) { re_rect = 1; re_rx = x; re_ry = y; re_say("Rectangle: now the other corner.", WS_GOLD); return; }
-            re_rect = 0; for (int yy = (re_ry < y ? re_ry : y); yy <= (re_ry > y ? re_ry : y); yy++) for (int xx = (re_rx < x ? re_rx : x); xx <= (re_rx > x ? re_rx : x); xx++) m->gd[xx][yy] = (uint8_t)gq; re_snap(); return; }
+            re_rect = 0; for (int yy = (re_ry < y ? re_ry : y); yy <= (re_ry > y ? re_ry : y); yy++) for (int xx = (re_rx < x ? re_rx : x); xx <= (re_rx > x ? re_rx : x); xx++) { m->gd[xx][yy] = (uint8_t)gq; if (gq && !m->h[xx][yy] && xx < m->W && yy < m->H) m->h[xx][yy] = (uint8_t)m->g; } re_snap(); return; }   /* (holes inside get floor too, 2026-12-19) */
         if (tool == 2) { const int from = m->gd[x][y]; if (from == gq) return; static int st[RE_N * RE_N]; int sp = 0; st[sp++] = x * RE_N + y; m->gd[x][y] = (uint8_t)gq;
             while (sp) { int c = st[--sp], cx = c / RE_N, cy = c % RE_N; static const int D[4][2] = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
                 for (int d = 0; d < 4; d++) { int nx = cx + D[d][0], ny = cy + D[d][1]; if (nx < 0 || ny < 0 || nx >= m->W || ny >= m->H || m->gd[nx][ny] != from || !m->h[nx][ny]) continue; m->gd[nx][ny] = (uint8_t)gq; st[sp++] = nx * RE_N + ny; } }
             re_snap(); return; }
+        if (gq && !m->h[x][y]) { m->h[x][y] = (uint8_t)m->g; m->gd[x][y] = (uint8_t)gq; re_snap(); re_say("The hole is floor again (at the room's ground height).", WS_GREEN); return; }   /* user 2026-12-19: a ground painted onto a hole fills it (no need to know the Heights pen) */
         if (m->gd[x][y] == gq) return; m->gd[x][y] = (uint8_t)gq; re_snap(); return; }
     if (tool == 4) {   /* picker */
         int k = re_elat(x, y); if (k >= 0) { re_cat_sel = 1; for (int i = 0; re_items(1, i); i++) if (!strcmp(re_items(1, i), m->p[k].el)) re_item = i; re_tool = 0; return; }
@@ -1451,15 +1454,15 @@ static void lk_re_page(void) {
         re_fig *P = &re_m.f[re_ppi]; char vb[96]; const int RH = 19, pw = 320 < cw - 16 ? 320 : cw - 16, px = re_cx0 + (cw - pw) / 2, py = re_cy0 + 8, ph = 30 + 7 * RH + 4 + 30 + 24; int yy = py + 8;
         re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph; re_pill(px, py, pw, ph, RE_PANEL); re_frame(px, py, pw, ph, RE_LINE);
         ws_text(px + 10, yy, P->name[0] ? P->name : lk_ws_tr("Platform"), WS_GOLD, pw - 20); snprintf(vb, sizeof vb, "%s %d,%d", lk_ws_tr("Cell"), P->x, P->y); ws_text(px + 10, yy + 11, vb, RE_DIM, pw - 20); yy = py + 30;
-        snprintf(vb, sizeof vb, "%d", P->ph - re_m.g); re_srow(px, yy, pw, RH, lk_ws_tr("Height"), vb, re_pprow == 0, 0, REH_PL * 100 + 0, REH_PL * 100 + 1, -1, -1, RE_TXT); yy += RH;
+        snprintf(vb, sizeof vb, "%d", P->ph - re_m.g); re_srow(px, yy, pw, RH, lk_ws_tr("Start height"), vb, re_pprow == 0, 0, REH_PL * 100 + 0, REH_PL * 100 + 1, -1, -1, RE_TXT); yy += RH;
         snprintf(vb, sizeof vb, "%d  (%s)", P->np, lk_ws_tr("click to add")); re_srow(px, yy, pw, RH, lk_ws_tr("Waypoints"), vb, re_pprow == 1, 0, -1, -1, REH_PL * 100 + 2, -1, P->np ? WS_GOLD : RE_DIM); yy += RH;
-        if (P->np) snprintf(vb, sizeof vb, "%d", P->pt[P->np - 1][2] - re_m.g); else snprintf(vb, sizeof vb, "-"); re_srow(px, yy, pw, RH, lk_ws_tr("Last point height"), vb, re_pprow == 2, !P->np, REH_PL * 100 + 3, REH_PL * 100 + 4, -1, -1, RE_TXT); yy += RH;
+        snprintf(vb, sizeof vb, "%d", (P->np ? P->pt[P->np - 1][2] : P->ph) - re_m.g); re_srow(px, yy, pw, RH, lk_ws_tr("End height"), vb, re_pprow == 2, 0, REH_PL * 100 + 3, REH_PL * 100 + 4, -1, -1, RE_TXT); yy += RH;
         re_srow(px, yy, pw, RH, lk_ws_tr("Remove last point"), P->np ? "x" : "-", re_pprow == 3, !P->np, -1, -1, P->np ? REH_PL * 100 + 5 : -1, -1, 0xFFE08080u); yy += RH;
         snprintf(vb, sizeof vb, "%d", P->pwait); re_srow(px, yy, pw, RH, lk_ws_tr("Wait (frames)"), vb, re_pprow == 4, 0, REH_PL * 100 + 6, REH_PL * 100 + 7, -1, -1, RE_TXT); yy += RH;
         re_srow(px, yy, pw, RH, lk_ws_tr("Path"), lk_ws_tr(P->ploop ? "Round" : "There and back"), re_pprow == 5, 0, REH_PL * 100 + 8, REH_PL * 100 + 8, -1, -1, RE_TXT); yy += RH;
         snprintf(vb, sizeof vb, "%d", P->pspd > 1 ? 2 : 1); re_srow(px, yy, pw, RH, lk_ws_tr("Speed"), vb, re_pprow == 6, 0, REH_PL * 100 + 9, REH_PL * 100 + 9, -1, -1, RE_TXT); yy += RH;
         ws_rect(px + 1, yy, pw - 2, 1, RE_LINE); yy += 4;
-        { static const char *const H[7] = { "The height it starts at (floor steps).", "Click: the window closes, then click the cells it moves to, one after another; B = done.", "The height of the last waypoint (it rises or sinks on the way there).",
+        { static const char *const H[7] = { "The height it starts at (floor steps).", "Click: the window closes, then click the cells it moves to, one after another; B = done.", "Where it ends: the height of the last waypoint. Without waypoints it just goes up and down on its cell.",
               "Takes the last waypoint away.", "How long it waits at each waypoint (60 = one second).", "There and back: it returns the same way. Round: from the last point straight back to the start.", "1 = as the original platforms, 2 = twice as fast." };
           ws_wrap(px + 10, yy, pw - 20, 2, lk_ws_trk(H[re_pprow >= 0 && re_pprow < 7 ? re_pprow : 0]), RE_DIM); }
         yy = py + ph - 20;
@@ -1637,7 +1640,8 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
         switch (arg) {
         case 0: case 1: P->ph += arg ? 1 : -1; if (P->ph < 0) P->ph = 0; if (P->ph > 15) P->ph = 15; re_pprow = 0; break;
         case 2: re_ppop = 0; re_padd = re_ppi; re_say("Click the cells it moves to, one after another. B = done.", WS_GOLD); return 1;
-        case 3: case 4: if (P->np) { int *h = &P->pt[P->np - 1][2]; *h += arg == 4 ? 1 : -1; if (*h < 0) *h = 0; if (*h > 15) *h = 15; } re_pprow = 2; break;
+        case 3: case 4: if (!P->np) { P->pt[0][0] = P->x; P->pt[0][1] = P->y; P->pt[0][2] = P->ph; P->np = 1; }   /* (no waypoints yet: the end height makes it go up / down on its own cell, user 2026-12-19) */
+            { int *h = &P->pt[P->np - 1][2]; *h += arg == 4 ? 1 : -1; if (*h < 0) *h = 0; if (*h > 15) *h = 15; if (P->np == 1 && P->pt[0][0] == P->x && P->pt[0][1] == P->y && *h == P->ph) P->np = 0; } re_pprow = 2; break;
         case 5: if (P->np) P->np--; re_pprow = 3; break;
         case 6: case 7: P->pwait += arg == 7 ? 15 : -15; if (P->pwait < 0) P->pwait = 0; if (P->pwait > 255) P->pwait = 255; re_pprow = 4; break;
         case 8: P->ploop = !P->ploop; re_pprow = 5; break;

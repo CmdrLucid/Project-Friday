@@ -9461,5 +9461,45 @@
   "uk": "Куди ведуть драбина чи платформа, що піднімається: піднятися вище найвищої підлоги цієї кімнати.",
   "ko": "사다리나 올라가는 플랫폼이 이끄는 곳: 이 방의 가장 높은 바닥보다 위로 오르면.",
   "ja": "はしごや のぼる だいの いきさき: この へやの いちばん たかい ゆかより うえへ。"
+ },
+ "Start height": {
+  "de": "Start-Höhe",
+  "fr": "Hauteur départ",
+  "es": "Altura inicial",
+  "it": "Altezza iniziale",
+  "ru": "Нач. высота",
+  "uk": "Поч. висота",
+  "ko": "시작 높이",
+  "ja": "はじめの たかさ"
+ },
+ "End height": {
+  "de": "End-Höhe",
+  "fr": "Hauteur arrivée",
+  "es": "Altura final",
+  "it": "Altezza finale",
+  "ru": "Кон. высота",
+  "uk": "Кін. висота",
+  "ko": "끝 높이",
+  "ja": "おわりの たかさ"
+ },
+ "The hole is floor again (at the room's ground height).": {
+  "de": "Das Loch ist wieder Boden (in Bodenhöhe des Raums).",
+  "fr": "Le trou redevient sol (à la hauteur du sol de la salle).",
+  "es": "El hueco vuelve a ser suelo (a la altura del suelo de la sala).",
+  "it": "Il buco torna pavimento (all'altezza del pavimento della stanza).",
+  "ru": "Дыра снова стала полом (на высоте пола комнаты).",
+  "uk": "Діра знову стала підлогою (на висоті підлоги кімнати).",
+  "ko": "구멍이 다시 바닥이 되었습니다 (방의 바닥 높이).",
+  "ja": "あなが ゆかに もどった (へやの ゆかの たかさ)。"
+ },
+ "Where it ends: the height of the last waypoint. Without waypoints it just goes up and down on its cell.": {
+  "de": "Wo sie endet: die Höhe des letzten Wegpunkts. Ohne Wegpunkte fährt sie auf ihrem Feld nur hoch und runter.",
+  "fr": "Où elle s'arrête : la hauteur du dernier point. Sans points, elle monte et descend sur sa case.",
+  "es": "Dónde termina: la altura del último punto. Sin puntos solo sube y baja en su casilla.",
+  "it": "Dove finisce: l'altezza dell'ultimo punto. Senza punti sale e scende sulla sua casella.",
+  "ru": "Где она заканчивает: высота последней точки. Без точек она просто ездит вверх и вниз на своей клетке.",
+  "uk": "Де вона закінчує: висота останньої точки. Без точок вона просто їздить угору й униз на своїй клітинці.",
+  "ko": "끝나는 곳: 마지막 경유지의 높이. 경유지가 없으면 제자리에서 오르내리기만 합니다.",
+  "ja": "おわる ところ: さいごの ポイントの たかさ。ポイントが なければ その マスで のぼり おりするだけ。"
  }
 }
