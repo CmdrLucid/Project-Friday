@@ -1219,6 +1219,8 @@ static int lk_lt_extrude(void) {   /* v5: OWN LIGHT HEIGHT MAP outdoors (user 20
           if (tot && 2 * hit >= tot) { if (lk_lt_dbg == 5) printf("plants: room %%d drops hip #%%d (%%d of %%d cells hold drawn plants)\n", lk_o_room, m, hit, tot); continue; }
           if (kept != m) { lk_lt_px[kept] = lk_lt_px[m]; memcpy(lk_lt_prof[kept], lk_lt_prof[m], 96); } kept++; }
         lk_lt_npx = kept; } }
+    { extern int lk_or_room_on(int room); static int oa = -1; if (oa < 0) { const char *e = getenv("LANDSTALKER_LT_OWNAUTO"); oa = e && *e == '1'; }   /* test aid: =1 = own rooms keep the automatic shapes (comparison pictures) */
+      if (!oa && lk_or_room_on(lk_o_room) && lk_lt_npx) { if (lk_lt_dbg == 5) printf("own room %%d: %%d automatic light shapes dropped\n", lk_o_room, lk_lt_npx); lk_lt_npx = 0; } }   /* LK_LTOWNBOX v2 (2026-12-19, user: 'no object guessing in own rooms - a placed tree IS a tree'): an own room's light shapes come ONLY from its catalogue (meshes / plants / forests / flat + ground, the corrections below): the automatic hips, lathes and tileset forests proposed from the picture are dropped */
     { int q; memset(lk_lt_flat, 0, sizeof lk_lt_flat);   /* CORRECTIONS (data/light_proxies.json, LIGHT_PROXY_PLAN step 2) */
       for (q = 0; lk_lt_corr[q].room >= 0; q++) { const int16_t *a = lk_lt_corr[q].a; int op = lk_lt_corr[q].op;
         if (lk_lt_corr[q].room != lk_o_room) continue;
