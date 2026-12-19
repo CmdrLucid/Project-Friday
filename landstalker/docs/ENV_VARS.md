@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (626)
+## Environment variables (627)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -104,6 +104,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_DN_PIXDBG` **(test aid)** (tools/patch_lights.py) - test aid (2026-11-18): LANDSTALKER_DN_PIXDBG=FRAME:LINE prints the door light inputs of every pixel of that line [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_DN_SPRDUMP` **(test aid)** (tools/patch_gpucomp.py) - test aid (2026-11-18): "PATH:FRAME" = this frame's sprite words (224 x 448 uint16) to PATH [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_DOF` **(test aid)** (tools/patch_own.py) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: DEBUGGING, INDEX]
+- `LANDSTALKER_DOORS_SHUT` **(test aid)** (tools/patch_autokey.py) - static void lk_ak_noflags(void) { } /* test aid LANDSTALKER_DOORS_SHUT=1: CheckLockedDoorSpriteFlags $01A446 does nothing = every original key door stands (reference pictures, 2026-12-19) */ [docs: HANDOFF]
 - `LANDSTALKER_EDOPEN` **(test aid)** (tools/patch_modws.py) - test aid: opens the room editor page at frame N
 - `LANDSTALKER_EFFPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: at emulated frame F the workshop's effect preview of N (hex), as the X press does; then the frame where it ends by itself [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_ENDING` (tools/patch_ending.py) - Alternate (id 74; ~/.landstalker_ending, env LANDSTALKER_ENDING=0|1 wins; default 0 = Original, user 2026-12-10). [docs: FORMATS, HANDOFF, INDEX]
@@ -383,7 +384,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OWNFOE_CHESTTYPE` **(test aid)** (tools/patch_ownfoe.py) - test aid: another entity type with the chest's record (pictures of the item box 96) [docs: HANDOFF]
 - `LANDSTALKER_OWNFOE_FRONT` **(test aid)** (tools/patch_ownfoe.py) - test aid LANDSTALKER_OWNFOE_FRONT: the other pages' enemies always in front (depth test off for them) [docs: ENEMY_SWAP_PLAN]
 - `LANDSTALKER_OWNFOE_GATES` **(test aid)** (tools/patch_ownfoe.py) - test aid "t0:f0,t1:f1,t2:f2,t3:f3": gate type + facing per exit direction NE / SE / SW / NW (f -1 = the template's) [docs: ENEMY_SWAP_PLAN]
-- `LANDSTALKER_OWNFOE_KEYFACE` **(test aid)** (tools/patch_ownfoe.py) - v39 test aid "NE,SE,SW,NW": the door's facing per exit direction (the original: SW 0, SE 3) [docs: HANDOFF]
+- `LANDSTALKER_OWNFOE_KEYFACE` **(test aid)** (tools/patch_ownfoe.py) - v39 test aid "NE,SE,SW,NW": the door's facing per exit direction (the original: SW 0, SE 3; NE / NW look like SW / SE from the camera) [docs: HANDOFF]
 - `LANDSTALKER_OWNFOE_LOG` **(test aid)** (tools/patch_ownfoe.py) - test aid LANDSTALKER_OWNFOE_FRONT: the other pages' enemies always in front (depth test off for them) [docs: DEBUGGING, ENEMY_SWAP_PLAN, HANDOFF]
 - `LANDSTALKER_OWNFOE_NOBLOCK` **(test aid)** (tools/patch_ownfoe.py) - test aid: no obstacles between pages (before / after) [docs: ENEMY_SWAP_PLAN]
 - `LANDSTALKER_OWNFOE_NOEXTRA` **(test aid)** (tools/patch_ownfoe.py) - test aid: the other pages are not drawn (before / after pictures) [docs: ENEMY_SWAP_PLAN]

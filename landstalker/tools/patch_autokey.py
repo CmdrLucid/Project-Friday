@@ -36,8 +36,10 @@ int lk_ak_get(void) { if (lk_ak_o < 0) { const char *h = getenv("HOME"), *e = ge
     if (e && *e) v = atoi(e); lk_ak_o = v ? 1 : 0; } return lk_ak_o; }
 void lk_ak_step(void) { const char *h = getenv("HOME"); char pth[512]; FILE *f; lk_ak_get(); lk_ak_o = !lk_ak_o;
     snprintf(pth, sizeof pth, "%s/.landstalker_autokey", h ? h : "."); f = fopen(pth, "w"); if (f) { fprintf(f, "%d\n", lk_ak_o); fclose(f); } }
+static void lk_ak_noflags(void) { }   /* test aid LANDSTALKER_DOORS_SHUT=1: CheckLockedDoorSpriteFlags $01A446 does nothing = every original key door stands (reference pictures, 2026-12-19) */
 static void lk_ak_tick(void) {   /* once per map pass (ProcessActionButton wrapper) */
     int gt, door, keys, x, y, dir, v;
+    { static int dt; if (!dt) { dt = 1; if (getenv("LANDSTALKER_DOORS_SHUT")) { if (func_table_lookup(0x01A446u)) { func_table_register(0x01A446u, lk_ak_noflags); printf("autokey: test aid - original key doors always shut\n"); } else printf("autokey: CheckLockedDoorSpriteFlags not a function\n"); } } }
     if (lk_ak_give == -2) { const char *e = getenv("LANDSTALKER_AUTOKEY_GIVE"); lk_ak_give = e ? atoi(e) : -1; const char *d = getenv("LANDSTALKER_AUTOKEY_DBG"); lk_ak_dbg = d ? atoi(d) : 0; }
     if (lk_ak_give >= 0 && bus_read16(0xFF543Eu) != 0) { v = bus_read8(0xFF1059u); bus_write8(0xFF1059u, (uint8_t)((v & 0xF0) | ((lk_ak_give + 1) & 15))); lk_ak_give = -1; }   /* test aid only: n keys once, in the game */
     if (!lk_ak_get()) { lk_ak_cnt = 0; return; }
