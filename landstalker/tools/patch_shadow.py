@@ -19,7 +19,7 @@ for _l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'd
     _c = [x.strip() for x in _l.split('|')]
     if len(_c) > 5 and _c[1].isdigit() and _deny.search(_c[3]): _ids.append(int(_c[1]))
 FIGTAB = 'static int lk_sh_figure(int t) { static const unsigned char d[] = { ' + ', '.join(str(i) for i in _ids) + ' }; unsigned k; if (t >= 173) return 0; for (k = 0; k < sizeof d; k++) if (d[k] == t) return 0; return 1; }   /* everything that is not on the deny list (platforms, switches, gates, projectiles ... by name in docs/ENTITIES.md) gets a contact shadow */'
-VER = "LK_SHADOW v7"
+VER = "LK_SHADOW v8"   # v8 (2026-12-20, user: the round shadow showed on a tall column in front of it in an own room): own rooms have no tile priorities; a shadow pixel is refused where the scenery's 3D height there (lk_o_shz, tools/patch_ownroom.py v35) is above the shadow's ground height (lk_sh_t.gz)
 p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c")
 s = open(p).read()
 if "LK_SHADOW" in s and VER not in s:   # strip an older version first (v1 .. v3)
@@ -41,7 +41,7 @@ if VER not in s:
     s = s.replace(d, "      PIXEL_OUT_T *lk_row0 = dst; int lk_w0 = width;   /* LK_SHADOW v7 */\n" + d + "      lk_shadow_finish(line);   /* LK_SHADOW v7: after the own renderer drew the line (it is inserted before this line) */\n      lk_shadow_darken(lk_row0, lk_w0);   /* LK_SHADOW v7 */\n", 1)
     helper = r'''/* ---- LK_SHADOW v7: ground shadow (tools/patch_shadow.py) ---- */
 #include <math.h>
-typedef struct { int x, y, rx, ry; int poly, soft; double str, feather, vx[4], vy[4]; int onent; double tcx, tcy, tvx[4], tvy[4]; } lk_sh_t;   /* LK_SHPLAT v1: onent = entity slot + 1 whose TOP the shadow lies on (a platform sprite), tcx / tcy / tvx / tvy = that top face in screen pixels: the shadow may cover the platform's own sprite pixels inside it */   /* soft: contact shadow of a figure on the ground, HD picture only (not in the 1x mask); str = strength relative to the full shadow, feather = width of the soft edge in game pixels */   /* poly: the shadow is the projected footprint of the object's box (platforms, crates), vx / vy = corners relative to the centre in screen pixels; else an ellipse rx / ry */
+typedef struct { int x, y, rx, ry; int poly, soft; double str, feather, vx[4], vy[4]; int onent; double tcx, tcy, tvx[4], tvy[4]; int gz; } lk_sh_t;   /* LK_SHPLAT v1: onent = entity slot + 1 whose TOP the shadow lies on (a platform sprite), tcx / tcy / tvx / tvy = that top face in screen pixels: the shadow may cover the platform's own sprite pixels inside it */   /* soft: contact shadow of a figure on the ground, HD picture only (not in the 1x mask); str = strength relative to the full shadow, feather = width of the soft edge in game pixels */   /* poly: the shadow is the projected footprint of the object's box (platforms, crates), vx / vy = corners relative to the centre in screen pixels; else an ellipse rx / ry */
 static lk_sh_t lk_sh_act[12], lk_sh_pend[12]; static int lk_sh_nact, lk_sh_npend;
 static int lk_shadow_mode = -1;
 static uint8 lk_sh_fl[224][0x400]; static lk_sh_t lk_sh_snap[12]; static int lk_sh_nsnap;   /* per frame record for the HD picture (tools/patch_hd.py): bit 0 = this pixel was darkened, bit 1 = it shows background and lies within one pixel of a shadow ellipse (eligible); the ellipses of the frame; index = picture x + 0x100 */
@@ -71,11 +71,12 @@ int lk_shadow_soft_get(void) {
 }
 void lk_shadow_soft_set(int m) { char path[512]; const char *h = getenv("HOME"); FILE *f; lk_soft_mode = m ? 1 : 0; snprintf(path, sizeof path, "%s/.landstalker_softshadow", h ? h : "."); f = fopen(path, "w"); if (f) { fprintf(f, "%d\n", lk_soft_mode); fclose(f); } }
 static void lk_sh_shift(int *x, int *y, int h) { lk_light_get(); if (h > 0) { *x += (int)floor(h * lk_light_x + 0.5); *y += (int)floor(h * lk_light_y + 0.5); } }
-void lk_shadow_add(int x, int y, int rx, int ry, int h) { if (lk_sh_npend < 12) { lk_sh_t *t = &lk_sh_pend[lk_sh_npend++]; lk_sh_shift(&x, &y, h); t->x = x; t->y = y; t->rx = rx; t->ry = ry; t->poly = 0; t->soft = 0; t->str = lk_light_s; t->feather = 1.0; t->onent = 0; } }
-void lk_shadow_add_soft(int x, int y, int rx, int ry) { if (lk_sh_npend < 12) { lk_sh_t *t = &lk_sh_pend[lk_sh_npend++]; lk_light_get(); t->x = x; t->y = y; t->rx = rx; t->ry = ry; t->poly = 0; t->soft = 1; t->str = 0.85 * lk_light_s; t->feather = 2.0; t->onent = 0; } }
+int lk_sh_nextgz = -32768; int16_t lk_o_shz[0x400];   /* LK_SHADOW v8: the ground height (world units, entity +12 scale) of the next shadow (set by the caller, func_table.c); per pixel of the own renderer's line the own room scenery's 3D height (-32768 = none / not an own room) */
+void lk_shadow_add(int x, int y, int rx, int ry, int h) { if (lk_sh_npend < 12) { lk_sh_t *t = &lk_sh_pend[lk_sh_npend++]; t->gz = lk_sh_nextgz; lk_sh_shift(&x, &y, h); t->x = x; t->y = y; t->rx = rx; t->ry = ry; t->poly = 0; t->soft = 0; t->str = lk_light_s; t->feather = 1.0; t->onent = 0; } }
+void lk_shadow_add_soft(int x, int y, int rx, int ry) { if (lk_sh_npend < 12) { lk_sh_t *t = &lk_sh_pend[lk_sh_npend++]; t->gz = lk_sh_nextgz; lk_light_get(); t->x = x; t->y = y; t->rx = rx; t->ry = ry; t->poly = 0; t->soft = 1; t->str = 0.85 * lk_light_s; t->feather = 2.0; t->onent = 0; } }
 /* the footprint of an object's box (wx x wy world units) at scale sc: isometric screen X = x - y, Y = (x + y) / 2 of the four corners (+-a, +-b) */
 void lk_shadow_addp(int x, int y, int wx, int wy, double sc, int h) {
-  if (lk_sh_npend < 12) { lk_sh_t *t = &lk_sh_pend[lk_sh_npend++]; double a = wx * sc / 2.0, b = wy * sc / 2.0; lk_sh_shift(&x, &y, h); t->soft = 0; t->str = lk_light_s; t->feather = 1.0; t->onent = 0; t->x = x; t->y = y; t->rx = (int)(a + b + 1); t->ry = (int)((a + b) / 2 + 1); t->poly = 1;
+  if (lk_sh_npend < 12) { lk_sh_t *t = &lk_sh_pend[lk_sh_npend++]; t->gz = lk_sh_nextgz; double a = wx * sc / 2.0, b = wy * sc / 2.0; lk_sh_shift(&x, &y, h); t->soft = 0; t->str = lk_light_s; t->feather = 1.0; t->onent = 0; t->x = x; t->y = y; t->rx = (int)(a + b + 1); t->ry = (int)((a + b) / 2 + 1); t->poly = 1;
     t->vx[0] = a - b; t->vy[0] = (a + b) / 2; t->vx[1] = a + b; t->vy[1] = (a - b) / 2; t->vx[2] = b - a; t->vy[2] = -(a + b) / 2; t->vx[3] = -a - b; t->vy[3] = (b - a) / 2; }
 }
 /* LK_SHPLAT v1 (user 2026-11-27, rec_20261127_1415 room 430: 'Nigels Drop Shadow erscheint nicht auf der Plattform, auf die ich springe'): the last added shadow lies on the TOP of
@@ -110,7 +111,9 @@ static int lk_sh_ontop(const lk_sh_t *t, int line, int x) {   /* LK_SHPLAT v1: p
 }
 static int lk_sh_elig2(int line, int x, const lk_sh_t *t);
 static int lk_sh_elig(int line, int x) { if (lk_o_shline == line) return lk_o_shok[x + bitmap.viewport.x]; return (linebuf[1][0x20 + x] & 0x0F) == 0 && (linebuf[0][0x20 + x] & 0x0F) != 0; }
-static int lk_sh_elig2(int line, int x, const lk_sh_t *t) { return lk_sh_elig(line, x) || lk_sh_ontop(t, line, x); }
+static int lk_sh_elig2(int line, int x, const lk_sh_t *t) {
+  if (t && t->gz != -32768 && lk_o_shline == line) { int k = x + bitmap.viewport.x; if (k >= 0 && k < 0x400 && lk_o_shz[k] != -32768 && lk_o_shz[k] > t->gz + 4) return 0; }   /* v8: own room scenery standing in front of the shadow (higher than its ground at this pixel) */
+  return lk_sh_elig(line, x) || lk_sh_ontop(t, line, x); }
 static void lk_shadow_line(int line) {
   int i, x;
   lk_sh_row_on = 0; lk_sh_nsp = 0; lk_sh_pend_fin = 0;
@@ -223,6 +226,7 @@ if VER not in s:
 extern int lk_shadow_get(void);
 extern void lk_shadow_reset(void);
 extern void lk_shadow_add(int x, int y, int rx, int ry, int h);
+extern int lk_sh_nextgz;   /* LK_SHADOW v8 */
 extern void lk_shadow_add_soft(int x, int y, int rx, int ry);
 extern int lk_shadow_soft_get(void);
 extern int lk_hd_n;
@@ -297,17 +301,17 @@ static void lk_h_ls(void) {
           if (!show || !mode) {                                                 /* on the ground (or Shadow Off): a contact shadow under a figure (creatures only: Nigel, enemies, NPCs), HD picture only */
               if (soft && (ent == 0xFF5400u || lk_sh_figure(bus_read8(ent + 0x3B)))) {
                   int ex = (int)(int16_t)(bus_read16(ent + 0x1A) - bus_read16(ent + 0x18)) + (int)(int16_t)(bus_read16(ent + 0x1E) - bus_read16(ent + 0x1C)), cr = ex * 70 / 100; if (cr < 6) cr = 6; if (cr > 13) cr = 13;
-                  lk_shadow_add_soft((int)sx - 0x80, (int)sy + dist - 0x80, cr, cr * 45 / 100 < 3 ? 3 : cr * 45 / 100);
+                  lk_sh_nextgz = (int)(int16_t)bus_read16(ent + 0x12) - dist; lk_shadow_add_soft((int)sx - 0x80, (int)sy + dist - 0x80, cr, cr * 45 / 100 < 3 ? 3 : cr * 45 / 100);
               }
               continue; } }                                                 /* on the ground (or a tiny hop): no shadow, only things really in the air */
         ext = (int)(int16_t)(bus_read16(ent + 0x1A) - bus_read16(ent + 0x18)) + (int)(int16_t)(bus_read16(ent + 0x1E) - bus_read16(ent + 0x1C));   /* projected width of the box */
         if (ent != 0xFF5400u && lk_sh_angular(bus_read8(ent + 0x3B))) {      /* platforms, crates, blocks: the shadow is their own footprint (user: angular platforms must not cast a round shadow) */
             int wx = (int)(int16_t)(bus_read16(ent + 0x1A) - bus_read16(ent + 0x18)), wy = (int)(int16_t)(bus_read16(ent + 0x1E) - bus_read16(ent + 0x1C));
-            if (mode) lk_shadow_addp((int)sx - 0x80, (int)sy + dist - 0x80, wx, wy, 1.0, dist);   /* the full footprint of the box (the platform's legs are see-through, a smaller shadow hid behind them: 'too small' and 'above the platform', user, room 21) */
+            lk_sh_nextgz = (int)(int16_t)bus_read16(ent + 0x12) - dist; if (mode) lk_shadow_addp((int)sx - 0x80, (int)sy + dist - 0x80, wx, wy, 1.0, dist);   /* the full footprint of the box (the platform's legs are see-through, a smaller shadow hid behind them: 'too small' and 'above the platform', user, room 21) */
             continue;
         }
         rx = ext / 2; if (rx < 6) rx = 6; if (rx > 9) rx = 9; ry = rx * 45 / 100; if (ry < 3) ry = 3;   /* small: Nigel and platforms were too big at 14 / 20 (user), slimes fitted */
-        lk_shadow_add((int)sx - 0x80, (int)sy + dist - 0x80, rx, ry, dist);
+        lk_sh_nextgz = (int)(int16_t)bus_read16(ent + 0x12) - dist; lk_shadow_add((int)sx - 0x80, (int)sy + dist - 0x80, rx, ry, dist);
         if (onent) { uint32_t o = 0xFF5400u + 0x80u * (uint32_t)(onent - 1); int q, vis = 0;   /* LK_SHPLAT v1: the shadow lies on a platform's top: its face on the screen (CheckEntityOnScreen's +0E / +10 = the box bottom centre at its z) */
             for (q = 0; q < nv; q++) if (cw[q] == (uint16_t)(0x80 * (onent - 1))) vis = 1;
             if (vis) lk_shadow_seton(onent, (int)bus_read16(o + 0x0E) - 0x80, (int)bus_read16(o + 0x10) - 0x80 - ((int)(int16_t)bus_read16(o + 0x54) - (int)(int16_t)bus_read16(o + 0x12)),

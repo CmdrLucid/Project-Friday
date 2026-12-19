@@ -60,6 +60,25 @@ else:
             "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RQUIT) { if (lk_opt_quitarm) { extern void lk_or_to_filesel(void); lk_or_to_filesel(); lk_opt_quitarm = 0; return; }   /* " + V4 + ": back to the file select */", "quit v4")
     open(p, "w").write(s); print("func_table.c patched:", V4)
 
+# v5 (2026-12-20, user: 'Quit Game should quit the game again; I need a separate back to the file select row right above Quit Game'): in the GAME's Start menu
+# a root row 'To File Select' (id -51, lk_or_to_filesel) directly above 'Quit Game'; Quit Game (second A) quits the program again (v4 undone); both ask 'SURE?'
+# first (lk_opt_quitarm 2 = the file select row, 1 = Quit Game). The file select's own Options window is unchanged (no row there: it IS the file select).
+p = os.path.join(root, "src/func_table.c"); s = open(p).read()
+V5 = "LK_MODWSMENU v5"
+if V5 in s: print("func_table.c already patched:", V5)
+else:
+    s = rep(s, "static int lk_opt_nrows(void) { return lk_pg_cnt[lk_opt_pg] + (!lk_opt_pg && lk_opt_tst()); }",
+            "static int lk_opt_nrows(void) { return lk_pg_cnt[lk_opt_pg] + (!lk_opt_pg && lk_opt_tst()) + !lk_opt_pg; }   /* " + V5 + ": + 'To File Select' */", "nrows v5")
+    s = rep(s, "static int lk_opt_rowid(int r) { if (!lk_opt_pg && lk_opt_tst()) {",
+            "static int lk_opt_rowid(int r) { if (!lk_opt_pg) { const int nr = lk_opt_nrows(); if (r == nr - 2) return -51; if (r == nr - 1) r = nr - 2; }   /* " + V5 + ": -51 = To File Select, the row above Quit Game */\n  if (!lk_opt_pg && lk_opt_tst()) {", "rowid v5")
+    s = rep(s, 'id == -50 ? "End Test" : "Quit Game"; }', 'id == -50 ? "End Test" : id == -51 ? "To File Select" : "Quit Game"; }', "rowname v5")
+    s = rep(s, "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RQUIT) { if (lk_opt_quitarm) { extern void lk_or_to_filesel(void); lk_or_to_filesel(); lk_opt_quitarm = 0; return; }   /* " + V4 + ": back to the file select */ else lk_opt_quitarm = 1;",
+            "    if (lk_opt_rowid(lk_opt_row) == -51) { if (lk_opt_quitarm == 2) { extern void lk_or_to_filesel(void); lk_or_to_filesel(); lk_opt_quitarm = 0; return; } lk_opt_quitarm = 2; lk_opt_page(); return; }   /* " + V5 + ": back to the file select (second A) */\n"
+            "    if (lk_opt_rowid(lk_opt_row) == -1 - LK_RQUIT) { if (lk_opt_quitarm == 1) platform_request_quit();   /* " + V5 + ": Quit Game quits again */ else lk_opt_quitarm = 1;", "enter v5")
+    s = rep(s, 'else if (id == -1 - LK_RQUIT) lk_opt_put(22, lk_opt_rowy(r), lk_opt_quitarm ? "SURE?" : "");',
+            'else if (id == -1 - LK_RQUIT) lk_opt_put(22, lk_opt_rowy(r), lk_opt_quitarm == 1 ? "SURE?" : ""); else if (id == -51) lk_opt_put(22, lk_opt_rowy(r), lk_opt_quitarm == 2 ? "SURE?" : "");   /* ' + V5 + ' */', "page v5")
+    open(p, "w").write(s); print("func_table.c patched:", V5)
+
 p = os.path.join(root, "src/platform_sdl.c"); s = open(p).read()
 if VER in s: print("platform_sdl.c already patched:", VER)
 else:
