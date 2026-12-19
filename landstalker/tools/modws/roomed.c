@@ -1604,7 +1604,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_ALL: if (arg >= 19 && arg < 26) { re_ogrp = arg - 20; if (!re_cardvis(1, re_item)) for (int q = 0; re_items(1, q); q++) if (re_cardvis(1, q)) { re_item = q; break; } return 1; }   /* the Objects filter (2026-12-19) */
                   re_all = arg == 0; re_alast = -1; return 1;   /* 'Show all' of the tab shown (2026-12-14) */
     case REH_AREA: re_area = arg - 1; return 1;
-    case REH_ROOMS: if (arg == 1) { re_setw = !re_setw; re_rooms = 0; re_mdd = 0; if (!re_setw && re_focus == 3) re_focus = 0; lk_musmod_preview(NULL, 0); return 1; }   /* the room settings window (2026-12-18) */
+    case REH_ROOMS: if (arg == 1) { re_setw = !re_setw; re_rooms = 0; re_mdd = 0; re_focus = re_setw ? 3 : 0; lk_musmod_preview(NULL, 0); return 1; }   /* the room settings window (2026-12-18) */
                     if (arg == 2) { re_setw = 0; re_mdd = 0; if (re_focus == 3) re_focus = 0; lk_musmod_preview(NULL, 0); return 1; }
                     if (arg >= 10 && arg < 18) { re_szsel = arg - 10; return 1; }
                     re_rooms = !re_rooms; re_setw = 0; if (re_focus == 2) { re_focus = 0; re_rooms = 0; } return 1;
@@ -1653,6 +1653,8 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
     {   /* 2026-12-10 (user: the left side could not be used with the pad): R2 = next area (room -> palette -> room list), L2 held + up / down = floor height, + left / right = zoom */
         const uint32_t U = 1u << SDL_CONTROLLER_BUTTON_DPAD_UP, D = 1u << SDL_CONTROLLER_BUTTON_DPAD_DOWN, Lf = 1u << SDL_CONTROLLER_BUTTON_DPAD_LEFT, Rt = 1u << SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
         if ((ed & (1u << SDL_CONTROLLER_BUTTON_BACK)) || kdown == SDL_SCANCODE_C) { if (re_all) { re_all = 0; return 1; } re_all = 1; re_alast = -1; re_rooms = 0; if (re_focus == 2) re_focus = 0; if (re_cat_sel == 5 && re_cat && re_item >= re_cat->ng) re_item = 0; return 1; }   /* SELECT = 'Show all' of the tab shown (user 2026-12-14: always the tab I am in, not only the grounds), from every area (bug test 2026-12-11: not from the drawer / room list) */
+        if (re_setw && re_focus != 3) re_focus = 3;   /* 2026-12-19 (user: an open window owns the D-pad): the room settings opened by a click get the pad too */
+        if (re_ddopen) { if (ed & (U | D)) { re_hit(REH_CAT * 100 + re_catstep((ed & D) ? 1 : -1)); re_ddopen = 1; return 1; } if ((ve & 3u) || (ed & (Lf | Rt))) { re_ddopen = 0; return 1; } return re_poll(); }   /* the open category list: up / down = category, A / B / left / right = close */
         if (re_fpop && re_fpi >= 0 && re_fpi < re_m.nf) {   /* the figure window has the pad: up / down = row, left / right = facing (on its row), A = edit / add / delete / done, X = delete the page; B closes */
             const re_fig *F = &re_m.f[re_fpi]; const int npg = (re_ischest(F) || (re_isfoe(F) && F->fight)) ? 0 : F->npage, nr = 4 + npg + (npg < RE_FPG ? 1 : 0) + (re_ischest(F) ? 1 : 0) + 2, r = re_fprow;   /* (chests: row 5 = the switch, 2026-12-18) */   /* (chests / fighting enemies: row 4 = their own row, no text pages) */
             if (ed & U) { if (re_fprow > 0) re_fprow--; return 1; } if (ed & D) { if (re_fprow + 1 < nr) re_fprow++; return 1; }
@@ -1694,7 +1696,7 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
             if (ve & 8u) return re_hit(REH_XLOCK * 100);   /* Y: locked until cleared (2026-12-16) */
             if (ed & (Lf | Rt)) return re_hit(REH_XSW * 100 + ((ed & Rt) ? 1 : 0));   /* left / right: the switch it waits for (2026-12-18) */
             return re_poll(); }
-        if (ed & (1u << 30)) { re_focus = (re_focus + 1) % 4; if (re_focus == 2) re_lsel = re_fsel >= 0 && re_fsel < re_nfiles ? re_fsel : 0; return 1; }
+        if ((ed & (1u << 30)) && !re_setw) { re_focus = (re_focus + 1) % 4; if (re_focus == 2) re_lsel = re_fsel >= 0 && re_fsel < re_nfiles ? re_fsel : 0; return 1; }
         if (cur & (1u << 29)) { if (ed & U) re_hstep(1); else if (ed & D) re_hstep(-1); else if (ed & Lf) re_zoom(1); else if (ed & Rt) re_zoom(-1); else return re_poll(); if (re_cat_sel != 0 && (ed & (U | D))) { re_cat_sel = 0; re_item = 0; } return 1; }
         if (re_all && re_cat && re_cat_sel != 5) {   /* 'Show all' of another tab (2026-12-14): the cards in a grid, left / right / up / down = card, A = take it, B / SELECT = close */
             int n = 0; while (re_items(re_cat_sel, n)) n++;
