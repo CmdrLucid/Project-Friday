@@ -135,6 +135,7 @@ static void re_mus_listen(int k) { int num; const char *sg; const int t = re_mus
     if (t == 1) lk_musmod_origpv(num); else if (t == 2) { char d[1100], f[1400]; lk_ws_musicdir(d, sizeof d); snprintf(f, sizeof f, "%s/%s", d, sg); lk_musmod_preview(f, 100); } else lk_musmod_preview(NULL, 0); }
 static const int re_svo[8] = { 2, 7, 0, 1, 3, 4, 5, 6 };   /* the settings window's lines as shown (user 2026-12-18: the folder first, then the name): 2 folder, 7 name, 0 width, 1 length, 3 light, 4 shafts, 5 music, 6 test hero */
 static uint32_t re_held;   /* the pad buttons held (lk_re_input) */
+static int re_fightwait(void) { int t = 0, e = 0; for (int i = 0; i < re_m.nt; i++) if (re_m.t[i].acts & (1 << 0)) t = 1; for (int i = 0; i < re_m.nf; i++) if (re_m.f[i].fight) e = 1; return t && e; }   /* (2026-12-19, user: 'I forgot the switch and thought it was a bug') a 'Start fight' area / switch + fighting enemies = the enemies wait for it (re_tacts[0] = fight) */
 static int re_rdelarm = -1; static Uint32 re_rdelt;   /* a room's delete: armed by the first x (room, until) */
 static int re_setw, re_mdd, re_mdsel, re_mdtop, re_mddx, re_mddy, re_mddw;   /* the room settings window (2026-12-18, user: 'one line per setting'), its music list open, the entry under the cursor */
 static void re_start_read(void) { char d[600], f[700]; FILE *fp; re_roomsdir(d, sizeof d); snprintf(f, sizeof f, "%s/start_room.txt", d); re_startroom = -1; if ((fp = fopen(f, "r"))) { int r; if (fscanf(fp, "%d", &r) == 1) re_startroom = r; fclose(fp); } }   /* <rooms>/start_room.txt: the room 'Test room' starts in (user 2026-12-12) */
@@ -1244,8 +1245,8 @@ static void lk_re_page(void) {
                     const int pxi = ax - ox, pyi = ay - oy; if (pxi >= 0 && pyi >= 0 && pxi < re_R->W && pyi < re_R->H) { const int zs = re_R->z16[pyi * re_R->W + pxi]; if (zs != -32768 && zs > K - ay + 4) continue; }
                     ws_rect(re_cx0 + i, re_cy0 + j, 1, 1, (c & 0x1FF) ? re_rgb(c & 0x1FF) : 0xFF000000u); } } } }
     if (re_lay[3] && !re_plan) for (int yy = 0; yy < re_m.H; yy++) for (int xx = 0; xx < re_m.W; xx++) if (re_m.h[xx][yy]) re_diamond(xx, yy, 0xFFFFFFFFu, 60, 0, re_cx0, re_cy0, re_cx1, re_cy1);
-    for (int i = 0; i < re_m.nt; i++) { const re_trig *T = &re_m.t[i]; const int on = re_cat_sel == 8, sel = on && i == re_selt; if (T->plate && !on) continue;   /* (floor switches: their picture; the cell only in 'Triggers') */   /* trigger areas (2026-12-18): amber in 'Triggers' (the chosen one brighter), a faint outline in the other tabs */
-        re_tdraw(T->x0, T->y0, T->x1, T->y1, sel ? 0xFFFFD060u : 0xFFF0A020u, on ? (sel ? 255 : 210) : 110, on ? (sel ? 120 : 70) : 0, re_cx0, re_cy0, re_cx1, re_cy1); }
+    for (int i = 0; i < re_m.nt; i++) { const re_trig *T = &re_m.t[i]; const int on = re_cat_sel == 8, sel = on && i == re_selt; if (T->plate && !on && !(re_cat_sel == 6 && (T->acts & 1))) continue;   /* (floor switches: their picture; the cell only in 'Triggers' - and in Enemies when it starts the fight) */   /* trigger areas (2026-12-18): amber in 'Triggers' (the chosen one brighter), a faint outline in the other tabs */
+        const int fw = re_cat_sel == 6 && (T->acts & 1); re_tdraw(T->x0, T->y0, T->x1, T->y1, sel ? 0xFFFFD060u : fw ? 0xFFFF5040u : 0xFFF0A020u, on || fw ? (sel ? 255 : 210) : 110, on ? (sel ? 120 : 70) : fw ? 60 : 0, re_cx0, re_cy0, re_cx1, re_cy1); }   /* (2026-12-19: in Enemies the areas that start the fight in red) */
     if (re_rect && re_cat_sel == 8) re_tdraw(re_rx, re_ry, re_cx, re_cy, 0xFFFFD060u, 255, 90, re_cx0, re_cy0, re_cx1, re_cy1);   /* a new trigger area being drawn */
     else if (re_rect) { for (int yy = (re_ry < re_cy ? re_ry : re_cy); yy <= (re_ry > re_cy ? re_ry : re_cy); yy++) for (int xx = (re_rx < re_cx ? re_rx : re_cx); xx <= (re_rx > re_cx ? re_rx : re_cx); xx++) re_diamond(xx, yy, WS_GOLD, 140, 40, re_cx0, re_cy0, re_cx1, re_cy1); }
     if (re_cat_sel == 1 && re_tool == 0 && !re_plan && re_items(1, re_item)) { const lkc_elem *e = lkr_elem(re_cat, re_items(1, re_item)); if (e) { int h = re_m.h[re_cx][re_cy], shx = 16 * (re_cx - re_cy), shy = 8 * (re_cx + re_cy) - 16 * h;   /* ghost of the element at the cursor */
@@ -1263,6 +1264,8 @@ static void lk_re_page(void) {
       re_pill(bx - 2, by - 2, w1 + w2 + 4, 18, RE_PANEL); re_pill(re_plan ? bx : bx + w1, by, re_plan ? w1 : w2, 14, WS_GOLD);
       ws_text(bx + 6, by + 1, t1, re_plan ? RE_INK : RE_TXT, 0); ws_text(bx + w1 + 6, by + 1, t2, re_plan ? RE_TXT : RE_INK, 0); ws_hit(bx - 2, by - 2, bx + w1 + w2 + 2, by + 16, WSH_RE, REH_LAY * 100 + 4, NULL); }
     if (re_focus == 0) re_frame(cx0 - 1, cy0 - 1, cx1 - cx0 + 2, cy1 - cy0 + 2, RE_LINE);
+    if (re_fightwait() && !(re_tpop || re_fpop || re_xpop || re_tnpop || re_setw || re_focus == 3)) { const char *ft = lk_ws_trk(re_cat_sel == 6 ? "Enemies wait: they come when {hero} steps on a red 'Start fight' area." : "Enemies wait for a 'Start fight' area (see Enemies)."); const int tw = ws_tw(ft), mw = re_cx1 - re_cx0 - 12;   /* (2026-12-19, user: show that a switch / area makes the enemies come) */
+        re_pill(re_cx0 + 4, re_cy1 - 20, (tw < mw ? tw : mw) + 12, 16, 0xE0402020u); ws_text(re_cx0 + 10, re_cy1 - 18, ft, 0xFFFFC0A0u, mw); }
     if (re_msg[0] && !(re_tpop || re_fpop || re_xpop || re_tnpop || re_setw || re_focus == 3)) { const int mw = re_cx1 - (ws_tw(lk_ws_tr("Plan")) + ws_tw(lk_ws_tr("View")) + 24) - 14 - re_cx0;   /* bug test 2026-12-12: the message stays left of the Plan / View switch (it covered it) */
         const int tw = ws_tw(re_msg), two = tw > mw - 8;   /* a long message wraps (2026-12-09: it was cut off and the user missed the hint) */
         const int nl = two ? (tw / (mw - 24) + 1 > 3 ? 3 : tw / (mw - 24) + 1) : 1;
@@ -1419,7 +1422,7 @@ static void lk_re_page(void) {
         re_srow(px, yy, pw, RH, lk_ws_tr("Facing"), D[F->face & 3], re_fprow == row, 0, REH_FFACE * 100, REH_FFACE * 100 + 1, -1, -1, RE_TXT); yy += RH; row++;
         { char chb[64]; const char *mv = chs ? re_chname(F, chb, sizeof chb) : lk_ws_tr(foe ? re_foename(F) : re_mvname(F));
           re_srow(px, yy, pw, RH, lk_ws_tr(chs ? "Content" : foe ? "Behaviour" : "Movement"), mv, re_fprow == row, 0, REH_FMOVE * 100, REH_FMOVE * 100 + 1, -1, -1, RE_TXT); yy += RH; row++; }
-        if (fgt) { if (F->wave > 0) snprintf(vb, sizeof vb, "%s %d", lk_ws_tr("Wave"), F->wave); else snprintf(vb, sizeof vb, "%s", lk_ws_tr("From the start"));
+        if (fgt) { if (F->wave > 0) snprintf(vb, sizeof vb, "%s %d", lk_ws_tr("Wave"), F->wave); else snprintf(vb, sizeof vb, "%s", lk_ws_tr(re_fightwait() ? "When the fight starts" : "From the start"));
             re_srow(px, yy, pw, RH, lk_ws_tr("Comes"), vb, re_fprow == row, 0, REH_FAREA * 100, REH_FAREA * 100 + 1, -1, -1, RE_TXT); yy += RH; row++;
             snprintf(vb, sizeof vb, "%d", F->count > 0 ? F->count : 1); re_srow(px, yy, pw, RH, lk_ws_tr("Count"), vb, re_fprow == row, 0, REH_FPADD * 100, REH_FPADD * 100 + 1, -1, -1, RE_TXT); yy += RH; row++; }
         else if (chs) { const int tg = re_typing == 7; if (tg) snprintf(vb, sizeof vb, "%s", re_tbuf); else if (F->gold > 0) snprintf(vb, sizeof vb, "%d", F->gold); else snprintf(vb, sizeof vb, "-");
@@ -1438,7 +1441,7 @@ static void lk_re_page(void) {
                 else { const int xe = ws_text(px + 28, yy, lk_ws_tr("+ New page"), WS_GREEN, 0); ws_hit(px + 24, yy - 1, xe + 4, yy + 12, WSH_RE, REH_FPADD * 100, NULL); }
                 if (re_fprow == row) re_frame(px + 4, yy - 2, pw - 8, 15, WS_GOLD); yy += 14; row++; } }
         yy += 4;
-        { const char *h = fgt ? (re_fprow == 3 ? "A wave comes whole when every enemy before it is defeated." : re_fprow == 4 ? "How many of this enemy stand here." : re_fprow == 2 ? "Fights: it attacks. Talks: it speaks like a figure." : "")
+        { const char *h = fgt && re_fightwait() && re_fprow <= 3 ? "This room has a 'Start fight' area: every enemy waits until {hero} steps on it." : fgt ? (re_fprow == 3 ? "A wave comes whole when every enemy before it is defeated." : re_fprow == 4 ? "How many of this enemy stand here." : re_fprow == 2 ? "Fights: it attacks. Talks: it speaks like a figure." : "")
                        : chs ? (re_fprow == 2 ? "What is inside: an item, gold, or nothing." : re_fprow >= 4 ? "Hidden until the room is cleared or the switch is on." : "The small chests enemies drop stay the game's own random drops.")
                        : re_fprow == 2 ? "Stands still or walks around inside its walk range." : re_fprow == 3 ? "How many cells around its place it walks." : re_fprow >= 4 ? "What it says, one text box per page." : "";
           ws_wrap(px + 10, yy, pw - 20, 2, lk_ws_trk(h), RE_DIM); }

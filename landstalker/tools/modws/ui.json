@@ -8964,5 +8964,45 @@
   "uk": "Кімнату видалено (збережено як файл .deleted у теці кімнат).",
   "ko": "방 삭제됨 (방 폴더에 .deleted 파일로 보관).",
   "ja": "へやを けした (.deleted ファイルとして のこる)。"
+ },
+ "When the fight starts": {
+  "de": "Wenn der Kampf startet",
+  "fr": "Au début du combat",
+  "es": "Al empezar el combate",
+  "it": "All'inizio dello scontro",
+  "ru": "Когда начнётся бой",
+  "uk": "Коли почнеться бій",
+  "ko": "전투가 시작되면",
+  "ja": "たたかいが はじまると"
+ },
+ "This room has a 'Start fight' area: every enemy waits until {hero} steps on it.": {
+  "de": "Dieser Raum hat einen Bereich „Kampf starten“: jeder Gegner wartet, bis {hero} ihn betritt.",
+  "fr": "Cette salle a une zone « Lancer le combat » : chaque ennemi attend que {hero} y entre.",
+  "es": "Esta sala tiene una zona «Iniciar combate»: cada enemigo espera hasta que {hero} la pise.",
+  "it": "Questa stanza ha un'area «Inizia lo scontro»: ogni nemico aspetta finché {hero} ci entra.",
+  "ru": "В этой комнате есть зона «Начать бой»: враги ждут, пока {hero} на неё не встанет.",
+  "uk": "У цій кімнаті є зона «Почати бій»: вороги чекають, доки {hero} на неї не стане.",
+  "ko": "이 방에는 '전투 시작' 영역이 있습니다: {hero}이(가) 밟을 때까지 적이 기다립니다.",
+  "ja": "この へやには「たたかい かいし」の ばしょが ある: {hero}が のるまで てきは まつ。"
+ },
+ "Enemies wait: they come when {hero} steps on a red 'Start fight' area.": {
+  "de": "Gegner warten: sie kommen, wenn {hero} einen roten Bereich „Kampf starten“ betritt.",
+  "fr": "Les ennemis attendent : ils viennent quand {hero} entre dans une zone rouge « Lancer le combat ».",
+  "es": "Los enemigos esperan: vienen cuando {hero} pisa una zona roja «Iniciar combate».",
+  "it": "I nemici aspettano: arrivano quando {hero} entra in un'area rossa «Inizia lo scontro».",
+  "ru": "Враги ждут: они придут, когда {hero} встанет на красную зону «Начать бой».",
+  "uk": "Вороги чекають: вони прийдуть, коли {hero} стане на червону зону «Почати бій».",
+  "ko": "적이 기다립니다: {hero}이(가) 빨간 '전투 시작' 영역을 밟으면 옵니다.",
+  "ja": "てきは まつ: {hero}が あかい「たたかい かいし」に のると くる。"
+ },
+ "Enemies wait for a 'Start fight' area (see Enemies).": {
+  "de": "Gegner warten auf einen Bereich „Kampf starten“ (siehe Gegner).",
+  "fr": "Les ennemis attendent une zone « Lancer le combat » (voir Ennemis).",
+  "es": "Los enemigos esperan una zona «Iniciar combate» (ver Enemigos).",
+  "it": "I nemici aspettano un'area «Inizia lo scontro» (vedi Nemici).",
+  "ru": "Враги ждут зону «Начать бой» (см. Враги).",
+  "uk": "Вороги чекають на зону «Почати бій» (див. Вороги).",
+  "ko": "적이 '전투 시작' 영역을 기다립니다 (적 참고).",
+  "ja": "てきは「たたかい かいし」を まつ (てき を みる)。"
  }
 }
