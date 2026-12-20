@@ -1,0 +1,6 @@
+# Godot's own cache and anything imported / exported (models stay in ~/.landstalker_remake, never in git)
+.godot/
+*.import
+*.glb
+*.blend
+export/
