@@ -431,6 +431,7 @@ static gen_func_t lk_o_fsel, lk_o_fbar;
 static int lk_in_fileselect(void) { int i, d = func_table_depth(); for (i = 0; i < d; i++) if (func_table_stack(i) == 0x00EE84u) return 1; return 0; }
 static void lk_fs_print(const char *t, int x) { t = lk_lang_tr(t); bus_write16(0xFF1194, (uint16_t)x); for (; *t; t++) { g_m68k.d[0] = (uint32_t)lk_chr(*t); lk_call(0x0235FEu); } }
 /* words of the bar: measured widths (screen px) Start 39, Copy 30, Delete 44, Options 51; equal gaps of 24 px, equal margins: text x $12 / $51 / $87 / $CB; arrow X = text x + $88 */
+static int lk_fs_pick;   /* 2026-12-18: the Options window chose 'Copy Save' (1) / 'Delete Save' (2): the bar returns that mode */
 static int lk_fs_tx[4] = { 0x12, 0x51, 0x87, 0xCB };            /* the English layout; recomputed from the text widths whenever the bar is drawn (other languages) */
 static int lk_fs_ax[4] = { 0x12 + 0x88, 0x51 + 0x88, 0x87 + 0x88, 0xCB + 0x88 };
 static int lk_fs_width(const char *t) {   /* visible width in px of a text printed with the text box font: sum of the glyph advances (rightmost ink column + 3, space 8) minus the last spacing of 2 */
@@ -443,12 +444,12 @@ static int lk_fs_width(const char *t) {   /* visible width in px of a text print
     }
     return w > 2 ? w - 2 : w;
 }
-static void lk_fs_layout(void) {   /* four words with equal gaps between the equal margins 0x12 .. 0xFE (English: 24 px gaps) */
-    static const char *const word[4] = { "Start", "Copy", "Delete", "Options" }; int i, sum = 0, gap, x = 0x12;
-    for (i = 0; i < 4; i++) sum += lk_fs_width(word[i]);
-    gap = (0x104 - 0x12 - sum) / 3; if (gap > 24) gap = 24; if (gap < 6) gap = 6;   /* English: 24 px gaps, 236 px in all, starting at 0x12; longer words use up to 242 px (0x12 .. 0x104: the arrow needs room on the left, the frame on the right; 2026-11-15) with smaller gaps */
-    if (sum + 3 * gap < 236) x += (236 - (sum + 3 * gap)) / 2;   /* 2026-11-15 (user: the German arrow blinked over the left edge): never left of 0x12, the arrow of the first word needs that room */
-    for (i = 0; i < 4; i++) { lk_fs_tx[i] = x; lk_fs_ax[i] = x + 0x88; x += lk_fs_width(word[i]) + gap; }
+static void lk_fs_layout(void) {   /* the bar words with equal gaps between the equal margins 0x12 .. 0xFE (English: 24 px gaps) */
+    static const char *const word[3] = { "Start", "Options", "Editor" }; int i, sum = 0, gap, x = 0x12;   /* 2026-12-18 (user: the room editor straight from the file select): three words; Copy / Delete Save are the first two rows of the Options window (file select only) */
+    for (i = 0; i < 3; i++) sum += lk_fs_width(word[i]);
+    gap = (0x104 - 0x12 - sum) / 2; if (gap > 24) gap = 24; if (gap < 6) gap = 6;   /* English: 24 px gaps; longer words use up to 242 px (0x12 .. 0x104: the arrow needs room on the left, the frame on the right; 2026-11-15) with smaller gaps */
+    if (sum + 2 * gap < 236) x += (236 - (sum + 2 * gap)) / 2;   /* 2026-11-15 (user: the German arrow blinked over the left edge): never left of 0x12, the arrow of the first word needs that room */
+    for (i = 0; i < 3; i++) { lk_fs_tx[i] = x; lk_fs_ax[i] = x + 0x88; x += lk_fs_width(word[i]) + gap; }
 }
 #define LK_FS_TX0 lk_fs_tx[0]
 #define LK_FS_TX1 lk_fs_tx[1]
@@ -458,7 +459,7 @@ static void lk_fs_bar_text(void) {
     M68kContext sv = g_m68k;
     lk_fs_layout();
     lk_call(0x00F5F4u);   /* ClearTextBuffer */
-    lk_fs_print("Start", LK_FS_TX0); lk_fs_print("Copy", LK_FS_TX1); lk_fs_print("Delete", LK_FS_TX2); lk_fs_print("Options", LK_FS_TX3);
+    lk_fs_print("Start", LK_FS_TX0); lk_fs_print("Options", LK_FS_TX1); lk_fs_print("Editor", LK_FS_TX2);
     lk_call(0x00F5DCu);   /* DMACopyTextBuffer */
     g_m68k = sv;
 }
@@ -489,25 +490,30 @@ static void lk_win_text(int k, const char *l, int lx, const char *v, int vx) {
 }
 #define lk_win_cnt lk_pg_cnt   /* same pages as the Start menu tab (menu restructure 2026-11-02) */
 static int lk_win_scroll;   /* first visible option of a long page */
-static int lk_win_vis(int pg) { return lk_win_cnt[pg] > 7 ? 7 : lk_win_cnt[pg]; }   /* the window has room for the title and 7 tight rows (pitch 18) */
-static int lk_win_fix(int pg, int row) { int old = lk_win_scroll, v = lk_win_vis(pg); if (row < lk_win_scroll) lk_win_scroll = row; if (row >= lk_win_scroll + v) lk_win_scroll = row - v + 1; return old != lk_win_scroll; }   /* 1 = the visible part changed (the page is rebuilt) */
+#define LK_WOFF(pg) ((pg) == 0 ? 2 : 0)   /* 2026-12-18 (user): rows -2 / -1 of the root page = Copy Save / Delete Save, ONLY in this file select window (the Start menu tab is lk_opt_*) */
+static int lk_win_n0(int pg) { return lk_win_cnt[pg] + LK_WOFF(pg); }
+static int lk_win_vis(int pg) { return lk_win_n0(pg) > 7 ? 7 : lk_win_n0(pg); }   /* the window has room for the title and 7 tight rows (pitch 18) */
+static int lk_win_fix(int pg, int row) { int old = lk_win_scroll, v = lk_win_vis(pg); row += LK_WOFF(pg); if (row < lk_win_scroll) lk_win_scroll = row; if (row >= lk_win_scroll + v) lk_win_scroll = row - v + 1; return old != lk_win_scroll; }   /* 1 = the visible part changed (the page is rebuilt) */
 static int lk_win_id(int pg, int r) { return lk_pg_id(pg, r); }
 static void lk_win_rowtext(int pg, int r) {   /* builds the text of row r (0 = title, 1.. = options) of page pg into lk_win_stage[r] */
     const char *title = lk_pg_name[pg];
     if (r == 0) { lk_win_text(0, title, 142 - lk_fs_width(lk_lang_tr(title)) / 2, NULL, 0); return; }   /* centred */
-    if (pg == 0) { char vb[40]; int ar = r - 1 + lk_win_scroll; if (LK_ROWVID(ar) >= 0) { int vid = LK_ROWVID(ar); snprintf(vb, sizeof vb, "< %s >", lk_opt_val(vid, platform_option_get(vid))); lk_win_text(r, lk_id_name[vid], 0, vb, 160); } else lk_win_text(r, ar < LK_NPG ? lk_pg_name[1 + ar] : "Quit Game", 0, ar == LK_RQUIT ? (lk_opt_quitarm ? "SURE?" : "") : ">", ar == LK_RQUIT ? 200 : 250); }
+    if (pg == 0 && r - 1 + lk_win_scroll < LK_WOFF(0)) { lk_win_text(r, r - 1 + lk_win_scroll == 0 ? "Copy Save" : "Delete Save", 0, NULL, 0); return; }   /* 2026-12-18 */
+    if (pg == 0) { char vb[40]; int ar = r - 1 + lk_win_scroll - LK_WOFF(0); if (LK_ROWVID(ar) >= 0) { int vid = LK_ROWVID(ar); snprintf(vb, sizeof vb, "< %s >", lk_opt_val(vid, platform_option_get(vid))); lk_win_text(r, lk_id_name[vid], 0, vb, 160); } else lk_win_text(r, ar < LK_NPG ? lk_pg_name[1 + ar] : "Quit Game", 0, ar == LK_RQUIT ? (lk_opt_quitarm ? "SURE?" : "") : ">", ar == LK_RQUIT ? 200 : 250); }
     else { int id = lk_win_id(pg, r - 1 + lk_win_scroll); char buf[40]; if (id >= 100) lk_win_text(r, id == 114 ? "Reset Defaults" : lk_bind_name(id - 100), 0, lk_opt_bindtext(id), 150); else { snprintf(buf, sizeof buf, "< %s >", lk_opt_val(id, platform_option_get(id))); lk_win_text(r, lk_id_name[id], 0, buf, 160); } }
 }
-static void lk_win_page(int pg, int sel) {   /* pg 0 = root, 1 Video, 2 Audio, 3 Gameplay; sel = selected row (0 based) */
+static int lk_win_pgnow;   /* the page on screen (lk_win_move) */
+static void lk_win_page(int pg, int sel) {
+    lk_win_pgnow = pg;   /* pg 0 = root, 1 Video, 2 Audio, 3 Gameplay; sel = selected row (0 based) */
     int r;
     for (r = 0; r <= lk_win_vis(pg); r++) lk_win_rowtext(pg, r);
     lk_win_pitch = lk_pg_cnt[pg] <= 3 ? 28 : 18; lk_win_compact = 1;   /* the short pages (Audio, Difficulty / Help) spread out, the others tight with the compact frame */
-    memcpy(lk_win_row, lk_win_stage, sizeof lk_win_row); lk_win_n = lk_win_vis(pg) + 1; lk_win_sel = sel - lk_win_scroll + 1;
+    memcpy(lk_win_row, lk_win_stage, sizeof lk_win_row); lk_win_n = lk_win_vis(pg) + 1; lk_win_sel = sel + LK_WOFF(pg) - lk_win_scroll + 1;
 }
 /* UP / DOWN only move the selection frame (no text work: every text row is printed through the game's own text engine, a whole page = about 100 characters = several frames of emulated time,
    that made the window sluggish); a value change redraws only its own row */
-static void lk_win_move(int row) { lk_win_sel = row - lk_win_scroll + 1; }
-static void lk_win_value(int pg, int row) { int k = row - lk_win_scroll + 1; lk_win_rowtext(pg, k); memcpy(lk_win_row[k], lk_win_stage[k], sizeof lk_win_row[0]); }
+static void lk_win_move(int row) { lk_win_sel = row + LK_WOFF(lk_win_pgnow) - lk_win_scroll + 1; }
+static void lk_win_value(int pg, int row) { int k = row + LK_WOFF(pg) - lk_win_scroll + 1; lk_win_rowtext(pg, k); memcpy(lk_win_row[k], lk_win_stage[k], sizeof lk_win_row[0]); }
 static void lk_fs_relang(int *gen0) {   /* LK_FSLANGREDRAW v2 (user 2026-11-22: the bar stayed in the old language while the options window was open): right after a language / Names / Items
     change, BEFORE the window page is drawn again (so bar, slots and window switch together): InitGameStartScreen $00F6DC redraws the slot windows (DrawSaveSlotWindow 3..0), LoadSavedGame
     $0015C2 reloads the chosen slot (g_SaveSlot; DrawSaveSlotContents loaded every slot and ends with slot 0), then the bar text.  Uses the text buffer $FF3900: the window copies its rows
@@ -534,7 +540,7 @@ static void lk_fs_modal(void) {   /* options window in the file select */
         lk_fs_relang(&gen0);   /* LK_FSLANGREDRAW v2: any change not caught at its call site */
         bus_write16(0xFF0550u, 0x0134); bus_write8(0xFF0552u, 5); bus_write16(0xFF0554u, 0xA0AA); bus_write16(0xFF0556u, 1);   /* the bar arrow is parked (hidden) while the window is open */
         lk_win_blink = (blink++ & 0x10) ? 1 : 0;
-        lk_win_arr = (((blink - arrow0) & 0x3F) < 0x20) ? ((lk_win_scroll > 0 ? 1 : 0) | (lk_win_scroll + lk_win_vis(pg) < lk_win_cnt[pg] ? 2 : 0)) : 0;
+        lk_win_arr = (((blink - arrow0) & 0x3F) < 0x20) ? ((lk_win_scroll > 0 ? 1 : 0) | (lk_win_scroll + lk_win_vis(pg) < lk_win_n0(pg) ? 2 : 0)) : 0;
         lk_call(0x000272u);   /* WaitUntilVBlank */
         lk_call(0x00033Eu);   /* UpdateControllerInputs (the file select polls the pad itself, sub_F2E2) */
         cur = bus_read8(0xFF0F8Eu); e = cur & ~prev; prev = cur;
@@ -546,11 +552,12 @@ static void lk_fs_modal(void) {   /* options window in the file select */
         }
         if (e & 3) {
             if (pg == 0 && lk_opt_quitarm) { lk_opt_quitarm = 0; lk_win_value(0, LK_RQUIT); }   /* moving away disarms 'Quit Game' */
-            if (e & 1) row = (row + lk_win_cnt[pg] - 1) % lk_win_cnt[pg]; else row = (row + 1) % lk_win_cnt[pg];
+            { const int n = lk_win_n0(pg), o = LK_WOFF(pg); if (e & 1) row = (row + o + n - 1) % n - o; else row = (row + o + 1) % n - o; }   /* (2026-12-18: the root page starts at row -2) */
             blink = 0; arrow0 = 0; if (lk_win_fix(pg, row)) lk_win_page(pg, row); else lk_win_move(row);
             lk_snd(0x00FA9Eu);
         }
         if (e & (0x20 | 0x40 | 8)) {   /* A / C / RIGHT: open the page / next value */
+            if (pg == 0 && row < 0) { lk_fs_pick = row == -2 ? 1 : 2; lk_snd(0x00FA54u); break; }   /* 2026-12-18: Copy / Delete Save: the window closes, the game asks for the slots */
             if (pg == 0 && row == LK_RQUIT) { if (lk_opt_quitarm) platform_request_quit(); else { lk_opt_quitarm = 1; lk_win_value(0, LK_RQUIT); } blink = 0; lk_snd(0x00FA54u); }   /* Quit Game: second A */
             else if (pg == 0 && LK_ROWVID(row) >= 0) { lk_opt_change(LK_ROWVID(row), 1); blink = 0; lk_win_page(0, row); lk_snd(0x00FA54u); }   /* Language: next language (the whole page is drawn again in the new language) */
             else if (pg == 0) { rootrow = row; pg = 1 + row; row = 0; lk_win_scroll = 0; blink = 0; lk_win_page(pg, 0); lk_snd(0x00FA54u); }
@@ -576,16 +583,21 @@ static void lk_h_fsel(void) {
     if (!(lk_in_fileselect() && (g_m68k.d[0] & 0xFFFF) == 0x00B0 && (g_m68k.d[1] & 0xFFFF) == 0x0134 && (g_m68k.d[2] & 0xFFFF) == 0x0050 && (g_m68k.d[3] & 0xFFFF) == 3)) { lk_o_fsel(); return; }
     lk_fs_arrow(0, 0);
     lk_call(0x00090Eu); lk_call(0x000B5Eu); lk_call(0x00F306u);
+    { extern int lk_or_fs_reopen(void); extern void platform_request_editor(void); if (lk_or_fs_reopen()) { extern void lk_or_veil_release(int frames); platform_request_editor(); lk_or_veil_release(4); } }   /* 2026-12-18: after a test game's End test the room editor opens again */
     for (;;) {
+        { extern int lk_or_fsgo_pending(void); if (lk_or_fsgo_pending()) { res = 0; break; } }   /* 2026-12-18: the editor's 'Test room' here = Start (a new game that begins in the own start room, patch_ownroom.py v24) */
         lk_call(0x00F2E2u);   /* sub_F2E2: UpdateControllerInputs + one press per release */
         c = bus_read8(0xFF0F8Eu);
         if (c >= 0x10) {   /* B / C / A / START */
             lk_fs_arrow(idx, 0);
             if (c & 0x10) { res = -1; break; }   /* B: cancel, no sound (as the game) */
             lk_snd(LK_SND_SELECT);
-            if (idx == 3) {   /* Options: sub-menu, then back to the bar on the same entry */
+            if (idx == 2) { int k; extern void platform_request_editor(void); platform_request_editor();   /* 2026-12-18: Editor = the room editor page (tools/patch_modwsmenu.py v3); the file select waits under it */
+                for (k = 0; k < 40; k++) { lk_call(0x000272u); lk_call(0x00033Eu); if (!(bus_read8(0xFF0F8Eu) & 0xF0)) break; }
+                lk_call(0x00F2E2u); blink = 0; continue; }
+            if (idx == 1) {   /* Options: sub-menu, then back to the bar on the same entry */
                 int k;
-                lk_fs_modal();
+                lk_fs_pick = 0; lk_fs_modal(); if (lk_fs_pick) { res = lk_fs_pick; lk_fs_pick = 0; break; }   /* 2026-12-18: Copy (1) / Delete (2) Save = the game's own modes */
                 for (k = 0; k < 40; k++) { lk_call(0x000272u); lk_call(0x00033Eu); if (!(bus_read8(0xFF0F8Eu) & 0xF0)) break; }   /* wait until B / A / C are released */
                 lk_call(0x00F2E2u); blink = 0;
                 continue;
@@ -593,7 +605,7 @@ static void lk_h_fsel(void) {
             res = idx; break;
         }
         if (c & 4) { if (idx > 0) { idx--; blink = 0; lk_snd(LK_SND_MOVE); } }
-        else if (c & 8) { if (idx < 3) { idx++; blink = 0; lk_snd(LK_SND_MOVE); } }
+        else if (c & 8) { if (idx < 2) { idx++; blink = 0; lk_snd(LK_SND_MOVE); } }
         blink++; lk_fs_arrow(idx, blink);
         lk_call(0x00F8B6u); lk_call(0x000B5Eu);
     }

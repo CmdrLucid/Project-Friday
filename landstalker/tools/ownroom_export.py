@@ -52,6 +52,10 @@ def light_parts(spec, Hf, room, objdir):
         if h is None: continue                                   # on a hole
         for m, ox, oy, oz in L.get('plants', []): plants.append((m, gx * 16 + ox, gy * 16 + oy, h * 16 + oz))
         if L.get('plantcells'): ops.append({'op': 'plantcells', 'cells': [gx, gy, gx, gy]})
+        if L.get('flat'):                                        # no light model yet: its cells cast / carry no shape (no automatic box)
+            fx = [gx + dx for dx, dy, w in lib[name].get('footprint', [[0, 0, 0]])]; fy = [gy + dy for dx, dy, w in lib[name].get('footprint', [[0, 0, 0]])]
+            ops.append({'op': 'flat', 'cells': [min(fx), min(fy), max(fx), max(fy)]})
+            ops.append({'op': 'ground', 'cells': [min(fx), min(fy), max(fx), max(fy), h * 16], 'replace': True})   # the light sees them at the floor height (no terrace shadow)
         M = L.get('mesh')
         if M:
             dx, dy, dz = (gx - M['src_cell'][0]) * 16, (gy - M['src_cell'][1]) * 16, h * 16 - M['src_z']
@@ -68,6 +72,7 @@ def light_parts(spec, Hf, room, objdir):
                 done[key] = fn
             c = M['cells']; op = {'op': 'mesh', 'cells': [c[0] + dx // 16, c[1] + dy // 16, c[2] + dx // 16, c[3] + dy // 16], 'file': done[key], 'surface': True}
             if 'floor' in M: op['floor'] = M['floor'] + dz
+            if M.get('air'): op['air'] = True
             ops.append(op)
     return plants, ops
 
@@ -100,7 +105,7 @@ def export(rom, spec, room, tpl):
             c = (ax + dx, ay + dy)
             if c not in hm: continue
             h = max(((w >> 8) & 15) - g, 0) + base
-            hm[c] = (w & 0xF000) | (min(h, 15) << 8)
+            hm[c] = (w & 0xF000) | (min(h, 15) << 8) | (0x0E if (w & 0x3F) == 0x0E else 0)   # shop counter type kept (church lectern, 2026-12-18)
     sets = json.load(open(os.path.join(roomvillage.T.KIT, 'sets', spec.get('set', 'destel_terrace') + '.json'))).get('stairs', {})
     RAILS = False   # 2026-12-09 (user rec_20261209_2017): railings no longer block their whole neighbour cell (Nigel stopped one cell early beside 'Stairs 2'); C twin: ownroom_compose.c
     for tx, ty, top, name in (spec.get('stairs', []) if RAILS else []):

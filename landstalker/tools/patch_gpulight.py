@@ -1276,7 +1276,12 @@ static int lk_glt_init(void) {   /* inside lk_gpu_present (SDL's state saved, te
   *(void **)&lk_glUniform3f = lk_gpu_fn("glUniform3f"); *(void **)&lk_glUniform4f = lk_gpu_fn("glUniform4f"); *(void **)&lk_glUniform4fv = lk_gpu_fn("glUniform4fv");
   if (!lk_glUniform3f || !lk_glUniform4f || !lk_glUniform4fv || !lk_glGenFramebuffers || !lk_glBindFramebuffer || !lk_glFramebufferTexture2D || !lk_glCheckFramebufferStatus) { printf("gpult: GL functions missing\n"); return -1; }
   { static const char *vsrc = "#version 120\nvoid main() { gl_Position = gl_Vertex; }\n"; vs = lk_glCreateShader(0x8B31); lk_glShaderSource(vs, 1, &vsrc, 0); lk_glCompileShader(vs); lk_glGetShaderiv(vs, 0x8B81, &ok); if (!ok) return -1; }
-  fs = lk_glCreateShader(0x8B30); lk_glShaderSource(fs, 1, &lk_glt_fs, 0); lk_glCompileShader(fs); lk_glGetShaderiv(fs, 0x8B81, &ok);
+  { const char *src = lk_glt_fs; static char *dbgsrc; const char *fd = getenv("LANDSTALKER_GL_FACEDBG");   /* test aid (2026-12-19): the light's face code per pixel as a colour (green top, red +x wall, blue +y wall, yellow slanted, magenta model, black none; brighter = higher z), z = the light's z */
+    if (fd && *fd == '1' && !dbgsrc) { const char *k = "if (z >= 32768.0) z -= 65536.0;", *at = strstr(lk_glt_fs, k);
+      static const char *ins = " { vec3 dc = face == 1.0 ? vec3(0.0, 1.0, 0.0) : face == 2.0 ? vec3(1.0, 0.0, 0.0) : face == 3.0 ? vec3(0.0, 0.0, 1.0) : face >= 20.0 ? vec3(1.0, 0.0, 1.0) : face >= 4.0 ? vec3(1.0, 1.0, 0.0) : vec3(0.0); dc *= 0.35 + 0.65 * fract(z / 128.0); gl_FragColor = vec4(dc, 1.0); return; }";
+      if (at) { size_t n1 = (size_t)(at - lk_glt_fs) + strlen(k); dbgsrc = (char *)malloc(strlen(lk_glt_fs) + strlen(ins) + 1); memcpy(dbgsrc, lk_glt_fs, n1); strcpy(dbgsrc + n1, ins); strcat(dbgsrc, lk_glt_fs + n1); } }
+    if (dbgsrc) src = dbgsrc;
+  fs = lk_glCreateShader(0x8B30); lk_glShaderSource(fs, 1, &src, 0); lk_glCompileShader(fs); lk_glGetShaderiv(fs, 0x8B81, &ok); }
   if (!ok) { lk_glGetShaderInfoLog(fs, sizeof log, 0, log); printf("gpult: light shader failed: %%s\n", log); return -1; }
   lk_glt_prog = lk_glCreateProgram(); lk_glAttachShader(lk_glt_prog, vs); lk_glAttachShader(lk_glt_prog, fs); lk_glLinkProgram(lk_glt_prog); lk_glGetProgramiv(lk_glt_prog, 0x8B82, &ok);
   if (!ok) { lk_glGetProgramInfoLog(lk_glt_prog, sizeof log, 0, log); printf("gpult: link failed: %%s\n", log); return -1; }

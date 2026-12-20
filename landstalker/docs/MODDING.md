@@ -80,6 +80,11 @@ ground_only, exclude, palette_room, template_room / template_block) plus one sur
 transparent = original) and put them into a folder of your own under `textures/pieces/` (only there; later cut as the room editor's pieces). Figures will get their own folder.
 They win over materials. Advanced per-folder `material.json` (own lists / colours) still works.
 
+## Animation mods (2026-12-17; tools/animmodpack.py at every start, game side tools/patch_animmod.py LK_ANIMMOD v1)
+Everything lives in `<mods>/animations/`: one sheet `<id>.png` per replaceable animation (ids: `ANIMS` of tools/animmodpack.py = `lk_an_cat` of patch_animmod.py, keep both in step). The Mod Workshop's page **Animations** lists them with an On / Off switch each (`switches.json` `"animations": {"<id>": false}`; at once, the pack's flag is the start state). No sheet = the game is bit exact.
+- `nigel_sprint` (Nigel - Sprint): 256 x 96, 2 rows x 8 frames of 32 x 48; row 1 front view (the game's walk animation 12), row 2 back view (animation 8); the game mirrors a row for the other two directions exactly like its own frames. Magenta (255, 0, 255) or alpha 0 = transparent. Colours: a palette PNG (1 / 2 / 4 / 8 bit) whose index is Nigel's colour number 1..15 (palette line 2, DefaultPlayerPal; 11 / 12 armour and 13 / 14 sword follow the equipment); RGB sheets are mapped to the nearest of 1..10 and 15 (needs the ROM). Foot point = frame pixel (16, 36). Shown while Sprint really moves Nigel; one frame per 3 game frames; not with HD tile packs.
+- More animations (walk, jump ...) = a new entry in both catalogues + a hook where the game draws that pose (the sprint one reuses patch_sprintanim.py's).
+
 ## Later layers (ideas)
 Only after the user asks (not listed on the page).
 

@@ -342,11 +342,53 @@ def flood_key(rom, el):
         _flood_cache[k] = {p for p in gone if p in m}
     return _flood_cache[k]
 
+_blob_cache = {}
+def blob_keep(rom, el):
+    """el["blob"]: f = keep only the 8-connected pixel groups of the element's own picture with at least f x the pixels of the biggest group
+    (indoor furniture cut from the FG layer: the piece itself stays, lone wall pictures / candle holders / shelf corners in the same cells go)"""
+    k = id(el)
+    if k not in _blob_cache:
+        s = Src.get(rom, el['src']); ox, oy = el_origin(el); m = set()
+        for L, C, key in (('FG', 146, 'fg'),) + ((('BG', 148, 'bg'),) if not el.get('holes') else ()):   # "holes": the groups come from the FG alone
+            for x, y in el[key]:
+                v = s.arr[L].get((x, y), 0) & 0x3FF
+                if not v: continue
+                for n, wd in enumerate(s.g['blocks'][v]):
+                    tc = 2 * (x - y) + C + (n & 1); tr = x + y + (n >> 1); t = s.tp(wd & 0x7FF, (wd >> 11) & 1, (wd >> 12) & 1)
+                    for iy in range(8):
+                        for ix in range(8):
+                            if t[iy][ix]: m.add((tc * 8 + ix - ox, tr * 8 + iy - oy))
+        comps, seen = [], set()
+        for p0 in m:
+            if p0 in seen: continue
+            comp, st = set(), [p0]
+            while st:
+                q = st.pop()
+                if q in seen or q not in m: continue
+                seen.add(q); comp.add(q); st += [(q[0] + a, q[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+            comps.append(comp)
+        big = max(map(len, comps)) if comps else 0
+        keep = set().union(*[c for c in comps if len(c) >= el['blob'] * big]) if comps else set()
+        if el.get('holes') and keep:   # el["holes"]: the piece also lies in BG cells (a laid table: pot, bowls; list only the BG cells that are not plain floor): BG pixels inside the convex hull of the kept FG show
+            pts = sorted(keep); cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); lo, hi = [], []
+            for q in pts:
+                while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0: lo.pop()
+                lo.append(q)
+            for q in reversed(pts):
+                while len(hi) >= 2 and cross(hi[-2], hi[-1], q) <= 0: hi.pop()
+                hi.append(q)
+            hull = [(x + .5, y + .5) for x, y in lo[:-1] + hi[:-1]]
+            x0 = min(p[0] for p in keep); x1 = max(p[0] for p in keep); y0 = min(p[1] for p in keep); y1 = max(p[1] for p in keep)
+            keep |= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) if inside(hull, x, y)}
+        _blob_cache[k] = keep
+    return _blob_cache[k]
+
 def masked(el, lx, ly, rom=None):
     """True = pixel (lx, ly) of the element's own picture is NOT part of it.  el["keep"]: polygons (only pixels inside one stay),
-    el["cut"]: polygons (pixels inside are removed); points [x, y] relative to el_origin(); el["edge_black"]: see edge_black()"""
+    el["cut"]: polygons (pixels inside are removed); points [x, y] relative to el_origin(); el["edge_black"]: see edge_black(); el["blob"]: see blob_keep()"""
     if el.get('edge_black') and rom is not None and (lx, ly) in edge_black(rom, el): return True
     if el.get('flood_key') and rom is not None and (lx, ly) in flood_key(rom, el): return True
+    if el.get('blob') and rom is not None and (lx, ly) not in blob_keep(rom, el): return True
     if el.get('keep') and not any(inside(p, lx, ly) for p in el['keep']): return True
     return any(inside(p, lx, ly) for p in el.get('cut', ()))
 
@@ -355,7 +397,7 @@ def element_cells(rom, el, to=(0, 0), opt=0, cells=None):
     out = cells if cells is not None else {'FG': {}, 'BG': {}, 'ops': []}
     out.setdefault('ops', []); n = len(out['ops'])
     ox, oy = el_origin(el)
-    out['ops'].append({'el': el, 'mask_at': (ox + 16 * (to[0] - to[1]), oy + 8 * (to[0] + to[1]))} if (el.get('keep') or el.get('cut') or el.get('edge_black') or el.get('key') or el.get('flood_key')) else {})
+    out['ops'].append({'el': el, 'mask_at': (ox + 16 * (to[0] - to[1]), oy + 8 * (to[0] + to[1]))} if (el.get('keep') or el.get('cut') or el.get('edge_black') or el.get('key') or el.get('flood_key') or el.get('blob')) else {})
     s = Src.get(rom, el['src'])
     for L, key in (('FG', 'fg'), ('BG', 'bg')):
         for x, y in el[key]:

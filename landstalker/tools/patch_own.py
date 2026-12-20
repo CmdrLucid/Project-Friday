@@ -363,7 +363,7 @@ static int lk_o_formula(const uint8 *st, int off, int *ax, int *ay) {   /* the g
   lk_o_sp = keep; return ok;
 }
 static int lk_o_satn_all;   /* the real number of sprite table entries (lk_o_satn is 0 with No Sprite Limit: it only steers the figures' draw order / hiding, NOT the extras below: Gaia rocks, spell effects) */
-static uint32 lk_o_dk2[96]; static int lk_o_dn2, lk_o_exon, lk_o_exnext;   /* sprite table entries no figure accounts for are drawn between the figures at their table position: dk2 = keys the first figure pass drew, exnext = next table index to look at */
+static uint32 lk_o_dk2[96]; static int lk_o_dn2, lk_o_exon, lk_o_exnext, lk_o_ovdone;   /* sprite table entries no figure accounts for are drawn between the figures at their table position: dk2 = keys the first figure pass drew, exnext = next table index to look at */
 static void lk_o_extras_upto(int upto) {                            /* effects that write the sprite table directly (Gaia rocks, the Fire / Thunder / Ice effect at a target): the entries that no figure piece accounts for, from the game's VRAM tiles, in the order of the table (lower index = in front, the figure loop calls this before every figure with that figure's first table index) */
   static int ex = -1; int i2;
   if (ex < 0) { const char *c = getenv("LANDSTALKER_OWN_EXTRA"); ex = c && *c == '0' ? 0 : 1; }
@@ -374,6 +374,13 @@ static void lk_o_extras_upto(int upto) {                            /* effects t
     if (covered) continue;
     lk_o_cidx = j;
     lk_o_vpiece(w2 & 0x7FF, (int)((k2 >> 20) & 0x1FF) - 128, (int)((k2 >> 8) & 0x3FF) - 128, (int)((k2 >> 2) & 3) + 1, (int)(k2 & 3) + 1, (w2 >> 13) & 3, (w2 >> 15) & 1, (w2 >> 11) & 1, (w2 >> 12) & 1);
+  }
+  if (ex && !lk_o_ovdone) {   /* LK_GAIA_OVER v1 (tools/patch_gaia.py lk_gaia_over): the Gaia rocks that found no slot in the game's 80-entry sprite table, drawn right after the rocks that did (behind them, in front of the figures) */
+    extern int lk_gaia_over(int16_t (*r)[3], int max); int16_t ov[48][3]; int j, lr = -1, n;
+    for (j = 0; j < lk_o_satn_all; j++) { const int t = lk_o_satw[j] & 0x7FF; if (t >= 0x78C && t < 0x7BC) lr = j; }
+    if (lk_o_exnext > lr || lk_o_exnext >= lk_o_satn_all) { lk_o_ovdone = 1; n = lk_gaia_over(ov, 48);
+      if (lr >= 0) lk_o_cidx = lr;
+      for (j = 0; j < n; j++) { const uint16_t w2 = (uint16_t)ov[j][2]; lk_o_vpiece(w2 & 0x7FF, ov[j][1] - 128, ov[j][0] - 128, 4, 4, (w2 >> 13) & 3, (w2 >> 15) & 1, (w2 >> 11) & 1, (w2 >> 12) & 1); } }
   }
 }
 /* LK_OFFMAP v1 / v2 (user 2026-11-22, widescreen: 'ausserhalb der eigentlichen Karte im Raum noch Assets ... das komische Kartenstueck links', room 667 above the crypt cellar):
@@ -386,6 +393,19 @@ static int lk_om_room = -2, lk_om_n; static uint16_t lk_om_tile[4096]; static ui
    HUD and fades the MAP out; while it runs (lk_sh_hide) the game's picture was drawn, whose bottom tile row (lines ~213..221) was never filled by the game (the HUD covers
    it otherwise) = stale tiles / black boxes (the chip shows the same).  While the planes A / B in VRAM are still exactly those of the last own map frame (no menu drawn yet:
    the fade), the own map path goes on drawing (it has the whole room, no gap).  Test aid LANDSTALKER_MENUMAP=0. */
+static int lk_o_menufade(int rm) {   /* LK_MENUFADE v1 (user 2026-12-17: 'nicer if the floor does not go black for a moment in own rooms'): own rooms (816..) are not in the VDP's planes, so LK_MENUMAP's plane test
+  never holds there and the menu's fades showed the game's picture (black floor, figures fading). The own map path goes on drawing while CheckForMenuOpen $007624 fades the MAP: its own FadeOutToDarkness $008EF4
+  (the menu opens) or FadeInFromDarkness $008EB4 / InitVDPAndFadeIn $008E9C inside CloseMenuAndReloadRoom $007766 (the room comes back); the menu screen's own fade-out ($007766 -> $008EF4) stays the game's.
+  Test aid LANDSTALKER_MENUFADE=0 */
+  static int on = -1; int i, d, m = -1, c = -1;
+  if (on < 0) { const char *e = getenv("LANDSTALKER_MENUFADE"); on = !e || atoi(e) != 0; }
+  if (!on || rm < 816) return 0;
+  d = func_table_depth(); for (i = 0; i < d; i++) { const uint32_t f = func_table_stack(i); if (f == 0x007624u) m = i; else if (f == 0x007766u && c < 0) c = i; }
+  if (m < 1) return 0;
+  if (c < 0 && func_table_stack(m - 1) == 0x008EF4u) return 1;
+  if (c > 0) for (i = 0; i < c; i++) { const uint32_t f = func_table_stack(i); if (f == 0x008EB4u || f == 0x008E9Cu) return 1; }
+  return 0;
+}
 static uint32_t lk_o_mmh; static int lk_o_mmok;
 static uint32_t lk_o_planehash(const uint8 *vram) { uint32_t h = 2166136261u; int k, pa = (bus_get_ram()[(0x0FB1 + 4) ^ 1] & 0x38) << 10, pb = (bus_get_ram()[(0x0FB1 + 8) ^ 1] & 7) << 13;   /* the game's shadows of VDP registers 2 / 4 (as LK_REG) */
   for (k = 0; k < 0x2000; k++) { uint8 b1 = lk_o_vmirror ? lk_vm[(pa + k) & 0xFFFF] : vram[((pa + k) & 0xFFFF) ^ 1], b2 = lk_o_vmirror ? lk_vm[(pb + k) & 0xFFFF] : vram[((pb + k) & 0xFFFF) ^ 1]; h = (h ^ b1) * 16777619u; h = (h ^ b2) * 16777619u; }
@@ -614,7 +634,7 @@ static void lk_o_build(void) {                                       /* everythi
   lk_om_apply();   /* LK_OFFMAP v1 */
   lk_o_exon = 0; lk_o_sprites(chosen, 1, 0, lk_o_simple ? 0 : chosen == lk_o_cc ? lk_o_cp : lk_o_cc); lk_o_sp = lk_o_r;   /* pass 1: which table entries do the figures account for */
   memcpy(lk_o_dk2, lk_o_dk, sizeof lk_o_dk); lk_o_dn2 = lk_o_dn;
-  lk_o_exon = 1; lk_o_exnext = 0; lk_o_sprites(chosen, 1, 0, lk_o_simple ? 0 : chosen == lk_o_cc ? lk_o_cp : lk_o_cc); lk_o_sp = lk_o_r;   /* pass 2: the same figures with the other table entries drawn between them */
+  lk_o_exon = 1; lk_o_exnext = 0; lk_o_ovdone = 0; lk_o_sprites(chosen, 1, 0, lk_o_simple ? 0 : chosen == lk_o_cc ? lk_o_cp : lk_o_cc); lk_o_sp = lk_o_r;   /* pass 2: the same figures with the other table entries drawn between them */
   lk_o_extras_upto(1 << 20); lk_o_exon = 0;
   (void)o;
 }
@@ -1476,7 +1496,7 @@ static void lk_own_row(PIXEL_OUT_T *row, int w, int line) {
       if (lk_sm_state == 1) { fr_done = lk_sm_due && lk_o_valid; lk_o_why = 8; }   /* S3.5: the gap: the old room's saved picture is drawn, shifted by the glide, while the game fades and loads (nothing is rebuilt) */
       else if (rm != lk_o_room && lk_o_room >= 0 && !lk_o_blanked && !lk_o_fx) { fr_done = 0; lk_o_why = 1; }   /* with the effects on the OLD room goes on being drawn (fade out, white fade, warp) until the new one is loaded */   /* the room number changes while the OLD room is still on screen (fade-out): keep the game's picture until the load has blanked the screen */
       else if (lk_warpfx() && !lk_o_fx) { fr_done = 0; lk_o_why = 2; }                                        /* the warp pad (teleport) effect: the game's picture stays (the effect is not ported) */
-      else if (lk_sh_hide && !lk_o_menumap(vram)) { fr_done = 0; lk_o_why = 3; }                                         /* the Start menu is running (CheckForMenuOpen, also its fades): the game's picture stays, the map of RAM is not what is on screen then */
+      else if (lk_sh_hide && !lk_o_menumap(vram) && !lk_o_menufade(rm)) { fr_done = 0; lk_o_why = 3; }                                         /* the Start menu is running (CheckForMenuOpen, also its fades): the game's picture stays, the map of RAM is not what is on screen then */
       else if (!(LK_REG(1) & 0x40)) { fr_done = 0; lk_o_why = 4; }                                  /* display switched off at the top of the frame (room load, blackout): the game's black picture stays */
       else if (rm == 141 && (hint & 0xFF) != 0xA0) { fr_done = 0; lk_o_why = 6; }   /* INTRO_141 without a text box (the scene change / black cover frames; the generic renderer is 3 px off in the text box lines and loses sprites at the right margin, so 142 / 143 and the text frames keep the map path): the scripts rewrite the planes / tiles themselves (room 141: a black cover, scene changes), the room's block arrays are not what is on screen: the generic screen renderer follows the VDP's planes (user, rec_20261028_2107) */
       else if (rm >= 0 && rm <= 815) { /* LK_ROOM0 v1 (user 2026-11-18, Swamp Shrine room 0: no light, Gaia stones green, sun lost after it): rooms 0..815 (was 1..799: room 0 and Tibor 808..815 were never loaded) */ if (rm != lk_o_room && (!lk_o_fx || lk_o_blanked || lk_o_room < 0)) { lk_o_room_load(rm); lk_o_blanked = 0; } { /* which pass are the VDP's sprites from? (the game runs 0, 1 or 2 passes per frame, so the sprite table is sometimes the previous pass' and sometimes the current one): the candidate whose sprite boxes equal the real sprite table's best wins */

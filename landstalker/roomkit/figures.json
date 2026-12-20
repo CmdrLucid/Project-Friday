@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Figures for own rooms (room editor 'Figures', user 2026-12-12: own figure table, any number). The NPC entity types of docs/ENTITIES.md (ENTITY_NPC_*); pictures, colours and the four facings are cut from the player's ROM by tools/roomkit_cat.py (section FIGS): sprite graphic from SpriteGfxIdxLookup $01ABF2, colours 2..7 / 8..14 from SpritePaletteLUT $1A453A (lo $1A47E0 / hi $1A4BA0), 1 = $0CCC, 15 = black; standing frame 0, facing r (rotation r << 6): animation 0 (back) for r 0 / 3, 4 (front) for r 1 / 2, mirrored for r 1 / 3 (SetSpriteRotationAnimFlags $01979C). Origin = the entity's centre on the floor (sub_4144: screen x = X - Y, y = (X + Y) / 2 - Z, the same geometry as the room pictures). WALKING (user 2026-12-13): 'walks': false = never walks in the editor / game (no real walk animation in the original: the girl's frames 1..3 are her standing frame; lying / sitting / praying figures); 'speed' = the default walking speed in units per frame (the original's room sprite table byte 2 & 7 -> SpeedLUT $0195EE-ish {0, 1, 2, 4, 8}: most people 1, the chicken 2); missing = walks, speed 1.",
+ "note": "Figures for own rooms (room editor 'Figures', user 2026-12-12: own figure table, any number). The NPC entity types of docs/ENTITIES.md (ENTITY_NPC_*); pictures, colours and the four facings are cut from the player's ROM by tools/roomkit_cat.py (section FIGS): sprite graphic from SpriteGfxIdxLookup $01ABF2, colours 2..7 / 8..14 from SpritePaletteLUT $1A453A (lo $1A47E0 / hi $1A4BA0), 1 = $0CCC, 15 = black; standing frame 0, facing r (rotation r << 6): animation 0 (back) for r 0 / 3, 4 (front) for r 1 / 2, mirrored for r 1 / 3 (SetSpriteRotationAnimFlags $01979C). Origin = the entity's centre on the floor (sub_4144: screen x = X - Y, y = (X + Y) / 2 - Z, the same geometry as the room pictures). WALKING (user 2026-12-13): 'walks': false = never walks in the editor / game (no real walk animation in the original: the girl's frames 1..3 are her standing frame; lying / sitting / praying figures); 'speed' = the default walking speed in units per frame (the original's room sprite table byte 2 & 7 -> SpeedLUT $0195EE-ish {0, 1, 2, 4, 8}: most people 1, the chicken 2); missing = walks, speed 1. GROUPS + VARIANTS (user 2026-12-14): 'group': 'enemy' = shown in the editor tab 'Enemies' (placed like a figure; fighting comes later), missing = people (tab 'Figures'); 'room' + 'pal' = take the colours of palette line 'pal' (0..3) as that room of the original builds them (palette variants such as the gold soldier), missing = the figure's own SpritePaletteLUT colours (checked 2026-12-14: equal to the colours the game shows for all 43 earlier figures). 'anims': [back, front] = the animations used for the standing / walking pictures instead of 0 / 4 (worms: 8 / 12, out of the ground).",
  "figures": [
   {
    "type": 1,
@@ -232,6 +232,710 @@
    "label": "Duke chair",
    "walks": false,
    "why": "sits in his chair"
+  },
+  {
+   "type": 112,
+   "key": "duke",
+   "label": "Duke"
+  },
+  {
+   "type": 133,
+   "key": "zak",
+   "label": "Zak"
+  },
+  {
+   "type": 97,
+   "key": "friday",
+   "label": "Friday"
+  },
+  {
+   "type": 50,
+   "key": "soldier_gold",
+   "label": "Soldier (gold)",
+   "room": 638,
+   "pal": 2,
+   "why": "palette variant: the gold soldier of room 638 (palette 2)"
+  },
+  {
+   "type": 13,
+   "key": "girl_intro",
+   "label": "Girl (intro)",
+   "room": 142,
+   "pal": 3,
+   "walks": false,
+   "why": "palette variant: the girl of the intro room 142 (palette 3)"
+  },
+  {
+   "type": 0,
+   "key": "miro_1",
+   "label": "Miro",
+   "group": "enemy"
+  },
+  {
+   "type": 4,
+   "key": "orc_yellow",
+   "label": "Orc (yellow)",
+   "group": "enemy"
+  },
+  {
+   "type": 5,
+   "key": "orc_dark_red",
+   "label": "Orc (dark red)",
+   "group": "enemy"
+  },
+  {
+   "type": 6,
+   "key": "orc_light_red",
+   "label": "Orc (light red)",
+   "group": "enemy"
+  },
+  {
+   "type": 7,
+   "key": "worm_green",
+   "label": "Worm (green)",
+   "group": "enemy",
+   "anims": [
+    8,
+    12
+   ],
+   "why": "animations 0 / 4 = buried (a mound), 8 / 12 = out of the ground (as when it attacks)",
+   "walks": false
+  },
+  {
+   "type": 8,
+   "key": "worm_red",
+   "label": "Worm (red)",
+   "group": "enemy",
+   "anims": [
+    8,
+    12
+   ],
+   "why": "animations 0 / 4 = buried (a mound), 8 / 12 = out of the ground (as when it attacks)",
+   "walks": false
+  },
+  {
+   "type": 9,
+   "key": "worm_blue",
+   "label": "Worm (blue)",
+   "group": "enemy",
+   "anims": [
+    8,
+    12
+   ],
+   "why": "animations 0 / 4 = buried (a mound), 8 / 12 = out of the ground (as when it attacks)",
+   "walks": false
+  },
+  {
+   "type": 23,
+   "key": "ninja_black",
+   "label": "Ninja (black)",
+   "group": "enemy"
+  },
+  {
+   "type": 24,
+   "key": "ninja_red",
+   "label": "Ninja (red)",
+   "group": "enemy"
+  },
+  {
+   "type": 25,
+   "key": "ninja_purple",
+   "label": "Ninja (purple)",
+   "group": "enemy"
+  },
+  {
+   "type": 26,
+   "key": "lizard_green",
+   "label": "Lizard (green)",
+   "group": "enemy"
+  },
+  {
+   "type": 27,
+   "key": "lizard_red",
+   "label": "Lizard (red)",
+   "group": "enemy"
+  },
+  {
+   "type": 28,
+   "key": "lizard_blue",
+   "label": "Lizard (blue)",
+   "group": "enemy"
+  },
+  {
+   "type": 29,
+   "key": "knight_teal",
+   "label": "Knight (teal)",
+   "group": "enemy"
+  },
+  {
+   "type": 30,
+   "key": "knight_white",
+   "label": "Knight (white)",
+   "group": "enemy"
+  },
+  {
+   "type": 31,
+   "key": "knight_gold",
+   "label": "Knight (gold)",
+   "group": "enemy"
+  },
+  {
+   "type": 32,
+   "key": "ghost_gray",
+   "label": "Ghost (gray)",
+   "group": "enemy"
+  },
+  {
+   "type": 33,
+   "key": "ghost_green",
+   "label": "Ghost (green)",
+   "group": "enemy"
+  },
+  {
+   "type": 34,
+   "key": "ghost_blue",
+   "label": "Ghost (blue)",
+   "group": "enemy"
+  },
+  {
+   "type": 35,
+   "key": "mummy_white",
+   "label": "Mummy (white)",
+   "group": "enemy"
+  },
+  {
+   "type": 36,
+   "key": "mummy_green",
+   "label": "Mummy (green)",
+   "group": "enemy"
+  },
+  {
+   "type": 37,
+   "key": "mummy_red",
+   "label": "Mummy (red)",
+   "group": "enemy"
+  },
+  {
+   "type": 38,
+   "key": "unicorn_blue",
+   "label": "Unicorn (blue)",
+   "group": "enemy"
+  },
+  {
+   "type": 39,
+   "key": "unicorn_red",
+   "label": "Unicorn (red)",
+   "group": "enemy"
+  },
+  {
+   "type": 40,
+   "key": "unicorn_green",
+   "label": "Unicorn (green)",
+   "group": "enemy"
+  },
+  {
+   "type": 41,
+   "key": "skeleton_white",
+   "label": "Skeleton (white)",
+   "group": "enemy"
+  },
+  {
+   "type": 42,
+   "key": "skeleton_purple",
+   "label": "Skeleton (purple)",
+   "group": "enemy"
+  },
+  {
+   "type": 43,
+   "key": "skeleton_green",
+   "label": "Skeleton (green)",
+   "group": "enemy"
+  },
+  {
+   "type": 44,
+   "key": "mimic_black",
+   "label": "Mimic (black)",
+   "group": "enemy"
+  },
+  {
+   "type": 45,
+   "key": "mimic_brown",
+   "label": "Mimic (brown)",
+   "group": "enemy"
+  },
+  {
+   "type": 46,
+   "key": "mimic_blue",
+   "label": "Mimic (blue)",
+   "group": "enemy"
+  },
+  {
+   "type": 54,
+   "key": "mushroom_green",
+   "label": "Mushroom (green)",
+   "group": "enemy"
+  },
+  {
+   "type": 55,
+   "key": "mushroom_red",
+   "label": "Mushroom (red)",
+   "group": "enemy"
+  },
+  {
+   "type": 56,
+   "key": "mushroom_black",
+   "label": "Mushroom (black)",
+   "group": "enemy"
+  },
+  {
+   "type": 57,
+   "key": "giant_purple",
+   "label": "Giant (purple)",
+   "group": "enemy"
+  },
+  {
+   "type": 58,
+   "key": "giant_brown",
+   "label": "Giant (brown)",
+   "group": "enemy"
+  },
+  {
+   "type": 59,
+   "key": "giant_black",
+   "label": "Giant (black)",
+   "group": "enemy"
+  },
+  {
+   "type": 60,
+   "key": "slime_white",
+   "label": "Slime (white)",
+   "group": "enemy"
+  },
+  {
+   "type": 61,
+   "key": "slime_blue",
+   "label": "Slime (blue)",
+   "group": "enemy"
+  },
+  {
+   "type": 62,
+   "key": "slime_brown",
+   "label": "Slime (brown)",
+   "group": "enemy"
+  },
+  {
+   "type": 129,
+   "key": "slime_yellow",
+   "label": "Slime (yellow)",
+   "group": "enemy"
+  },
+  {
+   "type": 130,
+   "key": "slime_green",
+   "label": "Slime (green)",
+   "group": "enemy"
+  },
+  {
+   "type": 131,
+   "key": "slime_purple",
+   "label": "Slime (purple)",
+   "group": "enemy"
+  },
+  {
+   "type": 124,
+   "key": "mir",
+   "label": "Mir",
+   "group": "enemy"
+  },
+  {
+   "type": 125,
+   "key": "bird_1",
+   "label": "Harpy 1",
+   "group": "enemy"
+  },
+  {
+   "type": 126,
+   "key": "bird_2",
+   "label": "Harpy 2",
+   "group": "enemy"
+  },
+  {
+   "type": 127,
+   "key": "bird_3",
+   "label": "Harpy 3",
+   "group": "enemy"
+  },
+  {
+   "type": 136,
+   "key": "reaper_black",
+   "label": "Reaper (black)",
+   "group": "enemy"
+  },
+  {
+   "type": 137,
+   "key": "reaper_yellow",
+   "label": "Reaper (yellow)",
+   "group": "enemy"
+  },
+  {
+   "type": 138,
+   "key": "reaper_3",
+   "label": "Reaper 3",
+   "group": "enemy"
+  },
+  {
+   "type": 139,
+   "key": "golem_statue",
+   "label": "Golem statue",
+   "group": "enemy"
+  },
+  {
+   "type": 143,
+   "key": "ghost_spawner_white",
+   "label": "Ghost spawner (white)",
+   "group": "enemy"
+  },
+  {
+   "type": 144,
+   "key": "ghost_spawner_gray",
+   "label": "Ghost spawner (gray)",
+   "group": "enemy"
+  },
+  {
+   "type": 145,
+   "key": "ghost_spawner_metal",
+   "label": "Ghost spawner (metal)",
+   "group": "enemy"
+  },
+  {
+   "type": 146,
+   "key": "golem_green",
+   "label": "Golem (green)",
+   "group": "enemy"
+  },
+  {
+   "type": 147,
+   "key": "golem_white",
+   "label": "Golem (white)",
+   "group": "enemy"
+  },
+  {
+   "type": 148,
+   "key": "golem_gold",
+   "label": "Golem (gold)",
+   "group": "enemy"
+  },
+  {
+   "type": 149,
+   "key": "spectre_gray",
+   "label": "Spectre (gray)",
+   "group": "enemy"
+  },
+  {
+   "type": 150,
+   "key": "spectre_orange",
+   "label": "Spectre (orange)",
+   "group": "enemy"
+  },
+  {
+   "type": 151,
+   "key": "spectre_purple",
+   "label": "Spectre (purple)",
+   "group": "enemy"
+  },
+  {
+   "type": 157,
+   "key": "spinner_white",
+   "label": "Spinner (white)",
+   "group": "enemy"
+  },
+  {
+   "type": 170,
+   "key": "spinner_red",
+   "label": "Spinner (red)",
+   "group": "enemy"
+  },
+  {
+   "type": 159,
+   "key": "miro_2",
+   "label": "Miro",
+   "group": "enemy"
+  },
+  {
+   "type": 160,
+   "key": "ifrit",
+   "label": "Ifrit",
+   "group": "enemy"
+  },
+  {
+   "type": 162,
+   "key": "gola",
+   "label": "Gola",
+   "group": "enemy"
+  },
+  {
+   "type": 165,
+   "key": "nole",
+   "label": "Nole",
+   "group": "enemy"
+  },
+  {
+   "type": 167,
+   "key": "quake_gray",
+   "label": "Quake (gray)",
+   "group": "enemy"
+  },
+  {
+   "type": 171,
+   "key": "quake_gold",
+   "label": "Quake (gold)",
+   "group": "enemy"
+  },
+  {
+   "type": 18,
+   "key": "chest",
+   "label": "Chest (wood)",
+   "group": "chest",
+   "room": 1,
+   "pal": 2,
+   "anims": [
+    0,
+    0
+   ],
+   "walks": false,
+   "why": "the wooden chest of the world (ENTITY_CHEST, type 18) seen from its NE / NW side (facing 0 / 3: 220 of the original's 222 chests); room editor tab 'Chests' (2026-12-16); 211 placements use palette line 2 (room 1 here)"
+  },
+  {
+   "type": 18,
+   "key": "chest_box",
+   "label": "Chest (box)",
+   "group": "chest",
+   "room": 1,
+   "pal": 2,
+   "anims": [
+    4,
+    4
+   ],
+   "walks": false,
+   "why": "the same chest seen from its SE / SW side (facing 1 / 2: a flat orange box; 2 placements in the original); user 2026-12-16 wanted the choice"
+  },
+  {
+   "type": 85,
+   "key": "switch_round",
+   "label": "Floor switch (round)",
+   "group": "switch",
+   "room": 12,
+   "pal": 1,
+   "anims": [
+    0,
+    4
+   ],
+   "walks": false,
+   "why": "the round floor switch (ENTITY_BUTTON, type 85): facing NE = brown (up), SW = red (pressed, EB_ActivateSwitch); room editor tab 'Triggers' (2026-12-18), placed as room file \"plates\" (tools/patch_ownfoe.py v29); palette line 1 of its first room 12"
+  },
+  {
+   "type": 84,
+   "key": "switch_square",
+   "label": "Floor switch (square)",
+   "group": "switch",
+   "room": 21,
+   "pal": 2,
+   "anims": [
+    0,
+    4
+   ],
+   "walks": false,
+   "why": "the square floor switch (ENTITY_BUTTON_CUBE, type 84), the same use as the round one; palette line 2 of its first room 21"
+  },
+  {
+   "type": 22,
+   "key": "crate",
+   "label": "Crate",
+   "group": "lift",
+   "room": 18,
+   "pal": 2,
+   "anims": [
+    0,
+    0
+   ],
+   "walks": false,
+   "why": "room editor tab 'Chests' (2026-12-18, user: 'crates, vases, everything Nigel can lift and set down; they press the floor switches too, as in the original'): the wooden crate (ENTITY_CRATE, type 22; 60 placements, all with the 'liftable' bit $40 of record byte 2): Nigel lifts, carries, throws and sets it down with the game's own code; standing on a floor switch it keeps the switch pressed (tools/patch_ownfoe.py v31); palette line 2 of its first room 18"
+  },
+  {
+   "type": 17,
+   "key": "vase",
+   "label": "Vase",
+   "group": "lift",
+   "room": 82,
+   "pal": 2,
+   "anims": [
+    0,
+    0
+   ],
+   "walks": false,
+   "why": "room editor tab 'Chests' (2026-12-18, user: 'crates, vases, everything Nigel can lift and set down; they press the floor switches too, as in the original'): the vase (ENTITY_VASE, type 17; 33 placements, liftable bit set), same use as the crate; palette line 2 of its first room 82"
+  },
+  {
+   "type": 169,
+   "key": "signpost_1",
+   "label": "Signpost (1 arm)",
+   "group": "thing",
+   "room": 475,
+   "pal": 2,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 2 of its first room 475; blocks only its own cell"
+  },
+  {
+   "type": 101,
+   "key": "signpost_2",
+   "label": "Signpost (2 arms)",
+   "group": "thing",
+   "room": 460,
+   "pal": 2,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 2 of its first room 460; blocks only its own cell"
+  },
+  {
+   "type": 102,
+   "key": "signpost_3",
+   "label": "Signpost (3 arms)",
+   "group": "thing",
+   "room": 425,
+   "pal": 2,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 2 of its first room 425; blocks only its own cell"
+  },
+  {
+   "type": 100,
+   "key": "goddess_statue",
+   "label": "Goddess statue",
+   "group": "thing",
+   "room": 117,
+   "pal": 1,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 1 of its first room 117; blocks only its own cell"
+  },
+  {
+   "type": 75,
+   "key": "sacred_tree",
+   "label": "Sacred tree",
+   "group": "thing",
+   "room": 362,
+   "pal": 1,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 1 of its first room 362; blocks only its own cell"
+  },
+  {
+   "type": 98,
+   "key": "boulder",
+   "label": "Boulder",
+   "group": "thing",
+   "room": 449,
+   "pal": 0,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 0 of its first room 449; blocks only its own cell"
+  },
+  {
+   "type": 83,
+   "key": "dark_block",
+   "label": "Dark block",
+   "group": "thing",
+   "room": 6,
+   "pal": 1,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 1 of its first room 6; blocks only its own cell"
+  },
+  {
+   "type": 20,
+   "key": "stone_ball",
+   "label": "Stone ball",
+   "group": "thing",
+   "room": 18,
+   "pal": 1,
+   "walks": false,
+   "why": "object of the original drawn as a figure (2026-12-18, user: more objects for the editor): stands, never walks; tab Figures, so it can get a text like a person (signposts); colours of palette line 1 of its first room 18; blocks only its own cell"
+  },
+  {
+   "type": 16,
+   "key": "church_priest",
+   "label": "Priest (church)",
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): the priest as a REAL entity (record of the Massan church 597, dialogue 0): an own room with him is a church (the game looks his dialogue / shop entries up as room 597); tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 227,
+   "key": "book_record",
+   "label": "Book (save)",
+   "item": 35,
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): item entity $C0 + $23 RECORD_BOOK: the priest offers to save; tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 225,
+   "key": "book_detox",
+   "label": "Book (poison)",
+   "item": 33,
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): item entity $C0 + $21 (DETOX_BOOK in the disassembly; landstalker-lib calls $21 BLUE_JEWEL): cures poison; tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 226,
+   "key": "book_anticurse",
+   "label": "Book (curse)",
+   "item": 34,
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): item entity $C0 + $22 (ANTI_CURSE in the disassembly; landstalker-lib: YELLOW_JEWEL): lifts curses; tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 209,
+   "key": "book_awakening",
+   "label": "Book (hallucination)",
+   "item": 17,
+   "room": 597,
+   "pal": 1,
+   "walks": false,
+   "group": "lift",
+   "why": "CHURCH (2026-12-18, user: books + priest that work as in the original: bring a book to the priest = save / cure): item entity $C0 + $11 AWAKENING_BOOK: cures hallucinations; tab Chests (group 'lift' = loaded as an original entity by tools/patch_ownfoe.py v32)"
+  },
+  {
+   "type": 76,
+   "key": "platform_wood",
+   "label": "Wooden platform",
+   "group": "platform",
+   "room": 1,
+   "pal": 2,
+   "anims": [
+    0,
+    0
+   ],
+   "walks": false,
+   "why": "the large wooden platform (ENTITY_LARGE_WOOD_PLATFORM, type 76; 120+ placements, first room 1, palette line 2): Nigel rides it with the game's own code; it moves along the waypoints of the room file (\"path\"), turned into an original behaviour script (tools/ownroom_compose.c lkr_pl_script, tools/patch_ownfoe.py v40; user 2026-12-19)"
+  },
+  {
+   "type": 21,
+   "key": "platform_yellow",
+   "label": "Yellow platform",
+   "group": "platform",
+   "room": 1,
+   "pal": 2,
+   "anims": [
+    0,
+    0
+   ],
+   "walks": false,
+   "why": "the small yellow platform (ENTITY_SMALL_YELLOW_PLATFORM, type 21; first room 1, palette line 2): as the wooden one (user 2026-12-19: 'the yellowish square')"
   }
  ]
 }

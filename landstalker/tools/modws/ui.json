@@ -1980,15 +1980,15 @@
   "ko": "쿵",
   "ja": "ドスン"
  },
- "Nigel dies": {
-  "de": "Nigel stirbt",
-  "fr": "Nigel meurt",
-  "es": "Nigel muere",
-  "it": "Nigel muore",
-  "ru": "Найджел гибнет",
-  "uk": "Найджел гине",
-  "ko": "나이젤 사망",
-  "ja": "ナイジェルしぼう"
+ "{hero} dies": {
+  "de": "{hero} stirbt",
+  "fr": "{hero} meurt",
+  "es": "{hero} muere",
+  "it": "{hero} muore",
+  "ru": "{hero} гибнет",
+  "uk": "{hero} гине",
+  "ko": "{hero} 사망",
+  "ja": "{hero}しぼう"
  },
  "Enemy noise": {
   "de": "Gegnergeräusch",
@@ -2051,12 +2051,12 @@
   "ja": "とびらがあかない"
  },
  "Switch": {
-  "de": "Schalter",
+  "de": "Switch",
   "fr": "Interrupteur",
   "es": "Interruptor",
   "it": "Interruttore",
-  "ru": "Рычаг",
-  "uk": "Важіль",
+  "ru": "Переключатель",
+  "uk": "Перемикач",
   "ko": "스위치",
   "ja": "スイッチ"
  },
@@ -2350,15 +2350,15 @@
   "ko": "목소리 (특별 캐릭터)",
   "ja": "こえ (とくべつなキャラ)"
  },
- "Nigel hurt (scene)": {
-  "de": "Nigel getroffen (Szene)",
-  "fr": "Nigel blessé (scène)",
-  "es": "Nigel herido (escena)",
-  "it": "Nigel ferito (scena)",
-  "ru": "Найджел ранен (сцена)",
-  "uk": "Найджел поранений (сцена)",
-  "ko": "나이젤 피격 (장면)",
-  "ja": "ナイジェルきず (シーン)"
+ "{hero} hurt (scene)": {
+  "de": "{hero} getroffen (Szene)",
+  "fr": "{hero} blessé (scène)",
+  "es": "{hero} herido (escena)",
+  "it": "{hero} ferito (scena)",
+  "ru": "{hero} ранен (сцена)",
+  "uk": "{hero} поранений (сцена)",
+  "ko": "{hero} 피격 (장면)",
+  "ja": "{hero}きず (シーン)"
  },
  "Throw (scene)": {
   "de": "Wurf (Szene)",
@@ -2390,15 +2390,15 @@
   "ko": "베기",
   "ja": "きる"
  },
- "Nigel hurt": {
-  "de": "Nigel getroffen",
-  "fr": "Nigel blessé",
-  "es": "Nigel herido",
-  "it": "Nigel ferito",
-  "ru": "Найджел ранен",
-  "uk": "Найджел поранений",
-  "ko": "나이젤 피격",
-  "ja": "ナイジェルきず"
+ "{hero} hurt": {
+  "de": "{hero} getroffen",
+  "fr": "{hero} blessé",
+  "es": "{hero} herido",
+  "it": "{hero} ferito",
+  "ru": "{hero} ранен",
+  "uk": "{hero} поранений",
+  "ko": "{hero} 피격",
+  "ja": "{hero}きず"
  },
  "Enemy hit": {
   "de": "Gegner getroffen",
@@ -2451,7 +2451,14 @@
   "ja": "へや"
  },
  "Terrain": {
-  "de": "Gelände"
+  "de": "Gelände",
+  "fr": "Terrain",
+  "es": "Terreno",
+  "it": "Terreno",
+  "ru": "Местность",
+  "uk": "Місцевість",
+  "ko": "지형",
+  "ja": "ちけい"
  },
  "Objects": {
   "de": "Objekte",
@@ -2802,8 +2809,8 @@
   "ko": "방을 만들 수 없습니다 (콘솔 참조).",
   "ja": "へやを つくれなかったよ (コンソールをみてね)。"
  },
- "Saved. Close the workshop (B): Nigel is put into the room.": {
-  "de": "Gespeichert. Schließe die Werkstatt (B): Nigel wird in den Raum gesetzt."
+ "Saved. Close the workshop (B): {hero} is put into the room.": {
+  "de": "Gespeichert. Schließe die Werkstatt (B): {hero} wird in den Raum gesetzt."
  },
  "Hole": {
   "de": "Loch",
@@ -5654,5 +5661,3865 @@
   "uk": "Висота тут",
   "ko": "이곳 높이",
   "ja": "ここの たかさ"
+ },
+ "Duke": {
+  "de": "Herzog",
+  "fr": "Duc",
+  "es": "Duque",
+  "it": "Duca",
+  "ru": "Герцог",
+  "uk": "Герцог",
+  "ko": "공작",
+  "ja": "こうしゃく"
+ },
+ "Zak": {
+  "de": "Zak",
+  "fr": "Zak",
+  "es": "Zak",
+  "it": "Zak",
+  "ru": "Зак",
+  "uk": "Зак",
+  "ko": "잭",
+  "ja": "ザック"
+ },
+ "Friday": {
+  "de": "Friday",
+  "fr": "Friday",
+  "es": "Friday",
+  "it": "Friday",
+  "ru": "Фрайдей",
+  "uk": "Фрайдей",
+  "ko": "프라이데이",
+  "ja": "フライデー"
+ },
+ "Soldier (gold)": {
+  "de": "Soldat (gold)",
+  "fr": "Soldat (or)",
+  "es": "Soldado (oro)",
+  "it": "Soldato (oro)",
+  "ru": "Солдат (золотой)",
+  "uk": "Солдат (золотий)",
+  "ko": "병사 (금색)",
+  "ja": "兵士 (金)"
+ },
+ "Girl (intro)": {
+  "de": "Mädchen (Intro)",
+  "fr": "Fille (intro)",
+  "es": "Chica (intro)",
+  "it": "Ragazza (intro)",
+  "ru": "Девочка (интро)",
+  "uk": "Дівчинка (інтро)",
+  "ko": "소녀 (인트로)",
+  "ja": "女の子 (イントロ)"
+ },
+ "Miro": {
+  "de": "Miro",
+  "fr": "Miro",
+  "es": "Miro",
+  "it": "Miro",
+  "ru": "Миро",
+  "uk": "Міро",
+  "ko": "미로",
+  "ja": "ミロ"
+ },
+ "Orc (yellow)": {
+  "de": "Ork (gelb)",
+  "fr": "Orc (jaune)",
+  "es": "Orco (amarillo)",
+  "it": "Orco (giallo)",
+  "ru": "Орк (жёлтый)",
+  "uk": "Орк (жовтий)",
+  "ko": "오크 (노랑)",
+  "ja": "オーク (黄)"
+ },
+ "Orc (dark red)": {
+  "de": "Ork (dunkelrot)",
+  "fr": "Orc (rouge foncé)",
+  "es": "Orco (rojo oscuro)",
+  "it": "Orco (rosso scuro)",
+  "ru": "Орк (тёмно-красный)",
+  "uk": "Орк (темно-червоний)",
+  "ko": "오크 (진홍)",
+  "ja": "オーク (暗赤)"
+ },
+ "Orc (light red)": {
+  "de": "Ork (hellrot)",
+  "fr": "Orc (rouge clair)",
+  "es": "Orco (rojo claro)",
+  "it": "Orco (rosso chiaro)",
+  "ru": "Орк (светло-красный)",
+  "uk": "Орк (світло-червоний)",
+  "ko": "오크 (연빨강)",
+  "ja": "オーク (明赤)"
+ },
+ "Worm (green)": {
+  "de": "Wurm (grün)",
+  "fr": "Ver (vert)",
+  "es": "Gusano (verde)",
+  "it": "Verme (verde)",
+  "ru": "Червь (зелёный)",
+  "uk": "Черв (зелений)",
+  "ko": "웜 (초록)",
+  "ja": "ワーム (緑)"
+ },
+ "Worm (red)": {
+  "de": "Wurm (rot)",
+  "fr": "Ver (rouge)",
+  "es": "Gusano (rojo)",
+  "it": "Verme (rosso)",
+  "ru": "Червь (красный)",
+  "uk": "Черв (червоний)",
+  "ko": "웜 (빨강)",
+  "ja": "ワーム (赤)"
+ },
+ "Worm (blue)": {
+  "de": "Wurm (blau)",
+  "fr": "Ver (bleu)",
+  "es": "Gusano (azul)",
+  "it": "Verme (blu)",
+  "ru": "Червь (синий)",
+  "uk": "Черв (синій)",
+  "ko": "웜 (파랑)",
+  "ja": "ワーム (青)"
+ },
+ "Ninja (black)": {
+  "de": "Ninja (schwarz)",
+  "fr": "Ninja (noir)",
+  "es": "Ninja (negro)",
+  "it": "Ninja (nero)",
+  "ru": "Ниндзя (чёрный)",
+  "uk": "Ніндзя (чорний)",
+  "ko": "닌자 (검정)",
+  "ja": "ニンジャ (黒)"
+ },
+ "Ninja (red)": {
+  "de": "Ninja (rot)",
+  "fr": "Ninja (rouge)",
+  "es": "Ninja (rojo)",
+  "it": "Ninja (rosso)",
+  "ru": "Ниндзя (красный)",
+  "uk": "Ніндзя (червоний)",
+  "ko": "닌자 (빨강)",
+  "ja": "ニンジャ (赤)"
+ },
+ "Ninja (purple)": {
+  "de": "Ninja (lila)",
+  "fr": "Ninja (violet)",
+  "es": "Ninja (morado)",
+  "it": "Ninja (viola)",
+  "ru": "Ниндзя (фиолетовый)",
+  "uk": "Ніндзя (фіолетовий)",
+  "ko": "닌자 (보라)",
+  "ja": "ニンジャ (紫)"
+ },
+ "Lizard (green)": {
+  "de": "Echsenmann (grün)",
+  "fr": "Homme-lézard (vert)",
+  "es": "Hombre lagarto (verde)",
+  "it": "Uomo lucertola (verde)",
+  "ru": "Ящер (зелёный)",
+  "uk": "Ящір (зелений)",
+  "ko": "리저드맨 (초록)",
+  "ja": "リザードマン (緑)"
+ },
+ "Lizard (red)": {
+  "de": "Echsenmann (rot)",
+  "fr": "Homme-lézard (rouge)",
+  "es": "Hombre lagarto (rojo)",
+  "it": "Uomo lucertola (rosso)",
+  "ru": "Ящер (красный)",
+  "uk": "Ящір (червоний)",
+  "ko": "리저드맨 (빨강)",
+  "ja": "リザードマン (赤)"
+ },
+ "Lizard (blue)": {
+  "de": "Echsenmann (blau)",
+  "fr": "Homme-lézard (bleu)",
+  "es": "Hombre lagarto (azul)",
+  "it": "Uomo lucertola (blu)",
+  "ru": "Ящер (синий)",
+  "uk": "Ящір (синій)",
+  "ko": "리저드맨 (파랑)",
+  "ja": "リザードマン (青)"
+ },
+ "Knight (teal)": {
+  "de": "Ritter (türkis)",
+  "fr": "Chevalier (turquoise)",
+  "es": "Caballero (turquesa)",
+  "it": "Cavaliere (turchese)",
+  "ru": "Рыцарь (бирюзовый)",
+  "uk": "Лицар (бірюзовий)",
+  "ko": "기사 (청록)",
+  "ja": "ナイト (青緑)"
+ },
+ "Knight (white)": {
+  "de": "Ritter (weiß)",
+  "fr": "Chevalier (blanc)",
+  "es": "Caballero (blanco)",
+  "it": "Cavaliere (bianco)",
+  "ru": "Рыцарь (белый)",
+  "uk": "Лицар (білий)",
+  "ko": "기사 (하양)",
+  "ja": "ナイト (白)"
+ },
+ "Knight (gold)": {
+  "de": "Ritter (gold)",
+  "fr": "Chevalier (or)",
+  "es": "Caballero (oro)",
+  "it": "Cavaliere (oro)",
+  "ru": "Рыцарь (золотой)",
+  "uk": "Лицар (золотий)",
+  "ko": "기사 (금색)",
+  "ja": "ナイト (金)"
+ },
+ "Ghost (gray)": {
+  "de": "Geist (grau)",
+  "fr": "Fantôme (gris)",
+  "es": "Fantasma (gris)",
+  "it": "Fantasma (grigio)",
+  "ru": "Призрак (серый)",
+  "uk": "Привид (сірий)",
+  "ko": "유령 (회색)",
+  "ja": "ゴースト (灰)"
+ },
+ "Ghost (green)": {
+  "de": "Geist (grün)",
+  "fr": "Fantôme (vert)",
+  "es": "Fantasma (verde)",
+  "it": "Fantasma (verde)",
+  "ru": "Призрак (зелёный)",
+  "uk": "Привид (зелений)",
+  "ko": "유령 (초록)",
+  "ja": "ゴースト (緑)"
+ },
+ "Ghost (blue)": {
+  "de": "Geist (blau)",
+  "fr": "Fantôme (bleu)",
+  "es": "Fantasma (azul)",
+  "it": "Fantasma (blu)",
+  "ru": "Призрак (синий)",
+  "uk": "Привид (синій)",
+  "ko": "유령 (파랑)",
+  "ja": "ゴースト (青)"
+ },
+ "Mummy (white)": {
+  "de": "Mumie (weiß)",
+  "fr": "Momie (blanc)",
+  "es": "Momia (blanco)",
+  "it": "Mummia (bianco)",
+  "ru": "Мумия (белый)",
+  "uk": "Мумія (білий)",
+  "ko": "미라 (하양)",
+  "ja": "マミー (白)"
+ },
+ "Mummy (green)": {
+  "de": "Mumie (grün)",
+  "fr": "Momie (vert)",
+  "es": "Momia (verde)",
+  "it": "Mummia (verde)",
+  "ru": "Мумия (зелёный)",
+  "uk": "Мумія (зелений)",
+  "ko": "미라 (초록)",
+  "ja": "マミー (緑)"
+ },
+ "Mummy (red)": {
+  "de": "Mumie (rot)",
+  "fr": "Momie (rouge)",
+  "es": "Momia (rojo)",
+  "it": "Mummia (rosso)",
+  "ru": "Мумия (красный)",
+  "uk": "Мумія (червоний)",
+  "ko": "미라 (빨강)",
+  "ja": "マミー (赤)"
+ },
+ "Unicorn (blue)": {
+  "de": "Einhorn (blau)",
+  "fr": "Licorne (bleu)",
+  "es": "Unicornio (azul)",
+  "it": "Unicorno (blu)",
+  "ru": "Единорог (синий)",
+  "uk": "Єдиноріг (синій)",
+  "ko": "유니콘 (파랑)",
+  "ja": "ユニコーン (青)"
+ },
+ "Unicorn (red)": {
+  "de": "Einhorn (rot)",
+  "fr": "Licorne (rouge)",
+  "es": "Unicornio (rojo)",
+  "it": "Unicorno (rosso)",
+  "ru": "Единорог (красный)",
+  "uk": "Єдиноріг (червоний)",
+  "ko": "유니콘 (빨강)",
+  "ja": "ユニコーン (赤)"
+ },
+ "Unicorn (green)": {
+  "de": "Einhorn (grün)",
+  "fr": "Licorne (vert)",
+  "es": "Unicornio (verde)",
+  "it": "Unicorno (verde)",
+  "ru": "Единорог (зелёный)",
+  "uk": "Єдиноріг (зелений)",
+  "ko": "유니콘 (초록)",
+  "ja": "ユニコーン (緑)"
+ },
+ "Skeleton (white)": {
+  "de": "Skelett (weiß)",
+  "fr": "Squelette (blanc)",
+  "es": "Esqueleto (blanco)",
+  "it": "Scheletro (bianco)",
+  "ru": "Скелет (белый)",
+  "uk": "Скелет (білий)",
+  "ko": "스켈레톤 (하양)",
+  "ja": "スケルトン (白)"
+ },
+ "Skeleton (purple)": {
+  "de": "Skelett (lila)",
+  "fr": "Squelette (violet)",
+  "es": "Esqueleto (morado)",
+  "it": "Scheletro (viola)",
+  "ru": "Скелет (фиолетовый)",
+  "uk": "Скелет (фіолетовий)",
+  "ko": "스켈레톤 (보라)",
+  "ja": "スケルトン (紫)"
+ },
+ "Skeleton (green)": {
+  "de": "Skelett (grün)",
+  "fr": "Squelette (vert)",
+  "es": "Esqueleto (verde)",
+  "it": "Scheletro (verde)",
+  "ru": "Скелет (зелёный)",
+  "uk": "Скелет (зелений)",
+  "ko": "스켈레톤 (초록)",
+  "ja": "スケルトン (緑)"
+ },
+ "Mimic (black)": {
+  "de": "Mimic (schwarz)",
+  "fr": "Mimic (noir)",
+  "es": "Mímico (negro)",
+  "it": "Mimic (nero)",
+  "ru": "Мимик (чёрный)",
+  "uk": "Мімік (чорний)",
+  "ko": "미믹 (검정)",
+  "ja": "ミミック (黒)"
+ },
+ "Mimic (brown)": {
+  "de": "Mimic (braun)",
+  "fr": "Mimic (brun)",
+  "es": "Mímico (marrón)",
+  "it": "Mimic (marrone)",
+  "ru": "Мимик (коричневый)",
+  "uk": "Мімік (коричневий)",
+  "ko": "미믹 (갈색)",
+  "ja": "ミミック (茶)"
+ },
+ "Mimic (blue)": {
+  "de": "Mimic (blau)",
+  "fr": "Mimic (bleu)",
+  "es": "Mímico (azul)",
+  "it": "Mimic (blu)",
+  "ru": "Мимик (синий)",
+  "uk": "Мімік (синій)",
+  "ko": "미믹 (파랑)",
+  "ja": "ミミック (青)"
+ },
+ "Mushroom (green)": {
+  "de": "Pilz (grün)",
+  "fr": "Champignon (vert)",
+  "es": "Seta (verde)",
+  "it": "Fungo (verde)",
+  "ru": "Гриб (зелёный)",
+  "uk": "Гриб (зелений)",
+  "ko": "버섯 (초록)",
+  "ja": "キノコ (緑)"
+ },
+ "Mushroom (red)": {
+  "de": "Pilz (rot)",
+  "fr": "Champignon (rouge)",
+  "es": "Seta (rojo)",
+  "it": "Fungo (rosso)",
+  "ru": "Гриб (красный)",
+  "uk": "Гриб (червоний)",
+  "ko": "버섯 (빨강)",
+  "ja": "キノコ (赤)"
+ },
+ "Mushroom (black)": {
+  "de": "Pilz (schwarz)",
+  "fr": "Champignon (noir)",
+  "es": "Seta (negro)",
+  "it": "Fungo (nero)",
+  "ru": "Гриб (чёрный)",
+  "uk": "Гриб (чорний)",
+  "ko": "버섯 (검정)",
+  "ja": "キノコ (黒)"
+ },
+ "Giant (purple)": {
+  "de": "Riese (lila)",
+  "fr": "Géant (violet)",
+  "es": "Gigante (morado)",
+  "it": "Gigante (viola)",
+  "ru": "Великан (фиолетовый)",
+  "uk": "Велетень (фіолетовий)",
+  "ko": "거인 (보라)",
+  "ja": "ジャイアント (紫)"
+ },
+ "Giant (brown)": {
+  "de": "Riese (braun)",
+  "fr": "Géant (brun)",
+  "es": "Gigante (marrón)",
+  "it": "Gigante (marrone)",
+  "ru": "Великан (коричневый)",
+  "uk": "Велетень (коричневий)",
+  "ko": "거인 (갈색)",
+  "ja": "ジャイアント (茶)"
+ },
+ "Giant (black)": {
+  "de": "Riese (schwarz)",
+  "fr": "Géant (noir)",
+  "es": "Gigante (negro)",
+  "it": "Gigante (nero)",
+  "ru": "Великан (чёрный)",
+  "uk": "Велетень (чорний)",
+  "ko": "거인 (검정)",
+  "ja": "ジャイアント (黒)"
+ },
+ "Slime (white)": {
+  "de": "Schleim (weiß)",
+  "fr": "Slime (blanc)",
+  "es": "Limo (blanco)",
+  "it": "Melma (bianco)",
+  "ru": "Слизень (белый)",
+  "uk": "Слиз (білий)",
+  "ko": "슬라임 (하양)",
+  "ja": "スライム (白)"
+ },
+ "Slime (blue)": {
+  "de": "Schleim (blau)",
+  "fr": "Slime (bleu)",
+  "es": "Limo (azul)",
+  "it": "Melma (blu)",
+  "ru": "Слизень (синий)",
+  "uk": "Слиз (синій)",
+  "ko": "슬라임 (파랑)",
+  "ja": "スライム (青)"
+ },
+ "Slime (brown)": {
+  "de": "Schleim (braun)",
+  "fr": "Slime (brun)",
+  "es": "Limo (marrón)",
+  "it": "Melma (marrone)",
+  "ru": "Слизень (коричневый)",
+  "uk": "Слиз (коричневий)",
+  "ko": "슬라임 (갈색)",
+  "ja": "スライム (茶)"
+ },
+ "Slime (yellow)": {
+  "de": "Schleim (gelb)",
+  "fr": "Slime (jaune)",
+  "es": "Limo (amarillo)",
+  "it": "Melma (giallo)",
+  "ru": "Слизень (жёлтый)",
+  "uk": "Слиз (жовтий)",
+  "ko": "슬라임 (노랑)",
+  "ja": "スライム (黄)"
+ },
+ "Slime (green)": {
+  "de": "Schleim (grün)",
+  "fr": "Slime (vert)",
+  "es": "Limo (verde)",
+  "it": "Melma (verde)",
+  "ru": "Слизень (зелёный)",
+  "uk": "Слиз (зелений)",
+  "ko": "슬라임 (초록)",
+  "ja": "スライム (緑)"
+ },
+ "Slime (purple)": {
+  "de": "Schleim (lila)",
+  "fr": "Slime (violet)",
+  "es": "Limo (morado)",
+  "it": "Melma (viola)",
+  "ru": "Слизень (фиолетовый)",
+  "uk": "Слиз (фіолетовий)",
+  "ko": "슬라임 (보라)",
+  "ja": "スライム (紫)"
+ },
+ "Mir": {
+  "de": "Mir",
+  "fr": "Mir",
+  "es": "Mir",
+  "it": "Mir",
+  "ru": "Мир",
+  "uk": "Мір",
+  "ko": "미르",
+  "ja": "ミール"
+ },
+ "Reaper (black)": {
+  "de": "Sensenmann (schwarz)",
+  "fr": "Faucheuse (noir)",
+  "es": "Segador (negro)",
+  "it": "Mietitore (nero)",
+  "ru": "Жнец (чёрный)",
+  "uk": "Жнець (чорний)",
+  "ko": "사신 (검정)",
+  "ja": "リーパー (黒)"
+ },
+ "Reaper (yellow)": {
+  "de": "Sensenmann (gelb)",
+  "fr": "Faucheuse (jaune)",
+  "es": "Segador (amarillo)",
+  "it": "Mietitore (giallo)",
+  "ru": "Жнец (жёлтый)",
+  "uk": "Жнець (жовтий)",
+  "ko": "사신 (노랑)",
+  "ja": "リーパー (黄)"
+ },
+ "Reaper 3": {
+  "de": "Sensenmann 3",
+  "fr": "Faucheuse 3",
+  "es": "Segador 3",
+  "it": "Mietitore 3",
+  "ru": "Жнец 3",
+  "uk": "Жнець 3",
+  "ko": "사신 3",
+  "ja": "リーパー 3"
+ },
+ "Golem statue": {
+  "de": "Golem-Statue",
+  "fr": "Statue de golem",
+  "es": "Estatua de gólem",
+  "it": "Statua di golem",
+  "ru": "Статуя голема",
+  "uk": "Статуя голема",
+  "ko": "골렘 석상",
+  "ja": "ゴーレム像"
+ },
+ "Ghost spawner (white)": {
+  "de": "Geisterquelle (weiß)",
+  "fr": "Source de fantômes (blanc)",
+  "es": "Fuente de fantasmas (blanco)",
+  "it": "Fonte di fantasmi (bianco)",
+  "ru": "Источник призраков (белый)",
+  "uk": "Джерело привидів (білий)",
+  "ko": "유령 소환체 (하양)",
+  "ja": "ゴースト発生源 (白)"
+ },
+ "Ghost spawner (gray)": {
+  "de": "Geisterquelle (grau)",
+  "fr": "Source de fantômes (gris)",
+  "es": "Fuente de fantasmas (gris)",
+  "it": "Fonte di fantasmi (grigio)",
+  "ru": "Источник призраков (серый)",
+  "uk": "Джерело привидів (сірий)",
+  "ko": "유령 소환체 (회색)",
+  "ja": "ゴースト発生源 (灰)"
+ },
+ "Ghost spawner (metal)": {
+  "de": "Geisterquelle (Metall)",
+  "fr": "Source de fantômes (métal)",
+  "es": "Fuente de fantasmas (metal)",
+  "it": "Fonte di fantasmi (metallo)",
+  "ru": "Источник призраков (металл)",
+  "uk": "Джерело привидів (метал)",
+  "ko": "유령 소환체 (금속)",
+  "ja": "ゴースト発生源 (メタル)"
+ },
+ "Golem (green)": {
+  "de": "Golem (grün)",
+  "fr": "Golem (vert)",
+  "es": "Gólem (verde)",
+  "it": "Golem (verde)",
+  "ru": "Голем (зелёный)",
+  "uk": "Голем (зелений)",
+  "ko": "골렘 (초록)",
+  "ja": "ゴーレム (緑)"
+ },
+ "Golem (white)": {
+  "de": "Golem (weiß)",
+  "fr": "Golem (blanc)",
+  "es": "Gólem (blanco)",
+  "it": "Golem (bianco)",
+  "ru": "Голем (белый)",
+  "uk": "Голем (білий)",
+  "ko": "골렘 (하양)",
+  "ja": "ゴーレム (白)"
+ },
+ "Golem (gold)": {
+  "de": "Golem (gold)",
+  "fr": "Golem (or)",
+  "es": "Gólem (oro)",
+  "it": "Golem (oro)",
+  "ru": "Голем (золотой)",
+  "uk": "Голем (золотий)",
+  "ko": "골렘 (금색)",
+  "ja": "ゴーレム (金)"
+ },
+ "Spectre (gray)": {
+  "de": "Gespenst (grau)",
+  "fr": "Spectre (gris)",
+  "es": "Espectro (gris)",
+  "it": "Spettro (grigio)",
+  "ru": "Спектр (серый)",
+  "uk": "Спектр (сірий)",
+  "ko": "스펙터 (회색)",
+  "ja": "スペクター (灰)"
+ },
+ "Spectre (orange)": {
+  "de": "Gespenst (orange)",
+  "fr": "Spectre (orange)",
+  "es": "Espectro (naranja)",
+  "it": "Spettro (arancione)",
+  "ru": "Спектр (оранжевый)",
+  "uk": "Спектр (помаранчевий)",
+  "ko": "스펙터 (주황)",
+  "ja": "スペクター (橙)"
+ },
+ "Spectre (purple)": {
+  "de": "Gespenst (lila)",
+  "fr": "Spectre (violet)",
+  "es": "Espectro (morado)",
+  "it": "Spettro (viola)",
+  "ru": "Спектр (фиолетовый)",
+  "uk": "Спектр (фіолетовий)",
+  "ko": "스펙터 (보라)",
+  "ja": "スペクター (紫)"
+ },
+ "Spinner (white)": {
+  "de": "Kreisel (weiß)",
+  "fr": "Toupie (blanc)",
+  "es": "Peonza (blanco)",
+  "it": "Trottola (bianco)",
+  "ru": "Волчок (белый)",
+  "uk": "Дзиґа (білий)",
+  "ko": "스피너 (하양)",
+  "ja": "スピナー (白)"
+ },
+ "Spinner (red)": {
+  "de": "Kreisel (rot)",
+  "fr": "Toupie (rouge)",
+  "es": "Peonza (rojo)",
+  "it": "Trottola (rosso)",
+  "ru": "Волчок (красный)",
+  "uk": "Дзиґа (червоний)",
+  "ko": "스피너 (빨강)",
+  "ja": "スピナー (赤)"
+ },
+ "Miro 2": {
+  "de": "Miro 2",
+  "fr": "Miro 2",
+  "es": "Miro 2",
+  "it": "Miro 2",
+  "ru": "Миро 2",
+  "uk": "Міро 2",
+  "ko": "미로 2",
+  "ja": "ミロ 2"
+ },
+ "Ifrit": {
+  "de": "Ifrit",
+  "fr": "Ifrit",
+  "es": "Ifrit",
+  "it": "Ifrit",
+  "ru": "Ифрит",
+  "uk": "Іфрит",
+  "ko": "이프리트",
+  "ja": "イフリート"
+ },
+ "Gola": {
+  "de": "Gola",
+  "fr": "Gola",
+  "es": "Gola",
+  "it": "Gola",
+  "ru": "Гола",
+  "uk": "Гола",
+  "ko": "골라",
+  "ja": "ゴーラ"
+ },
+ "Nole": {
+  "de": "Nole",
+  "fr": "Nole",
+  "es": "Nole",
+  "it": "Nole",
+  "ru": "Ноул",
+  "uk": "Ноул",
+  "ko": "놀",
+  "ja": "ノール"
+ },
+ "Quake (gray)": {
+  "de": "Beben (grau)",
+  "fr": "Séisme (gris)",
+  "es": "Temblor (gris)",
+  "it": "Terremoto (grigio)",
+  "ru": "Землетряс (серый)",
+  "uk": "Землетрус (сірий)",
+  "ko": "퀘이크 (회색)",
+  "ja": "クエイク (灰)"
+ },
+ "Quake (gold)": {
+  "de": "Beben (gold)",
+  "fr": "Séisme (or)",
+  "es": "Temblor (oro)",
+  "it": "Terremoto (oro)",
+  "ru": "Землетряс (золотой)",
+  "uk": "Землетрус (золотий)",
+  "ko": "퀘이크 (금색)",
+  "ja": "クエイク (金)"
+ },
+ "Enemies": {
+  "de": "Gegner",
+  "fr": "Ennemis",
+  "es": "Enemigos",
+  "it": "Nemici",
+  "ru": "Враги",
+  "uk": "Вороги",
+  "ko": "적",
+  "ja": "てき"
+ },
+ "Behaviour": {
+  "de": "Verhalten",
+  "fr": "Comportement",
+  "es": "Comportamiento",
+  "it": "Comportamento",
+  "ru": "Поведение",
+  "uk": "Поведінка",
+  "ko": "행동",
+  "ja": "こうどう"
+ },
+ "Fights": {
+  "de": "Kämpft",
+  "fr": "Combat",
+  "es": "Lucha",
+  "it": "Combatte",
+  "ru": "Сражается",
+  "uk": "Б'ється",
+  "ko": "싸운다",
+  "ja": "たたかう"
+ },
+ "Fights, comes as a wave": {
+  "de": "Kämpft, kommt als Welle",
+  "fr": "Combat, arrive en vague",
+  "es": "Lucha, llega en oleada",
+  "it": "Combatte, arriva a ondate",
+  "ru": "Сражается, приходит волной",
+  "uk": "Б'ється, приходить хвилею",
+  "ko": "싸운다, 웨이브로 등장",
+  "ja": "たたかう、ウェーブで出る"
+ },
+ "Talks, walks around": {
+  "de": "Spricht, läuft herum",
+  "fr": "Parle, se promène",
+  "es": "Habla, pasea",
+  "it": "Parla, cammina",
+  "ru": "Говорит, ходит",
+  "uk": "Говорить, ходить",
+  "ko": "말한다, 돌아다닌다",
+  "ja": "はなす、あるきまわる"
+ },
+ "Talks, stands": {
+  "de": "Spricht, steht",
+  "fr": "Parle, immobile",
+  "es": "Habla, quieto",
+  "it": "Parla, fermo",
+  "ru": "Говорит, стоит",
+  "uk": "Говорить, стоїть",
+  "ko": "말한다, 서 있다",
+  "ja": "はなす、たっている"
+ },
+ "Enemy set: it fights. Click it to make it talk or come as a wave.": {
+  "de": "Gegner gesetzt: er kämpft. Anklicken, damit er spricht oder als Welle kommt.",
+  "fr": "Ennemi placé : il combat. Cliquez dessus pour qu'il parle ou arrive en vague.",
+  "es": "Enemigo colocado: lucha. Haz clic para que hable o llegue en oleada.",
+  "it": "Nemico piazzato: combatte. Cliccalo per farlo parlare o arrivare a ondate.",
+  "ru": "Враг поставлен: он сражается. Нажмите, чтобы он говорил или приходил волной.",
+  "uk": "Ворога поставлено: він б'ється. Натисніть, щоб він говорив або приходив хвилею.",
+  "ko": "적 배치: 싸웁니다. 클릭하면 말하거나 웨이브로 등장하게 할 수 있습니다.",
+  "ja": "てきをおいた：たたかう。クリックで はなす／ウェーブに できる。"
+ },
+ "Comes as a wave: it appears when another enemy is defeated.": {
+  "de": "Kommt als Welle: erscheint, sobald ein anderer Gegner besiegt ist.",
+  "fr": "Arrive en vague : apparaît quand un autre ennemi est vaincu.",
+  "es": "Llega en oleada: aparece cuando otro enemigo es derrotado.",
+  "it": "Arriva a ondate: compare quando un altro nemico viene sconfitto.",
+  "ru": "Приходит волной: появляется, когда побеждён другой враг.",
+  "uk": "Приходить хвилею: з'являється, коли переможено іншого ворога.",
+  "ko": "웨이브로 등장: 다른 적이 쓰러지면 나타납니다.",
+  "ja": "ウェーブで でる：ほかの てきを たおすと あらわれる。"
+ },
+ "Enemy set. At most 72 enemies fight per room; this one is left out.": {
+  "de": "Gegner gesetzt. Pro Raum kämpfen höchstens 72 Gegner; dieser wird weggelassen.",
+  "fr": "Ennemi placé. Au plus 72 ennemis combattent par salle ; celui-ci est ignoré.",
+  "es": "Enemigo colocado. Como máximo 72 enemigos luchan por sala; este se omite.",
+  "it": "Nemico piazzato. Al massimo 72 nemici combattono per stanza; questo viene escluso.",
+  "ru": "Враг поставлен. В комнате сражаются не более 72 врагов; этот не учитывается.",
+  "uk": "Ворога поставлено. У кімнаті б'ються не більше 72 ворогів; цього пропущено.",
+  "ko": "적 배치. 방마다 최대 72명까지 싸웁니다. 이 적은 제외됩니다.",
+  "ja": "てきをおいた。へやごとに 72たいまで たたかう。このてきは でない。"
+ },
+ "Only waves in this room: the first one comes when the room starts, the next when it is defeated.": {
+  "de": "Nur Wellen in diesem Raum: die erste kommt beim Betreten, die nächste, sobald sie besiegt ist.",
+  "fr": "Seulement des vagues ici : la première arrive à l'entrée, la suivante quand elle est vaincue.",
+  "es": "Solo oleadas en esta sala: la primera llega al entrar, la siguiente al derrotarla.",
+  "it": "Solo ondate in questa stanza: la prima arriva all'ingresso, la successiva quando viene sconfitta.",
+  "ru": "Только волны в этой комнате: первая появляется при входе, следующая — когда она побеждена.",
+  "uk": "Лише хвилі в цій кімнаті: перша з'являється при вході, наступна — коли її переможено.",
+  "ko": "이 방은 웨이브뿐: 첫 번째는 입장할 때, 다음은 쓰러뜨리면 나옵니다.",
+  "ja": "この へやは ウェーブだけ：さいしょは はいると、つぎは たおすと でる。"
+ },
+ "Locked until every enemy is defeated": {
+  "de": "Verschlossen, bis alle Gegner besiegt sind",
+  "fr": "Fermée jusqu'à ce que tous les ennemis soient vaincus",
+  "es": "Cerrada hasta derrotar a todos los enemigos",
+  "it": "Chiusa finché tutti i nemici non sono sconfitti",
+  "ru": "Закрыт, пока не побеждены все враги",
+  "uk": "Зачинений, доки не переможено всіх ворогів",
+  "ko": "모든 적을 쓰러뜨릴 때까지 잠김",
+  "ja": "てきを ぜんぶ たおすまで とじている"
+ },
+ "Locked: an iron gate stands in this exit until every enemy of the room (waves too) is defeated. The room remembers it.": {
+  "de": "Verschlossen: In diesem Ausgang steht ein Eisentor, bis alle Gegner des Raums (auch die Wellen) besiegt sind. Der Raum merkt sich das.",
+  "fr": "Fermée : une grille de fer bloque cette sortie jusqu'à ce que tous les ennemis de la salle (vagues comprises) soient vaincus. La salle s'en souvient.",
+  "es": "Cerrada: una reja de hierro bloquea esta salida hasta derrotar a todos los enemigos de la sala (también las oleadas). La sala lo recuerda.",
+  "it": "Chiusa: un cancello di ferro blocca questa uscita finché tutti i nemici della stanza (anche le ondate) non sono sconfitti. La stanza lo ricorda.",
+  "ru": "Закрыт: в этом выходе стоит железная решётка, пока не побеждены все враги комнаты (и волны). Комната это запоминает.",
+  "uk": "Зачинено: у цьому виході стоїть залізна решітка, доки не переможено всіх ворогів кімнати (і хвилі). Кімната це запам'ятовує.",
+  "ko": "잠김: 방의 모든 적(웨이브 포함)을 쓰러뜨릴 때까지 이 출구에 철문이 있습니다. 방은 이를 기억합니다.",
+  "ja": "とじた：へやの てきを ぜんぶ（ウェーブも）たおすまで、この でぐちに てつの とびらが たつ。へやは それを おぼえる。"
+ },
+ "Locked: an iron gate stands in this exit until every enemy is defeated - this room has no fighting enemies yet, so it stays open.": {
+  "de": "Verschlossen: Ein Eisentor steht im Ausgang, bis alle Gegner besiegt sind - dieser Raum hat noch keine kämpfenden Gegner, darum bleibt er offen.",
+  "fr": "Fermée : une grille de fer bloque la sortie jusqu'à ce que tous les ennemis soient vaincus - cette salle n'a pas encore d'ennemis combattants, elle reste donc ouverte.",
+  "es": "Cerrada: una reja de hierro bloquea la salida hasta derrotar a todos los enemigos; esta sala aún no tiene enemigos que luchen, así que sigue abierta.",
+  "it": "Chiusa: un cancello di ferro blocca l'uscita finché tutti i nemici non sono sconfitti - questa stanza non ha ancora nemici che combattono, quindi resta aperta.",
+  "ru": "Закрыт: решётка стоит в выходе, пока не побеждены все враги — в этой комнате ещё нет сражающихся врагов, поэтому выход открыт.",
+  "uk": "Зачинено: решітка стоїть у виході, доки не переможено всіх ворогів — у цій кімнаті ще немає ворогів, що б'ються, тому вихід відчинений.",
+  "ko": "잠김: 모든 적을 쓰러뜨릴 때까지 출구에 철문이 있습니다. 이 방에는 아직 싸우는 적이 없어 열려 있습니다.",
+  "ja": "とじた：てきを ぜんぶ たおすまで でぐちに てつの とびらが たつ。この へやには まだ たたかう てきが いないので ひらいたまま。"
+ },
+ "All 208 'room cleared' marks are taken: this room cannot remember being cleared.": {
+  "de": "Alle 208 Merker für 'Raum geschafft' sind vergeben: Dieser Raum kann sich nicht merken, dass er geschafft ist.",
+  "fr": "Les 208 marques 'salle terminée' sont prises : cette salle ne peut pas se souvenir d'avoir été terminée.",
+  "es": "Las 208 marcas de 'sala superada' están ocupadas: esta sala no puede recordar que se superó.",
+  "it": "Tutti i 208 segni 'stanza superata' sono occupati: questa stanza non può ricordare di essere stata superata.",
+  "ru": "Все 208 отметок «комната пройдена» заняты: эта комната не сможет запомнить, что пройдена.",
+  "uk": "Усі 208 позначок «кімнату пройдено» зайняті: ця кімната не зможе запам'ятати, що її пройдено.",
+  "ko": "'방 클리어' 표시 208개가 모두 사용 중입니다. 이 방은 클리어를 기억할 수 없습니다.",
+  "ja": "「へや クリア」の しるし 208こが ぜんぶ つかわれている：この へやは クリアを おぼえられない。"
+ },
+ "Chests": {
+  "de": "Truhen",
+  "fr": "Coffres",
+  "es": "Cofres",
+  "it": "Forzieri",
+  "ru": "Сундуки",
+  "uk": "Скрині",
+  "ko": "상자",
+  "ja": "たからばこ"
+ },
+ "Chest": {
+  "de": "Truhe",
+  "fr": "Coffre",
+  "es": "Cofre",
+  "it": "Forziere",
+  "ru": "Сундук",
+  "uk": "Скриня",
+  "ko": "상자",
+  "ja": "たからばこ"
+ },
+ "Content": {
+  "de": "Inhalt",
+  "fr": "Contenu",
+  "es": "Contenido",
+  "it": "Contenuto",
+  "ru": "Содержимое",
+  "uk": "Вміст",
+  "ko": "내용물",
+  "ja": "なかみ"
+ },
+ "Gold": {
+  "de": "Gold",
+  "fr": "Or",
+  "es": "Oro",
+  "it": "Oro",
+  "ru": "Золото",
+  "uk": "Золото",
+  "ko": "골드",
+  "ja": "ゴールド"
+ },
+ "Empty": {
+  "de": "Leer",
+  "fr": "Vide",
+  "es": "Vacío",
+  "it": "Vuoto",
+  "ru": "Пусто",
+  "uk": "Порожньо",
+  "ko": "비어 있음",
+  "ja": "からっぽ"
+ },
+ "Appears when the room is cleared": {
+  "de": "Erscheint, wenn der Raum geschafft ist",
+  "fr": "Apparaît quand la salle est terminée",
+  "es": "Aparece al superar la sala",
+  "it": "Appare quando la stanza è superata",
+  "ru": "Появляется, когда комната пройдена",
+  "uk": "З'являється, коли кімнату пройдено",
+  "ko": "방을 클리어하면 나타남",
+  "ja": "へやを クリアすると でる"
+ },
+ "A wooden chest. The small chests enemies drop stay the game's own random drops.": {
+  "de": "Eine Holztruhe. Die kleinen Truhen, die Gegner fallen lassen, bleiben der Zufall des Spiels.",
+  "fr": "Un coffre en bois. Les petits coffres lâchés par les ennemis restent le hasard du jeu.",
+  "es": "Un cofre de madera. Los cofres pequeños que sueltan los enemigos siguen siendo azar del juego.",
+  "it": "Un forziere di legno. I piccoli forzieri lasciati dai nemici restano casuali come nel gioco.",
+  "ru": "Деревянный сундук. Маленькие сундуки от врагов остаются случайными, как в игре.",
+  "uk": "Дерев'яна скриня. Маленькі скрині від ворогів лишаються випадковими, як у грі.",
+  "ko": "나무 상자. 적이 떨어뜨리는 작은 상자는 게임의 무작위 그대로입니다.",
+  "ja": "きの たからばこ。てきが おとす ちいさな はこは ゲームの ぐうぜんの まま。"
+ },
+ "Chest set (100 gold). Click it to choose what is inside.": {
+  "de": "Truhe gesetzt (100 Gold). Anklicken, um den Inhalt zu wählen.",
+  "fr": "Coffre posé (100 or). Cliquez dessus pour choisir son contenu.",
+  "es": "Cofre colocado (100 de oro). Haz clic para elegir el contenido.",
+  "it": "Forziere messo (100 oro). Cliccalo per scegliere il contenuto.",
+  "ru": "Сундук поставлен (100 золота). Нажмите, чтобы выбрать содержимое.",
+  "uk": "Скриню поставлено (100 золота). Натисніть, щоб вибрати вміст.",
+  "ko": "상자 배치 (골드 100). 클릭해 내용물을 고르세요.",
+  "ja": "たからばこを おいた（100ゴールド）。クリックで なかみを えらぶ。"
+ },
+ "Chest set. At most 12 chests per room; this one is left out.": {
+  "de": "Truhe gesetzt. Höchstens 12 Truhen pro Raum; diese fehlt im Spiel.",
+  "fr": "Coffre posé. 12 coffres au plus par salle ; celui-ci est omis.",
+  "es": "Cofre colocado. Como máximo 12 cofres por sala; este se omite.",
+  "it": "Forziere messo. Al massimo 12 forzieri per stanza; questo è escluso.",
+  "ru": "Сундук поставлен. Не больше 12 сундуков в комнате; этот пропущен.",
+  "uk": "Скриню поставлено. Не більше 12 скринь у кімнаті; цю пропущено.",
+  "ko": "상자 배치. 방마다 최대 12개; 이 상자는 제외됩니다.",
+  "ja": "たからばこを おいた。へやごとに 12こまで；これは でない。"
+ },
+ "The chest appears when every enemy of the room (waves too) is defeated.": {
+  "de": "Die Truhe erscheint, wenn alle Gegner des Raums (auch die Wellen) besiegt sind.",
+  "fr": "Le coffre apparaît quand tous les ennemis de la salle (vagues comprises) sont vaincus.",
+  "es": "El cofre aparece al derrotar a todos los enemigos de la sala (también las oleadas).",
+  "it": "Il forziere appare quando tutti i nemici della stanza (anche le ondate) sono sconfitti.",
+  "ru": "Сундук появится, когда все враги комнаты (и волны) побеждены.",
+  "uk": "Скриня з'явиться, коли всіх ворогів кімнати (і хвилі) переможено.",
+  "ko": "방의 모든 적(웨이브 포함)을 쓰러뜨리면 상자가 나타납니다.",
+  "ja": "へやの てきを ぜんぶ（ウェーブも）たおすと たからばこが でる。"
+ },
+ "The chest stands there from the start.": {
+  "de": "Die Truhe steht von Anfang an da.",
+  "fr": "Le coffre est là dès le début.",
+  "es": "El cofre está ahí desde el principio.",
+  "it": "Il forziere c'è fin dall'inizio.",
+  "ru": "Сундук стоит с самого начала.",
+  "uk": "Скриня стоїть від початку.",
+  "ko": "상자가 처음부터 있습니다.",
+  "ja": "たからばこは さいしょから ある。"
+ },
+ "All 208 marks for 'room cleared' and opened chests are taken: some will not be remembered.": {
+  "de": "Alle 208 Merker für 'Raum geschafft' und geöffnete Truhen sind vergeben: manches wird nicht gemerkt.",
+  "fr": "Les 208 marques 'salle terminée' et coffres ouverts sont prises : certaines ne seront pas retenues.",
+  "es": "Las 208 marcas de 'sala superada' y cofres abiertos están ocupadas: algo no se recordará.",
+  "it": "Tutti i 208 segni per 'stanza superata' e forzieri aperti sono occupati: qualcosa non verrà ricordato.",
+  "ru": "Все 208 отметок «комната пройдена» и открытых сундуков заняты: что-то не запомнится.",
+  "uk": "Усі 208 позначок «кімнату пройдено» й відкритих скринь зайняті: щось не запам'ятається.",
+  "ko": "'방 클리어'와 연 상자 표시 208개가 모두 사용 중: 일부는 기억되지 않습니다.",
+  "ja": "「へや クリア」と あけた はこの しるし 208こが ぜんぶ つかわれている：おぼえられない ものが ある。"
+ },
+ "Comes": {
+  "de": "Kommt",
+  "fr": "Arrive",
+  "es": "Llega",
+  "it": "Arriva",
+  "ru": "Появляется",
+  "uk": "З'являється",
+  "ko": "등장",
+  "ja": "でる"
+ },
+ "From the start": {
+  "de": "Von Anfang an",
+  "fr": "Dès le début",
+  "es": "Desde el inicio",
+  "it": "Dall'inizio",
+  "ru": "С начала",
+  "uk": "Від початку",
+  "ko": "처음부터",
+  "ja": "さいしょから"
+ },
+ "Wave": {
+  "de": "Welle",
+  "fr": "Vague",
+  "es": "Oleada",
+  "it": "Ondata",
+  "ru": "Волна",
+  "uk": "Хвиля",
+  "ko": "웨이브",
+  "ja": "ウェーブ"
+ },
+ "Count": {
+  "de": "Anzahl",
+  "fr": "Nombre",
+  "es": "Cantidad",
+  "it": "Numero",
+  "ru": "Количество",
+  "uk": "Кількість",
+  "ko": "수",
+  "ja": "かず"
+ },
+ "A wave comes whole when every enemy before it is defeated.": {
+  "de": "Eine Welle kommt komplett, sobald alle Gegner davor besiegt sind.",
+  "fr": "Une vague arrive entière quand tous les ennemis d'avant sont vaincus.",
+  "es": "Una oleada llega entera cuando todos los enemigos anteriores han caído.",
+  "it": "Un'ondata arriva intera quando tutti i nemici prima sono sconfitti.",
+  "ru": "Волна приходит целиком, когда все враги до неё побеждены.",
+  "uk": "Хвиля приходить цілком, коли всіх ворогів перед нею переможено.",
+  "ko": "이전 적을 모두 쓰러뜨리면 웨이브가 한꺼번에 나옵니다.",
+  "ja": "まえの てきを ぜんぶ たおすと ウェーブが まとめて でる。"
+ },
+ "More than 72 enemies in this room: the ones past 72 are left out.": {
+  "de": "Mehr als 72 Gegner in diesem Raum: die über 72 fehlen im Spiel.",
+  "fr": "Plus de 72 ennemis dans cette salle : ceux au-delà de 72 sont omis.",
+  "es": "Más de 72 enemigos en esta sala: los que pasan de 72 se omiten.",
+  "it": "Più di 72 nemici in questa stanza: quelli oltre 72 sono esclusi.",
+  "ru": "Больше 72 врагов в комнате: лишние пропускаются.",
+  "uk": "Понад 72 ворогів у кімнаті: зайві пропускаються.",
+  "ko": "이 방의 적이 72명을 넘습니다: 72명 이후는 제외됩니다.",
+  "ja": "この へやの てきが 72たいを こえた：こえた ぶんは でない。"
+ },
+ "Enemy set: it fights. Click it for its wave and count.": {
+  "de": "Gegner gesetzt: er kämpft. Anklicken für Welle und Anzahl.",
+  "fr": "Ennemi posé : il combat. Cliquez dessus pour sa vague et son nombre.",
+  "es": "Enemigo colocado: lucha. Haz clic para su oleada y cantidad.",
+  "it": "Nemico messo: combatte. Cliccalo per ondata e numero.",
+  "ru": "Враг поставлен: он сражается. Нажмите, чтобы выбрать волну и количество.",
+  "uk": "Ворога поставлено: він б'ється. Натисніть, щоб вибрати хвилю й кількість.",
+  "ko": "적 배치: 싸웁니다. 클릭해 웨이브와 수를 정하세요.",
+  "ja": "てきを おいた：たたかう。クリックで ウェーブと かずを きめる。"
+ },
+ "Animations": {
+  "de": "Animationen",
+  "fr": "Animations",
+  "es": "Animaciones",
+  "it": "Animazioni",
+  "ru": "Анимации",
+  "uk": "Анімації",
+  "ko": "애니메이션",
+  "ja": "アニメ"
+ },
+ "ANIMATIONS": {
+  "de": "ANIMATIONEN",
+  "fr": "ANIMATIONS",
+  "es": "ANIMACIONES",
+  "it": "ANIMAZIONI",
+  "ru": "АНИМАЦИИ",
+  "uk": "АНІМАЦІЇ",
+  "ko": "애니메이션",
+  "ja": "アニメ"
+ },
+ "{hero} - Sprint": {
+  "de": "{hero} - Sprint",
+  "fr": "{hero} - Sprint",
+  "es": "{hero} - Sprint",
+  "it": "{hero} - Scatto",
+  "ru": "{hero} - Бег",
+  "uk": "{hero} - Спринт",
+  "ko": "{hero} - 달리기",
+  "ja": "{hero} - ダッシュ"
+ },
+ "Own sheet found.": {
+  "de": "Eigenes Bildblatt gefunden.",
+  "fr": "Planche perso trouvée.",
+  "es": "Hoja propia encontrada.",
+  "it": "Foglio proprio trovato.",
+  "ru": "Свой лист найден.",
+  "uk": "Власний аркуш знайдено.",
+  "ko": "내 시트 있음.",
+  "ja": "じぶんの シート あり。"
+ },
+ "No own sheet yet: the game's animation plays.": {
+  "de": "Noch kein eigenes Bildblatt: die Animation des Spiels läuft.",
+  "fr": "Pas encore de planche perso : l'animation du jeu est jouée.",
+  "es": "Aún no hay hoja propia: se ve la animación del juego.",
+  "it": "Nessun foglio proprio: si vede l'animazione del gioco.",
+  "ru": "Своего листа пока нет: играет анимация игры.",
+  "uk": "Власного аркуша ще немає: грає анімація гри.",
+  "ko": "아직 내 시트 없음: 게임 애니메이션이 나옵니다.",
+  "ja": "じぶんの シートは まだ ありません: ゲームの アニメが うごきます。"
+ },
+ "File:": {
+  "de": "Datei:",
+  "fr": "Fichier :",
+  "es": "Archivo:",
+  "it": "File:",
+  "ru": "Файл:",
+  "uk": "Файл:",
+  "ko": "파일:",
+  "ja": "ファイル:"
+ },
+ "Sheet: 2 rows of 8 frames, each frame 32 x 48 pixels. Row 1 = {hero} from the front, row 2 = from the back (the game mirrors them for the other two directions). Background magenta (255, 0, 255). Colours: {hero}'s palette, best as a palette PNG (colour numbers 1..15).": {
+  "de": "Bildblatt: 2 Reihen mit je 8 Bildern, jedes Bild 32 x 48 Pixel. Reihe 1 = {hero} von vorn, Reihe 2 = von hinten (das Spiel spiegelt sie für die anderen zwei Richtungen). Hintergrund Magenta (255, 0, 255). Farben: die Palette von {hero}, am besten als Paletten-PNG (Farbnummern 1..15).",
+  "fr": "Planche : 2 rangées de 8 images, chaque image 32 x 48 pixels. Rangée 1 = {hero} de face, rangée 2 = de dos (le jeu les retourne pour les deux autres directions). Fond magenta (255, 0, 255). Couleurs : la palette de {hero}, de préférence en PNG à palette (couleurs 1..15).",
+  "es": "Hoja: 2 filas de 8 cuadros, cada cuadro 32 x 48 píxeles. Fila 1 = {hero} de frente, fila 2 = de espaldas (el juego las refleja para las otras dos direcciones). Fondo magenta (255, 0, 255). Colores: la paleta de {hero}, mejor como PNG con paleta (colores 1..15).",
+  "it": "Foglio: 2 righe di 8 fotogrammi, ogni fotogramma 32 x 48 pixel. Riga 1 = {hero} di fronte, riga 2 = di spalle (il gioco le specchia per le altre due direzioni). Sfondo magenta (255, 0, 255). Colori: la tavolozza di {hero}, meglio come PNG a tavolozza (colori 1..15).",
+  "ru": "Лист: 2 ряда по 8 кадров, каждый кадр 32 x 48 пикселей. Ряд 1 = {hero} спереди, ряд 2 = сзади (для двух других направлений игра их отражает). Фон пурпурный (255, 0, 255). Цвета: палитра персонажа {hero}, лучше PNG с палитрой (цвета 1..15).",
+  "uk": "Аркуш: 2 ряди по 8 кадрів, кожен кадр 32 x 48 пікселів. Ряд 1 = {hero} спереду, ряд 2 = ззаду (для двох інших напрямків гра їх віддзеркалює). Тло пурпурне (255, 0, 255). Кольори: палітра персонажа {hero}, найкраще PNG з палітрою (кольори 1..15).",
+  "ko": "시트: 2줄에 8프레임씩, 각 프레임 32 x 48 픽셀. 1줄 = 앞에서 본 {hero}, 2줄 = 뒤에서 본 모습 (나머지 두 방향은 게임이 좌우 반전). 배경은 마젠타 (255, 0, 255). 색: {hero}의 팔레트, 팔레트 PNG 권장 (색 번호 1..15).",
+  "ja": "シート: 2れつ x 8コマ、1コマ 32 x 48 ピクセル。1れつめ = まえから みた {hero}、2れつめ = うしろから (ほかの 2ほうこうは ゲームが はんてん)。はいけいは マゼンタ (255, 0, 255)。いろ: {hero}の パレット、パレット PNG が おすすめ (いろばんごう 1..15)。"
+ },
+ "Own animation on.": {
+  "de": "Eigene Animation an.",
+  "fr": "Animation perso activée.",
+  "es": "Animación propia activada.",
+  "it": "Animazione propria attiva.",
+  "ru": "Своя анимация включена.",
+  "uk": "Власну анімацію увімкнено.",
+  "ko": "내 애니메이션 켜짐.",
+  "ja": "じぶんの アニメ オン。"
+ },
+ "Own animation off: the game's animation plays.": {
+  "de": "Eigene Animation aus: die Animation des Spiels läuft.",
+  "fr": "Animation perso désactivée : l'animation du jeu est jouée.",
+  "es": "Animación propia desactivada: se ve la animación del juego.",
+  "it": "Animazione propria spenta: si vede l'animazione del gioco.",
+  "ru": "Своя анимация выключена: играет анимация игры.",
+  "uk": "Власну анімацію вимкнено: грає анімація гри.",
+  "ko": "내 애니메이션 꺼짐: 게임 애니메이션이 나옵니다.",
+  "ja": "じぶんの アニメ オフ: ゲームの アニメが うごきます。"
+ },
+ "Shown while {hero} sprints. A new or changed file counts after the next start.": {
+  "de": "Zu sehen, während {hero} sprintet. Eine neue oder geänderte Datei gilt ab dem nächsten Start.",
+  "fr": "Visible quand {hero} sprinte. Un fichier nouveau ou modifié compte au prochain démarrage.",
+  "es": "Se ve cuando {hero} esprinta. Un archivo nuevo o cambiado cuenta tras el próximo inicio.",
+  "it": "Si vede quando {hero} scatta. Un file nuovo o cambiato vale dal prossimo avvio.",
+  "ru": "Видно, когда {hero} бежит. Новый или изменённый файл действует после следующего запуска.",
+  "uk": "Видно, коли {hero} біжить. Новий або змінений файл діє після наступного запуску.",
+  "ko": "{hero}이 달릴 때 보입니다. 새 파일이나 바뀐 파일은 다음 시작부터 적용됩니다.",
+  "ja": "{hero}が ダッシュ するときに みえます。あたらしい ファイルは つぎの きどうから。"
+ },
+ "Triggers": {
+  "de": "Auslöser",
+  "fr": "Déclencheurs",
+  "es": "Activadores",
+  "it": "Attivatori",
+  "ru": "Триггеры",
+  "uk": "Тригери",
+  "ko": "트리거",
+  "ja": "しかけ"
+ },
+ "Trigger area": {
+  "de": "Auslösefläche",
+  "fr": "Zone de déclenchement",
+  "es": "Zona activadora",
+  "it": "Zona attivatrice",
+  "ru": "Зона-триггер",
+  "uk": "Зона-тригер",
+  "ko": "트리거 구역",
+  "ja": "しかけ エリア"
+ },
+ "Trigger areas": {
+  "de": "Auslöseflächen",
+  "fr": "Zones de déclenchement",
+  "es": "Zonas activadoras",
+  "it": "Zone attivatrici",
+  "ru": "Зоны-триггеры",
+  "uk": "Зони-тригери",
+  "ko": "트리거 구역",
+  "ja": "しかけ エリア"
+ },
+ "Starts the fight": {
+  "de": "Startet den Kampf",
+  "fr": "Lance le combat",
+  "es": "Empieza el combate",
+  "it": "Avvia il combattimento",
+  "ru": "Начинает бой",
+  "uk": "Починає бій",
+  "ko": "전투 시작",
+  "ja": "たたかいが はじまる"
+ },
+ "Gates of locked exits shut and the enemies come when {hero} steps on this area": {
+  "de": "Die Tore verschlossener Ausgänge gehen zu und die Gegner kommen, sobald {hero} diese Fläche betritt",
+  "fr": "Les grilles des sorties fermées se baissent et les ennemis arrivent quand {hero} marche sur cette zone",
+  "es": "Las rejas de las salidas cerradas bajan y llegan los enemigos cuando {hero} pisa esta zona",
+  "it": "I cancelli delle uscite chiuse si abbassano e arrivano i nemici quando {hero} calpesta questa zona",
+  "ru": "Решётки запертых выходов закрываются и появляются враги, когда {hero} наступает на эту зону",
+  "uk": "Решітки зачинених виходів закриваються і з'являються вороги, коли {hero} ступає на цю зону",
+  "ko": "{hero}이 이 구역을 밟으면 잠긴 출구의 철문이 닫히고 적이 나타납니다",
+  "ja": "{hero}が この エリアに のると、とじた でぐちの とびらが しまり、てきが でてくる"
+ },
+ "This area starts nothing yet: place enemies or lock an exit": {
+  "de": "Diese Fläche löst noch nichts aus: Setze Gegner oder verschließe einen Ausgang",
+  "fr": "Cette zone ne déclenche encore rien : placez des ennemis ou fermez une sortie",
+  "es": "Esta zona aún no activa nada: coloca enemigos o cierra una salida",
+  "it": "Questa zona non attiva ancora nulla: metti dei nemici o chiudi un'uscita",
+  "ru": "Эта зона пока ничего не запускает: поставьте врагов или заприте выход",
+  "uk": "Ця зона поки нічого не запускає: поставте ворогів або зачиніть вихід",
+  "ko": "이 구역은 아직 아무것도 시작하지 않습니다: 적을 놓거나 출구를 잠그세요",
+  "ja": "この エリアは まだ なにも おこさない：てきを おくか でぐちを とじて"
+ },
+ "This area does nothing: switch an action on.": {
+  "de": "Diese Fläche tut nichts: Schalte eine Aktion ein.",
+  "fr": "Cette zone ne fait rien : activez une action.",
+  "es": "Esta zona no hace nada: activa una acción.",
+  "it": "Questa zona non fa nulla: attiva un'azione.",
+  "ru": "Эта зона ничего не делает: включите действие.",
+  "uk": "Ця зона нічого не робить: увімкніть дію.",
+  "ko": "이 구역은 아무것도 하지 않습니다: 동작을 켜세요.",
+  "ja": "この エリアは なにも しない：アクションを オンに して。"
+ },
+ "Delete area": {
+  "de": "Fläche löschen",
+  "fr": "Supprimer la zone",
+  "es": "Borrar zona",
+  "it": "Elimina zona",
+  "ru": "Удалить зону",
+  "uk": "Видалити зону",
+  "ko": "구역 삭제",
+  "ja": "エリアを けす"
+ },
+ "Trigger area set.": {
+  "de": "Auslösefläche gesetzt.",
+  "fr": "Zone de déclenchement placée.",
+  "es": "Zona activadora colocada.",
+  "it": "Zona attivatrice posizionata.",
+  "ru": "Зона-триггер поставлена.",
+  "uk": "Зону-тригер поставлено.",
+  "ko": "트리거 구역을 놓았습니다.",
+  "ja": "しかけ エリアを おいたよ。"
+ },
+ "Trigger area deleted.": {
+  "de": "Auslösefläche gelöscht.",
+  "fr": "Zone de déclenchement supprimée.",
+  "es": "Zona activadora borrada.",
+  "it": "Zona attivatrice eliminata.",
+  "ru": "Зона-триггер удалена.",
+  "uk": "Зону-тригер видалено.",
+  "ko": "트리거 구역을 삭제했습니다.",
+  "ja": "しかけ エリアを けしたよ。"
+ },
+ "Trigger area changed.": {
+  "de": "Auslösefläche geändert.",
+  "fr": "Zone de déclenchement modifiée.",
+  "es": "Zona activadora cambiada.",
+  "it": "Zona attivatrice cambiata.",
+  "ru": "Зона-триггер изменена.",
+  "uk": "Зону-тригер змінено.",
+  "ko": "트리거 구역을 바꿨습니다.",
+  "ja": "しかけ エリアを かえたよ。"
+ },
+ "Trigger area: now the other corner.": {
+  "de": "Auslösefläche: jetzt die andere Ecke.",
+  "fr": "Zone de déclenchement : maintenant l'autre coin.",
+  "es": "Zona activadora: ahora la otra esquina.",
+  "it": "Zona attivatrice: ora l'altro angolo.",
+  "ru": "Зона-триггер: теперь другой угол.",
+  "uk": "Зона-тригер: тепер інший кут.",
+  "ko": "트리거 구역: 이제 반대쪽 모서리.",
+  "ja": "しかけ エリア：つぎは はんたいの かど。"
+ },
+ "At most 16 trigger areas per room.": {
+  "de": "Höchstens 16 Auslöseflächen pro Raum.",
+  "fr": "16 zones de déclenchement au plus par salle.",
+  "es": "Como máximo 16 zonas activadoras por sala.",
+  "it": "Al massimo 16 zone attivatrici per stanza.",
+  "ru": "Не больше 16 зон-триггеров на комнату.",
+  "uk": "Не більше 16 зон-тригерів на кімнату.",
+  "ko": "방마다 트리거 구역은 최대 16개입니다.",
+  "ja": "へや ひとつに しかけ エリアは 16こまで。"
+ },
+ "Drag a rectangle on the floor (pad: A on two corners). Click an area to choose what it does.": {
+  "de": "Zieh ein Rechteck auf den Boden (Pad: A auf zwei Ecken). Klick eine Fläche an, um zu wählen, was sie auslöst.",
+  "fr": "Tracez un rectangle au sol (manette : A sur deux coins). Cliquez une zone pour choisir ce qu'elle fait.",
+  "es": "Arrastra un rectángulo en el suelo (mando: A en dos esquinas). Haz clic en una zona para elegir qué hace.",
+  "it": "Trascina un rettangolo sul pavimento (pad: A su due angoli). Clicca una zona per scegliere cosa fa.",
+  "ru": "Протяните прямоугольник по полу (геймпад: A на двух углах). Нажмите на зону, чтобы выбрать, что она делает.",
+  "uk": "Протягніть прямокутник по підлозі (геймпад: A на двох кутах). Натисніть на зону, щоб вибрати, що вона робить.",
+  "ko": "바닥에 사각형을 끌어 그리세요 (패드: 두 모서리에서 A). 구역을 누르면 하는 일을 고릅니다.",
+  "ja": "ゆかに しかくを ひいて（パッド：ふたつの かどで A）。エリアを おすと する ことを えらべる。"
+ },
+ "Turns the switch on": {
+  "de": "Schaltet den Switch an",
+  "fr": "Active l'interrupteur",
+  "es": "Activa el interruptor",
+  "it": "Attiva l'interruttore",
+  "ru": "Включает переключатель",
+  "uk": "Вмикає перемикач",
+  "ko": "스위치를 켠다",
+  "ja": "スイッチを オンにする"
+ },
+ "The switch chosen below goes on (saved). Exits and chests in any room can wait for it.": {
+  "de": "Der unten gewählte Switch geht an (wird gespeichert). Ausgänge und Truhen in jedem Raum können darauf warten.",
+  "fr": "L'interrupteur choisi ci-dessous s'active (sauvegardé). Les sorties et coffres de n'importe quelle salle peuvent l'attendre.",
+  "es": "El interruptor elegido abajo se activa (se guarda). Salidas y cofres de cualquier sala pueden esperarlo.",
+  "it": "L'interruttore scelto qui sotto si attiva (salvato). Uscite e forzieri di qualsiasi stanza possono attenderlo.",
+  "ru": "Выбранный ниже переключатель включается (сохраняется). Выходы и сундуки в любой комнате могут его ждать.",
+  "uk": "Вибраний нижче перемикач вмикається (зберігається). Виходи й скрині в будь-якій кімнаті можуть на нього чекати.",
+  "ko": "아래에서 고른 스위치가 켜진다 (저장됨). 어느 방의 출구와 상자든 이것을 기다릴 수 있다.",
+  "ja": "したで えらんだ スイッチが オンになる (セーブされる)。 どの へやの でぐちや たからばこも これを まてる。"
+ },
+ "Turns the switch off": {
+  "de": "Schaltet den Switch aus",
+  "fr": "Désactive l'interrupteur",
+  "es": "Desactiva el interruptor",
+  "it": "Disattiva l'interruttore",
+  "ru": "Выключает переключатель",
+  "uk": "Вимикає перемикач",
+  "ko": "스위치를 끈다",
+  "ja": "スイッチを オフにする"
+ },
+ "The switch chosen below goes off (saved).": {
+  "de": "Der unten gewählte Switch geht aus (wird gespeichert).",
+  "fr": "L'interrupteur choisi ci-dessous se désactive (sauvegardé).",
+  "es": "El interruptor elegido abajo se desactiva (se guarda).",
+  "it": "L'interruttore scelto qui sotto si disattiva (salvato).",
+  "ru": "Выбранный ниже переключатель выключается (сохраняется).",
+  "uk": "Вибраний нижче перемикач вимикається (зберігається).",
+  "ko": "아래에서 고른 스위치가 꺼진다 (저장됨).",
+  "ja": "したで えらんだ スイッチが オフになる (セーブされる)。"
+ },
+ "(no switch)": {
+  "de": "(kein Switch)",
+  "fr": "(aucun interrupteur)",
+  "es": "(sin interruptor)",
+  "it": "(nessun interruttore)",
+  "ru": "(без переключателя)",
+  "uk": "(без перемикача)",
+  "ko": "(스위치 없음)",
+  "ja": "(スイッチ なし)"
+ },
+ "(always)": {
+  "de": "(immer)",
+  "fr": "(toujours)",
+  "es": "(siempre)",
+  "it": "(sempre)",
+  "ru": "(всегда)",
+  "uk": "(завжди)",
+  "ko": "(항상)",
+  "ja": "(いつも)"
+ },
+ "is on": {
+  "de": "ist an",
+  "fr": "est actif",
+  "es": "está activo",
+  "it": "è attivo",
+  "ru": "включён",
+  "uk": "увімкнено",
+  "ko": "켜짐",
+  "ja": "が オン"
+ },
+ "is off": {
+  "de": "ist aus",
+  "fr": "est inactif",
+  "es": "está inactivo",
+  "it": "è disattivo",
+  "ru": "выключен",
+  "uk": "вимкнено",
+  "ko": "꺼짐",
+  "ja": "が オフ"
+ },
+ "Open only while": {
+  "de": "Offen nur solange",
+  "fr": "Ouverte seulement si",
+  "es": "Abierta solo si",
+  "it": "Aperta solo se",
+  "ru": "Открыт, только пока",
+  "uk": "Відкритий, лише поки",
+  "ko": "열리는 조건",
+  "ja": "ひらく じょうけん"
+ },
+ "Appears while": {
+  "de": "Erscheint solange",
+  "fr": "Apparaît si",
+  "es": "Aparece si",
+  "it": "Appare se",
+  "ru": "Появляется, пока",
+  "uk": "З'являється, поки",
+  "ko": "나타나는 조건",
+  "ja": "でる じょうけん"
+ },
+ "Only while {hero} stands on it": {
+  "de": "Nur solange {hero} draufsteht",
+  "fr": "Seulement tant que {hero} est dessus",
+  "es": "Solo mientras {hero} esté encima",
+  "it": "Solo finché {hero} ci sta sopra",
+  "ru": "Только пока {hero} стоит на нём",
+  "uk": "Лише поки {hero} стоїть на ньому",
+  "ko": "{hero}이 올라서 있는 동안만",
+  "ja": "{hero}が のっている あいだだけ"
+ },
+ "Floor switch": {
+  "de": "Bodenschalter",
+  "fr": "Interrupteur au sol",
+  "es": "Interruptor de suelo",
+  "it": "Interruttore a pavimento",
+  "ru": "Напольный переключатель",
+  "uk": "Підлоговий перемикач",
+  "ko": "바닥 스위치",
+  "ja": "ゆかの スイッチ"
+ },
+ "Delete floor switch": {
+  "de": "Bodenschalter löschen",
+  "fr": "Supprimer l'interrupteur",
+  "es": "Borrar interruptor",
+  "it": "Elimina interruttore",
+  "ru": "Удалить переключатель",
+  "uk": "Видалити перемикач",
+  "ko": "바닥 스위치 삭제",
+  "ja": "ゆかの スイッチを けす"
+ },
+ "Floor switch (round)": {
+  "de": "Bodenschalter (rund)",
+  "fr": "Interrupteur au sol (rond)",
+  "es": "Interruptor de suelo (redondo)",
+  "it": "Interruttore a pavimento (tondo)",
+  "ru": "Напольный переключатель (круглый)",
+  "uk": "Підлоговий перемикач (круглий)",
+  "ko": "바닥 스위치 (둥근)",
+  "ja": "ゆかの スイッチ (まるい)"
+ },
+ "Floor switch (square)": {
+  "de": "Bodenschalter (eckig)",
+  "fr": "Interrupteur au sol (carré)",
+  "es": "Interruptor de suelo (cuadrado)",
+  "it": "Interruttore a pavimento (quadrato)",
+  "ru": "Напольный переключатель (квадратный)",
+  "uk": "Підлоговий перемикач (квадратний)",
+  "ko": "바닥 스위치 (네모)",
+  "ja": "ゆかの スイッチ (しかく)"
+ },
+ "This floor switch does nothing: switch an action on.": {
+  "de": "Dieser Bodenschalter tut nichts: schalte eine Aktion an.",
+  "fr": "Cet interrupteur ne fait rien : active une action.",
+  "es": "Este interruptor no hace nada: activa una acción.",
+  "it": "Questo interruttore non fa nulla: attiva un'azione.",
+  "ru": "Этот переключатель ничего не делает: включите действие.",
+  "uk": "Цей перемикач нічого не робить: увімкніть дію.",
+  "ko": "이 바닥 스위치는 아무것도 하지 않는다: 동작을 켜자.",
+  "ja": "この スイッチは なにも しない: アクションを オンに しよう。"
+ },
+ "Choose a switch below: the arrows go through your switches and make a new one at the end.": {
+  "de": "Wähle unten einen Switch: Die Pfeile gehen deine Switches durch und machen am Ende einen neuen.",
+  "fr": "Choisis un interrupteur ci-dessous : les flèches parcourent tes interrupteurs et en créent un nouveau à la fin.",
+  "es": "Elige un interruptor abajo: las flechas recorren tus interruptores y crean uno nuevo al final.",
+  "it": "Scegli un interruttore qui sotto: le frecce scorrono i tuoi interruttori e alla fine ne creano uno nuovo.",
+  "ru": "Выберите переключатель ниже: стрелки перебирают ваши переключатели и в конце создают новый.",
+  "uk": "Виберіть перемикач нижче: стрілки перебирають ваші перемикачі й наприкінці створюють новий.",
+  "ko": "아래에서 스위치를 고르자: 화살표로 스위치를 넘기고, 끝에서 새로 만든다.",
+  "ja": "したで スイッチを えらぼう: やじるしで スイッチを えらび、 さいごで あたらしく つくる。"
+ },
+ "New switch made. Click its name to rename it.": {
+  "de": "Neuer Switch angelegt. Klick auf den Namen, um ihn umzubenennen.",
+  "fr": "Nouvel interrupteur créé. Clique sur son nom pour le renommer.",
+  "es": "Nuevo interruptor creado. Haz clic en su nombre para renombrarlo.",
+  "it": "Nuovo interruttore creato. Clicca sul nome per rinominarlo.",
+  "ru": "Создан новый переключатель. Нажмите на имя, чтобы переименовать.",
+  "uk": "Створено новий перемикач. Натисніть на назву, щоб перейменувати.",
+  "ko": "새 스위치를 만들었다. 이름을 눌러 바꿀 수 있다.",
+  "ja": "あたらしい スイッチを つくった。 なまえを おすと かえられる。"
+ },
+ "All 208 numbers for switches and marks are taken.": {
+  "de": "Alle 208 Nummern für Switches und Merker sind vergeben.",
+  "fr": "Les 208 numéros d'interrupteurs et de marques sont tous pris.",
+  "es": "Los 208 números de interruptores y marcas están ocupados.",
+  "it": "Tutti i 208 numeri per interruttori e segni sono occupati.",
+  "ru": "Все 208 номеров для переключателей и отметок заняты.",
+  "uk": "Усі 208 номерів для перемикачів і позначок зайняті.",
+  "ko": "스위치와 표시용 번호 208개가 모두 쓰였다.",
+  "ja": "スイッチと しるしの ばんごう 208こが ぜんぶ つかわれている。"
+ },
+ "A floor switch needs floor.": {
+  "de": "Ein Bodenschalter braucht Boden.",
+  "fr": "Un interrupteur au sol a besoin de sol.",
+  "es": "Un interruptor de suelo necesita suelo.",
+  "it": "Un interruttore a pavimento ha bisogno di pavimento.",
+  "ru": "Напольному переключателю нужен пол.",
+  "uk": "Підлоговому перемикачу потрібна підлога.",
+  "ko": "바닥 스위치에는 바닥이 필요하다.",
+  "ja": "ゆかの スイッチには ゆかが ひつよう。"
+ },
+ "At most 16 trigger areas and floor switches per room.": {
+  "de": "Höchstens 16 Auslöseflächen und Bodenschalter pro Raum.",
+  "fr": "16 zones et interrupteurs au maximum par salle.",
+  "es": "Como máximo 16 zonas e interruptores por sala.",
+  "it": "Al massimo 16 zone e interruttori per stanza.",
+  "ru": "Не более 16 зон и переключателей на комнату.",
+  "uk": "Не більше 16 зон і перемикачів на кімнату.",
+  "ko": "방마다 트리거 구역과 바닥 스위치는 최대 16개.",
+  "ja": "へやごとに しかけ エリアと スイッチは 16こ まで。"
+ },
+ "Floor switch set: jumping onto it turns its switch on. Exits and chests can wait for that switch.": {
+  "de": "Bodenschalter gesetzt: Draufspringen schaltet seinen Switch an. Ausgänge und Truhen können auf diesen Switch warten.",
+  "fr": "Interrupteur posé : sauter dessus active son interrupteur. Sorties et coffres peuvent l'attendre.",
+  "es": "Interruptor colocado: saltar encima activa su interruptor. Salidas y cofres pueden esperarlo.",
+  "it": "Interruttore piazzato: saltarci sopra lo attiva. Uscite e forzieri possono attenderlo.",
+  "ru": "Переключатель поставлен: прыжок на него включает его переключатель. Выходы и сундуки могут его ждать.",
+  "uk": "Перемикач поставлено: стрибок на нього вмикає його перемикач. Виходи й скрині можуть на нього чекати.",
+  "ko": "바닥 스위치를 놓았다: 위로 뛰어오르면 스위치가 켜진다. 출구와 상자가 이 스위치를 기다릴 수 있다.",
+  "ja": "スイッチを おいた: うえに とびのると スイッチが オンになる。 でぐちや たからばこが この スイッチを まてる。"
+ },
+ "The floor switch goes back up when {hero} steps off (its switch goes back too).": {
+  "de": "Der Bodenschalter geht wieder hoch, wenn {hero} runtergeht (sein Switch auch).",
+  "fr": "L'interrupteur remonte quand {hero} en descend (son interrupteur aussi).",
+  "es": "El interruptor vuelve a subir cuando {hero} se baja (su interruptor también).",
+  "it": "L'interruttore torna su quando {hero} scende (anche il suo interruttore).",
+  "ru": "Переключатель поднимается, когда {hero} сходит (его переключатель тоже).",
+  "uk": "Перемикач піднімається, коли {hero} сходить (його перемикач теж).",
+  "ko": "{hero}이 내려오면 바닥 스위치가 다시 올라간다 (스위치도 되돌아간다).",
+  "ja": "{hero}が おりると スイッチは もどる (スイッチも もとに もどる)。"
+ },
+ "The floor switch stays down once {hero} jumped onto it.": {
+  "de": "Der Bodenschalter bleibt unten, sobald {hero} draufgesprungen ist.",
+  "fr": "L'interrupteur reste enfoncé une fois que {hero} a sauté dessus.",
+  "es": "El interruptor se queda abajo una vez que {hero} salta encima.",
+  "it": "L'interruttore resta giù una volta che {hero} ci salta sopra.",
+  "ru": "Переключатель остаётся нажатым, когда {hero} на него прыгнул.",
+  "uk": "Перемикач лишається натиснутим, щойно {hero} на нього стрибнув.",
+  "ko": "{hero}이 한번 뛰어오르면 바닥 스위치는 눌린 채로 있다.",
+  "ja": "いちど とびのると スイッチは おされた ままに なる。"
+ },
+ "An iron gate stands in this exit while the switch is not as chosen.": {
+  "de": "Ein Eisengitter steht in diesem Ausgang, solange der Switch nicht wie gewählt steht.",
+  "fr": "Une grille ferme cette sortie tant que l'interrupteur n'est pas comme choisi.",
+  "es": "Una reja cierra esta salida mientras el interruptor no esté como se eligió.",
+  "it": "Un cancello chiude questa uscita finché l'interruttore non è come scelto.",
+  "ru": "Решётка закрывает выход, пока переключатель не в выбранном положении.",
+  "uk": "Ґрати закривають вихід, поки перемикач не в обраному стані.",
+  "ko": "스위치가 고른 상태가 아니면 이 출구에 철문이 선다.",
+  "ja": "スイッチが えらんだ じょうたいで ないあいだ、 この でぐちに てつの さくが たつ。"
+ },
+ "Switch renamed.": {
+  "de": "Switch umbenannt.",
+  "fr": "Interrupteur renommé.",
+  "es": "Interruptor renombrado.",
+  "it": "Interruttore rinominato.",
+  "ru": "Переключатель переименован.",
+  "uk": "Перемикач перейменовано.",
+  "ko": "스위치 이름을 바꿨다.",
+  "ja": "スイッチの なまえを かえた。"
+ },
+ "Click the floor to set a floor switch. Click it again for its switch and what it does.": {
+  "de": "Klick auf den Boden setzt einen Bodenschalter. Nochmal draufklicken: sein Switch und was er tut.",
+  "fr": "Clique sur le sol pour poser un interrupteur. Clique dessus pour son interrupteur et son effet.",
+  "es": "Haz clic en el suelo para poner un interruptor. Haz clic otra vez para su interruptor y lo que hace.",
+  "it": "Clicca sul pavimento per piazzare un interruttore. Cliccalo di nuovo per il suo interruttore e cosa fa.",
+  "ru": "Нажмите на пол, чтобы поставить переключатель. Нажмите снова, чтобы выбрать переключатель и действие.",
+  "uk": "Натисніть на підлогу, щоб поставити перемикач. Натисніть знову, щоб вибрати перемикач і дію.",
+  "ko": "바닥을 눌러 바닥 스위치를 놓는다. 다시 누르면 스위치와 동작을 고른다.",
+  "ja": "ゆかを おすと スイッチを おく。 もういちど おすと スイッチと うごきを えらべる。"
+ },
+ "A floor switch needs free floor (no exit, stairs, object, water or figure).": {
+  "de": "Ein Bodenschalter braucht freien Boden (kein Ausgang, keine Treppe, kein Objekt, kein Wasser, keine Figur).",
+  "fr": "Un interrupteur au sol a besoin d'un sol libre (pas de sortie, d'escalier, d'objet, d'eau ni de personnage).",
+  "es": "Un interruptor de suelo necesita suelo libre (sin salida, escalera, objeto, agua ni personaje).",
+  "it": "Un interruttore a pavimento ha bisogno di pavimento libero (niente uscite, scale, oggetti, acqua o personaggi).",
+  "ru": "Напольному переключателю нужен свободный пол (без выхода, лестницы, предмета, воды и фигуры).",
+  "uk": "Підлоговому перемикачу потрібна вільна підлога (без виходу, сходів, предмета, води й фігури).",
+  "ko": "바닥 스위치에는 빈 바닥이 필요하다 (출구, 계단, 물건, 물, 인물 없이).",
+  "ja": "ゆかの スイッチには あいた ゆかが ひつよう (でぐち、 かいだん、 もの、 みず、 ひとの ない ところ)。"
+ },
+ "card:trigger": {
+  "de": "Fläche",
+  "fr": "Zone",
+  "es": "Zona",
+  "it": "Zona",
+  "ru": "Зона",
+  "uk": "Зона",
+  "ko": "구역",
+  "ja": "エリア"
+ },
+ "card:chest": {
+  "de": "Holz",
+  "fr": "Bois",
+  "es": "Madera",
+  "it": "Legno",
+  "ru": "Деревянный",
+  "uk": "Дерев'яна",
+  "ko": "나무",
+  "ja": "きの はこ"
+ },
+ "card:chest_box": {
+  "de": "Flach",
+  "fr": "Plat",
+  "es": "Plano",
+  "it": "Piatto",
+  "ru": "Плоский",
+  "uk": "Плаский",
+  "ko": "납작",
+  "ja": "ひらたい"
+ },
+ "card:switch_round": {
+  "de": "Rund",
+  "fr": "Rond",
+  "es": "Redondo",
+  "it": "Tondo",
+  "ru": "Круглый",
+  "uk": "Круглий",
+  "ko": "둥근",
+  "ja": "まるい"
+ },
+ "card:switch_square": {
+  "de": "Eckig",
+  "fr": "Carré",
+  "es": "Cuadrado",
+  "it": "Quadrato",
+  "ru": "Квадратный",
+  "uk": "Квадратний",
+  "ko": "네모",
+  "ja": "しかくい"
+ },
+ "Chest (wood)": {
+  "de": "Truhe (Holz)",
+  "fr": "Coffre (bois)",
+  "es": "Cofre (madera)",
+  "it": "Forziere (legno)",
+  "ru": "Сундук (деревянный)",
+  "uk": "Скриня (дерев'яна)",
+  "ko": "상자 (나무)",
+  "ja": "たからばこ (き)"
+ },
+ "Chest (box)": {
+  "de": "Truhe (flach)",
+  "fr": "Coffre (caisse)",
+  "es": "Cofre (caja)",
+  "it": "Forziere (cassa)",
+  "ru": "Сундук (ящик)",
+  "uk": "Скриня (ящик)",
+  "ko": "상자 (박스)",
+  "ja": "たからばこ (はこ)"
+ },
+ "Shows a text": {
+  "de": "Zeigt einen Text",
+  "fr": "Affiche un texte",
+  "es": "Muestra un texto",
+  "it": "Mostra un testo",
+  "ru": "Показывает текст",
+  "uk": "Показує текст",
+  "ko": "글을 보여 준다",
+  "ja": "テキストを だす"
+ },
+ "The game's text box shows the pages below (an area: once each time {hero} enters the room).": {
+  "de": "Das Textfenster des Spiels zeigt die Seiten unten (ein Bereich: einmal, jedes Mal wenn {hero} den Raum betritt).",
+  "fr": "La boîte de texte du jeu affiche les pages ci-dessous (une zone : une fois à chaque entrée de {hero} dans la salle).",
+  "es": "El cuadro de texto del juego muestra las páginas de abajo (un área: una vez cada vez que {hero} entra en la sala).",
+  "it": "Il riquadro di testo del gioco mostra le pagine qui sotto (un'area: una volta ogni volta che {hero} entra nella stanza).",
+  "ru": "Текстовое окно игры показывает страницы ниже (область: один раз каждый раз, когда {hero} входит в комнату).",
+  "uk": "Текстове вікно гри показує сторінки нижче (область: один раз щоразу, коли {hero} заходить до кімнати).",
+  "ko": "게임의 글상자가 아래 페이지를 보여 준다 (구역: {hero}이 방에 들어올 때마다 한 번).",
+  "ja": "ゲームの テキストまどに したの ページが でる (エリアは {hero}が へやに はいるたびに 1かい)。"
+ },
+ "Write a page below: without one no text appears.": {
+  "de": "Schreib unten eine Seite: ohne sie erscheint kein Text.",
+  "fr": "Écris une page ci-dessous : sans elle, aucun texte n'apparaît.",
+  "es": "Escribe una página abajo: sin ella no aparece ningún texto.",
+  "it": "Scrivi una pagina qui sotto: senza, non appare nessun testo.",
+  "ru": "Напиши страницу ниже: без неё текст не появится.",
+  "uk": "Напиши сторінку нижче: без неї текст не з'явиться.",
+  "ko": "아래에 페이지를 써라: 없으면 글이 나오지 않는다.",
+  "ja": "したに ページを かいて。 ないと テキストは でない。"
+ },
+ "Crate": {
+  "de": "Holzkiste",
+  "fr": "Caisse",
+  "es": "Caja",
+  "it": "Cassa",
+  "ru": "Ящик",
+  "uk": "Ящик",
+  "ko": "나무 상자",
+  "ja": "きばこ"
+ },
+ "Vase": {
+  "de": "Vase",
+  "fr": "Vase",
+  "es": "Jarrón",
+  "it": "Vaso",
+  "ru": "Ваза",
+  "uk": "Ваза",
+  "ko": "항아리",
+  "ja": "つぼ"
+ },
+ "{hero} can lift it, carry it and set it down; on a floor switch it keeps the switch pressed. The eraser takes it away.": {
+  "de": "{hero} kann es hochheben, tragen und absetzen; auf einem Bodenschalter hält es den Schalter gedrückt. Der Radierer nimmt es weg.",
+  "fr": "{hero} peut le soulever, le porter et le poser ; sur un interrupteur au sol, il le maintient enfoncé. La gomme l'enlève.",
+  "es": "{hero} puede levantarlo, llevarlo y dejarlo; sobre un interruptor de suelo lo mantiene pulsado. La goma lo quita.",
+  "it": "{hero} può sollevarlo, portarlo e posarlo; su un interruttore a pavimento lo tiene premuto. La gomma lo toglie.",
+  "ru": "{hero} может поднять его, нести и поставить; на напольном переключателе он держит его нажатым. Ластик убирает его.",
+  "uk": "{hero} може підняти його, нести й поставити; на підлоговому перемикачі він тримає його натиснутим. Гумка прибирає його.",
+  "ko": "{hero}이 들어 올리고 옮기고 내려놓을 수 있다. 바닥 스위치 위에서는 스위치를 눌린 채로 둔다. 지우개로 없앤다.",
+  "ja": "{hero}が もちあげて はこび おろせる。 ゆかスイッチの うえでは スイッチを おしたままに する。 けしゴムで けせる。"
+ },
+ "Set. At most 12 things to lift per room; this one is left out.": {
+  "de": "Gesetzt. Höchstens 12 hebbare Dinge pro Raum; dieses fällt weg.",
+  "fr": "Placé. Au plus 12 objets à soulever par salle ; celui-ci est ignoré.",
+  "es": "Colocado. Como mucho 12 objetos levantables por sala; este se omite.",
+  "it": "Piazzato. Al massimo 12 oggetti sollevabili per stanza; questo viene escluso.",
+  "ru": "Поставлено. Не больше 12 поднимаемых предметов в комнате; этот не учитывается.",
+  "uk": "Поставлено. Не більше 12 предметів, які можна підняти, на кімнату; цей не враховується.",
+  "ko": "놓았다. 방마다 들 수 있는 것은 12개까지; 이것은 빠진다.",
+  "ja": "おいた。 もちあげられる ものは へやに 12こまで。 これは はぶかれる。"
+ },
+ "Set: {hero} can lift it and set it down, also onto a floor switch.": {
+  "de": "Gesetzt: {hero} kann es hochheben und absetzen, auch auf einen Bodenschalter.",
+  "fr": "Placé : {hero} peut le soulever et le poser, aussi sur un interrupteur au sol.",
+  "es": "Colocado: {hero} puede levantarlo y dejarlo, también sobre un interruptor de suelo.",
+  "it": "Piazzato: {hero} può sollevarlo e posarlo, anche su un interruttore a pavimento.",
+  "ru": "Поставлено: {hero} может поднять его и поставить, также на напольный переключатель.",
+  "uk": "Поставлено: {hero} може підняти його й поставити, також на підлоговий перемикач.",
+  "ko": "놓았다: {hero}이 들어 올려 내려놓을 수 있다. 바닥 스위치 위에도.",
+  "ja": "おいた: {hero}が もちあげて おろせる。 ゆかスイッチの うえにも。"
+ },
+ "card:crate": {
+  "de": "Kiste",
+  "fr": "Caisse",
+  "es": "Caja",
+  "it": "Cassa",
+  "ru": "Ящик",
+  "uk": "Ящик",
+  "ko": "나무 상자",
+  "ja": "きばこ"
+ },
+ "Barrel": {
+  "de": "Fass",
+  "fr": "Tonneau",
+  "es": "Barril",
+  "it": "Botte",
+  "ru": "Бочка",
+  "uk": "Бочка",
+  "ko": "통",
+  "ja": "たる"
+ },
+ "Jar": {
+  "de": "Krug",
+  "fr": "Jarre",
+  "es": "Tinaja",
+  "it": "Giara",
+  "ru": "Кувшин",
+  "uk": "Глечик",
+  "ko": "항아리",
+  "ja": "つぼ"
+ },
+ "Long table": {
+  "de": "Langer Tisch",
+  "fr": "Longue table",
+  "es": "Mesa larga",
+  "it": "Tavolo lungo",
+  "ru": "Длинный стол",
+  "uk": "Довгий стіл",
+  "ko": "긴 탁자",
+  "ja": "ながい テーブル"
+ },
+ "Table": {
+  "de": "Tisch",
+  "fr": "Table",
+  "es": "Mesa",
+  "it": "Tavolo",
+  "ru": "Стол",
+  "uk": "Стіл",
+  "ko": "탁자",
+  "ja": "テーブル"
+ },
+ "Small table": {
+  "de": "Kleiner Tisch",
+  "fr": "Petite table",
+  "es": "Mesa pequeña",
+  "it": "Tavolino",
+  "ru": "Столик",
+  "uk": "Столик",
+  "ko": "작은 탁자",
+  "ja": "ちいさな テーブル"
+ },
+ "Gold table": {
+  "de": "Goldtisch",
+  "fr": "Table dorée",
+  "es": "Mesa dorada",
+  "it": "Tavolo dorato",
+  "ru": "Золотой стол",
+  "uk": "Золотий стіл",
+  "ko": "금빛 탁자",
+  "ja": "きんの テーブル"
+ },
+ "Laid table": {
+  "de": "Esstisch",
+  "fr": "Table dressée",
+  "es": "Mesa puesta",
+  "it": "Tavola apparecchiata",
+  "ru": "Накрытый стол",
+  "uk": "Накритий стіл",
+  "ko": "차려진 식탁",
+  "ja": "しょくたく"
+ },
+ "Ship table": {
+  "de": "Schiffstisch",
+  "fr": "Table de navire",
+  "es": "Mesa de barco",
+  "it": "Tavolo di bordo",
+  "ru": "Корабельный стол",
+  "uk": "Корабельний стіл",
+  "ko": "배 탁자",
+  "ja": "ふねの テーブル"
+ },
+ "Stool": {
+  "de": "Hocker",
+  "fr": "Tabouret",
+  "es": "Taburete",
+  "it": "Sgabello",
+  "ru": "Табурет",
+  "uk": "Табурет",
+  "ko": "의자",
+  "ja": "こしかけ"
+ },
+ "Bench": {
+  "de": "Bank",
+  "fr": "Banc",
+  "es": "Banco",
+  "it": "Panca",
+  "ru": "Скамья",
+  "uk": "Лава",
+  "ko": "벤치",
+  "ja": "ベンチ"
+ },
+ "Sofa": {
+  "de": "Sofa",
+  "fr": "Sofa",
+  "es": "Sofá",
+  "it": "Divano",
+  "ru": "Диван",
+  "uk": "Диван",
+  "ko": "소파",
+  "ja": "ソファ"
+ },
+ "Bed": {
+  "de": "Bett",
+  "fr": "Lit",
+  "es": "Cama",
+  "it": "Letto",
+  "ru": "Кровать",
+  "uk": "Ліжко",
+  "ko": "침대",
+  "ja": "ベッド"
+ },
+ "Wardrobe": {
+  "de": "Schrank",
+  "fr": "Armoire",
+  "es": "Armario",
+  "it": "Armadio",
+  "ru": "Шкаф",
+  "uk": "Шафа",
+  "ko": "옷장",
+  "ja": "たんす"
+ },
+ "Bookshelf": {
+  "de": "Bücherregal",
+  "fr": "Bibliothèque",
+  "es": "Estantería",
+  "it": "Libreria",
+  "ru": "Книжная полка",
+  "uk": "Книжкова полиця",
+  "ko": "책장",
+  "ja": "ほんだな"
+ },
+ "Crystal ball": {
+  "de": "Kristallkugel",
+  "fr": "Boule de cristal",
+  "es": "Bola de cristal",
+  "it": "Sfera di cristallo",
+  "ru": "Хрустальный шар",
+  "uk": "Кришталева куля",
+  "ko": "수정구",
+  "ja": "すいしょうだま"
+ },
+ "Lectern": {
+  "de": "Lesepult",
+  "fr": "Lutrin",
+  "es": "Atril",
+  "it": "Leggio",
+  "ru": "Кафедра",
+  "uk": "Пюпітр",
+  "ko": "독서대",
+  "ja": "どくしょだい"
+ },
+ "Altar": {
+  "de": "Altar",
+  "fr": "Autel",
+  "es": "Altar",
+  "it": "Altare",
+  "ru": "Алтарь",
+  "uk": "Вівтар",
+  "ko": "제단",
+  "ja": "さいだん"
+ },
+ "Angel statue": {
+  "de": "Engelsstatue",
+  "fr": "Statue d'ange",
+  "es": "Estatua de ángel",
+  "it": "Statua d'angelo",
+  "ru": "Статуя ангела",
+  "uk": "Статуя ангела",
+  "ko": "천사상",
+  "ja": "てんしの ぞう"
+ },
+ "Knight": {
+  "de": "Ritter",
+  "fr": "Chevalier",
+  "es": "Caballero",
+  "it": "Cavaliere",
+  "ru": "Рыцарь",
+  "uk": "Лицар",
+  "ko": "기사",
+  "ja": "きし"
+ },
+ "Armour": {
+  "de": "Rüstung",
+  "fr": "Armure",
+  "es": "Armadura",
+  "it": "Armatura",
+  "ru": "Доспехи",
+  "uk": "Обладунок",
+  "ko": "갑옷",
+  "ja": "よろい"
+ },
+ "Brazier": {
+  "de": "Feuerschale",
+  "fr": "Brasero",
+  "es": "Brasero",
+  "it": "Braciere",
+  "ru": "Жаровня",
+  "uk": "Жаровня",
+  "ko": "화로",
+  "ja": "かがりび"
+ },
+ "Sack": {
+  "de": "Sack",
+  "fr": "Sac",
+  "es": "Saco",
+  "it": "Sacco",
+  "ru": "Мешок",
+  "uk": "Мішок",
+  "ko": "자루",
+  "ja": "ふくろ"
+ },
+ "Low box": {
+  "de": "Flache Kiste",
+  "fr": "Caisse basse",
+  "es": "Caja baja",
+  "it": "Cassa bassa",
+  "ru": "Низкий ящик",
+  "uk": "Низька скриня",
+  "ko": "낮은 상자",
+  "ja": "ひくい はこ"
+ },
+ "Bollard": {
+  "de": "Poller",
+  "fr": "Bollard",
+  "es": "Bolardo",
+  "it": "Bitta",
+  "ru": "Кнехт",
+  "uk": "Кнехт",
+  "ko": "계선주",
+  "ja": "ボラード"
+ },
+ "Stone face": {
+  "de": "Steingesicht",
+  "fr": "Visage de pierre",
+  "es": "Rostro de piedra",
+  "it": "Volto di pietra",
+  "ru": "Каменное лицо",
+  "uk": "Кам'яне обличчя",
+  "ko": "돌 얼굴",
+  "ja": "いしの かお"
+ },
+ "Lighthouse": {
+  "de": "Leuchtturm",
+  "fr": "Phare",
+  "es": "Faro",
+  "it": "Faro",
+  "ru": "Маяк",
+  "uk": "Маяк",
+  "ko": "등대",
+  "ja": "とうだい"
+ },
+ "Stone cube": {
+  "de": "Steinwürfel",
+  "fr": "Cube de pierre",
+  "es": "Cubo de piedra",
+  "it": "Cubo di pietra",
+  "ru": "Каменный куб",
+  "uk": "Кам'яний куб",
+  "ko": "돌 큐브",
+  "ja": "いしの キューブ"
+ },
+ "Bear statue": {
+  "de": "Bärenstatue",
+  "fr": "Statue d'ours",
+  "es": "Estatua de oso",
+  "it": "Statua d'orso",
+  "ru": "Статуя медведя",
+  "uk": "Статуя ведмедя",
+  "ko": "곰 석상",
+  "ja": "くまの ぞう"
+ },
+ "Round well": {
+  "de": "Runder Brunnen",
+  "fr": "Puits rond",
+  "es": "Pozo redondo",
+  "it": "Pozzo rotondo",
+  "ru": "Круглый колодец",
+  "uk": "Кругла криниця",
+  "ko": "둥근 우물",
+  "ja": "まるい いど"
+ },
+ "Dog house": {
+  "de": "Hundehütte",
+  "fr": "Niche",
+  "es": "Caseta",
+  "it": "Cuccia",
+  "ru": "Будка",
+  "uk": "Буда",
+  "ko": "개집",
+  "ja": "いぬごや"
+ },
+ "Planters": {
+  "de": "Blumentrog",
+  "fr": "Jardinière",
+  "es": "Jardinera",
+  "it": "Fioriera",
+  "ru": "Клумба",
+  "uk": "Клумба",
+  "ko": "화단",
+  "ja": "かだん"
+ },
+ "Statue on plinth": {
+  "de": "Denkmal",
+  "fr": "Monument",
+  "es": "Monumento",
+  "it": "Monumento",
+  "ru": "Памятник",
+  "uk": "Пам'ятник",
+  "ko": "기념상",
+  "ja": "どうぞう"
+ },
+ "Orb on a stand": {
+  "de": "Kugelständer",
+  "fr": "Orbe sur socle",
+  "es": "Orbe en pie",
+  "it": "Sfera su base",
+  "ru": "Шар на подставке",
+  "uk": "Куля на підставці",
+  "ko": "받침 구슬",
+  "ja": "だいの たま"
+ },
+ "Dragon statue": {
+  "de": "Drachenstatue",
+  "fr": "Statue de dragon",
+  "es": "Estatua de dragón",
+  "it": "Statua di drago",
+  "ru": "Статуя дракона",
+  "uk": "Статуя дракона",
+  "ko": "용 석상",
+  "ja": "りゅうの ぞう"
+ },
+ "Fire cauldron": {
+  "de": "Feuerkessel",
+  "fr": "Chaudron de feu",
+  "es": "Caldero de fuego",
+  "it": "Calderone",
+  "ru": "Огненный котёл",
+  "uk": "Вогняний казан",
+  "ko": "불 가마솥",
+  "ja": "ひの かま"
+ },
+ "Crystal": {
+  "de": "Kristall",
+  "fr": "Cristal",
+  "es": "Cristal",
+  "it": "Cristallo",
+  "ru": "Кристалл",
+  "uk": "Кристал",
+  "ko": "수정",
+  "ja": "すいしょう"
+ },
+ "Tentacle eye": {
+  "de": "Tentakelauge",
+  "fr": "Œil à tentacules",
+  "es": "Ojo tentáculo",
+  "it": "Occhio tentacolare",
+  "ru": "Глаз со щупальцами",
+  "uk": "Око з щупальцями",
+  "ko": "촉수 눈",
+  "ja": "しょくしゅの め"
+ },
+ "Log pile": {
+  "de": "Holzstapel",
+  "fr": "Tas de bûches",
+  "es": "Pila de troncos",
+  "it": "Cataste di tronchi",
+  "ru": "Поленница",
+  "uk": "Купа колод",
+  "ko": "통나무 더미",
+  "ja": "まるたの やま"
+ },
+ "Stone stack": {
+  "de": "Steinstapel",
+  "fr": "Pile de pierres",
+  "es": "Pila de piedras",
+  "it": "Pila di pietre",
+  "ru": "Каменная кладка",
+  "uk": "Кам'яна кладка",
+  "ko": "돌 더미",
+  "ja": "いしの やま"
+ },
+ "Reeds": {
+  "de": "Schilf",
+  "fr": "Roseaux",
+  "es": "Juncos",
+  "it": "Canne",
+  "ru": "Камыш",
+  "uk": "Очерет",
+  "ko": "갈대",
+  "ja": "あし"
+ },
+ "Stone pier": {
+  "de": "Steinsockel",
+  "fr": "Socle de pierre",
+  "es": "Pilar de piedra",
+  "it": "Pilastro",
+  "ru": "Каменная опора",
+  "uk": "Кам'яна опора",
+  "ko": "돌 기둥",
+  "ja": "いしの だい"
+ },
+ "Jetty": {
+  "de": "Steg",
+  "fr": "Ponton",
+  "es": "Embarcadero",
+  "it": "Pontile",
+  "ru": "Мостки",
+  "uk": "Місток",
+  "ko": "부두",
+  "ja": "さんばし"
+ },
+ "Tulip row": {
+  "de": "Tulpenreihe",
+  "fr": "Rangée de tulipes",
+  "es": "Fila de tulipanes",
+  "it": "Fila di tulipani",
+  "ru": "Ряд тюльпанов",
+  "uk": "Ряд тюльпанів",
+  "ko": "튤립 줄",
+  "ja": "チューリップ"
+ },
+ "Signpost (1 arm)": {
+  "de": "Wegweiser (1 Arm)",
+  "fr": "Panneau (1 bras)",
+  "es": "Señal (1 brazo)",
+  "it": "Cartello (1 braccio)",
+  "ru": "Указатель (1)",
+  "uk": "Вказівник (1)",
+  "ko": "표지판 (1)",
+  "ja": "ひょうしき 1"
+ },
+ "Signpost (2 arms)": {
+  "de": "Wegweiser (2 Arme)",
+  "fr": "Panneau (2 bras)",
+  "es": "Señal (2 brazos)",
+  "it": "Cartello (2 bracci)",
+  "ru": "Указатель (2)",
+  "uk": "Вказівник (2)",
+  "ko": "표지판 (2)",
+  "ja": "ひょうしき 2"
+ },
+ "Signpost (3 arms)": {
+  "de": "Wegweiser (3 Arme)",
+  "fr": "Panneau (3 bras)",
+  "es": "Señal (3 brazos)",
+  "it": "Cartello (3 bracci)",
+  "ru": "Указатель (3)",
+  "uk": "Вказівник (3)",
+  "ko": "표지판 (3)",
+  "ja": "ひょうしき 3"
+ },
+ "Goddess statue": {
+  "de": "Göttinnenstatue",
+  "fr": "Statue de déesse",
+  "es": "Estatua de diosa",
+  "it": "Statua della dea",
+  "ru": "Статуя богини",
+  "uk": "Статуя богині",
+  "ko": "여신상",
+  "ja": "めがみぞう"
+ },
+ "Sacred tree": {
+  "de": "Heiliger Baum",
+  "fr": "Arbre sacré",
+  "es": "Árbol sagrado",
+  "it": "Albero sacro",
+  "ru": "Священное дерево",
+  "uk": "Священне дерево",
+  "ko": "신성한 나무",
+  "ja": "せいなる き"
+ },
+ "Boulder": {
+  "de": "Felsbrocken",
+  "fr": "Rocher",
+  "es": "Roca",
+  "it": "Masso",
+  "ru": "Валун",
+  "uk": "Валун",
+  "ko": "바위",
+  "ja": "いわ"
+ },
+ "Dark block": {
+  "de": "Dunkler Block",
+  "fr": "Bloc sombre",
+  "es": "Bloque oscuro",
+  "it": "Blocco scuro",
+  "ru": "Тёмный блок",
+  "uk": "Темний блок",
+  "ko": "어두운 블록",
+  "ja": "くろい ブロック"
+ },
+ "Stone ball": {
+  "de": "Steinkugel",
+  "fr": "Boule de pierre",
+  "es": "Bola de piedra",
+  "it": "Sfera di pietra",
+  "ru": "Каменный шар",
+  "uk": "Кам'яна куля",
+  "ko": "돌 공",
+  "ja": "いしの たま"
+ },
+ "Plate rack": {
+  "de": "Tellerregal",
+  "fr": "Vaisselier",
+  "es": "Platero",
+  "it": "Piattaia",
+  "ru": "Полка с посудой",
+  "uk": "Полиця з посудом",
+  "ko": "접시 선반",
+  "ja": "さらだな"
+ },
+ "Spear rack": {
+  "de": "Speerständer",
+  "fr": "Râtelier",
+  "es": "Armero",
+  "it": "Rastrelliera",
+  "ru": "Стойка копий",
+  "uk": "Стійка списів",
+  "ko": "창 걸이",
+  "ja": "やりたて"
+ },
+ "Double wardrobe": {
+  "de": "Doppelschrank",
+  "fr": "Double armoire",
+  "es": "Armario doble",
+  "it": "Armadio doppio",
+  "ru": "Двойной шкаф",
+  "uk": "Подвійна шафа",
+  "ko": "이중 옷장",
+  "ja": "おおきな たんす"
+ },
+ "Chest of drawers": {
+  "de": "Kommode",
+  "fr": "Commode",
+  "es": "Cómoda",
+  "it": "Cassettiera",
+  "ru": "Комод",
+  "uk": "Комод",
+  "ko": "서랍장",
+  "ja": "ひきだし"
+ },
+ "Covered table": {
+  "de": "Tisch mit Decke",
+  "fr": "Table nappée",
+  "es": "Mesa con mantel",
+  "it": "Tavolo con tovaglia",
+  "ru": "Стол со скатертью",
+  "uk": "Стіл зі скатертиною",
+  "ko": "식탁보 탁자",
+  "ja": "テーブルクロス"
+ },
+ "Glass cabinet": {
+  "de": "Vitrine",
+  "fr": "Vitrine",
+  "es": "Vitrina",
+  "it": "Vetrina",
+  "ru": "Витрина",
+  "uk": "Вітрина",
+  "ko": "유리장",
+  "ja": "ガラスだな"
+ },
+ "Ship bunk": {
+  "de": "Koje",
+  "fr": "Couchette",
+  "es": "Litera",
+  "it": "Cuccetta",
+  "ru": "Койка",
+  "uk": "Койка",
+  "ko": "선실 침대",
+  "ja": "ふねの ベッド"
+ },
+ "Light": {
+  "de": "Licht",
+  "fr": "Lumière",
+  "es": "Luz",
+  "it": "Luce",
+  "ru": "Свет",
+  "uk": "Світло",
+  "ko": "빛",
+  "ja": "ひかり"
+ },
+ "Indoors": {
+  "de": "Innen",
+  "fr": "Intérieur",
+  "es": "Interior",
+  "it": "Interno",
+  "ru": "Внутри",
+  "uk": "Всередині",
+  "ko": "실내",
+  "ja": "なか"
+ },
+ "Outdoors": {
+  "de": "Außen",
+  "fr": "Extérieur",
+  "es": "Exterior",
+  "it": "Esterno",
+  "ru": "Снаружи",
+  "uk": "Надворі",
+  "ko": "실외",
+  "ja": "そと"
+ },
+ "Indoors: no sun, no day and night, no clouds; soft light from above.": {
+  "de": "Innen: keine Sonne, kein Tag und Nacht, keine Wolken; weiches Licht von oben.",
+  "fr": "Intérieur : pas de soleil, ni jour ni nuit, ni nuages ; lumière douce d'en haut.",
+  "es": "Interior: sin sol, sin día y noche, sin nubes; luz suave desde arriba.",
+  "it": "Interno: niente sole, giorno e notte o nuvole; luce morbida dall'alto.",
+  "ru": "Внутри: нет солнца, дня и ночи, облаков; мягкий свет сверху.",
+  "uk": "Всередині: немає сонця, дня і ночі, хмар; м'яке світло згори.",
+  "ko": "실내: 해, 낮과 밤, 구름이 없고 위에서 부드러운 빛.",
+  "ja": "なか: たいよう・ひるよる・くもなし。うえから やわらかい ひかり。"
+ },
+ "Outdoors: sun, day and night and cloud shadows.": {
+  "de": "Außen: Sonne, Tag und Nacht und Wolkenschatten.",
+  "fr": "Extérieur : soleil, jour et nuit et ombres des nuages.",
+  "es": "Exterior: sol, día y noche y sombras de nubes.",
+  "it": "Esterno: sole, giorno e notte e ombre delle nuvole.",
+  "ru": "Снаружи: солнце, день и ночь и тени облаков.",
+  "uk": "Надворі: сонце, день і ніч і тіні хмар.",
+  "ko": "실외: 해, 낮과 밤, 구름 그림자.",
+  "ja": "そと: たいよう・ひるよる・くもの かげ。"
+ },
+ "Light shafts": {
+  "de": "Lichtsäulen",
+  "fr": "Rayons de lumière",
+  "es": "Rayos de luz",
+  "it": "Raggi di luce",
+  "ru": "Лучи света",
+  "uk": "Промені світла",
+  "ko": "빛줄기",
+  "ja": "ひかりの はしら"
+ },
+ "Light shafts come only in indoor rooms: set Light to Indoors first.": {
+  "de": "Lichtsäulen gibt es nur in Innenräumen: zuerst Licht auf Innen stellen.",
+  "fr": "Les rayons de lumière n'existent qu'à l'intérieur : réglez d'abord la lumière sur Intérieur.",
+  "es": "Los rayos de luz solo existen en interiores: pon primero la luz en Interior.",
+  "it": "I raggi di luce esistono solo all'interno: imposta prima la luce su Interno.",
+  "ru": "Лучи света бывают только внутри: сначала выберите «Внутри».",
+  "uk": "Промені світла бувають лише всередині: спершу оберіть «Всередині».",
+  "ko": "빛줄기는 실내에만 있습니다. 먼저 빛을 실내로 하세요.",
+  "ja": "ひかりの はしらは なかだけ。さきに ひかりを なかに してね。"
+ },
+ "Light shafts on: beams of light from above, as in the dungeons.": {
+  "de": "Lichtsäulen an: Lichtstrahlen von oben wie in den Dungeons.",
+  "fr": "Rayons activés : des faisceaux de lumière d'en haut, comme dans les donjons.",
+  "es": "Rayos activados: haces de luz desde arriba, como en las mazmorras.",
+  "it": "Raggi attivi: fasci di luce dall'alto, come nei dungeon.",
+  "ru": "Лучи включены: свет сверху, как в подземельях.",
+  "uk": "Промені увімкнено: світло згори, як у підземеллях.",
+  "ko": "빛줄기 켜짐: 던전처럼 위에서 빛이 내려옵니다.",
+  "ja": "ひかりの はしら オン: ダンジョンの ように うえから ひかり。"
+ },
+ "Light shafts off: no beams from above (houses).": {
+  "de": "Lichtsäulen aus: keine Strahlen von oben (Häuser).",
+  "fr": "Rayons désactivés : aucun faisceau d'en haut (maisons).",
+  "es": "Rayos desactivados: sin haces desde arriba (casas).",
+  "it": "Raggi spenti: nessun fascio dall'alto (case).",
+  "ru": "Лучи выключены: без света сверху (дома).",
+  "uk": "Промені вимкнено: без світла згори (будинки).",
+  "ko": "빛줄기 꺼짐: 위에서 빛이 없습니다 (집).",
+  "ja": "ひかりの はしら オフ: うえから ひかり なし (いえ)。"
+ },
+ "Priest (church)": {
+  "de": "Priester (Kirche)",
+  "fr": "Prêtre (église)",
+  "es": "Sacerdote (iglesia)",
+  "it": "Sacerdote (chiesa)",
+  "ru": "Священник (церковь)",
+  "uk": "Священник (церква)",
+  "ko": "신부 (교회)",
+  "ja": "しんぷ (きょうかい)"
+ },
+ "Book (save)": {
+  "de": "Buch (Sichern)",
+  "fr": "Livre (sauver)",
+  "es": "Libro (guardar)",
+  "it": "Libro (salva)",
+  "ru": "Книга (запись)",
+  "uk": "Книга (запис)",
+  "ko": "책 (기록)",
+  "ja": "ほん (きろく)"
+ },
+ "Book (poison)": {
+  "de": "Buch (Gift)",
+  "fr": "Livre (poison)",
+  "es": "Libro (veneno)",
+  "it": "Libro (veleno)",
+  "ru": "Книга (яд)",
+  "uk": "Книга (отрута)",
+  "ko": "책 (해독)",
+  "ja": "ほん (どく)"
+ },
+ "Book (curse)": {
+  "de": "Buch (Fluch)",
+  "fr": "Livre (malédiction)",
+  "es": "Libro (maldición)",
+  "it": "Libro (maledizione)",
+  "ru": "Книга (проклятие)",
+  "uk": "Книга (прокляття)",
+  "ko": "책 (저주)",
+  "ja": "ほん (のろい)"
+ },
+ "Book (hallucination)": {
+  "de": "Buch (Wahn)",
+  "fr": "Livre (hallucination)",
+  "es": "Libro (alucinación)",
+  "it": "Libro (allucinazione)",
+  "ru": "Книга (галлюцинации)",
+  "uk": "Книга (галюцинації)",
+  "ko": "책 (환각)",
+  "ja": "ほん (まぼろし)"
+ },
+ "Set: the church priest. A book on the lectern in front of him = save / cure.": {
+  "de": "Gesetzt: der Priester. Buch aufs Lesepult vor ihm = sichern / heilen.",
+  "fr": "Placé : le prêtre. Un livre sur le lutrin devant lui = sauver / soigner.",
+  "es": "Colocado: el sacerdote. Libro en el atril ante él = guardar / curar.",
+  "it": "Piazzato: il sacerdote. Libro sul leggio davanti a lui = salvare / curare.",
+  "ru": "Поставлен священник. Книга на аналой перед ним = сохранить / лечить.",
+  "uk": "Поставлено священника. Книга на аналой перед ним = зберегти / лікувати.",
+  "ko": "놓았다: 사제. 앞의 독서대에 책 = 저장 / 치료.",
+  "ja": "おいた: しさい。 まえの だいに ほん = セーブ / ちりょう。"
+ },
+ "The church priest: a book on the lectern in front of him = save / cure.": {
+  "de": "Der Priester: Buch aufs Lesepult vor ihm = sichern / heilen.",
+  "fr": "Le prêtre : un livre sur le lutrin devant lui = sauver / soigner.",
+  "es": "El sacerdote: libro en el atril ante él = guardar / curar.",
+  "it": "Il sacerdote: libro sul leggio davanti a lui = salvare / curare.",
+  "ru": "Священник: книга на аналой перед ним = сохранить / лечить.",
+  "uk": "Священник: книга на аналой перед ним = зберегти / лікувати.",
+  "ko": "사제: 앞의 독서대에 책 = 저장 / 치료.",
+  "ja": "しさい: まえの だいに ほん = セーブ / ちりょう。"
+ },
+ "Taken out. Without a priest {hero} takes the church books as items.": {
+  "de": "Entfernt. Ohne Priester nimmt {hero} die Kirchenbücher einfach mit.",
+  "fr": "Retiré. Sans prêtre, {hero} prend les livres d'église comme objets.",
+  "es": "Quitado. Sin sacerdote, {hero} se lleva los libros de iglesia.",
+  "it": "Tolto. Senza sacerdote {hero} prende i libri della chiesa.",
+  "ru": "Убрано. Без священника {hero} заберёт церковные книги.",
+  "uk": "Прибрано. Без священника {hero} забере церковні книги.",
+  "ko": "지웠다. 사제가 없으면 교회 책을 가져간다.",
+  "ja": "けした。 しさいが いないと ほんを もっていく。"
+ },
+ "Without a priest this book is a plain item. Add the church priest.": {
+  "de": "Ohne Priester wird das Buch zum Fundstück. Setze den Priester dazu.",
+  "fr": "Sans prêtre, ce livre est un simple objet. Ajoute le prêtre.",
+  "es": "Sin sacerdote, este libro es un objeto. Añade el sacerdote.",
+  "it": "Senza sacerdote il libro è un oggetto. Aggiungi il sacerdote.",
+  "ru": "Без священника книга — простой предмет. Добавь священника.",
+  "uk": "Без священника книга — простий предмет. Додай священника.",
+  "ko": "사제가 없으면 책은 그냥 아이템. 사제를 놓아라.",
+  "ja": "しさいが いないと ほんは ただの アイテム。 しさいを おこう。"
+ },
+ "Set. Without a priest this book is a plain item: add the priest.": {
+  "de": "Gesetzt. Ohne Priester wird das Buch zum Fundstück: Priester dazu!",
+  "fr": "Placé. Sans prêtre, ce livre est un simple objet : ajoute le prêtre.",
+  "es": "Colocado. Sin sacerdote es un objeto: añade el sacerdote.",
+  "it": "Piazzato. Senza sacerdote è un oggetto: aggiungi il sacerdote.",
+  "ru": "Поставлено. Без священника это простой предмет: добавь его.",
+  "uk": "Поставлено. Без священника це простий предмет: додай його.",
+  "ko": "놓았다. 사제가 없으면 그냥 아이템: 사제를 놓아라.",
+  "ja": "おいた。 しさいが いないと ただの アイテム: しさいを おこう。"
+ },
+ "Start values": {
+  "de": "Startwerte",
+  "fr": "Valeurs de départ",
+  "es": "Valores iniciales",
+  "it": "Valori iniziali",
+  "ru": "Начальные",
+  "uk": "Початкові",
+  "ko": "시작 값",
+  "ja": "はじめの あたい"
+ },
+ "Own values": {
+  "de": "Eigene Werte",
+  "fr": "Valeurs perso",
+  "es": "Valores propios",
+  "it": "Valori propri",
+  "ru": "Свои значения",
+  "uk": "Свої значення",
+  "ko": "직접 설정",
+  "ja": "じぶんで きめる"
+ },
+ "Test save": {
+  "de": "Testspeicher",
+  "fr": "Sauvegarde test",
+  "es": "Partida de prueba",
+  "it": "Salvataggio test",
+  "ru": "Тест-сохранение",
+  "uk": "Тест-збереження",
+  "ko": "테스트 저장",
+  "ja": "テストセーブ"
+ },
+ "all rooms": {
+  "de": "alle Räume",
+  "fr": "toutes les salles",
+  "es": "todas las salas",
+  "it": "tutte le stanze",
+  "ru": "все комнаты",
+  "uk": "усі кімнати",
+  "ko": "모든 방",
+  "ja": "すべての へや"
+ },
+ "Hearts": {
+  "de": "Herzen",
+  "fr": "Cœurs",
+  "es": "Corazones",
+  "it": "Cuori",
+  "ru": "Сердца",
+  "uk": "Серця",
+  "ko": "하트",
+  "ja": "ハート"
+ },
+ "Sword": {
+  "de": "Schwert",
+  "fr": "Épée",
+  "es": "Espada",
+  "it": "Spada",
+  "ru": "Меч",
+  "uk": "Меч",
+  "ko": "검",
+  "ja": "けん"
+ },
+ "Boots": {
+  "de": "Stiefel",
+  "fr": "Bottes",
+  "es": "Botas",
+  "it": "Stivali",
+  "ru": "Сапоги",
+  "uk": "Чоботи",
+  "ko": "부츠",
+  "ja": "くつ"
+ },
+ "Ring": {
+  "de": "Ring",
+  "fr": "Anneau",
+  "es": "Anillo",
+  "it": "Anello",
+  "ru": "Кольцо",
+  "uk": "Кільце",
+  "ko": "반지",
+  "ja": "ゆびわ"
+ },
+ "None": {
+  "de": "Keine",
+  "fr": "Aucun",
+  "es": "Ninguno",
+  "it": "Nessuno",
+  "ru": "Нет",
+  "uk": "Немає",
+  "ko": "없음",
+  "ja": "なし"
+ },
+ "Test games start with the values of a new game.": {
+  "de": "Testspiele starten mit den Werten eines neuen Spiels.",
+  "fr": "Les parties test commencent avec les valeurs d'une nouvelle partie.",
+  "es": "Las partidas de prueba empiezan con los valores de una partida nueva.",
+  "it": "Le partite di prova iniziano con i valori di una nuova partita.",
+  "ru": "Тест-игры начинаются со значений новой игры.",
+  "uk": "Тест-ігри починаються зі значень нової гри.",
+  "ko": "테스트 게임은 새 게임 값으로 시작한다.",
+  "ja": "テストは あたらしい ゲームの あたいで はじまる。"
+ },
+ "Test games start with your own values (all rooms).": {
+  "de": "Testspiele starten mit deinen eigenen Werten (alle Räume).",
+  "fr": "Les parties test commencent avec tes valeurs (toutes les salles).",
+  "es": "Las partidas de prueba empiezan con tus valores (todas las salas).",
+  "it": "Le partite di prova iniziano con i tuoi valori (tutte le stanze).",
+  "ru": "Тест-игры начинаются с твоих значений (все комнаты).",
+  "uk": "Тест-ігри починаються з твоїх значень (усі кімнати).",
+  "ko": "테스트 게임은 직접 정한 값으로 시작한다 (모든 방).",
+  "ja": "テストは じぶんの あたいで はじまる (すべての へや)。"
+ },
+ "Test %s": {
+  "de": "Test-%s",
+  "fr": "%s de test",
+  "es": "%s de prueba",
+  "it": "%s di prova",
+  "ru": "Тестовый %s",
+  "uk": "Тестовий %s",
+  "ko": "테스트 %s",
+  "ja": "テスト%s"
+ },
+ "Test games start with %s of the last save in a test game.": {
+  "de": "Testspiele starten mit %s aus dem letzten Speichern im Testspiel.",
+  "fr": "Les parties test commencent avec %s de la dernière sauvegarde de test.",
+  "es": "Las partidas de prueba empiezan con %s del último guardado de prueba.",
+  "it": "Le partite di prova iniziano con %s dell'ultimo salvataggio di prova.",
+  "ru": "Тест-игры начинаются с персонажем %s из последнего тест-сохранения.",
+  "uk": "Тест-ігри починаються з персонажем %s з останнього тест-збереження.",
+  "ko": "테스트 게임은 마지막 테스트 저장의 %s(으)로 시작한다.",
+  "ja": "テストは さいごの テストセーブの %sで はじまる。"
+ },
+ "A church book: %s lays it on the lectern in front of the priest.": {
+  "de": "Kirchenbuch: %s legt es aufs Lesepult vor dem Priester.",
+  "fr": "Livre d'église : %s le pose sur le lutrin devant le prêtre.",
+  "es": "Libro de iglesia: %s lo deja en el atril ante el sacerdote.",
+  "it": "Libro della chiesa: %s lo posa sul leggio davanti al sacerdote.",
+  "ru": "Церковная книга: %s кладёт её на аналой перед священником.",
+  "uk": "Церковна книга: %s кладе її на аналой перед священником.",
+  "ko": "교회 책: %s이(가) 사제 앞 독서대에 놓는다.",
+  "ja": "きょうかいの ほん: %sが しさいの まえの だいに おく。"
+ },
+ "Set: %s lays the book on the lectern in front of the priest.": {
+  "de": "Gesetzt: %s legt das Buch aufs Lesepult vor dem Priester.",
+  "fr": "Placé : %s pose le livre sur le lutrin devant le prêtre.",
+  "es": "Colocado: %s deja el libro en el atril ante el sacerdote.",
+  "it": "Piazzato: %s posa il libro sul leggio davanti al sacerdote.",
+  "ru": "Поставлено: %s кладёт книгу на аналой перед священником.",
+  "uk": "Поставлено: %s кладе книгу на аналой перед священником.",
+  "ko": "놓았다: %s이(가) 책을 사제 앞 독서대에 놓는다.",
+  "ja": "おいた: %sが ほんを しさいの まえの だいに おく。"
+ },
+ "None (keeps playing)": {
+  "de": "Keine (läuft weiter)",
+  "fr": "Aucune (continue)",
+  "es": "Ninguna (sigue sonando)",
+  "it": "Nessuna (continua)",
+  "ru": "Нет (играет дальше)",
+  "uk": "Немає (грає далі)",
+  "ko": "없음 (계속 재생)",
+  "ja": "なし (そのまま つづく)"
+ },
+ "Music set: it starts when {hero} enters this room.": {
+  "de": "Musik gewählt: sie beginnt, wenn {hero} diesen Raum betritt.",
+  "fr": "Musique choisie : elle commence quand {hero} entre dans cette salle.",
+  "es": "Música elegida: empieza cuando {hero} entra en esta sala.",
+  "it": "Musica scelta: inizia quando {hero} entra in questa stanza.",
+  "ru": "Музыка выбрана: она начнётся, когда {hero} войдёт в эту комнату.",
+  "uk": "Музику вибрано: вона почнеться, коли {hero} увійде в цю кімнату.",
+  "ko": "음악 선택: {hero}이(가) 이 방에 들어오면 시작됩니다.",
+  "ja": "おんがく せってい: {hero}が この へやに はいると はじまる。"
+ },
+ "No music: the music of the room before keeps playing.": {
+  "de": "Keine Musik: die Musik des vorigen Raums läuft weiter.",
+  "fr": "Pas de musique : la musique de la salle précédente continue.",
+  "es": "Sin música: sigue sonando la música de la sala anterior.",
+  "it": "Nessuna musica: continua la musica della stanza precedente.",
+  "ru": "Без музыки: продолжает играть музыка предыдущей комнаты.",
+  "uk": "Без музики: далі грає музика попередньої кімнати.",
+  "ko": "음악 없음: 이전 방의 음악이 계속 재생됩니다.",
+  "ja": "おんがく なし: まえの へやの おんがくが つづく。"
+ },
+ "Harpy 1": {
+  "de": "Harpyie 1",
+  "fr": "Harpie 1",
+  "es": "Arpía 1",
+  "it": "Arpia 1",
+  "ru": "Гарпия 1",
+  "uk": "Гарпія 1",
+  "ko": "하피 1",
+  "ja": "ハーピー 1"
+ },
+ "Harpy 2": {
+  "de": "Harpyie 2",
+  "fr": "Harpie 2",
+  "es": "Arpía 2",
+  "it": "Arpia 2",
+  "ru": "Гарпия 2",
+  "uk": "Гарпія 2",
+  "ko": "하피 2",
+  "ja": "ハーピー 2"
+ },
+ "Harpy 3": {
+  "de": "Harpyie 3",
+  "fr": "Harpie 3",
+  "es": "Arpía 3",
+  "it": "Arpia 3",
+  "ru": "Гарпия 3",
+  "uk": "Гарпія 3",
+  "ko": "하피 3",
+  "ja": "ハーピー 3"
+ },
+ "Game objects": {
+  "de": "Spiel-Objekte",
+  "fr": "Objets du jeu",
+  "es": "Objetos del juego",
+  "it": "Oggetti del gioco",
+  "ru": "Объекты игры",
+  "uk": "Об'єкти гри",
+  "ko": "게임 오브젝트",
+  "ja": "ゲームの もの"
+ },
+ "Things": {
+  "de": "Dinge",
+  "fr": "Choses",
+  "es": "Cosas",
+  "it": "Cose",
+  "ru": "Предметы",
+  "uk": "Предмети",
+  "ko": "사물",
+  "ja": "もの"
+ },
+ "Beings": {
+  "de": "Wesen",
+  "fr": "Êtres",
+  "es": "Seres",
+  "it": "Esseri",
+  "ru": "Существа",
+  "uk": "Істоти",
+  "ko": "생물",
+  "ja": "いきもの"
+ },
+ "Logic": {
+  "de": "Logik",
+  "fr": "Logique",
+  "es": "Lógica",
+  "it": "Logica",
+  "ru": "Логика",
+  "uk": "Логіка",
+  "ko": "논리",
+  "ja": "ロジック"
+ },
+ "Settings": {
+  "de": "Einstellungen",
+  "fr": "Réglages",
+  "es": "Ajustes",
+  "it": "Impostazioni",
+  "ru": "Настройки",
+  "uk": "Налаштування",
+  "ko": "설정",
+  "ja": "せってい"
+ },
+ "Room settings": {
+  "de": "Raum-Einstellungen",
+  "fr": "Réglages de la salle",
+  "es": "Ajustes de la sala",
+  "it": "Impostazioni della stanza",
+  "ru": "Настройки комнаты",
+  "uk": "Налаштування кімнати",
+  "ko": "방 설정",
+  "ja": "へやの せってい"
+ },
+ "Game": {
+  "de": "Spiel",
+  "fr": "Jeu",
+  "es": "Juego",
+  "it": "Gioco",
+  "ru": "Игра",
+  "uk": "Гра",
+  "ko": "게임",
+  "ja": "ゲーム"
+ },
+ "Own song": {
+  "de": "Eigener Song",
+  "fr": "Chanson perso",
+  "es": "Canción propia",
+  "it": "Brano proprio",
+  "ru": "Своя песня",
+  "uk": "Своя пісня",
+  "ko": "내 노래",
+  "ja": "じぶんの きょく"
+ },
+ "Room width in cells.": {
+  "de": "Breite des Raums in Feldern.",
+  "fr": "Largeur de la salle en cases.",
+  "es": "Ancho de la sala en casillas.",
+  "it": "Larghezza della stanza in caselle.",
+  "ru": "Ширина комнаты в клетках.",
+  "uk": "Ширина кімнати в клітинках.",
+  "ko": "방의 너비(칸).",
+  "ja": "へやの はば (マス)。"
+ },
+ "Room length in cells.": {
+  "de": "Länge des Raums in Feldern.",
+  "fr": "Longueur de la salle en cases.",
+  "es": "Largo de la sala en casillas.",
+  "it": "Lunghezza della stanza in caselle.",
+  "ru": "Длина комнаты в клетках.",
+  "uk": "Довжина кімнати в клітинках.",
+  "ko": "방의 길이(칸).",
+  "ja": "へやの ながさ (マス)。"
+ },
+ "The room list groups rooms by folder. A: type a new one.": {
+  "de": "Die Raumliste ordnet Räume nach Ordnern. A: neuen Namen tippen.",
+  "fr": "La liste range les salles par dossier. A : taper un nouveau nom.",
+  "es": "La lista agrupa las salas por carpeta. A: escribir un nombre nuevo.",
+  "it": "L'elenco raggruppa le stanze per cartella. A: scrivi un nuovo nome.",
+  "ru": "Список группирует комнаты по папкам. A: ввести новое имя.",
+  "uk": "Список групує кімнати за теками. A: ввести нову назву.",
+  "ko": "방 목록은 폴더별로 묶입니다. A: 새 이름 입력.",
+  "ja": "へやは フォルダごとに ならぶ。A: あたらしい なまえ。"
+ },
+ "Outdoors: sun, day and night, clouds. Indoors: soft light from above.": {
+  "de": "Außen: Sonne, Tag und Nacht, Wolken. Innen: weiches Licht von oben.",
+  "fr": "Extérieur : soleil, jour et nuit, nuages. Intérieur : lumière douce d'en haut.",
+  "es": "Exterior: sol, día y noche, nubes. Interior: luz suave desde arriba.",
+  "it": "Esterno: sole, giorno e notte, nuvole. Interno: luce morbida dall'alto.",
+  "ru": "Снаружи: солнце, день и ночь, облака. Внутри: мягкий свет сверху.",
+  "uk": "Надворі: сонце, день і ніч, хмари. Всередині: м'яке світло згори.",
+  "ko": "실외: 해, 낮과 밤, 구름. 실내: 위에서 부드러운 빛.",
+  "ja": "そと: たいよう・ひるよる・くも。なか: うえから やわらかい ひかり。"
+ },
+ "Beams of light from above (indoor rooms only).": {
+  "de": "Lichtsäulen von oben (nur Innenräume).",
+  "fr": "Rayons de lumière d'en haut (intérieur seulement).",
+  "es": "Rayos de luz desde arriba (solo interiores).",
+  "it": "Raggi di luce dall'alto (solo interni).",
+  "ru": "Лучи света сверху (только внутри).",
+  "uk": "Промені світла згори (лише всередині).",
+  "ko": "위에서 내리는 빛줄기 (실내만).",
+  "ja": "うえからの ひかりの はしら (なか だけ)。"
+ },
+ "Starts when {hero} enters the room. None: the music before keeps playing.": {
+  "de": "Beginnt, wenn {hero} den Raum betritt. Keine: die Musik davor läuft weiter.",
+  "fr": "Commence quand {hero} entre. Aucune : la musique d'avant continue.",
+  "es": "Empieza cuando {hero} entra. Ninguna: sigue la música anterior.",
+  "it": "Inizia quando {hero} entra. Nessuna: continua la musica di prima.",
+  "ru": "Начнётся, когда {hero} войдёт. Нет: играет прежняя музыка.",
+  "uk": "Почнеться, коли {hero} увійде. Немає: грає попередня музика.",
+  "ko": "{hero}이(가) 방에 들어오면 시작. 없음: 이전 음악이 계속됩니다.",
+  "ja": "{hero}が はいると はじまる。なし: まえの おんがくが つづく。"
+ },
+ "For every test game, all rooms.": {
+  "de": "Für jedes Testspiel, alle Räume.",
+  "fr": "Pour chaque partie test, toutes les salles.",
+  "es": "Para cada partida de prueba, todas las salas.",
+  "it": "Per ogni partita di prova, tutte le stanze.",
+  "ru": "Для каждой тестовой игры, все комнаты.",
+  "uk": "Для кожної тестової гри, усі кімнати.",
+  "ko": "모든 테스트 게임, 모든 방.",
+  "ja": "すべての テストに、すべての へや。"
+ },
+ "The room's name in the room list. A: type it.": {
+  "de": "Der Name des Raums in der Raumliste. A: tippen.",
+  "fr": "Le nom de la salle dans la liste. A : le taper.",
+  "es": "El nombre de la sala en la lista. A: escribirlo.",
+  "it": "Il nome della stanza nell'elenco. A: scriverlo.",
+  "ru": "Имя комнаты в списке. A: ввести.",
+  "uk": "Назва кімнати у списку. A: ввести.",
+  "ko": "방 목록에 보이는 방 이름. A: 입력.",
+  "ja": "へやリストの なまえ。A: にゅうりょく。"
+ },
+ "Kind": {
+  "de": "Art",
+  "fr": "Type",
+  "es": "Tipo",
+  "it": "Tipo",
+  "ru": "Вид",
+  "uk": "Вид",
+  "ko": "종류",
+  "ja": "しゅるい"
+ },
+ "Action": {
+  "de": "Aktion",
+  "fr": "Action",
+  "es": "Acción",
+  "it": "Azione",
+  "ru": "Действие",
+  "uk": "Дія",
+  "ko": "동작",
+  "ja": "うごき"
+ },
+ "Nothing": {
+  "de": "Nichts",
+  "fr": "Rien",
+  "es": "Nada",
+  "it": "Niente",
+  "ru": "Ничего",
+  "uk": "Нічого",
+  "ko": "없음",
+  "ja": "なし"
+ },
+ "Stays on": {
+  "de": "Bleibt an",
+  "fr": "Reste activé",
+  "es": "Se queda activado",
+  "it": "Resta acceso",
+  "ru": "Остаётся вкл.",
+  "uk": "Лишається ввімк.",
+  "ko": "계속 켜짐",
+  "ja": "ずっと オン"
+ },
+ "Only while pressed": {
+  "de": "Nur solange draufsteht",
+  "fr": "Seulement si pressé",
+  "es": "Solo mientras se pisa",
+  "it": "Solo finché premuto",
+  "ru": "Пока нажат",
+  "uk": "Поки натиснуто",
+  "ko": "밟는 동안만",
+  "ja": "のっている あいだ"
+ },
+ "Toggles": {
+  "de": "Umschalten",
+  "fr": "Bascule",
+  "es": "Alterna",
+  "it": "Alterna",
+  "ru": "Переключает",
+  "uk": "Перемикає",
+  "ko": "전환",
+  "ja": "きりかえ"
+ },
+ "Jump on it once: it stays on.": {
+  "de": "Einmal draufspringen: bleibt an.",
+  "fr": "Sautez dessus une fois : il reste activé.",
+  "es": "Salta encima una vez: se queda activado.",
+  "it": "Saltaci sopra una volta: resta acceso.",
+  "ru": "Прыгни один раз: остаётся включённой.",
+  "uk": "Стрибни один раз: лишається ввімкненою.",
+  "ko": "한 번 밟으면 계속 켜집니다.",
+  "ja": "いちど のれば ずっと オン。"
+ },
+ "On while {hero}, a crate or a vase stands on it.": {
+  "de": "An, solange {hero}, eine Kiste oder Vase darauf steht.",
+  "fr": "Activé tant que {hero}, une caisse ou un vase est dessus.",
+  "es": "Activado mientras {hero}, una caja o un jarrón esté encima.",
+  "it": "Acceso finché {hero}, una cassa o un vaso ci sta sopra.",
+  "ru": "Включена, пока на ней {hero}, ящик или ваза.",
+  "uk": "Увімкнена, поки на ній {hero}, ящик чи ваза.",
+  "ko": "{hero}, 상자나 항아리가 올라가 있는 동안 켜짐.",
+  "ja": "{hero}か はこ か つぼが のっている あいだ オン。"
+ },
+ "Every new jump switches it on or off.": {
+  "de": "Jedes neue Draufspringen schaltet an oder aus.",
+  "fr": "Chaque nouveau saut l'active ou le désactive.",
+  "es": "Cada nuevo salto lo activa o desactiva.",
+  "it": "Ogni nuovo salto lo accende o spegne.",
+  "ru": "Каждый новый прыжок включает или выключает.",
+  "uk": "Кожен новий стрибок вмикає або вимикає.",
+  "ko": "새로 밟을 때마다 켜고 끕니다.",
+  "ja": "のるたびに オン と オフが かわる。"
+ },
+ "The switch this action turns on or off. Exits and chests in any room can wait for it.": {
+  "de": "Der Schalter, den diese Aktion an- oder ausschaltet. Ausgänge und Truhen in jedem Raum können darauf warten.",
+  "fr": "L'interrupteur que cette action active ou désactive. Sorties et coffres de toute salle peuvent l'attendre.",
+  "es": "El interruptor que esta acción activa o desactiva. Salidas y cofres de cualquier sala pueden esperarlo.",
+  "it": "L'interruttore che questa azione accende o spegne. Uscite e forzieri di ogni stanza possono aspettarlo.",
+  "ru": "Переключатель, который это действие включает или выключает. Выходы и сундуки в любой комнате могут его ждать.",
+  "uk": "Перемикач, який ця дія вмикає або вимикає. Виходи й скрині в будь-якій кімнаті можуть на нього чекати.",
+  "ko": "이 동작이 켜거나 끄는 스위치. 어느 방의 출구와 상자든 이것을 기다릴 수 있습니다.",
+  "ja": "この うごきが オン オフ する スイッチ。どの へやの でぐち や たからばこも まてる。"
+ },
+ "This floor switch does nothing: choose an action.": {
+  "de": "Dieser Bodenschalter tut nichts: wähle eine Aktion.",
+  "fr": "Cet interrupteur ne fait rien : choisissez une action.",
+  "es": "Este interruptor no hace nada: elige una acción.",
+  "it": "Questo interruttore non fa nulla: scegli un'azione.",
+  "ru": "Эта кнопка ничего не делает: выбери действие.",
+  "uk": "Ця кнопка нічого не робить: обери дію.",
+  "ko": "이 바닥 스위치는 아무것도 안 합니다: 동작을 고르세요.",
+  "ja": "この スイッチは なにも しない: うごきを えらぶ。"
+ },
+ "This area does nothing: choose an action.": {
+  "de": "Dieser Bereich tut nichts: wähle eine Aktion.",
+  "fr": "Cette zone ne fait rien : choisissez une action.",
+  "es": "Esta zona no hace nada: elige una acción.",
+  "it": "Questa area non fa nulla: scegli un'azione.",
+  "ru": "Эта зона ничего не делает: выбери действие.",
+  "uk": "Ця зона нічого не робить: обери дію.",
+  "ko": "이 영역은 아무것도 안 합니다: 동작을 고르세요.",
+  "ja": "この エリアは なにも しない: うごきを えらぶ。"
+ },
+ "Choose a switch: the arrows go through your switches and make a new one at the end.": {
+  "de": "Wähle einen Schalter: die Pfeile gehen durch deine Schalter und machen am Ende einen neuen.",
+  "fr": "Choisissez un interrupteur : les flèches parcourent vos interrupteurs et en créent un nouveau à la fin.",
+  "es": "Elige un interruptor: las flechas recorren tus interruptores y crean uno nuevo al final.",
+  "it": "Scegli un interruttore: le frecce scorrono i tuoi interruttori e ne creano uno nuovo alla fine.",
+  "ru": "Выбери переключатель: стрелки листают твои переключатели, в конце создают новый.",
+  "uk": "Обери перемикач: стрілки гортають твої перемикачі, наприкінці створюють новий.",
+  "ko": "스위치를 고르세요: 화살표로 넘기고, 끝에서 새로 만듭니다.",
+  "ja": "スイッチを えらぶ: やじるしで えらび、さいごで あたらしく つくる。"
+ },
+ "Start fight": {
+  "de": "Kampf starten",
+  "fr": "Lancer le combat",
+  "es": "Iniciar combate",
+  "it": "Inizia lo scontro",
+  "ru": "Начать бой",
+  "uk": "Почати бій",
+  "ko": "전투 시작",
+  "ja": "たたかい かいし"
+ },
+ "Switch on": {
+  "de": "Schalter an",
+  "fr": "Activer",
+  "es": "Activar",
+  "it": "Accendi",
+  "ru": "Включить",
+  "uk": "Увімкнути",
+  "ko": "스위치 켜기",
+  "ja": "スイッチ オン"
+ },
+ "Switch off": {
+  "de": "Schalter aus",
+  "fr": "Désactiver",
+  "es": "Desactivar",
+  "it": "Spegni",
+  "ru": "Выключить",
+  "uk": "Вимкнути",
+  "ko": "스위치 끄기",
+  "ja": "スイッチ オフ"
+ },
+ "Show text": {
+  "de": "Text zeigen",
+  "fr": "Afficher un texte",
+  "es": "Mostrar texto",
+  "it": "Mostra testo",
+  "ru": "Показать текст",
+  "uk": "Показати текст",
+  "ko": "글 보이기",
+  "ja": "ぶんしょう を だす"
+ },
+ "Delete": {
+  "de": "Löschen",
+  "fr": "Supprimer",
+  "es": "Borrar",
+  "it": "Elimina",
+  "ru": "Удалить",
+  "uk": "Видалити",
+  "ko": "삭제",
+  "ja": "けす"
+ },
+ "Open": {
+  "de": "Öffnen",
+  "fr": "Ouvrir",
+  "es": "Abrir",
+  "it": "Apri",
+  "ru": "Открыть",
+  "uk": "Відкрити",
+  "ko": "열기",
+  "ja": "ひらく"
+ },
+ "Music list": {
+  "de": "Musikliste",
+  "fr": "Liste des musiques",
+  "es": "Lista de música",
+  "it": "Elenco musiche",
+  "ru": "Список музыки",
+  "uk": "Список музики",
+  "ko": "음악 목록",
+  "ja": "おんがく リスト"
+ },
+ "Type name": {
+  "de": "Namen tippen",
+  "fr": "Taper le nom",
+  "es": "Escribir nombre",
+  "it": "Scrivi il nome",
+  "ru": "Ввести имя",
+  "uk": "Ввести назву",
+  "ko": "이름 입력",
+  "ja": "なまえを うつ"
+ },
+ "Plays as you move": {
+  "de": "Spielt beim Blättern",
+  "fr": "Joue en parcourant",
+  "es": "Suena al recorrer",
+  "it": "Suona scorrendo",
+  "ru": "Играет при выборе",
+  "uk": "Грає під час вибору",
+  "ko": "고르는 동안 재생",
+  "ja": "えらぶと ながれる"
+ },
+ "After the fight": {
+  "de": "Nach dem Kampf",
+  "fr": "Après le combat",
+  "es": "Tras el combate",
+  "it": "Dopo lo scontro",
+  "ru": "После боя",
+  "uk": "Після бою",
+  "ko": "전투 후",
+  "ja": "たたかいの あと"
+ },
+ "Delete enemy": {
+  "de": "Gegner löschen",
+  "fr": "Supprimer l'ennemi",
+  "es": "Borrar enemigo",
+  "it": "Elimina nemico",
+  "ru": "Удалить врага",
+  "uk": "Видалити ворога",
+  "ko": "적 삭제",
+  "ja": "てきを けす"
+ },
+ "Delete chest": {
+  "de": "Truhe löschen",
+  "fr": "Supprimer le coffre",
+  "es": "Borrar cofre",
+  "it": "Elimina forziere",
+  "ru": "Удалить сундук",
+  "uk": "Видалити скриню",
+  "ko": "상자 삭제",
+  "ja": "たからばこを けす"
+ },
+ "How many of this enemy stand here.": {
+  "de": "Wie viele dieses Gegners hier stehen.",
+  "fr": "Combien de cet ennemi se tiennent ici.",
+  "es": "Cuántos de este enemigo hay aquí.",
+  "it": "Quanti di questo nemico stanno qui.",
+  "ru": "Сколько таких врагов здесь стоит.",
+  "uk": "Скільки таких ворогів тут стоїть.",
+  "ko": "이 적이 여기에 몇 마리 있는지.",
+  "ja": "この てきが ここに なんびき いるか。"
+ },
+ "Fights: it attacks. Talks: it speaks like a figure.": {
+  "de": "Kämpft: greift an. Spricht: redet wie eine Figur.",
+  "fr": "Combat : il attaque. Parle : il parle comme un personnage.",
+  "es": "Lucha: ataca. Habla: habla como un personaje.",
+  "it": "Combatte: attacca. Parla: parla come un personaggio.",
+  "ru": "Сражается: нападает. Говорит: говорит как персонаж.",
+  "uk": "Б'ється: нападає. Говорить: говорить як персонаж.",
+  "ko": "싸움: 공격합니다. 대화: 인물처럼 말합니다.",
+  "ja": "たたかう: おそう。はなす: ひとと おなじく はなす。"
+ },
+ "What is inside: an item, gold, or nothing.": {
+  "de": "Was drin ist: ein Gegenstand, Gold oder nichts.",
+  "fr": "Ce qu'il contient : un objet, de l'or ou rien.",
+  "es": "Qué hay dentro: un objeto, oro o nada.",
+  "it": "Cosa contiene: un oggetto, oro o niente.",
+  "ru": "Что внутри: предмет, золото или ничего.",
+  "uk": "Що всередині: предмет, золото або нічого.",
+  "ko": "안에 든 것: 아이템, 골드, 또는 없음.",
+  "ja": "なかみ: どうぐ・ゴールド・なし。"
+ },
+ "Hidden until the room is cleared or the switch is on.": {
+  "de": "Versteckt, bis der Raum geschafft oder der Schalter an ist.",
+  "fr": "Caché jusqu'à ce que la salle soit vidée ou l'interrupteur activé.",
+  "es": "Oculto hasta superar la sala o activar el interruptor.",
+  "it": "Nascosto finché la stanza è superata o l'interruttore è acceso.",
+  "ru": "Скрыт, пока комната не пройдена или переключатель не включён.",
+  "uk": "Прихований, доки кімнату не пройдено або перемикач не ввімкнено.",
+  "ko": "방을 클리어하거나 스위치가 켜질 때까지 숨겨짐.",
+  "ja": "へやを クリア か スイッチ オンまで かくれる。"
+ },
+ "Stands still or walks around inside its walk range.": {
+  "de": "Steht still oder läuft im Laufbereich herum.",
+  "fr": "Reste immobile ou se promène dans sa zone.",
+  "es": "Se queda quieto o camina dentro de su zona.",
+  "it": "Sta fermo o cammina nella sua zona.",
+  "ru": "Стоит или ходит в своей зоне.",
+  "uk": "Стоїть або ходить у своїй зоні.",
+  "ko": "가만히 있거나 이동 범위 안을 걷습니다.",
+  "ja": "とまる か はんいの なかを あるく。"
+ },
+ "How many cells around its place it walks.": {
+  "de": "Wie viele Felder um seinen Platz herum er läuft.",
+  "fr": "Combien de cases autour de sa place il parcourt.",
+  "es": "Cuántas casillas alrededor de su sitio camina.",
+  "it": "Quante caselle intorno al suo posto percorre.",
+  "ru": "На сколько клеток вокруг места он ходит.",
+  "uk": "На скільки клітинок навколо місця він ходить.",
+  "ko": "자기 자리 주변 몇 칸을 걷는지.",
+  "ja": "ばしょの まわり なんマス あるくか。"
+ },
+ "What it says, one text box per page.": {
+  "de": "Was er sagt, ein Textfenster pro Seite.",
+  "fr": "Ce qu'il dit, une bulle par page.",
+  "es": "Lo que dice, un cuadro de texto por página.",
+  "it": "Cosa dice, un riquadro per pagina.",
+  "ru": "Что он говорит, одно окно текста на страницу.",
+  "uk": "Що він каже, одне вікно тексту на сторінку.",
+  "ko": "하는 말, 페이지마다 글상자 하나.",
+  "ja": "はなす ことば、1ページ 1まど。"
+ },
+ "Leads to": {
+  "de": "Führt zu",
+  "fr": "Mène à",
+  "es": "Lleva a",
+  "it": "Porta a",
+  "ru": "Ведёт в",
+  "uk": "Веде до",
+  "ko": "연결",
+  "ja": "いきさき"
+ },
+ "Locked until cleared": {
+  "de": "Zu bis geschafft",
+  "fr": "Fermé jusqu'à victoire",
+  "es": "Cerrado hasta superar",
+  "it": "Chiuso fino a vittoria",
+  "ru": "Закрыт до победы",
+  "uk": "Зачинено до перемоги",
+  "ko": "클리어까지 잠김",
+  "ja": "クリアまで とじる"
+ },
+ "Choose where it leads. Locked: shut until every enemy of the room is defeated.": {
+  "de": "Wähle, wohin er führt. Zu: geschlossen, bis jeder Gegner im Raum besiegt ist.",
+  "fr": "Choisissez où elle mène. Fermé : jusqu'à ce que tous les ennemis soient vaincus.",
+  "es": "Elige adónde lleva. Cerrado: hasta vencer a todos los enemigos de la sala.",
+  "it": "Scegli dove porta. Chiuso: finché tutti i nemici della stanza sono sconfitti.",
+  "ru": "Выбери, куда он ведёт. Закрыт: пока не побеждены все враги комнаты.",
+  "uk": "Обери, куди він веде. Зачинено: доки не переможено всіх ворогів кімнати.",
+  "ko": "어디로 가는지 고르세요. 잠김: 방의 모든 적을 물리칠 때까지.",
+  "ja": "いきさきを えらぶ。とじる: へやの てきを ぜんぶ たおすまで。"
+ },
+ "Own values (all rooms)": {
+  "de": "Eigene Werte (alle Räume)",
+  "fr": "Valeurs perso (toutes les salles)",
+  "es": "Valores propios (todas las salas)",
+  "it": "Valori propri (tutte le stanze)",
+  "ru": "Свои значения (все комнаты)",
+  "uk": "Свої значення (усі кімнати)",
+  "ko": "내 값 (모든 방)",
+  "ja": "じぶんの あたい (すべての へや)"
+ },
+ "Plants": {
+  "de": "Pflanzen",
+  "fr": "Plantes",
+  "es": "Plantas",
+  "it": "Piante",
+  "ru": "Растения",
+  "uk": "Рослини",
+  "ko": "식물",
+  "ja": "しょくぶつ"
+ },
+ "Buildings": {
+  "de": "Bauten",
+  "fr": "Bâtiments",
+  "es": "Edificios",
+  "it": "Edifici",
+  "ru": "Постройки",
+  "uk": "Будівлі",
+  "ko": "건물",
+  "ja": "たてもの"
+ },
+ "Furniture": {
+  "de": "Möbel",
+  "fr": "Meubles",
+  "es": "Muebles",
+  "it": "Mobili",
+  "ru": "Мебель",
+  "uk": "Меблі",
+  "ko": "가구",
+  "ja": "かぐ"
+ },
+ "Storage": {
+  "de": "Behälter",
+  "fr": "Rangement",
+  "es": "Recipientes",
+  "it": "Contenitori",
+  "ru": "Ёмкости",
+  "uk": "Ємності",
+  "ko": "보관함",
+  "ja": "いれもの"
+ },
+ "Copy": {
+  "de": "Kopieren",
+  "fr": "Copier",
+  "es": "Copiar",
+  "it": "Copia",
+  "ru": "Копировать",
+  "uk": "Копіювати",
+  "ko": "복사",
+  "ja": "コピー"
+ },
+ "(copy)": {
+  "de": "(Kopie)",
+  "fr": "(copie)",
+  "es": "(copia)",
+  "it": "(copia)",
+  "ru": "(копия)",
+  "uk": "(копія)",
+  "ko": "(사본)",
+  "ja": "(コピー)"
+ },
+ "Copied: the copy is open now.": {
+  "de": "Kopiert: die Kopie ist jetzt offen.",
+  "fr": "Copié : la copie est ouverte.",
+  "es": "Copiado: la copia está abierta.",
+  "it": "Copiato: la copia è aperta.",
+  "ru": "Скопировано: открыта копия.",
+  "uk": "Скопійовано: відкрито копію.",
+  "ko": "복사됨: 사본이 열렸습니다.",
+  "ja": "コピーした: コピーを ひらいた。"
+ },
+ "Press x again to delete this room.": {
+  "de": "Noch einmal x drücken, um diesen Raum zu löschen.",
+  "fr": "Appuyez encore sur x pour supprimer cette salle.",
+  "es": "Pulsa x otra vez para borrar esta sala.",
+  "it": "Premi di nuovo x per eliminare questa stanza.",
+  "ru": "Нажми x ещё раз, чтобы удалить комнату.",
+  "uk": "Натисни x ще раз, щоб видалити кімнату.",
+  "ko": "이 방을 지우려면 x를 한 번 더 누르세요.",
+  "ja": "もう いちど x で この へやを けす。"
+ },
+ "The room file could not be renamed.": {
+  "de": "Die Raumdatei konnte nicht umbenannt werden.",
+  "fr": "Le fichier de la salle n'a pas pu être renommé.",
+  "es": "No se pudo renombrar el archivo de la sala.",
+  "it": "Impossibile rinominare il file della stanza.",
+  "ru": "Не удалось переименовать файл комнаты.",
+  "uk": "Не вдалося перейменувати файл кімнати.",
+  "ko": "방 파일 이름을 바꿀 수 없습니다.",
+  "ja": "へやの ファイルの なまえを かえられない。"
+ },
+ "Room deleted (kept as a .deleted file in the rooms folder).": {
+  "de": "Raum gelöscht (als .deleted-Datei im Raum-Ordner aufbewahrt).",
+  "fr": "Salle supprimée (gardée en fichier .deleted dans le dossier des salles).",
+  "es": "Sala borrada (guardada como archivo .deleted en la carpeta de salas).",
+  "it": "Stanza eliminata (conservata come file .deleted nella cartella delle stanze).",
+  "ru": "Комната удалена (сохранена как файл .deleted в папке комнат).",
+  "uk": "Кімнату видалено (збережено як файл .deleted у теці кімнат).",
+  "ko": "방 삭제됨 (방 폴더에 .deleted 파일로 보관).",
+  "ja": "へやを けした (.deleted ファイルとして のこる)。"
+ },
+ "When the fight starts": {
+  "de": "Wenn der Kampf startet",
+  "fr": "Au début du combat",
+  "es": "Al empezar el combate",
+  "it": "All'inizio dello scontro",
+  "ru": "Когда начнётся бой",
+  "uk": "Коли почнеться бій",
+  "ko": "전투가 시작되면",
+  "ja": "たたかいが はじまると"
+ },
+ "This room has a 'Start fight' area: every enemy waits until {hero} steps on it.": {
+  "de": "Dieser Raum hat einen Bereich „Kampf starten“: jeder Gegner wartet, bis {hero} ihn betritt.",
+  "fr": "Cette salle a une zone « Lancer le combat » : chaque ennemi attend que {hero} y entre.",
+  "es": "Esta sala tiene una zona «Iniciar combate»: cada enemigo espera hasta que {hero} la pise.",
+  "it": "Questa stanza ha un'area «Inizia lo scontro»: ogni nemico aspetta finché {hero} ci entra.",
+  "ru": "В этой комнате есть зона «Начать бой»: враги ждут, пока {hero} на неё не встанет.",
+  "uk": "У цій кімнаті є зона «Почати бій»: вороги чекають, доки {hero} на неї не стане.",
+  "ko": "이 방에는 '전투 시작' 영역이 있습니다: {hero}이(가) 밟을 때까지 적이 기다립니다.",
+  "ja": "この へやには「たたかい かいし」の ばしょが ある: {hero}が のるまで てきは まつ。"
+ },
+ "Enemies wait: they come when {hero} steps on a red 'Start fight' area.": {
+  "de": "Gegner warten: sie kommen, wenn {hero} einen roten Bereich „Kampf starten“ betritt.",
+  "fr": "Les ennemis attendent : ils viennent quand {hero} entre dans une zone rouge « Lancer le combat ».",
+  "es": "Los enemigos esperan: vienen cuando {hero} pisa una zona roja «Iniciar combate».",
+  "it": "I nemici aspettano: arrivano quando {hero} entra in un'area rossa «Inizia lo scontro».",
+  "ru": "Враги ждут: они придут, когда {hero} встанет на красную зону «Начать бой».",
+  "uk": "Вороги чекають: вони прийдуть, коли {hero} стане на червону зону «Почати бій».",
+  "ko": "적이 기다립니다: {hero}이(가) 빨간 '전투 시작' 영역을 밟으면 옵니다.",
+  "ja": "てきは まつ: {hero}が あかい「たたかい かいし」に のると くる。"
+ },
+ "Enemies wait for a 'Start fight' area (see Enemies).": {
+  "de": "Gegner warten auf einen Bereich „Kampf starten“ (siehe Gegner).",
+  "fr": "Les ennemis attendent une zone « Lancer le combat » (voir Ennemis).",
+  "es": "Los enemigos esperan una zona «Iniciar combate» (ver Enemigos).",
+  "it": "I nemici aspettano un'area «Inizia lo scontro» (vedi Nemici).",
+  "ru": "Враги ждут зону «Начать бой» (см. Враги).",
+  "uk": "Вороги чекають на зону «Почати бій» (див. Вороги).",
+  "ko": "적이 '전투 시작' 영역을 기다립니다 (적 참고).",
+  "ja": "てきは「たたかい かいし」を まつ (てき を みる)。"
+ },
+ "No exits": {
+  "de": "Keine Ausgänge",
+  "fr": "Aucune sortie",
+  "es": "Sin salidas",
+  "it": "Nessuna uscita",
+  "ru": "Нет выходов",
+  "uk": "Немає виходів",
+  "ko": "출구 없음",
+  "ja": "でぐち なし"
+ },
+ "%d of %d": {
+  "de": "%d von %d",
+  "fr": "%d sur %d",
+  "es": "%d de %d",
+  "it": "%d di %d",
+  "ru": "%d из %d",
+  "uk": "%d з %d",
+  "ko": "%d / %d",
+  "ja": "%d / %d"
+ },
+ "Shuts exits": {
+  "de": "Schließt Ausgänge",
+  "fr": "Ferme les sorties",
+  "es": "Cierra salidas",
+  "it": "Chiude le uscite",
+  "ru": "Закрывает выходы",
+  "uk": "Зачиняє виходи",
+  "ko": "출구를 닫음",
+  "ja": "でぐちを とじる"
+ },
+ "Iron gates shut every exit in this fight until every enemy is defeated.": {
+  "de": "In diesem Kampf schließen Eisengitter jeden Ausgang, bis jeder Gegner besiegt ist.",
+  "fr": "Dans ce combat, des grilles ferment chaque sortie jusqu'à ce que tous les ennemis soient vaincus.",
+  "es": "En este combate, rejas de hierro cierran cada salida hasta vencer a todos los enemigos.",
+  "it": "In questo scontro, grate di ferro chiudono ogni uscita finché tutti i nemici sono sconfitti.",
+  "ru": "В этом бою железные решётки закрывают все выходы, пока не побеждены все враги.",
+  "uk": "У цьому бою залізні ґрати зачиняють усі виходи, доки не переможено всіх ворогів.",
+  "ko": "이 전투에서는 모든 적을 물리칠 때까지 철창이 모든 출구를 닫습니다.",
+  "ja": "この たたかいでは てきを ぜんぶ たおすまで てつごうしが すべての でぐちを とじる。"
+ },
+ "No exit shuts in this fight.": {
+  "de": "In diesem Kampf schließt sich kein Ausgang.",
+  "fr": "Aucune sortie ne se ferme dans ce combat.",
+  "es": "Ninguna salida se cierra en este combate.",
+  "it": "Nessuna uscita si chiude in questo scontro.",
+  "ru": "В этом бою выходы не закрываются.",
+  "uk": "У цьому бою жоден вихід не зачиняється.",
+  "ko": "이 전투에서는 출구가 닫히지 않습니다.",
+  "ja": "この たたかいでは でぐちは とじない。"
+ },
+ "Iron gate in fights": {
+  "de": "Gitter bei Kampf",
+  "fr": "Grille en combat",
+  "es": "Reja en combate",
+  "it": "Grata in battaglia",
+  "ru": "Решётка в бою",
+  "uk": "Ґрати в бою",
+  "ko": "전투 시 철창",
+  "ja": "たたかいで こうし"
+ },
+ "Shuts": {
+  "de": "Schließt",
+  "fr": "Ferme",
+  "es": "Cierra",
+  "it": "Chiude",
+  "ru": "Закрывает",
+  "uk": "Зачиняє",
+  "ko": "닫음",
+  "ja": "とじる"
+ },
+ "Choose where it leads. Iron gate: in a fight an iron gate shuts this exit until every enemy of the room is defeated.": {
+  "de": "Wähle, wohin er führt. Gitter: Im Kampf schließt ein Eisengitter diesen Ausgang, bis jeder Gegner im Raum besiegt ist.",
+  "fr": "Choisissez où elle mène. Grille : en combat, une grille ferme cette sortie jusqu'à ce que tous les ennemis de la salle soient vaincus.",
+  "es": "Elige adónde lleva. Reja: en combate, una reja cierra esta salida hasta vencer a todos los enemigos de la sala.",
+  "it": "Scegli dove porta. Grata: in battaglia una grata chiude questa uscita finché tutti i nemici della stanza sono sconfitti.",
+  "ru": "Выбери, куда он ведёт. Решётка: в бою решётка закрывает этот выход, пока не побеждены все враги комнаты.",
+  "uk": "Обери, куди він веде. Ґрати: у бою ґрати зачиняють цей вихід, доки не переможено всіх ворогів кімнати.",
+  "ko": "어디로 가는지 고르세요. 철창: 전투 중 방의 모든 적을 물리칠 때까지 철창이 이 출구를 닫습니다.",
+  "ja": "いきさきを えらぶ。こうし: たたかいでは へやの てきを ぜんぶ たおすまで こうしが この でぐちを とじる。"
+ },
+ "When the fight starts, iron gates shut these exits until every enemy is defeated.": {
+  "de": "Beginnt der Kampf, schließen Eisengitter diese Ausgänge, bis jeder Gegner besiegt ist.",
+  "fr": "Quand le combat commence, des grilles ferment ces sorties jusqu'à ce que tous les ennemis soient vaincus.",
+  "es": "Al empezar el combate, rejas de hierro cierran estas salidas hasta vencer a todos los enemigos.",
+  "it": "Quando inizia lo scontro, grate di ferro chiudono queste uscite finché tutti i nemici sono sconfitti.",
+  "ru": "Когда начинается бой, железные решётки закрывают эти выходы, пока не побеждены все враги.",
+  "uk": "Коли починається бій, залізні ґрати зачиняють ці виходи, доки не переможено всіх ворогів.",
+  "ko": "전투가 시작되면 모든 적을 물리칠 때까지 철창이 이 출구들을 닫습니다.",
+  "ja": "たたかいが はじまると てきを ぜんぶ たおすまで てつごうしが この でぐちを とじる。"
+ },
+ "Key door": {
+  "de": "Schlüsseltür",
+  "fr": "Porte à clé",
+  "es": "Puerta con llave",
+  "it": "Porta a chiave",
+  "ru": "Дверь с ключом",
+  "uk": "Двері з ключем",
+  "ko": "열쇠 문",
+  "ja": "かぎの とびら"
+ },
+ "Key door removed.": {
+  "de": "Schlüsseltür entfernt.",
+  "fr": "Porte à clé retirée.",
+  "es": "Puerta con llave quitada.",
+  "it": "Porta a chiave tolta.",
+  "ru": "Дверь с ключом убрана.",
+  "uk": "Двері з ключем прибрано.",
+  "ko": "열쇠 문을 없앴습니다.",
+  "ja": "かぎの とびらを はずした。"
+ },
+ "Key door: the door stands in this exit until {hero} opens it with a key (a chest can hold one).": {
+  "de": "Schlüsseltür: Die Tür steht in diesem Ausgang, bis {hero} sie mit einem Schlüssel öffnet (eine Truhe kann einen enthalten).",
+  "fr": "Porte à clé : la porte reste dans cette sortie jusqu'à ce que {hero} l'ouvre avec une clé (un coffre peut en contenir une).",
+  "es": "Puerta con llave: la puerta está en esta salida hasta que {hero} la abre con una llave (un cofre puede tener una).",
+  "it": "Porta a chiave: la porta resta in questa uscita finché {hero} la apre con una chiave (uno scrigno può contenerne una).",
+  "ru": "Дверь с ключом: дверь стоит в этом выходе, пока {hero} не откроет её ключом (ключ может лежать в сундуке).",
+  "uk": "Двері з ключем: двері стоять у цьому виході, доки {hero} не відчинить їх ключем (ключ може лежати в скрині).",
+  "ko": "열쇠 문: {hero}이(가) 열쇠로 열 때까지 이 출구에 문이 있습니다 (상자에 열쇠를 넣을 수 있습니다).",
+  "ja": "かぎの とびら: {hero}が かぎで あけるまで この でぐちに とびらが ある (たからばこに かぎを いれられる)。"
+ },
+ "Platform": {
+  "de": "Plattform",
+  "fr": "Plateforme",
+  "es": "Plataforma",
+  "it": "Piattaforma",
+  "ru": "Платформа",
+  "uk": "Платформа",
+  "ko": "발판",
+  "ja": "だい"
+ },
+ "click to add": {
+  "de": "Klicken zum Setzen",
+  "fr": "cliquer pour ajouter",
+  "es": "clic para añadir",
+  "it": "clic per aggiungere",
+  "ru": "клик — добавить",
+  "uk": "клік — додати",
+  "ko": "클릭하여 추가",
+  "ja": "クリックで ついか"
+ },
+ "Waypoints": {
+  "de": "Wegpunkte",
+  "fr": "Étapes",
+  "es": "Puntos de ruta",
+  "it": "Tappe",
+  "ru": "Точки пути",
+  "uk": "Точки шляху",
+  "ko": "경유점",
+  "ja": "いどうてん"
+ },
+ "Last point height": {
+  "de": "Höhe letzter Punkt",
+  "fr": "Hauteur dernier point",
+  "es": "Altura último punto",
+  "it": "Altezza ultimo punto",
+  "ru": "Высота посл. точки",
+  "uk": "Висота ост. точки",
+  "ko": "마지막 지점 높이",
+  "ja": "さいごの てんの たかさ"
+ },
+ "Remove last point": {
+  "de": "Letzten Punkt entf.",
+  "fr": "Retirer dernier point",
+  "es": "Quitar último punto",
+  "it": "Togli ultimo punto",
+  "ru": "Убрать посл. точку",
+  "uk": "Прибрати ост. точку",
+  "ko": "마지막 지점 제거",
+  "ja": "さいごの てんを けす"
+ },
+ "Wait (frames)": {
+  "de": "Warten (Frames)",
+  "fr": "Attente (images)",
+  "es": "Espera (frames)",
+  "it": "Attesa (frame)",
+  "ru": "Пауза (кадры)",
+  "uk": "Пауза (кадри)",
+  "ko": "대기 (프레임)",
+  "ja": "まつ (フレーム)"
+ },
+ "Round": {
+  "de": "Rundlauf",
+  "fr": "Boucle",
+  "es": "Circular",
+  "it": "Circolare",
+  "ru": "По кругу",
+  "uk": "По колу",
+  "ko": "순환",
+  "ja": "ぐるっと"
+ },
+ "There and back": {
+  "de": "Hin und zurück",
+  "fr": "Aller-retour",
+  "es": "Ida y vuelta",
+  "it": "Andata e ritorno",
+  "ru": "Туда и обратно",
+  "uk": "Туди й назад",
+  "ko": "왕복",
+  "ja": "いって もどる"
+ },
+ "Speed": {
+  "de": "Tempo",
+  "fr": "Vitesse",
+  "es": "Velocidad",
+  "it": "Velocità",
+  "ru": "Скорость",
+  "uk": "Швидкість",
+  "ko": "속도",
+  "ja": "はやさ"
+ },
+ "Delete platform": {
+  "de": "Plattform löschen",
+  "fr": "Supprimer plateforme",
+  "es": "Borrar plataforma",
+  "it": "Elimina piattaforma",
+  "ru": "Удалить платформу",
+  "uk": "Видалити платформу",
+  "ko": "발판 삭제",
+  "ja": "だいを けす"
+ },
+ "Waypoint %d set. Click the next cell, B = done.": {
+  "de": "Wegpunkt %d gesetzt. Nächstes Feld klicken, B = fertig.",
+  "fr": "Étape %d posée. Clique la case suivante, B = fini.",
+  "es": "Punto %d fijado. Clic en la siguiente celda, B = hecho.",
+  "it": "Tappa %d messa. Clicca la cella dopo, B = fatto.",
+  "ru": "Точка %d задана. Клик на след. клетку, B = готово.",
+  "uk": "Точку %d задано. Клік на наст. клітинку, B = готово.",
+  "ko": "경유점 %d 설정. 다음 칸 클릭, B = 완료.",
+  "ja": "いどうてん %d を きめた。つぎの マスを クリック、B = かんりょう。"
+ },
+ "Click the cells it moves to, one after another. B = done.": {
+  "de": "Zielfelder nacheinander anklicken, B = fertig.",
+  "fr": "Clique les cases où elle va, une par une. B = fini.",
+  "es": "Haz clic en las celdas a las que va, una tras otra. B = hecho.",
+  "it": "Clicca le celle a cui va, una dopo l'altra. B = fatto.",
+  "ru": "Кликайте клетки, куда она едет, по очереди. B = готово.",
+  "uk": "Клікайте клітинки, куди вона їде, по черзі. B = готово.",
+  "ko": "이동할 칸을 차례로 클릭. B = 완료.",
+  "ja": "いどうする マスを じゅんばんに クリック。B = かんりょう。"
+ },
+ "Platform set. 'Waypoints': click the cells it moves to.": {
+  "de": "Plattform gesetzt. 'Wegpunkte': Zielfelder anklicken.",
+  "fr": "Plateforme posée. 'Étapes' : clique les cases visées.",
+  "es": "Plataforma puesta. 'Puntos de ruta': clic en las celdas destino.",
+  "it": "Piattaforma messa. 'Tappe': clicca le celle di destinazione.",
+  "ru": "Платформа задана. 'Точки пути': кликайте клетки маршрута.",
+  "uk": "Платформу задано. 'Точки шляху': клікайте клітинки маршруту.",
+  "ko": "발판 설정. '경유점': 이동할 칸을 클릭.",
+  "ja": "だいを おいた。'いどうてん': いどうする マスを クリック。"
+ },
+ "At most 16 waypoints.": {
+  "de": "Höchstens 16 Wegpunkte.",
+  "fr": "16 étapes au maximum.",
+  "es": "Máximo 16 puntos de ruta.",
+  "it": "Massimo 16 tappe.",
+  "ru": "Не более 16 точек пути.",
+  "uk": "Не більше 16 точок шляху.",
+  "ko": "경유점은 최대 16개.",
+  "ja": "いどうてんは 16こまで。"
+ },
+ "At most 8 platforms per room.": {
+  "de": "Höchstens 8 Plattformen pro Raum.",
+  "fr": "8 plateformes max. par salle.",
+  "es": "Máximo 8 plataformas por sala.",
+  "it": "Massimo 8 piattaforme per stanza.",
+  "ru": "Не более 8 платформ в комнате.",
+  "uk": "Не більше 8 платформ у кімнаті.",
+  "ko": "방마다 발판 최대 8개.",
+  "ja": "1へやに だいは 8こまで。"
+ },
+ "Platform deleted.": {
+  "de": "Plattform gelöscht.",
+  "fr": "Plateforme supprimée.",
+  "es": "Plataforma borrada.",
+  "it": "Piattaforma eliminata.",
+  "ru": "Платформа удалена.",
+  "uk": "Платформу видалено.",
+  "ko": "발판을 삭제했다.",
+  "ja": "だいを けした。"
+ },
+ "The height it starts at (floor steps).": {
+  "de": "Die Starthöhe (Bodenstufen).",
+  "fr": "La hauteur de départ (marches).",
+  "es": "La altura de inicio (escalones).",
+  "it": "L'altezza di partenza (gradini).",
+  "ru": "Начальная высота (ступени пола).",
+  "uk": "Початкова висота (щаблі підлоги).",
+  "ko": "시작 높이 (바닥 단계).",
+  "ja": "はじまりの たかさ (ゆかの だん)。"
+ },
+ "Click: the window closes, then click the cells it moves to, one after another; B = done.": {
+  "de": "Klick: Fenster schließt sich, dann nacheinander die Zielfelder anklicken; B = fertig.",
+  "fr": "Clic : la fenêtre se ferme, puis clique les cases visées une par une ; B = fini.",
+  "es": "Clic: la ventana se cierra; luego haz clic en las celdas destino, una tras otra; B = hecho.",
+  "it": "Clic: la finestra si chiude, poi clicca le celle di destinazione una dopo l'altra; B = fatto.",
+  "ru": "Клик: окно закроется, затем кликайте клетки маршрута по очереди; B = готово.",
+  "uk": "Клік: вікно закриється, потім клікайте клітинки маршруту по черзі; B = готово.",
+  "ko": "클릭: 창이 닫히면 이동할 칸을 차례로 클릭; B = 완료.",
+  "ja": "クリックすると まどが とじる。いどうする マスを じゅんばんに クリック。B = かんりょう。"
+ },
+ "The height of the last waypoint (it rises or sinks on the way there).": {
+  "de": "Die Höhe des letzten Wegpunkts (unterwegs steigt oder sinkt sie).",
+  "fr": "La hauteur de la dernière étape (elle monte ou descend en chemin).",
+  "es": "La altura del último punto (sube o baja por el camino).",
+  "it": "L'altezza dell'ultima tappa (sale o scende lungo il percorso).",
+  "ru": "Высота последней точки (по пути платформа поднимается или опускается).",
+  "uk": "Висота останньої точки (дорогою платформа підіймається або опускається).",
+  "ko": "마지막 경유점의 높이 (가는 길에 오르내림).",
+  "ja": "さいごの いどうてんの たかさ (とちゅうで あがったり さがったり)。"
+ },
+ "Takes the last waypoint away.": {
+  "de": "Nimmt den letzten Wegpunkt weg.",
+  "fr": "Retire la dernière étape.",
+  "es": "Quita el último punto de ruta.",
+  "it": "Toglie l'ultima tappa.",
+  "ru": "Убирает последнюю точку пути.",
+  "uk": "Прибирає останню точку шляху.",
+  "ko": "마지막 경유점을 없앤다.",
+  "ja": "さいごの いどうてんを けす。"
+ },
+ "How long it waits at each waypoint (60 = one second).": {
+  "de": "Wartezeit an jedem Wegpunkt (60 = eine Sekunde).",
+  "fr": "Durée d'attente à chaque étape (60 = une seconde).",
+  "es": "Cuánto espera en cada punto (60 = un segundo).",
+  "it": "Quanto attende a ogni tappa (60 = un secondo).",
+  "ru": "Сколько ждёт в каждой точке (60 = одна секунда).",
+  "uk": "Скільки чекає в кожній точці (60 = одна секунда).",
+  "ko": "각 경유점에서 기다리는 시간 (60 = 1초).",
+  "ja": "いどうてんで まつ じかん (60 = 1びょう)。"
+ },
+ "There and back: it returns the same way. Round: from the last point straight back to the start.": {
+  "de": "Hin und zurück: gleicher Weg zurück. Rundlauf: vom letzten Punkt direkt zum Start.",
+  "fr": "Aller-retour : même chemin au retour. Boucle : du dernier point droit au départ.",
+  "es": "Ida y vuelta: vuelve por el mismo camino. Circular: del último punto directo al inicio.",
+  "it": "Andata e ritorno: torna per la stessa strada. Circolare: dall'ultima tappa dritto al via.",
+  "ru": "Туда и обратно: тем же путём. По кругу: из последней точки сразу к старту.",
+  "uk": "Туди й назад: тим самим шляхом. По колу: з останньої точки одразу до старту.",
+  "ko": "왕복: 같은 길로 돌아옴. 순환: 마지막 지점에서 바로 시작점으로.",
+  "ja": "いって もどる: おなじ みちを もどる。ぐるっと: さいごの てんから まっすぐ スタートへ。"
+ },
+ "1 = as the original platforms, 2 = twice as fast.": {
+  "de": "1 = wie die Originalplattformen, 2 = doppelt so schnell.",
+  "fr": "1 = comme les plateformes d'origine, 2 = deux fois plus vite.",
+  "es": "1 = como las plataformas originales, 2 = el doble de rápido.",
+  "it": "1 = come le piattaforme originali, 2 = il doppio più veloce.",
+  "ru": "1 = как у оригинальных платформ, 2 = вдвое быстрее.",
+  "uk": "1 = як в оригінальних платформ, 2 = удвічі швидше.",
+  "ko": "1 = 원작 발판과 같음, 2 = 두 배 빠름.",
+  "ja": "1 = もとの だいと おなじ、2 = 2ばい はやい。"
+ },
+ "Wooden platform": {
+  "de": "Holzplattform",
+  "fr": "Plateforme en bois",
+  "es": "Plataforma de madera",
+  "it": "Piattaforma di legno",
+  "ru": "Деревянная платформа",
+  "uk": "Дерев'яна платформа",
+  "ko": "나무 발판",
+  "ja": "きの だい"
+ },
+ "Yellow platform": {
+  "de": "Gelbe Plattform",
+  "fr": "Plateforme jaune",
+  "es": "Plataforma amarilla",
+  "it": "Piattaforma gialla",
+  "ru": "Жёлтая платформа",
+  "uk": "Жовта платформа",
+  "ko": "노란 발판",
+  "ja": "きいろい だい"
+ },
+ "Room below": {
+  "de": "Raum darunter",
+  "fr": "Salle en dessous",
+  "es": "Sala de abajo",
+  "it": "Stanza sotto",
+  "ru": "Комната ниже",
+  "uk": "Кімната нижче",
+  "ko": "아래 방",
+  "ja": "したの へや"
+ },
+ "A fall into a pit (a hole under a platform's path) leads into this room, at the same cell.": {
+  "de": "Ein Sturz in den Abgrund (ein Loch unter der Strecke einer Plattform) führt in diesen Raum, auf dasselbe Feld.",
+  "fr": "Une chute dans le vide (un trou sous le trajet d'une plateforme) mène dans cette salle, à la même case.",
+  "es": "Caer al vacío (un hueco bajo el recorrido de una plataforma) lleva a esta sala, a la misma casilla.",
+  "it": "Una caduta nel vuoto (un buco sotto il percorso di una piattaforma) porta in questa stanza, nella stessa casella.",
+  "ru": "Падение в пропасть (дыра под путём платформы) ведёт в эту комнату, на ту же клетку.",
+  "uk": "Падіння в прірву (діра під шляхом платформи) веде в цю кімнату, на ту саму клітинку.",
+  "ko": "낭떠러지(플랫폼 경로 아래의 구멍)에 떨어지면 이 방의 같은 칸으로 갑니다.",
+  "ja": "がけ(ゆかの あなの うえを うごく だいの みち)から おちると この へやの おなじ マスへ。"
+ },
+ "No room below: after a fall {hero} is back on his last firm cell, one heart less.": {
+  "de": "Kein Raum darunter: Nach einem Sturz steht {hero} wieder auf dem letzten festen Feld, ein Herz weniger.",
+  "fr": "Pas de salle en dessous : après une chute, {hero} revient sur sa dernière case solide, un cœur en moins.",
+  "es": "Sin sala debajo: tras caer, {hero} vuelve a su última casilla firme, con un corazón menos.",
+  "it": "Nessuna stanza sotto: dopo una caduta {hero} torna sull'ultima casella solida, un cuore in meno.",
+  "ru": "Нет комнаты ниже: после падения {hero} возвращается на последнюю твёрдую клетку, минус одно сердце.",
+  "uk": "Немає кімнати нижче: після падіння {hero} повертається на останню тверду клітинку, мінус одне серце.",
+  "ko": "아래 방 없음: 떨어지면 {hero}은(는) 마지막 단단한 칸으로 돌아오고 하트가 하나 줄어듭니다.",
+  "ja": "したの へや なし: おちると {hero}は さいごの かたい マスに もどり ハートが ひとつ へる。"
+ },
+ "Where a fall into a pit leads (a hole under a platform's path). None: back on the last firm cell, one heart less.": {
+  "de": "Wohin ein Sturz in den Abgrund führt (ein Loch unter der Strecke einer Plattform). Keiner: zurück aufs letzte feste Feld, ein Herz weniger.",
+  "fr": "Où mène une chute dans le vide (un trou sous le trajet d'une plateforme). Aucune : retour à la dernière case solide, un cœur en moins.",
+  "es": "Adónde lleva caer al vacío (un hueco bajo el recorrido de una plataforma). Ninguna: vuelta a la última casilla firme, un corazón menos.",
+  "it": "Dove porta una caduta nel vuoto (un buco sotto il percorso di una piattaforma). Nessuna: si torna all'ultima casella solida, un cuore in meno.",
+  "ru": "Куда ведёт падение в пропасть (дыра под путём платформы). Нет: назад на последнюю твёрдую клетку, минус сердце.",
+  "uk": "Куди веде падіння в прірву (діра під шляхом платформи). Немає: назад на останню тверду клітинку, мінус серце.",
+  "ko": "낭떠러지(플랫폼 경로 아래 구멍)에 떨어지면 갈 곳. 없음: 마지막 단단한 칸으로, 하트 하나 감소.",
+  "ja": "がけから おちた ときの いきさき(だいの みちの したの あな)。なし: さいごの かたい マスへ もどり ハート ひとつ へる。"
+ },
+ "Room above": {
+  "de": "Raum darüber",
+  "fr": "Salle au-dessus",
+  "es": "Sala de arriba",
+  "it": "Stanza sopra",
+  "ru": "Комната выше",
+  "uk": "Кімната вище",
+  "ko": "위 방",
+  "ja": "うえの へや"
+ },
+ "No room above.": {
+  "de": "Kein Raum darüber.",
+  "fr": "Pas de salle au-dessus.",
+  "es": "Sin sala arriba.",
+  "it": "Nessuna stanza sopra.",
+  "ru": "Нет комнаты выше.",
+  "uk": "Немає кімнати вище.",
+  "ko": "위 방 없음.",
+  "ja": "うえの へや なし。"
+ },
+ "Up there: climbing a ladder or riding a platform above the highest floor of this room leads into this room, at the same cell.": {
+  "de": "Nach oben: Wer per Leiter oder Plattform höher als der höchste Boden dieses Raums kommt, gelangt in diesen Raum, auf dasselbe Feld.",
+  "fr": "Vers le haut : grimper à une échelle ou monter sur une plateforme au-delà du sol le plus haut de cette salle mène dans cette salle, à la même case.",
+  "es": "Hacia arriba: subir por una escalera o una plataforma por encima del suelo más alto de esta sala lleva a esta sala, a la misma casilla.",
+  "it": "Verso l'alto: salire con una scala o una piattaforma oltre il pavimento più alto di questa stanza porta in questa stanza, nella stessa casella.",
+  "ru": "Наверх: подъём по лестнице или на платформе выше самого высокого пола этой комнаты ведёт в эту комнату, на ту же клетку.",
+  "uk": "Нагору: підйом драбиною чи платформою вище найвищої підлоги цієї кімнати веде в цю кімнату, на ту саму клітинку.",
+  "ko": "위로: 사다리나 플랫폼으로 이 방의 가장 높은 바닥보다 올라가면 이 방의 같은 칸으로 갑니다.",
+  "ja": "うえへ: はしごや だいで この へやの いちばん たかい ゆかより うえへ いくと この へやの おなじ マスへ。"
+ },
+ "Where a ladder or a rising platform leads up to: climbing or riding above the highest floor of this room.": {
+  "de": "Wohin Leiter oder aufsteigende Plattform führen: höher als der höchste Boden dieses Raums klettern oder fahren.",
+  "fr": "Où mènent une échelle ou une plateforme qui monte : grimper ou monter plus haut que le sol le plus haut de cette salle.",
+  "es": "Adónde llevan una escalera o una plataforma que sube: subir más alto que el suelo más alto de esta sala.",
+  "it": "Dove portano una scala o una piattaforma che sale: salire più in alto del pavimento più alto di questa stanza.",
+  "ru": "Куда ведут лестница или поднимающаяся платформа: подняться выше самого высокого пола этой комнаты.",
+  "uk": "Куди ведуть драбина чи платформа, що піднімається: піднятися вище найвищої підлоги цієї кімнати.",
+  "ko": "사다리나 올라가는 플랫폼이 이끄는 곳: 이 방의 가장 높은 바닥보다 위로 오르면.",
+  "ja": "はしごや のぼる だいの いきさき: この へやの いちばん たかい ゆかより うえへ。"
+ },
+ "Start height": {
+  "de": "Start-Höhe",
+  "fr": "Hauteur départ",
+  "es": "Altura inicial",
+  "it": "Altezza iniziale",
+  "ru": "Нач. высота",
+  "uk": "Поч. висота",
+  "ko": "시작 높이",
+  "ja": "はじめの たかさ"
+ },
+ "End height": {
+  "de": "End-Höhe",
+  "fr": "Hauteur arrivée",
+  "es": "Altura final",
+  "it": "Altezza finale",
+  "ru": "Кон. высота",
+  "uk": "Кін. висота",
+  "ko": "끝 높이",
+  "ja": "おわりの たかさ"
+ },
+ "The hole is floor again (at the room's ground height).": {
+  "de": "Das Loch ist wieder Boden (in Bodenhöhe des Raums).",
+  "fr": "Le trou redevient sol (à la hauteur du sol de la salle).",
+  "es": "El hueco vuelve a ser suelo (a la altura del suelo de la sala).",
+  "it": "Il buco torna pavimento (all'altezza del pavimento della stanza).",
+  "ru": "Дыра снова стала полом (на высоте пола комнаты).",
+  "uk": "Діра знову стала підлогою (на висоті підлоги кімнати).",
+  "ko": "구멍이 다시 바닥이 되었습니다 (방의 바닥 높이).",
+  "ja": "あなが ゆかに もどった (へやの ゆかの たかさ)。"
+ },
+ "Where it ends: the height of the last waypoint. Without waypoints it just goes up and down on its cell.": {
+  "de": "Wo sie endet: die Höhe des letzten Wegpunkts. Ohne Wegpunkte fährt sie auf ihrem Feld nur hoch und runter.",
+  "fr": "Où elle s'arrête : la hauteur du dernier point. Sans points, elle monte et descend sur sa case.",
+  "es": "Dónde termina: la altura del último punto. Sin puntos solo sube y baja en su casilla.",
+  "it": "Dove finisce: l'altezza dell'ultimo punto. Senza punti sale e scende sulla sua casella.",
+  "ru": "Где она заканчивает: высота последней точки. Без точек она просто ездит вверх и вниз на своей клетке.",
+  "uk": "Де вона закінчує: висота останньої точки. Без точок вона просто їздить угору й униз на своїй клітинці.",
+  "ko": "끝나는 곳: 마지막 경유지의 높이. 경유지가 없으면 제자리에서 오르내리기만 합니다.",
+  "ja": "おわる ところ: さいごの ポイントの たかさ。ポイントが なければ その マスで のぼり おりするだけ。"
+ },
+ "Scenery": {
+  "de": "Kulisse",
+  "fr": "Décor",
+  "es": "Decorado",
+  "it": "Scenario",
+  "ru": "Декорации",
+  "uk": "Декорації",
+  "ko": "배경 장식",
+  "ja": "けしき"
+ },
+ "Interactive": {
+  "de": "Interaktiv",
+  "fr": "Interactif",
+  "es": "Interactivo",
+  "it": "Interattivi",
+  "ru": "Интерактивное",
+  "uk": "Інтерактивне",
+  "ko": "상호작용",
+  "ja": "しかけ"
  }
 }

@@ -170,6 +170,8 @@ python3 tools/patch_room3d.py .deps/genrecomp
 python3 tools/patch_warp.py .deps/genrecomp
 # Own rooms with own room numbers 816..1023: LANDSTALKER_OWNROOM=<file.lkroom or folder> (tools/ownroom_export.py) (tools/patch_ownroom.py; needs patch_own.py + patch_warp.py first; inert without the switch)
 python3 tools/patch_ownroom.py .deps/genrecomp
+# Fighting enemies in own rooms: the game's own entity loader runs them (tools/patch_ownfoe.py; after patch_ownroom.py; inert without own rooms with fighting enemies)
+python3 tools/patch_ownfoe.py .deps/genrecomp
 # audio capture: LANDSTALKER_WAV=file.wav (recompiled build and genrecomp_ref), compare with tools/wavcmp.py (tools/patch_wav.py)
 python3 tools/patch_wav.py .deps/genrecomp
 # audio buffer: ~3 frames of prefill + overflow valve against crackle (tools/patch_audiobuf.py, LANDSTALKER_AUDIO_PREFILL / _MAXQ)
@@ -255,10 +257,14 @@ python3 tools/patch_gpucomp.py .deps/genrecomp
 python3 tools/patch_ownroom.py .deps/genrecomp late
 # Own figures, late part: lit as figures + their shadows (tools/patch_ownfig.py late; after patch_gpulight.py)
 python3 tools/patch_ownfig.py .deps/genrecomp late
+# Fighting enemies, late part: in own rooms overlapping figures are drawn by depth (tools/patch_ownfoe.py late; after the light patches)
+python3 tools/patch_ownfoe.py .deps/genrecomp late
 # Light of a new room prepared in the black frames of the room change (LK_GL5PRE v1, LANDSTALKER_GL5_PRE=0 = old; tools/patch_lightpre.py; needs patch_gpucomp)
 python3 tools/patch_lightpre.py .deps/genrecomp
 # Texture mods: whole room blocks replaced from <exe dir>/lang/texmods.dat (tools/texmodpack.py from <mods>/textures), CPU + GPU picture, inert without the file (LK_TEXMOD v1, tools/patch_texmod.py; after patch_gpucomp / ownroom / lightpre)
 python3 tools/patch_texmod.py .deps/genrecomp
+# Animation mods: Nigel - Sprint (and later more) drawn from the player's sheet <mods>/animations/<id>.png via <exe dir>/lang/animmods.dat (tools/animmodpack.py), inert without the file (LK_ANIMMOD v1, tools/patch_animmod.py; needs patch_texmod / patch_sprintanim / patch_bootcol)
+python3 tools/patch_animmod.py .deps/genrecomp
 # De-Dither on the GPU: the smoothing as a shader pass after the GPU composition, the GPU lines stay on (LK_DDGPU v1, tools/patch_ddgpu.py; CPU de-dither = fallback)
 python3 tools/patch_ddgpu.py .deps/genrecomp
 # Shader warm-up before the title (LK_SHWARM v1, user 2026-11-11: loading a save froze ~18 s while the GPU light shaders compiled on a cold driver cache): all big GPU programs compiled at the first frame, loading screen 'PREPARING LIGHTING' only when it takes longer than 0.25 s (tools/patch_shaderwarm.py; LANDSTALKER_SHWARM=0 = off)

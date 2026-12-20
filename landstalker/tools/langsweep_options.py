@@ -70,7 +70,10 @@ def plan(lang):
     if EDIT_ROW: press(DOWN); shot("root row %d: Room Editor" % (len(PAGES) + 1 + SHADER_ROW))   # (patch_modwsmenu.py v3; only looked at)
     if MODS_ROW: press(DOWN); shot("root row %d: Mods" % (len(PAGES) + 1 + EDIT_ROW + SHADER_ROW))   # (Mods row of patch_modwsmenu.py between the pages and Quit Game; only looked at)
     if ACH_ROW: press(DOWN); shot("root row %d: Achievements" % (len(PAGES) + 1 + EDIT_ROW + MODS_ROW + SHADER_ROW))   # (only looked at)
-    press(DOWN); shot("root row %d: %s" % (len(PAGES) + 1 + EDIT_ROW + MODS_ROW + ACH_ROW + SHADER_ROW, "Quit Game"))   # (after the last page the cursor is on its row; one DOWN more per extra row = Quit Game)
+    press(DOWN); shot("root row %d: To File Select" % (len(PAGES) + 1 + EDIT_ROW + MODS_ROW + ACH_ROW + SHADER_ROW))   # (patch_modwsmenu.py v5, 2026-12-20)
+    press(A, 4, 40); shot("To File Select armed: Sure?")                # ONE A only asks
+    press(B, 4, 40); shot("To File Select after B: question gone")
+    press(DOWN); shot("root row %d: %s" % (len(PAGES) + 2 + EDIT_ROW + MODS_ROW + ACH_ROW + SHADER_ROW, "Quit Game"))   # (after the last page the cursor is on its row; one DOWN more per extra row = Quit Game)
     press(A, 4, 40); shot("Quit Game armed: Sure?")                   # ONE A only asks (a second A would quit)
     press(B, 4, 40); shot("Quit Game after B: question gone, still in the list")
     return lines, shots, t[0] + 20

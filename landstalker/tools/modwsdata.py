@@ -11,11 +11,12 @@ Format (UTF-8 lines, fields split by TAB; inside a field \\n = new line, \\t = t
     U <lang code> <English UI word> <translation>     the workshop's own words (tools/modws/ui.json)
     T <lang code> <English UI word> <translation>     the options menu words of lang/<code>.json ui_text in UTF-8 (the shader bar's rows / help)
     E <key> <English>                                 originals of strings / names / item_dialog (the ROM); key 'block/id' = a sub-block (ending_jp, items_jp, items_jp_names: our English)
-    F <hint id> <English>   M <area key> <English>   C <name key> <English>     originals of Friday hints, map areas, character names
+    F <hint id> <English>   M <area key> <English>   C <name key> <English> <Japanese>     originals of Friday hints, map areas, character names (+ the Japanese original)
     L <code> <name> <mod file age ms>                 a language; its rows follow:
     R <block> <key> <current text> <mod text>         (ui_text: the key is the English original)
     X <block> <key> <why>                             refused by the last build of this language (<mods>/lang/<code>.report.json)
-    S <music|texts|textures> <0|1>                           the Mods page switches (<mods>/switches.json, tools/modlayer.py switches)"""
+    S <music|texts|textures> <0|1>                           the Mods page switches (<mods>/switches.json, tools/modlayer.py switches)
+    S anim:<id> <0|1>                                        the Animations page switches (switches.json "animations", ids of tools/animmodpack.py ANIMS)"""
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +25,14 @@ sys.path.insert(0, HERE)
 
 def esc(t):
     return str(t).replace("\\", "\\\\").replace("\t", "\\t").replace("\r", "").replace("\n", "\\n")
+
+
+def anim_ids():
+    """the replaceable animations (tools/animmodpack.py ANIMS)"""
+    try:
+        import animmodpack
+        return [a[0] for a in animmodpack.ANIMS]
+    except ImportError: return []
 
 
 def ui_words():
@@ -42,7 +51,7 @@ def write(rom, src, outdir, mods):
     except OSError: pass
     d = modpage.build(rom, src, mods)
     L = ["PFWS1 " + esc(stamp), "P\t" + esc(os.path.abspath(mods)),   # P = the mods folder (the game saves <mods>/lang/<code>.json there)
-         "S\tmusic\t%d" % modlayer.switches(mods)["music"], "S\ttexts\t%d" % modlayer.switches(mods)["texts"], "S\ttextures\t%d" % modlayer.switches(mods)["textures"],   # S = the Mods page switches (<mods>/switches.json)
+         "S\tmusic\t%d" % modlayer.switches(mods)["music"], "S\ttexts\t%d" % modlayer.switches(mods)["texts"], "S\ttextures\t%d" % modlayer.switches(mods)["textures"], *["S\tanim:%s\t%d" % (aid, modlayer.switches(mods)["animations"].get(aid, True)) for aid in anim_ids()],   # S = the Mods page switches (<mods>/switches.json)
          "B\t%s\t%s\t%s\t%s\t%s" % (esc(sys.executable), esc(HERE), esc(os.path.abspath(rom)), esc(os.path.abspath(src)), esc(os.path.abspath(outdir)))]   # B = how the game rebuilds a language for 'Apply' (python, tools, ROM, lang sources, built languages)
     for k, tr in sorted(ui_words().items()):
         if k.startswith("_"): continue
@@ -57,7 +66,7 @@ def write(rom, src, outdir, mods):
     for k, t in sorted(d.get("nen", {}).items()): L.append("E\t%s\t%s" % (esc(k), esc(t)))   # (2026-12-10) originals of the sub-blocks, key 'block/id' (ending_jp/086B, items_jp/0010, items_jp_names/item:36)
     for k, t in sorted(d["fen"].items()): L.append("F\t%s\t%s" % (esc(k), esc(t)))
     for k, t in d["men"].items(): L.append("M\t%s\t%s" % (esc(k), esc(t)))
-    for k, t in d["cen"].items(): L.append("C\t%s\t%s" % (esc(k), esc(t[0])))
+    for k, t in d["cen"].items(): L.append("C\t%s\t%s\t%s" % (esc(k), esc(t[0]), esc(t[1])))   # (2026-12-18) + the Japanese original name (the room editor's hero name when Options > Names = Japanese)
     for lg in d["languages"]:
         mod = lg.get("mod") or {}
         L.append("L\t%s\t%s\t%d" % (esc(lg["code"]), esc(lg["name"]), lg.get("modMs", 0)))

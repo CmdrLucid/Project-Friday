@@ -9,8 +9,33 @@ usage: patch_sram.py path/to/genrecomp
 import sys, os
 p = os.path.join(sys.argv[1], "src/genrecomp.c")
 s = open(p).read()
+V2 = "LK_SRAMTEST v1"   # 2026-12-18 (user: a test game from the room editor saves into its OWN test save, never into the real slots)
+V2_CODE = r'''/* LK_SRAMTEST v1 (tools/patch_sram.py): the room editor's test game (patch_ownroom.py v24) swaps the battery RAM: the real one is kept aside (its file
+   is written first), the test game reads / writes <save file without .srm>_test.srm; back at the file select the real one returns.  The church book in a test
+   game therefore saves into the test file only. */
+static uint8_t s_srm_real[0x10000]; static char s_srm_realpath[MAXPATHLEN + 8]; static int s_srm_test;
+void lk_sram_test(int on) {
+    if (on == s_srm_test || !sram.on || !s_srm_path[0]) return;
+    lk_sram_flush();
+    if (on) {
+        char *dot; FILE *f;
+        memcpy(s_srm_real, sram.sram, sizeof(s_srm_real)); snprintf(s_srm_realpath, sizeof(s_srm_realpath), "%s", s_srm_path);
+        dot = strrchr(s_srm_path, '.'); if (dot && !strcmp(dot, ".srm")) *dot = 0;
+        strncat(s_srm_path, "_test.srm", sizeof(s_srm_path) - strlen(s_srm_path) - 1);
+        memset(sram.sram, 0, sizeof(s_srm_real));
+        if ((f = fopen(s_srm_path, "rb"))) { size_t n = fread(sram.sram, 1, sizeof(s_srm_real), f); fclose(f); fprintf(stderr, "genrecomp: SRAM test save %s (%zu bytes)\n", s_srm_path, n); }
+        else fprintf(stderr, "genrecomp: SRAM test save will be %s\n", s_srm_path);
+    } else {
+        memcpy(sram.sram, s_srm_real, sizeof(s_srm_real)); snprintf(s_srm_path, sizeof(s_srm_path), "%s", s_srm_realpath);
+        fprintf(stderr, "genrecomp: SRAM back to %s\n", s_srm_path);
+    }
+    memcpy(s_srm_saved, sram.sram, sizeof(s_srm_saved)); s_srm_test = on;
+}
+'''
 if "LANDSTALKER_SRAM" in s:
-    print("genrecomp.c already patched: LANDSTALKER_SRAM"); sys.exit(0)
+    if V2 in s: print("genrecomp.c already patched:", V2); sys.exit(0)
+    i = s.index("bool genrecomp_load_rom(const char *path) {\n"); s = s[:i] + V2_CODE + s[i:]
+    open(p, "w").write(s); print("genrecomp.c patched:", V2); sys.exit(0)
 
 def rep(old, new):
     global s
@@ -67,4 +92,5 @@ rep("    /* GenPlusGX's load_rom expects a mutable char* */\n", "    lk_sram_pat
 rep("    /* Hard reset everything */\n    system_reset();\n", "    /* Hard reset everything */\n    system_reset();\n    lk_sram_load();\n")
 rep("void genrecomp_end_frame(void) {\n", "void genrecomp_end_frame(void) {\n    if (++s_srm_frames >= 120) { s_srm_frames = 0; lk_sram_flush(); }\n")
 rep("void genrecomp_shutdown(void) {\n    if (!s_initialized) return;\n", "void genrecomp_shutdown(void) {\n    if (!s_initialized) return;\n    lk_sram_flush();\n")
-open(p, "w").write(s); print("genrecomp.c patched: LANDSTALKER_SRAM")
+i = s.index("bool genrecomp_load_rom(const char *path) {\n"); s = s[:i] + V2_CODE + s[i:]
+open(p, "w").write(s); print("genrecomp.c patched: LANDSTALKER_SRAM + " + V2)

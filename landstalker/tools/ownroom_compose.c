@@ -12,6 +12,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <math.h>
+#include <ctype.h>
 #define LKR_MAXG 256              /* grounds with a frame slot (was 64 until 2026-12-12) */
 #define LKR_NAFR (LKR_MAXG + 8)       /* afr: the frame shown per ground (0 .. LKR_MAXG - 1), then per rotating wall set (8) */
 
@@ -21,7 +22,10 @@ static const char *lkj_p;
 static void lkj_ws(void) { while (*lkj_p == ' ' || *lkj_p == '\n' || *lkj_p == '\r' || *lkj_p == '\t') lkj_p++; }
 static lkj *lkj_val(void);
 static char *lkj_str(void) { const char *a; char *o, *q; if (*lkj_p != '"') return NULL; a = ++lkj_p; while (*lkj_p && *lkj_p != '"') { if (*lkj_p == '\\' && lkj_p[1]) lkj_p++; lkj_p++; }
-  o = (char *)malloc((size_t)(lkj_p - a) + 1); q = o; while (a < lkj_p) { if (*a == '\\') { a++; *q++ = *a == 'n' ? '\n' : *a; a++; } else *q++ = *a++; } *q = 0; if (*lkj_p) lkj_p++; return o; }
+  o = (char *)malloc((size_t)(lkj_p - a) + 1); q = o; while (a < lkj_p) { if (*a == '\\') { a++;
+      if (*a == 'u' && isxdigit((unsigned char)a[1]) && isxdigit((unsigned char)a[2]) && isxdigit((unsigned char)a[3]) && isxdigit((unsigned char)a[4])) { unsigned c = (unsigned)strtoul((char[5]){ a[1], a[2], a[3], a[4], 0 }, NULL, 16); a += 5;   /* \uXXXX (2026-12-18: files written by other tools, e.g. Python's json with its ASCII escapes) -> UTF-8; surrogate halves -> '?' */
+        if (c >= 0xD800 && c < 0xE000) *q++ = '?'; else if (c < 0x80) *q++ = (char)c; else if (c < 0x800) { *q++ = (char)(0xC0 | c >> 6); *q++ = (char)(0x80 | (c & 0x3F)); } else { *q++ = (char)(0xE0 | c >> 12); *q++ = (char)(0x80 | ((c >> 6) & 0x3F)); *q++ = (char)(0x80 | (c & 0x3F)); } continue; }
+      *q++ = *a == 'n' ? '\n' : *a == 't' ? '\t' : *a; a++; } else *q++ = *a++; } *q = 0; if (*lkj_p) lkj_p++; return o; }
 static lkj *lkj_val(void) {
   lkj *j = (lkj *)calloc(1, sizeof *j), **tail; lkj_ws();
   if (*lkj_p == '{' || *lkj_p == '[') { int obj = *lkj_p == '{'; j->t = obj ? 4 : 3; lkj_p++; tail = &j->v; lkj_ws();
@@ -51,7 +55,7 @@ typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; 
   const uint8_t *borgk, *borg; uint32_t nborgk;   /* BORG (texture mods in own rooms, tools/roomkit_cat.py Blocks.borg): keys (u32 key, u16 palette room, u16 0), per block 256 x u32 origin */
   int nld; struct lkc_ladder { char name[16], label[32]; const uint16_t *mid, *bot; } ld[8];   /* LADR (roomkit/ladders.json): ladder styles, two 16 x 16 pieces (0xFFFF = see-through) */
   int nbw; uint8_t bwp[13]; struct lkc_bwall { char key[24], label[32], origin[32], floor[24]; const uint16_t *bg, *mi, *fg; } bw[8];
-  int nfig; struct lkc_fig { int type; char key[24], label[32]; struct { int x0, y0, w, h; const uint16_t *px; } pose[4], walk[4][3]; int walks, speed; } *fig; } lkc_cat;   /* fig: FIGURES (FIGS, roomkit/figures.json): own figure table of own rooms; pose r = facing (rotation r << 6), origin = the figure's centre on the floor */   /* bw: BACK WALLS (BWAL, roomkit/backwalls.json): bwp = F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N; maps N x N block ids by source block (0xFFFF none) */   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
+  int nfig; struct lkc_fig { int type; char key[24], label[32]; struct { int x0, y0, w, h; const uint16_t *px; } pose[4], walk[4][3]; int walks, speed, group; } *fig; } lkc_cat;   /* fig: FIGURES (FIGS, roomkit/figures.json): own figure table of own rooms; pose r = facing (rotation r << 6), origin = the figure's centre on the floor */   /* bw: BACK WALLS (BWAL, roomkit/backwalls.json): bwp = F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N; maps N x N block ids by source block (0xFFFF none) */   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
 
 static void lkc_free(lkc_cat *c) { int i; if (!c) return; free(c->fig); for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
   for (i = 0; i < c->ns; i++) { free(c->st[i].px); free(c->st[i].col); free(c->st[i].cop); } for (i = 0; i < c->ne; i++) { free(c->el[i].pix); free(c->el[i].fpo); free(c->el[i].fpw); }
@@ -112,6 +116,8 @@ static lkc_cat *lkc_load(const char *path) {
         for (r = 0; r < 4; r++) { int16_t x0, y0; uint16_t w, h; RD(int16_t, x0); RD(int16_t, y0); RD(uint16_t, w); RD(uint16_t, h); if (p + 2L * w * h > e) goto bad; F->pose[r].x0 = x0; F->pose[r].y0 = y0; F->pose[r].w = w; F->pose[r].h = h; F->pose[r].px = (const uint16_t *)p; p += 2L * w * h; } } }
     else if (!strcmp(tag, "FIGP") && c->fig) { uint16_t n; int f; RD(uint16_t, n); if (p + 2L * n > e) goto bad;   /* walks + speed per figure (2026-12-13, roomkit/figures.json 'walks' / 'speed'), same order as FIGS */
       for (f = 0; f < n && f < c->nfig; f++) { c->fig[f].walks = p[2 * f]; c->fig[f].speed = p[2 * f + 1] ? p[2 * f + 1] : 1; } p += 2L * n; }
+    else if (!strcmp(tag, "FIGG") && c->fig) { uint16_t n; int f; RD(uint16_t, n); if (p + n > e) goto bad;   /* group per figure (2026-12-14): 0 = people (editor tab Figures), 1 = enemies (tab Enemies), same order as FIGS */
+      for (f = 0; f < n && f < c->nfig; f++) c->fig[f].group = p[f]; p += n; }
     else if (!strcmp(tag, "FIGW") && c->fig) { uint16_t n; int f, r, k; RD(uint16_t, n);   /* own figures' walk frames 1..3 per facing (2026-12-12, stage 2), same order as FIGS */
       for (f = 0; f < n && f < c->nfig; f++) for (r = 0; r < 4; r++) for (k = 0; k < 3; k++) { struct lkc_fig *F = &c->fig[f]; int16_t x0, y0; uint16_t w, h; RD(int16_t, x0); RD(int16_t, y0); RD(uint16_t, w); RD(uint16_t, h); if (p + 2L * w * h > e) goto bad;
         F->walk[r][k].x0 = x0; F->walk[r][k].y0 = y0; F->walk[r][k].w = w; F->walk[r][k].h = h; F->walk[r][k].px = (const uint16_t *)p; p += 2L * w * h; } }
@@ -236,8 +242,52 @@ static int lkr_figure_of(const lkc_cat *c, const char *k) { int i; if (!k) retur
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; uint32_t *org; int16_t (*pl)[5];
   int nrow; int16_t (*rows)[9]; int nmesh; struct { uint32_t su, tn, nc, nf; int16_t (*cells)[4]; float *tris; } *mesh;
   int nanim; struct lkr_anim_px { int32_t i; uint16_t g, pic; uint8_t slot, uv; } *anim; int afr[LKR_NAFR];
-  int nfig; struct lkr_figure *fig; } lkr_room;   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
-static void lkr_room_free(lkr_room *r) { int i; if (!r) return; lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
+  int nfig; struct lkr_figure *fig;
+  int nfoe; struct lkr_foe { int type, x, y, h, face, wave; } foe[72];   /* wave: 0 = from the start, 1..9 = wave number (2026-12-16) */
+  int nlock, cflag; int16_t lock[32][4];
+  int nchest; struct lkr_chest { int x, y, h, face, content, gold, mark, after, sw, swon; } chest[16];   /* sw / swon (2026-12-18, SWITCHES): shown only while switch sw (0..207, -1 none) is on (swon 1) / off (0) */
+  int16_t lock2[32][3];   /* per locked exit (2026-12-18, SWITCHES): [0] 1 = shut until the room is cleared ("locked"), [1] switch 0..207 (-1 none), [2] the exit is OPEN while that switch is on (1) / off (0) */
+  int nplate; struct lkr_plate { int x, y, h, kind, sw, hold, acts, npage; char *page[LKR_PAGES]; } plate[16];   /* FLOOR SWITCHES (2026-12-18, user: 'the switches you jump on, brown then red; they trigger things, also in other rooms'): game cell, floor height, kind 0 round (entity 85) / 1 square (84), switch 0..207 (-1 none), hold 1 = only while Nigel stands on it, acts = LKR_TA_* run when pressed */
+  int nplat; struct lkr_plat { int type, x, y, h, n; uint8_t scr[128]; } plat[8];   /* MOVING PLATFORMS (2026-12-19, user: the wooden and the yellow platform, several waypoints): catalogue figures of group 6, the original entity (type 76 / 21 ...) at game cell x, y, height h (floor steps); scr = its behaviour script made from the room file's "path" (the original's commands: SetDir $0A..$0D, MoveNoClip $4F n, MoveUp/DownRelative $30 / $31 n, Pause $00 n, GoTo $12 back), read by the game through the entity's script pointer (tools/patch_ownfoe.py v40) */
+  int nlift; struct lkr_lift { int type, x, y, h; } lift[12];   /* THINGS NIGEL LIFTS (2026-12-18, user: crates, vases ... that also press floor switches): catalogue figures of group 4 (roomkit/figures.json 'lift'), entity type, game cell, floor height; loaded as original entities with their liftable bit (tools/patch_ownfoe.py v31) */
+  int ntrig; struct lkr_trig { int x0, y0, x1, y1, acts, sw, npage; char *page[LKR_PAGES]; } trig[16];
+  uint8_t objc[74 * 74];   /* 2026-12-19: 1 = the cell holds a placed object's footprint (the light extrudes only those: a plain height box is terrain) */ } lkr_room;   /* npage / page (2026-12-18, action 'text'): the text box pages (strdup, freed by lkr_room_free unless taken over) */   /* TRIGGER AREAS (2026-12-17, user: 'Nigel steps on an area -> the doors shut and the fight starts'; general: an area can start any action, more actions later): game cells x0..x1 / y0..y1 (inclusive), acts = bits LKR_TA_* */
+#define LKR_TA_SWON 2   /* "switch_on" / "switch_off" (2026-12-18): turn the area's / floor switch's switch on / off (saved with the slot: bit n of the $FF10A6.. pool, shared with the cleared / chest marks) */
+#define LKR_TA_SWOFF 4
+#define LKR_TA_TEXT 8   /* "text" (2026-12-18, user's wish list: 'text appears'): the game's text box shows the area's / floor switch's "text" pages (room file "text": ["page", ...]) */
+#define LKR_TA_FIGHT 1   /* "fight": the fighting enemies (every wave one later) and the locked exits' gates wait until Nigel first steps on the area */   /* chests (2026-12-16): game cells, floor height, facing, content byte (item 0..$39, $3A gold, $3E life stock, $3F empty), gold amount, 'opened' mark 0..207 ($FF10A6.., -1 none), after = appears when the room is cleared */   /* 2026-12-16 'room cleared': exits locked until every fighting enemy is defeated (door cell in game cells x, y + direction 0 NE 1 SE 2 SW 3 NW + floor height), cflag = the room's 'cleared' bit (room file "clear_flag", 0..207; -1 none; tools/patch_ownfoe.py) */   /* (72 = 6 pages of 12, tools/patch_ownfoe.py) */   /* foe: FIGHTING enemies (2026-12-14, room file figure with "fight": true): real game entities, loaded by tools/patch_ownroom.py (InitialiseSprites) */   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
+static int lkr_tpages(const lkj *e, char **page) {   /* the "text" pages of a trigger area / floor switch (2026-12-18) -> strdup'd, count */
+  const lkj *tx = lkj_get(e, "text"), *pe; int n = 0;
+  for (pe = tx && tx->t == 3 ? tx->v : NULL; pe && n < LKR_PAGES; pe = pe->next) if (pe->s && pe->s[0]) page[n++] = strdup(pe->s);
+  return n; }
+static int lkr_tacts(const lkj *dd) {   /* the action names of a trigger area / floor switch ("do": [...]) -> LKR_TA_* bits; unknown names are left out (a newer file in an older game) */
+  const lkj *de; int a = 0;
+  for (de = dd && dd->t == 3 ? dd->v : NULL; de; de = de->next) { if (de->s && !strcmp(de->s, "fight")) a |= LKR_TA_FIGHT; else if (de->s && !strcmp(de->s, "switch_on")) a |= LKR_TA_SWON; else if (de->s && !strcmp(de->s, "switch_off")) a |= LKR_TA_SWOFF; else if (de->s && !strcmp(de->s, "text")) a |= LKR_TA_TEXT; else fprintf(stderr, "compose: trigger action '%s' unknown, left out\n", de->s ? de->s : "?"); }
+  return a; }
+
+/* moving platforms (2026-12-19): waypoints -> the original's behaviour script (commands of SpriteBehaviourTable $09B458; variable length: SetDir 1 byte, the others 2) */
+static int lkr_pl_put(uint8_t *s, int n, int c, int p) { if (n + 2 > 120) return n; s[n++] = (uint8_t)c; if (c < 0x0A || c > 0x0D) s[n++] = (uint8_t)p; return n; }
+static int lkr_pl_leg(uint8_t *s, int n, int *cx, int *cy, int *ch, int x, int y, int h, int spd, int wait) {   /* one leg to (x, y, h): up first, then x, then y, then down; 16 units per cell / floor step; MoveNoClip $4F (bug test 2026-12-19: MoveRelative $11 stopped at hole cells = walls for entities; the original uses $4F in 160 scripts) */
+  int d, k;
+  if (h > *ch) for (d = (h - *ch) * 16; d > 0; d -= k) { k = d > 240 ? 240 : d; n = lkr_pl_put(s, n, 0x30, k); }
+  if (x != *cx) { n = lkr_pl_put(s, n, x > *cx ? 0x0B : 0x0D, 0); for (d = abs(x - *cx) * 16 / spd; d > 0; d -= k) { k = d > 240 ? 240 : d; n = lkr_pl_put(s, n, 0x4F, k); } }   /* SE = +x, NW = -x */
+  if (y != *cy) { n = lkr_pl_put(s, n, y > *cy ? 0x0C : 0x0A, 0); for (d = abs(y - *cy) * 16 / spd; d > 0; d -= k) { k = d > 240 ? 240 : d; n = lkr_pl_put(s, n, 0x4F, k); } }   /* SW = +y, NE = -y */
+  if (h < *ch) for (d = (*ch - h) * 16; d > 0; d -= k) { k = d > 240 ? 240 : d; n = lkr_pl_put(s, n, 0x31, k); }
+  if (wait > 0) n = lkr_pl_put(s, n, 0x00, wait > 255 ? 255 : wait);
+  *cx = x; *cy = y; *ch = h; return n;
+}
+static int lkr_pl_script(const lkj *fe, int x0, int y0, int h0, uint8_t *s) {   /* "path": [[x, y, h], ...] (file cells, floor steps), "wait": frames at each point (default 60), "loop": "back" (default) | "round", "speed": 1 | 2 */
+  lkj *pa = lkj_get(fe, "path"), *wt = lkj_get(fe, "wait"), *lp = lkj_get(fe, "loop"), *sp = lkj_get(fe, "speed"), *e; int px[16], py[16], ph[16], np = 0, n = 0, i, cx = x0, cy = y0, ch = h0;
+  const int wait = wt && wt->t == 1 ? (int)wt->n : 60, spd = sp && sp->t == 1 && sp->n >= 2 ? 2 : 1, round = lp && lp->s && !strcmp(lp->s, "round");
+  for (e = pa && pa->t == 3 ? pa->v : NULL; e && np < 16; e = e->next) { px[np] = lkj_i(e, 0, x0); py[np] = lkj_i(e, 1, y0); ph[np] = lkj_i(e, 2, h0); np++; }
+  if (!np) { s[0] = 0x00; s[1] = 0x00; return 2; }   /* no path: it stands (EB_NULL) */
+  if (wait > 0) n = lkr_pl_put(s, n, 0x00, wait > 255 ? 255 : wait);
+  for (i = 0; i < np; i++) n = lkr_pl_leg(s, n, &cx, &cy, &ch, px[i], py[i], ph[i], spd, wait);
+  if (round) n = lkr_pl_leg(s, n, &cx, &cy, &ch, x0, y0, h0, spd, 0);
+  else { for (i = np - 2; i >= 0; i--) n = lkr_pl_leg(s, n, &cx, &cy, &ch, px[i], py[i], ph[i], spd, wait); n = lkr_pl_leg(s, n, &cx, &cy, &ch, x0, y0, h0, spd, 0); }
+  if (n > 126) n = 126; s[n] = 0x12; s[n + 1] = (uint8_t)(-n); return n + 2;   /* GoTo back to the start (offset from the GoTo itself, signed byte: a script is at most 128 bytes) */
+}
+static void lkr_room_free(lkr_room *r) { int i, k; if (!r) return; for (i = 0; i < 16; i++) { for (k = 0; k < r->trig[i].npage; k++) free(r->trig[i].page[k]); for (k = 0; k < r->plate[i].npage; k++) free(r->plate[i].page[k]); } lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
 static const lkc_exit *lkr_look(const lkc_cat *c, const char *n) { int i; if (!n) return NULL; for (i = 0; i < c->nx; i++) if (!strcmp(c->ex[i].name, n)) return &c->ex[i]; return NULL; }
@@ -253,7 +303,7 @@ static const lkc_elem *lkr_elem(const lkc_cat *c, const char *n) { int i; for (i
 static int lkr_dir(const char *d) { static const char *n[5] = { "NE", "SE", "SW", "NW", "door" }; int i; if (!d) return 4; for (i = 0; i < 5; i++) if (!strcmp(d, n[i])) return i; return 4; }
 static const int lkr_exd[4][2] = { {0, -1}, {1, 0}, {0, 1}, {-1, 0} };
 
-typedef struct { int door[2], corr[2], warp[2], to, to_at[2], dir, i, has; const lkc_exit *look; } lkr_col;
+typedef struct { int door[2], corr[2], warp[2], to, to_at[2], dir, i, has, lock, sw, swon, key; const lkc_exit *look; } lkr_col;   /* key (2026-12-19, user: key doors): "key": true = the original locked door (type 108) stands in it until its switch is on; the key turns it on */   /* sw / swon (2026-12-18): "switch": n + "open_when": "on" | "off" = the exit is open only while switch n is on / off */   /* lock: "locked": true = shut until the room is cleared (2026-12-16) */
 typedef struct { const lkc_elem *el; int ax, ay, ord; } lkr_item;
 static int lkr_item_cmp(const void *a, const void *b) { const lkr_item *p = (const lkr_item *)a, *q = (const lkr_item *)b; int s = (p->ax + p->ay) - (q->ax + q->ay); if (s) return s; if (p->ax != q->ax) return p->ax - q->ax; return p->ord - q->ord; }
 
@@ -321,7 +371,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
     int d = lkr_dir(dd && dd->s ? dd->s : NULL), wd = w && w->t == 1 ? (int)w->n : 1;
     for (i = 0; i < wd && ncol < 32; i++) { lkr_col *q = &cols[ncol++]; int sdx = (d == 0 || d == 2) ? i : 0, sdy = (d == 0 || d == 2) ? 0 : i;
       q->door[0] = lkj_i(at, 0, 0) + sdx; q->door[1] = lkj_i(at, 1, 0) + sdy; q->to = to && to->t == 1 ? (int)to->n : 0; q->to_at[0] = lkj_i(ta, 0, 0) + sdx; q->to_at[1] = lkj_i(ta, 1, 0) + sdy; q->dir = d; q->i = i;
-      q->look = lkr_look(c, lk && lk->s ? lk->s : NULL); q->has = d < 4;
+      q->look = lkr_look(c, lk && lk->s ? lk->s : NULL); q->has = d < 4; { lkj *lo = lkj_get(e, "locked"), *sw = lkj_get(e, "switch"), *ow = lkj_get(e, "open_when"); q->lock = lo && lo->t == 5; q->sw = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n : -1; q->swon = !(ow && ow->s && !strcmp(ow->s, "off")); { lkj *ky = lkj_get(e, "key"); q->key = ky && ky->t == 5 && q->sw >= 0; if (q->key) q->swon = 1; } }
       if (q->has) { q->corr[0] = q->door[0] + lkr_exd[d][0]; q->corr[1] = q->door[1] + lkr_exd[d][1]; q->warp[0] = q->door[0] + 2 * lkr_exd[d][0]; q->warp[1] = q->door[1] + 2 * lkr_exd[d][1]; }
       else { q->warp[0] = q->door[0]; q->warp[1] = q->door[1]; } } }
   for (i = 0; i < ncol; i++) { lkr_col *q = &cols[i]; int h;
@@ -437,7 +487,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           if (!((rr.kind == (nw ? 'X' : 'Y') && rr.cx == wx && rr.cy == wy) || (!k && rr.kind == 'T' && rr.cx == lx && rr.cy == ly))) continue;
           ox = sx - x0; oy = sy - y0 + PAD; if (ox >= 0 && oy >= 0 && ox < PW && oy < PH + PAD) { terr[oy * PW + ox] = col; torg[oy * PW + ox] = 0; terrset[oy * PW + ox] = 1; amk[oy * PW + ox] = 0; } } } }
   }
-  R = (lkr_room *)calloc(1, sizeof *R); R->room = room; R->tpl = tpl; R->W = PW; R->H = PH + PAD; R->U0 = x0 + 1184; R->V0 = y0 - PAD + 192;
+  R = (lkr_room *)calloc(1, sizeof *R); { lkj *cf = lkj_get(spec, "clear_flag"); R->cflag = cf && cf->t == 1 && cf->n >= 0 && cf->n < 208 ? (int)cf->n : -1; } R->room = room; R->tpl = tpl; R->W = PW; R->H = PH + PAD; R->U0 = x0 + 1184; R->V0 = y0 - PAD + 192;
   R->pic = (uint16_t *)malloc(sizeof(uint16_t) * (size_t)R->W * R->H); R->z16 = (int16_t *)malloc(sizeof(int16_t) * (size_t)R->W * R->H); R->org = c->borg ? (uint32_t *)malloc(sizeof(uint32_t) * (size_t)R->W * R->H) : NULL;
   for (i = 0; i < R->W * R->H; i++) { R->pic[i] = terr[i]; R->z16[i] = -32768; if (R->org) R->org[i] = torg[i]; }   /* org: texture mods (tools/patch_texmod.py) */
   for (y = 0; y < PH; y++) for (x = 0; x < PW; x++) { if (zset[y * PW + x]) { R->z16[(y + PAD) * PW + x] = zbuf[y * PW + x]; continue; } { lkr_ray r = lkr_cast(&HF, x0 + x + .5, y0 + y + .5); if (r.ok) R->z16[(y + PAD) * PW + x] = (int16_t)nearbyint(16 * r.z); } }   /* the terrain pass already cast most of them */
@@ -456,9 +506,13 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
       R->pl = (int16_t (*)[5])calloc((size_t)ni * 8 + 1, sizeof *R->pl); R->rows = (int16_t (*)[9])calloc((size_t)ni * 2 + 2, sizeof *R->rows); R->mesh = calloc((size_t)ni + 1, sizeof *R->mesh);
       for (i = 0; i < ni; i++) { const lkc_elem *m = it[i].el; int ax = it[i].ax, ay = it[i].ay, base = lkr_get(&hm, ax, ay), gx = ax + 12, gy = ay + 12;
         for (k = 0; k < m->nfp; k++) { int cx = ax + m->fpo[k][0] + 12, cy = ay + m->fpo[k][1] + 12, h; if (cx < 0 || cy < 0 || cx >= LKR_N || cy >= LKR_N || !inr[cx][cy]) continue;
-          h = ((m->fpw[k] >> 8) & 15) - m->g; if (h < 0) h = 0; h += base; w[cx][cy] = (uint16_t)((m->fpw[k] & 0xF000) | ((h > 15 ? 15 : h) << 8)); }
+          h = ((m->fpw[k] >> 8) & 15) - m->g; if (h < 0) h = 0; h += base; R->objc[cy * 74 + cx] = 1; w[cx][cy] = (uint16_t)((m->fpw[k] & 0xF000) | ((h > 15 ? 15 : h) << 8) | ((m->fpw[k] & 0x3F) == 0x0E ? 0x0E : 0)); }   /* floor type $0E = shop COUNTER kept (2026-12-18, church: an item set down there makes the shopkeeper / priest ask, EB_ShopItem; the lectern of the Massan church 597 is one) */
         for (k = 0; k < m->npl; k++) { int16_t *p = R->pl[R->npl++]; p[0] = (int16_t)room; p[1] = m->plm[k]; p[2] = (int16_t)nearbyint(4.0 * (gx * 16 + m->plo[k][0])); p[3] = (int16_t)nearbyint(4.0 * (gy * 16 + m->plo[k][1])); p[4] = (int16_t)(base * 16 + m->plo[k][2]); }
-        if (m->plantcells) { int16_t *q = R->rows[R->nrow++]; q[0] = (int16_t)room; q[1] = 14; q[2] = (int16_t)gx; q[3] = (int16_t)gy; q[4] = (int16_t)gx; q[5] = (int16_t)gy; }
+        if (m->plantcells == 2) { int16_t *q = R->rows[R->nrow++]; int x0 = gx, y0 = gy, x1 = gx, y1 = gy;   /* "flat" (2026-12-18, objects without a light model yet): their cells cast and carry no shape (light op 1), no automatic box */
+          for (k = 0; k < m->nfp; k++) { const int cx = gx + m->fpo[k][0], cy = gy + m->fpo[k][1]; if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy; }
+          q[0] = (int16_t)room; q[1] = 1; q[2] = (int16_t)x0; q[3] = (int16_t)y0; q[4] = (int16_t)x1; q[5] = (int16_t)y1;
+          q = R->rows[R->nrow++]; q[0] = (int16_t)room; q[1] = 12; q[2] = (int16_t)x0; q[3] = (int16_t)y0; q[4] = (int16_t)x1; q[5] = (int16_t)y1; q[6] = (int16_t)(base * 16); q[7] = 1; }   /* + op 12 "ground" with replace: the light sees these cells at the floor height (a raised walkable top such as the log pile cast a terrace shadow) */
+        else if (m->plantcells) { int16_t *q = R->rows[R->nrow++]; q[0] = (int16_t)room; q[1] = 14; q[2] = (int16_t)gx; q[3] = (int16_t)gy; q[4] = (int16_t)gx; q[5] = (int16_t)gy; }
         if (m->mesh) { int dx = (gx - m->src[0]) * 16, dy = (gy - m->src[1]) * 16, dz = base * 16 - m->src[2], mi = R->nmesh++, n2 = 0; int16_t *q = R->rows[R->nrow++]; uint32_t t;
           q[0] = (int16_t)room; q[1] = 5; q[2] = (int16_t)(m->a[0] + dx / 16); q[3] = (int16_t)(m->a[1] + dy / 16); q[4] = (int16_t)(m->a[2] + dx / 16); q[5] = (int16_t)(m->a[3] + dy / 16); q[6] = (int16_t)mi; q[7] = m->a[5]; q[8] = (int16_t)(m->a[6] == -999 ? -999 : m->a[6] + dz);
           R->mesh[mi].su = m->su; R->mesh[mi].tn = m->tn; R->mesh[mi].cells = (int16_t (*)[4])calloc(m->nc + 1, sizeof *R->mesh[mi].cells);
@@ -476,6 +530,8 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
       for (e = (a = lkj_get(spec, "ladders")) ? a->v : NULL; e; e = e->next) { lkj *dd = lkj_at(e, 2); const int lx = lkj_i(e, 0, 0), ly = lkj_i(e, 1, 0), nw = dd && dd->s && !strcmp(dd->s, "NW"), f = lkr_get(&hm, lx, ly), t = lkr_get(&hm, nw ? lx - 1 : lx, nw ? ly : ly - 1);
         if (f == LKR_NONE || t == LKR_NONE || t <= f || lx + 12 < 0 || ly + 12 < 0 || lx + 12 >= LKR_N || ly + 12 >= LKR_N || (w[lx + 12][ly + 12] & 0x4000)) continue;
         w[lx + 12][ly + 12] = (uint16_t)((w[lx + 12][ly + 12] & 0x0F00) | (nw ? 0x0B : 0x0C)); }   /* the foot cell: floor type ladder ($0B NW / $0C NE, FORMATS) = the game's own climbing */
+      { lkj *bl = lkj_get(spec, "below"); if (bl && bl->t == 1 && bl->n >= 0) { int px2, py2;   /* a room below (2026-12-19, user: 'holes made with the Room eraser, a room below set, cannot fall in'): EVERY hole inside the room becomes FLOOR_PIT $07 (as the original's pits: walkable, the fall leads into the room below) */
+          for (px2 = 0; px2 < W; px2++) for (py2 = 0; py2 < Hh; py2++) { const int cx = px2 + 12, cy = py2 + 12; if (cx < LKR_N && cy < LKR_N && !inr[cx][cy] && w[cx][cy] == 0x4000) w[cx][cy] = 0x0007; } } }
       static uint8_t exd[LKR_N][LKR_N]; memset(exd, 0, sizeof exd);   /* the exits' door cells (figures are left out there: Nigel walks through them) */
       /* exits: door / corridor / warp cells */
       for (i = 0; i < ncol; i++) { lkr_col *q = &cols[i]; int cx = q->door[0] + 12, cy = q->door[1] + 12, h8; static const int FT[5] = { 1, 2, 3, 4, 6 };
@@ -483,12 +539,75 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         const int up = q->has && (q->dir == 0 || q->dir == 3);   /* top edges (NE / NW): the door type goes on the cell OUTSIDE the edge, as the original (451: the edge row $2001 / $2101) - the transition fires there, not one cell early (user rec_20261211_2309) */
         h8 = w[cx][cy] & 0x0F00; w[cx][cy] = (uint16_t)(h8 | (up ? 0 : FT[q->dir]));
         if (q->has) { int a1 = q->corr[0] + 12, b1 = q->corr[1] + 12, a2 = q->warp[0] + 12, b2 = q->warp[1] + 12; if (a1 >= 0 && b1 >= 0 && a1 < LKR_N && b1 < LKR_N) w[a1][b1] = (uint16_t)(0x2000 | h8 | (up ? FT[q->dir] : 0)); if (a2 >= 0 && b2 >= 0 && a2 < LKR_N && b2 < LKR_N) w[a2][b2] = (uint16_t)(0x2006 | h8); }   /* corridor / warp cell: flag $2 + the door's height (warp: type 6 = ApplyWarpAtPlayerTile) (2026-12-12: was 0x2100 | h8 = the height OR 1 -> one step too high on even floors, user had to jump) */
+        /* key door (2026-12-19): the runtime (patch_ownfoe.py v39) types this door cell as the key door floor while it is shut and puts the door + the block one cell further out (as the original: the door on the edge line) */
+        if ((q->lock || q->sw >= 0) && q->has && R->nlock < 32) { R->lock[R->nlock][0] = (int16_t)cx; R->lock[R->nlock][1] = (int16_t)cy; R->lock[R->nlock][2] = (int16_t)(q->dir | (q->key ? (q->i == 0 ? 8 : 16) : 0));   /* key door: 8 = its door stands here (the exit's first cell, as the original), 16 = the exit's other cells (no second door) */ R->lock[R->nlock][3] = (int16_t)(h8 >> 8); R->lock2[R->nlock][0] = (int16_t)q->lock; R->lock2[R->nlock][1] = (int16_t)q->sw; R->lock2[R->nlock][2] = (int16_t)q->swon; R->nlock++; }   /* (2026-12-16) */
         if (R->nex < 32) { uint8_t *xe = R->ex[R->nex++]; xe[0] = (uint8_t)((up ? q->corr[0] : q->warp[0]) + 12); xe[1] = (uint8_t)((up ? q->corr[1] : q->warp[1]) + 12);   /* NE / NW: the walk-out fires while Nigel is ON the typed cell (outside the edge), and ApplyWarpAtPlayerTile $00A0C2 compares his tile with the list: that cell */ xe[2] = (uint8_t)(q->to >> 8); xe[3] = (uint8_t)q->to; xe[4] = (uint8_t)q->to_at[0]; xe[5] = (uint8_t)q->to_at[1]; } }
+      { lkj *ca = lkj_get(spec, "chests"), *ce;   /* chests (2026-12-16): {"at": [x, y], "face": 0..3, "item": id | "gold": amount, "mark": n, "after_clear": true} */
+        for (ce = ca && ca->t == 3 ? ca->v : NULL; ce && R->nchest < 12; ce = ce->next) { lkj *at = lkj_get(ce, "at"), *fc = lkj_get(ce, "face"), *it = lkj_get(ce, "item"), *gd = lkj_get(ce, "gold"), *mk = lkj_get(ce, "mark"), *af = lkj_get(ce, "after_clear"), *cs = lkj_get(ce, "switch"), *cw = lkj_get(ce, "show_when");
+          const int cx = lkj_i(at, 0, -1), cy = lkj_i(at, 1, -1); struct lkr_chest *C = &R->chest[R->nchest];
+          if (cx < 0 || cy < 0 || cx + 12 >= LKR_N || cy + 12 >= LKR_N || !inr[cx + 12][cy + 12] || (w[cx + 12][cy + 12] & 0x4000) || exd[cx + 12][cy + 12]) { fprintf(stderr, "compose: chest at %d,%d left out (no free floor cell)\n", cx, cy); continue; }
+          C->x = cx + 12; C->y = cy + 12; C->h = lkr_get(&hm, cx, cy); C->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 1;
+          C->gold = gd && gd->t == 1 ? (int)gd->n : 0; if (C->gold < 0) C->gold = 0; if (C->gold > 30000) C->gold = 30000;
+          C->content = C->gold > 0 ? 0x3A : it && it->t == 1 && it->n >= 0 && it->n <= 0x3F && !(it->n >= 0x3A && it->n <= 0x3D) ? (int)it->n : 0x3F;
+          C->mark = mk && mk->t == 1 && mk->n >= 0 && mk->n < 208 ? (int)mk->n : -1; C->after = af && af->t == 5; C->sw = cs && cs->t == 1 && cs->n >= 0 && cs->n < 208 ? (int)cs->n : -1; C->swon = !(cw && cw->s && !strcmp(cw->s, "off")); R->nchest++; } }
+      { lkj *ta = lkj_get(spec, "triggers"), *te;   /* trigger areas (2026-12-17): {"area": [x0, y0, x1, y1], "do": ["fight", ...]} in editor cells; unknown action names are left out (a newer file in an older game) */
+        for (te = ta && ta->t == 3 ? ta->v : NULL; te && R->ntrig < 16; te = te->next) { lkj *ar = lkj_get(te, "area"), *dd = lkj_get(te, "do"), *de; struct lkr_trig *T = &R->trig[R->ntrig];
+          int x0 = lkj_i(ar, 0, -1), y0 = lkj_i(ar, 1, -1), x1 = lkj_i(ar, 2, -1), y1 = lkj_i(ar, 3, -1), t;
+          if (x0 > x1) { t = x0; x0 = x1; x1 = t; } if (y0 > y1) { t = y0; y0 = y1; y1 = t; }
+          if (x0 < 0 || y0 < 0 || x1 + 12 >= LKR_N || y1 + 12 >= LKR_N) { fprintf(stderr, "compose: trigger area %d,%d..%d,%d left out (outside the room)\n", x0, y0, x1, y1); continue; }
+          T->x0 = x0 + 12; T->y0 = y0 + 12; T->x1 = x1 + 12; T->y1 = y1 + 12; T->acts = lkr_tacts(dd); { lkj *sw = lkj_get(te, "switch"); T->sw = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n : -1; }
+          if (T->sw < 0) T->acts &= ~(LKR_TA_SWON | LKR_TA_SWOFF);
+          T->npage = 0; if (T->acts & LKR_TA_TEXT) T->npage = lkr_tpages(te, T->page); if (!T->npage) T->acts &= ~LKR_TA_TEXT;   /* 'text' without a page does nothing */
+          if (T->acts) R->ntrig++; else { for (t = 0; t < T->npage; t++) free(T->page[t]); T->npage = 0; } } }
+      { lkj *pa = lkj_get(spec, "plates"), *pe;   /* FLOOR SWITCHES (2026-12-18): {"at": [x, y], "kind": "round" | "square", "switch": n, "hold": true, "do": ["switch_on", "fight", ...]} in editor cells; without "do" a plate with a switch turns it on */
+        for (pe = pa && pa->t == 3 ? pa->v : NULL; pe && R->nplate < 12; pe = pe->next) { lkj *at = lkj_get(pe, "at"), *kd = lkj_get(pe, "kind"), *sw = lkj_get(pe, "switch"), *hd = lkj_get(pe, "hold"), *dd = lkj_get(pe, "do"), *md = lkj_get(pe, "mode");
+          const int px = lkj_i(at, 0, -1), py = lkj_i(at, 1, -1); struct lkr_plate *P = &R->plate[R->nplate];
+          if (px < 0 || py < 0 || px + 12 >= LKR_N || py + 12 >= LKR_N || !inr[px + 12][py + 12] || (w[px + 12][py + 12] & 0x4000) || exd[px + 12][py + 12]) { fprintf(stderr, "compose: floor switch at %d,%d left out (no free floor cell)\n", px, py); continue; }
+          P->x = px + 12; P->y = py + 12; P->h = lkr_get(&hm, px, py); P->kind = kd && kd->s && !strcmp(kd->s, "square"); P->sw = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n : -1; P->hold = hd && hd->t == 5 ? 1 : md && md->s && !strcmp(md->s, "toggle") ? 2 : 0;   /* 0 stays on, 1 only while pressed, 2 (2026-12-18, user) toggles at every new press */
+          P->acts = dd ? lkr_tacts(dd) : LKR_TA_SWON; if (P->sw < 0) P->acts &= ~(LKR_TA_SWON | LKR_TA_SWOFF);
+          P->npage = 0; if (P->acts & LKR_TA_TEXT) P->npage = lkr_tpages(pe, P->page); if (!P->npage) P->acts &= ~LKR_TA_TEXT; R->nplate++; } }
       { lkj *fa = lkj_get(spec, "figures"), *fe; int nf = fa && fa->t == 3 ? fa->len : 0, k;   /* own figures: their cells are blocked (stage 1: standing figures; Nigel walks around them); 2026-12-12 bug test: after exits / stairs / objects, a figure on a cell that is not free plain floor (exit door / corridor, stair, object, water, wall) is left out (on the cell behind a top exit it made the exit check FAIL the whole room) */
         R->fig = (lkr_figure *)calloc((size_t)nf + 1, sizeof *R->fig);
         for (fe = fa && fa->t == 3 ? fa->v : NULL; fe; fe = fe->next) { lkj *fk = lkj_get(fe, "fig"), *at = lkj_get(fe, "at"), *fc = lkj_get(fe, "face"), *nm = lkj_get(fe, "name"), *tk = lkj_get(fe, "talk"); lkr_figure *F = &R->fig[R->nfig];
           int fi = lkr_figure_of(c, fk && fk->s ? fk->s : NULL), fx = lkj_i(at, 0, -1), fy = lkj_i(at, 1, -1);
-          if (fi < 0 || fx < 0 || fy < 0 || fx + 12 >= LKR_N || fy + 12 >= LKR_N || !inr[fx + 12][fy + 12] || (w[fx + 12][fy + 12] & 0x60FF) || exd[fx + 12][fy + 12]) { fprintf(stderr, "compose: figure %s at %d,%d left out\n", fk && fk->s ? fk->s : "?", fx, fy); continue; }
+          if (fi < 0 || fx < 0 || fy < 0 || fx + 12 >= LKR_N || fy + 12 >= LKR_N || (c->fig[fi].group != 6 && (!inr[fx + 12][fy + 12] || (w[fx + 12][fy + 12] & 0x60FF) || exd[fx + 12][fy + 12]))) {   /* (2026-12-19: a moving platform may hover over a hole) */ fprintf(stderr, "compose: figure %s at %d,%d left out\n", fk && fk->s ? fk->s : "?", fx, fy); continue; }
+          if (c->fig[fi].group == 2) {   /* a chest (2026-12-16, room editor tab 'Chests'): the original wooden chest, loaded with the room's entities (tools/patch_ownfoe.py v16) */
+            lkj *it = lkj_get(fe, "item"), *gd = lkj_get(fe, "gold"), *mk = lkj_get(fe, "mark"), *af = lkj_get(fe, "after_clear"), *cs = lkj_get(fe, "switch"), *cw = lkj_get(fe, "show_when");
+            if (R->nchest >= 12) { fprintf(stderr, "compose: chest at %d,%d left out (at most 12 per room)\n", fx, fy); continue; }
+            { struct lkr_chest *C = &R->chest[R->nchest++]; C->x = fx + 12; C->y = fy + 12; C->h = lkr_get(&hm, fx, fy); C->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 0;
+              { const int box = !strcmp(c->fig[fi].key, "chest_box"); if (box) C->face = (C->face == 0 || C->face == 1) ? 1 : 2; else C->face = (C->face == 0 || C->face == 1) ? 0 : 3; }   /* the wooden chest = facing 0 / 3 (its NE / NW side), 'chest_box' = 1 / 2 (the flat side); measured 2026-12-16 */
+              C->gold = gd && gd->t == 1 ? (int)gd->n : 0; if (C->gold < 0) C->gold = 0; if (C->gold > 30000) C->gold = 30000;
+              C->content = C->gold > 0 ? 0x3A : it && it->t == 1 && it->n >= 0 && it->n <= 0x3F && !(it->n >= 0x3A && it->n <= 0x3D) ? (int)it->n : 0x3F;
+              C->mark = mk && mk->t == 1 && mk->n >= 0 && mk->n < 208 ? (int)mk->n : -1; C->after = af && af->t == 5; C->sw = cs && cs->t == 1 && cs->n >= 0 && cs->n < 208 ? (int)cs->n : -1; C->swon = !(cw && cw->s && !strcmp(cw->s, "off")); }
+            continue; }
+          if (c->fig[fi].group == 6) {   /* a moving platform (2026-12-19): the original entity + a script from its path */
+            lkj *hh = lkj_get(fe, "h"); if (R->nplat >= 8) { fprintf(stderr, "compose: platform at %d,%d left out (at most 8 per room)\n", fx, fy); continue; }
+            { lkj *pa = lkj_get(fe, "path"), *pe; int px[18], py[18], np = 0, k2;   /* pits (2026-12-19, user): the HOLE cells along the path (+1 around) become FLOOR_PIT $07 at height 0 (walkable; the game's pit = a fall into the room "below", else back to the last firm cell) - holes are walls, Nigel could not ride across */
+              px[np] = fx; py[np++] = fy; for (pe = pa && pa->t == 3 ? pa->v : NULL; pe && np < 17; pe = pe->next) { px[np] = lkj_i(pe, 0, fx); py[np++] = lkj_i(pe, 1, fy); } px[np] = fx; py[np++] = fy;
+              for (k2 = 0; k2 + 1 < np; k2++) { const int sx[2] = { px[k2], px[k2 + 1] }, sy[2] = { py[k2], py[k2 + 1] }; int seg, gx, gy;   /* each leg: x first, then y (as lkr_pl_leg) */
+                for (seg = 0; seg < 2; seg++) { const int ax = seg ? sx[1] : sx[0], bx = sx[1], ay = sy[0], by = seg ? sy[1] : sy[0];
+                  for (gx = (ax < bx ? ax : bx) - 1; gx <= (ax > bx ? ax : bx) + 1; gx++) for (gy = (ay < by ? ay : by) - 1; gy <= (ay > by ? ay : by) + 1; gy++) { const int cx = gx + 12, cy = gy + 12;
+                    if (cx >= 0 && cy >= 0 && cx < LKR_N && cy < LKR_N && !inr[cx][cy] && w[cx][cy] == 0x4000) w[cx][cy] = 0x0007; } } } }
+            { struct lkr_plat *P = &R->plat[R->nplat++]; P->type = c->fig[fi].type; P->x = fx + 12; P->y = fy + 12; P->h = hh && hh->t == 1 ? (int)hh->n : lkr_get(&hm, fx, fy); P->n = lkr_pl_script(fe, fx, fy, P->h, P->scr); }
+            continue; }
+          if (c->fig[fi].group == 4) {   /* a thing Nigel lifts (2026-12-18): crate / vase, loaded with the room's entities (its cell stays free: the game's entity blocks it) */
+            if (R->nlift >= 12) { fprintf(stderr, "compose: %s at %d,%d left out (at most 12 per room)\n", c->fig[fi].key, fx, fy); continue; }
+            { struct lkr_lift *L = &R->lift[R->nlift++]; L->type = c->fig[fi].type; L->x = fx + 12; L->y = fy + 12; L->h = lkr_get(&hm, fx, fy); }
+            continue; }
+          { lkj *ft = lkj_get(fe, "fight"), *wv = lkj_get(fe, "wave"); if (ft && ft->t == 5) {   /* (2026-12-16: "miro_1" fighting = type 159 "miro_2", see E->type) */   /* a fighting enemy (2026-12-14): no own figure, the game's entity code runs it; its cell stays free */
+              { lkj *cn = lkj_get(fe, "count"); const int wn = wv && wv->t == 5 ? 1 : wv && wv->t == 1 && wv->n > 0 ? (wv->n > 9 ? 9 : (int)wv->n) : 0, cnt = cn && cn->t == 1 ? (cn->n < 1 ? 1 : cn->n > 20 ? 20 : (int)cn->n) : 1;
+                /* 2026-12-16 (user: numbered waves, a placed enemy = a troop with a count): "wave": 0 = from the start, 1..9 = comes when everything before it is defeated (old files: true = 1); "count": 1..20 copies on the nearest free floor cells around its cell */
+                int got = 0, rr;
+                for (rr = 0; rr <= 8 && got < cnt; rr++) { int dx, dy; for (dy = -rr; dy <= rr && got < cnt; dy++) for (dx = -rr; dx <= rr && got < cnt; dx++) { const int cx2 = fx + dx, cy2 = fy + dy, gx = cx2 + 12, gy = cy2 + 12; int q, taken = 0;
+                    if ((dx > -rr && dx < rr && dy > -rr && dy < rr) || gx < 0 || gy < 0 || gx >= LKR_N || gy >= LKR_N || !inr[gx][gy] || (w[gx][gy] & 0x60FF) || exd[gx][gy]) continue;   /* (the ring rr only; free floor, no exit / stairs / object / water) */
+                    for (q = 0; q < R->nfoe; q++) if (R->foe[q].x == cx2 && R->foe[q].y == cy2) taken = 1;
+                    for (q = 0; q < R->nchest; q++) if (R->chest[q].x == gx && R->chest[q].y == gy) taken = 1;
+                    { lkj *f2; for (f2 = fa->v; f2 && !taken; f2 = f2->next) { lkj *a2 = lkj_get(f2, "at"), *g2 = lkj_get(f2, "fight"); if (f2 != fe && !(g2 && g2->t == 5) && lkj_i(a2, 0, -1) == cx2 && lkj_i(a2, 1, -1) == cy2) taken = 1; } }   /* (an own figure stands there) */
+                    if (taken) continue;
+                    if (R->nfoe >= 72) { fprintf(stderr, "compose: fighting enemy %s at %d,%d left out (at most 72 per room)\n", fk && fk->s ? fk->s : "?", cx2, cy2); got = cnt; break; }
+                    { struct lkr_foe *E = &R->foe[R->nfoe++]; E->type = !strcmp(c->fig[fi].key, "miro_1") ? 159 : c->fig[fi].type;   /* (Miro of Mir Tower, type 0, has 0 HP: a fighting Miro is the Cave Miro, same picture; user 2026-12-16) */ E->x = cx2; E->y = cy2; E->h = lkr_get(&hm, cx2, cy2); E->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2; E->wave = wn; } got++; } }
+                if (got < cnt) fprintf(stderr, "compose: enemy %s at %d,%d: only %d of %d found free floor around it\n", fk && fk->s ? fk->s : "?", fx, fy, got, cnt); }
+              continue; } }
           F->fig = fi; F->x = fx; F->y = fy; F->h = lkr_get(&hm, fx, fy); F->face = fc && fc->t == 1 ? ((int)fc->n & 3) : 2;
           { lkj *mv = lkj_get(fe, "move"), *ar = lkj_get(fe, "area"); F->move = mv && mv->s && !strcmp(mv->s, "walk"); F->area = ar && ar->t == 1 ? (int)ar->n : 2; if (F->area < 1) F->area = 1; if (F->area > 6) F->area = 6; }   /* stage 2: "move": "walk" = walks around within "area" cells of its place */
           { lkj *sp = lkj_get(fe, "speed"); const int v = sp && sp->t == 1 ? (int)sp->n : c->fig[fi].speed; F->speed = v >= 8 ? 8 : v >= 4 ? 4 : v >= 2 ? 2 : 1;   /* "speed": units per frame 1 / 2 / 4 / 8 (the original's SpeedLUT steps; default: the figure's own, roomkit/figures.json) */
@@ -496,6 +615,8 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           snprintf(F->name, sizeof F->name, "%s", nm && nm->s ? nm->s : "");
           { lkj *t0 = tk && tk->t == 3 ? tk->v : NULL, *pg = t0 ? lkj_get(t0, "pages") : NULL, *pe; for (pe = pg && pg->t == 3 ? pg->v : NULL; pe && F->npage < LKR_PAGES; pe = pe->next) if (pe->s) F->page[F->npage++] = strdup(pe->s); }
           w[fx + 12][fy + 12] |= 0x4000; R->nfig++; } (void)k; }
+      { int t, fight = 0; for (t = 0; t < R->ntrig; t++) fight |= R->trig[t].acts & LKR_TA_FIGHT;
+        if (fight) for (t = 0; t < R->nfoe; t++) R->foe[t].wave++; }   /* a 'fight' trigger: nobody is there from the start, every wave comes one later (wave 1 = the old 'from the start'); the game holds them until the area is stepped on */
       for (y = 0; y < LKR_N; y++) for (x = 0; x < LKR_N; x++) R->hm[y * 74 + x] = w[x][y];
       /* start: the room file's, else the cell nearest the front centre with 2 free cells all around */
       { lkj *st = lkj_get(spec, "start"); if (st && st->t == 3) { R->sx = lkj_i(st, 0, 0); R->sy = lkj_i(st, 1, 0); }

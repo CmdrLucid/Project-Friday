@@ -33,7 +33,7 @@ LANDSTALKER_OWNFIG_LOG=1 = test aid (talk probes, layer builds).
 Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp [late]"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFIG v7"   # v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
+VER = "LK_OWNFIG v10"   # v10 (2026-12-19, user: Nigel standing on the fox further NW was still drawn behind it): a game figure whose feet are at or above an own figure's top (16 (h + fh) units) is in front of all its pixels (a box never hides what stands above its top); v9 (2026-12-19, user: Nigel standing on the placed fox was drawn behind it): a game figure pixel at or above the own figure pixel's height is in front (the scenery's height rule, foot height clamp of LK_OWNROOM v32); v8 (2026-12-18): lk_of_say, the text box for the trigger areas' / floor switches' action 'text' (tools/patch_ownfoe.py v30); v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
 LATE = len(sys.argv) > 2 and sys.argv[2] == "late"
 
 p = os.path.join(root, "src/func_table.c")
@@ -112,6 +112,15 @@ int lk_of_px(int room, int U, int V, int *kk, int *gv, int *tg) {   /* for the o
   c = o->col[j * o->W + i]; if (c == 0xFFFF) return -1;
   *kk = o->k[j * o->W + i]; *gv = o->gv[j * o->W + i]; *tg = o->id[j * o->W + i] < 40 ? 200 + o->id[j * o->W + i] : 0; return c;
 }
+int lk_of_top(int room, int U, int V) {   /* v10: top height (units = picture rows) of the own figure drawn at image point (U, V); 32767 = none */
+  const lk_of_t *o = lk_of_get(room); int i, j, f;
+  if (!o || !o->id) return 32767;
+  i = U - o->U0; j = V - o->V0;
+  if (i < 0 || j < 0 || i >= o->W || j >= o->H || o->col[j * o->W + i] == 0xFFFF) return 32767;
+  f = o->id[j * o->W + i]; if (f >= o->n) return 32767;
+  { static int off = -1; if (off < 0) off = getenv("LANDSTALKER_OWNFIG_NOTOP") != NULL; if (off) return 32767; }   /* test aid: v9 drawing (no top rule), for before / after pictures */
+  return 16 * (o->f[f].h + o->f[f].fh);
+}
 static int lk_of_isqrt(int v) { int r = 0; while ((r + 1) * (r + 1) <= v) r++; return r; }   /* (distances up to ~1200 units) */
 int lk_of_light(int room, int16_t (*out)[4], int max) {   /* v2: the own figures for the light's figure list, nearest to Nigel first: world foot x, y, z, tag 200 + index (figures 40.. get no tag) */
   const lk_of_t *o = lk_of_get(room); int n = 0, i, j, d[LK_OF_MAXF], ord[LK_OF_MAXF]; const int px = bus_read16(0xFF5414u), py = bus_read16(0xFF5416u);
@@ -176,6 +185,15 @@ static void lk_of_h_ct(void) {   /* CheckTalk $006E20: the game's entities first
     for (k = 0; k < 8; k++) g_m68k.d[k] = sd[k]; for (k = 0; k < 7; k++) g_m68k.a[k] = sa[k]; }
   bus_write8(0xFF0F8Eu, (uint8_t)(bus_read8(0xFF0F8Eu) & 0x60)); bus_write8(0xFF113Du, 0x60);   /* loc_6F5A: the button is used up */
   g_m68k.flag_C = true;
+}
+void lk_of_say(char *const *page, int n) {   /* v8: these pages in the game's text box, as a figure talks (tools/patch_ownfoe.py v30: a trigger area's / floor switch's action 'text'); called from the game loop step */
+  uint32_t sd[8], sa[7]; int k;
+  if (n <= 0 || !lk_of_o_ics) return;
+  for (k = 0; k < 8; k++) sd[k] = g_m68k.d[k]; for (k = 0; k < 7; k++) sa[k] = g_m68k.a[k];
+  for (k = 0; k < n; k++) { lk_of_enc(page[k], k == n - 1); lk_of_pend = 1; g_m68k.d[0] = 0x004D; lk_call(0x028DACu); }   /* DisplayTextFromScriptWord (carrier id; InitCompString serves the page) */
+  lk_of_pend = 0; lk_call(0x028FB8u);   /* ClearTextbox */
+  for (k = 0; k < 8; k++) g_m68k.d[k] = sd[k]; for (k = 0; k < 7; k++) g_m68k.a[k] = sa[k];
+  bus_write8(0xFF0F8Eu, (uint8_t)(bus_read8(0xFF0F8Eu) & 0x60)); bus_write8(0xFF113Du, 0x60);   /* the button that closed the box is used up (as loc_6F5A after a talk) */
 }
 static lk_of_t *lk_of_cur;   /* v4: own room with figures the game is in (set by the game loop step) */
 void lk_of_curclear(void) { lk_of_cur = NULL; }
@@ -270,7 +288,7 @@ s = open(p).read()
 if not LATE and VER not in s:
     d = "static int16_t lk_or_spk[224][448];"
     assert s.count(d) == 1, "vdp_render.c: run patch_ownroom.py first"
-    s = s.replace(d, "extern int lk_of_px(int room, int U, int V, int *kk, int *gv, int *tg);   /* " + VER + " (tools/patch_ownfig.py) */\n" + d, 1)
+    s = s.replace(d, "extern int lk_of_px(int room, int U, int V, int *kk, int *gv, int *tg);   /* " + VER + " (tools/patch_ownfig.py) */\n" + "extern int lk_of_top(int room, int U, int V);\n" + d, 1)
     b = "      lk_o_shok[i] = (!black"
     assert s.count(b) == 1, "vdp_render.c: own renderer pixel loop changed"
     hook = ("      int lk_of_tg = 0;   /* v2: light tag of a drawn own figure pixel (read by the late part: lk_sf_t) */\n"
@@ -278,6 +296,7 @@ if not LATE and VER not in s:
             "        int U = ubase + x - lk_sm_sxn, V = vbase - lk_sm_syn, fk = 0, fg = 0, ft = 0, fc = lk_of_px(rm, U, V, &fk, &fg, &ft);\n"
             "        if (fc >= 0) { const int sok = sl >= 0 && sl < 224 && si >= 0 && si < 448, zs = lk_or_z(rm, U, V); int show = !(zs != -32768 && zs > fk - (V - 192) + 4);\n"
             "          if (show && src == 1 && (!sok || lk_or_spk[sl][si] == 32767 || lk_or_spk[sl][si] >= fk)) show = 0;   /* (>=: Nigel standing on a figure shares its depth) */\n"
+            "          if (show && src == 1 && sok) { int zn = lk_or_spk[sl][si] - (V - 192); if (zn < lk_or_spz[sl][si]) zn = lk_or_spz[sl][si]; if (fk - (V - 192) <= zn + 2 || lk_or_spz[sl][si] >= lk_of_top(rm, U, V) - 2) show = 0; }   /* (2026-12-19, user: Nigel standing ON a figure was drawn behind it: the height rule of the scenery - a game figure pixel at or above this figure pixel's height is in front) */\n"
             "          if (show) { int c = fc & 0x1FF; if (c && lk_o_lvl0) { int md = lk_o_darken(((c >> 6) & 7) << 9 | ((c >> 3) & 7) << 5 | (c & 7) << 1, lk_o_lvl0); c = ((md >> 9) & 7) << 6 | ((md >> 5) & 7) << 3 | ((md >> 1) & 7); }   /* fades as the room picture */\n"
             "            col = pixel_lut[1][c]; pick = 0; sp = 0; lk_of_tg = ft;   /* v5: sp = 0: the sprite under the figure is gone for the later effects (the Healing Boots glow shone through the figure, user) */ if (sok) { src = 1; lk_o_sprd[sl][si] = (int16_t)(line + fg - V); } else src = 3; } } }\n")
     s = s.replace(b, hook + b, 1)
