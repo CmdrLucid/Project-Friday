@@ -13,5 +13,5 @@ Start on the Deck (Godot 4.7.2 in `~/.local/bin/godot`):
 
 ## Open points before more models go into Godot (2026-12-20; the user will do them with Codex)
 1. **Game-ready Nigel:** `nigel_study/shoulder02/Nigel.glb` is 34.9 MB = render detail: 538,074 triangles, 309,413 vertices, 13 meshes, 454 morph targets (~20 MB geometry + ~11 MB not attributed by the quick parse, most likely morph buffers); textures only 2.7 MB (19 small PNG), 16 clips 0.9 MB, 34 joints. Typical stylised game hero: 10k..30k triangles, a few MB. Keep the Blender study as the source and export a game version: ~20k..30k triangles (bake the fine detail into normal maps), only the morph targets the clips use, plus a distant LOD. The Massan villagers (~4 MB each) should get the same check.
-2. **Bake procedural materials:** style-C models with procedural Blender materials (e.g. `massan_house_vc`) arrive WHITE in Godot; bake them to textures before the glb export.
+2. **Materials as image textures:** style-C models with procedural Blender materials (e.g. `massan_house_vc`) arrive WHITE in Godot. The user rebuilds the Massan house with Codex the way Nigel and the villagers are built (image textures in the glb; those arrive correctly in Godot), so no bake step is needed for it; the old `massan_house_A.glb` (pixel textures, study A) stays in the viewer until then.
 
