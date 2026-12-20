@@ -12,16 +12,8 @@
 - **Test your room:** start a test game from the file select, with your own Nigel (hearts, gear, gold, items).
 - **Tidier editor:** clearer menus, warnings, and all texts in every language.
 
-**Own rooms in the game**
-- Fights run smoothly even with dozens of enemies: no black frames or flickering figures.
-- Platforms, shadows and drawing order look right around Nigel and placed figures.
-- Safe landing after falls, and Gola no longer freezes the game.
-- The round jump shadow no longer shows on pillars or walls standing in front of it.
-
 **Game / options**
 - File select has an **Editor** entry; Start menu has "To File Select" above "Quit Game".
-- The Modern HUD shows the key count in own rooms.
-- Gaia rocks no longer go missing when many enemies are on screen.
 
 - Room editor and texture mods stay **early work in progress**.
 - Your settings, save files and mods keep working
