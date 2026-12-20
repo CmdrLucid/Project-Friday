@@ -9,6 +9,7 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
   materials can come later ('sonst gehen wir ueber alles mehrmals drueber', 2026-11-10). The light uses that same geometry.
 - Show the user clay previews (game view + turned 60 / 120 / 180 degrees) and wait for the OK before the next model. One model at a time.
 - Record every model in `MODELS.md` (game reference: rooms, cells, blocks, reference window; code; fit numbers; state; open points).
+- Massan character scale (user decision, 2026-12-20). Adults match Nigel, children are half his standing height. Measure the evaluated skin from sole to crown in Stand at frame 1, ignoring held props. Use `recipes/figure_height.py` for the shared targets. Bake the factor into vertices, rest bones and animated translations together. Check the exported GLB at unit scale.
 
 ## 2. Measuring
 - **Take the object's OWN pixels by COLOUR.** Plane A (layer A) also holds PAINTED SHADOWS of objects (church angel: dark olive 108,108,72 / 72,72,36 on the
@@ -85,6 +86,8 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - **FIGURES (statues) are not 'a few primitives fitted to the silhouette'** (2026-11-21, user on the Massan statue and the knight / Duke statue of room 31: 'das schaut nicht mal ansatzweise nach einer Baerensilhouette aus', 'der Herzog mit Schwert an der Huefte ... wie ein groesseres, schlankeres Nigel-Modell, Idle-Pose ... Scheitel'). A ring stack gave a lumpy column, ellipsoids / capsules gave a snowman and a jointed doll; the IoU (0.78 / 0.82) said nothing about whether it LOOKS like the figure, and an unbounded fit collapsed into discs and sticks. Before showing a figure: (1) identify WHAT it is (the Duke = Nigel's idle pose, not a striding knight; ask the user if unsure), (2) look at the clay preview next to the drawing at the same size and judge it honestly by eye, (3) a figure needs a sculpt approach like the church angel (own head, hair, limbs in the pose of a known character), not primitives. IoU is a check for the outline only.
 
 - **Big drawn rock faces / mountains over void (2026-11-27, room 503):** the wall FOOT is the game's barrier ($4F) line, the TOP is the drawn outline: extrude the outline along the view ray (1, 1, 1), z = (x + y) / 2 - Vsil(U), so every top point projects onto the silhouette (seen edge-on, no visible top face) and each front face ends exactly at the drawn top edge. Measure Vsil per picture column (topmost drawn pixel); straight stretches are exact lines (503: V = 623 - U / 2 = a face top at z 336). Per-cell heights cannot do this (jagged fronts = daylight bands).
+
+- Animated clothing (2026-12-20, Massan and Gumi). Separate decorative rings cut through the skirt when the knees lifted. Assign the border colours to consecutive rows of the same mesh so the cloth and trim share weights. Give the belt its own material to keep recolouring it from changing the freckles and paw pads.
 
 ## 4. Light side effects (every model is also a light shape)
 - A shape under or next to a FLAME moves the flame light (its position comes from the view ray of the flame's picture centre): check the light list

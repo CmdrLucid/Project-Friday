@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-879
-  - 583 entries, newest at the END; the last 12: 867 (2026-12-18) A new game without the intro: let...; 868 (2026-12-18) Workshop / editor texts never cont...; 869 (2026-12-18) Code that runs time-free (lk_no_ch...; 870 (2026-12-18) A new game made by hand must not k...; 871 (2026-12-18) Input scripts in own rooms: a plai...; 872 (2026-12-19) A frozen picture in an own room wi...; 873 (2026-12-19) The light's object extrusion (lk_l...; 874 (2026-12-19) A made entity record copies the te...; 875 (2026-12-19) Place original objects by MEASURIN...; 876 (2026-12-19) Holes (no floor) are WALLS for Nig...; 877 (2026-12-19) Own-room sprite order uses the cen...; 878 (2026-12-20) Own rooms have no tile priorities:...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-880
+  - 584 entries, newest at the END; the last 12: 868 (2026-12-18) Workshop / editor texts never cont...; 869 (2026-12-18) Code that runs time-free (lk_no_ch...; 870 (2026-12-18) A new game made by hand must not k...; 871 (2026-12-18) Input scripts in own rooms: a plai...; 872 (2026-12-19) A frozen picture in an own room wi...; 873 (2026-12-19) The light's object extrusion (lk_l...; 874 (2026-12-19) A made entity record copies the te...; 875 (2026-12-19) Place original objects by MEASURIN...; 876 (2026-12-19) Holes (no floor) are WALLS for Nig...; 877 (2026-12-19) Own-room sprite order uses the cen...; 878 (2026-12-20) Own rooms have no tile priorities:...; 879 (2026-12-20, remake only) Check figure height o...
 
 <!-- /TOC -->
 
@@ -876,3 +876,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-19) Holes (no floor) are WALLS for Nigel and entities, also in the air; anything that should be crossed or fallen into must be a real pit cell ($07).
 - (2026-12-19) Own-room sprite order uses the centre depth K: things a figure stands on / hovers above need explicit rules (rider via PlayerSupportingEntity $FF5430, platform above the head).
 - (2026-12-20) Own rooms have no tile priorities: every overlay that used 'low-priority plane pixel = ground' (round shadows) needs the own room's per-pixel 3D height instead. Present shots (LANDSTALKER_PRESENT_SHOT) are taken BEFORE the black veil is drawn; judge veils frame by frame on screen.
+- (2026-12-20, remake only) Check figure height on the posed mesh in Stand, excluding props. Measure again after GLB import. Compare the first and closing Walk samples and check the lowest foot vertex over the whole cycle. See remake/recipes/figure_height.py.

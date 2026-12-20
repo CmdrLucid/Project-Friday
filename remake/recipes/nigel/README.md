@@ -1,6 +1,6 @@
 # Nigel model and animation recipes
 
-These Blender 5.2 scripts preserve the steps that produced the 16-clip study on 2026-12-18.
+These Blender 5.2 scripts preserve the steps that produced the 16-clip study through 2026-12-20.
 The working files and previews on the Deck are under `~/.landstalker_remake/assets/nigel_study/`.
 Rebuilding writes to the separate `~/.landstalker_remake/assets/nigel_rebuild/` directory.
 The input and output paths in the table are relative to that directory.
@@ -34,20 +34,31 @@ In the run step the optional argument `-- --export-only` skips preview rendering
 | strike02.py | strike01/Nigel.blend | strike02/Nigel.blend |
 | jump02.py | strike02/Nigel.blend | jump02/Nigel.blend |
 | hit02.py | jump02/Nigel.blend | hit02/Nigel.blend |
+| palms01.py | hit02/Nigel.blend | palms01/Nigel.blend |
+| palms02.py | palms01/Nigel.blend | palms02/Nigel.blend |
+| palms03.py | palms02/Nigel.blend | palms03/Nigel.blend |
+| hilt01.py | palms03/Nigel.blend | hilt01/Nigel.blend |
+| shoulder02.py | hilt01/Nigel.blend | shoulder02/Nigel.blend |
 
-The current character export is `hit02/Nigel.glb`. The matching scene opens on Stand.
+The current character export is `shoulder02/Nigel.glb`. The matching scene opens on Stand.
 In Blender, select the armature and toggle the custom property `FridayInPack`. It defaults to true.
 The GLB has a separate skinned mesh node named `FridayTail`. Hide that node when Friday leaves the pack and show it when she returns.
 The tail joints follow Pack. All clips keep their tail motion while the node is invisible. The leather flap remains visible in both states.
 The standalone study has no gameplay event binding yet.
 The leather loop moves with the sheath. Its inner attachment follows the waist belt. Slash keeps the drawn blade in the right hand and drives the Determined expression during the cut.
-In Carry, CarryWalk and CarryJump the barrel is parented to Hand.R. Use the existing Carried barrel in these actions.
-Do not add a second barrel or reuse the traveling preview from carryjump01. For external playback use the matching
-CarryWalk.json or CarryJump.json at 60 fps. Both give the barrel base in character space. Apply actor travel once
-to both the model and the barrel. In Blender the visibility drivers also switch the mouth droplets on for Hit.
+In Carry, CarryWalk, CarryJump, PickUp, PutDown and Throw, the Blender preview barrel follows the Load base bone.
+Use this bone in the GLB to place the centre of a flat prop base. The Palm support shape fits the lower hoop of barrel_c.
+Adjust the finger curl and hand spacing for props of different widths. The throw includes preview flight after release at frame 29.
+For external playback each of these six clips also has a matching JSON file with the same transforms at 60 fps in Blender character space.
+Choose one source of transforms and apply actor travel once. Running palms01.py, palms02.py, palms03.py, hilt01.py or shoulder02.py with `-- --check` renders stills in place of the export.
+The palms02 step reads the five unchanged prop tracks from palms01 and updates PutDown.json to match the new lowering motion.
+The palms03 step adapts the PutDown grip to the faster PickUp motion and preserves all six prop tracks.
+The hilt01 step adds a chestnut brown chape and adjusts the sword and left elbow in PickUp and PutDown. The hand and barrel paths stay in place.
+The shoulder02 step keeps the shoulder seams close to the shirt as the arms move between Stand and Carry in both directions.
+The visibility drivers switch the mouth droplets on for Hit.
 The fit01 step checks ear clearance and compares hand positions with review01 for each frame of the six barrel actions.
-In hit02, Hit opens the mouth with Gasp on the character and the skinned Mouth interior mesh. The forward spray is a Blender preview effect. The character export includes the ear and sleeve shape keys.
+In shoulder02, Hit opens the mouth with Gasp on the character and the skinned Mouth interior mesh. The forward spray is a Blender preview effect. The character export includes the ear and sleeve shape keys.
 Death falls forward. Sleep loops on the back over 3.6 seconds.
 The sword trail, carried barrel, ladder and white hit particles are preview elements. For motion distances, timing,
-user feedback, sprite references and the separate barrel track see [MODELS.md](../../MODELS.md).
+user feedback, sprite references and the separate barrel tracks see [MODELS.md](../../MODELS.md).
 The two jump scripts interpolate the vertical path between key poses. All 25 vertical samples match the local studies.
