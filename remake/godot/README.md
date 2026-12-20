@@ -10,3 +10,8 @@ Start on the Deck (Godot 4.7.2 in `~/.local/bin/godot`):
 - Layout (which model where): `LAYOUT` at the top of `main.gd`.
 - Test aid: `LANDSTALKER_GODOT_SHOT=<file.png>[,frames[,yaw[,pitch[,dist[,clip]]]]]` renders, saves one picture and quits. A window that is not visible runs at about 1 frame per second (compositor throttling), so keep `frames` small (5..10).
 - Known: glb files exported from procedural Blender materials (e.g. `massan_house_vc`) arrive white; their materials must be baked to textures before export (open point).
+
+## Open points before more models go into Godot (2026-12-20; the user will do them with Codex)
+1. **Game-ready Nigel:** `nigel_study/shoulder02/Nigel.glb` is 34.9 MB = render detail: 538,074 triangles, 309,413 vertices, 13 meshes, 454 morph targets (~20 MB geometry + ~11 MB not attributed by the quick parse, most likely morph buffers); textures only 2.7 MB (19 small PNG), 16 clips 0.9 MB, 34 joints. Typical stylised game hero: 10k..30k triangles, a few MB. Keep the Blender study as the source and export a game version: ~20k..30k triangles (bake the fine detail into normal maps), only the morph targets the clips use, plus a distant LOD. The Massan villagers (~4 MB each) should get the same check.
+2. **Bake procedural materials:** style-C models with procedural Blender materials (e.g. `massan_house_vc`) arrive WHITE in Godot; bake them to textures before the glb export.
+
