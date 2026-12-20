@@ -1,9 +1,29 @@
 **Project-Friday {VERSION} - Landstalker (Mega Drive) recompiled for Steam Deck / Linux and Windows.**
 
-### New since v2.2.0 (small fix release)
-- **Room editor:** typing a room or folder name no longer blocks the pad: START (test room), SELECT (show all), the tool wheel and a click / tap anywhere else end the typing and keep the text.
-- **Own rooms:** figures at the top edge of the screen keep their whole shadow.
-- Room editor and texture mods stay **early work in progress** (see v2.2.0 for what they do).
+### New since v2.2.1
+**Room editor** (what you can now build)
+- **Fights:** enemies that really attack, alone or in waves, with "room cleared" gates and chest rewards.
+- **Chests:** any item, gold, life stock or nothing, also appearing once the room is cleared.
+- **Triggers and switches:** floor switches and trigger areas that start fights, switch things or show text.
+- **Key doors:** locked exits that open with the game's keys.
+- **Moving platforms, pits and falling:** platforms with paths, holes you fall through, rooms above and below.
+- **Room mood:** music per room, indoor or outdoor, light shafts.
+- **Many more objects:** furniture, dungeon and outdoor pieces, crates and vases to lift, a working church.
+- **Test your room:** start a test game from the file select, with your own Nigel (hearts, gear, gold, items).
+- **Tidier editor:** clearer menus, warnings, and all texts in every language.
+
+**Own rooms in the game**
+- Fights run smoothly even with dozens of enemies: no black frames or flickering figures.
+- Platforms, shadows and drawing order look right around Nigel and placed figures.
+- Safe landing after falls, and Gola no longer freezes the game.
+- The round jump shadow no longer shows on pillars or walls standing in front of it.
+
+**Game / options**
+- File select has an **Editor** entry; Start menu has "To File Select" above "Quit Game".
+- The Modern HUD shows the key count in own rooms.
+- Gaia rocks no longer go missing when many enemies are on screen.
+
+- Room editor and texture mods stay **early work in progress**.
 - Your settings, save files and mods keep working
 
 ### Downloads
