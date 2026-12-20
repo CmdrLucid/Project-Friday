@@ -32,7 +32,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_AUDIO_PREFILL` (tools/patch_audiobuf.py) - * start-up: LANDSTALKER_AUDIO_PREFILL=<frames> of silence are queued before the first block (default 3 = ~50 ms extra latency; 0 = old behaviour) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_AUTOKEY` (tools/patch_autokey.py) - Comfort, id 68, ~/.landstalker_autokey 0|1, env LANDSTALKER_AUTOKEY wins; default 1, 0 = the original: keys only from the menu): [docs: HANDOFF]
 - `LANDSTALKER_AUTOKEY_DBG` (tools/patch_autokey.py) - sets n keys once (first pass in the game); LANDSTALKER_AUTOKEY_DBG=1 prints every try.
-- `LANDSTALKER_AUTOKEY_GIVE` **(test aid)** (tools/patch_autokey.py) - Test aid: LANDSTALKER_AUTOKEY_GIVE=n sets n keys once (first pass in the game); LANDSTALKER_AUTOKEY_DBG=1 prints every try. [docs: HANDOFF, INDEX]
+- `LANDSTALKER_AUTOKEY_GIVE` **(test aid)** (tools/patch_autokey.py) - Test aid: LANDSTALKER_AUTOKEY_GIVE=n sets n keys once (first pass in the game); LANDSTALKER_AUTOKEY_DBG=1 prints every try. [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_BATH` (tools/patch_bath.py) - Off / On (id 63; ~/.landstalker_bath, env LANDSTALKER_BATH=0|1 wins; default On since v1.9.5, user 2026-11-17). [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_BETTERMENU` (tools/patch_equip.py) - Better Menu (B in Use / Equip goes back to the bar), default On since 2026-10-25 [docs: INDEX]
 - `LANDSTALKER_BLOCKLOG` (tools/patch_vdplog.py) - # ---- src/func_table.c: LANDSTALKER_BLOCKLOG (map loader geometry, see docs/DEBUGGING.md "map loader") ---------------------- [docs: DEBUGGING, FORMATS, HANDOFF, LESSONS]
