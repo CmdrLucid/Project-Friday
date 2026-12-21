@@ -36,7 +36,8 @@ var prev_pos := Vector3.ZERO          # position of the previous logic pass (dra
 var jump_i := -1                      # rising step (-1 = not rising)
 var fall_i := 0                       # falling step (0 = on the ground)
 var landing := 0
-var cam_z := 0.0
+var cam_z := 0.0                      # camera height: never follows a jump (user 2026-12-21), glides to a new floor after landing
+var grounded := true                  # Nigel stands on the floor (set by the logic pass; the top of a jump is NOT ground)
 var jump_held := false
 var jump_z0 := 0.0
 var jump_lift: Array[Vector2] = []    # (clip time, hip lift share) of the Jump clip
@@ -345,7 +346,8 @@ func _physics_process(_dt: float) -> void:
 	else:
 		pos.z = ground
 		fall_i = 0
-	# animation: the Jump clip is driven by the jump state (rise 0.2..0.4 s, fall 0.4..0.58 s, landing from 0.6 s)
+	grounded = jump_i < 0 and pos.z <= ground + 0.01
+	# animation: the Jump clip is driven by the jump state (whole clip from its start to the touch-down over the air time)
 	var want := "Stand"
 	if slash_t > 0:
 		want = "Slash"
@@ -405,7 +407,7 @@ func _drawn_pos() -> Vector3:
 
 func _hero_point() -> Vector3:
 	var p := _drawn_pos()
-	return Vector3(p.x - ORIGIN.x, FLOOR + 20.0 + (p.z if fall_i == 0 and jump_i < 0 else cam_z), p.y - ORIGIN.y) / CELL
+	return Vector3(p.x - ORIGIN.x, FLOOR + 20.0 + cam_z, p.y - ORIGIN.y) / CELL
 
 # ---- sword arc: the approved 'Wide arc' of the Blender study (slash05, user 2026-12-17), exported with its shape keys -----
 const ARC_LOOK := [   # per stroke: colour, emission strength, opacity (streak() in recipes/nigel/slash05.py); 4 = the wash with its fade ramp
@@ -772,8 +774,8 @@ func _process(dt: float) -> void:
 	if abs(zt) > 0.1: dist *= 1.0 - zt * 1.2 * dt
 	if Input.is_key_pressed(KEY_Q): yaw += 90.0 * dt
 	if Input.is_key_pressed(KEY_E): yaw -= 90.0 * dt
-	if fall_i == 0 and jump_i < 0:
-		cam_z = pos.z     # the camera keeps its height during a jump (no bobbing), follows after landing
+	if grounded:
+		cam_z = lerpf(cam_z, pos.z, clampf(dt * 4.0, 0.0, 1.0))
 	_place_hero(dt)
 	target = target.lerp(_hero_point(), clampf(dt * 10.0, 0.0, 1.0))
 	_update_camera()
