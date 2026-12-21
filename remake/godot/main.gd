@@ -131,7 +131,7 @@ func _model(base: String, entry: Dictionary) -> Node3D:
 		rel = "massan_homes/Massan_" + variant + ".glb"
 	var near_path := base.path_join("game/near").path_join(rel)
 	var far_path := base.path_join("game/far").path_join(rel)
-	if (detail_mode == "study" and not rel.begins_with("massan_square/")) or not FileAccess.file_exists(near_path):
+	if (detail_mode == "study" and not rel.begins_with("massan_square/") and not rel.begins_with("massan_animals/")) or not FileAccess.file_exists(near_path):
 		return _load_glb(original)
 	if not house and FileAccess.file_exists(original) and FileAccess.get_modified_time(original) > FileAccess.get_modified_time(near_path):
 		push_warning("Study updated, rebuild game models for " + rel)

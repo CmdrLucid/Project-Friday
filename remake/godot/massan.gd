@@ -13,12 +13,14 @@ const RUN_ANIM := SPEED * 16.0 / 20.0  # run03 covers 20 units in 16 frames at 6
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
 const ARC_SOUND_FRAME := 15.0          # Slash clip frame where the cut (and the Blender arc) starts
-const NPC_MODELS := {"guard": "massan_bear01/Massan.glb", "villager": "massan_villager/Massan.glb", "woman": "massan_woman/ochre/Massan.glb"}
+const NPC_MODELS := {"guard": "massan_bear01/Massan.glb", "villager": "massan_villager/Massan.glb", "woman": "massan_woman/ochre/Massan.glb",
+	"dog": "massan_animals/Dog.glb", "chicken": "massan_animals/Chicken.glb"}
 const TALK := {   # entity dialogue index -> message ids at the FIRST visit (US script, progress 0 of HandleProgressDependentDialogue;
-	# room 592's speakers from the table at $0256D6: 0 = $82, 1 = $83, 2 = $84 (watchman), 3 = $85 (woman), 7 = $89, 8 = $00; texts in disassembly code/script/en/characters)
+	# room 592's speakers from the table at $0256D6: 0 = $82, 1 = $83, 2 = $84 (watchman), 3 = $85 (woman), 4 = $04 (dog), 6 = $87 (hen), 7 = $89, 8 = $00; texts in disassembly code/script/en/characters)
 	0: {"lines": ["019A"]}, 1: {"lines": ["019E", "019F", "01A0"]}, 2: {"lines": ["01A2"]},
-	3: {"lines": ["01A5", "01A6"], "yes": ["01A7"], "no": ["01A8", "01A9"]}, 7: {"lines": ["01C1"]}, 8: {"lines": ["0148"]}}
-const BOX_COLOUR := Color(0x48 / 255.0, 0x24 / 255.0, 0x90 / 255.0, 0.78)   # the original text box purple (CRAM line 2 entry 2), a little see-through (user)
+	3: {"lines": ["01A5", "01A6"], "yes": ["01A7"], "no": ["01A8", "01A9"]},
+	4: {"lines": ["01AD"]}, 6: {"lines": ["01B9"]}, 7: {"lines": ["01C1"]}, 8: {"lines": ["0148"]}}
+const BOX_COLOUR := Color(0x26 / 255.0, 0x13 / 255.0, 0x4c / 255.0, 0.84)   # the original purple #482490 (CRAM line 2 entry 2) darkened ~47 % (user 2026-12-21: darker = more modern), a little see-through
 const TEXT_COLOUR := Color(0xd8 / 255.0, 0xd8 / 255.0, 0xd8 / 255.0)
 const MUSIC_PIECE := "1"              # Massan's piece in Mods/music/music.json (user 2026-12-21: Bustling Street)
 const HALF := 7.0                     # half of the 15 x 15 box
@@ -81,6 +83,7 @@ func _ready() -> void:
 		detail_mode = "near"   # user 2026-12-21: no distance models in Massan (they pop when walking closer)
 	_parse_shot()
 	_build_environment()
+	_build_sky()
 	world = Node3D.new()
 	world.scale = Vector3.ONE / CELL
 	add_child(world)
@@ -97,7 +100,7 @@ func _ready() -> void:
 			missing.append(p)
 	var items := []
 	# Both pieces share the layout origin. MassanPlateau already includes the south bank.
-	for name in ["MassanPlateau", "MassanRidge"]:
+	for name in ["MassanPlateau", "MassanRidge", "Steps"]:   # Steps = the approved log-stump stairs (recipes/massan_steps.py)
 		items.append({"file": "massan_square/%s.glb" % name, "pos": Vector2.ZERO, "height": 0.0, "yaw": 0.0, "anim": ""})
 	if FileAccess.file_exists(layout_path):
 		for e in JSON.parse_string(FileAccess.get_file_as_string(layout_path)):
@@ -229,6 +232,13 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 		if c[1] and not airborne and not on_blocked:
 			return null
 		g = max(g, c[0])
+	# Every person and animal can be landed on, like in the original (user 2026-12-21: from a bush onto a bear; bears
+	# were skipped before, so Nigel fell into the model and stuck). Their top is a floor while Nigel is above it.
+	for d in npcs:
+		if absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0:
+			var top: float = d.pos.z + d.height
+			if z >= top:
+				g = maxf(g, top)
 	return g
 
 func _blocked_under(x: float, y: float) -> bool:
@@ -252,9 +262,22 @@ func _stick() -> Vector2:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN): mv.y += 1
 	return mv.limit_length(1.0)
 
+func _carrier():
+	# the person / animal Nigel stands on (his feet on its top, boxes overlapping)
+	for d in npcs:
+		if absf(pos.x - d.pos.x) < 15.0 and absf(pos.y - d.pos.y) < 15.0 and absf(pos.z - (d.pos.z + d.height)) < 0.01:
+			return d
+	return null
+
 func _physics_process(_dt: float) -> void:
 	pass_no += 1
 	prev_pos = pos
+	# ride along: standing on someone who walks moves Nigel with them (user 2026-12-21; like the original)
+	var carrier = _carrier()
+	if carrier != null and jump_i < 0:
+		var step: Vector3 = carrier.pos - carrier.prev
+		if step.length() > 0.0 and _ground_at(pos.x + step.x, pos.y + step.y, pos.z, true) != null:
+			pos += Vector3(step.x, step.y, 0.0)
 	var mv := _stick()
 	var jump := not testing and (Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A))
 	var slash := not testing and (Input.is_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_B))
@@ -268,7 +291,12 @@ func _physics_process(_dt: float) -> void:
 		st[0] -= 1
 		if st[0] <= 0:
 			script_steps.pop_front()
-			print("massan: pass %d at (%.1f, %.1f, %.1f) cell (%d, %d)" % [pass_no, pos.x, pos.y, pos.z, floori(pos.x / 16), floori(pos.y / 16)])
+			var on = _carrier()
+			var guard := ""
+			for d in npcs:
+				if d.mode == "patrol":
+					guard = " guard (%.1f, %.1f)" % [d.pos.x, d.pos.y]
+			print("massan: pass %d at (%.1f, %.1f, %.1f) cell (%d, %d)%s%s" % [pass_no, pos.x, pos.y, pos.z, floori(pos.x / 16), floori(pos.y / 16), " on " + on.kind if on != null else "", guard])
 	var raw_any := act or jump
 	var press := raw_any and not act_held
 	if talk_mode != "":
@@ -460,21 +488,29 @@ func _update_arc() -> void:
 
 # ---- Massan's people: original places and directions (RoomSpriteData $01B932), simple stand-in walking -------------
 # behaviour 0 = stands, 1 / 121 = strolls near its place, 46 = the spear guard walking up and down before the south exit.
-# Dog (14) / chicken (15) / chest / sacred trees have no 3D model yet and are left out.
+# Behaviour 4 walks until blocked and then turns at random. Animals use a separate random stream.
 func _setup_npcs(base: String, cells_path: String) -> void:
 	if not FileAccess.file_exists(cells_path):
 		return
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cells_path))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 592
+	var animals := RandomNumberGenerator.new()
+	animals.seed = 59214
 	for e in data.get("entities", []):
 		var kind := ""
 		if int(e.type) == 2:
 			kind = "guard" if int(e.behaviour) == 46 else "villager"
 		elif int(e.type) == 71:
 			kind = "woman"
+		elif int(e.type) == 14:
+			kind = "dog"
+		elif int(e.type) == 15:
+			kind = "chicken"
 		if kind == "":
 			continue
+		var animal := kind in ["dog", "chicken"]
+		var stream := animals if animal else rng
 		var n := _model(base, {"file": NPC_MODELS[kind]})
 		if n == null:
 			continue
@@ -486,7 +522,7 @@ func _setup_npcs(base: String, cells_path: String) -> void:
 			ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 			if ap.has_animation("Stand"):
 				ap.play("Stand")
-				ap.seek(rng.randf() * ap.get_animation("Stand").length, true)
+				ap.seek(stream.randf() * ap.get_animation("Stand").length, true)
 		var p := Vector3(float(e.x) * 16.0 + 8.0 + (8.0 if e.half_x else 0.0), float(e.y) * 16.0 + 8.0 + (8.0 if e.half_y else 0.0), 0.0)
 		var g = _cell_top(p.x, p.y)
 		p.z = g if g != null else float(e.z) * 16.0
@@ -494,16 +530,24 @@ func _setup_npcs(base: String, cells_path: String) -> void:
 		var mode := "stand"
 		if kind == "guard":
 			mode = "patrol"
+		elif animal and int(e.behaviour) == 4:
+			mode = "roam"
 		elif int(e.behaviour) in [1, 121]:
 			mode = "stroll"
 		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": face, "mode": mode, "clip": "Stand", "talk": int(e.dialogue), "talking": false,
-			"speed": 0.45 + 0.25 * float(e.speed), "target": p, "wait": rng.randi_range(30, 180), "rng": rng}
+			"speed": 0.45 + 0.25 * float(e.speed), "target": p, "wait": stream.randi_range(30, 180), "rng": stream, "height": 32.0, "kind": kind}
+		if animal:
+			d.height = 16.0 if kind == "dog" else 12.0
+			d.stride = 12.8 if kind == "dog" else 9.6
+			d.speed = 0.4 * float(e.speed)
+			d.direction = int(e.orient)
+			d.wait = 96 if kind == "dog" else 72
 		if mode == "patrol":
 			d.ends = [Vector2(p.x - 32.0, p.y), Vector2(p.x + 80.0, p.y)]   # up and down the path before the exit gap (cells 20..23)
 			d.leg = 1
 		npcs.append(d)
 		_place_npc(d, 1.0)
-	print("massan: %d people" % npcs.size())
+	print("massan: %d villagers and animals" % npcs.size())
 
 func _cell_top(x: float, y: float):
 	var c = cells.get(Vector2i(floori(x / 16.0), floori(y / 16.0)))
@@ -515,15 +559,38 @@ func _npc_free(d: Dictionary, x: float, y: float) -> bool:
 		var t = _cell_top(x + o.x, y + o.y)
 		if t == null or absf(t - d.pos.z) > 0.01:
 			return false
-	if absf(x - pos.x) < 15.0 and absf(y - pos.y) < 15.0 and pos.z < d.pos.z + 32.0:
+	if absf(x - pos.x) < 15.0 and absf(y - pos.y) < 15.0 and pos.z < d.pos.z + d.height:
 		return false
 	return _npc_at(x, y, d.pos.z, d) == null
 
 func _npc_at(x: float, y: float, z: float, me: Dictionary):
 	for d in npcs:
-		if d != me and absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0 and z < d.pos.z + 32.0 and z + 32.0 > d.pos.z:
+		if d != me and absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0 and z < d.pos.z + d.height and z + me.get("height", 32.0) > d.pos.z:
 			return d
 	return null
+
+func _roam_animal(d: Dictionary) -> bool:
+	if d.wait > 0:
+		d.wait -= 1
+		return false
+	var dirs := [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
+	var st: Vector2 = dirs[d.direction] * d.speed
+	if _npc_free(d, d.pos.x + st.x, d.pos.y + st.y):
+		d.pos += Vector3(st.x, st.y, 0)
+		d.face = atan2(st.x, st.y)
+		return true
+	var choices: Array[int] = []
+	for i in dirs.size():
+		var step: Vector2 = dirs[i] * d.speed
+		if _npc_free(d, d.pos.x + step.x, d.pos.y + step.y):
+			choices.append(i)
+	var rng: RandomNumberGenerator = d.rng
+	if not choices.is_empty():
+		d.direction = choices[rng.randi_range(0, choices.size()-1)]
+		var next_dir: Vector2 = dirs[d.direction]
+		d.face = atan2(next_dir.x, next_dir.y)
+	d.wait = rng.randi_range(78, 162)
+	return false
 
 func _update_npcs() -> void:
 	for d in npcs:
@@ -531,10 +598,13 @@ func _update_npcs() -> void:
 		var moving := false
 		if d.talking:
 			if d.ap and d.clip != "Stand":
+				d.ap.speed_scale = 1.0
 				d.ap.play("Stand", 0.2)
 				d.clip = "Stand"
 			continue
-		if d.mode == "patrol":
+		if d.mode == "roam":
+			moving = _roam_animal(d)
+		elif d.mode == "patrol":
 			var goal: Vector2 = d.ends[d.leg]
 			var to := goal - Vector2(d.pos.x, d.pos.y)
 			if d.wait > 0:
@@ -567,7 +637,11 @@ func _update_npcs() -> void:
 					d.wait = 40
 		var want := "Walk" if moving else "Stand"
 		if d.ap and want != d.clip and d.ap.has_animation(want):
-			d.ap.play(want, 0.2)
+			var animal: bool = d.mode == "roam"
+			d.ap.speed_scale = 1.0
+			if moving and animal:
+				d.ap.speed_scale = d.speed * 60.0 * d.ap.get_animation(want).length / d.stride
+			d.ap.play(want, 0.09 if animal else 0.2)
 			d.clip = want
 
 func _place_npc(d: Dictionary, dt: float) -> void:
@@ -590,7 +664,7 @@ func _setup_talk() -> void:
 	talk_box = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = BOX_COLOUR
-	sb.border_color = Color(0.80, 0.74, 0.98, 0.85)
+	sb.border_color = Color(0.62, 0.54, 0.86, 0.85)
 	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(14)
 	sb.set_content_margin_all(22)
@@ -632,6 +706,8 @@ func _try_talk() -> void:
 			talk_npc = d
 			d.talking = true
 			d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
+			if d.mode == "roam":
+				d.direction = posmod(roundi(2.0 - d.face * 2.0 / PI), 4)
 			facing = atan2(d.pos.x - pos.x, d.pos.y - pos.y)
 			talk_entry = TALK[d.talk]
 			talk_queue = talk_entry.lines.duplicate()
@@ -675,7 +751,8 @@ func _update_talk(press: bool, mv: Vector2) -> void:
 			talk_shown += 1                       # one character per pass
 			var ch := talk_text.substr(talk_shown - 1, 1)
 			if talk_shown % 2 == 0 and ch.strip_edges() != "":
-				_play("talk")                     # the original blip on every 2nd character
+				# the speaker's original blip on every 2nd character (SpriteIdToTalkSfx $0290CA: bears $48, dog $46, hen $45)
+				_play({"dog": "talk_dog", "chicken": "talk_hen"}.get(talk_npc.get("kind", ""), "talk"))
 		if talk_shown >= talk_text.length():
 			talk_mode = "wait"
 	elif talk_mode == "wait":
@@ -707,6 +784,55 @@ func _draw_talk() -> void:
 		t = talk_text + "\n" + ("      \u25b6 Yes          No" if talk_yes else "         Yes       \u25b6 No")
 	talk_label.text = t
 
+# ---- sky: a painted style-C sky (gradient, soft drifting clouds, sun glow), no image files (user 2026-12-21: skybox) ------
+const SKY_SHADER := """
+shader_type sky;
+uniform vec3 top_col = vec3(0.16, 0.40, 0.88);
+uniform vec3 horizon_col = vec3(0.62, 0.78, 0.96);
+uniform vec3 haze_col = vec3(0.55, 0.68, 0.82);
+uniform float cover = 0.48;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) {
+	float v = 0.0, a = 0.5;
+	for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+	return v;
+}
+void sky() {
+	vec3 d = EYEDIR;
+	float h = d.y;
+	vec3 col = mix(horizon_col, top_col, pow(clamp(h, 0.0, 1.0), 0.38));
+	if (h < 0.0) {
+		col = mix(horizon_col, haze_col, clamp(-h * 3.0, 0.0, 1.0));   // a hazy distance below the plateau, not a ground colour
+	}
+	float s = max(dot(d, LIGHT0_DIRECTION), 0.0);
+	col += LIGHT0_COLOR * (pow(s, 900.0) * 3.0 + pow(s, 10.0) * 0.18);
+	if (h > 0.0 && !AT_CUBEMAP_PASS) {
+		vec2 uv = d.xz / (h + 0.15) * 1.3 + vec2(TIME * 0.006, TIME * 0.002);
+		float c = fbm(uv * 1.5);
+		float m = smoothstep(1.0 - cover - 0.06, 1.0 - cover + 0.14, c) * smoothstep(0.0, 0.15, h);
+		float shade = fbm(uv * 1.5 + vec2(0.12, 0.09) + LIGHT0_DIRECTION.xz * 0.06);
+		vec3 cloud = mix(vec3(1.25, 1.21, 1.14), vec3(0.78, 0.81, 0.92), smoothstep(0.45, 0.8, shade));
+		col = mix(col, cloud, m * 0.95);
+	}
+	COLOR = col;
+}
+"""
+
+func _build_sky() -> void:
+	for we in find_children("*", "WorldEnvironment", false, false):
+		var env: Environment = (we as WorldEnvironment).environment
+		var sh := Shader.new()
+		sh.code = SKY_SHADER
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		env.sky.sky_material = m
+		env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL   # the clouds are left out of the lighting pass (AT_CUBEMAP_PASS): cheap on the Deck
+
 # ---- sound: the room's music piece from the user's Mods folder, original effects -------------------------------------
 func _setup_audio(base: String) -> void:
 	var mods := ProjectSettings.globalize_path("res://").path_join("../../landstalker/Mods").simplify_path()
@@ -732,7 +858,7 @@ func _setup_audio(base: String) -> void:
 				add_child(music)
 				music.play()
 				print("massan: music ", f)
-	for name in ["sword", "land", "talk"]:
+	for name in ["sword", "land", "talk", "talk_dog", "talk_hen"]:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
