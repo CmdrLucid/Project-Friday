@@ -57,3 +57,14 @@ Recipe in `editor_showcase/`, output in `~/.landstalker_trailer/editor/` (never 
    + English texts, girl / chicken walking, dog standing), LANDSTALKER_GOTO + input lines, PRESENT_SHOT for every frame -> NAME.mp4.
 3. `render_ed.py [--preview]`: title over the blurred finished room, editor at 86 % on a dark band with captions at the storyboard marks, 'ONE BUTTON:
    PLAY YOUR ROOM' card, gA (talk) + gB (jump on the dog), end card; music fades out over the last 4 s. `thumb.py` = the YouTube thumbnail (BUILD | PLAY!).
+
+# Massan 3D showcase (2026-12-21, user: short, only 'Original' / '3D Testing' captions, music 'Bustling Street')
+Output in `~/.landstalker_trailer/remake/` (never in git): `massan_3d.mp4` (37 s, 1920x1080 60 fps) + `thumbnail_massan_3d.jpg` (1992 | 3D, MASSAN 3D TESTING).
+1. `remake/tools/rom_picture.py ROM 592 600 -16 1056 912 DIR` -> `orig.png` (the whole room picture); `LANDSTALKER_GODOT_COMPARE="600,-16,1056,912,2,ortho.png,figures"
+   godot --path remake/godot res://compare.tscn` -> the remake in the SAME projection with the people (dissolve at the same spot).
+2. `LANDSTALKER_GODOT_FRAMES=.../frames godot --path remake/godot res://movie.tscn --disable-vsync --write-movie godot_raw.avi --fixed-fps 60`:
+   `remake/godot/movie.gd` = director (Nigel's stick / buttons per pass) + camera wishes per phase (orbit, swoop, walk, talk, slash, finale);
+   HD frames come from a 1920x1080 SubViewport (the Deck screen clamps the window, so the Movie Maker picture is only 1280x800), the AVI gives the
+   effects' sound in step. Without `--disable-vsync` a hidden window renders ~0.1 fps; with it ~4 fps (1868 frames in ~7 min).
+3. `remake/tools/massan_video.py` (cut, music from `landstalker/Mods/music`, alimiter with level=0: the default level re-normalises to 0 dB);
+   `--thumb` = the thumbnail from `thumb_3d.png` (a footage frame) and the original picture.
