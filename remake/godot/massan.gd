@@ -232,8 +232,13 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 	return g
 
 func _blocked_under(x: float, y: float) -> bool:
-	var c = cells.get(Vector2i(floori(x / 16.0), floori(y / 16.0)))
-	return c != null and c[1] and pos.z >= c[0] - 0.01
+	# Nigel stands on a blocked cell (a bush top) with ANY corner of his box: he may walk on along the bushes and walk
+	# off their edge (user 2026-12-21: he hung at the edge while his centre was already over the lower ground)
+	for d in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+		var c = cells.get(Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0)))
+		if c != null and c[1] and absf(pos.z - c[0]) < 0.01:
+			return true
+	return false
 
 func _stick() -> Vector2:
 	if testing:
