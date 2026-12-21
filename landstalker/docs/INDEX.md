@@ -3,7 +3,7 @@
 **Contents of INDEX.md** (line numbers; read a part with `sed -n 'A,Bp' docs/INDEX.md | cut -c1-800`)
 
 - 1. Status (update this block every session): lines 25-848
-  - newest status entries: 26 2026-12-21 late night 3 (dev; PICTURES ONLY, user verdict...; 27 2026-12-21 late night 2 (dev; editor pictures, hidden-win...; 28 2026-12-21 late night (dev; editor pictures by mouse + pa...; 29 2026-12-21 night (dev; editor pictures + hidden-window GP...; 30 2026-12-21 evening (dev, Opus 5.5; pictures only, nothing...; 31 2026-12-21 (dev, Opus 5.5 lead + Codex in parallel; headl...; 32 2026-12-20, remake art (dev, Codex, HANDOFF 0a750). New B...; 33 2026-12-20 night: RELEASE v2.3.0 (main 1aeda3fc, tag v2.3...
+  - newest status entries: 26 2026-12-21 late night 3 (dev; PICTURES ONLY, OK in princi...; 27 2026-12-21 late night 2 (dev; editor pictures, hidden-win...; 28 2026-12-21 late night (dev; editor pictures by mouse + pa...; 29 2026-12-21 night (dev; editor pictures + hidden-window GP...; 30 2026-12-21 evening (dev, Opus 5.5; pictures only, nothing...; 31 2026-12-21 (dev, Opus 5.5 lead + Codex in parallel; headl...; 32 2026-12-20, remake art (dev, Codex, HANDOFF 0a750). New B...; 33 2026-12-20 night: RELEASE v2.3.0 (main 1aeda3fc, tag v2.3...
 - 2. Environment and working rules (do not ask the user again): lines 849-868
 - 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 869-1143
 - 4. Tool cheat sheet (all local, none contain ROM data): lines 1144-1248
@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-21 late night 3 (dev; PICTURES ONLY, user verdict open; HANDOFF 0a756): TOWN HOUSE of Mercator / Ryuma / Verla in any size + THE CHURCH** cut out (tools/housestudy/town.py, church.py, sheet.py); not in the editor yet.
+- **2026-12-21 late night 3 (dev; PICTURES ONLY, OK in principle; HANDOFF 0a756): TOWN HOUSE of Mercator / Ryuma / Verla in any size + THE CHURCH** cut out (tools/housestudy/town.py, church.py, sheet.py); not in the editor yet.
 - **2026-12-21 late night 2 (dev; editor pictures, hidden-window GPU runs, NOT played; HANDOFF 0a755): HOUSE EXTRAS** - roof hoods, shutters, signs, cloth, door bell, skull as cards for both house types (tools/housestudy/kit_extras.py, LK_OWNROOM v39).
 - **2026-12-21 late night (dev; editor pictures by mouse + pad, hidden-window GPU runs, NOT played; HANDOFF 0a754): SECOND HOUSE TYPE DESTEL in the tab 'Houses'** (kit from room 726, tools/housestudy/kit_destel.py; own 3D light model; LK_OWNROOM v38).
 - **2026-12-21 night (dev; editor pictures + hidden-window GPU runs, NOT played; HANDOFF 0a753): ROOM EDITOR TAB 'HOUSES'** - Massan log houses in any size / height with doors (lead into rooms), windows per storey and ridge wood set by clicks (roomkit/houses.json, composer lkr_house, LK_OWNROOM v37, real 3D light model for every size).

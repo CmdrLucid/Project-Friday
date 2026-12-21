@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-893
-  - 597 entries, newest at the END; the last 12: 881 (2026-12-21, remake only) Godot on the Deck: a...; 882 (2026-12-21, remake only) Two agents (Claude, C...; 883 (2026-12-21, remake only) Coplanar faces flicke...; 884 (2026-12-21) Stretching a drawn building: map e...; 885 (2026-12-21) The user opens pictures from the s...; 886 (2026-12-21) Before remapping a drawn surface t...; 887 (2026-12-21) A part cut out as 'pixels that dif...; 888 (2026-12-21) A stretchable drawn wall is easies...; 889 (2026-12-21) Test scripts must stop only their...; 890 (2026-12-21) Before drawing a second building t...; 891 (2026-12-21) A thing drawn on one house wall mu...; 892 (2026-12-21) A building drawn in several rooms:...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-894
+  - 598 entries, newest at the END; the last 12: 882 (2026-12-21, remake only) Two agents (Claude, C...; 883 (2026-12-21, remake only) Coplanar faces flicke...; 884 (2026-12-21) Stretching a drawn building: map e...; 885 (2026-12-21) The user opens pictures from the s...; 886 (2026-12-21) Before remapping a drawn surface t...; 887 (2026-12-21) A part cut out as 'pixels that dif...; 888 (2026-12-21) A stretchable drawn wall is easies...; 889 (2026-12-21) Test scripts must stop only their...; 890 (2026-12-21) Before drawing a second building t...; 891 (2026-12-21) A thing drawn on one house wall mu...; 892 (2026-12-21) A building drawn in several rooms:...; 893 (2026-12-21) A cut-out from a room picture carr...
 
 <!-- /TOC -->
 
@@ -890,3 +890,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-21) Before drawing a second building type, compare its TILES with the first one pixel by pixel (same shape, other palette): Destel's thatch is Massan's at the same places, so only the wall parts were new work.
 - (2026-12-21) A thing drawn on one house wall must be MIRRORED for the other wall when it has a direction (user: the skull; the same goes for a propped shutter, a hanging cloth, a bell); only signs keep their reading direction.
 - (2026-12-21) A building drawn in several rooms: take each pixel by MAJORITY of the rooms (flowers, neighbours, ground differ, the building does not) and the outline from the measured light model; that gave the whole church although every single town hides a part.
+- (2026-12-21) A cut-out from a room picture carries background points on its outline that match the house colours (earth under brown bricks): compare the outline row over ALL copies of the building and keep only points that are the same everywhere; then list the kit's colours (green / blue = foreign). Clean the ORIGINAL crops on a sheet too, or label them, the user reads them as our result.

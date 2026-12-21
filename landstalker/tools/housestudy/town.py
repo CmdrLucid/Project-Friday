@@ -48,7 +48,7 @@ def get(kind, face):
         PARTS[kind, face] = part(s, face, c, **kw)
     return PARTS[kind, face]
 def roofpx(w, d, U, V):          # U, V from the back corner of the footprint at the eave height; None = outside
-    k = U + .5; back = math.floor(abs(k) / 2)                       # the straight outline: back corner of the grey top and both back hips
+    k = U + .5; back = math.floor((abs(k) + .5) / 2)                # the straight outline: back corner of the grey top and both back hips (the row above it shows the house only in every 2nd column: compared over 10 houses)
     if V < back: return None
     front = lambda U_: 8 * (w + d) - math.floor(abs(U_ + .5 - 16 * (w - d)) / 2) - 1       # eave line over the walls
     S = U < 16 * (w - d); a = U + 16 * d if S else U - 16 * (w - d); t = front(U) - V        # rows above the eave
@@ -83,7 +83,7 @@ def house(w, d, up=0, doors=(), windows=(), small=(), signs=()):
     for f, c in doors: put("door", f, c)
     for k, f, c in signs: put(k, f, c)
     for U in range(-16 * d, 16 * w):
-        for V in range(math.floor(abs(U + .5) / 2), 8 * (w + d) - math.floor(abs(U + .5 - 16 * (w - d)) / 2)):
+        for V in range(math.floor((abs(U + .5) + .5) / 2), 8 * (w + d) - math.floor(abs(U + .5 - 16 * (w - d)) / 2)):
             r = roofpx(w, d, U, V)
             if r is None: continue
             if r[0] == "T": n, x0, y0, x1, y1, z = SRC["hill"]; c = px(n, x0 - y0 + 1184 + r[2], (x0 + y0) // 2 - z - 48 + r[3])

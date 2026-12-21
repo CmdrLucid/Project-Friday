@@ -46,7 +46,7 @@ def church():
     # the back outline is one straight 2:1 line on both sides of the back corner
     uc = u0 + 127; vc = min(V + 0 for U, V in o)
     for k in [k for k in o if k[0] - u0 < 255 and k[1] < vc + math.floor(abs(k[0] + .5 - uc) / 2)]: del o[k]
-    for k in [k for k, c in o.items() if 126 <= k[0] - u0 < 172 and c[0] > c[2] and k[1] <= vc + abs(k[0] - uc) // 2 + 2]: del o[k]      # yellow hill dots at the rim of the grey top
+    for k in [k for k in o if 128 <= k[0] - u0 < 246 and (k[0] - u0) % 2 == 0 and k[1] == vc + (k[0] - uc) // 2]: del o[k]      # right half: every 2nd point of the line is background (as the town houses; the towns differ there)
     col = lambda U: [votes(U, low[U] + k) for k in range(1, 7)]; good = {U: col(U) for U in low if U - u0 >= 64 and not 206 <= U - u0 < 224}; good = {U: [c for c, n in v] for U, v in good.items() if all(n > 1 and c in FOOT for c, n in v)}
     for U in low:
         if 206 <= U - u0 < 224: continue                                                                     # the open entrance: the path begins here
