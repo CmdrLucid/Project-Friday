@@ -137,6 +137,9 @@ BRAID = ('pine','fold','trim','fern','flax','sash')
 
 def budget(material, count, hero, far, part):
     if not hero:
+        if material in ('white','iris','eye','glint','brow') and not far:
+            # The eye layers lie close together on the skull (recipes/massan_eyes.py). Coarser rims would cut through each other.
+            return count
         if material in BRAID:
             # Layered, scalloped hems and overlapping sleeve bands need the full rings up close.
             return max(28,round(count*.18)) if far else count

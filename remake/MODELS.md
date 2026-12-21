@@ -586,6 +586,11 @@ FINAL = with material, approved by the user.
 - User scale decision applies across the Massan family. Measure from the floor to the crown in Stand at frame 1. Nigel (shoulder02, Traveller) measures 31.729511 units. Adults match this height, children measure half (15.864756). The helper in `recipes/figure_height.py` checks the evaluated mesh. The GLB reimport measured 31.729513 for this adult.
 - In Blender 5.2 run `recipes/massan_bear01.py` with `-- --final` to rebuild in `~/.landstalker_remake/assets/massan_bear01_rebuild/`. The pair preview optionally loads the local shoulder02 scene after export. The originals in `~/.landstalker_remake/assets/massan_bear01/` include Massan.blend, Massan.glb (Stand and Walk, 18 bones, 18 packed textures), Groesse.png, Gehen.gif and clay views. This is a standalone study. No game or editor replacement yet.
 
+## Villagers' eyes seated on the head (2026-12-21, review open)
+
+- User: from the side the eyes float in front of the head. The sculpts stack flat balls up to 1.2 units in front of a round skull. `recipes/massan_eyes.py` drops every eye point onto the skull, keeps thin layers and one gentle bulge (highest point 0.45 to 0.50) and takes brows and lashes along. Run it on each finished villager .blend after `massan_bear01.py`. All eight models done, the previous files are in `before_eyes/` next to them. Rig, weights and clips are identical.
+- `tools/game_figures.py` keeps the eye layers and brows at full detail. Reduced rims cut through each other and looked jagged. A villager now has about 31,000 triangles (22,000 before).
+
 ## Unarmed bear villager (2026-12-20, review pending)
 
 - The user requested the approved room 592 adult without the spear. This is a shared alternative for villagers. In the editor catalogue entity 2 still has a spear. Entities 71 (Massan) and 49 (Gumi) informed the optional ochre and rose palettes. Only colours change between the three unarmed exports. The children (47 and 65) are covered below. The praying poses (69 and 67) remain separate work.
