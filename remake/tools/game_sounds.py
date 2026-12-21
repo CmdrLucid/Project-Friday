@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""game_sounds.py [ROM]  -- records original sound effects for the Godot front end from the user's own build + ROM
+(local only, never in git): ~/.landstalker_remake/assets/sounds/<name>.wav.
+
+How: the recompiled game runs headless with the music muted (LANDSTALKER_VOL_MUSIC=0), the test aid
+LANDSTALKER_SNDCMD_TEST sends each sound command at a fixed frame, LANDSTALKER_WAV captures the output (44100 Hz,
+16 bit stereo); every effect is cut from its frame until the sound has died away (trailing silence trimmed).
+Sound ids: $51 sword swing (GameStartSwordSlashStep $00FFE2), $5E landing after a jump
+(CheckForLadderClimb_LandSoundId $0021A2). Needs landstalker/build/landstalker (./build.sh)."""
+import os, subprocess, sys, wave
+import numpy as np
+
+SOUNDS = {"sword": 0x51, "land": 0x5E}
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker")
+
+def main():
+    rom = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
+    out = os.path.expanduser("~/.landstalker_remake/assets/sounds")
+    os.makedirs(out, exist_ok=True)
+    tmp = os.path.join(out, "capture_tmp.wav")
+    first, gap = 300, 100
+    cmds = ",".join(f"{first + i * gap}:{v:X}" for i, v in enumerate(SOUNDS.values()))
+    frames = first + gap * len(SOUNDS) + 20
+    env = dict(os.environ, LANDSTALKER_WAV=tmp, LANDSTALKER_VOL_MUSIC="0", LANDSTALKER_SNDCMD_TEST=cmds)
+    print(f"game_sounds: running the game headless for {frames} frames ({cmds}) ...")
+    subprocess.run([os.path.join(ROOT, "build", "landstalker"), "--headless", "--frames", str(frames), rom], env=env,
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    w = wave.open(tmp)
+    a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2)
+    per_frame = 44100 / 60
+    for i, (name, sid) in enumerate(SOUNDS.items()):
+        s = a[int((first + i * gap) * per_frame):int((first + (i + 1) * gap - 5) * per_frame)]
+        loud = np.nonzero(np.abs(s).max(axis=1) > 8)[0]
+        if len(loud) == 0:
+            print(f"game_sounds: {name} (${sid:02X}) is silent, skipped")
+            continue
+        s = s[loud[0]:loud[-1] + 1]
+        path = os.path.join(out, name + ".wav")
+        with wave.open(path, "wb") as o:
+            o.setnchannels(2); o.setsampwidth(2); o.setframerate(44100); o.writeframes(s.tobytes())
+        print(f"game_sounds: {name} (${sid:02X}) {len(s) / 44100:.2f} s, peak {int(np.abs(s).max())} -> {path}")
+    os.remove(tmp)
+
+if __name__ == "__main__":
+    main()
