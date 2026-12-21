@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 64-69
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1306-1317
-- 1. Where we are: lines 1318-1539
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1540-2056
-- 3. How the user works (important): lines 2057-2072
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2073-2097
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2098-2106
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2107-2112
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2113-2161
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2162-2171
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2172-2173
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2174-2176
-- NEXT STEPS, newest first: -475 1542, -474 1543, -473 1544, -472 1545, -471 1546, -470 1547, -469 1548, -468 1549, -467 1550, -466 1551
+- 1. Where we are: lines 1318-1540
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1541-2058
+- 3. How the user works (important): lines 2059-2074
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2075-2099
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2100-2108
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2109-2114
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2115-2163
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2164-2173
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2174-2175
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2176-2178
+- NEXT STEPS, newest first: -476 1543, -475 1544, -474 1545, -473 1546, -472 1547, -471 1548, -470 1549, -469 1550, -468 1551, -467 1552
 - Newest entries:
   - 0a755 line 201: 2026-12-21 night (Deck, Opus lead; editor pictures by mouse, hidden-window GPU runs, NOT played): HOUSE EXT...
   - 0a754 line 202: 2026-12-21 night (Deck, Opus lead; pictures only): SECOND HOUSE KIT, DESTEL (user: other house types before...
@@ -1316,6 +1316,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-21 night (end of session, dev, Opus lead, no agents):** room editor tab 'Houses': Massan and Destel log houses in any size / height, doors into rooms, windows per storey, ridge wood, 9 extras (0a752 .. 0a755). CONFIRMED BY THE USER ON PICTURES: Massan sheet ('passt'), Destel sheet ('Passt'), Houses tab ('sieht sehr gut aus'). Everything else only scripted / headless; NOT known to be played. main = v2.3.0.
 - **2026-12-20, remake art (0a750).** The user approved the spear carrier and the adult women. Eight bear exports have Stand and Walk. Adults match Nigel, children are half his height. Current Nigel scene is `~/.landstalker_remake/assets/nigel_study/shoulder02/Nigel.blend`. The updated grip, wrist, shoulder and sword fixes are documented in `remake/MODELS.md`. Blender and GLB checks only. The game still uses sprites.
 - **2026-12-19 late night (end of session, dev, Opus 5.5 lead + one Sonnet agent for translations; NOTHING played by the user this evening, all headless / hidden-window GPU / editor pictures):** Nigel on the fox at its NW edge (LK_OWNFIG v10); Harpy attacks (behaviour 895, LK_OWNFOE v38); 2nd editor bug test (B closes lists / settings, new trigger area = 'Nothing'); 'Shuts exits' line in fight areas + 'Iron gate in fights' + red locked exits; KEY DOORS (LK_OWNFOE v39, Auto Key Doors works, positions measured on originals, NE / NW adjusted after user pictures - user: 'sieht jetzt richtig aus' for the positions on pictures); MOVING PLATFORMS (LK_OWNFOE v40, editor window with waypoints / Start + End height / wait / loop / speed, Nigel rides, bug test); PITS + Room below / above (LK_OWNROOM v34, LK_OWNFOE v41, every hole a pit with a room below, safe landing, back on the last firm cell without one); platform draw order (rider in front, platform above the head in front), platform shadow not on Nigel; editor: holes refill with Grounds, any figure opens from any non-terrain tab. HANDOFF 0a737 .. 0a748.
 - **2026-12-19 (end of session, dev):** room editor reworked (line-style windows, category drop-down, room settings with music list + own songs, floor switch kinds, room Copy / delete, Objects filter, test game behind the veil), Harpy fights, fixes for the loot crash (room 1025), Gola freeze, lying Nigel, own figures, the light of own-room height boxes. All checked HEADLESS (dummy-video runs, GPU pictures, RAM dumps) and by a full bug test (HANDOFF 0a736); NOT played by the user yet - sound (own songs / music preview) and feel are his to judge. Open: start menu 'black stripes' (not reproduced), libz exit crash of hidden GPU runs, -459 light shapes later.
@@ -1539,6 +1540,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
+-476. **NEXT (end of session 2026-12-21 night, 0a755): (1) the user PLAYS the Houses tab (inn with height 3: sign above the door, cloth, hood; switch the house type and back; walk in / out); (2) then colours: a sheet of 6..8 palettes for roof / wall / wood (details -475). Not tested yet: extras by pad, house doors as key doors / with iron gates (not supported), Windows package. Disk 95 % full: lktest 13 GB, ~/.cache 9.9 GB, clean only after the user's OK.**
 -475. **NEXT (user 2026-12-21, after 'Das sieht sehr gut aus' on the Houses tab): ORDER = first the other HOUSE KITS (Destel DONE 0a754, extras DONE 0a755; further towns if the user wants), then COLOURS. Colour idea (user: 'einfach mehr Color Options, so insgesamt'; noted, not started): one colour per GROUP, not per palette entry; the Massan house has 11 colours = straw (216,180,0 / 144,108,0 / 108,144,144), wall logs (72,144,0 / 0,72,36), wood (216,144,72 / 144,108,36 / 72,72,36), shared black / white / dark grey; shades computed from the chosen colour, rounded to the 512 Mega Drive colours; step 1 = ready palettes to flip through (Massan, Destel, own ones), step 2 = own colour per group (hue / saturation / brightness); a few pixels need the group by place (green in the thatch edge); then trees, furniture, rugs. Start with a sheet of 6..8 variants for the user.**
 -474. **NEXT (0a753): the user tries the tab 'Houses' in the room editor (draw, resize, doors, windows, wood, walk in and out). Then: his wishes; roof hoods / shutters / cloths of the other Massan houses as further cards, other house types (Ryuma, Mercator, Destel) as further kits in roomkit/houses.json, inside rooms.**
 -473. **NEXT (end of session 2026-12-21 evening, 0a752): the user judges ~/Project-Friday-Test/lktest/haus/AKTUELL_haus_probe.png (log houses of any size). (roof from the original tiles, ridge wood set separately). Then: upper storey windows, door only on free wall stretches; then the editor tab 'Houses' (drag a rectangle + height, click door / windows / ridge wood; composer in C from tools/housestudy) + the light model (remake/lib/log_house.py, any rectangle). Remake Massan (-472) stays open in parallel.**
