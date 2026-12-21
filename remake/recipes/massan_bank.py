@@ -156,4 +156,3 @@ def build(far):
 
 if __name__=='__main__':
     build(False)
-    build(True)

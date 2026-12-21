@@ -597,5 +597,4 @@ if __name__=='__main__':
     args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
     args=[a for a in args if a!='--original-height']
     for kind in args or ['Pine','Shrub','Bear']:
-        for distant in (False,True):
-            build(kind,distant)
+        build(kind,False)

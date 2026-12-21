@@ -1,6 +1,6 @@
 # Nigel model and animation recipes
 
-These Blender 5.2 scripts preserve the steps that produced the 16-clip study through 2026-12-20.
+These Blender 5.2 scripts preserve the steps that produced the 16-clip study through 2026-12-21.
 The working files and previews on the Deck are under `~/.landstalker_remake/assets/nigel_study/`.
 Rebuilding writes to the separate `~/.landstalker_remake/assets/nigel_rebuild/` directory.
 The input and output paths in the table are relative to that directory.
@@ -39,8 +39,9 @@ In the run step the optional argument `-- --export-only` skips preview rendering
 | palms03.py | palms02/Nigel.blend | palms03/Nigel.blend |
 | hilt01.py | palms03/Nigel.blend | hilt01/Nigel.blend |
 | shoulder02.py | hilt01/Nigel.blend | shoulder02/Nigel.blend |
+| run03.py | shoulder02/Nigel.blend | run03/Nigel.blend |
 
-The current character export is `shoulder02/Nigel.glb`. The matching scene opens on Stand.
+The current character export is `run03/Nigel.glb`. The last step writes next to the input folder, so opening the study master writes to `nigel_study/run03/`. Keep the barrel tracks in shoulder02. They are unchanged. See the [game export instructions](../../godot/README.md#game-figures-2026-12-21). The matching scene opens on Stand.
 In Blender, select the armature and toggle the custom property `FridayInPack`. It defaults to true.
 The GLB has a separate skinned mesh node named `FridayTail`. Hide that node when Friday leaves the pack and show it when she returns.
 The tail joints follow Pack. All clips keep their tail motion while the node is invisible. The leather flap remains visible in both states.

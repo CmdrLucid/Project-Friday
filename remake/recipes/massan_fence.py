@@ -219,5 +219,4 @@ def build(kind,distant):
 
 if __name__=='__main__':
     for name in ('Fence','FenceB','FenceCorner','FenceEndL','FenceEndR'):
-        for distant in (False,True):
-            build(name,distant)
+        build(name,False)

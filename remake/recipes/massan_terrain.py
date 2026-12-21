@@ -55,11 +55,22 @@ def init(far):
 
 
 def export(name):
-    # A broad rock swatch repeated horizontally, creases shared between slabs.
-    # Avoid crossing into the soil and plant bands on high faces.
-    def stone(x,y,z):
-        return ((x+.72*y)/64,.057+.0017*z+.017*sin(.05*x+.035*y))
-    obj=rock.finish(name,stone_uv=stone)
+    # Project each face along its dominant normal. An entire tile of stone
+    # repeats in both directions, independently of the moss and soil atlas.
+    from mathutils.geometry import normal
+    stone=len(home.materials)
+    home.materials.append(rock.paint(stone_only=True))
+    start=0
+    for i,face in enumerate(mesh.f):
+        if mesh.m[i]==0 and i not in rock.foliage and i not in rock.caps:
+            points=[mesh.v[k] for k in face]
+            n=normal(points)
+            axis=max(range(3),key=lambda j:abs(n[j]))
+            a,b=((1,2),(0,2),(0,1))[axis]
+            mesh.m[i]=stone
+            mesh.uv[start:start+len(face)]=[(p[a]/62,p[b]/62) for p in points]
+        start+=len(face)
+    obj=rock.finish(name)
     obj.data.transform(Matrix.Translation(-ORIGIN))
     obj.data.update()
     rock.export(obj,name)
@@ -96,6 +107,9 @@ def turf():
     pixels=np.ones((n,n,4),dtype='f')
     for i,(a,b) in enumerate(zip((.323,.498,.175),(.745,.505,.257))):
         pixels[:,:,i]=a*grass*(1-t)+b*dirt*t
+    # Darken the actual floor into the recess, without a second ground plane.
+    inside=np.clip((52-x)/30,0,1)*np.clip((21-np.abs(y-352))/4,0,1)
+    pixels[:,:,:3]*=(1-.96*inside*inside*(3-2*inside))[:,:,None]
     mat=home.pigment('Village ground','ffffff',rough=.94)
     im=bpy.data.images.new('Village paths',n,n,alpha=False)
     im.pixels.foreach_set(pixels.clip(0,1).ravel())
@@ -237,22 +251,26 @@ def spurs():
     for i,y in enumerate(range(58,590,44)):
         bed(-69,y,45+13*cos(i),12,27,(16,0),377+i,i%4==0)
     # The short bank behind B drops one terrace before the row of pines.
-    for i,x in enumerate((346,369,391,417,446,466)):
-        rock.ledge(x,-241,62,90-i%3,14,5,(0,9),(.08,.14),82+i,.88,
+    for i,x in enumerate((349,369,391,417,446,466)):
+        rock.ledge(x,-241,62,90-i%3,14 if i else 9,5,(0,9),(.08,.14),82+i,.88,
                    (2,.76) if i in (0,3) else None)
     # Project small runners on each exposed side in local coordinates.
     for shift,angle,runners in [
             (V((64,-592,0)),0,[(26,62,8,2),(22,62,6,0),(89,62,9,1),(125,62,7,3)]),
             (V((480,-320,0)),pi/2,[(-192,62,9,1),(-189,62,5,0),(-70,62,7,2),
                                   (37,62,12,2),(40,62,6,3),(146,94,10,1)])]:
-        rot=Matrix.Rotation(angle,3,'Z')
-        inv=rot.transposed()
-        vertices=mesh.v
-        count=len(vertices)
-        mesh.v=[inv@(p-shift) for p in vertices]
-        rock.trailers(runners)
-        vertices.extend([rot@p+shift for p in mesh.v[count:]])
-        mesh.v=vertices
+        runners_on_wall(shift,angle,runners)
+
+
+def runners_on_wall(shift,angle,runners):
+    rot=Matrix.Rotation(angle,3,'Z')
+    inv=rot.transposed()
+    vertices=mesh.v
+    count=len(vertices)
+    mesh.v=[inv@(p-shift) for p in vertices]
+    rock.trailers(runners)
+    vertices.extend([rot@p+shift for p in mesh.v[count:]])
+    mesh.v=vertices
 
 
 def ridge():
@@ -290,11 +308,28 @@ def ridge():
     # ridge. The arched stone lip is a continuous opening, clear at its centre.
     ends=[rows[ys.index(y)] for y in (336,344,352,360,368)]
     mouth=[ends[0][0]]+[r[1] for r in ends]+[ends[-1][0]]
-    farrow=rock.loop([mesh.v[i]-V((40,0,0)) for i in mouth],.007)
+    farrow=rock.loop([mesh.v[i]-V((32,0,0)) for i in mouth],.007)
+    # Match the floor falloff in the walls. A tiny strip also works in
+    # viewers where ambient light fills the whole tunnel.
+    dark=len(home.materials)
+    mat=home.pigment('Cave depths','ffffff',rough=1)
+    home.materials.append(mat)
+    curve=np.linspace(0,1,64,dtype='f')
+    shade=.042+.36*curve*curve*(3-2*curve)
+    strip=np.ones((4,64,4),dtype='f')
+    strip[:,:,:3]=shade[None,:,None]*np.array([.99,.89,.82])
+    im=bpy.data.images.new('Tunnel depth',64,4,alpha=False)
+    im.pixels.foreach_set(strip.ravel())
+    im.pack()
+    tree=mat.node_tree
+    tex=tree.nodes.new('ShaderNodeTexImage')
+    tex.image=im
+    tex.extension='EXTEND'
+    tree.links.new(tex.outputs['Color'],tree.nodes['Principled BSDF'].inputs['Base Color'])
     for i in range(len(mouth)-1):
-        mesh.face((mouth[i],mouth[i+1],farrow[i+1],farrow[i]),0)
-    mesh.face(farrow,0)
-    mesh.face((mouth[0],farrow[0],farrow[-1],mouth[-1]),0)
+        ids=(mouth[i],mouth[i+1],farrow[i+1],farrow[i])
+        mesh.face(ids,dark,[(.98,.2),(.98,.8),(.02,.8),(.02,.2)])
+    mesh.face(farrow,dark,[(.02,.5)]*len(farrow))
     # Chiselled roof, darker inner bevel and irregular outer rim.
     arc=[(-16,0),(-16,19),(-14.6,28),(-10,33),(-4,35),(3,35.6),
          (10,33.1),(14.6,28),(16,19),(16,0)]
@@ -321,7 +356,7 @@ def mountain():
                    (seed*.23,.91) if green else None)
     for i,y in enumerate(range(61,590,53)):
         h=156+18*cos(i*1.35)-(26 if y>528 else 0)
-        crag(-26,y,h,31,34,8,1,289+i,i in (1,4,7,9))
+        crag(-26,y,h,31,34,-8 if y==379 else 8,1,289+i,i in (1,4,7,9))
     # High northwest shoulder above C, D and the tower.
     for i,y in enumerate((58,104,151,179)):
         crag(40,y,151-6*i,54,34,34,0,210+i,i in (1,3))
@@ -344,6 +379,11 @@ def mountain():
     for i,(x,y) in enumerate([(58,275),(58,293),(56,308),(61,396),(62,403),
                               (64,456),(78,480),(130,535),(143,567)]):
         crag(x,y,7+2*sin(4*i),4,5,1,0,431+i)
+
+    runners_on_wall(V((58,-352,FLOOR)),pi/2,
+                    [(10,67,9,.5),(13,67,6,1.1),(16,67,4,1.7),
+                     (-43,55,9,2),(-40,55,6,1),(57,50,8,2),(60,50,6,.5)])
+
 
 def layout():
     # Keep the dressing separate. Anchors use the same local game units as
@@ -385,14 +425,12 @@ def layout():
 
 if __name__=='__main__':
     load()
-    for far in (False,True):
-        init(far)
-        home.materials.append(turf())
-        rim(deck())
-        spurs()
-        export('MassanPlateau')
-        init(far)
-        mountain()
-        if not far:
-            layout()
-        export('MassanRidge')
+    init(False)
+    home.materials.append(turf())
+    rim(deck())
+    spurs()
+    export('MassanPlateau')
+    init(False)
+    mountain()
+    layout()
+    export('MassanRidge')

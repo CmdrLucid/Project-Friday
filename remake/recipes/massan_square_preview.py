@@ -21,7 +21,7 @@ sc.view_settings.view_transform="AgX"
 sc.view_settings.look="AgX - Medium High Contrast"
 sc.world=bpy.data.worlds.new("Sky")
 sc.world.color=(.32,.36,.44)
-bpy.ops.mesh.primitive_plane_add(size=2000,location=(0,0,-.013))
+bpy.ops.mesh.primitive_plane_add(size=6000 if '--terrain' in sys.argv else 2000,location=(0,0,-.013))
 mat=bpy.data.materials.new('floor')
 mat.diffuse_color=(.51,.465,.355,1)
 bpy.context.object.data.materials.append(mat)
@@ -49,6 +49,10 @@ def add(kind,at=(0,0,0),yaw=0):
     else:
         path={'Nigel':'nigel_study/shoulder02/Nigel','Villager':'massan_villager/Massan',
               'B':'massan_homes/Massan_B'}.get(kind,'massan_square/'+kind)
+        if kind in ('Dog','Chicken'):
+            path='massan_animals/'+kind
+        if kind.startswith('Massan_'):
+            path='massan_homes/'+kind
         before=set(sc.objects)
         source=assets/'game'/level/(path+'.glb')
         if kind=='Bear' and '--original-height' in sys.argv:
@@ -89,12 +93,12 @@ def add(kind,at=(0,0,0),yaw=0):
     return obj
 
 
-def render(name,az,el,width,focus,w,h):
-    sc.frame_set(1)
+def render(name,az,el,width,focus,w,h,frame=1):
+    sc.frame_set(frame)
     sc.render.resolution_x=w
     sc.render.resolution_y=h
     cam.data.ortho_scale=width
-    cam.location=V(focus)+V((sin(radians(az)),-cos(radians(az)),tan(radians(el))))*210
+    cam.location=V(focus)+V((sin(radians(az)),-cos(radians(az)),tan(radians(el))))*(1400 if '--terrain' in sys.argv else 210)
     for o in lights+[cam]:
         o.rotation_euler=(V(focus)-o.location).to_track_quat('-Z','Y').to_euler()
     if '--original-height' in sys.argv:
@@ -116,14 +120,14 @@ def join_shrub(obj,joins):
         keys['Join'+side].value=float(side in joins)
 
 
-def hedge(cells):
+def hedge(cells,z=0):
     for (x,y),turns in cells.items():
         joins=[]
         for i,side in enumerate(sides):
             dx,dy=directions[(i-turns)%4]
             if (x+dx,y+dy) in cells:
                 joins.append(side)
-        join_shrub(add('Shrub',(x,y,0),90*turns),joins)
+        join_shrub(add('Shrub',(x,y,z),90*turns),joins)
 
 
 def approach(slope):
@@ -197,7 +201,69 @@ def approach(slope):
     return obj
 
 
-if '--bank' in sys.argv:
+if '--animals' in sys.argv:
+    out=assets/'massan_animals'
+    sc.render.fps=30
+    sc.cycles.samples=6
+    dog=add('Dog',(7,2,0),-35)
+    hen=add('Chicken',(-9,-2,0),46)
+    if '--clay' in sys.argv:
+        clay=bpy.data.materials.new('Sculpt')
+        clay.diffuse_color=(.4,.33,.28,1)
+        for obj in (dog,hen):
+            for part in obj.children:
+                if part.type=='MESH':
+                    for i in range(len(part.data.materials)):
+                        part.data.materials[i]=clay
+        for a in (0,90,160,240):
+            render('TiereTon%d'%a,a,23,53,(0,0,8),592,414)
+    else:
+        render('Tiere',0,17,40,(0,-1,8.5),1104,662)
+        render('Neugier',0,12,40,(0,-1,8.5),912,536,38)
+        render('Ruecken',186,22,44,(0,0,8),874,498)
+        for ob in (dog,hen):
+            ad=ob.animation_data
+            ad.action=next(tr.strips[0].action for tr in ad.nla_tracks if tr.name.startswith('Walk'))
+            ad.action_slot=ad.action.slots[0]
+        render('Schritt',0,13,41,(0,-1,8),944,540,5)
+elif '--terrain' in sys.argv:
+    import json
+    sc.cycles.samples=3
+    cam.data.clip_end=3500
+    for o in lights:
+        o.location*=7.4
+        o.data.energy*=51
+        o.data.size*=6
+    add('MassanPlateau')
+    add('MassanRidge')
+    if '--clay' in sys.argv:
+        clay=bpy.data.materials.new('Mountain clay')
+        clay.diffuse_color=(.29,.245,.21,1)
+        for obj in models.values():
+            for i in range(len(obj.data.materials)):
+                obj.data.materials[i]=clay
+        for a in (45,105,165,225):
+            render('MassanTon%d'%a,a,28,977,(-41,-6,119),798,585)
+    elif '--bare' in sys.argv:
+        render('Massan_Gelaende',47,32,965,(-50,-18,118),1152,825)
+        render('Massan_Westwand',77,24,756,(-175,-7,131),1280,686)
+        render('Massan_Bergseite',-108,19,842,(-25,0,90),953,605)
+    else:
+        shrubs={}
+        for name,x,y,z,yaw in json.loads((out/'MassanTerrain.json').read_text()):
+            if name=='Shrub':
+                shrubs.setdefault(z,{})[x,-y]=int(yaw//90)
+            else:
+                add(name,(x,-y,z),yaw)
+        for z,plants in shrubs.items():
+            hedge(plants,z)
+        for i in range(16,20):
+            add('FenceB' if i%2 else 'Fence',(i*16+8-256,264,96),180)
+        render('Massan_Gesamt',45,30,952,(-44,-16,121),1392,1010)
+        render('Massan_Hoehle',81,16,230,(-195,-46,112),945,642)
+        render('Massan_Hang',51,23,564,(-131,-91,107),1216,820)
+        render('Massan_Kante',116,24,766,(70,0,93),1140,682)
+elif '--bank' in sys.argv:
     slope=add('SouthBank')
     for o in lights:
         o.location*=2.6

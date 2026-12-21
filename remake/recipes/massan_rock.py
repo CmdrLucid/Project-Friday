@@ -16,9 +16,11 @@ Z=V((0,0,1))
 NAME='WestRock'
 
 
-def paint(soil=False):
+def paint(soil=False,stone_only=False):
     """One matte atlas for stone, moss and the tips of the sedges."""
     size=256 if far else 512
+    if stone_only:
+        size//=2
     v,u=np.mgrid[:size,:size]/size
     rand=np.random.default_rng(413)
     def noise(h,w,x=u,y=v):
@@ -43,13 +45,14 @@ def paint(soil=False):
     plant=np.clip((v-.745)*5.4,0,1)
     green=np.array([.15,.282,.115])+np.array([.282,.267,.083])*plant[:,:,None]
     tint=1+grain*1.6+wash+noise(69,91)*.062+noise(35,42)*.045
-    rgba[v>.725,:3]=(green*tint[:,:,None])[v>.725]
+    if not stone_only:
+        rgba[v>.725,:3]=(green*tint[:,:,None])[v>.725]
     if soil:
         mask=(v>.53)&(v<.725)
         clay=np.array([.50,.298,.155])*(1+grain*1.6+wash+lines+(v-.63)*1.6)[:,:,None]
         rgba[mask,:3]=clay[mask]
-    mat=home.pigment('Sandstone and cushion moss','ffffff',rough=.93)
-    im=bpy.data.images.new('West slope paint',size,size,alpha=False)
+    mat=home.pigment('Weathered sandstone' if stone_only else 'Sandstone and cushion moss','ffffff',rough=.93)
+    im=bpy.data.images.new('Bedrock' if stone_only else 'West slope paint',size,size,alpha=False)
     im.pixels.foreach_set(rgba.clip(0,1).ravel())
     im.pack()
     tree=mat.node_tree
@@ -268,7 +271,7 @@ def sculpt():
             ledge(x,y,0,h,r,r*.79,(0,0),(.09,.1),118+i,.88)
 
 
-def finish(name=NAME,bank=False,stone_uv=None):
+def finish(name=NAME,bank=False):
     # Continuous bedding across individual planes and pieces. Reserve the top
     # quarter of the atlas for moss. V changes slightly over flat tops too.
     idx=0
@@ -282,7 +285,7 @@ def finish(name=NAME,bank=False,stone_uv=None):
         elif i not in foliage:
             for j,k in enumerate(face):
                 x,y,z=mesh.v[k]
-                mesh.uv[idx+j]=stone_uv(x,y,z) if stone_uv else ((x+.61*y)/57,.06+(z+.04*x+.07*y)/150 if bank else .072+(z+.16*x+.094*y)/142)
+                mesh.uv[idx+j]=((x+.61*y)/57,.06+(z+.04*x+.07*y)/150 if bank else .072+(z+.16*x+.094*y)/142)
         idx+=len(face)
     obj=mesh.finish(name)
     me=obj.data
@@ -354,5 +357,4 @@ def export(obj,name):
 
 
 if __name__=='__main__':
-    for distant in (False,True):
-        build(distant)
+    build(False)

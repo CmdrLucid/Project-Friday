@@ -278,5 +278,8 @@ if __name__=='__main__':
     args = parser.parse_args()
     fn = load_simplifier()
     for name in SOURCES if args.all else SOURCES[:1]:
-        for level in ['near','far']:
-            build(ROOT/name,ROOT/'game'/level/name,fn,level=='far')
+        # The new full rig still loads at the existing gameplay path.
+        source = ROOT/name
+        if name == SOURCES[0]:
+            source = ROOT/'nigel_study/run03/Nigel.glb'
+        build(source,ROOT/'game'/'near'/name,fn,False)
