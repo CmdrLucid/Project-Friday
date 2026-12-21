@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = Path(os.environ.get('LANDSTALKER_REMAKE_ASSETS', Path.home()/'.landstalker_remake/assets'))
 SOURCES = [
-    'nigel_study/moves01/Nigel.glb',
+    'nigel_study/look01/Nigel.glb',
     'massan_bear01/Massan.glb', 'massan_villager/Massan.glb',
     'massan_villager/ochre/Massan_Ocker.glb', 'massan_villager/gumi/Gumi.glb',
     'massan_woman/Gumi.glb', 'massan_woman/ochre/Massan.glb',
@@ -144,6 +144,8 @@ def budget(material, count, hero, far, part):
             return max(28,round(count*(.09 if far else .27)))
         return max(28,round(count*(.063 if far else .157)))
     # Reserve samples for overlapping layers, facial features and weapon edges.
+    if part in ('Raised collar','Hilt ring'):
+        return count if not far else max(200,count//3)
     if part=='Leather cuirass':
         cost = {'Moulded saddle leather':680,'Underlap':560,'Flex panel':280,
                 'cord':360,'brass':112,'oak':312,'lace':220,'Forest green shirt':300}
@@ -164,7 +166,8 @@ def budget(material, count, hero, far, part):
                  'brass':.038,'cord':.14,'sole':.034,'rubber':.015,'lace':.064,
                  'Forest green shirt':.20,'Shadowed linen':.119,'Slate twill':.024,
                  'Oiled calfskin':.069,'Cognac toe':.061,'Bridle leather':.037,
-                 'Rubbed edges':.041,'Russet hide':.035}
+                 'Rubbed edges':.041,'Russet hide':.035,
+                 'Hilt gold':.26,'Grip wrap':.17,'Grip leather':.05,'Amethyst':1.}
         goal = round(count*rates.get(material,.048))
     if material in ('Oiled calfskin','Bridle leather','Cognac toe','Forest green shirt',
                     'Cloud blue lining','Lower turn','lace','Shadowed linen','cord','Chestnut chape'):

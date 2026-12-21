@@ -9,18 +9,23 @@ extends "res://main.gd"
 const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massan_terrain.py ORIGIN)
 const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
 const SPEED := 1.5                    # units per pass at full stick (user 2026-12-21: 1.3 a little slow, the original 2.0 (RAM dumps) too fast for the 3D figure)
-const NIGEL := "nigel_study/moves01/Nigel.glb"   # recipes/nigel/moves01.py (longer run, new jumps, draw cut; the model itself is unchanged)
+const NIGEL := "nigel_study/look01/Nigel.glb"   # recipes/nigel/moves01.py (run, jumps, sword) + look01.py (golden hilt, lighter hair, collar)
 const RUN_ANIM := SPEED * 20.0 / 30.0  # moves01: a footfall covers 30 units in 20 frames at 60 fps (user 2026-12-21: 20 units still too short)
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
 # Sword (user 2026-12-21: the wind-up felt unresponsive, the sword vanished afterwards). The original counts 20 frames per
 # swing ($FF113F), hits from frame 5 and plays the sound at the press. Same here: draw and cut in one motion, sound at once,
 # Nigel stands for LOCK passes; then he may walk / jump on while the upper body puts the sword back (IN .. DOWN = blade
-# slides into the scabbard, afterwards the arms fade back to the clip below). B again: cut from the other side.
+# slides into the scabbard, afterwards the arms fade back to the clip below).
+# Combo of three (user 2026-12-21, not in the original): out, back, chop from above with a step forward. After each cut the sword is held
+# for a moment; `open` .. `until` is the window for the next press (rhythm instead of hammering, earlier presses do not count, GRACE passes
+# of tolerance). Too late, or after the chop: the sword goes back first, a new combo starts at `ready`.
+const GRACE := 3.0
 const CUTS := {
-	"Slash": {"lock": 17, "next": 13, "in": 30, "down": 39, "end": 53, "arc": Vector2(4.5, 19.6), "stroke": "Wide"},
-	"SlashBack": {"lock": 13, "next": 10, "in": 21, "down": 30, "end": 44, "arc": Vector2(0.5, 15.6), "stroke": "Back"}}
-const CUT_FREE := 5.0                  # Slash from here on = the cut without the draw (sword already in the hand, on the left)
+	"Slash": {"lock": 17, "in": 37, "down": 46, "end": 60, "arc": Vector2(4.5, 19.6), "stroke": "Wide", "follow": "SlashBack", "open": 21.0, "until": 33.0, "ready": 40.0},
+	"SlashBack": {"lock": 15, "in": 29, "down": 38, "end": 52, "arc": Vector2(1.0, 18.1), "stroke": "Back", "follow": "SlashDown", "open": 19.0, "until": 29.0, "ready": 32.0},
+	"SlashDown": {"lock": 28, "in": 38, "down": 47, "end": 61, "arc": Vector2(13.0, 23.6), "stroke": "Down", "follow": "", "open": 999.0, "until": 0.0, "ready": 54.0}}
+const CHOP_STEP := 12.0                # SlashDown carries Nigel this far forward between passes 10 and 16 (ADVANCE in moves01.py)
 const NPC_MODELS := {"guard": "massan_bear01/Massan.glb", "villager": "massan_villager/Massan.glb", "woman": "massan_woman/ochre/Massan.glb",
 	"dog": "massan_animals/Dog.glb", "chicken": "massan_animals/Chicken.glb"}
 const TALK := {   # entity dialogue index -> message ids at the FIRST visit (US script, progress 0 of HandleProgressDependentDialogue;
@@ -35,7 +40,7 @@ const HALF := 7.0                     # half of the 15 x 15 box
 const DOOR_NAMES := {Vector2i(10, 17): "house A", Vector2i(25, 23): "house B", Vector2i(15, 8): "house C",
 	Vector2i(15, 11): "house D", Vector2i(24, 6): "house E", Vector2i(24, 10): "house F", Vector2i(15, 4): "the inn (G)",
 	Vector2i(3, 21): "the cave", Vector2i(3, 22): "the cave", Vector2i(21, 37): "the south exit", Vector2i(22, 37): "the south exit"}
-const ONCE := ["Jump", "LeapL", "LeapR", "Slash", "SlashBack", "Hit", "Death", "PickUp", "PutDown", "Throw", "CarryJump"]
+const ONCE := ["Jump", "LeapL", "LeapR", "Slash", "SlashBack", "SlashDown", "Hit", "Death", "PickUp", "PutDown", "Throw", "CarryJump"]
 
 var cells := {}                       # Vector2i -> [h, blocked]
 var hero: Node3D
@@ -157,6 +162,9 @@ func _ready() -> void:
 	if hero:
 		world.add_child(hero)
 		hero_ap = _find_player(hero)
+		if OS.get_environment("LANDSTALKER_GODOT_COLLAR") == "0":   # look at Nigel without the raised collar
+			for n in hero.find_children("Raised collar*", "MeshInstance3D", true, false):
+				(n as MeshInstance3D).visible = false
 		if hero_ap:
 			for c in hero_ap.get_animation_list():
 				hero_ap.get_animation(c).loop_mode = Animation.LOOP_NONE if c in ONCE else Animation.LOOP_LINEAR
@@ -336,21 +344,28 @@ func _physics_process(_dt: float) -> void:
 		cut_f += 1.0
 		if cut_f > CUTS[cut]["end"]:
 			cut = ""
-	if slash and not slash_held and hero_ap and hero_ap.has_animation("SlashBack"):
+	if slash and not slash_held and hero_ap and hero_ap.has_animation("SlashDown"):
 		if cut == "" and not airborne:
 			_start_cut("Slash", 0.0, 3)
-		elif cut != "":
+		elif cut != "" and ((cut_f >= CUTS[cut]["open"] - GRACE and cut_f < CUTS[cut]["until"]) or cut_f >= CUTS[cut]["ready"] - GRACE):
 			cut_queued = true
 	slash_held = slash
-	if cut_queued and cut != "" and cut_f >= CUTS[cut]["next"] and not airborne:
-		if moving:
-			facing = atan2(d.x, d.y)
-		if cut_f >= CUTS[cut]["in"]:
-			_start_cut("Slash", 1.0, 3)          # the sword is (nearly) back in the scabbard: draw again
-		elif cut == "Slash" and cut_f < 22.0:
-			_start_cut("SlashBack", 0.0, 3)
-		else:
-			_start_cut("Slash", CUT_FREE, 3)
+	if cut_queued and cut != "" and not airborne:
+		var c: Dictionary = CUTS[cut]
+		if cut_f >= c["open"] and cut_f < c["until"]:
+			if moving:
+				facing = atan2(d.x, d.y)
+			_start_cut(c["follow"], 0.0, 4)
+		elif cut_f >= c["ready"]:
+			if moving:
+				facing = atan2(d.x, d.y)
+			_start_cut("Slash", 1.0, 4)          # the sword is back in the scabbard: a new combo starts with the draw
+	if cut == "SlashDown" and cut_f > 10.0 and cut_f <= 16.0:
+		var step := CHOP_STEP * (smoothstep(10.0, 16.0, cut_f) - smoothstep(10.0, 16.0, cut_f - 1.0)) * Vector2(sin(facing), cos(facing))
+		if _ground_at(pos.x + step.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + step.x, pos.y, pos.z, {}) == null:
+			pos.x += step.x
+		if _ground_at(pos.x, pos.y + step.y, pos.z, airborne) != null and _npc_at(pos.x, pos.y + step.y, pos.z, {}) == null:
+			pos.y += step.y
 	var locked: bool = cut != "" and cut_f < CUTS[cut]["lock"]
 	if locked:
 		moving = false
@@ -559,7 +574,7 @@ void fragment() {
 func _setup_arc(base: String) -> void:
 	if hero == null:
 		return
-	var n := _load_glb(base.path_join("game/near/nigel_study/moves01/SlashArc.glb"))
+	var n := _load_glb(base.path_join("game/near/nigel_study/look01/SlashArc.glb"))
 	if n == null:
 		return
 	hero.add_child(n)

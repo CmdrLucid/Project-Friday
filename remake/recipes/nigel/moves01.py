@@ -6,7 +6,9 @@ All clips 60 fps, one sample per logic pass. -y = forward, +x = Nigel's left. Ti
   Jump       standing jump, same marks as before: takeoff 12, apex 24, contact 36.
   LeapL / R  running jump, same marks; pass 36 IS Run pass 0 (left foot) / 20 (right foot), so the landing runs on.
   Slash      draw and cut in one motion (original: $FF113F counts 20 frames, the hit starts at 5), then the sword goes back.
-  SlashBack  second cut from the end of the first, right to left, then the sword goes back. The third cut enters Slash at CUT.
+  SlashBack  second cut from the end of the first, right to left, then the sword goes back.
+  SlashDown  third cut (user 2026-12-21): wind-up = the pose of the concept art (hilt over the head, blade hanging in front, free hand
+             out), then a chop from above with a step of ADVANCE units forward (the game moves Nigel, the clip keeps the planted foot).
 `-- --only Run,Slash` builds only these, `-- --no-export` skips the GLBs (for quick looks)."""
 from math import *
 from pathlib import Path
@@ -15,7 +17,7 @@ import bpy
 from mathutils import Matrix as M, Vector as V, Euler, Quaternion as Q
 
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-only = args[args.index('--only')+1].split(',') if '--only' in args else ['Run', 'Jump', 'LeapL', 'LeapR', 'Slash', 'SlashBack']
+only = args[args.index('--only')+1].split(',') if '--only' in args else ['Run', 'Jump', 'LeapL', 'LeapR', 'Slash', 'SlashBack', 'SlashDown']
 sc = bpy.context.scene
 source = Path(bpy.data.filepath)
 assert source.parent.name == 'run03'
@@ -425,6 +427,7 @@ def arm_cost(m, elbow, wrist):
 def arm_ring(m):
     """all elbow places for this sword: [(angle, elbow, wrist)], shoulder to wrist fixed"""
     sh, el, cuff = joint('Upper arm.R'), elbows['.R'], cuffs['.R']; l1, l2 = (el-sh).length, (cuff-el).length
+    l1 += 5*m.get('lift', 0.)                    # raised shoulder: the sleeve shape follows (fit01 / shoulder02)
     hand = m['Blade']@GRASP.inverted(); wrist = hand@CENTRE; h = m['Body']@sh; d = wrist-h; r = d.length; over = max(0., r-l1-l2+.02)
     if over: wrist = h+d*((l1+l2-.02)/r); d = wrist-h; r = d.length
     if r < abs(l1-l2)+.05: r = abs(l1-l2)+.05
@@ -432,7 +435,7 @@ def arm_ring(m):
     return over, [(i*7.5, h+d*a+(e1*cos(radians(i*7.5))+e2*sin(radians(i*7.5)))*q, wrist) for i in range(48)]
 def arm_set(m, elbow, wrist):
     sh, el, cuff = joint('Upper arm.R'), elbows['.R'], cuffs['.R']; hand = m['Blade']@GRASP.inverted(); h = m['Body']@sh; fd = (wrist-elbow).normalized()
-    m['Upper arm.R'] = aim(sh, el, h, elbow)
+    m['Upper arm.R'] = T(elbow)@aim(sh, el, h, elbow).to_3x3().to_4x4()@T(-el)
     m['Forearm.R'] = T(elbow)@vec(hand, cuff-el).rotation_difference(fd).to_matrix().to_4x4()@hand.to_3x3().to_4x4()@T(-el)
     m['Hand.R'] = T(wrist)@hand.to_3x3().to_4x4()@T(-CENTRE)
     m['Curl.R'] = m['Hand.R']
@@ -479,13 +482,14 @@ def out_case(p):
 DRAWN = 8.                                # further out the arm would have to twist: the point leaves the scabbard while turning
 
 
-def strike(name, n, body, feet_home, chest, pull, free, case, left, grip, home, feet=0.):
+def strike(name, n, body, feet_home, chest, pull, free, case, left, grip, home, feet=0., stance=None):
     """one sword clip. body(t) = moment of the approved cut (strike02) for torso and legs, chest(t) = (world yaw, weight) of the shoulders,
     pull(t) = units the sword is drawn while it is in the scabbard, free(t, in_scabbard) = sword in the hand outside (None = use pull),
+    stance(t) = whole pose instead of the approved cut's body,
     case(t) = scabbard turned out, left(t) = left hand on it, grip(t) = right hand on the hilt, home(t) = back to Stand"""
     ms, loose = [], []
     for t in range(n):
-        src = oldcut(body(t)); m = blend(src, STAND, home(t))
+        src = stance(t) if stance else oldcut(body(t)); m = blend(src, STAND, home(t)); m['lift'] = src.get('lift', 0.)
         yaw, w = chest(t)
         if w:
             a = degrees(m['Body'].to_euler('ZYX').z); piv = m['Hips']@V((0, 0, 14.)); turn = T(piv)@rz((yaw-a)*w)@T(-piv); hd = m['Head'].copy()
@@ -493,7 +497,7 @@ def strike(name, n, body, feet_home, chest, pull, free, case, left, grip, home, 
                 if k in ('Body', 'Pack') or k.startswith(('Friday', 'Upper', 'Fore', 'Hand', 'Curl')): m[k] = turn@m[k]
             m['Head'] = T(m['Body']@joint('Head'))@hd.to_3x3().to_4x4()@T(-joint('Head'))
         for k in ('Fringe', 'Nape'): m[k] = m['Head']@src['Head'].inverted()@src[k]
-        for s, side in sides:                                          # planted lunge of the cut, then one step home each
+        for s, side in sides if not stance else ():                   # planted lunge of the cut, then one step home each
             fs = oldcut(max(body(t), feet)); a = fs['Boot'+side]@joint('Boot'+side); ra = fs['Boot'+side].to_quaternion(); b, rb = stand_foot(side); w = feet_home(t, side)
             if w > 0:
                 a = oldcut(31)['Boot'+side]@joint('Boot'+side); ra = oldcut(31)['Boot'+side].to_quaternion()
@@ -533,43 +537,113 @@ def way(t, keys):
 def settle(seq, a, b): return [blend(m, STAND, smooth((t-a)/(b-a))) if t > a else m for t, m in enumerate(seq)]
 
 
-RETURN = [(21, (-11.6, -1.5, 13.4), -52, 8, 74), (25, (-8.6, -8.2, 14.6), 22, 22, 50)]           # sword from the follow-through round to the front
+RETURN = [(28, (-11.6, -1.5, 13.4), -52, 8, 74), (32, (-8.6, -8.2, 14.6), 22, 22, 50)]           # sword from the follow-through round to the front
+HOLD = 24                                 # user 2026-12-21: the sword waits at the end of a cut, that is the moment to press again
 def slash():
     # passes -> moment of the approved cut: load, sweep (same speed as the original's hit frames), follow-through
-    body = lambda t: curve(t, [(0, 12), (2, 14), (CUT, 16.8), (8, 20), (13, 27.5), (17, 31), (24, 38), (34, 47), (40, 54)])
-    IN, DOWN, REST = 30, 39, 53
+    body = lambda t: curve(t, [(0, 12), (2, 14), (CUT, 16.8), (8, 20), (13, 27.5), (17, 31), (HOLD, 31.8), (31, 38), (41, 47), (47, 54)])
+    IN, DOWN, REST = 37, 46, 60
     pull = lambda t: DRAWN*smooth((t-1.5)/(CUT-1.5)) if t < 17 else DRAWN*(1-smooth((t-IN)/(DOWN-IN)))
     def free(t, inside):
         if t < CUT: return None
-        if t <= 17:
+        if t <= HOLD:
             b = oldcut(body(t))['Blade']; w = smooth((t-CUT+1)/3.5)
             if w < 1: b = between(inside, b, w, 1.5)
             return b
         if t < IN:
-            a = oldcut(31)['Blade']; y = spin(a); e = spin(inside); keys = [(17, a@guard, *y)]+[(k[0], V(k[1]), *k[2:]) for k in RETURN]+[(IN, inside@guard, near(e[0], 60), e[1], e[2])]
+            a = oldcut(body(HOLD))['Blade']; y = spin(a); e = spin(inside); keys = [(HOLD, a@guard, *y)]+[(k[0], V(k[1]), *k[2:]) for k in RETURN]+[(IN, inside@guard, near(e[0], 60), e[1], e[2])]
             return way(t, keys)
-    seq = strike('Slash', REST+1, body, lambda t, s: smooth((t-20)/11) if s == '.L' else smooth((t-31)/9),
-                 lambda t: (curve(t, [(0, 14), (2, 9), (CUT, 3), (17, 3), (30, 5), (60, 5)]), 1-smooth((t-CUT)/3.5) if t < 20 else smooth((t-20)/9)*(1-smooth((t-DOWN)/9))), pull, free,
-                 lambda t: curve(t, [(0, .4), (2, 1), (7, 1), (13, 0), (20, 0), (IN-3, 1), (DOWN+1, 1), (DOWN+9, 0)]),
-                 lambda t: curve(t, [(0, .6), (2, 1), (5, 1), (9, 0), (20, 0), (IN-4, 1), (DOWN+4, 1), (DOWN+11, 0)]),
-                 lambda t: curve(t, [(0, .45), (2, 1), (DOWN, 1), (DOWN+9, 0)]), lambda t: smooth((t-20)/26))
+    seq = strike('Slash', REST+1, body, lambda t, s: smooth((t-27)/11) if s == '.L' else smooth((t-38)/9),
+                 lambda t: (curve(t, [(0, 14), (2, 9), (CUT, 3), (17, 3), (30, 5), (60, 5)]), 1-smooth((t-CUT)/3.5) if t < 20 else smooth((t-HOLD-3)/9)*(1-smooth((t-DOWN)/9))), pull, free,
+                 lambda t: curve(t, [(0, .4), (2, 1), (7, 1), (13, 0), (27, 0), (IN-3, 1), (DOWN+1, 1), (DOWN+9, 0)]),
+                 lambda t: curve(t, [(0, .6), (2, 1), (5, 1), (9, 0), (27, 0), (IN-4, 1), (DOWN+4, 1), (DOWN+11, 0)]),
+                 lambda t: curve(t, [(0, .45), (2, 1), (DOWN, 1), (DOWN+9, 0)]), lambda t: smooth((t-27)/26))
     return settle(seq, DOWN+4, REST), dict(IN=IN, DOWN=DOWN, REST=REST)
 
 
+BACK = 21                                 # end of the hold after the second cut
 def slash_back():
     # the approved sweep backwards, with the pelvis a little ahead of the blade
-    arcm = lambda t: curve(t, [(0, 29.5), (1.5, 28), (4.5, 21), (7, 17), (9.5, 14.5), (13, 14)])
-    body = lambda t: curve(t, [(0, 28.5), (3, 23), (5.5, 18.5), (8, 15.5), (12, 14.5), (40, 14.5)])
-    IN, DOWN, REST = 21, 30, 44
+    arcm = lambda t: curve(t, [(0, 30.5), (2.5, 28.5), (6, 21), (8.8, 17), (11.8, 14.5), (BACK, 13.6)])
+    body = lambda t: curve(t, [(0, 29.5), (4, 23), (7, 18.5), (10, 15.5), (15, 14.5), (60, 14.5)])
+    IN, DOWN, REST = 29, 38, 52
     pull = lambda t: DRAWN if t < IN else DRAWN*(1-smooth((t-IN)/(DOWN-IN)))
     def free(t, inside):
-        if t <= 12: return oldcut(arcm(t))['Blade']
-        if t < IN: return between(oldcut(14)['Blade'], inside, smooth((t-12)/(IN-12)), 1.0, .5)
-    seq = strike('SlashBack', REST+1, body, lambda t, s: smooth((t-14)/10) if s == '.L' else smooth((t-23)/9),
-                 lambda t: (5, smooth((t-11)/9)*(1-smooth((t-DOWN)/9))), pull, free,
-                 lambda t: curve(t, [(0, 0), (10, 0), (IN-3, 1), (DOWN+1, 1), (DOWN+9, 0)]), lambda t: curve(t, [(0, 0), (10, 0), (IN-4, 1), (DOWN+4, 1), (DOWN+11, 0)]),
-                 lambda t: curve(t, [(0, 1), (DOWN, 1), (DOWN+9, 0)]), lambda t: smooth((t-14)/22), feet=16.)
+        if t <= BACK: return oldcut(arcm(t))['Blade']
+        if t < IN: return between(oldcut(arcm(BACK))['Blade'], inside, smooth((t-BACK)/(IN-BACK)), 1.0, .5)
+    seq = strike('SlashBack', REST+1, body, lambda t, s: smooth((t-22)/10) if s == '.L' else smooth((t-31)/9),
+                 lambda t: (5, smooth((t-BACK+1)/9)*(1-smooth((t-DOWN)/9))), pull, free,
+                 lambda t: curve(t, [(0, 0), (BACK-1, 0), (IN-2, 1), (DOWN+1, 1), (DOWN+9, 0)]), lambda t: curve(t, [(0, 0), (BACK-1, 0), (IN-2, 1), (DOWN+4, 1), (DOWN+11, 0)]),
+                 lambda t: curve(t, [(0, 1), (DOWN, 1), (DOWN+9, 0)]), lambda t: smooth((t-22)/22), feet=16.)
     return settle(seq, DOWN+4, REST), dict(IN=IN, DOWN=DOWN, REST=REST)
+
+
+ADVANCE = 12.                             # units the game moves Nigel forward during the chop
+def advance(t): return ADVANCE*smooth((t-10)/6)
+def beat(t): return curve(t, [(0, 0), (6, 5), (11, 7.4), (13, 9), (18, 14)]) if t < 18 else t-4     # pass of the clip -> moment of the drawing below: raise, hold, chop
+def swordkeys(t, keys):
+    """sword through (pass, hand, yaw, pitch, roll): hand = middle of the wrist strap; directions turn as quaternions, pitch may go over the top"""
+    q = [weapon(*k[2:]).to_quaternion() for k in keys]
+    for a, b in zip(q, q[1:]): b.make_compatible(a)
+    i = max(0, max([j for j, k in enumerate(keys) if k[0] <= t], default=0)); i = min(i, len(keys)-2)
+    w = min(1., max(0., (t-keys[i][0])/(keys[i+1][0]-keys[i][0])))
+    o = q[i].slerp(q[i+1], w)
+    R = o.to_matrix().to_4x4(); hand = V([curve(t, [(k[0], k[1][n]) for k in keys]) for n in range(3)])
+    grip = GRASP.inverted()                                              # wrist strap seen from the sword
+    return T(hand-vec(R, grip@CENTRE))@R
+def slash_down():
+    IN, DOWN, REST = 38, 47, 61
+    k = lambda t, *a: curve(beat(t), a)
+    c = lambda t, *a: curve(t, a)
+    lunge = {side: oldcut(20)['Boot'+side]@joint('Boot'+side) for _, side in sides}; turn = {side: oldcut(20)['Boot'+side].to_3x3().to_4x4() for _, side in sides}
+    def stance(t):
+        adv = advance(t)
+        z = k(t, (0, -2.6), (5, -2.1), (8, -1.3), (11, -2.8), (14, -4.5), (20, -4.3), (28, -3.0), (36, -.7), (44, 0))
+        y = k(t, (0, -2.6), (5, -1.9), (8, -1.0), (12, -3.2), (15, -3.8), (22, -3.8), (28, -2.9), (36, -.6), (42, 0))
+        m = torso(V((k(t, (0, 0), (6, .5), (13, -.3), (24, 0)), y, z)),
+                  (k(t, (0, 8), (5, -14), (8, -20), (13, 12), (20, 10), (32, 0)), k(t, (0, 5), (6, -5), (9, -3), (14, 14), (20, 13), (34, 0)), 0),
+                  (k(t, (0, 40), (5, -12), (8, -30), (13, 20), (20, 17), (32, 5), (60, 0)), k(t, (0, 14), (6, -7), (9, -6), (14, 36), (20, 33), (31, 9), (44, 2)), k(t, (0, 0), (7, -5), (13, 4), (24, 0))),
+                  (k(t, (0, 0), (6, -4), (13, 2), (30, 0)), k(t, (0, 5), (6, 0), (10, 2), (14, 19), (20, 14), (32, 6), (44, 0)), 0))
+        # free hand: reaching out in front with open fingers (concept art), then pulled back to the hip as the blade comes down
+        arm(m, '.L', k(t, (0, 10), (5, -78), (8, -84), (12, 10), (15, 52), (21, 44), (30, 10)), k(t, (0, 22), (6, 20), (13, 24), (30, 14)), k(t, (0, 4), (6, 10), (13, 0)),
+            k(t, (0, 50), (6, 16), (9, 14), (14, 78), (21, 70), (30, 40)), wrist=k(t, (0, 8), (5, -38), (9, -38), (13, 8)), bow=4, curl=k(t, (0, 40), (4, 2), (9, 2), (13, 46)))
+        for n in arms: m[n+'.R'] = m['Body']@STAND['Body'].inverted()@STAND[n+'.R']
+        for n in ('Fringe', 'Nape', 'Pack', *tail): m[n] = (m['Head'] if n in ('Fringe', 'Nape') else m['Body'])@STAND['Head' if n in ('Fringe', 'Nape') else 'Body'].inverted()@STAND[n]
+        m['Sword'] = m['Hips']@STAND['Hips'].inverted()@STAND['Sword']; m['Blade'] = m['Sword']
+        m['lift'] = LIFT(beat(t))
+        for s, side in sides:
+            home, rh = stand_foot(side); ra = turn[side]; a = lunge[side].copy()
+            if s > 0:                                                    # left boot planted while the body passes over it, heel up, then one step home
+                heel = k(t, (6, 0), (12, 46), (22, 42)); w = smooth((t-24)/9); tip = V((0, -3.4, -2.62)); rot = ra@rx(heel)
+                p = a+V((0, adv, 0))+vec(ra, tip)-vec(rot, tip)
+                if w > 0: rot = rot.to_quaternion().slerp(rh.to_quaternion(), w).to_matrix().to_4x4()
+                p = p.lerp(home, w); p.z = sole(side, rot)+1.5*sin(pi*w)
+            else:                                                        # right boot: long step through, lands with the cut, later back under the body
+                w = smooth((beat(t)-4)/8); front = V((-2.6, -9.0, 0)); rot = (ra.to_quaternion().slerp(rz(9).to_quaternion(), w)).to_matrix().to_4x4()@rx(k(t, (4, 0), (6.5, 30), (10, -16), (12.5, 0)))
+                p = (a+V((0, adv*(1-w), 0))).lerp(front, w); p.z = sole(side, rot)+3.0*sin(pi*w)
+                u = smooth((t-31)/10)
+                if u > 0: rot = rot.to_quaternion().slerp(rh.to_quaternion(), u).to_matrix().to_4x4(); p = p.lerp(home, u); p.z = sole(side, rot)+1.2*sin(pi*u)
+            o0, leg.over = leg.over, 0.; leg(m, side, p, rot, V((s*.24, -1, 0)))
+            if leg.over > .1: print('OVER leg', t, side, round(leg.over, 2))
+            leg.over = max(o0, leg.over)
+        return m
+    pull = lambda t: DRAWN if t < IN else DRAWN*(1-smooth((t-IN)/(DOWN-IN)))
+    def free(t, inside):
+        if t >= IN: return None
+        e = spin(inside); hand = inside@GRASP.inverted()@CENTRE
+        keys = DOWNKEYS+[(beat(IN), tuple(hand), *e)]
+        return swordkeys(beat(t), keys)
+    seq = strike('SlashDown', REST+1, None, None, lambda t: (0, 0), pull, free,
+                 lambda t: c(t, (0, 0), (27, 0), (IN-3, 1), (DOWN+1, 1), (DOWN+9, 0)), lambda t: c(t, (0, 0), (27, 0), (IN-4, 1), (DOWN+4, 1), (DOWN+11, 0)),
+                 lambda t: c(t, (0, 1), (DOWN, 1), (DOWN+9, 0)), lambda t: 0., stance=stance)
+    w = {n: [m[n].copy() for m in seq] for n in ('Sword', 'Blade')}; follow(seq, False, .8, 0., sheath=False, fade=lambda t: smooth(t/4)*smooth((REST-t)/12))
+    for i, m in enumerate(seq): m['Sword'], m['Blade'] = w['Sword'][i], w['Blade'][i]
+    return settle(seq, DOWN+4, REST), dict(IN=IN, DOWN=DOWN, REST=REST)
+def LIFT(t): return curve(t, [(1, 0), (5, .5), (9, .5), (12, .1), (14, 0)])
+# pass, wrist, blade yaw, pitch (over 90 = pointing back over the head), roll
+DOWNKEYS = [(0, (3.6, -8.6, 14.8), 125, 0, 88), (3, (-.6, -9.6, 19.0), 104, -14, 112), (5, (-4.8, -8.0, 22.6), 80, -22, 130), (7, (-5.7, -6.2, 23.8), 100, -4, 136),
+            (9, (-6.3, -5.4, 23.6), 1, 140, 9), (11, (-5.1, -11.8, 20.4), 1, 83, 9), (12.5, (-4.0, -15.6, 13.7), 8, 27, 11), (14, (-2.9, -14.2, 8.0), 4, -18, 10),
+            (20, (-3.0, -14.0, 8.2), 7, -19, 13), (26, (-6.5, -12.2, 13.0), 39, 2, 60)]          # found with arm_cost, edge leading in the chop
 
 
 # ---- build -------------------------------------------------------------------------------------------------------------
@@ -601,11 +675,12 @@ if 'Jump' in only:
 for name, first in (('LeapL', 28), ('LeapR', 8)):
     if name in only:
         seq = [leap_pose(t, first) for t in range(61)]; follow(seq, False, 1., 14.); write(name, seq); results[name] = seq
-for name, make in (('Slash', slash), ('SlashBack', slash_back)):
+for name, make in (('Slash', slash), ('SlashBack', slash_back), ('SlashDown', slash_down)):
     if name in only:
         seq, mark = make(); sword_seq = [(m['Sword'].copy(), m['Blade'].copy()) for m in seq]
         for m, (a, b) in zip(seq, sword_seq): m['Sword'], m['Blade'] = a, b
-        write(name, seq, {'Determined': lambda t, mk=mark: curve(t, [(0, .5), (3, 1.), (16, 1.), (mk['IN'], .5), (mk['DOWN'], .0)]) if name == 'Slash' else curve(t, [(0, 1.), (12, 1.), (mk['IN'], .5), (mk['DOWN'], .0)]),
+        write(name, seq, {'Determined': lambda t, mk=mark: curve(t, [(0, .5), (3, 1.), (HOLD, 1.), (mk['IN'], .5), (mk['DOWN'], .0)]) if name == 'Slash' else curve(t, [(0, 1.), (mk['IN']-9, 1.), (mk['IN'], .5), (mk['DOWN'], .0)]),
+                          'Sleeve lift.R': lambda t: LIFT(beat(t)) if name == 'SlashDown' else 0.,
                           'Grip': lambda t, mk=mark: curve(t, [(0, .4), (2, 1.), (mk['DOWN']+1, 1.), (mk['DOWN']+5, 0.)])})
         results[name] = seq
         print('CHECK', name, 'leg overreach', round(leg.over, 2), mark, flush=True)
@@ -642,12 +717,13 @@ def trail(name, prefix, t0, t1):
             for dt, val in ((-1, 0), (0, 1), (1, 0)): k.value = val; k.keyframe_insert(data_path='value', frame=t+1+dt)
         o.data.shape_keys.animation_data.action.name = prefix+' stroke %d' % j
     return obs
-if 'Slash' in only or 'SlashBack' in only:
+if any(n.startswith('Slash') for n in only):
     STROKE = [bpy.data.objects['Wide stroke %d' % j].data.materials[0] for j in range(5)]
     for o in [o for o in bpy.data.objects if o.name.startswith(('Wide stroke', 'Slash preview'))]: bpy.data.objects.remove(o)
     arcs = []
     if 'Slash' in only: arcs += trail('Slash', 'Wide', CUT-.5, 14.5)
-    if 'SlashBack' in only: arcs += trail('SlashBack', 'Back', .5, 10.)
+    if 'SlashBack' in only: arcs += trail('SlashBack', 'Back', 1., 12.5)
+    if 'SlashDown' in only: arcs += trail('SlashDown', 'Down', 13., 18.)
 action('Stand'); sc.frame_start = 1; sc.frame_end = 217; sc.frame_step = 1; sc.render.fps = 60; sc.frame_set(1)
 if '--no-export' not in args:
     bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = rig

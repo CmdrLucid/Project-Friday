@@ -23,15 +23,15 @@ Start on the Deck (Godot 4.7.2 in `~/.local/bin/godot`):
 
 Controls: left stick / WASD walk (camera relative), A / Space jump, B / X / F sword, right stick / mouse drag camera, L1 R1 / Q E turn, L2 R2 / wheel zoom, Select / H help, Start / Esc quit. Test aids: `LANDSTALKER_GODOT_SHOT=<png>,passes,yaw,pitch,dist` (picture after the input script), `LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..."` (scripted stick, button 1 = jump, 2 = sword; prints the position after each part; with a SHOT one logic pass per drawn frame), `LANDSTALKER_GODOT_START=x,y` (start cell).
 
-### Nigel's moves01 clips in Massan (2026-12-21, review open)
+### Nigel's new moves and look in Massan (2026-12-21, review open)
 
-`massan.gd` loads `game/near/nigel_study/moves01/Nigel.glb` and `SlashArc.glb` (build: `recipes/nigel/moves01.py`, then `tools/game_figures.py`, then copy `SlashArc.glb` next to the game GLB). The older `shoulder02` game files stay for the viewer.
+`massan.gd` loads `game/near/nigel_study/look01/Nigel.glb` and `SlashArc.glb` (build: `recipes/nigel/moves01.py`, `look01.py`, then `tools/game_figures.py`, then copy `SlashArc.glb` next to the game GLB). The older `shoulder02` game files stay for the viewer.
 
 - Run: 30 units per footfall in 20 passes, plays 1:1 at full stick (run03: 20 units).
 - Jump out of a run: LeapL or LeapR, chosen by the leg that swings through next. Pass 36 of a leap is the contact pose of Run, so Nigel runs on without a break. Jump stays for standing jumps and stationary landings.
-- Sword: timing of the original ($FF113F counts 20 frames, hits from frame 5, sound at the press). Constants in `CUTS`: `lock` = passes Nigel stands still, `next` = earliest follow-up cut, `in` / `down` = the blade slides into the scabbard. B during a cut queues the next one: Slash, SlashBack, Slash from `CUT_FREE` (no draw), and so on.
+- Sword: timing of the original ($FF113F counts 20 frames, hits from frame 5, sound at the press). Constants in `CUTS`: `lock` = passes Nigel stands still, `in` / `down` = the blade slides into the scabbard. Combo of three (user, not in the original): Slash, SlashBack, SlashDown. The sword is held at the end of a cut, `open` .. `until` is the window for the next press (passes 21 .. 33 and 19 .. 29). Earlier presses do not count. Too late or after the chop a new combo starts at `ready`, once the sword is back. SlashDown moves Nigel `CHOP_STEP` units forward with the normal walk checks.
 - After `lock` he may walk or jump. `_overlay` then lays every track above the hips over the leg clip, so he puts the sword back while running. The AnimationPlayer runs in MANUAL mode and is advanced once per pass in `_pose_hero`.
-- Test aids for picture sequences: `LANDSTALKER_GODOT_FOLLOW=1` (camera follows with `LANDSTALKER_GODOT_SEQ`), `LANDSTALKER_GODOT_EMPTY=1` (no villagers).
+- Test aids for picture sequences: `LANDSTALKER_GODOT_FOLLOW=1` (camera follows with `LANDSTALKER_GODOT_SEQ`), `LANDSTALKER_GODOT_EMPTY=1` (no villagers). `LANDSTALKER_GODOT_COLLAR=0` hides the raised collar.
 
 ### Jump playback in Massan
 
