@@ -8,8 +8,8 @@ extends "res://main.gd"
 
 const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massan_terrain.py ORIGIN)
 const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
-const SPEED := 2.0                    # units per pass at full stick = the original (RAM dumps 2026-12-21: sub position +2 / 16 per frame)
-const RUN_ANIM := 2.0                 # Run clip speed at full stick (run02.py moves ~0.5 units per frame, the original 2: a longer stride clip is open)
+const SPEED := 1.5                    # units per pass at full stick (user 2026-12-21: 1.3 a little slow, the original 2.0 (RAM dumps) too fast for the 3D figure)
+const RUN_ANIM := 1.5                 # Run clip speed at full stick (run02.py moves ~0.5 units per frame; Codex makes a longer-stride run clip)
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
 const JUMP_TOP := 28.0                # sum of JUMP_UP
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
@@ -351,8 +351,6 @@ func _physics_process(_dt: float) -> void:
 		want = "Slash"
 	elif jump_i >= 0 or fall_i > 0:
 		want = "Jump"
-	elif landing > 0 and not moving:
-		want = "Jump"
 	elif moving:
 		want = "Run" if d.length() > 0.6 else "Walk"
 	landing = max(landing - 1, 0)
@@ -361,7 +359,8 @@ func _physics_process(_dt: float) -> void:
 		_play("land")
 	if hero_ap:
 		if want != clip and hero_ap.has_animation(want):
-			hero_ap.play(want, 0.06 if want == "Jump" or clip == "Jump" else 0.12)
+			hero_ap.play(want, 0.06 if want == "Jump" else 0.12)
+			hero_ap.speed_scale = 1.0
 			clip = want
 		if clip == "Jump":
 			if jump_i >= 0:
@@ -370,9 +369,6 @@ func _physics_process(_dt: float) -> void:
 			elif fall_i > 0:
 				hero_ap.speed_scale = 0.0
 				hero_ap.seek(_jump_time(clampf((pos.z - ground) / JUMP_TOP, 0.0, 1.0), false), true)
-			elif landed:
-				hero_ap.seek(_jump_time(0.0, false), true)
-				hero_ap.speed_scale = 1.0
 		elif moving:
 			hero_ap.speed_scale = RUN_ANIM * d.length() if clip == "Run" else clampf(d.length() / 0.6, 0.5, 1.0) * 1.4
 		else:
@@ -606,7 +602,8 @@ func _setup_talk() -> void:
 	sb.shadow_size = 8
 	talk_box.add_theme_stylebox_override("panel", sb)
 	talk_label = Label.new()
-	talk_label.add_theme_font_size_override("font_size", 28)
+	talk_label.add_theme_font_size_override("font_size", 34)
+	talk_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	talk_label.add_theme_color_override("font_color", TEXT_COLOUR)
 	talk_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 	talk_label.add_theme_constant_override("shadow_offset_x", 2)
@@ -623,9 +620,12 @@ func _message(id: String) -> String:
 	for m in re.search_all(t):
 		var key := m.get_string(1)
 		t = t.replace(m.get_string(), names.get(key, {}).get("en", key.capitalize()))
-	t = t.replace("{SoftNewLine}", "\n").replace("{NewLine}", "\n").replace("{BreakSpace}", " ")
+	# the original breaks lines for its 3 x ~24 character box; the wide box wraps the text itself (user 2026-12-21)
+	t = t.replace("{SoftNewLine}", " ").replace("{NewLine}", " ").replace("{BreakSpace}", " ")
 	re.compile("\\{[^}]*\\}")
 	t = re.sub(t, "", true)
+	while t.contains("  "):
+		t = t.replace("  ", " ")
 	return t.strip_edges()
 
 func _try_talk() -> void:
@@ -699,15 +699,16 @@ func _update_talk(press: bool, mv: Vector2) -> void:
 
 func _draw_talk() -> void:
 	var vs := get_viewport().get_visible_rect().size
-	var w := minf(vs.x - 80.0, 900.0)
+	var w := minf(vs.x - 80.0, 860.0)
 	talk_box.size = Vector2(w, 0)
-	talk_box.custom_minimum_size = Vector2(w, 150)
-	talk_box.position = Vector2((vs.x - w) / 2.0, vs.y - 190.0)
+	talk_box.custom_minimum_size = Vector2(w, 170)
+	talk_label.custom_minimum_size = Vector2(w - 44.0, 0)
+	talk_box.position = Vector2((vs.x - w) / 2.0, vs.y - 205.0)
 	var t := talk_text.substr(0, talk_shown)
 	if talk_mode == "wait":
 		t += "  \u25bc" if (pass_no / 20) % 2 == 0 else "   "
 	elif talk_mode == "choice":
-		t = talk_text + "\n" + ("    \u25b6 Yes        No" if talk_yes else "       Yes     \u25b6 No")
+		t = talk_text + "\n" + ("      \u25b6 Yes          No" if talk_yes else "         Yes       \u25b6 No")
 	talk_label.text = t
 
 # ---- sound: the room's music piece from the user's Mods folder, original effects -------------------------------------
