@@ -20,16 +20,17 @@ var hd_n := 0
 # director: [kind, args...]   goto / jumpto = world point (height map units), wait = passes, press = act button,
 # right = stick right on the Yes / No choice, slash, phase = camera wish, end
 var SCRIPT := [
-	["phase", "orbit"], ["wait", 330],
-	["phase", "swoop"], ["wait", 210],
-	["phase", "walk"], ["goto", 220.0, 330.0], ["goto", 248.0, 290.0], ["goto", 248.0, 270.0],
-	["jumpto", 248.0, 250.0], ["wait", 20], ["goto", 248.0, 246.0], ["wait", 20],
-	# talk: 01A5, 01A6 (question), the Yes / No choice opens on the next press, Yes -> 01A7, close
-	["phase", "talk"], ["wait", 40], ["press"], ["wait", 170], ["press"], ["wait", 100], ["press"], ["wait", 60], ["press"],
-	["wait", 130], ["press"], ["wait", 30],
-	["phase", "slash"], ["face", 0.0, 1.0], ["wait", 30], ["slash"], ["wait", 70],
-	["phase", "walk"], ["jumpto", 248.0, 275.0], ["wait", 15], ["goto", 230.0, 330.0], ["goto", 200.0, 352.0],
-	["phase", "finale"], ["wait", 420], ["end"],
+	["phase", "orbit"], ["wait", 300],
+	["phase", "swoop"], ["wait", 170],
+	# a short talk (user: just show that it works): the bear at the west palisade (9, 31) has one line
+	["phase", "walk"], ["goto", 172.0, 504.0], ["face", -1.0, 0.0],
+	["phase", "talk"], ["wait", 20], ["press"], ["wait", 150], ["press"], ["wait", 15],
+	# more of the buildings: up the stump stairs (column 17, beside the woman) and along the terrace between the houses
+	["phase", "walk"], ["goto", 205.0, 440.0], ["goto", 205.0, 292.0], ["goto", 280.0, 275.0],
+	["jumpto", 280.0, 250.0], ["wait", 18], ["jumpto", 280.0, 232.0], ["wait", 18],
+	["phase", "tour"], ["goto", 280.0, 200.0], ["goto", 280.0, 100.0],
+	["phase", "slash"], ["face", 0.0, 1.0], ["wait", 25], ["slash"], ["wait", 65],
+	["phase", "finale"], ["wait", 400], ["end"],
 ]
 
 func _ready() -> void:
@@ -53,7 +54,7 @@ func _ready() -> void:
 		music.stop()
 	talk_label.add_theme_font_size_override("font_size", 50)
 	cam_cur = cam_want.duplicate()
-	pos = Vector3(15 * 16 + 8, 24 * 16 + 8, 0)    # Nigel starts on the square, north of the statue
+	pos = Vector3(12 * 16 + 8, 28 * 16 + 8, 0)    # Nigel starts free on the square, south-west of the statue (user: not hidden behind it)
 	var g = _ground_at(pos.x, pos.y, 999.0, true)
 	pos.z = g if g != null else 0.0
 	prev_pos = pos
@@ -130,9 +131,12 @@ func _camera_wish() -> void:
 			var mid := hero_pt
 			if not talk_npc.is_empty():
 				mid = (hero_pt + talk_npc.node.position / CELL + Vector3(0, 20.0 / CELL, 0)) / 2.0
-			cam_want = {"target": mid, "yaw": 62.0, "pitch": -14.0, "dist": 6.5}
+			cam_want = {"target": mid, "yaw": 125.0, "pitch": -18.0, "dist": 6.5}   # from the square (north-east): the palisade is behind them
+		"tour":
+			# along the terrace: from the south and above, down the lane between the two rows of houses (a side view ran through the walls)
+			cam_want = {"target": hero_pt, "yaw": 12.0 - dir_t * 0.05, "pitch": -54.0, "dist": 15.0}   # above the eaves
 		"slash":
-			cam_want = {"target": hero_pt, "yaw": 15.0, "pitch": -16.0, "dist": 6.0}
+			cam_want = {"target": hero_pt, "yaw": 0.0, "pitch": -26.0, "dist": 7.0}   # straight down the lane, no walls between
 		"finale":
 			cam_want = {"target": CENTRE + Vector3(0, 0, -2.0), "yaw": 40.0 - (total % 100000) * 0.0 + dir_t * 0.06, "pitch": -40.0, "dist": 34.0}
 
@@ -140,7 +144,7 @@ func _process(dt: float) -> void:
 	for d in npcs:
 		_place_npc(d, dt)
 	_place_hero(dt)
-	var rate: float = {"orbit": 2.0, "swoop": 1.1, "walk": 2.2, "talk": 1.6, "slash": 2.0, "finale": 0.55}.get(phase, 1.5)
+	var rate: float = {"orbit": 2.0, "swoop": 1.1, "walk": 2.2, "talk": 1.6, "tour": 1.8, "slash": 2.0, "finale": 0.55}.get(phase, 1.5)
 	var k := 1.0 - exp(-dt * rate)
 	cam_cur.target = (cam_cur.target as Vector3).lerp(cam_want.target, k)
 	cam_cur.yaw = lerpf(cam_cur.yaw, cam_want.yaw, k)
