@@ -96,7 +96,8 @@ def pieces():
         im = tile(T[n]) if n in T else P[n]; yield n, im, (P[n + "@"] - OFFS[n]) if n in OFFS else (-20 if n == "wood" else 0)
 if __name__ == "__main__":
     out = {"about": "House kits of the room editor (tab Houses): made by tools/housestudy/kit.py; source POSITIONS only (picture points of plane A in the room), no game data. Walls unfolded: w columns x h rows above the foot line; roof tiles / wood: rows from the top.",
-           "massan": {"name": "Log house (Massan)", "room": 592, "r0": R0, "dz": DZ, "foot": OFF, "pieces": []}}
+           "massan": {"name": "Log house (Massan)", "room": 592, "r0": R0, "dz": DZ, "foot": OFF, "low": 0, "style": 0, "pieces": []}}
+    _f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../roomkit/houses.json"); _o = json.load(open(_f)) if os.path.exists(_f) else {}; out.update({k: v for k, v in _o.items() if k not in out})   # (the other kits stay)
     for n, im, off in pieces():
         a = np.where(im[..., 3:4] > 0, im[..., 4:6], [-2, 0]).astype("<i2"); out["massan"]["pieces"].append([n, im.shape[0], im.shape[1], off, base64.b64encode(zlib.compress(a.tobytes(), 9)).decode()])
     json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../roomkit/houses.json"), "w"), indent=1)

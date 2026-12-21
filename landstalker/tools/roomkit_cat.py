@@ -331,7 +331,7 @@ def houses(rom):   # house kits (roomkit/houses.json, tools/housestudy/kit.py; e
             if U == -1: return rgb9([(0, 0, 0), (0, 72, 36), (72, 72, 36)][V])    # the kit's own dark edge colours
             if (U, V) not in memo: t = pa.t[(U // 8, V // 8)]; memo[(U, V)] = rgb9(pal(t[1], tp(t[0], t[3], t[4])[V % 8][U % 8]))
             return memo[(U, V)]
-        out += k.encode()[:23].ljust(24, b'\0') + S['name'].encode()[:31].ljust(32, b'\0') + struct.pack('<hhhH', S['r0'], S['dz'], S['foot'], len(S['pieces']))
+        out += k.encode()[:23].ljust(24, b'\0') + S['name'].encode()[:31].ljust(32, b'\0') + struct.pack('<hhhhhH', S['r0'], S['dz'], S['foot'], S.get('low', 0), S.get('style', 0), len(S['pieces']))
         for n, w, h, off, b in S['pieces']:
             q = struct.unpack('<%dh' % (2 * w * h), zlib.decompress(base64.b64decode(b))); out += struct.pack('<hhh', w, h, off) + struct.pack('<%dH' % (w * h), *[col(q[2 * i], q[2 * i + 1]) for i in range(w * h)])
     return out
