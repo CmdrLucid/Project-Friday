@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (627)
+## Environment variables (628)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -469,6 +469,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_RECURSOR` (tools/modws/roomed.c) - LANDSTALKER_RECURSOR=0: the editor cursor moves the old way (up = straight up on screen)
 - `LANDSTALKER_REFILL_AT` (tools/patch_warp.py) - static long lk_refill_at = -1; /* LANDSTALKER_REFILL_AT=frame: reload the margin / full-height strips once (test: do holes at rest vanish?) */ [docs: DEBUGGING, HANDOFF, LESSONS, WIDESCREEN_CASES]
 - `LANDSTALKER_REMAKE` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
+- `LANDSTALKER_REMAKE_ASSETS` (remake/tools/game_figures.py) - (no comment at the read)
 - `LANDSTALKER_REPAD` **(test aid)** (tools/modws/roomed.c) - test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_REPLAN` **(test aid)** (tools/modws/roomed.c) - test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures
 - `LANDSTALKER_RESCRIPT` **(test aid)** (tools/modws/modws.c, tools/modws/roomed.c) - test aid: the room editor's step script (pad / keys / clicks / pictures, roomed.c lk_re_input; t<text> types into a field, A ends it); 2026-12-18: its steps go on while a field is being typed [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]

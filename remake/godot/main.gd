@@ -12,7 +12,7 @@ const CELL := 16.0
 
 # what stands where (cells, relative to the house centre; yaw in degrees; anim = clip to loop)
 const LAYOUT := [
-	{"file": "massan_house/massan_house_A.glb", "pos": Vector2(0, 0), "yaw": 0.0, "anim": "", "centre": true},
+	{"file": "massan_house/massan_house_A.glb", "pos": Vector2(0, 0), "yaw": 0.0, "anim": "", "centre": true, "house": true},
 	{"file": "nigel_study/shoulder02/Nigel.glb", "pos": Vector2(1.0, 4.2), "yaw": 20.0, "anim": "Stand", "hero": true},
 	{"file": "massan_villager/Massan.glb", "pos": Vector2(-2.2, 3.8), "yaw": 40.0, "anim": "Stand"},
 	{"file": "massan_woman/ochre/Massan.glb", "pos": Vector2(3.4, 2.6), "yaw": -40.0, "anim": "Stand"},
@@ -34,6 +34,159 @@ var shot := {}
 var frame := 0
 var dragging := false
 
+# Use the same skeleton, animation player and expression tracks at both distances.
+# Keep the study and its cache separate. Settings: auto (default), study, near, far.
+var detail_mode := OS.get_environment("LANDSTALKER_GODOT_DETAIL")
+var detail_pairs: Array[Dictionary] = []
+var prop_scenes: Dictionary = {}
+
+const SHRUB := "massan_square/Shrub.glb"
+
+func _bank_layout() -> Array:
+	# The model ends at the room boundary. Place the fence and actor separately.
+	var items := [
+		{"file": "massan_square/SouthBank.glb", "pos": Vector2.ZERO, "yaw": 0.0},
+		{"file": "nigel_study/shoulder02/Nigel.glb", "pos": Vector2(7, -14) / CELL, "height": 4.0, "yaw": -15.0, "anim": "Stand", "hero": true}
+	]
+	for side in [-1, 1]:
+		for i in 6:
+			var suffix := "B" if i % 2 else ""
+			if i == 0:
+				suffix = "EndR" if side < 0 else "EndL"
+			items.append({"file": "massan_square/Fence" + suffix + ".glb", "pos": Vector2(side * (2.5 + i), -4.5), "height": 4.0, "yaw": 0.0})
+	return items
+
+func _fence_layout() -> Array:
+	# Entrance on the south side. Four open cells separate the two end pieces.
+	var items := [{"file": "nigel_study/shoulder02/Nigel.glb", "pos": Vector2.ZERO, "yaw": 15.0, "anim": "Stand", "hero": true}]
+	for side in [-1, 1]:
+		var end := "EndL" if side == 1 else "EndR"
+		for i in 3:
+			var suffix: String = [end, "", "B"][i]
+			items.append({"file": "massan_square/Fence" + suffix + ".glb", "pos": Vector2(side * (2.5 + i), 0), "yaw": 0.0})
+	items.append({"file": "massan_square/FenceCorner.glb", "pos": Vector2(5.5, 0), "yaw": 0.0})
+	for i in 3:
+		var suffix: String = ["", "B", "EndR"][i]
+		items.append({"file": "massan_square/Fence" + suffix + ".glb", "pos": Vector2(5.5, -1 - i), "yaw": 90.0})
+	return items
+
+func _square_layout() -> Array:
+	# LANDSTALKER_GODOT_SQUARE=1 shows the square props at their exported heights.
+	var items := [
+		{"file": SHRUB, "pos": Vector2(-3.05, 1.65), "yaw": -26.0},
+		{"file": "massan_square/Pine.glb", "pos": Vector2(-3, 0), "yaw": 20.0},
+		{"file": "massan_square/Bear.glb", "pos": Vector2(0, -0.5), "yaw": 0.0},
+		{"file": "massan_villager/Massan.glb", "pos": Vector2(-1.5, 0.45), "yaw": 28.0, "anim": "Stand"},
+		{"file": "nigel_study/shoulder02/Nigel.glb", "pos": Vector2(2, 0.5), "yaw": -32.0, "anim": "Stand", "hero": true, "height": 1.0},
+	]
+	for x in [1.5, 2.5, 3.5]:
+		for z in [0, 1]:
+			items.append({"file": SHRUB, "pos": Vector2(x, z), "yaw": 90.0 * (x - 1.5 + 2*z)})
+	_mark_hedges(items)
+	return items
+
+func _mark_hedges(items: Array) -> void:
+	# Use cardinal neighbours on the same floor. A decoration standing alone
+	# (e.g. by house A) keeps its natural crown and has no walkable cell.
+	var shrubs := {}
+	for item in items:
+		if item.file == SHRUB:
+			var p: Vector2 = item.pos
+			shrubs[Vector3(p.x, item.get("height", 0.0), p.y)] = item
+	var directions := [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]
+	var shapes := ["JoinEast", "JoinSouth", "JoinWest", "JoinNorth"]
+	for pos in shrubs:
+		var bush: Dictionary = shrubs[pos]
+		# A positive quarter turn maps local east to world north.
+		var turns := roundi(bush.yaw / 90.0)
+		var joins := []
+		for i in 4:
+			if shrubs.has(pos + directions[posmod(i - turns, 4)]):
+				joins.append(shapes[i])
+		if not joins.is_empty():
+			joins.append("Hedge")
+		bush.joins = joins
+
+func _add_bush_surface(model: Node3D) -> void:
+	# One room cell per bush. The rounded sprays overhang this level top.
+	var body := StaticBody3D.new()
+	body.name = "BushSurface"
+	var shape := CollisionShape3D.new()
+	var cell := BoxShape3D.new()
+	cell.size = Vector3.ONE * CELL
+	shape.shape = cell
+	shape.position.y = CELL * 0.5
+	body.add_child(shape)
+	model.add_child(body)
+
+func _model(base: String, entry: Dictionary) -> Node3D:
+	var rel: String = entry["file"]
+	var original := base.path_join(rel)
+	# LANDSTALKER_GODOT_HOUSE selects a single building for preview. The study keeps its room-space origin.
+	var house: bool = entry.get("house", false)
+	if house:
+		var variant := OS.get_environment("LANDSTALKER_GODOT_HOUSE")
+		if variant not in ["A", "B", "C", "D", "E", "F", "G"]:
+			variant = "A"
+		rel = "massan_homes/Massan_" + variant + ".glb"
+	var near_path := base.path_join("game/near").path_join(rel)
+	var far_path := base.path_join("game/far").path_join(rel)
+	if (detail_mode == "study" and not rel.begins_with("massan_square/")) or not FileAccess.file_exists(near_path):
+		return _load_glb(original)
+	if not house and FileAccess.file_exists(original) and FileAccess.get_modified_time(original) > FileAccess.get_modified_time(near_path):
+		push_warning("Study updated, rebuild game models for " + rel)
+		return _load_glb(original)
+	var near_model := _load_glb(near_path)
+	if near_model == null:
+		push_warning("Using study for " + rel)
+		return _load_glb(original)
+	if house:
+		near_model.set_meta("centred_house", true)
+	if detail_mode == "near" or not FileAccess.file_exists(far_path):
+		return near_model
+	if FileAccess.get_modified_time(far_path) < FileAccess.get_modified_time(near_path):
+		return near_model
+	var far_model := _load_glb(far_path)
+	if far_model == null:
+		return near_model
+	var parts := []
+	var valid := true
+	for item in near_model.find_children("*", "MeshInstance3D", true, false):
+		var inst := item as MeshInstance3D
+		var other := far_model.get_node_or_null(near_model.get_path_to(inst)) as MeshInstance3D
+		if other == null or not other.mesh or not inst.mesh or inst.get_blend_shape_count() != other.get_blend_shape_count():
+			valid = false
+			break
+		for i in inst.get_blend_shape_count():
+			if inst.mesh.get_blend_shape_name(i) != other.mesh.get_blend_shape_name(i):
+				valid = false
+				break
+		parts.append([inst, inst.mesh, other.mesh])
+	far_model.free()
+	if valid and not parts.is_empty():
+		detail_pairs.append({"model":near_model, "parts":parts, "far":false})
+	else:
+		push_warning("Incompatible distance model for " + rel)
+	return near_model
+
+func _update_detail() -> void:
+	for pair in detail_pairs:
+		var model: Node3D = pair.model
+		var distance := cam.global_position.distance_to(model.global_position + Vector3.UP)
+		# Different thresholds prevent repeated swaps at the boundary.
+		var distant := detail_mode == "far" or distance > (19.0 if pair.far else 22.0)
+		if distant == pair.far:
+			continue
+		pair.far = distant
+		for part in pair.parts:
+			var inst: MeshInstance3D = part[0]
+			var values: Array[float] = []
+			for i in inst.get_blend_shape_count():
+				values.append(inst.get_blend_shape_value(i))
+			inst.mesh = part[2] if distant else part[1]
+			for i in values.size():
+				inst.set_blend_shape_value(i, values[i])
+
 func _ready() -> void:
 	_parse_shot()
 	_build_environment()
@@ -45,23 +198,72 @@ func _ready() -> void:
 	if base == "":
 		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
 	var missing := []
-	for e in LAYOUT:
-		var n := _load_glb(base + "/" + e["file"])
+	# LANDSTALKER_GODOT_SQUARE selects the square (1), fence, rock or bank preview.
+	var square := OS.get_environment("LANDSTALKER_GODOT_SQUARE")
+	var layout := LAYOUT
+	if square == "bank":
+		layout = _bank_layout()
+		target = Vector3(0, 2.45, -1.32)
+		if shot.is_empty():
+			dist = 16.8
+			yaw = 16
+			pitch = -22
+	elif square == "rock":
+		layout = [
+			{"file": "massan_square/WestRock.glb", "pos": Vector2.ZERO, "yaw": 0.0},
+			{"file": "massan_square/Pine.glb", "pos": Vector2(-44, 27) / CELL, "yaw": 0.0},
+			{"file": "nigel_study/shoulder02/Nigel.glb", "pos": Vector2(31, 34) / CELL, "yaw": -12.0, "anim": "Stand", "hero": true},
+		]
+		target = Vector3(-0.25, 2.25, 0.375)
+		if shot.is_empty():
+			dist = 11.4
+			yaw = 18
+			pitch = -18
+	elif square == "fence":
+		layout = _fence_layout()
+		target = Vector3(0.65, 0.95, -0.8)
+		if shot.is_empty():
+			dist = 10.5
+			yaw = 17
+			pitch = -18
+	elif square == "1":
+		layout = _square_layout()
+		target = Vector3(0.25, 1.3, 0.25)
+		if shot.is_empty():
+			dist = 8.5
+			yaw = 14
+			pitch = -19
+	for e in layout:
+		var n := _model(base, e)
 		if n == null:
 			missing.append(e["file"])
 			continue
-		n.position = Vector3(e["pos"].x * CELL, 0, e["pos"].y * CELL)
-		if e.get("centre", false):   # models built at their place in the room (e.g. massan_house_vc): put the footprint centre on pos
+		n.position = Vector3(e["pos"].x * CELL, e.get("height", 0.0) * CELL, e["pos"].y * CELL)
+		if e.get("centre", false) and not n.has_meta("centred_house"):   # models built at their place in the room (e.g. massan_house_vc): put the footprint centre on pos
 			var bb := _aabb(n, Transform3D.IDENTITY)
 			n.position -= Vector3(bb.get_center().x, 0, bb.get_center().z)
 		n.rotation_degrees.y = e["yaw"]
 		world.add_child(n)
+		if e.has("joins") and not e.joins.is_empty():
+			for part in n.find_children("*", "MeshInstance3D", true, false):
+				var inst := part as MeshInstance3D
+				for key in e.joins:
+					var index := inst.find_blend_shape_by_name(key)
+					if index != -1:
+						inst.set_blend_shape_value(index, 1.0)
+					else:
+						push_warning("Rebuild Shrub.glb with the missing shape " + key)
+			_add_bush_surface(n)
 		var ap := _find_player(n)
 		if ap:
 			for c in ap.get_animation_list():
 				ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
 			if e["anim"] != "" and ap.has_animation(e["anim"]):
 				ap.play(e["anim"])
+		if n.has_meta("centred_house") and OS.get_environment("LANDSTALKER_GODOT_HOUSE") == "G" and shot.is_empty():
+			# Frame the entire 15-course inn, including the ridge.
+			target = Vector3(0, 4.0, 0)
+			dist = 17.0
 		if e.get("hero", false) and ap:
 			hero_player = ap
 			hero_clips = ap.get_animation_list()
@@ -77,7 +279,7 @@ func _ready() -> void:
 		hero_player.play(shot["clip"])
 	_update_camera()
 	_update_label()
-	print("godot viewer: models in after %d ms" % Time.get_ticks_msec())
+	print("godot viewer: models in after %d ms, %d distance pairs" % [Time.get_ticks_msec(), detail_pairs.size()])
 
 func _parse_shot() -> void:
 	var s := OS.get_environment("LANDSTALKER_GODOT_SHOT")
@@ -92,30 +294,39 @@ func _parse_shot() -> void:
 	if p.size() > 5: shot["clip"] = p[5]
 
 func _load_glb(path: String) -> Node3D:
-	# a glb is read once (slow: Nigel is 35 MB) and kept as a Godot scene in ~/.landstalker_remake/godot_cache;
+	# Repeated props share their mesh and texture even on the first import.
+	var reusable := path.contains("/massan_square/")
+	if prop_scenes.has(path):
+		return prop_scenes[path].instantiate()
+	# a glb is read once and kept as a Godot scene in ~/.landstalker_remake/godot_cache;
 	# the cache is used while it is newer than the glb
 	if not FileAccess.file_exists(path):
 		push_warning("missing model: " + path)
 		return null
 	var cdir := OS.get_environment("HOME") + "/.landstalker_remake/godot_cache"
 	DirAccess.make_dir_recursive_absolute(cdir)
-	var key := path.replace(OS.get_environment("HOME"), "").replace("/", "_").replace(".glb", ".scn")
+	var key := "full_tracks_" + path.replace(OS.get_environment("HOME"), "").replace("/", "_").replace(".glb", ".scn")
 	var cpath := cdir + "/" + key
 	if FileAccess.file_exists(cpath) and FileAccess.get_modified_time(cpath) >= FileAccess.get_modified_time(path):
 		var ps := ResourceLoader.load(cpath, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
 		if ps:
+			if reusable:
+				prop_scenes[path] = ps
 			return ps.instantiate() as Node3D
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
 	if doc.append_from_file(path, st) != OK:
 		push_warning("cannot read: " + path)
 		return null
-	var n := doc.generate_scene(st) as Node3D
+	# A constant bone track can reset the previous clip's pose (e.g. the sword after Slash).
+	var n := doc.generate_scene(st, 60.0, false, false) as Node3D
 	if n:
 		_own(n, n)
 		var pk := PackedScene.new()
 		if pk.pack(n) == OK:
 			ResourceSaver.save(pk, cpath)
+		if reusable:
+			prop_scenes[path] = pk
 	return n
 
 func _own(root: Node, n: Node) -> void:
@@ -246,6 +457,7 @@ func _update_camera() -> void:
 	var b := Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(yaw), 0))
 	cam.position = target + b * Vector3(0, 0, dist)
 	cam.look_at(target, Vector3.UP)
+	_update_detail()
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton:

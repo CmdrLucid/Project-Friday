@@ -6,12 +6,74 @@ Start on the Deck (Godot 4.7.2 in `~/.local/bin/godot`):
 
 - Shows the finished style-C models on a meadow: Massan house, Massan villagers (bear, woman, child), Nigel with his 16 clips. Warm sun, soft shadows, AO, a little depth of field. No game link yet (step 3 of the plan in `remake/README.md`).
 - Controls: right stick / mouse drag = turn the camera freely, L2 / R2 or wheel = zoom, left stick / WASD = move, A / Space = Nigel's next clip, B / Backspace = previous, Start / Esc = quit.
-- Models are read at run time from `$LANDSTALKER_REMAKE_ASSETS` or `~/.landstalker_remake/assets` (never in git). The first start reads the glb files (about a minute, Nigel is 35 MB) and keeps Godot scenes in `~/.landstalker_remake/godot_cache`; later starts take about a second (the cache is rebuilt when a glb is newer).
+- Models are read at run time from `$LANDSTALKER_REMAKE_ASSETS` or `~/.landstalker_remake/assets` (never in git). Godot caches each GLB separately in `~/.landstalker_remake/godot_cache` and rebuilds the scene when the GLB is newer.
 - Layout (which model where): `LAYOUT` at the top of `main.gd`.
 - Test aid: `LANDSTALKER_GODOT_SHOT=<file.png>[,frames[,yaw[,pitch[,dist[,clip]]]]]` renders, saves one picture and quits. A window that is not visible runs at about 1 frame per second (compositor throttling), so keep `frames` small (5..10).
 - Known: glb files exported from procedural Blender materials (e.g. `massan_house_vc`) arrive white; their materials must be baked to textures before export (open point).
 
-## Open points before more models go into Godot (2026-12-20; the user will do them with Codex)
-1. **Game-ready Nigel:** `nigel_study/shoulder02/Nigel.glb` is 34.9 MB = render detail: 538,074 triangles, 309,413 vertices, 13 meshes, 454 morph targets (~20 MB geometry + ~11 MB not attributed by the quick parse, most likely morph buffers); textures only 2.7 MB (19 small PNG), 16 clips 0.9 MB, 34 joints. Typical stylised game hero: 10k..30k triangles, a few MB. Keep the Blender study as the source and export a game version: ~20k..30k triangles (bake the fine detail into normal maps), only the morph targets the clips use, plus a distant LOD. The Massan villagers (~4 MB each) should get the same check.
-2. **Materials as image textures:** style-C models with procedural Blender materials (e.g. `massan_house_vc`) arrive WHITE in Godot. The user rebuilds the Massan house with Codex the way Nigel and the villagers are built (image textures in the glb; those arrive correctly in Godot), so no bake step is needed for it; the old `massan_house_A.glb` (pixel textures, study A) stays in the viewer until then.
+## Game figures (2026-12-20)
 
+From the repository root on the Deck, rebuild Nigel and all eight villagers with the following command. Omit `--all` for Nigel alone. The export needs NumPy, Pillow and the Blender Flatpak's libmeshoptimizer (override its path with `MESHOPT_LIB`). The input list in `tools/game_figures.py` is specific to these Blender exports.
+
+    ~/Project-Friday-Test/hdvenv/bin/python -B remake/tools/game_figures.py --all
+
+The original GLBs and Blender projects stay in place. The exporter writes two independent files per actor under `game/near/` and `game/far/` inside the asset folder, preserving the relative paths. For deployment include those directories and the other scene assets. Leave the figure studies out of the game package. Local disk use increases while keeping both versions.
+
+The viewer loads both meshes when available. It keeps one skeleton and animation player per actor. Beyond 22 metres it swaps to the distant mesh, returning to the close mesh below 19 metres. The switch preserves expression weights. A missing, outdated or unreadable close export falls back to the study. A missing or incompatible distant mesh leaves the close one active. Select `LANDSTALKER_GODOT_DETAIL=study` to compare with the original, or use `near` or `far` to inspect one level. The default is `auto`.
+
+    LANDSTALKER_GODOT_DETAIL=study godot --path remake/godot
+
+Nigel went from 538,074 triangles and 34.86 MB to 29,906 triangles and 4.01 MB close up, plus 16,204 triangles and 2.37 MB at distance. All 16 clips use the same rig with 34 joints. The original 454 per-surface morph entries represent ten named controls, all used across the clips. The exporter retains the original vertex normals and animated deltas, with extra geometry for thin layers. A separate normal map bake would need new UVs where fabric swatches repeat or overlap. See `../MODELS.md` for the villagers and remaining visual differences.
+
+
+## Massan buildings (2026-12-20)
+
+The default viewer uses the compact house A in `game/near/massan_homes/Massan_A.glb` and its matching distant mesh under `game/far/`. The origin is at the floor centre. Set `LANDSTALKER_GODOT_HOUSE=B` to preview the south house or use `C` or `D` for the western terrace houses. Use `E` and `F` for the rear and front houses on the eastern terrace, or `LANDSTALKER_GODOT_HOUSE=G` for the tower. Each file embeds seven image swatches, plus one for the blue cloth on G. The old pixel study remains available with `LANDSTALKER_GODOT_DETAIL=study` or if the new close model is missing.
+
+Run from the repository root. Add `-- --B` to either Blender invocation for the long house or `-- --C` or `-- --D` for the terrace pair. Use `-- --E` or `-- --F` for the eastern pair and `-- --G` for the tower. For the preview, use `-- --clay` or `-- --far` for additional views, with the house option after the separator if needed.
+
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_homes.py"
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_homes_preview.py"
+    LANDSTALKER_GODOT_HOUSE=B godot --path remake/godot
+
+The D and F previews also show their respective neighbours C and E at the measured spacing. With all seven houses built, `-- --G --settlement` renders the group at the room 592 coordinates on a neutral platform. The second render uses the original projection. Use `-- --C --room` for an orthographic comparison with the existing adjacent light meshes, `-- --E --room` for the eastern terrace, or `-- --B --room` for the south house. Use `-- --B --ridge` for a roof detail.
+
+The preview reads the actual exported house and the game version of Nigel. The Blender source and rendered images live in `~/.landstalker_remake/assets/massan_homes/`. The game files are exterior meshes. The dark recess represents the transition into a separate room.
+
+## Massan square props
+
+Run from the repository root. The statue uses the local unarmed villager source in `massan_villager/Massan.blend`. The two plants build independently. The older editor cutouts remain in place.
+
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_square.py"
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_square_preview.py" -- --row
+    LANDSTALKER_GODOT_SQUARE=1 godot --path remake/godot
+
+Append `-- Pine Shrub` or `-- Bear` to the build command for individual assets. `-- Bear --original-height` writes the taller reference version separately under `massan_square/height_48/`. The game versions live under `game/near/massan_square/` and `game/far/massan_square/`. Ship the two levels of `Pine.glb`, `Shrub.glb` and `Bear.glb`. The previous `Bush.glb` is optional for comparisons.
+
+The preview without arguments compares the plants with Nigel. Use `-- --shrub` for the individual shrub and shape comparison, `-- --ends` for the single shrub next to a row of three, `-- --edges` for two rows with and without Nigel, `-- --row` for the hedge at house B, `-- --bear` for the praying statue next to an adult and `-- --clay` for a turntable of the group. Add `--far` after the separator to check distant meshes or `--original-height` with the bear for the 48-unit comparison. The Godot square layout is a scale preview with Nigel standing at height 16 on four adjoining bushes. The viewer checks for side neighbours one cell away at the same elevation. For connected shrubs, it lowers the centre with `Hedge`, enables only the local `JoinEast/South/West/North` shapes facing a neighbour, and adds a level collision surface one cell high. Keep row rotations in quarter turns. A single GLB per detail level holds all combinations. The viewer owns collision. This does not change the sprite editor or game logic.
+
+To rebuild the earlier hedge, append `-- Bush` to the build command. Use `-- --bush` or `-- --south` for those older previews.
+
+## Modular Massan fence
+
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_fence.py"
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_square_preview.py" -- --fence
+    LANDSTALKER_GODOT_SQUARE=fence godot --path remake/godot
+
+The five reusable parts live in `game/near/massan_square/` and `game/far/massan_square/`. Place the ground pivots 16 units apart along the fence, one cell in the viewer. Keep all pieces at unit scale. From the outside, the rails face away from you towards local north (Godot -Z). For a straight run, start with `FenceEndL`, repeat `Fence` or `FenceB` as needed, then finish with `FenceEndR`. For a turn, `FenceCorner` connects west to north. Place the next straight one cell north with yaw +90 degrees. Rotate the assembly by quarter turns as needed. The viewer reuses each mesh at both distances and leaves the original room and editor untouched.
+
+## West rock study
+
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_rock.py"
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_square_preview.py" -- --rock
+    LANDSTALKER_GODOT_SQUARE=rock godot --path remake/godot
+
+Append `--clay` to the preview command for four angles or `--far` for the distant version. The Godot scene places the pine and Nigel at the base of one outcrop. The model stays separate from the room terrain until style review.
+
+## South bank study
+
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_bank.py"
+    flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/massan_square_preview.py" -- --bank
+    LANDSTALKER_GODOT_SQUARE=bank godot --path remake/godot
+
+The bank uses the existing fence kit and Nigel as separate scale references. Append `--clay` for four views of the terrain alone. The extra sloping track is a Blender-only illustration of a possible connection beyond the south exit. The GLBs and Godot show the cut at the room boundary.
