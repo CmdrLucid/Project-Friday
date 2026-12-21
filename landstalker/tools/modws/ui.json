@@ -9532,16 +9532,6 @@
   "ko": "집",
   "ja": "いえ"
  },
- "House": {
-  "de": "Haus",
-  "fr": "Maison",
-  "es": "Casa",
-  "it": "Casa",
-  "ru": "Дом",
-  "uk": "Будинок",
-  "ko": "집",
-  "ja": "いえ"
- },
  "Window": {
   "de": "Fenster",
   "fr": "Fenêtre",
@@ -9701,16 +9691,6 @@
   "uk": "Клацніть стіну або гребінь будинку.",
   "ko": "집의 벽이나 용마루를 클릭하세요.",
   "ja": "いえの かべか やねの てっぺんを クリックしてね。"
- },
- "First draw a house (card 'House').": {
-  "de": "Zeichne zuerst ein Haus (Karte „Haus“).",
-  "fr": "Dessinez d'abord une maison (carte « Maison »).",
-  "es": "Primero dibuja una casa (tarjeta 'Casa').",
-  "it": "Prima disegna una casa (scheda 'Casa').",
-  "ru": "Сначала нарисуйте дом (карточка «Дом»).",
-  "uk": "Спершу намалюйте будинок (картка «Будинок»).",
-  "ko": "먼저 집을 그리세요 ('집' 카드).",
-  "ja": "まず いえを かいてね (カード 'いえ')。"
  },
  "At most 16 houses per room.": {
   "de": "Höchstens 16 Häuser pro Raum.",
@@ -9881,5 +9861,45 @@
   "uk": "Жердини",
   "ko": "용마루",
   "ja": "まるた"
+ },
+ "House type": {
+  "de": "Haustyp",
+  "fr": "Type de maison",
+  "es": "Tipo de casa",
+  "it": "Tipo di casa",
+  "ru": "Тип дома",
+  "uk": "Тип будинку",
+  "ko": "집 종류",
+  "ja": "いえの しゅるい"
+ },
+ "Log house (Destel)": {
+  "de": "Blockhaus (Destel)",
+  "fr": "Maison en rondins (Destel)",
+  "es": "Casa de troncos (Destel)",
+  "it": "Casa di tronchi (Destel)",
+  "ru": "Бревенчатый дом (Дестел)",
+  "uk": "Дерев'яний будинок (Дестел)",
+  "ko": "통나무집 (데스텔)",
+  "ja": "まるたの いえ (デステル)"
+ },
+ "First draw a house.": {
+  "de": "Zeichne zuerst ein Haus.",
+  "fr": "Dessinez d'abord une maison.",
+  "es": "Primero dibuja una casa.",
+  "it": "Prima disegna una casa.",
+  "ru": "Сначала нарисуйте дом.",
+  "uk": "Спершу намалюйте будинок.",
+  "ko": "먼저 집을 그리세요.",
+  "ja": "まず いえを かいてね。"
+ },
+ "This house type has no ridge wood.": {
+  "de": "Dieser Haustyp hat kein Firstholz.",
+  "fr": "Ce type de maison n'a pas de bois de faîte.",
+  "es": "Este tipo de casa no lleva madera en la cumbrera.",
+  "it": "Questo tipo di casa non ha legni sul colmo.",
+  "ru": "У домов этого типа нет коньковых жердей.",
+  "uk": "Будинки цього типу не мають гребеневих жердин.",
+  "ko": "이 집 종류에는 용마루 나무가 없습니다.",
+  "ja": "この いえには やねの まるたが ない。"
  }
 }

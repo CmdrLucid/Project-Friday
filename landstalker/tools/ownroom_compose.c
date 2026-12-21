@@ -376,15 +376,22 @@ static void lkh_wcyl(lkh_mesh *m, const lkh_cv *v, int side, double a0, double o
 static int lkh_vcmp(const void *a, const void *b) { const double *p = *(const double *const *)a, *q = *(const double *const *)b; int i; for (i = 0; i < 3; i++) { const long u = lround(p[i] * 100), w = lround(q[i] * 100); if (u != w) return u < w ? -1 : 1; } return p < q ? -1 : p > q; }
 static void lkh_model(const lkr_hspec *h, const lkh_cv *v, lkc_elem *e) {
   static const double OUT[4][3] = { { 0, 1, 0 }, { 1, 0, 0 }, { 0, -1, 0 }, { -1, 0, 0 } }; lkh_mesh M = { NULL, 0, 0 }; const double ze = 50 + v->dz, X0 = 291, Y0 = 435, X1 = v->X, Y1 = v->Y; int i, j, k, s; double z;
-  for (s = 0; s < 4; s++) { const double a0 = s & 1 ? Y0 : X0, a1 = s & 1 ? Y1 : X1; for (z = -1.5; z <= ze; z += 8) { double p[3], q[3]; lkh_wpos(v, s, a0, -4, z, p); lkh_wpos(v, s, a1, -4, z, q); lkh_cyl(&M, p, q, 3.6, 8, OUT[s]); } }
+  for (s = 0; s < 4; s++) { const double a0 = s & 1 ? Y0 : X0, a1 = s & 1 ? Y1 : X1; for (z = -1.5; z <= ze; z += 8) { double p[3], q[3]; const double in = h->style == 1 ? 4 : 0; lkh_wpos(v, s, a0 + in, -4, z, p); lkh_wpos(v, s, a1 - in, -4, z, q); lkh_cyl(&M, p, q, 3.6, 8, in ? NULL : OUT[s]); } }
+  if (h->style == 1) for (i = 0; i < 4; i++) { const double p[3] = { i & 1 ? X1 - 4.5 : X0 + 4.5, i & 2 ? Y1 - 4.5 : Y0 + 4.5, -5.5 }, q[3] = { p[0], p[1], ze - 1 }; lkh_cyl(&M, p, q, 4.5, 12, NULL); }   /* Destel: thick round corner posts (proxy_houses_726.py: r 4.5, 4.5 inside; user 2026-11-20) */
   for (s = 0; s < 2; s++) { const int n = s ? h->d : h->w; const double L0 = s ? Y0 : X0, L1 = s ? Y1 : X1; double po[64]; int np = 0;   /* posts: the drawn pairs 9 / 16 from each corner, the front corner's E post alone; door posts */
 #define POST(x) do { if (np < 64) po[np++] = (x); } while (0)
-    if (n >= 5) { POST(L0 + 9); POST(L0 + 16); POST(L1 - 9); if (!s) POST(L1 - 16); }
+    if (h->style != 1 && n >= 5) { POST(L0 + 9); POST(L0 + 16); POST(L1 - 9); if (!s) POST(L1 - 16); }
     for (i = 0; i < v->nx[s]; i++) POST(v->xp[s][i]);
-    for (i = 0; i < h->nd; i++) if (h->door[i].side == s) { const double c = s ? Y0 - 3 + 16 * (h->d - 1 - h->door[i].c) + 8 : X0 - 3 + 16 * h->door[i].c + 8; POST(c - 10.5); POST(c + 10.5); lkh_wcyl(&M, v, s, c - 11, 1.2, 37, c + 11, 1.2, 37, 2.7, 8); }
+    if (h->style == 1) {   /* Destel: door frames of short log stubs, arched window frames (round top, side sticks, sill) */
+      for (i = 0; i < h->nd; i++) if (h->door[i].side == s) { const double c = s ? Y1 + 3 - 16 * h->door[i].c - 10.5 : X0 - 3 + 16 * h->door[i].c + 5.5; lkh_wcyl(&M, v, s, c - 11, 1.2, 37, c + 11, 1.2, 37, 2.7, 8);
+          for (j = -1; j <= 1; j += 2) for (z = 2.5; z < 41; z += 8) lkh_wcyl(&M, v, s, c + j * 12, -2, z, c + j * 12, 2.4, z, 3, 8); }
+      for (i = 0; i < h->nw; i++) if (h->win[i].side == s) { const double c = s ? Y1 + 3 - 16 * h->win[i].c - 13.25 : X0 - 3 + 16 * h->win[i].c + 4.25, zb = 15 + 32 * h->win[i].fl, R = 6.9, zs = zb + 27 - R;
+          for (k = 0; k < 8; k++) { const double t0 = k * 3.14159265358979 / 8, t1 = (k + 1) * 3.14159265358979 / 8; lkh_wcyl(&M, v, s, c + R * cos(t0), 1.4, zs + R * sin(t0), c + R * cos(t1), 1.4, zs + R * sin(t1), 1.6, 6); }
+          for (j = -1; j <= 1; j += 2) lkh_wcyl(&M, v, s, c + j * R, 1.4, zb - 1.5, c + j * R, 1.4, zs, 1.6, 6); lkh_wcyl(&M, v, s, c - R - 1.5, 1.6, zb - 1.5, c + R + 1.5, 1.6, zb - 1.5, 1.8, 6); } }
+    else for (i = 0; i < h->nd; i++) if (h->door[i].side == s) { const double c = s ? Y0 - 3 + 16 * (h->d - 1 - h->door[i].c) + 8 : X0 - 3 + 16 * h->door[i].c + 8; POST(c - 10.5); POST(c + 10.5); lkh_wcyl(&M, v, s, c - 11, 1.2, 37, c + 11, 1.2, 37, 2.7, 8); }
     for (i = 0; i < np; i++) lkh_wcyl(&M, v, s, po[i], 1.7, -1, po[i], 1.7, ze - 2.5, 2.3, 8);
 #undef POST
-    for (i = 0; i < h->nw; i++) if (h->win[i].side == s) { const double c = s ? Y1 + 3 - 16 * h->win[i].c - 14 : X0 - 3 + 16 * h->win[i].c + 2, zc = 28 + 32 * h->win[i].fl;   /* the window ring (radius 7.5, 2 thick) */
+    if (h->style != 1) for (i = 0; i < h->nw; i++) if (h->win[i].side == s) { const double c = s ? Y1 + 3 - 16 * h->win[i].c - 14 : X0 - 3 + 16 * h->win[i].c + 2, zc = 28 + 32 * h->win[i].fl;   /* the window ring (radius 7.5, 2 thick) */
         for (k = 0; k < 16; k++) for (j = 0; j < 8; j++) { double P[4][3], o[3]; int q; for (q = 0; q < 5; q++) { const double t = (k + (q == 4 ? .5 : q == 1 || q == 2)) * 3.14159265358979 / 8, f = (j + (q == 4 ? .5 : q >= 2)) * 3.14159265358979 / 4, rr = 7.5 + 2 * cos(f); double w[3], w0[3];
               lkh_wpos(v, s, c + rr * cos(t), .8 + 2 * sin(f), zc + rr * sin(t), w); if (q < 4) memcpy(P[q], w, 24); else { lkh_wpos(v, s, c + 7.5 * cos(t), .8, zc + 7.5 * sin(t), w0); o[0] = w[0] - w0[0]; o[1] = w[1] - w0[1]; o[2] = w[2] - w0[2]; } }
             lkh_tri(&M, P[0], P[1], P[2], o); lkh_tri(&M, P[0], P[2], P[3], o); } } }
@@ -396,7 +403,7 @@ static void lkh_model(const lkr_hspec *h, const lkh_cv *v, lkc_elem *e) {
         lkh_tri(&M, R[k][i], R[k][q], R[k + 1][q], o); lkh_tri(&M, R[k][i], R[k + 1][q], R[k + 1][i], o); }
     for (j = 0; j < 3; j++) c0[j] = c1[j] = 0; c0[0] = c1[0] = CX; c0[1] = c1[1] = CY; c0[2] = R[0][0][2]; c1[2] = R[nr - 1][0][2];
     for (i = 0; i < 24; i++) { lkh_tri(&M, c0, R[0][i], R[0][(i + 1) % 24], dn); lkh_tri(&M, c1, R[nr - 1][i], R[nr - 1][(i + 1) % 24], up); }
-    for (i = 0; i < lkr_h_ridge(h); i++) if (h->nwood < 0 || (i < 32 && (h->wood >> i & 1))) { const double qx = X0 - 4 + hs + (h->w > h->d ? 16 * i : 0), qy = Y0 - 4 + hs + (h->w > h->d ? 0 : 16 * i), zs = 47 + v->dz + 27 * hs / 41;   /* two crossed pairs of sticks */
+    if (h->style != 1) for (i = 0; i < lkr_h_ridge(h); i++) if (h->nwood < 0 || (i < 32 && (h->wood >> i & 1))) { const double qx = X0 - 4 + hs + (h->w > h->d ? 16 * i : 0), qy = Y0 - 4 + hs + (h->w > h->d ? 0 : 16 * i), zs = 47 + v->dz + 27 * hs / 41;   /* two crossed pairs of sticks */
         for (j = -1; j <= 1; j += 2) { const double a[3] = { qx - 6.5 * j, qy + 1.4 * j, zs }, b[3] = { qx + 6.5 * j, qy + 1.4 * j, zs + 11 }, c[3] = { qx + 1.4 * j, qy - 6.5 * j, zs }, d[3] = { qx + 1.4 * j, qy + 6.5 * j, zs + 11 }; lkh_cyl(&M, a, b, 1.6, 6, NULL); lkh_cyl(&M, c, d, 1.6, 6, NULL); } } }
   /* triangles with smooth normals (neighbours within 35 degrees), as patch_lights.py mesh_tris: x y z nx ny nz per corner, turned away from the camera = normal at length 2 */
   { const int nt = M.n / 3; float *o = (float *)malloc(4 * 18 * (size_t)nt + 4); double (*fn)[3] = (double (*)[3])malloc(24 * (size_t)nt + 24); const double **ix = (const double **)malloc(sizeof *ix * (size_t)M.n + 8); int g0;
@@ -437,7 +444,7 @@ static lkc_elem *lkr_house(const lkc_cat *c, const lkr_hspec *h, int16_t **zout)
   for (k = 0; k < 2; k++) { const int o = k ? v.nS : 0, n = k ? v.nE : v.nS, big = (k ? h->d : h->w) >= 5; no = 0;
     if (h->style == 1) { int b, e = 1;   /* Destel: single posts just before the cell lines of long walls (drawn: 4 and 7 of 9), never through a door / window */
       for (b = 4; n / 16 >= 7 && b <= n / 16 - 2; b++) { int bad = b - e < 3; for (i = 0; i < h->nd; i++) if (h->door[i].side == k && b >= h->door[i].c && b <= h->door[i].c + 2) bad = 1; for (i = 0; i < h->nw; i++) if (h->win[i].side == k && h->win[i].c == b - 1) bad = 1; if (bad) continue;
-        lkh_wall(&v, k ? LKH_EPAIR : LKH_SPAIR, o + 16 * b + PO(k ? LKH_EPAIR : LKH_SPAIR), 0, 0); if (v.nx[k] < 23) v.xp[k][v.nx[k]++] = k ? v.Y + 3 - 16 * b + 3 : 288 + 16 * b - 4; e = b; } }
+        lkh_wall(&v, k ? LKH_EPAIR : LKH_SPAIR, o + 16 * b + PO(k ? LKH_EPAIR : LKH_SPAIR), 0, 0); if (v.nx[k] < 23) v.xp[k][v.nx[k]++] = k ? v.Y + 3 - 16 * b : 288 + 16 * b - 6; e = b; } }
     else
     if (big && !k) { lkh_wall(&v, LKH_SPAIR, PO(LKH_SPAIR), 0, 0); lkh_wall(&v, LKH_SPAIRR, n + PO(LKH_SPAIRR), 0, 0); lkh_wall(&v, LKH_SHEAD, n + PO(LKH_SHEAD), 0, 0); OCC(9, 25); OCC(n - 23, n - 7); }
     else if (big) { lkh_wall(&v, LKH_EPOST, o + PO(LKH_EPOST), 0, 0); lkh_wall(&v, LKH_EPAIR, o + n + PO(LKH_EPAIR), 0, 0); OCC(7, 24); OCC(n - 26, n - 9); }
