@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 63-68
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1303-1314
 - 1. Where we are: lines 1315-1536
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1537-2052
-- 3. How the user works (important): lines 2053-2068
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2069-2093
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2094-2102
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2103-2108
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2109-2157
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2158-2167
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2168-2169
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2170-2172
-- NEXT STEPS, newest first: -474 1539, -473 1540, -472 1541, -471 1542, -470 1543, -469 1544, -468 1545, -467 1546, -466 1547, -465 1548
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1537-2053
+- 3. How the user works (important): lines 2054-2069
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2070-2094
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2095-2103
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2104-2109
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2110-2158
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2159-2168
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2169-2170
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2171-2173
+- NEXT STEPS, newest first: -475 1539, -474 1540, -473 1541, -472 1542, -471 1543, -470 1544, -469 1545, -468 1546, -467 1547, -466 1548
 - Newest entries:
   - 0a753 line 200: 2026-12-21 night (Deck, Opus lead, no agents; editor pictures + hidden-window GPU runs, NOT played): ROOM E...
   - 0a752 line 201: 2026-12-21 evening (Deck, Opus 5.5 lead, no agents; pictures only, NOTHING in the game): ROOM EDITOR HOUSES...
@@ -1536,6 +1536,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
+-475. **NEXT (user 2026-12-21, after 'Das sieht sehr gut aus' on the Houses tab): ORDER = first the other HOUSE KITS, Destel next (closest to Massan), then COLOURS. Colour idea (user: 'einfach mehr Color Options, so insgesamt'; noted, not started): one colour per GROUP, not per palette entry; the Massan house has 11 colours = straw (216,180,0 / 144,108,0 / 108,144,144), wall logs (72,144,0 / 0,72,36), wood (216,144,72 / 144,108,36 / 72,72,36), shared black / white / dark grey; shades computed from the chosen colour, rounded to the 512 Mega Drive colours; step 1 = ready palettes to flip through (Massan, Destel, own ones), step 2 = own colour per group (hue / saturation / brightness); a few pixels need the group by place (green in the thatch edge); then trees, furniture, rugs. Start with a sheet of 6..8 variants for the user.**
 -474. **NEXT (0a753): the user tries the tab 'Houses' in the room editor (draw, resize, doors, windows, wood, walk in and out). Then: his wishes; roof hoods / shutters / cloths of the other Massan houses as further cards, other house types (Ryuma, Mercator, Destel) as further kits in roomkit/houses.json, inside rooms.**
 -473. **NEXT (end of session 2026-12-21 evening, 0a752): the user judges ~/Project-Friday-Test/lktest/haus/AKTUELL_haus_probe.png (log houses of any size). (roof from the original tiles, ridge wood set separately). Then: upper storey windows, door only on free wall stretches; then the editor tab 'Houses' (drag a rectangle + height, click door / windows / ridge wood; composer in C from tools/housestudy) + the light model (remake/lib/log_house.py, any rectangle). Remake Massan (-472) stays open in parallel.**
 -472. **NEXT (end of session 2026-12-21, 0a751): Massan in Godot continues: the user judges Codex's longer-stride run clip run03 (already in the game Nigel.glb since 15:08 and in massan.gd: RUN_ANIM = 1.5 * 16 / 20; only recipes/nigel/run03.py is uncommitted), Codex's terrain / rock / fence / animal recipes (uncommitted, Codex commits them), then the next steps of the remake plan (interiors through the doors, original behaviour scripts of the people instead of the stand-ins). Only ONE agent at a time edits remake/godot/massan.gd (git pull first).**
