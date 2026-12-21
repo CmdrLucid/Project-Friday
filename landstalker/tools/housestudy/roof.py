@@ -49,6 +49,10 @@ def build(ex, ey, dz):
     out[k >= 2] = 0
     out[:, :max(0, (120 - 2 * ey) * 8 - U0)] = 0; out[:, (140 + 2 * ex) * 8 - U0:] = 0   # the drawn walls end on the tile edge
     roof(out, U0, V0, ex, ey, dz)
+    n = 313 - dz - V0; out[:n] = 0                                                        # nothing above the ridge corner
+    # holes next to the beam head at the front corner: dark, like the shadow under the eave
+    import scipy.ndimage as nd
+    out[nd.binary_fill_holes(out[..., 3] > 0) & (out[..., 3] == 0)] = (0, 0, 0, 255)
     k[(k == 0) & (out[..., 3] > 0)] = 2; g[3] = k
     # the eave (roof tiles) also belongs to the wall below it: the beam heads of the posts sit there (wall plane + 2 like the ray hits)
     H, W = k.shape; U, V = np.meshgrid(np.arange(U0, U0 + W) + 0.5, np.arange(V0, V0 + H) + 0.5)
@@ -83,3 +87,14 @@ def set_wood(out, U0, V0, dz, cross, places):
         for du, dv, c in cross:
             v, u = V + dv - dz - V0, U + du - U0
             if 0 <= v < out.shape[0] and 0 <= u < out.shape[1]: out[v, u] = c
+def foot(out, U0, V0, ex, ey):
+    """clean lower edge: every column ends on the 2:1 foot line, the last pixel dark (cut logs left a row of light dots)"""
+    H, W = out.shape[:2]; X, Y = S.X1 + 16 * ex, S.Y1 + 16 * ey; op = out[..., 3] > 0
+    bot = np.array([np.flatnonzero(op[:, i])[-1] if op[:, i].any() else -1 for i in range(W)])
+    line = np.array([(Y + (i + U0 + 0.5 - 1184) / 2) if i + U0 + 0.5 - 1184 < X - Y else (X - (i + U0 + 0.5 - 1184) / 2) for i in range(W)]) - V0
+    off = int(np.floor(np.median((bot - line)[bot >= 0])))
+    for i in np.flatnonzero(bot >= 0):
+        b = int(np.floor(line[i])) + off
+        for j in range(min(bot[i], b), b): out[j + 1, i] = (0, 72, 36, 255) if j + 1 < b else (0, 0, 0, 255)
+        out[b + 1:, i] = 0; out[b, i] = (0, 0, 0, 255)
+        if out[b - 1, i, 0] > 150: out[b - 1, i] = (72, 72, 36, 255)

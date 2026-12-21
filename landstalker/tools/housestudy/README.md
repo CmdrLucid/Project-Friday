@@ -19,11 +19,13 @@ work pictures in `arbeit/`). Needs Pillow + numpy + scipy (`~/Project-Friday-Tes
   Foot cut at z 1.5 (the drawn bottom log has bumps that repeat as a row of knobs); pine needle pixels behind the roof removed by colour.
 - `house2.py` = PARTS: the pixels where the original differs from the plain rebuild, inside a 3D box per part = the part, pixel exact
   (corner post pairs 9 / 16 from each corner, round window, door with skull, sticks + skull by colour + connected pixels); placed by
-  translation (posts stretched with the wall height). Default door = the plain door of house D (E wall x 445, ground 32, y 366..382; diff
-  against A's plain wall, 4 px lower so the sill meets the foot); skull door only on request (`skull=True`). Small walls (< 5 cells) get no
+  translation (posts stretched with the wall height). Default door = the plain door of house D (E wall x 445, ground 32, y 366..382; copied
+  WHOLE and opaque incl. both posts and beam heads, whole-cell steps; a cut by difference left wall pixels as dots in the dark opening); skull door only on request (`skull=True`). Small walls (< 5 cells) get no
   post pairs; long walls get one more pair where a gap is wider than 40.
 - `cut.py U0 V0 W H TAG` = planes A / B of room 592 as pictures (to look up a drawing).
 
 Open (user 2026-12-21): user's OK on AKTUELL_haus_probe.png; upper storey windows; door
 positions limited to free wall stretches; then the editor tab (drag a rectangle + height, click door / windows) and the light model
 (`remake/lib/log_house.py`, any rectangle).
+
+Clean-up after the user's 'strange dots' (2026-12-21): black gaps between post pairs, `roof.foot` (clean dark 2:1 foot line), no olive dots in the door opening.
