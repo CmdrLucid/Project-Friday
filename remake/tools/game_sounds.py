@@ -6,11 +6,11 @@ How: the recompiled game runs headless with the music muted (LANDSTALKER_VOL_MUS
 LANDSTALKER_SNDCMD_TEST sends each sound command at a fixed frame, LANDSTALKER_WAV captures the output (44100 Hz,
 16 bit stereo); every effect is cut from its frame until the sound has died away (trailing silence trimmed).
 Sound ids: $51 sword swing (GameStartSwordSlashStep $00FFE2), $5E landing after a jump
-(CheckForLadderClimb_LandSoundId $0021A2), $48 speech blip of the Massan bears (SpriteIdToTalkSfx $0290CA: sprite 2 and 71 -> $48). Needs landstalker/build/landstalker (./build.sh)."""
+(CheckForLadderClimb_LandSoundId $0021A2), $48 speech blip of the Massan bears (SpriteIdToTalkSfx $0290CA: sprite 2 and 71 -> $48, dog 14 -> $46, hen 15 -> $45). Needs landstalker/build/landstalker (./build.sh)."""
 import os, subprocess, sys, wave
 import numpy as np
 
-SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48}
+SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48, "talk_dog": 0x46, "talk_hen": 0x45}
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker")
 
 def main():
