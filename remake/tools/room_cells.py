@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""room_cells.py ROOM [ROM]  -- writes the walk data of one room for the Godot front end (remake/godot/massan.gd):
+~/.landstalker_remake/assets/rooms/room<ROOM>_cells.json (local only, derived from the user's ROM, never in git).
+
+Content: 'cells' = [x, y, h, blocked, class] per height map cell (h in 16 unit steps, x / y = height map cell WITHOUT the
+12 cell offset, see docs/FORMATS.md 'Height map = a real height field'), 'doors' = [x, y, label], 'statues' = [x, y].
+class = the remake class from remake/lib/roomdata.py (house / tower / cave / cliff / bush / pine / fence / raised / ''), so the
+front end can say what Nigel walks into. The walk rules themselves stay those of the original: blocked cells are walls,
+a walkable cell is entered when its top is at most one step (16) above Nigel's feet while walking, higher only by jumping.
+"""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "lib"))
+import roomdata as rd
+
+def main():
+    room = int(sys.argv[1]) if len(sys.argv) > 1 else 592
+    rom = sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
+    print(f"room_cells: reading room {room} from {rom}")
+    R = rd.classify(rd.load(rom, room))
+    cls = {}
+    for g in R["groups"]:
+        for p in g["cells"]:
+            cls[p] = g.get("obj", {}).get(p) or g["cls"]
+    names = {}
+    for g in R["groups"]:
+        if g["cls"] in ("house", "tower", "cave"):
+            for d in g["doors"]:
+                names[d] = g["cls"]
+    cells = [[x, y, c["h"], int(c["blk"]), cls.get((x, y), "")] for (x, y), c in sorted(R["cells"].items(), key=lambda k: (k[0][1], k[0][0]))]
+    out = dict(room=room, offset=rd.OFF, cells=cells,
+               doors=[[x, y, names.get((x, y), "exit")] for x, y in sorted(R["doors"])],
+               statues=[list(p) for p in R["statues"]])
+    path = os.path.expanduser(f"~/.landstalker_remake/assets/rooms/room{room}_cells.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(out, f)
+    print(f"room_cells: {len(cells)} cells, {len(out['doors'])} doors -> {path}")
+
+if __name__ == "__main__":
+    main()

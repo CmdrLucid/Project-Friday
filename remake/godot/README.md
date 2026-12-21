@@ -11,6 +11,15 @@ Start on the Deck (Godot 4.7.2 in `~/.local/bin/godot`):
 - Test aid: `LANDSTALKER_GODOT_SHOT=<file.png>[,frames[,yaw[,pitch[,dist[,clip]]]]]` renders, saves one picture and quits. A window that is not visible runs at about 1 frame per second (compositor throttling), so keep `frames` small (5..10).
 - Known: glb files exported from procedural Blender materials (e.g. `massan_house_vc`) arrive white; their materials must be baked to textures before export (open point).
 
+## Massan playable (step 2, 2026-12-21)
+
+`massan.tscn` / `massan.gd` (extends `main.gd`, reuses its loader, distance models and light) builds room 592 from the local asset layout `massan_square/MassanTerrain.json` (written by `recipes/massan_terrain.py`: houses A..G, pines, shrubs with hedge joins, palisade, statue) plus `MassanPlateau`, `MassanRidge` and `SouthBank` (placed at the plateau edge below the south exit, x 352 / y 592 of the height map). Nigel (game version, near / far) walks on the ORIGINAL height map: `tools/room_cells.py 592` writes `~/.landstalker_remake/assets/rooms/room592_cells.json` from the user's ROM (local only). Walk rules = the walk demo of 2026-10-27 (`play/play.js`): 15 x 15 box, 1.3 units per pass (60 passes per second), one step (16) up while walking, more only by jumping (start speed 4.2, gravity 0.32 per pass), blocked cells are walls. Clips: Stand / Walk / Run (stick strength) / Jump / Slash. Doors only show a line in the help text (no interiors, people or game logic yet).
+
+    ~/Project-Friday-Test/Massan_Godot.sh          # writes the cells file once, then starts the scene
+    godot --path remake/godot res://massan.tscn    # same, by hand
+
+Controls: left stick / WASD walk (camera relative), A / Space jump, B / X / F sword, right stick / mouse drag camera, L1 R1 / Q E turn, L2 R2 / wheel zoom, Select / H help, Start / Esc quit. Test aids: `LANDSTALKER_GODOT_SHOT=<png>,passes,yaw,pitch,dist` (picture after the input script), `LANDSTALKER_GODOT_INPUT="passes:mx:my:jump;..."` (scripted stick, prints the position after each part), `LANDSTALKER_GODOT_START=x,y` (start cell).
+
 ## Game figures (2026-12-20)
 
 From the repository root on the Deck, rebuild Nigel and all eight villagers with the following command. Omit `--all` for Nigel alone. The export needs NumPy, Pillow and the Blender Flatpak's libmeshoptimizer (override its path with `MESHOPT_LIB`). The input list in `tools/game_figures.py` is specific to these Blender exports.
