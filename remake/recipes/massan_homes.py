@@ -330,7 +330,8 @@ def recessed_window(normal, left, right, bottom, top):
         for row in rings:
             mesh.face(row,mat,[(0,0),(0,1),(1,1),(1,0)],False)
     slab(-7.3,-8.4,bottom-.5,top+.5,SHADE)
-    slab(.13,-7.5,bottom-.72,bottom,DARK)
+    # 0.06 above the log head below it: the two tops were coplanar and flickered while the camera moved (user 2026-12-21)
+    slab(.13,-7.5,bottom-.72,bottom+.06,DARK)
     pole(normal*(wall+.13)+u*left+Z*(bottom-.5),
          normal*(wall+.13)+u*right+Z*(bottom-.5),.49,OAK,CUT)
 
@@ -743,4 +744,3 @@ def build(is_far):
 
 if __name__=='__main__':
     build(False)
-    build(True)
