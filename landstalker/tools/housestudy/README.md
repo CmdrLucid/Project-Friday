@@ -29,3 +29,7 @@ positions limited to free wall stretches; then the editor tab (drag a rectangle 
 (`remake/lib/log_house.py`, any rectangle).
 
 Clean-up after the user's 'strange dots' (2026-12-21): black gaps between post pairs, `roof.foot` (clean dark 2:1 foot line), no olive dots in the door opening.
+
+## Town house + church (2026-12-21, picture stage, HANDOFF 0a756)
+- `town.py OUT.png` = the Mercator / Ryuma / Verla house in any size, checked against 8 originals (pink = different); `house(w, d, up, doors, windows, small, signs)`.
+- `church.py OUT.png` = the church (one size), `sheet.py OUT.png` = the picture for the user. All three need Pillow + the ROM (env ROM).
