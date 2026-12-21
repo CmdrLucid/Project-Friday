@@ -9,6 +9,7 @@ Start on the Deck (Godot 4.7.2 in `~/.local/bin/godot`):
 - Models are read at run time from `$LANDSTALKER_REMAKE_ASSETS` or `~/.landstalker_remake/assets` (never in git). Godot caches each GLB separately in `~/.landstalker_remake/godot_cache` and rebuilds the scene when the GLB is newer.
 - Layout (which model where): `LAYOUT` at the top of `main.gd`.
 - Test aid: `LANDSTALKER_GODOT_SHOT=<file.png>[,frames[,yaw[,pitch[,dist[,clip]]]]]` renders, saves one picture and quits. A window that is not visible runs at about 1 frame per second (compositor throttling), so keep `frames` small (5..10).
+- Pitfall (2026-12-21): a clip that is held (speed_scale 0) and posed with seek() must be started WITHOUT a blend (`play(name, 0.0)`): the blend time also runs with the speed, so it never finishes and the previous clip stays visible (the Jump clip did not show for three rounds).
 - Known: glb files exported from procedural Blender materials (e.g. `massan_house_vc`) arrive white; their materials must be baked to textures before export (open point).
 
 ## Massan playable (step 2, 2026-12-21)

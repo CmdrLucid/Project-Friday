@@ -359,7 +359,9 @@ func _physics_process(_dt: float) -> void:
 		_play("land")
 	if hero_ap:
 		if want != clip and hero_ap.has_animation(want):
-			hero_ap.play(want, 0.06 if want == "Jump" else 0.12)
+			# no blend into Jump: its clip is held (speed 0) and posed by seek, and a blend only advances with the speed,
+			# so it never finished and Nigel kept the Stand / Run pose in the air (user: the jump animation does not play)
+			hero_ap.play(want, 0.0 if want == "Jump" else 0.12)
 			hero_ap.speed_scale = 1.0
 			clip = want
 		if clip == "Jump":
