@@ -8,11 +8,19 @@ extends "res://main.gd"
 
 const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massan_terrain.py ORIGIN)
 const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
-const SPEED := 1.3                    # units per pass at full stick
+const SPEED := 2.0                    # units per pass at full stick = the original (RAM dumps 2026-12-21: sub position +2 / 16 per frame)
+const RUN_ANIM := 2.0                 # Run clip speed at full stick (run02.py moves ~0.5 units per frame, the original 2: a longer stride clip is open)
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
+const JUMP_TOP := 28.0                # sum of JUMP_UP
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
 const ARC_SOUND_FRAME := 15.0          # Slash clip frame where the cut (and the Blender arc) starts
 const NPC_MODELS := {"guard": "massan_bear01/Massan.glb", "villager": "massan_villager/Massan.glb", "woman": "massan_woman/ochre/Massan.glb"}
+const TALK := {   # entity dialogue index -> message ids at the FIRST visit (US script, progress 0 of HandleProgressDependentDialogue;
+	# room 592's speakers from the table at $0256D6: 0 = $82, 1 = $83, 2 = $84 (watchman), 3 = $85 (woman), 7 = $89, 8 = $00; texts in disassembly code/script/en/characters)
+	0: {"lines": ["019A"]}, 1: {"lines": ["019E", "019F", "01A0"]}, 2: {"lines": ["01A2"]},
+	3: {"lines": ["01A5", "01A6"], "yes": ["01A7"], "no": ["01A8", "01A9"]}, 7: {"lines": ["01C1"]}, 8: {"lines": ["0148"]}}
+const BOX_COLOUR := Color(0x48 / 255.0, 0x24 / 255.0, 0x90 / 255.0, 0.78)   # the original text box purple (CRAM line 2 entry 2), a little see-through (user)
+const TEXT_COLOUR := Color(0xd8 / 255.0, 0xd8 / 255.0, 0xd8 / 255.0)
 const MUSIC_PIECE := "1"              # Massan's piece in Mods/music/music.json (user 2026-12-21: Bustling Street)
 const HALF := 7.0                     # half of the 15 x 15 box
 const DOOR_NAMES := {Vector2i(10, 17): "house A", Vector2i(25, 23): "house B", Vector2i(15, 8): "house C",
@@ -30,11 +38,27 @@ var fall_i := 0                       # falling step (0 = on the ground)
 var landing := 0
 var cam_z := 0.0
 var jump_held := false
+var jump_z0 := 0.0
+var jump_lift: Array[Vector2] = []    # (clip time, hip lift share) of the Jump clip
+var jump_apex := 0
 var slash_held := false
 var slash_t := 0
 var arc_f := 0.0
 var npcs: Array[Dictionary] = []      # Massan's people from the ROM's room sprite table (tools/room_cells.py 'entities')
 var arc: Array[MeshInstance3D] = []  # the approved Blender sword trail (recipes/nigel/slash_arc_export.py)
+var texts := {}                      # lang/en_tone.json strings (English in the tone of the Japanese original)
+var names := {}
+var talk_box: PanelContainer
+var talk_label: Label
+var talk_queue: Array = []
+var talk_entry := {}
+var talk_npc := {}
+var talk_text := ""
+var talk_shown := 0
+var talk_mode := ""                    # "" / type / wait / choice
+var talk_yes := true
+var talk_asked := false
+var act_held := false
 var music: AudioStreamPlayer
 var sfx := {}                         # name -> AudioStreamPlayer (original effects, tools/game_sounds.py)
 var clip := ""
@@ -67,7 +91,9 @@ func _ready() -> void:
 	# terrain pieces share the layout origin; the south bank starts at the plateau edge (y 592) below the exit
 	for name in ["MassanPlateau", "MassanRidge"]:
 		items.append({"file": "massan_square/%s.glb" % name, "pos": Vector2.ZERO, "height": 0.0, "yaw": 0.0, "anim": ""})
-	items.append({"file": "massan_square/SouthBank.glb", "pos": Vector2(352 - ORIGIN.x, 592 - ORIGIN.y) / CELL, "height": 0.0, "yaw": 0.0, "anim": ""})
+	# the bank's top strip (fence line to the edge, y 520..592) lies on the plateau's own ground: 0.4 units lower, else the
+	# two grass surfaces fight (flicker, user 2026-12-21)
+	items.append({"file": "massan_square/SouthBank.glb", "pos": Vector2(352 - ORIGIN.x, 592 - ORIGIN.y) / CELL, "height": -0.4 / CELL, "yaw": 0.0, "anim": ""})
 	if FileAccess.file_exists(layout_path):
 		for e in JSON.parse_string(FileAccess.get_file_as_string(layout_path)):
 			var name: String = e[0]
@@ -77,6 +103,9 @@ func _ready() -> void:
 				continue
 			var file := ("massan_homes/%s.glb" if name.begins_with("Massan_") else "massan_square/%s.glb") % name
 			items.append({"file": file, "pos": Vector2(e[1], e[2]) / CELL, "height": e[3] / CELL, "yaw": float(e[4]), "anim": ""})
+	# user 2026-12-21: close the palisade behind the inn (G); the original leaves cells 16..19 of the north row open
+	for x in range(16, 20):
+		items.append({"file": "massan_square/%s.glb" % ("FenceB" if x % 2 else "Fence"), "pos": Vector2(x * 16 + 8 - ORIGIN.x, 40 - ORIGIN.y) / CELL, "height": 96.0 / CELL, "yaw": 180.0, "anim": ""})
 	_mark_hedges(items)
 	for e in items:
 		var n := _model(base, e)
@@ -97,6 +126,10 @@ func _ready() -> void:
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cells_path))
 		for c in data.cells:
 			cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, int(c[3]) != 0]
+		for x in range(16, 20):   # the closed palisade gap (see above) is a wall
+			var k := Vector2i(x, 2)
+			if cells.has(k):
+				cells[k] = [cells[k][0] + 64.0, true]
 	hero = _model(base, {"file": "nigel_study/shoulder02/Nigel.glb"})
 	if hero:
 		world.add_child(hero)
@@ -104,6 +137,7 @@ func _ready() -> void:
 		if hero_ap:
 			for c in hero_ap.get_animation_list():
 				hero_ap.get_animation(c).loop_mode = Animation.LOOP_NONE if c in ONCE else Animation.LOOP_LINEAR
+			_jump_curve(hero_ap.get_animation("Jump") if hero_ap.has_animation("Jump") else null)
 			_flatten_jump(hero_ap.get_animation("Jump") if hero_ap.has_animation("Jump") else null)
 			hero_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS   # pose per logic pass (jump / sword trail in step)
 	else:
@@ -141,6 +175,7 @@ func _ready() -> void:
 	_setup_arc(base)
 	_setup_npcs(base, cells_path)
 	_setup_audio(base)
+	_setup_talk()
 	_update_camera()
 	_update_label()
 	print("massan: %d models, %d cells, start (%.0f, %.0f, %.0f), in after %d ms" % [items.size(), cells.size(), pos.x, pos.y, pos.z, Time.get_ticks_msec()])
@@ -158,6 +193,53 @@ func _flatten_jump(anim: Animation) -> void:
 			var v: Vector3 = anim.track_get_key_value(t, k)
 			v.y = min(v.y, rest.y)
 			anim.track_set_key_value(t, k, v)
+		break
+
+func _jump_curve(anim: Animation) -> void:
+	# the clip's own hip lift over time (before it is flattened): the pose is later chosen by HEIGHT, so the legs are
+	# tucked only high up and stretched near the ground (user: legs lifted while landing)
+	if anim == null:
+		return
+	for t in anim.get_track_count():
+		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D or not str(anim.track_get_path(t)).ends_with("Hips"):
+			continue
+		var rest: float = (anim.track_get_key_value(t, 0) as Vector3).y
+		var n := int(anim.length * 240.0)
+		var best := 0.0
+		for i in n + 1:
+			var tm := anim.length * i / n
+			var lift: float = maxf(0.0, anim.position_track_interpolate(t, tm).y - rest)
+			jump_lift.append(Vector2(tm, lift))
+			if lift > best:
+				best = lift
+				jump_apex = jump_lift.size() - 1
+		for i in jump_lift.size():
+			jump_lift[i].y /= maxf(best, 0.001)
+		break
+
+func _jump_time(frac: float, rising: bool) -> float:
+	# clip time whose hip lift (share of the top) equals frac, on the rising or the falling side of the clip
+	if jump_lift.is_empty():
+		return 0.4
+	var best := jump_apex
+	var err := 9.0
+	if rising:
+		for i in range(jump_apex, -1, -1):   # from the top down to the take-off (the crouch before it has lift 0)
+			var e: float = absf(jump_lift[i].y - frac)
+			if e < err:
+				err = e
+				best = i
+			if jump_lift[i].y <= 0.0:
+				break
+	else:
+		for i in range(jump_apex, jump_lift.size()):   # from the top down to the touch-down
+			var e: float = absf(jump_lift[i].y - frac)
+			if e < err:
+				err = e
+				best = i
+			if jump_lift[i].y <= 0.0:
+				break
+	return jump_lift[best].x
 
 # ---- walking on the height map --------------------------------------------------------------------------------------
 # Rules (user 2026-12-21 + ROM): no step up while walking, a step (also the small stairs) needs a jump; the jump rises
@@ -198,16 +280,29 @@ func _physics_process(_dt: float) -> void:
 	prev_pos = pos
 	var mv := _stick()
 	var jump := not testing and (Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A))
-	var slash := not testing and (Input.is_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_B) or Input.is_joy_button_pressed(0, JOY_BUTTON_X))
+	var slash := not testing and (Input.is_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_B))
+	var act := not testing and (Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_ENTER) or Input.is_joy_button_pressed(0, JOY_BUTTON_X) or Input.is_joy_button_pressed(0, JOY_BUTTON_Y))
 	if not script_steps.is_empty():
 		var st: Array = script_steps[0]
 		mv = Vector2(st[1], st[2])
 		jump = st[3] == 1
 		slash = st[3] == 2
+		act = st[3] == 3
 		st[0] -= 1
 		if st[0] <= 0:
 			script_steps.pop_front()
 			print("massan: pass %d at (%.1f, %.1f, %.1f) cell (%d, %d)" % [pass_no, pos.x, pos.y, pos.z, floori(pos.x / 16), floori(pos.y / 16)])
+	var raw_any := act or jump
+	var press := raw_any and not act_held
+	if talk_mode != "":
+		_update_talk(press, mv)
+		jump_held = true
+		mv = Vector2.ZERO
+		jump = false
+		slash = false
+	elif act and not act_held:
+		_try_talk()
+	act_held = raw_any
 	# camera relative: stick up = away from the camera
 	var a := deg_to_rad(yaw)
 	var fwd := Vector2(-sin(a), -cos(a))
@@ -234,6 +329,7 @@ func _physics_process(_dt: float) -> void:
 	if jump and not jump_held and slash_t == 0 and not airborne:
 		jump_i = 0
 		fall_i = 0
+		jump_z0 = pos.z
 	jump_held = jump
 	if jump_i >= 0:
 		pos.z += JUMP_UP[jump_i]
@@ -270,15 +366,15 @@ func _physics_process(_dt: float) -> void:
 		if clip == "Jump":
 			if jump_i >= 0:
 				hero_ap.speed_scale = 0.0
-				hero_ap.seek(0.2 + 0.2 * jump_i / JUMP_UP.size(), true)
+				hero_ap.seek(_jump_time(clampf((pos.z - jump_z0) / JUMP_TOP, 0.0, 1.0), true), true)
 			elif fall_i > 0:
 				hero_ap.speed_scale = 0.0
-				hero_ap.seek(min(0.4 + 0.2 * fall_i / 12.0, 0.58), true)
+				hero_ap.seek(_jump_time(clampf((pos.z - ground) / JUMP_TOP, 0.0, 1.0), false), true)
 			elif landed:
-				hero_ap.seek(0.6, true)
+				hero_ap.seek(_jump_time(0.0, false), true)
 				hero_ap.speed_scale = 1.0
 		elif moving:
-			hero_ap.speed_scale = clampf(d.length() / (1.0 if clip == "Run" else 0.6), 0.5, 1.2)
+			hero_ap.speed_scale = RUN_ANIM * d.length() if clip == "Run" else clampf(d.length() / 0.6, 0.5, 1.0) * 1.4
 		else:
 			hero_ap.speed_scale = 1.0
 	_update_arc()
@@ -408,7 +504,7 @@ func _setup_npcs(base: String, cells_path: String) -> void:
 			mode = "patrol"
 		elif int(e.behaviour) in [1, 121]:
 			mode = "stroll"
-		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": face, "mode": mode, "clip": "Stand",
+		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": face, "mode": mode, "clip": "Stand", "talk": int(e.dialogue), "talking": false,
 			"speed": 0.45 + 0.25 * float(e.speed), "target": p, "wait": rng.randi_range(30, 180), "rng": rng}
 		if mode == "patrol":
 			d.ends = [Vector2(p.x - 32.0, p.y), Vector2(p.x + 80.0, p.y)]   # up and down the path before the exit gap (cells 20..23)
@@ -441,6 +537,11 @@ func _update_npcs() -> void:
 	for d in npcs:
 		d.prev = d.pos
 		var moving := false
+		if d.talking:
+			if d.ap and d.clip != "Stand":
+				d.ap.play("Stand", 0.2)
+				d.clip = "Stand"
+			continue
 		if d.mode == "patrol":
 			var goal: Vector2 = d.ends[d.leg]
 			var to := goal - Vector2(d.pos.x, d.pos.y)
@@ -482,6 +583,133 @@ func _place_npc(d: Dictionary, dt: float) -> void:
 	d.node.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
 	d.node.rotation.y = lerp_angle(d.node.rotation.y, d.face, clampf(dt * 8.0, 0.0, 1.0))
 
+# ---- talking: the people's first-visit lines in English (JP tone), a modern see-through box in the original purple -----
+func _setup_talk() -> void:
+	var lang := ProjectSettings.globalize_path("res://").path_join("../../landstalker/lang").simplify_path()
+	var tone = JSON.parse_string(FileAccess.get_file_as_string(lang.path_join("en_tone.json")))
+	if tone is Dictionary:
+		texts = tone.get("strings", {})
+	var nm = JSON.parse_string(FileAccess.get_file_as_string(lang.path_join("names.json")))
+	if nm is Dictionary:
+		names = nm
+	var cl := CanvasLayer.new()
+	cl.layer = 2
+	add_child(cl)
+	talk_box = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = BOX_COLOUR
+	sb.border_color = Color(0.80, 0.74, 0.98, 0.85)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(22)
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 8
+	talk_box.add_theme_stylebox_override("panel", sb)
+	talk_label = Label.new()
+	talk_label.add_theme_font_size_override("font_size", 28)
+	talk_label.add_theme_color_override("font_color", TEXT_COLOUR)
+	talk_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	talk_label.add_theme_constant_override("shadow_offset_x", 2)
+	talk_label.add_theme_constant_override("shadow_offset_y", 2)
+	talk_label.add_theme_constant_override("line_spacing", 6)
+	talk_box.add_child(talk_label)
+	talk_box.visible = false
+	cl.add_child(talk_box)
+
+func _message(id: String) -> String:
+	var t: String = texts.get(id, {}).get("t", "(" + id + ")")
+	var re := RegEx.new()
+	re.compile("\\{=([a-z_]+)(:[a-z]+)?\\}")
+	for m in re.search_all(t):
+		var key := m.get_string(1)
+		t = t.replace(m.get_string(), names.get(key, {}).get("en", key.capitalize()))
+	t = t.replace("{SoftNewLine}", "\n").replace("{NewLine}", "\n").replace("{BreakSpace}", " ")
+	re.compile("\\{[^}]*\\}")
+	t = re.sub(t, "", true)
+	return t.strip_edges()
+
+func _try_talk() -> void:
+	# the person standing right in front of Nigel (one cell ahead) turns to him and speaks
+	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 18.0
+	for d in npcs:
+		if TALK.has(d.talk) and absf(d.pos.x - front.x) < 14.0 and absf(d.pos.y - front.y) < 14.0 and absf(d.pos.z - pos.z) < 24.0:
+			talk_npc = d
+			d.talking = true
+			d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
+			facing = atan2(d.pos.x - pos.x, d.pos.y - pos.y)
+			talk_entry = TALK[d.talk]
+			talk_queue = talk_entry.lines.duplicate()
+			talk_asked = false
+			_next_message()
+			return
+
+func _person_ahead() -> bool:
+	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 18.0
+	for d in npcs:
+		if TALK.has(d.talk) and absf(d.pos.x - front.x) < 14.0 and absf(d.pos.y - front.y) < 14.0 and absf(d.pos.z - pos.z) < 24.0:
+			return true
+	return false
+
+func _next_message() -> void:
+	if talk_queue.is_empty():
+		if talk_entry.has("yes") and not talk_asked:
+			talk_asked = true
+			talk_mode = "choice"
+			talk_yes = true
+			_draw_talk()
+			return
+		talk_mode = ""
+		talk_box.visible = false
+		if not talk_npc.is_empty():
+			talk_npc.talking = false
+			talk_npc.wait = 90
+		talk_npc = {}
+		return
+	talk_text = _message(talk_queue.pop_front())
+	talk_shown = 0
+	talk_mode = "type"
+	talk_box.visible = true
+	_draw_talk()
+
+func _update_talk(press: bool, mv: Vector2) -> void:
+	if talk_mode == "type":
+		if press:
+			talk_shown = talk_text.length()
+		else:
+			talk_shown += 1                       # one character per pass
+			var ch := talk_text.substr(talk_shown - 1, 1)
+			if talk_shown % 2 == 0 and ch.strip_edges() != "":
+				_play("talk")                     # the original blip on every 2nd character
+		if talk_shown >= talk_text.length():
+			talk_mode = "wait"
+	elif talk_mode == "wait":
+		if press:
+			_next_message()
+			return
+	elif talk_mode == "choice":
+		if mv.x < -0.5 or Input.is_action_just_pressed("ui_left"):
+			talk_yes = true
+		elif mv.x > 0.5 or Input.is_action_just_pressed("ui_right"):
+			talk_yes = false
+		if press:
+			talk_queue = (talk_entry.yes if talk_yes else talk_entry.no).duplicate()
+			_next_message()
+			return
+	_draw_talk()
+
+func _draw_talk() -> void:
+	var vs := get_viewport().get_visible_rect().size
+	var w := minf(vs.x - 80.0, 900.0)
+	talk_box.size = Vector2(w, 0)
+	talk_box.custom_minimum_size = Vector2(w, 150)
+	talk_box.position = Vector2((vs.x - w) / 2.0, vs.y - 190.0)
+	var t := talk_text.substr(0, talk_shown)
+	if talk_mode == "wait":
+		t += "  \u25bc" if (pass_no / 20) % 2 == 0 else "   "
+	elif talk_mode == "choice":
+		t = talk_text + "\n" + ("    \u25b6 Yes        No" if talk_yes else "       Yes     \u25b6 No")
+	talk_label.text = t
+
 # ---- sound: the room's music piece from the user's Mods folder, original effects -------------------------------------
 func _setup_audio(base: String) -> void:
 	var mods := ProjectSettings.globalize_path("res://").path_join("../../landstalker/Mods").simplify_path()
@@ -507,7 +735,7 @@ func _setup_audio(base: String) -> void:
 				add_child(music)
 				music.play()
 				print("massan: music ", f)
-	for name in ["sword", "land"]:
+	for name in ["sword", "land", "talk"]:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -585,7 +813,9 @@ func _update_label() -> void:
 		if c.distance_squared_to(k) <= 1:
 			where = "\nAt the door of %s (insides come later)" % DOOR_NAMES[k]
 			break
-	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   B / F: sword\nRight stick / mouse: camera   L1 R1 / Q E: turn   L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
+	if talk_mode == "" and _person_ahead():
+		where += "\nX / T: talk"
+	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   B / F: sword   X / T: talk\nRight stick / mouse: camera   L1 R1 / Q E: turn   L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
 
 func _parse_input_script() -> void:
 	# test aid: LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..." (stick in camera terms, button 1 = jump, 2 = sword; e.g. 120:0:-1:0 = 120 passes up)
