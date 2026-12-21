@@ -2,16 +2,15 @@ extends "res://main.gd"
 # Massan (room 592) playable, step 2 of the Godot front end (2026-12-21).
 # Builds the village from the local asset layout (massan_square/MassanTerrain.json, written by recipes/massan_terrain.py)
 # and lets Nigel walk on the ORIGINAL height map (rooms/room592_cells.json, written by tools/room_cells.py from the
-# user's ROM). Walk rules = the walk demo of 2026-10-27 (remake/play/play.js): 15 x 15 box, 1.3 units per pass, one
-# step (16) up while walking, more only by jumping, blocked cells are walls. No game logic yet (people, doors, fights).
+# user's ROM). Walk rules = the walk demo of 2026-10-27 (remake/play/play.js): 15 x 15 box, 1.5 units per pass.
+# Going up a step requires a jump.
 # Units: game units inside `world` (scaled 1 / 16), metres outside. Game x = east, game y = south = Godot +z.
 
 const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massan_terrain.py ORIGIN)
 const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
 const SPEED := 1.5                    # units per pass at full stick (user 2026-12-21: 1.3 a little slow, the original 2.0 (RAM dumps) too fast for the 3D figure)
-const RUN_ANIM := 1.5                 # Run clip speed at full stick (run02.py moves ~0.5 units per frame; Codex makes a longer-stride run clip)
+const RUN_ANIM := SPEED * 16.0 / 20.0  # run03 covers 20 units in 16 frames at 60 fps per footfall
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
-const JUMP_TOP := 28.0                # sum of JUMP_UP
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
 const ARC_SOUND_FRAME := 15.0          # Slash clip frame where the cut (and the Blender arc) starts
 const NPC_MODELS := {"guard": "massan_bear01/Massan.glb", "villager": "massan_villager/Massan.glb", "woman": "massan_woman/ochre/Massan.glb"}
@@ -35,13 +34,21 @@ var pos := Vector3.ZERO               # Nigel in height map units: x, y, z (z 0 
 var prev_pos := Vector3.ZERO          # position of the previous logic pass (drawing interpolates)
 var jump_i := -1                      # rising step (-1 = not rising)
 var fall_i := 0                       # falling step (0 = on the ground)
-var landing := 0
+var landing := 0                      # frames of the stationary landing still to show
 var cam_z := 0.0                      # camera height: never follows a jump (user 2026-12-21), glides to a new floor after landing
+var dof: CameraAttributesPractical
 var grounded := true                  # Nigel stands on the floor (set by the logic pass; the top of a jump is NOT ground)
 var jump_held := false
-var jump_z0 := 0.0
-var jump_lift: Array[Vector2] = []    # (clip time, hip lift share) of the Jump clip
-var jump_apex := 0
+# Zero-based samples in the 60 fps jump02 clip. Its airborne section was
+# authored against the same 12 steps up and 12 steps down as this room.
+const TAKEOFF := 12
+const APEX := 24
+const TOUCHDOWN := 36
+const RECOVERY := 13
+const RUN_CONTACT := 16.0             # right foot plants halfway through run03
+const RUN_BLEND := 4                   # ticks before touchdown
+var jump_frame := 0.0
+var ticks_to_land := 0
 var slash_held := false
 var slash_t := 0
 var arc_f := 0.0
@@ -89,12 +96,9 @@ func _ready() -> void:
 		if not FileAccess.file_exists(p):
 			missing.append(p)
 	var items := []
-	# terrain pieces share the layout origin; the south bank starts at the plateau edge (y 592) below the exit
+	# Both pieces share the layout origin. MassanPlateau already includes the south bank.
 	for name in ["MassanPlateau", "MassanRidge"]:
 		items.append({"file": "massan_square/%s.glb" % name, "pos": Vector2.ZERO, "height": 0.0, "yaw": 0.0, "anim": ""})
-	# the bank's top strip (fence line to the edge, y 520..592) lies on the plateau's own ground: 0.4 units lower, else the
-	# two grass surfaces fight (flicker, user 2026-12-21)
-	items.append({"file": "massan_square/SouthBank.glb", "pos": Vector2(352 - ORIGIN.x, 592 - ORIGIN.y) / CELL, "height": -0.4 / CELL, "yaw": 0.0, "anim": ""})
 	if FileAccess.file_exists(layout_path):
 		for e in JSON.parse_string(FileAccess.get_file_as_string(layout_path)):
 			var name: String = e[0]
@@ -138,7 +142,6 @@ func _ready() -> void:
 		if hero_ap:
 			for c in hero_ap.get_animation_list():
 				hero_ap.get_animation(c).loop_mode = Animation.LOOP_NONE if c in ONCE else Animation.LOOP_LINEAR
-			_jump_curve(hero_ap.get_animation("Jump") if hero_ap.has_animation("Jump") else null)
 			_flatten_jump(hero_ap.get_animation("Jump") if hero_ap.has_animation("Jump") else null)
 			hero_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS   # pose per logic pass (jump / sword trail in step)
 	else:
@@ -182,65 +185,33 @@ func _ready() -> void:
 	print("massan: %d models, %d cells, start (%.0f, %.0f, %.0f), in after %d ms" % [items.size(), cells.size(), pos.x, pos.y, pos.z, Time.get_ticks_msec()])
 
 func _flatten_jump(anim: Animation) -> void:
-	# The study's Jump clip lifts the hips itself (12.95 -> 40.4 units); in the game the logic lifts Nigel, so keep
-	# only the crouch / landing dips below the rest height.
+	# Strip just the baked flight. Clamping to the standing height also
+	# removes the push through the toes and changes where the boots land.
 	if anim == null:
 		return
 	for t in anim.get_track_count():
 		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D or not str(anim.track_get_path(t)).ends_with("Hips"):
 			continue
-		var rest: Vector3 = anim.track_get_key_value(t, 0)
 		for k in anim.track_get_key_count(t):
+			var f := roundi(anim.track_get_key_time(t, k) * 60.0)
+			var steps := mini(f - TAKEOFF, TOUCHDOWN - f)
+			if steps <= 0:
+				continue
 			var v: Vector3 = anim.track_get_key_value(t, k)
-			v.y = min(v.y, rest.y)
+			for i in steps:
+				v.y -= JUMP_UP[i]
 			anim.track_set_key_value(t, k, v)
 		break
 
-func _jump_curve(anim: Animation) -> void:
-	# the clip's own hip lift over time (before it is flattened): the pose is later chosen by HEIGHT, so the legs are
-	# tucked only high up and stretched near the ground (user: legs lifted while landing)
-	if anim == null:
-		return
-	for t in anim.get_track_count():
-		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D or not str(anim.track_get_path(t)).ends_with("Hips"):
-			continue
-		var rest: float = (anim.track_get_key_value(t, 0) as Vector3).y
-		var n := int(anim.length * 240.0)
-		var best := 0.0
-		for i in n + 1:
-			var tm := anim.length * i / n
-			var lift: float = maxf(0.0, anim.position_track_interpolate(t, tm).y - rest)
-			jump_lift.append(Vector2(tm, lift))
-			if lift > best:
-				best = lift
-				jump_apex = jump_lift.size() - 1
-		for i in jump_lift.size():
-			jump_lift[i].y /= maxf(best, 0.001)
-		break
-
-func _jump_time(frac: float, rising: bool) -> float:
-	# clip time whose hip lift (share of the top) equals frac, on the rising or the falling side of the clip
-	if jump_lift.is_empty():
-		return 0.4
-	var best := jump_apex
-	var err := 9.0
-	if rising:
-		for i in range(jump_apex, -1, -1):   # from the top down to the take-off (the crouch before it has lift 0)
-			var e: float = absf(jump_lift[i].y - frac)
-			if e < err:
-				err = e
-				best = i
-			if jump_lift[i].y <= 0.0:
-				break
-	else:
-		for i in range(jump_apex, jump_lift.size()):   # from the top down to the touch-down
-			var e: float = absf(jump_lift[i].y - frac)
-			if e < err:
-				err = e
-				best = i
-			if jump_lift[i].y <= 0.0:
-				break
-	return jump_lift[best].x
+func _fall_pose(clearance: float) -> float:
+	# Re-evaluate the distance to the floor when moving onto a terrace.
+	# Reach the contact pose earlier on a high step and later on a drop.
+	ticks_to_land = 0
+	while clearance > 0.01:
+		clearance -= FALL_DOWN[mini(fall_i + ticks_to_land, FALL_DOWN.size() - 1)]
+		ticks_to_land += 1
+	var phase := float(fall_i) / (fall_i + ticks_to_land)
+	return maxf(jump_frame, lerpf(APEX, TOUCHDOWN, phase))
 
 # ---- walking on the height map --------------------------------------------------------------------------------------
 # Rules (user 2026-12-21 + ROM): no step up while walking, a step (also the small stairs) needs a jump; the jump rises
@@ -310,7 +281,7 @@ func _physics_process(_dt: float) -> void:
 	var right := Vector2(cos(a), -sin(a))
 	var d := right * mv.x - fwd * mv.y
 	var moving := d.length() > 0.01
-	var airborne := jump_i >= 0 or fall_i > 0
+	var airborne := not grounded
 	if slash and not slash_held and slash_t == 0 and not airborne:
 		slash_t = int(round((hero_ap.get_animation("Slash").length if hero_ap and hero_ap.has_animation("Slash") else 0.9) * 60.0))
 	slash_held = slash
@@ -330,16 +301,19 @@ func _physics_process(_dt: float) -> void:
 	if jump and not jump_held and slash_t == 0 and not airborne:
 		jump_i = 0
 		fall_i = 0
-		jump_z0 = pos.z
 	jump_held = jump
 	if jump_i >= 0:
 		pos.z += JUMP_UP[jump_i]
 		jump_i += 1
+		jump_frame = TAKEOFF + jump_i
 		if jump_i >= JUMP_UP.size():
 			jump_i = -1
 	elif pos.z > ground + 0.01:
 		pos.z = max(ground, pos.z - FALL_DOWN[min(fall_i, FALL_DOWN.size() - 1)])
 		fall_i += 1
+		if not airborne:
+			jump_frame = 29.0  # walking off a ledge skips the upward poses
+		jump_frame = _fall_pose(pos.z - ground)
 		if pos.z <= ground + 0.01:
 			landed = true
 			fall_i = 0
@@ -347,36 +321,45 @@ func _physics_process(_dt: float) -> void:
 		pos.z = ground
 		fall_i = 0
 	grounded = jump_i < 0 and pos.z <= ground + 0.01
-	# animation: the Jump clip is driven by the jump state (whole clip from its start to the touch-down over the air time)
+	# At the apex both step counters are inactive for one tick. Stay airborne
+	# until there is actual contact, including when a new input arrives there.
+	if landed:
+		_play("land")
+		landing = RECOVERY
+	elif landing > 0:
+		landing -= 1
+	if moving or slash_t > 0 or not grounded:
+		landing = 0
+
+	# Blend into the incoming stride before impact. If input stops, the
+	# stationary landing remains available, even on the last airborne tick.
+	var running := d.length() > 0.6
+	var running_in := running and fall_i > 0 and ticks_to_land <= RUN_BLEND
 	var want := "Stand"
 	if slash_t > 0:
 		want = "Slash"
-	elif jump_i >= 0 or fall_i > 0:
+	elif (not grounded and not running_in) or landing > 0:
 		want = "Jump"
 	elif moving:
-		want = "Run" if d.length() > 0.6 else "Walk"
-	landing = max(landing - 1, 0)
-	if landed:
-		landing = 18
-		_play("land")
+		want = "Run" if running else "Walk"
 	if hero_ap:
 		if want != clip and hero_ap.has_animation(want):
-			# no blend into Jump: its clip is held (speed 0) and posed by seek, and a blend only advances with the speed,
-			# so it never finished and Nigel kept the Stand / Run pose in the air (user: the jump animation does not play)
-			hero_ap.play(want, 0.0 if want == "Jump" else 0.12)
 			hero_ap.speed_scale = 1.0
+			if want == "Jump":
+				# Hold only this clip. The mixer clock must keep advancing for
+				# the takeoff blend from the current stride to finish.
+				hero_ap.play(want, 0.055, 0.0)
+			elif clip == "Jump" and want == "Run":
+				hero_ap.play(want, RUN_BLEND / 60.0)
+				# The player advances once on this tick as well.
+				var lead := ticks_to_land + 1 if running_in else 1
+				hero_ap.seek((RUN_CONTACT - lead * RUN_ANIM * d.length()) / 60.0, true)
+			else:
+				hero_ap.play(want, 0.12)
 			clip = want
 		if clip == "Jump":
-			# the whole clip up to the touch-down over the air time (user: play the jump animation in the air): start -> top
-			# while rising (12 passes), top -> touch-down while falling (11 passes); the recovery after it is not played
-			var t_take := 0.0   # the whole clip from its first frame (crouch / push-off included, user 2026-12-21)
-			var t_top := _jump_time(1.0, true)
-			var t_land := _jump_time(0.0, false)
-			hero_ap.speed_scale = 0.0
-			if jump_i >= 0:
-				hero_ap.seek(lerpf(t_take, t_top, float(jump_i) / JUMP_UP.size()), true)
-			elif fall_i > 0:
-				hero_ap.seek(lerpf(t_top, t_land, minf(float(fall_i) / 11.0, 1.0)), true)
+			var f := jump_frame if not grounded else float(TOUCHDOWN + RECOVERY - landing)
+			hero_ap.seek(f / 60.0, true)
 		elif moving:
 			hero_ap.speed_scale = RUN_ANIM * d.length() if clip == "Run" else clampf(d.length() / 0.6, 0.5, 1.0) * 1.4
 		else:
@@ -783,6 +766,14 @@ func _process(dt: float) -> void:
 func _update_camera() -> void:
 	pitch = clamp(pitch, -80.0, -8.0)
 	dist = clamp(dist, 3.0, 40.0)
+	# depth of field starts a little BEHIND Nigel at any zoom (user 2026-12-21: zoomed far out he sat in the blur;
+	# main.gd's fixed 30 m start was made for the close viewer)
+	if dof == null:
+		for we in find_children("*", "WorldEnvironment", false, false):
+			dof = (we as WorldEnvironment).camera_attributes as CameraAttributesPractical
+	if dof:
+		dof.dof_blur_far_distance = dist + 6.0 + dist * 0.4
+		dof.dof_blur_far_transition = 10.0 + dist * 0.8
 	var b := Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(yaw), 0))
 	cam.position = target + b * Vector3(0, 0, dist)
 	cam.look_at(target, Vector3.UP)
