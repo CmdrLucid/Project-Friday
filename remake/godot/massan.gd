@@ -9,10 +9,18 @@ extends "res://main.gd"
 const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massan_terrain.py ORIGIN)
 const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
 const SPEED := 1.5                    # units per pass at full stick (user 2026-12-21: 1.3 a little slow, the original 2.0 (RAM dumps) too fast for the 3D figure)
-const RUN_ANIM := SPEED * 16.0 / 20.0  # run03 covers 20 units in 16 frames at 60 fps per footfall
+const NIGEL := "nigel_study/moves01/Nigel.glb"   # recipes/nigel/moves01.py (longer run, new jumps, draw cut; the model itself is unchanged)
+const RUN_ANIM := SPEED * 20.0 / 30.0  # moves01: a footfall covers 30 units in 20 frames at 60 fps (user 2026-12-21: 20 units still too short)
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
-const ARC_SOUND_FRAME := 15.0          # Slash clip frame where the cut (and the Blender arc) starts
+# Sword (user 2026-12-21: the wind-up felt unresponsive, the sword vanished afterwards). The original counts 20 frames per
+# swing ($FF113F), hits from frame 5 and plays the sound at the press. Same here: draw and cut in one motion, sound at once,
+# Nigel stands for LOCK passes; then he may walk / jump on while the upper body puts the sword back (IN .. DOWN = blade
+# slides into the scabbard, afterwards the arms fade back to the clip below). B again: cut from the other side.
+const CUTS := {
+	"Slash": {"lock": 17, "next": 13, "in": 30, "down": 39, "end": 53, "arc": Vector2(4.5, 19.6), "stroke": "Wide"},
+	"SlashBack": {"lock": 13, "next": 10, "in": 21, "down": 30, "end": 44, "arc": Vector2(0.5, 15.6), "stroke": "Back"}}
+const CUT_FREE := 5.0                  # Slash from here on = the cut without the draw (sword already in the hand, on the left)
 const NPC_MODELS := {"guard": "massan_bear01/Massan.glb", "villager": "massan_villager/Massan.glb", "woman": "massan_woman/ochre/Massan.glb",
 	"dog": "massan_animals/Dog.glb", "chicken": "massan_animals/Chicken.glb"}
 const TALK := {   # entity dialogue index -> message ids at the FIRST visit (US script, progress 0 of HandleProgressDependentDialogue;
@@ -27,7 +35,7 @@ const HALF := 7.0                     # half of the 15 x 15 box
 const DOOR_NAMES := {Vector2i(10, 17): "house A", Vector2i(25, 23): "house B", Vector2i(15, 8): "house C",
 	Vector2i(15, 11): "house D", Vector2i(24, 6): "house E", Vector2i(24, 10): "house F", Vector2i(15, 4): "the inn (G)",
 	Vector2i(3, 21): "the cave", Vector2i(3, 22): "the cave", Vector2i(21, 37): "the south exit", Vector2i(22, 37): "the south exit"}
-const ONCE := ["Jump", "Slash", "Hit", "Death", "PickUp", "PutDown", "Throw", "CarryJump"]
+const ONCE := ["Jump", "LeapL", "LeapR", "Slash", "SlashBack", "Hit", "Death", "PickUp", "PutDown", "Throw", "CarryJump"]
 
 var cells := {}                       # Vector2i -> [h, blocked]
 var hero: Node3D
@@ -41,19 +49,26 @@ var cam_z := 0.0                      # camera height: never follows a jump (use
 var dof: CameraAttributesPractical
 var grounded := true                  # Nigel stands on the floor (set by the logic pass; the top of a jump is NOT ground)
 var jump_held := false
-# Zero-based samples in the 60 fps jump02 clip. Its airborne section was
+# Zero-based samples in the 60 fps jump clips (Jump standing, LeapL / LeapR running). Their airborne section was
 # authored against the same 12 steps up and 12 steps down as this room.
 const TAKEOFF := 12
 const APEX := 24
 const TOUCHDOWN := 36
 const RECOVERY := 13
-const RUN_CONTACT := 16.0             # right foot plants halfway through run03
+const RUN_CYCLE := 40.0               # Run: left foot lands at 0, right foot at 20
 const RUN_BLEND := 4                   # ticks before touchdown
 var jump_frame := 0.0
 var ticks_to_land := 0
 var slash_held := false
-var slash_t := 0
-var arc_f := 0.0
+var cut := ""                         # sword clip in progress (CUTS), "" = sword at rest
+var cut_f := 0.0                      # its pass
+var cut_queued := false               # B pressed during a cut: the next one follows at once
+var air_clip := "Jump"                # Jump, or LeapL / LeapR out of a run
+var skel: Skeleton3D
+var upper := {}                       # sword clip -> its tracks above the hips (see _overlay)
+var ease_from := []                   # pose at the start of a cut, melts away over ease_n passes
+var ease_i := 0
+var ease_n := 0
 var npcs: Array[Dictionary] = []      # Massan's people from the ROM's room sprite table (tools/room_cells.py 'entities')
 var arc: Array[MeshInstance3D] = []  # the approved Blender sword trail (recipes/nigel/slash_arc_export.py)
 var texts := {}                      # lang/en_tone.json strings (English in the tone of the Japanese original)
@@ -138,17 +153,19 @@ func _ready() -> void:
 			var k := Vector2i(x, 2)
 			if cells.has(k):
 				cells[k] = [cells[k][0] + 64.0, true]
-	hero = _model(base, {"file": "nigel_study/shoulder02/Nigel.glb"})
+	hero = _model(base, {"file": NIGEL})
 	if hero:
 		world.add_child(hero)
 		hero_ap = _find_player(hero)
 		if hero_ap:
 			for c in hero_ap.get_animation_list():
 				hero_ap.get_animation(c).loop_mode = Animation.LOOP_NONE if c in ONCE else Animation.LOOP_LINEAR
-			_flatten_jump(hero_ap.get_animation("Jump") if hero_ap.has_animation("Jump") else null)
-			hero_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS   # pose per logic pass (jump / sword trail in step)
+			for c in ["Jump", "LeapL", "LeapR"]:
+				_flatten_jump(hero_ap.get_animation(c) if hero_ap.has_animation(c) else null)
+			hero_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL   # advanced once per logic pass (_pose_hero), then the sword arm is laid over it
+			_setup_upper()
 	else:
-		missing.append("nigel_study/shoulder02/Nigel.glb")
+		missing.append(NIGEL)
 	var s := OS.get_environment("LANDSTALKER_GODOT_START")   # test aid: start cell "x,y" of the height map
 	if s != "":
 		var p := s.split(",")
@@ -315,11 +332,27 @@ func _physics_process(_dt: float) -> void:
 	var d := right * mv.x - fwd * mv.y
 	var moving := d.length() > 0.01
 	var airborne := not grounded
-	if slash and not slash_held and slash_t == 0 and not airborne:
-		slash_t = int(round((hero_ap.get_animation("Slash").length if hero_ap and hero_ap.has_animation("Slash") else 0.9) * 60.0))
+	if cut != "":
+		cut_f += 1.0
+		if cut_f > CUTS[cut]["end"]:
+			cut = ""
+	if slash and not slash_held and hero_ap and hero_ap.has_animation("SlashBack"):
+		if cut == "" and not airborne:
+			_start_cut("Slash", 0.0, 3)
+		elif cut != "":
+			cut_queued = true
 	slash_held = slash
-	if slash_t > 0:
-		slash_t -= 1
+	if cut_queued and cut != "" and cut_f >= CUTS[cut]["next"] and not airborne:
+		if moving:
+			facing = atan2(d.x, d.y)
+		if cut_f >= CUTS[cut]["in"]:
+			_start_cut("Slash", 1.0, 3)          # the sword is (nearly) back in the scabbard: draw again
+		elif cut == "Slash" and cut_f < 22.0:
+			_start_cut("SlashBack", 0.0, 3)
+		else:
+			_start_cut("Slash", CUT_FREE, 3)
+	var locked: bool = cut != "" and cut_f < CUTS[cut]["lock"]
+	if locked:
 		moving = false
 	if moving:
 		var step := d * SPEED
@@ -331,7 +364,8 @@ func _physics_process(_dt: float) -> void:
 	var g = _ground_at(pos.x, pos.y, pos.z, true)
 	var ground: float = g if g != null else pos.z
 	var landed := false
-	if jump and not jump_held and slash_t == 0 and not airborne:
+	if jump and not jump_held and not locked and not airborne:
+		air_clip = _leap_side() if moving and d.length() > 0.6 else "Jump"
 		jump_i = 0
 		fall_i = 0
 		_play("jump")   # the original jump sound $53 (user 2026-12-21: now with it, first only the landing)
@@ -347,6 +381,7 @@ func _physics_process(_dt: float) -> void:
 		fall_i += 1
 		if not airborne:
 			jump_frame = 29.0  # walking off a ledge skips the upward poses
+			air_clip = _leap_side() if moving and d.length() > 0.6 else "Jump"
 		jump_frame = _fall_pose(pos.z - ground)
 		if pos.z <= ground + 0.01:
 			landed = true
@@ -362,7 +397,7 @@ func _physics_process(_dt: float) -> void:
 		landing = RECOVERY
 	elif landing > 0:
 		landing -= 1
-	if moving or slash_t > 0 or not grounded:
+	if moving or locked or not grounded:
 		landing = 0
 
 	# Blend into the incoming stride before impact. If input stops, the
@@ -370,34 +405,42 @@ func _physics_process(_dt: float) -> void:
 	var running := d.length() > 0.6
 	var running_in := running and fall_i > 0 and ticks_to_land <= RUN_BLEND
 	var want := "Stand"
-	if slash_t > 0:
-		want = "Slash"
-	elif (not grounded and not running_in) or landing > 0:
+	if cut != "" and (locked or (clip == cut and not moving and grounded)):
+		want = cut
+	elif not grounded and not running_in:
+		want = air_clip
+	elif landing > 0:
 		want = "Jump"
 	elif moving:
 		want = "Run" if running else "Walk"
 	if hero_ap:
 		if want != clip and hero_ap.has_animation(want):
 			hero_ap.speed_scale = 1.0
-			if want == "Jump":
+			if want in CUTS:
+				hero_ap.play(want, 0.0, 0.0)     # posed below from cut_f, eased in by _pose_hero
+			elif want in ["Jump", "LeapL", "LeapR"]:
 				# Hold only this clip. The mixer clock must keep advancing for
 				# the takeoff blend from the current stride to finish.
 				hero_ap.play(want, 0.055, 0.0)
-			elif clip == "Jump" and want == "Run":
+			elif clip in ["Jump", "LeapL", "LeapR"] and want == "Run":
 				hero_ap.play(want, RUN_BLEND / 60.0)
 				# The player advances once on this tick as well.
 				var lead := ticks_to_land + 1 if running_in else 1
-				hero_ap.seek((RUN_CONTACT - lead * RUN_ANIM * d.length()) / 60.0, true)
+				# LeapL comes down on the left foot (Run 0), LeapR and Jump on the right one (20)
+				hero_ap.seek(fposmod((0.0 if clip == "LeapL" else RUN_CYCLE / 2.0) - lead * RUN_ANIM * d.length(), RUN_CYCLE) / 60.0, true)
 			else:
 				hero_ap.play(want, 0.12)
 			clip = want
-		if clip == "Jump":
+		if clip in CUTS:
+			hero_ap.seek(cut_f / 60.0, true)
+		elif clip in ["Jump", "LeapL", "LeapR"]:
 			var f := jump_frame if not grounded else float(TOUCHDOWN + RECOVERY - landing)
 			hero_ap.seek(f / 60.0, true)
 		elif moving:
 			hero_ap.speed_scale = RUN_ANIM * d.length() if clip == "Run" else clampf(d.length() / 0.6, 0.5, 1.0) * 1.4
 		else:
 			hero_ap.speed_scale = 1.0
+		_pose_hero()
 	_update_arc()
 	_update_npcs()
 	_update_label()
@@ -411,6 +454,70 @@ func _physics_process(_dt: float) -> void:
 			img.save_png(shot["file"])
 			print("massan: picture ", shot["file"])
 			get_tree().quit()
+
+# ---- sword over legs ---------------------------------------------------------------------------------------------------
+func _start_cut(name: String, f: float, blend: int) -> void:
+	cut = name
+	cut_f = f
+	cut_queued = false
+	ease_from = []
+	for b in skel.get_bone_count():
+		ease_from.append([skel.get_bone_pose_position(b), skel.get_bone_pose_rotation(b)])
+	ease_i = 0
+	ease_n = blend
+	_play("sword")
+
+func _leap_side() -> String:
+	# the leg that is about to swing through leads the jump; without a run (or on old models) the plain choice
+	if not hero_ap or not hero_ap.has_animation("LeapL"):
+		return "Jump"
+	var p := fposmod(hero_ap.current_animation_position * 60.0, RUN_CYCLE) if clip == "Run" else 28.0
+	return "LeapL" if p >= 18.0 and p < 38.0 else "LeapR"
+
+func _setup_upper() -> void:
+	skel = hero.find_children("*", "Skeleton3D", true, false)[0]
+	var root := hero_ap.get_node(hero_ap.root_node)
+	for c in CUTS:
+		if not hero_ap.has_animation(c):
+			continue
+		var a := hero_ap.get_animation(c)
+		var list := []
+		for t in a.get_track_count():
+			var path := a.track_get_path(t)
+			var part := path.get_concatenated_subnames()
+			var kind := a.track_get_type(t)
+			if kind == Animation.TYPE_BLEND_SHAPE:
+				var mesh := root.get_node_or_null(NodePath(path.get_concatenated_names())) as MeshInstance3D
+				if mesh and mesh.find_blend_shape_by_name(part) >= 0:
+					list.append([t, kind, mesh, mesh.find_blend_shape_by_name(part)])
+			elif kind in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D]:
+				var legs := part.begins_with("Hips") or part.begins_with("Thigh") or part.begins_with("Shin") or part.begins_with("Boot") or part.begins_with("Load")
+				if not legs and skel.find_bone(part) >= 0:
+					list.append([t, kind, null, skel.find_bone(part)])
+		upper[c] = list
+
+func _overlay(w: float) -> void:
+	# the sword clip on everything above the hips: hand, blade and scabbard hang on the hips together, so they stay in step over any legs
+	var a := hero_ap.get_animation(cut)
+	var time := cut_f / 60.0
+	for e in upper[cut]:
+		if e[1] == Animation.TYPE_ROTATION_3D:
+			skel.set_bone_pose_rotation(e[3], skel.get_bone_pose_rotation(e[3]).slerp(a.rotation_track_interpolate(e[0], time), w))
+		elif e[1] == Animation.TYPE_POSITION_3D:
+			skel.set_bone_pose_position(e[3], skel.get_bone_pose_position(e[3]).lerp(a.position_track_interpolate(e[0], time), w))
+		else:
+			e[2].set_blend_shape_value(e[3], lerpf(e[2].get_blend_shape_value(e[3]), a.blend_shape_track_interpolate(e[0], time), w))
+
+func _pose_hero() -> void:
+	hero_ap.advance(1.0 / 60.0)
+	if cut != "" and clip != cut:
+		_overlay(1.0 - smoothstep(CUTS[cut]["down"] + 1.0, CUTS[cut]["end"], cut_f))
+	if ease_i < ease_n:
+		ease_i += 1
+		var w := smoothstep(0.0, 1.0, float(ease_i) / ease_n)
+		for b in skel.get_bone_count():
+			skel.set_bone_pose_position(b, ease_from[b][0].lerp(skel.get_bone_pose_position(b), w))
+			skel.set_bone_pose_rotation(b, ease_from[b][1].slerp(skel.get_bone_pose_rotation(b), w))
 
 func _place_hero(dt: float = 1.0) -> void:
 	# drawn between the last two logic passes, so the picture is smooth at any frame rate
@@ -452,13 +559,13 @@ void fragment() {
 func _setup_arc(base: String) -> void:
 	if hero == null:
 		return
-	var n := _load_glb(base.path_join("game/near/nigel_study/shoulder02/SlashArc.glb"))
+	var n := _load_glb(base.path_join("game/near/nigel_study/moves01/SlashArc.glb"))
 	if n == null:
 		return
 	hero.add_child(n)
 	var sh := Shader.new()
 	sh.code = ARC_SHADER
-	for node in n.find_children("Wide stroke*", "MeshInstance3D", true, false):
+	for node in n.find_children("* stroke*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		var j := int(mi.name.right(1))
 		var m := ShaderMaterial.new()
@@ -473,25 +580,23 @@ func _setup_arc(base: String) -> void:
 		arc.append(mi)
 
 func _update_arc() -> void:
-	# shape key t is fully on at Blender frame t + 1 (60 fps, frame 1 = clip start), linear between neighbours
-	var on := hero_ap != null and clip == "Slash" and slash_t > 0
-	var f := hero_ap.current_animation_position * 60.0 + 1.0 if on else 0.0
-	if on and arc_f < ARC_SOUND_FRAME and f >= ARC_SOUND_FRAME:
-		_play("sword")   # with the visible cut, not at the press (the clip winds up for 14 frames first)
-	arc_f = f
+	# shape key t is fully on at pass t of its clip, linear between neighbours; every cut has its own five strokes
 	for mi in arc:
-		mi.visible = on and f > 14.0 and f < 35.0
-		if not mi.visible:
+		var on: bool = cut != "" and str(mi.name).begins_with(CUTS[cut]["stroke"])
+		if on:
+			on = cut_f > CUTS[cut]["arc"].x and cut_f < CUTS[cut]["arc"].y
+		mi.visible = on
+		if not on:
 			continue
 		for i in mi.get_blend_shape_count():
 			var t := int(mi.mesh.get_blend_shape_name(i))
-			mi.set_blend_shape_value(i, maxf(0.0, 1.0 - absf(f - (t + 1))))
+			mi.set_blend_shape_value(i, maxf(0.0, 1.0 - absf(cut_f - t)))
 
 # ---- Massan's people: original places and directions (RoomSpriteData $01B932), simple stand-in walking -------------
 # behaviour 0 = stands, 1 / 121 = strolls near its place, 46 = the spear guard walking up and down before the south exit.
 # Behaviour 4 walks until blocked and then turns at random. Animals use a separate random stream.
 func _setup_npcs(base: String, cells_path: String) -> void:
-	if not FileAccess.file_exists(cells_path):
+	if not FileAccess.file_exists(cells_path) or OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "":   # test aid EMPTY=1: nobody walks through the picture
 		return
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cells_path))
 	var rng := RandomNumberGenerator.new()
@@ -878,7 +983,8 @@ func _process(dt: float) -> void:
 		_place_npc(d, dt)
 	if testing:
 		_place_hero(dt)
-		target = _hero_point() if OS.get_environment("LANDSTALKER_GODOT_SEQ") == "" else target
+		if grounded: cam_z = lerpf(cam_z, pos.z, 0.07)
+		target = _hero_point() if OS.get_environment("LANDSTALKER_GODOT_SEQ") == "" or OS.get_environment("LANDSTALKER_GODOT_FOLLOW") != "" else target   # test aid FOLLOW=1: the camera goes along in a picture sequence
 		_update_camera()
 		return
 	var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)

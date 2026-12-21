@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = Path(os.environ.get('LANDSTALKER_REMAKE_ASSETS', Path.home()/'.landstalker_remake/assets'))
 SOURCES = [
-    'nigel_study/shoulder02/Nigel.glb',
+    'nigel_study/moves01/Nigel.glb',
     'massan_bear01/Massan.glb', 'massan_villager/Massan.glb',
     'massan_villager/ochre/Massan_Ocker.glb', 'massan_villager/gumi/Gumi.glb',
     'massan_woman/Gumi.glb', 'massan_woman/ochre/Massan.glb',
@@ -278,8 +278,4 @@ if __name__=='__main__':
     args = parser.parse_args()
     fn = load_simplifier()
     for name in SOURCES if args.all else SOURCES[:1]:
-        # The new full rig still loads at the existing gameplay path.
-        source = ROOT/name
-        if name == SOURCES[0]:
-            source = ROOT/'nigel_study/run03/Nigel.glb'
-        build(source,ROOT/'game'/'near'/name,fn,False)
+        build(ROOT/name,ROOT/'game'/'near'/name,fn,False)
