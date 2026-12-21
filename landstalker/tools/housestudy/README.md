@@ -5,6 +5,12 @@ Nothing in the game uses this yet. Scratch output goes to `~/Project-Friday-Test
 work pictures in `arbeit/`). Needs Pillow + numpy + scipy (`~/Project-Friday-Test/hdvenv/bin/python`); reads the player's ROM (path at the top of
 `stretch.py`), writes no game data into git.
 
+- `roof.py` = THE ROOF since the 2nd study (user: the roof looked odd, the ridge wood must be settable on its own): the drawn roof is a plain
+  8x8 TILE pattern with a flat parallelogram outline (all edges exactly 2:1, no bulge; W edge V + U/2 = 832, N edge V - U/2 = -208); per pair
+  of tile columns from the top: rim f6 114 / 114h f6h, straw 107h 106h, then f8 f9 / 117h 116h alternating (left of the hip) or ea eb
+  (right), last straw f9h f8h, fringe 109h 108h / 108 109, 132 133. One map cell = 2 columns + 1 row, so any size fits the tile grid.
+  `crossing` = one crossed pair of sticks (pixels that differ from the plain roof, holes filled), `ridge(ex, ey)` = the places on the ridge
+  (every 16 units), `house(..., wood=[places])` sets any of them, `[]` = none, `None` = all. The roof part of stretch.py is no longer used.
 - `stretch.py` = PLAIN rebuild: a simple 3D shape of house A (room 592: log planes x 291..365 / y 435..509, roof edge 4 beyond, eave 50,
   bulging hip thatch top 77, `massan_a.roof_z`) is ray cast per target pixel; every hit point maps back to a point of the drawn house A by
   whole-cell / 8-unit translations only (so the copy is pixel exact): walls = an 8-unit plain log band (S x 334, E y 455, foot x 322 / y 470),
@@ -18,6 +24,6 @@ work pictures in `arbeit/`). Needs Pillow + numpy + scipy (`~/Project-Friday-Tes
   post pairs; long walls get one more pair where a gap is wider than 40.
 - `cut.py U0 V0 W H TAG` = planes A / B of room 592 as pictures (to look up a drawing).
 
-Open (user 2026-12-21): user's OK on AKTUELL_haus_probe.png; ridge log bundle (house B) for long roofs; upper storey windows; door
+Open (user 2026-12-21): user's OK on AKTUELL_haus_probe.png; upper storey windows; door
 positions limited to free wall stretches; then the editor tab (drag a rectangle + height, click door / windows) and the light model
 (`remake/lib/log_house.py`, any rectangle).
