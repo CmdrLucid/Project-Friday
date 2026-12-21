@@ -7,15 +7,16 @@ ROM = "/home/deck/Documents/NonSteamGames/landstalker/landstalker.md"
 rom = open(ROM, "rb").read()
 g, r, pa, pb, getpal = romrender.rom_planes(rom, 592)
 tp = romrender.tile_cache(g["tiles"])
-SU0, SV0, SW, SH = 900, 220, 420, 260
+SU0, SV0, SW, SH = 900, 220, 460, 380
+BLK, GRN, OLV = (0, 0, 0, 255, -1, 0), (0, 72, 36, 255, -1, 1), (72, 72, 36, 255, -1, 2)   # pixels = r g b a + source picture point (U, V) of plane A in room 592; -1, n = a fixed dark colour
 def layer(pl):
-    a = np.zeros((SH, SW, 4), np.uint8)
+    a = np.zeros((SH, SW, 6), np.int16)
     for y in range(SH):
         for x in range(SW):
             X, Y = SU0 + x, SV0 + y; t = pl.t.get((X // 8, Y // 8))
             if not t: continue
             i = tp(t[0], t[3], t[4])[Y % 8][X % 8]
-            if i: a[y, x] = getpal(t[1], i) + (255,)
+            if i: a[y, x] = tuple(getpal(t[1], i)) + (255, X, Y)
     return a
 SRC = layer(pa)
 PINE = None
@@ -113,7 +114,7 @@ def build(ex, ey, dz, M=2.0, door=None, window=None):
         if face == "S": m &= faceS
         if face == "R": m &= (kind >= 2)
         dx[m] = T[0]; dy[m] = T[1]; dzz[m] = T[2]
-    out = np.zeros((H, W, 4), np.uint8)
+    out = np.zeros((H, W, 6), np.int16)
     hitm = kind > 0
     build.geo = (x, y, z, kind, faceE, faceS, (U0, V0, W, H), (su, sv) if False else None)
     dbg = hitm.copy()

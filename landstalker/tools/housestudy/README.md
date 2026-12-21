@@ -1,7 +1,7 @@
 # House study (2026-12-21): Massan log houses of ANY size from the original pixels
 
 Picture study for the room editor's coming 'Houses' tab (user: houses must be drawn freely, width x depth x height, not fixed sizes).
-Nothing in the game uses this yet. Scratch output goes to `~/Project-Friday-Test/lktest/haus/` (only `AKTUELL_haus_probe.png` at the top,
+IN THE GAME since 2026-12-21 (HANDOFF 0a753): `kit.py` writes roomkit/houses.json from it (run it after any change here, then compare with the C builder). Scratch output goes to `~/Project-Friday-Test/lktest/haus/` (only `AKTUELL_haus_probe.png` at the top,
 work pictures in `arbeit/`). Needs Pillow + numpy + scipy (`~/Project-Friday-Test/hdvenv/bin/python`); reads the player's ROM (path at the top of
 `stretch.py`), writes no game data into git.
 

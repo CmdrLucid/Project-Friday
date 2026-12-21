@@ -321,11 +321,26 @@ def elements(rom):
         else: out += struct.pack('<B', 0)
     return out
 
+def houses(rom):   # house kits (roomkit/houses.json, tools/housestudy/kit.py; editor tab Houses, 2026-12-21): pieces as source positions of plane A -> colours of the player's ROM
+    import base64, zlib
+    J = json.load(open(os.path.join(HERE, '..', 'roomkit', 'houses.json'))); st = [k for k in J if k != 'about']; out = struct.pack('<B', len(st))
+    for k in st:
+        S = J[k]; g, r, pa, pb, pal = romrender.rom_planes(rom, S['room']); tp = romrender.tile_cache(g['tiles']); memo = {}
+        def col(U, V):
+            if U == -2: return 0xFFFF                                             # see-through
+            if U == -1: return rgb9([(0, 0, 0), (0, 72, 36), (72, 72, 36)][V])    # the kit's own dark edge colours
+            if (U, V) not in memo: t = pa.t[(U // 8, V // 8)]; memo[(U, V)] = rgb9(pal(t[1], tp(t[0], t[3], t[4])[V % 8][U % 8]))
+            return memo[(U, V)]
+        out += k.encode()[:23].ljust(24, b'\0') + S['name'].encode()[:31].ljust(32, b'\0') + struct.pack('<hhhH', S['r0'], S['dz'], S['foot'], len(S['pieces']))
+        for n, w, h, off, b in S['pieces']:
+            q = struct.unpack('<%dh' % (2 * w * h), zlib.decompress(base64.b64decode(b))); out += struct.pack('<hhh', w, h, off) + struct.pack('<%dH' % (w * h), *[col(q[2 * i], q[2 * i + 1]) for i in range(w * h)])
+    return out
+
 if __name__ == '__main__':
     rom = open(sys.argv[1], 'rb').read(); OUT = sys.argv[2]; setname = sys.argv[3] if len(sys.argv) > 3 else 'destel_terrace'
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
-    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom); ld = ladders(rom)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('FIGG', fg[3]) + sec('BORG', B.borg()) + sec('END ', b'')
+    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom); ld = ladders(rom); hs = houses(rom)
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('HOUS', hs) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('FIGG', fg[3]) + sec('BORG', B.borg()) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))

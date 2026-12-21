@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-888
-  - 592 entries, newest at the END; the last 12: 876 (2026-12-19) Holes (no floor) are WALLS for Nig...; 877 (2026-12-19) Own-room sprite order uses the cen...; 878 (2026-12-20) Own rooms have no tile priorities:...; 879 (2026-12-20, remake only) Check figure height o...; 880 (2026-12-21, remake only) Godot: a clip that is...; 881 (2026-12-21, remake only) Godot on the Deck: a...; 882 (2026-12-21, remake only) Two agents (Claude, C...; 883 (2026-12-21, remake only) Coplanar faces flicke...; 884 (2026-12-21) Stretching a drawn building: map e...; 885 (2026-12-21) The user opens pictures from the s...; 886 (2026-12-21) Before remapping a drawn surface t...; 887 (2026-12-21) A part cut out as 'pixels that dif...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-890
+  - 594 entries, newest at the END; the last 12: 878 (2026-12-20) Own rooms have no tile priorities:...; 879 (2026-12-20, remake only) Check figure height o...; 880 (2026-12-21, remake only) Godot: a clip that is...; 881 (2026-12-21, remake only) Godot on the Deck: a...; 882 (2026-12-21, remake only) Two agents (Claude, C...; 883 (2026-12-21, remake only) Coplanar faces flicke...; 884 (2026-12-21) Stretching a drawn building: map e...; 885 (2026-12-21) The user opens pictures from the s...; 886 (2026-12-21) Before remapping a drawn surface t...; 887 (2026-12-21) A part cut out as 'pixels that dif...; 888 (2026-12-21) A stretchable drawn wall is easies...; 889 (2026-12-21) Test scripts must stop only their...
 
 <!-- /TOC -->
 
@@ -885,3 +885,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-21) The user opens pictures from the scratch folder himself: keep ONE current picture at the top of a topic folder (AKTUELL_...png) and move work pictures into a subfolder; twice in one evening he marked an outdated picture.
 - (2026-12-21) Before remapping a drawn surface through a 3D shape, list its TILE ids: the Massan thatch is a small regular tile pattern with a flat 2:1 outline, so any size can be laid from the original tiles; the bulged 3D roof (measured for the light) gave humps on every size but the original one.
 - (2026-12-21) A part cut out as 'pixels that differ from the plain wall' is only right on the SAME log phase; moved elsewhere the equal pixels turn into dots (door opening). Copy closed parts (doors, windows) whole and opaque, in whole-cell steps.
+- (2026-12-21) A stretchable drawn wall is easiest as an UNFOLDED picture (column along the wall x row above the 2:1 foot line): every part is a rectangle, height = repeat 16 rows, no 3D mapping at run time; prove the runtime version against the approved picture pixel by pixel.
+- (2026-12-21) Test scripts must stop only their OWN game process (task / timeout), never by the process name: the user may be playing.
