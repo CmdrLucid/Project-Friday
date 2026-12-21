@@ -334,6 +334,7 @@ func _physics_process(_dt: float) -> void:
 	if jump and not jump_held and slash_t == 0 and not airborne:
 		jump_i = 0
 		fall_i = 0
+		_play("jump")   # the original jump sound $53 (user 2026-12-21: now with it, first only the landing)
 	jump_held = jump
 	if jump_i >= 0:
 		pos.z += JUMP_UP[jump_i]
@@ -858,7 +859,7 @@ func _setup_audio(base: String) -> void:
 				add_child(music)
 				music.play()
 				print("massan: music ", f)
-	for name in ["sword", "land", "talk", "talk_dog", "talk_hen"]:
+	for name in ["sword", "land", "talk", "talk_dog", "talk_hen", "jump"]:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
