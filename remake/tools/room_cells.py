@@ -3,7 +3,8 @@
 ~/.landstalker_remake/assets/rooms/room<ROOM>_cells.json (local only, derived from the user's ROM, never in git).
 
 Content: 'cells' = [x, y, h, blocked, class] per height map cell (h in 16 unit steps, x / y = height map cell WITHOUT the
-12 cell offset, see docs/FORMATS.md 'Height map = a real height field'), 'doors' = [x, y, label], 'statues' = [x, y].
+12 cell offset, see docs/FORMATS.md 'Height map = a real height field'), 'doors' = [x, y, label], 'statues' = [x, y],
+'entities' = the room's sprite records (same cell coordinates).
 class = the remake class from remake/lib/roomdata.py (house / tower / cave / cliff / bush / pine / fence / raised / ''), so the
 front end can say what Nigel walks into. The walk rules themselves stay those of the original: blocked cells are walls,
 a walkable cell is entered when its top is at most one step (16) above Nigel's feet while walking, higher only by jumping.
@@ -12,6 +13,17 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import roomdata as rd
+
+def room_entities(rom, room):
+    """the room's sprite records (RoomSpriteData $01B932 via landstalker/tools/roomgraph.py), positions as height map
+    cells (the 12 cell offset removed): type (docs/ENTITIES.md), orient 0..3 = NE / SE / SW / NW, behaviour, speed ..."""
+    sys.path.insert(0, rd.TOOLS)
+    import roomgraph
+    out = []
+    for e in roomgraph.read(rom)["entities"].get(room, []):
+        e = dict(e); e["x"] -= rd.OFF; e["y"] -= rd.OFF
+        out.append(e)
+    return out
 
 def main():
     room = int(sys.argv[1]) if len(sys.argv) > 1 else 592
@@ -30,7 +42,8 @@ def main():
     cells = [[x, y, c["h"], int(c["blk"]), cls.get((x, y), "")] for (x, y), c in sorted(R["cells"].items(), key=lambda k: (k[0][1], k[0][0]))]
     out = dict(room=room, offset=rd.OFF, cells=cells,
                doors=[[x, y, names.get((x, y), "exit")] for x, y in sorted(R["doors"])],
-               statues=[list(p) for p in R["statues"]])
+               statues=[list(p) for p in R["statues"]],
+               entities=room_entities(R["rom"], room))
     path = os.path.expanduser(f"~/.landstalker_remake/assets/rooms/room{room}_cells.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:

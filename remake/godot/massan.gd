@@ -11,6 +11,8 @@ const FLOOR := 64.0                   # height 0 of the height map = z 64 in the
 const SPEED := 1.3                    # units per pass at full stick
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
+const ARC_SOUND_FRAME := 15.0          # Slash clip frame where the cut (and the Blender arc) starts
+const NPC_MODELS := {"guard": "massan_bear01/Massan.glb", "villager": "massan_villager/Massan.glb", "woman": "massan_woman/ochre/Massan.glb"}
 const MUSIC_PIECE := "1"              # Massan's piece in Mods/music/music.json (user 2026-12-21: Bustling Street)
 const HALF := 7.0                     # half of the 15 x 15 box
 const DOOR_NAMES := {Vector2i(10, 17): "house A", Vector2i(25, 23): "house B", Vector2i(15, 8): "house C",
@@ -30,6 +32,8 @@ var cam_z := 0.0
 var jump_held := false
 var slash_held := false
 var slash_t := 0
+var arc_f := 0.0
+var npcs: Array[Dictionary] = []      # Massan's people from the ROM's room sprite table (tools/room_cells.py 'entities')
 var arc: Array[MeshInstance3D] = []  # the approved Blender sword trail (recipes/nigel/slash_arc_export.py)
 var music: AudioStreamPlayer
 var sfx := {}                         # name -> AudioStreamPlayer (original effects, tools/game_sounds.py)
@@ -38,8 +42,11 @@ var facing := 0.0
 var help: Label
 var script_steps: Array = []          # test aid LANDSTALKER_GODOT_INPUT
 var pass_no := 0
+var testing := false                  # test pictures / input scripts: real pad and keys are ignored
 
 func _ready() -> void:
+	if detail_mode == "":
+		detail_mode = "near"   # user 2026-12-21: no distance models in Massan (they pop when walking closer)
 	_parse_shot()
 	_build_environment()
 	world = Node3D.new()
@@ -111,6 +118,7 @@ func _ready() -> void:
 	prev_pos = pos
 	cam_z = pos.z
 	_parse_input_script()
+	testing = shot.has("file") or not script_steps.is_empty()
 	if shot.has("file"):
 		Engine.max_physics_steps_per_frame = 1   # test pictures: exactly one logic pass per drawn frame (hidden windows draw ~1 fps)
 	yaw = 45.0
@@ -131,6 +139,7 @@ func _ready() -> void:
 	help = label
 	_place_hero()
 	_setup_arc(base)
+	_setup_npcs(base, cells_path)
 	_setup_audio(base)
 	_update_camera()
 	_update_label()
@@ -173,6 +182,8 @@ func _blocked_under(x: float, y: float) -> bool:
 	return c != null and c[1] and pos.z >= c[0] - 0.01
 
 func _stick() -> Vector2:
+	if testing:
+		return Vector2.ZERO
 	var mv := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	if mv.length() < 0.2:
 		mv = Vector2.ZERO
@@ -186,8 +197,8 @@ func _physics_process(_dt: float) -> void:
 	pass_no += 1
 	prev_pos = pos
 	var mv := _stick()
-	var jump := Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
-	var slash := Input.is_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_B) or Input.is_joy_button_pressed(0, JOY_BUTTON_X)
+	var jump := not testing and (Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A))
+	var slash := not testing and (Input.is_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_B) or Input.is_joy_button_pressed(0, JOY_BUTTON_X))
 	if not script_steps.is_empty():
 		var st: Array = script_steps[0]
 		mv = Vector2(st[1], st[2])
@@ -206,16 +217,15 @@ func _physics_process(_dt: float) -> void:
 	var airborne := jump_i >= 0 or fall_i > 0
 	if slash and not slash_held and slash_t == 0 and not airborne:
 		slash_t = int(round((hero_ap.get_animation("Slash").length if hero_ap and hero_ap.has_animation("Slash") else 0.9) * 60.0))
-		_play("sword")
 	slash_held = slash
 	if slash_t > 0:
 		slash_t -= 1
 		moving = false
 	if moving:
 		var step := d * SPEED
-		if _ground_at(pos.x + step.x, pos.y, pos.z, airborne) != null:
+		if _ground_at(pos.x + step.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + step.x, pos.y, pos.z, {}) == null:
 			pos.x += step.x
-		if _ground_at(pos.x, pos.y + step.y, pos.z, airborne) != null:
+		if _ground_at(pos.x, pos.y + step.y, pos.z, airborne) != null and _npc_at(pos.x, pos.y + step.y, pos.z, {}) == null:
 			pos.y += step.y
 		facing = atan2(d.x, d.y)
 	var g = _ground_at(pos.x, pos.y, pos.z, true)
@@ -272,7 +282,11 @@ func _physics_process(_dt: float) -> void:
 		else:
 			hero_ap.speed_scale = 1.0
 	_update_arc()
+	_update_npcs()
 	_update_label()
+	var seq := OS.get_environment("LANDSTALKER_GODOT_SEQ")   # test aid: folder, one picture per logic pass (with LANDSTALKER_GODOT_INPUT)
+	if seq != "" and pass_no > 1:
+		get_viewport().get_texture().get_image().save_png(seq.path_join("p%03d.png" % (pass_no - 1)))
 	if shot.has("file") and script_steps.is_empty():
 		frame += 1
 		if frame >= shot["frames"]:
@@ -345,6 +359,9 @@ func _update_arc() -> void:
 	# shape key t is fully on at Blender frame t + 1 (60 fps, frame 1 = clip start), linear between neighbours
 	var on := hero_ap != null and clip == "Slash" and slash_t > 0
 	var f := hero_ap.current_animation_position * 60.0 + 1.0 if on else 0.0
+	if on and arc_f < ARC_SOUND_FRAME and f >= ARC_SOUND_FRAME:
+		_play("sword")   # with the visible cut, not at the press (the clip winds up for 14 frames first)
+	arc_f = f
 	for mi in arc:
 		mi.visible = on and f > 14.0 and f < 35.0
 		if not mi.visible:
@@ -352,6 +369,118 @@ func _update_arc() -> void:
 		for i in mi.get_blend_shape_count():
 			var t := int(mi.mesh.get_blend_shape_name(i))
 			mi.set_blend_shape_value(i, maxf(0.0, 1.0 - absf(f - (t + 1))))
+
+# ---- Massan's people: original places and directions (RoomSpriteData $01B932), simple stand-in walking -------------
+# behaviour 0 = stands, 1 / 121 = strolls near its place, 46 = the spear guard walking up and down before the south exit.
+# Dog (14) / chicken (15) / chest / sacred trees have no 3D model yet and are left out.
+func _setup_npcs(base: String, cells_path: String) -> void:
+	if not FileAccess.file_exists(cells_path):
+		return
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cells_path))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 592
+	for e in data.get("entities", []):
+		var kind := ""
+		if int(e.type) == 2:
+			kind = "guard" if int(e.behaviour) == 46 else "villager"
+		elif int(e.type) == 71:
+			kind = "woman"
+		if kind == "":
+			continue
+		var n := _model(base, {"file": NPC_MODELS[kind]})
+		if n == null:
+			continue
+		world.add_child(n)
+		var ap := _find_player(n)
+		if ap:
+			for c in ap.get_animation_list():
+				ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+			ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+			if ap.has_animation("Stand"):
+				ap.play("Stand")
+				ap.seek(rng.randf() * ap.get_animation("Stand").length, true)
+		var p := Vector3(float(e.x) * 16.0 + 8.0 + (8.0 if e.half_x else 0.0), float(e.y) * 16.0 + 8.0 + (8.0 if e.half_y else 0.0), 0.0)
+		var g = _cell_top(p.x, p.y)
+		p.z = g if g != null else float(e.z) * 16.0
+		var face: float = [PI, PI / 2, 0.0, -PI / 2][int(e.orient)]   # NE (-y), SE (+x), SW (+y), NW (-x)
+		var mode := "stand"
+		if kind == "guard":
+			mode = "patrol"
+		elif int(e.behaviour) in [1, 121]:
+			mode = "stroll"
+		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": face, "mode": mode, "clip": "Stand",
+			"speed": 0.45 + 0.25 * float(e.speed), "target": p, "wait": rng.randi_range(30, 180), "rng": rng}
+		if mode == "patrol":
+			d.ends = [Vector2(p.x - 32.0, p.y), Vector2(p.x + 80.0, p.y)]   # up and down the path before the exit gap (cells 20..23)
+			d.leg = 1
+		npcs.append(d)
+		_place_npc(d, 1.0)
+	print("massan: %d people" % npcs.size())
+
+func _cell_top(x: float, y: float):
+	var c = cells.get(Vector2i(floori(x / 16.0), floori(y / 16.0)))
+	return null if c == null or c[1] else c[0]
+
+func _npc_free(d: Dictionary, x: float, y: float) -> bool:
+	# a person keeps to walkable cells of its own height and does not walk into Nigel or another person
+	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+		var t = _cell_top(x + o.x, y + o.y)
+		if t == null or absf(t - d.pos.z) > 0.01:
+			return false
+	if absf(x - pos.x) < 15.0 and absf(y - pos.y) < 15.0 and pos.z < d.pos.z + 32.0:
+		return false
+	return _npc_at(x, y, d.pos.z, d) == null
+
+func _npc_at(x: float, y: float, z: float, me: Dictionary):
+	for d in npcs:
+		if d != me and absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0 and z < d.pos.z + 32.0 and z + 32.0 > d.pos.z:
+			return d
+	return null
+
+func _update_npcs() -> void:
+	for d in npcs:
+		d.prev = d.pos
+		var moving := false
+		if d.mode == "patrol":
+			var goal: Vector2 = d.ends[d.leg]
+			var to := goal - Vector2(d.pos.x, d.pos.y)
+			if d.wait > 0:
+				d.wait -= 1
+			elif to.length() < 1.0:
+				d.leg = 1 - d.leg
+				d.wait = 50
+			else:
+				var st := to.normalized() * minf(d.speed, to.length())
+				if _npc_free(d, d.pos.x + st.x, d.pos.y + st.y):
+					d.pos += Vector3(st.x, st.y, 0)
+					d.face = atan2(st.x, st.y)
+					moving = true
+		elif d.mode == "stroll":
+			var to := Vector2(d.target.x - d.pos.x, d.target.y - d.pos.y)
+			if d.wait > 0:
+				d.wait -= 1
+			elif to.length() < 1.0:
+				var r: RandomNumberGenerator = d.rng
+				d.target = d.home + Vector3(r.randi_range(-2, 2) * 16.0, r.randi_range(-2, 2) * 16.0, 0)
+				d.wait = r.randi_range(60, 240)
+			else:
+				var st := to.normalized() * minf(d.speed, to.length())
+				if _npc_free(d, d.pos.x + st.x, d.pos.y + st.y):
+					d.pos += Vector3(st.x, st.y, 0)
+					d.face = atan2(st.x, st.y)
+					moving = true
+				else:
+					d.target = d.pos
+					d.wait = 40
+		var want := "Walk" if moving else "Stand"
+		if d.ap and want != d.clip and d.ap.has_animation(want):
+			d.ap.play(want, 0.2)
+			d.clip = want
+
+func _place_npc(d: Dictionary, dt: float) -> void:
+	var p: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())
+	d.node.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
+	d.node.rotation.y = lerp_angle(d.node.rotation.y, d.face, clampf(dt * 8.0, 0.0, 1.0))
 
 # ---- sound: the room's music piece from the user's Mods folder, original effects -------------------------------------
 func _setup_audio(base: String) -> void:
@@ -393,6 +522,13 @@ func _play(name: String) -> void:
 
 # ---- camera and input --------------------------------------------------------------------------------------------
 func _process(dt: float) -> void:
+	for d in npcs:
+		_place_npc(d, dt)
+	if testing:
+		_place_hero(dt)
+		target = _hero_point() if OS.get_environment("LANDSTALKER_GODOT_SEQ") == "" else target
+		_update_camera()
+		return
 	var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
 	var zt := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
