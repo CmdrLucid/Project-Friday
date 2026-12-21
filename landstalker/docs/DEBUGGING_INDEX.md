@@ -356,3 +356,4 @@
 - L2780: 2026-12-19 evening / night: Harpy, key doors, platforms, pits (Deck, dummy-video + hidden-window GPU runs + RAM dumps, NOT played)
 - L2787: 2026-12-20: editor key doors / chest list, HUD key, shadow behind own-room scenery, To File Select, release v2.3.0 (Deck, dummy-video runs + editor pictures, NOT played)
 - L2795: 2026-12-20 Remake character studies on dev 3a60c6db (Codex, Blender renders and export checks)
+- L2801: 2026-12-21: Massan playable in Godot, original movement measured, showcase video (Deck, headless runs + hidden-window pictures; the user played the scene)
