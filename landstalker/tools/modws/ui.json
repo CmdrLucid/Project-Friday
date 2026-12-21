@@ -9853,12 +9853,12 @@
   "ja": "みぎの かべ"
  },
  "card:house_wood": {
-  "de": "Firstholz",
+  "de": "First",
   "fr": "Faîtage",
-  "es": "Cumbrera",
+  "es": "Cumbre",
   "it": "Colmo",
   "ru": "Жерди",
-  "uk": "Жердини",
+  "uk": "Гребінь",
   "ko": "용마루",
   "ja": "まるた"
  },
@@ -9901,5 +9901,225 @@
   "uk": "Будинки цього типу не мають гребеневих жердин.",
   "ko": "이 집 종류에는 용마루 나무가 없습니다.",
   "ja": "この いえには やねの まるたが ない。"
+ },
+ "Roof hood": {
+  "de": "Dachhaube",
+  "fr": "Capot de toit",
+  "es": "Capota de tejado",
+  "it": "Cappa del tetto",
+  "ru": "Навес на крыше",
+  "uk": "Дашок на даху",
+  "ko": "지붕 덮개",
+  "ja": "やねの まど"
+ },
+ "Shutter": {
+  "de": "Klappe",
+  "fr": "Volet",
+  "es": "Postigo",
+  "it": "Imposta",
+  "ru": "Ставень",
+  "uk": "Віконниця",
+  "ko": "덧창",
+  "ja": "とまど"
+ },
+ "Sign: items": {
+  "de": "Schild: Tränke",
+  "fr": "Enseigne : potions",
+  "es": "Letrero: pociones",
+  "it": "Insegna: pozioni",
+  "ru": "Вывеска: зелья",
+  "uk": "Вивіска: зілля",
+  "ko": "간판: 물약",
+  "ja": "かんばん: くすり"
+ },
+ "Sign: weapons": {
+  "de": "Schild: Waffen",
+  "fr": "Enseigne : armes",
+  "es": "Letrero: armas",
+  "it": "Insegna: armi",
+  "ru": "Вывеска: оружие",
+  "uk": "Вивіска: зброя",
+  "ko": "간판: 무기",
+  "ja": "かんばん: ぶき"
+ },
+ "Sign: inn (gold)": {
+  "de": "Schild: Gasthaus (Gold)",
+  "fr": "Enseigne : auberge (or)",
+  "es": "Letrero: posada (oro)",
+  "it": "Insegna: locanda (oro)",
+  "ru": "Вывеска: таверна (золото)",
+  "uk": "Вивіска: таверна (золото)",
+  "ko": "간판: 여관 (금)",
+  "ja": "かんばん: やどや (きん)"
+ },
+ "Sign: inn (silver)": {
+  "de": "Schild: Gasthaus (Silber)",
+  "fr": "Enseigne : auberge (argent)",
+  "es": "Letrero: posada (plata)",
+  "it": "Insegna: locanda (argento)",
+  "ru": "Вывеска: таверна (серебро)",
+  "uk": "Вивіска: таверна (срібло)",
+  "ko": "간판: 여관 (은)",
+  "ja": "かんばん: やどや (ぎん)"
+ },
+ "Blue cloth": {
+  "de": "Blaues Tuch",
+  "fr": "Tissu bleu",
+  "es": "Tela azul",
+  "it": "Telo blu",
+  "ru": "Синяя ткань",
+  "uk": "Синя тканина",
+  "ko": "푸른 천",
+  "ja": "あおい ぬの"
+ },
+ "Door bell": {
+  "de": "Türglocke",
+  "fr": "Cloche de porte",
+  "es": "Campana",
+  "it": "Campanella",
+  "ru": "Колокольчик",
+  "uk": "Дзвіночок",
+  "ko": "문 종",
+  "ja": "ドアの かね"
+ },
+ "Door skull": {
+  "de": "Totenkopf",
+  "fr": "Crâne",
+  "es": "Calavera",
+  "it": "Teschio",
+  "ru": "Череп",
+  "uk": "Череп",
+  "ko": "해골",
+  "ja": "どくろ"
+ },
+ "card:house_x0": {
+  "de": "Haube",
+  "fr": "Capot",
+  "es": "Capota",
+  "it": "Cappa",
+  "ru": "Навес",
+  "uk": "Дашок",
+  "ko": "덮개",
+  "ja": "やねまど"
+ },
+ "card:house_x1": {
+  "de": "Klappe",
+  "fr": "Volet",
+  "es": "Postigo",
+  "it": "Imposta",
+  "ru": "Люк",
+  "uk": "Люк",
+  "ko": "덧창",
+  "ja": "とまど"
+ },
+ "card:house_x2": {
+  "de": "Tränke",
+  "fr": "Potions",
+  "es": "Poción",
+  "it": "Pozioni",
+  "ru": "Зелья",
+  "uk": "Зілля",
+  "ko": "물약",
+  "ja": "くすり"
+ },
+ "card:house_x3": {
+  "de": "Waffen",
+  "fr": "Armes",
+  "es": "Armas",
+  "it": "Armi",
+  "ru": "Оружие",
+  "uk": "Зброя",
+  "ko": "무기",
+  "ja": "ぶき"
+ },
+ "card:house_x4": {
+  "de": "Krug",
+  "fr": "Chope",
+  "es": "Jarra",
+  "it": "Boccale",
+  "ru": "Кружка",
+  "uk": "Кухоль",
+  "ko": "여관",
+  "ja": "やどや"
+ },
+ "card:house_x5": {
+  "de": "Krug 2",
+  "fr": "Chope 2",
+  "es": "Jarra 2",
+  "it": "Bocc. 2",
+  "ru": "Круж.2",
+  "uk": "Кух. 2",
+  "ko": "여관 2",
+  "ja": "やどや 2"
+ },
+ "card:house_x6": {
+  "de": "Tuch",
+  "fr": "Tissu",
+  "es": "Tela",
+  "it": "Telo",
+  "ru": "Ткань",
+  "uk": "Сукно",
+  "ko": "천",
+  "ja": "ぬの"
+ },
+ "card:house_x7": {
+  "de": "Glocke",
+  "fr": "Cloche",
+  "es": "Timbre",
+  "it": "Squilla",
+  "ru": "Звон",
+  "uk": "Дзвін",
+  "ko": "종",
+  "ja": "かね"
+ },
+ "card:house_x8": {
+  "de": "Schädel",
+  "fr": "Crâne",
+  "es": "Cráneo",
+  "it": "Teschio",
+  "ru": "Череп",
+  "uk": "Череп",
+  "ko": "해골",
+  "ja": "どくろ"
+ },
+ "Click a wall or the roof to set it, click it again to take it away.": {
+  "de": "Klicke eine Wand oder das Dach an, um es zu setzen; noch ein Klick nimmt es weg.",
+  "fr": "Cliquez sur un mur ou le toit pour le poser, encore une fois pour l'enlever.",
+  "es": "Haz clic en una pared o en el tejado para ponerlo, otra vez para quitarlo.",
+  "it": "Fai clic su una parete o sul tetto per metterlo, di nuovo per toglierlo.",
+  "ru": "Щёлкните по стене или крыше, чтобы поставить, ещё раз - чтобы убрать.",
+  "uk": "Клацніть стіну або дах, щоб поставити, ще раз - щоб прибрати.",
+  "ko": "벽이나 지붕을 클릭하면 놓이고, 다시 클릭하면 없어집니다.",
+  "ja": "かべか やねを クリックで おく。 もういちどで けす。"
+ },
+ "This belongs to a door: click a door.": {
+  "de": "Das gehört an eine Tür: Klicke eine Tür an.",
+  "fr": "Cela va sur une porte : cliquez sur une porte.",
+  "es": "Esto va en una puerta: haz clic en una puerta.",
+  "it": "Questo va su una porta: fai clic su una porta.",
+  "ru": "Это вешается на дверь: щёлкните по двери.",
+  "uk": "Це вішають на двері: клацніть двері.",
+  "ko": "문에 다는 것입니다. 문을 클릭하세요.",
+  "ja": "これは ドアに つける。 ドアを クリックしてね。"
+ },
+ "This goes on the roof: click the roof.": {
+  "de": "Das gehört aufs Dach: Klicke das Dach an.",
+  "fr": "Cela va sur le toit : cliquez sur le toit.",
+  "es": "Esto va en el tejado: haz clic en el tejado.",
+  "it": "Questo va sul tetto: fai clic sul tetto.",
+  "ru": "Это ставится на крышу: щёлкните по крыше.",
+  "uk": "Це ставлять на дах: клацніть дах.",
+  "ko": "지붕에 놓는 것입니다. 지붕을 클릭하세요.",
+  "ja": "これは やねに おく。 やねを クリックしてね。"
+ },
+ "No room for this here.": {
+  "de": "Hier ist kein Platz dafür.",
+  "fr": "Pas de place pour cela ici.",
+  "es": "Aquí no cabe.",
+  "it": "Qui non c'è posto.",
+  "ru": "Здесь нет места.",
+  "uk": "Тут немає місця.",
+  "ko": "여기에는 자리가 없습니다.",
+  "ja": "ここには おけない。"
  }
 }
