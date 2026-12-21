@@ -363,12 +363,16 @@ func _physics_process(_dt: float) -> void:
 			hero_ap.speed_scale = 1.0
 			clip = want
 		if clip == "Jump":
+			# the whole clip up to the touch-down over the air time (user: play the jump animation in the air): start -> top
+			# while rising (12 passes), top -> touch-down while falling (11 passes); the recovery after it is not played
+			var t_take := 0.0   # the whole clip from its first frame (crouch / push-off included, user 2026-12-21)
+			var t_top := _jump_time(1.0, true)
+			var t_land := _jump_time(0.0, false)
+			hero_ap.speed_scale = 0.0
 			if jump_i >= 0:
-				hero_ap.speed_scale = 0.0
-				hero_ap.seek(_jump_time(clampf((pos.z - jump_z0) / JUMP_TOP, 0.0, 1.0), true), true)
+				hero_ap.seek(lerpf(t_take, t_top, float(jump_i) / JUMP_UP.size()), true)
 			elif fall_i > 0:
-				hero_ap.speed_scale = 0.0
-				hero_ap.seek(_jump_time(clampf((pos.z - ground) / JUMP_TOP, 0.0, 1.0), false), true)
+				hero_ap.seek(lerpf(t_top, t_land, minf(float(fall_i) / 11.0, 1.0)), true)
 		elif moving:
 			hero_ap.speed_scale = RUN_ANIM * d.length() if clip == "Run" else clampf(d.length() / 0.6, 0.5, 1.0) * 1.4
 		else:
