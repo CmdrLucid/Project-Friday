@@ -16,8 +16,8 @@
   {"file": "massan_furniture/Jar.glb", "x": 105.6, "y": 41.5, "yaw": 20},
   {"file": "massan_furniture/Jar.glb", "x": 121, "y": 41.5, "yaw": 140},
   {"file": "massan_inn_church/Mat_48.glb", "x": 57, "y": 104.9, "yaw": 0},
-  {"file": "massan_house/Chest.glb", "x": 40.6, "y": 120, "z": 0.5, "yaw": 90},
-  {"file": "massan_house/Chest_Lid.glb", "x": 40.6, "y": 120, "z": 0.5, "yaw": 90},
+  {"file": "massan_household/Chest.glb", "x": 40.6, "y": 120, "z": 0.5, "yaw": 90},
+  {"file": "massan_household/Chest_Lid.glb", "x": 40.6, "y": 120, "z": 0.5, "yaw": 90},
   {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 114.2, "z": 51.3, "yaw": 90, "wall": "W"},
   {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 98, "z": 51.3, "yaw": 90, "wall": "W"},
   {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 55.9, "z": 51.3, "yaw": 90, "wall": "W"},
@@ -28,7 +28,7 @@
   {"file": "massan_deco/Rope_Garland.glb", "x": 120, "y": 32.4, "z": 51.3, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Paper_Note.glb", "x": 107.5, "y": 32.4, "z": 24.5, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Shield_Round.glb", "x": 120, "y": 32.4, "z": 32, "yaw": 0, "wall": "N"},
-  {"file": "massan_house/Spear_Single.glb", "x": 133.6, "y": 34.2, "yaw": 0, "wall": "N"},
-  {"file": "massan_house/Vase.glb", "x": 136, "y": 45.5, "yaw": 30}
+  {"file": "massan_household/Spear_Single.glb", "x": 133.6, "y": 34.2, "yaw": 0, "wall": "N"},
+  {"file": "massan_household/Vase.glb", "x": 136, "y": 45.5, "yaw": 30}
  ]
 }
