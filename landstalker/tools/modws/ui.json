@@ -9521,5 +9521,735 @@
   "uk": "Інтерактивне",
   "ko": "상호작용",
   "ja": "しかけ"
+ },
+ "Houses": {
+  "de": "Häuser",
+  "fr": "Maisons",
+  "es": "Casas",
+  "it": "Case",
+  "ru": "Дома",
+  "uk": "Будинки",
+  "ko": "집",
+  "ja": "いえ"
+ },
+ "Window": {
+  "de": "Fenster",
+  "fr": "Fenêtre",
+  "es": "Ventana",
+  "it": "Finestra",
+  "ru": "Окно",
+  "uk": "Вікно",
+  "ko": "창문",
+  "ja": "まど"
+ },
+ "Ridge wood": {
+  "de": "Firstholz",
+  "fr": "Bois de faîte",
+  "es": "Madera de cumbrera",
+  "it": "Legni del colmo",
+  "ru": "Коньковые жерди",
+  "uk": "Гребеневі жердини",
+  "ko": "용마루 나무",
+  "ja": "やねの まるた"
+ },
+ "Log house (Massan)": {
+  "de": "Blockhaus (Massan)",
+  "fr": "Maison en rondins (Massan)",
+  "es": "Casa de troncos (Massan)",
+  "it": "Casa di tronchi (Massan)",
+  "ru": "Бревенчатый дом (Массан)",
+  "uk": "Дерев'яний будинок (Массан)",
+  "ko": "통나무집 (맛산)",
+  "ja": "まるたの いえ (マッサン)"
+ },
+ "House height": {
+  "de": "Haushöhe",
+  "fr": "Hauteur de la maison",
+  "es": "Altura de la casa",
+  "it": "Altezza della casa",
+  "ru": "Высота дома",
+  "uk": "Висота будинку",
+  "ko": "집 높이",
+  "ja": "いえの たかさ"
+ },
+ "Delete house": {
+  "de": "Haus löschen",
+  "fr": "Supprimer la maison",
+  "es": "Borrar la casa",
+  "it": "Elimina la casa",
+  "ru": "Удалить дом",
+  "uk": "Видалити будинок",
+  "ko": "집 삭제",
+  "ja": "いえを けす"
+ },
+ "House taken away.": {
+  "de": "Haus entfernt.",
+  "fr": "Maison retirée.",
+  "es": "Casa quitada.",
+  "it": "Casa rimossa.",
+  "ru": "Дом убран.",
+  "uk": "Будинок прибрано.",
+  "ko": "집을 없앴다.",
+  "ja": "いえを けした。"
+ },
+ "House: now the other corner.": {
+  "de": "Haus: jetzt die andere Ecke.",
+  "fr": "Maison : maintenant l'autre coin.",
+  "es": "Casa: ahora la otra esquina.",
+  "it": "Casa: ora l'altro angolo.",
+  "ru": "Дом: теперь второй угол.",
+  "uk": "Будинок: тепер інший кут.",
+  "ko": "집: 이제 반대쪽 모서리를 고르세요.",
+  "ja": "いえ: つぎは たいかくの かどを えらんでね。"
+ },
+ "A house needs at least 3 x 3 cells.": {
+  "de": "Ein Haus braucht mindestens 3 x 3 Felder.",
+  "fr": "Une maison demande au moins 3 x 3 cases.",
+  "es": "Una casa necesita al menos 3 x 3 casillas.",
+  "it": "Una casa richiede almeno 3 x 3 caselle.",
+  "ru": "Дому нужно не меньше 3 x 3 клеток.",
+  "uk": "Будинку треба щонайменше 3 x 3 клітинки.",
+  "ko": "집은 최소 3 x 3 칸이 필요합니다.",
+  "ja": "いえは 3 x 3 マス いじょう ひつよう。"
+ },
+ "A house has at most 24 cells per side.": {
+  "de": "Ein Haus hat höchstens 24 Felder pro Seite.",
+  "fr": "Une maison a au plus 24 cases par côté.",
+  "es": "Una casa tiene como máximo 24 casillas por lado.",
+  "it": "Una casa ha al massimo 24 caselle per lato.",
+  "ru": "Сторона дома - не больше 24 клеток.",
+  "uk": "Сторона будинку - не більше 24 клітинок.",
+  "ko": "집의 한 변은 최대 24 칸입니다.",
+  "ja": "いえの 1ぺんは 24 マスまで。"
+ },
+ "The house does not fit into the room.": {
+  "de": "Das Haus passt nicht in den Raum.",
+  "fr": "La maison ne tient pas dans la salle.",
+  "es": "La casa no cabe en la sala.",
+  "it": "La casa non entra nella stanza.",
+  "ru": "Дом не помещается в комнату.",
+  "uk": "Будинок не вміщується в кімнату.",
+  "ko": "집이 방에 들어가지 않습니다.",
+  "ja": "いえが へやに はいらない。"
+ },
+ "A house needs level floor.": {
+  "de": "Ein Haus braucht ebenen Boden.",
+  "fr": "Une maison demande un sol plat.",
+  "es": "Una casa necesita suelo llano.",
+  "it": "Una casa richiede un pavimento piano.",
+  "ru": "Дому нужен ровный пол.",
+  "uk": "Будинку потрібна рівна підлога.",
+  "ko": "집은 평평한 바닥이 필요합니다.",
+  "ja": "いえには たいらな ゆかが ひつよう。"
+ },
+ "Another house stands there.": {
+  "de": "Dort steht schon ein Haus.",
+  "fr": "Il y a déjà une maison là.",
+  "es": "Ya hay otra casa ahí.",
+  "it": "Lì c'è già una casa.",
+  "ru": "Там уже стоит дом.",
+  "uk": "Там уже стоїть будинок.",
+  "ko": "그곳에는 이미 집이 있습니다.",
+  "ja": "そこには もう いえが ある。"
+ },
+ "An exit is in the way.": {
+  "de": "Ein Ausgang ist im Weg.",
+  "fr": "Une sortie gêne.",
+  "es": "Una salida estorba.",
+  "it": "C'è un'uscita di mezzo.",
+  "ru": "Мешает выход.",
+  "uk": "Заважає вихід.",
+  "ko": "출구가 가로막고 있습니다.",
+  "ja": "でぐちが じゃまに なっている。"
+ },
+ "At most 16 exits per room.": {
+  "de": "Höchstens 16 Ausgänge pro Raum.",
+  "fr": "Au plus 16 sorties par salle.",
+  "es": "Como máximo 16 salidas por sala.",
+  "it": "Al massimo 16 uscite per stanza.",
+  "ru": "Не больше 16 выходов на комнату.",
+  "uk": "Не більше 16 виходів на кімнату.",
+  "ko": "방마다 출구는 최대 16개입니다.",
+  "ja": "でぐちは 1へやに 16こまで。"
+ },
+ "This door stays shut: there is no other room to lead to yet. Make one, then click the door.": {
+  "de": "Diese Tür bleibt zu: Es gibt noch keinen anderen Raum als Ziel. Lege einen an und klicke dann die Tür an.",
+  "fr": "Cette porte reste fermée : il n'y a pas encore d'autre salle. Créez-en une, puis cliquez sur la porte.",
+  "es": "Esta puerta queda cerrada: aún no hay otra sala. Crea una y luego haz clic en la puerta.",
+  "it": "Questa porta resta chiusa: non c'è ancora un'altra stanza. Creane una, poi fai clic sulla porta.",
+  "ru": "Дверь остаётся закрытой: другой комнаты пока нет. Создайте её и щёлкните по двери.",
+  "uk": "Двері лишаються зачиненими: іншої кімнати ще немає. Створіть її та клацніть двері.",
+  "ko": "이 문은 닫혀 있습니다. 아직 이어질 다른 방이 없습니다. 방을 만든 뒤 문을 클릭하세요.",
+  "ja": "この ドアは しまったまま: いきさきの へやが まだ ない。 へやを つくってから ドアを クリックしてね。"
+ },
+ "Click a wall or the ridge of a house.": {
+  "de": "Klicke eine Wand oder den First eines Hauses an.",
+  "fr": "Cliquez sur un mur ou sur le faîte d'une maison.",
+  "es": "Haz clic en una pared o en la cumbrera de una casa.",
+  "it": "Fai clic su una parete o sul colmo di una casa.",
+  "ru": "Щёлкните по стене или коньку дома.",
+  "uk": "Клацніть стіну або гребінь будинку.",
+  "ko": "집의 벽이나 용마루를 클릭하세요.",
+  "ja": "いえの かべか やねの てっぺんを クリックしてね。"
+ },
+ "At most 16 houses per room.": {
+  "de": "Höchstens 16 Häuser pro Raum.",
+  "fr": "Au plus 16 maisons par salle.",
+  "es": "Como máximo 16 casas por sala.",
+  "it": "Al massimo 16 case per stanza.",
+  "ru": "Не больше 16 домов на комнату.",
+  "uk": "Не більше 16 будинків на кімнату.",
+  "ko": "방마다 집은 최대 16채입니다.",
+  "ja": "いえは 1へやに 16けんまで。"
+ },
+ "Ridge wood goes on the ridge, the top of the roof.": {
+  "de": "Firstholz gehört auf den First, ganz oben aufs Dach.",
+  "fr": "Le bois de faîte va sur le faîte, tout en haut du toit.",
+  "es": "La madera va en la cumbrera, lo más alto del tejado.",
+  "it": "I legni vanno sul colmo, in cima al tetto.",
+  "ru": "Жерди ставятся на конёк, верх крыши.",
+  "uk": "Жердини ставлять на гребінь, верх даху.",
+  "ko": "용마루 나무는 지붕 꼭대기에 놓습니다.",
+  "ja": "まるたは やねの てっぺんに おいてね。"
+ },
+ "Click a wall of the house.": {
+  "de": "Klicke eine Wand des Hauses an.",
+  "fr": "Cliquez sur un mur de la maison.",
+  "es": "Haz clic en una pared de la casa.",
+  "it": "Fai clic su una parete della casa.",
+  "ru": "Щёлкните по стене дома.",
+  "uk": "Клацніть стіну будинку.",
+  "ko": "집의 벽을 클릭하세요.",
+  "ja": "いえの かべを クリックしてね。"
+ },
+ "At most 4 doors per house.": {
+  "de": "Höchstens 4 Türen pro Haus.",
+  "fr": "Au plus 4 portes par maison.",
+  "es": "Como máximo 4 puertas por casa.",
+  "it": "Al massimo 4 porte per casa.",
+  "ru": "Не больше 4 дверей на дом.",
+  "uk": "Не більше 4 дверей на будинок.",
+  "ko": "집마다 문은 최대 4개입니다.",
+  "ja": "ドアは 1けんに 4つまで。"
+ },
+ "A door needs free floor in front of it.": {
+  "de": "Eine Tür braucht freien Boden davor.",
+  "fr": "Une porte demande un sol libre devant elle.",
+  "es": "Una puerta necesita suelo libre delante.",
+  "it": "Una porta richiede pavimento libero davanti.",
+  "ru": "Перед дверью нужен свободный пол.",
+  "uk": "Перед дверима потрібна вільна підлога.",
+  "ko": "문 앞에는 빈 바닥이 필요합니다.",
+  "ja": "ドアの まえには あいた ゆかが ひつよう。"
+ },
+ "No room for a window here (door or window beside it).": {
+  "de": "Hier ist kein Platz für ein Fenster (Tür oder Fenster daneben).",
+  "fr": "Pas de place pour une fenêtre ici (porte ou fenêtre à côté).",
+  "es": "Aquí no cabe una ventana (puerta o ventana al lado).",
+  "it": "Qui non c'è posto per una finestra (porta o finestra accanto).",
+  "ru": "Здесь нет места для окна (рядом дверь или окно).",
+  "uk": "Тут немає місця для вікна (поруч двері чи вікно).",
+  "ko": "여기에는 창문을 놓을 자리가 없습니다 (옆에 문이나 창문).",
+  "ja": "ここには まどを おけない (となりに ドアか まど)。"
+ },
+ "From height 3 there is room for a second row of windows, from 5 for a third.": {
+  "de": "Ab Höhe 3 ist Platz für eine zweite Fensterreihe, ab 5 für eine dritte.",
+  "fr": "Dès la hauteur 3, place pour une 2e rangée de fenêtres, dès 5 pour une 3e.",
+  "es": "Desde altura 3 cabe una segunda fila de ventanas, desde 5 una tercera.",
+  "it": "Dall'altezza 3 c'è posto per una seconda fila di finestre, da 5 per una terza.",
+  "ru": "С высоты 3 помещается второй ряд окон, с 5 - третий.",
+  "uk": "Від висоти 3 є місце для другого ряду вікон, від 5 - для третього.",
+  "ko": "높이 3부터 창문 둘째 줄, 5부터 셋째 줄을 놓을 수 있습니다.",
+  "ja": "たかさ 3から まどの 2だんめ、 5から 3だんめが おける。"
+ },
+ "How many crossed sticks stand on the ridge. With the card 'Ridge wood' you set each one by a click.": {
+  "de": "Wie viele Holzkreuze auf dem First stehen. Mit der Karte „Firstholz“ setzt du jedes einzeln per Klick.",
+  "fr": "Nombre de croix de bois sur le faîte. La carte « Bois de faîte » les place une à une.",
+  "es": "Cuántas cruces de madera hay en la cumbrera. Con la tarjeta 'Madera de cumbrera' las pones una a una.",
+  "it": "Quante croci di legno stanno sul colmo. Con la scheda 'Legni del colmo' le metti una a una.",
+  "ru": "Сколько скрещённых жердей на коньке. Карточкой «Коньковые жерди» каждая ставится щелчком.",
+  "uk": "Скільки схрещених жердин на гребені. Карткою «Гребеневі жердини» кожну ставлять клацанням.",
+  "ko": "용마루에 놓인 나무의 수. '용마루 나무' 카드로 하나씩 클릭해 놓을 수 있습니다.",
+  "ja": "やねの まるたの かず。 カード 'やねの まるた'で 1つずつ おける。"
+ },
+ "Doors and windows: take their card and click a wall. A click on a door chooses where it leads.": {
+  "de": "Türen und Fenster: Karte nehmen und eine Wand anklicken. Ein Klick auf eine Tür wählt, wohin sie führt.",
+  "fr": "Portes et fenêtres : prenez leur carte et cliquez sur un mur. Un clic sur une porte choisit où elle mène.",
+  "es": "Puertas y ventanas: toma su tarjeta y haz clic en una pared. Un clic en una puerta elige adónde lleva.",
+  "it": "Porte e finestre: prendi la scheda e fai clic su una parete. Un clic su una porta sceglie dove porta.",
+  "ru": "Двери и окна: возьмите карточку и щёлкните по стене. Щелчок по двери выбирает, куда она ведёт.",
+  "uk": "Двері й вікна: візьміть картку та клацніть стіну. Клацання по дверях обирає, куди вони ведуть.",
+  "ko": "문과 창문: 카드를 고르고 벽을 클릭하세요. 문을 클릭하면 이어질 곳을 고릅니다.",
+  "ja": "ドアと まど: カードを えらんで かべを クリック。 ドアを クリックすると いきさきを えらべる。"
+ },
+ "Drag a rectangle on the floor (pad: A on two corners). Click a house to change it.": {
+  "de": "Ziehe ein Rechteck auf dem Boden (Pad: A auf zwei Ecken). Klicke ein Haus an, um es zu ändern.",
+  "fr": "Tracez un rectangle au sol (manette : A sur deux coins). Cliquez sur une maison pour la modifier.",
+  "es": "Arrastra un rectángulo en el suelo (mando: A en dos esquinas). Haz clic en una casa para cambiarla.",
+  "it": "Trascina un rettangolo sul pavimento (pad: A su due angoli). Fai clic su una casa per modificarla.",
+  "ru": "Растяните прямоугольник на полу (геймпад: A на двух углах). Щёлкните по дому, чтобы изменить его.",
+  "uk": "Розтягніть прямокутник на підлозі (геймпад: A на двох кутах). Клацніть будинок, щоб змінити його.",
+  "ko": "바닥에서 사각형을 드래그하세요 (패드: 두 모서리에서 A). 집을 클릭하면 바꿀 수 있습니다.",
+  "ja": "ゆかで しかくを ドラッグ (パッド: 2つの かどで A)。 いえを クリックすると かえられる。"
+ },
+ "Click a wall to set a door, click the door to choose where it leads.": {
+  "de": "Klicke eine Wand an, um eine Tür zu setzen; klicke die Tür an, um zu wählen, wohin sie führt.",
+  "fr": "Cliquez sur un mur pour poser une porte, puis sur la porte pour choisir où elle mène.",
+  "es": "Haz clic en una pared para poner una puerta y en la puerta para elegir adónde lleva.",
+  "it": "Fai clic su una parete per mettere una porta, sulla porta per scegliere dove porta.",
+  "ru": "Щёлкните по стене, чтобы поставить дверь, по двери - чтобы выбрать, куда она ведёт.",
+  "uk": "Клацніть стіну, щоб поставити двері, а двері - щоб обрати, куди вони ведуть.",
+  "ko": "벽을 클릭하면 문이 놓이고, 문을 클릭하면 이어질 곳을 고릅니다.",
+  "ja": "かべを クリックで ドアを おく。 ドアを クリックで いきさきを えらぶ。"
+ },
+ "Click a wall to set a window, click it again to take it away.": {
+  "de": "Klicke eine Wand an, um ein Fenster zu setzen; noch ein Klick nimmt es weg.",
+  "fr": "Cliquez sur un mur pour poser une fenêtre, encore une fois pour l'enlever.",
+  "es": "Haz clic en una pared para poner una ventana, otra vez para quitarla.",
+  "it": "Fai clic su una parete per mettere una finestra, di nuovo per toglierla.",
+  "ru": "Щёлкните по стене, чтобы поставить окно, ещё раз - чтобы убрать.",
+  "uk": "Клацніть стіну, щоб поставити вікно, ще раз - щоб прибрати.",
+  "ko": "벽을 클릭하면 창문이 놓이고, 다시 클릭하면 없어집니다.",
+  "ja": "かべを クリックで まどを おく。 もういちどで けす。"
+ },
+ "Click the ridge of a roof to set wood, click it again to take it away.": {
+  "de": "Klicke den First eines Daches an, um Holz zu setzen; noch ein Klick nimmt es weg.",
+  "fr": "Cliquez sur le faîte d'un toit pour poser du bois, encore une fois pour l'enlever.",
+  "es": "Haz clic en la cumbrera de un tejado para poner madera, otra vez para quitarla.",
+  "it": "Fai clic sul colmo di un tetto per mettere i legni, di nuovo per toglierli.",
+  "ru": "Щёлкните по коньку крыши, чтобы поставить жерди, ещё раз - чтобы убрать.",
+  "uk": "Клацніть гребінь даху, щоб поставити жердини, ще раз - щоб прибрати.",
+  "ko": "지붕 꼭대기를 클릭하면 나무가 놓이고, 다시 클릭하면 없어집니다.",
+  "ja": "やねの てっぺんを クリックで まるたを おく。 もういちどで けす。"
+ },
+ "Choose where this door leads.": {
+  "de": "Wähle, wohin diese Tür führt.",
+  "fr": "Choisissez où mène cette porte.",
+  "es": "Elige adónde lleva esta puerta.",
+  "it": "Scegli dove porta questa porta.",
+  "ru": "Выберите, куда ведёт эта дверь.",
+  "uk": "Оберіть, куди ведуть ці двері.",
+  "ko": "이 문이 이어질 곳을 고르세요.",
+  "ja": "この ドアの いきさきを えらんでね。"
+ },
+ "Left wall": {
+  "de": "Linke Wand",
+  "fr": "Mur gauche",
+  "es": "Pared izquierda",
+  "it": "Parete sinistra",
+  "ru": "Левая стена",
+  "uk": "Ліва стіна",
+  "ko": "왼쪽 벽",
+  "ja": "ひだりの かべ"
+ },
+ "Right wall": {
+  "de": "Rechte Wand",
+  "fr": "Mur droit",
+  "es": "Pared derecha",
+  "it": "Parete destra",
+  "ru": "Правая стена",
+  "uk": "Права стіна",
+  "ko": "오른쪽 벽",
+  "ja": "みぎの かべ"
+ },
+ "card:house_wood": {
+  "de": "First",
+  "fr": "Faîtage",
+  "es": "Cumbre",
+  "it": "Colmo",
+  "ru": "Жерди",
+  "uk": "Гребінь",
+  "ko": "용마루",
+  "ja": "まるた"
+ },
+ "House type": {
+  "de": "Haustyp",
+  "fr": "Type de maison",
+  "es": "Tipo de casa",
+  "it": "Tipo di casa",
+  "ru": "Тип дома",
+  "uk": "Тип будинку",
+  "ko": "집 종류",
+  "ja": "いえの しゅるい"
+ },
+ "Log house (Destel)": {
+  "de": "Blockhaus (Destel)",
+  "fr": "Maison en rondins (Destel)",
+  "es": "Casa de troncos (Destel)",
+  "it": "Casa di tronchi (Destel)",
+  "ru": "Бревенчатый дом (Дестел)",
+  "uk": "Дерев'яний будинок (Дестел)",
+  "ko": "통나무집 (데스텔)",
+  "ja": "まるたの いえ (デステル)"
+ },
+ "First draw a house.": {
+  "de": "Zeichne zuerst ein Haus.",
+  "fr": "Dessinez d'abord une maison.",
+  "es": "Primero dibuja una casa.",
+  "it": "Prima disegna una casa.",
+  "ru": "Сначала нарисуйте дом.",
+  "uk": "Спершу намалюйте будинок.",
+  "ko": "먼저 집을 그리세요.",
+  "ja": "まず いえを かいてね。"
+ },
+ "This house type has no ridge wood.": {
+  "de": "Dieser Haustyp hat kein Firstholz.",
+  "fr": "Ce type de maison n'a pas de bois de faîte.",
+  "es": "Este tipo de casa no lleva madera en la cumbrera.",
+  "it": "Questo tipo di casa non ha legni sul colmo.",
+  "ru": "У домов этого типа нет коньковых жердей.",
+  "uk": "Будинки цього типу не мають гребеневих жердин.",
+  "ko": "이 집 종류에는 용마루 나무가 없습니다.",
+  "ja": "この いえには やねの まるたが ない。"
+ },
+ "Roof hood": {
+  "de": "Dachhaube",
+  "fr": "Capot de toit",
+  "es": "Capota de tejado",
+  "it": "Cappa del tetto",
+  "ru": "Навес на крыше",
+  "uk": "Дашок на даху",
+  "ko": "지붕 덮개",
+  "ja": "やねの まど"
+ },
+ "Shutter": {
+  "de": "Klappe",
+  "fr": "Volet",
+  "es": "Postigo",
+  "it": "Imposta",
+  "ru": "Ставень",
+  "uk": "Віконниця",
+  "ko": "덧창",
+  "ja": "とまど"
+ },
+ "Sign: items": {
+  "de": "Schild: Tränke",
+  "fr": "Enseigne : potions",
+  "es": "Letrero: pociones",
+  "it": "Insegna: pozioni",
+  "ru": "Вывеска: зелья",
+  "uk": "Вивіска: зілля",
+  "ko": "간판: 물약",
+  "ja": "かんばん: くすり"
+ },
+ "Sign: weapons": {
+  "de": "Schild: Waffen",
+  "fr": "Enseigne : armes",
+  "es": "Letrero: armas",
+  "it": "Insegna: armi",
+  "ru": "Вывеска: оружие",
+  "uk": "Вивіска: зброя",
+  "ko": "간판: 무기",
+  "ja": "かんばん: ぶき"
+ },
+ "Sign: inn (gold)": {
+  "de": "Schild: Gasthaus (Gold)",
+  "fr": "Enseigne : auberge (or)",
+  "es": "Letrero: posada (oro)",
+  "it": "Insegna: locanda (oro)",
+  "ru": "Вывеска: таверна (золото)",
+  "uk": "Вивіска: таверна (золото)",
+  "ko": "간판: 여관 (금)",
+  "ja": "かんばん: やどや (きん)"
+ },
+ "Sign: inn (silver)": {
+  "de": "Schild: Gasthaus (Silber)",
+  "fr": "Enseigne : auberge (argent)",
+  "es": "Letrero: posada (plata)",
+  "it": "Insegna: locanda (argento)",
+  "ru": "Вывеска: таверна (серебро)",
+  "uk": "Вивіска: таверна (срібло)",
+  "ko": "간판: 여관 (은)",
+  "ja": "かんばん: やどや (ぎん)"
+ },
+ "Blue cloth": {
+  "de": "Blaues Tuch",
+  "fr": "Tissu bleu",
+  "es": "Tela azul",
+  "it": "Telo blu",
+  "ru": "Синяя ткань",
+  "uk": "Синя тканина",
+  "ko": "푸른 천",
+  "ja": "あおい ぬの"
+ },
+ "Door bell": {
+  "de": "Türglocke",
+  "fr": "Cloche de porte",
+  "es": "Campana",
+  "it": "Campanella",
+  "ru": "Колокольчик",
+  "uk": "Дзвіночок",
+  "ko": "문 종",
+  "ja": "ドアの かね"
+ },
+ "Door skull": {
+  "de": "Totenkopf",
+  "fr": "Crâne",
+  "es": "Calavera",
+  "it": "Teschio",
+  "ru": "Череп",
+  "uk": "Череп",
+  "ko": "해골",
+  "ja": "どくろ"
+ },
+ "card:house_x0": {
+  "de": "Haube",
+  "fr": "Capot",
+  "es": "Capota",
+  "it": "Cappa",
+  "ru": "Навес",
+  "uk": "Дашок",
+  "ko": "덮개",
+  "ja": "やねまど"
+ },
+ "card:house_x1": {
+  "de": "Klappe",
+  "fr": "Volet",
+  "es": "Postigo",
+  "it": "Imposta",
+  "ru": "Люк",
+  "uk": "Люк",
+  "ko": "덧창",
+  "ja": "とまど"
+ },
+ "card:house_x2": {
+  "de": "Tränke",
+  "fr": "Potions",
+  "es": "Poción",
+  "it": "Pozioni",
+  "ru": "Зелья",
+  "uk": "Зілля",
+  "ko": "물약",
+  "ja": "くすり"
+ },
+ "card:house_x3": {
+  "de": "Waffen",
+  "fr": "Armes",
+  "es": "Armas",
+  "it": "Armi",
+  "ru": "Оружие",
+  "uk": "Зброя",
+  "ko": "무기",
+  "ja": "ぶき"
+ },
+ "card:house_x4": {
+  "de": "Krug",
+  "fr": "Chope",
+  "es": "Jarra",
+  "it": "Boccale",
+  "ru": "Кружка",
+  "uk": "Кухоль",
+  "ko": "여관",
+  "ja": "やどや"
+ },
+ "card:house_x5": {
+  "de": "Krug 2",
+  "fr": "Chope 2",
+  "es": "Jarra 2",
+  "it": "Bocc. 2",
+  "ru": "Круж.2",
+  "uk": "Кух. 2",
+  "ko": "여관 2",
+  "ja": "やどや 2"
+ },
+ "card:house_x6": {
+  "de": "Tuch",
+  "fr": "Tissu",
+  "es": "Tela",
+  "it": "Telo",
+  "ru": "Ткань",
+  "uk": "Сукно",
+  "ko": "천",
+  "ja": "ぬの"
+ },
+ "card:house_x7": {
+  "de": "Glocke",
+  "fr": "Cloche",
+  "es": "Timbre",
+  "it": "Squilla",
+  "ru": "Звон",
+  "uk": "Дзвін",
+  "ko": "종",
+  "ja": "かね"
+ },
+ "card:house_x8": {
+  "de": "Schädel",
+  "fr": "Crâne",
+  "es": "Cráneo",
+  "it": "Teschio",
+  "ru": "Череп",
+  "uk": "Череп",
+  "ko": "해골",
+  "ja": "どくろ"
+ },
+ "Click a wall or the roof to set it, click it again to take it away.": {
+  "de": "Klicke eine Wand oder das Dach an, um es zu setzen; noch ein Klick nimmt es weg.",
+  "fr": "Cliquez sur un mur ou le toit pour le poser, encore une fois pour l'enlever.",
+  "es": "Haz clic en una pared o en el tejado para ponerlo, otra vez para quitarlo.",
+  "it": "Fai clic su una parete o sul tetto per metterlo, di nuovo per toglierlo.",
+  "ru": "Щёлкните по стене или крыше, чтобы поставить, ещё раз - чтобы убрать.",
+  "uk": "Клацніть стіну або дах, щоб поставити, ще раз - щоб прибрати.",
+  "ko": "벽이나 지붕을 클릭하면 놓이고, 다시 클릭하면 없어집니다.",
+  "ja": "かべか やねを クリックで おく。 もういちどで けす。"
+ },
+ "This belongs to a door: click a door.": {
+  "de": "Das gehört an eine Tür: Klicke eine Tür an.",
+  "fr": "Cela va sur une porte : cliquez sur une porte.",
+  "es": "Esto va en una puerta: haz clic en una puerta.",
+  "it": "Questo va su una porta: fai clic su una porta.",
+  "ru": "Это вешается на дверь: щёлкните по двери.",
+  "uk": "Це вішають на двері: клацніть двері.",
+  "ko": "문에 다는 것입니다. 문을 클릭하세요.",
+  "ja": "これは ドアに つける。 ドアを クリックしてね。"
+ },
+ "This goes on the roof: click the roof.": {
+  "de": "Das gehört aufs Dach: Klicke das Dach an.",
+  "fr": "Cela va sur le toit : cliquez sur le toit.",
+  "es": "Esto va en el tejado: haz clic en el tejado.",
+  "it": "Questo va sul tetto: fai clic sul tetto.",
+  "ru": "Это ставится на крышу: щёлкните по крыше.",
+  "uk": "Це ставлять на дах: клацніть дах.",
+  "ko": "지붕에 놓는 것입니다. 지붕을 클릭하세요.",
+  "ja": "これは やねに おく。 やねを クリックしてね。"
+ },
+ "No room for this here.": {
+  "de": "Hier ist kein Platz dafür.",
+  "fr": "Pas de place pour cela ici.",
+  "es": "Aquí no cabe.",
+  "it": "Qui non c'è posto.",
+  "ru": "Здесь нет места.",
+  "uk": "Тут немає місця.",
+  "ko": "여기에는 자리가 없습니다.",
+  "ja": "ここには おけない。"
+ },
+ "Town house (Mercator)": {
+  "de": "Stadthaus (Mercator)",
+  "fr": "Maison de ville (Mercator)",
+  "es": "Casa urbana (Mercator)",
+  "it": "Casa di città (Mercator)",
+  "ru": "Городской дом (Меркатор)",
+  "uk": "Міський будинок (Меркатор)",
+  "ko": "도시 집 (메르카토르)",
+  "ja": "まちの いえ (メルカトル)"
+ },
+ "Small window": {
+  "de": "Kleines Fenster",
+  "fr": "Petite fenêtre",
+  "es": "Ventana pequeña",
+  "it": "Finestrella",
+  "ru": "Маленькое окно",
+  "uk": "Мале вікно",
+  "ko": "작은 창문",
+  "ja": "ちいさな まど"
+ },
+ "card:house_x9": {
+  "de": "Klein",
+  "fr": "Petite",
+  "es": "Peq.",
+  "it": "Piccola",
+  "ru": "Малое",
+  "uk": "Мале",
+  "ko": "작은 창",
+  "ja": "ちいさい"
+ },
+ "A town house needs at least 4 x 4 cells.": {
+  "de": "Ein Stadthaus braucht mindestens 4 x 4 Felder.",
+  "fr": "Une maison de ville demande au moins 4 x 4 cases.",
+  "es": "Una casa urbana necesita al menos 4 x 4 casillas.",
+  "it": "Una casa di città richiede almeno 4 x 4 caselle.",
+  "ru": "Городскому дому нужно не меньше 4 x 4 клеток.",
+  "uk": "Міському будинку треба щонайменше 4 x 4 клітинки.",
+  "ko": "도시 집은 최소 4 x 4 칸이 필요합니다.",
+  "ja": "まちの いえは 4 x 4 マス いじょう ひつよう。"
+ },
+ "This house type does not have this part.": {
+  "de": "Dieses Teil gibt es bei diesem Haustyp nicht.",
+  "fr": "Ce type de maison n'a pas cet élément.",
+  "es": "Este tipo de casa no tiene esta pieza.",
+  "it": "Questo tipo di casa non ha questo elemento.",
+  "ru": "У домов этого типа нет такой детали.",
+  "uk": "Будинки цього типу не мають такої деталі.",
+  "ko": "이 집 종류에는 이 부품이 없습니다.",
+  "ja": "この いえには この ぶひんが ない。"
+ },
+ "The small window only fits the left wall.": {
+  "de": "Das kleine Fenster passt nur an die linke Wand.",
+  "fr": "La petite fenêtre ne va que sur le mur gauche.",
+  "es": "La ventana pequeña solo cabe en la pared izquierda.",
+  "it": "La finestrella va solo sulla parete sinistra.",
+  "ru": "Маленькое окно подходит только к левой стене.",
+  "uk": "Мале вікно пасує лише до лівої стіни.",
+  "ko": "작은 창문은 왼쪽 벽에만 맞습니다.",
+  "ja": "ちいさな まどは ひだりの かべだけに おける。"
+ },
+ "The church needs a room of at least 11 x 8 cells.": {
+  "de": "Die Kirche braucht einen Raum von mindestens 11 x 8 Feldern.",
+  "fr": "L'église demande une salle d'au moins 11 x 8 cases.",
+  "es": "La iglesia necesita una sala de al menos 11 x 8 casillas.",
+  "it": "La chiesa richiede una stanza di almeno 11 x 8 caselle.",
+  "ru": "Церкви нужна комната не меньше 11 x 8 клеток.",
+  "uk": "Церкві потрібна кімната щонайменше 11 x 8 клітинок.",
+  "ko": "교회에는 최소 11 x 8 칸의 방이 필요합니다.",
+  "ja": "きょうかいには 11 x 8 マス いじょうの へやが ひつよう。"
+ },
+ "The church stays as it is; its porch is the door.": {
+  "de": "Die Kirche bleibt, wie sie ist. Ihr Vorbau ist die Tür.",
+  "fr": "L'église reste telle quelle ; son porche est la porte.",
+  "es": "La iglesia se queda como está; su pórtico es la puerta.",
+  "it": "La chiesa resta com'è; il portico è la porta.",
+  "ru": "Церковь не меняется; её крыльцо - это дверь.",
+  "uk": "Церква не змінюється; її ґанок - це двері.",
+  "ko": "교회는 바꿀 수 없습니다. 현관이 문입니다.",
+  "ja": "きょうかいは かえられない。 げんかんが ドア。"
+ },
+ "The church has one size. Take the card 'Door' and click its porch to choose where it leads.": {
+  "de": "Die Kirche hat eine feste Größe. Nimm die Karte 'Tür' und klicke ihren Vorbau an, um zu wählen, wohin er führt.",
+  "fr": "L'église a une seule taille. Prenez la carte 'Porte' et cliquez sur son porche pour choisir où il mène.",
+  "es": "La iglesia tiene un solo tamaño. Toma la tarjeta 'Puerta' y haz clic en su pórtico para elegir adónde lleva.",
+  "it": "La chiesa ha una sola misura. Prendi la scheda 'Porta' e fai clic sul portico per scegliere dove porta.",
+  "ru": "У церкви один размер. Возьмите карточку 'Дверь' и щёлкните по крыльцу, чтобы выбрать, куда оно ведёт.",
+  "uk": "Церква має один розмір. Візьміть картку 'Двері' та клацніть ґанок, щоб обрати, куди він веде.",
+  "ko": "교회 크기는 하나입니다. '문' 카드를 고르고 현관을 클릭하면 이어질 곳을 고릅니다.",
+  "ja": "きょうかいの おおきさは ひとつ。 「とびら」の カードで げんかんを クリックすると いきさきを えらべる。"
+ },
+ "From height 4 there is room for a second row of windows, from 7 for a third.": {
+  "de": "Ab Höhe 4 ist Platz für eine zweite Fensterreihe, ab 7 für eine dritte.",
+  "fr": "Dès la hauteur 4, place pour une 2e rangée de fenêtres, dès 7 pour une 3e.",
+  "es": "Desde altura 4 cabe una segunda fila de ventanas, desde 7 una tercera.",
+  "it": "Dall'altezza 4 c'è posto per una seconda fila di finestre, da 7 per una terza.",
+  "ru": "С высоты 4 помещается второй ряд окон, с 7 - третий.",
+  "uk": "Від висоти 4 є місце для другого ряду вікон, від 7 - для третього.",
+  "ko": "높이 4부터 창문 둘째 줄, 7부터 셋째 줄을 놓을 수 있습니다.",
+  "ja": "たかさ 4から まどの 2だんめ、 7から 3だんめが おける。"
+ },
+ "Click where the middle of the church shall be.": {
+  "de": "Klicke dorthin, wo die Mitte der Kirche sein soll.",
+  "fr": "Cliquez là où sera le milieu de l'église.",
+  "es": "Haz clic donde estará el centro de la iglesia.",
+  "it": "Fai clic dove sarà il centro della chiesa.",
+  "ru": "Щёлкните там, где будет середина церкви.",
+  "uk": "Клацніть там, де буде середина церкви.",
+  "ko": "교회 가운데가 될 곳을 클릭하세요.",
+  "ja": "きょうかいの まんなかに したい ばしょを クリック。"
+ },
+ "card:house:town": {
+  "de": "Stadt",
+  "fr": "Ville",
+  "es": "Ciudad",
+  "it": "Città",
+  "ru": "Город",
+  "uk": "Місто",
+  "ko": "도시",
+  "ja": "まち"
+ },
+ "card:house:church": {
+  "de": "Kirche",
+  "fr": "Église",
+  "es": "Iglesia",
+  "it": "Chiesa",
+  "ru": "Храм",
+  "uk": "Церква",
+  "ko": "교회",
+  "ja": "チャペル"
  }
 }

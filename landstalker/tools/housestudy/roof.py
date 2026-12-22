@@ -52,7 +52,7 @@ def build(ex, ey, dz):
     n = 313 - dz - V0; out[:n] = 0                                                        # nothing above the ridge corner
     # holes next to the beam head at the front corner: dark, like the shadow under the eave
     import scipy.ndimage as nd
-    out[nd.binary_fill_holes(out[..., 3] > 0) & (out[..., 3] == 0)] = (0, 0, 0, 255)
+    out[nd.binary_fill_holes(out[..., 3] > 0) & (out[..., 3] == 0)] = S.BLK
     k[(k == 0) & (out[..., 3] > 0)] = 2; g[3] = k
     # the eave (roof tiles) also belongs to the wall below it: the beam heads of the posts sit there (wall plane + 2 like the ray hits)
     H, W = k.shape; U, V = np.meshgrid(np.arange(U0, U0 + W) + 0.5, np.arange(V0, V0 + H) + 0.5)
@@ -69,7 +69,7 @@ def crossing(p0, U0, V0):
     a = _orig[V0 - T0V: V0 - T0V + p0.shape[0], U0 - T0U: U0 - T0U + p0.shape[1]]
     V, U = np.mgrid[V0:V0 + p0.shape[0], U0:U0 + p0.shape[1]]
     c = a[..., :3].astype(int)
-    m = (a != p0).any(-1) & (a[..., 3] > 0) & (U >= 1024) & (U < 1056) & (V >= 312) & (V < 328)
+    m = (a[..., :4] != p0[..., :4]).any(-1) & (a[..., 3] > 0) & (U >= 1024) & (U < 1056) & (V >= 312) & (V < 328)
     straw = np.zeros(m.shape, bool)
     for q in ((216, 180, 0), (216, 216, 216), (108, 144, 144), (144, 108, 0)): straw |= (c == q).all(-1)
     core = m & ~straw
@@ -93,8 +93,9 @@ def foot(out, U0, V0, ex, ey):
     bot = np.array([np.flatnonzero(op[:, i])[-1] if op[:, i].any() else -1 for i in range(W)])
     line = np.array([(Y + (i + U0 + 0.5 - 1184) / 2) if i + U0 + 0.5 - 1184 < X - Y else (X - (i + U0 + 0.5 - 1184) / 2) for i in range(W)]) - V0
     off = int(np.floor(np.median((bot - line)[bot >= 0])))
+    foot.line = np.floor(line).astype(int) + off + V0      # (kit.py: the lowest picture row of every column)
     for i in np.flatnonzero(bot >= 0):
         b = int(np.floor(line[i])) + off
-        for j in range(min(bot[i], b), b): out[j + 1, i] = (0, 72, 36, 255) if j + 1 < b else (0, 0, 0, 255)
-        out[b + 1:, i] = 0; out[b, i] = (0, 0, 0, 255)
-        if out[b - 1, i, 0] > 150: out[b - 1, i] = (72, 72, 36, 255)
+        for j in range(min(bot[i], b), b): out[j + 1, i] = S.GRN if j + 1 < b else S.BLK
+        out[b + 1:, i] = 0; out[b, i] = S.BLK
+        if out[b - 1, i, 0] > 150: out[b - 1, i] = S.OLV

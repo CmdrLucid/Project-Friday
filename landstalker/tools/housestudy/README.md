@@ -1,7 +1,7 @@
 # House study (2026-12-21): Massan log houses of ANY size from the original pixels
 
 Picture study for the room editor's coming 'Houses' tab (user: houses must be drawn freely, width x depth x height, not fixed sizes).
-Nothing in the game uses this yet. Scratch output goes to `~/Project-Friday-Test/lktest/haus/` (only `AKTUELL_haus_probe.png` at the top,
+IN THE GAME since 2026-12-21 (HANDOFF 0a753): `kit.py` writes roomkit/houses.json from it (run it after any change here, then compare with the C builder). Scratch output goes to `~/Project-Friday-Test/lktest/haus/` (only `AKTUELL_haus_probe.png` at the top,
 work pictures in `arbeit/`). Needs Pillow + numpy + scipy (`~/Project-Friday-Test/hdvenv/bin/python`); reads the player's ROM (path at the top of
 `stretch.py`), writes no game data into git.
 
@@ -29,3 +29,8 @@ positions limited to free wall stretches; then the editor tab (drag a rectangle 
 (`remake/lib/log_house.py`, any rectangle).
 
 Clean-up after the user's 'strange dots' (2026-12-21): black gaps between post pairs, `roof.foot` (clean dark 2:1 foot line), no olive dots in the door opening.
+
+## Town house + church (2026-12-21, picture stage, HANDOFF 0a756)
+- `town.py OUT.png` = the Mercator / Ryuma / Verla house in any size, checked against 8 originals (pink = different); `house(w, d, up, doors, windows, small, signs)`.
+- `church.py OUT.png` = the church (one size), `sheet.py OUT.png` = the picture for the user. All three need Pillow + the ROM (env ROM).
+- `kit_town.py` = both into roomkit/houses.json (IN THE GAME since 2026-12-22; order: kit.py, kit_destel.py, kit_extras.py, kit_town.py).

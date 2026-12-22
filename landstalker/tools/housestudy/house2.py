@@ -9,7 +9,7 @@ src = S.SRC[IV0 - S.SV0: IV0 - S.SV0 + IH, IU0 - S.SU0: IU0 - S.SU0 + IW]
 hit = gk > 0
 _gu = np.arange(IU0, IU0 + IW)[None, :]; _gv = np.arange(IV0, IV0 + IH)[:, None]      # green specks of the wall in the black gap of the post pairs -> black
 src = src.copy()
-for _a, _v in ((975, 364), (1023, 384), (1104, 366)): src[(_gu == _a) & (_gv >= _v) & (_gv < 425) & (gk > 0)] = (0, 0, 0, 255)
+for _a, _v in ((975, 364), (1023, 384), (1104, 366)): src[(_gu == _a) & (_gv >= _v) & (_gv < 425) & (gk > 0)] = S.BLK
 diff = hit & ((np.abs(src[..., :3].astype(int) - p0[..., :3]).sum(-1) > 0) | (src[..., 3] != p0[..., 3]))
 X0, X1, Y0, Y1 = S.X0, S.X1, S.Y0, S.Y1
 # parts: face, box (a0, a1, z0, z1) along the face axis (S: x, E: y)
@@ -61,14 +61,14 @@ _ya = np.where(_z < S.FOOTZ, 470 + np.mod(_y - 470, 8), 455 + np.mod(_y - 455, 8
 _pu = np.rint(365 - _ya + 1184 - IU0).astype(int); _pv = np.rint((365 + _ya) / 2 - _z - IV0 - 0.0).astype(int)
 _okp = _in & (_pu >= 0) & (_pu < IW) & (_pv >= 0) & (_pv < IH)
 DMASK = np.zeros(S.SRC.shape[:2], bool)
-_pc = np.zeros(S.SRC.shape, np.uint8); _pc[_okp] = p0[_pv[_okp], _pu[_okp]]
+_pc = np.zeros(S.SRC.shape, np.int16); _pc[_okp] = p0[_pv[_okp], _pu[_okp]]
 DMASK[_in] = True
 DMASK[_okp] = (np.abs(S.SRC[..., :3].astype(int) - _pc[..., :3]).sum(-1) > 0)[_okp]
 DMASK = (_U >= 1240) & (_U <= 1271) & (_z >= -10) & (_z <= 51) & (S.SRC[..., 3] > 0)   # the WHOLE door with both posts, opaque (a cut by difference let wall pixels show through in the dark opening)
-_o = DMASK & (_U >= 1249) & (_U <= 1261) & (_V > 344) & (_V < 370) & (S.SRC[..., :3] == (72, 72, 36)).all(-1); S.SRC[_o] = (0, 0, 0, 255)   # single olive dots in the opening (drawn, but they look like faults: user)
+_o = DMASK & (_U >= 1249) & (_U <= 1261) & (_V > 344) & (_V < 370) & (S.SRC[..., :3] == (72, 72, 36)).all(-1); S.SRC[_o] = S.BLK   # single olive dots in the opening (drawn, but they look like faults: user)
 print("D door px", int(DMASK.sum()), "same as plain", int((_okp & ~DMASK).sum()))
 def P(dx, dy, dz): return (dx - dy, (dx + dy) / 2 - dz)
-def house(ex, ey, dz, door, window, extra_posts=True, skull=False, wood=None):
+def house(ex, ey, dz, door, window, extra_posts=True, skull=False, wood=None, only=None):
     """wood = which crossed sticks stand on the ridge: list of ridge places (0 = back corner), None = all, [] = none"""
     out, (U0, V0) = RF.build(ex, ey, dz); x, y, z, k, fE, fS, (_, _, W, H), _ = S.build.geo
     Ug, Vg = np.meshgrid(np.arange(U0, U0 + W), np.arange(V0, V0 + H))
@@ -111,6 +111,7 @@ def house(ex, ey, dz, door, window, extra_posts=True, skull=False, wood=None):
         ok[ok] = DMASK[sv[ok], su[ok]]
         out[ok] = S.SRC[sv[ok], su[ok]]
         if dz: put += [("postsE_S", 16 * ex, yt + 19 - 497, "jamb"), ("postsE_S", 16 * ex, yt - 5 - 497, "jamb")]   # taller house: plain posts above the door frame (as on house G)
+    if only is not None: put = only   # (kit.py: exactly these parts)
     for name, dx, dy, tall in put:
         face, (a0, a1, z0, z1) = PARTS[name]
         fm = fS if face == "S" else (fE if face == "E" else k > 0)
@@ -129,7 +130,7 @@ def house(ex, ey, dz, door, window, extra_posts=True, skull=False, wood=None):
         speck = op & ~l & ~r & ~u & (k != 1)
         out[speck] = 0
     if door is not None and not skull and yt == 462 and ey >= 0:   # door right next to the corner posts: the 3 px of wall between them read as green dots -> black gap
-        out[(Ug >= 1095 + 16 * ex) & (Ug <= 1097 + 16 * ex) & (np.nan_to_num(z) < 44 + dz) & (k == 1)] = (0, 0, 0, 255)
+        out[(Ug >= 1095 + 16 * ex) & (Ug <= 1097 + 16 * ex) & (np.nan_to_num(z) < 44 + dz) & (k == 1)] = S.BLK
     RF.foot(out, U0, V0, ex, ey)
     rp = RF.ridge(ex, ey)
     RF.set_wood(out, U0, V0, dz, CROSS, rp if wood is None else [rp[i] for i in wood if 0 <= i < len(rp)])
@@ -137,11 +138,11 @@ def house(ex, ey, dz, door, window, extra_posts=True, skull=False, wood=None):
 if __name__ == "__main__":
     items = []
     o0 = RF._orig[IV0 - S.SV0: IV0 - S.SV0 + IH, IU0 - S.SU0: IU0 - S.SU0 + IW].copy()
-    items.append(("Original", Image.fromarray(o0)))
+    items.append(("Original", Image.fromarray(o0[..., :4].astype(np.uint8))))
     for ex, ey, dz, dr, wi, lab, wood in [(0, 0, 0, 31, 31, "5 x 5, Holz 1", None), (0, 0, 0, 31, 31, "5 x 5, ohne Holz", []), (-2, -2, 0, 24, 23, "3 x 3", None),
             (0, 3, 0, 63, 31, "5 x 8, Holz 4", None), (0, 3, 0, 63, 31, "5 x 8, Holz 2 (Enden)", [0, 3]), (0, 3, 0, 63, 31, "5 x 8, ohne Holz", []),
             (3, 0, 0, 31, 63, "8 x 5, Holz 4", None), (3, 2, 0, 63, 47, "8 x 7", None), (0, 0, 32, 31, 31, "5 x 5 hoeher", None), (0, 0, 64, 31, 31, "5 x 5, 2 Stockwerke", None)]:
-        items.append((lab, Image.fromarray(house(ex, ey, dz, dr, wi, wood=wood))))
+        items.append((lab, Image.fromarray(house(ex, ey, dz, dr, wi, wood=wood)[..., :4].astype(np.uint8))))
     def row(its):
         W = sum(i.width for _, i in its) + 16 * (len(its) + 1); H = max(i.height for _, i in its) + 20
         im = Image.new("RGBA", (W, H), (120, 92, 52, 255)); d = ImageDraw.Draw(im); x = 16
