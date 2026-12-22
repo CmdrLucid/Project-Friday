@@ -10,6 +10,7 @@ const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massa
 const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
 const SPEED := 1.5                    # units per pass at full stick (user 2026-12-21: 1.3 a little slow, the original 2.0 (RAM dumps) too fast for the 3D figure)
 const NIGEL := "nigel_study/idle01/Nigel.glb"   # recipes/nigel/moves01.py (run, jumps, sword) + look01.py (golden hilt, lighter hair, collar) + idle01.py (Idle)
+var nigel := NIGEL
 const FRIDAY := "friday/anim02/Friday.glb"       # recipes/friday, shape by Codex (model02); she lives in the backpack and only shows herself in Nigel's Idle (user 2026-12-22)
 const RUN_ANIM := SPEED * 20.0 / 30.0  # moves01: a footfall covers 30 units in 20 frames at 60 fps (user 2026-12-21: 20 units still too short)
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
@@ -173,7 +174,9 @@ func _ready() -> void:
 			var k := Vector2i(x, 2)
 			if cells.has(k):
 				cells[k] = [cells[k][0] + 64.0, true]
-	hero = _model(base, {"file": NIGEL})
+	if OS.get_environment("LANDSTALKER_GODOT_NIGEL") != "":   # trial figure beside the current one, folder in nigel_study (charm01 = painted shadow, amber eyes, contrast)
+		nigel = "nigel_study/%s/Nigel.glb" % OS.get_environment("LANDSTALKER_GODOT_NIGEL")
+	hero = _model(base, {"file": nigel})
 	if hero:
 		world.add_child(hero)
 		hero_ap = _find_player(hero)
@@ -189,7 +192,7 @@ func _ready() -> void:
 			_setup_upper()
 			_setup_friday(base)
 	else:
-		missing.append(NIGEL)
+		missing.append(nigel)
 	var s := OS.get_environment("LANDSTALKER_GODOT_START")   # test aid: start cell "x,y" of the height map
 	if s != "":
 		var p := s.split(",")

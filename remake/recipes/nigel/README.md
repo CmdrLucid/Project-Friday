@@ -67,3 +67,13 @@ Death falls forward. Sleep loops on the back over 3.6 seconds.
 The sword trail, carried barrel, ladder and white hit particles are preview elements. For motion distances, timing,
 user feedback, sprite references and the separate barrel tracks see [MODELS.md](../../MODELS.md).
 The two jump scripts interpolate the vertical path between key poses. All 25 vertical samples match the local studies.
+
+## charm01.py: trial beside the current Nigel (2026-12-22, review open)
+
+User on Nigel's missing charm: no bigger boots, no other stance or run ('funktioniert im Sprite, aber nicht in 3D'); yes to the shadow under the fringe with the eyes shining out and to stronger contrast; from the sheet he picked face 2 with colours b. Input `idle01/Nigel.blend`, output `charm01/`; idle01 stays the current figure. Same shape, bones and clips.
+
+- Tones per material group in `TONES` (multiply, saturation, value, roughness, dark folds). Textures are copied and repainted.
+- One painted vertex colour `Charm`: folds (rays, 1.6 units), the fringe shadow (rays towards a light high in front, only forehead, brows and sockets, never the cheeks), amber iris with a light lower half, lid shadow on the white.
+- Blender 5.2's glTF exporter wrote that colour list as plain white (ACTIVE and NAME), so the recipe puts COLOR_0 into the file itself and checks it.
+- Game file: `tools/game_figures.py --only nigel_study/charm01/Nigel.glb`. Start: `LANDSTALKER_GODOT_NIGEL=charm01` or `~/Project-Friday-Test/Massan_Godot_Nigel_Probe.sh`.
+- The dotted shadow under the fringe (user) was the sun of the scene (`light_angular_distance`), not the paint: fixed in `godot/main.gd` for both figures.

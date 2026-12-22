@@ -394,9 +394,12 @@ func _build_environment() -> void:
 	sun.light_color = Color(1.0, 0.9, 0.76)
 	sun.light_energy = 1.35
 	sun.shadow_enabled = true
-	sun.light_angular_distance = 1.5
+	# no sun size: Godot builds that soft edge from scattered samples, close up it was a dotted pattern under Nigel's fringe (user 2026-12-22)
+	sun.light_angular_distance = 0.0
 	sun.directional_shadow_max_distance = 60.0
-	sun.shadow_blur = 1.5
+	sun.shadow_blur = 2.0
+	sun.shadow_bias = 0.03                # small, so that the thin gap under the fringe still gets its shadow
+	sun.shadow_normal_bias = 1.0
 	sun.rotation_degrees = Vector3(-48, -35, 0)
 	add_child(sun)
 

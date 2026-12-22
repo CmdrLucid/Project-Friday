@@ -47,8 +47,6 @@ class Source:
     def array(self, i):
         a = self.accessors[i]
         dtype, shape = TYPES[a['componentType']], (a['count'], WIDTH[a['type']])
-        if 'normalized' in a:
-            raise ValueError('Source must have raw vertex attributes')
         if 'bufferView' in a:
             buf = self.raw(a['bufferView'])
             values = np.frombuffer(buf,dtype,count=shape[0]*shape[1],offset=a.get('byteOffset',0)).reshape(shape)
@@ -60,6 +58,9 @@ class Source:
             rows = np.frombuffer(self.raw(ix['bufferView']),TYPES[ix['componentType']],sp['count'],ix.get('byteOffset',0))
             values = values.copy()
             values[rows] = np.frombuffer(self.raw(val['bufferView']),dtype,len(rows)*shape[1],val.get('byteOffset',0)).reshape(len(rows),-1)
+        if a.get('normalized'):
+            # Vertex colours: stored as fractions of the integer range, written back as floats.
+            values = (values/np.iinfo(np.dtype(dtype)).max).astype('<f4')
         return values
 
 
@@ -195,6 +196,11 @@ def collapse(fn, ids, attrs, shapes, goal, mat):
         if delta is not None and np.any(delta):
             channels.append(delta)
             weights.extend([.22/span]*3)
+    painted = attrs.get('COLOR_0')
+    if painted is not None and np.ptp(painted[:,:3],axis=0).max()>.08 and len(weights)<=29:
+        # Shadows painted per vertex (recipes/nigel/charm01.py) keep their edges.
+        channels.append(painted[:,:3])
+        weights.extend([.05]*3)
     attr = np.ascontiguousarray(np.column_stack(channels),dtype='f')
     w = np.array(weights,dtype='f')
     if len(w)>32 or len(attr)!=len(xyz):
@@ -246,6 +252,8 @@ def build(path, output, fn, far):
             ids = src.array(p['indices']).astype('<u4').ravel()
             before += ids.size//3
             goal = budget(mat,ids.size//3,hero,far,mesh['name'])
+            if hero and mat=='skin' and 'COLOR_0' in attrs:
+                goal = round(goal*1.6)
             new = collapse(fn,ids,attrs,shapes,goal,mat)
             keep, inverse = np.unique(new,return_inverse=True)
             count += new.size//3
@@ -282,7 +290,8 @@ def build(path, output, fn, far):
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--all',action='store_true',help='Include villagers')
+    parser.add_argument('--only',help='One source, e.g. nigel_study/charm01/Nigel.glb (a trial beside the current Nigel)')
     args = parser.parse_args()
     fn = load_simplifier()
-    for name in SOURCES if args.all else SOURCES[:1]:
+    for name in [args.only] if args.only else SOURCES if args.all else SOURCES[:1]:
         build(ROOT/name,ROOT/'game'/'near'/name,fn,False)
