@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 64-69
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1319-1330
 - 1. Where we are: lines 1331-1560
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1561-2092
-- 3. How the user works (important): lines 2093-2108
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2109-2133
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2134-2142
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2143-2148
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2149-2197
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2198-2207
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2208-2209
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2210-2212
-- NEXT STEPS, newest first: -490 1563, -489 1564, -485 1565, -488 1566, -487 1567, -486 1568, -484 1569, -483 1570, -482 1571, -481 1572
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1561-2093
+- 3. How the user works (important): lines 2094-2109
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2110-2134
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2135-2143
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2144-2149
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2150-2198
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2199-2208
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2209-2210
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2211-2213
+- NEXT STEPS, newest first: -491 1563, -490 1564, -489 1565, -485 1566, -488 1567, -487 1568, -486 1569, -484 1570, -483 1571, -482 1572
 - Newest entries:
   - 0a769 line 201: 2026-12-22 afternoon (Deck, Opus lead, no agents; composer pictures, scripted editor pictures, dummy-video...
   - 0a768 line 202: 2026-12-22 afternoon (Deck, Opus lead, no agents; 3D remake only, the original game is untouched; scripted...
@@ -1560,6 +1560,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
+-491. **Remake models in git (2026-12-22, user): 31 finished game models (30.6 MB) in `remake/models/`, tool `remake/tools/game_models.py` (collect / install / check, fixed list). Tested: the village started with only these files + the local ROM-built terrain, nothing missing. Every session that changes a loaded figure runs `collect` after his OK and extends the list. Never `held*` (his own likeness) and nothing built from the ROM height map. Open: a build of terrain + layout + room data on a fresh machine was not tried.**
 -490. **NEXT room editor (0a769): the user builds rooms and says what he sees (new: any wall picture on any wall incl. caves, hedge, corner stones, garden stairs, gallery). Then the open points of -489: (1) Windows package test, (2) iron gates + key doors in kit doors, (3) house COLOURS (-475).**
 -489. **NEXT room editor (0a763): the user builds rooms with the new walls / furniture and says what he sees. Then: (1) Windows package test (roomkit_cat.py --part processes), (2) iron gates + key doors in kit doors (castle, dungeon, house, log), (3) house COLOURS (-475), (4) palace wall under raised floors is covered by the general rule: look at it.**
 -485. **(was NEXT, 0a762): the user builds a castle room (Walls & heights: Arched wall / Brick wall; Wall parts; Scenery filter Castle; Stairs: Carpet stairs; grounds Flagstones, Castle slate, Throne carpet) and says what he sees. Then: key doors / gates in castle doors, the palace wall as face of raised floors (as the castle has it now), picture sheets for castle garden 31 / 32, dungeon 91 / 92, labyrinth (survey -479).**

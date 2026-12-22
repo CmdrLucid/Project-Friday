@@ -20,3 +20,7 @@ landstalker/build_folder.txt
 
 # save files (a test run was committed by mistake once, landstalker/m1, removed 2026-11-30)
 *.srm
+
+# remake/models: only the list of remake/tools/game_models.py; never the private figure, never distance models
+remake/models/**/held*/
+remake/models/**/far/
