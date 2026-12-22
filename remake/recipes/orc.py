@@ -522,7 +522,7 @@ def thin(ob):
 
 
 def build(name, export=True):
-    global low, grip, along
+    global low, grip, along, down_
     global skin, warm, crease, cloth, navy, light, teal, rim, iris
     skin, warm, crease, cloth, navy, light, teal, rim, iris = COLOURS[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -552,6 +552,7 @@ def build(name, export=True):
         count[k] = count.get(k, 0)+len(f)-2
     print(count)
     orc = old_man.finish('Orc', 1)
+    down_ = fl
     axe(grip, along, fl)
     weapon = old_man.finish('Axe', 1)
     z = [v.co.z for v in orc.data.vertices]

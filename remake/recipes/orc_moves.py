@@ -2,7 +2,7 @@
 Reference: sprite graphic $13.  Walk rows 0 / 1 (four poses, long low steps, arms swinging), blow rows 2 / 3: axe over the head on one leg,
 then a lunge with the blade down to the ground, the free arm swung back.
 Every frame is measured: arms by lib/joints.py, soles, slip, axe against the ground, thighs through the kilt.
-Options after --: --only yellow, --check (numbers only), --preview (R_CLIPS=Walk,Attack R_VIEWS=front,side R_STEP=4 R_OUT=dir R_SIZE=300x300).
+Options after --: --only yellow, --check (numbers only), --preview (R_CLIPS=Walk,Attack R_VIEWS=front,side R_STEP=4 R_FROM=36 R_TO=62 R_OUT=dir R_SIZE=300x300).
 """
 import os
 import sys
@@ -17,9 +17,9 @@ import orc as model
 from joints import check_arm
 
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-LONG = {'Stand': 120, 'Walk': 60, 'Attack': 96}
+LONG = {'Stand': 120, 'Walk': 74, 'Attack': 96}
 HIT = 47                    # frame of Attack in which the blade lands
-REACH, PLANT = 2.9, .60     # walk: half the way of a planted foot, part of the cycle on the ground
+REACH, PLANT = 3.0, .66     # walk: half the way of a planted foot, part of the cycle on the ground
 SIDES = {'.L': 1, '.R': -1}
 T = M.Translation
 rx, ry, rz = (lambda a, q=q: M.Rotation(a, 4, q) for q in 'XYZ')
@@ -55,8 +55,56 @@ def frame(d, n):
     return M((d, n.cross(d), n)).transposed()
 
 
+TRAIL = (37.0, 48.0, 60)     # the band starts at this pass of Attack, stands whole when the blade has landed, is gone at the last one
+
+
+def band(axe_at):
+    """The blow's trail as drawn (blow rows, second pose): ONE closed pale crescent, a point behind him, broadest at the blade (user 2026-12-22:
+    continuous, not single strokes as Nigel's).  Swept by the blade's edge itself, in shape keys that the clip Attack drives; nothing to do in the game."""
+    a = V(model.along).normalized(); b = V(model.down_); b = (b-a*b.dot(a)).normalized(); side = a.cross(b)
+    N, start, whole, gone = 44, *TRAIL
+    def edge(f, j, w=0):           # point of the edge at pass f, j = 1 far end .. -1 near the hand
+        return axe_at(f)@(grip+a*(8.6+4.45*j)+b*(6.0-1.6*j*j)+side*w)
+    def shape(i):
+        head = max(start+.02, min(i, whole+2.0))
+        tail = start if i <= whole+1 else start+(head-start)*step(whole+1, gone, i)
+        pts = []
+        for k in range(N+1):
+            q = k/N; f = tail+(head-tail)*q
+            grow = min(1, (head-tail)/4)
+            w = (sin(q*pi/2)**.85)*(1-.12*step(.9, 1, q))*grow
+            for j, h in ((1, 0), (1-.62*w, .20*w), (1-1.24*w, 0), (1-.62*w, -.20*w)):
+                pts.append(edge(f, j, h))
+        return pts
+    passes = list(range(int(start)+1, gone+1))
+    first = shape(passes[0])
+    faces = [(4*k+c, 4*k+(c+1) % 4, 4*k+4+(c+1) % 4, 4*k+4+c) for k in range(N) for c in range(4)]+[(4*N+3, 4*N+2, 4*N+1, 4*N), (0, 1, 2, 3)]
+    # At rest everything lies in one point inside the chest: nothing to see in the other clips.
+    me = bpy.data.meshes.new('Trail'); me.from_pydata([V((0, 1.2, 19))]*len(first), [], faces); me.update()
+    for p in me.polygons: p.use_smooth = True
+    uv = me.uv_layers.new()
+    for l in me.loops: uv.data[l.index].uv = ((l.vertex_index//4+.5)/(N+1), .5)
+    ob = bpy.data.objects.new('Trail', me); sc.collection.objects.link(ob); ob.parent = rig
+    ob.shape_key_add(name='Basis')
+    for i in passes:
+        key = ob.shape_key_add(name=str(i))
+        for v, q in zip(key.data, shape(i)): v.co = q
+        key.value = 0
+    im = bpy.data.images.new('Trail', 64, 4, alpha=True); px = np.ones((4, 64, 4), dtype='f'); u = np.linspace(0, 1, 64)[:, None]
+    # Colours of the drawing: cream at the thin end, silver, nearly white at the blade.
+    px[:, :, :3] = np.where(u < .3, (1-u/.3)*[.99, .86, .72]+u/.3*[.88, .89, .90], (1-(u-.3)/.7)*[.88, .89, .90]+(u-.3)/.7*[.98, .99, 1.0])
+    px[:, :, 3] = (.35+.60*np.clip(u/.45, 0, 1))[:, 0]
+    im.pixels.foreach_set(px.ravel()); im.pack()
+    m = bpy.data.materials.new('Trail'); m.use_backface_culling = True; m.surface_render_method = 'BLENDED'
+    t = m.node_tree; bs = t.nodes['Principled BSDF']; tex = t.nodes.new('ShaderNodeTexImage'); tex.image = im
+    bs.inputs['Base Color'].default_value = (0, 0, 0, 1); bs.inputs['Roughness'].default_value = 1; bs.inputs['Emission Strength'].default_value = 1
+    t.links.new(tex.outputs['Color'], bs.inputs['Emission Color']); t.links.new(tex.outputs['Alpha'], bs.inputs['Alpha'])
+    me.materials.append(m)
+    return ob, passes
+
+
 def make(name):
-    global rig, orc, axe, kind, sc, clips, J, legs, grip, faults
+    global trail, rig, orc, axe, kind, sc, clips, J, legs, grip, faults
     orc, axe = model.build(name, export=False)
     sc = bpy.context.scene
     down = V((0, 0, model.low))
@@ -232,10 +280,14 @@ def make(name):
             u, f, r = swing('.R', -.03*late, .05*b); arm(mat, '.R', u, f, None, tag)
             return mat
         if clip == 'Walk':
-            # Left foot lands at 0, right foot at .5.  Heavy: he sinks after each landing and rolls over the planted leg.
-            side, beat = sin(a-.25), cos(2*a-.75)
-            mat = trunk(V((.95*side, -.2, -.95-.32*beat)), rz(-.13*cos(a))@ry(-.045*side), rz(.24*cos(a-.2))@ry(.085*side)@rx(.05+.03*cos(2*a-1.2)),
-                        rz(-.10*cos(a-.35))@ry(-.03*side)@rx(-.03+.035*cos(2*a-2.0)))
+            # Left foot lands at 0, right foot at .5.  Heavy (user 2026-12-22: the first one was too light-footed): flat stamping feet, after
+            # each landing the whole weight drops into the leg, is pushed up slowly and hangs over the planted foot; chest and head follow late.
+            half_ = lambda u: (u % .5)*2
+            side = sin(a-.45)
+            sink = lambda u: track(half_(u), [(0, -.10), (.17, -.95), (.30, -.80), (.68, .22), (.86, .16), (1, -.10)])
+            nod = lambda u: track(half_(u), [(0, 0), (.20, 1), (.55, .15), (.80, 0), (1, 0)])
+            mat = trunk(V((1.35*side, -.2, -.95+.62*sink(t))), rz(-.12*cos(a-.1))@ry(-.075*side), rz(.23*cos(a-.4))@ry(.13*sin(a-.65))@rx(.06+.075*nod(t-.02)),
+                        rz(-.10*cos(a-.6))@ry(-.045*sin(a-.8))@rx(-.05+.085*nod(t-.06)))
             for n, s in SIDES.items():
                 x = (t+(0 if s > 0 else .5)) % 1
                 h = 1-PLANT
@@ -243,11 +295,11 @@ def make(name):
                 else:
                     q = (x-PLANT)/h
                     y = REACH*(1+2*q)*(1-q)**2+rate*h*q*(1-q)**2-REACH*q*q*(3-2*q)+rate*h*q*q*(q-1)
-                    up = sin(pi*q)**2
-                pitch = radians(track(x, [(0, -14), (.10, 0), (.40, 0), (.60, 26), (.76, 14), (.92, -13), (1, -14)]))
-                leg(mat, n, y+1.0-(legs[n][2].y-.0), 1.15*up, pitch, .10*s)
-            u, f, r = swing('.L', .30*cos(a-.15)-.05, .16-.10*cos(a-.5), .13); arm(mat, '.L', u, f, r@V((.02, -.97, .16)), tag)
-            u, f, r = swing('.R', -.42*cos(a-.15), .12*cos(a-.6)); arm(mat, '.R', u, f, None, tag)
+                    up = track(q, [(0, 0), (.42, 1), (.70, .82), (1, 0)])      # lifted slowly, stamped down
+                pitch = radians(track(x, [(0, -5), (.05, 0), (.47, 0), (.66, 23), (.80, 13), (.93, -5), (1, -5)]))
+                leg(mat, n, y+1.0-(legs[n][2].y-.0), 1.35*up, pitch, .13*s, .25*s)
+            u, f, r = swing('.L', .25*cos(a-.45)-.05+.05*nod(t-.08), .16-.08*cos(a-.8)-.05*nod(t-.08), .15); arm(mat, '.L', u, f, r@V((.02, -.97, .16)), tag)
+            u, f, r = swing('.R', -.34*cos(a-.45)+.05*nod(t-.08), .10*cos(a-.9)-.06*nod(t-.08), .05); arm(mat, '.R', u, f, None, tag)
             return mat
         up, over, hit, hold, end = 26, 35, HIT, 62, LONG['Attack']
         k = lambda *keys: track(i, keys)
@@ -271,6 +323,8 @@ def make(name):
         arm(mat, '.R', u, f, None, tag)
         return mat
 
+    trail, passes = band(lambda f: pose('Attack', f)['Axe'])
+    keys = trail.data.shape_keys; keys.animation_data_create()
     sc.render.fps = 60
     clips = {}
     for clip, count in LONG.items():
@@ -286,6 +340,23 @@ def make(name):
                 pb.rotation_quaternion = q; pb.location = local.to_translation()
                 for prop in ('location', 'rotation_quaternion'): pb.keyframe_insert(data_path=prop, frame=i+1)
         act = rig.animation_data.action; act.name = clip; act.use_fake_user = True
+        # The trail's keys live in the same clip, in all of them: Godot keeps a morph's last value when a clip has no track for it.
+        slot = act.slots.new(id_type='KEY', name='Trail')
+        keys.animation_data.action = act; keys.animation_data.action_slot = slot
+        for q in passes:
+            block = keys.key_blocks[str(q)]
+            for i in ((q-1, q, q+1) if clip == 'Attack' else (0, count)):
+                if i > passes[-1]: continue
+                block.value = 1.0 if clip == 'Attack' and i == q and q < passes[-1] else 0.0
+                block.keyframe_insert('value', frame=i+1)
+            if clip == 'Attack':
+                for i in (0, count):
+                    block.value = 0; block.keyframe_insert('value', frame=i+1)
+        for layer in act.layers:
+            for strip in layer.strips:
+                bag = strip.channelbag(slot)
+                for c in (bag.fcurves if bag else ()):
+                    for k in c.keyframe_points: k.interpolation = 'LINEAR'
         clips[clip] = act
     rig['ground_units_per_second'] = rate/LONG['Walk']*60
     rig['attack_hit_frame'] = HIT
@@ -297,6 +368,7 @@ X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
 
 def show(clip, f):
     rig.animation_data.action = clips[clip]
+    k = trail.data.shape_keys.animation_data; k.action = clips[clip]; k.action_slot = next(q for q in clips[clip].slots if q.target_id_type == 'KEY')
     sc.frame_set(f)
 
 
@@ -354,12 +426,23 @@ def measure(rate):
 
 def save(name):
     show('Stand', 1)
-    for o in bpy.data.objects: o.select_set(o in (rig, orc, axe))
+    # The exporter finds a shape key clip only through the track list (else just the active one is written, seen in Godot 2026-12-22).
+    k = trail.data.shape_keys.animation_data
+    k.action = None
+    for clip in LONG:
+        t = k.nla_tracks.new(); t.name = clip
+        strip = t.strips.new(clip, 1, clips[clip]); strip.action_slot = next(q for q in clips[clip].slots if q.target_id_type == 'KEY')
+        t.mute = True
+    for o in bpy.data.objects: o.select_set(o in (rig, orc, axe, trail))
     bpy.context.view_layer.objects.active = rig
     file = model.game/('Orc_%s.glb' % name)
     bpy.ops.export_scene.gltf(filepath=str(file), export_format='GLB', use_selection=True, export_animations=True, export_frame_range=False, export_force_sampling=True,
-                              export_anim_slide_to_zero=True, export_vertex_color='NONE', export_image_format='AUTO', export_extras=True)
+                              export_anim_slide_to_zero=True, export_morph_normal=False, export_vertex_color='NONE', export_image_format='AUTO', export_extras=True)
     print(file, file.stat().st_size, 'bytes', flush=True)
+    import json, struct
+    raw = file.read_bytes(); j = json.loads(raw[20:20+struct.unpack('<I', raw[12:16])[0]])
+    for q in j['animations']: assert any(c['target']['path'] == 'weights' for c in q['channels']), 'trail missing in '+q['name']
+    assert len(j['animations']) == len(LONG), [q['name'] for q in j['animations']]
     bpy.ops.wm.save_as_mainfile(filepath=str(model.out/('Orc_%s.blend' % name)), compress=True)
 
 
@@ -391,7 +474,7 @@ def preview(rate):
             a, e = [radians(v) for v in angles[view]]
             cam.location = look+V((sin(a)*cos(e), -cos(a)*cos(e), sin(e)))*120
             cam.rotation_euler = (look-cam.location).to_track_quat('-Z', 'Y').to_euler()
-            for f in range(0, LONG[clip], int(os.environ.get('R_STEP', '4'))):
+            for f in range(int(os.environ.get('R_FROM', '0')), min(LONG[clip], int(os.environ.get('R_TO', '999'))), int(os.environ.get('R_STEP', '4'))):
                 show(clip, f+1)
                 for i, o in enumerate(ground): o.location.y = ((i-14)+(2*f/LONG[clip] % 1 if clip == 'Walk' else 0))*rate/2
                 sc.render.filepath = str(dest/('%s_%s_%03d.png' % (clip, view, f)))
