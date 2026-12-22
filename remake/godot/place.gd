@@ -33,6 +33,11 @@ func _take_journey() -> void:
 		if j is Dictionary:
 			journey = j
 			journey.from_save = true
+	var bag := OS.get_environment("LANDSTALKER_GODOT_BAG")   # test aid: things in the bag at the start, e.g. "ekeeke:3"
+	if bag != "" and not journey.has("bag"):
+		journey.bag = {}
+		for e in bag.split(","):
+			journey.bag[e.get_slice(":", 0)] = int(e.get_slice(":", 1))
 	# test aid: which parts of the fight feel are on, e.g. "hit,early,step,dodge,run,shake,rumble" or "old" for none (massan.gd `feel`)
 	var parts := OS.get_environment("LANDSTALKER_GODOT_FEEL")
 	if journey.has("feel"):
@@ -119,6 +124,7 @@ func _physics_process(dt: float) -> void:
 	if hud:
 		var v := _hud_values()
 		hud.show_values(v[0], v[1], v[2])
+		hud.show_items(int(journey.get("bag", {}).get("ekeeke", 0)))
 	if walk_left > 0:
 		walk_left -= 1
 	if leaving != "":

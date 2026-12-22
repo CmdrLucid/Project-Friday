@@ -231,7 +231,7 @@ func _ready() -> void:
 	cl.add_child(row)
 	_setup_arc(base)
 	_setup_audio(base)
-	for name in ["foe_hit", "foe_die", "hurt", "gold"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
+	for name in ["foe_hit", "foe_die", "hurt", "gold", "found"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -702,6 +702,15 @@ func _heal_or_fall() -> void:
 		hurt_push *= 0.8
 		if _ground_at(pos.x + v.x, pos.y, pos.z, true) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
 		if _ground_at(pos.x, pos.y + v.y, pos.z, true) != null and _npc_at(pos.x, pos.y + v.y, pos.z, {}) == null: pos.y += v.y
+	if health <= 0 and leaving == "" and int(journey.get("bag", {}).get("ekeeke", 0)) > 0:
+		# as the original: with an EkeEke in the bag Nigel does not fall, one is eaten and the hearts are full again
+		journey.bag.ekeeke = int(journey.bag.ekeeke) - 1
+		health = _max_hearts() * 256
+		safe = SAFE
+		_play("found")
+		_show_hearts()
+		if testing:
+			print("training: pass %d EkeEke eaten, %d left" % [pass_no, journey.bag.ekeeke])
 	if health <= 0 and leaving == "":
 		# practice: no game over, Nigel starts again at the cave with full hearts
 		leaving = scene_file_path         # the same place again (orcs.gd too)

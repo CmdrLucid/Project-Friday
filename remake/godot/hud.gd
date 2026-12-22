@@ -14,11 +14,22 @@ var life := 4.0
 var life_max := 4
 var gold := 0
 var font: Font
+var eke := 0
+var icons := {}                       # Sword, EkeEke: HD renders of our own models (recipes/hud_icons.py), local assets
+
+const DISC := 40.0                    # radius of a disc
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = ThemeDB.fallback_font
+	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+	if base == "":
+		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	for n in ["Sword", "EkeEke"]:
+		var img := Image.load_from_file(base.path_join("hud/%s.png" % n))
+		if img:
+			icons[n] = ImageTexture.create_from_image(img)
 
 func show_values(now: float, most: int, golds: int) -> void:
 	if is_equal_approx(now, life) and most == life_max and golds == gold:
@@ -27,6 +38,28 @@ func show_values(now: float, most: int, golds: int) -> void:
 	life_max = most
 	gold = golds
 	queue_redraw()
+
+func show_items(ekes: int) -> void:
+	if ekes != eke:
+		eke = ekes
+		queue_redraw()
+
+func _disc(c: Vector2, icon: String, badge: String, count: int) -> void:
+	# a round disc in the text box purple with the light rim; the icon lies on it, the button name as a small badge, the count below right
+	draw_circle(c + Vector2(2, 3), DISC + 3.0, Color(0, 0, 0, 0.3), true, -1, true)
+	draw_circle(c, DISC + 3.0, RIM, true, -1, true)
+	draw_circle(c, DISC, BOX, true, -1, true)
+	if icons.has(icon):
+		var s := DISC * 1.95
+		draw_texture_rect(icons[icon], Rect2(c - Vector2(s, s) / 2.0, Vector2(s, s)), false)
+	if badge != "":
+		var b := c + Vector2(-DISC * 0.78, DISC * 0.72)
+		draw_circle(b, 13.0, Color(0.92, 0.92, 0.95), true, -1, true)
+		draw_circle(b, 11.0, Color(0.36, 0.36, 0.42), true, -1, true)
+		var w := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		draw_string(font, b + Vector2(-w / 2.0, 6.5), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
+	if count >= 0:
+		_text(c + Vector2(DISC * 0.32, DISC + 6.0), "%d" % count, 26)
 
 func _panel(r: Rect2) -> void:
 	var sb := StyleBoxFlat.new()
@@ -87,6 +120,11 @@ func _draw() -> void:
 	for i in places.size():
 		_heart(places[i][0], places[i][1], clampf(life - i, 0.0, 1.0))
 	_text(Vector2(x + 10.0, 62), shown, 28)
+	# ---- discs, top right (modern HUD: sword left, the item beside it) ----
+	var vw := get_viewport_rect().size.x
+	_disc(Vector2(vw - 160.0, 62.0), "Sword", "X", -1)
+	if eke > 0:
+		_disc(Vector2(vw - 62.0, 62.0), "EkeEke", "", eke)
 	# ---- golds, bottom right ----
 	var g := "%d" % gold
 	var gw := font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
