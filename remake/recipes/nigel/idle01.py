@@ -140,6 +140,20 @@ def mouth_mesh():
 part = mouth_mesh(); part.parent = rig; part.matrix_world = bpy.data.objects['Pack flap'].matrix_world.copy(); m = part.modifiers.new('Follow pack', 'ARMATURE'); m.object = rig      # own mesh: the game export keeps it whole
 d = part.data.shape_keys.key_blocks['Flap lift'].driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Mouth"]'; d.expression = SINK
 print('CHECK mouth', len(part.data.vertices), [m.name for m in part.data.materials], flush=True)
+# straps and stitching on top of the flap: own part that follows the flap (the bag's own key stands still at 1 in the game, the opening is always there)
+tr_ = bpy.data.objects['Traveller']; me_ = tr_.data; kb_ = me_.shape_keys.key_blocks; pg = tr_.vertex_groups['Pack'].index; cords = set()
+mt_ = {i: me_.materials[f.material_index].name.split('.')[0] for f in me_.polygons for i in f.vertices}
+for ids in pieces(me_, [v.index for v in me_.vertices if any(g.group == pg and g.weight > .5 for g in v.groups)]):
+    X = [me_.vertices[i].co.x for i in ids]
+    if mt_.get(ids[0], '') == 'cord' and max(X)-min(X) <= 4: cords |= set(ids)
+bpy.ops.object.select_all(action='DESELECT'); tr_.hide_set(False); tr_.select_set(True); bpy.context.view_layer.objects.active = tr_; tr_.active_shape_key_index = 0
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='VERT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+for v_ in me_.vertices: v_.select = v_.index in cords
+n0 = len(me_.vertices); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
+st_ = next(o for o in bpy.context.selected_objects if o != tr_); st_.name = 'Pack flap straps'; st_.data.name = 'Pack straps'
+for k_ in [k.name for k in st_.data.shape_keys.key_blocks if k.name not in ('Basis', 'Flap lift')]: st_.shape_key_remove(st_.data.shape_keys.key_blocks[k_])
+st_.data.shape_keys.animation_data_clear(); d = st_.data.shape_keys.key_blocks['Flap lift'].driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Flap"]'; d.expression = 'f'
+print('CHECK straps', len(cords), 'points of', n0, 'now', len(tr_.data.vertices), len(st_.data.vertices), [k.name for k in st_.data.shape_keys.key_blocks], 'drivers left in the body', len(tr_.data.shape_keys.animation_data.drivers), flush=True); assert len(st_.data.vertices) == len(cords) and len(tr_.data.vertices) == n0-len(cords)
 for a in list(bpy.data.actions):
     if a.users and any(l for l in a.layers) and a.name in ('Stand', 'Walk', 'Run', 'Jump', 'LeapL', 'LeapR', 'Slash', 'SlashBack', 'SlashDown', 'Hit', 'Sleep', 'Death', 'ClimbUp', 'ClimbDown', 'Carry', 'CarryWalk', 'CarryJump', 'PickUp', 'Throw', 'PutDown'):
         end = action(a.name); rig['Flap'] = 0.
