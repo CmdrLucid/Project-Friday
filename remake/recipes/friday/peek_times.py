@@ -3,17 +3,23 @@ from math import *
 from mathutils import Matrix as M, Vector as V
 LENGTH = 480
 TAIL_IN = 24          # the tail starts to slide into the pack
-IN = 62               # the flap lifts, horns and eyes appear
-HALF = 118            # up she comes, hands on the edge
+IN = 60               # the flap twitches, the first hand feels for the edge
+HAND2 = 78            # the second hand
+EYES = 96             # she pulls herself up until the eyes look over the edge
+SLIP = 134            # slips back a little ...
+CHIN = 156            # ... and up again, chin on the edge
 NOTICE = 236          # Nigel turns his head
-TURNBACK = 340        # and looks ahead again
-OUT = 388             # she ducks away
+WINK = 284            # she winks at him and laughs
+TURNBACK = 340        # he looks ahead again
+OUT = 384             # she lets herself drop, the fingers go last
+GONE = 404
 TAIL_OUT = 412        # the tail comes back
 SCALE = .62           # her size in the pack against her own model
-HIP = V((-3.20, 3.02, 17.75))                                          # her hips while she leans out, in Nigel's rest space (Pack bone)
-SEAT = M.Translation(HIP)@M.Rotation(radians(-113), 4, 'Z')@M.Scale(SCALE, 4)@M.Translation((0, -.05, -4.25))
-HIDE = (.55, 3.0, -3.4)                                                 # own units: back and down into the pack
-RIM = ((-4.32, 2.05, 18.72), (-4.20, 4.10, 18.62))                     # left and right hand on the edge, Nigel's rest space
+# The edge = top of the side pocket: level at z 18.95 from x -3.1 (inside) to -4.1 (outside), y 1.8 .. 3.4 (measured, Nigel's rest space).
+EDGE = 18.95; TURN = -109.
+HIP = V((-2.42, 2.85, 17.42))                                          # her hips with the chin on the edge
+SEAT = M.Translation(HIP)@M.Rotation(radians(TURN), 4, 'Z')@M.Scale(SCALE, 4)@M.Translation((0, -.05, -4.25))
+RIM = ((-3.80, 1.98, EDGE+.21), (-3.80, 3.46, EDGE+.17))               # wrists: left (Nigel's side), right; the fingers bend down over the outer edge
 def smooth(x): x = min(1., max(0., x)); return x*x*(3-2*x)
 def curve(t, keys):
     if t <= keys[0][0]: return keys[0][1]

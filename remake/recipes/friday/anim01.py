@@ -9,31 +9,35 @@ import sys
 import bpy
 from mathutils import Matrix as M, Vector as V
 sys.path.insert(0, str(Path(__file__).resolve().parent)); from peek_times import *
+def lerp(a, b, t): return a+(b-a)*t
 sc = bpy.context.scene; src = Path(bpy.data.filepath); assert src.parent.name == 'model01'
 out = src.parent.parent/'anim01'; out.mkdir(parents=True, exist_ok=True); bpy.context.preferences.filepaths.save_version = 0
 rig = next(o for o in sc.objects if o.type == 'ARMATURE'); parts = [o for o in sc.objects if o.type == 'MESH']; body = bpy.data.objects['Friday']
 T = M.Translation; order = [b.name for b in rig.data.bones]; up = {b.name: b.parent.name if b.parent else None for b in rig.data.bones}; J = {b.name: b.head_local.copy() for b in rig.data.bones}; E = {b.name: b.tail_local.copy() for b in rig.data.bones}
 def R(x=0, y=0, z=0): return M.Rotation(radians(z), 4, 'Z')@M.Rotation(radians(y), 4, 'Y')@M.Rotation(radians(x), 4, 'X')
-rig['Blink'] = 0.
-d = body.data.shape_keys.key_blocks['Blink'].driver_add('value').driver; v = d.variables.new(); v.name = 'b'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Blink"]'; d.expression = 'b'
+for e in ('.L', '.R'):
+    rig['Blink'+e] = 0.; d = body.data.shape_keys.key_blocks['Blink'+e].driver_add('value').driver; v = d.variables.new(); v.name = 'b'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Blink%s"]' % e; d.expression = 'b'
 
 
+rig['Ears'] = 0.; d = body.data.shape_keys.key_blocks['Ears back'].driver_add('value').driver; v = d.variables.new(); v.name = 'b'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Ears"]'; d.expression = 'b'
 def pose(turns, root=M.Identity(4)):
     m = {}
     for n in order: m[n] = (m[up[n]] if up[n] else root)@T(J[n])@turns.get(n, M.Identity(4))@T(-J[n])
     return m
 def aim(p, q, a, b): return T(a)@(q-p).rotation_difference(b-a).to_matrix().to_4x4()@T(-p)
-def reach(m, side, hand, pole, turn):
+def reach(m, side, hand, pole, turn, bend=0.):
     """arm to a point; hand gets the rotation `turn`"""
     a, b, c = (n+side for n in ('Upper arm', 'Forearm', 'Hand')); h = m['Chest']@J[a]; l1, l2 = (J[b]-J[a]).length, (J[c]-J[b]).length; d = hand-h; r = d.length
-    if r > l1+l2-.01: hand = h+d*((l1+l2-.01)/r); d = hand-h; r = d.length
+    far = r > l1+l2-.01                                                # deep in the pack the shoulder may be out of reach: nobody sees the upper arm there
+    if far: r = l1+l2-.01
     d.normalize(); pole = (pole-d*pole.dot(d)).normalized(); x = (l1*l1-l2*l2+r*r)/(2*r); e = h+d*x+pole*sqrt(max(.0001, l1*l1-x*x))
-    m[a] = aim(J[a], J[b], h, e); m[b] = aim(J[b], J[c], e, hand); m[c] = T(hand)@turn@T(-J[c])
+    e = hand-d*(l2-.005) if far else e; m[a] = aim(J[a], J[b], h, e); m[b] = aim(J[b], J[c], e, hand); m[c] = T(hand)@turn@T(-J[c]); k = 'Fingers'+side
+    ax = ((E[c]-J[c]).normalized()).cross(V((0, -1, 0))).normalized(); m[k] = m[c]@T(J[k])@M.Rotation(radians(bend), 4, ax)@T(-J[k])
 def grip(side, fingers, thumb):
     """hand rotation from the directions of the fingers and the thumb"""
     a = 'Hand'+side; f0 = (E[a]-J[a]).normalized(); t0 = V((0, -1, 0)); t0 = (t0-f0*t0.dot(f0)).normalized(); f = V(fingers).normalized(); t = V(thumb); t = (t-f*t.dot(f)).normalized()
     A = M((f0, t0, f0.cross(t0))).transposed(); B = M((f, t, f.cross(t))).transposed(); return (B@A.transposed()).to_4x4()
-def write(name, seq, blink):
+def write(name, seq, blink, ears=lambda t: 0.):
     act = bpy.data.actions.new(name); act.use_fake_user = True; rig.animation_data_create(); rig.animation_data.action = act; last = {}
     for t, m in enumerate(seq):
         for n in order:
@@ -41,9 +45,14 @@ def write(name, seq, blink):
             if n in last: q.make_compatible(last[n])
             last[n] = q.copy(); p = rig.pose.bones[n]; p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = q; p.location = b.translation
             for path in ('location', 'rotation_quaternion'): p.keyframe_insert(data_path=path, frame=t+1)
-        rig['Blink'] = float(blink(t)); rig.keyframe_insert(data_path='["Blink"]', frame=t+1)
+        for e, x in zip(('.L', '.R'), blink(t)): rig['Blink'+e] = float(x); rig.keyframe_insert(data_path='["Blink%s"]' % e, frame=t+1)
+        rig['Ears'] = float(ears(t)); rig.keyframe_insert(data_path='["Ears"]', frame=t+1)
     print('CHECK', name, len(seq), flush=True)
-def lids(marks): return lambda t: max([max(0., 1-abs(t-k-2.5)/2.6) for k in marks]+[0.])
+def lids(marks, wink=None):
+    def f(t):
+        b = max([max(0., 1-abs(t-k-2.5)/2.6) for k in marks]+[0.]); w = smooth((t-wink)/4)*smooth((wink+24-t)/5) if wink else 0.
+        return b, max(b, w)                                             # left, right eye
+    return f
 
 
 # ---- Fly -----------------------------------------------------------------------------------------------------------------
@@ -61,25 +70,29 @@ for t in range(N+1):
 write('Fly', seq, lids([20]))
 
 # ---- Peek ----------------------------------------------------------------------------------------------------------------
-P = SEAT; inv = P.inverted(); seq = []; quiet = lambda t: 1.
-rim = {'.L': inv@V(RIM[0]), '.R': inv@V(RIM[1])}                        # where the hands lie on the edge, in her own space
+# Like a child at a railing (user 2026-12-22): both hands hook over the edge first, then she pulls herself up, eyes, slip, chin on the edge.
+inv = SEAT.inverted(); seq = []; rim = {'.L': inv@V(RIM[0]), '.R': inv@V(RIM[1])}
+def local(d): return (inv.to_3x3()@V(d)).normalized()
 for t in range(LENGTH+1):
     c = lambda *k: curve(t, k)
-    high = c((IN+6, 0), (IN+16, .52), (HALF, .50), (HALF+12, 1.), (OUT-10, 1.), (OUT-5, 1.06), (OUT+5, .0))      # 0 hidden .. 1 leaning on the edge
-    bob = .5*sin(t*tau/88)+.3*sin(t*tau/53+1)
-    look = c((IN, 0), (IN+22, 0), (IN+30, 34), (IN+42, 34), (HALF-8, -30), (HALF+4, -24), (HALF+24, 8), (150, 12), (172, 40), (205, 38), (222, -8), (NOTICE+12, -6), (NOTICE+26, 58), (TURNBACK, 60), (TURNBACK+20, 30), (OUT-8, 24), (OUT+4, 0))   # + = towards Nigel's face
-    nod = c((IN, 6), (HALF, -2), (HALF+20, 0), (172, 6), (222, -6), (NOTICE+26, -16), (NOTICE+50, -20), (TURNBACK, -14), (OUT-6, 4), (OUT+5, 22)); tilt = c((HALF+20, 0), (150, -9), (205, 7), (NOTICE+30, 11), (NOTICE+60, 14), (TURNBACK+10, 0))
-    shift = V(HIDE).lerp(V((0, 0, 0)), high); lean = 4+30*high+1.2*bob*high
-    m = pose({'Hips': R(lean), 'Chest': R(6*high, 0, look*.12), 'Head': R(-lean*.86-2+nod+1.6*bob, tilt, look*.88)}, T(shift+V((0, 0, .03*bob))))
-    grab = smooth((high-.30)/.25)
+    # height of the head in own units: 0 = chin on the edge, -1.25 = only the eyes, -4.6 = gone
+    up_ = c((EYES-12, -4.1), (EYES+4, -1.55), (EYES+9, -1.02), (EYES+14, -1.14), (SLIP, -1.10), (SLIP+7, -2.25), (SLIP+12, -2.10), (CHIN, -.10), (CHIN+6, .16), (CHIN+14, 0), (NOTICE+10, 0), (NOTICE+24, .22), (WINK+30, .20), (OUT-14, .02), (OUT-7, .30), (OUT+3, -1.8), (OUT+11, -4.1))
+    fwd = c((EYES-10, 2.6), (EYES+2, 1.75), (CHIN-6, 1.65), (CHIN+5, .05), (OUT-6, .0), (OUT+2, 1.6), (OUT+10, 2.6))                                                   # towards / over the edge
+    strain = smooth((t-EYES+6)/8)*smooth((CHIN+8-t)/10); wob = .035*sin(t*1.05)*strain; sway = sin(t*tau/96)
+    look = c((EYES+8, 0), (EYES+20, -30), (EYES+30, 28), (SLIP, 10), (CHIN+8, 0), (CHIN+22, -34), (CHIN+40, -30), (CHIN+58, 24), (NOTICE+8, 16), (NOTICE+26, 52), (TURNBACK+4, 52), (TURNBACK+20, 10), (OUT-10, 0))   # + = towards Nigel's face
+    nod = c((EYES, -8), (SLIP, -4), (CHIN+2, -14), (CHIN+14, 5), (NOTICE+8, 4), (NOTICE+26, -5), (WINK+20, -6), (TURNBACK+18, 3), (OUT-7, -10), (OUT+4, 8)); tilt = c((CHIN+10, 0), (CHIN+30, -10), (CHIN+58, 9), (NOTICE+12, 0), (WINK, 13), (WINK+26, 15), (TURNBACK+12, 0))
+    m = pose({'Hips': R(8), 'Chest': R(6, 0, look*.10), 'Head': R(-12+nod+1.2*sway, tilt+2*wob*20, look*.90)}, T((wob, fwd, up_+.05*sway)))
     for s, side in ((1, '.L'), (-1, '.R')):
-        free = m['Chest']@(J['Upper arm'+side]+V((s*.25, -.9, -.9)))
-        wave = smooth((t-NOTICE-44)/8)*smooth((TURNBACK-6-t)/8) if side == '.L' else 0.               # a little wave to Nigel, with the hand on his side
-        p = free.lerp(rim[side], grab); top = m['Chest']@V((s*(2.45+.22*sin(t*.42)), -1.35, 7.75)); p = p.lerp(top, wave)
-        hold = grip(side, (s*.10, -.86, -.50), (-s, 0, -.1)); hello = grip(side, (s*(.25+.55*sin(t*.42)), -.15, 1.), (-s, -.25, 0))
-        reach(m, side, p, V((s*1.0, .35, -.35)), hold.to_quaternion().slerp(hello.to_quaternion(), wave).to_matrix().to_4x4())
+        first = IN+4 if side == '.R' else HAND2; go = OUT+13 if side == '.L' else OUT+17; e = rim[side]
+        out_ = smooth((t-first)/9)*smooth((go-t)/6); pat = .22*abs(sin((t-first-8)*.42))*smooth((t-first-7)/3)*smooth((first+21-t)/4)       # comes up from inside, pats the edge, holds
+        below = e+V((0, 2.3, -2.6)); over = e+V((0, .75, .95)); p = below.lerp(over, smooth(out_*2)).lerp(e, smooth(out_*2-1))+V((0, 0, pat))
+        flat_ = local((-1., 0, -.10)); hang = grip(side, flat_, V((-s, 0, 0)))                                                               # palm down, thumbs towards each other
+        bend = lerp(8, 88, smooth((out_-.72)/.28))-20*pat
+        wave = smooth((t-WINK+2)/8)*smooth((WINK+44-t)/8) if side == '.L' else 0.
+        if wave: tip_ = sin((t-WINK)*.46); bend = lerp(bend, 38+34*tip_, wave); p = p+V((.05, .05, .42*wave)); hang = hang.to_quaternion().slerp(grip(side, V((s*.15, -.55, .85)), V((-s, 0, 0))).to_quaternion(), wave).to_matrix().to_4x4()   # waves with the fingers, wrist on the edge
+        reach(m, side, p, V((s*.8, .5, -.9)), hang, bend)
     seq.append(m)
-write('Peek', seq, lids([IN+34, HALF+30, 196, 214, NOTICE+34, TURNBACK+12]))
+write('Peek', seq, lids([EYES+16, SLIP+6, CHIN+26, CHIN+62, NOTICE+20, TURNBACK+10], WINK+2), lambda t: curve(t, [(NOTICE+14, 1.), (NOTICE+24, .90), (TURNBACK, .90), (TURNBACK+12, 1.)]))      # down while she hides, up when Nigel looks
 
 sc.render.fps = 60; bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = rig
 for o in [rig, *parts]: o.select_set(True)

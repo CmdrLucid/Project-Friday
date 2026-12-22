@@ -70,11 +70,11 @@ var cut := ""                         # sword clip in progress (CUTS), "" = swor
 var cut_f := 0.0                      # its pass
 var cut_queued := false               # B pressed during a cut: the next one follows at once
 # Idle with Friday: marks and seat of recipes/friday/peek_times.py (Blender space of Nigel's rest pose)
-const PEEK_IN := 62.0                 # from here on she can be seen
-const PEEK_OUT := 388.0               # she ducks away
-const PEEK_GONE := 398.0
-const PEEK_HIP := Vector3(-3.20, 3.02, 17.75)
-const PEEK_TURN := -113.0
+const PEEK_IN := 60.0                 # from here on she can be seen
+const PEEK_OUT := 384.0               # she ducks away
+const PEEK_GONE := 404.0
+const PEEK_HIP := Vector3(-2.42, 2.85, 17.42)
+const PEEK_TURN := -109.0
 const PEEK_SCALE := 0.62
 var friday: Node3D
 var friday_ap: AnimationPlayer
@@ -590,7 +590,7 @@ func _pose_friday() -> void:
 		friday_f = maxf(friday_f + 1.0, PEEK_OUT - 2.0) if friday_f > PEEK_IN else -1.0
 	if friday_f > PEEK_GONE + 2.0 and clip != "Idle":
 		friday_f = -1.0
-	friday.visible = friday_f >= PEEK_IN + 4.0 and friday_f <= PEEK_GONE
+	friday.visible = friday_f >= PEEK_IN + 2.0 and friday_f <= PEEK_GONE
 	if friday.visible:
 		if friday_ap.current_animation != "Peek":
 			friday_ap.play("Peek", 0.0, 0.0)

@@ -154,3 +154,6 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - **Small hands from a voxel remesh** (2026-12-22, Friday): fingers closer than about three voxels grow together to a webbed hand. Remesh skin with hands at 0.034 for fingers 0.13 apart.
 - **A new shape key is only reset by clips that key it.** Godot leaves a morph at its last value when the next clip has no track for it (backpack flap stayed open). Ease such values back in code.
 - **Cloth next to hair:** weight the free edge of a collar to the hair's bone, or the hair cuts through as soon as the body leans and the head stays level. Count the hair points outside the cloth over all clips.
+- **A cheeky face** (2026-12-22, Friday): symmetric features on a ball read as a flat doll. What helped: eyeballs with lids as shells instead of painted discs, one lid lower and the other brow up, a mouth that is open and higher on one side, relief in sockets and cheeks. Do not narrow the jaw of a young face, the user saw a starved model at once.
+- **Check a figure inside another one by numbers:** count her points outside the container for every pass (`below`, `back`, ray against the flap). Previews from one side hid three faults.
+- **Show no broken in-between pictures.** Check the placement on one small picture first, before making a sheet.

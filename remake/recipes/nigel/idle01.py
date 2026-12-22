@@ -21,7 +21,9 @@ if 'Idle' in bpy.data.actions: bpy.data.actions.remove(bpy.data.actions['Idle'])
 # the flap gives way on Friday's side
 def lifted(p):                                                         # the strap keeps its end at the buckle
     held = smooth((17.9-p.z)/1.2)*smooth(1.6-abs(p.x+2.2)/.8); w = smooth((-1.2-p.x)/2.4)*smooth((p.y-1.3)/1.6)*(1-held)
-    return about((-1.0, 1.4, 21.0), R(20*w, 24*w, 0))@p+V((-.10*w, .12*w, .10*w))
+    q = about((-1.0, 1.4, 21.0), R(24*w, 31*w, 0))@p+V((-.12*w, .16*w, .16*w))
+    c = V((-2.75, 2.95, 19.75)); d = q-c; r = V((d.x/1.45, d.y/1.55, d.z/1.75)).length                             # and arches around her head
+    return c+d*(1+(max(1., 1/max(r, .2))-1)*w) if p.y > 1.6 else q
 rig['Flap'] = 0.
 for name in ('Pack flap', 'Traveller'):
     o = bpy.data.objects[name]; me = o.data; pack = o.vertex_groups['Pack'].index
@@ -30,7 +32,14 @@ for name in ('Pack flap', 'Traveller'):
     if name == 'Pack flap': ids = range(len(me.vertices))
     else:                                                              # strap and stitching on top of the flap
         ids = {i for f in me.polygons if me.materials[f.material_index].name.split('.')[0] == 'cord' for i in f.vertices if any(g.group == pack and g.weight > .5 for g in me.vertices[i].groups)}
-    for i in ids: key.data[i].co = lifted(me.vertices[i].co)
+    for i in ids:
+        q = me.vertices[i].co
+        if name == 'Traveller' and q.y < 3.85:                         # piping along the rim of the bag: bends down out of her way
+            w = smooth((-.6-q.x)/1.2); key.data[i].co = V((q.x, q.y, min(q.z, 18.45+.25*(q.z-18.45)) if w >= 1 else q.z+(min(q.z, 18.45+.25*(q.z-18.45))-q.z)*w))
+        else: key.data[i].co = lifted(q)
+    if name == 'Traveller':                                            # the dark lining gives way as well: room for her behind the edge
+        for i in {i for f in me.polygons if me.materials[f.material_index].name.startswith(('Deep suede', 'Russet hide')) for i in f.vertices if any(g.group == pack and g.weight > .5 for g in me.vertices[i].groups)}:
+            q = me.vertices[i].co.copy(); w = smooth((-.4-q.x)/1.6)*smooth((q.z-18.55)/.45)*smooth((q.y-1.5)/.5); q.x += (-.75-q.x)*w; key.data[i].co = q
     d = key.driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Flap"]'; d.expression = 'f'
 for a in list(bpy.data.actions):
     if a.users and any(l for l in a.layers) and a.name in ('Stand', 'Walk', 'Run', 'Jump', 'LeapL', 'LeapR', 'Slash', 'SlashBack', 'SlashDown', 'Hit', 'Sleep', 'Death', 'ClimbUp', 'ClimbDown', 'Carry', 'CarryWalk', 'CarryJump', 'PickUp', 'Throw', 'PutDown'):
@@ -80,7 +89,7 @@ for t in range(LENGTH+1):
     seq.append(new)
 act = bpy.data.actions.new('Idle'); act.use_fake_user = True; rig.animation_data.action = act; last = {}
 props = [k for k in ('Flinch', 'Rest', 'LoadVisible', 'DropletsVisible', 'Ear sweep', 'Sleeve lift.L', 'Sleeve lift.R', 'Determined', 'Gasp', 'Palm support', 'Grip', 'Flap') if k in rig]
-blinks = (30, 128, 206, NOTICE+8, NOTICE+70, TURNBACK+8, 430)
+blinks = (30, 150, 206, NOTICE+8, NOTICE+70, TURNBACK+8, 430)
 for t, m in enumerate(seq):
     for n in order:
         rest = rig.data.bones[n].matrix_local; b = rest.inverted()@(m[up[n]].inverted()@m[n] if up[n] else m[n])@rest; q = b.to_quaternion()
@@ -88,7 +97,7 @@ for t, m in enumerate(seq):
         last[n] = q.copy(); p = rig.pose.bones[n]; p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = q; p.location = b.translation
         for x in ('location', 'rotation_quaternion'): p.keyframe_insert(data_path=x, frame=t+1)
     jig = .10*sin(t*.5)*smooth((t-IN-20)/20)*smooth((OUT-t)/20)
-    val = {'Flinch': max([max(0., 1-abs(t-k-2.5)/2.8) for k in blinks]+[0.]), 'Flap': curve(t, [(TAIL_IN+8, 0), (TAIL_IN+16, .25), (TAIL_IN+32, 0), (IN-4, 0), (IN+4, .30), (IN+9, .12), (IN+16, .80), (HALF, .75), (HALF+10, 1.), (OUT-4, 1.), (OUT+7, .0), (OUT+10, .12), (OUT+15, 0), (TAIL_OUT, 0), (TAIL_OUT+8, .25), (TAIL_OUT+24, 0)])+jig*.3}
+    val = {'Flinch': max([max(0., 1-abs(t-k-2.5)/2.8) for k in blinks]+[0.]), 'Flap': curve(t, [(TAIL_IN+8, 0), (TAIL_IN+16, .25), (TAIL_IN+30, 0), (IN-4, 0), (IN+4, .34), (IN+9, .22), (HAND2, .40), (EYES, .55), (EYES+8, .95), (SLIP+8, .80), (CHIN, 1.), (OUT-2, 1.), (OUT+10, .35), (OUT+18, .10), (OUT+24, 0), (TAIL_OUT, 0), (TAIL_OUT+8, .25), (TAIL_OUT+24, 0)])+jig*.3}
     for k in props: rig[k] = float(val.get(k, 0.)); rig.keyframe_insert(data_path='["%s"]' % k, frame=t+1)
 print('CHECK Idle', len(seq), 'start / end off Stand', max(max(abs(x) for row in seq[i][n]-STAND[n] for x in row) for i in (0, -1) for n in order), flush=True)
 action('Stand'); sc.frame_start = 1; sc.frame_end = 217; sc.frame_set(1)
