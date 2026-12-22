@@ -51,6 +51,7 @@ static int re_stlen(const re_model *m, const re_stair *s);
 static int re_stbusy(const re_model *m, int x, int y, int top, const char *name) {   /* (bug test 2026-12-22) 1 = the cells of a new stair touch another stair (the same stair could be set twice, neighbours overlapped) */
     re_stair n; n.x = x; n.y = y; n.top = top; snprintf(n.name, sizeof n.name, "%s", name); const int w = !strcmp(name, "carpet") ? 3 : 2, L = re_stlen(m, &n);
     for (int i = 0; i < m->ns; i++) { const re_stair *q = &m->s[i]; const int w2 = !strcmp(q->name, "carpet") ? 3 : 2; if (x < q->x + w2 && q->x < x + w && y < q->y + re_stlen(m, q) && q->y < y + L) return 1; } return 0; }
+static void re_tdel(int i);
 static void re_door_of_exit(int i);   /* (below) a cave door's door goes with its exit */
 static char re_ffold[512][48];   /* per file: its folder */
 static int re_rowk[1100], re_nrow, re_nfold; static char re_foldn[64][48]; static unsigned char re_fopen[64]; static char re_opened[64][48]; static int re_nopened;   /* the list's rows: >= 0 a file, < 0 folder -(k + 1); open folders by name */
@@ -111,15 +112,16 @@ static const char *re_elname(const char *n) {   /* the editor's names of the ele
     return n;
 }
 static const char *re_cardname(const char *n) {   /* a card's short name: back walls only their colour ('Cave wall (green)' -> 'Green'), the door 'Door' (2026-12-12: the long names did not fit the cards) */
-    static char b[48]; if (!strcmp(n, "bw_door") || !strcmp(n, "cave_door")) return lk_ws_tr("Door in the wall");
-    { static const char *const ck[][2] = { { "trigger", "Trigger area" }, { "chest", "Wooden" }, { "chest_box", "Flat" }, { "crate", "Crate" }, { "switch_round", "Round" }, { "switch_square", "Square" }, { "house_wood", "Ridge" }, { "kp:1", "Pattern" }, { "kp:2", "Skull" }, { "kp:3", "Demon" }, { "kp:4", "Gold" }, { "kp:5", "Iron" }, { "kp:999", "Height" }, { "carpet", "Carpet" }, { "castle_piano", "Piano" }, { "castle_feast", "Feast 1" }, { "castle_banquet", "Feast 2" }, { "castle_side_table", "Table" }, { "castle_chair_r", "Chair 1" }, { "castle_chair_l", "Chair 2" }, { "castle_sofa", "Sofa" }, { "castle_stool", "Stool" }, { "castle_fire_l", "Fire 1" }, { "castle_fire_r", "Fire 2" }, { "castle_books_r", "Books 1" }, { "castle_books_l", "Books 2" }, { "castle_ward_big", "Ward 1" }, { "castle_ward_l", "Ward 2" }, { "castle_ward_r", "Ward 3" }, { "castle_low_r", "Buffet 1" }, { "castle_low_l", "Buffet 2" }, { "castle_bed_big", "Bed 1" }, { "castle_bed", "Bed 2" }, { "castle_bed_l", "Bed 3" }, { "castle_vanity", "Mirror" }, { "castle_pool", "Pool" }, { "castle_rail_r", "Rail 1" }, { "castle_rail_l", "Rail 2" }, { "castle_plate", "Stove 1" }, { "castle_stove", "Stove 2" }, { "castle_counter", "Counter" }, { "castle_plates_r", "Plates" }, { "castle_dresser", "Shelf" }, { "castle_drawers", "Drawers" }, { "castle_crate", "Crate" }, { "castle_night", "Stand" }, { "castle_spears_r", "Spears 1" }, { "castle_spears_l", "Spears 2" }, { "house_x0", "Hood" }, { "house_x1", "Shutter" }, { "house_x2", "Items" }, { "house_x3", "Arms" }, { "house_x4", "Inn" }, { "house_x5", "Inn 2" }, { "house_x6", "Cloth" }, { "house_x7", "Bell" }, { "house_x8", "Skull" }, { "house_x9", "Small" }, { "house:town", "Town" }, { "house:church", "Church" } };   /* cards whose full names did not fit (user 2026-12-18: 'where something is cut off, fix it'): own short card words, ui.json key "card:<item>" (2026-12-18: the box chest's card is 'Flat': in most languages 'box' = the new crate's word) */
-      for (size_t i = 0; i < sizeof ck / sizeof ck[0]; i++) if (!strcmp(n, ck[i][0])) { snprintf(b, sizeof b, "card:%s", n); const char *t = lk_ws_tr(b); return strncmp(t, "card:", 5) ? t : ck[i][1]; } }
+    static char b[48]; snprintf(b, sizeof b, "card:%s", n); { const char *t = lk_ws_tr(b); if (strncmp(t, "card:", 5)) return t; }   /* (2026-12-22) any item may have a card word in ui.json */ if (!strcmp(n, "bw_door") || !strcmp(n, "cave_door")) return lk_ws_tr("Door in the wall");
+    { static const char *const ck[][2] = { { "trigger", "Trigger area" }, { "chest", "Wooden" }, { "chest_box", "Flat" }, { "crate", "Crate" }, { "switch_round", "Round" }, { "switch_square", "Square" }, { "house_wood", "Ridge" }, { "kp:1", "Pattern" }, { "kp:2", "Skull" }, { "kp:3", "Demon" }, { "kp:4", "Gold" }, { "kp:5", "Iron" }, { "kp:999", "Height" }, { "carpet", "Carpet" }, { "castle_piano", "Piano" }, { "castle_feast", "Feast 1" }, { "castle_banquet", "Feast 2" }, { "castle_side_table", "Table" }, { "castle_chair_r", "Chair 1" }, { "castle_chair_l", "Chair 2" }, { "castle_sofa", "Sofa" }, { "castle_stool", "Stool" }, { "castle_fire_l", "Fire 1" }, { "castle_fire_r", "Fire 2" }, { "castle_books_r", "Books 1" }, { "castle_books_l", "Books 2" }, { "castle_ward_big", "Ward 1" }, { "castle_ward_l", "Ward 2" }, { "castle_ward_r", "Ward 3" }, { "castle_low_r", "Buffet 1" }, { "castle_low_l", "Buffet 2" }, { "castle_bed_big", "Bed 1" }, { "castle_bed", "Bed 2" }, { "castle_bed_l", "Bed 3" }, { "castle_vanity", "Mirror" }, { "castle_pool", "Pool" }, { "castle_rail_r", "Rail 1" }, { "castle_rail_l", "Rail 2" }, { "castle_plate", "Stove 1" }, { "castle_stove", "Stove 2" }, { "castle_counter", "Counter" }, { "castle_plates_r", "Plates" }, { "castle_dresser", "Shelf" }, { "castle_drawers", "Drawers" }, { "castle_crate", "Crate" }, { "castle_night", "Stand" }, { "castle_spears_r", "Spears 1" }, { "castle_spears_l", "Spears 2" }, { "house_x0", "Hood" }, { "house_x1", "Shutter" }, { "house_x2", "Items" }, { "house_x3", "Arms" }, { "house_x4", "Inn" }, { "house_x5", "Inn 2" }, { "house_x6", "Cloth" }, { "house_x7", "Bell" }, { "house_x8", "Skull" }, { "house_x9", "Small" }, { "house:town", "Town" }, { "house:church", "Church" }, /* the walls (2026-12-22: only the English cards had no short word, "Log w..." five times): */ { "kw:palace", "Palace" }, { "kw:castle_hall", "Arches1" }, { "kw:castle_hall_rose", "Arches2" }, { "kw:castle_hall_grey", "Arches3" }, { "kw:castle_stone", "Bricks" }, { "kw:house_brick", "House" }, { "kw:log_wall", "Logs 1" }, { "kw:log_wall_destel", "Logs 2" }, { "kw:log_wall_kazalt", "Logs 3" }, { "kw:log_wall_helga", "Logs 4" }, { "kw:shop_stone", "Shop" }, { "kw:church", "Church" }, { "kw:castle_facade", "Facade" }, { "kw:rampart", "Fort" }, { "kw:dungeon", "Cell" }, { "kw:labyrinth", "Rock 1" }, { "kw:labyrinth_red", "Rock 2" }, { "kw:swamp_shrine", "Shrine1" }, { "kw:falls_shrine", "Shrine2" }, /* two lines (\xC2\xAD = soft hyphen, re_cardsplit): */ { "lighthouse", "Light\xC2\xAD" "house" }, { "statue_plinth", "Plinth statue" }, { "wardrobe", "Ward\xC2\xAD" "robe" }, { "wardrobe_double", "Double ward." }, { "bookshelf", "Book\xC2\xAD" "shelf" }, { "cauldron", "Caul\xC2\xAD" "dron" }, { "massan_bear_male", "Massan man" }, { "massan_bear_child", "Massan child" }, { "gumi_bear_female", "Gumi woman" }, { "madame_yard", "Mme Yard" }, { "gumi_bear_male", "Gumi man" }, { "gumi_bear_child", "Gumi child" }, { "gumi_bear_praying", "Gumi prayer" }, { "massan_bear_praying", "Massan prayer" }, { "massan_bear_female", "Massan woman" }, { "man_blue_shirt", "Blue shirt" }, { "mushroom_green", "Mush\xC2\xAD" "room" }, { "mushroom_red", "Mush\xC2\xAD" "room" }, { "mushroom_black", "Mush\xC2\xAD" "room" } };   /* cards whose full names did not fit (user 2026-12-18: 'where something is cut off, fix it'): own short card words, ui.json key "card:<item>" (2026-12-18: the box chest's card is 'Flat': in most languages 'box' = the new crate's word) */
+      for (size_t i = 0; i < sizeof ck / sizeof ck[0]; i++) if (!strcmp(n, ck[i][0])) { snprintf(b, sizeof b, "card:%s", n); const char *t = lk_ws_tr(b); if (strncmp(t, "card:", 5)) return t; if (!strcmp(lk_ws_tr("Window"), "Window")) return ck[i][1]; break; } }   /* (2026-12-22) the words of this table only in English; another language without a card word takes the full name */
     if (re_cat) { const int kd = !strncmp(n, "kp:", 3) ? atoi(n + 3) : -1, ks = lkr_kstair(re_cat, n); const lkc_elem *m = kd < 0 && ks < 0 ? lkr_elem(re_cat, n) : NULL;   /* kit things: "card:<key>" of ui.json, else the catalogue's English card word */
         const char *cw = kd >= 4 && kd < RE_NWP ? re_cat->to[kd - 4].card : ks >= 0 ? re_cat->ks[ks].card : m ? m->card : ""; if (cw[0]) { snprintf(b, sizeof b, "card:%s", kd >= 4 ? re_cat->to[kd - 4].key : n); const char *t = lk_ws_tr(b); return strncmp(t, "card:", 5) ? t : cw; } }
     if (!strncmp(n, "kw:", 3) || (n[0] == 'v' && (n[1] == '1' || n[1] == '2') && !n[2]) || !strcmp(n, "lad:wood")) { snprintf(b, sizeof b, "card:%s", n); const char *t = lk_ws_tr(b); if (strncmp(t, "card:", 5)) return t; }   /* walls and stairs: three narrow columns since the kits */
     if (!strncmp(n, "bw:", 3) || !strncmp(n, "house:", 6)) { const char *l = re_elname(n), *o = strchr(l, '('), *c = o ? strchr(o, ')') : NULL; if (o && c && c > o + 1) { snprintf(b, sizeof b, "%.*s", (int)(c - o - 1), o + 1); if (b[0] >= 'a' && b[0] <= 'z') b[0] -= 32; return b; } return l; }
     return re_elname(n);
 }
+static int re_names;   /* test aid (LANDSTALKER_RESCRIPT step 'names'): the next drawing of a three column tab prints every card name that is too long (measured while drawing: outside of it the font size is another one) */
 static int re_ogrp = -1;   /* the Objects tab's filter (2026-12-19, user: groups as the grounds have): -1 all, else re_ogn[] */
 #define RE_NOG 11   /* 6.. = the kits' groups (tools/roomkit_cat.py GROUPS) */
 static const char *const re_ogn[RE_NOG] = { "Plants", "Stone", "Buildings", "Furniture", "Storage", "Other", "Castle", "Houses inside", "Garden", "Dungeon", "Labyrinth" };
@@ -482,6 +484,21 @@ int re_save_q(char *path, size_t pn) { return re_save(path, pn); }
 static void re_opensay(void) { for (int i = 0; i < re_nfiles; i++) if (re_froom[i] == re_m.room) re_fsel = i;   /* (the list may be a new one) */
     if (re_openmsg[0]) { snprintf(re_msg, sizeof re_msg, "%s", re_openmsg); re_msgc = WS_GOLD; re_openmsg[0] = 0; } }
 /* ---------- edits ---------- */
+static void re_offholes(const re_model *o) {   /* (2026-12-22) after an edit, o = the state before it: what has no floor any more goes, undo brings it back.  Objects, floor switches, ladders and houses on a hole were left out by the composer unseen (and came back with the next floor); stairs floated: they go when one of their cells BECOMES a hole (a stair set beside an old hole stays) */
+    re_model *m = &re_m; int n = 0;
+#define RE_NOFLOOR(x, y) ((x) >= 0 && (y) >= 0 && (x) < m->W && (y) < m->H && !m->h[x][y])
+#define RE_NEWHOLE(x, y) (RE_NOFLOOR(x, y) && (x) < o->W && (y) < o->H && o->h[x][y])
+    for (int i = m->np - 1; i >= 0; i--) if (RE_NOFLOOR(m->p[i].x, m->p[i].y)) { memmove(&m->p[i], &m->p[i + 1], (size_t)(m->np - i - 1) * sizeof m->p[0]); m->np--; n++; }
+    for (int i = m->nt - 1; i >= 0; i--) if (m->t[i].plate && RE_NOFLOOR(m->t[i].x0, m->t[i].y0)) { re_tdel(i); n++; }
+    for (int i = m->nl - 1; i >= 0; i--) { const re_ladder *L = &m->l[i]; if (RE_NOFLOOR(L->x, L->y) || RE_NOFLOOR(L->x - !!L->nw, L->y - !L->nw)) { memmove(&m->l[i], &m->l[i + 1], (size_t)(m->nl - i - 1) * sizeof m->l[0]); m->nl--; n++; } }
+    for (int i = m->ns - 1; i >= 0; i--) { const re_stair *S = &m->s[i]; const int w = 2 + re_stcar(S), len = re_stlen(o, S); int bad = 0;   /* its cells and the edge of the floor above (y - 1) */
+        for (int y = S->y - 1; y < S->y + len && !bad; y++) for (int x = S->x; x < S->x + w; x++) if (RE_NEWHOLE(x, y)) bad = 1;
+        if (bad) { memmove(&m->s[i], &m->s[i + 1], (size_t)(m->ns - i - 1) * sizeof m->s[0]); m->ns--; n++; } }
+    for (int i = m->nh - 1; i >= 0; i--) if (RE_NOFLOOR(m->ho[i].x, m->ho[i].y)) { for (int k = 0; k < m->ho[i].nd; k++) re_hexdel(re_hexit(&m->ho[i], k)); memmove(&m->ho[i], &m->ho[i + 1], (size_t)(m->nh - i - 1) * sizeof m->ho[0]); m->nh--; re_hoi = -1; re_hpop = 0; n++; }
+    if (n) re_say("What stood there is taken out (no floor there any more).", WS_GOLD);
+#undef RE_NOFLOOR
+#undef RE_NEWHOLE
+}
 static void re_snap(void) {   /* after an edit: a new undo step */
     { const int n0 = re_m.nf; int j = 0;   /* bug test 2026-12-12: figures outside the room (size made smaller) or on a hole go (the game left them out unseen); undo brings them back */
       for (int i = 0; i < re_m.nf; i++) { const re_fig *F = &re_m.f[i]; if (F->x >= 0 && F->y >= 0 && F->x < re_m.W && F->y < re_m.H && (re_m.h[F->x][F->y] || re_isplat(F))) { if (j != i) re_m.f[j] = *F; j++; } }   /* (bug test 2026-12-19: a moving platform may hover over a hole) */
@@ -489,6 +506,7 @@ static void re_snap(void) {   /* after an edit: a new undo step */
     for (int i = re_m.ne - 1; i >= 0; i--) { re_exit *q = &re_m.e[i]; int ok = 1; if (q->dir > 3) continue;   /* (bug test 2026-12-22) an exit without floor made the whole room unbuildable ('exit 6,0 is not a floor cell'): one lane left = a narrow exit, else it goes; undo brings it back */
         for (int k = 0; k < q->width && ok; k++) { const int x = q->x + ((q->dir == 0 || q->dir == 2) ? k : 0), y = q->y + ((q->dir == 1 || q->dir == 3) ? k : 0); if (x < 0 || y < 0 || x >= re_m.W || y >= re_m.H || !re_m.h[x][y]) { if (k && !q->hd && !(q->dir == 0 && q->y == 0 && re_m.wdr[0][q->x]) && !(q->dir == 3 && q->x == 0 && re_m.wdr[1][q->y])) q->width = k; else ok = 0; } }
         if (!ok) { re_door_of_exit(i); memmove(&re_m.e[i], &re_m.e[i + 1], (size_t)(re_m.ne - i - 1) * sizeof re_m.e[0]); re_m.ne--; re_selx = -1; re_xpop = 0; re_say("Exit taken out (no floor there any more).", WS_GOLD); } }
+    if (re_undo && re_nundo) re_offholes(&re_undo[re_iundo]);
     if (!re_undo) re_undo = (re_model *)calloc(40, sizeof *re_undo);
     if (!re_undo) return;
     if (re_iundo + 1 >= 40) { memmove(re_undo, re_undo + 1, 39 * sizeof *re_undo); re_iundo--; }
@@ -686,7 +704,7 @@ static void re_happly(int x, int y, int tool) {
           if (!re_hfrontok(h, h->nd)) { re_say("A door needs free floor in front of it.", WS_RED); return; }
           for (int q = h->nw - 1; q >= 0; q--) if (h->win[q].side == side && (!h->style || !h->win[q].fl) && abs(h->win[q].c - cell) < (h->style == 2 ? 1 : 2)) { memmove(&h->win[q], &h->win[q + 1], (size_t)(h->nw - q - 1) * sizeof h->win[0]); h->nw--; }   /* the window there goes */
           if (h->style == 2) for (int q = h->nx - 1; q >= 0; q--) if (h->ex[q].side == side && !h->ex[q].fl && h->ex[q].c == cell) { memmove(&h->ex[q], &h->ex[q + 1], (size_t)(h->nx - q - 1) * sizeof h->ex[0]); h->nx--; }   /* (and a sign / small window) */
-          h->nd++; re_snap(); re_hdoorexit(i, h->nd - 1); return; }
+          h->nd++; { const int ne0 = m->ne; re_hdoorexit(i, h->nd - 1); if (m->ne == ne0) re_snap(); } return; }   /* (2026-12-22: the door and its exit = ONE undo step; re_hdoorexit snaps when it makes the exit) */
       for (int q = 0; q < h->nw; q++) if (h->win[q].side == side && h->win[q].fl == fl && h->win[q].c == cell) {   /* again = away (pad: the next storey first) */
           if (!re_hp.on && lkr_h_free(h, side, cell, fl + 1, -1)) { fl++; break; }
           memmove(&h->win[q], &h->win[q + 1], (size_t)(h->nw - q - 1) * sizeof h->win[0]); h->nw--; re_snap(); return; }
@@ -862,9 +880,9 @@ static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a c
     if (!it) return;
     if (cat == 1) {
         if (tool == 1) { if (!re_rect) { re_rect = 1; re_rx = x; re_ry = y; re_say("Rectangle: now the other corner.", WS_GOLD); return; }
-            re_rect = 0; for (int yy = (re_ry < y ? re_ry : y); yy <= (re_ry > y ? re_ry : y); yy++) for (int xx = (re_rx < x ? re_rx : x); xx <= (re_rx > x ? re_rx : x); xx++) if (re_elat(xx, yy) < 0 && m->np < RE_MAXP) { re_place *q = &m->p[m->np++]; snprintf(q->el, sizeof q->el, "%s", it); q->x = xx; q->y = yy; }
+            re_rect = 0; for (int yy = (re_ry < y ? re_ry : y); yy <= (re_ry > y ? re_ry : y); yy++) for (int xx = (re_rx < x ? re_rx : x); xx <= (re_rx > x ? re_rx : x); xx++) if (xx < m->W && yy < m->H && m->h[xx][yy] && re_elat(xx, yy) < 0 && m->np < RE_MAXP) { re_place *q = &m->p[m->np++]; snprintf(q->el, sizeof q->el, "%s", it); q->x = xx; q->y = yy; }
             re_snap(); if (m->np >= RE_MAXP) re_say("At most 600 objects per room.", WS_RED); return; }
-        int k = re_elat(x, y); if (k >= 0 && !strcmp(m->p[k].el, it)) return;
+        int k = re_elat(x, y); if (k >= 0 && !strcmp(m->p[k].el, it)) return; if (!m->h[x][y]) { re_say("An object needs floor.", WS_RED); return; }
         if (k >= 0) snprintf(m->p[k].el, sizeof m->p[k].el, "%s", it); else if (m->np >= RE_MAXP) { re_say("At most 600 objects per room.", WS_RED); return; } else { re_place *q = &m->p[m->np++]; snprintf(q->el, sizeof q->el, "%s", it); q->x = x; q->y = y; }
         re_snap(); return; }
     if (cat == 2 && !strncmp(it, "lad:", 4)) {   /* ladder (2026-12-13): the foot cell in front of a higher wall: NE = the cell behind (y - 1), NW = the cell to the left (x - 1); a second click on a ladder with both walls turns it */
@@ -1348,6 +1366,19 @@ static void re_wheel_draw(void) {   /* the tool wheel over the canvas (mock-up B
         re_vicon(tx - 8, ty - 8, 16, re_wheel_items[i], on ? 0xFF1B1E2Au : RE_TXT, 255); }
     { const char *nm = lk_ws_tr(re_wheel_items[cur]); ws_text((int)mx - ws_tw(nm) / 2, (int)(my - R - 14), nm, WS_GOLD, 0); }   /* the chosen tool's name above the wheel */
 }
+static int re_cardsplit(const char *t, int w, char *a, char *b, size_t n) {   /* (2026-12-22) a card's name on one or two lines: 1 = a holds it, 2 = a / b.  It breaks at a space, after a hyphen or at a soft hyphen (U+00AD, only in the "card:..." words of ui.json: 'Stein|block' -> 'Stein-' / 'block'); a name that does not fit even so takes the best break and is cut by ws_text */
+    char one[96]; size_t o = 0; int best = 1 << 30; for (const char *q = t; *q && o + 1 < sizeof one; q++) { if ((uint8_t)q[0] == 0xC2 && (uint8_t)q[1] == 0xAD) { q++; continue; } one[o++] = *q; } one[o] = 0;
+    snprintf(a, n, "%s", one); b[0] = 0; if (ws_tw(one) <= w) return 1;
+    for (const char *q = t; *q; q++) { const int sh = (uint8_t)q[0] == 0xC2 && (uint8_t)q[1] == 0xAD; const int jp = (uint8_t)q[0] >= 0xE3 && (uint8_t)q[0] < 0xEA && !strstr("ーぁぃぅぇぉゃゅょっァィゥェォャュョッ", (char[4]){ q[0], q[1], q[2], 0 });   /* Japanese: a break before any sign but the small ones */
+        if (q == t || !(sh || jp || *q == ' ' || *q == '-') || !q[sh ? 2 : 1]) continue;
+        char l[96], r[96]; size_t k = 0; for (const char *p = t; p < q && k + 2 < sizeof l; p++) { if ((uint8_t)p[0] == 0xC2 && (uint8_t)p[1] == 0xAD) { p++; continue; } l[k++] = *p; } if (*q != ' ' && !jp) l[k++] = '-'; l[k] = 0;
+        k = 0; for (const char *p = q + (sh ? 2 : jp ? 0 : 1); *p && k + 1 < sizeof r; p++) { if ((uint8_t)p[0] == 0xC2 && (uint8_t)p[1] == 0xAD) { p++; continue; } r[k++] = *p; } r[k] = 0;
+        const int wl = ws_tw(l), wr = ws_tw(r), m = wl > wr ? wl : wr; if (m < best) { best = m; snprintf(a, n, "%s", l); snprintf(b, n, "%s", r); } }
+    return b[0] ? 2 : 1; }
+static void re_namesout(int w) { int nc = 0; re_names = 0; for (int c = 0; c < RE_NCAT; c++) if (c != 3 && c != 5) for (int k = 0; re_items(c, k); k++) {
+    char nm[96], a[96], b[96]; snprintf(nm, sizeof nm, "%s", re_cardname(re_items(c, k))); if (RE_FIG(c)) { char *pp = strstr(nm, " ("); if (pp && pp > nm) *pp = 0; }
+    re_cardsplit(nm, w, a, b, sizeof a); if (re_items(c, 1) && (ws_tw(a) > w || ws_tw(b) > w)) { printf("retest: cut name\t%d\t%s\t%s\t%d\t%d\n", c, re_items(c, k), nm, ws_tw(a) > ws_tw(b) ? ws_tw(a) : ws_tw(b), w); nc++; } }
+    printf("retest: %d names cut (width %d)\n", nc, w); fflush(stdout); }
 static void lk_re_page(void) {
     { static int t = -2; if (t == -2) { const char *e = getenv("LANDSTALKER_REPLAN"); t = e && *e ? atoi(e) : -1; if (t >= 0) { re_lay[4] = 1; if (t > 0) re_z = t - 1; re_view = 0; } } }   /* test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures */
     const int LW = lk_ws_LW, LH = lk_ws_LH, X0 = 6, X1 = LW - 7, Y0 = lk_ws_edmode ? 4 : 29, Y1 = LH - 26;   /* own page: the tab bar's height for the room */
@@ -1470,12 +1501,13 @@ static void lk_re_page(void) {
             if (re_item != re_fglast || re_cat_sel != re_fgcat) { if (vsel < re_fgtop) re_fgtop = vsel - vsel % nc; if (vsel >= re_fgtop + nvis) re_fgtop = (vsel / nc - nrow + 1) * nc; re_fglast = re_item; re_fgcat = re_cat_sel; }
             if (re_fgtop > (nall + nc - 1) / nc * nc - nvis) re_fgtop = (nall + nc - 1) / nc * nc - nvis; if (re_fgtop < 0) re_fgtop = 0; re_fgnc = nc; k = re_fgtop;
             re_fgx0 = DX0; re_fgy0 = CY; re_fgx1 = DX1; re_fgy1 = DY1; }
-        const int k0 = k, one = !RE_FIG(re_cat_sel) && !re_items(re_cat_sel, 1), cwk = one ? IW : cw;   /* a tab with one card (Triggers, 2026-12-18): the card as wide as the drawer (German 'Auslösefläche' was cut) */
+        const int k0 = k, one = !RE_FIG(re_cat_sel) && !re_items(re_cat_sel, 1), cwk = one ? IW : cw; if (nc == 3 && !one && re_names) re_namesout(cw - 2);   /* a tab with one card (Triggers, 2026-12-18): the card as wide as the drawer (German 'Auslösefläche' was cut) */
         for (; k < nvs && (re_cat_sel != 3 || k < 3); k++) { const int ki = vis[k], px = LX + ((k - k0) % nc) * step, py = CY + ((k - k0) / nc) * rh; if (py + chh > DY1) break;
             re_pill(px, py, cwk, chh, RE_CARD); if (ki == re_item) re_frame(px - 1, py - 1, cwk + 2, chh + 2, WS_GOLD);
-            re_thumb(px + 3, py + 2, cwk - 6, chh - 17, re_items(re_cat_sel, ki), re_cat_sel);
             const char *nm = re_cardname(re_items(re_cat_sel, ki)); char sn[48]; if (RE_FIG(re_cat_sel)) { snprintf(sn, sizeof sn, "%s", nm); char *pp = strstr(sn, " ("); if (pp && pp > sn) { *pp = 0; nm = sn; } }   /* (2026-12-19: 'Orc (yellow)' -> 'Orc' on the card; the full name in the status line) */
-            { const int tw = ws_tw(nm); ws_text(px + (tw < cwk - 2 ? (cwk - tw) / 2 : 2), py + chh - 13, nm, ki == re_item ? WS_GOLD : RE_TXT, cwk - 4); }
+            { char l[2][96]; const int nl = re_cardsplit(nm, cwk - 2, l[0], l[1], sizeof l[0]);   /* (2026-12-22) long names on two lines, the picture a little lower */
+              re_thumb(px + 3, py + 2, cwk - 6, chh - 17 - (nl > 1 ? 11 : 0), re_items(re_cat_sel, ki), re_cat_sel);
+              for (int q = 0; q < nl; q++) { const int tw = ws_tw(l[q]); ws_text(px + (tw < cwk ? (cwk - tw) / 2 : 1), py + chh - 13 - (nl - 1 - q) * 11, l[q], ki == re_item ? WS_GOLD : RE_TXT, cwk - 2); } }
             ws_hit(px, py, px + cwk, py + chh, WSH_RE, REH_ITEM * 1000 + ki, NULL); yy = py + rh; }
         if (RE_SCR(re_cat_sel) && nall > k - k0) { char t[48]; snprintf(t, sizeof t, "%d-%d / %d", k0 + 1, k, nall); const int tw = ws_tw(t);   /* more cards than fit: which ones are shown */
             const int cy0 = fxe && fxe < DX1 - 14 - tw ? CY - 17 : DY1 - 14;   /* beside the filter when there is room (it covered the last row's names) */
@@ -2397,6 +2429,7 @@ static int lk_re_back(void) {   /* B / Escape: closes 'Show all' / the room list
 /* test aid LANDSTALKER_RESCRIPT (2026-12-11, bug test of look A2): one step per page pass, ';' between steps:
    U D L R A X Y B SEL START R2 R3 L3 = pad buttons (A = confirm, X = erase, Y = next tool, B = back), L2U L2D L2L L2R = L2 held + a direction,
    k<scancode> = key, c<x>,<y> / r<x>,<y> = left / right click at a LOGICAL point, d<x0>,<y0>,<x1>,<y1> = left drag from one logical point to another (press, move, release; 2026-12-18), v<x>,<y>,<d> = wheel there, s<name> = picture re_<name>.png
+   names = print the card names that are cut,
    (LANDSTALKER_SHOT_DIR; waits until the room is composed), w<n> = wait n page passes, t<text> = type into the field being typed ('_' = space, A ends it), Q = close the workshop.  Every step is printed ('retest: ...'). */
 static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {
     re_held = cur;   /* (2026-12-19: the status line's L3 detail) */
@@ -2431,6 +2464,7 @@ static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {
     if (tok[0] == 'L' && tok[1] == '2' && tok[2]) { const int b = tok[2] == 'U' ? SDL_CONTROLLER_BUTTON_DPAD_UP : tok[2] == 'D' ? SDL_CONTROLLER_BUTTON_DPAD_DOWN : tok[2] == 'L' ? SDL_CONTROLLER_BUTTON_DPAD_LEFT : SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
         return re_input_core(1u << b, (1u << b) | (1u << 29), -1, 0); }
     if (!strcmp(tok, "Q")) return -1;
+    if (!strcmp(tok, "names")) { re_names = 1; return 1; }
     if (tok[0] == 'k') return re_input_core(0, 0, atoi(tok + 1), 0);
     if (tok[0] == 't' && re_typing) { SDL_Event te; memset(&te, 0, sizeof te); te.type = SDL_TEXTINPUT; snprintf(te.text.text, sizeof te.text.text, "%s", tok + 1); for (char *q = te.text.text; *q; q++) if (*q == '_') *q = ' '; return lk_re_event(&te) | 1; }   /* t<text> = typed text while a field is being typed ('_' = space; 2026-12-18, the 'text' pages) */
     { int x = 0, y = 0, d = 0, ww = 0, wh = 0; SDL_Event ev; memset(&ev, 0, sizeof ev); SDL_GetWindowSize(s_window, &ww, &wh); if (ww <= 0 || wh <= 0) { ww = lk_ws_bw; wh = lk_ws_bh; }

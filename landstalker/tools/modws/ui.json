@@ -5265,7 +5265,7 @@
  "card:carpet": {
   "de": "Teppich",
   "fr": "Tapis",
-  "es": "Alfombra",
+  "es": "Alfom­bra",
   "it": "Tappeto",
   "ru": "Ковёр",
   "uk": "Килим",
@@ -5415,7 +5415,7 @@
  "card:castle_ward_r": {
   "de": "Spind 2",
   "fr": "Placard2",
-  "es": "Taquilla2",
+  "es": "Taqui­lla 2",
   "it": "Anta 2",
   "ru": "Шкаф 3",
   "uk": "Шафа 3",
@@ -5476,7 +5476,7 @@
   "de": "Spiegel",
   "fr": "Miroir",
   "es": "Espejo",
-  "it": "Specchio",
+  "it": "Spec­chio",
   "ru": "Зеркало",
   "uk": "Трюмо",
   "ko": "거울",
@@ -5497,8 +5497,8 @@
   "fr": "Rampe 1",
   "es": "Reja 1",
   "it": "Ringh. 1",
-  "ru": "Перила1",
-  "uk": "Перила1",
+  "ru": "Пери­ла 1",
+  "uk": "Пери­ла 1",
   "ko": "난간 1",
   "ja": "てすり1"
  },
@@ -5507,8 +5507,8 @@
   "fr": "Rampe 2",
   "es": "Reja 2",
   "it": "Ringh. 2",
-  "ru": "Перила2",
-  "uk": "Перила2",
+  "ru": "Пери­ла 2",
+  "uk": "Пери­ла 2",
   "ko": "난간 2",
   "ja": "てすり2"
  },
@@ -5586,7 +5586,7 @@
   "de": "Ablage",
   "fr": "Chevet",
   "es": "Mesilla",
-  "it": "Comodino",
+  "it": "Como­dino",
   "ru": "Тумба",
   "uk": "Тумба",
   "ko": "협탁",
@@ -7057,7 +7057,7 @@
   "fr": "Nappe",
   "es": "Mantel",
   "it": "Runner",
-  "ru": "Дорожка",
+  "ru": "Дорож­ка",
   "uk": "Доріжка",
   "ko": "식탁보",
   "ja": "ぬの"
@@ -7127,7 +7127,7 @@
   "fr": "Étagère 1",
   "es": "Balda B 1",
   "it": "Mensola 1",
-  "ru": "Стеллаж 1",
+  "ru": "Стел­лаж 1",
   "uk": "Стелаж 1",
   "ko": "책꽂이 1",
   "ja": "しょだな 1"
@@ -7137,7 +7137,7 @@
   "fr": "Étagère 2",
   "es": "Balda B 2",
   "it": "Mensola 2",
-  "ru": "Стеллаж 2",
+  "ru": "Стел­лаж 2",
   "uk": "Стелаж 2",
   "ko": "책꽂이 2",
   "ja": "しょだな 2"
@@ -7358,7 +7358,7 @@
   "es": "Peldaño",
   "it": "Gradino",
   "ru": "Ступень",
-  "uk": "Сходинка",
+  "uk": "Сходин­ка",
   "ko": "단",
   "ja": "だん"
  },
@@ -7535,9 +7535,9 @@
  "card:dg_pillar_palace": {
   "de": "Säule",
   "fr": "Colonne",
-  "es": "Columna",
+  "es": "Colum­na",
   "it": "Colonna",
-  "ru": "Колонна",
+  "ru": "Колон­на",
   "uk": "Колона",
   "ko": "기둥",
   "ja": "はしら"
@@ -8145,7 +8145,7 @@
  "card:kp:3": {
   "de": "Dämon",
   "fr": "Démon",
-  "es": "Demonio",
+  "es": "Demo­nio",
   "it": "Demone",
   "ru": "Демон",
   "uk": "Демон",
@@ -10747,8 +10747,8 @@
   "fr": "Bois",
   "es": "Madera",
   "it": "Legno",
-  "ru": "Деревянный",
-  "uk": "Дерев'яна",
+  "ru": "Дере­вянный",
+  "uk": "Дере­в'яна",
   "ko": "나무",
   "ja": "きの はこ"
  },
@@ -10757,17 +10757,17 @@
   "fr": "Plat",
   "es": "Plano",
   "it": "Piatto",
-  "ru": "Плоский",
-  "uk": "Плаский",
+  "ru": "Плос­кий",
+  "uk": "Плас­кий",
   "ko": "납작",
   "ja": "ひらたい"
  },
  "card:switch_round": {
   "de": "Rund",
   "fr": "Rond",
-  "es": "Redondo",
+  "es": "Re­dondo",
   "it": "Tondo",
-  "ru": "Круглый",
+  "ru": "Круг­лый",
   "uk": "Круглий",
   "ko": "둥근",
   "ja": "まるい"
@@ -10775,10 +10775,10 @@
  "card:switch_square": {
   "de": "Eckig",
   "fr": "Carré",
-  "es": "Cuadrado",
-  "it": "Quadrato",
-  "ru": "Квадратный",
-  "uk": "Квадратний",
+  "es": "Cua­drado",
+  "it": "Qua­drato",
+  "ru": "Квад­ратный",
+  "uk": "Квад­ратний",
   "ko": "네모",
   "ja": "しかくい"
  },
@@ -13858,7 +13858,7 @@
   "es": "Seto",
   "it": "Siepe",
   "ru": "Ограда",
-  "uk": "Огорожа",
+  "uk": "Ого­рожа",
   "ko": "울타리",
   "ja": "いけがき"
  },
@@ -13982,6 +13982,26 @@
   "ko": "그곳에는 이미 계단이 있습니다.",
   "ja": "そこには もう かいだんが ある。"
  },
+ "What stood there is taken out (no floor there any more).": {
+  "de": "Was dort stand, ist entfernt (dort ist kein Boden mehr).",
+  "fr": "Ce qui se trouvait ici est retiré (il n'y a plus de sol).",
+  "es": "Se quitó lo que había ahí (ya no hay suelo).",
+  "it": "Ciò che stava lì è stato tolto (non c'è più pavimento).",
+  "ru": "То, что здесь стояло, убрано (там больше нет пола).",
+  "uk": "Те, що тут стояло, прибрано (там більше немає підлоги).",
+  "ko": "그곳에 있던 것을 뺐습니다 (그곳에 바닥이 없습니다).",
+  "ja": "そこに あったものを とりのぞきました (もう ゆかが ありません)。"
+ },
+ "An object needs floor.": {
+  "de": "Ein Objekt braucht Boden.",
+  "fr": "Un objet a besoin de sol.",
+  "es": "Un objeto necesita suelo.",
+  "it": "Un oggetto ha bisogno del pavimento.",
+  "ru": "Объекту нужен пол.",
+  "uk": "Об'єкту потрібна підлога.",
+  "ko": "물체는 바닥이 필요합니다.",
+  "ja": "ものには ゆかが ひつようだよ。"
+ },
  "Exit taken out (no floor there any more).": {
   "de": "Ausgang entfernt (dort ist kein Boden mehr).",
   "fr": "Sortie retirée (il n'y a plus de sol ici).",
@@ -14001,5 +14021,607 @@
   "uk": "У цьому виході щось стоїть, кімнату не можна показати чи перевірити:",
   "ko": "이 출구에 무언가가 있어 방을 표시하거나 테스트할 수 없습니다:",
   "ja": "この でぐちに なにかが あって へやを ひょうじも テストも できない:"
+ },
+ "card:stone_block": {
+  "de": "Stein­block",
+  "es": "Bloque",
+  "ru": "Блок",
+  "uk": "Блок"
+ },
+ "card:stone_cube": {
+  "de": "Stein­würfel",
+  "ru": "Куб",
+  "uk": "Куб"
+ },
+ "card:stone_face": {
+  "de": "Stein­gesicht",
+  "fr": "Visage pierre",
+  "es": "Rostro",
+  "ru": "Лицо",
+  "uk": "Облич­чя"
+ },
+ "card:lighthouse": {
+  "de": "Leucht­turm"
+ },
+ "card:statue_bear": {
+  "de": "Bären­statue",
+  "ru": "Статуя, медв.",
+  "uk": "Статуя, ведм."
+ },
+ "card:statue_plinth": {
+  "de": "Denk­mal",
+  "fr": "Monu­ment",
+  "es": "Monu­mento",
+  "it": "Monu­mento",
+  "ru": "Памят­ник",
+  "uk": "Пам'ят­ник"
+ },
+ "card:dog_house": {
+  "de": "Hunde­hütte"
+ },
+ "card:planters": {
+  "de": "Blumen­trog",
+  "fr": "Jardi­nière",
+  "es": "Jardi­nera"
+ },
+ "card:flower_row": {
+  "de": "Tulpen­reihe",
+  "fr": "Tulipes",
+  "es": "Tuli­panes",
+  "ru": "Тюль­паны",
+  "uk": "Тюль­пани"
+ },
+ "card:stone_stack_tall": {
+  "de": "Stein­stapel",
+  "ru": "Клад­ка"
+ },
+ "card:stone_pier": {
+  "de": "Stein­sockel",
+  "ru": "Опора"
+ },
+ "card:table_gold": {
+  "de": "Gold­tisch"
+ },
+ "card:table_cloth": {
+  "de": "Tisch, Decke",
+  "es": "Mesa, mantel",
+  "it": "Tavolo, telo",
+  "ru": "Стол, скат.",
+  "uk": "Стіл, скат."
+ },
+ "card:table_boat": {
+  "de": "Schiffs­tisch",
+  "ru": "Стол кораб.",
+  "uk": "Стіл кораб."
+ },
+ "card:wardrobe_double": {
+  "de": "Doppel­schrank",
+  "ru": "Шкаф двойн.",
+  "uk": "Шафа подв."
+ },
+ "card:drawers": {
+  "de": "Kom­mode",
+  "fr": "Com­mode",
+  "it": "Casset­tiera"
+ },
+ "card:plate_rack": {
+  "de": "Teller­regal",
+  "fr": "Vais­selier",
+  "uk": "Полиця, посуд"
+ },
+ "card:spear_rack": {
+  "de": "Speer­ständer",
+  "it": "Rastrel­liera"
+ },
+ "card:bookshelf": {
+  "de": "Bücher­regal",
+  "fr": "Biblio­thèque",
+  "es": "Estan­tería",
+  "ru": "Полка книг",
+  "uk": "Полиця книг"
+ },
+ "card:crystal_ball": {
+  "de": "Kristall­kugel",
+  "ru": "Шар хруст.",
+  "uk": "Куля кришт."
+ },
+ "card:angel": {
+  "de": "Engels­statue"
+ },
+ "card:brazier": {
+  "de": "Feuer­schale",
+  "ru": "Жаров­ня",
+  "uk": "Жаров­ня"
+ },
+ "card:cauldron": {
+  "de": "Feuer­kessel",
+  "fr": "Chau­dron",
+  "es": "Caldero",
+  "it": "Calde­rone",
+  "ru": "Котёл огня",
+  "uk": "Казан вогню"
+ },
+ "card:fire_cup": {
+  "de": "Feuer­pokal",
+  "ru": "Кубок огня",
+  "uk": "Кубок вогню"
+ },
+ "card:fire_chalice": {
+  "de": "Feuer­kelch",
+  "ru": "Чаша огня"
+ },
+ "card:dragon_statue": {
+  "de": "Drache",
+  "fr": "Dragon, statue",
+  "es": "Dragón, estat."
+ },
+ "card:crystal_orb": {
+  "de": "Kugel­ständer",
+  "fr": "Orbe, socle",
+  "ru": "Шар на ст.",
+  "uk": "Куля на ст."
+ },
+ "card:tentacles": {
+  "de": "Tentakel Auge",
+  "fr": "Œil à tent.",
+  "es": "Ojo tent.",
+  "it": "Occhio tent.",
+  "ru": "Глаз",
+  "uk": "Око",
+  "ja": "しょくしゅ"
+ },
+ "card:logs": {
+  "de": "Holz­stapel",
+  "it": "Catasta",
+  "ru": "Полен­ница"
+ },
+ "card:girl": {
+  "de": "Mäd­chen",
+  "ru": "Девоч­ка",
+  "uk": "Дівчин­ка"
+ },
+ "card:madame_yard": {
+  "de": "Mme Yard",
+  "fr": "Mme Yard",
+  "es": "Mme Yard",
+  "it": "Mme Yard"
+ },
+ "card:kayla_in_bath": {
+  "de": "Kayla, Wanne",
+  "fr": "Kayla, bain",
+  "es": "Kayla, baño",
+  "it": "Kayla, vasca"
+ },
+ "card:man_blue_shirt": {
+  "de": "Blaues Hemd",
+  "fr": "Che­mise bl.",
+  "es": "Camisa azul",
+  "it": "Camicia blu",
+  "ru": "Синяя рубаха",
+  "uk": "Синя сороч.",
+  "ja": "あおい シャツ"
+ },
+ "card:princess": {
+  "de": "Prin­zessin",
+  "fr": "Prin­cesse",
+  "it": "Princi­pessa",
+  "ru": "Прин­цесса",
+  "uk": "Прин­цеса"
+ },
+ "card:magic_fox": {
+  "de": "Zauber­fuchs",
+  "fr": "Renard mag.",
+  "ru": "Лиса маг."
+ },
+ "card:duke_chair": {
+  "de": "Herzog, Stuhl",
+  "fr": "Duc, chaise",
+  "es": "Duque, silla",
+  "it": "Duca, sedia",
+  "uk": "Герцог, стіл.",
+  "ja": "こうしゃく"
+ },
+ "card:girl_intro": {
+  "de": "Mäd­chen",
+  "ru": "Девоч­ка",
+  "uk": "Дівчин­ка"
+ },
+ "card:lizard_green": {
+  "de": "Echsen­mann",
+  "it": "Lucer­tola"
+ },
+ "card:lizard_red": {
+  "de": "Echsen­mann",
+  "it": "Lucer­tola"
+ },
+ "card:lizard_blue": {
+  "de": "Echsen­mann",
+  "it": "Lucer­tola"
+ },
+ "card:reaper_black": {
+  "de": "Sensen­mann",
+  "fr": "Fau­cheuse",
+  "it": "Mieti­tore"
+ },
+ "card:reaper_yellow": {
+  "de": "Sensen­mann",
+  "fr": "Fau­cheuse",
+  "it": "Mieti­tore"
+ },
+ "card:reaper_3": {
+  "de": "Sensen­mann 3",
+  "fr": "Fauch. 3",
+  "it": "Mieti­tore 3"
+ },
+ "card:ghost_spawner_white": {
+  "de": "Geister­quelle",
+  "fr": "Source fant.",
+  "es": "Fuente fant.",
+  "it": "Fonte fant.",
+  "ru": "Источ. призр.",
+  "uk": "Джер. прив."
+ },
+ "card:ghost_spawner_gray": {
+  "de": "Geister­quelle",
+  "fr": "Source fant.",
+  "es": "Fuente fant.",
+  "it": "Fonte fant.",
+  "ru": "Источ. призр.",
+  "uk": "Джер. прив."
+ },
+ "card:ghost_spawner_metal": {
+  "de": "Geister­quelle",
+  "fr": "Source fant.",
+  "es": "Fuente fant.",
+  "it": "Fonte fant.",
+  "ru": "Источ. призр.",
+  "uk": "Джер. прив."
+ },
+ "card:spectre_gray": {
+  "de": "Ge­spenst"
+ },
+ "card:spectre_orange": {
+  "de": "Ge­spenst"
+ },
+ "card:spectre_purple": {
+  "de": "Ge­spenst"
+ },
+ "card:signpost_1": {
+  "de": "Weg­weiser",
+  "fr": "Pan­neau",
+  "ru": "Указа­тель",
+  "uk": "Вказів­ник"
+ },
+ "card:signpost_2": {
+  "de": "Weg­weiser",
+  "fr": "Pan­neau",
+  "ru": "Указа­тель",
+  "uk": "Вказів­ник"
+ },
+ "card:signpost_3": {
+  "de": "Weg­weiser",
+  "fr": "Pan­neau",
+  "ru": "Указа­тель",
+  "uk": "Вказів­ник"
+ },
+ "card:goddess_statue": {
+  "de": "Göttin",
+  "fr": "Déesse",
+  "it": "Statua, dea"
+ },
+ "card:boulder": {
+  "de": "Fels­block"
+ },
+ "card:stone_ball": {
+  "de": "Stein­kugel",
+  "ru": "Шар"
+ },
+ "card:platform_wood": {
+  "de": "Platte Holz",
+  "fr": "Plat. en bois",
+  "es": "Plat. madera",
+  "it": "Piatt. legno",
+  "ru": "Платф. дерев.",
+  "uk": "Платф. дерев."
+ },
+ "card:platform_yellow": {
+  "de": "Platte gelb",
+  "fr": "Plat. jaune",
+  "es": "Plat. amar.",
+  "it": "Piatt. gialla",
+  "ru": "Платф. жёлт.",
+  "uk": "Платф. жовта"
+ },
+ "card:ground": {
+  "fr": "Hau­teurs"
+ },
+ "card:barrel": {
+  "fr": "Ton­neau"
+ },
+ "card:stool": {
+  "fr": "Tabou­ret",
+  "es": "Tabu­rete"
+ },
+ "card:bunk": {
+  "fr": "Cou­chette"
+ },
+ "card:knight": {
+  "fr": "Cheva­lier",
+  "es": "Caba­llero",
+  "it": "Cava­liere"
+ },
+ "card:fara_stake": {
+  "fr": "Fara, poteau",
+  "es": "Fara, poste",
+  "it": "Fara, palo",
+  "uk": "Фара, стовп",
+  "ja": "ぼうの ファラ"
+ },
+ "card:skeleton_priest": {
+  "fr": "Prêtre mort",
+  "es": "Sacer. muerto",
+  "it": "Sacer. morto",
+  "ru": "Скелет, свящ.",
+  "uk": "Скелет, свящ.",
+  "ja": "ガイコツ しんぷ"
+ },
+ "card:knight_teal": {
+  "fr": "Cheva­lier",
+  "es": "Caba­llero",
+  "it": "Cava­liere"
+ },
+ "card:knight_white": {
+  "fr": "Cheva­lier",
+  "es": "Caba­llero",
+  "it": "Cava­liere"
+ },
+ "card:knight_gold": {
+  "fr": "Cheva­lier",
+  "es": "Caba­llero",
+  "it": "Cava­liere"
+ },
+ "card:ghost_gray": {
+  "fr": "Fan­tôme",
+  "es": "Fan­tasma",
+  "it": "Fan­tasma",
+  "ru": "Приз­рак"
+ },
+ "card:ghost_green": {
+  "fr": "Fan­tôme",
+  "es": "Fan­tasma",
+  "it": "Fan­tasma",
+  "ru": "Приз­рак"
+ },
+ "card:ghost_blue": {
+  "fr": "Fan­tôme",
+  "es": "Fan­tasma",
+  "it": "Fan­tasma",
+  "ru": "Приз­рак"
+ },
+ "card:skeleton_white": {
+  "fr": "Sque­lette",
+  "es": "Esque­leto",
+  "it": "Schele­tro"
+ },
+ "card:skeleton_purple": {
+  "fr": "Sque­lette",
+  "es": "Esque­leto",
+  "it": "Schele­tro"
+ },
+ "card:skeleton_green": {
+  "fr": "Sque­lette",
+  "es": "Esque­leto",
+  "it": "Schele­tro"
+ },
+ "card:mushroom_green": {
+  "fr": "Champi­gnon"
+ },
+ "card:mushroom_red": {
+  "fr": "Champi­gnon"
+ },
+ "card:mushroom_black": {
+  "fr": "Champi­gnon"
+ },
+ "card:golem_statue": {
+  "fr": "Golem, statue",
+  "es": "Gólem, estat."
+ },
+ "card:jetty": {
+  "es": "Muelle"
+ },
+ "card:table_small": {
+  "es": "Mesita"
+ },
+ "card:armour": {
+  "es": "Arma­dura",
+  "it": "Arma­tura",
+  "ru": "Дос­пехи",
+  "uk": "Обла­дунок"
+ },
+ "card:lad:ladder_rock": {
+  "es": "Esca­lera",
+  "ru": "Лест­ница",
+  "uk": "Драби­на"
+ },
+ "card:priest": {
+  "es": "Sacer­dote",
+  "it": "Sacer­dote",
+  "ru": "Свя­щенник",
+  "uk": "Свя­щеник"
+ },
+ "card:man_in_bed": {
+  "es": "Señor, cama",
+  "ru": "Мужч., кровать",
+  "ja": "ベッドの ひと"
+ },
+ "card:chef": {
+  "es": "Coci­nero"
+ },
+ "card:sailor": {
+  "es": "Mari­nero",
+  "it": "Mari­naio"
+ },
+ "card:church_priest": {
+  "es": "Sacer­dote",
+  "it": "Sacer­dote",
+  "ru": "Свя­щенник",
+  "uk": "Свя­щенник"
+ },
+ "card:unicorn_blue": {
+  "es": "Uni­cornio",
+  "it": "Uni­corno",
+  "ru": "Едино­рог",
+  "uk": "Єдино­ріг"
+ },
+ "card:unicorn_red": {
+  "es": "Uni­cornio",
+  "it": "Uni­corno",
+  "ru": "Едино­рог",
+  "uk": "Єдино­ріг"
+ },
+ "card:unicorn_green": {
+  "es": "Uni­cornio",
+  "it": "Uni­corno",
+  "ru": "Едино­рог",
+  "uk": "Єдино­ріг"
+ },
+ "card:kp:47": {
+  "es": "Demo­nio 2"
+ },
+ "card:bush": {
+  "it": "Cespu­glio"
+ },
+ "card:table_laid": {
+  "it": "Tavola pronta",
+  "ru": "Стол накр.",
+  "uk": "Стіл накр."
+ },
+ "card:mummy_white": {
+  "it": "Mum­mia"
+ },
+ "card:mummy_green": {
+  "it": "Mum­mia"
+ },
+ "card:mummy_red": {
+  "it": "Mum­mia"
+ },
+ "card:quake_gray": {
+  "it": "Terre­moto",
+  "ru": "Земле­тряс",
+  "uk": "Земле­трус"
+ },
+ "card:quake_gold": {
+  "it": "Terre­moto",
+  "ru": "Земле­тряс",
+  "uk": "Земле­трус"
+ },
+ "card:kp:26": {
+  "it": "Ma­schera"
+ },
+ "card:big_tree": {
+  "ru": "Дерево бол."
+ },
+ "card:well": {
+  "ru": "Коло­дец",
+  "uk": "Крини­ця"
+ },
+ "card:well_round": {
+  "ru": "Кругл. колод.",
+  "uk": "Кругла крин."
+ },
+ "card:table_long": {
+  "ru": "Стол длин."
+ },
+ "card:glass_cabinet": {
+  "ru": "Вит­рина"
+ },
+ "card:lectern": {
+  "ru": "Кафед­ра"
+ },
+ "card:crystal": {
+  "ru": "Крис­талл"
+ },
+ "card:massan_bear_male": {
+  "ru": "Массан, медв.",
+  "uk": "Массан, ведм."
+ },
+ "card:boy": {
+  "ru": "Маль­чик",
+  "uk": "Хлоп­чик"
+ },
+ "card:man_1": {
+  "ru": "Мужч. 1"
+ },
+ "card:woman_1": {
+  "ru": "Женщ. 1"
+ },
+ "card:massan_bear_child": {
+  "ru": "Массан, медв.",
+  "uk": "Массан, ведм."
+ },
+ "card:gumi_bear_female": {
+  "ru": "Гуми, медв."
+ },
+ "card:old_lady": {
+  "ru": "Ста­рушка"
+ },
+ "card:gumi_bear_male": {
+  "ru": "Гуми, медв."
+ },
+ "card:gumi_bear_child": {
+  "ru": "Гуми, медв."
+ },
+ "card:gumi_bear_praying": {
+  "ru": "Гуми, медв."
+ },
+ "card:massan_bear_praying": {
+  "ru": "Массан, медв.",
+  "uk": "Массан, ведм."
+ },
+ "card:massan_bear_female": {
+  "ru": "Массан, медв.",
+  "uk": "Массан, ведм."
+ },
+ "card:woman_2": {
+  "ru": "Женщ. 2"
+ },
+ "card:man_2": {
+  "ru": "Мужч. 2"
+ },
+ "card:woman_3": {
+  "ru": "Женщ. 3"
+ },
+ "card:moralis": {
+  "ru": "Мора­лис"
+ },
+ "card:friday": {
+  "ru": "Фрай­дей",
+  "uk": "Фрай­дей",
+  "ko": "프라이­데이"
+ },
+ "card:giant_purple": {
+  "ru": "Вели­кан",
+  "uk": "Веле­тень"
+ },
+ "card:giant_brown": {
+  "ru": "Вели­кан",
+  "uk": "Веле­тень"
+ },
+ "card:giant_black": {
+  "ru": "Вели­кан",
+  "uk": "Веле­тень"
+ },
+ "card:sacred_tree": {
+  "ru": "Дерево свящ.",
+  "uk": "Дерево свящ."
+ },
+ "card:kp:41": {
+  "ru": "Решёт­ка"
+ },
+ "card:kp:31": {
+  "uk": "Візе­рунок"
+ },
+ "card:kp:32": {
+  "uk": "Намис­то"
  }
 }
