@@ -128,8 +128,8 @@ func _busy() -> bool:
 func _cut_goal() -> Vector2:
 	return Vector2.ZERO if lock.is_empty() else _flat(lock)
 
-# Right stick pressed (R3) = the whole fight feel on / off, left stick pressed (L3) = shaking of the camera / camera and pad / off, keys 1 .. 5 = its parts (massan.gd `feel`)
-const PARTS := ["hit", "early", "step", "dodge", "run"]
+# Right stick pressed (R3) = the whole fight feel on / off, left stick pressed (L3) = shaking of the camera / camera and pad / off, keys 1 .. 6 = its parts (massan.gd `feel`)
+const PARTS := ["hit", "early", "step", "dodge", "run", "narrow"]
 func _unhandled_input(ev: InputEvent) -> void:
 	super(ev)
 	if testing:
@@ -148,7 +148,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			else:
 				feel.shake = false
 				feel.rumble = false
-	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode >= KEY_1 and ev.keycode <= KEY_5:
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode >= KEY_1 and ev.keycode <= KEY_6:
 		var k: String = PARTS[ev.keycode - KEY_1]
 		feel[k] = not feel[k]
 	else:
@@ -175,7 +175,7 @@ func _say(text: String) -> void:
 func _feel_line() -> String:
 	var on := PARTS.filter(func(k): return feel[k])
 	var what := "NEW" if on.size() == PARTS.size() else "OLD" if on.is_empty() else ", ".join(on)
-	return "\nR3 (press right stick): fight feel %s   L3 (left stick): shaking %s   keys 1-5: hit, early press, step, dodge, run" % [what, "off" if not feel.shake else "camera + pad" if feel.rumble else "camera"]
+	return "\nR3 (press right stick): fight feel %s   L3 (left stick): shaking %s   keys 1-6: hit, early press, step, dodge, run, narrow escape" % [what, "off" if not feel.shake else "camera + pad" if feel.rumble else "camera"]
 
 func _update_label() -> void:
 	super()
@@ -495,6 +495,9 @@ var flip_wish := 0                    # passes the button press is still remembe
 var dodge_held := false
 var flip_rest := 0
 
+func _dodged() -> void:               # training.gd: a roll or somersault begins here
+	pass
+
 func _untouchable() -> bool:
 	return (flip_f >= FLIP_SAFE.x and flip_f <= FLIP_SAFE.y) or (roll_f >= ROLL_SAFE.x and roll_f <= ROLL_SAFE.y)
 
@@ -544,6 +547,7 @@ func _update_dodge() -> void:
 		if mv.y > 0.4 and mv.y >= absf(mv.x):            # only with the stick back (user); to the sides the roll will come here
 			flip_wish = 0
 			flip_f = 0.0
+			_dodged()
 			stab_f = -1.0
 			flip_dir = -_flat(lock).normalized()
 			vel = Vector2.ZERO
@@ -552,6 +556,7 @@ func _update_dodge() -> void:
 		elif absf(mv.x) > 0.4 and absf(mv.x) > absf(mv.y):
 			flip_wish = 0
 			roll_f = 0.0
+			_dodged()
 			stab_f = -1.0
 			var ahead := _flat(lock).normalized()
 			roll_dir = Vector2(-ahead.y, ahead.x) * signf(mv.x)
