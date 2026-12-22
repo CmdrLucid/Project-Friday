@@ -3,14 +3,14 @@ extends "res://main.gd"
 #   SLIME_OUT=<folder> SLIME_VIEW=clips|colours|sprite|fight [SLIME_FRAMES=264] [SLIME_STEP=2] godot --path remake/godot res://slime.tscn --disable-vsync
 # clips: crawl, jump and shiver beside Nigel; colours: the six types; sprite: the drawn poses in the game's own camera direction;
 # fight: Nigel hits twice, the third stroke pops it.
-const KINDS := {60: ["909090", "484848"], 61: ["4890d8", "2448b4"], 62: ["b49048", "904800"], 129: ["fcfc48", "fc9000"], 130: ["24b46c", "246c00"], 131: ["9000fc", "4800b4"]}
+# palette of the ROM: 60 909090 484848, 61 4890d8 2448b4, 62 b49048 904800, 129 fcfc48 fc9000, 130 24b46c 246c00, 131 9000fc 4800b4;
+# toned to the painted world (a little warmer and less pure, the white one milky)
+const KINDS := {60: ["c4cac6", "5d6470"], 61: ["52a0dc", "1f459c"], 62: ["c08c40", "74390c"], 129: ["f4dc48", "d57c10"], 130: ["34b57e", "125c3c"], 131: ["9c48e0", "431698"]}
 
 static func dress(model: Node3D, kind: int) -> MeshInstance3D:
 	# The shader replaces the plain material of the GLB, the two solid parts take the palette's colours.
 	var light := Color(KINDS[kind][0])
 	var dark := Color(KINDS[kind][1])
-	if kind == 60:
-		light = Color("a9acb4")
 	for item in model.find_children("*", "MeshInstance3D", true, false):
 		var inst := item as MeshInstance3D
 		for i in inst.mesh.get_surface_count():
@@ -35,7 +35,46 @@ static func dress(model: Node3D, kind: int) -> MeshInstance3D:
 	caster.mesh = seen.mesh
 	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	seen.add_child(caster)
+	# Where it touches: a soft dark patch, and in the shadow a pool of the light that came through the jelly.
+	for part in [["Contact", Vector2.ZERO, 34.0, Color(0.10, 0.09, 0.13), "blend_mul"], ["Glow", Vector2(4.6, -6.6), 19.0, light * 0.26, "blend_add"]]:
+		var quad := MeshInstance3D.new()
+		quad.name = part[0]
+		var pm := PlaneMesh.new()
+		pm.size = Vector2.ONE * part[2]
+		quad.mesh = pm
+		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var fm := ShaderMaterial.new()
+		fm.shader = Shader.new()
+		fm.shader.code = FLOOR_SHADER % [part[4], "mix(vec3(1.0), tone, a * 0.78 * power)" if part[0] == "Contact" else "tone * a * a * power"]
+		fm.set_shader_parameter("tone", Vector3(part[3].r, part[3].g, part[3].b))
+		quad.material_override = fm
+		quad.set_meta("away", part[1])
+		model.add_child(quad)
 	return seen
+
+const FLOOR_SHADER := """
+shader_type spatial;
+render_mode unshaded, %s, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec3 tone;
+uniform float power = 1.0;
+void fragment() {
+	float r = length(UV - 0.5) * 2.0;
+	float a = pow(1.0 - smoothstep(0.42, 1.0, r), 1.3);
+	ALBEDO = %s;
+}
+"""
+
+static func ground(model: Node3D, height: float, power := 1.0) -> void:
+	# The patches stay on the floor while the figure is `height` above it, wider and weaker the higher it is.
+	# `away` is a direction of the world (the sun's), the figure may be turned.
+	for key in ["Contact", "Glow"]:
+		var quad := model.get_node_or_null(key) as MeshInstance3D
+		if quad == null:
+			continue
+		var away: Vector2 = quad.get_meta("away") * (1.0 + height * 0.09)
+		var flat := Vector3(away.x, 0, away.y).rotated(Vector3.UP, -model.rotation.y)
+		quad.position = Vector3(flat.x, 0.22 - height, flat.z)
+		(quad.material_override as ShaderMaterial).set_shader_parameter("power", power / (1.0 + height * (0.35 if key == "Contact" else 0.08)))
 
 static func follow(seen: MeshInstance3D) -> void:
 	var caster := seen.get_node("Shade") as MeshInstance3D
@@ -65,10 +104,10 @@ class Pop extends Node3D:
 		drops.instance_count = DROPS + 1
 		var m := ShaderMaterial.new()
 		m.shader = load("res://slime.gdshader")
-		m.set_shader_parameter("light", Color("a9acb4") if kind == 60 else Color(KINDS[kind][0]))
+		m.set_shader_parameter("light", Color(KINDS[kind][0]))
 		m.set_shader_parameter("dark", Color(KINDS[kind][1]))
 		m.set_shader_parameter("middle", 0.0)
-		m.set_shader_parameter("body", 0.5)
+		m.set_shader_parameter("body", 0.55)
 		for shade in [false, true]:
 			var inst := MultiMeshInstance3D.new()
 			inst.multimesh = drops
@@ -138,6 +177,7 @@ func _pose(d: Dictionary, clip: String, f: float, forward := 0.0, up := 0.0) -> 
 	d.ap.seek(f / 60.0, true)
 	follow(d.seen)
 	d.node.position = d.home + Vector3(sin(d.turn), 0, cos(d.turn)) * forward + Vector3.UP * up
+	ground(d.node, up)
 
 func _place(f: int) -> void:
 	if view == "clips":

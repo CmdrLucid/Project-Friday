@@ -10,7 +10,8 @@ Sound ids: $53 jump (HandleJump_JumpSoundId $003FCC), $51 sword swing (GameStart
 import os, subprocess, sys, wave
 import numpy as np
 
-SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48, "talk_dog": 0x46, "talk_hen": 0x45, "jump": 0x53}
+SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48, "talk_dog": 0x46, "talk_hen": 0x45, "jump": 0x53,
+          "foe_hit": 0x67, "foe_die": 0x66, "hurt": 0x61, "door": 0x55}
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker")
 
 def main():

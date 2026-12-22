@@ -14,7 +14,7 @@
 | 8 | Massan hen and dog | 2026-12-21 review open | `recipes/massan_animals.py` | Room 592, detailed models with Stand and Walk. See [measurements](MODELS.md#massan-animals-2026-12-21-review-open). |
 | 9 | Friday | 2026-12-22 base model for review | `recipes/friday/model02.py` | [Separate static study](MODELS.md#friday-base-model-02-2026-12-22-review-open). |
 | 10 | Old man | 2026-12-22 OK by the user (walk, speed, hand) | `recipes/old_man.py`, `recipes/old_man_walk.py` | [Green tunic, separate walking stick, Stand + Walk](MODELS.md#old-man-rig-and-walk-2026-12-22-review-open). |
-| 11 | Slime (six colours) | 2026-12-22 look and moves OK by the user, hit + pop for review | `recipes/slime.py`, `godot/slime.gd`, `godot/slime.gdshader` | [Clear jelly, morph targets](MODELS.md#slime-2026-12-22-look-and-moves-ok-by-the-user-hit-and-pop-review-open). |
+| 11 | Slime (six colours) | 2026-12-22 moves + pop OK by the user, painted look for review | `recipes/slime.py`, `godot/slime.gd`, `godot/slime.gdshader` | [Clear jelly, morph targets](MODELS.md#slime-2026-12-22-moves-and-pop-ok-by-the-user-painted-look-review-open). |
 
 Approval log:
 - 2026-12-21. [Square props](MODELS.md#massan-square-props-2026-12-21-review-open) ready for review. One repeated pine, one round shrub with a second shape for making continuous 16-unit hedges and a praying villager statue with a low plinth. The original 48-unit height is available separately.
