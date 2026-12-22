@@ -731,15 +731,20 @@ FINAL = with material, approved by the user.
 - Church 597: book bench along the wall (four sections), lectern and angel (geometry exists), carpet. Inn 598: counter with runner, bell / plate and flower vase, log stairs, mats.
 - Small things: blue flask, stone idol, bowl, wooden figure, flower vase. Wall: spears, axe, round shield, masks, metal plate, green cloth picture, fern, fringed hanging, rope garlands, paper notes, church windows.
 
-## Orc (2026-12-22, review open)
+## Orc (2026-12-22, model OK by the user, motion review open)
 
 - Entity types 4 `orc_yellow`, 5 `orc_dark_red`, 6 `orc_light_red`, all sprite graphic $13 (6 animations: 0 / 1 walk back / front, 2 / 3 blow back / front, 4 / 5 one crouching pose each, meaning not traced). Bent back with a high hump, head low in front of the chest, skullcap with two horns, pink eyes, plate on HIS left shoulder, strap from there to the right hip, grey belt, ragged striped kilt, bands on arms and ankles, bare feet. The axe is in his LEFT hand in the front and the back rows (user: it is an axe): pale fan blade, round golden weight on the back. The standing frames are cut off at 32 pixels, the left arm is completed from walk frame 1.1.
 - Own additions: tusks, ears, teeth, rivets, studs, buckle, spike on the plate, eye colour of the two red ones (their palettes have no pink).
-- Static model only, no rig, not in the Godot scene. 31.38 units to the horn tips (Nigel 31.73 to the crown), 27.8 wide, soles flat on z = 0. Orc 59,584 triangles and Axe 5,720 as two objects, about 1.6 MB per colour. That is roughly twice the other figures: thin it out when rigging.
+- 31.38 units to the horn tips (Nigel 31.73 to the crown), 27.8 wide, soles flat on z = 0. Thinned part by part (`thin()`, user wish) from 65,556 to 35,023 triangles, orc and axe as two objects, 1.5 MB per colour with the clips. Kilt, bands and blade are left alone, their colours meet edge to edge and would tear.
 - Arms checked with `lib/joints.py`: left wrist 12.6 degrees sideways, right 0, both hands on the wrist.
-- Local output `orc/` (pictures, .blend), `game/near/orc/Orc_yellow.glb`, `Orc_dark_red.glb`, `Orc_light_red.glb`. Options `--only yellow`, `--preview`, `--hands` (close-ups), `--line` (three colours beside Nigel).
+- `recipes/orc_moves.py` adds the rig (23 bones) and three clips at 60 fps, all in place, and writes the game files `game/near/orc/Orc_yellow.glb`, `Orc_dark_red.glb`, `Orc_light_red.glb`:
+  Stand 120 frames (breathing), Walk 60 frames (9.67 units of ground per cycle, `ground_units_per_second` in the GLB, scale the clip with the speed), Attack 96 frames: wind-up on one leg to 35, blade lands at 47 (`attack_hit_frame`), stays down to 62, back in the stance at the end. The lunge is in the clip, the figure's origin does not move.
+- Measured on every frame: no arm outside the natural limits, soles on the floor, slip at most 0.033 units per frame, axe never through body, kilt or floor (lowest 0.35 at the blow), no thigh through the kilt. The kilt hangs on six bones that follow the thighs (front, side, back), the thighs are slimmer where it always hides them, the shoulder plate takes 60 % of the arm's turn, the shoulder rises with a lifted arm.
+- Loads in Godot 4.7.2 with all clips. Not in a scene yet. Missing for the training ground: being hit, falling, his health and behaviour. The original crouching pose (animations 4 / 5) is not built.
+- Local output of `orc.py`: `orc/` (pictures, static GLB, .blend). Options `--only yellow`, `--preview`, `--hands` (close-ups), `--line` (three colours beside Nigel).
 
       flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/orc.py" -- --preview
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/orc_moves.py"
 
 ## Massan interiors: the models  (2026-12-22; `remake/lib/gameprop.py`, `homeprops.py`; output `~/.landstalker_remake/assets/<recipe>/<Name>.glb`)
 - Rule: origin = centre of the footprint on the floor, front to -y (game south), game units; wall pieces hang in front of the plane y = 0, z 0 = lowest point. Log_Stairs: origin at the foot line, climbs to +y.

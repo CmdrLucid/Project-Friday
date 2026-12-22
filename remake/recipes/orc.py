@@ -217,7 +217,7 @@ def kilt():
                 far = max(far, 20-h[3])
         return far
     top = [max(reach(tau*i/n, z) for z in (13.7, 14.2, 14.7)) for i in range(n)]
-    hips = [max(reach(tau*i/n, z)*k for z, k in ((13, 1), (11.5, .98), (10, .97), (8.6, .95))) for i in range(n)]
+    hips = [max(reach(tau*i/n, z)*k for z, k in ((13, 1), (11.5, 1), (10, 1), (8.6, 1), (7.6, 1), (7, 1))) for i in range(n)]
     for _ in range(3):
         top = [max(top[i], (top[i-1]+top[(i+1) % n])/2) for i in range(n)]
         hips = [max(hips[i], (hips[i-1]+hips[(i+1) % n])/2) for i in range(n)]
@@ -230,7 +230,7 @@ def kilt():
         w, h = 6.0+1.35*smooth(u), 5.35+1.25*smooth(u)
         q = 1/sqrt((sin(t)/w)**2+(cos(t)/h)**2)
         k = smooth(u*3.2)
-        q = (pick(top, t)+.2)*(1-k)+max(q, pick(hips, t)+.42)*k+fold
+        q = (pick(top, t)+.2)*(1-k)+max(q, pick(hips, t)+.55)*k+fold
         return V((q*sin(t), .5-q*cos(t), 0))
     tooth = [.9, .1, .75, .3, 1.0, .0, .55, .15, .8, .35, .95, .05, .65, .2]
     def hem(t):
@@ -489,14 +489,40 @@ def axe(grip, along, down):
         return front+back[::-1]
     def shell(col, stops, light_):
         sculpt.mesh.surface([[sculpt.vertex(p, col, light_) for p in ring(f)] for f in stops])
+    sculpt.group = 'Blade'      # two colours meet edge to edge: never thinned
     shell(blade, [0, .15, .3, .45, .58, .7], .93)
     shell(steel, [.7, .72, .86, 1.0], 1.0)
+    sculpt.group = 'Axe'
     for o in (1.0, -1.0):       # rivets
         for q in (-.55, .55):
             egg(honey, at(H+q, 1.75, o*.58), (.24, .24, .24), n=9, r=6)
 
 
-def build(name):
+THIN = {'Body': .5, 'Arm-1': .62, 'Arm1': .62, 'Leg-1': .75, 'Leg1': .75, 'Foot-1': .5, 'Foot1': .5, 'Head': .44, 'Ear-1': .3, 'Ear1': .3, 'Helmet': .42,
+        'Horn-1': .33, 'Horn1': .33, 'Belt': .5, 'Strap': .36, 'Plate': .42, 'Hand.R': .55, 'Hand.L': .55, 'Axe': .36}
+
+
+def thin(ob):
+    """Fewer triangles where the surface is flat, part by part.  Colours and baked shading stay (they are in the texture coordinates).
+    Not in the list: parts whose colours meet edge to edge (kilt, bands, blade), they would tear."""
+    bpy.context.view_layer.objects.active = ob
+    before = sum(len(p.vertices)-2 for p in ob.data.polygons)
+    for g in [g.name for g in ob.vertex_groups]:
+        if g not in THIN:
+            continue
+        i = ob.vertex_groups[g].index
+        own = {v.index for v in ob.data.vertices if v.groups and v.groups[0].group == i}
+        total = sum(len(p.vertices)-2 for p in ob.data.polygons)
+        part = sum(len(p.vertices)-2 for p in ob.data.polygons if p.vertices[0] in own)
+        m = ob.modifiers.new('Thin', 'DECIMATE')
+        m.vertex_group, m.vertex_group_factor, m.use_collapse_triangulate = g, 1000, True
+        m.ratio = 1-part*(1-THIN[g])/total
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    print(ob.name, 'thinned', before, '->', sum(len(p.vertices)-2 for p in ob.data.polygons), flush=True)
+
+
+def build(name, export=True):
+    global low, grip, along
     global skin, warm, crease, cloth, navy, light, teal, rim, iris
     skin, warm, crease, cloth, navy, light, teal, rim, iris = COLOURS[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -534,13 +560,17 @@ def build(name):
         for v in ob.data.vertices:
             v.co.z = max(0, v.co.z-low)
         ob.data.update()
+    for ob in (orc, weapon):
+        thin(ob)
+    if not export:
+        return orc, weapon
     print(name, 'height %.2f' % (max(z)-low), 'axe lowest %.2f' % min(v.co.z for v in weapon.data.vertices), flush=True)
     for axis in range(2):
         q = [v.co[axis] for v in orc.data.vertices]
         print('  axis', 'xy'[axis], '%.2f .. %.2f' % (min(q), max(q)))
     for ob in (orc, weapon):
         ob.select_set(True)
-    file = game/('Orc_%s.glb' % name)
+    file = out/('Orc_%s_static.glb' % name)      # the game files come from orc_moves.py
     bpy.ops.export_scene.gltf(filepath=str(file), export_format='GLB', use_selection=True, export_animations=False, export_vertex_color='NONE', export_image_format='AUTO')
     print(file, file.stat().st_size, 'bytes', flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(out/('Orc_%s.blend' % name)), compress=True)
