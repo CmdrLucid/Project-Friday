@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import gameprop as G, homeprops as HP
 from gameprop import Paint, material, smooth_path
 from homeprops import Piece, mat, tau
+from wallkit import boss, sheet
 from mathutils import Vector, Matrix
 G.start(); stand = []; wall = []; V3 = Vector
 P = Piece("Flask_Blue", 1); HP.flask(P, 0, 0, 0); stand.append(P.done(sharp=50))
@@ -58,11 +59,6 @@ def axe():
     for i in (0, n): q = [A[i] + V3((0, -1, 0)), B[i] + V3((0, -.5, 0)), Cc[i], B[i] + V3((0, .5, 0)), A[i] + V3((0, 1, 0))]; P.face(q if i == 0 else q[::-1], [(0, 0)] * 5, P.m("iron"))
     P.tube([V3((-1.4, -1.7, 23.3)), V3((-3.0, -1.7, 23.3)), V3((-4.0, -1.7, 23.3))], [1.2, 0.8, 0.15], P.m("iron"), 8); return P.done(sharp=35)
 wall.append(axe())
-def boss(P, w, h, d, slot, z0, y=0.0, sq=2.0, n=44, m=8, vert=1.0):    # domed disc / shield body in front of the wall
-    rows = []; uv = []
-    for i in range(m + 1):
-        k = 1 - i / m if i < m else 0.001; row = [V3((w * k * math.copysign(abs(math.cos(a)) ** (2 / sq), math.cos(a)), y - 0.5 - d * (1 - k * k) ** 0.5 if i else y - 0.5, z0 + h * k * math.copysign(abs(math.sin(a)) ** (2 / sq), math.sin(a)))) for a in np.linspace(0, tau, n + 1)]; rows.append(row); uv.append([((p.x + w) / (2 * w), (p.z - z0 + h) / (2 * h)) for p in row])
-    P.grid(rows, uv, slot); return rows[0]
 def round_shield():
     P = Piece("Shield_Round", 13); p = Paint(12, 15, (150, 102, 58), 32, 0.08, 5)
     for i, z in enumerate((2.4, 4.6, 6.8, 9.0, 11.2, 13.2)): p.c *= (1 - 0.45 * np.exp(-((p.y - z - 0.35 * np.cos(p.x * 0.55)) / 0.16) ** 2) + 0.10 * np.exp(-((p.y - z - 0.7) / 0.3) ** 2))[..., None]
@@ -108,10 +104,6 @@ def plate():     # riveted iron plate
             if x or z != 7: P.blob((x, -1.0, z), 0.62, "silver", (1, 0.7, 1), 12, 8)
     return P.done(sharp=40)
 wall.append(plate())
-def sheet(P, slot, w, h, z0, y, wav, sag=0.0, nx=22, ny=16, th=0.18, back=None):   # hanging cloth: slot in front, the same behind
-    f = lambda i, j: V3((-w / 2 + w * i / nx, y - wav * (1 + math.sin(tau * 1.5 * i / nx + 0.6)) * (0.35 + 0.65 * (1 - j / ny)), z0 + h * j / ny - sag * math.sin(math.pi * i / nx) * (j / ny)))
-    A = [[f(i, j) for i in range(nx + 1)] for j in range(ny + 1)]; U = [[(i / nx, j / ny) for i in range(nx + 1)] for j in range(ny + 1)]; P.grid(A, U, slot); B = [[p + V3((0, th, 0)) for p in r] for r in A]; P.grid(B, U, slot, True)
-    E = [(0, i) for i in range(nx)] + [(j, nx) for j in range(ny)] + [(ny, i) for i in range(nx, 0, -1)] + [(j, 0) for j in range(ny, 0, -1)]; E.append(E[0]); P.grid([[B[j][i] for j, i in E], [A[j][i] for j, i in E]], [[U[j][i] for j, i in E]] * 2, slot)
 def painted_cloth():
     P = Piece("Painted_Cloth", 17); p = Paint(15, 14, (186, 184, 176), 32, 0.06, 9); p.fill(p.rect(-1, 11.2, 16, 13.3), (18, 116, 36)); p.fill(p.rect(-1, 1.0, 16, 1.9), (206, 190, 78)); p.fill(np.abs(p.rect(0.2, 0.2, 14.8, 13.8)) - 0.22, (104, 104, 104))
     r = np.random.default_rng(6); R = (184, 20, 16); p.fill(p.line([(0.6, 9.6), (3.4, 10.2), (6.2, 9.4), (9.6, 10.2), (14.4, 9.5)], 0.8), R)

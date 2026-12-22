@@ -1,6 +1,6 @@
 extends Node3D
 # The pieces of a vase that met a wall (recipes/vase_shards.py: 16 shards that make up the whole pot). The original shows three pictures of ten
-# passes - cracks open, pieces in the air, a heap - and lets the heap flicker away (EB_SpecialAnimation $018D88). Here every piece flies by itself,
+# passes - cracks open, pieces in the air, a heap - and lets the heap flicker away (EB_SpecialAnimation $018D8C). Here every piece flies by itself,
 # bounces, lies down on its inside and shrinks away. One step per logic pass; places in the space of the parent (game units).
 const DROP := 0.17
 const LIE := 95                       # passes until the heap goes

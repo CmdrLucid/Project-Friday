@@ -19,7 +19,7 @@ const DEALS := {   # message ids: show = lifted, ask = on the counter, yes, poor
 	"record": {"show": ["0070"], "ask": ["0071"], "yes": ["0072", "0073"], "poor": ["0072", "0073"], "no": ["0074"]},
 	"continue": {"ask": ["0075"], "yes": ["0076"], "no": ["0077"]}}
 # Things without a price that he lifts, sets down and throws: "lift" in rooms/room<N>.json (user 2026-12-22: the ochre vase of 594 and 600).
-# As in the original (ProcessActionButton $006694, EB_B10, EB_SpecialAnimation): X on the ground sets down, X in a JUMP throws, farther with the stick held;
+# As in the original (ProcessActionButton $0066AC, EB_B10, EB_SpecialAnimation): X on the ground sets down, X in a JUMP throws, farther with the stick held;
 # what flies against a wall, furniture or a person bursts if it is a vase. It is back when he enters the room again.
 const Shards := preload("res://vase.gd")
 const Impact := preload("res://impact.gd")

@@ -735,6 +735,7 @@ FINAL = with material, approved by the user.
 
       flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/pockets.py" -- --preview
       flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/pockets_walk.py" -- --preview
+- Stand since 2026-12-22 night: 240 frames, one breath (chest 1.5 degrees, shoulders 0.13) and three blinks (user: "sollte leicht atmen und blinzeln"); the lids are shells of the eye form kept inside the head (`LID_OPEN`), bone "Lids".
 
 ## Money bag  (`remake/recipes/money_bag.py` on `remake/lib/gameprop.py`; what beaten enemies drop; REMAKE, 2026-12-22, user: 'sehr gut')
 - Game: entity type 10 ENTITY_MONEY_BAG, sprite graphic $5A, animation 0 frame 0 (`SpriteGfxIdxLookup $01ABF2` holds pairs graphic id, entity type). 24 x 25 px with outline.
@@ -785,3 +786,11 @@ FINAL = with material, approved by the user.
 - Rooms 596 (shop), 597 (church, recess 48 x 16 for the angel), 598 (inn) and 600 (bedrooms, board floor, shaft with the last two steps), 2026-12-22, OK by the user, in `remake/models`: shells `Room596_*` .. `Room600_*`, numbers in SPECS counted from the floor corner; Spear_Bar, Spear_Short, Angel_Stage in `massan_household`. No figures yet for the priest (type 16) and Pockets (type 122).
 - `massan_household` (`remake/recipes/massan_household.py`, OK by the user): Chest 15 x 12 x 18 with separate Chest_Lid (turns about (0, 6, 11)), front to the room (east) as in the original; Vase r 7.8, 16 high; Spear_Single 49 high.
 - Bear children since then 2/3 of an adult (21.153), user: 1/2 looked too small beside the father. The finished files were enlarged with `tools/rescale_figure.py`, a fresh build gives the same through `figure_height.py`.
+
+## Small objects beyond Massan (2026-12-22, `lamps.py`, `wall_things.py`, `small_things.py`, review open)
+- Source: the pictures cut out for the room editor (`landstalker/roomkit/elements.json`, `castle.json` / `interior.json` / `dungeon.json` "pictures"; there also the room numbers). Reading them: a square of side a is 2 a pixels wide, a round thing 2.83 r, a wall piece as wide as drawn (its height without the slope of half the width).
+- Lamps: Brazier 38 high (measured outline + claws approved 2026-11-10, foot and bowl iron, stem brass), Brazier_Tall (stem 28), Fire_Chalice (wood, silver rings), Fire_Cup (silver cage), Cauldron (four horned feet), Lamp_Jewel, Wall_Candles, Wall_Lantern, Candelabra, Candle_Dish. Marks for flame and light: `gameprop.export(o, name, marks)`, shown by `godot/lamp.gd`. Coals, candle drips, bracket and hook are ours.
+- Wall: Painting, Landscape, Picture_Small, Banner_Tail, Pan, Axes_Crossed, Spear_Rack_Wall, Gold_Crest, Wall_Rug, Banner_Crest (the drawing is two golden shapes on red, read as wings), Banner_Violet, Banner_Striped, Emblem, Skull_Chain, Shield_Metal, Wall_Shelf, Curtain (79 high).
+- Standing: Barrel (outline furniture.BARREL), Stool, Crystal_Ball, Crystal, Skull, Bones, Bollard.
+- `vase_shards.py`: the vase of `massan_household` (outline + clay now in `lib/vasepot.py`) cut into 16 shards, one GLB, one object per shard.
+- Not built: dragon statue, orb statue, tentacles, furniture of town and castle, garden and dungeon architecture, windows and doors.

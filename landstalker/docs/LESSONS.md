@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-966
-  - 670 entries, newest at the END; the last 12: 954 (2026-12-22, remake only) A strongly blurred sh...; 955 (2026-12-22) Before writing a NEW recipe / tool...; 956 (2026-12-22) Two sessions writing HANDOFF at th...; 957 (2026-12-22, remake only) Before inventing a me...; 958 (2026-12-22, remake only) A clip made for the f...; 959 (2026-12-22, remake only) A bone that carries a...; 960 (2026-12-22, remake only) Measuring 'the lowest...; 961 (2026-12-22, remake only) A ROM orientation is...; 962 (2026-12-22) Rooms are tested from their start...; 963 (2026-12-22) Two entities 'just touching' are s...; 964 (2026-12-22) A replace script that stops with a...; 965 (2026-12-22, remake only) A new figure that sho...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-970
+  - 674 entries, newest at the END; the last 12: 958 (2026-12-22, remake only) A clip made for the f...; 959 (2026-12-22, remake only) A bone that carries a...; 960 (2026-12-22, remake only) Measuring 'the lowest...; 961 (2026-12-22, remake only) A ROM orientation is...; 962 (2026-12-22) Rooms are tested from their start...; 963 (2026-12-22) Two entities 'just touching' are s...; 964 (2026-12-22) A replace script that stops with a...; 965 (2026-12-22, remake only) A new figure that sho...; 966 (2026-12-22, remake only) The size of a small G...; 967 (2026-12-22, remake only) What a model needs in...; 968 (2026-12-22, remake only) The bowl of a fire da...; 969 (2026-12-22, remake only) A square box for stan...
 
 <!-- /TOC -->
 
@@ -963,3 +963,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22) Two entities 'just touching' are stuck in each other: take distances from the hit boxes in RAM (+18 / +1A x, +1C / +1E y), not from cell sizes; a gate is +-15, Nigel and most enemies +-7.
 - (2026-12-22) A replace script that stops with an error leaves the OLD code, and the build after it is green: chain edit, build and test with && so that no old state is measured.
 - (2026-12-22, remake only) A new figure that should move like Nigel: read his clip from the GLB (class `Figure` in `remake/recipes/pockets_walk.py`) and carry it over by leg length instead of inventing a gait. Give both legs their own group names: a side read from x < 0 ties points of touching legs to the wrong bones (seen as an edge stretched 12 times).
+- (2026-12-22, remake only) The size of a small GLB is its PICTURES, not its triangles (vase: 386 of 442 KB PNG). New recipes: `G.SMALL = True` (JPEG in the GLB), one shared picture for many parts; no fixed triangle limit, but never ~10000 for a thing (user).
+- (2026-12-22, remake only) What a model needs in the game (flames, light) belongs INTO the model as named empty nodes, not into the room list: then it works wherever it is placed. Mind the names: the mesh "Fire_Pit" also starts with "Fire_", so ask for a number behind it and for a plain Node3D.
+- (2026-12-22, remake only) The bowl of a fire darkens the whole floor under it when its own lamp casts its shadow: the stand gets a render layer the fire's shadow leaves out (lamp.gd LAMPS); the sun still sees it.
+- (2026-12-22, remake only) A square box for standing on a round pot leaves the figure in the air beside it: land by the distance to the middle, block by the box, and let him walk only OUTWARDS when he came down inside the box.

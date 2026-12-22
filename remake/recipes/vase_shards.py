@@ -1,5 +1,5 @@
 """THE VASE IN PIECES.   python3 remake/tools/build_asset.py vase_shards   ->  Vase_Shards.glb: one object per shard, origin in its middle, together exactly the pot of massan_household.
-In the original (EB_SpecialAnimation $018D88, graphic $59 animation 2) a thrown vase that meets something bursts: three pictures of ten passes (cracks open, pieces in the air, a heap),
+In the original (EB_SpecialAnimation $018D8C, graphic $59 animation 2) a thrown vase that meets something bursts: three pictures of ten passes (cracks open, pieces in the air, a heap),
 then it flickers away.  Here the pot is cut along straight cracks in its unrolled skin (random middles, nearest one wins); neighbours share the cut, so nothing gapes before it bursts.
 The game throws the shards itself (remake/godot/vase.gd)."""
 import math, os, sys

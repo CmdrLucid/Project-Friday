@@ -6,7 +6,7 @@ How: the recompiled game runs headless with the music muted (LANDSTALKER_VOL_MUS
 LANDSTALKER_SNDCMD_TEST sends each sound command at a fixed frame, LANDSTALKER_WAV captures the output (44100 Hz,
 16 bit stereo); every effect is cut from its frame until the sound has died away (trailing silence trimmed).
 Sound ids: $53 jump (HandleJump_JumpSoundId $003FCC), $51 sword swing (GameStartSwordSlashStep $00FFE2), $5E landing after a jump
-(CheckForLadderClimb_LandSoundId $0021A2), $48 speech blip of the Massan bears (SpriteIdToTalkSfx $0290CA: sprite 2 and 71 -> $48, dog 14 -> $46, hen 15 -> $45). $56 SND_Throw, $63 SND_NigelDropObj1 (both ProcessActionButton), $6E SND_Thud (EB_SpecialAnimation $018D88, a thrown vase bursts). Needs landstalker/build/landstalker (./build.sh)."""
+(CheckForLadderClimb_LandSoundId $0021A2), $48 speech blip of the Massan bears (SpriteIdToTalkSfx $0290CA: sprite 2 and 71 -> $48, dog 14 -> $46, hen 15 -> $45). $56 SND_Throw, $63 SND_NigelDropObj1 (both ProcessActionButton), $6E SND_Thud (EB_SpecialAnimation $018D8C, a thrown vase bursts). Needs landstalker/build/landstalker (./build.sh)."""
 import os, subprocess, sys, wave
 import numpy as np
 
