@@ -2890,3 +2890,8 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Waves (slimes, room 5 x 5): cleared at frame 1702 (3 x 2), 1742 (3 x 6 on two pages), 1439 (by an area); before v43 1454 / 2912 / 1782 (same end, the enemies' dice differ). In a 10 x 10 room the blind fighter never finished: one slime was left beside a gate, that is how the stuck enemy was found.
 - Old key door runs f2 / f0 on 5 kit walls with v43: Nigel's path and door lines identical.
 - Test trap: walk scripts without 'reached --frames' in the old log fall back to 1500 frames, a shorter log looks like a difference.
+
+## Remake: Pockets in room 600 (2026-12-22, HANDOFF 0a783)
+- Scripted runs in Godot (`LANDSTALKER_GODOT_ROOM=600`, talk = button 3 of `LANDSTALKER_GODOT_INPUT`, NOT 2 = sword): he turns to Nigel, 0180 to 0182, yes -> 0183, no -> 0184. Pictures only, not played. The stick is in camera terms: with yaw 40 'towards -y' is 0.64:-0.77.
+- Walk measured on all 48 frames (`pockets_walk.py -- --check`): slip 0.000 units per frame, soles 0.000 to 0.054 over the floor, no unnatural arm, elbow bend 21 to 37 degrees, knee bend 14 to 107, loop closed.
+- First version: an edge stretched 12 times = points of one leg tied to the other (side read from x); fixed by group names per leg, now 2.9 at most (trouser crease).
