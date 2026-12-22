@@ -387,6 +387,23 @@ func _buttons() -> Array:
 func _guide(mv: Vector2) -> Vector2:     # lock.gd: the stick means towards / around the enemy
 	return mv
 
+# ---- something in his hands: shop.gd ----
+const AIR := ["Jump", "LeapL", "LeapR", "CarryJump"]
+func _load_busy() -> bool:            # he lifts or sets down
+	return false
+
+func _load_pace() -> float:
+	return 1.0
+
+func _load_clip(want: String) -> String:
+	return want
+
+func _load_frame() -> float:
+	return 0.0
+
+func _air_clip(name: String) -> String:
+	return name
+
 func _busy() -> bool:                 # lock.gd: rolling, neither stroke nor jump
 	return false
 
@@ -611,10 +628,10 @@ func _physics_process(_dt: float) -> void:
 			pos.x += step.x
 		if _ground_at(pos.x, pos.y + step.y, pos.z, airborne) != null and _npc_at(pos.x, pos.y + step.y, pos.z, {}) == null:
 			pos.y += step.y
-	var locked: bool = cut != "" and cut_f < CUTS[cut]["lock"]
+	var locked: bool = (cut != "" and cut_f < CUTS[cut]["lock"]) or _load_busy()
 	if locked:
 		moving = false
-	var goal_v := d * SPEED if moving else Vector2.ZERO
+	var goal_v := d * SPEED * _load_pace() if moving else Vector2.ZERO
 	vel = vel.move_toward(goal_v, SPEED_UP if moving else SLOW_DOWN) if feel.run else goal_v
 	if vel.length() > 0.001:
 		if _ground_at(pos.x + vel.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + vel.x, pos.y, pos.z, {}) == null:
@@ -635,7 +652,7 @@ func _physics_process(_dt: float) -> void:
 	var landed := false
 	if jump_wish > 0 and not locked and not airborne and not _busy():
 		jump_wish = 0
-		air_clip = _leap_side() if moving and d.length() > 0.6 else "Jump"
+		air_clip = _air_clip(_leap_side() if moving and d.length() > 0.6 else "Jump")
 		jump_i = 0
 		fall_i = 0
 		_play("jump")   # the original jump sound $53 (user 2026-12-21: now with it, first only the landing)
@@ -653,7 +670,7 @@ func _physics_process(_dt: float) -> void:
 		fall_i += 1
 		if not airborne:
 			jump_frame = 29.0  # walking off a ledge skips the upward poses
-			air_clip = _leap_side() if moving and d.length() > 0.6 else "Jump"
+			air_clip = _air_clip(_leap_side() if moving and d.length() > 0.6 else "Jump")
 		jump_frame = _fall_pose(pos.z - ground)
 		if pos.z <= ground + 0.01:
 			landed = true
@@ -679,7 +696,7 @@ func _physics_process(_dt: float) -> void:
 	var want := "Stand"
 	if air_f >= 0.0:
 		want = air_clip
-	elif cut != "" and (locked or (clip == cut and not moving and grounded)):
+	elif cut != "" and not _load_busy() and (locked or (clip == cut and not moving and grounded)):
 		want = cut
 	elif not grounded and not running_in:
 		want = air_clip
@@ -699,16 +716,17 @@ func _physics_process(_dt: float) -> void:
 		idle_left = idle_wait
 	elif clip == "Idle" and want == "Stand":
 		idle_left = 600 + randi() % 480      # the next time not before ten seconds
+	want = _load_clip(want)
 	if hero_ap:
 		if want != clip and hero_ap.has_animation(want):
 			hero_ap.speed_scale = 1.0
-			if want in CUTS:
+			if want in CUTS or want in ["PickUp", "PutDown"]:
 				hero_ap.play(want, 0.0, 0.0)     # posed below from cut_f, eased in by _pose_hero
-			elif want in ["Jump", "LeapL", "LeapR"]:
+			elif want in AIR:
 				# Hold only this clip. The mixer clock must keep advancing for
 				# the takeoff blend from the current stride to finish.
 				hero_ap.play(want, 0.055, 0.0)
-			elif clip in ["Jump", "LeapL", "LeapR"] and want == "Run":
+			elif clip in AIR and want == "Run":
 				hero_ap.play(want, RUN_BLEND / 60.0)
 				# The player advances once on this tick as well.
 				var lead := ticks_to_land + 1 if running_in else 1
@@ -719,12 +737,14 @@ func _physics_process(_dt: float) -> void:
 			clip = want
 		if clip in CUTS:
 			hero_ap.seek(cut_f / 60.0, true)
-		elif clip in ["Jump", "LeapL", "LeapR"]:
+		elif clip in ["PickUp", "PutDown"]:
+			hero_ap.seek(_load_frame() / 60.0, true)
+		elif clip in AIR:
 			var f := jump_frame if not grounded else float(TOUCHDOWN + RECOVERY - landing)
 			hero_ap.seek(f / 60.0, true)
 		elif moving:
 			var pace := clampf(vel.length() / SPEED, 0.45 * d.length(), 1.0) if feel.run else d.length()
-			hero_ap.speed_scale = RUN_ANIM * pace if clip == "Run" else clampf(pace / 0.6, 0.5, 1.0) * 1.4
+			hero_ap.speed_scale = RUN_ANIM * pace if clip == "Run" else clampf(pace / 0.6, 0.5, 1.0) * (2.1 if clip == "CarryWalk" else 1.4)
 		else:
 			hero_ap.speed_scale = 1.0
 		_pose_hero()

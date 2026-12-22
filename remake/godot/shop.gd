@@ -1,0 +1,446 @@
+extends "res://room.gd"
+# Things to carry, and what the counter does with them (user 2026-12-22: as in the original, not by a menu). Rules read in the game code:
+#   coming in through the door   the keeper's greeting                                   (CheckShopSteal $009BD0)
+#   lifting a ware               what it is and what it costs                            (EB_ShopItem -> ShopPrice)
+#   setting it on the counter    the question: buy / stay the night / see the map        (floor type $0E, HandleShopInteraction, HandleInnStay $025044, HandleMap $0250B2)
+#   setting it down elsewhere    nothing
+#   going out with it            'that belongs to the shop', the ware stays here; without it a goodbye
+# Prices: ItemProperties $029304 x the factor of the shop / 16 (ShopTable). Texts: lang/en_tone.json. Rooms: "shop" in rooms/room<N>.json.
+# X lifts, sets down and talks. Nigel's clips PickUp, Carry, CarryWalk, CarryJump, PutDown (palms03, putdown01, carryjump01) hold the carried at the bone "Load base".
+const NAMES := {"ekeeke": "EkeEke", "life_stock": "Life Stock", "register": "the Hotel Register", "map": "the Island Map"}
+const DEALS := {   # message ids: show = lifted, ask = on the counter, yes, poor = not enough golds, no, after
+	"sale": {"show": ["0050"], "ask": ["0051"], "yes": ["0052"], "poor": ["0053"], "no": ["0054"]},
+	"night": {"show": ["0078"], "ask": ["0079"], "yes": ["007A"], "poor": ["007C"], "no": ["007D"], "after": ["007B"]},
+	"map": {"show": ["007E"], "ask": ["007F"], "yes": [], "poor": [], "no": []}}
+const PURSE := 200                    # golds at the start, until enemies leave their money bags
+const ARM := 15.0                   # from his middle to the ware
+const BENCH := 16.0
+# Off a bench the clip PickUp is entered where the palms are as high as the bench (pass 55); before that he bends into this pose.
+const BEND := 16
+const GRASP_AT := 55.0
+const LIFT_END := 93.0
+const LAY_AT := 35.0                  # PutDown: palms as high as the bench
+const LAY_FROM := 8.0
+
+var wares: Array[Dictionary] = []     # item, node, home, at (height map, z), turn, act: lies / held / given / gone
+var carried: Dictionary = {}
+var load_act := ""                    # lift, hold, lower
+var load_f := 0.0
+var load_low := false                 # from / to the floor he stands on, else a bench
+var load_from := Vector3.ZERO         # height map place before the lift / after setting down
+var load_turn := 0.0
+var load_bone := -1
+var deal := ""                        # the question that is open: sale, night, map
+var deal_ware: Dictionary = {}
+var greeted := false
+var going: Array = []                 # scene and direction he leaves to when the keeper has spoken
+var rest_f := -1
+var rest_long := 200
+var sheet: Control
+var purse: Purse
+
+class Purse extends Control:
+	var golds := 0
+	func _draw() -> void:
+		var f := ThemeDB.fallback_font
+		var t := "%d" % golds
+		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		var c := Vector2(size.x - 34.0, size.y - 34.0)
+		draw_circle(c + Vector2(1.5, 2), 14.0, Color(0, 0, 0, 0.45), true, -1, true)
+		draw_circle(c, 14.0, Color(0.55, 0.33, 0.06), true, -1, true)
+		draw_circle(c, 12.2, Color(0.98, 0.78, 0.22), true, -1, true)
+		draw_circle(c, 8.6, Color(0.87, 0.60, 0.12), true, -1, true)
+		draw_circle(c + Vector2(-0.6, -0.8), 7.4, Color(0.98, 0.80, 0.28), true, -1, true)
+		draw_string_outline(f, c + Vector2(-24.0 - w, 11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 7, Color(0.10, 0.05, 0.12, 0.85))
+		draw_string(f, c + Vector2(-24.0 - w, 11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.95, 0.82))
+
+func _ready() -> void:
+	super()
+	load_bone = skel.find_bone("Load base")
+	if hero_ap.has_animation("CarryJump"):
+		_flatten_jump(hero_ap.get_animation("CarryJump"))
+		if skel.get_bone_parent(load_bone) == -1:
+			_flatten_load(hero_ap.get_animation("CarryJump"))
+	if not spec.has("shop"):
+		return
+	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+	if base == "":
+		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	for e in spec.shop.wares:
+		if journey.get("bought", []).has(_ware_key(e)):
+			continue
+		var n := _model(base, {"file": e.file})
+		if n == null:
+			push_warning("missing ware " + e.file)
+			continue
+		world.add_child(n)
+		n.scale = Vector3.ONE * e.get("size", 1.0)
+		var w := {"item": e.item, "deal": e.deal, "price": int(e.price), "once": e.get("once", false), "key": _ware_key(e), "node": n, "size": e.get("size", 1.0),
+			"home": Vector3(e.x, e.y, e.z), "at": Vector3(e.x, e.y, e.z), "home_turn": deg_to_rad(e.yaw), "turn": deg_to_rad(e.yaw), "act": "lies", "f": 0.0}
+		wares.append(w)
+		_place_ware(w)
+	if not journey.has("gold"):
+		journey.gold = PURSE
+	var cl := CanvasLayer.new()
+	cl.layer = 1
+	add_child(cl)
+	purse = Purse.new()
+	purse.golds = journey.gold
+	purse.set_anchors_preset(Control.PRESET_FULL_RECT)
+	purse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(purse)
+	var w := base.path_join("sounds/rest.wav")          # the inn's piece of the original ($06)
+	if FileAccess.file_exists(w):
+		var pl := AudioStreamPlayer.new()
+		pl.stream = AudioStreamWAV.load_from_file(w)
+		pl.volume_db = -2.0
+		add_child(pl)
+		sfx["rest"] = pl
+		rest_long = int(pl.stream.get_length() * 60.0) + 20
+	greeted = not journey.get("from", "").begins_with("massan")       # only when he comes in from outside
+
+func _flatten_load(anim: Animation) -> void:      # the bone of the load has the flight baked in like the hips (massan.gd _flatten_jump)
+	for t in anim.get_track_count():
+		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D or not str(anim.track_get_path(t)).ends_with("Load base"):
+			continue
+		for k in anim.track_get_key_count(t):
+			var f := roundi(anim.track_get_key_time(t, k) * 60.0)
+			var v: Vector3 = anim.track_get_key_value(t, k)
+			for i in clampi(mini(f - TAKEOFF, TOUCHDOWN - f), 0, JUMP_UP.size()):
+				v.y -= JUMP_UP[i]
+			anim.track_set_key_value(t, k, v)
+
+func _ware_key(e: Dictionary) -> String:
+	return "%d/%s/%d" % [number, e.item, int(e.x)]
+
+func _place_ware(w: Dictionary) -> void:
+	w.node.position = _at(w.at.x, w.at.y, w.at.z)
+	w.node.rotation.y = w.turn
+	w.node.scale = Vector3.ONE * w.size
+
+# ---- lifting and setting down ------------------------------------------------------------------------------------------
+func _ahead(far: float) -> Vector2:
+	return Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * far
+
+func _ware_ahead() -> Dictionary:
+	var front := _ahead(ARM)
+	var best := {}
+	var near := 11.0
+	for w in wares:
+		var d := Vector2(w.at.x, w.at.y) - front
+		var h: float = w.at.z - pos.z
+		if w.act == "lies" and h > -1.0 and h < BENCH + 2.0 and d.length() < near:
+			near = d.length()
+			best = w
+	return best
+
+func _person_ahead() -> bool:             # X is for the hands now, not for the sword
+	return load_act != "" or not _ware_ahead().is_empty() or _over_counter() or super()
+
+func _over_counter() -> bool:             # the keeper listens across the counter
+	if not spec.has("shop") or npcs.is_empty():
+		return false
+	var c: Array = spec.shop.counter
+	var front := _ahead(14.0)
+	return Rect2(c[0], c[1], c[2], c[3]).has_point(front) and Vector2(npcs[0].pos.x, npcs[0].pos.y).distance_to(front) < 44.0
+
+func _try_talk() -> void:
+	if load_act == "hold":
+		_set_down()
+		return
+	if load_act != "":
+		return
+	var w := _ware_ahead()
+	if not w.is_empty():
+		if grounded:
+			_lift(w)
+		return
+	super()
+	if talk_mode == "" and _over_counter() and _chest_ahead() == null:
+		_keeper_says(talk_table[npcs[0].talk].lines)
+
+func _lift(w: Dictionary) -> void:
+	carried = w
+	w.act = "held"
+	load_act = "lift"
+	load_f = 0.0
+	load_low = w.at.z - pos.z < 4.0
+	load_from = w.at
+	facing = atan2(w.at.x - pos.x, w.at.y - pos.y)
+	load_turn = angle_difference(facing, w.turn)
+	vel = Vector2.ZERO
+	_snap(BEND)
+
+func _set_down() -> void:
+	if not grounded:
+		return
+	facing = roundf(facing / (PI / 2.0)) * PI / 2.0      # square to the bench
+	var p := _ahead(ARM)
+	if spec.has("shop"):
+		var c: Array = spec.shop.counter
+		if Rect2(c[0], c[1], c[2], c[3]).has_point(p):   # wholly on it
+			p = Vector2(clampf(p.x, c[0] + minf(8.0, c[2] / 2.0), c[0] + c[2] - minf(8.0, c[2] / 2.0)), clampf(p.y, c[1] + minf(8.0, c[3] / 2.0), c[1] + c[3] - minf(8.0, c[3] / 2.0)))
+	var top = null
+	for d in [Vector2(-5, -5), Vector2(5, -5), Vector2(-5, 5), Vector2(5, 5)]:
+		var cell = cells.get(Vector2i(floori((p.x + d.x) / 16.0), floori((p.y + d.y) / 16.0)))
+		if cell == null or (top != null and absf(top - cell[0]) > 0.1):
+			return                                       # over an edge or in the wall
+		top = cell[0]
+	var h: float = top - pos.z
+	if not (absf(h) < 0.1 or absf(h - BENCH) < 0.1):
+		return
+	for w in wares:
+		if w != carried and w.act == "lies" and Vector2(w.at.x - p.x, w.at.y - p.y).length() < 13.0 and absf(w.at.z - top) < 8.0:
+			return
+	for d in npcs:
+		if Vector2(d.pos.x - p.x, d.pos.y - p.y).length() < 13.0:
+			return
+	load_act = "lower"
+	load_f = 0.0
+	load_low = h < 4.0
+	load_from = Vector3(p.x, p.y, top + 0.1)
+	vel = Vector2.ZERO
+	_snap(8)
+
+func _load_frame() -> float:              # pass of the clip that is shown
+	if load_act == "lift":
+		return minf(14.0 + load_f * 1.25, LIFT_END) if load_low else GRASP_AT + maxf(0.0, load_f - BEND) * 1.1
+	return minf(LAY_FROM + load_f * 1.25, 114.0) if load_low else minf(LAY_FROM + load_f, LAY_AT)
+
+func _in_hands() -> float:                # 0 = at its place, 1 = at the palms
+	var f := _load_frame()
+	if load_act == "lift":
+		return smoothstep(30.0, 40.0, f) if load_low else smoothstep(BEND * 0.55, BEND + 10.0, load_f)
+	if load_act == "lower":
+		return 1.0 - (smoothstep(60.0, 80.0, f) if load_low else smoothstep(20.0, LAY_AT, f))
+	return 1.0
+
+func _update_load() -> void:
+	if load_act == "":
+		return
+	load_f += 1.0
+	if load_act == "lift" and _load_frame() >= LIFT_END:
+		load_act = "hold"
+		if spec.has("shop") and carried.has("deal"):
+			_keeper_says(DEALS[carried.deal].show, carried)
+	elif load_act == "lower" and (load_f >= LAY_AT - LAY_FROM + 3.0 if not load_low else _load_frame() >= 84.0) and carried.act == "held":
+		carried.act = "lies"
+		carried.at = load_from
+		carried.turn = facing
+		_place_ware(carried)
+		_play("land")
+		var c: Array = spec.shop.counter if spec.has("shop") else [0, 0, 0, 0]
+		var there: bool = Rect2(c[0], c[1], c[2], c[3]).has_point(Vector2(carried.at.x, carried.at.y)) and carried.at.z > 8.0
+		if not load_low:
+			load_act = ""
+			_snap(18)
+		if there:
+			_ask(carried)
+	elif load_act == "lower" and load_low and _load_frame() >= 114.0:
+		load_act = ""
+		_snap(6)
+	if load_act == "":
+		carried = {}
+
+func _load_busy() -> bool:                # massan.gd: he stands still
+	return load_act in ["lift", "lower"] or rest_f >= 0
+
+func _load_pace() -> float:
+	return 0.62 if load_act == "hold" else 1.0
+
+func _load_clip(want: String) -> String:
+	if load_act == "lift":
+		return "PickUp"
+	if load_act == "lower":
+		return "PutDown"
+	if load_act == "hold":
+		return {"Stand": "Carry", "Idle": "Carry", "Walk": "CarryWalk", "Run": "CarryWalk"}.get(want, "CarryJump")
+	return want
+
+func _air_clip(name: String) -> String:
+	return "CarryJump" if load_act == "hold" else name
+
+func _note(jump: bool, slash: bool) -> void:
+	super(jump and not _load_busy(), slash and load_act == "" and rest_f < 0)
+
+func _buttons() -> Array:
+	var b := super()
+	return b if sheet == null else [false, false, false]
+
+func _process(dt: float) -> void:
+	super(dt)
+	if not carried.is_empty() and carried.act == "held":
+		var bone := skel.global_transform * skel.get_bone_global_pose(load_bone).origin
+		var k := _in_hands()
+		var rest := _at(load_from.x, load_from.y, load_from.z) / CELL
+		carried.node.global_position = rest.lerp(bone, k)
+		var turn := load_turn * (1.0 - k) if load_act == "lift" else 0.0
+		carried.node.rotation.y = hero.rotation.y + turn
+	for w in wares:
+		if w.act == "given":                             # bought: over to him and away
+			var t := minf(w.f / 26.0, 1.0)
+			var goal := hero.position + Vector3(0, 20, 0)
+			w.node.position = _at(w.at.x, w.at.y, w.at.z).lerp(goal, smoothstep(0.0, 1.0, t)) + Vector3.UP * 16.0 * sin(PI * t)
+			w.node.scale = Vector3.ONE * w.size * (1.0 - smoothstep(0.55, 1.0, t)) + Vector3.ONE * 0.001
+
+# ---- the keeper ----------------------------------------------------------------------------------------------------------
+func _message(id: String) -> String:
+	if deal_ware.is_empty():
+		return super(id)
+	var raw: String = texts.get(id, {}).get("t", "")
+	texts["#"] = {"t": raw.replace("{Item}", NAMES[deal_ware.item]).replace("{Number}", str(deal_ware.price))}
+	return super("#")
+
+func _keeper_says(lines: Array, about := {}, more := {}) -> void:
+	if npcs.is_empty():
+		return
+	var d: Dictionary = npcs[0]
+	deal_ware = about
+	talk_npc = d
+	d.talking = true
+	d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
+	talk_entry = {"lines": lines}
+	talk_entry.merge(more)
+	talk_queue = lines.duplicate()
+	talk_asked = false
+	_next_message()
+
+func _ask(w: Dictionary) -> void:
+	var t: Dictionary = DEALS[w.deal]
+	deal = w.deal
+	_keeper_says(t.ask, w, {"yes": t.yes if journey.gold >= w.price else t.poor, "no": t.no})
+
+func _pay(golds: int) -> void:
+	journey.gold -= golds
+	purse.golds = journey.gold
+	purse.queue_redraw()
+
+func _deal_done() -> void:                # the keeper has said everything about the open question
+	var what := deal
+	var w := deal_ware
+	deal = ""
+	if not talk_yes or journey.gold < w.price:
+		return
+	_pay(w.price)
+	match what:
+		"sale":
+			w.act = "given"
+			w.f = 0.0
+			if w.item == "life_stock":
+				journey.life = journey.get("life", 0) + 1
+			else:
+				if not journey.has("bag"):
+					journey.bag = {}
+				journey.bag[w.item] = journey.bag.get(w.item, 0) + 1
+			if w.once:
+				if not journey.has("bought"):
+					journey.bought = []
+				journey.bought.append(w.key)
+		"night":
+			rest_f = 0
+		"map":
+			_show_map()
+	print("room %d: %s for %d golds, %d left, bag %s, life stocks %d" % [number, w.item, w.price, journey.gold, journey.get("bag", {}), journey.get("life", 0)])
+
+func _home(w: Dictionary) -> void:
+	w.act = "lies"
+	w.at = w.home
+	w.turn = w.home_turn
+	_place_ware(w)
+
+func _show_map() -> void:
+	var img := Image.load_from_file(OS.get_environment("HOME") + "/.landstalker_remake/assets/massan_items/Map_face.png")
+	if img == null:
+		_home(deal_ware)
+		return
+	sheet = Control.new()
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.62)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sheet.add_child(dim)
+	var r := TextureRect.new()
+	r.texture = ImageTexture.create_from_image(img)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.offset_left = 60
+	r.offset_top = 40
+	r.offset_right = -60
+	r.offset_bottom = -40
+	sheet.add_child(r)
+	sheet.modulate.a = 0.0
+	var cl := CanvasLayer.new()
+	cl.layer = 4
+	cl.add_child(sheet)
+	add_child(cl)
+	sheet.set_meta("f", 0)
+	sheet.set_meta("ware", deal_ware)
+
+func _update_sheet() -> void:
+	var f: int = sheet.get_meta("f") + 1
+	sheet.set_meta("f", f)
+	sheet.modulate.a = minf(1.0, f / 14.0)
+	var press := false
+	if testing:
+		press = f > 60
+	else:
+		press = Input.is_joy_button_pressed(0, JOY_BUTTON_X) or Input.is_joy_button_pressed(0, JOY_BUTTON_A) or Input.is_joy_button_pressed(0, JOY_BUTTON_B) or Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ENTER)
+	if f > 30 and press:
+		_home(sheet.get_meta("ware"))
+		sheet.get_parent().queue_free()
+		sheet = null
+		act_held = true
+		jump_held = true
+
+func _update_rest() -> void:              # HandleInnStay: dark, the inn's piece, light again; he is well
+	rest_f += 1
+	if rest_f == 45:
+		_play("rest")
+		journey.hearts = 4.0
+		_home(deal_ware)
+	var end := 45 + rest_long
+	veil.color.a = maxf(veil.color.a, smoothstep(0.0, 40.0, rest_f) * (1.0 - smoothstep(end, end + 45.0, rest_f)))
+	if music:
+		music.volume_db = lerpf(_music_db(), -60.0, smoothstep(0.0, 40.0, rest_f) * (1.0 - smoothstep(end, end + 45.0, rest_f)))
+	if rest_f >= end + 45:
+		rest_f = -1
+		_keeper_says(DEALS.night.after, deal_ware)
+
+func _leave(scene: String, dir: Vector2) -> void:
+	if not going.is_empty():
+		return                               # she is still speaking
+	if spec.has("shop") and (load_act == "hold" or to_room == 0):
+		going = [scene, dir]
+		_keeper_says(spec.shop.thief if load_act == "hold" else spec.shop.bye)
+		return
+	super(scene, dir)
+
+func _physics_process(dt: float) -> void:
+	_update_load()
+	super(dt)
+	for w in wares:
+		if w.act == "given":
+			w.f += 1.0
+			if w.f >= 26.0:
+				w.act = "gone"
+				w.node.visible = false
+	if rest_f >= 0:
+		_update_rest()
+	if sheet != null:
+		_update_sheet()
+	if talk_mode != "":
+		return
+	if deal != "":
+		_deal_done()
+	elif not going.is_empty() and leaving == "":
+		if load_act == "hold":               # the ware stays here
+			_home(carried)
+			carried = {}
+			load_act = ""
+			_snap(10)
+		var g := going
+		super._leave(g[0], g[1])
+	elif not greeted and spec.has("shop") and walk_left == 0 and leaving == "":
+		greeted = true
+		_keeper_says(spec.shop.hello)

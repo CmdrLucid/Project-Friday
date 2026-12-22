@@ -23,7 +23,15 @@ FILES += ['massan_deco/%s.glb' % f for f in ('Flask_Blue', 'Wooden_Figure', 'Gla
 # rooms 594 595 599 with their chests (user 2026-12-22: 'Ja, wie von dir geschrieben')
 FILES += ['massan_rooms/Room%d_%s.glb' % (r, f) for r in (594, 595) for f in ('Floor', 'WallN', 'WallW', 'WallS', 'WallE')] + ['massan_household/%s.glb' % f for f in ('Chest', 'Chest_Lid', 'Vase', 'Spear_Single')]
 FILES += ['massan_furniture/Plank_Chest.glb', 'massan_deco/Stone_Idol.glb', 'massan_inn_church/Mat_48.glb', 'massan_items/EkeEke.glb', 'massan_items/Life_Stock.glb']
-BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'Steps', 'MassanTerrain')
+# shop, church, inn (user 2026-12-22: 'das sieht alles super aus')
+FILES += ['massan_angel/Angel_Statue.glb']
+FILES += ['massan_deco/%s.glb' % f for f in ('Axe', 'Church_Window', 'Desk_Bell', 'Flower_Vase', 'Metal_Plate', 'Shield_Planks')]
+FILES += ['massan_furniture/%s.glb' % f for f in ('Low_Shelf_1', 'Low_Shelf_3', 'Low_Table', 'Plank_Bench_5', 'Shelf_Tall')]
+FILES += ['massan_household/%s.glb' % f for f in ('Angel_Stage', 'Spear_Bar', 'Spear_Short')]
+FILES += ['massan_inn_church/%s.glb' % f for f in ('Book_Bench_2', 'Book_Bench_3', 'Carpet_Church', 'Counter', 'Lectern', 'Log_Stairs', 'Mat_Bedroom', 'Mat_Counter', 'Plank_Bench_4', 'Plank_Box_1', 'Rug_Inn')]
+FILES += ['massan_items/%s.glb' % f for f in ('Book_AntiCurse', 'Book_Awakening', 'Book_Detox', 'Book_Record', 'Hotel_Register', 'Island_Map')]
+FILES += ['massan_rooms/%s.glb' % f for f in ('Room596_Floor', 'Room596_WallN', 'Room596_WallW', 'Room596_WallS', 'Room596_WallE', 'Room597_Floor', 'Room597_WallN', 'Room597_WallW', 'Room597_WallS', 'Room597_WallE', 'Room598_Floor', 'Room598_WallN', 'Room598_WallW', 'Room598_WallS', 'Room598_WallE', 'Room600_Floor', 'Room600_WallN', 'Room600_WallW', 'Room600_WallS', 'Room600_WallE', 'Room600_Steps')]
+BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
 def main():

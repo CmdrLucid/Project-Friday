@@ -11,6 +11,10 @@
  "talk": {"0": {"lines": ["01C0"]}},
  "ways": [{"rect": [240, 272, 14, 32], "z": [72, 90], "dir": [-1, 0], "room": 600}],
  "arrive": {"room600": {"at": [250, 288], "z": 80, "dir": [1, 0], "passes": 14}},
+ "shop": {"hello": ["0056"], "bye": ["0057"], "thief": ["0058"], "counter": [304, 176, 16, 96], 
+  "wares": [
+   {"item": "register", "deal": "night", "price": 10, "file": "massan_items/Hotel_Register.glb", "x": 329, "y": 184.5, "z": 16.1, "yaw": 20, "size": 1.0},
+   {"item": "map", "deal": "map", "price": 0, "file": "massan_items/Island_Map.glb", "x": 360, "y": 184.6, "z": 16.1, "yaw": 0, "size": 1.0}]},
  "pieces": [
   {"file": "massan_inn_church/Log_Stairs.glb", "x": 320, "y": 288, "yaw": 90},
   {"file": "massan_furniture/Shelf.glb", "x": 248.4, "y": 192.8, "yaw": 90},
@@ -24,8 +28,6 @@
   {"file": "massan_deco/Flower_Vase.glb", "x": 309, "y": 184, "z": 16.3, "yaw": 0},
   {"file": "massan_deco/Desk_Bell.glb", "x": 312.5, "y": 258, "z": 16.3, "yaw": 0},
   {"file": "massan_inn_church/Plank_Bench_4.glb", "x": 353, "y": 184.8, "yaw": 0},
-  {"file": "massan_items/Hotel_Register.glb", "x": 329, "y": 184.5, "z": 16.1, "yaw": 20},
-  {"file": "massan_items/Island_Map.glb", "x": 360, "y": 184.6, "z": 16.1, "yaw": 0},
   {"file": "massan_furniture/Shelf.glb", "x": 400.8, "y": 184.4, "yaw": 0},
   {"file": "massan_deco/Shield_Round.glb", "x": 396, "y": 179.4, "z": 34.1, "yaw": 0},
   {"file": "massan_deco/Flask_Blue.glb", "x": 408.5, "y": 183, "z": 34.1, "yaw": 0},

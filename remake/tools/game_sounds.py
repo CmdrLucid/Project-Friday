@@ -12,7 +12,8 @@ import numpy as np
 
 SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48, "talk_dog": 0x46, "talk_hen": 0x45, "jump": 0x53,
           "foe_hit": 0x67, "foe_die": 0x66, "hurt": 0x61, "door": 0x55}
-JINGLES = {"found": 0x05}   # short pieces of music, recorded with the music on: $05 SND_MusicChestOpen (CheckOpenChest $007052)
+JINGLES = {"found": 0x05, "rest": 0x06}
+ENDS = {"rest": 3.13}   # seconds, where the title music follows without a pause   # short pieces of music, recorded with the music on: $05 SND_MusicChestOpen (CheckOpenChest $007052), $06 SND_MusicInnRest (HandleInnStay $025044)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker")
 
 def main():
@@ -51,6 +52,9 @@ def main():
         s = s[loud[0]:]
         quiet = [i for i in range(0, len(s) - 22050, 441) if np.abs(s[i:i + 22050]).max() <= 40]      # half a second of silence = the piece is over (then the title music comes back)
         s = s[:quiet[0] if quiet else len(s)]
+        if name in ENDS:
+            s = s[:int(ENDS[name] * 44100)].copy()
+            s[-2646:] = (s[-2646:] * np.linspace(1, 0, 2646)[:, None]).astype(np.int16)
         path = os.path.join(out, name + ".wav")
         with wave.open(path, "wb") as o:
             o.setnchannels(2); o.setsampwidth(2); o.setframerate(44100); o.writeframes(s.tobytes())
