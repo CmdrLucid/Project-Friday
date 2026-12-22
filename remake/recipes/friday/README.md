@@ -6,6 +6,8 @@ Nigel's companion, built from code in Blender 5.2 (user 2026-12-22). References:
 | --- | --- | --- |
 | model01.py | factory startup | friday/model01/Friday.blend |
 | anim01.py | friday/model01/Friday.blend | friday/anim01/Friday.blend, Friday.glb |
+| **model02.py** (Codex) | factory startup | friday/model02/Friday.blend + the static game GLB |
+| **anim02.py** | friday/model02/Friday.blend | friday/anim02/Friday.blend, Friday.glb (loaded by the game) |
 | ../nigel/idle01.py | nigel_study/look01/Nigel.blend | nigel_study/idle01/ (Nigel.blend, Nigel.glb, SlashArc.glb) |
 
 - Rules by the user: she does NOT fly beside Nigel all the time. Normally only her tail hangs out of the backpack. She flies for certain actions later (hint, healing, story). Whenever she is outside, the tail on the pack must be hidden (`FridayTail` in Nigel's model).
@@ -15,3 +17,13 @@ Nigel's companion, built from code in Blender 5.2 (user 2026-12-22). References:
 - Shape keys: `Blink.L`, `Blink.R`, `Ears back` (tucked in for the pack: ears against the hair, horns shorter, otherwise they cut through the flap). Nigel's `Flap lift` also moves the lining, the wall and the piping of the bag out of her way.
 - Clips: `Fly` (loop, 48 passes, not used in the game yet) and `Peek` (480 passes, runs in step with Nigel's Idle).
 - Full size 11 units to the top of the hair, Nigel has 31.7.
+
+## The valid figure since 2026-12-22: model02 (Codex) + anim02
+
+- User: 'am Friday-Modell von Codex wuerde ich nichts mehr aendern ... einfach nur die Bewegungen und das Blinzeln ergaenzen'. So `anim02.py` adds only bones, the shape keys `Blink.L` / `Blink.R` and the clips `Fly` / `Peek`; it stops if one point of the rest shape differs from model02. model01 / anim01 are history (their seat numbers are now inside anim01).
+- model02 consists of separate pieces, `rule()` gives each piece its bones by group, size and place. A new model02 with other pieces fails at the `eye pieces` check first.
+- Blink: the eyes are patches lying on the skin. The key pushes them and the upper lash down to 16 % above the lower lid, the skin behind is the closed lid. No extra geometry.
+- Ears and hanging hair have own bones (`Ear.L/.R`, `Hair`), no shape key 'Ears back' any more. In the pack the right ear stays back, the flap is there.
+- In the pack she has her full size (PEEK_SCALE 1). Her shoulders are wider than the opening: the body leans back 20 degrees from the neck down (`LEAN`), the head stays upright; when she hides, the hips move up under the chest (`tuck`), else they stick out of the bottom.
+- Fly: the wing arms may only come up to about 4 degrees above rest, else they cut the hair; the outer sails carry the beat.
+- Known: the lifted flap leaves a small gap at the back of the bag (Nigel's `Flap lift`), seen only very close from the right.

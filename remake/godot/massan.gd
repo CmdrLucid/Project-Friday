@@ -10,7 +10,7 @@ const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massa
 const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
 const SPEED := 1.5                    # units per pass at full stick (user 2026-12-21: 1.3 a little slow, the original 2.0 (RAM dumps) too fast for the 3D figure)
 const NIGEL := "nigel_study/idle01/Nigel.glb"   # recipes/nigel/moves01.py (run, jumps, sword) + look01.py (golden hilt, lighter hair, collar) + idle01.py (Idle)
-const FRIDAY := "friday/anim01/Friday.glb"       # recipes/friday; she lives in the backpack and only shows herself in Nigel's Idle (user 2026-12-22)
+const FRIDAY := "friday/anim02/Friday.glb"       # recipes/friday, shape by Codex (model02); she lives in the backpack and only shows herself in Nigel's Idle (user 2026-12-22)
 const RUN_ANIM := SPEED * 20.0 / 30.0  # moves01: a footfall covers 30 units in 20 frames at 60 fps (user 2026-12-21: 20 units still too short)
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
@@ -73,9 +73,10 @@ var cut_queued := false               # B pressed during a cut: the next one fol
 const PEEK_IN := 60.0                 # from here on she can be seen
 const PEEK_OUT := 384.0               # she ducks away
 const PEEK_GONE := 404.0
-const PEEK_HIP := Vector3(-2.42, 2.85, 17.42)
+const PEEK_HIP := Vector3(-2.42, 2.72, 16.05)
 const PEEK_TURN := -109.0
-const PEEK_SCALE := 0.62
+const PEEK_SCALE := 1.0              # her full size
+const PEEK_HIPS := 5.8               # her hip joint above her soles
 var friday: Node3D
 var friday_ap: AnimationPlayer
 var flap_parts := []                  # [mesh, shape] of Nigel's 'Flap lift'
@@ -570,7 +571,7 @@ func _setup_friday(base: String) -> void:
 	# seat = T(hip) * Rz(turn) * S * T(-her hips), Blender axes (x, y, z) -> Godot (x, z, -y)
 	var hip := Vector3(PEEK_HIP.x, PEEK_HIP.z, -PEEK_HIP.y)
 	var seat := Transform3D(Basis(Vector3.UP, deg_to_rad(PEEK_TURN)).scaled(Vector3.ONE * PEEK_SCALE), hip)
-	seat = seat * Transform3D(Basis(), Vector3(0, -4.25, 0.05))
+	seat = seat * Transform3D(Basis(), Vector3(0, -PEEK_HIPS, 0.05))
 	var hold := BoneAttachment3D.new()
 	skel.add_child(hold)
 	hold.bone_name = "Pack"

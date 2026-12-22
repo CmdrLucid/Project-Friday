@@ -9,6 +9,7 @@ import sys
 import bpy
 from mathutils import Matrix as M, Vector as V
 sys.path.insert(0, str(Path(__file__).resolve().parent)); from peek_times import *
+SCALE = .62; HIP = V((-2.42, 2.85, 17.42)); SEAT = M.Translation(HIP)@M.Rotation(radians(TURN), 4, 'Z')@M.Scale(SCALE, 4)@M.Translation((0, -.05, -4.25)); RIM = ((-3.80, 1.98, EDGE+.21), (-3.80, 3.46, EDGE+.17))   # the seat of this older figure
 def lerp(a, b, t): return a+(b-a)*t
 sc = bpy.context.scene; src = Path(bpy.data.filepath); assert src.parent.name == 'model01'
 out = src.parent.parent/'anim01'; out.mkdir(parents=True, exist_ok=True); bpy.context.preferences.filepaths.save_version = 0

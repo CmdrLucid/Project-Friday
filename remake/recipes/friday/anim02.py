@@ -1,0 +1,207 @@
+"""Friday with bones, blink and clips (user 2026-12-22: 'am Friday-Modell von Codex nichts mehr aendern, nur die Bewegungen und das Blinzeln
+ergaenzen'). Open friday/model02/Friday.blend in Blender 5.2; writes friday/anim02/ (Friday.blend, Friday.glb). The rest shape, the colours and the
+pictures of model02 stay exactly as they are (checked at the end).
+  Fly   48 passes, loop, hovering.
+  Peek  480 passes, runs in step with Nigel's Idle (../nigel/idle01.py), marks and seat in peek_times.py.
+Shape keys Blink.L / Blink.R: the eye patches lie ON the skin, so a blink pushes them and the upper lash down to the lower lid, the skin behind is the
+closed lid. model02 is built from separate pieces (islands), every piece gets its bone by what it is. Lengths in fifths of a unit are model02's own."""
+from math import *
+from pathlib import Path
+import sys
+import bpy
+from mathutils import Matrix as M, Vector as V
+from mathutils.bvhtree import BVHTree
+sys.path.insert(0, str(Path(__file__).resolve().parent)); from peek_times import *
+def lerp(a, b, t): return a+(b-a)*t
+sc = bpy.context.scene; src = Path(bpy.data.filepath); assert src.parent.name == 'model02'
+out = src.parent.parent/'anim02'; out.mkdir(parents=True, exist_ok=True); bpy.context.preferences.filepaths.save_version = 0
+parts = [bpy.data.objects[n] for n in ('Friday', 'Friday legs', 'Friday wings', 'Friday tail')]; body, legs, wings, tail = parts
+REST = {o.name: [v.co.copy() for v in o.data.vertices] for o in parts}; sides = ((1, '.L'), (-1, '.R')); T = M.Translation
+def R(x=0, y=0, z=0): return M.Rotation(radians(z), 4, 'Z')@M.Rotation(radians(y), 4, 'Y')@M.Rotation(radians(x), 4, 'X')
+def P5(*p): return V(p)/5
+
+# ---- skeleton (places from model02.py) ------------------------------------------------------------------------------------
+J, E, up = {}, {}, {}
+def bone(n, a, b, parent=None): J[n], E[n], up[n] = V(a), V(b), parent
+bone('Hips', P5(0, .2, HIPS*5), P5(0, .1, 33)); bone('Chest', P5(0, .1, 33), P5(0, .2, 42.5), 'Hips'); bone('Head', P5(0, .25, 44.2), P5(0, .2, 54.6), 'Chest'); bone('Hair', P5(0, 3.2, 49.6), P5(0, 5.6, 42.5), 'Head')
+PALM = {}
+for s, e in sides:
+    bone('Ear'+e, P5(s*3.8, .3, 48.4), P5(s*9.68, 1.41, 51.6), 'Head')
+    sh, el, wr = P5(s*4.5, .08, 39.8), P5(s*8.15, .42, 34.19), P5(s*11.68, -2.61, 30.11); f = V((s*.93, -.33, -.37)).normalized(); th = -V((s*.32, .94, -.065)); th = (th-f*th.dot(f)).normalized(); PALM[e] = (f, th)
+    bone('Upper arm'+e, sh, el, 'Chest'); bone('Forearm'+e, el, wr, 'Upper arm'+e); bone('Hand'+e, wr, wr+f*.34, 'Forearm'+e); bone('Fingers'+e, wr+f*.34, wr+f*.64, 'Hand'+e)
+    hip, kn, an = P5(s*2.15, .1, 26.4), P5(s*2.84, -.5, 15.0), P5(s*3.7, .35, 3.3)
+    bone('Thigh'+e, hip, kn, 'Hips'); bone('Shin'+e, kn, an, 'Thigh'+e); bone('Foot'+e, an, P5(s*3.95, -2., 1.3), 'Shin'+e)
+    bone('Wing'+e, P5(s*2.24, 1.44, 40.5), P5(s*14.2, 4.35, 53.42), 'Chest'); bone('Wing tip'+e, P5(s*14.2, 4.35, 53.42), P5(s*36.8, 11, 57.51), 'Wing'+e)
+line = [P5(*p) for p in ((0, 1.72, 26.67), (-3.64, 4, 23.26), (-8.57, 3.46, 19.51), (-11.64, 1.31, 15.16), (-10.2, -2.86, 12.34), (-6.51, -4.71, 12.1), (1, -5.17, 14.22), (8.2, -3.95, 15), (13.28, -2.31, 13.43), (13.94, -2.43, 10.36), (11.81, -3.02, 7.26))]; NT = 10
+for i in range(NT): bone('Tail.%02d' % i, line[i], line[i+1], 'Tail.%02d' % (i-1) if i else 'Hips')
+order = list(J)
+
+# ---- weights: one rule per piece ------------------------------------------------------------------------------------------
+def islands(me):
+    p = list(range(len(me.vertices)))
+    def f(i):
+        while p[i] != i: p[i] = p[p[i]]; i = p[i]
+        return i
+    for e in me.edges: a, b = f(e.vertices[0]), f(e.vertices[1]); p[max(a, b)] = min(a, b)
+    d = {}
+    for i in range(len(p)): d.setdefault(f(i), []).append(i)
+    return list(d.values())
+def two(a, b, w): return {a: 1-w, b: w}
+def seg(p, a, b): d = b-a; t = min(1., max(0., (p-a).dot(d)/d.dot(d))); return (p-a-d*t).length
+def near(p, names, sharp):
+    d = {n: seg(p, J[n], E[n]) for n in names}; m = min(d.values()); x = {n: exp(-((v-m)/sharp)**1.5) for n, v in d.items()}; x = {n: v for n, v in x.items() if v > .02}; t = sum(x.values()); return {n: v/t for n, v in x.items()}
+def across(p, a, b, half):
+    """hinge: from bone a to bone b along b's joint plane (bisector of the two bones)"""
+    n = ((J[b]-J[a]).normalized()+(E[b]-J[b]).normalized()).normalized(); return two(a, b, smooth((p-J[b]).dot(n)/(2*half)+.5))
+EYE, LASH = {'.L': [], '.R': []}, {'.L': [], '.R': []}   # pieces of the eyes per side
+def rule(o, ids, group):
+    q = [o.data.vertices[i].co*5 for i in ids]; lo = V([min(p[k] for p in q) for k in range(3)]); hi = V([max(p[k] for p in q) for k in range(3)]); e = '.L' if lo.x+hi.x > 0 else '.R'; n = len(ids)
+    if o is tail: return lambda p: near(p, ['Tail.%02d' % i for i in range(NT)], .16) if n > 100 else {'Tail.%02d' % (NT-1): 1.}
+    if o is wings:
+        d = (J['Wing tip'+e]-J['Wing'+e]).normalized(); w0, r0 = J['Wing tip'+e], E['Wing tip'+e]
+        def wing(p):                                                    # arm and inner sail with the arm, the outer sail with the tip, soft along the middle rib
+            v = p-w0; a = degrees(atan2(abs(v.x), -v.z)) if v.length > .02 else 0.; a = a if v.x*(1 if e == '.L' else -1) > 0 else -a; return two('Wing'+e, 'Wing tip'+e, smooth((a-2)/44)*smooth(v.length/.5))
+        return wing
+    if o is legs:
+        if n > 500:
+            def skirt(p): w = smooth((5.1-p.z)/1.5)*.6; l = smooth((p.x+.45)/.9); return {'Hips': 1-w, 'Thigh.L': w*l, 'Thigh.R': w*(1-l)}
+            return skirt
+        if group.startswith('Thigh'): return lambda p: across(p, 'Thigh'+e, 'Shin'+e, .22)
+        if group.startswith('Shin'): return lambda p: two('Shin'+e, 'Foot'+e, smooth((.92-p.z)/.42))
+        return lambda p: {'Foot'+e: 1.}
+    if group.startswith('Arm'): return lambda p: {k: v for k, v in (across(p, 'Upper arm'+e, 'Forearm'+e, .20) if seg(p, J['Upper arm'+e], E['Upper arm'+e]) < seg(p, J['Hand'+e], E['Hand'+e]) else across(p, 'Forearm'+e, 'Hand'+e, .12)).items()}
+    if group.startswith('Hand'):
+        f, _ = PALM[e]
+        if n == 58: return lambda p: {'Hand'+e: 1.}                     # thumb
+        return lambda p: two('Hand'+e, 'Fingers'+e, smooth(((p-J['Hand'+e]).dot(f)-.27)/.14))
+    if group == 'Chest':
+        def trunk(p):
+            h = smooth((p.z-8.62)/.45); c = smooth((p.z-6.1)/.9); return {'Head': h, 'Chest': (1-h)*c, 'Hips': (1-h)*(1-c)}
+        return trunk
+    if hi.z < 52 and abs(lo.x+hi.x) > 8 and lo.z > 47.5 and max(abs(lo.x), abs(hi.x)) > 7: return lambda p: {'Ear'+e: 1.}
+    if hi.y < -2.2 and lo.z > 47.9 and hi.z < 50.1 and abs(lo.x+hi.x) > 1.5:
+        (LASH if n == 97 else EYE)[e].append(ids); return lambda p: {'Head': 1.}
+    if n in (142, 101, 82, 47) and hi.z > 51 and lo.z < 46: k = 1. if hi.y > 4 else .35; return lambda p: two('Head', 'Hair', k*smooth((9.85-p.z)/1.5))      # hanging locks
+    return lambda p: {'Head': 1.}
+for o in parts:
+    names = {g.index: g.name for g in o.vertex_groups}; old = [names[v.groups[0].group] for v in o.data.vertices]; todo = []
+    for ids in islands(o.data): r = rule(o, ids, old[ids[0]]); todo += [(i, r(o.data.vertices[i].co)) for i in ids]
+    o.vertex_groups.clear(); gs = {}
+    for i, w in todo:
+        assert abs(sum(w.values())-1) < 1e-4
+        for b, x in w.items():
+            if x > .001: gs.setdefault(b, o.vertex_groups.get(b) or o.vertex_groups.new(name=b)).add([i], x, 'REPLACE')
+print('CHECK eye pieces', {e: (len(EYE[e]), len(LASH[e])) for e in EYE}); assert all(len(EYE[e]) == 8 and len(LASH[e]) == 1 for e in EYE)
+
+# ---- blink ---------------------------------------------------------------------------------------------------------------
+me = body.data; skin = set(islands(me)[0]); vs = [v.co*5 for v in me.vertices]; face = BVHTree.FromPolygons(vs, [tuple(f.vertices) for f in me.polygons if f.vertices[0] in skin])
+def ys(x, z): return face.ray_cast(V((x, -20, z)), V((0, 1, 0)))[0].y
+body.shape_key_add(name='Basis')
+for s, e in sides:
+    key = body.shape_key_add(name='Blink'+e, from_mix=False); key.value = 0.
+    def lids_at(x): u = min(1., max(0., (abs(x)-.55)/2.42)); arch = max(.001, sin(pi*u))**.81; mid = 48.54+.71*u+.04*s; return mid-.78*arch, mid+(.78+.09*s)*arch     # model02's own lid curves
+    for ids, lash in [(k, False) for k in EYE[e]]+[(k, True) for k in LASH[e]]:
+        low_lash = not lash and len(ids) == 58
+        for i in ids:
+            p = vs[i]; lo, hi = lids_at(p.x); d = p.y-ys(p.x, p.z)
+            if low_lash: continue
+            shut = lo+.16*(hi-lo)
+            z = p.z-(hi-shut) if lash else shut+(p.z-shut)*.05; q = V((p.x, ys(p.x, z)+(d-.03 if lash else -.03+.2*d), z)); key.data[i].co = q/5
+
+# ---- rig -----------------------------------------------------------------------------------------------------------------
+ad = bpy.data.armatures.new('Friday rig'); rig = bpy.data.objects.new('Friday rig', ad); sc.collection.objects.link(rig); bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
+for n in order: b = ad.edit_bones.new(n); b.head = J[n]; b.tail = E[n]
+for n in order:
+    if up[n]: ad.edit_bones[n].parent = ad.edit_bones[up[n]]
+bpy.ops.object.mode_set(mode='OBJECT')
+for o in parts: o.parent = rig; m = o.modifiers.new('Rig', 'ARMATURE'); m.object = rig
+for e in ('.L', '.R'):
+    rig['Blink'+e] = 0.; d = me.shape_keys.key_blocks['Blink'+e].driver_add('value').driver; v = d.variables.new(); v.name = 'b'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Blink%s"]' % e; d.expression = 'b'
+
+# ---- posing --------------------------------------------------------------------------------------------------------------
+def pose(turns, root=M.Identity(4)):
+    m = {}
+    for n in order: m[n] = (m[up[n]] if up[n] else root)@T(J[n])@turns.get(n, M.Identity(4))@T(-J[n])
+    return m
+def aim(p, q, a, b): return T(a)@(q-p).rotation_difference(b-a).to_matrix().to_4x4()@T(-p)
+def reach(m, side, hand, pole, turn, bend=0.):
+    """arm to a point; the hand gets the rotation `turn`, the fingers bend by `bend` degrees"""
+    a, b, c = (n+side for n in ('Upper arm', 'Forearm', 'Hand')); h = m['Chest']@J[a]; l1, l2 = (J[b]-J[a]).length, (J[c]-J[b]).length; d = hand-h; r = d.length
+    far = r > l1+l2-.01                                                # deep in the pack the shoulder may be out of reach: nobody sees the upper arm there
+    if far: r = l1+l2-.01
+    d.normalize(); pole = (pole-d*pole.dot(d)).normalized(); x = (l1*l1-l2*l2+r*r)/(2*r); e = h+d*x+pole*sqrt(max(.0001, l1*l1-x*x))
+    e = hand-d*(l2-.005) if far else e; m[a] = aim(J[a], J[b], h, e); m[b] = aim(J[b], J[c], e, hand); m[c] = T(hand)@turn@T(-J[c]); k = 'Fingers'+side; f, th = PALM[side]
+    m[k] = m[c]@T(J[k])@M.Rotation(radians(bend), 4, f.cross(th).normalized())@T(-J[k])
+def grip(side, fingers, thumb):
+    """hand rotation from the directions of the fingers and the thumb"""
+    f0, t0 = PALM[side]; f = V(fingers).normalized(); t = V(thumb); t = (t-f*t.dot(f)).normalized()
+    A = M((f0, t0, f0.cross(t0))).transposed(); B = M((f, t, f.cross(t))).transposed(); return (B@A.transposed()).to_4x4()
+def write(name, seq, blink):
+    act = bpy.data.actions.new(name); act.use_fake_user = True; rig.animation_data_create(); rig.animation_data.action = act; last = {}
+    for t, m in enumerate(seq):
+        for n in order:
+            rest = rig.data.bones[n].matrix_local; b = rest.inverted()@(m[up[n]].inverted()@m[n] if up[n] else m[n])@rest; q = b.to_quaternion()
+            if n in last: q.make_compatible(last[n])
+            last[n] = q.copy(); p = rig.pose.bones[n]; p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = q; p.location = b.translation
+            for path in ('location', 'rotation_quaternion'): p.keyframe_insert(data_path=path, frame=t+1)
+        for e, x in zip(('.L', '.R'), blink(t)): rig['Blink'+e] = float(x); rig.keyframe_insert(data_path='["Blink%s"]' % e, frame=t+1)
+    print('CHECK', name, len(seq), flush=True)
+def lids(marks, wink=None):
+    def f(t):
+        b = max([max(0., 1-max(0., abs(t-k-3)-.6)/2.6) for k in marks]+[0.]); w = smooth((t-wink)/4)*smooth((wink+24-t)/5) if wink else 0.
+        return b, max(b, w)                                             # left, right eye
+    return f
+
+# ---- Fly -----------------------------------------------------------------------------------------------------------------
+N = 48; seq = []
+for t in range(N+1):
+    a = tau*t/N; beat = 2*a; w = sin(beat); slow = sin(a)              # two wing beats per loop, slow sway
+    turns = {'Hips': R(10+2*sin(beat+.6), 2.5*slow), 'Chest': R(-5-2*w, -2*slow, 3*slow), 'Head': R(-4+2.5*sin(beat+1.4), -3*slow, 5*sin(a+.6)), 'Hair': R(5+5*sin(beat-1.0), 0, -3*sin(a-.2))}
+    for s, side in sides:
+        turns['Wing'+side] = R(0, s*(15+11*w), s*(8+5*sin(beat+.3))); turns['Wing tip'+side] = R(0, s*(4+24*sin(beat-.95)), s*(-12-9*sin(beat-.8)))
+        turns['Ear'+side] = R(0, s*(2*sin(beat-.7)), s*(4+4*sin(beat-.9)))
+        turns['Upper arm'+side] = R(-6+5*sin(beat+.9), s*(-5-5*sin(beat+.4))); turns['Forearm'+side] = R(-12+4*sin(beat+.2), s*-8); turns['Hand'+side] = R(7*sin(beat-.4), s*-12)
+        turns['Thigh'+side] = R((2 if s > 0 else 11)+3*sin(beat-.5+.7*s), s*-2); turns['Shin'+side] = R((16 if s > 0 else 34)+6*sin(beat-1.2+.6*s)); turns['Foot'+side] = R(30+6*sin(beat-1.8+.6*s))
+    for i in range(NT): turns['Tail.%02d' % i] = R(2*sin(beat-.5*i)-(3 if i in (4, 5) else 0), 2*sin(a-.55*i), 3*sin(a-.5*i))
+    seq.append(pose(turns, T((.18*slow, .10*sin(beat), .42*sin(beat+pi*.92)))))
+write('Fly', seq, lids([20]))
+
+# ---- Peek ----------------------------------------------------------------------------------------------------------------
+# Like a child at a railing (user 2026-12-22): both hands hook over the edge first, then she pulls herself up, eyes, slip, chin on the edge.
+LEAN = -20.     # chest against the head: + = shoulders in front, - = shoulders behind
+inv = SEAT.inverted(); seq = []; rim = {'.L': inv@V(RIM[0]), '.R': inv@V(RIM[1])}
+def local(d): return (inv.to_3x3()@V(d)).normalized()
+for t in range(LENGTH+1):
+    c = lambda *k: curve(t, k)
+    # height of the head: 0 = chin on the edge, -.75 = only the eyes, -2.6 = gone
+    up_ = c((EYES-12, -2.6), (EYES+4, -.98), (EYES+9, -.64), (EYES+14, -.72), (SLIP, -.69), (SLIP+7, -1.40), (SLIP+12, -1.31), (CHIN, -.06), (CHIN+6, .10), (CHIN+14, 0), (NOTICE+10, 0), (NOTICE+24, 0), (WINK+30, -.02), (OUT-14, .01), (OUT-7, .19), (OUT+3, -1.12), (OUT+11, -2.6))
+    fwd = c((EYES-10, 1.6), (EYES+2, 1.08), (CHIN-6, 1.02), (CHIN+5, .03), (OUT-6, 0), (OUT+2, 1.0), (OUT+10, 1.6))                                              # towards / over the edge
+    strain = smooth((t-EYES+6)/8)*smooth((CHIN+8-t)/10); wob = .022*sin(t*1.05)*strain; sway = sin(t*tau/96)
+    look = c((EYES+8, 0), (EYES+20, -30), (EYES+30, 28), (SLIP, 10), (CHIN+8, 0), (CHIN+22, -34), (CHIN+40, -30), (CHIN+58, 24), (NOTICE+8, 16), (NOTICE+26, 52), (TURNBACK+4, 52), (TURNBACK+20, 10), (OUT-10, 0))   # + = towards Nigel's face
+    nod = c((EYES, -8), (SLIP, -4), (CHIN+2, -14), (CHIN+14, 5), (NOTICE+8, 4), (NOTICE+26, -5), (WINK+20, -6), (TURNBACK+18, 3), (OUT-7, -10), (OUT+4, 8)); tilt = c((CHIN+10, 0), (CHIN+30, -10), (CHIN+58, 9), (NOTICE+12, 0), (WINK, 8), (WINK+26, 10), (TURNBACK+12, 0))
+    ear = c((NOTICE+14, 1.), (NOTICE+24, .82), (TURNBACK, .82), (TURNBACK+12, 1.))                                                   # ears against the hair in the pack, up a little when Nigel looks
+    tuck = .85*smooth((-up_-1.0)/1.0)                                  # deep in the pack she crouches: the hips come up under the chest, else they stick out of the bottom
+    turns = {'Hips': T((0, 0, tuck))@R(8), 'Chest': T((0, 0, -tuck))@R(6, 0, look*.10), 'Head': R(-12+nod+1.2*sway, tilt+.65*wob*50, look*.90), 'Hair': R(-6, 0, -look*.25)}
+    for s, side in sides: k = 1.1 if side == '.R' else ear; turns['Ear'+side] = R(0, 0, s*68*k)@R(0, s*-6*k)      # the right one stays back, the flap is there
+    # she leans back into the pack from the neck down, the head stays where the marks want it
+    root = V((wob, fwd, up_+.03*sway)); want = pose(turns, T(root))['Head']; low = dict(turns); low['Hips'] = T((0, 0, tuck))@R(8-LEAN); low['Chest'] = T((0, 0, -tuck))@R(6-LEAN*.4, 0, look*.10)
+    m = pose(low, T(root)); gap = want@J['Head']-m['Head']@J['Head']; low['Head'] = (m['Chest'].to_3x3().inverted()@want.to_3x3()).to_4x4(); m = pose(low, T(root+gap))
+    for s, side in sides:
+        first = IN+4 if side == '.R' else HAND2; go = OUT+13 if side == '.L' else OUT+17; e = rim[side]
+        out_ = smooth((t-first)/9)*smooth((go-t)/6); pat = .14*abs(sin((t-first-8)*.42))*smooth((t-first-7)/3)*smooth((first+21-t)/4)       # comes up from inside, pats the edge, holds
+        below = e+V((0, 1.43, -1.6)); over = e+V((0, .46, .59)); p = below.lerp(over, smooth(out_*2)).lerp(e, smooth(out_*2-1))+V((0, 0, pat))
+        flat_ = local((-1., 0, -.10)); hang = grip(side, flat_, V((-s, 0, 0)))                                                               # palm down, thumbs towards each other
+        bend = lerp(8, 82, smooth((out_-.72)/.28))-20*pat/.62
+        wave = smooth((t-WINK+2)/8)*smooth((WINK+44-t)/8) if side == '.L' else 0.
+        if wave: tip_ = sin((t-WINK)*.46); bend = lerp(bend, 34+32*tip_, wave); p = p+V((.03, .03, .26*wave)); hang = hang.to_quaternion().slerp(grip(side, V((s*.15, -.55, .85)), V((-s, 0, 0))).to_quaternion(), wave).to_matrix().to_4x4()   # waves with the fingers, wrist on the edge
+        reach(m, side, p, V((s*.35, 1.1, -.5)), hang, bend)      # elbows behind the edge
+    seq.append(m)
+write('Peek', seq, lids([EYES+16, SLIP+6, CHIN+26, CHIN+62, NOTICE+20, TURNBACK+10], WINK+2))
+
+for o in parts:                                                        # nothing of model02 has moved
+    assert len(o.data.vertices) == len(REST[o.name]) and max((v.co-p).length for v, p in zip(o.data.vertices, REST[o.name])) == 0., o.name
+print('CHECK rest shape equals model02', sum(map(len, REST.values())), 'points')
+sc.render.fps = 60; bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = rig
+for o in [rig, *parts]: o.select_set(True)
+bpy.ops.export_scene.gltf(filepath=str(out/'Friday.glb'), export_format='GLB', use_selection=True, export_animations=True, export_frame_range=False, export_force_sampling=True, export_anim_slide_to_zero=True, export_vertex_color='NONE', export_image_format='AUTO')
+sc.frame_end = 48; bpy.ops.wm.save_as_mainfile(filepath=str(out/'Friday.blend'), compress=True); print('DONE', out, flush=True)

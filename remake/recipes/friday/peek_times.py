@@ -14,12 +14,12 @@ TURNBACK = 340        # he looks ahead again
 OUT = 384             # she lets herself drop, the fingers go last
 GONE = 404
 TAIL_OUT = 412        # the tail comes back
-SCALE = .62           # her size in the pack against her own model
+SCALE = 1.            # model02 sits in the pack in her full size (the head is as big as model01's at .62)
 # The edge = top of the side pocket: level at z 18.95 from x -3.1 (inside) to -4.1 (outside), y 1.8 .. 3.4 (measured, Nigel's rest space).
-EDGE = 18.95; TURN = -109.
-HIP = V((-2.42, 2.85, 17.42))                                          # her hips with the chin on the edge
-SEAT = M.Translation(HIP)@M.Rotation(radians(TURN), 4, 'Z')@M.Scale(SCALE, 4)@M.Translation((0, -.05, -4.25))
-RIM = ((-3.80, 1.98, EDGE+.21), (-3.80, 3.46, EDGE+.17))               # wrists: left (Nigel's side), right; the fingers bend down over the outer edge
+EDGE = 18.95; TURN = -109.; HIPS = 5.8                                 # her hip joint above her soles
+HIP = V((-2.42, 2.72, 16.05))                                          # her hips with the chin on the edge (copied to PEEK_* in godot/massan.gd)
+SEAT = M.Translation(HIP)@M.Rotation(radians(TURN), 4, 'Z')@M.Scale(SCALE, 4)@M.Translation((0, -.05, -HIPS))
+RIM = ((-3.80, 1.98, EDGE+.16), (-3.80, 3.46, EDGE+.13))               # wrists: left (Nigel's side), right; the fingers bend down over the outer edge
 def smooth(x): x = min(1., max(0., x)); return x*x*(3-2*x)
 def curve(t, keys):
     if t <= keys[0][0]: return keys[0][1]
