@@ -366,8 +366,10 @@ static void lk_or_h_setz(void) {   /* LoadRoom_SetPlayerZ: the map is built: put
 static void lk_or_h_warps(void) {   /* LoadAllWarps: the warp list of an own room = its exits (the ROM's connection table does not know it) */
   int rm = lk_or_cur(), k, j; const lk_or_t *r = lk_or_get(rm);
   if (!r) { lk_or_o_warps(); return; }
-  for (k = 0; k < r->nex; k++) for (j = 0; j < 6; j++) bus_write8(0xFF1218u + 6u * (uint32_t)k + (uint32_t)j, r->ex[k][j]);
-  bus_write8(0xFF1218u + 6u * (uint32_t)r->nex, 0xFF); bus_write8(0xFF1219u + 6u * (uint32_t)r->nex, 0xFF);
+  { int nx = 0; char pth[1024]; for (k = 0; k < r->nex; k++) { const int to = r->ex[k][2] << 8 | r->ex[k][3];
+      if (to >= 816 && !lk_or_get(to) && !lk_or_path(to, pth, sizeof pth)) { printf("ownroom: room %d: exit at %d,%d leads into room %d, which is not there: it stays without effect\n", r->room, r->ex[k][0], r->ex[k][1], to); fflush(stdout); continue; }   /* v46 (editor bug test 2026-12-22): Nigel stood in the void of an original room, unable to move */
+      for (j = 0; j < 6; j++) bus_write8(0xFF1218u + 6u * (uint32_t)nx + (uint32_t)j, r->ex[k][j]); nx++; }
+    bus_write8(0xFF1218u + 6u * (uint32_t)nx, 0xFF); bus_write8(0xFF1219u + 6u * (uint32_t)nx, 0xFF); }
   func_table_rts();
 }
 static gen_func_t lk_or_o_loop; static int lk_or_wroom = -1, lk_or_wx, lk_or_wy; static long lk_or_loopf = -1000;

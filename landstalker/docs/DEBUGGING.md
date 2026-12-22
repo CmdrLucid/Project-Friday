@@ -2871,3 +2871,12 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Walks: garden stairs to height 5 and 7 (jump $10 at every step), gallery x 14 .. 24 at height 7, then the fall at its end; from the front Nigel stops at the gallery's edge (Y 14).
 - Room files: 343 byte-identical with the old catalogue (old / new composer); with the new catalogue 324 identical, the others hold one of the changed pictures.
 - Open: Windows package (`--part` processes), new parts by pad, wall pictures beside cave doors.
+
+## 2026-12-22 (fifth room editor session): bug test of the whole room editor (Deck; three Sonnet agents, scripted pictures, dummy-video runs, fuzz; NOT played)
+- Build: LK_OWNROOM v46, LK_OWNFOE v42, verify_build 244 ok. HANDOFF 0a775. Kit lktest/bugtest2: ui1..ui7 = editor kits with own rooms folders, shot4.sh / walk4.sh = the final build.
+- Gate without waves: room 12 x 12, one orc_yellow, NE exit locked. Old build: orc dead (X / Y $7F), gates still there at frame 3000, no 'cleared' line. New: cleared at frame 1014 (charged sword, picture strip), Nigel in room 1041; same input without the sword: never cleared up to frame 2600.
+- Wave rooms old / new: cleared at the same frame (dungeon 1374, palace 1895).
+- Click codes: card 126 'Fire pit' gave 'tool 34' in the retest line; now 'item 126'.
+- Shared room: schloss.json with room 1024 beside room_1024.json: a click replaced room_1024.json (md5 changed); now room_1025.json, the own file unchanged.
+- Fuzz: comp/gen.py OUT SEED N WILD + h.c (loop over files, address + undefined sanitizer): normal 450 rooms clean; broken 450: start cell outside -> read past hm[74][74] (ownroom_compose.c, start), clean after the fix. Old / new composer: all real rooms byte-identical, only random rooms with their start in a hole differ (the 3 start bytes).
+- After an own room -> own room door the room is loaded twice about 80 frames apart (plain and key doors, agent's log); not compared with an original door, no visible fault known.
