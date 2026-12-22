@@ -135,7 +135,59 @@ func _stick() -> Vector2:
 
 func _buttons() -> Array:
 	var b := super()
-	return [false, false, b[2]] if _flipping() else b
+	return [false, false, b[2]] if _flipping() and not feel.early else b
+
+func _busy() -> bool:
+	return _flipping()
+
+func _cut_goal() -> Vector2:
+	return Vector2.ZERO if lock.is_empty() else _flat(lock)
+
+# R1 = the whole fight feel on / off, L1 = shaking on / off, keys 1 .. 5 = its parts (massan.gd `feel`)
+const PARTS := ["hit", "early", "step", "dodge", "run"]
+func _unhandled_input(ev: InputEvent) -> void:
+	super(ev)
+	if testing:
+		return
+	if ev is InputEventJoypadButton and ev.pressed:
+		if ev.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			var on := not PARTS.any(func(k): return feel[k])
+			for k in PARTS:
+				feel[k] = on
+		elif ev.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			feel.shake = not feel.shake
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode >= KEY_1 and ev.keycode <= KEY_5:
+		var k: String = PARTS[ev.keycode - KEY_1]
+		feel[k] = not feel[k]
+
+func _feel_line() -> String:
+	var on := PARTS.filter(func(k): return feel[k])
+	var what := "NEW" if on.size() == PARTS.size() else "OLD" if on.is_empty() else ", ".join(on)
+	return "\nR1: fight feel %s   L1: shaking %s   keys 1-5: hit, early press, step, dodge, run" % [what, "on" if feel.shake else "off"]
+
+func _update_label() -> void:
+	super()
+	if label != null and label.text != "":
+		label.text += _feel_line()
+
+# the step into strokes 1 and 2: the clip has both feet planted, so the front one is lifted along and the rear one stays behind, then follows
+const TRAIL := 5.0                    # units the rear foot can stay behind
+func _step_feet() -> void:
+	if cut not in ["Slash", "SlashBack"] or clip != cut or step_len < 1.5 or cut_f > step_span.y + 7.0:
+		return
+	var done := _step_done(cut_f)
+	var after := smoothstep(step_span.y, step_span.y + 6.0, cut_f)
+	var size := minf(1.0, step_len / 8.0)
+	var part := clampf((cut_f - step_span.x) / (step_span.y - step_span.x), 0.0, 1.0)
+	for n in [[".L", 1.0], [".R", -1.0]]:
+		var g := skel.get_bone_global_pose(skel.find_bone("Boot" + n[0]))
+		var at := g.origin
+		if n[1] > 0.0:
+			at.y += 2.4 * size * sin(PI * part)
+		else:
+			at.z -= minf(step_len * done, TRAIL) * (1.0 - after)
+			at.y += 1.3 * size * sin(PI * after)
+		_leg(n[0], at, Vector3(n[1] * 0.25, 0.0, 1.0), g.basis.get_rotation_quaternion(), 0.0, 1.0)
 
 func _guide(mv: Vector2) -> Vector2:
 	if _flipping():
@@ -194,6 +246,7 @@ func _pose_hero() -> void:
 		var turned := Quaternion(Vector3.UP, legs) * h
 		skel.set_bone_pose_rotation(hips, turned)
 		skel.set_bone_pose_rotation(body, turned.inverse() * Quaternion(Vector3.UP, legs * 0.18) * h * b)
+	_step_feet()
 	_sidestep(aside, pace)
 	_ready_sword()
 	_pose_flip()
@@ -452,12 +505,14 @@ func _curve(name: String, t: float, keys := FLIP_KEYS) -> float:
 func hermite(a: float, ma: float, b: float, mb: float, x: float) -> float:
 	return a * (1.0 + 2.0 * x) * (1.0 - x) * (1.0 - x) + ma * x * (1.0 - x) * (1.0 - x) + b * x * x * (3.0 - 2.0 * x) + mb * x * x * (x - 1.0)
 
+const FREE_AFTER := {"Slash": 12.0, "SlashBack": 10.0, "SlashDown": 20.0}      # the stroke has hit (STROKES in training.gd: `at` + 4)
+
 func _update_dodge() -> void:
 	var held := Input.is_key_pressed(KEY_C) or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
 	if testing:
 		held = not script_steps.is_empty() and script_steps[0][3] == 5      # button 5 of the input script
 	if held and not dodge_held:
-		flip_wish = 9
+		flip_wish = 12 if feel.early else 9
 	dodge_held = held
 	flip_wish = maxi(0, flip_wish - 1)
 	flip_rest = maxi(0, flip_rest - 1)
@@ -470,12 +525,13 @@ func _update_dodge() -> void:
 		elif flip_f == FLIP_DOWN:
 			_play("land")
 			flip_rest = 10
-	if flip_wish > 0 and flip_f < 0.0 and roll_f < 0.0 and flip_rest == 0 and not lock.is_empty() and grounded and leaving == "" and walk_left == 0 and (cut == "" or cut_f >= CUTS[cut]["lock"]):
+	if flip_wish > 0 and flip_f < 0.0 and roll_f < 0.0 and flip_rest == 0 and not lock.is_empty() and grounded and leaving == "" and walk_left == 0 and (cut == "" or cut_f >= (FREE_AFTER[cut] if feel.dodge else CUTS[cut]["lock"])):
 		var mv: Vector2 = super._stick() if not testing else Vector2(script_steps[0][1], script_steps[0][2])
 		if mv.y > 0.4 and mv.y >= absf(mv.x):            # only with the stick back (user); to the sides the roll will come here
 			flip_wish = 0
 			flip_f = 0.0
 			flip_dir = -_flat(lock).normalized()
+			vel = Vector2.ZERO
 			cut = ""
 			cut_queued = false
 		elif absf(mv.x) > 0.4 and absf(mv.x) > absf(mv.y):
@@ -483,6 +539,7 @@ func _update_dodge() -> void:
 			roll_f = 0.0
 			var ahead := _flat(lock).normalized()
 			roll_dir = Vector2(-ahead.y, ahead.x) * signf(mv.x)
+			vel = Vector2.ZERO
 			roll_side = -signf(mv.x)                     # +1 = to his left (+x of the skeleton)
 			cut = ""
 			cut_queued = false

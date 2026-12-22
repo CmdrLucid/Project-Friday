@@ -17,6 +17,13 @@ func _take_journey() -> void:
 	if get_tree().root.has_meta("journey"):
 		journey = get_tree().root.get_meta("journey")
 		get_tree().root.remove_meta("journey")
+	# test aid: which parts of the fight feel are on, e.g. "hit,early,step,dodge,run,shake" or "old" for none (massan.gd `feel`)
+	var parts := OS.get_environment("LANDSTALKER_GODOT_FEEL")
+	if journey.has("feel"):
+		feel = journey.feel
+	elif parts != "":
+		for k in feel:
+			feel[k] = parts.split(",").has(k)
 	var cl := CanvasLayer.new()
 	cl.layer = 5
 	add_child(cl)
@@ -69,7 +76,7 @@ func _stick() -> Vector2:
 	return super()
 
 func _pack() -> Dictionary:
-	var j := {}
+	var j := {"feel": feel}
 	if music and music.playing:
 		j.music = music.get_playback_position()
 	if not script_steps.is_empty():

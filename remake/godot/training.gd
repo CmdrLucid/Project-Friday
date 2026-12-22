@@ -33,6 +33,11 @@ var stroke_id := 0
 var stroke_cut := ""
 var stroke_f := 0.0
 var row: Hearts
+var frozen := 0                       # passes the whole place still stands after a hit (feel.hit)
+var shake := 0.0                      # metres, dies away
+var shake_t := 0.0
+var impact: Impact
+const Impact := preload("res://impact.gd")
 
 class Hearts extends Control:
 	var value := 4.0
@@ -165,6 +170,8 @@ func _ready() -> void:
 	_setup_upper()
 	_setup_friday(base)
 	_setup_hurt()
+	impact = Impact.new()
+	world.add_child(impact)
 	_parse_input_script()
 	testing = shot.has("file") or not script_steps.is_empty()
 	if shot.has("file"):
@@ -232,6 +239,8 @@ func _update_label() -> void:
 	if label == null:
 		return
 	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   locked, B / C + stick back: somersault, aside: roll\nhold L2 / Shift: lock on (right stick / Tab: next one)\nR2 / wheel: zoom (press again: back)   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
+	if label.text != "":
+		label.text += _feel_line()
 
 # ---- slimes ----------------------------------------------------------------------------------------------------------
 func _solid(p: Vector3) -> bool:
@@ -378,10 +387,13 @@ func _place_npc(d: Dictionary, _dt: float) -> void:
 	pass                                  # slimes are drawn in _process below, popped ones are no longer in `npcs`
 
 func _process(dt: float) -> void:
+	shake_t += dt
 	super(dt)
 	for d in foes:
 		var p: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())
 		d.node.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
+		if frozen > 0 and d.since == 0:   # it trembles under the blow while everything stands
+			d.node.position += Vector3(cos(d.face), 0, -sin(d.face)) * (0.8 if frozen % 2 else -0.8)
 		d.node.rotation.y = d.face
 		Slime.ground(d.node, p.z, 1.0 - smoothstep(4.0, 13.0, d.f) if d.act == "Burst" else 1.0)
 		d.node.scale = Vector3.ONE * (smoothstep(0.0, 26.0, d.f) * 0.98 + 0.02 if d.act == "Born" else 1.0)
@@ -400,6 +412,8 @@ func _strike() -> void:
 	if cut_f < s.at or cut_f >= s.at + 4.0:
 		return
 	var ahead := Vector2(sin(facing), cos(facing))
+	var hits := 0
+	var fallen := 0
 	for d in foes:
 		if d.act in ["Burst", "Born"] or d.struck == stroke_id:
 			continue
@@ -410,7 +424,11 @@ func _strike() -> void:
 		d.health -= roundi((256 + dice.randi_range(0, 95)) * s.share)
 		d.since = 0
 		var away := to.normalized() if to.length() > 1.0 else ahead
-		d.push = away * (3.0 if s.share < 1.0 else 14.0)      # the first two strokes keep it within reach of the chop
+		hits += 1
+		if feel.step:
+			d.push = away * (6.0 if s.share < 1.0 else 18.0)      # Nigel follows it now
+		else:
+			d.push = away * (3.0 if s.share < 1.0 else 14.0)      # the first two strokes keep it within reach of the chop
 		d.face = atan2(-away.x, -away.y)      # the clips Hit and Burst take the blow from the front
 		_play("foe_hit")
 		if testing:
@@ -418,22 +436,71 @@ func _strike() -> void:
 		if d.health <= 0:
 			_act(d, "Burst")
 			npcs.erase(d)
+			fallen += 1
 		else:
 			_act(d, "Hit")
+		if feel.hit:                      # seen during the freeze: struck shape, flash, sparks
+			d.ap.play("Hit")
+			d.ap.seek(3.0 / 60.0, true)
+			Slime.follow(d.seen)
+			Slime.tune(d.seen, "flash", 0.30)
+			impact.burst(Vector3(d.pos.x - away.x * 7.0 - ORIGIN.x, FLOOR + d.pos.z + 8.0, d.pos.y - away.y * 7.0 - ORIGIN.y), Vector3(away.x, 0, away.y), 1.0 if s.share < 1.0 else 1.5)
+	if hits > 0:
+		var full: bool = s.share >= 1.0
+		_blow(6 if fallen > 0 else 5 if full else 3, 0.075 if fallen > 0 else 0.06 if full else 0.025, 0.5 if full else 0.35, 0.7 if full or fallen > 0 else 0.15, 0.16 if full else 0.08)
+
+func _physics_process(dt: float) -> void:
+	impact.tick()
+	if frozen > 0:
+		frozen -= 1
+		prev_pos = pos                    # nothing glides on between two passes
+		for d in foes:
+			d.prev = d.pos
+		if not testing and feel.early:    # a tap during the freeze is not lost
+			var b := _buttons()
+			_note(b[0], b[1])
+		return
+	super(dt)
+
+func _blow(passes: int, kick: float, weak: float, strong: float, time: float) -> void:
+	if feel.hit:
+		frozen = maxi(frozen, passes)
+		if feel.shake:
+			shake = kick
+			shake_t = 0.0
+			if not testing:
+				Input.start_joy_vibration(0, weak, strong, time)
+
+func _update_camera() -> void:
+	super()
+	var k := shake * exp(-shake_t * 11.0)
+	cam.h_offset = k * sin(shake_t * 61.0 + 0.9) if k > 0.001 else 0.0
+	cam.v_offset = k * 0.8 * sin(shake_t * 47.0 + 1.6) if k > 0.001 else 0.0
+
+func _cut_goal() -> Vector2:
+	if not lock.is_empty():
+		return super()
+	var d := _aimed()
+	return Vector2.ZERO if d.is_empty() else _flat(d)
 
 func _aim() -> void:
 	# a stroke turns Nigel towards the nearest slime roughly ahead of him (up to 50 degrees)
 	if not lock.is_empty():
 		return                            # lock.gd keeps him turned to that one
+	var d := _aimed()
+	if not d.is_empty():
+		facing = atan2(_flat(d).x, _flat(d).y)
+
+func _aimed() -> Dictionary:
 	var best := 56.0
-	var want := facing
+	var who := {}
 	for d in foes:
 		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
 		if d.act in ["Burst", "Born"] or to.length() >= best or absf(angle_difference(facing, atan2(to.x, to.y))) > deg_to_rad(50.0):
 			continue
 		best = to.length()
-		want = atan2(to.x, to.y)
-	facing = want
+		who = d
+	return who
 
 func _hurt(d: Dictionary) -> bool:
 	if safe > 0 or leaving != "" or walk_left > 0 or _untouchable():
@@ -444,6 +511,7 @@ func _hurt(d: Dictionary) -> bool:
 	hurt_f = 0.0
 	hurt_push = Vector2(pos.x - d.pos.x, pos.y - d.pos.y).normalized() * 16.0
 	_play("hurt")
+	_blow(4, 0.09, 0.6, 0.8, 0.22)
 	_show_hearts()
 	if testing:
 		print("training: pass %d Nigel hit by type %d, hearts %.2f" % [pass_no, d.type, health / 256.0])
