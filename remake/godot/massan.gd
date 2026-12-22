@@ -9,7 +9,7 @@ extends "res://main.gd"
 const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massan_terrain.py ORIGIN)
 const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
 const SPEED := 1.5                    # units per pass at full stick (user 2026-12-21: 1.3 a little slow, the original 2.0 (RAM dumps) too fast for the 3D figure)
-const NIGEL := "nigel_study/idle01/Nigel.glb"   # recipes/nigel/moves01.py (run, jumps, sword) + look01.py (golden hilt, lighter hair, collar) + idle01.py (Idle)
+const NIGEL := "nigel_study/charm01/Nigel.glb"  # recipes/nigel/moves01.py (run, jumps, sword) + look01.py (golden hilt, lighter hair, collar) + idle01.py (Idle) + charm01.py (painted shadow, amber eyes, contrast; default since 2026-12-22)
 var nigel := NIGEL
 const FRIDAY := "friday/anim02/Friday.glb"       # recipes/friday, shape by Codex (model02); she lives in the backpack and only shows herself in Nigel's Idle (user 2026-12-22)
 const RUN_ANIM := SPEED * 20.0 / 30.0  # moves01: a footfall covers 30 units in 20 frames at 60 fps (user 2026-12-21: 20 units still too short)
@@ -28,7 +28,8 @@ const CUTS := {
 	"SlashBack": {"lock": 15, "in": 29, "down": 38, "end": 52, "arc": Vector2(1.0, 18.1), "stroke": "Back", "follow": "SlashDown", "open": 19.0, "until": 29.0, "ready": 32.0},
 	"SlashDown": {"lock": 28, "in": 38, "down": 47, "end": 61, "arc": Vector2(13.0, 23.6), "stroke": "Down", "follow": "", "open": 999.0, "until": 0.0, "ready": 54.0}}
 const CHOP_STEP := 12.0                # SlashDown carries Nigel this far forward between passes 10 and 16 (ADVANCE in moves01.py)
-const NPC_MODELS := {"guard": "massan_bear01/Massan.glb", "villager": "massan_villager/Massan.glb", "woman": "massan_woman/ochre/Massan.glb",
+# people painted by recipes/massan_contrast.py (clean pale muzzles, livelier eyes, soft folds); the originals stay in their own folders
+const NPC_MODELS := {"guard": "massan_contrast/massan_bear01/Massan.glb", "villager": "massan_contrast/massan_villager/Massan.glb", "woman": "massan_contrast/massan_woman/ochre/Massan.glb",
 	"dog": "massan_animals/Dog.glb", "chicken": "massan_animals/Chicken.glb"}
 const TALK := {   # entity dialogue index -> message ids at the FIRST visit (US script, progress 0 of HandleProgressDependentDialogue;
 	# room 592's speakers from the table at $0256D6: 0 = $82, 1 = $83, 2 = $84 (watchman), 3 = $85 (woman), 4 = $04 (dog), 6 = $87 (hen), 7 = $89, 8 = $00; texts in disassembly code/script/en/characters)
@@ -74,13 +75,30 @@ var cut_queued := false               # B pressed during a cut: the next one fol
 const PEEK_IN := 60.0                 # from here on she can be seen
 const PEEK_OUT := 384.0               # she ducks away
 const PEEK_GONE := 404.0
-const PEEK_HIP := Vector3(-1.96, 2.50, 16.36)
+const PEEK_HIP := Vector3(-1.96, 2.50, 17.09)
 const PEEK_TURN := -100.0
-const PEEK_SCALE := 1.0              # her full size
+const PEEK_SCALE := 0.76             # her one size: peeking, crawling out, flying
 const PEEK_HIPS := 5.8               # her hip joint above her soles
 var friday: Node3D
 var friday_ap: AnimationPlayer
 var flap_parts := []                  # [mesh, shape, value] of Nigel's 'Flap lift'
+var flyer: Node3D                     # Friday outside: a second copy with wings, legs and tail (Y / R calls her, user 2026-12-22; she never comes by herself)
+var flyer_ap: AnimationPlayer
+var fly_mode := ""                    # "", "call" (waits until she is down), "out", "hover", "back"
+var fly_t := 0.0
+var fly_pos := Vector3.ZERO           # Godot axes, game units (as hero.position)
+var fly_vel := Vector3.ZERO
+var fly_from := Vector3.ZERO
+var fly_face := 0.0
+var fly_held := false
+var fly_test := false                 # button 4 of the input script
+var tail_in := 0.0                    # 0 = her tail hangs out of the pack, 1 = it is inside
+const OUT_WAIT := 10.0                # passes until the pack is open
+const OUT_REL := 62.0                 # clip Out: she crawls until here (in the space of her seat), then the game carries her
+const OUT_END := 84.0                 # the clip has become pass 0 of Fly
+const FLIGHT := 46.0                  # passes from the pack to her place
+const OUT_AWAY := Vector3(0, 4.70, 3.64)   # body point at the release, from the hips at rest (anim02.py prints it, Blender (x, y, z) -> (x, z, -y))
+const BODY := Vector3(0, PEEK_HIPS, 0)
 var friday_f := -1.0                  # her pass in the clip Peek, -1 = in the pack
 var idle_wait := 420                  # passes without input until the next Idle
 var idle_left := 420
@@ -174,7 +192,7 @@ func _ready() -> void:
 			var k := Vector2i(x, 2)
 			if cells.has(k):
 				cells[k] = [cells[k][0] + 64.0, true]
-	if OS.get_environment("LANDSTALKER_GODOT_NIGEL") != "":   # trial figure beside the current one, folder in nigel_study (charm01 = painted shadow, amber eyes, contrast)
+	if OS.get_environment("LANDSTALKER_GODOT_NIGEL") != "":   # another figure for comparison, folder in nigel_study (idle01 = Nigel before the new colours)
 		nigel = "nigel_study/%s/Nigel.glb" % OS.get_environment("LANDSTALKER_GODOT_NIGEL")
 	hero = _model(base, {"file": nigel})
 	if hero:
@@ -325,13 +343,14 @@ func _physics_process(_dt: float) -> void:
 	var mv := _stick()
 	var jump := not testing and (Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A))
 	var slash := not testing and (Input.is_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_B))
-	var act := not testing and (Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_ENTER) or Input.is_joy_button_pressed(0, JOY_BUTTON_X) or Input.is_joy_button_pressed(0, JOY_BUTTON_Y))
+	var act := not testing and (Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_ENTER) or Input.is_joy_button_pressed(0, JOY_BUTTON_X))
 	if not script_steps.is_empty():
 		var st: Array = script_steps[0]
 		mv = Vector2(st[1], st[2])
 		jump = st[3] == 1
 		slash = st[3] == 2
 		act = st[3] == 3
+		fly_test = st[3] == 4
 		st[0] -= 1
 		if st[0] <= 0:
 			script_steps.pop_front()
@@ -341,6 +360,10 @@ func _physics_process(_dt: float) -> void:
 				if d.mode == "patrol":
 					guard = " guard (%.1f, %.1f)" % [d.pos.x, d.pos.y]
 			print("massan: pass %d at (%.1f, %.1f, %.1f) cell (%d, %d)%s%s" % [pass_no, pos.x, pos.y, pos.z, floori(pos.x / 16), floori(pos.y / 16), " on " + on.kind if on != null else "", guard])
+	var call_her := fly_test if testing else (Input.is_key_pressed(KEY_R) or Input.is_joy_button_pressed(0, JOY_BUTTON_Y))
+	if call_her and not fly_held:
+		_call_friday()
+	fly_held = call_her
 	var raw_any := act or jump
 	var press := raw_any and not act_held
 	if talk_mode != "":
@@ -447,7 +470,7 @@ func _physics_process(_dt: float) -> void:
 		want = "Jump"
 	elif moving:
 		want = "Run" if running else "Walk"
-	elif hero_ap and hero_ap.has_animation("Idle") and talk_mode == "":
+	elif hero_ap and hero_ap.has_animation("Idle") and talk_mode == "" and fly_mode == "":   # called while she peeks: the scene ends, she ducks and comes out
 		idle_left -= 1
 		if clip == "Idle" and hero_ap.current_animation_position < hero_ap.current_animation_length - 0.02:
 			want = "Idle"
@@ -581,6 +604,107 @@ func _setup_friday(base: String) -> void:
 	hold.add_child(friday)
 	friday.transform = skel.get_bone_global_rest(skel.find_bone("Pack")).affine_inverse() * seat
 	friday.visible = false
+	flyer = _model(base, {"file": FRIDAY})
+	flyer_ap = _find_player(flyer) if flyer else null
+	if flyer_ap == null or not flyer_ap.has_animation("Out"):
+		flyer = null
+		return
+	flyer_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	flyer.visible = false
+	world.add_child(flyer)
+
+func _call_friday() -> void:
+	if flyer == null:
+		return
+	if fly_mode == "":
+		fly_mode = "call"
+	elif fly_mode == "hover":
+		fly_mode = "back"
+		fly_t = 0.0
+		fly_from = fly_pos
+
+func _hover_place() -> Vector3:           # over Nigel's right shoulder, a little in front
+	var f := Vector3(sin(facing), 0, cos(facing))
+	return Vector3(pos.x - ORIGIN.x, pos.z + FLOOR + 20.0, pos.y - ORIGIN.y) + Vector3(-f.z, 0, f.x) * 15.0 + f * 4.0
+
+func _update_flyer() -> void:
+	if flyer == null:
+		return
+	if fly_mode == "call" and clip != "Idle" and friday_f < 0.0:
+		fly_mode = "out"
+		fly_t = 0.0
+	if fly_mode != "":
+		idle_left = idle_wait             # no peeking while she is outside
+	var inside := fly_mode in ["", "call"]
+	tail_in = move_toward(tail_in, 0.0 if inside else 1.0, 0.08)
+	for i in skel.get_bone_count():
+		if skel.get_bone_name(i) in ["Friday.00", "Friday_00"]:
+			skel.set_bone_pose_scale(i, Vector3.ONE * maxf(0.02, 1.0 - tail_in))   # the tail on the pack slips in, two tails would be wrong
+	if inside:
+		flyer.visible = false
+		return
+	fly_t += 1.0
+	var goal := _hover_place() + Vector3(0, PEEK_HIPS * PEEK_SCALE, 0)   # where her body belongs
+	var f := -1.0                         # pass of the way out: up to OUT_REL crawling, then flying
+	if fly_mode == "out":
+		f = fly_t - OUT_WAIT
+		if f >= OUT_REL + FLIGHT:
+			fly_mode = "hover"
+			fly_t = 0.0
+			f = -1.0
+	elif fly_mode == "back":
+		f = OUT_REL + FLIGHT - fly_t
+		if f <= 0.0:
+			fly_mode = ""
+			flyer.visible = false
+			return
+		if f > OUT_REL:
+			goal = fly_from
+	var seat := world.global_transform.affine_inverse() * friday.global_transform
+	var before := fly_pos
+	var turn := Basis.IDENTITY
+	if fly_mode == "hover":
+		fly_pos = fly_pos.lerp(goal + Vector3(pos.x - prev_pos.x, 0, pos.y - prev_pos.y) * 9.0, 0.085)   # looks ahead, else she hangs in Nigel's hair when he runs
+	elif f >= 0.0 and f <= OUT_REL:       # on the pack: exactly in its space, the hands stay on the lip
+		flyer.visible = true
+		flyer.transform = seat
+		fly_pos = seat * (BODY + OUT_AWAY)
+		fly_vel = Vector3.ZERO
+		fly_face = seat.basis.get_euler().y
+		_flyer_clip("Out", f)
+		return
+	var w := 1.0
+	if f > OUT_REL:                       # a bow out to the side and up, never through the flap or Nigel's hair
+		w = (f - OUT_REL) / FLIGHT
+		w = lerpf(w, smoothstep(0.0, 1.0, w), 0.45)
+		var h := Vector3(sin(facing), 0, cos(facing))
+		var side := Vector3(-h.z, 0, h.x)
+		var from := seat * (BODY + OUT_AWAY)
+		fly_pos = from.bezier_interpolate(from + side * 13.0 - h * 4.0 + Vector3(0, 2.0, 0), goal + side * 6.0 - h * 7.0 - Vector3(0, 3.0, 0), goal, w)
+	fly_vel = fly_vel.lerp(fly_pos - before, 0.2)
+	var look := facing + 0.55 if fly_vel.length() < 0.5 or fly_mode == "back" else atan2(fly_vel.x, fly_vel.z)   # beside him half turned to him, on the way where she flies
+	fly_face = lerp_angle(fly_face, look, 0.12)
+	turn = Basis(Vector3.UP, fly_face) * Basis(Vector3.RIGHT, clampf(Vector2(fly_vel.x, fly_vel.z).length() * 0.28, 0.0, 0.5))
+	if f > OUT_REL:
+		turn = seat.basis.orthonormalized().slerp(turn.orthonormalized(), smoothstep(0.0, 0.6, w))
+	turn = turn * Basis.from_scale(Vector3.ONE * PEEK_SCALE)
+	var body := BODY
+	if f > OUT_REL and f < OUT_END:
+		body += OUT_AWAY
+	flyer.visible = true
+	flyer.transform = Transform3D(turn, fly_pos - turn * body)
+	if f > OUT_REL and f < OUT_END:
+		_flyer_clip("Out", f)
+	else:
+		_flyer_clip("Fly", fmod(f - OUT_END if f > 0.0 else OUT_REL + FLIGHT - OUT_END + fly_t, 48.0))
+
+func _flyer_clip(name: String, f: float) -> void:
+	if flyer_ap.current_animation != name:
+		flyer_ap.play(name, 0.0, 0.0)
+	flyer_ap.seek(maxf(f, 0.0) / 60.0, true)
+	for n in flyer.find_children("*", "MeshInstance3D", true, false):   # deep in the bag nobody sees them, but they would stick out of the bottom (measured)
+		var part := str(n.name).to_lower()
+		n.visible = name != "Out" or not ((part.contains("legs") and f < 24.0) or (part.contains("wings") and f < 12.0))
 
 func _pose_friday() -> void:
 	if friday == null:
@@ -594,15 +718,19 @@ func _pose_friday() -> void:
 	friday.visible = friday_f >= PEEK_IN + 2.0 and friday_f <= PEEK_GONE
 	# the other clips have the pack closed: keep it open until she is down, then close it softly (cushions first, then the flap)
 	var bag := 0.0
+	var open := (fly_mode == "out" and fly_t < OUT_WAIT + OUT_REL + 14.0) or (fly_mode == "back" and fly_t > 4.0)   # she flies out or comes home
+	if open and clip != "Idle":
+		for e in flap_parts:
+			e[2] = move_toward(e[2], 1.0, 0.085)
 	for e in flap_parts:
 		if clip == "Idle":
 			e[2] = e[0].get_blend_shape_value(e[1])
-		elif not friday.visible and not str(e[0].name).to_lower().contains("flap"):
+		elif not open and not friday.visible and not str(e[0].name).to_lower().contains("flap"):
 			e[2] = maxf(0.0, e[2] - 0.05)
 			bag = maxf(bag, e[2])
 	for e in flap_parts:
 		if clip != "Idle":
-			if not friday.visible and str(e[0].name).to_lower().contains("flap"):
+			if not open and not friday.visible and str(e[0].name).to_lower().contains("flap"):
 				e[2] = move_toward(e[2], 0.24 if bag > 0.1 else 0.0, 0.05)
 			e[0].set_blend_shape_value(e[1], e[2])
 	if friday.visible:
@@ -615,6 +743,7 @@ func _pose_hero() -> void:
 	if cut != "" and clip != cut:
 		_overlay(1.0 - smoothstep(CUTS[cut]["down"] + 1.0, CUTS[cut]["end"], cut_f))
 	_pose_friday()
+	_update_flyer()
 	if ease_i < ease_n:
 		ease_i += 1
 		var w := smoothstep(0.0, 1.0, float(ease_i) / ease_n)
@@ -662,7 +791,7 @@ void fragment() {
 func _setup_arc(base: String) -> void:
 	if hero == null:
 		return
-	var n := _load_glb(base.path_join("game/near/nigel_study/idle01/SlashArc.glb"))
+	var n := _load_glb(base.path_join("game/near/nigel_study/charm01/SlashArc.glb"))
 	if n == null:
 		return
 	hero.add_child(n)
@@ -999,6 +1128,7 @@ shader_type sky;
 uniform vec3 top_col = vec3(0.16, 0.40, 0.88);
 uniform vec3 horizon_col = vec3(0.62, 0.78, 0.96);
 uniform vec3 haze_col = vec3(0.55, 0.68, 0.82);
+uniform vec3 bounce_col = vec3(1.25, 0.95, 0.62);
 uniform float cover = 0.48;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -1017,6 +1147,9 @@ void sky() {
 	vec3 col = mix(horizon_col, top_col, pow(clamp(h, 0.0, 1.0), 0.38));
 	if (h < 0.0) {
 		col = mix(horizon_col, haze_col, clamp(-h * 3.0, 0.0, 1.0));   // a hazy distance below the plateau, not a ground colour
+	}
+	if (AT_CUBEMAP_PASS && h < 0.1) {
+		col = mix(col, bounce_col, smoothstep(0.1, -0.35, h));        // only for the light: the sunny sand shines back from below, undersides (muzzles, chins, bellies) are warm and not cold blue
 	}
 	float s = max(dot(d, LIGHT0_DIRECTION), 0.0);
 	col += LIGHT0_COLOR * (pow(s, 900.0) * 3.0 + pow(s, 10.0) * 0.18);
@@ -1155,8 +1288,8 @@ func _update_label() -> void:
 			where = "\nAt the door of %s (insides come later)" % DOOR_NAMES[k]
 			break
 	if talk_mode == "" and _person_ahead():
-		where += "\nX / T: talk"
-	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   B / F: sword   X / T: talk\nRight stick / mouse: camera   L1 R1 / Q E: turn   L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
+		where += "\nX / T: talk   Y / R: Friday"
+	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   B / F: sword   X / T: talk   Y / R: Friday\nRight stick / mouse: camera   L1 R1 / Q E: turn   L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
 
 func _parse_input_script() -> void:
 	# test aid: LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..." (stick in camera terms, button 1 = jump, 2 = sword; e.g. 120:0:-1:0 = 120 passes up)

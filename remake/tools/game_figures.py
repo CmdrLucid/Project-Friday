@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = Path(os.environ.get('LANDSTALKER_REMAKE_ASSETS', Path.home()/'.landstalker_remake/assets'))
 SOURCES = [
-    'nigel_study/idle01/Nigel.glb',
+    'nigel_study/charm01/Nigel.glb',
     'massan_bear01/Massan.glb', 'massan_villager/Massan.glb',
     'massan_villager/ochre/Massan_Ocker.glb', 'massan_villager/gumi/Gumi.glb',
     'massan_woman/Gumi.glb', 'massan_woman/ochre/Massan.glb',
@@ -290,7 +290,7 @@ def build(path, output, fn, far):
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--all',action='store_true',help='Include villagers')
-    parser.add_argument('--only',help='One source, e.g. nigel_study/charm01/Nigel.glb (a trial beside the current Nigel)')
+    parser.add_argument('--only',help='One source, e.g. nigel_study/idle01/Nigel.glb (a trial or an older figure)')
     args = parser.parse_args()
     fn = load_simplifier()
     for name in [args.only] if args.only else SOURCES if args.all else SOURCES[:1]:

@@ -15,7 +15,7 @@ TURNBACK = 340        # he looks ahead again
 OUT = 384             # she lets herself drop, the fingers go last
 GONE = 404
 TAIL_OUT = 412        # the tail comes back
-SCALE = 1.            # model02 sits in the pack in her full size
+SCALE = .76           # ONE size everywhere: peeking, crawling out, flying (user 2026-12-22: 'stoert mich das von klein nach gross werden')
 # The mouth of the pack, built by ../nigel/idle01.py ('Pack mouth'): a rounded rectangle under the flap (Nigel's rest space) with a leather lip.
 # The bag of look01 was solid there: she could only come through the leather (user 2026-12-22).
 MOUTH = (-3.08, -.45, 1.45, 3.40); CORNER = .42; LIP = .10              # x0, x1, y0, y1 of the lip's centre line, corner radius, thickness
@@ -26,7 +26,7 @@ def mouth(x, y):
     if qx > 0 and qy > 0: r = hypot(qx, qy); return r-CORNER, V((sx*qx/r, sy*qy/r, 0))
     return (qx-CORNER, V((sx, 0, 0))) if qx > qy else (qy-CORNER, V((0, sy, 0)))
 EDGE = lip_z(-3, 2.4)+LIP; TURN = -100.; HIPS = 5.8                     # top of the lip; her hip joint above her soles
-HIP = V((-1.96, 2.50, 16.36))                                          # her hips with the chin on the edge (copied to PEEK_* in godot/massan.gd)
+HIP = V((-1.96, 2.50, 17.09))                                          # her hips with the chin on the edge (copied to PEEK_* in godot/massan.gd)
 SEAT = M.Translation(HIP)@M.Rotation(radians(TURN), 4, 'Z')@M.Scale(SCALE, 4)@M.Translation((0, -.05, -HIPS))
 RIM = ((-2.93, 1.84, EDGE+.09), (-2.93, 3.14, EDGE+.09))               # wrists on the lip: left (Nigel's side), right; the fingers bend down outside
 def curve(t, keys):

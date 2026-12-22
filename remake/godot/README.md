@@ -29,7 +29,7 @@ After 7 seconds without input (`idle_wait`), later every 10 to 18 seconds, Nigel
 
 ### Nigel's new moves and look in Massan (2026-12-21, review open)
 
-`massan.gd` loads `game/near/nigel_study/idle01/Nigel.glb` and `SlashArc.glb` (build: `recipes/nigel/moves01.py`, `look01.py`, `idle01.py`, then `tools/game_figures.py`, then copy `SlashArc.glb` next to the game GLB). The older `shoulder02` game files stay for the viewer.
+`massan.gd` loads `game/near/nigel_study/charm01/Nigel.glb` and `SlashArc.glb` (build: `recipes/nigel/moves01.py`, `look01.py`, `idle01.py`, `charm01.py`, then `tools/game_figures.py`, then copy `SlashArc.glb` next to the game GLB). The older `shoulder02` game files stay for the viewer.
 
 - Run: 30 units per footfall in 20 passes, plays 1:1 at full stick (run03: 20 units).
 - Jump out of a run: LeapL or LeapR, chosen by the leg that swings through next. Pass 36 of a leap is the contact pose of Run, so Nigel runs on without a break. Jump stays for standing jumps and stationary landings.
@@ -143,3 +143,18 @@ The bank uses the existing fence kit and Nigel as separate scale references. App
 - Slimes: white ones crawl and shiver, blue and brown ones also jump at Nigel within 104 units. More active than in the original (2 of 1000 per frame). A popped one comes back after 7 seconds. Without hearts Nigel starts again at the cave with all of them.
 - Test aids as in Massan (`LANDSTALKER_GODOT_START`, `_INPUT`, `_SHOT`, `_SEQ`), hits are printed then. A test script goes on after the scene change.
 - Measured on the Deck at 1280 x 800 while other programs were busy: 40 to 45 pictures per second, village 31.
+
+## Light of the village (2026-12-22)
+
+- `_look` in `main.gd`: contrast step 2 is the default (`LANDSTALKER_GODOT_LOOK=0..3` compares).
+- `bounce_col` in the sky shader of `massan.gd`: the part of the sky below the horizon gives WARM light, but only in the lighting pass (`AT_CUBEMAP_PASS`), the visible distance stays hazy blue. Before, undersides (muzzles, chins, bellies) got cold blue light and looked dirty once the contrast was stronger (user: 'zu viel Schatten, vor allem unter der Schnauze'). Other rooms need the colour of THEIR ground here (grass, stone, snow).
+- The villagers load from `massan_contrast/` (`recipes/massan_contrast.py`: livelier eyes, soft folds, nothing on muzzle and beard), then `tools/game_figures.py --only massan_contrast/...`. The originals stay.
+
+## Friday outside (2026-12-22, review open)
+
+Y / R calls her out of the pack, again sends her back (talking is X / T only since then). She never comes by herself (user). She has ONE size everywhere, 0.76 of her model (`SCALE` in `recipes/friday/peek_times.py` = `PEEK_SCALE`): the user did not like her growing on the way out. `flyer` in `massan.gd` is a second copy of her model:
+
+- Clip `Out`, passes 0 .. 62 (`OUT_REL`): she crawls out in the space of her seat on the Pack bone (hands on the lip, flat under the flap, one knee over the lip), so it also fits while Nigel runs. Legs / wings are hidden while they are deep in the bag (passes 24 / 12), they would stick out of its bottom.
+- Then the game carries her body point (`BODY + OUT_AWAY`, printed by anim02.py) in a bow to her place, `Out` turns into pass 0 of `Fly` by pass 84. The return is the same backwards.
+- While she is out there is no Idle, and the tail on the pack is inside. Called during the peek: she ducks first, then comes. Test aid: button 4 in `LANDSTALKER_GODOT_INPUT`.
+- Known: for a few passes around the push-off the end of her tail passes through the side pocket.
