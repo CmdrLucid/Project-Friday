@@ -725,6 +725,15 @@ FINAL = with material, approved by the user.
 
       flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/priest.py" -- --preview
 
+## Pockets  (`remake/recipes/pockets.py`, 2026-12-22, review open)
+- Game: entity type 122 ENTITY_NPC_POCKETS, sprite graphic $41 (`SpriteGfxIdxLookup $01ABF2`), rows 0 back / 1 front. Read on the sprite: black hair combed back from a high forehead into a tied tail (white band) that stands out behind the nape, thick black brows close over dark eyes, long straight nose, heavy black moustache, tanned skin (fcb448 / 904800 / 482400), white shirt with short puffed sleeves and open neck, open grey waistcoat, one blue pixel at the belt = stone of the buckle, brown trousers, a narrow white cuff over big brown boots.
+- Model: own head (almond eyes under a low lid, one brow raised, crow's feet), not the villagers' round eyes. Hair = ONE shell, every strand runs from the hairline over the crown to the tie (paths bent over the crown: great circles flip, hairline and tie lie almost opposite). Only the boots and the studio come from `old_man.py`. OUR addition: the small breast pockets, buttons. Arms checked by `lib/joints.py` (bend 40 / 66). 51,600 triangles, 1.25 MB, Nigel's height. Static, no rig yet.
+- In room 600 (massan.gd kind 'pockets', his ROM record cell 14 / 13 facing SW): first talk CS_0003_1 `$026084` = messages 0180 to 0182, yes 0183, no 0184; both answers seen in scripted runs. His later talks: 0185 to 0196 (landslide, tree, jail).
+- One tint per part: every colour gets its own strip in the painted texture, blended tints made the hair noisy.
+- Pictures `pockets/`; game file `game/near/pockets/Pockets.glb` (NOT in `game_models.py` before his OK).
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/pockets.py" -- --preview
+
 ## Money bag  (`remake/recipes/money_bag.py` on `remake/lib/gameprop.py`; what beaten enemies drop; REMAKE, 2026-12-22, user: 'sehr gut')
 - Game: entity type 10 ENTITY_MONEY_BAG, sprite graphic $5A, animation 0 frame 0 (`SpriteGfxIdxLookup $01ABF2` holds pairs graphic id, entity type). 24 x 25 px with outline.
 - Read on the sprite: squat grey canvas bag (r 8.5, widest 6 above the floor), OPEN ruffled mouth (r 6.3) full of gold coins, teal cord round the neck, its ends with a gold tip on the right of the picture.
