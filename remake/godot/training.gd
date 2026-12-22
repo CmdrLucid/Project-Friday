@@ -53,6 +53,8 @@ var slow_k := 0                       # passes since the enemies' last one
 var ready_left := 0
 var ready_id := -1                    # the stroke that uses it up (it may hit several)
 var focus := preload("res://focus.gd").new()
+var gold := 0                         # money bags picked up (orcs.gd), kept on the way between the places
+var gold_label: Label
 
 class Hearts extends Control:
 	var value := 4.0
@@ -80,6 +82,7 @@ class Hearts extends Control:
 const GROUND := """
 shader_type spatial;
 varying vec2 at;
+uniform float west_gate = 0.0;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
@@ -93,6 +96,7 @@ void fragment() {
 	float w = fbm(at * 0.9) - 0.5;
 	float ring = length((at - vec2(13.0, 10.0)) / vec2(8.6, 6.4)) + w * 0.42;
 	float path = max(abs(at.y - 10.0) / 1.7, step(at.x, 13.0) * 9.0) + w * 0.9;
+	if (west_gate > 0.5) path = min(path, max(abs(at.y - 10.0) / 1.7, step(5.0, at.x) * 9.0) + w * 0.9);   // to the gate in the west fence
 	float earth = 1.0 - smoothstep(0.93, 1.03, min(ring, path));
 	vec3 grass = mix(vec3(0.075, 0.22, 0.030), vec3(0.155, 0.335, 0.050), fbm(at * vec2(1.6, 1.2) + 5.0));
 	vec3 sand = mix(vec3(0.36, 0.175, 0.055), vec3(0.545, 0.305, 0.115), fbm(at * vec2(1.3, 2.6)));
@@ -120,13 +124,16 @@ func _build_training() -> Array:
 		items.append({"file": "massan_square/%s.glb" % ("FenceB" if x % 2 else "Fence"), "at": Vector2(x * 16 + 8, 24), "yaw": 0.0})
 	for x in range(4, 21):
 		items.append({"file": "massan_square/%s.glb" % ("FenceB" if x % 2 else "Fence"), "at": Vector2(x * 16 + 8, 296), "yaw": 180.0})
+	m.set_shader_parameter("west_gate", 1.0)
 	for y in range(2, 18):
+		if y in [9, 10]:
+			continue                      # the gate to the orcs (user 2026-12-22: a room of their own beside this one)
 		items.append({"file": "massan_square/%s.glb" % ("FenceB" if y % 2 else "Fence"), "at": Vector2(56, y * 16 + 8), "yaw": 90.0})
 	items.append({"file": "massan_square/FenceCorner.glb", "at": Vector2(56, 296), "yaw": -90.0})
 	items.append({"file": "massan_square/FenceCorner.glb", "at": Vector2(56, 24), "yaw": 180.0})
 	var r := RandomNumberGenerator.new()
 	r.seed = 11
-	for p in [[1, 1], [0, 4], [1.4, 7], [-0.5, 10], [1.2, 12.5], [0.2, 15.6], [1.6, 18.6], [4, -1.4], [6.6, -0.6], [9.6, -1.8], [12, -0.7], [14.8, -1.5], [17.4, -0.6], [19.6, -2.2],
+	for p in [[1, 1], [0, 4], [1.4, 6.6], [1.2, 13.2], [0.2, 15.6], [1.6, 18.6], [4, -1.4], [6.6, -0.6], [9.6, -1.8], [12, -0.7], [14.8, -1.5], [17.4, -0.6], [19.6, -2.2],
 			[3.6, 21], [6.4, 20.4], [9, 21.6], [11.8, 20.3], [14.4, 21.4], [17, 20.5], [-2.6, 2], [-3, 7.6], [-2.4, 13.4], [-1.8, 19.8]]:
 		items.append({"file": "massan_square/Pine.glb", "at": Vector2(p[0], p[1]) * 16, "yaw": r.randf_range(0, 360), "size": r.randf_range(1.15, 1.75)})
 	for x in range(-4, 30):
@@ -137,6 +144,9 @@ func _build_training() -> Array:
 			cells[Vector2i(x, y)] = [0.0, false]
 	for y in range(3, 17):
 		cells[Vector2i(24, y)] = [0.0, false]
+	for x in range(-4, 4):
+		for y in [9, 10]:
+			cells[Vector2i(x, y)] = [0.0, false]
 	for c in [[5, 3], [6, 3], [5, 4], [22, 15], [23, 15], [23, 14], [5, 16], [20, 3]]:
 		items.append({"file": SHRUB, "at": Vector2(c[0] * 16 + 8, c[1] * 16 + 8), "yaw": 0.0, "pos": Vector2(c[0], c[1])})
 		cells[Vector2i(c[0], c[1])] = [16.0, true]
@@ -227,30 +237,56 @@ func _ready() -> void:
 			sfx[name] = pl
 	_setup_talk()
 	dice.seed = 60 if testing else int(Time.get_unix_time_from_system())
-	for p in PLACES:
-		_new_foe(base, p[0], Vector3(p[1] * 16 + 8, p[2] * 16 + 8, 0))
+	_spawn_foes(base)
 	health = roundi(float(journey.get("hearts", HEARTS)) * 256)
-	_arrive(START, Vector2(-1, 0), 34)
+	gold = int(journey.get("gold", 0))
+	_arrive_here()
 	var s := OS.get_environment("LANDSTALKER_GODOT_START")
 	if s != "" and not journey.has("from"):
 		pos = Vector3(float(s.get_slice(",", 0)) * 16 + 8, float(s.get_slice(",", 1)) * 16 + 8, 0)
 		prev_pos = pos
 		walk_left = 0
 		target = _hero_point()
+	gold_label = Label.new()
+	gold_label.position = Vector2(14, 52)
+	gold_label.add_theme_font_size_override("font_size", 22)
+	gold_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
+	gold_label.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.08))
+	gold_label.add_theme_constant_override("outline_size", 6)
+	cl.add_child(gold_label)
 	_show_hearts()
 	_update_camera()
 	_update_label()
-	print("training: %d slimes, in after %d ms" % [foes.size(), Time.get_ticks_msec()])
+	print("%s: %d enemies, in after %d ms" % [name.to_lower(), foes.size(), Time.get_ticks_msec()])
+
+func _spawn_foes(base: String) -> void:
+	for p in PLACES:
+		_new_foe(base, p[0], Vector3(p[1] * 16 + 8, p[2] * 16 + 8, 0))
+
+func _arrive_here() -> void:
+	if journey.get("from", "") == "orcs":
+		_arrive(Vector2(40, 160), Vector2(1, 0), 30)      # through the gate in the west fence
+	else:
+		_arrive(START, Vector2(-1, 0), 34)
+
+func _down(d: Dictionary) -> bool:        # popped, falling or not back yet: no target, cannot be hit
+	return d.act in ["Burst", "Born", "Fall", "Gone"]
+
+func _power(d: Dictionary) -> int:
+	return STATS[d.type].power * 256
 
 func _pack() -> Dictionary:
 	var j := super()
 	j.from = "training"
 	j.hearts = health / 256.0
+	j.gold = gold
 	return j
 
 func _show_hearts() -> void:
 	row.value = health / 256.0
 	row.queue_redraw()
+	if gold_label:
+		gold_label.text = "" if gold == 0 else "%d gold" % gold
 
 func _update_label() -> void:
 	if label == null:
@@ -265,7 +301,7 @@ func _solid(p: Vector3) -> bool:
 	return p.z < 190.0 and (p.x > 400.0 or (p.y > 288.0 and p.x > 312.0) or (p.y < 14.0 and p.x > 334.0))
 
 func _targets() -> Array:
-	return foes.filter(func(d): return d.act not in ["Burst", "Born"])
+	return foes.filter(func(d): return not _down(d))
 
 func _new_foe(base: String, kind: int, at: Vector3) -> void:
 	var n := _load_glb(base.path_join("game/near/slime/Slime.glb"))
@@ -371,6 +407,10 @@ func _move_foes() -> void:
 			_slide(d, d.push * 0.22)
 			d.push *= 0.78
 		var to := Vector2(pos.x - d.pos.x, pos.y - d.pos.y)
+		_move_foe(d, to)
+		_show_foe(d, d.f if slow == 0 else maxf(0.0, d.f - 1.0 + 1.0 / SLOW_BY))
+
+func _move_foe(d: Dictionary, to: Vector2) -> void:
 		var flash := 0.18 * (1.0 - smoothstep(0.0, 6.0, d.since))
 		Slime.tune(d.seen, "flash", flash)
 		match d.act:
@@ -430,7 +470,6 @@ func _move_foes() -> void:
 					d.act = "Born"
 			"Born":
 				if d.f >= 30: _act(d, "Stand")
-		_show_foe(d, d.f if slow == 0 else maxf(0.0, d.f - 1.0 + 1.0 / SLOW_BY))
 
 func _show_foe(d: Dictionary, now: float) -> void:
 	var show: String = "Stand" if d.act == "Born" else d.act
@@ -454,6 +493,9 @@ func _process(dt: float) -> void:
 		if frozen > 0 and d.since == 0:   # it trembles under the blow while everything stands
 			d.node.position += Vector3(cos(d.face), 0, -sin(d.face)) * (0.8 if frozen % 2 else -0.8)
 		d.node.rotation.y = d.face
+		_draw_foe(d, p)
+
+func _draw_foe(d: Dictionary, p: Vector3) -> void:
 		Slime.ground(d.node, p.z, 1.0 - smoothstep(4.0, 13.0, d.f) if d.act == "Burst" else 1.0)
 		d.node.scale = Vector3.ONE * (smoothstep(0.0, 26.0, d.f) * 0.98 + 0.02 if d.act == "Born" else 1.0)
 
@@ -477,7 +519,7 @@ func _strike() -> void:
 	var fallen := 0
 	var twice := ready_left > 0 and ready_id in [-1, stroke_id]
 	for d in foes:
-		if d.act in ["Burst", "Born"] or d.struck == stroke_id:
+		if _down(d) or d.struck == stroke_id:
 			continue
 		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
 		if to.dot(ahead) < s.back or to.dot(ahead) > s.front or absf(to.cross(ahead)) > s.side or absf(d.pos.z - pos.z) > 30.0:
@@ -496,16 +538,12 @@ func _strike() -> void:
 		if testing:
 			print("training: pass %d %s hits type %d%s, health left %d" % [pass_no, now, d.type, " twice" if twice else "", d.health])
 		if d.health <= 0:
-			_act(d, "Burst")
-			npcs.erase(d)
+			_fell(d)
 			fallen += 1
 		else:
 			_act(d, "Hit")
 		if feel.hit:                      # seen during the freeze: struck shape, flash, sparks
-			d.ap.play("Hit")
-			d.ap.seek(3.0 / 60.0, true)
-			Slime.follow(d.seen)
-			Slime.tune(d.seen, "flash", 0.30)
+			_struck_look(d)
 			impact.burst(Vector3(d.pos.x - away.x * 7.0 - ORIGIN.x, FLOOR + d.pos.z + 8.0, d.pos.y - away.y * 7.0 - ORIGIN.y), Vector3(away.x, 0, away.y), (1.0 if s.share < 1.0 else 1.5) * (1.35 if twice else 1.0))
 	if hits > 0:
 		if twice:
@@ -526,6 +564,16 @@ func _physics_process(dt: float) -> void:
 			_note(b[0], b[1])
 		return
 	super(dt)
+
+func _fell(d: Dictionary) -> void:
+	_act(d, "Burst")
+	npcs.erase(d)
+
+func _struck_look(d: Dictionary) -> void:
+	d.ap.play("Hit")
+	d.ap.seek(3.0 / 60.0, true)
+	Slime.follow(d.seen)
+	Slime.tune(d.seen, "flash", 0.30)
 
 func _blow(passes: int, kick: float, weak: float, strong: float, time: float) -> void:
 	if feel.hit:
@@ -571,7 +619,7 @@ func _aimed(reach := 56.0) -> Dictionary:
 	var who := {}
 	for d in foes:
 		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
-		if d.act in ["Burst", "Born"] or to.length() >= best or absf(angle_difference(facing, atan2(to.x, to.y))) > deg_to_rad(50.0):
+		if _down(d) or to.length() >= best or absf(angle_difference(facing, atan2(to.x, to.y))) > deg_to_rad(50.0):
 			continue
 		best = to.length()
 		who = d
@@ -580,8 +628,8 @@ func _aimed(reach := 56.0) -> Dictionary:
 func _hurt(d: Dictionary) -> bool:
 	if safe > 0 or leaving != "" or walk_left > 0 or _untouchable():
 		return false
-	var power: int = STATS[d.type].power
-	health = maxi(0, health - power * 256 - dice.randi_range(0, 95) * power)
+	var power := _power(d)
+	health = maxi(0, health - power - dice.randi_range(0, 95) * power / 256)
 	safe = SAFE
 	hurt_f = 0.0
 	hurt_push = Vector2(pos.x - d.pos.x, pos.y - d.pos.y).normalized() * 16.0
@@ -603,15 +651,20 @@ func _heal_or_fall() -> void:
 		if _ground_at(pos.x, pos.y + v.y, pos.z, true) != null and _npc_at(pos.x, pos.y + v.y, pos.z, {}) == null: pos.y += v.y
 	if health <= 0 and leaving == "":
 		# practice: no game over, Nigel starts again at the cave with full hearts
-		leaving = "res://training.tscn"
+		leaving = scene_file_path         # the same place again (orcs.gd too)
 		left = 0
 		health = HEARTS * 256
 	if leaving == "":
+		_exits()
+
+func _exits() -> void:
 		var inside := CAVE.has_point(Vector2(pos.x, pos.y))
-		if not inside and pos.x < 404.0:
+		if not inside and pos.x < 404.0 and pos.x > 70.0:
 			armed = true
 		elif inside and armed:
 			_leave("res://village.tscn", Vector2(1, 0))
+		elif pos.x < 46.0 and armed:
+			_leave("res://orcs.tscn", Vector2(-1, 0))
 
 # Nigel's clip Hit over whatever he is doing
 func _setup_hurt() -> void:

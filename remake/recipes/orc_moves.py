@@ -17,7 +17,14 @@ import orc as model
 from joints import check_arm
 
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-LONG = {'Stand': 120, 'Walk': 74, 'Attack': 96}
+LONG = {'Stand': 120, 'Walk': 74, 'Attack': 96, 'Hit': 36, 'Fall': 150}
+# Fall (user 2026-12-22): the last hit throws him a step back, the axe slips out of his hand and drops beside him, the knees give way and he
+# falls FORWARD on his face (user: he goes down on his knees, so forwards makes more sense than backwards), lies still; the game lets him vanish.
+FALL = dict(slip=18, sag=22, knees=44, tip=54, land=76, slide=84, flat=104)   # slide..flat: the legs slip out behind, he lies flat on his belly (user 2026-12-22)
+FOLD = float(os.environ.get('R_FOLD', '1.0'))
+ARMB, ARMK, ARMO = (float(q) for q in os.environ.get('R_ARM', '1.0,.3,.35').split(','))
+ARMKL, ARMOL = (float(q) for q in os.environ.get('R_ARML', '.3,.1').split(','))
+AXE_REST = (17.0, -4.0)    # where the dropped axe lies, beside his left foot, out of the way of the falling body
 HIT = 47                    # frame of Attack in which the blade lands
 REACH, PLANT = 3.0, .66     # walk: half the way of a planted foot, part of the cycle on the ground
 SIDES = {'.L': 1, '.R': -1}
@@ -184,6 +191,14 @@ def make(name):
             q = max(0, min(1, (v.co.z-K.z)/(H.z-K.z))); m = K.lerp(H, q); thin = 1-.44*step(7.6, 9.6, v.co.z)
             v.co.x, v.co.y = m.x+(v.co.x-m.x)*thin, m.y+(v.co.y-m.y)*thin
     weights = [weigh(g, v.co) for g, v in zip(kind, orc.data.vertices)]
+    global REST, BIDX, BW, BNAMES, DOM
+    BNAMES = [b.name for b in data.bones if b.name != 'Axe']
+    REST = np.array([tuple(v.co) for v in orc.data.vertices])
+    BIDX = np.zeros((len(REST), 4), int); BW = np.zeros((len(REST), 4))
+    for i, w in enumerate(weights):
+        w = sorted(w.items(), key=lambda q: -q[1])[:4]; total = sum(x for _, x in w)
+        for j, (b, x) in enumerate(w): BIDX[i, j], BW[i, j] = BNAMES.index(b), x/total
+    DOM = np.array([BNAMES[q] for q in BIDX[:, 0]])
     orc.vertex_groups.clear()
     made = {b.name: orc.vertex_groups.new(name=b.name) for b in data.bones if b.name != 'Axe'}
     for i, w in enumerate(weights):
@@ -229,7 +244,7 @@ def make(name):
     a0 = V(model.along).normalized()
     f0 = rest['.L'][1]; g0 = (f0-a0*f0.dot(a0)).normalized()
     fr = rest['.R'][1]; ar = (Z-fr*Z.dot(fr)).normalized()
-    def arm(mat, n, u, f, a=None, label=''):
+    def arm(mat, n, u, f, a=None, label='', free=0.):
         """Directions in the frame of the chest: upper arm, forearm, grip towards the thumb (left hand)."""
         S, E, W = J['S'+n], J['E'+n], J['W'+n]; s = SIDES[n]
         ru, rf = rest[n]
@@ -239,6 +254,8 @@ def make(name):
         nr, nn = ru.cross(rf), u.cross(f)
         Ru = frame(u, nn)@frame(ru, nr).inverted()
         Rf = frame(f, nn)@frame(rf, nr).inverted()
+        if a is not None and free > 0:       # the hand lets go of the axe: back to its own rest on the forearm
+            a = V(a).normalized()*(1-free)+(Rf@a0)*free
         if a is None:
             Rh, th, kn = Rf, Rf@ar, Rf@fr
         else:
@@ -267,6 +284,127 @@ def make(name):
     def trunk(shift, hips, chest, head):
         h = T(shift)@pivot(hipc, hips); c = h@pivot(waist, chest)
         return {'Hips': h, 'Chest': c, 'Head': c@pivot(neck, head)}
+
+    # ---- falling ----
+    def lbs(mat):
+        P = np.stack([(np.array(mat[b])[:3, :3]@REST.T).T+np.array(mat[b])[:3, 3] for b in BNAMES])
+        return (BW[..., None]*P[BIDX, np.arange(len(REST))[:, None]]).sum(1)
+    legv = np.isin(DOM, [p+n for p in ('Thigh', 'Shin') for n in SIDES])      # knee region, the feet are on the floor anyway
+    lowleg = np.isin(DOM, [p+n for p in ('Shin', 'Foot') for n in SIDES])
+    av = np.array([tuple(v.co) for v in axe.data.vertices])
+    side0 = a0.cross(V(model.down_)).normalized()
+    def lying():
+        d = V((.35, -1, 0)).normalized()
+        R = frame(d, Z)@frame(a0, side0).inverted()
+        q = (np.array(R)@(av-np.array(grip)).T).T
+        return T(V((AXE_REST[0], AXE_REST[1], .06-q[:, 2].min())))@R.to_4x4()@T(-grip)
+    cache = {}
+    def kneel(i, tag, hipz, flat=0., roll=0.):
+        F = FALL; k = lambda *keys: track(i, keys)
+        shift = V(k((0, (0, 0, 0)), (7, (0, 1.7, -.2)), (14, (-.5, 2.3, -.5)), (22, (.3, 2.6, -.6)), (F['knees'], (0, 2.3, 0)), (F['tip'], (0, 2.1, 0))))
+        shift.z += hipz
+        # flat: while he tips over the back straightens and the head goes up, so chest and belly land and not the jaw
+        bend_ = k((0, 0), (6, -.30), (14, -.12), (22, .05), (F['knees'], .22), (50, .30), (F['tip'], .26))-.55*flat
+        look = k((0, 0), (5, -.30), (13, -.05), (F['knees'], .25), (F['tip'], .35))-1.0*flat
+        sway = k((0, 0), (10, .10), (18, -.08), (30, .06), (44, -.04), (50, .03), (F['tip'], 0))
+        mat = trunk(shift, rz(sway*.4)@rx(bend_*.3), rz(sway)@rx(bend_*.7), rz(-sway*.6)@rx(look)@ry(-.6*roll))
+        toes = radians(k((0, 0), (F['knees']-11, 0), (F['knees'], 62)))      # heels stay down until the knees are nearly on the floor (user 2026-12-22)
+        leg(mat, '.R', k((0, 0), (4, 0), (13, 3.2), (F['knees'], 3.2)), k((0, 0), (5, 0), (8, 1.5), (13, 0)), radians(k((0, 0), (5, 6), (9, -6), (13, 0)))+toes)
+        leg(mat, '.L', k((0, 0), (12, 0), (20, 2.6), (F['knees'], 2.6)), k((0, 0), (13, 0), (16, .5), (20, 0)), toes)
+        for n in SIDES:              # the front flap of the kilt folds up against the thighs, else it would stand in the floor when he lies
+            mat['Front'+n] = mat['Front'+n]@pivot(J['Front'+n], rx(-FOLD*flat))
+        fl = k((0, 0), (5, 1), (14, .4), (22, 0)); kn = step(F['sag'], F['knees'], i)
+        # kneeling: the long arms hang out to the sides with bent elbows, the hands just above the floor; tipping over: thrown forward past the head
+        u, f, r = swing('.L', -.30*fl-.10*kn+ARMB*flat, .35*fl+.45*kn+ARMKL*flat, .30*fl+.30*kn+ARMOL*flat); arm(mat, '.L', u, f, r@a0, tag, step(F['slip'], F['slip']+12, i))
+        u, f, r = swing('.R', -.35*fl-.10*kn+ARMB*flat, .30*fl+.45*kn+ARMK*flat, .30*fl+.30*kn+ARMO*flat); arm(mat, '.R', u, f, None, tag)
+        return mat
+    def kneeling(i, tag):
+        # the hips sink until the knees touch the floor (measured on the skinned legs, not guessed)
+        if i <= FALL['sag']: return kneel(i, tag, 0)
+        if i in cache: return {b: q.copy() for b, q in cache[i].items()}
+        if i > FALL['tip']:
+            n0 = len(faults); kneeling(FALL['tip'], tag); del faults[n0:]
+            u = fall_curve(i)**2    # the back straightens later than he tips over, so it never lifts him up again
+            return kneel(FALL['tip'], tag, cache['hip'], u, step(FALL['tip']+8, FALL['land']-2, i))
+        n0 = len(faults)
+        nat = lbs(kneel(i, tag, 0))[legv][:, 2].min()
+        want = nat+(0-nat)*step(FALL['sag'], FALL['knees'], i)
+        lo, hi = -10.0, 0.0
+        for _ in range(22):
+            m = (lo+hi)/2; z = lbs(kneel(i, tag, m))[legv][:, 2].min()
+            lo, hi = (m, hi) if z < want else (lo, m)
+        del faults[n0:]
+        cache[i] = kneel(i, tag, hi)
+        if i == FALL['tip']: cache['hip'] = hi
+        return {b: q.copy() for b, q in cache[i].items()}
+    def prone(tag):
+        # lying flat on the belly: a straight stance with the back stretched, head lifted and turned, toes pointed, turned over by 90 degrees
+        mat = trunk(V((0, 0, 0)), rx(-.06), rx(-.20), rx(-.65)@ry(-.6))
+        for n, s_ in SIDES.items():
+            leg(mat, n, 0, 0, radians(80), 0, .8*s_)
+            mat['Front'+n] = mat['Front'+n]@pivot(J['Front'+n], rx(-FOLD))
+        # arms beside him on the floor, not raised over his back
+        pb, pk, po = (float(q) for q in os.environ.get('R_PRONE', '.15,.35,.45').split(','))
+        u, f, r = swing('.L', pb, pk, po); arm(mat, '.L', u, f, r@a0, tag, 1)
+        u, f, r = swing('.R', pb, pk, po); arm(mat, '.R', u, f, None, tag)
+        R = rx(pi/2); mat = {b: R@q for b, q in mat.items()}
+        z = lbs(mat)[:, 2].min()
+        return mat, z
+    order = sorted(rig.data.bones, key=lambda b: len(b.parent_recursive))
+    def blend(A, B, w):
+        # per joint, in the chain (blending whole-world matrices would pull the joints apart)
+        out = {}
+        for b in order:
+            if b.name == 'Axe': continue
+            p = b.parent.name if b.parent else None
+            ra = A[b.name] if not p else A[p].inverted()@A[b.name]
+            rb = B[b.name] if not p else B[p].inverted()@B[b.name]
+            q = ra.to_quaternion().slerp(rb.to_quaternion(), w); t = ra.to_translation().lerp(rb.to_translation(), w)
+            rel = T(t)@q.to_matrix().to_4x4()
+            out[b.name] = rel if not p else out[p]@rel
+        return out
+    def fall_curve(i):
+        u = max(0, min(1, (i-FALL['tip'])/(FALL['land']-FALL['tip'])))
+        return u*u*(1.25-.25*u)                         # slow first, a tree falls ever faster
+    def fall(i, tag):
+        F = FALL
+        mat = kneeling(i, tag)
+        hand = kneeling(F['slip'], tag)['Hand.L']
+        if i > F['tip']:
+            if 'tmax' not in cache:
+                knees = [mat['Thigh'+n]@legs[n][1] for n in SIDES]; P = (knees[0]+knees[1])/2
+                body = ~lowleg; mat = kneel(F['tip'], tag, cache['hip'], 1, 1)
+                lo, hi = .3, 2.4
+                if os.environ.get('R_DEBUG'):
+                    z = lbs(kneel(F['tip'], tag, cache['hip'])); 
+                    for g in ('Hand.L', 'Hand.R', 'Front.L', 'Head', 'Chest', 'Thigh.L'): print('  kneeling lowest %s %.2f' % (g, z[DOM == g][:, 2].min()))
+                for _ in range(24):
+                    th = (lo+hi)/2; G = pivot(P, rx(th)); t = {b: (q if b.startswith(('Shin', 'Foot')) else G@q) for b, q in mat.items()}
+                    z = lbs(t); lo, hi = (th, hi) if z[body][:, 2].min() > .05 else (lo, th)
+                    if os.environ.get('R_DEBUG'): j = np.argmin(np.where(body, z[:, 2], 99)); print('  %.1f deg lowest %s %.2f' % (degrees(th), DOM[j], z[j, 2]))
+                cache['tmax'], cache['pivot'] = lo, P
+                print('fall: he lies at %.1f degrees, turned about the knees at y %.2f z %.2f' % (degrees(lo), P.y, P.z), flush=True)
+            ang = fall_curve(i)
+            if i > F['land']: ang = 1-.05*sin(pi*min(1, (i-F['land'])/9))      # a small bounce on the belly
+            G = pivot(cache['pivot'], rx(cache['tmax']*min(1, ang)))
+            mat = {b: (q if b.startswith(('Shin', 'Foot')) else G@q) for b, q in mat.items()}
+            if i > F['slide']:
+                if 'prone' not in cache:
+                    n0 = len(faults); pm, z = prone(tag)
+                    # the chest stays where it hit the floor, the rest comes down behind it
+                    land = {b: q for b, q in mat.items()}
+                    d = (land['Chest']@waist)-(pm['Chest']@waist); d.z = -z+.05
+                    cache['prone'] = {b: T(d)@q for b, q in pm.items()}
+                    low = lbs(cache['prone'])[:, 2]
+                    print('fall: lying flat, lowest %.2f, belly %.2f, feet %.2f, arm faults %d' % (low.min(), low[DOM == 'Hips'].min(), low[lowleg].min(), len(faults)-n0), flush=True)
+                mat = blend(mat, cache['prone'], step(F['slide'], F['flat'], i))
+        if i > F['slip']:
+            q = min(1, (i-F['slip'])/20); end = lying()
+            p0, p1 = hand@grip, end@grip
+            p = p0.lerp(p1, q); p.z = p0.z+(p1.z-p0.z)*q*q+(.7*sin(pi*min(1, (i-F['slip']-20)/6)) if q >= 1 else 0)
+            r = hand.to_quaternion().slerp(end.to_quaternion(), step(0, 1, q)).to_matrix().to_4x4()
+            mat['Axe'] = T(p)@r@T(-grip)
+        return mat
 
     # ---- clips ----
     rate = 2*REACH/PLANT
@@ -301,6 +439,20 @@ def make(name):
             u, f, r = swing('.L', .25*cos(a-.45)-.05+.05*nod(t-.08), .16-.08*cos(a-.8)-.05*nod(t-.08), .15); arm(mat, '.L', u, f, r@V((.02, -.97, .16)), tag)
             u, f, r = swing('.R', -.34*cos(a-.45)+.05*nod(t-.08), .10*cos(a-.9)-.06*nod(t-.08), .05); arm(mat, '.R', u, f, None, tag)
             return mat
+        if clip == 'Hit':
+            # flinch: struck in the chest, thrown back a little, arms fly forward, back in the stance (normal hits; the last one is Fall)
+            k = lambda *keys: track(i, keys); e = LONG['Hit']
+            shift = V(k((0, (0, 0, 0)), (5, (0, 1.5, -.25)), (12, (0, 1.0, -.45)), (e, (0, 0, 0))))
+            bend_ = k((0, 0), (4, -.26), (11, -.08), (18, .06), (e, 0)); jolt = k((0, 0), (3, -.34), (10, .10), (18, .02), (e, 0))
+            twist = k((0, 0), (4, .10), (14, -.03), (e, 0))
+            mat = trunk(shift, rz(twist*.5)@rx(bend_*.3), rz(twist)@rx(bend_*.7), rx(jolt))
+            for n in SIDES: leg(mat, n, 0, 0, 0)
+            fl = k((0, 0), (4, 1), (16, .3), (e, 0))
+            u, f, r = swing('.L', -.25*fl, .20*fl, .45*fl); arm(mat, '.L', u, f, r@a0, tag)
+            u, f, r = swing('.R', -.40*fl, .30*fl, .30*fl); arm(mat, '.R', u, f, None, tag)
+            return mat
+        if clip == 'Fall':
+            return fall(i, tag)
         up, over, hit, hold, end = 26, 35, HIT, 62, LONG['Attack']
         k = lambda *keys: track(i, keys)
         shift = k((0, (0, 0, 0)), (up, (1.3, 1.0, -.35)), (over, (1.2, 1.2, -.2)), (hit, (-.6, -2.8, -1.45)), (hit+4, (-.6, -2.9, -1.65)), (hold, (-.5, -2.6, -1.35)), (end, (0, 0, 0)))
@@ -330,7 +482,7 @@ def make(name):
     for clip, count in LONG.items():
         if rig.animation_data: rig.animation_data.action = None
         for i in range(count+1):
-            m = pose(clip, i % count)
+            m = pose(clip, i if clip == 'Fall' else i % count)
             for pb in rig.pose.bones:
                 r = pb.bone.matrix_local
                 rel = m[pb.name] if not pb.parent else m[pb.parent.name].inverted()@m[pb.name]
