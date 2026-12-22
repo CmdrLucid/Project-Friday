@@ -17,6 +17,16 @@ G.start(); V3 = Vector
 SPECS = {"Room593": dict(inner=(32, 32, 144, 144), posts={"N": (36.2, (140, 34)), "W": (35.2, 84, 140.5), "S": (36, 88, 140), "E": ((36, 34), 140)}, door=("E", 80, 96), windows=(("W", 97, 111, 16, 40),), out=34),
          "Room594": dict(inner=(32, 32, 144, 128), posts={"N": (36.2, 140), "W": (35.2, 124.5), "S": (36, 88, 140), "E": (36, 124)}, door=("E", 64, 80), windows=(("W", 97, 111, 24, 48), ("W", 49, 63, 24, 48)), out=34),      # also 599
          "Room595": dict(inner=(32, 32, 144, 144), posts={"N": ((36.2, 32), (51.7, 32), 108.6, 140), "W": ((35.2, 32), 140.5), "S": (36, 88, 140), "E": (36, 140)}, door=("E", 80, 96), windows=(("W", 81, 95, 24, 48), ("N", 81, 95, 24, 48)), out=34)}
+def at_map(X0, Y0, w, h, posts, windows=(), **more):
+    """numbers counted from the corner of the floor -> height map units"""
+    o = {"N": X0, "S": X0, "W": Y0, "E": Y0}; sh = lambda s, t: (t[0] + o[s], t[1]) if isinstance(t, tuple) else t + o[s]; r = dict(inner=(X0, Y0, X0 + w, Y0 + h), posts={s: tuple(sh(s, t) for t in v) for s, v in posts.items()}, windows=tuple((s, a + o[s], b + o[s], c, d) for s, a, b, c, d in windows))
+    for k, v in more.items(): r[k] = (v[0], v[1] + o[v[0]], v[2] + o[v[0]]) + tuple(v[3:]) if k in ("door", "niche") else (v[0] + X0, v[1] + Y0, v[2] + X0, v[3] + Y0) if k == "hole" else v
+    return r
+SPECS["Room596"] = at_map(192, 192, 112, 96, {"N": ((108, 16),), "W": ((3.2, 50), 92.5), "S": (4, 56, 108), "E": (4, 92)}, (("W", 33, 47, 24, 48),), door=("E", 48, 64), out=34)          # shop
+SPECS["Room597"] = at_map(192, 208, 112, 160, {"N": (3.6, 28.6, 83.4, 108.4), "W": ((3.0, 16), (156.4, 16)), "S": (4, 36, 108), "E": (4, 80, 156)}, tuple(("W", b, b + 14, 24, 48) for b in (129, 97, 65, 33)), door=("S", 64, 80), out=34, niche=("N", 32, 80, 16))      # church
+SPECS["Room598"] = at_map(240, 176, 208, 128, {"N": (3.8, 44, 52, (124, 16), (131, 16), 204), "W": ((3.0, 34), 60, 67), "S": (4, 72, 140, 204), "E": (4, 124)}, (("N", 17, 31, 24, 48), ("N", 81, 95, 24, 48)), door=("E", 80, 96), out=34)            # inn, ground floor
+SPECS["Room600"] = at_map(192, 192, 208, 128, {"N": (3.8, (44, 16), (52, 16), (124, 16), 131, (204, 16)), "W": (3.0, 60, 68, 124), "S": (4, 72, 140, 204), "E": (4, 64, 124)}, (("W", 33, 47, 24, 48), ("W", 81, 95, 24, 48), ("N", 81, 95, 24, 48), ("N", 161, 175, 24, 48)), hole=(0, 96, 32, 128), boards=True)   # inn, bedrooms: heights count from the upper floor
+ONLY = [r for r in os.environ.get("ROOMS", "").split(",") if r]      # build only these, e.g. ROOMS=Room598
 TOP, DOOR, PITCH = 80.0, 36.0, 8.0
 
 def log(P, a, b, r, slot, seg=14, bend=0.35):
@@ -34,8 +44,9 @@ def wall(name, side, spec, seed):
     x0, y0, x1, y1 = spec["inner"]; P = Piece(name + "_Wall" + side, seed); g = P.rng; r = 4.25; over = 1.6      # hardly past the corner: with the next wall hidden a longer end looks like more room beside the furniture (user: the shelf stands right in the corner)
     # at(t, depth, z): t along the wall (game x or y), depth > 0 = into the room
     at = {"N": lambda t, d, z: (t, -(y0 + d), z), "S": lambda t, d, z: (t, -(y1 - d), z), "W": lambda t, d, z: (x0 + d, -t, z), "E": lambda t, d, z: (x1 - d, -t, z)}[side]
-    a, b = (x0, x1) if side in "NS" else (y0, y1); door = spec["door"][1:] if spec["door"][0] == side else None
+    a, b = (x0, x1) if side in "NS" else (y0, y1); door = spec["door"][1:] if spec.get("door") and spec["door"][0] == side else None; niche = spec["niche"][1:] if spec.get("niche") and spec["niche"][0] == side else None
     cuts = ([(door[0] - 1.5, door[1] + 1.5, 0, DOOR)] if door else []) + [w[1:] for w in spec.get("windows", ()) if w[0] == side]
+    if niche: cuts.append((niche[0] - 7.0, niche[1] + 7.0, 0, 99))
     for i in range(8):
         z = PITCH * (i + 0.5); parts = [(a - over, b + over)]
         for c0, c1, lo, hi in cuts:
@@ -47,7 +58,14 @@ def wall(name, side, spec, seed):
         panels = [n for p, q, l, h in panels for n in (((p, c0 - 0.5, l, h), (c1 + 0.5, q, l, h), (c0 - 0.5, c1 + 0.5, l, lo), (c0 - 0.5, c1 + 0.5, hi + 1.0 if lo == 0 else hi, h)) if p < c0 < q else ((p, q, l, h),)) if n[3] - n[2] > 0.5]
     for p, q, lo, hi in panels:
         u, v = at(p, -r - 0.7, lo), at(q, -r + 0.7, hi); P.box(min(u[0], v[0]), max(u[0], v[0]), min(u[1], v[1]), max(u[1], v[1]), lo, hi, 0.1, sh)
-    log(P, at(a - over - 2, 0.9 - r, 68.4), at(b + over + 2, 0.9 - r, 68.4), 4.7, "log", 16); log(P, at(a - over - 3, 1.2 - r, 76.0), at(b + over + 3, 1.2 - r, 76.0), 4.9, "log", 16)
+    def beams(at, a, b):
+        log(P, at(a, 0.9 - r, 68.4), at(b, 0.9 - r, 68.4), 4.7, "log", 16); log(P, at(a - 1, 1.2 - r, 76.0), at(b + 1, 1.2 - r, 76.0), 4.9, "log", 16)
+    if niche:                                           # a recess as high as the wall: back and two cheeks
+        t0, t1, deep = niche; beams(at, a - over - 2, t0 - 1); beams(at, t1 + 1, b + over + 2)
+        for f, p, q in ((lambda t, d, z: at(t, d - deep, z), t0 - 1.6, t1 + 1.6), (lambda t, d, z: at(t0 + d, -t, z), 0.0, deep + 1.6), (lambda t, d, z: at(t1 - d, -t, z), 0.0, deep + 1.6)):
+            for i in range(8): log(P, f(p, 0.25 - r, PITCH * (i + 0.5)), f(q, 0.25 - r, PITCH * (i + 0.5)), r * g.uniform(0.985, 1.02), "log")
+            beams(f, p, q); u, v = f(p, -r - 0.7, 0.3), f(q, -r + 0.7, 74.0); P.box(min(u[0], v[0]), max(u[0], v[0]), min(u[1], v[1]), max(u[1], v[1]), 0.3, 74.0, 0.1, P.m("shade"))
+    else: beams(at, a - over - 2, b + over + 2)
     for t in spec["posts"][side]:
         t, z = t if isinstance(t, tuple) else (t, 0.05); log(P, at(t, 0.2, z), at(t, 0.2, 66.0), 3.1, "tan" if side in "NW" else "log", 14, 0.2)
     for k, w in enumerate(spec.get("windows", ())):     # same order as "windows" in remake/godot/rooms/room<N>.json: the leaves carry the number of their window
@@ -82,23 +100,51 @@ def window(P, at, t0, t1, z0, z1, nr):
     q = [V3(at(t, -30.0, z)) for t, z in ((t0 - 60, z0 - 8), (t1 + 10, z0 - 8), (t1 + 10, z0 + 18), (t0 - 60, z0 + 18))]; P.face(q, [(0, 0), (1, 0), (1, 1), (0, 1)], gr[2])
 
 def floor(name, spec, seed):
-    """trodden earth: uneven in height by less than a unit, soft patches, specks and a few straws; the way out through the door as in the drawing"""
-    x0, y0, x1, y1 = spec["inner"]; M = 2.0; w, h = x1 - x0 + 2 * M + spec["out"], y1 - y0 + 2 * M; P = Piece(name + "_Floor", seed); g = P.rng; px = 9
+    """trodden earth: uneven in height by less than a unit, soft patches, specks; the way out through the door as in the drawing.  boards = floor of planks along y (upstairs), hole = opening for the stairs"""
+    x0, y0, x1, y1 = spec["inner"]; M = 2.0; P = Piece(name + "_Floor", seed); g = P.rng; d = spec.get("door"); out = spec.get("out", 0); hole = spec.get("hole"); dk = P.m("shade")
+    main = (x0 - M, y0 - M, x1 + M, y1 + M); spur = None
+    if d: spur = (x1 + M, d[1] - 1.0, x1 + M + out, d[2] + 1.0) if d[0] == "E" else (d[1] - 1.0, y1 + M, d[2] + 1.0, y1 + M + out)
+    rects = [main] if not hole else [(hole[2], main[1], main[2], main[3]), (main[0], main[1], hole[2], hole[1])]      # the hole lies in the south west corner
+    if spec.get("boards"):
+        for rx0, ry0, rx1, ry1 in rects:
+            n = round((rx1 - rx0) / 8); w = (rx1 - rx0) / n; P.box(rx0 + 0.1, rx1 - 0.1, -ry1 + 0.1, -ry0 - 0.1, -7.0, -1.7, 0.1, dk)
+            for k in range(n):
+                cut = [ry0] + sorted(float(q) for q in g.uniform(ry0 + 22, ry1 - 22, 1 + (ry1 - ry0 > 110)) if ry1 - ry0 > 60) + [ry1]
+                for a, b in zip(cut, cut[1:]):
+                    if b - a > 1: P.board(rx0 + k * w + 0.12, rx0 + (k + 1) * w - 0.12, -b + 0.12, -a - 0.12, -1.8, -0.05 + g.uniform(-0.10, 0.05), "orange", "y", 0.35)
+                    for q in (a + 1.6, b - 1.6):
+                        for u in (0.25, 0.75): P.blob((rx0 + (k + u) * w, -q, 0.0), 0.32, "iron", (1, 1, 0.35), 8, 5)
+        if hole:                                         # walls of the shaft
+            P.box(hole[0], hole[2] + 0.4, -hole[1] - 0.2, -hole[1] + 0.8, -26, -1.7, 0.1, dk); P.box(hole[2] - 0.2, hole[2] + 0.8, -hole[3], -hole[1], -26, -1.7, 0.1, dk)
+        return P.done(sharp=50)
+    bx0, by0, bx1, by1 = [f([main[k]] + ([spur[k]] if spur else [])) for k, f in enumerate((min, min, max, max))]; w, h = bx1 - bx0, by1 - by0; px = 9
     p = Paint(w, h, (92, 59, 36), px, 0.045, seed); n1, n2, n3 = p.noise(26.0), p.noise(9.0), p.noise(2.6)
     p.c *= (1 + 0.17 * n1 + 0.11 * n2 + 0.05 * n3)[..., None]; warm = np.clip(0.5 * n2 + 0.6 * n3 + 0.05, 0, 1) * 0.38; p.c = p.c * (1 - warm[..., None]) + np.array([134., 82., 44.]) * warm[..., None]
-    for k in range(900):                               # specks: orange crumbs, dark crumbs, small stones
+    for k in range(int(900 * w * h / 17400)):           # specks: orange crumbs, dark crumbs, small stones
         x, y = g.uniform(0, w), g.uniform(0, h); q = g.random(); p_ = [(142, 86, 44), (62, 40, 26), (104, 88, 74)][0 if q < .5 else 1 if q < .85 else 2]; j0, j1, i0, i1 = [int(max(0, v)) for v in ((x - 2) * px, (x + 2) * px, (y - 2) * px, (y + 2) * px)]
-        X, Y = p.x[i0:i1, j0:j1], p.y[i0:i1, j0:j1]; r = g.uniform(0.12, 0.42); an = g.uniform(0, 3.14); dx, dy = X - x, Y - y; d = np.hypot((dx * math.cos(an) + dy * math.sin(an)) / g.uniform(1.0, 1.7), -dx * math.sin(an) + dy * math.cos(an)) - r; m = np.clip(0.5 - d / 0.3, 0, 1)[..., None] * 0.7
+        X, Y = p.x[i0:i1, j0:j1], p.y[i0:i1, j0:j1]; r = g.uniform(0.12, 0.42); an = g.uniform(0, 3.14); dx, dy = X - x, Y - y; e = np.hypot((dx * math.cos(an) + dy * math.sin(an)) / g.uniform(1.0, 1.7), -dx * math.sin(an) + dy * math.cos(an)) - r; m = np.clip(0.5 - e / 0.3, 0, 1)[..., None] * 0.7
         p.c[i0:i1, j0:j1] = p.c[i0:i1, j0:j1] * (1 - m) + np.array(p_, float) * m
-    mt = P.custom(material(name + "_earth", p.c, 0.96, normal=(n2 * 1.6 + n3 * 0.8) * 1.0)); X0, Y0 = x0 - M, -(y1 + M)
-    def tile(xa, xb, ya, yb, nx, ny):                 # Blender y
-        z = lambda x, y: -0.05 + 0.22 * math.sin(x * 0.11 + 1) * math.sin(y * 0.13)
+    mt = P.custom(material(name + "_earth", p.c, 0.96, normal=(n2 * 1.6 + n3 * 0.8) * 1.0)); X0, Y0 = bx0, -by1
+    def tile(r):
+        xa, ya, xb, yb = r[0], -r[3], r[2], -r[1]; nx, ny = max(4, int((xb - xa) / 4)), max(4, int((yb - ya) / 4)); z = lambda x, y: -0.05 + 0.22 * math.sin(x * 0.11 + 1) * math.sin(y * 0.13)
         xs, ys = np.linspace(xa, xb, nx + 1), np.linspace(ya, yb, ny + 1); P.grid([[V3((x, y, z(x, y) - 0.25)) for x in xs] for y in ys], [[((x - X0) / w, (y - Y0) / h) for x in xs] for y in ys], mt)
-        rim = [(x, ya) for x in xs] + [(xb, y) for y in ys[1:]] + [(x, yb) for x in xs[::-1][1:]] + [(xa, y) for y in ys[::-1][1:]]; dk = P.m("shade")
+        rim = [(x, ya) for x in xs] + [(xb, y) for y in ys[1:]] + [(x, yb) for x in xs[::-1][1:]] + [(xa, y) for y in ys[::-1][1:]]
         P.grid([[V3((x, y, -7.0)) for x, y in rim], [V3((x, y, z(x, y) - 0.25)) for x, y in rim]], [[(i / 9, 0) for i in range(len(rim))], [(i / 9, .3) for i in range(len(rim))]], dk)
-    tile(x0 - M, x1 + M, -(y1 + M), -(y0 - M), 32, 32); d = spec["door"]; tile(x1 + M, x1 + M + spec["out"], -(d[2] + 1.0), -(d[1] - 1.0), 6, 4)
+    for r in rects + ([spur] if spur else []): tile(r)
     return P.done(sharp=70)
 
+def steps(name, spec, seed):
+    """upstairs: the last two steps of the inn's log stairs, the first level with the floor, the next one going down into the shaft (climbs to the west, like Log_Stairs)"""
+    x0, y0, x1, y1 = spec["hole"]; P = Piece(name + "_Steps", seed); r = 4.1
+    for i in range(2):
+        for q in (4.0, 12.0): log(P, (x0 + 16 * i + q, -y1 + 0.4, -16.0 * i - r), (x0 + 16 * i + q, -y0 - 0.4, -16.0 * i - r), r, "log", 16, 0.15)
+        for y in (-y1 + 1.9, -y0 - 1.9):
+            for q in (4.0, 12.0): P.tube([V3((x0 + 16 * i + q + (r + 0.12) * math.cos(a), y, -16.0 * i - r + (r + 0.12) * math.sin(a))) for a in np.linspace(0, tau, 21)[:-1]], 0.32, P.m("iron"), 6, closed=True)
+    for y in (-y1 + 3.6, -y0 - 3.6): log(P, (x0 + 14, y, -26), (x0 + 14, y, -2 * r), 1.9, "dark", 10, 0.1)
+    return P.done(sharp=50)
+
 for k, (name, spec) in enumerate(SPECS.items()):
+    if ONLY and name not in ONLY: continue
     floor(name, spec, 90 + k)
+    if spec.get("hole"): steps(name, spec, 80 + k)
     for j, s in enumerate("NWSE"): wall(name, s, spec, 100 + 10 * k + j)

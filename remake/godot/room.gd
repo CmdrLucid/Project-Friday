@@ -13,6 +13,7 @@ const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found Eke
 	"life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."}}
 
 var number := 593
+var to_room := 0                      # the room behind the stairs he is taking
 var chests: Array = []
 var taking: Chest = null
 var hush := 0                         # passes the room music stays quiet for the piece of the chest
@@ -23,7 +24,6 @@ var fire_t := 0.0
 var embers: OmniLight3D
 var beams: Array[ShaderMaterial] = []
 var beam_side: Array[String] = []
-var beam_part: Array[float] = []
 var middle := Vector3.ZERO            # of the room, metres
 
 func _build_light() -> void:
@@ -82,10 +82,16 @@ func _build_light() -> void:
 		embers.omni_range = 1.9
 		embers.position = _at(spec.fire[0], spec.fire[2], 4.0)
 		world.add_child(embers)
+	var sunny := {}
 	for w in spec.get("windows", []):          # a sixth entry = strength of the sun, 0 = leaves, but no sun from that side
 		var part: float = w[5] if w.size() > 5 else 1.0
 		if part > 0.0:
-			_sunbeam(w, part)
+			if not sunny.has(w[0]): sunny[w[0]] = []
+			sunny[w[0]].append([w, part])
+	for side in sunny:
+		_sunbeam(side, sunny[side])
+	if not spec.has("out"):
+		return
 	var o: Array = spec.out.rect
 	var day := SpotLight3D.new()
 	day.light_color = Color(0.86, 0.93, 1.0)
@@ -102,20 +108,27 @@ func _build_light() -> void:
 const BEAM := 0.42                    # user 2026-12-22: soft edges, no hard shape (the first one was cut out like a board)
 const SLOPE := 36.0                   # degrees the light falls through a window
 const BEAM_HEAD := """
-uniform vec3 hole;      // middle of the opening, metres
+uniform vec3 holes[6];  // middles of the openings, metres
+uniform float parts[6]; // strength of each
+uniform int count;
 uniform vec3 way;       // direction of the light
 uniform vec3 into;      // direction into the room
 uniform vec2 span;      // half width, half height
 uniform float bottom;   // floor, metres
 uniform float strength;
 float lit(vec3 p) {     // 0..1 inside the beam: the place is pushed back along the light onto the opening
-	float t = dot(p - hole, into) / dot(way, into);
+	float t = dot(p - holes[0], into) / dot(way, into);
 	if (t < 0.0) { return 0.0; }
-	vec3 q = p - way * t - hole;
-	vec2 at = vec2(dot(q, cross(into, vec3(0.0, 1.0, 0.0))), q.y) / span;
+	vec3 q = p - way * t - holes[0];
+	vec3 side = cross(into, vec3(0.0, 1.0, 0.0));
+	float sum = 0.0;
 	float wide = 1.0 + t * 0.16;                       // the edges melt away on the way to the floor
-	vec2 r = vec2(at.x, (at.y + 0.25) / 0.85) / wide;
-	return exp(-2.1 * dot(r, r)) / wide * smoothstep(0.0, 0.7, t) * exp(-t * 0.30) * smoothstep(-0.05, 0.45, p.y - bottom);
+	for (int i = 0; i < count; i++) {
+		vec2 at = vec2(dot(q - (holes[i] - holes[0]), side), q.y) / span;
+		vec2 r = vec2(at.x, (at.y + 0.25) / 0.85) / wide;
+		sum += parts[i] * exp(-2.1 * dot(r, r));
+	}
+	return sum / wide * smoothstep(0.0, 0.7, t) * exp(-t * 0.30) * smoothstep(-0.05, 0.45, p.y - bottom);
 }
 """
 const SHAFT := """
@@ -124,6 +137,7 @@ render_mode unshaded, blend_add, cull_front, depth_draw_never, depth_test_disabl
 uniform sampler2D depth : hint_depth_texture, filter_nearest;
 uniform vec3 low;
 uniform vec3 high;
+uniform float steps;
 %s
 void fragment() {
 	// a walk through the beam from the eye to the first solid thing: soft from every side, no visible faces
@@ -138,7 +152,7 @@ void fragment() {
 	float from = max(max(max(mi.x, mi.y), mi.z), 0.0);
 	float to = min(length(at - eye), solid);
 	float sum = 0.0;
-	float n = 9.0;
+	float n = steps;
 	float shift = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (to > from) {
 		for (float i = 0.0; i < n; i += 1.0) { sum += lit(eye + ray * mix(from, to, (i + shift) / n)); }
@@ -182,65 +196,90 @@ func _stones() -> void:
 			n.position = _at(spec.fire[0] + p.x, spec.fire[2] + p.y, 2.4)
 			world.add_child(n)
 
-func _sunbeam(w: Array, part: float) -> void:
-	# sunlight through the opening: a soft patch on whatever it meets (a far lamp behind a painted mask, people and things throw shadows in it),
-	# a pale shaft in the air and dust in it.  The shutter hangs in the upper half, the light comes in under it.
-	var side: String = w[0]
+func _six(list: Array):                # a shader array of fixed length
+	var l := list.duplicate()
+	while l.size() < 6:
+		l.append(l[0])
+	return PackedVector3Array(l) if l[0] is Vector3 else PackedFloat32Array(l)
+
+func _hole(w: Array) -> Vector3:      # middle of a window on the inner face of its wall, metres
 	var b: Array = spec.inner
-	var into: Vector3 = {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[side]
 	var along: float = (w[1] + w[2]) / 2.0
-	var hole := (_at(b[0] if side == "W" else b[2], along, (w[3] + w[4]) / 2.0) if side in ["W", "E"] else _at(along, b[1] if side == "N" else b[3], (w[3] + w[4]) / 2.0)) / CELL
-	var span := Vector2(w[2] - w[1], w[4] - w[3]) / 2.0 / CELL
-	var way := (into + into.cross(Vector3.UP) * 0.16 + Vector3.DOWN * tan(deg_to_rad(SLOPE))).normalized()
+	var up: float = (w[3] + w[4]) / 2.0
+	return (_at(b[0] if w[0] == "W" else b[2], along, up) if w[0] in ["W", "E"] else _at(along, b[1] if w[0] == "N" else b[3], up)) / CELL
+
+func _sunbeam(side: String, list: Array) -> void:
+	# sunlight through the windows of one wall: soft patches on whatever they meet (ONE far lamp behind a painted mask, people and things throw shadows in it),
+	# pale shafts in the air and dust in them.  The shutters hang in the upper half, the light comes in under them.   list = [window, strength]
+	var into: Vector3 = {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[side]
+	var across := into.cross(Vector3.UP)
+	var first: Array = list[0][0]
+	var span := Vector2(first[2] - first[1], first[4] - first[3]) / 2.0 / CELL
+	var holes: Array[Vector3] = []
+	var parts: Array[float] = []
+	var mid := Vector3.ZERO
+	for e in list:
+		holes.append(_hole(e[0]))
+		parts.append(e[1])
+		mid += holes[-1] / list.size()
+	var wide := 0.0
+	for h in holes:
+		wide = maxf(wide, absf((h - mid).dot(across)))
+	var way := (into + across * 0.16 + Vector3.DOWN * tan(deg_to_rad(SLOPE))).normalized()
 	var lamp := SpotLight3D.new()
-	var far := 9.0
+	var far := 9.0 + wide * 3.0
 	lamp.light_color = Color(1.0, 0.92, 0.74)
-	lamp.light_energy = 9.0 * part
-	lamp.spot_range = 40.0
+	lamp.light_energy = 9.0
+	lamp.spot_range = 60.0
 	lamp.spot_attenuation = 0.0
-	lamp.spot_angle = 9.0
+	lamp.spot_angle = rad_to_deg(atan((wide + 1.45) / far))
 	lamp.spot_angle_attenuation = 0.01
 	lamp.shadow_enabled = true                 # the mask works only with it
 	lamp.shadow_blur = 2.6
 	lamp.shadow_caster_mask = 0xFFFFF & ~STONES
 	add_child(lamp)
-	lamp.look_at_from_position(hole - way * far, hole, Vector3.UP)
-	var n := 192
+	lamp.look_at_from_position(mid - way * far, mid, Vector3.UP)
+	var n := 192 if holes.size() == 1 else 256
 	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
 	var t := tan(deg_to_rad(lamp.spot_angle))
 	var bs := lamp.global_transform.basis
-	var across := into.cross(Vector3.UP)
+	var o := lamp.global_position
 	for y in n:
 		for x in n:
 			var ray := (-bs.z + bs.x * t * ((x + 0.5) / n * 2.0 - 1.0) - bs.y * t * ((y + 0.5) / n * 2.0 - 1.0))
-			var o := lamp.global_position
-			var q := o + ray * ((hole - o).dot(into) / ray.dot(into)) - hole
-			var u := q.dot(across) / span.x
+			var q := o + ray * ((mid - o).dot(into) / ray.dot(into)) - mid
 			var v := q.y / span.y
-			var k := exp(-2.0 * (u * u + pow((v + 0.25) / 0.85, 2.0)))      # no edge anywhere, only a bright middle
-			k = maxf(0.0, k - 0.02)
+			if absf(v) > 2.0:
+				continue
+			var k := 0.0
+			for i in holes.size():
+				var u := (q - (holes[i] - mid)).dot(across) / span.x
+				k += parts[i] * exp(-2.0 * (u * u + pow((v + 0.25) / 0.85, 2.0)))      # no edge anywhere, only a bright middle
+			k = clampf(k - 0.02, 0.0, 1.0)
 			img.set_pixel(x, y, Color(k, k, k))
 	img.generate_mipmaps()
 	lamp.light_projector = ImageTexture.create_from_image(img)
-	# the shaft: one box round the whole beam
+	# the shafts: one box round all of them
 	var ground := FLOOR / CELL
-	var reach := (hole.y + span.y - ground) / -way.y
-	var box := AABB(hole, Vector3.ZERO)
-	for su in [-1.0, 1.0]:
-		for sv in [-1.0, 1.0]:
-			var c: Vector3 = hole + across * span.x * su + Vector3.UP * span.y * sv
-			box = box.expand(c).expand(c + way * reach + across * span.x * su * 0.8)
+	var reach := (holes[0].y + span.y - ground) / -way.y
+	var box := AABB(holes[0], Vector3.ZERO)
+	for hole in holes:
+		for su in [-1.0, 1.0]:
+			for sv in [-1.0, 1.0]:
+				var c: Vector3 = hole + across * span.x * su + Vector3.UP * span.y * sv
+				box = box.expand(c).expand(c + way * reach + across * span.x * su * 0.8)
 	var low := Vector3(box.position.x, ground, box.position.z)
 	var size := box.end - low
 	for code in [SHAFT, DUST]:
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
 		m.shader.code = code % BEAM_HEAD
-		for e in [["hole", hole], ["way", way], ["into", into], ["span", span], ["bottom", ground], ["strength", BEAM]]:
+		for e in [["holes", _six(holes)], ["parts", _six(parts)], ["count", holes.size()], ["way", way], ["into", into], ["span", span], ["bottom", ground], ["strength", BEAM]]:
 			m.set_shader_parameter(e[0], e[1])
 		if code == SHAFT:
 			m.set_shader_parameter("low", low)
 			m.set_shader_parameter("high", box.end)
+			m.set_shader_parameter("steps", 9.0 if holes.size() == 1 else 14.0)
 			var bm := BoxMesh.new()
 			bm.size = size
 			bm.material = m
@@ -257,11 +296,11 @@ func _sunbeam(w: Array, part: float) -> void:
 			qm.size = Vector2(2, 2)
 			qm.material = m
 			mm.mesh = qm
-			mm.instance_count = 90
+			mm.instance_count = 90 if holes.size() == 1 else 60 * holes.size()
 			var r := RandomNumberGenerator.new()
 			r.seed = 5
 			for i in mm.instance_count:
-				var at := hole + across * span.x * r.randf_range(-0.9, 0.9) + Vector3.UP * span.y * r.randf_range(-0.9, 0.5) + way * r.randf_range(0.1, reach)
+				var at := holes[i % holes.size()] + across * span.x * r.randf_range(-0.9, 0.9) + Vector3.UP * span.y * r.randf_range(-0.9, 0.5) + way * r.randf_range(0.1, reach)
 				mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at))
 				mm.set_instance_custom_data(i, Color(r.randf(), r.randf(), r.randf(), r.randf()))
 			var mi := MultiMeshInstance3D.new()
@@ -271,7 +310,6 @@ func _sunbeam(w: Array, part: float) -> void:
 			add_child(mi)
 		beams.append(m)
 		beam_side.append(side)
-		beam_part.append(part)
 
 func _at(x: float, y: float, z: float) -> Vector3:
 	return Vector3(x - ORIGIN.x, FLOOR + z, y - ORIGIN.y)
@@ -305,13 +343,16 @@ func _build_room(base: String) -> Array:
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF     # the light must not change with the camera
 				walls[s].parts.append(m)
 				_window(m, s)
-	_build_doorway()
+	if spec.has("out"):
+		_build_doorway()
 	for e in spec.pieces:
 		var n := _put(base, e.file, missing)
 		if n == null: continue
 		n.position = _at(e.x, e.y, e.get("z", 0.0))
 		n.rotation_degrees.y = e.yaw
 		n.scale = Vector3.ONE * e.get("size", 1.0)
+		if e.has("stretch"):
+			n.scale = Vector3(e.stretch[0], e.stretch[1], e.stretch[2])
 		if e.has("wall"):
 			walls[e.wall].parts.append_array(_meshes(n))
 		if e.file.ends_with("Fire_Pit.glb"):
@@ -362,9 +403,7 @@ func _window(m: MeshInstance3D, side: String) -> void:
 	for nr in spec.get("windows", []).size():
 		var w: Array = spec.windows[nr]
 		if w[0] != side: continue
-		var along: float = (w[1] + w[2]) / 2.0
-		var b: Array = spec.inner
-		var c := _at(b[0] if side == "W" else b[2], along, (w[3] + w[4]) / 2.0) if side in ["W", "E"] else _at(along, b[1] if side == "N" else b[3], (w[3] + w[4]) / 2.0)
+		var c := _hole(w)
 		for i in m.mesh.get_surface_count():
 			var old := m.mesh.surface_get_material(i)
 			if old and old.resource_name.begins_with("Window%d_leaf_" % nr):
@@ -372,7 +411,7 @@ func _window(m: MeshInstance3D, side: String) -> void:
 				sm.shader = Shader.new()
 				sm.shader.code = OUTSIDE
 				sm.set_shader_parameter("colour", [Color(0.17, 0.48, 0.15), Color(0.25, 0.59, 0.19), Color(0.11, 0.34, 0.12)][int(old.resource_name.substr(13, 1))])
-				sm.set_shader_parameter("hole", c / CELL)
+				sm.set_shader_parameter("hole", c)
 				sm.set_shader_parameter("into", walls[side].to)
 				sm.set_shader_parameter("span", Vector2((w[2] - w[1]) / 2.0 + 1.0, (w[4] - w[3]) / 2.0 + 1.0) / CELL)
 				m.set_surface_override_material(i, sm)
@@ -418,7 +457,7 @@ func _ready() -> void:
 	var cells_path := base.path_join("rooms/room%d_cells.json" % number)
 	if FileAccess.file_exists(cells_path):
 		for c in JSON.parse_string(FileAccess.get_file_as_string(cells_path)).cells:
-			cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, int(c[3]) != 0]
+			cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0 - spec.get("lower", 0.0), int(c[3]) != 0]      # lower = height of an upper floor
 	else:
 		missing.append(cells_path)
 	for c in spec.get("solid", []):          # things that are entities in the original (chest, vase): cell x, y, height
@@ -442,7 +481,7 @@ func _ready() -> void:
 		Engine.max_physics_steps_per_frame = 1
 	yaw = 45.0                            # the side the original looks from
 	pitch = -32.0
-	dist = 15.5
+	dist = spec.get("dist", 15.5)
 	if shot.has("file"):
 		var p := OS.get_environment("LANDSTALKER_GODOT_SHOT").split(",")
 		if p.size() > 2: yaw = float(p[2])
@@ -463,11 +502,17 @@ func _ready() -> void:
 	_setup_audio(base)
 	_setup_talk()
 	_setup_chests(base, missing)
-	var i: Dictionary = spec.in
+	var i: Dictionary = spec.get("arrive", {}).get(journey.get("from", ""), spec.in)      # from another room (stairs) or through the door
 	_arrive(Vector2(i.at[0], i.at[1]), Vector2(i.dir[0], i.dir[1]), int(i.passes))
+	pos.z = i.get("z", 0.0)
+	prev_pos = pos
+	cam_z = pos.z
+	_place_hero()
+	target = _hero_point()
 	var s := OS.get_environment("LANDSTALKER_GODOT_START")
 	if s != "" and not journey.has("room"):
 		pos = Vector3(float(s.get_slice(",", 0)) * 16 + 8, float(s.get_slice(",", 1)) * 16 + 8, 0)
+		cam_z = 0.0
 		prev_pos = pos
 		walk_left = 0
 		dark = 0.0
@@ -571,23 +616,30 @@ func _play(name: String) -> void:
 
 func _pack() -> Dictionary:
 	var j := super()
-	j.from = spec.out.from
+	j.from = "room%d" % number
+	if to_room != 0:
+		j.room = to_room
 	j.hearts = journey.get("hearts", 4.0)
 	return j
 
 func _physics_process(dt: float) -> void:
 	super(dt)
 	_update_chests()
-	var r: Array = spec.out.rect
-	var inside := Rect2(r[0], r[1], r[2], r[3]).has_point(Vector2(pos.x, pos.y))
+	var inside := false
+	for w in ([spec.out] if spec.has("out") else []) + spec.get("ways", []):      # the door, stairs to another room
+		var r: Array = w.rect
+		var z: Array = w.get("z", [-4.0, 8.0])
+		if Rect2(r[0], r[1], r[2], r[3]).has_point(Vector2(pos.x, pos.y)) and pos.z >= z[0] and pos.z <= z[1]:
+			inside = true
+			if armed and leaving == "" and walk_left == 0:
+				to_room = int(w.get("room", 0))
+				_leave("res://room.tscn" if to_room != 0 else w.scene, Vector2(w.dir[0], w.dir[1]))
 	if not inside:
 		armed = true
-	elif armed and leaving == "" and walk_left == 0:
-		_leave(spec.out.scene, Vector2(spec.out.dir[0], spec.out.dir[1]))
 
 func _hero_point() -> Vector3:
-	# a small room: the picture stays near its middle and follows Nigel only a third of the way
-	return super().lerp(middle, 0.65)
+	# a small room: the picture stays near its middle and follows Nigel only a third of the way (large rooms: "still" in the JSON is smaller)
+	return super().lerp(middle + Vector3(0, cam_z / CELL, 0) * 0.5, spec.get("still", 0.65))
 
 func _wanted(w: Dictionary) -> bool:
 	return (cam.global_position - w.at).dot(w.to) > 0.0
@@ -612,7 +664,7 @@ func _process(dt: float) -> void:
 		embers.light_energy = 2.4 * f
 		fire.position = _at(spec.fire[0], spec.fire[2], spec.fire[1]) + Vector3(sin(fire_t * 5.1), 0.6 * sin(fire_t * 6.7), cos(fire_t * 4.3)) * 0.35   # the shadows breathe a little
 	for i in beams.size():
-		beams[i].set_shader_parameter("strength", BEAM * beam_part[i] * lerpf(0.3, 1.0, walls[beam_side[i]].seen))
+		beams[i].set_shader_parameter("strength", BEAM * lerpf(0.3, 1.0, walls[beam_side[i]].seen))
 
 func _update_label() -> void:
 	super()

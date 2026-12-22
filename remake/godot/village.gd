@@ -6,7 +6,10 @@ const HOUSES := {
 	593: {"door": Rect2(158, 270, 17, 20), "at": Vector2(168, 280), "dir": Vector2(1, 0), "z": 0.0, "cell": Vector2i(10, 17)},     # house A
 	595: {"door": Rect2(238, 126, 17, 20), "at": Vector2(248, 136), "dir": Vector2(1, 0), "z": 32.0, "cell": Vector2i(15, 8)},     # house C
 	594: {"door": Rect2(238, 174, 17, 20), "at": Vector2(248, 184), "dir": Vector2(1, 0), "z": 32.0, "cell": Vector2i(15, 11)},    # house D
-	599: {"door": Rect2(382, 94, 17, 20), "at": Vector2(392, 104), "dir": Vector2(1, 0), "z": 32.0, "cell": Vector2i(24, 6)}}      # house E
+	599: {"door": Rect2(382, 94, 17, 20), "at": Vector2(392, 104), "dir": Vector2(1, 0), "z": 32.0, "cell": Vector2i(24, 6)},      # house E
+	596: {"door": Rect2(382, 158, 17, 20), "at": Vector2(392, 168), "dir": Vector2(1, 0), "z": 32.0, "cell": Vector2i(24, 10)},    # the shop
+	598: {"door": Rect2(238, 62, 17, 20), "at": Vector2(248, 72), "dir": Vector2(1, 0), "z": 32.0, "cell": Vector2i(15, 4)},       # the inn
+	597: {"door": Rect2(398, 366, 20, 17), "at": Vector2(408, 376), "dir": Vector2(0, 1), "z": 0.0, "cell": Vector2i(25, 23)}}     # the church
 
 var to_room := 0
 

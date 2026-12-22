@@ -84,6 +84,21 @@ def spear():
             q = (k + 0.5) / 16; f = 0.8 * math.sin(k * 2.4); e = V3((sx * (1.9 + 1.0 * q), y - 0.4 + f, H - 10.4 - 3.6 * (1 - q) - 0.6)); P.tube([V3((sx * 0.5, y - 0.2, H - 10.0)), V3((sx * (1.4 + 0.7 * q), y - 0.3 + f * 0.7, H - 9.5 - 0.8 * (1 - q))), e], [0.42, 0.46, 0.12], P.m("red"), 6)
     P.tube([V3((1.0 * math.cos(a), y + 1.0 * math.sin(a), H - 9.9)) for a in np.linspace(0, tau, 15)[:-1]], 0.35, P.m("rope"), 6, closed=True); return P.done(sharp=40)
 objs.append(spear())
+def bar():      # shop: the board with two loops that holds the crossed spears against the wall
+    P = Piece("Spear_Bar", 21); P.board(-8.0, 8.0, -3.0, -1.9, 0.0, 2.2, "orange", "x", 0.35)
+    for x in (-4.0, 4.0): P.tube([V3((x + 1.5 * math.cos(a), -2.2 + 1.9 * math.sin(a), 1.1 + 0.25 * math.cos(2 * a))) for a in np.linspace(0, tau, 19)[:-1]], 0.36, P.m("rope"), 7, closed=True)
+    for x in (-7.0, 7.0): P.tube([V3((x, 0, 1.1)), V3((x, -3.3, 1.1))], 0.55, P.m("iron"), 8)
+    return P.done(sharp=45)
+objs.append(bar())
+def short():    # inn upstairs: one spear of the kind of the pair (massan_deco.py), light shaft, orange red tuft
+    P = Piece("Spear_Short", 22); H = 35.0; y = -1.4; P.tube([V3((0, y, z)) for z in np.linspace(0.1, H - 9, 7)], 0.62, P.m("tan"), 10, vlen=32); zt = H - 9.2
+    P.lathe((0, y, zt - 0.6), [(0.6, 0), (0.95, 0.2), (0.95, 1.6), (0.7, 2.0)], P.m("iron"), 12)
+    rows = [[V3((w * a, y + t * b, zt + 1.2 + z)) for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1), (1, 0))] for z, w, t in ((0, 0.55, 0.45), (0.8, 1.35, 0.42), (2.2, 1.7, 0.42), (4.6, 1.25, 0.36), (7.0, 0.6, 0.24), (8.0, 0.05, 0.04))]; P.grid(rows, [[(j / 4, i / 6) for j in range(5)] for i in range(6)], P.m("silver"))
+    for k in range(16):
+        a = tau * k / 16; r = 1.0 + 0.5 * P.rng.random(); l = P.rng.uniform(3.2, 5.0); P.tube([V3((0.75 * math.cos(a), y + 0.75 * math.sin(a), zt - 0.3)), V3((r * math.cos(a), y + min(1.2, r * math.sin(a)), zt - 1.6)), V3((r * 0.9 * math.cos(a), y + min(1.2, r * 0.9 * math.sin(a)), zt - l))], [0.36, 0.42, 0.12], P.m("red" if k % 3 else "ropeorange"), 6)
+    return P.done(sharp=35)
+objs.append(short())
+objs.append(HP.plank_block("Angel_Stage", 48, 16, 16, "x", 6, 2, seed=64, over=0.0).done())      # church: raised boards in the recess under the angel
 # picture: the lid sits on its box
 bx = objs[0]; import bpy
 bpy.ops.object.select_all(action="DESELECT"); objs[1].select_set(True); bx.select_set(True); bpy.context.view_layer.objects.active = bx; bpy.ops.object.join()

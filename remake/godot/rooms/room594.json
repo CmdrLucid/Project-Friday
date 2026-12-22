@@ -3,7 +3,7 @@
  "title": "House D",
  "shell": "massan_rooms/Room594",
  "inner": [32, 32, 144, 128],
- "out": {"rect": [154, 62, 30, 20], "dir": [1, 0], "scene": "res://village.tscn", "from": "room594"},
+ "out": {"rect": [154, 62, 30, 20], "dir": [1, 0], "scene": "res://village.tscn"},
  "in": {"at": [168, 72], "dir": [-1, 0], "passes": 24},
  "windows": [["W", 97, 111, 24, 48, 0.55], ["W", 49, 63, 24, 48, 0.8]],
  "solid": [[2, 7, 16], [8, 2, 16]],
