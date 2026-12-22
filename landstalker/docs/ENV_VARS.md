@@ -251,7 +251,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_GROUND` (tools/patch_lights.py) - LK_LTGROUND v1 (user 2026-11-10 'Sockel und Statuen in den Kirchen'): [docs: HANDOFF, LIGHT_PROXY_PLAN]
 - `LANDSTALKER_LT_GROUNDREP` **(test aid)** (tools/patch_lights.py) - LK_LTGROUND v2 (user rec_20261126_1827, Kazalt 737: 'eine harte Kante gibt es noch an der Tanne'): data op ground + "replace": true also sets cells the game fills (the stairs' railing collision strip x 28 stood 80..112 high where the small pines stand on the terrace = a wall edge straight through the pine); test aid LA ... [docs: HANDOFF]
 - `LANDSTALKER_LT_HIDE` (tools/patch_lights.py) - LK_LTHIDE v1, LK_LTTOPSIL v1 [docs: DEBUGGING, HANDOFF, INDEX]
-- `LANDSTALKER_LT_HMWIN` (tools/patch_lights.py) - LANDSTALKER_LT_HMWIN=x0,y0: the 26 x 16 window printed (lk_lt_top / lk_lt_gh) [docs: DEBUGGING, INDEX, LESSONS]
+- `LANDSTALKER_LT_HMWIN` (tools/patch_lights.py, tools/patch_ownroom.py) - LANDSTALKER_LT_HMWIN=x0,y0: the 26 x 16 window printed (lk_lt_top / lk_lt_gh) [docs: DEBUGGING, INDEX, LESSONS]
 - `LANDSTALKER_LT_IFORCE` (tools/patch_lights.py) - aids LANDSTALKER_LT_FINE=0 (data ignored), LANDSTALKER_LT_IFORCE=1 (fine indoor paths without data: must equal the old ones) */ [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_LT_INVIN` (tools/patch_lights.py) - 2026-11-08: invisible barriers indoors too [docs: HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_LT_INVIS` (tools/patch_lights.py) - 0 off, 1 neighbour heights (first version), 2 void (default) [docs: INDEX]

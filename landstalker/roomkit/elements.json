@@ -1,6 +1,6 @@
 {
  "version": 1,
- "about": "Element library for own rooms (docs/ROOM_EDITOR_PLAN.md). Only recipes: source room, its height map cell (seed), the picture cells (FG / BG of romroom.arrays) and the footprint; the pictures come from the player's ROM. Picture rule: HM cell (hx, hy) at height h = BG cell (hx + 12 - h, hy + 12 - h). Furniture (2026-12-18, group 'inside'): cut from the FG layer only (bg [] = the floor of the source room stays behind), 'blob' f = only the pixel groups of at least f x the biggest one (wall pictures / candles in the same cells go), 'holes' = BG cells inside the FG's convex hull show (roomkit.blob_keep).",
+ "about": "Element library for own rooms (docs/ROOM_EDITOR_PLAN.md). Only recipes: source room, its height map cell (seed), the picture cells (FG / BG of romroom.arrays) and the footprint; the pictures come from the player's ROM. Picture rule: HM cell (hx, hy) at height h = BG cell (hx + 12 - h, hy + 12 - h). Furniture (2026-12-18, group 'inside'): cut from the FG layer only (bg [] = the floor of the source room stays behind), 'blob' f = only the pixel groups of at least f x the biggest one (wall pictures / candles in the same cells go), 'holes' = BG cells inside the FG's convex hull show (roomkit.blob_keep). 'flame': true (2026-12-22) = the piece carries animated flame tiles: tools/roomkit_cat.py cuts the flame out as its own part (section FLAM: pictures, delay, light point), the game moves it and gives it a light.",
  "elements": {
   "stone_pillar": {
    "name": "Stone pillar (Greenmaze shrine)",
@@ -6134,6 +6134,13 @@
      "floor": 96
     },
     "note": "the light model of the original room (data/proxies/brazier_51_2.obj)"
+   },
+   "flame": {
+    "at": [
+     9,
+     9,
+     40
+    ]
    }
   },
   "sack": {
@@ -7991,7 +7998,8 @@
    "light": {
     "flat": true,
     "note": "NO light model yet (user 2026-12-18: objects first, the 3D models later): light op 'flat' over the footprint = it casts and carries no shape (no automatic box), it only receives light"
-   }
+   },
+   "flame": true
   },
   "cauldron": {
    "name": "Fire cauldron (room 28)",
@@ -8038,7 +8046,8 @@
    "light": {
     "flat": true,
     "note": "NO light model yet (user 2026-12-18: objects first, the 3D models later): light op 'flat' over the footprint = it casts and carries no shape (no automatic box), it only receives light"
-   }
+   },
+   "flame": true
   },
   "crystal": {
    "name": "Crystal (room 354)",
@@ -10288,6 +10297,152 @@
      "floor": 0
     },
     "note": "the light model of the original room (data/proxies/boat_bed_491.obj)"
+   }
+  },
+  "fire_cup": {
+   "name": "Fire cup (room 28)",
+   "group": "cave",
+   "src": 28,
+   "seed": [
+    20,
+    10
+   ],
+   "ground": 3,
+   "footprint": [
+    [
+     0,
+     0,
+     17408
+    ]
+   ],
+   "fg": [
+    [
+     27,
+     17
+    ],
+    [
+     28,
+     17
+    ],
+    [
+     28,
+     18
+    ],
+    [
+     29,
+     18
+    ],
+    [
+     29,
+     19
+    ],
+    [
+     30,
+     19
+    ]
+   ],
+   "bg": [],
+   "keep": [
+    [
+     [
+      4,
+      16
+     ],
+     [
+      25,
+      16
+     ],
+     [
+      25,
+      46
+     ],
+     [
+      4,
+      46
+     ]
+    ]
+   ],
+   "flame": true,
+   "status": "NOT yet seen by the user (2026-12-22)",
+   "note": "silver cup with a flame, cut from the FG layer",
+   "light": {
+    "flat": true,
+    "note": "NO light model yet: casts and carries no shape, the flame gives light"
+   }
+  },
+  "fire_chalice": {
+   "name": "Fire chalice (room 656)",
+   "group": "cave",
+   "src": 656,
+   "seed": [
+    7,
+    6
+   ],
+   "ground": 2,
+   "footprint": [
+    [
+     0,
+     0,
+     17408
+    ]
+   ],
+   "fg": [
+    [
+     15,
+     13
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     16,
+     14
+    ],
+    [
+     16,
+     15
+    ],
+    [
+     17,
+     15
+    ],
+    [
+     17,
+     16
+    ],
+    [
+     18,
+     16
+    ]
+   ],
+   "bg": [],
+   "keep": [
+    [
+     [
+      1,
+      6
+     ],
+     [
+      32,
+      6
+     ],
+     [
+      32,
+      57
+     ],
+     [
+      1,
+      57
+     ]
+    ]
+   ],
+   "flame": true,
+   "status": "NOT yet seen by the user (2026-12-22)",
+   "note": "crypt chalice with a flame, cut from the FG layer",
+   "light": {
+    "flat": true,
+    "note": "NO light model yet: casts and carries no shape, the flame gives light"
    }
   }
  }

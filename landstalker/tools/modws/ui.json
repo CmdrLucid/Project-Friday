@@ -7712,6 +7712,26 @@
   "ko": "용 석상",
   "ja": "りゅうの ぞう"
  },
+ "Fire cup": {
+  "de": "Feuerpokal",
+  "fr": "Coupe de feu",
+  "es": "Copa de fuego",
+  "it": "Coppa di fuoco",
+  "ru": "Огненный кубок",
+  "uk": "Вогняний кубок",
+  "ko": "불 술잔",
+  "ja": "ひの さかずき"
+ },
+ "Fire chalice": {
+  "de": "Feuerkelch",
+  "fr": "Calice de feu",
+  "es": "Cáliz de fuego",
+  "it": "Calice di fuoco",
+  "ru": "Огненная чаша",
+  "uk": "Вогняна чаша",
+  "ko": "불 성배",
+  "ja": "ひの せいはい"
+ },
  "Fire cauldron": {
   "de": "Feuerkessel",
   "fr": "Chaudron de feu",

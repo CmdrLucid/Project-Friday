@@ -54,11 +54,12 @@ typedef struct { char key[24], label[32], card[24], origin[32], wall[24]; int gr
 typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; int ngrp, nar; char grs[16][24], grn[16][32], arn[16][24]; int nws; struct lkc_wset { char name[24]; int step, grass, np, nrot, nrc, rdelay; uint16_t rfrom[4], rot[12][4]; lkc_piece *pc; } ws[32];
   const uint8_t *borgk, *borg; uint32_t nborgk;   /* BORG (texture mods in own rooms, tools/roomkit_cat.py Blocks.borg): keys (u32 key, u16 palette room, u16 0), per block 256 x u32 origin */
   int nld; struct lkc_ladder { char name[16], label[32]; const uint16_t *mid, *bot; } ld[8];   /* LADR (roomkit/ladders.json): ladder styles, two 16 x 16 pieces (0xFFFF = see-through) */
+  int nfl; struct lkc_flame { int el, nf, delay, lx, ly, lz, own, n; uint32_t kind; const uint16_t *px; } *fl;   /* FLAM (2026-12-22): flames of elements, own part: n pixels of 2 + nf words (u, v in the element's picture, colour per frame, 0xFFFF = see-through), light point from the cell's corner */
   int nhs; struct lkc_house { char key[24], label[32]; int r0, dz, foot, low, style, np; struct { int w, h, off; const uint16_t *px; } pc[56]; lkc_elem *mesh; } hs[4];   /* mesh: the light model of a building of fixed size (style 3, the church) */   /* HOUS (roomkit/houses.json, 2026-12-21): house kits, pieces in the order of LKH_* below; walls unfolded (w columns x h rows above the foot line, column by column), roof tiles / wood also column by column, rows from the top */
   int nbw; uint8_t bwp[13]; struct lkc_bwall { char key[24], label[32], origin[32], floor[24]; const uint16_t *bg, *mi, *fg; } bw[8];
   int nfig; struct lkc_fig { int type; char key[24], label[32]; struct { int x0, y0, w, h; const uint16_t *px; } pose[4], walk[4][3]; int walks, speed, group; } *fig; } lkc_cat;   /* fig: FIGURES (FIGS, roomkit/figures.json): own figure table of own rooms; pose r = facing (rotation r << 6), origin = the figure's centre on the floor */   /* bw: BACK WALLS (BWAL, roomkit/backwalls.json): bwp = F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N; maps N x N block ids by source block (0xFFFF none) */   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
 
-static void lkc_free(lkc_cat *c) { int i; if (!c) return; free(c->fig); for (i = 0; i < 4; i++) free(c->hs[i].mesh); for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
+static void lkc_free(lkc_cat *c) { int i; if (!c) return; free(c->fig); free(c->fl); for (i = 0; i < 4; i++) free(c->hs[i].mesh); for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
   for (i = 0; i < c->ns; i++) { free(c->st[i].px); free(c->st[i].col); free(c->st[i].cop); } for (i = 0; i < c->ne; i++) { free(c->el[i].pix); free(c->el[i].fpo); free(c->el[i].fpw); }
   free(c->pc); free(c->ex); free(c->st); free(c->el); if (c->gr) for (i = 0; i < c->ng; i++) { free(c->gr[i].bidx); free(c->gr[i].bpic); } { int w, q; for (w = 0; w < c->nws; w++) { for (q = 0; q < c->ws[w].np; q++) { free(c->ws[w].pc[q].off); free(c->ws[w].pc[q].blk); } free(c->ws[w].pc); } } free(c->gr); free(c->buf); free(c); }
 #define RD(T, v) do { if (p + sizeof(T) > e) goto bad; memcpy(&(v), p, sizeof(T)); p += sizeof(T); } while (0)
@@ -90,6 +91,9 @@ static lkc_cat *lkc_load(const char *path) {
         RD(uint8_t, me); m->mesh = me;
         if (me) { int16_t s3[3]; for (k = 0; k < 3; k++) RD(int16_t, s3[k]); m->src[0] = s3[0]; m->src[1] = s3[1]; m->src[2] = s3[2]; for (k = 0; k < 7; k++) RD(int16_t, m->a[k]);
           RD(uint32_t, m->su); RD(uint32_t, m->tn); RD(uint32_t, m->nc); m->cells = (const int16_t (*)[4])p; p += 8 * m->nc; RD(uint32_t, m->nf); m->tris = (const float *)p; p += 4 * m->nf; if (p > e) goto bad; } } }
+    else if (!strcmp(tag, "FLAM")) { uint16_t n; RD(uint16_t, n); c->nfl = n; c->fl = (struct lkc_flame *)calloc((size_t)n + 1, sizeof *c->fl);
+      for (i = 0; i < n; i++) { struct lkc_flame *q = &c->fl[i]; uint16_t h3[3]; int16_t l4[4]; uint32_t np; for (k = 0; k < 3; k++) RD(uint16_t, h3[k]); for (k = 0; k < 4; k++) RD(int16_t, l4[k]); RD(uint32_t, q->kind); RD(uint32_t, np);
+        q->el = h3[0]; q->nf = h3[1] < 1 ? 1 : h3[1]; q->delay = h3[2] < 1 ? 1 : h3[2]; q->lx = l4[0]; q->ly = l4[1]; q->lz = l4[2]; q->own = l4[3]; q->n = (int)np; q->px = (const uint16_t *)p; p += (size_t)np * 2 * (2 + (size_t)q->nf); if (p > se) goto bad; } }
     else if (!strcmp(tag, "GRN7")) { uint32_t n; uint8_t m; RD(uint8_t, m); c->ngrp = m > 16 ? 16 : m;
       for (i = 0; i < m; i++) { if (p + 56 > e) goto bad; if (i < 16) { memcpy(c->grs[i], p, 24); c->grs[i][23] = 0; memcpy(c->grn[i], p + 24, 32); c->grn[i][31] = 0; } p += 56; }
       RD(uint8_t, m); c->nar = m > 16 ? 16 : m; for (i = 0; i < m; i++) { if (p + 24 > e) goto bad; if (i < 16) { memcpy(c->arn[i], p, 24); c->arn[i][23] = 0; } p += 24; }
@@ -250,6 +254,8 @@ static int lkr_figure_of(const lkc_cat *c, const char *k) { int i; if (!k) retur
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; uint32_t *org; int16_t (*pl)[5];
   int nrow; int16_t (*rows)[9]; int nmesh; struct { uint32_t su, tn, nc, nf; int16_t (*cells)[4]; float *tris; } *mesh;
   int nanim; struct lkr_anim_px { int32_t i; uint16_t g, pic; uint8_t slot, uv; } *anim; int afr[LKR_NAFR];
+  int nfl; struct lkr_flame_px { int32_t i; uint16_t fl, k, bg; int16_t bgz, z; } *fl; int ffr[16];   /* flames (2026-12-22): room pixel, catalogue flame + its pixel, what lies behind it (colour, depth) and the flame's own depth; ffr: the frame shown per catalogue flame */
+  int nlt; struct lkr_light { int16_t x, y, z, own; uint32_t kind; } lt[64];   /* the flames' lights, world units */
   int nfig; struct lkr_figure *fig;
   int nfoe; struct lkr_foe { int type, x, y, h, face, wave; } foe[72];   /* wave: 0 = from the start, 1..9 = wave number (2026-12-16) */
   int nlock, cflag; int16_t lock[32][4];
@@ -295,7 +301,7 @@ static int lkr_pl_script(const lkj *fe, int x0, int y0, int h0, uint8_t *s) {   
   else { for (i = np - 2; i >= 0; i--) n = lkr_pl_leg(s, n, &cx, &cy, &ch, px[i], py[i], ph[i], spd, wait); n = lkr_pl_leg(s, n, &cx, &cy, &ch, x0, y0, h0, spd, 0); }
   if (n > 126) n = 126; s[n] = 0x12; s[n + 1] = (uint8_t)(-n); return n + 2;   /* GoTo back to the start (offset from the GoTo itself, signed byte: a script is at most 128 bytes) */
 }
-static void lkr_room_free(lkr_room *r) { int i, k; if (!r) return; for (i = 0; i < 16; i++) { for (k = 0; k < r->trig[i].npage; k++) free(r->trig[i].page[k]); for (k = 0; k < r->plate[i].npage; k++) free(r->plate[i].page[k]); } lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
+static void lkr_room_free(lkr_room *r) { int i, k; if (!r) return; for (i = 0; i < 16; i++) { for (k = 0; k < r->trig[i].npage; k++) free(r->trig[i].page[k]); for (k = 0; k < r->plate[i].npage; k++) free(r->plate[i].page[k]); } lkr_figs_free(r->fig, r->nfig); free(r->anim); free(r->fl); free(r->pic); free(r->z16); free(r->org); free(r->pl); free(r->rows); for (i = 0; i < r->nmesh; i++) { free(r->mesh[i].cells); free(r->mesh[i].tris); } free(r->mesh); free(r); }
 
 static const lkc_stair *lkr_stair(const lkc_cat *c, const char *n) { int i; for (i = 0; i < c->ns; i++) if (!strcmp(c->st[i].name, n)) return &c->st[i]; return NULL; }
 static const lkc_exit *lkr_look(const lkc_cat *c, const char *n) { int i; if (!n) return NULL; for (i = 0; i < c->nx; i++) if (!strcmp(c->ex[i].name, n)) return &c->ex[i]; return NULL; }
@@ -770,7 +776,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
   for (i = 0; i < R->W * R->H; i++) { R->pic[i] = terr[i]; R->z16[i] = -32768; if (R->org) R->org[i] = torg[i]; }   /* org: texture mods (tools/patch_texmod.py) */
   for (y = 0; y < PH; y++) for (x = 0; x < PW; x++) { if (zset[y * PW + x]) { R->z16[(y + PAD) * PW + x] = zbuf[y * PW + x]; continue; } { lkr_ray r = lkr_cast(&HF, x0 + x + .5, y0 + y + .5); if (r.ok) R->z16[(y + PAD) * PW + x] = (int16_t)nearbyint(16 * r.z); } }   /* the terrain pass already cast most of them */
   /* elements, back to front */
-  { lkr_item *it = NULL; int ni = 0, cap = 0, ord = 0, nho = 0; lkc_elem *hoe[16]; int16_t *hoz[16], *hzb = NULL;   /* houses (lkr_house); hzb: their depth on the picture (nothing behind a house is drawn over it) */
+  { lkr_item *it = NULL; int ni = 0, cap = 0, ord = 0, nho = 0; lkc_elem *hoe[16]; int16_t *hoz[16], *hzb = NULL; int32_t *fmk = NULL;   /* fmk: which flame pixel (R->fl index + 1) shows at a picture point */   /* houses (lkr_house); hzb: their depth on the picture (nothing behind a house is drawn over it) */
 #define PUSH(E, X_, Y_) do { if (ni == cap) { cap = cap ? 2 * cap : 64; it = (lkr_item *)realloc(it, sizeof *it * (size_t)cap); } it[ni].el = (E); it[ni].ax = (X_); it[ni].ay = (Y_); it[ni].ord = ord++; it[ni].z = NULL; ni++; } while (0)
     for (e = (a = lkj_get(spec, "place")) ? a->v : NULL; e; e = e->next) { lkj *en = lkj_get(e, "el"), *at = lkj_get(e, "at"); const lkc_elem *m = lkr_elem(c, en && en->s ? en->s : ""); if (!m) { free(it); lkr_room_free(R); FAIL("unknown element '%s'", en && en->s ? en->s : "?"); } if (lkr_get(&hm, lkj_i(at, 0, 0), lkj_i(at, 1, 0)) == LKR_NONE) continue; PUSH(m, lkj_i(at, 0, 0), lkj_i(at, 1, 0)); }   /* on a hole: nothing stands there */
     for (e = (a = lkj_get(spec, "forest")) ? a->v : NULL; e; e = e->next) { lkj *en = lkj_get(e, "el"), *rc = lkj_get(e, "rect"), *stp = lkj_get(e, "step"); const lkc_elem *m = lkr_elem(c, en && en->s ? en->s : "pine"); int st = stp && stp->t == 1 ? (int)stp->n : 1;
@@ -908,15 +914,24 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           R->sx = bx; R->sy = by; }
         R->sh = (w[R->sx + 12][R->sy + 12] >> 8) & 15; } }
     qsort(it, (size_t)ni, sizeof *it, lkr_item_cmp);
-    for (i = 0; i < ni; i++) { const lkc_elem *m = it[i].el; int ax = it[i].ax, ay = it[i].ay, h = lkr_get(&hm, ax, ay), shx = 16 * (ax - ay), shy = 8 * (ax + ay) - 16 * h, u, v;
+    if (c->nfl) { fmk = (int32_t *)calloc((size_t)R->W * R->H, sizeof *fmk); }
+    for (i = 0; i < ni; i++) { const lkc_elem *m = it[i].el; int ax = it[i].ax, ay = it[i].ay, h = lkr_get(&hm, ax, ay), shx = 16 * (ax - ay), shy = 8 * (ax + ay) - 16 * h, u, v; const int fl0 = R->nfl;
+      for (k = 0; fmk && k < c->nfl && k < 16; k++) if (m == &c->el[c->fl[k].el]) { const struct lkc_flame *q = &c->fl[k]; int t;   /* the element's flame: remember what lies behind it, then the element is drawn (frame 0) as usual */
+        R->fl = (struct lkr_flame_px *)realloc(R->fl, sizeof *R->fl * (size_t)(R->nfl + q->n + 1));
+        for (t = 0; t < q->n; t++) { const uint16_t *w = q->px + (size_t)t * (2 + q->nf); const int bx = m->rx + w[0] + shx, by = m->ry + w[1] + shy, tx = bx - x0, ty = by - y0 + PAD, zz = (int)nearbyint(8.0 * (ax + ay + 1) - (by + .5)); const lkr_ray r = lkr_cast(&HF, bx + .5, by + .5); struct lkr_flame_px *P;
+          if (tx < 0 || ty < 0 || tx >= R->W || ty >= R->H || (r.ok && r.cx + r.cy > ax + ay && lkr_get(&hm, r.cx, r.cy) > h) || (hzb && hzb[ty * R->W + tx] > zz)) continue;
+          P = &R->fl[R->nfl++]; P->i = ty * R->W + tx; P->fl = (uint16_t)k; P->k = (uint16_t)t; P->bg = R->pic[P->i]; P->bgz = R->z16[P->i]; P->z = (int16_t)zz; }
+        if (R->nlt < 64) { struct lkr_light *L = &R->lt[R->nlt++]; L->x = (int16_t)((ax + 12) * 16 + q->lx); L->y = (int16_t)((ay + 12) * 16 + q->ly); L->z = (int16_t)(h * 16 + q->lz); L->own = (int16_t)q->own; L->kind = q->kind; } }
       for (v = 0; v < m->h; v++) for (u = 0; u < m->w; u++) { uint16_t col = m->pix[v * m->w + u]; int bx, by; lkr_ray r; if (col == 0xFFFF) continue;
         bx = m->rx + u + shx; by = m->ry + v + shy; r = lkr_cast(&HF, bx + .5, by + .5);
         if (it[i].z) { const int zz = it[i].z[v * m->w + u] + 16 * h, tx = bx - x0, ty = by - y0 + PAD; if (tx < 0 || ty < 0 || tx >= R->W || ty >= R->H || (r.ok && 16 * r.z > zz + 4)) continue;   /* a house: its own depth per pixel */
           if (!hzb) { int q; hzb = (int16_t *)malloc(2 * (size_t)R->W * R->H); for (q = 0; q < R->W * R->H; q++) hzb[q] = -32768; }
-          if (zz < hzb[ty * R->W + tx]) continue; hzb[ty * R->W + tx] = (int16_t)zz; R->pic[ty * R->W + tx] = col; if (R->org) R->org[ty * R->W + tx] = 0; amk[ty * R->W + tx] = 0; R->z16[ty * R->W + tx] = (int16_t)zz; continue; }
+          if (zz < hzb[ty * R->W + tx]) continue; hzb[ty * R->W + tx] = (int16_t)zz; if (fmk) fmk[ty * R->W + tx] = 0; R->pic[ty * R->W + tx] = col; if (R->org) R->org[ty * R->W + tx] = 0; amk[ty * R->W + tx] = 0; R->z16[ty * R->W + tx] = (int16_t)zz; continue; }
         if (r.ok && r.cx + r.cy > ax + ay && lkr_get(&hm, r.cx, r.cy) > h) continue;
         if (hzb) { const int tx = bx - x0, ty = by - y0 + PAD; if (tx >= 0 && ty >= 0 && tx < R->W && ty < R->H && hzb[ty * R->W + tx] > (int)nearbyint(8.0 * (ax + ay + 1) - (by + .5))) continue; }   /* behind a house */
-        { int tx = bx - x0, ty = by - y0 + PAD; if (tx >= 0 && ty >= 0 && tx < R->W && ty < R->H) { R->pic[ty * R->W + tx] = col; if (R->org) R->org[ty * R->W + tx] = 0; amk[ty * R->W + tx] = 0; R->z16[ty * R->W + tx] = (int16_t)nearbyint(8.0 * (ax + ay + 1) - (by + .5)); } } } }
+        { int tx = bx - x0, ty = by - y0 + PAD; if (tx >= 0 && ty >= 0 && tx < R->W && ty < R->H) { if (fmk) fmk[ty * R->W + tx] = 0; R->pic[ty * R->W + tx] = col; if (R->org) R->org[ty * R->W + tx] = 0; amk[ty * R->W + tx] = 0; R->z16[ty * R->W + tx] = (int16_t)nearbyint(8.0 * (ax + ay + 1) - (by + .5)); } } }
+      for (k = fl0; k < R->nfl; k++) { fmk[R->fl[k].i] = k + 1; amk[R->fl[k].i] = 0; } }
+    if (fmk) { int k2 = 0; for (i = 0; i < R->nfl; i++) if (fmk[R->fl[i].i] == i + 1) R->fl[k2++] = R->fl[i]; R->nfl = k2; free(fmk); }   /* flame pixels that a later piece covers go */
     free(it); free(hzb); for (i = 0; i < nho; i++) { lkr_house_free(hoe[i]); free(hoz[i]); } }
   /* moving ground pixels that nothing covered */
   { int k2 = 0; for (i = 0; i < nan; i++) if (amk[an[i].i]) an[k2++] = an[i]; R->nanim = k2; R->anim = an; an = NULL; for (i = 0; i < LKR_NAFR; i++) R->afr[i] = 0; }
@@ -941,6 +956,16 @@ static int lkr_anim_px(const lkc_cat *c, const struct lkr_anim_px *an, int nanim
   for (i = 0; i < LKR_MAXG && i < c->ng; i++) afr[i] = fr[i];
   for (i = 0; i < 8; i++) afr[LKR_MAXG + i] = fr[LKR_MAXG + i];
   return 1;
+}
+
+/* the flames of game loop step `tick`: pixels of flames whose frame changed; a see-through pixel shows what lies behind (colour and depth); 1 = changed */
+static int lkr_flames(const lkc_cat *c, const struct lkr_flame_px *fl, int n, int *ffr, long tick, uint16_t *pic, int16_t *z16) {
+  int i, ch = 0, fr[16]; if (!c || !fl || !n) return 0;
+  for (i = 0; i < 16; i++) { fr[i] = i < c->nfl ? (int)((tick / c->fl[i].delay) % c->fl[i].nf) : 0; if (fr[i] != ffr[i]) ch = 1; }
+  if (!ch) return 0;
+  for (i = 0; i < n; i++) { const struct lkr_flame_px *P = &fl[i]; const struct lkc_flame *q = &c->fl[P->fl]; uint16_t col; if (fr[P->fl] == ffr[P->fl]) continue;
+    col = q->px[(size_t)P->k * (2 + q->nf) + 2 + fr[P->fl]]; pic[P->i] = col == 0xFFFF ? P->bg : col; z16[P->i] = col == 0xFFFF ? P->bgz : P->z; }
+  memcpy(ffr, fr, sizeof fr); return 1;
 }
 
 /* the room's light rows + meshes in the patch_lights.py --data-bin format (what the light appends while the room is loaded); NULL / 0 = none */
@@ -970,7 +995,7 @@ int main(int argc, char **argv) {
   f = fopen(argv[2], "rb"); if (!f) return 1; fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); txt = (char *)calloc(1, (size_t)n + 1); if (fread(txt, 1, (size_t)n, f) != (size_t)n) return 1; fclose(f);
   lkj_p = txt; spec = lkj_val();
   R = lkr_compose(c, spec, room, tpl, err, sizeof err); if (!R) { fprintf(stderr, "compose: %s\n", err); return 1; }
-  { const char *e = getenv("LKC_ANIM_TICK"); if (e && *e) { long t = atol(e); R->afr[0] = -1; for (i = 0; i < LKR_MAXG; i++) R->afr[i] = -1; lkr_anim(R, c, t, R->pic); printf("ownroom_compose: %d moving pixels, tick %ld\n", R->nanim, t); } }   /* test: the picture of game loop step N (moving grounds) */
+  { const char *e = getenv("LKC_ANIM_TICK"); if (e && *e) { long t = atol(e); R->afr[0] = -1; for (i = 0; i < LKR_MAXG; i++) R->afr[i] = -1; lkr_anim(R, c, t, R->pic); for (i = 0; i < 16; i++) R->ffr[i] = -1; lkr_flames(c, R->fl, R->nfl, R->ffr, t, R->pic, R->z16); printf("ownroom_compose: %d flame pixels, %d lights\n", R->nfl, R->nlt); printf("ownroom_compose: %d moving pixels, tick %ld\n", R->nanim, t); } }   /* test: the picture of game loop step N (moving grounds) */
   f = fopen(argv[3], "wb"); fwrite("LKRM", 1, 4, f); be16(f, 7); be16(f, room); be16(f, tpl); be16(f, R->W); be16(f, R->H); be16(f, R->U0); be16(f, R->V0);
   fputc(R->sx, f); fputc(R->sy, f); fputc(R->sh, f); fputc(0, f);
   for (i = 0; i < 74 * 74; i++) be16(f, R->hm[i]);

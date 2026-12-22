@@ -321,6 +321,37 @@ def elements(rom):
         else: out += struct.pack('<B', 0)
     return out
 
+def flames(rom):   # section FLAM (2026-12-22, user: the flame as its own part, it moves and gives light): u16 n; per flame u16 element index (order of elements()), u16 frames,
+    # u16 delay (game loop steps per frame), int16 light point x, y, z (world units from the corner of the element's cell, on its floor), int16 own (radius of its stand: no shadow from it), u32 kind
+    # (AnimatedTilesetData base = the light's colour / reach, patch_lights.py lk_lt_isflame), u32 pixels; per pixel u16 u, v in the element's picture + one colour per frame (0xFFFF = see-through)
+    lib = roomkit.lib_load(); use = [n for n, e in sorted(lib.items()) if 'seed' in e]; SENT = (1, 2, 3); out = b''; nfl = 0
+    for ei, n in enumerate(use):
+        el = lib[n]
+        if not el.get('flame'): continue
+        s = roomkit.Src.get(rom, el['src']); used = {wd & 0x7FF for c in el['fg'] for wd in s.g['blocks'][s.arr['FG'].get(tuple(c), 0) & 0x3FF]}
+        grp = [a for a in s.g['anim'] if any(a['dest'] // 32 <= t < (a['dest'] + 2 * a['words']) // 32 for t in used)]
+        assert len(grp) == 1, 'flame %s: %d animated tile groups' % (n, len(grp))
+        a = grp[0]; tp0 = s.tp; g = roomkit.src_ground(rom, el); to = (-el['seed'][0] + g, -el['seed'][1] + g); pics = []; keep = set()
+        tps = [romrender.tile_cache(romgfx.apply_anim(s.g['tiles'], rom, s.g['anim'], f)) for f in range(a['frames'])]
+        if el.get('blob'):   # the mask of every frame (a flame tongue of frame 1 is no part of frame 0's mask)
+            for t in tps: s.tp = t; roomkit._blob_cache.pop(id(el), None); keep |= roomkit.blob_keep(rom, el)
+            roomkit._blob_cache[id(el)] = keep
+        for t in tps: s.tp = t; pics.append(roomkit.render(rom, roomkit.element_cells(rom, el, to), backdrop=SENT))
+        s.tp = tp0; roomkit._blob_cache.pop(id(el), None)
+        ew, eh, _, (rx, ry) = pics[0]; px = []
+        for i in range(ew * eh):
+            c = [tuple(q[2][3 * i:3 * i + 3]) for q in pics]
+            if len(set(c)) > 1: px.append((i % ew, i // ew, [0xFFFF if k == SENT else rgb9(k) for k in c]))
+        assert px, 'flame %s: nothing moves' % n
+        cu = (min(q[0] for q in px) + max(q[0] for q in px) + 1) / 2 + rx - 1184; cv = (min(q[1] for q in px) + max(q[1] for q in px) + 1) / 2 + ry - 192   # the flame's middle: picture column = x - y, row = (x + y) / 2 - z
+        lp = el['flame'].get('at') if isinstance(el['flame'], dict) else None   # {'at': [x, y, z]}: a measured light point (brazier: its stand's axis, 5 above the bowl, as LK_GLCARRIER)
+        lp = lp or [int(8.5 + cu / 2), int(8.5 - cu / 2), int(8.5 - cv)]
+        kind = {0x09700A: 0x096E8A}.get(a['base'], a['base'])   # (the crypt group also holds water and is re-checked in the ROM room's tile map: as a wall torch flame)
+        out += struct.pack('<HHHhhhhII', ei, a['frames'], a['delay'], *lp, 12, kind, len(px)); nfl += 1
+        for u, v, c in px: out += struct.pack('<HH%dH' % len(c), u, v, *c)
+        print('roomkit_cat: flame %s: %d pixels, %d frames, light at %d, %d, %d' % (n, len(px), a['frames'], *lp))
+    return struct.pack('<H', nfl) + out
+
 def houses(rom):   # house kits (roomkit/houses.json, tools/housestudy/kit.py; editor tab Houses, 2026-12-21): pieces as source positions of plane A -> colours of the player's ROM
     import base64, zlib
     J = json.load(open(os.path.join(HERE, '..', 'roomkit', 'houses.json'))); st = [k for k in J if k != 'about']; out = struct.pack('<B', len(st))
@@ -350,6 +381,6 @@ if __name__ == '__main__':
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
     t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom); ld = ladders(rom); hs = houses(rom)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('HOUS', hs) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('FIGG', fg[3]) + sec('BORG', B.borg()) + sec('END ', b'')
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('FLAM', flames(rom)) + sec('GRN7', gr) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('HOUS', hs) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('FIGG', fg[3]) + sec('BORG', B.borg()) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))

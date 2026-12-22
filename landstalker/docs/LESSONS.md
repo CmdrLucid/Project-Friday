@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-897
-  - 601 entries, newest at the END; the last 12: 885 (2026-12-21) The user opens pictures from the s...; 886 (2026-12-21) Before remapping a drawn surface t...; 887 (2026-12-21) A part cut out as 'pixels that dif...; 888 (2026-12-21) A stretchable drawn wall is easies...; 889 (2026-12-21) Test scripts must stop only their...; 890 (2026-12-21) Before drawing a second building t...; 891 (2026-12-21) A thing drawn on one house wall mu...; 892 (2026-12-21) A building drawn in several rooms:...; 893 (2026-12-21) A cut-out from a room picture carr...; 894 (2026-12-22) The game keeps playing the d-pad o...; 895 (2026-12-22) A test folder must hold only ONE f...; 896 (2026-12-22) A window whose first row is 'Delet...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-899
+  - 603 entries, newest at the END; the last 12: 887 (2026-12-21) A part cut out as 'pixels that dif...; 888 (2026-12-21) A stretchable drawn wall is easies...; 889 (2026-12-21) Test scripts must stop only their...; 890 (2026-12-21) Before drawing a second building t...; 891 (2026-12-21) A thing drawn on one house wall mu...; 892 (2026-12-21) A building drawn in several rooms:...; 893 (2026-12-21) A cut-out from a room picture carr...; 894 (2026-12-22) The game keeps playing the d-pad o...; 895 (2026-12-22) A test folder must hold only ONE f...; 896 (2026-12-22) A window whose first row is 'Delet...; 897 (2026-12-22) LANDSTALKER_LIGHTING_DBG changes t...; 898 (2026-12-22) A hook placed in the outdoor branc...
 
 <!-- /TOC -->
 
@@ -894,3 +894,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22) The game keeps playing the d-pad of a door (InputPlayback) in the NEW room: any feature that links exits freely must turn that direction at the arrival; test every pair of directions, both lanes of a wide exit, and let the run go on without input (the back and forth only shows then).
 - (2026-12-22) A test folder must hold only ONE file per own room number: the game takes any json with that "room", variants go into a subfolder.
 - (2026-12-22) A window whose first row is 'Delete' must open with 'Done' chosen (pad: A twice deleted the new church).
+- (2026-12-22) LANDSTALKER_LIGHTING_DBG changes the shown picture (own rooms came out unlit): use it only to read the printed lights, take pictures in a run WITHOUT it.
+- (2026-12-22) A hook placed in the outdoor branch of the light setup is silently missing indoors: check every own-room light feature in an indoor AND an outdoor room, with a strong single light (a torch shows boxes that the soft room light hides).
