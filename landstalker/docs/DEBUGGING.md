@@ -2816,6 +2816,7 @@ Build md5 1adaa0c93f, LK_OWNROOM v39, verify_build 244 ok. HANDOFF 0a752 .. 0a75
 - roomkit_cat.py takes about 3 minutes on the Deck (not 1): a full build after a kit change 5 minutes; arbeit/recat.py replaces only the HOUS section of a copy.
 
 ## 2026-12-22: town house + church in own rooms, exits of different directions (Deck)
+Build md5 e10ed12132, LK_OWNROOM v40, verify_build 244 ok. HANDOFF 0a756 / 0a757.
 - Church cells (632, world cells): hall 15..23 x 50..57 $4400 on ground 1, porch 24 x 52 / 55, door cells 24 x 53..54 $2300 (610), in front 25 x 53..54 type 4: a door in the right wall, two lanes. Height map index + 12 = world cell.
 - Back and forth: 1024 door NW (type 4) -> 1025 SW exit: arrived at 24,37 (type 6) with $FF12DE = $0511 (NW for 17 frames); he walks along the edge, the timer reaches 2 on the type 6 cell = HandleFloorDoor $006278 warps back, there SubX < 7 on the type 4 cell fires HandleFloorDoorNW at once. Now: type 6 cell -> direction inward + a full walk (sequence address $FF1870 behind the pair), the cell in front of a house -> one step away. Log line 'arrived at x,y (type t) walking .. turned to ..'.
 - 2nd lane: to_at + lane along the SOURCE exit's axis; lk_or_link now hands over the other exit's axis and width (to_at[2], [3]).

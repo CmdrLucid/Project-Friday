@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 64-69
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1308-1319
-- 1. Where we are: lines 1320-1542
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1543-2062
-- 3. How the user works (important): lines 2063-2078
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2079-2103
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2104-2112
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2113-2118
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2119-2167
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2168-2177
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2178-2179
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2180-2182
-- NEXT STEPS, newest first: -478 1545, -477 1546, -476 1547, -475 1548, -474 1549, -473 1550, -472 1551, -471 1552, -470 1553, -469 1554
+- 1. Where we are: lines 1320-1543
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1544-2063
+- 3. How the user works (important): lines 2064-2079
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2080-2104
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2105-2113
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2114-2119
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2120-2168
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2169-2178
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2179-2180
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2181-2183
+- NEXT STEPS, newest first: -478 1546, -477 1547, -476 1548, -475 1549, -474 1550, -473 1551, -472 1552, -471 1553, -470 1554, -469 1555
 - Newest entries:
   - 0a757 line 201: 2026-12-22 (Deck, Opus lead, no agents; editor pictures by mouse + pad, dummy-video walk tests, hidden-wind...
   - 0a756 line 202: 2026-12-21 late night (Deck, Opus lead, no agents; PICTURES ONLY, nothing in the game): THIRD HOUSE KIT = T...
@@ -1318,6 +1318,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-22 (end of session, dev, Opus lead, no agents; build md5 e10ed12132, LK_OWNROOM v40, verify_build 244 ok):** town house of Mercator / Ryuma / Verla + church in the tab 'Houses' and in the game, two exit faults of own rooms fixed (0a756, 0a757). CONFIRMED BY THE USER ON PICTURES: the sheet with town houses and church ('Ja, das passt jetzt'), church stays at its original size. Editor, walking in / out and light only scripted / headless, NOT played. Disk cleaned (his OK): old test pictures + caches, about 9 GB.
 - **2026-12-21 night (end of session, dev, Opus lead, no agents):** room editor tab 'Houses': Massan and Destel log houses in any size / height, doors into rooms, windows per storey, ridge wood, 9 extras (0a752 .. 0a755). CONFIRMED BY THE USER ON PICTURES: Massan sheet ('passt'), Destel sheet ('Passt'), Houses tab ('sieht sehr gut aus'). Everything else only scripted / headless; NOT known to be played. main = v2.3.0.
 - **2026-12-20, remake art (0a750).** The user approved the spear carrier and the adult women. Eight bear exports have Stand and Walk. Adults match Nigel, children are half his height. Current Nigel scene is `~/.landstalker_remake/assets/nigel_study/shoulder02/Nigel.blend`. The updated grip, wrist, shoulder and sword fixes are documented in `remake/MODELS.md`. Blender and GLB checks only. The game still uses sprites.
 - **2026-12-19 late night (end of session, dev, Opus 5.5 lead + one Sonnet agent for translations; NOTHING played by the user this evening, all headless / hidden-window GPU / editor pictures):** Nigel on the fox at its NW edge (LK_OWNFIG v10); Harpy attacks (behaviour 895, LK_OWNFOE v38); 2nd editor bug test (B closes lists / settings, new trigger area = 'Nothing'); 'Shuts exits' line in fight areas + 'Iron gate in fights' + red locked exits; KEY DOORS (LK_OWNFOE v39, Auto Key Doors works, positions measured on originals, NE / NW adjusted after user pictures - user: 'sieht jetzt richtig aus' for the positions on pictures); MOVING PLATFORMS (LK_OWNFOE v40, editor window with waypoints / Start + End height / wait / loop / speed, Nigel rides, bug test); PITS + Room below / above (LK_OWNROOM v34, LK_OWNFOE v41, every hole a pit with a room below, safe landing, back on the last firm cell without one); platform draw order (rider in front, platform above the head in front), platform shadow not on Nigel; editor: holes refill with Grounds, any figure opens from any non-terrain tab. HANDOFF 0a737 .. 0a748.

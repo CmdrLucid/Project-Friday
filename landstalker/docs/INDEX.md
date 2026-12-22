@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-849
   - newest status entries: 26 2026-12-22 (dev; editor pictures, walk tests, hidden-wind...; 27 2026-12-21 late night 3 (dev; PICTURES ONLY, OK in princi...; 28 2026-12-21 late night 2 (dev; editor pictures, hidden-win...; 29 2026-12-21 late night (dev; editor pictures by mouse + pa...; 30 2026-12-21 night (dev; editor pictures + hidden-window GP...; 31 2026-12-21 evening (dev, Opus 5.5; pictures only, nothing...; 32 2026-12-21 (dev, Opus 5.5 lead + Codex in parallel; headl...; 33 2026-12-20, remake art (dev, Codex, HANDOFF 0a750). New B...
 - 2. Environment and working rules (do not ask the user again): lines 850-869
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 870-1144
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1145-1249
-- 5. Debug playbook (what worked): lines 1250-1267
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1261
-- 6. Landstalker facts used so far: lines 1268-1276
-- Symbol rule (keep the code human readable; needed for modding): lines 1277-1293
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1287
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 870-1146
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1147-1251
+- 5. Debug playbook (what worked): lines 1252-1269
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1263
+- 6. Landstalker facts used so far: lines 1270-1278
+- Symbol rule (keep the code human readable; needed for modding): lines 1279-1295
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1289
 
 <!-- /TOC -->
 
@@ -870,6 +870,8 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 ## 3. Bug catalog (symptom -> root cause -> fix). All fixes are applied by `build.sh`.
 
 | Symptom | Root cause | Fix | DBG § |
+| Own rooms: Nigel goes back and forth between two rooms by himself after a door (2026-12-22, own test) | the game keeps playing the door's d-pad direction ($FF12DE) in the next room; linked exits of different directions: he never leaves the type 6 cell and is sent back | LK_OWNROOM v40: lk_or_h_setz turns the direction at the arrival | 2026-12-22 |
+| Own rooms: arrived beside the exit, off the floor, through the 2nd cell of a wide door (2026-12-22, own test) | the lane offset ran along the SOURCE exit's axis | v40: lk_or_link hands over the other exit's axis + width (ownroom_compose.c to_at) | 2026-12-22 |
 | Own rooms (2026-12-19): Room-eraser holes not fallable with a room below; editor could not refill a hole; platform picture cut; Nigel on a platform's NW part drawn behind it | pits only under platform paths; re_cellat looked for holes at height 0; the own-figure scenery test; sprite depth K from the centre | every hole a pit with "below"; holes picked at ground height; platforms without the test; rider K >= ridden entity (Player_SpriteUnderneath) | HANDOFF 0a746 |
 | Own-room platform stopped at a hole; the editor dropped platforms over holes at save (2026-12-19) | MoveRelative $11 collides with hole cells (walls for entities); re_snap removed figures on holes (catalogue not loaded at load time) | composer writes MoveNoClip $4F; platforms kept (key 'platform_' fallback) | 2026-12-19 room editor session |
 | Room editor: B / Escape did not close the category list or the room settings window (2026-12-19) | modws.c gives B to lk_re_back before the editor's input; lk_re_back had no branch for them (settings: only re_focus cleared, set back next input) | branches for re_ddopen, re_mdd, re_setw in lk_re_back | 2026-12-19 room editor session |
