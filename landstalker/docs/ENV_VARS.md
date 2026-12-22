@@ -302,7 +302,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_LT_SSIDE` (tools/patch_lights.py) - 2026-11-07 (user rec_20261107_1822, room 680: light box + hard shadow at the standing torch [docs: HANDOFF, INDEX]
 - `LANDSTALKER_LT_SUNSM` (tools/patch_gpulight.py) - SHADOW MAP REWORK prototype (2026-11-29): the sun share only from the shadow map (no march) [docs: DEBUGGING, HANDOFF, INDEX, RENDERER_IDEAS]
 - `LANDSTALKER_LT_SURFDUMP` **(test aid)** (tools/patch_gpulight.py) - test aid (2026-11-19, room 19): "PATH:FRAME" appends every block handed back from FRAME on (int32 bx, by, then 1024 A + 1024 B words) [docs: DEBUGGING, INDEX, LESSONS]
-- `LANDSTALKER_LT_THIN` **(test aid)** (tools/patch_lights.py) - test aid: LANDSTALKER_LT_THIN=0 switches the rule off [docs: INDEX]
+- `LANDSTALKER_LT_THIN` **(test aid)** (tools/patch_lights.py) - test aid: LANDSTALKER_LT_THIN=0 switches the rule off [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_LT_THINRAY` (tools/patch_lightpre.py, tools/patch_lights.py) - LK_LPSPLIT v1: thin columns, trees / bushes / room model [docs: INDEX]
 - `LANDSTALKER_LT_TIME` (tools/patch_lights.py) - 2 = also every frame > 12 ms [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_LT_TOPSIL` **(test aid)** (tools/patch_gpulight.py) - test aid: =0 the old cut shadow [docs: DEBUGGING, HANDOFF, INDEX]

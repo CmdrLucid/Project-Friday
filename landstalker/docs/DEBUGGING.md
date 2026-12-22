@@ -2821,3 +2821,13 @@ Build md5 e10ed12132, LK_OWNROOM v40, verify_build 244 ok. HANDOFF 0a756 / 0a757
 - Back and forth: 1024 door NW (type 4) -> 1025 SW exit: arrived at 24,37 (type 6) with $FF12DE = $0511 (NW for 17 frames); he walks along the edge, the timer reaches 2 on the type 6 cell = HandleFloorDoor $006278 warps back, there SubX < 7 on the type 4 cell fires HandleFloorDoorNW at once. Now: type 6 cell -> direction inward + a full walk (sequence address $FF1870 behind the pair), the cell in front of a house -> one step away. Log line 'arrived at x,y (type t) walking .. turned to ..'.
 - 2nd lane: to_at + lane along the SOURCE exit's axis; lk_or_link now hands over the other exit's axis and width (to_at[2], [3]).
 - Test: stadthaus/game/one.sh NAME town|kirche sw|se TO_EXIT INPUT; start cell of the test room must not be 37,27 (the save's room 700 has its own exit there -> Mercator).
+
+## 2026-12-22 (second session): flames with light, King Nole's palace, castle study (Deck; editor pictures, dummy-video walks, hidden-window GPU runs, NOT played by the user)
+Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. Test kits: ~/Project-Friday-Test/lktest/neue_grafik (flames), palast (palace), schloss (castle study).
+- Torch without light: `LANDSTALKER_LIGHTING_DBG=1` printed 'room 1030, 0 lights' with a brazier in the room (the light search reads the ROM room's animated tile groups); after the change 1 / 4 lights with their positions. The switch itself spoils the picture (own rooms unlit): pictures always in a second run without it.
+- Dark box behind furniture indoors: `LANDSTALKER_LIGHTING_DBG=3` + `LANDSTALKER_LT_HMWIN=11,11` showed the footprint cells still at 32 / 48 and the run log had no 'light corrections ... appended' line = lk_or_ltswap never ran indoors. `LANDSTALKER_LT_THIN=0` and `LANDSTALKER_LT_AO=0` were ruled out first (no change).
+- Narrow key door beside its opening: entity 108 read from `--ram-dump` (X 0C.08, Y 13.08 instead of 12.08): the cell came from two more copies of the rule (lists cells[] in patch_ownfoe.py).
+- Palace doors, walk scripts (up + right = NE, up + left = NW): both lead into the target room and Nigel stays there; key door: stays shut without a key, opens with LANDSTALKER_AUTOKEY_GIVE=1 ('key door N unlocked'); iron gates hold him while the enemy lives. NOT tested: that the gates open after the fight in a palace door, wall height by pad, Windows package.
+- 12 room files (roomkit/rooms, town house rooms, the user's room 900, a torch room) compose byte-identical before / after the palace change.
+- Castle arches: left wall, widths 2..12 x heights 5 / 6 / 9 / 14 compared with the original arch column by column: 44 walls, 0 breaks (right wall: 0 breaks in the 88 wall run).
+

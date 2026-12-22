@@ -359,3 +359,4 @@
 - L2801: 2026-12-21: Massan playable in Godot, original movement measured, showcase video (Deck, headless runs + hidden-window pictures; the user played the scene)
 - L2809: 2026-12-21 evening / night: room editor houses (Deck; scripted editor pictures, dummy-video + hidden-window GPU runs, NOT played by the user)
 - L2818: 2026-12-22: town house + church in own rooms, exits of different directions (Deck)
+- L2825: 2026-12-22 (second session): flames with light, King Nole's palace, castle study (Deck; editor pictures, dummy-video walks, hidden-window GPU runs, NOT played by the user)

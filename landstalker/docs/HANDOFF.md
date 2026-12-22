@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 64-69
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1311-1322
-- 1. Where we are: lines 1323-1546
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1547-2071
-- 3. How the user works (important): lines 2072-2087
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2088-2112
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2113-2121
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2122-2127
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2128-2176
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2177-2186
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2187-2188
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2189-2191
-- NEXT STEPS, newest first: -483 1549, -482 1550, -481 1551, -480 1552, -479 1553, -478 1554, -477 1555, -476 1556, -475 1557, -474 1558
+- 1. Where we are: lines 1323-1547
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1548-2072
+- 3. How the user works (important): lines 2073-2088
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2089-2113
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2114-2122
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2123-2128
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2129-2177
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2178-2187
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2188-2189
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2190-2192
+- NEXT STEPS, newest first: -483 1550, -482 1551, -481 1552, -480 1553, -479 1554, -478 1555, -477 1556, -476 1557, -475 1558, -474 1559
 - Newest entries:
   - 0a760 line 201: 2026-12-22 later 3 (Deck, Opus lead, no agents; hidden-window GPU runs, dummy-video walks, scripted pad, NO...
   - 0a759 line 202: 2026-12-22 later 2 (Deck, Opus lead, no agents; editor pictures by clicks / pad, dummy-video walks, hidden-...
@@ -1321,6 +1321,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-22 (end of the SECOND session, dev, Opus lead, no agents; build md5 7383debda2, LK_OWNROOM v42, verify_build 244 ok):** fires with moving flame + light (0a758), King Nole's palace in the editor and the game (0a759), palace doors + pad tested, castle study (0a760), survey of 82 missing graphics (-479). CONFIRMED BY THE USER ON PICTURES: palace sheet ('Palast passt so und beide Wandfackeln'), order of the work ('Reihenfolge passt'), castle sheet except the notch in the left arches ('sonst finde ich es eigentlich gut'; fixed, he has not seen the new sheet yet). Everything in the game only scripted / headless, NOT played by him (also the Houses tab of the first session is still unplayed as far as known). A parallel session works on remake/ (uncommitted files there are not ours).
 - **2026-12-22 (end of session, dev, Opus lead, no agents; build md5 e10ed12132, LK_OWNROOM v40, verify_build 244 ok):** town house of Mercator / Ryuma / Verla + church in the tab 'Houses' and in the game, two exit faults of own rooms fixed (0a756, 0a757). CONFIRMED BY THE USER ON PICTURES: the sheet with town houses and church ('Ja, das passt jetzt'), church stays at its original size. Editor, walking in / out and light only scripted / headless, NOT played. Disk cleaned (his OK): old test pictures + caches, about 9 GB.
 - **2026-12-21 night (end of session, dev, Opus lead, no agents):** room editor tab 'Houses': Massan and Destel log houses in any size / height, doors into rooms, windows per storey, ridge wood, 9 extras (0a752 .. 0a755). CONFIRMED BY THE USER ON PICTURES: Massan sheet ('passt'), Destel sheet ('Passt'), Houses tab ('sieht sehr gut aus'). Everything else only scripted / headless; NOT known to be played. main = v2.3.0.
 - **2026-12-20, remake art (0a750).** The user approved the spear carrier and the adult women. Eight bear exports have Stand and Walk. Adults match Nigel, children are half his height. Current Nigel scene is `~/.landstalker_remake/assets/nigel_study/shoulder02/Nigel.blend`. The updated grip, wrist, shoulder and sword fixes are documented in `remake/MODELS.md`. Blender and GLB checks only. The game still uses sprites.
