@@ -54,11 +54,11 @@ typedef struct { char key[24], label[32], card[24], origin[32], wall[24]; int gr
 typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; int np; lkc_piece *pc; int nx; lkc_exit *ex; int ns; lkc_stair *st; int ne; lkc_elem *el; char set[24]; int ng; lkc_ground *gr; int ngrp, nar; char grs[16][24], grn[16][32], arn[16][24]; int nws; struct lkc_wset { char name[24]; int step, grass, np, nrot, nrc, rdelay; uint16_t rfrom[4], rot[12][4]; lkc_piece *pc; } ws[32];
   const uint8_t *borgk, *borg; uint32_t nborgk;   /* BORG (texture mods in own rooms, tools/roomkit_cat.py Blocks.borg): keys (u32 key, u16 palette room, u16 0), per block 256 x u32 origin */
   int nld; struct lkc_ladder { char name[16], label[32]; const uint16_t *mid, *bot; } ld[8];   /* LADR (roomkit/ladders.json): ladder styles, two 16 x 16 pieces (0xFFFF = see-through) */
-  int nhs; struct lkc_house { char key[24], label[32]; int r0, dz, foot, low, style, np; struct { int w, h, off; const uint16_t *px; } pc[56]; } hs[4];   /* HOUS (roomkit/houses.json, 2026-12-21): house kits, pieces in the order of LKH_* below; walls unfolded (w columns x h rows above the foot line, column by column), roof tiles / wood also column by column, rows from the top */
+  int nhs; struct lkc_house { char key[24], label[32]; int r0, dz, foot, low, style, np; struct { int w, h, off; const uint16_t *px; } pc[56]; lkc_elem *mesh; } hs[4];   /* mesh: the light model of a building of fixed size (style 3, the church) */   /* HOUS (roomkit/houses.json, 2026-12-21): house kits, pieces in the order of LKH_* below; walls unfolded (w columns x h rows above the foot line, column by column), roof tiles / wood also column by column, rows from the top */
   int nbw; uint8_t bwp[13]; struct lkc_bwall { char key[24], label[32], origin[32], floor[24]; const uint16_t *bg, *mi, *fg; } bw[8];
   int nfig; struct lkc_fig { int type; char key[24], label[32]; struct { int x0, y0, w, h; const uint16_t *px; } pose[4], walk[4][3]; int walks, speed, group; } *fig; } lkc_cat;   /* fig: FIGURES (FIGS, roomkit/figures.json): own figure table of own rooms; pose r = facing (rotation r << 6), origin = the figure's centre on the floor */   /* bw: BACK WALLS (BWAL, roomkit/backwalls.json): bwp = F, O, NS, idx, idy, rd0, rd1, ld0, ld1, mx0, mx1, shift, N; maps N x N block ids by source block (0xFFFF none) */   /* rot: rotating palette colours (magma glow), step x colour */   /* ws: extra wall sets (WALS), a ground's wset = index or -1 */
 
-static void lkc_free(lkc_cat *c) { int i; if (!c) return; free(c->fig); for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
+static void lkc_free(lkc_cat *c) { int i; if (!c) return; free(c->fig); for (i = 0; i < 4; i++) free(c->hs[i].mesh); for (i = 0; i < c->np; i++) { free(c->pc[i].off); free(c->pc[i].blk); } for (i = 0; i < c->nx; i++) free(c->ex[i].blk);
   for (i = 0; i < c->ns; i++) { free(c->st[i].px); free(c->st[i].col); free(c->st[i].cop); } for (i = 0; i < c->ne; i++) { free(c->el[i].pix); free(c->el[i].fpo); free(c->el[i].fpw); }
   free(c->pc); free(c->ex); free(c->st); free(c->el); if (c->gr) for (i = 0; i < c->ng; i++) { free(c->gr[i].bidx); free(c->gr[i].bpic); } { int w, q; for (w = 0; w < c->nws; w++) { for (q = 0; q < c->ws[w].np; q++) { free(c->ws[w].pc[q].off); free(c->ws[w].pc[q].blk); } free(c->ws[w].pc); } } free(c->gr); free(c->buf); free(c); }
 #define RD(T, v) do { if (p + sizeof(T) > e) goto bad; memcpy(&(v), p, sizeof(T)); p += sizeof(T); } while (0)
@@ -129,6 +129,8 @@ static lkc_cat *lkc_load(const char *path) {
       for (w = 0; w < m && w < 4; w++) { struct lkc_house *S = &c->hs[w]; int16_t v; uint16_t np; if (p + 64 > e) goto bad; memcpy(S->key, p, 24); S->key[23] = 0; memcpy(S->label, p + 24, 32); S->label[31] = 0; p += 56;
         RD(int16_t, v); S->r0 = v; RD(int16_t, v); S->dz = v; RD(int16_t, v); S->foot = v; RD(int16_t, v); S->low = v; RD(int16_t, v); S->style = v; RD(uint16_t, np); if (np > 56) goto bad; S->np = np;
         for (k = 0; k < (int)np; k++) { RD(int16_t, v); S->pc[k].w = v; RD(int16_t, v); S->pc[k].h = v; RD(int16_t, v); S->pc[k].off = v; S->pc[k].px = (const uint16_t *)p; p += 2L * S->pc[k].w * S->pc[k].h; if (p > e) goto bad; }
+        if (S->style == 3) { lkc_elem *m = (lkc_elem *)calloc(1, sizeof *m); int16_t a; S->mesh = m; for (k = 0; k < 3; k++) { RD(int16_t, a); m->src[k] = a; } for (k = 0; k < 7; k++) RD(int16_t, m->a[k]);   /* the church: its measured light model, as in ELEM */
+          RD(uint32_t, m->su); RD(uint32_t, m->tn); RD(uint32_t, m->nc); m->cells = (const int16_t (*)[4])p; p += 8 * m->nc; RD(uint32_t, m->nf); m->tris = (const float *)p; p += 4 * m->nf; if (p > e) goto bad; m->mesh = 1; }
         c->nhs = w + 1; } }
     else if (!strcmp(tag, "LADR")) { uint8_t m; int w; RD(uint8_t, m); c->nld = m > 8 ? 8 : m;
       for (w = 0; w < m; w++) { if (p + 48 + 1024 > e) goto bad; if (w < 8) { struct lkc_ladder *D = &c->ld[w]; memcpy(D->name, p, 16); D->name[15] = 0; memcpy(D->label, p + 16, 32); D->label[31] = 0;
@@ -317,54 +319,65 @@ static int lkr_item_cmp(const void *a, const void *b) { const lkr_item *p = (con
    "up": n (extra height in steps of 16 px, 0..LKH_UP), "doors": [["S" | "E", cell], ...], "windows": [["S" | "E", cell, storey], ...], "wood": [ridge places] (missing = all)}].
    Cells along a wall: S (front left) from the left end, E (front right) from the front corner.  The picture is laid from the kit's pieces (tools/housestudy) and handed on as an element. */
 enum { LKH_SL, LKH_SM, LKH_SR, LKH_EL, LKH_EM, LKH_ER, LKH_SPAIR, LKH_SPAIRR, LKH_SHEAD, LKH_SWIN, LKH_SDOOR, LKH_SDOORL, LKH_EPAIR, LKH_EPOST, LKH_EWIN, LKH_EDOOR, LKH_EDOORL,
-       LKH_RIML, LKH_RIMR, LKH_UNDL, LKH_STL0, LKH_STL1, LKH_STR, LKH_LOWR, LKH_FRL, LKH_FRR, LKH_FR2L, LKH_FR2R, LKH_CW0, LKH_CW1, LKH_CE0, LKH_CE1, LKH_CS0, LKH_CS1, LKH_WOOD, LKH_N, LKH_X0, LKH_XN = LKH_X0 + 9 };   /* LKH_N = the rolled ridge (Destel); LKH_X0.. = the EXTRAS (kit_extras.py), LKX_* */
-enum { LKX_HOOD, LKX_SHUTTER, LKX_SIGN1, LKX_SIGN2, LKX_SIGN3, LKX_SIGN4, LKX_CLOTH, LKX_BELL, LKX_SKULL, LKX_N };
-static const char *const lkx_name[LKX_N] = { "hood", "shutter", "sign_items", "sign_weapons", "sign_inn", "sign_inn_silver", "cloth", "bell", "skull" };
+       LKH_RIML, LKH_RIMR, LKH_UNDL, LKH_STL0, LKH_STL1, LKH_STR, LKH_LOWR, LKH_FRL, LKH_FRR, LKH_FR2L, LKH_FR2R, LKH_CW0, LKH_CW1, LKH_CE0, LKH_CE1, LKH_CS0, LKH_CS1, LKH_WOOD, LKH_N, LKH_X0, LKH_XN = LKH_X0 + 9 };   /* style 2 (town house): RIML / RIMR = the two roof slopes unfolded, UNDL = the grey top */   /* LKH_N = the rolled ridge (Destel); LKH_X0.. = the EXTRAS (kit_extras.py), LKX_* */
+enum { LKX_HOOD, LKX_SHUTTER, LKX_SIGN1, LKX_SIGN2, LKX_SIGN3, LKX_SIGN4, LKX_CLOTH, LKX_BELL, LKX_SKULL, LKX_SMALL, LKX_N };   /* SMALL = the small window of the town houses */
+#define LKX_ISDOOR(k) ((k) == LKX_BELL || (k) == LKX_SKULL)   /* belongs to a door */
+static const char *const lkx_name[LKX_N] = { "hood", "shutter", "sign_items", "sign_weapons", "sign_inn", "sign_inn_silver", "cloth", "bell", "skull", "window_small" };
 #define LKH_UP 6
 #define LKH_MAXW 24
 typedef struct { int kit, style, x, y, w, d, up, nd, nw, nwood; struct { int8_t side, c, fl; } door[4], win[24]; uint32_t wood; int nx; struct { int8_t kind, side, c, fl; } ex[24]; } lkr_hspec;   /* ex (2026-12-21, room file "extras": [["hood", i, j] (cells of the roof from the back corner: i along the left, j along the right side) | [name, "S" | "E", cell, storey]]): hoods, shutters, signs, cloths; bell / skull belong to the door in that cell */   /* side 0 = S, 1 = E; nwood -1 = every place */
+/* style 0 Massan, 1 Destel (log houses, storeys of 32), 2 TOWN HOUSE of Mercator / Ryuma / Verla (2026-12-22, tools/housestudy/town.py: whole wall cells, storeys of 48, no ridge wood, no hoods, at least 4 x 4),
+   3 CHURCH of the same towns (one size: kit fields r0 x dz cells, foot / low = the picture's origin; its door = the porch, two cells wide) */
+#define LKH_CHDOOR 4   /* the church's door: E wall, cells 3 + 4 from the front corner */
+static int lkr_h_sh(const lkr_hspec *h) { return h->style == 2 ? 48 : 32; }   /* storey height */
+static int lkr_h_fmax(const lkr_hspec *h) { return h->style == 3 ? 0 : 16 * h->up / lkr_h_sh(h); }   /* the highest storey */
+static int lkr_h_min(int style) { return style == 2 ? 4 : 3; }
+static int lkr_h_dw(const lkr_hspec *h) { return h->style == 3 ? 2 : 1; }   /* cells a door is wide */
+static int lkr_h_has(const lkr_hspec *h, int kind) { return h->style == 3 ? 0 : h->style == 2 ? (kind >= LKX_SIGN1 && kind <= LKX_SIGN3) || kind == LKX_SMALL : kind != LKX_SMALL; }   /* does this house type have the extra? */
 static int lkr_h_ridge(const lkr_hspec *h) { return abs(h->w - h->d) + 1; }   /* places for the ridge wood */
-static int lkr_h_doorok(const lkr_hspec *h, int side, int c) { const int n = side ? h->d : h->w; if (h->style == 1) return c >= 1 && c <= n - 2; return n < 5 ? c == n / 2 : (side ? c >= 2 && c <= n - 3 : c >= 2 && c <= n - 3); }   /* clear of the corner posts */
+static int lkr_h_doorok(const lkr_hspec *h, int side, int c) { const int n = side ? h->d : h->w; if (h->style == 3) return side && c == LKH_CHDOOR; if (h->style) return c >= 1 && c <= n - 2; return n < 5 ? c == n / 2 : (side ? c >= 2 && c <= n - 3 : c >= 2 && c <= n - 3); }   /* clear of the corner posts */
 static int lkr_h_span(const lkr_hspec *h, int what, int c, int fl, int *a, int *b) {   /* wall columns [a, b) of a thing at cell c: what -1 door, -2 window, else an extra's kind */
-  int o0 = h->style == 1 ? -8 : -9, o1 = 24, i; if (what == -2) { o0 = h->style == 1 ? 1 : -7; o1 = 14; } else if (what == LKX_SHUTTER) { o0 = -6; o1 = 11; } else if (what >= LKX_SIGN1 && what <= LKX_SIGN4) { o0 = -8; o1 = 8; } else if (what == LKX_CLOTH) { o0 = 0; o1 = 21; }
+  int o0 = h->style == 1 ? -8 : -9, o1 = 24, i; if (h->style == 2) { o0 = 0; o1 = 16; } else if (what == -2) { o0 = h->style == 1 ? 1 : -7; o1 = 14; } else if (what == LKX_SHUTTER) { o0 = -6; o1 = 11; } else if (what >= LKX_SIGN1 && what <= LKX_SIGN4) { o0 = -8; o1 = 8; } else if (what == LKX_CLOTH) { o0 = 0; o1 = 21; }
   (void)i; (void)fl; *a = 16 * c + o0; *b = 16 * c + o1; return o0; }
 static int lkr_h_doorat(const lkr_hspec *h, int side, int c) { int i; for (i = 0; i < h->nd; i++) if (h->door[i].side == side && h->door[i].c == c) return i; return -1; }
 static int lkr_h_exfree(const lkr_hspec *h, int kind, int side, int c, int fl, int skipx) {   /* room for an extra */
   const int n = 16 * (side ? h->d : h->w); int a, b, p, q, i;
+  if (!lkr_h_has(h, kind)) return 0;
   if (kind == LKX_HOOD) { if (side < 1 || side > h->w - 2 || c < 1 || c > h->d - 2) return 0; for (i = 0; i < h->nx; i++) if (i != skipx && h->ex[i].kind == kind && abs(h->ex[i].side - side) + abs(h->ex[i].c - c) < 2) return 0; return 1; }   /* (side = i, c = j) */
-  if (kind >= LKX_BELL) { if (lkr_h_doorat(h, side, c) < 0) return 0; for (i = 0; i < h->nx; i++) if (i != skipx && h->ex[i].kind == kind && h->ex[i].side == side && h->ex[i].c == c) return 0; return 1; }
-  if (fl < 0 || fl > h->up / 2) return 0; lkr_h_span(h, kind, c, fl, &a, &b);
-  if (kind != LKX_SHUTTER && lkr_h_doorat(h, side, c) >= 0 && fl > 0) {} else {
+  if (LKX_ISDOOR(kind)) { if (lkr_h_doorat(h, side, c) < 0) return 0; for (i = 0; i < h->nx; i++) if (i != skipx && h->ex[i].kind == kind && h->ex[i].side == side && h->ex[i].c == c) return 0; return 1; }
+  if (fl < 0 || fl > lkr_h_fmax(h) || (kind == LKX_SMALL && side)) return 0; lkr_h_span(h, kind, c, fl, &a, &b); if (h->style == 2 && (c < 0 || 16 * c >= n)) return 0;   /* (the small window is drawn for the left wall only) */
+  if (h->style == 2) { if (!fl && lkr_h_doorat(h, side, c) >= 0) return 0; } else if (kind != LKX_SHUTTER && lkr_h_doorat(h, side, c) >= 0 && fl > 0) {} else {
     if (h->style == 1 || n < 80 ? (a < 7 || b > n - 6) : side ? (a < 23 || b > n - 25) : (a < 24 || b > n - 22)) return 0;   /* the corner posts */
     for (i = 0; i < h->nd; i++) if (h->door[i].side == side && (!fl || h->style != 1)) { lkr_h_span(h, -1, h->door[i].c, 0, &p, &q); if (a < q && p < b) return 0; } }
   for (i = 0; i < h->nw; i++) if (h->win[i].side == side && h->win[i].fl == fl) { lkr_h_span(h, -2, h->win[i].c, fl, &p, &q); if (a < q && p < b) return 0; }
-  for (i = 0; i < h->nx; i++) if (i != skipx && h->ex[i].kind != LKX_HOOD && h->ex[i].kind < LKX_BELL && h->ex[i].side == side && h->ex[i].fl == fl) { lkr_h_span(h, h->ex[i].kind, h->ex[i].c, fl, &p, &q); if (a < q && p < b) return 0; }
+  for (i = 0; i < h->nx; i++) if (i != skipx && h->ex[i].kind != LKX_HOOD && !LKX_ISDOOR(h->ex[i].kind) && h->ex[i].side == side && h->ex[i].fl == fl) { lkr_h_span(h, h->ex[i].kind, h->ex[i].c, fl, &p, &q); if (a < q && p < b) return 0; }
   return 1; }
 static int lkr_h_free(const lkr_hspec *h, int side, int c, int fl, int skipw) {   /* room for a window: no door / window on or next to the cell in this storey */
-  int i; if (!lkr_h_doorok(h, side, c) || fl < 0 || fl > h->up / 2) return 0;
-  for (i = 0; i < h->nd; i++) if ((h->style != 1 || !fl) && h->door[i].side == side && abs(h->door[i].c - c) < 2) return 0;   /* (every storey: the door's posts run up to the eave) */
-  { int a, b, p, q; lkr_h_span(h, -2, c, fl, &a, &b); for (i = 0; i < h->nx; i++) if (h->ex[i].kind != LKX_HOOD && h->ex[i].kind < LKX_BELL && h->ex[i].side == side && h->ex[i].fl == fl) { lkr_h_span(h, h->ex[i].kind, h->ex[i].c, fl, &p, &q); if (a < q && p < b) return 0; } }
-  for (i = 0; i < h->nw; i++) if (i != skipw && h->win[i].side == side && h->win[i].fl == fl && abs(h->win[i].c - c) < (h->style == 1 ? 1 : 2)) return 0;   /* (Destel's small arched windows also in pairs) */
+  int i; if (h->style == 3 || (h->style == 2 ? c < 0 || c >= (side ? h->d : h->w) : !lkr_h_doorok(h, side, c)) || fl < 0 || fl > lkr_h_fmax(h)) return 0;
+  for (i = 0; i < h->nd; i++) if ((!h->style || !fl) && h->door[i].side == side && abs(h->door[i].c - c) < (h->style == 2 ? 1 : 2)) return 0;   /* (every storey: the door's posts run up to the eave) */
+  { int a, b, p, q; lkr_h_span(h, -2, c, fl, &a, &b); for (i = 0; i < h->nx; i++) if (h->ex[i].kind != LKX_HOOD && !LKX_ISDOOR(h->ex[i].kind) && h->ex[i].side == side && h->ex[i].fl == fl) { lkr_h_span(h, h->ex[i].kind, h->ex[i].c, fl, &p, &q); if (a < q && p < b) return 0; } }
+  for (i = 0; i < h->nw; i++) if (i != skipw && h->win[i].side == side && h->win[i].fl == fl && abs(h->win[i].c - c) < (h->style ? 1 : 2)) return 0;   /* (Destel's small arched windows also in pairs) */
   return 1; }
 static int lkr_h_read(const lkc_cat *c, const lkj *e, lkr_hspec *h) {   /* a "houses" entry -> 1 = usable */
   lkj *k = lkj_get(e, "kit"), *at = lkj_get(e, "at"), *sz = lkj_get(e, "size"), *up = lkj_get(e, "up"), *q; int i; memset(h, 0, sizeof *h);
   for (i = 0; i < c->nhs; i++) if (k && k->s && !strcmp(k->s, c->hs[i].key)) h->kit = i;
   h->style = c->nhs ? c->hs[h->kit].style : 0;
   h->x = lkj_i(at, 0, 0); h->y = lkj_i(at, 1, 0); h->w = lkj_i(sz, 0, 5); h->d = lkj_i(sz, 1, 5); h->up = up && up->t == 1 ? (int)up->n : 0;
-  if (h->w < 3) h->w = 3; if (h->d < 3) h->d = 3; if (h->w > LKH_MAXW) h->w = LKH_MAXW; if (h->d > LKH_MAXW) h->d = LKH_MAXW; if (h->up < 0) h->up = 0; if (h->up > LKH_UP) h->up = LKH_UP;
+  i = lkr_h_min(h->style); if (h->w < i) h->w = i; if (h->d < i) h->d = i; if (h->w > LKH_MAXW) h->w = LKH_MAXW; if (h->d > LKH_MAXW) h->d = LKH_MAXW; if (h->up < 0) h->up = 0; if (h->up > LKH_UP) h->up = LKH_UP;
+  if (h->style == 3) { h->w = c->hs[h->kit].r0; h->d = c->hs[h->kit].dz; h->up = 0; h->nd = 1; h->door[0].side = 1; h->door[0].c = LKH_CHDOOR; h->nwood = -1; return c->hs[h->kit].np >= 4 && c->hs[h->kit].mesh; }
   for (q = (at = lkj_get(e, "doors")) && at->t == 3 ? at->v : NULL; q && h->nd < 4; q = q->next) { lkj *s = lkj_at(q, 0); h->door[h->nd].side = (int8_t)(s && s->s && s->s[0] == 'E'); h->door[h->nd].c = (int8_t)lkj_i(q, 1, 2); if (lkr_h_doorok(h, h->door[h->nd].side, h->door[h->nd].c)) h->nd++; }
   for (q = (at = lkj_get(e, "windows")) && at->t == 3 ? at->v : NULL; q && h->nw < 24; q = q->next) { lkj *s = lkj_at(q, 0); const int sd = s && s->s && s->s[0] == 'E', wc = lkj_i(q, 1, 2), fl = lkj_i(q, 2, 0); if (lkr_h_free(h, sd, wc, fl, -1)) { h->win[h->nw].side = (int8_t)sd; h->win[h->nw].c = (int8_t)wc; h->win[h->nw].fl = (int8_t)fl; h->nw++; } }
   for (q = (at = lkj_get(e, "extras")) && at->t == 3 ? at->v : NULL; q && h->nx < 24; q = q->next) { lkj *nm = lkj_at(q, 0), *s = lkj_at(q, 1); int kd = -1, sd, xc, fl; for (i = 0; i < LKX_N; i++) if (nm && nm->s && !strcmp(nm->s, lkx_name[i])) kd = i; if (kd < 0) continue;
-    sd = kd == LKX_HOOD ? lkj_i(q, 1, 1) : s && s->s && s->s[0] == 'E'; xc = lkj_i(q, 2, 1); fl = kd == LKX_HOOD || kd >= LKX_BELL ? 0 : lkj_i(q, 3, 0);
+    sd = kd == LKX_HOOD ? lkj_i(q, 1, 1) : s && s->s && s->s[0] == 'E'; xc = lkj_i(q, 2, 1); fl = kd == LKX_HOOD || LKX_ISDOOR(kd) ? 0 : lkj_i(q, 3, 0);
     if (lkr_h_exfree(h, kd, sd, xc, fl, -1)) { h->ex[h->nx].kind = (int8_t)kd; h->ex[h->nx].side = (int8_t)sd; h->ex[h->nx].c = (int8_t)xc; h->ex[h->nx].fl = (int8_t)fl; h->nx++; } }
   if ((at = lkj_get(e, "wood")) && at->t == 3) { for (q = at->v; q; q = q->next) if (q->t == 1 && q->n >= 0 && q->n < 32) h->wood |= 1u << (int)q->n; } else h->nwood = -1;
   return c->nhs > 0 && c->hs[h->kit].np >= LKH_N; }
 typedef struct { const struct lkc_house *K; uint16_t *pic; int W, H, U0, V0, dz, nS, nE, X, Y, nx[2]; double xp[2][24]; } lkh_cv;   /* xp: the extra posts of long walls (for the light model) */
 static int lkh_foot(const lkh_cv *v, int a) { const double k = v->U0 + a + .5 - 1184; return (int)floor(a < v->nS ? v->Y + k / 2 : v->X - k / 2) + v->K->foot; }   /* the lowest picture row of wall column a (S wall, then E wall) */
-static void lkh_wall(lkh_cv *v, int pc, int a0, int rise, int low) {   /* low & 2: mirrored (left <-> right) */   /* a wall piece at column a0 (0 = the left end of the S wall): rows below r0 as they are, the body repeats every 16, the rest under the eave; low: never stretched, moved up by rise */
-  const int w = v->K->pc[pc].w, h = v->K->pc[pc].h, r0 = v->K->r0, kd = v->K->dz; const uint16_t *p = v->K->pc[pc].px; int a, r;
+static void lkh_wall(lkh_cv *v, int pc, int a0, int rise, int low) {   /* low & 2: mirrored (left <-> right); 4: a town door (the bright lintel under the eave only in one storey houses) */   /* a wall piece at column a0 (0 = the left end of the S wall): rows below r0 as they are, the body repeats every 16, the rest under the eave; low: never stretched, moved up by rise */
+  const int w = v->K->pc[pc].w, h = v->K->pc[pc].h, r0 = v->K->r0, kd = v->K->dz; const uint16_t *p = v->K->pc[pc].px; int a, r; const int lim = low & 4 && v->dz ? 42 : 9999;
   for (a = 0; a < w; a++) { const int x = a0 + a; int f; if (x < 0 || x >= v->W) continue; f = lkh_foot(v, x);
-    for (r = 0; r < (low ? h : h - kd + v->dz); r++) { const int s = low || r < r0 ? r : r >= r0 + v->dz ? r - v->dz + kd : r0 + (r - r0) % 16; uint16_t c; const int y = f - r - rise - v->V0; if (s < 0 || s >= h || y < 0 || y >= v->H) continue; c = p[((low & 2) ? w - 1 - a : a) * h + s]; if (c != 0xFFFF) v->pic[y * v->W + x] = c; } } }
+    for (r = 0; r < (low ? h : h - kd + v->dz); r++) { const int s = low || r < r0 ? r : r >= r0 + v->dz ? r - v->dz + kd : r0 + (r - r0) % 16; uint16_t c; const int y = f - r - rise - v->V0; if (s < 0 || s >= h || r >= lim || y < 0 || y >= v->H) continue; c = p[((low & 2) ? w - 1 - a : a) * h + s]; if (c != 0xFFFF) v->pic[y * v->W + x] = c; } } }
 static void lkh_tile(lkh_cv *v, int pc, int tc, int tr) {   /* a roof piece (16 x 8) at tile column tc / row tr of the source picture */
   const int w = v->K->pc[pc].w, h = v->K->pc[pc].h; const uint16_t *p = v->K->pc[pc].px; int i, j;
   for (i = 0; i < w; i++) for (j = 0; j < h; j++) { const int x = tc * 8 + i - v->U0, y = tr * 8 + j - v->dz - v->V0; const uint16_t c = p[i * h + j]; if (c != 0xFFFF && x >= 0 && y >= 0 && x < v->W && y < v->H) v->pic[y * v->W + x] = c; } }
@@ -374,8 +387,9 @@ static void lkh_posts(lkh_cv *v, int side, int *occ, int no) {   /* long walls: 
   for (i = 0; i + 1 < no; i++) { const int g0 = occ[2 * i + 1], g1 = occ[2 * i + 2], n = g1 - g0 > 40 ? (g1 - g0) / 40 : 0;
     for (j = 1; j <= n; j++) { const double c = g0 + j * (double)(g1 - g0) / (n + 1) - 8; if (!side) { const int q = (int)floor((c - 9) / 16 + .5); if (v->nx[0] < 23) { v->xp[0][v->nx[0]++] = 288 + 16 * q + 12; v->xp[0][v->nx[0]++] = 288 + 16 * q + 19; } lkh_wall(v, LKH_SPAIR, 16 * q + v->K->pc[LKH_SPAIR].off, 0, 0); } else { const int q = (int)floor((c + 26) / 16 + .5); if (v->nx[1] < 23) { v->xp[1][v->nx[1]++] = v->Y + 3 - 16 * q + 12; v->xp[1][v->nx[1]++] = v->Y + 3 - 16 * q + 19; } lkh_wall(v, LKH_EPAIR, v->nS + 16 * q + v->K->pc[LKH_EPAIR].off, 0, 0); } } } }
 static double lkh_roofz(const lkh_cv *v, double x, double y) {   /* the thatch height above the ground (measured on house A: eave 50, top 27 above it, 4 over the walls) */
-  const double x0 = 287, y0 = 431, x1 = v->X + 4, y1 = v->Y + 4; double t = x - x0, hs = (x1 - x0 < y1 - y0 ? x1 - x0 : y1 - y0) / 2, s, m; if (x1 - x < t) t = x1 - x; if (y - y0 < t) t = y - y0; if (y1 - y < t) t = y1 - y; if (hs > 41) hs = 41;
-  if (t < 0) return -1; m = 27 * hs / 41; s = (t > hs ? hs : t) / hs; return 50 + v->dz + m * (1 - pow(1 - s, 1.25)); }
+  if (v->K->style == 2) { double q = x - 288; if (v->X + 3 - x < q) q = v->X + 3 - x; if (y - 432 < q) q = y - 432; if (v->Y + 3 - y < q) q = v->Y + 3 - y; return q < 0 ? -1 : 48 + v->dz + 24 * (q < 24.5 ? q / 24.5 : 1); }   /* town house: straight slopes up to the flat grey top (remake/lib/town_house.py: eave 48, top 72, 24.5 in) */
+  {  const double x0 = 287, y0 = 431, x1 = v->X + 4, y1 = v->Y + 4; double t = x - x0, hs = (x1 - x0 < y1 - y0 ? x1 - x0 : y1 - y0) / 2, s, m; if (x1 - x < t) t = x1 - x; if (y - y0 < t) t = y - y0; if (y1 - y < t) t = y1 - y; if (hs > 41) hs = 41;
+  if (t < 0) return -1; m = 27 * hs / 41; s = (t > hs ? hs : t) / hs; return 50 + v->dz + m * (1 - pow(1 - s, 1.25)); } }
 /* the house's LIGHT MODEL: a real 3D model of any size, the same parts and measures as the user-approved Massan model (remake/lib/log_house.py, 2026-11-20): log courses r 4 every 8 (mitred
    corners), post pairs, door posts + lintel, round window rings, thatch with an eave roll and the bulged hip, crossed ridge sticks.  Game units, house A's place (NW cell 18, 27, ground 0). */
 typedef struct { double (*p)[3]; int n, cap; } lkh_mesh;   /* 3 corners per triangle */
@@ -392,7 +406,8 @@ static void lkh_cyl(lkh_mesh *m, const double *p, const double *q, double r, int
   for (k = 0; k < ns; k++) { const int j = (k + 1) % ns; double o[3], na[3]; for (i = 0; i < 3; i++) { o[i] = A[k][i] + A[j][i] - 2 * c0[i]; na[i] = -ax[i]; } { const double d = o[0] * ax[0] + o[1] * ax[1] + o[2] * ax[2]; for (i = 0; i < 3; i++) o[i] -= d * ax[i]; }
     lkh_tri(m, A[k], A[j], B[j], o); lkh_tri(m, A[k], B[j], B[k], o); lkh_tri(m, c0, A[k], A[j], na); lkh_tri(m, c1, B[k], B[j], ax); } }
 static void lkh_wpos(const lkh_cv *v, int side, double a, double out, double z, double *p) {   /* 0 S, 1 E, 2 N, 3 W; a = x (S / N) or y (E / W) */
-  p[2] = z; if (side == 0) { p[0] = a; p[1] = v->Y + out; } else if (side == 2) { p[0] = a; p[1] = 435 - out; } else if (side == 1) { p[0] = v->X + out; p[1] = a; } else { p[0] = 291 - out; p[1] = a; } }
+  p[2] = z; if (v->K->style == 2) out += 3;   /* (town walls stand on the cell lines) */
+  if (side == 0) { p[0] = a; p[1] = v->Y + out; } else if (side == 2) { p[0] = a; p[1] = 435 - out; } else if (side == 1) { p[0] = v->X + out; p[1] = a; } else { p[0] = 291 - out; p[1] = a; } }
 static void lkh_wcyl(lkh_mesh *m, const lkh_cv *v, int side, double a0, double o0, double z0, double a1, double o1, double z1, double r, int ns) { double p[3], q[3]; lkh_wpos(v, side, a0, o0, z0, p); lkh_wpos(v, side, a1, o1, z1, q); lkh_cyl(m, p, q, r, ns, NULL); }
 static void lkh_plate(lkh_mesh *m, const double c[4][3], const double *n, double th) {   /* a thin plate: corners c (in a ring), th thick along n */
   double a[4][3], mid[3] = { 0, 0, 0 }, o[3], nn[3]; int i, k; for (i = 0; i < 4; i++) for (k = 0; k < 3; k++) { a[i][k] = c[i][k] + th * n[k]; mid[k] += c[i][k] / 4; } for (k = 0; k < 3; k++) nn[k] = -n[k];
@@ -401,8 +416,34 @@ static void lkh_plate(lkh_mesh *m, const double c[4][3], const double *n, double
 static void lkh_wplate(lkh_mesh *m, const lkh_cv *v, int side, double a0, double a1, double z0, double z1, double o0, double o1, double th) {   /* on a wall: columns a0..a1 (as x / y), heights z0..z1, standing out o0 at the bottom, o1 at the top */
   static const double OUT[2][3] = { { 0, 1, 0 }, { 1, 0, 0 } }; double c[4][3]; lkh_wpos(v, side, a0, o0, z0, c[0]); lkh_wpos(v, side, a1, o0, z0, c[1]); lkh_wpos(v, side, a1, o1, z1, c[2]); lkh_wpos(v, side, a0, o1, z1, c[3]); lkh_plate(m, (const double (*)[3])c, OUT[side], th); }
 static int lkh_vcmp(const void *a, const void *b) { const double *p = *(const double *const *)a, *q = *(const double *const *)b; int i; for (i = 0; i < 3; i++) { const long u = lround(p[i] * 100), w = lround(q[i] * 100); if (u != w) return u < w ? -1 : 1; } return p < q ? -1 : p > q; }
+static void lkh_quad(lkh_mesh *m, const double *a, const double *b, const double *c, const double *d, const double *n) { lkh_tri(m, a, b, c, n); lkh_tri(m, a, c, d, n); }
+static int lkh_dcmp(const void *a, const void *b) { const double p = *(const double *)a, q = *(const double *)b; return p < q ? -1 : p > q; }
+/* TOWN HOUSE (2026-12-22): the user-approved Mercator type (remake/lib/town_house.py, 2026-11-20) in any size: walls on the cell lines, windows (slot + 3..16, storey + 22..38, 1.5 deep, sill 1 out),
+   doors (slot + 4..16, 3..43, 2.5 deep), the small window (slot + 7..12, 24..37), hip roof with the flat top.  A wall = a grid along all edges of its openings (no T joints). */
+static void lkh_town(lkh_mesh *M, const lkr_hspec *h, const lkh_cv *v) {
+  static const double OUT[4][3] = { { 0, 1, 0 }, { 1, 0, 0 }, { 0, -1, 0 }, { -1, 0, 0 } }, ZU[3] = { 0, 0, 1 }, ZD[3] = { 0, 0, -1 }; const double X0 = 288, Y0 = 432, X1 = v->X + 3, Y1 = v->Y + 3, ze = 48 + v->dz, zt = ze + 24, in = 24.5; int s, i, j, k;
+  for (s = 0; s < 4; s++) { const double L0 = s & 1 ? Y0 : X0, L1 = s & 1 ? Y1 : X1; struct { double a0, a1, z0, z1, d; } cut[56]; int nc = 0, na = 0, nz = 0; double as[116], zs[116];
+#define CUT(o0, o1, zz0, zz1, dd, CC) do { const double b0 = s ? Y1 - 16 * ((CC) + 1) : X0 + 16 * (CC); if (nc < 56) { cut[nc].a0 = b0 + (o0); cut[nc].a1 = b0 + (o1); cut[nc].z0 = (zz0); cut[nc].z1 = (zz1); cut[nc].d = (dd); nc++; } } while (0)
+    if (s < 2) {
+      for (i = 0; i < h->nw; i++) if (h->win[i].side == s) { const double fz = 48 * h->win[i].fl, b0 = s ? Y1 - 16 * (h->win[i].c + 1) : X0 + 16 * h->win[i].c; CUT(3, 16, fz + 22, fz + 38, 1.5, h->win[i].c); lkh_wplate(M, v, s, b0, b0 + 16, fz + 16, fz + 21, 0, 0, 1); }
+      for (i = 0; i < h->nd; i++) if (h->door[i].side == s) CUT(4, 16, 3, 43, 2.5, h->door[i].c);
+      for (i = 0; i < h->nx; i++) if (h->ex[i].kind == LKX_SMALL && h->ex[i].side == s) CUT(7, 12, 48 * h->ex[i].fl + 24, 48 * h->ex[i].fl + 37, 1.5, h->ex[i].c); }
+#undef CUT
+    as[na++] = L0; as[na++] = L1; zs[nz++] = 0; zs[nz++] = ze; for (i = 0; i < nc; i++) { as[na++] = cut[i].a0; as[na++] = cut[i].a1; zs[nz++] = cut[i].z0; zs[nz++] = cut[i].z1; }
+    qsort(as, (size_t)na, sizeof *as, lkh_dcmp); qsort(zs, (size_t)nz, sizeof *zs, lkh_dcmp); for (i = j = 1; i < na; i++) if (as[i] > as[j - 1] + 1e-6) as[j++] = as[i]; na = j; for (i = j = 1; i < nz; i++) if (zs[i] > zs[j - 1] + 1e-6) zs[j++] = zs[i]; nz = j;
+    { double *D = (double *)calloc((size_t)(na * nz), sizeof *D), A[3], B[3], C[3], E[3]; const double *n = OUT[s];
+      for (i = 0; i + 1 < na; i++) for (j = 0; j + 1 < nz; j++) for (k = 0; k < nc; k++) { const double a = (as[i] + as[i + 1]) / 2, z = (zs[j] + zs[j + 1]) / 2; if (a > cut[k].a0 && a < cut[k].a1 && z > cut[k].z0 && z < cut[k].z1) D[i * nz + j] = cut[k].d; }
+      for (i = 0; i + 1 < na; i++) for (j = 0; j + 1 < nz; j++) { const double d = D[i * nz + j], r = i + 2 < na ? D[(i + 1) * nz + j] : d, t = j + 2 < nz ? D[i * nz + j + 1] : d;
+        lkh_wpos(v, s, as[i], -d, zs[j], A); lkh_wpos(v, s, as[i + 1], -d, zs[j], B); lkh_wpos(v, s, as[i + 1], -d, zs[j + 1], C); lkh_wpos(v, s, as[i], -d, zs[j + 1], E); lkh_quad(M, A, B, C, E, n);
+        if (r != d) { double q[3] = { 0, 0, 0 }; q[s & 1] = r > d ? 1 : -1; lkh_wpos(v, s, as[i + 1], -d, zs[j], A); lkh_wpos(v, s, as[i + 1], -r, zs[j], B); lkh_wpos(v, s, as[i + 1], -r, zs[j + 1], C); lkh_wpos(v, s, as[i + 1], -d, zs[j + 1], E); lkh_quad(M, A, B, C, E, q); }   /* the reveal looks into the opening */
+        if (t != d) { lkh_wpos(v, s, as[i], -d, zs[j + 1], A); lkh_wpos(v, s, as[i + 1], -d, zs[j + 1], B); lkh_wpos(v, s, as[i + 1], -t, zs[j + 1], C); lkh_wpos(v, s, as[i], -t, zs[j + 1], E); lkh_quad(M, A, B, C, E, t > d ? ZU : ZD); } }
+      free(D); } }
+  { const double P[4][3] = { { X0, Y1, ze }, { X1, Y1, ze }, { X1, Y0, ze }, { X0, Y0, ze } }, Q[4][3] = { { X0 + in, Y1 - in, zt }, { X1 - in, Y1 - in, zt }, { X1 - in, Y0 + in, zt }, { X0 + in, Y0 + in, zt } }; double g[4][3];
+    for (i = 0; i < 4; i++) { const double n[3] = { OUT[i][0], OUT[i][1], 1 }; j = (i + 1) % 4; lkh_quad(M, P[i], P[j], Q[j], Q[i], n); memcpy(g[i], P[i], 24); g[i][2] = 0; }
+    lkh_quad(M, Q[0], Q[1], Q[2], Q[3], ZU); lkh_quad(M, g[0], g[1], g[2], g[3], ZD); } }
 static void lkh_model(const lkr_hspec *h, const lkh_cv *v, lkc_elem *e) {
   static const double OUT[4][3] = { { 0, 1, 0 }, { 1, 0, 0 }, { 0, -1, 0 }, { -1, 0, 0 } }; lkh_mesh M = { NULL, 0, 0 }; const double ze = 50 + v->dz, X0 = 291, Y0 = 435, X1 = v->X, Y1 = v->Y; int i, j, k, s; double z;
+  if (h->style == 2) lkh_town(&M, h, v); else {
   for (s = 0; s < 4; s++) { const double a0 = s & 1 ? Y0 : X0, a1 = s & 1 ? Y1 : X1; for (z = -1.5; z <= ze; z += 8) { double p[3], q[3]; const double in = h->style == 1 ? 4 : 0; lkh_wpos(v, s, a0 + in, -4, z, p); lkh_wpos(v, s, a1 - in, -4, z, q); lkh_cyl(&M, p, q, 3.6, 8, in ? NULL : OUT[s]); } }
   if (h->style == 1) for (i = 0; i < 4; i++) { const double p[3] = { i & 1 ? X1 - 4.5 : X0 + 4.5, i & 2 ? Y1 - 4.5 : Y0 + 4.5, -5.5 }, q[3] = { p[0], p[1], ze - 1 }; lkh_cyl(&M, p, q, 4.5, 12, NULL); }   /* Destel: thick round corner posts (proxy_houses_726.py: r 4.5, 4.5 inside; user 2026-11-20) */
   for (s = 0; s < 2; s++) { const int n = s ? h->d : h->w; const double L0 = s ? Y0 : X0, L1 = s ? Y1 : X1; double po[64]; int np = 0;   /* posts: the drawn pairs 9 / 16 from each corner, the front corner's E post alone; door posts */
@@ -432,13 +473,14 @@ static void lkh_model(const lkr_hspec *h, const lkh_cv *v, lkc_elem *e) {
     for (i = 0; i < 24; i++) { lkh_tri(&M, c0, R[0][i], R[0][(i + 1) % 24], dn); lkh_tri(&M, c1, R[nr - 1][i], R[nr - 1][(i + 1) % 24], up); }
     if (h->style != 1) for (i = 0; i < lkr_h_ridge(h); i++) if (h->nwood < 0 || (i < 32 && (h->wood >> i & 1))) { const double qx = X0 - 4 + hs + (h->w > h->d ? 16 * i : 0), qy = Y0 - 4 + hs + (h->w > h->d ? 0 : 16 * i), zs = 47 + v->dz + 27 * hs / 41;   /* two crossed pairs of sticks */
         for (j = -1; j <= 1; j += 2) { const double a[3] = { qx - 6.5 * j, qy + 1.4 * j, zs }, b[3] = { qx + 6.5 * j, qy + 1.4 * j, zs + 11 }, c[3] = { qx + 1.4 * j, qy - 6.5 * j, zs }, d[3] = { qx + 1.4 * j, qy + 6.5 * j, zs + 11 }; lkh_cyl(&M, a, b, 1.6, 6, NULL); lkh_cyl(&M, c, d, 1.6, 6, NULL); } } }
+  }
   for (i = 0; i < h->nx; i++) { const int kd = h->ex[i].kind; int a, b;   /* the extras: hood = a square thatch cap 12 x 12 on four legs (user 2026-11-20 'eckig'), sign = a framed board, shutter = hinged at the top, propped out 6, cloth = a thin sheet hanging out; bell / skull are only drawn */
     if (kd == LKX_HOOD) { const double U = 1049 + 15 + 16 * ((h->ex[i].side - 3) - (h->ex[i].c - 1)) + .5 - 1184, V = 312 + 23 + 18 + 8 * ((h->ex[i].side - 3) + (h->ex[i].c - 1)) - v->dz; double sm, x = 0, y = 0, zr = 0, best = 1e9;   /* the roof point under its legs */
         for (sm = X1 + Y1 + 8; sm > X0 + Y0 - 8; sm -= .5) { const double q = lkh_roofz(v, (sm + U) / 2, (sm - U) / 2), d = fabs(sm / 2 - V - q); if (q < 0) continue; if (d < best) { best = d; x = (sm + U) / 2; y = (sm - U) / 2; zr = q; } if (sm / 2 - V - q <= 0) break; }
         { const double c[4][3] = { { x - 6, y - 6, zr + 4 }, { x + 6, y - 6, zr + 4 }, { x + 6, y + 6, zr + 4 }, { x - 6, y + 6, zr + 4 } }, up[3] = { 0, 0, 1 }; lkh_plate(&M, c, up, 3); for (j = 0; j < 4; j++) { const double p[3] = { c[j][0] + (j == 0 || j == 3 ? 1.5 : -1.5), c[j][1] + (j < 2 ? 1.5 : -1.5), zr - 3 }, q[3] = { p[0], p[1], zr + 4 }; lkh_cyl(&M, p, q, .8, 6, NULL); } }
         continue; }
-    if (kd >= LKX_BELL) continue; s = h->ex[i].side; lkr_h_span(h, kd, h->ex[i].c, h->ex[i].fl, &a, &b); if (kd >= LKX_SIGN1 && kd <= LKX_SIGN4 && h->ex[i].fl > 0 && lkr_h_doorat(h, s, h->ex[i].c) >= 0) { a += 8; b += 8; }
-    { const double p = s ? Y1 + 3 - b - 2 : X0 - 3 + a + 2, q = s ? Y1 + 3 - a - 2 : X0 - 3 + b + 2, zf = 32 * h->ex[i].fl; if (kd == LKX_SHUTTER) lkh_wplate(&M, v, s, p, q - 1, 18 + zf, 40 + zf, 6, .6, 1.2); else if (kd == LKX_CLOTH) lkh_wplate(&M, v, s, p + 1, q - 1, 16 + zf, 42 + zf, 2.6, .4, .6); else lkh_wplate(&M, v, s, p + 1, q - 1, 16 + zf, 32 + zf, .4, .4, 1); } }
+    if (LKX_ISDOOR(kd) || kd == LKX_SMALL) continue; s = h->ex[i].side; lkr_h_span(h, kd, h->ex[i].c, h->ex[i].fl, &a, &b); if (kd >= LKX_SIGN1 && kd <= LKX_SIGN4 && h->ex[i].fl > 0 && lkr_h_doorat(h, s, h->ex[i].c) >= 0) { a += 8; b += 8; }
+    { const double p = s ? Y1 + 3 - b - 2 : X0 - 3 + a + 2, q = s ? Y1 + 3 - a - 2 : X0 - 3 + b + 2, zf = lkr_h_sh(h) * h->ex[i].fl; if (h->style == 2) { const double z0 = zf + (kd == LKX_SIGN1 ? 16 : 23); lkh_wplate(&M, v, s, p - 1, q + 1, z0, z0 + 17, 0, 0, 1); } else if (kd == LKX_SHUTTER) lkh_wplate(&M, v, s, p, q - 1, 18 + zf, 40 + zf, 6, .6, 1.2); else if (kd == LKX_CLOTH) lkh_wplate(&M, v, s, p + 1, q - 1, 16 + zf, 42 + zf, 2.6, .4, .6); else lkh_wplate(&M, v, s, p + 1, q - 1, 16 + zf, 32 + zf, .4, .4, 1); } }
   /* triangles with smooth normals (neighbours within 35 degrees), as patch_lights.py mesh_tris: x y z nx ny nz per corner, turned away from the camera = normal at length 2 */
   { const int nt = M.n / 3; float *o = (float *)malloc(4 * 18 * (size_t)nt + 4); double (*fn)[3] = (double (*)[3])malloc(24 * (size_t)nt + 24); const double **ix = (const double **)malloc(sizeof *ix * (size_t)M.n + 8); int g0;
     for (i = 0; i < nt; i++) { const double *a = M.p[3 * i], *b = M.p[3 * i + 1], *c = M.p[3 * i + 2]; double u[3], w[3]; for (k = 0; k < 3; k++) { u[k] = b[k] - a[k]; w[k] = c[k] - a[k]; } fn[i][0] = u[1] * w[2] - u[2] * w[1]; fn[i][1] = u[2] * w[0] - u[0] * w[2]; fn[i][2] = u[0] * w[1] - u[1] * w[0]; }
@@ -451,17 +493,33 @@ static void lkh_model(const lkr_hspec *h, const lkh_cv *v, lkc_elem *e) {
     e->tris = o; e->nf = (uint32_t)(18 * nt); e->tn = (uint32_t)nt; free(fn); free(ix); }
   /* the 4 unit light field: top / bottom per sub cell */
   { const int sx0 = 287 / 4, sy0 = 431 / 4, sx1 = (v->X + 4) / 4, sy1 = (v->Y + 4) / 4; int16_t (*c)[4] = (int16_t (*)[4])malloc(8 * (size_t)((sx1 - sx0 + 1) * (sy1 - sy0 + 1) + 1)); int n = 0, sx, sy;
-    for (sy = sy0; sy <= sy1; sy++) for (sx = sx0; sx <= sx1; sx++) { const double x = 4 * sx + 2, y = 4 * sy + 2, zr = lkh_roofz(v, x, y); if (zr < 0) continue; c[n][0] = (int16_t)sx; c[n][1] = (int16_t)sy; c[n][2] = (int16_t)nearbyint(zr); c[n][3] = (int16_t)(x > X0 && x < X1 && y > Y0 && y < Y1 ? 0 : 47 + v->dz); n++; }
+    for (sy = sy0; sy <= sy1; sy++) for (sx = sx0; sx <= sx1; sx++) { const double x = 4 * sx + 2, y = 4 * sy + 2, zr = lkh_roofz(v, x, y); if (zr < 0) continue; c[n][0] = (int16_t)sx; c[n][1] = (int16_t)sy; c[n][2] = (int16_t)nearbyint(zr); c[n][3] = (int16_t)(h->style == 2 || (x > X0 && x < X1 && y > Y0 && y < Y1) ? 0 : 47 + v->dz); n++; }
     c[n][0] = c[n][1] = c[n][2] = c[n][3] = -1; e->cells = (const int16_t (*)[4])c; e->nc = (uint32_t)n + 1; }
   e->mesh = 1; e->su = 1; e->src[0] = 18; e->src[1] = 27; e->src[2] = 0; e->a[0] = 18; e->a[1] = 27; e->a[2] = (int16_t)(17 + h->w); e->a[3] = (int16_t)(26 + h->d); e->a[4] = 0; e->a[5] = 0; e->a[6] = 0; free(M.p); }
+static lkc_elem *lkr_church(const struct lkc_house *K, int16_t **zout) {   /* the church (style 3): one picture from the three towns (pieces 0..2), its depth (3) and its light model */
+  lkc_elem *m = (lkc_elem *)calloc(1, sizeof *m); const lkc_elem *L = K->mesh; const int w = K->pc[0].w, hh = K->pc[0].h; int i, x, y, k; int16_t *z; void *q;
+  snprintf(m->name, sizeof m->name, "house"); m->rx = K->foot; m->ry = K->low; m->w = w; m->h = hh; m->pix = (uint16_t *)malloc(2 * (size_t)w * hh); memset(m->pix, 0xFF, 2 * (size_t)w * hh); z = (int16_t *)malloc(2 * (size_t)w * hh);
+  for (i = 0; i < 4; i++) for (x = 0; x < w; x++) for (y = 0; y < hh; y++) { const uint16_t v = K->pc[i].px[x * hh + y]; if (i == 3) z[y * w + x] = (int16_t)v; else if (v != 0xFFFF) m->pix[y * w + x] = v; }
+  m->fpo = (int8_t (*)[2])malloc(2 * (size_t)(K->r0 * K->dz)); m->fpw = (uint16_t *)malloc(2 * (size_t)(K->r0 * K->dz)); for (k = 0, y = 0; y < K->dz; y++) for (x = 0; x < K->r0; x++) if (x < K->r0 - 1 || (y >= 2 && y <= 5)) { m->fpo[k][0] = (int8_t)x; m->fpo[k][1] = (int8_t)y; m->fpw[k++] = 0x4300; } m->nfp = k;   /* hall + porch (632: cells 15..23 x 50..57, 24 x 52..55), as the original */
+  m->mesh = 1; m->su = L->su; m->tn = L->tn; m->nc = L->nc; m->nf = L->nf; memcpy(m->src, L->src, sizeof m->src); memcpy(m->a, L->a, sizeof m->a);
+  q = malloc(8 * (size_t)L->nc + 8); memcpy(q, L->cells, 8 * (size_t)L->nc); m->cells = (const int16_t (*)[4])q; q = malloc(4 * (size_t)L->nf + 4); memcpy(q, L->tris, 4 * (size_t)L->nf); m->tris = (const float *)q; *zout = z; return m; }
+static void lkh_townroof(lkh_cv *v, int w, int d) {   /* tools/housestudy/town.py roofpx: U, V from the back corner at the eave; slopes 48 rows high (80 columns stored from the outer end, the last 16 repeat), above them the grey top (stored 3 x 5 cells: ends stay, whole cells between) */
+  const int P = 16 * (w - 3), Q = 16 * (d - 3), hS = v->K->pc[LKH_RIML].h, tw = v->K->pc[LKH_UNDL].w, th = v->K->pc[LKH_UNDL].h, to = v->K->pc[LKH_UNDL].off; int U, V;
+  for (U = -16 * d; U < 16 * w; U++) { const int r = U - 16 * (w - d), S = r < 0, ar = S ? -r - 1 : r, front = 8 * (w + d) - ar / 2 - 1, full = 16 * (S ? w : d), e = S ? U + 16 * d : full - 1 - r, au = U < 0 ? -U : U + 1;   /* au = |U + .5| + .5, ar = |r + .5| - .5 */
+    for (V = au / 2; V <= front; V++) { const int t = front - V, x = U + 1040 - v->U0, y = V + 312 - v->dz - v->V0; uint16_t c = 0xFFFF;
+      if (t < 48) { const int b = e < 64 || e < t + 10 ? e : 64 + e % 16; if (b >= 0 && b < 80 && t < hS) c = v->K->pc[S ? LKH_RIML : LKH_RIMR].px[b * hS + t]; }
+      else { const double p = (U + .5) / 2 + V + .5, q = V + .5 - (U + .5) / 2; const int dp = p < 8 ? 0 : p > P - 8 ? 48 - P : 16 - 16 * (int)floor(p / 16), dq = q < 8 ? 0 : q > Q - 8 ? 80 - Q : 16 - 16 * (int)floor(q / 16), a = U + dp - dq - to, b = V + (dp + dq) / 2; if (a >= 0 && a < tw && b >= 0 && b < th) c = v->K->pc[LKH_UNDL].px[a * th + b]; }
+      if (c != 0xFFFF && x >= 0 && x < v->W && y >= 0 && y < v->H) v->pic[y * v->W + x] = c; } } }
 static lkc_elem *lkr_house(const lkc_cat *c, const lkr_hspec *h, int16_t **zout) {   /* the house as an element (picture, footprint, light model) + its depth per pixel; NULL = no kit */
   lkh_cv v; lkc_elem *m; int i, k, x, y, tc; const int ex = h->w - 5, ey = h->d - 5; int16_t *z; int occ[2 * 40], no;
+  if (h->kit < c->nhs && c->hs[h->kit].style == 3) return c->hs[h->kit].np >= 4 && c->hs[h->kit].mesh ? lkr_church(&c->hs[h->kit], zout) : NULL;
   if (h->kit >= c->nhs || c->hs[h->kit].np < LKH_N) return NULL;
   v.nx[0] = v.nx[1] = 0; v.K = &c->hs[h->kit]; v.dz = 16 * h->up; v.nS = 16 * h->w; v.nE = 16 * h->d; v.W = v.nS + v.nE; v.U0 = 960 - 16 * ey; v.V0 = 304 - v.dz; v.X = 365 + 16 * ex; v.Y = 509 + 16 * ey; v.H = (v.X + v.Y) / 2 + 12 - v.V0;
   v.pic = (uint16_t *)malloc(2 * (size_t)v.W * v.H); memset(v.pic, 0xFF, 2 * (size_t)v.W * v.H);
   for (i = 0; i < h->w; i++) lkh_wall(&v, i == 0 ? LKH_SL : i == h->w - 1 ? LKH_SR : LKH_SM, 16 * i, 0, 0);
   for (i = 0; i < h->d; i++) lkh_wall(&v, i == 0 ? LKH_EL : i == h->d - 1 ? LKH_ER : LKH_EM, v.nS + 16 * i, 0, 0);
   for (x = 0; x < v.W; x++) for (y = 0; y < v.H; y++) if (lkh_foot(&v, x) - (y + v.V0) > 46 + v.K->low + v.dz) v.pic[y * v.W + x] = 0xFFFF;   /* (the strips' own thatch; the roof comes next) */
+  if (h->style == 2) lkh_townroof(&v, h->w, h->d); else
   { const int hip = 130 + 2 * (ex - ey), cw = 120 - 2 * ey, ce = 138 + 2 * ex; int r;   /* the roof: tools/housestudy/roof.py */
     for (tc = cw; tc <= ce; tc += 2) { const int west = tc < 130, left = tc < hip, top = west ? 39 + (128 - tc) / 2 : 39 + (tc - 130) / 2; int bot;
       if (tc == cw || tc == ce) { const int q = tc == cw ? ey : ex; for (i = 0; i < 2; i++) lkh_tile(&v, (tc == cw ? LKH_CW0 : LKH_CE0) + i, tc, 43 + q + i); continue; }
@@ -471,35 +529,35 @@ static lkc_elem *lkr_house(const lkc_cat *c, const lkr_hspec *h, int16_t **zout)
       lkh_tile(&v, left ? LKH_FRL : LKH_FRR, tc, bot); lkh_tile(&v, left ? LKH_FR2L : LKH_FR2R, tc, bot + 1);
       if (tc == hip - 2) lkh_tile(&v, LKH_CS0, tc, bot + 1); if (tc == hip) lkh_tile(&v, LKH_CS1, tc, bot + 1);
       lkh_tile(&v, west ? LKH_RIML : LKH_RIMR, tc, top); } }
-  for (y = 0; y < 313 - v.dz - v.V0; y++) for (x = 0; x < v.W; x++) v.pic[y * v.W + x] = 0xFFFF;   /* nothing above the ridge corner */
-  for (x = 0; x < v.W; x++) { const int f = lkh_foot(&v, x) - v.V0 - v.K->low; for (y = 0; y < v.H && v.pic[y * v.W + x] == 0xFFFF; y++) {} for (; y <= f && y < v.H; y++) if (v.pic[y * v.W + x] == 0xFFFF) v.pic[y * v.W + x] = 0; }   /* a hole beside the corner beam: shadow */
+  if (h->style != 2) for (y = 0; y < 313 - v.dz - v.V0; y++) for (x = 0; x < v.W; x++) v.pic[y * v.W + x] = 0xFFFF;   /* nothing above the ridge corner */
+  if (h->style != 2) for (x = 0; x < v.W; x++) { const int f = lkh_foot(&v, x) - v.V0 - v.K->low; for (y = 0; y < v.H && v.pic[y * v.W + x] == 0xFFFF; y++) {} for (; y <= f && y < v.H; y++) if (v.pic[y * v.W + x] == 0xFFFF) v.pic[y * v.W + x] = 0; }   /* a hole beside the corner beam: shadow */
 #define PO(p) (v.K->pc[p].off)
 #define OCC(a, b) do { if (no < 39) { occ[2 * no] = (a); occ[2 * no + 1] = (b); no++; } } while (0)
   for (k = 0; k < 2; k++) { const int o = k ? v.nS : 0, n = k ? v.nE : v.nS, big = (k ? h->d : h->w) >= 5; no = 0;
     if (h->style == 1) { int b, e = 1;   /* Destel: single posts just before the cell lines of long walls (drawn: 4 and 7 of 9), never through a door / window */
-      for (b = 4; n / 16 >= 7 && b <= n / 16 - 2; b++) { int bad = b - e < 3; for (i = 0; i < h->nd; i++) if (h->door[i].side == k && b >= h->door[i].c && b <= h->door[i].c + 2) bad = 1; for (i = 0; i < h->nw; i++) if (h->win[i].side == k && h->win[i].c == b - 1) bad = 1; for (i = 0; i < h->nx; i++) if (h->ex[i].kind != LKX_HOOD && h->ex[i].kind < LKX_BELL && h->ex[i].side == k) { int a, q; lkr_h_span(h, h->ex[i].kind, h->ex[i].c, 0, &a, &q); if (a < 16 * b && 16 * b - 7 < q) bad = 1; } if (bad) continue;
+      for (b = 4; n / 16 >= 7 && b <= n / 16 - 2; b++) { int bad = b - e < 3; for (i = 0; i < h->nd; i++) if (h->door[i].side == k && b >= h->door[i].c && b <= h->door[i].c + 2) bad = 1; for (i = 0; i < h->nw; i++) if (h->win[i].side == k && h->win[i].c == b - 1) bad = 1; for (i = 0; i < h->nx; i++) if (h->ex[i].kind != LKX_HOOD && !LKX_ISDOOR(h->ex[i].kind) && h->ex[i].side == k) { int a, q; lkr_h_span(h, h->ex[i].kind, h->ex[i].c, 0, &a, &q); if (a < 16 * b && 16 * b - 7 < q) bad = 1; } if (bad) continue;
         lkh_wall(&v, k ? LKH_EPAIR : LKH_SPAIR, o + 16 * b + PO(k ? LKH_EPAIR : LKH_SPAIR), 0, 0); if (v.nx[k] < 23) v.xp[k][v.nx[k]++] = k ? v.Y + 3 - 16 * b : 288 + 16 * b - 6; e = b; } }
-    else
-    if (big && !k) { lkh_wall(&v, LKH_SPAIR, PO(LKH_SPAIR), 0, 0); lkh_wall(&v, LKH_SPAIRR, n + PO(LKH_SPAIRR), 0, 0); lkh_wall(&v, LKH_SHEAD, n + PO(LKH_SHEAD), 0, 0); OCC(9, 25); OCC(n - 23, n - 7); }
+    else if (h->style == 2) {}   /* town houses have no posts */
+    else if (big && !k) { lkh_wall(&v, LKH_SPAIR, PO(LKH_SPAIR), 0, 0); lkh_wall(&v, LKH_SPAIRR, n + PO(LKH_SPAIRR), 0, 0); lkh_wall(&v, LKH_SHEAD, n + PO(LKH_SHEAD), 0, 0); OCC(9, 25); OCC(n - 23, n - 7); }
     else if (big) { lkh_wall(&v, LKH_EPOST, o + PO(LKH_EPOST), 0, 0); lkh_wall(&v, LKH_EPAIR, o + n + PO(LKH_EPAIR), 0, 0); OCC(7, 24); OCC(n - 26, n - 9); }
     else { OCC(0, 0); OCC(n, n); }
     for (i = 0; i < h->nd; i++) if (h->door[i].side == k) OCC(16 * h->door[i].c - 9, 16 * h->door[i].c + 24);
     for (i = 0; i < h->nw; i++) if (h->win[i].side == k) { int q, dup = 0; for (q = 0; q < no; q++) if (occ[2 * q] < 16 * h->win[i].c + 14 && occ[2 * q + 1] > 16 * h->win[i].c - 7) { dup = 1; if (occ[2 * q] > 16 * h->win[i].c - 7) occ[2 * q] = 16 * h->win[i].c - 7; if (occ[2 * q + 1] < 16 * h->win[i].c + 14) occ[2 * q + 1] = 16 * h->win[i].c + 14; } if (!dup) OCC(16 * h->win[i].c - 7, 16 * h->win[i].c + 14); }
-    for (i = 0; i < h->nx; i++) if (h->ex[i].kind != LKX_HOOD && h->ex[i].kind < LKX_BELL && h->ex[i].side == k && lkr_h_doorat(h, k, h->ex[i].c) < 0) { int a, b, q, dup = 0; lkr_h_span(h, h->ex[i].kind, h->ex[i].c, 0, &a, &b); for (q = 0; q < no; q++) if (occ[2 * q] < b && a < occ[2 * q + 1]) { dup = 1; if (occ[2 * q] > a) occ[2 * q] = a; if (occ[2 * q + 1] < b) occ[2 * q + 1] = b; } if (!dup) OCC(a, b); }
+    for (i = 0; i < h->nx; i++) if (h->ex[i].kind != LKX_HOOD && !LKX_ISDOOR(h->ex[i].kind) && h->ex[i].side == k && lkr_h_doorat(h, k, h->ex[i].c) < 0) { int a, b, q, dup = 0; lkr_h_span(h, h->ex[i].kind, h->ex[i].c, 0, &a, &b); for (q = 0; q < no; q++) if (occ[2 * q] < b && a < occ[2 * q + 1]) { dup = 1; if (occ[2 * q] > a) occ[2 * q] = a; if (occ[2 * q + 1] < b) occ[2 * q + 1] = b; } if (!dup) OCC(a, b); }
     if (big && !h->style) lkh_posts(&v, k, occ, no);
-    for (i = 0; i < h->nw; i++) if (h->win[i].side == k) lkh_wall(&v, k ? LKH_EWIN : LKH_SWIN, o + 16 * h->win[i].c + PO(k ? LKH_EWIN : LKH_SWIN), 32 * h->win[i].fl, 1);
-    for (i = 0; i < h->nd; i++) if (h->door[i].side == k) { const int a = o + 16 * h->door[i].c; int q, r; lkh_wall(&v, k ? LKH_EDOOR : LKH_SDOOR, a + PO(k ? LKH_EDOOR : LKH_SDOOR), 0, 0); lkh_wall(&v, k ? LKH_EDOORL : LKH_SDOORL, a + PO(k ? LKH_EDOORL : LKH_SDOORL), 0, 1);
+    for (i = 0; i < h->nw; i++) if (h->win[i].side == k) lkh_wall(&v, k ? LKH_EWIN : LKH_SWIN, o + 16 * h->win[i].c + PO(k ? LKH_EWIN : LKH_SWIN), lkr_h_sh(h) * h->win[i].fl, 1);
+    for (i = 0; i < h->nd; i++) if (h->door[i].side == k) { const int a = o + 16 * h->door[i].c; int q, r; lkh_wall(&v, k ? LKH_EDOOR : LKH_SDOOR, a + PO(k ? LKH_EDOOR : LKH_SDOOR), 0, 0); lkh_wall(&v, k ? LKH_EDOORL : LKH_SDOORL, a + PO(k ? LKH_EDOORL : LKH_SDOORL), 0, h->style == 2 ? 5 : 1);
       if (k && big && !h->style && h->door[i].c == h->d - 3) for (q = a + 23; q <= a + 25; q++) for (r = 0; r < 42 + v.dz; r++) { y = lkh_foot(&v, q) - r - v.V0; if (y >= 0 && y < v.H) v.pic[y * v.W + q] = 0; } } }   /* a door right beside the corner posts: the 3 columns of wall between them read as green dots */
-  if (v.K->np >= LKH_XN) for (k = 0; k < 2; k++) for (i = 0; i < h->nx; i++) if (h->ex[i].kind != LKX_HOOD && h->ex[i].side == k) { const int o = k ? v.nS : 0, kd = h->ex[i].kind, up = kd >= LKX_SIGN1 && kd <= LKX_SIGN4 && h->ex[i].fl > 0 && lkr_h_doorat(h, k, h->ex[i].c) >= 0 ? 8 : 0;   /* (a sign above a door: over its middle) */
+  if (v.K->np >= LKH_XN) for (k = 0; k < 2; k++) for (i = 0; i < h->nx; i++) if (h->ex[i].kind != LKX_HOOD && h->ex[i].side == k) { const int o = k ? v.nS : 0, kd = h->ex[i].kind, up = h->style != 2 && kd >= LKX_SIGN1 && kd <= LKX_SIGN4 && h->ex[i].fl > 0 && lkr_h_doorat(h, k, h->ex[i].c) >= 0 ? 8 : 0;   /* (a sign above a door: over its middle) */
       /* drawn for ONE wall in the original (shutter, bell: S; cloth, skull: E): mirrored on the other one, so that they lean / look the right way (user 2026-12-21: the skull); signs stay readable */
-      const int mi = kd == LKX_SHUTTER || kd == LKX_BELL ? k : kd == LKX_CLOTH || kd == LKX_SKULL ? !k : 0, po = mi && kd >= LKX_BELL ? 16 - PO(LKH_X0 + kd) - v.K->pc[LKH_X0 + kd].w : PO(LKH_X0 + kd);
-      lkh_wall(&v, LKH_X0 + kd, o + 16 * h->ex[i].c + up + po, v.K->low + (kd >= LKX_BELL ? 0 : 32 * h->ex[i].fl), mi ? 3 : 1); }
+      const int mi = kd == LKX_SHUTTER || kd == LKX_BELL ? k : kd == LKX_CLOTH || kd == LKX_SKULL ? !k : 0, po = mi && LKX_ISDOOR(kd) ? 16 - PO(LKH_X0 + kd) - v.K->pc[LKH_X0 + kd].w : PO(LKH_X0 + kd);
+      if (LKH_X0 + kd < v.K->np) lkh_wall(&v, LKH_X0 + kd, o + 16 * h->ex[i].c + up + po, v.K->low + (LKX_ISDOOR(kd) ? 0 : lkr_h_sh(h) * h->ex[i].fl), mi ? 3 : 1); }
 #undef PO
 #undef OCC
   if (h->style == 1 && lkr_h_ridge(h) > 1 && v.K->np > LKH_N) {   /* Destel: the rolled ridge of a long roof (mirrored along x) */
     const int n = lkr_h_ridge(h) - 1, w = v.K->pc[LKH_N].w, hh = v.K->pc[LKH_N].h; const uint16_t *p = v.K->pc[LKH_N].px; int a, r;
     for (i = 0; i < n; i++) for (a = 0; a < w; a++) for (r = 0; r < hh; r++) { const int u = a + v.K->pc[LKH_N].off; x = 1040 + (ey > ex ? u - 16 * i : 16 * i - 1 - u) - v.U0; y = 312 + 8 * i + r - v.dz - v.V0; if (p[a * hh + r] != 0xFFFF && x >= 0 && y >= 0 && x < v.W && y < v.H) v.pic[y * v.W + x] = p[a * hh + r]; } }
-  else { const int n = lkr_h_ridge(h), d = ey > ex ? -1 : 1; for (i = 0; i < n; i++) if (h->style == 1 || h->nwood < 0 || (i < 32 && (h->wood >> i & 1))) { const int w = v.K->pc[LKH_WOOD].w, hh = v.K->pc[LKH_WOOD].h; const uint16_t *p = v.K->pc[LKH_WOOD].px; int a, r;
+  else if (h->style != 2) { const int n = lkr_h_ridge(h), d = ey > ex ? -1 : 1; for (i = 0; i < n; i++) if (h->style == 1 || h->nwood < 0 || (i < 32 && (h->wood >> i & 1))) { const int w = v.K->pc[LKH_WOOD].w, hh = v.K->pc[LKH_WOOD].h; const uint16_t *p = v.K->pc[LKH_WOOD].px; int a, r;
       for (a = 0; a < w; a++) for (r = 0; r < hh; r++) { x = 1040 + d * 16 * i + a + v.K->pc[LKH_WOOD].off - v.U0; y = 312 + 8 * i + r - v.dz - v.V0; if (p[a * hh + r] != 0xFFFF && x >= 0 && y >= 0 && x < v.W && y < v.H) v.pic[y * v.W + x] = p[a * hh + r]; } } }
   if (v.K->np >= LKH_XN) { int q; for (q = 0; q < 2 * (h->w + h->d); q++) for (i = 0; i < h->nx; i++) if (h->ex[i].kind == LKX_HOOD && h->ex[i].side + h->ex[i].c == q) { const int w = v.K->pc[LKH_X0].w, hh = v.K->pc[LKH_X0].h; const uint16_t *p = v.K->pc[LKH_X0].px; int a, r;   /* roof hoods, back to front (drawn at cell 3, 1 of house B: 9 / 23 px from the back corner) */
       for (a = 0; a < w; a++) for (r = 0; r < hh; r++) { x = 1049 + 16 * ((h->ex[i].side - 3) - (h->ex[i].c - 1)) + a - v.U0; y = 312 + 23 + 8 * ((h->ex[i].side - 3) + (h->ex[i].c - 1)) + r - v.dz - v.V0; if (p[a * hh + r] != 0xFFFF && x >= 0 && y >= 0 && x < v.W && y < v.H) v.pic[y * v.W + x] = p[a * hh + r]; } } }
@@ -507,7 +565,8 @@ static lkc_elem *lkr_house(const lkc_cat *c, const lkr_hspec *h, int16_t **zout)
   z = (int16_t *)malloc(2 * (size_t)v.W * v.H);
   for (x = 0; x < v.W; x++) { const int f = lkh_foot(&v, x); const double kk = v.U0 + x + .5 - 1184;
     for (y = 0; y < v.H; y++) { const double V = v.V0 + y + .5; double zz;
-      if (f - (y + v.V0) < 46 + v.K->low + v.dz) zz = (x < v.nS ? v.Y + kk / 2 : v.X - kk / 2) - V;
+      if (h->style == 2 && f - (y + v.V0) < 47 + v.dz) zz = (x < v.nS ? v.Y + 3 + kk / 2 : v.X + 3 - kk / 2) - V;
+      else if (f - (y + v.V0) < 46 + v.K->low + v.dz) zz = (x < v.nS ? v.Y + kk / 2 : v.X - kk / 2) - V;
       else { double s, best = 1e9; zz = 50 + v.dz; for (s = v.X + v.Y + 8; s > 287 + 431; s -= 1) { const double zr = lkh_roofz(&v, (s + kk) / 2, (s - kk) / 2), d = s / 2 - V - zr; if (zr < 0) continue; if (d < best) { best = d; zz = s / 2 - V; } if (d <= 0) break; } }
       z[y * v.W + x] = (int16_t)nearbyint(zz); } }
   m = (lkc_elem *)calloc(1, sizeof *m); snprintf(m->name, sizeof m->name, "house"); m->rx = v.U0 - 1184 + 144; m->ry = v.V0 - 360; m->w = v.W; m->h = v.H; m->pix = v.pic;
@@ -515,9 +574,12 @@ static lkc_elem *lkr_house(const lkc_cat *c, const lkr_hspec *h, int16_t **zout)
   lkh_model(h, &v, m); *zout = z; return m; }
 static int lkr_h_pick(const lkc_cat *c, const lkr_hspec *h, int px, int py, int *side, int *cell, int *row, int *wood) {   /* the editor: what is at picture point (px, py) of the house's element: 0 nothing, 1 a wall (side, cell, rows above the foot), 2 the roof (*wood = the ridge place there, -1 none) */
   lkh_cv v; int f, r, i, U, V, a; const int ex = h->w - 5, ey = h->d - 5, d = ey > ex ? -1 : 1; if (h->kit >= c->nhs) return 0;
+  if (h->style == 3) { const struct lkc_house *K = &c->hs[h->kit]; const int x = px - 16 * h->d - K->foot, y = py - 56 - K->low; *wood = -1; *side = 1; *cell = LKH_CHDOOR; *row = 0;   /* the church: its porch = the door, the rest opens its window */
+    if (K->np < 4 || x < 0 || y < 0 || x >= K->pc[0].w || y >= K->pc[0].h) return 0; for (i = 0; i < 3; i++) if (K->pc[i].px[x * K->pc[i].h + y] != 0xFFFF) return x >= 200 && x < 242 && y >= 98 ? 1 : 2; return 0; }
   v.K = &c->hs[h->kit]; v.dz = 16 * h->up; v.nS = 16 * h->w; v.nE = 16 * h->d; v.W = v.nS + v.nE; v.U0 = 960 - 16 * ey; v.V0 = 304 - v.dz; v.X = 365 + 16 * ex; v.Y = 509 + 16 * ey;
   *wood = -1; if (px < 0 || px >= v.W || py < 0) return 0; U = v.U0 + px; V = v.V0 + py; f = lkh_foot(&v, px) - v.K->low; r = f - V; if (r < -v.K->low) return 0;
-  a = px < v.nS ? px : px - v.nS; *side = px >= v.nS; *cell = a / 16; *row = r; if (r < 46 + v.dz) return 1;
+  a = px < v.nS ? px : px - v.nS; *side = px >= v.nS; *cell = a / 16; *row = r; if (r < (h->style == 2 ? 47 : 46) + v.dz) return 1;
+  if (h->style == 2) return V >= 312 - v.dz + abs(U - 1040) / 2 ? 2 : 0;
   for (i = 0; i < lkr_h_ridge(h); i++) if (abs(U - (1040 + d * 16 * i)) <= 9 && V + v.dz >= 308 + 8 * i && V + v.dz <= 332 + 8 * i) *wood = i;
   return 2 * V + U + 2 * v.dz >= 1660 && 2 * V - U + 2 * v.dz >= -420 ? 2 : 0; }
 static void lkr_house_free(lkc_elem *m) { if (!m) return; free(m->pix); free(m->fpo); free(m->fpw); free((void *)m->cells); free((void *)m->tris); free(m); }
@@ -585,7 +647,8 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
   for (e = (a = lkj_get(spec, "exits")) ? a->v : NULL; e; e = e->next) { lkj *at = lkj_get(e, "at"), *dd = lkj_get(e, "dir"), *w = lkj_get(e, "width"), *lk = lkj_get(e, "look"), *to = lkj_get(e, "to"), *ta = lkj_get(e, "to_at");
     int d = lkr_dir(dd && dd->s ? dd->s : NULL), wd = w && w->t == 1 ? (int)w->n : 1;
     for (i = 0; i < wd && ncol < 32; i++) { lkr_col *q = &cols[ncol++]; int sdx = (d == 0 || d == 2) ? i : 0, sdy = (d == 0 || d == 2) ? 0 : i;
-      q->door[0] = lkj_i(at, 0, 0) + sdx; q->door[1] = lkj_i(at, 1, 0) + sdy; q->to = to && to->t == 1 ? (int)to->n : 0; q->to_at[0] = lkj_i(ta, 0, 0) + sdx; q->to_at[1] = lkj_i(ta, 1, 0) + sdy; q->dir = d; q->i = i;
+      q->door[0] = lkj_i(at, 0, 0) + sdx; q->door[1] = lkj_i(at, 1, 0) + sdy; q->to = to && to->t == 1 ? (int)to->n : 0; q->to_at[0] = lkj_i(ta, 0, 0) + sdx; q->to_at[1] = lkj_i(ta, 1, 0) + sdy; if (lkj_i(ta, 3, 0) > 0) { const int n = lkj_i(ta, 3, 0), ln = sdx + sdy < n ? sdx + sdy : n - 1; q->to_at[0] = lkj_i(ta, 0, 0) + (lkj_i(ta, 2, 0) ? 0 : ln); q->to_at[1] = lkj_i(ta, 1, 0) + (lkj_i(ta, 2, 0) ? ln : 0); }   /* (2026-12-22) linked exits (lk_or_link): the lanes of the OTHER exit (its direction and width), else the 2nd lane of a NW door arrived beside a SW exit, off the floor */
+      q->dir = d; q->i = i;
       q->look = lkr_look(c, lk && lk->s ? lk->s : NULL); q->has = d < 4; { lkj *hd = lkj_get(e, "house"); q->hdoor = hd && hd->t == 5 && (d == 0 || d == 3); }   /* "house": true = the door of a house (2026-12-21): the typed cell is the free cell in FRONT of it, as the original (592: 23,29 type 4 before the door cell $2000) */ { lkj *lo = lkj_get(e, "locked"), *sw = lkj_get(e, "switch"), *ow = lkj_get(e, "open_when"); q->lock = lo && lo->t == 5; q->sw = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n : -1; q->swon = !(ow && ow->s && !strcmp(ow->s, "off")); { lkj *ky = lkj_get(e, "key"); q->key = ky && ky->t == 5 && q->sw >= 0; if (q->key) q->swon = 1; } }
       if (q->has) { q->corr[0] = q->door[0] + lkr_exd[d][0]; q->corr[1] = q->door[1] + lkr_exd[d][1]; q->warp[0] = q->door[0] + 2 * lkr_exd[d][0]; q->warp[1] = q->door[1] + 2 * lkr_exd[d][1]; }
       else { q->warp[0] = q->door[0]; q->warp[1] = q->door[1]; } } }

@@ -30,22 +30,14 @@ def plain(face, n, a, q):        # q = row of a ONE storey wall
     if face == "E" and a >= 16 * n - 16: return wcol(e, face, ec + a - 16 * n + 16, q)
     return wcol(s, face, c + a % 16, q)
 def row(q, up): return q if q < 24 else 24 + (q - 24) % 16 if q < 40 + 16 * up else q - 16 * up      # stretched wall row -> one storey row
-def part(src, face, cell, lo=-3, hi=19, q1=EAVE, core=(0, 16), qs=(W0, 48)):
-    """what a window / door / sign changes on the plain wall, columns relative to its cell"""
-    n = (SRC[src][3] - SRC[src][1] if face == "S" else SRC[src][4] - SRC[src][2]) // 16; o = {}
-    for a in range(lo, hi):
-        x = 16 * cell + a
-        if not 0 <= x < 16 * n: continue
-        for q in range(*qs):
-            c = wcol(src, face, x, q)
-            if c != plain(face, n, x, q): o[a, q] = c
-    return o
+def part(src, face, cell, q0, q1):
+    """a window / door / sign = one whole wall cell (16 columns), rows q0..q1, opaque (the originals swap whole cells; what differs above / below is only another brick variant)"""
+    return {(a, q): wcol(src, face, 16 * cell + a, q) for a in range(16) for q in range(q0, q1 + 1)}
 PARTS = {}
 def get(kind, face):
     if (kind, face) not in PARTS:
-        s, c, kw = {("window", "S"): ("right", 1, {}), ("window", "E"): ("fr", 1, {}), ("door", "S"): ("right", 4, {}), ("door", "E"): ("m8", 1, {}), ("small", "S"): ("m8", 4, {}),
-                    ("potion", "E"): ("m6", 0, {"hi": 16}), ("weapons", "E"): ("left", 0, {"hi": 16}), ("inn", "E"): ("hill", 2, {"lo": 0})}[kind, face]
-        PARTS[kind, face] = part(s, face, c, **kw)
+        PARTS[kind, face] = part(*{("window", "S"): ("right", face, 1, 16, 40), ("window", "E"): ("fr", face, 1, 16, 40), ("door", "S"): ("right", face, 4, 1, 47), ("door", "E"): ("m8", face, 1, 1, 47),
+                                 ("small", "S"): ("m8", face, 4, 24, 40), ("potion", "E"): ("m6", face, 0, 16, 32), ("weapons", "E"): ("left", face, 0, 23, 40), ("inn", "E"): ("hill", face, 2, 23, 40)}[kind, face])
     return PARTS[kind, face]
 def roofpx(w, d, U, V):          # U, V from the back corner of the footprint at the eave height; None = outside
     k = U + .5; back = math.floor((abs(k) + .5) / 2)                # the straight outline: back corner of the grey top and both back hips (the row above it shows the house only in every 2nd column: compared over 10 houses)
@@ -76,7 +68,7 @@ def house(w, d, up=0, doors=(), windows=(), small=(), signs=()):
         for (a, q), col in get(kind, f).items():
             U = 16 * c + a + (-16 * d if f == "S" else 16 * (w - d))
             if (U < 16 * (w - d)) != (f == "S"): continue
-            if fl and q <= 3: continue
+            if kind == 'door' and up and q > 42: continue            # (the bright lintel under the eave: only in one storey houses, as house 4 of 632)
             o[U, 8 * (w + d) - math.floor(abs(U + .5 - 16 * (w - d)) / 2) - 1 + 48 - q - 48 * fl] = col
     for f, c, *fl in windows: put("window", f, c, *fl)
     for f, c, *fl in small: put("small", f, c, *fl)

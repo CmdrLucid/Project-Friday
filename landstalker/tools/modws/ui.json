@@ -10121,5 +10121,135 @@
   "uk": "Тут немає місця.",
   "ko": "여기에는 자리가 없습니다.",
   "ja": "ここには おけない。"
+ },
+ "Town house (Mercator)": {
+  "de": "Stadthaus (Mercator)",
+  "fr": "Maison de ville (Mercator)",
+  "es": "Casa urbana (Mercator)",
+  "it": "Casa di città (Mercator)",
+  "ru": "Городской дом (Меркатор)",
+  "uk": "Міський будинок (Меркатор)",
+  "ko": "도시 집 (메르카토르)",
+  "ja": "まちの いえ (メルカトル)"
+ },
+ "Small window": {
+  "de": "Kleines Fenster",
+  "fr": "Petite fenêtre",
+  "es": "Ventana pequeña",
+  "it": "Finestrella",
+  "ru": "Маленькое окно",
+  "uk": "Мале вікно",
+  "ko": "작은 창문",
+  "ja": "ちいさな まど"
+ },
+ "card:house_x9": {
+  "de": "Klein",
+  "fr": "Petite",
+  "es": "Peq.",
+  "it": "Piccola",
+  "ru": "Малое",
+  "uk": "Мале",
+  "ko": "작은 창",
+  "ja": "ちいさい"
+ },
+ "A town house needs at least 4 x 4 cells.": {
+  "de": "Ein Stadthaus braucht mindestens 4 x 4 Felder.",
+  "fr": "Une maison de ville demande au moins 4 x 4 cases.",
+  "es": "Una casa urbana necesita al menos 4 x 4 casillas.",
+  "it": "Una casa di città richiede almeno 4 x 4 caselle.",
+  "ru": "Городскому дому нужно не меньше 4 x 4 клеток.",
+  "uk": "Міському будинку треба щонайменше 4 x 4 клітинки.",
+  "ko": "도시 집은 최소 4 x 4 칸이 필요합니다.",
+  "ja": "まちの いえは 4 x 4 マス いじょう ひつよう。"
+ },
+ "This house type does not have this part.": {
+  "de": "Dieses Teil gibt es bei diesem Haustyp nicht.",
+  "fr": "Ce type de maison n'a pas cet élément.",
+  "es": "Este tipo de casa no tiene esta pieza.",
+  "it": "Questo tipo di casa non ha questo elemento.",
+  "ru": "У домов этого типа нет такой детали.",
+  "uk": "Будинки цього типу не мають такої деталі.",
+  "ko": "이 집 종류에는 이 부품이 없습니다.",
+  "ja": "この いえには この ぶひんが ない。"
+ },
+ "The small window only fits the left wall.": {
+  "de": "Das kleine Fenster passt nur an die linke Wand.",
+  "fr": "La petite fenêtre ne va que sur le mur gauche.",
+  "es": "La ventana pequeña solo cabe en la pared izquierda.",
+  "it": "La finestrella va solo sulla parete sinistra.",
+  "ru": "Маленькое окно подходит только к левой стене.",
+  "uk": "Мале вікно пасує лише до лівої стіни.",
+  "ko": "작은 창문은 왼쪽 벽에만 맞습니다.",
+  "ja": "ちいさな まどは ひだりの かべだけに おける。"
+ },
+ "The church needs a room of at least 11 x 8 cells.": {
+  "de": "Die Kirche braucht einen Raum von mindestens 11 x 8 Feldern.",
+  "fr": "L'église demande une salle d'au moins 11 x 8 cases.",
+  "es": "La iglesia necesita una sala de al menos 11 x 8 casillas.",
+  "it": "La chiesa richiede una stanza di almeno 11 x 8 caselle.",
+  "ru": "Церкви нужна комната не меньше 11 x 8 клеток.",
+  "uk": "Церкві потрібна кімната щонайменше 11 x 8 клітинок.",
+  "ko": "교회에는 최소 11 x 8 칸의 방이 필요합니다.",
+  "ja": "きょうかいには 11 x 8 マス いじょうの へやが ひつよう。"
+ },
+ "The church stays as it is; its porch is the door.": {
+  "de": "Die Kirche bleibt, wie sie ist. Ihr Vorbau ist die Tür.",
+  "fr": "L'église reste telle quelle ; son porche est la porte.",
+  "es": "La iglesia se queda como está; su pórtico es la puerta.",
+  "it": "La chiesa resta com'è; il portico è la porta.",
+  "ru": "Церковь не меняется; её крыльцо - это дверь.",
+  "uk": "Церква не змінюється; її ґанок - це двері.",
+  "ko": "교회는 바꿀 수 없습니다. 현관이 문입니다.",
+  "ja": "きょうかいは かえられない。 げんかんが ドア。"
+ },
+ "The church has one size. Take the card 'Door' and click its porch to choose where it leads.": {
+  "de": "Die Kirche hat eine feste Größe. Nimm die Karte 'Tür' und klicke ihren Vorbau an, um zu wählen, wohin er führt.",
+  "fr": "L'église a une seule taille. Prenez la carte 'Porte' et cliquez sur son porche pour choisir où il mène.",
+  "es": "La iglesia tiene un solo tamaño. Toma la tarjeta 'Puerta' y haz clic en su pórtico para elegir adónde lleva.",
+  "it": "La chiesa ha una sola misura. Prendi la scheda 'Porta' e fai clic sul portico per scegliere dove porta.",
+  "ru": "У церкви один размер. Возьмите карточку 'Дверь' и щёлкните по крыльцу, чтобы выбрать, куда оно ведёт.",
+  "uk": "Церква має один розмір. Візьміть картку 'Двері' та клацніть ґанок, щоб обрати, куди він веде.",
+  "ko": "교회 크기는 하나입니다. '문' 카드를 고르고 현관을 클릭하면 이어질 곳을 고릅니다.",
+  "ja": "きょうかいの おおきさは ひとつ。 「とびら」の カードで げんかんを クリックすると いきさきを えらべる。"
+ },
+ "From height 4 there is room for a second row of windows, from 7 for a third.": {
+  "de": "Ab Höhe 4 ist Platz für eine zweite Fensterreihe, ab 7 für eine dritte.",
+  "fr": "Dès la hauteur 4, place pour une 2e rangée de fenêtres, dès 7 pour une 3e.",
+  "es": "Desde altura 4 cabe una segunda fila de ventanas, desde 7 una tercera.",
+  "it": "Dall'altezza 4 c'è posto per una seconda fila di finestre, da 7 per una terza.",
+  "ru": "С высоты 4 помещается второй ряд окон, с 7 - третий.",
+  "uk": "Від висоти 4 є місце для другого ряду вікон, від 7 - для третього.",
+  "ko": "높이 4부터 창문 둘째 줄, 7부터 셋째 줄을 놓을 수 있습니다.",
+  "ja": "たかさ 4から まどの 2だんめ、 7から 3だんめが おける。"
+ },
+ "Click where the middle of the church shall be.": {
+  "de": "Klicke dorthin, wo die Mitte der Kirche sein soll.",
+  "fr": "Cliquez là où sera le milieu de l'église.",
+  "es": "Haz clic donde estará el centro de la iglesia.",
+  "it": "Fai clic dove sarà il centro della chiesa.",
+  "ru": "Щёлкните там, где будет середина церкви.",
+  "uk": "Клацніть там, де буде середина церкви.",
+  "ko": "교회 가운데가 될 곳을 클릭하세요.",
+  "ja": "きょうかいの まんなかに したい ばしょを クリック。"
+ },
+ "card:house:town": {
+  "de": "Stadt",
+  "fr": "Ville",
+  "es": "Ciudad",
+  "it": "Città",
+  "ru": "Город",
+  "uk": "Місто",
+  "ko": "도시",
+  "ja": "まち"
+ },
+ "card:house:church": {
+  "de": "Kirche",
+  "fr": "Église",
+  "es": "Iglesia",
+  "it": "Chiesa",
+  "ru": "Храм",
+  "uk": "Церква",
+  "ko": "교회",
+  "ja": "チャペル"
  }
 }

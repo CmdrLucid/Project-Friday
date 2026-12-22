@@ -326,17 +326,23 @@ def houses(rom):   # house kits (roomkit/houses.json, tools/housestudy/kit.py; e
     J = json.load(open(os.path.join(HERE, '..', 'roomkit', 'houses.json'))); st = [k for k in J if k != 'about']; out = struct.pack('<B', len(st))
     for k in st:
         S = J[k]; g, r, pa, pb, pal = romrender.rom_planes(rom, S['room']); tp = romrender.tile_cache(g['tiles']); memo = {}
-        rooms = {S['room']: (pa, pal, tp)}
+        rooms = {S['room']: ((pa, pb), pal, tp)}
         def col(U, V, rm=S['room']):
             if U == -2: return 0xFFFF                                             # see-through
             if U == -1: return rgb9([(0, 0, 0), (0, 72, 36), (72, 72, 36)][V])    # the kit's own dark edge colours
             if (rm, U, V) not in memo:
-                if rm not in rooms: g2, r2, a2, b2, l2 = romrender.rom_planes(rom, rm); rooms[rm] = (a2, l2, romrender.tile_cache(g2['tiles']))   # an extra from the other village
-                qa, ql, qt = rooms[rm]; t = qa.t[(U // 8, V // 8)]; memo[(rm, U, V)] = rgb9(ql(t[1], qt(t[0], t[3], t[4])[V % 8][U % 8]))
+                if rm not in rooms: g2, r2, a2, b2, l2 = romrender.rom_planes(rom, rm); rooms[rm] = ((a2, b2), l2, romrender.tile_cache(g2['tiles']))   # an extra from the other village
+                qa, ql, qt = rooms[rm]; memo[(rm, U, V)] = 0xFFFF if S.get('both') else 0
+                for q in qa if S.get('both') else qa[:1]:                         # "both" (town house, church 2026-12-22): plane B where A is empty
+                    t = q.t.get((U // 8, V // 8)); i = qt(t[0], t[3], t[4])[V % 8][U % 8] if t else 0
+                    if i or not S.get('both'): memo[(rm, U, V)] = rgb9(ql(t[1], i)); break
             return memo[(rm, U, V)]
         out += k.encode()[:23].ljust(24, b'\0') + S['name'].encode()[:31].ljust(32, b'\0') + struct.pack('<hhhhhH', S['r0'], S['dz'], S['foot'], S.get('low', 0), S.get('style', 0), len(S['pieces']))
         for n, w, h, off, b, *rm in S['pieces']:
-            q = struct.unpack('<%dh' % (2 * w * h), zlib.decompress(base64.b64decode(b))); out += struct.pack('<hhh', w, h, off) + struct.pack('<%dH' % (w * h), *[col(q[2 * i], q[2 * i + 1], *rm) for i in range(w * h)])
+            q = struct.unpack('<%dh' % (2 * w * h), zlib.decompress(base64.b64decode(b))); out += struct.pack('<hhh', w, h, off) + struct.pack('<%dH' % (w * h), *([q[2 * i] & 0xFFFF for i in range(w * h)] if rm == ['raw'] else [col(q[2 * i], q[2 * i + 1], *rm) for i in range(w * h)]))
+        if S.get('style') == 3:                                                   # a building of fixed size (the church): its measured light model, packed as in elements()
+            M = S['mesh']; rows, ms = mesh_blob([{'op': 'mesh', 'cells': M['cells'], 'file': os.path.abspath(os.path.join(DATA, M['file'])), 'surface': True, 'floor': M['floor']}]); su, tn, nc, cb, nf, tb = ms[0]
+            out += struct.pack('<hhh', *M['src_cell'], M['src_z']) + struct.pack('<7h', *rows[0][2:9]) + struct.pack('<III', su, tn, nc) + cb + struct.pack('<I', nf) + tb
     return out
 
 if __name__ == '__main__':

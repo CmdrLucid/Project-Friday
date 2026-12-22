@@ -2814,3 +2814,9 @@ Build md5 1adaa0c93f, LK_OWNROOM v39, verify_build 244 ok. HANDOFF 0a752 .. 0a75
 - Walk test: haus/game/run.sh, input in2.txt: 1024 -> door 23,22 -> 1025 (frame 1152) -> back on 23,22 (frame 1570).
 - Editor test kit: haus/ed/shot.sh NAME "SCRIPT" [lang] (own mods folder + own modws.dat from modwsdata.py; end every script with Q, else it runs into the timeout; pad steps need w9 between them).
 - roomkit_cat.py takes about 3 minutes on the Deck (not 1): a full build after a kit change 5 minutes; arbeit/recat.py replaces only the HOUS section of a copy.
+
+## 2026-12-22: town house + church in own rooms, exits of different directions (Deck)
+- Church cells (632, world cells): hall 15..23 x 50..57 $4400 on ground 1, porch 24 x 52 / 55, door cells 24 x 53..54 $2300 (610), in front 25 x 53..54 type 4: a door in the right wall, two lanes. Height map index + 12 = world cell.
+- Back and forth: 1024 door NW (type 4) -> 1025 SW exit: arrived at 24,37 (type 6) with $FF12DE = $0511 (NW for 17 frames); he walks along the edge, the timer reaches 2 on the type 6 cell = HandleFloorDoor $006278 warps back, there SubX < 7 on the type 4 cell fires HandleFloorDoorNW at once. Now: type 6 cell -> direction inward + a full walk (sequence address $FF1870 behind the pair), the cell in front of a house -> one step away. Log line 'arrived at x,y (type t) walking .. turned to ..'.
+- 2nd lane: to_at + lane along the SOURCE exit's axis; lk_or_link now hands over the other exit's axis and width (to_at[2], [3]).
+- Test: stadthaus/game/one.sh NAME town|kirche sw|se TO_EXIT INPUT; start cell of the test room must not be 37,27 (the save's room 700 has its own exit there -> Mercator).

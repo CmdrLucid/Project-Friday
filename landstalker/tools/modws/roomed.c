@@ -42,6 +42,7 @@ static int re_cat_sel = 5, re_item = 0, re_tool = 0, re_hsel = 1, re_coll, re_la
 static int re_xpop, re_xtop;   /* the exit window (user 2026-12-12: 'diesen Exit anklicken und dann die Optionen, wo der hinfuehren soll'): open while an exit is chosen */
 static int re_ppop, re_ppi = -1, re_pprow, re_padd = -1;   /* the PLATFORM window (2026-12-19): open, figure index, pad row; re_padd = the platform getting waypoints by clicks (-1 none) */
 static int re_selt = -1, re_tpop, re_tprow, re_tdrag, re_tclick = -1, re_tswn = -1;   /* re_tswn: the switch whose name is being typed (2026-12-18) */   /* trigger areas (2026-12-18): the area chosen in 'Triggers', its window open, the pad's row there, a mouse drag drawing a new area */
+static int re_hkit;   /* the house type drawn / clicked last (never the church): the door / window / extras cards show its parts */
 static int re_hpop, re_hoi = -1, re_hprow;   /* the HOUSE window (2026-12-21): open, house index, pad row */
 static int re_hdrag(void); static int re_hexit(const lkr_hspec *h, int k); static void re_hexdel(int i); static void re_happly(int x, int y, int tool); static void re_hfront(const lkr_hspec *h, int k, int *x, int *y, int *dir);
 static int re_selx = -1;   /* the exit chosen with a click in 'Exits' (its target and Delete in the panel; user 2026-12-12) */
@@ -82,7 +83,7 @@ static const char *re_elname(const char *n) {   /* the editor's names of the ele
     if (!strncmp(n, "lad:", 4) && re_cat) { const int i = lkr_ladder(re_cat, n + 4); if (i >= 0) return lk_ws_tr(re_cat->ld[i].label); }
     if (!strcmp(n, "exit")) return lk_ws_tr("Exit");
     if (!strncmp(n, "house:", 6) && re_cat) { for (int i = 0; i < re_cat->nhs; i++) if (!strcmp(re_cat->hs[i].key, n + 6)) return lk_ws_tr(re_cat->hs[i].label); }   /* one card per house kit */
-    if (!strncmp(n, "house_x", 7)) { static const char *const xn[LKX_N] = { "Roof hood", "Shutter", "Sign: items", "Sign: weapons", "Sign: inn (gold)", "Sign: inn (silver)", "Blue cloth", "Door bell", "Door skull" }; const int i = n[7] - '0'; return i >= 0 && i < LKX_N ? lk_ws_tr(xn[i]) : n; }
+    if (!strncmp(n, "house_x", 7)) { static const char *const xn[LKX_N] = { "Roof hood", "Shutter", "Sign: items", "Sign: weapons", "Sign: inn (gold)", "Sign: inn (silver)", "Blue cloth", "Door bell", "Door skull", "Small window" }; const int i = n[7] - '0'; return i >= 0 && i < LKX_N ? lk_ws_tr(xn[i]) : n; }
     if (!strcmp(n, "house_door")) return lk_ws_tr("Door");
     if (!strcmp(n, "house_window")) return lk_ws_tr("Window");
     if (!strcmp(n, "house_wood")) return lk_ws_tr("Ridge wood");
@@ -95,7 +96,7 @@ static const char *re_elname(const char *n) {   /* the editor's names of the ele
 }
 static const char *re_cardname(const char *n) {   /* a card's short name: back walls only their colour ('Cave wall (green)' -> 'Green'), the door 'Door' (2026-12-12: the long names did not fit the cards) */
     static char b[48]; if (!strcmp(n, "bw_door") || !strcmp(n, "cave_door")) return lk_ws_tr("Cave door");
-    { static const char *const ck[][2] = { { "trigger", "Trigger area" }, { "chest", "Wooden" }, { "chest_box", "Flat" }, { "crate", "Crate" }, { "switch_round", "Round" }, { "switch_square", "Square" }, { "house_wood", "Ridge wood" }, { "house_x0", "Hood" }, { "house_x1", "Shutter" }, { "house_x2", "Items" }, { "house_x3", "Weapons" }, { "house_x4", "Inn" }, { "house_x5", "Inn 2" }, { "house_x6", "Cloth" }, { "house_x7", "Bell" }, { "house_x8", "Skull" } };   /* cards whose full names did not fit (user 2026-12-18: 'where something is cut off, fix it'): own short card words, ui.json key "card:<item>" (2026-12-18: the box chest's card is 'Flat': in most languages 'box' = the new crate's word) */
+    { static const char *const ck[][2] = { { "trigger", "Trigger area" }, { "chest", "Wooden" }, { "chest_box", "Flat" }, { "crate", "Crate" }, { "switch_round", "Round" }, { "switch_square", "Square" }, { "house_wood", "Ridge" }, { "house_x0", "Hood" }, { "house_x1", "Shutter" }, { "house_x2", "Items" }, { "house_x3", "Arms" }, { "house_x4", "Inn" }, { "house_x5", "Inn 2" }, { "house_x6", "Cloth" }, { "house_x7", "Bell" }, { "house_x8", "Skull" }, { "house_x9", "Small" }, { "house:town", "Town" }, { "house:church", "Church" } };   /* cards whose full names did not fit (user 2026-12-18: 'where something is cut off, fix it'): own short card words, ui.json key "card:<item>" (2026-12-18: the box chest's card is 'Flat': in most languages 'box' = the new crate's word) */
       for (size_t i = 0; i < sizeof ck / sizeof ck[0]; i++) if (!strcmp(n, ck[i][0])) { snprintf(b, sizeof b, "card:%s", n); const char *t = lk_ws_tr(b); return strncmp(t, "card:", 5) ? t : ck[i][1]; } }
     if (!strncmp(n, "bw:", 3) || !strncmp(n, "house:", 6)) { const char *l = re_elname(n), *o = strchr(l, '('), *c = o ? strchr(o, ')') : NULL; if (o && c && c > o + 1) { snprintf(b, sizeof b, "%.*s", (int)(c - o - 1), o + 1); if (b[0] >= 'a' && b[0] <= 'z') b[0] -= 32; return b; } return l; }
     return re_elname(n);
@@ -462,7 +463,8 @@ static const char *re_items(int cat, int k) {   /* palette item k of a category 
         return NULL; }
     if (cat == 2) { static char ln[8][24]; if (k < re_cat->ns) return re_cat->st[k].name; k -= re_cat->ns; if (k < re_cat->nld && k < 8) { snprintf(ln[k], 24, "lad:%s", re_cat->ld[k].name); return ln[k]; } return NULL; }   /* stairs, then the ladder styles (2026-12-13) */
     if (cat == 3) return k == 0 ? "exit" : k == 1 && re_cat->nbw ? "cave_door" : NULL;   /* 'Cave door' (user 2026-12-12): the door in a back wall + its exit in one step */   /* one card 'Exit': an exit looks like the ground it joins (user 2026-12-12); the Destel dirt path look is no longer offered */
-    if (cat == 10) { static char hn[4][32]; static const char *const hk[3] = { "house_door", "house_window", "house_wood" }; if (k < re_cat->nhs && k < 4) { snprintf(hn[k], 32, "house:%s", re_cat->hs[k].key); return hn[k]; } k -= re_cat->nhs; if (k >= 3 && k < 3 + LKX_N && re_cat->nhs && re_cat->hs[0].np >= LKH_XN) { static char xn[LKX_N][12]; snprintf(xn[k - 3], 12, "house_x%d", k - 3); return xn[k - 3]; } return re_cat->nhs && k >= 0 && k < 3 ? hk[k] : NULL; }   /* the house types, then door / window / ridge wood */
+    if (cat == 10) { static char hn[4][32]; static const char *const hk[3] = { "house_door", "house_window", "house_wood" }; if (k < re_cat->nhs && k < 4) { snprintf(hn[k], 32, "house:%s", re_cat->hs[k].key); return hn[k]; } k -= re_cat->nhs; if (!re_cat->nhs || k < 0) return NULL; { const lkr_hspec t = { .style = re_cat->hs[re_hkit].style }; if (k < 2) return hk[k]; k -= 2; if (!t.style && k-- == 0) return hk[2]; if (re_cat->hs[re_hkit].np < LKH_XN) return NULL;   /* (2026-12-22) only the parts the house type drawn last has */
+        for (int q = 0; q < LKX_N; q++) if (lkr_h_has(&t, q) && k-- == 0) { static char xn[LKX_N][12]; snprintf(xn[q], 12, "house_x%d", q); return xn[q]; } } return NULL; }   /* the house types, then door / window / ridge wood */
     if (cat == 5) return k < re_cat->ng ? re_cat->gr[k].key : NULL;
     if (cat == 8) { static const char *const tk[3] = { "trigger", "switch_round", "switch_square" }; if (k == 0) return tk[0]; for (int q = 1, n = 1; q < 3; q++) if (re_cat && lkr_figure_of(re_cat, tk[q]) >= 0 && n++ == k) return tk[q]; return NULL; }   /* 'Trigger area' (2026-12-18) + the floor switches (2026-12-18, catalogue figures 85 / 84, roomkit/figures.json group 'switch') */
     if (RE_FIG(cat)) { const int g = cat == 6 ? 1 : cat == 7 ? 2 : cat == 9 ? 5 : 0; for (int i = 0; i < re_cat->nfig; i++) if (re_cat->fig[i].group == g && strcmp(re_cat->fig[i].key, "miro_2") && k-- == 0) return re_cat->fig[i].key;
@@ -526,27 +528,32 @@ static void re_grow(int x, int y) {   /* floor painted outside: the frame grows 
     m->W = W; m->H = H; }
 /* HOUSES (tab 10, 2026-12-21): card House = a rectangle (drag; pad: A on two corners), a click on a house = its window; cards Door / Window / Ridge wood = a click on a wall / the ridge sets one, again = away */
 static struct { int on, h, kind, side, cell, row, wood, px, hi, hj; } re_hp;   /* hi, hj: the roof cell of a hood there */   /* what the mouse points at (re_hpick); on 0 = the pad: from the cursor cell */
-static int re_hkit;   /* the house type drawn last (the door / window cards show its parts) */
-static int re_hpart(void) { const int n = re_cat ? re_cat->nhs : 1; return re_item < n ? 0 : re_item - n + 1; }   /* the chosen card: 0 a house type, 1 door, 2 window, 3 ridge wood */
-static int re_hdrag(void) { return re_cat_sel == 8 || (re_cat_sel == 10 && re_hpart() == 0); }   /* tabs whose rectangle is dragged */
+static int re_hpart(void) { const char *n = re_cat ? re_items(10, re_item) : NULL; return !n || !strncmp(n, "house:", 6) ? 0 : !strcmp(n, "house_door") ? 1 : !strcmp(n, "house_window") ? 2 : !strcmp(n, "house_wood") ? 3 : 4 + n[7] - '0'; }   /* the chosen card: 0 a house type, 1 door, 2 window, 3 ridge wood, 4.. an extra (LKX_*) */
+static int re_hchurch(void) { return re_cat && re_item < re_cat->nhs && re_cat->hs[re_item].style == 3; }   /* the church card: one size, one click */
+static void re_hsetkit(int k) {   /* the cards change with the house type: the chosen card stays chosen if the new type has it */
+    char n[32]; const char *q = re_items(10, re_item); if (!re_cat || k < 0 || k >= re_cat->nhs || re_cat->hs[k].style == 3 || k == re_hkit) return; snprintf(n, sizeof n, "%s", q ? q : ""); re_hkit = k;
+    if (re_cat_sel != 10 || re_item < re_cat->nhs) return; for (int i = 0; (q = re_items(10, i)); i++) if (!strcmp(q, n)) { re_item = i; return; } re_item = re_cat->nhs; }
+static int re_hdrag(void) { return re_cat_sel == 8 || (re_cat_sel == 10 && re_hpart() == 0 && !re_hchurch()); }   /* tabs whose rectangle is dragged */
 static void re_hfront(const lkr_hspec *h, int k, int *x, int *y, int *dir) { if (h->door[k].side) { *x = h->x + h->w; *y = h->y + h->d - 1 - h->door[k].c; *dir = 3; } else { *x = h->x + h->door[k].c; *y = h->y + h->d; *dir = 0; } }   /* the free cell in front of door k */
 static int re_hexit(const lkr_hspec *h, int k) { int x, y, d; re_hfront(h, k, &x, &y, &d); for (int i = 0; i < re_m.ne; i++) if (re_m.e[i].hd && re_m.e[i].x == x && re_m.e[i].y == y && re_m.e[i].dir == d) return i; return -1; }
 static void re_hexdel(int i) { if (i < 0) return; memmove(&re_m.e[i], &re_m.e[i + 1], (size_t)(re_m.ne - i - 1) * sizeof re_m.e[0]); re_m.ne--; re_selx = -1; re_xpop = 0; }
 static int re_hat(int x, int y) { for (int i = re_m.nh - 1; i >= 0; i--) { const lkr_hspec *h = &re_m.ho[i]; if (x >= h->x && y >= h->y && x < h->x + h->w && y < h->y + h->d) return i; } return -1; }
 static const char *re_hcan(const lkr_hspec *h, int skip) {   /* why a house cannot stand there (NULL = it can) */
-    const re_model *m = &re_m; if (h->w < 3 || h->d < 3) return "A house needs at least 3 x 3 cells."; if (h->w > LKH_MAXW || h->d > LKH_MAXW) return "A house has at most 24 cells per side.";
+    const re_model *m = &re_m; if (h->w < lkr_h_min(h->style) || h->d < lkr_h_min(h->style)) return h->style == 2 ? "A town house needs at least 4 x 4 cells." : "A house needs at least 3 x 3 cells."; if (h->w > LKH_MAXW || h->d > LKH_MAXW) return "A house has at most 24 cells per side.";
     if (h->x < 0 || h->y < 0 || h->x + h->w > m->W || h->y + h->d > m->H) return "The house does not fit into the room.";
     for (int y = h->y; y < h->y + h->d; y++) for (int x = h->x; x < h->x + h->w; x++) if (!m->h[x][y] || m->h[x][y] != m->h[h->x][h->y]) return "A house needs level floor.";
     for (int i = 0; i < m->nh; i++) { const lkr_hspec *q = &m->ho[i]; if (i != skip && h->x < q->x + q->w && q->x < h->x + h->w && h->y < q->y + q->d && q->y < h->y + h->d) return "Another house stands there."; }
     for (int i = 0; i < m->ne; i++) { const re_exit *q = &m->e[i]; if (q->hd && skip >= 0) { int own = 0; for (int k = 0; k < m->ho[skip].nd; k++) if (re_hexit(&m->ho[skip], k) == i) own = 1; if (own) continue; }
         for (int k = 0; k < q->width; k++) { const int x = q->x + ((q->dir == 0 || q->dir == 2) ? k : 0), y = q->y + ((q->dir == 1 || q->dir == 3) ? k : 0); if (x >= h->x && y >= h->y && x < h->x + h->w && y < h->y + h->d) return "An exit is in the way."; } }
     return NULL; }
-static int re_hfrontok(const lkr_hspec *h, int k) { int x, y, d; re_hfront(h, k, &x, &y, &d); return x < re_m.W && y < re_m.H && re_m.h[x][y] == re_m.h[h->x][h->y] && re_hat(x, y) < 0; }
+static int re_hfrontok(const lkr_hspec *h, int k) { int x, y, d; re_hfront(h, k, &x, &y, &d); for (int q = 0; q < lkr_h_dw(h); q++) if (x >= re_m.W || y + q >= re_m.H || re_m.h[x][y + q] != re_m.h[h->x][h->y] || re_hat(x, y + q) >= 0) return 0; return 1; }
+static int re_hclamp(const lkr_hspec *h, int side, int c);
 static int re_hchange(int i, const lkr_hspec *n) {   /* house i gets a new size / height: doors, their exits and windows go along, what no longer fits goes */
     lkr_hspec o = re_m.ho[i], r = *n; int ex[4]; const char *w = re_hcan(n, i); if (w) { re_say(w, WS_RED); return 0; }
     for (int k = 0; k < o.nd; k++) ex[k] = re_hexit(&o, k);
     r.nd = r.nw = r.nx = 0; re_m.ho[i] = r;
-    for (int k = 0; k < o.nd; k++) { r.door[r.nd] = o.door[k]; const int ok = lkr_h_doorok(&r, o.door[k].side, o.door[k].c) && re_hfrontok(&r, r.nd);
+    for (int k = 0; k < o.nd; k++) { r.door[r.nd] = o.door[k]; if (r.style != o.style) { int c = re_hclamp(&r, o.door[k].side, o.door[k].c), near = 0; for (int q = 0; q < r.nd; q++) if (r.door[q].side == o.door[k].side && abs(r.door[q].c - c) < 3) near = 1; if (!near) r.door[r.nd].c = o.door[k].c = (int8_t)c; }   /* another house type: a door too close to a corner moves along (its target stays) */
+        const int ok = lkr_h_doorok(&r, o.door[k].side, o.door[k].c) && re_hfrontok(&r, r.nd);
         if (ok) { if (ex[k] >= 0) { int x, y, d; re_hfront(&r, r.nd, &x, &y, &d); re_m.e[ex[k]].x = x; re_m.e[ex[k]].y = y; } r.nd++; }
         else if (ex[k] >= 0) { re_hexdel(ex[k]); for (int q = k + 1; q < o.nd; q++) if (ex[q] > ex[k]) ex[q]--; } }
     for (int k = 0; k < o.nw; k++) if (lkr_h_free(&r, o.win[k].side, o.win[k].c, o.win[k].fl, -1)) r.win[r.nw++] = o.win[k];
@@ -554,13 +561,13 @@ static int re_hchange(int i, const lkr_hspec *n) {   /* house i gets a new size 
     re_m.ho[i] = r; re_snap(); return 1; }
 static void re_hdel(int i) { if (i < 0 || i >= re_m.nh) return; for (int k = 0; k < re_m.ho[i].nd; k++) re_hexdel(re_hexit(&re_m.ho[i], k)); memmove(&re_m.ho[i], &re_m.ho[i + 1], (size_t)(re_m.nh - i - 1) * sizeof re_m.ho[0]); re_m.nh--; re_hoi = -1; re_hpop = 0; re_snap(); re_say("House taken away.", WS_GREEN); }
 static uint32_t re_hwood(const lkr_hspec *h) { const int n = lkr_h_ridge(h); return (h->nwood < 0 ? 0xFFFFFFFFu : h->wood) & (n >= 32 ? 0xFFFFFFFFu : (1u << n) - 1); }   /* the ridge places with wood */
-static int re_hclamp(const lkr_hspec *h, int side, int c) { const int n = side ? h->d : h->w, lo = h->style == 1 ? 1 : n < 5 ? n / 2 : 2, hi = h->style == 1 ? n - 2 : n < 5 ? n / 2 : n - 3; return c < lo ? lo : c > hi ? hi : c; }
+static int re_hclamp(const lkr_hspec *h, int side, int c) { if (h->style == 3) return LKH_CHDOOR; if (h->style == 2) { const int m = side ? h->d : h->w; return c < 0 ? 0 : c >= m ? m - 1 : c; } const int n = side ? h->d : h->w, lo = h->style == 1 ? 1 : n < 5 ? n / 2 : 2, hi = h->style == 1 ? n - 2 : n < 5 ? n / 2 : n - 3; return c < lo ? lo : c > hi ? hi : c; }
 static void re_hdoorexit(int i, int k) {   /* a door's exit: its window opens; none yet = a new one to the target chosen last / the first possible one */
     re_model *m = &re_m; int e = re_hexit(&m->ho[i], k), to, tx, ty, toe;
     if (e < 0) { if (m->ne >= 16) { re_say("At most 16 exits per room.", WS_RED); return; }
         if (!re_target(re_tsel, &to, &tx, &ty, &toe)) { to = -1; for (int q = 1; q < 200 && to < 0; q++) if (re_target(q, &to, &tx, &ty, &toe)) re_tsel = q; else break; }
         if (to < 0) { re_say("This door stays shut: there is no other room to lead to yet. Make one, then click the door.", WS_GOLD); return; }
-        re_exit *q = &m->e[m->ne]; memset(q, 0, sizeof *q); re_hfront(&m->ho[i], k, &q->x, &q->y, &q->dir); q->width = 1; q->to = to; q->tx = tx; q->ty = ty; q->toe = toe; q->hd = 1; e = m->ne++; re_snap(); }
+        re_exit *q = &m->e[m->ne]; memset(q, 0, sizeof *q); re_hfront(&m->ho[i], k, &q->x, &q->y, &q->dir); q->width = lkr_h_dw(&m->ho[i]); q->to = to; q->tx = tx; q->ty = ty; q->toe = toe; q->hd = 1; e = m->ne++; re_snap(); }
     re_selx = e; re_tsel = 0; { char nb[64]; for (int q = 0; q < 200 && re_target_name(q, nb, sizeof nb); q++) { int t2, a2, b2, e2; if (re_target(q, &t2, &a2, &b2, &e2) && t2 == m->e[e].to && e2 == m->e[e].toe) { re_tsel = q; break; } } }
     re_xpop = 1; re_msg[0] = 0; }
 static int re_hextra(int i, int kind, int side, int cell, int fl, int kd, int tool, int x, int y) {   /* the EXTRAS cards (2026-12-21): set / take away; tool 3 (eraser) 1 = something was under it */
@@ -570,66 +577,78 @@ static int re_hextra(int i, int kind, int side, int cell, int fl, int kd, int to
     for (int q = 0; q < h->nx; q++) { const int k = h->ex[q].kind; if (tool != 3 && k != kd) continue;
         if (k == LKX_HOOD) { if (kind == 2 && abs(h->ex[q].side - hi) + abs(h->ex[q].c - hj) < 1) best = q; continue; }
         if (kind != 1 || h->ex[q].side != side) continue;
-        if (k >= LKX_BELL) { const int col = re_hp.on ? 16 * cell + re_hp.px : 16 * cell + 8; if (col >= 16 * h->ex[q].c - 8 && col < 16 * h->ex[q].c + 24 && fl == 0 && (tool != 3 || !re_hp.on || (re_hp.row > 24 && k == LKX_BELL) || re_hp.row > 34)) best = q; continue; }
+        if (LKX_ISDOOR(k)) { const int col = re_hp.on ? 16 * cell + re_hp.px : 16 * cell + 8; if (col >= 16 * h->ex[q].c - 8 && col < 16 * h->ex[q].c + 24 && fl == 0 && (tool != 3 || !re_hp.on || (re_hp.row > 24 && k == LKX_BELL) || re_hp.row > 34)) best = q; continue; }
         lkr_h_span(h, k, h->ex[q].c, h->ex[q].fl, &a, &b); { const int col = re_hp.on ? 16 * cell + re_hp.px : 16 * cell + 4; if (h->ex[q].fl == fl && col >= a && col < b + 8) best = q; } }
     if (best >= 0) { memmove(&h->ex[best], &h->ex[best + 1], (size_t)(h->nx - best - 1) * sizeof h->ex[0]); h->nx--; re_snap(); return 1; }
     if (tool == 3) return 0;
+    if (!lkr_h_has(h, kd)) { re_say("This house type does not have this part.", WS_GOLD); return 1; }
+    if (kd == LKX_SMALL && kind == 1 && side) { re_say("The small window only fits the left wall.", WS_GOLD); return 1; }
     if (kd == LKX_HOOD ? kind != 2 : kind != 1) { re_say(kd == LKX_HOOD ? "This goes on the roof: click the roof." : "Click a wall of the house.", WS_RED); return 1; }
     if (h->nx >= 24) { re_say("No room for this here.", WS_RED); return 1; }
     if (kd == LKX_HOOD) { side = hi; cell = hj; fl = 0; }
-    else if (kd >= LKX_BELL) { int d = -1; const int col = re_hp.on ? 16 * cell + re_hp.px : 16 * cell + 8; for (int q = 0; q < h->nd; q++) if (h->door[q].side == side && col >= 16 * h->door[q].c - 8 && col < 16 * h->door[q].c + 24) d = q; if (d < 0) { re_say("This belongs to a door: click a door.", WS_RED); return 1; } cell = h->door[d].c; fl = 0; }
-    else { static const int dc[5] = { 0, 1, -1, 2, -2 }; int ok = 0; if (fl > h->up / 2) fl = h->up / 2; if (kd >= LKX_SIGN1 && kd <= LKX_SIGN4 && re_hp.on && re_hp.px >= 8 && !(fl > 0 && lkr_h_doorat(h, side, cell) >= 0)) cell++;   /* (a sign is centred on a cell line) */
+    else if (LKX_ISDOOR(kd)) { int d = -1; const int col = re_hp.on ? 16 * cell + re_hp.px : 16 * cell + 8; for (int q = 0; q < h->nd; q++) if (h->door[q].side == side && col >= 16 * h->door[q].c - 8 && col < 16 * h->door[q].c + 24) d = q; if (d < 0) { re_say("This belongs to a door: click a door.", WS_RED); return 1; } cell = h->door[d].c; fl = 0; }
+    else { static const int dc[5] = { 0, 1, -1, 2, -2 }; int ok = 0; if (fl > lkr_h_fmax(h)) fl = lkr_h_fmax(h); if (h->style != 2 && kd >= LKX_SIGN1 && kd <= LKX_SIGN4 && re_hp.on && re_hp.px >= 8 && !(fl > 0 && lkr_h_doorat(h, side, cell) >= 0)) cell++;   /* (a sign is centred on a cell line) */
         for (int q = 0; q < 5 && !ok; q++) if (lkr_h_exfree(h, kd, side, cell + dc[q], fl, -1)) { cell += dc[q]; ok = 1; } }
     if (!lkr_h_exfree(h, kd, side, cell, fl, -1)) { re_say("No room for this here.", WS_RED); return 1; }
     h->ex[h->nx].kind = (int8_t)kd; h->ex[h->nx].side = (int8_t)side; h->ex[h->nx].c = (int8_t)cell; h->ex[h->nx].fl = (int8_t)fl; h->nx++; re_snap(); return 1; }
 static void re_happly(int x, int y, int tool) {
     re_model *m = &re_m; int i = -1, kind = 0, side = 0, cell = 0, fl = 0, wood = -1, part = re_hpart();
     if (tool == 4) return;
-    if (re_hp.on) { i = re_hp.h; kind = re_hp.kind; side = re_hp.side; cell = re_hp.cell; fl = re_hp.row < 44 ? 0 : (re_hp.row - 12) / 32; wood = re_hp.wood; }
+    if (re_hp.on) { i = re_hp.h; kind = re_hp.kind; side = re_hp.side; cell = re_hp.cell; fl = i >= 0 && m->ho[i].style == 2 ? re_hp.row / 48 : re_hp.row < 44 ? 0 : (re_hp.row - 12) / 32; wood = re_hp.wood; }
     else { i = re_hat(x, y); if (i >= 0) kind = 2;   /* the pad: on the house = its roof, on the cell in front of a wall = that wall */
-        else for (int q = 0; q < m->nh && i < 0; q++) { const lkr_hspec *h = &m->ho[q]; if (y == h->y + h->d && x >= h->x && x < h->x + h->w) { i = q; kind = 1; side = 0; cell = x - h->x; } else if (x == h->x + h->w && y >= h->y && y < h->y + h->d) { i = q; kind = 1; side = 1; cell = h->y + h->d - 1 - y; } } }
+        else for (int q = 0; q < m->nh && i < 0; q++) { const lkr_hspec *h = &m->ho[q]; if (y == h->y + h->d && x >= h->x && x < h->x + h->w) { i = q; kind = 1; side = 0; cell = x - h->x; } else if (x == h->x + h->w && y >= h->y && y < h->y + h->d && (h->style != 3 || (y >= h->y + 3 && y <= h->y + 4))) { i = q; kind = 1; side = 1; cell = h->y + h->d - 1 - y; } } }
     if (re_rect) i = -1;
     if (i >= 0 && (part >= 4 || tool == 3) && re_hextra(i, kind, side, cell, fl, part - 4, tool, x, y)) return;
     if (i < 0) {
         if (part || tool == 3) { re_rect = 0; if (tool != 3) re_say(m->nh ? "Click a wall or the ridge of a house." : "First draw a house.", WS_RED); return; }
+        if (re_hchurch()) { lkr_hspec h; const char *w; if (m->nh >= 16) { re_say("At most 16 houses per room.", WS_RED); return; }   /* the church: one click = its middle; kept inside the room with a free row in front of the porch */
+          memset(&h, 0, sizeof h); h.kit = re_item; h.style = 3; h.w = re_cat->hs[re_item].r0; h.d = re_cat->hs[re_item].dz; h.nwood = -1; h.nd = 1; h.door[0].side = 1; h.door[0].c = LKH_CHDOOR; if (m->W < h.w + 1 || m->H < h.d) { re_say("The church needs a room of at least 11 x 8 cells.", WS_RED); return; }
+          h.x = x - h.w / 2; h.y = y - h.d / 2; if (h.x + h.w + 1 > m->W) h.x = m->W - h.w - 1; if (h.y + h.d > m->H) h.y = m->H - h.d; if (h.x < 0) h.x = 0; if (h.y < 0) h.y = 0;
+          if ((w = re_hcan(&h, -1))) { re_say(w, WS_RED); return; } if (!re_hfrontok(&h, 0)) { re_say("A door needs free floor in front of it.", WS_RED); return; }
+          m->ho[m->nh++] = h; re_snap(); re_hoi = m->nh - 1; re_hpop = 1; re_hprow = 1;   /* 'Done': a second A must not delete it */ re_msg[0] = 0; return; }
         if (!re_rect) { if (m->nh >= 16) { re_say("At most 16 houses per room.", WS_RED); return; } re_rect = 1; re_rx = x; re_ry = y; re_say("House: now the other corner.", WS_GOLD); return; }
-        { lkr_hspec h; const char *w; memset(&h, 0, sizeof h); re_rect = 0; h.x = re_rx < x ? re_rx : x; h.y = re_ry < y ? re_ry : y; h.w = abs(re_rx - x) + 1; h.d = abs(re_ry - y) + 1; h.nwood = -1; h.kit = re_item < re_cat->nhs ? re_item : 0; h.style = re_cat->hs[h.kit].style; re_hkit = h.kit;
+        { lkr_hspec h; const char *w; memset(&h, 0, sizeof h); re_rect = 0; h.x = re_rx < x ? re_rx : x; h.y = re_ry < y ? re_ry : y; h.w = abs(re_rx - x) + 1; h.d = abs(re_ry - y) + 1; h.nwood = -1; h.kit = re_item < re_cat->nhs ? re_item : 0; h.style = re_cat->hs[h.kit].style; re_hsetkit(h.kit);
           if ((w = re_hcan(&h, -1))) { re_say(w, WS_RED); return; }
           m->ho[m->nh++] = h; re_snap(); re_hoi = m->nh - 1; re_hpop = 1; re_hprow = 0; re_msg[0] = 0; } return; }
     { lkr_hspec *h = &m->ho[i]; int k = -1; cell = re_hclamp(h, side, cell);
       if (kind == 1) for (int q = 0; q < h->nd; q++) if (h->door[q].side == side && abs(h->door[q].c - cell) < 1 && fl == 0) k = q;
       if (tool == 3) {   /* the eraser: the door / window / wood under it, else the house */
+          if (h->style == 3) { if (kind == 1 && k >= 0 && re_hexit(h, k) >= 0) { re_hexdel(re_hexit(h, k)); re_snap(); } else if (part == 0) re_hdel(i); return; }   /* the church keeps its porch, only where it leads goes */
           if (kind == 1 && k >= 0) { re_hexdel(re_hexit(h, k)); memmove(&h->door[k], &h->door[k + 1], (size_t)(h->nd - k - 1) * sizeof h->door[0]); h->nd--; re_snap(); return; }
           if (kind == 1) for (int q = 0; q < h->nw; q++) if (h->win[q].side == side && h->win[q].fl == fl && h->win[q].c == cell) { memmove(&h->win[q], &h->win[q + 1], (size_t)(h->nw - q - 1) * sizeof h->win[0]); h->nw--; re_snap(); return; }
           if (kind == 2 && wood >= 0 && (re_hwood(h) >> wood & 1)) { h->wood = re_hwood(h) & ~(1u << wood); h->nwood = 0; re_snap(); return; }
           if (part == 0) re_hdel(i); return; }
       if (kind == 1 && k >= 0 && part <= 1) { re_hdoorexit(i, k); return; }   /* a click on a door: where it leads */
       if (kind == 1 && !h->style && part == 2) for (int q = 0; q < h->nw; q++) if (h->win[q].side == side && h->win[q].fl == fl && h->win[q].c == cell + 1 && re_hp.on && re_hp.px >= 9) cell++;   /* (Massan's round window reaches 7 columns into the cell before) */
-      if (part == 0) { re_hoi = i; re_hpop = 1; re_hprow = 0; re_msg[0] = 0; return; }
-      if (part == 3 && h->style == 1) { re_say("This house type has no ridge wood.", WS_GOLD); return; }
+      if (part == 0) { re_hsetkit(h->kit); re_hoi = i; re_hpop = 1; re_hprow = h->style == 3; re_msg[0] = 0; return; }
+      if (h->style == 3) { re_say("The church stays as it is; its porch is the door.", WS_GOLD); return; }
+      if (part == 3 && h->style) { re_say("This house type has no ridge wood.", WS_GOLD); return; }
       if (part == 3) { uint32_t w = re_hwood(h); const int n = lkr_h_ridge(h); if (kind != 2) { re_say("Ridge wood goes on the ridge, the top of the roof.", WS_RED); return; }
           if (wood < 0 && re_hp.on) { re_say("Ridge wood goes on the ridge, the top of the roof.", WS_RED); return; }
           if (wood < 0) { int c = 0; while (c < n && (w >> c & 1)) c++; if (c >= n) w = 0; else w |= 1u << c; } else w ^= 1u << wood;   /* (pad: one more each time, after the last none) */
           h->wood = w; h->nwood = 0; re_snap(); return; }
       if (kind != 1) { re_say("Click a wall of the house.", WS_RED); return; }
-      if (part == 1) { if (h->nd >= 4) { re_say("At most 4 doors per house.", WS_RED); return; }
+      if (part == 1) { if (h->style == 2) { const int n = side ? h->d : h->w; if (cell < 1) cell = 1; if (cell > n - 2) cell = n - 2; } if (h->nd >= 4) { re_say("At most 4 doors per house.", WS_RED); return; }
           h->door[h->nd].side = (int8_t)side; h->door[h->nd].c = (int8_t)cell; h->door[h->nd].fl = 0;
           for (int q = 0; q < h->nd; q++) if (h->door[q].side == side && abs(h->door[q].c - cell) < 3) { re_say("Too close to the other door.", WS_RED); return; }
           if (!re_hfrontok(h, h->nd)) { re_say("A door needs free floor in front of it.", WS_RED); return; }
-          for (int q = h->nw - 1; q >= 0; q--) if (h->win[q].side == side && (h->style != 1 || !h->win[q].fl) && abs(h->win[q].c - cell) < 2) { memmove(&h->win[q], &h->win[q + 1], (size_t)(h->nw - q - 1) * sizeof h->win[0]); h->nw--; }   /* the window there goes */
+          for (int q = h->nw - 1; q >= 0; q--) if (h->win[q].side == side && (!h->style || !h->win[q].fl) && abs(h->win[q].c - cell) < (h->style == 2 ? 1 : 2)) { memmove(&h->win[q], &h->win[q + 1], (size_t)(h->nw - q - 1) * sizeof h->win[0]); h->nw--; }   /* the window there goes */
+          if (h->style == 2) for (int q = h->nx - 1; q >= 0; q--) if (h->ex[q].side == side && !h->ex[q].fl && h->ex[q].c == cell) { memmove(&h->ex[q], &h->ex[q + 1], (size_t)(h->nx - q - 1) * sizeof h->ex[0]); h->nx--; }   /* (and a sign / small window) */
           h->nd++; re_snap(); re_hdoorexit(i, h->nd - 1); return; }
       for (int q = 0; q < h->nw; q++) if (h->win[q].side == side && h->win[q].fl == fl && h->win[q].c == cell) {   /* again = away (pad: the next storey first) */
           if (!re_hp.on && lkr_h_free(h, side, cell, fl + 1, -1)) { fl++; break; }
           memmove(&h->win[q], &h->win[q + 1], (size_t)(h->nw - q - 1) * sizeof h->win[0]); h->nw--; re_snap(); return; }
-      if (fl > h->up / 2) fl = h->up / 2; if (h->nw >= 24 || !lkr_h_free(h, side, cell, fl, -1)) { re_say("No room for a window here (door or window beside it).", WS_RED); return; }
+      if (fl > lkr_h_fmax(h)) fl = lkr_h_fmax(h); if (h->nw >= 24 || !lkr_h_free(h, side, cell, fl, -1)) { re_say("No room for a window here (door or window beside it).", WS_RED); return; }
       h->win[h->nw].side = (int8_t)side; h->win[h->nw].c = (int8_t)cell; h->win[h->nw].fl = (int8_t)fl; h->nw++; re_snap(); } }
 static int re_hhit(int a) {   /* the house window's lines: 2 r / 2 r + 1 = line r less / more; 10 delete, 11 done */
     if (re_hoi < 0 || re_hoi >= re_m.nh) { re_hpop = 0; return 1; } lkr_hspec h = re_m.ho[re_hoi]; const int d = a & 1 ? 1 : -1; re_msg[0] = 0;
     if (a == 10) { re_hdel(re_hoi); return 1; } if (a == 11) { re_hpop = 0; return 1; }
+    if (h.style == 3) return 1;
     if (a / 2 == 0) h.w += d; else if (a / 2 == 1) h.d += d; else if (a / 2 == 2) { h.up += d; if (h.up < 0 || h.up > LKH_UP) return 1; }
-    else if (a / 2 == 3) { const int n = re_cat ? re_cat->nhs : 1; h.kit = (h.kit + d + n) % n; h.style = re_cat ? re_cat->hs[h.kit].style : 0; re_hkit = h.kit; }
+    else if (a / 2 == 3) { const int n = re_cat ? re_cat->nhs : 1; do h.kit = (h.kit + d + n) % n; while (re_cat && re_cat->hs[h.kit].style == 3); h.style = re_cat ? re_cat->hs[h.kit].style : 0; { const int q = lkr_h_min(h.style); if (h.w < q) h.w = q; if (h.d < q) h.d = q; } if (re_hchange(re_hoi, &h)) re_hsetkit(h.kit); re_hprow = 3; return 1; }
     else { uint32_t w = re_hwood(&h); const int n = lkr_h_ridge(&h); int k; if (d > 0) { for (k = 0; k < n && (w >> k & 1); k++) {} if (k < n) w |= 1u << k; } else { for (k = n - 1; k >= 0 && !(w >> k & 1); k--) {} if (k >= 0) w &= ~(1u << k); } h.wood = w; h.nwood = 0; re_m.ho[re_hoi] = h; re_snap(); return 1; }
     re_hprow = a / 2; re_hchange(re_hoi, &h); return 1; }
+static int re_hrows(const lkr_hspec *h) { return h->style == 3 ? 0 : h->style ? 4 : 5; }   /* lines of the house window */
 static void re_hpick(int mx, int my);
 static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a click; erase = X / right click) */
     re_model *m = &re_m; const int cat = re_cat_sel, tool = erase ? 3 : re_tool; const char *it = re_items(cat, re_item);
@@ -1010,11 +1029,11 @@ static void re_thumb(int x, int y, int w, int h, const char *name, int cat) {   
     if (RE_FIG(cat)) { const int fi = lkr_figure_of(re_cat, name); if (fi < 0) return; re_figdraw(fi, 2, x + w / 2, y + h - 6, w, h, x, y, x + w, y + h);   /* a figure: its front pose, fitted */
         return; }
     if (cat == 10) { static lkc_elem *Ek[4]; static const lkc_cat *Ec; int kt = !strcmp(name, "house_wood") ? 0 : re_hkit; for (int q = 0; q < re_cat->nhs; q++) if (!strncmp(name, "house:", 6) && !strcmp(name + 6, re_cat->hs[q].key)) kt = q; if (kt < 0 || kt > 3) return;
-        if (Ec != re_cat) { for (int q = 0; q < 4; q++) { lkr_house_free(Ek[q]); Ek[q] = NULL; } Ec = re_cat; } lkc_elem *E = Ek[kt]; if (!E) { lkr_hspec h; int16_t *z = NULL; memset(&h, 0, sizeof h); h.w = h.d = 5; h.nwood = -1; h.nd = h.nw = 1; h.door[0].side = 1; h.door[0].c = 2; h.win[0].c = 2; h.kit = kt; h.style = re_cat->hs[kt].style; Ek[kt] = E = lkr_house(re_cat, &h, &z); free(z); }   /* the house cards: a small house / a piece of it */
+        if (Ec != re_cat) { for (int q = 0; q < 4; q++) { lkr_house_free(Ek[q]); Ek[q] = NULL; } Ec = re_cat; } lkc_elem *E = Ek[kt]; if (!E) { lkr_hspec h; int16_t *z = NULL; memset(&h, 0, sizeof h); h.w = h.d = 5; if (re_cat->hs[kt].style == 3) { h.w = re_cat->hs[kt].r0; h.d = re_cat->hs[kt].dz; } h.nwood = -1; h.nd = h.nw = 1; h.door[0].side = 1; h.door[0].c = 2; h.win[0].c = 2; h.kit = kt; h.style = re_cat->hs[kt].style; Ek[kt] = E = lkr_house(re_cat, &h, &z); free(z); }   /* the house cards: a small house / a piece of it */
         if (!strncmp(name, "house_x", 7)) { const int xk = LKH_X0 + (name[7] - '0'), hood = name[7] == '0'; if (xk >= re_cat->hs[kt].np) return; const int pw = re_cat->hs[kt].pc[xk].w, ph = re_cat->hs[kt].pc[xk].h; const uint16_t *pp = re_cat->hs[kt].pc[xk].px; int r0 = ph, r1 = 0;   /* an extra: its piece alone */
             for (int a = 0; a < pw; a++) for (int r = 0; r < ph; r++) if (pp[a * ph + r] != 0xFFFF) { if (r < r0) r0 = r; if (r > r1) r1 = r; } const int hh = r1 - r0 + 1, s2 = pw * 2 <= w && hh * 2 <= h ? 2 : 1;
             for (int r = 0; r < hh * s2 && r < h; r++) for (int a = 0; a < pw * s2; a++) { const uint16_t c = pp[(a / s2) * ph + (hood ? r0 + r / s2 : r1 - r / s2)]; if (c != 0xFFFF) ws_rect(x + (w - pw * s2) / 2 + a, y + (h - hh * s2) / 2 + r, 1, 1, re_rgb(c)); } return; }
-        if (!E) return; const int k = !strcmp(name, "house_door") ? 1 : !strcmp(name, "house_window") ? 2 : !strcmp(name, "house_wood") ? 3 : 0; static const int R[4][4] = { { 0, 0, 160, 134 }, { 96, 56, 144, 116 }, { 12, 56, 60, 112 }, { 52, 4, 108, 40 } };
+        if (!E) return; const int st = re_cat->hs[kt].style, k = !strcmp(name, "house_door") ? 1 : !strcmp(name, "house_window") ? 2 : !strcmp(name, "house_wood") ? 3 : 0; static const int R0[4][4] = { { 0, 0, 160, 134 }, { 96, 56, 144, 116 }, { 12, 56, 60, 112 }, { 52, 4, 108, 40 } }; int R[4][4]; memcpy(R, R0, sizeof R); if (st >= 2) { R[0][2] = E->w; R[0][3] = st == 3 ? E->h : 148; } if (st == 2) { static const int D2[4] = { 96, 64, 144, 128 }, W2[4] = { 16, 60, 64, 116 }; memcpy(R[1], D2, sizeof D2); memcpy(R[2], W2, sizeof W2); }
         const int rw = R[k][2] - R[k][0], rh = R[k][3] - R[k][1]; const double f = (double)rw / w > (double)rh / h ? (double)rw / w : (double)rh / h; const int tw = (int)(rw / f), th = (int)(rh / f);
         for (int j = 0; j < th; j++) for (int i = 0; i < tw; i++) { const int ex = R[k][0] + (int)((i + .5) * f), ey = R[k][1] + (int)((j + .5) * f); if (ex >= E->w || ey >= E->h) continue; const uint16_t c = E->pix[ey * E->w + ex]; if (c != 0xFFFF) ws_rect(x + (w - tw) / 2 + i, y + (h - th) / 2 + j, 1, 1, re_rgb(c)); } return; }
     if (cat == 1) { const lkc_elem *e = lkr_elem(re_cat, name); if (!e) return; int s = 1; while (e->w / s > w || e->h / s > h) s++;
@@ -1630,18 +1649,18 @@ static void lk_re_page(void) {
           re_pill(px + 6, yy, w1, 15, 0xFF6A2A30u); ws_text(px + 13, yy + 1, dt, RE_TXT, 0); ws_hit(px + 6, yy, px + 6 + w1, yy + 15, WSH_RE, REH_PL * 100 + 10, NULL); if (re_pprow == 7) re_frame(px + 4, yy - 2, w1 + 4, 19, WS_GOLD);
           re_pill(px + pw - 6 - w2, yy, w2, 15, RE_CARD); ws_text(px + pw - 6 - w2 + 7, yy + 1, ok, RE_TXT, 0); ws_hit(px + pw - 6 - w2, yy, px + pw - 6, yy + 15, WSH_RE, REH_PL * 100 + 11, NULL); if (re_pprow == 8) re_frame(px + pw - 8 - w2, yy - 2, w2 + 4, 19, WS_GOLD); } }
     if (re_hpop && re_hoi >= 0 && re_hoi < re_m.nh) {   /* the HOUSE window (2026-12-21) */
-        const lkr_hspec *H = &re_m.ho[re_hoi]; char vb[96]; const int NR = H->style == 1 ? 4 : 5, RH = 19, pw = 250 < cw - 16 ? 250 : cw - 16, px = re_cx0 + 8, ph = 30 + NR * RH + 4 + 44 + 24; int hx, hy; re_cellpt(H->x + H->w / 2, H->y + H->d / 2, re_m.h[H->x][H->y], &hx, &hy);
+        const lkr_hspec *H = &re_m.ho[re_hoi]; char vb[96]; const int NR = re_hrows(H), RH = 19, pw = 250 < cw - 16 ? 250 : cw - 16, px = re_cx0 + 8, ph = 30 + NR * RH + 4 + 44 + 24; int hx, hy; re_cellpt(H->x + H->w / 2, H->y + H->d / 2, re_m.h[H->x][H->y], &hx, &hy);
         const int py = (hy - re_vy) / (1 << re_z) > ch / 2 ? re_cy0 + 8 : re_cy1 - ph - 6; int yy = py + 8, nw = 0;   /* (in the half of the picture without the house: it stays visible) */
         re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph; re_pill(px, py, pw, ph, RE_PANEL); re_frame(px, py, pw, ph, RE_LINE);
         ws_text(px + 10, yy, re_cat ? lk_ws_tr(re_cat->hs[H->kit].label) : "", WS_GOLD, pw - 20); snprintf(vb, sizeof vb, "%s %d,%d", lk_ws_tr("Cell"), H->x, H->y); ws_text(px + 10, yy + 11, vb, RE_DIM, pw - 20); yy = py + 30;
-        snprintf(vb, sizeof vb, "%d", H->w); re_srow(px, yy, pw, RH, lk_ws_tr("Left wall"), vb, re_hprow == 0, 0, REH_HS * 100 + 0, REH_HS * 100 + 1, -1, -1, RE_TXT); yy += RH;
+        if (NR) { snprintf(vb, sizeof vb, "%d", H->w); re_srow(px, yy, pw, RH, lk_ws_tr("Left wall"), vb, re_hprow == 0, 0, REH_HS * 100 + 0, REH_HS * 100 + 1, -1, -1, RE_TXT); yy += RH;
         snprintf(vb, sizeof vb, "%d", H->d); re_srow(px, yy, pw, RH, lk_ws_tr("Right wall"), vb, re_hprow == 1, 0, REH_HS * 100 + 2, REH_HS * 100 + 3, -1, -1, RE_TXT); yy += RH;
         snprintf(vb, sizeof vb, "%d", H->up + 1); re_srow(px, yy, pw, RH, lk_ws_tr("House height"), vb, re_hprow == 2, 0, REH_HS * 100 + 4, REH_HS * 100 + 5, -1, -1, RE_TXT); yy += RH;
         for (int k = 0; k < 32; k++) nw += re_hwood(H) >> k & 1;
-        re_srow(px, yy, pw, RH, lk_ws_tr("House type"), re_cat ? re_cardname(re_items(10, H->kit)) : "", re_hprow == 3, 0, REH_HS * 100 + 6, REH_HS * 100 + 7, -1, -1, WS_GOLD); yy += RH;
+        re_srow(px, yy, pw, RH, lk_ws_tr("House type"), re_cat ? re_cardname(re_items(10, H->kit)) : "", re_hprow == 3, 0, REH_HS * 100 + 6, REH_HS * 100 + 7, -1, -1, WS_GOLD); yy += RH; }
         if (NR > 4) { snprintf(vb, sizeof vb, "%d / %d", nw, lkr_h_ridge(H)); re_srow(px, yy, pw, RH, lk_ws_tr("Ridge wood"), vb, re_hprow == 4, 0, REH_HS * 100 + 8, REH_HS * 100 + 9, -1, -1, RE_TXT); yy += RH; }
         ws_rect(px + 1, yy, pw - 2, 1, RE_LINE); yy += 4;
-        ws_wrap(px + 10, yy, pw - 20, 3, lk_ws_trk(re_hprow == 2 ? "From height 3 there is room for a second row of windows, from 5 for a third." : re_hprow == 4 && NR > 4 ? "How many crossed sticks stand on the ridge. With the card 'Ridge wood' you set each one by a click." : "Doors and windows: take their card and click a wall. A click on a door chooses where it leads."), RE_DIM);
+        ws_wrap(px + 10, yy, pw - 20, 3, lk_ws_trk(!NR ? "The church has one size. Take the card 'Door' and click its porch to choose where it leads." : re_hprow == 2 && H->style == 2 ? "From height 4 there is room for a second row of windows, from 7 for a third." : re_hprow == 2 ? "From height 3 there is room for a second row of windows, from 5 for a third." : re_hprow == 4 && NR > 4 ? "How many crossed sticks stand on the ridge. With the card 'Ridge wood' you set each one by a click." : "Doors and windows: take their card and click a wall. A click on a door chooses where it leads."), RE_DIM);
         yy = py + ph - 20;
         { const char *dt = lk_ws_tr("Delete house"), *ok = lk_ws_tr("Done"); const int w1 = ws_tw(dt) + 14, w2 = ws_tw(ok) + 14;
           re_pill(px + 6, yy, w1, 15, 0xFF6A2A30u); ws_text(px + 13, yy + 1, dt, RE_TXT, 0); ws_hit(px + 6, yy, px + 6 + w1, yy + 15, WSH_RE, REH_HS * 100 + 10, NULL); if (re_hprow == NR) re_frame(px + 4, yy - 2, w1 + 4, 19, WS_GOLD);
@@ -1809,7 +1828,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
     case REH_CAT: if (arg == 99) { re_ddopen = !re_ddopen; return 1; }   /* the category line: open / close its list */
                   re_ddopen = 0; re_pin = 1; re_selx = -1; re_selt = -1; re_tpop = 0;   /* a click on a category opens the drawer */
                   re_tocat(arg); return 1;
-    case REH_ITEM: re_item = arg; if (re_cat_sel == 10 && re_cat && arg < re_cat->nhs) re_hkit = arg; if (re_cat_sel == 10) { static const char *const H[5] = { "Drag a rectangle on the floor (pad: A on two corners). Click a house to change it.", "Click a wall to set a door, click the door to choose where it leads.", "Click a wall to set a window, click it again to take it away.", "Click the ridge of a roof to set wood, click it again to take it away.", "Click a wall or the roof to set it, click it again to take it away." }; re_say(H[re_hpart() < 4 ? re_hpart() : 4], WS_GOLD); } if (re_all && re_cat_sel != 5) { re_all = 0; re_focus = 0; }   /* a card on 'Show all' of a tab: taken, the page closes (2026-12-14) */ if (re_cat_sel == 3 && re_items(3, arg)) re_say(!strcmp(re_items(3, arg), "cave_door") ? "Cave door: click a back wall; then choose where it leads." : "Click the room edge for a new exit, or an exit to change it.", WS_GOLD); if (re_cat_sel == 0 && re_items(0, arg)) { const char *it0 = re_items(0, arg); if (0) {} else if (!strncmp(it0, "bw:", 3)) re_say("Back walls go on the back edges of the room (top left / top right).", WS_GOLD); } if (re_cat_sel == 5 && re_cat && arg < re_cat->ng) { re_cvar[re_cardof[arg]] = arg - re_cfirst[re_cardof[arg]]; if (re_all) re_all = 0; } if (re_tool == 3 || re_tool == 4) re_tool = 0; return 1;
+    case REH_ITEM: re_item = arg; if (re_cat_sel == 10 && re_cat && arg < re_cat->nhs) re_hsetkit(arg); if (re_cat_sel == 10 && re_hchurch()) re_say("Click where the middle of the church shall be.", WS_GOLD); else if (re_cat_sel == 10) { static const char *const H[5] = { "Drag a rectangle on the floor (pad: A on two corners). Click a house to change it.", "Click a wall to set a door, click the door to choose where it leads.", "Click a wall to set a window, click it again to take it away.", "Click the ridge of a roof to set wood, click it again to take it away.", "Click a wall or the roof to set it, click it again to take it away." }; re_say(H[re_hpart() < 4 ? re_hpart() : 4], WS_GOLD); } if (re_all && re_cat_sel != 5) { re_all = 0; re_focus = 0; }   /* a card on 'Show all' of a tab: taken, the page closes (2026-12-14) */ if (re_cat_sel == 3 && re_items(3, arg)) re_say(!strcmp(re_items(3, arg), "cave_door") ? "Cave door: click a back wall; then choose where it leads." : "Click the room edge for a new exit, or an exit to change it.", WS_GOLD); if (re_cat_sel == 0 && re_items(0, arg)) { const char *it0 = re_items(0, arg); if (0) {} else if (!strncmp(it0, "bw:", 3)) re_say("Back walls go on the back edges of the room (top left / top right).", WS_GOLD); } if (re_cat_sel == 5 && re_cat && arg < re_cat->ng) { re_cvar[re_cardof[arg]] = arg - re_cfirst[re_cardof[arg]]; if (re_all) re_all = 0; } if (re_tool == 3 || re_tool == 4) re_tool = 0; return 1;
     case REH_TOOL: re_tool = arg; re_rect = 0; return 1;
     case REH_H: if (arg == 0) re_hsel = RE_HOLE; else re_hstep(arg == 1 ? -1 : 1); if (re_cat_sel != 0) { re_cat_sel = 0; re_item = 0; } return 1;   /* 0 = hole, 1 = lower, 2 = higher */
     case REH_LAY: re_lay[arg] = !re_lay[arg]; if (arg == 1) re_dirty = 1; if (arg == 4) re_view = 0; return 1;   /* (Plan: the view centres on the cursor again) */
@@ -1964,7 +1983,7 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
             if ((ve & 4u) && r >= 4 && r < 4 + npg) return re_hit(REH_FPDEL * 100 + r - 4);
             return re_poll(); }
         if (re_hpop && re_hoi >= 0 && re_hoi < re_m.nh) {   /* the house window has the pad (2026-12-21) */
-            const int NR = re_m.ho[re_hoi].style == 1 ? 4 : 5; if (ed & U) { if (re_hprow > 0) re_hprow--; return 1; } if (ed & D) { if (re_hprow < NR + 1) re_hprow++; return 1; }
+            const int NR = re_hrows(&re_m.ho[re_hoi]); if (ed & U) { if (re_hprow > 0) re_hprow--; return 1; } if (ed & D) { if (re_hprow < NR + 1) re_hprow++; return 1; }
             if (ed & (Lf | Rt)) { if (re_hprow >= NR) { re_hprow = (ed & Rt) ? NR + 1 : NR; return 1; } return re_hit(REH_HS * 100 + 2 * re_hprow + ((ed & Rt) ? 1 : 0)); }
             if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) return re_hit(REH_HS * 100 + (re_hprow == NR ? 10 : re_hprow == NR + 1 ? 11 : 2 * re_hprow + 1));
             if (ve & 4u) return re_hit(REH_HS * 100 + 10);
