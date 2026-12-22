@@ -55,7 +55,7 @@ typedef struct { unsigned char *buf; int nb; const uint16_t *blocks; int grass; 
   const uint8_t *borgk, *borg; uint32_t nborgk;   /* BORG (texture mods in own rooms, tools/roomkit_cat.py Blocks.borg): keys (u32 key, u16 palette room, u16 0), per block 256 x u32 origin */
   int nld; struct lkc_ladder { char name[16], label[32]; const uint16_t *mid, *bot; } ld[8];   /* LADR (roomkit/ladders.json): ladder styles, two 16 x 16 pieces (0xFFFF = see-through) */
   int nfl; struct lkc_flame { int el, nf, delay, lx, ly, lz, own, n; uint32_t kind; const uint16_t *px; } *fl;   /* FLAM (2026-12-22): flames of elements, own part: n pixels of 2 + nf words (u, v in the element's picture, colour per frame, 0xFFFF = see-through), light point from the cell's corner */
-  int nkw, nto; struct lkc_kwall { char key[24], label[32], origin[32]; int nt; const uint16_t *px; struct lkc_kside { int n[7], dw, drows, dtop, dex; const uint16_t *t[7], *skull, *demon, *door; } s[2]; } kw[4];   /* KWAL (2026-12-22): KIT WALLS, back walls as a grid of 16 x 16 tiles (unfolded), side 0 = right, 1 = left; t: LKW_* lists */
+  int nkw, nto; struct lkc_kwall { char key[24], label[32], origin[32]; int nt; const uint16_t *px; struct lkc_kside { int n[7]; const uint16_t *t[7], *skull, *demon; struct { int w, rows, top, ex; const uint16_t *t; } d[2]; } s[2]; } kw[4];   /* KWAL (2026-12-22): KIT WALLS, back walls as a grid of 16 x 16 tiles (unfolded), side 0 = right, 1 = left; t: LKW_* lists */
   struct lkc_torch { char key[16], label[32]; int x0[2], y0[2], w[2], h[2]; const uint16_t *px[2]; } to[4];   /* wall torches (pixels from the foot point); their flames = fl with el 0xFF00 | torch * 2 + side */
   int nhs; struct lkc_house { char key[24], label[32]; int r0, dz, foot, low, style, np; struct { int w, h, off; const uint16_t *px; } pc[56]; lkc_elem *mesh; } hs[4];   /* mesh: the light model of a building of fixed size (style 3, the church) */   /* HOUS (roomkit/houses.json, 2026-12-21): house kits, pieces in the order of LKH_* below; walls unfolded (w columns x h rows above the foot line, column by column), roof tiles / wood also column by column, rows from the top */
   int nbw; uint8_t bwp[13]; struct lkc_bwall { char key[24], label[32], origin[32], floor[24]; const uint16_t *bg, *mi, *fg; } bw[8];
@@ -96,13 +96,13 @@ static lkc_cat *lkc_load(const char *path) {
     else if (!strcmp(tag, "FLAM")) { uint16_t n; RD(uint16_t, n); c->nfl = n; c->fl = (struct lkc_flame *)calloc((size_t)n + 1, sizeof *c->fl);
       for (i = 0; i < n; i++) { struct lkc_flame *q = &c->fl[i]; uint16_t h3[3]; int16_t l4[4]; uint32_t np; for (k = 0; k < 3; k++) RD(uint16_t, h3[k]); for (k = 0; k < 4; k++) RD(int16_t, l4[k]); RD(uint32_t, q->kind); RD(uint32_t, np);
         q->el = h3[0]; q->nf = h3[1] < 1 ? 1 : h3[1]; q->delay = h3[2] < 1 ? 1 : h3[2]; q->lx = l4[0]; q->ly = l4[1]; q->lz = l4[2]; q->own = l4[3]; q->n = (int)np; q->px = (const uint16_t *)p; p += (size_t)np * 2 * (2 + (size_t)q->nf); if (p > se) goto bad; } }
-    else if (!strcmp(tag, "KWAL")) { uint8_t m; int w, q, s2; RD(uint8_t, m); c->nkw = m > 4 ? 4 : m;   /* kit walls (roomkit/kitwalls.json, tools/roomkit_cat.py kit_walls) */
+    else if (!strcmp(tag, "KWA2")) { uint8_t m; int w, q, s2; RD(uint8_t, m); c->nkw = m > 4 ? 4 : m;   /* kit walls (roomkit/kitwalls.json, tools/roomkit_cat.py kit_walls) */
       for (w = 0; w < c->nkw; w++) { struct lkc_kwall *K = &c->kw[w]; uint16_t n; if (p + 88 > se) goto bad; memcpy(K->key, p, 24); K->key[23] = 0; memcpy(K->label, p + 24, 32); K->label[31] = 0; memcpy(K->origin, p + 56, 32); K->origin[31] = 0; p += 88;
         RD(uint16_t, n); K->nt = n; K->px = (const uint16_t *)p; p += 512 * (size_t)n; if (p > se) goto bad;
         for (s2 = 0; s2 < 2; s2++) { struct lkc_kside *S = &K->s[s2]; uint8_t b4[4];
           for (q = 0; q < 7; q++) { uint8_t nn; RD(uint8_t, nn); S->n[q] = nn; S->t[q] = (const uint16_t *)p; p += 2 * (size_t)nn; if (p > se) goto bad; }
-          S->skull = (const uint16_t *)p; p += 8; S->demon = (const uint16_t *)p; p += 50; if (p > se) goto bad; for (q = 0; q < 4; q++) RD(uint8_t, b4[q]); S->dw = b4[0]; S->drows = b4[1]; S->dtop = b4[2]; S->dex = b4[3];
-          S->door = (const uint16_t *)p; p += 2 * (size_t)S->dw * (S->drows + (S->dtop ? 1 : 0)); if (p > se) goto bad; } }
+          S->skull = (const uint16_t *)p; p += 8; S->demon = (const uint16_t *)p; p += 50; if (p > se) goto bad; for (k = 0; k < 2; k++) { for (q = 0; q < 4; q++) RD(uint8_t, b4[q]); S->d[k].w = b4[0]; S->d[k].rows = b4[1]; S->d[k].top = b4[2]; S->d[k].ex = b4[3];   /* d: 0 = the door, 1 = the narrow one (w 0 = none) */
+            S->d[k].t = (const uint16_t *)p; p += 2 * (size_t)S->d[k].w * (S->d[k].rows + (S->d[k].top ? 1 : 0)); if (p > se) goto bad; } } }
       RD(uint8_t, m); c->nto = m > 4 ? 4 : m;
       for (w = 0; w < c->nto; w++) { struct lkc_torch *T = &c->to[w]; if (p + 48 > se) goto bad; memcpy(T->key, p, 16); T->key[15] = 0; memcpy(T->label, p + 16, 32); T->label[31] = 0; p += 48;
         for (s2 = 0; s2 < 2; s2++) { int16_t a2; uint16_t b2; RD(int16_t, a2); T->x0[s2] = a2; RD(int16_t, a2); T->y0[s2] = a2; RD(uint16_t, b2); T->w[s2] = b2; RD(uint16_t, b2); T->h[s2] = b2; T->px[s2] = (const uint16_t *)p; p += 2 * (size_t)T->w[s2] * T->h[s2]; if (p > se) goto bad; } } }
@@ -615,22 +615,22 @@ static void lkr_house_free(lkc_elem *m) { if (!m) return; free(m->pix); free(m->
 enum { LKW_PCAP, LKW_PIL, LKW_PFOOT, LKW_BCAP, LKW_BR, LKW_BFOOT, LKW_ORN };
 enum { LKP_PILLAR, LKP_ORN, LKP_SKULL, LKP_DEMON, LKP_TORCH };   /* LKP_TORCH + i = catalogue torch i */
 typedef struct { int8_t side, q, k, kind; } lkr_wpart;
-typedef struct { int8_t set[2][64]; int8_t up[2][64]; uint8_t door[2][64]; int np; lkr_wpart part[96]; } lkr_kwalls;   /* set: -1 none; door: 1 = a door starts here */
+typedef struct { int8_t set[2][64]; int8_t up[2][64]; uint8_t door[2][64]; int np; lkr_wpart part[96]; } lkr_kwalls;   /* set: -1 none; door: 1 = a door starts here, 2 = a narrow one */
 static int lkr_kwset(const lkc_cat *c, const char *n) { int i; if (!n) return -1; for (i = 0; i < c->nkw; i++) if (!strcmp(c->kw[i].key, n)) return i; return -1; }
 static int lkr_wpkind(const lkc_cat *c, const char *n) { static const char *const nm[4] = { "pillar", "ornament", "skull", "demon" }; int i; if (!n) return -1; for (i = 0; i < 4; i++) if (!strcmp(nm[i], n)) return i; for (i = 0; i < c->nto; i++) if (!strcmp(c->to[i].key, n)) return LKP_TORCH + i; return -1; }
 static void lkr_wpsize(int kind, int *w, int *h) { *w = kind == LKP_SKULL ? 2 : kind == LKP_DEMON ? 5 : 1; *h = *w; if (kind >= LKP_TORCH) *h = 2; }
 static int lkr_kwpillar(const lkr_kwalls *K, int sd, int q) {   /* 1 = a pillar column (before doors and pictures cover it) */
   int i, a0 = q, a1 = q, on; if (q < 0 || q > 63 || K->set[sd][q] < 0) return 0; while (a0 > 0 && K->set[sd][a0 - 1] >= 0) a0--; while (a1 < 63 && K->set[sd][a1 + 1] >= 0) a1++;
   on = q == a0 || q == a1 || ((q - a0) % 4 == 0 && a1 - q > 1);
-  if (on && q != a0 && q != a1) { for (i = 1; i < 5 && q - i + 1 >= 0; i++) if (K->door[sd][q - i + 1] && i <= (sd ? 3 : 4)) on = 0;   /* an own pillar never shows behind a door or a picture */
+  if (on && q != a0 && q != a1) { for (i = 1; i < 5 && q - i + 1 >= 0; i++) if (K->door[sd][q - i + 1] && i <= (K->door[sd][q - i + 1] == 2 ? 3 : 4)) on = 0;   /* an own pillar never shows behind a door or a picture */
     for (i = 0; i < K->np; i++) if (K->part[i].side == sd && (K->part[i].kind == LKP_SKULL || K->part[i].kind == LKP_DEMON) && q >= K->part[i].q && q < K->part[i].q + (K->part[i].kind == LKP_SKULL ? 2 : 5)) on = 0; }
   for (i = 0; i < K->np; i++) if (K->part[i].side == sd && K->part[i].q == q && K->part[i].kind == LKP_PILLAR) on = !on; return on; }
-static int lkr_kwdoor(const lkc_cat *c, const lkr_kwalls *K, int sd, int q) {   /* column of a door in cell q, -1 none */
-  int d; for (d = 0; d < 6 && q - d >= 0; d++) if (K->door[sd][q - d] && K->set[sd][q - d] >= 0 && d < c->kw[K->set[sd][q - d]].s[sd].dw) return d; return -1; }
+static int lkr_kwdoor(const lkc_cat *c, const lkr_kwalls *K, int sd, int q, int *kd) {   /* column of a door in cell q, -1 none; *kd = 0 the door, 1 the narrow one */
+  int d; for (d = 0; d < 6 && q - d >= 0; d++) if (K->door[sd][q - d] && K->set[sd][q - d] >= 0) { *kd = K->door[sd][q - d] == 2; if (d < c->kw[K->set[sd][q - d]].s[sd].d[*kd].w) return d; } return -1; }
 static int lkr_kwtile(const lkc_cat *c, const lkr_kwalls *K, int sd, int q, int k, int foot, int *lint) {   /* the tile of cell q, row k (above the ground; foot = the lowest row drawn); *lint = lintel tile whose lowest px rows lie over it */
-  const struct lkc_kside *S = &c->kw[K->set[sd][q]].s[sd]; const int up = K->up[sd][q], d = lkr_kwdoor(c, K, sd, q); int i, w, h; unsigned v = (unsigned)(q * 7 + k * 13 + sd * 5 + (q * k) * 3); *lint = -1;
-  if (d >= 0 && k >= 0 && k < S->drows) return S->door[k * S->dw + d];
-  if (d >= 0 && S->dtop && k == S->drows) *lint = S->door[k * S->dw + d];
+  const struct lkc_kside *S = &c->kw[K->set[sd][q]].s[sd]; int dk = 0; const int up = K->up[sd][q], d = lkr_kwdoor(c, K, sd, q, &dk); int i, w, h; unsigned v = (unsigned)(q * 7 + k * 13 + sd * 5 + (q * k) * 3); *lint = -1;
+  if (d >= 0 && k >= 0 && k < S->d[dk].rows) return S->d[dk].t[k * S->d[dk].w + d];
+  if (d >= 0 && S->d[dk].top && k == S->d[dk].rows) *lint = S->d[dk].t[k * S->d[dk].w + d];
   for (i = K->np - 1; i >= 0; i--) { const lkr_wpart *P = &K->part[i]; if (P->side != sd || P->kind == LKP_PILLAR || P->kind >= LKP_TORCH) continue; lkr_wpsize(P->kind, &w, &h);
     if (q >= P->q && q < P->q + w && k >= P->k && k < P->k + h) { const int a = q - P->q, b = k - P->k; return P->kind == LKP_ORN ? S->t[LKW_ORN][0] : P->kind == LKP_SKULL ? S->skull[b * 2 + a] : S->demon[b * 5 + a]; } }
   if (lkr_kwpillar(K, sd, q)) { if (k == foot) return S->t[LKW_PFOOT][q % S->n[LKW_PFOOT]]; if (k == up - 1) return S->t[LKW_PCAP][0]; return S->t[LKW_PIL][(unsigned)(k + q + 64) % 3 % (unsigned)S->n[LKW_PIL]]; }
@@ -640,7 +640,7 @@ static void lkr_kwread(const lkc_cat *c, const lkj *spec, lkr_kwalls *K) {
   lkj *a, *e; int q; memset(K, 0, sizeof *K); memset(K->set, -1, sizeof K->set); if (!c->nkw) return;
   for (e = (a = lkj_get(spec, "walls")) ? a->v : NULL; e; e = e->next) { lkj *sd = lkj_at(e, 0), *nm = lkj_at(e, 3); const int side = sd && sd->s && sd->s[0] == 'L', st = lkr_kwset(c, nm && nm->s ? nm->s : NULL); int up = lkj_i(e, 4, 6); if (st < 0) continue; if (up < 3) up = 3; if (up > 14) up = 14;
     for (q = lkj_i(e, 1, 0); q <= lkj_i(e, 2, -1); q++) if (q >= 0 && q < 64) { K->set[side][q] = (int8_t)st; K->up[side][q] = (int8_t)up; } }
-  for (e = (a = lkj_get(spec, "wdoors")) ? a->v : NULL; e; e = e->next) { lkj *sd = lkj_at(e, 0); q = lkj_i(e, 1, -1); if (q >= 1 && q < 64) K->door[sd && sd->s && sd->s[0] == 'L'][q - 1] = 1; }   /* "wdoors" names the first cell of the opening (= its exit); a kit door's frame starts one cell before */
+  for (e = (a = lkj_get(spec, "wdoors")) ? a->v : NULL; e; e = e->next) { lkj *sd = lkj_at(e, 0); q = lkj_i(e, 1, -1); if (q >= 1 && q < 64) K->door[sd && sd->s && sd->s[0] == 'L'][q - 1] = lkj_i(e, 2, 0) == 1 ? 2 : 1; }   /* "wdoors" names the first cell of the opening (= its exit); a kit door's frame starts one cell before */
   for (e = (a = lkj_get(spec, "wparts")) ? a->v : NULL; e && K->np < 96; e = e->next) { lkj *sd = lkj_at(e, 0), *nm = lkj_at(e, 3); const int kd = lkr_wpkind(c, nm && nm->s ? nm->s : NULL); lkr_wpart *P = &K->part[K->np];
     if (kd < 0) { fprintf(stderr, "compose: unknown wall part '%s'\n", nm && nm->s ? nm->s : "?"); continue; } P->side = (int8_t)(sd && sd->s && sd->s[0] == 'L'); P->q = (int8_t)lkj_i(e, 1, 0); P->k = (int8_t)lkj_i(e, 2, 0); P->kind = (int8_t)kd; if (P->q < 0 || P->q > 63) continue; K->np++; }
 }
@@ -981,7 +981,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
       for (sd = 0; sd < 2; sd++) for (q = 0; q < 64; q++) if (KW.set[sd][q] >= 0) { const struct lkc_kwall *K = &c->kw[KW.set[sd][q]]; const int hq = sd ? lkr_get(&hm, 0, q) : lkr_get(&hm, q, 0), foot = hq == LKR_NONE || hq > g ? 0 : hq - g; int kk, a2, b2, li;
           if (hq == LKR_NONE) continue;
           for (kk = foot; kk < KW.up[sd][q]; kk++) { const int t = lkr_kwtile(c, &KW, sd, q, kk, foot, &li);
-            for (b2 = 0; b2 < 16; b2++) for (a2 = 0; a2 < 16; a2++) { const int cc = 16 * q + (sd ? 15 - a2 : a2), uu = sd ? -1 - cc : cc, vv = cc / 2 - 1 - (16 * kk + 15 - b2) - 16 * g; const uint16_t *tp = K->px + 256 * (size_t)(li >= 0 && b2 >= 16 - K->s[sd].dtop ? li : t); KWPUT(uu, vv, tp[b2 * 16 + a2] & 0x1FF, KWZ(uu, vv)); } } }
+            for (b2 = 0; b2 < 16; b2++) for (a2 = 0; a2 < 16; a2++) { const int cc = 16 * q + (sd ? 15 - a2 : a2), uu = sd ? -1 - cc : cc, vv = cc / 2 - 1 - (16 * kk + 15 - b2) - 16 * g; const uint16_t *tp = K->px + 256 * (size_t)(li >= 0 && b2 >= 16 - K->s[sd].d[0].top ? li : t); KWPUT(uu, vv, tp[b2 * 16 + a2] & 0x1FF, KWZ(uu, vv)); } } }
       for (i = 0; i < KW.np; i++) if (KW.part[i].kind >= LKP_TORCH) { const lkr_wpart *P = &KW.part[i]; const int ti = P->kind - LKP_TORCH; const struct lkc_torch *T = &c->to[ti]; int a2, b2, cu, cv, t; sd = P->side; if (KW.set[sd][P->q] < 0) continue;
           cu = sd ? -(16 * P->q + 8) : 16 * P->q + 8; cv = (16 * P->q + 8) / 2 - 16 * P->k - 16 * g;   /* the foot point: the middle of the cell */
           for (k = 0; k < c->nfl && k < 16; k++) if (c->fl[k].el == (0xFF00 | (ti * 2 + sd))) { const struct lkc_flame *F = &c->fl[k];

@@ -1,5 +1,5 @@
 {
- "about": "Kit walls (2026-12-22, tools/palacestudy/README.md): back walls of own rooms as a 16 x 16 px grid, one tile = 1 cell along the wall x 1 height step, any length and height. A tile = [room, x, y, z, q, k]: the wall of that room whose corner floor cell is x, y at height z, q cells from the corner, k rows above the foot, unfolded (column along the wall, row above the 2:1 foot line). Sides drawn separately: R = right wall (y = 0), L = left wall (x = 0). skull 2 x 2, demon 5 x 5 (rows from below), door: 'top' = that many px of the row above belong to the lintel, exit_w = lanes of its exit (from the door's 2nd cell). torches: foot pixel 'at' (room picture), rows [dy, [dx ...]]; 'mirror' = the other side flipped. Positions only, the pixels come from the player's ROM.",
+ "about": "Kit walls (2026-12-22, tools/palacestudy/README.md): back walls of own rooms as a 16 x 16 px grid, one tile = 1 cell along the wall x 1 height step, any length and height. A tile = [room, x, y, z, q, k]: the wall of that room whose corner floor cell is x, y at height z, q cells from the corner, k rows above the foot, unfolded (column along the wall, row above the 2:1 foot line). Sides drawn separately: R = right wall (y = 0), L = left wall (x = 0). skull 2 x 2, demon 5 x 5 (rows from below), door: 'top' = that many px of the row above belong to the lintel, exit_w = lanes of its exit (from the door's 2nd cell); door1 = a narrow door (left wall only). torches: foot pixel 'at' (room picture), rows [dy, [dx ...]]; 'mirror' = the other side flipped. Positions only, the pixels come from the player's ROM.",
  "sets": [
   {
    "key": "palace",
@@ -127,6 +127,30 @@
       [128, 17, 17, 2, 5, 4]
      ],
      "door": {
+      "w": 4,
+      "rows": 3,
+      "top": 3,
+      "exit_w": 2,
+      "tiles": [
+       [137, 6, 6, 5, 1, 0],
+       [137, 6, 6, 5, 2, 0],
+       [137, 6, 6, 5, 3, 0],
+       [137, 6, 6, 5, 4, 0],
+       [137, 6, 6, 5, 1, 1],
+       [137, 6, 6, 5, 2, 1],
+       [137, 6, 6, 5, 3, 1],
+       [137, 6, 6, 5, 4, 1],
+       [137, 6, 6, 5, 1, 2],
+       [137, 6, 6, 5, 2, 2],
+       [137, 6, 6, 5, 3, 2],
+       [137, 6, 6, 5, 4, 2],
+       [137, 6, 6, 5, 1, 3],
+       [137, 6, 6, 5, 2, 3],
+       [137, 6, 6, 5, 3, 3],
+       [137, 6, 6, 5, 4, 3]
+      ]
+     },
+     "door1": {
       "w": 3,
       "rows": 4,
       "top": 0,

@@ -4972,6 +4972,26 @@
   "ko": "높이",
   "ja": "たかさ"
  },
+ "Narrow door": {
+  "de": "Schmale Tür",
+  "fr": "Porte étroite",
+  "es": "Puerta estrecha",
+  "it": "Porta stretta",
+  "ru": "Узкая дверь",
+  "uk": "Вузькі двері",
+  "ko": "좁은 문",
+  "ja": "せまい とびら"
+ },
+ "The narrow door only fits the left palace wall.": {
+  "de": "Die schmale Tür passt nur in die linke Palastwand.",
+  "fr": "La porte étroite ne va que dans le mur gauche du palais.",
+  "es": "La puerta estrecha solo va en el muro izquierdo del palacio.",
+  "it": "La porta stretta va solo nel muro sinistro del palazzo.",
+  "ru": "Узкая дверь подходит только к левой стене дворца.",
+  "uk": "Вузькі двері підходять лише до лівої стіни палацу.",
+  "ko": "좁은 문은 왼쪽 궁전 벽에만 맞습니다.",
+  "ja": "せまい とびらは ひだりの かべだけです。"
+ },
  "Cave door": {
   "de": "Höhlentür",
   "fr": "Porte de grotte",

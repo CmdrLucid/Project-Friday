@@ -304,7 +304,8 @@ def kit_walls(rom):   # section KWAL (2026-12-22, roomkit/kitwalls.json): u8 n s
         for sd in 'RL':
             K = S['sides'][sd]; l16 = lambda L: struct.pack('<%dH' % len(L), *[tid(sd, t) for t in L])
             for n in ('pcap', 'pil', 'pfoot', 'bcap', 'br', 'bfoot', 'orn'): body += struct.pack('<B', len(K[n])) + l16(K[n])
-            D = K['door']; body += l16(K['skull']) + l16(K['demon']) + struct.pack('<4B', D['w'], D['rows'], D['top'], D['exit_w']) + l16(D['tiles'])
+            body += l16(K['skull']) + l16(K['demon'])
+            for D in (K['door'], K.get('door1', {'w': 0, 'rows': 0, 'top': 0, 'exit_w': 0, 'tiles': []})): body += struct.pack('<4B', D['w'], D['rows'], D['top'], D['exit_w']) + l16(D['tiles'])   # the door, then the narrow one (w 0 = none)
         out += z(S['key'], 24) + z(S['label'], 32) + z(S['origin'], 32) + struct.pack('<H', len(data)) + b''.join(struct.pack('<256H', *p) for p in data) + body
     out += struct.pack('<B', len(J['torches'])); FLC = {rgb9(c) for c in ((252, 0, 0), (252, 252, 0), (216, 216, 216), (216, 36, 0), (216, 180, 36))}   # the flames' own colours (the wall behind has none of them)
     for ti, (k, D) in enumerate(J['torches'].items()):
@@ -437,6 +438,6 @@ if __name__ == '__main__':
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
     B = Blocks(rom)
     t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom); ld = ladders(rom); hs = houses(rom); kw = kit_walls(rom)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('FLAM', flames(rom)) + sec('GRN8', gr) + sec('KWAL', kw) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('HOUS', hs) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('FIGG', fg[3]) + sec('BORG', B.borg()) + sec('END ', b'')
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('FLAM', flames(rom)) + sec('GRN8', gr) + sec('KWA2', kw) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('HOUS', hs) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('FIGG', fg[3]) + sec('BORG', B.borg()) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))
