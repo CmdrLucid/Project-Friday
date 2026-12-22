@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-956
-  - 660 entries, newest at the END; the last 12: 944 (2026-12-22, remake only) What Blender shows is...; 945 (2026-12-22, remake only) Before building a pie...; 946 (2026-12-22, remake only) A Godot script with a...; 947 (2026-12-22, remake only) A light shaft and its...; 948 (2026-12-22, remake only) A lamp inside a model...; 949 (2026-12-22) A cut text the user or a test name...; 950 (2026-12-22) A fallback word table (English car...; 951 (2026-12-22) Editor tests open the NEWEST room...; 952 (2026-12-22, remake only) Which way an entity (...; 953 (2026-12-22, remake only) Blender shows both si...; 954 (2026-12-22, remake only) A strongly blurred sh...; 955 (2026-12-22) Before writing a NEW recipe / tool...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-957
+  - 661 entries, newest at the END; the last 12: 945 (2026-12-22, remake only) Before building a pie...; 946 (2026-12-22, remake only) A Godot script with a...; 947 (2026-12-22, remake only) A light shaft and its...; 948 (2026-12-22, remake only) A lamp inside a model...; 949 (2026-12-22) A cut text the user or a test name...; 950 (2026-12-22) A fallback word table (English car...; 951 (2026-12-22) Editor tests open the NEWEST room...; 952 (2026-12-22, remake only) Which way an entity (...; 953 (2026-12-22, remake only) Blender shows both si...; 954 (2026-12-22, remake only) A strongly blurred sh...; 955 (2026-12-22) Before writing a NEW recipe / tool...; 956 (2026-12-22) Two sessions writing HANDOFF at th...
 
 <!-- /TOC -->
 
@@ -953,3 +953,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22, remake only) Blender shows both sides of a face, Godot does not: a part that looks right in the group picture can be inside out in the room (chest lid). Judge new models in Godot, too.
 - (2026-12-22, remake only) A strongly blurred shadow of a spot lamp falls apart into stripes with few samples: raise the filter quality (`positional_soft_shadow_filter_set_quality`) before raising the blur.
 - (2026-12-22) Before writing a NEW recipe / tool file check that the name is free (`ls`, `git ls-files`): `massan_house.py` overwrote the exterior house recipe of October; seen only in the commit statistics (333 changed lines in a "new" file), restored from git. Read `git show --stat` before pushing, not after.
+- (2026-12-22) Two sessions writing HANDOFF at the same time gave out the same number (0a778 twice): `grep -n "^## 0aNNN"` for the next free number right before writing, not from the reading at the start.
