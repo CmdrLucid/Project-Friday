@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-931
-  - 635 entries, newest at the END; the last 12: 919 (2026-12-22) Clean wall tiles without furniture...; 920 (2026-12-22) Before cutting a second colour of...; 921 (2026-12-22) The most frequent floor cells of a...; 922 (2026-12-22) A picture that looks clean on its...; 923 (2026-12-22) Cutting by colour ('what the plain...; 924 (2026-12-22) Before building an item of an old...; 925 (2026-12-22) Stair walk tests need jumps: hold...; 926 (2026-12-22, remake only) Before changing a fee...; 927 (2026-12-22, remake only) Frame rate: measure w...; 928 (2026-12-22, remake only) A freeze on a hit sho...; 929 (2026-12-22, remake only) A computed arm must t...; 930 (2026-12-22) Two sessions number their HANDOFF...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-932
+  - 636 entries, newest at the END; the last 12: 920 (2026-12-22) Before cutting a second colour of...; 921 (2026-12-22) The most frequent floor cells of a...; 922 (2026-12-22) A picture that looks clean on its...; 923 (2026-12-22) Cutting by colour ('what the plain...; 924 (2026-12-22) Before building an item of an old...; 925 (2026-12-22) Stair walk tests need jumps: hold...; 926 (2026-12-22, remake only) Before changing a fee...; 927 (2026-12-22, remake only) Frame rate: measure w...; 928 (2026-12-22, remake only) A freeze on a hit sho...; 929 (2026-12-22, remake only) A computed arm must t...; 930 (2026-12-22) Two sessions number their HANDOFF...; 931 (2026-12-22, remake only) After changing a part...
 
 <!-- /TOC -->
 
@@ -928,3 +928,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22, remake only) A freeze on a hit shows ONE pose for several pictures: that pose must be the hit itself (the jump attack first froze with the sword still raised). Look at the exact pass of the hit.
 - (2026-12-22, remake only) A computed arm must turn at the true joint, not at the bone's origin (`ELBOW` / `_seat_elbow` in lock.gd): close-ups of the joint from three sides before the user sees it.
 - (2026-12-22) Two sessions number their HANDOFF entries at the same time: fetch dev before writing the entry; at the merge renumber the own one.
+- (2026-12-22, remake only) After changing a part (the pack got a real opening) look at everything that was laid on its OLD shape: Friday's tail still came out of the closed flap and floated. Clips that write whole skeletons on top (Hit) must leave out bones the game computes itself.

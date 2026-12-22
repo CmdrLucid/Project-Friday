@@ -560,7 +560,7 @@ func _setup_hurt() -> void:
 	var a := hero_ap.get_animation("Hit")
 	for t in a.get_track_count():
 		var b := skel.find_bone(a.track_get_path(t).get_concatenated_subnames())
-		if b >= 0 and skel.get_bone_name(b) != "Blade" and a.track_get_type(t) in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D]:
+		if b >= 0 and skel.get_bone_name(b) != "Blade" and not skel.get_bone_name(b).begins_with("Friday") and a.track_get_type(t) in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D]:
 			hurt_tracks.append([t, a.track_get_type(t), b])
 
 func _pose_hero() -> void:

@@ -131,10 +131,7 @@ const TAIL_BACK := 410.0
 const TAIL_DONE := 462.0
 const TURN_ROUND := 80                # passes between her hands gone and the tail coming out
 var tail_f := -1.0                    # pass of the Idle the tail shows, -1 = the running clip has it
-var tail_w := 0.0
 var tail_turn := 0
-var tail_low := 0.0                   # 1 = sunk to the bottom of the bag (the Idle leaves its end in sight)
-var tail_tracks := []
 var flap_push := {}                   # clip -> how far her head pushes the flap up, every 2nd pass (recipes/friday/flap.py, measured)
 const FLAP_AJAR := 0.10                 # the flap stands open by this much while she is busy
 const OUT_WAIT := 26.0                # passes until the pack is open
@@ -959,7 +956,6 @@ func _update_tail() -> bool:
 		tail_turn = TURN_ROUND
 		if peeking:
 			tail_f = TAIL_GONE
-			tail_w = 1.0
 		elif tail_f < 0.0:
 			tail_f = TAIL_FROM
 		elif tail_f >= TAIL_BACK:         # called again while it comes out: back in from there
@@ -975,28 +971,129 @@ func _update_tail() -> bool:
 		tail_turn -= 1
 		if tail_turn <= 0:
 			tail_f = TAIL_BACK
-	tail_w = move_toward(tail_w, 1.0 if tail_f >= 0.0 else 0.0, 0.12)
-	if tail_w > 0.0:
-		var a := hero_ap.get_animation("Idle")
-		if tail_tracks.is_empty():
-			for i in a.get_track_count():
-				var path := a.track_get_path(i)
-				if path.get_subname_count() > 0 and str(path.get_subname(0)).begins_with("Friday"):
-					tail_tracks.append([i, a.track_get_type(i), skel.find_bone(path.get_subname(0))])
-		var time := (tail_f if tail_f >= 0.0 else TAIL_DONE) / 60.0
-		for e in tail_tracks:
-			if e[1] == Animation.TYPE_ROTATION_3D:
-				skel.set_bone_pose_rotation(e[2], skel.get_bone_pose_rotation(e[2]).slerp(a.rotation_track_interpolate(e[0], time), tail_w))
-			elif e[1] == Animation.TYPE_POSITION_3D:
-				skel.set_bone_pose_position(e[2], skel.get_bone_pose_position(e[2]).lerp(a.position_track_interpolate(e[0], time), tail_w))
-	tail_low = move_toward(tail_low, 1.0 if tail_f >= TAIL_GONE and tail_f < TAIL_BACK else 0.0, 0.1)
-	var root := skel.find_bone("Friday.00")
-	root = root if root >= 0 else skel.find_bone("Friday_00")
-	skel.set_bone_pose_scale(root, Vector3.ONE * (0.01 if tail_low >= 1.0 else 1.0))   # out of sight in the bag: gone, else its tip sticks out of the bottom
-	if tail_low > 0.0:
-		var down := skel.get_bone_global_rest(skel.find_bone("Pack")).basis.inverse() * Vector3(0, -1.3, 0)
-		skel.set_bone_pose_position(root, skel.get_bone_pose_position(root) + down * smoothstep(0.0, 1.0, tail_low))
+	var t := tail_f if tail_f >= 0.0 else friday_f if clip == "Idle" else -1.0
+	tail_slide = move_toward(tail_slide, _tail_gone(t), 0.16)
+	tail_loose = move_toward(tail_loose, 0.0 if clip == "Idle" or tail_slide > 0.01 else 1.0, 0.08)
+	_drape_tail(t)
 	return tail_f >= 0.0 and tail_f < TAIL_BACK + 30.0 and not peeking and not outside
+
+# The tail hangs OVER THE LIP of the opening (user 2026-12-22: it floated beside it, its cut end in sight; the clips still have the way out of the
+# closed pack). Here its way in the pack's rest space (x, height, -depth): up out of the dark, joint TAIL_LIP on the leather lip, down onto the edge of
+# the side pocket and along it. Lip and pocket measured on the mesh: lip centre x -3.08, height 19.42, thick 0.10; pocket x -4.10 below 18.4.
+const TAIL_LIP := 3
+const TAIL_WAY := [Vector3(2.7, 16.3, -2.6), Vector3(1.0, 16.1, -2.5), Vector3(-0.6, 15.9, -2.5), Vector3(-1.5, 16.4, -2.7), Vector3(-2.05, 17.5, -2.72),
+	Vector3(-2.52, 18.6, -2.68), Vector3(-2.80, 19.28, -2.65), Vector3(-3.10, 19.72, -2.62), Vector3(-3.50, 19.58, -2.62), Vector3(-3.92, 19.10, -2.66),
+	Vector3(-4.20, 18.55, -2.74), Vector3(-4.27, 17.95, -2.88), Vector3(-4.25, 17.35, -3.03), Vector3(-4.24, 16.75, -3.08), Vector3(-4.28, 16.2, -2.98), Vector3(-4.42, 15.7, -2.82)]
+const TAIL_THICK := 0.13
+var tail_slide := 0.0                 # 0 = hangs out, 1 = all inside
+var tail_loose := 1.0                 # how much of the clip's swing the free end takes
+var tail_bones := PackedInt32Array()
+var tail_rest: Array[Transform3D] = []      # in the skeleton's rest, the last one is the tip
+var tail_still: Array[Vector3] = []   # the joints in the first pass of Stand, pack's rest space
+var tail_len := PackedFloat32Array()  # joint i from joint 0 along the tail
+const TAIL_TWIST := -0.85              # turns the arrow flat against the pocket
+var tail_line := PackedVector3Array() # TAIL_WAY, dense
+var tail_at := PackedFloat32Array()
+var tail_zero := 0.0                  # place of joint 0 on it
+
+func _tail_gone(t: float) -> float:
+	# the marks of the Idle (recipes/nigel/idle01.py `gone`): in, a small jerk outwards before each move
+	if t < TAIL_FROM or t > TAIL_BACK + 26.0:
+		return 0.0
+	if t < TAIL_FROM + 8.0:
+		return -0.03 * smoothstep(TAIL_FROM, TAIL_FROM + 8.0, t)
+	if t < TAIL_BACK:
+		return lerpf(-0.03, 1.0, smoothstep(TAIL_FROM + 8.0, TAIL_FROM + 26.0, t))
+	return 1.0 - smoothstep(TAIL_BACK + 2.0, TAIL_BACK + 26.0, t)
+
+func _tail_point(s: float) -> Vector3:
+	s = clampf(s, 0.0, tail_at[-1])
+	var i := clampi(tail_at.bsearch(s) - 1, 0, tail_at.size() - 2)
+	return tail_line[i].lerp(tail_line[i + 1], (s - tail_at[i]) / maxf(1e-5, tail_at[i + 1] - tail_at[i]))
+
+func _tail_side(p: Vector3) -> float:
+	# the outermost x the middle of the tail may have here
+	var x := -3.19
+	if p.y < 18.9:
+		x = lerpf(-4.10, -3.90, smoothstep(18.3, 18.9, p.y))
+		x = lerpf(x, -3.05, smoothstep(3.5, 4.1, -p.z))
+	return x - TAIL_THICK
+
+func _setup_tail() -> void:
+	for i in 11:
+		var b := skel.find_bone("Friday.%02d" % i)
+		tail_bones.append(b if b >= 0 else skel.find_bone("Friday_%02d" % i))
+		tail_rest.append(skel.get_bone_global_rest(tail_bones[i]))
+	var last := tail_rest[10]
+	tail_rest.append(Transform3D(last.basis, last.origin + last.basis.y.normalized() * 0.70))
+	var a := hero_ap.get_animation("Stand")
+	var still := Transform3D(skel.get_bone_global_rest(skel.find_bone("Pack")))
+	for i in 11:
+		var own := skel.get_bone_rest(tail_bones[i])
+		for t in a.get_track_count():
+			if a.track_get_path(t).get_subname_count() > 0 and skel.find_bone(a.track_get_path(t).get_subname(0)) == tail_bones[i]:
+				if a.track_get_type(t) == Animation.TYPE_ROTATION_3D:
+					own.basis = Basis(a.rotation_track_interpolate(t, 0.0))
+				elif a.track_get_type(t) == Animation.TYPE_POSITION_3D:
+					own.origin = a.position_track_interpolate(t, 0.0)
+		still = still * own
+		tail_still.append(still.origin)
+	tail_still.append(still * Vector3(0, 0.70, 0))
+	tail_len.append(0.0)
+	for i in 11:
+		tail_len.append(tail_len[i] + tail_rest[i].origin.distance_to(tail_rest[i + 1].origin))
+	var lip := 0.0
+	for i in TAIL_WAY.size() - 1:
+		for k in 16:
+			var p: Vector3 = TAIL_WAY[i].cubic_interpolate(TAIL_WAY[i + 1], TAIL_WAY[maxi(0, i - 1)], TAIL_WAY[mini(TAIL_WAY.size() - 1, i + 2)], k / 16.0)
+			tail_at.append(0.0 if tail_line.is_empty() else tail_at[-1] + tail_line[-1].distance_to(p))
+			tail_line.append(p)
+			if i == 7 and k == 0:
+				lip = tail_at[-1]
+	tail_zero = lip - tail_len[TAIL_LIP]
+
+func _drape_tail(t: float) -> void:
+	if tail_rest.is_empty():
+		_setup_tail()
+	var pack := skel.find_bone("Pack")
+	var pack_pose := skel.get_bone_global_pose(pack)
+	var space := pack_pose * skel.get_bone_global_rest(pack).affine_inverse()
+	# the swing of the clip, seen from the joint on the lip
+	var swing: Array[Vector3] = []
+	var back := space.affine_inverse()
+	for i in 11:
+		swing.append(back * skel.get_bone_global_pose(tail_bones[i]).origin - tail_still[i])
+	swing.append(back * (skel.get_bone_global_pose(tail_bones[10]) * Vector3(0, 0.70, 0)) - tail_still[11])
+	var p: Array[Vector3] = []
+	for i in 12:
+		p.append(_tail_point(tail_zero + tail_len[i] - tail_slide * (tail_len[11] + 0.9)))
+	var span := []
+	for i in 11:
+		span.append(p[i].distance_to(p[i + 1]))
+	var wig := 0.0
+	if t >= 0.0:                          # a wiggle before it goes in and after it came out
+		wig = sin(t * 0.75) * 0.35 * smoothstep(TAIL_FROM - 10.0, TAIL_FROM - 2.0, t) * (1.0 - smoothstep(TAIL_FROM + 4.0, TAIL_FROM + 14.0, t))
+		wig += sin(t * 0.6) * 0.4 * smoothstep(TAIL_BACK + 12.0, TAIL_BACK + 18.0, t) * (1.0 - smoothstep(TAIL_BACK + 24.0, TAIL_BACK + 46.0, t))
+	if tail_slide < 0.5:
+		for i in range(TAIL_LIP + 1, 12):
+			var free := smoothstep(TAIL_LIP, 9.0, i)
+			var q := p[i] + (swing[i] - swing[TAIL_LIP]) * free * tail_loose + Vector3(0, 0, -wig * 0.12 * (i - TAIL_LIP))
+			q.x = minf(q.x, maxf(_tail_side(q), p[i].x))
+			p[i] = p[i - 1] + (q - p[i - 1]).normalized() * span[i - 1]
+			p[i].x = minf(p[i].x, maxf(_tail_side(p[i]), _tail_point(tail_zero + tail_len[i]).x)) if tail_slide < 0.01 else p[i].x
+	# every bone along its piece; the roll is carried from joint to joint
+	var turn := Quaternion.IDENTITY
+	var parent := pack_pose
+	for i in 11:
+		var way := (p[i + 1] - p[i]).normalized() if p[i].distance_to(p[i + 1]) > 0.01 else turn * tail_rest[i].basis.y.normalized()
+		turn = (Quaternion((turn * tail_rest[i].basis.y).normalized(), way) * turn).normalized()
+		var roll := Quaternion(way, TAIL_TWIST * smoothstep(TAIL_LIP, 10.0, i))
+		var pose := space * Transform3D(Basis(roll * turn) * tail_rest[i].basis.orthonormalized(), p[i])
+		var own := parent.affine_inverse() * pose
+		skel.set_bone_pose_position(tail_bones[i], own.origin)
+		skel.set_bone_pose_rotation(tail_bones[i], own.basis.get_rotation_quaternion())
+		parent = pose
+	skel.set_bone_pose_scale(tail_bones[0], Vector3.ONE * (0.01 if tail_slide >= 0.999 else 1.0))      # all in the bag: gone
 
 func _pushed(name: String, f: float) -> float:
 	var t: Array = flap_push.get(name, [])
