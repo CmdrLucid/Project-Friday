@@ -9,7 +9,8 @@ extends "res://main.gd"
 const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massan_terrain.py ORIGIN)
 const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
 const SPEED := 1.5                    # units per pass at full stick (user 2026-12-21: 1.3 a little slow, the original 2.0 (RAM dumps) too fast for the 3D figure)
-const NIGEL := "nigel_study/look01/Nigel.glb"   # recipes/nigel/moves01.py (run, jumps, sword) + look01.py (golden hilt, lighter hair, collar)
+const NIGEL := "nigel_study/idle01/Nigel.glb"   # recipes/nigel/moves01.py (run, jumps, sword) + look01.py (golden hilt, lighter hair, collar) + idle01.py (Idle)
+const FRIDAY := "friday/anim01/Friday.glb"       # recipes/friday; she lives in the backpack and only shows herself in Nigel's Idle (user 2026-12-22)
 const RUN_ANIM := SPEED * 20.0 / 30.0  # moves01: a footfall covers 30 units in 20 frames at 60 fps (user 2026-12-21: 20 units still too short)
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
@@ -40,7 +41,7 @@ const HALF := 7.0                     # half of the 15 x 15 box
 const DOOR_NAMES := {Vector2i(10, 17): "house A", Vector2i(25, 23): "house B", Vector2i(15, 8): "house C",
 	Vector2i(15, 11): "house D", Vector2i(24, 6): "house E", Vector2i(24, 10): "house F", Vector2i(15, 4): "the inn (G)",
 	Vector2i(3, 21): "the cave", Vector2i(3, 22): "the cave", Vector2i(21, 37): "the south exit", Vector2i(22, 37): "the south exit"}
-const ONCE := ["Jump", "LeapL", "LeapR", "Slash", "SlashBack", "SlashDown", "Hit", "Death", "PickUp", "PutDown", "Throw", "CarryJump"]
+const ONCE := ["Idle", "Jump", "LeapL", "LeapR", "Slash", "SlashBack", "SlashDown", "Hit", "Death", "PickUp", "PutDown", "Throw", "CarryJump"]
 
 var cells := {}                       # Vector2i -> [h, blocked]
 var hero: Node3D
@@ -68,6 +69,19 @@ var slash_held := false
 var cut := ""                         # sword clip in progress (CUTS), "" = sword at rest
 var cut_f := 0.0                      # its pass
 var cut_queued := false               # B pressed during a cut: the next one follows at once
+# Idle with Friday: marks and seat of recipes/friday/peek_times.py (Blender space of Nigel's rest pose)
+const PEEK_IN := 62.0                 # from here on she can be seen
+const PEEK_OUT := 388.0               # she ducks away
+const PEEK_GONE := 398.0
+const PEEK_HIP := Vector3(-3.20, 3.02, 17.75)
+const PEEK_TURN := -113.0
+const PEEK_SCALE := 0.62
+var friday: Node3D
+var friday_ap: AnimationPlayer
+var flap_parts := []                  # [mesh, shape] of Nigel's 'Flap lift'
+var friday_f := -1.0                  # her pass in the clip Peek, -1 = in the pack
+var idle_wait := 420                  # passes without input until the next Idle
+var idle_left := 420
 var air_clip := "Jump"                # Jump, or LeapL / LeapR out of a run
 var skel: Skeleton3D
 var upper := {}                       # sword clip -> its tracks above the hips (see _overlay)
@@ -172,6 +186,7 @@ func _ready() -> void:
 				_flatten_jump(hero_ap.get_animation(c) if hero_ap.has_animation(c) else null)
 			hero_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL   # advanced once per logic pass (_pose_hero), then the sword arm is laid over it
 			_setup_upper()
+			_setup_friday(base)
 	else:
 		missing.append(NIGEL)
 	var s := OS.get_environment("LANDSTALKER_GODOT_START")   # test aid: start cell "x,y" of the height map
@@ -428,6 +443,16 @@ func _physics_process(_dt: float) -> void:
 		want = "Jump"
 	elif moving:
 		want = "Run" if running else "Walk"
+	elif hero_ap and hero_ap.has_animation("Idle") and talk_mode == "":
+		idle_left -= 1
+		if clip == "Idle" and hero_ap.current_animation_position < hero_ap.current_animation_length - 0.02:
+			want = "Idle"
+		elif idle_left <= 0 and clip == "Stand":
+			want = "Idle"
+	if want not in ["Stand", "Idle"] or talk_mode != "":
+		idle_left = idle_wait
+	elif clip == "Idle" and want == "Stand":
+		idle_left = 600 + randi() % 480      # the next time not before ten seconds
 	if hero_ap:
 		if want != clip and hero_ap.has_animation(want):
 			hero_ap.speed_scale = 1.0
@@ -523,10 +548,59 @@ func _overlay(w: float) -> void:
 		else:
 			e[2].set_blend_shape_value(e[3], lerpf(e[2].get_blend_shape_value(e[3]), a.blend_shape_track_interpolate(e[0], time), w))
 
+func _setup_friday(base: String) -> void:
+	if OS.get_environment("LANDSTALKER_GODOT_IDLE") != "":   # test aid: passes until the Idle starts
+		idle_wait = int(OS.get_environment("LANDSTALKER_GODOT_IDLE"))
+		idle_left = idle_wait
+	if not hero_ap.has_animation("Idle") or skel.find_bone("Pack") < 0:
+		return
+	for n in hero.find_children("*", "MeshInstance3D", true, false):
+		var shape := (n as MeshInstance3D).find_blend_shape_by_name("Flap lift")
+		if shape >= 0:
+			flap_parts.append([n, shape])
+	friday = _model(base, {"file": FRIDAY})
+	if friday == null:
+		return
+	friday_ap = _find_player(friday)
+	friday_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	for n in friday.find_children("*", "MeshInstance3D", true, false):   # in the pack only head, arms and bodice
+		var mesh_name := str(n.name).to_lower()
+		if mesh_name.contains("legs") or mesh_name.contains("wings") or mesh_name.contains("tail"):
+			(n as MeshInstance3D).visible = false
+	# seat = T(hip) * Rz(turn) * S * T(-her hips), Blender axes (x, y, z) -> Godot (x, z, -y)
+	var hip := Vector3(PEEK_HIP.x, PEEK_HIP.z, -PEEK_HIP.y)
+	var seat := Transform3D(Basis(Vector3.UP, deg_to_rad(PEEK_TURN)).scaled(Vector3.ONE * PEEK_SCALE), hip)
+	seat = seat * Transform3D(Basis(), Vector3(0, -4.25, 0.05))
+	var hold := BoneAttachment3D.new()
+	skel.add_child(hold)
+	hold.bone_name = "Pack"
+	hold.add_child(friday)
+	friday.transform = skel.get_bone_global_rest(skel.find_bone("Pack")).affine_inverse() * seat
+	friday.visible = false
+
+func _pose_friday() -> void:
+	if friday == null:
+		return
+	if clip != "Idle":                    # only Idle moves the flap, no other clip closes it again
+		for e in flap_parts:
+			e[0].set_blend_shape_value(e[1], maxf(0.0, e[0].get_blend_shape_value(e[1]) - 0.1))
+	if clip == "Idle":
+		friday_f = hero_ap.current_animation_position * 60.0
+	elif friday_f >= 0.0:                 # Nigel moves on: she ducks at once
+		friday_f = maxf(friday_f + 1.0, PEEK_OUT - 2.0) if friday_f > PEEK_IN else -1.0
+	if friday_f > PEEK_GONE + 2.0 and clip != "Idle":
+		friday_f = -1.0
+	friday.visible = friday_f >= PEEK_IN + 4.0 and friday_f <= PEEK_GONE
+	if friday.visible:
+		if friday_ap.current_animation != "Peek":
+			friday_ap.play("Peek", 0.0, 0.0)
+		friday_ap.seek(friday_f / 60.0, true)
+
 func _pose_hero() -> void:
 	hero_ap.advance(1.0 / 60.0)
 	if cut != "" and clip != cut:
 		_overlay(1.0 - smoothstep(CUTS[cut]["down"] + 1.0, CUTS[cut]["end"], cut_f))
+	_pose_friday()
 	if ease_i < ease_n:
 		ease_i += 1
 		var w := smoothstep(0.0, 1.0, float(ease_i) / ease_n)
@@ -574,7 +648,7 @@ void fragment() {
 func _setup_arc(base: String) -> void:
 	if hero == null:
 		return
-	var n := _load_glb(base.path_join("game/near/nigel_study/look01/SlashArc.glb"))
+	var n := _load_glb(base.path_join("game/near/nigel_study/idle01/SlashArc.glb"))
 	if n == null:
 		return
 	hero.add_child(n)

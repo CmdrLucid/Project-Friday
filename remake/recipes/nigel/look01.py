@@ -112,7 +112,7 @@ def leaf(a, h):
     """point of the collar: a = degrees round the neck, h = 0 seam .. 1 free edge"""
     side = a if a <= 180 else 360-a; b = soft(side/180); tall = soft((side-GAP+2)/62)**.75           # ends at the collarbones (user)
     d = V((sin(radians(a)), -cos(radians(a)), 0)); r0, z0 = at(a)
-    r = r0+(3.62+.42*b-r0)*h**1.12*tall+.10*sin(pi*h)*tall; z = z0-.22+(.12+(1.52+.34*b)*tall)*h**.92
+    r = r0+(3.70+.60*b-r0)*h**1.12*tall+(.10+.22*soft((side-90)/60))*sin(pi*h)*tall; z = z0-.22+(.12+(1.52+.34*b)*tall)*h**.92
     return centre+d*r+V((0, 0, z))
 verts, uv, head = [], [], []; per = 2*len(H)+1
 grid = [[leaf(GAP+(360-2*GAP)*i/N, h) for h in H] for i in range(N+1)]
@@ -129,7 +129,7 @@ for i, col in enumerate(grid):
         n = n*SIDE                                                      # the neck side of the stand is the upper side of the rolled leaf
         back.append(p+n*thick)
     lip = (col[-1]+back[-1])/2+(col[-1]-col[-2]).normalized()*thick*.45
-    verts += col+[lip]+back[::-1]; hs = H+[1.]+H[::-1]; uv += [(i/N*3.2, h*.5) for h in hs]; head += [.30*h*h*q for h in hs]
+    verts += col+[lip]+back[::-1]; hs = H+[1.]+H[::-1]; uv += [(i/N*3.2, h*.5) for h in hs]; soft_edge = .35+.60*soft((side+GAP-70)/60); head += [soft_edge*h**1.15*q for h in hs]                       # the hair pushes the cloth back when he leans
 rows = H
 faces, slots = [], []
 for i in range(N):
@@ -137,7 +137,7 @@ for i in range(N):
         a, b = i*per+j, i*per+(j+1) % per; faces.append((a, b, b+per, a+per)); slots.append(1 if len(rows)+1 <= j < per-1 else 0)
 faces += [tuple(range(per)), tuple(reversed(range(N*per, N*per+per)))]; slots += [0, 0]
 shirt = next(m for m in (s.material for o in sc.objects if o.type == 'MESH' for s in o.material_slots) if m and m.name.startswith('Forest green shirt'))
-collar = part('Raised collar', verts, [f[::-1] for f in faces], slots, [shirt, lining], {'Body': [1-w for w in head], 'Head': head}, uv=uv)
+collar = part('Raised collar', verts, [f[::-1] for f in faces], slots, [shirt, lining], {'Body': [1-w for w in head], 'Nape': [w*1. for w in head]}, uv=uv)
 bpy.context.view_layer.update(); collar.data.validate()
 
 ad = rig.animation_data; ad.action = bpy.data.actions['Stand']; ad.action_slot = ad.action.slots[0]

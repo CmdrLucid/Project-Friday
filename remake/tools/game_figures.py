@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = Path(os.environ.get('LANDSTALKER_REMAKE_ASSETS', Path.home()/'.landstalker_remake/assets'))
 SOURCES = [
-    'nigel_study/look01/Nigel.glb',
+    'nigel_study/idle01/Nigel.glb',
     'massan_bear01/Massan.glb', 'massan_villager/Massan.glb',
     'massan_villager/ochre/Massan_Ocker.glb', 'massan_villager/gumi/Gumi.glb',
     'massan_woman/Gumi.glb', 'massan_woman/ochre/Massan.glb',

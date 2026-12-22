@@ -23,9 +23,13 @@ Start on the Deck (Godot 4.7.2 in `~/.local/bin/godot`):
 
 Controls: left stick / WASD walk (camera relative), A / Space jump, B / X / F sword, right stick / mouse drag camera, L1 R1 / Q E turn, L2 R2 / wheel zoom, Select / H help, Start / Esc quit. Test aids: `LANDSTALKER_GODOT_SHOT=<png>,passes,yaw,pitch,dist` (picture after the input script), `LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..."` (scripted stick, button 1 = jump, 2 = sword; prints the position after each part; with a SHOT one logic pass per drawn frame), `LANDSTALKER_GODOT_START=x,y` (start cell).
 
+### Idle with Friday (2026-12-22, review open)
+
+After 7 seconds without input (`idle_wait`), later every 10 to 18 seconds, Nigel plays Idle and Friday looks out of the backpack. She hangs on the Pack bone (`_setup_friday`), her clip Peek follows the time of Idle. Any input ends it: she ducks within ten passes, the tail and the flap go back. Test aid: `LANDSTALKER_GODOT_IDLE=20` starts it after 20 passes. Recipes and rules: `../recipes/friday/README.md`.
+
 ### Nigel's new moves and look in Massan (2026-12-21, review open)
 
-`massan.gd` loads `game/near/nigel_study/look01/Nigel.glb` and `SlashArc.glb` (build: `recipes/nigel/moves01.py`, `look01.py`, then `tools/game_figures.py`, then copy `SlashArc.glb` next to the game GLB). The older `shoulder02` game files stay for the viewer.
+`massan.gd` loads `game/near/nigel_study/idle01/Nigel.glb` and `SlashArc.glb` (build: `recipes/nigel/moves01.py`, `look01.py`, `idle01.py`, then `tools/game_figures.py`, then copy `SlashArc.glb` next to the game GLB). The older `shoulder02` game files stay for the viewer.
 
 - Run: 30 units per footfall in 20 passes, plays 1:1 at full stick (run03: 20 units).
 - Jump out of a run: LeapL or LeapR, chosen by the leg that swings through next. Pass 36 of a leap is the contact pose of Run, so Nigel runs on without a break. Jump stays for standing jumps and stationary landings.

@@ -42,8 +42,9 @@ In the run step the optional argument `-- --export-only` skips preview rendering
 | run03.py | shoulder02/Nigel.blend | run03/Nigel.blend |
 | moves01.py | run03/Nigel.blend | moves01/Nigel.blend |
 | look01.py | moves01/Nigel.blend | look01/Nigel.blend |
+| idle01.py | look01/Nigel.blend | idle01/Nigel.blend |
 
-The current character export is `look01/Nigel.glb` (2026-12-21, review open) with `look01/SlashArc.glb` for the three sword trails. look01.py adds the hilt, hair colour and collar from the user's concept art and keeps all clips. moves01.py replaces Run, Jump and Slash and adds LeapL, LeapR, SlashBack and SlashDown; mesh, rig and the other 13 clips are identical to run03 (compared channel by channel). `-- --only Run,Slash --no-export` builds single clips for a quick look. slash_arc_export.py belongs to the older shoulder02 trail.
+The current character export is `idle01/Nigel.glb` (2026-12-22, review open) with `idle01/SlashArc.glb` for the three sword trails. idle01.py adds the clip Idle and the shape key Flap lift for [Friday's peek](../friday/README.md). look01.py adds the hilt, hair colour and collar from the user's concept art and keeps all clips. moves01.py replaces Run, Jump and Slash and adds LeapL, LeapR, SlashBack and SlashDown; mesh, rig and the other 13 clips are identical to run03 (compared channel by channel). `-- --only Run,Slash --no-export` builds single clips for a quick look. slash_arc_export.py belongs to the older shoulder02 trail.
 The export before that is `run03/Nigel.glb`. The last step writes next to the input folder, so opening the study master writes to `nigel_study/run03/`. Keep the barrel tracks in shoulder02. They are unchanged. See the [game export instructions](../../godot/README.md#game-figures-2026-12-21). The matching scene opens on Stand.
 In Blender, select the armature and toggle the custom property `FridayInPack`. It defaults to true.
 The GLB has a separate skinned mesh node named `FridayTail`. Hide that node when Friday leaves the pack and show it when she returns.

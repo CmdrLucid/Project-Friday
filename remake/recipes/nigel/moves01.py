@@ -211,7 +211,7 @@ def follow(seq, periodic, scale=1., stream=0., sheath=True, fade=lambda t: 1.):
     """hair, pack, sheath and Friday's tail trail behind the body instead of being glued to it"""
     n = len(seq); hat = accel(seq, 'Head', joint('Nape'), periodic); back = accel(seq, 'Body', joint('Pack'), periodic); hip = accel(seq, 'Hips', joint('Sword'), periodic)
     c = lambda a, i: [v[i] for v in a]
-    nape = lag(c(hat, 2), 3.1, .30, 15*scale, periodic); napeside = lag([-v for v in c(hat, 0)], 2.6, .32, 6*scale, periodic)
+    nape = lag(c(hat, 2), 3.1, .30, 7*scale, periodic); napeside = lag([-v for v in c(hat, 0)], 2.6, .32, 6*scale, periodic)
     fringe = lag(c(hat, 2), 3.8, .34, 8*scale, periodic)
     pack = lag(c(back, 2), 3.6, .34, 5.5*scale, periodic); packlift = lag([-v for v in c(back, 2)], 3.8, .36, .42*scale, periodic); packside = lag(c(back, 0), 2.8, .35, 4*scale, periodic)
     case = lag(c(hip, 2), 3.0, .32, 7*scale, periodic); caseside = lag(c(hip, 0), 2.6, .35, 5*scale, periodic)
@@ -221,7 +221,7 @@ def follow(seq, periodic, scale=1., stream=0., sheath=True, fade=lambda t: 1.):
     for t, m in enumerate(seq):
         f = fade(t)
         m['Fringe'] = m['Head']@rotate(joint('Fringe'), rx(f*fringe[t]))
-        m['Nape'] = m['Head']@rotate(joint('Nape'), rx(-f*(nape[t]+stream*.35))@ry(f*napeside[t]))
+        m['Nape'] = m['Head']@rotate(joint('Nape'), rx(-f*(nape[t]+stream*.08))@ry(f*napeside[t]))
         m['Pack'] = m['Body']@T((0, 0, f*packlift[t]))@rotate(joint('Pack')+V((0, -1.6, 2.4)), rx(f*pack[t])@ry(f*packside[t]))
         if sheath:
             rel = OLDRUN['Hips'].inverted()@OLDRUN['Sword'] if periodic else STAND['Hips'].inverted()@STAND['Sword']
