@@ -15,6 +15,11 @@ var to_room := 0
 
 func _ready() -> void:
 	_take_journey()
+	if journey.get("from_save", false):        # the game was recorded in a church: go there first
+		journey.erase("from_save")
+		get_tree().root.set_meta("journey", journey)
+		get_tree().change_scene_to_file.call_deferred("res://room.tscn")
+		return
 	super()
 	for n in HOUSES:
 		if journey.get("from", "") == "room%d" % n:

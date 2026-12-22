@@ -7,11 +7,18 @@ extends "res://room.gd"
 #   going out with it            'that belongs to the shop', the ware stays here; without it a goodbye
 # Prices: ItemProperties $029304 x the factor of the shop / 16 (ShopTable). Texts: lang/en_tone.json. Rooms: "shop" in rooms/room<N>.json.
 # X lifts, sets down and talks. Nigel's clips PickUp, Carry, CarryWalk, CarryJump, PutDown (palms03, putdown01, carryjump01) hold the carried at the bone "Load base".
-const NAMES := {"ekeeke": "EkeEke", "life_stock": "Life Stock", "register": "the Hotel Register", "map": "the Island Map"}
+const NAMES := {"ekeeke": "EkeEke", "life_stock": "Life Stock", "register": "the Hotel Register", "map": "the Island Map",
+	"record": "the Record Book", "detox": "the Detox Book", "anticurse": "the Anti-Curse Book", "awakening": "the Book of Awakening"}
 const DEALS := {   # message ids: show = lifted, ask = on the counter, yes, poor = not enough golds, no, after
 	"sale": {"show": ["0050"], "ask": ["0051"], "yes": ["0052"], "poor": ["0053"], "no": ["0054"]},
 	"night": {"show": ["0078"], "ask": ["0079"], "yes": ["007A"], "poor": ["007C"], "no": ["007D"], "after": ["007B"]},
-	"map": {"show": ["007E"], "ask": ["007F"], "yes": [], "poor": [], "no": []}}
+	"map": {"show": ["007E"], "ask": ["007F"], "yes": [], "poor": [], "no": []},
+	# the church books (shoptable_specialitems: Detox / Anti-Curse / Awakening book, HandleStatusCure $024F60; Record book, RequestGameSaveMsg ..
+	# ConfirmGameStopMsg). The remake knows no poison, curse or hallucination yet: the priest says what the original says then (no treatment needed).
+	"detox": {"show": ["005C"], "ask": ["0065"]}, "curse": {"show": ["0066"], "ask": ["006A"]}, "awake": {"show": ["006B"], "ask": ["006F"]},
+	"record": {"show": ["0070"], "ask": ["0071"], "yes": ["0072", "0073"], "poor": ["0072", "0073"], "no": ["0074"]},
+	"continue": {"ask": ["0075"], "yes": ["0076"], "no": ["0077"]}}
+const BOOKS := ["detox", "curse", "awake", "record"]
 const PURSE := 200                    # golds at the start, until enemies leave their money bags
 const ARM := 15.0                   # from his middle to the ware
 const BENCH := 16.0
@@ -315,6 +322,9 @@ func _ask(w: Dictionary) -> void:
 	if w.deal == "sale" and w.item != "life_stock" and w.price > 0:
 		var owned: int = journey.get("bag", {}).get(w.item, 0)
 		count_max = mini(mini(BAG_MAX - owned, journey.gold / w.price), BAG_MAX)
+	if not t.has("yes"):                  # a book of a cure nobody needs: only the answer
+		_keeper_says(t.ask, w)
+		return
 	var yes: Array = t.yes if journey.gold >= w.price else t.poor
 	if count_max > 1:
 		yes = ["#count"]
@@ -364,6 +374,17 @@ func _draw_talk() -> void:
 	if talk_mode == "count":
 		talk_label.text = "How many?\n\n          \u25c0   %d   \u25b6          %d golds" % [count, count * int(deal_ware.get("price", 0))]
 
+func _save_game() -> void:
+	# the Record Book: what _pack() carries between places, written to ~/.landstalker_remake/save.json; the next start loads it in the church (place.gd)
+	var j := _pack()
+	for k in ["feel", "music", "steps", "from"]:
+		j.erase(k)
+	j.room = number
+	var f := FileAccess.open(SAVE_FILE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(j, "  "))
+		print("room %d: game recorded in %s: %s" % [number, SAVE_FILE, j])
+
 func _pay(golds: int) -> void:
 	journey.gold -= golds
 	purse.golds = journey.gold
@@ -373,6 +394,17 @@ func _deal_done() -> void:                # the keeper has said everything about
 	var what := deal
 	var w := deal_ware
 	deal = ""
+	if what == "continue":
+		if not talk_yes:
+			get_tree().quit()                 # as the original: 'then rest up', back to the title (here the game ends)
+		return
+	if what in BOOKS:
+		_home(w)                              # the book goes back on its bench
+		if what == "record" and talk_yes:
+			_save_game()
+			deal = "continue"
+			_keeper_says(DEALS.continue.ask, {}, {"yes": DEALS.continue.yes, "no": DEALS.continue.no})
+		return
 	var n := deal_count if what == "sale" else 1
 	deal_count = 1
 	if not talk_yes or journey.gold < w.price * n:

@@ -13,10 +13,24 @@ var armed := true                     # the passage works only after Nigel has s
 var veil: ColorRect
 var dark := 0.0
 
+var SAVE_FILE := OS.get_environment("HOME") + "/.landstalker_remake/save.json"   # written by the Record Book in the church (shop.gd _save_game)
+
+func _test_run() -> bool:
+	for k in ["SHOT", "INPUT", "START", "ROOM"]:
+		if OS.get_environment("LANDSTALKER_GODOT_" + k) != "":
+			return true
+	return false
+
 func _take_journey() -> void:
 	if get_tree().root.has_meta("journey"):
 		journey = get_tree().root.get_meta("journey")
 		get_tree().root.remove_meta("journey")
+	elif not _test_run() and FileAccess.file_exists(SAVE_FILE):
+		# a fresh start with a record: everything as it was written, and Nigel starts in that church (as the original)
+		var j = JSON.parse_string(FileAccess.get_file_as_string(SAVE_FILE))
+		if j is Dictionary:
+			journey = j
+			journey.from_save = true
 	# test aid: which parts of the fight feel are on, e.g. "hit,early,step,dodge,run,shake,rumble" or "old" for none (massan.gd `feel`)
 	var parts := OS.get_environment("LANDSTALKER_GODOT_FEEL")
 	if journey.has("feel"):
