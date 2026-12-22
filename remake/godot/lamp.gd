@@ -1,6 +1,6 @@
 extends Node3D
 # Flames and light of a model that burns (user 2026-12-22: torches and the like give light wherever they are placed). The model says where:
-# empty nodes Fire_0, Candle_0 .., Jewel_0, Lantern_0 in the GLB, their scale = size in game units (remake/recipes/lamps.py, lib/gameprop.py export).
+# empty nodes Fire_0, Candle_0 .., Jewel_0, Lantern_0 (and Light_0 = the lamp not at the flame but there) in the GLB, their scale = size in game units (remake/recipes/lamps.py, lib/gameprop.py export).
 # main.gd _model calls fit() for every model it loads, so nothing has to be switched on where the thing is placed.
 const KINDS := {
 	"Fire": {"colour": Color(1.0, 0.62, 0.30), "wild": 1.0},
@@ -83,11 +83,13 @@ func _build(model: Node3D, marks: Array) -> void:
 	for m in model.find_children("*", "MeshInstance3D", true, false):
 		m.layers = LAMPS
 	var kind := _kind(marks[0])
-	var size := 0.0
+	var size := 0.0                      # of the light: the biggest flame, the others of the same thing add a third (hearth, stove)
+	var biggest := 0.0
 	for i in marks.size():
 		var at := _place_in(model, marks[i])
 		var s := at.basis.get_scale().x
 		size += s
+		biggest = maxf(biggest, s)
 		home += at.origin / marks.size()
 		if KINDS[kind].wild == 0.0:
 			continue
@@ -111,7 +113,8 @@ func _build(model: Node3D, marks: Array) -> void:
 	light.shadow_caster_mask = 0xFFFFF & ~LAMPS
 	match kind:
 		"Fire":
-			home.y += size * 0.5
+			size = biggest + (size - biggest) / 3.0
+			home.y += biggest * 0.5
 			strong = 1.5 + 0.13 * size
 			light.omni_range = 5.0 + 0.16 * size
 			way = 0.35
@@ -126,6 +129,9 @@ func _build(model: Node3D, marks: Array) -> void:
 		"Lantern":
 			strong = 1.3
 			light.omni_range = 4.2
+	var spot := model.find_children("Light_*", "Node3D", true, false)      # a hearth: the lamp stands before the opening, inside it would shine through the joints of the stones
+	if not spot.is_empty():
+		home = _place_in(model, spot[0]).origin
 	light.position = home
 	light.light_energy = strong
 	add_child(light)
