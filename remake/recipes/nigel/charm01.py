@@ -18,11 +18,12 @@ def st(x): x = min(1., max(0., x)); return x*x*(3-2*x)
 def bsdf(m): return m.node_tree.nodes.get('Principled BSDF')
 
 # ---- colours: (materials, multiply, saturation, value, roughness, dark folds) ----------------------------------------------
-TONES = ((('Moulded saddle leather', 'Underlap', 'Flex panel', 'Bridle leather'), (.24, .20, .22), 1.05, 1., .38, .9),
+TONES = ((('Moulded saddle leather', 'Underlap', 'Flex panel', 'Bridle leather'), (.33, .27, .28), 1.05, 1., .38, .8),
          (('Oiled calfskin', 'Cognac toe', 'leather'), (1.32, 1.08, .72), 1.1, 1.05, .36, .9),
          (('Slate twill',), (1, 1, 1), .28, 1.22, None, .9), (('Shadowed linen', 'Cloud blue lining', 'Lower turn', 'linen'), (1, 1, 1), .35, 1.25, None, .9),
-         (('Forest green shirt', 'pine', 'Pine sleeve', 'jade'), (.42, 1.02, .80), 1.1, 1., None, .9),
-         (('hair', 'ochre'), (.60, .48, .40), 1., 1., .5, .9), (('honey',), (1, .93, .85), 1., 1., .4, .9), (('wheat',), (1, 1.04, 1.1), 1., 1., .4, .54),
+         (('Forest green shirt', 'pine', 'Pine sleeve', 'jade'), (.52, 1.06, .86), 1.1, 1., None, .75),
+         (('hair',), (.86, .78, .68), 1., 1., .5, .5), (('ochre',), (.98, .95, .9), 1., 1., .55, .35), (('honey',), (1, .97, .92), 1., 1., .42, .5), (('wheat',), (1, 1.04, 1.1), 1., 1., .42, .35)      # user: the sideburn and the dark lock were too brown
+        ,
          (('Pack pocket', 'Russet hide', 'Soft leather'), (.8, .72, .66), 1.05, 1., None, .9))
 def tone(c, mul, sat, val):
     """hue / saturation / value and multiply on linear colours (n x 3)"""
@@ -73,17 +74,17 @@ for o in objs:
         for i in f.vertices: use.setdefault(i, mats[f.material_index])
     col = np.ones((len(me.vertices), 4), 'f'); nm = o.matrix_world.to_3x3()
     dark = {i: folds(W[o][i], (nm@me.vertices[i].normal).normalized()) for i, n in use.items() if n in FOLD}; dark = smoothed(me, dark, 2)
-    for i, k in dark.items(): col[i, :3] = 1-FOLD[use[i]]*(1-k)
+    for i, k in dark.items(): col[i, :3] = max(1-FOLD[use[i]]*(1-k), .72 if use[i] in ('hair', 'ochre', 'honey', 'wheat') else .30)      # hidden points under other parts are pitch black and would shine through at the edges
     if o == trav:
         val = {}
         for i, n in use.items():
             p = W[o][i]-V((0, fy, DZ))
             if n in ('skin', 'lip', 'Lip contour', 'Lower lip') and p.z > 22.3 and p.y < .2 and abs(p.x) < 4.2:
                 k = sum(hair.ray_cast(W[o][i]+V((0, -.05, .02)), d, 9)[0] is not None for d in LIGHT)/len(LIGHT)
-                val[i] = max(k, .55*st((p.z-25.55)/.5))*st((p.z-24.55)/.95)*st((-p.y-.55-.25*max(0, 25.4-p.z))/1.1)      # only below the fringe: forehead, brows, sockets; never the cheeks
+                val[i] = max(k, .55*st((p.z-25.55)/.5))*st((p.z-24.55)/.95)*st((-p.y-1.25-.25*max(0, 25.4-p.z))/1.0)*st((3.0-abs(p.x+.35))/.7)      # only below the fringe, not at the temples; only below the fringe: forehead, brows, sockets; never the cheeks
             elif n == 'iris': u = st((p.z-24.5)/.85); col[i, :3] = [a+(b-a)*u for a, b in zip((.95, .46, .07), (.20, .045, .012))]
             elif n == 'ivory': u = min(1., max(0., (p.z-25.05)/.45)); col[i, :3] = [a+(b-a)*u for a, b in zip((1., .95, .88), (.494, .447, .468))]
-        for i, k in smoothed(me, val, 3).items(): col[i, :3] = [1-k*(1-c) for c in (.50, .27, .19)]
+        for i, k in smoothed(me, val, 3).items(): col[i, :3] = [1-k*(1-c) for c in (.66, .45, .35)]
         print('CHECK fringe shadow on', sum(k > .1 for k in val.values()), 'points', flush=True)
         ids = sorted(i for i, n in use.items() if n == 'glint'); mid = [sum((W[o][i].x for i in ids))/len(ids)]
         for side in (-1, 1):                                           # larger light point, in every expression
