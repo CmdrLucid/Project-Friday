@@ -5,6 +5,11 @@ changing a model; add every new lesson at the end of its section with the date. 
 General project lessons stay in `landstalker/docs/LESSONS.md`.
 
 ## 1. Goal and standard (user decisions)
+- **ARMS ONLY IN NATURAL ANGLES, standing model AND every frame of a clip** (user 2026-12-22, 'da haben wir oefter ein Problem'): shoulder, upper arm, elbow,
+  forearm and wrist stay within what a body can do, and every part SITS on the one before it. Run `remake/lib/joints.py` `check_arm` in every figure recipe (static:
+  it stops the build; clips: `stop=False` for every frame), then look at each hand from four sides close up BEFORE the user sees it. Build outwards: shoulder ->
+  elbow -> wrist -> hand -> grip -> weapon. Never place the grip first and never turn the hand square to the handle without turning the forearm: the orc's hand
+  sat 25 degrees off and beside the arm that way. A clip that brings its own rig measures the same angles there (`arm_angles`, recipes/nigel/moves01.py).
 - Every form is measured EXACTLY on the drawing ('ungefaehr reicht nicht', 2026-11-08) and its GEOMETRY is close to the final remake version right away;
   materials can come later ('sonst gehen wir ueber alles mehrmals drueber', 2026-11-10). The light uses that same geometry.
 - Show the user clay previews (game view + turned 60 / 120 / 180 degrees) and wait for the OK before the next model. One model at a time.
@@ -175,3 +180,8 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - **Dirty shadows under a chin: look at the light from below first** (2026-12-22, villagers). I painted folds, then brightened the muzzle, then suspected the cloth texture; the cause was the ambient light, which had the wrong colour below the horizon. Test a figure in the REAL sky of the scene (a stand with another sky showed another fault), unpainted first, then change one thing.
 - **A way out played backwards is no way in** (2026-12-22, Friday): she would hang with her legs through the pack. Give the return its own clip, place feet and hands on measured points (IK) and count the triangles that cross the leather per pass. Check such a scene in the whole picture too, not only in the crop: the fault may sit next to it.
 - **A figure that is fine alone can look pasted into the world (2026-12-22, slime).** Judge it in the scene, not on a plain preview. Check against its neighbours: painted texture or even surface, soft or hard rim, warm or neutral light, contact shadow at the foot, light it passes on to the ground.
+- **A closed hand that reads as a hand** (2026-12-22, orc; the first one was a flat mitten): the fingers start on the BACK of the hand, half of their first joint is
+  visible from outside, knuckles as bumps, back of the hand narrow at the wrist and broad at the knuckles, thumb over the grip onto the index finger. Each finger its own
+  melted piece, so the creases stay. `hand()` in `recipes/orc.py` builds it for any grip.
+- **Bands, straps and belts follow the limb** (2026-12-22, orc): one radius per direction by rays on the melted skin, lightly smoothed. The largest radius for the whole ring floats.
+- **Weapon hard to read on a sprite: enlarge ALL frames before naming it** (2026-12-22, orc): I built a club, the blow frames show an axe (pale fan on one side of the handle, round weight on the other). The user knew it.

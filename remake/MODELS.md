@@ -730,3 +730,13 @@ FINAL = with material, approved by the user.
 - Furniture: straw bed (593 594 595 599, three in 600), log shelf with things (593 594 598 599), tall log shelf (596), jar (geometry `furniture.JAR`, approved 2026-11-10), sack (593 595 600), fire pit with pot (593), plank chest (595), plank bench (596 598), low table with cloth (596), low plank shelves + end box (600).
 - Church 597: book bench along the wall (four sections), lectern and angel (geometry exists), carpet. Inn 598: counter with runner, bell / plate and flower vase, log stairs, mats.
 - Small things: blue flask, stone idol, bowl, wooden figure, flower vase. Wall: spears, axe, round shield, masks, metal plate, green cloth picture, fern, fringed hanging, rope garlands, paper notes, church windows.
+
+## Orc (2026-12-22, review open)
+
+- Entity types 4 `orc_yellow`, 5 `orc_dark_red`, 6 `orc_light_red`, all sprite graphic $13 (6 animations: 0 / 1 walk back / front, 2 / 3 blow back / front, 4 / 5 one crouching pose each, meaning not traced). Bent back with a high hump, head low in front of the chest, skullcap with two horns, pink eyes, plate on HIS left shoulder, strap from there to the right hip, grey belt, ragged striped kilt, bands on arms and ankles, bare feet. The axe is in his LEFT hand in the front and the back rows (user: it is an axe): pale fan blade, round golden weight on the back. The standing frames are cut off at 32 pixels, the left arm is completed from walk frame 1.1.
+- Own additions: tusks, ears, teeth, rivets, studs, buckle, spike on the plate, eye colour of the two red ones (their palettes have no pink).
+- Static model only, no rig, not in the Godot scene. 31.38 units to the horn tips (Nigel 31.73 to the crown), 27.8 wide, soles flat on z = 0. Orc 59,584 triangles and Axe 5,720 as two objects, about 1.6 MB per colour. That is roughly twice the other figures: thin it out when rigging.
+- Arms checked with `lib/joints.py`: left wrist 12.6 degrees sideways, right 0, both hands on the wrist.
+- Local output `orc/` (pictures, .blend), `game/near/orc/Orc_yellow.glb`, `Orc_dark_red.glb`, `Orc_light_red.glb`. Options `--only yellow`, `--preview`, `--hands` (close-ups), `--line` (three colours beside Nigel).
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/orc.py" -- --preview
