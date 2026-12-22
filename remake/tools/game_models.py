@@ -33,6 +33,8 @@ FILES += ['massan_items/%s.glb' % f for f in ('Book_AntiCurse', 'Book_Awakening'
 FILES += ['massan_rooms/%s.glb' % f for f in ('Room596_Floor', 'Room596_WallN', 'Room596_WallW', 'Room596_WallS', 'Room596_WallE', 'Room597_Floor', 'Room597_WallN', 'Room597_WallW', 'Room597_WallS', 'Room597_WallE', 'Room598_Floor', 'Room598_WallN', 'Room598_WallW', 'Room598_WallS', 'Room598_WallE', 'Room600_Floor', 'Room600_WallN', 'Room600_WallW', 'Room600_WallS', 'Room600_WallE', 'Room600_Steps')]
 # the priest of the churches, standing in church 597 (user 2026-12-22: 'Ja, nimm ihn in die Spielmodelle auf')
 FILES += [N + 'priest/Priest.glb']
+# Pockets in the inn 600, with Stand and Walk (user 2026-12-22: 'Jo, kannst du aufnehmen')
+FILES += [N + 'pockets/Pockets.glb']
 # HD icons of the HUD discs, rendered from our own models by recipes/hud_icons.py (user 2026-12-22: 'Yep')
 FILES += ['hud/Sword.png', 'hud/EkeEke.png']
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
