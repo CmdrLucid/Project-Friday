@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-942
-  - 646 entries, newest at the END; the last 12: 930 (2026-12-22) Two sessions number their HANDOFF...; 931 (2026-12-22, remake only) After changing a part...; 932 (2026-12-22, remake only) A pose that starts ou...; 933 (2026-12-22, remake only) Test runs: safe = 63...; 934 (2026-12-22, remake only) A coloured veil over...; 935 (2026-12-22, remake only) A loft with folds tha...; 936 (2026-12-22, remake only) What lies on counters...; 937 (2026-12-22) A list that grows (cards, rooms, t...; 938 (2026-12-22) Changing such a code by search and...; 939 (2026-12-22) Test the plainest case too: gates...; 940 (2026-12-22) Fuzz the C composer (tools/ownroom...; 941 (2026-12-22) A test kit's modws.dat is a snapsh...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-943
+  - 647 entries, newest at the END; the last 12: 931 (2026-12-22, remake only) After changing a part...; 932 (2026-12-22, remake only) A pose that starts ou...; 933 (2026-12-22, remake only) Test runs: safe = 63...; 934 (2026-12-22, remake only) A coloured veil over...; 935 (2026-12-22, remake only) A loft with folds tha...; 936 (2026-12-22, remake only) What lies on counters...; 937 (2026-12-22) A list that grows (cards, rooms, t...; 938 (2026-12-22) Changing such a code by search and...; 939 (2026-12-22) Test the plainest case too: gates...; 940 (2026-12-22) Fuzz the C composer (tools/ownroom...; 941 (2026-12-22) A test kit's modws.dat is a snapsh...; 942 (2026-12-22) Two sessions may work in the SAME...
 
 <!-- /TOC -->
 
@@ -939,3 +939,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22) Test the plainest case too: gates had only been tested with waves, the room with one enemy from the start never opened. And after such a fix the counter-test: without a fight the gate must stay shut.
 - (2026-12-22) Fuzz the C composer (tools/ownroom_compose.c) with random and broken room files under -fsanitize=address,undefined: 900 rooms in about 20 minutes, one real read outside the array.
 - (2026-12-22) A test kit's modws.dat is a snapshot: 'missing translations' were an old file. Make it new with modwsdata.write() before judging texts; buttons lie elsewhere per language and per tab.
+- (2026-12-22) Two sessions may work in the SAME checkout (/home/deck/ProjectL): never `git add -A`; add the own files by name and look at the status before every commit.

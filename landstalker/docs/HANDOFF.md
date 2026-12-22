@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 64-69
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1326-1337
-- 1. Where we are: lines 1338-1568
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1569-2104
-- 3. How the user works (important): lines 2105-2120
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2121-2145
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2146-2154
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2155-2160
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2161-2209
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2210-2219
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2220-2221
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2222-2224
-- NEXT STEPS, newest first: -494 1571, -493 1572, -491 1573, -490 1574, -489 1575, -485 1576, -492 1577, -488 1578, -487 1579, -486 1580
+- 1. Where we are: lines 1338-1569
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1570-2105
+- 3. How the user works (important): lines 2106-2121
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2122-2146
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2147-2155
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2156-2161
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2162-2210
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2211-2220
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2221-2222
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2223-2225
+- NEXT STEPS, newest first: -494 1572, -493 1573, -491 1574, -490 1575, -489 1576, -485 1577, -492 1578, -488 1579, -487 1580, -486 1581
 - Newest entries:
   - 0a775 line 201: 2026-12-22 afternoon 7 (Deck, Opus lead + three Sonnet test agents; scripted editor pictures, dummy-video r...
   - 0a774 line 203: 2026-12-22 afternoon 6 (Deck, Opus lead, no agents; 3D remake only; Blender pictures + one Godot run with 2...
@@ -1336,6 +1336,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-22 (end of the FIFTH room editor session, dev 119b1766 + docs, Opus lead + three Sonnet test agents; build md5 a1908bbd1f, LK_OWNROOM v46, LK_OWNFOE v42, verify_build 244 ok):** bug test of the whole room editor, 18 faults fixed (0a775). HEADLESS / PICTURES ONLY: everything; PLAYED / CONFIRMED BY THE USER: nothing yet (asked: a small room with one enemy and an exit with 'Iron gate in fights', does the gate open after the win?). Next: -494; proposed to the user, not answered yet: card names on the wall tab in full, then the sheet of house colours.
 - **2026-12-22 (end of the second fight session, dev c5513a6d + docs, Opus lead, no agents; 3D remake only, landstalker/ code untouched):** stab out of the combo (0a771), Friday's tail over the lip of the pack (0a772), narrow escape (0a773). PLAYED / CONFIRMED BY THE USER: stab out of the combo ('fuehlt sich gut an'), tail ('sieht gut aus'). CHECKED BY CLAUDE ONLY (scripted runs, pictures; switched off = same lines as before): the narrow escape.
 - **2026-12-22 (end of the FOURTH room editor session, dev 8451084f + docs, Opus lead, no agents; build md5 b9f6fb1279, LK_OWNROOM v45, verify_build 244 ok):** wall pictures fit any wall incl. cave walls, hedge, corner stones, garden stairs, gallery on columns (0a769). The user agreed to the three steps; the result was CHECKED BY CLAUDE ONLY (scripted editor, walks, lit GPU pictures), the overview picture was opened for him, no verdict yet, nothing played. Offered as next: test of the Windows package.
 - **2026-12-22 (end of the THIRD room editor session, dev dec4fbab + docs, Opus lead, no agents; build md5 2a07effbfa, LK_OWNROOM v44, verify_build 244 ok):** Mercator castle complete (0a761, 0a762), then interiors, castle garden, dungeon, labyrinth, shrines (0a763). CONFIRMED BY THE USER ON PICTURES: the castle furniture sheet ('Ja, kannst du in den Editor einbauen'); the ORDER of the other places ('Ja, dann mach das bitte so in der Reihenfolge'). CHECKED BY CLAUDE ONLY (scripted editor, walks without picture, hidden-window GPU pictures): everything in the editor and the game. NOT PLAYED by the user: castle, palace, all kits of 0a763.
