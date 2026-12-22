@@ -11,7 +11,7 @@ import os, subprocess, sys, wave
 import numpy as np
 
 SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48, "talk_dog": 0x46, "talk_hen": 0x45, "jump": 0x53,
-          "foe_hit": 0x67, "foe_die": 0x66, "hurt": 0x61, "door": 0x55, "gold": 0x6A}   # $6A SND_PickupMoney (money bag taken)
+          "foe_hit": 0x67, "foe_die": 0x66, "hurt": 0x61, "door": 0x55, "gold": 0x6A, "heal": 0x5A}   # $5A SND_HealthRecover2 (ItemUseEkeEke)   # $6A SND_PickupMoney (money bag taken)
 JINGLES = {"found": 0x05, "rest": 0x06}
 ENDS = {"rest": 3.13}   # seconds, where the title music follows without a pause   # short pieces of music, recorded with the music on: $05 SND_MusicChestOpen (CheckOpenChest $007052), $06 SND_MusicInnRest (HandleInnStay $025044)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker")

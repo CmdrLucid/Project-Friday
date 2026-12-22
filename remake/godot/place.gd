@@ -112,6 +112,35 @@ func _pack() -> Dictionary:
 		j.steps = script_steps
 	return j
 
+# ---- Quick Items (user 2026-12-22: d-pad left / right; B is the dodge and Y Friday in the remake; keys 1 / 2) ----
+const QUICK := ["ekeeke", ""]          # what lies on left / right; no inventory menu yet to change it
+
+func _unhandled_input(ev: InputEvent) -> void:
+	var k := -1
+	if ev is InputEventJoypadButton and ev.pressed:
+		k = 0 if ev.button_index == JOY_BUTTON_DPAD_LEFT else 1 if ev.button_index == JOY_BUTTON_DPAD_RIGHT else -1
+	elif ev is InputEventKey and ev.pressed and not ev.echo:
+		k = 0 if ev.keycode == KEY_1 else 1 if ev.keycode == KEY_2 else -1
+	if k >= 0 and talk_mode == "" and leaving == "":
+		_quick(QUICK[k])
+	super(ev)
+
+func _quick(item: String) -> void:
+	var bag: Dictionary = journey.get("bag", {})
+	if item == "" or int(bag.get(item, 0)) <= 0:
+		return
+	if item == "ekeeke":
+		# ItemUseEkeEke / EkeEkeHealthRecover $0086FA: half the max life, at least 10 hearts, then SND_HealthRecover2 $5A (used even when full, as there)
+		var v := _hud_values()
+		_set_life(minf(v[1], v[0] + maxf(v[1] / 2.0, 10.0)))
+		bag.ekeeke = int(bag.ekeeke) - 1
+		journey.bag = bag
+		_play("heal")
+		print("quick: EkeEke eaten, %d left" % bag.ekeeke)
+
+func _set_life(hearts: float) -> void:   # training.gd keeps its own health
+	journey.hearts = hearts
+
 func _max_hearts() -> int:               # 4 at the start, one more per Life Stock
 	return 4 + int(journey.get("life", 0))
 
@@ -124,7 +153,7 @@ func _physics_process(dt: float) -> void:
 	if hud:
 		var v := _hud_values()
 		hud.show_values(v[0], v[1], v[2])
-		hud.show_items(int(journey.get("bag", {}).get("ekeeke", 0)))
+		hud.show_items(int(journey.get("bag", {}).get(QUICK[0], 0)))
 	if walk_left > 0:
 		walk_left -= 1
 	if leaving != "":

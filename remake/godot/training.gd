@@ -231,7 +231,7 @@ func _ready() -> void:
 	cl.add_child(row)
 	_setup_arc(base)
 	_setup_audio(base)
-	for name in ["foe_hit", "foe_die", "hurt", "gold", "found"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
+	for name in ["foe_hit", "foe_die", "hurt", "gold", "found", "heal"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -290,6 +290,10 @@ func _pack() -> Dictionary:
 
 func _hud_values() -> Array:
 	return [health / 256.0, _max_hearts(), gold]
+
+func _set_life(hearts: float) -> void:
+	health = roundi(hearts * 256)
+	_show_hearts()
 
 func _show_hearts() -> void:
 	row.value = health / 256.0

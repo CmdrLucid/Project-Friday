@@ -51,13 +51,17 @@ func _disc(c: Vector2, icon: String, badge: String, count: int) -> void:
 	draw_circle(c, DISC, BOX, true, -1, true)
 	if icons.has(icon):
 		var s := DISC * 1.95
-		draw_texture_rect(icons[icon], Rect2(c - Vector2(s, s) / 2.0, Vector2(s, s)), false)
+		draw_texture_rect(icons[icon], Rect2(c - Vector2(s, s) / 2.0, Vector2(s, s)), false, Color(1, 1, 1, 0.35 if count == 0 else 1.0))
 	if badge != "":
 		var b := c + Vector2(-DISC * 0.78, DISC * 0.72)
 		draw_circle(b, 13.0, Color(0.92, 0.92, 0.95), true, -1, true)
 		draw_circle(b, 11.0, Color(0.36, 0.36, 0.42), true, -1, true)
-		var w := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		draw_string(font, b + Vector2(-w / 2.0, 6.5), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
+		if badge in ["<", ">"]:              # d-pad left / right: a small arrow
+			var d := -1.0 if badge == "<" else 1.0
+			draw_colored_polygon(PackedVector2Array([b + Vector2(6.0 * d, 0), b + Vector2(-4.0 * d, -6.0), b + Vector2(-4.0 * d, 6.0)]), Color(1, 1, 1))
+		else:
+			var w := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+			draw_string(font, b + Vector2(-w / 2.0, 6.5), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
 	if count >= 0:
 		_text(c + Vector2(DISC * 0.32, DISC + 6.0), "%d" % count, 26)
 
@@ -122,9 +126,9 @@ func _draw() -> void:
 	_text(Vector2(x + 10.0, 62), shown, 28)
 	# ---- discs, top right (modern HUD: sword left, the item beside it) ----
 	var vw := get_viewport_rect().size.x
-	_disc(Vector2(vw - 160.0, 62.0), "Sword", "X", -1)
-	if eke > 0:
-		_disc(Vector2(vw - 62.0, 62.0), "EkeEke", "", eke)
+	_disc(Vector2(vw - 250.0, 62.0), "Sword", "X", -1)
+	_disc(Vector2(vw - 156.0, 62.0), "EkeEke", "<", eke)     # Quick Item left (place.gd QUICK), dim when none is left
+	_disc(Vector2(vw - 62.0, 62.0), "", ">", -1)             # Quick Item right: free for now
 	# ---- golds, bottom right ----
 	var g := "%d" % gold
 	var gw := font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
