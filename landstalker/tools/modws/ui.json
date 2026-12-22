@@ -4682,6 +4682,296 @@
   "ko": "마그마",
   "ja": "マグマ"
  },
+ "Wall parts": {
+  "de": "Wandteile",
+  "fr": "Éléments muraux",
+  "es": "Partes de pared",
+  "it": "Parti del muro",
+  "ru": "Детали стен",
+  "uk": "Деталі стін",
+  "ko": "벽 장식",
+  "ja": "かべの ぶひん"
+ },
+ "Palace wall": {
+  "de": "Palastwand",
+  "fr": "Mur du palais",
+  "es": "Muro del palacio",
+  "it": "Muro del palazzo",
+  "ru": "Стена дворца",
+  "uk": "Стіна палацу",
+  "ko": "궁전 벽",
+  "ja": "きゅうでんの かべ"
+ },
+ "Ornament": {
+  "de": "Ornament",
+  "fr": "Ornement",
+  "es": "Ornamento",
+  "it": "Ornamento",
+  "ru": "Орнамент",
+  "uk": "Орнамент",
+  "ko": "문양",
+  "ja": "もよう"
+ },
+ "Skull relief": {
+  "de": "Totenkopf",
+  "fr": "Crâne",
+  "es": "Calavera",
+  "it": "Teschio",
+  "ru": "Череп",
+  "uk": "Череп",
+  "ko": "해골",
+  "ja": "どくろ"
+ },
+ "Demon picture": {
+  "de": "Dämonenbild",
+  "fr": "Démon",
+  "es": "Demonio",
+  "it": "Demone",
+  "ru": "Демон",
+  "uk": "Демон",
+  "ko": "악마 그림",
+  "ja": "あくまの え"
+ },
+ "Gold torch": {
+  "de": "Goldfackel",
+  "fr": "Torche dorée",
+  "es": "Antorcha oro",
+  "it": "Torcia d'oro",
+  "ru": "Зол. факел",
+  "uk": "Зол. факел",
+  "ko": "황금 횃불",
+  "ja": "きんの たいまつ"
+ },
+ "Iron torch": {
+  "de": "Eisenfackel",
+  "fr": "Torche en fer",
+  "es": "Antorcha hierro",
+  "it": "Torcia ferro",
+  "ru": "Жел. факел",
+  "uk": "Зал. факел",
+  "ko": "철 횃불",
+  "ja": "てつの たいまつ"
+ },
+ "Wall height": {
+  "de": "Wandhöhe",
+  "fr": "Hauteur du mur",
+  "es": "Altura del muro",
+  "it": "Altezza muro",
+  "ru": "Высота стены",
+  "uk": "Висота стіни",
+  "ko": "벽 높이",
+  "ja": "かべの たかさ"
+ },
+ "Wall parts only fit the palace wall.": {
+  "de": "Wandteile passen nur an die Palastwand.",
+  "fr": "Ces éléments ne vont que sur le mur du palais.",
+  "es": "Estas partes solo van en el muro del palacio.",
+  "it": "Queste parti vanno solo sul muro del palazzo.",
+  "ru": "Детали подходят только к стене дворца.",
+  "uk": "Деталі підходять лише до стіни палацу.",
+  "ko": "벽 장식은 궁전 벽에만 맞습니다.",
+  "ja": "きゅうでんの かべにだけ つけられます。"
+ },
+ "Put a palace wall there first (Walls & heights).": {
+  "de": "Setz dort zuerst eine Palastwand (Wände & Höhen).",
+  "fr": "Place d'abord un mur du palais (Murs et hauteurs).",
+  "es": "Pon antes un muro del palacio (Muros y alturas).",
+  "it": "Metti prima un muro del palazzo (Muri e altezze).",
+  "ru": "Сначала поставьте там стену дворца (Стены и высоты).",
+  "uk": "Спершу постав там стіну палацу (Стіни й висоти).",
+  "ko": "먼저 궁전 벽을 놓으세요 (벽과 높이).",
+  "ja": "さきに きゅうでんの かべを おいてください。"
+ },
+ "A wall is 4 to 14 steps high.": {
+  "de": "Eine Wand ist 4 bis 14 Stufen hoch.",
+  "fr": "Un mur fait de 4 à 14 niveaux.",
+  "es": "Un muro mide de 4 a 14 niveles.",
+  "it": "Un muro è alto da 4 a 14 livelli.",
+  "ru": "Высота стены от 4 до 14 ступеней.",
+  "uk": "Висота стіни від 4 до 14 сходинок.",
+  "ko": "벽 높이는 4~14단계입니다.",
+  "ja": "かべの たかさは 4から14です。"
+ },
+ "The wall is too low for this (card 'Wall height').": {
+  "de": "Dafür ist die Wand zu niedrig (Karte 'Wandhöhe').",
+  "fr": "Le mur est trop bas (carte 'Hauteur du mur').",
+  "es": "El muro es muy bajo (carta 'Altura del muro').",
+  "it": "Il muro è troppo basso (carta 'Altezza muro').",
+  "ru": "Стена слишком низкая (карта 'Высота стены').",
+  "uk": "Стіна занизька (картка 'Висота стіни').",
+  "ko": "벽이 너무 낮습니다 ('벽 높이' 카드).",
+  "ja": "かべが ひくすぎます (かべの たかさ)。"
+ },
+ "Door in the wall": {
+  "de": "Wandtür",
+  "fr": "Porte murale",
+  "es": "Puerta de pared",
+  "it": "Porta nel muro",
+  "ru": "Дверь в стене",
+  "uk": "Двері в стіні",
+  "ko": "벽 문",
+  "ja": "かべの とびら"
+ },
+ "Door set.": {
+  "de": "Tür gesetzt.",
+  "fr": "Porte placée.",
+  "es": "Puerta puesta.",
+  "it": "Porta messa.",
+  "ru": "Дверь поставлена.",
+  "uk": "Двері поставлено.",
+  "ko": "문을 놓았습니다.",
+  "ja": "とびらを おきました。"
+ },
+ "A door goes into a back wall (the top left or top right edge).": {
+  "de": "Eine Tür kommt in eine Rückwand (Rand oben links oder oben rechts).",
+  "fr": "Une porte va dans un mur du fond (bord en haut à gauche ou à droite).",
+  "es": "Una puerta va en un muro del fondo (borde superior izquierdo o derecho).",
+  "it": "Una porta va in un muro di fondo (bordo in alto a sinistra o a destra).",
+  "ru": "Дверь ставится в заднюю стену (край вверху слева или справа).",
+  "uk": "Двері ставлять у задню стіну (край угорі ліворуч або праворуч).",
+  "ko": "문은 뒷벽에 놓습니다 (왼쪽 위 또는 오른쪽 위).",
+  "ja": "とびらは おくの かべに つけます。"
+ },
+ "Door: click a back wall; then choose where it leads.": {
+  "de": "Tür: Rückwand anklicken, dann wählen, wohin sie führt.",
+  "fr": "Porte : clique un mur du fond, puis choisis sa destination.",
+  "es": "Puerta: pulsa un muro del fondo y elige adónde lleva.",
+  "it": "Porta: clicca un muro di fondo, poi scegli dove porta.",
+  "ru": "Дверь: нажмите на заднюю стену, затем выберите, куда она ведёт.",
+  "uk": "Двері: натисни задню стіну, потім вибери, куди вони ведуть.",
+  "ko": "문: 뒷벽을 클릭한 뒤 갈 곳을 고르세요.",
+  "ja": "とびら: おくの かべを えらび いきさきを きめます。"
+ },
+ "Click a palace wall to set it, click it again to take it away.": {
+  "de": "Palastwand anklicken = setzen, noch einmal anklicken = wegnehmen.",
+  "fr": "Clique le mur du palais pour le poser, clique encore pour l'enlever.",
+  "es": "Pulsa el muro del palacio para ponerlo, otra vez para quitarlo.",
+  "it": "Clicca il muro del palazzo per metterlo, di nuovo per toglierlo.",
+  "ru": "Нажмите на стену дворца - поставить, ещё раз - убрать.",
+  "uk": "Натисни стіну палацу - поставити, ще раз - прибрати.",
+  "ko": "궁전 벽을 클릭하면 놓고, 다시 클릭하면 없앱니다.",
+  "ja": "きゅうでんの かべを おすと つき もういちどで きえます。"
+ },
+ "Click a palace wall: one step higher; right click / eraser: one step lower.": {
+  "de": "Palastwand anklicken: eine Stufe höher. Rechtsklick / Radierer: eine Stufe niedriger.",
+  "fr": "Clique le mur du palais : un niveau plus haut ; clic droit / gomme : plus bas.",
+  "es": "Pulsa el muro del palacio: un nivel más; clic derecho / borrador: uno menos.",
+  "it": "Clicca il muro del palazzo: un livello in più; clic destro / gomma: uno in meno.",
+  "ru": "Нажмите на стену дворца: выше; правая кнопка / ластик: ниже.",
+  "uk": "Натисни стіну палацу: вище; права кнопка / гумка: нижче.",
+  "ko": "궁전 벽 클릭: 한 단계 높게, 오른쪽 클릭 / 지우개: 낮게.",
+  "ja": "きゅうでんの かべを おすと たかく みぎクリックで ひくく。"
+ },
+ "Palace slabs": {
+  "de": "Palastplatten",
+  "fr": "Dalles du palais",
+  "es": "Losas del palacio",
+  "it": "Lastre del palazzo",
+  "ru": "Плиты дворца",
+  "uk": "Плити палацу",
+  "ko": "궁전 석판",
+  "ja": "きゅうでんの ゆか"
+ },
+ "Green slabs": {
+  "de": "Grüne Platten",
+  "fr": "Dalles vertes",
+  "es": "Losas verdes",
+  "it": "Lastre verdi",
+  "ru": "Зелёные плиты",
+  "uk": "Зелені плити",
+  "ko": "초록 석판",
+  "ja": "みどりの ゆか"
+ },
+ "Gold slab": {
+  "de": "Goldplatte",
+  "fr": "Dalle dorée",
+  "es": "Losa dorada",
+  "it": "Lastra d'oro",
+  "ru": "Золотая плита",
+  "uk": "Золота плита",
+  "ko": "황금 석판",
+  "ja": "きんの ゆか"
+ },
+ "Red eyes": {
+  "de": "Rote Augen",
+  "fr": "Yeux rouges",
+  "es": "Ojos rojos",
+  "it": "Occhi rossi",
+  "ru": "Красные глаза",
+  "uk": "Червоні очі",
+  "ko": "붉은 눈",
+  "ja": "あかい め"
+ },
+ "Gold ornament": {
+  "de": "Goldornament",
+  "fr": "Ornement doré",
+  "es": "Ornamento oro",
+  "it": "Ornamento oro",
+  "ru": "Золотой узор",
+  "uk": "Золотий візерунок",
+  "ko": "황금 문양",
+  "ja": "きんの もよう"
+ },
+ "card:kp:1": {
+  "de": "Muster",
+  "fr": "Motif",
+  "es": "Dibujo",
+  "it": "Motivo",
+  "ru": "Узор",
+  "uk": "Узор",
+  "ko": "문양",
+  "ja": "もよう"
+ },
+ "card:kp:2": {
+  "de": "Schädel",
+  "fr": "Crâne",
+  "es": "Cráneo",
+  "it": "Teschio",
+  "ru": "Череп",
+  "uk": "Череп",
+  "ko": "해골",
+  "ja": "どくろ"
+ },
+ "card:kp:3": {
+  "de": "Dämon",
+  "fr": "Démon",
+  "es": "Demonio",
+  "it": "Demone",
+  "ru": "Демон",
+  "uk": "Демон",
+  "ko": "악마",
+  "ja": "あくま"
+ },
+ "card:kp:5": {
+  "de": "Eisen",
+  "fr": "Fer",
+  "es": "Hierro",
+  "it": "Ferro",
+  "ru": "Железо",
+  "uk": "Залізо",
+  "ko": "철",
+  "ja": "てつ"
+ },
+ "card:kp:4": {
+  "de": "Gold",
+  "fr": "Or",
+  "es": "Oro",
+  "it": "Oro",
+  "ru": "Золото",
+  "uk": "Золото",
+  "ko": "금",
+  "ja": "きん"
+ },
+ "card:kp:6": {
+  "de": "Höhe",
+  "fr": "Hauteur",
+  "es": "Altura",
+  "it": "Altezza",
+  "ru": "Высота",
+  "uk": "Висота",
+  "ko": "높이",
+  "ja": "たかさ"
+ },
  "Cave door": {
   "de": "Höhlentür",
   "fr": "Porte de grotte",
