@@ -1,6 +1,6 @@
 """Pockets, the old treasure hunter (entity type 122 ENTITY_NPC_POCKETS, sprite graphic $41; bedrooms of Massan's inn, room 600). Static Blender 5.2 game mesh.
 Read on the sprite (rows 0 back / 1 front): black hair combed straight back from a high forehead into a tied tail that stands out behind the nape, thick
-black brows close over dark eyes, long straight nose, heavy black moustache hanging past the corners of the mouth, tanned skin; white shirt with short
+black brows close over dark eyes, long straight nose, heavy black moustache, tanned skin; white shirt with short
 puffed sleeves, open at the neck, a grey waistcoat of coarse cloth hanging open, one blue pixel at the belt = the stone of the buckle, brown trousers,
 white cuffs over big brown boots, bare forearms with loose fists. Colours from his palette: skin fcb448 / 904800 / 482400, greys d8d8d8 / 909090 / 484848, blue 0000b4.
 A named character: own head and eye shape, not the villagers' round eyes. Boots and studio are the old man's (recipes/old_man.py).
@@ -24,7 +24,7 @@ import old_man as om
 base = Path(os.environ.get("LANDSTALKER_REMAKE_ASSETS", Path.home()/'.landstalker_remake/assets'))
 out = base/'pockets'
 game = base/'game/near/pockets'
-file = game/'Pockets.glb'
+file = out/'Pockets.glb'                                  # static; the game file with Stand and Walk comes from pockets_walk.py
 sides = (-1, 1)
 skin, warm, shade, deep = 'bf7a3e', 'b9653a', '7c451f', '4a2412'
 hair, sheen = '17131b', '2f2b38'
@@ -120,15 +120,15 @@ def head():
     # lower lip and the shadow over the chin; the mouth itself is under the moustache
     line(warm, [(*face(-.95, 22.05, -.05), 0), (*face(-.4, 21.95, .1), .2, .16), (*face(.4, 21.95, .1), .2, .16), (*face(.95, 22.05, -.05), 0)], Z, 9)
     line(shade, [(*face(-.6, 21.62, -.02), 0), (*face(0, 21.55, -.01), .07), (*face(.6, 21.62, -.02), 0)], Y, 6)
-    # the moustache: two heavy halves that meet under the nose and hang past the corners of the mouth
+    # the moustache: two heavy halves that meet under the nose and end at the corners of the mouth (user 2026-12-22: the first one hung down too long)
     sculpt.group = 'Moustache'
     for s in sides:
-        line(hair, [(-s*.12, -4.85, 23.2, 0), (s*.45, -5.2, 22.98, .62, .62), (s*1.15, -5.05, 22.72, .72, .66), (s*1.9, *face(s*1.9, 22.3, .28)[1:], .64, .56),
-                    (s*2.4, *face(s*2.4, 21.75, .22)[1:], .47, .44), (s*2.62, face(s*2.5, 21.25).y-.24, 21.2, .27, .27), (s*2.78, face(s*2.5, 21.25).y-.3, 20.72, 0)], Z, 14, 4)
+        line(hair, [(-s*.12, -4.85, 23.2, 0), (s*.45, -5.2, 22.98, .62, .62), (s*1.15, -5.05, 22.72, .72, .66), (s*1.75, *face(s*1.75, 22.45, .3)[1:], .56, .52),
+                    (s*2.2, *face(s*2.2, 22.16, .26)[1:], .38, .37), (s*2.5, *face(s*2.5, 21.98, .24)[1:], .19, .2), (s*2.68, *face(s*2.65, 21.92, .22)[1:], 0)], Z, 14, 4)
         for j in range(3):                                # a few combed strands on it
             k = .34*(j-1)
             line(sheen, [(s*.35, -5.72+.1*abs(j-1), 23.02+k, 0), (s*1.1, -5.66+.12*abs(j-1), 22.8+k, .1, .12),
-                         (s*1.85, face(s*1.85, 22.35).y-.78+.1*abs(j-1), 22.35+k*.8, .1, .12), (s*(2.42+.12*k), face(s*2.4, 21.7).y-.52, 21.7, 0)], Z, 6)
+                         (s*1.75, face(s*1.75, 22.45).y-.76+.1*abs(j-1), 22.47+k*.7, .09, .11), (s*2.25, face(s*2.25, 22.16).y-.6, 22.16+k*.3, 0)], Z, 6)
 
 
 def eye(s):
@@ -203,6 +203,7 @@ def hair_back():
     for a, b in zip(rows, rows[1:]):
         for j in range(steps):
             f.append((a[j], a[j+1], b[j+1], b[j]))
+    sculpt.group = 'Tail'                                 # own part: it swings in the Walk (pockets_walk.py)
     # the tail: stands out behind, then hangs, thick with a blunt tip
     way = [(0, 4.3, 23.7), (0, 5.6, 23.75), (0, 7.2, 23.1), (0, 8.5, 21.4), (0, 9.0, 19.2), (0, 8.9, 17.1), (0, 8.5, 15.5), (0, 8.1, 14.6)]
     r = [0, .85, 1.35, 1.65, 1.6, 1.3, .75, 0]
@@ -315,9 +316,10 @@ def clothing():
     egg(stone, (0, -3.36, 12.0), (.5, .26, .4), n=14, r=9)
     egg('9fb4ff', (-.16, -3.6, 12.14), (.12, .05, .09), n=8, r=5)
 
-    sculpt.group = 'Trousers'
+    sculpt.group = 'Pelvis'
     body(trouser, [(9.3, 0, .6, 0, 0), (9.35, 0, .6, 3.3, 2.6), (10.2, 0, .6, 4.1, 3.2), (11.4, 0, .55, 4.2, 3.35), (11.9, 0, .55, 4.1, 3.25), (11.95, 0, .55, 0, 0)], 32)
     for s in sides:
+        sculpt.group = 'Trousers%d' % s
         x = 2.25*s
         # baggy, blousing over the white cuffs: only a narrow edge of them shows, as drawn
         line(trouser, [(x*.95, .7, 11.7, 0), (x*.95, .7, 10.6, 2.15, 2.6), (x, .55+.15*s, 9.2, 2.3, 2.65), (x*1.02, .35+.3*s, 7.8, 2.36, 2.62), (x*1.04, .4+.4*s, 6.9, 2.56, 2.82),
@@ -329,6 +331,9 @@ ARMS = {1: (V((4.75, .15, 18.9)), V((6.05, .75, 15.2)), V((6.25, -1.05, 11.9))),
         -1: (V((-4.75, .15, 18.9)), V((-6.05, .85, 15.25)), V((-5.95, -2.2, 12.95)))}
 
 
+HANDS = {}                                               # knuckles and thumb of each hand, for the joint check of the Walk
+
+
 def arms():
     for s in sides:
         sh, el, wr = ARMS[s]
@@ -337,6 +342,7 @@ def arms():
         thumb = V((-s*.25, -1, .1))
         thumb = (thumb-knuck*thumb.dot(knuck)).normalized()
         check_arm('pockets %+d' % s, s, sh, el, wr, knuck, thumb, (0, -1, 0))
+        HANDS[s] = knuck, thumb
         palm = knuck.cross(thumb)                         # side the fingers close to: towards the body
         if palm.x*s > 0:
             palm = -palm
@@ -390,7 +396,6 @@ def preview():
 
 if __name__ == '__main__':
     out.mkdir(exist_ok=True, parents=True)
-    game.mkdir(exist_ok=True, parents=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sculpt.start()
     head()
