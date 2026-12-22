@@ -50,9 +50,9 @@ def head():
     for s in sides:
         egg(beard, (s*3.25, -5.55, 21.9), (1.55, 1.75, 2.05), (0, s*.25, s*.45), 16, 10)
         egg(beard, (s*4.05, -4.25, 23.0), (.95, 1.25, 1.55), (0, s*.2, s*.3), 14, 9)
-        for j in range(4):     # a few lighter strands combed down
-            x = s*(.6+.85*j)
-            line(beard_light, [(x, -8.15+.45*j, 22.1-.2*j, 0), (x*1.06, -8.25+.5*j, 20.9-.15*j, .2), (x*1.1, -7.5+.5*j, 19.35, 0)], Y, 6)
+    # the lower edge in soft round curls, no pointed strands (user 2026-12-22: the strand tips stuck out like spikes)
+    for x, y, z, r in [(0, -7.35, 19.55, 1.3), (1.4, -7.05, 19.75, 1.2), (-1.4, -7.05, 19.75, 1.2), (2.6, -6.3, 20.25, 1.05), (-2.6, -6.3, 20.25, 1.05)]:
+        egg(beard, (x, y, z), (r, r*.85, r*.8), (0, 0, 0), 16, 10)
 
 
 def mitre():
