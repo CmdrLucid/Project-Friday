@@ -496,11 +496,11 @@ static int lk_ws_apply_poll(void) {   /* every loop pass: 1 = finished now (draw
     return 1;
 }
 /* ---------- mouse: regions registered while drawing (logical pixels), looked up on a click ---------- */
-typedef struct { short x0, y0, x1, y1, kind, arg; const char *key; } lk_ws_hit_t;
+typedef struct { short x0, y0, x1, y1, kind; int arg; const char *key; } lk_ws_hit_t;   /* arg int (bug test 2026-12-22): the room editor's folder rows / Test hero codes are above 32767, a click on them did nothing */
 enum { WSH_TAB = 1, WSH_ROW, WSH_EDIT, WSH_SEARCH, WSH_KEY, WSH_LIST, WSH_VOL, WSH_DD, WSH_DDBOX, WSH_SW };
-static lk_ws_hit_t lk_ws_hits[192]; static int lk_ws_nhit;   /* (192: the room editor's category list, 2026-12-18) */
+static lk_ws_hit_t lk_ws_hits[512]; static int lk_ws_nhit;   /* (192: the room editor's category list, 2026-12-18) */
 static void ws_hit(int x0, int y0, int x1, int y1, int kind, int arg, const char *key) {
-    if (lk_ws_nhit < 192) { lk_ws_hit_t *h = &lk_ws_hits[lk_ws_nhit++]; h->x0 = (short)x0; h->y0 = (short)y0; h->x1 = (short)x1; h->y1 = (short)y1; h->kind = (short)kind; h->arg = (short)arg; h->key = key; }
+    if (lk_ws_nhit < 512) { lk_ws_hit_t *h = &lk_ws_hits[lk_ws_nhit++]; h->x0 = (short)x0; h->y0 = (short)y0; h->x1 = (short)x1; h->y1 = (short)y1; h->kind = (short)kind; h->arg = arg; h->key = key; }
 }
 /* ---------- drawing in logical pixels ---------- */
 

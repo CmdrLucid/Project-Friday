@@ -935,7 +935,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
       for (e = (a = lkj_get(spec, "ladders")) ? a->v : NULL; e; e = e->next) { lkj *dd = lkj_at(e, 2); const int lx = lkj_i(e, 0, 0), ly = lkj_i(e, 1, 0), nw = dd && dd->s && !strcmp(dd->s, "NW"), f = lkr_get(&hm, lx, ly), t = lkr_get(&hm, nw ? lx - 1 : lx, nw ? ly : ly - 1);
         if (f == LKR_NONE || t == LKR_NONE || t <= f || lx + 12 < 0 || ly + 12 < 0 || lx + 12 >= LKR_N || ly + 12 >= LKR_N || (w[lx + 12][ly + 12] & 0x4000)) continue;
         w[lx + 12][ly + 12] = (uint16_t)((w[lx + 12][ly + 12] & 0x0F00) | (nw ? 0x0B : 0x0C)); }   /* the foot cell: floor type ladder ($0B NW / $0C NE, FORMATS) = the game's own climbing */
-      { lkj *bl = lkj_get(spec, "below"); if (bl && bl->t == 1 && bl->n >= 0) { int px2, py2;   /* a room below (2026-12-19, user: 'holes made with the Room eraser, a room below set, cannot fall in'): EVERY hole inside the room becomes FLOOR_PIT $07 (as the original's pits: walkable, the fall leads into the room below) */
+      { lkj *bl = lkj_get(spec, "below"); if (bl && bl->t == 1 && bl->n > 0) { int px2, py2;   /* a room below (2026-12-19, user: 'holes made with the Room eraser, a room below set, cannot fall in'): EVERY hole inside the room becomes FLOOR_PIT $07 (as the original's pits: walkable, the fall leads into the room below) */
           for (px2 = 0; px2 < W; px2++) for (py2 = 0; py2 < Hh; py2++) { const int cx = px2 + 12, cy = py2 + 12; if (cx < LKR_N && cy < LKR_N && !inr[cx][cy] && w[cx][cy] == 0x4000) w[cx][cy] = 0x0007; } } }
       static uint8_t exd[LKR_N][LKR_N]; memset(exd, 0, sizeof exd);   /* the exits' door cells (figures are left out there: Nigel walks through them) */
       /* exits: door / corridor / warp cells */
@@ -1026,7 +1026,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
         if (fight) for (t = 0; t < R->nfoe; t++) R->foe[t].wave++; }   /* a 'fight' trigger: nobody is there from the start, every wave comes one later (wave 1 = the old 'from the start'); the game holds them until the area is stepped on */
       for (y = 0; y < LKR_N; y++) for (x = 0; x < LKR_N; x++) R->hm[y * 74 + x] = w[x][y];
       /* start: the room file's, else the cell nearest the front centre with 2 free cells all around */
-      { lkj *st = lkj_get(spec, "start"); if (st && st->t == 3) { R->sx = lkj_i(st, 0, 0); R->sy = lkj_i(st, 1, 0); }
+      { lkj *st = lkj_get(spec, "start"); const int s0 = lkj_i(st, 0, -99), s1 = lkj_i(st, 1, -99); if (st && st->t == 3 && s0 >= -12 && s1 >= -12 && s0 + 12 < LKR_N && s1 + 12 < LKR_N && inr[s0 + 12][s1 + 12]) { R->sx = s0; R->sy = s1; }   /* (fuzz test 2026-12-22: a start outside the room read past the height map; now the usual start is taken) */
         else { int best = 1 << 30, bx = 0, by = 0, dx, dy; for (x = -12; x < 62; x++) for (y = -12; y < 62; y++) { int ok = 1, d; if (!inr[x + 12][y + 12]) continue;
             for (dx = -2; dx <= 2 && ok; dx++) for (dy = -2; dy <= 2 && ok; dy++) { int a2 = x + dx + 12, b2 = y + dy + 12; if (a2 < 0 || b2 < 0 || a2 >= LKR_N || b2 >= LKR_N || !inr[a2][b2] || (w[a2][b2] & 0xF000)) ok = 0; }
             if (!ok) continue; d = abs(x - W / 2) + (Hh - 1 - y); if (d < best || (d == best && (x < bx || (x == bx && y < by)))) { best = d; bx = x; by = y; } }

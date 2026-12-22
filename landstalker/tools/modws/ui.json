@@ -13911,5 +13911,95 @@
   "uk": "Стіна печери занадто низька для цього.",
   "ko": "동굴 벽이 너무 낮습니다.",
   "ja": "どうくつの かべは これには ひくすぎます。"
+ },
+ "This room file cannot be read (empty or damaged).": {
+  "de": "Diese Raumdatei lässt sich nicht lesen (leer oder beschädigt).",
+  "fr": "Ce fichier de salle est illisible (vide ou endommagé).",
+  "es": "No se puede leer este archivo de sala (vacío o dañado).",
+  "it": "Impossibile leggere questo file di stanza (vuoto o danneggiato).",
+  "ru": "Файл комнаты не читается (пуст или повреждён).",
+  "uk": "Файл кімнати не читається (порожній або пошкоджений).",
+  "ko": "이 방 파일을 읽을 수 없습니다 (비었거나 손상됨).",
+  "ja": "この へやの ファイルは よめない (からか こわれている)。"
+ },
+ "This room number was taken, the room has a new one:": {
+  "de": "Diese Raumnummer war vergeben, der Raum hat eine neue:",
+  "fr": "Ce numéro de salle était pris, la salle en a un nouveau :",
+  "es": "Este número de sala ya estaba usado, la sala tiene uno nuevo:",
+  "it": "Questo numero di stanza era occupato, la stanza ne ha uno nuovo:",
+  "ru": "Этот номер комнаты был занят, у комнаты новый:",
+  "uk": "Цей номер кімнати був зайнятий, кімната має новий:",
+  "ko": "이미 쓰인 방 번호라서 새 번호를 받았습니다:",
+  "ja": "この へやの ばんごうは つかわれていたので あたらしい ばんごうに した:"
+ },
+ "At most 16 stairs per room.": {
+  "de": "Höchstens 16 Treppen pro Raum.",
+  "fr": "16 escaliers au plus par salle.",
+  "es": "Como máximo 16 escaleras por sala.",
+  "it": "Al massimo 16 scale per stanza.",
+  "ru": "Не больше 16 лестниц в комнате.",
+  "uk": "Не більше 16 сходів у кімнаті.",
+  "ko": "방 하나에 계단은 16개까지입니다.",
+  "ja": "かいだんは 1へやに 16こまで。"
+ },
+ "At most 16 ladders per room.": {
+  "de": "Höchstens 16 Leitern pro Raum.",
+  "fr": "16 échelles au plus par salle.",
+  "es": "Como máximo 16 escalas por sala.",
+  "it": "Al massimo 16 scale a pioli per stanza.",
+  "ru": "Не больше 16 приставных лестниц в комнате.",
+  "uk": "Не більше 16 драбин у кімнаті.",
+  "ko": "방 하나에 사다리는 16개까지입니다.",
+  "ja": "はしごは 1へやに 16こまで。"
+ },
+ "At most 600 objects per room.": {
+  "de": "Höchstens 600 Objekte pro Raum.",
+  "fr": "600 objets au plus par salle.",
+  "es": "Como máximo 600 objetos por sala.",
+  "it": "Al massimo 600 oggetti per stanza.",
+  "ru": "Не больше 600 предметов в комнате.",
+  "uk": "Не більше 600 предметів у кімнаті.",
+  "ko": "방 하나에 물건은 600개까지입니다.",
+  "ja": "ものは 1へやに 600こまで。"
+ },
+ "This room does not exist any more:": {
+  "de": "Diesen Raum gibt es nicht mehr:",
+  "fr": "Cette salle n'existe plus :",
+  "es": "Esta sala ya no existe:",
+  "it": "Questa stanza non esiste più:",
+  "ru": "Этой комнаты больше нет:",
+  "uk": "Цієї кімнати більше немає:",
+  "ko": "이 방은 더 이상 없습니다:",
+  "ja": "この へやは もう ない:"
+ },
+ "Another stair stands there.": {
+  "de": "Dort steht schon eine Treppe.",
+  "fr": "Il y a déjà un escalier ici.",
+  "es": "Ya hay una escalera ahí.",
+  "it": "Lì c'è già una scala.",
+  "ru": "Там уже есть лестница.",
+  "uk": "Там уже є сходи.",
+  "ko": "그곳에는 이미 계단이 있습니다.",
+  "ja": "そこには もう かいだんが ある。"
+ },
+ "Exit taken out (no floor there any more).": {
+  "de": "Ausgang entfernt (dort ist kein Boden mehr).",
+  "fr": "Sortie retirée (il n'y a plus de sol ici).",
+  "es": "Salida quitada (ya no hay suelo ahí).",
+  "it": "Uscita tolta (lì non c'è più pavimento).",
+  "ru": "Выход убран (там больше нет пола).",
+  "uk": "Вихід прибрано (там більше немає підлоги).",
+  "ko": "출구가 제거됨 (그곳에 바닥이 없습니다).",
+  "ja": "でぐちを とりのぞいた (そこに ゆかが ない)。"
+ },
+ "Something stands in this exit, the room cannot be shown or tested:": {
+  "de": "In diesem Ausgang steht etwas, der Raum lässt sich so nicht zeigen oder testen:",
+  "fr": "Quelque chose bloque cette sortie, la salle ne peut être ni affichée ni testée :",
+  "es": "Algo bloquea esta salida, la sala no se puede mostrar ni probar:",
+  "it": "Qualcosa blocca questa uscita, la stanza non può essere mostrata né provata:",
+  "ru": "В этом выходе что-то стоит, комнату нельзя показать или проверить:",
+  "uk": "У цьому виході щось стоїть, кімнату не можна показати чи перевірити:",
+  "ko": "이 출구에 무언가가 있어 방을 표시하거나 테스트할 수 없습니다:",
+  "ja": "この でぐちに なにかが あって へやを ひょうじも テストも できない:"
  }
 }
