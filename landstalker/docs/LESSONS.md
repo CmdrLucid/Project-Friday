@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-943
-  - 647 entries, newest at the END; the last 12: 931 (2026-12-22, remake only) After changing a part...; 932 (2026-12-22, remake only) A pose that starts ou...; 933 (2026-12-22, remake only) Test runs: safe = 63...; 934 (2026-12-22, remake only) A coloured veil over...; 935 (2026-12-22, remake only) A loft with folds tha...; 936 (2026-12-22, remake only) What lies on counters...; 937 (2026-12-22) A list that grows (cards, rooms, t...; 938 (2026-12-22) Changing such a code by search and...; 939 (2026-12-22) Test the plainest case too: gates...; 940 (2026-12-22) Fuzz the C composer (tools/ownroom...; 941 (2026-12-22) A test kit's modws.dat is a snapsh...; 942 (2026-12-22) Two sessions may work in the SAME...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-945
+  - 649 entries, newest at the END; the last 12: 933 (2026-12-22, remake only) Test runs: safe = 63...; 934 (2026-12-22, remake only) A coloured veil over...; 935 (2026-12-22, remake only) A loft with folds tha...; 936 (2026-12-22, remake only) What lies on counters...; 937 (2026-12-22) A list that grows (cards, rooms, t...; 938 (2026-12-22) Changing such a code by search and...; 939 (2026-12-22) Test the plainest case too: gates...; 940 (2026-12-22) Fuzz the C composer (tools/ownroom...; 941 (2026-12-22) A test kit's modws.dat is a snapsh...; 942 (2026-12-22) Two sessions may work in the SAME...; 943 (2026-12-22, remake only) A fault the user mark...; 944 (2026-12-22, remake only) What Blender shows is...
 
 <!-- /TOC -->
 
@@ -940,3 +940,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22) Fuzz the C composer (tools/ownroom_compose.c) with random and broken room files under -fsanitize=address,undefined: 900 rooms in about 20 minutes, one real read outside the array.
 - (2026-12-22) A test kit's modws.dat is a snapshot: 'missing translations' were an old file. Make it new with modwsdata.write() before judging texts; buttons lie elsewhere per language and per tab.
 - (2026-12-22) Two sessions may work in the SAME checkout (/home/deck/ProjectL): never `git add -A`; add the own files by name and look at the status before every commit.
+- (2026-12-22, remake only) A fault the user marks once becomes a measurement: the badly seated orc hand gave `lib/joints.py`; test such a check with known BAD poses first (its first version let an elbow bent backwards pass), and with the very pose he marked.
+- (2026-12-22, remake only) What Blender shows is not what Godot gets: read every clip of the exported file in Godot (names, lengths, shape key values at some passes); the axe trail was missing there although every picture was right.
