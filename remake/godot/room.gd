@@ -7,6 +7,8 @@ const FADE_WALL := 5.0                # per second
 const FIRE := 4.4
 const FIRE_ONLY := 2                  # render layers: the pit itself throws no shadow in its own light (the lamp is inside the pot), round stand-ins for the stones do
 const STONES := 4
+const FIGURES := 16                   # people and Nigel: the face light below shines on them only
+const NO_BEAM := 8                    # things that stand right before a window (the church books): no shadow in the window light, the sun still sees them
 
 const Chest := preload("res://chest.gd")
 const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found EkeEke."},           # string $11 of the original: "Found <item>."
@@ -26,6 +28,8 @@ var beams: Array[ShaderMaterial] = []
 var beam_side: Array[String] = []
 var middle := Vector3.ZERO            # of the room, metres
 
+var light_off := OS.get_environment("LANDSTALKER_GODOT_LIGHTOFF").split(",")   # test aid: leave out lights to find a fault (sun, ssao, lamp, shaft, dust, day, fire)
+
 func _build_light() -> void:
 	RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)   # soft edge of the sunbeam: with few samples it fell apart into stripes
 	# warm light from the south east above (there is no roof, as in the original), glow from the fire pit, a little daylight through the door
@@ -37,7 +41,7 @@ func _build_light() -> void:
 	env.ambient_light_energy = 0.36
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
-	env.ssao_enabled = true
+	env.ssao_enabled = not light_off.has("ssao")
 	env.ssao_radius = 0.6
 	env.ssao_intensity = 2.0
 	env.glow_enabled = true
@@ -64,6 +68,7 @@ func _build_light() -> void:
 	sun.shadow_normal_bias = 1.0
 	sun.rotation_degrees = Vector3(-54, 24, 0)
 	sun.shadow_caster_mask = 0xFFFFF & ~STONES
+	sun.visible = not light_off.has("sun")
 	add_child(sun)
 	if spec.has("fire"):
 		fire = OmniLight3D.new()
@@ -100,13 +105,14 @@ func _build_light() -> void:
 	day.spot_angle = 38.0
 	day.spot_attenuation = 0.8
 	day.shadow_enabled = false
+	day.visible = not light_off.has("day")
 	var to := Vector2(spec.out.dir[0], spec.out.dir[1])
 	var c := Vector2(o[0] + o[2] / 2.0, o[1] + o[3] / 2.0) + to * 30.0
 	add_child(day)
 	day.look_at_from_position(_at(c.x, c.y, 58.0) / CELL, _at(c.x - to.x * 62.0, c.y - to.y * 62.0, 0.0) / CELL, Vector3.UP)
 
 const BEAM := 0.42                    # user 2026-12-22: soft edges, no hard shape (the first one was cut out like a board)
-const SLOPE := 36.0                   # degrees the light falls through a window
+const SLOPE := 12.0                   # degrees the light falls through a window (user 2026-12-22: the shutter hangs from the top and stands out below, light can only come in flat under it; was 36)
 const BEAM_HEAD := """
 uniform vec3 holes[6];  // middles of the openings, metres
 uniform float parts[6]; // strength of each
@@ -236,7 +242,8 @@ func _sunbeam(side: String, list: Array) -> void:
 	lamp.spot_angle_attenuation = 0.01
 	lamp.shadow_enabled = true                 # the mask works only with it
 	lamp.shadow_blur = 2.6
-	lamp.shadow_caster_mask = 0xFFFFF & ~STONES
+	lamp.shadow_caster_mask = 0xFFFFF & ~STONES & ~NO_BEAM
+	lamp.visible = not light_off.has("lamp")
 	add_child(lamp)
 	lamp.look_at_from_position(mid - way * far, mid, Vector3.UP)
 	var n := 192 if holes.size() == 1 else 256
@@ -287,6 +294,7 @@ func _sunbeam(side: String, list: Array) -> void:
 			mi.mesh = bm
 			mi.position = low + size / 2.0
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visible = not light_off.has("shaft")
 			add_child(mi)
 		else:
 			var mm := MultiMesh.new()
@@ -307,9 +315,53 @@ func _sunbeam(side: String, list: Array) -> void:
 			mi.multimesh = mm
 			mi.custom_aabb = AABB(low, size)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visible = not light_off.has("dust")
 			add_child(mi)
 		beams.append(m)
 		beam_side.append(side)
+
+func _turn_from_walls() -> void:
+	# user 2026-12-22: in house A father and child stood with the face to the wall. The ROM gives them NE (orient 0); a sprite seen from
+	# behind does not stand out, a 3D face against the logs does. Whoever looks at a wall or a high block right before him turns to the room.
+	var b: Array = spec.inner
+	var mid := Vector2((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+	for d in npcs:
+		var to := mid - Vector2(d.pos.x, d.pos.y)
+		var ahead := Vector2(d.pos.x, d.pos.y) + Vector2(sin(d.face), cos(d.face)) * 20.0
+		var t = _cell_top(ahead.x, ahead.y)
+		var blocked: bool = t == null or t > d.pos.z + 6.0 or not Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).has_point(ahead)
+		var away := absf(angle_difference(d.face, atan2(to.x, to.y))) > deg_to_rad(100.0)    # back to the room
+		if blocked or away:
+			d.face = atan2(to.x, to.y)
+			if d.node:
+				d.node.rotation.y = d.face
+
+func _face_light() -> void:
+	# user 2026-12-22: the steep room sun laid the shadow of hair and mane across the faces. A soft light from the eye's side, without
+	# shadow and only on the figures (layer FIGURES), fills those halves; walls, floor and their shadows stay as they are.
+	if light_off.has("face"):
+		return
+	var who: Array = [hero] + npcs.map(func(d): return d.node)
+	for n in who:
+		for m in _meshes(n):
+			m.layers |= FIGURES
+			# no cast shadows ON the figures (they still throw theirs on the floor): the mane / fringe shadow was the blotch on the faces;
+			# the sun still shades them by its angle, so they keep their form
+			for i in m.mesh.get_surface_count():
+				var mat: Material = m.get_active_material(i)
+				if mat is BaseMaterial3D:
+					var own := mat.duplicate() as BaseMaterial3D
+					own.disable_receive_shadows = true
+					m.set_surface_override_material(i, own)
+	var fill := DirectionalLight3D.new()
+	fill.light_color = Color(1.0, 0.93, 0.84)
+	fill.light_energy = FACE_LIGHT
+	fill.shadow_enabled = false
+	fill.light_cull_mask = FIGURES
+	fill.rotation_degrees = Vector3(-12, 0, 0)          # from just above the eye
+	cam.add_child(fill)
+
+const FACE_LIGHT := 0.3
 
 func _at(x: float, y: float, z: float) -> Vector3:
 	return Vector3(x - ORIGIN.x, FLOOR + z, y - ORIGIN.y)
@@ -355,6 +407,9 @@ func _build_room(base: String) -> Array:
 			n.scale = Vector3(e.stretch[0], e.stretch[1], e.stretch[2])
 		if e.has("wall"):
 			walls[e.wall].parts.append_array(_meshes(n))
+		if not e.get("beam", true):     # user 2026-12-22: the books cut the window light into thin stripes on the floor
+			for m in _meshes(n):
+				m.layers = NO_BEAM
 		if e.file.ends_with("Fire_Pit.glb"):
 			for m in _meshes(n):
 				m.layers = FIRE_ONLY
@@ -500,6 +555,8 @@ func _ready() -> void:
 	for k in spec.get("talk", {}):
 		talk_table[int(k)] = spec.talk[k]
 	_setup_npcs(base, cells_path)
+	_turn_from_walls()
+	_face_light()
 	_setup_audio(base)
 	_setup_talk()
 	_setup_chests(base, missing)
