@@ -12,6 +12,7 @@ import numpy as np
 
 SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48, "talk_dog": 0x46, "talk_hen": 0x45, "jump": 0x53,
           "foe_hit": 0x67, "foe_die": 0x66, "hurt": 0x61, "door": 0x55}
+JINGLES = {"found": 0x05}   # short pieces of music, recorded with the music on: $05 SND_MusicChestOpen (CheckOpenChest $007052)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker")
 
 def main():
@@ -41,6 +42,21 @@ def main():
             o.setnchannels(2); o.setsampwidth(2); o.setframerate(44100); o.writeframes(s.tobytes())
         print(f"game_sounds: {name} (${sid:02X}) {len(s) / 44100:.2f} s, peak {int(np.abs(s).max())} -> {path}")
     os.remove(tmp)
+    for name, sid in JINGLES.items():
+        env = dict(os.environ, LANDSTALKER_WAV=tmp, LANDSTALKER_SNDCMD_TEST=f"{first}:{sid:X}")
+        subprocess.run([os.path.join(ROOT, "build", "landstalker"), "--headless", "--frames", str(first + 420), rom], env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        w = wave.open(tmp)
+        s = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2)[int((first + 1) * per_frame):]
+        loud = np.nonzero(np.abs(s).max(axis=1) > 40)[0]
+        s = s[loud[0]:]
+        quiet = [i for i in range(0, len(s) - 22050, 441) if np.abs(s[i:i + 22050]).max() <= 40]      # half a second of silence = the piece is over (then the title music comes back)
+        s = s[:quiet[0] if quiet else len(s)]
+        path = os.path.join(out, name + ".wav")
+        with wave.open(path, "wb") as o:
+            o.setnchannels(2); o.setsampwidth(2); o.setframerate(44100); o.writeframes(s.tobytes())
+        env10 = [int(np.abs(s[i:i + 4410]).max()) for i in range(0, len(s), 4410)]
+        print(f"game_sounds: {name} (${sid:02X}) {len(s) / 44100:.2f} s, loudness per 0.1 s {env10} -> {path}")
+        os.remove(tmp)
 
 if __name__ == "__main__":
     main()

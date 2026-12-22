@@ -20,6 +20,9 @@ FILES += ['money_bag/MoneyBag.glb']
 FILES += ['massan_rooms/Room593_%s.glb' % f for f in ('Floor', 'WallN', 'WallW', 'WallS', 'WallE')] + ['massan_stone/Boulder.glb', 'massan_inn_church/Mat_64.glb']
 FILES += ['massan_furniture/%s.glb' % f for f in ('Straw_Bed', 'Jar', 'Shelf', 'Sack', 'Fire_Pit')]
 FILES += ['massan_deco/%s.glb' % f for f in ('Flask_Blue', 'Wooden_Figure', 'Glass_Ball', 'Fringe_Hanging', 'Spears', 'Rope_Garland', 'Shield_Round', 'Paper_Note', 'Painted_Cloth', 'Mask')]
+# rooms 594 595 599 with their chests (user 2026-12-22: 'Ja, wie von dir geschrieben')
+FILES += ['massan_rooms/Room%d_%s.glb' % (r, f) for r in (594, 595) for f in ('Floor', 'WallN', 'WallW', 'WallS', 'WallE')] + ['massan_household/%s.glb' % f for f in ('Chest', 'Chest_Lid', 'Vase', 'Spear_Single')]
+FILES += ['massan_furniture/Plank_Chest.glb', 'massan_deco/Stone_Idol.glb', 'massan_inn_church/Mat_48.glb', 'massan_items/EkeEke.glb', 'massan_items/Life_Stock.glb']
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()

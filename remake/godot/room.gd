@@ -8,7 +8,14 @@ const FIRE := 4.4
 const FIRE_ONLY := 2                  # render layers: the pit itself throws no shadow in its own light (the lamp is inside the pot), round stand-ins for the stones do
 const STONES := 4
 
+const Chest := preload("res://chest.gd")
+const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found EkeEke."},           # string $11 of the original: "Found <item>."
+	"life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."}}
+
 var number := 593
+var chests: Array = []
+var taking: Chest = null
+var hush := 0                         # passes the room music stays quiet for the piece of the chest
 var spec := {}
 var walls := {}                       # "N" .. -> {parts: meshes, seen: 0..1, at: point on the wall, to: direction into the room}
 var fire: OmniLight3D
@@ -455,6 +462,7 @@ func _ready() -> void:
 	_setup_npcs(base, cells_path)
 	_setup_audio(base)
 	_setup_talk()
+	_setup_chests(base, missing)
 	var i: Dictionary = spec.in
 	_arrive(Vector2(i.at[0], i.at[1]), Vector2(i.dir[0], i.dir[1]), int(i.passes))
 	var s := OS.get_environment("LANDSTALKER_GODOT_START")
@@ -471,6 +479,96 @@ func _ready() -> void:
 	_update_label()
 	print("room %d: %d pieces, %d missing, %d people, in after %d ms" % [number, spec.pieces.size(), missing.size(), npcs.size(), Time.get_ticks_msec()])
 
+# ---- chests ------------------------------------------------------------------------------------------------------------
+func _chest_key(i: int) -> String:
+	return "%d/%d" % [number, i]
+
+func _setup_chests(base: String, missing: Array) -> void:
+	var known: Dictionary = journey.get("chests", {})
+	for e in spec.get("chests", []):
+		var parts := []
+		for file in ["massan_household/Chest.glb", "massan_household/Chest_Lid.glb", ITEMS[e.item].file]:
+			var n := _model(base, {"file": file})
+			if n == null:
+				missing.append(file)
+				n = Node3D.new()
+			parts.append(n)
+		var c := Chest.new()
+		world.add_child(c)
+		var was: String = known.get(_chest_key(chests.size()), "")
+		c.setup(parts[0], parts[1], parts[2], e.item, was == "empty", was == "open")
+		c.position = _at(e.x, e.y, e.get("z", 0.0))
+		c.rotation_degrees.y = e.yaw
+		c.set_meta("at", Vector2(e.x, e.y))
+		chests.append(c)
+		texts["found_" + e.item] = {"t": ITEMS[e.item].text}
+	var w := base.path_join("sounds/found.wav")          # the piece of the original ($05), tools/game_sounds.py
+	if not chests.is_empty() and FileAccess.file_exists(w):
+		var pl := AudioStreamPlayer.new()
+		pl.stream = AudioStreamWAV.load_from_file(w)
+		pl.volume_db = -2.0
+		add_child(pl)
+		sfx["found"] = pl
+
+func _chest_ahead() -> Chest:
+	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 16.0
+	for c in chests:
+		var d: Vector2 = c.get_meta("at") - front
+		if c.state != "empty" and absf(d.x) < 14.0 and absf(d.y) < 14.0 and pos.z < 8.0:
+			return c
+	return null
+
+func _person_ahead() -> bool:             # X does not draw the sword in front of a chest
+	return _chest_ahead() != null or super()
+
+func _try_talk() -> void:
+	var c := _chest_ahead()
+	if c == null:
+		super()
+	elif c.state == "closed":
+		c.open()
+		_remember(c, "open")
+	elif c.state == "open":
+		taking = c
+		var p := _at(pos.x, pos.y, pos.z + 38.0)
+		c.take(p)
+		_play("found")
+		hush = 130
+		talk_npc = {}
+		talk_entry = {"lines": ["found_" + c.item]}
+		talk_queue = talk_entry.lines.duplicate()
+		talk_asked = false
+		_next_message()
+
+func _remember(c: Chest, how: String) -> void:
+	if not journey.has("chests"):
+		journey.chests = {}
+	journey.chests[_chest_key(chests.find(c))] = how
+
+func _update_chests() -> void:
+	for c in chests:
+		c.step()
+	if taking != null and talk_mode == "" and taking.state == "shown":
+		taking.done()
+		_remember(taking, "empty")
+		if taking.item == "life_stock":
+			journey.life = journey.get("life", 0) + 1        # one more heart; the hearts themselves are shown on the training ground only
+		else:
+			if not journey.has("bag"):
+				journey.bag = {}
+			journey.bag[taking.item] = journey.bag.get(taking.item, 0) + 1
+		print("room %d: took %s, bag %s, life stocks %d" % [number, taking.item, journey.get("bag", {}), journey.get("life", 0)])
+		taking = null
+	if hush > 0:
+		hush -= 1
+		if music:
+			music.volume_db = lerpf(music.volume_db, -60.0, smoothstep(0.0, 25.0, float(hush)))
+
+func _play(name: String) -> void:
+	if name == "talk" and talk_npc.is_empty():
+		return                             # nobody speaks: no voice under the message of a chest
+	super(name)
+
 func _pack() -> Dictionary:
 	var j := super()
 	j.from = spec.out.from
@@ -479,6 +577,7 @@ func _pack() -> Dictionary:
 
 func _physics_process(dt: float) -> void:
 	super(dt)
+	_update_chests()
 	var r: Array = spec.out.rect
 	var inside := Rect2(r[0], r[1], r[2], r[3]).has_point(Vector2(pos.x, pos.y))
 	if not inside:

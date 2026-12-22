@@ -7,6 +7,7 @@
  "in": {"at": [168, 72], "dir": [-1, 0], "passes": 24},
  "windows": [["W", 97, 111, 24, 48, 0.55], ["W", 49, 63, 24, 48, 0.8]],
  "solid": [[2, 7, 16], [8, 2, 16]],
+ "chests": [{"x": 44.4, "y": 120, "z": 0.5, "yaw": 90, "item": "ekeeke"}],
  "talk": {"0": {"lines": ["0154"]}, "1": {"lines": ["0159"]}, "2": {"lines": ["015E"], "yes": ["015F"], "no": ["0160", "0161", "0162"]}},
  "pieces": [
   {"file": "massan_furniture/Straw_Bed.glb", "x": 47.6, "y": 56.5, "yaw": 0},
@@ -16,8 +17,6 @@
   {"file": "massan_furniture/Jar.glb", "x": 105.6, "y": 41.5, "yaw": 20},
   {"file": "massan_furniture/Jar.glb", "x": 121, "y": 41.5, "yaw": 140},
   {"file": "massan_inn_church/Mat_48.glb", "x": 57, "y": 104.9, "yaw": 0},
-  {"file": "massan_household/Chest.glb", "x": 40.6, "y": 120, "z": 0.5, "yaw": 90},
-  {"file": "massan_household/Chest_Lid.glb", "x": 40.6, "y": 120, "z": 0.5, "yaw": 90},
   {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 114.2, "z": 51.3, "yaw": 90, "wall": "W"},
   {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 98, "z": 51.3, "yaw": 90, "wall": "W"},
   {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 55.9, "z": 51.3, "yaw": 90, "wall": "W"},
