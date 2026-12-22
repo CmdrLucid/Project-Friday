@@ -27,6 +27,18 @@ const CUTS := {
 	"Slash": {"lock": 17, "in": 37, "down": 46, "end": 60, "arc": Vector2(4.5, 19.6), "stroke": "Wide", "follow": "SlashBack", "open": 21.0, "until": 33.0, "ready": 40.0},
 	"SlashBack": {"lock": 15, "in": 29, "down": 38, "end": 52, "arc": Vector2(1.0, 18.1), "stroke": "Back", "follow": "SlashDown", "open": 19.0, "until": 29.0, "ready": 32.0},
 	"SlashDown": {"lock": 28, "in": 38, "down": 47, "end": 61, "arc": Vector2(13.0, 23.6), "stroke": "Down", "follow": "", "open": 999.0, "until": 0.0, "ready": 54.0}}
+# Fight feel (user 2026-12-22: 'a bit stiff'). Five parts, each can be switched off (R3 = all, lock.gd); with all off everything is as before.
+#   hit = freeze, sparks, shake of the camera, on wish of the pad (training.gd)   early = a press a little too early or too late still counts
+#   step = strokes 1 and 2 carry him towards the enemy                    dodge = roll / somersault cut a stroke short once it has hit
+#   run = short run-up and braking
+const EARLY := 7                      # passes a press of the sword is remembered: with GRACE 9 before the window (0.15 s). Hammering is not faster than the rhythm
+const EARLY_JUMP := 8
+const CHOP_AGAIN := 30.0              # after the chop a new combo may start here, out of the held sword (else at `ready`, 54)
+const STEPS := {"Slash": Vector2(1.0, 8.0), "SlashBack": Vector2(0.0, 6.0), "SlashDown": Vector2(10.0, 16.0)}      # passes of the step
+const STEP_MOST := {"Slash": 14.0, "SlashBack": 11.0, "SlashDown": 20.0}
+const STEP_GAP := 21.0                # he stops this far from the middle of the enemy
+const SPEED_UP := 0.30                # change of speed per pass: five passes to full speed
+const SLOW_DOWN := 0.38
 const CHOP_STEP := 12.0                # SlashDown carries Nigel this far forward between passes 10 and 16 (ADVANCE in moves01.py)
 # people painted by recipes/massan_contrast.py (clean pale muzzles, livelier eyes, soft folds); the originals stay in their own folders
 const NPC_MODELS := {"guard": "massan_contrast/massan_bear01/Massan.glb", "villager": "massan_contrast/massan_villager/Massan.glb", "woman": "massan_contrast/massan_woman/ochre/Massan.glb",
@@ -70,6 +82,12 @@ var ticks_to_land := 0
 var slash_held := false
 var cut := ""                         # sword clip in progress (CUTS), "" = sword at rest
 var cut_f := 0.0                      # its pass
+var feel := {"hit": true, "early": true, "step": true, "dodge": true, "run": true, "shake": true, "rumble": false}      # rumble = the pad shakes too, off by default (user 2026-12-22: not needed, optional)
+var vel := Vector2.ZERO               # units per pass on the map
+var slash_wish := 0                   # passes a press is still remembered
+var jump_wish := 0
+var step_len := 0.0                   # the step of the present stroke and its passes
+var step_span := Vector2(10.0, 16.0)
 var cut_queued := false               # B pressed during a cut: the next one follows at once
 # Idle with Friday: marks and seat of recipes/friday/peek_times.py (Blender space of Nigel's rest pose)
 const PEEK_IN := 60.0                 # from here on she can be seen
@@ -358,6 +376,36 @@ func _buttons() -> Array:
 func _guide(mv: Vector2) -> Vector2:     # lock.gd: the stick means towards / around the enemy
 	return mv
 
+func _busy() -> bool:                 # lock.gd: rolling, neither stroke nor jump
+	return false
+
+func _cut_goal() -> Vector2:          # way to the enemy a stroke is meant for, ZERO = none
+	return Vector2.ZERO
+
+func _note(jump: bool, slash: bool) -> void:
+	# a new press is remembered for some passes (feel.early), else it counts in this pass only
+	if jump and not jump_held:
+		jump_wish = EARLY_JUMP if feel.early else 1
+	if slash and not slash_held:
+		slash_wish = EARLY if feel.early else 1
+	jump_held = jump
+	slash_held = slash
+
+func _plan_step(name: String, first: float, pushing: bool) -> void:
+	step_span = Vector2(maxf(STEPS[name].x, first), STEPS[name].y)
+	step_len = CHOP_STEP if name == "SlashDown" else 0.0
+	if not feel.step:
+		return
+	var to := _cut_goal()
+	if to != Vector2.ZERO:
+		step_len = clampf(to.length() - STEP_GAP, 8.0 if name == "SlashDown" else 0.0, STEP_MOST[name])
+	elif name != "SlashDown":
+		step_len = 9.0 if vel.length() > 0.6 * SPEED else 5.0 if pushing else 0.0      # the run goes into the stroke; from standing he stays
+	vel = Vector2.ZERO
+
+func _step_done(f: float) -> float:   # 0 .. 1: how much of the step is behind him at pass f
+	return smoothstep(step_span.x, step_span.y, f)
+
 func _draw_from() -> float:           # lock.gd: with the sword in his hand the cut starts without the draw
 	return 0.0
 
@@ -365,7 +413,8 @@ func _fighting() -> bool:             # lock.gd: an enemy is locked on, X always
 	return false
 
 func _zoom() -> float:
-	return Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
+	# L1 out, R1 in (user 2026-12-22: L2 is the lock-on alone, R2 stays free)
+	return float(Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER))
 
 func _carrier():
 	# the person / animal Nigel stands on (his feet on its top, boxes overlapping)
@@ -416,6 +465,8 @@ func _physics_process(_dt: float) -> void:
 		mv = Vector2.ZERO
 		jump = false
 		slash = false
+		jump_wish = 0
+		slash_wish = 0
 	elif act and not act_held:
 		_try_talk()
 	act_held = raw_any
@@ -430,24 +481,36 @@ func _physics_process(_dt: float) -> void:
 		cut_f += 1.0
 		if cut_f > CUTS[cut]["end"]:
 			cut = ""
-	if slash and not slash_held and hero_ap and hero_ap.has_animation("SlashDown"):
+	_note(jump, slash)
+	if slash_wish > 0 and hero_ap and hero_ap.has_animation("SlashDown") and not _busy():
 		if cut == "" and not airborne:
 			_start_cut("Slash", _draw_from(), 3)
-		elif cut != "" and ((cut_f >= CUTS[cut]["open"] - GRACE and cut_f < CUTS[cut]["until"]) or cut_f >= CUTS[cut]["ready"] - GRACE):
-			cut_queued = true
-	slash_held = slash
+			_plan_step("Slash", cut_f, moving)
+			slash_wish = 0
+		elif cut != "" and ((cut_f >= CUTS[cut]["open"] - GRACE and (feel.early or cut_f < CUTS[cut]["until"])) or cut_f >= CUTS[cut]["ready"] - GRACE
+				or (feel.early and cut == "SlashDown" and cut_f >= CHOP_AGAIN - GRACE)):
+			cut_queued = true                    # too late for the combo: it waits for `ready` instead of being lost
+			slash_wish = 0
+	slash_wish = maxi(0, slash_wish - 1)
 	if cut_queued and cut != "" and not airborne:
 		var c: Dictionary = CUTS[cut]
 		if cut_f >= c["open"] and cut_f < c["until"]:
 			if moving:
 				facing = atan2(d.x, d.y)
 			_start_cut(c["follow"], 0.0, 4)
+			_plan_step(cut, 0.0, moving)
+		elif feel.early and cut == "SlashDown" and cut_f >= CHOP_AGAIN and cut_f < c["in"]:
+			if moving:
+				facing = atan2(d.x, d.y)
+			_start_cut("Slash", 3.0, 5)          # the sword is still out: the next combo starts without the draw
+			_plan_step("Slash", 3.0, moving)
 		elif cut_f >= c["ready"]:
 			if moving:
 				facing = atan2(d.x, d.y)
 			_start_cut("Slash", 1.0, 4)          # the sword is back in the scabbard: a new combo starts with the draw
-	if cut == "SlashDown" and cut_f > 10.0 and cut_f <= 16.0:
-		var step := CHOP_STEP * (smoothstep(10.0, 16.0, cut_f) - smoothstep(10.0, 16.0, cut_f - 1.0)) * Vector2(sin(facing), cos(facing))
+			_plan_step("Slash", 1.0, moving)
+	if cut != "" and step_len > 0.0 and cut_f > step_span.x and cut_f <= step_span.y:
+		var step := step_len * (_step_done(cut_f) - _step_done(cut_f - 1.0)) * Vector2(sin(facing), cos(facing))
 		if _ground_at(pos.x + step.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + step.x, pos.y, pos.z, {}) == null:
 			pos.x += step.x
 		if _ground_at(pos.x, pos.y + step.y, pos.z, airborne) != null and _npc_at(pos.x, pos.y + step.y, pos.z, {}) == null:
@@ -455,22 +518,29 @@ func _physics_process(_dt: float) -> void:
 	var locked: bool = cut != "" and cut_f < CUTS[cut]["lock"]
 	if locked:
 		moving = false
+	var goal_v := d * SPEED if moving else Vector2.ZERO
+	vel = vel.move_toward(goal_v, SPEED_UP if moving else SLOW_DOWN) if feel.run else goal_v
+	if vel.length() > 0.001:
+		if _ground_at(pos.x + vel.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + vel.x, pos.y, pos.z, {}) == null:
+			pos.x += vel.x
+		else:
+			vel.x = 0.0
+		if _ground_at(pos.x, pos.y + vel.y, pos.z, airborne) != null and _npc_at(pos.x, pos.y + vel.y, pos.z, {}) == null:
+			pos.y += vel.y
+		else:
+			vel.y = 0.0
 	if moving:
-		var step := d * SPEED
-		if _ground_at(pos.x + step.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + step.x, pos.y, pos.z, {}) == null:
-			pos.x += step.x
-		if _ground_at(pos.x, pos.y + step.y, pos.z, airborne) != null and _npc_at(pos.x, pos.y + step.y, pos.z, {}) == null:
-			pos.y += step.y
 		facing = atan2(d.x, d.y)
 	var g = _ground_at(pos.x, pos.y, pos.z, true)
 	var ground: float = g if g != null else pos.z
 	var landed := false
-	if jump and not jump_held and not locked and not airborne:
+	if jump_wish > 0 and not locked and not airborne and not _busy():
+		jump_wish = 0
 		air_clip = _leap_side() if moving and d.length() > 0.6 else "Jump"
 		jump_i = 0
 		fall_i = 0
 		_play("jump")   # the original jump sound $53 (user 2026-12-21: now with it, first only the landing)
-	jump_held = jump
+	jump_wish = maxi(0, jump_wish - 1)
 	if jump_i >= 0:
 		pos.z += JUMP_UP[jump_i]
 		jump_i += 1
@@ -550,7 +620,8 @@ func _physics_process(_dt: float) -> void:
 			var f := jump_frame if not grounded else float(TOUCHDOWN + RECOVERY - landing)
 			hero_ap.seek(f / 60.0, true)
 		elif moving:
-			hero_ap.speed_scale = RUN_ANIM * d.length() if clip == "Run" else clampf(d.length() / 0.6, 0.5, 1.0) * 1.4
+			var pace := clampf(vel.length() / SPEED, 0.45 * d.length(), 1.0) if feel.run else d.length()
+			hero_ap.speed_scale = RUN_ANIM * pace if clip == "Run" else clampf(pace / 0.6, 0.5, 1.0) * 1.4
 		else:
 			hero_ap.speed_scale = 1.0
 		_pose_hero()
@@ -1401,7 +1472,7 @@ func _update_label() -> void:
 			break
 	if talk_mode == "" and _person_ahead():
 		where += "\nX / T: talk   Y / R: Friday"
-	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   X: sword / talk (F / T)   Y / R: Friday\nRight stick / mouse: camera   L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
+	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   X: sword / talk (F / T)   Y / R: Friday\nRight stick / mouse: camera   L1 R1 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
 
 func _parse_input_script() -> void:
 	# test aid: LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..." (stick in camera terms, button 1 = jump, 2 = sword; e.g. 120:0:-1:0 = 120 passes up)
