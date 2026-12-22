@@ -49,7 +49,8 @@ const AIR_LATE := 3                   # so close to the ground the press means a
 const CHOP_STEP := 12.0                # SlashDown carries Nigel this far forward between passes 10 and 16 (ADVANCE in moves01.py)
 # people painted by recipes/massan_contrast.py (clean pale muzzles, livelier eyes, soft folds); the originals stay in their own folders
 const NPC_MODELS := {"guard": "massan_contrast/massan_bear01/Massan.glb", "villager": "massan_contrast/massan_villager/Massan.glb", "woman": "massan_contrast/massan_woman/ochre/Massan.glb",
-	"child": "massan_contrast/massan_child/Massan_Kind.glb", "dog": "massan_animals/Dog.glb", "chicken": "massan_animals/Chicken.glb"}
+	"child": "massan_contrast/massan_child/Massan_Kind.glb", "dog": "massan_animals/Dog.glb", "chicken": "massan_animals/Chicken.glb",
+	"priest": "game/near/priest/Priest.glb"}   # static model (recipes/priest.py), stands behind the lectern of the church
 const TALK := {   # entity dialogue index -> message ids at the FIRST visit (US script, progress 0 of HandleProgressDependentDialogue;
 	# room 592's speakers from the table at $0256D6: 0 = $82, 1 = $83, 2 = $84 (watchman), 3 = $85 (woman), 4 = $04 (dog), 6 = $87 (hen), 7 = $89, 8 = $00; texts in disassembly code/script/en/characters)
 	0: {"lines": ["019A"]}, 1: {"lines": ["019E", "019F", "01A0"]}, 2: {"lines": ["01A2"]},
@@ -1263,6 +1264,8 @@ func _setup_npcs(base: String, cells_path: String) -> void:
 			kind = "dog"
 		elif int(e.type) == 15:
 			kind = "chicken"
+		elif int(e.type) == 16:
+			kind = "priest"
 		if kind == "":
 			continue
 		var animal := kind in ["dog", "chicken"]

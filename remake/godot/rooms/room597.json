@@ -8,7 +8,7 @@
  "windows": [["W", 337, 351, 24, 48, 0.75], ["W", 305, 319, 24, 48, 0.75], ["W", 273, 287, 24, 48, 0.75], ["W", 241, 255, 24, 48, 0.75]],
  "dist": 17,
  "still": 0.45,
- "talk": {"1": {"lines": ["01BD"]}},
+ "talk": {"0": {"lines": ["01BB", "01BC"]}, "1": {"lines": ["01BD"]}},
  "pieces": [
   {"file": "massan_household/Angel_Stage.glb", "x": 248, "y": 199.8, "yaw": 0},
   {"file": "massan_angel/Angel_Statue.glb", "x": 249, "y": 201.5, "z": 16.1, "yaw": 0},
