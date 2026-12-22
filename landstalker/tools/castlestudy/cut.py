@@ -78,6 +78,30 @@ def patch(px,P,src,d,name='',s=4,only=True):
                 c=get(u+dx,v+dy)
                 if c is not None: o[u,v]=c
     return o
+def ucut(r,c,sd,q0,n,k0,m,keep,main=True,solid=True,line=True):
+    """wall picture cut along its own outline, fit for ANY wall (2026-12-22): cells q0 .. q0 + n - 1, rows k0 .. k0 + m - 1 of the unfolded wall; keep(x, y, colour) = belongs to it (x from the left, y up).
+    main: only the biggest connected group; solid: every row / column filled from its first to its last point; line: a closed black outline round it (ours). -> {(x, y): colour} from (0, 0)"""
+    A={(a*16+col,b*16+15-row):wallpx(r,c,sd,q0+a if sd=='R' else q0+n-1-a,k0+b,col,row) for a in range(n) for b in range(m) for row in range(16) for col in range(16)}
+    K={p for p,v in A.items() if keep(*p,tuple(v))}
+    if main:
+        left=set(K); best=set()
+        while left:
+            st=[left.pop()]; g=set(st)
+            while st:
+                x,y=st.pop()
+                for i in(-1,0,1):
+                    for j in(-1,0,1):
+                        if (x+i,y+j) in left: left.discard((x+i,y+j)); g.add((x+i,y+j)); st.append((x+i,y+j))
+            if len(g)>len(best): best=g
+        K=best
+    if solid:
+        for i in(1,0):
+            for l in {p[i] for p in K}:
+                q=[p[1-i] for p in K if p[i]==l]; K|={(t,l) if i else (l,t) for t in range(min(q),max(q)+1)}
+    o={p:A[p] for p in K}
+    if line: o.update({(x+i,y+j):(0,0,0) for x,y in K for i,j in((1,0),(-1,0),(0,1),(0,-1)) if (x+i,y+j) not in K})
+    x0=min(p[0] for p in o); x0-=x0%2; y0=min(p[1] for p in o); return {(x-x0,y-y0):v for (x,y),v in o.items()}
+def rows(P): return lambda x,y,v=None: inside(P,x+.5,y+.5)   # keep = inside a polygon of the unfolded wall
 def norm(px):
     x0=min(p[0] for p in px); y0=min(p[1] for p in px); return {(x-x0,y-y0):c for (x,y),c in px.items()}
 def show(items,out,z=4,W=1560,ruler=True):

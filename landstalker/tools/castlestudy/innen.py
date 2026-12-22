@@ -53,8 +53,9 @@ def comps(S,n8=False):
     return out
 def wallbg(sn,r,sd,q,k,col,row,top=4):   # the colours the plain wall may show at this point (every variant, as drawn in the palette of room r)
     p=r if SETS[sn].get('pal') else None; return {tuple(tpx(t,sd,col,row,p)) for t in variants(sn,sd,k,top)}
-def pic(sn,r,c,sd,q0,n,k0,m,top=4,mn=6,drop=None,bg=(),solid=False):
+def pic(sn,r,c,sd,q0,n,k0,m,top=4,mn=6,drop=None,bg=(),solid=False,u=None,shut=True,no=None):
     """wall picture = cells q0 .. q0 + n - 1, rows k0 .. k0 + m - 1 without the wall: patches of >= mn connected points that a plain wall tile (or colour bg) shows there go, single equal points stay -> {(px from the left, row above k0): colour}"""
+    if u: return ucut(r,c,sd,q0,n,k0,m,lambda x,y,v:u(sd,x,y,v),solid=shut)   # cut along measured edges (for any wall)
     A={}; W=set(); Z={}
     for a in range(n):
         q=q0+a if sd=='R' else q0+n-1-a
@@ -74,12 +75,13 @@ def pic(sn,r,c,sd,q0,n,k0,m,top=4,mn=6,drop=None,bg=(),solid=False):
                 r_=[p[1-i] for p in o if p[i]==l]
                 for t in range(min(r_),max(r_)+1): o.add((t,l) if i else (l,t))
         A.update({p:Z[p] for p in o})
+    if no: o={p for p in o if not no(tuple(A[p]))}
     x0=min(p[0] for p in o); x0-=x0%2; y0=min(p[1] for p in o); return {(x-x0,y-y0):A[x,y] for x,y in o}
 PICS=[   # name, label, set, [right wall: room, corner, q0, cells, k0, rows], [left wall], usual row, light
- ('window_house','House window','house_brick',(616,C616,0,2,1,3),(667,(1,3,0),2,2,1,3),dict(solid=True)),('landscape','Landscape','house_brick',(683,(6,8,0),0,2,2,2),(618,C618,2,2,2,2),dict(solid=True)),
- ('window_shop','Shop window','shop_stone',(615,C615,3,2,2,2),(615,C615,3,2,2,2),dict(solid=True)),('lantern','Lantern','shop_stone',(695,C695,6,1,2,2),(615,C615,1,1,2,2),dict(solid=True)),('axes','Axes','shop_stone',(615,C615,6,3,1,3),(695,C695,7,3,1,3),dict(drop=lambda x,y:x>=30 and y<18)),('spears_wall','Spears','shop_stone',None,(695,C695,3,3,0,4)),
+ ('window_house','House window','house_brick',(616,C616,-1,4,0,5),(667,(1,3,0),1,4,0,5),dict(u=lambda sd,x,y,v:17<=x<=46 and (16<=y<=46 if sd=='R' else 32<=y<=62))),('landscape','Landscape','house_brick',(683,(6,8,0),0,2,2,2),(618,C618,2,2,2,2),dict(solid=True)),
+ ('window_shop','Shop window','shop_stone',(615,C615,3,2,2,2),(615,C615,3,2,2,2),dict(solid=True)),('lantern','Lantern','shop_stone',(695,C695,6,1,2,2),(615,C615,1,1,2,2),dict(solid=True)),('axes','Axes','shop_stone',(615,C615,6,3,1,3),(695,C695,7,3,1,3),dict(drop=lambda x,y:x>=30 and y<18)),('spears_wall','Spears','shop_stone',None,(695,C695,3,3,0,4),dict(no=lambda v:min(v[1],v[2])>v[0])),
  ('window_church','Stained window','church',(613,C613,3,1,1,4),None,dict(drop=lambda x,y:y<4,solid=True)),('candelabra','Candelabra','church',(613,C613,4,2,2,2),None),('cross','Gold cross','church',None,(613,C613L,0,2,1,3),dict(bg={(180,180,144),(108,108,72),(144,144,108)})),
- ('fern','Fern','log',(595,C595,3,1,1,2),(594,C594,4,1,1,2),dict(solid=True)),('cloth','Cloth','log',(594,C594,0,2,2,2),(593,C593,1,2,2,2),dict(solid=True)),('shield','Shield','log',(594,C594,5,1,1,2),(593,C593,5,1,1,2),dict(solid=True)),('mask','Mask','log',(593,C593,3,1,2,2),(595,C595,5,1,1,3),dict(solid=True)),
+ ('fern','Fern','log',(595,C595,3,1,1,2),(594,C594,4,1,1,2),dict(shut=False,u=lambda sd,x,y,v:v[1]>v[0]+30 or abs((x if sd=='R' else 15-x)-y+4)<=1 and 9<=y<=13 and v[0]>v[1]>=0)),('cloth','Cloth','log',(594,C594,0,2,2,2),(593,C593,1,2,2,2),dict(solid=True)),('shield','Shield','log',(594,C594,5,1,1,2),(593,C593,5,1,1,2),dict(solid=True)),('mask','Mask','log',(593,C593,3,1,2,2),(595,C595,5,1,1,3),dict(solid=True)),
  ('banner','Banner','log',(593,C593,1,1,2,2),(594,C594,3,1,2,2),dict(solid=True)),('shield_metal','Metal shield','log',(729,C729,1,1,1,2),(733,(12,12,0),4,1,1,2),dict(solid=True)),('striped','Striped cloth','log',(744,(3,3,0),4,1,2,1),(744,(3,3,0),3,1,2,1),dict(solid=True)),
  ('chain_skulls','Skull chain','log',None,(479,(8,11,3),9,1,0,4)),('weave','Wall weave','log',(480,(5,5,3),4,2,1,3),None,dict(solid=True)),('garland','Garland','log',(491,C491,0,1,3,1),(499,C499,1,1,3,1),dict(top=6,mn=9)),('shelf_house','Plate shelf','house_brick',(616,C616,2,3,2,2),None),
 ]

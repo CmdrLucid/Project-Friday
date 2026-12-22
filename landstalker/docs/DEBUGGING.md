@@ -2862,3 +2862,12 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Catalogue build time (CPU seconds, one process): grounds with border 131 (magma alone 88), stairs 59, elements 24, kit walls 18, figures 6. Parallel processes: 4 min 20 -> 2 min 37 with other sessions computing.
 - A test opened the user's rooms folder: build/lang/modws.dat, line P. Opening a room saves it; the same load + save on a copy of room_900 changed no value (compared key by key).
 - Open: Windows package with `roomkit_cat.py --part` (needs sys.executable to be a Python there), iron gates / key doors in kit doors, texture mods on kit pieces.
+
+## 2026-12-22 (fourth room editor session): wall pictures for any wall, hedge, corner, garden stairs, gallery (Deck; editor pictures, dummy-video walks, hidden-window GPU runs, NOT played)
+- Build: LK_OWNROOM v45, verify_build 244 ok, sources 79248efecb, build md5 b9f6fb1279 (the catalogue was renewed once more after the build: tree rims).
+- Test of all 44 wall pictures on violet and four foreign walls (lktest/wandteile/arbeit/proben.py): remains of the old wall at fern, house window, castle window, castle gate, shrine slit, shrine candle, broken stone; specks at spears, emblem, garden door, barred window. Cause: cut by colour ('what the plain wall does not show').
+- Garden door: its picture ended at 48 px, the round top (up to 53 px) was missing. Broken stone: only the bright rim was kept, the hole itself has the wall's colours.
+- Cave walls: lkr_kwalls.set is -1 there, so the composer skipped their parts; now bwon (edge cell carries a back wall) counts, too. Test room with torches, candles, spears, painting: light and picture correct in the GPU run.
+- Walks: garden stairs to height 5 and 7 (jump $10 at every step), gallery x 14 .. 24 at height 7, then the fall at its end; from the front Nigel stops at the gallery's edge (Y 14).
+- Room files: 343 byte-identical with the old catalogue (old / new composer); with the new catalogue 324 identical, the others hold one of the changed pictures.
+- Open: Windows package (`--part` processes), new parts by pad, wall pictures beside cave doors.

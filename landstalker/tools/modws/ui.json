@@ -6842,16 +6842,6 @@
   "ko": "정원",
   "ja": "にわ"
  },
- "Wall parts do not fit cave walls.": {
-  "de": "Wandteile passen nicht an Höhlenwände.",
-  "fr": "Les éléments muraux ne vont pas sur les murs de grotte.",
-  "es": "Las piezas de pared no van en muros de cueva.",
-  "it": "Gli elementi da parete non vanno sui muri di grotta.",
-  "ru": "Детали стен не подходят к стенам пещеры.",
-  "uk": "Деталі стін не підходять до стін печери.",
-  "ko": "벽 장식은 동굴 벽에 붙일 수 없습니다.",
-  "ja": "かべのパーツは どうくつの かべには つけられません。"
- },
  "Put a wall there first (Walls & heights).": {
   "de": "Setze dort zuerst eine Wand (Wände & Höhen).",
   "fr": "Placez d'abord un mur (Murs et hauteurs).",
@@ -13801,5 +13791,125 @@
   "uk": "Церква",
   "ko": "교회",
   "ja": "チャペル"
+ },
+ "Corner stones": {
+  "de": "Eckstück",
+  "fr": "Pierres d'angle",
+  "es": "Piedras de esquina",
+  "it": "Pietre d'angolo",
+  "ru": "Угловые камни",
+  "uk": "Кутові камені",
+  "ko": "모서리 돌",
+  "ja": "かどいし"
+ },
+ "Hedge": {
+  "de": "Hecke",
+  "fr": "Haie",
+  "es": "Seto",
+  "it": "Siepe",
+  "ru": "Живая изгородь",
+  "uk": "Живопліт",
+  "ko": "산울타리",
+  "ja": "いけがき"
+ },
+ "Garden stairs": {
+  "de": "Gartentreppe",
+  "fr": "Escalier de jardin",
+  "es": "Escalera de jardín",
+  "it": "Scala da giardino",
+  "ru": "Садовая лестница",
+  "uk": "Садові сходи",
+  "ko": "정원 계단",
+  "ja": "にわの かいだん"
+ },
+ "Gallery right": {
+  "de": "Galerie rechts",
+  "fr": "Galerie droite",
+  "es": "Galería derecha",
+  "it": "Galleria destra",
+  "ru": "Галерея справа",
+  "uk": "Галерея праворуч",
+  "ko": "오른쪽 회랑",
+  "ja": "かいろう みぎ"
+ },
+ "Gallery left": {
+  "de": "Galerie links",
+  "fr": "Galerie gauche",
+  "es": "Galería izquierda",
+  "it": "Galleria sinistra",
+  "ru": "Галерея слева",
+  "uk": "Галерея ліворуч",
+  "ko": "왼쪽 회랑",
+  "ja": "かいろう ひだり"
+ },
+ "card:ga_corner": {
+  "de": "Ecke",
+  "fr": "Angle",
+  "es": "Esquina",
+  "it": "Angolo",
+  "ru": "Угол",
+  "uk": "Кут",
+  "ko": "모서리",
+  "ja": "かど"
+ },
+ "card:ga_hedge": {
+  "de": "Hecke",
+  "fr": "Haie",
+  "es": "Seto",
+  "it": "Siepe",
+  "ru": "Ограда",
+  "uk": "Огорожа",
+  "ko": "울타리",
+  "ja": "いけがき"
+ },
+ "card:st_garden": {
+  "de": "Garten",
+  "fr": "Jardin",
+  "es": "Jardín",
+  "it": "Parco",
+  "ru": "Сад",
+  "uk": "Сад",
+  "ko": "정원",
+  "ja": "にわ"
+ },
+ "card:dg_gallery_r": {
+  "de": "Gal. 2",
+  "fr": "Gal. 2",
+  "es": "Gal. 2",
+  "it": "Gal. 2",
+  "ru": "Гал. 2",
+  "uk": "Гал. 2",
+  "ko": "회랑 2",
+  "ja": "かいろう2"
+ },
+ "card:dg_gallery_l": {
+  "de": "Gal. 1",
+  "fr": "Gal. 1",
+  "es": "Gal. 1",
+  "it": "Gal. 1",
+  "ru": "Гал. 1",
+  "uk": "Гал. 1",
+  "ko": "회랑 1",
+  "ja": "かいろう1"
+ },
+ "A cave wall always has the same height.": {
+  "de": "Eine Höhlenwand ist immer gleich hoch.",
+  "fr": "Un mur de grotte a toujours la même hauteur.",
+  "es": "Un muro de cueva tiene siempre la misma altura.",
+  "it": "Un muro di grotta ha sempre la stessa altezza.",
+  "ru": "Стена пещеры всегда одной высоты.",
+  "uk": "Стіна печери завжди однакової висоти.",
+  "ko": "동굴 벽의 높이는 항상 같습니다.",
+  "ja": "どうくつの かべの たかさは いつも おなじです。"
+ },
+ "A cave wall is too low for this.": {
+  "de": "Eine Höhlenwand ist dafür zu niedrig.",
+  "fr": "Un mur de grotte est trop bas pour cela.",
+  "es": "Un muro de cueva es demasiado bajo para esto.",
+  "it": "Un muro di grotta è troppo basso per questo.",
+  "ru": "Стена пещеры слишком низкая для этого.",
+  "uk": "Стіна печери занадто низька для цього.",
+  "ko": "동굴 벽이 너무 낮습니다.",
+  "ja": "どうくつの かべは これには ひくすぎます。"
  }
 }

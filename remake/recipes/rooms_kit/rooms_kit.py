@@ -54,6 +54,15 @@ R.update({
  'pillar_palace': lambda: [L(8, 8, 0, 64, [(0.0, 7.5), (0.05, 7.5), (0.07, 5.8), (0.9, 5.4), (0.93, 7.4), (1.0, 7.6)], 20)],
  'pillar_light': lambda: [B(0.5, 15.5, 0.5, 15.5, 0, 3, 0.8), L(8, 8, 2.8, 136, [(0.0, 5.6), (0.9, 5.6), (0.92, 6.4), (0.97, 9.4), (1.0, 9.8)], 20)],
 })
+COL = [(0.0, 7.4), (0.05, 7.6), (0.09, 6.2), (0.12, 5.5), (0.86, 5.1), (0.89, 6.0), (0.95, 6.6), (1.0, 7.8)]   # base rings, slightly tapered shaft, capital (126: base 21 px, shaft 15 px, capital 16 px wide)
+def gallery():   # palace gallery (126), 4 x 2 cells, floor 96 high: slab with a stepped, hanging edge on the two open sides, one column under the front corner cell
+    o = [B(0, 64, 0, 32, 85, 96, 0.8), B(0, 62.6, 0, 30.6, 79, 85.6, 0.8), B(54.5, 63.4, 22.5, 31.4, 76.5, 79.6, 0.5), L(56, 24, 0, 77, COL, 24)]
+    return o + [B(i * 4 + .5, i * 4 + 3.5, 30, 31.6, 80 - (i % 2), 86, 0.4) for i in range(16)] + [B(62, 63.6, i * 4 + .5, i * 4 + 3.5, 80 - (i % 2), 86, 0.4) for i in range(8)]   # the row of pegs under the edge
+R.update({
+ 'corner': lambda: [q for x, y in ((16, 0), (0, 16), (16, 16)) for q in (B(x + .05, x + 15.95, y + .05, y + 15.95, 0, 15.6, 0.8), B(x + .05, x + 15.95, y + .05, y + 15.95, 15.8, 32, 0.8))],
+ 'hedge': lambda: [L(8, 8, 0, 5, [(0.0, 2.6), (1.0, 2.0)], 12), L(8, 8, 2.2, 25, [(0.0, 3.5), (0.1, 7.2), (0.3, 10.4), (0.5, 11.3), (0.7, 10.2), (0.88, 6.6), (1.0, 1.6)], 28)],
+ 'gallery_r': gallery, 'gallery_l': lambda: flip(gallery()),
+})
 if __name__ == '__main__':
     for n in sys.argv[1:] or R:
         p = os.path.join(OUT, 'kit_%s.obj' % n); CB.write_obj(p, R[n](), 'kit ' + n)

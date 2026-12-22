@@ -27,3 +27,8 @@ Pictures only. `python3 blatt.py OUT.png` (Pillow; uses ../palacestudy) draws th
 - Look: `raeume.py` (rooms with coordinates, `--zoom`), `abwicklung.py` (walls unfolded into the tile grid), `haeufig.py` (most frequent tiles over all rooms of a tileset), `kachel.py` (single tiles, repeated), `moebelsuche.py` (all furniture of a room cut out).
 - Build: `innen.py` / `innenmoebel.py` -> `kit_innen.py` -> roomkit/interior.json; `garten.py` -> `kit_garten.py` -> garden.json; `grotte.py` -> `kit_grotte.py` -> dungeon / labyrinth / shrine.json. They also add missing wall sets to kitwalls.json (an existing set is not touched: delete it there first to make it again). Shared: `kit_export.py`.
 - Light shapes: remake/recipes/rooms_kit/rooms_kit.py. After any change: tools/roomkit_cat.py (build.sh does it).
+
+## Pictures for any wall, hedge, corner, garden stairs, gallery (2026-12-22, LK_OWNROOM v45)
+
+- `cut.py ucut()`: wall picture cut along its own measured outline (x from the left, y up on the unfolded wall) with a closed black line; used by innen.py (option `u`), garten.py, grotte.py. `no` in innen.py drops a wall colour, `tight` (JSON) keeps a flame's frames inside the picture.
+- garten.py: `hedge()` (one ball, what the next one hides is mirrored from its own right side), `corner()`, `gstep(k)`; grotte.py things(): `gallery_r` / `gallery_l` (room 126, last column; wall and floor under the slab left out).

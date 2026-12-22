@@ -32,12 +32,12 @@ def bright(px,f,grow=2):
     g=max(comps(S,True),key=len); x0=min(p[0] for p in g); x0-=x0%2; y0=min(p[1] for p in g); return {(x-x0,y-y0):px[x,y] for x,y in g}
 def pics():
     P={}
-    P['window_dungeon']=('Barred window','Bars',rectpic(91,K91,3,0,32,0,10,60,lambda x,y:x<2 or x>29 or y>54 and (x<8 or x>24)),None,1,'dungeon')
+    P['window_dungeon']=('Barred window','Bars',ucut(91,K91,'R',3,2,0,5,rows([(1,15),(29,15),(29,58),(27,60),(27,65),(25,68),(12,69),(10,67),(9,62),(3,61),(2,58),(2,54),(1,53)])),None,1,'dungeon')
     P['slit_stone']=('Stone slit','Slit',rectpic(91,K91,0,0,16,4,0,16),rectL(91,K91,0,1,4,1),4,'dungeon')
     P['drain']=('Drain','Drain',None,rectL(91,K91,12,1,0,1),0,'dungeon')
-    P['candle_falls']=('Shrine candle','Candle',bright(rectpic(177,W177,2,0,48,3,0,32),lambda c:c[0]>170 and c[1]>170),None,3,'falls_shrine',dict(light='fire'))
+    P['candle_falls']=('Shrine candle','Candle',ucut(177,W177,'R',2,2,3,2,lambda x,y,v:max(v)>=108 and 9<=x<=22 and 5<=y<=13 or 15<=x<=18 and 12<=y<=21 and v[0]>170),None,3,'falls_shrine',dict(light='fire',tight=True))
     P['fire_demon']=('Fire demon','Demon 2',{(x,y):c for (x,y),c in rectpic(28,S28,9,14,66,3,15,92).items()},None,1,'swamp_shrine',dict(light='fire'))
-    P['shrine_slit']=('Shrine slit','Slit 2',None,rectL(28,S28,24,1,1,2),1,'swamp_shrine'); P['gem_violet']=('Violet gem','Gem',rectpic(28,S28,8,0,16,7,0,16),None,3,'swamp_shrine')
+    P['shrine_slit']=('Shrine slit','Slit 2',None,ucut(28,S28,'L',23,3,1,3,rows([(18,8),(31,8),(31,23),(30,24),(30,25),(28,26),(21,26),(19,25),(18,23)])),1,'swamp_shrine'); P['gem_violet']=('Violet gem','Gem',rectpic(28,S28,8,0,16,7,0,16),None,3,'swamp_shrine')
     P['lava_fall']=('Lava fall','Lava',fall(404,'R',1184,372,32,150),None,0,'labyrinth_red',dict(water=True)); P['water_fall']=('Waterfall','Water',None,fall(411,'L',912,425,48,176),0,'labyrinth',dict(water=True))
     return P
 def fall(r,sd,U0,V0,w,h):   # a falling sheet of water / lava: straight cut along the 2:1 foot line of a right (R) or left (L) wall, foot line through (U0, V0) at its left edge
@@ -60,6 +60,15 @@ def things():
                     if ((u+.5-F[0])/7.4)**2+((v+.5-(F[1]-h-8.5))/6.6)**2<=1: p[0][u,v]=at(170,u,v)
     add('podium','Palace podium','Podium','labyrinth',117,5,3,3,3,16,0)
     M['pillar_palace']=[{(u,v):at(126,u,v) for u in range(1161,1177) for v in range(255,315)},(1168,327),1,1,64,'Palace column','Column','labyrinth']
+    F=(1424,455); o={}; B_,_=boxpx(126,21,8,4,2,96,1); T_=span(F,2,4,96)   # GALLERY ON COLUMNS: 4 x 2 cells, 6 steps high, one column under its front corner (126 repeats every 4 cells); wall and floor under it are left out: the own room shows there
+    for (u,v),c in B_.items():
+        s_=F[1]-96-(F[0]-1-u)//2 if u<F[0] else F[1]-96-(u-F[0])//2; d=abs(u+.5-F[0])
+        if v<=s_+17 or d<8 and v<=F[1]-11 or (d/10.5)**2+((v+.5-F[1]+7.5)/5.5)**2<=1: o[u,v]=c if v!=s_+17 and not (d>7 and s_+17<v<=F[1]-13) else (0,0,0)
+    for u,(t,_) in T_.items():
+        o[u,t]=(0,0,0)
+    for u in (F[0]-64,F[0]+31):
+        for v in range(T_[u][0],T_[u][0]+18): o[u,v]=(0,0,0)
+    M['gallery_r']=[o,F,4,2,96,'Gallery right','Gal. 2','labyrinth']; M['gallery_l']=[{(2*F[0]-1-u,v):c for (u,v),c in o.items()},F,2,4,96,'Gallery left','Gal. 1','labyrinth']
     L={}
     for v in range(688,968):
         if 752<=v<880: continue   # 128 px of the shaft are left out

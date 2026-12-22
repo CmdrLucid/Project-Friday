@@ -364,3 +364,4 @@
 - L2841: 2026-12-22 (figures session): Friday in the backpack, village light (Deck, Godot 4.7.2, Blender 5.2)
 - L2850: 2026-12-22 (fight session): slimes, training ground, lock-on (Deck, Godot 4.7.2, Blender 5.2; remake only)
 - L2856: 2026-12-22 (third room editor session): Mercator castle, interiors, garden, dungeon, labyrinth, shrines (Deck; editor pictures, dummy-video walks, hidden-window GPU runs; NOT played; build md5 2a07effbfa)
+- L2866: 2026-12-22 (fourth room editor session): wall pictures for any wall, hedge, corner, garden stairs, gallery (Deck; editor pictures, dummy-video walks, hidden-window GPU runs, NOT played)

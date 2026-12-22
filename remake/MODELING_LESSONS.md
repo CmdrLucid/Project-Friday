@@ -123,7 +123,7 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - Blender (Flatpak) needs `--filesystem=home` for scripts / files outside the sandbox; an ortho camera at distance > 100 needs `clip_end` raised; point the
   camera with a TRACK_TO constraint.
 - Montage of PNGs: `ffmpeg -i a.png -i b.png -filter_complex hstack=inputs=2 out.png` (remake/tools/proxy_overlay.read_png does not read Blender's PNGs).
-- Generated models / previews: `~/.landstalker_remake/assets/<name>/` (never in git); our measured numbers + builders: `remake/lib/furniture.py`.
+- Generated models / previews: `~/.landstalker_remake/assets/<name>/` (in git only the finished game models: `tools/game_models.py`); our measured numbers + builders: `remake/lib/furniture.py`.
 - Edge overlays must also draw SILHOUETTE edges (model next to background) on the model side; an overlay of only normal / depth changes inside the model hid the porch's right edge and the hall corner (user 2026-11-20).
 - Blender meshes from game coordinates: y is flipped, so reverse the face order or booleans (EXACT solver) treat the cutters inside out (only slits cut); write the OBJ back with the order reversed again.
 

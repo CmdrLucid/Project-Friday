@@ -385,7 +385,7 @@ def kit_walls(rom):   # section KWA4 (2026-12-22, roomkit/kitwalls.json + castle
                 WARM = lambda v: (v & 7) >= 5 and (v >> 6) < (v & 7)   # the flame's own colours: red to yellow (the stone wall behind has none)
                 for i in range(len(big)):
                     c = [q[i] for q in fr]
-                    if len(set(c)) > 1 and (big[i] != 0xFFFF or any(WARM(v) for v in c)): mv[i] = [v if WARM(v) or v == 0x1B6 or (f == 0 and big[i] != 0xFFFF) else 0xFFFF for f, v in enumerate(c)]
+                    if len(set(c)) > 1 and (big[i] != 0xFFFF or (not D.get('tight') and any(WARM(v) for v in c))): mv[i] = [v if WARM(v) or v == 0x1B6 or (f == 0 and big[i] != 0xFFFF) else 0xFFFF for f, v in enumerate(c)]
                 px, w, h, X0, Y0 = big, W2, h + M, X0 - M, Y0 - M
             elif D.get('light') == 'lamp': base = 0x09608A
             out += struct.pack('<hhHH', X0, Y0, w, h) + struct.pack('<%dH' % len(px), *px)

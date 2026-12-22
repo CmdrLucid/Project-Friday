@@ -6,7 +6,7 @@ Start on the Deck (Godot 4.7.2 in `~/.local/bin/godot`):
 
 - Shows the finished style-C models on a meadow: Massan house, Massan villagers (bear, woman, child), Nigel with his 16 clips. Warm sun, soft shadows, AO, a little depth of field. No game link yet (step 3 of the plan in `remake/README.md`).
 - Controls: right stick / mouse drag = turn the camera freely, L2 / R2 or wheel = zoom, left stick / WASD = move, A / Space = Nigel's next clip, B / Backspace = previous, Start / Esc = quit.
-- Models are read at run time from `$LANDSTALKER_REMAKE_ASSETS` or `~/.landstalker_remake/assets` (never in git). Godot caches each GLB separately in `~/.landstalker_remake/godot_cache` and rebuilds the scene when the GLB is newer.
+- Models are read at run time from `$LANDSTALKER_REMAKE_ASSETS` or `~/.landstalker_remake/assets`. The finished game models are in git (`remake/models/`, `python3 remake/tools/game_models.py install`); the terrain (`recipes/massan_terrain.py`, `massan_steps.py`), room data and sounds are built locally from the user's ROM. Godot caches each GLB separately in `~/.landstalker_remake/godot_cache` and rebuilds the scene when the GLB is newer.
 - Layout (which model where): `LAYOUT` at the top of `main.gd`.
 - Test aid: `LANDSTALKER_GODOT_SHOT=<file.png>[,frames[,yaw[,pitch[,dist[,clip]]]]]` renders, saves one picture and quits. A window that is not visible runs at about 1 frame per second (compositor throttling), so keep `frames` small (5..10).
 - Jump blending (2026-12-21). Keep the player's `speed_scale` at 1.0 and set only the current clip's custom speed to zero with `play("Jump", 0.055, 0.0)`. Seeking the clip then works while the mixer advances the takeoff blend. Freezing the whole player also freezes the blend.

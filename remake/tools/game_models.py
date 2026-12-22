@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""game_models.py collect | install [--force] | check : the finished GAME MODELS in git (remake/models/) <-> the local asset folder.
+
+User 2026-12-22: the game models the remake uses go into git, they are our own creations; no distance models (game/far, not used any more), no studies.
+collect = local -> git (after a figure got its OK), install = git -> local (a fresh machine; existing files that differ stay, --force overwrites them), check = compare.
+FIXED LIST on purpose, never a whole folder. Not in it and never to be added:
+  - nigel_study/held01 (the user's own likeness, private)
+  - massan_square/MassanPlateau, MassanRidge, Steps + MassanTerrain.json (built from the height map of the user's ROM: recipes/massan_terrain.py, massan_steps.py), room data, sounds"""
+import os, shutil, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); GIT = os.path.join(HERE, '..', 'models')
+LOCAL = os.environ.get('LANDSTALKER_REMAKE_ASSETS') or os.path.expanduser('~/.landstalker_remake/assets')
+N = 'game/near/'
+FILES = [N + 'nigel_study/charm01/Nigel.glb', N + 'nigel_study/charm01/SlashArc.glb', 'friday/anim02/Friday.glb', 'friday/anim02/flap.json', N + 'slime/Slime.glb', N + 'old_man/OldMan.glb']
+FILES += [N + 'massan_contrast/' + f for f in ('massan_bear01/Massan.glb', 'massan_villager/Massan.glb', 'massan_villager/ochre/Massan_Ocker.glb', 'massan_villager/gumi/Gumi.glb',
+                                               'massan_woman/Gumi.glb', 'massan_woman/ochre/Massan.glb', 'massan_child/Massan_Kind.glb', 'massan_child/gumi/Gumi_Kind.glb')]
+FILES += [N + 'massan_animals/%s.glb' % f for f in ('Dog', 'Chicken')] + [N + 'massan_homes/Massan_%s.glb' % c for c in 'ABCDEFG']
+FILES += [N + 'massan_square/%s.glb' % f for f in ('Bear', 'Pine', 'Shrub', 'Fence', 'FenceB', 'FenceCorner', 'FenceEndL', 'FenceEndR')]
+BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'Steps', 'MassanTerrain')
+
+def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else 'check'; force = '--force' in sys.argv; bad = 0; total = 0
+    if mode not in ('collect', 'install', 'check'): sys.exit(__doc__)
+    assert not [f for f in FILES if any(b in f for b in BLOCKED)]
+    for f in FILES:
+        g, l = os.path.join(GIT, f), os.path.join(LOCAL, f); src, dst = (l, g) if mode == 'collect' else (g, l)
+        if mode == 'check':
+            if not same(g, l): bad += 1; print('different' if os.path.exists(g) and os.path.exists(l) else 'missing in git' if not os.path.exists(g) else 'missing locally', f)
+            continue
+        if not os.path.exists(src): bad += 1; print('MISSING', src); continue
+        total += os.path.getsize(src)
+        if same(src, dst): continue
+        if mode == 'install' and os.path.exists(dst) and not force: print('kept (differs, --force overwrites):', f); continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst); print(mode, f)
+    for d, _, fs in os.walk(GIT):   # nothing else may lie in the git folder
+        for x in fs:
+            r = os.path.relpath(os.path.join(d, x), GIT)
+            if r not in FILES and r != 'README.md': bad += 1; print('NOT ON THE LIST:', r)
+    print('game_models %s: %d files, %.1f MB, %d problems' % (mode, len(FILES), total / 1e6, bad)); sys.exit(1 if bad else 0)
+if __name__ == '__main__': main()

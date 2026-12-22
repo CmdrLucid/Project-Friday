@@ -674,29 +674,32 @@ static void re_hpick(int mx, int my);
 /* KIT WALLS (2026-12-22, King Nole's palace): the wall itself is a back wall set ("kw:<key>", wl / re_wk), one height per room (wup, 0 = 6); parts wp: composer lkr_wpart, kinds by this fixed table
    (the same order as the catalogue: roomkit/kitwalls.json torches) */
 static int re_kwset(int sd, int q) { return re_cat && q >= 0 && q < RE_N && re_m.wl[sd][q] ? lkr_kwset(re_cat, re_wk[re_m.wl[sd][q] - 1]) : -1; }   /* the kit set of an edge cell, -1 = none / a cave wall */
+#define RE_CAVEUP 5   /* rows of a cave wall (always the same height) */
+static int re_wrows(int sd, int q) { return re_kwset(sd, q) >= 0 ? re_wup(&re_m) : q >= 0 && q < RE_N && re_m.wl[sd][q] ? RE_CAVEUP : 0; }   /* rows of the wall at an edge cell, 0 = no wall (2026-12-22: pictures and torches go on cave walls, too) */
 static void re_kwdoor(int sd, int q, int nar, int *f, int *w) {   /* a kit wall's door whose opening starts at q: frame cells before it, whole width */
     const int st = re_kwset(sd, q); *f = 1; *w = nar ? 3 : 4; if (st >= 0) { *f = lkr_kwfr(re_cat, st, sd, nar); if (re_cat->kw[st].s[sd].d[nar].w) *w = re_cat->kw[st].s[sd].d[nar].w; } }
 static struct { int on, sd, q, k; } re_wp;   /* the wall place under the mouse */
 static void re_wpdel(int i) { memmove(&re_m.wp[i], &re_m.wp[i + 1], (size_t)(re_m.nwp - i - 1) * sizeof re_m.wp[0]); re_m.nwp--; }
 static void re_wpclean(void) {   /* parts that lost their wall, stick out of it or lie on a door go */
     for (int i = re_m.nwp - 1; i >= 0; i--) { const lkr_wpart *P = &re_m.wp[i]; int w, h, ok = 1; lkr_wpsize(re_cat, P->kind, &w, &h);
-        for (int a = P->q; a < P->q + w; a++) { if (re_kwset(P->side, a) < 0) ok = 0; for (int d = a - 2; d <= a + 1; d++) if (d >= 0 && d < RE_N && re_m.wdr[P->side][d] && re_kwset(P->side, d) >= 0) { int f0, fw; re_kwdoor(P->side, d, re_m.wdr[P->side][d] == 2, &f0, &fw); if (a >= d - f0 && a < d - f0 + fw && P->k < 4) ok = 0; } }
-        if (P->kind != LKP_PILLAR && P->k + h > re_wup(&re_m)) ok = 0; if (!ok) re_wpdel(i); } }
+        for (int a = P->q; a < P->q + w; a++) { if (re_kwset(P->side, a) < 0 && (P->kind < LKP_TORCH || !re_wrows(P->side, a))) ok = 0; if (P->kind != LKP_PILLAR && P->k + h > re_wrows(P->side, a)) ok = 0; for (int d = a - 2; d <= a + 1; d++) if (d >= 0 && d < RE_N && re_m.wdr[P->side][d]) { int f0, fw; re_kwdoor(P->side, d, re_m.wdr[P->side][d] == 2, &f0, &fw); if (a >= d - f0 && a < d - f0 + fw && P->k < 4) ok = 0; } }
+        if (!ok) re_wpdel(i); } }
 static void re_wpapply(int x, int y, int tool) {   /* tab 'Wall parts': set a part, the same part again (or the eraser) = away; pad: on the edge cell in front of the wall, at the part's usual height */
     static const int K0[4] = { 0, 1, 99, 99 }; const char *it = re_items(11, re_item); const int kd = it ? atoi(it + 3) : 0; int sd, q, k, w, h, best = -1; re_model *m = &re_m;
     if (tool == 4) return; if (re_wp.on) { sd = re_wp.sd; q = re_wp.q; k = re_wp.k; } else { sd = y == 0 ? 0 : x == 0 ? 1 : -1; q = sd == 1 ? y : x; k = -1; }
-    if (sd < 0 || re_kwset(sd, q) < 0) { re_say(sd >= 0 && m->wl[sd][q] ? "Wall parts do not fit cave walls." : "Put a wall there first (Walls & heights).", WS_RED); return; }
+    if (sd < 0 || !re_wrows(sd, q)) { re_say("Put a wall there first (Walls & heights).", WS_RED); return; }
+    const int cave = re_kwset(sd, q) < 0, up = re_wrows(sd, q); if (cave && kd == RE_WPH) { re_say("A cave wall always has the same height.", WS_RED); return; }
     if (kd == RE_WPH) { const int u = re_wup(m) + (tool == 3 ? -1 : 1); if (u < 4 || u > 14) { re_say("A wall is 4 to 14 steps high.", WS_RED); return; }   /* the height: all palace walls of the room */
-        const int d = u - re_wup(m); m->wup = u; for (int i = 0; i < m->nwp; i++) { lkr_wpsize(re_cat, m->wp[i].kind, &w, &h); if (m->wp[i].kind != LKP_PILLAR && m->wp[i].k + h > u) m->wp[i].k = (int8_t)(m->wp[i].k + d); if (m->wp[i].k < 0) m->wp[i].k = 0; } re_wpclean(); re_snap();
+        const int d = u - re_wup(m); m->wup = u; for (int i = 0; i < m->nwp; i++) { lkr_wpsize(re_cat, m->wp[i].kind, &w, &h); if (m->wp[i].kind != LKP_PILLAR && re_kwset(m->wp[i].side, m->wp[i].q) >= 0 && m->wp[i].k + h > u) m->wp[i].k = (int8_t)(m->wp[i].k + d); if (m->wp[i].k < 0) m->wp[i].k = 0; } re_wpclean(); re_snap();
         { char b[80]; snprintf(b, sizeof b, "%s: %d", lk_ws_tr("Wall height"), u); snprintf(re_msg, sizeof re_msg, "%s", b); re_msgc = WS_GREEN; } return; }
     for (int i = 0; i < m->nwp; i++) { lkr_wpsize(re_cat, m->wp[i].kind, &w, &h); if (m->wp[i].side != sd || q < m->wp[i].q || q >= m->wp[i].q + w || (tool != 3 && m->wp[i].kind != kd)) continue; if (k >= 0 && m->wp[i].kind != LKP_PILLAR && (k < m->wp[i].k || k >= m->wp[i].k + h)) continue; best = i; }   /* (the last = the top one) */
     if (best >= 0) { re_wpdel(best); re_snap(); return; } if (tool == 3) return;
     if (m->nwp >= 96) { re_say("No room for this here.", WS_RED); return; }
-    { const int sy = re_cat->kw[re_kwset(sd, q)].style; if ((kd >= LKP_ORN && kd <= LKP_DEMON && sy) || (kd == LKP_PILLAR && (sy == 2 || sy >= 5))) { re_say(kd == LKP_PILLAR ? "This wall has no pillars." : "This part only fits the palace wall.", WS_RED); return; } }
-    lkr_wpsize(re_cat, kd, &w, &h); if (k < 0) k = kd >= LKP_TORCH ? re_cat->to[kd - LKP_TORCH].k0 : K0[kd] == 99 ? re_wup(m) - h - (kd == LKP_SKULL) : K0[kd]; else if (w > 1 || h > 2) k -= h / 2; if (k + h > re_wup(m)) k = re_wup(m) - h; if (k < 0) k = 0; if (kd == LKP_PILLAR) k = 0;
-    if (h > re_wup(m) && kd != LKP_PILLAR) { re_say("The wall is too low for this (card 'Wall height').", WS_RED); return; }
+    { const int sy = cave ? 2 : re_cat->kw[re_kwset(sd, q)].style; if ((kd >= LKP_ORN && kd <= LKP_DEMON && sy) || (kd == LKP_PILLAR && (sy == 2 || sy >= 5))) { re_say(kd == LKP_PILLAR ? "This wall has no pillars." : "This part only fits the palace wall.", WS_RED); return; } }
+    lkr_wpsize(re_cat, kd, &w, &h); if (k < 0) k = kd >= LKP_TORCH ? re_cat->to[kd - LKP_TORCH].k0 : K0[kd] == 99 ? up - h - (kd == LKP_SKULL) : K0[kd]; else if (w > 1 || h > 2) k -= h / 2; if (k + h > up) k = up - h; if (k < 0) k = 0; if (kd == LKP_PILLAR) k = 0;
+    if (h > up && kd != LKP_PILLAR) { re_say(cave ? "A cave wall is too low for this." : "The wall is too low for this (card 'Wall height').", WS_RED); return; }
     if (w > 1) q -= w / 2; { int a0 = q < 0 ? 0 : q; q = a0; static const int D[7] = { 0, 1, -1, 2, -2, 3, -3 }; int ok = 0;   /* the nearest place where it fits */
-        for (int t = 0; t < 7 && !ok; t++) { const int c = a0 + D[t]; ok = c >= 0; for (int a = c; a < c + w && ok; a++) if (re_kwset(sd, a) < 0) ok = 0;
+        for (int t = 0; t < 7 && !ok; t++) { const int c = a0 + D[t]; ok = c >= 0; for (int a = c; a < c + w && ok; a++) if (re_wrows(sd, a) < k + h) ok = 0;
             for (int i = 0; i < m->nwp && ok; i++) { int w2, h2; const lkr_wpart *P = &m->wp[i]; lkr_wpsize(re_cat, P->kind, &w2, &h2); if (P->side != sd || P->kind == LKP_PILLAR || kd == LKP_PILLAR || (P->kind >= LKP_TORCH) != (kd >= LKP_TORCH)) continue; if (c < P->q + w2 && P->q < c + w && k < P->k + h2 && P->k < k + h) ok = 0; }
             if (ok) { m->wp[m->nwp].side = (int8_t)sd; m->wp[m->nwp].q = (int8_t)c; m->wp[m->nwp].k = (int8_t)k; m->wp[m->nwp].kind = (int8_t)kd; const int n0 = ++m->nwp; re_wpclean(); if (m->nwp < n0) ok = 0; } if (w == 1) break; }
         if (!ok) { re_say("No room for this here.", WS_RED); return; } }
@@ -2249,7 +2252,7 @@ static int re_ladfoot(int mx, int my, int *ox, int *oy) {   /* ladder card in th
 static void re_wpick(int mx, int my) {   /* a kit wall under a logical canvas point (picture view) -> re_wp */
     re_wp.on = 0; if (re_plan || !re_cat || !re_cat->nkw || mx < re_cx0 || my < re_cy0 || mx >= re_cx1 || my >= re_cy1) return;
     const int sx = re_vx + (mx - re_cx0) * (1 << re_z), sy = re_vy + (my - re_cy0) * (1 << re_z), sd = sx < 0, c = sd ? -1 - sx : sx, r = c / 2 - 1 - sy - 16 * re_m.g, q = c / 16;
-    if (r < 0 || r >= 16 * re_wup(&re_m) || re_kwset(sd, q) < 0) return;
+    if (r < 0 || r >= 16 * re_wrows(sd, q) || (re_kwset(sd, q) < 0 && re_cat_sel != 11)) return;   /* (cave walls: only for the tab Wall parts) */
     if (r / 16 < re_m.h[sd ? 0 : q][sd ? q : 0] - re_m.g) return;   /* a raised floor stands in front */
     re_wp.on = 1; re_wp.sd = sd; re_wp.q = q; re_wp.k = r / 16; }
 static void re_hpick(int mx, int my) {   /* the house wall / roof under a logical canvas point (tab Houses, picture view) -> re_hp */
