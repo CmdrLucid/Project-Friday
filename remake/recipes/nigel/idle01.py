@@ -19,16 +19,42 @@ def R(x=0, y=0, z=0): return M.Rotation(radians(z), 4, 'Z')@M.Rotation(radians(y
 def about(p, r): return T(p)@r@T(-V(p))
 if 'Idle' in bpy.data.actions: bpy.data.actions.remove(bpy.data.actions['Idle'])
 
-# the flap gives way on Friday's side
-def lifted(p):                                                         # the strap keeps its end at the buckle, the part of the flap above it arches
-    held = smooth((17.9-p.z)/1.2)*smooth(1.6-abs(p.x+2.2)/.8); y_ = smooth((p.y-1.2)/1.15); w = max(smooth((-1.2-p.x)/2.4)*y_, .75*smooth((-.6-p.x)/2.0)*y_*smooth((p.z-18.6)/1.8))*(1-held)
-    q = about((-1.0, 1.4, 21.0), R(22*w, 29*w, 0))@p+V((-.11*w, .14*w, .15*w))
-    c = V((-2.0, 2.5, 20.25)); d = q-c; r = V((d.x/1.65, d.y/1.50, d.z/1.74)).length                               # and arches around her head and horns
-    q = c+d*(1+(max(1., 1/max(r, .2))-1)*smooth(w*1.7)) if p.y > 1.5 else q
-    horn = exp(-((p.x+3.1)/1.0)**2-((p.y-1.85)/.50)**2)*smooth((p.z-20.2)/.5); return q+V((0, 0, .42*horn))      # room for her left horn beside the hinge
-rig['Flap'] = 0.; rig['Mouth'] = 0.
-# The bag is a stack of closed cushions: with the key the cushions sink away inside the mouth, the new part 'Pack mouth' shows lip and inside.
-FLOOR = 15.3; SINK = 'f'                                             # property 'Mouth': the cushions sink, lip, panel and curtain stand still inside them (only what would show when closed is drawn in a little)
+# Friday's tail on the pack is HER tail (user 2026-12-22: 'wirkt ein bisschen groesser'; the old one was an own part, 60 .. 70 % thicker): the mesh of
+# friday/model02 in the size she has in the game, laid along the bones of the hanging tail, arrow tip on the end of the last bone.
+def curve_of(pts, k=24):
+    """dense smooth line through pts with its running length"""
+    r_ = []
+    for i in range(len(pts)-1):
+        p0, p1, p2, p3 = (pts[max(0, min(len(pts)-1, j))] for j in (i-1, i, i+1, i+2))
+        r_ += [.5*(2*p1+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u*u*u) for u in (q/k for q in range(k))]
+    r_.append(pts[-1].copy()); l_ = [0.]
+    for p, q in zip(r_, r_[1:]): l_.append(l_[-1]+(q-p).length)
+    return r_, l_
+def frame_at(c_, x):
+    r_, l_ = c_; x = max(0., min(l_[-1], x)); i = min(max(0, next((k for k, v in enumerate(l_) if v >= x), len(l_)-1)-1), len(r_)-2); u = (x-l_[i])/max(1e-9, l_[i+1]-l_[i])
+    d_ = (r_[min(i+2, len(r_)-1)]-r_[max(i-1, 0)]).normalized(); w_ = d_.cross(V((0, 1, 0))).normalized(); return r_[i].lerp(r_[i+1], u), d_, w_, d_.cross(w_).normalized()
+def own_tail():
+    with bpy.data.libraries.load(str(src.parent.parent.parent/'friday/model02/Friday.blend')) as (a_, b_): b_.objects = ['Friday tail']
+    her = b_.objects[0].data; line_ = [V(p)/5 for p in ((0, 1.72, 26.67), (-3.64, 4, 23.26), (-8.57, 3.46, 19.51), (-11.64, 1.31, 15.16), (-10.2, -2.86, 12.34), (-6.51, -4.71, 12.1), (1, -5.17, 14.22), (8.2, -3.95, 15), (13.28, -2.31, 13.43), (13.94, -2.43, 10.36), (11.81, -3.02, 7.26))]      # as in model02.py
+    A = curve_of(line_); o = bpy.data.objects['FridayTail']; names = ['Friday.%02d' % i for i in range(11)]; joints = [J[n] for n in names]+[rig.data.bones[names[-1]].tail_local.copy()]; toO = o.matrix_world.inverted()@rig.matrix_world; B = curve_of(joints)
+    spade = 4.44/5*SCALE; end_ = B[1][-1]-spade; tube = {i for ids in pieces(her, range(len(her.vertices))) if len(ids) > 100 for i in ids}; pts, arc = [], []
+    for v in her.vertices:
+        if v.index in tube: k = min(range(len(A[0])), key=lambda q: (A[0][q]-v.co).length_squared); x = A[1][k]
+        else: x = A[1][-1]
+        c, d_, w_, n_ = frame_at(A, x); q = v.co-c; y = end_-(A[1][-1]-x)*SCALE; arc.append(y); c, e_, f_, g_ = frame_at(B, y); pts.append(toO@(c+(e_*q.dot(d_)+f_*q.dot(w_)+g_*q.dot(n_))*SCALE))
+    keep = [tuple(f.vertices) for f in her.polygons if all(arc[i] > .02 for i in f.vertices)]; used = sorted({i for f in keep for i in f}); at = {i: k for k, i in enumerate(used)}
+    o.data.name = 'old tail'; me = bpy.data.meshes.new('FridayTail'); assert me.name == 'FridayTail'; me.from_pydata([pts[i] for i in used], [], [tuple(at[i] for i in f) for f in keep]); me.update()
+    for n, c in (('Friday tail', (.052, .020, .071)), ('Friday spade', (.018, .0105, .032))): m = bpy.data.materials.new(n); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (*c, 1); p.inputs['Roughness'].default_value = .77; me.materials.append(m)
+    uv = me.uv_layers.new(name='UVMap')
+    for f, g in zip(me.polygons, keep): f.use_smooth = True; f.material_index = 0 if g[0] in tube else 1
+    old = o.data; o.data = me; o.vertex_groups.clear(); G = [o.vertex_groups.new(name=n) for n in names]; bone_ = [0.]
+    for p, q in zip(joints, joints[1:]): bone_.append(bone_[-1]+(q-p).length)
+    mid = [(p+q)/2 for p, q in zip(bone_, bone_[1:])]
+    for i in used:                                                     # soft from bone to bone, the arrow stiff on the last one
+        x = min(arc[i], end_) if i in tube else mid[-1]; k = max([j for j, v in enumerate(mid) if v <= x], default=0); u = smooth((x-mid[k])/(mid[k+1]-mid[k])) if k < 10 and x > mid[0] else 0.
+        G[k].add([at[i]], 1-u, 'REPLACE')
+        if u > 0: G[k+1].add([at[i]], u, 'REPLACE')
+    print('CHECK tail', len(old.vertices), '->', len(me.vertices), 'points, hanging length', round(B[1][-1], 2), 'of her', round(A[1][-1]*SCALE+spade, 2), flush=True)
 def pieces(me, ids):
     ids = set(ids); q = {i: i for i in ids}
     def f(i):
@@ -40,6 +66,18 @@ def pieces(me, ids):
     d = {}
     for i in ids: d.setdefault(f(i), []).append(i)
     return list(d.values())
+own_tail()
+
+# the flap gives way on Friday's side
+def lifted(p):                                                         # the strap keeps its end at the buckle, the part of the flap above it arches
+    held = smooth((17.9-p.z)/1.2)*smooth(1.6-abs(p.x+2.2)/.8); y_ = smooth((p.y-1.2)/1.15); w = max(smooth((-1.2-p.x)/2.4)*y_, .75*smooth((-.6-p.x)/2.0)*y_*smooth((p.z-18.6)/1.8))*(1-held)
+    q = about((-1.0, 1.4, 21.0), R(22*w, 29*w, 0))@p+V((-.11*w, .14*w, .15*w))
+    c = V((-2.0, 2.5, 20.25)); d = q-c; r = V((d.x/1.65, d.y/1.50, d.z/1.74)).length                               # and arches around her head and horns
+    q = c+d*(1+(max(1., 1/max(r, .2))-1)*smooth(w*1.7)) if p.y > 1.5 else q
+    horn = exp(-((p.x+3.1)/1.0)**2-((p.y-1.85)/.50)**2)*smooth((p.z-20.2)/.5); return q+V((0, 0, .42*horn))      # room for her left horn beside the hinge
+rig['Flap'] = 0.; rig['Mouth'] = 0.
+# The bag is a stack of closed cushions: with the key the cushions sink away inside the mouth, the new part 'Pack mouth' shows lip and inside.
+FLOOR = 15.3; SINK = 'f'                                             # property 'Mouth': the cushions sink, lip, panel and curtain stand still inside them (only what would show when closed is drawn in a little)
 def sunk(p):
     d, n = mouth(p.x, p.y)
     if d < .06 and p.z > FLOOR:                                        # inside: down to the floor, next to the lip also out behind the wall

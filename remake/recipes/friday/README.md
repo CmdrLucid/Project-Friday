@@ -30,3 +30,4 @@ Nigel's companion, built from code in Blender 5.2 (user 2026-12-22). References:
 - One size everywhere, 0.76 (peek, crawl, flight); the body leans back 20 degrees from the neck down (`LEAN`), the head stays upright; when she hides, the hips move up under the chest (`tuck`), else they stick out of the bottom.
 - `tools/game_figures.py` keeps `Pack mouth` whole and gives the flap 900 + 600 triangles.
 - Fly: the wing arms may only come up to about 4 degrees above rest, else they cut the hair; the outer sails carry the beat.
+- The tail on the pack (`FridayTail` in Nigel's model) is her own tail since 2026-12-22 (`own_tail` in `../nigel/idle01.py`): the mesh of model02 in size `SCALE`, laid along the bones of the hanging tail; only the inner end is cut off. Before it was a separate part, 60 .. 70 % thicker (user saw it). `tools/game_figures.py` keeps it whole BY MESH NAME: a leftover old mesh turned it into `FridayTail.001` and it was thinned to a ribbon.
