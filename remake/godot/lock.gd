@@ -110,6 +110,7 @@ func _update_lock() -> void:
 func _physics_process(dt: float) -> void:
 	_update_lock()
 	_update_sword()
+	_update_stab()
 	_update_dodge()
 	super(dt)
 	_update_mark()
@@ -150,6 +151,26 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode >= KEY_1 and ev.keycode <= KEY_5:
 		var k: String = PARTS[ev.keycode - KEY_1]
 		feel[k] = not feel[k]
+	else:
+		return
+	if (ev is InputEventJoypadButton and ev.button_index in [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_LEFT_STICK]) or ev is InputEventKey:
+		if help and not help.visible:
+			_say(_feel_line().split("   keys")[0].strip_edges().replace("R3 (press right stick): ", "").replace("L3 (left stick): ", ""))
+
+var note: Label                       # a short word when a switch was used while the help is hidden
+var note_left := 0.0
+func _say(text: String) -> void:
+	if note == null:
+		note = Label.new()
+		note.position = Vector2(24, 64)
+		note.add_theme_font_size_override("font_size", 20)
+		note.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+		note.add_theme_constant_override("outline_size", 6)
+		var cl := CanvasLayer.new()
+		add_child(cl)
+		cl.add_child(note)
+	note.text = text
+	note_left = 2.0
 
 func _feel_line() -> String:
 	var on := PARTS.filter(func(k): return feel[k])
@@ -181,6 +202,7 @@ func _step_feet() -> void:
 		_leg(n[0], at, Vector3(n[1] * 0.25, 0.0, 1.0), g.basis.get_rotation_quaternion(), 0.0, 1.0)
 
 func _guide(mv: Vector2) -> Vector2:
+	raw_stick = mv
 	if _flipping():
 		return Vector2.ZERO
 	if lock.is_empty() or walk_left > 0:
@@ -240,6 +262,7 @@ func _pose_hero() -> void:
 	_step_feet()
 	_sidestep(aside, pace)
 	_ready_sword()
+	_pose_stab()
 	_pose_flip()
 	_pose_roll()
 
@@ -476,7 +499,7 @@ func _untouchable() -> bool:
 	return (flip_f >= FLIP_SAFE.x and flip_f <= FLIP_SAFE.y) or (roll_f >= ROLL_SAFE.x and roll_f <= ROLL_SAFE.y)
 
 func _flipping() -> bool:
-	return (flip_f >= 0.0 and flip_f < FLIP_FREE) or (roll_f >= 0.0 and roll_f < ROLL_FREE)
+	return (stab_f >= 0.0 and stab_f < STAB_FREE) or (flip_f >= 0.0 and flip_f < FLIP_FREE) or (roll_f >= 0.0 and roll_f < ROLL_FREE)
 
 func _curve(name: String, t: float, keys := FLIP_KEYS) -> float:
 	# smooth through the keys, flat where they turn round
@@ -516,11 +539,12 @@ func _update_dodge() -> void:
 		elif flip_f == FLIP_DOWN:
 			_play("land")
 			flip_rest = 10
-	if flip_wish > 0 and flip_f < 0.0 and roll_f < 0.0 and flip_rest == 0 and not lock.is_empty() and grounded and leaving == "" and walk_left == 0 and (cut == "" or cut_f >= (FREE_AFTER[cut] if feel.dodge else CUTS[cut]["lock"])):
+	if flip_wish > 0 and flip_f < 0.0 and roll_f < 0.0 and air_f < 0.0 and (stab_f < 0.0 or stab_f >= STAB_DODGE) and flip_rest == 0 and not lock.is_empty() and grounded and leaving == "" and walk_left == 0 and (cut == "" or cut_f >= (FREE_AFTER[cut] if feel.dodge else CUTS[cut]["lock"])):
 		var mv: Vector2 = super._stick() if not testing else Vector2(script_steps[0][1], script_steps[0][2])
 		if mv.y > 0.4 and mv.y >= absf(mv.x):            # only with the stick back (user); to the sides the roll will come here
 			flip_wish = 0
 			flip_f = 0.0
+			stab_f = -1.0
 			flip_dir = -_flat(lock).normalized()
 			vel = Vector2.ZERO
 			cut = ""
@@ -528,6 +552,7 @@ func _update_dodge() -> void:
 		elif absf(mv.x) > 0.4 and absf(mv.x) > absf(mv.y):
 			flip_wish = 0
 			roll_f = 0.0
+			stab_f = -1.0
 			var ahead := _flat(lock).normalized()
 			roll_dir = Vector2(-ahead.y, ahead.x) * signf(mv.x)
 			vel = Vector2.ZERO
@@ -588,6 +613,7 @@ func _pose_flip() -> void:
 		uq = skel.get_bone_global_pose(up).basis.get_rotation_quaternion()
 		var fq := (lean * Quaternion(Vector3.BACK, side * spread) * Quaternion(Vector3.RIGHT, raise + deg_to_rad(_curve("elbow", t) * (1.0 - 0.45 * blade * air))) * skel.get_bone_global_rest(fore).basis.get_rotation_quaternion()).normalized()
 		_turn_to(fore, fq, uq, w)
+		_seat_elbow(n[0])
 		# legs: planted, or drawn in and stretched out again in the space of the turning body
 		var rest := skel.get_bone_global_rest(skel.find_bone("Boot" + n[0]))
 		var thigh := skel.find_bone("Thigh" + n[0])
@@ -665,6 +691,7 @@ func _pose_roll() -> void:
 		_turn_to(up, (lean * Quaternion(Vector3.BACK, side * spread) * Quaternion(Vector3.RIGHT, raise) * skel.get_bone_global_rest(up).basis.get_rotation_quaternion()).normalized(), bq, w)
 		var uq := skel.get_bone_global_pose(up).basis.get_rotation_quaternion()
 		_turn_to(fore, (lean * Quaternion(Vector3.BACK, side * spread) * Quaternion(Vector3.RIGHT, raise + deg_to_rad(_curve("elbow", t, k))) * skel.get_bone_global_rest(fore).basis.get_rotation_quaternion()).normalized(), uq, w)
+		_seat_elbow(n[0])
 		var rest := skel.get_bone_global_rest(skel.find_bone("Boot" + n[0]))
 		var top := skel.get_bone_global_pose(hips) * skel.get_bone_pose_position(skel.find_bone("Thigh" + n[0]))
 		var length := skel.get_bone_pose_position(skel.find_bone("Shin" + n[0])).length() + skel.get_bone_pose_position(skel.find_bone("Boot" + n[0])).length()
@@ -692,6 +719,207 @@ func _pose_roll() -> void:
 
 func _long_way(from: Quaternion, to: Quaternion, w: float) -> Quaternion:
 	return to if w >= 1.0 else from.slerp(to, w).normalized()
+
+# ---- stab --------------------------------------------------------------------------------------------------------------------
+# Locked, stick towards the enemy + X (user 2026-12-22). Only as the first stroke: inside the combo X stays the next cut. Computed like
+# the dodges, out of the guard: draws back, then the whole body goes behind the point, right foot in front. The blade's direction is given,
+# the wrist follows on the shortest way; in the approved cuts it bends up to 45 degrees, here it stays about there too (measured).
+const STAB_END := 32.0
+const STAB_FREE := 25.0
+const STAB_DODGE := 15.0              # it has hit
+const STAB_OUT := Vector2(5.0, 10.0)  # passes of the step
+const STAB_WAY := 30.0
+const STAB_GAP := 29.0                # longer reach than the cuts
+const STAB_KEYS := {
+	"dip": [[0, -0.6], [5, -2.4], [10, -4.0], [16, -3.8], [32, -0.4]],
+	"ahead": [[0, 0], [5, -2.2], [10, 3.6], [16, 3.2], [30, 0], [32, 0]],
+	"hips": [[0, 0], [5, -18], [10, 24], [16, 21], [30, 0], [32, 0]],                       # turned, to his left positive
+	"chest": [[0, -20], [5, -46], [10, 50], [16, 46], [30, -20], [32, -20]],
+	"lean": [[0, 5], [5, 1], [10, 22], [16, 19], [30, 5], [32, 5]]}
+# hands as seen from their shoulder (left +x, up +y, ahead +z), then the blade
+const STAB_HAND := [[0, Vector3(-5.2, -2.9, 2.8)], [5, Vector3(-3.0, -4.5, -0.4)], [7, Vector3(-2.3, -4.6, 3.2)], [10, Vector3(0.7, -3.3, 7.2)], [16, Vector3(0.5, -3.3, 7.0)], [22, Vector3(-3.0, -3.4, 4.8)], [30, Vector3(-5.2, -2.9, 2.8)]]
+# where the elbow points: close to the body and straight back while he draws (user 2026-12-22: it stood out to the side), then low under the arm
+const STAB_ELBOW := [[0, Vector3(-0.75, -0.8, -0.35)], [3, Vector3(-0.40, 0.0, -1.0)], [6, Vector3(-0.30, 0.0, -1.0)], [10, Vector3(-0.45, -1.0, -0.2)], [16, Vector3(-0.45, -1.0, -0.2)], [24, Vector3(-0.7, -0.7, -0.6)], [30, Vector3(-0.75, -0.8, -0.35)]]
+const STAB_LEFT := [[0, Vector3(2.0, -4.6, 3.4)], [5, Vector3(0.6, -3.0, 6.4)], [10, Vector3(4.2, -4.6, -4.0)], [16, Vector3(4.2, -4.8, -3.6)], [30, Vector3(2.0, -4.6, 3.4)]]
+const STAB_BLADE := [[0, Vector3(0.0, 0.30, 0.95)], [5, Vector3(0.02, 0.18, 1.0)], [10, Vector3(0.0, 0.03, 1.0)], [16, Vector3(0.0, 0.03, 1.0)], [30, Vector3(0.0, 0.30, 0.95)]]
+var raw_stick := Vector2.ZERO
+var stab_f := -1.0
+var stab_len := 0.0
+var stab_roll := 0.0                  # turn of the forearm
+var stab_dir := Vector2.ZERO
+var stab_light: Array[MeshInstance3D] = []
+
+func _special() -> bool:
+	if lock.is_empty() or raw_stick.y > -0.5 or absf(raw_stick.x) > absf(raw_stick.y) or flip_f >= 0.0 or roll_f >= 0.0 or walk_left > 0:
+		return false
+	stab_f = 0.0
+	stab_dir = _flat(lock).normalized()
+	stab_len = clampf(_flat(lock).length() - STAB_GAP, 0.0, STAB_WAY)
+	sword = "ready"
+	vel = Vector2.ZERO
+	_snap(3)
+	return true
+
+func _update_stab() -> void:
+	if stab_f < 0.0:
+		return
+	stab_f += 1.0
+	if stab_f > STAB_END or cut != "":
+		stab_f = -1.0
+		return
+	if stab_f == 6.0:
+		_play("sword")
+	if stab_f > STAB_OUT.x and stab_f <= STAB_OUT.y:
+		var v := stab_dir * stab_len * (smoothstep(STAB_OUT.x, STAB_OUT.y, stab_f) - smoothstep(STAB_OUT.x, STAB_OUT.y, stab_f - 1.0))
+		if _ground_at(pos.x + v.x, pos.y, pos.z, false) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
+		if _ground_at(pos.x, pos.y + v.y, pos.z, false) != null and _npc_at(pos.x, pos.y + v.y, pos.z, {}) == null: pos.y += v.y
+
+func _spot(keys: Array, t: float) -> Vector3:
+	if t <= keys[0][0]: return keys[0][1]
+	for i in keys.size() - 1:
+		if t < keys[i + 1][0]:
+			return keys[i][1].lerp(keys[i + 1][1], smoothstep(keys[i][0], keys[i + 1][0], t))
+	return keys[-1][1]
+
+# The elbow does not turn at the origin of the forearm's bone but at this point of it (its own space, solved from the approved clips: left over
+# 0.1 units, without it up to 2.4). Turned about the origin, the round end of the forearm slips out of the sleeve (user 2026-12-22).
+const ELBOW := {".R": Vector3(0.172, -1.190, -0.618), ".L": Vector3(0.092, -1.183, -0.052)}
+const ELBOW_MOST := 104.0             # degrees, the approved clips go to about 130
+
+func _seat_elbow(side: String) -> void:
+	# after the forearm got its turn: its place, so that the joint stays closed
+	var fore := skel.find_bone("Forearm" + side)
+	var joint: Vector3 = skel.get_bone_rest(fore) * ELBOW[side]
+	skel.set_bone_pose_position(fore, joint - skel.get_bone_pose_rotation(fore) * ELBOW[side])
+
+func _arm(side: String, reach: Vector3, pole: Vector3, w: float) -> void:
+	# upper arm and forearm so that the hand is at shoulder + reach, the elbow towards `pole` (skeleton space)
+	var up := skel.find_bone("Upper arm" + side)
+	var fore := skel.find_bone("Forearm" + side)
+	var hand := skel.find_bone("Hand" + side)
+	var body := skel.get_bone_global_pose(skel.find_bone("Body"))
+	var top := body * skel.get_bone_pose_position(up)
+	var joint: Vector3 = skel.get_bone_rest(fore) * ELBOW[side]                    # in the upper arm's space
+	var lower: Vector3 = skel.get_bone_pose_position(hand) - ELBOW[side]           # elbow to hand in the forearm's space
+	var l1 := joint.length()
+	var l2 := lower.length()
+	var far := clampf(reach.length(), sqrt(l1 * l1 + l2 * l2 + 2.0 * l1 * l2 * cos(deg_to_rad(ELBOW_MOST))), (l1 + l2) * 0.985)
+	var line := reach.normalized()
+	pole = (pole - line * line.dot(pole)).normalized()
+	var s := (far * far + l1 * l1 - l2 * l2) / (2.0 * far)
+	var elbow := top + line * s + pole * sqrt(maxf(0.0, l1 * l1 - s * s))
+	var end := top + line * far
+	var bq := body.basis.get_rotation_quaternion()
+	var turn := bq * skel.get_bone_global_rest(skel.find_bone("Body")).basis.get_rotation_quaternion().inverse()
+	var uq := turn * skel.get_bone_global_rest(up).basis.get_rotation_quaternion()
+	uq = Quaternion((uq * joint).normalized(), (elbow - top).normalized()) * uq
+	# the upper arm rolls until the elbow bends the way it was built, so the forearm needs less twist
+	var along := (elbow - top).normalized()
+	var fq := uq * skel.get_bone_rest(fore).basis.get_rotation_quaternion()
+	var bends := (fq * lower).slide(along)
+	var goes := (end - elbow).slide(along)
+	if bends.length() > 0.05 and goes.length() > 0.05:
+		uq = Quaternion(along, bends.signed_angle_to(goes, along)) * uq
+		fq = uq * skel.get_bone_rest(fore).basis.get_rotation_quaternion()
+	fq = Quaternion((fq * lower).normalized(), (end - elbow).normalized()) * fq
+	_turn_to(up, uq.normalized(), bq, w)
+	_turn_to(fore, fq.normalized(), skel.get_bone_global_pose(up).basis.get_rotation_quaternion(), w)
+	_seat_elbow(side)
+
+func _pose_stab() -> void:
+	if stab_f < 0.0:
+		_show_stab_light()
+		return
+	var t := stab_f
+	var k := STAB_KEYS
+	var w := smoothstep(0.0, 3.0, t) * (1.0 - smoothstep(STAB_FREE, STAB_END, t))
+	var hips := skel.find_bone("Hips")
+	var body := skel.find_bone("Body")
+	var head := skel.find_bone("Head")
+	var hip_rest := skel.get_bone_global_rest(hips)
+	skel.set_bone_pose_position(hips, skel.get_bone_pose_position(hips).lerp(hip_rest.origin + Vector3(0, _curve("dip", t, k), _curve("ahead", t, k)), w))
+	skel.set_bone_pose_rotation(hips, skel.get_bone_pose_rotation(hips).slerp((Quaternion(Vector3.UP, deg_to_rad(_curve("hips", t, k))) * hip_rest.basis.get_rotation_quaternion()).normalized(), w))
+	var hq := skel.get_bone_global_pose(hips).basis.get_rotation_quaternion()
+	var lean := deg_to_rad(_curve("lean", t, k))
+	var chest := Quaternion(Vector3.RIGHT, lean) * Quaternion(Vector3.UP, deg_to_rad(_curve("chest", t, k)))
+	_turn_to(body, (chest * skel.get_bone_global_rest(body).basis.get_rotation_quaternion()).normalized(), hq, w)
+	var bq := skel.get_bone_global_pose(body).basis.get_rotation_quaternion()
+	var look := Quaternion(Vector3.RIGHT, lean * 0.35) * Quaternion(Vector3.UP, deg_to_rad(_curve("chest", t, k) * 0.22))       # eyes on the enemy
+	_turn_to(head, (look * skel.get_bone_global_rest(head).basis.get_rotation_quaternion()).normalized(), bq, w)
+	_arm(".R", _spot(STAB_HAND, t), _spot(STAB_ELBOW, t), w)
+	_arm(".L", _spot(STAB_LEFT, t), Vector3(0.7, -0.6, -0.5), w)
+	var hand := skel.find_bone("Hand.R")
+	var fq := skel.get_bone_global_pose(skel.get_bone_parent(hand)).basis.get_rotation_quaternion()
+	# the forearm turns about its own length so that the grip lies towards the blade's direction: the wrist only has to bend, not to twist
+	var bone := (skel.get_bone_global_pose(hand).origin - skel.get_bone_global_pose(skel.get_bone_parent(hand)) * ELBOW[".R"]).normalized()
+	var lies := ((fq * skel.get_bone_rest(hand).basis.get_rotation_quaternion() * GRIP_TURN) * Vector3.UP).slide(bone)
+	var to := _spot(STAB_BLADE, t).normalized().slide(bone)
+	if lies.length() > 0.05 and to.length() > 0.05:
+		stab_roll = clampf(lies.signed_angle_to(to, bone), -1.75, 1.75)
+	fq = (Quaternion(bone, stab_roll * w) * fq).normalized()
+	_turn_to(skel.get_bone_parent(hand), fq, skel.get_bone_global_pose(skel.find_bone("Upper arm.R")).basis.get_rotation_quaternion(), 1.0)
+	_seat_elbow(".R")
+	var easy := (fq * skel.get_bone_rest(hand).basis.get_rotation_quaternion()).normalized()
+	var want := _spot(STAB_BLADE, t).normalized()
+	_turn_to(hand, (Quaternion(((easy * GRIP_TURN) * Vector3.UP).normalized(), want) * easy).normalized(), fq, w)
+	# feet: the right one steps out, the left one stays where it is on the ground; then the left one follows, then the right one comes back
+	var done := smoothstep(STAB_OUT.x, STAB_OUT.y, t)
+	var out := smoothstep(4.0, 10.0, t)
+	var follow := smoothstep(15.0, 22.0, t)
+	var home := smoothstep(21.0, 29.0, t)
+	for n in [[".L", 1.0], [".R", -1.0]]:
+		var rest := skel.get_bone_global_rest(skel.find_bone("Boot" + n[0]))
+		var at := rest.origin
+		var tip := 0.0
+		if n[1] < 0.0:
+			at.z += 10.5 * out * (1.0 - home)
+			at.y += 2.6 * sin(PI * clampf((t - 4.0) / 6.0, 0.0, 1.0)) + 1.6 * sin(PI * home)
+		else:
+			at.x += 0.8 * out * (1.0 - follow)
+			at.z -= (2.0 + minf(stab_len, 6.0)) * done * (1.0 - follow)
+			tip = 0.50 * done * (1.0 - follow)            # on the toes
+			at.y += 1.9 * done * (1.0 - follow) + 1.4 * sin(PI * follow)
+		var boot := Quaternion(Vector3.UP, n[1] * 0.22) * Quaternion(Vector3.RIGHT, tip) * rest.basis.get_rotation_quaternion()
+		_leg(n[0], at, Vector3(n[1] * 0.22, 0.0, 1.0), boot.normalized(), 0.0, w)
+	_hold_blade(1.0)
+	_show_stab_light()
+
+func _show_stab_light() -> void:
+	# thin streaks along the blade, in the look of the cuts' arcs
+	var on := stab_f >= 7.0 and stab_f < 16.0
+	if on and stab_light.is_empty():
+		var sh := Shader.new()
+		sh.code = ARC_SHADER
+		for i in 3:
+			var ball := SphereMesh.new()
+			ball.radius = 0.5
+			ball.height = 1.0
+			ball.radial_segments = 10
+			ball.rings = 12
+			var m := ShaderMaterial.new()
+			m.shader = sh
+			m.set_shader_parameter("col", Vector3(0.88, 0.96, 1.0))
+			m.set_shader_parameter("strength", 2.4)
+			var mi := MeshInstance3D.new()
+			mi.mesh = ball
+			mi.material_override = m
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			skel.add_child(mi)
+			stab_light.append(mi)
+	for i in stab_light.size():
+		var mi := stab_light[i]
+		mi.visible = on
+		if not on:
+			continue
+		var grow := smoothstep(7.0, 10.0, stab_f)
+		var fade := 1.0 - smoothstep(10.0, 16.0, stab_f)
+		var long: float = [24.0, 15.0, 12.0][i] * lerpf(0.25, 1.0, grow)
+		var thin: float = [0.55, 0.32, 0.28][i] * fade
+		var hand := skel.get_bone_global_pose(skel.find_bone("Hand.R")).origin
+		mi.position = hand + Vector3([0.2, 2.0, -1.9][i], [1.7, 0.4, -0.9][i], [9.0, 7.0, 5.0][i] * lerpf(0.4, 1.0, grow))
+		mi.rotation = Vector3(PI / 2, 0, 0)
+		mi.scale = Vector3(maxf(thin, 0.01), long, maxf(thin, 0.01))
+		(mi.material_override as ShaderMaterial).set_shader_parameter("opacity", 0.6 * fade)
 
 # ---- Friday and the light over the enemy ---------------------------------------------------------------------------------
 func _hover_place() -> Vector3:
@@ -771,6 +999,9 @@ func _process(dt: float) -> void:
 	var held := yaw
 	var before := dist
 	super(dt)
+	if note != null:
+		note_left -= dt
+		note.modulate.a = clampf(note_left * 2.0, 0.0, 1.0)
 	if not lock.is_empty() and dist != before:
 		# locked, the camera keeps both in view: no zoom that would only show after the fight
 		var low := 7.5 + Vector2(lock_at.x - pos.x, lock_at.y - pos.y).length() / CELL * 0.75

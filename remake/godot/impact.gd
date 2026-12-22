@@ -85,11 +85,71 @@ class Burst extends Node3D:
 		flash.scale = Vector3.ONE * power * lerpf(13.0, 24.0, minf(t / 5.0, 1.0))
 		flash_mat.albedo_color = Color(1, 1, 1, 0.9 * (1.0 - smoothstep(1.0, 6.0, t)))
 
+class Dust extends Node3D:
+	# soft puffs that roll outwards over the ground
+	const LONG := 26.0
+	const PUFFS := 10
+	var t := 99.0
+	var puffs := MultiMesh.new()
+	var mat := StandardMaterial3D.new()
+	var kind: Array[Vector3] = []      # turn, reach, size
+
+	func _init() -> void:
+		var q := QuadMesh.new()
+		q.size = Vector2(2.0, 2.0)
+		puffs.transform_format = MultiMesh.TRANSFORM_3D
+		puffs.mesh = q
+		puffs.instance_count = PUFFS
+		var g := Gradient.new()            # soft all round, no edge (balls looked like soap bubbles)
+		g.set_color(0, Color(1, 1, 1, 0.85))
+		g.set_color(1, Color(1, 1, 1, 0.0))
+		g.add_point(0.45, Color(1, 1, 1, 0.45))
+		var tex := GradientTexture2D.new()
+		tex.gradient = g
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(1.0, 0.5)
+		mat.albedo_texture = tex
+		mat.albedo_color = Color(0.98, 0.86, 0.66, 0.9)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mat.billboard_keep_scale = true
+		mat.proximity_fade_enabled = true
+		mat.proximity_fade_distance = 0.12
+		var inst := MultiMeshInstance3D.new()
+		inst.multimesh = puffs
+		inst.material_override = mat
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		inst.custom_aabb = AABB(Vector3.ONE * -40.0, Vector3.ONE * 80.0)
+		add_child(inst)
+		visible = false
+
+	func start(at: Vector3, chance: RandomNumberGenerator) -> void:
+		position = at
+		t = 0.0
+		kind.clear()
+		for i in PUFFS:
+			kind.append(Vector3(TAU * (i + chance.randf_range(-0.3, 0.3)) / PUFFS, chance.randf_range(12.0, 19.0), chance.randf_range(3.6, 5.6)))
+		show_now()
+
+	func show_now() -> void:
+		visible = t < LONG
+		var part := clampf(t / LONG, 0.0, 1.0)
+		var way := 1.0 - pow(1.0 - part, 3.0)
+		mat.albedo_color.a = 0.95 * (1.0 - smoothstep(0.25, 1.0, part))
+		for i in kind.size():
+			var size: float = kind[i].z * lerpf(0.6, 1.5, way)
+			var out := Vector3(sin(kind[i].x), 0, cos(kind[i].x)) * lerpf(4.0, kind[i].y, way)
+			puffs.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(size, size * 0.72, size)), out + Vector3.UP * (size * 0.70 + 2.5 * way)))
+
+var cloud := Dust.new()
 var pool: Array[Burst] = []
 var chance := RandomNumberGenerator.new()
 
 func _init() -> void:
 	chance.seed = 5
+	add_child(cloud)
 	for i in 4:
 		pool.append(Burst.new())
 		add_child(pool[i])
@@ -101,7 +161,13 @@ func burst(at: Vector3, away: Vector3, power: float) -> void:
 			oldest = b
 	oldest.start(at, away, power, chance)
 
+func dust(at: Vector3) -> void:
+	cloud.start(at, chance)
+
 func tick() -> void:
+	if cloud.t < Dust.LONG:
+		cloud.t += 1.0
+		cloud.show_now()
 	for b in pool:
 		if b.t < LIFE:
 			b.t += 1.0

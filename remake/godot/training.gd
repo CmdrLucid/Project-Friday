@@ -9,7 +9,9 @@ const Slime := preload("res://slime.gd")
 const STROKES := {   # pass of the cut that hits, reach behind / ahead of Nigel, to the sides, share of an original stroke
 	"Slash": {"at": 8.0, "back": -6.0, "front": 38.0, "side": 26.0, "share": 0.5},
 	"SlashBack": {"at": 6.0, "back": -6.0, "front": 38.0, "side": 26.0, "share": 0.5},
-	"SlashDown": {"at": 16.0, "back": 0.0, "front": 44.0, "side": 18.0, "share": 1.0}}
+	"SlashDown": {"at": 16.0, "back": 0.0, "front": 44.0, "side": 18.0, "share": 1.0},
+	"Air": {"at": 17.0, "back": -4.0, "front": 46.0, "side": 24.0, "share": 1.5},       # jump attack
+	"Stab": {"at": 10.0, "back": 6.0, "front": 54.0, "side": 11.0, "share": 1.0}}        # long and narrow
 const STATS := {60: {"health": 2, "power": 1}, 61: {"health": 4, "power": 2}, 62: {"health": 6, "power": 3}}
 const PLACES := [[60, 10, 6], [60, 8, 12], [60, 15, 14], [61, 13, 9], [61, 18, 5], [62, 7, 9]]
 const HEARTS := 4
@@ -192,6 +194,7 @@ func _ready() -> void:
 	_build_ui(missing, base)
 	help = label
 	help.position.y += 56.0
+	help.visible = false                  # user 2026-12-22: no text here; Select / H shows it
 	var cl := CanvasLayer.new()
 	add_child(cl)
 	row = Hearts.new()
@@ -238,7 +241,7 @@ func _show_hearts() -> void:
 func _update_label() -> void:
 	if label == null:
 		return
-	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   locked, B / C + stick back: somersault, aside: roll\nhold L2 / Shift: lock on (right stick / Tab: next one)\nL1 R1 / wheel: zoom   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
+	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   jump, then sword: jump attack\nlocked: stick forward + sword: stab   B / C + stick back: somersault, aside: roll\nhold L2 / Shift: lock on (right stick / Tab: next one)\nL1 R1 / wheel: zoom   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
 	if label.text != "":
 		label.text += _feel_line()
 
@@ -400,16 +403,18 @@ func _process(dt: float) -> void:
 
 # ---- fighting ----------------------------------------------------------------------------------------------------------
 func _strike() -> void:
-	if cut != stroke_cut or cut_f < stroke_f:
+	var now := "Stab" if stab_f >= 0.0 else "Air" if cut != "" and air_stroke else cut
+	var f := stab_f if stab_f >= 0.0 else cut_f
+	if now != stroke_cut or f < stroke_f:
 		stroke_id += 1
-		if cut != "":
+		if cut != "" and now != "Air":
 			_aim()
-	stroke_cut = cut
-	stroke_f = cut_f
-	if cut == "":
+	stroke_cut = now
+	stroke_f = f
+	if now == "" or air_f >= 0.0:
 		return
-	var s: Dictionary = STROKES[cut]
-	if cut_f < s.at or cut_f >= s.at + 4.0:
+	var s: Dictionary = STROKES[now]
+	if f < s.at or f >= s.at + 4.0:
 		return
 	var ahead := Vector2(sin(facing), cos(facing))
 	var hits := 0
@@ -432,7 +437,7 @@ func _strike() -> void:
 		d.face = atan2(-away.x, -away.y)      # the clips Hit and Burst take the blow from the front
 		_play("foe_hit")
 		if testing:
-			print("training: pass %d %s hits type %d, health left %d" % [pass_no, cut, d.type, d.health])
+			print("training: pass %d %s hits type %d, health left %d" % [pass_no, now, d.type, d.health])
 		if d.health <= 0:
 			_act(d, "Burst")
 			npcs.erase(d)
@@ -477,6 +482,16 @@ func _update_camera() -> void:
 	cam.h_offset = k * sin(shake_t * 61.0 + 0.9) if k > 0.001 else 0.0
 	cam.v_offset = k * 0.8 * sin(shake_t * 47.0 + 1.6) if k > 0.001 else 0.0
 
+func _air_goal() -> Vector2:
+	if not lock.is_empty():
+		return _flat(lock) if _flat(lock).length() < 110.0 else Vector2.ZERO
+	var d := _aimed(80.0)
+	return Vector2.ZERO if d.is_empty() else _flat(d)
+
+func _slam() -> void:
+	impact.dust(Vector3(pos.x + sin(facing) * 14.0 - ORIGIN.x, FLOOR + pos.z, pos.y + cos(facing) * 14.0 - ORIGIN.y))
+	_blow(0, 0.04, 0.3, 0.5, 0.12)
+
 func _cut_goal() -> Vector2:
 	if not lock.is_empty():
 		return super()
@@ -491,8 +506,8 @@ func _aim() -> void:
 	if not d.is_empty():
 		facing = atan2(_flat(d).x, _flat(d).y)
 
-func _aimed() -> Dictionary:
-	var best := 56.0
+func _aimed(reach := 56.0) -> Dictionary:
+	var best := reach
 	var who := {}
 	for d in foes:
 		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
