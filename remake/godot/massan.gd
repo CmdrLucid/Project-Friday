@@ -73,8 +73,8 @@ var cut_queued := false               # B pressed during a cut: the next one fol
 const PEEK_IN := 60.0                 # from here on she can be seen
 const PEEK_OUT := 384.0               # she ducks away
 const PEEK_GONE := 404.0
-const PEEK_HIP := Vector3(-2.42, 2.72, 16.05)
-const PEEK_TURN := -109.0
+const PEEK_HIP := Vector3(-1.96, 2.50, 16.36)
+const PEEK_TURN := -100.0
 const PEEK_SCALE := 1.0              # her full size
 const PEEK_HIPS := 5.8               # her hip joint above her soles
 var friday: Node3D

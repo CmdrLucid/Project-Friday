@@ -147,14 +147,15 @@ def budget(material, count, hero, far, part):
             return max(28,round(count*(.09 if far else .27)))
         return max(28,round(count*(.063 if far else .157)))
     # Reserve samples for overlapping layers, facial features and weapon edges.
-    if part in ('Raised collar','Hilt ring'):
+    if part in ('Raised collar','Hilt ring','Pack mouth'):
         return count if not far else max(200,count//3)
     if part=='Leather cuirass':
         cost = {'Moulded saddle leather':680,'Underlap':560,'Flex panel':280,
                 'cord':360,'brass':112,'oak':312,'lace':220,'Forest green shirt':300}
         goal = cost[material]
     elif part=='Folded pack flap':
-        goal = {'Soft leather':360,'Deep suede':250,'cord':284,'Waxed thread':100}[material]
+        goal = {'Soft leather':900,'Deep suede':600,     # arches over Friday in Idle
+                'cord':284,'Waxed thread':100}[material]
     elif part in ('Rolled cuffs.L','Rolled cuffs.R'):
         goal = 330
     elif part!='Sphere.123':

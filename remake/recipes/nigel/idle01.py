@@ -7,6 +7,7 @@ from shutil import copyfile
 import sys
 import bpy
 from mathutils import Matrix as M, Vector as V
+from mathutils.bvhtree import BVHTree
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE.parent/'friday')); from peek_times import *
 sc = bpy.context.scene; src = Path(bpy.data.filepath); assert src.parent.name == 'look01'
 out = src.parent.parent/'idle01'; out.mkdir(parents=True, exist_ok=True); bpy.context.preferences.filepaths.save_version = 0
@@ -19,28 +20,107 @@ def about(p, r): return T(p)@r@T(-V(p))
 if 'Idle' in bpy.data.actions: bpy.data.actions.remove(bpy.data.actions['Idle'])
 
 # the flap gives way on Friday's side
-def lifted(p):                                                         # the strap keeps its end at the buckle
-    held = smooth((17.9-p.z)/1.2)*smooth(1.6-abs(p.x+2.2)/.8); w = smooth((-1.2-p.x)/2.4)*smooth((p.y-1.3)/1.6)*(1-held)
-    q = about((-1.0, 1.4, 21.0), R(24*w, 31*w, 0))@p+V((-.12*w, .16*w, .16*w))
-    c = V((-2.75, 2.95, 19.75)); d = q-c; r = V((d.x/1.45, d.y/1.55, d.z/1.75)).length                             # and arches around her head
-    return c+d*(1+(max(1., 1/max(r, .2))-1)*w) if p.y > 1.6 else q
+def lifted(p):                                                         # the strap keeps its end at the buckle, the part of the flap above it arches
+    held = smooth((17.9-p.z)/1.2)*smooth(1.6-abs(p.x+2.2)/.8); y_ = smooth((p.y-1.2)/1.15); w = max(smooth((-1.2-p.x)/2.4)*y_, .75*smooth((-.6-p.x)/2.0)*y_*smooth((p.z-18.6)/1.8))*(1-held)
+    q = about((-1.0, 1.4, 21.0), R(22*w, 29*w, 0))@p+V((-.11*w, .14*w, .15*w))
+    c = V((-2.0, 2.5, 20.25)); d = q-c; r = V((d.x/1.65, d.y/1.50, d.z/1.74)).length                               # and arches around her head and horns
+    q = c+d*(1+(max(1., 1/max(r, .2))-1)*smooth(w*1.7)) if p.y > 1.5 else q
+    horn = exp(-((p.x+3.1)/1.0)**2-((p.y-1.85)/.50)**2)*smooth((p.z-20.2)/.5); return q+V((0, 0, .42*horn))      # room for her left horn beside the hinge
 rig['Flap'] = 0.
+# The bag is a stack of closed cushions: with the key the cushions sink away inside the mouth, the new part 'Pack mouth' shows lip and inside.
+FLOOR = 15.3; OPEN = 'min(1, max(0, f*5))'                           # cushions and lip change over while the flap is still nearly closed
+def pieces(me, ids):
+    ids = set(ids); q = {i: i for i in ids}
+    def f(i):
+        while q[i] != i: q[i] = q[q[i]]; i = q[i]
+        return i
+    for e in me.edges:
+        a, b = e.vertices
+        if a in ids and b in ids: q[f(a)] = f(b)
+    d = {}
+    for i in ids: d.setdefault(f(i), []).append(i)
+    return list(d.values())
+def sunk(p):
+    d, n = mouth(p.x, p.y)
+    if d < .06 and p.z > FLOOR:                                        # inside: down to the floor, next to the lip also out behind the wall
+        return V((p.x, p.y, 0))+n*((.06-d) if d > -.45 else 0)+V((0, 0, FLOOR-.15))
+    w = smooth((-2.9-p.x)/.25)*smooth((p.y-1.05)/.35)                   # the side of the bag beyond the lip: not higher than its foot
+    top_ = 18.72; return V((p.x, p.y, p.z+(min(p.z, top_)-p.z)*w))
+action('Stand'); sc.frame_set(1); dg = bpy.context.evaluated_depsgraph_get(); inv_ = (rig.pose.bones['Pack'].matrix@rig.pose.bones['Pack'].bone.matrix_local.inverted()).inverted(); vs_, fs_ = [], []
+for o in sc.objects:                                                   # everything of Nigel above the pack, in the pack's space
+    if o.type != 'MESH' or o.parent != rig or o.name == 'Pack flap' or o.hide_render: continue
+    e = o.evaluated_get(dg).data; g_ = o.vertex_groups.get('Pack'); off = {v.index for v in o.data.vertices if g_ and any(g.group == g_.index and g.weight > .3 for g in v.groups)}; k = len(vs_); vs_ += [inv_@(rig.matrix_world.inverted()@o.matrix_world@v.co) for v in e.vertices]; fs_ += [tuple(i+k for i in f.vertices) for f in e.polygons if f.vertices[0] not in off]
+above = BVHTree.FromPolygons(vs_, fs_)
 for name in ('Pack flap', 'Traveller'):
     o = bpy.data.objects[name]; me = o.data; pack = o.vertex_groups['Pack'].index
     if not me.shape_keys: o.shape_key_add(name='Basis')
     key = o.shape_key_add(name='Flap lift', from_mix=False); key.value = 0.
-    if name == 'Pack flap': ids = range(len(me.vertices))
-    else:                                                              # strap and stitching on top of the flap
-        ids = {i for f in me.polygons if me.materials[f.material_index].name.split('.')[0] == 'cord' for i in f.vertices if any(g.group == pack and g.weight > .5 for g in me.vertices[i].groups)}
-    for i in ids:
-        q = me.vertices[i].co
-        if name == 'Traveller' and q.y < 3.85:                         # piping along the rim of the bag: bends down out of her way
-            w = smooth((-.6-q.x)/1.2); key.data[i].co = V((q.x, q.y, min(q.z, 18.45+.25*(q.z-18.45)) if w >= 1 else q.z+(min(q.z, 18.45+.25*(q.z-18.45))-q.z)*w))
-        else: key.data[i].co = lifted(q)
-    if name == 'Traveller':                                            # the dark lining gives way as well: room for her behind the edge
-        for i in {i for f in me.polygons if me.materials[f.material_index].name.startswith(('Deep suede', 'Russet hide')) for i in f.vertices if any(g.group == pack and g.weight > .5 for g in me.vertices[i].groups)}:
-            q = me.vertices[i].co.copy(); w = smooth((-.4-q.x)/1.6)*smooth((q.z-18.55)/.45)*smooth((q.y-1.5)/.5); q.x += (-.75-q.x)*w; key.data[i].co = q
-    d = key.driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Flap"]'; d.expression = 'f'
+    if name == 'Pack flap':
+        Q = [lifted(v.co) for v in me.vertices]; need = {}              # up to Nigel's collar, not into it: one smooth dent for all layers of the flap
+        for v, q in zip(me.vertices, Q):
+            h = above.ray_cast(V((q.x, q.y, min(v.co.z, q.z)-.1)), V((0, 0, 1)), 4)[0]; c = (round(q.x/.12), round(q.y/.12))
+            need[c] = max(need.get(c, 0.), q.z-max(v.co.z, h.z-.20) if h else 0.)
+        def dent(q):
+            t = w = 0.
+            for i in range(-4, 5):
+                for j in range(-4, 5):
+                    c = (round(q.x/.12)+i, round(q.y/.12)+j)
+                    if c in need: k = exp(-((q.x-c[0]*.12)**2+(q.y-c[1]*.12)**2)/.045); t += k*need[c]; w += k
+            return t/w if w else 0.
+        for i, q in enumerate(Q): key.data[i].co = q-V((0, 0, 1.15*dent(q)*smooth((q.z-19.8)/.6)))
+    else:
+        mat = {i: me.materials[f.material_index].name.split('.')[0] for f in me.polygons for i in f.vertices}
+        for ids in pieces(me, [v.index for v in me.vertices if any(g.group == pack and g.weight > .5 for g in v.groups)]):
+            P = [me.vertices[i].co for i in ids]; long_ = max(p.x for p in P)-min(p.x for p in P) > 4; m = mat.get(ids[0], '')
+            if long_: 
+                for i in ids: key.data[i].co = sunk(me.vertices[i].co)          # bag, front, lining, piping
+            elif m == 'cord':
+                for i in ids: key.data[i].co = lifted(me.vertices[i].co)        # strap and stitching on top of the flap
+    d = key.driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Flap"]'; d.expression = 'f' if name == 'Pack flap' else OPEN
+def lerp_(a, b, t): return a+(b-a)*t
+def mouth_mesh():
+    x0, x1, y0, y1 = MOUTH; path = []                                  # lip line, counter-clockwise
+    for cx, cy, a0 in ((x1-CORNER, y1-CORNER, 0), (x0+CORNER, y1-CORNER, 90), (x0+CORNER, y0+CORNER, 180), (x1-CORNER, y0+CORNER, 270)):
+        for k in range(9): a = radians(a0+90*k/8); path.append((V((cx+CORNER*cos(a), cy+CORNER*sin(a), 0)), V((cos(a), sin(a), 0))))
+    full = []
+    for (p, n), (q, m) in zip(path, path[1:]+path[:1]):
+        k = max(1, int((q-p).length/.16)); full += [(p.lerp(q, j/k), n.lerp(m, j/k).normalized()) for j in range(k)]
+    prof = [(.10, -1.0, 0), (.105, -.6, 0), (.11, -.16, 0)]+[(LIP*cos(radians(a)), LIP*sin(radians(a)), 1) for a in range(-40, 221, 26)]+[(-.075, -.2, 2), (-.07, -.9, 2), (-.06, -2.2, 2), (-.06, FLOOR+.1-19.42, 2)]      # outer wall, rolled lip, inside
+    vs, fs, ms = [], [], []; n_ = len(full); k_ = len(prof)
+    for i, (p, n) in enumerate(full):
+        for a, z, _ in prof: vs.append(p+n*a+V((0, 0, lip_z(p.x, p.y)+z+.012*sin(i*.9)*(0 if a < 0 else 1))))
+    for i in range(n_):
+        for j in range(k_-1): fs.append((i*k_+j, ((i+1) % n_)*k_+j, ((i+1) % n_)*k_+j+1, i*k_+j+1)); ms.append((0, 1, 2)[min(prof[j][2], prof[j+1][2]) if prof[j+1][2] == 1 or prof[j][2] == 0 else 2])
+    fs.append(tuple(i*k_+k_-1 for i in range(n_))); ms.append(2)
+    fm = bpy.data.objects['Pack flap'].data; under = BVHTree.FromPolygons([v.co for v in fm.vertices], [tuple(f.vertices) for f in fm.polygons]); row = []      # a curtain behind the mouth: no daylight through the bag under the flap
+    for j in range(24):
+        y = 1.28+j*.131; h = under.ray_cast(V((-.62, y, 19.3)), V((0, 0, 1)), 4)[0]
+        if h: row.append((y, h.z+.02))
+    k = len(vs); vs += [V((-.62, y, z)) for y, z in row]+[V((-.62, y, 17.9)) for y, z in row]
+    for j in range(len(row)-1): fs.append((k+j, k+j+1, k+len(row)+j+1, k+len(row)+j)); ms.append(2)
+    panel = len(vs); bm_ = bpy.data.objects['Traveller'].data; bag = BVHTree.FromPolygons([v.co for v in bm_.vertices], [tuple(f.vertices) for f in bm_.polygons if any(bm_.materials[f.material_index].name.startswith(n) for n in ('Russet hide',))]); K = 20      # leather panel on Nigel's side, from the lip up to the top edge of the bag
+    for j in range(K):
+        x = -3.30+j*(2.72/(K-1)); h = bag.ray_cast(V((x, 1.24, 22.5)), V((0, 0, -1)), 5)[0]; top_ = (h.z if h else 20.2)+.03; y = 1.47-.10*smooth((-2.95-x)/.35)
+        vs += [V((x, y+.02*sin(3*x+z), z)) for z in (lerp_(18.7, top_, i/5) for i in range(6))]
+    fs += [(panel+j*6+i, panel+j*6+i+1, panel+(j+1)*6+i+1, panel+(j+1)*6+i) for j in range(K-1) for i in range(5)]; ms += [0]*((K-1)*5)
+    for q_, f in enumerate(fs):                                        # panel looks away from Nigel, the curtain towards the mouth
+        a, b, c = (vs[i] for i in f[:3]); m_ = (b-a).cross(c-a)
+        if (f[0] >= panel and m_.y < 0) or (n_*k_ <= f[0] < panel and m_.x > 0): fs[q_] = tuple(reversed(f))
+    me = bpy.data.meshes.new('Pack mouth'); me.from_pydata(vs, [], fs); find = lambda s: next(m for m in bpy.data.materials if m.name.split('.')[0] == s and m.users)
+    for s_ in ('Soft leather', 'Russet hide', 'Deep suede'): me.materials.append(find(s_))
+    uv = me.uv_layers.new(name=bpy.data.objects['Pack flap'].data.uv_layers.active.name)
+    for f, m in zip(me.polygons, ms):
+        f.material_index = m; f.use_smooth = True
+        for l in f.loop_indices: v = me.loops[l].vertex_index; uv.data[l].uv = ((v//k_)*.05, (v % k_)*.06)
+    me.update(); o = bpy.data.objects.new('Pack mouth', me); sc.collection.objects.link(o); o.vertex_groups.new(name='Pack').add(range(len(vs)), 1., 'REPLACE'); o.shape_key_add(name='Basis'); up_ = o.shape_key_add(name='Flap lift', from_mix=False); up_.value = 0.
+    mid = V(((x0+x1)/2, (y0+y1)/2, 0))
+    for i in range(n_*k_):                                             # closed flap: the lip is drawn in and lies under the lining
+        q = up_.data[i].co.copy(); w = V((mid.x+(q.x-mid.x)*.89, mid.y+(q.y-mid.y)*.89, q.z-.32)); o.data.shape_keys.key_blocks['Basis'].data[i].co = w; o.data.vertices[i].co = w
+    for i in range(panel, len(vs)): q = up_.data[i].co; w = V((min(-.7, q.x*.88), q.y+.35, q.z-1.6)); o.data.shape_keys.key_blocks['Basis'].data[i].co = w; o.data.vertices[i].co = w
+    return o
+part = mouth_mesh(); part.parent = rig; part.matrix_world = bpy.data.objects['Pack flap'].matrix_world.copy(); m = part.modifiers.new('Follow pack', 'ARMATURE'); m.object = rig      # own mesh: the game export keeps it whole
+d = part.data.shape_keys.key_blocks['Flap lift'].driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Flap"]'; d.expression = OPEN
+print('CHECK mouth', len(part.data.vertices), [m.name for m in part.data.materials], flush=True)
 for a in list(bpy.data.actions):
     if a.users and any(l for l in a.layers) and a.name in ('Stand', 'Walk', 'Run', 'Jump', 'LeapL', 'LeapR', 'Slash', 'SlashBack', 'SlashDown', 'Hit', 'Sleep', 'Death', 'ClimbUp', 'ClimbDown', 'Carry', 'CarryWalk', 'CarryJump', 'PickUp', 'Throw', 'PutDown'):
         end = action(a.name); rig['Flap'] = 0.
@@ -97,7 +177,7 @@ for t, m in enumerate(seq):
         last[n] = q.copy(); p = rig.pose.bones[n]; p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = q; p.location = b.translation
         for x in ('location', 'rotation_quaternion'): p.keyframe_insert(data_path=x, frame=t+1)
     jig = .10*sin(t*.5)*smooth((t-IN-20)/20)*smooth((OUT-t)/20)
-    val = {'Flinch': max([max(0., 1-abs(t-k-2.5)/2.8) for k in blinks]+[0.]), 'Flap': curve(t, [(TAIL_IN+8, 0), (TAIL_IN+16, .25), (TAIL_IN+30, 0), (IN-4, 0), (IN+4, .34), (IN+9, .22), (HAND2, .40), (EYES, .55), (EYES+8, .95), (SLIP+8, .80), (CHIN, 1.), (OUT-2, 1.), (OUT+10, .35), (OUT+18, .10), (OUT+24, 0), (TAIL_OUT, 0), (TAIL_OUT+8, .25), (TAIL_OUT+24, 0)])+jig*.3}
+    val = {'Flinch': max([max(0., 1-abs(t-k-2.5)/2.8) for k in blinks]+[0.]), 'Flap': curve(t, [(TAIL_IN+4, 0), (TAIL_IN+9, .24), (TAIL_IN+25, .24), (TAIL_IN+31, 0), (IN-4, 0), (IN+3, .34), (IN+9, .26), (HAND2, .40), (EYES, .55), (EYES+8, .95), (SLIP+8, .80), (CHIN, 1.), (OUT-2, 1.), (OUT+10, .40), (OUT+18, .26), (OUT+23, 0), (TAIL_OUT, 0), (TAIL_OUT+5, .26), (TAIL_OUT+18, .24), (TAIL_OUT+24, 0)])+jig*.3}
     for k in props: rig[k] = float(val.get(k, 0.)); rig.keyframe_insert(data_path='["%s"]' % k, frame=t+1)
 print('CHECK Idle', len(seq), 'start / end off Stand', max(max(abs(x) for row in seq[i][n]-STAND[n] for x in row) for i in (0, -1) for n in order), flush=True)
 action('Stand'); sc.frame_start = 1; sc.frame_end = 217; sc.frame_set(1)

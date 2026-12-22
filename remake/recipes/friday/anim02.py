@@ -26,7 +26,7 @@ def bone(n, a, b, parent=None): J[n], E[n], up[n] = V(a), V(b), parent
 bone('Hips', P5(0, .2, HIPS*5), P5(0, .1, 33)); bone('Chest', P5(0, .1, 33), P5(0, .2, 42.5), 'Hips'); bone('Head', P5(0, .25, 44.2), P5(0, .2, 54.6), 'Chest'); bone('Hair', P5(0, 3.2, 49.6), P5(0, 5.6, 42.5), 'Head')
 PALM = {}
 for s, e in sides:
-    bone('Ear'+e, P5(s*3.8, .3, 48.4), P5(s*9.68, 1.41, 51.6), 'Head')
+    bone('Lock'+e, P5(s*4.1, -.6, 50.2), P5(s*4.6, -.2, 43.5), 'Head'); bone('Ear'+e, P5(s*3.8, .3, 48.4), P5(s*9.68, 1.41, 51.6), 'Head')
     sh, el, wr = P5(s*4.5, .08, 39.8), P5(s*8.15, .42, 34.19), P5(s*11.68, -2.61, 30.11); f = V((s*.93, -.33, -.37)).normalized(); th = -V((s*.32, .94, -.065)); th = (th-f*th.dot(f)).normalized(); PALM[e] = (f, th)
     bone('Upper arm'+e, sh, el, 'Chest'); bone('Forearm'+e, el, wr, 'Upper arm'+e); bone('Hand'+e, wr, wr+f*.34, 'Forearm'+e); bone('Fingers'+e, wr+f*.34, wr+f*.64, 'Hand'+e)
     hip, kn, an = P5(s*2.15, .1, 26.4), P5(s*2.84, -.5, 15.0), P5(s*3.7, .35, 3.3)
@@ -81,7 +81,8 @@ def rule(o, ids, group):
     if hi.z < 52 and abs(lo.x+hi.x) > 8 and lo.z > 47.5 and max(abs(lo.x), abs(hi.x)) > 7: return lambda p: {'Ear'+e: 1.}
     if hi.y < -2.2 and lo.z > 47.9 and hi.z < 50.1 and abs(lo.x+hi.x) > 1.5:
         (LASH if n == 97 else EYE)[e].append(ids); return lambda p: {'Head': 1.}
-    if n in (142, 101, 82, 47) and hi.z > 51 and lo.z < 46: k = 1. if hi.y > 4 else .35; return lambda p: two('Head', 'Hair', k*smooth((9.85-p.z)/1.5))      # hanging locks
+    if n in (142, 101, 82, 47) and hi.z > 51 and lo.z < 46:                    # hanging locks: at the sides and in the back
+        b = 'Lock'+e if max(abs(lo.x), abs(hi.x)) > 6 or hi.y < 1 else 'Hair'; return lambda p: two('Head', b, smooth((9.95-p.z)/1.3))
     return lambda p: {'Head': 1.}
 for o in parts:
     names = {g.index: g.name for g in o.vertex_groups}; old = [names[v.groups[0].group] for v in o.data.vertices]; todo = []
@@ -159,7 +160,7 @@ for t in range(N+1):
     turns = {'Hips': R(10+2*sin(beat+.6), 2.5*slow), 'Chest': R(-5-2*w, -2*slow, 3*slow), 'Head': R(-4+2.5*sin(beat+1.4), -3*slow, 5*sin(a+.6)), 'Hair': R(5+5*sin(beat-1.0), 0, -3*sin(a-.2))}
     for s, side in sides:
         turns['Wing'+side] = R(0, s*(15+11*w), s*(8+5*sin(beat+.3))); turns['Wing tip'+side] = R(0, s*(4+24*sin(beat-.95)), s*(-12-9*sin(beat-.8)))
-        turns['Ear'+side] = R(0, s*(2*sin(beat-.7)), s*(4+4*sin(beat-.9)))
+        turns['Lock'+side] = R(3+3*sin(beat-.9), s*(-2-2*sin(beat-.6))); turns['Ear'+side] = R(0, s*(2*sin(beat-.7)), s*(4+4*sin(beat-.9)))
         turns['Upper arm'+side] = R(-6+5*sin(beat+.9), s*(-5-5*sin(beat+.4))); turns['Forearm'+side] = R(-12+4*sin(beat+.2), s*-8); turns['Hand'+side] = R(7*sin(beat-.4), s*-12)
         turns['Thigh'+side] = R((2 if s > 0 else 11)+3*sin(beat-.5+.7*s), s*-2); turns['Shin'+side] = R((16 if s > 0 else 34)+6*sin(beat-1.2+.6*s)); turns['Foot'+side] = R(30+6*sin(beat-1.8+.6*s))
     for i in range(NT): turns['Tail.%02d' % i] = R(2*sin(beat-.5*i)-(3 if i in (4, 5) else 0), 2*sin(a-.55*i), 3*sin(a-.5*i))
@@ -174,17 +175,18 @@ def local(d): return (inv.to_3x3()@V(d)).normalized()
 for t in range(LENGTH+1):
     c = lambda *k: curve(t, k)
     # height of the head: 0 = chin on the edge, -.75 = only the eyes, -2.6 = gone
-    up_ = c((EYES-12, -2.6), (EYES+4, -.98), (EYES+9, -.64), (EYES+14, -.72), (SLIP, -.69), (SLIP+7, -1.40), (SLIP+12, -1.31), (CHIN, -.06), (CHIN+6, .10), (CHIN+14, 0), (NOTICE+10, 0), (NOTICE+24, 0), (WINK+30, -.02), (OUT-14, .01), (OUT-7, .19), (OUT+3, -1.12), (OUT+11, -2.6))
-    fwd = c((EYES-10, 1.6), (EYES+2, 1.08), (CHIN-6, 1.02), (CHIN+5, .03), (OUT-6, 0), (OUT+2, 1.0), (OUT+10, 1.6))                                              # towards / over the edge
+    up_ = c((EYES-12, -2.6), (EYES+4, -.98), (EYES+9, -.64), (EYES+14, -.72), (SLIP, -.69), (SLIP+7, -1.40), (SLIP+12, -1.31), (CHIN, -.10), (CHIN+6, .02), (CHIN+14, -.04), (CHIN+50, -.10), (NOTICE+10, -.10), (NOTICE+24, -.17), (WINK+30, -.18), (TURNBACK+20, -.10), (OUT-14, -.06), (OUT-7, -.04), (OUT+3, -1.12), (OUT+11, -2.6))
+    fwd = c((EYES-10, 1.0), (EYES+2, .62), (CHIN-6, .58), (CHIN+5, .22), (NOTICE+6, .24), (NOTICE+24, .40), (TURNBACK, .40), (TURNBACK+20, .24), (OUT-6, .20), (OUT+2, .6), (OUT+10, 1.0))                                              # towards / over the edge
     strain = smooth((t-EYES+6)/8)*smooth((CHIN+8-t)/10); wob = .022*sin(t*1.05)*strain; sway = sin(t*tau/96)
-    look = c((EYES+8, 0), (EYES+20, -30), (EYES+30, 28), (SLIP, 10), (CHIN+8, 0), (CHIN+22, -34), (CHIN+40, -30), (CHIN+58, 24), (NOTICE+8, 16), (NOTICE+26, 52), (TURNBACK+4, 52), (TURNBACK+20, 10), (OUT-10, 0))   # + = towards Nigel's face
-    nod = c((EYES, -8), (SLIP, -4), (CHIN+2, -14), (CHIN+14, 5), (NOTICE+8, 4), (NOTICE+26, -5), (WINK+20, -6), (TURNBACK+18, 3), (OUT-7, -10), (OUT+4, 8)); tilt = c((CHIN+10, 0), (CHIN+30, -10), (CHIN+58, 9), (NOTICE+12, 0), (WINK, 8), (WINK+26, 10), (TURNBACK+12, 0))
+    look = c((EYES+8, 0), (EYES+20, -30), (EYES+30, 28), (SLIP, 10), (CHIN+8, 0), (CHIN+22, -34), (CHIN+40, -30), (CHIN+58, 20), (NOTICE+8, 14), (NOTICE+26, 36), (TURNBACK+4, 36), (TURNBACK+20, 10), (OUT-10, 0))   # + = towards Nigel's face
+    nod = c((EYES, -8), (SLIP, -4), (CHIN+2, -14), (CHIN+14, 5), (NOTICE+8, 4), (NOTICE+26, -5), (WINK+20, -6), (TURNBACK+18, 3), (OUT-7, -10), (OUT+4, 8)); tilt = c((CHIN+10, 0), (CHIN+30, -6), (CHIN+58, 2), (NOTICE+12, 0), (WINK, 3), (WINK+26, 5), (TURNBACK+12, 0))
     ear = c((NOTICE+14, 1.), (NOTICE+24, .82), (TURNBACK, .82), (TURNBACK+12, 1.))                                                   # ears against the hair in the pack, up a little when Nigel looks
     tuck = .85*smooth((-up_-1.0)/1.0)                                  # deep in the pack she crouches: the hips come up under the chest, else they stick out of the bottom
-    turns = {'Hips': T((0, 0, tuck))@R(8), 'Chest': T((0, 0, -tuck))@R(6, 0, look*.10), 'Head': R(-12+nod+1.2*sway, tilt+.65*wob*50, look*.90), 'Hair': R(-6, 0, -look*.25)}
+    turns = {'Hips': T((0, 0, tuck))@R(8), 'Chest': T((0, 0, -tuck))@R(6, 0, look*.10), 'Head': R(-12+nod+1.2*sway, tilt+.65*wob*50, look*.90), 'Hair': R(-20, 0, -look*.75)}
     for s, side in sides: k = 1.1 if side == '.R' else ear; turns['Ear'+side] = R(0, 0, s*68*k)@R(0, s*-6*k)      # the right one stays back, the flap is there
+    for s, side in sides: turns['Lock'+side] = R(34 if s > 0 else 46-.72*max(0, look), s*(6 if s > 0 else 16+.45*max(0, look)))      # the side locks fall into the bag, not through the lip
     # she leans back into the pack from the neck down, the head stays where the marks want it
-    root = V((wob, fwd, up_+.03*sway)); want = pose(turns, T(root))['Head']; low = dict(turns); low['Hips'] = T((0, 0, tuck))@R(8-LEAN); low['Chest'] = T((0, 0, -tuck))@R(6-LEAN*.4, 0, look*.10)
+    side_ = .05*smooth((t-CHIN-30)/20)*smooth((OUT-t)/16); root = V((wob-side_, fwd, up_+.03*sway)); want = pose(turns, T(root))['Head']; low = dict(turns); low['Hips'] = T((0, 0, tuck))@R(8-LEAN); low['Chest'] = T((0, 0, -tuck))@R(6-LEAN*.4, 0, look*.10)
     m = pose(low, T(root)); gap = want@J['Head']-m['Head']@J['Head']; low['Head'] = (m['Chest'].to_3x3().inverted()@want.to_3x3()).to_4x4(); m = pose(low, T(root+gap))
     for s, side in sides:
         first = IN+4 if side == '.R' else HAND2; go = OUT+13 if side == '.L' else OUT+17; e = rim[side]

@@ -1,6 +1,7 @@
 """Shared between Friday's Peek (anim01.py) and Nigel's Idle (../nigel/idle01.py): marks in passes (60 fps) and her seat in the backpack."""
 from math import *
 from mathutils import Matrix as M, Vector as V
+def smooth(x): x = min(1., max(0., x)); return x*x*(3-2*x)
 LENGTH = 480
 TAIL_IN = 24          # the tail starts to slide into the pack
 IN = 60               # the flap twitches, the first hand feels for the edge
@@ -14,13 +15,20 @@ TURNBACK = 340        # he looks ahead again
 OUT = 384             # she lets herself drop, the fingers go last
 GONE = 404
 TAIL_OUT = 412        # the tail comes back
-SCALE = 1.            # model02 sits in the pack in her full size (the head is as big as model01's at .62)
-# The edge = top of the side pocket: level at z 18.95 from x -3.1 (inside) to -4.1 (outside), y 1.8 .. 3.4 (measured, Nigel's rest space).
-EDGE = 18.95; TURN = -109.; HIPS = 5.8                                 # her hip joint above her soles
-HIP = V((-2.42, 2.72, 16.05))                                          # her hips with the chin on the edge (copied to PEEK_* in godot/massan.gd)
+SCALE = 1.            # model02 sits in the pack in her full size
+# The mouth of the pack, built by ../nigel/idle01.py ('Pack mouth'): a rounded rectangle under the flap (Nigel's rest space) with a leather lip.
+# The bag of look01 was solid there: she could only come through the leather (user 2026-12-22).
+MOUTH = (-3.08, -.45, 1.45, 3.40); CORNER = .42; LIP = .10              # x0, x1, y0, y1 of the lip's centre line, corner radius, thickness
+def lip_z(x, y): return 19.42-.22*smooth((x+2.4)/1.6)                    # centre of the lip: highest on her side
+def mouth(x, y):
+    """distance to the lip's centre line, negative = inside, and the direction outwards"""
+    cx, cy = (MOUTH[0]+MOUTH[1])/2, (MOUTH[2]+MOUTH[3])/2; qx, qy = abs(x-cx)-(MOUTH[1]-MOUTH[0])/2+CORNER, abs(y-cy)-(MOUTH[3]-MOUTH[2])/2+CORNER; sx, sy = (1 if x > cx else -1), (1 if y > cy else -1)
+    if qx > 0 and qy > 0: r = hypot(qx, qy); return r-CORNER, V((sx*qx/r, sy*qy/r, 0))
+    return (qx-CORNER, V((sx, 0, 0))) if qx > qy else (qy-CORNER, V((0, sy, 0)))
+EDGE = lip_z(-3, 2.4)+LIP; TURN = -100.; HIPS = 5.8                     # top of the lip; her hip joint above her soles
+HIP = V((-1.96, 2.50, 16.36))                                          # her hips with the chin on the edge (copied to PEEK_* in godot/massan.gd)
 SEAT = M.Translation(HIP)@M.Rotation(radians(TURN), 4, 'Z')@M.Scale(SCALE, 4)@M.Translation((0, -.05, -HIPS))
-RIM = ((-3.80, 1.98, EDGE+.16), (-3.80, 3.46, EDGE+.13))               # wrists: left (Nigel's side), right; the fingers bend down over the outer edge
-def smooth(x): x = min(1., max(0., x)); return x*x*(3-2*x)
+RIM = ((-2.93, 1.84, EDGE+.09), (-2.93, 3.14, EDGE+.09))               # wrists on the lip: left (Nigel's side), right; the fingers bend down outside
 def curve(t, keys):
     if t <= keys[0][0]: return keys[0][1]
     if t >= keys[-1][0]: return keys[-1][1]
