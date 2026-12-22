@@ -793,4 +793,11 @@ FINAL = with material, approved by the user.
 - Wall: Painting, Landscape, Picture_Small, Banner_Tail, Pan, Axes_Crossed, Spear_Rack_Wall, Gold_Crest, Wall_Rug, Banner_Crest (the drawing is two golden shapes on red, read as wings), Banner_Violet, Banner_Striped, Emblem, Skull_Chain, Shield_Metal, Wall_Shelf, Curtain (79 high).
 - Standing: Barrel (outline furniture.BARREL), Stool, Crystal_Ball, Crystal, Skull, Bones, Bollard.
 - `vase_shards.py`: the vase of `massan_household` (outline + clay now in `lib/vasepot.py`) cut into 16 shards, one GLB, one object per shard.
-- Not built: dragon statue, orb statue, tentacles, furniture of town and castle, garden and dungeon architecture, windows and doors.
+- Not built: the sculptures and room architecture, see the next section.
+
+## Furniture, garden, stone and dungeon pieces (2026-12-22, `town_furniture.py`, `castle_furniture.py`, `outdoor_things.py`, kit `lib/joinery.py`, review open)
+- Same source and reading rules as the small objects above; front to -y, sizes = cells x 16. Left and right drawings are ONE model, turned when placed. What stands on a drawn piece is its own model (Vase_Green, Pot_Big, Jewel_Frame, Wood_Box).
+- Town (32): Table, _Long, _Small, _Laid, _Ship, _Cloth, Bed, Bunk, Wardrobe, Bookcase, _Tall, _Long, Drawers, Drawers_Books, Glass_Cabinet, Plate_Rack, Spear_Rack, Counter_High, Low_Box, Hearth, Oven, Altar, Pew, Bed_Stone, Bunk_Log, Bench_Log, Shop_Counter, Bench and the four small ones.
+- Castle (31): Bookcase_Castle, Wardrobe_Castle, Wardrobe_Grand, Sideboard_Low, Sideboard, Plate_Cupboard, Dresser, Library_Shelf (Mir), Pool, Spear_Rack_Long, Bed_Castle, Bed_Grand, Bed_Guard, Armchair, Sofa_Castle, Sofa_Corner, Stool_Castle, Dressing_Table, Fireplace_Clock, Nightstand, Hotplate, Kitchen_Counter, Grill, Stove, Table_Gold, Table_Gold_Side, Banquet, Banquet_Laid, Plank_Crate, Railing, Grand_Piano (shape of recipes/piano, approved 2026-11-12).
+- Outside / dungeon (23): Well_Square, Well_Round, Planter, Tulip_Row, Dog_House, Reed_Tuft, Garden_Fir, Log_Store, Jetty_Logs, Granite_Block, Mossy_Cube, Stone_Face, Shrine_Pillar, Slab_Stack, Slab_Step, Carved_Pier, Palace_Podium, Crystal_Block_1 .. 3, Light_Pillar, Palace_Column, Palace_Gallery. The round garden bush = massan_square/Shrub.
+- Not built: dragon statue, orb dragon, knight, armour, statue on plinth, tentacle eye (sculptures); windows, doors, falls, big tree, tree house, lighthouse, rampart tower.
