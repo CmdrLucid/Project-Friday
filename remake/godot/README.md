@@ -170,6 +170,13 @@ Through the gate in the west fence of the training ground (cells x 0..3, y 9..10
 
     godot --path remake/godot res://orcs.tscn
 
+## Money bags, chests, Buy Quantity, help text (2026-12-22, user wishes, NOT played yet)
+
+- Money bags: `training.gd` `_drop_bag` / `_move_bags`, shared by slimes (gold 1 / 2 / 3 of EnemyStats, the bag hops out when the slime has burst) and orcs. Taking one plays the original $6A SND_PickupMoney (`sounds/gold.wav`, `tools/game_sounds.py`). The purse is the shop's (`journey.gold`, 200 at the start until the game saves).
+- Chests (`room.gd`): the content is taken as soon as the lid is up (`opened_now`), no second X.
+- Shop (`shop.gd`): Buy Quantity as in our original build (`landstalker/tools/patch_buyqty.py`): after Yes the box asks 'How many?', stick / pad up-right more, down-left fewer, X buys; at most min(9 - owned, golds / price, 9); never for the Life Stock, the inn or the map.
+- The help text is hidden in Massan and its rooms by default (Select / H shows it), as on the training ground.
+
 ## Lock-on and buttons (2026-12-22, `lock.gd`, steps confirmed by the user while playing)
 User's plan for the fight: lock on with L2, Friday over the enemy, dodge with B (roll over the shoulder to the sides, somersault backwards; nothing forward, nothing without a lock). Done so far: buttons, lock-on, steps around the enemy. Somersault and roll are in.
 - Buttons: X = talk in front of a person, else sword, and always the sword while locked (`_buttons()` in `massan.gd`, a press keeps its meaning until released). Y Friday, A jump, B is free for the dodge. L2 held = lock on and nothing else, L1 / R1 = zoom out / in, also while locked (user 2026-12-22; before, L2 / R2 did both), as far as both stay in view. R2 is free (jump attack or shield later). Keys: F sword, T talk, Shift lock, Tab next enemy. `TOGGLE` in `lock.gd` is meant as a later option (user: press on / press off).

@@ -494,6 +494,7 @@ func _ready() -> void:
 	add_child(cam)
 	_build_ui(missing, base)
 	help = label
+	help.visible = false                  # user 2026-12-22: no help text in Massan; Select / H shows it
 	_setup_arc(base)
 	talk_table = {}
 	for k in spec.get("talk", {}):
@@ -525,6 +526,8 @@ func _ready() -> void:
 	print("room %d: %d pieces, %d missing, %d people, in after %d ms" % [number, spec.pieces.size(), missing.size(), npcs.size(), Time.get_ticks_msec()])
 
 # ---- chests ------------------------------------------------------------------------------------------------------------
+var opened_now: Chest = null           # a chest whose lid is going up: its content is taken as soon as it is open
+
 func _chest_key(i: int) -> String:
 	return "%d/%d" % [number, i]
 
@@ -573,7 +576,11 @@ func _try_talk() -> void:
 	elif c.state == "closed":
 		c.open()
 		_remember(c, "open")
+		opened_now = c                    # user 2026-12-22: the thing is his as soon as the lid is up, no second X
 	elif c.state == "open":
+		_take(c)
+
+func _take(c: Chest) -> void:
 		taking = c
 		var p := _at(pos.x, pos.y, pos.z + 38.0)
 		c.take(p)
@@ -593,6 +600,10 @@ func _remember(c: Chest, how: String) -> void:
 func _update_chests() -> void:
 	for c in chests:
 		c.step()
+	if opened_now != null and opened_now.state != "opening":
+		if opened_now.state == "open" and talk_mode == "" and taking == null:
+			_take(opened_now)
+		opened_now = null
 	if taking != null and talk_mode == "" and taking.state == "shown":
 		taking.done()
 		_remember(taking, "empty")

@@ -132,8 +132,6 @@ func _build_training() -> Array:
 func _solid(_p: Vector3) -> bool:
 	return false                          # no rock here
 
-var bags: Array[Dictionary] = []
-
 func _spawn_foes(base: String) -> void:
 	for p in ORC_PLACES:
 		_new_orc(base, p[0], Vector3(p[1] * 16 + 8, p[2] * 16 + 8, 0))
@@ -150,11 +148,7 @@ func _new_orc(base: String, kind: int, at: Vector3) -> void:
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var cloud := Cloud.new()
 	world.add_child(cloud)
-	var bag := _load_glb(base.path_join("money_bag/MoneyBag.glb"))
-	if bag:
-		world.add_child(bag)
-		bag.visible = false
-	var d := {"node": n, "ap": ap, "cloud": cloud, "bag": bag, "type": kind, "kind": "orc", "mode": "orc", "talk": -1, "talking": false, "height": 30.0,
+	var d := {"node": n, "ap": ap, "cloud": cloud, "type": kind, "kind": "orc", "mode": "orc", "talk": -1, "talking": false, "height": 30.0,
 		"pos": at, "prev": at, "home": at, "face": -PI / 2 + dice.randf_range(-0.8, 0.8), "health": 0, "act": "", "f": 0.0, "wait": 0, "dir": Vector2.ZERO,
 		"push": Vector2.ZERO, "struck": -1, "since": 999, "tired": 0, "walk_f": 0.0, "chase": false, "fall_at": -1}
 	foes.append(d)
@@ -285,10 +279,8 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 				_blow(0, 0.05, 0.3, 0.5, 0.15)
 			if d.f >= CLOUD_AT + GONE_AT:
 				d.node.visible = false
-			if d.f == CLOUD_AT + BAG_AT and d.bag:
-				d.bag.visible = true
-				d.bag_pos = d.pos + Vector3(sin(d.face) * 10.0, cos(d.face) * 10.0, 0)   # where his belly lay
-				d.bag_f = 0.0
+			if d.f == CLOUD_AT + BAG_AT:
+				_drop_bag(d.pos + Vector3(sin(d.face) * 10.0, cos(d.face) * 10.0, 0), ORC_STATS[d.type].gold, d.face)   # where his belly lay
 			if d.f >= CLOUD_AT + BAG_AT:
 				d.act = "Gone"
 		"Gone":
@@ -301,35 +293,6 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 		"Born":
 			if d.f >= 40: _act(d, "Stand")
 	d.cloud.tick()
-	_move_bag(d)
-
-func _move_bag(d: Dictionary) -> void:
-	if not d.has("bag_f") or d.bag == null or not d.bag.visible:
-		return
-	d.bag_f += 1.0
-	var p: Vector3 = d.bag_pos
-	var t: float = d.bag_f
-	if d.has("taken"):
-		# picked up: up and away, smaller
-		var k := clampf((t - d.taken) / 18.0, 0.0, 1.0)
-		d.bag.position = Vector3(p.x - ORIGIN.x, FLOOR + 30.0 * k, p.y - ORIGIN.y)
-		d.bag.scale = Vector3.ONE * (1.0 - k)
-		if k >= 1.0:
-			d.bag.visible = false
-			d.erase("taken")
-			d.erase("bag_f")
-		return
-	var hop := 10.0 * maxf(0.0, sin(clampf(t / 22.0, 0.0, 1.0) * PI)) + 3.0 * maxf(0.0, sin(clampf((t - 22.0) / 12.0, 0.0, 1.0) * PI))
-	d.bag.position = Vector3(p.x - ORIGIN.x, FLOOR + hop, p.y - ORIGIN.y)
-	d.bag.scale = Vector3.ONE * (0.4 + 0.6 * smoothstep(0.0, 10.0, t))
-	d.bag.rotation.y = d.face + 0.4
-	if t > 20.0 and absf(p.x - pos.x) < 14.0 and absf(p.y - pos.y) < 14.0 and pos.z < 20.0:
-		d.taken = t
-		gold += ORC_STATS[d.type].gold
-		_play("foe_hit")
-		_show_hearts()
-		if testing:
-			print("orcs: pass %d bag of type %d taken, gold %d" % [pass_no, d.type, gold])
 
 func _show_foe(d: Dictionary, now: float) -> void:
 	if d.kind != "orc":

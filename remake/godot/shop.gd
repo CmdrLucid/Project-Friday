@@ -308,7 +308,61 @@ func _keeper_says(lines: Array, about := {}, more := {}) -> void:
 func _ask(w: Dictionary) -> void:
 	var t: Dictionary = DEALS[w.deal]
 	deal = w.deal
-	_keeper_says(t.ask, w, {"yes": t.yes if journey.gold >= w.price else t.poor, "no": t.no})
+	deal_count = 1
+	# Buy Quantity as in our original build (tools/patch_buyqty.py, user 2026-12-22: here too): after Yes he says how many,
+	# at most min(room left in the bag, golds / price, 9); never for the Life Stock (one heart each) or the inn and the map
+	count_max = 1
+	if w.deal == "sale" and w.item != "life_stock" and w.price > 0:
+		var owned: int = journey.get("bag", {}).get(w.item, 0)
+		count_max = mini(mini(BAG_MAX - owned, journey.gold / w.price), BAG_MAX)
+	var yes: Array = t.yes if journey.gold >= w.price else t.poor
+	if count_max > 1:
+		yes = ["#count"]
+	_keeper_says(t.ask, w, {"yes": yes, "no": t.no})
+
+# ---- how many (talk mode "count") ------------------------------------------------------------------------------------
+const BAG_MAX := 9                    # as many of one item as the original inventory holds
+var deal_count := 1
+var count_max := 1
+var count := 1
+var count_stick := 0
+
+func _next_message() -> void:
+	if not talk_queue.is_empty() and talk_queue[0] == "#count":
+		talk_queue.pop_front()
+		talk_mode = "count"
+		count = 1
+		count_stick = 0
+		talk_box.visible = true
+		_draw_talk()
+		return
+	super()
+
+func _update_talk(press: bool, mv: Vector2) -> void:
+	if talk_mode != "count":
+		super(press, mv)
+		return
+	var step := 0
+	if Input.is_action_just_pressed("ui_up") or Input.is_action_just_pressed("ui_right"):
+		step = 1
+	elif Input.is_action_just_pressed("ui_down") or Input.is_action_just_pressed("ui_left"):
+		step = -1
+	var stick := 1 if (mv.y < -0.5 or mv.x > 0.5) else -1 if (mv.y > 0.5 or mv.x < -0.5) else 0
+	if stick != 0 and stick != count_stick:
+		step = stick
+	count_stick = stick
+	count = clampi(count + step, 1, count_max)
+	if press:
+		deal_count = count
+		talk_queue = DEALS.sale.yes.duplicate()
+		_next_message()
+		return
+	_draw_talk()
+
+func _draw_talk() -> void:
+	super()
+	if talk_mode == "count":
+		talk_label.text = "How many?\n\n          \u25c0   %d   \u25b6          %d golds" % [count, count * int(deal_ware.get("price", 0))]
 
 func _pay(golds: int) -> void:
 	journey.gold -= golds
@@ -319,9 +373,11 @@ func _deal_done() -> void:                # the keeper has said everything about
 	var what := deal
 	var w := deal_ware
 	deal = ""
-	if not talk_yes or journey.gold < w.price:
+	var n := deal_count if what == "sale" else 1
+	deal_count = 1
+	if not talk_yes or journey.gold < w.price * n:
 		return
-	_pay(w.price)
+	_pay(w.price * n)
 	match what:
 		"sale":
 			w.act = "given"
@@ -331,7 +387,7 @@ func _deal_done() -> void:                # the keeper has said everything about
 			else:
 				if not journey.has("bag"):
 					journey.bag = {}
-				journey.bag[w.item] = journey.bag.get(w.item, 0) + 1
+				journey.bag[w.item] = journey.bag.get(w.item, 0) + n
 			if w.once:
 				if not journey.has("bought"):
 					journey.bought = []

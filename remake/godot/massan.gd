@@ -288,6 +288,7 @@ func _ready() -> void:
 	add_child(cam)
 	_build_ui(missing, base)
 	help = label
+	help.visible = false                  # user 2026-12-22: no help text in Massan; Select / H shows it
 	_place_hero()
 	_setup_arc(base)
 	_setup_npcs(base, cells_path)

@@ -12,7 +12,7 @@ const STROKES := {   # pass of the cut that hits, reach behind / ahead of Nigel,
 	"SlashDown": {"at": 16.0, "back": 0.0, "front": 44.0, "side": 18.0, "share": 1.0},
 	"Air": {"at": 17.0, "back": -4.0, "front": 46.0, "side": 24.0, "share": 1.5},       # jump attack
 	"Stab": {"at": 10.0, "back": 6.0, "front": 54.0, "side": 11.0, "share": 1.0}}        # long and narrow
-const STATS := {60: {"health": 2, "power": 1}, 61: {"health": 4, "power": 2}, 62: {"health": 6, "power": 3}}
+const STATS := {60: {"health": 2, "power": 1, "gold": 1}, 61: {"health": 4, "power": 2, "gold": 2}, 62: {"health": 6, "power": 3, "gold": 3}}   # gold of EnemyStats: the money bag
 const PLACES := [[60, 10, 6], [60, 8, 12], [60, 15, 14], [61, 13, 9], [61, 18, 5], [62, 7, 9]]
 const HEARTS := 4
 const SAFE := 63
@@ -55,6 +55,9 @@ var ready_id := -1                    # the stroke that uses it up (it may hit s
 var focus := preload("res://focus.gd").new()
 var gold := 0                         # money bags picked up (orcs.gd), kept on the way between the places
 var gold_label: Label
+var bags: Array[Dictionary] = []      # money bags on the ground (user 2026-12-22: slimes drop them too): node, pos, gold, f, taken
+var bag_model: Node3D                 # loaded once, copied for every bag
+var assets_base := ""
 
 class Hearts extends Control:
 	var value := 4.0
@@ -168,6 +171,7 @@ func _ready() -> void:
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 	if base == "":
 		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	assets_base = base
 	var missing := []
 	for e in _build_training():
 		var n := _model(base, e)
@@ -226,7 +230,7 @@ func _ready() -> void:
 	cl.add_child(row)
 	_setup_arc(base)
 	_setup_audio(base)
-	for name in ["foe_hit", "foe_die", "hurt"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), tools/game_sounds.py
+	for name in ["foe_hit", "foe_die", "hurt", "gold"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -239,7 +243,7 @@ func _ready() -> void:
 	dice.seed = 60 if testing else int(Time.get_unix_time_from_system())
 	_spawn_foes(base)
 	health = roundi(float(journey.get("hearts", HEARTS)) * 256)
-	gold = int(journey.get("gold", 0))
+	gold = int(journey.get("gold", 200))       # the same purse as the shop (shop.gd PURSE) until the game saves
 	_arrive_here()
 	var s := OS.get_environment("LANDSTALKER_GODOT_START")
 	if s != "" and not journey.has("from"):
@@ -395,7 +399,49 @@ func _update_npcs() -> void:
 		ready_left = 0
 		ready_id = -1
 	focus.tick(slow > 0, ready_left > 0 and ready_id < 0, skel, ARC_SHADER)
+	_move_bags()
 	_heal_or_fall()
+
+# ---- money bags ------------------------------------------------------------------------------------------------------
+func _drop_bag(at: Vector3, worth: int, turn: float) -> void:
+	if bag_model == null:
+		bag_model = _load_glb(assets_base.path_join("money_bag/MoneyBag.glb"))
+		if bag_model == null:
+			return
+		bag_model.visible = false
+		world.add_child(bag_model)
+	var n := bag_model.duplicate() as Node3D
+	n.visible = true
+	world.add_child(n)
+	bags.append({"node": n, "pos": at, "gold": worth, "f": 0.0, "taken": -1.0, "turn": turn + 0.4})
+	_move_bags(false)
+
+func _move_bags(step := true) -> void:
+	for b in bags.duplicate():
+		if step:
+			b.f += 1.0
+		var p: Vector3 = b.pos
+		var n: Node3D = b.node
+		var t: float = b.f
+		if b.taken >= 0.0:            # picked up: up and away, smaller
+			var k := clampf((t - b.taken) / 18.0, 0.0, 1.0)
+			n.position = Vector3(p.x - ORIGIN.x, FLOOR + p.z + 30.0 * k, p.y - ORIGIN.y)
+			n.scale = Vector3.ONE * maxf(0.01, 1.0 - k)
+			if k >= 1.0:
+				n.queue_free()
+				bags.erase(b)
+			continue
+		var hop := 10.0 * maxf(0.0, sin(clampf(t / 22.0, 0.0, 1.0) * PI)) + 3.0 * maxf(0.0, sin(clampf((t - 22.0) / 12.0, 0.0, 1.0) * PI))
+		n.position = Vector3(p.x - ORIGIN.x, FLOOR + p.z + hop, p.y - ORIGIN.y)
+		n.scale = Vector3.ONE * (0.4 + 0.6 * smoothstep(0.0, 10.0, t))
+		n.rotation.y = b.turn
+		if t > 20.0 and absf(p.x - pos.x) < 14.0 and absf(p.y - pos.y) < 14.0 and pos.z < p.z + 20.0 and leaving == "":
+			b.taken = t
+			gold += b.gold
+			_play("gold")
+			_show_hearts()
+			if testing:
+				print("training: pass %d bag of %d gold taken, gold %d" % [pass_no, b.gold, gold])
 
 func _move_foes() -> void:
 	for d in foes:
@@ -459,6 +505,8 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 				Slime.tune(d.seen, "fade", 1.0 - smoothstep(9.0, 13.0, d.f))
 				if d.f == 9.0:
 					_play("foe_die")
+				if d.f == 12.0:
+					_drop_bag(Vector3(d.pos.x, d.pos.y, 0.0), STATS[d.type].gold, d.face)
 				if d.f >= 13:
 					d.node.visible = false
 				d.pop.position = Vector3(d.pos.x - ORIGIN.x, FLOOR + d.pos.z, d.pos.y - ORIGIN.y)
