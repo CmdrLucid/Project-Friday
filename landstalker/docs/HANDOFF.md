@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 64-69
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1319-1330
-- 1. Where we are: lines 1331-1559
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1560-2091
-- 3. How the user works (important): lines 2092-2107
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2108-2132
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2133-2141
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2142-2147
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2148-2196
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2197-2206
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2207-2208
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2209-2211
-- NEXT STEPS, newest first: -490 1562, -489 1563, -485 1564, -488 1565, -487 1566, -486 1567, -484 1568, -483 1569, -482 1570, -481 1571
+- 1. Where we are: lines 1331-1560
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1561-2092
+- 3. How the user works (important): lines 2093-2108
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2109-2133
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2134-2142
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2143-2148
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2149-2197
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2198-2207
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2208-2209
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2210-2212
+- NEXT STEPS, newest first: -490 1563, -489 1564, -485 1565, -488 1566, -487 1567, -486 1568, -484 1569, -483 1570, -482 1571, -481 1572
 - Newest entries:
   - 0a769 line 201: 2026-12-22 afternoon (Deck, Opus lead, no agents; composer pictures, scripted editor pictures, dummy-video...
   - 0a768 line 202: 2026-12-22 afternoon (Deck, Opus lead, no agents; 3D remake only, the original game is untouched; scripted...
@@ -1329,6 +1329,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-22 (end of the FOURTH room editor session, dev 8451084f + docs, Opus lead, no agents; build md5 b9f6fb1279, LK_OWNROOM v45, verify_build 244 ok):** wall pictures fit any wall incl. cave walls, hedge, corner stones, garden stairs, gallery on columns (0a769). The user agreed to the three steps; the result was CHECKED BY CLAUDE ONLY (scripted editor, walks, lit GPU pictures), the overview picture was opened for him, no verdict yet, nothing played. Offered as next: test of the Windows package.
 - **2026-12-22 (end of the THIRD room editor session, dev dec4fbab + docs, Opus lead, no agents; build md5 2a07effbfa, LK_OWNROOM v44, verify_build 244 ok):** Mercator castle complete (0a761, 0a762), then interiors, castle garden, dungeon, labyrinth, shrines (0a763). CONFIRMED BY THE USER ON PICTURES: the castle furniture sheet ('Ja, kannst du in den Editor einbauen'); the ORDER of the other places ('Ja, dann mach das bitte so in der Reihenfolge'). CHECKED BY CLAUDE ONLY (scripted editor, walks without picture, hidden-window GPU pictures): everything in the editor and the game. NOT PLAYED by the user: castle, palace, all kits of 0a763.
 - **2026-12-22 (end of the fight session, merged into dev; Opus lead, no agents):** 3D remake: old man, slime, training ground behind the cave, lock-on, sidesteps, sword kept drawn, somersault, roll (0a767). Checked by Claude with scripted input and pictures, PLAYED AND CONFIRMED BY THE USER step by step on the branch; the merged state was only run by script.
 - **2026-12-22 (end of the figures session, merged into dev on the user's yes; Opus lead, no agents):** 3D village Massan (Godot): Codex's Friday (model02) with bones, blink, peek, crawl out of the pack, flight and return (button Y / R); Nigel `charm01` (shadow under the fringe, amber eyes, stronger colours), villagers fitted to it, clearer village light, warm light from the ground. CONFIRMED by the user while playing / on pictures: new Nigel ('wird der neue Standard'), villagers ('Ja, das passt'), Friday's way in and out ('Ja, das ist gut'). Tested by Claude only (picture sequences): tail / wings / feet clear of the pack, tail of the right thickness. The original game (landstalker/ code) was NOT touched in this session.
