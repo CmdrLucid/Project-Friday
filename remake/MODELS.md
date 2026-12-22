@@ -590,7 +590,7 @@ FINAL = with material, approved by the user.
 ## Massan adult with spear (2026-12-20, user approved)
 
 - Reference is room 592 MASSAN_EXTERIOR, entity 2 ($02) massan_bear_male. The local room editor catalogue provides four phases per direction, including the standing pose. The front standing cutout measures 31 by 41 pixels and the rear one 31 by 46. The crest, cheek fur, scalloped green tunic, bronze belt and leaf spear are a sculpted interpretation. The four poses inform an in-place one-second walk with alternating knees, a swinging spear and separate controls for both halves of the hem.
-- User scale decision applies across the Massan family. Measure from the floor to the crown in Stand at frame 1. Nigel (shoulder02, Traveller) measures 31.729511 units. Adults match this height, children measure half (15.864756). The helper in `recipes/figure_height.py` checks the evaluated mesh. The GLB reimport measured 31.729513 for this adult.
+- User scale decision applies across the Massan family. Measure from the floor to the crown in Stand at frame 1. Nigel (shoulder02, Traveller) measures 31.729511 units. Adults match this height, children measure two thirds (21.153; half until 2026-12-22). The helper in `recipes/figure_height.py` checks the evaluated mesh. The GLB reimport measured 31.729513 for this adult.
 - In Blender 5.2 run `recipes/massan_bear01.py` with `-- --final` to rebuild in `~/.landstalker_remake/assets/massan_bear01_rebuild/`. The pair preview optionally loads the local shoulder02 scene after export. The originals in `~/.landstalker_remake/assets/massan_bear01/` include Massan.blend, Massan.glb (Stand and Walk, 18 bones, 18 packed textures), Groesse.png, Gehen.gif and clay views. This is a standalone study. No game or editor replacement yet.
 
 ## Villagers' eyes seated on the head (2026-12-21, review open)
@@ -612,7 +612,7 @@ FINAL = with material, approved by the user.
 
 ## Bear children (2026-12-20, review pending)
 
-- References are the local editor entries 47 (Massan, ochre) and 65 (Gumi, rose). Both have a 27 by 35 pixel front standing cutout and a 26 by 37 rear view, with four poses per facing. The shared model has a larger head relative to the body, rounded cheeks, short arms, a cropped mane and a plain belt. The user set child height to half of Nigel irrespective of relative sprite sizes.
+- References are the local editor entries 47 (Massan, ochre) and 65 (Gumi, rose). Both have a 27 by 35 pixel front standing cutout and a 26 by 37 rear view, with four poses per facing. The shared model has a larger head relative to the body, rounded cheeks, short arms, a cropped mane and a plain belt. The user set child height to half of Nigel irrespective of relative sprite sizes (2/3 since 2026-12-22, see Room 593).
 - Use Blender 5.2 with `recipes/massan_bear01.py` and the sculpt helper `recipes/massan_child.py`. Use `-- --final --variant=massan_child` and `-- --final --variant=gumi_child` in separate runs. Output in `~/.landstalker_remake/assets/massan_child/` is Massan_Kind and gumi/Gumi_Kind, both .blend and .glb. The stand and walk tracks match across the two exports. Both have 17 bones and 18 embedded textures. The in-place Walk lasts 48 frames at 60 fps (0.8 seconds). The reimported Massan child measured 15.864756 units in Stand. Foot contact and loop closure checked.
 - Local comparison renders include Groesse.png (with Nigel), Farben.png, Rundum.png and Gehen.gif. Only the side-by-side GIF offsets Gumi by half a cycle. The models are standalone. No game or editor changes.
 
@@ -756,3 +756,10 @@ FINAL = with material, approved by the user.
 - `massan_angel`: Angel_Statue, 43 high, 84000 triangles (heavy, one per church), shadows baked. User: the dress itself falls in twisted folds, no belt; face, hair, scroll, feathers by us.
 - `massan_deco`: standing Flask_Blue, Bowl, Glass_Ball, Stone_Idol, Wooden_Figure, Flower_Vase, Desk_Bell; wall Spears, Axe, Shield_Round, Shield_Planks, Mask, Metal_Plate, Painted_Cloth, Paper_Note, Hanging_Fern, Fringe_Hanging, Rope_Garland, Church_Window.
 - State: seen in Blender, 25 pieces also in Godot. User 'Passt' after the corrections to angel / EkeEke / Life Stock / stairs; wall pieces and small things not judged yet, not in `game_models.py`.
+
+## Room 593, house A of Massan  (`remake/recipes/massan_rooms.py`, `massan_stone.py`; shown by `remake/godot/room.gd`; REMAKE, 2026-12-22, review open)
+- Reference: ROM picture of room 593 (224 x 208): U = x - y + 112, V = (x + y) / 2 - z + 55 in height map units. Floor 32 .. 144 both ways, logs 8 apart, wall 80 high with two thicker logs on top, posts 6 thick.
+- `Room593_Floor`, `_WallN / W / S / E` (origin = corner of the height map). South and east walls are ours, the original shows only two. Walls end just past the corner: longer log ends looked like more room beside the shelf (user).
+- Window in the west wall, y 97 .. 111, z 16 .. 40: cut log ends, shutter hung at the top and pushed out by a stick, leaves outside. The user corrected the first reading (`Hanging_Fern`, wrong, not used any more); the same drawing is in the inn 598.
+- `Boulder` 21 x 19 x 15, dark grey with specks: the lump beside the sack (user: a stone). A post may start above a piece of furniture that hides its foot, as drawn.
+- Bear children since then 2/3 of an adult (21.153), user: 1/2 looked too small beside the father. The finished files were enlarged with `tools/rescale_figure.py`, a fresh build gives the same through `figure_height.py`.

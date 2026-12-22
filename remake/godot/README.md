@@ -201,3 +201,9 @@ User: the fight feels 'a bit stiff'. Reading the code showed why: hits had no we
 - ELBOW: user saw at once that the forearm slipped out of the sleeve while drawing back. The joint is not at the origin of the bone `Forearm`: `ELBOW` holds the true point (solved from the approved clips, left over 0.1 units), `_seat_elbow()` must follow every computed turn of a forearm; roll and somersault use it too. `_arm()` = two-bone reach with that joint, the upper arm rolls so that the elbow bends the way it was built, the forearm turns towards the blade's direction so that the wrist only bends (up to 55 degrees).
 - The help text in the training ground is hidden (user), Select / H shows it; R3 / L3 then say in one short line what they switched.
 
+## Rooms of the houses (2026-12-22, first one: 593 = house A, review open)
+- `room.gd` / `room.tscn`: one scene for all rooms, everything special in `rooms/room<N>.json` (pieces with places in height map units, wall they hang on, way in and out, fire, windows, speakers). Walk data: `python3 remake/tools/room_cells.py <N>` (ROM, local).
+- From the village: `HOUSES` in `village.gd` (door cell, place in front of it). Hearts, music and test script travel as with the cave (`place.gd`).
+- Camera free: a wall fades out as soon as the camera is on its outer side, with its decoration. Walls cast no shadow, so the light stays the same while turning. The picture stays near the middle of the room and follows Nigel by a third.
+- Leaves behind a window are drawn only where the eye passes through the opening (shader `OUTSIDE`), the daylight in the door only while its wall is shown.
+- Test aid: `LANDSTALKER_GODOT_ROOM=<N>` with `res://room.tscn`; `LANDSTALKER_GODOT_START` / `SHOT` / `INPUT` as in the village.

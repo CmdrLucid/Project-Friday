@@ -5,7 +5,7 @@ NIGEL_HEIGHT = 31.72951105318498
 
 
 def target_height(*, child=False):
-    return NIGEL_HEIGHT * (0.5 if child else 1.0)
+    return NIGEL_HEIGHT * (2 / 3 if child else 1.0)   # user 2026-12-22, first 1 / 2: too small beside the father
 
 
 def verify_standing_height(obj, *, child=False):

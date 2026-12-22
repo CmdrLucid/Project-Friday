@@ -49,12 +49,13 @@ const AIR_LATE := 3                   # so close to the ground the press means a
 const CHOP_STEP := 12.0                # SlashDown carries Nigel this far forward between passes 10 and 16 (ADVANCE in moves01.py)
 # people painted by recipes/massan_contrast.py (clean pale muzzles, livelier eyes, soft folds); the originals stay in their own folders
 const NPC_MODELS := {"guard": "massan_contrast/massan_bear01/Massan.glb", "villager": "massan_contrast/massan_villager/Massan.glb", "woman": "massan_contrast/massan_woman/ochre/Massan.glb",
-	"dog": "massan_animals/Dog.glb", "chicken": "massan_animals/Chicken.glb"}
+	"child": "massan_contrast/massan_child/Massan_Kind.glb", "dog": "massan_animals/Dog.glb", "chicken": "massan_animals/Chicken.glb"}
 const TALK := {   # entity dialogue index -> message ids at the FIRST visit (US script, progress 0 of HandleProgressDependentDialogue;
 	# room 592's speakers from the table at $0256D6: 0 = $82, 1 = $83, 2 = $84 (watchman), 3 = $85 (woman), 4 = $04 (dog), 6 = $87 (hen), 7 = $89, 8 = $00; texts in disassembly code/script/en/characters)
 	0: {"lines": ["019A"]}, 1: {"lines": ["019E", "019F", "01A0"]}, 2: {"lines": ["01A2"]},
 	3: {"lines": ["01A5", "01A6"], "yes": ["01A7"], "no": ["01A8", "01A9"]},
 	4: {"lines": ["01AD"]}, 6: {"lines": ["01B9"]}, 7: {"lines": ["01C1"]}, 8: {"lines": ["0148"]}}
+var talk_table := TALK                 # room.gd puts the speakers of its room here
 const BOX_COLOUR := Color(0x26 / 255.0, 0x13 / 255.0, 0x4c / 255.0, 0.84)   # the original purple #482490 (CRAM line 2 entry 2) darkened ~47 % (user 2026-12-21: darker = more modern), a little see-through
 const TEXT_COLOUR := Color(0xd8 / 255.0, 0xd8 / 255.0, 0xd8 / 255.0)
 const MUSIC_PIECE := "1"              # Massan's piece in Mods/music/music.json (user 2026-12-21: Bustling Street)
@@ -1236,6 +1237,8 @@ func _setup_npcs(base: String, cells_path: String) -> void:
 			kind = "guard" if int(e.behaviour) == 46 else "villager"
 		elif int(e.type) == 71:
 			kind = "woman"
+		elif int(e.type) == 47:
+			kind = "child"
 		elif int(e.type) == 14:
 			kind = "dog"
 		elif int(e.type) == 15:
@@ -1269,6 +1272,8 @@ func _setup_npcs(base: String, cells_path: String) -> void:
 			mode = "stroll"
 		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": face, "mode": mode, "clip": "Stand", "talk": int(e.dialogue), "talking": false,
 			"speed": 0.45 + 0.25 * float(e.speed), "target": p, "wait": stream.randi_range(30, 180), "rng": stream, "height": 32.0, "kind": kind}
+		if kind == "child":
+			d.height = 21.0
 		if animal:
 			d.height = 16.0 if kind == "dog" else 12.0
 			d.stride = 12.8 if kind == "dog" else 9.6
@@ -1435,14 +1440,14 @@ func _try_talk() -> void:
 	# the person standing right in front of Nigel (one cell ahead) turns to him and speaks
 	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 18.0
 	for d in npcs:
-		if TALK.has(d.talk) and absf(d.pos.x - front.x) < 14.0 and absf(d.pos.y - front.y) < 14.0 and absf(d.pos.z - pos.z) < 24.0:
+		if talk_table.has(d.talk) and absf(d.pos.x - front.x) < 14.0 and absf(d.pos.y - front.y) < 14.0 and absf(d.pos.z - pos.z) < 24.0:
 			talk_npc = d
 			d.talking = true
 			d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
 			if d.mode == "roam":
 				d.direction = posmod(roundi(2.0 - d.face * 2.0 / PI), 4)
 			facing = atan2(d.pos.x - pos.x, d.pos.y - pos.y)
-			talk_entry = TALK[d.talk]
+			talk_entry = talk_table[d.talk]
 			talk_queue = talk_entry.lines.duplicate()
 			talk_asked = false
 			_next_message()
@@ -1451,7 +1456,7 @@ func _try_talk() -> void:
 func _person_ahead() -> bool:
 	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 18.0
 	for d in npcs:
-		if TALK.has(d.talk) and absf(d.pos.x - front.x) < 14.0 and absf(d.pos.y - front.y) < 14.0 and absf(d.pos.z - pos.z) < 24.0:
+		if talk_table.has(d.talk) and absf(d.pos.x - front.x) < 14.0 and absf(d.pos.y - front.y) < 14.0 and absf(d.pos.z - pos.z) < 24.0:
 			return true
 	return false
 
