@@ -128,8 +128,8 @@ func _draw() -> void:
 	# ---- discs, top right (modern HUD: sword left, the item beside it) ----
 	var vw := get_viewport_rect().size.x
 	# the triangle of the modern HUD (patch_modernhud.py: sword left, Quick 1 on top, Quick 2 right, 16 px apart at radius 10)
-	var mid := Vector2(vw - 122.0, 118.0)
-	var step := DISC * 1.6
+	var mid := Vector2(vw - 142.0, 138.0)
+	var step := DISC * 2.25               # user 2026-12-22: a little apart, the discs must not touch
 	_disc(mid + Vector2(-step, 0), "Sword", "X", -1)
 	_disc(mid + Vector2(step, 0), "", ">", -1)                 # Quick 2, d-pad right: free for now
 	_disc(mid + Vector2(0, -step), "EkeEke", "^", eke)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
