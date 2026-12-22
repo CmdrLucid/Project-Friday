@@ -405,8 +405,10 @@ func _build_environment() -> void:
 	_look(env, sun)
 
 func _look(env: Environment, sun: DirectionalLight3D) -> void:
-	# LANDSTALKER_GODOT_LOOK=1..3: trial against the milky picture (user 2026-12-22): less sky light in the shadows, stronger sun, contrast and colour
-	var n := int(OS.get_environment("LANDSTALKER_GODOT_LOOK"))
+	# against the milky picture: less sky light in the shadows, stronger sun, contrast and colour. Default 2 (user 2026-12-22).
+	# LANDSTALKER_GODOT_LOOK=0..3 for comparison: 0 = the pale picture before, 3 = strong
+	var pick := OS.get_environment("LANDSTALKER_GODOT_LOOK")
+	var n := int(pick) if pick != "" else 2
 	if n < 1 or n > 3:
 		return
 	env.ambient_light_energy = [0.66, 0.56, 0.46][n - 1]

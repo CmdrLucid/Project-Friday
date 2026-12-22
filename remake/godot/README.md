@@ -29,7 +29,7 @@ After 7 seconds without input (`idle_wait`), later every 10 to 18 seconds, Nigel
 
 ### Nigel's new moves and look in Massan (2026-12-21, review open)
 
-`massan.gd` loads `game/near/nigel_study/idle01/Nigel.glb` and `SlashArc.glb` (build: `recipes/nigel/moves01.py`, `look01.py`, `idle01.py`, then `tools/game_figures.py`, then copy `SlashArc.glb` next to the game GLB). The older `shoulder02` game files stay for the viewer.
+`massan.gd` loads `game/near/nigel_study/charm01/Nigel.glb` and `SlashArc.glb` (build: `recipes/nigel/moves01.py`, `look01.py`, `idle01.py`, `charm01.py`, then `tools/game_figures.py`, then copy `SlashArc.glb` next to the game GLB). The older `shoulder02` game files stay for the viewer.
 
 - Run: 30 units per footfall in 20 passes, plays 1:1 at full stick (run03: 20 units).
 - Jump out of a run: LeapL or LeapR, chosen by the leg that swings through next. Pass 36 of a leap is the contact pose of Run, so Nigel runs on without a break. Jump stays for standing jumps and stationary landings.
