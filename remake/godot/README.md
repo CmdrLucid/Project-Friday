@@ -132,3 +132,9 @@ Append `--clay` to the preview command for four angles or `--far` for the distan
     LANDSTALKER_GODOT_SQUARE=bank godot --path remake/godot
 
 The bank uses the existing fence kit and Nigel as separate scale references. Append `--clay` for four views of the terrain alone. The extra sloping track is a Blender-only illustration of a possible connection beyond the south exit. The GLBs and Godot show the cut at the room boundary.
+
+## Light of the village (2026-12-22)
+
+- `_look` in `main.gd`: contrast step 2 is the default (`LANDSTALKER_GODOT_LOOK=0..3` compares).
+- `bounce_col` in the sky shader of `massan.gd`: the part of the sky below the horizon gives WARM light, but only in the lighting pass (`AT_CUBEMAP_PASS`), the visible distance stays hazy blue. Before, undersides (muzzles, chins, bellies) got cold blue light and looked dirty once the contrast was stronger (user: 'zu viel Schatten, vor allem unter der Schnauze'). Other rooms need the colour of THEIR ground here (grass, stone, snow).
+- The villagers load from `massan_contrast/` (`recipes/massan_contrast.py`: livelier eyes, soft folds, nothing on muzzle and beard), then `tools/game_figures.py --only massan_contrast/...`. The originals stay.

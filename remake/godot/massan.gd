@@ -28,7 +28,8 @@ const CUTS := {
 	"SlashBack": {"lock": 15, "in": 29, "down": 38, "end": 52, "arc": Vector2(1.0, 18.1), "stroke": "Back", "follow": "SlashDown", "open": 19.0, "until": 29.0, "ready": 32.0},
 	"SlashDown": {"lock": 28, "in": 38, "down": 47, "end": 61, "arc": Vector2(13.0, 23.6), "stroke": "Down", "follow": "", "open": 999.0, "until": 0.0, "ready": 54.0}}
 const CHOP_STEP := 12.0                # SlashDown carries Nigel this far forward between passes 10 and 16 (ADVANCE in moves01.py)
-const NPC_MODELS := {"guard": "massan_bear01/Massan.glb", "villager": "massan_villager/Massan.glb", "woman": "massan_woman/ochre/Massan.glb",
+# people painted by recipes/massan_contrast.py (clean pale muzzles, livelier eyes, soft folds); the originals stay in their own folders
+const NPC_MODELS := {"guard": "massan_contrast/massan_bear01/Massan.glb", "villager": "massan_contrast/massan_villager/Massan.glb", "woman": "massan_contrast/massan_woman/ochre/Massan.glb",
 	"dog": "massan_animals/Dog.glb", "chicken": "massan_animals/Chicken.glb"}
 const TALK := {   # entity dialogue index -> message ids at the FIRST visit (US script, progress 0 of HandleProgressDependentDialogue;
 	# room 592's speakers from the table at $0256D6: 0 = $82, 1 = $83, 2 = $84 (watchman), 3 = $85 (woman), 4 = $04 (dog), 6 = $87 (hen), 7 = $89, 8 = $00; texts in disassembly code/script/en/characters)
@@ -999,6 +1000,7 @@ shader_type sky;
 uniform vec3 top_col = vec3(0.16, 0.40, 0.88);
 uniform vec3 horizon_col = vec3(0.62, 0.78, 0.96);
 uniform vec3 haze_col = vec3(0.55, 0.68, 0.82);
+uniform vec3 bounce_col = vec3(1.25, 0.95, 0.62);
 uniform float cover = 0.48;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -1017,6 +1019,9 @@ void sky() {
 	vec3 col = mix(horizon_col, top_col, pow(clamp(h, 0.0, 1.0), 0.38));
 	if (h < 0.0) {
 		col = mix(horizon_col, haze_col, clamp(-h * 3.0, 0.0, 1.0));   // a hazy distance below the plateau, not a ground colour
+	}
+	if (AT_CUBEMAP_PASS && h < 0.1) {
+		col = mix(col, bounce_col, smoothstep(0.1, -0.35, h));        // only for the light: the sunny sand shines back from below, undersides (muzzles, chins, bellies) are warm and not cold blue
 	}
 	float s = max(dot(d, LIGHT0_DIRECTION), 0.0);
 	col += LIGHT0_COLOR * (pow(s, 900.0) * 3.0 + pow(s, 10.0) * 0.18);
