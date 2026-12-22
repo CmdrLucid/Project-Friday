@@ -138,3 +138,7 @@ The bank uses the existing fence kit and Nigel as separate scale references. App
 - `_look` in `main.gd`: contrast step 2 is the default (`LANDSTALKER_GODOT_LOOK=0..3` compares).
 - `bounce_col` in the sky shader of `massan.gd`: the part of the sky below the horizon gives WARM light, but only in the lighting pass (`AT_CUBEMAP_PASS`), the visible distance stays hazy blue. Before, undersides (muzzles, chins, bellies) got cold blue light and looked dirty once the contrast was stronger (user: 'zu viel Schatten, vor allem unter der Schnauze'). Other rooms need the colour of THEIR ground here (grass, stone, snow).
 - The villagers load from `massan_contrast/` (`recipes/massan_contrast.py`: livelier eyes, soft folds, nothing on muzzle and beard), then `tools/game_figures.py --only massan_contrast/...`. The originals stay.
+
+## Friday outside (2026-12-22, review open)
+
+Y / R calls her out of the pack, again sends her back (talking is X / T only since then). She never comes by herself (user). `flyer` in `massan.gd` is a second copy of her model: clip `Out` (44 passes, backwards for the return), then `Fly`; the way is a bow sideways under the flap and round Nigel's hair (`_update_flyer`). Size 0.36 at the opening, 0.76 outside (`OUT_SIZE`, `FLY_SIZE`; the user found full size too big for the pack). While she is out there is no Idle and the tail on the pack is inside. Called during the peek: she ducks first, then comes. Test aid: button 4 in `LANDSTALKER_GODOT_INPUT`.

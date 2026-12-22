@@ -2,6 +2,7 @@
 ergaenzen'). Open friday/model02/Friday.blend in Blender 5.2; writes friday/anim02/ (Friday.blend, Friday.glb). The rest shape, the colours and the
 pictures of model02 stay exactly as they are (checked at the end).
   Fly   48 passes, loop, hovering.
+  Out   44 passes, slim out of the backpack until she hovers (the game plays it backwards for the return).
   Peek  480 passes, runs in step with Nigel's Idle (../nigel/idle01.py), marks and seat in peek_times.py.
 Shape keys Blink.L / Blink.R: the eye patches lie ON the skin, so a blink pushes them and the upper lash down to the lower lid, the skin behind is the
 closed lid. model02 is built from separate pieces (islands), every piece gets its bone by what it is. Lengths in fifths of a unit are model02's own."""
@@ -154,8 +155,9 @@ def lids(marks, wink=None):
     return f
 
 # ---- Fly -----------------------------------------------------------------------------------------------------------------
-N = 48; seq = []
-for t in range(N+1):
+N = 48
+def hover(t):
+    """turns and place of the hovering clip at pass t"""
     a = tau*t/N; beat = 2*a; w = sin(beat); slow = sin(a)              # two wing beats per loop, slow sway
     turns = {'Hips': R(10+2*sin(beat+.6), 2.5*slow), 'Chest': R(-5-2*w, -2*slow, 3*slow), 'Head': R(-4+2.5*sin(beat+1.4), -3*slow, 5*sin(a+.6)), 'Hair': R(5+5*sin(beat-1.0), 0, -3*sin(a-.2))}
     for s, side in sides:
@@ -164,8 +166,25 @@ for t in range(N+1):
         turns['Upper arm'+side] = R(-6+5*sin(beat+.9), s*(-5-5*sin(beat+.4))); turns['Forearm'+side] = R(-12+4*sin(beat+.2), s*-8); turns['Hand'+side] = R(7*sin(beat-.4), s*-12)
         turns['Thigh'+side] = R((2 if s > 0 else 11)+3*sin(beat-.5+.7*s), s*-2); turns['Shin'+side] = R((16 if s > 0 else 34)+6*sin(beat-1.2+.6*s)); turns['Foot'+side] = R(30+6*sin(beat-1.8+.6*s))
     for i in range(NT): turns['Tail.%02d' % i] = R(2*sin(beat-.5*i)-(3 if i in (4, 5) else 0), 2*sin(a-.55*i), 3*sin(a-.5*i))
-    seq.append(pose(turns, T((.18*slow, .10*sin(beat), .42*sin(beat+pi*.92)))))
+    return turns, V((.18*slow, .10*sin(beat), .42*sin(beat+pi*.92)))
+seq = []
+for t in range(N+1): turns, at = hover(t); seq.append(pose(turns, T(at)))
 write('Fly', seq, lids([20]))
+
+# ---- Out -----------------------------------------------------------------------------------------------------------------
+# 44 passes out of the backpack, ends in pass 0 of Fly; the game moves her along the way and plays it backwards for the return (user 2026-12-22:
+# 'Muss ich gleich im Spiel sehen'). First slim, wings folded behind her, arms at the sides, then everything opens.
+OUTN = 44; slim = {'Hips': R(-4), 'Chest': R(-4), 'Head': R(-14), 'Hair': R(-14)}; seq = []
+for s, side in sides:
+    slim['Wing'+side] = R(0, s*-10, s*74); slim['Wing tip'+side] = R(0, s*96, s*20); slim['Ear'+side] = R(0, 0, s*58); slim['Lock'+side] = R(-8, 0)
+    slim['Upper arm'+side] = R(6, s*30); slim['Forearm'+side] = R(4, s*14); slim['Hand'+side] = R(0, s*6); slim['Thigh'+side] = R(4, s*3); slim['Shin'+side] = R(10); slim['Foot'+side] = R(42)
+for i in range(NT): slim['Tail.%02d' % i] = R(0, 0, 0)
+for t in range(OUTN+1):
+    turns, at = hover((t-OUTN) % N); m = {}
+    for n in order:
+        w = smooth((t-16)/20) if n.startswith('Wing') else smooth((t-12)/28); q0 = slim.get(n, M.Identity(4)).to_quaternion(); q1 = turns.get(n, M.Identity(4)).to_quaternion(); q0.make_compatible(q1); m[n] = q0.slerp(q1, w).to_matrix().to_4x4()
+    seq.append(pose(m, T(at*smooth((t-12)/28))))
+write('Out', seq, lids([6]))
 
 # ---- Peek ----------------------------------------------------------------------------------------------------------------
 # Like a child at a railing (user 2026-12-22): both hands hook over the edge first, then she pulls herself up, eyes, slip, chin on the edge.

@@ -20,7 +20,7 @@ Nigel's companion, built from code in Blender 5.2 (user 2026-12-22). References:
 
 ## The valid figure since 2026-12-22: model02 (Codex) + anim02
 
-- User: 'am Friday-Modell von Codex wuerde ich nichts mehr aendern ... einfach nur die Bewegungen und das Blinzeln ergaenzen'. So `anim02.py` adds only bones, the shape keys `Blink.L` / `Blink.R` and the clips `Fly` / `Peek`; it stops if one point of the rest shape differs from model02. model01 / anim01 are history (their seat numbers are now inside anim01).
+- User: 'am Friday-Modell von Codex wuerde ich nichts mehr aendern ... einfach nur die Bewegungen und das Blinzeln ergaenzen'. So `anim02.py` adds only bones, the shape keys `Blink.L` / `Blink.R` and the clips `Fly` / `Out` / `Peek`; it stops if one point of the rest shape differs from model02. model01 / anim01 are history (their seat numbers are now inside anim01).
 - model02 consists of separate pieces, `rule()` gives each piece its bones by group, size and place. A new model02 with other pieces fails at the `eye pieces` check first.
 - Blink: the eyes are patches lying on the skin. The key pushes them and the upper lash down to 16 % above the lower lid, the skin behind is the closed lid. No extra geometry.
 - Ears and hanging hair have own bones (`Ear.L/.R`, `Lock.L/.R` = side locks, `Hair` = back), no shape key 'Ears back' any more. In the pack the ears lie back and the side locks fall into the bag.
