@@ -241,3 +241,4 @@ User: the fight feels 'a bit stiff'. Reading the code showed why: hits had no we
 - `"lift"` in a room JSON: things without a price that Nigel lifts (item, file, x, y, z, yaw); no "solid" cell for them, shop.gd blocks and carries them. X in a jump throws (`_throw`, clip Throw over the legs of the jump, `_update_flight` = SpeedTable of the ROM), `_burst` + `vase.gd` = the shards. Wares of a shop cannot be thrown.
 - `lamp.gd`: flame (one quad with a shader, turns to the eye) and light for every model with nodes Fire_0 / Candle_0 / Jewel_0 / Lantern_0. At most two fires of a place throw shadows (`SHADOWS`), candles none.
 - Test aid `LANDSTALKER_GODOT_EXTRA=file.json` = {"pieces": [...], "only": true}: more (or only these) pieces in the room, to look at new models.
+- Lifting plays $5D (CheckPickUpEntity) when the hands take hold; the hands button counts while the jump button is still held (`x_held`; input script: button 6 = both).

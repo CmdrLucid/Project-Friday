@@ -130,7 +130,7 @@ func _assets() -> String:
 
 func _setup_lifts() -> void:
 	upper["Throw"] = _upper_tracks("Throw")
-	for name in ["throw", "drop", "smash"]:
+	for name in ["lift", "throw", "drop", "smash"]:
 		var w := _assets().path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -389,7 +389,10 @@ func _in_hands() -> float:                # 0 = at its place, 1 = at the palms
 func _update_load() -> void:
 	if load_act == "":
 		return
+	var before := _in_hands()
 	load_f += 1.0
+	if load_act == "lift" and before <= 0.0 and _in_hands() > 0.0:
+		_play("lift")                        # CheckPickUpEntity $006CB0: $5D SND_JumpLand; here when his hands take hold
 	if load_act == "lift" and _load_frame() >= LIFT_END:
 		load_act = "hold"
 		if spec.has("shop") and carried.has("deal"):
@@ -648,6 +651,7 @@ func _update_sheet() -> void:
 		sheet.get_parent().queue_free()
 		sheet = null
 		act_held = true
+		x_held = true
 		jump_held = true
 
 func _update_rest() -> void:              # HandleInnStay: dark, the inn's piece, light again; he is well

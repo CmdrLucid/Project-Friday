@@ -171,6 +171,7 @@ var talk_mode := ""                    # "" / type / wait / choice
 var talk_yes := true
 var talk_asked := false
 var act_held := false
+var x_held := false                   # the talk / hands button alone: it counts while the jump button is still down (the throw, user 2026-12-22)
 var x_role := ""
 var music: AudioStreamPlayer
 var sfx := {}                         # name -> AudioStreamPlayer (original effects, tools/game_sounds.py)
@@ -546,9 +547,9 @@ func _physics_process(_dt: float) -> void:
 	if not script_steps.is_empty():
 		var st: Array = script_steps[0]
 		mv = _guide(Vector2(st[1], st[2]))
-		jump = st[3] == 1
+		jump = st[3] in [1, 6]                # 6 = jump still held while the hands button is pressed, as on the pad
 		slash = st[3] == 2
-		act = st[3] == 3
+		act = st[3] in [3, 6]
 		fly_test = st[3] == 4
 		st[0] -= 1
 		if st[0] <= 0:
@@ -573,9 +574,10 @@ func _physics_process(_dt: float) -> void:
 		slash = false
 		jump_wish = 0
 		slash_wish = 0
-	elif act and not act_held:
+	elif act and not x_held:
 		_try_talk()
 	act_held = raw_any
+	x_held = act
 	# camera relative: stick up = away from the camera
 	var a := deg_to_rad(yaw)
 	var fwd := Vector2(-sin(a), -cos(a))
