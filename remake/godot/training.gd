@@ -231,7 +231,7 @@ func _show_hearts() -> void:
 func _update_label() -> void:
 	if label == null:
 		return
-	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   locked, stick back + B / C: somersault\nhold L2 / Shift: lock on (right stick / Tab: next one)\nR2 / wheel: zoom (press again: back)   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
+	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   locked, B / C + stick back: somersault, aside: roll\nhold L2 / Shift: lock on (right stick / Tab: next one)\nR2 / wheel: zoom (press again: back)   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
 
 # ---- slimes ----------------------------------------------------------------------------------------------------------
 func _solid(p: Vector3) -> bool:

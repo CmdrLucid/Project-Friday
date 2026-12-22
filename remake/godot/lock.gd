@@ -197,6 +197,7 @@ func _pose_hero() -> void:
 	_sidestep(aside, pace)
 	_ready_sword()
 	_pose_flip()
+	_pose_roll()
 
 # ---- the sword stays out ------------------------------------------------------------------------------------------------------
 # User 2026-12-22: in a fight he does not put it away. On the way back into the scabbard the clip Slash passes a guard, the
@@ -428,14 +429,14 @@ var dodge_held := false
 var flip_rest := 0
 
 func _untouchable() -> bool:
-	return flip_f >= FLIP_SAFE.x and flip_f <= FLIP_SAFE.y
+	return (flip_f >= FLIP_SAFE.x and flip_f <= FLIP_SAFE.y) or (roll_f >= ROLL_SAFE.x and roll_f <= ROLL_SAFE.y)
 
 func _flipping() -> bool:
-	return flip_f >= 0.0 and flip_f < FLIP_FREE
+	return (flip_f >= 0.0 and flip_f < FLIP_FREE) or (roll_f >= 0.0 and roll_f < ROLL_FREE)
 
-func _curve(name: String, t: float) -> float:
+func _curve(name: String, t: float, keys := FLIP_KEYS) -> float:
 	# smooth through the keys, flat where they turn round
-	var k: Array = FLIP_KEYS[name]
+	var k: Array = keys[name]
 	if t <= k[0][0]: return k[0][1]
 	if t >= k[-1][0]: return k[-1][1]
 	var i := 0
@@ -469,7 +470,7 @@ func _update_dodge() -> void:
 		elif flip_f == FLIP_DOWN:
 			_play("land")
 			flip_rest = 10
-	if flip_wish > 0 and flip_f < 0.0 and flip_rest == 0 and not lock.is_empty() and grounded and leaving == "" and walk_left == 0 and (cut == "" or cut_f >= CUTS[cut]["lock"]):
+	if flip_wish > 0 and flip_f < 0.0 and roll_f < 0.0 and flip_rest == 0 and not lock.is_empty() and grounded and leaving == "" and walk_left == 0 and (cut == "" or cut_f >= CUTS[cut]["lock"]):
 		var mv: Vector2 = super._stick() if not testing else Vector2(script_steps[0][1], script_steps[0][2])
 		if mv.y > 0.4 and mv.y >= absf(mv.x):            # only with the stick back (user); to the sides the roll will come here
 			flip_wish = 0
@@ -477,6 +478,27 @@ func _update_dodge() -> void:
 			flip_dir = -_flat(lock).normalized()
 			cut = ""
 			cut_queued = false
+		elif absf(mv.x) > 0.4 and absf(mv.x) > absf(mv.y):
+			flip_wish = 0
+			roll_f = 0.0
+			var ahead := _flat(lock).normalized()
+			roll_dir = Vector2(-ahead.y, ahead.x) * signf(mv.x)
+			roll_side = -signf(mv.x)                     # +1 = to his left (+x of the skeleton)
+			cut = ""
+			cut_queued = false
+	if roll_f >= 0.0:
+		roll_f += 1.0
+		if roll_f > ROLL_END:
+			roll_f = -1.0
+		elif roll_f == 5.0:
+			_play("jump")
+		elif roll_f == 24.0:
+			_play("land")
+			flip_rest = 14
+	if roll_f > 0.0:
+		var v := roll_dir * (_curve("way", roll_f, ROLL_KEYS) - _curve("way", roll_f - 1.0, ROLL_KEYS))
+		if _ground_at(pos.x + v.x, pos.y, pos.z, true) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
+		if _ground_at(pos.x, pos.y + v.y, pos.z, true) != null and _npc_at(pos.x, pos.y + v.y, pos.z, {}) == null: pos.y += v.y
 	if flip_f > FLIP_UP - 1.0 and flip_f <= FLIP_DOWN:
 		var v := flip_dir * FLIP_WAY / (FLIP_DOWN - FLIP_UP + 1.0)
 		if _ground_at(pos.x + v.x, pos.y, pos.z, true) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
@@ -532,6 +554,94 @@ func _pose_flip() -> void:
 		var hanging := Quaternion(Vector3.RIGHT, 0.55) * rest.basis.get_rotation_quaternion()
 		_leg(n[0], ground.lerp(free, air), (turn * Vector3(side * 0.22, 0.12, 1.0)), planted.slerp(hanging, air), air, w)
 	if sword != "":
+		_hold_blade(1.0)
+
+# ---- roll to the side -----------------------------------------------------------------------------------------------------------
+# B with the stick aside, only while locked (user 2026-12-22): he turns into the way, dives over the shoulder on that side, rolls
+# as a ball and comes up looking at the enemy. Left and right are mirrored. ROLL_LIFT = height of the hips in every pass so that
+# the lowest point of the real mesh lies on the ground (measured by baking it, without sword and scabbard).
+const ROLL_END := 42.0
+const ROLL_FREE := 31.0
+const ROLL_SAFE := Vector2(2.0, 24.0)
+const ROLL_KEYS := {
+	"way": [[0, 0], [3, 1.5], [7, 11], [24, 47], [29, 51], [42, 51]],
+	"yaw": [[0, 0], [4, 0.62], [8, 1], [22, 1], [31, 0.25], [37, 0], [42, 0]],                               # part of the way's direction
+	"turn": [[0, 0], [4, 14], [7, 52], [11, 118], [16, 208], [21, 296], [25, 344], [28, 360], [42, 360]],
+	"tilt": [[0, 0], [4, 8], [8, 40], [11, 56], [15, 48], [21, 16], [26, 0], [42, 0]],                                 # onto the shoulder
+	"lean": [[0, 6], [4, 34], [8, 58], [12, 66], [19, 62], [24, 40], [30, 18], [42, 6]],
+	"head": [[0, 0], [4, 8], [8, 40], [12, 50], [17, 46], [22, 14], [27, -10], [42, 0]],
+	"tuck": [[0, 0], [5, 6], [9, 26], [15, 24], [22, 0], [42, 0]],                                          # head away from that shoulder
+	"leg": [[0, 1], [5, 1.0], [8, 0.88], [12, 0.52], [20, 0.48], [25, 0.62], [42, 0.9]],
+	"swing": [[0, 0], [5, -18], [8, -4], [12, 88], [20, 98], [25, 62], [30, 20], [42, 0]],
+	"arm": [[0, -18], [4, -48], [8, -112], [12, -78], [20, -62], [26, -46], [42, -18]],
+	"elbow": [[0, -50], [4, -34], [8, -30], [12, -84], [20, -90], [27, -60], [42, -50]],
+	"spread": [[0, 14], [5, 12], [12, 18], [22, 22], [28, 26], [42, 14]]}
+const ROLL_LIFT := [12.95, 12.6, 11.8, 10.8, 10.0, 9.9, 10.4, 11.2, 12.1, 12.6, 12.7, 12.5, 12.0, 11.1, 9.7, 8.3, 7.4, 6.3, 5.5, 4.6, 3.7,
+	3.5, 3.6, 4.2, 5.3, 6.7, 8.1, 9.3, 10.2, 10.9, 11.4, 11.8, 12.1, 12.35, 12.55, 12.7, 12.8, 12.9, 12.95]
+var roll_f := -1.0
+var roll_dir := Vector2.ZERO
+var roll_side := 1.0
+
+func _pose_roll() -> void:
+	if roll_f < 0.0:
+		return
+	var t := roll_f
+	var k := ROLL_KEYS
+	var w := smoothstep(0.0, 3.0, t) * (1.0 - smoothstep(ROLL_FREE, ROLL_END, t))
+	var hips := skel.find_bone("Hips")
+	var body := skel.find_bone("Body")
+	var head := skel.find_bone("Head")
+	var yaw_now := angle_difference(facing, atan2(roll_dir.x, roll_dir.y)) * _curve("yaw", t, k)
+	var ball := smoothstep(5.0, 9.0, t) * (1.0 - smoothstep(20.0, 24.0, t))      # 0 standing .. 1 rolled up
+	var turn := Quaternion(Vector3.UP, yaw_now) * Quaternion(Vector3.BACK, -roll_side * deg_to_rad(_curve("tilt", t, k))) * Quaternion(Vector3.RIGHT, deg_to_rad(_curve("turn", t, k)))
+	turn = turn.normalized()
+	var hip_rest := skel.get_bone_global_rest(hips)
+	var table: Array = ROLL_LIFT
+	var high := hip_rest.origin.y
+	if not table.is_empty():
+		var i := clampi(floori(t), 0, table.size() - 1)
+		high = lerpf(table[i], table[mini(i + 1, table.size() - 1)], t - floorf(t))
+	high -= (0.9 if roll_side > 0.0 else 0.5) * smoothstep(11.0, 14.0, t) * (1.0 - smoothstep(16.0, 19.0, t))      # the two sides differ a little (measured)
+	var hip_at := Vector3(hip_rest.origin.x, high, hip_rest.origin.z)
+	skel.set_bone_pose_position(hips, skel.get_bone_pose_position(hips).lerp(hip_at, w))
+	skel.set_bone_pose_rotation(hips, _long_way(skel.get_bone_pose_rotation(hips), (turn * hip_rest.basis.get_rotation_quaternion()).normalized(), w))
+	var hq := skel.get_bone_global_pose(hips).basis.get_rotation_quaternion()
+	var lean := (turn * Quaternion(Vector3.RIGHT, deg_to_rad(_curve("lean", t, k)))).normalized()
+	_turn_to(body, (lean * skel.get_bone_global_rest(body).basis.get_rotation_quaternion()).normalized(), hq, w)
+	var bq := skel.get_bone_global_pose(body).basis.get_rotation_quaternion()
+	_turn_to(head, (lean * Quaternion(Vector3.BACK, roll_side * deg_to_rad(_curve("tuck", t, k))) * Quaternion(Vector3.RIGHT, deg_to_rad(_curve("head", t, k))) * skel.get_bone_global_rest(head).basis.get_rotation_quaternion()).normalized(), bq, w)
+	for n in [[".L", 1.0], [".R", -1.0]]:
+		var side: float = n[1]
+		var up := skel.find_bone("Upper arm" + n[0])
+		var fore := skel.find_bone("Forearm" + n[0])
+		var spread := deg_to_rad(_curve("spread", t, k))
+		var raise := deg_to_rad(_curve("arm", t, k))
+		_turn_to(up, (lean * Quaternion(Vector3.BACK, side * spread) * Quaternion(Vector3.RIGHT, raise) * skel.get_bone_global_rest(up).basis.get_rotation_quaternion()).normalized(), bq, w)
+		var uq := skel.get_bone_global_pose(up).basis.get_rotation_quaternion()
+		_turn_to(fore, (lean * Quaternion(Vector3.BACK, side * spread) * Quaternion(Vector3.RIGHT, raise + deg_to_rad(_curve("elbow", t, k))) * skel.get_bone_global_rest(fore).basis.get_rotation_quaternion()).normalized(), uq, w)
+		var rest := skel.get_bone_global_rest(skel.find_bone("Boot" + n[0]))
+		var top := skel.get_bone_global_pose(hips) * skel.get_bone_pose_position(skel.find_bone("Thigh" + n[0]))
+		var length := skel.get_bone_pose_position(skel.find_bone("Shin" + n[0])).length() + skel.get_bone_pose_position(skel.find_bone("Boot" + n[0])).length()
+		var swing := deg_to_rad(_curve("swing", t, k) + side * roll_side * 9.0 * ball)
+		var free := top + turn * (Vector3(side * 0.10, -cos(swing), sin(swing)).normalized() * length * _curve("leg", t, k))
+		var look := Quaternion(Vector3.UP, yaw_now)
+		var ground := look * Vector3(side * 3.2, rest.origin.y, rest.origin.z + side * roll_side * 2.2 * (1.0 - smoothstep(30.0, 38.0, t)) + 7.5 * smoothstep(12.0, 18.0, t) * (1.0 - smoothstep(22.0, 30.0, t)))
+		var planted := look * Quaternion(Vector3.UP, side * 0.16) * rest.basis.get_rotation_quaternion()
+		var hanging := Quaternion(Vector3.RIGHT, 0.45) * rest.basis.get_rotation_quaternion()
+		_leg(n[0], ground.lerp(free, ball), turn * Vector3(side * 0.25, 0.15, 1.0) if ball > 0.5 else look * Vector3(side * 0.25, 0.0, 1.0), planted.normalized().slerp(hanging, ball), ball, w)
+	# scabbard level behind him, blade level out to his right along the axis of the roll: neither meets the ground
+	var case := skel.find_bone("Sword")
+	var case_rest := skel.get_bone_global_rest(case).basis.get_rotation_quaternion()
+	var stiff := smoothstep(2.0, 7.0, t) * (1.0 - smoothstep(26.0, 34.0, t))
+	var level := (Quaternion(Vector3.UP, yaw_now) * Vector3(0.55, 0.12, -0.83)).normalized()
+	_turn_to(case, (Quaternion(Vector3(-0.01, -0.326, -0.945).normalized(), level) * case_rest).normalized(), hq, w * stiff)
+	if sword != "":
+		var hand := skel.find_bone("Hand.R")
+		var want := Quaternion(Vector3.UP, yaw_now) * Vector3(-1.0, 0.16, 0.0).normalized()      # level, out to his right
+		var hand_q := skel.get_bone_global_pose(hand).basis.get_rotation_quaternion()
+		var blade := (hand_q * GRIP_TURN) * Vector3.UP
+		var fq := skel.get_bone_global_pose(skel.get_bone_parent(hand)).basis.get_rotation_quaternion()
+		_turn_to(hand, (Quaternion(blade.normalized(), want) * hand_q).normalized(), fq, w * stiff)
 		_hold_blade(1.0)
 
 func _long_way(from: Quaternion, to: Quaternion, w: float) -> Quaternion:
