@@ -721,7 +721,8 @@ func _long_way(from: Quaternion, to: Quaternion, w: float) -> Quaternion:
 	return to if w >= 1.0 else from.slerp(to, w).normalized()
 
 # ---- stab --------------------------------------------------------------------------------------------------------------------
-# Locked, stick towards the enemy + X (user 2026-12-22). Only as the first stroke: inside the combo X stays the next cut. Computed like
+# Locked, stick towards the enemy + X (user 2026-12-22): as the first stroke, or out of the combo after stroke 1 or 2 (in the rhythm of the next
+# cut), never straight after the chop: there the press is stroke 1 of a new combo (STAB_REST). Computed like
 # the dodges, out of the guard: draws back, then the whole body goes behind the point, right foot in front. The blade's direction is given,
 # the wrist follows on the shortest way; in the approved cuts it bends up to 45 degrees, here it stays about there too (measured).
 const STAB_END := 32.0
@@ -729,6 +730,7 @@ const STAB_FREE := 25.0
 const STAB_DODGE := 15.0              # it has hit
 const STAB_OUT := Vector2(5.0, 10.0)  # passes of the step
 const STAB_WAY := 30.0
+const STAB_REST := 24                 # passes without a stab once the chop has ended (at 36: again one second after it began)
 const STAB_GAP := 29.0                # longer reach than the cuts
 const STAB_KEYS := {
 	"dip": [[0, -0.6], [5, -2.4], [10, -4.0], [16, -3.8], [32, -0.4]],
@@ -745,22 +747,31 @@ const STAB_BLADE := [[0, Vector3(0.0, 0.30, 0.95)], [5, Vector3(0.02, 0.18, 1.0)
 var raw_stick := Vector2.ZERO
 var stab_f := -1.0
 var stab_len := 0.0
+var stab_rest := 0
+var stab_in := 3.0                    # passes until the pose is his own: more out of a stroke, there the way is longer (the hit stays at 10)
 var stab_roll := 0.0                  # turn of the forearm
 var stab_dir := Vector2.ZERO
 var stab_light: Array[MeshInstance3D] = []
 
-func _special() -> bool:
-	if lock.is_empty() or raw_stick.y > -0.5 or absf(raw_stick.x) > absf(raw_stick.y) or flip_f >= 0.0 or roll_f >= 0.0 or walk_left > 0:
-		return false
+func _wants_special() -> bool:
+	return not (lock.is_empty() or stab_rest > 0 or raw_stick.y > -0.5 or absf(raw_stick.x) > absf(raw_stick.y) or flip_f >= 0.0 or roll_f >= 0.0 or walk_left > 0)
+
+func _special() -> void:
+	stab_in = 3.0 if cut == "" else 6.0
+	cut = ""
+	cut_queued = false
 	stab_f = 0.0
 	stab_dir = _flat(lock).normalized()
 	stab_len = clampf(_flat(lock).length() - STAB_GAP, 0.0, STAB_WAY)
 	sword = "ready"
 	vel = Vector2.ZERO
-	_snap(3)
-	return true
+	_snap(int(stab_in))
 
 func _update_stab() -> void:
+	if cut == "SlashDown" and not air_stroke:
+		stab_rest = STAB_REST
+	else:
+		stab_rest = 0 if cut != "" else maxi(0, stab_rest - 1)
 	if stab_f < 0.0:
 		return
 	stab_f += 1.0
@@ -832,7 +843,7 @@ func _pose_stab() -> void:
 		return
 	var t := stab_f
 	var k := STAB_KEYS
-	var w := smoothstep(0.0, 3.0, t) * (1.0 - smoothstep(STAB_FREE, STAB_END, t))
+	var w := smoothstep(0.0, stab_in, t) * (1.0 - smoothstep(STAB_FREE, STAB_END, t))
 	var hips := skel.find_bone("Hips")
 	var body := skel.find_bone("Body")
 	var head := skel.find_bone("Head")

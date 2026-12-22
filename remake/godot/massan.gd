@@ -100,6 +100,7 @@ var jump_wish := 0
 var step_len := 0.0                   # the step of the present stroke and its passes
 var step_span := Vector2(10.0, 16.0)
 var cut_queued := false               # B pressed during a cut: the next one follows at once
+var cut_special := false              # the waiting press was made with the stick towards the enemy: the stab
 # Idle with Friday: marks and seat of recipes/friday/peek_times.py (Blender space of Nigel's rest pose)
 const PEEK_IN := 60.0                 # from here on she can be seen
 const PEEK_OUT := 384.0               # she ducks away
@@ -415,8 +416,11 @@ func _plan_step(name: String, first: float, pushing: bool) -> void:
 		step_len = 9.0 if vel.length() > 0.6 * SPEED else 5.0 if pushing else 0.0      # the run goes into the stroke; from standing he stays
 	vel = Vector2.ZERO
 
-func _special() -> bool:              # lock.gd: the stab instead of the first stroke
+func _wants_special() -> bool:        # lock.gd: the stick asks for the stab instead of a stroke
 	return false
+
+func _special() -> void:              # lock.gd: starts it, ends the stroke before
+	pass
 
 func _slam() -> void:                 # training.gd: dust and a shake where the jump attack lands
 	pass
@@ -571,7 +575,8 @@ func _physics_process(_dt: float) -> void:
 			if air_f < 0.0 and (cut == "" or cut_f >= CUTS[cut]["lock"]) and not (fall_i > 0 and ticks_to_land <= AIR_LATE):
 				_start_plunge(d)
 				slash_wish = 0
-		elif cut == "" and _special():
+		elif cut == "" and _wants_special():
+			_special()
 			slash_wish = 0
 		elif cut == "":
 			_start_cut("Slash", _draw_from(), 3)
@@ -580,11 +585,14 @@ func _physics_process(_dt: float) -> void:
 		elif cut != "" and ((cut_f >= CUTS[cut]["open"] - GRACE and (feel.early or cut_f < CUTS[cut]["until"])) or cut_f >= CUTS[cut]["ready"] - GRACE
 				or (feel.early and cut == "SlashDown" and cut_f >= CHOP_AGAIN - GRACE)):
 			cut_queued = true                    # too late for the combo: it waits for `ready` instead of being lost
+			cut_special = _wants_special()
 			slash_wish = 0
 	slash_wish = maxi(0, slash_wish - 1)
 	if cut_queued and cut != "" and not airborne:
 		var c: Dictionary = CUTS[cut]
-		if cut_f >= c["open"] and cut_f < c["until"]:
+		if cut_f >= c["open"] and cut_f < c["until"] and _fighting() and (cut_special or _wants_special()):
+			_special()                           # the stab instead of stroke 2 or 3, in the same rhythm; the chop has no such window
+		elif cut_f >= c["open"] and cut_f < c["until"]:
 			if moving:
 				facing = atan2(d.x, d.y)
 			_start_cut(c["follow"], 0.0, 4)
