@@ -37,6 +37,10 @@ FILES += [N + 'priest/Priest.glb']
 FILES += [N + 'pockets/Pockets.glb']
 # HD icons of the HUD discs, rendered from our own models by recipes/hud_icons.py (user 2026-12-22: 'Yep')
 FILES += ['hud/Sword.png', 'hud/EkeEke.png']
+# small objects from the room editor's cut-outs + the vase in pieces (user 2026-12-22: 'Sehr gut. Mach bitte weiter mit 3D-Modellen')
+FILES += ['vase_shards/Vase_Shards.glb'] + ['lamps/%s.glb' % f for f in ('Brazier', 'Brazier_Tall', 'Fire_Chalice', 'Fire_Cup', 'Cauldron', 'Lamp_Jewel', 'Wall_Candles', 'Wall_Lantern', 'Candelabra', 'Candle_Dish')]
+FILES += ['wall_things/%s.glb' % f for f in ('Painting', 'Landscape', 'Picture_Small', 'Banner_Tail', 'Pan', 'Axes_Crossed', 'Spear_Rack_Wall', 'Gold_Crest', 'Wall_Rug', 'Banner_Crest', 'Banner_Violet', 'Banner_Striped', 'Emblem', 'Skull_Chain', 'Shield_Metal', 'Wall_Shelf', 'Curtain')]
+FILES += ['small_things/%s.glb' % f for f in ('Barrel', 'Stool', 'Crystal_Ball', 'Crystal', 'Skull', 'Bones', 'Bollard')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
