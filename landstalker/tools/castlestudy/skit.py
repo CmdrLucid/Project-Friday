@@ -29,9 +29,12 @@ def hall(side,n,h,pil):
             a=(q==0 or q-1 in pil); b=(q==n-1 or q+1 in pil)   # nearer / farther end; left in the picture = nearer the corner on the right wall
             if side=='L': a,b=b,a
             kd='l' if a and not b else 'r' if b and not a else 'm'
+            if side=='L' and kd!='l': kd='r' if q+2 in pil or q+2==n else 'm'   # left wall: the arch's left corner reaches a few px into the next tile = 'r'; every further one is the straight middle
         for k in range(h):
             if k==h-1: g[q,k]=g0(K['f'][0])
             else: g[q,k]=g0(K[kd][0 if k==0 else 3 if k==h-2 else 1 if k==1 else 2])
+            if side=='L' and kd=='m' and k==h-2:   # no original tile without the corner: its straight right half twice
+                t=g[q,k].copy(); t.paste(t.crop((8,0,16,16)),(0,0)); g[q,k]=t
     return g
 
 def diff(side,win,plain,rows,h0=0):
