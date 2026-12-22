@@ -18,8 +18,8 @@ const CAVE := Rect2(419, 138, 40, 44)
 const START := Vector2(431, 160)      # in the cave mouth
 const LENGTH := {"Stand": 96, "Walk": 44, "Wobble": 64, "Jump": 68, "Hit": 34, "Burst": 12}
 const WINDUP := 25.0                  # passes a slime crouches before it jumps
-const NOTICE := 170.0                # a slime this near goes for Nigel (user 2026-12-22: a bit more aggressive)
-const ATTACKERS := 2                 # so many may jump at the same time
+const NOTICE := 140.0                # a slime this near goes for Nigel (user 2026-12-22: more aggressive; 170 with short rests was too much)
+const ATTACKERS := 1                 # so many may jump at the same time
 const AGAIN := 420                    # passes until a popped slime comes back
 
 var foes: Array[Dictionary] = []
@@ -231,7 +231,7 @@ func _show_hearts() -> void:
 func _update_label() -> void:
 	if label == null:
 		return
-	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   hold L2 / Shift: lock on (right stick / Tab: next one)\nR2 / wheel: zoom (press again: back)   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
+	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   locked, stick back + B / C: somersault\nhold L2 / Shift: lock on (right stick / Tab: next one)\nR2 / wheel: zoom (press again: back)   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
 
 # ---- slimes ----------------------------------------------------------------------------------------------------------
 func _solid(p: Vector3) -> bool:
@@ -254,7 +254,7 @@ func _new_foe(base: String, kind: int, at: Vector3) -> void:
 	pop.visible = false
 	# the keys massan.gd's collision needs: pos, prev, height, kind, mode, talk, talking
 	var d := {"node": n, "ap": ap, "seen": seen, "pop": pop, "type": kind, "kind": "slime", "mode": "slime", "talk": -1, "talking": false, "height": 12.0,
-		"pos": at, "prev": at, "home": at, "face": dice.randf() * TAU, "health": 0, "act": "", "f": 0.0, "wait": 0, "dir": Vector2.ZERO, "push": Vector2.ZERO, "struck": -1, "since": 999}
+		"pos": at, "prev": at, "home": at, "face": dice.randf() * TAU, "health": 0, "act": "", "f": 0.0, "wait": 0, "dir": Vector2.ZERO, "push": Vector2.ZERO, "struck": -1, "since": 999, "tired": 0}
 	foes.append(d)
 	_wake(d)
 
@@ -272,15 +272,18 @@ func _act(d: Dictionary, what: String) -> void:
 	d.f = 0.0
 	if what == "Stand":
 		var near := Vector2(pos.x - d.pos.x, pos.y - d.pos.y).length() < NOTICE
-		d.wait = dice.randi_range(14, 52) if near else dice.randi_range(40, 130)
+		d.wait = dice.randi_range(34, 100) if near else dice.randi_range(40, 130)
 
 func _slide(d: Dictionary, v: Vector2) -> bool:
 	# one step of a slime: walls and other slimes stop it; Nigel stops it and is hurt (EntityMoveStep_ContactDamage)
 	var x: float = d.pos.x + v.x
 	var y: float = d.pos.y + v.y
 	if absf(x - pos.x) < 14.0 and absf(y - pos.y) < 14.0 and pos.z < d.pos.z + d.height and d.pos.z < pos.z + 30.0:
-		if d.act in ["Walk", "Jump"]:
-			_hurt(d)
+		# In the original every step hurts. Here only the jump does (user: too aggressive): it can be seen coming, a slime
+		# that sticks to him while crawling cannot be answered.
+		if d.act == "Jump" and d.f > WINDUP and _hurt(d):
+			d.push = Vector2(d.pos.x - pos.x, d.pos.y - pos.y).normalized() * 26.0
+			d.tired = 150
 		return false
 	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
 		var t = _cell_top(x + o.x, y + o.y)
@@ -296,6 +299,7 @@ func _update_npcs() -> void:
 	for d in foes:
 		d.prev = d.pos
 		d.since += 1
+		d.tired -= 1
 		d.f += 1.0
 		if d.push.length() > 0.05:
 			_slide(d, d.push * 0.22)
@@ -305,16 +309,16 @@ func _update_npcs() -> void:
 		Slime.tune(d.seen, "flash", flash)
 		match d.act:
 			"Stand":
-				d.wait -= 1
+				d.wait -= 1 if d.tired <= 0 else 0
 				if d.wait <= 0:
 					# Bubble1 (white) only wanders in the original, Bubble2 / 3 also jump at Nigel. Here all of them attack, the white ones less often.
 					var near := to.length() < NOTICE and leaving == "" and walk_left == 0
 					var busy := foes.filter(func(o): return o.act == "Jump").size()
 					var chance := dice.randf()
-					if near and to.length() < 112.0 and busy < ATTACKERS and chance < (0.42 if d.type == 60 else 0.78):
+					if near and to.length() < 112.0 and busy < ATTACKERS and chance < (0.25 if d.type == 60 else 0.52):
 						d.dir = to.normalized()
 						_act(d, "Jump")
-					elif near and chance < 0.93:
+					elif near and chance < 0.80:
 						d.dir = to.normalized().rotated(dice.randf_range(-0.5, 0.5))      # closes in, not all on one line
 						_act(d, "Walk")
 					elif chance < 0.75:
@@ -325,11 +329,8 @@ func _update_npcs() -> void:
 			"Walk":
 				d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.18)
 				d.f += 1.0                    # twice the speed of the study: 14 units in 44 passes
-				if to.length() < NOTICE:
-					d.f += 1.0                # after Nigel it hurries
-					_slide(d, d.dir * 7.0 / 44.0)
 				_slide(d, d.dir * 7.0 / 22.0)
-				if d.f >= 88:
+				if d.f >= 88 or (to.length() < 34.0 and d.dir.dot(to) > 0.0):      # close enough, it does not crawl into him
 					_act(d, "Stand")
 			"Wobble":
 				if d.f >= 64: _act(d, "Stand")
@@ -342,7 +343,7 @@ func _update_npcs() -> void:
 				var t := clampf((d.f - WINDUP) / 31.0, 0.0, 1.0)
 				d.pos.z = 64.0 * t * (1.0 - t)
 				if t > 0.0 and t < 1.0:
-					_slide(d, d.dir * 1.5)
+					_slide(d, d.dir * 1.35)
 				if d.f >= 55 + WINDUP: _act(d, "Stand")
 			"Hit":
 				d.pos.z = maxf(0.0, d.pos.z - 3.0)
@@ -434,9 +435,9 @@ func _aim() -> void:
 		want = atan2(to.x, to.y)
 	facing = want
 
-func _hurt(d: Dictionary) -> void:
-	if safe > 0 or leaving != "" or walk_left > 0:
-		return
+func _hurt(d: Dictionary) -> bool:
+	if safe > 0 or leaving != "" or walk_left > 0 or _untouchable():
+		return false
 	var power: int = STATS[d.type].power
 	health = maxi(0, health - power * 256 - dice.randi_range(0, 95) * power)
 	safe = SAFE
@@ -446,6 +447,7 @@ func _hurt(d: Dictionary) -> void:
 	_show_hearts()
 	if testing:
 		print("training: pass %d Nigel hit by type %d, hearts %.2f" % [pass_no, d.type, health / 256.0])
+	return true
 
 func _heal_or_fall() -> void:
 	safe = maxi(0, safe - 1)

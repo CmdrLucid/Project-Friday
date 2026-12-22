@@ -126,13 +126,20 @@ func _update_lock() -> void:
 func _physics_process(dt: float) -> void:
 	_update_lock()
 	_update_sword()
+	_update_dodge()
 	super(dt)
 	_update_mark()
 
 func _stick() -> Vector2:
 	return _guide(super())
 
+func _buttons() -> Array:
+	var b := super()
+	return [false, false, b[2]] if _flipping() else b
+
 func _guide(mv: Vector2) -> Vector2:
+	if _flipping():
+		return Vector2.ZERO
 	if lock.is_empty() or walk_left > 0:
 		return mv
 	# up = towards the enemy, sideways = around it; the camera follows, so on the screen it stays the same
@@ -189,6 +196,7 @@ func _pose_hero() -> void:
 		skel.set_bone_pose_rotation(body, turned.inverse() * Quaternion(Vector3.UP, legs * 0.18) * h * b)
 	_sidestep(aside, pace)
 	_ready_sword()
+	_pose_flip()
 
 # ---- the sword stays out ------------------------------------------------------------------------------------------------------
 # User 2026-12-22: in a fight he does not put it away. On the way back into the scabbard the clip Slash passes a guard, the
@@ -357,30 +365,177 @@ func _sidestep(aside: float, pace: float) -> void:
 		var f := _foot(step_u - (0.0 if leads else STEP_AFTER))
 		var rest: Transform3D = rest_foot[n[0]]
 		var ankle := Vector3(n[1] * STEP_HOME + step_side * f.x, rest.origin.y + f.y, rest.origin.z + n[1] * 0.5)
-		var thigh := skel.find_bone("Thigh" + n[0])
-		var shin := skel.find_bone("Shin" + n[0])
-		var boot := skel.find_bone("Boot" + n[0])
-		var hip_g := skel.get_bone_global_pose(hips)
-		var top := hip_g * skel.get_bone_pose_position(thigh)
-		var l1 := skel.get_bone_pose_position(shin).length()
-		var l2 := skel.get_bone_pose_position(boot).length()
-		var line := ankle - top
-		var far := clampf(line.length(), 1.0, (l1 + l2) * 0.995)
-		line = line.normalized()
-		ankle = top + line * far
-		var pole := Vector3(n[1] * 0.28, 0.0, 1.0)
-		pole = (pole - line * line.dot(pole)).normalized()
-		var s := (far * far + l1 * l1 - l2 * l2) / (2.0 * far)
-		var knee := top + line * s + pole * sqrt(maxf(0.0, l1 * l1 - s * s))
-		var tq := skel.get_bone_global_rest(thigh).basis.get_rotation_quaternion()
-		var sq := skel.get_bone_global_rest(shin).basis.get_rotation_quaternion()
-		tq = Quaternion((tq * skel.get_bone_pose_position(shin)).normalized(), (knee - top).normalized()) * tq
-		sq = Quaternion((sq * skel.get_bone_pose_position(boot)).normalized(), (ankle - knee).normalized()) * sq
 		var air := f.y / STEP_LIFT
 		var bq := Quaternion(Vector3.UP, n[1] * 0.20) * Quaternion(Vector3.BACK, -step_side * 0.16 * air) * Quaternion(Vector3.RIGHT, 0.22 * air) * rest.basis.get_rotation_quaternion()
-		_turn_to(thigh, tq, hip_g.basis.get_rotation_quaternion(), w)
-		_turn_to(shin, sq, tq, w)
-		_turn_to(boot, bq, sq, w)
+		_leg(n[0], ankle, Vector3(n[1] * 0.28, 0.0, 1.0), bq, 0.0, w)
+
+func _leg(side: String, ankle: Vector3, pole: Vector3, boot_turn: Quaternion, hangs: float, w: float) -> void:
+	# thigh and shin so that the ankle is at `ankle` (skeleton space), the knee towards `pole`.
+	# hangs: 0 = the boot has the direction boot_turn, 1 = it keeps boot_turn relative to the shin.
+	var thigh := skel.find_bone("Thigh" + side)
+	var shin := skel.find_bone("Shin" + side)
+	var boot := skel.find_bone("Boot" + side)
+	var hip_g := skel.get_bone_global_pose(skel.find_bone("Hips"))
+	var top := hip_g * skel.get_bone_pose_position(thigh)
+	var l1 := skel.get_bone_pose_position(shin).length()
+	var l2 := skel.get_bone_pose_position(boot).length()
+	var line := ankle - top
+	var far := clampf(line.length(), absf(l1 - l2) + 2.0, (l1 + l2) * 0.995)
+	line = line.normalized()
+	ankle = top + line * far
+	pole = (pole - line * line.dot(pole)).normalized()
+	var s := (far * far + l1 * l1 - l2 * l2) / (2.0 * far)
+	var knee := top + line * s + pole * sqrt(maxf(0.0, l1 * l1 - s * s))
+	# turned with the hips first, so an upside down leg does not twist
+	var rest_hips := skel.get_bone_global_rest(skel.find_bone("Hips")).basis.get_rotation_quaternion()
+	var turn := hip_g.basis.get_rotation_quaternion() * rest_hips.inverse()
+	var tq := turn * skel.get_bone_global_rest(thigh).basis.get_rotation_quaternion()
+	var sq := turn * skel.get_bone_global_rest(shin).basis.get_rotation_quaternion()
+	var rel := skel.get_bone_global_rest(shin).basis.get_rotation_quaternion()
+	tq = Quaternion((tq * skel.get_bone_pose_position(shin)).normalized(), (knee - top).normalized()) * tq
+	sq = Quaternion((sq * skel.get_bone_pose_position(boot)).normalized(), (ankle - knee).normalized()) * sq
+	var bq := boot_turn
+	if hangs > 0.0:
+		bq = bq.slerp((sq * rel.inverse() * boot_turn).normalized(), hangs)
+	_turn_to(thigh, tq, hip_g.basis.get_rotation_quaternion(), w)
+	_turn_to(shin, sq, tq, w)
+	_turn_to(boot, bq, sq, w)
+
+# ---- somersault backwards ------------------------------------------------------------------------------------------------------
+# B (C) while locked with the stick back, not in neutral (user 2026-12-22). Computed like the sidesteps: a table of key poses, the feet stay
+# planted until the take-off and from the landing on. The game moves him back, the height is only in the picture.
+const FLIP_UP := 7.0                  # take-off
+const FLIP_DOWN := 32.0               # the feet are back on the ground
+const FLIP_END := 45.0
+const FLIP_FREE := 38.0               # from here on he may act again
+const FLIP_WAY := 44.0                # units back
+const FLIP_HIGH := 17.0               # top of the arc
+const FLIP_SAFE := Vector2(2.0, 30.0) # nothing hurts him between these passes
+const FLIP_KEYS := {   # pass, value; angles in degrees, forward positive
+	"turn": [[0, 0], [5, 6], [7, -10], [11, -62], [16, -150], [21, -238], [26, -313], [30, -350], [32, -360], [45, -360]],
+	"dip": [[0, 0], [4, -3.7], [7, 0.9], [11, 0], [28, 0], [32, -0.6], [36, -4.0], [45, 0]],
+	"lean": [[0, 6], [4.5, 30], [7, -6], [10, -12], [16, 24], [21, 26], [27, 8], [32, 14], [36, 27], [45, 6]],
+	"head": [[0, 0], [4.5, -14], [8, -22], [14, 8], [21, 14], [26, -14], [31, -8], [36, -16], [45, 0]],
+	"leg": [[0, 1], [7, 1.0], [10, 0.92], [15, 0.52], [21, 0.50], [26, 0.74], [31, 0.93], [45, 0.93]],       # length hip - ankle
+	"swing": [[0, 0], [7, -6], [10, 12], [15, 74], [21, 80], [26, 48], [31, 10], [45, 0]],                   # legs before the body
+	"arm": [[0, -18], [3.5, 34], [8, -118], [11, -140], [16, -70], [21, -52], [26, -64], [32, -34], [36, -12], [45, -18]],
+	"elbow": [[0, -50], [4.5, -28], [8, -26], [12, -44], [17, -86], [22, -84], [28, -48], [34, -44], [45, -50]],
+	"spread": [[0, 14], [4.5, 22], [8, 16], [15, 20], [21, 26], [27, 46], [33, 42], [45, 14]]}
+var flip_f := -1.0
+var flip_dir := Vector2.ZERO
+var flip_wish := 0                    # passes the button press is still remembered
+var dodge_held := false
+var flip_rest := 0
+
+func _untouchable() -> bool:
+	return flip_f >= FLIP_SAFE.x and flip_f <= FLIP_SAFE.y
+
+func _flipping() -> bool:
+	return flip_f >= 0.0 and flip_f < FLIP_FREE
+
+func _curve(name: String, t: float) -> float:
+	# smooth through the keys, flat where they turn round
+	var k: Array = FLIP_KEYS[name]
+	if t <= k[0][0]: return k[0][1]
+	if t >= k[-1][0]: return k[-1][1]
+	var i := 0
+	while k[i + 1][0] < t: i += 1
+	var slope := func(j: int) -> float:
+		if j <= 0 or j >= k.size() - 1: return 0.0
+		var a: float = float(k[j][1] - k[j - 1][1]) / (k[j][0] - k[j - 1][0])
+		var b: float = float(k[j + 1][1] - k[j][1]) / (k[j + 1][0] - k[j][0])
+		return 0.0 if a * b <= 0.0 else 2.0 * a * b / (a + b)
+	var h: float = k[i + 1][0] - k[i][0]
+	return hermite(k[i][1], slope.call(i) * h, k[i + 1][1], slope.call(i + 1) * h, (t - k[i][0]) / h)
+
+func hermite(a: float, ma: float, b: float, mb: float, x: float) -> float:
+	return a * (1.0 + 2.0 * x) * (1.0 - x) * (1.0 - x) + ma * x * (1.0 - x) * (1.0 - x) + b * x * x * (3.0 - 2.0 * x) + mb * x * x * (x - 1.0)
+
+func _update_dodge() -> void:
+	var held := Input.is_key_pressed(KEY_C) or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
+	if testing:
+		held = not script_steps.is_empty() and script_steps[0][3] == 5      # button 5 of the input script
+	if held and not dodge_held:
+		flip_wish = 9
+	dodge_held = held
+	flip_wish = maxi(0, flip_wish - 1)
+	flip_rest = maxi(0, flip_rest - 1)
+	if flip_f >= 0.0:
+		flip_f += 1.0
+		if flip_f > FLIP_END:
+			flip_f = -1.0
+		elif flip_f == FLIP_UP:
+			_play("jump")
+		elif flip_f == FLIP_DOWN:
+			_play("land")
+			flip_rest = 10
+	if flip_wish > 0 and flip_f < 0.0 and flip_rest == 0 and not lock.is_empty() and grounded and leaving == "" and walk_left == 0 and (cut == "" or cut_f >= CUTS[cut]["lock"]):
+		var mv: Vector2 = super._stick() if not testing else Vector2(script_steps[0][1], script_steps[0][2])
+		if mv.y > 0.4 and mv.y >= absf(mv.x):            # only with the stick back (user); to the sides the roll will come here
+			flip_wish = 0
+			flip_f = 0.0
+			flip_dir = -_flat(lock).normalized()
+			cut = ""
+			cut_queued = false
+	if flip_f > FLIP_UP - 1.0 and flip_f <= FLIP_DOWN:
+		var v := flip_dir * FLIP_WAY / (FLIP_DOWN - FLIP_UP + 1.0)
+		if _ground_at(pos.x + v.x, pos.y, pos.z, true) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
+		if _ground_at(pos.x, pos.y + v.y, pos.z, true) != null and _npc_at(pos.x, pos.y + v.y, pos.z, {}) == null: pos.y += v.y
+
+func _pose_flip() -> void:
+	if flip_f < 0.0:
+		return
+	var t := flip_f
+	var w := smoothstep(0.0, 3.0, t) * (1.0 - smoothstep(FLIP_FREE, FLIP_END, t))
+	var hips := skel.find_bone("Hips")
+	var body := skel.find_bone("Body")
+	var head := skel.find_bone("Head")
+	var flight := clampf((t - FLIP_UP) / (FLIP_DOWN - FLIP_UP), 0.0, 1.0)
+	var high := 4.0 * FLIP_HIGH * flight * (1.0 - flight)
+	var air := smoothstep(FLIP_UP - 1.0, FLIP_UP + 2.0, t) * (1.0 - smoothstep(FLIP_DOWN - 3.0, FLIP_DOWN, t))
+	# he turns about the middle of his weight, a little above the hips
+	var turn := Quaternion(Vector3.RIGHT, deg_to_rad(_curve("turn", t)))
+	var hip_rest := skel.get_bone_global_rest(hips)
+	var over := Vector3(0, 3.6 * air, 0)
+	var middle := hip_rest.origin + over + Vector3(0, _curve("dip", t) + high, 0)
+	var hip_at := middle - turn * over
+	var hip_rot := (turn * hip_rest.basis.get_rotation_quaternion()).normalized()
+	skel.set_bone_pose_position(hips, skel.get_bone_pose_position(hips).lerp(hip_at, w))
+	skel.set_bone_pose_rotation(hips, _long_way(skel.get_bone_pose_rotation(hips), hip_rot, w))
+	var hq := skel.get_bone_global_pose(hips).basis.get_rotation_quaternion()
+	var lean := turn * Quaternion(Vector3.RIGHT, deg_to_rad(_curve("lean", t)))
+	_turn_to(body, (lean * skel.get_bone_global_rest(body).basis.get_rotation_quaternion()).normalized(), hq, w)
+	var bq := skel.get_bone_global_pose(body).basis.get_rotation_quaternion()
+	_turn_to(head, (lean * Quaternion(Vector3.RIGHT, deg_to_rad(_curve("head", t))) * skel.get_bone_global_rest(head).basis.get_rotation_quaternion()).normalized(), bq, w)
+	for n in [[".L", 1.0], [".R", -1.0]]:
+		var side: float = n[1]
+		# arms: swing, tuck, open; the sword arm stays wider away from the body
+		var up := skel.find_bone("Upper arm" + n[0])
+		var fore := skel.find_bone("Forearm" + n[0])
+		var blade := 1.0 if side < 0.0 and sword == "ready" else 0.0
+		var spread := deg_to_rad(_curve("spread", t) + 24.0 * blade * air)
+		var raise := deg_to_rad(_curve("arm", t) * (1.0 - 0.25 * blade * air))
+		var uq := (lean * Quaternion(Vector3.BACK, side * spread) * Quaternion(Vector3.RIGHT, raise) * skel.get_bone_global_rest(up).basis.get_rotation_quaternion()).normalized()
+		_turn_to(up, uq, bq, w)
+		uq = skel.get_bone_global_pose(up).basis.get_rotation_quaternion()
+		var fq := (lean * Quaternion(Vector3.BACK, side * spread) * Quaternion(Vector3.RIGHT, raise + deg_to_rad(_curve("elbow", t) * (1.0 - 0.45 * blade * air))) * skel.get_bone_global_rest(fore).basis.get_rotation_quaternion()).normalized()
+		_turn_to(fore, fq, uq, w)
+		# legs: planted, or drawn in and stretched out again in the space of the turning body
+		var rest := skel.get_bone_global_rest(skel.find_bone("Boot" + n[0]))
+		var thigh := skel.find_bone("Thigh" + n[0])
+		var top := skel.get_bone_global_pose(hips) * skel.get_bone_pose_position(thigh)
+		var length := skel.get_bone_pose_position(skel.find_bone("Shin" + n[0])).length() + skel.get_bone_pose_position(skel.find_bone("Boot" + n[0])).length()
+		var swing := deg_to_rad(_curve("swing", t) + side * 5.0 * air)
+		var free := top + turn * (Vector3(side * 0.05, -cos(swing), sin(swing)).normalized() * length * _curve("leg", t))
+		var ground := Vector3(side * 3.0, rest.origin.y, rest.origin.z + side * 0.6)
+		var planted := Quaternion(Vector3.UP, side * 0.16) * rest.basis.get_rotation_quaternion()
+		var hanging := Quaternion(Vector3.RIGHT, 0.55) * rest.basis.get_rotation_quaternion()
+		_leg(n[0], ground.lerp(free, air), (turn * Vector3(side * 0.22, 0.12, 1.0)), planted.slerp(hanging, air), air, w)
+	if sword != "":
+		_hold_blade(1.0)
+
+func _long_way(from: Quaternion, to: Quaternion, w: float) -> Quaternion:
+	return to if w >= 1.0 else from.slerp(to, w).normalized()
 
 # ---- Friday and the light over the enemy ---------------------------------------------------------------------------------
 func _hover_place() -> Vector3:
