@@ -27,7 +27,7 @@ const CUTS := {
 	"Slash": {"lock": 17, "in": 37, "down": 46, "end": 60, "arc": Vector2(4.5, 19.6), "stroke": "Wide", "follow": "SlashBack", "open": 21.0, "until": 33.0, "ready": 40.0},
 	"SlashBack": {"lock": 15, "in": 29, "down": 38, "end": 52, "arc": Vector2(1.0, 18.1), "stroke": "Back", "follow": "SlashDown", "open": 19.0, "until": 29.0, "ready": 32.0},
 	"SlashDown": {"lock": 28, "in": 38, "down": 47, "end": 61, "arc": Vector2(13.0, 23.6), "stroke": "Down", "follow": "", "open": 999.0, "until": 0.0, "ready": 54.0}}
-# Fight feel (user 2026-12-22: 'a bit stiff'). Five parts, each can be switched off (R1 = all, lock.gd); with all off everything is as before.
+# Fight feel (user 2026-12-22: 'a bit stiff'). Five parts, each can be switched off (R3 = all, lock.gd); with all off everything is as before.
 #   hit = freeze, sparks, shake of the camera and the pad (training.gd)   early = a press a little too early or too late still counts
 #   step = strokes 1 and 2 carry him towards the enemy                    dodge = roll / somersault cut a stroke short once it has hit
 #   run = short run-up and braking
@@ -413,7 +413,8 @@ func _fighting() -> bool:             # lock.gd: an enemy is locked on, X always
 	return false
 
 func _zoom() -> float:
-	return Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
+	# L1 out, R1 in (user 2026-12-22: L2 is the lock-on alone, R2 stays free)
+	return float(Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER))
 
 func _carrier():
 	# the person / animal Nigel stands on (his feet on its top, boxes overlapping)
@@ -1471,7 +1472,7 @@ func _update_label() -> void:
 			break
 	if talk_mode == "" and _person_ahead():
 		where += "\nX / T: talk   Y / R: Friday"
-	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   X: sword / talk (F / T)   Y / R: Friday\nRight stick / mouse: camera   L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
+	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   X: sword / talk (F / T)   Y / R: Friday\nRight stick / mouse: camera   L1 R1 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
 
 func _parse_input_script() -> void:
 	# test aid: LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..." (stick in camera terms, button 1 = jump, 2 = sword; e.g. 120:0:-1:0 = 120 passes up)

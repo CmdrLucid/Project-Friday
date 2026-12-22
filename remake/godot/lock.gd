@@ -34,23 +34,7 @@ func _fighting() -> bool:
 func _lock_button() -> bool:
 	if testing:
 		return lock_script.size() == 2 and pass_no >= int(lock_script[0]) and pass_no < int(lock_script[1])
-	# L2 is lock and zoom (user: only L2 / R2 zoom): what a press means depends on an enemy being in reach when it starts
-	if Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) < 0.3:
-		l2_role = ""
-	elif l2_role == "":
-		l2_role = "zoom" if _choose(pos, REACH).is_empty() else "lock"
-	return Input.is_key_pressed(KEY_SHIFT) or l2_role == "lock"
-
-var l2_role := ""
-var r2_down := false
-var r2_way := -1.0
-func _zoom() -> float:
-	var r2 := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)
-	var near := not _choose(pos, REACH).is_empty()
-	if r2 > 0.3 and not r2_down:
-		r2_way = -r2_way if near else 1.0                # near enemies L2 is taken: every press of R2 turns the direction
-	r2_down = r2 > 0.15
-	return r2 * r2_way - (Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) if l2_role == "zoom" else 0.0)
+	return Input.is_key_pressed(KEY_SHIFT) or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.3      # L2 only locks, the zoom is on L1 / R1 (user 2026-12-22)
 
 func _flat(d: Dictionary) -> Vector2:
 	return Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
@@ -143,18 +127,18 @@ func _busy() -> bool:
 func _cut_goal() -> Vector2:
 	return Vector2.ZERO if lock.is_empty() else _flat(lock)
 
-# R1 = the whole fight feel on / off, L1 = shaking on / off, keys 1 .. 5 = its parts (massan.gd `feel`)
+# Right stick pressed (R3) = the whole fight feel on / off, left stick pressed (L3) = shaking on / off, keys 1 .. 5 = its parts (massan.gd `feel`)
 const PARTS := ["hit", "early", "step", "dodge", "run"]
 func _unhandled_input(ev: InputEvent) -> void:
 	super(ev)
 	if testing:
 		return
 	if ev is InputEventJoypadButton and ev.pressed:
-		if ev.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+		if ev.button_index == JOY_BUTTON_RIGHT_STICK:
 			var on := not PARTS.any(func(k): return feel[k])
 			for k in PARTS:
 				feel[k] = on
-		elif ev.button_index == JOY_BUTTON_LEFT_SHOULDER:
+		elif ev.button_index == JOY_BUTTON_LEFT_STICK:
 			feel.shake = not feel.shake
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode >= KEY_1 and ev.keycode <= KEY_5:
 		var k: String = PARTS[ev.keycode - KEY_1]
@@ -163,7 +147,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _feel_line() -> String:
 	var on := PARTS.filter(func(k): return feel[k])
 	var what := "NEW" if on.size() == PARTS.size() else "OLD" if on.is_empty() else ", ".join(on)
-	return "\nR1: fight feel %s   L1: shaking %s   keys 1-5: hit, early press, step, dodge, run" % [what, "on" if feel.shake else "off"]
+	return "\nR3 (press right stick): fight feel %s   L3 (left stick): shaking %s   keys 1-5: hit, early press, step, dodge, run" % [what, "on" if feel.shake else "off"]
 
 func _update_label() -> void:
 	super()
@@ -778,7 +762,12 @@ func _hero_point() -> Vector3:
 
 func _process(dt: float) -> void:
 	var held := yaw
+	var before := dist
 	super(dt)
+	if not lock.is_empty() and dist != before:
+		# locked, the camera keeps both in view: no zoom that would only show after the fight
+		var low := 7.5 + Vector2(lock_at.x - pos.x, lock_at.y - pos.y).length() / CELL * 0.75
+		dist = maxf(dist, minf(before, low)) if dist < before else maxf(dist, low)
 	lock_mix = move_toward(lock_mix, 0.0 if lock.is_empty() else 1.0, dt * 3.0)
 	if lock_mix <= 0.0:
 		return
