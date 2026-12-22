@@ -2880,3 +2880,13 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Shared room: schloss.json with room 1024 beside room_1024.json: a click replaced room_1024.json (md5 changed); now room_1025.json, the own file unchanged.
 - Fuzz: comp/gen.py OUT SEED N WILD + h.c (loop over files, address + undefined sanitizer): normal 450 rooms clean; broken 450: start cell outside -> read past hm[74][74] (ownroom_compose.c, start), clean after the fix. Old / new composer: all real rooms byte-identical, only random rooms with their start in a hole differ (the 3 start bytes).
 - After an own room -> own room door the room is loaded twice about 80 frames apart (plain and key doors, agent's log); not compared with an original door, no visible fault known.
+
+## 2026-12-22 (sixth room editor session): open points and the untested list (Deck; scripted editor, dummy-video game runs with RAM dumps; NOT played)
+- Build md5 76cc8e975e, LK_OWNFOE v43, verify_build 244 ok. Kit: ~/Project-Friday-Test/lktest/bugtest2 (bau.sh, namen.sh, t5.py for the editor; pr.py + p2 .. p12.py for the game; p16.py cards by pad).
+- Card names, step `names` of LANDSTALKER_RESCRIPT (card 46 wide): one line 190 .. 237 names too long per language (measured outside the drawing, font size not exact), two lines 35 (en) .. 109 (ru), after wider line + Japanese breaks 1 (ko) .. 88 (ru), after the card words 0 in all 9.
+- Gate and Nigel, hit boxes from RAM (room 1621, frame 1150): gate 103 centre 264,200, box F9..117 x B9..D7 (+-15); Nigel centre 264,220, box 101..10F x D5..E3 (+-7). Gate shut at distance 16 or 20: no step possible in any direction; at 24: free. Enemies: centre 8 away from the gate's = stuck (slime, orc, Miro), 24 away = free.
+- Entering through a gated exit before the fix: NE gate shut at frame 1111 with Nigel at Y 11.00 (corridor), SE at 1100 with X 23.06; after: 1138 / 1128, Nigel walks on to the middle.
+- Start cell beside a chest / crate at +x or +y of him: he stands ON it at the start (Z $20), walking against one from a distance blocks from all four sides at half a cell. Not a fault of the editor, not changed.
+- Waves (slimes, room 5 x 5): cleared at frame 1702 (3 x 2), 1742 (3 x 6 on two pages), 1439 (by an area); before v43 1454 / 2912 / 1782 (same end, the enemies' dice differ). In a 10 x 10 room the blind fighter never finished: one slime was left beside a gate, that is how the stuck enemy was found.
+- Old key door runs f2 / f0 on 5 kit walls with v43: Nigel's path and door lines identical.
+- Test trap: walk scripts without 'reached --frames' in the old log fall back to 1500 frames, a shorter log looks like a difference.

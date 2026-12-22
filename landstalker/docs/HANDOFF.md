@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 64-69
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1334-1345
-- 1. Where we are: lines 1346-1577
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1578-2114
-- 3. How the user works (important): lines 2115-2130
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2131-2155
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2156-2164
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2165-2170
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2171-2219
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2220-2229
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2230-2231
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2232-2234
-- NEXT STEPS, newest first: -495 1580, -494 1581, -493 1582, -491 1583, -490 1584, -489 1585, -485 1586, -492 1587, -488 1588, -487 1589
+- 1. Where we are: lines 1346-1578
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1579-2115
+- 3. How the user works (important): lines 2116-2131
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2132-2156
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2157-2165
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2166-2171
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2172-2220
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2221-2230
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2231-2232
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2233-2235
+- NEXT STEPS, newest first: -495 1581, -494 1582, -493 1583, -491 1584, -490 1585, -489 1586, -485 1587, -492 1588, -488 1589, -487 1590
 - Newest entries:
   - 0a782 line 201: 2026-12-22 night 5 (Deck, Opus lead, no agents; 3D remake only, the original game is untouched; Blender pic...
   - 0a781 line 202: 2026-12-22 night 4 (Deck, Opus lead, no agents; 3D remake only; scripted runs through every branch + pictur...
@@ -1344,6 +1344,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-22 (end of the SIXTH room editor session, dev 45f70832 + docs, Opus lead, no agents; build md5 76cc8e975e, LK_OWNROOM v46, LK_OWNFOE v43, verify_build 244 ok):** the open points of the bug test: card names on two lines, house door + exit one undo step, holes take away what stood there (0a778); the untested list worked off, two gate faults fixed (0a780). CHECKED BY CLAUDE ONLY (scripted editor, game runs with RAM dumps, pictures); PLAYED / CONFIRMED BY THE USER: nothing yet. ASKED: two rooms, the second with enemies and an exit with an iron gate: walk in, the gate shuts behind him, opens after the fight. Next question to him: house colours sheet, yes or no.
 - **2026-12-22 (end of the FIFTH room editor session, dev 119b1766 + docs, Opus lead + three Sonnet test agents; build md5 a1908bbd1f, LK_OWNROOM v46, LK_OWNFOE v42, verify_build 244 ok):** bug test of the whole room editor, 18 faults fixed (0a775). HEADLESS / PICTURES ONLY: everything; PLAYED / CONFIRMED BY THE USER: nothing yet (asked: a small room with one enemy and an exit with 'Iron gate in fights', does the gate open after the win?). Next: -494; proposed to the user, not answered yet: card names on the wall tab in full, then the sheet of house colours.
 - **2026-12-22 (end of the second fight session, dev c5513a6d + docs, Opus lead, no agents; 3D remake only, landstalker/ code untouched):** stab out of the combo (0a771), Friday's tail over the lip of the pack (0a772), narrow escape (0a773). PLAYED / CONFIRMED BY THE USER: stab out of the combo ('fuehlt sich gut an'), tail ('sieht gut aus'). CHECKED BY CLAUDE ONLY (scripted runs, pictures; switched off = same lines as before): the narrow escape.
 - **2026-12-22 (end of the FOURTH room editor session, dev 8451084f + docs, Opus lead, no agents; build md5 b9f6fb1279, LK_OWNROOM v45, verify_build 244 ok):** wall pictures fit any wall incl. cave walls, hedge, corner stones, garden stairs, gallery on columns (0a769). The user agreed to the three steps; the result was CHECKED BY CLAUDE ONLY (scripted editor, walks, lit GPU pictures), the overview picture was opened for him, no verdict yet, nothing played. Offered as next: test of the Windows package.
@@ -1578,7 +1579,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
 -495. **NEXT orc (0a782): (1) the user plays the orc ground (through the cave, the west gate of the slime ground) and says how the blow damage (1 / 2 / 3 hearts), their pace (0.30 units per pass) and the fall feel; his verdict on walk 2 and the trail (0a776) is still open. (2) After his OK add the three orc GLBs to `remake/tools/game_models.py` and `collect`. (3) Later: read EnemyAI_Orc1 $1A4CD6 for the real behaviour; slimes do not drop the bag yet.**
--494. **NEXT room editor (0a775): the user builds and plays (a fight room with iron gates first), says what he sees. Then: (1) HOUSE COLOURS (-475: a sheet of 6..8 variants), (2) DONE 0a778 (card names on two lines, door + exit one undo step, holes take what stood there), (3) Windows package test, (4) DONE 0a780 (untested list; two gate faults fixed).**
+-494. **NEXT room editor (0a775): the user builds and plays (two rooms; the second with enemies and an iron gate at the exit he comes in through: it must shut BEHIND him and open after the fight), says what he sees. Then: (1) HOUSE COLOURS (-475: a sheet of 6..8 variants), (2) DONE 0a778 (card names on two lines, door + exit one undo step, holes take what stood there), (3) Windows package test, (4) DONE 0a780 (untested list; two gate faults fixed).**
 -493. **NEXT Massan interiors (0a777, 0a779, 0a780, 0a781): (1) everything inside is built, approved and in git; carrying / buying / night / map work: he plays it and says how it feels (lifting time, walking speed with a load, golds at the start). (2) Priest for the church (ask for a reference picture), then the books on the lectern with the same shop.gd (healing, saving). (3) Frame rate, measured at the end of the session with less load (4 to 11, not fully quiet; 1280 x 800, no vsync): 593 58 to 61, 596 69, 597 67, 598 62 to 66, 600 55 to 63 = just at the target; make 593 and 600 cheaper (SSAO, MSAA, fire shadow) and measure once more on a quiet Deck. (4) Pockets in room 600; vase to lift (shop.gd can carry it), Life Stock = one more heart (with training.gd), saving. (5) slimes drop the money bag = golds.**
 -491. **Remake models in git (2026-12-22, user): 31 finished game models (30.6 MB) in `remake/models/`, tool `remake/tools/game_models.py` (collect / install / check, fixed list). Tested: the village started with only these files + the local ROM-built terrain, nothing missing. Every session that changes a loaded figure runs `collect` after his OK and extends the list. Never `held*` (his own likeness) and nothing built from the ROM height map. Open: a build of terrain + layout + room data on a fresh machine was not tried.**
 -490. **NEXT room editor (0a769): the user builds rooms and says what he sees (new: any wall picture on any wall incl. caves, hedge, corner stones, garden stairs, gallery). Then the open points of -489: (1) Windows package test, (2) iron gates + key doors in kit doors, (3) house COLOURS (-475).**

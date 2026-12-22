@@ -366,3 +366,4 @@
 - L2856: 2026-12-22 (third room editor session): Mercator castle, interiors, garden, dungeon, labyrinth, shrines (Deck; editor pictures, dummy-video walks, hidden-window GPU runs; NOT played; build md5 2a07effbfa)
 - L2866: 2026-12-22 (fourth room editor session): wall pictures for any wall, hedge, corner, garden stairs, gallery (Deck; editor pictures, dummy-video walks, hidden-window GPU runs, NOT played)
 - L2875: 2026-12-22 (fifth room editor session): bug test of the whole room editor (Deck; three Sonnet agents, scripted pictures, dummy-video runs, fuzz; NOT played)
+- L2884: 2026-12-22 (sixth room editor session): open points and the untested list (Deck; scripted editor, dummy-video game runs with RAM dumps; NOT played)

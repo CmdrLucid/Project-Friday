@@ -22,7 +22,7 @@
 
 A map of the game by area and source file, for finding your way in the code and for future modding. Names come from the lordmir/landstalker_disasm project; the **addresses** were computed for the US ROM (see INDEX.md 'Symbol rule' for how and how sure). A name tells what the original authors called a routine, not necessarily what we understood about it yet.
 
-Confidence tiers (entries): `auto-seq` 3227, `inferred` 1408, `auto-seq+xref` 1048, `auto-parent` 711, `verified` 308, `auto-xref` 17, `library` 11, `unknown` 2, `auto-xref-weak` 1.
+Confidence tiers (entries): `auto-seq` 3227, `inferred` 1408, `auto-seq+xref` 1048, `auto-parent` 711, `verified` 312, `auto-xref` 17, `library` 11, `unknown` 2, `auto-xref-weak` 1.
 
 Not covered: the sound driver (`code/audio` in the disassembly) is Z80 code in its own address space; it is not part of this 68K map.
 
@@ -830,8 +830,8 @@ g_Buffer `$FF2C00` (verified); g_InventoryMenuCursorRow `$FF2C06` (inferred); g_
 ### `own/RAM page FF3xxx`  (1)
 g_VdpQueueBuffer `$FF3900` (verified)
 
-### `own/RAM page FF5xxx`  (21)
-Player (Nigel) struct `$FF5400` (verified); Player_CellY `$FF5401` (verified); Player_RotationAndSize `$FF5404` (verified); Player_Height `$FF5405` (inferred); Player_TileWord `$FF5406` (verified); Player_XWord `$FF5414` (verified); Player_YWord `$FF5416` (verified); Player_JumpRate `$FF5421` (inferred); Player_GroundHeight `$FF5422` (verified); Player_GroundType `$FF5423` (verified); Player_AnimWord `$FF5424` (verified); Player_FrameWord `$FF5426` (verified); Player_ActionHigh `$FF542C` (inferred); Player_ActionLow `$FF542D` (inferred); PlayerSupportingEntity `$FF5430` (verified); Player_CurrentHealth `$FF543E` (verified); Player_MaxHealth `$FF547E` (verified); EntitySlot_1 `$FF5480` (inferred); EntitySlot_5 (observed: Massan village chicken) `$FF5700` (inferred); EntitySlot_10 (observed: Massan village dog) `$FF5980` (inferred); g_BlockTileTable `$FF5C02` (verified)
+### `own/RAM page FF5xxx`  (25)
+Player (Nigel) struct `$FF5400` (verified); Player_CellY `$FF5401` (verified); Player_RotationAndSize `$FF5404` (verified); Player_Height `$FF5405` (inferred); Player_TileWord `$FF5406` (verified); Player_XWord `$FF5414` (verified); Player_YWord `$FF5416` (verified); Player_HitBoxXStart `$FF5418` (verified); Player_HitBoxXEnd `$FF541A` (verified); Player_HitBoxYStart `$FF541C` (verified); Player_HitBoxYEnd `$FF541E` (verified); Player_JumpRate `$FF5421` (inferred); Player_GroundHeight `$FF5422` (verified); Player_GroundType `$FF5423` (verified); Player_AnimWord `$FF5424` (verified); Player_FrameWord `$FF5426` (verified); Player_ActionHigh `$FF542C` (inferred); Player_ActionLow `$FF542D` (inferred); PlayerSupportingEntity `$FF5430` (verified); Player_CurrentHealth `$FF543E` (verified); Player_MaxHealth `$FF547E` (verified); EntitySlot_1 `$FF5480` (inferred); EntitySlot_5 (observed: Massan village chicken) `$FF5700` (inferred); EntitySlot_10 (observed: Massan village dog) `$FF5980` (inferred); g_BlockTileTable `$FF5C02` (verified)
 
 ### `own/RAM page FF7xxx`  (1)
 g_MapForeground `$FF7C02` (verified)
