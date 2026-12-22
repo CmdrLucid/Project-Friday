@@ -17,7 +17,9 @@ const SAFE := 63
 const CAVE := Rect2(419, 138, 40, 44)
 const START := Vector2(431, 160)      # in the cave mouth
 const LENGTH := {"Stand": 96, "Walk": 44, "Wobble": 64, "Jump": 68, "Hit": 34, "Burst": 12}
-const WINDUP := 28.0                  # passes a slime crouches before it jumps
+const WINDUP := 25.0                  # passes a slime crouches before it jumps
+const NOTICE := 170.0                # a slime this near goes for Nigel (user 2026-12-22: a bit more aggressive)
+const ATTACKERS := 2                 # so many may jump at the same time
 const AGAIN := 420                    # passes until a popped slime comes back
 
 var foes: Array[Dictionary] = []
@@ -229,7 +231,7 @@ func _show_hearts() -> void:
 func _update_label() -> void:
 	if label == null:
 		return
-	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   hold L2 / Shift: lock on (right stick / Tab: next one)\nL1 + L2 R2 / wheel: zoom   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
+	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   hold L2 / Shift: lock on (right stick / Tab: next one)\nR2 / wheel: zoom (press again: back)   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
 
 # ---- slimes ----------------------------------------------------------------------------------------------------------
 func _solid(p: Vector3) -> bool:
@@ -269,7 +271,8 @@ func _act(d: Dictionary, what: String) -> void:
 	d.act = what
 	d.f = 0.0
 	if what == "Stand":
-		d.wait = dice.randi_range(40, 130)
+		var near := Vector2(pos.x - d.pos.x, pos.y - d.pos.y).length() < NOTICE
+		d.wait = dice.randi_range(14, 52) if near else dice.randi_range(40, 130)
 
 func _slide(d: Dictionary, v: Vector2) -> bool:
 	# one step of a slime: walls and other slimes stop it; Nigel stops it and is hurt (EntityMoveStep_ContactDamage)
@@ -304,20 +307,27 @@ func _update_npcs() -> void:
 			"Stand":
 				d.wait -= 1
 				if d.wait <= 0:
-					# Bubble1 (white) only wanders, Bubble2 / 3 also jump at Nigel; more often than in the original, this is practice
-					var near := to.length() < 104.0 and leaving == "" and walk_left == 0
+					# Bubble1 (white) only wanders in the original, Bubble2 / 3 also jump at Nigel. Here all of them attack, the white ones less often.
+					var near := to.length() < NOTICE and leaving == "" and walk_left == 0
+					var busy := foes.filter(func(o): return o.act == "Jump").size()
 					var chance := dice.randf()
-					if near and d.type != 60 and chance < 0.55:
+					if near and to.length() < 112.0 and busy < ATTACKERS and chance < (0.42 if d.type == 60 else 0.78):
 						d.dir = to.normalized()
 						_act(d, "Jump")
-					elif chance < 0.78:
-						d.dir = to.normalized() if near and dice.randf() < 0.5 else Vector2.from_angle(dice.randi_range(0, 3) * PI / 2)
+					elif near and chance < 0.93:
+						d.dir = to.normalized().rotated(dice.randf_range(-0.5, 0.5))      # closes in, not all on one line
+						_act(d, "Walk")
+					elif chance < 0.75:
+						d.dir = Vector2.from_angle(dice.randi_range(0, 3) * PI / 2)
 						_act(d, "Walk")
 					else:
 						_act(d, "Wobble")
 			"Walk":
 				d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.18)
 				d.f += 1.0                    # twice the speed of the study: 14 units in 44 passes
+				if to.length() < NOTICE:
+					d.f += 1.0                # after Nigel it hurries
+					_slide(d, d.dir * 7.0 / 44.0)
 				_slide(d, d.dir * 7.0 / 22.0)
 				if d.f >= 88:
 					_act(d, "Stand")
@@ -332,7 +342,7 @@ func _update_npcs() -> void:
 				var t := clampf((d.f - WINDUP) / 31.0, 0.0, 1.0)
 				d.pos.z = 64.0 * t * (1.0 - t)
 				if t > 0.0 and t < 1.0:
-					_slide(d, d.dir * 1.25)
+					_slide(d, d.dir * 1.5)
 				if d.f >= 55 + WINDUP: _act(d, "Stand")
 			"Hit":
 				d.pos.z = maxf(0.0, d.pos.z - 3.0)

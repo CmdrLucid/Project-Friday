@@ -345,9 +345,6 @@ func _fighting() -> bool:             # lock.gd: an enemy is locked on, X always
 	return false
 
 func _zoom() -> float:
-	# L1 held + L2 / R2 (user 2026-12-22: L2 alone locks on to an enemy)
-	if not Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER):
-		return 0.0
 	return Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
 
 func _carrier():
@@ -1314,7 +1311,7 @@ func _update_label() -> void:
 			break
 	if talk_mode == "" and _person_ahead():
 		where += "\nX / T: talk   Y / R: Friday"
-	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   X: sword / talk (F / T)   Y / R: Friday\nRight stick / mouse: camera   L1 + L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
+	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   X: sword / talk (F / T)   Y / R: Friday\nRight stick / mouse: camera   L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
 
 func _parse_input_script() -> void:
 	# test aid: LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..." (stick in camera terms, button 1 = jump, 2 = sword; e.g. 120:0:-1:0 = 120 passes up)
