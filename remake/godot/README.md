@@ -158,3 +158,15 @@ Y / R calls her out of the pack, again sends her back (talking is X / T only sin
 - Then the game carries her body point (`BODY + OUT_AWAY`, printed by anim02.py) in a bow to her place, `Out` turns into pass 0 of `Fly` by pass 84. The return is the same backwards.
 - While she is out there is no Idle, and the tail on the pack is inside. Called during the peek: she ducks first, then comes. Test aid: button 4 in `LANDSTALKER_GODOT_INPUT`.
 - Known: for a few passes around the push-off the end of her tail passes through the side pocket.
+
+## Lock-on and buttons (2026-12-22, `lock.gd`, review open)
+
+User's plan for the fight: lock on with L2, Friday over the enemy, dodge with B (roll over the shoulder to the sides, somersault backwards; nothing forward while locked; without a lock the roll goes where he runs). Done so far: buttons, lock-on, steps around the enemy. Next: somersault, then the roll as a preview for him.
+
+- Buttons: X = talk in front of a person, else sword, and always the sword while locked (`_buttons()` in `massan.gd`, a press keeps its meaning until released). Y Friday, A jump, B is free for the dodge. L2 held = lock on, L1 + L2 / R2 = zoom. L1 / R1 no longer turn the camera. Keys: F sword, T talk, Shift lock, Tab next enemy. `TOGGLE` in `lock.gd` is meant as a later option (user: press on / press off).
+- `lock.gd` extends `place.gd`, a scene names its enemies in `_targets()`. Nearest and most ahead wins, right stick aside = neighbour on that side, a beaten enemy hands over to the next one. Up / down on the stick = towards / away, sideways = around the enemy on a circle.
+- Legs and body: Nigel's node faces the enemy, the hips turn up to 80 degrees into the way and the body turns back, more than 100 degrees off the stride runs backwards. No new clips.
+- Camera: at most 26 degrees beside the line Nigel - enemy, looks between both, moves back with their distance, and stops in front of rock (`_solid()`, free camera too).
+- Friday: `_hover_place()` is over the enemy. She needs 2.2 seconds from the pack, until then a small light shows the choice at once. 75 passes after the lock she goes home, if the lock had called her.
+- Slimes crouch 28 passes before a jump (was 13), for the last third their direction is settled, so it can be dodged.
+- Test aid: `LANDSTALKER_GODOT_LOCK=from:to` (passes) holds L2 in a scripted run.

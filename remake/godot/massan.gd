@@ -123,6 +123,7 @@ var talk_mode := ""                    # "" / type / wait / choice
 var talk_yes := true
 var talk_asked := false
 var act_held := false
+var x_role := ""
 var music: AudioStreamPlayer
 var sfx := {}                         # name -> AudioStreamPlayer (original effects, tools/game_sounds.py)
 var clip := ""
@@ -324,6 +325,31 @@ func _stick() -> Vector2:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN): mv.y += 1
 	return mv.limit_length(1.0)
 
+func _buttons() -> Array:
+	# [jump, sword, talk]. X is both (user 2026-12-22): talk in front of a person, else the sword; what a press means is settled when it starts.
+	if testing:
+		return [false, false, false]
+	var x := Input.is_joy_button_pressed(0, JOY_BUTTON_X)
+	if not x:
+		x_role = ""
+	elif x_role == "":
+		x_role = "talk" if talk_mode != "" or (not _fighting() and _person_ahead()) else "sword"
+	return [Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A),
+		Input.is_key_pressed(KEY_F) or x_role == "sword",
+		Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_ENTER) or x_role == "talk"]
+
+func _guide(mv: Vector2) -> Vector2:     # lock.gd: the stick means towards / around the enemy
+	return mv
+
+func _fighting() -> bool:             # lock.gd: an enemy is locked on, X always strikes
+	return false
+
+func _zoom() -> float:
+	# L1 held + L2 / R2 (user 2026-12-22: L2 alone locks on to an enemy)
+	if not Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER):
+		return 0.0
+	return Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
+
 func _carrier():
 	# the person / animal Nigel stands on (his feet on its top, boxes overlapping)
 	for d in npcs:
@@ -341,12 +367,13 @@ func _physics_process(_dt: float) -> void:
 		if step.length() > 0.0 and _ground_at(pos.x + step.x, pos.y + step.y, pos.z, true) != null:
 			pos += Vector3(step.x, step.y, 0.0)
 	var mv := _stick()
-	var jump := not testing and (Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A))
-	var slash := not testing and (Input.is_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_B))
-	var act := not testing and (Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_ENTER) or Input.is_joy_button_pressed(0, JOY_BUTTON_X))
+	var pressed := _buttons()
+	var jump: bool = pressed[0]
+	var slash: bool = pressed[1]
+	var act: bool = pressed[2]
 	if not script_steps.is_empty():
 		var st: Array = script_steps[0]
-		mv = Vector2(st[1], st[2])
+		mv = _guide(Vector2(st[1], st[2]))
 		jump = st[3] == 1
 		slash = st[3] == 2
 		act = st[3] == 3
@@ -1225,7 +1252,7 @@ func _process(dt: float) -> void:
 		return
 	var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
-	var zt := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
+	var zt := _zoom()
 	if abs(rx) > 0.15: yaw -= rx * 120.0 * dt
 	if abs(ry) > 0.15: pitch -= ry * 80.0 * dt
 	if abs(zt) > 0.1: dist *= 1.0 - zt * 1.2 * dt
@@ -1266,8 +1293,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 		pitch -= ev.relative.y * 0.3
 	elif ev is InputEventJoypadButton and ev.pressed:
 		match ev.button_index:
-			JOY_BUTTON_LEFT_SHOULDER: yaw += 45.0
-			JOY_BUTTON_RIGHT_SHOULDER: yaw -= 45.0
 			JOY_BUTTON_BACK: help.visible = not help.visible
 			JOY_BUTTON_START: get_tree().quit()
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
@@ -1289,7 +1314,7 @@ func _update_label() -> void:
 			break
 	if talk_mode == "" and _person_ahead():
 		where += "\nX / T: talk   Y / R: Friday"
-	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   B / F: sword   X / T: talk   Y / R: Friday\nRight stick / mouse: camera   L1 R1 / Q E: turn   L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
+	label.text = "Massan  cell %d, %d  height %d  %d fps%s\nLeft stick / WASD: walk   A / Space: jump   X: sword / talk (F / T)   Y / R: Friday\nRight stick / mouse: camera   L1 + L2 R2 / wheel: zoom   Select / H: help   Start / Esc: quit" % [c.x, c.y, int(pos.z / 16.0), Engine.get_frames_per_second(), where]
 
 func _parse_input_script() -> void:
 	# test aid: LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..." (stick in camera terms, button 1 = jump, 2 = sword; e.g. 120:0:-1:0 = 120 passes up)

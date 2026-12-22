@@ -1,4 +1,4 @@
-extends "res://place.gd"
+extends "res://lock.gd"
 # Training ground behind Massan's cave (2026-12-22, own design, not a room of the original): Nigel's combo against slimes.
 # Numbers of the original (read from the ROM / disassembly): hits needed = health / damage; at 4 hearts one stroke does
 # 256 + 0..95 (CalculatePlayerDamageOutput, defence of the slimes is eaten by the minimum), white slime 2 x 256, blue 4 x 256,
@@ -17,6 +17,7 @@ const SAFE := 63
 const CAVE := Rect2(419, 138, 40, 44)
 const START := Vector2(431, 160)      # in the cave mouth
 const LENGTH := {"Stand": 96, "Walk": 44, "Wobble": 64, "Jump": 68, "Hit": 34, "Burst": 12}
+const WINDUP := 28.0                  # passes a slime crouches before it jumps
 const AGAIN := 420                    # passes until a popped slime comes back
 
 var foes: Array[Dictionary] = []
@@ -228,9 +229,16 @@ func _show_hearts() -> void:
 func _update_label() -> void:
 	if label == null:
 		return
-	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   B / F: sword, three times in rhythm = combo\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
+	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   hold L2 / Shift: lock on (right stick / Tab: next one)\nL1 + L2 R2 / wheel: zoom   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
 
 # ---- slimes ----------------------------------------------------------------------------------------------------------
+func _solid(p: Vector3) -> bool:
+	# the turned rock: east face about x 25, it comes forward beside the fences (measured on the model)
+	return p.z < 190.0 and (p.x > 400.0 or (p.y > 288.0 and p.x > 312.0) or (p.y < 14.0 and p.x > 334.0))
+
+func _targets() -> Array:
+	return foes.filter(func(d): return d.act not in ["Burst", "Born"])
+
 func _new_foe(base: String, kind: int, at: Vector3) -> void:
 	var n := _load_glb(base.path_join("game/near/slime/Slime.glb"))
 	if n == null:
@@ -316,12 +324,16 @@ func _update_npcs() -> void:
 			"Wobble":
 				if d.f >= 64: _act(d, "Stand")
 			"Jump":
+				# The study's crouch takes 13 passes, too short to answer (user 2026-12-22: Nigel shall dodge). Here WINDUP: it goes
+				# down slowly and still turns to Nigel, for the last part its direction is settled.
+				if d.f < WINDUP * 0.7:
+					d.dir = to.normalized()
 				d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.25)
-				var t := clampf((d.f - 13.0) / 31.0, 0.0, 1.0)
+				var t := clampf((d.f - WINDUP) / 31.0, 0.0, 1.0)
 				d.pos.z = 64.0 * t * (1.0 - t)
 				if t > 0.0 and t < 1.0:
 					_slide(d, d.dir * 1.25)
-				if d.f >= 68: _act(d, "Stand")
+				if d.f >= 55 + WINDUP: _act(d, "Stand")
 			"Hit":
 				d.pos.z = maxf(0.0, d.pos.z - 3.0)
 				if d.f >= 34: _act(d, "Stand")
@@ -343,6 +355,8 @@ func _update_npcs() -> void:
 				if d.f >= 30: _act(d, "Stand")
 		var show: String = "Stand" if d.act == "Born" else d.act
 		var f: float = minf(d.f, 12.0) if show == "Burst" else fposmod(d.f, LENGTH[show]) if show in ["Stand", "Walk"] else minf(d.f, LENGTH[show])
+		if show == "Jump":
+			f = d.f * 13.0 / WINDUP if d.f < WINDUP else minf(d.f - WINDUP + 13.0, 68.0)
 		d.ap.play(show)
 		d.ap.seek(f / 60.0, true)
 		Slime.follow(d.seen)
@@ -398,6 +412,8 @@ func _strike() -> void:
 
 func _aim() -> void:
 	# a stroke turns Nigel towards the nearest slime roughly ahead of him (up to 50 degrees)
+	if not lock.is_empty():
+		return                            # lock.gd keeps him turned to that one
 	var best := 56.0
 	var want := facing
 	for d in foes:

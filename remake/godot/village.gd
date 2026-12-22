@@ -1,4 +1,4 @@
-extends "res://place.gd"
+extends "res://lock.gd"
 # Massan with its cave open. User 2026-12-22: the cave leads to the training ground for now (in the original it does not).
 const CAVE := Rect2(48, 330, 13, 44)  # height map units: cells (3, 21) and (3, 22)
 
