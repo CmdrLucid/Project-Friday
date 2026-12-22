@@ -475,7 +475,7 @@ func _setup_hurt() -> void:
 	var a := hero_ap.get_animation("Hit")
 	for t in a.get_track_count():
 		var b := skel.find_bone(a.track_get_path(t).get_concatenated_subnames())
-		if b >= 0 and a.track_get_type(t) in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D]:
+		if b >= 0 and skel.get_bone_name(b) != "Blade" and a.track_get_type(t) in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D]:
 			hurt_tracks.append([t, a.track_get_type(t), b])
 
 func _pose_hero() -> void:
@@ -493,3 +493,5 @@ func _pose_hero() -> void:
 			skel.set_bone_pose_rotation(e[2], skel.get_bone_pose_rotation(e[2]).slerp(a.rotation_track_interpolate(e[0], hurt_f / 60.0), w))
 		else:
 			skel.set_bone_pose_position(e[2], skel.get_bone_pose_position(e[2]).lerp(a.position_track_interpolate(e[0], hurt_f / 60.0), w))
+	if sword == "ready":
+		_hold_blade(1.0)

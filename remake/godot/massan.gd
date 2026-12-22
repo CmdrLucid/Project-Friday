@@ -341,6 +341,9 @@ func _buttons() -> Array:
 func _guide(mv: Vector2) -> Vector2:     # lock.gd: the stick means towards / around the enemy
 	return mv
 
+func _draw_from() -> float:           # lock.gd: with the sword in his hand the cut starts without the draw
+	return 0.0
+
 func _fighting() -> bool:             # lock.gd: an enemy is locked on, X always strikes
 	return false
 
@@ -412,7 +415,7 @@ func _physics_process(_dt: float) -> void:
 			cut = ""
 	if slash and not slash_held and hero_ap and hero_ap.has_animation("SlashDown"):
 		if cut == "" and not airborne:
-			_start_cut("Slash", 0.0, 3)
+			_start_cut("Slash", _draw_from(), 3)
 		elif cut != "" and ((cut_f >= CUTS[cut]["open"] - GRACE and cut_f < CUTS[cut]["until"]) or cut_f >= CUTS[cut]["ready"] - GRACE):
 			cut_queued = true
 	slash_held = slash

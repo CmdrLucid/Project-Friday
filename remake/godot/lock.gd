@@ -125,6 +125,7 @@ func _update_lock() -> void:
 
 func _physics_process(dt: float) -> void:
 	_update_lock()
+	_update_sword()
 	super(dt)
 	_update_mark()
 
@@ -187,6 +188,92 @@ func _pose_hero() -> void:
 		skel.set_bone_pose_rotation(hips, turned)
 		skel.set_bone_pose_rotation(body, turned.inverse() * Quaternion(Vector3.UP, legs * 0.18) * h * b)
 	_sidestep(aside, pace)
+	_ready_sword()
+
+# ---- the sword stays out ------------------------------------------------------------------------------------------------------
+# User 2026-12-22: in a fight he does not put it away. On the way back into the scabbard the clip Slash passes a guard, the
+# point towards the enemy (pass READY): that is the pose he keeps. Drawing = the way there backwards, putting away = the
+# rest of the clip as before. The blade lies in the hand the same way in every pass of the three cuts (GRIP, measured).
+const READY := 30.8
+const GRASP := 47.0                   # from here on the clip has the blade in the scabbard
+const AWAY_AFTER := 45                # passes without a lock before he puts it away
+const HOLD := {"Slash": 33.0, "SlashBack": 29.0, "SlashDown": 36.0}      # here a cut ends in the guard instead of sheathing
+const GRIP_AT := Vector3(1.05, 1.55, -0.30)
+const GRIP_TURN := Quaternion(0.157603, 0.776043, -0.609692, 0.034561)
+var sword := ""                       # "" in the scabbard, "draw", "ready"
+var sword_f := 0.0
+var sword_w := 0.0
+var sword_away := false               # the cut in progress is only the putting away
+
+func _draw_from() -> float:
+	return 3.0 if sword == "ready" or (sword == "draw" and sword_f < 40.0) else 0.0
+
+func _update_sword() -> void:
+	if not hero_ap or not hero_ap.has_animation("SlashDown"):
+		return
+	var on := not lock.is_empty()
+	if sword_away and (cut != "Slash" or cut_f < READY - 1.0):
+		sword_away = false                              # finished, or he strikes again
+	if on and sword_away and cut_f < GRASP - 2.0:
+		sword_away = false                              # still in his hand
+		cut = ""
+		sword = "ready"
+	if on and sword == "" and not sword_away:
+		if cut == "":
+			sword = "draw"
+			sword_f = 58.0
+			sword_w = 0.0
+		else:
+			sword = "ready"                             # struck first, locked afterwards
+			sword_w = 0.0
+	if sword == "draw":
+		sword_f = maxf(READY, sword_f - 2.3)
+		if cut != "" or sword_f <= READY:
+			sword = "ready"
+	if sword == "ready" and cut != "" and not cut_queued and cut_f >= HOLD[cut]:
+		cut = ""
+	if sword == "ready" and cut == "" and lock_since > AWAY_AFTER and grounded:
+		sword = ""
+		sword_away = true
+		cut = "Slash"                                   # the last part of the clip, no stroke and no sound
+		cut_f = READY
+		cut_queued = false
+		ease_n = 0
+
+func _ready_sword() -> void:
+	if sword == "":
+		sword_w = 0.0
+		return
+	var f := sword_f if sword == "draw" else READY
+	if cut != "" and cut_f < CUTS[cut]["lock"] + 1.0:
+		sword_w = 0.0                                   # the stroke has the arms
+		return
+	sword_w = move_toward(sword_w, 1.0, 0.25 if sword == "draw" else 0.12)
+	var w := smoothstep(0.0, 1.0, sword_w)
+	var a := hero_ap.get_animation("Slash")
+	var time := f / 60.0
+	# near the scabbard the body has to stand as in the clip, else the hand misses the hilt
+	var stoop := smoothstep(READY, READY + 8.0, f)
+	for e in upper["Slash"]:
+		var part := "" if e[1] == Animation.TYPE_BLEND_SHAPE else skel.get_bone_name(e[3])
+		if part == "Blade" or part == "Sword" or part.begins_with("Friday"):
+			continue
+		var k := w * (stoop if part in ["Body", "Head", "Pack", "Fringe", "Nape"] else 1.0)
+		if e[1] == Animation.TYPE_ROTATION_3D:
+			skel.set_bone_pose_rotation(e[3], skel.get_bone_pose_rotation(e[3]).slerp(a.rotation_track_interpolate(e[0], time), k))
+		elif e[1] == Animation.TYPE_POSITION_3D:
+			skel.set_bone_pose_position(e[3], skel.get_bone_pose_position(e[3]).lerp(a.position_track_interpolate(e[0], time), k))
+		else:
+			e[2].set_blend_shape_value(e[3], lerpf(e[2].get_blend_shape_value(e[3]), a.blend_shape_track_interpolate(e[0], time), k))
+	if f < GRASP:
+		_hold_blade(1.0 if sword == "draw" or cut == "" else w)
+
+func _hold_blade(w: float) -> void:
+	var blade := skel.find_bone("Blade")
+	var hand := skel.get_bone_global_pose(skel.find_bone("Hand.R"))
+	var there := skel.get_bone_global_pose(skel.get_bone_parent(blade)).affine_inverse() * hand * Transform3D(Basis(GRIP_TURN), GRIP_AT)
+	skel.set_bone_pose_position(blade, skel.get_bone_pose_position(blade).lerp(there.origin, w))
+	skel.set_bone_pose_rotation(blade, skel.get_bone_pose_rotation(blade).slerp(there.basis.get_rotation_quaternion(), w))
 
 # ---- sidesteps ---------------------------------------------------------------------------------------------------------------
 # Low and square to the enemy: the leading foot steps out, the other one follows and never crosses it, a small hop between.
