@@ -221,6 +221,9 @@ FINAL = with material, approved by the user.
 - Island 2 x 6 with a small cloth on the top, wall counter 6 x 1: plank top, vertical boards. Not a light shape: the collision box is the drawing,
   sub-pixel details only made dotted lines in the light (README).
 
+## Mercator castle furniture, light shapes  (`remake/recipes/castle_kit/castle_kit.py`)
+32 pieces for the room editor (2026-12-22): bookcases, wardrobes, sideboards, plate cupboard, drawers, dresser, pool, spear racks, beds, chairs, sofa, stool, dressing table, fireplaces with clock, kitchen row, banquet tables, crate, railing. Built from cabinet.py / furniture.py parts, sizes read on the drawings of rooms 59 / 63 / 65 / 67 / 68 / 73 / 74 / 78 / 85 / 88 / 94 / 96 / 98 / 100 / 101. Back corner at (320, 320), floor 0; clay preview by tools/clay_preview.py (checked by Claude, not yet shown to the user).
+
 ## Castle bed + bench  (`remake/recipes/castle_bed/castle_bed.py`, `remake/recipes/castle_bench/castle_bench.py`; tileset 15)
 - Bed: legs, frame rail, blanket, pillow, headboard (rooms 63 / 64 x2, 67, 77, 108). Bench: padded seat on four cabriole legs (67, 77; 72's short one open).
   Same model in the light (`surface` + `air`). Measured on room 67 (README).

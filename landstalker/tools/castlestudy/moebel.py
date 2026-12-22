@@ -112,7 +112,7 @@ def treppe(n):
         if u>=1040:   # side wall under the hanging steps: hall wall, seen from the foot line up
             foot=415-(u-992)//2
             for t in range(foot-(bot-d)):
-                T=tile(94,C94,'L',7,min(2,t//16)); o[u,foot-t]=T.getpixel(((u-992)%8+8,15-t%16)) if t else (0,0,0)
+                o[u,foot-t]=wallpx(94,C94,'L',7,min(2,t//16),(u-992)%8+8,15-t%16) if t else (0,0,0)
     return o
 def gelaender(side,n):
     """railing of any length: n cells, a post at both ends; free between the balusters. Origin: foot line starts at (0, 0), left end"""

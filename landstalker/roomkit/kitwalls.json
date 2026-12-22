@@ -1,5 +1,5 @@
 {
- "about": "Kit walls (2026-12-22, tools/palacestudy/README.md): back walls of own rooms as a 16 x 16 px grid, one tile = 1 cell along the wall x 1 height step, any length and height. A tile = [room, x, y, z, q, k]: the wall of that room whose corner floor cell is x, y at height z, q cells from the corner, k rows above the foot, unfolded (column along the wall, row above the 2:1 foot line). Sides drawn separately: R = right wall (y = 0), L = left wall (x = 0). skull 2 x 2, demon 5 x 5 (rows from below), door: 'top' = that many px of the row above belong to the lintel, exit_w = lanes of its exit (from the door's 2nd cell); door1 = a narrow door (left wall only). torches: foot pixel 'at' (room picture), rows [dy, [dx ...]]; 'mirror' = the other side flipped. Positions only, the pixels come from the player's ROM.",
+ "about": "Kit walls (2026-12-22, tools/palacestudy/README.md): back walls of own rooms as a 16 x 16 px grid, one tile = 1 cell along the wall x 1 height step, any length and height. A tile = [room, x, y, z, q, k]: the wall of that room whose corner floor cell is x, y at height z, q cells from the corner, k rows above the foot, unfolded (column along the wall, row above the 2:1 foot line). Sides drawn separately: R = right wall (y = 0), L = left wall (x = 0). skull 2 x 2, demon 5 x 5 (rows from below), door: 'top' = that many px of the row above belong to the lintel, exit_w = lanes of its exit (from the door's 2nd cell); door1 = a narrow door (left wall only). torches: foot pixel 'at' (room picture), rows [dy, [dx ...]]; 'mirror' = the other side flipped. 'style' 1 (castle hall, 2026-12-22, tools/castlestudy/README.md): pcap / pil / pfoot / bcap = the 4 rows (base, row 1, body, arch top) of the column kinds pillar / arch left end / arch middle / arch right end, br = the frieze, bfoot = the arch top of a middle cell; a 7th number = the tile's right half twice. 'style' 2 = bricks without pillars. Positions only, the pixels come from the player's ROM.",
  "sets": [
   {
    "key": "palace",
@@ -169,6 +169,86 @@
        [130, 25, 11, 0, 3, 5],
        [130, 25, 11, 0, 4, 5]
       ]
+     }
+    }
+   }
+  },
+  {
+   "key": "castle_hall",
+   "label": "Arched wall",
+   "origin": "Mercator castle",
+   "style": 1,
+   "sides": {
+    "R": {
+     "pcap": [[88, 4, 3, 1, 3, 1], [88, 4, 3, 1, 3, 2], [88, 4, 3, 1, 3, 3], [88, 4, 3, 1, 3, 4]],
+     "pil": [[59, 6, 8, 6, 12, 1], [59, 6, 8, 6, 12, 2], [59, 6, 8, 6, 12, 3], [59, 6, 8, 6, 12, 4]],
+     "pfoot": [[59, 6, 8, 6, 13, 1], [59, 6, 8, 6, 13, 2], [59, 6, 8, 6, 13, 3], [59, 6, 8, 6, 13, 4]],
+     "bcap": [[59, 6, 8, 6, 17, 1], [59, 6, 8, 6, 17, 2], [59, 6, 8, 6, 17, 3], [59, 6, 8, 6, 17, 4]],
+     "br": [[59, 6, 8, 6, 13, 5]],
+     "bfoot": [[59, 6, 8, 6, 13, 4]],
+     "orn": [],
+     "door": {
+      "w": 4,
+      "rows": 4,
+      "top": 0,
+      "exit_w": 2,
+      "tiles": [[59, 6, 8, 6, 24, 1], [59, 6, 8, 6, 25, 1], [59, 6, 8, 6, 26, 1], [59, 6, 8, 6, 5, 1], [59, 6, 8, 6, 24, 2], [59, 6, 8, 6, 25, 2], [59, 6, 8, 6, 26, 2], [59, 6, 8, 6, 5, 2], [59, 6, 8, 6, 24, 3], [59, 6, 8, 6, 25, 3], [59, 6, 8, 6, 26, 3], [59, 6, 8, 6, 5, 3], [59, 6, 8, 6, 24, 4], [59, 6, 8, 6, 25, 4], [59, 6, 8, 6, 26, 4], [59, 6, 8, 6, 5, 4]]
+     }
+    },
+    "L": {
+     "pcap": [[94, 3, 3, 2, 6, 0], [94, 3, 3, 2, 6, 1], [94, 3, 3, 2, 6, 2], [94, 3, 3, 2, 6, 3]],
+     "pil": [[94, 3, 3, 2, 8, 0], [94, 3, 3, 2, 8, 1], [94, 3, 3, 2, 8, 2], [94, 3, 3, 2, 8, 3]],
+     "pfoot": [[94, 3, 3, 2, 7, 0], [94, 3, 3, 2, 7, 1], [94, 3, 3, 2, 7, 2], [94, 3, 3, 2, 7, 3]],
+     "bcap": [[94, 3, 3, 2, 7, 0], [94, 3, 3, 2, 7, 1], [94, 3, 3, 2, 7, 2], [94, 3, 3, 2, 7, 3]],
+     "br": [[94, 3, 3, 2, 7, 4]],
+     "bfoot": [[94, 3, 3, 2, 7, 3, 1]],
+     "orn": [],
+     "door": {
+      "w": 4,
+      "rows": 4,
+      "top": 0,
+      "exit_w": 2,
+      "tiles": [[85, 1, 1, 0, 2, 0], [85, 1, 1, 0, 3, 0], [85, 1, 1, 0, 4, 0], [85, 1, 1, 0, 5, 0], [85, 1, 1, 0, 2, 1], [85, 1, 1, 0, 3, 1], [85, 1, 1, 0, 4, 1], [85, 1, 1, 0, 5, 1], [85, 1, 1, 0, 2, 2], [85, 1, 1, 0, 3, 2], [85, 1, 1, 0, 4, 2], [85, 1, 1, 0, 5, 2], [85, 1, 1, 0, 2, 3], [85, 1, 1, 0, 3, 3], [85, 1, 1, 0, 4, 3], [85, 1, 1, 0, 5, 3]]
+     }
+    }
+   }
+  },
+  {
+   "key": "castle_stone",
+   "label": "Brick wall",
+   "origin": "Mercator castle, kitchen",
+   "style": 2,
+   "sides": {
+    "R": {
+     "pcap": [[67, 3, 1, 0, 2, 4]],
+     "pil": [[67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 1], [67, 3, 1, 0, 3, 0], [67, 3, 1, 0, 4, 2]],
+     "pfoot": [[67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 1], [67, 3, 1, 0, 3, 0], [67, 3, 1, 0, 4, 2]],
+     "bcap": [[67, 3, 1, 0, 2, 4]],
+     "br": [[67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 1], [67, 3, 1, 0, 3, 0], [67, 3, 1, 0, 4, 2]],
+     "bfoot": [[67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 1], [67, 3, 1, 0, 3, 0], [67, 3, 1, 0, 4, 2]],
+     "orn": [],
+     "door": {
+      "w": 2,
+      "rows": 4,
+      "top": 0,
+      "exit_w": 2,
+      "tiles": [[78, 5, 5, 0, 6, 0], [78, 5, 5, 0, 7, 0], [78, 5, 5, 0, 6, 1], [78, 5, 5, 0, 7, 1], [78, 5, 5, 0, 6, 2], [78, 5, 5, 0, 7, 2], [78, 5, 5, 0, 6, 3], [78, 5, 5, 0, 7, 3]]
+     }
+    },
+    "L": {
+     "pcap": [[67, 3, 1, 0, 6, 4]],
+     "pil": [[67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 4, 3]],
+     "pfoot": [[67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 4, 3]],
+     "bcap": [[67, 3, 1, 0, 6, 4]],
+     "br": [[67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 4, 3]],
+     "bfoot": [[67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 0, 3], [67, 3, 1, 0, 4, 3]],
+     "orn": [],
+     "door": {
+      "w": 2,
+      "rows": 4,
+      "top": 0,
+      "exit_w": 2,
+      "tiles": [[78, 5, 5, 0, 7, 0], [78, 5, 5, 0, 8, 0], [78, 5, 5, 0, 7, 1], [78, 5, 5, 0, 8, 1], [78, 5, 5, 0, 7, 2], [78, 5, 5, 0, 8, 2], [78, 5, 5, 0, 7, 3], [78, 5, 5, 0, 8, 3]]
      }
     }
    }

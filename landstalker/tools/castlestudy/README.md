@@ -17,3 +17,7 @@ Pictures only. `python3 blatt.py OUT.png` (Pillow; uses ../palacestudy) draws th
 - Drawn by us (hidden in EVERY room): free side of both fireplaces + clock body, right side of the vanity, right ends of counter / grill / cooker, tops under the pot and the vase, left sides of dresser and night stand, lower part of the spear racks (room floor showed through -> shadow), foot of the stool.
 - `treppe(n)`: carpet stair of room 59, repeats every (32, -32) px (98.6 % equal), any height; `treppe_ganz()` = finished upper end. `gelaender(side, n)`: railing of room 94, 8 px period, posts of room 88, free between the balusters.
 - Rugs: red (88) and green (67) as nine cells, any size.
+
+## In the editor (2026-12-22, LK_OWNROOM v43)
+
+`python3 kit_castle.py` (Pillow) writes `roomkit/castle.json`: furniture, wall pictures, carpet stair as places in the original rooms. After a change in moebel.py / skit.py run it again, then tools/roomkit_cat.py. Light models: remake/recipes/castle_kit/castle_kit.py. Wall tiles: roomkit/kitwalls.json (sets castle_hall, castle_stone).

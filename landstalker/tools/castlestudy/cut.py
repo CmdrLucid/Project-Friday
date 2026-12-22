@@ -2,9 +2,15 @@
 Pieces are {(U, V): colour} in absolute points (as skit.group). Iso boxes: front bottom corner F, a cells to the right (up), b cells to the left (up), height h px."""
 from skit import *
 def black(c): return max(c)<24
+class C(tuple):   # a colour that knows where it comes from (room, U, V): kit_castle.py exports the places, never the colours
+    src=None
 def at(r,U,V):
     im,ox,oy=room(r); x,y=U-ox,V-oy
-    return im.getpixel((x,y)) if 0<=x<im.size[0] and 0<=y<im.size[1] else (0,0,0)
+    if not (0<=x<im.size[0] and 0<=y<im.size[1]): return (0,0,0)
+    c=C(im.getpixel((x,y))); c.src=(r,U,V); return c
+def wallpx(r,c,side,q,k,col,row):   # pixel (col, row from the top) of the wall tile q, k of a room (skit.tile), with its place
+    x,y,z=c; X,Y=(x+q,y) if side=='R' else (x,y+q); n=col if side=='R' else 15-col
+    return at(r,16*(X-Y)+1184+(n if side=='R' else -1-n),8*(X+Y)-16*z+192+n//2-1-(16*k+15-row))
 def span(F,a,b,h):
     """column -> (top row, bottom row) of the box outline"""
     U,V=F; o={}; UL=U-16*b; UB=UL+16*a; vl=V-8*b
