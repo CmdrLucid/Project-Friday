@@ -79,7 +79,7 @@ const PEEK_SCALE := 1.0              # her full size
 const PEEK_HIPS := 5.8               # her hip joint above her soles
 var friday: Node3D
 var friday_ap: AnimationPlayer
-var flap_parts := []                  # [mesh, shape] of Nigel's 'Flap lift'
+var flap_parts := []                  # [mesh, shape, value] of Nigel's 'Flap lift'
 var friday_f := -1.0                  # her pass in the clip Peek, -1 = in the pack
 var idle_wait := 420                  # passes without input until the next Idle
 var idle_left := 420
@@ -558,7 +558,7 @@ func _setup_friday(base: String) -> void:
 	for n in hero.find_children("*", "MeshInstance3D", true, false):
 		var shape := (n as MeshInstance3D).find_blend_shape_by_name("Flap lift")
 		if shape >= 0:
-			flap_parts.append([n, shape])
+			flap_parts.append([n, shape, 0.0])
 	friday = _model(base, {"file": FRIDAY})
 	if friday == null:
 		return
@@ -582,9 +582,6 @@ func _setup_friday(base: String) -> void:
 func _pose_friday() -> void:
 	if friday == null:
 		return
-	if clip != "Idle":                    # only Idle moves the flap, no other clip closes it again
-		for e in flap_parts:
-			e[0].set_blend_shape_value(e[1], maxf(0.0, e[0].get_blend_shape_value(e[1]) - 0.1))
 	if clip == "Idle":
 		friday_f = hero_ap.current_animation_position * 60.0
 	elif friday_f >= 0.0:                 # Nigel moves on: she ducks at once
@@ -592,6 +589,19 @@ func _pose_friday() -> void:
 	if friday_f > PEEK_GONE + 2.0 and clip != "Idle":
 		friday_f = -1.0
 	friday.visible = friday_f >= PEEK_IN + 2.0 and friday_f <= PEEK_GONE
+	# the other clips have the pack closed: keep it open until she is down, then close it softly (cushions first, then the flap)
+	var bag := 0.0
+	for e in flap_parts:
+		if clip == "Idle":
+			e[2] = e[0].get_blend_shape_value(e[1])
+		elif not friday.visible and not str(e[0].name).to_lower().contains("flap"):
+			e[2] = maxf(0.0, e[2] - 0.05)
+			bag = maxf(bag, e[2])
+	for e in flap_parts:
+		if clip != "Idle":
+			if not friday.visible and str(e[0].name).to_lower().contains("flap"):
+				e[2] = move_toward(e[2], 0.24 if bag > 0.1 else 0.0, 0.05)
+			e[0].set_blend_shape_value(e[1], e[2])
 	if friday.visible:
 		if friday_ap.current_animation != "Peek":
 			friday_ap.play("Peek", 0.0, 0.0)

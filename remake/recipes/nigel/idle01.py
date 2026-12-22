@@ -26,9 +26,9 @@ def lifted(p):                                                         # the str
     c = V((-2.0, 2.5, 20.25)); d = q-c; r = V((d.x/1.65, d.y/1.50, d.z/1.74)).length                               # and arches around her head and horns
     q = c+d*(1+(max(1., 1/max(r, .2))-1)*smooth(w*1.7)) if p.y > 1.5 else q
     horn = exp(-((p.x+3.1)/1.0)**2-((p.y-1.85)/.50)**2)*smooth((p.z-20.2)/.5); return q+V((0, 0, .42*horn))      # room for her left horn beside the hinge
-rig['Flap'] = 0.
+rig['Flap'] = 0.; rig['Mouth'] = 0.
 # The bag is a stack of closed cushions: with the key the cushions sink away inside the mouth, the new part 'Pack mouth' shows lip and inside.
-FLOOR = 15.3; OPEN = 'min(1, max(0, f*5))'                           # cushions and lip change over while the flap is still nearly closed
+FLOOR = 15.3; SINK = 'f'                                             # property 'Mouth': the cushions sink, lip, panel and curtain stand still inside them (only what would show when closed is drawn in a little)
 def pieces(me, ids):
     ids = set(ids); q = {i: i for i in ids}
     def f(i):
@@ -76,7 +76,7 @@ for name in ('Pack flap', 'Traveller'):
                 for i in ids: key.data[i].co = sunk(me.vertices[i].co)          # bag, front, lining, piping
             elif m == 'cord':
                 for i in ids: key.data[i].co = lifted(me.vertices[i].co)        # strap and stitching on top of the flap
-    d = key.driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Flap"]'; d.expression = 'f' if name == 'Pack flap' else OPEN
+    d = key.driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Flap"]' if name == 'Pack flap' else '["Mouth"]'; d.expression = 'f' if name == 'Pack flap' else SINK
 def lerp_(a, b, t): return a+(b-a)*t
 def mouth_mesh():
     x0, x1, y0, y1 = MOUTH; path = []                                  # lip line, counter-clockwise
@@ -113,18 +113,39 @@ def mouth_mesh():
         f.material_index = m; f.use_smooth = True
         for l in f.loop_indices: v = me.loops[l].vertex_index; uv.data[l].uv = ((v//k_)*.05, (v % k_)*.06)
     me.update(); o = bpy.data.objects.new('Pack mouth', me); sc.collection.objects.link(o); o.vertex_groups.new(name='Pack').add(range(len(vs)), 1., 'REPLACE'); o.shape_key_add(name='Basis'); up_ = o.shape_key_add(name='Flap lift', from_mix=False); up_.value = 0.
-    mid = V(((x0+x1)/2, (y0+y1)/2, 0))
-    for i in range(n_*k_):                                             # closed flap: the lip is drawn in and lies under the lining
-        q = up_.data[i].co.copy(); w = V((mid.x+(q.x-mid.x)*.89, mid.y+(q.y-mid.y)*.89, q.z-.32)); o.data.shape_keys.key_blocks['Basis'].data[i].co = w; o.data.vertices[i].co = w
-    for i in range(panel, len(vs)): q = up_.data[i].co; w = V((min(-.7, q.x*.88), q.y+.35, q.z-1.6)); o.data.shape_keys.key_blocks['Basis'].data[i].co = w; o.data.vertices[i].co = w
+    mid = V(((x0+x1)/2, (y0+y1)/2, 0)); bo = bpy.data.objects['Traveller']; bg = bo.vertex_groups['Pack'].index; own = [v.index for v in bo.data.vertices if any(g.group == bg and g.weight > .5 for g in v.groups)]; cush = {}
+    for c, ids in enumerate(pieces(bo.data, own)):
+        X = [bo.data.vertices[i].co.x for i in ids]
+        if max(X)-min(X) > 4 and len(ids) > 60: cush.update({i: c for i in ids})
+    trees = [BVHTree.FromPolygons([v.co for v in bo.data.vertices], [tuple(f.vertices) for f in bo.data.polygons if cush.get(f.vertices[0]) == c]) for c in set(cush.values())]
+    def hidden(q):                                                     # inside one of the closed cushions
+        for t in trees:
+            h = t.find_nearest(q)
+            if h[0] and (q-h[0]).dot(h[1]) < -.04: return True
+        return False
+    basis = o.data.shape_keys.key_blocks['Basis'].data; pull = [0.]*n_
+    def drawn(q, u): return V((mid.x+(q.x-mid.x)*(1-.16*u), mid.y+(q.y-mid.y)*(1-.16*u), q.z-.35*u))
+    for i in range(n_):
+        rim = [vs[i*k_+j] for j in range(k_-3)]
+        while pull[i] < 1 and not all(hidden(drawn(q, pull[i])) for q in rim if q.z > 18.75): pull[i] += .1
+    wide = [max(pull[(i+j) % n_] for j in range(-3, 4)) for i in range(n_)]; wide = [sum(wide[(i+j) % n_] for j in range(-3, 4))/7 for i in range(n_)]
+    print('CHECK lip drawn in when closed: columns', sum(w > 0 for w in wide), 'of', n_, 'most', round(max(wide), 2), flush=True)
+    for i in range(len(vs)):
+        q = V(vs[i])
+        if i < n_*k_: w = drawn(q, wide[i//k_])
+        elif hidden(q): w = q
+        else: w = V((q.x*.96, q.y+(.12 if i >= panel else 0), q.z-.35))
+        basis[i].co = w; o.data.vertices[i].co = w
     return o
 part = mouth_mesh(); part.parent = rig; part.matrix_world = bpy.data.objects['Pack flap'].matrix_world.copy(); m = part.modifiers.new('Follow pack', 'ARMATURE'); m.object = rig      # own mesh: the game export keeps it whole
-d = part.data.shape_keys.key_blocks['Flap lift'].driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Flap"]'; d.expression = OPEN
+d = part.data.shape_keys.key_blocks['Flap lift'].driver_add('value').driver; v = d.variables.new(); v.name = 'f'; v.type = 'SINGLE_PROP'; v.targets[0].id = rig; v.targets[0].data_path = '["Mouth"]'; d.expression = SINK
 print('CHECK mouth', len(part.data.vertices), [m.name for m in part.data.materials], flush=True)
 for a in list(bpy.data.actions):
     if a.users and any(l for l in a.layers) and a.name in ('Stand', 'Walk', 'Run', 'Jump', 'LeapL', 'LeapR', 'Slash', 'SlashBack', 'SlashDown', 'Hit', 'Sleep', 'Death', 'ClimbUp', 'ClimbDown', 'Carry', 'CarryWalk', 'CarryJump', 'PickUp', 'Throw', 'PutDown'):
         end = action(a.name); rig['Flap'] = 0.
-        for f in (1, end): rig.keyframe_insert(data_path='["Flap"]', frame=f)
+        rig['Mouth'] = 0.
+        for f in (1, end):
+            for k in ('Flap', 'Mouth'): rig.keyframe_insert(data_path='["%s"]' % k, frame=f)
 
 action('Stand'); breath = [pose(1+i) for i in range(60)]; STAND = breath[0]
 tail = [b for b in order if b.startswith('Friday.')]; tip = rig.data.bones[tail[-1]].tail_local.copy(); chain = [J[n] for n in tail]+[tip]; LEN = [(b-a).length for a, b in zip(chain, chain[1:])]
@@ -168,7 +189,7 @@ for t in range(LENGTH+1):
         for i, n in enumerate(tail): new[n] = new[n]@about(J[n], R(0, 0, 0))
     seq.append(new)
 act = bpy.data.actions.new('Idle'); act.use_fake_user = True; rig.animation_data.action = act; last = {}
-props = [k for k in ('Flinch', 'Rest', 'LoadVisible', 'DropletsVisible', 'Ear sweep', 'Sleeve lift.L', 'Sleeve lift.R', 'Determined', 'Gasp', 'Palm support', 'Grip', 'Flap') if k in rig]
+props = [k for k in ('Flinch', 'Rest', 'LoadVisible', 'DropletsVisible', 'Ear sweep', 'Sleeve lift.L', 'Sleeve lift.R', 'Determined', 'Gasp', 'Palm support', 'Grip', 'Flap', 'Mouth') if k in rig]
 blinks = (30, 150, 206, NOTICE+8, NOTICE+70, TURNBACK+8, 430)
 for t, m in enumerate(seq):
     for n in order:
@@ -177,7 +198,8 @@ for t, m in enumerate(seq):
         last[n] = q.copy(); p = rig.pose.bones[n]; p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = q; p.location = b.translation
         for x in ('location', 'rotation_quaternion'): p.keyframe_insert(data_path=x, frame=t+1)
     jig = .10*sin(t*.5)*smooth((t-IN-20)/20)*smooth((OUT-t)/20)
-    val = {'Flinch': max([max(0., 1-abs(t-k-2.5)/2.8) for k in blinks]+[0.]), 'Flap': curve(t, [(TAIL_IN+4, 0), (TAIL_IN+9, .24), (TAIL_IN+25, .24), (TAIL_IN+31, 0), (IN-4, 0), (IN+3, .34), (IN+9, .26), (HAND2, .40), (EYES, .55), (EYES+8, .95), (SLIP+8, .80), (CHIN, 1.), (OUT-2, 1.), (OUT+10, .40), (OUT+18, .26), (OUT+23, 0), (TAIL_OUT, 0), (TAIL_OUT+5, .26), (TAIL_OUT+18, .24), (TAIL_OUT+24, 0)])+jig*.3}
+    val = {'Flinch': max([max(0., 1-abs(t-k-2.5)/2.8) for k in blinks]+[0.]), 'Mouth': smooth((t-TAIL_IN+12)/22)*smooth((TAIL_OUT+50-t)/24),      # opens once, closes once
+           'Flap': curve(t, [(TAIL_IN-14, 0), (TAIL_IN+6, .24), (IN-4, .24), (HAND2, .42), (EYES, .58), (EYES+10, .95), (SLIP+8, .84), (CHIN, 1.), (OUT-2, 1.), (OUT+26, .24), (TAIL_OUT+24, .24), (TAIL_OUT+48, 0)])+jig*.3}
     for k in props: rig[k] = float(val.get(k, 0.)); rig.keyframe_insert(data_path='["%s"]' % k, frame=t+1)
 print('CHECK Idle', len(seq), 'start / end off Stand', max(max(abs(x) for row in seq[i][n]-STAND[n] for x in row) for i in (0, -1) for n in order), flush=True)
 action('Stand'); sc.frame_start = 1; sc.frame_end = 217; sc.frame_set(1)
