@@ -74,9 +74,9 @@ for t in range(LENGTH+1):
     grab = smooth((high-.30)/.25)
     for s, side in ((1, '.L'), (-1, '.R')):
         free = m['Chest']@(J['Upper arm'+side]+V((s*.25, -.9, -.9)))
-        wave = smooth((t-NOTICE-44)/8)*smooth((TURNBACK-6-t)/8) if side == '.R' else 0.               # a little wave to Nigel
-        p = free.lerp(rim[side], grab); top = m['Chest']@V((s*2.0, -1.25, 7.5+.10*sin(t*.55))); p = p.lerp(top, wave)
-        hold = grip(side, (s*.10, -.86, -.50), (-s, 0, -.1)); hello = grip(side, (s*(.25+.35*sin(t*.55)), -.15, 1.), (-s, -.25, 0))
+        wave = smooth((t-NOTICE-44)/8)*smooth((TURNBACK-6-t)/8) if side == '.L' else 0.               # a little wave to Nigel, with the hand on his side
+        p = free.lerp(rim[side], grab); top = m['Chest']@V((s*(2.45+.22*sin(t*.42)), -1.35, 7.75)); p = p.lerp(top, wave)
+        hold = grip(side, (s*.10, -.86, -.50), (-s, 0, -.1)); hello = grip(side, (s*(.25+.55*sin(t*.42)), -.15, 1.), (-s, -.25, 0))
         reach(m, side, p, V((s*1.0, .35, -.35)), hold.to_quaternion().slerp(hello.to_quaternion(), wave).to_matrix().to_4x4())
     seq.append(m)
 write('Peek', seq, lids([IN+34, HALF+30, 196, 214, NOTICE+34, TURNBACK+12]))
