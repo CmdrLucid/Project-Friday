@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-960
-  - 664 entries, newest at the END; the last 12: 948 (2026-12-22, remake only) A lamp inside a model...; 949 (2026-12-22) A cut text the user or a test name...; 950 (2026-12-22) A fallback word table (English car...; 951 (2026-12-22) Editor tests open the NEWEST room...; 952 (2026-12-22, remake only) Which way an entity (...; 953 (2026-12-22, remake only) Blender shows both si...; 954 (2026-12-22, remake only) A strongly blurred sh...; 955 (2026-12-22) Before writing a NEW recipe / tool...; 956 (2026-12-22) Two sessions writing HANDOFF at th...; 957 (2026-12-22, remake only) Before inventing a me...; 958 (2026-12-22, remake only) A clip made for the f...; 959 (2026-12-22, remake only) A bone that carries a...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-961
+  - 665 entries, newest at the END; the last 12: 949 (2026-12-22) A cut text the user or a test name...; 950 (2026-12-22) A fallback word table (English car...; 951 (2026-12-22) Editor tests open the NEWEST room...; 952 (2026-12-22, remake only) Which way an entity (...; 953 (2026-12-22, remake only) Blender shows both si...; 954 (2026-12-22, remake only) A strongly blurred sh...; 955 (2026-12-22) Before writing a NEW recipe / tool...; 956 (2026-12-22) Two sessions writing HANDOFF at th...; 957 (2026-12-22, remake only) Before inventing a me...; 958 (2026-12-22, remake only) A clip made for the f...; 959 (2026-12-22, remake only) A bone that carries a...; 960 (2026-12-22, remake only) Measuring 'the lowest...
 
 <!-- /TOC -->
 
@@ -957,3 +957,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22, remake only) Before inventing a menu read how the game triggers a scene: shops work by carrying (EB_ShopItem, floor type $0E); all texts and prices were already in the ROM tables and in en_tone.json.
 - (2026-12-22, remake only) A clip made for the floor also serves a bench: print the path of the hands per pass (arbeit/last.gd), enter the clip where they are as high as the bench and let the standing pose melt into it.
 - (2026-12-22, remake only) A bone that carries a prop has the flight of a jump baked in like the hips; if the game lifts the figure itself both have to be flattened, else the prop flies away.
+- (2026-12-22, remake only) Measuring 'the lowest point of the legs' to sink a figure onto its knees must leave the FEET out (they are always on the floor, the solve did nothing and he stood on tiptoe); and a Godot test window on the Deck is VISIBLE to the user: a scripted run that keeps restarting (here: Nigel dying again and again) must be stopped, and `pkill -f` with the scene name also kills the own shell that contains it, kill by the exact Godot command line.
