@@ -23,10 +23,14 @@ def boulder():
             a = tau * (j % n) / n; t = math.pi * i / m; d = Vector((math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), -math.cos(t))); p = d * R(d); z = p.z * 7.9 + 6.2
             row.append(Vector((p.x * 9.9 + 0.10 * z, p.y * 9.2 + 0.06 * z, max(z, 0.0))))
         rows.append(row)
-    p = Paint(30, 15, (82, 80, 83), 34, 0.05, 5); a, b, c = p.noise(5.0), p.noise(1.6), p.noise(0.45); p.c *= (1 + 0.16 * a + 0.12 * b + 0.10 * c)[..., None]
-    p.c *= (0.72 + 0.42 * np.clip(p.y / 13, 0, 1))[..., None]          # darker towards the floor
-    for k in range(1500):
-        x, y = g.uniform(0, 30), g.uniform(0, 15); r = g.uniform(0.05, 0.17); x0, x1, y0, y1 = [int(max(0, v * 34)) for v in (x - .4, x + .4, y - .4, y + .4)]; M = np.clip(0.5 - (np.hypot(p.x[y0:y1, x0:x1] - x, p.y[y0:y1, x0:x1] - y) - r) / 0.08, 0, 1)[..., None] * 0.65
+    p = Paint(30, 30, (74, 72, 75), 34, 0.05, 5); a, b, c = p.noise(5.0), p.noise(1.6), p.noise(0.45); p.c *= (1 + 0.16 * a + 0.12 * b + 0.10 * c)[..., None]
+    for k in range(3000):
+        x, y = g.uniform(0, 30), g.uniform(0, 30); r = g.uniform(0.05, 0.17); x0, x1, y0, y1 = [int(max(0, v * 34)) for v in (x - .4, x + .4, y - .4, y + .4)]; M = np.clip(0.5 - (np.hypot(p.x[y0:y1, x0:x1] - x, p.y[y0:y1, x0:x1] - y) - r) / 0.08, 0, 1)[..., None] * 0.65
         p.c[y0:y1, x0:x1] = p.c[y0:y1, x0:x1] * (1 - M) + np.array((160, 158, 156) if k % 5 < 2 else (44, 43, 46), float) * M
-    P.grid(rows, [[(j / n, i / m) for j in range(n + 1)] for i in range(m + 1)], P.custom(material("Boulder_stone", p.c, 0.92, normal=b * 1.2 + c * 1.0))); return P.done(sharp=70)
+    s = P.custom(material("Boulder_stone", p.c, 0.92, normal=b * 1.2 + c * 1.0))      # painted from three sides (by the direction of each face): no drawn out specks at the top
+    for i in range(m):
+        for j in range(n):
+            q = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]; N = (q[2] - q[0]).cross(q[3] - q[1]); k = max(range(3), key=lambda t: abs(N[t])); u, v = [t for t in range(3) if t != k]
+            P.face(q, [((e[u] + 15) / 30, (e[v] + (15 if v == 1 else 5)) / 30) for e in q], s)
+    return P.done(sharp=70)
 boulder()

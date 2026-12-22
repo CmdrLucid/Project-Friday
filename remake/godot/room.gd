@@ -4,13 +4,18 @@ extends "res://lock.gd"
 # The original always looks from the south east and has only the two walls at the back. Here the camera turns freely: all four walls exist and
 # the ones between the camera and the room fade out, with everything that hangs on them.
 const FADE_WALL := 5.0                # per second
-const FIRE := 1.5
+const FIRE := 4.4
+const FIRE_ONLY := 2                  # render layers: the pit itself throws no shadow in its own light (the lamp is inside the pot), round stand-ins for the stones do
+const STONES := 4
 
 var number := 593
 var spec := {}
 var walls := {}                       # "N" .. -> {parts: meshes, seen: 0..1, at: point on the wall, to: direction into the room}
 var fire: OmniLight3D
 var fire_t := 0.0
+var embers: OmniLight3D
+var beams: Array[ShaderMaterial] = []
+var beam_side: Array[String] = []
 var middle := Vector3.ZERO            # of the room, metres
 
 func _build_light() -> void:
@@ -20,7 +25,7 @@ func _build_light() -> void:
 	env.background_color = Color(0.014, 0.010, 0.009)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.70, 0.66, 0.70)
-	env.ambient_light_energy = 0.42
+	env.ambient_light_energy = 0.36
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
 	env.ssao_enabled = true
@@ -31,7 +36,7 @@ func _build_light() -> void:
 	env.glow_bloom = 0.04
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 1.12
+	env.adjustment_saturation = _colour() * 0.96      # warm light on brown wood is strong by itself
 	var we := WorldEnvironment.new()
 	we.environment = env
 	var attr := CameraAttributesPractical.new()
@@ -41,7 +46,7 @@ func _build_light() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.90, 0.76)
-	sun.light_energy = 1.3
+	sun.light_energy = 0.85
 	sun.shadow_enabled = true
 	sun.light_angular_distance = 0.0
 	sun.directional_shadow_max_distance = 40.0
@@ -49,17 +54,27 @@ func _build_light() -> void:
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.0
 	sun.rotation_degrees = Vector3(-54, 24, 0)
+	sun.shadow_caster_mask = 0xFFFFF & ~STONES
 	add_child(sun)
 	if spec.has("fire"):
 		fire = OmniLight3D.new()
 		fire.light_color = Color(1.0, 0.60, 0.30)
 		fire.light_energy = FIRE
-		fire.omni_range = 6.5
-		fire.omni_attenuation = 1.1
+		fire.omni_range = 8.0
+		fire.omni_attenuation = 1.0
+		fire.shadow_caster_mask = 0xFFFFF & ~FIRE_ONLY
 		fire.shadow_enabled = true
 		fire.shadow_blur = 2.0
 		fire.position = _at(spec.fire[0], spec.fire[2], spec.fire[1])
 		world.add_child(fire)
+		_stones()
+		embers = OmniLight3D.new()         # the embers under the pot: a small light without shadow on stones and pot
+		embers.light_color = Color(1.0, 0.36, 0.10)
+		embers.omni_range = 1.9
+		embers.position = _at(spec.fire[0], spec.fire[2], 4.0)
+		world.add_child(embers)
+	for w in spec.get("windows", []):
+		_sunbeam(w)
 	var o: Array = spec.out.rect
 	var day := SpotLight3D.new()
 	day.light_color = Color(0.86, 0.93, 1.0)
@@ -72,6 +87,179 @@ func _build_light() -> void:
 	var c := Vector2(o[0] + o[2] / 2.0, o[1] + o[3] / 2.0) + to * 30.0
 	add_child(day)
 	day.look_at_from_position(_at(c.x, c.y, 58.0) / CELL, _at(c.x - to.x * 62.0, c.y - to.y * 62.0, 0.0) / CELL, Vector3.UP)
+
+const BEAM := 0.42                    # user 2026-12-22: soft edges, no hard shape (the first one was cut out like a board)
+const SLOPE := 36.0                   # degrees the light falls through a window
+const BEAM_HEAD := """
+uniform vec3 hole;      // middle of the opening, metres
+uniform vec3 way;       // direction of the light
+uniform vec3 into;      // direction into the room
+uniform vec2 span;      // half width, half height
+uniform float bottom;   // floor, metres
+uniform float strength;
+float lit(vec3 p) {     // 0..1 inside the beam: the place is pushed back along the light onto the opening
+	float t = dot(p - hole, into) / dot(way, into);
+	if (t < 0.0) { return 0.0; }
+	vec3 q = p - way * t - hole;
+	vec2 at = vec2(dot(q, cross(into, vec3(0.0, 1.0, 0.0))), q.y) / span;
+	float wide = 1.0 + t * 0.16;                       // the edges melt away on the way to the floor
+	vec2 r = vec2(at.x, (at.y + 0.25) / 0.85) / wide;
+	return exp(-2.1 * dot(r, r)) / wide * smoothstep(0.0, 0.7, t) * exp(-t * 0.30) * smoothstep(-0.05, 0.45, p.y - bottom);
+}
+"""
+const SHAFT := """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_front, depth_draw_never, depth_test_disabled, shadows_disabled;
+uniform sampler2D depth : hint_depth_texture, filter_nearest;
+uniform vec3 low;
+uniform vec3 high;
+%s
+void fragment() {
+	// a walk through the beam from the eye to the first solid thing: soft from every side, no visible faces
+	vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 eye = CAMERA_POSITION_WORLD;
+	vec4 s = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth, SCREEN_UV).r, 1.0);
+	float solid = length(s.xyz / s.w);
+	vec3 ray = normalize(at - eye);
+	vec3 a = (low - eye) / ray;
+	vec3 b = (high - eye) / ray;
+	vec3 mi = min(a, b);
+	float from = max(max(max(mi.x, mi.y), mi.z), 0.0);
+	float to = min(length(at - eye), solid);
+	float sum = 0.0;
+	float n = 9.0;
+	float shift = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	if (to > from) {
+		for (float i = 0.0; i < n; i += 1.0) { sum += lit(eye + ray * mix(from, to, (i + shift) / n)); }
+		sum *= (to - from) / n;
+	}
+	ALBEDO = vec3(1.0, 0.84, 0.56);
+	ALPHA = clamp(sum * strength, 0.0, 0.6);
+}
+"""
+const DUST := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled;
+%s
+varying float glow;
+void vertex() {
+	vec4 k = INSTANCE_CUSTOM;                     // four random numbers per speck
+	vec3 p = MODEL_MATRIX[3].xyz + 0.16 * vec3(sin(TIME * (0.11 + 0.10 * k.x) + k.y * 40.0), sin(TIME * (0.09 + 0.08 * k.z) + k.x * 40.0), sin(TIME * (0.10 + 0.09 * k.y) + k.w * 40.0));
+	glow = lit(p) * (0.6 + 0.4 * sin(TIME * (0.5 + k.w) + k.z * 30.0));
+	float r = 0.007 + 0.008 * k.w;
+	VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz + vec3(VERTEX.xy * r, 0.0);
+	POSITION = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
+}
+void fragment() {
+	ALBEDO = vec3(1.0, 0.94, 0.80);
+	ALPHA = clamp(glow * (1.0 - smoothstep(0.3, 1.0, length(UV * 2.0 - 1.0))) * strength * 2.6, 0.0, 0.9);
+}
+"""
+
+func _stones() -> void:
+	# round stand-ins for the stones of the pit (massan_furniture.py: four corners at 13.5, two between them), seen by the fire light only
+	for k in 4:
+		for t in [-0.36, 0.36, 1.0]:
+			var p := Vector2(t * 13.5, 13.5 * 0.98).rotated(TAU * k / 4.0)
+			var s := SphereMesh.new()
+			s.radius = 3.7 if t == 1.0 else 2.7
+			s.height = s.radius * 2.0
+			var n := MeshInstance3D.new()
+			n.mesh = s
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			n.layers = STONES
+			n.position = _at(spec.fire[0] + p.x, spec.fire[2] + p.y, 2.4)
+			world.add_child(n)
+
+func _sunbeam(w: Array) -> void:
+	# sunlight through the opening: a soft patch on whatever it meets (a far lamp behind a painted mask, people and things throw shadows in it),
+	# a pale shaft in the air and dust in it.  The shutter hangs in the upper half, the light comes in under it.
+	var side: String = w[0]
+	var b: Array = spec.inner
+	var into: Vector3 = {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[side]
+	var along: float = (w[1] + w[2]) / 2.0
+	var hole := (_at(b[0] if side == "W" else b[2], along, (w[3] + w[4]) / 2.0) if side in ["W", "E"] else _at(along, b[1] if side == "N" else b[3], (w[3] + w[4]) / 2.0)) / CELL
+	var span := Vector2(w[2] - w[1], w[4] - w[3]) / 2.0 / CELL
+	var way := (into + into.cross(Vector3.UP) * 0.16 + Vector3.DOWN * tan(deg_to_rad(SLOPE))).normalized()
+	var lamp := SpotLight3D.new()
+	var far := 9.0
+	lamp.light_color = Color(1.0, 0.92, 0.74)
+	lamp.light_energy = 9.0
+	lamp.spot_range = 40.0
+	lamp.spot_attenuation = 0.0
+	lamp.spot_angle = 9.0
+	lamp.spot_angle_attenuation = 0.01
+	lamp.shadow_enabled = true                 # the mask works only with it
+	lamp.shadow_blur = 5.0
+	lamp.shadow_caster_mask = 0xFFFFF & ~STONES
+	add_child(lamp)
+	lamp.look_at_from_position(hole - way * far, hole, Vector3.UP)
+	var n := 192
+	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+	var t := tan(deg_to_rad(lamp.spot_angle))
+	var bs := lamp.global_transform.basis
+	var across := into.cross(Vector3.UP)
+	for y in n:
+		for x in n:
+			var ray := (-bs.z + bs.x * t * ((x + 0.5) / n * 2.0 - 1.0) - bs.y * t * ((y + 0.5) / n * 2.0 - 1.0))
+			var o := lamp.global_position
+			var q := o + ray * ((hole - o).dot(into) / ray.dot(into)) - hole
+			var u := q.dot(across) / span.x
+			var v := q.y / span.y
+			var k := exp(-2.0 * (u * u + pow((v + 0.25) / 0.85, 2.0)))      # no edge anywhere, only a bright middle
+			k = maxf(0.0, k - 0.02)
+			img.set_pixel(x, y, Color(k, k, k))
+	img.generate_mipmaps()
+	lamp.light_projector = ImageTexture.create_from_image(img)
+	# the shaft: one box round the whole beam
+	var ground := FLOOR / CELL
+	var reach := (hole.y + span.y - ground) / -way.y
+	var box := AABB(hole, Vector3.ZERO)
+	for su in [-1.0, 1.0]:
+		for sv in [-1.0, 1.0]:
+			var c: Vector3 = hole + across * span.x * su + Vector3.UP * span.y * sv
+			box = box.expand(c).expand(c + way * reach + across * span.x * su * 0.8)
+	var low := Vector3(box.position.x, ground, box.position.z)
+	var size := box.end - low
+	for code in [SHAFT, DUST]:
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = code % BEAM_HEAD
+		for e in [["hole", hole], ["way", way], ["into", into], ["span", span], ["bottom", ground], ["strength", BEAM]]:
+			m.set_shader_parameter(e[0], e[1])
+		if code == SHAFT:
+			m.set_shader_parameter("low", low)
+			m.set_shader_parameter("high", box.end)
+			var bm := BoxMesh.new()
+			bm.size = size
+			bm.material = m
+			var mi := MeshInstance3D.new()
+			mi.mesh = bm
+			mi.position = low + size / 2.0
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
+		else:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_custom_data = true
+			var qm := QuadMesh.new()
+			qm.size = Vector2(2, 2)
+			qm.material = m
+			mm.mesh = qm
+			mm.instance_count = 90
+			var r := RandomNumberGenerator.new()
+			r.seed = 5
+			for i in mm.instance_count:
+				var at := hole + across * span.x * r.randf_range(-0.9, 0.9) + Vector3.UP * span.y * r.randf_range(-0.9, 0.5) + way * r.randf_range(0.1, reach)
+				mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at))
+				mm.set_instance_custom_data(i, Color(r.randf(), r.randf(), r.randf(), r.randf()))
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			mi.custom_aabb = AABB(low, size)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
+		beams.append(m)
+		beam_side.append(side)
 
 func _at(x: float, y: float, z: float) -> Vector3:
 	return Vector3(x - ORIGIN.x, FLOOR + z, y - ORIGIN.y)
@@ -116,13 +304,14 @@ func _build_room(base: String) -> Array:
 			walls[e.wall].parts.append_array(_meshes(n))
 		if e.file.ends_with("Fire_Pit.glb"):
 			for m in _meshes(n):
+				m.layers = FIRE_ONLY
 				for i in m.mesh.get_surface_count():
 					var mat: Material = m.mesh.surface_get_material(i)
 					if mat and mat.resource_name == "ember":
 						mat = mat.duplicate()
 						mat.emission_enabled = true
 						mat.emission = Color(1.0, 0.30, 0.06)
-						mat.emission_energy_multiplier = 1.6
+						mat.emission_energy_multiplier = 3.2
 						m.set_surface_override_material(i, mat)
 	return missing
 
@@ -311,7 +500,12 @@ func _process(dt: float) -> void:
 	_show_walls(dt)
 	if fire:
 		fire_t += dt
-		fire.light_energy = FIRE * (1.0 + 0.10 * sin(fire_t * 7.3) + 0.07 * sin(fire_t * 11.9 + 1.0) + 0.05 * sin(fire_t * 23.0 + 2.0))
+		var f := 1.0 + 0.09 * sin(fire_t * 7.3) + 0.07 * sin(fire_t * 11.9 + 1.0) + 0.04 * sin(fire_t * 23.0 + 2.0)
+		fire.light_energy = FIRE * f
+		embers.light_energy = 2.4 * f
+		fire.position = _at(spec.fire[0], spec.fire[2], spec.fire[1]) + Vector3(sin(fire_t * 5.1), 0.6 * sin(fire_t * 6.7), cos(fire_t * 4.3)) * 0.35   # the shadows breathe a little
+	for i in beams.size():
+		beams[i].set_shader_parameter("strength", BEAM * lerpf(0.3, 1.0, walls[beam_side[i]].seen))
 
 func _update_label() -> void:
 	super()

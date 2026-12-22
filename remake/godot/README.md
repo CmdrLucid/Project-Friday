@@ -206,4 +206,6 @@ User: the fight feels 'a bit stiff'. Reading the code showed why: hits had no we
 - From the village: `HOUSES` in `village.gd` (door cell, place in front of it). Hearts, music and test script travel as with the cave (`place.gd`).
 - Camera free: a wall fades out as soon as the camera is on its outer side, with its decoration. Walls cast no shadow, so the light stays the same while turning. The picture stays near the middle of the room and follows Nigel by a third.
 - Leaves behind a window are drawn only where the eye passes through the opening (shader `OUTSIDE`), the daylight in the door only while its wall is shown.
+- Light: weak warm light from the south east, a lamp in the pot (`FIRE`; the pit throws no shadow in it, 12 round stand-ins for the stones do, render layers `FIRE_ONLY` / `STONES`), flickers a little and moves by a third of a unit. `windows` in the JSON = sunbeam (`_sunbeam`): far spot lamp with a painted soft mask, a shaft (walk through the beam per pixel) and 90 specks of dust, all from the same formula. User: soft, no edges.
+- Colours of ALL places: `_colour()` in `main.gd` (0.94, user 2026-12-22: 1.18 was too much); `LANDSTALKER_GODOT_COLOUR=<number>` for comparison.
 - Test aid: `LANDSTALKER_GODOT_ROOM=<N>` with `res://room.tscn`; `LANDSTALKER_GODOT_START` / `SHOT` / `INPUT` as in the village.

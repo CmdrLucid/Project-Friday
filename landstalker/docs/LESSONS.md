@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-947
-  - 651 entries, newest at the END; the last 12: 935 (2026-12-22, remake only) A loft with folds tha...; 936 (2026-12-22, remake only) What lies on counters...; 937 (2026-12-22) A list that grows (cards, rooms, t...; 938 (2026-12-22) Changing such a code by search and...; 939 (2026-12-22) Test the plainest case too: gates...; 940 (2026-12-22) Fuzz the C composer (tools/ownroom...; 941 (2026-12-22) A test kit's modws.dat is a snapsh...; 942 (2026-12-22) Two sessions may work in the SAME...; 943 (2026-12-22, remake only) A fault the user mark...; 944 (2026-12-22, remake only) What Blender shows is...; 945 (2026-12-22, remake only) Before building a pie...; 946 (2026-12-22, remake only) A Godot script with a...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-949
+  - 653 entries, newest at the END; the last 12: 937 (2026-12-22) A list that grows (cards, rooms, t...; 938 (2026-12-22) Changing such a code by search and...; 939 (2026-12-22) Test the plainest case too: gates...; 940 (2026-12-22) Fuzz the C composer (tools/ownroom...; 941 (2026-12-22) A test kit's modws.dat is a snapsh...; 942 (2026-12-22) Two sessions may work in the SAME...; 943 (2026-12-22, remake only) A fault the user mark...; 944 (2026-12-22, remake only) What Blender shows is...; 945 (2026-12-22, remake only) Before building a pie...; 946 (2026-12-22, remake only) A Godot script with a...; 947 (2026-12-22, remake only) A light shaft and its...; 948 (2026-12-22, remake only) A lamp inside a model...
 
 <!-- /TOC -->
 
@@ -944,3 +944,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22, remake only) What Blender shows is not what Godot gets: read every clip of the exported file in Godot (names, lengths, shape key values at some passes); the axe trail was missing there although every picture was right.
 - (2026-12-22, remake only) Before building a piece from a 12 pixel detail compare the same detail in another room where it is mirrored and zoom 14x: the 'hanging fern' was a window (cut log ends + tilted shutter + green outside), the 'second sack' a stone; the user saw both at once.
 - (2026-12-22, remake only) A Godot script with a parse error keeps the window open for ever: test scripts must stop on 'SCRIPT ERROR' instead of running into the time limit.
+- (2026-12-22, remake only) A light shaft and its patch on the floor: no plateau with a narrow edge (reads as a cut out board), a bell curve that widens on the way and fades before the floor; judge it at play distance AND close up, the first soft version had vanished.
+- (2026-12-22, remake only) A lamp inside a model (pot) is blocked by it: take the model out with `shadow_caster_mask` + render layers and let simple shadow-only shapes throw the shadows.

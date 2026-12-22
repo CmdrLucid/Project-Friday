@@ -757,7 +757,7 @@ FINAL = with material, approved by the user.
 - `massan_deco`: standing Flask_Blue, Bowl, Glass_Ball, Stone_Idol, Wooden_Figure, Flower_Vase, Desk_Bell; wall Spears, Axe, Shield_Round, Shield_Planks, Mask, Metal_Plate, Painted_Cloth, Paper_Note, Hanging_Fern, Fringe_Hanging, Rope_Garland, Church_Window.
 - State: seen in Blender, 25 pieces also in Godot. User 'Passt' after the corrections to angel / EkeEke / Life Stock / stairs; wall pieces and small things not judged yet, not in `game_models.py`.
 
-## Room 593, house A of Massan  (`remake/recipes/massan_rooms.py`, `massan_stone.py`; shown by `remake/godot/room.gd`; REMAKE, 2026-12-22, review open)
+## Room 593, house A of Massan  (`remake/recipes/massan_rooms.py`, `massan_stone.py`; shown by `remake/godot/room.gd`; REMAKE, 2026-12-22, OK by the user, in `remake/models`)
 - Reference: ROM picture of room 593 (224 x 208): U = x - y + 112, V = (x + y) / 2 - z + 55 in height map units. Floor 32 .. 144 both ways, logs 8 apart, wall 80 high with two thicker logs on top, posts 6 thick.
 - `Room593_Floor`, `_WallN / W / S / E` (origin = corner of the height map). South and east walls are ours, the original shows only two. Walls end just past the corner: longer log ends looked like more room beside the shelf (user).
 - Window in the west wall, y 97 .. 111, z 16 .. 40: cut log ends, shutter hung at the top and pushed out by a stick, leaves outside. The user corrected the first reading (`Hanging_Fern`, wrong, not used any more); the same drawing is in the inn 598.

@@ -16,6 +16,10 @@ FILES += [N + 'massan_contrast/' + f for f in ('massan_bear01/Massan.glb', 'mass
 FILES += [N + 'massan_animals/%s.glb' % f for f in ('Dog', 'Chicken')] + [N + 'massan_homes/Massan_%s.glb' % c for c in 'ABCDEFG']
 FILES += [N + 'massan_square/%s.glb' % f for f in ('Bear', 'Pine', 'Shrub', 'Fence', 'FenceB', 'FenceCorner', 'FenceEndL', 'FenceEndR')]
 FILES += ['money_bag/MoneyBag.glb']
+# room 593, the first furnished interior (user 2026-12-22: 'sieht sehr, sehr gut aus'); the shell is built from measured numbers in the recipe, not from the ROM
+FILES += ['massan_rooms/Room593_%s.glb' % f for f in ('Floor', 'WallN', 'WallW', 'WallS', 'WallE')] + ['massan_stone/Boulder.glb', 'massan_inn_church/Mat_64.glb']
+FILES += ['massan_furniture/%s.glb' % f for f in ('Straw_Bed', 'Jar', 'Shelf', 'Sack', 'Fire_Pit')]
+FILES += ['massan_deco/%s.glb' % f for f in ('Flask_Blue', 'Wooden_Figure', 'Glass_Ball', 'Fringe_Hanging', 'Spears', 'Rope_Garland', 'Shield_Round', 'Paper_Note', 'Painted_Cloth', 'Mask')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()

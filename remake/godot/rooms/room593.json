@@ -5,7 +5,7 @@
  "inner": [32, 32, 144, 144],
  "out": {"rect": [154, 78, 30, 20], "dir": [1, 0], "scene": "res://village.tscn", "from": "room593"},
  "in": {"at": [168, 88], "dir": [-1, 0], "passes": 24},
- "fire": [96, 24, 96],
+ "fire": [96, 10, 96],
  "windows": [["W", 97, 111, 16, 40]],
  "talk": {"0": {"lines": ["0148"]}, "1": {"lines": ["014F"]}},
  "pieces": [

@@ -404,6 +404,12 @@ func _build_environment() -> void:
 	add_child(sun)
 	_look(env, sun)
 
+func _colour() -> float:
+	# strength of the colours, one value for every place (user 2026-12-22, after the first room: 'ein bisschen zu gut gemeint', 1.18 before); the contrast stays
+	# LANDSTALKER_GODOT_COLOUR=<number> for comparison
+	var pick := OS.get_environment("LANDSTALKER_GODOT_COLOUR")
+	return float(pick) if pick != "" else 0.94
+
 func _look(env: Environment, sun: DirectionalLight3D) -> void:
 	# against the milky picture: less sky light in the shadows, stronger sun, contrast and colour. Default 2 (user 2026-12-22).
 	# LANDSTALKER_GODOT_LOOK=0..3 for comparison: 0 = the pale picture before, 3 = strong
@@ -415,7 +421,7 @@ func _look(env: Environment, sun: DirectionalLight3D) -> void:
 	sun.light_energy = [1.5, 1.65, 1.8][n - 1]
 	env.adjustment_enabled = true
 	env.adjustment_contrast = [1.08, 1.15, 1.22][n - 1]
-	env.adjustment_saturation = [1.10, 1.18, 1.26][n - 1]
+	env.adjustment_saturation = _colour() if n == 2 else [1.10, 1.18, 1.26][n - 1]
 	env.adjustment_brightness = [1.0, 1.0, 1.02][n - 1]
 
 func _build_ground() -> void:
