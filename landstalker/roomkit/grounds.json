@@ -525,6 +525,12 @@
     ]
    ]
   },
+  {"key": "palace_grey", "label": "Palace slabs", "card": "", "group": "stone", "area": "Castles", "origin": "King Nole's palace 126", "cells": {"mode": "vary", "src": [[126, 14, 13], [126, 15, 13], [126, 16, 13], [126, 14, 12], [126, 15, 14]]}},
+  {"key": "castle_slate", "label": "Castle slate", "card": "", "group": "stone", "area": "Castles", "origin": "Mercator castle 78", "cells": {"mode": "vary", "src": [[78, 11, 5], [78, 14, 11], [78, 8, 5]]}},
+  {"key": "palace_green", "label": "Green slabs", "card": "", "group": "stone", "area": "Castles", "origin": "King Nole's palace 127", "cells": {"mode": "vary", "src": [[127, 8, 8]]}},
+  {"key": "palace_gold", "label": "Gold slab", "card": "", "group": "stone", "area": "Castles", "origin": "King Nole's palace 127", "cells": {"mode": "vary", "src": [[127, 7, 3]]}},
+  {"key": "palace_eye", "label": "Red eyes", "card": "", "group": "stone", "area": "Castles", "origin": "King Nole's palace 119", "cells": {"mode": "vary", "src": [[119, 24, 5]]}},
+  {"key": "palace_ornament", "label": "Gold ornament", "card": "", "group": "stone", "area": "Castles", "origin": "King Nole's palace 126", "cells": {"mode": "rings", "src": [[126, 18, 12], [126, 19, 12], [126, 20, 12], [126, 21, 12], [126, 22, 12], [126, 18, 13], [126, 19, 13], [126, 20, 13], [126, 21, 13], [126, 22, 13], [126, 18, 14], [126, 19, 14], [126, 20, 14], [126, 21, 14], [126, 22, 14], [126, 18, 15], [126, 19, 15], [126, 20, 15], [126, 21, 15], [126, 22, 15], [126, 18, 16], [126, 19, 16], [126, 20, 16], [126, 21, 16], [126, 22, 16]]}},
   {
    "key": "house_floor",
    "label": "House floor",
