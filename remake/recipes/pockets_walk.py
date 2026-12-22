@@ -3,7 +3,7 @@ The Walk is NIGEL'S (user 2026-12-22: 'er ist immerhin noch ein Schatzjaeger, de
 approved clip "Walk" in charm01/Nigel.glb and carried over to Pockets' own proportions: feet by the ratio of the leg lengths, hips, chest and head as turns,
 both arms from Nigel's RIGHT arm (his left one makes room for the sword). Only the tail of hair is new. Blender 5.2, factory startup.
 Add -- --preview for pictures (R_VIEWS=front,side,back  R_STEP=n picks fewer), -- --check for numbers only.
-Writes pockets/walk01/Pockets.blend and the game file game/near/pockets/Pockets.glb with the clips Stand (one pose) and Walk (60 fps loop).
+Writes pockets/walk01/Pockets.blend and the game file game/near/pockets/Pockets.glb with the clips Stand (240 frames: he breathes and blinks, user 2026-12-22) and Walk (60 fps loop).
 """
 import os
 import sys
@@ -81,6 +81,7 @@ def bone(name, a, b, parent=None):
 bone('Hips', hipc, waist)
 bone('Chest', waist, neck, 'Hips')
 bone('Head', neck, neck+P(0, -1, 9), 'Chest')
+bone('Lids', P(0, -3, 25.6), P(0, -4, 25.6), 'Head')
 bone('Tail1', tail[0], tail[1], 'Head')
 bone('Tail2', tail[1], tail[2], 'Tail1')
 for n, (H, K, A) in legs.items():
@@ -98,6 +99,8 @@ def along(p, a, b):
 
 def skin(group, p):
     z = p.z/k
+    if group == 'Lids':
+        return {'Lids': 1}
     if group in ('Head', 'Hair', 'Moustache'):
         return {'Head': 1}
     if group == 'Neck':
@@ -311,17 +314,44 @@ while slack(rise+.01*k) > .06*k:
 print('hips carried %.2f higher' % (rise/k))
 
 
+REST = 240                                                # one quiet breath, 4 s
+BLINKS = (58, 171, 184)                                   # the lids are down here; the last two are a double blink
+
+
+def lids(f):
+    """0 = open, 1 = shut: down in 3 frames, shut for 2, up in 6"""
+    return max(max(0, min(1, (f-b+4)/3)) if f < b else 1-step(b+1, b+7, f) for b in BLINKS)
+
+
+def breathe(f):
+    """the standing pose with a breath: in for two fifths, out for three; feet, hips and hands' grip stay as they are"""
+    mat = {b.name: M.Identity(4) for b in data.bones}
+    t = (f % REST)/REST
+    b = step(0, .4, t)-step(.42, 1, t)
+    body = pivot(waist, rx(-.026*b))
+    up = T(P(0, 0, .13*b))@body
+    head = T(up@neck-neck)@pivot(neck, rx(.010*sin(tau*t-.8)+.010*sin(.8))@rz(.012*sin(tau*t)))      # the look stays level
+    mat['Chest'], mat['Head'] = body, head
+    mat['Tail1'] = head@pivot(tail[0], rx(.02*b)); mat['Tail2'] = mat['Tail1']
+    mat['Lids'] = head@T(-model.LID_OPEN*k*lids(f % REST))
+    for n in sides:
+        S, E, W = arm[n]
+        mat['Upper'+n] = up@pivot(S, rx(.020*b))
+        mat['Fore'+n] = mat['Hand'+n] = mat['Upper'+n]@pivot(E, rx(.012*b))
+    return mat
+
+
 def pose(f, g=1):
-    """frame f of the cycle; g = 0: the standing pose"""
+    """frame f of the cycle; g = 0: standing"""
     if not g:
-        return {b.name: M.Identity(4) for b in data.bones}
+        return breathe(f)
     m = moves[f % CYCLE]
     a = tau*(f-first)/CYCLE                               # 0 = the left foot is farthest in front
     way = (sum((at(m, 'Thigh'+n) for n in sides), V())/2-hipmid)*ratio+V((0, 0, rise))
     hips = T(way)@pivot((legs['.L'][0]+legs['.R'][0])/2, turned(m, 'Hips'))
     body = T(hips@waist)@turned(m, 'Body')@T(-waist)
     head = T(body@neck)@turned(m, 'Head')@T(-neck)
-    mat = {'Hips': hips, 'Chest': body, 'Head': head}
+    mat = {'Hips': hips, 'Chest': body, 'Head': head, 'Lids': head}
     # the tail of hair follows late: sideways once, up and down twice per cycle
     mat['Tail1'] = head@pivot(tail[0], rz(.16*sin(a-1.25))@rx(.12+.10*cos(2*a-2.6)))
     mat['Tail2'] = mat['Tail1']@pivot(tail[1], ry(-.17*sin(a-2.0))@rx(.14+.13*cos(2*a-3.4)))
@@ -363,7 +393,7 @@ def pose(f, g=1):
 
 sc.render.fps = 60; sc.frame_start = 1; sc.frame_end = CYCLE
 clips = {}
-for name, count in (('Stand', 1), ('Walk', CYCLE)):
+for name, count in (('Stand', REST), ('Walk', CYCLE)):
     if rig.animation_data:
         rig.animation_data.action = None
     for f in range(count+1):
@@ -428,6 +458,7 @@ def hands_in_body(p):
 
 
 print('arms in the clothes, Stand: %.2f' % hands_in_body(rest))
+show('Stand', 97); a = skinned(man); print('breath moves him by at most %.2f, arms in the clothes %.2f' % (np.linalg.norm(a-rest, axis=1)[kinds != 'Lids'].max()/k, hands_in_body(a)))
 inside = []
 for f in range(1, CYCLE+2):
     show('Walk', f)
@@ -514,8 +545,8 @@ if '--preview' in sys.argv:
         a, e = [radians(v) for v in views[view]]
         cam.location = look+V((sin(a)*cos(e), -cos(a)*cos(e), sin(e)))*120
         cam.rotation_euler = (look-cam.location).to_track_quat('-Z', 'Y').to_euler()
-        for f in range(0, CYCLE, int(os.environ.get('R_STEP', '2'))):
-            show('Walk', f+1)
+        for f in ([int(v) for v in os.environ['R_STAND'].split(',')] if 'R_STAND' in os.environ else range(0, CYCLE, int(os.environ.get('R_STEP', '2')))):      # R_STAND=0,57,.. = frames of Stand
+            show('Stand' if 'R_STAND' in os.environ else 'Walk', f+1)
             for i, o in enumerate(ground):
                 o.location.y = ((i-14)+(4*f/CYCLE) % 1)*rate/4
             sc.render.filepath = str(dest/('%s_%02d.png' % (view, f)))

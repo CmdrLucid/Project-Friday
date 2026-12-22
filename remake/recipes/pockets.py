@@ -131,6 +131,9 @@ def head():
                          (s*1.75, face(s*1.75, 22.45).y-.76+.1*abs(j-1), 22.47+k*.7, .09, .11), (s*2.25, face(s*2.25, 22.16).y-.6, 22.16+k*.3, 0)], Z, 6)
 
 
+LID_OPEN = V((0, .62, .80))
+
+
 def eye(s):
     """Almond eye, the upper lid straight and low; the dark iris is cut by the lid."""
     def at(u, v, d=0.):
@@ -153,6 +156,11 @@ def eye(s):
     egg('fffbea', at(.40-.03*s, .74, .09), (.13, .07, .13), n=9, r=6)
     line(hair, [(*at(u, 1, .03), r) for u, r in [(0, 0), (.12, .09), (.35, .13), (.7, .15), (.95, .12), (1, 0)]], Y, 8)
     line(shade, [(*at(u, 0, .02), r) for u, r in [(0, 0), (.2, .055), (.6, .07), (1, 0)]], Y, 6)
+    # the lid for blinking: a shell of the eye's own form, kept up and back inside the head (LID_OPEN); bone "Lids" of pockets_walk.py brings it down
+    was, sculpt.group = sculpt.group, 'Lids'
+    patch(skin, [[at(i/16, j/8, .08+.19*sin(pi*i/16)**.6)+LID_OPEN for j in range(9)] for i in range(17)])
+    line(hair, [(*(at(u, .0, .10+.17*max(0, sin(pi*u))**.6)+LID_OPEN), r) for u, r in [(0, 0), (.15, .07), (.5, .10), (.85, .08), (1, 0)]], Y, 6)
+    sculpt.group = was
     # heavy upper lid between eye and brow, bag under the eye
     line(skin, [(*face(s*(.75+2.4*u), 26.27+.25*sin(pi*u)+.2*u, .02), r, r*.8) if r else (*face(s*(.75+2.4*u), 26.0+.2*u, 0), 0)
                 for u, r in [(0, 0), (.15, .2), (.45, .28), (.8, .26), (1.05, 0)]], Z, 10)
