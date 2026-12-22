@@ -8,6 +8,7 @@ Nigel's companion, built from code in Blender 5.2 (user 2026-12-22). References:
 | anim01.py | friday/model01/Friday.blend | friday/anim01/Friday.blend, Friday.glb |
 | **model02.py** (Codex) | factory startup | friday/model02/Friday.blend + the static game GLB |
 | **anim02.py** | friday/model02/Friday.blend | friday/anim02/Friday.blend, Friday.glb (loaded by the game) |
+| **flap.py** | nigel_study/idle01/Nigel.blend + anim02 | friday/anim02/flap.json (how far her head pushes the flap up) |
 | ../nigel/idle01.py | nigel_study/look01/Nigel.blend | nigel_study/idle01/ (Nigel.blend, Nigel.glb, SlashArc.glb) |
 
 - Rules by the user: she does NOT fly beside Nigel all the time. Normally only her tail hangs out of the backpack. She flies for certain actions later (hint, healing, story). Whenever she is outside, the tail on the pack must be hidden (`FridayTail` in Nigel's model).
