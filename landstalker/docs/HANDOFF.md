@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 64-69
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1309-1320
 - 1. Where we are: lines 1321-1544
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1545-2066
-- 3. How the user works (important): lines 2067-2082
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2083-2107
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2108-2116
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2117-2122
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2123-2171
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2172-2181
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2182-2183
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2184-2186
-- NEXT STEPS, newest first: -480 1547, -479 1548, -478 1549, -477 1550, -476 1551, -475 1552, -474 1553, -473 1554, -472 1555, -471 1556
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1545-2067
+- 3. How the user works (important): lines 2068-2083
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2084-2108
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2109-2117
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2118-2123
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2124-2172
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2173-2182
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2183-2184
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2185-2187
+- NEXT STEPS, newest first: -481 1547, -480 1548, -479 1549, -478 1550, -477 1551, -476 1552, -475 1553, -474 1554, -473 1555, -472 1556
 - Newest entries:
   - 0a758 line 201: 2026-12-22 later (Deck, Opus lead, no agents; composer pictures + hidden-window GPU runs, NOT played): FLAM...
   - 0a757 line 202: 2026-12-22 (Deck, Opus lead, no agents; editor pictures by mouse + pad, dummy-video walk tests, hidden-wind...
@@ -1544,6 +1544,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
+-481. **NEXT (2026-12-22, PICTURES ONLY): King Nole's palace kit (tools/palacestudy, README there; sheet ~/Project-Friday-Test/lktest/palast/AKTUELL_palast.png) waits for the user's OK (+ gold or iron torches, or both). Then into the catalogue / composer / editor: walls as a 16 px grid per edge cell (new kind beside the cave block walls of roomkit/backwalls.json: the wall HEIGHT is free), parts set by clicks (pillar, ornament, skull, demon, door 3 / 4 wide, torch with a FLAM flame + light), grounds palace grey / green / gold tile / red eye / ornament rings; then the same method for the Mercator castle walls.**
 -480. **NEXT (0a758; order confirmed by the user 2026-12-22: 'Reihenfolge passt'): (1) fires on stands DONE, the user looks at them in the editor; (2) King Nole's PALACE complete: indoor wall set (rooms 115..138, 126 / 132 / 128 / 129 show all parts) with skull relief, demon picture, gold door + its floors, wall torches at the same time (first sets that carry them: dungeon 92, swamp shrine 28); (3) Mercator castle: walls, pictures, piano, furniture; (4) castle garden 31 / 32; then labyrinth and the rest. All 82 finds of the sheet are in unless he names numbers to leave out.**
 -479. **NEXT (2026-12-22, user: 'Du suchst mir weitere Grafiken ... Knowles Labyrinth / Palace, Schloss + Schlossgarten Mercator'; 'Auch die Fackeln ... muessen ein Licht werfen'): survey done, PICTURES ONLY, nothing in the editor. Numbered sheet ~/Project-Friday-Test/lktest/neue_grafik/AKTUELL_neue_grafiken.png (82 finds with source rooms; arbeit/sheet.py = the list, floors.py = floor tiles compared with roomkit/grounds.json); the user picks numbers. Missing altogether: INDOOR WALLS (roomkit/backwalls.json has only 3 cave sets), wall decoration, palace 115..138 floors, garden 31 / 32 paving + beds. Already there: castle floor (castle_stone = room 51 / 59 floor, same tiles), labyrinth moss (377), ice, throne carpet, purple runner. TORCHES (was 'step 4', -450): lk_lt lights come from the ROM room's animated flame tile groups (patch_lights.py lk_lt_isflame, loop over lk_o_grp), and the composer only animates grounds; so, from reading the code (not tested in the game), an own room's torch / brazier needs its own flame light (position, colour, radius from the element) + animated flame pixels.**
 -478. **NEXT (0a757): the user plays the tab 'Houses' (town house, church, log houses; walk in and out), then the colours (sheet of 6..8 palettes, -475). The 11 old game copies in lktest are deleted (user's OK 2026-12-22; to rerun an old kit copy build/landstalker into its run/build). Open: Nigel's moves (branch remake-nigel-moves) wait for his verdict.**
