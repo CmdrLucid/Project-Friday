@@ -667,7 +667,9 @@ func _update_chests() -> void:
 		taking.done()
 		_remember(taking, "empty")
 		if taking.item == "life_stock":
-			journey.life = journey.get("life", 0) + 1        # one more heart; the hearts themselves are shown on the training ground only
+			journey.life = journey.get("life", 0) + 1        # one more heart, filled (HUD of place.gd)
+			if journey.has("hearts"):
+				journey.hearts = float(journey.hearts) + 1.0
 		else:
 			if not journey.has("bag"):
 				journey.bag = {}

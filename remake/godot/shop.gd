@@ -95,6 +95,7 @@ func _ready() -> void:
 	purse.golds = journey.gold
 	purse.set_anchors_preset(Control.PRESET_FULL_RECT)
 	purse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	purse.visible = false                # the HUD (hud.gd) shows the golds now
 	cl.add_child(purse)
 	var w := base.path_join("sounds/rest.wav")          # the inn's piece of the original ($06)
 	if FileAccess.file_exists(w):
@@ -416,6 +417,8 @@ func _deal_done() -> void:                # the keeper has said everything about
 			w.f = 0.0
 			if w.item == "life_stock":
 				journey.life = journey.get("life", 0) + 1
+				if journey.has("hearts"):
+					journey.hearts = float(journey.hearts) + 1.0
 			else:
 				if not journey.has("bag"):
 					journey.bag = {}

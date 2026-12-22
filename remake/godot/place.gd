@@ -3,6 +3,8 @@ extends "res://massan.gd"
 # What has to survive the change (where he comes from, hearts, music position, the rest of a test script) travels as meta data of the root.
 # village.gd = Massan with the cave open, training.gd = the training ground behind it. massan.gd itself is unchanged.
 const FADE := 24                      # passes to black
+const Hud := preload("res://hud.gd")
+var hud: Control
 
 var journey := {}
 var walk_left := 0                    # passes Nigel still walks by himself
@@ -46,6 +48,11 @@ func _take_journey() -> void:
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cl.add_child(veil)
+	var hl := CanvasLayer.new()           # the HUD (hud.gd), under the veil so it fades with the picture
+	hl.layer = 3
+	add_child(hl)
+	hud = Hud.new()
+	hl.add_child(hud)
 
 func _setup_audio(base: String) -> void:
 	super(base)
@@ -91,7 +98,7 @@ func _stick() -> Vector2:
 
 func _pack() -> Dictionary:
 	var j := {"feel": feel}
-	for k in ["chests", "bag", "life", "gold", "bought"]:   # opened chests, things found, life stocks: until the game is closed (no saving yet)
+	for k in ["chests", "bag", "life", "gold", "bought", "hearts"]:   # opened chests, things found, life stocks: until the game is closed (no saving yet)
 		if journey.has(k):
 			j[k] = journey[k]
 	if music and music.playing:
@@ -100,8 +107,18 @@ func _pack() -> Dictionary:
 		j.steps = script_steps
 	return j
 
+func _max_hearts() -> int:               # 4 at the start, one more per Life Stock
+	return 4 + int(journey.get("life", 0))
+
+func _hud_values() -> Array:            # life in hearts, max hearts, golds; training.gd has its own
+	var most := _max_hearts()
+	return [float(journey.get("hearts", most)), most, int(journey.get("gold", 200))]
+
 func _physics_process(dt: float) -> void:
 	super(dt)
+	if hud:
+		var v := _hud_values()
+		hud.show_values(v[0], v[1], v[2])
 	if walk_left > 0:
 		walk_left -= 1
 	if leaving != "":

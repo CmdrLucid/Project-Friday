@@ -225,8 +225,9 @@ func _ready() -> void:
 	help.visible = false                  # user 2026-12-22: no text here; Select / H shows it
 	var cl := CanvasLayer.new()
 	add_child(cl)
-	row = Hearts.new()
+	row = Hearts.new()                    # the old row: replaced by the HUD of place.gd, kept hidden
 	row.count = HEARTS
+	row.visible = false
 	cl.add_child(row)
 	_setup_arc(base)
 	_setup_audio(base)
@@ -242,7 +243,7 @@ func _ready() -> void:
 	_setup_talk()
 	dice.seed = 60 if testing else int(Time.get_unix_time_from_system())
 	_spawn_foes(base)
-	health = roundi(float(journey.get("hearts", HEARTS)) * 256)
+	health = roundi(float(journey.get("hearts", _max_hearts())) * 256)
 	gold = int(journey.get("gold", 200))       # the same purse as the shop (shop.gd PURSE) until the game saves
 	_arrive_here()
 	var s := OS.get_environment("LANDSTALKER_GODOT_START")
@@ -257,6 +258,7 @@ func _ready() -> void:
 	gold_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
 	gold_label.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.08))
 	gold_label.add_theme_constant_override("outline_size", 6)
+	gold_label.visible = false            # the HUD shows the golds
 	cl.add_child(gold_label)
 	_show_hearts()
 	_update_camera()
@@ -285,6 +287,9 @@ func _pack() -> Dictionary:
 	j.hearts = health / 256.0
 	j.gold = gold
 	return j
+
+func _hud_values() -> Array:
+	return [health / 256.0, _max_hearts(), gold]
 
 func _show_hearts() -> void:
 	row.value = health / 256.0
@@ -701,7 +706,7 @@ func _heal_or_fall() -> void:
 		# practice: no game over, Nigel starts again at the cave with full hearts
 		leaving = scene_file_path         # the same place again (orcs.gd too)
 		left = 0
-		health = HEARTS * 256
+		health = _max_hearts() * 256
 	if leaving == "":
 		_exits()
 
