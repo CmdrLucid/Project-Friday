@@ -718,11 +718,11 @@ FINAL = with material, approved by the user.
       flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/slime.py"
       SLIME_VIEW=fight godot --path remake/godot res://slime.tscn
 
-## Money bag  (`remake/recipes/money_bag.py` on `remake/lib/gameprop.py`; what beaten enemies drop; REMAKE, 2026-12-22, waiting for the user's OK)
+## Money bag  (`remake/recipes/money_bag.py` on `remake/lib/gameprop.py`; what beaten enemies drop; REMAKE, 2026-12-22, user: 'sehr gut')
 - Game: entity type 10 ENTITY_MONEY_BAG, sprite graphic $5A, animation 0 frame 0 (`SpriteGfxIdxLookup $01ABF2` holds pairs graphic id, entity type). 24 x 25 px with outline.
 - Read on the sprite: squat grey canvas bag (r 8.5, widest 6 above the floor), OPEN ruffled mouth (r 6.3) full of gold coins, teal cord round the neck, its ends with a gold tip on the right of the picture.
 - Model: origin on the floor, 18.2 high, game projection 25.9 x 25.1 px; 9722 triangles, 4 materials (canvas, gold, cord, inside), 0.7 MB. The coins are moved inwards until none comes through the cloth.
-- Checked in Godot beside Nigel on the training ground (scale 1 / 16 as everything in `world`). Not yet dropped by the slimes, not yet in `game_models.py`.
+- Checked in Godot beside Nigel on the training ground (scale 1 / 16 as everything in `world`). Not yet dropped by the slimes.
 - Local: `~/.landstalker_remake/assets/money_bag/MoneyBag.glb`; sheet `~/Project-Friday-Test/lktest/einrichtung/AKTUELL_geldbeutel.png`.
 
 ## Massan interiors: list for the remake furniture  (2026-12-22, user's order; rooms read on the ROM pictures)
@@ -740,3 +740,13 @@ FINAL = with material, approved by the user.
 - Local output `orc/` (pictures, .blend), `game/near/orc/Orc_yellow.glb`, `Orc_dark_red.glb`, `Orc_light_red.glb`. Options `--only yellow`, `--preview`, `--hands` (close-ups), `--line` (three colours beside Nigel).
 
       flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/orc.py" -- --preview
+
+## Massan interiors: the models  (2026-12-22; `remake/lib/gameprop.py`, `homeprops.py`; output `~/.landstalker_remake/assets/<recipe>/<Name>.glb`)
+- Rule: origin = centre of the footprint on the floor, front to -y (game south), game units; wall pieces hang in front of the plane y = 0, z 0 = lowest point. Log_Stairs: origin at the foot line, climbs to +y.
+- `massan_items`: Book_Awakening / Detox / AntiCurse / Record (church 597, entity types 209 225 226 227; 13 x 8 x 18), Hotel_Register + Island_Map (inn counter 598, types 229 230; the map lies flat, 18 x 15), EkeEke (192, shop 596), Life_Stock (254, shop 596).
+  landstalker-lib calls the ids $21 / $22 blue / yellow jewel (randomizer names); the drawings are the detox (green leaf) and the anti-curse book (skull).
+- `massan_furniture`: Shelf 32 x 16 x 34, Shelf_Tall 50 high (596), Straw_Bed 32 x 48 x 16, Plank_Chest 32 cube (595), Plank_Bench_5 (80), Low_Table (596), Low_Shelf_3 / _1 (600), Jar (outline furniture.JAR), Sack, Fire_Pit (593).
+- `massan_inn_church`: Book_Bench_2 / _3 (sections of 32 / 48 along the church wall), Lectern (furniture.LECTERN), Carpet_Church, Rug_Inn, Mat_48 / _64 / _Counter / _Bedroom, Counter (80), Plank_Bench_4, Plank_Box_1, Log_Stairs (5 steps; posts to the floor are ours, the drawing shows only short ones).
+- `massan_angel`: Angel_Statue, 43 high, 84000 triangles (heavy, one per church), shadows baked. User: the dress itself falls in twisted folds, no belt; face, hair, scroll, feathers by us.
+- `massan_deco`: standing Flask_Blue, Bowl, Glass_Ball, Stone_Idol, Wooden_Figure, Flower_Vase, Desk_Bell; wall Spears, Axe, Shield_Round, Shield_Planks, Mask, Metal_Plate, Painted_Cloth, Paper_Note, Hanging_Fern, Fringe_Hanging, Rope_Garland, Church_Window.
+- State: seen in Blender, 25 pieces also in Godot. User 'Passt' after the corrections to angel / EkeEke / Life Stock / stairs; wall pieces and small things not judged yet, not in `game_models.py`.

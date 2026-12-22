@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-935
-  - 639 entries, newest at the END; the last 12: 923 (2026-12-22) Cutting by colour ('what the plain...; 924 (2026-12-22) Before building an item of an old...; 925 (2026-12-22) Stair walk tests need jumps: hold...; 926 (2026-12-22, remake only) Before changing a fee...; 927 (2026-12-22, remake only) Frame rate: measure w...; 928 (2026-12-22, remake only) A freeze on a hit sho...; 929 (2026-12-22, remake only) A computed arm must t...; 930 (2026-12-22) Two sessions number their HANDOFF...; 931 (2026-12-22, remake only) After changing a part...; 932 (2026-12-22, remake only) A pose that starts ou...; 933 (2026-12-22, remake only) Test runs: safe = 63...; 934 (2026-12-22, remake only) A coloured veil over...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-937
+  - 641 entries, newest at the END; the last 12: 925 (2026-12-22) Stair walk tests need jumps: hold...; 926 (2026-12-22, remake only) Before changing a fee...; 927 (2026-12-22, remake only) Frame rate: measure w...; 928 (2026-12-22, remake only) A freeze on a hit sho...; 929 (2026-12-22, remake only) A computed arm must t...; 930 (2026-12-22) Two sessions number their HANDOFF...; 931 (2026-12-22, remake only) After changing a part...; 932 (2026-12-22, remake only) A pose that starts ou...; 933 (2026-12-22, remake only) Test runs: safe = 63...; 934 (2026-12-22, remake only) A coloured veil over...; 935 (2026-12-22, remake only) A loft with folds tha...; 936 (2026-12-22, remake only) What lies on counters...
 
 <!-- /TOC -->
 
@@ -932,3 +932,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22, remake only) A pose that starts out of another clip needs a longer blend than out of the guard: print the turn per pass of chest, blade and forearm and keep it below that of the approved cuts (57 degrees).
 - (2026-12-22, remake only) Test runs: `safe` = 63 makes Nigel blink, so he is missing in the pictures; set it to 0. Compare old and new with the same input script in two work folders (`diff` of the printed lines).
 - (2026-12-22, remake only) A coloured veil over the picture looks milky on sand: multiply (`blend_mul`) instead.
+- (2026-12-22, remake only) A loft with folds that run diagonally needs its columns turned WITH the folds (angle = column + twist(z)); a straight grid cuts them into saw teeth (angel's dress).
+- (2026-12-22, remake only) What lies on counters and benches in a room picture is missing there: items are entities (type = $C0 + item id, sprite graphic $23). Read the room's entity list before listing its interior (church books, map, EkeEke).

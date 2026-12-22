@@ -5,4 +5,4 @@ here = os.path.dirname(os.path.abspath(__file__)); name = sys.argv[1]
 out = os.path.join(os.path.expanduser("~"), ".landstalker_remake", "assets", name); os.makedirs(out, exist_ok=True)
 env = dict(os.environ); env["R_OUT"] = out
 r = subprocess.run(["flatpak", "run", "--command=blender", "org.blender.Blender", "-b", "-P", os.path.join(here, "..", "recipes", name + ".py")], env=env, capture_output=True, text=True)
-print((r.stdout + r.stderr)[-1500:]); sys.exit(r.returncode)
+t = r.stdout + r.stderr; print("\n".join(l for l in t.splitlines() if l.startswith("PROP") or "rror" in l)); print(t[-1500:]); sys.exit(r.returncode)

@@ -15,6 +15,7 @@ FILES += [N + 'massan_contrast/' + f for f in ('massan_bear01/Massan.glb', 'mass
                                                'massan_woman/Gumi.glb', 'massan_woman/ochre/Massan.glb', 'massan_child/Massan_Kind.glb', 'massan_child/gumi/Gumi_Kind.glb')]
 FILES += [N + 'massan_animals/%s.glb' % f for f in ('Dog', 'Chicken')] + [N + 'massan_homes/Massan_%s.glb' % c for c in 'ABCDEFG']
 FILES += [N + 'massan_square/%s.glb' % f for f in ('Bear', 'Pine', 'Shrub', 'Fence', 'FenceB', 'FenceCorner', 'FenceEndL', 'FenceEndR')]
+FILES += ['money_bag/MoneyBag.glb']
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
