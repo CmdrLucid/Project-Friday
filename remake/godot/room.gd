@@ -93,8 +93,9 @@ func _build_light() -> void:
 		if part > 0.0:
 			if not sunny.has(w[0]): sunny[w[0]] = []
 			sunny[w[0]].append([w, part])
-	for side in sunny:
-		_sunbeam(side, sunny[side])
+	if WINDOW_LIGHT:
+		for side in sunny:
+			_sunbeam(side, sunny[side])
 	if not spec.has("out"):
 		return
 	var o: Array = spec.out.rect
@@ -111,6 +112,7 @@ func _build_light() -> void:
 	add_child(day)
 	day.look_at_from_position(_at(c.x, c.y, 58.0) / CELL, _at(c.x - to.x * 62.0, c.y - to.y * 62.0, 0.0) / CELL, Vector3.UP)
 
+const WINDOW_LIGHT := false          # user 2026-12-22: 'vergiss das Fensterlicht' (stripes, then laser beams to the wall): no lamp, shafts or dust through the windows
 const BEAM := 0.42                    # user 2026-12-22: soft edges, no hard shape (the first one was cut out like a board)
 const SLOPE := 12.0                   # degrees the light falls through a window (user 2026-12-22: the shutter hangs from the top and stands out below, light can only come in flat under it; was 36)
 const BEAM_HEAD := """
