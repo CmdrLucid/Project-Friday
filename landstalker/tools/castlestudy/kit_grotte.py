@@ -18,7 +18,7 @@ if __name__=='__main__':
         E={}
         for n,(px,F,b,a,h,lab,card,g) in M.items():
             if (f=='dungeon')!=(g=='dungeon') or f=='shrine': continue
-            kw=dict(foot=[]) if h==0 else dict(word=0x0100 if n=='podium' else 0x4000|min(15,h//16)<<8,light=mesh('kit_'+n,b,a)); E['dg_'+n]=entry(lab,card,g,px,F,b,a,h,**kw)
+            kw=dict(foot=[]) if h==0 else dict(word=0x0100 if n=='podium' else 0x0600 if n[:7]=='gallery' else 0x4000|min(15,h//16)<<8,light=mesh('kit_'+n,b,a)); E['dg_'+n]=entry(lab,card,g,px,F,b,a,h,**kw)
         Q={}
         for n in names: lab,card,R_,L_,k0,on,*kw=P[n]; Q[n]=picture(lab,card,R_,L_,k0,on=on,**(kw[0] if kw else {}))
         save(f,'Room editor kit (tools/castlestudy/kit_grotte.py makes this file; format: castle.json).',E,Q)

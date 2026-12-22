@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-922
-  - 626 entries, newest at the END; the last 12: 910 (2026-12-22) A long piece of furniture has no s...; 911 (2026-12-22) The footprint of a cut-out piece c...; 912 (2026-12-22, remake only) Test pictures cropped...; 913 (2026-12-22, remake only) A helper that finds p...; 914 (2026-12-22, remake only) Several sessions run...; 915 (2026-12-22, remake only) "Too aggressive" was...; 916 (2026-12-22, remake only) A pose can be compute...; 917 (2026-12-22, remake only) Recording a Godot sce...; 918 (2026-12-22, remake only) Merging a README both...; 919 (2026-12-22) Clean wall tiles without furniture...; 920 (2026-12-22) Before cutting a second colour of...; 921 (2026-12-22) The most frequent floor cells of a...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-926
+  - 630 entries, newest at the END; the last 12: 914 (2026-12-22, remake only) Several sessions run...; 915 (2026-12-22, remake only) "Too aggressive" was...; 916 (2026-12-22, remake only) A pose can be compute...; 917 (2026-12-22, remake only) Recording a Godot sce...; 918 (2026-12-22, remake only) Merging a README both...; 919 (2026-12-22) Clean wall tiles without furniture...; 920 (2026-12-22) Before cutting a second colour of...; 921 (2026-12-22) The most frequent floor cells of a...; 922 (2026-12-22) A picture that looks clean on its...; 923 (2026-12-22) Cutting by colour ('what the plain...; 924 (2026-12-22) Before building an item of an old...; 925 (2026-12-22) Stair walk tests need jumps: hold...
 
 <!-- /TOC -->
 
@@ -919,3 +919,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22) Clean wall tiles without furniture: count the 16 x 16 tiles per side and row over ALL rooms of the same tileset + palette (castlestudy/haeufig.py); the plain tile is the most frequent one, 44 house rooms gave it at once.
 - (2026-12-22) Before cutting a second colour of a wall, draw the first one in the other room's palette (roomkit.pal_swap): log walls of Massan / Destel / Kazalt / Helga and the three arched walls are the same tiles.
 - (2026-12-22) The most frequent floor cells of a room can carry a carpet edge or a book: look at the cells of a new ground on a painted field, not one by one.
+- (2026-12-22) A picture that looks clean on its own wall proves nothing: draw EVERY cut-out piece on violet and on three foreign walls (light, wood, stone). 11 of 44 wall pictures showed wall remains, a missing door top and a hole of which only the rim had been kept.
+- (2026-12-22) Cutting by colour ('what the plain wall does not show') loses parts in the wall's colours and keeps shadows. Measure the outline on the unfolded wall, cut with castlestudy/cut.py ucut (polygon / box + colour rule) and draw a closed black line.
+- (2026-12-22) Before building an item of an old 'missing' list look whether it exists under another name (the wooden castle stair was the plank stair).
+- (2026-12-22) Stair walk tests need jumps: hold the direction and press $10 for 16 of 30 frames; walking alone stops at the first step.
