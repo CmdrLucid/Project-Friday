@@ -147,3 +147,5 @@ Y / R calls her out of the pack, again sends her back (talking is X / T only sin
 - Then the game carries her body point (`BODY + OUT_AWAY`, printed by anim02.py) in a bow to her place, `Out` turns into pass 0 of `Fly` by pass 84. The return is the same backwards.
 - While she is out there is no Idle, and the tail on the pack is inside. Called during the peek: she ducks first, then comes. Test aid: button 4 in `LANDSTALKER_GODOT_INPUT`.
 - Known: for a few passes around the push-off the end of her tail passes through the side pocket.
+- Her tail on the pack (`_update_tail`): slides in and out along the Idle's own track, sinks to the bottom and is hidden there. After she is in (flight, peek, interrupted peek) it waits `TURN_ROUND` = 80 passes: she has to turn round first (user). The flap twitches a little meanwhile.
+- The flap lies on her head (user: 'so viel Abstand, dass das komisch ausschaut'): ajar by `FLAP_AJAR` 0.10 and up only as far as `friday/anim02/flap.json` says, measured per pass by `recipes/friday/flap.py` (run it after every anim02.py). The key 'Flap' in Nigel's Idle is not used by the game any more.

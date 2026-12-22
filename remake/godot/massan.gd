@@ -92,8 +92,20 @@ var fly_from := Vector3.ZERO
 var fly_face := 0.0
 var fly_held := false
 var fly_test := false                 # button 4 of the input script
-var tail_in := 0.0                    # 0 = her tail hangs out of the pack, 1 = it is inside
-const OUT_WAIT := 10.0                # passes until the pack is open
+# her tail on the pack: slides in and out as in Nigel's Idle (its passes), with time to turn round inside (user 2026-12-22: 'der kommt zu schnell')
+const TAIL_FROM := 24.0
+const TAIL_GONE := 52.0
+const TAIL_BACK := 410.0
+const TAIL_DONE := 462.0
+const TURN_ROUND := 80                # passes between her hands gone and the tail coming out
+var tail_f := -1.0                    # pass of the Idle the tail shows, -1 = the running clip has it
+var tail_w := 0.0
+var tail_turn := 0
+var tail_low := 0.0                   # 1 = sunk to the bottom of the bag (the Idle leaves its end in sight)
+var tail_tracks := []
+var flap_push := {}                   # clip -> how far her head pushes the flap up, every 2nd pass (recipes/friday/flap.py, measured)
+const FLAP_AJAR := 0.10                 # the flap stands open by this much while she is busy
+const OUT_WAIT := 26.0                # passes until the pack is open
 const OUT_REL := 62.0                 # clip Out: she crawls until here (in the space of her seat), then the game carries her
 const OUT_END := 84.0                 # the clip has become pass 0 of Fly
 const FLIGHT := 46.0                  # passes from the pack to her place
@@ -476,6 +488,8 @@ func _physics_process(_dt: float) -> void:
 			want = "Idle"
 		elif idle_left <= 0 and clip == "Stand":
 			want = "Idle"
+	if tail_f >= 0.0 and clip != "Idle":
+		idle_left = maxi(idle_left, 120)      # she is still turning round in there
 	if want not in ["Stand", "Idle"] or talk_mode != "":
 		idle_left = idle_wait
 	elif clip == "Idle" and want == "Stand":
@@ -604,6 +618,9 @@ func _setup_friday(base: String) -> void:
 	hold.add_child(friday)
 	friday.transform = skel.get_bone_global_rest(skel.find_bone("Pack")).affine_inverse() * seat
 	friday.visible = false
+	var pushed = JSON.parse_string(FileAccess.get_file_as_string(base.path_join("friday/anim02/flap.json")))
+	if pushed is Dictionary:
+		flap_push = pushed
 	flyer = _model(base, {"file": FRIDAY})
 	flyer_ap = _find_player(flyer) if flyer else null
 	if flyer_ap == null or not flyer_ap.has_animation("Out"):
@@ -632,14 +649,10 @@ func _update_flyer() -> void:
 		return
 	if fly_mode == "call" and clip != "Idle" and friday_f < 0.0:
 		fly_mode = "out"
-		fly_t = 0.0
+		fly_t = 16.0 if tail_f >= TAIL_GONE and tail_f < TAIL_BACK else 0.0   # she is inside already, no tail to pull in
 	if fly_mode != "":
 		idle_left = idle_wait             # no peeking while she is outside
 	var inside := fly_mode in ["", "call"]
-	tail_in = move_toward(tail_in, 0.0 if inside else 1.0, 0.08)
-	for i in skel.get_bone_count():
-		if skel.get_bone_name(i) in ["Friday.00", "Friday_00"]:
-			skel.set_bone_pose_scale(i, Vector3.ONE * maxf(0.02, 1.0 - tail_in))   # the tail on the pack slips in, two tails would be wrong
 	if inside:
 		flyer.visible = false
 		return
@@ -706,6 +719,56 @@ func _flyer_clip(name: String, f: float) -> void:
 		var part := str(n.name).to_lower()
 		n.visible = name != "Out" or not ((part.contains("legs") and f < 24.0) or (part.contains("wings") and f < 12.0))
 
+func _update_tail() -> bool:
+	var peeking := friday_f >= TAIL_GONE and friday_f <= PEEK_GONE
+	var outside := fly_mode in ["out", "hover", "back"]
+	if peeking or outside:
+		tail_turn = TURN_ROUND
+		if peeking:
+			tail_f = TAIL_GONE
+			tail_w = 1.0
+		elif tail_f < 0.0:
+			tail_f = TAIL_FROM
+		elif tail_f >= TAIL_BACK:         # called again while it comes out: back in from there
+			tail_f = lerpf(TAIL_GONE, TAIL_FROM, clampf((tail_f - TAIL_BACK) / 26.0, 0.0, 1.0))
+		else:
+			tail_f = minf(tail_f + 1.7, TAIL_GONE)
+	elif tail_f >= TAIL_BACK:
+		tail_f += 1.0
+		if tail_f > TAIL_DONE:
+			tail_f = -1.0
+	elif tail_f >= 0.0:
+		tail_f = minf(tail_f + 1.7, TAIL_GONE)
+		tail_turn -= 1
+		if tail_turn <= 0:
+			tail_f = TAIL_BACK
+	tail_w = move_toward(tail_w, 1.0 if tail_f >= 0.0 else 0.0, 0.12)
+	if tail_w > 0.0:
+		var a := hero_ap.get_animation("Idle")
+		if tail_tracks.is_empty():
+			for i in a.get_track_count():
+				var path := a.track_get_path(i)
+				if path.get_subname_count() > 0 and str(path.get_subname(0)).begins_with("Friday"):
+					tail_tracks.append([i, a.track_get_type(i), skel.find_bone(path.get_subname(0))])
+		var time := (tail_f if tail_f >= 0.0 else TAIL_DONE) / 60.0
+		for e in tail_tracks:
+			if e[1] == Animation.TYPE_ROTATION_3D:
+				skel.set_bone_pose_rotation(e[2], skel.get_bone_pose_rotation(e[2]).slerp(a.rotation_track_interpolate(e[0], time), tail_w))
+			elif e[1] == Animation.TYPE_POSITION_3D:
+				skel.set_bone_pose_position(e[2], skel.get_bone_pose_position(e[2]).lerp(a.position_track_interpolate(e[0], time), tail_w))
+	tail_low = move_toward(tail_low, 1.0 if tail_f >= TAIL_GONE and tail_f < TAIL_BACK else 0.0, 0.1)
+	var root := skel.find_bone("Friday.00")
+	root = root if root >= 0 else skel.find_bone("Friday_00")
+	skel.set_bone_pose_scale(root, Vector3.ONE * (0.01 if tail_low >= 1.0 else 1.0))   # out of sight in the bag: gone, else its tip sticks out of the bottom
+	if tail_low > 0.0:
+		var down := skel.get_bone_global_rest(skel.find_bone("Pack")).basis.inverse() * Vector3(0, -1.3, 0)
+		skel.set_bone_pose_position(root, skel.get_bone_pose_position(root) + down * smoothstep(0.0, 1.0, tail_low))
+	return tail_f >= 0.0 and tail_f < TAIL_BACK + 30.0 and not peeking and not outside
+
+func _pushed(name: String, f: float) -> float:
+	var t: Array = flap_push.get(name, [])
+	return float(t[clampi(roundi(f / 2.0), 0, t.size() - 1)]) if not t.is_empty() and f >= 0.0 else 0.0
+
 func _pose_friday() -> void:
 	if friday == null:
 		return
@@ -716,22 +779,33 @@ func _pose_friday() -> void:
 	if friday_f > PEEK_GONE + 2.0 and clip != "Idle":
 		friday_f = -1.0
 	friday.visible = friday_f >= PEEK_IN + 2.0 and friday_f <= PEEK_GONE
-	# the other clips have the pack closed: keep it open until she is down, then close it softly (cushions first, then the flap)
+	var hold := _update_tail()             # she turns round inside, the tail slides out: the pack stays a little open
+	var own := clip != "Idle" or friday_f > PEEK_GONE
+	# cushions and lip ("Mouth") open and close softly; the flap lies on her head: ajar, and up only as far as she pushes it
+	var going := fly_mode == "out" and fly_t < OUT_WAIT + OUT_REL + 14.0
+	var coming := fly_mode == "back" and fly_t > 4.0
+	var busy := hold or going or coming or friday.visible
 	var bag := 0.0
-	var open := (fly_mode == "out" and fly_t < OUT_WAIT + OUT_REL + 14.0) or (fly_mode == "back" and fly_t > 4.0)   # she flies out or comes home
-	if open and clip != "Idle":
-		for e in flap_parts:
-			e[2] = move_toward(e[2], 1.0, 0.085)
 	for e in flap_parts:
-		if clip == "Idle":
-			e[2] = e[0].get_blend_shape_value(e[1])
-		elif not open and not friday.visible and not str(e[0].name).to_lower().contains("flap"):
-			e[2] = maxf(0.0, e[2] - 0.05)
+		if not str(e[0].name).to_lower().contains("flap"):
+			if own:
+				e[2] = move_toward(e[2], 1.0 if busy else 0.0, 0.085 if going or coming else 0.05)
+				e[0].set_blend_shape_value(e[1], e[2])
+			else:
+				e[2] = e[0].get_blend_shape_value(e[1])
 			bag = maxf(bag, e[2])
+	var want := FLAP_AJAR if bag > 0.1 else 0.0
+	if hold and tail_turn > 14 and tail_turn < 54:
+		want += 0.09 * absf(sin(tail_turn * 0.16))   # something moves in there
+	if friday.visible:
+		want = maxf(want, _pushed("Peek", friday_f))
+	elif going:
+		want = maxf(want, _pushed("Out", minf(fly_t - OUT_WAIT, 56.0)))
+	elif coming:
+		want = maxf(want, _pushed("Out", minf(OUT_REL + FLIGHT - fly_t, 56.0)))
 	for e in flap_parts:
-		if clip != "Idle":
-			if not open and not friday.visible and str(e[0].name).to_lower().contains("flap"):
-				e[2] = move_toward(e[2], 0.24 if bag > 0.1 else 0.0, 0.05)
+		if str(e[0].name).to_lower().contains("flap"):
+			e[2] = move_toward(e[2], want, 0.05)
 			e[0].set_blend_shape_value(e[1], e[2])
 	if friday.visible:
 		if friday_ap.current_animation != "Peek":
