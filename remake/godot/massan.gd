@@ -368,7 +368,7 @@ func _stick() -> Vector2:
 	var mv := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	if mv.length() < 0.2:
 		mv = Vector2.ZERO
-	# the d-pad does not walk (user 2026-12-22): left / right are the Quick Items (place.gd)
+	# the d-pad does not walk (user 2026-12-22): up / right are the Quick Items (place.gd)
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): mv.x -= 1
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): mv.x += 1
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): mv.y -= 1

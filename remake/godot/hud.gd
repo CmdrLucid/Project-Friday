@@ -56,9 +56,10 @@ func _disc(c: Vector2, icon: String, badge: String, count: int) -> void:
 		var b := c + Vector2(-DISC * 0.78, DISC * 0.72)
 		draw_circle(b, 13.0, Color(0.92, 0.92, 0.95), true, -1, true)
 		draw_circle(b, 11.0, Color(0.36, 0.36, 0.42), true, -1, true)
-		if badge in ["<", ">"]:              # d-pad left / right: a small arrow
-			var d := -1.0 if badge == "<" else 1.0
-			draw_colored_polygon(PackedVector2Array([b + Vector2(6.0 * d, 0), b + Vector2(-4.0 * d, -6.0), b + Vector2(-4.0 * d, 6.0)]), Color(1, 1, 1))
+		if badge in ["<", ">", "^"]:         # d-pad direction: a small arrow
+			var d: Vector2 = {"<": Vector2.LEFT, ">": Vector2.RIGHT, "^": Vector2.UP}[badge]
+			var q := d.orthogonal()
+			draw_colored_polygon(PackedVector2Array([b + d * 6.0, b - d * 4.0 + q * 6.0, b - d * 4.0 - q * 6.0]), Color(1, 1, 1))
 		else:
 			var w := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 			draw_string(font, b + Vector2(-w / 2.0, 6.5), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
@@ -126,9 +127,12 @@ func _draw() -> void:
 	_text(Vector2(x + 10.0, 62), shown, 28)
 	# ---- discs, top right (modern HUD: sword left, the item beside it) ----
 	var vw := get_viewport_rect().size.x
-	_disc(Vector2(vw - 250.0, 62.0), "Sword", "X", -1)
-	_disc(Vector2(vw - 156.0, 62.0), "EkeEke", "<", eke)     # Quick Item left (place.gd QUICK), dim when none is left
-	_disc(Vector2(vw - 62.0, 62.0), "", ">", -1)             # Quick Item right: free for now
+	# the triangle of the modern HUD (patch_modernhud.py: sword left, Quick 1 on top, Quick 2 right, 16 px apart at radius 10)
+	var mid := Vector2(vw - 122.0, 118.0)
+	var step := DISC * 1.6
+	_disc(mid + Vector2(-step, 0), "Sword", "X", -1)
+	_disc(mid + Vector2(step, 0), "", ">", -1)                 # Quick 2, d-pad right: free for now
+	_disc(mid + Vector2(0, -step), "EkeEke", "^", eke)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
 	# ---- golds, bottom right ----
 	var g := "%d" % gold
 	var gw := font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x

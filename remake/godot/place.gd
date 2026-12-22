@@ -112,13 +112,13 @@ func _pack() -> Dictionary:
 		j.steps = script_steps
 	return j
 
-# ---- Quick Items (user 2026-12-22: d-pad left / right; B is the dodge and Y Friday in the remake; keys 1 / 2) ----
-const QUICK := ["ekeeke", ""]          # what lies on left / right; no inventory menu yet to change it
+# ---- Quick Items (user 2026-12-22: d-pad UP / RIGHT, the discs a triangle as in the modern HUD; B is the dodge and Y Friday in the remake; keys 1 / 2) ----
+const QUICK := ["ekeeke", ""]          # what lies on up / right; no inventory menu yet to change it
 
 func _unhandled_input(ev: InputEvent) -> void:
 	var k := -1
 	if ev is InputEventJoypadButton and ev.pressed:
-		k = 0 if ev.button_index == JOY_BUTTON_DPAD_LEFT else 1 if ev.button_index == JOY_BUTTON_DPAD_RIGHT else -1
+		k = 0 if ev.button_index == JOY_BUTTON_DPAD_UP else 1 if ev.button_index == JOY_BUTTON_DPAD_RIGHT else -1
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		k = 0 if ev.keycode == KEY_1 else 1 if ev.keycode == KEY_2 else -1
 	if k >= 0 and talk_mode == "" and leaving == "":
