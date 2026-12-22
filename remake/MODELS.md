@@ -717,3 +717,16 @@ FINAL = with material, approved by the user.
 
       flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/slime.py"
       SLIME_VIEW=fight godot --path remake/godot res://slime.tscn
+
+## Money bag  (`remake/recipes/money_bag.py` on `remake/lib/gameprop.py`; what beaten enemies drop; REMAKE, 2026-12-22, waiting for the user's OK)
+- Game: entity type 10 ENTITY_MONEY_BAG, sprite graphic $5A, animation 0 frame 0 (`SpriteGfxIdxLookup $01ABF2` holds pairs graphic id, entity type). 24 x 25 px with outline.
+- Read on the sprite: squat grey canvas bag (r 8.5, widest 6 above the floor), OPEN ruffled mouth (r 6.3) full of gold coins, teal cord round the neck, its ends with a gold tip on the right of the picture.
+- Model: origin on the floor, 18.2 high, game projection 25.9 x 25.1 px; 9722 triangles, 4 materials (canvas, gold, cord, inside), 0.7 MB. The coins are moved inwards until none comes through the cloth.
+- Checked in Godot beside Nigel on the training ground (scale 1 / 16 as everything in `world`). Not yet dropped by the slimes, not yet in `game_models.py`.
+- Local: `~/.landstalker_remake/assets/money_bag/MoneyBag.glb`; sheet `~/Project-Friday-Test/lktest/einrichtung/AKTUELL_geldbeutel.png`.
+
+## Massan interiors: list for the remake furniture  (2026-12-22, user's order; rooms read on the ROM pictures)
+- Rooms (map connections of 592): houses 593 594 595 596 599, church 597, inn 598 (ground floor) + 600 (bedrooms upstairs). All tileset 8.
+- Furniture: straw bed (593 594 595 599, three in 600), log shelf with things (593 594 598 599), tall log shelf (596), jar (geometry `furniture.JAR`, approved 2026-11-10), sack (593 595 600), fire pit with pot (593), plank chest (595), plank bench (596 598), low table with cloth (596), low plank shelves + end box (600).
+- Church 597: book bench along the wall (four sections), lectern and angel (geometry exists), carpet. Inn 598: counter with runner, bell / plate and flower vase, log stairs, mats.
+- Small things: blue flask, stone idol, bowl, wooden figure, flower vase. Wall: spears, axe, round shield, masks, metal plate, green cloth picture, fern, fringed hanging, rope garlands, paper notes, church windows.
