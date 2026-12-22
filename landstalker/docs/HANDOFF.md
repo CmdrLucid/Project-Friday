@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 64-69
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1308-1319
 - 1. Where we are: lines 1320-1543
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1544-2063
-- 3. How the user works (important): lines 2064-2079
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2080-2104
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2105-2113
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2114-2119
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2120-2168
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2169-2178
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2179-2180
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2181-2183
-- NEXT STEPS, newest first: -478 1546, -477 1547, -476 1548, -475 1549, -474 1550, -473 1551, -472 1552, -471 1553, -470 1554, -469 1555
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1544-2064
+- 3. How the user works (important): lines 2065-2080
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2081-2105
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2106-2114
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2115-2120
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2121-2169
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2170-2179
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2180-2181
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2182-2184
+- NEXT STEPS, newest first: -479 1546, -478 1547, -477 1548, -476 1549, -475 1550, -474 1551, -473 1552, -472 1553, -471 1554, -470 1555
 - Newest entries:
   - 0a757 line 201: 2026-12-22 (Deck, Opus lead, no agents; editor pictures by mouse + pad, dummy-video walk tests, hidden-wind...
   - 0a756 line 202: 2026-12-21 late night (Deck, Opus lead, no agents; PICTURES ONLY, nothing in the game): THIRD HOUSE KIT = T...
@@ -1543,6 +1543,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
+-479. **NEXT (2026-12-22, user: 'Du suchst mir weitere Grafiken ... Knowles Labyrinth / Palace, Schloss + Schlossgarten Mercator'; 'Auch die Fackeln ... muessen ein Licht werfen'): survey done, PICTURES ONLY, nothing in the editor. Numbered sheet ~/Project-Friday-Test/lktest/neue_grafik/AKTUELL_neue_grafiken.png (82 finds with source rooms; arbeit/sheet.py = the list, floors.py = floor tiles compared with roomkit/grounds.json); the user picks numbers. Missing altogether: INDOOR WALLS (roomkit/backwalls.json has only 3 cave sets), wall decoration, palace 115..138 floors, garden 31 / 32 paving + beds. Already there: castle floor (castle_stone = room 51 / 59 floor, same tiles), labyrinth moss (377), ice, throne carpet, purple runner. TORCHES (was 'step 4', -450): lk_lt lights come from the ROM room's animated flame tile groups (patch_lights.py lk_lt_isflame, loop over lk_o_grp), and the composer only animates grounds; so, from reading the code (not tested in the game), an own room's torch / brazier needs its own flame light (position, colour, radius from the element) + animated flame pixels.**
 -478. **NEXT (0a757): the user plays the tab 'Houses' (town house, church, log houses; walk in and out), then the colours (sheet of 6..8 palettes, -475). The 11 old game copies in lktest are deleted (user's OK 2026-12-22; to rerun an old kit copy build/landstalker into its run/build). Open: Nigel's moves (branch remake-nigel-moves) wait for his verdict.**
 -477. **DONE (0a757; was NEXT, 0a756): pictures OK in principle (user), corrected sheet shown; now both into the editor tab 'Houses' and the game (list of the needed changes in 0a756), then colours (-475). He has still not played the Houses tab (-476).**
 -476. **NEXT (end of session 2026-12-21 night, 0a755): (1) the user PLAYS the Houses tab (inn with height 3: sign above the door, cloth, hood; switch the house type and back; walk in / out); (2) then colours: a sheet of 6..8 palettes for roof / wall / wood (details -475). Not tested yet: extras by pad, house doors as key doors / with iron gates (not supported), Windows package. Disk 95 % full: lktest 13 GB, ~/.cache 9.9 GB, clean only after the user's OK.**
