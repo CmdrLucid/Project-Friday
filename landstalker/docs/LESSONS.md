@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-903
-  - 607 entries, newest at the END; the last 12: 891 (2026-12-21) A thing drawn on one house wall mu...; 892 (2026-12-21) A building drawn in several rooms:...; 893 (2026-12-21) A cut-out from a room picture carr...; 894 (2026-12-22) The game keeps playing the d-pad o...; 895 (2026-12-22) A test folder must hold only ONE f...; 896 (2026-12-22) A window whose first row is 'Delet...; 897 (2026-12-22) LANDSTALKER_LIGHTING_DBG changes t...; 898 (2026-12-22) A hook placed in the outdoor branc...; 899 (2026-12-22) Before cutting a room wall into pi...; 900 (2026-12-22) Scripted editor runs lose quick pa...; 901 (2026-12-22) A test room written by hand can hi...; 902 (2026-12-22) Before repeating a wall tile, look...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-904
+  - 608 entries, newest at the END; the last 12: 892 (2026-12-21) A building drawn in several rooms:...; 893 (2026-12-21) A cut-out from a room picture carr...; 894 (2026-12-22) The game keeps playing the d-pad o...; 895 (2026-12-22) A test folder must hold only ONE f...; 896 (2026-12-22) A window whose first row is 'Delet...; 897 (2026-12-22) LANDSTALKER_LIGHTING_DBG changes t...; 898 (2026-12-22) A hook placed in the outdoor branc...; 899 (2026-12-22) Before cutting a room wall into pi...; 900 (2026-12-22) Scripted editor runs lose quick pa...; 901 (2026-12-22) A test room written by hand can hi...; 902 (2026-12-22) Before repeating a wall tile, look...; 903 (2026-12-22) Furniture lies split over the FG a...
 
 <!-- /TOC -->
 
@@ -900,3 +900,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22) Scripted editor runs lose quick pad presses (use w9 between them, clamp at the edge) and clicks depend on the view: read the view from the 'retest:' line before computing wall clicks.
 - (2026-12-22) A test room written by hand can hide editor faults (its corridor had a ground, the editor's file has none: grass dots at the door sill): compose the file the EDITOR saved, too.
 - (2026-12-22) Before repeating a wall tile, look at its EDGES: a corner of the neighbour can reach a few px into it (castle arches, user: 'Zacken'); draw every width flat in one row and compare the ends + the middle with the original automatically.
+- (2026-12-22) Furniture lies split over the FG and BG layer: cut it out of the FINISHED room picture along its iso box / outline, not from one layer. List first what stands in front of it and take the hidden part from the same piece in ANOTHER room; search the shift automatically and print how many points around the hole agree (user: never a piece cut off by the thing in front). Put every piece into a furnished test room: wrong corners, cut ends and overlaps only show there.

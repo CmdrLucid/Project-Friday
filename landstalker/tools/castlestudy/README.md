@@ -7,3 +7,13 @@ Pictures only. `python3 blatt.py OUT.png` (Pillow; uses ../palacestudy) draws th
 - Doors: hall passage 4 cells (59 right cells 24, 25, 26, 5; 85 left 2..5), opening = the 2 middle cells; wooden double door 2 cells (78).
 - Wall parts are free pictures in unfolded wall space, placed at any pixel (put()): painting, jewel lamp, hall window, stone window, candles, flag, small picture, pan. They lie alone in the FG layer: group() at a point.
 - Furniture: group() as well. Tables of rooms 85 / 96 carry the RED CARPET of their room under the top: ohneteppich() removes it (the editor's existing 'table_gold' still has it).
+
+## Furniture, stair, railing (2026-12-22, second sheet)
+
+`python3 moebelblatt.py OUT.png` draws 7 furnished rooms + the list of all 32 new parts. `moebel.py` = the recipes, `ORT` = front corner point + footprint (cells right, cells left) per piece; `cut.py` = the tool. The furniture lies partly in the FG and partly in the BG layer, so pieces are cut out of the FINISHED room picture:
+- `box()`: iso box from its front bottom corner + cells + height; the share of black outline points is printed (100 % = exact). Corner rule: U / 16 and (V + 1) / 8 are both even or both odd.
+- `poly()` + `free()`: free forms; takes the wall / floor colours away from the rim inwards, never the gold rims (`zone` = light wall: only its two light colours count as background).
+- `patch()`: completes what stands in front, from another room; the shift is searched, the agreement around the hole is printed. Bookcase L: frame behind the fire column from room 74 (574 of 578 points equal); big bed: end behind the table from the small bed of room 98 (829 of 829); sofa: end from the chair of room 74 (622 of 640); barracks bed: corner behind the night stand, 67 from 63 (476 of 485).
+- Drawn by us (hidden in EVERY room): free side of both fireplaces + clock body, right side of the vanity, right ends of counter / grill / cooker, tops under the pot and the vase, left sides of dresser and night stand, lower part of the spear racks (room floor showed through -> shadow), foot of the stool.
+- `treppe(n)`: carpet stair of room 59, repeats every (32, -32) px (98.6 % equal), any height; `treppe_ganz()` = finished upper end. `gelaender(side, n)`: railing of room 94, 8 px period, posts of room 88, free between the balusters.
+- Rugs: red (88) and green (67) as nine cells, any size.
