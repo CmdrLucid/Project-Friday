@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-952
-  - 656 entries, newest at the END; the last 12: 940 (2026-12-22) Fuzz the C composer (tools/ownroom...; 941 (2026-12-22) A test kit's modws.dat is a snapsh...; 942 (2026-12-22) Two sessions may work in the SAME...; 943 (2026-12-22, remake only) A fault the user mark...; 944 (2026-12-22, remake only) What Blender shows is...; 945 (2026-12-22, remake only) Before building a pie...; 946 (2026-12-22, remake only) A Godot script with a...; 947 (2026-12-22, remake only) A light shaft and its...; 948 (2026-12-22, remake only) A lamp inside a model...; 949 (2026-12-22) A cut text the user or a test name...; 950 (2026-12-22) A fallback word table (English car...; 951 (2026-12-22) Editor tests open the NEWEST room...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-955
+  - 659 entries, newest at the END; the last 12: 943 (2026-12-22, remake only) A fault the user mark...; 944 (2026-12-22, remake only) What Blender shows is...; 945 (2026-12-22, remake only) Before building a pie...; 946 (2026-12-22, remake only) A Godot script with a...; 947 (2026-12-22, remake only) A light shaft and its...; 948 (2026-12-22, remake only) A lamp inside a model...; 949 (2026-12-22) A cut text the user or a test name...; 950 (2026-12-22) A fallback word table (English car...; 951 (2026-12-22) Editor tests open the NEWEST room...; 952 (2026-12-22, remake only) Which way an entity (...; 953 (2026-12-22, remake only) Blender shows both si...; 954 (2026-12-22, remake only) A strongly blurred sh...
 
 <!-- /TOC -->
 
@@ -949,3 +949,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22) A cut text the user or a test names once is a sample, not the list: measure EVERY name in EVERY language (RESCRIPT step `names`); 'five English cards' were up to 109 names per language. Measure while the page is drawn: outside of it the font has another size.
 - (2026-12-22) A fallback word table (English card words) must only answer in English, else its words show up in the other languages; look at a picture in a second language after every such table.
 - (2026-12-22) Editor tests open the NEWEST room file: two files written in the same second = the wrong room is tested and a fix looks broken. Set the others' time back (t5.py `lauf`).
+- (2026-12-22, remake only) Which way an entity (chest) faces is not in the room picture: take a picture of the running original (LANDSTALKER_WARP + PRESENT_SHOT, dummy video), it also shows all people at their places.
+- (2026-12-22, remake only) Blender shows both sides of a face, Godot does not: a part that looks right in the group picture can be inside out in the room (chest lid). Judge new models in Godot, too.
+- (2026-12-22, remake only) A strongly blurred shadow of a spot lamp falls apart into stripes with few samples: raise the filter quality (`positional_soft_shadow_filter_set_quality`) before raising the blur.

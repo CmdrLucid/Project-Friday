@@ -762,4 +762,6 @@ FINAL = with material, approved by the user.
 - `Room593_Floor`, `_WallN / W / S / E` (origin = corner of the height map). South and east walls are ours, the original shows only two. Walls end just past the corner: longer log ends looked like more room beside the shelf (user).
 - Window in the west wall, y 97 .. 111, z 16 .. 40: cut log ends, shutter hung at the top and pushed out by a stick, leaves outside. The user corrected the first reading (`Hanging_Fern`, wrong, not used any more); the same drawing is in the inn 598.
 - `Boulder` 21 x 19 x 15, dark grey with specks: the lump beside the sack (user: a stone). A post may start above a piece of furniture that hides its foot, as drawn.
+- Rooms 594 (= 599) and 595, 2026-12-22, review open: shells `Room594_*` (floor 32 .. 128 in y, two windows west) and `Room595_*` (window west and north, z 24 .. 48), compared with pictures of the running original.
+- `massan_house` (`remake/recipes/massan_house.py`, review open): Chest 15 x 12 x 18 with separate Chest_Lid (turns about (0, 6, 11)), front to the room (east) as in the original; Vase r 7.8, 16 high; Spear_Single 49 high.
 - Bear children since then 2/3 of an adult (21.153), user: 1/2 looked too small beside the father. The finished files were enlarged with `tools/rescale_figure.py`, a fresh build gives the same through `figure_height.py`.

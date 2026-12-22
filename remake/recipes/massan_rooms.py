@@ -14,7 +14,9 @@ from gameprop import Paint, material
 from homeprops import Piece, tau
 from mathutils import Vector
 G.start(); V3 = Vector
-SPECS = {"Room593": dict(inner=(32, 32, 144, 144), posts={"N": (36.2, (140, 34)), "W": (35.2, 84, 140.5), "S": (36, 88, 140), "E": ((36, 34), 140)}, door=("E", 80, 96), windows=(("W", 97, 111, 16, 40),), out=34)}
+SPECS = {"Room593": dict(inner=(32, 32, 144, 144), posts={"N": (36.2, (140, 34)), "W": (35.2, 84, 140.5), "S": (36, 88, 140), "E": ((36, 34), 140)}, door=("E", 80, 96), windows=(("W", 97, 111, 16, 40),), out=34),
+         "Room594": dict(inner=(32, 32, 144, 128), posts={"N": (36.2, 140), "W": (35.2, 124.5), "S": (36, 88, 140), "E": (36, 124)}, door=("E", 64, 80), windows=(("W", 97, 111, 24, 48), ("W", 49, 63, 24, 48)), out=34),      # also 599
+         "Room595": dict(inner=(32, 32, 144, 144), posts={"N": ((36.2, 32), (51.7, 32), 108.6, 140), "W": ((35.2, 32), 140.5), "S": (36, 88, 140), "E": (36, 140)}, door=("E", 80, 96), windows=(("W", 81, 95, 24, 48), ("N", 81, 95, 24, 48)), out=34)}
 TOP, DOOR, PITCH = 80.0, 36.0, 8.0
 
 def log(P, a, b, r, slot, seg=14, bend=0.35):
@@ -37,7 +39,7 @@ def wall(name, side, spec, seed):
     for i in range(8):
         z = PITCH * (i + 0.5); parts = [(a - over, b + over)]
         for c0, c1, lo, hi in cuts:
-            if lo < z < hi: parts = [q for p0, p1 in parts for q in ((p0, c0), (c1, p1))]
+            if lo < z < hi: parts = [q for p0, p1 in parts for q in (((p0, c0), (c1, p1)) if p0 < c0 < p1 else ((p0, p1),))]
         for p, q in parts: log(P, at(p + g.uniform(-.6, .6) * (p < a), 0.25 - r, z), at(q + g.uniform(-.6, .6) * (q > b), 0.25 - r, z), r * g.uniform(0.985, 1.02), "log")
     sh = P.m("shade")                                  # dark core, so that no light falls through the joints
     panels = [(a - 1, b + 1, 0.3, 74.0)]
@@ -48,8 +50,8 @@ def wall(name, side, spec, seed):
     log(P, at(a - over - 2, 0.9 - r, 68.4), at(b + over + 2, 0.9 - r, 68.4), 4.7, "log", 16); log(P, at(a - over - 3, 1.2 - r, 76.0), at(b + over + 3, 1.2 - r, 76.0), 4.9, "log", 16)
     for t in spec["posts"][side]:
         t, z = t if isinstance(t, tuple) else (t, 0.05); log(P, at(t, 0.2, z), at(t, 0.2, 66.0), 3.1, "tan" if side in "NW" else "log", 14, 0.2)
-    for w in spec.get("windows", ()):
-        if w[0] == side: window(P, at, *w[1:])
+    for k, w in enumerate(spec.get("windows", ())):     # same order as "windows" in remake/godot/rooms/room<N>.json: the leaves carry the number of their window
+        if w[0] == side: window(P, at, *w[1:], k)
     if door:                                            # posts and lintel, both sides of the wall
         for t in (door[0] - 2.6, door[1] + 2.6):
             for d in (0.4, -2 * r + 0.4): log(P, at(t, d, 0.05), at(t, d, DOOR + 5.5), 2.7, "tan", 14, 0.15)
@@ -58,7 +60,7 @@ def wall(name, side, spec, seed):
             for k in range(3): P.tube([V3(at(t + 3.0 * math.cos(q), 0.4 + 3.0 * math.sin(q), DOOR - 2.6 - k * 0.95)) for q in np.linspace(0, tau, 19)[:-1]], 0.5, P.m("rope"), 7, closed=True)
     return P.done(sharp=60)
 
-def window(P, at, t0, t1, z0, z1):
+def window(P, at, t0, t1, z0, z1, nr):
     """shutter of five boards on two battens, hung under the upper log, pushed out at the foot by a stick; leaves outside"""
     g = P.rng; ang = math.radians(33); H = z1 - z0 - 0.6; s = lambda t, d, l: V3(at(t, -3.0 - l * math.sin(ang) - d * math.cos(ang), z1 - 0.8 - l * math.cos(ang) + d * math.sin(ang)))
     def plank(ta, tb, la, lb, da, db, wood):            # a board lying in the shutter: t across, l down from the hinge, d thickness to the outside
@@ -71,7 +73,7 @@ def window(P, at, t0, t1, z0, z1):
     for t in (t0 + 2.6, t1 - 2.6): plank(t - 0.8, t + 0.8, 0.4, H - 0.4, -0.7, 0.0, "dark")
     for t in (t0 + 2.6, t1 - 2.6): P.tube([s(t, -0.2, -0.2) + (s(t + math.cos(a) * 1.1, math.sin(a) * 1.1, 0) - s(t, 0, 0)) for a in np.linspace(0, tau, 13)[:-1]], 0.35, P.m("rope"), 6, closed=True)
     P.tube([V3(at(t1 - 2.2, -4.2, z0 + 0.1)), s(t1 - 2.2, -0.9, H - 1.5)], 0.55, P.m("tan"), 8)
-    gr = [P.custom(material("Window_leaf_%d" % k, Paint(8, 8, c, 16, 0.08, 40 + k).c, 0.8, double=True)) for k, c in enumerate(((44, 122, 38), (64, 150, 48), (28, 88, 32)))]
+    gr = [P.custom(material("Window%d_leaf_%d" % (nr, k), Paint(8, 8, c, 16, 0.08, 40 + k).c, 0.8, double=True)) for k, c in enumerate(((44, 122, 38), (64, 150, 48), (28, 88, 32)))]
     for k in range(560):                                # a bush close to the wall outside
         t = g.uniform(t0 - 20, t1 + 8); z = g.uniform(z0 - 5, z0 + 21); d = -max(12.5, 9.5 + (z1 - z) * math.tan(ang) * (z > z0 + 2)) - g.uniform(0, 5); c = V3(at(t, d, z)); L = g.uniform(3.0, 5.2)
         ax = (V3(at(t + g.normal(0, 1), d + abs(g.normal(0, 0.9)) + 0.3, z + g.uniform(-1.1, 0.5))) - c).normalized(); sd = ax.cross(V3((0, 0, 1))).normalized(); up = sd.cross(ax); w = L * 0.24

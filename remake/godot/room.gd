@@ -16,9 +16,11 @@ var fire_t := 0.0
 var embers: OmniLight3D
 var beams: Array[ShaderMaterial] = []
 var beam_side: Array[String] = []
+var beam_part: Array[float] = []
 var middle := Vector3.ZERO            # of the room, metres
 
 func _build_light() -> void:
+	RenderingServer.positional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)   # soft edge of the sunbeam: with few samples it fell apart into stripes
 	# warm light from the south east above (there is no roof, as in the original), glow from the fire pit, a little daylight through the door
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -46,7 +48,7 @@ func _build_light() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.90, 0.76)
-	sun.light_energy = 0.85
+	sun.light_energy = 0.85 if spec.has("fire") else 1.25   # without a fire the daylight has to do more
 	sun.shadow_enabled = true
 	sun.light_angular_distance = 0.0
 	sun.directional_shadow_max_distance = 40.0
@@ -73,8 +75,10 @@ func _build_light() -> void:
 		embers.omni_range = 1.9
 		embers.position = _at(spec.fire[0], spec.fire[2], 4.0)
 		world.add_child(embers)
-	for w in spec.get("windows", []):
-		_sunbeam(w)
+	for w in spec.get("windows", []):          # a sixth entry = strength of the sun, 0 = leaves, but no sun from that side
+		var part: float = w[5] if w.size() > 5 else 1.0
+		if part > 0.0:
+			_sunbeam(w, part)
 	var o: Array = spec.out.rect
 	var day := SpotLight3D.new()
 	day.light_color = Color(0.86, 0.93, 1.0)
@@ -171,7 +175,7 @@ func _stones() -> void:
 			n.position = _at(spec.fire[0] + p.x, spec.fire[2] + p.y, 2.4)
 			world.add_child(n)
 
-func _sunbeam(w: Array) -> void:
+func _sunbeam(w: Array, part: float) -> void:
 	# sunlight through the opening: a soft patch on whatever it meets (a far lamp behind a painted mask, people and things throw shadows in it),
 	# a pale shaft in the air and dust in it.  The shutter hangs in the upper half, the light comes in under it.
 	var side: String = w[0]
@@ -184,13 +188,13 @@ func _sunbeam(w: Array) -> void:
 	var lamp := SpotLight3D.new()
 	var far := 9.0
 	lamp.light_color = Color(1.0, 0.92, 0.74)
-	lamp.light_energy = 9.0
+	lamp.light_energy = 9.0 * part
 	lamp.spot_range = 40.0
 	lamp.spot_attenuation = 0.0
 	lamp.spot_angle = 9.0
 	lamp.spot_angle_attenuation = 0.01
 	lamp.shadow_enabled = true                 # the mask works only with it
-	lamp.shadow_blur = 5.0
+	lamp.shadow_blur = 2.6
 	lamp.shadow_caster_mask = 0xFFFFF & ~STONES
 	add_child(lamp)
 	lamp.look_at_from_position(hole - way * far, hole, Vector3.UP)
@@ -260,6 +264,7 @@ func _sunbeam(w: Array) -> void:
 			add_child(mi)
 		beams.append(m)
 		beam_side.append(side)
+		beam_part.append(part)
 
 func _at(x: float, y: float, z: float) -> Vector3:
 	return Vector3(x - ORIGIN.x, FLOOR + z, y - ORIGIN.y)
@@ -347,18 +352,19 @@ void fragment() {
 """
 
 func _window(m: MeshInstance3D, side: String) -> void:
-	for w in spec.get("windows", []):
+	for nr in spec.get("windows", []).size():
+		var w: Array = spec.windows[nr]
 		if w[0] != side: continue
 		var along: float = (w[1] + w[2]) / 2.0
 		var b: Array = spec.inner
 		var c := _at(b[0] if side == "W" else b[2], along, (w[3] + w[4]) / 2.0) if side in ["W", "E"] else _at(along, b[1] if side == "N" else b[3], (w[3] + w[4]) / 2.0)
 		for i in m.mesh.get_surface_count():
 			var old := m.mesh.surface_get_material(i)
-			if old and old.resource_name.begins_with("Window_leaf"):
+			if old and old.resource_name.begins_with("Window%d_leaf_" % nr):
 				var sm := ShaderMaterial.new()
 				sm.shader = Shader.new()
 				sm.shader.code = OUTSIDE
-				sm.set_shader_parameter("colour", [Color(0.17, 0.48, 0.15), Color(0.25, 0.59, 0.19), Color(0.11, 0.34, 0.12)][int(old.resource_name.right(1))])
+				sm.set_shader_parameter("colour", [Color(0.17, 0.48, 0.15), Color(0.25, 0.59, 0.19), Color(0.11, 0.34, 0.12)][int(old.resource_name.substr(13, 1))])
 				sm.set_shader_parameter("hole", c / CELL)
 				sm.set_shader_parameter("into", walls[side].to)
 				sm.set_shader_parameter("span", Vector2((w[2] - w[1]) / 2.0 + 1.0, (w[4] - w[3]) / 2.0 + 1.0) / CELL)
@@ -408,6 +414,8 @@ func _ready() -> void:
 			cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, int(c[3]) != 0]
 	else:
 		missing.append(cells_path)
+	for c in spec.get("solid", []):          # things that are entities in the original (chest, vase): cell x, y, height
+		cells[Vector2i(int(c[0]), int(c[1]))] = [float(c[2]), true]
 	# Nigel: the same steps as in massan.gd's _ready
 	if OS.get_environment("LANDSTALKER_GODOT_NIGEL") != "":
 		nigel = "nigel_study/%s/Nigel.glb" % OS.get_environment("LANDSTALKER_GODOT_NIGEL")
@@ -505,7 +513,7 @@ func _process(dt: float) -> void:
 		embers.light_energy = 2.4 * f
 		fire.position = _at(spec.fire[0], spec.fire[2], spec.fire[1]) + Vector3(sin(fire_t * 5.1), 0.6 * sin(fire_t * 6.7), cos(fire_t * 4.3)) * 0.35   # the shadows breathe a little
 	for i in beams.size():
-		beams[i].set_shader_parameter("strength", BEAM * lerpf(0.3, 1.0, walls[beam_side[i]].seen))
+		beams[i].set_shader_parameter("strength", BEAM * beam_part[i] * lerpf(0.3, 1.0, walls[beam_side[i]].seen))
 
 func _update_label() -> void:
 	super()

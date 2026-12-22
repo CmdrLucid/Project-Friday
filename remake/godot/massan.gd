@@ -1673,6 +1673,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_H: help.visible = not help.visible
 			KEY_ESCAPE: get_tree().quit()
 
+func _open_house(_cell: Vector2i) -> bool:     # village.gd
+	return false
+
 func _update_label() -> void:
 	if label == null:
 		return
@@ -1683,7 +1686,7 @@ func _update_label() -> void:
 	var where := ""
 	for k in DOOR_NAMES:
 		if c.distance_squared_to(k) <= 1:
-			where = "\nAt the door of %s (insides come later)" % DOOR_NAMES[k]
+			where = "\nAt the door of %s" % DOOR_NAMES[k] + ("" if _open_house(k) else " (insides come later)")
 			break
 	if talk_mode == "" and _person_ahead():
 		where += "\nX / T: talk   Y / R: Friday"
