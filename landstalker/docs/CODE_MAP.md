@@ -22,7 +22,7 @@
 
 A map of the game by area and source file, for finding your way in the code and for future modding. Names come from the lordmir/landstalker_disasm project; the **addresses** were computed for the US ROM (see INDEX.md 'Symbol rule' for how and how sure). A name tells what the original authors called a routine, not necessarily what we understood about it yet.
 
-Confidence tiers (entries): `auto-seq` 3235, `inferred` 1408, `auto-seq+xref` 1049, `auto-parent` 711, `verified` 299, `auto-xref` 17, `library` 11, `unknown` 2, `auto-xref-weak` 1.
+Confidence tiers (entries): `auto-seq` 3230, `inferred` 1408, `auto-seq+xref` 1048, `auto-parent` 711, `verified` 305, `auto-xref` 17, `library` 11, `unknown` 2, `auto-xref-weak` 1.
 
 Not covered: the sound driver (`code/audio` in the disassembly) is Z80 code in its own address space; it is not part of this 68K map.
 
@@ -98,7 +98,7 @@ PlaybackInput `$010842`
 Data: PlaybackInput_loc1 `$01084C`, PlaybackInput_loc2 `$010856`
 
 ### `gamelogic/combat`  `$015C1C`-`$016712`  (5 code, 7 data)
-HandleAttack `$015C1C`; PlayerDeath `$0164EA`; CalculatePlayerDamageOutput `$01657E`; CalculateEnemyDamageOutput `$0165D0`; GaiaEffect `$016712`
+HandleAttack `$015C1C`; PlayerDeath `$0164EA`; CalculatePlayerDamageOutput `$01657E` (v); CalculateEnemyDamageOutput `$0165D0`; GaiaEffect `$016712`
 Data: ParalysisClearChance `$0164AA`, DamageRecoilCmd `$0164E6`, CalculatePlayerDamageOutput_loc1 `$016596`, CalculatePlayerDamageOutput_loc2 `$01659A`, CalculatePlayerDamageOutput_loc3 `$0165C2`, MagicSwordBoost `$0165C8`, CalculateEnemyDamageOutput_loc1 `$0165FC`
 
 ### `gamelogic/gamefuncs`  `$01776C`-`$0178C6`  (12 code, 18 data)
@@ -227,13 +227,13 @@ EnemyAI_Giant2_B `$1AB49A`; EnemyAI_Giant2_A `$1AB49C`; EnemyAI_Giant2 `$1AB4E2`
 EnemyAI_Giant3_B `$1AB704`; EnemyAI_Giant3_A `$1AB706`; EnemyAI_Giant3 `$1AB74C`
 
 ### `gamelogic/ai/enemies/bubble1`  `$1AB99E`-`$1AB9F4`  (3 code, 0 data)
-EnemyAI_Bubble1_B `$1AB99E`; EnemyAI_Bubble1_A `$1AB9A0`; EnemyAI_Bubble1 `$1AB9F4`
+EnemyAI_Bubble1_B `$1AB99E`; EnemyAI_Bubble1_A `$1AB9A0`; EnemyAI_Bubble1 `$1AB9F4` (v)
 
 ### `gamelogic/ai/enemies/bubble2`  `$1ABA3A`-`$1ABA58`  (3 code, 0 data)
-EnemyAI_Bubble2_B `$1ABA3A`; EnemyAI_Bubble2_A `$1ABA3C`; EnemyAI_Bubble2 `$1ABA58`
+EnemyAI_Bubble2_B `$1ABA3A`; EnemyAI_Bubble2_A `$1ABA3C`; EnemyAI_Bubble2 `$1ABA58` (v)
 
 ### `gamelogic/ai/enemies/bubble3`  `$1ABB16`-`$1ABB34`  (3 code, 0 data)
-EnemyAI_Bubble3_B `$1ABB16`; EnemyAI_Bubble3_A `$1ABB18`; EnemyAI_Bubble3 `$1ABB34`
+EnemyAI_Bubble3_B `$1ABB16`; EnemyAI_Bubble3_A `$1ABB18`; EnemyAI_Bubble3 `$1ABB34` (v)
 
 ### `gamelogic/ai/enemies/miro`  `$1ABC14`-`$1ABC34`  (3 code, 0 data)
 EnemyAI_Miro_B `$1ABC14`; EnemyAI_Miro_A `$1ABC16`; EnemyAI_Miro `$1ABC34`
@@ -375,7 +375,7 @@ Data: LoadPlayerSpecialAnimation_loc1 `$010B26`, LoadPlayerSpecialAnimation_loc2
 OnTick `$0178FE`; ProcessNextCmd `$017906`
 
 ### `sprites/spritebehaviours`  `$017AB8`-`$0190C8`  (106 code, 2 data)
-EB_NULL `$017AB8`; ProcessNextCmdImmediately_1 `$017ABA`; ProcessNextCmdImmediately_2 `$017AC2`; LoadNextCmd `$017ACA`; EB_Pause `$017ADE`; EB_MoveRandomTime `$017AEA`; EB_MoveTimed `$017B12`; EB_MoveRelative `$017B20`; EB_MoveNoClip `$017B30`; EB_TurnCWImmediate `$017ED4`; EB_TurnCCWImmediate `$017EDA`; EB_TurnNEImmediate `$017EE0`; EB_TurnSEImmediate `$017EE6`; EB_TurnSWImmediate `$017EEC`; EB_TurnNWImmediate `$017EF2`; EB_UpdateSpriteFacing `$017F04`; EB_TurnCW `$017F26`; EB_TurnCCW `$017F2A`; EB_TurnNE `$017F2E`; EB_TurnSE `$017F32`; EB_TurnSW `$017F36`; EB_TurnNW `$017F3A`; EB_SetDirCW `$017F3E`; EB_SetDirCCW `$017F5A`; EB_SetDirNE `$017F76`; EB_SetDirSE `$017F82`; EB_SetDirSW `$017F94`; EB_SetDirNW `$017FA6`; EB_TurnRandomImmediate `$017FB2`; EB_TurnRandom `$017FB8`; EB_SetDirRandom `$017FBE`; EB_SetDir180Immediate `$017FDC`; EB_Turn180 `$017FE2`; EB_SetDir180 `$017FEA`; EB_MakeVisible `$017FF6`; EB_MakeInvisible `$018000`; EB_B10 `$018044`; EB_B16 `$0181A8`; EB_MoveUntilCollision `$01820E`; EB_GoToInstruction `$01821A`; EB_Freeze `$01822A`; EB_SetSpeed1 `$018234`; EB_SetSpeed2 `$01823E`; EB_SetSpeed3 `$018248`; EB_SetSpeed4 `$018252`; EB_B33 `$01825C`; EB_SetTargetPosition `$0182A6`; EB_MoveToTargetPosition `$0182CC`; EB_FollowPlayerNoJump `$018340`; EB_FollowPlayerWithJump `$018350`; EB_Jump `$018756`; EB_EnableRotation `$018760`; EB_DisableRotation `$01876A`; EB_Loot `$018774`; EB_ShopItem `$0188C4`; MoveUpRelative `$018976`; EB_MoveUpTimed `$0189BE`; MoveDownRelative `$0189C8`; EB_MoveDownTimed `$018A58`; EB_MoveUpAbsolute `$018A68`; EB_MoveDownAbsolute `$018A8E`; EB_NudgeUp `$018AB4`; EB_MoveDownUntilCollision `$018AD0`; EB_PlaybackInput `$018B24`; EB_ResetPlayback `$018B32`; EB_Pause4s `$018B3C`; EB_WaitForCondition `$018B50`; EB_EnableGravity `$018B62`; EB_DisableGravity `$018B6C`; EB_SetFlag `$018B76`; EB_ClearFlag `$018B9C`; EB_WaitForFlagSet `$018BA4`; EB_WaitForFlagClear `$018BAE`; EB_Hide `$018BB8`; EB_ShowWhenCollisionClear `$018BC2`; EB_B47 `$018BDE`; EB_SetEntityAction `$018BF8`; EB_ActivateSwitch `$018C1C`; EB_ResetSwitch `$018C2C`; EB_MoveToXYPosImmediate `$018C38`; EB_MoveToZPosImmediate `$018C58`; EB_ResetToInitParams `$018C6C`; EB_StartHiCutscene `$018CF2`; EB_TriggerCutscene `$018CFC`; EB_RotatePlayer `$018D12`; EB_MakeHostile `$018D46`; EB_MakeNonHostile `$018D5C`; j_j_HideSprite `$018D6C`; EB_LoadSpecialAI `$018D72` (v); EB_EnableWalkBackwards `$018D78`; EB_DisableWalkBackwards `$018D82`; EB_SpecialAnimation `$018D8C`; EB_MoveUpToInitPos `$018E04`; EB_TriggerTileSwap `$018E38`; EB_PrintText `$018E56`; EB_B5A `$018E7A`; EB_B63 `$018EDE`; EB_B65 `$018F12`; EB_B66 `$018F70`; EB_B67 `$018F9E`; EB_RepeatBegin `$018FD4`; EB_B5E `$018FEC`; EB_DecayFlash `$019004`; EB_FlashSpinAppear `$01904E`; EB_FlashSpinDisappear `$0190A0`; EB_PlaySound `$0190C8`
+EB_NULL `$017AB8`; ProcessNextCmdImmediately_1 `$017ABA`; ProcessNextCmdImmediately_2 `$017AC2`; LoadNextCmd `$017ACA`; EB_Pause `$017ADE`; EB_MoveRandomTime `$017AEA`; EB_MoveTimed `$017B12`; EB_MoveRelative `$017B20`; EB_MoveNoClip `$017B30`; EB_TurnCWImmediate `$017ED4`; EB_TurnCCWImmediate `$017EDA`; EB_TurnNEImmediate `$017EE0`; EB_TurnSEImmediate `$017EE6`; EB_TurnSWImmediate `$017EEC`; EB_TurnNWImmediate `$017EF2`; EB_UpdateSpriteFacing `$017F04`; EB_TurnCW `$017F26`; EB_TurnCCW `$017F2A`; EB_TurnNE `$017F2E`; EB_TurnSE `$017F32`; EB_TurnSW `$017F36`; EB_TurnNW `$017F3A`; EB_SetDirCW `$017F3E`; EB_SetDirCCW `$017F5A`; EB_SetDirNE `$017F76`; EB_SetDirSE `$017F82`; EB_SetDirSW `$017F94`; EB_SetDirNW `$017FA6`; EB_TurnRandomImmediate `$017FB2`; EB_TurnRandom `$017FB8`; EB_SetDirRandom `$017FBE`; EB_SetDir180Immediate `$017FDC`; EB_Turn180 `$017FE2`; EB_SetDir180 `$017FEA`; EB_MakeVisible `$017FF6`; EB_MakeInvisible `$018000`; EB_B10 `$018044`; EB_B16 `$0181A8`; EB_MoveUntilCollision `$01820E`; EB_GoToInstruction `$01821A`; EB_Freeze `$01822A`; EB_SetSpeed1 `$018234`; EB_SetSpeed2 `$01823E`; EB_SetSpeed3 `$018248`; EB_SetSpeed4 `$018252`; EB_B33 `$01825C`; EB_SetTargetPosition `$0182A6`; EB_MoveToTargetPosition `$0182CC`; EB_FollowPlayerNoJump `$018340`; EB_FollowPlayerWithJump `$018350` (v); EB_Jump `$018756`; EB_EnableRotation `$018760`; EB_DisableRotation `$01876A`; EB_Loot `$018774`; EB_ShopItem `$0188C4`; MoveUpRelative `$018976`; EB_MoveUpTimed `$0189BE`; MoveDownRelative `$0189C8`; EB_MoveDownTimed `$018A58`; EB_MoveUpAbsolute `$018A68`; EB_MoveDownAbsolute `$018A8E`; EB_NudgeUp `$018AB4`; EB_MoveDownUntilCollision `$018AD0`; EB_PlaybackInput `$018B24`; EB_ResetPlayback `$018B32`; EB_Pause4s `$018B3C`; EB_WaitForCondition `$018B50`; EB_EnableGravity `$018B62`; EB_DisableGravity `$018B6C`; EB_SetFlag `$018B76`; EB_ClearFlag `$018B9C`; EB_WaitForFlagSet `$018BA4`; EB_WaitForFlagClear `$018BAE`; EB_Hide `$018BB8`; EB_ShowWhenCollisionClear `$018BC2`; EB_B47 `$018BDE`; EB_SetEntityAction `$018BF8`; EB_ActivateSwitch `$018C1C`; EB_ResetSwitch `$018C2C`; EB_MoveToXYPosImmediate `$018C38`; EB_MoveToZPosImmediate `$018C58`; EB_ResetToInitParams `$018C6C`; EB_StartHiCutscene `$018CF2`; EB_TriggerCutscene `$018CFC`; EB_RotatePlayer `$018D12`; EB_MakeHostile `$018D46`; EB_MakeNonHostile `$018D5C`; j_j_HideSprite `$018D6C`; EB_LoadSpecialAI `$018D72` (v); EB_EnableWalkBackwards `$018D78`; EB_DisableWalkBackwards `$018D82`; EB_SpecialAnimation `$018D8C`; EB_MoveUpToInitPos `$018E04`; EB_TriggerTileSwap `$018E38`; EB_PrintText `$018E56`; EB_B5A `$018E7A`; EB_B63 `$018EDE`; EB_B65 `$018F12`; EB_B66 `$018F70`; EB_B67 `$018F9E`; EB_RepeatBegin `$018FD4`; EB_B5E `$018FEC`; EB_DecayFlash `$019004`; EB_FlashSpinAppear `$01904E`; EB_FlashSpinDisappear `$0190A0`; EB_PlaySound `$0190C8`
 Data: SpeedTable `$01800A`, SND_Switch `$018C26`
 
 ### `sprites/sprites1`  `$09B000`-`$09B044`  (6 code, 2 data)

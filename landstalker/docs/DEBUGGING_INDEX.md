@@ -360,3 +360,6 @@
 - L2809: 2026-12-21 evening / night: room editor houses (Deck; scripted editor pictures, dummy-video + hidden-window GPU runs, NOT played by the user)
 - L2818: 2026-12-22: town house + church in own rooms, exits of different directions (Deck)
 - L2825: Remake figures: Nigel's moves, combo, Friday (2026-12-21 / 22, branch remake-nigel-moves)
+- L2832: 2026-12-22 (second session): flames with light, King Nole's palace, castle study (Deck; editor pictures, dummy-video walks, hidden-window GPU runs, NOT played by the user)
+- L2841: 2026-12-22 (figures session): Friday in the backpack, village light (Deck, Godot 4.7.2, Blender 5.2)
+- L2850: 2026-12-22 (fight session): slimes, training ground, lock-on (Deck, Godot 4.7.2, Blender 5.2; remake only)

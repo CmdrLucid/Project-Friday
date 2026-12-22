@@ -74,8 +74,8 @@ void fragment() {
 	float ring = length((at - vec2(13.0, 10.0)) / vec2(8.6, 6.4)) + w * 0.42;
 	float path = max(abs(at.y - 10.0) / 1.7, step(at.x, 13.0) * 9.0) + w * 0.9;
 	float earth = 1.0 - smoothstep(0.93, 1.03, min(ring, path));
-	vec3 grass = mix(vec3(0.115, 0.27, 0.055), vec3(0.21, 0.40, 0.085), fbm(at * vec2(1.6, 1.2) + 5.0));
-	vec3 sand = mix(vec3(0.40, 0.215, 0.085), vec3(0.60, 0.37, 0.17), fbm(at * vec2(1.3, 2.6)));
+	vec3 grass = mix(vec3(0.075, 0.22, 0.030), vec3(0.155, 0.335, 0.050), fbm(at * vec2(1.6, 1.2) + 5.0));
+	vec3 sand = mix(vec3(0.36, 0.175, 0.055), vec3(0.545, 0.305, 0.115), fbm(at * vec2(1.3, 2.6)));
 	sand *= 0.93 + 0.14 * noise(at * 11.0);
 	float rim = smoothstep(0.80, 0.97, min(ring, path)) * earth;
 	ALBEDO = mix(grass, sand * (1.0 - 0.18 * rim), earth);

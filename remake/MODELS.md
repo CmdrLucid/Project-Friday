@@ -221,6 +221,9 @@ FINAL = with material, approved by the user.
 - Island 2 x 6 with a small cloth on the top, wall counter 6 x 1: plank top, vertical boards. Not a light shape: the collision box is the drawing,
   sub-pixel details only made dotted lines in the light (README).
 
+## Mercator castle furniture, light shapes  (`remake/recipes/castle_kit/castle_kit.py`)
+32 pieces for the room editor (2026-12-22): bookcases, wardrobes, sideboards, plate cupboard, drawers, dresser, pool, spear racks, beds, chairs, sofa, stool, dressing table, fireplaces with clock, kitchen row, banquet tables, crate, railing. Built from cabinet.py / furniture.py parts, sizes read on the drawings of rooms 59 / 63 / 65 / 67 / 68 / 73 / 74 / 78 / 85 / 88 / 94 / 96 / 98 / 100 / 101. Back corner at (320, 320), floor 0; clay preview by tools/clay_preview.py (checked by Claude, not yet shown to the user).
+
 ## Castle bed + bench  (`remake/recipes/castle_bed/castle_bed.py`, `remake/recipes/castle_bench/castle_bench.py`; tileset 15)
 - Bed: legs, frame rail, blanket, pillow, headboard (rooms 63 / 64 x2, 67, 77, 108). Bench: padded seat on four cabriole legs (67, 77; 72's short one open).
   Same model in the light (`surface` + `air`). Measured on room 67 (README).
@@ -672,3 +675,42 @@ FINAL = with material, approved by the user.
 - Hen at (13,20), type 15, graphic 79, palette 1. Ivory feathers with cool edges, red comb and wattles. Two pecks, a glance and a wing lift between walks. Alternating high steps, 9.6 units of travel per cycle. Standing height 11.89, collision height 12. Chicken.glb has 9,096 triangles and takes 448,068 bytes.
 - Dog at (24,24), type 14, graphic 77, palette 2. Pale rough coat, folded ear tips, raised tail. Head tilt, ear twitch, panting and wagging. Diagonal trot, 12.8 units per cycle. Standing height 16.10, collision height 16. Dog.glb has 9,216 triangles and takes 432,448 bytes.
 - `recipes/massan_animals.py` builds both with one mesh, one material and one embedded colour texture each. Local masters and review images in `massan_animals/`. Game files in `game/near/massan_animals/` only. [Rebuild and preview](godot/README.md#massan-animals). Both clips have matching endpoints. Godot tests covered walking, turning, talking, landing on each animal and stepping off sideways.
+
+## Friday base model 02 (2026-12-22, review open)
+
+- Nigel's companion, entity 97, graphic 99. The three illustrations supplied on 2026-12-22 show the spell pose and wink, the backpack close-up and the rear view with Nigel. These guide the swept fringe, pointed ears, ivory horns, asymmetrical grin, wing curves, green wraps, uneven hem and arrow tail. Amber eyes and one visible canine are design choices for review.
+- Static base only. Approximately 11 units to the hair, 11.63 to the highest wing point and 14.72 across the wings. Four independently hideable parts named Friday, Friday legs, Friday wings and Friday tail. 31,364 triangles and four embedded colour images in 854,036 bytes. Inspected both sides in Godot and compared the scale to Nigel in a temporary Massan scene. No rig, animation or changes to Nigel or the animated Friday study.
+- Local source and views in `friday/model02/`. Detailed game export in `game/near/friday/model02/Friday.glb`. This model uses the mesh and paint helpers from `recipes/massan_animals.py`. Rebuild and preview from the repository root with Blender 5.2.
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/friday/model02.py" -- --preview
+
+## Old man (2026-12-22, review open)
+
+- The room editor's standard `old_man` (type 1, graphic 69), four views of standing frame 0, including the green tunic, swept silver hair, white eyebrows and moustache, bent posture, hand at the back and walking stick. Examples in Ryuma, room 610, sprite table coordinates (17,59) and (47,52). The yellow variant is type 115.
+- Static detailed model only. The adult height matches Nigel at 31.729511 units from soles to crown. The two boots and separate stick all reach z = 0. Old man has 23,728 triangles, Walking stick 1,098. The game file with embedded textures takes 697,372 bytes. Verified in a temporary Godot scene beside Nigel. No placement in the village.
+- Local master and stills in `old_man/`, detailed game export in `game/near/old_man/OldMan.glb`. The recipe reuses helpers in `friday/model02.py`, `massan_animals.py` and `figure_height.py`. Rebuild from the repository root with Blender 5.2.
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/old_man.py" -- --preview
+
+## Old man, rig and Walk (2026-12-22, review open)
+
+- Reference: graphic 69, the front and back rows with four walk poses each (long steps, left hand on the back, stick lifted and set down once per cycle). `recipes/old_man_walk.py` builds the shapes of `old_man.py` unchanged in outline, with more rings at knees, elbow and sleeve and slimmer trouser tops hidden under the skirt.
+- 15 bones, man and stick stay two meshes. The hand is bound to the stick, the arm follows it, the skirt front has two bones of its own that give way to the thighs. Clips Stand (one pose, equal to the static model) and Walk (72 frames at 60 fps, slowed from 52 on the user's wish 2026-12-22). Ground speed 0.154 units per frame, 11.11 per cycle, also stored as `ground_units_per_second` in the GLB. Scale the clip speed with the walking speed or the feet slide.
+- Measured on every frame: soles and planted stick on the floor, slip at most 0.032 units per frame, loop closed, trousers at most 0.27 units through the skirt. Local output `old_man/walk01/` (OldMan.glb, OldMan.blend, Gehen.gif). Not in the Godot scene (he does not live in Massan). User OK on the walk and its speed 2026-12-22.
+- Left hand turned round on the user's note (2026-12-22): behind the back the BACK of the hand lies on the body, palm outwards, thumb up, fingers curling away. The first version curled them towards the back with the thumb up, which is a right hand on the left arm. Fixed in `old_man.py`, so the static model has it too. Forearm, palm and thumb are melted into one skin there (`fuse`: voxel remesh, a little smoothing, decimate), because parts pushed into each other showed an edge at the wrist and the ball of the thumb (user mark). The fingers stay separate strokes, melted they lose their shape.
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/old_man_walk.py" -- --preview
+
+## Slime (2026-12-22, OK by the user)
+
+- Reference: graphic 30, one drawing for six palettes (types 60 white, 61 blue, 62 brown, 129 yellow, 130 green, 131 purple). A clear drop without a face: outline, glint at the upper left, line of the contact patch. Animations 0 / 4 = crawl (a lump wanders from tail to head), 8 .. 20 = upright drop, bean with a hollow side, two flat poses leaning left / right. The disassembly calls it Bubble: crawl in a random direction, jump at the player (`EB_FollowPlayerWithJump`), 64 ticks of shivering that change every 4 (`EnemyAI_Bubble1 .. 3`). Which of the upright frames belong to rise and fall is read from the pictures, not traced.
+- Size from the standing frame (29 x 22 px in the game's projection): radius 10.25, height 12.8 units, against 31.73 for Nigel.
+- `recipes/slime.py`: no skeleton. One deformation field makes every frame, a singular value decomposition packs all clips into 13 morph targets (largest error 0.06 units). The stored surface directions are fitted to the real ones of all frames, the exporter's own ones left a visible cap where the flat foot becomes round in the air. Clips Stand 96, Walk 44 (7 units of ground per cycle), Wobble 64, Jump 68, Hit 34, Burst 12 frames at 60 fps. Jump is in place: in the air from frame 13 to 44 (`takeoff`, `land` in the GLB), the scene moves the figure.
+- `godot/slime.gdshader` = the jelly. The first version was clear glass (even colour, hard rim, sharp glint): fine alone, but in the painted world it looked pasted in (user). What made it belong: soft brush patches along the body, darker below, sunlight gathering at the side away from the sun (near skin and back wall), a softer warm glint at the picture's upper left, the ground's colour thrown back at the foot, a dark contact patch and a pool of coloured light in the shadow (`ground()`), palette toned a little warmer. A fully covering version was tried too and looked like painted pebbles, `body` 0.40 is the middle. It reads the screen, so it throws no shadow: `dress()` in `godot/slime.gd` adds an invisible copy that does, `follow()` keeps its shape in step. Preview scene `godot/slime.tscn`. Playable on the training ground behind Massan's cave (`godot/README.md`). Several slimes behind each other do not show through one another.
+- Hit and pop (own design, the drawing has no frames for them): Hit springs away from a blow from the front, turn the node towards the attacker. Burst swells for 12 frames, then `fade` lets the skin go and `Pop` in `slime.gd` throws 26 drops that land as puddles and dry up within 74 frames (computed from the time since the pop, no physics). User idea 2026-12-22: enemies fall apart in a way that suits them, the slime pops, instead of the particle dissolve of the 2D game for everyone.
+- Trapped air bubbles were tried and removed (user: they read as extra glints and turned round with the body).
+- Recording: `SLIME_OUT` draws on demand with the render loop off, a covered window only gets one frame per second. Pad input is ignored then, a pad used in another window reaches this one too.
+- 4,912 triangles, 0.9 MB plus the drops. Local pictures `slime/Clips.gif`, `slime/Farben.png`.
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/slime.py"
+      SLIME_VIEW=fight godot --path remake/godot res://slime.tscn

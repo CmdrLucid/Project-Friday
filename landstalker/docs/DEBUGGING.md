@@ -2828,3 +2828,27 @@ Build md5 e10ed12132, LK_OWNROOM v40, verify_build 244 ok. HANDOFF 0a756 / 0a757
 - Sword arm: wrist bend in the first draw 76 to 100 degrees, after the search at most 27 in Slash. The other 13 clips and the mesh compared channel by channel with run03: difference 0 (hair colour, hilt, collar are separate changes of look01).
 - Villagers' eyes: highest point above the skull 0.92 .. 1.29 units before, 0.45 .. 0.50 after (`massan_eyes.py` prints it); clips identical.
 - Friday in the pack: points below the pack, behind it and through the flap counted for every sixth pass of Peek: none below or behind; a few hair and ear tips cross the lower edge of the flap, not seen in the pictures.
+
+## 2026-12-22 (second session): flames with light, King Nole's palace, castle study (Deck; editor pictures, dummy-video walks, hidden-window GPU runs, NOT played by the user)
+Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. Test kits: ~/Project-Friday-Test/lktest/neue_grafik (flames), palast (palace), schloss (castle study).
+- Torch without light: `LANDSTALKER_LIGHTING_DBG=1` printed 'room 1030, 0 lights' with a brazier in the room (the light search reads the ROM room's animated tile groups); after the change 1 / 4 lights with their positions. The switch itself spoils the picture (own rooms unlit): pictures always in a second run without it.
+- Dark box behind furniture indoors: `LANDSTALKER_LIGHTING_DBG=3` + `LANDSTALKER_LT_HMWIN=11,11` showed the footprint cells still at 32 / 48 and the run log had no 'light corrections ... appended' line = lk_or_ltswap never ran indoors. `LANDSTALKER_LT_THIN=0` and `LANDSTALKER_LT_AO=0` were ruled out first (no change).
+- Narrow key door beside its opening: entity 108 read from `--ram-dump` (X 0C.08, Y 13.08 instead of 12.08): the cell came from two more copies of the rule (lists cells[] in patch_ownfoe.py).
+- Palace doors, walk scripts (up + right = NE, up + left = NW): both lead into the target room and Nigel stays there; key door: stays shut without a key, opens with LANDSTALKER_AUTOKEY_GIVE=1 ('key door N unlocked'); iron gates hold him while the enemy lives. NOT tested: that the gates open after the fight in a palace door, wall height by pad, Windows package.
+- 12 room files (roomkit/rooms, town house rooms, the user's room 900, a torch room) compose byte-identical before / after the palace change.
+- Castle arches: left wall, widths 2..12 x heights 5 / 6 / 9 / 14 compared with the original arch column by column: 44 walls, 0 breaks (right wall: 0 breaks in the 88 wall run).
+
+## 2026-12-22 (figures session): Friday in the backpack, village light (Deck, Godot 4.7.2, Blender 5.2)
+
+- The pack had no opening: a height map of the bag without the flap (rays from above, piece by piece) showed closed cushions; seat numbers taken over from an older version had put her through the leather. Now `Pack mouth` in recipes/nigel/idle01.py.
+- Contacts per pass: `remake/recipes/friday/way_check.py -- Out|In` (triangles of Friday against pack and flap, along the way the game carries her). Before / after: tail 180 -> 0, wing tips 470 -> 0..38 (claw grazes the flap), feet 370 -> 0.
+- glTF export of Blender 5.2 wrote the vertex colours of the body mesh as plain white (ACTIVE and NAME); charm01.py writes COLOR_0 itself and asserts a known value.
+- Dotted shadow under the fringe = `light_angular_distance` 1.5 of the sun (scattered samples); 0 + blur 2 + small bias is smooth.
+- Cold undersides (muzzles) = sky shader below the horizon was hazy blue in the lighting pass; `bounce_col` gives warm light there.
+- `tools/game_figures.py` keeps parts whole by MESH name: a leftover data block made `FridayTail.001` and the tail was thinned from 800 to 126 triangles.
+
+## 2026-12-22 (fight session): slimes, training ground, lock-on (Deck, Godot 4.7.2, Blender 5.2; remake only)
+- Hits in a scripted run of 20 seconds without fighting (standing / circling): first bold slimes 14 / 8, calmer rests 12 / 12, only the jump hurts 5 / 2. A somersault at pass 120 avoids the hit of pass 145.
+- Roll, real mesh per pass: lowest point 1.0 below to 1.5 above the floor on both sides; boots to head at least 3.7 units (first version 0.1 for ten passes); somersault 5.9.
+- Blade in the hand during all three cuts: constant (1.05, 1.55, -0.30), also on charm01 (deviation 0.0).
+- Frame rate at 1280 x 800 with other sessions computing: training ground 40 to 45, village 31 to 46; the six slimes cost about 2.
