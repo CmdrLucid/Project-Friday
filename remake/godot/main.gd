@@ -119,6 +119,12 @@ func _add_bush_surface(model: Node3D) -> void:
 	body.add_child(shape)
 	model.add_child(body)
 
+const Lamp := preload("res://lamp.gd")
+func _lit(n: Node3D) -> Node3D:       # what burns brings its flames and its light along
+	if n != null:
+		Lamp.fit(n)
+	return n
+
 func _model(base: String, entry: Dictionary) -> Node3D:
 	var rel: String = entry["file"]
 	var original := base.path_join(rel)
@@ -132,23 +138,23 @@ func _model(base: String, entry: Dictionary) -> Node3D:
 	var near_path := base.path_join("game/near").path_join(rel)
 	var far_path := base.path_join("game/far").path_join(rel)
 	if (detail_mode == "study" and not rel.begins_with("massan_square/") and not rel.begins_with("massan_animals/")) or not FileAccess.file_exists(near_path):
-		return _load_glb(original)
+		return _lit(_load_glb(original))
 	if not house and FileAccess.file_exists(original) and FileAccess.get_modified_time(original) > FileAccess.get_modified_time(near_path):
 		push_warning("Study updated, rebuild game models for " + rel)
-		return _load_glb(original)
+		return _lit(_load_glb(original))
 	var near_model := _load_glb(near_path)
 	if near_model == null:
 		push_warning("Using study for " + rel)
-		return _load_glb(original)
+		return _lit(_load_glb(original))
 	if house:
 		near_model.set_meta("centred_house", true)
 	if detail_mode == "near" or not FileAccess.file_exists(far_path):
-		return near_model
+		return _lit(near_model)
 	if FileAccess.get_modified_time(far_path) < FileAccess.get_modified_time(near_path):
-		return near_model
+		return _lit(near_model)
 	var far_model := _load_glb(far_path)
 	if far_model == null:
-		return near_model
+		return _lit(near_model)
 	var parts := []
 	var valid := true
 	for item in near_model.find_children("*", "MeshInstance3D", true, false):

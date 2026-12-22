@@ -501,6 +501,10 @@ func _ready() -> void:
 	if OS.get_environment("LANDSTALKER_GODOT_ROOM") != "" and not journey.has("room"):   # test aid: this room when room.tscn is started directly
 		number = int(OS.get_environment("LANDSTALKER_GODOT_ROOM"))
 	spec = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % number))
+	var extra := OS.get_environment("LANDSTALKER_GODOT_EXTRA")    # test aid: a JSON file {"pieces": [...], "only": true} with more things for this room (only = without its own), to look at new models
+	if extra != "":
+		var more: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(extra))
+		spec.pieces = more.pieces if more.get("only", false) else spec.pieces + more.pieces
 	detail_mode = "near" if detail_mode == "" else detail_mode
 	_parse_shot()
 	world = Node3D.new()

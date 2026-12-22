@@ -61,8 +61,12 @@ SMALL = False      # True (new recipes since 2026-12-22, user: game models stay 
 def glb(path):
     """the selected objects as one GLB"""
     bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format="GLB", export_apply=True, **({"export_image_format": "JPEG", "export_image_quality": 88} if SMALL else {}))
-def export(o, name):
-    bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+def export(o, name, marks=()):
+    """marks = [(kind, (x, y, z), size)]: places the game hangs something on, written as empty nodes 'Fire_0' / 'Candle_1' / 'Jewel_0' / 'Lantern_0' whose scale is the size (remake/godot/lamp.gd: flame + light)"""
+    bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
+    for i, (kind, at, size) in enumerate(marks):
+        e = bpy.data.objects.new("%s_%d" % (kind, i), None); bpy.context.scene.collection.objects.link(e); e.parent = o; e.location = at; e.scale = (size,) * 3; e.select_set(True)
+    bpy.context.view_layer.update(); bpy.context.view_layer.objects.active = o
     p = os.path.join(OUT, name + ".glb"); glb(p)
     o.data.calc_loop_triangles(); c = [o.matrix_world @ v.co for v in o.data.vertices]
     print("PROP %s: %d triangles, x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f, %.2f MB" % ((name, len(o.data.loop_triangles)) + tuple(f(v[k] for v in c) for k in range(3) for f in (min, max)) + (os.path.getsize(p) / 1e6,)))
