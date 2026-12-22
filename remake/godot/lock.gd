@@ -490,8 +490,6 @@ func _update_dodge() -> void:
 		roll_f += 1.0
 		if roll_f > ROLL_END:
 			roll_f = -1.0
-		elif roll_f == 5.0:
-			_play("jump")
 		elif roll_f == 24.0:
 			_play("land")
 			flip_rest = 14
@@ -568,11 +566,11 @@ const ROLL_KEYS := {
 	"yaw": [[0, 0], [4, 0.62], [8, 1], [22, 1], [31, 0.25], [37, 0], [42, 0]],                               # part of the way's direction
 	"turn": [[0, 0], [4, 14], [7, 52], [11, 118], [16, 208], [21, 296], [25, 344], [28, 360], [42, 360]],
 	"tilt": [[0, 0], [4, 8], [8, 40], [11, 56], [15, 48], [21, 16], [26, 0], [42, 0]],                                 # onto the shoulder
-	"lean": [[0, 6], [4, 34], [8, 58], [12, 66], [19, 62], [24, 40], [30, 18], [42, 6]],
+	"lean": [[0, 6], [4, 34], [8, 54], [12, 56], [19, 50], [24, 36], [30, 18], [42, 6]],
 	"head": [[0, 0], [4, 8], [8, 40], [12, 50], [17, 46], [22, 14], [27, -10], [42, 0]],
 	"tuck": [[0, 0], [5, 6], [9, 26], [15, 24], [22, 0], [42, 0]],                                          # head away from that shoulder
-	"leg": [[0, 1], [5, 1.0], [8, 0.88], [12, 0.52], [20, 0.48], [25, 0.62], [42, 0.9]],
-	"swing": [[0, 0], [5, -18], [8, -4], [12, 88], [20, 98], [25, 62], [30, 20], [42, 0]],
+	"leg": [[0, 1], [5, 1.0], [8, 0.84], [11, 0.52], [13, 0.42], [19, 0.42], [23, 0.62], [42, 0.9]],
+	"swing": [[0, 0], [5, -18], [8, -14], [12, 30], [15, 46], [19, 58], [24, 62], [30, 20], [42, 0]],
 	"arm": [[0, -18], [4, -48], [8, -112], [12, -78], [20, -62], [26, -46], [42, -18]],
 	"elbow": [[0, -50], [4, -34], [8, -30], [12, -84], [20, -90], [27, -60], [42, -50]],
 	"spread": [[0, 14], [5, 12], [12, 18], [22, 22], [28, 26], [42, 14]]}
@@ -601,7 +599,7 @@ func _pose_roll() -> void:
 	if not table.is_empty():
 		var i := clampi(floori(t), 0, table.size() - 1)
 		high = lerpf(table[i], table[mini(i + 1, table.size() - 1)], t - floorf(t))
-	high -= (0.9 if roll_side > 0.0 else 0.5) * smoothstep(11.0, 14.0, t) * (1.0 - smoothstep(16.0, 19.0, t))      # the two sides differ a little (measured)
+	high -= (0.5 if roll_side > 0.0 else 0.1) * smoothstep(11.0, 14.0, t) * (1.0 - smoothstep(16.0, 19.0, t))      # the two sides differ a little (measured)
 	var hip_at := Vector3(hip_rest.origin.x, high, hip_rest.origin.z)
 	skel.set_bone_pose_position(hips, skel.get_bone_pose_position(hips).lerp(hip_at, w))
 	skel.set_bone_pose_rotation(hips, _long_way(skel.get_bone_pose_rotation(hips), (turn * hip_rest.basis.get_rotation_quaternion()).normalized(), w))
