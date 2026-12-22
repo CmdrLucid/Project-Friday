@@ -2852,3 +2852,13 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Roll, real mesh per pass: lowest point 1.0 below to 1.5 above the floor on both sides; boots to head at least 3.7 units (first version 0.1 for ten passes); somersault 5.9.
 - Blade in the hand during all three cuts: constant (1.05, 1.55, -0.30), also on charm01 (deviation 0.0).
 - Frame rate at 1280 x 800 with other sessions computing: training ground 40 to 45, village 31 to 46; the six slimes cost about 2.
+
+## 2026-12-22 (third room editor session): Mercator castle, interiors, garden, dungeon, labyrinth, shrines (Deck; editor pictures, dummy-video walks, hidden-window GPU runs; NOT played; build md5 2a07effbfa)
+- Old rooms byte-identical: castle step 244 of 251 files (the other 7 hold the Gold table, whose red carpet was taken off; identical without it), kit step 263 of 263. Old catalogue + old composer against new ones, `cmp` of the .lkroom files.
+- Completed parts of the castle furniture, points around the hole equal to the source: bookcase 574 / 578, big bed 829 / 829, sofa 622 / 640, barracks bed 476 / 485. The carpet stair of room 59 repeats every (32, -32) px (98.6 % equal).
+- Walks: both doors of castle_hall, castle_stone, house_brick, log_wall_destel, shop_stone, dungeon, labyrinth lead into the target room (frame 1171); carpet stair and wooden stairs climbed by jumps from Z $10 to $50; a wardrobe and a bookcase stop Nigel one cell in front. The log stair (st_log) as well.
+- Fault: the top steps of the step stairs lay half under the floor: roomkit_cat.castle_boxes() gave every 'part' the box height 40 px (meant for the railing's posts).
+- Fault: faces of raised floors in rock rooms were black: style 6 took its rows from the top (jagged edge over black); now `ledge` takes them from the foot.
+- Catalogue build time (CPU seconds, one process): grounds with border 131 (magma alone 88), stairs 59, elements 24, kit walls 18, figures 6. Parallel processes: 4 min 20 -> 2 min 37 with other sessions computing.
+- A test opened the user's rooms folder: build/lang/modws.dat, line P. Opening a room saves it; the same load + save on a copy of room_900 changed no value (compared key by key).
+- Open: Windows package with `roomkit_cat.py --part` (needs sys.executable to be a Python there), iron gates / key doors in kit doors, texture mods on kit pieces.
