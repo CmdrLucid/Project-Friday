@@ -5162,46 +5162,6 @@
   "ko": "성 바닥돌",
   "ja": "しろのいしゆか"
  },
- "Wall parts only fit palace and castle walls.": {
-  "de": "Wandteile passen nur an Palast- und Schlosswände.",
-  "fr": "Les éléments muraux ne vont que sur les murs de palais et de château.",
-  "es": "Las piezas de pared solo van en muros de palacio y castillo.",
-  "it": "Gli elementi da parete vanno solo su muri di palazzo e castello.",
-  "ru": "Детали стен подходят только к стенам дворца и замка.",
-  "uk": "Деталі стін підходять лише до стін палацу й замку.",
-  "ko": "벽 장식은 궁전과 성의 벽에만 붙일 수 있습니다.",
-  "ja": "かべのパーツは きゅうでんと しろの かべだけに つけられます。"
- },
- "Put a palace or castle wall there first (Walls & heights).": {
-  "de": "Setze dort zuerst eine Palast- oder Schlosswand (Wände & Höhen).",
-  "fr": "Placez d'abord un mur de palais ou de château (Murs et hauteurs).",
-  "es": "Pon primero un muro de palacio o castillo (Muros y alturas).",
-  "it": "Metti prima un muro di palazzo o castello (Muri e altezze).",
-  "ru": "Сначала поставьте стену дворца или замка (Стены и высоты).",
-  "uk": "Спершу поставте стіну палацу або замку (Стіни та висоти).",
-  "ko": "먼저 궁전이나 성의 벽을 세우세요 (벽과 높이).",
-  "ja": "さきに きゅうでんか しろの かべを おいてください（かべと たかさ）。"
- },
- "Click a palace or castle wall to set it, click it again to take it away.": {
-  "de": "Klicke auf eine Palast- oder Schlosswand zum Setzen, noch einmal zum Wegnehmen.",
-  "fr": "Cliquez sur un mur de palais ou de château pour le poser, encore une fois pour l'enlever.",
-  "es": "Haz clic en un muro de palacio o castillo para ponerlo, otra vez para quitarlo.",
-  "it": "Clicca su un muro di palazzo o castello per metterlo, di nuovo per toglierlo.",
-  "ru": "Нажмите на стену дворца или замка, чтобы поставить, ещё раз - чтобы убрать.",
-  "uk": "Натисніть на стіну палацу або замку, щоб поставити, ще раз - щоб прибрати.",
-  "ko": "궁전이나 성의 벽을 클릭하면 놓이고, 다시 클릭하면 없어집니다.",
-  "ja": "きゅうでんか しろの かべを クリックで おく、もういちどで けす。"
- },
- "Click a palace or castle wall: one step higher; right click / eraser: one step lower.": {
-  "de": "Klick auf eine Palast- oder Schlosswand: eine Stufe höher; Rechtsklick / Radierer: eine Stufe niedriger.",
-  "fr": "Clic sur un mur de palais ou de château : un cran plus haut ; clic droit / gomme : un cran plus bas.",
-  "es": "Clic en un muro de palacio o castillo: un paso más alto; clic derecho / goma: un paso más bajo.",
-  "it": "Clic su un muro di palazzo o castello: un gradino più alto; clic destro / gomma: uno più basso.",
-  "ru": "Щелчок по стене дворца или замка: на ступень выше; правый щелчок / ластик: на ступень ниже.",
-  "uk": "Клац по стіні палацу або замку: на сходинку вище; правий клац / гумка: на сходинку нижче.",
-  "ko": "궁전이나 성의 벽 클릭: 한 단계 높게, 오른쪽 클릭 / 지우개: 한 단계 낮게.",
-  "ja": "きゅうでんか しろの かべを クリック：1だん たかく、みぎクリック・けしゴム：1だん ひくく。"
- },
  "This part only fits the palace wall.": {
   "de": "Dieses Teil passt nur an die Palastwand.",
   "fr": "Cet élément ne va que sur le mur du palais.",
@@ -5242,7 +5202,7 @@
   "ko": "카펫 계단에는 벽 앞에 빈 바닥이 더 필요합니다:",
   "ja": "じゅうたんのかいだんには かべの まえに もっと ゆかが いります："
  },
- "card:kp:6": {
+ "card:painting": {
   "de": "Bild 1",
   "fr": "Image 1",
   "es": "Obra 1",
@@ -5252,7 +5212,7 @@
   "ko": "그림 1",
   "ja": "え1"
  },
- "card:kp:7": {
+ "card:lamp_jewel": {
   "de": "Lampe",
   "fr": "Lampe",
   "es": "Luz",
@@ -5262,7 +5222,7 @@
   "ko": "램프",
   "ja": "ランプ"
  },
- "card:kp:8": {
+ "card:window_hall": {
   "de": "Bogen",
   "fr": "Arc",
   "es": "Arco",
@@ -5272,7 +5232,7 @@
   "ko": "창문 1",
   "ja": "まど1"
  },
- "card:kp:9": {
+ "card:window_stone": {
   "de": "Luke",
   "fr": "Lucarne",
   "es": "Tronera",
@@ -5282,7 +5242,7 @@
   "ko": "창문 2",
   "ja": "まど2"
  },
- "card:kp:12": {
+ "card:picture_small": {
   "de": "Bild 2",
   "fr": "Image 2",
   "es": "Obra 2",
@@ -5292,7 +5252,7 @@
   "ko": "그림 2",
   "ja": "え2"
  },
- "card:kp:13": {
+ "card:pans": {
   "de": "Pfanne",
   "fr": "Poêle",
   "es": "Sartén",
@@ -5652,6 +5612,2346 @@
   "ko": "창 2",
   "ja": "やり2"
  },
+ "Hearth": {
+  "de": "Kamin mit Tuch",
+  "fr": "Cheminée",
+  "es": "Chimenea",
+  "it": "Focolare",
+  "ru": "Камин",
+  "uk": "Камін",
+  "ko": "벽난로",
+  "ja": "だんろ"
+ },
+ "Oven with pot": {
+  "de": "Ofen mit Topf",
+  "fr": "Four avec marmite",
+  "es": "Horno con olla",
+  "it": "Forno con pentola",
+  "ru": "Печь с котлом",
+  "uk": "Піч з казаном",
+  "ko": "솥이 있는 화덕",
+  "ja": "なべのかまど"
+ },
+ "Tall bookcase": {
+  "de": "Hohes Bücherregal",
+  "fr": "Haute bibliothèque",
+  "es": "Librería alta",
+  "it": "Libreria alta",
+  "ru": "Высокий книжный шкаф",
+  "uk": "Висока книжкова шафа",
+  "ko": "높은 책장",
+  "ja": "たかいほんだな"
+ },
+ "Long bookcase": {
+  "de": "Langes Bücherregal",
+  "fr": "Longue bibliothèque",
+  "es": "Librería larga",
+  "it": "Libreria lunga",
+  "ru": "Длинный книжный шкаф",
+  "uk": "Довга книжкова шафа",
+  "ko": "긴 책장",
+  "ja": "ながいほんだな"
+ },
+ "Drawers with books": {
+  "de": "Kommode mit Büchern",
+  "fr": "Commode avec livres",
+  "es": "Cómoda con libros",
+  "it": "Cassettiera con libri",
+  "ru": "Комод с книгами",
+  "uk": "Комод із книгами",
+  "ko": "책 서랍장",
+  "ja": "ほんのひきだし"
+ },
+ "Glass cabinet left": {
+  "de": "Glasschrank links",
+  "fr": "Vitrine gauche",
+  "es": "Vitrina izquierda",
+  "it": "Vetrina sinistra",
+  "ru": "Витрина слева",
+  "uk": "Вітрина ліворуч",
+  "ko": "왼쪽 유리장",
+  "ja": "ひだりのガラスだな"
+ },
+ "Wooden counter": {
+  "de": "Holztheke",
+  "fr": "Comptoir en bois",
+  "es": "Barra de madera",
+  "it": "Bancone di legno",
+  "ru": "Деревянная стойка",
+  "uk": "Дерев'яна стійка",
+  "ko": "나무 계산대",
+  "ja": "きのカウンター"
+ },
+ "Log house shelf": {
+  "de": "Blockhaus-Regal",
+  "fr": "Étagère de cabane",
+  "es": "Estante de cabaña",
+  "it": "Scaffale da baita",
+  "ru": "Полка из сруба",
+  "uk": "Полиця зі зрубу",
+  "ko": "통나무집 선반",
+  "ja": "まるたごやのたな"
+ },
+ "Big log shelf": {
+  "de": "Großes Blockhaus-Regal",
+  "fr": "Grande étagère de cabane",
+  "es": "Estante grande de cabaña",
+  "it": "Scaffale grande da baita",
+  "ru": "Большая полка из сруба",
+  "uk": "Велика полиця зі зрубу",
+  "ko": "큰 통나무집 선반",
+  "ja": "おおきなまるたのたな"
+ },
+ "Log shelf left": {
+  "de": "Blockhaus-Regal links",
+  "fr": "Étagère de cabane gauche",
+  "es": "Estante de cabaña izquierdo",
+  "it": "Scaffale da baita sinistro",
+  "ru": "Полка из сруба слева",
+  "uk": "Полиця зі зрубу ліворуч",
+  "ko": "왼쪽 통나무집 선반",
+  "ja": "ひだりのまるたのたな"
+ },
+ "Straw bed": {
+  "de": "Strohbett",
+  "fr": "Lit de paille",
+  "es": "Cama de paja",
+  "it": "Letto di paglia",
+  "ru": "Соломенная кровать",
+  "uk": "Солом'яне ліжко",
+  "ko": "짚 침대",
+  "ja": "わらのベッド"
+ },
+ "Stone bed": {
+  "de": "Steinbett",
+  "fr": "Lit de pierre",
+  "es": "Cama de piedra",
+  "it": "Letto di pietra",
+  "ru": "Каменная кровать",
+  "uk": "Кам'яне ліжко",
+  "ko": "돌 침대",
+  "ja": "いしのベッド"
+ },
+ "Bunk bed": {
+  "de": "Etagenbett",
+  "fr": "Lits superposés",
+  "es": "Litera",
+  "it": "Letto a castello",
+  "ru": "Двухъярусная кровать",
+  "uk": "Двоярусне ліжко",
+  "ko": "이층 침대",
+  "ja": "にだんベッド"
+ },
+ "Log bench": {
+  "de": "Baumstammbank",
+  "fr": "Banc en rondins",
+  "es": "Banco de troncos",
+  "it": "Panca di tronchi",
+  "ru": "Скамья из брёвен",
+  "uk": "Лава з колод",
+  "ko": "통나무 의자",
+  "ja": "まるたのベンチ"
+ },
+ "Plank bench": {
+  "de": "Bretterbank",
+  "fr": "Banc en planches",
+  "es": "Banco de tablas",
+  "it": "Panca di assi",
+  "ru": "Дощатая скамья",
+  "uk": "Дощата лава",
+  "ko": "판자 의자",
+  "ja": "いたのベンチ"
+ },
+ "Table with runner": {
+  "de": "Tisch mit Läufer",
+  "fr": "Table avec chemin",
+  "es": "Mesa con camino",
+  "it": "Tavolo con runner",
+  "ru": "Стол с дорожкой",
+  "uk": "Стіл з доріжкою",
+  "ko": "천을 깐 탁자",
+  "ja": "ぬののテーブル"
+ },
+ "Book bench": {
+  "de": "Bücherbank",
+  "fr": "Banc à livres",
+  "es": "Banco de libros",
+  "it": "Panca con libri",
+  "ru": "Скамья с книгами",
+  "uk": "Лава з книгами",
+  "ko": "책 의자",
+  "ja": "ほんのベンチ"
+ },
+ "Shop counter 1": {
+  "de": "Ladentheke 1",
+  "fr": "Comptoir 1",
+  "es": "Mostrador 1",
+  "it": "Banco negozio 1",
+  "ru": "Прилавок 1",
+  "uk": "Прилавок 1",
+  "ko": "가게 계산대 1",
+  "ja": "みせのカウンター1"
+ },
+ "Shop counter 2": {
+  "de": "Ladentheke 2",
+  "fr": "Comptoir 2",
+  "es": "Mostrador 2",
+  "it": "Banco negozio 2",
+  "ru": "Прилавок 2",
+  "uk": "Прилавок 2",
+  "ko": "가게 계산대 2",
+  "ja": "みせのカウンター2"
+ },
+ "Shop table": {
+  "de": "Ladentisch",
+  "fr": "Table de boutique",
+  "es": "Mesa de tienda",
+  "it": "Tavolo da negozio",
+  "ru": "Стол лавки",
+  "uk": "Стіл крамниці",
+  "ko": "가게 탁자",
+  "ja": "みせのテーブル"
+ },
+ "Church pew": {
+  "de": "Kirchenbank",
+  "fr": "Banc d'église",
+  "es": "Banco de iglesia",
+  "it": "Panca da chiesa",
+  "ru": "Церковная скамья",
+  "uk": "Церковна лава",
+  "ko": "교회 의자",
+  "ja": "きょうかいのベンチ"
+ },
+ "Painted jar": {
+  "de": "Bemalter Krug",
+  "fr": "Jarre peinte",
+  "es": "Vasija pintada",
+  "it": "Giara dipinta",
+  "ru": "Расписной кувшин",
+  "uk": "Розписний глечик",
+  "ko": "무늬 항아리",
+  "ja": "もようのつぼ"
+ },
+ "Library shelf 1": {
+  "de": "Bibliotheksregal 1",
+  "fr": "Rayonnage 1",
+  "es": "Estantería 1",
+  "it": "Scaffale libri 1",
+  "ru": "Стеллаж 1",
+  "uk": "Стелаж 1",
+  "ko": "서재 책장 1",
+  "ja": "しょこのたな1"
+ },
+ "Library shelf 2": {
+  "de": "Bibliotheksregal 2",
+  "fr": "Rayonnage 2",
+  "es": "Estantería 2",
+  "it": "Scaffale libri 2",
+  "ru": "Стеллаж 2",
+  "uk": "Стелаж 2",
+  "ko": "서재 책장 2",
+  "ja": "しょこのたな2"
+ },
+ "Fire pit": {
+  "de": "Feuerstelle",
+  "fr": "Foyer au sol",
+  "es": "Hoguera",
+  "it": "Braciere a terra",
+  "ru": "Кострище",
+  "uk": "Вогнище",
+  "ko": "모닥불 자리",
+  "ja": "いろり"
+ },
+ "Great rug": {
+  "de": "Großer Teppich",
+  "fr": "Grand tapis",
+  "es": "Alfombra grande",
+  "it": "Grande tappeto",
+  "ru": "Большой ковёр",
+  "uk": "Великий килим",
+  "ko": "큰 양탄자",
+  "ja": "おおきなじゅうたん"
+ },
+ "House window": {
+  "de": "Hausfenster",
+  "fr": "Fenêtre de maison",
+  "es": "Ventana de casa",
+  "it": "Finestra di casa",
+  "ru": "Окно дома",
+  "uk": "Вікно будинку",
+  "ko": "집 창문",
+  "ja": "いえのまど"
+ },
+ "Landscape": {
+  "de": "Landschaftsbild",
+  "fr": "Paysage",
+  "es": "Paisaje",
+  "it": "Paesaggio",
+  "ru": "Пейзаж",
+  "uk": "Пейзаж",
+  "ko": "풍경화",
+  "ja": "ふうけいが"
+ },
+ "Shop window": {
+  "de": "Ladenfenster",
+  "fr": "Fenêtre de boutique",
+  "es": "Ventana de tienda",
+  "it": "Finestra del negozio",
+  "ru": "Окно лавки",
+  "uk": "Вікно крамниці",
+  "ko": "가게 창문",
+  "ja": "みせのまど"
+ },
+ "Lantern": {
+  "de": "Laterne",
+  "fr": "Lanterne",
+  "es": "Farol",
+  "it": "Lanterna",
+  "ru": "Фонарь",
+  "uk": "Ліхтар",
+  "ko": "등불",
+  "ja": "ランタン"
+ },
+ "Axes": {
+  "de": "Äxte",
+  "fr": "Haches",
+  "es": "Hachas",
+  "it": "Asce",
+  "ru": "Топоры",
+  "uk": "Сокири",
+  "ko": "도끼",
+  "ja": "おの"
+ },
+ "Spears": {
+  "de": "Speere",
+  "fr": "Lances",
+  "es": "Lanzas",
+  "it": "Lance",
+  "ru": "Копья",
+  "uk": "Списи",
+  "ko": "창",
+  "ja": "やり"
+ },
+ "Stained window": {
+  "de": "Kirchenfenster",
+  "fr": "Vitrail",
+  "es": "Vidriera",
+  "it": "Vetrata",
+  "ru": "Витраж",
+  "uk": "Вітраж",
+  "ko": "스테인드글라스",
+  "ja": "ステンドグラス"
+ },
+ "Candelabra": {
+  "de": "Kerzenleuchter",
+  "fr": "Candélabre",
+  "es": "Candelabro",
+  "it": "Candelabro",
+  "ru": "Канделябр",
+  "uk": "Канделябр",
+  "ko": "촛대",
+  "ja": "しょくだい"
+ },
+ "Gold cross": {
+  "de": "Goldkreuz",
+  "fr": "Croix dorée",
+  "es": "Cruz dorada",
+  "it": "Croce dorata",
+  "ru": "Золотой крест",
+  "uk": "Золотий хрест",
+  "ko": "금 십자가",
+  "ja": "きんのじゅうじか"
+ },
+ "Fern": {
+  "de": "Farn",
+  "fr": "Fougère",
+  "es": "Helecho",
+  "it": "Felce",
+  "ru": "Папоротник",
+  "uk": "Папороть",
+  "ko": "고사리",
+  "ja": "シダ"
+ },
+ "Cloth": {
+  "de": "Tuch",
+  "fr": "Étoffe",
+  "es": "Tela",
+  "it": "Drappo",
+  "ru": "Ткань",
+  "uk": "Тканина",
+  "ko": "천",
+  "ja": "ぬの"
+ },
+ "Shield": {
+  "de": "Schild",
+  "fr": "Bouclier",
+  "es": "Escudo",
+  "it": "Scudo",
+  "ru": "Щит",
+  "uk": "Щит",
+  "ko": "방패",
+  "ja": "たて"
+ },
+ "Mask": {
+  "de": "Maske",
+  "fr": "Masque",
+  "es": "Máscara",
+  "it": "Maschera",
+  "ru": "Маска",
+  "uk": "Маска",
+  "ko": "가면",
+  "ja": "めん"
+ },
+ "Banner": {
+  "de": "Wimpel",
+  "fr": "Bannière",
+  "es": "Banderín",
+  "it": "Stendardo",
+  "ru": "Вымпел",
+  "uk": "Вимпел",
+  "ko": "깃발 장식",
+  "ja": "のぼり"
+ },
+ "Metal shield": {
+  "de": "Metallschild",
+  "fr": "Bouclier en métal",
+  "es": "Escudo de metal",
+  "it": "Scudo di metallo",
+  "ru": "Железный щит",
+  "uk": "Залізний щит",
+  "ko": "쇠 방패",
+  "ja": "てつのたて"
+ },
+ "Striped cloth": {
+  "de": "Streifentuch",
+  "fr": "Étoffe rayée",
+  "es": "Tela a rayas",
+  "it": "Drappo a righe",
+  "ru": "Полосатая ткань",
+  "uk": "Смугаста тканина",
+  "ko": "줄무늬 천",
+  "ja": "しまのぬの"
+ },
+ "Skull chain": {
+  "de": "Schädelkette",
+  "fr": "Chaîne de crânes",
+  "es": "Cadena de calaveras",
+  "it": "Catena di teschi",
+  "ru": "Цепь черепов",
+  "uk": "Ланцюг черепів",
+  "ko": "해골 사슬",
+  "ja": "ドクロのくさり"
+ },
+ "Wall weave": {
+  "de": "Wandteppich",
+  "fr": "Tapisserie",
+  "es": "Tapiz",
+  "it": "Arazzo",
+  "ru": "Гобелен",
+  "uk": "Гобелен",
+  "ko": "벽걸이",
+  "ja": "かべかけ"
+ },
+ "Garland": {
+  "de": "Girlande",
+  "fr": "Guirlande",
+  "es": "Guirnalda",
+  "it": "Ghirlanda",
+  "ru": "Гирлянда",
+  "uk": "Гірлянда",
+  "ko": "화환 장식",
+  "ja": "かざりひも"
+ },
+ "Plate shelf": {
+  "de": "Tellerregal",
+  "fr": "Étagère à assiettes",
+  "es": "Repisa de platos",
+  "it": "Mensola con piatti",
+  "ru": "Полка с тарелками",
+  "uk": "Полиця з тарілками",
+  "ko": "접시 선반",
+  "ja": "さらのたな"
+ },
+ "Red curtain": {
+  "de": "Roter Vorhang",
+  "fr": "Rideau rouge",
+  "es": "Cortina roja",
+  "it": "Tenda rossa",
+  "ru": "Красная штора",
+  "uk": "Червона завіса",
+  "ko": "빨간 커튼",
+  "ja": "あかいカーテン"
+ },
+ "Wooden stairs": {
+  "de": "Holztreppe",
+  "fr": "Escalier en bois",
+  "es": "Escalera de madera",
+  "it": "Scala di legno",
+  "ru": "Деревянная лестница",
+  "uk": "Дерев'яні сходи",
+  "ko": "나무 계단",
+  "ja": "きのかいだん"
+ },
+ "Plank stairs": {
+  "de": "Brettertreppe",
+  "fr": "Escalier en planches",
+  "es": "Escalera de tablas",
+  "it": "Scala di assi",
+  "ru": "Дощатая лестница",
+  "uk": "Дощаті сходи",
+  "ko": "판자 계단",
+  "ja": "いたのかいだん"
+ },
+ "Log stairs 1": {
+  "de": "Balkentreppe 1",
+  "fr": "Escalier en rondins 1",
+  "es": "Escalera de troncos 1",
+  "it": "Scala di tronchi 1",
+  "ru": "Лестница из брёвен 1",
+  "uk": "Сходи з колод 1",
+  "ko": "통나무 계단 1",
+  "ja": "まるたのかいだん1"
+ },
+ "Log stairs 2": {
+  "de": "Balkentreppe 2",
+  "fr": "Escalier en rondins 2",
+  "es": "Escalera de troncos 2",
+  "it": "Scala di tronchi 2",
+  "ru": "Лестница из брёвен 2",
+  "uk": "Сходи з колод 2",
+  "ko": "통나무 계단 2",
+  "ja": "まるたのかいだん2"
+ },
+ "Log stairs 3": {
+  "de": "Balkentreppe 3",
+  "fr": "Escalier en rondins 3",
+  "es": "Escalera de troncos 3",
+  "it": "Scala di tronchi 3",
+  "ru": "Лестница из брёвен 3",
+  "uk": "Сходи з колод 3",
+  "ko": "통나무 계단 3",
+  "ja": "まるたのかいだん3"
+ },
+ "Log stairs 4": {
+  "de": "Balkentreppe 4",
+  "fr": "Escalier en rondins 4",
+  "es": "Escalera de troncos 4",
+  "it": "Scala di tronchi 4",
+  "ru": "Лестница из брёвен 4",
+  "uk": "Сходи з колод 4",
+  "ko": "통나무 계단 4",
+  "ja": "まるたのかいだん4"
+ },
+ "Stone step": {
+  "de": "Steinstufe",
+  "fr": "Marche en pierre",
+  "es": "Escalón de piedra",
+  "it": "Gradino di pietra",
+  "ru": "Каменная ступень",
+  "uk": "Кам'яна сходинка",
+  "ko": "돌계단 한 칸",
+  "ja": "いしのだん"
+ },
+ "Rampart tower": {
+  "de": "Burgturm",
+  "fr": "Tour du rempart",
+  "es": "Torre de muralla",
+  "it": "Torre delle mura",
+  "ru": "Крепостная башня",
+  "uk": "Фортечна вежа",
+  "ko": "성벽 탑",
+  "ja": "じょうへきのとう"
+ },
+ "Garden fir": {
+  "de": "Gartentanne",
+  "fr": "Sapin du jardin",
+  "es": "Abeto de jardín",
+  "it": "Abete da giardino",
+  "ru": "Садовая ель",
+  "uk": "Садова ялина",
+  "ko": "정원 전나무",
+  "ja": "にわのモミ"
+ },
+ "Round bush": {
+  "de": "Kugelbusch",
+  "fr": "Buisson rond",
+  "es": "Arbusto redondo",
+  "it": "Cespuglio tondo",
+  "ru": "Круглый куст",
+  "uk": "Круглий кущ",
+  "ko": "둥근 덤불",
+  "ja": "まるいしげみ"
+ },
+ "Castle window": {
+  "de": "Schlossfenster",
+  "fr": "Fenêtre du château",
+  "es": "Ventana del castillo",
+  "it": "Finestra del castello",
+  "ru": "Окно замка",
+  "uk": "Вікно замку",
+  "ko": "성 창문",
+  "ja": "しろのまど"
+ },
+ "Castle gate": {
+  "de": "Schlosstor",
+  "fr": "Porte du château",
+  "es": "Puerta del castillo",
+  "it": "Portone del castello",
+  "ru": "Ворота замка",
+  "uk": "Брама замку",
+  "ko": "성문",
+  "ja": "しろのもん"
+ },
+ "Garden door": {
+  "de": "Gartentür",
+  "fr": "Porte du jardin",
+  "es": "Puerta del jardín",
+  "it": "Porta del giardino",
+  "ru": "Садовая дверь",
+  "uk": "Садові двері",
+  "ko": "정원 문",
+  "ja": "にわのとびら"
+ },
+ "Emblem": {
+  "de": "Wappen",
+  "fr": "Blason",
+  "es": "Emblema",
+  "it": "Stemma",
+  "ru": "Герб",
+  "uk": "Герб",
+  "ko": "문장",
+  "ja": "もんしょう"
+ },
+ "Red banner": {
+  "de": "Rotes Banner",
+  "fr": "Bannière rouge",
+  "es": "Estandarte rojo",
+  "it": "Stendardo rosso",
+  "ru": "Красное знамя",
+  "uk": "Червоний стяг",
+  "ko": "붉은 깃발",
+  "ja": "あかいはた"
+ },
+ "Broken stone": {
+  "de": "Loch im Stein",
+  "fr": "Pierre brisée",
+  "es": "Piedra rota",
+  "it": "Pietra rotta",
+  "ru": "Выбитый камень",
+  "uk": "Вибитий камінь",
+  "ko": "깨진 돌",
+  "ja": "かけたいし"
+ },
+ "Skull": {
+  "de": "Schädel",
+  "fr": "Crâne",
+  "es": "Calavera",
+  "it": "Teschio",
+  "ru": "Череп",
+  "uk": "Череп",
+  "ko": "해골",
+  "ja": "ドクロ"
+ },
+ "Bones": {
+  "de": "Knochen",
+  "fr": "Os",
+  "es": "Huesos",
+  "it": "Ossa",
+  "ru": "Кости",
+  "uk": "Кістки",
+  "ko": "뼈",
+  "ja": "ほね"
+ },
+ "Barred window": {
+  "de": "Gitterfenster",
+  "fr": "Fenêtre à barreaux",
+  "es": "Ventana enrejada",
+  "it": "Finestra con sbarre",
+  "ru": "Окно с решёткой",
+  "uk": "Вікно з ґратами",
+  "ko": "쇠창살 창문",
+  "ja": "てつごうしのまど"
+ },
+ "Stone slit": {
+  "de": "Steinluke",
+  "fr": "Lucarne de pierre",
+  "es": "Hueco de piedra",
+  "it": "Feritoia di pietra",
+  "ru": "Каменный проём",
+  "uk": "Кам'яний отвір",
+  "ko": "돌 구멍",
+  "ja": "いしのあな"
+ },
+ "Drain": {
+  "de": "Abfluss",
+  "fr": "Égout",
+  "es": "Desagüe",
+  "it": "Scolo",
+  "ru": "Сток",
+  "uk": "Стік",
+  "ko": "배수구",
+  "ja": "はいすいこう"
+ },
+ "Crystal block 1": {
+  "de": "Kristallblock 1",
+  "fr": "Bloc de cristal 1",
+  "es": "Bloque de cristal 1",
+  "it": "Blocco di cristallo 1",
+  "ru": "Кристалл 1",
+  "uk": "Кристал 1",
+  "ko": "수정 블록 1",
+  "ja": "クリスタルだい1"
+ },
+ "Crystal block 2": {
+  "de": "Kristallblock 2",
+  "fr": "Bloc de cristal 2",
+  "es": "Bloque de cristal 2",
+  "it": "Blocco di cristallo 2",
+  "ru": "Кристалл 2",
+  "uk": "Кристал 2",
+  "ko": "수정 블록 2",
+  "ja": "クリスタルだい2"
+ },
+ "Crystal block 3": {
+  "de": "Kristallblock 3",
+  "fr": "Bloc de cristal 3",
+  "es": "Bloque de cristal 3",
+  "it": "Blocco di cristallo 3",
+  "ru": "Кристалл 3",
+  "uk": "Кристал 3",
+  "ko": "수정 블록 3",
+  "ja": "クリスタルだい3"
+ },
+ "Palace podium": {
+  "de": "Palastpodest",
+  "fr": "Estrade du palais",
+  "es": "Tarima del palacio",
+  "it": "Podio del palazzo",
+  "ru": "Помост дворца",
+  "uk": "Поміст палацу",
+  "ko": "궁전 단상",
+  "ja": "きゅうでんのだい"
+ },
+ "Palace column": {
+  "de": "Palastsäule",
+  "fr": "Colonne du palais",
+  "es": "Columna del palacio",
+  "it": "Colonna del palazzo",
+  "ru": "Колонна дворца",
+  "uk": "Колона палацу",
+  "ko": "궁전 기둥",
+  "ja": "きゅうでんのはしら"
+ },
+ "Pillar of light": {
+  "de": "Lichtsäule",
+  "fr": "Colonne de lumière",
+  "es": "Columna de luz",
+  "it": "Colonna di luce",
+  "ru": "Столп света",
+  "uk": "Стовп світла",
+  "ko": "빛의 기둥",
+  "ja": "ひかりのはしら"
+ },
+ "Lava fall": {
+  "de": "Lavafall",
+  "fr": "Chute de lave",
+  "es": "Cascada de lava",
+  "it": "Cascata di lava",
+  "ru": "Лавопад",
+  "uk": "Лавоспад",
+  "ko": "용암 폭포",
+  "ja": "ようがんのたき"
+ },
+ "Waterfall": {
+  "de": "Wasserfall",
+  "fr": "Cascade",
+  "es": "Cascada",
+  "it": "Cascata",
+  "ru": "Водопад",
+  "uk": "Водоспад",
+  "ko": "폭포",
+  "ja": "たき"
+ },
+ "Shrine candle": {
+  "de": "Schreinkerze",
+  "fr": "Bougie du sanctuaire",
+  "es": "Vela del santuario",
+  "it": "Candela del santuario",
+  "ru": "Свеча святилища",
+  "uk": "Свічка святилища",
+  "ko": "사당 촛불",
+  "ja": "ほこらのろうそく"
+ },
+ "Fire demon": {
+  "de": "Feuerdämon",
+  "fr": "Démon de feu",
+  "es": "Demonio de fuego",
+  "it": "Demone di fuoco",
+  "ru": "Огненный демон",
+  "uk": "Вогняний демон",
+  "ko": "불의 악마",
+  "ja": "ほのおのあくま"
+ },
+ "Shrine slit": {
+  "de": "Schreinluke",
+  "fr": "Lucarne du sanctuaire",
+  "es": "Hueco del santuario",
+  "it": "Feritoia del santuario",
+  "ru": "Проём святилища",
+  "uk": "Отвір святилища",
+  "ko": "사당 창",
+  "ja": "ほこらのまど"
+ },
+ "Violet gem": {
+  "de": "Violetter Stein",
+  "fr": "Gemme violette",
+  "es": "Gema violeta",
+  "it": "Gemma viola",
+  "ru": "Фиолетовый камень",
+  "uk": "Фіолетовий камінь",
+  "ko": "보라 보석",
+  "ja": "むらさきのほうせき"
+ },
+ "House wall": {
+  "de": "Hauswand",
+  "fr": "Maison",
+  "es": "Casa",
+  "it": "Casa",
+  "ru": "Стена дома",
+  "uk": "Стіна дому",
+  "ko": "집 벽",
+  "ja": "いえのかべ"
+ },
+ "Log wall 1": {
+  "de": "Holzwand 1",
+  "fr": "Rondins 1",
+  "es": "Troncos 1",
+  "it": "Tronchi 1",
+  "ru": "Брёвна 1",
+  "uk": "Колоди 1",
+  "ko": "통나무 1",
+  "ja": "まるた1"
+ },
+ "Log wall 2": {
+  "de": "Holzwand 2",
+  "fr": "Rondins 2",
+  "es": "Troncos 2",
+  "it": "Tronchi 2",
+  "ru": "Брёвна 2",
+  "uk": "Колоди 2",
+  "ko": "통나무 2",
+  "ja": "まるた2"
+ },
+ "Log wall 3": {
+  "de": "Holzwand 3",
+  "fr": "Rondins 3",
+  "es": "Troncos 3",
+  "it": "Tronchi 3",
+  "ru": "Брёвна 3",
+  "uk": "Колоди 3",
+  "ko": "통나무 3",
+  "ja": "まるた3"
+ },
+ "Log wall 4": {
+  "de": "Holzwand 4",
+  "fr": "Rondins 4",
+  "es": "Troncos 4",
+  "it": "Tronchi 4",
+  "ru": "Брёвна 4",
+  "uk": "Колоди 4",
+  "ko": "통나무 4",
+  "ja": "まるた4"
+ },
+ "Shop wall": {
+  "de": "Laden",
+  "fr": "Boutique",
+  "es": "Tienda",
+  "it": "Negozio",
+  "ru": "Лавка",
+  "uk": "Крамниця",
+  "ko": "가게 벽",
+  "ja": "みせ"
+ },
+ "Church wall": {
+  "de": "Kirche",
+  "fr": "Église",
+  "es": "Iglesia",
+  "it": "Chiesa",
+  "ru": "Церковь",
+  "uk": "Церква",
+  "ko": "교회 벽",
+  "ja": "きょうかい"
+ },
+ "Arched wall 2": {
+  "de": "Bogen 2",
+  "fr": "Arches 2",
+  "es": "Arcos 2",
+  "it": "Archi 2",
+  "ru": "Арки 2",
+  "uk": "Арки 2",
+  "ko": "아치 2",
+  "ja": "アーチ2"
+ },
+ "Arched wall 3": {
+  "de": "Bogen 3",
+  "fr": "Arches 3",
+  "es": "Arcos 3",
+  "it": "Archi 3",
+  "ru": "Арки 3",
+  "uk": "Арки 3",
+  "ko": "아치 3",
+  "ja": "アーチ3"
+ },
+ "Castle facade": {
+  "de": "Fassade",
+  "fr": "Façade",
+  "es": "Fachada",
+  "it": "Facciata",
+  "ru": "Фасад",
+  "uk": "Фасад",
+  "ko": "성 외벽",
+  "ja": "しろのそと"
+ },
+ "Rampart": {
+  "de": "Burgmauer",
+  "fr": "Rempart",
+  "es": "Muralla",
+  "it": "Mura",
+  "ru": "Крепость",
+  "uk": "Фортеця",
+  "ko": "성벽",
+  "ja": "じょうへき"
+ },
+ "Dungeon wall": {
+  "de": "Kerker",
+  "fr": "Cachot",
+  "es": "Mazmorra",
+  "it": "Segreta",
+  "ru": "Темница",
+  "uk": "Темниця",
+  "ko": "지하 감옥",
+  "ja": "ちかろう"
+ },
+ "Labyrinth rock 1": {
+  "de": "Fels blau",
+  "fr": "Roche 1",
+  "es": "Roca 1",
+  "it": "Roccia 1",
+  "ru": "Скала 1",
+  "uk": "Скеля 1",
+  "ko": "바위 1",
+  "ja": "いわ1"
+ },
+ "Labyrinth rock 2": {
+  "de": "Fels rot",
+  "fr": "Roche 2",
+  "es": "Roca 2",
+  "it": "Roccia 2",
+  "ru": "Скала 2",
+  "uk": "Скеля 2",
+  "ko": "바위 2",
+  "ja": "いわ2"
+ },
+ "Swamp shrine wall": {
+  "de": "Schrein 1",
+  "fr": "Temple 1",
+  "es": "Templo 1",
+  "it": "Tempio 1",
+  "ru": "Храм 1",
+  "uk": "Храм 1",
+  "ko": "사당 1",
+  "ja": "ほこら1"
+ },
+ "Waterfall shrine wall": {
+  "de": "Schrein 2",
+  "fr": "Temple 2",
+  "es": "Templo 2",
+  "it": "Tempio 2",
+  "ru": "Храм 2",
+  "uk": "Храм 2",
+  "ko": "사당 2",
+  "ja": "ほこら2"
+ },
+ "Garden paving": {
+  "de": "Pflaster",
+  "fr": "Pavés",
+  "es": "Adoquines",
+  "it": "Selciato",
+  "ru": "Мостовая",
+  "uk": "Бруківка",
+  "ko": "포장 돌",
+  "ja": "しきいし"
+ },
+ "Garden slab": {
+  "de": "Zierplatte",
+  "fr": "Dalle ornée",
+  "es": "Losa",
+  "it": "Lastra",
+  "ru": "Плита",
+  "uk": "Плита",
+  "ko": "장식 돌판",
+  "ja": "かざりいし"
+ },
+ "Garden flowers": {
+  "de": "Gartenblumen",
+  "fr": "Fleurs",
+  "es": "Flores",
+  "it": "Fiori",
+  "ru": "Цветы",
+  "uk": "Квіти",
+  "ko": "정원 꽃",
+  "ja": "にわのはな"
+ },
+ "Garden lawn": {
+  "de": "Rasen",
+  "fr": "Pelouse",
+  "es": "Césped",
+  "it": "Prato",
+  "ru": "Газон",
+  "uk": "Газон",
+  "ko": "잔디",
+  "ja": "しばふ"
+ },
+ "Dungeon cobbles": {
+  "de": "Kerkerstein",
+  "fr": "Cachot",
+  "es": "Mazmorra",
+  "it": "Segreta",
+  "ru": "Темница",
+  "uk": "Темниця",
+  "ko": "감옥 바닥",
+  "ja": "ろうのいし"
+ },
+ "Dungeon moss": {
+  "de": "Kerkermoos",
+  "fr": "Mousse",
+  "es": "Musgo",
+  "it": "Muschio",
+  "ru": "Мох",
+  "uk": "Мох",
+  "ko": "감옥 이끼",
+  "ja": "ろうのコケ"
+ },
+ "Spikes": {
+  "de": "Stacheln",
+  "fr": "Pointes",
+  "es": "Pinchos",
+  "it": "Spuntoni",
+  "ru": "Шипы",
+  "uk": "Шипи",
+  "ko": "가시",
+  "ja": "とげ"
+ },
+ "Labyrinth moss": {
+  "de": "Labyrinthmoos",
+  "fr": "Mousse 2",
+  "es": "Musgo 2",
+  "it": "Muschio 2",
+  "ru": "Мох 2",
+  "uk": "Мох 2",
+  "ko": "미로 이끼",
+  "ja": "めいろのコケ"
+ },
+ "Ember ground": {
+  "de": "Glutboden",
+  "fr": "Braise",
+  "es": "Brasas",
+  "it": "Brace",
+  "ru": "Угли",
+  "uk": "Жарини",
+  "ko": "잿불 바닥",
+  "ja": "おきびのゆか"
+ },
+ "Blue plate": {
+  "de": "Blaue Platte",
+  "fr": "Dalle bleue",
+  "es": "Losa azul",
+  "it": "Lastra blu",
+  "ru": "Синяя плита",
+  "uk": "Синя плита",
+  "ko": "파란 판",
+  "ja": "あおいいた"
+ },
+ "Brown plate": {
+  "de": "Braune Platte",
+  "fr": "Dalle brune",
+  "es": "Losa marrón",
+  "it": "Lastra marrone",
+  "ru": "Бурая плита",
+  "uk": "Бура плита",
+  "ko": "갈색 판",
+  "ja": "ちゃいろのいた"
+ },
+ "Swamp slabs": {
+  "de": "Sumpfplatten",
+  "fr": "Dalles sombres",
+  "es": "Losas oscuras",
+  "it": "Lastre scure",
+  "ru": "Тёмные плиты",
+  "uk": "Темні плити",
+  "ko": "늪 돌판",
+  "ja": "ぬまのいし"
+ },
+ "Shrine scales": {
+  "de": "Schreinschuppen",
+  "fr": "Écailles vertes",
+  "es": "Escamas verdes",
+  "it": "Scaglie verdi",
+  "ru": "Чешуя",
+  "uk": "Луска",
+  "ko": "사당 비늘",
+  "ja": "ほこらのうろこ"
+ },
+ "Boardwalk": {
+  "de": "Brettersteg",
+  "fr": "Ponton",
+  "es": "Pasarela",
+  "it": "Passerella",
+  "ru": "Мостки",
+  "uk": "Місток",
+  "ko": "판자길",
+  "ja": "いたのみち"
+ },
+ "Log house floor": {
+  "de": "Massan-Boden",
+  "fr": "Sol de Massan",
+  "es": "Suelo de Massan",
+  "it": "Suolo di Massan",
+  "ru": "Пол Массана",
+  "uk": "Підлога Массана",
+  "ko": "마산 바닥",
+  "ja": "マッサンのゆか"
+ },
+ "Destel floor": {
+  "de": "Destel-Boden",
+  "fr": "Sol de Destel",
+  "es": "Suelo de Destel",
+  "it": "Suolo di Destel",
+  "ru": "Пол Дестеля",
+  "uk": "Підлога Дестеля",
+  "ko": "데스텔 바닥",
+  "ja": "デステルのゆか"
+ },
+ "Kazalt floor": {
+  "de": "Kazalt-Boden",
+  "fr": "Sol de Kazalt",
+  "es": "Suelo de Kazalt",
+  "it": "Suolo di Kazalt",
+  "ru": "Пол Казальта",
+  "uk": "Підлога Казальта",
+  "ko": "카잘트 바닥",
+  "ja": "カザルトのゆか"
+ },
+ "Witch floor": {
+  "de": "Hexenboden",
+  "fr": "Sol de sorcière",
+  "es": "Suelo de bruja",
+  "it": "Suolo da strega",
+  "ru": "Пол ведьмы",
+  "uk": "Підлога відьми",
+  "ko": "마녀 바닥",
+  "ja": "まじょのゆか"
+ },
+ "Church planks": {
+  "de": "Kirchendielen",
+  "fr": "Parquet d'église",
+  "es": "Tablas de iglesia",
+  "it": "Assi da chiesa",
+  "ru": "Доски церкви",
+  "uk": "Дошки церкви",
+  "ko": "교회 마루",
+  "ja": "きょうかいのいた"
+ },
+ "Church cobbles": {
+  "de": "Kirchenstein",
+  "fr": "Pavés d'église",
+  "es": "Piedra de iglesia",
+  "it": "Pietra da chiesa",
+  "ru": "Камень церкви",
+  "uk": "Камінь церкви",
+  "ko": "교회 돌바닥",
+  "ja": "きょうかいのいし"
+ },
+ "Library stone": {
+  "de": "Bibliothek",
+  "fr": "Bibliothèque",
+  "es": "Biblioteca",
+  "it": "Biblioteca",
+  "ru": "Библиотека",
+  "uk": "Бібліотека",
+  "ko": "서재 바닥",
+  "ja": "しょこのゆか"
+ },
+ "Shop floor": {
+  "de": "Ladenboden",
+  "fr": "Sol de boutique",
+  "es": "Suelo de tienda",
+  "it": "Suolo del negozio",
+  "ru": "Пол лавки",
+  "uk": "Підлога крамниці",
+  "ko": "가게 바닥",
+  "ja": "みせのゆか"
+ },
+ "Grey hall floor": {
+  "de": "Graue Halle",
+  "fr": "Salle grise",
+  "es": "Sala gris",
+  "it": "Sala grigia",
+  "ru": "Серый зал",
+  "uk": "Сірий зал",
+  "ko": "회색 홀",
+  "ja": "はいいろのゆか"
+ },
+ "Yellow tile": {
+  "de": "Gelbe Fliese",
+  "fr": "Carreau jaune",
+  "es": "Baldosa amarilla",
+  "it": "Piastrella gialla",
+  "ru": "Жёлтая плитка",
+  "uk": "Жовта плитка",
+  "ko": "노란 타일",
+  "ja": "きいろのタイル"
+ },
+ "Red tile": {
+  "de": "Rote Fliese",
+  "fr": "Carreau rouge",
+  "es": "Baldosa roja",
+  "it": "Piastrella rossa",
+  "ru": "Красная плитка",
+  "uk": "Червона плитка",
+  "ko": "빨간 타일",
+  "ja": "あかいタイル"
+ },
+ "Houses inside": {
+  "de": "Innen",
+  "fr": "Maisons",
+  "es": "Casas",
+  "it": "Case",
+  "ru": "Дома",
+  "uk": "Доми",
+  "ko": "집 안",
+  "ja": "いえのなか"
+ },
+ "Garden": {
+  "de": "Garten",
+  "fr": "Jardin",
+  "es": "Jardín",
+  "it": "Giardino",
+  "ru": "Сад",
+  "uk": "Сад",
+  "ko": "정원",
+  "ja": "にわ"
+ },
+ "Wall parts do not fit cave walls.": {
+  "de": "Wandteile passen nicht an Höhlenwände.",
+  "fr": "Les éléments muraux ne vont pas sur les murs de grotte.",
+  "es": "Las piezas de pared no van en muros de cueva.",
+  "it": "Gli elementi da parete non vanno sui muri di grotta.",
+  "ru": "Детали стен не подходят к стенам пещеры.",
+  "uk": "Деталі стін не підходять до стін печери.",
+  "ko": "벽 장식은 동굴 벽에 붙일 수 없습니다.",
+  "ja": "かべのパーツは どうくつの かべには つけられません。"
+ },
+ "Put a wall there first (Walls & heights).": {
+  "de": "Setze dort zuerst eine Wand (Wände & Höhen).",
+  "fr": "Placez d'abord un mur (Murs et hauteurs).",
+  "es": "Pon primero un muro (Muros y alturas).",
+  "it": "Metti prima un muro (Muri e altezze).",
+  "ru": "Сначала поставьте стену (Стены и высоты).",
+  "uk": "Спершу поставте стіну (Стіни та висоти).",
+  "ko": "먼저 벽을 세우세요 (벽과 높이).",
+  "ja": "さきに かべを おいてください（かべと たかさ）。"
+ },
+ "Click a wall to set it, click it again to take it away.": {
+  "de": "Klicke auf eine Wand zum Setzen, noch einmal zum Wegnehmen.",
+  "fr": "Cliquez sur un mur pour le poser, encore une fois pour l'enlever.",
+  "es": "Haz clic en un muro para ponerlo, otra vez para quitarlo.",
+  "it": "Clicca su un muro per metterlo, di nuovo per toglierlo.",
+  "ru": "Нажмите на стену, чтобы поставить, ещё раз - чтобы убрать.",
+  "uk": "Натисніть на стіну, щоб поставити, ще раз - щоб прибрати.",
+  "ko": "벽을 클릭하면 놓이고, 다시 클릭하면 없어집니다.",
+  "ja": "かべを クリックで おく、もういちどで けす。"
+ },
+ "Click a wall: one step higher; right click / eraser: one step lower.": {
+  "de": "Klick auf eine Wand: eine Stufe höher; Rechtsklick / Radierer: eine Stufe niedriger.",
+  "fr": "Clic sur un mur : un cran plus haut ; clic droit / gomme : un cran plus bas.",
+  "es": "Clic en un muro: un paso más alto; clic derecho / goma: un paso más bajo.",
+  "it": "Clic su un muro: un gradino più alto; clic destro / gomma: uno più basso.",
+  "ru": "Щелчок по стене: на ступень выше; правый щелчок / ластик: на ступень ниже.",
+  "uk": "Клац по стіні: на сходинку вище; правий клац / гумка: на сходинку нижче.",
+  "ko": "벽 클릭: 한 단계 높게, 오른쪽 클릭 / 지우개: 한 단계 낮게.",
+  "ja": "かべを クリック：1だん たかく、みぎクリック・けしゴム：1だん ひくく。"
+ },
+ "This wall has no door.": {
+  "de": "Diese Wand hat keine Tür.",
+  "fr": "Ce mur n'a pas de porte.",
+  "es": "Este muro no tiene puerta.",
+  "it": "Questo muro non ha porta.",
+  "ru": "У этой стены нет двери.",
+  "uk": "У цієї стіни немає дверей.",
+  "ko": "이 벽에는 문이 없습니다.",
+  "ja": "このかべには とびらが ありません。"
+ },
+ "These stairs go in front of a floor that is 2 to 10 steps higher.": {
+  "de": "Diese Treppe kommt vor einen Boden, der 2 bis 10 Stufen höher ist.",
+  "fr": "Cet escalier va devant un sol de 2 à 10 crans plus haut.",
+  "es": "Esta escalera va delante de un suelo de 2 a 10 pasos más alto.",
+  "it": "Questa scala va davanti a un pavimento più alto di 2 a 10 gradini.",
+  "ru": "Эта лестница ставится перед полом выше на 2-10 ступеней.",
+  "uk": "Ці сходи ставляться перед підлогою, вищою на 2-10 сходинок.",
+  "ko": "이 계단은 2~10단계 높은 바닥 앞에 놓습니다.",
+  "ja": "このかいだんは 2から10だん たかい ゆかの まえに おきます。"
+ },
+ "These stairs need more free floor in front of the wall:": {
+  "de": "Diese Treppe braucht mehr freien Boden vor der Wand:",
+  "fr": "Cet escalier demande plus de sol libre devant le mur :",
+  "es": "Esta escalera necesita más suelo libre ante el muro:",
+  "it": "Questa scala richiede più pavimento libero davanti al muro:",
+  "ru": "Этой лестнице нужно больше свободного пола перед стеной:",
+  "uk": "Цим сходам потрібно більше вільної підлоги перед стіною:",
+  "ko": "이 계단에는 벽 앞에 빈 바닥이 더 필요합니다:",
+  "ja": "このかいだんには かべの まえに もっと ゆかが いります："
+ },
+ "card:in_hearth": {
+  "de": "Kamin",
+  "fr": "Foyer",
+  "es": "Hogar",
+  "it": "Camino",
+  "ru": "Камин",
+  "uk": "Камін",
+  "ko": "벽난로",
+  "ja": "だんろ"
+ },
+ "card:in_oven": {
+  "de": "Ofen",
+  "fr": "Four",
+  "es": "Horno",
+  "it": "Forno",
+  "ru": "Печь",
+  "uk": "Піч",
+  "ko": "화덕",
+  "ja": "かまど"
+ },
+ "card:in_books_tall_l": {
+  "de": "Buch 1",
+  "fr": "Livres 1",
+  "es": "Libros 1",
+  "it": "Libri 1",
+  "ru": "Книги 1",
+  "uk": "Книги 1",
+  "ko": "책장 1",
+  "ja": "ほん 1"
+ },
+ "card:in_books_long_r": {
+  "de": "Buch 2",
+  "fr": "Livres 2",
+  "es": "Libros 2",
+  "it": "Libri 2",
+  "ru": "Книги 2",
+  "uk": "Книги 2",
+  "ko": "책장 2",
+  "ja": "ほん 2"
+ },
+ "card:in_drawers_long": {
+  "de": "Truhe 1",
+  "fr": "Coffre 1",
+  "es": "Cómoda 1",
+  "it": "Mobile 1",
+  "ru": "Комод 1",
+  "uk": "Комод 1",
+  "ko": "서랍 1",
+  "ja": "たんす 1"
+ },
+ "card:in_glass_l": {
+  "de": "Glas",
+  "fr": "Verre",
+  "es": "Vidrio",
+  "it": "Vetro",
+  "ru": "Стекло",
+  "uk": "Скло",
+  "ko": "유리",
+  "ja": "ガラス"
+ },
+ "card:in_counter_wood": {
+  "de": "Theke",
+  "fr": "Bar",
+  "es": "Barra",
+  "it": "Banco",
+  "ru": "Бар",
+  "uk": "Бар",
+  "ko": "바",
+  "ja": "カウンタ"
+ },
+ "card:in_shelf_log": {
+  "de": "Regal 1",
+  "fr": "Rayon 1",
+  "es": "Balda 1",
+  "it": "Ripiano 1",
+  "ru": "Полка 1",
+  "uk": "Полиця 1",
+  "ko": "선반 1",
+  "ja": "たな 1"
+ },
+ "card:in_shelf_log_big": {
+  "de": "Regal 3",
+  "fr": "Rayon 3",
+  "es": "Balda 3",
+  "it": "Ripiano 3",
+  "ru": "Полка 3",
+  "uk": "Полиця 3",
+  "ko": "선반 3",
+  "ja": "たな 3"
+ },
+ "card:in_shelf_log_l": {
+  "de": "Regal 2",
+  "fr": "Rayon 2",
+  "es": "Balda 2",
+  "it": "Ripiano 2",
+  "ru": "Полка 2",
+  "uk": "Полиця 2",
+  "ko": "선반 2",
+  "ja": "たな 2"
+ },
+ "card:in_bed_straw": {
+  "de": "Stroh",
+  "fr": "Paille",
+  "es": "Paja",
+  "it": "Paglia",
+  "ru": "Солома",
+  "uk": "Солома",
+  "ko": "짚",
+  "ja": "わら"
+ },
+ "card:in_bed_stone": {
+  "de": "Stein",
+  "fr": "Pierre",
+  "es": "Piedra",
+  "it": "Pietra",
+  "ru": "Камень",
+  "uk": "Камінь",
+  "ko": "돌",
+  "ja": "いし"
+ },
+ "card:in_bunk_log": {
+  "de": "Etage",
+  "fr": "Litière",
+  "es": "Litera",
+  "it": "Cuccia",
+  "ru": "Нары",
+  "uk": "Нари",
+  "ko": "이층",
+  "ja": "にだん"
+ },
+ "card:in_bench_log": {
+  "de": "Balken",
+  "fr": "Bûches",
+  "es": "Tronco",
+  "it": "Tronchi",
+  "ru": "Брёвна",
+  "uk": "Колоди",
+  "ko": "통나무",
+  "ja": "まるた"
+ },
+ "card:in_bench_planks": {
+  "de": "Bank 1",
+  "fr": "Banc 1",
+  "es": "Banco 1",
+  "it": "Panca 1",
+  "ru": "Лавка 1",
+  "uk": "Лава 1",
+  "ko": "벤치 1",
+  "ja": "ベンチ 1"
+ },
+ "card:in_table_runner": {
+  "de": "Läufer",
+  "fr": "Nappe",
+  "es": "Mantel",
+  "it": "Runner",
+  "ru": "Дорожка",
+  "uk": "Доріжка",
+  "ko": "식탁보",
+  "ja": "ぬの"
+ },
+ "card:in_chest_books": {
+  "de": "Bank 2",
+  "fr": "Banc 2",
+  "es": "Banco 2",
+  "it": "Panca 2",
+  "ru": "Лавка 2",
+  "uk": "Лава 2",
+  "ko": "벤치 2",
+  "ja": "ベンチ 2"
+ },
+ "card:in_counter_shop_r": {
+  "de": "Laden 1",
+  "fr": "Étal 1",
+  "es": "Tienda 1",
+  "it": "Negozio 1",
+  "ru": "Лоток 1",
+  "uk": "Лоток 1",
+  "ko": "가게 1",
+  "ja": "みせ 1"
+ },
+ "card:in_counter_shop_l": {
+  "de": "Laden 2",
+  "fr": "Étal 2",
+  "es": "Tienda 2",
+  "it": "Negozio 2",
+  "ru": "Лоток 2",
+  "uk": "Лоток 2",
+  "ko": "가게 2",
+  "ja": "みせ 2"
+ },
+ "card:in_counter_shop": {
+  "de": "Laden 3",
+  "fr": "Étal 3",
+  "es": "Tienda 3",
+  "it": "Negozio 3",
+  "ru": "Лоток 3",
+  "uk": "Лоток 3",
+  "ko": "가게 3",
+  "ja": "みせ 3"
+ },
+ "card:in_pew": {
+  "de": "Bank 3",
+  "fr": "Banc 3",
+  "es": "Banco 3",
+  "it": "Panca 3",
+  "ru": "Лавка 3",
+  "uk": "Лава 3",
+  "ko": "긴 의자",
+  "ja": "いす"
+ },
+ "card:in_jar_painted": {
+  "de": "Krug",
+  "fr": "Jarre",
+  "es": "Jarra",
+  "it": "Giara",
+  "ru": "Кувшин",
+  "uk": "Глечик",
+  "ko": "항아리",
+  "ja": "つぼ"
+ },
+ "card:in_books_mir_r": {
+  "de": "Regal B 1",
+  "fr": "Étagère 1",
+  "es": "Balda B 1",
+  "it": "Mensola 1",
+  "ru": "Стеллаж 1",
+  "uk": "Стелаж 1",
+  "ko": "책꽂이 1",
+  "ja": "しょだな 1"
+ },
+ "card:in_books_mir_l": {
+  "de": "Regal B 2",
+  "fr": "Étagère 2",
+  "es": "Balda B 2",
+  "it": "Mensola 2",
+  "ru": "Стеллаж 2",
+  "uk": "Стелаж 2",
+  "ko": "책꽂이 2",
+  "ja": "しょだな 2"
+ },
+ "card:in_fire_pit": {
+  "de": "Feuer",
+  "fr": "Feu",
+  "es": "Fuego",
+  "it": "Fuoco",
+  "ru": "Костёр",
+  "uk": "Вогонь",
+  "ko": "모닥불",
+  "ja": "いろり"
+ },
+ "card:in_rug_mir": {
+  "de": "Matte",
+  "fr": "Tapis",
+  "es": "Tapete",
+  "it": "Tappeto",
+  "ru": "Ковёр",
+  "uk": "Килим",
+  "ko": "양탄자",
+  "ja": "しきもの"
+ },
+ "card:lantern": {
+  "de": "Laterne",
+  "fr": "Fanal",
+  "es": "Farol",
+  "it": "Lume",
+  "ru": "Фонарь",
+  "uk": "Ліхтар",
+  "ko": "등불",
+  "ja": "とうろう"
+ },
+ "card:axes": {
+  "de": "Äxte",
+  "fr": "Haches",
+  "es": "Hachas",
+  "it": "Asce",
+  "ru": "Топоры",
+  "uk": "Сокири",
+  "ko": "도끼",
+  "ja": "おの"
+ },
+ "card:spears_wall": {
+  "de": "Speere",
+  "fr": "Lances",
+  "es": "Lanzas",
+  "it": "Lance",
+  "ru": "Копья",
+  "uk": "Списи",
+  "ko": "창",
+  "ja": "やり"
+ },
+ "card:window_church": {
+  "de": "Glas",
+  "fr": "Verre",
+  "es": "Vidrio",
+  "it": "Vetro",
+  "ru": "Стекло",
+  "uk": "Скло",
+  "ko": "유리",
+  "ja": "ガラス"
+ },
+ "card:cross": {
+  "de": "Kreuz",
+  "fr": "Croix",
+  "es": "Cruz",
+  "it": "Croce",
+  "ru": "Крест",
+  "uk": "Хрест",
+  "ko": "십자가",
+  "ja": "じゅうじ"
+ },
+ "card:fern": {
+  "de": "Farn",
+  "fr": "Feuille",
+  "es": "Hoja",
+  "it": "Felce",
+  "ru": "Лист",
+  "uk": "Листок",
+  "ko": "잎",
+  "ja": "シダ"
+ },
+ "card:cloth": {
+  "de": "Tuch",
+  "fr": "Étoffe",
+  "es": "Tela",
+  "it": "Drappo",
+  "ru": "Ткань",
+  "uk": "Тканина",
+  "ko": "천",
+  "ja": "ぬの"
+ },
+ "card:shield": {
+  "de": "Schild 1",
+  "fr": "Écu 1",
+  "es": "Escudo 1",
+  "it": "Scudo 1",
+  "ru": "Щит 1",
+  "uk": "Щит 1",
+  "ko": "방패 1",
+  "ja": "たて 1"
+ },
+ "card:mask": {
+  "de": "Maske",
+  "fr": "Masque",
+  "es": "Careta",
+  "it": "Maschera",
+  "ru": "Маска",
+  "uk": "Маска",
+  "ko": "가면",
+  "ja": "めん"
+ },
+ "card:banner": {
+  "de": "Banner",
+  "fr": "Fanion",
+  "es": "Banda",
+  "it": "Vessillo",
+  "ru": "Стяг",
+  "uk": "Стяг",
+  "ko": "깃발",
+  "ja": "はた"
+ },
+ "card:shield_metal": {
+  "de": "Schild 2",
+  "fr": "Écu 2",
+  "es": "Escudo 2",
+  "it": "Scudo 2",
+  "ru": "Щит 2",
+  "uk": "Щит 2",
+  "ko": "방패 2",
+  "ja": "たて 2"
+ },
+ "card:striped": {
+  "de": "Streifen",
+  "fr": "Rayures",
+  "es": "Rayas",
+  "it": "Righe",
+  "ru": "Полосы",
+  "uk": "Смуги",
+  "ko": "줄무늬",
+  "ja": "しま"
+ },
+ "card:chain_skulls": {
+  "de": "Schädel",
+  "fr": "Crânes",
+  "es": "Cráneos",
+  "it": "Teschi",
+  "ru": "Черепа",
+  "uk": "Черепи",
+  "ko": "해골",
+  "ja": "ドクロ"
+ },
+ "card:weave": {
+  "de": "Gewebe",
+  "fr": "Tissage",
+  "es": "Tapiz",
+  "it": "Arazzo",
+  "ru": "Узор",
+  "uk": "Візерунок",
+  "ko": "벽걸이",
+  "ja": "おりもの"
+ },
+ "card:garland": {
+  "de": "Girlande",
+  "fr": "Feston",
+  "es": "Adorno",
+  "it": "Festone",
+  "ru": "Бусы",
+  "uk": "Намисто",
+  "ko": "장식",
+  "ja": "かざり"
+ },
+ "card:shelf_house": {
+  "de": "Teller",
+  "fr": "Plats",
+  "es": "Platos",
+  "it": "Piatti",
+  "ru": "Тарелки",
+  "uk": "Тарілки",
+  "ko": "접시",
+  "ja": "さら"
+ },
+ "card:curtain": {
+  "de": "Vorhang",
+  "fr": "Rideau",
+  "es": "Cortina",
+  "it": "Tenda",
+  "ru": "Штора",
+  "uk": "Завіса",
+  "ko": "커튼",
+  "ja": "カーテン"
+ },
+ "card:st_wood": {
+  "de": "Kisten",
+  "fr": "Bois",
+  "es": "Madera",
+  "it": "Legno",
+  "ru": "Дерево",
+  "uk": "Дерево",
+  "ko": "나무",
+  "ja": "き"
+ },
+ "card:ga_block": {
+  "de": "Block",
+  "fr": "Bloc",
+  "es": "Bloque",
+  "it": "Blocco",
+  "ru": "Блок",
+  "uk": "Блок",
+  "ko": "블록",
+  "ja": "ブロック"
+ },
+ "card:ga_block_low": {
+  "de": "Stufe",
+  "fr": "Marche",
+  "es": "Peldaño",
+  "it": "Gradino",
+  "ru": "Ступень",
+  "uk": "Сходинка",
+  "ko": "단",
+  "ja": "だん"
+ },
+ "card:ga_tower": {
+  "de": "Turm",
+  "fr": "Tour",
+  "es": "Torre",
+  "it": "Torre",
+  "ru": "Башня",
+  "uk": "Вежа",
+  "ko": "탑",
+  "ja": "とう"
+ },
+ "card:ga_fir": {
+  "de": "Tanne",
+  "fr": "Sapin",
+  "es": "Abeto",
+  "it": "Abete",
+  "ru": "Ель",
+  "uk": "Ялина",
+  "ko": "전나무",
+  "ja": "モミ"
+ },
+ "card:ga_bush": {
+  "de": "Busch",
+  "fr": "Buisson",
+  "es": "Mata",
+  "it": "Siepe",
+  "ru": "Куст",
+  "uk": "Кущ",
+  "ko": "덤불",
+  "ja": "しげみ"
+ },
+ "card:gate_castle": {
+  "de": "Tor",
+  "fr": "Porte",
+  "es": "Portón",
+  "it": "Portone",
+  "ru": "Ворота",
+  "uk": "Брама",
+  "ko": "성문",
+  "ja": "もん"
+ },
+ "card:door_castle": {
+  "de": "Tür",
+  "fr": "Porte 2",
+  "es": "Puerta",
+  "it": "Porta",
+  "ru": "Дверь",
+  "uk": "Двері",
+  "ko": "문",
+  "ja": "とびら"
+ },
+ "card:emblem": {
+  "de": "Wappen",
+  "fr": "Blason",
+  "es": "Escudo B",
+  "it": "Stemma",
+  "ru": "Герб",
+  "uk": "Герб",
+  "ko": "문장",
+  "ja": "もん"
+ },
+ "card:banner_red": {
+  "de": "Banner 2",
+  "fr": "Fanion 2",
+  "es": "Banda 2",
+  "it": "Vessillo 2",
+  "ru": "Стяг 2",
+  "uk": "Стяг 2",
+  "ko": "깃발 2",
+  "ja": "はた 2"
+ },
+ "card:breach": {
+  "de": "Loch",
+  "fr": "Trou",
+  "es": "Hueco",
+  "it": "Buco",
+  "ru": "Дыра",
+  "uk": "Діра",
+  "ko": "구멍",
+  "ja": "あな"
+ },
+ "card:dg_skull": {
+  "de": "Schädel",
+  "fr": "Crâne",
+  "es": "Cráneo",
+  "it": "Teschio",
+  "ru": "Череп",
+  "uk": "Череп",
+  "ko": "해골",
+  "ja": "ドクロ"
+ },
+ "card:dg_bones": {
+  "de": "Knochen",
+  "fr": "Os",
+  "es": "Huesos",
+  "it": "Ossa",
+  "ru": "Кости",
+  "uk": "Кістки",
+  "ko": "뼈",
+  "ja": "ほね"
+ },
+ "card:window_dungeon": {
+  "de": "Gitter",
+  "fr": "Grille",
+  "es": "Rejas",
+  "it": "Sbarre",
+  "ru": "Решётка",
+  "uk": "Ґрати",
+  "ko": "창살",
+  "ja": "こうし"
+ },
+ "card:slit_stone": {
+  "de": "Luke",
+  "fr": "Fente",
+  "es": "Rendija",
+  "it": "Fessura",
+  "ru": "Щель",
+  "uk": "Щілина",
+  "ko": "틈",
+  "ja": "すきま"
+ },
+ "card:drain": {
+  "de": "Abfluss",
+  "fr": "Égout",
+  "es": "Desagüe",
+  "it": "Scolo",
+  "ru": "Сток",
+  "uk": "Стік",
+  "ko": "배수구",
+  "ja": "みぞ"
+ },
+ "card:dg_crystal_1": {
+  "de": "Kristall 1",
+  "fr": "Cristal 1",
+  "es": "Cristal 1",
+  "it": "Cristallo 1",
+  "ru": "Кристал 1",
+  "uk": "Кристал 1",
+  "ko": "수정 1",
+  "ja": "すいしょう 1"
+ },
+ "card:dg_crystal_2": {
+  "de": "Kristall 2",
+  "fr": "Cristal 2",
+  "es": "Cristal 2",
+  "it": "Cristallo 2",
+  "ru": "Кристал 2",
+  "uk": "Кристал 2",
+  "ko": "수정 2",
+  "ja": "すいしょう 2"
+ },
+ "card:dg_crystal_3": {
+  "de": "Kristall 3",
+  "fr": "Cristal 3",
+  "es": "Cristal 3",
+  "it": "Cristallo 3",
+  "ru": "Кристал 3",
+  "uk": "Кристал 3",
+  "ko": "수정 3",
+  "ja": "すいしょう 3"
+ },
+ "card:dg_podium": {
+  "de": "Podest",
+  "fr": "Estrade",
+  "es": "Tarima",
+  "it": "Podio",
+  "ru": "Помост",
+  "uk": "Поміст",
+  "ko": "단상",
+  "ja": "だい"
+ },
+ "card:dg_pillar_palace": {
+  "de": "Säule",
+  "fr": "Colonne",
+  "es": "Columna",
+  "it": "Colonna",
+  "ru": "Колонна",
+  "uk": "Колона",
+  "ko": "기둥",
+  "ja": "はしら"
+ },
+ "card:dg_pillar_light": {
+  "de": "Licht",
+  "fr": "Lumière",
+  "es": "Luz",
+  "it": "Luce",
+  "ru": "Свет",
+  "uk": "Світло",
+  "ko": "빛",
+  "ja": "ひかり"
+ },
+ "card:lava_fall": {
+  "de": "Lava",
+  "fr": "Lave",
+  "es": "Lava",
+  "it": "Lava",
+  "ru": "Лава",
+  "uk": "Лава",
+  "ko": "용암",
+  "ja": "ようがん"
+ },
+ "card:water_fall": {
+  "de": "Wasser",
+  "fr": "Eau",
+  "es": "Agua",
+  "it": "Acqua",
+  "ru": "Вода",
+  "uk": "Вода",
+  "ko": "물",
+  "ja": "みず"
+ },
+ "card:candle_falls": {
+  "de": "Kerze",
+  "fr": "Bougie",
+  "es": "Vela",
+  "it": "Candela",
+  "ru": "Свеча",
+  "uk": "Свічка",
+  "ko": "촛불",
+  "ja": "ろうそく"
+ },
+ "card:fire_demon": {
+  "de": "Dämon 2",
+  "fr": "Démon 2",
+  "es": "Demonio 2",
+  "it": "Demone 2",
+  "ru": "Демон 2",
+  "uk": "Демон 2",
+  "ko": "악마 2",
+  "ja": "あくま 2"
+ },
+ "card:shrine_slit": {
+  "de": "Luke 2",
+  "fr": "Fente 2",
+  "es": "Rendija 2",
+  "it": "Fessura 2",
+  "ru": "Щель 2",
+  "uk": "Щілина 2",
+  "ko": "틈 2",
+  "ja": "すきま 2"
+ },
+ "card:gem_violet": {
+  "de": "Juwel",
+  "fr": "Gemme",
+  "es": "Gema",
+  "it": "Gemma",
+  "ru": "Камень",
+  "uk": "Камінь",
+  "ko": "보석",
+  "ja": "ほうせき"
+ },
+ "card:candles": {
+  "de": "Kerzen",
+  "fr": "Bougies",
+  "es": "Velas",
+  "it": "Candele",
+  "ru": "Свечи",
+  "uk": "Свічки",
+  "ko": "양초",
+  "ja": "ろうそく"
+ },
+ "card:flag": {
+  "de": "Fahne",
+  "fr": "Fanion",
+  "es": "Pendón",
+  "it": "Insegna",
+  "ru": "Флаг",
+  "uk": "Прапор",
+  "ko": "깃발",
+  "ja": "はた"
+ },
+ "card:kw:palace": {
+  "de": "Palast",
+  "fr": "Palais",
+  "es": "Palacio",
+  "it": "Reggia",
+  "ru": "Дворец",
+  "uk": "Палац",
+  "ko": "궁전",
+  "ja": "きゅうでん"
+ },
+ "card:kw:castle_hall": {
+  "de": "Bogen 1",
+  "fr": "Arches1",
+  "es": "Arcos 1",
+  "it": "Archi 1",
+  "ru": "Арки 1",
+  "uk": "Арки 1",
+  "ko": "아치 1",
+  "ja": "アーチ1"
+ },
+ "card:kw:castle_hall_rose": {
+  "de": "Bogen 2",
+  "fr": "Arches2",
+  "es": "Arcos 2",
+  "it": "Archi 2",
+  "ru": "Арки 2",
+  "uk": "Арки 2",
+  "ko": "아치 2",
+  "ja": "アーチ2"
+ },
+ "card:kw:castle_hall_grey": {
+  "de": "Bogen 3",
+  "fr": "Arches3",
+  "es": "Arcos 3",
+  "it": "Archi 3",
+  "ru": "Арки 3",
+  "uk": "Арки 3",
+  "ko": "아치 3",
+  "ja": "アーチ3"
+ },
+ "card:kw:castle_stone": {
+  "de": "Stein",
+  "fr": "Pierre",
+  "es": "Piedra",
+  "it": "Pietra",
+  "ru": "Камень",
+  "uk": "Камінь",
+  "ko": "돌벽",
+  "ja": "いし"
+ },
+ "card:kw:house_brick": {
+  "de": "Haus",
+  "fr": "Maison",
+  "es": "Casa",
+  "it": "Casa",
+  "ru": "Дом",
+  "uk": "Дім",
+  "ko": "집",
+  "ja": "いえ"
+ },
+ "card:kw:log_wall": {
+  "de": "Holz 1",
+  "fr": "Bois 1",
+  "es": "Leño 1",
+  "it": "Legno 1",
+  "ru": "Сруб 1",
+  "uk": "Зруб 1",
+  "ko": "통나무1",
+  "ja": "まるた1"
+ },
+ "card:kw:log_wall_destel": {
+  "de": "Holz 2",
+  "fr": "Bois 2",
+  "es": "Leño 2",
+  "it": "Legno 2",
+  "ru": "Сруб 2",
+  "uk": "Зруб 2",
+  "ko": "통나무2",
+  "ja": "まるた2"
+ },
+ "card:kw:log_wall_kazalt": {
+  "de": "Holz 3",
+  "fr": "Bois 3",
+  "es": "Leño 3",
+  "it": "Legno 3",
+  "ru": "Сруб 3",
+  "uk": "Зруб 3",
+  "ko": "통나무3",
+  "ja": "まるた3"
+ },
+ "card:kw:log_wall_helga": {
+  "de": "Holz 4",
+  "fr": "Bois 4",
+  "es": "Leño 4",
+  "it": "Legno 4",
+  "ru": "Сруб 4",
+  "uk": "Зруб 4",
+  "ko": "통나무4",
+  "ja": "まるた4"
+ },
+ "card:kw:shop_stone": {
+  "de": "Laden",
+  "fr": "Étal",
+  "es": "Tienda",
+  "it": "Bottega",
+  "ru": "Лавка",
+  "uk": "Лавка",
+  "ko": "가게",
+  "ja": "みせ"
+ },
+ "card:kw:church": {
+  "de": "Kirche",
+  "fr": "Église",
+  "es": "Iglesia",
+  "it": "Chiesa",
+  "ru": "Храм",
+  "uk": "Храм",
+  "ko": "교회",
+  "ja": "きょうかい"
+ },
+ "card:kw:castle_facade": {
+  "de": "Schloss",
+  "fr": "Façade",
+  "es": "Fachada",
+  "it": "Facciata",
+  "ru": "Фасад",
+  "uk": "Фасад",
+  "ko": "성벽 1",
+  "ja": "しろ"
+ },
+ "card:kw:rampart": {
+  "de": "Burg",
+  "fr": "Rempart",
+  "es": "Muralla",
+  "it": "Mura",
+  "ru": "Форт",
+  "uk": "Форт",
+  "ko": "성벽 2",
+  "ja": "じょうへき"
+ },
+ "card:kw:dungeon": {
+  "de": "Kerker",
+  "fr": "Cachot",
+  "es": "Cárcel",
+  "it": "Segreta",
+  "ru": "Тюрьма",
+  "uk": "Тюрма",
+  "ko": "감옥",
+  "ja": "ろう"
+ },
+ "card:kw:labyrinth": {
+  "de": "Fels 1",
+  "fr": "Roche 1",
+  "es": "Roca 1",
+  "it": "Roccia1",
+  "ru": "Скала 1",
+  "uk": "Скеля 1",
+  "ko": "바위 1",
+  "ja": "いわ1"
+ },
+ "card:kw:labyrinth_red": {
+  "de": "Fels 2",
+  "fr": "Roche 2",
+  "es": "Roca 2",
+  "it": "Roccia2",
+  "ru": "Скала 2",
+  "uk": "Скеля 2",
+  "ko": "바위 2",
+  "ja": "いわ2"
+ },
+ "card:kw:swamp_shrine": {
+  "de": "Tempel1",
+  "fr": "Temple1",
+  "es": "Templo1",
+  "it": "Tempio1",
+  "ru": "Храм 2",
+  "uk": "Храм 2",
+  "ko": "사당 1",
+  "ja": "ほこら1"
+ },
+ "card:kw:falls_shrine": {
+  "de": "Tempel2",
+  "fr": "Temple2",
+  "es": "Templo2",
+  "it": "Tempio2",
+  "ru": "Храм 3",
+  "uk": "Храм 3",
+  "ko": "사당 2",
+  "ja": "ほこら2"
+ },
+ "card:v1": {
+  "de": "Fels 1",
+  "fr": "Roche 1",
+  "es": "Roca 1",
+  "it": "Roccia1",
+  "ru": "Скала 1",
+  "uk": "Скеля 1",
+  "ko": "바위 1",
+  "ja": "いわ1"
+ },
+ "card:v2": {
+  "de": "Fels 2",
+  "fr": "Roche 2",
+  "es": "Roca 2",
+  "it": "Roccia2",
+  "ru": "Скала 2",
+  "uk": "Скеля 2",
+  "ko": "바위 2",
+  "ja": "いわ2"
+ },
+ "card:st_log": {
+  "de": "Holz 1",
+  "fr": "Tronc 1",
+  "es": "Leño 1",
+  "it": "Tronco1",
+  "ru": "Сруб 1",
+  "uk": "Зруб 1",
+  "ko": "통나무1",
+  "ja": "まるた1"
+ },
+ "card:st_log_massan": {
+  "de": "Holz 2",
+  "fr": "Tronc 2",
+  "es": "Leño 2",
+  "it": "Tronco2",
+  "ru": "Сруб 2",
+  "uk": "Зруб 2",
+  "ko": "통나무2",
+  "ja": "まるた2"
+ },
+ "card:st_log_destel": {
+  "de": "Holz 3",
+  "fr": "Tronc 3",
+  "es": "Leño 3",
+  "it": "Tronco3",
+  "ru": "Сруб 3",
+  "uk": "Зруб 3",
+  "ko": "통나무3",
+  "ja": "まるた3"
+ },
+ "card:st_log_kazalt": {
+  "de": "Holz 4",
+  "fr": "Tronc 4",
+  "es": "Leño 4",
+  "it": "Tronco4",
+  "ru": "Сруб 4",
+  "uk": "Зруб 4",
+  "ko": "통나무4",
+  "ja": "まるた4"
+ },
+ "card:st_plank": {
+  "de": "Bretter",
+  "fr": "Lattes",
+  "es": "Tablas",
+  "it": "Assi",
+  "ru": "Доски",
+  "uk": "Дошки",
+  "ko": "판자",
+  "ja": "いた"
+ },
+ "card:window_house": {
+  "de": "Haus",
+  "fr": "Maison",
+  "es": "Casa",
+  "it": "Casa",
+  "ru": "Дом",
+  "uk": "Дім",
+  "ko": "집 창",
+  "ja": "いえまど"
+ },
+ "card:window_shop": {
+  "de": "Laden",
+  "fr": "Étal",
+  "es": "Tienda",
+  "it": "Bottega",
+  "ru": "Лавка",
+  "uk": "Лавка",
+  "ko": "가게 창",
+  "ja": "みせまど"
+ },
+ "card:window_castle": {
+  "de": "Schloss",
+  "fr": "Château",
+  "es": "Palacio",
+  "it": "Reggia",
+  "ru": "Замок",
+  "uk": "Замок",
+  "ko": "성 창",
+  "ja": "しろまど"
+ },
+ "card:landscape": {
+  "de": "Natur",
+  "fr": "Vue",
+  "es": "Vista",
+  "it": "Vista",
+  "ru": "Вид",
+  "uk": "Вид",
+  "ko": "풍경",
+  "ja": "けしき"
+ },
+ "card:candelabra": {
+  "de": "Lichter",
+  "fr": "Cierges",
+  "es": "Cirios",
+  "it": "Ceri",
+  "ru": "Свечи",
+  "uk": "Свічки",
+  "ko": "촛대",
+  "ja": "しょく"
+ },
  "Palace wall": {
   "de": "Palastwand",
   "fr": "Mur du palais",
@@ -5882,7 +8182,7 @@
   "ko": "금",
   "ja": "きん"
  },
- "card:kp:99": {
+ "card:kp:999": {
   "de": "Höhe",
   "fr": "Hauteur",
   "es": "Altura",

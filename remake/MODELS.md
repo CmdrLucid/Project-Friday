@@ -221,6 +221,9 @@ FINAL = with material, approved by the user.
 - Island 2 x 6 with a small cloth on the top, wall counter 6 x 1: plank top, vertical boards. Not a light shape: the collision box is the drawing,
   sub-pixel details only made dotted lines in the light (README).
 
+## Room editor kits, light shapes  (`remake/recipes/rooms_kit/rooms_kit.py`)
+35 pieces (2026-12-22) of the house, log house, shop, church, garden, dungeon, labyrinth and palace kits: hearth, bookcases, racks, beds, bunk, benches, counters, pew, jar, library shelves, rampart tower, blocks, fir, bush, crystal blocks, podium, pillars. Same conventions as castle_kit.
+
 ## Mercator castle furniture, light shapes  (`remake/recipes/castle_kit/castle_kit.py`)
 32 pieces for the room editor (2026-12-22): bookcases, wardrobes, sideboards, plate cupboard, drawers, dresser, pool, spear racks, beds, chairs, sofa, stool, dressing table, fireplaces with clock, kitchen row, banquet tables, crate, railing. Built from cabinet.py / furniture.py parts, sizes read on the drawings of rooms 59 / 63 / 65 / 67 / 68 / 73 / 74 / 78 / 85 / 88 / 94 / 96 / 98 / 100 / 101. Back corner at (320, 320), floor 0; clay preview by tools/clay_preview.py (checked by Claude, not yet shown to the user).
 

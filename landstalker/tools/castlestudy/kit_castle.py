@@ -100,7 +100,7 @@ if __name__=='__main__':
        'picture_small':('Small picture',2,0,og(67,1264,200,'R'),None,None),'pans':('Pan',2,0,og(68,1173,168,'R'),None,None)}
     P={}
     for k,(lab,k0,dy,R_,L_,li) in T.items():
-        print(k); w=(max(p[0] for p in R_)+16)//16; h=(max(p[1] for p in R_)+dy+16)//16; w+=w%2==0; o={'label':lab,'k0':k0,'w':w,'h':h,**({'light':li} if li else {})}
+        print(k); w=(max(p[0] for p in R_)+16)//16; h=(max(p[1] for p in R_)+dy+16)//16; w+=w%2==0; o={'label':lab,'card':{'painting':'Image 1','lamp_jewel':'Lamp','window_hall':'Window','window_stone':'Slit','candles':'Candles','flag':'Flag','picture_small':'Image 2','pans':'Pan'}[k],'on':'castle_hall' if k in('painting','lamp_jewel','window_hall') else 'castle_stone','k0':k0,'w':w,'h':h,**({'light':li} if li else {})}
         for sd,px in (('R',R_),('L',L_)):
             if px is None:   # drawn on one wall only: mirrored
                 px=R_; o[sd]={**pack({(-u-1,v-dy):c for (u,v),c in wall(px,'R').items()})}; continue

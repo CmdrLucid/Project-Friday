@@ -257,8 +257,7 @@ def grounds(B):   # roomkit/grounds.json: the editor's grounds: groups, areas, t
                 fz = (roomkit.Src.get(B.rom, r).arr['HM'][(x, y)] >> 8) & 15; out += struct.pack('<256H', *[room_px(B.rom, r, 16 * (x - y) + 1184 + ox, 8 * (x + y) + 192 - 16 * fz + oy) for ox, oy in qmap])
             continue
         if bd:   # a ground with a border: per quadrant and 3 x 3 neighbourhood the picture number, then the pictures (64 pixels each, roomkit_border.QPIX order)
-            m = RB.make(B.rom, bd)
-            idx, pics, nf, delay = RB.table(m, rgb9, RB.frames(m, bd))
+            idx, pics, nf, delay = PART['borders'][e['key']] if e['key'] in PART.get('borders', {}) else border(B.rom, bd)
             out += struct.pack('<HBH', len(pics), nf, delay) + b''.join(struct.pack('<512H', *idx[q]) for q in range(4))
             out += struct.pack('<%dH' % (64 * nf), *([0xFFFF] * 64 * nf)) + b''.join(struct.pack('<%dH' % (64 * nf), *p) for p in pics[1:])
             continue
@@ -284,43 +283,69 @@ def room_px(rom, r, U, V, frame=0):   # 9 bit colour of a point of the original 
     w, h, b, (ox, oy) = _rp[(r, frame)]; x, y = U - ox, V - oy
     return rgb9(tuple(b[3 * (y * w + x):3 * (y * w + x) + 3])) if 0 <= x < w and 0 <= y < h else 0
 
-def castle():   # roomkit/castle.json (Mercator castle, 2026-12-22, made by tools/castlestudy/kit_castle.py)
+KITS = ('castle', 'interior', 'garden', 'dungeon', 'labyrinth', 'shrine')   # roomkit/<name>.json: finished pieces, wall pictures, step stairs as places in the original rooms (tools/castlestudy/kit_*.py; format: castle.json 'about'); order = catalogue order of the wall pictures, only append
+GROUPS = {'castle': 6, 'rooms': 7, 'rug': 7, 'garden': 8, 'dungeon': 9, 'labyrinth': 10}   # the editor's Scenery filter (roomed.c re_ogn)
+def castle():
     global _cj
-    if _cj is None: _cj = json.load(open(os.path.join(T.KIT, 'castle.json')))
+    if _cj is None:
+        _cj = {'pieces': {}, 'pictures': {}, 'stairs': {}, 'stair': {}}
+        for f in KITS:
+            q = os.path.join(T.KIT, f + '.json')
+            if os.path.exists(q):
+                for k, v in json.load(open(q)).items():
+                    if k in _cj: _cj[k].update(v)
+        for k, S in _cj['stairs'].items():   # step stairs: one piece per step height 1 .. 9 (2 cells wide), '_<key>_<k>', set by the composer
+            for i, P in enumerate((_cj['stairs'][S['like']] if 'like' in S else S)['steps'], 1): _cj['pieces']['_%s_%d' % (k, i)] = {**P, 'part': True, 'cells': [2, 1], 'body': 16 * i, 'footprint': [], 'palette_room': S.get('palette_room')}
     return _cj
 _cj = None
 def castle_px(rom, P, frame=0):   # a packed picture -> w x h 9 bit colours (0xFFFF = see-through), read from the player's ROM
     import base64, zlib
-    n = P['w'] * P['h']; raw = zlib.decompress(base64.b64decode(P['data'])); R = struct.unpack_from('<%db' % n, raw, 0); A = struct.unpack_from('<%dh' % n, raw, n); C = struct.unpack_from('<%dh' % n, raw, 3 * n)
-    return [0xFFFF if R[i] == -2 else A[i] & 0x1FF if R[i] == -1 else room_px(rom, P['rooms'][R[i]], A[i] + i % P['w'], C[i] + i // P['w'], frame) for i in range(n)]
-def el_names():   # the placeable elements in catalogue order: roomkit/elements.json (those with a seed) + the castle pieces (a name in both: the castle's picture, the library's light) + the railing's posts ('_': set by the composer)
+    n = P['w'] * P['h']; raw = zlib.decompress(base64.b64decode(P['data'])); R = struct.unpack_from('<%db' % n, raw, 0); A = struct.unpack_from('<%dh' % n, raw, n); C = struct.unpack_from('<%dh' % n, raw, 3 * n); rooms = [roomkit.pal_swap(q, P.get('palette_room')) for q in P['rooms']]
+    return [0xFFFF if R[i] == -2 else A[i] & 0x1FF if R[i] == -1 else room_px(rom, rooms[R[i]], A[i] + i % P['w'], C[i] + i // P['w'], frame) for i in range(n)]
+FLAMES = (0x095BAA, 0x096E8A, 0x097CCA, 0x098AAA, 0x098CAA, 0x09906A, 0x09608A, 0x099C0A, 0x09700A, 0x0968CA)   # animated tile groups that are light sources (patch_lights.py lk_lt_isflame)
+def flame_group(rom, P):   # the flame group of the room a piece was cut from
+    for q in P['rooms']:
+        for a in roomkit.Src.get(rom, q).g['anim']:
+            if a['base'] in FLAMES: return a
+    raise SystemExit('roomkit_cat: no flame group in rooms %s' % P['rooms'])
+def el_names():   # the placeable elements in catalogue order: roomkit/elements.json (those with a seed) + the kit pieces (a name in both: the kit's picture, the library's light) + the railing's posts and the stair steps ('_': set by the composer)
     lib = roomkit.lib_load(); return sorted({n for n, e in lib.items() if 'seed' in e} | {n for n in castle()['pieces'] if n != 'castle_rail_post'} | set(POSTS))
+def kit_names(names):   # section ELNM: u16 n; per kit piece u16 element index, label[32], card[16], u8 group
+    J = castle()['pieces']; z = lambda t, n: t.encode()[:n - 1].ljust(n, b'\0'); L = [(i, J[n]) for i, n in enumerate(names) if n in J and not J[n].get('part')]
+    return struct.pack('<H', len(L)) + b''.join(struct.pack('<H', i) + z(P['name'].split(' (')[0], 32) + z(P.get('card', ''), 16) + struct.pack('<B', GROUPS.get(P.get('group', 'castle'), 5)) for i, P in L)
+def kit_stairs():   # section KSTA: u8 n; per step stair key[16], label[32], card[16]
+    z = lambda t, n: t.encode()[:n - 1].ljust(n, b'\0'); S = castle()['stairs']; return struct.pack('<B', len(S)) + b''.join(z(k, 16) + z(v['name'], 32) + z(v['card'], 16) for k, v in S.items())
 POSTS = {'_rail_post_a': (0, 0), '_rail_post_b': (-16, -8), '_rail_post_c': (16, -8)}   # at the front corner / the left / the right corner of the railing's cell
 def castle_pic(n):   # -> (piece, x0, y0 from the back corner of its first cell)
     J = castle()['pieces']; P = J['castle_rail_post'] if n in POSTS else J[n]; b, a = P['cells']; d = POSTS.get(n, (0, 0)); return P, 16 * (b - a) + P['x0'] + d[0], 8 * (a + b) + P['y0'] + d[1]
 def castle_boxes(names):   # section ELBX: u16 n; per piece u16 element index, u8 cells along x, y, int16 body height px: the composer gives these pictures their own depth per pixel
     J = castle()['pieces']; L = [(i, castle_pic(n)[0]) for i, n in enumerate(names) if n in J or n in POSTS]
-    return struct.pack('<H', len(L)) + b''.join(struct.pack('<HBBh', i, P['cells'][0], P['cells'][1], 40 if P.get('edge') or P.get('part') else P['body']) for i, P in L)
+    return struct.pack('<H', len(L)) + b''.join(struct.pack('<HBBh', i, P['cells'][0], P['cells'][1], 40 if P.get('edge') or P is J['castle_rail_post'] else P['body']) for i, P in L)
 def castle_stair(rom):   # section CSTR: the carpet stair: u8 n parts (start, step, under, top, post): int16 x0, y0, u16 w, h, pixels
     st = castle()['stair']; out = struct.pack('<B', 5)
     for k in ('start', 'step', 'under', 'top', 'post'): P = st[k]; px = castle_px(rom, P); out += struct.pack('<hhHH', P['x0'], P['y0'], P['w'], P['h']) + struct.pack('<%dH' % len(px), *px)
     return out
 
 TORCH_FL = []   # the wall torches' flames, appended to section FLAM (element index 0xFF00 | torch * 2 + side)
-def kit_walls(rom):   # section KWA3 (2026-12-22, roomkit/kitwalls.json + castle.json): u8 n sets: key[24], label[32], origin[32], u8 style (0 palace, 1 castle hall with arches, 2 plain bricks), u16 n tiles x 256 u16 (rows from the top, columns left to right, unfolded),
+def kit_walls(rom):   # section KWA4 (2026-12-22, roomkit/kitwalls.json + castle.json): u8 n sets: key[24], label[32], origin[32], u8 style (0 palace, 1 castle hall with arches, 2 plain bricks), u16 n tiles x 256 u16 (rows from the top, columns left to right, unfolded),
     # per side (R, L) 7 lists (pillar cap / body / foot, brick cap / body / foot, ornament) u8 n + n u16, skull 4 u16, demon 25 u16, door u8 w, rows, top, exit_w + u16 tiles;
-    # then u8 n wall pictures (torches first): key[16], label[32], u8 w, h (cells), usual row, 0, per side int16 x0, y0 (from the foot point), u16 w, h, pixels (0xFFFF = see-through)
+    # then u8 n wall pictures (torches first): key[16], label[32], card[16], u8 w, h (cells), usual row, 0, per side int16 x0, y0 (from the foot point), u16 w, h, pixels (0xFFFF = see-through)
     J = json.load(open(os.path.join(T.KIT, 'kitwalls.json'))); z = lambda t, n: t.encode()[:n - 1].ljust(n, b'\0'); out = struct.pack('<B', len(J['sets']))
+    byk = {S['key']: S for S in J['sets']}
     for S in J['sets']:
+        if 'like' in S: S = {**byk[S['like']], **S}   # the same tiles in another palette
         ids, data = {}, []
         def tid(side, t):
             k = (side, *t)
             if k not in ids:
-                r, x, y, zz, q, kk = t[:6]; X, Y = (x + q, y) if side == 'R' else (x, y + q); U0 = 16 * (X - Y) + 1184; V0 = 8 * (X + Y) - 16 * zz + 192; px = []
+                r, x, y, zz, q, kk = t[:6]; fg = t[6] if len(t) > 6 else 0; r = roomkit.pal_swap(r, S.get('palette_room')); side = {'R': 'L', 'L': 'R'}[side] if fg & 2 else side; X, Y = (x + q, y) if side == 'R' else (x, y + q); U0 = 16 * (X - Y) + 1184; V0 = 8 * (X + Y) - 16 * zz + 192; px = []
                 for row in range(16):
                     for col in range(16):
                         c = col if side == 'R' else 15 - col; px.append(room_px(rom, r, U0 + c if side == 'R' else U0 - 1 - c, V0 + c // 2 - 1 - (16 * kk + 15 - row)))
-                if len(t) > 6: px = [px[i // 16 * 16 + 8 + i % 8] for i in range(256)]   # 7th number: its right half twice (castle hall, left wall: the arch top without the neighbour's corner)
+                if fg & 2: px = [px[i // 16 * 16 + 15 - i % 16] for i in range(256)]   # 7th number, bits: 2 = the tile of the OTHER wall mirrored, 1 = its right half twice (castle hall: the arch top without the neighbour's corner), 4 = its left half twice, 8 = its 3 top rows (the original wall's upper edge) taken 4 rows lower
+                if fg & 1: px = [px[i // 16 * 16 + 8 + i % 8] for i in range(256)]
+                if fg & 4: px = [px[i // 16 * 16 + i % 8] for i in range(256)]
+                if fg & 8: px = [px[i + 64 if i < 48 else i] for i in range(256)]
                 ids[k] = len(data); data.append(px)
             return ids[k]
         body = b''
@@ -332,7 +357,7 @@ def kit_walls(rom):   # section KWA3 (2026-12-22, roomkit/kitwalls.json + castle
         out += z(S['key'], 24) + z(S['label'], 32) + z(S['origin'], 32) + struct.pack('<BH', S.get('style', 0), len(data)) + b''.join(struct.pack('<256H', *p) for p in data) + body
     C = castle()['pictures']; out += struct.pack('<B', len(J['torches']) + len(C)); FLC = {rgb9(c) for c in ((252, 0, 0), (252, 252, 0), (216, 216, 216), (216, 36, 0), (216, 180, 36))}   # the flames' own colours (the wall behind has none of them)
     for ti, (k, D) in enumerate(J['torches'].items()):
-        out += z(k, 16) + z(D['label'], 32) + struct.pack('<4B', 1, 2, 2, 0); s = roomkit.Src.get(rom, D['room'])   # size in cells (w, h), usual row, 0
+        out += z(k, 16) + z(D['label'], 32) + z('', 16) + struct.pack('<4B', 1, 2, 2, 0); s = roomkit.Src.get(rom, D['room'])   # size in cells (w, h), usual row, 0
         for si, sd in enumerate('RL'):
             P = D[sd]; m = 'mirror' in P; Q = D[P['mirror']] if m else P; U, V = Q['at']; base = {(dx, dy) for dy, xs in Q['rows'] for dx in xs}
             px0 = {p: room_px(rom, D['room'], U + p[0], V + p[1]) for p in base}
@@ -349,11 +374,11 @@ def kit_walls(rom):   # section KWA3 (2026-12-22, roomkit/kitwalls.json + castle
             TORCH_FL.append(struct.pack('<HHHhhhhII', 0xFF00 | ti * 2 + si, grp['frames'], grp['delay'], 8 if sd == 'R' else 6, 6 if sd == 'R' else 8, zf, 0, grp['base'], len(mv)) + b''.join(struct.pack('<HH%dH' % len(c), p[0] - X0, p[1] - Y0, *c) for p, c in sorted(mv.items(), key=lambda e: (e[0][1], e[0][0]))))
             print('roomkit_cat: %s %s: %d pixels, flame %d pixels, light %d above the foot' % (k, sd, len(px0), len(mv), zf))
     for ti, (k, D) in enumerate(C.items(), len(J['torches'])):   # the castle's wall pictures (roomkit/castle.json), candles with their flame, the jewel lamp as a light without one
-        out += z(k, 16) + z(D['label'], 32) + struct.pack('<4B', D['w'], D['h'], D['k0'], 0)
+        out += z(k, 16) + z(D['label'], 32) + z(D.get('card', ''), 16) + struct.pack('<4B', D['w'], D['h'], D['k0'], [q['key'] for q in J['sets']].index(D.get('on', 'castle_hall')))
         for si, sd in enumerate('RL'):
             P = D[sd]; w, h, X0, Y0 = P['w'], P['h'], P['x0'], P['y0']; px = castle_px(rom, P); mv = {}; nf, dl, base = 1, 1, 0
             if D.get('light') == 'fire':
-                s = roomkit.Src.get(rom, P['rooms'][0]); grp = [a for a in s.g['anim'] if a['base'] in (0x098CAA, 0x098AAA)][0]; nf, dl, base = grp['frames'], grp['delay'], grp['base']; M = 4   # the tongue of another frame may reach over the picture's edge
+                grp = flame_group(rom, P); nf, dl, base = grp['frames'], grp['delay'], grp['base']; M = 4   # the tongue of another frame may reach over the picture's edge
                 i0 = next(i for i, v in enumerate(px) if v != 0xFFFF); import base64, zlib; raw = zlib.decompress(base64.b64decode(P['data'])); n = w * h; A0 = struct.unpack_from('<h', raw, n + 2 * i0)[0]; B0 = struct.unpack_from('<h', raw, 3 * n + 2 * i0)[0]; sg = 1
                 fr = [[room_px(rom, P['rooms'][0], A0 + i, B0 + j, f) for j in range(-M, h) for i in range(-M, w + M)] for f in range(nf)]; W2 = w + 2 * M; big = [0xFFFF] * (W2 * (h + M))
                 for i, v in enumerate(px): big[(i // w + M) * W2 + i % w + M] = v
@@ -364,14 +389,16 @@ def kit_walls(rom):   # section KWA3 (2026-12-22, roomkit/kitwalls.json + castle
                 px, w, h, X0, Y0 = big, W2, h + M, X0 - M, Y0 - M
             elif D.get('light') == 'lamp': base = 0x09608A
             out += struct.pack('<hhHH', X0, Y0, w, h) + struct.pack('<%dH' % len(px), *px)
-            if base:
+            if D.get('water'):   # a falling sheet: every pixel of the moving tiles, no light
+                grp = [a for q in P['rooms'] for a in roomkit.Src.get(rom, q).g['anim'] if a['base'] == 0x099E8A][0]; nf, dl = grp['frames'], grp['delay']; fr = [castle_px(rom, P, f) for f in range(nf)]; mv = {i: list(v) for i, v in enumerate(zip(*fr)) if len(set(v)) > 1}
+            if base or mv:
                 L = [(i % w, i // w) for i in (mv or [i for i, v in enumerate(px) if v != 0xFFFF])]; zf = -int(sum(Y0 + p[1] for p in L) / len(L))
                 TORCH_FL.append(struct.pack('<HHHhhhhII', 0xFF00 | ti * 2 + si, nf, dl, 8 if sd == 'R' else 6, 6 if sd == 'R' else 8, zf, 0, base, len(mv)) + b''.join(struct.pack('<HH%dH' % len(c), i % w, i // w, *c) for i, c in sorted(mv.items())))
             print('roomkit_cat: %s %s: %d x %d, flame %d pixels' % (k, sd, w, h, len(mv)))
     return out
 
 def mesh_blob(ops):   # the element meshes at their source positions through tools/patch_lights.py --data-bin (the same cells / triangles as the built-in light)
-    tmp = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'roomkit_cat_tmp'); os.makedirs(tmp, exist_ok=True)
+    tmp = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'roomkit_cat_tmp' if '--part' not in sys.argv else ''); os.makedirs(tmp, exist_ok=True)
     mj = os.path.join(tmp, 'm.json'); mb = os.path.join(tmp, 'm.bin')
     json.dump({'rooms': {'1000': ops}}, open(mj, 'w'))
     r = subprocess.run([sys.executable, os.path.join(HERE, 'patch_lights.py'), '--data-bin', mb], env=dict(os.environ, LANDSTALKER_LIGHTPROXY_JSON=mj), capture_output=True, text=True)
@@ -439,7 +466,7 @@ def flames(rom):   # section FLAM (2026-12-22, user: the flame as its own part, 
         if n in J or n in POSTS:
             P, X0, Y0 = castle_pic(n)
             if not P.get('flame'): continue
-            s = roomkit.Src.get(rom, P['rooms'][0]); a = [q for q in s.g['anim'] if q['base'] in (0x098CAA, 0x098AAA)][0]; fr = [castle_px(rom, P, f) for f in range(a['frames'])]; px = [(i, c) for i, c in enumerate(zip(*fr)) if len(set(c)) > 1]
+            a = flame_group(rom, P); fr = [castle_px(rom, P, f) for f in range(a['frames'])]; px = [(i, c) for i, c in enumerate(zip(*fr)) if len(set(c)) > 1]
             assert px, 'flame %s: nothing moves' % n
             out += struct.pack('<HHHhhhhII', ei, a['frames'], a['delay'], *P['flame'], 24, a['base'], len(px)) + b''.join(struct.pack('<HH%dH' % len(c), i % P['w'], i // P['w'], *c) for i, c in px); nfl += 1
             print('roomkit_cat: flame %s: %d pixels' % (n, len(px))); continue
@@ -493,11 +520,45 @@ def houses(rom):   # house kits (roomkit/houses.json, tools/housestudy/kit.py; e
             out += struct.pack('<hhh', *M['src_cell'], M['src_z']) + struct.pack('<7h', *rows[0][2:9]) + struct.pack('<III', su, tn, nc) + cb + struct.pack('<I', nf) + tb
     return out
 
+def border(rom, bd):
+    import roomkit_border as RB
+    m = RB.make(rom, bd); return RB.table(m, rgb9, RB.frames(m, bd))
+# The slow parts run in processes of their own (2026-12-23: 4 min -> about 1): 'roomkit_cat.py ROM OUT SET --part NAME FILE' writes one pickled result; a part that fails is simply computed here.
+PART = {}
+BORDER_SPLIT = (('magma',), ('magma_crack_1',), ('magma_crack_2', 'magma_crack_3'), ())   # () = every other border ground
+def part(rom, name, setname):
+    if name == 'stairs': return stairs(rom, setname)
+    if name == 'elements': return elements(rom)
+    if name == 'kit': kw = kit_walls(rom); return kw, flames(rom)
+    k = int(name[1:]); L = [e for e in json.load(open(os.path.join(T.KIT, 'grounds.json')))['grounds'] if e.get('border')]; own = {q for t in BORDER_SPLIT for q in t}
+    return {e['key']: border(rom, e['border']) for e in L if (e['key'] in BORDER_SPLIT[k] if BORDER_SPLIT[k] else e['key'] not in own)}
+def start_parts(setname):
+    P = {}; tmp = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'roomkit_cat_tmp'); os.makedirs(tmp, exist_ok=True)
+    if (os.cpu_count() or 1) < 3: return P
+    for n in ['b%d' % i for i in range(len(BORDER_SPLIT))] + ['stairs', 'elements', 'kit']:
+        f = os.path.join(tmp, 'part_%s.bin' % n)
+        if os.path.exists(f): os.remove(f)
+        try: P[n] = (subprocess.Popen([sys.executable, os.path.abspath(__file__), sys.argv[1], os.path.join(tmp, n, 'x.cat'), setname, '--part', n, f], stdout=subprocess.PIPE, stderr=subprocess.STDOUT), f)
+        except OSError: pass
+    return P
+def take_part(P, name, fn):
+    import pickle
+    if name in P:
+        o = P[name][0].communicate()[0]
+        try: v = pickle.load(open(P[name][1], 'rb')); sys.stdout.write(o.decode('utf-8', 'replace')); os.remove(P[name][1]); return v
+        except Exception: print('roomkit_cat: part %s again in one piece' % name, flush=True)
+    return fn()
+
 if __name__ == '__main__':
     rom = open(sys.argv[1], 'rb').read(); OUT = sys.argv[2]; setname = sys.argv[3] if len(sys.argv) > 3 else 'destel_terrace'
+    if '--part' in sys.argv:
+        import pickle
+        n, f = sys.argv[sys.argv.index('--part') + 1:][:2]; v = part(rom, n, setname); pickle.dump(v, open(f + '.tmp', 'wb')); os.replace(f + '.tmp', f); sys.exit(0)
     print('roomkit_cat: cutting the room kit pieces from the ROM (once; about a minute) ...', flush=True)
-    B = Blocks(rom)
-    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = stairs(rom, setname); e = elements(rom); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom); ld = ladders(rom); hs = houses(rom); kw = kit_walls(rom)
-    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('FLAM', flames(rom)) + sec('GRN8', gr) + sec('KWA3', kw) + sec('ELBX', castle_boxes(el_names())) + sec('CSTR', castle_stair(rom)) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('HOUS', hs) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('FIGG', fg[3]) + sec('BORG', B.borg()) + sec('END ', b'')
+    B = Blocks(rom); PS = start_parts(setname)
+    t = terrain(rom, B, setname); x = exit_looks(rom, B, setname); s = take_part(PS, 'stairs', lambda: stairs(rom, setname)); PART['borders'] = {}
+    for i in range(len(BORDER_SPLIT)): PART['borders'].update(take_part(PS, 'b%d' % i, lambda: part(rom, 'b%d' % i, setname)))
+    e = take_part(PS, 'elements', lambda: elements(rom)); gr, ng = grounds(B); ws = wall_sets(rom, B); bw = back_walls(rom, B); fg = figures(rom); ld = ladders(rom); hs = houses(rom); kw, fl = take_part(PS, 'kit', lambda: part(rom, 'kit', setname))
+    data = b'LKCAT001' + sec('BLKS', B.blob()) + sec('TERR', setname.encode()[:23].ljust(24, b'\0') + t) + sec('EXIT', x) + sec('STAI', s) + sec('ELEM', e) + sec('FLAM', fl) + sec('GRN8', gr) + sec('KWA4', kw) + sec('ELBX', castle_boxes(el_names())) + sec('ELNM', kit_names(el_names())) + sec('KSTA', kit_stairs()) + sec('CSTR', castle_stair(rom)) + sec('WALS', ws) + sec('BWAL', bw) + sec('LADR', ld) + sec('HOUS', hs) + sec('FIGS', fg[0]) + sec('FIGW', fg[1]) + sec('FIGP', fg[2]) + sec('FIGG', fg[3]) + sec('BORG', B.borg()) + sec('END ', b'')
     tmp = OUT + '.tmp'; open(tmp, 'wb').write(data); os.replace(tmp, OUT)
     print('roomkit_cat: %s (%.1f MB): %d blocks, %d grounds, set %s' % (OUT, len(data) / 1e6, len(B.data), ng, setname))

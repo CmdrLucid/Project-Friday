@@ -21,3 +21,9 @@ Pictures only. `python3 blatt.py OUT.png` (Pillow; uses ../palacestudy) draws th
 ## In the editor (2026-12-22, LK_OWNROOM v43)
 
 `python3 kit_castle.py` (Pillow) writes `roomkit/castle.json`: furniture, wall pictures, carpet stair as places in the original rooms. After a change in moebel.py / skit.py run it again, then tools/roomkit_cat.py. Light models: remake/recipes/castle_kit/castle_kit.py. Wall tiles: roomkit/kitwalls.json (sets castle_hall, castle_stone).
+
+## All other places (2026-12-22, LK_OWNROOM v44)
+
+- Look: `raeume.py` (rooms with coordinates, `--zoom`), `abwicklung.py` (walls unfolded into the tile grid), `haeufig.py` (most frequent tiles over all rooms of a tileset), `kachel.py` (single tiles, repeated), `moebelsuche.py` (all furniture of a room cut out).
+- Build: `innen.py` / `innenmoebel.py` -> `kit_innen.py` -> roomkit/interior.json; `garten.py` -> `kit_garten.py` -> garden.json; `grotte.py` -> `kit_grotte.py` -> dungeon / labyrinth / shrine.json. They also add missing wall sets to kitwalls.json (an existing set is not touched: delete it there first to make it again). Shared: `kit_export.py`.
+- Light shapes: remake/recipes/rooms_kit/rooms_kit.py. After any change: tools/roomkit_cat.py (build.sh does it).

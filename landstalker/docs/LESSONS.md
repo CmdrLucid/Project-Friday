@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-919
-  - 623 entries, newest at the END; the last 12: 907 (2026-12-22) Furniture lies split over the FG a...; 908 (2026-12-22) EDITOR TESTS: the rooms folder com...; 909 (2026-12-22) A picture cut together from severa...; 910 (2026-12-22) A long piece of furniture has no s...; 911 (2026-12-22) The footprint of a cut-out piece c...; 912 (2026-12-22, remake only) Test pictures cropped...; 913 (2026-12-22, remake only) A helper that finds p...; 914 (2026-12-22, remake only) Several sessions run...; 915 (2026-12-22, remake only) "Too aggressive" was...; 916 (2026-12-22, remake only) A pose can be compute...; 917 (2026-12-22, remake only) Recording a Godot sce...; 918 (2026-12-22, remake only) Merging a README both...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-922
+  - 626 entries, newest at the END; the last 12: 910 (2026-12-22) A long piece of furniture has no s...; 911 (2026-12-22) The footprint of a cut-out piece c...; 912 (2026-12-22, remake only) Test pictures cropped...; 913 (2026-12-22, remake only) A helper that finds p...; 914 (2026-12-22, remake only) Several sessions run...; 915 (2026-12-22, remake only) "Too aggressive" was...; 916 (2026-12-22, remake only) A pose can be compute...; 917 (2026-12-22, remake only) Recording a Godot sce...; 918 (2026-12-22, remake only) Merging a README both...; 919 (2026-12-22) Clean wall tiles without furniture...; 920 (2026-12-22) Before cutting a second colour of...; 921 (2026-12-22) The most frequent floor cells of a...
 
 <!-- /TOC -->
 
@@ -916,3 +916,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22, remake only) A pose can be computed in the game (key poses + leg lengths) when another session owns the model. Bake the real mesh per pass and measure it: height above the floor, and the gap between parts that must not meet (boots and head touched in the first roll, the user felt it, the pictures had looked fine).
 - (2026-12-22, remake only) Recording a Godot scene: a covered window draws once per second, and a pad used in another window reaches this one too (B closed it). Draw on demand with `render_loop_enabled = false` and ignore input while recording.
 - (2026-12-22, remake only) Merging a README both sessions appended to: take dev's file as the base and add the own sections; keeping both sides of a conflict mixed one session's lines into the other's section.
+- (2026-12-22) Clean wall tiles without furniture: count the 16 x 16 tiles per side and row over ALL rooms of the same tileset + palette (castlestudy/haeufig.py); the plain tile is the most frequent one, 44 house rooms gave it at once.
+- (2026-12-22) Before cutting a second colour of a wall, draw the first one in the other room's palette (roomkit.pal_swap): log walls of Massan / Destel / Kazalt / Helga and the three arched walls are the same tiles.
+- (2026-12-22) The most frequent floor cells of a room can carry a carpet edge or a book: look at the cells of a new ground on a painted field, not one by one.
