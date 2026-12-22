@@ -10,7 +10,7 @@
  "talk": {"0": {"lines": ["0180", "0181", "0182"], "yes": ["0183"], "no": ["0184"]}, "1": {"lines": ["0197"]}},
  "ways": [{"rect": [208, 288, 16, 32], "z": [-30, -8], "dir": [1, 0], "room": 598}],
  "in": {"at": [200, 296], "dir": [0, -1], "passes": 16},
- "solid": [[21, 12, 16]],
+ "lift": [{"item": "vase", "file": "massan_household/Vase.glb", "x": 343.6, "y": 201, "yaw": 30}],
  "pieces": [
   {"file": "massan_rooms/Room600_Steps.glb", "x": 0, "y": 0, "yaw": 0},
   {"file": "massan_furniture/Straw_Bed.glb", "x": 208.8, "y": 216.8, "yaw": 0},
@@ -24,7 +24,6 @@
   {"file": "massan_furniture/Low_Shelf_1.glb", "x": 312.4, "y": 200.4, "yaw": 0},
   {"file": "massan_deco/Flask_Blue.glb", "x": 311.5, "y": 199.5, "z": 16.1, "yaw": 0},
   {"file": "massan_furniture/Sack.glb", "x": 328.5, "y": 202.6, "yaw": -150},
-  {"file": "massan_household/Vase.glb", "x": 343.6, "y": 201, "yaw": 30},
   {"file": "massan_inn_church/Plank_Box_1.glb", "x": 392, "y": 200.8, "yaw": 0},
   {"file": "massan_inn_church/Mat_Bedroom.glb", "x": 321, "y": 289, "yaw": 0},
   {"file": "massan_household/Spear_Short.glb", "x": 395, "y": 196.6, "z": 16.1, "yaw": 0, "wall": "N"},

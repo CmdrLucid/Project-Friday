@@ -6,7 +6,7 @@ floor in front of the plane y = 0 like all wall pieces."""
 import math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
-import gameprop as G, homeprops as HP
+import gameprop as G, homeprops as HP, vasepot
 from gameprop import Paint, material
 from homeprops import Piece, tau
 from mathutils import Vector, Matrix
@@ -60,17 +60,9 @@ def lid():
     return P.done(sharp=50)
 objs.append(lid())
 
-def vase():
-    out = [(4.6, 0.0), (5.6, 0.35), (6.7, 1.5), (7.5, 3.4), (7.8, 5.6), (7.5, 7.7), (6.6, 9.6), (5.2, 11.2), (4.25, 12.2), (4.05, 12.9), (4.5, 13.8), (5.1, 14.7), (5.35, 15.4)]
-    lip = [(5.32, 15.9), (4.95, 16.1), (4.55, 15.9), (4.3, 15.2)]; ins = [(3.7, 13.6), (3.4, 12.8), (4.4, 10.6), (5.4, 8.5), (3.0, 6.0), (0.05, 5.8)]
-    n = 512; v, u = np.mgrid[0:n, 0:n] / n; z = v * 16.5; p = Paint(16, 16, (206, 136, 58), 32, 0.06, 9); c = p.c[:n, :n]; a = tau * u; soft = lambda d, w=0.22: np.clip(0.5 - d / w, 0, 1)[..., None]
-    base = np.array([206., 136., 58.]); sh = c / base
-    def put(m, col): nonlocal_[0] = nonlocal_[0] * (1 - m) + np.array(col, float) * sh * m
-    nonlocal_ = [c.copy()]; rag = 3.7 + 0.7 * np.abs((u * 16 % 1) * 2 - 1) + 0.35 * np.sin(5 * a) + 0.2 * np.sin(23 * a)
-    put(soft(z - rag), (128, 124, 120)); put(soft(z - rag + 2.2), (84, 82, 84)); put(soft(np.abs(z - 9.3 - 0.15 * np.sin(4 * a)) - 0.55) * 0.55, (232, 172, 84))
-    dash = np.where((u * 13 % 1) < 0.72, 0.0, 9.0) + np.abs(z - 6.9 - 0.45 * np.sign(np.sin(13 * tau * u * 0.5)) - 0.12 * np.sin(7 * a)) - 0.27; put(soft(dash, 0.18), (46, 26, 16))
-    put(soft(np.abs(z - 11.3) - 0.35) * 0.7, (120, 66, 26)); put(soft(15.0 - z, 0.5) * 0.6, (236, 182, 96)); nonlocal_[0] *= (1 + 0.03 * np.sin(z * 10 + 0.6 * np.sin(3 * a)))[..., None]
-    P = Piece("Vase", 4); s = P.custom(material("Vase_clay", nonlocal_[0], 0.5)); pr = [(0, 0)] + out + lip; P.lathe((0, 0, 0), pr, s, 48, [0.0] + [q[1] / 16.5 for q in out] + [0.965, 0.975, 0.985, 0.995]); P.lathe((0, 0, 0), [lip[-1]] + ins, P.m("shade"), 48); return P.done(sharp=60)
+def vase():    # outline and clay: lib/vasepot.py (shared with the shards, recipes/vase_shards.py)
+    out, lip, ins = vasepot.OUTSIDE, vasepot.LIP, vasepot.INSIDE
+    P = Piece("Vase", 4); s = P.custom(material("Vase_clay", vasepot.clay(), 0.5)); pr = [(0, 0)] + out + lip; P.lathe((0, 0, 0), pr, s, 48, [0.0] + [q[1] / 16.5 for q in out] + [0.965, 0.975, 0.985, 0.995]); P.lathe((0, 0, 0), [lip[-1]] + ins, P.m("shade"), 48); return P.done(sharp=60)
 objs.append(vase())
 
 def spear():

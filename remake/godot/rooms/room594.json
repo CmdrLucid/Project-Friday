@@ -6,7 +6,8 @@
  "out": {"rect": [154, 62, 30, 20], "dir": [1, 0], "scene": "res://village.tscn"},
  "in": {"at": [168, 72], "dir": [-1, 0], "passes": 24},
  "windows": [["W", 97, 111, 24, 48, 0.55], ["W", 49, 63, 24, 48, 0.8]],
- "solid": [[2, 7, 16], [8, 2, 16]],
+ "solid": [[2, 7, 16]],
+ "lift": [{"item": "vase", "file": "massan_household/Vase.glb", "x": 136, "y": 45.5, "yaw": 30}],
  "chests": [{"x": 44.4, "y": 120, "z": 0.5, "yaw": 90, "item": "ekeeke"}],
  "talk": {"0": {"lines": ["0154"]}, "1": {"lines": ["0159"]}, "2": {"lines": ["015E"], "yes": ["015F"], "no": ["0160", "0161", "0162"]}},
  "pieces": [
@@ -27,7 +28,6 @@
   {"file": "massan_deco/Rope_Garland.glb", "x": 120, "y": 32.4, "z": 51.3, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Paper_Note.glb", "x": 107.5, "y": 32.4, "z": 24.5, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Shield_Round.glb", "x": 120, "y": 32.4, "z": 32, "yaw": 0, "wall": "N"},
-  {"file": "massan_household/Spear_Single.glb", "x": 133.6, "y": 34.2, "yaw": 0, "wall": "N"},
-  {"file": "massan_household/Vase.glb", "x": 136, "y": 45.5, "yaw": 30}
+  {"file": "massan_household/Spear_Single.glb", "x": 133.6, "y": 34.2, "yaw": 0, "wall": "N"}
  ]
 }

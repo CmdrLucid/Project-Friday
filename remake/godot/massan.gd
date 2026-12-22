@@ -793,31 +793,37 @@ func _leap_side() -> String:
 
 func _setup_upper() -> void:
 	skel = hero.find_children("*", "Skeleton3D", true, false)[0]
-	var root := hero_ap.get_node(hero_ap.root_node)
 	for c in CUTS:
-		if not hero_ap.has_animation(c):
-			continue
-		var a := hero_ap.get_animation(c)
-		var list := []
-		for t in a.get_track_count():
-			var path := a.track_get_path(t)
-			var part := path.get_concatenated_subnames()
-			var kind := a.track_get_type(t)
-			if kind == Animation.TYPE_BLEND_SHAPE:
-				var mesh := root.get_node_or_null(NodePath(path.get_concatenated_names())) as MeshInstance3D
-				if mesh and mesh.find_blend_shape_by_name(part) >= 0:
-					list.append([t, kind, mesh, mesh.find_blend_shape_by_name(part)])
-			elif kind in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D]:
-				var legs := part.begins_with("Hips") or part.begins_with("Thigh") or part.begins_with("Shin") or part.begins_with("Boot") or part.begins_with("Load")
-				if not legs and skel.find_bone(part) >= 0:
-					list.append([t, kind, null, skel.find_bone(part)])
-		upper[c] = list
+		upper[c] = _upper_tracks(c)
 
-func _overlay(w: float) -> void:
+func _upper_tracks(c: String) -> Array:      # of a clip: everything above the hips
+	var list := []
+	if not hero_ap.has_animation(c):
+		return list
+	var root := hero_ap.get_node(hero_ap.root_node)
+	var a := hero_ap.get_animation(c)
+	for t in a.get_track_count():
+		var path := a.track_get_path(t)
+		var part := path.get_concatenated_subnames()
+		var kind := a.track_get_type(t)
+		if kind == Animation.TYPE_BLEND_SHAPE:
+			var mesh := root.get_node_or_null(NodePath(path.get_concatenated_names())) as MeshInstance3D
+			if mesh and mesh.find_blend_shape_by_name(part) >= 0:
+				list.append([t, kind, mesh, mesh.find_blend_shape_by_name(part)])
+		elif kind in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D]:
+			var legs := part.begins_with("Hips") or part.begins_with("Thigh") or part.begins_with("Shin") or part.begins_with("Boot") or part.begins_with("Load")
+			if not legs and skel.find_bone(part) >= 0:
+				list.append([t, kind, null, skel.find_bone(part)])
+	return list
+
+func _over_legs() -> void:            # shop.gd: the throw
+	pass
+
+func _overlay(w: float, what := cut, pass_f := cut_f) -> void:
 	# the sword clip on everything above the hips: hand, blade and scabbard hang on the hips together, so they stay in step over any legs
-	var a := hero_ap.get_animation(cut)
-	var time := cut_f / 60.0
-	for e in upper[cut]:
+	var a := hero_ap.get_animation(what)
+	var time := pass_f / 60.0
+	for e in upper[what]:
 		if e[1] == Animation.TYPE_ROTATION_3D:
 			skel.set_bone_pose_rotation(e[3], skel.get_bone_pose_rotation(e[3]).slerp(a.rotation_track_interpolate(e[0], time), w))
 		elif e[1] == Animation.TYPE_POSITION_3D:
@@ -1160,6 +1166,7 @@ func _pose_hero() -> void:
 	hero_ap.advance(1.0 / 60.0)
 	if cut != "" and clip != cut:
 		_overlay(1.0 - smoothstep(CUTS[cut]["down"] + 1.0, CUTS[cut]["end"], cut_f))
+	_over_legs()
 	_pose_friday()
 	_update_flyer()
 	if ease_i < ease_n:

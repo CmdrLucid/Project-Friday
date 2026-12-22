@@ -57,9 +57,13 @@ class Prop:
         bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=weld); bpy.ops.object.mode_set(mode="OBJECT")
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(sharp)); return o
 
+SMALL = False      # True (new recipes since 2026-12-22, user: game models stay small files): pictures inside the GLB as JPEG, a fifth of the PNG size; Godot reads both
+def glb(path):
+    """the selected objects as one GLB"""
+    bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_format="GLB", export_apply=True, **({"export_image_format": "JPEG", "export_image_quality": 88} if SMALL else {}))
 def export(o, name):
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
-    p = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=p, use_selection=True, export_format="GLB", export_apply=True)
+    p = os.path.join(OUT, name + ".glb"); glb(p)
     o.data.calc_loop_triangles(); c = [o.matrix_world @ v.co for v in o.data.vertices]
     print("PROP %s: %d triangles, x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f, %.2f MB" % ((name, len(o.data.loop_triangles)) + tuple(f(v[k] for v in c) for k in range(3) for f in (min, max)) + (os.path.getsize(p) / 1e6,)))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, name + ".blend"))

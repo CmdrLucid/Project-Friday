@@ -18,6 +18,22 @@ const DEALS := {   # message ids: show = lifted, ask = on the counter, yes, poor
 	"detox": {"show": ["005C"], "ask": ["0065"]}, "curse": {"show": ["0066"], "ask": ["006A"]}, "awake": {"show": ["006B"], "ask": ["006F"]},
 	"record": {"show": ["0070"], "ask": ["0071"], "yes": ["0072", "0073"], "poor": ["0072", "0073"], "no": ["0074"]},
 	"continue": {"ask": ["0075"], "yes": ["0076"], "no": ["0077"]}}
+# Things without a price that he lifts, sets down and throws: "lift" in rooms/room<N>.json (user 2026-12-22: the ochre vase of 594 and 600).
+# As in the original (ProcessActionButton $006694, EB_B10, EB_SpecialAnimation): X on the ground sets down, X in a JUMP throws, farther with the stick held;
+# what flies against a wall, furniture or a person bursts if it is a vase. It is back when he enters the room again.
+const Shards := preload("res://vase.gd")
+const Impact := preload("res://impact.gd")
+const FLY_NEAR := [8, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1]      # SpeedTable of the ROM, units per pass; first part = stick at rest
+const FLY_FAR := [8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1]
+const THROW_FROM := 12.0              # clip Throw: wind-up, the hands let go at 28, arms down at 44
+const THROW_OFF := 28.0
+const THROW_END := 62.0
+const POT := 7.0                      # half of its box
+const POT_HIGH := 16.0
+var throw_f := -1.0
+var throw_far := false
+var heaps: Array = []
+var puff: Node3D
 const BOOKS := ["detox", "curse", "awake", "record"]
 const PURSE := 200                    # golds at the start, until enemies leave their money bags
 const ARM := 15.0                   # from his middle to the ware
@@ -68,6 +84,7 @@ func _ready() -> void:
 		_flatten_jump(hero_ap.get_animation("CarryJump"))
 		if skel.get_bone_parent(load_bone) == -1:
 			_flatten_load(hero_ap.get_animation("CarryJump"))
+	_setup_lifts()
 	if not spec.has("shop"):
 		return
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
@@ -106,6 +123,149 @@ func _ready() -> void:
 		sfx["rest"] = pl
 		rest_long = int(pl.stream.get_length() * 60.0) + 20
 	greeted = not journey.get("from", "").begins_with("massan")       # only when he comes in from outside
+
+func _assets() -> String:
+	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+	return base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets"
+
+func _setup_lifts() -> void:
+	upper["Throw"] = _upper_tracks("Throw")
+	for name in ["throw", "drop", "smash"]:
+		var w := _assets().path_join("sounds/%s.wav" % name)
+		if FileAccess.file_exists(w):
+			var pl := AudioStreamPlayer.new()
+			pl.stream = AudioStreamWAV.load_from_file(w)
+			pl.volume_db = 6.0
+			add_child(pl)
+			sfx[name] = pl
+	for e in spec.get("lift", []):
+		var n := _model(_assets(), {"file": e.file})
+		if n == null:
+			push_warning("missing model " + e.file)
+			continue
+		world.add_child(n)
+		var at := Vector3(e.x, e.y, e.get("z", 0.0))
+		var w := {"item": e.item, "node": n, "size": 1.0, "pot": true, "home": at, "at": at, "home_turn": deg_to_rad(e.yaw), "turn": deg_to_rad(e.yaw), "act": "lies", "f": 0.0}
+		wares.append(w)
+		_place_ware(w)
+
+func _pot_at(x: float, y: float) -> Dictionary:   # a vase in the way of the box of a person
+	for w in wares:
+		if w.has("pot") and w.act == "lies" and absf(x - w.at.x) < HALF + POT and absf(y - w.at.y) < HALF + POT:
+			return w
+	return {}
+
+func _ground_at(x: float, y: float, z: float, airborne: bool):
+	var g = super(x, y, z, airborne)
+	if g == null:
+		return null
+	var w := _pot_at(x, y)
+	if w.is_empty() or w.at.z + POT_HIGH <= g:
+		return g
+	var off := Vector2(x - w.at.x, y - w.at.y).length()
+	if z >= w.at.z + POT_HIGH - 0.01:                # he stands on it, as in the original; only with the edge of his box over it he comes down beside it
+		return w.at.z + POT_HIGH if off < 10.5 else g
+	if z + 30.0 < w.at.z:
+		return g
+	var same := _pot_at(pos.x, pos.y)                # already in its box (came down beside it): only outwards
+	return g if not same.is_empty() and off >= Vector2(pos.x - w.at.x, pos.y - w.at.y).length() - 0.001 else null
+
+func _npc_free(d: Dictionary, x: float, y: float) -> bool:
+	return _pot_at(x, y).is_empty() and super(d, x, y)
+
+# ---- throwing ------------------------------------------------------------------------------------------------------------
+func _throw() -> void:
+	load_act = "throw"
+	throw_f = THROW_FROM
+	throw_far = _stick().length() > 0.3 or (not script_steps.is_empty() and Vector2(script_steps[0][1], script_steps[0][2]).length() > 0.3)
+	air_clip = "Jump"
+	_snap(3)
+
+func _update_throw() -> void:
+	if throw_f < 0.0:
+		return
+	throw_f += 1.6
+	if throw_f >= THROW_OFF and not carried.is_empty():
+		var w := carried
+		var p: Vector3 = w.node.position - _at(0, 0, 0)
+		w.at = Vector3(p.x, p.z, p.y)
+		w.act = "fly"
+		w.f = 0
+		w.fall = 0
+		w.dir = Vector2(sin(facing), cos(facing))
+		w.table = FLY_FAR if throw_far else FLY_NEAR
+		w.turn = w.node.rotation.y
+		carried = {}
+		load_act = ""
+		_play("throw")
+	if throw_f >= THROW_END:
+		throw_f = -1.0
+
+func _over_legs() -> void:                # massan.gd: the arms throw, the legs go on with the jump
+	if throw_f >= 0.0:
+		_overlay(1.0 - smoothstep(42.0, THROW_END, throw_f), "Throw", throw_f)
+
+func _pot_blocked(x: float, y: float, z: float) -> bool:
+	for d in [Vector2(-POT, -POT), Vector2(POT, -POT), Vector2(-POT, POT), Vector2(POT, POT)]:
+		var c = cells.get(Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0)))
+		if c == null or c[0] > z + 0.01:
+			return true
+	for d in npcs:
+		if Vector2(d.pos.x - x, d.pos.y - y).length() < 12.0 and z < d.pos.z + d.height and z + POT_HIGH > d.pos.z:
+			return true
+	for w in wares:
+		if w.act == "lies" and absf(w.at.x - x) < 12.0 and absf(w.at.y - y) < 12.0 and absf(w.at.z - z) < POT_HIGH:
+			return true
+	return false
+
+func _floor_under(x: float, y: float):
+	var c = cells.get(Vector2i(floori(x / 16.0), floori(y / 16.0)))
+	return null if c == null else c[0]
+
+func _update_flight(w: Dictionary) -> void:
+	var speed: float = w.table[w.f] if w.f < w.table.size() else 0.0
+	w.f += 1
+	for i in 4:
+		var n: Vector2 = Vector2(w.at.x, w.at.y) + w.dir * speed / 4.0
+		if _pot_blocked(n.x, n.y, w.at.z):
+			_burst(w, w.dir * speed)
+			return
+		w.at.x = n.x
+		w.at.y = n.y
+	var g := -99.0
+	for d in [Vector2(-POT, -POT), Vector2(POT, -POT), Vector2(-POT, POT), Vector2(POT, POT)]:
+		var h = _floor_under(w.at.x + d.x, w.at.y + d.y)
+		if h != null:
+			g = maxf(g, h)
+	if w.f > 3 or jump_i < 0:               # the first passes it goes up with him
+		w.at.z -= FALL_DOWN[mini(w.fall, FALL_DOWN.size() - 1)]
+		w.fall += 1
+	if w.at.z <= g:
+		w.at.z = g + 0.1
+		w.act = "lies"
+		_play("drop")
+	_place_ware(w)
+	w.node.rotation.y = w.turn
+
+func _burst(w: Dictionary, way: Vector2) -> void:
+	w.act = "gone"
+	w.node.visible = false
+	_play("smash")
+	var m := _model(_assets(), {"file": "vase_shards/Vase_Shards.glb"})
+	if m == null:
+		return
+	var s := Shards.new()
+	world.add_child(s)
+	s.setup(m, _at(w.at.x, w.at.y, w.at.z), w.turn, Vector3(way.x, 0, way.y) * 0.5, func(x: float, z: float):
+		var h = _floor_under(x + ORIGIN.x, z + ORIGIN.y)
+		return null if h == null else h + FLOOR)
+	m.free()
+	heaps.append(s)
+	if puff == null:
+		puff = Impact.new()
+		world.add_child(puff)
+	puff.dust(_at(w.at.x, w.at.y, w.at.z + 2.0))
+	print("room %d: %s burst at (%.0f, %.0f, %.0f)" % [number, w.item, w.at.x, w.at.y, w.at.z])
 
 func _flatten_load(anim: Animation) -> void:      # the bone of the load has the flight baked in like the hips (massan.gd _flatten_jump)
 	for t in anim.get_track_count():
@@ -154,7 +314,10 @@ func _over_counter() -> bool:             # the keeper listens across the counte
 
 func _try_talk() -> void:
 	if load_act == "hold":
-		_set_down()
+		if not grounded and carried.has("pot"):
+			_throw()
+		else:
+			_set_down()
 		return
 	if load_act != "":
 		return
@@ -236,13 +399,13 @@ func _update_load() -> void:
 		carried.at = load_from
 		carried.turn = facing
 		_place_ware(carried)
-		_play("land")
+		_play("drop" if sfx.has("drop") else "land")
 		var c: Array = spec.shop.counter if spec.has("shop") else [0, 0, 0, 0]
 		var there: bool = Rect2(c[0], c[1], c[2], c[3]).has_point(Vector2(carried.at.x, carried.at.y)) and carried.at.z > 8.0
 		if not load_low:
 			load_act = ""
 			_snap(18)
-		if there:
+		if there and carried.has("deal"):
 			_ask(carried)
 	elif load_act == "lower" and load_low and _load_frame() >= 114.0:
 		load_act = ""
@@ -280,6 +443,9 @@ func _process(dt: float) -> void:
 	if not carried.is_empty() and carried.act == "held":
 		var bone := skel.global_transform * skel.get_bone_global_pose(load_bone).origin
 		var k := _in_hands()
+		if load_act == "throw":                          # the bone of the load is not part of the arms: between the palms instead
+			var hands := (skel.get_bone_global_pose(skel.find_bone("Hand.L")).origin + skel.get_bone_global_pose(skel.find_bone("Hand.R")).origin) / 2.0
+			bone = skel.global_transform * (hands + skel.global_transform.basis.inverse() * (Vector3.UP * 0.75 / CELL))
 		var rest := _at(load_from.x, load_from.y, load_from.z) / CELL
 		carried.node.global_position = rest.lerp(bone, k)
 		var turn := load_turn * (1.0 - k) if load_act == "lift" else 0.0
@@ -509,8 +675,17 @@ func _leave(scene: String, dir: Vector2) -> void:
 
 func _physics_process(dt: float) -> void:
 	_update_load()
+	_update_throw()
 	super(dt)
+	for h in heaps.duplicate():
+		if not h.step():
+			heaps.erase(h)
+			h.queue_free()
+	if puff:
+		puff.tick()
 	for w in wares:
+		if w.act == "fly":
+			_update_flight(w)
 		if w.act == "given":
 			w.f += 1.0
 			if w.f >= 26.0:
