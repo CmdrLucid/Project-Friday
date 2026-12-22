@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-897
-  - 601 entries, newest at the END; the last 12: 885 (2026-12-21) The user opens pictures from the s...; 886 (2026-12-21) Before remapping a drawn surface t...; 887 (2026-12-21) A part cut out as 'pixels that dif...; 888 (2026-12-21) A stretchable drawn wall is easies...; 889 (2026-12-21) Test scripts must stop only their...; 890 (2026-12-21) Before drawing a second building t...; 891 (2026-12-21) A thing drawn on one house wall mu...; 892 (2026-12-21) A building drawn in several rooms:...; 893 (2026-12-21) A cut-out from a room picture carr...; 894 (2026-12-22) The game keeps playing the d-pad o...; 895 (2026-12-22) A test folder must hold only ONE f...; 896 (2026-12-22) A window whose first row is 'Delet...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-901
+  - 605 entries, newest at the END; the last 12: 889 (2026-12-21) Test scripts must stop only their...; 890 (2026-12-21) Before drawing a second building t...; 891 (2026-12-21) A thing drawn on one house wall mu...; 892 (2026-12-21) A building drawn in several rooms:...; 893 (2026-12-21) A cut-out from a room picture carr...; 894 (2026-12-22) The game keeps playing the d-pad o...; 895 (2026-12-22) A test folder must hold only ONE f...; 896 (2026-12-22) A window whose first row is 'Delet...; 897 (2026-12-22, remake only) Two sessions at once:...; 898 (2026-12-22, remake only) Godot: a clip without...; 899 (2026-12-22, remake only) An IK arm reaches any...; 900 (2026-12-22, remake only) Recipe chain for Nige...
 
 <!-- /TOC -->
 
@@ -894,3 +894,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-22) The game keeps playing the d-pad of a door (InputPlayback) in the NEW room: any feature that links exits freely must turn that direction at the arrival; test every pair of directions, both lanes of a wide exit, and let the run go on without input (the back and forth only shows then).
 - (2026-12-22) A test folder must hold only ONE file per own room number: the game takes any json with that "room", variants go into a subfolder.
 - (2026-12-22) A window whose first row is 'Delete' must open with 'Done' chosen (pad: A twice deleted the new church).
+- (2026-12-22, remake only) Two sessions at once: own `git worktree` + branch per session, a launcher that points to it, and free HANDOFF numbers for the other one; never edit the same folder.
+- (2026-12-22, remake only) Godot: a clip without a track for a shape key leaves it at its last value (the backpack flap stayed open after Idle): ease such values back in code. AnimationMixer MANUAL + advance() once per pass is needed as soon as code lays bones over a clip (sword arm over running legs).
+- (2026-12-22, remake only) An IK arm reaches any point, but the joints may be impossible (user: 'komplett verdreht'): measure elbow, forearm twist and wrist for every pass (arm_angles / LIMITS in remake/recipes/nigel/moves01.py) and search relaxed poses.
+- (2026-12-22, remake only) Recipe chain for Nigel: moves01 -> look01 -> idle01 -> tools/game_figures.py -> copy SlashArc.glb; a change in an early script needs all later ones again, Friday's anim01 and Nigel's idle01 share peek_times.py, and the PEEK constants in godot/massan.gd are a copy of it.

@@ -2821,3 +2821,10 @@ Build md5 e10ed12132, LK_OWNROOM v40, verify_build 244 ok. HANDOFF 0a756 / 0a757
 - Back and forth: 1024 door NW (type 4) -> 1025 SW exit: arrived at 24,37 (type 6) with $FF12DE = $0511 (NW for 17 frames); he walks along the edge, the timer reaches 2 on the type 6 cell = HandleFloorDoor $006278 warps back, there SubX < 7 on the type 4 cell fires HandleFloorDoorNW at once. Now: type 6 cell -> direction inward + a full walk (sequence address $FF1870 behind the pair), the cell in front of a house -> one step away. Log line 'arrived at x,y (type t) walking .. turned to ..'.
 - 2nd lane: to_at + lane along the SOURCE exit's axis; lk_or_link now hands over the other exit's axis and width (to_at[2], [3]).
 - Test: stadthaus/game/one.sh NAME town|kirche sw|se TO_EXIT INPUT; start cell of the test room must not be 37,27 (the save's room 700 has its own exit there -> Mercator).
+
+## Remake figures: Nigel's moves, combo, Friday (2026-12-21 / 22, branch remake-nigel-moves)
+- Original swing for comparison (disassembly gamelogic4.asm, read only): SwordSwing $006ABA sets $FF113F to 1 and plays sound $51 at the press; the tail of ProcessActionButton adds 1 per pass, steps at 5 / 10 / 15, clear at 20. The old remake clip had its edge free at pass 15 of 54.
+- Combo windows measured in the scene with scripted input (LANDSTALKER_GODOT_INPUT): button every 4 passes -> cuts at passes 21, 42, 61, then 115 (pause); press 6 passes after the first cut -> ignored; press 41 passes after it -> new combo.
+- Sword arm: wrist bend in the first draw 76 to 100 degrees, after the search at most 27 in Slash. The other 13 clips and the mesh compared channel by channel with run03: difference 0 (hair colour, hilt, collar are separate changes of look01).
+- Villagers' eyes: highest point above the skull 0.92 .. 1.29 units before, 0.45 .. 0.50 after (`massan_eyes.py` prints it); clips identical.
+- Friday in the pack: points below the pack, behind it and through the flap counted for every sixth pass of Peek: none below or behind; a few hair and ear tips cross the lower edge of the flap, not seen in the pictures.
