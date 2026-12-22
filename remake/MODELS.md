@@ -664,3 +664,28 @@ FINAL = with material, approved by the user.
 - Hen at (13,20), type 15, graphic 79, palette 1. Ivory feathers with cool edges, red comb and wattles. Two pecks, a glance and a wing lift between walks. Alternating high steps, 9.6 units of travel per cycle. Standing height 11.89, collision height 12. Chicken.glb has 9,096 triangles and takes 448,068 bytes.
 - Dog at (24,24), type 14, graphic 77, palette 2. Pale rough coat, folded ear tips, raised tail. Head tilt, ear twitch, panting and wagging. Diagonal trot, 12.8 units per cycle. Standing height 16.10, collision height 16. Dog.glb has 9,216 triangles and takes 432,448 bytes.
 - `recipes/massan_animals.py` builds both with one mesh, one material and one embedded colour texture each. Local masters and review images in `massan_animals/`. Game files in `game/near/massan_animals/` only. [Rebuild and preview](godot/README.md#massan-animals). Both clips have matching endpoints. Godot tests covered walking, turning, talking, landing on each animal and stepping off sideways.
+
+## Friday base model 02 (2026-12-22, review open)
+
+- Nigel's companion, entity 97, graphic 99. The three illustrations supplied on 2026-12-22 show the spell pose and wink, the backpack close-up and the rear view with Nigel. These guide the swept fringe, pointed ears, ivory horns, asymmetrical grin, wing curves, green wraps, uneven hem and arrow tail. Amber eyes and one visible canine are design choices for review.
+- Static base only. Approximately 11 units to the hair, 11.63 to the highest wing point and 14.72 across the wings. Four independently hideable parts named Friday, Friday legs, Friday wings and Friday tail. 31,364 triangles and four embedded colour images in 854,036 bytes. Inspected both sides in Godot and compared the scale to Nigel in a temporary Massan scene. No rig, animation or changes to Nigel or the animated Friday study.
+- Local source and views in `friday/model02/`. Detailed game export in `game/near/friday/model02/Friday.glb`. This model uses the mesh and paint helpers from `recipes/massan_animals.py`. Rebuild and preview from the repository root with Blender 5.2.
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/friday/model02.py" -- --preview
+
+## Old man (2026-12-22, review open)
+
+- The room editor's standard `old_man` (type 1, graphic 69), four views of standing frame 0, including the green tunic, swept silver hair, white eyebrows and moustache, bent posture, hand at the back and walking stick. Examples in Ryuma, room 610, sprite table coordinates (17,59) and (47,52). The yellow variant is type 115.
+- Static detailed model only. The adult height matches Nigel at 31.729511 units from soles to crown. The two boots and separate stick all reach z = 0. Old man has 23,728 triangles, Walking stick 1,098. The game file with embedded textures takes 697,372 bytes. Verified in a temporary Godot scene beside Nigel. No placement in the village.
+- Local master and stills in `old_man/`, detailed game export in `game/near/old_man/OldMan.glb`. The recipe reuses helpers in `friday/model02.py`, `massan_animals.py` and `figure_height.py`. Rebuild from the repository root with Blender 5.2.
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/old_man.py" -- --preview
+
+## Old man, rig and Walk (2026-12-22, review open)
+
+- Reference: graphic 69, the front and back rows with four walk poses each (long steps, left hand on the back, stick lifted and set down once per cycle). `recipes/old_man_walk.py` builds the shapes of `old_man.py` unchanged in outline, with more rings at knees, elbow and sleeve and slimmer trouser tops hidden under the skirt.
+- 15 bones, man and stick stay two meshes. The hand is bound to the stick, the arm follows it, the skirt front has two bones of its own that give way to the thighs. Clips Stand (one pose, equal to the static model) and Walk (72 frames at 60 fps, slowed from 52 on the user's wish 2026-12-22). Ground speed 0.154 units per frame, 11.11 per cycle, also stored as `ground_units_per_second` in the GLB. Scale the clip speed with the walking speed or the feet slide.
+- Measured on every frame: soles and planted stick on the floor, slip at most 0.032 units per frame, loop closed, trousers at most 0.27 units through the skirt. Local output `old_man/walk01/` (OldMan.glb, OldMan.blend, Gehen.gif). Not in the Godot scene (he does not live in Massan). User OK on the walk and its speed 2026-12-22.
+- Left hand turned round on the user's note (2026-12-22): behind the back the BACK of the hand lies on the body, palm outwards, thumb up, fingers curling away. The first version curled them towards the back with the thumb up, which is a right hand on the left arm. Fixed in `old_man.py`, so the static model has it too. Forearm, palm and thumb are melted into one skin there (`fuse`: voxel remesh, a little smoothing, decimate), because parts pushed into each other showed an edge at the wrist and the ball of the thumb (user mark). The fingers stay separate strokes, melted they lose their shape.
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/old_man_walk.py" -- --preview
