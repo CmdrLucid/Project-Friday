@@ -28,7 +28,7 @@ const CUTS := {
 	"SlashBack": {"lock": 15, "in": 29, "down": 38, "end": 52, "arc": Vector2(1.0, 18.1), "stroke": "Back", "follow": "SlashDown", "open": 19.0, "until": 29.0, "ready": 32.0},
 	"SlashDown": {"lock": 28, "in": 38, "down": 47, "end": 61, "arc": Vector2(13.0, 23.6), "stroke": "Down", "follow": "", "open": 999.0, "until": 0.0, "ready": 54.0}}
 # Fight feel (user 2026-12-22: 'a bit stiff'). Five parts, each can be switched off (R3 = all, lock.gd); with all off everything is as before.
-#   hit = freeze, sparks, shake of the camera and the pad (training.gd)   early = a press a little too early or too late still counts
+#   hit = freeze, sparks, shake of the camera, on wish of the pad (training.gd)   early = a press a little too early or too late still counts
 #   step = strokes 1 and 2 carry him towards the enemy                    dodge = roll / somersault cut a stroke short once it has hit
 #   run = short run-up and braking
 const EARLY := 7                      # passes a press of the sword is remembered: with GRACE 9 before the window (0.15 s). Hammering is not faster than the rhythm
@@ -82,7 +82,7 @@ var ticks_to_land := 0
 var slash_held := false
 var cut := ""                         # sword clip in progress (CUTS), "" = sword at rest
 var cut_f := 0.0                      # its pass
-var feel := {"hit": true, "early": true, "step": true, "dodge": true, "run": true, "shake": true}
+var feel := {"hit": true, "early": true, "step": true, "dodge": true, "run": true, "shake": true, "rumble": false}      # rumble = the pad shakes too, off by default (user 2026-12-22: not needed, optional)
 var vel := Vector2.ZERO               # units per pass on the map
 var slash_wish := 0                   # passes a press is still remembered
 var jump_wish := 0

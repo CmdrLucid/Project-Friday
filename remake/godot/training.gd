@@ -447,7 +447,7 @@ func _strike() -> void:
 			impact.burst(Vector3(d.pos.x - away.x * 7.0 - ORIGIN.x, FLOOR + d.pos.z + 8.0, d.pos.y - away.y * 7.0 - ORIGIN.y), Vector3(away.x, 0, away.y), 1.0 if s.share < 1.0 else 1.5)
 	if hits > 0:
 		var full: bool = s.share >= 1.0
-		_blow(6 if fallen > 0 else 5 if full else 3, 0.075 if fallen > 0 else 0.06 if full else 0.025, 0.5 if full else 0.35, 0.7 if full or fallen > 0 else 0.15, 0.16 if full else 0.08)
+		_blow(7 if fallen > 0 else 6 if full else 4, 0.075 if fallen > 0 else 0.06 if full else 0.025, 0.5 if full else 0.35, 0.7 if full or fallen > 0 else 0.15, 0.16 if full else 0.08)
 
 func _physics_process(dt: float) -> void:
 	impact.tick()
@@ -468,7 +468,7 @@ func _blow(passes: int, kick: float, weak: float, strong: float, time: float) ->
 		if feel.shake:
 			shake = kick
 			shake_t = 0.0
-			if not testing:
+			if feel.rumble and not testing:
 				Input.start_joy_vibration(0, weak, strong, time)
 
 func _update_camera() -> void:

@@ -127,7 +127,7 @@ func _busy() -> bool:
 func _cut_goal() -> Vector2:
 	return Vector2.ZERO if lock.is_empty() else _flat(lock)
 
-# Right stick pressed (R3) = the whole fight feel on / off, left stick pressed (L3) = shaking on / off, keys 1 .. 5 = its parts (massan.gd `feel`)
+# Right stick pressed (R3) = the whole fight feel on / off, left stick pressed (L3) = shaking of the camera / camera and pad / off, keys 1 .. 5 = its parts (massan.gd `feel`)
 const PARTS := ["hit", "early", "step", "dodge", "run"]
 func _unhandled_input(ev: InputEvent) -> void:
 	super(ev)
@@ -139,7 +139,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 			for k in PARTS:
 				feel[k] = on
 		elif ev.button_index == JOY_BUTTON_LEFT_STICK:
-			feel.shake = not feel.shake
+			if not feel.shake:
+				feel.shake = true
+				feel.rumble = false
+			elif not feel.rumble:
+				feel.rumble = true
+			else:
+				feel.shake = false
+				feel.rumble = false
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode >= KEY_1 and ev.keycode <= KEY_5:
 		var k: String = PARTS[ev.keycode - KEY_1]
 		feel[k] = not feel[k]
@@ -147,7 +154,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _feel_line() -> String:
 	var on := PARTS.filter(func(k): return feel[k])
 	var what := "NEW" if on.size() == PARTS.size() else "OLD" if on.is_empty() else ", ".join(on)
-	return "\nR3 (press right stick): fight feel %s   L3 (left stick): shaking %s   keys 1-5: hit, early press, step, dodge, run" % [what, "on" if feel.shake else "off"]
+	return "\nR3 (press right stick): fight feel %s   L3 (left stick): shaking %s   keys 1-5: hit, early press, step, dodge, run" % [what, "off" if not feel.shake else "camera + pad" if feel.rumble else "camera"]
 
 func _update_label() -> void:
 	super()

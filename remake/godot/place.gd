@@ -17,7 +17,7 @@ func _take_journey() -> void:
 	if get_tree().root.has_meta("journey"):
 		journey = get_tree().root.get_meta("journey")
 		get_tree().root.remove_meta("journey")
-	# test aid: which parts of the fight feel are on, e.g. "hit,early,step,dodge,run,shake" or "old" for none (massan.gd `feel`)
+	# test aid: which parts of the fight feel are on, e.g. "hit,early,step,dodge,run,shake,rumble" or "old" for none (massan.gd `feel`)
 	var parts := OS.get_environment("LANDSTALKER_GODOT_FEEL")
 	if journey.has("feel"):
 		feel = journey.feel
