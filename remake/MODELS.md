@@ -718,6 +718,13 @@ FINAL = with material, approved by the user.
       flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/slime.py"
       SLIME_VIEW=fight godot --path remake/godot res://slime.tscn
 
+## Priest  (`remake/recipes/priest.py`, 2026-12-22, review open)
+- Game: entity type 16 ENTITY_NPC_PRIEST, sprite graphic $3F (`SpriteGfxIdxLookup $01ABF2`), rows 0 back / 1 front. Read on the sprite: tall violet mitre with a white band and a white stripe curving up its front, full brown beard and brows, wide white fur collar, long violet robe, red stole down the front, brown book held before the belly, brown shoes under the hem; his palette: violet 240048 / 6c6cfc, white d8d8d8, red fc2400 / 902424, skin d8906c, browns.
+- Model: head, face and shoes from `old_man.py` (brows and moustache brown, the old man's hair cap and locks dropped: the mitre covers the head; behind it goes down over the nape to the collar as in the back row). Own: beard, mitre (separate object `Mitre`, the body alone is Nigel's height 31.73, the mitre top at about 39.7), fur collar (24 + 24 tufts), robe with soft folds below the waist, stole with fringe, book (rounded boxes), hands with fingers on the cover. Arms checked by `lib/joints.py` (side -2, bend 80). 33,400 triangles, 0.77 MB. Static, no rig yet; not in the church yet.
+- Pictures `priest/` (Vorne, Seite, Ruecken, Gesicht, Spiel); game file `game/near/priest/Priest.glb`.
+
+      flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/priest.py" -- --preview
+
 ## Money bag  (`remake/recipes/money_bag.py` on `remake/lib/gameprop.py`; what beaten enemies drop; REMAKE, 2026-12-22, user: 'sehr gut')
 - Game: entity type 10 ENTITY_MONEY_BAG, sprite graphic $5A, animation 0 frame 0 (`SpriteGfxIdxLookup $01ABF2` holds pairs graphic id, entity type). 24 x 25 px with outline.
 - Read on the sprite: squat grey canvas bag (r 8.5, widest 6 above the floor), OPEN ruffled mouth (r 6.3) full of gold coins, teal cord round the neck, its ends with a gold tip on the right of the picture.
