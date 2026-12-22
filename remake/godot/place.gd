@@ -1,0 +1,97 @@
+extends "res://massan.gd"
+# A place Nigel can leave for another one (2026-12-22): walks him through the passage, fades to black and changes the scene.
+# What has to survive the change (where he comes from, hearts, music position, the rest of a test script) travels as meta data of the root.
+# village.gd = Massan with the cave open, training.gd = the training ground behind it. massan.gd itself is unchanged.
+const FADE := 24                      # passes to black
+
+var journey := {}
+var walk_left := 0                    # passes Nigel still walks by himself
+var walk_dir := Vector2.ZERO          # height map direction of that walk
+var leaving := ""                     # scene to open, "" = staying
+var left := 0
+var armed := true                     # the passage works only after Nigel has stepped away from it
+var veil: ColorRect
+var dark := 0.0
+
+func _take_journey() -> void:
+	if get_tree().root.has_meta("journey"):
+		journey = get_tree().root.get_meta("journey")
+		get_tree().root.remove_meta("journey")
+	var cl := CanvasLayer.new()
+	cl.layer = 5
+	add_child(cl)
+	veil = ColorRect.new()
+	veil.color = Color(0, 0, 0, 0)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(veil)
+
+func _setup_audio(base: String) -> void:
+	super(base)
+	var w := base.path_join("sounds/door.wav")
+	if FileAccess.file_exists(w):
+		var pl := AudioStreamPlayer.new()
+		pl.stream = AudioStreamWAV.load_from_file(w)
+		pl.volume_db = 4.0
+		add_child(pl)
+		sfx["door"] = pl
+
+func _arrive(at: Vector2, dir: Vector2, passes: int) -> void:
+	# out of the dark: Nigel stands in the cave and walks out
+	pos = Vector3(at.x, at.y, 0)
+	prev_pos = pos
+	cam_z = 0.0
+	facing = atan2(dir.x, dir.y)
+	walk_dir = dir
+	walk_left = passes
+	armed = false
+	dark = 1.0
+	veil.color.a = 1.0
+	_place_hero()
+	target = _hero_point()
+	if music and journey.has("music"):
+		music.seek(journey.music)
+	if journey.has("steps"):
+		script_steps = journey.steps
+
+func _leave(scene: String, dir: Vector2) -> void:
+	leaving = scene
+	_play("door")                       # the original's room change sound $55 (WarpToRoom $00620E), before the fade as there
+	left = 0
+	walk_dir = dir
+	walk_left = FADE + 10
+
+func _stick() -> Vector2:
+	if walk_left > 0:
+		# a direction on the map in the terms of the camera stick (reverse of _physics_process)
+		var a := deg_to_rad(yaw)
+		return Vector2(walk_dir.dot(Vector2(cos(a), -sin(a))), -walk_dir.dot(Vector2(-sin(a), -cos(a))))
+	return super()
+
+func _pack() -> Dictionary:
+	var j := {}
+	if music and music.playing:
+		j.music = music.get_playback_position()
+	if not script_steps.is_empty():
+		j.steps = script_steps
+	return j
+
+func _physics_process(dt: float) -> void:
+	super(dt)
+	if walk_left > 0:
+		walk_left -= 1
+	if leaving != "":
+		left += 1
+		if left == FADE + 4:
+			get_tree().root.set_meta("journey", _pack())
+			get_tree().change_scene_to_file.call_deferred(leaving)
+	dark = clampf(dark + (1.0 if leaving != "" else -1.0) / FADE, 0.0, 1.0)
+	veil.color.a = smoothstep(0.0, 1.0, dark)
+	if music:
+		music.volume_db = lerpf(_music_db(), _music_db() - 14.0, dark)
+
+var music_db := INF
+func _music_db() -> float:
+	if music_db == INF:
+		music_db = music.volume_db
+	return music_db

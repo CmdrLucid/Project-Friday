@@ -132,3 +132,14 @@ Append `--clay` to the preview command for four angles or `--far` for the distan
     LANDSTALKER_GODOT_SQUARE=bank godot --path remake/godot
 
 The bank uses the existing fence kit and Nigel as separate scale references. Append `--clay` for four views of the terrain alone. The extra sloping track is a Blender-only illustration of a possible connection beyond the south exit. The GLBs and Godot show the cut at the room boundary.
+
+## Training ground behind the cave (2026-12-22)
+
+`~/Project-Friday-Test/Massan_Training.sh` or `godot --path remake/godot res://village.tscn`. Massan as before, but its cave leads to a fenced practice place with slimes (user's wish, own design, in the original the cave goes elsewhere). `massan.gd` itself is unchanged: `place.gd` extends it with the way through a passage (Nigel walks in, original sound `$55` Door, fade, scene change; hearts, music position and a running test script travel along), `village.gd` opens the cave, `training.gd` is the place.
+
+- Numbers of the original, read from the ROM / disassembly: one stroke of Nigel does max health / 4 minus defence, at least 256, plus 0..95 (`CalculatePlayerDamageOutput`). Slimes (`EnemyStats $01B6F0`, health x 256): white 2, blue 4, brown 6, purple 7, yellow and green 8. With 4 hearts that is always 2 strokes for the white, 4 (rarely 3) for the blue one. A touch takes strength x (256 + 0..95) of 1024: about 1 heart from the white, 2 to 2.7 from the blue, 3 or more from the brown one, then 63 passes of protection.
+- Combo rule (proposal, waits for the user): `Slash` and `SlashBack` count half, `SlashDown` full. A whole combo = two strokes of the original, so no enemy needs other health.
+- Strokes turn Nigel up to 50 degrees towards the nearest slime. The first two push it 3 units, the chop 14. Effects: `$67` EnemyHit1 per hit, `$66` EnemyDie1 when it pops, `$61` NigelHit1.
+- Slimes: white ones crawl and shiver, blue and brown ones also jump at Nigel within 104 units. More active than in the original (2 of 1000 per frame). A popped one comes back after 7 seconds. Without hearts Nigel starts again at the cave with all of them.
+- Test aids as in Massan (`LANDSTALKER_GODOT_START`, `_INPUT`, `_SHOT`, `_SEQ`), hits are printed then. A test script goes on after the scene change.
+- Measured on the Deck at 1280 x 800 while other programs were busy: 40 to 45 pictures per second, village 31.

@@ -1,0 +1,469 @@
+extends "res://place.gd"
+# Training ground behind Massan's cave (2026-12-22, own design, not a room of the original): Nigel's combo against slimes.
+# Numbers of the original (read from the ROM / disassembly): hits needed = health / damage; at 4 hearts one stroke does
+# 256 + 0..95 (CalculatePlayerDamageOutput, defence of the slimes is eaten by the minimum), white slime 2 x 256, blue 4 x 256,
+# brown 6 x 256 (EnemyStats $01B6F0); a touch takes strength x 256 + 0..95 of 1024 (4 hearts), then 63 passes of protection.
+# Combo (user 2026-12-22: adapt because of the three strokes): the first two strokes count half, the chop full. One whole
+# combo = two strokes of the original, so every enemy keeps its health and the white slime falls with the third stroke.
+const Slime := preload("res://slime.gd")
+const STROKES := {   # pass of the cut that hits, reach behind / ahead of Nigel, to the sides, share of an original stroke
+	"Slash": {"at": 8.0, "back": -6.0, "front": 38.0, "side": 26.0, "share": 0.5},
+	"SlashBack": {"at": 6.0, "back": -6.0, "front": 38.0, "side": 26.0, "share": 0.5},
+	"SlashDown": {"at": 16.0, "back": 0.0, "front": 44.0, "side": 18.0, "share": 1.0}}
+const STATS := {60: {"health": 2, "power": 1}, 61: {"health": 4, "power": 2}, 62: {"health": 6, "power": 3}}
+const PLACES := [[60, 10, 6], [60, 8, 12], [60, 15, 14], [61, 13, 9], [61, 18, 5], [62, 7, 9]]
+const HEARTS := 4
+const SAFE := 63
+const CAVE := Rect2(419, 138, 40, 44)
+const START := Vector2(431, 160)      # in the cave mouth
+const LENGTH := {"Stand": 96, "Walk": 44, "Wobble": 64, "Jump": 68, "Hit": 34, "Burst": 12}
+const AGAIN := 420                    # passes until a popped slime comes back
+
+var foes: Array[Dictionary] = []
+var dice := RandomNumberGenerator.new()
+var health := HEARTS * 256
+var safe := 0
+var hurt_f := -1.0
+var hurt_push := Vector2.ZERO
+var hurt_tracks := []
+var stroke_id := 0
+var stroke_cut := ""
+var stroke_f := 0.0
+var row: Hearts
+
+class Hearts extends Control:
+	var value := 4.0
+	var count := 4
+	func _draw() -> void:
+		for i in count:
+			var c := Vector2(30 + i * 40, 30)
+			_heart(c, 17.0, Color(0.12, 0.05, 0.10, 0.75), 1.0)
+			_heart(c, 13.5, Color(0.36, 0.16, 0.20, 0.9), 1.0)
+			_heart(c, 13.5, Color(0.93, 0.20, 0.24), clampf(value - i, 0.0, 1.0))
+	func _heart(c: Vector2, r: float, col: Color, part: float) -> void:
+		if part <= 0.02:
+			return
+		var pts := PackedVector2Array()
+		for k in 40:
+			var a := TAU * k / 40.0
+			pts.append(c + Vector2(16.0 * pow(sin(a), 3), -(13.0 * cos(a) - 5.0 * cos(2 * a) - 2.0 * cos(3 * a) - cos(4 * a))) * r / 16.0)
+		if part < 1.0:   # filled from the left
+			var cutter := PackedVector2Array([c + Vector2(-r - 2, -r - 4), c + Vector2(-r + 2 * r * part, -r - 4), c + Vector2(-r + 2 * r * part, r + 4), c + Vector2(-r - 2, r + 4)])
+			for poly in Geometry2D.intersect_polygons(pts, cutter):
+				draw_colored_polygon(poly, col)
+		else:
+			draw_colored_polygon(pts, col)
+
+const GROUND := """
+shader_type spatial;
+varying vec2 at;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) { return 0.5 * noise(p) + 0.3 * noise(p * 2.1 + 3.7) + 0.2 * noise(p * 4.3 + 9.1); }
+void vertex() { at = VERTEX.xz / 16.0 + vec2(16.0, 19.0); }   // cells of the height map
+void fragment() {
+	// a trodden circle and the path from the cave, painted like the village: soft patches, no pixels
+	float w = fbm(at * 0.9) - 0.5;
+	float ring = length((at - vec2(13.0, 10.0)) / vec2(8.6, 6.4)) + w * 0.42;
+	float path = max(abs(at.y - 10.0) / 1.7, step(at.x, 13.0) * 9.0) + w * 0.9;
+	float earth = 1.0 - smoothstep(0.93, 1.03, min(ring, path));
+	vec3 grass = mix(vec3(0.115, 0.27, 0.055), vec3(0.21, 0.40, 0.085), fbm(at * vec2(1.6, 1.2) + 5.0));
+	vec3 sand = mix(vec3(0.40, 0.215, 0.085), vec3(0.60, 0.37, 0.17), fbm(at * vec2(1.3, 2.6)));
+	sand *= 0.93 + 0.14 * noise(at * 11.0);
+	float rim = smoothstep(0.80, 0.97, min(ring, path)) * earth;
+	ALBEDO = mix(grass, sand * (1.0 - 0.18 * rim), earth);
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.1;
+}
+"""
+
+func _build_training() -> Array:
+	var plane := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(90, 90) * CELL
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = GROUND
+	pm.material = m
+	plane.mesh = pm
+	plane.position.y = FLOOR
+	world.add_child(plane)
+	var items := [{"file": "massan_square/MassanRidge.glb", "at": Vector2(224, 208), "yaw": 180.0, "low": -FLOOR}]   # Massan's own rock, turned: the cave opens to the west here
+	for x in range(4, 25):
+		items.append({"file": "massan_square/%s.glb" % ("FenceB" if x % 2 else "Fence"), "at": Vector2(x * 16 + 8, 24), "yaw": 0.0})
+	for x in range(4, 21):
+		items.append({"file": "massan_square/%s.glb" % ("FenceB" if x % 2 else "Fence"), "at": Vector2(x * 16 + 8, 296), "yaw": 180.0})
+	for y in range(2, 18):
+		items.append({"file": "massan_square/%s.glb" % ("FenceB" if y % 2 else "Fence"), "at": Vector2(56, y * 16 + 8), "yaw": 90.0})
+	items.append({"file": "massan_square/FenceCorner.glb", "at": Vector2(56, 296), "yaw": -90.0})
+	items.append({"file": "massan_square/FenceCorner.glb", "at": Vector2(56, 24), "yaw": 180.0})
+	var r := RandomNumberGenerator.new()
+	r.seed = 11
+	for p in [[1, 1], [0, 4], [1.4, 7], [-0.5, 10], [1.2, 12.5], [0.2, 15.6], [1.6, 18.6], [4, -1.4], [6.6, -0.6], [9.6, -1.8], [12, -0.7], [14.8, -1.5], [17.4, -0.6], [19.6, -2.2],
+			[3.6, 21], [6.4, 20.4], [9, 21.6], [11.8, 20.3], [14.4, 21.4], [17, 20.5], [-2.6, 2], [-3, 7.6], [-2.4, 13.4], [-1.8, 19.8]]:
+		items.append({"file": "massan_square/Pine.glb", "at": Vector2(p[0], p[1]) * 16, "yaw": r.randf_range(0, 360), "size": r.randf_range(1.15, 1.75)})
+	for x in range(-4, 30):
+		for y in range(-4, 24):
+			cells[Vector2i(x, y)] = [0.0 if x >= 4 and x <= 23 and y >= 2 and y <= 17 else 80.0, not (x >= 4 and x <= 23 and y >= 2 and y <= 17)]
+	for x in [24, 25, 26, 27, 28]:
+		for y in [9, 10]:
+			cells[Vector2i(x, y)] = [0.0, false]
+	for y in range(3, 17):
+		cells[Vector2i(24, y)] = [0.0, false]
+	for c in [[5, 3], [6, 3], [5, 4], [22, 15], [23, 15], [23, 14], [5, 16], [20, 3]]:
+		items.append({"file": SHRUB, "at": Vector2(c[0] * 16 + 8, c[1] * 16 + 8), "yaw": 0.0, "pos": Vector2(c[0], c[1])})
+		cells[Vector2i(c[0], c[1])] = [16.0, true]
+	_mark_hedges(items.filter(func(e): return e.file == SHRUB))
+	for c in [[22, 3], [6, 15]]:
+		items.append({"file": "massan_square/Pine.glb", "at": Vector2(c[0] * 16 + 8, c[1] * 16 + 8), "yaw": r.randf_range(0, 360)})
+		cells[Vector2i(c[0], c[1])] = [48.0, true]
+	return items
+
+func _ready() -> void:
+	_take_journey()
+	detail_mode = "near" if detail_mode == "" else detail_mode
+	_parse_shot()
+	_build_environment()
+	_build_sky()
+	world = Node3D.new()
+	world.scale = Vector3.ONE / CELL
+	add_child(world)
+	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+	if base == "":
+		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var missing := []
+	for e in _build_training():
+		var n := _model(base, e)
+		if n == null:
+			if not missing.has(e.file): missing.append(e.file)
+			continue
+		n.position = Vector3(e.at.x - ORIGIN.x, FLOOR + e.get("low", 0.0), e.at.y - ORIGIN.y)
+		n.rotation_degrees.y = e.yaw
+		n.scale = Vector3.ONE * e.get("size", 1.0)
+		world.add_child(n)
+		for key in e.get("joins", []):
+			for part in n.find_children("*", "MeshInstance3D", true, false):
+				var index := (part as MeshInstance3D).find_blend_shape_by_name(key)
+				if index != -1:
+					(part as MeshInstance3D).set_blend_shape_value(index, 1.0)
+	# Nigel: the same steps as in massan.gd's _ready
+	hero = _model(base, {"file": nigel})
+	world.add_child(hero)
+	hero_ap = _find_player(hero)
+	for c in hero_ap.get_animation_list():
+		hero_ap.get_animation(c).loop_mode = Animation.LOOP_NONE if c in ONCE else Animation.LOOP_LINEAR
+	for c in ["Jump", "LeapL", "LeapR"]:
+		_flatten_jump(hero_ap.get_animation(c) if hero_ap.has_animation(c) else null)
+	hero_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_setup_upper()
+	_setup_friday(base)
+	_setup_hurt()
+	_parse_input_script()
+	testing = shot.has("file") or not script_steps.is_empty()
+	if shot.has("file"):
+		Engine.max_physics_steps_per_frame = 1
+	yaw = -45.0
+	pitch = -34.0
+	dist = 12.0
+	if shot.has("file"):
+		var p := OS.get_environment("LANDSTALKER_GODOT_SHOT").split(",")
+		if p.size() > 2: yaw = float(p[2])
+		if p.size() > 3: pitch = float(p[3])
+		if p.size() > 4: dist = float(p[4])
+	cam = Camera3D.new()
+	cam.fov = 40.0
+	cam.near = 0.05
+	cam.far = 400.0
+	add_child(cam)
+	_build_ui(missing, base)
+	help = label
+	help.position.y += 56.0
+	var cl := CanvasLayer.new()
+	add_child(cl)
+	row = Hearts.new()
+	row.count = HEARTS
+	cl.add_child(row)
+	_setup_arc(base)
+	_setup_audio(base)
+	for name in ["foe_hit", "foe_die", "hurt"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), tools/game_sounds.py
+		var w := base.path_join("sounds/%s.wav" % name)
+		if FileAccess.file_exists(w):
+			var pl := AudioStreamPlayer.new()
+			pl.stream = AudioStreamWAV.load_from_file(w)
+			pl.volume_db = 1.0
+			pl.max_polyphony = 3
+			add_child(pl)
+			sfx[name] = pl
+	_setup_talk()
+	dice.seed = 60 if testing else int(Time.get_unix_time_from_system())
+	for p in PLACES:
+		_new_foe(base, p[0], Vector3(p[1] * 16 + 8, p[2] * 16 + 8, 0))
+	health = roundi(float(journey.get("hearts", HEARTS)) * 256)
+	_arrive(START, Vector2(-1, 0), 34)
+	var s := OS.get_environment("LANDSTALKER_GODOT_START")
+	if s != "" and not journey.has("from"):
+		pos = Vector3(float(s.get_slice(",", 0)) * 16 + 8, float(s.get_slice(",", 1)) * 16 + 8, 0)
+		prev_pos = pos
+		walk_left = 0
+		target = _hero_point()
+	_show_hearts()
+	_update_camera()
+	_update_label()
+	print("training: %d slimes, in after %d ms" % [foes.size(), Time.get_ticks_msec()])
+
+func _pack() -> Dictionary:
+	var j := super()
+	j.from = "training"
+	j.hearts = health / 256.0
+	return j
+
+func _show_hearts() -> void:
+	row.value = health / 256.0
+	row.queue_redraw()
+
+func _update_label() -> void:
+	if label == null:
+		return
+	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   B / F: sword, three times in rhythm = combo\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
+
+# ---- slimes ----------------------------------------------------------------------------------------------------------
+func _new_foe(base: String, kind: int, at: Vector3) -> void:
+	var n := _load_glb(base.path_join("game/near/slime/Slime.glb"))
+	if n == null:
+		return
+	var seen := Slime.dress(n, kind)
+	world.add_child(n)
+	var ap := _find_player(n)
+	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	var pop = Slime.Pop.new(kind, foes.size() + 3)
+	world.add_child(pop)
+	pop.visible = false
+	# the keys massan.gd's collision needs: pos, prev, height, kind, mode, talk, talking
+	var d := {"node": n, "ap": ap, "seen": seen, "pop": pop, "type": kind, "kind": "slime", "mode": "slime", "talk": -1, "talking": false, "height": 12.0,
+		"pos": at, "prev": at, "home": at, "face": dice.randf() * TAU, "health": 0, "act": "", "f": 0.0, "wait": 0, "dir": Vector2.ZERO, "push": Vector2.ZERO, "struck": -1, "since": 999}
+	foes.append(d)
+	_wake(d)
+
+func _wake(d: Dictionary) -> void:
+	d.health = STATS[d.type].health * 256
+	d.node.visible = true
+	d.since = 999
+	Slime.tune(d.seen, "fade", 1.0)
+	Slime.tune(d.seen, "flash", 0.0)
+	_act(d, "Stand")
+	npcs.append(d)
+
+func _act(d: Dictionary, what: String) -> void:
+	d.act = what
+	d.f = 0.0
+	if what == "Stand":
+		d.wait = dice.randi_range(40, 130)
+
+func _slide(d: Dictionary, v: Vector2) -> bool:
+	# one step of a slime: walls and other slimes stop it; Nigel stops it and is hurt (EntityMoveStep_ContactDamage)
+	var x: float = d.pos.x + v.x
+	var y: float = d.pos.y + v.y
+	if absf(x - pos.x) < 14.0 and absf(y - pos.y) < 14.0 and pos.z < d.pos.z + d.height and d.pos.z < pos.z + 30.0:
+		if d.act in ["Walk", "Jump"]:
+			_hurt(d)
+		return false
+	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+		var t = _cell_top(x + o.x, y + o.y)
+		if t == null or t > 0.01 or x > 388.0:   # the cave mouth stays free
+			return false
+	if _npc_at(x, y, d.pos.z, d) != null:
+		return false
+	d.pos.x = x
+	d.pos.y = y
+	return true
+
+func _update_npcs() -> void:
+	for d in foes:
+		d.prev = d.pos
+		d.since += 1
+		d.f += 1.0
+		if d.push.length() > 0.05:
+			_slide(d, d.push * 0.22)
+			d.push *= 0.78
+		var to := Vector2(pos.x - d.pos.x, pos.y - d.pos.y)
+		var flash := 0.18 * (1.0 - smoothstep(0.0, 6.0, d.since))
+		Slime.tune(d.seen, "flash", flash)
+		match d.act:
+			"Stand":
+				d.wait -= 1
+				if d.wait <= 0:
+					# Bubble1 (white) only wanders, Bubble2 / 3 also jump at Nigel; more often than in the original, this is practice
+					var near := to.length() < 104.0 and leaving == "" and walk_left == 0
+					var chance := dice.randf()
+					if near and d.type != 60 and chance < 0.55:
+						d.dir = to.normalized()
+						_act(d, "Jump")
+					elif chance < 0.78:
+						d.dir = to.normalized() if near and dice.randf() < 0.5 else Vector2.from_angle(dice.randi_range(0, 3) * PI / 2)
+						_act(d, "Walk")
+					else:
+						_act(d, "Wobble")
+			"Walk":
+				d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.18)
+				d.f += 1.0                    # twice the speed of the study: 14 units in 44 passes
+				_slide(d, d.dir * 7.0 / 22.0)
+				if d.f >= 88:
+					_act(d, "Stand")
+			"Wobble":
+				if d.f >= 64: _act(d, "Stand")
+			"Jump":
+				d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.25)
+				var t := clampf((d.f - 13.0) / 31.0, 0.0, 1.0)
+				d.pos.z = 64.0 * t * (1.0 - t)
+				if t > 0.0 and t < 1.0:
+					_slide(d, d.dir * 1.25)
+				if d.f >= 68: _act(d, "Stand")
+			"Hit":
+				d.pos.z = maxf(0.0, d.pos.z - 3.0)
+				if d.f >= 34: _act(d, "Stand")
+			"Burst":
+				d.pos.z = maxf(0.0, d.pos.z - 3.0)
+				Slime.tune(d.seen, "fade", 1.0 - smoothstep(9.0, 13.0, d.f))
+				if d.f == 9.0:
+					_play("foe_die")
+				if d.f >= 13:
+					d.node.visible = false
+				d.pop.position = Vector3(d.pos.x - ORIGIN.x, FLOOR + d.pos.z, d.pos.y - ORIGIN.y)
+				d.pop.show_at(d.f - 9.0)
+				if d.f >= AGAIN and Vector2(d.home.x - pos.x, d.home.y - pos.y).length() > 40.0 and _npc_at(d.home.x, d.home.y, 0.0, d) == null:
+					d.pos = d.home
+					d.prev = d.home
+					_wake(d)
+					d.act = "Born"
+			"Born":
+				if d.f >= 30: _act(d, "Stand")
+		var show: String = "Stand" if d.act == "Born" else d.act
+		var f: float = minf(d.f, 12.0) if show == "Burst" else fposmod(d.f, LENGTH[show]) if show in ["Stand", "Walk"] else minf(d.f, LENGTH[show])
+		d.ap.play(show)
+		d.ap.seek(f / 60.0, true)
+		Slime.follow(d.seen)
+	_strike()
+	_heal_or_fall()
+
+func _place_npc(d: Dictionary, _dt: float) -> void:
+	pass                                  # slimes are drawn in _process below, popped ones are no longer in `npcs`
+
+func _process(dt: float) -> void:
+	super(dt)
+	for d in foes:
+		var p: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())
+		d.node.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
+		d.node.rotation.y = d.face
+		Slime.ground(d.node, p.z, 1.0 - smoothstep(4.0, 13.0, d.f) if d.act == "Burst" else 1.0)
+		d.node.scale = Vector3.ONE * (smoothstep(0.0, 26.0, d.f) * 0.98 + 0.02 if d.act == "Born" else 1.0)
+
+# ---- fighting ----------------------------------------------------------------------------------------------------------
+func _strike() -> void:
+	if cut != stroke_cut or cut_f < stroke_f:
+		stroke_id += 1
+		if cut != "":
+			_aim()
+	stroke_cut = cut
+	stroke_f = cut_f
+	if cut == "":
+		return
+	var s: Dictionary = STROKES[cut]
+	if cut_f < s.at or cut_f >= s.at + 4.0:
+		return
+	var ahead := Vector2(sin(facing), cos(facing))
+	for d in foes:
+		if d.act in ["Burst", "Born"] or d.struck == stroke_id:
+			continue
+		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
+		if to.dot(ahead) < s.back or to.dot(ahead) > s.front or absf(to.cross(ahead)) > s.side or absf(d.pos.z - pos.z) > 30.0:
+			continue
+		d.struck = stroke_id
+		d.health -= roundi((256 + dice.randi_range(0, 95)) * s.share)
+		d.since = 0
+		var away := to.normalized() if to.length() > 1.0 else ahead
+		d.push = away * (3.0 if s.share < 1.0 else 14.0)      # the first two strokes keep it within reach of the chop
+		d.face = atan2(-away.x, -away.y)      # the clips Hit and Burst take the blow from the front
+		_play("foe_hit")
+		if testing:
+			print("training: pass %d %s hits type %d, health left %d" % [pass_no, cut, d.type, d.health])
+		if d.health <= 0:
+			_act(d, "Burst")
+			npcs.erase(d)
+		else:
+			_act(d, "Hit")
+
+func _aim() -> void:
+	# a stroke turns Nigel towards the nearest slime roughly ahead of him (up to 50 degrees)
+	var best := 56.0
+	var want := facing
+	for d in foes:
+		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
+		if d.act in ["Burst", "Born"] or to.length() >= best or absf(angle_difference(facing, atan2(to.x, to.y))) > deg_to_rad(50.0):
+			continue
+		best = to.length()
+		want = atan2(to.x, to.y)
+	facing = want
+
+func _hurt(d: Dictionary) -> void:
+	if safe > 0 or leaving != "" or walk_left > 0:
+		return
+	var power: int = STATS[d.type].power
+	health = maxi(0, health - power * 256 - dice.randi_range(0, 95) * power)
+	safe = SAFE
+	hurt_f = 0.0
+	hurt_push = Vector2(pos.x - d.pos.x, pos.y - d.pos.y).normalized() * 16.0
+	_play("hurt")
+	_show_hearts()
+	if testing:
+		print("training: pass %d Nigel hit by type %d, hearts %.2f" % [pass_no, d.type, health / 256.0])
+
+func _heal_or_fall() -> void:
+	safe = maxi(0, safe - 1)
+	if hero:
+		hero.visible = safe == 0 or (safe / 4) % 2 == 0 or hurt_f >= 0.0
+	if hurt_push.length() > 0.1:
+		var v := hurt_push * 0.2
+		hurt_push *= 0.8
+		if _ground_at(pos.x + v.x, pos.y, pos.z, true) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
+		if _ground_at(pos.x, pos.y + v.y, pos.z, true) != null and _npc_at(pos.x, pos.y + v.y, pos.z, {}) == null: pos.y += v.y
+	if health <= 0 and leaving == "":
+		# practice: no game over, Nigel starts again at the cave with full hearts
+		leaving = "res://training.tscn"
+		left = 0
+		health = HEARTS * 256
+	if leaving == "":
+		var inside := CAVE.has_point(Vector2(pos.x, pos.y))
+		if not inside and pos.x < 404.0:
+			armed = true
+		elif inside and armed:
+			_leave("res://village.tscn", Vector2(1, 0))
+
+# Nigel's clip Hit over whatever he is doing
+func _setup_hurt() -> void:
+	if not hero_ap.has_animation("Hit"):
+		return
+	var a := hero_ap.get_animation("Hit")
+	for t in a.get_track_count():
+		var b := skel.find_bone(a.track_get_path(t).get_concatenated_subnames())
+		if b >= 0 and a.track_get_type(t) in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D]:
+			hurt_tracks.append([t, a.track_get_type(t), b])
+
+func _pose_hero() -> void:
+	super()
+	if hurt_f < 0.0:
+		return
+	hurt_f += 1.0
+	if hurt_f > 34.0 or cut != "":
+		hurt_f = -1.0
+		return
+	var w := smoothstep(0.0, 3.0, hurt_f) * (1.0 - smoothstep(22.0, 34.0, hurt_f))
+	var a := hero_ap.get_animation("Hit")
+	for e in hurt_tracks:
+		if e[1] == Animation.TYPE_ROTATION_3D:
+			skel.set_bone_pose_rotation(e[2], skel.get_bone_pose_rotation(e[2]).slerp(a.rotation_track_interpolate(e[0], hurt_f / 60.0), w))
+		else:
+			skel.set_bone_pose_position(e[2], skel.get_bone_pose_position(e[2]).lerp(a.position_track_interpolate(e[0], hurt_f / 60.0), w))
