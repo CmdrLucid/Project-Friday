@@ -141,4 +141,9 @@ The bank uses the existing fence kit and Nigel as separate scale references. App
 
 ## Friday outside (2026-12-22, review open)
 
-Y / R calls her out of the pack, again sends her back (talking is X / T only since then). She never comes by herself (user). `flyer` in `massan.gd` is a second copy of her model: clip `Out` (44 passes, backwards for the return), then `Fly`; the way is a bow sideways under the flap and round Nigel's hair (`_update_flyer`). Size 0.36 at the opening, 0.76 outside (`OUT_SIZE`, `FLY_SIZE`; the user found full size too big for the pack). While she is out there is no Idle and the tail on the pack is inside. Called during the peek: she ducks first, then comes. Test aid: button 4 in `LANDSTALKER_GODOT_INPUT`.
+Y / R calls her out of the pack, again sends her back (talking is X / T only since then). She never comes by herself (user). She has ONE size everywhere, 0.76 of her model (`SCALE` in `recipes/friday/peek_times.py` = `PEEK_SCALE`): the user did not like her growing on the way out. `flyer` in `massan.gd` is a second copy of her model:
+
+- Clip `Out`, passes 0 .. 62 (`OUT_REL`): she crawls out in the space of her seat on the Pack bone (hands on the lip, flat under the flap, one knee over the lip), so it also fits while Nigel runs. Legs / wings are hidden while they are deep in the bag (passes 24 / 12), they would stick out of its bottom.
+- Then the game carries her body point (`BODY + OUT_AWAY`, printed by anim02.py) in a bow to her place, `Out` turns into pass 0 of `Fly` by pass 84. The return is the same backwards.
+- While she is out there is no Idle, and the tail on the pack is inside. Called during the peek: she ducks first, then comes. Test aid: button 4 in `LANDSTALKER_GODOT_INPUT`.
+- Known: for a few passes around the push-off the end of her tail passes through the side pocket.

@@ -75,9 +75,9 @@ var cut_queued := false               # B pressed during a cut: the next one fol
 const PEEK_IN := 60.0                 # from here on she can be seen
 const PEEK_OUT := 384.0               # she ducks away
 const PEEK_GONE := 404.0
-const PEEK_HIP := Vector3(-1.96, 2.50, 16.36)
+const PEEK_HIP := Vector3(-1.96, 2.50, 17.09)
 const PEEK_TURN := -100.0
-const PEEK_SCALE := 1.0              # her full size
+const PEEK_SCALE := 0.76             # her one size: peeking, crawling out, flying
 const PEEK_HIPS := 5.8               # her hip joint above her soles
 var friday: Node3D
 var friday_ap: AnimationPlayer
@@ -93,10 +93,12 @@ var fly_face := 0.0
 var fly_held := false
 var fly_test := false                 # button 4 of the input script
 var tail_in := 0.0                    # 0 = her tail hangs out of the pack, 1 = it is inside
-const OUT_WAIT := 14.0                # passes until the pack is open
-const OUT_LEN := 44.0
-const FLY_SIZE := 0.76                # outside a little smaller than the head in the pack suggests: else nobody believes she fits in (user)
-const OUT_SIZE := 0.36                # at the opening
+const OUT_WAIT := 10.0                # passes until the pack is open
+const OUT_REL := 62.0                 # clip Out: she crawls until here (in the space of her seat), then the game carries her
+const OUT_END := 84.0                 # the clip has become pass 0 of Fly
+const FLIGHT := 46.0                  # passes from the pack to her place
+const OUT_AWAY := Vector3(0, 4.70, 3.64)   # body point at the release, from the hips at rest (anim02.py prints it, Blender (x, y, z) -> (x, z, -y))
+const BODY := Vector3(0, PEEK_HIPS, 0)
 var friday_f := -1.0                  # her pass in the clip Peek, -1 = in the pack
 var idle_wait := 420                  # passes without input until the next Idle
 var idle_left := 420
@@ -621,9 +623,6 @@ func _call_friday() -> void:
 		fly_t = 0.0
 		fly_from = fly_pos
 
-func _pack_mouth() -> Vector3:            # her chest at the lip of the pack
-	return world.global_transform.affine_inverse() * (friday.global_transform * Vector3(0, 8.6, 0))
-
 func _hover_place() -> Vector3:           # over Nigel's right shoulder, a little in front
 	var f := Vector3(sin(facing), 0, cos(facing))
 	return Vector3(pos.x - ORIGIN.x, pos.z + FLOOR + 20.0, pos.y - ORIGIN.y) + Vector3(-f.z, 0, f.x) * 15.0 + f * 4.0
@@ -645,44 +644,67 @@ func _update_flyer() -> void:
 		flyer.visible = false
 		return
 	fly_t += 1.0
-	var way := 1.0                        # 0 = in the pack, 1 = beside Nigel
-	var goal := _hover_place()
+	var goal := _hover_place() + Vector3(0, PEEK_HIPS * PEEK_SCALE, 0)   # where her body belongs
+	var f := -1.0                         # pass of the way out: up to OUT_REL crawling, then flying
 	if fly_mode == "out":
-		way = clampf((fly_t - OUT_WAIT) / OUT_LEN, 0.0, 1.0)
-		if way >= 1.0:
+		f = fly_t - OUT_WAIT
+		if f >= OUT_REL + FLIGHT:
 			fly_mode = "hover"
 			fly_t = 0.0
+			f = -1.0
 	elif fly_mode == "back":
-		way = 1.0 - clampf(fly_t / OUT_LEN, 0.0, 1.0)
-		goal = fly_from.lerp(goal, 0.5)
-		if way <= 0.0:
+		f = OUT_REL + FLIGHT - fly_t
+		if f <= 0.0:
 			fly_mode = ""
 			flyer.visible = false
 			return
+		if f > OUT_REL:
+			goal = fly_from
+	var seat := world.global_transform.affine_inverse() * friday.global_transform
 	var before := fly_pos
-	if fly_mode == "hover" and fly_t > 0.0:
+	var turn := Basis.IDENTITY
+	if fly_mode == "hover":
 		fly_pos = fly_pos.lerp(goal + Vector3(pos.x - prev_pos.x, 0, pos.y - prev_pos.y) * 9.0, 0.085)   # looks ahead, else she hangs in Nigel's hair when he runs
-	else:                                 # sideways out under the flap, then in a bow up to her place: never through the flap or Nigel's hair
-		var f := Vector3(sin(facing), 0, cos(facing))
-		var side := Vector3(-f.z, 0, f.x)
-		var w := smoothstep(0.0, 1.0, way) * 0.6 + way * 0.4
-		var chest := _pack_mouth().bezier_interpolate(_pack_mouth() + side * 14.0 - f * 6.0 + Vector3(0, 7.0, 0), goal + side * 7.0 - f * 9.0 + Vector3(0, 2.0, 0), goal + Vector3(0, 8.6, 0), w)
-		fly_pos = chest - Vector3(0, 8.6, 0)
-	fly_vel = fly_vel.lerp(fly_pos - before, 0.2) if fly_t > 1.0 or fly_mode == "hover" else Vector3.ZERO
-	flyer.visible = way > 0.02
-	var size := lerpf(OUT_SIZE, FLY_SIZE, smoothstep(0.05, 0.75, way))   # slim and small through the opening, grows on the way
-	var look := facing + 0.55 if fly_vel.length() < 0.5 else atan2(fly_vel.x, fly_vel.z)   # beside him half turned to him, on the way where she flies
+	elif f >= 0.0 and f <= OUT_REL:       # on the pack: exactly in its space, the hands stay on the lip
+		flyer.visible = true
+		flyer.transform = seat
+		fly_pos = seat * (BODY + OUT_AWAY)
+		fly_vel = Vector3.ZERO
+		fly_face = seat.basis.get_euler().y
+		_flyer_clip("Out", f)
+		return
+	var w := 1.0
+	if f > OUT_REL:                       # a bow out to the side and up, never through the flap or Nigel's hair
+		w = (f - OUT_REL) / FLIGHT
+		w = lerpf(w, smoothstep(0.0, 1.0, w), 0.45)
+		var h := Vector3(sin(facing), 0, cos(facing))
+		var side := Vector3(-h.z, 0, h.x)
+		var from := seat * (BODY + OUT_AWAY)
+		fly_pos = from.bezier_interpolate(from + side * 13.0 - h * 4.0 + Vector3(0, 2.0, 0), goal + side * 6.0 - h * 7.0 - Vector3(0, 3.0, 0), goal, w)
+	fly_vel = fly_vel.lerp(fly_pos - before, 0.2)
+	var look := facing + 0.55 if fly_vel.length() < 0.5 or fly_mode == "back" else atan2(fly_vel.x, fly_vel.z)   # beside him half turned to him, on the way where she flies
 	fly_face = lerp_angle(fly_face, look, 0.12)
-	flyer.basis = Basis(Vector3.UP, fly_face) * Basis(Vector3.RIGHT, clampf(Vector2(fly_vel.x, fly_vel.z).length() * 0.28, 0.0, 0.5)) * Basis.from_scale(Vector3.ONE * size)
-	flyer.position = fly_pos + Vector3(0, 8.6 * (1.0 - size), 0)
-	if way < 1.0:
-		if flyer_ap.current_animation != "Out":
-			flyer_ap.play("Out", 0.0, 0.0)
-		flyer_ap.seek(way * OUT_LEN / 60.0, true)
+	turn = Basis(Vector3.UP, fly_face) * Basis(Vector3.RIGHT, clampf(Vector2(fly_vel.x, fly_vel.z).length() * 0.28, 0.0, 0.5))
+	if f > OUT_REL:
+		turn = seat.basis.orthonormalized().slerp(turn.orthonormalized(), smoothstep(0.0, 0.6, w))
+	turn = turn * Basis.from_scale(Vector3.ONE * PEEK_SCALE)
+	var body := BODY
+	if f > OUT_REL and f < OUT_END:
+		body += OUT_AWAY
+	flyer.visible = true
+	flyer.transform = Transform3D(turn, fly_pos - turn * body)
+	if f > OUT_REL and f < OUT_END:
+		_flyer_clip("Out", f)
 	else:
-		if flyer_ap.current_animation != "Fly":
-			flyer_ap.play("Fly", 0.0, 0.0)
-		flyer_ap.seek(fmod(fly_t, 48.0) / 60.0, true)
+		_flyer_clip("Fly", fmod(f - OUT_END if f > 0.0 else OUT_REL + FLIGHT - OUT_END + fly_t, 48.0))
+
+func _flyer_clip(name: String, f: float) -> void:
+	if flyer_ap.current_animation != name:
+		flyer_ap.play(name, 0.0, 0.0)
+	flyer_ap.seek(maxf(f, 0.0) / 60.0, true)
+	for n in flyer.find_children("*", "MeshInstance3D", true, false):   # deep in the bag nobody sees them, but they would stick out of the bottom (measured)
+		var part := str(n.name).to_lower()
+		n.visible = name != "Out" or not ((part.contains("legs") and f < 24.0) or (part.contains("wings") and f < 12.0))
 
 func _pose_friday() -> void:
 	if friday == null:
@@ -696,7 +718,7 @@ func _pose_friday() -> void:
 	friday.visible = friday_f >= PEEK_IN + 2.0 and friday_f <= PEEK_GONE
 	# the other clips have the pack closed: keep it open until she is down, then close it softly (cushions first, then the flap)
 	var bag := 0.0
-	var open := (fly_mode == "out" and fly_t < OUT_WAIT + 24.0) or (fly_mode == "back" and fly_t > 4.0)   # she flies out or comes home
+	var open := (fly_mode == "out" and fly_t < OUT_WAIT + OUT_REL + 14.0) or (fly_mode == "back" and fly_t > 4.0)   # she flies out or comes home
 	if open and clip != "Idle":
 		for e in flap_parts:
 			e[2] = move_toward(e[2], 1.0, 0.085)
