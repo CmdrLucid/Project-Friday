@@ -396,7 +396,9 @@ def arms():
         # the huge puffed sleeve: gathered at the shoulder seam and into a band above the elbow
         sculpt.group = 'Puff%d' % s
         c0 = sh+u*.75+V((s*1.15, 0, .35))
-        e1 = thumb
+        off = (c0-sh)-u*(c0-sh).dot(u)                   # the ball sits outside the arm's axis, its lower end must close round the arm (user 2026-12-23)
+        long_ = .74*PUFF
+        e1 = (thumb-u*thumb.dot(u)).normalized()
         e2 = u.cross(e1).normalized()
         m, n = 12, 84
         rows = []
@@ -407,17 +409,21 @@ def arms():
                 b = tau*j/n
                 gather = abs(cos(a))**2.2
                 q = sin(a)**.82*(1+.055*cos(18*b)*gather) if 0 < i < m else 0
-                p = c0-u*cos(a)*PUFF*.86+(e1*cos(b)*.97+e2*sin(b)*1.03)*q*PUFF
+                w_ = max(0, min(1, (a/pi-.42)/.46)); w_ = w_*w_*(3-2*w_)
+                p = c0-off*w_-u*cos(a)*long_+(e1*cos(b)*.97+e2*sin(b)*1.03)*q*PUFF
                 row.append(sculpt.vertex(p, coat, (1-.52*stripes(b, 14, .085)*min(1, sin(a)*2.2))*(1+.13*cos(18*b)*gather+.16*max(0, (p-c0).normalized().dot(V((s*.35, -.5, .79))))**3)))
             rows.append(row)
         sculpt.mesh.surface(rows)
-        b0 = c0+u*PUFF*.72
-        line(coat, [(*b0, 0), (*(b0+u*.05), 1.62), (*(b0+u*.35), 1.72), (*(b0+u*1.0), 1.66), (*(b0+u*1.25), 1.5), (*(b0+u*1.3), 0)], thumb, 28, 2)
+        b0 = c0-off+u*long_*.84
+        line(coat, [(*b0, 0), (*(b0+u*.05), 1.56), (*(b0+u*.3), 1.68), (*(b0+u*.85), 1.62), (*(b0+u*1.08), 1.44), (*(b0+u*1.12), 1.2), (*(b0+u*1.0), 0)], thumb, 28, 2)
+
+
+RAPIER = (V((4.35, -2.35, 11.7)), V((.24, .30, -.92)).normalized())
 
 
 def rapier():
     sculpt.group = 'Rapier'
-    a, d = V((4.35, -2.35, 11.7)), V((.24, .30, -.92)).normalized()                      # mouth of the scabbard, its direction: down, out and a little back
+    a, d = RAPIER                      # mouth of the scabbard, its direction: down, out and a little back
     side = d.cross(Y).normalized()
     front = d.cross(side).normalized()
     if front.y > 0:
@@ -434,6 +440,9 @@ def rapier():
     line(leather, [(*(a+d*.2), 0), (*(a+d*.25), .74, .5), (*(a+d*1.5), .72, .48), (*(a+d*1.55), 0)], side, 14, 2)
     for h in (.3, 1.4):
         line(gold, [(*(a+d*h), 0), (*(a+d*(h+.02)), .82, .57), (*(a+d*(h+.22)), .82, .57), (*(a+d*(h+.24)), 0)], side, 14, 1)
+    # the sword itself is a group of its own: he draws it in the fight (duke_moves.py); its blade stands inside the scabbard
+    sculpt.group = 'Sword'
+    line('e8ecf2', [(*(a+d*.1), 0), (*(a+d*.15), .30, .15), (*(a+d*4), .26, .13), (*(a+d*8.6), .17, .10), (*(a+d*10.2), 0)], side, 8, 2)
     # the cup, open towards the hand
     turned(gold, [(.35, 0), (.33, .5), (.12, 1.15), (-.35, 1.75), (-.95, 2.08), (-1.45, 2.16), (-1.6, 2.26), (-1.72, 2.2), (-1.66, 2.02), (-1.4, 1.94), (-.9, 1.84), (-.3, 1.5), (.05, .95), (.12, 0)])
     # grip with silver wire, pommel with the red stone, knuckle bow
@@ -447,6 +456,7 @@ def rapier():
     egg('f3a7b2', p+front*1.0+V((-.14, 0, .16)), (.11, .07, .11), n=8, r=5)
     bow = [a+d*h+front*r_ for h, r_ in ((-1.55, 2.15), (-2.3, 2.55), (-3.3, 2.45), (-4.2, 1.75), (-4.75, .75))]
     line(gold, [(*bow[0], 0)]+[(*q, .26, .17) for q in bow]+[(*(bow[-1]-front*.3), 0)], side, 9, 4)
+    sculpt.group = 'Rapier'
     line(leather, [(3.3, -2.35, 12.3, 0), (3.6, -2.75, 12.15, .14, .34), (4.1, -2.75, 11.7, .14, .34), (4.4, -2.5, 11.2, 0)], Z, 8, 3)
 
 

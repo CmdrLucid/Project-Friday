@@ -8,6 +8,7 @@ const KINDS := {
 	"Jewel": {"colour": Color(1.0, 0.20, 0.14), "wild": 0.0},
 	"Blue": {"colour": Color(0.45, 0.68, 1.0), "wild": 0.0},
 	"Lava": {"colour": Color(1.0, 0.36, 0.08), "wild": 0.0},
+	"Sun": {"colour": Color(1.0, 0.76, 0.42), "wild": 0.0},      # the Sun Stone: size 6 = lying alone, 20 = in the lighthouse, 40 = in the lantern room
 	"Lantern": {"colour": Color(1.0, 0.72, 0.36), "wild": 0.0}}
 const LAMPS := 32                     # render layer: a stand throws no shadow in the light of a fire (its own bowl would darken the whole floor), but in the sun
 const SHADOWS := 2                    # so many fires of a place throw shadows, every one costs a picture of the room from six sides
@@ -135,6 +136,9 @@ func _build(model: Node3D, marks: Array) -> void:
 		"Blue":
 			strong = 1.6
 			light.omni_range = 6.0
+		"Sun":
+			strong = 1.0 + 0.06 * size
+			light.omni_range = 3.0 + 0.24 * size
 		"Lantern":
 			strong = 1.3
 			light.omni_range = 4.2

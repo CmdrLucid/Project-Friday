@@ -12,6 +12,7 @@ from joinery import plain, own, use, iron, gold, brass
 from sculptkit import Clay, box_uv, shade_uv, ramp_map
 from wallkit import sweep, arch_path, fill, disc
 from stonemaps import field_stones, brickwork
+from townkit import part, lamp, sun_stone, glow
 from mathutils import Vector, Matrix
 G.start(); G.SMALL = True; objs = []; V3 = Vector; ONLY = os.environ.get("ONLY", "")
 def done(P, marks=(), sharp=45): o = P.build(sharp); G.export(o, P.name, marks); objs.append(o)
@@ -75,8 +76,8 @@ def roof(P, w, z0, z1, slot, n=12):     # four sided roof in courses of tiles, e
     P.face([V3((-w, -w, z0)), V3((-w, w, z0)), V3((w, w, z0)), V3((w, -w, z0))], [(0, 0), (0, 3), (3, 3), (3, 0)], P.m("dark"))
 def door_dark(P, x, yc, w, z0, zs, rise, st, side="+x"):
     M = Matrix.Translation((x, yc, z0)) @ Matrix.Rotation(math.pi / 2 if side == "+x" else 0, 4, "Z"); i = len(P.v); q = arch_path(w, 0, zs, rise, 12); fill(P, q, 0.25, plain(P, "hole_dark", (16, 15, 17), 0.98, 0, 0.1, 6)); sweep(P, q[::-1], [(-0.6, 0), (2.6, 0), (2.4, 1.4), (1.4, 2.2), (-0.6, 1.6)][::-1], st); P.v[i:] = [tuple(M @ V3(v)) for v in P.v[i:]]
-def lighthouse():
-    P = Piece("Lighthouse", 9); s = own(P, "light_stone", lambda: field_stones("light_stone", (196, 196, 186), (112, 112, 88), 5.2, 3)); p2 = plain(P, "light_plaster", (208, 208, 198), 0.9, 0, 0.12, 15, size=16); w = 23.4
+def lighthouse(dark=False):
+    P = Piece("Lighthouse_Dark" if dark else "Lighthouse", 9); s = own(P, "light_stone", lambda: field_stones("light_stone", (196, 196, 186), (112, 112, 88), 5.2, 3)); p2 = plain(P, "light_plaster", (208, 208, 198), 0.9, 0, 0.12, 15, size=16); w = 23.4
     P.box(-24, 24, -24, 24, 0, 5, 0.9, s, "z", 32); P.box(-w, w, -w, w, 4.8, 116, 1.4, s, "z", 32); P.box(-24, 24, -24, 24, 115.4, 118.4, 0.8, p2, "x", 32)
     for t in range(4): M = Matrix.Rotation(math.pi / 2 * t, 4, "Z"); P.box(-24, 24 - 3, -24, -21, 118, 127, 0.7, p2, "x", 32, M=M)
     f = own(P, "light_floor", lambda: field_stones("light_floor", (120, 122, 86), (70, 76, 48), 6.5, 5, n=256, moss=(60, 112, 62))); P.box(-21.2, 21.2, -21.2, 21.2, 117, 119.2, 0.2, f, "x", 32)
@@ -92,12 +93,16 @@ def lighthouse():
         P.v[i:] = [tuple(M @ V3(v)) for v in P.v[i:]]
     def tiles(): p = Paint(16, 16, (134, 136, 128), 24, 0.10, 16); r = np.random.default_rng(2); j = (p.y / 4).astype(int); xs = (p.x + (j % 2) * 2) % 16; i = (xs / 4).astype(int); T = r.uniform(0.78, 1.18, (4, 4))[j % 4, i]; u = xs % 4 - 2; v = p.y % 4; e = v - (0.5 + 0.5 * (np.abs(u) / 2) ** 2.5 * 1.6); p.c *= (T * (0.82 + 0.10 * v))[..., None]; p.fill(np.minimum(np.abs(e), 9) - 0.22, (46, 48, 40), 0.12); p.fill(np.abs(np.abs(u) - 2) - 0.10 + 9 * (v < 1.4), (60, 62, 52), 0.1); return material("roof_tiles", p.c, 0.85)
     roof(P, 25, 160.4, 182, own(P, "roof_tiles", tiles)); P.blob((0, 0, 182.6), 1.5, p2, n=12, m=8)
-    ir = plain(P, "iron2", (72, 74, 80), 0.42, 0.35, 0.10, 4); P.box(-6, 6, -6, 6, 119, 122.4, 0.6, p2, "x"); co = plain(P, "coal2", (120, 34, 12), 0.95, 0, 0.45, 11, ((255, 52, 6), 0.55)); P.lathe((0, 0, 122.2), [(3.6, 0), (4.0, 1.4), (6.4, 3.6), (6.8, 4.6), (6.2, 4.6)], ir, 24); P.lathe((0, 0, 122.2), [(6.3, 4.5), (4.8, 2.8), (0.02, 2.6)], plain(P, "soot", (34, 27, 24), 0.98, 0, 0.2, 62), 20)
-    for k in range(10): a = tau * k / 10; q = 3.6 if k % 3 else 1.0; P.blob((q * math.cos(a), q * math.sin(a), 125.6), 1.6, co, (1, 1, 0.75), 8, 5, 0.15)
+    k = 39.0 / 141.0                   # the lantern of rooms 627 / 628 at the size of the town map (user 2026-12-23: the Sun Stone in its glass, no fire); while it is stolen: broken glass, no stone
+    with part(P, Matrix.Translation((0, 0, 118.9)) @ Matrix.Scale(k, 4)):
+        lamp(P, dark, 32)
+        if not dark:
+            with part(P, Matrix.Translation((0, 0, 25.2)) @ Matrix.Scale(1.5, 4)): sun_stone(P)
+            glow(P)
     sky = plain(P, "tower_glass", (62, 150, 240), 0.08, 0, 0.05, 17, ((60, 150, 255), 0.35))
     for z in (28, 76):       # the two niches with a blue pane
         q = arch_path(9.0, z, z + 9, 4.4, 12); i = len(P.v); fill(P, q, 0.4, sky); sweep(P, q[::-1], [(-0.8, 0), (2.4, 0), (2.2, 1.4), (1.2, 2.0), (-0.8, 1.4)][::-1], p2); P.box(-6.6, 6.6, -3.0, 0, z - 2.6, z, 0.6, p2, "x"); P.board(-0.4, 0.4, -0.9, 0, z, z + 13, "dark", "z", 0.15); P.board(-4.4, 4.4, -0.9, 0, z + 6.0, z + 6.8, "dark", "x", 0.15); P.v[i:] = [(x, y - w, h) for x, y, h in P.v[i:]]
-    door_dark(P, w, 0, 15, 0, 22, 7, p2); return P, [("Fire", (0, 0, 125.4), 17.0)]
+    door_dark(P, w, 0, 15, 0, 22, 7, p2); return P, [] if dark else [("Sun", (0, 0, 131), 20.0)]
 
 def rampart():
     P = Piece("Rampart_Tower", 11); b = own(P, "keep_brick", lambda: brickwork("keep_brick", (128, 128, 130), (34, 36, 38), 8, 4, 5, moss=(44, 84, 56))); s = plain(P, "keep_stone", (146, 146, 148), 0.9, 0, 0.13, 18, size=16); X, Y = 24, 32; P.box(-X, X, -Y, Y, 0, 222, 0.8, b, "z", 32); P.box(-X - 0.4, X + 0.4, -Y - 0.4, Y + 0.4, 0, 3.4, 0.7, s, "x", 32)
@@ -150,7 +155,7 @@ def tree(name, house):
     ap = plain(P, "apple", (196, 24, 16), 0.2, 0, 0.12, 24)
     for a, rad, z in ((-1.9, 96, 92), (-1.2, 78, 84), (-0.4, 104, 96), (0.5, 88, 86), (1.5, 98, 92), (2.4, 82, 84), (3.2, 104, 95), (-2.7, 70, 80)): q = V3((rad * math.cos(a), rad * math.sin(a), z)); P.blob(q, 4.6, ap, (1, 1, 0.92), 14, 9); P.tube([q + V3((0, 0, 3.8)), q + V3((0.6, 0, 7.5)), q + V3((0.2, 0, 13))], 0.5, P.m("dark"), 6)
     return P
-L = {"Water_Fall": lambda: fall("Water_Fall", 48, 175, False), "Lava_Fall": lambda: fall("Lava_Fall", 32, 149, True), "Fire_Demon": demon, "Great_Rug": rug, "Lighthouse": lighthouse, "Rampart_Tower": rampart, "Big_Tree": lambda: tree("Big_Tree", False), "Tree_House": lambda: tree("Tree_House", True)}
+L = {"Water_Fall": lambda: fall("Water_Fall", 48, 175, False), "Lava_Fall": lambda: fall("Lava_Fall", 32, 149, True), "Fire_Demon": demon, "Great_Rug": rug, "Lighthouse": lighthouse, "Lighthouse_Dark": lambda: lighthouse(True), "Rampart_Tower": rampart, "Big_Tree": lambda: tree("Big_Tree", False), "Tree_House": lambda: tree("Tree_House", True)}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); P, m = P if isinstance(P, tuple) else (P, ()); done(P, m)
