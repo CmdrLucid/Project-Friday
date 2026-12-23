@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-886
   - newest status entries: 26 2026-12-23 session 7, part 5 (3D remake only, in dev, scr...; 27 2026-12-23 session 8, part 2 (3D remake only, in dev, sti...; 28 2026-12-23 session 7, part 4 (3D remake only, in dev, scr...; 29 2026-12-23 session 7, part 3 (classic title + 3D remake,...; 30 2026-12-23 session 8 (3D remake only, in dev, scripted ru...; 31 2026-12-23 session 7, part 2 (3D remake only, in dev, scr...; 32 2026-12-23 session 7 (3D remake only, in dev, scripted ru...; 33 2026-12-23 session 6 (3D remake only, in dev, NOT played;...
 - 2. Environment and working rules (do not ask the user again): lines 887-906
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 907-1191
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1192-1296
-- 5. Debug playbook (what worked): lines 1297-1314
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1308
-- 6. Landstalker facts used so far: lines 1315-1323
-- Symbol rule (keep the code human readable; needed for modding): lines 1324-1340
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1334
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 907-1193
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1194-1298
+- 5. Debug playbook (what worked): lines 1299-1316
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1310
+- 6. Landstalker facts used so far: lines 1317-1325
+- Symbol rule (keep the code human readable; needed for modding): lines 1326-1342
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1336
 
 <!-- /TOC -->
 
@@ -992,6 +992,8 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 | Russian island map (inn) label 'Д е с': half the place name with blanks (GitHub #18) | IslandMap_InitTextBuffer $03EB0E copies the PrintStringDirect loop (one byte per character); LK_LGWNAME v1 only hooked PrintStringDirect | LK_LGWNAME v3 (patch_lang.py lk_lg_h_imt), verified with LANDSTALKER_IMAP_AT | HANDOFF 0a541 |
 | Picture tears at the bottom ~50 rows while walking / sprinting (GPU light on), user rec_20261128_1023 | present shader okAt sampled the light class texture (288 rows since LK_LTTOPSIL v1) as 224 rows: rows >= ~174 never took the sharp smooth-scroll shift | LK_SSCLS v1 (patch_gpu.py: row (ry+0.5)/288) | HANDOFF 0a540 |
 |---|---|---|---|
+| (remake) dark blotches on faces, manes and shoulders of the bears, a white sleeve looks grey | colour picture on a bump node: Blender exports it as normalTexture (48 glb files); not a shadow | `main.gd _drop_false_relief`: normal map off when it is the same image as the colour (2026-12-23) |
+| (remake) sea of the harbour in two blues with straight edges | outdoor_ground still built its own lake and the far ground plate lay under the see-through sea | no lake and no plate in rooms with "docks" (2026-12-23) |
 | Sword glow hard vertical stripes on cliffs below diagonal / stepped walkway edges; bright line at the joint of two blocks in one wall plane | 1-cell +x faces of a saw-tooth of edge blocks; two separate solids meeting in one plane | notch wedges (proxy_cliff_rooms.py notch_ops); closed solids without inner faces / one piece per plane | HANDOFF 0a536 (2026-11-27 night) |
 | Nigel's jump shadow vanished on the stump he jumps onto (room 430, user rec_20261127_1415) | the jump-aid shadow skips every sprite pixel; the stumps are sprites | LK_SHPLAT v1 (patch_shadow + patch_lights lk_o_shent): it may darken the sprite pixels of the platform under Nigel, clipped to its top face | HANDOFF 0a535 |
 | Night: a day-bright patch at the foot of a cliff after a deep light floor (room 226 test at -160) | the GPU / CPU view ray stopped at a fixed -40 | LK_RAYZMIN v1: down to the room's lowest light height - 8 | HANDOFF 0a535 |

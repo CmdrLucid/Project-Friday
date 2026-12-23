@@ -2901,3 +2901,9 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Godot test aids: `LANDSTALKER_GODOT_EXTRA` (pieces of a JSON file in a room), button 6 of `LANDSTALKER_GODOT_INPUT` (jump held + hands). Scripts ~/Project-Friday-Test/lktest/kleinkram/arbeit: raum.sh NAME ROOM START INPUT [YAW PITCH DIST PASSES] (SEQ=1 = every pass), blatt.py (passes on one sheet), katalog.py (all cut-outs of the editor + sprites/), gross.py (sprites with a ruler), herzog.py (figure frames of an entity type), duke_blatt.py.
 - Regression: 26 GLBs of massan_deco / massan_household byte-identical after moving shared shapes into lib/wallkit.py + vasepot.py; a purchase in shop 596, village, training and orc ground run without script errors.
 
+## Session 2026-12-23, session 7 parts 3 to 5: title choice, file select, Gumi, harbour (Deck, Opus lead; classic build + Godot)
+- Build: build/landstalker with LK_TPICK v1 (patch_titlepick.py), zigbuild. Headless: pictures 1015 / 1040 / 1100 / 1470 / 1580 after START identical with `LANDSTALKER_REMAKE_START=0` and with the choice; RIGHT + START ends the program ('shutdown complete') and runs the starter; START on Classic goes on. Chain title -> Godot file select -> title -> file select run twice with the real starter. Input scripts: `1000 0008 / 1010 0000 / 1100 0080` = right, start.
+- Working on a patch without a full rebuild: cut its block out of `.deps/genrecomp`, run the one patch again, zigbuild (24 s).
+- Godot driver from outside the repo: `godot --path remake/godot --script /abs/driver.gd` (extends SceneTree, change_scene_to_file, Input.parse_input_event, materials / lights changed at a given picture): how the false relief of the bears and the second blue of the harbour were found.
+- Remake, checked by script: HANDOFF 0a796, 0a797, 0a799.
+

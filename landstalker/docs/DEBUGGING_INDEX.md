@@ -369,3 +369,4 @@
 - L2884: 2026-12-22 (sixth room editor session): open points and the untested list (Deck; scripted editor, dummy-video game runs with RAM dumps; NOT played)
 - L2894: Remake: Pockets in room 600 (2026-12-22, HANDOFF 0a783)
 - L2899: Session 2026-12-22 night 7 to 2026-12-23: 3D remake objects, the thrown vase (Deck, Opus lead; the original game untouched, no build)
+- L2904: Session 2026-12-23, session 7 parts 3 to 5: title choice, file select, Gumi, harbour (Deck, Opus lead; classic build + Godot)
