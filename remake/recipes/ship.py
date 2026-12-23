@@ -4,10 +4,10 @@ Measured on the drawing 493 (a point of the picture is fixed only along (1, 1, 1
   decks: stern 32 (y 98 .. 162), waist 0 (y 18 .. 98), the STEP y 2 .. 18 = a row of eight barrels 16 high, main deck 32 to the stem at y -139
   side beams 16 x 16 with a sunk field on top and a rolled nose with a red snail: long one z 27 (y -88 .. stern), second z 42 (nose y 88), third z 58 (nose y 119) round the stern on curved brackets
   bow: lower beam z 28 and upper beam z 52 (ends in a roll, y -107) on small brackets; mast r 7.5 up to 272, head to 288; sail 97 wide between the yards z 252 and 57, three bows
-OURS (hidden in the drawing): port side, stern wall, inside of the bow, the mast stands in the middle (drawn 16 further to port).  Figurehead = recipes/figurehead_493 (approved drawing study), thinned."""
+OURS (hidden in the drawing): port side, stern wall, inside of the bow, the mast stands in the middle (drawn 16 further to port).  Figurehead = recipes/figurehead.py."""
 import math, os, sys
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "lib"))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, "..", "lib"), HERE]
 import bpy
 import gameprop as G, homeprops as HP
 from gameprop import Paint, material, smooth_path
@@ -32,7 +32,6 @@ goldw = lambda P: own(P, "ship_beam", lambda: G.wood("ship_beam", (208, 124, 42)
 darkw = lambda P: own(P, "ship_dark", lambda: G.wood("ship_dark", (92, 58, 28), 4, 64, 256, 0.8, 1.0))
 red = lambda P: plain(P, "ship_red", (188, 28, 14), 0.42, 0, 0.07, 65)
 yel = lambda P: plain(P, "ship_gilt", (236, 176, 62), 0.38, 0.15, 0.06, 66)
-white = lambda P: plain(P, "ship_stone", (212, 212, 206), 0.7, 0, 0.08, 67)
 black = lambda P: plain(P, "ship_black", (34, 34, 38), 0.4, 0.2, 0.08, 68)
 def sailcloth(P):
     def make():
@@ -175,18 +174,7 @@ def rig(P):
     E = rows[0] + [r[-1] for r in rows[1:]] + rows[-1][:-1][::-1] + [r[0] for r in rows[1:-1]][::-1]; P.tube([q + V3((0, 0.35, 0)) for q in E], 0.62, P.m("rope"), 6, closed=True)      # bolt rope round the cloth
 
 # ---- figurehead ----------------------------------------------------------------------------------------------------------------------------------------------------
-def figurehead(P):
-    V = []; F = {}; c = None; s = white(P); g = yel(P)
-    for l in open(os.path.join(HERE, "..", "..", "landstalker", "data", "proxies", "ship_493_fig.obj")):
-        if l.startswith("v "): V.append(tuple(float(q) for q in l.split()[1:4]))
-        elif l[:2] in ("g ", "o "): c = l[2:].strip()
-        elif l.startswith("f "): F.setdefault(c, []).append([int(q.split("/")[0]) - 1 for q in l.split()[1:]])
-    for name, fs in F.items():
-        ids = sorted({i for f in fs for i in f}); m = {i: k for k, i in enumerate(ids)}; me = bpy.data.meshes.new(name); me.from_pydata([(V[i][0] - 646, 690 - V[i][1], V[i][2]) for i in ids], [], [tuple(m[i] for i in f)[::-1] for f in fs]); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
-        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=0.004); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode="OBJECT")
-        d = o.modifiers.new("D", "DECIMATE"); d.ratio = {"spear": 0.4, "head": 0.42, "body": 0.32, "dress": 0.26}.get(name, 0.24); bpy.ops.object.modifier_apply(modifier="D"); q = Matrix.Translation((0, -2.5, -1.0))
-        for p in o.data.polygons: pts = [q @ o.data.vertices[i].co for i in p.vertices]; P.face(pts, [(v.y / 16, v.z / 16) for v in pts], g if name == "spear" else s)
-        bpy.data.objects.remove(o)
+from figurehead import figurehead         # her own recipe, faces and light baked there
 
 def ship():
     P = Piece("Ship", 9); hull(P); decks(P); rails(P); rig(P); figurehead(P); return P
