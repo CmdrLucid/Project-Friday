@@ -2907,3 +2907,7 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Godot driver from outside the repo: `godot --path remake/godot --script /abs/driver.gd` (extends SceneTree, change_scene_to_file, Input.parse_input_event, materials / lights changed at a given picture): how the false relief of the bears and the second blue of the harbour were found.
 - Remake, checked by script: HANDOFF 0a796, 0a797, 0a799.
 
+## Session 2026-12-23, session 9 (remake: shrines; no change in the original game)
+- Rooms read from the ROM with `tools/romrender.py` / `roomgraph.py`: swamp shrine 0..30 (14 and 26 have no doors: rooms one falls into), way 440 431 436 432 433, doors 433 -> 5 (closed, bits NW + closed) and -> 11; waterfall shrine 174..182 behind 426 -> 177. The type 0 record of room 0 is empty (see 0a705), no Miro there.
+- Idol Stone: `PostUseIdolStone $008C8E` = one SND_Rumble $59 (1.93 s recorded), tile swap 8, 30 frames, tile swap $10, g_Flags bit 6. $59 is silent when it is sent at frame 2100 of the headless title loop, loud at frame 300: `remake/tools/game_sounds.py` records it alone.
+- Scripted runs in Godot: all passages 425 426 431 432 433 436 440 ok; gate shut -> used at (3, 14) -> open -> 432 -> back: still open. NOT played by the user, sound not judged.

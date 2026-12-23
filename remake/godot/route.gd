@@ -175,6 +175,7 @@ func _setup_gate() -> void:
 	if gate and _gate_open():
 		gate.visible = false
 	_bar_gate(not _gate_open())
+	print("route: the gate of the swamp shrine is %s here" % ("open" if _gate_open() else "shut"))
 	if OS.get_environment("LANDSTALKER_GODOT_IDOL") != "":      # test aid: uses the stone after so many passes
 		gate_test = int(OS.get_environment("LANDSTALKER_GODOT_IDOL"))
 
