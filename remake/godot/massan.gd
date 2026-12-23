@@ -354,6 +354,40 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 				g = maxf(g, top)
 	return g
 
+# Passages ONE cell wide (two rows of trees in the Greenmaze, user 2026-12-23: he must be able to walk through): the box is 14 wide, the gap 16, so without help
+# the stick has to hit the middle to a unit. Whoever walks against the edge beside such a gap is led into its middle; nothing changes at any other corner.
+const LANE_REACH := 10.0              # so far beside the middle he is still led in
+const LANE_PACE := 1.2                # sideways, units per pass at full stick
+var lane_help := OS.get_environment("LANDSTALKER_GODOT_LANE") != "0"   # test aid: 0 = without this help
+
+func _lane_open(c: Vector2i) -> bool:
+	var k = cells.get(c)
+	return k != null and not k[1] and k[0] <= pos.z + 0.01
+
+func _lane_shift(d: Vector2) -> Vector2:
+	var along_x := absf(d.x) >= absf(d.y)
+	var ahead := d.x if along_x else d.y
+	var beside := d.y if along_x else d.x
+	if absf(ahead) < 0.3 or absf(beside) > 0.8 * absf(ahead):
+		return Vector2.ZERO
+	var step := signf(ahead) * 2.0
+	if _ground_at(pos.x + (step if along_x else 0.0), pos.y + (0.0 if along_x else step), pos.z, false) != null:
+		return Vector2.ZERO               # the way is free
+	var front := floori(((pos.x if along_x else pos.y) + signf(ahead) * (HALF + 2.0)) / 16.0)
+	var at := pos.y if along_x else pos.x
+	var best := 1e9
+	for i: int in [-1, 0, 1]:
+		var c: int = floori(at / 16.0) + i
+		var way: float = c * 16.0 + 8.0 - at
+		var cell := func(k: int): return Vector2i(front, k) if along_x else Vector2i(k, front)
+		if absf(way) <= LANE_REACH and absf(way) < absf(best) and _lane_open(cell.call(c)) and not _lane_open(cell.call(c - 1)) and not _lane_open(cell.call(c + 1)):
+			best = way
+	if absf(best) > LANE_REACH or absf(best) < 0.01:
+		return Vector2.ZERO
+	var go := clampf(best, -LANE_PACE * d.length(), LANE_PACE * d.length())
+	var to := Vector2(0.0, go) if along_x else Vector2(go, 0.0)
+	return to if _ground_at(pos.x + to.x, pos.y + to.y, pos.z, false) != null and _npc_at(pos.x + to.x, pos.y + to.y, pos.z, {}) == null else Vector2.ZERO
+
 func _blocked_under(x: float, y: float) -> bool:
 	# Nigel stands on a blocked cell (a bush top) with ANY corner of his box: he may walk on along the bushes and walk
 	# off their edge (user 2026-12-21: he hung at the edge while his centre was already over the lower ground)
@@ -639,6 +673,12 @@ func _physics_process(_dt: float) -> void:
 		moving = false
 	var goal_v := d * SPEED * _load_pace() if moving else Vector2.ZERO
 	vel = vel.move_toward(goal_v, SPEED_UP if moving else SLOW_DOWN) if feel.run else goal_v
+	if lane_help and moving and not airborne:
+		var over := _lane_shift(d)
+		if over != Vector2.ZERO:
+			pos.x += over.x
+			pos.y += over.y
+			vel = Vector2(vel.x, 0.0) if over.x == 0.0 else Vector2(0.0, vel.y)
 	if vel.length() > 0.001:
 		if _ground_at(pos.x + vel.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + vel.x, pos.y, pos.z, {}) == null:
 			pos.x += vel.x

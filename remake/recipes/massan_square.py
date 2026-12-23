@@ -126,9 +126,7 @@ def trunk(pine):
             twig([Z*2,d*1.95+Z*3.86,d*4.85+Z*7.9],[1.04,.91,.65],0,6 if far else 9)
 
 
-# The slim pine stands beside passages ONE cell wide (Greenmaze, rooms 560..571): from the middle of the passage to the trunk are 16 units, Nigel's hands and sword take 10 of them
 PINE=[(6.5,11.9,10.5,11),(11.3,11.1,10.7,10),(16.2,9.52,10.6,9),(20.8,7.56,9.9,8),(25.1,5.63,8.7,7),(29.2,3.7,6.8,6)]
-PINE_SLIM=[(7.6,4.6,9.6,8),(11.6,5.5,10.4,8),(16.2,6.5,10.6,8),(20.8,6.2,9.9,7),(25.1,4.9,8.7,7),(29.2,3.4,6.8,6)]
 
 
 def pine(tiers=PINE):
@@ -530,12 +528,10 @@ def build(name,far_view):
     far=far_view
     rng=Random(592)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    home.materials=[swatch('Pine' if name=='Pine_Slim' else name)]
+    home.materials=[swatch(name)]
     mesh=home.Surface()
     if name=='Pine':
         pine()
-    elif name=='Pine_Slim':
-        pine(PINE_SLIM)
     elif name=='Bush':
         bush()
     elif name=='Shrub':

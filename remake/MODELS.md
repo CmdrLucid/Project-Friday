@@ -837,7 +837,8 @@ FINAL = with material, approved by the user.
 - The whip is there twice: loops (bone Coil) and a lash of 14 links (Lash00 ..); the absent one is shrunk into the fist. Lash = direction at the fist and at the tip per key frame (`LASH`), the tip comes later, that makes the swing. Dress panels: two joints each, turned every frame just as far as knees and heels need (`panels`; the panel is curved, its edges lie farther back).
 - The rig builds BOTH arms hanging (`FIST_ON_HIP = False`): with the bent arm as rest pose the elbow crumpled when it was straightened (stretch 5.6, now 2).
 
-## Slim pine for the Greenmaze (`remake/recipes/massan_square.py -- Pine_Slim`, 2026-12-23, waits for the user's OK)
-- User: Nigel must walk well between two rows of trees, for a later 3D Greenmaze. MEASURED on the height map + data/plants.json: rooms 560..571 have many passages exactly ONE cell wide between two trees (gap counts 1 cell 167, 2 cells 71; e.g. room 562 cells x 34..39, y 19). Middle of the passage to the trunk = 16 units; Nigel's half width 9.8 walking, 10.1 running (hands, sword, height 8..16).
-- The normal pine reaches 12.9 there: 5.8 units of him stand in the branches. Pine_Slim (same style and height 36, radius at most 6.8): free except 0.6 (walk) / 0.9 (run) at single branch tips. Use it ONLY for the trees beside a one cell passage, the rest of the forest keeps Pine.
-- Open for the maze: with a low camera the trees before Nigel hide him; outdoor trees do not fade yet (rooms fade their walls, godot/room.gd).
+## Passages of the Greenmaze (2026-12-23)
+- MEASURED on the height map + data/plants.json: rooms 560..571 have many passages exactly ONE cell wide between two trees (gap counts 1 cell 167, 2 cells 71). Trees block their CELL only, the model's size does not matter.
+- The user keeps the normal Pine there although branches touch Nigel ('Ich finde das hier schon okay'); a slim variant was built, shown and thrown away.
+- What counts is the box: 14 wide in a gap of 16, so the stick had to hit the middle to a unit. `massan.gd _lane_shift` leads him in from up to 10 units beside the middle, only at gaps ONE cell wide (test aid LANDSTALKER_GODOT_LANE=0 = without). Proof: scripted runs in `godot/maze.tscn` (own trial maze), Massan unchanged over 60 random stretches (same positions).
+- Open: with a low camera the trees before Nigel hide him; outdoor trees do not fade yet (rooms fade their walls, godot/room.gd).
