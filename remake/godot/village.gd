@@ -1,6 +1,7 @@
 extends "res://lock.gd"
 # Massan with its cave open. User 2026-12-22: the cave leads to the training ground for now (in the original it does not).
 const CAVE := Rect2(48, 330, 13, 44)  # height map units: cells (3, 21) and (3, 22)
+const SOUTH := Rect2(330, 595, 44, 40)       # the south exit, cells (21, 37) and (22, 37): out to room 424 (route.gd)
 # Houses that can be entered: room behind the door -> the door cell, where he comes out and the way out of the house (height map units / directions)
 const HOUSES := {
 	593: {"door": Rect2(158, 270, 17, 20), "at": Vector2(168, 280), "dir": Vector2(1, 0), "z": 0.0, "cell": Vector2i(10, 17)},     # house A
@@ -30,12 +31,17 @@ func _ready() -> void:
 			_place_hero()
 			target = _hero_point()
 			return
+	if journey.get("from", "") == "out424":
+		_arrive(Vector2(352, 602), Vector2(0, -1), 40)
+		return
 	if journey.has("from"):
 		_arrive(Vector2(58, 352), Vector2(1, 0), 30)
 
 func _pack() -> Dictionary:
 	var j := super()
 	j.from = "massan"
+	if leaving == "res://route.tscn":
+		j.out = 424
 	if to_room != 0:
 		j.room = to_room
 	j.merge({"hearts": journey.get("hearts", 4.0)})
@@ -52,7 +58,10 @@ func _physics_process(dt: float) -> void:
 	for n in HOUSES:
 		if HOUSES[n].door.has_point(at) and absf(pos.z - HOUSES[n].z) < 8.0:
 			house = n
-	if not inside and house == 0 and pos.x > 76.0:
+	if SOUTH.has_point(at):
+		if armed and leaving == "" and walk_left == 0:
+			_leave("res://route.tscn", Vector2(0, 1))
+	elif not inside and house == 0 and pos.x > 76.0:
 		armed = true
 	elif house != 0 and armed and leaving == "" and walk_left == 0:
 		to_room = house

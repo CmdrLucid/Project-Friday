@@ -67,6 +67,7 @@ const DOOR_NAMES := {Vector2i(10, 17): "house A", Vector2i(25, 23): "house B", V
 	Vector2i(3, 21): "the cave", Vector2i(3, 22): "the cave", Vector2i(21, 37): "the south exit", Vector2i(22, 37): "the south exit"}
 const ONCE := ["Idle", "Jump", "LeapL", "LeapR", "Slash", "SlashBack", "SlashDown", "Hit", "Death", "PickUp", "PutDown", "Throw", "CarryJump"]
 
+var cells_file := "rooms/room592_cells.json"   # route.gd: the map of its own room
 var cells := {}                       # Vector2i -> [h, blocked]
 var hero: Node3D
 var hero_ap: AnimationPlayer
@@ -182,26 +183,11 @@ var script_steps: Array = []          # test aid LANDSTALKER_GODOT_INPUT
 var pass_no := 0
 var testing := false                  # test pictures / input scripts: real pad and keys are ignored
 
-func _ready() -> void:
-	if detail_mode == "":
-		detail_mode = "near"   # user 2026-12-21: no distance models in Massan (they pop when walking closer)
-	_parse_shot()
-	_build_environment()
-	_build_sky()
-	world = Node3D.new()
-	world.scale = Vector3.ONE / CELL
-	add_child(world)
-	_build_ground()
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if base == "":
-		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
-	var missing := []
+func _scene_items(base: String, missing: Array) -> Dictionary:      # what stands in the place: items (file, pos in cells, height, yaw, scale), start = where Nigel stands; route.gd has its own
 	var start := Vector2(112, 356)
 	var layout_path := base.path_join("massan_square/MassanTerrain.json")
-	var cells_path := base.path_join("rooms/room592_cells.json")
-	for p in [layout_path, cells_path]:
-		if not FileAccess.file_exists(p):
-			missing.append(p)
+	if not FileAccess.file_exists(layout_path):
+		missing.append(layout_path)
 	var items := []
 	# Both pieces share the layout origin. MassanPlateau already includes the south bank.
 	for name in ["MassanPlateau", "MassanRidge", "Steps"]:   # Steps = the approved log-stump stairs (recipes/massan_steps.py)
@@ -218,6 +204,29 @@ func _ready() -> void:
 	# user 2026-12-21: close the palisade behind the inn (G); the original leaves cells 16..19 of the north row open
 	for x in range(16, 20):
 		items.append({"file": "massan_square/%s.glb" % ("FenceB" if x % 2 else "Fence"), "pos": Vector2(x * 16 + 8 - ORIGIN.x, 40 - ORIGIN.y) / CELL, "height": 96.0 / CELL, "yaw": 180.0, "anim": ""})
+	return {"items": items, "start": start}
+
+func _ready() -> void:
+	if detail_mode == "":
+		detail_mode = "near"   # user 2026-12-21: no distance models in Massan (they pop when walking closer)
+	_parse_shot()
+	_build_environment()
+	_build_sky()
+	world = Node3D.new()
+	world.scale = Vector3.ONE / CELL
+	add_child(world)
+	_build_ground()
+	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+	if base == "":
+		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var missing := []
+	var start := Vector2(112, 356)
+	var cells_path := base.path_join(cells_file)
+	if not FileAccess.file_exists(cells_path):
+		missing.append(cells_path)
+	var scene := _scene_items(base, missing)
+	var items: Array = scene.items
+	start = scene.get("start", start)
 	_mark_hedges(items)
 	for e in items:
 		var n := _model(base, e)
@@ -227,6 +236,7 @@ func _ready() -> void:
 			continue
 		n.position = Vector3(e.pos.x * CELL, e.height * CELL, e.pos.y * CELL)
 		n.rotation_degrees.y = e.yaw
+		n.scale *= float(e.get("scale", 1.0))
 		world.add_child(n)
 		for key in e.get("joins", []):
 			for part in n.find_children("*", "MeshInstance3D", true, false):
@@ -238,7 +248,7 @@ func _ready() -> void:
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cells_path))
 		for c in data.cells:
 			cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, int(c[3]) != 0]
-		for x in range(16, 20):   # the closed palisade gap (see above) is a wall
+		for x in (range(16, 20) if cells_file.contains("592") else []):   # the closed palisade gap (see above) is a wall
 			var k := Vector2i(x, 2)
 			if cells.has(k):
 				cells[k] = [cells[k][0] + 64.0, true]

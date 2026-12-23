@@ -903,3 +903,13 @@ FINAL = with material, approved by the user.
 - The whole town as a still scene: `~/Project-Friday-Test/lktest/stadtmauer/arbeit/stadt.py` -> stadt.json (all places in game coordinates), launcher `~/Project-Friday-Test/Stadt_Ansehen.sh`. 69 pictures per second on the Deck with another Blender running.
 - Viewer: the pitch of LANDSTALKER_GODOT_SHOT is NEGATIVE for a look from above (positive values are clamped to 5 degrees); LANDSTALKER_GODOT_DOF=0 = no blur far away.
 - Next: make 632 walkable (place.gd / massan.gd know only Massan and its rooms), then the inhabitants.
+
+## The way from Massan to Mercator, stage 1 (`remake/tools/outdoor_room.py`, `remake/recipes/outdoor_ground.py`, `remake/lib/groundkit.py`, `remake/godot/route.gd`; 2026-12-23, scripted runs only, NOT played by the user yet)
+- Wish of the user: the whole way with the links between the rooms, now with a fade, later seamless; look at the map of the original (`landstalker/tools/worldmap/map_overworld.json`, hand places of all rooms in cells); fillers that never existed will be needed later.
+- Way on foot: 592 424 425 427 434 435 440 428 437 601 (Gumi) 453 452 449 445 446 451 450 448 447 455 456 454 (gate) 633 630/632. 18 different maps (434 435 = 427, 437 = 428, 452 = 453, 448 = 450, 456 = 446). From Massan to 456 the rooms lie 1 to 5 cells apart on the world map; between 456 and 454 is a hole of about 350 cells = the first filler.
+- `outdoor_room.py N` -> rooms/outN.json (LOCAL): kind and height of every cell, plants, exits, place on the world map, a ring of 9 cells with trees round the room (OURS: the original is black there). Rules: blocked cells drawn blue = water; gaps = water or rock by their picture; hedge tops are ground with a plant. Tried on all route maps, the coast (450) comes out right too; only 424 and 425 are built and looked at.
+- `outdoor_ground.py` (ROOM=N) -> outdoor_ground/OutN.glb (LOCAL): lawns, path, walls at steps, stream, rocks. Log_Bridge.glb is our own model.
+- 425: the drawing shows a high cliff between the upper path and the meadow, but both have the same floor height in the map; built as a low edge of rock (`ridge`), else it hides Nigel. Exits to 426 (waterfall shrine) and 532 are not built: a note appears.
+- `route.gd` = any outdoor room, change of room by place.gd; Massan's south exit is in village.gd; `_scene_items` in massan.gd is the hook for other places. Test aid LANDSTALKER_GODOT_OUT=N starts in a room. Scripted walk: lktest/weg/arbeit/lauf.py (path search -> input script).
+- 50 to 65 pictures per second on the Deck with another Blender running. Music stays Massan's (the way has piece 2, no file for it in Mods). No people or enemies on the way yet.
+

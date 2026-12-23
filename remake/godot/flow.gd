@@ -202,7 +202,7 @@ void fragment() {
 	SPECULAR = 0.1;
 }
 """
-const WORLD := {"harbour_cobble": 0.25, "city_brick": 0.25, "town_dirt": 0.125, "town_grass": 0.125}      # pictures per cell of the world: 0.25 = one picture on 4 cells (64 units)
+const WORLD := {"harbour_cobble": 0.25, "city_brick": 0.25, "town_dirt": 0.125, "town_grass": 0.125, "route_rock": 0.125}      # pictures per cell of the world: 0.25 = one picture on 4 cells (64 units)
 static var earth: Shader
 static var sea: Shader
 static var stream: Shader
@@ -274,7 +274,7 @@ static func fit(model: Node3D) -> void:
 				j.shader = stream
 				m.set_surface_override_material(i, j)
 				continue
-			if old != null and (old.resource_name == "flow_sea" or old.resource_name == "flow_moat"):
+			if old != null and (old.resource_name == "flow_sea" or old.resource_name in ["flow_moat", "flow_brook"]):
 				if sea == null:
 					sea = Shader.new()
 					sea.code = SEA
@@ -286,6 +286,12 @@ static func fit(model: Node3D) -> void:
 					w.set_shader_parameter("swell_c", Color(0.10, 0.36, 0.78))
 					w.set_shader_parameter("glint_c", Color(0.45, 0.76, 1.0))
 					w.set_shader_parameter("calm", 0.25)
+				if old.resource_name == "flow_brook":           # streams between the towns, as drawn in 424
+					w.set_shader_parameter("deep_c", Color(0.04, 0.27, 0.47))
+					w.set_shader_parameter("mid_c", Color(0.12, 0.43, 0.62))
+					w.set_shader_parameter("swell_c", Color(0.18, 0.50, 0.66))
+					w.set_shader_parameter("glint_c", Color(0.50, 0.86, 1.0))
+					w.set_shader_parameter("calm", 0.3)
 				m.set_surface_override_material(i, w)
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
