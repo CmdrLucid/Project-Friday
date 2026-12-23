@@ -135,3 +135,24 @@ def courses(P, wings, z0, z1, inset, slot, n=8, cap=None, step=0.8, ridge=0.9, s
         for a, b in hips: P.tube([a + (a - b) * 0.10 + V3((0, 0, 0.1)), b + V3((0, 0, 0.25))], [ridge * 1.15, ridge * 0.92], cap, 7)
     for a, b, c, e in wings: P.face([V3((a, b, z0)), V3((a, e, z0)), V3((c, e, z0)), V3((c, b, z0))], [(0, 0), (0, .3), (.3, .3), (.3, 0)], P.m("dark"))      # seen from below
     return S(inset)
+
+# ---- walls with openings --------------------------------------------------------------------------------------------------------------------------------
+def frame_of(a, b, z0):
+    """wall from a to b (x, y; the outside is on the right hand): local x along it, y inwards, z up -> matrix"""
+    e = (V3((b[0], b[1], 0)) - V3((a[0], a[1], 0))).normalized(); return Matrix(((e.x, -e.y, 0, a[0]), (e.y, e.x, 0, a[1]), (0, 0, 1, z0), (0, 0, 0, 1)))
+def wall(P, L, H, slot, holes=(), deep=1.6, scale=32.0, off=0.0, side=None, zoff=0.0):
+    """local wall 0..L, 0..H in the plane y = 0 with rectangular holes (x0, x1, z0, z1), their sides `deep` inwards"""
+    xs = sorted({0, L} | {q for h in holes for q in h[:2]}); zs = sorted({0, H} | {q for h in holes for q in h[2:4]}); uv = lambda x, z: ((x + off) / scale, (z + zoff) / scale)
+    for a, b in zip(xs, xs[1:]):
+        run = None                                                  # as few pieces as possible: whole strips between the holes
+        for c, d in zip(zs, zs[1:]):
+            full = any(h[0] <= (a + b) / 2 <= h[1] and h[2] <= (c + d) / 2 <= h[3] for h in holes)
+            if full:
+                if run: P.face([V3((a, 0, run[0])), V3((b, 0, run[0])), V3((b, 0, run[1])), V3((a, 0, run[1]))], [uv(a, run[0]), uv(b, run[0]), uv(b, run[1]), uv(a, run[1])], slot)
+                run = None
+            else: run = (run[0], d) if run else (c, d)
+        if run: P.face([V3((a, 0, run[0])), V3((b, 0, run[0])), V3((b, 0, run[1])), V3((a, 0, run[1]))], [uv(a, run[0]), uv(b, run[0]), uv(b, run[1]), uv(a, run[1])], slot)
+    s = slot if side is None else side
+    for h in holes:
+        x0, x1, z0, z1 = h[:4]; q = h[4] if len(h) > 4 else deep; C = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+        for (a, c), (b, d) in zip(C, C[1:] + C[:1]): P.face([V3((a, q, c)), V3((b, q, d)), V3((b, 0, d)), V3((a, 0, c))], [(0, 0), (.4, 0), (.4, q / 32), (0, q / 32)], s)
