@@ -219,3 +219,4 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - **Soles flat** (`monsterkit.legs(flat=)`): balls for toes touch the ground in points and the figure seems to float; big feet also need `info['sole']` higher, else the toes dip into the ground when walking.
 - **A searched arm in a loop** needs a run-up (`Moves.walk` warms up 14 frames): the search depends on its past, the loop jumped by half a unit.
 - **A broad blade must show its flat side in the stance** (edge aside), seen edge on it is a wire.
+- **A dark ragged mass on a head is not at once hair** (lizard man): enlarge drawing AND sprite of the HEAD alone, trace snout tip, eye, jaw line and nape first. I had read a mane and a long crocodile snout; it was a scaled hump and a short lizard snout. Scales = rounded shields with a slightly raised hind edge (`scale`), pointed dark ones look like broken glass.

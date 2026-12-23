@@ -3,6 +3,7 @@ FORM from the drawing, colours and what only the back view shows from the sprite
 import sys
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1]/'lib')]
+from math import atan2
 from monsters_base import *
 F = 'monsters'
 def I(x, y, z): return T(V((x, y, z)))
@@ -290,10 +291,10 @@ def giant(name, sk, skl, skd, cloth, clothd, brass, club, clubd):
     A = slash(mv, 1.4, (16, 30, 40, 48, 78)); mv.run([A, mv.hit()], (28, 41), (320, 330), marks=dict(hit_at=40/60))
 
 
-# ---- LIZARD MAN (types 26 to 28): bent, long closed snout that points down, shaggy crest from the brow to the shoulders, breast leather with straps to an iron ring, wound cloth, thick tail in a wide bow, broad sabre --------------
+# ---- LIZARD MAN (types 26 to 28): bent, short blunt snout that points down, neck as thick as the head, rough scales from the nose to the shoulders, breast leather with straps to an iron ring, wound cloth, thick tail in a wide bow, broad sabre --------------
 def lizard(name, sk, skl, skd, belly_, lea, leal, lead):
     start(hip=(2.8, 1.2, 13.6), knee=(4.3, -1.5, 8.2), ankle=(4.2, 1.4, 3), shoulder=(6.0, -2.4, 23), elbow=(8.7, -1.0, 17.0), wrist=(8.9, -3.8, 11.9), neck=(0, -4.6, 24.6), waist=(0, .8, 16.6), hips=(0, 1.2, 14)); iron = '8e929a'; info['sole'] = 1.2
-    k = clay('Body', sk, [(0, 1.2, 14.2, 3.5, 3.1, 2.7), (0, .8, 17.2, 3.4, 2.9, 3.0), (0, -1.1, 21.2, 5.3, 3.9, 3.9, (.35, 0, 0)), (0, .5, 23.1, 4.9, 3.3, 2.8, (.45, 0, 0)), ('s', 2.3, -3.9, 21.6, 2.6, 1.6, 1.9, (.3, 0, .15)), ('s', [(2.4, -1.8, 24.5, 2.0), (5.7, -2.3, 23.3, 2.0)]), [(0, -1.6, 24.0, 3.1), (0, -4.6, 25.8, 2.7)]], tris=4600)
+    k = clay('Body', sk, [(0, 1.2, 14.2, 3.5, 3.1, 2.7), (0, .8, 17.2, 3.4, 2.9, 3.0), (0, -1.1, 21.2, 5.3, 3.9, 3.9, (.35, 0, 0)), (0, .5, 23.1, 4.9, 3.3, 2.8, (.45, 0, 0)), ('s', 2.3, -3.9, 21.6, 2.6, 1.6, 1.9, (.3, 0, .15)), ('s', [(2.4, -1.8, 24.5, 2.0), (5.7, -2.3, 23.3, 2.0)]), [(0, .2, 22.8, 3.5), (0, -1.6, 24.8, 3.7), (0, -4.0, 26.2, 3.5)]], tris=4600)          # the neck is as thick as the head
     sculpt.group = 'Body'
     for i in range(5): z = 18.6-1.05*i; line(belly_, [(*k.front(x*(1.9-.07*i), z-.12*abs(x), .04), 0 if abs(x) == 1 else .55, .16) for x in (-1, -.6, 0, .6, 1)], Z, 9, 3)
     sculpt.group = 'Harness'
@@ -303,12 +304,23 @@ def lizard(name, sk, skl, skd, belly_, lea, leal, lead):
     line(leal, [(*hit(tau*j/40, 18.75, .55), .62, .26) for j in range(-1, 42)], Z, 10, 1); line(lead, [(*hit(tau*j/40, 22.65, .45), .24, .20) for j in range(-1, 42)], Z, 8, 1)
     for i in range(14): egg(iron, hit(tau*(i+.5)/14, 18.75, .80), (.22, .22, .22), n=8, r=6)
     c0 = hit(0, 20.9, .95)
-    for s in sides:                                       # straps from the ring over the shoulders to the band in the back, every point seated by a ray
+    # back plate: leather up to the nape (sprite from behind), closed rim, one rivet at each upper corner; the scales of the neck end above it
+    CB, TOP = V((0, -.6, 21.2)), radians(56)
+    def on_back(q, th, lift):                             # q = 0 below .. 1 above, th = angle to the side
+        low_ = q < .4; o = V((0, -.6, 18.6+2.6*q/.4)) if low_ else CB; ph = 0 if low_ else TOP*(q-.4)/.6; d = V((sin(th), cos(th)*cos(ph), cos(th)*sin(ph))); h = k.tree.ray_cast(o+d*24, -d)[0]
+        return (h if h else o+d*4)+d*lift
+    half = lambda q: radians(88-40*step(.25, 1, q)); nq, nt = 14, 22; grid = [[on_back(i/nq, half(i/nq)*(-1+2*j/nt), .66) for j in range(nt+1)] for i in range(nq+1)]
+    for _ in range(3): grid = [[grid[i][j] if i in (0, nq) or j in (0, nt) else (grid[i][j]*2+(grid[i-1][j]+grid[i+1][j]+grid[i][j-1]+grid[i][j+1])*.5)/4 for j in range(nt+1)] for i in range(nq+1)]          # leather bridges the furrows
+    patch(lea, [q[::-1] for q in grid], lambda a, b: .80+.20*a)
+    edge = [q[0] for q in grid]+grid[-1][1:-1]+[q[-1] for q in grid[::-1]]; line(leal, [(*edge[0], 0)]+[(*q, .40, .34) for q in edge[1:-1]]+[(*edge[-1], 0)], Y, 9, 2)
+    line(lead, [(*on_back(.02, 0, .60), 0)]+[(*(on_back(q, 0, .72)), .16) for q in (.12, .3, .5, .7, .88)]+[(*on_back(.97, 0, .60), 0)], X, 7, 4)          # seam
+    for s in sides:                                       # straps from the ring over the shoulders, riveted on the back plate
         q = [(c0+V((s*.75, .30, .45)), 0)]
-        for i in range(12):
-            a = .42+2.5*i/11; x = s*(1.5+1.7*sin(min(pi/2, a*.95))-(.9*(a-pi/2) if a > pi/2 else 0)); o = V((x, -.4, 20.6)); v = V((0, -cos(a), sin(a))); h = k.tree.ray_cast(o+v*30, -v)[0]
-            if h: q.append((h+v*(.62 if h.z < 22.8 else .20), .60))
-        q.append((hit(pi-s*.50, 18.9, .55), 0)); line(leal, [(*p, w_, .24) for p, w_ in q], X, 10, 3)
+        for i in range(9):
+            a = .42+1.45*i/8; x = s*(1.6+2.5*sin(min(pi/2, a*.95))); o = V((x, -.4, 20.6)); v = V((0, -cos(a), sin(a))); h = k.tree.ray_cast(o+v*30, -v)[0]
+            if h: q.append((h+v*(.62 if h.z < 22.8 else .24), .62))
+        for u, l_ in ((.93, .80), (.78, .98), (.66, .98)): q.append((on_back(u, s*half(u)*.80, l_), .62))
+        q.append((on_back(.60, s*half(.6)*.80, .8), 0)); line(leal, [(*p, w_, .24) for p, w_ in q], X, 10, 3); c = on_back(.72, s*half(.72)*.80, 1.22); d = (c-CB).normalized(); turned(iron, c, d, [(-.2, .62), (.05, .60), (.28, .38), (.36, 0)], 18)
     line(leal, [(*(c0+V((0, .15, -.8))), 0), (*(c0+V((0, .15, -1.1))), .55, .22), (*hit(0, 18.9, .75), .55, .22), (*hit(0, 18.3, .6), 0)], X, 9, 2); ring(iron, c0, V((0, -1, .15)), 1.0, .20, .20, 26, 9)
     sculpt.group = 'Belt'
     for i, (z, w_, c) in enumerate(((16.0, .72, leal), (15.1, .70, blend(leal, lead, .35)), (14.2, .74, leal), (13.3, .66, blend(leal, lead, .3)))): line(c, [((4.05+.22*i)*sin(t), 1.0-(3.55+.20*i)*cos(t), z+.45*sin(t+.8*i)-.30*cos(2*t+i), w_, .46) for t in (tau*j/36 for j in range(-1, 38))], Z, 10, 1)          # cloth wound round the hips
@@ -319,26 +331,35 @@ def lizard(name, sk, skl, skd, belly_, lea, leal, lead):
         H, K, A = [m_(J[q], s) for q in ('hip', 'knee', 'ankle')]; sculpt.group = 'Shin_%d' % s; bandage(wrap, A+Z*.4, A.lerp(K, .60), 1.38, 1.72, 5, 5+s, .58, .32)
         a, e, w = arm_path(s); f = (w-e).normalized(); sculpt.group = 'Fore_%d' % s; bandage(wrap, w-f*1.0, w-f*3.1, 1.22, 1.44, 4, 8+s, .50, .28)
     arms(sk, (2.2, 1.85, 1.45, 1.6, 1.08), 'fist', .98, .44, 'e6dcc0', .9)
-    face = clay('Head', sk, [(0, -7.0, 27.0, 2.75, 3.0, 2.4), ('s', [(1.2, -10.0, 27.5, .62), (1.95, -8.6, 28.25, .80), (2.2, -6.9, 28.2, .60)]), [(0, -8.4, 26.7, 2.15), (0, -11.2, 25.2, 1.70), (0, -13.8, 23.8, 1.38), (0, -14.9, 23.25, 1.18)], ('s', .62, -15.0, 24.15, .58, .66, .44), ('s', 2.05, -6.3, 25.5, 1.25, 1.9, 1.7), [(0, -2.6, 24.6, 2.9), (0, -5.8, 26.3, 2.5)]], .14, 4, 4200)
-    jaw = clay('Jaw', blend(belly_, sk, .35), [[(0, -6.2, 24.9, 1.75), (0, -9.6, 23.4, 1.32), (0, -12.6, 22.15, 1.02), (0, -13.7, 21.75, .82)], ('s', 1.35, -6.6, 24.7, 1.0, 1.7, .9)], .14, 4, 1800)
+    # head: a LIZARD, no crocodile (user: look at the head again): short blunt snout, dome of skull and neck in one bow, small eye under a heavy brow, light lower jaw whose edge runs up behind the eye (sprite)
+    pale = blend(belly_, sk, .10)
+    face = clay('Head', sk, [[(0, -2.6, 25.6, 3.55), (0, -5.0, 26.7, 3.35), (0, -7.4, 26.5, 2.85)], [(0, -7.4, 26.0, 2.7), (0, -9.4, 25.0, 2.25), (0, -11.0, 24.1, 1.82), (0, -11.9, 23.6, 1.55)], ('s', [(1.0, -10.2, 26.0, .62), (1.95, -9.2, 26.75, .80), (2.65, -7.6, 26.9, .78), (2.85, -6.0, 26.4, .55)]), ('s', 2.0, -6.4, 25.2, 1.45, 2.2, 1.7), ('s', .72, -12.3, 24.5, .60, .66, .48)], .14, 5, 4200)
+    jaw = clay('Jaw', pale, [[(0, -4.6, 23.4, 2.3), (0, -7.2, 23.6, 2.05), (0, -9.4, 22.95, 1.70), (0, -11.0, 22.4, 1.32), (0, -11.6, 22.25, 1.10)], ('s', [(1.45, -8.6, 23.35, .55), (2.45, -6.6, 23.75, .58), (3.05, -4.9, 24.5, .55), (3.28, -3.9, 25.6, .40), (3.15, -3.6, 26.6, .18)])], .14, 4, 2400)
     sculpt.group = 'Head'
+    side = lambda s, y, z, l=.03: (lambda h: (h+V((s*l, 0, 0))) if h else V((s*1.2, y, z)))(face.tree.ray_cast(V((s*20, y, z)), V((-s, 0, 0)))[0])
     for s in sides:
-        side = lambda y, z, l=.03: (lambda h: (h+V((s*l, 0, 0))) if h else V((s*1.2, y, z)))(face.tree.ray_cast(V((s*20, y, z)), V((-s, 0, 0)))[0])
-        line('1c0c0a', [(*side(-15.4, 22.75), 0), (*side(-13.8, 23.0), .15), (*side(-11.2, 24.3), .15), (*side(-8.8, 25.3), .15), (*side(-7.4, 25.5), .12), (*side(-6.4, 25.2), 0)], Z, 7, 4)
-        for i, (y, z, L) in enumerate(((-14.4, 22.95, .85), (-12.6, 23.65, .60), (-10.6, 24.65, .75), (-9.2, 25.25, .50))): spike('f4ecd4', side(y, z, -.10), V((s*.18, -.05, -1)), .21, L, 7)
-        egg('140c0a', V((s*.78, -15.42, 24.25)), (.22, .22, .16), (0, 0, s*.4), 9, 6)
-        for i in range(3): line(skd, [(*side(-11.9+.0*i-1.0*i, 24.6-.45*i+.75), 0), (*side(-12.0-1.0*i, 24.4-.45*i, .04), .10), (*side(-12.0-1.0*i, 24.0-.45*i), 0)], X, 6, 2)
-    head_eyes(((1.85, 0, 27.45), .75, -.05, .82), on=face, deep=.50, ball='f2d23a', iris='e07a1a', pupil='100a06', lid=sk, rim=skd, slope=.42, open_=.22, under=-.5, size=(.60, .54, .20))
-    # shaggy crest, seated on head, neck and back
-    rnd = random.Random(4); path = [V(q) for q in sculpt.spline([(0, -9.3, 26.2), (0, -7.0, 26.6), (0, -4.4, 25.2), (0, -1.6, 23.0), (0, .8, 20.6)], 12)]; tones = (skd, blend(sk, skd, .55), blend(skd, '0c100a', .35), blend(sk, skd, .8))
-    for i in range(96):
-        u = ((i*.618) % 1); q = u*(len(path)-2); a = int(q); c = path[a].lerp(path[a+1], q-a); tg = (path[a+1]-path[a]).normalized(); up_ = X.cross(tg); up_ = up_ if up_.z > 0 else -up_
-        v = (-1+2*((i*.7549) % 1))*(1.12-.35*u-.30*(u < .12)); n = up_*cos(v)+X*sin(v); best = None
-        for g, tr in (('Hair', face.tree), ('Mane', k.tree)):
-            h = tr.ray_cast(c+n*12, -n)[0]
-            if h and (best is None or (h-c).dot(n) > (best[1]-c).dot(n)): best = (g, h)
-        if not best or best[1].z < 20.4 and best[0] == 'Mane' and u < .5: continue
-        sculpt.group = best[0]; L = (2.5+1.1*rnd.random())*(1-.28*u)*(1-.30*abs(v)); dr = n*(.62+.2*rnd.random())+tg*(.95)+X*(.25*sin(v)+rnd.uniform(-.16, .16)); spike(tones[i % 4], best[1], dr, .78-.16*u, L, 8, -tg*.0+n*.35, .55, .85)
+        q = [side(s, y, z) for y, z in ((-13.1, 23.05), (-12.2, 23.0), (-10.6, 23.35), (-8.8, 24.15), (-7.3, 24.55), (-6.0, 24.9))]; line('1c0c0a', [(*q[0], 0)]+[(*p, .13) for p in q[1:-1]]+[(*q[-1], 0)], Z, 7, 4)
+        for y, z, L in ((-11.6, 23.12, .55), (-9.6, 23.80, .42)): spike('f4ecd4', side(s, y, z, -.08), V((s*.15, 0, -1)), .17, L, 7)
+        egg('140c0a', V((s*.88, -12.72, 24.62)), (.22, .24, .17), (0, 0, s*.5), 9, 6)
+    head_eyes(((2.15, 0, 26.0), .85, -.06, .72), on=face, deep=.42, ball='f2d23a', iris='e07a1a', pupil='100a06', lid=sk, rim='1c140c', slope=.38, open_=.20, under=-.5, size=(.62, .56, .22))
+    # rough scales on the ridge of the nose, crown and neck, small and overlapping: dark band whose edge is only a little jagged
+    def scale(c, p, n, t, w_, L, h_):
+        n = V(n).normalized(); t = (V(t)-n*V(t).dot(n)).normalized(); b = n.cross(t); at = lambda x, y, z: V(p)+b*x*w_+t*y*L+n*z*h_
+        ro = lambda k_, y0, z0, z1: [at(sin(q)*k_, y0-cos(q)*k_*.95, z0+(z1-z0)*(.5-.5*cos(q))) for q in (tau*i/10 for i in range(10))]          # rounded shield, flat in front, its hind edge a little raised
+        sculpt.mesh.surface([[sculpt.vertex(q, c, g) for q in row] for row, g in ((ro(1., 0, -.9, -.5), .86), (ro(.92, .06, -.10, .75), .94), (ro(.55, .08, .30, 1.), 1.))]+[[sculpt.vertex(at(0, .10, .72), c, 1.)]])
+    rnd = random.Random(4); path = [V(q) for q in sculpt.spline([(0, -11.7, 23.6), (0, -9.4, 24.9), (0, -7.0, 26.0), (0, -4.6, 26.0), (0, -1.8, 24.6), (0, .8, 22.0), (0, 1.6, 20.0)], 14)]; tones = (blend(sk, skd, .90), blend(sk, skd, .72), blend(skd, '14140c', .15), blend(sk, skd, .80)); rows_ = 25
+    for i in range(rows_):
+        u = (i+.4)/rows_; q = u*(len(path)-2); a = int(q); c = path[a].lerp(path[a+1], q-a); tg = (path[a+1]-path[a]).normalized(); up_ = X.cross(tg); up_ = up_ if up_.z > 0 else -up_; wide = .60+.50*step(.05, .32, u); m = 3+round(3*step(.04, .3, u))
+        for j in range(-m, m+1):
+            v = wide*(j+(.5 if i % 2 else 0))/m+rnd.uniform(-.03, .03)
+            if abs(v) > wide: continue
+            n = up_*cos(v)+X*sin(v); best = None
+            for g, tr in (('Hair', face.tree), ('Mane', k.tree)):
+                h = tr.ray_cast(c+n*12, -n)
+                if h[0] and (best is None or (h[0]-c).dot(n) > (best[1]-c).dot(n)): best = (g, h[0], h[1])
+            under = best and best[1].y > -.6 and atan2(best[1].z-CB.z, best[1].y-CB.y) < TOP+(.30 if j == 0 else .12)          # there lies the leather
+            if not best or under or any((best[1]-V(fk.EYES[s][0])).length < 1.25 for s in sides): continue
+            sculpt.group = best[0]; e = 1+.25*rnd.random()+.35*(j == 0)*(u > .15); L = (.52+.40*step(.04, .35, u))*e; scale(tones[(i*3+j*5) % 4], best[1], best[2].lerp(n, .4), tg, L*.95, L*1.2, .34*e*(.7+.5*step(.05, .3, u))*(1+.9*(j == 0)))
     # tail: thick, in a wide bow to his left, light below
     tp = [(0, 3.2, 14.2, 2.9), (.8, 6.2, 13.0, 2.85), (2.6, 9.6, 10.4, 2.6), (5.2, 12.2, 6.8, 2.3), (8.2, 12.4, 3.6, 1.85), (10.8, 10.6, 2.0, 1.4), (12.4, 8.2, 1.4, .9), (13.2, 6.2, 1.15, .28)]
     sculpt.group = 'Tail'; limb(sk, tp, 18, 4, Z); S_ = [V(q[:3]) for q in sculpt.spline([q[:3] for q in tp], 6)]
@@ -351,9 +372,9 @@ def lizard(name, sk, skl, skd, belly_, lea, leal, lead):
         curved(at, w, 15.5, 2.35, 10.0, 'e4e8ec', '9aa0a8', 1.8)
     def tail(group, p):
         j = min(range(len(S_)), key=lambda q: (S_[q]-p).length)/6; a = step(.1, 1.2, j); b = step(2.2, 3.8, j); return {'Hips': 1-a, 'Tail1': a*(1-b), 'Tail2': a*b}
-    info['like'] = (-32, 12); info['face'] = (0, -9.5, 25.2); info['facew'] = 18
+    info['like'] = (-32, 12); info['face'] = (0, -7.5, 25.2); info['facew'] = 15
     T1, T2 = V(tp[0][:3]), V(tp[3][:3])
-    r = finish(name, 'monsters', blade, dict(Harness='Chest', Mane='Chest', Shield='Fore.L', Tail=tail), {}, None, neck=(25.6, 2.6), wmetal={'Metal_': (.6, .28)}, blade=(0, 1, 0), extra=[('Tail1', T1, V((3, 10, 10)), 'Hips'), ('Tail2', T2, V((11, 10, 2)), 'Tail1')])
+    r = finish(name, 'monsters', blade, dict(Harness='Chest', Mane='Chest', Shield='Fore.L', Tail=tail), {}, None, neck=(25.6, 3.6), wmetal={'Metal_': (.6, .28)}, blade=(0, 1, 0), extra=[('Tail1', T1, V((3, 10, 10)), 'Hips'), ('Tail2', T2, V((11, 10, 2)), 'Tail1')])
     def more(m, clip, f):
         N = {'Stand': 180, 'Walk': r.w.CYCLE}.get(clip, 60); a = tau*f/N; q = .08 if clip == 'Walk' else .05; low_ = T(V((0, 0, -m['Hips'].to_translation().z)))
         m['Tail1'] = m['Hips']@pivot(T1, rz(q*1.4*sin(a))); m['Tail2'] = m['Tail1']@pivot(T2, rz(q*2.2*sin(a-.9))@rx(.02*sin(a)))
