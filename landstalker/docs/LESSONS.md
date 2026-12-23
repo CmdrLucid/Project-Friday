@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-996
-  - 700 entries, newest at the END; the last 12: 984 (2026-12-23, remake only) Build a figure's rest...; 985 (2026-12-23, remake only) No crooked mouth as a...; 986 (2026-12-23, remake only) A gap one cell wide i...; 987 (2026-12-23) Two Claude sessions in ONE working...; 988 (2026-12-23, remake only) Before modelling a fi...; 989 (2026-12-23, remake only) A named figure read f...; 990 (2026-12-23, remake only) Ground read from plan...; 991 (2026-12-23, remake only) Relief of 2 or 3 unit...; 992 (2026-12-23) Never pkill -x blender / pkill -f...; 993 (2026-12-23, remake only) Repeated drawings are...; 994 (2026-12-23, remake only) A copy of a finished...; 995 (2026-12-23) Recipes that write many GLBs must...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1000
+  - 704 entries, newest at the END; the last 12: 988 (2026-12-23, remake only) Before modelling a fi...; 989 (2026-12-23, remake only) A named figure read f...; 990 (2026-12-23, remake only) Ground read from plan...; 991 (2026-12-23, remake only) Relief of 2 or 3 unit...; 992 (2026-12-23) Never pkill -x blender / pkill -f...; 993 (2026-12-23, remake only) Repeated drawings are...; 994 (2026-12-23, remake only) A copy of a finished...; 995 (2026-12-23) Recipes that write many GLBs must...; 996 (2026-12-23, remake only) A chain of build step...; 997 (2026-12-23, remake only) Two sessions change t...; 998 (2026-12-23, remake only) LANDSTALKER_GODOT_NIG...; 999 (2026-12-23) Before writing a new 0aNNN / NEXT...
 
 <!-- /TOC -->
 
@@ -993,3 +993,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, remake only) Repeated drawings are found faster by the computer than by eye: cut one picture, search it in the palette numbers (not the colours) of all rooms on the 8 pixel grid; 38 rooms with about 700 small things in half an hour. What stays by hand (cells) needs a second check: walk through every door by script.
 - (2026-12-23, remake only) A copy of a finished mesh in another material looks worse than expected as soon as it is seen alone (leather harness as iron: ragged edges, knobs): shape the new thing anew, take only the measures.
 - (2026-12-23) Recipes that write many GLBs must not save a .blend beside each (190 files = 4.7 GB).
+- (2026-12-23, remake only) A chain of build steps needs a stop at the first `Traceback`: look01.py had died (a helper named `out` hid the output folder `out`), the next steps took yesterday's file, every later line said DONE and the game showed the old collar. Compare one picture of the result with what was meant before saying 'installed'.
+- (2026-12-23, remake only) Two sessions change the same figure from two ends: the iron harness (place.gd) hangs on the measure of the leather one and lies on the shirt; whoever changes Nigel's clothes looks at him WITH the harness too (`LANDSTALKER_GODOT_ARMOUR=steel_breast` with route.tscn).
+- (2026-12-23, remake only) `LANDSTALKER_GODOT_NIGEL` works in the village and the rooms, not in route.tscn: a comparison there shows the same Nigel twice.
+- (2026-12-23) Before writing a new 0aNNN / NEXT number fetch origin/dev and look at the newest one: two sessions took 0a794 within half an hour.

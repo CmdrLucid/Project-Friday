@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (628)
+## Environment variables (629)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -162,6 +162,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_GL5_SUNNONLY` (tools/patch_gpulight.py) - LK_GL5SUNN v1; =0 = a new step recomputes whole blocks (old) [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GL5_TIME` (tools/patch_gpulight.py, tools/patch_lightpre.py) - LANDSTALKER_GL5_MAXMS 5 ms average -> GPU), LANDSTALKER_GL5_TIME=1..3 [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_GL_FACEDBG` **(test aid)** (tools/patch_gpulight.py) - test aid (2026-12-19): the light's face code per pixel as a colour (green top, red +x wall, blue +y wall, yellow slanted, magenta model, black none; brighter = higher z), z = the light's z [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_GODOT` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE = path of the starter of the 3D remake (default ../remake/start_remake.sh), 0 = title screen without the choice; LANDSTALKER_GODOT = the Godot program (default ~/.local/bin/godot)
 - `LANDSTALKER_GOLDRAIN_AT` **(test aid)** (tools/patch_warp.py) - static long lk_rain_at = -1; /* LANDSTALKER_GOLDRAIN_AT=frame: calls the ending's gold rain $015914 (CSA_0154 after the last boss; AddGold 13 per step) in the current room - test aid for the achievements (Wealthy ignores the rain) */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_GOTO` (tools/patch_goto.py) - Closed-loop navigation for headless tests: LANDSTALKER_GOTO="603:37.02,36.02;603:40.00,30.00" walks Nigel to the waypoints [docs: DEBUGGING, DEBUGGING_INDEX, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_GOTO_FROM` (tools/patch_goto.py) - The driver works only while the game is in the waypoint's room and from frame LANDSTALKER_GOTO_FROM (default 880, after the load replay prefix). [docs: DEBUGGING]
@@ -468,7 +469,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_RECUR` **(test aid)** (tools/modws/roomed.c) - test aid: the cursor cell 'x,y' at the first drawing
 - `LANDSTALKER_RECURSOR` (tools/modws/roomed.c) - LANDSTALKER_RECURSOR=0: the editor cursor moves the old way (up = straight up on screen)
 - `LANDSTALKER_REFILL_AT` (tools/patch_warp.py) - static long lk_refill_at = -1; /* LANDSTALKER_REFILL_AT=frame: reload the margin / full-height strips once (test: do holes at rest vanish?) */ [docs: DEBUGGING, HANDOFF, LESSONS, WIDESCREEN_CASES]
-- `LANDSTALKER_REMAKE` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
+- `LANDSTALKER_REMAKE` (tools/patch_titlepick.py, tools/room3d_game.c) - LANDSTALKER_REMAKE = path of the starter of the 3D remake (default ../remake/start_remake.sh), 0 = title screen without the choice; LANDSTALKER_GODOT = the Godot program (default ~/.local/bin/godot) [docs: INDEX]
 - `LANDSTALKER_REMAKE_ASSETS` (remake/tools/game_figures.py, remake/tools/game_models.py) - (no comment at the read)
 - `LANDSTALKER_REPAD` **(test aid)** (tools/modws/roomed.c) - test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_REPLAN` **(test aid)** (tools/modws/roomed.c) - test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures

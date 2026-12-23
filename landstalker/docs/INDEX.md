@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-23 session 8 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a794): Nigel runs with straight knees, wears a shirt with a turned-up collar after the official picture (user OK), Friday flies home head first and her tail stays outside.**
+- **2026-12-23 session 8 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a795): Nigel runs with straight knees, wears a shirt with a turned-up collar after the official picture (user OK), shoulders without the dark jagged patch, Friday flies home head first and her tail stays outside; iron harness fitted wider.**
 - **2026-12-23 session 7, part 2 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a794): 39 house rooms of Ryuma and Mercator enterable, with all talk, shops, inns, churches; iron harness worn after buying.**
 - **2026-12-23 session 7 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a793): the whole way Massan -> Gumi -> coast -> gate -> Mercator and Ryuma is walkable: 26 rooms with fades, people, enemies; new rock (lib/crags.py), clean beaches, golden M at the gate; launcher Weg_Godot.sh.**
 - **2026-12-23 session 6 (3D remake only, in dev, NOT played; HANDOFF 0a792): ZAK rebuilt after two official drawings of the user (bare muscles, crossed straps, torn cloth, wound legs, moon axe in his hand), new clips Fly and Proud, thrown axe as own model; user: 'passt'; both in git (330 game models).**

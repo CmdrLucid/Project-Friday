@@ -155,7 +155,7 @@ func _hud_values() -> Array:            # life in hearts, max hearts, golds; tra
 # ---- armour (user 2026-12-23: the iron harness of the shop is the upgrade of the leather one Nigel wears, and he shall wear exactly that one) -----
 # His model is not changed: the leather harness is hidden and the ware itself (recipes/steel_breast.py) hangs on the bone of his chest, fitted to the measure of the leather one.
 # ArmourDefence $00770E of the original: enemy damage x 0.9 with it (training.gd _hurt).
-const ARMOURS := {"steel_breast": {"share": 0.9, "file": "steel_breast/Steel_Breast.glb", "size": Vector3(1.04, 1.02, 1.12), "shift": Vector3.ZERO}}
+const ARMOURS := {"steel_breast": {"share": 0.9, "file": "steel_breast/Steel_Breast.glb", "size": Vector3(1.09, 1.02, 1.22), "shift": Vector3(-0.06, 0, 0.10)}}      # a little wider than the leather: the shirt came through at armpit and ribs
 var worn := ""
 
 func _armour_share() -> float:
