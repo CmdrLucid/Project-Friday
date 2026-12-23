@@ -241,6 +241,13 @@ func _ready() -> void:
 			dist = 8.5
 			yaw = 14
 			pitch = -19
+	var show := OS.get_environment("LANDSTALKER_GODOT_SHOW")   # test aid: JSON {"items": [{"file", "x", "y" (cells), "yaw", "height" (cells), "anim"}], "target": [x, y, z]} = any models on the meadow
+	if show != "":
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(show))
+		layout = []
+		for i in d["items"]:
+			layout.append({"file": i["file"], "pos": Vector2(i["x"], i["y"]), "yaw": float(i.get("yaw", 0)), "height": float(i.get("height", 0)), "anim": i.get("anim", "")})
+		target = Vector3(d["target"][0], d["target"][1], d["target"][2])
 	for e in layout:
 		var n := _model(base, e)
 		if n == null:

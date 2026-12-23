@@ -154,5 +154,6 @@ def wall(P, L, H, slot, holes=(), deep=1.6, scale=32.0, off=0.0, side=None, zoff
         if run: P.face([V3((a, 0, run[0])), V3((b, 0, run[0])), V3((b, 0, run[1])), V3((a, 0, run[1]))], [uv(a, run[0]), uv(b, run[0]), uv(b, run[1]), uv(a, run[1])], slot)
     s = slot if side is None else side
     for h in holes:
+        if len(h) > 4 and not h[4]: continue                       # a bare hole: the caller builds its sides
         x0, x1, z0, z1 = h[:4]; q = h[4] if len(h) > 4 else deep; C = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-        for (a, c), (b, d) in zip(C, C[1:] + C[:1]): P.face([V3((a, q, c)), V3((b, q, d)), V3((b, 0, d)), V3((a, 0, c))], [(0, 0), (.4, 0), (.4, q / 32), (0, q / 32)], s)
+        for (a, c), (b, d) in zip(C, C[1:] + C[:1]): P.face([V3((a, 0, c)), V3((b, 0, d)), V3((b, q, d)), V3((a, q, c))], [(0, 0), (.4, 0), (.4, q / 32), (0, q / 32)], s)      # facing into the opening

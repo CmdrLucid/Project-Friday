@@ -38,13 +38,125 @@ const LOOK := {
 	"flow_water": {"deep": Color(0.05, 0.16, 0.55), "mid": Color(0.16, 0.40, 0.92), "light": Color(0.90, 0.96, 1.0), "glow": 0.10, "speed": 1.0, "rough": 0.12},
 	"flow_lava": {"deep": Color(0.62, 0.05, 0.01), "mid": Color(1.0, 0.34, 0.03), "light": Color(1.0, 0.85, 0.36), "glow": 1.1, "speed": 0.32, "rough": 0.6}}
 static var shader: Shader
+# A clear jet of water (2026-12-23, fountain lady of room 638): material flow_stream on a tube, v runs with the water; the empty node Splash_0 = where it hits: rings on the water and drops that jump up
+const STREAM := """
+shader_type spatial;
+render_mode cull_disabled, depth_draw_always, shadows_disabled;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float ring(vec2 p) { return mix(noise(p), noise(p - vec2(8.0, 0.0)), smoothstep(6.0, 8.0, p.x)); }      // closes round the jet
+varying float way;
+void vertex() {       // the longer it falls, the more the jet trembles and swells in knots that travel down
+	way = UV.y;
+	float a = UV.x * 6.2832;
+	float knots = sin(UV.y * 17.0 - TIME * 21.0) * 0.5 + sin(UV.y * 29.0 - TIME * 33.0 + a) * 0.3;
+	VERTEX += NORMAL * knots * 0.20 * smoothstep(0.35, 2.6, UV.y);
+	VERTEX.x += sin(UV.y * 5.0 - TIME * 9.0) * 0.10 * smoothstep(0.6, 2.8, UV.y);
+}
+void fragment() {
+	float u = UV.x * 8.0;
+	float t = TIME * 3.4;
+	float a = ring(vec2(u, UV.y * 1.6 - t));                                  // long strands
+	float b = ring(vec2(mod(u + 3.0, 8.0), UV.y * 4.5 - t * 1.9));            // small bright flakes
+	float strand = smoothstep(0.45, 0.80, a);
+	float flake = smoothstep(0.66, 0.90, b) * smoothstep(0.2, 1.6, way);
+	float rim = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 1.6);
+	ALBEDO = mix(vec3(0.30, 0.56, 0.78), vec3(0.94, 0.98, 1.0), clamp(strand * 0.45 + flake + rim * 0.65, 0.0, 1.0));
+	ALPHA = clamp(0.20 + strand * 0.22 + flake * 0.55 + rim * 0.55, 0.0, 0.92);
+	ROUGHNESS = 0.04; SPECULAR = 0.8;
+	EMISSION = ALBEDO * 0.06;
+}
+"""
+const RINGS := """
+shader_type spatial;
+render_mode cull_disabled, depth_draw_never, shadows_disabled;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float wob = sin(atan(p.y, p.x) * 5.0 + TIME * 2.0) * 0.012;
+	float w = 0.0;
+	for (int i = 0; i < 3; i++) {
+		float k = fract(TIME * 0.62 + float(i) / 3.0);
+		w += smoothstep(0.055, 0.0, abs(r + wob - k)) * (1.0 - k) * (1.0 - k);
+	}
+	float churn = smoothstep(0.24, 0.05, r) * (0.55 + 0.45 * sin(TIME * 23.0 + r * 60.0));
+	ALBEDO = vec3(0.92, 0.97, 1.0);
+	ALPHA = clamp(w * 0.8 + churn * 0.6, 0.0, 0.9) * smoothstep(1.0, 0.85, r);
+	ROUGHNESS = 0.1;
+}
+"""
+static var stream: Shader
+static var rings: Shader
+
+static func _splash(model: Node3D, at: Transform3D) -> void:
+	if rings == null:
+		rings = Shader.new()
+		rings.code = RINGS
+	var q := PlaneMesh.new()
+	q.size = Vector2(22, 22)
+	var rm := ShaderMaterial.new()
+	rm.shader = rings
+	q.material = rm
+	var n := MeshInstance3D.new()
+	n.mesh = q
+	n.position = at.origin + Vector3(0, 0.75, 0)
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	model.add_child(n)
+	var drop := SphereMesh.new()
+	drop.radius = 0.30
+	drop.height = 0.75
+	drop.radial_segments = 6
+	drop.rings = 3
+	var dm := StandardMaterial3D.new()
+	dm.albedo_color = Color(0.86, 0.95, 1.0, 0.75)
+	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dm.roughness = 0.05
+	drop.material = dm
+	var c := CPUParticles3D.new()
+	c.mesh = drop
+	c.amount = 34
+	c.lifetime = 0.55
+	c.lifetime_randomness = 0.4
+	c.local_coords = true                # everything in the units of the model
+	c.position = at.origin + Vector3(0, 0.6, 0)
+	c.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	c.emission_sphere_radius = 0.7
+	c.direction = Vector3.UP
+	c.spread = 42.0
+	c.initial_velocity_min = 10.0
+	c.initial_velocity_max = 24.0
+	c.gravity = Vector3(0, -78, 0)
+	c.scale_amount_min = 0.5
+	c.scale_amount_max = 1.2
+	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	c.preprocess = 1.0
+	model.add_child(c)
 
 static func fit(model: Node3D) -> void:
+	for n in model.find_children("Splash_*", "Node3D", true, false):
+		if n.get_class() == "Node3D":
+			var x: Transform3D = n.transform
+			var up: Node = n.get_parent()
+			while up != null and up != model:
+				x = (up as Node3D).transform * x
+				up = up.get_parent()
+			_splash(model, x)
 	for m in model.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh == null:
 			continue
 		for i in m.mesh.get_surface_count():
 			var old: Material = m.mesh.surface_get_material(i)
+			if old != null and old.resource_name == "flow_stream":
+				if stream == null:
+					stream = Shader.new()
+					stream.code = STREAM
+				var j := ShaderMaterial.new()
+				j.shader = stream
+				m.set_surface_override_material(i, j)
+				continue
 			if old == null or not LOOK.has(old.resource_name):
 				continue
 			if shader == null:

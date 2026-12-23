@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-978
-  - 682 entries, newest at the END; the last 12: 966 (2026-12-22, remake only) The size of a small G...; 967 (2026-12-22, remake only) What a model needs in...; 968 (2026-12-22, remake only) The bowl of a fire da...; 969 (2026-12-22, remake only) A square box for stan...; 970 (2026-12-22, remake only) An input script press...; 971 (2026-12-22, remake only) Small repeated things...; 972 (2026-12-22, remake only) A lamp INSIDE stonewo...; 973 (2026-12-23, remake only) Before modelling a st...; 974 (2026-12-23, remake only) Every new open surfac...; 975 (2026-12-23, remake only) A tileable map with w...; 976 (2026-12-23) pkill -f NAME in a command that co...; 977 (2026-12-23, remake only) For a named character...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-984
+  - 688 entries, newest at the END; the last 12: 972 (2026-12-22, remake only) A lamp INSIDE stonewo...; 973 (2026-12-23, remake only) Before modelling a st...; 974 (2026-12-23, remake only) Every new open surfac...; 975 (2026-12-23, remake only) A tileable map with w...; 976 (2026-12-23) pkill -f NAME in a command that co...; 977 (2026-12-23, remake only) For a named character...; 978 (2026-12-23, remake only) A figure's sword arm...; 979 (2026-12-23, remake only) lib/joints.py took ou...; 980 (2026-12-23, remake only) Look at ALL frames of...; 981 (2026-12-23, remake only) A drawing is hidden b...; 982 (2026-12-23, remake only) Blender shows both si...; 983 (2026-12-23, remake only) Godot pictures withou...
 
 <!-- /TOC -->
 
@@ -975,3 +975,9 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, remake only) A tileable map with wrapped distances: take the points modulo 1 first; one point at 1.04 gave a negative distance, NaN and a black seam down the lighthouse.
 - (2026-12-23) `pkill -f NAME` in a command that contains NAME kills its own shell and the job started after it: use a separate command or the pid.
 - (2026-12-23, remake only) For a named character ask the user for a drawing BEFORE modelling: the Duke read from 46 pixels alone got a strap (= his shawl collar) and a jewel (= his shirt); with the drawing two rounds were enough.
+- (2026-12-23, remake only) A figure's sword arm by hand gave 341 unnatural angles; what helped was to give only grip and blade per key pose and let a search (cheapest smooth way through all frames, `relax` in `recipes/duke_moves.py`) choose turn of the fist, elbow and grip inside the limits of `lib/joints.py`. When NO turn is natural, the grip position is wrong: move that, not the wrist.
+- (2026-12-23, remake only) `lib/joints.py` took outwards for inwards when the chest was turned more than 30 degrees; a checker that complains about a pose that looks right must itself be checked.
+- (2026-12-23, remake only) Look at ALL frames of a sprite graphic before calling a figure finished (`SpriteGfxPtrPtr`): the Duke fights, jumps and sits, only stand + walk were planned until the user said so.
+- (2026-12-23, remake only) A drawing is hidden behind its own front post: the 'two glass cylinders' of the lighthouse were one; ask what stands in the hidden middle before counting things.
+- (2026-12-23, remake only) Blender shows both sides of a face, Godot does not: the sides of every wall opening faced the wrong way, seen only as a hole through the house in Godot. A light inside glass needs `light_specular = 0`, else its mirror image hangs there as a ball.
+- (2026-12-23, remake only) Godot pictures without `--disable-vsync --fixed-fps 60` run at 1 frame per second when the window is covered: no picture before the timeout.

@@ -807,10 +807,25 @@ FINAL = with material, approved by the user.
 - Wall openings (hang before the wall): Window_House, _Shop, _Arched, _Slit, _Stained, _Castle, _Bars, Slit_Stone, Slit_Shrine, Drain_Grate, Wall_Breach, Gate_Castle, Door_Castle.
 - Big: Water_Fall 48 x 175, Lava_Fall 32 x 149, Fire_Demon 84 x 91, Great_Rug 158, Lighthouse 184 high (windows on -y, door on +x as drawn), Rampart_Tower 238 (gate on +x), Big_Tree / Tree_House 183 high, crown 280 wide (16000 triangles, round crown instead of the drawn iso one).
 
-## The Duke of Mercator (`remake/recipes/duke.py`, 2026-12-23, second version, OK by the user, not rigged yet)
-- Entity types 112 (sprite $0C) and 158 (in his chair, $0D). FORM after the official drawing the user gave (local only: ~/Project-Friday-Test/lktest/kleinkram/arbeit/herzog_vorlage.jpg, never in git), COLOURS after the sprite (his wish).
+## The Duke of Mercator (`remake/recipes/duke.py` shapes, `duke_moves.py` rig + clips, `duke_chair.py`; 2026-12-23, figure OK by the user, moves wait for his look)
+- Entity types 112 (sprite $0C) and 158 (in his chair, $0D). FORM after the official drawing the user gave (local only: ~/Project-Friday-Test/figuren_vorlagen/herzog.jpg, never in git), COLOURS after the sprite (his wish).
 - 45 to 47 pixels against 41 to 43 of Pockets and Nigel = 1.09 x their height; `HEAD` 0.78 and `LIFT` 6.3 give the small head and the long legs of the drawing.
 - Long face, square chin with a cleft, crooked smile, angular brows, half shut eyes; hair combed in broad strands from the parting on his left, pointed sideburns; pin stripes (dark vertices, `stripes`), shawl collar = the pale slanting band of the sprite, puffed sleeves (`PUFF`), blue shirt = the blue spot of the sprite, belt + slanting sword belt, folded cuffs, round shoes, rapier with cup, knuckle bow and red stone.
 - First version (2026-12-23, thrown away): read from the sprite alone it had a shoulder strap, a jewel on a neck cloth and a head too large.
-- Static, 76500 triangles (stripes need fine rows), to be thinned with the rig. Statue: `duke_statue.py` (after every change of the Duke run it again).
+- Game file `game/near/duke/Duke.glb`: 40700 triangles (static 65500), 1.8 MB, 60 fps clips Stand (240: breath, blink, LEFT FIST ON THE HIP, user), Walk (48, Nigel's by `lib/nigelwalk.py`, the fist stays on the hip: a swinging arm would strike the cup), Draw (52), Guard (96 loop), Guard_Walk (40 loop), Attack (44, blow at frame 17), Jump (54, feet tucked, height from the game), Hit (28), Sit (240, on `duke_chair/Duke_Chair.glb`, same origin). GLB extras: ground_units_per_second, guard_units_per_second, hit_at.
+- Fight and chair after his sprite frames (FORMATS 'Item icons', line Duke). Bone Sword = cup, grip, blade; it stands in the scabbard (bone Rapier) and goes over into the right fist in Draw. Key poses = `key(...)` / `mix` / `solve`; for the sword arm `relax` searches turn of the fist, elbow and grip per frame inside the limits of lib/joints.py (4 single frames are 1 to 17 degrees over).
+- Puffed sleeve: its lower end closes round the ARM'S AXIS (user mark: the band sat beside the arm); the ball turns only partly with the arm, else it gets a point.
+- Statue: `duke_statue.py` (after every change of the Duke run it again).
 - Build: `flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/duke.py" -- --preview`.
+
+## Sun Stone and lantern of the Ryuma lighthouse (`remake/recipes/sun_lantern.py`, kit `remake/lib/townkit.py`, 2026-12-23, wait for the user's look)
+- User: the Sun Stone sits in the middle of the lighthouse in a glass enclosure and gives the light; while it is stolen the glass is broken and the stone is gone. Item $1E: cluster of amber crystals 19 wide, 20 high.
+- READ ANEW on the drawings 627 / 628: ONE glass cylinder r 29.5 (its middle is hidden by the front post, the glow of the stone shows as orange edges) on a blue bowl with a lens and four golden scroll feet. 628 = the same room: glass rests below and above, front post snapped, bites in two posts, kerb broken; its 'small floating pyramid' is only the front corner of the big roof. The LIGHT SHAPES lantern_627 (two cylinders) and lantern_628 (small roof) still have the old reading.
+- Lantern_Room / Lantern_Room_Broken (origin = middle of the floor, game 408, 408, 16; stairs open downwards, user), Lantern_Whole / _Broken = lamp alone, Sun_Stone; big_things Lighthouse (lit, no fire any more) and Lighthouse_Dark. Empty node Sun_0 = light (godot/lamp.gd kind Sun, size 6 / 20 / 40).
+
+## Town houses to be seen (`remake/recipes/town_houses.py`, 2026-12-23, wait for the user's look)
+- 19 models House_Mercator_1..9, House_Ryuma_*, House_Verla_* from the measured tables of the light recipes, 3800 to 14200 triangles, 0.8 to 1.5 MB. Signs: jug = inn (Mercator 3, Ryuma hill), crossed swords = weapons (Mercator 5, Ryuma left), flask = goods (Mercator 6, Verla e); the light tables call two of the signs windows.
+- `townkit.courses` = tiled roof over a union of wings (valleys come out right), `townkit.wall` = wall with recessed openings. North and west windows are ours.
+## Things of the towns (`remake/recipes/town_things.py`, 2026-12-23, wait for the user's look)
+- Church (one drawing in all three towns; stepped open entrance as drawn, second version after the user's mark), Church_Path, Drawbridge (deck + chains, 632), Flower_Patch, Flower_Row, Tulip_Bed, Fountain_Lady (638; water = material flow_stream + node Splash_0, godot/flow.gd: clear moving jet, drops, rings).
+- Look at any models in Godot: `LANDSTALKER_GODOT_SHOW=file.json` (main.tscn, with LANDSTALKER_GODOT_SHOT; always --disable-vsync --fixed-fps 60).

@@ -139,6 +139,7 @@ func _build(model: Node3D, marks: Array) -> void:
 		"Sun":
 			strong = 1.0 + 0.06 * size
 			light.omni_range = 3.0 + 0.24 * size
+			light.light_specular = 0.0          # else its mirror image hangs in the glass as a small ball
 		"Lantern":
 			strong = 1.3
 			light.omni_range = 4.2
