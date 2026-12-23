@@ -88,6 +88,101 @@ void fragment() {
 	ROUGHNESS = 0.1;
 }
 """
+# The waterfalls of the shrines (2026-12-23, lib/cavekit.py waterfall; user on the first ribbon: 'sieht noch nicht so gut aus'): four materials for one fall.  UV: 1 = 32 units across, 1 = 64 units of the water's way, v grows downwards.
+# flow_fall = the full sheet, flow_veil = loose ribbons before it, flow_spray = domes of spray at the foot, flow_foam = foam that runs outwards on the water.
+const FALL := """
+shader_type spatial;
+//MODE
+uniform int part;
+varying vec2 q;            // x across, y = the way of the water down (glb files turn v round)
+varying vec3 pos;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+// strands: the water falls faster and faster, so the marks get longer on their way down
+float way(float v) { return 2.6 * sqrt(v + 0.06); }
+float strands(vec2 uv) {
+	float w = way(uv.y);
+	float t = TIME;
+	float bend = (noise(vec2(uv.x * 5.0, w * 1.4 - t * 1.1)) - 0.5) * 0.10;
+	float a = noise(vec2((uv.x + bend) * 13.0, w * 1.7 - t * 2.3));
+	float b = noise(vec2((uv.x + bend) * 31.0 + 7.0, w * 2.9 - t * 3.7));
+	float c = noise(vec2(uv.x * 74.0 + 3.0, w * 5.2 - t * 5.6));
+	return a * 0.48 + b * 0.32 + c * 0.20;
+}
+void vertex() {
+	q = vec2(UV.x, 1.0 - UV.y);
+	pos = VERTEX;
+	if (part == 0) { VERTEX += NORMAL * (noise(vec2(q.x * 9.0, way(q.y) * 2.2 - TIME * 2.6)) - 0.5) * 1.3 * smoothstep(0.15, 0.6, q.y); }
+	if (part == 1) { VERTEX += NORMAL * (noise(vec2(q.x * 3.0, way(q.y) * 2.0 - TIME * 2.9)) - 0.4) * 1.8; VERTEX.x += (noise(vec2(floor(q.x) * 5.3, way(q.y) * 1.5 - TIME * 1.9)) - 0.5) * 1.6; }
+	if (part == 2) { VERTEX += NORMAL * (noise(vec2(q.x * 3.0, q.y * 2.0 - TIME * 1.6)) - 0.3) * 3.2; }
+}
+void fragment() {
+	float t = TIME;
+	SPECULAR = 0.6;
+	if (part == 0) {
+		float s = strands(q);
+		float e = 0.012;
+		float slope = strands(q + vec2(e, 0.0)) - s;
+		float air = smoothstep(0.1, 1.5, q.y);                                  // more and more air in it
+		vec3 c = mix(vec3(0.010, 0.085, 0.20), vec3(0.06, 0.34, 0.56), smoothstep(0.28, 0.60, s));
+		float white = smoothstep(0.62 - 0.12 * air, 0.80 - 0.08 * air, s);
+		c = mix(c, vec3(0.86, 0.95, 1.0), white * (0.55 + 0.35 * air));
+		float lip = smoothstep(0.30, 0.16, abs(q.y - 0.26));                      // the bright edge where it tips over
+		c = mix(c, vec3(0.45, 0.74, 0.90), lip * 0.35 * smoothstep(0.35, 0.7, s));
+		ALBEDO = c;
+		NORMAL = normalize(NORMAL + TANGENT * slope * -5.0);
+		ROUGHNESS = mix(0.24, 0.6, white);
+		SPECULAR = 0.35;
+		EMISSION = c * (0.05 + 0.10 * white);
+	}
+	if (part == 1) {
+		float x = fract(q.x);
+		vec2 o = vec2(q.x * 0.16 + floor(q.x) * 0.37, q.y);
+		float s = strands(o);
+		float side = smoothstep(0.0, 0.34, x) * smoothstep(1.0, 0.66, x);
+		ALBEDO = mix(vec3(0.40, 0.70, 0.88), vec3(0.95, 0.99, 1.0), smoothstep(0.45, 0.72, s));
+		ALPHA = side * smoothstep(0.42, 0.74, s) * 0.85;
+		ROUGHNESS = 0.3;
+		EMISSION = ALBEDO * 0.08;
+	}
+	if (part == 2) {          // spray: soft clouds that rise and thin out
+		float a = noise(vec2(pos.x * 0.17 + pos.z * 0.11, pos.y * 0.20 - t * 1.5));
+		float b = noise(vec2(pos.x * 0.43 + 9.0, pos.y * 0.46 + pos.z * 0.3 - t * 2.3));
+		float c = noise(vec2(pos.x * 1.1 + 4.0, pos.y * 1.1 - t * 3.6));
+		float s = a * 0.5 + b * 0.32 + c * 0.18;
+		ALBEDO = vec3(0.91, 0.97, 1.0);
+		ALPHA = smoothstep(0.22 + 0.42 * q.y, 0.95, s) * pow(clamp(1.0 - q.y, 0.0, 1.0), 0.8) * 0.80 * smoothstep(0.0, 0.7, abs(dot(normalize(NORMAL), normalize(VIEW))));
+		ROUGHNESS = 1.0;
+		EMISSION = ALBEDO * 0.10;
+	}
+	if (part == 3) {          // foam on the water: boils under the fall, breaks into flakes and rings further out
+		float w = 1.0 - q.y;
+		float a = noise(vec2(q.x * 9.0, w * 4.0 - t * 0.9));
+		float b = noise(vec2(q.x * 23.0 + 3.0, w * 9.0 - t * 1.3));
+		float c = noise(pos.xz * 0.9 + vec2(t * 0.7, -t * 0.5));
+		float s = a * 0.40 + b * 0.32 + c * 0.28;
+		ALBEDO = mix(vec3(0.62, 0.84, 0.94), vec3(0.95, 0.99, 1.0), smoothstep(0.5, 0.7, s));
+		ALPHA = smoothstep(0.34 + 0.34 * w, 0.62 + 0.30 * w, s) * smoothstep(1.0, 0.72, w) * 0.85;
+		ROUGHNESS = 0.6;
+	}
+}
+"""
+const FALLS := ["flow_fall", "flow_veil", "flow_spray", "flow_foam"]
+static var falls: Array[Shader] = []
+static func _fall(part: int) -> ShaderMaterial:
+	if falls.is_empty():
+		for k in 4:
+			var h := Shader.new()
+			h.code = FALL.replace("//MODE", "render_mode cull_disabled;" if k == 0 else "render_mode cull_disabled, depth_draw_never, shadows_disabled;")
+			falls.append(h)
+	var m := ShaderMaterial.new()
+	m.shader = falls[part]
+	m.set_shader_parameter("part", part)
+	m.render_priority = part
+	return m
 # The sea (2026-12-23, harbour of Mercator): material flow_sea on a flat piece (recipes/harbour_ground.py Sea_128). Everything is reckoned from the place in the world, so pieces join without a seam.
 # Colours and the short level glints after the drawing of 641; foam wherever something stands in the water (depth picture); near the wall one sees a little way down.
 const SEA := """
@@ -266,6 +361,11 @@ static func fit(model: Node3D) -> void:
 			continue
 		for i in m.mesh.get_surface_count():
 			var old: Material = m.mesh.surface_get_material(i)
+			if old != null and old.resource_name in FALLS:
+				m.set_surface_override_material(i, _fall(FALLS.find(old.resource_name)))
+				if old.resource_name != "flow_fall" and m.mesh.get_surface_count() == 1:
+					m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				continue
 			if old != null and old.resource_name == "flow_stream":
 				if stream == null:
 					stream = Shader.new()
