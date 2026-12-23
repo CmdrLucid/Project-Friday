@@ -220,3 +220,8 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - **A searched arm in a loop** needs a run-up (`Moves.walk` warms up 14 frames): the search depends on its past, the loop jumped by half a unit.
 - **A broad blade must show its flat side in the stance** (edge aside), seen edge on it is a wire.
 - **A dark ragged mass on a head is not at once hair** (lizard man): enlarge drawing AND sprite of the HEAD alone, trace snout tip, eye, jaw line and nape first. I had read a mane and a long crocodile snout; it was a scaled hump and a short lizard snout. Scales = rounded shields with a slightly raised hind edge (`scale`), pointed dark ones look like broken glass.
+- **Ask what a creature IS before its parts** (2026-12-23): the specter's claws, horns and mouth were all 'right' and it still looked like an insect instead of a ghost; the ghost got a dragon's snout. Write one sentence first ('a torn sheet with a hole for a face'), every part has to serve it.
+- **A face that is only a dark hole**: the dark egg must fill the opening and lie IN FRONT of the skin behind it (compare both front points in numbers), else it is a ball in a ring or a stain.
+- **Flattening an ellipsoid by planes** needs its own support sqrt(sum (r d)^2), the box value cuts dents into it (golem).
+- **Cloth lined by a second row of points**: the lining must stay inside the outer wall at ITS height, on a flaring hem 3 up means 1.5 inwards.
+- **Skin that spans head and jaw** gets both bones by height; the nearest bone of the neck tore it 13 times its length.

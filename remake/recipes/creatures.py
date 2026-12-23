@@ -6,6 +6,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 from math import atan2
 from monsters_base import *
 from manual_monsters import mushroom, worm                 # drawn large in the manual
+from manual_monsters2 import ghost, hood, mimic, spectre
 F = 'monsters'
 b4 = lambda q: q.to_4x4()
 def I(x, y, z): return T(V((x, y, z)))
@@ -57,61 +58,6 @@ def fox(name, robe, robel, robed, fur, furl, grey):
     mv = Moves(r, .07, None, 1.0, .2, .6, .4, more, l=(2.2, -2.6, -8.4), rr=(-2.2, -2.6, -8.4))
     U = dict(r=(-3.0, -5.8, 5.6), rp=(-1, .4, -.3), chest=(-.06, 0, -.16), head=(-.02, 0, .12)); D = dict(r=(-1.0, -9.2, .6), rp=(-1, .4, -.4), chest=(.16, 0, .20), hip=(0, -.8, -.4), head=(-.10, 0, -.1), l=(3.4, .6, -7.8))
     mv.run([mv.keys('Attack', [(0, {}, 's'), (20, U, 's'), (32, dict(U, r=(-3.2, -5.4, 6.2)), 's'), (39, D, 'i'), (56, D, 's'), (80, {}, 's')]), mv.hit()], (26, 42), marks=dict(cast_at=39/60))
-
-
-# ---- HOOD MAGE: empty hood over glowing eyes, ragged green robe, violet bone hands, floats, scythe with a pick ----------------------------------------------------------------------------------------------------------
-def hood(name, robe, robel, robed, front_, bone, wood, glow):
-    start(hip=(1.6, .6, 13), knee=(1.9, -.8, 9.4), ankle=(1.8, .9, 6.0), shoulder=(4.6, .4, 23.4), elbow=(6.8, 1.2, 18.6), wrist=(6.8, -2.0, 14.6), neck=(0, -.6, 25.4), waist=(0, .6, 16.4), hips=(0, .6, 13.4))
-    sculpt.group = 'Robe'; n, m = 60, 22; rows = []
-    for i in range(m+1):
-        v = i/m; z = 25.0-18.0*v; w = 2.4+2.9*step(0, .16, v)-.5*sin(pi*min(1, v*1.6))+1.2*v; h = 2.2+1.7*step(0, .16, v)-.3*sin(pi*min(1, v*1.6))+1.1*v; row = []
-        for j in range(n): t = tau*j/n; f = .34*v*sin(9*t+sin(2*t)); zz = z-(1.6*abs(sin(3.5*t+.6))-.5)*step(.86, 1, v); row.append(sculpt.vertex(V(((w+f)*sin(t), .6-(h+f)*cos(t), zz)), robe, .82+.18*sin(9*t+sin(2*t))*v))
-        rows.append(row)
-    rows.append([sculpt.vertex(V(sculpt.mesh.coords[q])*1+V((0, 0, .8))-V((sin(tau*j/n), -cos(tau*j/n), 0))*.5, robed, .5) for j, q in enumerate(rows[-1])]); rows.append([sculpt.vertex(V((0, .6, 12)), robed, .4)]); rows.insert(0, [sculpt.vertex(V((0, .6, 25.2)), robe)]); sculpt.mesh.surface(rows)
-    g = [[V((x*(1.9+.5*v), .6-(4.05+1.0*v-.35*x*x)-.12, 22.4-13.6*v-.5*abs(sin(4*x))*(v > .95))) for x in (-1+2*j/10 for j in range(11))] for v in (i/12 for i in range(13))]; sculpt.group = 'Robe'; patch(front_, g, lambda a, b: .85+.15*sin(b*9)); line(robel, [(*q, .22, .18) for q in [w[0] for w in g]+g[-1][1:]+[w[-1] for w in g[::-1]][1:]], Y, 7, 1)
-    for i in range(3): line('8a4a1c' if i % 2 else 'c98a3a', [((4.3-.1*i)*sin(t), .5-(3.7-.1*i)*cos(t), 23.4-.8*i, .40, .30) for t in (tau*j/36 for j in range(37))], Z, 8, 1)
-    for s in sides:
-        a, e, w = arm_path(s); d = (w-e).normalized(); u = (e-a).normalized(); sculpt.group = 'Sleeve%d' % s
-        line(robe, [(*(a-V((s*1.6, 0, -.3))), 0), (*(a-V((s*.5, 0, -.1))), 1.9), (*(a+u*1.4), 1.9), (*(e-u*.4), 1.7), (*(e+d*1.0), 1.9), (*(w-d*1.4), 2.5), (*(w-d*.9), 2.5), (*(w-d*1.6), 0)], Y, 18, 3)
-        H, K, A = [m_(J[q], s) for q in ('hip', 'knee', 'ankle')]; sculpt.group = 'Leg%d' % s; line(bone, [(*H, 0), (*H.lerp(K, .1), .6), (*K, .62), (*A.lerp(K, .1), .45), (*A, 0)], X, 10, 3)
-        sculpt.group = 'Foot%d' % s; egg(bone, A-Z*.3, (.7, .9, .6), n=10, r=7)
-        for j in range(3): line(bone, [(*(A+V((.35*(j-1), -.4, -.4))), 0), (*(A+V((.5*(j-1), -1.0, -.7))), .30), (*(A+V((.7*(j-1), -2.0, -1.4))), .22), (*(A+V((.75*(j-1), -2.5, -2.0))), 0)], X, 8, 2)
-        sculpt.group = 'Arm%d' % s; line(bone, [(*e, 0), (*(e+d*.4), .55), (*e.lerp(w, .5), .42), (*(w-d*.3), .52), (*w, 0)], Y, 10, 3); egg(bone, a, (.4, .4, .4), n=8, r=5)
-    info['hands'] = {}
-    for s in sides:
-        a, e, w = arm_path(s); k_ = '.L' if s > 0 else '.R'; f = (w-e).normalized(); th = V((-.25*s, -1, 0)); th = (th-f*th.dot(f)).normalized(); info['hands'][k_] = (f, th); gg = fk.fist(s, [a, e, w], th, V((s, 0, 0)), .42 if s < 0 else .10, 'Hand'+k_, .68, bone, 'e4d8f4')
-        if s < 0: info['grip'] = gg
-    sculpt.group = 'Hood'; c = V((0, -.6, 27.6)); rows = []; back = []
-    for i in range(15):                                   # from the rim of the opening round to the tip behind
-        v = i/14; r_ = (4.1*sin(pi*(.27+.73*v)) if v < 1 else 0); y = -4.0+8.6*v+.6*v*v; z0 = 27.7+1.1*v*0+2.4*v**2.2; k_ = 1-.12*v
-        rows.append([sculpt.vertex(V((r_*sin(t)*.96, y-.7*(1-v)*max(0, cos(t)), z0+r_*1.18*cos(t)*k_)), robe if i else robel, .75+.25*max(0, cos(t))) for t in (tau*j/36 for j in range(36))] if v < 1 else [sculpt.vertex(V((0, y+.4, z0)), robe)])
-    for i in range(8):
-        v = i/7; r_ = (3.6*cos(pi*.5*v)); back.append([sculpt.vertex(V((r_*sin(t)*.94, -3.7+5.0*v, 27.7+r_*1.14*cos(t))), robed, .45*(1-v)+.05) for t in (tau*j/36 for j in range(36))] if i < 7 else [sculpt.vertex(V((0, 1.4, 27.7)), '0c0a0c', .3)])
-    sculpt.mesh.surface(rows); sculpt.mesh.surface(back); line(robel, [(3.88*sin(t)*.96, -4.0-.7*max(0, cos(t)), 27.7+3.88*1.18*cos(t), .42, .36) for t in (tau*j/36 for j in range(37))], Y, 9, 1)
-    sculpt.group = 'Head'; egg('120e12', (0, -.8, 27.4), (3.0, 2.2, 3.4), n=20, r=12)
-    sculpt.group = 'Glow'
-    for s in sides: line(glow, [(s*.5, -3.05, 27.7, 0), (s*1.0, -3.0, 28.0, .34, .2), (s*1.7, -2.7, 28.4, .28, .2), (s*2.1, -2.4, 28.7, 0)], Y, 9, 3)
-    def scythe(gr, d, kn):
-        w = d.cross(kn).normalized(); at = lambda q, a=0, b=0: gr+d*q+kn*a+w*b; sculpt.group = 'Shaft'
-        line(wood, [(*at(-11), 0), (*at(-10.8), .42), (*at(-4, .3), .46), (*at(4, -.2), .46), (*at(13.4), .50), (*at(14.6), 0)], w, 11, 4)
-        for q in (10.6, 11.4, 13.2): ring('8a4a1c', at(q), d, .58, .3, .2, 14, 7)
-        sculpt.group = 'Metal_Blade'; n = 12; O = [at(12.8+1.6*sin(u*2.1)-6.2*u**1.8, 7.8*u, 0) for u in (i/n for i in range(n+1))]; Q = [at(11.4+1.5*sin(u*2.0)*.8-5.0*u**1.7, 7.7*u, 0) for u in (i/n for i in range(n+1))]; ff = sculpt.mesh.faces; mid = [a.lerp(b, .5) for a, b in zip(O, Q)]
-        for col, A, B, ta, tb in (('5c606a', O, mid, .10, .26), ('b8bec8', mid, Q, .26, 0)):
-            for sg in (1, -1):
-                a = [sculpt.vertex(q+w*sg*ta*(1-i/n), col) for i, q in enumerate(A)]; b = [sculpt.vertex(q+w*sg*tb*(1-i/n), col) for i, q in enumerate(B)]
-                for i in range(n): ff.append((a[i], a[i+1], b[i+1], b[i]))
-        spike('8a8e98', at(12.2, -.3), (-kn+d*.25), .72, 4.4, 10)
-    def robe_w(g, p): a = 1-step(11, 17, p.z); c = step(14.4, 18.4, p.z); return {'Hips': (1-a)*(1-c), 'Skirt': a*(1-c), 'Chest': c}
-    def slv(g, p):
-        n = '.R' if g.endswith('-1') else '.L'; a, e, w = [m_(J[q], 1 if n == '.L' else -1) for q in ('shoulder', 'elbow', 'wrist')]; f = step(-1.4, 1.4, (p-e).dot(((e-a).normalized()+(w-e).normalized()).normalized())); return {'Upper'+n: 1-f, 'Fore'+n: f}
-    low = 3.2; r = finish_floating(name, scythe, dict(Robe=robe_w, Sleeve=slv, Hood='Head'), {'Robe': .7}, [('Skirt', V((0, .6, 15)), V((0, .6, 7)), 'Hips')], neck=(25.6, 1.6), blade=(0, -1, 0))
-    def more(m, c, f): a = tau*f/{'Stand': 180, 'Walk': 90}.get(c, 60); m['Skirt'] = T(m['Hips']@V((0, .6, 15)))@rx(.10*sin(a*2-.8)+(.22 if c == 'Walk' else .04))@ry(.06*sin(a))@T(-V((0, .6, 15)))
-    mv = Moves(r, .06, ((-1.8, -5.8, -5.6), (-.05, .06, 1), (-.8, .7, -.4)), more=more, l=tuple(r.L0['.L']+V((-.5, -2.0, 2.0))), edge=(0, -1, 0))
-    def drift(f):
-        a = tau*f/90; q = dict(mv.POSE); q['hip'] = (.4*sin(a), 0, .6*sin(2*a)); q['chest'] = (.22+.03*sin(2*a), .03*sin(a), 0); q['head'] = (-.14, 0, 0); q['search'] = 'new' if f == 0 else 'on'; return mv.done(r.solve(q), 'Walk', f)
-    def stand(f):
-        a = tau*f/180; q = dict(mv.POSE); q['hip'] = (.3*sin(a), 0, .9*sin(2*a)); q['chest'] = (.06+.02*sin(2*a), 0, .03*sin(a)); q['head'] = (-.02, 0, .10*sin(a+.6)); q['search'] = 'new' if f == 0 else 'on'; return mv.done(r.solve(q), 'Stand', f)
-    save(r, [('Stand', 180, stand), ('Walk', 90, drift), slash(mv, .9), mv.hit()], (20, 31), marks=dict(hit_at=31/60), walk=None)
 
 
 def finish_floating(name, weapon, rigid, shares, extra, **k):
@@ -203,127 +149,6 @@ def chain_pose(c, names, bend, base_=None):
     L = {n: turn3(b) for n, b in zip(names, bend)}
     if base_ is not None: L[names[0]] = base_@L[names[0]]
     return c.pose(L)
-
-
-# ---- GHOST: wisp with a torn face, long curling tail; opens like an eye (sprite) ------------------------------------------------------------------------------------------------------------------------------------------------------------
-def ghost(name, g, gl, gd, glow):
-    bpy.ops.wm.read_factory_settings(use_empty=True); sculpt.start(); O = V((0, 0, 15))
-    way = [V((0, -.6, 17)), V((0, 1.6, 14)), V((0, 3.4, 11)), V((0, 3.2, 8)), V((0, 5.4, 5.6)), V((0, 8.6, 4.8)), V((0, 11.6, 6.0)), V((0, 13.0, 8.2))]
-    with Skin(.18, 6, 5200) as k:
-        sculpt.group = 'Body'; egg(g, (0, -1.0, 18.0), (4.4, 3.9, 4.6), n=28, r=18); limb(g, [(*p, r_) for p, r_ in zip(way, (3.6, 3.4, 2.7, 2.1, 1.6, 1.15, .75, .3))], 20, 4)
-        for s in sides: limb(g, [(s*3.0, -1.4, 15.8, 1.3), (s*5.4, -3.2, 14.6, 1.05), (s*6.8, -5.4, 15.2, .8), (s*7.0, -6.6, 16.2, .45)], 14, 4); limb(g, [(s*3.0, .6, 21.0, 1.1), (s*4.4, 2.0, 23.0, .8), (s*5.8, 3.8, 23.6, .35)], 12, 4)
-        limb(g, [(0, .6, 22.0, 1.3), (0, 2.4, 24.2, .9), (0, 4.8, 24.8, .35)], 12, 4)
-    for s in sides:
-        sculpt.group = 'Arm%d' % s
-        for j in range(3): line(gl, [(s*(6.6+.2*j), -5.8, 15.4+.4*j, 0), (s*(6.8+.4*j), -6.8, 16.0+.7*(j-1), .32), (s*(6.4+.3*j), -8.2, 16.2+1.3*(j-1), .2), (s*(5.9+.3*j), -9.0, 15.8+1.4*(j-1), 0)], Z, 8, 3)
-    sculpt.group = 'Body'
-    for s in sides: egg('100c14', k.front(s*1.75, 18.8, -.35), (1.35, .75, 1.6), (0, s*.30, s*.25), 18, 12)
-    line('100c14', [(*k.front(x, 15.4-.35*abs(x)+.25*sin(4*x), .0), 0 if abs(x) == 2 else .62*(1-(x/2.6)**2)+.15, .3) for x in (-2, -1.4, -.7, 0, .7, 1.4, 2)], Z, 10, 3)
-    for i in range(6): x = -1.4+.56*i; spike(gl, k.front(x, 15.9-.3*abs(x), .15), V((0, -.1, -1)), .22, .8, 7)
-    sculpt.group = 'Glow'
-    for s in sides: egg(glow, k.front(s*1.65, 18.7, -.10)+V((0, -.35, 0)), (.42, .3, .5), n=12, r=8)
-    sculpt.group = 'Body'
-    for i in range(18):                                   # torn shreds along the body
-        u = i/18*(len(way)-2); a = way[int(u)].lerp(way[int(u)+1], u-int(u)); t = i*2.4; q = V((sin(t), .35, .6*cos(t))).normalized(); R = 3.0-.36*u; line((gl, gd, g)[i % 3], [(*(a+q*R*.7), 0), (*(a+q*R*1.0+V((0, .8, -.4))), .62, .24), (*(a+q*R*1.15+V((0, 2.6, -1.4))), 0)], fk.across(q), 7, 3)
-    B = [('Root', O, O+Z*3, None)]+[('T%d' % i, way[i+1], way[i+2], 'Root' if i == 0 else 'T%d' % (i-1)) for i in range(6)]+[('Arm'+n, V((s*3, -1.4, 15.8)), V((s*7, -6, 15.6)), 'Root') for n, s in SIDES.items()]
-    def w(gr, p):
-        x = abs(p.x); n = '.L' if p.x > 0 else '.R'
-        if gr.startswith('Arm'): return {'Arm'+n: 1}
-        if gr == 'Glow': return {'Root': 1}
-        if x > 3.4 and p.z < 18 and p.y < 0: q = step(3.2, 5.2, x); return {'Root': 1-q, 'Arm'+n: q}
-        if p.z > 16: return {'Root': 1}
-        i = min(range(7), key=lambda q: ((way[q]+way[q+1])/2-p).length); u = along(p, way[i], way[i+1]); a = 'T%d' % (i-1) if i else 'Root'; j = i+1 if u > .5 else i-1; b = 'T%d' % (min(6, j)-1) if j > 0 else 'Root'; k_ = min(.5, abs(u-.5)); return {a: 1-k_, b: k_} if a != b else {a: 1}
-    c = Creature(name, F, B, w)
-    def sway(f, N, amp, lean, arm=0., drop=0.):
-        a = tau*f/N; L = {'Root': I(.5*sin(a), 0, 1.4*sin(2*a)-drop)@rx(lean+.05*sin(2*a))@ry(.06*sin(a))}
-        for i in range(6): L['T%d' % i] = rx(amp*.5*sin(2*a-.7*i)-lean*.10)@rz(amp*sin(a*2-.8*i))
-        for n, s in SIDES.items(): L['Arm'+n] = rz(s*(-.10+.12*sin(2*a+s)))@rx(.15*sin(2*a+.8*s)-arm)
-        return c.pose(L)
-    def dive(f): p = step(0, 18, f)*(1-step(22, 32, f)); q = step(22, 32, f)*(1-step(40, 64, f)); m = sway(f, 64, .16, -.30*p+.55*q, 1.0*p-.5*q); s_ = I(0, 3*p-9*q, 3.5*p-5.0*q); return {b: s_@x for b, x in m.items()}
-    def fade(f): k_ = max(.001, 1-step(0, 30, f)); m = sway(f, 90, .2, 0); S = T(O)@rz(3*step(0, 30, f))@M.Diagonal((k_, k_, 1+.6*step(0, 30, f) if k_ > .002 else .001, 1))@T(-O); return {b: S@x for b, x in m.items()}
-    ship(c, [('Stand', 120, lambda f: sway(f, 120, .13, .04)), ('Walk', 90, lambda f: sway(f, 90, .16, .34)), ('Vanish', 32, fade), ('Appear', 32, lambda f: fade(32-f)), ('Attack', 64, dive)], scaled=('Root',), size=(280, 280), width=40, centre=(0, 2, 14), marks=dict(hit_at=32/60),
-         pictures=[('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 60, 10), ('c', 'Walk', 30, 60, 10), ('d0', 'Attack', 18, 60, 10), ('d1', 'Attack', 33, 60, 10)])
-
-
-# ---- MIMIC: chest on frog legs, lid with teeth, tongue --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-def mimic(name, wood, woodl, woodd, iron, ironl, leg, legd):
-    start(hip=(3.4, 1.4, 12.0), knee=(5.6, -2.2, 8.0), ankle=(4.6, 1.8, 3.2), shoulder=(3, 0, 20), elbow=(3.4, .4, 18), wrist=(3.4, -.6, 16), neck=(0, 3.8, 18.6), waist=(0, .6, 13.2), hips=(0, .8, 12))
-    W, D, H, zb = 7.0, 5.2, 7.0, 12.0; sculpt.group = 'Box'
-    def board(group, c, a, b, r_=.35, g=1.):              # beam between two corners (x, y, z)
-        sculpt.group = group; (x0, y0, z0), (x1, y1, z1) = a, b; rows = []
-        for i, z in enumerate((z0, z0+r_, z1-r_, z1)):
-            k = r_ if i in (0, 3) else 0; rows.append([sculpt.vertex(V((x, y, z)), c, g) for x, y in ((x0+k+r_, y0+k), (x1-k-r_, y0+k), (x1-k, y0+k+r_), (x1-k, y1-k-r_), (x1-k-r_, y1-k), (x0+k+r_, y1-k), (x0+k, y1-k-r_), (x0+k, y0+k+r_))])
-        rows.insert(0, [sculpt.vertex(V(((x0+x1)/2, (y0+y1)/2, z0)), c, g*.7)]); rows.append([sculpt.vertex(V(((x0+x1)/2, (y0+y1)/2, z1)), c, g)]); sculpt.mesh.surface(rows)
-    n = 4
-    for i in range(n):
-        z0 = zb+H*i/n; z1 = zb+H*(i+1)/n-.12; c = (wood, woodl, wood, woodd)[i]
-        board('Box', c, (-W, -D, z0), (W, -D+1.0, z1), .22); board('Box', c, (-W, D-1.0, z0), (W, D, z1), .22); board('Box', c, (-W, -D+.6, z0), (-W+1.0, D-.6, z1), .22); board('Box', c, (W-1.0, -D+.6, z0), (W, D-.6, z1), .22)
-    board('Box', woodd, (-W+.5, -D+.5, zb-.2), (W-.5, D-.5, zb+.9), .2, .6)
-    for s in sides:
-        for y in (-D, D): board('Box', iron, (s*W-.9 if s > 0 else -W-.25, y-.25 if y < 0 else y-.9, zb-.35), (W+.25 if s > 0 else -W+.9, y+.9 if y < 0 else y+.25, zb+H+.1), .25)
-    for z in (zb+.1, zb+H-.9): board('Box', iron, (-W-.2, -D-.22, z), (W+.2, -D+.2, z+.8), .18); board('Box', iron, (-W-.2, D-.2, z), (W+.2, D+.22, z+.8), .18)
-    sculpt.group = 'Lid_Box'; m_n = 14                    # vaulted lid
-    for i in range(5):
-        x0, x1 = -W+2*W*i/5+.05, -W+2*W*(i+1)/5-.05; o, q = [], []
-        for x in (x0, x0+.15, x1-.15, x1):
-            k = .12 if x in (x0, x1) else 0; o.append([sculpt.vertex(V((x, -(D+.1-k)*cos(t), zb+H+.5+(3.9-k)*sin(t))), (wood, woodl)[i % 2], .8+.2*sin(t)) for t in (pi*j/m_n for j in range(m_n+1))]+[sculpt.vertex(V((x, (D-.6)*cos(t)*-1*-1, zb+H+.5+3.2*sin(t))), woodd, .5) for t in (pi*j/m_n for j in range(m_n+1))])
-        sculpt.mesh.surface(o)
-        for e in (o[0], o[-1]):
-            for j in range(m_n): sculpt.mesh.faces.append((e[j], e[j+1], e[2*m_n+1-j-1], e[2*m_n+1-j]))
-    for x in (-W+.2, -2.4, 2.4, W-.2): line(iron, [(x, -(D+.25)*cos(t), zb+H+.5+4.05*sin(t), .55, .26) for t in (pi*j/16 for j in range(17))], X, 9, 1)
-    for x in (-W+.2, -2.4, 2.4, W-.2):
-        for t in (.5, 1.2, 1.94, 2.64): egg(ironl, (x, -(D+.45)*cos(t), zb+H+.5+4.25*sin(t)), (.26, .26, .26), n=8, r=6)
-    board('Lid_Box', iron, (-W-.2, -D-.3, zb+H+.25), (W+.2, -D+.3, zb+H+1.05), .18); board('Lid_Box', ironl, (-1.1, -D-.75, zb+H-.6), (1.1, -D-.2, zb+H+1.5), .2); egg('140c0a', (0, -D-.78, zb+H+.6), (.32, .12, .5), n=10, r=7)
-    for i in range(11): x = -W+1.1+(2*W-2.2)*i/10; spike('efe4c4', V((x, -D+.15, zb+H+.35)), V((0, -.12, -1)), .48, 1.9-.5*(i % 2), 9); (sculpt.__setattr__('group', 'Box'), spike('efe4c4', V((x+.55, -D+.45, zb+H-.1)), V((0, -.08, 1)), .44, 1.6-.4*(i % 2), 9), sculpt.__setattr__('group', 'Lid_Box'))
-    sculpt.group = 'Tongue'; line('d85a78', [(0, 2.0, zb+H-1.6, 0), (0, .4, zb+H-.9, 2.0, .5), (0, -3.6, zb+H+.1, 1.9, .45), (.4, -7.2, zb+H-1.0, 1.6, .4), (.6, -8.8, zb+H-3.4, 1.0, .35), (.5, -9.0, zb+H-4.4, 0)], X, 16, 4)
-    sculpt.group = 'Glow'
-    for s in sides: egg('ffb02a', (s*2.6, -2.6, zb+H+1.4), (.75, .75, .75), n=14, r=9); egg('140a08', (s*2.55, -3.25, zb+H+1.4), (.18, .2, .5), n=8, r=6)
-    legs(leg, (2.2, 1.8, 1.3, 1.15, .9), 'toes', 1.15, 4, 'd8d2c0', tris=1300); sculpt.group = 'Body'; egg(legd, (0, 1.0, 12.2), (4.4, 3.2, 1.3), n=20, r=10)
-    for s in sides:                                       # stubs so that the skeleton of the kit has arms (inside the box)
-        a, e, w = arm_path(s); sculpt.group = 'Arm%d' % s; egg(woodd, e, (.3, .3, .3), n=6, r=4); sculpt.group = 'Hand'+('.L' if s > 0 else '.R'); egg(woodd, w, (.3, .3, .3), n=6, r=4); f = (w-e).normalized(); th = V((-.25*s, -1, 0)); th = (th-f*th.dot(f)).normalized(); info.setdefault('hands', {})['.L' if s > 0 else '.R'] = (f, th)
-    info['grip'] = m_(J['wrist'], -1)
-    r = finish(name, F, None, dict(Box='Chest', Lid_Box='Head', Tongue='Tongue', Glow='Chest'), {}, {'Metal_': (.5, .4)}, neck=(18.6, .1), extra=[('Tongue', V((0, .4, zb+H-.9)), V((0, -7, zb+H-1)), 'Chest')])
-    gape = {'v': 0.}
-    def more(m, c, f):
-        N = {'Stand': 180, 'Walk': r.w.CYCLE}.get(c, 60); a = tau*f/N; o = .16+.05*sin(a) if c == 'Stand' else .18+.10*abs(sin(a)) if c == 'Walk' else gape['v']
-        m['Head'] = m['Chest']@pivot(V((0, D-.2, zb+H+.4))-V((0, 0, .0)), rx(-o)); m['Tongue'] = m['Chest']@pivot(V((0, .4, zb+H-.9)), rx(.05*sin(2*a)-.25*o)@rz(.10*sin(a)))
-    mv = Moves(r, .0, None, 2.2, .6, .0, .3, more)
-    base_k = mv.keys('Attack', [(0, {}, 's'), (16, dict(hip=(0, 1.6, -2.0), chest=(-.22, 0, 0)), 's'), (26, dict(hip=(0, 1.8, -2.2), chest=(-.24, 0, 0)), 's'), (34, dict(hip=(0, -3.2, .6), chest=(.22, 0, 0)), 'i'), (44, dict(hip=(0, -3.0, -.6), chest=(.18, 0, 0)), 'o'), (66, {}, 's')])
-    def bite(f): gape['v'] = .16+.95*step(4, 22, f)*(1-step(31, 36, f))+.25*step(44, 50, f)*(1-step(52, 60, f)); return base_k[2](f)
-    mv.run([('Attack', 66, bite), mv.hit()], (22, 35), (320, 300), marks=dict(hit_at=35/60))
-
-
-# ---- SPECTRE: ball of shadow with torn spikes, one hole of a mouth, two scythe arms, a horn that whips out -------------------------------------------------------------------------------------------------------------------------------------------------
-def spectre(name, g, gl, gd, glow):
-    bpy.ops.wm.read_factory_settings(use_empty=True); sculpt.start(); O = V((0, 0, 11)); rnd = random.Random(13)
-    k = clay('Body', g, [(0, 0, 11, 5.2, 4.8, 5.0), (0, 1.6, 13.6, 4.2, 3.8, 3.4), ('s', 2.6, -.8, 12.6, 2.8, 2.8, 2.6)], .2, 6, 3000)
-    sculpt.group = 'Body'; egg('0c0a0e', k.front(0, 10.0, -1.2), (2.7, 1.9, 2.3), n=24, r=14)
-    for i in range(13): t = tau*i/13; p = k.front(2.5*sin(t), 10.0+2.1*cos(t), .05); spike('dcd6c4' if i % 2 else gl, p, V((-sin(t), -.45, -cos(t))), .36, 1.7, 8)
-    sculpt.group = 'Glow'
-    for s in sides: egg(glow, k.front(s*2.3, 14.0, -.05), (.95, .4, .48), (0, s*-.45, s*.3), 14, 8); egg('100a0a', k.front(s*2.2, 14.0, .28), (.18, .2, .36), n=8, r=6)
-    sculpt.group = 'Body'
-    for i in range(46):                                   # torn spikes that all sweep backwards
-        z = 1-2*(i+.5)/46; t = i*2.39996; q = V((sqrt(1-z*z)*sin(t), -sqrt(1-z*z)*cos(t), z))
-        if q.y < -.55: continue
-        h = k.tree.ray_cast(O+V((0, .6, 1))+q*14, -q); L = 3.0+3.4*rnd.random()*(.6+.4*max(0, q.y+.4))
-        if h[0]: d = (q+V((0, .85, .15))).normalized(); line((gd, g, gl, gd)[i % 4], [(*(h[0]-q*.6), 0), (*(h[0]+q*.1), 1.0, .5), (*(h[0]+d*L*.55), .62, .32), (*(h[0]+d*L+Z*.5), 0)], fk.across(d), 8, 3)
-    for s in sides:
-        sculpt.group = 'Arm%d' % s; limb(gd, [(s*4.2, -1.0, 11.6, 1.1), (s*7.0, -1.6, 13.4, .95), (s*8.6, -3.6, 12.0, .85)], 12, 4); line(gl, [(s*8.2, -3.0, 12.6, 0), (s*8.9, -4.2, 12.0, .95, .35), (s*9.2, -6.6, 9.4, .85, .28), (s*8.0, -8.6, 6.4, .5, .2), (s*6.4, -9.6, 4.6, 0)], X, 11, 4)
-    way = [V((0, 1.4, 15.6)), V((0, 3.6, 18.6)), V((0, 5.0, 21.8)), V((0, 4.4, 25.0)), V((0, 1.8, 27.2))]; sculpt.group = 'Horn_'; limb(gd, [(*p, r_) for p, r_ in zip(way, (1.7, 1.25, .95, .6, .16))], 14, 5)
-    for i in range(5): u = i/5*4; a = way[int(u)].lerp(way[min(4, int(u)+1)], u-int(u)); spike(gl, a+V((0, .6, .3)), V((0, 1, .5)), .34*(1.2-i/6), 1.5, 7)
-    B = [('Root', O, O+Z*4, None)]+[('H%d' % i, way[i], way[i+1], 'Root' if i == 0 else 'H%d' % (i-1)) for i in range(4)]+[('Arm'+n, V((s*4.2, -1.0, 11.6)), V((s*8.6, -3.6, 12)), 'Root') for n, s in SIDES.items()]+[('Claw'+n, V((s*8.4, -3.4, 12.2)), V((s*7, -9, 5)), 'Arm'+n) for n, s in SIDES.items()]
-    def w(gr, p):
-        if gr.startswith('Arm'): n = '.L' if p.x > 0 else '.R'; q = step(-2.6, -4.0, p.y) if False else 1-step(-4.0, -2.8, p.y); return {'Arm'+n: 1-q, 'Claw'+n: q}
-        if gr == 'Horn_': u = max(0, min(3.99, 4*(p.z-15.6)/11.6)); i = int(u); k_ = u-i; return {'H%d' % i: 1-k_*.5, 'H%d' % min(3, i+1): k_*.5} if i < 3 else {'H3': 1}
-        return {'Root': 1}
-    c = Creature(name, F, B, w)
-    def mv(f, N, lean=0., op=0., whip=0., shift=(0, 0, 0), turn=0.):
-        a = tau*f/N; L = {'Root': I(shift[0]+.4*sin(a), shift[1], shift[2]+1.1*sin(2*a))@rz(turn)@rx(lean+.05*sin(2*a))@ry(.07*sin(a))}
-        for i in range(4): L['H%d' % i] = rx(.10*sin(2*a-.7*i)+whip)
-        for n, s in SIDES.items(): L['Arm'+n] = rz(-s*(.10*sin(2*a)+op))@ry(-s*.10*sin(2*a+.6)); L['Claw'+n] = rx(.18*sin(2*a-.6)-.6*op)
-        return c.pose(L)
-    def cut(f): p = step(0, 18, f)*(1-step(24, 30, f)); q = step(24, 30, f)*(1-step(42, 66, f)); return mv(f, 66, -.25*p+.40*q, -.9*p+.55*q, -.22*p+.36*q, (0, 2*p-6*q, 1.5*p-2*q))
-    ship(c, [('Stand', 120, lambda f: mv(f, 120)), ('Walk', 80, lambda f: mv(f, 80, .28, -.1)), ('Hit', 26, lambda f: mv(0, 26, -.35*sin(pi*f/26), -.4*sin(pi*f/26), 0, (0, 2.5*sin(pi*f/26), 0))), ('Attack', 66, cut)], size=(300, 290), width=38, centre=(0, 0, 14), marks=dict(hit_at=29/60), pictures=[('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 150, 14), ('c', 'Walk', 25, 60, 8), ('d0', 'Attack', 20, 40, 10), ('d1', 'Attack', 32, 40, 10)])
 
 
 # ---- BIRD: man sized harpy with an orange body, black crest, wings with fingers, yellow claws ------------------------------------------------------------------------------------------------------------------------------------------------------------------

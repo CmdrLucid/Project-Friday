@@ -63,12 +63,12 @@ def belly(r, clip='Stand', f=0):
 blade_check = belly                                      # some recipes have a colour called belly
 
 
-def slash(mv, k=1., T_=(12, 22, 31, 40, 62), low=0.):
-    """right hand over the shoulder, down across the front to the left; k = size against the skeleton"""
+def slash(mv, k=1., T_=(12, 22, 31, 40, 62), low=0., out=0.):
+    """right hand over the shoulder, down across the front to the left; k = size against the skeleton, out = farther aside when he draws back (big helmets)"""
     r = mv.r; h = r.L/10.6
     g = lambda *q: tuple(V(q)*h); fl = r.BASE['fl']; F = (fl[0]+.3, fl[1]-3.2*k, 0, 0, 0); L_ = lambda *q: tuple(mv.l+V(q)*h)
-    back = dict(g=g(-.6, -2.4, 8.4), d=(.25, .80, .50), rp=(-1, .2, .1), chest=(mv.stoop-.18, 0, -.22), hip=(0, 1.0*k, -.6*k), edge=(0, -.5, 1), l=L_(-.2, -1.4, 1.2))
-    return mv.keys('Attack', [(0, {}, 's'), (T_[0], back, 's'), (T_[1], dict(back, g=g(-.3, -2.0, 8.8), chest=(mv.stoop-.22, 0, -.28)), 's'),
+    back = dict(g=g(-.6-out, -2.4, 8.4), d=(.25-.18*out, .80, .50), rp=(-1, .2, .1), chest=(mv.stoop-.18, 0, -.22), hip=(0, 1.0*k, -.6*k), edge=(0, -.5, 1), l=L_(-.2, -1.4, 1.2))
+    return mv.keys('Attack', [(0, {}, 's'), (T_[0], back, 's'), (T_[1], dict(back, g=g(-.3-out, -2.0, 8.8), chest=(mv.stoop-.22, 0, -.28)), 's'),
                               (T_[2], dict(g=g(2.2, -9.0, -1.2+low), d=(.35, -.88, .15), rp=(-.9, .4, -.5), chest=(mv.stoop+.24, 0, .28), hip=(0, -1.7*k, -1.5*k), fl=F, edge=(.2, 0, -1), head=(-.18, 0, -.18), l=L_(.8, 3.6, 1.4)), 'i'),
                               (T_[3], dict(g=g(4.2, -7.6, -5.0+low), d=(.80, -.42, -.25), rp=(-.9, .3, -.7), chest=(mv.stoop+.28, 0, .44), hip=(0, -1.8*k, -1.8*k), fl=F, edge=(.2, .4, -1), head=(-.18, 0, -.28), l=L_(.9, 4.0, 1.6)), 'o'), (T_[4], {}, 's')])
 
