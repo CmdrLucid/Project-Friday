@@ -128,6 +128,8 @@ var fly_from := Vector3.ZERO
 var fly_face := 0.0
 var fly_held := false
 var fly_test := false                 # button 4 of the input script
+var fly_at := Transform3D.IDENTITY    # her place while she goes along with Nigel, as if he stood at `pos`
+var fly_near := 0.0                   # 1 = on the pack: placed with Nigel when he is drawn (_place_flyer), 0 = free
 # her tail on the pack: slides in and out as in Nigel's Idle (its passes), with time to turn round inside (user 2026-12-22: 'der kommt zu schnell')
 const TAIL_FROM := 24.0
 const TAIL_GONE := 52.0
@@ -949,6 +951,24 @@ func _hover_place() -> Vector3:           # over Nigel's right shoulder, a littl
 	var f := Vector3(sin(facing), 0, cos(facing))
 	return Vector3(pos.x - ORIGIN.x, pos.z + FLOOR + 20.0, pos.y - ORIGIN.y) + Vector3(-f.z, 0, f.x) * 15.0 + f * 4.0
 
+func _fly_seat() -> Transform3D:
+	# her seat where the pack is now. Not friday.global_transform: the BoneAttachment3D is one pass late, while Nigel ran she hung outside behind the pack
+	var seat := world.global_transform.affine_inverse() * skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Pack")) * friday.transform
+	if fly_mode == "back":                # she comes head first: half a turn about her own axis (SEAT_IN in recipes/friday/peek_times.py)
+		seat = seat * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.10))
+	return seat
+
+func _hero_logic() -> Vector3:            # where he stands after this pass; he is drawn between the last two (_place_hero)
+	return Vector3(pos.x - ORIGIN.x, pos.z + FLOOR, pos.y - ORIGIN.y)
+
+func _place_flyer() -> void:              # after Nigel has his place in the picture
+	if flyer == null or not flyer.visible or fly_near <= 0.0:
+		return
+	if fly_near >= 1.0:
+		flyer.transform = _fly_seat()
+	else:                                 # just off the pack or just before it
+		flyer.transform = fly_at.translated((hero.position - _hero_logic()) * fly_near)
+
 func _update_flyer() -> void:
 	if flyer == null:
 		return
@@ -980,9 +1000,8 @@ func _update_flyer() -> void:
 			return
 	elif fly_mode == "back":
 		goal += fly_from
-	var seat := world.global_transform.affine_inverse() * friday.global_transform
-	if fly_mode == "back":                # she comes head first: half a turn about her own axis (SEAT_IN in recipes/friday/peek_times.py)
-		seat = seat * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.10))
+	var seat := _fly_seat().translated(_hero_logic() - hero.position)
+	fly_near = 0.0
 	var before := fly_pos
 	var turn := Basis.IDENTITY
 	if fly_mode == "hover":
@@ -990,6 +1009,7 @@ func _update_flyer() -> void:
 	elif fly_mode == "back" and fly_t >= FLIGHT:
 		flyer.visible = true
 		flyer.transform = seat
+		fly_near = 1.0
 		fly_pos = seat * (BODY + IN_AWAY)
 		_flyer_clip("In", fly_t - FLIGHT + IN_PRE)
 		if fly_t >= FLIGHT + IN_END - IN_PRE:      # her tail hangs out already, exactly where the tail on the pack hangs: from the next pass on that one is seen
@@ -1002,6 +1022,7 @@ func _update_flyer() -> void:
 	elif f >= 0.0 and f <= OUT_REL:       # on the pack: exactly in its space, the hands stay on the lip
 		flyer.visible = true
 		flyer.transform = seat
+		fly_near = 1.0
 		fly_pos = seat * (BODY + OUT_AWAY)
 		fly_vel = Vector3.ZERO
 		fly_face = seat.basis.get_euler().y
@@ -1031,6 +1052,8 @@ func _update_flyer() -> void:
 		body += away
 	flyer.visible = true
 	flyer.transform = Transform3D(turn, fly_pos - turn * body)
+	fly_at = flyer.transform
+	fly_near = minf(1.0 - w, 0.999) if fly_mode != "hover" else 0.0
 	if landing:
 		_flyer_clip("In", fly_t - FLIGHT + IN_PRE)
 	elif fly_mode == "out" and f > OUT_REL and f < OUT_END:
@@ -1255,6 +1278,7 @@ func _place_hero(dt: float = 1.0) -> void:
 		var p := _drawn_pos()
 		hero.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
 		hero.rotation.y = lerp_angle(hero.rotation.y, facing, clampf(dt * 18.0, 0.0, 1.0))
+		_place_flyer()
 
 func _drawn_pos() -> Vector3:
 	return prev_pos.lerp(pos, Engine.get_physics_interpolation_fraction())

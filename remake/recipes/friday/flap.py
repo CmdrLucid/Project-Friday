@@ -25,7 +25,7 @@ def need(parts, seat=SEAT):
         P = [q for q in P if (h := t.ray_cast(q, V((0, 0, -1)), 2.2))[0]] or P      # the flap only goes up: the others stay clear
     return 1.
 mesh = {o.name.split('.')[0]: o for o in d.objects if o.type == 'MESH'}; out = {}
-for clip, passes in (('Peek', range(0, LENGTH+1, 2)), ('Out', range(0, 63, 2)), ('In', range(0, 119, 2))):
+for clip, passes in (('Peek', range(0, LENGTH+1, 2)), ('Out', range(0, 63, 2)), ('In', range(0, 135, 2))):
     fr.animation_data.action = bpy.data.actions[clip]; fr.animation_data.action_slot = fr.animation_data.action.slots[0]; r = []; fr.matrix_world = seat = SEAT_IN if clip == 'In' else SEAT
     for t in passes:
         sc.frame_set(t+1); parts = [mesh['Friday']]

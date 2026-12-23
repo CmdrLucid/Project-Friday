@@ -27,7 +27,7 @@ def flapat(k):
     if k not in flaps: flaps[k] = BVHTree.FromPolygons(keyed(pf, k), [tuple(q.vertices) for q in pf.data.polygons])
     return flaps[k]
 e = tr.evaluated_get(dg).data; body = BVHTree.FromPolygons([inv@tr.matrix_world@v.co for v in e.vertices], [tuple(q.vertices) for q in e.polygons if q.vertices[0] not in pk])
-REL, END, FL, PRE, IE = 62, 84, 46, 26, 118; BODY = V((0, 0, HIPS)); AW = {'Out': V((0, -3.64, 5.0)), 'In': V((0, 7.16, 4.5))}[CL]; seat = B@(SEAT_IN if CL == 'In' else SEAT); S = .76
+REL, END, FL, PRE, IE = 62, 84, 46, 26, 134; BODY = V((0, 0, HIPS)); AW = {'Out': V((0, -3.64, 5.0)), 'In': V((0, 7.16, 4.5))}[CL]; seat = B@(SEAT_IN if CL == 'In' else SEAT); S = .76
 h = V((0, -1, 0)); side = V((-1, 0, 0)); goal = V((0, 0, 20))+side*15+h*4+V((0, 0, HIPS*S)); fromp = seat@(BODY+AW)
 def bez(a, b, c, e_, t): return a*(1-t)**3+b*3*t*(1-t)**2+c*3*t*t*(1-t)+e_*t**3
 def sm(x): x = min(1., max(0., x)); return x*x*(3-2*x)

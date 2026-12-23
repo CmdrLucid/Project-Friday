@@ -3,7 +3,7 @@ ergaenzen'). Open friday/model02/Friday.blend in Blender 5.2; writes friday/anim
 pictures of model02 stay exactly as they are (checked at the end).
   Fly   48 passes, loop, hovering.
   Out   84 passes, crawls out of the backpack and pushes off.
-  In    118 passes, head first back into the backpack, the tail stays outside.
+  In    134 passes, head first back into the backpack, the tail runs over the lip behind her and stays outside.
   Peek  480 passes, runs in step with Nigel's Idle (../nigel/idle01.py), marks and seat in peek_times.py.
 Shape keys Blink.L / Blink.R: the eye patches lie ON the skin, so a blink pushes them and the upper lash down to the lower lid, the skin behind is the
 closed lid. model02 is built from separate pieces (islands), every piece gets its bone by what it is. Lengths in fifths of a unit are model02's own."""
@@ -34,7 +34,9 @@ for s, e in sides:
     hip, kn, an = P5(s*2.15, .1, 26.4), P5(s*2.84, -.5, 15.0), P5(s*3.7, .35, 3.3)
     bone('Thigh'+e, hip, kn, 'Hips'); bone('Shin'+e, kn, an, 'Thigh'+e); bone('Foot'+e, an, P5(s*3.95, -2., 1.3), 'Shin'+e)
     bone('Wing'+e, P5(s*2.24, 1.44, 40.5), P5(s*14.2, 4.35, 53.42), 'Chest'); bone('Wing tip'+e, P5(s*14.2, 4.35, 53.42), P5(s*36.8, 11, 57.51), 'Wing'+e)
-line = [P5(*p) for p in ((0, 1.72, 26.67), (-3.64, 4, 23.26), (-8.57, 3.46, 19.51), (-11.64, 1.31, 15.16), (-10.2, -2.86, 12.34), (-6.51, -4.71, 12.1), (1, -5.17, 14.22), (8.2, -3.95, 15), (13.28, -2.31, 13.43), (13.94, -2.43, 10.36), (11.81, -3.02, 7.26))]; NT = 10
+line = [P5(*p) for p in ((0, 1.72, 26.67), (-3.64, 4, 23.26), (-8.57, 3.46, 19.51), (-11.64, 1.31, 15.16), (-10.2, -2.86, 12.34), (-6.51, -4.71, 12.1), (1, -5.17, 14.22), (8.2, -3.95, 15), (13.28, -2.31, 13.43), (13.94, -2.43, 10.36), (11.81, -3.02, 7.26))]
+KT = 2; rings = [sum((tail.data.vertices[k*10+i].co for i in range(10)), V())/10 for k in range(41)]; assert max((rings[4*k]-line[k]).length for k in range(11)) < .02      # the tube of model02: four rings per piece
+line = rings[::4//KT]; NT = 10*KT                                       # two bones per piece (user 2026-12-23: the tail 'wirkt noch ein bisschen falsch'): with ten long ones it cut through the leather below the lip
 for i in range(NT): bone('Tail.%02d' % i, line[i], line[i+1], 'Tail.%02d' % (i-1) if i else 'Hips')
 order = list(J)
 
@@ -167,7 +169,7 @@ def hover(t):
         turns['Lock'+side] = R(3+3*sin(beat-.9), s*(-2-2*sin(beat-.6))); turns['Ear'+side] = R(0, s*(2*sin(beat-.7)), s*(4+4*sin(beat-.9)))
         turns['Upper arm'+side] = R(-6+5*sin(beat+.9), s*(-5-5*sin(beat+.4))); turns['Forearm'+side] = R(-12+4*sin(beat+.2), s*-8); turns['Hand'+side] = R(7*sin(beat-.4), s*-12)
         turns['Thigh'+side] = R((2 if s > 0 else 11)+3*sin(beat-.5+.7*s), s*-2); turns['Shin'+side] = R((16 if s > 0 else 34)+6*sin(beat-1.2+.6*s)); turns['Foot'+side] = R(30+6*sin(beat-1.8+.6*s))
-    for i in range(NT): turns['Tail.%02d' % i] = R(2*sin(beat-.5*i)-(3 if i in (4, 5) else 0), 2*sin(a-.55*i), 3*sin(a-.5*i))
+    for i in range(NT): k = i/KT; turns['Tail.%02d' % i] = R((2*sin(beat-.5*k)-(3 if 4 <= k < 6 else 0))/KT, 2*sin(a-.55*k)/KT, 3*sin(a-.5*k)/KT)
     return turns, V((.18*slow, .10*sin(beat), .42*sin(beat+pi*.92)))
 seq = []
 for t in range(N+1): turns, at = hover(t); seq.append(pose(turns, T(at)))
@@ -236,7 +238,7 @@ for t in range(OUTN+1):
             pa, pb = (m[up[n]].inverted()@m[n], end[up[n]].inverted()@end[n]) if up[n] else (m[n], end[n]); wn = smooth((t-REL-6)/16) if n.startswith('Wing') else smooth((t-REL-8)/14) if n.startswith('Tail') else smooth((t-REL)/(OUTN-REL)) if n.startswith(('Hips', 'Thigh', 'Shin', 'Foot')) else w      # wings open only clear of the flap, the feet stand until she jumps
             if n == 'Tail.00': H = loc['Hips']; pa = H.inverted()@T(H@J[n])@m[n].to_quaternion().to_matrix().to_4x4()@T(-J[n])      # keeps its direction while she straightens up, else it tips down into the side pocket
             qa, qb = pa.to_quaternion(), pb.to_quaternion(); qa.make_compatible(qb); qq = qa.slerp(qb, wn).to_matrix().to_4x4(); a0 = pa@J[n]; b0 = pb@J[n]; loc[n] = T(a0.lerp(b0, wn))@qq@T(-J[n])
-            if n.startswith('Tail'): loc[n] = loc[n]@T(J[n])@R((14 if n == 'Tail.00' else 2)*sin(pi*wn))@T(-J[n])      # the tail swings up over the pocket
+            if n.startswith('Tail'): loc[n] = loc[n]@T(J[n])@R((14 if n == 'Tail.00' else 2/KT)*sin(pi*wn))@T(-J[n])      # the tail swings up over the pocket
         for n in order: m[n] = m[up[n]]@loc[n] if up[n] else loc[n]
     seq.append(m)
 write('Out', seq, lids([20])); print('CHECK Out: release', REL, 'end', OUTN, 'body point off', [round(x, 3) for x in AWAY], flush=True)
@@ -247,8 +249,9 @@ write('Out', seq, lids([20])); print('CHECK Out: release', REL, 'end', OUTN, 'bo
 # half a circle: -y leads into the pack, +y outside. Passes 0 .. PRE: the game carries her while Fly turns into this pose; then hands on the lip, she looks
 # into the hole, pushes herself in up to the belly, is stuck for a moment and kicks, slides in, the feet go last. The tail slides over the lip until it
 # hangs exactly like the tail on the pack (TAIL_WAY in godot/massan.gd, read from there), so the game can swap the two without anybody seeing it.
+# She is in after 92 passes, the last piece of the tail is pulled in behind her and settles (until DIVE).
 import re
-PRE, DIVE = 26, 92; INN = PRE+DIVE; out_in = SEAT_IN.inverted(); seq = []
+PRE, DIVE = 26, 108; INN = PRE+DIVE; out_in = SEAT_IN.inverted(); seq = []
 def local_in(d): return (out_in.to_3x3()@V(d)).normalized()
 IY = [(0, 7.2), (8, 5.3), (18, 3.75), (28, 2.7), (38, 1.75), (46, 1.1), (62, .95), (70, .1), (77, -.85), (84, -1.1), (92, -1.1)]
 IZ = [(0, 10.3), (8, 10.0), (18, 9.9), (28, 9.95), (38, 9.9), (46, 9.7), (62, 9.65), (70, 9.75), (77, 9.2), (84, 6.5), (92, 3.6)]
@@ -278,35 +281,56 @@ for i in range(11): w = (PK[i+1]-PK[i]).normalized(); turn_ = ((turn_@(pj[i].to_
 arrow_pack = [PK[10]+(M.Rotation(TWIST, 3, w)@turn_.to_matrix())@(pt.data.vertices[i].co-pp[10]) for i in sorted({i for f in pt.data.polygons if f.material_index == 1 for i in f.vertices})]
 SPADE = 4.44/5; END = zero+plen[11]-SPADE*SCALE                         # her last bone ends where the arrow begins
 outside = [out_in@p for p in line_[5*16:]]; oc = cum(outside); s_end = (END-lc[5*16])/SCALE; tan5 = (outside[1]-outside[0]).normalized(); LT = [(E['Tail.%02d' % i]-J['Tail.%02d' % i]).length for i in range(NT)]
-def hung(root, up_, extra):
-    """joints of the tail from its root in the pack, over the lip and down outside: laid from the TIP backwards along the line, so that the end is exact;
-    what is left over lies in the bag, where nobody sees it (true bone lengths, solved from both ends)"""
-    back_ = [out_in@p for p in line_[3*16:5*16]]; P = back_+outside; P.append(P[-1]+(P[-1]-P[-2]).normalized()*8); c = cum(P); s = c[len(back_)]+s_end+extra; r = [on_line(P, c, s)]; i = NT-1
+s_lip = oc[2*16]; OUTSIDE = s_end-s_lip; ALL = sum(LT); PIECE = ALL/10      # the place on the lip; what hangs outside at the end; her whole tail
+def dir_on(P, c, s): return (on_line(P, c, s+.03)-on_line(P, c, s-.03)).normalized()
+def slid(g, root, up_, free_way, lift=0.):
+    """joints of the tail over the lip, which is ONE FIXED POINT of it (before, it was turned joint by joint about its root and went through the leather).
+    Outside: from the lip on, first as it stands in the air (free_way: distance from the root -> direction), then it sinks, the part at the lip first; it is
+    laid from the TIP backwards, so that the end is exact. How much is outside shrinks until OUTSIDE: she pulls it in. Inside: a chain from the last joint
+    outside to her hips; from the moment she is out of sight it only follows (true bone lengths, solved from both ends)."""
+    n_out = curve(g, [(56, ALL-1.9), (70, ALL-2.2), (82, OUTSIDE+2.1), (94, OUTSIDE+.55), (DIVE-3, OUTSIDE)]); Q = [on_line(outside, oc, s_lip)]; u = 0.
+    while u < n_out+.3:
+        w = smooth((g-54-1.5*u)/27); a_, b_ = free_way(ALL-n_out+u), dir_on(outside, oc, s_lip+u+.03); sway = radians(7)*sin(g*.24-u*.5)*w*smooth(u/2)*smooth((DIVE-4-g)/20)
+        d_ = Q_().slerp(a_.rotation_difference(b_), w)@a_; Q.append(Q[-1]+(M.Rotation(sway, 3, 'Y')@d_)*.06); u += .06
+    P = outside[:2*16]+Q; c = cum(P); P = [p+V((0, 0, lift*exp(-((x-c[2*16])/.55)**2))) for p, x in zip(P, c)]; c = cum(P);      # lift: a little higher over the lip where two joints straddle it
+    low = s_lip*(1-smooth((g-74)/12))-.05; s = c[2*16]+n_out; r = [on_line(P, c, s)]; i = NT-1
     while i > 0:                                                        # from joint i+1 back to joint i
-        if (P[0]-r[-1]).length < LT[i]: break
         lo, hi = 0., s
+        if (P[0]-r[-1]).length < LT[i]: break
         for _ in range(30):
             m_ = (lo+hi)/2; lo, hi = (m_, hi) if (on_line(P, c, m_)-r[-1]).length > LT[i] else (lo, m_)
+        if hi < low: break
         s = hi; r.append(on_line(P, c, s)); i -= 1
-    end_ = r[-1]; n_ = i+1; b = root+up_*2.2; d_ = end_+V((0, -.4, -2.4)); X = [root*(1-t)**3+b*3*t*(1-t)**2+d_*3*t*t*(1-t)+end_*t**3 for t in (k/n_ for k in range(n_+1))]
+    end_ = r[-1]; n_ = i+1; deep = smooth((g-74)/12); have = sum(LT[:n_])*.985; root = root.copy()
+    if (root-end_).length > have: root = end_+(root-end_).normalized()*have
+    b = root+up_*2.2*deep; d_ = end_+V((0, -.4, .15)).lerp(V((0, -.4, -2.4)), deep); X = [root*(1-t)**3+b*3*t*(1-t)**2+d_*3*t*t*(1-t)+end_*t**3 for t in (k/n_ for k in range(n_+1))]
     for _ in range(60):
         X[-1] = end_.copy()
         for k in range(n_-1, -1, -1): X[k] = X[k+1]+(X[k]-X[k+1]).normalized()*LT[k]
         X[0] = root.copy()
         for k in range(1, n_+1): X[k] = X[k-1]+(X[k]-X[k-1]).normalized()*LT[k-1]
     return X+r[-2::-1], (X[-1]-end_).length
+Q_ = Q
+def wall(P):
+    """how far above the middle of the lip the tail goes over the edge of the opening (pack's rest space); below 0 it would go through the leather"""
+    P = [SEAT_IN@p for p in P]; h = 9.
+    for p, q in zip(P, P[1:]):
+        for k in range(12):
+            a_, b_ = p.lerp(q, k/12), p.lerp(q, (k+1)/12)
+            if mouth(a_.x, a_.y)[0]*mouth(b_.x, b_.y)[0] <= 0: h = min(h, a_.z-lip_z(a_.x, a_.y))
+    return h
 def kick(g, starts): return max([0.]+[sin(pi*(g-a)/10)**2 for a in starts if a < g < a+10])
 def aim_tail(m, pts, roll):
     for i in range(NT):
-        n = 'Tail.%02d' % i; d = (pts[i+1]-pts[i]).normalized(); m[n] = T(pts[i])@M.Rotation(roll*smooth((i-2)/7), 4, d)@T(-pts[i])@aim(J[n], E[n], pts[i], pts[i+1])
-def dive(g, roll=0.):
+        n = 'Tail.%02d' % i; d = (pts[i+1]-pts[i]).normalized(); m[n] = T(pts[i])@M.Rotation(roll*smooth((i/KT-2)/7), 4, d)@T(-pts[i])@aim(J[n], E[n], pts[i], pts[i+1])
+def dive(g, roll=0.):      # dive.miss = gap in the chain of the tail, dive.low = its lowest way over the lip
     h = inat(g); pitch = curve(g, IP); stuck = smooth((g-45)/5)*smooth((66-g)/6); wob = sin((g-46)*tau/11)*stuck
     m = pose({'Hips': R(pitch), 'Chest': R(curve(g, [(0, -8), (20, 0), (38, 10), (46, 6), (77, 8), (92, 26)])), 'Head': R(curve(g, [(0, -30), (6, -2), (12, 10), (24, 16), (46, 20), (62, 18), (92, 32)]), 0, 9*sin((g-8)*tau/20)*smooth((g-8)/4)*smooth((26-g)/6)), 'Hair': R(-10)},
              T(h+V((.10*wob, 0, 0)))@M.Rotation(radians(7*wob), 4, 'Z')@T(-J['Hips']))
     R3 = m['Hips'].to_3x3(); belly = R3@V((0, -1, 0))
     for s, side in sides:
         a = 'Thigh'+side; hip = m['Hips']@J[a]; k = kick(g, (44, 57) if s > 0 else (50, 62)); e = radians(curve(g, [(0, 3), (18, 1), (28, -4), (38, 2), (46, 8), (66, 14)])+34*k); r = curve(g, [(0, 4.4), (28, 4.3), (46, 4.25)])-1.1*k
-        ankle = V((s*.42, hip.y+r*cos(e), hip.z+r*sin(e))); far = V((s*curve(g, [(66, .42), (92, .30)]), curve(g, [(66, 4.7), (70, 3.9), (77, 3.0), (82, 1.95), (87, 1.0), (92, .5)]), curve(g, [(66, 11.0), (70, 11.1), (77, 10.9), (82, 10.4), (87, 8.8), (92, 6.6)])+(.35*sin((g-70)*.9)*s*smooth((g-70)/4)*smooth((86-g)/4))))
+        ankle = V((s*curve(g, [(42, .42), (54, .58)]), hip.y+r*cos(e), hip.z+r*sin(e))); far = V((s*curve(g, [(66, .58), (80, .52), (92, .34)]), curve(g, [(66, 4.7), (70, 3.9), (77, 3.0), (82, 2.1), (87, 1.0), (92, .5)]), curve(g, [(66, 11.0), (70, 11.1), (77, 10.95), (82, 10.65), (87, 8.9), (92, 6.6)])+(.35*sin((g-70)*.9)*s*smooth((g-70)/4)*smooth((86-g)/4))))
         ankle = ankle.lerp(far, smooth((g-62)/8)); leg(m, side, ankle, R3@V((s*.15, -1, 0)), (ankle-hip).normalized()*.9+belly*.45)
         dirs(m, ['Wing'+side, 'Wing tip'+side], [m['Chest'].to_3x3()@V((s*.12, .16, -1)), m['Chest'].to_3x3()@V((s*.03, .05, 1))])      # folded like a bat's: arm down the back, the sail back up along it
         ear = smooth((g-6)/14); m['Ear'+side] = m['Head']@T(J['Ear'+side])@R(0, 0, s*68*ear)@T(-J['Ear'+side]); m['Lock'+side] = m['Head']@T(J['Lock'+side])@R(12*ear)@T(-J['Lock'+side])
@@ -315,15 +339,23 @@ def dive(g, roll=0.):
         hand = ahead.lerp(rim_in[side], grab)+V((0, 0, .45))*sin(pi*grab)*(g < 12); hand = hand.lerp(ahead, free)+V((0, 0, .25))*sin(pi*free)
         reach(m, side, hand, V((s*.8, .5, .45)), reachq.slerp(hold, grab*(1-free)).to_matrix().to_4x4(), 52*grab*(1-free))
     root = m['Hips']@J['Tail.00']; free_ = [root]; P = root.copy()
-    for i in range(NT):                                                 # behind her in the air: level under the flap, then up in a curve, wagging
-        e = radians(4+46*smooth((i-1.2)/3)-62*smooth((i-5.5)/3.5)); y_ = radians((10+16*stuck)*sin(g*.30-i*.55)); P = P+V((sin(y_)*cos(e), cos(e)*cos(y_), sin(e)))*LT[i]; free_.append(P)
-    if g > 54:                                                          # and falls over the lip, joint after joint, by turning (never by a kink)
-        over, miss = hung(root, (R3@V((0, .5, -1))).normalized(), 2.2*(1-smooth((g-64)/24))); P = [root]; dive.miss = miss
-        for i in range(NT):
-            w = smooth((g-55-1.7*i)/16); a_, b_ = (free_[i+1]-free_[i]).normalized(), (over[i+1]-over[i]).normalized(); q = a_.rotation_difference(b_); P.append(P[-1]+(Q().slerp(q, w)@a_)*LT[i])
-    else: P = free_
+    def free_way(v):                                                    # behind her in the air: level under the flap, then up in a curve, wagging, but not between her legs (v = distance from the root)
+        k = v/PIECE; e = radians(4+46*smooth((k-1.2)/3)-62*smooth((k-5.5)/3.5)); y_ = radians((10+16*stuck)*sin(g*.30-k*.55))*(1-smooth((g-40)/10)*(1-smooth((v-3.8)/2.6))); return V((sin(y_)*cos(e), cos(e)*cos(y_), sin(e)))
+    v = 0.
+    for i in range(NT): P = P+free_way(v+LT[i]/2)*LT[i]; v += LT[i]; free_.append(P)
+    P = free_
+    if g > 44:                                                          # her hips are over the lip: from now on the tail lies on it
+        lift = 0.
+        for _ in range(4):
+            over, dive.miss = slid(max(g, 56), root, (R3@V((0, .5, -1))).normalized(), free_way, lift); h_ = wall(over)
+            if h_ > .15: break
+            lift += (.17-h_)/SCALE*1.3
+        w = smooth((g-44)/14); P = [root.lerp(over[0], w)]
+        for i in range(NT): a_, b_ = (free_[i+1]-free_[i]).normalized(), (over[i+1]-over[i]).normalized(); P.append(P[-1]+(Q().slerp(a_.rotation_difference(b_), w)@a_)*LT[i])
+        if g > 60: h_ = wall(P); dive.each[g] = round(h_, 2); dive.low = min(dive.low, h_)
     aim_tail(m, P, roll*smooth((g-66)/20)); return m
 td = tail.data; tube_ = {i for ids in islands(td) if len(ids) > 100 for i in ids}; mine = [i for i in range(len(td.vertices)) if i not in tube_]; assert len(mine) == len(arrow_pack), (len(mine), len(arrow_pack))
+dive.low = 9.; dive.each = {}
 def off(roll): m = SEAT_IN@dive(DIVE, roll)['Tail.%02d' % (NT-1)]; return sum((m@td.vertices[i].co-p).length for i, p in zip(mine, arrow_pack))/len(mine)
 ROLL = min((off(radians(a)), radians(a)) for a in range(-180, 180, 6))[1]; ROLL = min((off(ROLL+radians(a*.5)), ROLL+radians(a*.5)) for a in range(-14, 15))[1]
 print('CHECK tail: arrow beside the one on the pack by', round(off(ROLL), 3), 'units, turned', round(degrees(ROLL)), 'tip misses by', round(dive.miss, 4), flush=True); assert off(ROLL) < .12 and abs(dive.miss) < .05
@@ -339,6 +371,7 @@ for t in range(INN+1):
             qa, qb = pa.to_quaternion(), pb.to_quaternion(); qa.make_compatible(qb); qq = qa.slerp(qb, wn).to_matrix().to_4x4(); loc[n] = T((pa@J[n]).lerp(pb@J[n], wn))@qq@T(-J[n])
         for n in order: m[n] = m[up[n]]@loc[n] if up[n] else loc[n]
     seq.append(m)
+print('CHECK tail over the lip: lowest', round(dive.low, 3), 'units above its middle', dive.each, flush=True); assert dive.low > .10      # leather .10 thick, tail .13
 write('In', seq, lids([PRE+14]), lambda t: 1-.42*smooth((t-4)/(PRE-4))); print('CHECK In: carried', PRE, 'end', INN, 'body point off', [round(x, 3) for x in HOME], flush=True)
 
 # ---- Peek ----------------------------------------------------------------------------------------------------------------
