@@ -341,7 +341,7 @@ class Rig:
             for f in range(0, count+1, 1 if name == walk else every):
                 self.show(name, f); p = self.shape()
                 mt = {b.name: b.matrix@b.bone.matrix_local.inverted() for b in self.rig.pose.bones}
-                ahead = mt['Chest'].to_3x3()@V((0, -1, 0))
+                ahead = mt['Chest'].to_3x3()@V((0, -1, 0)) if self.arm else None
                 for n, s in (SIDES.items() if self.arm and min(mt['Hips'].to_scale()) > .5 else ()):         # not while he is shrunk away
                     S, E, W = self.arm[n]; h = mt['Hand'+n].to_3x3()
                     for b in check_arm(name, s, mt['Upper'+n]@S, mt['Fore'+n]@E, mt['Hand'+n]@W, h@self.hands[n][0], h@self.hands[n][1], ahead, stop=False, quiet=True):

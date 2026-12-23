@@ -35,7 +35,7 @@ def ring(c, centre, d, r, w, h=None, n=28, k=9, flat=1.0, up=None):
     d = V(d).normalized()
     u = across(d) if up is None else (V(up)-d*V(up).dot(d)).normalized()
     v = d.cross(u)
-    line(c, [(*(V(centre)+u*cos(t)*r+v*sin(t)*r*flat), w, h or w) for t in (tau*i/n for i in range(n+1))], d, k, 1)
+    line(c, [(*(V(centre)+u*cos(t)*r+v*sin(t)*r*flat), w, h or w) for t in (tau*i/n for i in range(-1, n+2))], d, k, 1)        # overlaps itself: no seam
 
 
 def turned(c, centre, d, prof, n=28, gain=lambda i, t: 1, flat=1.0, up=None):
