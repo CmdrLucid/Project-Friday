@@ -130,8 +130,8 @@ class Rig:
                 self.BASE[w_] = (self.legs[n][2].x, self.legs[n][2].y, 0, 0, 0)
         self.LIMIT_WARN = .12
 
-    def nigel(self, glb):
-        self.w = NigelWalk(glb, self.legs, self.soles, 1.)
+    def nigel(self, glb, stride=1.):
+        self.w = NigelWalk(glb, self.legs, self.soles, 1., stride)
         return self.w
 
     # ---- arms -------------------------------------------------------------------------------------------------

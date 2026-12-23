@@ -102,8 +102,9 @@ at = lambda m, b: m[b].to_translation()
 
 
 class NigelWalk:
-    def __init__(self, glb, legs, soles, k):
-        self.legs, self.soles, self.k = legs, soles, k
+    def __init__(self, glb, legs, soles, k, stride=1.):
+        """stride < 1: shorter steps (long skirts, small children)"""
+        self.legs, self.soles, self.k, self.stride = legs, soles, k, stride
         sides = self.sides = {'.L': 1, '.R': -1}
         nigel = Figure(glb)
         walk, stand = nigel.clip('Walk'), nigel.clip('Stand')
@@ -124,7 +125,7 @@ class NigelWalk:
         self.hipmid = sum((at(still, 'Thigh'+n) for n in sides), V())/2
         steps = [(at(moves[(f+1) % n_], 'Boot'+n).y-at(moves[f], 'Boot'+n).y)*self.ratio for f in range(n_) for n in sides
                  if max(self.lift[n][f], self.lift[n][(f+1) % n_])-self.low[n] < .12]
-        self.rate = float(np.median(steps))*n_
+        self.rate = float(np.median(steps))*n_*stride
         print('leg length to Nigel %.3f; planted feet %d samples, %.3f per frame' % (self.ratio, len(steps), self.rate/n_))
         self.slip = {n: self._slip(n) for n in sides}
         self.rise = 0.                                    # hips as high as the longest step allows
@@ -139,8 +140,8 @@ class NigelWalk:
     def foot(self, n, f):
         """ankle as Nigel's, on the figure's own sole"""
         m = self.moves[f % self.CYCLE]; b = 'Boot'+n; r = self.turned(m, b).to_3x3()
-        return V((self.legs[n][2].x+(at(m, b)-at(self.still, b)).x*self.ratio, self.mymid.y+(at(m, b)-self.mid).y*self.ratio,
-                  -min((r@q).z for q in self.soles[n])+(self.lift[n][f % self.CYCLE]-self.low[n])*self.ratio))
+        return V((self.legs[n][2].x+(at(m, b)-at(self.still, b)).x*self.ratio, self.mymid.y+(at(m, b)-self.mid).y*self.ratio*self.stride,
+                  -min((r@q).z for q in self.soles[n])+(self.lift[n][f % self.CYCLE]-self.low[n])*self.ratio*min(1, .25+.75*self.stride)))
 
     def _slip(self, n):
         """other shoes roll differently: shift each planted foot until its lowest point goes exactly with the ground"""
