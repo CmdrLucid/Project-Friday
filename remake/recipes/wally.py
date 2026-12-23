@@ -205,6 +205,7 @@ def head():
     # beak after the user's photo of a Humboldt penguin (2026-12-23; an eagle's, a parrot's and a cormorant's were wrong): length to height 2.2 : 1, the back dips behind the forehead, swells again before the tip and falls off round;
     # the lower half is nearly as high and ends blunt under the tip, mouth shut, its line runs back below the eye.  way = the mouth line, up / dn = heights above and below it.  No knobs beside it (user)
     sculpt.group = 'Beak'
+    WIDE = 1.25                                           # user 2026-12-23: a little broader, side view stays
     def bill(c, way, pinch, light=lambda q: 1):
         way = [(V((0, y, z)), w, up, dn) for y, z, w, up, dn in way]
         pts = list(sculpt.spline([V((p.y, p.z, w)) for p, w, up, dn in way], 5))
@@ -224,15 +225,16 @@ def head():
             for j in range(28):
                 t = tau*j/28
                 k = cos(t)
-                row.append(sculpt.vertex(o+X*(q.z*sin(t)*(1-pinch*max(0, k)**1.5))+n*(h.x*k if k > 0 else h.y*k), c, light(k)))
+                row.append(sculpt.vertex(o+X*(q.z*WIDE*sin(t)*(1-pinch*max(0, k)**1.5))+n*(h.x*k if k > 0 else h.y*k), c, light(k)))
             rows.append(row)
         sculpt.mesh.surface(rows)
     bill(beak, [(-5.6, 25.25, 1.45, 1.42, .10), (-6.6, 25.12, 1.38, 1.32, .10), (-7.8, 24.97, 1.20, 1.12, .10), (-9.1, 24.80, 1.04, 1.08, .10), (-10.2, 24.65, .97, 1.20, .10), (-11.0, 24.52, .88, 1.18, .10), (-11.6, 24.36, .75, 1.00, .12), (-11.98, 24.10, .55, .66, .14), (-12.08, 23.82, .30, .32, .14), (-12.06, 23.64, 0, 0, 0)], .30, lambda k: .92+.08*k)
     bill(beak_low, [(-5.6, 25.13, 1.34, .05, 1.36), (-6.6, 25.00, 1.28, .05, 1.30), (-7.8, 24.85, 1.11, .05, 1.20), (-9.1, 24.68, .96, .05, 1.10), (-10.2, 24.53, .88, .05, 1.00), (-11.0, 24.40, .77, .05, .82), (-11.45, 24.30, .58, .05, .56), (-11.68, 24.22, .30, .05, .28), (-11.76, 24.18, 0, 0, 0)], -.12)
     for s in sides:
-        line(deep, [(s*1.20, -7.4, 24.93, 0), (s*1.02, -9.1, 24.70, .04), (s*.92, -10.5, 24.50, .04), (s*.70, -11.45, 24.28, .03), (s*.4, -11.8, 24.1, 0)], Z, 6, 4)              # mouth line
-        line(deep, [(s*1.22, -7.5, 24.92, 0), (s*1.40, -6.95, 24.98, .06), (s*1.52, -6.75, 24.96, .07), (*face.front(s*1.62, 24.92, .02), .07), (*face.front(s*1.95, 24.68, .02), .07), (*face.front(s*2.2, 24.46, -.03), 0)], Z, 6, 4)   # runs on into the cheek
-        line(beak_dark, [(s*.98, -7.3, 25.88, 0), (s*.95, -8.0, 25.62, .10, .05), (s*.92, -8.9, 25.36, .11, .05), (s*.90, -9.7, 25.12, 0)], Z, 8, 4)                              # nostril in its slanting groove
+        line(deep, [(s*1.500, -7.4, 24.93, 0), (s*1.275, -9.1, 24.70, .04), (s*1.150, -10.5, 24.50, .04), (s*0.875, -11.45, 24.28, .03), (s*0.500, -11.8, 24.1, 0)], Z, 6, 4)              # mouth line
+        w = [(1.86+.06*i, 24.95-.012*i*i) for i in range(8)]                                  # runs on into the cheek
+        line(deep, [(*face.front(s*x, z, -.02 if i in (0, 7) else .035), 0 if i in (0, 7) else .065) for i, (x, z) in enumerate(w)], Z, 6, 2)
+        line(beak_dark, [(s*1.225, -7.3, 25.88, 0), (s*1.188, -8.0, 25.62, .10, .05), (s*1.150, -8.9, 25.36, .11, .05), (s*1.125, -9.7, 25.12, 0)], Z, 8, 4)                              # nostril in its slanting groove
         sculpt.group = 'Head'
         eye(face.front(s*1.85, 26.65)+V((0, .30, 0)), (s*.34, -1, -.04), .84, s, white, violet, deep, green, crease, light, slope=.46, open_=.16, under=-.62, size=(.60, .54, .27))
         sculpt.group = 'Beak'

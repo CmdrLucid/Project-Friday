@@ -131,6 +131,26 @@ def shiny(ob, groups):
                 break
 
 
+def fill_palette(ob):
+    """the unused fields of the painted colour table are white and shine through as pale dots on thin dark lines seen from afar (small mip levels): give them the mean colour"""
+    import numpy as np
+    im = next(n.image for n in ob.data.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE')
+    w, h = im.size
+    q = np.empty(w*h*4, dtype='f')
+    im.pixels.foreach_get(q)
+    q = q.reshape(h, w, 4)
+    empty = [(y, x) for y in range(0, h, 64) for x in range(0, w, 64) if q[y:y+64, x:x+64, :3].min() > .995]
+    used = np.ones((h, w), bool)
+    for y, x in empty:
+        used[y:y+64, x:x+64] = False
+    mean = q[used][:, :3].mean(0)
+    for y, x in empty:
+        q[y:y+64, x:x+64, :3] = mean*.6
+    im.pixels.foreach_set(q.ravel())
+    im.pack()
+    print(ob.name, 'colour table: %d empty fields filled' % len(empty), flush=True)
+
+
 def count():
     n = {}
     for f in sculpt.mesh.faces:
@@ -140,6 +160,8 @@ def count():
 
 
 def export(obs, file):
+    for ob in obs:
+        fill_palette(ob)
     for ob in bpy.data.objects:
         ob.select_set(ob in obs)
     bpy.context.view_layer.objects.active = obs[0]
