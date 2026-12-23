@@ -158,7 +158,7 @@ def budget(material, count, hero, far, part):
         goal = {'Soft leather':900,'Deep suede':600,     # arches over Friday in Idle
                 'cord':284,'Waxed thread':100}[material]
     elif part in ('Rolled cuffs.L','Rolled cuffs.R'):
-        goal = 330
+        goal = {'Cloud blue lining':1500}.get(material,320)     # the slanting folds need their points
     elif part in ('Sphere','Sphere.001') and material=='Forest green shirt':
         goal = 400     # the balls of the shoulders (Armhole.L / .R): coarser, their edge on the sleeve is jagged
     elif part!='Sphere.123':

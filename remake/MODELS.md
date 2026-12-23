@@ -945,6 +945,10 @@ FINAL = with material, approved by the user.
 - `homeprops.straw_bed` = the bed of massan_furniture as a shared builder.
 - Waiting for the user's OK before gumi_things and Room604..606 go into `game_models.py`.
 
+## Nigel's rolled-up sleeves (`recipes/nigel/look01.py` `cuff`, colours `charm01.py`, thinning `tools/game_figures.py`; 2026-12-23; slim version waits for the user's look)
+- Reference: the official picture of Nigel and Friday (`~/Project-Friday-Test/figuren_vorlagen/nigel_friday_titelbild.jpg`, local). One broad turned-up piece with a free edge and slanting folds, blue-grey; details in `recipes/nigel/README.md`.
+- Game file: 1820 triangles per sleeve (before 660), whole figure 48,996. Looked at in Blender (Stand, Run, Carry, Slash) and in Godot (standing, running, slash; steel and hyper harness).
+
 ## Nigel's four harnesses (`remake/lib/bodyplate.py`, `recipes/steel_breast.py`, `recipes/nigel_armours.py`, `godot/place.gd` ARMOURS; 2026-12-23; user OK from pictures: steel 'much better', the others 'Das ist viel besser'; NOT played)
 - Items 9 to 12 = steel, chrome, shell, hyper; enemy damage x 0.9 / 0.8 / 0.7 / 0.5 (`ArmourDefence $00770E`). Only steel can be had so far (shop of Mercator, room 678), the others wait for the dungeons they lie in. Look at them: `~/Project-Friday-Test/Ruestung_Ansehen.sh chrome` (test aid `LANDSTALKER_GODOT_ARMOUR=chrome_breast`, works in the village, on the way and in the rooms).
 - Reference = the ITEM picture (graphic $23, `InvItemPal $007896`), as it lies in the world, not Nigel's sprite; his sprite only gets two colours of it (`ArmourPalSwaps $007918`: steel blue grey, chrome grey, shell yellow, hyper green). The middle line of the pictures runs from the neck down to the RIGHT: what lies on it (boss, keel, claw) is in the middle of the chest, once.

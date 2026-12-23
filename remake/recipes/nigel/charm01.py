@@ -20,7 +20,7 @@ def bsdf(m): return m.node_tree.nodes.get('Principled BSDF')
 # ---- colours: (materials, multiply, saturation, value, roughness, dark folds) ----------------------------------------------
 TONES = ((('Moulded saddle leather', 'Underlap', 'Flex panel', 'Bridle leather'), (.33, .27, .28), 1.05, 1., .38, .8),
          (('Oiled calfskin', 'Cognac toe', 'leather'), (1.32, 1.08, .72), 1.1, 1.05, .36, .9),
-         (('Slate twill',), (1, 1, 1), .28, 1.22, None, .9), (('Shadowed linen', 'Cloud blue lining', 'Lower turn', 'linen'), (1, 1, 1), .35, 1.25, None, .9),
+         (('Slate twill',), (1, 1, 1), .28, 1.22, None, .9), (('linen',), (1, 1, 1), .35, 1.25, None, .9), (('Cloud blue lining', 'Lower turn', 'Shadowed linen'), (1, 1, 1), 1., .95, None, .95),
          (('Forest green shirt', 'pine', 'Pine sleeve', 'jade'), (.52, 1.06, .86), 1.1, 1., None, .75),
          (('hair',), (.86, .78, .68), 1., 1., .5, .5), (('ochre',), (.98, .95, .9), 1., 1., .55, .35), (('honey',), (1, .97, .92), 1., 1., .42, .5), (('wheat',), (1, 1.04, 1.1), 1., 1., .42, .35)      # user: the sideburn and the dark lock were too brown
         ,

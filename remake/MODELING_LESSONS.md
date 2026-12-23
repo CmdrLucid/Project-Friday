@@ -241,3 +241,6 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - **Worn things are built on the wearer**, the shop shows the same thing enlarged; never the other way round (a shop piece pulled to his bounding box fits nowhere).
 - **Small pixel pictures: find the middle line first.** Boss and dome of the item pictures were read as one of a pair until the line neck - keel was drawn through them.
 - **Ornaments set on a surface:** render once with back faces hidden (`use_backface_culling` on all materials) before Godot does it: all fields of `panel` looked inwards and were simply missing there.
+- **Folds in cloth** (2026-12-23, Nigel's sleeves): a sharp furrow with ONE full ridge beside it, slanting, starting at an edge and fading out; rings round the arm look like a tyre. A formula that ends abruptly makes a ledge: fade it at both ends. Too few points round (under about 200 at arm size) turn folds into blotches.
+- **A weave picture that is not square** (1024 x 128) needs its density measured apart along u and v on the old mesh; one number for both gives stripes.
+- **Turned-up parts cover a lining:** clamp every ring outside of all that lies below (ray towards the axis), else the dark lining shows at the lower edge.

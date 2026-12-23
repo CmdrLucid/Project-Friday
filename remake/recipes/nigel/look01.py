@@ -333,6 +333,71 @@ for f in bm.faces[-NV*M_:]:
     if f.normal.dot(V((0, -1, 0))) < 0: f.normal_flip()
 bm.to_mesh(collar.data); bm.free(); bpy.context.view_layer.update(); collar.data.validate(); print('COLLAR', len(verts), 'points', sum(len(f)-2 for f in faces), 'triangles', names, flush=True)
 
+# ---- rolled-up sleeves ----------------------------------------------------------------------------------------------------
+# User 2026-12-23: 'die gehen besser, gern nach nochmal anhand des Artworks'. Before: two even wavy rings, nearly white, like whipped cream. The official picture (figuren_vorlagen/nigel_friday_titelbild.jpg)
+# shows ONE broad cuff turned up once: round and close to the forearm below, wider towards the shoulder, its thick free edge stands off the green sleeve with a dark gap; a few short slanting folds that run out
+# from both edges, never rings; pale grey blue.
+gn_ = {x.index: x.name for x in bpy.data.objects['Traveller'].vertex_groups}; hm_ = bpy.data.objects['Traveller'].data; ld_ = [gn_[max(v.groups, key=lambda q: q.weight).group] if v.groups else '' for v in hm_.vertices]
+from mathutils.bvhtree import BVHTree
+arm_ = {}
+for sd in ('.L', '.R'):                                                 # what lies inside: green sleeve, under-sleeve and lining
+    li_ = bpy.data.objects['Sleeve lining'+sd].data; n0 = len(hm_.vertices); arm_[sd] = BVHTree.FromPolygons([v.co.copy() for v in hm_.vertices]+[v.co.copy() for v in li_.vertices], [tuple(q.vertices) for q in hm_.polygons if ld_[q.vertices[0]] == 'Upper arm'+sd]+[tuple(i+n0 for i in q.vertices) for q in li_.polygons])
+def cuff(side):
+    b = rig.data.bones['Upper arm'+side]; A, L_ = b.head_local.copy(), (b.tail_local-b.head_local); ax = L_.normalized(); f = V((0, -1, 0)); f = (f-ax*f.dot(ax)).normalized(); s_ = ax.cross(f); inward = 90 if side == '.L' else -90; sg = 1 if side == '.L' else -1
+    st_ = lambda x: min(1., max(0., x))**2*(3-2*min(1., max(0., x)))
+    def track(x, K):                                                    # one smooth line through the places, no rings
+        if x <= K[0][0]: return K[0][1]
+        if x >= K[-1][0]: return K[-1][1]
+        i = next(i for i in range(len(K)-1) if x <= K[i+1][0]); sl = lambda i: (K[min(len(K)-1, i+1)][1]-K[max(0, i-1)][1])/(K[min(len(K)-1, i+1)][0]-K[max(0, i-1)][0]); h = K[i+1][0]-K[i][0]; t = (x-K[i][0])/h
+        return (2*t**3-3*t*t+1)*K[i][1]+(t**3-2*t*t+t)*h*sl(i)+(3*t*t-2*t**3)*K[i+1][1]+(t**3-t*t)*h*sl(i+1)
+    OUT = ((1.22, 1.97), (1.65, 1.99), (2.05, 1.96), (2.45, 1.86), (2.85, 1.73), (3.16, 1.56), (3.38, 1.40))      # slim ('fast ein bisschen zu dick fuer unser Modell')      # way from the shoulder, radius: free edge .. roll at the forearm
+    # folds: (angle, way) from .. to, depth, width in units; the start lies on an edge, the end runs out
+    F_ = [((16, 3.40), (44, 1.75), 0.16, 0.24), ((66, 3.40), (52, 2.35), 0.11, 0.18), ((118, 3.40), (150, 1.95), 0.15, 0.23), ((196, 3.40), (170, 2.20), 0.12, 0.20), ((248, 3.40), (276, 1.70), 0.16, 0.25), ((312, 3.40), (300, 2.40), 0.10, 0.17),
+          ((350, 1.02), (16, 2.15), 0.12, 0.22), ((84, 1.02), (66, 1.75), 0.09, 0.18), ((140, 1.02), (168, 1.95), 0.11, 0.20), ((222, 1.02), (206, 1.85), 0.11, 0.20), ((292, 1.02), (322, 2.20), 0.13, 0.23)]
+    def push(t, h):
+        d = 0.
+        for (a0, h0), (a1, h1), deep, w in F_:
+            x = (degrees(t)*sg-a0+180) % 360-180; x = radians(x)*2.05; y = h-h0; ex, ey = radians(a1-a0)*2.05, h1-h0; n_ = hypot(ex, ey); k = (x*ex+y*ey)/n_; q = (x*ey-y*ex)/n_
+            if -.9 < k < n_: g_ = (1-max(0., k)/n_)**.75*st_((k+.9)/.9); w_ = w*(.55+.75*g_); d += deep*g_*(-exp(-(abs(q)/(w_*.52))**1.25)+.58*exp(-((q-w_*1.0)/(w_*.62))**2)+.30*exp(-((q+w_*1.1)/(w_*.8))**2))      # a sharp furrow, a full ridge beside it
+        return d*(1-.55*st_((h-2.70)/.45))      # shallower at the forearm, the lining lies close below
+    edge0 = lambda t: .07*sin(2*t+.7*sg)+.045*sin(3*t-1.1)      # the free edge is not level
+    near_ = lambda t: 1-.13*st_((cos(t-radians(inward))+.15)/1.0)-.03*st_(-cos(t-radians(inward)))      # flatter towards the body
+    def at_(t, h, r): return A+ax*h+(f*cos(t)+s_*sin(t))*r
+    NU = 208; hs = [1.22+(3.38-1.22)*(i/42) for i in range(43)]; rows, slots = [], []
+    def inside(t, h):
+        d_ = f*cos(t)+s_*sin(t); hit = arm_[side].ray_cast(A+ax*h+d_*4, -d_, 4)[3]; return 4-hit if hit else 0.
+    def outer(t, h, extra=0.):
+        w = 1-st_((h-1.22)/1.1); h_ = h+edge0(t)*w; r = (track(h, OUT)+.035*sin(2*t+1.2)+.025*sin(3*t+.4*sg))*near_(t)+push(t, h)
+        r = max(r, inside(t, h_)+.055)      # never into the sleeve below
+        return at_(t, h_, r+extra)
+    ring = lambda fn: [fn(tau*i/NU) for i in range(NU)]
+    rows.append((ring(lambda t: at_(t, 2.10, 1.58*near_(t))), 1)); rows.append((ring(lambda t: outer(t, 1.62, -.15)), 1)); rows.append((ring(lambda t: outer(t, 1.36, -.165)), 1))      # inside of the turned-up part, down into the gap
+    for a_, r_ in ((-150, .0), (-110, 0.), (-68, 0.), (-30, 0.)):      # thick round free edge
+        rows.append((ring(lambda t: outer(t, 1.24)-(f*cos(t)+s_*sin(t))*.082+(f*cos(t)+s_*sin(t))*.09*cos(radians(a_))+ax*.09*sin(radians(a_))), 0 if a_ > -100 else 1))
+    for h in hs[1:]: rows.append((ring(lambda t: outer(t, h)), 0))
+    low = lambda t, dr, dh: at_(t, 3.38+dh+.04*sin(2*t+.6)*st_((dh+.12)/.12), max(1.40*near_(t)+push(t, 3.36), inside(t, 3.38)+.055)+dr)
+    for dr, dh in ((-.05, .06), (-.11, .065), (-.15, .01), (-.15, -.12)): rows.append((ring(lambda t: low(t, dr, dh)), 0 if dh > 0 else 1))
+    rows.append((ring(lambda t: at_(t, 2.7, 1.15*near_(t))), 1))
+    verts = [p for r, _ in rows for p in r]; faces = [(j*NU+i, j*NU+(i+1) % NU, (j+1)*NU+(i+1) % NU, (j+1)*NU+i) for j in range(len(rows)-1) for i in range(NU)]; slots = [min(rows[j][1], rows[j+1][1]) for j in range(len(rows)-1) for i in range(NU)]
+    return verts, faces, slots, NU, len(rows), A, ax
+for side in ('.L', '.R'):
+    o = bpy.data.objects['Sleeve folds'+side]; old = o.data; lay = old.uv_layers.active.data; got = [[], []]      # the weave as large as before, across and along measured apart (the picture is not square)
+    for q in old.polygons:
+        i_, v_ = list(q.loop_indices), [old.vertices[k].co for k in q.vertices]
+        for a in (0, 1):
+            du = lay[i_[a+1]].uv-lay[i_[a]].uv; l_ = (v_[a+1]-v_[a]).length
+            if l_ > .02: got[0 if abs(du.x) > abs(du.y) else 1].append(max(abs(du.x), abs(du.y))/l_)
+    dens = [sorted(g)[len(g)//2] for g in got]; verts, faces, slots, NU, NR, A_, ax_ = cuff(side); mats = [m for m in old.materials]; name = old.name; old.name = 'old cuff'+side
+    d = bpy.data.meshes.new(name); d.from_pydata(verts, [], faces); [d.materials.append(m) for m in mats]; uv = d.uv_layers.new(name='UVMap')
+    for q, s in zip(d.polygons, slots): q.material_index = s; q.use_smooth = True
+    for q in d.polygons:
+        j, i = divmod(q.index, NU)
+        for k, (di, dj) in zip(q.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[k].uv = ((i+di)/NU*12.*dens[0], (verts[(j+dj)*NU+(i+di) % NU]-A_).dot(ax_)*dens[1])
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(d); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); q = max(bm.faces, key=lambda q: ((q.calc_center_median()-A_)-ax_*(q.calc_center_median()-A_).dot(ax_)).length); c = q.calc_center_median()-A_
+    if q.normal.dot(c-ax_*c.dot(ax_)) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(d); bm.free(); o.data = d; o.vertex_groups.clear(); o.vertex_groups.new(name='Upper arm'+side).add(list(range(len(verts))), 1., 'REPLACE'); d.validate(); print('CUFF', side, len(verts), 'points', len(faces), 'faces', [m.name for m in mats], flush=True)
+
 ad = rig.animation_data; ad.action = bpy.data.actions['Stand']; ad.action_slot = ad.action.slots[0]
 sc.frame_start = 1; sc.frame_end = 217; sc.frame_step = 1; sc.frame_set(1)
 if '--no-export' not in sys.argv:
