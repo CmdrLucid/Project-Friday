@@ -1,8 +1,8 @@
 """Kayla, leader of the treasure thieves (entity type 105, sprite graphic $1F). Static Blender 5.2 game mesh.
 Form after the official drawings the user gave on 2026-12-23 (local only: ~/Project-Friday-Test/figuren_vorlagen/kayla.png), COLOURS AFTER THE SPRITE: golden mane in broad waves down to the waist, the fringe swept to her left,
-pale headband, blue eyes with long lashes, a knowing smile, beauty spot under her right mouth corner; gold choker, pale shawl from her left shoulder round her right upper arm, violet dress with white scrolls, pale sash, gold crescent with a red
+pale headband, blue eyes with long lashes, an even calm smile, beauty spot under her right mouth corner; gold choker, pale shawl from her left shoulder round her right upper arm, violet dress with white scrolls, pale sash, gold crescent with a red
 stone, long front and back panel (white hem, white band), dark shorts under it (second drawing), grey boots with a turned down cuff and a heel, gold bands on upper arms and wrists, coiled whip in her right hand, left fist on her hip.
-45 of 46 pixels of the sprite in height, as tall as Nigel x 1.05.  Build: blender -b --factory-startup -P kayla.py -- --preview
+45 of 46 pixels of the sprite in height, as tall as Nigel x 1.09.  Build: blender -b --factory-startup -P kayla.py -- --preview
 """
 import inspect
 import os
@@ -23,9 +23,9 @@ import old_man as om
 
 out = pk.base/'kayla'
 file = out/'Kayla.glb'
-HEIGHT = NIGEL_HEIGHT*1.05                                # to the top of her hair
-LIFT = 6.3
-HEAD = .80
+HEIGHT = NIGEL_HEIGHT*1.09                                # to the top of her hair
+LIFT = 8.3
+HEAD = .70
 sides = (-1, 1)
 skin, warm, shade, deep = 'f6bd92', 'e58f6c', 'bf7650', '6a3420'
 gold_hair, light_hair, dark_hair, brow = 'eda32a', 'fbca62', 'a9650f', '8a4a12'
@@ -77,18 +77,17 @@ def head():
         # lashes that run out into a wing, a fold of the lid above them
         line('2a1410', [(*face(s*2.75, 26.38, .14), 0), (*face(s*3.1, 26.55, .16), .14, .11), (*face(s*3.5, 26.88, .14), .07, .06), (*face(s*3.72, 27.14, .1), 0)], Y, 8)
         line(shade, [(*face(s*1.0, 26.30, .02), 0), (*face(s*1.8, 26.86, .03), .045), (*face(s*2.7, 27.02, .03), .045), (*face(s*3.3, 26.95, .02), 0)], Y, 6)
-        up = .20 if s > 0 else 0                          # thin slanting brows, her left one lifted
-        line(brow, [(*face(s*.62, 26.72, .06), 0), (*face(s*1.0, 26.92+up*.2, .16), .17, .13), (*face(s*2.0, 27.56+up, .18), .18, .14), (*face(s*2.95, 28.02+up, .14), .12, .10), (*face(s*3.6, 28.05+up*.8, .06), 0)], Z, 10, 3)
+        # soft high arches
+        line(brow, [(*face(s*.72, 27.12, .06), 0), (*face(s*1.1, 27.30, .15), .15, .12), (*face(s*2.05, 27.86, .17), .16, .13), (*face(s*2.95, 28.06, .13), .11, .09), (*face(s*3.55, 27.80, .06), 0)], Z, 10, 3)
     # small nose: hardly any bridge, a fine tip that points a little up
     line(skin, [(*face(0, 26.2, -.3), 0), (*face(0, 25.6, -.12), .28, .28), (*face(0, 24.95, .18), .28, .36), (0, -5.10, 24.42, .33, .40), (0, -5.10, 24.12, .33, .30), (0, -4.80, 23.88, .22, .2), (*face(0, 23.7, -.1), 0)], X, 16, 3)
     for s in sides:
         egg(shade, (s*.24, -4.93, 23.92), (.09, .10, .04), (.3, 0, s*.3), 8, 5)
-    # small mouth, the smile lifts her left corner
-    m = [(-1.0, 22.72), (-.5, 22.62), (0, 22.62), (.6, 22.80), (1.22, 23.22)]
-    line('b54a42', [(*face(-.85, 22.74, .0), 0), (*face(-.42, 22.80, .07), .12, .09), (*face(0, 22.76, .09), .11, .09), (*face(.5, 22.92, .07), .12, .09), (*face(1.1, 23.18, .0), 0)], Z, 10, 3)
-    line('c65f52', [(*face(-.65, 22.55, .0), 0), (*face(-.2, 22.42, .08), .14, .10), (*face(.3, 22.50, .08), .14, .10), (*face(.85, 22.85, .0), 0)], Z, 10, 3)
-    line(deep, [(*face(x, z, .02 if i in (0, 4) else .12), 0 if i in (0, 4) else .05) for i, (x, z) in enumerate(m)], Y, 6, 3)
-    line(shade, [(*face(1.22, 23.42, .02), 0), (*face(1.36, 23.22, .03), .045), (*face(1.30, 23.0, .02), 0)], X, 6)
+    # an even, calm smile (user 2026-12-23: the crooked mouth is the Duke's, not hers)
+    m = [(-1.18, 22.92), (-.62, 22.70), (0, 22.64), (.62, 22.70), (1.18, 22.92)]
+    line('b54a42', [(*face(-1.02, 22.88, .0), 0), (*face(-.45, 22.86, .08), .13, .10), (*face(0, 22.77, .10), .11, .10), (*face(.45, 22.86, .08), .13, .10), (*face(1.02, 22.88, .0), 0)], Z, 10, 3)
+    line('c65f52', [(*face(-.80, 22.70, .0), 0), (*face(-.35, 22.46, .09), .15, .11), (*face(.35, 22.46, .09), .15, .11), (*face(.80, 22.70, .0), 0)], Z, 10, 3)
+    line(deep, [(*face(x, z, .02 if i in (0, 4) else .13), 0 if i in (0, 4) else .045) for i, (x, z) in enumerate(m)], Y, 6, 3)
     egg('4a2214', face(-1.45, 22.25, .0), (.10, .06, .10), n=9, r=6)                       # beauty spot
     # headband: a flat cloth round the forehead, knotted under the hair
     sculpt.group = 'Hair'
@@ -213,7 +212,7 @@ def hair():
 
 
 # ---- body ----------------------------------------------------------------------------------------------------------------
-TORSO = [(10.2, 0, .5, 0, 0), (10.3, 0, .5, 3.25, 2.65), (11.2, 0, .5, 3.35, 2.7), (12.4, 0, .4, 2.9, 2.35), (13.6, 0, .3, 2.38, 2.0), (14.6, 0, .2, 2.5, 2.1), (15.8, 0, .1, 2.95, 2.4), (17.0, 0, .1, 3.25, 2.45),
+TORSO = [(10.2, 0, .5, 0, 0), (10.3, 0, .5, 3.25, 2.65), (11.2, 0, .5, 3.35, 2.7), (12.4, 0, .4, 2.9, 2.35), (13.6, 0, .3, 2.20, 1.88), (14.6, 0, .2, 2.38, 2.0), (15.8, 0, .1, 2.95, 2.4), (17.0, 0, .1, 3.25, 2.45),
          (18.2, 0, .2, 3.72, 2.05), (19.0, 0, .3, 3.30, 1.75), (19.6, 0, .35, 2.0, 1.5), (20.1, 0, .3, 1.35, 1.3), (20.15, 0, .3, 0, 0)]
 
 
@@ -351,9 +350,9 @@ def shawl():
 
 
 # ---- legs in final heights --------------------------------------------------------------------------------------------------
-def HIP(s): return V((1.62*s, .5, 16.4))
-def KNEE(s): return V((2.05*s, .05+.2*s, 9.9))
-def ANKLE(s): return V((2.45*s, .62+.45*s, 3.5))
+def HIP(s): return V((1.62*s, .5, 18.4))
+def KNEE(s): return V((1.98*s, .05+.2*s, 11.0))
+def ANKLE(s): return V((2.30*s, .62+.45*s, 3.5))
 
 
 def legs():
@@ -507,8 +506,22 @@ def build():
     for i in range(len(co)):
         co[i] = V(co[i])+V((0, 0, LIFT))
     legs()
-    panel(.06, .92, 17.9, 4.9, True)
-    panel(0, .95, 17.9, 5.4, False)
+    panel(.06, .92, 19.9, 5.6, True)
+    panel(0, .95, 19.9, 6.1, False)
+
+
+def stance():
+    """weight on her left leg, hip out to that side, as drawn; only for the standing model"""
+    way = ((0, 0), (3.5, 0), (11.0, .55), (19.0, 1.10), (22.5, .75), (27.0, .15), (30.0, .0), (60, .0))
+    co = sculpt.mesh.coords
+    for i in range(len(co)):
+        z = co[i][2]
+        for (a, u), (b, w) in zip(way, way[1:]):
+            if z <= b or b == 60:
+                k = max(0, min(1, (z-a)/(b-a)))
+                k = k*k*(3-2*k)
+                co[i] = V(co[i])+V((u+(w-u)*k, 0, 0))
+                break
 
 
 def preview():
@@ -518,9 +531,9 @@ def preview():
     shot('Links',50,12,42,(0,0,17),700,900)
     shot('Ruecken',160,14,42,(0,0,17),700,900)
     shot('Seite',-90,8,42,(0,0,17),700,900)
-    shot('Gesicht',-16,4,15.5,(0,-1,29.2),900,900)
-    shot('Frontal',10,4,15.5,(0,-1,29.2),900,900)
-    shot('Brust',-12,8,15.5,(0,-1,22.0),900,900)
+    shot('Gesicht',-16,4,15.5,(0,-1,30.6),900,900)
+    shot('Frontal',10,4,15.5,(0,-1,30.6),900,900)
+    shot('Brust',-12,8,17,(0,-1,24.0),900,900)
     shot('Spiel',45,30,44,(0,0,17),700,900)
 """
     g = dict(om.__dict__, file=file, out=out)
@@ -532,6 +545,7 @@ if __name__ == '__main__':
     out.mkdir(exist_ok=True, parents=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build()
+    stance()
     k = HEIGHT/max(V(v).z for v in sculpt.mesh.coords)
     man = om.finish('Kayla', k)
     bpy.context.view_layer.objects.active = man

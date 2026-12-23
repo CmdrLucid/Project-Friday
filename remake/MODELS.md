@@ -831,6 +831,6 @@ FINAL = with material, approved by the user.
 - Look at any models in Godot: `LANDSTALKER_GODOT_SHOW=file.json` (main.tscn, with LANDSTALKER_GODOT_SHOT; always --disable-vsync --fixed-fps 60).
 
 ## Kayla (`remake/recipes/kayla.py`, 2026-12-23, static, waits for the user's look)
-- Entity type 105 (graphic $1F). FORM after the user's official drawings (local only: ~/Project-Friday-Test/figuren_vorlagen/kayla.png), COLOURS after the sprite (violet dress, golden hair, grey boots). 1.05 x Nigel, `HEAD` 0.80, 92300 triangles (thin with the rig, mane 18500).
+- Entity type 105 (graphic $1F). FORM after the user's official drawings (local only: ~/Project-Friday-Test/figuren_vorlagen/kayla.png), COLOURS after the sprite (violet dress, golden hair, grey boots). 1.09 x Nigel, `HEAD` 0.70 and `LIFT` 8.3 (second version: grown-up proportions of the drawing, small head, long legs; even smile, the user: the crooked mouth is only the Duke's), `stance()` = hip out for the standing model only, 92300 triangles (thin with the rig, mane 18500).
 - Mane = `fall` strands in three layers (dark, gold, light streaks), broad waves that stand out downwards, tips flipped; a curtain of straight strands was the first try. Shawl and sash = ONE cloth each with folds in the surface; four fused tubes tore or went smooth. Shorts under the slit dress come from the second drawing.
 - For the rig: groups Mane, Panel_Front, Panel_Back, Shawl, Whip are parts of their own; coiled whip for Stand / Walk, a stretched one is needed for the blow.
