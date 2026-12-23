@@ -1,9 +1,10 @@
 """The Duke of Mercator (entity types 112 / 158, sprite graphics $0C / $0D; his statue stands in the castle court, room 31). Static Blender 5.2 game mesh.
-Read on the sprite (rows 0 back / 1 front, row 0 of $0D = in his chair): silver hair with dark depths, parted, full at the temples, chin long at the sides, down over the
-collar behind, ears free; lean face, narrow eyes under dark straight brows; golden brown jacket with round puffed shoulders and a skirt under a black belt, a paler strap
-from his left shoulder to the right hip, blue jewel at the neck; grey sleeves, grey trousers, pale grey cuffs over big brown shoes; a rapier with a golden basket at the left hip.
-45 to 47 pixels high, Pockets and Nigel 41 to 43: 1.09 times their height, with longer legs (user 2026-11-21: 'wie ein groesseres, schlankeres Nigel-Modell').
-Skull, face helpers, hands and studio come from pockets.py / old_man.py with his own numbers.  Build: blender -b --factory-startup -P duke.py -- --preview
+Form after the official drawing the user gave on 2026-12-23 (not in git), COLOURS AFTER THE SPRITE (his wish): long face with a square chin and a crooked smile, heavy brows, narrow eyes; hair combed
+smoothly from a parting on his left, long pointed sideburns, ears free, only down to the nape; pin striped coat with a broad shawl collar (the pale slanting band of the sprite), huge puffed sleeves on a
+band, belt and sword belt, short skirt; tight shirt sleeves and hose; wide folded cuffs over big round shoes; rapier with a golden cup, knuckle bow and a red stone in the pommel. The blue spot of the
+sprite is his shirt.  Sprite: golden brown coat, grey sleeves and trousers, pale cuffs, brown shoes, silver hair with dark depths.
+45 to 47 pixels high, Pockets and Nigel 41 to 43: 1.09 times their height; head 14 of 46 pixels.  Skull, face helpers and hands come from pockets.py with his own numbers.
+Build: blender -b --factory-startup -P duke.py -- --preview
 """
 import inspect
 import os
@@ -25,28 +26,29 @@ import old_man as om
 out = pk.base/'duke'
 file = out/'Duke.glb'
 HEIGHT = NIGEL_HEIGHT*1.09
-LIFT = 3.0                                               # so much longer are his legs than those of the figures he shares parts with
+LIFT = 6.3                                               # so much longer are his legs than those of the figures he shares parts with
+HEAD = .78                                               # his head is smaller than theirs (14 of 46 pixels)
 sides = (-1, 1)
 skin, warm, shade, deep = 'eeb383', 'd98a66', 'a8683f', '5d3018'
 silver, groove, shine = '83848f', '30313a', 'b9bac4'
 brow = '33323a'
-coat, coat_light, coat_dark = 'a9631f', 'd6983c', '6b3a12'
-strap, black, blue = 'e2ae52', '1d1a1f', '1f2fd0'
+coat, coat_light, coat_dark = 'ad6722', 'cf8f38', '6b3a12'
+leather, black, blue, blue_dark = '7a4a1c', '1d1a1f', '1e2c80', '141d58'
 sleeve, sleeve_dark = '74757f', '4b4c55'
 trouser, cuff = '5d5e68', 'b4b5bd'
-gold, steel, scabbard = 'e3a93b', 'b9bcc6', '2d2c34'
+gold, steel, scabbard, ruby = 'e3a93b', 'd5d9e2', '8d95a6', 'c01f38'
 
 pk.skin, pk.warm, pk.shade, pk.deep, pk.hair = skin, warm, shade, deep, brow
 # z, x, y, width, depth: narrower than Pockets, a longer chin
-pk.SKULL = [(20.35, 0, -1.95, 0, 0), (20.55, 0, -2.0, 1.25, 1.35), (21.1, 0, -1.8, 2.05, 2.2), (22.2, 0, -1.2, 3.05, 3.2), (23.5, 0, -.85, 3.75, 3.75),
-            (24.8, 0, -.7, 4.12, 4.0), (25.8, 0, -.65, 4.28, 4.12), (26.8, 0, -.55, 4.34, 4.22), (27.7, 0, -.45, 4.34, 4.36), (28.8, 0, -.3, 4.24, 4.42),
-            (29.8, 0, -.15, 3.96, 4.25), (30.7, 0, 0, 3.42, 3.75), (31.5, 0, .1, 2.55, 2.85), (32.1, 0, .15, 1.4, 1.6), (32.35, 0, .15, 0, 0)]
+pk.SKULL = [(19.75, 0, -1.9, 0, 0), (19.95, 0, -2.0, 1.75, 1.45), (20.6, 0, -1.85, 2.45, 2.3), (21.7, 0, -1.35, 3.05, 3.1), (23.0, 0, -.95, 3.55, 3.65),
+            (24.4, 0, -.75, 3.95, 3.95), (25.8, 0, -.65, 4.16, 4.1), (26.8, 0, -.55, 4.24, 4.2), (27.7, 0, -.45, 4.26, 4.34), (28.8, 0, -.3, 4.18, 4.4),
+            (29.8, 0, -.15, 3.92, 4.23), (30.7, 0, 0, 3.4, 3.73), (31.5, 0, .1, 2.55, 2.85), (32.1, 0, .15, 1.4, 1.6), (32.35, 0, .15, 0, 0)]
 
 
 def relief(x, z):
-    """high cheekbones, hollow cheeks, a straight brow, a narrow chin that stands out"""
-    return (.24*exp(-((abs(x)-2.6)/.85)**2-((z-24.5)/.6)**2) - .20*exp(-((abs(x)-1.75)/1.1)**2-((z-26.0)/.7)**2)
-            - .30*exp(-((abs(x)-2.45)/.8)**2-((z-22.8)/.75)**2) + .16*exp(-(x/2.5)**2-((z-27.3)/.5)**2) + .30*exp(-(x/1.0)**2-((z-21.2)/.6)**2))
+    """high cheekbones, hollow cheeks, a heavy brow, a square chin that stands out"""
+    return (.30*exp(-((abs(x)-2.55)/.8)**2-((z-24.35)/.55)**2) - .22*exp(-((abs(x)-1.75)/1.1)**2-((z-25.95)/.6)**2)
+            - .34*exp(-((abs(x)-2.35)/.75)**2-((z-22.5)/.9)**2) + .30*exp(-(x/2.7)**2-((z-27.0)/.42)**2) + .42*exp(-(x/1.35)**4-((z-20.65)/.62)**2) - .14*exp(-(x/1.6)**2-((z-21.55)/.28)**2))
 
 
 pk.relief = relief
@@ -54,13 +56,11 @@ face = pk.face
 # his eyes: Pockets' almond, but narrow and half closed, so that he looks down on people
 src = inspect.getsource(pk.eye)
 assert '.62*arch**.8' in src and '.62*arch**.55' in src
-src = src.replace('.62*arch**.8', '.40*arch**.8').replace('.62*arch**.55', '.42*arch**.62').replace("('2c160d', .235, .03), ('5a2f14', .195, .045), ('130c10', .125, .06)", "('1c2230', .215, .03), ('4c6480', .175, .045), ('0f0e14', .10, .06)")
+src = src.replace('.62*arch**.8', '.34*arch**.8').replace('.62*arch**.55', '.30*arch**.7').replace("('2c160d', .235, .03), ('5a2f14', .195, .045), ('130c10', .125, .06)", "('17161c', .19, .03), ('4a4e5a', .15, .045), ('0b0a0e', .09, .06)")
 exec(src, pk.__dict__)
 
 
 def head():
-    sculpt.group = 'Neck'
-    body(skin, [(18.6, 0, .5, 0, 0), (18.7, 0, .5, 1.95, 1.9), (20.5, 0, .25, 1.75, 1.8), (22.4, 0, .1, 1.75, 1.8), (22.5, 0, .1, 0, 0)], 20)
     sculpt.group = 'Head'
 
     def adjust(i, t, p, gain):
@@ -73,25 +73,36 @@ def head():
     dense.append(pk.SKULL[-1])
     body(skin, dense, 48, adjust)
     for s in sides:
-        egg(skin, (s*4.32, -.35, 24.9), (.85, .72, 1.42), (-.2, s*.15, 0), 14, 10)
-        egg(warm, (s*4.64, -.8, 25.1), (.45, .24, .9), (-.2, s*.15, 0), 12, 8)
-        egg(skin, (s*4.3, -.72, 24.05), (.38, .28, .4))
+        egg(skin, (s*4.24, -.25, 24.8), (.85, .72, 1.5), (-.2, s*.15, 0), 14, 10)
+        egg(warm, (s*4.56, -.7, 25.0), (.45, .24, .95), (-.2, s*.15, 0), 12, 8)
+        egg(skin, (s*4.2, -.62, 23.9), (.38, .28, .42))
         pk.eye(s)
-        up = .30 if s > 0 else .04                       # one brow raised
-        line(brow, [(*face(s*.55, 26.72, .0), 0), (*face(s*.9, 26.78+up*.4, .14), .27, .24), (*face(s*1.75, 26.98+up, .18), .34, .27), (*face(s*2.7, 27.08+up, .14), .26, .22), (*face(s*3.6, 26.62+up*.6, 0), 0)], Z, 11, 3)
-        line(shade, [(*face(s*1.2, 23.95, .02), 0), (*face(s*1.65, 23.45, .02), .05), (*face(s*1.95, 22.75, .02), 0)], Y, 6)      # fold beside the nose
+        # heavy angular brows: the right one pressed down, the left one drawn up at its bend
+        up = .42 if s > 0 else -.02
+        line(brow, [(*face(s*.42, 26.32, .06), 0), (*face(s*.75, 26.42+up*.15, .22), .36, .28), (*face(s*1.6, 26.74+up*.8, .26), .42, .30), (*face(s*2.55, 27.02+up, .2), .36, .26), (*face(s*3.3, 26.62+up*.7, .1), .2, .18), (*face(s*3.85, 26.05+up*.4, 0), 0)], Z, 11, 3)
+        d = .28 if s > 0 else 0                          # folds from the nose to the smile
+        line(shade, [(*face(s*1.15, 23.75, .02), 0), (*face(s*1.75, 23.15+d*.5, .02), .075), (*face(s*2.15, 22.35+d, .02), .07), (*face(s*2.2, 21.75+d, .02), 0)], Y, 6)
+        line(shade, [(*face(s*2.75, 24.0, .02), 0), (*face(s*2.95, 23.3, .02), .045), (*face(s*2.9, 22.5, .02), 0)], Y, 6)      # hollow of the cheek
         for j in range(2):
-            line(shade, [(*face(s*3.2, 25.5-.12*j, .02), 0), (*face(s*3.45, 25.55-.34*j, .03), .035), (*face(s*3.68, 25.7-.55*j, .02), 0)], Y, 6)
-    # long narrow aquiline nose
-    line(skin, [(*face(0, 27.25, -.3), 0), (*face(0, 26.6, -.2), .46, .46), (0, -4.85, 25.8, .46, .60), (0, -5.15, 25.0, .46, .66), (0, -5.28, 24.25, .54, .62), (0, -5.15, 23.75, .55, .48), (0, -4.85, 23.4, .38, .32), (0, -4.65, 23.2, 0)], X, 16, 3)
+            line(shade, [(*face(s*3.15, 25.4-.12*j, .02), 0), (*face(s*3.4, 25.42-.34*j, .03), .035), (*face(s*3.62, 25.55-.55*j, .02), 0)], Y, 6)
+    line(shade, [(*face(-.16, 26.9, .02), 0), (*face(-.2, 26.4, .03), .06), (*face(-.14, 26.0, .02), 0)], X, 6)      # crease between the brows
+    # straight strong nose with a broad tip
+    line(skin, [(*face(0, 27.1, -.3), 0), (*face(0, 26.4, -.15), .52, .5), (0, -4.95, 25.6, .56, .62), (0, -5.28, 24.75, .62, .7), (0, -5.5, 24.0, .78, .74), (0, -5.42, 23.5, .76, .6), (0, -5.05, 23.1, .5, .4), (0, -4.7, 22.9, 0)], X, 18, 3)
     for s in sides:
-        egg(skin, (s*.50, -4.88, 23.72), (.32, .46, .30), (0, 0, s*.2), 12, 8)
-        egg(deep, (s*.42, -5.10, 23.47), (.13, .15, .07), (.3, 0, s*.3), 9, 6)
-    # thin mouth, one corner drawn up
-    line(deep, [(*face(-1.25, 22.15, -.01), 0), (*face(-.6, 22.08, .05), .075), (*face(.1, 22.08, .06), .08), (*face(.8, 22.2, .05), .075), (*face(1.4, 22.52, .0), 0)], Y, 7, 3)
-    line(warm, [(*face(-1.0, 22.27, -.04), 0), (*face(-.3, 22.38, .06), .13, .10), (*face(.4, 22.4, .06), .13, .10), (*face(1.1, 22.5, -.03), 0)], Z, 9)
-    line(warm, [(*face(-.85, 21.88, -.04), 0), (*face(-.2, 21.78, .10), .18, .13), (*face(.45, 21.82, .09), .17, .13), (*face(.95, 21.98, -.03), 0)], Z, 9)
-    line(shade, [(*face(-.5, 21.42, -.02), 0), (*face(0, 21.36, -.01), .05), (*face(.5, 21.42, -.02), 0)], Y, 6)
+        egg(skin, (s*.74, -4.98, 23.5), (.44, .56, .40), (0, 0, s*.2), 12, 8)
+        egg(deep, (s*.58, -5.28, 23.17), (.18, .2, .08), (.3, 0, s*.3), 9, 6)
+    # crooked smile: thin lips, his left corner high, the right one nearly straight
+    m = [(-1.75, 21.92), (-1.0, 21.86), (-.1, 21.92), (.8, 22.12), (1.6, 22.5), (2.05, 22.86)]
+    line(deep, [(*face(x, z, .0 if i in (0, 5) else .05), 0 if i in (0, 5) else .085) for i, (x, z) in enumerate(m)], Y, 7, 3)
+    line(shade, [(*face(1.95, 23.05, .02), 0), (*face(2.12, 22.82, .03), .06), (*face(2.05, 22.5, .02), 0)], X, 6)
+    line('dd9c70', [(*face(-1.0, 21.62, -.04), 0), (*face(-.2, 21.54, .05), .15, .08), (*face(.6, 21.68, .05), .14, .08), (*face(1.3, 21.96, -.03), 0)], Z, 9)
+    line(shade, [(*face(-.85, 21.18, -.01), 0), (*face(0, 21.1, .01), .055), (*face(.85, 21.2, -.01), 0)], Y, 6)
+    line(shade, [(*face(.02, 20.75, .01), 0), (*face(0, 20.45, .02), .05), (*face(0, 20.2, .01), 0)], X, 6)      # cleft in the chin
+
+
+def neck():
+    sculpt.group = 'Neck'
+    body(skin, [(18.6, 0, .45, 0, 0), (18.7, 0, .45, 1.95, 1.85), (20.4, 0, .15, 1.62, 1.62), (22.0, 0, .0, 1.62, 1.62), (22.1, 0, 0, 0, 0)], 20)
 
 
 C = V((0, -.4, 26.2))
@@ -105,8 +116,8 @@ def part_at(q):
 
 
 # azimuth from the front (+ = his left): height where the hair ends, thickness in the middle of its way, thickness at the end, how far the ends turn out
-RIM = [(0, 29.0, .95, .10, 0), (22, 28.9, 1.0, .12, 0), (40, 28.0, 1.15, .25, 0), (54, 26.6, 1.25, .5, .1), (64, 25.0, 1.2, .55, .2), (73, 23.6, 1.05, .45, .2), (82, 25.9, .95, .55, 0), (92, 26.7, 1.0, .75, 0), (101, 25.2, 1.0, .8, .1),
-       (109, 22.4, 1.0, .75, .35), (120, 21.0, 1.05, .8, .5), (138, 20.3, 1.1, .85, .55), (158, 19.9, 1.15, .85, .55), (180, 19.6, 1.2, .85, .55)]
+RIM = [(0, 29.3, 1.0, .12, 0), (22, 29.2, 1.0, .12, 0), (40, 28.5, 1.0, .18, 0), (54, 27.4, .9, .22, 0), (66, 26.7, .8, .25, 0), (78, 26.6, .8, .35, 0), (90, 26.7, .85, .5, 0), (100, 25.6, .9, .6, 0),
+       (109, 23.2, .9, .62, 0), (120, 21.4, .95, .62, -.05), (138, 20.4, 1.0, .62, -.1), (158, 19.9, 1.05, .62, -.1), (180, 19.7, 1.05, .62, -.1)]
 
 
 def rim(t):
@@ -170,9 +181,9 @@ def hair():
             lift = .38+(mid-.38)*min(1, u/.28)
             lift = lift+(tip-lift)*max(0, (u-.55)/.45)**1.4
             front = max(0, 1-abs(t)/48)                   # stands up from the forehead
-            lift += front*1.15*sin(pi*min(1, u*1.02))**1.3
+            lift += front*1.0*sin(pi*min(1, u*1.02))**1.3
             lift += flick*max(0, (u-.72)/.28)**2*1.3
-            lift += .17*w*min(1, u*5)*(1-.25*u)
+            lift += .11*w*min(1, u*5)*(1-.25*u)
             p = p+nrm*lift
             top = max(0, nrm.dot(V((.1, -.45, .88))))
             crown = max(0, 1-u*2.3) if abs(t) > 60 else max(0, 1-u*6)      # dark on the crown behind, as drawn
@@ -190,30 +201,42 @@ def hair():
         m = len(points)
         pts = [(*p, 0) if k in (0, m-1) else (*p, r*(.75+.5*sin(pi*k/(m-1))), r*.62) for k, p in enumerate(points)]
         line(tint, pts, axis, 9, 4)
-    for s, wide in ((-1, 1.), (1, .62)):                  # waves that rise from the parting and fall beside the forehead
-        for k in range(4):
-            a0 = s*(8+15*k*wide)
-            r0 = part_at(.06+.16*k)
-            e = []
-            for u in (0, .22, .5, .78, 1):
-                t = 16+(a0*1.55-16)*u if s < 0 else 16+(a0*1.3+18-16)*u
-                z = r0.z+(28.6-1.1*k-r0.z)*u**1.35
-                q = (scalp(t, max(z, 25.4), 0)-C).normalized() if u else (r0-C).normalized()
-                e.append(pk.on_skull(q, 1.05+1.0*sin(pi*u)*(1-.12*k)-.25*u))
-            lock(e, .40, shine if k % 2 == 0 else silver, 1, Z)
-        for k in range(3):                               # side locks in front of the ear
-            t = s*(56+7*k)
-            lock([scalp(t-s*3, 28.6, 1.2), scalp(t, 26.8, 1.35), scalp(t+s*2, 25.0, 1.15), scalp(t+s*4, 23.6-.5*k, .95), scalp(t+s*5, 22.9-.4*k, .55)], .34, silver if k % 2 else shine)
-        for k in range(5):                               # ends over the collar
-            t = s*(112+16*k)
-            zend = rim(t)[0]
-            lock([scalp(t-s*4, 25.6, 1.0), scalp(t-s*1, 23.4, 1.2), scalp(t+s*2, zend+1.2, 1.35), scalp(t+s*4, zend-.2, 1.9), scalp(t+s*5, zend-.8, 2.6)], .46, shine if k % 2 else silver)
+    def ribbon(q0, t1, z1, r, high, tint):               # a broad combed strand from the parting to its place at the side, ends within the shell
+        r0 = part_at(q0)
+        e0, e1 = (r0-C).normalized(), (scalp(t1, max(z1, 24.4), 0)-C).normalized()
+        ang = e0.angle(e1)
+        pts = []
+        for u in (0, .12, .3, .5, .7, .86, 1):
+            q = (e0*sin((1-u)*ang)+e1*sin(u*ang)).normalized()
+            q = (q+V((0, -.16*sin(pi*u), 0))).normalized()
+            k = sin(pi*min(1, u*1.04))**.7 if 0 < u < 1 else 0
+            pts.append((*pk.on_skull(q, .45+high*sin(pi*u)**.8), r*k, r*.36*k) if k else (*pk.on_skull(q, .3), 0))
+        line(tint, pts, Y, 12, 4)
+    for q0, t1, z1, rr, high, tint in ((.00, -56, 27.6, 1.25, .95, silver), (.08, -66, 27.1, 1.35, 1.15, shine), (.18, -78, 26.9, 1.35, 1.1, silver), (.32, -92, 26.6, 1.35, .95, silver), (.48, -106, 25.2, 1.3, .85, silver), (.68, -124, 23.8, 1.25, .75, silver),
+                                      (.00, 48, 27.9, 1.0, .8, silver), (.10, 60, 27.2, 1.15, .95, shine), (.26, 76, 26.9, 1.2, .85, silver), (.44, 92, 26.7, 1.2, .75, silver), (.66, 112, 24.8, 1.2, .7, silver)):
+        ribbon(q0, t1, z1, rr, high, tint)
+    for s in sides:                                      # long sideburns, flat on the cheek, ending in a point
+        grid = []
+        for i in range(13):
+            z = 28.4-6.0*i/12
+            wide = (9.5*(1-max(0, (i-3)/9)**1.7)+.2)*min(1, .35+i/4)
+            mid = s*(66-7*(i/12)**1.4)
+            grid.append([scalp(mid+s*wide*(j/6-1), z, .12+.42*sin(pi*(j+.4)/12.8)*(1-.55*i/12)) if z > 24.2 else face(4.02*sin(radians(mid+s*wide*(j/6-1)))*pk.ring(z)[1]/4.02*.995, z, .08+.36*sin(pi*(j+.4)/12.8)*(1-.6*i/12)) for j in range(13)])
+        patch(silver, grid)
+    for t in (-168, -146, -124, 124, 146, 168):          # a few broad strands down the nape, their ends turned in
+        zend = rim(t)[0]
+        lock([scalp(t, 26.4, 1.0), scalp(t, 24.4, 1.0), scalp(t*1.01, 22.4, .9), scalp(t*1.02, zend+.5, .75), scalp(t*1.03, zend-.35, .25)], .78, silver)
 
 
 # ---- body: slim, one coat -------------------------------------------------------------------------------------------
-pk.TORSO = TORSO = [(11.6, 0, .5, 0, 0), (11.7, 0, .5, 3.55, 2.85), (13.0, 0, .45, 3.6, 2.9), (14.6, 0, .3, 3.85, 3.15), (16.6, 0, .15, 4.25, 3.45), (18.2, 0, .15, 4.4, 3.4),
-         (19.3, 0, .2, 4.15, 3.1), (20.1, 0, .3, 3.35, 2.65), (20.7, 0, .35, 2.35, 2.2), (20.75, 0, .35, 0, 0)]
+pk.TORSO = TORSO = [(11.6, 0, .5, 0, 0), (11.7, 0, .5, 3.05, 2.55), (13.0, 0, .45, 3.15, 2.65), (14.6, 0, .3, 3.65, 3.0), (16.6, 0, .15, 4.35, 3.35), (18.2, 0, .15, 4.75, 3.35),
+         (19.3, 0, .2, 4.55, 3.05), (20.0, 0, .3, 3.6, 2.6), (20.6, 0, .35, 2.4, 2.2), (20.75, 0, .35, 0, 0)]
 around = pk.around
+
+
+def stripes(t, count, width=.13):                          # 1 on a pin stripe, 0 beside it
+    q = abs((t*count/tau+.5) % 1-.5)*tau/count
+    return max(0, 1-q/width)
 
 
 def clothing():
@@ -223,24 +246,21 @@ def clothing():
         for k in range(3 if a[3] and b[3] else 1):
             dense.append(tuple(V(a[:3]).lerp(V(b[:3]), k/3))+((a[3]+(b[3]-a[3])*k/3), a[4]+(b[4]-a[4])*k/3))
     dense.append(TORSO[-1])
-
-    def silk(i, t, p, gain):                              # the drawn slanting gloss of the cloth
-        f = sin(3.2*t+p.z*1.15)
-        return p+V((p.x, p.y, 0)).normalized()*(.07*sin(7*t+p.z*.5)*max(0, 1-abs(p.z-13)/2.5)), gain*(1+.16*max(0, f)**3)
-    body(coat, dense, 48, silk)
-    # skirt under the belt, open in front
-    n, m = 60, 9
+    body(coat, dense, 120, lambda i, t, p, gain: (p+V((p.x, p.y, 0)).normalized()*(.09*sin(9*t+p.z*.4)*max(0, 1-abs(p.z-13)/2.2)), gain*(1-.52*stripes(t, 20, .055))))
+    # short skirt under the belt, his left side over the right one
+    n, m = 132, 8
     rows = []
     for i in range(n+1):
         q = i/n
-        t = .16+(tau-.32)*q
+        t = .10+(tau+.16)*q
+        over = .16*(1-min(1, q/.05))+.0
         row = []
-        for d, order in ((.62, range(m+1)), (.3, range(m, -1, -1))):
+        for d, order in ((.55, range(m+1)), (.28, range(m, -1, -1))):
             for j in order:
-                z = 11.9-4.1*j/m-.35*sin(pi*q)
-                fl = 1.15*(j/m)**1.15+.26*(j/m)*sin(9*t)
+                z = 11.9-3.75*j/m+.18*sin(5*t)*(j/m)
+                fl = .62*(j/m)**1.05+.20*(j/m)*sin(8*t+.6)+over
                 y, w, h = pk.trunk(12.2)
-                row.append(sculpt.vertex(V(((w+d+fl)*sin(t), y-(h+d+fl)*cos(t), z)), coat, (1+.14*max(0, sin(3.2*t+z*1.1))**3) if d > .5 else .55))
+                row.append(sculpt.vertex(V(((w+d+fl)*sin(t), y-(h+d+fl)*cos(t), z)), coat, (1-.52*stripes(t, 22, .05))*(1+.10*sin(8*t+.6)*(j/m)) if d > .5 else .55))
         rows.append(row)
     k = m+1
     for e in (rows[0], rows[-1]):
@@ -248,88 +268,102 @@ def clothing():
         for i in range(m):
             sculpt.mesh.faces.append((a[i], a[i+1], b[i+1], b[i]))
     sculpt.mesh.surface(rows)
-    y, w, h = pk.trunk(12.2)
-    hem = []
-    for i in range(61):
-        q = i/60
-        t = .16+(tau-.32)*q
-        fl = 1.15+.26*sin(9*t)
-        hem.append((*V(((w+.5+fl)*sin(t), y-(h+.5+fl)*cos(t), 7.85-.35*sin(pi*q))), .2, .2))
-    line(coat_light, [(*hem[0][:3], 0)]+hem+[(*hem[-1][:3], 0)], Z, 7, 1)
-    # dark shirt in the open neck, lapels, collar, blue jewel on a white cloth
+    # blue shirt with a round neck in the deep opening
+    half = lambda z: .03+.60*max(0, min(1, (z-12.9)/7.6))**1.05
     grid = []
-    for i in range(13):
-        z = 15.4+5.0*i/12
-        half = .02+.52*(i/12)**1.15
-        grid.append([around(half*(j/6-1), z, .06+.06*(1-(j/6-1)**2)) for j in range(13)])
-    patch(black, grid)
+    for i in range(16):
+        z = 12.7+7.85*i/15
+        grid.append([around(half(z)*(j/7-1), z, .07+.05*(1-(j/7-1)**2)) for j in range(15)])
+    patch(blue, grid)
+    for z, r_ in ((20.7, .30), (20.98, .17)):
+        line(blue if r_ > .2 else blue_dark, [(1.72*sin(a), .28-1.72*cos(a), z, r_, r_*.8) for a in (tau*i/28 for i in range(29))], Z, 9, 1)
+    for k in range(3):                                   # folds of the shirt
+        z = 16.2+1.35*k
+        line(blue_dark, [(*around(-half(z)*.75, z+.35, .1), 0), (*around(-.02, z-.12, .16), .05), (*around(half(z)*.75, z+.4, .1), 0)], Y, 6, 3)
+    # broad shawl collar: rises round the neck behind, widest on the chest, runs out at the belt
     for s in sides:
-        flat = []
-        for i in range(11):
-            z = 14.9+5.6*i/10
-            a = .02+.52*max(0, (z-15.4)/5.0)**1.15
-            wide = (.05+.62*sin(pi*min(1, (i/10)**.8*.86))**.9)
-            flat.append([around(s*(a+wide*j/6), z, .2+.26*sin(pi*(j+.6)/7)) for j in range(7)])
+        flat, edge = [], []
+        for i in range(25):
+            z = 12.75+7.9*i/24
+            q = i/24
+            wide = .10+.62*sin(pi*min(1, q*.62+.12))**1.6*(1-.28*max(0, q-.75)/.25)
+            row = []
+            for j in range(9):
+                v = j/8
+                lift = .16+.40*sin(pi*(v*.86+.10))**.8*(.45+.55*min(1, q*4))+(.34*max(0, q-.86)/.14)*(1-v)
+                row.append(around(s*(half(z)-.015+wide*v), z+.0, lift))
+            flat.append(row)
+            edge.append((*around(s*(half(z)+wide), z, .24), .085, .085))
         patch(coat_light, flat)
-        line(coat_dark, [(*around(s*.03, 15.2, .2), 0)]+[(*around(s*(.02+.52*max(0, (z-15.4)/5.0)**1.15), z, .34), .10, .10) for z in (15.8, 16.8, 17.8, 18.8, 19.7)]+[(*around(s*.62, 20.5, .3), 0)], X, 7, 2)
-        for z in (14.3, 13.2):
-            egg(gold, around(s*.13, z, .16), (.17, .12, .17), n=10, r=7)
-    line(coat_dark, [(*around(0, 15.2, .04), 0), (*around(0, 14.6, .10), .08), (*around(0, 13.2, .10), .08), (*around(0, 12.7, .06), 0)], X, 6)
+        line(coat_dark, [(*edge[0][:3], 0)]+edge+[(*edge[-1][:3], 0)], X, 7, 1)
+        for k in (.36, .70):                             # its pin stripes follow the edge
+            line(coat_dark, [(*flat[i][int(k*8)], .0 if i in (1, 23) else .05) if i not in (1, 23) else (*flat[i][int(k*8)], 0) for i in range(1, 24)], X, 6, 1)
     ring_ = []
-    for i in range(25):                                   # standing collar, open in front
-        a = .62+(tau-1.24)*i/24
-        ring_.append((2.35*sin(a), .28-2.2*cos(a), 20.75+.35*(1-cos(a))/2, .30, .72))
-    line(coat, [(*ring_[0][:3], 0)]+ring_+[(*ring_[-1][:3], 0)], Z, 10, 1)
-    for j, (z, w_, d_) in enumerate(((20.0, 1.25, .5), (19.4, .95, .5), (18.75, .7, .42))):
-        egg('d7d8e2', around(0, z, .15), (w_, d_, .5), (.25, 0, 0), 16, 9)
-    egg(gold, around(0, 18.95, .5), (.78, .22, .95), (.2, 0, 0), 18, 10)
-    egg(blue, around(0, 18.95, .66), (.56, .26, .72), (.2, 0, 0), 16, 10)
-    egg('a9b6ff', around(-.05, 19.2, .92), (.12, .05, .15), n=8, r=5)
-    # strap: his left shoulder to the right hip, round the back again
-    pts = []
-    for i in range(33):
-        a = tau*i/32
-        t = 1.02-a                                       # starts over the left shoulder, comes down across the chest
-        z = 15.9+4.1*cos(a)
-        pts.append((*around(t, max(12.4, min(19.75, z)), .34), .13, .62))
-    grid = []
-    for i in range(65):
-        a = tau*i/64
-        t = .95-a
-        z = 16.0+4.0*cos(a)*(1 if cos(a) > 0 else .92)
-        z = max(12.5, min(19.6, z))
-        g_ = max(0, min(1, (cos(t)-.25)/.35))*max(0, min(1, (z-13.4)/1.6))
-        lift = .20+.46*g_*g_*(3-2*g_)                    # in front over the lapel
-        grid.append([around(t+.02*(j-3), z+.30*(j-3)*.62, lift+.16*sin(pi*(j+.35)/6.7)) for j in range(7)])
-    patch(strap, grid)
+    for i in range(29):
+        a = .74+(tau-1.48)*i/28
+        ring_.append((2.5*sin(a), .32-2.3*cos(a), 20.62+.55*((1-cos(a))/2)**1.3, .42, .95))
+    line(coat_light, [(*ring_[0][:3], 0)]+ring_+[(*ring_[-1][:3], 0)], Z, 11, 1)
+    # belt, buckle, slanting sword belt
     sculpt.group = 'Belt'
-    body(black, [(11.45, 0, .5, 0, 0), (11.5, 0, .5, 3.75, 3.05), (11.75, 0, .5, 3.95, 3.22), (12.55, 0, .48, 3.95, 3.22), (12.8, 0, .48, 3.8, 3.1), (12.85, 0, .48, 0, 0)], 36)
-    for a, b, r in ((.72, .55, .17), (.0, .0, 0)):
-        if r:
-            line(gold, [(a*cos(q)+.0, -2.98-.12, 12.15+b*sin(q), r, r) for q in (tau*i/16 for i in range(17))], Y, 7, 1)
-    line(gold, [(-.45, -3.1, 12.15, 0), (-.4, -3.16, 12.15, .1), (.5, -3.16, 12.15, .1), (.6, -3.1, 12.15, 0)], Z, 6)
+    body(leather, [(11.45, 0, .5, 0, 0), (11.5, 0, .5, 3.25, 2.75), (11.7, 0, .5, 3.48, 2.95), (12.75, 0, .48, 3.48, 2.95), (12.95, 0, .48, 3.3, 2.8), (13.0, 0, .48, 0, 0)], 40)
+    fr = lambda x, z: V((x, .5-2.98*sqrt(max(0, 1-(x/3.55)**2))-.08, z))
+    line(gold, [(*fr(-.2+.95*cx, 12.22+.68*cz), .16, .16) for cx, cz in ((-1, -.7), (-1, .7), (-.7, 1), (.7, 1), (1, .7), (1, -.7), (.7, -1), (-.7, -1), (-1, -.7))], Y, 8, 1)
+    line(gold, [(*fr(-.3, 12.22), 0), (*fr(-.25, 12.22), .1), (*fr(.95, 12.22), .1), (*fr(1.05, 12.22), 0)], Z, 6)
+    grid = []
+    for i in range(49):
+        t = tau*i/48
+        z = 11.35-1.0*sin(t)                             # low on his left
+        y, w, h = pk.trunk(12.2)
+        fl = .62+.20*max(0, (11.9-z)/3.75)*3.0
+        grid.append([V(((w+fl+.16*sin(pi*(j+.3)/4.6))*sin(t), y-(h+fl+.16*sin(pi*(j+.3)/4.6))*cos(t), z+.21*(j-2))) for j in range(5)])
+    patch('9a6428', grid)
 
     sculpt.group = 'Pelvis'
-    body(trouser, [(8.6, 0, .55, 0, 0), (8.65, 0, .55, 2.8, 2.3), (9.6, 0, .55, 3.4, 2.75), (11.2, 0, .5, 3.55, 2.85), (11.9, 0, .5, 3.45, 2.75), (11.95, 0, .5, 0, 0)], 32)
+    body(trouser, [(8.6, 0, .55, 0, 0), (8.65, 0, .55, 2.5, 2.1), (9.6, 0, .55, 3.0, 2.5), (11.2, 0, .5, 3.1, 2.6), (11.9, 0, .5, 3.0, 2.5), (11.95, 0, .5, 0, 0)], 32)
 
 
 def legs():
-    """in final heights: these are longer than the shared figures'"""
+    """in final heights: long and slim, over them the wide folded cuffs and the round shoes"""
+    top = 8.9+LIFT
     for s in sides:
         sculpt.group = 'Trousers%d' % s
-        x = 2.02*s
-        line(trouser, [(x*.9, .6, 12.6, 0), (x*.9, .6, 12.2, 1.9, 2.3), (x*.95, .5+.05*s, 11.2, 2.0, 2.25), (x*1.04, .32+.15*s, 9.4, 1.72, 1.88), (x*1.10, .24+.25*s, 8.1, 1.56, 1.68), (x*1.13, .38+.35*s, 7.0, 1.62, 1.78),
-                       (x*1.16, .42+.45*s, 6.2, 1.74, 1.92), (x*1.17, .41+.48*s, 5.5, 1.6, 1.75), (x*1.17, .41+.48*s, 5.3, 0)], X, 24, 3)
-        for k in range(3):                               # folds at the knee
-            line(sleeve_dark, [(x*1.08-.9*s, -1.05+.22*s, 8.9-.62*k, 0), (x*1.08, -1.36+.22*s, 8.65-.62*k, .07), (x*1.08+.9*s, -1.05+.22*s, 8.95-.62*k, 0)], Y, 6, 2)
+        x, y = 2.39*s, .41+.48*s
+        line(trouser, [(1.72*s, .55, top+.6, 0), (1.72*s, .55, top+.2, 1.6, 1.95), (1.78*s, .5+.05*s, top-1.6, 1.72, 1.95), (1.98*s, .28+.15*s, 9.8, 1.42, 1.55), (2.1*s, .12+.25*s, 8.6, 1.28, 1.38), (2.2*s, .32+.35*s, 7.4, 1.30, 1.48),
+                       (2.3*s, .42+.45*s, 6.3, 1.18, 1.34), (x, y, 5.0, 1.05, 1.15), (x, y, 4.6, 0)], X, 22, 3)
+        for k in range(3):
+            line(sleeve_dark, [(2.1*s-.8*s, -.85+.22*s, 9.3-.55*k, 0), (2.1*s, -1.18+.22*s, 9.05-.55*k, .06), (2.1*s+.8*s, -.85+.22*s, 9.35-.55*k, 0)], Y, 6, 2)
+        # cuffs: a wide roll that sags over the shoe, folded over once
+        sculpt.group = 'Boot%d' % s
+
+        def sag(deep):
+            return lambda i, t, p, gain: (p+(p-V((x, y, p.z))).normalized()*(.13*sin(5*t+i*.8+s)+.07*sin(9*t-i))+V((0, 0, .22*sin(2*t+s)+.12*sin(5*t+1)))*deep, gain*(1+.07*sin(5*t+i*.8+s)))
+        body(cuff, [(3.7, x, y, 0, 0), (3.75, x, y, 2.1, 2.3), (4.1, x, y, 2.5, 2.7), (4.7, x, y, 2.62, 2.8), (5.3, x, y, 2.42, 2.6), (5.5, x, y, 2.2, 2.35), (5.55, x, y, 0, 0)], 36, sag(.8))
+        body(cuff, [(5.0, x, y, 0, 0), (5.05, x, y, 2.2, 2.35), (5.35, x, y, 2.5, 2.66), (6.0, x, y, 2.55, 2.7), (6.7, x, y, 2.25, 2.4), (6.95, x, y, 1.95, 2.1), (6.8, x, y, 1.5, 1.65), (6.3, x, y, 1.3, 1.4), (6.2, x, y, 0, 0)], 36, sag(1.))
 
 
 def boots():
-    om.sole, om.tan, om.honey, om.brown = '2b150a', '8b4e1e', cuff, '4a270f'
-    om.boots()
+    """big round shoes: thin sole, bulging toe, an ankle with creases"""
+    sole, brown_, light, dark = '2b150a', '8b4e1e', 'b87a34', '4a270f'
+    for s in sides:
+        sculpt.group = 'Boot%d' % s
+        x, y = 2.39*s, .41+.48*s
+        deck = lambda c, stack, n=26: body(c, [(z, x+s*dx, y+dy, w, h) for z, dx, dy, w, h in stack], n)
+        deck(sole, [(0, .33, -1.5, 0, 0), (0, .33, -1.5, 2.2, 3.6), (.16, .33, -1.5, 2.42, 3.86), (.46, .33, -1.5, 2.44, 3.88), (.6, .33, -1.5, 2.3, 3.7), (.62, .33, -1.5, 0, 0)])
+
+        def bulge(i, t, p, gain):                        # the toe cap swells forwards and up
+            f = max(0, cos(t))
+            k = f**2*exp(-((p.z-1.9)/1.5)**2)
+            return p+V((0, -.35*k, .42*k)), gain*(1+.22*max(0, f)**6*exp(-((p.z-2.4)/.9)**2))
+        deck(brown_, [(.42, .32, -1.5, 0, 0), (.5, .32, -1.5, 2.42, 3.82), (.9, .33, -1.5, 2.56, 3.95), (1.6, .34, -1.48, 2.6, 3.92), (2.3, .33, -1.4, 2.45, 3.62), (2.85, .26, -1.1, 2.2, 3.05), (3.2, .16, -.6, 1.95, 2.5),
+                      (3.6, .05, .0, 1.86, 2.1), (4.4, 0, .1, 1.9, 2.05), (4.8, 0, 0, 1.9, 2.0), (4.85, 0, 0, 0, 0)], 32) if False else body(brown_, [(z, x+s*dx, y+dy, w, h) for z, dx, dy, w, h in
+                     [(.42, .32, -1.5, 0, 0), (.5, .32, -1.5, 2.42, 3.82), (.9, .33, -1.5, 2.56, 3.95), (1.6, .34, -1.48, 2.6, 3.92), (2.3, .33, -1.4, 2.45, 3.62), (2.85, .26, -1.1, 2.2, 3.05), (3.2, .16, -.6, 1.95, 2.5),
+                      (3.6, .05, .0, 1.86, 2.1), (4.4, 0, .1, 1.9, 2.05), (4.8, 0, 0, 1.9, 2.0), (4.85, 0, 0, 0, 0)]], 32, bulge)
+        for j in range(3):
+            line(dark, [(x-1.75, y-.75, 3.05+j*.36, 0), (x-.8, y-1.95+.25*j, 3.12+j*.36, .08), (x+.4, y-2.05+.25*j, 3.02+j*.36, .1), (x+1.8, y-.85, 3.2+j*.36, 0)], Y, 6, 3)
 
 
-pk.ARMS = ARMS = {1: (V((4.35, .15, 18.75)), V((5.75, .8, 15.0)), V((5.95, -.85, 11.45))), -1: (V((-4.35, .15, 18.75)), V((-5.75, .9, 15.0)), V((-5.75, -1.65, 11.75)))}
+pk.ARMS = ARMS = {1: (V((4.85, .15, 18.2)), V((7.35, .75, 14.0)), V((7.0, -1.25, 10.4))), -1: (V((-4.85, .15, 18.2)), V((-7.25, .95, 14.0)), V((-6.75, -1.45, 10.45)))}
+PUFF = 3.55
 
 
 def arms():
@@ -346,12 +380,11 @@ def arms():
         u = (el-sh).normalized()
         sculpt.group = 'Arm%d' % s
         first, start = len(sculpt.mesh.coords), len(sculpt.mesh.faces)
-        line(sleeve, [(*(sh-u*.4), 0), (*(sh+u*.2), 1.35), (*(el-u*1.6), 1.32), (*(el-u*.4), 1.38), (*(el+f*.6), 1.40), (*(el+f*1.8), 1.22), (*(wr-f*1.0), 1.0), (*(wr-f*.35), .98), (*(wr-f*.3), 0)], thumb, 20, 4)
+        line(sleeve, [(*(sh+u*1.0), 0), (*(sh+u*1.4), 1.15), (*(el-u*1.2), 1.12), (*(el-u*.3), 1.18), (*(el+f*.6), 1.20), (*(el+f*1.7), 1.06), (*(wr-f*1.0), .88), (*(wr-f*.2), .86), (*(wr-f*.15), 0)], thumb, 20, 4)
         for k in range(3):                               # folds in the bend
             q = el+(f*(.5*k-.1) if k else -u*.4)
-            line(sleeve_dark, [(*(q-palm*1.0-thumb*.8), 0), (*(q-palm*1.38), .07), (*(q-palm*1.0+thumb*.8), 0)], knuck, 6, 2)
-        line(sleeve_dark, [(*(wr-f*1.05), 0), (*(wr-f*1.0), 1.12), (*(wr-f*.55), 1.2), (*(wr-f*.1), 1.14), (*(wr+f*.02), 0)], thumb, 20, 2)
-        line('d7d8e2', [(*(wr-f*.2), 0), (*(wr-f*.12), 1.1), (*(wr+f*.2), 1.2), (*(wr+f*.42), 1.02), (*(wr+f*.43), 0)], thumb, 20, 2)      # a little white cuff
+            line(sleeve_dark, [(*(q-palm*.85-thumb*.75), 0), (*(q-palm*1.18), .06), (*(q-palm*.85+thumb*.75), 0)], knuck, 6, 2)
+        line(sleeve_dark, [(*(wr-f*.5), 0), (*(wr-f*.45), .94), (*(wr-f*.2), 1.0), (*(wr+f*.05), .95), (*(wr+f*.08), 0)], thumb, 20, 2)
         first, start = len(sculpt.mesh.coords), len(sculpt.mesh.faces)
         line(skin, [(*(wr-f*.5), 0), (*(wr-f*.4), .84), (*wr, .84), (*(wr+knuck*.6), 1.02, .80), (*(wr+knuck*1.4), 1.18, .78), (*(wr+knuck*2.1), 1.1, .7), (*(wr+knuck*2.5), 0)], thumb, 18, 4)
         ball = wr+knuck*.9+thumb*.78+palm*.2
@@ -361,50 +394,74 @@ def arms():
             o = wr+knuck*2.0+thumb*(.87-.57*j)
             c = 1+.07*j
             line(skin, [(*(o-knuck*.5), 0), (*(o+knuck*.05), .34), (*(o+knuck*.85+palm*.2*c), .33), (*(o+knuck*1.25+palm*.8*c), .31), (*(o+knuck*.95+palm*1.35*c), .27), (*(o+knuck*.6+palm*1.45*c), 0)], thumb, 10, 3)
-        # the round puffed shoulder: pleats from the seam to a band
+        # the huge puffed sleeve: gathered at the shoulder seam and into a band above the elbow
         sculpt.group = 'Puff%d' % s
-        c0 = sh+V((s*.55, 0, -.35))
-        m, n = 15, 40
+        c0 = sh+u*.75+V((s*1.15, 0, .35))
+        e1 = thumb
+        e2 = u.cross(e1).normalized()
+        m, n = 20, 126
         rows = []
         for i in range(m+1):
             a = pi*i/m
             row = []
             for j in range(n+1):
                 b = tau*j/n
-                q = cos(a)
-                r = sin(a)*(1+.045*cos(10*b)*sin(a)) if 0 < i < m else 0
-                e1 = thumb
-                e2 = u.cross(e1).normalized()
-                p = c0-u*q*2.25+(e1*cos(b)+e2*sin(b))*r*2.45
-                row.append(sculpt.vertex(p, coat, 1+.10*cos(10*b)*sin(a)+.22*max(0, (p-c0).normalized().dot(V((s*.35, -.55, .75))))**4))
+                gather = abs(cos(a))**2.2
+                q = sin(a)**.82*(1+.055*cos(18*b)*gather) if 0 < i < m else 0
+                p = c0-u*cos(a)*PUFF*.86+(e1*cos(b)*.97+e2*sin(b)*1.03)*q*PUFF
+                row.append(sculpt.vertex(p, coat, (1-.52*stripes(b, 14, .085)*min(1, sin(a)*2.2))*(1+.13*cos(18*b)*gather+.16*max(0, (p-c0).normalized().dot(V((s*.35, -.5, .79))))**3)))
             rows.append(row)
         sculpt.mesh.surface(rows)
-        line(coat_dark, [(*(c0+u*1.72), 0), (*(c0+u*1.78), 1.52), (*(c0+u*2.05), 1.62), (*(c0+u*2.35), 1.5), (*(c0+u*2.4), 0)], thumb, 24, 2)
+        b0 = c0+u*PUFF*.72
+        line(coat, [(*b0, 0), (*(b0+u*.05), 1.62), (*(b0+u*.35), 1.72), (*(b0+u*1.0), 1.66), (*(b0+u*1.25), 1.5), (*(b0+u*1.3), 0)], thumb, 28, 2)
+        for k in (.10,):
+            line(coat_dark, [(*(b0+u*k+(e1*cos(q)+e2*sin(q))*1.66), .07, .07) for q in (tau*i/24 for i in range(25))], u, 6, 1)
 
 
 def rapier():
     sculpt.group = 'Rapier'
-    a, d = V((4.75, -.9, 11.6)), V((.16, .60, -.80)).normalized()                       # mouth of the scabbard, its direction down and back
-    line(scabbard, [(*a, 0), (*(a+d*.1), .50, .34), (*(a+d*5), .44, .30), (*(a+d*9.6), .34, .25), (*(a+d*10.4), .1), (*(a+d*10.6), 0)], X, 12, 3)
-    for k in (0, 1.1, 5.2, 9.3):
-        line(gold, [(*(a+d*(k-.02)), 0), (*(a+d*k), .58, .42), (*(a+d*(k+.42)), .57, .41), (*(a+d*(k+.44)), 0)], X, 12, 1)
-    line(gold, [(*(a+d*10.3), 0), (*(a+d*10.35), .22), (*(a+d*10.8), .2), (*(a+d*11.0), 0)], X, 9, 2)
-    h = a-d*.2
-    e1 = X
-    e2 = d.cross(X).normalized()
-    line(gold, [(*(h+(e1*cos(q)+e2*sin(q))*1.35), .15, .15) for q in (tau*i/22 for i in range(23))], d, 7, 1)      # ring of the basket
-    for q0 in (.2, 1.5, 2.8, 4.1, 5.4):
-        o = e1*cos(q0)+e2*sin(q0)
-        line(gold, [(*(h+o*1.35), .13), (*(h-d*1.0+o*1.42), .12), (*(h-d*2.1+o*1.0), .11), (*(h-d*2.9+o*.35), .1), (*(h-d*3.0), 0)], X, 6, 3)
-    line(black, [(*h, 0), (*(h-d*.1), .27), (*(h-d*2.8), .25), (*(h-d*2.9), 0)], X, 10, 2)
-    egg(gold, h-d*3.25, (.46, .46, .5), n=14, r=9)
-    line(black, [(3.7, -1.2, 12.1, 0), (4.2, -1.15, 12.0, .12, .3), (4.75, -.75, 11.5, .12, .3), (5.0, -.5, 11.1, 0)], Z, 8, 3)      # hanger from the belt
+    a, d = V((4.35, -2.35, 11.7)), V((.24, .30, -.92)).normalized()                      # mouth of the scabbard, its direction: down, out and a little back
+    side = d.cross(Y).normalized()
+    front = d.cross(side).normalized()
+    if front.y > 0:
+        front = -front
+
+    def turned(c, prof, n=28, gain=1.):                  # turned part on the axis of the blade: (how far down, radius)
+        rows = []
+        for h, r_ in prof:
+            rows.append([sculpt.vertex(a+d*h+(side*cos(tau*j/n)+front*sin(tau*j/n))*r_, c, gain) for j in range(n+1)])
+        sculpt.mesh.surface(rows)
+    line(steel, [(*(a+d*.3), 0), (*(a+d*.35), .62, .36), (*(a+d*5), .54, .32), (*(a+d*9.4), .44, .27), (*(a+d*9.5), 0)], side, 14, 3)
+    line(scabbard, [(*(a+d*1.7+front*.33), 0), (*(a+d*2.2+front*.36), .13, .06), (*(a+d*8.6+front*.28), .11, .05), (*(a+d*9.1+front*.24), 0)], side, 7, 2)      # its ridge
+    line(gold, [(*(a+d*9.2), 0), (*(a+d*9.25), .54, .37), (*(a+d*9.7), .52, .36), (*(a+d*10.5), .3, .22), (*(a+d*11.1), 0)], side, 12, 3)
+    line(leather, [(*(a+d*.2), 0), (*(a+d*.25), .74, .5), (*(a+d*1.5), .72, .48), (*(a+d*1.55), 0)], side, 14, 2)
+    for h in (.3, 1.4):
+        line(gold, [(*(a+d*h), 0), (*(a+d*(h+.02)), .82, .57), (*(a+d*(h+.22)), .82, .57), (*(a+d*(h+.24)), 0)], side, 14, 1)
+    # the cup, open towards the hand
+    turned(gold, [(.35, 0), (.33, .5), (.12, 1.15), (-.35, 1.75), (-.95, 2.08), (-1.45, 2.16), (-1.6, 2.26), (-1.72, 2.2), (-1.66, 2.02), (-1.4, 1.94), (-.9, 1.84), (-.3, 1.5), (.05, .95), (.12, 0)])
+    # grip with silver wire, pommel with the red stone, knuckle bow
+    line(black, [(*(a+d*.1), 0), (*a, .42), (*(a-d*2.2), .46), (*(a-d*4.2), .38), (*(a-d*4.3), 0)], side, 12, 3)
+    for k in range(6):
+        h = -.7-.62*k
+        line(steel, [(*(a+d*(h+.12*sin(q))+(side*cos(q)+front*sin(q))*.46), .06, .06) for q in (tau*i/14 for i in range(15))], d, 5, 1)
+    p = a-d*4.9
+    egg(gold, p, (.82, .82, .82), n=18, r=12)
+    egg(ruby, p+front*.55, (.5, .5, .5), n=14, r=9)
+    egg('f3a7b2', p+front*1.0+V((-.14, 0, .16)), (.11, .07, .11), n=8, r=5)
+    bow = [a+d*h+front*r_ for h, r_ in ((-1.55, 2.15), (-2.3, 2.55), (-3.3, 2.45), (-4.2, 1.75), (-4.75, .75))]
+    line(gold, [(*bow[0], 0)]+[(*q, .26, .17) for q in bow]+[(*(bow[-1]-front*.3), 0)], side, 9, 4)
+    line(leather, [(3.3, -2.35, 12.3, 0), (3.6, -2.75, 12.15, .14, .34), (4.1, -2.75, 11.7, .14, .34), (4.4, -2.5, 11.2, 0)], Z, 8, 3)
 
 
 def build():
     sculpt.start()
-    head(); hair(); clothing(); arms(); rapier()
+    head(); hair()
     co = sculpt.mesh.coords
+    n = len(co)
+    o = V((0, .15, 20.4))
+    for i in range(n):                                    # smaller, seated on the neck, a little forward
+        co[i] = o+(V(co[i])-V((0, -.1, 20.55)))*HEAD+V((0, -.25, .15))
+    neck(); clothing(); arms(); rapier()
     for i in range(len(co)):
         co[i] = V(co[i])+V((0, 0, LIFT))
     legs(); boots()
@@ -413,13 +470,13 @@ def build():
 def preview():
     source = inspect.getsource(om.preview)
     source = source[:source.index("    shot('Dorfalter'")]+"""
-    shot('Vorne',34,16,45,(0,0,17.5),737,870)
+    shot('Vorne',-22,16,45,(0,0,17.5),737,870)
     shot('Ruecken',145,19,45,(0,2,17.5),737,870)
     shot('Seite',-90,8,45,(0,2,17.5),737,870)
     shot('Links',80,10,45,(0,2,17.5),737,870)
-    shot('Gesicht',18,8,17,(0,-1,28.2),900,760)
-    shot('Frontal',0,4,17,(0,-1,28.2),900,760)
-    shot('Profil',-90,4,20,(0,2,27.5),900,760)
+    shot('Gesicht',18,8,14,(0,-1,30.2),900,760)
+    shot('Frontal',0,4,14,(0,-1,30.2),900,760)
+    shot('Profil',-90,4,17,(0,1,30),900,760)
     shot('Oben',25,45,20,(0,0,30),700,700)
     shot('Spiel',45,30,45,(0,0,17),584,668)
     shot('SpielRueck',-135,30,45,(0,0,17),584,668)

@@ -807,7 +807,10 @@ FINAL = with material, approved by the user.
 - Wall openings (hang before the wall): Window_House, _Shop, _Arched, _Slit, _Stained, _Castle, _Bars, Slit_Stone, Slit_Shrine, Drain_Grate, Wall_Breach, Gate_Castle, Door_Castle.
 - Big: Water_Fall 48 x 175, Lava_Fall 32 x 149, Fire_Demon 84 x 91, Great_Rug 158, Lighthouse 184 high (windows on -y, door on +x as drawn), Rampart_Tower 238 (gate on +x), Big_Tree / Tree_House 183 high, crown 280 wide (16000 triangles, round crown instead of the drawn iso one).
 
-## The Duke of Mercator (`remake/recipes/duke.py`, 2026-12-23, first version, review open)
-- Entity types 112 (sprite $0C) and 158 (in his chair, $0D). 45 to 47 pixels against 41 to 43 of Pockets and Nigel = 1.09 x their height, the difference is in the legs (`LIFT`). Read: silver hair, parted on his left, dark crown, to the collar behind, ears free; puffed shoulders, strap from the left shoulder to the right hip, blue jewel, grey sleeves / trousers, pale cuffs, rapier with a golden basket on the left.
-- Own: blue grey eyes, aquiline nose, one raised brow, white neck cloth and cuffs, lapels, buttons, open skirt of the coat. Shared: hands / face helpers of pockets.py (his numbers set into the module), boots of old_man.py.
-- Static, 57500 triangles, to be thinned with the rig. Build: `flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/duke.py" -- --preview`.
+## The Duke of Mercator (`remake/recipes/duke.py`, 2026-12-23, second version, review open)
+- Entity types 112 (sprite $0C) and 158 (in his chair, $0D). FORM after the official drawing the user gave (local only: ~/Project-Friday-Test/lktest/kleinkram/arbeit/herzog_vorlage.jpg, never in git), COLOURS after the sprite (his wish).
+- 45 to 47 pixels against 41 to 43 of Pockets and Nigel = 1.09 x their height; `HEAD` 0.78 and `LIFT` 6.3 give the small head and the long legs of the drawing.
+- Long face, square chin with a cleft, crooked smile, angular brows, half shut eyes; hair combed in broad strands from the parting on his left, pointed sideburns; pin stripes (dark vertices, `stripes`), shawl collar = the pale slanting band of the sprite, puffed sleeves (`PUFF`), blue shirt = the blue spot of the sprite, belt + slanting sword belt, folded cuffs, round shoes, rapier with cup, knuckle bow and red stone.
+- First version (2026-12-23, thrown away): read from the sprite alone it had a shoulder strap, a jewel on a neck cloth and a head too large.
+- Static, 76500 triangles (stripes need fine rows), to be thinned with the rig. Statue: `duke_statue.py` (after every change of the Duke run it again).
+- Build: `flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/duke.py" -- --preview`.
