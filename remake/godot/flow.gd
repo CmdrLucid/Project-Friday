@@ -174,6 +174,30 @@ void fragment() {
 	SPECULAR = 0.26;
 }
 """
+# Bare earth between the cobbles of the harbour (2026-12-23): material harbour_earth, UV.x = how high the earth stands, `heights` = height of the cobbles, laid on by the place in the world exactly as they are
+const EARTH := """
+shader_type spatial;
+render_mode depth_draw_never, shadows_disabled;
+uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D heights : filter_linear_mipmap_anisotropic, repeat_enable;
+varying vec3 w;
+void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float h = texture(heights, w.xz * 0.25).r;
+	vec3 c = texture(earth, w.xz * 0.5).rgb;
+	float grain = dot(c, vec3(0.4)) - 0.12;
+	float over = UV.x + grain * 0.35 * smoothstep(0.0, 0.3, UV.x) - h;      // earth above the stone here
+	ALPHA = smoothstep(-0.03, 0.05, over) * smoothstep(0.02, 0.16, UV.x);
+	float e = 0.004;                                                       // small bumps from the picture itself
+	float gx = dot(texture(earth, w.xz * 0.5 + vec2(e, 0.0)).rgb - c, vec3(0.6));
+	float gz = dot(texture(earth, w.xz * 0.5 + vec2(0.0, e)).rgb - c, vec3(0.6));
+	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-gx * 3.0, 1.0, -gz * 3.0)), 0.0)).xyz);
+	ALBEDO = c * mix(0.45, 1.0, smoothstep(0.0, 0.45, over));              // damp and dark where it touches the stones
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.1;
+}
+"""
+static var earth: Shader
 static var sea: Shader
 static var stream: Shader
 static var rings: Shader
@@ -251,6 +275,17 @@ static func fit(model: Node3D) -> void:
 				var w := ShaderMaterial.new()
 				w.shader = sea
 				m.set_surface_override_material(i, w)
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				continue
+			if old is StandardMaterial3D and old.resource_name == "harbour_earth":
+				if earth == null:
+					earth = Shader.new()
+					earth.code = EARTH
+				var b := ShaderMaterial.new()
+				b.shader = earth
+				b.set_shader_parameter("earth", old.albedo_texture)
+				b.set_shader_parameter("heights", old.emission_texture)
+				m.set_surface_override_material(i, b)
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
 			if old is StandardMaterial3D and old.resource_name == "harbour_cobble":      # laid on by the place in the world: the stones run on over every joint, however the piece is turned

@@ -2,10 +2,11 @@
 READ on the drawing 641: stones lie in a chequered lattice (16, 0) / (8, 8) = 128 square units each, rows run level across the picture; colours olive brown, dark green, blue, a pale blue wet edge, black joints.
 Quay top z 0 (game 16), wall drawn 18.5 high to the foam (sea = game -2.5), here it goes on to -36.  A kerb of long stones, below it blocks with wet streaks, weed at the foot.
 All pieces on the cell grid of 16, water side to -y, wall face at y 0:  Cobble_64 / Cobble_16 (middle = origin), Quay_64 / Quay_16 (floor y 0 .. 16 behind the wall), Quay_Corner (cell x -16 .. 0, y 0 .. 16, water to -y and +x;
-an inner corner needs no piece, two straight ones meet there), Sand_Small / Sand_Big (lie on the cobbles), Sea_128 (material flow_sea: godot/flow.gd moves it, foam at everything that stands in it; tiles join without a seam)."""
+an inner corner needs no piece, two straight ones meet there), Sand_Small / Sand_Big (bare earth between the cobbles), Sea_128 (material flow_sea: godot/flow.gd moves it, foam at everything that stands in it; tiles join without a seam)."""
 import math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import bpy
 import gameprop as G
 from gameprop import Paint, material
 from homeprops import Piece, tau
@@ -13,6 +14,7 @@ from joinery import own, plain
 from mathutils import Vector, Matrix
 G.start(); G.SMALL = True; V3 = Vector; ONLY = os.environ.get("ONLY", ""); objs = []
 
+HEIGHT = {}
 def cobble(P):
     def make(n=1024):
         r = np.random.default_rng(81); y, x = (np.mgrid[0:n, 0:n] + .5) / n * 64; best = np.full((n, n), 99.); sec = best.copy(); who = np.zeros((n, n), int); S = [((i * 16 + 8 * (j % 2) + r.uniform(-1.3, 1.3)) % 64, (j * 8 + 4 + r.uniform(-1.1, 1.1)) % 64, r.uniform(-.5, .5), r.uniform(.90, 1.12), r.uniform(.88, 1.14)) for j in range(8) for i in range(4)]
@@ -26,6 +28,7 @@ def cobble(P):
         N = tile(4, 1) * .5 + tile(1.6, 2) * .35 + tile(.5, 3) * .25; c = c * (1 + .16 * N)[..., None] * (.55 + .55 * dome)[..., None]
         wet = np.clip(np.exp(-((best - 4.9) / .85) ** 2) * near * (.42 + .8 * tile(8, 4)), 0, 1)[..., None] * .55; c = c * (1 - wet) + np.array((138, 186, 204), float) * wet                       # pale wet edge
         j = np.clip(1 - e * 2.6, 0, 1)[..., None]; c = c * (1 - j) + np.array((30, 32, 26), float) * (1 + .5 * N)[..., None] * j; moss = np.clip(1 - e * 1.5, 0, 1) * np.clip(.5 + tile(5, 5), 0, 1); c = c * (1 - .6 * moss[..., None]) + np.array((52, 74, 34), float) * .6 * moss[..., None]
+        HEIGHT["h"] = np.clip(dome * np.clip(e * 3, 0, 1), 0, 1)[::2, ::2]
         return material("harbour_cobble", c, 0.42, normal=(dome * 1.0 + .045 * N) * 26.0)
     return own(P, "harbour_cobble", make)
 def floor(P, x0, x1, y0, y1): P.face([V3((x0, y0, 0)), V3((x1, y0, 0)), V3((x1, y1, 0)), V3((x0, y1, 0))], [(a / 64, b / 64) for a, b in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], cobble(P))
@@ -70,27 +73,25 @@ def corner():
 def cob(L): P = Piece("Cobble_%d" % L, 3); floor(P, -L / 2, L / 2, -L / 2, L / 2); return P
 
 def sand(name, W, D, seed):
-    """sand blown over the cobbles: a low heap with an uneven edge, single stones look out"""
+    """bare earth where cobbles are missing (drawn in 641: two or three stones gone, the big one before the crates).  A flat sheet; its uv is no picture place: u = how high the earth stands (0 = not at all, 1 = over the
+    heads of the stones).  godot/flow.gd compares that with the height of the cobbles below (second picture, emission): joints fill first, at the edge the stones look out."""
     P = Piece(name, seed); g = np.random.default_rng(seed); f = g.uniform(0, tau, 6)
     def make():
-        p = Paint(32, 32, (190, 122, 58), 14, .10, 85); r = np.random.default_rng(4)
-        for k in range(420): p.fill(p.disc(*r.uniform(.3, 31.7, 2), r.uniform(.12, .34)), ((222, 166, 92), (122, 76, 38), (206, 138, 60))[k % 3], .12, .8)
-        return material("harbour_sand", p.c, 1.0)
-    s = own(P, "harbour_sand", make); n, m = 56, 7; edge = lambda a: 1 + .13 * math.sin(2 * a + f[0]) + .10 * math.sin(3 * a + f[1]) + .07 * math.sin(5 * a + f[2]) + .05 * math.sin(9 * a + f[3]); rows = []; uv = []
+        p = Paint(32, 32, (134, 92, 56), 14, .20, 85); r = np.random.default_rng(4)
+        for k in range(420): p.fill(p.disc(*r.uniform(.3, 31.7, 2), r.uniform(.12, .34)), ((174, 134, 88), (78, 54, 34), (150, 104, 62))[k % 3], .12, .85)
+        m = material("harbour_earth", p.c, 1.0); h = HEIGHT["h"]; n = h.shape[0]; im = bpy.data.images.new("harbour_height", n, n, alpha=False); im.colorspace_settings.name = "Non-Color"; px = np.ones((n, n, 4), np.float32); px[:, :, :3] = h[..., None]; im.pixels.foreach_set(px.ravel()); im.pack()
+        t = m.node_tree; x = t.nodes.new("ShaderNodeTexImage"); x.image = im; b = t.nodes["Principled BSDF"]; t.links.new(x.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 1.0; return m
+    cobble(Piece("only for the height", 1)); s = own(P, "harbour_earth", make); n, m = 48, 8; edge = lambda a: 1 + .16 * math.sin(2 * a + f[0]) + .11 * math.sin(3 * a + f[1]) + .07 * math.sin(5 * a + f[2]); rows = []; uv = []
     for i in range(m + 1):
-        t = i / m; row = []
-        for j in range(n + 1): a = tau * (j % n) / n; k = (1 - t) * edge(a); x, y = W / 2 * k * math.cos(a), D / 2 * k * math.sin(a); row.append(V3((x, y, -.35 + 1.15 * (1 - (1 - t) ** 2.6) + (.12 * math.sin(x * .5 + f[4]) * math.sin(y * .6 + f[5]) if 0 < i else 0))))
-        rows.append(row); uv.append([(p.x / 32, p.y / 32) for p in row])
-    P.grid(rows, uv, s); c = [plain(P, "sand_stone_%d" % q, col, .55, 0, .12, 86 + q) for q, col in enumerate(((104, 96, 66), (76, 98, 88)))]
-    for k in range(int((W + D) / 4)): a = g.uniform(0, tau); q = g.uniform(.80, 1.08) * edge(a); P.blob((W / 2 * q * math.cos(a), D / 2 * q * math.sin(a), .1), g.uniform(.7, 1.9), c[k % 2], (1.2, 1, .55), 9, 6, .10)
-    return P
+        t = i / m; k = 1 - t; rows.append([V3((W / 2 * k * edge(a) * math.cos(a), D / 2 * k * edge(a) * math.sin(a), .10)) for a in [tau * (j % n) / n for j in range(n + 1)]]); uv.append([(1.12 * min(1, t * min(W, D) / 2 / 8.0), .5)] * (n + 1))      # full height 8 units inside the edge
+    P.grid(rows, uv, s); return P
 def sea():
     P = Piece("Sea_128", 5)
     def make():      # still picture for Blender only, Godot puts its own moving sea on the name flow_sea
         n = 256; v, u = np.mgrid[0:n, 0:n] / n; k = .5 + .5 * np.sin(tau * (3 * (u - v) + .4 * np.sin(tau * 2 * (u + v)))) * np.sin(tau * (9 * (u + v) + .5 * np.sin(tau * 3 * (u - v)))); return material("flow_sea", np.array([0., 74., 112.]) * (1 - k)[..., None] + np.array([40., 116., 158.]) * k[..., None], .12)
     s = own(P, "flow_sea", make); n = 24; q = lambda i: -64 + 128 * i / n; P.grid([[V3((q(i), q(j), 0)) for i in range(n + 1)] for j in range(n + 1)], [[(i / n, j / n) for i in range(n + 1)] for j in range(n + 1)], s); return P
 
-L = {"Cobble_64": lambda: cob(64), "Cobble_16": lambda: cob(16), "Quay_64": lambda: quay(64), "Quay_16": lambda: quay(16), "Quay_Corner": corner, "Sand_Small": lambda: sand("Sand_Small", 42, 26, 3), "Sand_Big": lambda: sand("Sand_Big", 112, 40, 7), "Sea_128": sea}
+L = {"Cobble_64": lambda: cob(64), "Cobble_16": lambda: cob(16), "Quay_64": lambda: quay(64), "Quay_16": lambda: quay(16), "Quay_Corner": corner, "Sand_Small": lambda: sand("Sand_Small", 36, 26, 3), "Sand_Big": lambda: sand("Sand_Big", 112, 40, 7), "Sea_128": sea}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); w = P.names.index("quay_wall") if "quay_wall" in P.names else -1; k = 0
