@@ -111,7 +111,7 @@ func _stick() -> Vector2:
 
 func _pack() -> Dictionary:
 	var j := {"feel": feel}
-	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "time"]:   # opened chests, things found, life stocks: until the game is closed (no saving yet)
+	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "time", "flags"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
 		if journey.has(k):
 			j[k] = journey[k]
 	if music and music.playing:
@@ -135,12 +135,24 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		k = 0 if ev.keycode == KEY_1 else 1 if ev.keycode == KEY_2 else -1
 	if k >= 0 and talk_mode == "" and leaving == "":
-		_quick(QUICK[k])
+		_quick(_slot(k))
 	super(ev)
+
+func _slot(k: int) -> String:           # the free disc holds the Idol Stone until it has opened the gate of the swamp shrine
+	if QUICK[k] == "" and int(journey.get("bag", {}).get("idol_stone", 0)) > 0 and not journey.get("flags", {}).has("swamp_gate"):
+		return "idol_stone"
+	return QUICK[k]
+
+func _use_idol() -> bool:               # route.gd: before the gate in 433
+	return false
 
 func _quick(item: String) -> void:
 	var bag: Dictionary = journey.get("bag", {})
 	if item == "" or int(bag.get(item, 0)) <= 0:
+		return
+	if item == "idol_stone":
+		if not _use_idol():
+			_play("move")                   # nothing happens anywhere else (ItemUseIdolStone $008AC4)
 		return
 	if item == "ekeeke":
 		# ItemUseEkeEke / EkeEkeHealthRecover $0086FA: half the max life, at least 10 hearts, then SND_HealthRecover2 $5A (used even when full, as there)
@@ -222,7 +234,7 @@ func _physics_process(dt: float) -> void:
 	if hud:
 		var v := _hud_values()
 		hud.show_values(v[0], v[1], v[2])
-		hud.show_items(int(journey.get("bag", {}).get(QUICK[0], 0)))
+		hud.show_items(int(journey.get("bag", {}).get(QUICK[0], 0)), "Idol_Stone" if _slot(1) == "idol_stone" else "")
 	if walk_left > 0:
 		walk_left -= 1
 	if leaving != "":

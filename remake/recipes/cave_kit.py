@@ -20,7 +20,7 @@ def stairs(): P = Piece("Cave_Stairs", 8); C.steps(P, -40, -16, 5); return P
 def bridge(): P = Piece("Cave_Bridge", 9); C.plank_bridge(P, -16, -16, 16, 16, 0); return P
 def fall(name, W, H, seed=1): P = Piece(name, 10); C.waterfall(P, W, H, seed); return P
 def scree(k): P = Piece("Cave_Scree_%d" % k, 11 + k); C.scree(P, (12, 6)[k - 1], (9, 5)[k - 1], k); return P
-L = {"Cave_Wall_96": wall, "Cave_Wall_Candle": wall_candle, "Cave_Mouth": wall_mouth, "Cave_Floor_64": floor, "Cave_Block_48": block, "Cave_Block_Gold": block_gold, "Cave_Pillar_16": pillar, "Cave_Stairs": stairs, "Cave_Bridge": bridge, "Cave_Fall": lambda: fall("Cave_Fall", 32, 96), "Cave_Fall_Small": lambda: fall("Cave_Fall_Small", 16, 40, 2), "Cave_Scree_1": lambda: scree(1), "Cave_Scree_2": lambda: scree(2)}
+L = {"Cave_Wall_96": wall, "Cave_Wall_Candle": wall_candle, "Cave_Mouth": wall_mouth, "Cave_Floor_64": floor, "Cave_Block_48": block, "Cave_Block_Gold": block_gold, "Cave_Pillar_16": pillar, "Cave_Stairs": stairs, "Cave_Bridge": bridge, "Cave_Fall": lambda: fall("Cave_Fall", 32, 96), "Cave_Fall_Small": lambda: fall("Cave_Fall_Small", 16, 40, 2), "Cave_Fall_High": lambda: fall("Cave_Fall_High", 32, 338, 3), "Cave_Scree_1": lambda: scree(1), "Cave_Scree_2": lambda: scree(2)}
 objs = {}
 for n, f in L.items():
     if ONLY and n not in ONLY: continue

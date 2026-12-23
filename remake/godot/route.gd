@@ -35,6 +35,7 @@ func _ready() -> void:
 		number = int(OS.get_environment("LANDSTALKER_GODOT_OUT"))
 	data = JSON.parse_string(FileAccess.get_file_as_string(_path(number)))
 	super()
+	_setup_gate()
 	if shot.is_empty():
 		yaw = 45.0
 	var g = _ground_at(pos.x, pos.y, 999.0, true)
@@ -145,6 +146,74 @@ func _update_label() -> void:
 	if label != null:
 		label.text = "" if shot.size() > 0 else "Raum %d  Feld %d, %d  Hoehe %d  %d fps" % [number, floori(pos.x / 16.0), floori(pos.y / 16.0), int(pos.z), Engine.get_frames_per_second()]
 
+# ---- the stone gate of the swamp shrine (433) --------------------------------------------------------------------------
+# Original (ItemUseIdolStone $008AC4, PostUseIdolStone $008C8E): the Idol Stone works only here, player x <= 15, y 25..27 in game cells = x <= 3, y 13..15 on our map; rumble $59, the door opens in two steps and stays open (g_Flags bit 6).
+const GATE := Vector3(37.0, 232.0, 16.0)
+const GATE_CELLS := [Vector2i(1, 13), Vector2i(1, 14), Vector2i(1, 15), Vector2i(2, 13), Vector2i(2, 14), Vector2i(2, 15)]
+var gate: Node3D
+var gate_t := -1                       # passes since the stone was used
+var gate_test := -1
+
+func _at(x: float, y: float, z: float) -> Vector3:
+	return Vector3(x - ORIGIN.x, FLOOR + z, y - ORIGIN.y)
+
+func _gate_open() -> bool:
+	return journey.get("flags", {}).has("swamp_gate")
+
+func _setup_gate() -> void:
+	if number != 433:
+		return
+	for f in ["Stone_Gate", "Stone_Gate_Slab"]:
+		var n := _model(assets_base, {"file": "swamp_things/%s.glb" % f})
+		if n == null:
+			continue
+		world.add_child(n)
+		n.position = _at(GATE.x, GATE.y, GATE.z)
+		n.rotation.y = PI / 2
+		if f == "Stone_Gate_Slab":
+			gate = n
+	if gate and _gate_open():
+		gate.visible = false
+	_bar_gate(not _gate_open())
+	if OS.get_environment("LANDSTALKER_GODOT_IDOL") != "":      # test aid: uses the stone after so many passes
+		gate_test = int(OS.get_environment("LANDSTALKER_GODOT_IDOL"))
+
+func _bar_gate(shut: bool) -> void:
+	for c in GATE_CELLS:
+		cells[c] = [16.0, shut]
+
+func _use_idol() -> bool:
+	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	if number != 433 or _gate_open() or gate_t >= 0 or c.x > 4 or c.y < 13 or c.y > 15:      # his box ends 8 before the slab: one cell more than in the original
+		return false
+	gate_t = 0
+	print("route: Idol Stone used at (%d, %d)" % [c.x, c.y])
+	return true
+
+func _move_gate() -> void:
+	if gate_test >= 0:
+		gate_test -= 1
+		if gate_test < 0:
+			_use_idol()
+	if gate_t < 0 or gate == null:
+		return
+	if gate_t == 0:                       # one rumble of 2 s, two steps half a second apart as in the original
+		_play("rumble")
+	if feel.shake and gate_t < 112:
+		shake = 0.05
+		shake_t = 0.0
+	var k := smoothstep(4.0, 46.0, float(gate_t)) * 0.5 + smoothstep(62.0, 112.0, float(gate_t)) * 0.5
+	gate.position = _at(GATE.x, GATE.y, GATE.z - 40.5 * k)
+	gate_t += 1
+	if gate_t > 116:
+		gate_t = -1
+		gate.visible = false
+		_bar_gate(false)
+		var f: Dictionary = journey.get("flags", {})
+		f["swamp_gate"] = true
+		journey.flags = f
+		print("route: the gate of the swamp shrine is open")
+
 # ---- people ------------------------------------------------------------------------------------------------------------
 func _add_people(base: String) -> void:
 	talk_table = {}
@@ -179,6 +248,7 @@ func _update_npcs() -> void:
 		_update_person(d)
 	super()
 	_move_shots()
+	_move_gate()
 
 # ---- enemies -----------------------------------------------------------------------------------------------------------
 func _spawn_foes(base: String) -> void:

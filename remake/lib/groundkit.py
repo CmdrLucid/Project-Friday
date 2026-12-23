@@ -169,3 +169,6 @@ def step_logs(P, edges):
 def lake(P, S, z):            # the royal blue of moat, pond and the sea of Ryuma
     s = own(P, "flow_moat", plainwater)
     for x, y in S: a, b, h = 16 * x, -16 * y - 16, 16; P.face([V3((a, b, z)), V3((a + h, b, z)), V3((a + h, b + h, z)), V3((a, b + h, z))], [(0, 0), (1, 0), (1, 1), (0, 1)], s)
+def swamp(P, S, z):           # dull green water with blue glints (433, 431, 432)
+    s = own(P, "flow_swamp", lambda: material("flow_swamp", Paint(4, 4, (38, 66, 52), 16, .06, 99).c, .2))
+    for x, y in S: a, b, h = 16 * x, -16 * y - 16, 16; P.face([V3((a, b, z)), V3((a + h, b, z)), V3((a + h, b + h, z)), V3((a, b + h, z))], [(0, 0), (1, 0), (1, 1), (0, 1)], s)

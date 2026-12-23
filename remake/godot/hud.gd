@@ -24,7 +24,7 @@ func _ready() -> void:
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 	if base == "":
 		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
-	for n in ["Sword", "EkeEke"]:
+	for n in ["Sword", "EkeEke", "Idol_Stone"]:
 		var img := Image.load_from_file(base.path_join("hud/%s.png" % n))
 		if img:
 			icons[n] = ImageTexture.create_from_image(img)
@@ -37,9 +37,11 @@ func show_values(now: float, most: int, golds: int) -> void:
 	gold = golds
 	queue_redraw()
 
-func show_items(ekes: int) -> void:
-	if ekes != eke:
+var second := ""                       # what lies on the right disc
+func show_items(ekes: int, right := "") -> void:
+	if ekes != eke or right != second:
 		eke = ekes
+		second = right
 		queue_redraw()
 
 func _disc(c: Vector2, icon: String, badge: String, count: int) -> void:
@@ -79,7 +81,7 @@ func _draw() -> void:
 	var step := DISC * 2.25               # user 2026-12-22: a little apart, the discs must not touch
 	var lift := -DISC * 0.75              # user 2026-12-22: left and right a little higher
 	_disc(mid + Vector2(-step, lift), "Sword", "X", -1)
-	_disc(mid + Vector2(step, lift), "", ">", -1)                 # Quick 2, d-pad right: free for now
+	_disc(mid + Vector2(step, lift), second, ">", -1)             # Quick 2, d-pad right (place.gd _slot): the Idol Stone while it is needed
 	_disc(mid + Vector2(0, -step), "EkeEke", "^", eke)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
 	# ---- golds, bottom right, no box either ----
 	var g := "%d" % gold

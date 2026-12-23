@@ -6,7 +6,7 @@ Read by recipes/outdoor_ground.py (Blender: the ground) and godot/route.gd (plan
 Missing cells inside the map: water if the picture is blue there, else rock (the drawing shows a cliff face there while both sides have the same floor height; ours: a ridge of rock)."""
 import json, math, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); LS = os.path.join(HERE, "..", "..", "landstalker"); sys.path[:0] = [os.path.join(HERE, "..", "lib"), os.path.join(LS, "tools")]
-import roomdata as rd, room_talk, roomgraph, romrender
+import roomdata as rd, room_talk, roomgraph, romrender, wet_rooms as wet
 RING = 9; ROM = os.path.expanduser(os.environ.get("R_ROM", "~/Documents/NonSteamGames/landstalker/landstalker.md")); N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 # things the map cannot tell: room -> extra items (file, x, y, z, yaw, scale) in units, bridge = cells of water that can be walked on
 EXTRA = {425: dict(ridge=.55, bridge=[(x, y) for x in (29, 30) for y in (40, 41, 42)]),      # broken in the original until the bears have mended it: whole here, else nobody comes to Gumi;      # a high cliff is drawn between the upper path and the meadow, but both have the same height in the map: a low edge of rock, else it hides Nigel
@@ -40,11 +40,11 @@ PEOPLE = {2: ("massan_contrast/massan_villager/Massan.glb", 32), 71: ("massan_co
 PEOPLE.update({t: ("townsfolk/%s.glb" % f, h) for t, f, h in ((3, "Boy", 22), (11, "Man_Red", 32), (12, "Woman_Red", 32), (13, "Girl", 22), (63, "Old_Woman", 28), (79, "Woman_Brown", 32), (80, "Man_Brown", 32), (107, "Woman_Blond", 32), (115, "Old_Man_Yellow", 30), (116, "Man_Blue", 32), (117, "Cook", 32), (121, "Sailor", 32))})
 FOES = {4: "orc", 5: "orc", 6: "orc", 60: "slime", 61: "slime", 62: "slime", 7: "monsters/Worm_Green.glb", 8: "monsters/Worm_Red.glb", 54: "monsters/Mushroom_Green.glb", 57: "monsters/Giant_Violet.glb"}
 FIGURES_OF = {601: 603, 449: 0}                # Gumi after the rescue; the scene at the boulder is over
-SHOWN = {424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 638, 636, 641, 183}      # rooms under the open sky: no house doors
+SHOWN = {426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 638, 636, 641, 183}      # rooms under the open sky: no house doors
 SAME = {434: 427, 435: 427, 438: 427, 439: 427, 437: 428, 452: 453, 448: 450, 456: 446}      # one map, one ground
 
 def room(n):
-    R = rd.classify(rd.load(ROM, n)); C = R["cells"]; g, r, pa, pb, pal = R["planes"]; tp = romrender.tile_cache(g["tiles"]); rnd = random.Random(n); ex = EXTRA.get(n, {})
+    R = rd.classify(rd.load(ROM, n)); C = R["cells"]; wet.first(n, C); g, r, pa, pb, pal = R["planes"]; tp = romrender.tile_cache(g["tiles"]); rnd = random.Random(n); ex = EXTRA.get(n, {})
     wet_at = lambda x, y, h: rd.kind_of(rd.ground_colour(pb, tp, pal, x, y, h)) == "water"
     near8 = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
     P = {}                                                                    # plants stand a little south east of the middle of their cell
@@ -123,6 +123,7 @@ def room(n):
             blue = {q: blue[q] or any(blue.get((q[0] + a, q[1] + b), False) for a, b in near8) for q in blue}      # the painted bank is water too
         sands = [v for v in near if v[0] == "s"]; seen = {q: any(rd.ground_colour(pb, tp, pal, *q, k) is not None for k in (lo, lo + 1)) for q in comp}
         for q in comp: G[q] = ["w", lo] if blue[q] else ["r", max(h) + ex.get("ridge", 2.0)] if seen[q] and q not in void and "level" not in ex and not beach else ["?", 0]
+    reeds = wet.ground(n, C, G, P)
     if beach:                                                                 # nothing drawn beside sand or sea: whichever of them is nearer goes on
         low_ = [k for k, v in G.items() if v[0] in "sw" and v[1] == 0]; land_ = [k for k, v in G.items() if v[0] in "gd"]; dd = lambda k, L: min(((k[0] - a) ** 2 + (k[1] - b) ** 2, G[(a, b)][0] == "s") for a, b in L)
         for k in [k for k, v in G.items() if v[0] == "?"]:
@@ -139,12 +140,14 @@ def room(n):
             break
         for k, v in new.items(): G[k] = v
         todo = [k for k in todo if k not in new]
+    reeds = wet.ground(n, C, G, P)
     # exits: the record's cell is the first of the passage; it leaves the map on the nearest side
     E = []; conns = [c for c in roomgraph.read(R["rom"])["conns"] if n in (c["r1"], c["r2"])]
     for c in conns:
         x, y, to, tx, ty = (c["x1"], c["y1"], c["r2"], c["x2"], c["y2"]) if c["r1"] == n else (c["x2"], c["y2"], c["r1"], c["x1"], c["y1"]); x -= 12; y -= 12
         d = {(1, 0): x1 - x, (-1, 0): x - x0, (0, 1): y1 - y, (0, -1): y - y0}; s = min(d, key=d.get)
-        if to in ex.get("exits", {}): E.append(dict(ex["exits"][to], to=to)); continue
+        by_hand = {**ex.get("exits", {}), **wet.EXITS.get(n, {})}
+        if to in by_hand: E.append(dict(by_hand[to], to=to)); continue
         if d[s] > 3 or ex.get("town") and to not in (454, 630, 633, 636, 638, 641, 439, 183): continue                                                 # a cave or a tree in the middle of the room: later
         run = [(x, y)]; u = (abs(s[1]), abs(s[0]))
         for sg in (1, -1):
@@ -168,7 +171,7 @@ def room(n):
     for x in range(x0 - RING, x1 + RING + 1):
         for y in range(y0 - RING, y1 + RING + 1):
             if (x, y) in G: continue
-            v = G[(min(x1, max(x0, x)), min(y1, max(y0, y)))]; v = ["w", 0] if any(wet_at(x, y, h) for h in (0, 1)) else v; G[(x, y)] = ["g" if v[0] == "d" else v[0], v[1]]
+            v = G[(min(x1, max(x0, x)), min(y1, max(y0, y)))]; v = ["w", 0] if any(wet_at(x, y, h) for h in (0, 1)) and n not in (426, 433) else v; v = wet.ring(n, x, y, (x0, x1, y0, y1)) or v; G[(x, y)] = ["g" if v[0] == "d" else v[0], v[1]]
             far = max(x0 - x, x - x1, y0 - y, y - y1)
             if G[(x, y)][0] == "g" and not any((x + a, y + b) in path for a in range(-1, 2) for b in range(-1, 2)) and (x + y) % 2 == 0 and rnd.random() < (.75 if far > 1 else .25): items.append(["massan_square/Pine.glb", x * 16 + 8 + rnd.uniform(-3, 3), y * 16 + 8 + rnd.uniform(-3, 3), 16 * v[1], rnd.randrange(360), round(rnd.uniform(.9, 1.15), 2)])
     for _ in range(3 if beach else 0):                                        # single wet cells and narrow notches in the sand
@@ -178,6 +181,7 @@ def room(n):
         if kind == "pine": items.append(["massan_square/Pine.glb", x, y, z, (k[0] * 53 + k[1] * 97) % 360, 1])
         elif kind == "bush": items.append(["massan_square/Shrub.glb", x, y, z, 90 * ((k[0] + 2 * k[1]) % 4), 1])
         elif kind == "bigtree": items.append(["big_things/Big_Tree.glb", x - 4, y - 4, z, 0, .44])
+    wet.things(n, G, items, reeds, (x0, x1, y0, y1))
     if beach or "sea" in ex:                                                  # one sea level (steps in it stood out as walls)
         for v in G.values():
             if v[0] == "w": v[1] = ex.get("sea", 0)
@@ -217,7 +221,7 @@ def room(n):
     for c in conns:
         x, y, to = (c["x1"], c["y1"], c["r2"]) if c["r1"] == n else (c["x2"], c["y2"], c["r1"]); k = (x - 12, y - 12); ft = C.get(k, {}).get("ft")
         if to not in SHOWN and ft in (1, 4): houses.append(dict(room=to, cell=list(k), dir=[1, 0] if ft == 4 else [0, 1], z=16 * C[k]["h"]))
-    out = dict(talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
+    out = dict(swamp=n in wet.WALK, skip=wet.SKIP.get(n, []), talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
     p = os.path.expanduser("~/.landstalker_remake/assets/rooms/out%d.json" % n); json.dump(out, open(p, "w")); K = [v[0] for v in G.values()]
     print("outdoor_room %d: lawn %d path %d sand %d water %d rock %d, %d things, %d people, %d enemies, exits %s, place %s" % (n, K.count("g"), K.count("d"), K.count("s"), K.count("w"), K.count("r"), len(items), len(people), len(foes), [(e["to"], e["at"], e["dir"], e["z"]) for e in E], wm)); return out, G, (x0, x1, y0, y1)
 if __name__ == "__main__":

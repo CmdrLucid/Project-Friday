@@ -112,7 +112,8 @@ def lumps(P, E, slot, g_slot, seed=3):
 
 def wall(P, E, tops, earth):
     """E = [dict(a, b, zt, zf, soft, plain)]: one cell side each, the LOWER side on the right hand of a -> b; soft = bare rock on top, plain = step in a path (earth only); tops = [(x0, y0, x1, y1, z, turf)] rock seen from above; earth = slot of the band under the turf"""
-    r, g = rock_mat(P), grass(P); dark = rock_mat(P, "route_rock_deep", .62) if any(e["soft"] and e["zt"] - e["zf"] > 40 for e in E) else r; T = []; area = sum(16 * (e["zt"] - e["zf"]) for e in E); L = 4.1 if area < 60000 else 5.8 if area < 120000 else 8.0; rock.far = area > 120000; print("rock face", round(area))
+    # tone of the wall behind the blocks: .62 until 2026-12-23, user: "zu fleckig", two strongly contrasting colours
+    r, g = rock_mat(P), grass(P); dark = rock_mat(P, "route_rock_deep", .88) if any(e["soft"] and e["zt"] - e["zf"] > 40 for e in E) else r; T = []; area = sum(16 * (e["zt"] - e["zf"]) for e in E); L = 4.1 if area < 60000 else 5.8 if area < 120000 else 8.0; rock.far = area > 120000; print("rock face", round(area))
     for e in E:
         a, b = V3(e["a"]), V3(e["b"]); zf, zt = e["zf"], e["zt"]
         cut = [zf] + [z for z in range(16 * math.ceil((zf + 4) / 16), int(zt) - 3, 16)] + [zt]        # courses at the steps of the map: neighbours of another height share their points

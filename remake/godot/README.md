@@ -247,6 +247,10 @@ User: the fight feels 'a bit stiff'. Reading the code showed why: hits had no we
 - Colours of ALL places: `_colour()` in `main.gd` (0.94, user 2026-12-22: 1.18 was too much); `LANDSTALKER_GODOT_COLOUR=<number>` for comparison.
 - Test aid: `LANDSTALKER_GODOT_ROOM=<N>` with `res://room.tscn`; `LANDSTALKER_GODOT_START` / `SHOT` / `INPUT` as in the village.
 
+## The stone gate and the Idol Stone (2026-12-23, `route.gd` _setup_gate, `place.gd` _slot, NOT played yet)
+- The free quick disc (d-pad right, key 2) shows the Idol Stone while it is in the bag and the gate of 433 is shut. Used on cells x <= 4, y 13..15 the gate rumbles (`sounds/rumble.wav` = $59), sinks in two steps and stays open; elsewhere only the menu tick sounds. `journey.flags.swamp_gate` goes through `_pack` and the record.
+- The doors of the shrines (5, 11, 177) are exits in `lib/wet_rooms.py`; as long as the rooms are not built a note appears.
+
 ## Ladders, things without a chest, the false relief (2026-12-23)
 - `climb.gd` (between `lock.gd` and `room.gd`): "ladder" in a room JSON = {x, y (plane of the rungs), dir (towards the wall), top, low, post}. Walk against it = up, away from it = down, from the floor above he turns round and climbs down backwards, jump lets go. The pass of the clip follows from his HEIGHT, so hands and boots stay on the rungs; above the last rung the hands hold the ends of the posts (`_hold_posts`, arm helper of lock.gd), then one step on to the floor.
 - "take" in a room JSON = a thing that lies about and is taken with X like the content of a chest (`chest.gd setup_bare`; Idol Stone in 605). Chests work at any height now.

@@ -374,7 +374,7 @@ static func fit(model: Node3D) -> void:
 				j.shader = stream
 				m.set_surface_override_material(i, j)
 				continue
-			if old != null and (old.resource_name == "flow_sea" or old.resource_name in ["flow_moat", "flow_brook"]):
+			if old != null and (old.resource_name == "flow_sea" or old.resource_name in ["flow_moat", "flow_brook", "flow_swamp", "flow_cave"]):
 				if sea == null:
 					sea = Shader.new()
 					sea.code = SEA
@@ -385,6 +385,18 @@ static func fit(model: Node3D) -> void:
 					w.set_shader_parameter("mid_c", Color(0.08, 0.30, 0.74))
 					w.set_shader_parameter("swell_c", Color(0.10, 0.36, 0.78))
 					w.set_shader_parameter("glint_c", Color(0.45, 0.76, 1.0))
+					w.set_shader_parameter("calm", 0.25)
+				if old.resource_name == "flow_swamp":           # the swamp before the shrine (431 .. 433): dull green, blue where the sky lies on it
+					w.set_shader_parameter("deep_c", Color(0.060, 0.150, 0.115))
+					w.set_shader_parameter("mid_c", Color(0.120, 0.240, 0.170))
+					w.set_shader_parameter("swell_c", Color(0.150, 0.290, 0.250))
+					w.set_shader_parameter("glint_c", Color(0.34, 0.60, 0.95))
+					w.set_shader_parameter("calm", 0.12)
+				if old.resource_name == "flow_cave":            # deep blue water inside the waterfall shrine
+					w.set_shader_parameter("deep_c", Color(0.010, 0.060, 0.150))
+					w.set_shader_parameter("mid_c", Color(0.030, 0.170, 0.330))
+					w.set_shader_parameter("swell_c", Color(0.050, 0.250, 0.420))
+					w.set_shader_parameter("glint_c", Color(0.35, 0.80, 0.95))
 					w.set_shader_parameter("calm", 0.25)
 				if old.resource_name == "flow_brook":           # streams between the towns, as drawn in 424
 					w.set_shader_parameter("deep_c", Color(0.04, 0.27, 0.47))
