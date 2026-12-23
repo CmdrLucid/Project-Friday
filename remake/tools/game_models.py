@@ -59,6 +59,8 @@ FILES += [N + 'kayla/Kayla.glb']
 # harbour of Mercator (user 2026-12-23: 'passt' to all of it except the figurehead; the ship waits for the new one)
 FILES += ['harbour_things/%s.glb' % f for f in ('Dock_Hut', 'Dock_Crate', 'Crate_Shed', 'Pier_Straight', 'Pier_Short', 'Pier_End')]
 FILES += ['ship/Ship.glb']      # with the new figurehead (user 2026-12-23: 'yes passt gut')
+# its ground (user 2026-12-23: 'passt so ja'); the sea and the bare earth get their look from godot/flow.gd
+FILES += ['harbour_ground/%s.glb' % f for f in ('Cobble_64', 'Cobble_16', 'Quay_64', 'Quay_16', 'Quay_Corner', 'Sand_Small', 'Sand_Big', 'Sea_128')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()

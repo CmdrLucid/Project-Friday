@@ -885,10 +885,21 @@ FINAL = with material, approved by the user.
 - Lesson: a LIGHT shape is not a model to show; take close pictures (5 cells away, front and side) of every figure on a big piece before showing the piece.
 - Still missing at the harbour: stone buildings of 641.
 
-## Ground of the harbour: cobbles, quay wall, sand, sea (`remake/recipes/harbour_ground.py`, `remake/godot/flow.gd`; 2026-12-23, WAITING FOR THE USER'S LOOK, not in `game_models.py` yet)
+## Ground of the harbour: cobbles, quay wall, sand, sea (`remake/recipes/harbour_ground.py`, `remake/godot/flow.gd`; 2026-12-23, OK by the user, in `game_models.py`)
 - Cobble_64 / _16, Quay_64 / _16 (wall face at y 0, 16 floor behind it), Quay_Corner (outer), an inner corner is two straight pieces meeting (their back plates run 1.25 on, else the sea shines through the joint), Sand_Small / _Big, Sea_128.
 - Cobbles: chequered lattice (16, 0) / (8, 8) of the drawing. Straight cells with a relief from the distance to the joint looked like ceramic tiles; the relief from the distance to the stone's OWN middle makes round heads. In Godot the material `harbour_cobble` is laid on by the place in the world (triplanar, 4 cells = one picture): pieces may be turned, no joint shows.
 - Sand_Small / _Big = BARE EARTH where two or three stones are missing (drawn so in 641). First version was a heap with pebbles lying on top (user: 'was macht der Fleck da mitten im Pflaster'). Now a flat sheet, material `harbour_earth`: uv.x = how high the earth stands, the shader EARTH in flow.gd compares it with the height of the cobbles at that place, so joints fill first and the stones look out at the edge.
 - Wall picture 64 wide, 40 high, not repeated in height: streaks above, salt line at the water, weed below; the blocks are real relief.
 - Sea = shader `SEA` in flow.gd for the material name `flow_sea`: reckoned from the place in the world, so any number of pieces join; crests level across the picture as drawn, short glints, foam at everything that stands in it (depth picture), shallow places clear. A third of the colour shines by itself, else the ship's shadow is a violet hole.
 - Cost on the Deck with another Blender running at the same time: 51.7 pictures per second with the sea, 54.1 without (whole harbour, 1280 x 800). Not measured alone, not played.
+
+## Mercator, the first town outside Massan (`remake/recipes/city_wall.py`, `remake/recipes/town_ground.py`; 2026-12-23, WAITING FOR THE USER'S LOOK, wall not in `game_models.py` yet)
+- WALL, measured on 632: foot game z 16, top 208, 16 thick, crown of blocks 16 x 12, bricks 8 x 4; gate x 592..656, 96 high, frame of 16 x 16 blocks, passage 72 deep; arrow holes and round boss 41 above the ground, 32 apart; towers r 16, 224 high.
+  Pieces City_Wall_16 / _64 / _Holes (112) / _Corner, City_Tower (48), City_Gate (96), Bridge_Apron (the planks run on to the gate, the approved Drawbridge ends at y 256). In 632: gate 624, holes 744 / 504, towers 840 / 408, wall face y 224.
+- Ours: tower crown (cut off in the drawing), portcullis, back side of the wall, the dark end of the passage.
+- GROUND: `town_ground.py` (ROOM=632) reads the map of the user's ROM: kind of every cell from plane B, cells hidden by houses take their neighbours' kind, water areas by hand (`AREAS`). Output Room632_Ground.glb is LOCAL ONLY, never into git. Lawn 1 higher than the path with a grass edge, bank of piles, water 9 lower.
+- Room columns: world cell = map cell + 12; COUNT them on the picture as well, the pond stood two cells off at first (cells 31..33 x 36..38).
+- Water of moat and pond = the sea shader with other colours (`flow_moat`). `WORLD` in flow.gd lists the pictures laid on by the place in the world (cobbles, bricks, path, lawn).
+- The whole town as a still scene: `~/Project-Friday-Test/lktest/stadtmauer/arbeit/stadt.py` -> stadt.json (all places in game coordinates), launcher `~/Project-Friday-Test/Stadt_Ansehen.sh`. 69 pictures per second on the Deck with another Blender running.
+- Viewer: the pitch of LANDSTALKER_GODOT_SHOT is NEGATIVE for a look from above (positive values are clamped to 5 degrees); LANDSTALKER_GODOT_DOF=0 = no blur far away.
+- Next: make 632 walkable (place.gd / massan.gd know only Massan and its rooms), then the inhabitants.

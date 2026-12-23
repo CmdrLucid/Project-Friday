@@ -93,6 +93,11 @@ void fragment() {
 const SEA := """
 shader_type spatial;
 render_mode cull_back, depth_draw_always, specular_schlick_ggx;
+uniform vec3 deep_c : source_color = vec3(0.053, 0.283, 0.403);
+uniform vec3 mid_c : source_color = vec3(0.160, 0.424, 0.537);
+uniform vec3 swell_c : source_color = vec3(0.206, 0.485, 0.576);
+uniform vec3 glint_c : source_color = vec3(0.349, 0.808, 0.955);
+uniform float calm = 1.0;             // 1 = open sea, less = moat, pond
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 varying vec3 at;            // place in units of the game (16 = one cell)
@@ -113,7 +118,7 @@ void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	unit = length(MODEL_MATRIX[0].xyz);
 	at = w / unit;
-	VERTEX.y += swell(turned(at.xz)) * 0.55;
+	VERTEX.y += swell(turned(at.xz)) * 0.55 * calm;
 }
 void fragment() {
 	vec2 p = turned(at.xz);
@@ -140,9 +145,9 @@ void fragment() {
 	vec3 behind = (INV_VIEW_MATRIX * vec4(v.xyz, 1.0)).xyz / unit;
 	float deep = max(0.0, at.y - behind.y);
 	// the two blues of the drawing in level bands
-	float band = smoothstep(0.42, 0.60, r0 + s * 0.05);
-	vec3 c = mix(vec3(0.004, 0.066, 0.135), vec3(0.022, 0.150, 0.250), band);
-	c = mix(c, vec3(0.035, 0.20, 0.29), smoothstep(0.45, 1.0, s) * 0.35);
+	float band = smoothstep(0.30, 0.74, r0 + s * 0.06);
+	vec3 c = mix(deep_c, mid_c, band);
+	c = mix(c, swell_c, smoothstep(0.45, 1.0, s) * 0.35);
 	// short glints, each in its own field, come and go
 	float glint = 0.0;
 	float spark = 0.0;
@@ -158,12 +163,12 @@ void fragment() {
 		spark += on * smoothstep(0.42, 0.12, length(o - vec2(len + 0.9, -0.7)));
 	}
 	float near = smoothstep(60.0, 18.0, dist);
-	c = mix(c, vec3(0.10, 0.62, 0.90), clamp(glint, 0.0, 1.0) * 0.80 * near);
+	c = mix(c, glint_c, clamp(glint, 0.0, 1.0) * 0.80 * near);
 	c = mix(c, vec3(0.80, 0.92, 0.96), clamp(spark, 0.0, 1.0) * 0.6 * near);
 	vec3 below = texture(screen_tex, SCREEN_UV + bend).rgb * vec3(0.50, 0.80, 0.88);
 	c = mix(below, c, smoothstep(0.0, 13.0, deep) * 0.75 + 0.25);
 	// foam: a light line at the wall that breathes, loose flakes before it
-	float lap = 1.5 + 0.9 * sin(TIME * 1.15 + noise(at.xz * 0.09) * 6.0) + 0.5 * s;
+	float lap = 0.7 + 0.8 * calm + 0.9 * calm * sin(TIME * 1.15 + noise(at.xz * 0.09) * 6.0) + 0.5 * s;
 	float flakes = noise(at.xz * 0.55 + vec2(TIME * 0.25, -TIME * 0.18)) * 0.6 + noise(at.xz * 1.35 - TIME * 0.2) * 0.4;
 	float foam = smoothstep(lap, lap * 0.45, deep + (flakes - 0.5) * 1.6);
 	foam = max(foam, smoothstep(0.58, 0.72, flakes) * smoothstep(5.5 + lap, 1.0, deep) * 0.75);
@@ -197,6 +202,7 @@ void fragment() {
 	SPECULAR = 0.1;
 }
 """
+const WORLD := {"harbour_cobble": 0.25, "city_brick": 0.25, "town_dirt": 0.125, "town_grass": 0.125}      # pictures per cell of the world: 0.25 = one picture on 4 cells (64 units)
 static var earth: Shader
 static var sea: Shader
 static var stream: Shader
@@ -268,12 +274,18 @@ static func fit(model: Node3D) -> void:
 				j.shader = stream
 				m.set_surface_override_material(i, j)
 				continue
-			if old != null and old.resource_name == "flow_sea":
+			if old != null and (old.resource_name == "flow_sea" or old.resource_name == "flow_moat"):
 				if sea == null:
 					sea = Shader.new()
 					sea.code = SEA
 				var w := ShaderMaterial.new()
 				w.shader = sea
+				if old.resource_name == "flow_moat":            # the royal blue of moat and pond in room 632
+					w.set_shader_parameter("deep_c", Color(0.03, 0.15, 0.48))
+					w.set_shader_parameter("mid_c", Color(0.08, 0.30, 0.74))
+					w.set_shader_parameter("swell_c", Color(0.10, 0.36, 0.78))
+					w.set_shader_parameter("glint_c", Color(0.45, 0.76, 1.0))
+					w.set_shader_parameter("calm", 0.25)
 				m.set_surface_override_material(i, w)
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
@@ -288,12 +300,12 @@ static func fit(model: Node3D) -> void:
 				m.set_surface_override_material(i, b)
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
-			if old is StandardMaterial3D and old.resource_name == "harbour_cobble":      # laid on by the place in the world: the stones run on over every joint, however the piece is turned
+			if old is StandardMaterial3D and WORLD.has(old.resource_name):      # laid on by the place in the world: stones run on over every joint, however the piece is turned
 				var g: StandardMaterial3D = old.duplicate()
 				g.uv1_triplanar = true
 				g.uv1_world_triplanar = true
-				g.uv1_scale = Vector3.ONE * 0.25          # 64 units = 4 cells = one picture
-				g.resource_name = "harbour_cobble"
+				g.uv1_scale = Vector3.ONE * WORLD[old.resource_name]
+				g.resource_name = old.resource_name
 				m.set_surface_override_material(i, g)
 				continue
 			if old == null or not LOOK.has(old.resource_name):

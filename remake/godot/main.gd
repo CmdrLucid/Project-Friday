@@ -399,7 +399,7 @@ func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	var attr := CameraAttributesPractical.new()
-	attr.dof_blur_far_enabled = true
+	attr.dof_blur_far_enabled = OS.get_environment("LANDSTALKER_GODOT_DOF") != "0"      # test aid: LANDSTALKER_GODOT_DOF=0 = no blur far away, for sharp overview pictures
 	attr.dof_blur_far_distance = 30.0
 	attr.dof_blur_far_transition = 20.0
 	attr.dof_blur_amount = 0.06
