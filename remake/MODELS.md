@@ -837,6 +837,14 @@ FINAL = with material, approved by the user.
 - The whip is there twice: loops (bone Coil) and a lash of 14 links (Lash00 ..); the absent one is shrunk into the fist. Lash = direction at the fist and at the tip per key frame (`LASH`), the tip comes later, that makes the swing. Dress panels: two joints each, turned every frame just as far as knees and heels need (`panels`; the panel is curved, its edges lie farther back).
 - The rig builds BOTH arms hanging (`FIST_ON_HIP = False`): with the bent arm as rest pose the elbow crumpled when it was straightened (stretch 5.6, now 2).
 
+## Ink, Wally, King Nole (`remake/recipes/ink.py`, `wally.py`, `nole.py`, shared parts `remake/lib/figurekit.py`; 2026-12-23, static, waiting for the user's OK)
+- WHO IS WHO by the sprites: Ink (type 82, graphic $21) = the dark ball with the goblin head, Wally (type 106, graphic $22) = the green bird man. King Nole = type 165, graphic $07. FORM after the user's drawings (local only: ~/Project-Friday-Test/figuren_vorlagen/), COLOURS after the sprites.
+- Ink: iron ball r 8.5, floats 3.2 above the ground (no legs; the rock below him in the drawing is his shadow), three finger holes of a bowling ball (two side by side, one apart: the dark pixels of the sprite), arms from the upper back of the ball, bells with four spikes, fists 1.52 x the orc's. The sprite's dots over the horns (steam) are not modelled. 43900 triangles.
+- Wally: 33.3 high with the crest, lean (user: much narrower than the first, muscular try). BEAK after the user's photo of a Humboldt penguin: length to height 2.2 : 1, back dips, swells before the tip and falls off round, lower half nearly as high and blunt, mouth shut; no knobs beside it (user). Spear = own object `Spear` in his RIGHT hand. Frames of the sprite: walk, spear over the shoulder, a dance on one leg. About 61000 triangles.
+- Nole: 41.1 high with the crown, halberd = own object `Halberd` in his RIGHT hand (sprite; the painting shows it in the left). Cloth = one sheet per shoulder, seated by rays on the body and tucked behind the belt (`tucked`). Eyes = material `Nole glow`. Frames: walk, swing overhead, blow, throw of the halberd, golden light. 110000 triangles, thin him with the rig.
+- Files so far only `~/.landstalker_remake/assets/{ink,wally,nole}/*_static.glb`; no rig, no clips, not in `game_models.py`.
+- Metal parts: groups named `Metal_*` get a second material (`figurekit.shiny`), same painted picture.
+
 ## Passages of the Greenmaze (2026-12-23)
 - MEASURED on the height map + data/plants.json: rooms 560..571 have many passages exactly ONE cell wide between two trees (gap counts 1 cell 167, 2 cells 71). Trees block their CELL only, the model's size does not matter.
 - The user keeps the normal Pine there although branches touch Nigel ('Ich finde das hier schon okay'); a slim variant was built, shown and thrown away.
