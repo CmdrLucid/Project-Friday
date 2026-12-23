@@ -202,7 +202,7 @@ def finish(name, folder, weapon=None, rigid={}, shares={}, metal=None, blend=Non
     kn, th = hd; tc = th.cross(kn); b = V(blade); r.blade = (kn*b.y*-1+tc*b.x+th*b.z).normalized() if ob else V((1, 0, 0))
     r.nigel(NIGEL, stride); r.folder = folder; r.L = (V(J['elbow'])-V(J['shoulder'])).length+(V(J['wrist'])-V(J['elbow'])).length
     r.L0 = {n: rest['arm'][n][2]-rest['arm'][n][0] for n in SIDES}; r.P0 = {n: rest['arm'][n][1]-(rest['arm'][n][0]+rest['arm'][n][2])/2 for n in SIDES}
-    r.G0 = rest['grip']-rest['arm']['.R'][0]; r.H = max(v.co.z for v in man.data.vertices)
+    r.rest_grip = rest['grip'].copy(); r.rest_shift = low; r.G0 = rest['grip']-rest['arm']['.R'][0]; r.H = max(v.co.z for v in man.data.vertices)
     r.has_lids = 'Lid.L' in r.bones
     return r
 

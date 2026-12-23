@@ -9,6 +9,10 @@ METAL = {'Metal_': (.60, .34)}
 wanted = lambda n: not pick or n in pick or n.split('_')[0] in pick
 
 
+
+def blend(a, b, k): return ''.join('%02x' % round(int(a[i:i+2], 16)*(1-k)+int(b[i:i+2], 16)*k) for i in (0, 2, 4))
+
+
 def go(name, build, *a):
     if wanted(name):
         print('=====', name, flush=True); fk.EYES.clear()
@@ -36,15 +40,27 @@ def skull(b, bl, bd, glow, o, k):
 
 
 def curved(at, w, L, wd, sag, light_, dark_, q0=1.3):
-    """curved single edged blade, edge on the outside (towards +a)"""
+    """curved single edged blade: `finish(blade=(0, 1, 0))` turns the side AGAINST the knuckles (-a) forward, so the blade leaves the hilt towards -a and straightens up again: belly and edge look away from his face (sprites 26 and 41; user twice; `belly` measures it)"""
     sculpt.group = 'Metal_Blade'; n = 14; O, I = [], []
     for i in range(n+1):
-        u = i/n; a = -sag*(u*u)*.55+sag*.0; k = wd*(1-u**4)+.02; O.append(at(q0+L*u, a+k*.55)); I.append(at(q0+L*u*.985, a-k*.55*(1-.35*u)))
+        u = i/n; a = -sag*(2*u-u*u)*.55; k = wd*(1-u**4)+.02; O.append(at(q0+L*u, a-k*.55)); I.append(at(q0+L*u*.985, a+k*.55*(1-.35*u)))
     f = sculpt.mesh.faces; mid = [a.lerp(b_, .5) for a, b_ in zip(O, I)]
     for c, A, B, ta, tb in ((light_, O, mid, 0, .20), (dark_, mid, I, .20, .14)):
         for sg in (1, -1):
             a = [sculpt.vertex(q+w*sg*ta*(1-i/n), c) for i, q in enumerate(A)]; b_ = [sculpt.vertex(q+w*sg*tb*(1-i/n), c) for i, q in enumerate(B)]
             for i in range(n): f.append((a[i], a[i+1], b_[i+1], b_[i]))
+
+
+def belly(r, clip='Stand', f=0):
+    """check: how far the middle of the blade lies in front of (+) or behind (-) the straight line from hilt to point, seen from the head"""
+    r.show(clip, f); P = [V(p) for p in r.shape(r.weapon)]; M_ = [V(p) for p in r.shape()]; i = r.man.vertex_groups['Head'].index
+    H_ = [M_[v.index] for v in r.man.data.vertices if any(g.group == i and g.weight > .9 for g in v.groups)]; head = sum(H_, V())/len(H_)
+    b = r.rig.pose.bones['Hand.R']; g = b.matrix@r.rig.data.bones['Hand.R'].matrix_local.inverted()@r.rest_grip
+    far = max(P, key=lambda p: (p-g).length); d = (far-g).normalized(); L = (far-g).length; mid = [p for p in P if .42 < (p-g).dot(d)/L < .58]; m = sum(mid, V())/len(mid)
+    off = (m-g)-d*(m-g).dot(d); h = head-m; h -= d*h.dot(d); print('BELLY %s %s %d: %.2f away from the face' % (r.name, clip, f, -off.dot(h.normalized())), flush=True)
+
+
+blade_check = belly                                      # some recipes have a colour called belly
 
 
 def slash(mv, k=1., T_=(12, 22, 31, 40, 62), low=0.):

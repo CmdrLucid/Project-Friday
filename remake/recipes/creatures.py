@@ -3,6 +3,7 @@ Bone_Heap (143 to 145), Spectre (149 to 151), Fire_Demon (160), Gola (162) with 
 import sys
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1]/'lib')]
+from math import atan2
 from monsters_base import *
 F = 'monsters'
 b4 = lambda q: q.to_4x4()
@@ -132,45 +133,70 @@ def finish_floating(name, weapon, rigid, shares, extra, **k):
 
 
 # ---- SPINNER: squat bearded fighter between huge curved shields: one over head and back, one on each arm; he spins --------------------------------------------------------------------------------------------------------------
-def spinner(name, st, stl, std, cloth, skin_, beard, shoe):
-    start(hip=(2.4, .8, 9.0), knee=(3.6, -.8, 6.0), ankle=(3.7, .8, 2.6), shoulder=(5.2, -.2, 17.4), elbow=(8.0, .4, 13.6), wrist=(8.8, -2.6, 10.6), neck=(0, -1.6, 18.0), waist=(0, .6, 11.4), hips=(0, .8, 9.4))
-    k = clay('Body', cloth, [(0, .8, 10, 4.2, 3.6, 2.8), (0, .4, 14, 5.0, 4.0, 4.0), (0, .2, 16.6, 4.6, 3.4, 2.4), ('s', [(2.4, -.1, 17.6, 2.0), (5.0, -.2, 17.4, 1.8)]), [(0, -.6, 17.2, 2.6), (0, -1.8, 19, 2.4)]], tris=2400)
-    sculpt.group = 'Belt'; line('5a3214', [(4.5*sin(t), .7-3.9*cos(t), 10.4, .7, .42) for t in (tau*i/34 for i in range(35))], Z, 10, 1); egg('d9a640', (0, -3.4, 10.4), (1.0, .35, .85), n=16, r=9)
-    kilt(cloth, 10.2, 6.8, 5.2, 4.4, .8, jag=.6, folds=9, dark=std, teeth=9)
-    legs(skin_, (2.2, 1.9, 1.5, 1.5, 1.2), 'boot', 1.0, foot_c=shoe, tris=900); arms(skin_, (1.9, 1.7, 1.45, 1.5, 1.1), 'fist', .95, None, 'e8d8b0')
-    face = clay('Head', skin_, [(0, -2.8, 20.6, 3.0, 3.0, 2.9), (0, -5.6, 20.2, .95, 1.0, .85), ('s', .7, -5.2, 20.0, .5, .5, .4), ('s', 1.9, -4.4, 20.0, 1.0, .9, .8), ('s', 1.3, -5.0, 21.9, .9, .6, .42)], .13, 5, 2200)
-    head_eyes(((1.25, 0, 21.2), .35, .0, .68), on=face, deep=.45, ball='f4ecd4', iris='5a3a1c', pupil='120a08', lid=skin_, rim='2a1712', slope=.34, open_=.22, under=-.5)
-    sculpt.group = 'Face'
-    for s in sides: line(beard, [(s*.5, -5.3, 22.3, 0), (s*1.2, -5.2, 22.5, .45, .34), (s*2.3, -4.6, 22.7, .40, .3), (s*3.0, -3.8, 22.3, 0)], Z, 10, 3)
-    for i in range(11):
-        a = -1+2*i/10; line((beard, 'd8d8dc', beard)[i % 3], [(2.7*a, -4.4+1.4*a*a, 19.6-.2*abs(a), 0), (2.8*a, -5.3+1.5*a*a, 18.0, .72, .5), (2.3*a, -5.6+1.5*a*a, 15.4-.4*(1-abs(a)), .62, .45), (1.7*a, -5.2+1.2*a*a, 12.6+1.6*abs(a), 0)], X, 9, 3)
-    for s in sides: line('d8d8dc', [(s*.1, -5.7, 19.5, 0), (s*.9, -5.9, 19.2, .5, .42), (s*2.0, -5.3, 18.5, .42, .36), (s*2.9, -4.4, 17.4, 0)], Z, 10, 3)
-    def plate(group, c, d, up, R, tall, hole=True, bow=.34):
-        sculpt.group = group; c, d = V(c), V(d).normalized(); u = V(up); u = (u-d*u.dot(d)).normalized(); v = d.cross(u); n_ = 36
-        P = lambda q, t, off: c+(v*cos(t)*R+u*sin(t)*R*tall)*q-d*(bow*R*q*q)+d*off
-        rows = [[sculpt.vertex(c+d*.5, st, .95)]]+[[sculpt.vertex(P(q, tau*j/n_, .5*(1-q*.5)), (st if q < .82 else stl), .78+.22*max(0, sin(tau*j/n_)*.6+.4)) for j in range(n_)] for q in (.2, .4, .6, .81)]; sculpt.mesh.surface(rows)
-        sculpt.mesh.surface([[sculpt.vertex(P(q, tau*j/n_, .5*(1-q*.5)), stl, .95) for j in range(n_)] for q in (.81, .92, 1.0)]+[[sculpt.vertex(P(1.0, tau*j/n_, -.05), std, .7) for j in range(n_)]]+[[sculpt.vertex(P(q, tau*j/n_, -.25), std, .55) for j in range(n_)] for q in (.7, .35)]+[[sculpt.vertex(c-d*.2, std, .5)]])
-        if hole:                                          # broken hole with cracks
-            egg('17161a', c+d*.44, (R*.22, R*.20, .16), d.to_track_quat('Z', 'Y').to_euler(), 14, 7)
-            for i in range(5): t = 1.1*i+.4; line('26262c', [(*P(.16, t, .50), 0), (*P(.30, t+.12, .50), .14, .08), (*P(.44, t-.05, .46), 0)], d, 6, 2)
-        for i in range(8): t = tau*(i+.5)/8; egg(stl, P(.88, t, .32), (.30, .30, .30), n=8, r=6)
-    plate('Shield_Back', (0, 5.4, 14.6), (0, 1, .12), Z, 6.6, 1.0); plate('Shield_Top', (0, .8, 25.2), (0, .10, 1), Y, 6.4, .92, False, .42); plate('Shield_Low', (0, 5.0, 8.0), (0, 1, -.45), Z, 4.4, .7, False)
-    for s in sides: a, e, w = arm_path(s); plate('Shield_Arm%d' % s, w+V((s*4.4, -1.4, .6)), (s, -.35, .05), Z, 6.0, 1.12)
-    sculpt.group = 'Shield_Back'; line('5a3214', [(0, 4.6, 17.5, 0), (0, 4.4, 18.6, .6), (0, 3.0, 22.6, .6), (0, 1.4, 24.8, 0)], X, 9, 3)
-    def arm_sh(g, p): return {'Fore'+('.R' if g.endswith('-1') else '.L'): 1}
-    r = finish(name, F, None, dict(Shield_Arm=arm_sh, Shield='Chest'), {'Shield_Back': .7, 'Shield_Top': .7}, None, neck=(18.4, 2.4))
-    mv = Moves(r, .06, None, 2.0, .4, .5, .8, l=(3.2, -2.6, -5.8), rr=(-3.2, -2.6, -5.8))
-    N = 96
+def spinner(name, st, stl, std, cloth, skin_, lens, shoe):
+    """a small fellow inside the pieces of a round shell; the face stays in the shadow of the hood: a grey helmet and two round lenses (user: 'man sieht eigentlich gar nicht wirklich Gesicht')"""
+    start(hip=(2.0, .4, 8.4), knee=(3.0, -1.0, 5.6), ankle=(3.2, .4, 2.4), shoulder=(4.0, -.6, 16.6), elbow=(6.0, .4, 12.6), wrist=(6.7, -2.6, 13.2), neck=(0, -1.6, 17.2), waist=(0, .4, 11), hips=(0, .4, 8.8))
+    C0, R = V((0, .4, 14.2)), 10.9; dk = '1b1a1f'
+    k = clay('Body', cloth, [(0, .4, 9.6, 3.4, 3.0, 2.6), (0, .2, 13.4, 4.0, 3.2, 3.6), ('s', [(2.0, -.2, 16.4, 1.7), (4.0, -.6, 16.4, 1.5)]), [(0, -.6, 16.6, 2.2), (0, -1.8, 18, 2.0)]], tris=1800)
+    sculpt.group = 'Body'; line(blend(cloth, 'ffffff', .25), [(*k.front(0, 17.0, .02), 0), (*k.front(0, 15.4, .06), .30, .16), (*k.front(0, 12.0, .06), .30, .16), (*k.front(0, 9.8, .02), 0)], X, 8, 2)
+    sculpt.group = 'Belt'; line(std, [(3.65*sin(t), .35-3.2*cos(t), 9.8, .55, .36) for t in (tau*i/34 for i in range(35))], Z, 10, 1)
+    legs(skin_, (1.8, 1.5, 1.2, 1.15, .95), 'boot', .92, foot_c=shoe, tris=800); arms(cloth, (1.5, 1.35, 1.2, 1.15, .9), 'fist', .85, None, 'e8d8b0', hand_c=skin_, tris=900)
+    for s in sides: H, K, A = [m_(J[q], s) for q in ('hip', 'knee', 'ankle')]; sculpt.group = 'Shin_%d' % s; ring(st, A+Z*1.0, V((0, 0, 1)), 1.35, .55, .30, 20, 8); a, e, w = arm_path(s); f = (w-e).normalized(); sculpt.group = 'Fore_%d' % s; ring(st, w-f*.7, f, 1.12, .45, .26, 18, 7)
+    # head: dark in the shade, helmet, lenses, mouthpiece
+    face = clay('Head', dk, [(0, -3.0, 19.4, 2.6, 2.6, 2.5), (0, -4.4, 18.2, 1.6, 1.4, 1.3)], .15, 5, 1000)
+    sculpt.group = 'Head'; o = V((0, -2.9, 19.6)); rows = [[sculpt.vertex(o+V((2.95*sin(q)*sin(t), -2.95*sin(q)*cos(t), 2.95*cos(q)-.2*cos(t)*(q > 1.2))), st, .75+.25*cos(q)) for t in (tau*j_/28 for j_ in range(28))] if q else [sculpt.vertex(o+Z*2.95, stl)] for q in (pi*.50*i_/7 for i_ in range(8))]; rows.append([sculpt.vertex(o+V((2.6*sin(t), -2.6*cos(t), -.1)), dk) for t in (tau*j_/28 for j_ in range(28))]); sculpt.mesh.surface(rows)
+    line(stl, [(2.98*sin(t), -2.9-2.98*cos(t), 19.55-.15*cos(t), .30, .22) for t in (tau*j_/28 for j_ in range(29))], Z, 8, 1); line(stl, [(0, -5.8, 19.8, 0), (0, -5.0, 21.4, .32, .2), (0, -2.9, 22.55, .34, .2), (0, -.6, 21.4, .32, .2), (0, .1, 19.8, 0)], X, 8, 3)
+    for s in sides:
+        c = V((s*1.12, -5.35, 18.95)); d = V((s*.28, -1, .02)).normalized(); turned(std, c-d*.5, d, [(0, 0), (0, 1.05), (.75, 1.12), (.95, 1.0), (.85, .85)], 22); ring(stl, c+d*.38, d, 1.02, .16, .14, 22, 7)
+        sculpt.group = 'Glow'; egg(lens, c+d*.30, (.84, .84, .34), d.to_track_quat('Z', 'Y').to_euler(), 18, 9); egg('ffffff', c+d*.60+V((-.28, 0, .30)), (.17, .10, .17), n=8, r=5); sculpt.group = 'Head'
+    line(std, [(*face.front(x, 17.6, .06), 0 if abs(x) == 1.1 else .34, .22) for x in (-1.1, -.5, 0, .5, 1.1)], Z, 8, 2)
+    # the shell: pieces of one sphere about C0
+    def shell_(group, d, up, au, av, hole=False, r=R, dents=7, seed=1):
+        """d = where its middle looks, au / av = half angles across / along `up`"""
+        sculpt.group = group; q_ = random.Random(seed); d = V(d).normalized(); u = V(up); u = (u-d*u.dot(d)).normalized(); v = d.cross(u); n_ = 44
+        def P(q, t, rr):
+            a = q/(abs(cos(t)/au)**2.6+abs(sin(t)/av)**2.6)**(1/2.6); return C0+(d*cos(a)+(v*cos(t)+u*sin(t))*sin(a))*rr
+        tn = [tau*j_/n_ for j_ in range(n_)]; rows = [[sculpt.vertex(P(0, 0, r), blend(st, stl, .45))]]      # one colour per surface: between two colours the picture would show the ones that lie between them
+        for q in (.12, .25, .38, .5, .62, .74, .84, .92): rows.append([sculpt.vertex(P(q, t, r), blend(st, stl, .45), .66+.34*(1-q)**.8) for t in tn])
+        for q, rr in ((.965, r-.10), (.99, r-.35), (1.0, r-.65)): rows.append([sculpt.vertex(P(q, t, rr), blend(st, stl, .45), .60) for t in tn])
+        sculpt.mesh.surface(rows); sculpt.mesh.surface([[sculpt.vertex(P(q, t, rr), std, .8) for t in tn] for q, rr in ((1.0, r-.65), (.985, r-1.0), (.95, r-1.15), (.6, r-1.1))]+[[sculpt.vertex(P(0, 0, r-1.1), std, .6)]])
+        def pit(q, t, w):                                 # broken hole or dent: dark plate with an uneven rim, sunk into the shell
+            c = P(q, t, r); o = (c-C0).normalized(); a1 = fk.across(o); a2 = o.cross(a1); m_n = 14; e = [w*q_.uniform(.72, 1.15) for _ in range(m_n)]
+            ring_ = lambda k_, h, c1: [sculpt.vertex(C0+(c+(a1*cos(tau*j_/m_n)+a2*sin(tau*j_/m_n))*e[j_]*k_-C0).normalized()*(r+h), c1, .6) for j_ in range(m_n)]
+            sculpt.mesh.surface([ring_(1.20, -.03, std), ring_(1.12, .07, std), ring_(.98, .06, std)]); sculpt.mesh.surface([ring_(1.0, .05, '101014'), ring_(.55, .06, '101014'), [sculpt.vertex(C0+o*(r+.06), '101014')]])
+        if hole: pit(.10, 1.9, 2.2); pit(.30, .5, .55); pit(.36, 3.6, .42)
+        for i_ in range(dents): pit(q_.uniform(.30, .80), tau*(i_+q_.random()*.7)/dents, q_.uniform(.16, .36))
+        return P
+    shell_('Shell_Back', (0, 1, .16), Z, radians(56), radians(46), True, seed=3); shell_('Shell_Low', (0, .80, -.92), Z, radians(50), radians(21), False, R-.25, 5, 4); shell_('Shell_Top', (0, -.02, 1), Y, radians(56), radians(44), False, R+.45, 7, 5)
+    for s in sides:
+        P = shell_('Shell_Arm%d' % s, (s, -.34, -.02), Z, radians(27), radians(52), True, R+1.2, 6, 6+s)
+        sculpt.group = 'Shell_Arm%d' % s
+        for i_ in range(4):                               # four long claws out of its lower end, bent like the sphere
+            b_ = -.48+.32*i_; Q = []
+            for i2 in range(7):
+                an = radians(-42-6.6*i2-1.5*(i_ % 2)); az = -.34+b_*(1+.10*i2); dd = V((s*cos(az)*cos(an), sin(az)*cos(an), sin(an))); Q.append(C0+dd*(R+.70-.10*i2))
+            line('c8ccd2' if i_ % 2 else 'e6e9ee', [(*Q[0], 0), (*Q[1], .52, .36), (*Q[2], .50, .34), (*Q[3], .44, .30), (*Q[4], .34, .24), (*Q[5], .20, .15), (*Q[6], 0)], Q[1].cross(Q[3]-Q[1]), 9, 3)
+    extra = [('ShellB', C0, C0+Y*5, 'Chest'), ('ShellT', C0, C0+Z*5, 'Chest')]+[('Shell'+n, C0, C0+V((s*5, 0, 0)), 'Chest') for n, s in SIDES.items()]
+    r = finish(name, F, None, dict(Shell_Arm=lambda g, p: {'Shell'+('.R' if g.endswith('-1') else '.L'): 1}, Shell_Back='ShellB', Shell_Low='ShellB', Shell_Top='ShellT', Glow='Head'), {}, None, neck=(17.8, 2.2), extra=extra)
+    low = C0.z-r.rest_shift if hasattr(r, 'rest_shift') else C0.z; ctr = V((0, .4, low))
+    def shells(m, open_=0.):
+        """the arm shells go with the hands round the body, always looking away from its axis; hood and back open and close a little"""
+        m['ShellB'] = m['Chest']@pivot(ctr, rx(-.05*open_)); m['ShellT'] = m['Chest']@pivot(ctr, rx(.10*open_)); inv = m['Chest'].inverted()
+        for n, s in SIDES.items():
+            W0 = r.arm[n][2]; W1 = inv@(m['Hand'+n]@W0); a0 = atan2(W0.y-ctr.y, W0.x); a1 = atan2(W1.y-ctr.y, W1.x); da = (a1-a0+pi) % tau-pi; e0 = atan2(W0.z-ctr.z, V((W0.x, W0.y-ctr.y, 0)).length); e1 = atan2(W1.z-ctr.z, V((W1.x, W1.y-ctr.y, 0)).length); t_ = V((sin(a1), -cos(a1), 0))
+            m['Shell'+n] = m['Chest']@pivot(ctr, M.Rotation((e1-e0)*.6, 4, t_)@rz(da))
+    mv = Moves(r, .02, None, 1.4, .3, .35, .5, lambda m, c, f: shells(m, sin(tau*f/{'Stand': 180, 'Walk': r.w.CYCLE}.get(c, 60)) if c in ('Stand', 'Walk') else 0), l=tuple(r.L0['.L']), rr=tuple(r.L0['.R']))
+    N = 104; fl, fr = [list(r.BASE[q]) for q in ('fl', 'fr')]
     def spin(f):
-        """arms go out, he turns three times about himself, shields first"""
-        up = step(0, 16, f)*(1-step(80, N, f)); w = 6*pi*(step(10, 86, f)); q = dict(mv.POSE); o = 6.8
-        q['l'] = tuple(V(mv.l).lerp(V((o, -.6, .8)), up)); q['r'] = tuple(V(mv.rr).lerp(V((-o, -.6, .8)), up)); q['lp'] = (.2, 1, -.6); q['rp'] = (-.2, 1, -.6); q['hip'] = (0, 0, -.25-.8*up); q['chest'] = (.06*(1-up), 0, 0)
-        m = r.solve(q); R = rz(w)
-        return mv.done({b: R@x for b, x in m.items()}, 'Attack', f)
-    mv.run([('Attack', N, spin), mv.hit()], (30, 45), (320, 290), marks=dict(spin_from=16/60, spin_to=80/60))
+        """closes the shells in front to a ball, draws the feet in, turns three times, opens again"""
+        up = step(0, 18, f)*(1-step(84, N, f)); w = 6*pi*step(14, 88, f); q = dict(mv.POSE); q['l'] = tuple(V(mv.l).lerp(V((-.8, -6.3, -3.0)), up)); q['r'] = tuple(V(mv.rr).lerp(V((.8, -6.3, -3.0)), up)); q['lp'] = (1, .4, -.4); q['rp'] = (-1, .4, -.4)
+        q['hip'] = (0, 0, -.25-1.6*up); q['chest'] = (.02+.10*up, 0, 0); q['head'] = (.12*up, 0, 0)
+        for k_, b_ in (('fl', fl), ('fr', fr)): c_ = list(b_); c_[0] *= 1-.30*up; c_[2] += 2.6*up; q[k_] = tuple(c_)
+        m = mv.done(r.solve(q), 'Attack', f); L_ = T(V((0, 0, -.9*up)))@rz(w); return {b: L_@x for b, x in m.items()}
+    info['face'] = (0, -5, 18.5); info['facew'] = 15
+    mv.run([('Attack', N, spin), mv.hit()], (24, 45), (320, 290), marks=dict(spin_from=18/60, spin_to=84/60), width=34)
 
 
-# ---- WORM: comes out of a mound of earth; old man's face with a pointed nose, black tuft, one green ring --------------------------------------------------------------------------------------------------------------------------------------
 def chain_pose(c, names, bend, base_=None):
     """bend[i] = (pitch, roll, yaw) of each link"""
     L = {n: turn3(b) for n, b in zip(names, bend)}
@@ -445,38 +471,56 @@ def heap(name, b, bl, bd, glow):
 
 
 # ---- FIRE DEMON: glowing giant whose legs are a column of flames -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def FIRE_CELL(px, tint):
+    """which cell (column, row) of the colour table holds this colour"""
+    want = [c**(1/2.2) for c in tint]; best = min(((sum((float(px[r_*64+61, c_*64+32, i])-want[i])**2 for i in range(3)), c_, r_) for r_ in range(px.shape[0]//64) for c_ in range(px.shape[1]//64))); return best[1], best[2]
+
+
 def fire(name, hot, mid_, red, dark):
     start(hip=(2.6, .8, 13), knee=(2.8, .2, 8), ankle=(2.8, .8, 3), shoulder=(9.2, -.6, 32), elbow=(13.0, .8, 25), wrist=(13.4, -3.0, 18.8), neck=(0, -2.0, 35), waist=(0, .6, 20), hips=(0, .8, 13))
     k = clay('Body', hot, [(0, .8, 14, 3.6, 3.2, 4.0), (0, .6, 19, 4.4, 3.8, 4.0), (0, .4, 24, 6.2, 4.8, 4.0), (0, 0, 29.6, 8.4, 5.8, 5.0), (0, 1.6, 32, 7.6, 4.8, 4.0), ('s', 3.6, -3.8, 30.0, 4.0, 2.2, 2.8), ('s', [(3.6, -.2, 33.6, 3.0), (8.8, -.6, 32.4, 3.1)]), [(0, -.4, 33, 3.2), (0, -2.4, 36, 2.6)], [(0, .8, 14, 3.4), (0, .8, 8, 4.0), (0, .8, 5.0, 4.4)]], .24, 6, 5200)
     sculpt.group = 'Body'; line(mid_, [(*k.front(0, 31.4, -.05), 0), (*k.front(0, 29.0, .0), .24), (*k.front(0, 25, .0), .20), (*k.front(0, 20, -.05), 0)], X, 7, 4)
     arms(hot, (3.2, 2.7, 2.1, 2.3, 1.6), 'fist', 1.50, None, red, .95, 2200)
-    face = clay('Head', mid_, [(0, -3.8, 38.4, 3.0, 3.1, 3.2), (0, -5.4, 36.4, 2.4, 2.0, 1.7), ('s', [(.4, -6.4, 39.2, .5), (1.6, -6.2, 39.6, .65), (2.8, -5.0, 40.0, .45)])], .15, 5, 2200)
-    sculpt.group = 'Head'; line(dark, [(*face.front(x, 36.3-.16*x*x, .02), 0 if abs(x) == 1.9 else .42*(1-(x/2.4)**2)+.1, .2) for x in (-1.9, -1.1, -.4, .4, 1.1, 1.9)], Z, 9, 3)
-    for s in sides: egg(dark, face.front(s*1.25, 38.3, -.15), (.85, .5, .55), (0, s*-.35, s*.2), 14, 8)
+    face = clay('Head', hot, [(0, -3.8, 38.4, 3.0, 3.1, 3.2), (0, -5.4, 36.4, 2.4, 2.0, 1.7), ('s', [(.4, -6.4, 39.2, .6), (1.6, -6.2, 39.6, .75), (2.8, -5.0, 40.0, .5)])], .15, 5, 2600)
+    sculpt.group = 'Head'; egg(dark, face.front(0, 35.7, -.10), (1.15, .5, .38), n=14, r=8)
+    for s in sides: egg(dark, face.front(s*1.25, 38.3, -.15), (.90, .5, .50), (0, s*-.40, s*.2), 14, 8)
     sculpt.group = 'Glow'
-    for s in sides: egg('fff6c0', face.front(s*1.2, 38.25, .20), (.42, .24, .26), (0, s*-.35, 0), 10, 7)
-    rnd = random.Random(31)
-    def flame(group, p, d, L, W, cols=(red, mid_, hot)):
-        d = V(d).normalized(); ax = fk.across(d); sculpt.group = group; bend = V((rnd.uniform(-.35, .35), rnd.uniform(-.1, .35), .35))*L*.5
-        way = [V((0, 0, 0)), V((1, .62, .10)), V((.92, .56, .38)), V((.62, .40, .62)), V((.30, .20, .82)), V((0, 0, 1))]; pts = [p-d*W*.6]+[p+d*L*q.z+bend*q.z*q.z for q in way[1:]]
-        P = list(sculpt.spline(pts, 4)); R = [max(0, q) for q in (v.x for v in sculpt.spline([V((q.x, q.y, 0)) for q in way], 4))]; n_ = len(P)-1; cut = (round(n_*.46), round(n_*.72))      # hot at the foot, red at the tip
-        for c, a, b in zip(cols[::-1], (0, *cut), (*cut, n_)):
-            rows = []
-            for i in range(a, b+1):
-                t = (P[min(n_, i+1)]-P[max(0, i-1)]).normalized(); v = t.cross(ax).normalized(); u = v.cross(t); r_ = R[i]*W; rows.append([sculpt.vertex(P[i]+u*r_*cos(x)+v*r_*.62*sin(x), c) for x in (tau*j/10 for j in range(10))] if r_ > .02 else [sculpt.vertex(P[i], c)])
-            sculpt.mesh.surface(rows)
-    for i in range(9): t = -1.5+3.0*i/8; flame('Flame_Head', V((2.4*sin(t), -3.0+1.0*(i % 3), 40.6-.7*abs(t))), V((.7*sin(t), .35, 1)), 6.0+2.4*(i % 2), 1.5)
+    for s in sides: egg('fff6c0', face.front(s*1.2, 38.2, .20), (.46, .24, .20), (0, s*-.45, 0), 10, 7)
+    rnd = random.Random(31); given = {}                   # given = heat of the points of the flames, foot hot, tips red
+    def flame(group, p, d, L, W, cool=1., n_=8, k_=3):
+        """a licking tongue: belly low, bends twice, ends in a thin point"""
+        d = V(d).normalized(); ax = fk.across(d); ay = d.cross(ax); sculpt.group = group; ph = rnd.random()*tau; aw = ax*cos(ph)+ay*sin(ph); lean = V((rnd.uniform(-.25, .25), rnd.uniform(-.05, .30), .35))*L*.45
+        U_ = [(0, 0), (.06, .72), (.20, 1.0), (.38, .86), (.56, .58), (.74, .32), (.89, .13), (1, 0)]; P = [p-d*W*.5+d*(L+W*.5)*u+lean*u*u+aw*W*.85*sin(5.2*u+ph)*u for u, _ in U_]
+        first = len(sculpt.mesh.coords); line(hot, [(*q, w_*W, w_*W*.68) for q, (u, w_) in zip(P, U_)], ay, n_, k_)
+        for i_ in range(first, len(sculpt.mesh.coords)): u = max(0, min(1, (V(sculpt.mesh.coords[i_])-p).dot(d+lean*.5/L)/L)); given[i_] = cool*(.95-.88*u**.75)
+    for i in range(10): t = -1.9+3.8*i/9; flame('Flame_Head', V((2.3*sin(t), -3.2+1.6*(1-cos(t))+.6*(i % 2), 40.2-.7*abs(t))), V((.6*sin(t), .55, 1)), 6.0+2.8*(i % 2), 1.35, .72)
     for s in sides:
-        for i in range(4): flame('Flame_Up%d' % s, m_(J['shoulder'], s)+V((s*(.4+.9*i), 1.4-.3*i, 2.6-.7*i)), V((s*.35, .35, 1)), 5.0+1.5*(i % 2), 1.4)
-        for i in range(3): e, w = m_(J['elbow'], s), m_(J['wrist'], s); flame('Flame_Fore%d' % s, e.lerp(w, .3*i)+V((s*1.5, 1.4, 0)), V((s*.4, .7, .8)), 3.8, 1.05)
-    for r_, n, L, W in ((7.6, 15, 6.4, 2.2), (5.6, 12, 9.0, 2.2), (3.8, 9, 12.0, 2.0)):
+        for i in range(6): flame('Flame_Up%d' % s, m_(J['shoulder'], s)+V((s*(-.9+.75*i), 1.5-.5*(i % 3), 2.7-.12*i*i)), V((s*(.05+.10*i), .30, 1)), 5.6+2.4*(i % 2)-.3*i, 1.25)
+        for i in range(5): e, w = m_(J['elbow'], s), m_(J['wrist'], s); flame('Flame_Fore%d' % s, e.lerp(w, .18*i)+V((s*(.9+.3*(i % 2)), 1.5, .2)), V((s*.45, .7, .9)), 3.6+1.2*(i % 2), .95)
+        for i in range(4): h = k.hit((s*(1.6+1.7*i), 30, 32.8-1.9*i), -Y)[0]; flame('Body', h-Y*.4, V((s*.12, .55, 1)), 5.0+1.6*(i % 2), 1.35)
+        for i in range(3): h = k.hit((s*30, .8+.8*i, 25.5-4.2*i), V((-s, 0, 0)))[0]; flame('Body', h-V((s*.3, 0, 0)), V((s*.40, .25, 1)), 3.8, 1.0)
+    for r_, n, L, W in ((7.6, 15, 6.4, 2.2), (5.6, 12, 9.0, 2.2), (4.0, 9, 11.0, 2.0)):
         for i in range(n): t = tau*(i+.4*(r_ < 6))/n; flame('Flame_Low%d' % (i % 3), V((r_*sin(t), .8-r_*cos(t), 1.0)), V((.32*sin(t), -.32*cos(t), 1)), L*(.8+.4*rnd.random()), W)
-    sculpt.group = 'Pool'; sculpt.mesh.surface([[sculpt.vertex(V((0, .8, .9)), hot)]]+[[sculpt.vertex(V((q*sin(t)*(1+.10*sin(6*t)), .8-q*cos(t)*(1+.10*cos(5*t)), z)), c) for t in (tau*j/40 for j in range(40))] for q, z, c in ((6.0, .9, hot),)]); sculpt.mesh.surface([[sculpt.vertex(V((q*sin(t)*(1+.10*sin(6*t)), .8-q*cos(t)*(1+.10*cos(5*t)), z)), red) for t in (tau*j/40 for j in range(40))] for q, z in ((6.0, .9), (9.4, .5), (10.6, .0))])
+    sculpt.group = 'Pool'; first = len(sculpt.mesh.coords); sculpt.mesh.surface([[sculpt.vertex(V((0, .8, 1.6)), hot)]]+[[sculpt.vertex(V((q*sin(t)*(1+.10*sin(6*t)), .8-q*cos(t)*(1+.10*cos(5*t)), z)), hot) for t in (tau*j/40 for j in range(40))] for q, z in ((4.0, 1.5), (7.0, 1.2), (9.2, .6), (10.4, .0))])
+    for i_ in range(first, len(sculpt.mesh.coords)): c_ = V(sculpt.mesh.coords[i_]); given[i_] = max(.12, .75-.62*(V((c_.x, c_.y-.8, 0)).length/10)**2)
     for s in sides: sculpt.group = 'Leg%d' % s; egg(hot, m_(J['knee'], s), (.4, .4, .4), n=8, r=5); sculpt.group = 'Foot%d' % s; egg(hot, m_(J['ankle'], s)-Z*2.6, (.6, .8, .35), n=10, r=7)
+    from mathutils import noise
+    tint = sculpt.mesh.rgb(hot)                           # heat -> the light value of the one colour `hot`; the soft contact shade cools the hollows by itself; the ramp comes into the picture below
+    for i_, (c_, g_) in enumerate(sculpt.mesh.colors):
+        if c_ != tint: continue
+        p_ = V(sculpt.mesh.coords[i_]); gr = sculpt.mesh.weights[i_]
+        h_ = given.get(i_); h_ = h_ if h_ is not None else (.46 if gr == 'Head' else .70)+.80*noise.noise(V((p_.x*.42, p_.y*.42, p_.z*.16)))+.30*noise.noise(V((p_.x*1.1, p_.y*1.1, p_.z*.45+9)))
+        sculpt.mesh.colors[i_] = (c_, .40+.60*max(0, min(1, h_)))
     fl = lambda b: (lambda g, p: {b+('.R' if g.endswith('-1') else '.L'): 1})
     r = finish(name, F, None, dict(Flame_Head='Head', Flame_Up=fl('Upper'), Flame_Fore=fl('Fore'), Flame_Low0='Low0', Flame_Low1='Low1', Flame_Low2='Low2', Pool='Pool', Glow='Head'), {}, None, (14, 24), neck=(35.2, 2.8), extra=[('Low%d' % i, V((0, .8, 0)), V((0, .8, 6)), None) for i in range(3)]+[('Pool', V((0, .8, 0)), V((3, .8, 0)), None)])
-    for m in r.man.data.materials:                        # fire gives light by itself
-        b = m.node_tree.nodes.get('Principled BSDF'); tex = next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE'); m.node_tree.links.new(tex.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .55
+    import numpy as np
+    for m in r.man.data.materials:                        # the fire picture: the row of the colour `hot` becomes a ramp of embers, flame and white heat; it gives light by itself
+        b = m.node_tree.nodes.get('Principled BSDF'); tex = next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE'); im = tex.image; w_, h_ = im.size; px = np.empty(w_*h_*4, dtype='f'); im.pixels.foreach_get(px); px = px.reshape(h_, w_, 4)
+        stops = [(0, '2a0604'), (.16, '7a0e06'), (.34, 'd8240e'), (.52, 'ff5a10'), (.70, 'ff9a20'), (.86, 'ffd45a'), (1, 'fff2b8')]; col = [[int(c[i:i+2], 16)/255 for i in (0, 2, 4)] for _, c in stops]
+        cell = FIRE_CELL(px, tint)
+        for row in range(64):
+            v = max(0, min(1, (row-5)/53)); px[cell[1]*64+row, cell[0]*64:cell[0]*64+64, :3] = [np.interp(v, [q for q, _ in stops], [c[i] for c in col]) for i in range(3)]
+        im.pixels.foreach_set(px.ravel()); im.pack(); m.node_tree.links.new(tex.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .55
     def more(m, c, f):
         N = {'Stand': 180, 'Walk': 90}.get(c, 60); a = tau*f/N; q = V((0, .8, 0)); o = m['Hips']@V((0, .8, 13)); d = V((o.x, o.y-.8, 0))*.6; lean = I(d.x, d.y, 0)
         for i in range(3): k_ = 1+.16*sin((4 if N > 100 else 3)*a+2.1*i); m['Low%d' % i] = lean@T(q)@rz(.10*sin(2*a+i))@M.Diagonal((1, 1, k_, 1))@T(-q)
@@ -546,7 +590,7 @@ if __name__ == '__main__':
     go('Hood_Mage_Green', hood, '2c5a30', '4a8450', '142c18', 'b5742a', 'b49ae0', '8a4a1c', 'ffd84a')
     go('Hood_Mage_Yellow', hood, 'e8a31c', 'ffce5c', '805208', '2a4ac8', 'c4a48a', '5a5c6a', '6ae0ff')
     go('Hood_Mage_Red', hood, 'c0182e', 'ec4c5e', '560a16', '6e8c20', 'e8909c', '5e6a1e', 'fff06a')
-    go('Spinner_White', spinner, 'a2a4aa', 'd2d4d8', '4a4c54', '3f7048', 'd9845a', 'b0b0b6', 'c0502c')
+    go('Spinner_White', spinner, '888b93', 'b6b9c0', '3a3c44', '3f7048', 'd9845a', 'c4c8ce', 'c0502c')
     go('Spinner_Red', spinner, 'c43a58', 'f090a6', '561428', '4a2aa0', '9abc4a', 'd8dce0', '6aa42a')
     go('Worm_Green', worm, 'dca84a', 'f4cc74', '7a5a20', '3f8a48', 'a87c2e', '6a4a18', '1a1614')
     go('Worm_Red', worm, 'dca84a', 'f4cc74', '7a5a20', 'b8342a', 'a87c2e', '6a4a18', '1a1614')
