@@ -317,6 +317,8 @@ python3 tools/patch_innmorning.py .deps/genrecomp
 python3 tools/patch_uiwide.py .deps/genrecomp
 # Title screen subtitle in the language (own lettering tools/titlefont.py; tools/patch_titlesub.py, needs patch_overlay / patch_lang)
 python3 tools/patch_titlesub.py .deps/genrecomp
+# CLASSIC / REMAKE (WIP) in place of PROJECT FRIDAY when the 3D remake is on this computer (tools/patch_titlepick.py; needs patch_overlay / patch_titlesub)
+python3 tools/patch_titlepick.py .deps/genrecomp
 # Hint font (on-screen messages, quick-equip overlay, room map hint) in Cyrillic / Hangul / kana: the language's own glyphs instead of the English text (tools/patch_osdwide.py, GitHub #18; needs patch_uiwide and the drawers' patches)
 python3 tools/patch_osdwide.py .deps/genrecomp
 # Help line of the selected row in the file select options window, shown in the bar under it (tools/patch_fshelp.py; needs patch_options / patch_uiwide)

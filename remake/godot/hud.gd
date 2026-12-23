@@ -1,14 +1,12 @@
 extends Control
-# The remake's HUD (2026-12-22, user: the modern HUD of the pixel game, in HD, on panels in the darker see-through purple of the text boxes).
-# Top left: life as the game's tiered hearts (one big, then four medium, then two rows of five small ones, landstalker/docs/HUD_IDEAS.md)
+# The remake's HUD (2026-12-22, user: the modern HUD of the pixel game, in HD; since 2026-12-23 hearts and golds without a box, as there).
+# Top left: life as the game's tiered hearts (look.gd: small ones up to 10, one medium heart for every further ten, a big one for 50; landstalker/docs/HUD_IDEAS.md)
 # and the numbers 'now/max' as the modern HUD shows them (GetHealthDisplayValues $00F416: whole hearts). Bottom right: the golds.
 # place.gd makes one for every place and feeds it each frame (life in hearts, max hearts, golds).
 const BOX := Color(0x26 / 255.0, 0x13 / 255.0, 0x4c / 255.0, 0.84)   # massan.gd BOX_COLOUR, the text boxes
 const RIM := Color(0.62, 0.54, 0.86, 0.85)
 const TEXT := Color(0.85, 0.85, 0.85)
-const RED := Color(0.93, 0.20, 0.24)
-const EMPTY := Color(0.30, 0.13, 0.22, 0.95)
-const OUTLINE := Color(0.97, 0.95, 0.98)
+const Look := preload("res://look.gd")
 
 var life := 4.0
 var life_max := 4
@@ -66,65 +64,14 @@ func _disc(c: Vector2, icon: String, badge: String, count: int) -> void:
 	if count >= 0:
 		_text(c + Vector2(DISC * 0.32, DISC + 6.0), "%d" % count, 26)
 
-func _panel(r: Rect2) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = BOX
-	sb.border_color = RIM
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(14)
-	sb.shadow_color = Color(0, 0, 0, 0.3)
-	sb.shadow_size = 6
-	draw_style_box(sb, r)
-
-func _heart_points(c: Vector2, r: float) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for k in 48:
-		var a := TAU * k / 48.0
-		pts.append(c + Vector2(16.0 * pow(sin(a), 3), -(13.0 * cos(a) - 5.0 * cos(2 * a) - 2.0 * cos(3 * a) - cos(4 * a))) * r / 16.0)
-	return pts
-
-func _heart(c: Vector2, r: float, part: float) -> void:
-	# white rim and a dark shadow to the lower right as the original tiles have, filled from the left
-	draw_colored_polygon(_heart_points(c + Vector2(r * 0.10, r * 0.12), r * 1.16), Color(0, 0, 0, 0.55))
-	draw_colored_polygon(_heart_points(c, r * 1.16), OUTLINE)
-	var body := _heart_points(c, r)
-	draw_colored_polygon(body, EMPTY)
-	if part <= 0.01:
-		return
-	if part >= 0.99:
-		draw_colored_polygon(body, RED)
-	else:
-		var cut := PackedVector2Array([c + Vector2(-r * 1.3, -r * 1.4), c + Vector2(-r * 1.3 + 2.6 * r * part, -r * 1.4), c + Vector2(-r * 1.3 + 2.6 * r * part, r * 1.4), c + Vector2(-r * 1.3, r * 1.4)])
-		for poly in Geometry2D.intersect_polygons(body, cut):
-			draw_colored_polygon(poly, RED)
-	# a small light on the upper left lobe
-	draw_circle(c + Vector2(-r * 0.42, -r * 0.30), r * 0.17, Color(1, 1, 1, 0.55 if part >= 0.5 else 0.0))
-
 func _text(at: Vector2, t: String, size: int, col := TEXT) -> void:
 	draw_string_outline(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 7, Color(0.08, 0.03, 0.12, 0.9))
 	draw_string(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 func _draw() -> void:
-	# ---- life, top left ----
-	var places: Array = []             # centre, radius per heart, in the original's order
-	var x := 46.0
-	places.append([Vector2(x, 50), 22.0])
-	x += 40.0
-	for i in range(1, mini(life_max, 5)):
-		places.append([Vector2(x, 52), 15.5])
-		x += 34.0
-	if life_max > 5:
-		var x0 := x - 2.0
-		for i in range(5, mini(life_max, 15)):
-			var k := i - 5
-			places.append([Vector2(x0 + (k % 5) * 22.0, 38.0 + (k / 5) * 24.0), 9.5])
-		x = x0 + mini(life_max - 5, 5) * 22.0 + 4.0
-	var shown := "%d/%d" % [ceili(life - 0.001), life_max]
-	var w := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
-	_panel(Rect2(14, 14, x - 14.0 + w + 26.0, 74))
-	for i in places.size():
-		_heart(places[i][0], places[i][1], clampf(life - i, 0.0, 1.0))
-	_text(Vector2(x + 10.0, 62), shown, 28)
+	# ---- life, top left: no box (user 2026-12-23), the tiers of the classic game (look.gd) ----
+	var w := Look.hearts(self, Vector2(22, 20), 3.6, life, life_max)
+	_text(Vector2(22 + w + 14.0, 22 + Look.hearts_high(life_max, 3.6) / 2.0 + 7.0), "%d/%d" % [ceili(life - 0.001), life_max], 26)
 	# ---- discs, top right (modern HUD: sword left, the item beside it) ----
 	var vw := get_viewport_rect().size.x
 	# the triangle of the modern HUD (patch_modernhud.py: sword left, Quick 1 on top, Quick 2 right, 16 px apart at radius 10)
@@ -134,16 +81,14 @@ func _draw() -> void:
 	_disc(mid + Vector2(-step, lift), "Sword", "X", -1)
 	_disc(mid + Vector2(step, lift), "", ">", -1)                 # Quick 2, d-pad right: free for now
 	_disc(mid + Vector2(0, -step), "EkeEke", "^", eke)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
-	# ---- golds, bottom right ----
+	# ---- golds, bottom right, no box either ----
 	var g := "%d" % gold
 	var gw := font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 	var vs := get_viewport_rect().size      # the control's own size is not set under a CanvasLayer at once
-	var r := Rect2(vs.x - gw - 92.0, vs.y - 78.0, gw + 78.0, 62)
-	_panel(r)
-	var c := Vector2(r.end.x - 34.0, r.position.y + 31.0)
-	draw_circle(c + Vector2(1.5, 2), 14.0, Color(0, 0, 0, 0.45), true, -1, true)
+	var c := Vector2(vs.x - 40.0, vs.y - 42.0)
+	draw_circle(c, 16.5, Color(0.03, 0.01, 0.06, 0.80), true, -1, true)
 	draw_circle(c, 14.0, Color(0.55, 0.33, 0.06), true, -1, true)
 	draw_circle(c, 12.2, Color(0.98, 0.78, 0.22), true, -1, true)
 	draw_circle(c, 8.6, Color(0.87, 0.60, 0.12), true, -1, true)
 	draw_circle(c + Vector2(-0.6, -0.8), 7.4, Color(0.98, 0.80, 0.28), true, -1, true)
-	_text(Vector2(r.position.x + 16.0, r.position.y + 42.0), g, 30, Color(1.0, 0.95, 0.82))
+	_text(Vector2(c.x - 28.0 - gw, c.y + 11.0), g, 30, Color(1.0, 0.95, 0.82))

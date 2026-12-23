@@ -15,7 +15,10 @@ var armed := true                     # the passage works only after Nigel has s
 var veil: ColorRect
 var dark := 0.0
 
-var SAVE_FILE := OS.get_environment("HOME") + "/.landstalker_remake/save.json"   # written by the Record Book in the church (shop.gd _save_game)
+const Saves := preload("res://saves.gd")
+const Pause := preload("res://pause.gd")
+var SAVE_FILE: String:                # the slot that is played (saves.gd), written by the Record Book in the church (shop.gd _save_game)
+	get: return Saves.path(Saves.current(get_tree()))
 
 func _test_run() -> bool:
 	for k in ["SHOT", "INPUT", "START", "ROOM"]:
@@ -24,6 +27,7 @@ func _test_run() -> bool:
 	return false
 
 func _take_journey() -> void:
+	Saves.adopt_old()
 	if get_tree().root.has_meta("journey"):
 		journey = get_tree().root.get_meta("journey")
 		get_tree().root.remove_meta("journey")
@@ -107,7 +111,7 @@ func _stick() -> Vector2:
 
 func _pack() -> Dictionary:
 	var j := {"feel": feel}
-	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour"]:   # opened chests, things found, life stocks: until the game is closed (no saving yet)
+	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "time"]:   # opened chests, things found, life stocks: until the game is closed (no saving yet)
 		if journey.has(k):
 			j[k] = journey[k]
 	if music and music.playing:
@@ -120,6 +124,11 @@ func _pack() -> Dictionary:
 const QUICK := ["ekeeke", ""]          # what lies on up / right; no inventory menu yet to change it
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if (ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START) or (ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE):
+		if leaving == "":
+			add_child(Pause.new())
+		get_viewport().set_input_as_handled()
+		return
 	var k := -1
 	if ev is InputEventJoypadButton and ev.pressed:
 		k = 0 if ev.button_index == JOY_BUTTON_DPAD_UP else 1 if ev.button_index == JOY_BUTTON_DPAD_RIGHT else -1
@@ -141,6 +150,10 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("heal")
 		print("quick: EkeEke eaten, %d left" % bag.ekeeke)
+
+func _process(dt: float) -> void:
+	super(dt)
+	journey.time = float(journey.get("time", 0.0)) + dt      # play time, shown in the save slots
 
 func _set_life(hearts: float) -> void:   # training.gd keeps its own health
 	journey.hearts = hearts

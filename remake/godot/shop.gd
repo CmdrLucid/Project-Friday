@@ -549,7 +549,7 @@ func _draw_talk() -> void:
 		talk_label.text = "How many?\n\n          \u25c0   %d   \u25b6          %d golds" % [count, count * int(deal_ware.get("price", 0))]
 
 func _save_game() -> void:
-	# the Record Book: what _pack() carries between places, written to ~/.landstalker_remake/save.json; the next start loads it in the church (place.gd)
+	# the Record Book: what _pack() carries between places, written to the slot that is played (saves.gd); it is loaded in this church (place.gd)
 	var j := _pack()
 	for k in ["feel", "music", "steps", "from"]:
 		j.erase(k)
@@ -570,7 +570,7 @@ func _deal_done() -> void:                # the keeper has said everything about
 	deal = ""
 	if what == "continue":
 		if not talk_yes:
-			get_tree().quit()                 # as the original: 'then rest up', back to the title (here the game ends)
+			Saves.leave(get_tree())           # as the original: 'then rest up', back to the title (without one the program ends)
 		return
 	if what in BOOKS:
 		_home(w)                              # the book goes back on its bench

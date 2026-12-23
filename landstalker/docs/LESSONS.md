@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1000
-  - 704 entries, newest at the END; the last 12: 988 (2026-12-23, remake only) Before modelling a fi...; 989 (2026-12-23, remake only) A named figure read f...; 990 (2026-12-23, remake only) Ground read from plan...; 991 (2026-12-23, remake only) Relief of 2 or 3 unit...; 992 (2026-12-23) Never pkill -x blender / pkill -f...; 993 (2026-12-23, remake only) Repeated drawings are...; 994 (2026-12-23, remake only) A copy of a finished...; 995 (2026-12-23) Recipes that write many GLBs must...; 996 (2026-12-23, remake only) A chain of build step...; 997 (2026-12-23, remake only) Two sessions change t...; 998 (2026-12-23, remake only) LANDSTALKER_GODOT_NIG...; 999 (2026-12-23) Before writing a new 0aNNN / NEXT...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1003
+  - 707 entries, newest at the END; the last 12: 991 (2026-12-23, remake only) Relief of 2 or 3 unit...; 992 (2026-12-23) Never pkill -x blender / pkill -f...; 993 (2026-12-23, remake only) Repeated drawings are...; 994 (2026-12-23, remake only) A copy of a finished...; 995 (2026-12-23) Recipes that write many GLBs must...; 996 (2026-12-23, remake only) A chain of build step...; 997 (2026-12-23, remake only) Two sessions change t...; 998 (2026-12-23, remake only) LANDSTALKER_GODOT_NIG...; 999 (2026-12-23) Before writing a new 0aNNN / NEXT...; 1000 (2026-12-23) 'Like in the classic game' = take...; 1001 (2026-12-23, Godot) The root Control of a scene...; 1002 (2026-12-23) game_sounds.py records every sound...
 
 <!-- /TOC -->
 
@@ -997,3 +997,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, remake only) Two sessions change the same figure from two ends: the iron harness (place.gd) hangs on the measure of the leather one and lies on the shirt; whoever changes Nigel's clothes looks at him WITH the harness too (`LANDSTALKER_GODOT_ARMOUR=steel_breast` with route.tscn).
 - (2026-12-23, remake only) `LANDSTALKER_GODOT_NIGEL` works in the village and the rooms, not in route.tscn: a comparison there shows the same Nigel twice.
 - (2026-12-23) Before writing a new 0aNNN / NEXT number fetch origin/dev and look at the newest one: two sessions took 0a794 within half an hour.
+- (2026-12-23) 'Like in the classic game' = take a picture of the running classic screen FIRST and measure it; my own design of the file select was thrown away after one look of the user.
+- (2026-12-23, Godot) The root Control of a scene has size 0: use `get_viewport_rect().size`. `class_name` needs the import cache: use `preload` consts. An orthogonal camera inside the model's box cuts the face open: distance = several model heights.
+- (2026-12-23) `game_sounds.py` records every sound anew with small differences: keep a copy and put the untouched ones back.

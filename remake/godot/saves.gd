@@ -1,0 +1,39 @@
+# The four save slots of the remake (user 2026-12-23: 'genauso 4 Spielstaende'): ~/.landstalker_remake/save1.json .. save4.json, written by the Record Book of a church (shop.gd _save_game).
+# Which one is played = meta "slot" of the root (set by slots.gd); a launcher that starts a place directly plays slot 1.  The one file of before (save.json) becomes slot 1 once.
+const COUNT := 4
+
+static func folder() -> String:
+	var d := OS.get_environment("LANDSTALKER_GODOT_SAVES")      # test aid: another folder for the save files
+	return d if d != "" else OS.get_environment("HOME") + "/.landstalker_remake"
+
+static func path(slot: int) -> String:
+	return "%s/save%d.json" % [folder(), slot]
+
+static func adopt_old() -> void:
+	var old := folder() + "/save.json"
+	if FileAccess.file_exists(old) and not FileAccess.file_exists(path(1)):
+		DirAccess.copy_absolute(old, path(1))
+		DirAccess.rename_absolute(old, folder() + "/save_before_slots.json")
+
+static func read(slot: int) -> Dictionary:
+	if not FileAccess.file_exists(path(slot)):
+		return {}
+	var j = JSON.parse_string(FileAccess.get_file_as_string(path(slot)))
+	return j if j is Dictionary else {}
+
+static func current(tree: SceneTree) -> int:
+	return clampi(int(tree.root.get_meta("slot", 1)), 1, COUNT)
+
+static func place_name(room: int) -> String:      # the town, as the classic file select names it
+	var f := "res://rooms/room%d.json" % room
+	var d = JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else null
+	var t: String = d.get("title", "") if d is Dictionary else ""
+	for town in ["Ryuma", "Mercator", "Gumi"]:
+		if t.contains(town): return town
+	return "Massan"
+
+static func can_go_back() -> bool:            # started from the title screen of the classic game (remake/start_remake.sh)
+	return OS.get_environment("LANDSTALKER_REMAKE_BACK") == "1"
+
+static func leave(tree: SceneTree) -> void:   # code 10 = start_remake.sh opens the title screen again
+	tree.quit(10 if can_go_back() else 0)
