@@ -50,6 +50,10 @@ FILES += ['sculptures/%s.glb' % f for f in ('Dragon_Fire', 'Dragon_Orb', 'Knight
 # windows / doors and the big pieces (user 2026-12-23: 'passen')
 FILES += ['wall_openings/%s.glb' % f for f in ('Door_Castle', 'Drain_Grate', 'Gate_Castle', 'Slit_Shrine', 'Slit_Stone', 'Wall_Breach', 'Window_Arched', 'Window_Bars', 'Window_Castle', 'Window_House', 'Window_Shop', 'Window_Slit', 'Window_Stained')]
 FILES += ['big_things/%s.glb' % f for f in ('Big_Tree', 'Fire_Demon', 'Great_Rug', 'Lava_Fall', 'Lighthouse', 'Rampart_Tower', 'Tree_House', 'Water_Fall')]
+# the Duke with his clips and his chair, Sun Stone and lantern, the towns (user 2026-12-23: 'Ja, passt alles')
+FILES += [N + 'duke/Duke.glb', 'duke_chair/Duke_Chair.glb', 'big_things/Lighthouse_Dark.glb'] + ['sun_lantern/%s.glb' % f for f in ('Sun_Stone', 'Lantern_Whole', 'Lantern_Broken', 'Lantern_Room', 'Lantern_Room_Broken')]
+FILES += ['town_houses/%s.glb' % f for f in ('House_Mercator_1', 'House_Mercator_2', 'House_Mercator_3', 'House_Mercator_4', 'House_Mercator_5', 'House_Mercator_6', 'House_Mercator_7', 'House_Mercator_8', 'House_Mercator_9', 'House_Ryuma_Fr', 'House_Ryuma_Hill', 'House_Ryuma_Left', 'House_Ryuma_Pb', 'House_Ryuma_Pf', 'House_Ryuma_Right', 'House_Verla_B', 'House_Verla_C', 'House_Verla_D', 'House_Verla_E')]
+FILES += ['town_things/%s.glb' % f for f in ('Church', 'Church_Path', 'Drawbridge', 'Flower_Patch', 'Flower_Row', 'Tulip_Bed', 'Fountain_Lady')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
