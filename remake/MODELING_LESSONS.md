@@ -225,3 +225,9 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - **Flattening an ellipsoid by planes** needs its own support sqrt(sum (r d)^2), the box value cuts dents into it (golem).
 - **Cloth lined by a second row of points**: the lining must stay inside the outer wall at ITS height, on a flaring hem 3 up means 1.5 inwards.
 - **Skin that spans head and jaw** gets both bones by height; the nearest bone of the neck tore it 13 times its length.
+- **Zak from the sprite and Zak from the drawing are two different figures** (2026-12-23): light on muscles had been read as mail and scales, wound cloth as golden rings, an axe in the hand not seen at all. For a named figure without a drawing: first look for what he HOLDS in every frame, ask for the drawing, only then build.
+- **Two colours on one melted skin** (`dye` in recipes/zak.py): the field of the skin colour in the painted table becomes a small map (across = green to ochre, up = light), every point gets its place on it by position and normal. Soft border as painted, no patches, no seams.
+- **Eyes lie IN the skull:** centre of the ball along the NORMAL of the skin at that place (`h - n*r*.8`), not straight behind the point seen from the front; else a turned eye bulges out at the side (frog). Grim look = lid almost closed, sloping to the nose, brow in front of it.
+- **Corner of the mouth down:** a line of teeth that rises to the ear smiles like a crocodile; let the last fifth of the lip line sink.
+- **Wings that fold:** turn every bone by a frame (direction + flat side of the wing), not by the shortest rotation; the shortest one twists each finger differently and the skin crumples. Folded = still a fan of about 30 degrees, never parallel fingers (rags).
+- **Loincloth takes the weights of the thigh below it** (`torn_cloth`), two layers with different tears; below the belt it must flare at once, else the hip looks through.

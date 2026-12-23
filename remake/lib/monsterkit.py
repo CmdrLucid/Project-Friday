@@ -81,7 +81,7 @@ def legs(c, r=(2.4, 2.2, 1.6, 1.5, 1.1), foot='toes', size=1., toes=3, claw='d8d
             for i in range(n0, len(sculpt.mesh.coords)): q = V(sculpt.mesh.coords[i]); sculpt.mesh.coords[i] = V((q.x, q.y, max(q.z, flat*size)))
 
 
-def arms(c, r=(1.9, 1.6, 1.3, 1.4, 1.0), hand='fist', size=1., grip=None, nail='cfc6a8', muscle=.8, tris=1700, hand_c=None, left=None, both=False):
+def arms(c, r=(1.9, 1.6, 1.3, 1.4, 1.0), hand='fist', size=1., grip=None, nail='cfc6a8', muscle=.8, tris=1700, hand_c=None, left=None, both=False, nail_r=.32):
     """arms hang with a bent elbow; hand = fist or claw (open, fingers with claws), left = another kind for the left one; grip = radius of the shaft in the right fist, both = the left fist is open for it too (see `second`)"""
     hc = hand_c or c; info['hands'] = {}
     for s in sides:
@@ -108,7 +108,7 @@ def arms(c, r=(1.9, 1.6, 1.3, 1.4, 1.0), hand='fist', size=1., grip=None, nail='
                     limb(hc, [(*b, .52*size), (*t1, .46*size), (*t2, .36*size)], 12, 3, pa); tips.append((t2, (t2-t1).normalized()+pa*.5))
                 b = w+d*.7*size+th*1.0*size; t1 = b+(th*1.1+d*.7+pa*.4)*size; t2 = t1+(d*.9+pa*.6)*size; limb(hc, [(*b, .6*size), (*t1, .5*size), (*t2, .38*size)], 12, 3, pa); tips.append((t2, (t2-t1).normalized()+pa*.4))
             if nail:
-                for p, q in tips: spike(nail, p, q, .32*size, 1.35*size, 9)
+                for p, q in tips: spike(nail, p, q, nail_r*size, 1.35*size, 9)
             if s < 0: info.setdefault('grip', w+d*1.8*size)
 
 
