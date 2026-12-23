@@ -15,6 +15,7 @@ import pockets as pk
 from joints import check_arm
 from figure_height import NIGEL_HEIGHT
 from rigkit import Rig, thin, along, step, pivot, T, rx, ry, rz, SIDES
+sculpt.mesh.no_shade = ('Face', 'Lids')      # mouth line, brows, folds, eyes lie on the skin: no contact shade from them (dark smears above the mouth, user 2026-12-23)
 
 base = Path(os.environ.get('LANDSTALKER_REMAKE_ASSETS', Path.home()/'.landstalker_remake/assets'))
 NIGEL = base/'game/near/nigel_study/charm01/Nigel.glb'
@@ -27,12 +28,14 @@ C = V((0, -.4, 26.2))
 tone = {}
 
 
-def people(skin='eab088', warm='d98a66', shade='a8663f', deep='5a2f1c', skull=MAN, lean=.6):
+def people(skin='eab088', warm='d98a66', shade='a8663f', deep='5a2f1c', skull=MAN, lean=.6, wide=1., jaw=1., long_=1.):
     """colours of the skin and shape of the skull for everything that follows; lean 0 = round cheeks .. 1 = hollow"""
     tone.update(skin=skin, warm=warm, shade=shade, deep=deep)
     pk.skin, pk.warm, pk.shade, pk.deep = skin, warm, shade, deep
-    pk.SKULL = list(skull)
-    pk.relief = lambda x, z: (.16*exp(-((abs(x)-2.6)/.95)**2-((z-24.25)/.75)**2)-.20*exp(-((abs(x)-1.85)/1.15)**2-((z-26.0)/.75)**2)-.22*lean*exp(-((abs(x)-2.75)/.9)**2-((z-22.9)/.7)**2)
+    k = lambda z: wide*(jaw+(1-jaw)*min(1, max(0, (z-21.5)/3.6)))                        # wide = whole head, jaw = only its lower part, long_ = lower face drawn out
+    zz = lambda z: 26.4-(26.4-z)*long_ if z < 26.4 else z
+    pk.SKULL = [(z, x, y, w*k(z), h*(.5+.5*k(z))) for z, x, y, w, h in skull] if long_ == 1 else [(z, x, y, w*k(z), h*(.5+.5*k(z))) for z, x, y, w, h in skull]
+    pk.relief = lambda x, z: (-.20*exp(-((abs(x)-1.85)/1.15)**2-((z-26.0)/.75)**2)-.30*lean*exp(-((abs(x)-3.0)/1.3)**2-((z-22.7)/1.3)**2)
                               + .13*exp(-(x/2.6)**2-((z-27.4)/.6)**2)+.14*exp(-(x/1.0)**2-((z-21.45)/.55)**2))
 
 
@@ -134,9 +137,7 @@ def mouth(kind='calm', lips=None, z=22.55, w=1.15, side=.10):
         up_ = lambda x: (.17-.10*exp(-(x/.16)**2))*(1-(x/w)**2)**.7; lo = lambda x: .33*(1-(x/w)**2)**.8
         patch(lips, [[at(x*.94, Zc(x*.94)+up_(x)*j/4, .03+.07*sin(pi*j/4)*(1-(x/w)**2)) for x in P] for j in range(5)], lambda a, b: .88)
         patch(lips, [[at(x*.86, Zc(x*.86)-lo(x)*(4-j)/4, .03+.12*sin(pi*j/4)*(1-(x/w)**2)) for x in P] for j in range(5)])
-    line(tone['deep'], [(*at(x, Zc(x), .02 if abs(x) == w else .05), 0 if abs(x) == w else .055) for x in P], Y, 6, 2)
-    for s in sides:                                       # corners
-        x = s*w; line(tone['shade'], [(*at(x, Zc(x)+.16, .01), 0), (*at(x*1.05, Zc(x), .02), .055), (*at(x*1.0, Zc(x)-.18, .01), 0)], Y, 5)
+    line(tone['deep'], [(*at(x, Zc(x)+(.05 if abs(x) == w else 0), .01 if abs(x) == w else .04), 0 if abs(x) == w else .030+.040*(1-(x/w)**2)) for x in P], Y, 6, 3)
     if not lips:
         line(blend(tone['shade'], tone['skin'], .45), [(*at(-.45*w, z-.62, .0), 0), (*at(0, z-.70, .015), .06), (*at(.45*w, z-.62, .0), 0)], Y, 6, 3)      # shadow under the lower lip
 
@@ -168,12 +169,9 @@ def head(eyes=None, brows=None, nose_='man', mouth_='calm', lips=None, ears_='ro
         body(sk, dense, 44, lambda i, t, p, gain: (p-V((0, pk.relief(p.x, p.z)*max(0, cos(t)), 0)), gain))
         if nose_: nose(nose_)
         yc = pk.face(0, 21.6).y
-        egg(sk, (0, yc+.62, 21.45), (1.05*chin, .85, .72), n=16, r=10)                          # chin
-        egg(sk, (0, pk.face(0, 22.3).y+.50, 22.22), (.72, .62, .24), n=14, r=8)                 # lower lip
-        egg(sk, (0, pk.face(0, 22.8).y+.52, 22.84), (.80, .62, .22), n=14, r=8)                 # upper lip
+        egg(sk, (0, yc+.95, 21.5), (1.35*chin, 1.12, .95), n=18, r=12)                           # chin, softly set in; the cheeks stay smooth (user, twice: 'lass die Backen weg')
         for s in sides:
-            egg(sk, V(face(s*2.7, 24.2))+V((-s*.35, .98, 0)), (1.6, 1.12, 1.05), (0, -s*.25, s*.55), 16, 10)       # cheek bone
-            line(sk, [(*face(s*.4, 26.9, -.45), 0), (*face(s*1.1, 27.0, -.25), .40), (*face(s*2.3, 27.15, -.22), .42), (*face(s*3.4, 26.85, -.35), .32), (*face(s*3.9, 26.4, -.45), 0)], Z, 10, 3)      # brow
+            line(sk, [(*face(s*.5, 26.9, -.50), 0), (*face(s*1.2, 27.0, -.34), .42), (*face(s*2.4, 27.1, -.32), .44), (*face(s*3.4, 26.8, -.42), .34), (*face(s*3.9, 26.4, -.5), 0)], Z, 10, 3)      # brow
     sculpt.group = 'Face'
     if nose_ in ('man', 'big'):
         for s in sides:
@@ -570,6 +568,7 @@ def save(r, folder, name, clips, scaled=(), pictures=None, marks=None, size=(300
     if '--preview' in sys.argv:
         h = max(v.co.z for v in r.man.data.vertices); c = centre or (0, 0, h*.5); wd = width or h*1.30
         P = pictures or [('a', 'Stand', 0, -22, 8), ('b', 'Stand', 90, 150, 12), ('c', 'Walk', 2, 60, 8), ('d', 'Walk', 14, 60, 8), ('kopf', 'Stand', 0, -16, 4, (0, -1, h*.80), h*.52)]
+        if os.environ.get('PIC') == 'v': P = [('spiel', 'Stand', 0, 45, 30), ('spielr', 'Stand', 0, 225, 30), ('vorn', 'Stand', 0, 0, 5), ('kopf', 'Stand', 0, 20, 5, (0, -1, h*.80), h*.52)]; size = (420, 420); wd = h*1.35
         r.pictures(base/('%s/moves/frames' % folder), [((name+'_'+p[0]), *p[1:3], *p[3:5], *(p[5:] if len(p) > 5 else (c, wd))) for p in P], size)
 
 

@@ -1,10 +1,10 @@
 """The people of the castle and the special ones, on lib/peoplekit.py after their sprites (2026-12-23, user: on my own; no larger drawings were at hand, named figures can be done again when he has some).  Same call as townsfolk.py.
-Soldier (type 50), Dexter (52), Arthur (110), Zak (133), Mir (124, also Cast), Moralis = the man with the eye patch (128), Lara (118), Madame_Yard (51), Dwarf (48), Gnome (132), Dwarf_Woman (72), Skeleton_Priest (123).  Writes game/near/castle_folk/."""
+Soldier (type 50), Dexter (52), Arthur (110), Mir (124, also Cast), Moralis (128), Lara (118), Shopkeeper = the man with the eye patch (51), Dwarf (48), Gnome (132), Dwarf_Woman (72), Skeleton_Priest (123).  Writes game/near/castle_folk/."""
 import sys
 from pathlib import Path
-from math import sin, cos, pi, tau, radians, exp
+from math import sin, cos, pi, tau, radians, exp, sqrt
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1]/'lib')]
-import townsfolk_base as tb
+import townsfolk_base as tb                                # Zak, the dragon: recipes/zak.py
 from townsfolk_base import *
 from peoplekit import cuirass, pauldrons, bracers, greaves, beard, robe, cap_point, shield, scalp, dress, along
 import peoplekit as pe
@@ -29,25 +29,20 @@ def scabbard(tint='4a3420', trim='c99a3c', x=4.3):
 
 def soldier():
     people(**TAN, lean=.5)
-    head(dict(iris=BROWN, tilt=.15, high=.58), dict(tint='3a2412', z=26.9, r=.27, inner=-.16, outer=.14, arch=.12), 'man', 'flat', None, None, folds=.5, chin=1.25)
+    head(dict(iris=BROWN, tilt=.15, high=.58), dict(tint='3a2412', z=26.7, r=.27, inner=-.14, outer=.10, arch=.12), 'man', 'flat', None, 'round', folds=.3, chin=1.1)
     t, tl, td = '5c8686', '93b5b0', '2f5050'
-    sculpt.group = 'Metal_Helmet'
-    rim = lambda a: 28.4 if abs(a) < 38 else 28.4-(abs(a)-38)*.25 if abs(a) < 58 else 23.2-(abs(a)-58)*.018
-    n, m = 60, 14; rows = []
-    for i in range(m+1):
-        u = i/m; rows.append([sculpt.vertex(scalp(-180+360*j/n, max(.01, u), rim(-180+360*j/n), .62+.12*(u > .93)), t, .80+.20*(1-u)) for j in range(n)])
-    rows.append([sculpt.vertex(scalp(-180+360*j/n, .99, rim(-180+360*j/n), .05), td, .5) for j in range(n)])
-    sculpt.mesh.surface(rows); egg(t, (0, .6, 32.7), (1.2, 1.2, .5), n=16, r=8)
-    line(tl, [(*scalp(a, 1, rim(a), .72), .30, .26) for a in (-180+360*j/60 for j in range(61))], Z, 8, 1)
-    # ridge in the middle, fins on both sides: the spikes of the sprite
-    for x, h, lean in ((0, 3.4, 0), (2.6, 3.0, .35), (-2.6, 3.0, -.35)):
-        pts = [scalp(0 if not x else (52 if x > 0 else -52), u, 27.5, .5) for u in (.95, .7, .45)] if False else [V((x, -4.0, 29.6)), V((x*1.02, -3.0, 32.0)), V((x*.98, .2, 33.2-.12*abs(x)*2)), V((x*.95, 3.4, 31.6)), V((x*.9, 4.6, 28.8))]
-        for i in range(5):
-            u = i/4; k = u*(len(pts)-1); a = pts[int(min(k, 3))].lerp(pts[int(min(k, 3))+1], k-int(min(k, 3)))
-            c = V((lean, (a.y)*.13, 1)).normalized()
-            line(t if i % 2 else tl, [(*(a-c*.6), 0), (*(a-c*.3), .45, 1.15), (*(a+c*h*.5), .34, .85), (*(a+c*h*.95+Y*.6), .10, .22), (*(a+c*h+Y*.7), 0)], X, 10, 3)
-    egg('c99a3c', (0, -4.95, 29.6), (.62, .34, .8), n=14, r=9)
-    line(td, [(*face(-3.5, 21.5, .25), 0), (*face(-2.6, 20.9+.3, .3), .28), (0, -4.7, 20.75, .3), (*face(2.6, 21.2, .3), .28), (*face(3.5, 21.5, .25), 0)], Z, 8, 3)       # chin strap
+    # helmet after the sprite, read by the user: a round dark cap with a band low on the brow, a ridge from the brow over the crown to the neck, and two short horns at the sides
+    shell('4a2c14', lambda a: 27.8 if abs(a) < 60 else 24.2, .30, 12, tips=.2)
+    sculpt.group = 'Metal_Helmet'; y0, cap = -.2, '3c6a5c'
+    dome = [(27.7, 4.75), (27.8, 5.10), (29.0, 5.22), (30.2, 5.10), (31.4, 4.62), (32.4, 3.85), (33.2, 2.75), (33.7, 1.45), (33.85, 0)]
+    body(cap, [(27.7, 0, y0, 0, 0)]+[(z, 0, y0, r, r*1.03) for z, r in dome], 48)
+    over = [V((0, y0-r*1.03*k, z)) for k, D in ((1, dome[1:]), (-1, dome[-2:0:-1])) for z, r in D]
+    line(tl, [(*over[0], 0)]+[(*(q+(q-V((0, y0, 29.5))).normalized()*.10), .42, .30) for q in over[1:-1]]+[(*over[-1], 0)], X, 10, 3)
+    line(tl, [(5.12*sin(q), y0-5.28*cos(q), 28.1, .58, .28) for q in (tau*i/48 for i in range(49))], Z, 10, 1); line(td, [(5.2*sin(q), y0-5.36*cos(q), 27.5, .16, .2) for q in (tau*i/48 for i in range(49))], Z, 6, 1)
+    for q in sides:                                       # horns: out of a ring on the cap, out and up, the points bend back in a little
+        o = V((q*4.45, y0-.3, 30.9)); d = V((q*.85, 0, .5)).normalized(); band('d9a640', o+d*.35, d, 1.12, .26, .26, 22, 8)
+        line(tl, [(*(o-d*.6), 0), (*(o-d*.3), 1.02), (*(o+d*.5), 1.0), (*(o+V((q*1.75, -.05, 1.35))), .86), (*(o+V((q*2.35, -.1, 2.4))), .58), (*(o+V((q*2.4, -.15, 3.3))), .30), (*(o+V((q*2.2, -.2, 4.0))), 0)], Y, 14, 4)
+    sculpt.group = 'Collar'; line('6a3c14', [(*around(q, 20.1, .35), .62, .42) for q in (tau*i/36 for i in range(37))], Z, 10, 1)      # brown neckerchief under the plates
     trunk_shape(1.04, 1.02)
     shirt('1f5a3c', 7.6, hem=1.0, group='Coat')
     cuirass(t, tl); pauldrons(t, tl, 2.45, 1); belt('6a3c14', 'd9a640', 12.1)
@@ -103,21 +98,30 @@ def champion(t, tl, td, trim, plume, plumel, cloth):
     return build
 
 
-# ---- Moralis: bald, long red hair behind, patch over his left eye, long green coat ------------------------------------------------------------------------------------
+# ---- Moralis: bald, long red hair behind, spectacles, long green coat ------------------------------------------------------------------------------------
 def moralis():
     people(skin='e2a27a', warm='cf8058', shade='9c5c36', deep='54291a', lean=.5)
     head(dict(iris=BROWN, tilt=.05, low=.46, high=.52, bag=True, lid=.32), dict(tint='7a2a1c', z=26.95, r=.32, inner=-.14, outer=.05, arch=.2), 'big', None, None, 'round')
     h, hl, hd = '8e2e22', 'b04a34', '5a1a14'
     sculpt.group = 'Head'
     for j in range(3): line(pe.tone['shade'], [(*face(x*.6, 28.4+.55*j+.03*x*x, .0), 0 if abs(x) == 4 else .05) for x in (-4, -2.5, -1, 1, 2.5, 4)], Y, 6)
-    shell(h, lambda t: 31.9 if abs(t) < 62 else 31.9-(abs(t)-62)*.30 if abs(t) < 90 else 23.2, .55, 14, tips=.3, crown=V((0, 4.3, 29.2)))
-    mane(h, (-168, -138, -108, 168, 138, 108), 14.8, 1.55, .7, wave=.5, flare=.5, dark=hd, light=hl)
-    beard('7a2a1c', .55, .95, hl)
-    sculpt.group = 'Hat'                                  # the patch and its strap
-    c = face(1.95, 25.65, .42)
-    g = [[face(1.95+1.42*r*cos(q), 25.65+1.12*r*sin(q)-.12*r*r*sin(q)**2, .42+.10*(1-r*r)) for q in (tau*j/24 for j in range(25))] for r in (.02, .4, .75, 1)]
-    patch('1c1618', g); line('3a2c2a', [(*q, .10, .08) for q in g[-1]], Y, 7, 1)
-    line('241c1e', [(*scalp(a, 1, z, .20), .30, .13) for a, z in ((28, 26.4), (18, 27.3), (4, 28.2), (-14, 29.0), (-34, 29.6), (-58, 29.6), (-86, 28.8), (-120, 27.6), (-160, 26.6), (160, 26.0), (120, 25.7), (84, 25.7), (54, 25.7))], Z, 8, 3)
+    sculpt.group = 'Hair'; rows = []                      # bald crown: a wreath of hair from ear to ear, high at the back
+    for i in range(57):
+        a = 84+192*i/56; e = sin(pi*i/56)**.5; hi = 26.6+3.2*sin(pi*i/56)**.7; g = abs(sin(8.5*pi*i/56))**.7; o = [scalp(a, 1, hi+(22.6-hi)*k/8, (.12+.62*sin(pi*min(1, .12+k/9))**.5)*(.2+.8*e)*(.72+.28*g)) for k in range(9)]; w = [scalp(a, 1, hi+(22.6-hi)*k/8, -.25) for k in range(8, -1, -1)]
+        rows.append([sculpt.vertex(q, h, .70+.30*g) for q in o]+[sculpt.vertex(q, hd, .6) for q in w])
+    sculpt.mesh.surface(rows)
+    for q_ in (rows[0], rows[-1]): sculpt.mesh.faces.extend((q_[k], q_[k+1], q_[16-k], q_[17-k]) for k in range(8))
+    sculpt.group = 'Mane'
+    for L in range(2):
+        for i in range(8-L):
+            a = 112+136*(i+.5*L)/7; z1 = 15.2+2.6*abs(a-180)/68+.7*sin(i*2.3+L)
+            pe.lock([scalp(a, 1, 28.4-1.6*abs(a-180)/68, .1+.3*L), scalp(a, 1, 26.2, .55+.35*L)]+[scalp(a+3*sin(i*1.7+k), 1, 24-(24-z1)*k/4, .75+.35*L+.35*k/4) for k in range(5)], 1.35, (hd, h, hl, h)[(i+2*L) % 4], .55, V((cos(radians(a)), sin(radians(a)), 0)), 10, 3, .3)
+    beard_short('7a2a1c', hl); pe.lock([pe.sock(1, 0, 21.5, .1), V((0, -5.3, 20.6)), V((0, -5.5, 19.6)), V((.1, -5.3, 18.5))], .75, '7a2a1c', .7, X, 10, 3, .6)
+    sculpt.group = 'Hat'                                  # small round spectacles (teal glints in dark rims on the sprite; he has NO patch, user)
+    for q in sides:
+        c = face(q*1.95, 25.35, .62); d = V((q*.30, -1, -.05)).normalized(); band('2a2226', c, d, 1.12, .13, .13, 26, 7)
+        line('2a2226', [(*(c+V((q*1.05, .1, .1))), 0), (*(c+V((q*1.7, .9, .15))), .12), (q*4.6, -1.2, 25.5, .12), (q*4.9, .2, 25.3, 0)], Z, 6, 3)
+    line('2a2226', [(*face(-.9, 25.45, .62), 0), (*face(-.4, 25.75, .85), .12), (*face(.4, 25.75, .85), .12), (*face(.9, 25.45, .62), 0)], Z, 6, 3)
     trunk_shape(1.06, 1.08, belly=.7)
     shirt('b5762a', 9.0, hem=.5); neckline('d9a86a', 1.8, .30, '6a3c14')
     for z in (17.8, 16.2, 14.6): egg('2c1c4a', around(0, z, .25), (.24, .14, .24), n=10, r=7)
@@ -166,39 +170,62 @@ def lara():
     boots('8a5420', '2a1608', 'c08a44')
 
 
-# ---- Madame Yard --------------------------------------------------------------------------------------------------------------------------------------------------------------
-def yard():
-    people(skin='d9945c', warm='c4764a', shade='915428', deep='4a2616', lean=.2)
-    head(dict(iris=('24104a', '6a4ad0', '120c0a'), tilt=.30, low=.50, high=.66, lashes=True, lid=.36), dict(tint='4a2a14', z=27.4, r=.18, inner=0, outer=.08, arch=.58, lift=(.2, 0)), 'man', 'smile', 'c8283c', 'round', None, 2.4, 1.3, folds=.4)
-    sculpt.group = 'Head'
-    for s in sides:                                       # violet shadow on the lids, shaven chin
-        patch('7a62d6', [[pe.sock(s, .85+2.1*u, 26.30+.30*u+.50*v*sin(pi*u)**.6, .05) for u in (i/12 for i in range(13))] for v in (0, .5, 1)])
-        egg('d9a640', (s*(pk_w()+.55), -.7, 23.4), (.5, .5, .5), n=14, r=9)
-    egg('3a2010', pe.sock(1, 1.75, 23.05, .0), (.11, .06, .11), n=9, r=6)                       # beauty spot
-    h, hl, hd = '8a5c34', 'b98a58', '5a3818'
-    shell(h, lambda t: 29.0 if abs(t) < 50 else 29.0-(abs(t)-50)*.09 if abs(t) < 90 else 24.6, .9, 18, tips=.1, light=hl)
-    import random; rnd = random.Random(4)                 # high hair full of curls
-    for ring_, (z, r, n) in enumerate(((31.6, 4.3, 12), (33.6, 3.9, 11), (35.4, 3.1, 9), (36.8, 1.7, 5))):
+# ---- SHOPKEEPER (type 51; ENTITIES.md calls him madame_yard; he stands in the shop of Mercator 678, the inns 668 / 704 and at Madame Yard's door 680): user: the man with the eye patch -----------------------------------------------
+def shopkeeper():
+    people(skin='d9905a', warm='c47446', shade='8f5228', deep='43210f', lean=.7, wide=.97, jaw=1.03)
+    head(dict(iris=('241a5a', '6a62d8', '100c12'), tilt=.10, low=.44, high=.52, lid=.30), dict(tint='4a2a12', z=26.85, r=.36, inner=-.16, outer=.12, arch=.16, lift=(.28, 0)), 'big', 'smile', None, 'round', folds=.5, chin=1.2, side=.34)
+    h, hl, hd = '6e4a1e', 'a87c44', '3c2410'
+    shell(h, lambda t: 29.6 if abs(t) < 48 else 29.6-(abs(t)-48)*.10 if abs(t) < 80 else 25.6 if abs(t) < 104 else 23.4, .75, 16, tips=.4)
+    import random; rnd = random.Random(12); sculpt.group = 'Hair'
+    with pe.Skin(.24, 5, 2200): body(hd, [(29.0, 0, .3, 0, 0), (29.1, 0, .3, 4.4, 4.4), (30.4, 0, .3, 4.6, 4.6), (31.8, 0, .3, 4.8, 4.7), (32.9, 0, .3, 4.6, 4.5), (33.5, 0, .3, 3.4, 3.3), (33.7, 0, .3, 0, 0)], 32)      # low and flat, only just above the skull (user: 'viel zu hoch')
+    for k_, (n, z0, z1) in enumerate(((17, 28.4, 31.8), (17, 29.8, 33.3))):                # thick wiry strands lie close together, a little wider at the top
         for j in range(n):
-            t = tau*(j+.5*(ring_ % 2))/n; c = V((r*sin(t), .3-r*cos(t), z+.4*rnd.random())); d = V((sin(t), -cos(t), .35)).normalized()
-            band((h, hl, hd)[(j+ring_) % 3], c, d, .95, .52, .52, 14, 7); egg(hd, c, (.75, .75, .75), n=10, r=7)
-    egg(h, (0, .3, 34.0), (3.4, 3.4, 3.6), n=20, r=12)
-    trunk_shape(1.16, 1.02, belly=.3, chest=1.1)
-    shirt('c08a34', 11.2); neckline(pe.tone['skin'], 2.6, .62, 'e8c070')
-    skirt('6f5ad0', 12.4, 5.8, (4.3, 3.6), (6.2, 5.7), 9, .35, '3f2c86', .9)
-    sculpt.group = 'Apron'
-    patch('c08a34', [[V(((1.6+.5*v)*x, -3.7-2.2*v**.8+.2*x*x, 12.0-6.8*v)) for x in (-1+2*j/10 for j in range(11))] for v in (i/10 for i in range(11))])
-    belt('3f8a5a', 'd9d9d9', 12.3, .6, .3)
-    sculpt.group = 'Pelvis'
-    for s in sides:
-        sculpt.group = 'Trousers%d' % s; x = 2.2*s
-        line(pe.tone['skin'], [(x*.95, .7, 11.2, 0), (x*.95, .7, 10.4, 1.9, 2.1), (x, .55+.15*s, 8.4, 1.85, 2.0), (x*1.05, .4+.3*s, 6.6, 1.65, 1.8), (x*1.08, .41+.45*s, 5.2, 1.7, 1.9), (x*1.08, .41+.48*s, 4.8, 0)], X, 20, 3)
-    arms('6f5ad0', 'short', '9a8af0', r=1.12, puff=1.28)
-    boots('7a5a1c', '2a1c08', 'b5924a')
+            q = tau*(j+.5*k_)/n; ph = rnd.random()*tau; d = V((sin(q), -cos(q), 0)); w = V((cos(q), sin(q), 0)); up = z1+.5*rnd.random()
+            pts = [(*(V((0, .3, 0))+d*(4.5+.55*u**1.5+.15*k_)+w*.28*sin(ph+u*5)+Z*(z0+(up-z0)*u)), .95*(.75+.25*sin(pi*u)), .70) for u in (0, .2, .4, .6, .8, 1)]
+            line((h, hl, h, hd)[(j*3+k_) % 4], [(*(V(pts[0][:3])-Z*.6-d*.3), 0)]+pts+[(*(V(pts[-1][:3])+Z*.45-d*.15), .60, .48), (*(V(pts[-1][:3])+Z*.72-d*.35), 0)], w, 9, 2)
+    for j in range(13):                                   # whorls on the flat top
+        r = 3.7*sqrt((j+.5)/13); q = j*2.4; o = V((r*sin(q), .3-r*cos(q), 33.65-.03*r*r)); line((h, hl, h)[j % 3], [(*(o+V((.95*cos(a), .95*sin(a), .10*a-.1))), 0 if a in (0, 5) else .85, .6) for a in (0, 1, 2, 3, 4, 5)], Z, 8, 3)
+    beard_short('3c2210', h)
+    sculpt.group = 'Hat'                                  # the patch over his RIGHT eye, strap aslant over the forehead and under the ear
+    g = [[face(-1.95-1.36*r*cos(q), 25.45+1.10*r*sin(q)-.14*r*r*sin(q)**2, .40+.16*(1-r*r)) for q in (tau*j/24 for j in range(25))] for r in (.02, .4, .75, 1)]
+    patch('1a1518', [w[::-1] for w in g]); line('3c2e2a', [(*q, .10, .08) for q in g[-1]], Y, 7, 1)
+    line('241c1e', [(*scalp(a, 1, z, .22 if abs(a) < 50 else .5), .27, .12) for a, z in ((-30, 26.3), (-18, 27.0), (-2, 27.9), (18, 28.7), (38, 29.3), (62, 29.4), (92, 28.6), (130, 27.4), (175, 26.2), (-150, 25.2), (-115, 24.6), (-84, 24.5), (-58, 24.9), (-46, 25.3))], Z, 8, 3)
+    trunk_shape(1.18, .98, belly=.10, chest=.9)
+    shirt(pe.tone['skin'], 11.25, fold=.02)               # bare breast in the open waistcoat
+    sculpt.group = 'Shirt'
+    for q in sides: line(blend_(pe.tone['skin'], pe.tone['shade'], .45), [(*around(q*.10, 16.0, .02), 0), (*around(q*.35, 15.7, .04), .10), (*around(q*.72, 16.1, .02), 0)], Y, 6, 3)
+    for i in range(9): x = -.32+.08*i; line('4a2a12', [(*around(x, 17.9-.25*(i % 3), .03), 0), (*around(x+.03, 17.3-.25*(i % 3), .10), .06), (*around(x-.02, 16.8-.25*(i % 3), .04), 0)], X, 5, 2)
+    vest('c08a2c', .62, 10.6, d=.40, edge='7a5214')
+    sculpt.group = 'Collar'; line('e0b050', [(*around(t, 20.2-2.6*max(0, cos(t))**1.6, .55), .52, .30) for t in (tau*i/40 for i in range(41))], Z, 10, 1)      # golden border round the wide neck
+    skirt('5a50d0', 12.0, 7.4, (4.1, 3.35), (5.0, 4.5), 7, .22, '342a86', .7)
+    sculpt.group = 'Apron'; g = [[V(((1.55+.35*v)*x, -3.45-1.5*v**.8+.25*x*x, 11.9-6.0*v-.35*x*x*v)) for x in (-1+2*j/12 for j in range(13))] for v in (i/12 for i in range(13))]
+    patch('9a6e1e', g, lambda a, b: .84+.16*sin(b*11)); patch('5e4210', [[q+Y*.2 for q in w][::-1] for w in g], lambda a, b: .6); line('c89a3c', [(*q, .13, .12) for q in [w[0] for w in g]+g[-1][1:]+[w[-1] for w in g[::-1]][1:]], Y, 6, 1)
+    belt('24583c', 'c8ccd0', 12.2, .72, .34)
+    sculpt.group = 'Pelvis'; body('342a86', [(8.8, 0, .6, 0, 0), (8.85, 0, .6, 3.2, 2.7), (10.4, 0, .6, 3.8, 3.1), (11.9, 0, .55, 3.8, 3.1), (12.0, 0, .55, 0, 0)], 28)
+    for q in sides:
+        sculpt.group = 'Trousers%d' % q; x = 2.2*q; line(pe.tone['skin'], [(x*.95, .7, 11.2, 0), (x*.95, .7, 10.4, 1.9, 2.1), (x, .55+.15*q, 8.4, 1.85, 2.0), (x*1.05, .4+.3*q, 6.6, 1.6, 1.75), (x*1.08, .41+.45*q, 5.0, 1.72, 1.95), (x*1.08, .41+.48*q, 3.6, 1.4, 1.5), (x*1.08, .41+.48*q, 3.0, 0)], X, 20, 3)
+    arms('5a50d0', 'short', '9aa0aa', r=1.14, puff=1.24)
+    slippers('8a6416', 'c89a3c', '3c2808')
 
 
-def pk_w(): return pe.pk.ring(25)[1]
-def mouth_again(): pe.mouth('smile', 'c8283c')
+def blend_(a, b, k): return pe.blend(a, b, k)
+
+
+def beard_short(c, light):
+    """close beard round mouth and chin with a moustache"""
+    sculpt.group = 'Beard'
+    g = [[pe.sock(1 if x >= 0 else -1, abs(x)*(1-.10*v), max(20.86, 22.05-1.2*v-.05*x*x*(1-v)), .06+.16*sin(pi*min(1, v*1.1+.05))) for x in (-2.3+4.6*j/22 for j in range(23))] for v in (i/8 for i in range(9))]
+    patch(c, g, lambda a, b: .78+.22*abs(sin(b*28)))
+    for q in sides: line(c, [(q*.05, *pe.sock(1, .05, 23.35, .10)[1:], 0), (q*.6, *pe.sock(1, .6, 23.25, .22)[1:], .34, .30), (q*1.35, *pe.sock(1, 1.35, 22.95, .20)[1:], .30, .26), (q*2.0, *pe.sock(1, 2.0, 22.3, .14)[1:], .20, .18), (q*2.35, *pe.sock(1, 2.35, 21.6, .06)[1:], 0)], Z, 10, 4)
+
+
+def slippers(c, cl, sole):
+    """big soft shoes whose points curl up"""
+    for q in sides:
+        sculpt.group = 'Boot%d' % q; x, y = 2.39*q, .41+.48*q
+        with pe.Skin(.15, 5, 1500): egg(c, (x, y+.2, 1.9), (2.1, 2.5, 1.9), n=20, r=12); limb(c, [(x, y-.8, 1.7, 1.95), (x+.25*q, y-3.6, 1.5, 1.75), (x+.45*q, y-5.6, 1.6, 1.15), (x+.5*q, y-6.8, 2.5, .7), (x+.5*q, y-6.9, 3.5, .4)], 18, 4); limb(c, [(x, y, 2.6, 1.7), (x, y, 3.8, 1.75)], 18)
+        band(cl, V((x, y, 4.1)), Z, 1.72, .42, .26, 26, 8)
+        line(sole, [(x, y+2.2, .30, 0), (x, y+1.8, .28, 1.4, .28), (x, y-.4, .28, 1.95, .28), (x+.25*q, y-3.6, .28, 1.8, .28), (x+.4*q, y-5.6, .45, 1.0, .25), (x+.45*q, y-6.4, .9, 0)], X, 14, 3)
 
 
 # ---- dwarfs -------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -295,62 +322,6 @@ def cast(r):
     return lambda f: dress(r, r.solve(play(keys, f)), 0., (0, 0), None, (.02*sin(f*.2), .02*sin(f*.15)))
 
 
-# ---- Zak: horned, winged fighter ---------------------------------------------------------------------------------------------------------------------------------------------------------
-def zak():
-    people(skin='3f7a52', warm='2f6040', shade='1d4229', deep='101c14', lean=.9)
-    head(dict(iris=('5a2a08', 'f0a82c', '140c08'), tilt=.55, low=.42, high=.48, lid=.40), dict(tint='24482f', z=27.0, r=.50, inner=-.38, outer=.45, arch=.0, x1=3.9), None, None, None, None, None, 2.5)
-    g, gl, gd = '3f7a52', '6aa67a', '1f4a30'; go, gol = 'b5742a', 'f0b04a'
-    sculpt.group = 'Head'                                 # muzzle with fangs
-    with pe.Skin(.14, 5, 1500):
-        egg(g, (0, -5.0, 23.3), (2.5, 2.0, 1.7), n=22, r=14); egg(g, (0, -4.6, 21.8), (2.2, 1.9, 1.1), n=18, r=12); egg(g, (0, -6.2, 24.2), (1.15, .9, .75), n=14, r=9)
-    line('140c0a', [(*(V((x, -6.9+.20*x*x, 22.75+.10*x*x))), 0 if abs(x) == 2.2 else .13) for x in (-2.2, -1.5, -.7, 0, .7, 1.5, 2.2)], Z, 7, 2)
-    for s in sides:
-        egg('140c0a', (s*.42, -7.0, 24.25), (.24, .2, .18), n=9, r=6)
-        pe.spike('f0e6cc', V((s*1.35, -6.35, 22.6)), V((0, -.15, 1)), .30, 1.2, 10); pe.spike('f0e6cc', V((s*.75, -6.6, 23.0)), V((0, -.1, -1)), .22, .8, 10)
-        line('8e9296', [(s*2.9, -.6, 30.2, 0), (s*3.2, -.6, 30.6, 1.05), (s*4.4, -.4, 32.6, .9), (s*4.9, -.4, 35.0, .66), (s*4.4, -.6, 37.4, .38), (s*3.9, -.8, 38.9, 0)], Y, 16, 4)     # horns
-        for q in (.25, .42, .58): band('5c6064', V((s*(3.3+1.7*q*1.4), -.5, 30.6+6.8*q)), V((s*.35*(1-q*1.6), 0, 1)), .98-.62*q, .10, .09, 16, 6)
-        line(g, [(s*4.0, -.4, 25.4, 0), (s*4.6, -.2, 25.9, .8, .4), (s*6.0, .9, 26.8, .6, .3), (s*7.2, 2.0, 27.8, 0)], Y, 12, 3)
-    sculpt.group = 'Hair'                                 # scaly crest over head and nape
-    for r_ in range(6):
-        for j in range(-3-r_ % 2+1, 4):
-            t = 180*0+(j+.5*(r_ % 2))*26; p = scalp(180+t if r_ > 1 else t*1.0, (.18, .38, .32, .55, .75, .95)[r_], 23, .25); e = scalp(180+t if r_ > 1 else t, (.40, .62, .58, .80, 1.0, 1.0)[r_], 21.4 if r_ == 5 else 23, .75)
-            lock([p, p.lerp(e, .5)+(p-pe.C).normalized()*.7, e+(e-pe.C).normalized()*.35], 1.15, (g, gl, gd)[(j+r_) % 3], .4, V((0, 1, 0)) if r_ < 2 else X, 8, 3, .7)
-    trunk_shape(1.16, .98)
-    shirt(g, 11.2, fold=.03)
-    sculpt.group = 'Metal_Chest'                          # grey mail on the breast, golden bands over the belly
-    n = 40
-    for i, z in enumerate((19.2, 18.3, 17.4, 16.5)):
-        line('9a9ea2' if i % 2 else '74787e', [(*around(a, z, .22), .55, .26) for a in (tau*j/n for j in range(n+1))], Z, 9, 1)
-    for i, z in enumerate((15.3, 14.2, 13.1)):
-        line(go if i % 2 else gol, [(*around(a, z-.35*max(0, cos(a)), .26), .66, .30) for a in (tau*j/n for j in range(n+1))], Z, 10, 1)
-    egg(gol, around(0, 17.6, .7), (.9, .4, .9), n=16, r=10)
-    pauldrons('8e9296', gol, 2.7, 1); belt('6a3c14', gol, 12.0, .7)
-    skirt('9a9a98', 12.0, 6.6, (4.2, 3.5), (5.6, 5.1), 11, .45, '6e6e6e', .7)
-    sculpt.group = 'Pelvis'; body(gd, [(9.0, 0, .6, 0, 0), (9.05, 0, .6, 3.0, 2.6), (11.8, 0, .55, 3.8, 3.1), (11.9, 0, .55, 0, 0)], 26)
-    for s in sides:
-        sculpt.group = 'Trousers%d' % s; x = 2.3*s
-        line(g, [(x*.95, .7, 11.2, 0), (x*.95, .7, 10.2, 2.1, 2.3), (x, .55+.15*s, 8.4, 2.0, 2.2), (x*1.02, .4+.3*s, 6.6, 1.7, 1.85), (x*1.04, .41+.45*s, 4.8, 1.5, 1.6), (x*1.04, .41+.48*s, 3.0, 1.4, 1.5), (x*1.04, .41+.48*s, 2.6, 0)], X, 20, 3)
-        sculpt.group = 'Metal_Greave%d' % s
-        for i in range(4): band((go, gol)[i % 2], V((x*1.04, .41+.46*s, 3.7+.95*i)), Z, 1.75+.12*i, .46, .26, 26, 8)
-        sculpt.group = 'Boot%d' % s                      # clawed feet
-        with pe.Skin(.16, 5, 1300):
-            egg(g, (x*1.04, .2+.48*s, 1.6), (1.8, 2.4, 1.5), n=18, r=12)
-            for tx, ty in ((-1.35, -4.0), (0, -4.7), (1.35, -4.0)): limb(g, [(x*1.04+tx*.5, -1.2+.48*s, 1.4, 1.1), (x*1.04+tx, ty+.48*s, .95, .85)], 14, 3)
-        for tx, ty in ((-1.35, -4.0), (0, -4.7), (1.35, -4.0)): pe.spike('d8d2c0', V((x*1.04+tx, ty-.65+.48*s, 1.0)), V((tx*.12, -1, -.45)), .42, 1.3, 10)
-    arms(None, 'bare', r=1.22, hand=g); bracers(go, gol, 1.75)
-    sculpt.group = 'Wings'                                # folded: they stand up beside the head and hang down to the heels like a cloak
-    for s in sides:
-        root = V((s*2.4, 3.8, 18.8)); wrist = V((s*6.4, 7.0, 30.6)); tips = [V((s*8.6, 6.4, 12.0)), V((s*7.6, 8.6, 5.6)), V((s*5.2, 9.8, 2.6)), V((s*2.4, 9.6, 4.6)), V((s*1.0, 6.6, 9.0))]
-        limb(gd, [(*root, 1.0), (*root.lerp(wrist, .5)+V((s*1.0, .8, 0)), .85), (*wrist, .8)], 12, 4); pe.spike('8e9296', wrist, V((s*.1, -.2, 1)), .55, 2.4, 10)
-        fingers = [[wrist.lerp(q, u)+V((s*1.3, .9, 0))*sin(pi*u)*(1-.15*i) for u in (k_/8 for k_ in range(9))] for i, q in enumerate(tips)]
-        for fi in fingers: line(gd, [(*fi[0], 0)]+[(*q, .42*(1-.6*i/8)) for i, q in enumerate(fi[1:-1])]+[(*fi[-1], 0)], X, 9, 2)
-        for a, b in zip(fingers, fingers[1:]):
-            grid = []
-            for i in range(9):
-                u = i/8; grid.append([a[i].lerp(b[i], v)+V((0, -.5, .0))*sin(pi*v)*u+V((0, 0, 2.2*u*u))*sin(pi*v) for v in (j/6 for j in range(7))])
-            patch('2f6a48', grid, lambda x, y: .75+.25*x); patch('8a5a2c', [[q-V((0, .16, 0)) for q in r_][::-1] for r_ in grid], lambda x, y: .8)
-
-
 figure = tb.figure
 def f(name, build, **k): figure(name, build, folder='castle_folk', **k)
 f('Soldier', soldier, own=own_castle, metal=METAL, walk=dict(swing=.8), shares={'Metal_Chest': .6})
@@ -358,10 +329,9 @@ f('Dexter', champion('5f8a88', '9cbcb6', '2c4a4c', 'c98a4a', 'b0342c', 'd9685a',
 f('Arthur', champion('b52a2c', 'e0605a', '5a1216', 'd9b43c', '2f9a3c', '74cc5a', '6a1418'), own=own_castle, metal=METAL, walk=dict(swing=.6, clear=.34), shares={'Metal_Helmet': .6})
 f('Moralis', moralis, walk=dict(swing=.55, sway=1.2), stand=dict(look=.12), stride=.62, skirt_=(12.0, 2.6))
 f('Lara', lara, walk=dict(swing=.8, sway=1.3), skirt_=(11.9, 2.6))
-f('Madame_Yard', yard, walk=dict(swing=.8, sway=2.0), stand=dict(look=.12), stride=.75, skirt_=(12.4, 5.8), height=H*1.08)
+f('Shopkeeper', shopkeeper, walk=dict(swing=.9, sway=1.5), stand=dict(look=.12), skirt_=(12.0, 7.4), height=H*1.04)
 f('Dwarf', dwarf('b5742a', '6a3c14', 'b0342c', '6a3c14', '5a3418', '3f7a52', TAN), height=H*.78, walk=dict(sway=1.5, swing=1.0), stride=.9)
 f('Gnome', dwarf('a83a18', '3a3030', '2a7ac4', '34323a', '3a2820', '8a3c10', dict(skin='d9743a', warm='c25c2a', shade='8a3c18', deep='3a1a0c')), height=H*.78, walk=dict(sway=1.5, swing=1.0), stride=.9)
 f('Dwarf_Woman', dwarf('b5742a', '6a3c14', 'e0bc1c', '6a4a1c', '35a83a', '3f7a62', FAIR, True), height=H*.76, walk=dict(sway=1.6, swing=.9), stride=.85)
 f('Skeleton_Priest', bone_priest, walk=dict(swing=.3), stride=.45, skirt_=(12.0, .5))
 f('Mir', mir, walk=dict(swing=.35), stride=.45, skirt_=(12.0, .7), height=H*1.02, clips=lambda r: [('Cast', 60, cast(r))])
-f('Zak', zak, own=own_castle, metal=METAL, walk=dict(swing=.8, sway=1.4, clear=.40), height=H*1.14, skirt_=(12.0, 6.6))

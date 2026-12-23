@@ -283,6 +283,7 @@ def save(r, clips, pictures=None, size=(300, 330), width=None, marks=None, cross
         c = (0, -.5, r.H*.5); w = width or r.H*1.45; A = next((q for q in clips if q[0].startswith('Attack')), None)
         P = [('a', 'Stand', 0, -28, 10), ('b', 'Stand', 60, 150, 14)]+([('c', 'Walk', 2, 60, 8)] if any(q[0] == 'Walk' for q in clips) else [])
         if A: P += [('d%d' % i, A[0], f, -30, 12) for i, f in enumerate((pictures or [A[1]//4, A[1]//2]))]
+        if os.environ.get('PIC') == 'v': return r.pictures(base/('%s/moves/frames' % r.folder), [(r.name+'_spiel', 'Stand', 0, 45, 30, c, w), (r.name+'_spielr', 'Stand', 0, 225, 30, c, w), (r.name+'_vorn', 'Stand', 0, 0, 5, c, w), (r.name+'_kopf', 'Stand', 0, 25, 8, info.get('face', (0, -3, r.H*.82)), info.get('facew', r.H*.5))], (420, 420))
         P = [q for q in P if not os.environ.get('PIC') or q[0] in os.environ['PIC'].split(',')]
         r.pictures(base/('%s/moves/frames' % r.folder), [(r.name+'_'+q[0], *q[1:], c, w*(1.15 if q[0].startswith('d') else 1)) for q in P], size)
 
@@ -326,5 +327,6 @@ def ship(c, clips, scaled=(), pictures=None, size=(300, 300), width=None, marks=
     c.save(base/('game/near/%s/%s.glb' % (c.folder, c.name)), base/('%s/moves/%s.blend' % (c.folder, c.name)), **(marks or {}))
     if '--preview' in sys.argv:
         w = width or c.H*1.5; o = centre or (0, 0, c.H*.5); P = pictures or [('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 150, 14), ('c', clips[1][0], clips[1][1]//3, 60, 8), ('d0', clips[-1][0], clips[-1][1]//3, -30, 12), ('d1', clips[-1][0], clips[-1][1]//2, -30, 12)]
+        if os.environ.get('PIC') == 'v': return c.pictures(base/('%s/moves/frames' % c.folder), [(c.name+'_spiel', 'Stand', 0, 45, 30, o, w), (c.name+'_spielr', 'Stand', 0, 225, 30, o, w), (c.name+'_vorn', 'Stand', 0, 0, 5, o, w), (c.name+'_kopf', 'Stand', 0, 25, 8, info.get('face', o), info.get('facew', w*.5))], (420, 420))
         P = [q for q in P if not os.environ.get('PIC') or q[0] in os.environ['PIC'].split(',')]
         c.pictures(base/('%s/moves/frames' % c.folder), [(c.name+'_'+q[0], *q[1:], o, w) for q in P], size)

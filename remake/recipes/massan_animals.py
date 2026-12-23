@@ -328,6 +328,9 @@ def motion(u, walking, chicken):
     return m
 
 
+no_shade = ()                         # groups whose faces cast no contact shade (thin lines painted on the skin: they would darken the skin points under them, and long triangles carry that up as a smear)
+
+
 def paint(me):
     # One painted strip per tint. Its vertical axis encodes the baked
     # shading, keeping even the small dark features independent of COLOR_0.
@@ -359,7 +362,7 @@ def paint(me):
     me.materials.append(mat)
     uv = me.uv_layers.new()
     mapping = []
-    tree = BVHTree.FromPolygons(coords,faces)
+    tree = BVHTree.FromPolygons(coords,[f for f in faces if weights[f[0]] not in no_shade] if no_shade else faces)
     directions = [V((sqrt(1-z*z)*cos(i*2.4),sqrt(1-z*z)*sin(i*2.4),z))
                   for i in range(24) for z in [(i+.5)/12-1]]
     for v in me.vertices:
