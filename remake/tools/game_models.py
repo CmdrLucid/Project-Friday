@@ -58,6 +58,7 @@ FILES += ['town_things/%s.glb' % f for f in ('Church', 'Church_Path', 'Drawbridg
 FILES += [N + 'kayla/Kayla.glb']
 # harbour of Mercator (user 2026-12-23: 'passt' to all of it except the figurehead; the ship waits for the new one)
 FILES += ['harbour_things/%s.glb' % f for f in ('Dock_Hut', 'Dock_Crate', 'Crate_Shed', 'Pier_Straight', 'Pier_Short', 'Pier_End')]
+FILES += ['ship/Ship.glb']      # with the new figurehead (user 2026-12-23: 'yes passt gut')
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()

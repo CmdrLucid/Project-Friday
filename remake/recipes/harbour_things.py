@@ -1,6 +1,6 @@
 """THINGS OF THE MERCATOR HARBOUR (rooms 641 to 644 docks, 493 to 496 pier).   python3 remake/tools/build_asset.py harbour_things [ONLY=Name WIDE=200 TURN=180]
 Measured in the light recipes pavilion_641 / crate_shed_641 / pier_496 (footprints, eaves, stacks = collision map); front to -y, +x = east.
-Dock_Hut: log hut on stilts, 63.5 x 63.5, origin = middle of the floor (game 751, 559, 17.5; the water lies 9.5 lower, the stilts go on to -20).  Two sides open (south, east), log walls north and west.
+Dock_Hut: log hut on stilts, 63.5 x 63.5, origin = middle of the floor (game 751, 559, 17.5; the water lies 20 lower, the stilts go on to -34).  Two sides open (south, east), log walls north and west.
 Dock_Crate: 16 x 16 x 16, origin on the ground.   Crate_Shed: the wall of crates under the thatched roof, origin = game (864, 336, 16); only faces that can be seen are built.
 Pier_Straight: 32 wide, 64 long (along y), one pair of posts in the middle; Pier_Short: 32 long without posts; Pier_End: the platform 48 x 32 with four square board frames (joins at its +y side).
   Deck top z 0, posts down to -24; pieces lie edge to edge every 64 / 32."""
@@ -87,7 +87,7 @@ def hut():
     for sx in (-1, 1):
         for sy in (-1, 1):
             for k in range(n): log_ring(P, W / 2 - bulge, W / 2 - bulge, k * h, h, bulge, s, sx * c, sy * c, sides=[q for q in range(4) if not (q == 2 and sy > 0) and not (q == 3 and sx < 0)])
-            log(P, (sx * c, sy * c, -20), (sx * c, sy * c, -4.6), 3.5, postw(P), 14); P.board(sx * c - 6.4, sx * c + 6.4, sy * c - 6.4, sy * c + 6.4, -4.9, 0.0, "dark", "x", 0.5)
+            log(P, (sx * c, sy * c, -34), (sx * c, sy * c, -4.6), 3.5, postw(P), 14); P.board(sx * c - 6.4, sx * c + 6.4, sy * c - 6.4, sy * c + 6.4, -4.9, 0.0, "dark", "x", 0.5)
     for k in range(n):                 # closed walls north and west: whole logs from corner to corner, round on the inside too
         log_ring(P, A - bulge, A - bulge, k * h, h, bulge, s, sides=(2, 3)); z = (k + 0.5) * h; q = A - 5.2; log(P, (-A + W - 2.5, q, z), (A - W + 2.5, q, z), h / 2 + 0.05, s, 10, cap=0.1); log(P, (-q, A - W + 2.5, z), (-q, -A + W - 2.5, z), h / 2 + 0.05, s, 10, cap=0.1)
     log_ring(P, A - 1.7, A - 1.7, H, 5.92, 1.9, s, seg=8); i = A - 5.5                                       # the beam all round under the eave, inside it a ceiling

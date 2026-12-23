@@ -88,6 +88,93 @@ void fragment() {
 	ROUGHNESS = 0.1;
 }
 """
+# The sea (2026-12-23, harbour of Mercator): material flow_sea on a flat piece (recipes/harbour_ground.py Sea_128). Everything is reckoned from the place in the world, so pieces join without a seam.
+# Colours and the short level glints after the drawing of 641; foam wherever something stands in the water (depth picture); near the wall one sees a little way down.
+const SEA := """
+shader_type spatial;
+render_mode cull_back, depth_draw_always, specular_schlick_ggx;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat_disable;
+varying vec3 at;            // place in units of the game (16 = one cell)
+varying float unit;         // size of such a unit in the world
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float swell(vec2 p) {       // long low waves
+	return sin(p.y * 0.105 + sin(p.x * 0.031) * 1.3 + TIME * 0.80) * 0.55 + sin(p.y * 0.061 - p.x * 0.043 + TIME * 0.57) * 0.45;
+}
+float ripple(vec2 p) {      // small ones, drawn out along the crests
+	return noise(vec2(p.x * 0.085 + TIME * 0.10, p.y * 0.30 + TIME * 0.42)) * 0.6 + noise(vec2(p.x * 0.19 - TIME * 0.16, p.y * 0.62 - TIME * 0.30)) * 0.4;
+}
+vec2 turned(vec2 q) { return vec2(q.x - q.y, q.x + q.y) * 0.70711; }     // crests run level across the picture as drawn
+void vertex() {
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	unit = length(MODEL_MATRIX[0].xyz);
+	at = w / unit;
+	VERTEX.y += swell(turned(at.xz)) * 0.55;
+}
+void fragment() {
+	vec2 p = turned(at.xz);
+	float s = swell(p);
+	float e = 0.9;
+	float r0 = ripple(p);
+	vec2 g = vec2(ripple(p + vec2(e, 0.0)) - r0, ripple(p + vec2(0.0, e)) - r0) / e;
+	g += vec2(0.0, swell(p + vec2(0.0, e)) - s) / e * 0.35;
+	g = vec2(g.x + g.y, g.y - g.x) * 0.70711;                               // back into the world
+	float dist = length(VERTEX);
+	vec3 n = normalize(vec3(-g.x * 0.62, 1.0, -g.y * 0.62));
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	// what lies behind the water: how far below its surface
+	vec2 bend = g * 0.010 / max(1.0, dist * 0.10);
+	float d = texture(depth_tex, SCREEN_UV + bend).r;
+	vec4 v = INV_PROJECTION_MATRIX * vec4((SCREEN_UV + bend) * 2.0 - 1.0, d, 1.0);
+	v.xyz /= v.w;
+	if (v.z > VERTEX.z) {                                                    // something before the water: do not mirror it into it
+		bend = vec2(0.0);
+		d = texture(depth_tex, SCREEN_UV).r;
+		v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
+		v.xyz /= v.w;
+	}
+	vec3 behind = (INV_VIEW_MATRIX * vec4(v.xyz, 1.0)).xyz / unit;
+	float deep = max(0.0, at.y - behind.y);
+	// the two blues of the drawing in level bands
+	float band = smoothstep(0.42, 0.60, r0 + s * 0.05);
+	vec3 c = mix(vec3(0.004, 0.066, 0.135), vec3(0.022, 0.150, 0.250), band);
+	c = mix(c, vec3(0.035, 0.20, 0.29), smoothstep(0.45, 1.0, s) * 0.35);
+	// short glints, each in its own field, come and go
+	float glint = 0.0;
+	float spark = 0.0;
+	for (int k = 0; k < 2; k++) {
+		vec2 q = p / vec2(17.0, 8.5) + float(k) * vec2(0.5, 0.37) + vec2(TIME * 0.030, TIME * 0.045);
+		vec2 f = floor(q);
+		float a = h21(f + float(k) * 7.0);
+		vec2 o = (fract(q) - vec2(0.30 + 0.40 * a, 0.30 + 0.40 * h21(f + 3.1))) * vec2(17.0, 8.5);
+		o.y += sin(o.x * 0.7 + a * 6.0) * 0.35;
+		float on = smoothstep(0.25, 0.8, sin(TIME * (0.7 + a) + a * 40.0));
+		float len = 1.6 + 2.6 * h21(f + 9.7);
+		glint += on * smoothstep(1.0, 0.55, length(vec2(o.x / len, o.y / 0.50)));
+		spark += on * smoothstep(0.42, 0.12, length(o - vec2(len + 0.9, -0.7)));
+	}
+	float near = smoothstep(60.0, 18.0, dist);
+	c = mix(c, vec3(0.10, 0.62, 0.90), clamp(glint, 0.0, 1.0) * 0.80 * near);
+	c = mix(c, vec3(0.80, 0.92, 0.96), clamp(spark, 0.0, 1.0) * 0.6 * near);
+	vec3 below = texture(screen_tex, SCREEN_UV + bend).rgb * vec3(0.50, 0.80, 0.88);
+	c = mix(below, c, smoothstep(0.0, 13.0, deep) * 0.75 + 0.25);
+	// foam: a light line at the wall that breathes, loose flakes before it
+	float lap = 1.5 + 0.9 * sin(TIME * 1.15 + noise(at.xz * 0.09) * 6.0) + 0.5 * s;
+	float flakes = noise(at.xz * 0.55 + vec2(TIME * 0.25, -TIME * 0.18)) * 0.6 + noise(at.xz * 1.35 - TIME * 0.2) * 0.4;
+	float foam = smoothstep(lap, lap * 0.45, deep + (flakes - 0.5) * 1.6);
+	foam = max(foam, smoothstep(0.58, 0.72, flakes) * smoothstep(5.5 + lap, 1.0, deep) * 0.75);
+	c = mix(c, vec3(0.62, 0.86, 0.93), clamp(foam, 0.0, 1.0) * 0.88);
+	ALBEDO = c * 0.66;                      // part of the colour shines by itself: the shadow of the ship stays blue-green water, no violet hole
+	EMISSION = c * 0.30;
+	ROUGHNESS = mix(0.24, 0.8, clamp(foam, 0.0, 1.0));
+	SPECULAR = 0.26;
+}
+"""
+static var sea: Shader
 static var stream: Shader
 static var rings: Shader
 
@@ -156,6 +243,23 @@ static func fit(model: Node3D) -> void:
 				var j := ShaderMaterial.new()
 				j.shader = stream
 				m.set_surface_override_material(i, j)
+				continue
+			if old != null and old.resource_name == "flow_sea":
+				if sea == null:
+					sea = Shader.new()
+					sea.code = SEA
+				var w := ShaderMaterial.new()
+				w.shader = sea
+				m.set_surface_override_material(i, w)
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				continue
+			if old is StandardMaterial3D and old.resource_name == "harbour_cobble":      # laid on by the place in the world: the stones run on over every joint, however the piece is turned
+				var g: StandardMaterial3D = old.duplicate()
+				g.uv1_triplanar = true
+				g.uv1_world_triplanar = true
+				g.uv1_scale = Vector3.ONE * 0.25          # 64 units = 4 cells = one picture
+				g.resource_name = "harbour_cobble"
+				m.set_surface_override_material(i, g)
 				continue
 			if old == null or not LOOK.has(old.resource_name):
 				continue
