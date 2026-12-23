@@ -69,6 +69,7 @@ def play(keys, f):
 
 
 class Rig:
+    SOLE = .8                                             # how high the sole of a foot reaches; more for big round toes, else they dip into the ground
     def __init__(self, name, man, rest, hipc, waist, neck, skin, extra=(), weapon=None, foot='Foot%d', others=()):
         """skin(group, p) -> {bone: weight}; extra = [(bone, head, tail, parent)]; others = [(object, bone)] = more objects, each on one bone; weapon = object that hangs on the bone Weapon"""
         self.name, self.man, self.weapon, self.waist, self.neck = name, man, weapon, waist, neck
@@ -121,7 +122,7 @@ class Rig:
                 ob.parent = rig
                 ob.modifiers.new('Pose', 'ARMATURE').object = rig
         self.feet = {n: foot % s for n, s in SIDES.items()}
-        self.soles = {n: [v.co-self.legs[n][2] for v, g in zip(man.data.vertices, self.kind) if g == self.feet[n] and v.co.z < .8] for n in self.legs}
+        self.soles = {n: [v.co-self.legs[n][2] for v, g in zip(man.data.vertices, self.kind) if g == self.feet[n] and v.co.z < self.SOLE] for n in self.legs}
         self.FREE = {'.L': 10., '.R': 5.}
         self.BASE = dict(hip=(0, 0, 0), hipr=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), headp=(0, 0, 0), knee=(0, -1, 0),
                          l=(2.6, -1, -10), lp=(1, .8, -.2), r=(-2.6, -1, -10), rp=(-1, .8, -.2), g=None, d=(0, 0, 1))

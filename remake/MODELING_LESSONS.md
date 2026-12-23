@@ -210,3 +210,12 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - **Hewn stone:** hull of points on a rounded box, dissolve flat, bevel, then inset every side: its inner points lie in the plane, smooth shading leaves it flat (`stone` in monsters.py golem).
 - **No crocodile for a dragon:** short deep snout, high brow, closed mouth, crest and cheek sails swept back; a row of outside teeth makes the crocodile.
 - **Importing a .glb for frame checks:** set the scene to 60 frames per second BEFORE the import, otherwise every frame number is wrong.
+- **Mouth and eyes seated by a ray hit the nose first** (2026-12-23, worm): start the ray between nose and face (`hit((x, y just before the face, z), Y)`), else teeth hang on the tip of the nose.
+- **`limb` / `line` with axis X along X collapses** (lips from side to side, a tail that bends aside): give axis Z, else there is a notch or a cut off tip.
+- **In a loop over the sides set `sculpt.group` at its START**: the last group of the first side (Foot-1) took half the rib cage of the skeleton along.
+- **A skull is no sphere and no sum of eggs** (user: 'realistische Schaedelform'): eggs leave a dent between forehead and back; one loft from front to back (`skull2`): steep forehead, narrow temples, highest and widest behind the middle.
+- **Dark blotches lie IN the skin**: flat eggs on a round back look like buttons; `spot` in manual_monsters.py projects a small patch onto the surface. Painted lines for the spine look like cracks, let the muscles make the furrow.
+- **A carried club or sword: arm hanging as in the rest pose, shaft about 60 degrees to the forearm** (forward and down). Elbow out + fist turned inwards = 'haelt er komisch'.
+- **Soles flat** (`monsterkit.legs(flat=)`): balls for toes touch the ground in points and the figure seems to float; big feet also need `info['sole']` higher, else the toes dip into the ground when walking.
+- **A searched arm in a loop** needs a run-up (`Moves.walk` warms up 14 frames): the search depends on its past, the loop jumped by half a unit.
+- **A broad blade must show its flat side in the stance** (edge aside), seen edge on it is a wire.

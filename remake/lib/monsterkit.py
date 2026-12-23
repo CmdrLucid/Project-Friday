@@ -46,7 +46,7 @@ def clay(group, c, parts, cell=.2, rounds=7, tris=5000):
     return k
 
 
-def legs(c, r=(2.4, 2.2, 1.6, 1.5, 1.1), foot='toes', size=1., toes=3, claw='d8d2c0', extra=None, tris=1500, foot_c=None, calf=.9, spread=.22):
+def legs(c, r=(2.4, 2.2, 1.6, 1.5, 1.1), foot='toes', size=1., toes=3, claw='d8d2c0', extra=None, tris=1500, foot_c=None, calf=.9, spread=.22, flat=0.):
     """thigh, shin, foot: toes (with claws), boot, steel (ringed, pointed) or None"""
     info['foot'] = True; info['shanks'] = {}
     fc = foot_c or c
@@ -59,7 +59,7 @@ def legs(c, r=(2.4, 2.2, 1.6, 1.5, 1.1), foot='toes', size=1., toes=3, claw='d8d
             limb(c, [(*K, r[2]), (*(K+d*.35), r[3]), (*(K+d*.75), (r[3]+r[4])/2), (*A, r[4])], 18)
             if calf: egg(c, K+d*.3+Y*r[3]*.35, (r[3]*calf, r[3]*calf, d.length*.24), n=16, r=10)
         info['shanks'][s] = k_
-        sculpt.group = 'Foot%d' % s
+        sculpt.group = 'Foot%d' % s; n0 = len(sculpt.mesh.coords)
         turn = M.Rotation(s*spread, 3, 'Z'); at = lambda x, y, z: V((A.x, A.y, 0))+turn@V((x*size, y*size, z*size))
         if foot == 'toes':
             T_ = {3: ((-1.7, -4.3), (0, -5.0), (1.7, -4.3)), 4: ((-2.0, -3.9), (-.7, -4.7), (.7, -4.6), (1.9, -3.8)), 2: ((-1.1, -4.6), (1.1, -4.6))}[toes]
@@ -77,10 +77,12 @@ def legs(c, r=(2.4, 2.2, 1.6, 1.5, 1.1), foot='toes', size=1., toes=3, claw='d8d
             for (y0, z0, w0, h0), (y1, z1, w1, h1) in zip(w, w[1:]):
                 p, q = V((0, y0, z0)), V((0, y1, z1))
                 line(fc, [(*at(*p), 0), (*at(*p.lerp(q, .02)), w0*1.04*size, h0*1.05*size), (*at(*p.lerp(q, 1.05)), w1*1.04*size, h1*1.04*size), (*at(*p.lerp(q, 1.15)), w1*.82*size, h1*.82*size), (*at(*p.lerp(q, 1.16)), 0)], turn@X, 20, 2)
+        if foot in ('toes', 'boot') and flat:             # a flat sole: round balls seem to float
+            for i in range(n0, len(sculpt.mesh.coords)): q = V(sculpt.mesh.coords[i]); sculpt.mesh.coords[i] = V((q.x, q.y, max(q.z, flat*size)))
 
 
-def arms(c, r=(1.9, 1.6, 1.3, 1.4, 1.0), hand='fist', size=1., grip=None, nail='cfc6a8', muscle=.8, tris=1700, hand_c=None, left=None):
-    """arms hang with a bent elbow; hand = fist or claw (open, fingers with claws), left = another kind for the left one; grip = radius of the shaft in the right fist"""
+def arms(c, r=(1.9, 1.6, 1.3, 1.4, 1.0), hand='fist', size=1., grip=None, nail='cfc6a8', muscle=.8, tris=1700, hand_c=None, left=None, both=False):
+    """arms hang with a bent elbow; hand = fist or claw (open, fingers with claws), left = another kind for the left one; grip = radius of the shaft in the right fist, both = the left fist is open for it too (see `second`)"""
     hc = hand_c or c; info['hands'] = {}
     for s in sides:
         a, e, w = arm_path(s); u, f = e-a, w-e; n = '.L' if s > 0 else '.R'
@@ -94,8 +96,9 @@ def arms(c, r=(1.9, 1.6, 1.3, 1.4, 1.0), hand='fist', size=1., grip=None, nail='
         d = f.normalized(); th = V((-s*.25 if s > 0 else .25, -1, 0)); th = (th-d*th.dot(d)).normalized()
         info['hands'][n] = (d, th)
         if kind == 'fist':
-            g = fk.fist(s, [a, e, w], th, V((s, 0, 0)), grip if grip and s < 0 else .10, 'Hand'+n, size, hc, nail)
+            g = fk.fist(s, [a, e, w], th, V((s, 0, 0)), grip if grip and (s < 0 or both) else .10, 'Hand'+n, size, hc, nail)
             if s < 0: info['grip'] = g
+            else: info['grip2'] = g-w
         elif kind == 'claw':
             sculpt.group = 'Hand'+n; pa = d.cross(th); pa = -pa if pa.x*s > 0 else pa
             with Skin(.12, 5, 1500):
@@ -198,6 +201,7 @@ def finish(name, folder, weapon=None, rigid={}, shares={}, metal=None, blend=Non
     if fk.EYES and any(g.name.startswith('Lid') for g in man.vertex_groups):
         ex += [('Lid'+n, fk.EYES[s][0]-d, fk.EYES[s][0]-d+fk.EYES[s][1], 'Head') for n, s in SIDES.items()]; info['eyes'] = {s: (q[0]-d, q[1]) for s, q in fk.EYES.items()}
     bz = blend or (J['waist'].z-1.8, J['waist'].z+1.8)
+    Rig.SOLE = info.get('sole', .8)
     r = Rig(name, man, rest, J['hips']-d, J['waist']-d, J['neck'], skin_of(rest, rigid, bz, neck or (J['neck'].z, 2.6), arms_in), ex, ob, 'Foot%d')
     kn, th = hd; tc = th.cross(kn); b = V(blade); r.blade = (kn*b.y*-1+tc*b.x+th*b.z).normalized() if ob else V((1, 0, 0))
     r.nigel(NIGEL, stride); r.folder = folder; r.L = (V(J['elbow'])-V(J['shoulder'])).length+(V(J['wrist'])-V(J['elbow'])).length
@@ -217,12 +221,30 @@ def lids(r, m, q=0.):
 def blink(f, at): return max(max(0, min(1, (f-b+4)/3)) if f < b else 1-step(b+1, b+7, f) for b in at)
 
 
+def second(r, m, off, pole=(1, .6, -.6), lean=.55):
+    """the left hand on the shaft too, `off` units from the right one along it (after the pose is solved); lean = how far (radians) the shaft may lie aslant in the fist"""
+    from rigkit import joint, arm_angles
+    S, E, W = r.arm['.L']; kn0, th0 = r.hands['.L']; q = m['Weapon']; d = (q.to_3x3()@r.hands['.R'][1]).normalized(); g = q@(r.rest_grip+r.hands['.R'][1]*off)
+    c3 = m['Chest'].to_3x3(); sh = m['Chest']@S; base = frame(th0, kn0).transposed(); L1, L2 = (E-S).length, (W-E).length; best = None
+    for a in range(-24, 25):                              # the elbow goes where the wrist is wrung least
+        po = M.Rotation(a*.055, 3, (g-sh).normalized())@(c3@V(pole)); kn = (g-sh).normalized()
+        for _ in range(10):
+            flat = (d-kn*d.dot(kn)).normalized(); hd = d.lerp(flat, min(1, lean/max(d.angle(flat), 1e-6))).normalized(); kk = kn-hd*kn.dot(hd)
+            hand = frame(hd, kk)@base; wr = g-hand@info['grip2']; v = wr-sh
+            if v.length > L1+L2-.05: wr = sh+v.normalized()*(L1+L2-.05)
+            el = joint(sh, wr, L1, L2, po); kn = (wr-el).normalized()
+        w = arm_angles(1, sh, el, wr, hand@kn0, hand@th0, c3@V((0, -1, 0))); c = .15*(a*.055)**2+sum((max(0, lo-w[n], w[n]-hi)/12)**2 for n, (lo, hi) in {'twist': (-80, 68), 'flex': (-42, 42), 'side': (-15, 30), 'back': (-180, 44), 'across': (-180, 34), 'hinge': (26, 180)}.items())
+        if best is None or c < best[0]: best = (c, wr, po, hand)
+    r.fold(m, '.L', *best[1:])
+
+
 class Moves:
     """the four clips; hold = (grip seen from the right shoulder, direction, pole) in standing and walking, None = empty hand hangs"""
-    def __init__(self, r, stoop=.05, hold=None, sway=1., heavy=0., swing=1., clear=.25, more=None, l=None, lp=None, edge=None, breath=1., head=0., wide=0., rr=None):
+    def __init__(self, r, stoop=.05, hold=None, sway=1., heavy=0., swing=1., clear=.25, more=None, l=None, lp=None, edge=None, breath=1., head=0., wide=0., rr=None, low=0.):
+        self.low = low                                    # how far he sinks into his knees
         self.r, self.stoop, self.hold, self.sway, self.heavy, self.swing, self.clear, self.more, self.edge, self.breath, self.head, self.wide = r, stoop, hold, sway, heavy, swing, clear, more or (lambda m, clip, f: None), edge, breath, head, wide
         self.l, self.lp = V(l) if l else r.L0['.L'], lp or tuple(r.P0['.L']); self.rr = V(rr) if rr else r.L0['.R']
-        a = dict(hip=(0, 0, -.25), chest=(stoop, 0, 0), head=(-stoop*.7+head, 0, 0), l=tuple(self.l), lp=self.lp)
+        a = dict(hip=(0, 0, -.25-low), chest=(stoop, 0, 0), head=(-stoop*.7+head, 0, 0), l=tuple(self.l), lp=self.lp)
         for w_, s in (('fl', 1), ('fr', -1)):
             q = list(r.BASE[w_]); q[0] += s*wide; a[w_] = tuple(q)
         if hold: a.update(g=tuple(hold[0]), d=tuple(hold[1]), rp=tuple(hold[2]), lean=.5, search='on', edge=edge or (0, -1, 0))
@@ -234,12 +256,16 @@ class Moves:
 
     def stand(self, f, N=180):
         t = (f % N)/N; b = (step(0, .42, t)-step(.46, 1, t))*self.breath; q = dict(self.POSE); a = tau*t; h = self.r.H/33
-        q['hip'] = (.18*h*sin(a), 0, -.25-.16*b); q['chest'] = (self.stoop-.05*b, 0, .02*sin(a)); q['head'] = (-self.stoop*.7+self.head+.04*b, 0, .10*sin(a+.5)); q['l'] = tuple(self.l+V((.18*b, -.10*b, .20*b))*h)
+        q['hip'] = (.18*h*sin(a), 0, -.25-self.low-.16*b); q['chest'] = (self.stoop-.05*b, 0, .02*sin(a)); q['head'] = (-self.stoop*.7+self.head+.04*b, 0, .10*sin(a+.5)); q['l'] = tuple(self.l+V((.18*b, -.10*b, .20*b))*h)
         if self.hold: q['g'] = tuple(V(self.hold[0])+V((-.12*b, 0, .22*b))*h); q['search'] = 'new' if f == 0 else 'on'
         else: q['r'] = tuple(self.rr+V((-.18*b, -.10*b, .20*b))*h)
         return self.done(self.r.solve(q), 'Stand', f, blink(f % N, (50, 131)))
 
     def walk(self, f):
+        if f == 0 and self.hold and not getattr(self, 'warm', False):          # the searched arm starts as it will end: no jump where the loop closes
+            self.warm = True
+            for q in range(-14, 0): self.walk(q)
+            self.warm = False
         r, w = self.r, self.r.w; C = w.CYCLE; m = w.moves[f % C]; a = tau*(f-w.first)/C; h = r.H/33
         mat = {b: M.Identity(4) for b in r.bones}
         hips = T(V((-.3*self.sway*sin(a+.3)*h, 0, -self.heavy*(.45+.35*sin(2*a+.5))*h)))@w.hips(f)@pivot(r.mid, ry(.035*self.sway*sin(a+.3)))
@@ -250,7 +276,7 @@ class Moves:
         c3 = chest.to_3x3()
         for n in SIDES:
             if n == '.R' and self.hold:
-                g, d, p = self.hold; r.reach(mat, chest@r.arm['.R'][0]+c3@(V(g)+V((0, .5*sin(a+pi/2), .3*cos(2*a)))*h), V(d)+V((0, -.06*sin(a+.6), 0)), c3@V(p), self.edge or (0, -1, 0), f == 0); continue
+                g, d, p = self.hold; r.reach(mat, chest@r.arm['.R'][0]+c3@(V(g)+V((0, .5*sin(a+pi/2), .3*cos(2*a)))*h), V(d)+V((0, -.06*sin(a+.6), 0)), c3@V(p), self.edge or (0, -1, 0), f == -14); continue
             u, v = w.arm(n, f, self.clear); S, E, W = r.arm[n]
             base_ = (c3@(V(self.l) if n == '.L' else V(self.rr))); sh = chest@S; el = sh+u*(E-S).length; wr = (el+v*(W-E).length)*self.swing+(sh+base_)*(1-self.swing); pole = el-(sh+wr)/2
             r.fold(mat, n, wr, pole if pole.length > .1 else V((0, 1, 0)))
@@ -283,7 +309,7 @@ def save(r, clips, pictures=None, size=(300, 330), width=None, marks=None, cross
         c = (0, -.5, r.H*.5); w = width or r.H*1.45; A = next((q for q in clips if q[0].startswith('Attack')), None)
         P = [('a', 'Stand', 0, -28, 10), ('b', 'Stand', 60, 150, 14)]+([('c', 'Walk', 2, 60, 8)] if any(q[0] == 'Walk' for q in clips) else [])
         if A: P += [('d%d' % i, A[0], f, -30, 12) for i, f in enumerate((pictures or [A[1]//4, A[1]//2]))]
-        if os.environ.get('PIC') == 'v': return r.pictures(base/('%s/moves/frames' % r.folder), [(r.name+'_spiel', 'Stand', 0, 45, 30, c, w), (r.name+'_spielr', 'Stand', 0, 225, 30, c, w), (r.name+'_vorn', 'Stand', 0, 0, 5, c, w), (r.name+'_kopf', 'Stand', 0, 25, 8, info.get('face', (0, -3, r.H*.82)), info.get('facew', r.H*.5))], (420, 420))
+        if os.environ.get('PIC') == 'v': return r.pictures(base/('%s/moves/frames' % r.folder), [(r.name+'_spiel', 'Stand', 0, 45, 30, c, w), (r.name+'_spielr', 'Stand', 0, 225, 30, c, w), (r.name+'_vorn', 'Stand', 0, 0, 5, c, w), (r.name+'_hb', 'Stand', 0, *info.get('like', (-35, 14)), c, w), (r.name+'_kopf', 'Stand', 0, 25, 8, info.get('face', (0, -3, r.H*.82)), info.get('facew', r.H*.5))], (420, 420))
         P = [q for q in P if not os.environ.get('PIC') or q[0] in os.environ['PIC'].split(',')]
         r.pictures(base/('%s/moves/frames' % r.folder), [(r.name+'_'+q[0], *q[1:], c, w*(1.15 if q[0].startswith('d') else 1)) for q in P], size)
 
@@ -327,6 +353,6 @@ def ship(c, clips, scaled=(), pictures=None, size=(300, 300), width=None, marks=
     c.save(base/('game/near/%s/%s.glb' % (c.folder, c.name)), base/('%s/moves/%s.blend' % (c.folder, c.name)), **(marks or {}))
     if '--preview' in sys.argv:
         w = width or c.H*1.5; o = centre or (0, 0, c.H*.5); P = pictures or [('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 150, 14), ('c', clips[1][0], clips[1][1]//3, 60, 8), ('d0', clips[-1][0], clips[-1][1]//3, -30, 12), ('d1', clips[-1][0], clips[-1][1]//2, -30, 12)]
-        if os.environ.get('PIC') == 'v': return c.pictures(base/('%s/moves/frames' % c.folder), [(c.name+'_spiel', 'Stand', 0, 45, 30, o, w), (c.name+'_spielr', 'Stand', 0, 225, 30, o, w), (c.name+'_vorn', 'Stand', 0, 0, 5, o, w), (c.name+'_kopf', 'Stand', 0, 25, 8, info.get('face', o), info.get('facew', w*.5))], (420, 420))
+        if os.environ.get('PIC') == 'v': return c.pictures(base/('%s/moves/frames' % c.folder), [(c.name+'_spiel', 'Stand', 0, 45, 30, o, w), (c.name+'_spielr', 'Stand', 0, 225, 30, o, w), (c.name+'_vorn', 'Stand', 0, 0, 5, o, w), (c.name+'_hb', 'Stand', 0, *info.get('like', (-35, 14)), o, w), (c.name+'_kopf', 'Stand', 0, 25, 8, info.get('face', o), info.get('facew', w*.5))], (420, 420))
         P = [q for q in P if not os.environ.get('PIC') or q[0] in os.environ['PIC'].split(',')]
         c.pictures(base/('%s/moves/frames' % c.folder), [(c.name+'_'+q[0], *q[1:], o, w) for q in P], size)

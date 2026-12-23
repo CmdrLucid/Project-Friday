@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1]/'lib')]
 from math import atan2
 from monsters_base import *
+from manual_monsters import mushroom, worm                 # drawn large in the manual
 F = 'monsters'
 b4 = lambda q: q.to_4x4()
 def I(x, y, z): return T(V((x, y, z)))
@@ -204,45 +205,6 @@ def chain_pose(c, names, bend, base_=None):
     return c.pose(L)
 
 
-def worm(name, sk, skl, skd, green, earth, earthd, hair):
-    bpy.ops.wm.read_factory_settings(use_empty=True); sculpt.start(); rnd = random.Random(6)
-    way = [V((0, 0, -9)), V((0, 0, -4)), V((0, 0, 1)), V((0, .5, 6)), V((0, 1.4, 11)), V((0, 1.6, 15.6)), V((0, .2, 19.6)), V((0, -2.6, 22.4)), V((0, -5.4, 23.0))]
-    S_ = list(sculpt.spline(way, 4)); sculpt.group = 'Body'
-    for i, p in enumerate(S_[:-3]):                       # rings with dark joints
-        d = (S_[i+1]-p).normalized(); R = 2.75-.45*max(0, (i-16)/16); g = 17 <= i <= 20; ring(green if g else (sk if i % 2 else skl), p+d*.6, d, R*.82, .95, .62, 26, 10)
-    limb(skd, [(*p, 2.35) for p in way[:-1]], 16, 3)
-    for i in range(6, len(S_)-4, 3): p = S_[i]; egg('1c140c', p+V((0, -2.75, .4)), (.34, .16, .62), n=9, r=6)
-    face = clay('Head', sk, [(0, -6.0, 23.2, 2.7, 2.9, 2.9), (0, -7.6, 21.2, 2.0, 1.9, 1.5), [(0, -8.6, 23.4, .85), (0, -10.8, 22.6, .75), (0, -12.0, 21.8, .38)], (0, -9.2, 20.0, 1.2, 1.2, .8), ('s', 1.5, -7.8, 22.4, .9, .9, .8), ('s', 1.2, -8.3, 24.8, .9, .6, .42)], .13, 5, 3000)
-    sculpt.group = 'Head'; egg('2a0e0c', (0, -8.9, 21.0), (1.35, .9, .62), n=16, r=9)
-    for i in range(4): spike('f0e6c4', V((-.75+.5*i, -9.5, 21.45)), V((0, 0, -1)), .16, .5, 7)
-    for s in sides: line(skd, [(s*1.0, -9.0, 22.4, 0), (s*1.6, -8.9, 21.4, .09), (s*1.6, -8.7, 20.4, 0)], Y, 6, 3); egg(sk, (s*2.6, -5.4, 23.0), (.4, .7, 1.0), n=12, r=8)
-    head_eyes(((1.05, 0, 23.9), .45, .05, .66), on=face, deep=.45, ball='f8f0c8', iris='1c140c', pupil='000000', lid=sk, rim='2a1a10', slope=.36, open_=.26, under=-.5, size=(.42, .36, .2))
-    sculpt.group = 'Hair'
-    for i in range(12): t = -1.5+3.0*i/11; line(hair, [(1.6*sin(t), -4.8+.8*abs(sin(t)), 25.6, 0), (2.0*sin(t), -4.0, 26.8, .5, .35), (2.6*sin(t), -1.6, 27.8+.5*cos(5*t), .4, .26), (3.0*sin(t), .8, 27.4+.6*cos(3*t), 0)], X, 8, 3)
-    sculpt.group = 'Mound'                                # earth stays on the ground
-    rows = [[sculpt.vertex(V((0, 0, 1.9)), earthd, .5)]]
-    for q, z in ((2.7, 1.9), (3.4, 2.5), (4.4, 2.3), (5.6, 1.2), (6.6, .0)): rows.append([sculpt.vertex(V((q*sin(t)*(1+.08*sin(5*t)), -q*cos(t)*(1+.08*cos(4*t)), z*(1+.18*sin(7*t+q)))), earth, .8+.2*z/2.5) for t in (tau*j/40 for j in range(40))])
-    sculpt.mesh.surface(rows)
-    for i in range(22): t = rnd.random()*tau; q = 3.2+3.4*rnd.random(); r_ = .35+.5*rnd.random(); egg((earth, earthd)[i % 2], (q*sin(t), -q*cos(t), max(.2, 2.3-.55*(q-3.2))), (r_, r_*.9, r_*.7), (rnd.random(), rnd.random(), 0), 9, 6)
-    B = [('B%d' % i, way[i], way[i+1], 'B%d' % (i-1) if i else None) for i in range(8)]+[('Mound', V((0, 0, 0)), V((0, 0, 2)), None)]+[('Lid'+n, V(fk.EYES[s][0]), V(fk.EYES[s][0])+fk.EYES[s][1], 'B7') for n, s in SIDES.items()]
-    def w(g, p):
-        if g == 'Mound': return {'Mound': 1}
-        if g.startswith('Lid'): return {'Lid.L' if p.x > 0 else 'Lid.R': 1}
-        if g != 'Body': return {'B7': 1}
-        i = min(range(8), key=lambda q: ((way[q]+way[q+1])/2-p).length); u = along(p, way[i], way[i+1]); j = i+1 if u > .5 else i-1; j = max(0, min(7, j)); k = max(0, abs(u-.5)); return {'B%d' % i: 1-min(.5, k), 'B%d' % j: min(.5, k)} if i != j else {'B%d' % i: 1}
-    c = Creature(name, F, B, w, {'Body': .55, 'Head': .6}); eyes = {s: (V(q[0]), q[1]) for s, q in fk.EYES.items()}
-    def done(bend, down=0., lid=0.):
-        L = {'B%d' % i: turn3(b) for i, b in enumerate(bend)}; L['B0'] = I(0, 0, -down)@L['B0']; m = c.pose(L)
-        for n, s in SIDES.items(): e, u = eyes[s]; m['Lid'+n] = m['B7']@T(e)@M.Rotation(.7*lid, 4, u)@T(-e)
-        return m
-    def stand(f, k=1.): a = tau*f/120; return done([(0, 0, 0)]*2+[(.05*k*sin(a-.4*i), .07*k*sin(a-.45*i+1), 0) for i in range(5)]+[(-.12*k*sin(a-2), .05*sin(a), .12*sin(a))], .5*sin(a)**2, blink(f, (40, 92)))
-    def up_(f): d = 1-step(0, 26, f); a = f*.5; return done([(0, 0, 0)]*2+[(.05*sin(a-.5*i)*d, .06*sin(a-.5*i)*d, 0) for i in range(6)], 27.5*d-1.2*sin(pi*step(16, 34, f)))
-    def spit(f):
-        b = step(0, 18, f)*(1-step(24, 30, f)); o = step(24, 30, f)*(1-step(42, 62, f)); return done([(0, 0, 0)]*2+[(-.13*b+.12*o, 0, 0) for i in range(4)]+[(-.20*b+.10*o, 0, 0), (-.10*b-.18*o, 0, 0)], 0)
-    ship(c, [('Stand', 120, stand), ('Come_Up', 40, up_), ('Go_Down', 40, lambda f: up_(40-f)), ('Hit', 24, lambda f: done([(0, 0, 0)]*2+[(-.10*sin(pi*f/24), .06*sin(f*.9)*sin(pi*f/24), 0) for i in range(6)], 0, 1)), ('Attack', 62, spit)], size=(260, 300), width=42, marks=dict(spit_at=29/60),
-         pictures=[('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 60, 10), ('c', 'Come_Up', 14, -28, 14), ('d0', 'Attack', 18, 60, 10), ('d1', 'Attack', 33, 60, 10)])
-
-
 # ---- GHOST: wisp with a torn face, long curling tail; opens like an eye (sprite) ------------------------------------------------------------------------------------------------------------------------------------------------------------
 def ghost(name, g, gl, gd, glow):
     bpy.ops.wm.read_factory_settings(use_empty=True); sculpt.start(); O = V((0, 0, 15))
@@ -329,42 +291,6 @@ def mimic(name, wood, woodl, woodd, iron, ironl, leg, legd):
     base_k = mv.keys('Attack', [(0, {}, 's'), (16, dict(hip=(0, 1.6, -2.0), chest=(-.22, 0, 0)), 's'), (26, dict(hip=(0, 1.8, -2.2), chest=(-.24, 0, 0)), 's'), (34, dict(hip=(0, -3.2, .6), chest=(.22, 0, 0)), 'i'), (44, dict(hip=(0, -3.0, -.6), chest=(.18, 0, 0)), 'o'), (66, {}, 's')])
     def bite(f): gape['v'] = .16+.95*step(4, 22, f)*(1-step(31, 36, f))+.25*step(44, 50, f)*(1-step(52, 60, f)); return base_k[2](f)
     mv.run([('Attack', 66, bite), mv.hit()], (22, 35), (320, 300), marks=dict(hit_at=35/60))
-
-
-# ---- MUSHROOM: spotted cap over a bent pale body, two mouths, leaves for feet ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-def mushroom(name, cap, capl, capd, spot, stem, steml, stemd, gum, leaf):
-    bpy.ops.wm.read_factory_settings(use_empty=True); sculpt.start()
-    way = [V((0, 0, 2.0)), V((0, 1.6, 5.0)), V((0, 2.6, 9.0)), V((0, 1.8, 13.0)), V((0, .2, 16.4)), V((0, -.6, 19.0))]
-    k = clay('Body', stem, [[(*p, r_) for p, r_ in zip(way, (3.4, 3.7, 3.1, 2.3, 1.9, 1.8))], (0, -1.6, 4.6, 3.3, 3.2, 2.6), [(0, -3.0, 5.4, 2.4), (0, -5.4, 5.6, 1.9)], [(0, -3.0, 3.0, 2.0), (0, -5.0, 2.6, 1.6)]], .18, 6, 3400)
-    sculpt.group = 'Body'
-    for i in range(7): z = 6.0+1.6*i; p = k.tree.ray_cast(V((0, 20, z)), -Y)[0]; line(stemd, [(-1.0+.1*i, p.y-.25, z-.3, 0), (0, p.y+.04, z, .34, .16), (1.0-.1*i, p.y-.25, z-.3, 0)], Z, 7, 3)
-    egg('2a0c10', (0, -5.2, 4.1), (1.9, 2.0, .95), n=20, r=11)
-    for s in (1, -1):
-        for i in range(7): x = -1.5+.5*i; spike('f6ecd0', V((x, -6.7+.22*x*x, 4.1+.72*s)), V((0, -.25, -s)), .26, .85, 8)
-    line(gum, [(-2.0, -4.4, 4.2, 0), (-1.6, -6.4, 5.1, .34), (0, -7.2, 5.3, .38), (1.6, -6.4, 5.1, .34), (2.0, -4.4, 4.2, 0)], Z, 9, 4); line(gum, [(-2.0, -4.4, 4.0, 0), (-1.5, -6.0, 3.1, .34), (0, -6.7, 2.9, .38), (1.5, -6.0, 3.1, .34), (2.0, -4.4, 4.0, 0)], Z, 9, 4); line('e87a90', [(0, -3.6, 3.7, 0), (0, -5.6, 3.7, .9, .3), (0, -7.8, 3.2, .6, .24), (0, -8.8, 2.4, 0)], X, 10, 3)
-    sculpt.group = 'Cap'; n_ = 48
-    prof = [(0, 28.6), (2.4, 28.3), (4.8, 27.2), (6.8, 25.2), (7.9, 22.8), (8.1, 21.0), (7.4, 19.6)]; und = [(7.4, 19.6), (6.2, 19.5), (4.4, 20.0), (2.0, 20.6), (0, 20.6)]
-    f_ = lambda q, z, t: V((q*sin(t)*(1+.03*sin(5*t)), -q*cos(t)*(1+.03*cos(4*t))-.4, z+.25*sin(3*t)*(q/8)))
-    sculpt.mesh.surface([[sculpt.vertex(f_(q, z, tau*j/n_), cap, .72+.28*(z-19)/9.6) for j in range(n_)] if q else [sculpt.vertex(V((0, -.4, z)), cap)] for q, z in prof]); sculpt.mesh.surface([[sculpt.vertex(f_(q, z, tau*j/n_), capd, .75 if j % 2 else .5) for j in range(n_)] if q else [sculpt.vertex(V((0, -.4, z)), capd)] for q, z in und])
-    line(capl, [(*f_(8.05, 20.6, tau*j/n_), .42, .5) for j in range(n_+1)], Z, 9, 1); rnd = random.Random(9)
-    for i in range(17):
-        q = (.08+.74*((i*.618) % 1)**1.0); t = i*2.4; k_ = q*(len(prof)-2); a = prof[int(k_)]; b = prof[int(k_)+1]; u = k_-int(k_); p = f_(a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u, t); nn = V((sin(t)*(.25+q), -cos(t)*(.25+q), 1.1-q)).normalized(); r_ = .65+.55*rnd.random(); egg(spot, p-nn*.05, (r_*1.25, r_*.85, .30), nn.to_track_quat('Z', 'Y').to_euler(), 14, 7)
-    egg('2a0c10', (0, -6.6, 19.7), (3.0, 1.9, 1.0), n=22, r=11); line(gum, [(-3.3, -5.6, 20.0, 0), (-2.4, -7.7, 20.5, .46), (0, -8.8, 20.8, .5), (2.4, -7.7, 20.5, .46), (3.3, -5.6, 20.0, 0)], Z, 10, 4); line(gum, [(-3.3, -5.6, 19.8, 0), (-2.2, -7.4, 18.7, .46), (0, -8.2, 18.4, .5), (2.2, -7.4, 18.7, .46), (3.3, -5.6, 19.8, 0)], Z, 10, 4)
-    for i in range(8): x = -2.1+.6*i; spike('f6ecd0', V((x, -7.9+.2*x*x, 20.35)), V((0, -.2, -1)), .28, .95, 8)
-    sculpt.group = 'Leaf'
-    for i in range(7): t = tau*(i+.3)/7; q = V((sin(t), -cos(t), 0)); line((leaf, capd)[i % 2], [(*(q*1.6+Z*1.4), 0), (*(q*3.6+Z*1.2), 1.5, .32), (*(q*6.0+Z*.6), 1.2, .26), (*(q*7.8+Z*.35), 0)], q.cross(Z), 10, 4)
-    B = [('Foot', V((0, 0, 0)), V((0, 0, 2)), None)]+[('S%d' % i, way[i], way[i+1], 'Foot' if i == 0 else 'S%d' % (i-1)) for i in range(5)]+[('Cap', way[5], way[5]+Z*8, 'S4')]
-    def w(g, p):
-        if g == 'Leaf': return {'Foot': 1}
-        if g == 'Cap': return {'Cap': 1}
-        if p.z < 6.6 or p.y < -3: return {'S0': 1}
-        u = max(0, min(4.99, 5*(p.z-2)/17)); i = int(u); k_ = u-i; return {'S%d' % i: 1-k_, 'S%d' % min(4, i+1): k_}
-    c = Creature(name, F, B, w)
-    def go_(b, cap_=(0, 0, 0), sq=0., shift=(0, 0, 0), side=0.): L = {'S%d' % i: rx(b)@ry(side) for i in range(5)}; L['S0'] = I(0, 0, -sq)@L['S0']; L['Foot'] = I(*shift); L['Cap'] = turn3(cap_); return c.pose(L)
-    def stand(f): a = tau*f/120; return go_(.020*sin(a), (.05*sin(a-.8), .05*sin(2*a), .08*sin(a)), .25*sin(a)**2, side=.012*sin(a+.5))
-    def hop(f): u = f/48; air = max(0, sin(pi*(u-.30)/.45)) if .30 < u < .75 else 0; cr = exp(-((u-.18)/.10)**2)+.8*exp(-((u-.84)/.08)**2); return go_(.07*cr-.05*air, (.16*cr-.14*air, 0, 0), 1.3*cr, (0, 0, 3.6*air), .02*sin(tau*u))
-    def bite(f): b = step(0, 18, f)*(1-step(26, 32, f)); o = step(26, 32, f)*(1-step(42, 66, f)); return go_(-.11*b+.19*o, (-.25*b+.28*o, 0, 0), .8*b)
-    ship(c, [('Stand', 120, stand), ('Walk', 48, hop), ('Hit', 26, lambda f: go_(-.10*sin(pi*f/26), (-.2*sin(pi*f/26), .15*sin(f*.8)*sin(pi*f/26), 0), .5*sin(pi*f/26))), ('Attack', 66, bite)], size=(280, 320), width=40, marks=dict(hit_at=31/60), pictures=[('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 150, 14), ('c', 'Walk', 25, 60, 8), ('d0', 'Attack', 20, 60, 10), ('d1', 'Attack', 33, 60, 10)])
 
 
 # ---- SPECTRE: ball of shadow with torn spikes, one hole of a mouth, two scythe arms, a horn that whips out -------------------------------------------------------------------------------------------------------------------------------------------------
