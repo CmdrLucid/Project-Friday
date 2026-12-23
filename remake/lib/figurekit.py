@@ -13,6 +13,7 @@ import orc
 from orc import Skin, limb, preview
 
 sides = (-1, 1)
+EYES = {}                                                 # side: (centre, axis of the lid, radius) of the last eyes built
 
 
 def across(d):
@@ -74,7 +75,7 @@ def fist(side, path, along, back, hole, group, size, tint, nail, square=True):
     return w+(c-w)*size
 
 
-def eye(c, look, r, s, ball, iris, pupil, lid, rim, low=None, slope=.36, open_=.42, under=-.62, size=(.60, .54, .27), drop=.10, glint=True):
+def eye(c, look, r, s, ball, iris, pupil, lid, rim, low=None, slope=.36, open_=.42, under=-.62, size=(.60, .54, .27), drop=.10, glint=True, lid_group=None):
     """eyeball with an upper lid that slopes down to the nose (slope) and a lower lid; s = +1 his left eye"""
     look = V(look).normalized()
     u = look.cross(Z).normalized()
@@ -84,6 +85,8 @@ def eye(c, look, r, s, ball, iris, pupil, lid, rim, low=None, slope=.36, open_=.
     if v.z < 0:
         v = -v
     low = low or lid
+    EYES[s] = (V(c), u.copy(), r)
+    home = sculpt.group
 
     def at(a, b, k=1.):
         return c+(u*a+v*b+look*max(0, 1-a*a-b*b)**.5)*(r*k)
@@ -95,6 +98,8 @@ def eye(c, look, r, s, ball, iris, pupil, lid, rim, low=None, slope=.36, open_=.
     if glint:
         egg('fffdf2', at(-.20, .12, 1.05), (.15*r, .1*r, .15*r), n=10, r=7)
     for top in (True, False):
+        if lid_group:                                     # the upper lid is a part of its own that turns about the eyeball: blink
+            sculpt.group = lid_group if top else home
         grid = []
         for i in range(9):
             row = []
@@ -102,11 +107,12 @@ def eye(c, look, r, s, ball, iris, pupil, lid, rim, low=None, slope=.36, open_=.
                 b = -1.45+2.9*j/18
                 inner = -s*sin(b)
                 edge = open_-slope*inner if top else under-.05*inner
-                lat = edge+((1.35 if top else -1.35)-edge)*i/8
+                lat = edge+(((2.1 if lid_group else 1.35) if top else -1.35)-edge)*i/8
                 row.append(c+(u*(sin(b)*cos(lat))+v*sin(lat)+look*(cos(b)*cos(lat)))*(r*1.13))
             grid.append(row)
         patch(lid if top else low, grid, lambda p, q: .86+.12*p)
         line(rim if top else low, [(*p, .085*r*sin(pi*j/18)**.5 if 0 < j < 18 else 0) for j, p in enumerate(grid[0])], Y, 7, 1)
+    sculpt.group = home
 
 
 def shiny(ob, groups):

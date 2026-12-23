@@ -233,8 +233,8 @@ def head():
     for s in sides:
         line(deep, [(s*1.500, -7.4, 24.93, 0), (s*1.275, -9.1, 24.70, .04), (s*1.150, -10.5, 24.50, .04), (s*0.875, -11.45, 24.28, .03), (s*0.500, -11.8, 24.1, 0)], Z, 6, 4)              # mouth line
         line(beak_dark, [(s*1.225, -7.3, 25.88, 0), (s*1.188, -8.0, 25.62, .10, .05), (s*1.150, -8.9, 25.36, .11, .05), (s*1.125, -9.7, 25.12, 0)], Z, 8, 4)                              # nostril in its slanting groove
-        sculpt.group = 'Head'
-        eye(face.front(s*1.85, 26.65)+V((0, .30, 0)), (s*.34, -1, -.04), .84, s, white, violet, deep, green, crease, light, slope=.46, open_=.16, under=-.62, size=(.60, .54, .27))
+        sculpt.group = 'Eye%d' % s
+        eye(face.front(s*1.85, 26.65)+V((0, .30, 0)), (s*.34, -1, -.04), .84, s, white, violet, deep, green, crease, light, slope=.46, open_=.16, under=-.62, size=(.60, .54, .27), lid_group='Lid%d' % s)
         sculpt.group = 'Beak'
 
 
@@ -269,9 +269,10 @@ def spear(grip, d, front):
                 j = (i+1) % n
                 sculpt.mesh.faces.append((r1[i], r1[j], r2[j], r2[i]))
 
-if __name__ == '__main__':
-    out.mkdir(exist_ok=True, parents=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def make(hanging=False):
+    """figure and spear as two objects, soles on the ground; -> man, weapon, what the rig needs in final units.  hanging = rest pose for the rig: right arm down like the left, else its elbow crumples when it bends more"""
+    if hanging:
+        paths[-1] = [V((-q.x, q.y, q.z)) for q in paths[1]]
     sculpt.start()
     torso()
     arms()
@@ -279,20 +280,37 @@ if __name__ == '__main__':
     cloth()
     head()
     r, l = paths[-1], paths[1]
-    up = V((.05, .05, 1))
+    up = V((.25, -1, 0)) if hanging else V((.05, .05, 1))
     grip = fist(-1, r, up, V((-1, 0, 0)), .50, 'Hand.R', .72, green, claw)
     fist(1, l, V((-.25, -1, 0)), V((1, 0, 0)), .08, 'Hand.L', .72, green, claw)
     fk.count()
     man = old_man.finish('Wally', 1)
     f = (r[2]-r[1]).normalized()
     along = (up-f*up.dot(f)).normalized()
-    spear(grip, along, (0, -1, 0))
+    spear(grip, along, f)
     weapon = old_man.finish('Spear', 1)
     low = min(v.co.z for v in man.data.vertices)+.10       # soles pressed flat
     for ob in (man, weapon):
         for v in ob.data.vertices:
             v.co.z = max(0, v.co.z-low)
+    d = Z*low
+    g = (l[2]-l[1]).normalized()
+    th = V((-.25, -1, 0))
+    rest = dict(arm={'.L': [q-d for q in l], '.R': [q-d for q in r]}, hands={'.L': (g, (th-g*th.dot(g)).normalized()), '.R': (f, along)}, grip=grip-d,
+                eyes={s: (c-d, u, q) for s, (c, u, q) in fk.EYES.items()}, legs={'.L': 1, '.R': -1})
+    rest['legs'] = {n: (V((s*1.45, .5, 14.4))-d, V((s*2.9, ankle[s].y-3.1, 8.5))-d, ankle[s]-d) for n, s in (('.L', 1), ('.R', -1))}
+    return man, weapon, rest
+
+
+def metal(man, weapon):
     fk.shiny(weapon, {'Metal_': (.6, .35), 'Shaft': (.3, .5)})
+
+
+if __name__ == '__main__':
+    out.mkdir(exist_ok=True, parents=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    man, weapon, _ = make()
+    metal(man, weapon)
     fk.export([man, weapon], file)
     if '--preview' in sys.argv:
         fk.orc.out = out

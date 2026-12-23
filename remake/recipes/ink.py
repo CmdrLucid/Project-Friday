@@ -59,7 +59,9 @@ def head():
     for s in sides:
         egg(green, (s*1.25, -9.75, 17.45), (.62, .6, .55), n=14, r=10)
         egg(deep, (s*.55, -11.35, 16.95), (.26, .22, .17), (.5, 0, s*.4), 10, 7)
-        eye(face.front(s*1.72, 18.95)+V((0, .32, 0)), (s*.16, -1, -.02), .95, s, white, red, deep, green, crease, warm, slope=.50, open_=.10, under=-.55, size=(.50, .44, .2))
+        sculpt.group = 'Eye%d' % s
+        eye(face.front(s*1.72, 18.95)+V((0, .32, 0)), (s*.16, -1, -.02), .95, s, white, red, deep, green, crease, warm, slope=.50, open_=.10, under=-.55, size=(.50, .44, .2), lid_group='Lid%d' % s)
+        sculpt.group = 'Head'
         # furrows: from the nose outwards, over the brow, on the forehead
         line(crease, [(*face.front(s*.9, 18.0, -.02), 0), (*face.front(s*1.6, 17.55, .0), .07), (*face.front(s*2.6, 17.35, .0), .06), (*face.front(s*3.2, 17.6, -.03), 0)], Y, 6, 4)
         line(crease, [(*face.front(s*.35, 20.4, -.02), 0), (*face.front(s*.55, 20.9, .0), .08), (*face.front(s*.45, 21.5, -.02), 0)], Y, 6, 4)
@@ -104,20 +106,37 @@ def arms():
         fist(s, [sh, el, wr], (-Y*.8-X*s*.6), V((s, 0, 0)), .10, 'Hand.%s' % 'RL'[s > 0], 1.52, green, nail)
 
 
-if __name__ == '__main__':
-    out.mkdir(exist_ok=True, parents=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def make():
     sculpt.start()
     ball()
     first = len(sculpt.mesh.coords)
     head()
     co, o = sculpt.mesh.coords, V((0, -5.5, 17.6))
-    for i in range(first, len(co)):                       # the drawing's head is smaller against the ball than the sprite's
-        co[i] = o+(V(co[i])-o)*.92
+    small = lambda p: o+(V(p)-o)*.92                      # the drawing's head is smaller against the ball than the sprite's
+    for i in range(first, len(co)):
+        co[i] = small(co[i])
     arms()
     fk.count()
     man = old_man.finish('Ink', 1)
+    hands = {}
+    for n, s in (('.L', 1), ('.R', -1)):
+        f = (paths[s][2]-paths[s][1]).normalized()
+        th = -Y*.8-X*s*.6
+        hands[n] = (f, (th-f*th.dot(f)).normalized())
+    rest = dict(legs={}, arm={'.L': paths[1], '.R': paths[-1]}, hands=hands, eyes={s: (small(c), u, r*.92) for s, (c, u, r) in fk.EYES.items()},
+                horns={s: (small((s*3.6, -5.05, 21.0)), small((s*6.7, -4.2, 28.0))) for s in sides})
+    return man, rest
+
+
+def metal(man):
     fk.shiny(man, {'Metal_': (.55, .34)})
+
+
+if __name__ == '__main__':
+    out.mkdir(exist_ok=True, parents=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    man, _ = make()
+    metal(man)
     fk.export([man], file)
     if '--preview' in sys.argv:
         import orc

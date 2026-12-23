@@ -2,7 +2,7 @@
 Form after the official painting the user gave (local only: ~/Project-Friday-Test/figuren_vorlagen/king_nole.jpg), COLOURS AFTER THE SPRITE (golden armour, blue cloth, black body, red eyes).
 Painting: small helmet with a spiked crown between enormous shoulder balls, dark slit for eyes and mouth, long cheek plates, three long spikes per shoulder, two lames below, huge flared gauntlets, heavy iron fists, a cloth laid over both shoulders
 that hangs down in folds before a black body, halberd: spear point, long socket, hook on one side, bat wing blade on the other.  Sprite: halberd in his RIGHT hand, grey chain mail over thighs and between the cloth, golden belt, cloth down to the
-knees in front and to the ankles behind, round knee discs, ringed greaves, pointed shoes that curl up; frames: walk, swing overhead, blow, throw of the halberd, arrival and end in golden light.
+knees in front and to the ankles behind, round knee discs, ringed greaves, pointed shoes that curl up; frames: walk, one blow (halberd up, over the head, wide round his right side, low out to the left; no throw), teleport (golden streak: he vanishes and appears at another place, user).
 52 px high = 40 units with the crown, 1.26 x Nigel.  Front is -Y.  Build: blender -b --factory-startup -P nole.py -- --preview
 """
 import os
@@ -413,9 +413,10 @@ def halberd(grip, d, blade_side):
                 sculpt.mesh.faces.append((A[k], A[k+1], B[k+1], B[k]))
 
 
-if __name__ == '__main__':
-    out.mkdir(exist_ok=True, parents=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def make(hanging=False):
+    """king and halberd as two objects; hanging = rest pose for the rig (right arm down like the left)"""
+    if hanging:
+        paths[-1] = [V((-q.x, q.y, q.z)) for q in paths[1]]
     sculpt.start()
     torso()
     helmet()
@@ -424,17 +425,29 @@ if __name__ == '__main__':
     legs()
     cloth()
     r, l = paths[-1], paths[1]
-    up = V((-.03, .04, 1)).normalized()
-    grip = fist(-1, r, up, V((-1, 0, 0)), .72, 'Metal_Hand.R', 1.28, gold, gold_light, square=False)
+    up = V((.25, -1, 0)).normalized() if hanging else V((-.03, .04, 1)).normalized()
+    grip = fist(-1, r, up, V((-1, 0, 0)), .72, 'Metal_Hand.R', 1.28, gold, gold_light, square=hanging)
     fist(1, l, V((-.25, -1, 0)), V((1, 0, 0)), .10, 'Metal_Hand.L', 1.28, gold, gold_light)
     fk.count()
     king = old_man.finish('Nole', 1)
-    halberd(grip, up, (-1, -.25, 0))
+    f, g = (r[2]-r[1]).normalized(), (l[2]-l[1]).normalized()
+    blade = V((-1, -.25, 0))
+    if hanging:
+        up = (up-f*up.dot(f)).normalized()
+        blade = -up.cross(f)+f*.25
+    halberd(grip, up, blade)
     weapon = old_man.finish('Halberd', 1)
     low = min(v.co.z for v in king.data.vertices)
     for ob in (king, weapon):
         for v in ob.data.vertices:
             v.co.z -= low
+    d, th = Z*low, V((-.25, -1, 0))
+    rest = dict(arm={'.L': [q-d for q in l], '.R': [q-d for q in r]}, hands={'.L': (g, (th-g*th.dot(g)).normalized()), '.R': (f, up)}, grip=grip-d, blade=blade.normalized(), low=low,
+                legs={n: (V((s*2.6, .8, 18.0))-d, V((s*4.7, ankle[s].y-2.6, 10.4))-d, ankle[s]-d) for n, s in (('.L', 1), ('.R', -1))})
+    return king, weapon, rest
+
+
+def metal(king, weapon):
     fk.shiny(king, {'Metal_': (.62, .33)})
     fk.shiny(weapon, {'Metal_': (.62, .33), 'Shaft': (.4, .45)})
     # the eyes glow by themselves
@@ -448,6 +461,56 @@ if __name__ == '__main__':
     for p in king.data.polygons:
         if p.vertices[0] in g:
             p.material_index = len(king.data.materials)-1
+
+
+def beam():
+    """the golden light of his teleport (sprite: a spindle 18 x 60 px, dark in the middle, with ragged streaks), 49 high, its axis at the origin"""
+    import random
+    rnd = random.Random(7)
+    obs = []
+    def light(name, col, alpha, power):
+        m = bpy.data.materials.new(name)
+        b = m.node_tree.nodes.get('Principled BSDF')
+        b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = power
+        b.inputs['Alpha'].default_value = alpha; b.inputs['Roughness'].default_value = 1
+        m.surface_render_method = 'BLENDED'
+        return m
+    H = 49.
+    me = bpy.data.meshes.new('Beam')
+    v, f, k = [], [], []
+    def spindle(r, z0, z1, mat, cx=0, cy=0, n=20, m=18, rag=0.):
+        i0 = len(v)
+        for i in range(m+1):
+            u = i/m
+            w = r*sin(pi*u)**.62
+            for j in range(n):
+                t = tau*j/n
+                q = w*(1+rag*(rnd.random()-.5)) if 0 < i < m else 0
+                v.append((cx+q*cos(t), cy+q*sin(t), z0+(z1-z0)*u))
+        for i in range(m):
+            for j in range(n):
+                f.append((i0+i*n+j, i0+i*n+(j+1) % n, i0+(i+1)*n+(j+1) % n, i0+(i+1)*n+j)); k.append(mat)
+    spindle(6.4, 0, H, 0)
+    spindle(4.3, 1.5, H-3, 1)
+    spindle(1.7, 3, H-6, 2)
+    for i in range(22):                                   # streaks that stand up at the rim
+        a = tau*i/22+rnd.random()*.2; q = 4.6+2.4*rnd.random(); z = 3+26*rnd.random(); L = 9+15*rnd.random()
+        spindle(.24+.16*rnd.random(), z, z+L, 2 if i % 3 else 1, q*cos(a), q*sin(a), 6, 6)
+    me.from_pydata(v, [], f)
+    for q in (light('Beam outer', (1, .50, .10), .28, 1.6), light('Beam inner', (1, .66, .22), .55, 2.4), light('Beam core', (1, .90, .62), 1., 3.2)):
+        me.materials.append(q)
+    for p, q in zip(me.polygons, k):
+        p.material_index = q; p.use_smooth = True
+    ob = bpy.data.objects.new('Beam', me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+if __name__ == '__main__':
+    out.mkdir(exist_ok=True, parents=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    king, weapon, _ = make()
+    metal(king, weapon)
     fk.export([king, weapon], file)
     if '--preview' in sys.argv:
         fk.orc.out = out
