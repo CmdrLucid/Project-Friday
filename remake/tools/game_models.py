@@ -47,6 +47,9 @@ FILES += ['castle_furniture/%s.glb' % f for f in ('Bookcase_Castle', 'Wardrobe_C
 FILES += ['outdoor_things/%s.glb' % f for f in ('Well_Square', 'Well_Round', 'Planter', 'Tulip_Row', 'Dog_House', 'Reed_Tuft', 'Garden_Fir', 'Log_Store', 'Jetty_Logs', 'Granite_Block', 'Mossy_Cube', 'Stone_Face', 'Shrine_Pillar', 'Slab_Stack', 'Slab_Step', 'Carved_Pier', 'Palace_Podium', 'Crystal_Block_1', 'Crystal_Block_2', 'Crystal_Block_3', 'Light_Pillar', 'Palace_Column', 'Palace_Gallery')]
 # sculptures (user 2026-12-23, two marks worked in) and the statue of the Duke cast from his figure (user: 'Passt so, ja')
 FILES += ['sculptures/%s.glb' % f for f in ('Dragon_Fire', 'Dragon_Orb', 'Knight', 'Armour_Stand', 'Eye_Hand')] + ['duke_statue/Duke_Statue.glb']
+# windows / doors and the big pieces (user 2026-12-23: 'passen')
+FILES += ['wall_openings/%s.glb' % f for f in ('Door_Castle', 'Drain_Grate', 'Gate_Castle', 'Slit_Shrine', 'Slit_Stone', 'Wall_Breach', 'Window_Arched', 'Window_Bars', 'Window_Castle', 'Window_House', 'Window_Shop', 'Window_Slit', 'Window_Stained')]
+FILES += ['big_things/%s.glb' % f for f in ('Big_Tree', 'Fire_Demon', 'Great_Rug', 'Lava_Fall', 'Lighthouse', 'Rampart_Tower', 'Tree_House', 'Water_Fall')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
