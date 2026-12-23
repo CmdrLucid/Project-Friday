@@ -202,7 +202,7 @@ void fragment() {
 	SPECULAR = 0.1;
 }
 """
-const WORLD := {"harbour_cobble": 0.25, "city_brick": 0.25, "town_dirt": 0.125, "town_grass": 0.125, "route_rock": 0.125}      # pictures per cell of the world: 0.25 = one picture on 4 cells (64 units)
+const WORLD := {"harbour_cobble": 0.25, "city_brick": 0.25, "town_dirt": 0.125, "town_grass": 0.125, "route_rock": 0.125, "route_rock_deep": 0.125, "beach_sand": 0.125}      # pictures per cell of the world: 0.25 = one picture on 4 cells (64 units)
 static var earth: Shader
 static var sea: Shader
 static var stream: Shader

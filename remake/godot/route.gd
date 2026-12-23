@@ -1,86 +1,462 @@
-extends "res://lock.gd"
-# An outdoor room on the way (2026-12-23), 424 = the first one after Massan.  Everything comes from the user's ROM through tools/outdoor_room.py (rooms/out<N>.json: plants, things,
-# exits, place on the world map) and recipes/outdoor_ground.py (outdoor_ground/Out<N>.glb); walked on the original height map (rooms/room<N>_cells.json) as Massan.
+extends "res://orcs.gd"
+# An outdoor room on the way (2026-12-23), 424 = the first one after Massan; towns too.  Everything comes from the user's ROM through tools/outdoor_room.py (rooms/out<N>.json: plants, things, people,
+# enemies with their values, exits, place on the world map) and recipes/outdoor_ground.py (outdoor_ground/Out<N>.glb); walked on the original height map (rooms/room<N>_cells.json) as Massan.
 # Change of room = the fade of place.gd.  Later without fade (user 2026-12-23: 'jetzt mit Blende, spaeter nahtlos'): data.world is the room's place in cells on one common map.
+# Fights: slimes and orcs of training.gd / orcs.gd; every other enemy (kind "foe") by _move_other below: walks up, winds up, strikes at the pass hit_at of its clip.  They keep to the height they stand on.
+const OTHER := {   # units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
+	54: {"pace": 0.42, "from": 26.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0},      # mushroom
+	57: {"pace": 0.40, "from": 38.0, "front": 48.0, "side": 20.0, "high": 40.0, "notice": 170.0},      # giant
+	7: {"pace": 0.0, "from": 120.0, "front": 0.0, "side": 0.0, "high": 26.0, "notice": 150.0}}         # worm: spits, then comes up somewhere else
+const SHOT_PACE := 1.9
 var number := 424
 var data := {}
 var told := false
+var to_out := 0
+var which := 0                         # several passages may lead to the same room: the how manieth
+var people: Array[Dictionary] = []
+var shots: Array[Dictionary] = []
 
 func _path(n: int) -> String:
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 	return (base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("rooms/out%d.json" % n)
 
 func _built(n: int) -> bool:
-	return FileAccess.file_exists(_path(n)) and FileAccess.file_exists(_path(n).get_base_dir().path_join("../outdoor_ground/Out%d.glb" % _ground_of(n)))
-
-func _ground_of(n: int) -> int:        # several rooms share one map
-	var d = JSON.parse_string(FileAccess.get_file_as_string(_path(n)))
-	return int(d.ground_of) if d is Dictionary else n
+	if not FileAccess.file_exists(_path(n)):
+		return false
+	var d = JSON.parse_string(FileAccess.get_file_as_string(_path(n)))      # several rooms share one ground
+	return d is Dictionary and FileAccess.file_exists(_path(n).get_base_dir().path_join("../outdoor_ground/Out%d.glb" % int(d.ground_of)))
 
 func _ready() -> void:
-	_take_journey()
-	var pick := OS.get_environment("LANDSTALKER_GODOT_OUT")      # test aid: outdoor room to start in
-	number = int(journey.get("out", int(pick) if pick != "" else 424))
+	name = "Route"
+	if get_tree().root.has_meta("journey"):
+		number = int(get_tree().root.get_meta("journey").get("out", 424))
+	elif OS.get_environment("LANDSTALKER_GODOT_OUT") != "":      # test aid: outdoor room to start in
+		number = int(OS.get_environment("LANDSTALKER_GODOT_OUT"))
 	data = JSON.parse_string(FileAccess.get_file_as_string(_path(number)))
-	cells_file = "rooms/room%d_cells.json" % number
 	super()
+	if shot.is_empty():
+		yaw = 45.0
+	var g = _ground_at(pos.x, pos.y, 999.0, true)
+	if g != null:
+		pos.z = g
+	prev_pos = pos
+	cam_z = pos.z
+	_place_hero()
+	target = _hero_point()
+	_update_camera()
+	print("route: room %d, %d people, %d enemies" % [number, people.size(), foes.size()])
+
+func _build_training() -> Array:
+	var cells_path := assets_base.path_join("rooms/room%d_cells.json" % number)
+	if FileAccess.file_exists(cells_path):
+		for c in JSON.parse_string(FileAccess.get_file_as_string(cells_path)).cells:
+			cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, int(c[3]) != 0]
+	for c in data.get("extra_cells", []):      # the mended bridge
+		cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, false]
+	_build_ground()                    # far below: what one sees between the trees of the ring
+	(world.get_child(world.get_child_count() - 1) as Node3D).position.y = FLOOR - 34.0
+	var items := [{"file": "outdoor_ground/Out%d.glb" % int(data.ground_of), "at": Vector2.ZERO, "yaw": 0.0}]
+	for i in data.items:
+		items.append({"file": i[0], "at": Vector2(i[1], i[2]), "low": float(i[3]), "yaw": float(i[4]), "size": float(i[5]), "pos": (Vector2(i[1], i[2]) - ORIGIN) / CELL, "height": (FLOOR + i[3]) / CELL})
+	_mark_hedges(items.filter(func(e): return e.file == SHRUB))
+	return items
+
+# ---- coming and going --------------------------------------------------------------------------------------------------
+func _arrive_here() -> void:
 	var from := 592 if journey.get("from", "") == "massan" else int(str(journey.get("from", "out0")).trim_prefix("out"))
+	var k := int(journey.get("which", 0))
+	var found = null
 	for e in data.exits:
 		if int(e.to) == from:
-			_arrive(Vector2(e.at[0], e.at[1]), Vector2(e.dir[0], e.dir[1]), 34)
-			pos.z = float(e.z)
-			prev_pos = pos
-			cam_z = pos.z
-			_place_hero()
-			target = _hero_point()
-			break
-
-func _build_ground() -> void:          # far below: what one sees between the trees of the ring
-	super()
-	(world.get_child(world.get_child_count() - 1) as Node3D).position.y = FLOOR - 34.0
-
-func _scene_items(_base: String, _missing: Array) -> Dictionary:
-	var items := [{"file": "outdoor_ground/Out%d.glb" % int(data.ground_of), "pos": -ORIGIN / CELL, "height": FLOOR / CELL, "yaw": 0.0, "anim": ""}]
-	for i in data.items:
-		items.append({"file": i[0], "pos": (Vector2(i[1], i[2]) - ORIGIN) / CELL, "height": (FLOOR + i[3]) / CELL, "yaw": float(i[4]), "scale": float(i[5]), "anim": ""})
-	var e: Dictionary = data.exits[0]
-	return {"items": items, "start": Vector2(e.at[0], e.at[1]) + Vector2(e.dir[0], e.dir[1]) * 40.0}
-
-func _setup_npcs(_base: String, _cells_path: String) -> void:      # people and enemies of the way: next stage
-	pass
+			found = e
+			k -= 1
+			if k < 0: break
+	if found == null:
+		var e: Dictionary = data.exits[0]
+		pos = Vector3(e.at[0] + e.dir[0] * 40.0, e.at[1] + e.dir[1] * 40.0, 0)
+		prev_pos = pos
+		armed = false
+		if journey.is_empty():
+			return
+		dark = 1.0
+		return
+	_arrive(Vector2(found.at[0], found.at[1]), Vector2(found.dir[0], found.dir[1]), 34)
 
 func _pack() -> Dictionary:
 	var j := super()
 	j.from = "out%d" % number
-	if to_out > 0:
-		j.out = to_out
-	j.merge({"hearts": journey.get("hearts", 4.0)})
+	j.out = to_out if to_out > 0 else number
+	j.which = which
 	return j
 
-var to_out := 0
-func _physics_process(dt: float) -> void:
-	super(dt)
+func _exits() -> void:
 	var at := Vector2(pos.x, pos.y)
 	var in_exit := false
+	var count := {}
 	for e in data.exits:
+		var to := int(e.to)
+		count[to] = int(count.get(to, -1)) + 1
 		if not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(at):
 			continue
 		in_exit = true
 		if not armed or leaving != "" or walk_left > 0:
 			continue
 		var out := -Vector2(e.dir[0], e.dir[1])
-		if int(e.to) == 592:
+		which = count[to]
+		if to == 592:
 			to_out = 0
 			_leave("res://village.tscn", out)
-		elif _built(int(e.to)):
-			to_out = int(e.to)
+		elif _built(to):
+			to_out = to
 			_leave("res://route.tscn", out)
 		elif not told:
 			told = true
-			_say("Hier geht es spaeter weiter (Raum %d)." % int(e.to))
-			print("route: room %d is not built yet" % int(e.to))
+			_say("Hier geht es spaeter weiter (Raum %d)." % to)
+			print("route: room %d is not built yet" % to)
 	if not in_exit and walk_left == 0:
 		if not armed:
 			print("route: %d free at (%.0f, %.0f, %.0f)" % [number, pos.x, pos.y, pos.z])
 		armed = true
 		told = false
+
+func _update_label() -> void:
+	if label != null:
+		label.text = "" if shot.size() > 0 else "Raum %d  Feld %d, %d  Hoehe %d  %d fps" % [number, floori(pos.x / 16.0), floori(pos.y / 16.0), int(pos.z), Engine.get_frames_per_second()]
+
+# ---- people ------------------------------------------------------------------------------------------------------------
+func _add_people(base: String) -> void:
+	for e in data.get("people", []):
+		var n := _model(base, {"file": e[0]})
+		if n == null:
+			continue
+		world.add_child(n)
+		var ap := _find_player(n)
+		if ap:
+			for c in ap.get_animation_list():
+				ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+			ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+			if ap.has_animation("Stand"):
+				ap.play("Stand")
+				ap.seek(dice.randf() * ap.get_animation("Stand").length, true)
+		var p := Vector3(e[1], e[2], e[3])
+		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": float(e[4]), "mode": e[5], "clip": "Stand", "talk": -1, "talking": false, "speed": float(e[7]) * (0.75 if e[5] == "roam" else 1.0),
+			"target": p, "wait": dice.randi_range(30, 180), "rng": dice, "height": float(e[6]), "kind": "person", "stride": 12.8 if float(e[6]) > 14.0 else 9.6, "direction": int(e[8])}
+		people.append(d)
+		npcs.append(d)
+		n.rotation.y = d.face
+
+func _place_npc(d: Dictionary, dt: float) -> void:
+	if d.kind == "person":
+		_place_person(d, dt)
+
+func _update_npcs() -> void:
+	for d in people:
+		_update_person(d)
+	super()
+	_move_shots()
+
+# ---- enemies -----------------------------------------------------------------------------------------------------------
+func _spawn_foes(base: String) -> void:
+	_add_people(base)
+	if OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "":
+		return
+	for e in data.get("foes", []):
+		var at := Vector3(e[2], e[3], 0)
+		var before := foes.size()
+		match e[0]:
+			"slime": _new_foe(base, int(e[1]), at)
+			"orc": _new_orc(base, int(e[1]), at)
+			_: _new_other(base, e, at)
+		if foes.size() > before:
+			var d: Dictionary = foes[-1]
+			d.floor = float(e[4])
+			d.pos.z = d.floor
+			d.prev = d.pos
+			d.rel = 0.0
+			d.face = float(e[5])
+			if d.has("cloud"):
+				d.cloud.t = 999.0
+
+func _new_other(base: String, e: Array, at: Vector3) -> void:
+	var n := _load_glb(base.path_join("game/near/%s" % e[0]))
+	if n == null:
+		return
+	world.add_child(n)
+	var ap := _find_player(n)
+	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	var long := {}
+	for c in ap.get_animation_list():
+		long[c] = ap.get_animation(c).length * 60.0
+	var cloud := Cloud.new()
+	world.add_child(cloud)
+	var x: Dictionary = n.get_meta("extras", {})
+	for k in n.find_children("*", "Node", true, false):
+		if k.has_meta("extras"): x = x.merged(k.get_meta("extras"))
+	var look: Dictionary = OTHER.get(int(e[1]), OTHER[54])
+	var d := {"node": n, "ap": ap, "cloud": cloud, "long": long, "look": look, "hit_at": float(x.get("hit_at", x.get("spit_at", 0.5))) * 60.0, "stats": [int(e[6]), int(e[7]), int(e[8])], "type": int(e[1]), "kind": "foe", "mode": "foe",
+		"talk": -1, "talking": false, "height": look.high, "pos": at, "prev": at, "home": at, "face": 0.0, "health": 0, "act": "", "f": 0.0, "wait": 0, "dir": Vector2.ZERO, "push": Vector2.ZERO, "struck": -1, "since": 999, "tired": 0,
+		"walk_f": 0.0, "chase": false, "fall_at": -1, "spat": 0}
+	foes.append(d)
+	_wake(d)
+
+func _wake(d: Dictionary) -> void:
+	if d.kind != "foe":
+		super(d)
+		return
+	d.health = d.stats[0] * 256
+	d.node.visible = true
+	d.since = 999
+	_act(d, "Stand")
+	npcs.append(d)
+
+func _power(d: Dictionary) -> int:
+	return d.stats[1] * 128 if d.kind == "foe" else super(d)
+
+func _down(d: Dictionary) -> bool:
+	return d.act in ["Go_Down", "Under", "Come_Up"] or super(d)
+
+func _act(d: Dictionary, what: String) -> void:
+	if d.kind != "foe":
+		super(d, what)
+		return
+	d.act = what
+	d.f = 0.0
+	if what == "Stand":
+		d.wait = dice.randi_range(20, 60) if d.chase else dice.randi_range(60, 160)
+	if d.look.pace == 0.0:
+		d.push = Vector2.ZERO             # rooted in the ground
+
+func _fell(d: Dictionary) -> void:
+	if d.kind != "foe":
+		super(d)
+		return
+	_act(d, "Fall")
+	npcs.erase(d)
+
+func _struck_look(d: Dictionary) -> void:
+	if d.kind != "foe":
+		super(d)
+		return
+	d.ap.play("Hit")
+	d.ap.seek(3.0 / 60.0, true)
+
+func _slide(d: Dictionary, v: Vector2) -> bool:
+	# as training.gd, on any floor: the enemy keeps to cells of the height it stands on.  d.rel: inside _move_foe its z counts from that floor
+	if d.kind == "foe" and d.look.pace == 0.0:
+		return false
+	var x: float = d.pos.x + v.x
+	var y: float = d.pos.y + v.y
+	var z: float = d.pos.z + d.rel
+	var strikes: bool = d.act == "Jump" and d.f > WINDUP
+	if strikes and absf(x - dodge_at.x) < 14.0 and absf(y - dodge_at.y) < 14.0 and z < dodge_at.z + 30.0:
+		_narrow(d)
+	if absf(x - pos.x) < 14.0 and absf(y - pos.y) < 14.0 and pos.z < z + d.height and z < pos.z + 30.0:
+		if strikes and _untouchable():
+			_narrow(d)
+		if strikes and _hurt(d):
+			d.push = Vector2(d.pos.x - pos.x, d.pos.y - pos.y).normalized() * 26.0
+			d.tired = 150
+		return false
+	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+		var t = _cell_top(x + o.x, y + o.y)
+		if t == null or absf(t - d.floor) > 0.01:
+			return false
+	for e in data.exits:                  # the passages stay free
+		if Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(34.0).has_point(Vector2(x, y)):
+			return false
+	if _npc_at(x, y, z, d) != null:
+		return false
+	d.pos.x = x
+	d.pos.y = y
+	return true
+
+func _move_foe(d: Dictionary, to: Vector2) -> void:
+	d.pos.z -= d.floor
+	d.rel = d.floor
+	var far: bool = to.length() > 420.0 and d.act in ["Stand", "Walk"]      # out of sight: rests, costs nothing
+	if not far and absf(pos.z - d.floor) > 26.0 and to.length() < 200.0:
+		to = to.normalized() * 400.0      # Nigel is a storey above or below: it does not see him
+	if far:
+		pass
+	elif d.kind == "foe":
+		_move_other(d, to)
+	else:
+		super(d, to)
+	d.pos.z += d.floor
+	d.rel = 0.0
+	if d.has("cloud") and d.cloud.t < 100.0:
+		d.cloud.position.y = FLOOR + d.floor
+	if d.has("pop") and d.act == "Burst":
+		d.pop.position.y = FLOOR + d.pos.z
+
+func _drop_bag(at: Vector3, worth: int, turn: float) -> void:
+	var g = _cell_top(at.x, at.y)
+	super(Vector3(at.x, at.y, g if g != null else pos.z), worth, turn)
+
+func _move_other(d: Dictionary, to: Vector2) -> void:
+	var near: bool = to.length() < d.look.notice and leaving == "" and walk_left == 0
+	var worm: bool = d.look.pace == 0.0
+	match d.act:
+		"Stand":
+			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.07) if near else d.face
+			d.wait -= 1
+			if d.wait <= 0:
+				var busy := foes.filter(func(o): return o.act == "Attack").size()
+				d.chase = near
+				if worm and near and d.spat >= 2:
+					d.spat = 0
+					_act(d, "Go_Down")
+				elif near and to.length() < d.look.from + 6.0 and busy < ATTACKERS:
+					_act(d, "Attack")
+				elif worm:
+					_act(d, "Stand")
+				elif near and to.length() >= d.look.from:
+					d.dir = to.normalized().rotated(dice.randf_range(-0.3, 0.3))
+					_act(d, "Walk")
+				elif not near and dice.randf() < 0.6:
+					d.dir = Vector2.from_angle(dice.randi_range(0, 7) * PI / 4)
+					_act(d, "Walk")
+				else:
+					_act(d, "Stand")
+		"Walk":
+			if d.chase:
+				d.dir = d.dir.lerp(to.normalized(), 0.05).normalized()
+			d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.09)
+			var pace: float = d.look.pace * (1.0 if d.chase else 0.6)
+			if _slide(d, d.dir * pace):
+				d.walk_f += 1.0 if d.chase else 0.6
+			elif not d.chase:
+				_act(d, "Stand")
+			if (d.chase and to.length() < d.look.from) or d.f >= (220 if d.chase else 130) or (not near and d.chase):
+				_act(d, "Stand")
+				d.wait = 0 if near else d.wait
+		"Attack":
+			if d.f < d.hit_at * 0.65:
+				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.16)
+			if d.f == ceilf(d.hit_at):
+				if worm:
+					d.spat += 1
+					_spit(d)
+				else:
+					_play("land")
+					var box := {"back": 0.0, "front": d.look.front, "side": d.look.side}
+					if d.type == 57:
+						_blow(0, 0.035, 0.2, 0.4, 0.1)
+					if dodge_since <= NARROW and _reaches(d, dodge_at, box):
+						_narrow(d)
+					if _reaches(d, pos, box):
+						if _untouchable():
+							_narrow(d)
+						elif _hurt(d):
+							d.tired = 60
+			if d.f >= d.long.Attack:
+				_act(d, "Stand")
+				d.wait = dice.randi_range(45, 95)
+		"Hit":
+			if d.f >= d.long.Hit:
+				_act(d, "Stand")
+				d.wait = dice.randi_range(8, 30)
+		"Go_Down":
+			if d.f >= d.long.get("Go_Down", 40.0):
+				d.node.visible = false
+				npcs.erase(d)
+				_act(d, "Under")
+		"Under":
+			if d.f >= 50:
+				for i in 12:              # a free place near its own
+					var c := Vector2(d.home.x, d.home.y) + Vector2(dice.randi_range(-3, 3), dice.randi_range(-3, 3)) * 16.0
+					var t = _cell_top(c.x, c.y)
+					if t != null and absf(t - d.floor) < 0.01 and c.distance_to(Vector2(pos.x, pos.y)) > 34.0 and _npc_at(c.x, c.y, d.floor, d) == null:
+						d.pos.x = c.x
+						d.pos.y = c.y
+						d.prev = d.pos + Vector3(0, 0, d.floor)
+						break
+				d.node.visible = true
+				npcs.append(d)
+				_act(d, "Come_Up")
+		"Come_Up":
+			if d.f >= d.long.get("Come_Up", 40.0): _act(d, "Stand")
+		"Fall":                           # the clip Hit, then the dust cloud takes it away
+			if d.f == 16.0:
+				d.cloud.start(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.floor, d.pos.y - ORIGIN.y), dice)
+				_play("foe_die")
+				_blow(0, 0.04, 0.3, 0.5, 0.15)
+			if d.f >= 36.0:
+				d.node.visible = false
+			if d.f == 58.0:
+				_drop_bag(d.pos, d.stats[2], d.face)
+			if d.f >= 60.0:
+				d.act = "Gone"
+		"Gone":
+			if d.f >= ORC_AGAIN and Vector2(d.home.x - pos.x, d.home.y - pos.y).length() > 120.0 and _npc_at(d.home.x, d.home.y, d.floor, d) == null:
+				d.pos = d.home
+				d.prev = d.home + Vector3(0, 0, d.floor)
+				_wake(d)
+				d.act = "Born"
+				d.f = 0.0
+		"Born":
+			if d.f >= 40: _act(d, "Stand")
+	d.cloud.tick()
+
+func _reaches(d: Dictionary, at: Vector3, box: Dictionary) -> bool:
+	var ahead := Vector2(sin(d.face), cos(d.face))
+	var to := Vector2(at.x - d.pos.x, at.y - d.pos.y)
+	return to.dot(ahead) > box.back and to.dot(ahead) < box.front and absf(to.cross(ahead)) < box.side and at.z < d.floor + 24.0 and at.z > d.floor - 20.0
+
+func _show_foe(d: Dictionary, now: float) -> void:
+	if d.kind != "foe":
+		super(d, now)
+		return
+	var clip: String = "Stand" if d.act in ["Born", "Gone", "Under"] else "Hit" if d.act == "Fall" else d.act
+	if not d.long.has(clip):
+		clip = "Stand"
+	var f: float = fposmod(now, d.long.Stand) if clip == "Stand" else fposmod(d.walk_f, d.long.Walk) if clip == "Walk" else minf(now, d.long[clip] - 0.5)
+	d.ap.play(clip)
+	d.ap.seek(f / 60.0, true)
+
+func _draw_foe(d: Dictionary, p: Vector3) -> void:
+	if d.kind == "slime":
+		super(d, p - Vector3(0, 0, d.floor))      # its shadow counts from the floor
+	elif d.kind == "orc":
+		super(d, p)
+	else:
+		d.node.scale = Vector3.ONE * (smoothstep(4.0, 30.0, d.f) * 0.98 + 0.02 if d.act == "Born" else 1.0 - 0.45 * smoothstep(18.0, 36.0, d.f) if d.act == "Fall" else 1.0)
+
+# ---- what the worms spit ----------------------------------------------------------------------------------------------
+func _spit(d: Dictionary) -> void:
+	var n := MeshInstance3D.new()
+	var m := SphereMesh.new()
+	m.radius = 3.4
+	m.height = 6.8
+	m.radial_segments = 14
+	m.rings = 8
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.62, 0.86, 0.24)
+	mat.roughness = 0.25
+	mat.emission_enabled = true
+	mat.emission = Color(0.30, 0.50, 0.08)
+	mat.emission_energy_multiplier = 0.6
+	m.material = mat
+	n.mesh = m
+	world.add_child(n)
+	var way := Vector2(sin(d.face), cos(d.face))
+	shots.append({"node": n, "pos": Vector3(d.pos.x + way.x * 10.0, d.pos.y + way.y * 10.0, d.floor + 17.0), "dir": way, "f": 0, "from": d})
+	_play("jump")
+
+func _move_shots() -> void:
+	if slow_k != 0:
+		return
+	for s in shots.duplicate():
+		s.f += 1
+		s.pos += Vector3(s.dir.x, s.dir.y, -0.10 if s.f > 20 else 0.0) * Vector3(SHOT_PACE, SHOT_PACE, 1.0)
+		var t = _cell_top(s.pos.x, s.pos.y)
+		var hit: bool = absf(s.pos.x - pos.x) < 10.0 and absf(s.pos.y - pos.y) < 10.0 and pos.z < s.pos.z and s.pos.z < pos.z + 32.0
+		if hit and not _untouchable():
+			_hurt(s.from)
+		if s.f > 95 or t == null or t > s.pos.z or (hit and not _untouchable()):
+			impact.dust(Vector3(s.pos.x - ORIGIN.x, FLOOR + s.pos.z - 10.0, s.pos.y - ORIGIN.y))
+			s.node.queue_free()
+			shots.erase(s)
+			continue
+		s.node.position = Vector3(s.pos.x - ORIGIN.x, FLOOR + s.pos.z, s.pos.y - ORIGIN.y)
+		s.node.scale = Vector3.ONE * (1.0 + 0.12 * sin(s.f * 0.7))

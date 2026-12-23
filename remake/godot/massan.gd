@@ -1419,6 +1419,10 @@ func _roam_animal(d: Dictionary) -> bool:
 
 func _update_npcs() -> void:
 	for d in npcs:
+		_update_person(d)
+
+func _update_person(d: Dictionary) -> void:      # route.gd uses it for the people of the other rooms
+	if true:
 		d.prev = d.pos
 		var moving := false
 		if d.talking:
@@ -1470,6 +1474,9 @@ func _update_npcs() -> void:
 			d.clip = want
 
 func _place_npc(d: Dictionary, dt: float) -> void:
+	_place_person(d, dt)
+
+func _place_person(d: Dictionary, dt: float) -> void:
 	var p: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())
 	d.node.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
 	d.node.rotation.y = lerp_angle(d.node.rotation.y, d.face, clampf(dt * 8.0, 0.0, 1.0))

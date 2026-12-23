@@ -128,58 +128,44 @@ def plainwater(): return material("flow_moat", Paint(4, 4, (22, 64, 176), 16, .0
 
 
 # ---- outdoors: rock and natural banks ---------------------------------------------------------------------------------------------------------------------------
-def rock_mat(P):
-    def make():
-        S = 128; p = Paint(S, S, (176, 128, 66), 8, .0, 71); t = tilenoise(p.x, p.y, S); f = 1 + .16 * t(22, 21) + .13 * t(8, 22) + .10 * t(2.6, 23) + .06 * t(1, 24); p.c *= f[..., None]
-        m = np.clip(t(16, 25) * .9 + t(5, 26) * .5 - .12, 0, 1)[..., None] * .55; p.c = p.c * (1 - m) + np.array((112, 100, 48), float) * m; m = np.clip(t(11, 27) + t(3.4, 28) * .5 - .35, 0, 1)[..., None] * .6; p.c = p.c * (1 - m) + np.array((226, 178, 104), float) * m
-        cr = np.exp(-(np.abs(t(9, 29) + .35 * t(3, 30)) / .035) ** 2); p.c = p.c * (1 - .55 * cr[..., None]) + np.array((84, 58, 28), float) * .55 * cr[..., None]; return material("route_rock", p.c, .96, normal=(t(8, 22) * 1.2 + t(2.6, 23) * .8 + t(1, 24) * .3 - cr * 1.2) * 3.0)
-    return own(P, "route_rock", make)
 def hump(x, y, z=0.0):         # uneven surface from the place alone: neighbours fit together
     return .5 * math.sin(x * .19 + 1.3 * math.sin(y * .11 + z * .07)) + .32 * math.sin(y * .23 + 1.1 * math.sin(x * .17 + z * .13) + 1.7) + .18 * math.sin((x + y) * .41 + z * .35)
-def wall_faces(P, edges, slot, bulge=1.6, step=4.0, lip=0.0):
-    """steep faces where the ground falls: edges = [(a, b, z top, z foot)] with the LOWER side on the right hand of a -> b.  Corners are shared, so the wall is closed"""
-    key = lambda p: (round(p.x), round(p.y)); N = {}
-    for a, b, zt, zf in edges:
-        d = (b - a).normalized(); n = V3((d.y, -d.x, 0))
-        for q in (a, b): N[key(q)] = N.get(key(q), V3((0, 0, 0))) + n
-    for a, b, zt, zf in edges:
-        d = (b - a).normalized(); n = V3((d.y, -d.x, 0)); m = max(2, round((b - a).length / step)); k = max(2, round((zt - zf) / 5.0)); rows = []; uv = []
-        for j in range(k + 1):
-            t = j / k; z = zf + (zt - zf) * t; row = []
-            for i in range(m + 1):
-                p = a.lerp(b, i / m); o = N[key(p)].normalized() if i in (0, m) and N[key(p)].length > .1 else n; w = 1 if 0 < j < k else (.25 if j == k else .8); g = (1 - t) * 1.8 + bulge * (.55 + .9 * hump(p.x, p.y, z * 1.7)) * w + lip; row.append(V3((p.x, p.y, z)) + o * g)
-            rows.append(row); uv.append([((p.x + p.y) / 128, p.z / 128) for p in row])
-        P.grid(rows, uv, slot)
-def rocks(P, S, top, base, g_slot, r_slot, step=4, ramp=7.0, rough=1.0):
-    """rock over the cells S: a relief on a grid of `step`; at its rim it starts at the height of the ground beside it (base(cell) -> units), inside it reaches top[cell]; flat places on top get grass"""
-    n = 16 // step; R = int(math.ceil(ramp / step)); pts = {}; free = lambda c: c not in S
-    def cell_of(i, j): return [(math.floor((i + a) / n), math.floor((j + b) / n)) for a in (-.5, .5) for b in (-.5, .5)]
-    grid = {(i, j) for x, y in S for i in range(x * n, x * n + n + 1) for j in range(y * n, y * n + n + 1)}; rim = {q for q in grid if any(free(c) for c in cell_of(*q))}
-    dist = {q: 0.0 for q in rim}; front = list(rim)
-    for k in range(1, R + 6):
-        new = []
-        for i, j in front:
-            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                q = (i + a, j + b)
-                if q in grid and q not in dist: dist[q] = k * step; new.append(q)
-        front = new
-    low = {}
-    for q in rim: low[q] = min(base(c) for c in cell_of(*q) if free(c))
-    for (i, j) in grid:
-        x, y = i * step, j * step; C = [c for c in cell_of(i, j) if c in S]; h = sum(top[c] for c in C) / len(C)
-        if (i, j) in rim: z = low[(i, j)] - .6; d = 0
-        else:
-            d = dist.get((i, j), 99); near = min((abs(a) + abs(b), low[(i + a, j + b)]) for a in range(-R - 5, R + 6) for b in range(-R - 5, R + 6) if (i + a, j + b) in low)[1] if d < ramp + 2 * step else h
-            t = min(1, d / ramp); t = t ** .62; z = near + (h - near) * t + rough * min(1, max(.3, (h - near) / 30)) * (2.2 * hump(x * .8, y * .8) + .9 * hump(x * 2.1 + 40, y * 2.1)) * min(1, d / 6)
-            x += rough * 1.3 * hump(y * 1.9, x * 1.3 + 9); y += rough * 1.3 * hump(x * 1.7 + 21, y * 2.1)
-        pts[(i, j)] = V3((x, -y, z))
-    for x, y in S:
-        for i in range(x * n, x * n + n):
-            for j in range(y * n, y * n + n):
-                a, b, c, d = pts[(i, j)], pts[(i, j + 1)], pts[(i + 1, j + 1)], pts[(i + 1, j)]; tri = ((a, b, c), (a, c, d)) if (i + j) % 2 else ((a, b, d), (b, c, d))
-                for F in tri: nn = (F[1] - F[0]).cross(F[2] - F[0]).normalized(); flat = nn.z > .80; P.face(list(F), [(q.x / 128, q.y / 128) for q in F], g_slot if flat and max(dist.get(k, 0) for k in ((i, j), (i + 1, j + 1))) > ramp else r_slot)
 def brook(P, S, z):
     s = own(P, "flow_brook", lambda: material("flow_brook", Paint(4, 4, (40, 110, 160), 16, .06, 99).c, .1))
     for x, y in S:
         for i in range(2):
             for j in range(2): a, b, h = 16 * x + 8 * i, -16 * y - 16 + 8 * j, 8; P.face([V3((a, b, z)), V3((a + h, b, z)), V3((a + h, b + h, z)), V3((a, b + h, z))], [(0, 0), (1, 0), (1, 1), (0, 1)], s)
+
+def sand_mat(P):
+    def make():
+        S = 128; p = Paint(S, S, (214, 188, 122), 8, .0, 81); t = tilenoise(p.x, p.y, S); rip = np.sin((p.x * 2 + p.y) * tau / 128 * 9 + 2.2 * t(24, 41) + 1.2 * t(9, 42)); p.c *= (1 + .07 * t(20, 43) + .05 * t(4, 44) + .05 * t(.8, 45) + .035 * rip)[..., None]; r = np.random.default_rng(6)
+        def many(n, r0, r1, col, op):
+            for _ in range(n):
+                x, y = r.uniform(0, S, 2); q = r.uniform(r0, r1)
+                for a in (-S, 0, S):
+                    for b in (-S, 0, S):
+                        if -4 < x + a < S + 4 and -4 < y + b < S + 4: dab(p, x + a, y + b, q, col, op)
+        many(420, .15, .38, (156, 124, 72), .7); many(300, .15, .4, (244, 226, 176), .8); many(26, .5, 1.0, (232, 214, 190), .85); return material("beach_sand", p.c, .97, normal=(rip * .5 + t(4, 44) * .6 + t(.8, 45) * .3) * 1.3)
+    return own(P, "beach_sand", make)
+def shore(P, sand, water, z_of, level):
+    """the beach runs down into the sea: a strip that sinks 14 units wide from the sand to below the water"""
+    s = sand_mat(P); key = {}
+    E = [(c, d) for c in sand for d in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (c[0] + d[0], c[1] + d[1]) in water]
+    for (x, y), (dx, dy) in E:
+        for q in (((x + (dx > 0), y), (x + (dx > 0), y + 1)) if dx else ((x, y + (dy > 0)), (x + 1, y + (dy > 0)))): key[q] = key.get(q, V3((0, 0, 0))) + V3((dx, -dy, 0))
+    for (x, y), (dx, dy) in E:
+        a, b = ((x + (dx > 0), y), (x + (dx > 0), y + 1)) if dx else ((x, y + (dy > 0)), (x + 1, y + (dy > 0))); z = z_of((x, y)); rows = []
+        for w, sink in ((0, 0), (5, .5), (11, 2.2), (20, 7), (30, 14)):
+            row = []
+            for i in range(5):
+                f = i / 4; n = (key[a] if f == 0 else key[b] if f == 1 else V3((dx, -dy, 0))); n = V3((max(-1, min(1, n.x)), max(-1, min(1, n.y)), 0)); p = V3((16 * (a[0] + (b[0] - a[0]) * f), -16 * (a[1] + (b[1] - a[1]) * f), z - sink)) + n * w; p.z += .25 * hump(p.x, p.y) * (w > 0); row.append(p)
+            rows.append(row)
+        nn = (rows[0][1] - rows[0][0]).cross(rows[1][0] - rows[0][0]); P.grid(rows, [[(p.x / 128, p.y / 128) for p in q] for q in rows], s, nn.z < 0)
+def step_logs(P, edges):
+    """logs on the edge of a step in the path: [(a, b, z)]"""
+    s = own(P, "bridge_log", lambda: G.wood("bridge_log", (176, 122, 52), 3, 61, 512, .8, 1.1))
+    for a, b, z in edges:
+        d = (b - a).normalized(); n = V3((d.y, -d.x, 0)); q = rng.uniform(0, 1); P.tube([a + d * .6 + n * .4 + V3((0, 0, z - 1.6)), a.lerp(b, .5) + n * .5 + V3((0, 0, z - 1.5)), b - d * .6 + n * .4 + V3((0, 0, z - 1.6))], [2.3, 2.45, 2.3], s, 10, vlen=32)
+def lake(P, S, z):            # the royal blue of moat, pond and the sea of Ryuma
+    s = own(P, "flow_moat", plainwater)
+    for x, y in S: a, b, h = 16 * x, -16 * y - 16, 16; P.face([V3((a, b, z)), V3((a + h, b, z)), V3((a + h, b + h, z)), V3((a, b + h, z))], [(0, 0), (1, 0), (1, 1), (0, 1)], s)
