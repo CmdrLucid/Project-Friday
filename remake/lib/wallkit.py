@@ -30,3 +30,17 @@ def slab(P, pts, t0, t1, slot, y=-1.0, M=None, edge=None, centre=None):
         for a, b in zip(pts, pts[1:] + pts[:1]):
             A, B = V3((a[0], y + sg * t1 / 2, a[1])), V3((b[0], y + sg * t1 / 2, b[1])); C = V3((c.x, y + sg * t0 / 2, c.z)); q = [A, B, C] if sg < 0 else [B, A, C]; P.face([T(v) for v in q], [(v.x / 16 + .5, v.z / 16 + .5) for v in q], slot)
     for a, b in zip(pts, pts[1:] + pts[:1]): P.face([T(V3((x, y + s * t1 / 2, z))) for x, z, s in ((a[0], a[1], 1), (b[0], b[1], 1), (b[0], b[1], -1), (a[0], a[1], -1))], [(0, 0), (.1, 0), (.1, .1), (0, .1)], slot if edge is None else edge)
+def sweep(P, path, prof, slot, closed=False, ends=True):
+    """a moulding along a line on the wall: path = [(x, z)], prof = [(outwards, how far in front of the wall)] counter-clockwise; mitred corners"""
+    n = len(path); rows = []; uv = []; L = 0.0
+    for i, (x, z) in enumerate(path):
+        a = path[i - 1] if i or closed else path[0]; b = path[(i + 1) % n] if i < n - 1 or closed else path[-1]; d1 = Vector((x - a[0], z - a[1])); d2 = Vector((b[0] - x, b[1] - z)); d1 = d1.normalized() if d1.length > 1e-6 else d2.normalized(); d2 = d2.normalized() if d2.length > 1e-6 else d1; n1 = Vector((d1.y, -d1.x)); n2 = Vector((d2.y, -d2.x)); m = (n1 + n2).normalized(); k = 1 / max(0.35, m.dot(n1)); L += (Vector((x - a[0], z - a[1]))).length if i else 0
+        rows.append([V3((x + m.x * o * k, -y, z + m.y * o * k)) for o, y in prof + prof[:1]]); uv.append([(j / 6, L / 16) for j in range(len(prof) + 1)])
+    if closed: rows.append(rows[0]); uv.append([(u, v + 0.5) for u, v in uv[0]])
+    P.grid(rows, uv, slot)
+    if ends and not closed: P.face(rows[0][:-1], [(0, 0)] * len(prof), slot); P.face(rows[-1][:-1][::-1], [(0, 0)] * len(prof), slot)
+def arch_path(w, z0, zs, rise, n=14):   # from the left foot over the arch to the right foot
+    return [(-w / 2, z0)] + [(-w / 2 * math.cos(math.pi * i / n), zs + rise * math.sin(math.pi * i / n)) for i in range(n + 1)] + [(w / 2, z0)]
+def fill(P, path, y, slot, size=None):   # flat pane inside a line, picture 0..1 over its box (or repeated every `size`)
+    xs = [p[0] for p in path]; zs = [p[1] for p in path]; x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs); u = (lambda x, z: (x / size, z / size)) if size else (lambda x, z: ((x - x0) / (x1 - x0), (z - z0) / (z1 - z0))); q = [V3((x, -y, z)) for x, z in path]
+    P.face(q[::-1], [u(x, z) for x, z in path[::-1]], slot)

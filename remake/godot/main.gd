@@ -120,9 +120,11 @@ func _add_bush_surface(model: Node3D) -> void:
 	model.add_child(body)
 
 const Lamp := preload("res://lamp.gd")
-func _lit(n: Node3D) -> Node3D:       # what burns brings its flames and its light along
+const Flow := preload("res://flow.gd")
+func _lit(n: Node3D) -> Node3D:       # what burns brings its flames and its light along, water and lava flow
 	if n != null:
 		Lamp.fit(n)
+		Flow.fit(n)
 	return n
 
 func _model(base: String, entry: Dictionary) -> Node3D:
