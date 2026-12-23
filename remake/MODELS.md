@@ -945,7 +945,7 @@ FINAL = with material, approved by the user.
 - `homeprops.straw_bed` = the bed of massan_furniture as a shared builder.
 - Waiting for the user's OK before gumi_things and Room604..606 go into `game_models.py`.
 
-## Nigel's rolled-up sleeves (`recipes/nigel/look01.py` `cuff`, colours `charm01.py`, thinning `tools/game_figures.py`; 2026-12-23; slim version waits for the user's look)
+## Nigel's rolled-up sleeves (`recipes/nigel/look01.py` `cuff`, colours `charm01.py`, thinning `tools/game_figures.py`; 2026-12-23; user OK 'passt so ja')
 - Reference: the official picture of Nigel and Friday (`~/Project-Friday-Test/figuren_vorlagen/nigel_friday_titelbild.jpg`, local). One broad turned-up piece with a free edge and slanting folds, blue-grey, the trousers of the same cloth; details in `recipes/nigel/README.md`.
 - Game file: 1820 triangles per sleeve (before 660), whole figure 48,996. Looked at in Blender (Stand, Run, Carry, Slash) and in Godot (standing, running, slash; steel and hyper harness).
 
