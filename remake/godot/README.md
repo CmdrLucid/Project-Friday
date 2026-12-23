@@ -242,3 +242,4 @@ User: the fight feels 'a bit stiff'. Reading the code showed why: hits had no we
 - `lamp.gd`: flame (one quad with a shader, turns to the eye) and light for every model with nodes Fire_0 / Candle_0 / Jewel_0 / Lantern_0. At most two fires of a place throw shadows (`SHADOWS`), candles none.
 - Test aid `LANDSTALKER_GODOT_EXTRA=file.json` = {"pieces": [...], "only": true}: more (or only these) pieces in the room, to look at new models.
 - Lifting plays $5D (CheckPickUpEntity) when the hands take hold; the hands button counts while the jump button is still held (`x_held`; input script: button 6 = both).
+- `flow.gd`: materials named flow_water / flow_lava run down by themselves (shader), called for every model like lamp.gd; lava carries a light (mark Lava_0). Node Light_0 = place of the lamp of a fire.
