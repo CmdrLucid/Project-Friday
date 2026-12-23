@@ -368,3 +368,4 @@
 - L2875: 2026-12-22 (fifth room editor session): bug test of the whole room editor (Deck; three Sonnet agents, scripted pictures, dummy-video runs, fuzz; NOT played)
 - L2884: 2026-12-22 (sixth room editor session): open points and the untested list (Deck; scripted editor, dummy-video game runs with RAM dumps; NOT played)
 - L2894: Remake: Pockets in room 600 (2026-12-22, HANDOFF 0a783)
+- L2899: Session 2026-12-22 night 7 to 2026-12-23: 3D remake objects, the thrown vase (Deck, Opus lead; the original game untouched, no build)

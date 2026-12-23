@@ -787,7 +787,7 @@ FINAL = with material, approved by the user.
 - `massan_household` (`remake/recipes/massan_household.py`, OK by the user): Chest 15 x 12 x 18 with separate Chest_Lid (turns about (0, 6, 11)), front to the room (east) as in the original; Vase r 7.8, 16 high; Spear_Single 49 high.
 - Bear children since then 2/3 of an adult (21.153), user: 1/2 looked too small beside the father. The finished files were enlarged with `tools/rescale_figure.py`, a fresh build gives the same through `figure_height.py`.
 
-## Small objects beyond Massan (2026-12-22, `lamps.py`, `wall_things.py`, `small_things.py`, review open)
+## Small objects beyond Massan (2026-12-22, `lamps.py`, `wall_things.py`, `small_things.py`, OK by the user)
 - Source: the pictures cut out for the room editor (`landstalker/roomkit/elements.json`, `castle.json` / `interior.json` / `dungeon.json` "pictures"; there also the room numbers). Reading them: a square of side a is 2 a pixels wide, a round thing 2.83 r, a wall piece as wide as drawn (its height without the slope of half the width).
 - Lamps: Brazier 38 high (measured outline + claws approved 2026-11-10, foot and bowl iron, stem brass), Brazier_Tall (stem 28), Fire_Chalice (wood, silver rings), Fire_Cup (silver cage), Cauldron (four horned feet), Lamp_Jewel, Wall_Candles, Wall_Lantern, Candelabra, Candle_Dish. Marks for flame and light: `gameprop.export(o, name, marks)`, shown by `godot/lamp.gd`. Coals, candle drips, bracket and hook are ours.
 - Wall: Painting, Landscape, Picture_Small, Banner_Tail, Pan, Axes_Crossed, Spear_Rack_Wall, Gold_Crest, Wall_Rug, Banner_Crest (the drawing is two golden shapes on red, read as wings), Banner_Violet, Banner_Striped, Emblem, Skull_Chain, Shield_Metal, Wall_Shelf, Curtain (79 high).
@@ -795,19 +795,19 @@ FINAL = with material, approved by the user.
 - `vase_shards.py`: the vase of `massan_household` (outline + clay now in `lib/vasepot.py`) cut into 16 shards, one GLB, one object per shard.
 - Not built: the sculptures and room architecture, see the next section.
 
-## Furniture, garden, stone and dungeon pieces (2026-12-22, `town_furniture.py`, `castle_furniture.py`, `outdoor_things.py`, kit `lib/joinery.py`, review open)
+## Furniture, garden, stone and dungeon pieces (2026-12-22, `town_furniture.py`, `castle_furniture.py`, `outdoor_things.py`, kit `lib/joinery.py`, OK by the user 2026-12-23)
 - Same source and reading rules as the small objects above; front to -y, sizes = cells x 16. Left and right drawings are ONE model, turned when placed. What stands on a drawn piece is its own model (Vase_Green, Pot_Big, Jewel_Frame, Wood_Box).
 - Town (32): Table, _Long, _Small, _Laid, _Ship, _Cloth, Bed, Bunk, Wardrobe, Bookcase, _Tall, _Long, Drawers, Drawers_Books, Glass_Cabinet, Plate_Rack, Spear_Rack, Counter_High, Low_Box, Hearth, Oven, Altar, Pew, Bed_Stone, Bunk_Log, Bench_Log, Shop_Counter, Bench and the four small ones.
 - Castle (31): Bookcase_Castle, Wardrobe_Castle, Wardrobe_Grand, Sideboard_Low, Sideboard, Plate_Cupboard, Dresser, Library_Shelf (Mir), Pool, Spear_Rack_Long, Bed_Castle, Bed_Grand, Bed_Guard, Armchair, Sofa_Castle, Sofa_Corner, Stool_Castle, Dressing_Table, Fireplace_Clock, Nightstand, Hotplate, Kitchen_Counter, Grill, Stove, Table_Gold, Table_Gold_Side, Banquet, Banquet_Laid, Plank_Crate, Railing, Grand_Piano (shape of recipes/piano, approved 2026-11-12).
 - Outside / dungeon (23): Well_Square, Well_Round, Planter, Tulip_Row, Dog_House, Reed_Tuft, Garden_Fir, Log_Store, Jetty_Logs, Granite_Block, Mossy_Cube, Stone_Face, Shrine_Pillar, Slab_Stack, Slab_Step, Carved_Pier, Palace_Podium, Crystal_Block_1 .. 3, Light_Pillar, Palace_Column, Palace_Gallery. The round garden bush = massan_square/Shrub.
 - Sculptures, windows, doors and the big pieces: next section.
 
-## Sculptures, wall openings, big pieces (2026-12-23, `sculptures.py`, `wall_openings.py`, `big_things.py`, review open)
+## Sculptures, wall openings, big pieces (2026-12-23, `sculptures.py`, `wall_openings.py`, `big_things.py`; sculptures OK by the user, the rest review open)
 - Sculptures: Dragon_Fire 40 high (wings of the drawing read as folded upright, both horns, tail ours), Dragon_Orb 36, Knight, Armour_Stand, Eye_Hand 78 high (user 2026-12-23: the eye more in the palm). Duke_Statue: `duke_statue.py`, 34 high on the plinth 32 x 32 x 24.
 - Wall openings (hang before the wall): Window_House, _Shop, _Arched, _Slit, _Stained, _Castle, _Bars, Slit_Stone, Slit_Shrine, Drain_Grate, Wall_Breach, Gate_Castle, Door_Castle.
 - Big: Water_Fall 48 x 175, Lava_Fall 32 x 149, Fire_Demon 84 x 91, Great_Rug 158, Lighthouse 184 high (windows on -y, door on +x as drawn), Rampart_Tower 238 (gate on +x), Big_Tree / Tree_House 183 high, crown 280 wide (16000 triangles, round crown instead of the drawn iso one).
 
-## The Duke of Mercator (`remake/recipes/duke.py`, 2026-12-23, second version, review open)
+## The Duke of Mercator (`remake/recipes/duke.py`, 2026-12-23, second version, OK by the user, not rigged yet)
 - Entity types 112 (sprite $0C) and 158 (in his chair, $0D). FORM after the official drawing the user gave (local only: ~/Project-Friday-Test/lktest/kleinkram/arbeit/herzog_vorlage.jpg, never in git), COLOURS after the sprite (his wish).
 - 45 to 47 pixels against 41 to 43 of Pockets and Nigel = 1.09 x their height; `HEAD` 0.78 and `LIFT` 6.3 give the small head and the long legs of the drawing.
 - Long face, square chin with a cleft, crooked smile, angular brows, half shut eyes; hair combed in broad strands from the parting on his left, pointed sideburns; pin stripes (dark vertices, `stripes`), shawl collar = the pale slanting band of the sprite, puffed sleeves (`PUFF`), blue shirt = the blue spot of the sprite, belt + slanting sword belt, folded cuffs, round shoes, rapier with cup, knuckle bow and red stone.

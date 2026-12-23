@@ -2895,3 +2895,9 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Scripted runs in Godot (`LANDSTALKER_GODOT_ROOM=600`, talk = button 3 of `LANDSTALKER_GODOT_INPUT`, NOT 2 = sword): he turns to Nigel, 0180 to 0182, yes -> 0183, no -> 0184. Pictures only, not played. The stick is in camera terms: with yaw 40 'towards -y' is 0.64:-0.77.
 - Walk measured on all 48 frames (`pockets_walk.py -- --check`): slip 0.000 units per frame, soles 0.000 to 0.054 over the floor, no unnatural arm, elbow bend 21 to 37 degrees, knee bend 14 to 107, loop closed.
 - First version: an edge stretched 12 times = points of one leg tied to the other (side read from x); fixed by group names per leg, now 2.9 at most (trouser crease).
+
+## Session 2026-12-22 night 7 to 2026-12-23: 3D remake objects, the thrown vase (Deck, Opus lead; the original game untouched, no build)
+- Throwing read in the disassembly (ProcessActionButton, EB_B10, SpeedTable, EB_SpecialAnimation; table compared with the ROM bytes): FORMATS 'THROWING', HANDOFF 0a785.
+- Godot test aids: `LANDSTALKER_GODOT_EXTRA` (pieces of a JSON file in a room), button 6 of `LANDSTALKER_GODOT_INPUT` (jump held + hands). Scripts ~/Project-Friday-Test/lktest/kleinkram/arbeit: raum.sh NAME ROOM START INPUT [YAW PITCH DIST PASSES] (SEQ=1 = every pass), blatt.py (passes on one sheet), katalog.py (all cut-outs of the editor + sprites/), gross.py (sprites with a ruler), herzog.py (figure frames of an entity type), duke_blatt.py.
+- Regression: 26 GLBs of massan_deco / massan_household byte-identical after moving shared shapes into lib/wallkit.py + vasepot.py; a purchase in shop 596, village, training and orc ground run without script errors.
+
