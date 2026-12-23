@@ -203,7 +203,7 @@ def head():
         for s in sides:                                                                        # hanging brow
             line(green, [(s*.25, -7.95, 26.2, 0), (s*.9, -7.75, 26.6, .62), (s*1.9, -7.15, 27.35, .78), (s*2.75, -6.0, 27.75, .62), (s*3.2, -4.6, 27.5, 0)], Y, 14, 4)
     # beak after the user's photo of a Humboldt penguin (2026-12-23; an eagle's, a parrot's and a cormorant's were wrong): length to height 2.2 : 1, the back dips behind the forehead, swells again before the tip and falls off round;
-    # the lower half is nearly as high and ends blunt under the tip, mouth shut, its line runs back below the eye.  way = the mouth line, up / dn = heights above and below it.  No knobs beside it (user)
+    # the lower half is nearly as high and ends blunt under the tip, mouth shut.  Its line ends at the beak: a stroke going on over the cheek looked like a scar (user).  way = the mouth line, up / dn = heights above and below it.  No knobs beside it (user)
     sculpt.group = 'Beak'
     WIDE = 1.25                                           # user 2026-12-23: a little broader, side view stays
     def bill(c, way, pinch, light=lambda q: 1):
@@ -232,8 +232,6 @@ def head():
     bill(beak_low, [(-5.6, 25.13, 1.34, .05, 1.36), (-6.6, 25.00, 1.28, .05, 1.30), (-7.8, 24.85, 1.11, .05, 1.20), (-9.1, 24.68, .96, .05, 1.10), (-10.2, 24.53, .88, .05, 1.00), (-11.0, 24.40, .77, .05, .82), (-11.45, 24.30, .58, .05, .56), (-11.68, 24.22, .30, .05, .28), (-11.76, 24.18, 0, 0, 0)], -.12)
     for s in sides:
         line(deep, [(s*1.500, -7.4, 24.93, 0), (s*1.275, -9.1, 24.70, .04), (s*1.150, -10.5, 24.50, .04), (s*0.875, -11.45, 24.28, .03), (s*0.500, -11.8, 24.1, 0)], Z, 6, 4)              # mouth line
-        w = [(1.86+.06*i, 24.95-.012*i*i) for i in range(8)]                                  # runs on into the cheek
-        line(deep, [(*face.front(s*x, z, -.02 if i in (0, 7) else .035), 0 if i in (0, 7) else .065) for i, (x, z) in enumerate(w)], Z, 6, 2)
         line(beak_dark, [(s*1.225, -7.3, 25.88, 0), (s*1.188, -8.0, 25.62, .10, .05), (s*1.150, -8.9, 25.36, .11, .05), (s*1.125, -9.7, 25.12, 0)], Z, 8, 4)                              # nostril in its slanting groove
         sculpt.group = 'Head'
         eye(face.front(s*1.85, 26.65)+V((0, .30, 0)), (s*.34, -1, -.04), .84, s, white, violet, deep, green, crease, light, slope=.46, open_=.16, under=-.62, size=(.60, .54, .27))
