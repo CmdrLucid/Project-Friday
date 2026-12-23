@@ -29,7 +29,7 @@ for clip, passes in (('Peek', range(0, LENGTH+1, 2)), ('Out', range(0, 63, 2)), 
     fr.animation_data.action = bpy.data.actions[clip]; fr.animation_data.action_slot = fr.animation_data.action.slots[0]; r = []; fr.matrix_world = seat = SEAT_IN if clip == 'In' else SEAT
     for t in passes:
         sc.frame_set(t+1); parts = [mesh['Friday']]
-        if clip == 'Out': parts += [mesh['Friday wings']]*(t >= 12)+[mesh['Friday legs']]*(t >= 24)
+        if clip == 'Out': parts += [mesh['Friday wings']]*(t >= 12)+[mesh['Friday legs']]*(t >= 30)
         if clip == 'In': parts = parts*(t < GONE_IN)+[mesh['Friday wings']]*(t < GONE_IN)+[mesh['Friday legs']]
         r.append(need(parts, seat) if clip == 'Out' or (clip == 'In' and t >= 22) or (clip == 'Peek' and IN <= t <= GONE) else 0.)
     r = [max(r[max(0, i-2):i+3]) for i in range(len(r))]; r = [sum(r[max(0, min(len(r)-1, i+k))] for k in range(-2, 3))/5 for i in range(len(r))]; out[clip] = [round(min(x, .45), 3) for x in r]      # one knee grazes the leather for a moment, better than a flap that flies open

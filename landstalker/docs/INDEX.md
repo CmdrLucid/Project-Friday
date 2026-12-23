@@ -24,7 +24,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 
 ## 1. Status (update this block every session)
 - **2026-12-23 session 9, part 2 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a802): both shrines from inside (40 rooms) with keys, switches, platforms, crates, enemies, chests; the story of the first chapter (broken bridge of Massan .. Fara's rescue) with the original's flags and programs.**
-- **2026-12-23 session 8, part 4 (3D remake only, in dev, scripted recordings, NOT played; HANDOFF 0a803): Friday's tail runs over the lip of the pack when she crawls in; she no longer sticks out of the pack while Nigel runs.**
+- **2026-12-23 session 8, part 4 (3D remake only, in dev, scripted recordings, NOT played; HANDOFF 0a803): Friday's tail runs over the lip of the pack when she crawls in; crawling out redone (belly over the lip, 2026-12-24); she no longer sticks out of the pack while Nigel runs.**
 - **2026-12-23 session 8, part 3, END OF SESSION (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a801): Nigel's rolled-up sleeves and trousers after the artwork (user OK from pictures); start over `~/Landstalker.sh` -> Remake -> saved / new game checked.**
 - **2026-12-23 session 9 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a800): all missing pieces of the swamp shrine and the waterfall shrine, five outdoor rooms on the way (431 436 432 433 426), stone gate opened with the Idol Stone.**
 - **2026-12-23 session 7, part 5 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a799): harbour of Mercator walkable (docks 641, pier and ship 493), two stone storehouses.**

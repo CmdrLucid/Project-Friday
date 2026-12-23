@@ -142,7 +142,7 @@ var flap_push := {}                   # clip -> how far her head pushes the flap
 const FLAP_AJAR := 0.10                 # the flap stands open by this much while she is busy
 const OUT_WAIT := 26.0                # passes until the pack is open
 const OUT_REL := 62.0                 # clip Out: she crawls until here (in the space of her seat), then the game carries her
-const OUT_END := 84.0                 # the clip has become pass 0 of Fly
+const OUT_END := 100.0                # the clip has become pass 0 of Fly
 const FLIGHT := 46.0                  # passes from the pack to her place
 const IN_PRE := 26.0                  # clip In: she is carried until here, then she dives in head first (user 2026-12-23), in the space of her seat turned round
 const IN_END := 134.0                 # her tail has run over the lip behind her and hangs still
@@ -1070,7 +1070,7 @@ func _flyer_clip(name: String, f: float) -> void:
 	flyer_ap.seek(maxf(f, 0.0) / 60.0, true)
 	for n in flyer.find_children("*", "MeshInstance3D", true, false):   # deep in the bag nobody sees them, but they would stick out of the bottom (measured)
 		var part := str(n.name).to_lower()
-		n.visible = name != "Out" or not ((part.contains("legs") and f < 24.0) or (part.contains("wings") and f < 12.0))
+		n.visible = name != "Out" or not ((part.contains("legs") and f < 30.0) or (part.contains("wings") and f < 12.0))
 		if name == "In" and not part.contains("tail"):      # sunk into the bag: out of sight, else they come out of its bottom
 			n.visible = f < (IN_LEGS if part.contains("legs") else IN_DEEP)
 
