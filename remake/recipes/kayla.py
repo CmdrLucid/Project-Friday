@@ -424,6 +424,8 @@ def panel(mid, half, top, bottom, front):
 
 # ---- arms ----------------------------------------------------------------------------------------------------------------------
 HANDS = {}
+FIST_ON_HIP = True                                        # kayla_moves.py builds both arms hanging: a bent rest pose crumples the elbow when it is straightened
+HIP_HAND = V((-.52, -.22, -.82)).normalized(), V((.10, -1, .1))
 ARMS = {1: (V((3.55, .25, 18.35)), V((6.70, 1.55, 15.35)), V((4.95, .85, 12.05))), -1: (V((-3.55, .25, 18.35)), V((-5.25, .75, 14.25)), V((-5.85, -.95, 10.75)))}
 
 
@@ -431,10 +433,10 @@ def arms():
     for s in sides:
         sh, el, wr = ARMS[s]
         u, f = (el-sh).normalized(), (wr-el).normalized()
-        if s > 0:
-            knuck, thumb = V((-.52, -.22, -.82)).normalized(), V((.10, -1, .1))        # fist on the hip
+        if s > 0 and FIST_ON_HIP:
+            knuck, thumb = HIP_HAND
         else:
-            knuck, thumb = (f+V((.10, 0, -.15))).normalized(), V((.30, -1, .05))
+            knuck, thumb = (f+V((-.10*s, 0, -.15))).normalized(), V((-.30*s, -1, .05))
         thumb = (thumb-knuck*thumb.dot(knuck)).normalized()
         check_arm('kayla %+d' % s, s, sh, el, wr, knuck, thumb, (0, -1, 0))
         palm = knuck.cross(thumb)
@@ -470,7 +472,7 @@ def arms():
 
 def whip():
     """coiled in her right hand: four loops, the plaited grip, the end hangs down"""
-    sculpt.group = 'Whip'
+    sculpt.group = 'Grip'                                 # the handle stays in the fist, the loops (Whip) hang from it
     wr = ARMS[-1][2]
     kn, th, pa = HANDS[-1]
     g = wr+kn*1.55+pa*.5
@@ -482,6 +484,7 @@ def whip():
     for k in range(9):
         c = g+th*(-1.6+.42*k)
         line(whip_, [(*(c+(pa*cos(q)+e2*sin(q))*.31+th*.05*q), .06, .06) for q in (tau*i/9 for i in range(10))], th, 5, 1)
+    sculpt.group = 'Whip'
     for k in range(4):
         a, b = 2.45+.20*k, 3.15+.22*((k*2) % 4)
         c = g+down*(b-.12)+nor*(.33*(k-1.5))

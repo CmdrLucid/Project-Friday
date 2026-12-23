@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-984
-  - 688 entries, newest at the END; the last 12: 972 (2026-12-22, remake only) A lamp INSIDE stonewo...; 973 (2026-12-23, remake only) Before modelling a st...; 974 (2026-12-23, remake only) Every new open surfac...; 975 (2026-12-23, remake only) A tileable map with w...; 976 (2026-12-23) pkill -f NAME in a command that co...; 977 (2026-12-23, remake only) For a named character...; 978 (2026-12-23, remake only) A figure's sword arm...; 979 (2026-12-23, remake only) lib/joints.py took ou...; 980 (2026-12-23, remake only) Look at ALL frames of...; 981 (2026-12-23, remake only) A drawing is hidden b...; 982 (2026-12-23, remake only) Blender shows both si...; 983 (2026-12-23, remake only) Godot pictures withou...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-986
+  - 690 entries, newest at the END; the last 12: 974 (2026-12-23, remake only) Every new open surfac...; 975 (2026-12-23, remake only) A tileable map with w...; 976 (2026-12-23) pkill -f NAME in a command that co...; 977 (2026-12-23, remake only) For a named character...; 978 (2026-12-23, remake only) A figure's sword arm...; 979 (2026-12-23, remake only) lib/joints.py took ou...; 980 (2026-12-23, remake only) Look at ALL frames of...; 981 (2026-12-23, remake only) A drawing is hidden b...; 982 (2026-12-23, remake only) Blender shows both si...; 983 (2026-12-23, remake only) Godot pictures withou...; 984 (2026-12-23, remake only) Build a figure's rest...; 985 (2026-12-23, remake only) No crooked mouth as a...
 
 <!-- /TOC -->
 
@@ -981,3 +981,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, remake only) A drawing is hidden behind its own front post: the 'two glass cylinders' of the lighthouse were one; ask what stands in the hidden middle before counting things.
 - (2026-12-23, remake only) Blender shows both sides of a face, Godot does not: the sides of every wall opening faced the wrong way, seen only as a hole through the house in Godot. A light inside glass needs `light_specular = 0`, else its mirror image hangs there as a ball.
 - (2026-12-23, remake only) Godot pictures without `--disable-vsync --fixed-fps 60` run at 1 frame per second when the window is covered: no picture before the timeout.
+- (2026-12-23, remake only) Build a figure's rest pose with hanging, only slightly bent arms and pose the fist on the hip in the clip: a rest pose with a sharply bent elbow crumples as soon as the arm is straightened (Kayla). 'Largest stretch' above 3 is worth a close up picture.
+- (2026-12-23, remake only) No crooked mouth as a habit: it is the Duke's; the user rejected it at once on Kayla.
