@@ -56,7 +56,7 @@ int lk_tpick_have(void) {
   if (have < 0) {
     have = 0;
 #ifndef _WIN32
-    { const char *e = getenv("LANDSTALKER_REMAKE"), *h = getenv("HOME"), *g = getenv("LANDSTALKER_GODOT"); char god[1024]; int f;   /* LANDSTALKER_REMAKE = path of the starter of the 3D remake (default ../remake/start_remake.sh), 0 = title screen without the choice; LANDSTALKER_GODOT = the Godot program (default ~/.local/bin/godot) */
+    { const char *e = getenv("LANDSTALKER_REMAKE_START"), *h = getenv("HOME"), *g = getenv("LANDSTALKER_GODOT"); char god[1024]; int f;   /* LANDSTALKER_REMAKE_START = path of the starter of the 3D remake (default ../remake/start_remake.sh), 0 = title screen without the choice; LANDSTALKER_GODOT = the Godot program (default ~/.local/bin/godot) */
       snprintf(lk_tp_script, sizeof lk_tp_script, "%s", e && *e ? e : "../remake/start_remake.sh"); snprintf(god, sizeof god, "%s", g && *g ? g : ""); if (!*god) snprintf(god, sizeof god, "%s/.local/bin/godot", h ? h : "");
       if (strcmp(lk_tp_script, "0") && access(lk_tp_script, R_OK) == 0 && access(god, X_OK) == 0 && (f = open("/proc/self/cmdline", O_RDONLY)) >= 0) { lk_tp_ncmd = (long)read(f, lk_tp_cmd, sizeof lk_tp_cmd - 1); close(f); have = lk_tp_ncmd > 0; } }
 #endif
