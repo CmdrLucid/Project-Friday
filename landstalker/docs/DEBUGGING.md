@@ -2911,3 +2911,8 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Rooms read from the ROM with `tools/romrender.py` / `roomgraph.py`: swamp shrine 0..30 (14 and 26 have no doors: rooms one falls into), way 440 431 436 432 433, doors 433 -> 5 (closed, bits NW + closed) and -> 11; waterfall shrine 174..182 behind 426 -> 177. The type 0 record of room 0 is empty (see 0a705), no Miro there.
 - Idol Stone: `PostUseIdolStone $008C8E` = one SND_Rumble $59 (1.93 s recorded), tile swap 8, 30 frames, tile swap $10, g_Flags bit 6. $59 is silent when it is sent at frame 2100 of the headless title loop, loud at frame 300: `remake/tools/game_sounds.py` records it alone.
 - Scripted runs in Godot: all passages 425 426 431 432 433 436 440 ok; gate shut -> used at (3, 14) -> open -> 432 -> back: still open. NOT played by the user, sound not judged.
+
+## Session 2026-12-23, session 8 part 3 (remake: Nigel's sleeves and trousers, start over Landstalker.sh; no change in the original game)
+- `~/Landstalker.sh --headless --frames 1500` with `GENRECOMP_INPUTSCRIPT` (1000 0008 / 1010 0000 / 1100 0080 / 1110 0000), `LANDSTALKER_GODOT_SAVES` = folder with a copy of save1.json, `LANDSTALKER_GODOT_SLOTKEYS=ok,ok`: 'shutdown complete', starter, file select, Massan loaded. .srm, save1.json and all `~/.landstalker_*` files unchanged (md5 / time stamps).
+- Saved game: driver script (SceneTree, picture after 700 frames), room 597, gold 222, ekeeke 1 as in the file. New game: Massan, loaded in 3.3 s.
+- Colours measured in the game picture against the artwork: `remake/recipes/nigel/README.md`. Sounds, feel and a real pad: not judged.

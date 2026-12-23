@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1010
-  - 714 entries, newest at the END; the last 12: 998 (2026-12-23, remake only) LANDSTALKER_GODOT_NIG...; 999 (2026-12-23) Before writing a new 0aNNN / NEXT...; 1000 (2026-12-23) 'Like in the classic game' = take...; 1001 (2026-12-23, Godot) The root Control of a scene...; 1002 (2026-12-23) game_sounds.py records every sound...; 1003 (2026-12-23, remake) 'Strange shadows' on a fig...; 1004 (2026-12-23) Two sessions in one file: a script...; 1005 (2026-12-23, remake) A face, a gate, a cave mou...; 1006 (2026-12-23, Godot) GLB files turn v round: in...; 1007 (2026-12-23, Blender) A villager imported from...; 1008 (2026-12-23, remake) Coplanar overlapping boxes...; 1009 (2026-12-23) Passage zones set by hand: the wal...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1013
+  - 717 entries, newest at the END; the last 12: 1001 (2026-12-23, Godot) The root Control of a scene...; 1002 (2026-12-23) game_sounds.py records every sound...; 1003 (2026-12-23, remake) 'Strange shadows' on a fig...; 1004 (2026-12-23) Two sessions in one file: a script...; 1005 (2026-12-23, remake) A face, a gate, a cave mou...; 1006 (2026-12-23, Godot) GLB files turn v round: in...; 1007 (2026-12-23, Blender) A villager imported from...; 1008 (2026-12-23, remake) Coplanar overlapping boxes...; 1009 (2026-12-23) Passage zones set by hand: the wal...; 1010 (2026-12-23, Godot tests) LANDSTALKER_GODOT_SHO...; 1011 (2026-12-23, Godot tests) A covered window with...; 1012 (2026-12-23) Before writing 'cause unknown' run...
 
 <!-- /TOC -->
 
@@ -1007,3 +1007,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, Blender) A villager imported from a finished GLB renders black: the node 'Color Attribute' has no layer name; set it to the first colour attribute (recipes/shrine_folk.py). `export_animation_mode="ACTIVE_ACTIONS"` renames the clip to 'Animation': leave it out.
 - (2026-12-23, remake) Coplanar overlapping boxes (frame corners) turn black after the weld: lay the four bars of a frame like a pinwheel, each ends where the next begins.
 - (2026-12-23) Passage zones set by hand: the walker's box is 7.5 wide on each side and stops at the last cell that EXISTS in the height map; the zone has to start before that (426 and 433 failed at first, found by uebergang.py).
+- (2026-12-23, Godot tests) `LANDSTALKER_GODOT_SHOT / INPUT / START / ROOM` make place.gd ignore the saved game (`_test_run`): a picture taken that way always shows a new game (200 gold). To test a slot use a driver script (`--script`, change_scene_to_file) with `LANDSTALKER_GODOT_SLOTKEYS` and `LANDSTALKER_GODOT_SAVES` = a copy.
+- (2026-12-23, Godot tests) A covered window with vsync draws about one picture per second: Massan then 'loads' 25 to 37 s and a 300 frame test never ends. `--disable-vsync` gives the true time (3.3 s).
+- (2026-12-23) Before writing 'cause unknown' run the message once WITHOUT grep: the lines below it (GDScript backtrace) named the file at once.
