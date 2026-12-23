@@ -51,7 +51,6 @@ func _place_npc(d: Dictionary, dt: float) -> void:
 		d.node.position += Vector3(sin(d.face), 0, cos(d.face)) * 23.0 + Vector3(0, 3.5, 0)
 
 
-var number := 593
 var to_room := 0                      # the room behind the stairs he is taking
 var chests: Array = []
 var taking: Chest = null
@@ -602,6 +601,7 @@ func _ready() -> void:
 	for k in spec.get("talk", {}):
 		talk_table[int(k)] = spec.talk[k]
 	_setup_npcs(base, cells_path)
+	_setup_story(base, number)
 	_turn_from_walls()
 	_face_light()
 	_setup_audio(base)

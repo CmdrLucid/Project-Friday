@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1013
-  - 717 entries, newest at the END; the last 12: 1001 (2026-12-23, Godot) The root Control of a scene...; 1002 (2026-12-23) game_sounds.py records every sound...; 1003 (2026-12-23, remake) 'Strange shadows' on a fig...; 1004 (2026-12-23) Two sessions in one file: a script...; 1005 (2026-12-23, remake) A face, a gate, a cave mou...; 1006 (2026-12-23, Godot) GLB files turn v round: in...; 1007 (2026-12-23, Blender) A villager imported from...; 1008 (2026-12-23, remake) Coplanar overlapping boxes...; 1009 (2026-12-23) Passage zones set by hand: the wal...; 1010 (2026-12-23, Godot tests) LANDSTALKER_GODOT_SHO...; 1011 (2026-12-23, Godot tests) A covered window with...; 1012 (2026-12-23) Before writing 'cause unknown' run...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1018
+  - 722 entries, newest at the END; the last 12: 1006 (2026-12-23, Godot) GLB files turn v round: in...; 1007 (2026-12-23, Blender) A villager imported from...; 1008 (2026-12-23, remake) Coplanar overlapping boxes...; 1009 (2026-12-23) Passage zones set by hand: the wal...; 1010 (2026-12-23, Godot tests) LANDSTALKER_GODOT_SHO...; 1011 (2026-12-23, Godot tests) A covered window with...; 1012 (2026-12-23) Before writing 'cause unknown' run...; 1013 (2026-12-23, remake) RUN THE ORIGINAL'S PROGRAM...; 1014 (2026-12-23, remake) A flat picture of stones r...; 1015 (2026-12-23, Blender) own(P, name, make) finds...; 1016 (2026-12-23, shell) until ! pgrep -f script.sh...; 1017 (2026-12-23, tests) godot --headless --fixed-fp...
 
 <!-- /TOC -->
 
@@ -1010,3 +1010,8 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, Godot tests) `LANDSTALKER_GODOT_SHOT / INPUT / START / ROOM` make place.gd ignore the saved game (`_test_run`): a picture taken that way always shows a new game (200 gold). To test a slot use a driver script (`--script`, change_scene_to_file) with `LANDSTALKER_GODOT_SLOTKEYS` and `LANDSTALKER_GODOT_SAVES` = a copy.
 - (2026-12-23, Godot tests) A covered window with vsync draws about one picture per second: Massan then 'loads' 25 to 37 s and a 300 frame test never ends. `--disable-vsync` gives the true time (3.3 s).
 - (2026-12-23) Before writing 'cause unknown' run the message once WITHOUT grep: the lines below it (GDScript backtrace) named the file at once.
+- (2026-12-23, remake) RUN THE ORIGINAL'S PROGRAMS instead of rebuilding puzzles by hand: 40 rooms of gates, switches and platforms worked at the first run once `acts.gd` interpreted the decoded scripts. Slow the clock (TEMPO), not the distances, when Nigel is slower than in the ROM.
+- (2026-12-23, remake) A flat picture of stones reads as flat, however good the drawing: dome height -> normal map + height map (parallax), one tone, equal size, the ROM's own rows. Many sizes and tones = restless (user). Single modelled stones cost half a million triangles in one room.
+- (2026-12-23, Blender) `own(P, name, make)` finds a material by the name of the MATERIAL: another name inside `make` adds a new surface at every call (647 in one floor; Godot allows 256).
+- (2026-12-23, shell) `until ! pgrep -f script.sh` waits for itself (the text is in its own command line). In Python `re.S` makes `.*\n` run to the end of the file.
+- (2026-12-23, tests) `godot --headless --fixed-fps 60 --disable-vsync` plays a room in 2 s: `robot.gd` (LANDSTALKER_GODOT_ROBOT) walks by commands through any number of rooms; use it before asking the user to play.

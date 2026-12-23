@@ -29,7 +29,7 @@ def red(P):
 def slabstone(P, k=0):
     c = ((92, 92, 98), (82, 82, 88), (102, 101, 104))[k % 3]
     def make():
-        S = 32; p = Paint(S, S, c, 12, .0, 210 + k); t = tilenoise(p.x, p.y, S); p.c *= (1 + .10 * t(8, 1) + .12 * t(2, 2) + .10 * t(.67, 3))[..., None]; w = np.clip(t(1.6, 4) - .45, 0, 1)[..., None]; p.c = p.c * (1 - w) + np.array((74, 74, 52), float) * w; return material("shrine_slab_%d" % k, p.c, .92, normal=(t(2, 2) + t(.67, 3) * .8) * 1.1)
+        S = 32; p = Paint(S, S, c, 12, .0, 210 + k); t = tilenoise(p.x, p.y, S); p.c *= (1 + .10 * t(8, 1) + .12 * t(2, 2) + .10 * t(.67, 3))[..., None]; w = np.clip(t(1.6, 4) - .45, 0, 1)[..., None]; p.c = p.c * (1 - w) + np.array((74, 74, 52), float) * w; return material("shrine_slab_%d" % (k % 3), p.c, .92, normal=(t(2, 2) + t(.67, 3) * .8) * 1.1)
     return own(P, "shrine_slab_%d" % (k % 3), make)
 def joint(P): return plain(P, "shrine_joint", (26, 26, 26), .98, 0, .08, 214)
 def capstone(P): return plain(P, "shrine_cap", (118, 118, 124), .85, 0, .12, 215, size=16)

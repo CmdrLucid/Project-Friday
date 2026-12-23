@@ -2916,3 +2916,11 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - `~/Landstalker.sh --headless --frames 1500` with `GENRECOMP_INPUTSCRIPT` (1000 0008 / 1010 0000 / 1100 0080 / 1110 0000), `LANDSTALKER_GODOT_SAVES` = folder with a copy of save1.json, `LANDSTALKER_GODOT_SLOTKEYS=ok,ok`: 'shutdown complete', starter, file select, Massan loaded. .srm, save1.json and all `~/.landstalker_*` files unchanged (md5 / time stamps).
 - Saved game: driver script (SceneTree, picture after 700 frames), room 597, gold 222, ekeeke 1 as in the file. New game: Massan, loaded in 3.3 s.
 - Colours measured in the game picture against the artwork: `remake/recipes/nigel/README.md`. Sounds, feel and a real pad: not judged.
+
+## Session 2026-12-23, session 9 part 2 (remake: shrines from inside, story of chapter one; no change in the original game)
+- Every exit of the 40 rooms: `lktest/schreine/arbeit/alle_tueren.py`, headless. 18 S, 25 S / W, 27 W stay shut until their switch is pressed, 5 W -> 0 is shut for good behind him (program 'ShowWhenClear, Pause 0'); all others lead to the right room.
+- Puzzles by robot: 12 (crate falls, switch -> flag 0.2), 1 / 19 / 21 / 30 (key doors, flags 6.4 6.5 6.3 6.6), 18 (two crates on two switches, crates rise, ball rolls), 21 (timed platforms, falling platform, spikes), 23 (spike balls, stairs of platforms), 25, 27, 181 (switches and gates), 28 (scenes 9 to 12, orcs, chest, flag 2.5), 180 (scene 2, Prospero, flags 2.1 and 0.0), 179 (switch lifts two platforms).
+- Story by robot: 592 -> 424 scene 1 (flag 2.0), 425 broken / mended, 592 scene 3 (2.2), 601 scenes 5 6 7 (2.4, variant 602), 603 after 2.5, empty houses 594 / 606 by flag.
+- Sounds recorded by tools/game_sounds.py: $58 gate, $6C switch, $74 permanent switch, $54 fall, $49 bump; effects are recorded in groups of 12 (what comes later than about 25 s stayed silent).
+- Room 15 is the hall of room 5 one storey up (same picture); below its walkway the map is height 0 without an exit. In the remake a fall leads to room 5.
+- Frame rate, window on the Deck: 180 83, 28 58, 21 75, 177 83, 5 74, for comparison 432 56.

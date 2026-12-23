@@ -1,0 +1,497 @@
+extends "res://hands.gd"
+# The rooms of the swamp shrine (0..30) and of the waterfall shrine (174..182) from inside (2026-12-23). Everything comes from the user's ROM: tools/dungeon_room.py (rooms/dun<N>.json: cells, exits,
+# entities with their stats and the BEHAVIOUR PROGRAM of the original, story rules) and recipes/dungeon_rooms.py (dungeon_rooms/Dun<N>_Floor / _WallN / W / S / E.glb).
+# Gates, switches, platforms, balls, crates and chests run the original programs (_run below, one command after the other as RunSpriteBehaviour does), so every puzzle works as in the ROM.
+# Fighters (orcs, mushrooms, slimes) keep the remake's own fight; for the programs they only count ('all enemies fallen').
+# Nigel walks 1.5 units per pass here and 2.0 in the original: TEMPO slows everything that moves or waits by the same share, so gaps, timers and balls are as hard as there.
+# Key doors as in our classic build (Auto Key Doors, patch_autokey.py): walk against the door for 20 passes with a key in the bag.
+const PUSH := 20                      # passes against the door
+const GATES := [103, 104, 108]
+const FIGHTERS := {4: "orc", 5: "orc", 54: "monsters/Mushroom_Green.glb", 60: "slime", 61: "slime"}
+const FORMS := {103: "shrine_movers/Iron_Gate", 104: "shrine_movers/Iron_Gate", 108: "shrine_movers/Door_Locked", 19: "shrine_movers/Ball_Small", 20: "shrine_movers/Ball_Large", 21: "shrine_movers/Platform_Drip", 22: "shrine_movers/Crate_Iron",
+	73: "shrine_movers/Spike_Ball_Small", 74: "shrine_movers/Spike_Ball_Large", 76: "shrine_movers/Platform_Wood", 83: "shrine_movers/Block_Great", 84: "shrine_movers/Switch_Square", 85: "shrine_movers/Switch_Round", 89: "shrine_movers/Platform_Earth", 90: "shrine_movers/Platform_Stone", 93: "shrine_movers/Platform_Stone_Large"}
+var walls := {}
+var push_n := 0
+var to_fall := false
+var box := []                         # x0, y0, x1, y1 of the room inside, units
+var floor_kind := {}
+var hint_no_key := false
+
+func _path(n: int) -> String:
+	return _out_path(n).get_base_dir().path_join("dun%d.json" % n)
+
+func _start_room() -> int:
+	name = "Dungeon"
+	if get_tree().root.has_meta("journey"):
+		return int(get_tree().root.get_meta("journey").get("dun", 5))
+	var r := OS.get_environment("LANDSTALKER_GODOT_DUN")       # test aid: room of a shrine to start in
+	return int(r) if r != "" else 5
+
+func _music_piece() -> String:
+	return "dungeon"                      # no piece of its own yet: quiet, only the fires and the steps
+
+func _read_room() -> void:
+	super()
+	var b: Array = data.box
+	box = [b[0] * 16.0, b[1] * 16.0, (b[0] + b[2]) * 16.0, (b[1] + b[3]) * 16.0]
+	for c in data.cells:
+		var k := Vector2i(int(c[0]), int(c[1]))
+		floor_kind[k] = int(c[4])
+		if number == 15 and int(c[2]) == 0:     # the hall below the walkway is room 5: who jumps down lands there
+			floor_kind[k] = 7
+			data.fall = 5
+		cells[k] = [c[2] * 16.0 if floor_kind[k] != 7 else -72.0, int(c[3]) != 0]
+	var out := []
+	for e in data.exits:
+		var q: Array = e.cells
+		var r := Rect2(q[0][0] * 16.0, q[0][1] * 16.0, (q[-1][0] - q[0][0] + 1) * 16.0, (q[-1][1] - q[0][1] + 1) * 16.0)
+		var to: Vector2 = {"N": Vector2(0, 1), "S": Vector2(0, -1), "W": Vector2(1, 0), "E": Vector2(-1, 0)}[e.side]
+		var passes := 34
+		if int(e.stairs) != 0:
+			passes = 16 if int(e.stairs) < 0 else 12
+		else:
+			if e.side == "N": r.position.y -= 32.0      # the drawn doors: the cell of the map is the one before the wall
+			if e.side == "W": r.position.x -= 32.0
+			for k in 4:                       # the floor of the way through the wall and beyond it, for the last steps in the dark
+				for c in q:
+					var at := Vector2i(int(c[0]), int(c[1])) + Vector2i(-to) * (k + 1 if e.side in ["N", "W"] else k)
+					if not cells.has(at) or cells[at][1]: cells[at] = [float(e.z), false]
+		var zone := r.grow_individual(-2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0, -2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0)
+		var m := r.get_center()
+		out.append({"to": int(e.to), "at": [m.x, m.y], "dir": [to.x, to.y], "zone": [zone.position.x, zone.position.y, zone.size.x, zone.size.y], "z": float(e.z), "stairs": int(e.stairs), "passes": passes, "key": e.key, "side": e.side})
+	data.exits = out
+	data["houses"] = []
+
+# ---- light: dark stone, torches and candles (lamp.gd), a soft warm light from above as in the original's picture ----------------------------------------------------
+func _build_environment() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.008, 0.007, 0.010)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.66, 0.66, 0.78) if data.style == "swamp" else Color(0.60, 0.70, 0.82)
+	env.ambient_light_energy = 0.42
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 6.0
+	env.ssao_enabled = true
+	env.ssao_radius = 0.6
+	env.ssao_intensity = 2.0
+	env.glow_enabled = true
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.04
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.10
+	env.adjustment_saturation = _colour() * 0.98
+	var we := WorldEnvironment.new()
+	we.environment = env
+	var attr := CameraAttributesPractical.new()
+	attr.dof_blur_far_enabled = true
+	attr.dof_blur_amount = 0.05
+	we.camera_attributes = attr
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color(1.0, 0.93, 0.82) if data.style == "swamp" else Color(0.88, 0.94, 1.0)
+	sun.light_energy = 0.95
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 44.0
+	sun.shadow_blur = 2.5
+	sun.shadow_bias = 0.03
+	sun.shadow_normal_bias = 1.0
+	sun.rotation_degrees = Vector3(-58, 24, 0)
+	add_child(sun)
+
+func _build_sky() -> void:
+	pass
+
+func _meshes(n: Node) -> Array:
+	var l := n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D: l.append(n)
+	return l
+
+func _build_training() -> Array:
+	for part in ["Floor", "WallN", "WallW", "WallS", "WallE", "WallN2", "WallW2"]:
+		if part.length() > 5 and not FileAccess.file_exists(assets_base.path_join("dungeon_rooms/Dun%d_%s.glb" % [number, part])):
+			continue
+		var n := _model(assets_base, {"file": "dungeon_rooms/Dun%d_%s.glb" % [number, part]})
+		if n == null:
+			continue
+		n.position = _at(0, 0, 0)
+		world.add_child(n)
+		if part == "Floor":
+			continue
+		var s: String = part[4]
+		walls[part.substr(4)] = {"parts": [], "seen": 1.0, "to": {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s], "at": (_at(box[0], box[1], 0) if s in ["N", "W"] else _at(box[2], box[3], 0)) / CELL}
+		for m in _meshes(n):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # the light must not change with the camera
+			walls[part.substr(4)].parts.append(m)
+		if number == 175 and not _meshes(n).is_empty():      # bent: every wall has its own place
+			var bb: AABB = _meshes(n)[0].get_aabb()
+			walls[part.substr(4)].at = (_at(0, 0, 0) + bb.position + bb.size / 2.0) / CELL
+	var items := []
+	for p in data.get("props", []):       # statues, bowls of fire
+		items.append({"file": p[0], "at": Vector2(p[1], p[2]), "low": float(p[3]), "yaw": float(p[4]), "size": float(p[5]) if p.size() > 5 else 1.0})
+	return items
+
+func _show_walls(dt: float) -> void:
+	for w in walls.values():
+		var seen: bool = (cam.global_position - w.at).dot(w.to) > 0.0
+		w.seen = move_toward(w.seen, 1.0 if seen else 0.0, dt * 5.0)
+		for m in w.parts:
+			m.visible = w.seen > 0.01
+			m.transparency = 1.0 - smoothstep(0.0, 1.0, w.seen)
+
+# ---- coming in ---------------------------------------------------------------------------------------------------------
+func _arrive_here() -> void:
+	if journey.has("fall"):               # through the floor of the room above: the same place on the map
+		var f: Array = journey.fall
+		_arrive(_free_place(Vector2(f[0], f[1])), Vector2(0, 1), 0)
+		pos.z = float(data.box[4]) + 24.0
+		prev_pos = pos
+		grounded = false
+		for d in things:                    # whoever comes from above finds the gates down
+			_gates_shut(d)
+		return
+	var from := int(str(journey.get("from", "out0")).trim_prefix("out").trim_prefix("dun"))
+	var k := int(journey.get("which", 0))
+	var found = null
+	for e in data.exits:
+		if int(e.to) == from:
+			found = e
+			k -= 1
+			if k < 0: break
+	if found == null:
+		found = data.exits[0] if not data.exits.is_empty() else null
+		if found == null:
+			pos = Vector3((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0, 0)
+			return
+	_arrive(Vector2(found.at[0], found.at[1]), Vector2(found.dir[0], found.dir[1]), found.passes)
+	pos.z = found.z
+	for d in things:                        # through a key door from behind: it is open from now on
+		if journey.has("from") and d.get("lock", "") != "" and absf(d.pos.x - pos.x) < 30.0 and absf(d.pos.y - pos.y) < 30.0 and not d.gone:
+			_set_flag(d.lock)
+			_vanish(d, true)
+
+func _free_place(p: Vector2) -> Vector2:
+	var best := Vector2((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0)
+	var near := 1e9
+	for c in cells:
+		var m := Vector2(c.x * 16.0 + 8.0, c.y * 16.0 + 8.0)
+		if not cells[c][1] and Rect2(box[0], box[1], box[2] - box[0], box[3] - box[1]).has_point(m) and m.distance_to(p) < near:
+			near = m.distance_to(p)
+			best = m
+	return p if near < 6.0 else best
+
+func _gates_shut(d: Dictionary) -> void:
+	if d.door and not d.gone and not d.prog.is_empty() and d.prog[0][0] == "ShowWhenClear":
+		d.on = true
+		d.show = 1.0
+		d.pc = 1
+
+func _pack() -> Dictionary:
+	var j := super()
+	j.from = "dun%d" % number
+	j.erase("out")
+	j.erase("dun")
+	if to_out > 0: j.out = to_out
+	if to_dun >= 0: j.dun = to_dun
+	elif leaving == scene_file_path:      # he fell: again through the door he came in by
+		j.dun = number
+		j.from = journey.get("from", "")
+		j.which = int(journey.get("which", 0))
+	if to_fall: j.fall = [pos.x - 16.0, pos.y - 16.0] if number == 15 else [pos.x, pos.y]
+	return j
+
+func _exits() -> void:
+	super()
+	if leaving != "":
+		return
+	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	if floor_kind.get(c, 0) == 7 and pos.z < (60.0 if number == 15 else -20.0) and int(data.fall) >= 0:
+		to_fall = true
+		to_dun = int(data.fall)
+		_leave(scene_file_path, Vector2.ZERO)
+	elif floor_kind.get(c, 0) == 0x10 and grounded and pos.z < cells[c][0] + 1.0:      # HandleFloorSpikes $006456: strength $0100
+		_hurt({"pos": pos + Vector3(sin(facing), cos(facing), 0) * 4.0, "type": -16, "kind": "thing", "stats": [0, 1, 0]})
+
+# ---- what the ROM puts into the room ----------------------------------------------------------------------------------
+func _spawn_foes(base: String) -> void:
+	talk_table = {}
+	for k in data.get("talk", {}):
+		talk_table[int(k)] = data.talk[k]
+	for n in ["gate", "secret", "switch", "bump", "fall", "drop", "throw", "lift"]:
+		var w := base.path_join("sounds/%s.wav" % n)
+		if FileAccess.file_exists(w):
+			var pl := AudioStreamPlayer.new()
+			pl.stream = AudioStreamWAV.load_from_file(w)
+			pl.volume_db = 3.0
+			add_child(pl)
+			sfx[n] = pl
+	var gone := {}
+	var locks := {}
+	for h in data.hide:
+		var all := true
+		for f in h[1]:
+			all = all and _flag("%d.%d" % [f[0], f[1]]) == (int(f[2]) != 0)
+		if not h[2]: locks[int(h[0])] = "%d.%d" % [h[1][0][0], h[1][0][1]]
+		if all:
+			for t in data.things:
+				if int(t.i) == int(h[0]) or (h[2] and int(t.i) > int(h[0])):
+					gone[int(t.i)] = true
+	for e in data.things:
+		var i := int(e.i)
+		if gone.has(i) and int(e.type) != 18 or e.x < -40.0:
+			continue
+		if number == 28 and _flag("2.5") and int(e.type) != 18:      # the prisoner is free
+			continue
+		if FIGHTERS.has(int(e.type)):
+			_add_fighter(base, e)
+		elif PEOPLE.has(int(e.type)):
+			_add_person(base, e)
+		else:
+			_add_thing(base, e)
+			if int(e.type) == 108 and locks.has(i): slot[i].lock = locks[i]
+			if int(e.type) == 18 and (gone.has(i) or number == 28 and _flag("2.5")):      # its enemies fell long ago: it stands on the floor
+				_settle(slot[i])
+	for k in data.exits.size():             # key doors in the drawn walls (floor type $1A, flags of the table $50B8)
+		var e: Dictionary = data.exits[k]
+		if e.key and not data.unlock.is_empty():
+			var f := "%d.%d" % [data.unlock[0][0], data.unlock[0][1]]
+			if not _flag(f):
+				var at := Vector2(e.at[0], box[1] - 16.0) if e.side == "N" else Vector2(box[0] - 16.0, e.at[1])
+				_add_thing(base, {"i": 100 + k, "type": 108, "x": at.x, "y": at.y, "z": e.z, "dir": 0 if e.side == "N" else 3, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
+				slot[100 + k].lock = f
+	for h in data.held:                     # switches that were pressed once and for all
+		if _flag("%d.%d" % [h[1], h[2]]) and slot.has(int(h[0])):
+			_press(slot[int(h[0])], true)
+			slot[int(h[0])].pc = 999
+
+func _add_thing(base: String, e: Dictionary) -> void:
+	var t := int(e.type)
+	var p := Vector3(e.x, e.y, e.z)
+	var d := {"kind": "thing", "i": int(e.i), "type": t, "pos": p, "prev": p, "home": p, "half": float(e.half), "tall": float(e.tall), "height": float(e.tall), "dir": int(e.dir), "face": 0.0, "speed": float(e.speed), "prog": e.prog, "pc": 0, "left": -1.0,
+		"on": not e.hidden, "show": 0.0 if e.hidden else 1.0, "gone": false, "foe": e.foe, "stats": e.get("stats", [0, 1, 0]), "grav": not e.fly and t in [18, 19, 20, 22], "fall": 0, "act": "", "lift": t == 22, "door": t in GATES, "lock": "", "spin": 0.0,
+		"start": p, "was_hidden": e.hidden, "pressed": false, "shift": Vector3.ZERO, "flash": 0, "talk": -1, "talking": false, "mode": "thing"}
+	things.append(d)
+	slot[d.i] = d
+	if t == 18:
+		_add_chest(d, int(e.chest[0]), int(e.chest[1]))
+		d.face = PI / 2 if d.dir % 2 else 0.0
+		return
+	if not FORMS.has(t):
+		print("dungeon: type %d has no model yet" % t)
+		return
+	var n := _model(base, {"file": "shrine_movers/Door_Shrine.glb" if d.i >= 100 else FORMS[t] + ".glb"})      # 100 on = a door that is drawn in the wall
+	if n == null:
+		push_warning("dungeon: missing " + FORMS[t])
+		return
+	var holder := Node3D.new()
+	world.add_child(holder)
+	holder.add_child(n)
+	d.node = holder
+	if t in [19, 20, 74]:                   # rolls and turns about its middle
+		n.position.y = -d.tall / 2.0
+	if t in [21, 76, 89, 90, 93]:           # the zero of these models is where he stands
+		n.position.y = d.tall
+	if t in [84, 85]:
+		var on := _model(base, {"file": FORMS[t] + "_On.glb"})
+		if on:
+			on.visible = false
+			holder.add_child(on)
+	if d.door:                              # a gate hangs in the opening of the wall, near the room; it belongs to that wall when the camera looks from behind
+		d.face = PI / 2 if d.dir % 2 else 0.0
+		var side := "N" if p.y < box[1] else "S" if p.y > box[3] else "W" if p.x < box[0] else "E" if p.x > box[2] else ""
+		if side != "":
+			var to: Vector2 = {"N": Vector2(0, 1), "S": Vector2(0, -1), "W": Vector2(1, 0), "E": Vector2(-1, 0)}[side]
+			d.shift = Vector3(to.x, to.y, 0) * 9.0
+			if walls.has(side): d.side = side
+	else:
+		d.face = 0.0
+
+func _add_fighter(base: String, e: Dictionary) -> void:
+	var t := int(e.type)
+	var at := Vector3(e.x, e.y, 0)
+	var before := foes.size()
+	var face := atan2(DIRS[int(e.dir)].x, DIRS[int(e.dir)].y)
+	match FIGHTERS[t]:
+		"orc": _new_orc(base, t, at)
+		"slime": _new_foe(base, t, at)
+		_: _new_other(base, [FIGHTERS[t], t, e.x, e.y, e.z, face, e.stats[0], e.stats[1], e.stats[2]], at)
+	if foes.size() == before:
+		return
+	var d: Dictionary = foes[-1]
+	var g = _cell_top(e.x, e.y)
+	d.floor = g if g != null and g <= e.z else float(e.z)
+	d.i = int(e.i)
+	d.dir_nr = int(e.dir)
+	d.pos.z = float(e.z)
+	d.prev = d.pos
+	d.rel = 0.0
+	d.face = face
+	d.drop = d.pos.z - d.floor              # some hang under the ceiling and come down at once
+	d.fall_n = 0
+	d.half = 8.0
+	d.calm = not e.foe                      # never fights (sleeping mushrooms, guards)
+	d.rooted = float(e.speed) == 0.0
+	d.script = e.prog if not e.prog.is_empty() and e.prog[0][0] == "MakeNonHostile" else []      # waits for its scene (28)
+	d.pc = 1
+	d.left = -1.0
+	d.speed = float(e.speed)
+	if d.has("cloud"): d.cloud.t = 999.0
+	slot[d.i] = d
+
+func _settle(d: Dictionary) -> void:
+	d.pos.z = _under(d, d.pos)
+	d.prev = d.pos
+	d.home = d.pos
+	d.pc = 999
+
+func _draw_things() -> void:
+	var part := Engine.get_physics_interpolation_fraction()
+	for d in things:
+		if not d.has("node") or d.act == "held":
+			continue
+		var p: Vector3 = d.prev.lerp(d.pos, part) + d.shift if d.has("shift") else d.prev.lerp(d.pos, part)
+		var n: Node3D = d.node
+		var k := smoothstep(0.0, 1.0, d.show)
+		n.visible = d.show > 0.01 and (d.flash == 0 or d.flash % 4 < 2) and p.z < float(data.box[4]) + 60.0
+		if d.has("side") and walls[d.side].seen < 0.5:
+			n.visible = false
+		if d.door:                             # comes down out of the wall and goes up into it
+			n.position = _at(p.x, p.y, p.z + (1.0 - k) * 60.0)
+			n.rotation.y = d.face
+			for m in _meshes(n):
+				m.transparency = 1.0 - smoothstep(0.0, 0.45, d.show)
+		elif d.type in [19, 20, 74]:
+			n.position = _at(p.x, p.y, p.z + d.tall / 2.0)
+		else:
+			n.position = _at(p.x, p.y, p.z)
+			n.rotation.y = d.face
+			n.scale = Vector3.ONE * maxf(k, 0.01)
+
+# ---- key doors ---------------------------------------------------------------------------------------------------------
+func _push_doors() -> void:
+	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 12.0
+	var door := {}
+	for d in things:
+		if d.lock != "" and d.on and not d.gone and absf(front.x - d.pos.x) < d.half + 3.0 and absf(front.y - d.pos.y) < d.half + 3.0 and absf(pos.z - d.pos.z) < 6.0:
+			door = d
+	if door.is_empty() or not grounded or leaving != "" or walk_left > 0 or clip not in ["Walk", "Run"] or (pos - prev_pos).length() > 0.4:
+		push_n = 0
+		return
+	push_n += 1
+	if push_n != PUSH:
+		return
+	if _bag("key") > 0:
+		_bag("key", -1)
+		_set_flag(door.lock)
+		_play("gate")
+		_vanish(door)
+		print("dungeon: key used, %d left" % _bag("key"))
+	else:
+		_say("Verschlossen: hier fehlt ein Schluessel.")
+
+# ---- fighters ----------------------------------------------------------------------------------------------------------
+func _power(d: Dictionary) -> int:
+	return int(d.stats[1]) * 128 if d.kind == "thing" else super(d)
+
+func _down(d: Dictionary) -> bool:
+	return d.get("calm", false) or d.has("script") and not d.script.is_empty() or super(d)
+
+func _move_foe(d: Dictionary, to: Vector2) -> void:
+	if d.act == "Gone": d.f = minf(d.f, 200.0)              # nobody comes back while he is in the room
+	if d.act == "Burst": d.f = minf(d.f, 200.0)
+	if d.drop > 0.0:
+		var fast: float = FALL_DOWN[mini(d.fall_n, FALL_DOWN.size() - 1)]
+		d.fall_n += 1
+		d.drop = maxf(0.0, d.drop - fast)
+		d.pos.z = d.floor + d.drop
+		if d.drop == 0.0: _play("land")
+		return
+	if d.has("script") and not d.script.is_empty():
+		_run(d)
+		if not d.has("script"): d.script = []
+		return
+	if d.calm:
+		return
+	if d.rooted and d.act == "Walk":
+		_act(d, "Stand")
+	super(d, to)
+
+func _slide(d: Dictionary, v: Vector2) -> bool:
+	return false if d.get("rooted", false) and d.push.length() < 0.05 else super(d, v)
+
+func _update_npcs() -> void:
+	_update_carry()
+	_update_chests()
+	if talk_mode != "":                       # while somebody speaks everything stands, as in the original
+		for d in things + people + foes:
+			d.prev = d.pos
+		return
+	_update_things()
+	super()
+	_push_doors()
+
+func _liftables() -> Array:
+	return things.filter(func(d): return d.lift and d.on)
+
+func _lay_spot(p: Vector2, w: Dictionary) -> Variant:
+	var z := -99.0
+	var r: float = w.half - 1.5
+	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+		var c = cells.get(Vector2i(floori((p.x + o.x) / 16.0), floori((p.y + o.y) / 16.0)))
+		if c == null or c[1]:
+			return null
+		z = maxf(z, c[0])
+	for o in things:
+		if o != w and o.on and o.act == "" and absf(p.x - o.pos.x) < o.half + w.half - 2.0 and absf(p.y - o.pos.y) < o.half + w.half - 2.0 and o.pos.z < pos.z + 20.0:
+			z = maxf(z, o.pos.z + o.tall)
+	return z
+
+func _load_busy() -> bool:
+	return held or super()
+
+func _process(dt: float) -> void:
+	super(dt)
+	if hud: hud.show_keys(_bag("key"))
+	_draw_things()
+	_show_walls(dt)
+
+func _update_label() -> void:
+	if label != null:
+		label.text = "" if shot.size() > 0 else "Schrein Raum %d  Feld %d, %d  Hoehe %d  %d fps" % [number, floori(pos.x / 16.0), floori(pos.y / 16.0), int(pos.z), Engine.get_frames_per_second()]
+
+
+# ---- scenes ------------------------------------------------------------------------------------------------------------
+func _try_talk() -> void:                  # Prospero (180): his story comes once, after it the bears mend the bridge and Fara is carried off (CSA_0008: scripts 11, 12)
+	if number == 180 and _flag("2.1") and not _flag("0.0") and carry_act == "" and slot.has(0) and Vector2(slot[0].pos.x - pos.x, slot[0].pos.y - pos.y).length() < 30.0:
+		talk_table[slot[0].talk] = {"lines": ["053C", "053D", "053E", "053F", "0540", "0541", "0542", "0543", "0544", "0545", "0546", "0547", "0548", "0549"]}
+		super()
+		if talk_mode != "":
+			after_talk = "0.0"
+			talk_table[slot[0].talk] = {"lines": ["01C3"]}
+		return
+	super()
+
+func _scene(n: int, d: Dictionary) -> void:
+	super(n, d)
+	if n == 10 or n == 9:                     # the praying bears throw off their hoods: women of Gumi
+		for q in people:
+			if q.type == 67 and (q == d or n == 10):
+				_change(q, "game/near/massan_contrast/massan_woman/Gumi.glb")
+		talk_npc = d if talk_mode != "" else {}
+
+func _change(q: Dictionary, file: String) -> void:
+	var n := _model(assets_base, {"file": file})
+	if n == null:
+		return
+	world.add_child(n)
+	n.position = q.node.position
+	n.rotation = q.node.rotation
+	q.node.queue_free()
+	q.node = n
+	q.type = 49
+	q.ap = _find_player(n)
+	if q.ap:
+		for c in q.ap.get_animation_list():
+			q.ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+		q.ap.play("Stand")
+	q.clip = "Stand"

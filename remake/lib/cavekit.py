@@ -1,7 +1,8 @@
 """cavekit.py - building kit of the WATERFALL SHRINE (rooms 174..182, also right for the other green caves), read on the ROM pictures 2026-12-23.
 Walls: big mossy boulders packed close (real lumps, 96 high); floor and blocks: small round stones, grey blue in the light; some edges carry a row of golden bars, water deep blue, yellow candles in a niche of the wall.
 Wall space and floor space as in shrinekit.py: wall face y = 0 looks to -y, x along, z up; M puts it on its wall; floors in game units (y south)."""
-import math
+import math, os
+import bpy
 import numpy as np
 from mathutils import Vector, Matrix
 import gameprop as G
@@ -19,12 +20,12 @@ def pebble_mat(P, name, col, joint, s=4.0, rough=.8, seed=1):
     def make():
         S = 64; p = Paint(S, S, col, 10, .0, seed); t = tilenoise(p.x, p.y, S); a, w = cells2(p.x, p.y, S, s, seed); h = np.sqrt(np.clip(1 - (1 - np.clip(a / .80, 0, 1)) ** 2, 0, 1)); p.c *= (.50 + .58 * h ** 1.6 + .20 * (w - .5) + .10 * t(16, 1) + .06 * t(1.0, 2))[..., None]; j = np.exp(-(a / .17) ** 2)[..., None] * .92; p.c = p.c * (1 - j) + np.array(joint, float) * j; return material(name, p.c, rough, normal=h * 4.6 + t(1, 2) * .2)
     return own(P, name, make)
-def floor_mat(P): return pebble_mat(P, "cave_floor", (92, 124, 118), (22, 46, 38), 4.0, .8, 411)
-def block_mat(P): return pebble_mat(P, "cave_block", (150, 172, 184), (34, 60, 52), 4.6, .62, 412)
 def void(P): return plain(P, "cave_void", (12, 18, 15), .98, 0, .05, 413)
 
-def lump(P, x, z, rx, rz, d, slot, g, M=I, turn=0.0, y=.6, n=14, m=5):
+RES = [14, 5]                # sides and rings of a boulder; whole rooms (recipes/dungeon_rooms.py) take fewer
+def lump(P, x, z, rx, rz, d, slot, g, M=I, turn=0.0, y=.6, n=None, m=None):
     """front half of a boulder"""
+    n, m = n or RES[0], m or RES[1]
     K = [(V3(g.normal(size=3)), g.uniform(0, 6.28)) for _ in range(4)]; rows = []; u, v = g.random(2)
     for i in range(m + 1):
         t = math.pi / 2 * i / m; row = []
@@ -59,14 +60,48 @@ def mouth(P, x, z, w=30.0, h=42.0, M=I, seed=1, depth=26.0, paint=None):
     L = [(-w / 2 - 2.5, 5, 5.8), (-w / 2 - 2.0, 15.5, 5.2)] + [(-(w / 2 + 2.0) * math.cos(a), h - w / 2 + (w / 2 + 2.0) * math.sin(a), 4.6 + .9 * math.sin(3 * a + seed)) for a in np.linspace(.12, math.pi - .12, 7)] + [(w / 2 + 2.5, 14.5, 6.0), (w / 2 + 1.6, 4.6, 7.4)]
     return [lump(P, x + a, z + b, r * 1.05, r * g.uniform(.92, 1.08), r * .95, None if paint else boulder_mat(P, int(g.integers(4))), g, M, g.uniform(-.3, .3), 1.2, 12, 5) if not paint else (a, b, r) for a, b, r in L]
 
+# ---- the small stones of floor and blocks (user 2026-12-23: 'zu eben ... aehnlich wie bei der Wand, nur im Mini-Format, dass hier Abstaende sind und die Bodensteine Rundungen haben') ----------------
+# Measured in room 178: floor stones 8 wide x 4.5 high on the picture = 8 to a cell, grey green with a blue grey light; on the faces of blocks 5 x 5, paler.  Single real domes gave half a million triangles
+# in room 180; so the domes (big ones first, small ones into what is left, as the boulders of the wall) are baked into picture + relief, only the stones along an edge are real.
+def dome_mat(P, name, cols, joint, r0, r1, rough, seed, high=1.0, S=64, px=14, rows=None, tone=.10, soft=.42, dark=.50):
+    """rows = (jitter, size): the pattern of the original floor instead of packed stones: 6 stones to a cell, all alike, in rows across the cells, every second row half a stone on"""
+    def make():
+        g = np.random.default_rng(seed); L = []
+        if rows:
+            for i in range(-8, 8):
+                for j in range(12): u = 8.0 * i; w = 32 / 3 * (j + .5 * (i % 2)); x, y = (u + w) / 2, (w - u) / 2; L.append(((x + g.uniform(-1, 1) * rows[0]) % S, (y + g.uniform(-1, 1) * rows[0]) % S, 3.05 * rows[1] * g.uniform(1 - rows[0] * .10, 1 + rows[0] * .10)))
+            L = [q for k, q in enumerate(L) if not any(min(abs(q[0] - p[0]), S - abs(q[0] - p[0])) + min(abs(q[1] - p[1]), S - abs(q[1] - p[1])) < 2.5 for p in L[:k])]
+        for lo, hi, n in () if rows else ((r0 + .6 * (r1 - r0), r1, 5000), (r0 + .25 * (r1 - r0), r0 + .6 * (r1 - r0), 9000), (r0, r0 + .25 * (r1 - r0), 14000), (.55 * r0, r0 * .8, 16000)):
+            for _ in range(n):
+                r = g.uniform(lo, hi); x, y = g.uniform(0, S, 2); A = np.array(L) if L else np.zeros((0, 3)); dx = np.abs(A[:, 0] - x); dy = np.abs(A[:, 1] - y); dx = np.minimum(dx, S - dx); dy = np.minimum(dy, S - dy)
+                if not len(A) or np.all(np.hypot(dx, dy) > (A[:, 2] + r) * .97): L.append((x, y, r))
+        N = S * px; H = np.zeros((N, N)); T = np.zeros((N, N, 3)); q = (np.arange(N) + .5) / px; t = tilenoise(q[None, :].repeat(N, 0), q[:, None].repeat(N, 1), S)
+        for x, y, r in L:
+            R = r * 1.25; ix = np.arange(int((x - R) * px), int((x + R) * px) + 1); iy = np.arange(int((y - R) * px), int((y + R) * px) + 1); X, Y = np.meshgrid((ix + .5) / px - x, (iy + .5) / px - y); w = math.pi / 4 + g.uniform(-.25, .25) if rows else g.uniform(0, tau); e = 1.0 / 1.16 if rows else g.uniform(.86, 1.0); U, V = X * math.cos(w) + Y * math.sin(w), (-X * math.sin(w) + Y * math.cos(w)) / e
+            f = g.uniform(0, tau, 3); an = np.arctan2(V, U); d = np.hypot(U, V) / (r * (1.04 + .05 * np.sin(2 * an + f[0]) + .045 * np.sin(3 * an + f[1]) + .02 * np.sin(5 * an + f[2]))); h = np.where(d < 1, np.sqrt(np.clip(1 - np.clip(d, 0, 1) ** 2.3, 0, 1)), 0) * min(r, 2.9) * .72; c = np.array(cols[int(g.integers(len(cols)))], float) * g.uniform(1 - tone, 1 + tone)
+            J = np.ix_(iy % N, ix % N); m = h > H[J]; H[J] = np.where(m, h, H[J]); T[J] = np.where(m[..., None], c, T[J])
+        k = H / (2.9 * .72); c = T * ((dark + (1.12 - dark) * np.clip(k, 0, 1) ** .7) * (1 + .13 * t(2.0, 1) + .08 * t(.7, 2) + .10 * t(16, 3)))[..., None]; m = np.clip(H / soft, 0, 1)[..., None]; c = c * m + np.array(joint, float) * (1 - m); im = bpy.data.images.new(name + "_h", N, N, alpha=False); im.colorspace_settings.name = "Non-Color"; a4 = np.ones((N, N, 4), np.float32); a4[..., :3] = np.clip(k, 0, 1)[..., None]; im.pixels.foreach_set(a4.ravel()); im.filepath_raw = os.path.join(G.OUT, name + "_h.png"); im.file_format = "PNG"; im.save()      # height for godot/flow.gd (parallax)
+        return material(name, c, rough, normal=(H + .05 * t(.8, 4) * (H > 0)) * px * high)
+    return own(P, name, make)
+STONE = os.environ.get("STONE", "A")      # trial patterns of the floor for the user to choose from (2026-12-23)
+def floor_mat(P):
+    if STONE == "A": return dome_mat(P, "cave_floor", ((84, 114, 106),), (16, 40, 35), 0, 0, .60, 411, 1.0, rows=(.35, 1.0), tone=.04, soft=.7, dark=.58)
+    if STONE == "B": return dome_mat(P, "cave_floor", ((84, 114, 106), (80, 112, 100), (90, 118, 114)), (16, 38, 33), 0, 0, .58, 411, 1.15, rows=(.75, 1.0), tone=.07, soft=.6, dark=.54)
+    if STONE == "C": return dome_mat(P, "cave_floor", ((82, 110, 103),), (30, 58, 52), 0, 0, .70, 411, .7, rows=(.35, 1.04), tone=.03, soft=1.0, dark=.70)
+    return dome_mat(P, "cave_floor", ((92, 124, 114), (84, 114, 98), (104, 134, 136)), (10, 24, 22), 2.25, 3.15, .50, 411, 1.35)
+def block_mat(P): return dome_mat(P, "cave_block", ((142, 166, 178), (136, 160, 170)), (24, 46, 42), 2.0, 2.9, .55, 412, 1.1, tone=.05, soft=.6, dark=.56)
+def edge_mat(P, k=0): return plain(P, "cave_edge_%d" % (k % 2), ((132, 156, 164), (122, 148, 152))[k % 2], .55, 0, .14, 440 + k % 2, size=16)
 def sheet(P, rects, z, slot=None, scale=64.0):
     s = floor_mat(P) if slot is None else slot
     for x0, y0, x1, y1 in rects: P.face([V3((x0, -y1, z)), V3((x1, -y1, z)), V3((x1, -y0, z)), V3((x0, -y0, z))], [(q / scale, w / scale) for q, w in ((x0, -y1), (x1, -y1), (x1, -y0), (x0, -y0))], s)
+def stone_face(P, M, L, z0, z1, u_off=0.0):
+    """upright face of a block L long, front y = 0 of M"""
+    P.face([M @ V3(q) for q in ((0, 0, z0), (L, 0, z0), (L, 0, z1), (0, 0, z1))], [((u_off + u) / 64, v / 64) for u, v in ((0, z0), (L, z0), (L, z1), (0, z1))], block_mat(P))
 def rim(P, a, b, z, seed=0, golden=False):
     """edge of a step: a row of single rounded stones (golden = bars of gold let into it); a -> b with the drop on the right"""
     a, b = V3(a), V3(b); d = (b - a).normalized(); n = V3((d.y, -d.x, 0)); L = (b - a).length; g = np.random.default_rng(int(abs(a.x * 7 + a.y * 13 + z * 3 + seed)) % 99991); s = block_mat(P); x = 0.0; M = Matrix(((d.x, -n.x, 0, a.x), (d.y, -n.y, 0, a.y), (0, 0, 1, z), (0, 0, 0, 1)))
     while x < L - .5:
-        w = min(L - x, g.uniform(3.4, 5.4)); w = L - x if L - x - w < 2.2 else w; P.box(x + .12, x + w - .12, -.75 + g.uniform(-.25, .2), 4.0, -3.4 + g.uniform(-.4, .4), .42 + g.uniform(-.1, .2), 1.15, s, "x", 64, off=(g.random(), g.random()), M=M); x += w
+        w = min(L - x, g.uniform(3.8, 5.8)); w = L - x if L - x - w < 2.4 else w; P.blob(M @ V3((x + w / 2, 1.5 + g.uniform(-.2, .2), -1.35)), 1.0, edge_mat(P, int(g.integers(3) == 0)), (abs(d.x) * w * .54 + abs(d.y) * 2.3, abs(d.y) * w * .54 + abs(d.x) * 2.3, 1.85 + g.uniform(-.15, .2)), 10, 6, .10); x += w
     if golden:
         m = max(1, round(L / 8)); q = L / m; au = gold(P)
         for i in range(m): P.box(q * i + .9, q * (i + 1) - .9, .3, 2.3, -.2, 1.5, .55, au, "x", 16, M=M); 
@@ -74,8 +109,8 @@ def rock_block(P, x0, y0, x1, y1, z0, z1, golden=False, sides="NESW", top=True):
     """block of the small stones: walls with the picture of round stones, single stones along the upper edge"""
     s = block_mat(P); C = {"S": ((x0, -y1), (x1, -y1)), "E": ((x1, -y1), (x1, -y0)), "N": ((x1, -y0), (x0, -y0)), "W": ((x0, -y0), (x0, -y1))}
     for k in sides:
-        a, b = V3((*C[k][0], 0)), V3((*C[k][1], 0)); L = (b - a).length; o = {"S": x0, "E": -y1, "N": -x1, "W": y0}[k]; n = max(1, round(L / 16)); m = max(1, round((z1 - z0) / 16)); d = (b - a) / L; nn = V3((d.y, -d.x, 0)); bump = lambda u, z: .55 * math.sin(u * .47 + z * .31 + o) * math.sin(z * .39 + 1.3) if 0 < u < L and z0 < z < z1 else 0
-        P.grid([[a + d * (L * i / n) + V3((0, 0, z0 + (z1 - z0) * j / m)) + nn * bump(L * i / n, z0 + (z1 - z0) * j / m) for i in range(n + 1)] for j in range(m + 1)], [[((o + L * i / n) / 64, (z0 + (z1 - z0) * j / m) / 64) for i in range(n + 1)] for j in range(m + 1)], s); rim(P, a, b, z1, golden=golden)
+        a, b = V3((*C[k][0], 0)), V3((*C[k][1], 0)); L = (b - a).length; o = {"S": x0, "E": -y1, "N": -x1, "W": y0}[k]; d = (b - a) / L; nn = V3((d.y, -d.x, 0))
+        stone_face(P, Matrix(((d.x, -nn.x, 0, a.x), (d.y, -nn.y, 0, a.y), (0, 0, 1, 0), (0, 0, 0, 1))), L, z0, z1, o % 997); rim(P, a, b, z1, golden=golden)
     if top: sheet(P, [(x0 + .5, y0 + .5, x1 - .5, y1 - .5)], z1 + .05)
 def steps(P, x0, y0, n, width=32.0, rise=16.0, run=16.0, z0=0.0, up="W"):
     """stairs of blocks: each step a block from the floor up; up = side they climb to (x)"""

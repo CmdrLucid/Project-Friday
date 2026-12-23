@@ -21,7 +21,7 @@ var SAVE_FILE: String:                # the slot that is played (saves.gd), writ
 	get: return Saves.path(Saves.current(get_tree()))
 
 func _test_run() -> bool:
-	for k in ["SHOT", "INPUT", "START", "ROOM"]:
+	for k in ["SHOT", "INPUT", "START", "ROOM", "OUT", "DUN", "ROBOT"]:
 		if OS.get_environment("LANDSTALKER_GODOT_" + k) != "":
 			return true
 	return false
@@ -61,6 +61,9 @@ func _take_journey() -> void:
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cl.add_child(veil)
+	for k in OS.get_environment("LANDSTALKER_GODOT_FLAGS").split(",", false):      # test aid: story flags that are set at the start, e.g. "0.0,2.1"
+		if not journey.has("from"):
+			_set_flag(k)
 	var hl := CanvasLayer.new()           # the HUD (hud.gd), under the veil so it fades with the picture
 	hl.layer = 3
 	add_child(hl)
@@ -116,7 +119,7 @@ func _pack() -> Dictionary:
 			j[k] = journey[k]
 	if music and music.playing:
 		j.music = music.get_playback_position()
-	if not script_steps.is_empty():
+	if not script_steps.is_empty() and not get_tree().root.has_meta("robot"):
 		j.steps = script_steps
 	return j
 
@@ -142,6 +145,16 @@ func _slot(k: int) -> String:           # the free disc holds the Idol Stone unt
 	if QUICK[k] == "" and int(journey.get("bag", {}).get("idol_stone", 0)) > 0 and not journey.get("flags", {}).has("swamp_gate"):
 		return "idol_stone"
 	return QUICK[k]
+
+# ---- story (2026-12-23): the flags of the original (g_Flags $FF1000, "byte.bit" as in landstalker/docs/FLAGS.md) that stay for good, kept in journey.flags ----
+func _flag(k: String) -> bool:
+	return journey.get("flags", {}).has("swamp_gate" if k == "0.6" else k)
+
+func _set_flag(k: String) -> void:
+	var f: Dictionary = journey.get("flags", {})
+	f["swamp_gate" if k == "0.6" else k] = true
+	journey.flags = f
+	print("story: flag %s" % k)
 
 func _use_idol() -> bool:               # route.gd: before the gate in 433
 	return false

@@ -24,7 +24,7 @@ func _ready() -> void:
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 	if base == "":
 		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
-	for n in ["Sword", "EkeEke", "Idol_Stone"]:
+	for n in ["Sword", "EkeEke", "Idol_Stone", "Key"]:
 		var img := Image.load_from_file(base.path_join("hud/%s.png" % n))
 		if img:
 			icons[n] = ImageTexture.create_from_image(img)
@@ -36,6 +36,12 @@ func show_values(now: float, most: int, golds: int) -> void:
 	life_max = most
 	gold = golds
 	queue_redraw()
+
+var keys := -1                         # keys in the bag, shown in the shrines (as the modern HUD of the classic game, patch_autokey.py); -1 = no line
+func show_keys(n: int) -> void:
+	if n != keys:
+		keys = n
+		queue_redraw()
 
 var second := ""                       # what lies on the right disc
 func show_items(ekes: int, right := "") -> void:
@@ -94,3 +100,9 @@ func _draw() -> void:
 	draw_circle(c, 8.6, Color(0.87, 0.60, 0.12), true, -1, true)
 	draw_circle(c + Vector2(-0.6, -0.8), 7.4, Color(0.98, 0.80, 0.28), true, -1, true)
 	_text(Vector2(c.x - 28.0 - gw, c.y + 11.0), g, 30, Color(1.0, 0.95, 0.82))
+	if keys >= 0:                          # one line above the golds, the key right of its number like the coin
+		var k := "%d" % keys
+		var kw := font.get_string_size(k, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		if icons.has("Key"):
+			draw_texture_rect(icons["Key"], Rect2(c + Vector2(-22.0, -66.0), Vector2(44, 44)), false)
+		_text(Vector2(c.x - 28.0 - kw, c.y - 33.0), k, 30, Color(0.90, 0.94, 1.0))

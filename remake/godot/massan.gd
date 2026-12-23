@@ -143,7 +143,8 @@ const OUT_REL := 62.0                 # clip Out: she crawls until here (in the 
 const OUT_END := 84.0                 # the clip has become pass 0 of Fly
 const FLIGHT := 46.0                  # passes from the pack to her place
 const IN_PRE := 26.0                  # clip In: she is carried until here, then she dives in head first (user 2026-12-23), in the space of her seat turned round
-const IN_END := 118.0
+const IN_END := 134.0                 # her tail has run over the lip behind her and hangs still
+const IN_LEGS := 114.0                # her feet are down in the bag
 const IN_DEEP := 100.0                # from here on only her legs are left in sight
 const IN_AWAY := Vector3(0, 4.50, -7.16)
 const OUT_AWAY := Vector3(0, 5.00, 3.64)   # body point at the release, from the hips at rest (anim02.py prints it, Blender (x, y, z) -> (x, z, -y))
@@ -1048,7 +1049,7 @@ func _flyer_clip(name: String, f: float) -> void:
 		var part := str(n.name).to_lower()
 		n.visible = name != "Out" or not ((part.contains("legs") and f < 24.0) or (part.contains("wings") and f < 12.0))
 		if name == "In" and not part.contains("tail"):      # sunk into the bag: out of sight, else they come out of its bottom
-			n.visible = f < (IN_END - 4.0 if part.contains("legs") else IN_DEEP)
+			n.visible = f < (IN_LEGS if part.contains("legs") else IN_DEEP)
 
 func _update_tail() -> bool:
 	var peeking := friday_f >= TAIL_GONE and friday_f <= PEEK_GONE
@@ -1688,6 +1689,9 @@ func _build_sky() -> void:
 		env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL   # the clouds are left out of the lighting pass (AT_CUBEMAP_PASS): cheap on the Deck
 
 # ---- sound: the room's music piece from the user's Mods folder, original effects -------------------------------------
+func _music_piece() -> String:        # dungeon.gd: another place, another piece
+	return MUSIC_PIECE
+
 func _setup_audio(base: String) -> void:
 	var mods := ProjectSettings.globalize_path("res://").path_join("../../landstalker/Mods").simplify_path()
 	if OS.get_environment("LANDSTALKER_GODOT_MODS") != "":   # Mods folder of the game (default: the repository's landstalker/Mods, the launcher's folder)
@@ -1695,7 +1699,7 @@ func _setup_audio(base: String) -> void:
 	var cfg_path := mods.path_join("music/music.json")
 	if FileAccess.file_exists(cfg_path) and not shot.has("file"):
 		var cfg = JSON.parse_string(FileAccess.get_file_as_string(cfg_path))
-		var piece = cfg.get("pieces", {}).get(MUSIC_PIECE) if cfg is Dictionary else null
+		var piece = cfg.get("pieces", {}).get(_music_piece()) if cfg is Dictionary else null
 		if piece is Dictionary:
 			var f: String = mods.path_join("music").path_join(piece.get("file", ""))
 			var stream: AudioStream = null

@@ -372,3 +372,4 @@
 - L2904: Session 2026-12-23, session 7 parts 3 to 5: title choice, file select, Gumi, harbour (Deck, Opus lead; classic build + Godot)
 - L2910: Session 2026-12-23, session 9 (remake: shrines; no change in the original game)
 - L2915: Session 2026-12-23, session 8 part 3 (remake: Nigel's sleeves and trousers, start over Landstalker.sh; no change in the original game)
+- L2920: Session 2026-12-23, session 9 part 2 (remake: shrines from inside, story of chapter one; no change in the original game)

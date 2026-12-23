@@ -8,32 +8,45 @@ const OTHER := {   # units per pass, distance he strikes from, reach ahead / to 
 	57: {"pace": 0.40, "from": 38.0, "front": 48.0, "side": 20.0, "high": 40.0, "notice": 170.0},      # giant
 	7: {"pace": 0.0, "from": 120.0, "front": 0.0, "side": 0.0, "high": 26.0, "notice": 150.0}}         # worm: spits, then comes up somewhere else
 const SHOT_PACE := 1.9
-var number := 424
-var data := {}
 var told := false
 var to_out := 0
 var to_room := 0                       # the house he goes into
+var stay := false                       # the same place again, changed by the story
+var to_dun := -1                       # the room of a shrine he goes into
 var which := 0                         # several passages may lead to the same room: the how manieth
-var people: Array[Dictionary] = []
 var shots: Array[Dictionary] = []
 
-func _path(n: int) -> String:
+func _path(n: int) -> String:          # dungeon.gd: its own
+	return _out_path(n)
+
+func _out_path(n: int) -> String:
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 	return (base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("rooms/out%d.json" % n)
 
 func _built(n: int) -> bool:
-	if not FileAccess.file_exists(_path(n)):
+	if not FileAccess.file_exists(_out_path(n)):
 		return false
-	var d = JSON.parse_string(FileAccess.get_file_as_string(_path(n)))      # several rooms share one ground
-	return d is Dictionary and FileAccess.file_exists(_path(n).get_base_dir().path_join("../outdoor_ground/Out%d.glb" % int(d.ground_of)))
+	var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(n)))      # several rooms share one ground
+	return d is Dictionary and FileAccess.file_exists(_out_path(n).get_base_dir().path_join("../outdoor_ground/Out%d.glb" % int(d.ground_of)))
 
-func _ready() -> void:
+func _dun_built(n: int) -> bool:         # a room of a shrine (dungeon.gd)
+	var f := _out_path(n).get_base_dir().path_join("dun%d.json" % n)
+	return FileAccess.file_exists(f) and FileAccess.file_exists(f.get_base_dir().path_join("../dungeon_rooms/Dun%d_Floor.glb" % n))
+
+func _start_room() -> int:
 	name = "Route"
 	if get_tree().root.has_meta("journey"):
-		number = int(get_tree().root.get_meta("journey").get("out", 424))
-	elif OS.get_environment("LANDSTALKER_GODOT_OUT") != "":      # test aid: outdoor room to start in
-		number = int(OS.get_environment("LANDSTALKER_GODOT_OUT"))
+		return int(get_tree().root.get_meta("journey").get("out", 424))
+	if OS.get_environment("LANDSTALKER_GODOT_OUT") != "":      # test aid: outdoor room to start in
+		return int(OS.get_environment("LANDSTALKER_GODOT_OUT"))
+	return 424
+
+func _read_room() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(_path(number)))
+
+func _ready() -> void:
+	number = _start_room()
+	_read_room()
 	super()
 	_setup_gate()
 	if shot.is_empty():
@@ -53,7 +66,8 @@ func _build_training() -> Array:
 	if FileAccess.file_exists(cells_path):
 		for c in JSON.parse_string(FileAccess.get_file_as_string(cells_path)).cells:
 			cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, int(c[3]) != 0]
-	for c in data.get("extra_cells", []):      # the mended bridge
+	var broken := number == 425 and not _flag("0.0")
+	for c in data.get("extra_cells", []) if not broken else []:      # the mended bridge
 		cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, false]
 	_build_ground()                    # far below: what one sees between the trees of the ring
 	(world.get_child(world.get_child_count() - 1) as Node3D).position.y = FLOOR - 34.0
@@ -61,18 +75,33 @@ func _build_training() -> Array:
 		(world.get_child(world.get_child_count() - 1) as Node3D).visible = false
 	var items := [{"file": "outdoor_ground/Out%d.glb" % int(data.ground_of), "at": Vector2.ZERO, "yaw": 0.0}]
 	for i in data.items:
+		if broken and str(i[0]).ends_with("Log_Bridge.glb"):
+			_broken_bridge(Vector2(i[1], i[2]))
+			continue
 		items.append({"file": i[0], "at": Vector2(i[1], i[2]), "low": float(i[3]), "yaw": float(i[4]), "size": float(i[5]), "pos": (Vector2(i[1], i[2]) - ORIGIN) / CELL, "height": (FLOOR + i[3]) / CELL})
 	_mark_hedges(items.filter(func(e): return e.file == SHRUB))
 	return items
 
+func _broken_bridge(at: Vector2) -> void:      # smashed by the people of Gumi: what is left of it hangs from both banks into the water
+	for s in [-1.0, 1.0]:
+		var n := _model(assets_base, {"file": "outdoor_things2/Log_Bridge.glb"})
+		if n:
+			world.add_child(n)
+			n.scale = Vector3(1, 1, 0.36)
+			n.position = _at(at.x + s * 1.5, at.y + s * 19.0, -4.0)
+			n.rotation = Vector3(-s * 0.42, s * 0.06, s * 0.05)
+
 # ---- coming and going --------------------------------------------------------------------------------------------------
 func _arrive_here() -> void:
+	if journey.has("at"):                     # a scene changed the place, he stands where he stood
+		_arrive(Vector2(journey.at[0], journey.at[1]), Vector2(sin(journey.at[2]), cos(journey.at[2])), 0)
+		return
 	if str(journey.get("from", "")).begins_with("room"):      # out of a house
 		for h in data.get("houses", []):
 			if "room%d" % int(h.room) == journey.from:
 				_arrive(Vector2(h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0), Vector2(h.dir[0], h.dir[1]), 22)
 				return
-	var from := 592 if journey.get("from", "") == "massan" else int(str(journey.get("from", "out0")).trim_prefix("out"))
+	var from := 592 if journey.get("from", "") == "massan" else int(str(journey.get("from", "out0")).trim_prefix("out").trim_prefix("dun"))
 	var k := int(journey.get("which", 0))
 	var found = null
 	for e in data.exits:
@@ -95,7 +124,10 @@ func _pack() -> Dictionary:
 	var j := super()
 	j.from = "out%d" % number
 	j.out = to_out if to_out > 0 else number
+	if to_dun >= 0:
+		j.dun = to_dun
 	j.which = which
+	if stay: j.at = [pos.x, pos.y, facing]
 	if to_room != 0:
 		j.room = to_room
 	return j
@@ -120,6 +152,9 @@ func _exits() -> void:
 		elif _built(to):
 			to_out = to
 			_leave("res://route.tscn", out)
+		elif _dun_built(to):
+			to_dun = to
+			_leave("res://dungeon.tscn", out)
 		elif not told:
 			told = true
 			_say("Hier geht es spaeter weiter (Raum %d)." % to)
@@ -217,6 +252,10 @@ func _move_gate() -> void:
 
 # ---- people ------------------------------------------------------------------------------------------------------------
 func _add_people(base: String) -> void:
+	var chapter := number if number != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603      # Gumi: the ritual, afterwards, Fara is free
+	if not _story_of(chapter).is_empty():
+		_setup_story(base, chapter)
+		return
 	talk_table = {}
 	for k in data.get("talk", {}):
 		talk_table[int(k)] = data.talk[k]
@@ -245,6 +284,7 @@ func _place_npc(d: Dictionary, dt: float) -> void:
 		_place_person(d, dt)
 
 func _update_npcs() -> void:
+	_update_acts()
 	for d in people:
 		_update_person(d)
 	super()
@@ -556,3 +596,9 @@ func _move_shots() -> void:
 			continue
 		s.node.position = Vector3(s.pos.x - ORIGIN.x, FLOOR + s.pos.z, s.pos.y - ORIGIN.y)
 		s.node.scale = Vector3.ONE * (1.0 + 0.12 * sin(s.f * 0.7))
+
+func _scene(n: int, d: Dictionary) -> void:
+	super(n, d)
+	if n == 7:                                # Fara is carried away: Gumi as it is afterwards
+		stay = true
+		_leave(scene_file_path, Vector2.ZERO)

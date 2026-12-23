@@ -347,6 +347,20 @@ static func _splash(model: Node3D, at: Transform3D) -> void:
 	c.preprocess = 1.0
 	model.add_child(c)
 
+# floor and blocks of the waterfall shrine (lib/cavekit.py dome_mat): depth in hundredths of the picture (64 units); the height picture lies beside the room models
+const RELIEF := {"cave_floor": 3.4, "cave_block": 3.0}
+static var heights := {}
+static func _height(name: String) -> Texture2D:
+	if not heights.has(name):
+		var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+		var f := (base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("dungeon_rooms/%s_h.png" % name)
+		heights[name] = null
+		if FileAccess.file_exists(f):
+			var img := Image.load_from_file(f)
+			img.generate_mipmaps()
+			heights[name] = ImageTexture.create_from_image(img)
+	return heights[name]
+
 static func fit(model: Node3D) -> void:
 	for n in model.find_children("Splash_*", "Node3D", true, false):
 		if n.get_class() == "Node3D":
@@ -417,6 +431,17 @@ static func fit(model: Node3D) -> void:
 				b.set_shader_parameter("heights", old.emission_texture)
 				m.set_surface_override_material(i, b)
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				continue
+			if old is StandardMaterial3D and RELIEF.has(old.resource_name) and _height(old.resource_name) != null:      # small round stones with real depth: the gaps lie lower than the stones
+				var r: StandardMaterial3D = old.duplicate()
+				r.heightmap_enabled = true
+				r.heightmap_texture = _height(old.resource_name)
+				r.heightmap_scale = RELIEF[old.resource_name]
+				r.heightmap_deep_parallax = true
+				r.heightmap_min_layers = 6
+				r.heightmap_max_layers = 20
+				r.resource_name = old.resource_name
+				m.set_surface_override_material(i, r)
 				continue
 			if old is StandardMaterial3D and WORLD.has(old.resource_name):      # laid on by the place in the world: stones run on over every joint, however the piece is turned
 				var g: StandardMaterial3D = old.duplicate()

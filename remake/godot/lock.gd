@@ -1,4 +1,4 @@
-extends "res://place.gd"
+extends "res://acts.gd"
 # Lock-on (user 2026-12-22): while L2 (Shift) is held near an enemy Nigel stays turned to one enemy and moves around it, the camera keeps both
 # in view, Friday hovers over it. Right stick to the side (Tab) = the next enemy on that side. TOGGLE for a later option:
 # press once on, once off. A scene names its enemies in _targets() (dictionaries with pos, height).

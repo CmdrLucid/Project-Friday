@@ -262,3 +262,9 @@ User: the fight feels 'a bit stiff'. Reading the code showed why: hits had no we
 - Test aid `LANDSTALKER_GODOT_EXTRA=file.json` = {"pieces": [...], "only": true}: more (or only these) pieces in the room, to look at new models.
 - Lifting plays $5D (CheckPickUpEntity) when the hands take hold; the hands button counts while the jump button is still held (`x_held`; input script: button 6 = both).
 - `flow.gd`: materials named flow_water / flow_lava run down by themselves (shader), called for every model like lamp.gd; lava carries a light (mark Lava_0). Node Light_0 = place of the lamp of a fire.
+
+## The shrines from inside and the story (2026-12-23, NOT played yet)
+- Chain of scripts: massan -> place -> **acts** -> lock -> climb / room / shop, village, training -> orcs -> route -> **hands** -> **dungeon**. acts = behaviour programs + story (all places have them), hands = chests + carrying, dungeon = rooms 0..30 and 174..182.
+- Local files, once: `tools/dungeon_room.py`, `tools/story_rooms.py`, `ROOM=<n> tools/build_asset.py dungeon_rooms` (Weg_Godot.sh does all of it).
+- Story: `journey.flags` holds the original's flags as "byte.bit"; `_stage()` = progress for what people say; `SCENES` = message numbers; `_setup_story(base, room)` puts the players of the story in and takes out who is not there.
+- Test aids: `LANDSTALKER_GODOT_DUN=<room>`, `LANDSTALKER_GODOT_FLAGS="2.0,0.0"` (flags at the start; without it a test start counts the whole chapter as done), `LANDSTALKER_GODOT_ROBOT="go:14,12;kill;act;say;end"` (commands: head of robot.gd).

@@ -1,0 +1,105 @@
+extends RefCounted
+# Test aid LANDSTALKER_GODOT_ROBOT: plays by commands instead of fixed passes, through any number of rooms (the rest of the list travels as meta data of the root).  Separated by ";":
+#   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 500 passes
+#   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
+#   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
+#   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
+# Texts are clicked away by themselves.  Every room change is printed.
+var jobs: Array = []
+var n := 0
+var stuck := 0
+var last := Vector2.INF
+var talk_n := 0
+
+static func make(tree: SceneTree):
+	var r = null
+	if tree.root.has_meta("robot"):
+		r = tree.root.get_meta("robot")
+	elif OS.get_environment("LANDSTALKER_GODOT_ROBOT") != "":
+		r = new()
+		r.jobs = Array(OS.get_environment("LANDSTALKER_GODOT_ROBOT").split(";", false))
+		tree.root.set_meta("robot", r)
+	return r
+
+func _steps(g, way: Vector2, button: int) -> void:      # a direction on the map in the terms of the camera stick
+	var a := deg_to_rad(g.yaw)
+	way = way.normalized() if way.length() > 0.01 else Vector2.ZERO
+	g.script_steps = [[9, way.dot(Vector2(cos(a), -sin(a))), -way.dot(Vector2(-sin(a), -cos(a))), button]]
+
+func tick(g) -> void:
+	g.testing = true
+	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
+		_steps(g, Vector2.ZERO, 0)
+		stuck = 0
+		return
+	if g.talk_mode != "":
+		talk_n += 1
+		_steps(g, Vector2.ZERO, 3 if talk_n % 8 == 0 else 0)
+		if g.talk_mode == "wait" and talk_n % 8 == 0: print("robot: text ", g.talk_text.left(70))
+		return
+	if g.held:                            # a scene walks him
+		g.script_steps = []
+		return
+	if jobs.is_empty():
+		_steps(g, Vector2.ZERO, 0)
+		return
+	var job: String = jobs[0]
+	var what := job.get_slice(":", 0)
+	var arg := job.get_slice(":", 1)
+	n += 1
+	var at := Vector2(g.pos.x, g.pos.y)
+	match what:
+		"go", "jump":
+			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
+			if to.length() < 3.0 and g.grounded:
+				_done(g, "")
+				return
+			if n > 500:
+				_done(g, "FAIL ")
+				return
+			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
+			last = at
+			var b := 0
+			if g.grounded and (what == "jump" and n == 4 or stuck > 6 and stuck % 16 < 3): b = 1
+			_steps(g, to if to.length() >= 2.0 else Vector2.ZERO, b)
+		"push":
+			_steps(g, {"N": Vector2(0, -1), "E": Vector2(1, 0), "S": Vector2(0, 1), "W": Vector2(-1, 0)}[arg.get_slice(",", 0)], 0)
+			if n >= int(arg.get_slice(",", 1)): _done(g, "")
+		"act":
+			_steps(g, Vector2.ZERO, 3 if n < 3 else 0)
+			if n > 12 and not g._load_busy(): _done(g, "")
+		"wait":
+			_steps(g, Vector2.ZERO, 0)
+			if n >= int(arg): _done(g, "")
+		"kill":
+			for f in g._fighters():
+				if not g._out(f) and not f.get("calm", false) and (not f.has("script") or f.script.is_empty()):
+					f.health = 0
+					g._fell(f)
+			_done(g, "")
+		"give":
+			var bag: Dictionary = g.journey.get("bag", {})
+			bag[arg.get_slice(",", 0)] = int(arg.get_slice(",", 1))
+			g.journey.bag = bag
+			_done(g, "")
+		"say":
+			var moved := []
+			for d in g.things:
+				if d.on != (not d.get("was_hidden", false)) or d.gone or d.pressed or d.pos.distance_to(d.get("start", d.pos)) > 1.0:
+					moved.append("%d%s%s(%.0f,%.0f,%.0f)" % [d.i, "-" if not d.on else "", "*" if d.pressed else "", d.pos.x, d.pos.y, d.pos.z])
+			print("robot: room %d at (%.1f, %.1f, %.0f) bag %s flags %s temp %s things %s alive %d hearts %.2f" % [g.number, at.x / 16.0, at.y / 16.0, g.pos.z, g.journey.get("bag", {}), g.journey.get("flags", {}).keys(), g.temp.keys(), " ".join(moved), g._alive(), g._hud_values()[0]])
+			_done(g, "")
+		"shot":
+			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join(arg + ".png"))
+			_done(g, "")
+		"end":
+			g.get_tree().quit()
+		_:
+			_done(g, "unknown ")
+
+func _done(g, note: String) -> void:
+	if note != "": print("robot: %s%s in room %d at (%.1f, %.1f, %.0f)" % [note, jobs[0], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
+	jobs.pop_front()
+	n = 0
+	stuck = 0
+	_steps(g, Vector2.ZERO, 0)

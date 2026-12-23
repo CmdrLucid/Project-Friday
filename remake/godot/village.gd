@@ -37,6 +37,11 @@ func _ready() -> void:
 	if journey.has("from"):
 		_arrive(Vector2(58, 352), Vector2(1, 0), 30)
 
+func _setup_npcs(base: String, cells_path: String) -> void:
+	super(base, cells_path)
+	number = 592
+	_setup_story(base, 592)
+
 func _pack() -> Dictionary:
 	var j := super()
 	j.from = "massan"
@@ -51,6 +56,8 @@ func _open_house(cell: Vector2i) -> bool:
 	return HOUSES.values().any(func(h): return h.cell == cell)
 
 func _physics_process(dt: float) -> void:
+	if world == null:                     # on the way into the church of the record
+		return
 	super(dt)
 	var at := Vector2(pos.x, pos.y)
 	var inside := CAVE.has_point(at) and pos.z < 8.0

@@ -1,6 +1,6 @@
 """HD icons for the HUD discs (remake/godot/hud.gd), rendered from our own game models (user 2026-12-22: not the pixel icons).
 Sword = the blade and hilt of Nigel's game model (vertices of the groups 'Blade' / 'Sword' + the hilt ring), laid diagonally as an item icon;
-EkeEke = massan_items/EkeEke.glb, Idol_Stone = gumi_things/Idol_Stone.glb. Writes ~/.landstalker_remake/assets/hud/<Name>.png (256 x 256, transparent).
+EkeEke = massan_items/EkeEke.glb, Idol_Stone = gumi_things/Idol_Stone.glb, Key = shrine_key/Key.glb. Writes ~/.landstalker_remake/assets/hud/<Name>.png (256 x 256, transparent).
 Blender 5.2:  flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/hud_icons.py"
 """
 import os
@@ -147,6 +147,8 @@ def thing(file, turn=-20):
 if __name__ == '__main__':
     clean()
     render('Idol_Stone', thing('gumi_things/Idol_Stone.glb'))
+    clean()
+    render('Key', thing('shrine_key/Key.glb'))
     clean()
     render('Sword', sword())
     clean()

@@ -1,0 +1,575 @@
+extends "res://place.gd"
+# The behaviour programs of the original (RunSpriteBehaviour, spritebehaviours.asm), one command after the other, for everything that acts by itself: gates, switches, platforms, balls in the shrines
+# (dungeon.gd) and the people of the story (rooms/story.json, tools/story_rooms.py).  A program is a list of [command, numbers]; a GoTo names its target in that list.
+# Nigel walks 1.5 units per pass here and 2.0 in the original: TEMPO slows everything that moves or waits by the same share, so gaps, timers and balls are as hard as there.
+const TEMPO := 0.75
+const DIRS := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]      # the original's NE SE SW NW
+const PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["massan_contrast/massan_woman/ochre/Massan.glb", 32], 64: ["massan_contrast/massan_villager/gumi/Gumi.glb", 32], 65: ["massan_contrast/massan_child/gumi/Gumi_Kind.glb", 21], 14: ["massan_animals/Dog.glb", 16], 15: ["massan_animals/Chicken.glb", 12],
+	1: ["game/near/old_man/OldMan.glb", 30], 47: ["massan_contrast/massan_child/Massan_Kind.glb", 21], 49: ["game/near/massan_contrast/massan_woman/Gumi.glb", 32], 66: ["shrine_folk/Fara_Stake.glb", 38], 67: ["shrine_folk/Gumi_Praying.glb", 26],
+	119: ["game/near/monsters/Golem_Green.glb", 36], 147: ["game/near/monsters/Golem_White.glb", 36]}
+var data := {}                        # of the room (route.gd, dungeon.gd)
+var number := 0
+var things: Array[Dictionary] = []    # everything but fighters and people, in the order of the ROM where it matters (slot)
+var slot := {}                        # number of the entity -> its dictionary (things, foes, people)
+var temp := {}                        # flags 1.x: only while he is in the room
+var held := false                     # a scene holds Nigel
+var people: Array[Dictionary] = []
+
+func _hurt(_d: Dictionary) -> bool:        # training.gd
+	return false
+
+func _act(_d: Dictionary, _what: String) -> void:      # training.gd
+	pass
+
+func _fighters() -> Array:                 # training.gd: its foes
+	return []
+
+# ---- bodies ------------------------------------------------------------------------------------------------------------
+func _npc_at(x: float, y: float, z: float, me: Dictionary):
+	for d in things:
+		if d == me or not d.on or d.act != "":
+			continue
+		var r: float = d.half + HALF
+		if absf(x - d.pos.x) < r and absf(y - d.pos.y) < r and z < d.pos.z + d.tall - 4.0 and z + me.get("height", 32.0) > d.pos.z + 0.01:
+			return d
+	return super(x, y, z, me)
+
+func _ground_at(x: float, y: float, z: float, airborne: bool):
+	var g = super(x, y, z, airborne)
+	if g == null:
+		return null
+	for d in things:
+		if d.on and d.act == "" and absf(x - d.pos.x) < d.half + HALF and absf(y - d.pos.y) < d.half + HALF:
+			var top: float = d.pos.z + d.tall
+			if top <= z + 4.01 and d.pos.z < z + 0.01:
+				g = maxf(g, top)
+	return g
+
+func _rides(d: Dictionary) -> bool:       # Nigel stands on it
+	return absf(pos.x - d.pos.x) < d.half + HALF and absf(pos.y - d.pos.y) < d.half + HALF and absf(pos.z - d.pos.z - d.tall) < 1.2 and jump_i < 0
+
+func _on_top(d: Dictionary) -> bool:
+	if _rides(d):
+		return true
+	for o in things:
+		if o.lift and o.act == "" and absf(o.pos.x - d.pos.x) < o.half + d.half - 2.0 and absf(o.pos.y - d.pos.y) < o.half + d.half - 2.0 and absf(o.pos.z - d.pos.z - d.tall) < 1.2:
+			return true
+	return false
+
+func _free_for(d: Dictionary, p: Vector3) -> String:      # "" = free, else what is in the way
+	var r: float = d.half - 1.0
+	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+		var c = cells.get(Vector2i(floori((p.x + o.x) / 16.0), floori((p.y + o.y) / 16.0)))
+		if c == null or c[0] > p.z + 0.01:
+			return "wall"
+	if absf(p.x - pos.x) < d.half + HALF and absf(p.y - pos.y) < d.half + HALF and p.z < pos.z + 30.0 and p.z + d.tall > pos.z + 1.2:
+		return "nigel"
+	for o in things:
+		if o != d and o.on and o.act == "" and o.tall > 3.0 and absf(p.x - o.pos.x) < o.half + d.half - 1.0 and absf(p.y - o.pos.y) < o.half + d.half - 1.0 and p.z < o.pos.z + o.tall - 0.05 and p.z + d.tall > o.pos.z + 0.05:
+			return "thing"
+	return ""
+
+func _under(d: Dictionary, p: Vector3) -> float:           # what it would fall on
+	var g := -80.0
+	var r: float = d.half - 1.0
+	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+		var c = cells.get(Vector2i(floori((p.x + o.x) / 16.0), floori((p.y + o.y) / 16.0)))
+		if c != null and c[0] <= p.z + 0.01:
+			g = maxf(g, c[0])
+	for o in things:
+		if o != d and o.on and o.act == "" and absf(p.x - o.pos.x) < o.half + d.half - 1.0 and absf(p.y - o.pos.y) < o.half + d.half - 1.0 and o.pos.z + o.tall <= p.z + 0.05:
+			g = maxf(g, o.pos.z + o.tall)
+	return g
+
+func _shift(d: Dictionary, v: Vector3) -> bool:            # one step of a thing; whoever stands on it goes along
+	var hit := _free_for(d, d.pos + v)
+	if hit != "":
+		if hit == "nigel" and d.foe:
+			_hurt(d)
+		return false
+	var nigel: bool = d.kind == "thing" and _rides(d)
+	var load := []
+	for o in things:
+		if o.lift and o.act == "" and o != d and absf(o.pos.x - d.pos.x) < o.half + d.half - 2.0 and absf(o.pos.y - d.pos.y) < o.half + d.half - 2.0 and absf(o.pos.z - d.pos.z - d.tall) < 1.2:
+			load.append(o)
+	d.pos += v
+	for o in load:
+		o.pos += v
+	if nigel:
+		var x := pos.x + v.x
+		var y := pos.y + v.y
+		if v.x != 0.0 and _ground_at(x, pos.y, pos.z + maxf(v.z, 0.0), true) != null and _npc_at(x, pos.y, pos.z, {}) == null: pos.x = x
+		if v.y != 0.0 and _ground_at(pos.x, y, pos.z + maxf(v.z, 0.0), true) != null and _npc_at(pos.x, y, pos.z, {}) == null: pos.y = y
+		pos.z += v.z
+	return true
+
+# ---- the programs -------------------------------------------------------------------------------------------------------
+func _fl(b: int, bit: int) -> bool:
+	return temp.has("%d.%d" % [b, bit]) if b == 1 else _flag("%d.%d" % [b, bit])
+
+func _put_flag(b: int, bit: int, set: bool) -> void:
+	var k := "%d.%d" % [b, bit]
+	if b == 1:
+		if set: temp[k] = true
+		else: temp.erase(k)
+	elif set:
+		_set_flag(k)
+
+func _alive() -> int:
+	return _fighters().filter(func(f): return not f.calm and not _out(f)).size()
+
+func _out(f: Dictionary) -> bool:         # beaten
+	return f.act in ["Fall", "Gone", "Burst", "Born"]
+
+func _slot_beaten(i: int) -> bool:
+	return not slot.has(i) or (slot[i].has("health") and _out(slot[i])) or _flag("10.3")
+
+func _condition(n: int, d: Dictionary) -> bool:
+	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	match n:
+		1: return _on_top(d)
+		30: return not _on_top(d)
+		2: return _alive() == 0
+		3, 4, 5: return _slot_beaten(n + 2)
+		98: return _alive() > 0
+		7: return c.y in [3, 4] and grounded                                       # 424: just out of Massan
+		9: return c.y >= 36 and grounded                                          # 592: just back in Massan
+		10: return c.y == 9 and cos(facing) < -0.7 and _flag("2.2") and not _flag("2.3") and not _flag("2.4")
+		11: return c == Vector2i(10, 28) and _flag("2.2") and not _flag("2.4")
+		12: return c == Vector2i(12, 28) and grounded and walk_to == Vector2.INF
+		8: return not _flag("2.1") and c.x >= 40 and absi(c.y - 17) <= 1      # room 180: before the old man
+		13: return c.y <= 22 and pos.z >= 31.0
+		14: return c.x >= 16 and c.x <= 18 and c.y >= 7 and c.y <= 10 and pos.z > 47.0 and grounded
+	return false
+
+func _run(d: Dictionary) -> void:          # one pass of its program
+	var prog: Array = d.script if d.has("script") else d.prog
+	for step in 40:
+		if d.pc >= prog.size() or d.get("gone", false):
+			return
+		var c: Array = prog[d.pc]
+		var n: float = c[1] if c.size() > 1 else 0.0
+		var pace: float = d.speed * TEMPO
+		var way: Vector2 = DIRS[d.dir_nr if d.has("dir_nr") else d.dir]
+		match c[0]:
+			"Pause":
+				if n == 0.0 and d.pc == prog.size() - 1:
+					return
+				d.left = n if d.left < 0.0 else d.left - TEMPO
+				if d.left > 0.0:
+					return
+			"MoveRelative", "MoveNoClip", "MoveTimed":
+				if d.left < 0.0: d.left = n
+				if d.speed <= 0.0:
+					return
+				var part := minf(TEMPO, d.left)
+				var v: Vector3 = Vector3(way.x, way.y, 0) * d.speed * part
+				if c[0] == "MoveNoClip":
+					d.pos += v
+					_walks(d, true)
+				elif not _shift(d, v):
+					return
+				_roll(d, v)
+				d.left -= part
+				if d.left > 0.001:
+					return
+				_walks(d, false)
+			"MoveUntilCollision":
+				var v: Vector3 = Vector3(way.x, way.y, 0) * pace
+				if _shift(d, v):
+					_roll(d, v)
+					return
+				if _free_for(d, d.pos + v) == "nigel":
+					return
+				for k in 5:                     # up to the wall, to the unit
+					v *= 0.5
+					_shift(d, v)
+			"MoveUpRelative", "MoveDownRelative":
+				if d.left < 0.0: d.left = n
+				if d.speed <= 0.0:
+					return
+				var part := minf(TEMPO, d.left)
+				if not _shift(d, Vector3(0, 0, d.speed * part * (1.0 if c[0] == "MoveUpRelative" else -1.0))):
+					return
+				d.left -= part
+				if d.left > 0.001:
+					return
+			"MoveUpAbs", "MoveDownAbs", "MoveUpToInit":
+				var goal: float = d.home.z if c[0] == "MoveUpToInit" else n
+				var v: float = clampf(goal - d.pos.z, -pace, pace)
+				if absf(v) > 0.001:
+					_shift(d, Vector3(0, 0, v))
+					return
+			"MoveDownUntilCollision":
+				var g := _under(d, d.pos)
+				if d.pos.z > g + 0.01:
+					if d.foe and absf(d.pos.x - pos.x) < d.half + HALF - 2.0 and absf(d.pos.y - pos.y) < d.half + HALF - 2.0 and d.pos.z < pos.z + 34.0 and d.pos.z > pos.z:
+						_hurt(d)
+						d.pos.z = maxf(g, d.pos.z - pace)
+						return
+					_shift(d, Vector3(0, 0, maxf(g - d.pos.z, -pace)))
+					return
+			"GoTo":
+				d.pc = int(n)
+				d.left = -1.0
+				if step > 30: return
+				continue
+			"TurnCW", "SetDirCW", "TurnCWImm": _turn(d, 1)
+			"TurnCCW", "SetDirCCW", "TurnCCWImm": _turn(d, 3)
+			"Turn180", "SetDir180", "SetDir180Imm": _turn(d, 2)
+			"TurnNE", "TurnNEImm": _turn(d, 0 - d.dir)
+			"TurnSE", "TurnSEImm": _turn(d, 1 - d.dir)
+			"TurnSW", "TurnSWImm": _turn(d, 2 - d.dir)
+			"TurnNW", "TurnNWImm": _turn(d, 3 - d.dir)
+			"TurnRandom": _turn(d, chance.randi_range(0, 3))
+			"Jump": d.hop = 0
+			"PlaybackInput":                    # 11: down from the ledge into the circle of the ritual (601)
+				held = true
+				walk_to = Vector2(200, 456)
+			"Speed1": d.speed = 1.0
+			"Speed2": d.speed = 2.0
+			"Speed3": d.speed = 4.0
+			"Speed4": d.speed = 8.0
+			"EnableGravity": d.grav = true
+			"DisableGravity": d.grav = false
+			"ShowWhenClear":
+				if _in_box(d):
+					return
+				if not d.on:
+					d.on = true
+					if d.door: _play("gate")
+			"MakeVisible": d.on = true
+			"Hide": d.on = false
+			"DecayFlash":
+				d.on = false
+				d.flash = 20
+			"HideSprite":
+				_vanish(d)
+				return
+			"ResetToInit":
+				d.pos = d.home
+				d.prev = d.home
+				d.fall = 0
+			"SetFlag": _put_flag(int(c[1]), int(c[2]), true)
+			"ClearFlag": _put_flag(int(c[1]), int(c[2]), false)
+			"WaitFlagSet":
+				if not _fl(int(c[1]), int(c[2])): return
+			"WaitFlagClear":
+				if _fl(int(c[1]), int(c[2])): return
+			"SetEntitySpeed":
+				if slot.has(int(c[1])): slot[int(c[1])].speed = float([0, 1, 2, 4, 8][int(c[2])])
+			"ActivateSwitch": _press(d, true)
+			"ResetSwitch": _press(d, false)
+			"PlaySound": _play({88: "gate", 116: "secret", 73: "bump", 84: "fall"}.get(int(n), ""))
+			"WaitForCondition":
+				if not _condition(int(n), d): return
+			"Pause4s":
+				held = true
+				walk_to = Vector2.INF
+			"ResetPlayback": held = false
+			"TriggerCutscene":
+				d.pc += 1
+				_scene(int(n), d)
+				return
+			"MakeHostile":
+				for k in range(int(d.pc) + 1, prog.size()):      # what the scene still does before he fights
+					if prog[k][0] == "ResetPlayback": held = false
+					elif prog[k][0] == "SetFlag": _put_flag(int(prog[k][1]), int(prog[k][2]), true)
+					else: break
+				d.erase("script")
+				d.home = Vector3(d.pos.x, d.pos.y, 0)
+				_act(d, "Stand")
+				return
+		d.pc += 1
+		d.left = -1.0
+
+func _turn(d: Dictionary, by: int) -> void:
+	d.dir = posmod(int(d.dir) + by, 4)
+	if d.kind == "person":
+		d.face = atan2(DIRS[d.dir].x, DIRS[d.dir].y)
+
+func _walks(d: Dictionary, yes: bool) -> void:
+	if d.kind == "person" and d.ap:
+		var want := "Walk" if yes and d.ap.has_animation("Walk") else "Stand"
+		if want != d.clip and d.ap.has_animation(want):
+			d.clip = want
+			d.ap.play(want, 0.15)
+	elif d.has("script"):
+		d.act = "Walk" if yes else "Stand"
+		d.f = 0.0
+		d.walk_f += 1.0
+
+func _roll(d: Dictionary, v: Vector3) -> void:
+	if d.kind == "thing" and d.type in [19, 20] and d.has("node"):
+		var axis := Vector3(v.y, 0, -v.x).normalized()
+		if axis.length() > 0.5:
+			d.node.basis = Basis(axis, v.length() / (d.tall / 2.0)) * d.node.basis
+
+func _in_box(d: Dictionary) -> bool:
+	if absf(pos.x - d.pos.x) < d.half + HALF + 0.5 and absf(pos.y - d.pos.y) < d.half + HALF + 0.5 and pos.z < d.pos.z + d.tall and pos.z + 30.0 > d.pos.z:
+		return true
+	if walk_left > 0 and d.door:
+		return true
+	for f in _fighters():
+		if not _out(f) and absf(f.pos.x - d.pos.x) < d.half + 8.0 and absf(f.pos.y - d.pos.y) < d.half + 8.0:
+			return true
+	return false
+
+func _press(d: Dictionary, down: bool) -> void:
+	if d.pressed == down or not d.has("node"):
+		return
+	d.pressed = down
+	if d.node.get_child_count() > 1:
+		(d.node.get_child(0) as Node3D).visible = not down
+		(d.node.get_child(1) as Node3D).visible = down
+	if down: _play("switch")
+
+func _vanish(d: Dictionary, at_once := false) -> void:
+	d.on = false
+	d.gone = true
+	if at_once: d.show = 0.0
+	if d.kind == "person":
+		npcs.erase(d)
+		people.erase(d)
+		d.node.queue_free()
+	elif d.door and not at_once and d.lock == "":
+		_play("gate")
+
+func _gravity(d: Dictionary) -> void:
+	var g := _under(d, d.pos)
+	if d.pos.z <= g + 0.01:
+		d.fall = 0
+		return
+	var fast: float = FALL_DOWN[mini(d.fall, FALL_DOWN.size() - 1)]
+	d.fall += 1
+	var z := maxf(g, d.pos.z - fast)
+	if absf(d.pos.x - pos.x) < d.half + HALF - 2.0 and absf(d.pos.y - pos.y) < d.half + HALF - 2.0 and z < pos.z + 30.0 and d.pos.z >= pos.z + 24.0:
+		if d.foe: _hurt(d)
+		return                                # it lies on his head until he steps aside
+	d.pos.z = z
+	if z <= g + 0.01:
+		d.fall = 0
+		_play("land" if d.type == 18 else "drop")
+
+func _fly_on(d: Dictionary) -> void:        # thrown
+	d.fall += 1
+	var p: Vector3 = d.pos + Vector3(d.way.x, d.way.y, 0)
+	var r: float = d.half - 1.0
+	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
+		var c = cells.get(Vector2i(floori((p.x + o.x) / 16.0), floori((p.y + o.y) / 16.0)))
+		if c == null or c[0] > d.pos.z + 0.01:
+			d.way = Vector2.ZERO
+			p = d.pos
+	d.pos = p
+	var g := _under(d, d.pos)
+	d.pos.z = maxf(g, d.pos.z - minf(d.fall * 0.35, 7.0))
+	if d.pos.z <= g + 0.01:
+		d.act = ""
+		d.fall = 0
+		d.home = d.pos
+		_play("drop")
+
+func _update_things() -> void:
+	for d in things + people:
+		d.prev = d.pos
+	for d in things:
+		if d.gone:
+			d.show = move_toward(d.show, 0.0, 0.045)
+			continue
+		if d.act == "flies":
+			_fly_on(d)
+			continue
+		if d.act == "held":
+			continue
+		if d.grav: _gravity(d)
+		_run(d)
+		d.show = move_toward(d.show, 1.0 if d.on else 0.0, 0.07)
+		d.flash = maxi(0, d.flash - 1)
+		if d.foe and d.on and absf(pos.x - d.pos.x) < d.half + HALF + 1.6 and absf(pos.y - d.pos.y) < d.half + HALF + 1.6 and pos.z < d.pos.z + d.tall - 3.0 and pos.z + 30.0 > d.pos.z:
+			_hurt(d)
+	for d in people.duplicate():
+		if d.has("prog"):
+			if d.get("hop", -1) >= 0:             # a hop of the dance
+				d.hop += 1
+				d.pos.z = d.home.z + 10.0 * sin(PI * minf(d.hop / 26.0, 1.0))
+				if d.hop >= 26: d.hop = -1
+			_run(d)
+
+func _update_person(d: Dictionary) -> void:
+	if not d.has("prog"):
+		super(d)
+
+func _add_person(base: String, e: Dictionary) -> void:
+	var t := int(e.type)
+	var n := _model(base, {"file": PEOPLE[t][0]})
+	if n == null:
+		push_warning("dungeon: missing " + PEOPLE[t][0])
+		return
+	world.add_child(n)
+	var ap := _find_player(n)
+	if ap:
+		for c in ap.get_animation_list():
+			ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+		var first: String = "Stand" if ap.has_animation("Stand") else "Pray"
+		if ap.has_animation(first):
+			ap.play(first)
+			ap.seek(chance.randf() * ap.get_animation(first).length, true)
+			if t in [119, 147]:               # statues
+				ap.seek(0.0, true)
+				ap.pause()
+	var p := Vector3(e.x, e.y, e.z)
+	var d := {"kind": "person", "i": int(e.i), "type": t, "node": n, "ap": ap, "clip": "Stand", "pos": p, "prev": p, "home": p, "half": float(e.half), "tall": float(PEOPLE[t][1]), "height": float(PEOPLE[t][1]), "dir": int(e.dir), "speed": float(e.speed), "prog": e.prog,
+		"pc": 0, "left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false, "grav": false, "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "talk": int(e.talk) if e.get("talk") != null else -1, "talking": false, "mode": "stand", "wait": 0, "rng": chance,
+		"stride": 12.8, "face": 0.0, "direction": int(e.dir), "flash": 0}
+	d.face = atan2(DIRS[d.dir].x, DIRS[d.dir].y)
+	n.rotation.y = d.face
+	people.append(d)
+	npcs.append(d)
+	slot[d.i] = d
+
+
+# ---- the story of the first chapter -------------------------------------------------------------------------------------
+# Flags of the original: 2.0 the bear told of the broken bridge (424), 2.1 met Prospero, 0.0 talked to him (the bears mend the bridge, Fara is kidnapped), 2.2 the mayor told it (592),
+# 2.3 Friday saw the byroad, 2.4 the ritual in Gumi, 0.6 the gate of the swamp shrine, 2.5 Fara is free.
+const STAGES := [["4.2", 5], ["2.5", 4], ["2.4", 3], ["0.0", 2], ["2.0", 1]]      # scriptflagcheck.asm
+const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"]}      # message numbers (lang/en_tone.json)
+const FREE_WALK := ["2.0", "2.1", "0.0", "2.2", "2.3", "2.4", "2.5"]
+var walk_to := Vector2.INF                # a scene walks Nigel there
+var after_talk := ""                      # flag that is set when the talk is over
+var chance := RandomNumberGenerator.new()
+static var story_book = null
+
+func _take_journey() -> void:
+	super()
+	var known: Dictionary = journey.get("flags", {})
+	if known.has("story"):
+		return
+	# a start without the story: a new game begins it; a test start or a save from before it walks freely through what was open then
+	var free := []
+	if journey.has("from_save") or journey.has("out") or journey.has("from"):
+		var beyond: bool = known.has("swamp_gate") or int(journey.get("room", 0)) > 609 or int(journey.get("bag", {}).get("idol_stone", 0)) > 0
+		var home: bool = int(journey.get("room", 0)) in range(593, 601)      # recorded in Massan: the story begins now
+		free = FREE_WALK if beyond else [] if home else ["2.0", "2.1", "0.0", "2.2"]
+	elif _test_run() and OS.get_environment("LANDSTALKER_GODOT_FLAGS") == "":
+		free = FREE_WALK
+	for k in free:
+		known[k] = true
+	known["story"] = true
+	journey.flags = known
+
+func _stage() -> int:
+	for s in STAGES:
+		if _flag(s[0]):
+			return s[1]
+	return 0
+
+func _story_of(room: int) -> Dictionary:
+	if story_book == null:
+		var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+		var f := (base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("rooms/story.json")
+		story_book = JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else {}
+	return story_book.get(str(room), {})
+
+func _story_talk(room: int) -> bool:       # what the people say now
+	var t: Dictionary = _story_of(room).get("talk", {})
+	var best := {}
+	for k in range(6):
+		if k <= _stage() and t.has(str(k)):
+			best = t[str(k)]
+	if best.is_empty():
+		return false
+	talk_table = {}
+	for k in best:
+		talk_table[int(k)] = best[k]
+	return true
+
+func _hidden_by(rule: Array) -> bool:
+	for f in rule[1]:
+		if _flag("%d.%d" % [f[0], f[1]]) != (int(f[2]) != 0):
+			return false
+	return true
+
+func _setup_story(base: String, room: int) -> void:      # after the room has its own people
+	var s := _story_of(room)
+	if s.is_empty() or OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "":
+		return
+	var gone := {}
+	for h in s.hide:
+		if _hidden_by(h):
+			gone[int(h[0])] = true
+	var played := {}
+	for t in s.things:
+		played[int(t.i)] = true
+	for d in npcs.duplicate():               # whoever is not there now, or is played by his program
+		for k in s.spots:
+			if (gone.has(int(k)) or played.has(int(k))) and absf(d.home.x - s.spots[k][0]) < 9.0 and absf(d.home.y - s.spots[k][1]) < 9.0:
+				npcs.erase(d)
+				people.erase(d)
+				d.node.queue_free()
+				break
+	for t in s.things:
+		if not gone.has(int(t.i)):
+			_add_person(base, t)
+			var g = _cell_top(t.x, t.y)
+			if slot.has(int(t.i)) and g != null:
+				slot[int(t.i)].pos.z = g
+				slot[int(t.i)].home.z = g
+	_story_talk(room)
+	print("story: room %d, stage %d, %d play, %d hidden" % [room, _stage(), people.size(), gone.size()])
+
+var robot = null                           # test aid (robot.gd)
+var robot_asked := false
+func _physics_process(dt: float) -> void:
+	if not robot_asked:
+		robot_asked = true
+		robot = load("res://robot.gd").make(get_tree())
+	if robot != null: robot.tick(self)
+	super(dt)
+
+func _update_acts() -> void:
+	if talk_mode != "":
+		for d in things + people:
+			d.prev = d.pos
+		return
+	_update_things()
+
+func _update_npcs() -> void:               # village and houses; route.gd calls _update_acts itself
+	_update_acts()
+	super()
+
+func _scene(n: int, d: Dictionary) -> void:
+	print("story: scene %d" % n)
+	if not SCENES.has(n):
+		return
+	talk_npc = d
+	d.talking = true
+	if d.has("ap") and d.kind == "person" and d.ap:
+		_walks(d, false)
+	talk_entry = {"lines": SCENES[n]}
+	talk_queue = SCENES[n].duplicate()
+	talk_asked = false
+	_next_message()
+
+func _next_message() -> void:
+	super()
+	if talk_mode == "" and after_talk != "":
+		_set_flag(after_talk)
+		after_talk = ""
+
+func _stick() -> Vector2:
+	if held and walk_left == 0:
+		var to := walk_to - Vector2(pos.x, pos.y)
+		if walk_to == Vector2.INF or to.length() < 2.0:
+			walk_to = Vector2.INF
+			return Vector2.ZERO
+		var a := deg_to_rad(yaw)
+		to = to.normalized() * 0.6
+		return Vector2(to.dot(Vector2(cos(a), -sin(a))), -to.dot(Vector2(-sin(a), -cos(a))))
+	return super()
+
+func _load_busy() -> bool:                 # a scene holds him where he stands
+	return (held and walk_to == Vector2.INF and walk_left == 0) or super()
+
+func _note(jump: bool, slash: bool) -> void:
+	super(jump and not held, slash and not held)

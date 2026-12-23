@@ -313,6 +313,9 @@ func _solid(p: Vector3) -> bool:
 	# the turned rock: east face about x 25, it comes forward beside the fences (measured on the model)
 	return p.z < 190.0 and (p.x > 400.0 or (p.y > 288.0 and p.x > 312.0) or (p.y < 14.0 and p.x > 334.0))
 
+func _fighters() -> Array:
+	return foes
+
 func _targets() -> Array:
 	return foes.filter(func(d): return not _down(d))
 
