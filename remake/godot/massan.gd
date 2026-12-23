@@ -142,9 +142,10 @@ const OUT_WAIT := 26.0                # passes until the pack is open
 const OUT_REL := 62.0                 # clip Out: she crawls until here (in the space of her seat), then the game carries her
 const OUT_END := 84.0                 # the clip has become pass 0 of Fly
 const FLIGHT := 46.0                  # passes from the pack to her place
-const IN_PRE := 26.0                  # clip In: she is carried until here, then she slides in feet first, in the space of her seat
-const IN_END := 96.0
-const IN_AWAY := Vector3(0, 5.40, 4.64)
+const IN_PRE := 26.0                  # clip In: she is carried until here, then she dives in head first (user 2026-12-23), in the space of her seat turned round
+const IN_END := 118.0
+const IN_DEEP := 100.0                # from here on only her legs are left in sight
+const IN_AWAY := Vector3(0, 4.50, -7.16)
 const OUT_AWAY := Vector3(0, 5.00, 3.64)   # body point at the release, from the hips at rest (anim02.py prints it, Blender (x, y, z) -> (x, z, -y))
 const BODY := Vector3(0, PEEK_HIPS, 0)
 var friday_f := -1.0                  # her pass in the clip Peek, -1 = in the pack
@@ -967,11 +968,9 @@ func _update_flyer() -> void:
 			return
 	elif fly_mode == "back":
 		goal += fly_from
-		if fly_t >= FLIGHT + IN_END - IN_PRE:
-			fly_mode = ""
-			flyer.visible = false
-			return
 	var seat := world.global_transform.affine_inverse() * friday.global_transform
+	if fly_mode == "back":                # she comes head first: half a turn about her own axis (SEAT_IN in recipes/friday/peek_times.py)
+		seat = seat * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.10))
 	var before := fly_pos
 	var turn := Basis.IDENTITY
 	if fly_mode == "hover":
@@ -981,6 +980,12 @@ func _update_flyer() -> void:
 		flyer.transform = seat
 		fly_pos = seat * (BODY + IN_AWAY)
 		_flyer_clip("In", fly_t - FLIGHT + IN_PRE)
+		if fly_t >= FLIGHT + IN_END - IN_PRE:      # her tail hangs out already, exactly where the tail on the pack hangs: from the next pass on that one is seen
+			fly_mode = ""
+			tail_f = -1.0
+			tail_turn = 0
+			tail_slide = 0.0
+			tail_loose = 0.0
 		return
 	elif f >= 0.0 and f <= OUT_REL:       # on the pack: exactly in its space, the hands stay on the lip
 		flyer.visible = true
@@ -1024,13 +1029,15 @@ func _update_flyer() -> void:
 
 func _flyer_clip(name: String, f: float) -> void:
 	if flyer_ap.current_animation != name:
+		for k in flyer.find_children("*", "Skeleton3D", true, false):      # only In makes the folded wings smaller
+			(k as Skeleton3D).reset_bone_poses()
 		flyer_ap.play(name, 0.0, 0.0)
 	flyer_ap.seek(maxf(f, 0.0) / 60.0, true)
 	for n in flyer.find_children("*", "MeshInstance3D", true, false):   # deep in the bag nobody sees them, but they would stick out of the bottom (measured)
 		var part := str(n.name).to_lower()
 		n.visible = name != "Out" or not ((part.contains("legs") and f < 24.0) or (part.contains("wings") and f < 12.0))
-		if name == "In" and f >= 86.0 and (part.contains("wings") or part.contains("legs")):
-			n.visible = false
+		if name == "In" and not part.contains("tail"):      # sunk into the bag: out of sight, else they come out of its bottom
+			n.visible = f < (IN_END - 4.0 if part.contains("legs") else IN_DEEP)
 
 func _update_tail() -> bool:
 	var peeking := friday_f >= TAIL_GONE and friday_f <= PEEK_GONE
@@ -1202,7 +1209,7 @@ func _pose_friday() -> void:
 	elif fly_mode == "out":
 		want = maxf(want, _pushed("Out", minf(fly_t - OUT_WAIT, 56.0)) if fly_t < OUT_WAIT + OUT_REL + 10.0 else 0.0)
 	elif fly_mode == "back":
-		want = maxf(want, _pushed("In", fly_t - FLIGHT + IN_PRE) if fly_t > FLIGHT - 4.0 else 0.0)
+		want = maxf(want, _pushed("In", fly_t - FLIGHT + IN_PRE) if fly_t > FLIGHT - 14.0 else 0.0)
 	for e in flap_parts:
 		if str(e[0].name).to_lower().contains("flap"):
 			e[2] = move_toward(e[2], want, 0.05)
@@ -1430,7 +1437,7 @@ func _update_person(d: Dictionary) -> void:      # route.gd uses it for the peop
 				d.ap.speed_scale = 1.0
 				d.ap.play("Stand", 0.2)
 				d.clip = "Stand"
-			continue
+			return
 		if d.mode == "roam":
 			moving = _roam_animal(d)
 		elif d.mode == "patrol":

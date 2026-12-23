@@ -159,7 +159,13 @@ def arm(m, side, swing, out_, turn, bend, wrist=8, bow=6, curl=42):
     m['Curl'+side] = m['Hand'+side]@rotate(joint('Curl'+side), ry(s*curl))
 
 
-def leg(m, side, foot, rot, pole):
+TOES = 18.6              # knee folds, laces and boots of the mesh look this far outwards at rest (his broad stand)
+def hinged(p, q, a, b, n, s, out_):
+    """bone p-q laid on a-b with its knee hinge on n (the shortest turn of `aim` rolls a lifted leg outwards); out_ = how far its front still looks outwards"""
+    def frame(d, x): d = d.normalized(); x = (x-d*x.dot(d)).normalized(); return M((x, d, x.cross(d))).transposed()
+    g = radians(TOES-out_); return T(a)@(frame(b-a, n)@frame(q-p, V((cos(g), s*sin(g), 0))).transposed()).to_4x4()@T(-p)
+def leg(m, side, foot, rot, pole, out_=None, along=0.):
+    """out_ = None: shortest turn (standing poses); a number: a true hinge, front of the leg this many degrees outwards. along = the boot follows the plane of the leg"""
     H, K, A = (joint(n+side) for n in ('Thigh', 'Shin', 'Boot'))
     h = m['Hips']@H; l1, l2 = (K-H).length, (A-K).length
     d = foot-h; r = d.length
@@ -167,7 +173,12 @@ def leg(m, side, foot, rot, pole):
         leg.over = max(leg.over, r-l1-l2+.03); foot = h+d*((l1+l2-.03)/r); d = foot-h; r = d.length
     d.normalize(); pole = (pole-d*pole.dot(d)).normalized(); a = (l1*l1-l2*l2+r*r)/(2*r)
     knee = h+d*a+pole*sqrt(max(.0001, l1*l1-a*a))
-    m['Thigh'+side] = aim(H, K, h, knee); m['Shin'+side] = aim(K, A, knee, foot); m['Boot'+side] = T(foot)@rot@T(-A)
+    if out_ is None: m['Thigh'+side] = aim(H, K, h, knee); m['Shin'+side] = aim(K, A, knee, foot)
+    else:
+        s = 1 if side == '.L' else -1; n = pole.cross(d).normalized()
+        m['Thigh'+side] = hinged(H, K, h, knee, n, s, out_); m['Shin'+side] = hinged(K, A, knee, foot, n, s, out_)
+        if along: rot = Q().slerp(V((1, 0, 0)).rotation_difference(n), along).to_matrix().to_4x4()@rot
+    m['Boot'+side] = T(foot)@rot@T(-A)
 leg.over = 0.
 
 
@@ -178,14 +189,16 @@ def angles(h, foot, side):
     l1, l2 = lengths(side); y, z = -(foot.y-h.y), h.z-foot.z; r = min(hypot(y, z), l1+l2-.03)
     a = atan2(y, z); k = acos((l1*l1+r*r-l2*l2)/(2*l1*r)); th = a+k
     return degrees(th), degrees(atan2(y-l1*sin(th), z-l1*cos(th)))
-def swing_leg(m, side, th, sh, pitch, x, yaw=6, lift=False):
-    """leg in the air from the thigh / shin angle, boot pitch (toe down positive)"""
+def swing_leg(m, side, th, sh, pitch, x, yaw=6, lift=False, kx=None, out_=None, along=0.):
+    """leg in the air from the thigh / shin angle, boot pitch (toe down positive). x = ankle, kx = knee, both counted outwards from the middle.
+    Without kx a folded leg pushes the knee outwards twice as far as the ankle stands beside the hip (user 2026-12-23: 'die Knie wirken nach aussen gerichtet')"""
     s = 1 if side == '.L' else -1; l1, l2 = lengths(side); h = m['Hips']@joint('Thigh'+side); a, b = radians(th), radians(sh)
     foot = V((s*x, h.y-l1*sin(a)-l2*sin(b), h.z-l1*cos(a)-l2*cos(b)))
-    rot = rz(-s*yaw)@rx(pitch)
+    rot = rz(-s*yaw)@rx(pitch) if out_ is None else rx(pitch)@rz(-s*(TOES-yaw))
     if lift: foot.z = max(foot.z, sole(side, rot)+lift)
     c = V((0, -cos(a), sin(a)))                                         # the knee's side of the thigh
-    leg(m, side, foot, rot, c+V((s*.13, 0, 0)))
+    if kx is None: leg(m, side, foot, rot, c+V((s*.13, 0, 0)))
+    else: leg(m, side, foot, rot, V((s*kx-h.x, -l1*sin(a), -l1*cos(a))), out_, along)
 
 
 def lag(drive, freq, damp, amp, periodic):
@@ -265,13 +278,15 @@ def write(name, seq, props=None):
 # ---- Run ---------------------------------------------------------------------------------------------------------------
 CYC = 2*STEP
 FRONT = -4.9                          # ankle at touchdown, in front of the pelvis
+TOE, KNEE = 7, 5                      # boots / knees of the run look this many degrees outwards
+KNEEPOLE = lambda s: V((s*.10, -1, 0))
 def stance(side, u):
     """boot on the floor, u passes after touchdown: heel, flat, roll over the toe without sliding"""
     p = lambda v: curve(v, [(-1, -9), (0, -7), (1.6, 0), (4.4, 1), (6.3, 16), (8, 43), (9, 60)])
     s = 1 if side == '.L' else -1; n = 24; roll = 0.
     for i in range(n):
-        a, b = p(u*i/n), p(u*(i+1)/n); roll += radians(b-a)*sole(side, rx((a+b)/2))
-    rot = rz(-s*5)@rx(p(u))
+        a, b = p(u*i/n), p(u*(i+1)/n); roll += radians(b-a)*sole(side, rx((a+b)/2)@rz(-s*(TOES-TOE)))
+    rot = rx(p(u))@rz(-s*(TOES-TOE))
     return V((s*1.55, FRONT+SPEED*u-roll, sole(side, rot))), rot, p(u)
 def bounce(t):
     """pelvis height: free flight between two contacts, a soft spring while a foot is down"""
@@ -302,17 +317,19 @@ def run_pose(t):
     for s, side in sides:
         u = (t+(STEP if s < 0 else 0)) % CYC
         if u <= CONTACT:
-            foot, rot, _ = stance(side, u); leg(m, side, foot, rot, V((s*.14, -1, 0)))
+            foot, rot, _ = stance(side, u); leg(m, side, foot, rot, KNEEPOLE(s), KNEE)
         else:
             if side not in ends:                                       # angles just before lift-off and after touchdown give the slopes
                 ends[side] = []
                 for v in (CONTACT-1, CONTACT, CYC, CYC+1):
                     tt = v-(STEP if s < 0 else 0); q = run_torso(tt); foot, rot, pit = stance(side, v % CYC)
-                    ends[side].append((v, *angles(q['Hips']@joint('Thigh'+side), foot, side), pit))
+                    leg(q, side, foot, rot, KNEEPOLE(s), KNEE)
+                    ends[side].append((v, *angles(q['Hips']@joint('Thigh'+side), foot, side), pit, s*(q['Shin'+side]@joint('Shin'+side)).x))
             e = ends[side]; keys = e[:2]+air_keys(m, side)+e[2:]
             th, sh, pit = (loop(u, [(k[0], k[i]) for k in keys], 400) for i in (1, 2, 3))
-            x = loop(u, [(7, 1.55), (8, 1.55), (14, 1.75), (20, 2.25), (28, 2.2), (35, 1.75), (40, 1.55), (41, 1.55)], 400)
-            swing_leg(m, side, th, sh, pit, x)
+            x = loop(u, [(7, 1.55), (8, 1.55), (14, 1.65), (20, 1.8), (28, 1.8), (35, 1.65), (40, 1.55), (41, 1.55)], 400)
+            kx = loop(u, [(e[0][0], e[0][4]), (e[1][0], e[1][4]), (14, 2.08), (20, 2.05), (28, 1.98), (35, 1.82), (e[2][0], e[2][4]), (e[3][0], e[3][4])], 400)
+            swing_leg(m, side, th, sh, pit, x, TOE, kx=kx, out_=KNEE, along=smooth((u-CONTACT)/5)*smooth((CYC-u)/5))
     run_arms(m, t)
     return m
 
@@ -387,7 +404,7 @@ def leap_pose(t, first):
         if side == lead: k = (e((12, 66), (18, 88), (25, 80), (31, 60), (36, 45)), e((12, -40), (18, -26), (25, 4), (31, 16), (36, 8)), e((12, 30), (18, 26), (25, 2), (31, -10), (36, -9)))
         else: k = (e((12, -28), (17, -46), (24, -40), (30, -16), (36, 20)), e((12, -50), (17, -74), (24, -92), (30, -112), (36, -104)), e((12, 50), (17, 88), (24, 104), (30, 112), (36, 99)))
         def near(a, b): return b+((a-b+180) % 360-180)
-        swing_leg(m, side, mix(th, k[0]), mix(sh, near(k[1], sh)), mix(pit, near(k[2], pit)), mix(abs(an.x), 2.0))
+        swing_leg(m, side, mix(th, k[0]), mix(sh, near(k[1], sh)), mix(pit, near(k[2], pit)), mix(s*an.x, 1.85), TOE, kx=mix(s*kn.x, 2.1), out_=KNEE, along=1)
     return m
 
 

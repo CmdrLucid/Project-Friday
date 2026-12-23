@@ -3,7 +3,7 @@ ergaenzen'). Open friday/model02/Friday.blend in Blender 5.2; writes friday/anim
 pictures of model02 stay exactly as they are (checked at the end).
   Fly   48 passes, loop, hovering.
   Out   84 passes, crawls out of the backpack and pushes off.
-  In    96 passes, feet first back into the backpack.
+  In    118 passes, head first back into the backpack, the tail stays outside.
   Peek  480 passes, runs in step with Nigel's Idle (../nigel/idle01.py), marks and seat in peek_times.py.
 Shape keys Blink.L / Blink.R: the eye patches lie ON the skin, so a blink pushes them and the upper lash down to the lower lid, the skin behind is the
 closed lid. model02 is built from separate pieces (islands), every piece gets its bone by what it is. Lengths in fifths of a unit are model02's own."""
@@ -11,7 +11,7 @@ from math import *
 from pathlib import Path
 import sys
 import bpy
-from mathutils import Matrix as M, Vector as V
+from mathutils import Matrix as M, Vector as V, Quaternion as Q
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent)); from peek_times import *
 def lerp(a, b, t): return a+(b-a)*t
@@ -139,7 +139,7 @@ def grip(side, fingers, thumb):
     """hand rotation from the directions of the fingers and the thumb"""
     f0, t0 = PALM[side]; f = V(fingers).normalized(); t = V(thumb); t = (t-f*t.dot(f)).normalized()
     A = M((f0, t0, f0.cross(t0))).transposed(); B = M((f, t, f.cross(t))).transposed(); return (B@A.transposed()).to_4x4()
-def write(name, seq, blink):
+def write(name, seq, blink, small=None):
     act = bpy.data.actions.new(name); act.use_fake_user = True; rig.animation_data_create(); rig.animation_data.action = act; last = {}
     for t, m in enumerate(seq):
         for n in order:
@@ -147,6 +147,7 @@ def write(name, seq, blink):
             if n in last: q.make_compatible(last[n])
             last[n] = q.copy(); p = rig.pose.bones[n]; p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = q; p.location = b.translation
             for path in ('location', 'rotation_quaternion'): p.keyframe_insert(data_path=path, frame=t+1)
+            if n in ('Wing.L', 'Wing.R'): p.scale = (small(t) if small else 1.,)*3; p.keyframe_insert(data_path='scale', frame=t+1)      # folded wings are a little smaller, else they cut the flap
         for e, x in zip(('.L', '.R'), blink(t)): rig['Blink'+e] = float(x); rig.keyframe_insert(data_path='["Blink%s"]' % e, frame=t+1)
     print('CHECK', name, len(seq), flush=True)
 def lids(marks, wink=None):
@@ -241,37 +242,104 @@ for t in range(OUTN+1):
 write('Out', seq, lids([20])); print('CHECK Out: release', REL, 'end', OUTN, 'body point off', [round(x, 3) for x in AWAY], flush=True)
 
 # ---- In ------------------------------------------------------------------------------------------------------------------
-# Back into the backpack, her own movement (user 2026-12-22: 'sollte sie mit den Fuessen besser die Oeffnung treffen'). Passes 0 .. PRE: the game carries her
-# to the pack while Fly turns into this pose: wings closed, feet stretched back. Then in her seat's space: feet over the lip into the opening, she slides
-# in backwards, hands on the lip, they go last.
-PRE, INN = 26, 96; IY = [(0, -4.6), (10, -4.0), (24, -2.6), (34, -1.2), (44, .35), (52, 1.05), (60, 1.2), (70, 1.0)]; IZ = [(0, 11.2), (10, 11.0), (24, 10.4), (34, 9.6), (44, 7.5), (52, 5.7), (60, 4.3), (70, 3.2)]; IP = [(0, 52), (10, 64), (24, 72), (34, 66), (44, 46), (52, 23), (60, 9), (70, 4)]
-inat = lambda g: V((0, curve(g, IY), curve(g, IZ))); HOME = inat(0)-J['Hips']; seq = []
-trail = coil+[inat(g)+V((0, .35, -.05-.70*smooth((g-24)/14))) for g in range(70, -1, -1)]+[inat(0)+V((0, .35, -.05))+carried(k/FLIGHT, HOME)[0] for k in range(1, PRE+1)]; far_ = [0.]
-for p, q in zip(trail, trail[1:]): far_.append(far_[-1]+(q-p).length)
-start = pose(hover0, T(HOME+at0))
-for t in range(INN+1):
-    g = max(0, t-PRE); h = inat(g); pitch = curve(g, IP); m = pose({'Hips': R(pitch), 'Chest': R(curve(g, [(0, -10), (24, -8), (44, 6), (70, 6)])), 'Head': R(-pitch*curve(g, [(0, .70), (24, .66), (40, .42), (56, .45), (70, .7)])-curve(g, [(0, 0), (52, 0), (70, 14)])), 'Hair': R(-14)}, T(h-J['Hips']))
+# Back into the backpack HEAD FIRST (user 2026-12-23: 'mehr Sinn machen, sie fliegt mit dem Kopf voraus rein und dann bleibt der Schwanz auch gleich
+# heraushaengend'; before, she backed in feet first and had to turn round inside before the tail came out). In the space of SEAT_IN = her seat turned by
+# half a circle: -y leads into the pack, +y outside. Passes 0 .. PRE: the game carries her while Fly turns into this pose; then hands on the lip, she looks
+# into the hole, pushes herself in up to the belly, is stuck for a moment and kicks, slides in, the feet go last. The tail slides over the lip until it
+# hangs exactly like the tail on the pack (TAIL_WAY in godot/massan.gd, read from there), so the game can swap the two without anybody seeing it.
+import re
+PRE, DIVE = 26, 92; INN = PRE+DIVE; out_in = SEAT_IN.inverted(); seq = []
+def local_in(d): return (out_in.to_3x3()@V(d)).normalized()
+IY = [(0, 7.2), (8, 5.3), (18, 3.75), (28, 2.7), (38, 1.75), (46, 1.1), (62, .95), (70, .1), (77, -.85), (84, -1.1), (92, -1.1)]
+IZ = [(0, 10.3), (8, 10.0), (18, 9.9), (28, 9.95), (38, 9.9), (46, 9.7), (62, 9.65), (70, 9.75), (77, 9.2), (84, 6.5), (92, 3.6)]
+IP = [(0, 80), (8, 88), (18, 98), (28, 112), (38, 128), (46, 143), (62, 146), (70, 162), (77, 176), (92, 182)]
+inat = lambda g: V((0, curve(g, IY), curve(g, IZ))); HOME = inat(0)-J['Hips']; start = pose(hover0, T(HOME+at0))
+rim_in = {'.L': out_in@V((-3.20, RIM[1][1], EDGE+.10)), '.R': out_in@V((-3.20, RIM[0][1], EDGE+.10))}
+# the tail on the pack: the line it lies on, where its tip ends, how the arrow is turned
+gd = (Path(__file__).resolve().parents[2]/'godot/massan.gd').read_text(); block = gd[gd.index('const TAIL_WAY'):]; block = block[:block.index(']')]
+way_ = [V((float(x), -float(z), float(y))) for x, y, z in re.findall(r'Vector3\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)', block)]; TWIST = float(re.search(r'const TAIL_TWIST := ([-\d.]+)', gd)[1]); assert len(way_) == 16
+line_ = []
+for i in range(15):
+    p0, p1, p2, p3 = (way_[max(0, min(15, j))] for j in (i-1, i, i+1, i+2))
+    line_ += [.5*(2*p1+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u**3) for u in (k/16 for k in range(16))]
+with bpy.data.libraries.load(str(src.parent.parent.parent/'nigel_study/idle01/Nigel.blend')) as (a_, b_): b_.objects = ['FridayTail']
+pt = b_.objects[0]; pr = pt.parent.data if pt.parent else next(m.object for m in pt.modifiers if m.type == 'ARMATURE').data; pj = [pr.bones['Friday.%02d' % i].matrix_local.copy() for i in range(11)]; pp = [m.translation for m in pj]; pp.append(pp[10]+pj[10].to_3x3()@V((0, .70, 0)))
+plen = [0.]
+for p, q in zip(pp, pp[1:]): plen.append(plen[-1]+(q-p).length)
+def cum(P):
+    r = [0.]
+    for p, q in zip(P, P[1:]): r.append(r[-1]+(q-p).length)
+    return r
+lc = cum(line_); zero = lc[7*16]-plen[3]                                # joint 3 lies on the lip
+def on_line(P, c, s):
+    i = min(len(P)-2, max(0, next((k for k, v in enumerate(c) if v > s), len(c))-1)); return P[i].lerp(P[i+1], (s-c[i])/max(1e-6, c[i+1]-c[i]))      # runs on straight beyond the end
+turn_ = M.Identity(3).to_quaternion(); PK = [on_line(line_, lc, zero+s) for s in plen]
+for i in range(11): w = (PK[i+1]-PK[i]).normalized(); turn_ = ((turn_@(pj[i].to_3x3()@V((0, 1, 0)))).rotation_difference(w)@turn_).normalized()
+arrow_pack = [PK[10]+(M.Rotation(TWIST, 3, w)@turn_.to_matrix())@(pt.data.vertices[i].co-pp[10]) for i in sorted({i for f in pt.data.polygons if f.material_index == 1 for i in f.vertices})]
+SPADE = 4.44/5; END = zero+plen[11]-SPADE*SCALE                         # her last bone ends where the arrow begins
+outside = [out_in@p for p in line_[5*16:]]; oc = cum(outside); s_end = (END-lc[5*16])/SCALE; tan5 = (outside[1]-outside[0]).normalized(); LT = [(E['Tail.%02d' % i]-J['Tail.%02d' % i]).length for i in range(NT)]
+def hung(root, up_, extra):
+    """joints of the tail from its root in the pack, over the lip and down outside: laid from the TIP backwards along the line, so that the end is exact;
+    what is left over lies in the bag, where nobody sees it (true bone lengths, solved from both ends)"""
+    back_ = [out_in@p for p in line_[3*16:5*16]]; P = back_+outside; P.append(P[-1]+(P[-1]-P[-2]).normalized()*8); c = cum(P); s = c[len(back_)]+s_end+extra; r = [on_line(P, c, s)]; i = NT-1
+    while i > 0:                                                        # from joint i+1 back to joint i
+        if (P[0]-r[-1]).length < LT[i]: break
+        lo, hi = 0., s
+        for _ in range(30):
+            m_ = (lo+hi)/2; lo, hi = (m_, hi) if (on_line(P, c, m_)-r[-1]).length > LT[i] else (lo, m_)
+        s = hi; r.append(on_line(P, c, s)); i -= 1
+    end_ = r[-1]; n_ = i+1; b = root+up_*2.2; d_ = end_+V((0, -.4, -2.4)); X = [root*(1-t)**3+b*3*t*(1-t)**2+d_*3*t*t*(1-t)+end_*t**3 for t in (k/n_ for k in range(n_+1))]
+    for _ in range(60):
+        X[-1] = end_.copy()
+        for k in range(n_-1, -1, -1): X[k] = X[k+1]+(X[k]-X[k+1]).normalized()*LT[k]
+        X[0] = root.copy()
+        for k in range(1, n_+1): X[k] = X[k-1]+(X[k]-X[k-1]).normalized()*LT[k-1]
+    return X+r[-2::-1], (X[-1]-end_).length
+def kick(g, starts): return max([0.]+[sin(pi*(g-a)/10)**2 for a in starts if a < g < a+10])
+def aim_tail(m, pts, roll):
+    for i in range(NT):
+        n = 'Tail.%02d' % i; d = (pts[i+1]-pts[i]).normalized(); m[n] = T(pts[i])@M.Rotation(roll*smooth((i-2)/7), 4, d)@T(-pts[i])@aim(J[n], E[n], pts[i], pts[i+1])
+def dive(g, roll=0.):
+    h = inat(g); pitch = curve(g, IP); stuck = smooth((g-45)/5)*smooth((66-g)/6); wob = sin((g-46)*tau/11)*stuck
+    m = pose({'Hips': R(pitch), 'Chest': R(curve(g, [(0, -8), (20, 0), (38, 10), (46, 6), (77, 8), (92, 26)])), 'Head': R(curve(g, [(0, -30), (6, -2), (12, 10), (24, 16), (46, 20), (62, 18), (92, 32)]), 0, 9*sin((g-8)*tau/20)*smooth((g-8)/4)*smooth((26-g)/6)), 'Hair': R(-10)},
+             T(h+V((.10*wob, 0, 0)))@M.Rotation(radians(7*wob), 4, 'Z')@T(-J['Hips']))
+    R3 = m['Hips'].to_3x3(); belly = R3@V((0, -1, 0))
     for s, side in sides:
-        late = 0 if side == '.L' else 3
-        fy = curve(g+late*.4, [(0, -.1), (10, .5), (24, 1.45), (34, 1.3), (44, .95), (56, .7), (70, .9)]); fz = curve(g+late*.4, [(0, 10.45), (10, 10.05), (24, 8.8), (34, 6.2), (44, 3.9), (56, 3.0), (70, 2.9)])      # legs stay stretched: straight over the lip, never bent into the side pocket
-        up1 = smooth((g-42)/10); leg(m, side, V((s*.36, fy, fz)), (s*.35, lerp(-.25, -.9, up1), lerp(-1., .55, up1)), (s*.05, lerp(.85, -.6, up1), -.55))
-        sail(m, side, (curve(g, [(0, -1.3), (24, -.8), (34, .5), (44, 1.1), (60, .9)]), curve(g, [(0, 10.6), (24, 10.45), (34, 9.8), (44, 8.0), (54, 4.6), (64, 2.6)])), (curve(g, [(0, 1.1), (24, 1.5), (70, 1.3)]), curve(g, [(0, 9.85), (14, 9.6), (24, 8.8), (34, 6.6), (44, 4.0), (70, 2.4)])), 0., smooth((g-42)/18))
-        ear = smooth((g-10)/16); m['Ear'+side] = m['Head']@T(J['Ear'+side])@R(0, 0, s*68*ear)@T(-J['Ear'+side]); m['Lock'+side] = m['Head']@T(J['Lock'+side])@R(16*ear)@T(-J['Lock'+side])
-        e = rim[side]; grab = smooth((g-16-late)/11); slip = smooth((g-58-late)/8); go = m['Chest']@(J['Upper arm'+side]+V((s*1.0, -.75, -1.15)))
-        hand = go.lerp(e+V((0, .3, .55))*sin(pi*grab), grab)+V((0, 1.5, -1.7))*slip; hold = grip(side, local((-1., 0, -.10)), V((-s, 0, 0)))
-        reach(m, side, hand, V((s*.5, 1.0, .5)), m['Chest'].to_quaternion().slerp(hold.to_quaternion(), grab).to_matrix().to_4x4(), 74*grab*(1-slip))
-    D, w_ = carried((PRE-t)/FLIGHT, HOME) if t < PRE else (V((0, 0, 0)), 0.); follow(m, far_[len(coil)+70-min(g, 70)+max(0, PRE-t)], D, radians(131.5)*smooth(w_/.6), V((0, 0, HIPS))+HOME)      # tail first: it slides in before she lands
-    if t < PRE:
+        a = 'Thigh'+side; hip = m['Hips']@J[a]; k = kick(g, (44, 57) if s > 0 else (50, 62)); e = radians(curve(g, [(0, 3), (18, 1), (28, -4), (38, 2), (46, 8), (66, 14)])+34*k); r = curve(g, [(0, 4.4), (28, 4.3), (46, 4.25)])-1.1*k
+        ankle = V((s*.42, hip.y+r*cos(e), hip.z+r*sin(e))); far = V((s*curve(g, [(66, .42), (92, .30)]), curve(g, [(66, 4.7), (70, 3.9), (77, 3.0), (82, 1.95), (87, 1.0), (92, .5)]), curve(g, [(66, 11.0), (70, 11.1), (77, 10.9), (82, 10.4), (87, 8.8), (92, 6.6)])+(.35*sin((g-70)*.9)*s*smooth((g-70)/4)*smooth((86-g)/4))))
+        ankle = ankle.lerp(far, smooth((g-62)/8)); leg(m, side, ankle, R3@V((s*.15, -1, 0)), (ankle-hip).normalized()*.9+belly*.45)
+        dirs(m, ['Wing'+side, 'Wing tip'+side], [m['Chest'].to_3x3()@V((s*.12, .16, -1)), m['Chest'].to_3x3()@V((s*.03, .05, 1))])      # folded like a bat's: arm down the back, the sail back up along it
+        ear = smooth((g-6)/14); m['Ear'+side] = m['Head']@T(J['Ear'+side])@R(0, 0, s*68*ear)@T(-J['Ear'+side]); m['Lock'+side] = m['Head']@T(J['Lock'+side])@R(12*ear)@T(-J['Lock'+side])
+        late = 0 if side == '.R' else 3; grab = smooth((g-1-late)/8); free = smooth((g-36-late)/11); C3 = m['Chest'].to_3x3()
+        ahead = m['Chest']@(J['Upper arm'+side]+V((-s*.05, -.45, 2.25))); hold = grip(side, local_in((1., 0, -.12)), V((-s, 0, 0))).to_quaternion(); reachq = grip(side, C3@V((0, -.1, 1.)), C3@V((-s, 0, 0))).to_quaternion()
+        hand = ahead.lerp(rim_in[side], grab)+V((0, 0, .45))*sin(pi*grab)*(g < 12); hand = hand.lerp(ahead, free)+V((0, 0, .25))*sin(pi*free)
+        reach(m, side, hand, V((s*.8, .5, .45)), reachq.slerp(hold, grab*(1-free)).to_matrix().to_4x4(), 52*grab*(1-free))
+    root = m['Hips']@J['Tail.00']; free_ = [root]; P = root.copy()
+    for i in range(NT):                                                 # behind her in the air: level under the flap, then up in a curve, wagging
+        e = radians(4+46*smooth((i-1.2)/3)-62*smooth((i-5.5)/3.5)); y_ = radians((10+16*stuck)*sin(g*.30-i*.55)); P = P+V((sin(y_)*cos(e), cos(e)*cos(y_), sin(e)))*LT[i]; free_.append(P)
+    if g > 54:                                                          # and falls over the lip, joint after joint, by turning (never by a kink)
+        over, miss = hung(root, (R3@V((0, .5, -1))).normalized(), 2.2*(1-smooth((g-64)/24))); P = [root]; dive.miss = miss
+        for i in range(NT):
+            w = smooth((g-55-1.7*i)/16); a_, b_ = (free_[i+1]-free_[i]).normalized(), (over[i+1]-over[i]).normalized(); q = a_.rotation_difference(b_); P.append(P[-1]+(Q().slerp(q, w)@a_)*LT[i])
+    else: P = free_
+    aim_tail(m, P, roll*smooth((g-66)/20)); return m
+td = tail.data; tube_ = {i for ids in islands(td) if len(ids) > 100 for i in ids}; mine = [i for i in range(len(td.vertices)) if i not in tube_]; assert len(mine) == len(arrow_pack), (len(mine), len(arrow_pack))
+def off(roll): m = SEAT_IN@dive(DIVE, roll)['Tail.%02d' % (NT-1)]; return sum((m@td.vertices[i].co-p).length for i, p in zip(mine, arrow_pack))/len(mine)
+ROLL = min((off(radians(a)), radians(a)) for a in range(-180, 180, 6))[1]; ROLL = min((off(ROLL+radians(a*.5)), ROLL+radians(a*.5)) for a in range(-14, 15))[1]
+print('CHECK tail: arrow beside the one on the pack by', round(off(ROLL), 3), 'units, turned', round(degrees(ROLL)), 'tip misses by', round(dive.miss, 4), flush=True); assert off(ROLL) < .12 and abs(dive.miss) < .05
+for o in [pt.parent, pt]:
+    if o: bpy.data.objects.remove(o)
+for a in [a for a in bpy.data.actions if a.name not in ('Fly', 'Out')]: bpy.data.actions.remove(a)      # nothing of Nigel stays in her file
+for t in range(INN+1):
+    m = dive(max(0, t-PRE), ROLL)
+    if t < PRE+8:
         loc = {}
         for n in order:
-            pa, pb = (start[up[n]].inverted()@start[n], m[up[n]].inverted()@m[n]) if up[n] else (start[n], m[n]); wn = smooth(t/(PRE-6)) if n.startswith('Wing') else smooth(t/14) if n.startswith('Tail') else smooth((t-2)/(PRE-2))      # wings and tail are away before she touches the pack
-           
-            if n == 'Tail.00': H = loc['Hips']; pb = H.inverted()@T(H@J[n])@m[n].to_quaternion().to_matrix().to_4x4()@T(-J[n])
+            pa, pb = (start[up[n]].inverted()@start[n], m[up[n]].inverted()@m[n]) if up[n] else (start[n], m[n]); wn = smooth((t-3)/(PRE-3)) if n.startswith('Wing') else smooth(t/22) if n.startswith('Tail') else smooth(t/PRE)      # she beats her wings until just before the pack
             qa, qb = pa.to_quaternion(), pb.to_quaternion(); qa.make_compatible(qb); qq = qa.slerp(qb, wn).to_matrix().to_4x4(); loc[n] = T((pa@J[n]).lerp(pb@J[n], wn))@qq@T(-J[n])
-            if n.startswith('Tail'): loc[n] = loc[n]@T(J[n])@R((14 if n == 'Tail.00' else 2)*sin(pi*wn))@T(-J[n])
         for n in order: m[n] = m[up[n]]@loc[n] if up[n] else loc[n]
     seq.append(m)
-write('In', seq, lids([60])); print('CHECK In: carried', PRE, 'end', INN, 'body point off', [round(x, 3) for x in HOME], flush=True)
+write('In', seq, lids([PRE+14]), lambda t: 1-.42*smooth((t-4)/(PRE-4))); print('CHECK In: carried', PRE, 'end', INN, 'body point off', [round(x, 3) for x in HOME], flush=True)
 
 # ---- Peek ----------------------------------------------------------------------------------------------------------------
 # Like a child at a railing (user 2026-12-22): both hands hook over the edge first, then she pulls herself up, eyes, slip, chin on the edge.

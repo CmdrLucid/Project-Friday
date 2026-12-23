@@ -30,7 +30,7 @@ def paint(name, colour, rough, metal=0.):
     p.inputs['Base Color'].default_value = (*colour, 1); p.inputs['Roughness'].default_value = rough; p.inputs['Metallic'].default_value = metal
     m.diffuse_color = (*colour, 1); return m
 gold = paint('Hilt gold', (.86, .50, .085), .33, .6); wrap = paint('Grip wrap', (.40, .15, .045), .66); core = paint('Grip leather', (.17, .055, .018), .7)
-stone = paint('Amethyst', (.17, .045, .46), .16, .1); lining = paint('Collar lining', (.012, .085, .07), .88)
+stone = paint('Amethyst', (.17, .045, .46), .16, .1)
 
 # ---- hair ---------------------------------------------------------------------------------------------------------------
 for name, c in (('hair', (.78, .315, .022)), ('honey', (.94, .44, .035)), ('wheat', (1., .60, .12)), ('ochre', (.60, .21, .018)), ('brow', (.36, .13, .022))):
@@ -78,67 +78,260 @@ fs = [(i*B+j, i*B+(j+1) % B, ((i+1) % A)*B+(j+1) % B, ((i+1) % A)*B+j) for i in 
 part('Hilt ring', vs, fs, [0]*len(fs), [gold], {'Blade': [1.]*len(vs)})
 
 # ---- collar --------------------------------------------------------------------------------------------------------------
-# A stand-up collar SEWN to the neckline. User 2026-12-21, two rounds: a first version floated around the neck like a hood and showed the pack
-# through the gap; folded leaves in front looked wrong. So: every column starts on the shirt's neck seam, stands up outside the hair at the
-# nape and the sides, and gets lower towards the front and ends beside the neck at the collarbones. The front of the neck stays free.
+# The turned-up collar of his SHIRT, after the official picture (Nigel with raised sword, user 2026-12-23; figuren_vorlagen/nigel_friday_titelbild.jpg):
+# a narrow stand on the neck, the leaf standing up from it, open in front, two points that lean up and outwards beside the chin.
+# Rejected before: a ring floating round the neck like a hood; a saucer that stood far out behind ('geht so weit nach hinten, die Haare muessten drueber
+# liegen'); a collar closed in front ('ein Hemdkragen geht nach vorne nicht zu'); another colour inside ('gleiche Farbe'); the leaf folded down ('aber
+# Stehkragen'). And 'wirkt aufgesetzt, dran geklebt': the shirt below was a T-shirt with a finished round neck edge and the collar ended on it with a cut
+# corner. So shirt and collar are ONE cloth now: from chest and shoulders it rises in a soft bend into the collar, in front it is open in a short slit and
+# the edge of the collar runs on without a break as the hem of the slit; the round neck edge is covered. The slit shows his skin.
 from mathutils.bvhtree import BVHTree
-names = {g.index: g.name for g in hero.vertex_groups}
-centre = V((0, -.55, 0)); pts, fcs = [], []
-for o in sc.objects:                                                   # everything the collar can lie on, in the rest pose
-    if o.type != 'MESH' or o.parent != rig or o.name.startswith(('Carried', 'Hit fleck', 'Raised', 'Hilt', 'Mouth', 'Friday')): continue
+centre = V((0, -.55, 0)); pts, fcs, skin = [], [], []
+for o in sc.objects:                                                   # everything of the body, in the rest pose
+    if o.type != 'MESH' or o.parent != rig or o.name.startswith(('Carried', 'Hit fleck', 'Raised', 'Hilt', 'Mouth', 'Friday', 'Pack')): continue
     g = {x.index: x.name for x in o.vertex_groups}; k = len(pts); pts += [v.co.copy() for v in o.data.vertices]
     dom = [g[max(v.groups, key=lambda q: q.weight).group] if v.groups else '' for v in o.data.vertices]
     for f in o.data.polygons:
         if dom[f.vertices[0]] in ('Head', 'Fringe', 'Nape'): continue
-        mat = o.data.materials[f.material_index].name.split('.')[0]
-        if mat != 'skin': fcs.append([x+k for x in f.vertices])
+        fcs.append([x+k for x in f.vertices]); skin.append(o.data.materials[f.material_index].name.split('.')[0] == 'skin')
 tree = BVHTree.FromPolygons(pts, fcs)
-def ground(p):
-    hit = tree.ray_cast(V((p.x, p.y, 24.5)), V((0, 0, -1)))[0]
-    return hit.z if hit else 0.
-# The seam is the neck hole itself (user, third round: the collar stood beside the opening of the shirt): just outside the skin of the neck.
-skinned = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [list(f.vertices) for f in me.polygons if me.materials[f.material_index].name == 'skin'
-          and names[max(me.vertices[f.vertices[0]].groups, key=lambda q: q.weight).group] == 'Body'])
-def throat(a):
-    d = V((sin(radians(a)), -cos(radians(a)), 0)); hit = skinned.ray_cast(centre+V((0, 0, 21.35))+d*4, -d)[0]
-    return hypot(hit.x-centre.x, hit.y-centre.y) if hit else 1.6
-rim = [throat(a) for a in range(0, 360, 5)]
-for _ in range(6): rim = [(rim[a-1]+2*rim[a]+rim[(a+1) % 72])/4 for a in range(72)]
-print('SEAM neck radius', round(min(rim), 2), round(max(rim), 2), flush=True)
-def at(a): a = (a/5) % 72; i = int(a); return rim[i]*(1-a+i)+rim[(i+1) % 72]*(a-i)+.12, 20.98
-GAP = 46.; N = 88; H = [0., .10, .22, .36, .52, .68, .84, 1.]
+def neckline(a):
+    """(radius, height) where the skin of the neck ends and the shirt begins"""
+    d = V((sin(radians(a)), -cos(radians(a)), 0)); r = 1.2
+    while r < 2.4:
+        hit = tree.ray_cast(centre+d*r+V((0, 0, 24)), V((0, 0, -1)))
+        if hit[0] and not skin[hit[2]]: return r, hit[0].z
+        r += .02
+    return 1.8, 20.5
+edge_ = [neckline(a) for a in range(0, 360, 5)]
+for _ in range(3): edge_ = [tuple((edge_[a-1][k]+2*edge_[a][k]+edge_[(a+1) % 72][k])/4 for k in (0, 1)) for a in range(72)]
+print('SEAM shirt edge radius', round(min(e[0] for e in edge_), 2), round(max(e[0] for e in edge_), 2), 'height', round(min(e[1] for e in edge_), 2), round(max(e[1] for e in edge_), 2), flush=True)
+def seam(a): a = (a/5) % 72; i = int(a); return tuple(edge_[i][k]*(1-a+i)+edge_[(i+1) % 72][k]*(a-i) for k in (0, 1))
+def lerp(a, b, t): return a+(b-a)*t
 def soft(x): x = min(1., max(0., x)); return x*x*(3-2*x)
+def keyed(x, *k):
+    """smooth curve through (x, value) keys"""
+    if x <= k[0][0]: return k[0][1]
+    for i in range(len(k)-1):
+        (x0, a), (x1, b) = k[i:i+2]
+        if x <= x1:
+            sl = lambda p, q: (q[1]-p[1])/(q[0]-p[0]); s = sl(k[i], k[i+1]); m0 = 0 if i == 0 or s*sl(k[i-1], k[i]) <= 0 else 2*s*sl(k[i-1], k[i])/(s+sl(k[i-1], k[i])); m1 = 0 if i+2 == len(k) or s*sl(k[i+1], k[i+2]) <= 0 else 2*s*sl(k[i+1], k[i+2])/(s+sl(k[i+1], k[i+2]))
+            h = x1-x0; u = (x-x0)/h; return (2*u**3-3*u*u+1)*a+(u**3-2*u*u+u)*h*m0+(3*u*u-2*u**3)*b+(u**3-u*u)*h*m1
+    return k[-1][1]
+GAP = 20.; CORNER = .17                                                 # the collar starts this many degrees beside the front; radius of its points
+def side_of(a): a = a % 360; return a if a <= 180 else 360-a
+def shift(s): return 27.*max(0., 1-(s-GAP)/75)**1.5                     # the front edge runs outwards: this makes the points
+def line(a):
+    """(radius, height) of seam, two guides and free edge at a degrees round the neck (0 = front)"""
+    s = side_of(a); r0, z0 = seam(a); r0 += .04; z0 -= .10; w = soft((s-60)/50); wave = .035*sin(radians(5*a+40))+.02*sin(radians(8*a+15)); q = soft((s-70)/70)
+    r = keyed(s, (GAP, 4.02), (40, 3.80), (70, 3.48), (102, 3.06), (140, 2.58), (180, 2.36))+wave*w
+    z = keyed(s, (GAP, 22.50), (40, 22.48), (70, 22.46), (102, 22.42), (140, 22.28), (180, 22.20))+.025*sin(radians(4*a+70))*w
+    d, u = r-r0, z-z0
+    return [(r0, z0), (r0+d*lerp(.10, .12, q), z0+u*lerp(.44, .42, q)), (r0+d*lerp(.46, .52, q), z0+u*lerp(.76, .82, q)), (r, z)]      # the stand goes straight up, the leaf leans outwards
 def leaf(a, h):
-    """point of the collar: a = degrees round the neck, h = 0 seam .. 1 free edge"""
-    side = a if a <= 180 else 360-a; b = soft(side/180); tall = soft((side-GAP+2)/62)**.75           # ends at the collarbones (user)
-    d = V((sin(radians(a)), -cos(radians(a)), 0)); r0, z0 = at(a)
-    r = r0+(3.70+.60*b-r0)*h**1.12*tall+(.10+.22*soft((side-90)/60))*sin(pi*h)*tall; z = z0-.22+(.12+(1.52+.34*b)*tall)*h**.92
-    return centre+d*r+V((0, 0, z))
-verts, uv, head = [], [], []; per = 2*len(H)+1
-grid = [[leaf(GAP+(360-2*GAP)*i/N, h) for h in H] for i in range(N+1)]
-K = len(H); near = lambda i, j: [(a, b) for a in (i-1, i, i+1) for b in (j-1, j, j+1) if 0 <= a <= N and 0 <= b < K]
-def calm(f, keep=0):                                                   # soft average over the cloth
-    return [[f[i][j] if j < keep else sum((f[a][b] for a, b in near(i, j)), f[i][j]*0)/len(near(i, j)) for j in range(K)] for i in range(N+1)]
-for _ in range(2): grid = [[a.lerp(b, .5) if i not in (0, N) else a for a, b in zip(x, y)] for i, (x, y) in enumerate(zip(grid, calm(grid, 1)))]
-mid = N//2; SIDE = 1 if (grid[mid+1][3]-grid[mid-1][3]).cross(grid[mid][4]-grid[mid][2]).y < 0 else -1       # nape: towards the neck = -y
-for i, col in enumerate(grid):
-    side = min(i, N-i)*(360-2*GAP)/N; q = soft((side+2)/62); thick = .03+.23*q; back = []
-    for j, p in enumerate(col):
-        along = grid[min(N, i+1)][j]-grid[max(0, i-1)][j]; rise = col[min(j+1, len(H)-1)]-col[max(0, j-1)]
-        n = along.cross(rise).normalized()                              # towards the neck / the upper side of a leaf
-        n = n*SIDE                                                      # the neck side of the stand is the upper side of the rolled leaf
-        back.append(p+n*thick)
-    lip = (col[-1]+back[-1])/2+(col[-1]-col[-2]).normalized()*thick*.45
-    verts += col+[lip]+back[::-1]; hs = H+[1.]+H[::-1]; uv += [(i/N*3.2, h*.5) for h in hs]; soft_edge = .35+.60*soft((side+GAP-70)/60); head += [soft_edge*h**1.15*q for h in hs]                       # the hair pushes the cloth back when he leans
-rows = H
-faces, slots = [], []
-for i in range(N):
-    for j in range(per):
-        a, b = i*per+j, i*per+(j+1) % per; faces.append((a, b, b+per, a+per)); slots.append(1 if len(rows)+1 <= j < per-1 else 0)
-faces += [tuple(range(per)), tuple(reversed(range(N*per, N*per+per)))]; slots += [0, 0]
-shirt = next(m for m in (s.material for o in sc.objects if o.type == 'MESH' for s in o.material_slots) if m and m.name.startswith('Forest green shirt'))
-collar = part('Raised collar', verts, [f[::-1] for f in faces], slots, [shirt, lining], {'Body': [1-w for w in head], 'Nape': [w*1. for w in head]}, uv=uv)
-bpy.context.view_layer.update(); collar.data.validate()
+    """point of the outer side: h = 0 seam .. 1 free edge"""
+    P = line(a); b = ((1-h)**3, 3*h*(1-h)**2, 3*h*h*(1-h), h**3); r, z = (sum(w*p[i] for w, p in zip(b, P)) for i in (0, 1)); a = a % 360; a += (1 if a <= 180 else -1)*shift(side_of(a))*h**1.15
+    return centre+V((sin(radians(a))*r, -cos(radians(a))*r, z))
+def inward(a, h):
+    """direction up the cloth, direction towards the neck"""
+    x = (leaf(a+1, h)-leaf(a-1, h)).normalized(); y = (leaf(a, min(1, h+.02))-leaf(a, max(0, h-.02))).normalized(); n = x.cross(y).normalized(); c = centre-leaf(a, h); c.z = 1.5
+    return y, n if n.dot(c) > 0 else -n
+def held(a, h):
+    """how much the cloth goes along with the head: the seam stays on the shirt, the free edge gives way to chin and hair when he bends forward"""
+    return .96*soft((h-.02)/.36)
+# the face is not quite the same left and right: wherever jaw or cheek come close, the cloth leans further out (measured in the rest pose)
+grp = {x.index: x.name for x in hero.vertex_groups}; lead = [grp[max(v.groups, key=lambda q: q.weight).group] if v.groups else '' for v in me.vertices]
+jaw = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [list(f.vertices) for f in me.polygons if lead[f.vertices[0]] in ('Head', 'Nape', 'Fringe') and (me.vertices[f.vertices[0]].co-centre).xy.length > 1.7])
+bare = leaf; ROOM = .155+.16; push = [[0.]*11 for _ in range(90)]
+for i in range(90):
+    if side_of(4*i) < GAP: continue
+    for j in range(2, 11):
+        p = bare(4*i, j/10); n = inward(4*i, j/10)[1]; hit = jaw.ray_cast(p-n*1.1, n, 1.1+ROOM)
+        if hit[0]: push[i][j] = 1.1+ROOM-hit[3]
+wide = [[max(push[(i+x) % 90][min(10, max(0, j+y))] for x in (-2, -1, 0, 1, 2) for y in (-1, 0, 1)) if j > 1 else 0. for j in range(11)] for i in range(90)]
+for _ in range(3): wide = [[sum(wide[(i+x) % 90][min(10, max(0, j+y))] for x in (-1, 0, 1) for y in (-1, 0, 1))/9*(j > 0) for j in range(11)] for i in range(90)]
+print('ROOM for the jaw: moved out by up to', round(max(map(max, wide)), 2), flush=True); lean = inward
+def leaf(a, h):
+    x = (a/4) % 90; i = int(x); u = x-i; y = min(9.999, max(0., h*10)); j = int(y); v = y-j
+    w = lerp(lerp(wide[i][j], wide[(i+1) % 90][j], u), lerp(wide[i][j+1], wide[(i+1) % 90][j+1], u), v); p = bare(a, h)
+    if w < 1e-4: return p
+    e = (bare(a+1, h)-bare(a-1, h)).cross(bare(a, min(1, h+.02))-bare(a, max(0, h-.02))).normalized(); c = centre-p; c.z = 1.5
+    return p-(e if e.dot(c) > 0 else -e)*w
+def tall(a): return sum((leaf(a, (k+1)/8)-leaf(a, k/8)).length for k in range(8))      # length of the cloth from the seam to its edge
+# the shirt's own surface below the collar: from the neck outwards over chest and shoulder, every 4 degrees, STEP apart along the surface
+# only the body of the shirt, not the sleeves: the new cloth ends under the sleeves and under the leather, so nobody sees where it ends
+green = {k for k, m in enumerate(me.materials) if m and m.name.startswith('Forest green shirt')}; root_ = list(range(len(me.vertices)))
+def find(i):
+    while root_[i] != i: root_[i] = root_[root_[i]]; i = root_[i]
+    return i
+for f in me.polygons:
+    if f.material_index in green:
+        for i in f.vertices[1:]: root_[find(i)] = find(f.vertices[0])
+groups_ = {}
+for f in me.polygons:
+    if f.material_index in green: groups_.setdefault(find(f.vertices[0]), []).append(tuple(f.vertices))
+cf = next(g for g in groups_.values() if min(me.vertices[i].co.x for f in g for i in f) < -3 and max(me.vertices[i].co.x for f in g for i in f) > 3)
+cp = [v.co.copy() for v in me.vertices]; nm_ = {g.index: g.name for g in hero.vertex_groups}; owners = [{nm_[q.group]: q.weight for q in v.groups} for v in me.vertices]
+cloth_ = BVHTree.FromPolygons(cp, cf); used = sorted({i for f in cf for i in f}); from mathutils import kdtree; kd = kdtree.KDTree(len(used))
+for i in used: kd.insert(cp[i], i)
+kd.balance()
+def radial(a): return V((sin(radians(a)), -cos(radians(a)), 0))
+STEP = .12; ROWS = 46; ground = []
+for a in range(0, 360, 4):
+    r0, z0 = seam(a); d = radial(a); way_ = [V((r0, 0, z0))]
+    for e in range(88, -52, -2):                                        # seen from outside towards the breastbone
+        w = d*cos(radians(e))+V((0, 0, sin(radians(e)))); hit = cloth_.ray_cast(centre+V((0, 0, 18.2))+w*9, -w)
+        if hit[0]:
+            p = hit[0]-centre; p = V((p.dot(d), 0, p.z))
+            if p.x > r0+.02 and p.x > way_[-1].x-.25 and p.z < way_[-1].z+.5: way_.append(p)
+    row = [way_[0]]; i = 1; left = STEP; at_ = way_[0]
+    while len(row) < ROWS and i < len(way_):
+        L_ = (way_[i]-at_).length
+        if L_ >= left: at_ = at_.lerp(way_[i], left/L_); row.append(at_); left = STEP
+        else: left -= L_; at_ = way_[i]; i += 1
+    while len(row) < ROWS: row.append(row[-1]+V((.02, 0, -STEP)))
+    ground.append(row)
+for _ in range(3): ground = [[(ground[i-1][j]+ground[i][j]*2+ground[(i+1) % 90][j]+ground[i][max(0, j-1)]+ground[i][min(ROWS-1, j+1)])/6 if j else ground[i][0] for j in range(ROWS)] for i in range(90)]
+def floor_(a, v):
+    a = (a/4) % 90; i = int(a); u = a-i; p, q = ground[i], ground[(i+1) % 90]; j = min(ROWS-2, max(0, int(v/STEP))); w = v/STEP-j; g = [x[j].lerp(x[j+1], w) for x in (p, q)]; return centre+radial(4*a)*lerp(g[0].x, g[1].x, u)+V((0, 0, lerp(g[0].z, g[1].z, u)))
+def up_from(a, v):
+    """direction away from the body on the shirt"""
+    t = floor_(a, v+.05)-floor_(a, max(0, v-.05)); x = floor_(a+2, v)-floor_(a-2, v); n = x.cross(t).normalized(); return n if n.dot(radial(a)+V((0, 0, .6))) > 0 else -n
+SLIT, HEM, FOLD = 1.10, .30, .11                                        # length of the slit below the neck, width of the hem, how far the hem stands above the skin
+def slit(v): return GAP*max(0., 1-v/SLIT)**.75                          # half opening in degrees, closes downwards
+def on_shirt(s, sg, v):
+    """angle on the body for the column that starts at s: in front the columns follow the edge of the slit"""
+    return sg*(s-(GAP-slit(v))*soft(1-(s-GAP)/75))
+def rest(s, v): return soft((v-lerp(4.55, .75, soft((s-95)/25)))/.35)      # 1 = sunk into the shirt: the new cloth ends unseen
+hides = ('Moulded saddle leather', 'Underlap', 'Flex panel', 'cord', 'Bridle leather', 'Russet hide', 'Deep suede', 'Soft leather', 'oak', 'lace'); lp, lf = [], []
+for o in (hero, bpy.data.objects.get('Nigel \u2022 Leather cuirass')):
+    k = len(lp); lp += [v.co.copy() for v in o.data.vertices]; lf += [[x+k for x in f.vertices] for f in o.data.polygons if o.data.materials[f.material_index].name.split('.')[0] in hides]
+leather = BVHTree.FromPolygons(lp, lf)
+def round_(d): return sqrt(max(.02, 1-(1-min(d/.10, 1.))**2))           # soft front edge
+def hemmed(d): return soft((HEM-d)/.05+.5)
+CORNER = .17
+def along(a): return 2.35*radians(side_of(a)-GAP)                       # way from the front edge
+def top(a):
+    """free edge in h: the corner is round"""
+    s = along(a); return 1. if s >= CORNER else 1-(CORNER-sqrt(max(0., CORNER**2-(CORNER-s)**2)))/tall(a)
+def thick(a, h): return .145*(1+.24*hemmed(min(along(a), (top(a)-h)*tall(a))))*round_(along(a))
+H = [1., .955, .89, .80, .68, .55, .42, .30]; BEND = 4; VS = [.42, .58, .75, .92, 1.10, 1.32, 1.65, 2.1, 2.65, 3.2, 3.8, 4.4, 5.0]; K = len(H)+BEND+len(VS); KI = len(H)+BEND; ROUND = 3; per = K+ROUND+KI
+A = [GAP+x for x in (0, .7, 1.8, 3.4, 5.4, 7.8, 10.6, 14.4)]; n_ = 60; A = A+[lerp(A[-1], 360-A[-1], k/n_) for k in range(1, n_)]+[360-a for a in A[::-1]]; N = len(A)
+def column(a):
+    """outer and inner side of the cloth from the free edge down over the bend onto the shirt"""
+    s = side_of(a); sg = 1 if a % 360 <= 180 else -1; d = along(a); e = top(a); O, I = [], []
+    for h in H: y, n = lean(a, h*e); t = thick(a, h*e); p = leaf(a, h*e); m = (.145-t)/2 if d < .10 else 0.; O.append(p+n*max(0., m)-n*.03*hemmed(min(d, (e-h*e)*tall(a)))); I.append(p+n*(max(0., m)+t))
+    low = []
+    for v in VS:
+        b = on_shirt(s, sg, v); f = floor_(b, v); n = up_from(b, v); k = rest(s, v); hem = hemmed(d)*soft((SLIT+.25-v)/.3); fold = .022*sin(radians(s*7+v*70))*soft((d-.35)/.5)*soft((v-.3)/.4)
+        o_ = lerp(.065+.045*hem+fold, -.05, k); over = leather.ray_cast(f-n*.05, n, .45)
+        if over[0]: o_ = min(o_, over[3]-.05-.035)                      # stays under strap and leather
+        o_ = lerp(-.02, o_, round_(d) if v < SLIT else 1.); low.append((f+n*o_, f-n*.07))
+    p0, p3 = O[-1], low[0][0]; t0 = (O[-1]-O[-2]).normalized(); t3 = (low[1][0]-low[0][0]).normalized(); L_ = (p3-p0).length
+    for k in range(1, BEND+1): u = k/(BEND+1); q = p0*(1-u)**3+(p0+t0*L_*.42)*3*u*(1-u)**2+(p3-t3*L_*.42)*3*u*u*(1-u)+p3*u**3; O.append(q); I.append(I[len(H)-1].lerp(low[0][1], u))
+    return O+[p for p, q in low], I+[q for p, q in low]
+cols = [column(a) for a in A]; outer = [c[0] for c in cols]; inner = [c[1] for c in cols]
+for _ in range(2): outer = [[(outer[i-1][j]+outer[i][j]*4+outer[i+1][j]+outer[i][max(0, j-1)]+outer[i][min(K-1, j+1)])/8 if 3 < i < N-4 and 3 < j < K-1 else outer[i][j] for j in range(K)] for i in range(N)]
+for G_ in (outer, inner):                                               # no kink where the collar bends into the shirt
+    for _ in range(14):
+        for i in range(N): c = G_[i]; new_ = [(c[j-1]+c[j]*2+c[j+1])/4 for j in range(4, KI+2)]; c[4:KI+2] = new_
+for _ in range(2):                                                      # nothing of the old shirt comes through
+    for i in range(N):
+        for j in range(KI, K):
+            v = VS[j-KI]; b = on_shirt(side_of(A[i]), 1 if A[i] <= 180 else -1, v); n = up_from(b, v)
+            if rest(side_of(A[i]), v) > .02: continue
+            hit = cloth_.ray_cast(outer[i][j]+n*.8, -n, .8+.05)
+            if hit[0]: outer[i][j] = outer[i][j]+n*(.8+.05-hit[3])
+sunk = set()
+for i in range(N):                                                      # and nothing of the new one through the leather: well under it there is no cloth at all
+    deep = [False]*K; under = False
+    for j in range(KI, K):
+        v = VS[j-KI]; b = on_shirt(side_of(A[i]), 1 if A[i] <= 180 else -1, v); n = up_from(b, v); f = floor_(b, v); over = leather.ray_cast(f-n*.1, n, .9); deep[j] = over[0] is not None
+        if deep[j]:
+            room = over[3]-.1-.06; high = (outer[i][j]-f).dot(n)
+            if all(deep[max(KI, j-2):j+1]) and j > KI+2: under = True
+            if under: outer[i][j] = f-n*.06
+            elif high > room: outer[i][j] = outer[i][j]-n*(high-room)
+        if under: sunk.add((i, j))
+verts, uv, weights = [], [], []; way = 0.
+def body_weights(p):
+    r = {}; near = kd.find_n(p, 4); t = sum(1/(x[2]+.02) for x in near)
+    for _, i, d in near:
+        for g, w in owners[i].items():
+            if g in ('Body', 'Upper arm.L', 'Upper arm.R', 'Hips'): r[g] = r.get(g, 0)+w/(d+.02)/t
+    t = sum(r.values()) or 1.; return {g: w/t for g, w in r.items()} or {'Body': 1.}
+def blend_w(i, j):
+    """below the collar the pull of the head fades out over the bend, else the cloth gets a sharp crease when he bends forward"""
+    w = body_weights(outer[i][j]); pull = held(A[i], H[-1]*top(A[i])*max(0., 1-(j-len(H)+1)/(BEND+1)/.8)); r = {g: x*(1-pull) for g, x in w.items()}; r['Head'] = pull; return r
+base_w = [[blend_w(i, j) if j >= len(H) else None for j in range(K)] for i in range(N)]
+def mix_w(a, b, u): return {g: lerp(a.get(g, 0.), b.get(g, 0.), u) for g in {*a, *b}}
+def cloth_w(i, j): return {'Head': held(A[i], H[j]*top(A[i])), 'Body': 1-held(A[i], H[j]*top(A[i]))} if j < len(H) else base_w[i][j]
+for i, a in enumerate(A):
+    if i: way += (outer[i][len(H)]-outer[i-1][len(H)]).length
+    e = top(a); o_, n_i = outer[i], inner[i]; y, _ = lean(a, e); m = (o_[0]+n_i[0])/2; ax = n_i[0]-o_[0]; rad = ax.length/2; ax = ax.normalized() if rad > 1e-5 else V((0, 0, 1))
+    lip = [m-ax*rad*cos(pi*(k+1)/(ROUND+1))+y*rad*sin(pi*(k+1)/(ROUND+1)) for k in range(ROUND)]; run = [0.]
+    for p, q in zip(o_, o_[1:]): run.append(run[-1]+(q-p).length)
+    def w_at(j): return {'Head': held(a, H[j]*e), 'Body': 1-held(a, H[j]*e)} if j < len(H) else base_w[i][j]
+    verts += o_[::-1]+lip+n_i[:KI]; uv += [(way, -r) for r in run[::-1]]+[(way, 0)]*ROUND+[(way, -r) for r in run[:KI]]; weights += [w_at(j) for j in range(K)][::-1]+[w_at(0)]*ROUND+[w_at(j) for j in range(KI)]
+faces = [(i*per+j, i*per+j+1, (i+1)*per+j+1, (i+1)*per+j) for i in range(N-1) for j in range(per-1) if not {(i, K-1-j), (i, K-2-j), (i+1, K-1-j), (i+1, K-2-j)} <= sunk]; cloth = len(faces); slots = [0]*cloth
+# the hem: one soft roll of the same cloth without a break, from the foot of the slit up its edge, along the front of the collar, round the corner and along the free edge
+def rim_(i, j): return (outer[i][j]+inner[i][j])/2 if j < KI else outer[i][j]
+foot = KI+max(k for k, v in enumerate(VS) if v <= SLIT); path = [(rim_(0, j), 0, j) for j in range(foot, -1, -1)]+[(rim_(i, 0), i, 0) for i in range(1, N-1)]+[(rim_(N-1, j), N-1, j) for j in range(foot+1)]
+pts_ = [p for p, i, j in path]; dense = [(pts_[0], 0.)]
+for k, (p, q) in enumerate(zip(pts_, pts_[1:])):
+    n_s = max(1, int((q-p).length/.05)); dense += [(p.lerp(q, t/n_s), k+t/n_s) for t in range(1, n_s+1)]
+P_ = [p for p, t in dense]
+for _ in range(30): P_ = [P_[0]]+[(P_[k-1]+P_[k]*2+P_[k+1])/4 for k in range(1, len(P_)-1)]+[P_[-1]]
+keep, dist = [0], 0.
+for k in range(1, len(P_)):
+    dist += (P_[k]-P_[k-1]).length
+    if dist > .13 or k == len(P_)-1: keep.append(k); dist = 0.
+SIDES = 7; RADIUS = .082; kr = len(verts); side_ = None
+for c, k in enumerate(keep):
+    go = (P_[min(len(P_)-1, k+2)]-P_[max(0, k-2)]).normalized(); side_ = (V((0, -1, .2)) if side_ is None else side_); side_ = (side_-go*side_.dot(go)).normalized(); up_ = go.cross(side_); fade = soft((c+.6)/2.5)*soft((len(keep)-c-.4)/2.5)
+    t = dense[k][1]; a_, b_ = path[min(len(path)-1, int(t))], path[min(len(path)-1, int(t)+1)]; w = mix_w(cloth_w(a_[1], a_[2]), cloth_w(b_[1], b_[2]), t-int(t))
+    for q in range(SIDES): verts.append(P_[k]+(side_*cos(tau*q/SIDES)+up_*sin(tau*q/SIDES))*RADIUS*lerp(.35, 1., fade)); uv.append((c*.13, q*.07)); weights.append(w)
+for c in range(len(keep)-1): faces += [(kr+c*SIDES+q, kr+(c+1)*SIDES+q, kr+(c+1)*SIDES+(q+1) % SIDES, kr+c*SIDES+(q+1) % SIDES) for q in range(SIDES)]
+faces += [tuple(kr+q for q in range(SIDES)), tuple(kr+(len(keep)-1)*SIDES+q for q in range(SIDES))[::-1]]; hem_ = len(faces)-cloth; slots += [0]*hem_
+# his skin in the slit: a soft patch from the neck down, over the shirt and its old round edge, below the hem
+skinned = BVHTree.FromPolygons(pts, [f for f, k in zip(fcs, skin) if k]); M_, NV = 8, 12; k0 = len(verts); patch = []
+for j in range(NV+1):
+    v = -.55+(SLIT+.62)*j/NV; row = []
+    for i in range(M_+1):
+        b = (2*i/M_-1)*(slit(max(0., v))+5.5); d = radial(b)
+        if v < 0:
+            z = seam(b)[1]-v; hit = skinned.ray_cast(centre+d*4+V((0, 0, z)), -d); p = (hit[0] if hit[0] else centre+d*1.8+V((0, 0, z)))+d*lerp(-.035, .010, soft((v+.55)/.2)*soft((1-abs(2*i/M_-1))/.3))
+        else: p = floor_(b, v)+up_from(b, v)*.03
+        row.append(p)
+    patch.append(row)
+for _ in range(3): patch = [[(patch[j-1][i]+patch[j][i]*2+patch[j+1][i])/4 if 0 < j < NV else patch[j][i] for i in range(M_+1)] for j in range(NV+1)]
+for j in range(NV+1):
+    for i in range(M_+1):
+        p = patch[j][i]; d = radial((2*i/M_-1)*20); hit = cloth_.ray_cast(p+d*1.2, -d, 1.2+.05)
+        if hit[0]: patch[j][i] = p+d*(1.2+.05-hit[3])
+        verts.append(patch[j][i]); uv.append((.5+.02*i, .5+.02*j)); weights.append({'Body': 1.})
+faces += [(k0+j*(M_+1)+i, k0+j*(M_+1)+i+1, k0+(j+1)*(M_+1)+i+1, k0+(j+1)*(M_+1)+i) for j in range(NV) for i in range(M_)]; slots += [1]*(NV*M_)
+shirt = next(m for m in (s.material for o in sc.objects if o.type == 'MESH' for s in o.material_slots) if m and m.name.startswith('Forest green shirt')); skin_ = next(m for m in me.materials if m.name == 'skin')
+lay = me.uv_layers.active.data; got = []                                # the weave as large as on the shirt: picture length per unit measured on the chest
+for f in me.polygons:
+    if me.materials[f.material_index] == shirt and f.area > 1e-5:
+        L_ = [lay[i].uv.copy() for i in f.loop_indices]; w_ = abs(sum(p.x*q.y-q.x*p.y for p, q in zip(L_, L_[1:]+L_[:1])))/2; got.append(sqrt(w_/f.area))
+got.sort(); weave = got[len(got)//2]; uv = [(x*weave, y*weave) for x, y in uv]
+cu = bpy.data.objects['Nigel \u2022 Leather cuirass']; import bmesh; bm = bmesh.new(); bm.from_mesh(cu.data)      # the binding of the old round neck: the shirt has a collar now
+gone = [f for f in bm.faces if cu.data.materials[f.material_index].name.startswith('Forest green shirt') and all(v.co.z > 19.9 and (v.co-centre).xy.length < 2.15 for v in f.verts)]; print('OLD neck edge:', len(gone), 'faces removed', flush=True)
+bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(cu.data); bm.free()
+bm = bmesh.new(); bm.from_mesh(me); own_ = {frozenset(f) for f in cf}      # and the top ring of the old shirt under it: it showed beside the hem when he bends forward (points stay, only faces go)
+gone = [f for f in bm.faces if frozenset(v.index for v in f.verts) in own_ and f.calc_center_median().z > 19.9 and (f.calc_center_median()-centre).xy.length < 2.25]; print('OLD top ring:', len(gone), 'faces removed', flush=True)
+bmesh.ops.delete(bm, geom=gone, context='FACES_ONLY'); bm.to_mesh(me); bm.free()
+names = sorted({g for w in weights for g in w}); collar = part('Raised collar', verts, faces, slots, [shirt, skin_], {g: [w.get(g, 0.) for w in weights] for g in names}, uv=uv)
+import bmesh
+bm = bmesh.new(); bm.from_mesh(collar.data); bm.faces.ensure_lookup_table(); ring = bm.faces[:cloth]; tube = bm.faces[cloth:cloth+hem_]
+if next(f for f in ring if abs(f.verts[0].index-((N//2)*per+K-4)) < 2).normal.dot(V((0, 1, .4))) < 0: bmesh.ops.reverse_faces(bm, faces=ring)      # a face of the outer side at the nape looks away from the neck
+f = tube[len(tube)//2]; c_ = min((P_[k] for k in keep), key=lambda p: (p-f.calc_center_median()).length)
+if f.normal.dot(f.calc_center_median()-c_) < 0: bmesh.ops.reverse_faces(bm, faces=tube)
+for f in bm.faces[-NV*M_:]:
+    if f.normal.dot(V((0, -1, 0))) < 0: f.normal_flip()
+bm.to_mesh(collar.data); bm.free(); bpy.context.view_layer.update(); collar.data.validate(); print('COLLAR', len(verts), 'points', sum(len(f)-2 for f in faces), 'triangles', names, flush=True)
 
 ad = rig.animation_data; ad.action = bpy.data.actions['Stand']; ad.action_slot = ad.action.slots[0]
 sc.frame_start = 1; sc.frame_end = 217; sc.frame_step = 1; sc.frame_set(1)
@@ -150,4 +343,4 @@ if '--no-export' not in sys.argv:
                               export_force_sampling=True, export_anim_slide_to_zero=True)
     copyfile(source.parent/'SlashArc.glb', out/'SlashArc.glb')
 sc.frame_end = 60; sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=str(out/'Nigel.blend'), compress=True)
-print('DONE', out, len(verts), 'collar points', flush=True)
+print('DONE', out, flush=True)

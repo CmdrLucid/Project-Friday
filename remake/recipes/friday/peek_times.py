@@ -28,6 +28,7 @@ def mouth(x, y):
 EDGE = lip_z(-3, 2.4)+LIP; TURN = -100.; HIPS = 5.8                     # top of the lip; her hip joint above her soles
 HIP = V((-1.96, 2.50, 17.09))                                          # her hips with the chin on the edge (copied to PEEK_* in godot/massan.gd)
 SEAT = M.Translation(HIP)@M.Rotation(radians(TURN), 4, 'Z')@M.Scale(SCALE, 4)@M.Translation((0, -.05, -HIPS))
+SEAT_IN = M.Translation(HIP)@M.Rotation(radians(TURN+180), 4, 'Z')@M.Scale(SCALE, 4)@M.Translation((0, -.05, -HIPS))      # the way home, head first: her seat turned by half a circle (user 2026-12-23)
 RIM = ((-2.93, 1.84, EDGE+.09), (-2.93, 3.14, EDGE+.09))               # wrists on the lip: left (Nigel's side), right; the fingers bend down outside
 def curve(t, keys):
     if t <= keys[0][0]: return keys[0][1]
