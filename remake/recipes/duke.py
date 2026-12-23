@@ -243,12 +243,12 @@ def clothing():
     sculpt.group = 'Coat'
     dense = []
     for a, b in zip(TORSO, TORSO[1:]):
-        for k in range(3 if a[3] and b[3] else 1):
-            dense.append(tuple(V(a[:3]).lerp(V(b[:3]), k/3))+((a[3]+(b[3]-a[3])*k/3), a[4]+(b[4]-a[4])*k/3))
+        for k in range(2 if a[3] and b[3] else 1):
+            dense.append(tuple(V(a[:3]).lerp(V(b[:3]), k/2))+((a[3]+(b[3]-a[3])*k/2), a[4]+(b[4]-a[4])*k/2))
     dense.append(TORSO[-1])
-    body(coat, dense, 120, lambda i, t, p, gain: (p+V((p.x, p.y, 0)).normalized()*(.09*sin(9*t+p.z*.4)*max(0, 1-abs(p.z-13)/2.2)), gain*(1-.52*stripes(t, 20, .055))))
+    body(coat, dense, 100, lambda i, t, p, gain: (p+V((p.x, p.y, 0)).normalized()*(.09*sin(9*t+p.z*.4)*max(0, 1-abs(p.z-13)/2.2)), gain*(1-.52*stripes(t, 20, .055))))
     # short skirt under the belt, his left side over the right one
-    n, m = 132, 8
+    n, m = 110, 4
     rows = []
     for i in range(n+1):
         q = i/n
@@ -362,6 +362,7 @@ def boots():
             line(dark, [(x-1.75, y-.75, 3.05+j*.36, 0), (x-.8, y-1.95+.25*j, 3.12+j*.36, .08), (x+.4, y-2.05+.25*j, 3.02+j*.36, .1), (x+1.8, y-.85, 3.2+j*.36, 0)], Y, 6, 3)
 
 
+HANDS = {}                                               # knuckles, thumb and palm of each hand, for the poses of duke_moves.py
 pk.ARMS = ARMS = {1: (V((4.85, .15, 18.2)), V((7.35, .75, 14.0)), V((7.0, -1.25, 10.4))), -1: (V((-4.85, .15, 18.2)), V((-7.25, .95, 14.0)), V((-6.75, -1.45, 10.45)))}
 PUFF = 3.55
 
@@ -377,13 +378,11 @@ def arms():
         palm = knuck.cross(thumb)
         if palm.x*s > 0:
             palm = -palm
+        HANDS[s] = (knuck, thumb, palm)
         u = (el-sh).normalized()
         sculpt.group = 'Arm%d' % s
         first, start = len(sculpt.mesh.coords), len(sculpt.mesh.faces)
         line(sleeve, [(*(sh+u*1.0), 0), (*(sh+u*1.4), 1.15), (*(el-u*1.2), 1.12), (*(el-u*.3), 1.18), (*(el+f*.6), 1.20), (*(el+f*1.7), 1.06), (*(wr-f*1.0), .88), (*(wr-f*.2), .86), (*(wr-f*.15), 0)], thumb, 20, 4)
-        for k in range(3):                               # folds in the bend
-            q = el+(f*(.5*k-.1) if k else -u*.4)
-            line(sleeve_dark, [(*(q-palm*.85-thumb*.75), 0), (*(q-palm*1.18), .06), (*(q-palm*.85+thumb*.75), 0)], knuck, 6, 2)
         line(sleeve_dark, [(*(wr-f*.5), 0), (*(wr-f*.45), .94), (*(wr-f*.2), 1.0), (*(wr+f*.05), .95), (*(wr+f*.08), 0)], thumb, 20, 2)
         first, start = len(sculpt.mesh.coords), len(sculpt.mesh.faces)
         line(skin, [(*(wr-f*.5), 0), (*(wr-f*.4), .84), (*wr, .84), (*(wr+knuck*.6), 1.02, .80), (*(wr+knuck*1.4), 1.18, .78), (*(wr+knuck*2.1), 1.1, .7), (*(wr+knuck*2.5), 0)], thumb, 18, 4)
@@ -393,13 +392,13 @@ def arms():
         for j in range(4):
             o = wr+knuck*2.0+thumb*(.87-.57*j)
             c = 1+.07*j
-            line(skin, [(*(o-knuck*.5), 0), (*(o+knuck*.05), .34), (*(o+knuck*.85+palm*.2*c), .33), (*(o+knuck*1.25+palm*.8*c), .31), (*(o+knuck*.95+palm*1.35*c), .27), (*(o+knuck*.6+palm*1.45*c), 0)], thumb, 10, 3)
+            line(skin, [(*(o-knuck*.5), 0), (*(o+knuck*.05), .36), (*(o+knuck*.62+palm*.22*c), .36), (*(o+knuck*.80+palm*.80*c), .34), (*(o+knuck*.32+palm*1.28*c), .31), (*(o-knuck*.25+palm*1.12*c), .27), (*(o-knuck*.55+palm*.9*c), 0)], thumb, 10, 3)
         # the huge puffed sleeve: gathered at the shoulder seam and into a band above the elbow
         sculpt.group = 'Puff%d' % s
         c0 = sh+u*.75+V((s*1.15, 0, .35))
         e1 = thumb
         e2 = u.cross(e1).normalized()
-        m, n = 20, 126
+        m, n = 12, 84
         rows = []
         for i in range(m+1):
             a = pi*i/m
@@ -414,8 +413,6 @@ def arms():
         sculpt.mesh.surface(rows)
         b0 = c0+u*PUFF*.72
         line(coat, [(*b0, 0), (*(b0+u*.05), 1.62), (*(b0+u*.35), 1.72), (*(b0+u*1.0), 1.66), (*(b0+u*1.25), 1.5), (*(b0+u*1.3), 0)], thumb, 28, 2)
-        for k in (.10,):
-            line(coat_dark, [(*(b0+u*k+(e1*cos(q)+e2*sin(q))*1.66), .07, .07) for q in (tau*i/24 for i in range(25))], u, 6, 1)
 
 
 def rapier():
