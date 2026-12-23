@@ -74,7 +74,8 @@ for o in objs:
         for i in f.vertices: use.setdefault(i, mats[f.material_index])
     col = np.ones((len(me.vertices), 4), 'f'); nm = o.matrix_world.to_3x3()
     dark = {i: folds(W[o][i], (nm@me.vertices[i].normal).normalized()) for i, n in use.items() if n in FOLD}; dark = smoothed(me, dark, 2)
-    for i, k in dark.items(): col[i, :3] = max(1-FOLD[use[i]]*(1-k), .72 if use[i] in ('hair', 'ochre', 'honey', 'wheat') else .30)      # hidden points under other parts are pitch black and would shine through at the edges
+    ball = o.name.startswith('Armhole')                                 # the ball of the shoulder lies hidden at rest but shows with every move of the arm: painted dark it was a dark patch on the shirt (user 2026-12-23)
+    for i, k in dark.items(): col[i, :3] = max(1-FOLD[use[i]]*(1-k), .93 if ball else .72 if use[i] in ('hair', 'ochre', 'honey', 'wheat') else .30)      # hidden points under other parts are pitch black and would shine through at the edges
     if o == trav:
         val = {}
         for i, n in use.items():

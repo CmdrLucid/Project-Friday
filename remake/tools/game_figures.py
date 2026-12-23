@@ -159,6 +159,8 @@ def budget(material, count, hero, far, part):
                 'cord':284,'Waxed thread':100}[material]
     elif part in ('Rolled cuffs.L','Rolled cuffs.R'):
         goal = 330
+    elif part in ('Sphere','Sphere.001') and material=='Forest green shirt':
+        goal = 400     # the balls of the shoulders (Armhole.L / .R): coarser, their edge on the sleeve is jagged
     elif part!='Sphere.123':
         goal = min(round(count*.14),100)
     elif material in ('Blue steel','Bright edge','Fuller','Silver bevel','Cabochon','Silver seams',
@@ -169,7 +171,7 @@ def budget(material, count, hero, far, part):
                  'brow':.037,'lash':.062,'lip':.059,'rose':.058,'nail':.018,'oak':.035,
                  'ivory':.14,'black':.105,'iris':.125,'glint':.068,'gun':.032,'leather':.037,
                  'brass':.038,'cord':.14,'sole':.034,'rubber':.015,'lace':.064,
-                 'Forest green shirt':.20,'Shadowed linen':.119,'Slate twill':.024,
+                 'Forest green shirt':.38,'Shadowed linen':.119,'Slate twill':.024,
                  'Oiled calfskin':.069,'Cognac toe':.061,'Bridle leather':.037,
                  'Rubbed edges':.041,'Russet hide':.035,
                  'Hilt gold':.26,'Grip wrap':.17,'Grip leather':.05,'Amethyst':1.}
