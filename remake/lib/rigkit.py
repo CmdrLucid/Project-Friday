@@ -90,7 +90,7 @@ class Rig:
         bone('Hips', hipc, waist); bone('Chest', waist, neck, 'Hips'); bone('Head', neck, neck+V((0, -1, 6)), 'Chest')
         for n, (H, K, A) in self.legs.items():
             bone('Thigh'+n, H, K, 'Hips'); bone('Shin'+n, K, A, 'Thigh'+n); bone('Foot'+n, A, A+V((0, -4, -1.5)), 'Shin'+n)
-        for n in SIDES:
+        for n in (SIDES if self.arm else ()):             # arm = {}: a figure without arms (bird)
             S, E, W = self.arm[n]
             bone('Upper'+n, S, E, 'Chest'); bone('Fore'+n, E, W, 'Upper'+n); bone('Hand'+n, W, W+self.hands[n][0]*2, 'Fore'+n)
         if weapon:
@@ -342,7 +342,7 @@ class Rig:
                 self.show(name, f); p = self.shape()
                 mt = {b.name: b.matrix@b.bone.matrix_local.inverted() for b in self.rig.pose.bones}
                 ahead = mt['Chest'].to_3x3()@V((0, -1, 0))
-                for n, s in (SIDES.items() if min(mt['Hips'].to_scale()) > .5 else ()):         # not while he is shrunk away
+                for n, s in (SIDES.items() if self.arm and min(mt['Hips'].to_scale()) > .5 else ()):         # not while he is shrunk away
                     S, E, W = self.arm[n]; h = mt['Hand'+n].to_3x3()
                     for b in check_arm(name, s, mt['Upper'+n]@S, mt['Fore'+n]@E, mt['Hand'+n]@W, h@self.hands[n][0], h@self.hands[n][1], ahead, stop=False, quiet=True):
                         faults.setdefault('%s %s %s' % (name, n, b.split()[0]), []).append((f, float(b.split()[1])))

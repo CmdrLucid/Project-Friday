@@ -849,6 +849,12 @@ FINAL = with material, approved by the user.
 - Look at all clips: `LANDSTALKER_GODOT_SHOW=~/Project-Friday-Test/lktest/ink_wally_nole/bewegungen.json` with main.tscn.
 - Metal parts: groups named `Metal_*` get a second material (`figurekit.shiny`), same painted picture.
 
+## The big bird of the intro (`remake/recipes/big_bird.py` shapes, `big_bird_moves.py` rig + clips; 2026-12-23, waiting for the user's look)
+- NOT AN ENTITY: the flight scene draws him itself. Seen in frames 11700 .. 12900 of `docs/replays/new_game_intro_shrine_cave.txt` (headless, `LANDSTALKER_SHOT`). Types 125 to 127 ('bird') are another animal, an unused enemy.
+- Three wing pictures, 32 frames each: spread, down (narrower, tips low), up (elbow high, hands hanging) = clip Flap 96; long rests in the spread picture = Glide 240. In the game he sits high: Nigel cross-legged on the back, Friday above.
+- FORM after the user's drawing (local only: vogel_intro.jpg): crest, goggles on the forehead, sly eyes, laughing beak, beard. COLOURS after the game. 115 long, 165 wide with spread fingers, Nigel 32; back 51 above the origin, bone Seat = Nigel's place, bone Goggles can pull them down.
+- Every feather is one closed blade with its own group and moves as one piece (weights from its seat along the wing). 84000 triangles, 3.1 MB: he is alone in his scene.
+
 ## Passages of the Greenmaze (2026-12-23)
 - MEASURED on the height map + data/plants.json: rooms 560..571 have many passages exactly ONE cell wide between two trees (gap counts 1 cell 167, 2 cells 71). Trees block their CELL only, the model's size does not matter.
 - The user keeps the normal Pine there although branches touch Nigel ('Ich finde das hier schon okay'); a slim variant was built, shown and thrown away.
