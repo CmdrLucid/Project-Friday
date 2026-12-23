@@ -1,0 +1,179 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The lighthouse",
+ "shell": "town_rooms/Room626",
+ "inner": [
+  176,
+  192,
+  304,
+  320
+ ],
+ "dist": 20,
+ "town": 610,
+ "lower": 16,
+ "ways": [
+  {
+   "rect": [
+    240,
+    192,
+    26,
+    32
+   ],
+   "z": [
+    -6,
+    6
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 625
+  },
+  {
+   "rect": [
+    180,
+    288,
+    22,
+    32
+   ],
+   "z": [
+    40,
+    80
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 627
+  }
+ ],
+ "arrive": {
+  "room625": {
+   "at": [
+    280,
+    208
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  },
+  "room627": {
+   "at": [
+    216,
+    304
+   ],
+   "z": 48,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   280,
+   208
+  ],
+  "z": 0,
+  "dir": [
+   1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [],
+ "talk": {},
+ "still": 0.35,
+ "solid": [
+  [
+   13,
+   14,
+   0
+  ],
+  [
+   13,
+   15,
+   0
+  ],
+  [
+   13,
+   16,
+   0
+  ],
+  [
+   13,
+   17,
+   0
+  ],
+  [
+   14,
+   14,
+   0
+  ],
+  [
+   14,
+   15,
+   0
+  ],
+  [
+   14,
+   16,
+   0
+  ],
+  [
+   14,
+   17,
+   0
+  ],
+  [
+   15,
+   14,
+   0
+  ],
+  [
+   15,
+   15,
+   0
+  ],
+  [
+   15,
+   16,
+   0
+  ],
+  [
+   15,
+   17,
+   0
+  ],
+  [
+   16,
+   14,
+   0
+  ],
+  [
+   16,
+   15,
+   0
+  ],
+  [
+   16,
+   16,
+   0
+  ],
+  [
+   16,
+   17,
+   0
+  ]
+ ],
+ "windows": [],
+ "pieces": [
+  {"file": "wall_openings/Window_Slit.glb", "x": 216, "y": 192.4, "z": 44, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 176.4, "y": 216, "z": 44, "yaw": 90, "wall": "W"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 268, "y": 192.4, "z": 44, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 176.4, "y": 268, "z": 44, "yaw": 90, "wall": "W"}]
+}

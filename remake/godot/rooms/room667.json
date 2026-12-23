@@ -1,0 +1,84 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "House at the wall",
+ "shell": "town_rooms/Room667",
+ "inner": [
+  16,
+  48,
+  128,
+  128
+ ],
+ "dist": 15.5,
+ "town": 630,
+ "lower": 16,
+ "out": {
+  "rect": [
+   138,
+   94,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   152,
+   104.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 40,
+   "y": 72,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "034C"
+   ]
+  }
+ },
+ "solid": [
+  [
+   1,
+   3,
+   18
+  ]
+ ],
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Drawers_Books.glb", "x": 88.0, "y": 80.0, "yaw": 90, "stretch": [1.0, 0.66, 1.0]},
+  {"file": "town_furniture/Low_Box.glb", "x": 112.0, "y": 64.0, "yaw": 0},
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 64.0, "y": 56.0, "yaw": 0, "stretch": [0.5, 1, 1]},
+  {"file": "room_things/Shelf_Plank.glb", "x": 47.0, "y": 48.3, "z": 42.5, "yaw": 0, "wall": "N", "stretch": [0.938, 1, 1]},
+  {"file": "room_things/Vent_Strip.glb", "x": 104.0, "y": 48.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 60.0, "y": 48.4, "z": 57.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 124.0, "z": 41.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 124.0, "y": 48.4, "z": 25.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 76.0, "z": 9.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Jar_Olive.glb", "x": 27.0, "y": 59.0, "z": 0.0, "yaw": 63},
+  {"file": "wall_openings/Window_House.glb", "x": 16.4, "y": 101.5, "z": 20.8, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 88.0, "y": 48.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 120.0, "y": 48.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 116.0, "z": 5.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 52.0, "y": 48.4, "z": 61.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 68.0, "z": 37.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 116.0, "z": 53.5, "yaw": 90, "wall": "W"}]
+}

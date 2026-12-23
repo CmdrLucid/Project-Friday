@@ -8,6 +8,7 @@ extends "res://room.gd"
 # Prices: ItemProperties $029304 x the factor of the shop / 16 (ShopTable). Texts: lang/en_tone.json. Rooms: "shop" in rooms/room<N>.json.
 # X lifts, sets down and talks. Nigel's clips PickUp, Carry, CarryWalk, CarryJump, PutDown (palms03, putdown01, carryjump01) hold the carried at the bone "Load base".
 const NAMES := {"ekeeke": "EkeEke", "life_stock": "Life Stock", "register": "the Hotel Register", "map": "the Island Map",
+	"detox_grass": "Detox Grass", "gaia_statue": "the Statue of Gaia", "golden_statue": "the Golden Statue", "steel_breast": "the Steel Breast",
 	"record": "the Record Book", "detox": "the Detox Book", "anticurse": "the Anti-Curse Book", "awakening": "the Book of Awakening"}
 const DEALS := {   # message ids: show = lifted, ask = on the counter, yes, poor = not enough golds, no, after
 	"sale": {"show": ["0050"], "ask": ["0051"], "yes": ["0052"], "poor": ["0053"], "no": ["0054"]},
@@ -18,6 +19,7 @@ const DEALS := {   # message ids: show = lifted, ask = on the counter, yes, poor
 	"detox": {"show": ["005C"], "ask": ["0065"]}, "curse": {"show": ["0066"], "ask": ["006A"]}, "awake": {"show": ["006B"], "ask": ["006F"]},
 	"record": {"show": ["0070"], "ask": ["0071"], "yes": ["0072", "0073"], "poor": ["0072", "0073"], "no": ["0074"]},
 	"continue": {"ask": ["0075"], "yes": ["0076"], "no": ["0077"]}}
+var deals := DEALS                    # the texts of this keeper: "deals" in rooms/room<N>.json, else Massan's
 # Things without a price that he lifts, sets down and throws: "lift" in rooms/room<N>.json (user 2026-12-22: the ochre vase of 594 and 600).
 # As in the original (ProcessActionButton $0066AC, EB_B10, EB_SpecialAnimation): X on the ground sets down, X in a JUMP throws, farther with the stick held;
 # what flies against a wall, furniture or a person bursts if it is a vase. It is back when he enters the room again.
@@ -87,6 +89,8 @@ func _ready() -> void:
 	_setup_lifts()
 	if not spec.has("shop"):
 		return
+	deals = DEALS.duplicate()
+	deals.merge(spec.shop.get("deals", {}), true)
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 	if base == "":
 		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
@@ -122,7 +126,7 @@ func _ready() -> void:
 		add_child(pl)
 		sfx["rest"] = pl
 		rest_long = int(pl.stream.get_length() * 60.0) + 20
-	greeted = not journey.get("from", "").begins_with("massan")       # only when he comes in from outside
+	greeted = not (journey.get("from", "").begins_with("massan") or journey.get("from", "").begins_with("out"))       # only when he comes in from outside
 
 func _assets() -> String:
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
@@ -396,7 +400,7 @@ func _update_load() -> void:
 	if load_act == "lift" and _load_frame() >= LIFT_END:
 		load_act = "hold"
 		if spec.has("shop") and carried.has("deal"):
-			_keeper_says(DEALS[carried.deal].show, carried)
+			_keeper_says(deals[carried.deal].show, carried)
 	elif load_act == "lower" and (load_f >= LAY_AT - LAY_FROM + 3.0 if not load_low else _load_frame() >= 84.0) and carried.act == "held":
 		carried.act = "lies"
 		carried.at = load_from
@@ -483,13 +487,13 @@ func _keeper_says(lines: Array, about := {}, more := {}) -> void:
 	_next_message()
 
 func _ask(w: Dictionary) -> void:
-	var t: Dictionary = DEALS[w.deal]
+	var t: Dictionary = deals[w.deal]
 	deal = w.deal
 	deal_count = 1
 	# Buy Quantity as in our original build (tools/patch_buyqty.py, user 2026-12-22: here too): after Yes he says how many,
 	# at most min(room left in the bag, golds / price, 9); never for the Life Stock (one heart each) or the inn and the map
 	count_max = 1
-	if w.deal == "sale" and w.item != "life_stock" and w.price > 0:
+	if w.deal == "sale" and w.item != "life_stock" and not ARMOURS.has(w.item) and w.price > 0:
 		var owned: int = journey.get("bag", {}).get(w.item, 0)
 		count_max = mini(mini(BAG_MAX - owned, journey.gold / w.price), BAG_MAX)
 	if not t.has("yes"):                  # a book of a cure nobody needs: only the answer
@@ -534,7 +538,7 @@ func _update_talk(press: bool, mv: Vector2) -> void:
 	count = clampi(count + step, 1, count_max)
 	if press:
 		deal_count = count
-		talk_queue = DEALS.sale.yes.duplicate()
+		talk_queue = deals.sale.yes.duplicate()
 		_next_message()
 		return
 	_draw_talk()
@@ -573,7 +577,7 @@ func _deal_done() -> void:                # the keeper has said everything about
 		if what == "record" and talk_yes:
 			_save_game()
 			deal = "continue"
-			_keeper_says(DEALS.continue.ask, {}, {"yes": DEALS.continue.yes, "no": DEALS.continue.no})
+			_keeper_says(deals.continue.ask, {}, {"yes": deals.continue.yes, "no": deals.continue.no})
 		return
 	var n := deal_count if what == "sale" else 1
 	deal_count = 1
@@ -588,6 +592,8 @@ func _deal_done() -> void:                # the keeper has said everything about
 				journey.life = journey.get("life", 0) + 1
 				if journey.has("hearts"):
 					journey.hearts = float(journey.hearts) + 1.0
+			elif ARMOURS.has(w.item):        # he puts it on at once (no equipment menu yet)
+				journey.armour = w.item
 			else:
 				if not journey.has("bag"):
 					journey.bag = {}
@@ -666,7 +672,7 @@ func _update_rest() -> void:              # HandleInnStay: dark, the inn's piece
 		music.volume_db = lerpf(_music_db(), -60.0, smoothstep(0.0, 40.0, rest_f) * (1.0 - smoothstep(end, end + 45.0, rest_f)))
 	if rest_f >= end + 45:
 		rest_f = -1
-		_keeper_says(DEALS.night.after, deal_ware)
+		_keeper_says(deals.night.after, deal_ware)
 
 func _leave(scene: String, dir: Vector2) -> void:
 	if not going.is_empty():

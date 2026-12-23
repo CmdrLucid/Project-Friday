@@ -1,0 +1,113 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "House in Mercator",
+ "shell": "town_rooms/Room673",
+ "inner": [
+  16,
+  80,
+  192,
+  192
+ ],
+ "dist": 17,
+ "town": 630,
+ "out": {
+  "rect": [
+   202,
+   110,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   216,
+   120.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 152,
+   "y": 120,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 2
+  },
+  {
+   "file": "townsfolk/Old_Woman.glb",
+   "x": 56,
+   "y": 184,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 28,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 56,
+   "y": 120,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "2": {
+   "lines": [
+    "0303",
+    "0304"
+   ]
+  },
+  "1": {
+   "lines": [
+    "02FC"
+   ]
+  },
+  "0": {
+   "lines": [
+    "02F1",
+    "02F2"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bed.glb", "x": 32.0, "y": 104.0, "yaw": 0},
+  {"file": "town_furniture/Drawers.glb", "x": 64.0, "y": 88.0, "yaw": 0, "stretch": [0.667, 0.6, 1.0]},
+  {"file": "town_furniture/Bed.glb", "x": 96.0, "y": 104.0, "yaw": 0},
+  {"file": "town_furniture/Glass_Cabinet.glb", "x": 144.0, "y": 88.0, "yaw": 0, "stretch": [1.0, 0.7, 1.0]},
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 176.0, "y": 88.0, "yaw": 0, "stretch": [0.5, 0.75, 1.0]},
+  {"file": "town_furniture/Table_Small.glb", "x": 32.0, "y": 176.0, "yaw": 0},
+  {"file": "wall_things/Landscape.glb", "x": 16.4, "y": 112.0, "z": 30.9, "yaw": 90, "wall": "W", "size": 1.15},
+  {"file": "wall_openings/Window_House.glb", "x": 68.5, "y": 80.4, "z": 20.8, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Window_Low.glb", "x": 16.4, "y": 165.5, "z": 53.8, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Grid.glb", "x": 16.4, "y": 135.0, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 72.0, "y": 80.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 168.0, "y": 80.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 184.0, "y": 80.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 56.0, "y": 80.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 28.0, "y": 80.4, "z": 33.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 148.0, "z": 29.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 100.0, "y": 80.4, "z": 21.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 148.0, "y": 80.4, "z": 45.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 180.0, "z": 21.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 146.1, "y": 93, "z": 33.7, "yaw": 173}]
+}

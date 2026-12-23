@@ -6,7 +6,7 @@ Read by recipes/outdoor_ground.py (Blender: the ground) and godot/route.gd (plan
 Missing cells inside the map: water if the picture is blue there, else rock (the drawing shows a cliff face there while both sides have the same floor height; ours: a ridge of rock)."""
 import json, math, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); LS = os.path.join(HERE, "..", "..", "landstalker"); sys.path[:0] = [os.path.join(HERE, "..", "lib"), os.path.join(LS, "tools")]
-import roomdata as rd, roomgraph, romrender
+import roomdata as rd, room_talk, roomgraph, romrender
 RING = 9; ROM = os.path.expanduser(os.environ.get("R_ROM", "~/Documents/NonSteamGames/landstalker/landstalker.md")); N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 # things the map cannot tell: room -> extra items (file, x, y, z, yaw, scale) in units, bridge = cells of water that can be walked on
 EXTRA = {425: dict(ridge=.55, bridge=[(x, y) for x in (29, 30) for y in (40, 41, 42)]),      # broken in the original until the bears have mended it: whole here, else nobody comes to Gumi;      # a high cliff is drawn between the upper path and the meadow, but both have the same height in the map: a low edge of rock, else it hides Nigel
@@ -40,6 +40,7 @@ PEOPLE = {2: ("massan_contrast/massan_villager/Massan.glb", 32), 71: ("massan_co
 PEOPLE.update({t: ("townsfolk/%s.glb" % f, h) for t, f, h in ((3, "Boy", 22), (11, "Man_Red", 32), (12, "Woman_Red", 32), (13, "Girl", 22), (63, "Old_Woman", 28), (79, "Woman_Brown", 32), (80, "Man_Brown", 32), (107, "Woman_Blond", 32), (115, "Old_Man_Yellow", 30), (116, "Man_Blue", 32), (117, "Cook", 32), (121, "Sailor", 32))})
 FOES = {4: "orc", 5: "orc", 6: "orc", 60: "slime", 61: "slime", 62: "slime", 7: "monsters/Worm_Green.glb", 8: "monsters/Worm_Red.glb", 54: "monsters/Mushroom_Green.glb", 57: "monsters/Giant_Violet.glb"}
 FIGURES_OF = {601: 603, 449: 0}                # Gumi after the rescue; the scene at the boulder is over
+SHOWN = {424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 638, 636, 641, 183}      # rooms under the open sky: no house doors
 SAME = {434: 427, 435: 427, 438: 427, 439: 427, 437: 428, 452: 453, 448: 450, 456: 446}      # one map, one ground
 
 def room(n):
@@ -209,9 +210,14 @@ def room(n):
     for e in roomgraph.read(rom)["entities"].get(from_, []) if from_ else []:
         x, y, t = (e["x"] - 12) * 16 + 8 + 8 * e["half_x"], (e["y"] - 12) * 16 + 8 + 8 * e["half_y"], e["type"]; k = (int(x // 16), int(y // 16)); z = 16 * C[k]["h"] if k in C else 16 * e["z"]; face = [math.pi, math.pi / 2, 0, -math.pi / 2][e["orient"]]
         if t in FOES: foes.append([FOES[t], t, x, y, z, face] + stats.get(t, [2, 1, 1]))
-        elif t in PEOPLE and k in C: people.append([PEOPLE[t][0], x, y, z, face, "roam" if t in (14, 15) and e["behaviour"] in (1, 4) else "stroll" if e["behaviour"] in (1, 4, 121, 46) else "stand", PEOPLE[t][1], .45 + .25 * e["speed"], e["orient"]])
+        elif t in PEOPLE and k in C: people.append([PEOPLE[t][0], x, y, z, face, "roam" if t in (14, 15) and e["behaviour"] in (1, 4) else "stroll" if e["behaviour"] in (1, 4, 121, 46) else "stand", PEOPLE[t][1], .45 + .25 * e["speed"], e["orient"], e["dialogue"]])
     wm = json.load(open(os.path.join(LS, "tools", "worldmap", "map_overworld.json")))["rooms"].get(str(n)); tuft = {}
-    out = dict(room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
+    says = {d: {k: v for k, v in q.items() if k in ("lines", "yes", "no") and v} for d, q in room_talk.read(rom, n, 5 if from_ != n else None).items() if q["lines"]} if from_ and people else {}      # what they say at the first visit (message numbers, tools/room_talk.py)
+    houses = []                                                               # doors of houses: floor type 4 = the house lies west of its door cell, 1 = north of it
+    for c in conns:
+        x, y, to = (c["x1"], c["y1"], c["r2"]) if c["r1"] == n else (c["x2"], c["y2"], c["r1"]); k = (x - 12, y - 12); ft = C.get(k, {}).get("ft")
+        if to not in SHOWN and ft in (1, 4): houses.append(dict(room=to, cell=list(k), dir=[1, 0] if ft == 4 else [0, 1], z=16 * C[k]["h"]))
+    out = dict(talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
     p = os.path.expanduser("~/.landstalker_remake/assets/rooms/out%d.json" % n); json.dump(out, open(p, "w")); K = [v[0] for v in G.values()]
     print("outdoor_room %d: lawn %d path %d sand %d water %d rock %d, %d things, %d people, %d enemies, exits %s, place %s" % (n, K.count("g"), K.count("d"), K.count("s"), K.count("w"), K.count("r"), len(items), len(people), len(foes), [(e["to"], e["at"], e["dir"], e["z"]) for e in E], wm)); return out, G, (x0, x1, y0, y1)
 if __name__ == "__main__":

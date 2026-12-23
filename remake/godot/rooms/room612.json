@@ -1,0 +1,111 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The lighthouse",
+ "shell": "town_rooms/Room612",
+ "inner": [
+  176,
+  192,
+  304,
+  320
+ ],
+ "dist": 20,
+ "town": 610,
+ "out": {
+  "rect": [
+   314,
+   254,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   328,
+   264.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "ways": [
+  {
+   "rect": [
+    272,
+    226,
+    32,
+    30
+   ],
+   "z": [
+    130,
+    160
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 625
+  }
+ ],
+ "arrive": {
+  "room625": {
+   "at": [
+    288,
+    216
+   ],
+   "z": 144,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "people": [
+  {
+   "file": "townsfolk/Boy.glb",
+   "x": 232,
+   "y": 264,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 22,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0233"
+   ]
+  }
+ },
+ "still": 0.35,
+ "windows": [],
+ "pieces": [
+  {"file": "massan_deco/Flower_Vase.glb", "x": 180.5, "y": 232.5, "z": 0, "yaw": 0},
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 198, "y": 206, "z": 0, "yaw": 0, "stretch": [0.7, 1, 2]},
+  {"file": "town_furniture/Table_Small.glb", "x": 189, "y": 238, "z": 0, "yaw": 0},
+  {"file": "town_furniture/Drawers.glb", "x": 263, "y": 206, "z": 0, "yaw": 0, "stretch": [1, 1, 1.8]},
+  {"file": "town_furniture/Bookcase.glb", "x": 293, "y": 237, "z": 0, "yaw": 90, "stretch": [2, 0.66, 1]},
+  {"file": "room_things/Jar_Olive.glb", "x": 232, "y": 230, "z": 0, "yaw": 0},
+  {"file": "room_things/Jar_Olive.glb", "x": 276, "y": 246, "z": 0, "yaw": 90},
+  {"file": "room_things/Jar_Olive.glb", "x": 210, "y": 200, "z": 48.1, "yaw": 40},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 189, "y": 240, "z": 14.1, "yaw": 0},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 278, "y": 206, "z": 32.1, "yaw": 60},
+  {"file": "wall_openings/Window_Slit.glb", "x": 216, "y": 192.4, "z": 50, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 176.4, "y": 216, "z": 50, "yaw": 90, "wall": "W"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 216, "y": 192.4, "z": 124, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 176.4, "y": 216, "z": 124, "yaw": 90, "wall": "W"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 268, "y": 192.4, "z": 50, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 176.4, "y": 268, "z": 50, "yaw": 90, "wall": "W"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 268, "y": 192.4, "z": 124, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 176.4, "y": 268, "z": 124, "yaw": 90, "wall": "W"}]
+}

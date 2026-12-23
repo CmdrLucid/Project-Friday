@@ -1,0 +1,114 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Behind the closed shop",
+ "shell": "town_rooms/Room698",
+ "inner": [
+  32,
+  32,
+  144,
+  192
+ ],
+ "dist": 17,
+ "town": 630,
+ "ways": [
+  {
+   "rect": [
+    150,
+    48,
+    32,
+    32
+   ],
+   "z": [
+    -6,
+    6
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 695
+  }
+ ],
+ "arrive": {
+  "room695": {
+   "at": [
+    136,
+    64
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   136,
+   64
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Man_Brown.glb",
+   "x": 54,
+   "y": 176,
+   "z": 14.0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0,
+   "lie": true
+  },
+  {
+   "file": "townsfolk/Boy.glb",
+   "x": 72,
+   "y": 88,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 22,
+   "speed": 0,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "02CD",
+    "02CE",
+    "02CF",
+    "02D0",
+    "02D1"
+   ]
+  },
+  "1": {
+   "lines": [
+    "02EB"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Hearth.glb", "x": 40.0, "y": 72.0, "yaw": 90},
+  {"file": "town_furniture/Bed.glb", "x": 56.0, "y": 176.0, "yaw": 90},
+  {"file": "town_furniture/Table.glb", "x": 104.0, "y": 96.0, "yaw": 0},
+  {"file": "wall_things/Landscape.glb", "x": 32.4, "y": 128.0, "z": 30.9, "yaw": 90, "wall": "W", "size": 1.15},
+  {"file": "wall_openings/Window_House.glb", "x": 100.5, "y": 32.4, "z": 20.8, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Grid.glb", "x": 32.4, "y": 103.0, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Grid.glb", "x": 32.4, "y": 119.0, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 56.0, "y": 32.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 40.0, "y": 32.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "town_furniture/Wood_Box.glb", "x": 36.1, "y": 83.6, "z": 32.1, "yaw": 0},
+  {"file": "massan_deco/Paper_Note.glb", "x": 132.0, "y": 32.4, "z": 37.5, "yaw": 0, "wall": "N"},
+  {"file": "town_furniture/Jewel_Frame.glb", "x": 40.8, "y": 65.2, "z": 32.1, "yaw": 45},
+  {"file": "room_things/Armour_Heap.glb", "x": 41, "y": 41, "z": 0, "yaw": 45}]
+}

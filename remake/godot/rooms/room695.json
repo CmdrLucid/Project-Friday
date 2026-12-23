@@ -1,0 +1,98 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The closed shop",
+ "shell": "town_rooms/Room695",
+ "inner": [
+  176,
+  176,
+  368,
+  336
+ ],
+ "dist": 18,
+ "town": 630,
+ "out": {
+  "rect": [
+   378,
+   286,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   392,
+   296.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "ways": [
+  {
+   "rect": [
+    130,
+    192,
+    40,
+    32
+   ],
+   "z": [
+    -6,
+    6
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 698
+  }
+ ],
+ "arrive": {
+  "room698": {
+   "at": [
+    184,
+    208
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "people": [],
+ "talk": {},
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Shop_Counter.glb", "x": 240.0, "y": 288.0, "yaw": 90},
+  {"file": "wall_things/Spear_Rack_Wall.glb", "x": 176.4, "y": 248.5, "z": 3.8, "yaw": 90, "wall": "W"},
+  {"file": "wall_things/Axes_Crossed.glb", "x": 176.4, "y": 312.5, "z": 28.8, "yaw": 90, "wall": "W"},
+  {"file": "wall_openings/Window_Shop.glb", "x": 245.5, "y": 176.4, "z": 37.2, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Shop.glb", "x": 325.5, "y": 176.4, "z": 37.2, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Nail_Board.glb", "x": 208.0, "y": 176.4, "z": 18.5, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Note_Framed_Red.glb", "x": 176.4, "y": 280.0, "z": 47.5, "yaw": 90, "wall": "W"},
+  {"file": "lamps/Wall_Lantern.glb", "x": 200.5, "y": 176.4, "z": 47.2, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Wall_Lantern.glb", "x": 280.5, "y": 176.4, "z": 47.2, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Wall_Lantern.glb", "x": 360.5, "y": 176.4, "z": 47.2, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 332.0, "y": 176.4, "z": 17.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 212.0, "y": 176.4, "z": 45.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 260.0, "y": 176.4, "z": 53.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 220.0, "y": 176.4, "z": 9.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 268.0, "y": 176.4, "z": 33.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 292.0, "y": 176.4, "z": 37.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 284.0, "y": 176.4, "z": 25.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 340.0, "y": 176.4, "z": 37.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 176.4, "y": 276.0, "z": 21.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 176.4, "y": 284.0, "z": 17.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 176.4, "y": 332.0, "z": 25.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 176.4, "y": 324.0, "z": 13.5, "yaw": 90, "wall": "W"},
+  {"file": "sculptures/Knight.glb", "x": 184, "y": 185, "z": 0, "yaw": 0},
+  {"file": "sculptures/Knight.glb", "x": 360, "y": 185, "z": 0, "yaw": 0}]
+}

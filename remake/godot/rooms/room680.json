@@ -1,0 +1,193 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Madame Yard's",
+ "shell": "town_rooms/Room680",
+ "inner": [
+  80,
+  80,
+  272,
+  224
+ ],
+ "dist": 18,
+ "town": 633,
+ "out": {
+  "rect": [
+   282,
+   158,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   296,
+   168.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "ways": [
+  {
+   "rect": [
+    80,
+    60,
+    32,
+    44
+   ],
+   "z": [
+    60,
+    100
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 707
+  }
+ ],
+ "arrive": {
+  "room707": {
+   "at": [
+    96,
+    112
+   ],
+   "z": 80,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  }
+ },
+ "people": [
+  {
+   "file": "castle_folk/Shopkeeper.glb",
+   "x": 152,
+   "y": 104,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 33,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Man_Brown.glb",
+   "x": 184,
+   "y": 216,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 3
+  },
+  {
+   "file": "townsfolk/Man_Brown.glb",
+   "x": 200,
+   "y": 152,
+   "z": 0,
+   "face": -90,
+   "mode": "stroll",
+   "tall": 32,
+   "speed": 1,
+   "talk": 4
+  },
+  {
+   "file": "townsfolk/Woman_Blond.glb",
+   "x": 104,
+   "y": 184,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 1
+  },
+  {
+   "file": "townsfolk/Woman_Blond.glb",
+   "x": 104,
+   "y": 200,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 2
+  },
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 168,
+   "y": 136,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 1,
+   "talk": 5
+  },
+  {
+   "file": "townsfolk/Girl.glb",
+   "x": 248,
+   "y": 104,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 22,
+   "speed": 0,
+   "talk": 6
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "02B5"
+   ]
+  },
+  "3": {
+   "lines": [
+    "02C4",
+    "02C5"
+   ]
+  },
+  "4": {
+   "lines": [
+    "02CA"
+   ]
+  },
+  "1": {
+   "lines": [
+    "02B9",
+    "02BA"
+   ]
+  },
+  "2": {
+   "lines": [
+    "02BE"
+   ]
+  },
+  "5": {
+   "lines": [
+    "02CB",
+    "02CC"
+   ]
+  },
+  "6": {
+   "lines": [
+    "0399"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 152.0, "y": 88.0, "yaw": 0, "stretch": [0.75, 1.0, 1.0]},
+  {"file": "lamps/Brazier_Tall.glb", "x": 90, "y": 214, "z": 0, "yaw": 0}]
+}

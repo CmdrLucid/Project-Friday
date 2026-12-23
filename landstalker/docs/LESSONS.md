@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-993
-  - 697 entries, newest at the END; the last 12: 981 (2026-12-23, remake only) A drawing is hidden b...; 982 (2026-12-23, remake only) Blender shows both si...; 983 (2026-12-23, remake only) Godot pictures withou...; 984 (2026-12-23, remake only) Build a figure's rest...; 985 (2026-12-23, remake only) No crooked mouth as a...; 986 (2026-12-23, remake only) A gap one cell wide i...; 987 (2026-12-23) Two Claude sessions in ONE working...; 988 (2026-12-23, remake only) Before modelling a fi...; 989 (2026-12-23, remake only) A named figure read f...; 990 (2026-12-23, remake only) Ground read from plan...; 991 (2026-12-23, remake only) Relief of 2 or 3 unit...; 992 (2026-12-23) Never pkill -x blender / pkill -f...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-996
+  - 700 entries, newest at the END; the last 12: 984 (2026-12-23, remake only) Build a figure's rest...; 985 (2026-12-23, remake only) No crooked mouth as a...; 986 (2026-12-23, remake only) A gap one cell wide i...; 987 (2026-12-23) Two Claude sessions in ONE working...; 988 (2026-12-23, remake only) Before modelling a fi...; 989 (2026-12-23, remake only) A named figure read f...; 990 (2026-12-23, remake only) Ground read from plan...; 991 (2026-12-23, remake only) Relief of 2 or 3 unit...; 992 (2026-12-23) Never pkill -x blender / pkill -f...; 993 (2026-12-23, remake only) Repeated drawings are...; 994 (2026-12-23, remake only) A copy of a finished...; 995 (2026-12-23) Recipes that write many GLBs must...
 
 <!-- /TOC -->
 
@@ -990,3 +990,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, remake only) Ground read from plane B alone is wrong wherever plane A covers it: behind a raised lawn lies the sand of the beach, under the sea its floor. Draw the cells over the full picture (`ueber.py`) before building from them; height and 'closed' tell more than the colour.
 - (2026-12-23, remake only) Relief of 2 or 3 units does not make a cliff 100 high look less flat: it needs masses of a tenth of its height, a dark wall behind them and a broken crest. First look at what the user has already approved (Massan's rock), then try.
 - (2026-12-23) Never `pkill -x blender` / `pkill -f script`: another session's Blender may be running, and `-f` also matches the own shell that carries the script name in its command line. Kill by process number.
+- (2026-12-23, remake only) Repeated drawings are found faster by the computer than by eye: cut one picture, search it in the palette numbers (not the colours) of all rooms on the 8 pixel grid; 38 rooms with about 700 small things in half an hour. What stays by hand (cells) needs a second check: walk through every door by script.
+- (2026-12-23, remake only) A copy of a finished mesh in another material looks worse than expected as soon as it is seen alone (leather harness as iron: ragged edges, knobs): shape the new thing anew, take only the measures.
+- (2026-12-23) Recipes that write many GLBs must not save a .blend beside each (190 files = 4.7 GB).

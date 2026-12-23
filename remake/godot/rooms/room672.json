@@ -1,0 +1,100 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Greenpea's ball game",
+ "shell": "town_rooms/Room672",
+ "inner": [
+  48,
+  48,
+  192,
+  192
+ ],
+ "dist": 17,
+ "town": 630,
+ "out": {
+  "rect": [
+   202,
+   142,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   216,
+   152.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "townsfolk/Man_Brown.glb",
+   "x": 184,
+   "y": 56,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0352",
+    "0353"
+   ]
+  }
+ },
+ "chests": [
+  {
+   "item": "life_stock",
+   "x": 136,
+   "y": 184,
+   "z": 0,
+   "yaw": 0
+  }
+ ],
+ "solid": [
+  [
+   8,
+   11,
+   14
+  ]
+ ],
+ "lift": [
+  {
+   "item": "ball",
+   "file": "room_things/Ball.glb",
+   "x": 168,
+   "y": 56,
+   "z": 0,
+   "yaw": 0
+  }
+ ],
+ "windows": [],
+ "pieces": [
+  {"file": "room_things/Window_Three.glb", "x": 110.0, "y": 48.4, "z": 22.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Grid.glb", "x": 48.4, "y": 55.0, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 168.0, "y": 48.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 184.0, "y": 48.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 48.4, "y": 56.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 48.4, "y": 72.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 48.4, "y": 168.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 48.4, "y": 184.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 152.0, "y": 48.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Grid.glb", "x": 48.4, "y": 183.0, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Note_Framed.glb", "x": 184.0, "y": 48.4, "z": 24.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Target.glb", "x": 72, "y": 104, "z": 0, "yaw": 0},
+  {"file": "room_things/Target.glb", "x": 72, "y": 136, "z": 0, "yaw": 0},
+  {"file": "room_things/Target.glb", "x": 72, "y": 168, "z": 0, "yaw": 0}]
+}

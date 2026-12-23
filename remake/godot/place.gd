@@ -38,6 +38,10 @@ func _take_journey() -> void:
 		journey.bag = {}
 		for e in bag.split(","):
 			journey.bag[e.get_slice(":", 0)] = int(e.get_slice(":", 1))
+	if OS.get_environment("LANDSTALKER_GODOT_GOLD") != "" and not journey.has("gold"):      # test aid: golds at the start
+		journey.gold = int(OS.get_environment("LANDSTALKER_GODOT_GOLD"))
+	if OS.get_environment("LANDSTALKER_GODOT_ARMOUR") != "":      # test aid: what he wears at the start, e.g. steel_breast
+		journey.armour = OS.get_environment("LANDSTALKER_GODOT_ARMOUR")
 	# test aid: which parts of the fight feel are on, e.g. "hit,early,step,dodge,run,shake,rumble" or "old" for none (massan.gd `feel`)
 	var parts := OS.get_environment("LANDSTALKER_GODOT_FEEL")
 	if journey.has("feel"):
@@ -103,7 +107,7 @@ func _stick() -> Vector2:
 
 func _pack() -> Dictionary:
 	var j := {"feel": feel}
-	for k in ["chests", "bag", "life", "gold", "bought", "hearts"]:   # opened chests, things found, life stocks: until the game is closed (no saving yet)
+	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour"]:   # opened chests, things found, life stocks: until the game is closed (no saving yet)
 		if journey.has(k):
 			j[k] = journey[k]
 	if music and music.playing:
@@ -148,8 +152,66 @@ func _hud_values() -> Array:            # life in hearts, max hearts, golds; tra
 	var most := _max_hearts()
 	return [float(journey.get("hearts", most)), most, int(journey.get("gold", 200))]
 
+# ---- armour (user 2026-12-23: the iron harness of the shop is the upgrade of the leather one Nigel wears, and he shall wear exactly that one) -----
+# His model is not changed: the leather harness is hidden and the ware itself (recipes/steel_breast.py) hangs on the bone of his chest, fitted to the measure of the leather one.
+# ArmourDefence $00770E of the original: enemy damage x 0.9 with it (training.gd _hurt).
+const ARMOURS := {"steel_breast": {"share": 0.9, "file": "steel_breast/Steel_Breast.glb", "size": Vector3(1.04, 1.02, 1.12), "shift": Vector3.ZERO}}
+var worn := ""
+
+func _armour_share() -> float:
+	return ARMOURS[worn].share if ARMOURS.has(worn) else 1.0
+
+func _bounds(n: Node3D) -> AABB:                  # of all meshes below n, in the space of n
+	var box := AABB()
+	var first := true
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var k: Node = m
+		while k != n:
+			t = (k as Node3D).transform * t
+			k = k.get_parent()
+		var b: AABB = t * m.mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+func _wear(what: String) -> void:
+	worn = what
+	if hero == null or not ARMOURS.has(what):
+		return
+	var leather: MeshInstance3D = null
+	for m in hero.find_children("*", "MeshInstance3D", true, false):
+		if String(m.name).contains("Leather cuirass"):
+			leather = m
+	var bones: Skeleton3D = skel
+	var chest := bones.find_bone("Body") if bones else -1
+	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+	var n := _model(base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets", {"file": ARMOURS[what].file})
+	if leather == null or chest < 0 or n == null:
+		push_warning("armour: the figure has no leather harness or chest bone")
+		return
+	var want: AABB = leather.mesh.get_aabb()       # lies in the space of the skeleton at rest
+	var have := _bounds(n)
+	var k: Vector3 = want.size / have.size * ARMOURS[what].size
+	var hook := BoneAttachment3D.new()
+	hook.bone_name = "Body"
+	bones.add_child(hook)
+	hook.add_child(n)
+	var place := Transform3D(Basis.from_scale(k), want.get_center() + ARMOURS[what].shift - have.get_center() * k)
+	n.transform = bones.get_bone_global_rest(chest).affine_inverse() * place
+	leather.visible = false
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat: Material = m.get_active_material(i)
+			if mat is BaseMaterial3D and self.get("spec") != null:      # inside: no cast shadows on figures (room.gd _face_light)
+				var own := mat.duplicate() as BaseMaterial3D
+				own.disable_receive_shadows = true
+				m.set_surface_override_material(i, own)
+
 func _physics_process(dt: float) -> void:
 	super(dt)
+	if worn != journey.get("armour", ""):
+		_wear(journey.get("armour", ""))
 	if hud:
 		var v := _hud_values()
 		hud.show_values(v[0], v[1], v[2])

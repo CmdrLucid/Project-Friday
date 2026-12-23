@@ -14,6 +14,42 @@ const Chest := preload("res://chest.gd")
 const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found EkeEke."},           # string $11 of the original: "Found <item>."
 	"life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."}}
 
+# ---- people of the rooms made by tools/furnish.py: "people" in the JSON (model, place, face, how it moves, talk number); the rooms of Massan take theirs from the room table (massan.gd) ----
+func _setup_npcs(base: String, cells_path: String) -> void:
+	if not spec.has("people"):
+		super(base, cells_path)
+		return
+	if OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "":
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = number
+	for e in spec.people:
+		var n := _model(base, {"file": e.file})
+		if n == null:
+			push_warning("missing figure " + e.file)
+			continue
+		world.add_child(n)
+		var ap := _find_player(n)
+		if ap:
+			for c in ap.get_animation_list():
+				ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+			ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+			if ap.has_animation("Stand"):
+				ap.play("Stand")
+				ap.seek(rng.randf() * ap.get_animation("Stand").length, true)
+		var p := Vector3(e.x, e.y, e.z)
+		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": deg_to_rad(e.face), "mode": e.mode, "clip": "Stand", "talk": int(e.talk), "talking": false,
+			"speed": 0.45 + 0.25 * float(e.speed), "target": p, "wait": rng.randi_range(30, 180), "rng": rng, "height": float(e.tall), "kind": "person", "lie": e.get("lie", false)}
+		npcs.append(d)
+		_place_npc(d, 1.0)
+
+func _place_npc(d: Dictionary, dt: float) -> void:
+	super(d, dt)
+	if d.get("lie", false):               # in bed, on his back; the place is the middle of the bed, d.face turns the head to the pillow
+		d.node.rotation = Vector3(-PI / 2, d.face, 0)
+		d.node.position += Vector3(sin(d.face), 0, cos(d.face)) * 23.0 + Vector3(0, 3.5, 0)
+
+
 var number := 593
 var to_room := 0                      # the room behind the stairs he is taking
 var chests: Array = []
@@ -35,7 +71,7 @@ func _build_light() -> void:
 	# warm light from the south east above (there is no roof, as in the original), glow from the fire pit, a little daylight through the door
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.014, 0.010, 0.009)
+	env.background_color = Color(0.014, 0.010, 0.009) if not spec.get("open", false) else Color(0.52, 0.68, 0.86)      # open: under the sky (lantern of the lighthouse)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.70, 0.66, 0.70)
 	env.ambient_light_energy = 0.36
@@ -328,6 +364,8 @@ func _turn_from_walls() -> void:
 	var b: Array = spec.inner
 	var mid := Vector2((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
 	for d in npcs:
+		if d.get("lie", false):
+			continue
 		var to := mid - Vector2(d.pos.x, d.pos.y)
 		var ahead := Vector2(d.pos.x, d.pos.y) + Vector2(sin(d.face), cos(d.face)) * 20.0
 		var t = _cell_top(ahead.x, ahead.y)
@@ -385,12 +423,14 @@ func _build_room(base: String) -> Array:
 	var missing := []
 	var b: Array = spec.inner
 	middle = _at((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0, 14.0) / CELL
-	var fl := _put(base, spec.shell + "_Floor.glb", missing)
+	var fl: Node3D = null
+	if spec.shell != "":
+		fl = _put(base, spec.shell + "_Floor.glb", missing)
 	if fl: fl.position = _at(0, 0, 0)
 	for s in ["N", "W", "S", "E"]:
 		var to: Vector3 = {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s]
 		walls[s] = {"parts": [], "seen": 1.0, "to": to, "at": (_at(b[0], b[1], 0) if s in ["N", "W"] else _at(b[2], b[3], 0)) / CELL}
-		var w := _put(base, spec.shell + "_Wall" + s + ".glb", missing)
+		var w: Node3D = _put(base, spec.shell + "_Wall" + s + ".glb", missing) if spec.shell != "" else null
 		if w:
 			w.position = _at(0, 0, 0)
 			for m in _meshes(w):
@@ -575,8 +615,8 @@ func _ready() -> void:
 	target = _hero_point()
 	var s := OS.get_environment("LANDSTALKER_GODOT_START")
 	if s != "" and not journey.has("room"):
-		pos = Vector3(float(s.get_slice(",", 0)) * 16 + 8, float(s.get_slice(",", 1)) * 16 + 8, 0)
-		cam_z = 0.0
+		pos = Vector3(float(s.get_slice(",", 0)) * 16 + 8, float(s.get_slice(",", 1)) * 16 + 8, float(s.get_slice(",", 2)) if s.get_slice_count(",") > 2 else 0.0)      # "x,y" or "x,y,height"
+		cam_z = pos.z
 		prev_pos = pos
 		walk_left = 0
 		dark = 0.0
@@ -695,6 +735,8 @@ func _pack() -> Dictionary:
 	j.from = "room%d" % number
 	if to_room != 0:
 		j.room = to_room
+	if spec.has("town"):                  # back into the town outside (route.gd)
+		j.out = int(spec.town)
 	j.hearts = journey.get("hearts", 4.0)
 	return j
 

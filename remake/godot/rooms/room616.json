@@ -1,0 +1,95 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "House in Ryuma",
+ "shell": "town_rooms/Room616",
+ "inner": [
+  64,
+  96,
+  160,
+  176
+ ],
+ "dist": 15.5,
+ "town": 610,
+ "out": {
+  "rect": [
+   170,
+   126,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   184,
+   136.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 120,
+   "y": 120,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "021D"
+   ]
+  }
+ },
+ "solid": [
+  [
+   8,
+   6,
+   18
+  ],
+  [
+   9,
+   6,
+   18
+  ]
+ ],
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bed.glb", "x": 88.0, "y": 112.0, "yaw": 90},
+  {"file": "town_furniture/Glass_Cabinet.glb", "x": 72.0, "y": 144.0, "yaw": 90},
+  {"file": "town_furniture/Bookcase.glb", "x": 72.0, "y": 168.0, "yaw": 90},
+  {"file": "room_things/Shelf_Plank.glb", "x": 143.0, "y": 96.3, "z": 34.5, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_House.glb", "x": 100.5, "y": 96.4, "z": 20.8, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Jar_Olive.glb", "x": 139.0, "y": 107.0, "z": 0.0, "yaw": 235},
+  {"file": "room_things/Vent_Strip.glb", "x": 72.0, "y": 96.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 88.0, "y": 96.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 136.0, "y": 96.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 152.0, "y": 96.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 64.4, "y": 104.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 64.4, "y": 120.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Plates.glb", "x": 150.6, "y": 107, "z": 57.7, "yaw": 20},
+  {"file": "room_things/Plates.glb", "x": 150.6, "y": 107, "z": 60.3, "yaw": 70},
+  {"file": "room_things/Plates.glb", "x": 150.6, "y": 107, "z": 55.1, "yaw": 204},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 68.5, "y": 168.5, "z": 48.1, "yaw": 345},
+  {"file": "town_furniture/Jewel_Frame.glb", "x": 72.8, "y": 145.2, "z": 48.1, "yaw": 45},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 69.5, "y": 153.5, "z": 48.1, "yaw": 79},
+  {"file": "massan_deco/Paper_Note.glb", "x": 108.0, "y": 96.4, "z": 57.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 64.4, "y": 140.0, "z": 57.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Bottle_Tall.glb", "x": 156, "y": 105.4, "z": 55.1, "yaw": 220},
+  {"file": "massan_deco/Paper_Note.glb", "x": 64.4, "y": 108.0, "z": 33.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Jar_Olive.glb", "x": 155.0, "y": 107.0, "z": 0.0, "yaw": 314},
+  {"file": "massan_deco/Paper_Note.glb", "x": 116.0, "y": 96.4, "z": 13.5, "yaw": 0, "wall": "N"}]
+}

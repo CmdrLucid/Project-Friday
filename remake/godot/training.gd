@@ -686,7 +686,7 @@ func _hurt(d: Dictionary) -> bool:
 	if safe > 0 or leaving != "" or walk_left > 0 or _untouchable():
 		return false
 	var power := _power(d)
-	health = maxi(0, health - power - dice.randi_range(0, 95) * power / 256)
+	health = maxi(0, health - roundi((power + dice.randi_range(0, 95) * power / 256) * _armour_share()))
 	safe = SAFE
 	hurt_f = 0.0
 	hurt_push = Vector2(pos.x - d.pos.x, pos.y - d.pos.y).normalized() * 16.0

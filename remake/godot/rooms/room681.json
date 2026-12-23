@@ -1,0 +1,143 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The menagerie",
+ "shell": "town_rooms/Room681",
+ "inner": [
+  64,
+  64,
+  224,
+  256
+ ],
+ "dist": 19,
+ "town": 633,
+ "out": {
+  "rect": [
+   234,
+   206,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   248,
+   216.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "townsfolk/Man_Brown.glb",
+   "x": 200,
+   "y": 88,
+   "z": 32,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "monsters/Skeleton_White.glb",
+   "x": 120,
+   "y": 88,
+   "z": 32,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 4
+  },
+  {
+   "file": "monsters/Skeleton_White.glb",
+   "x": 72,
+   "y": 168,
+   "z": 32,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 2
+  },
+  {
+   "file": "orc/Orc_yellow.glb",
+   "x": 72,
+   "y": 120,
+   "z": 32,
+   "face": 90,
+   "mode": "stand",
+   "tall": 31,
+   "speed": 0,
+   "talk": 3
+  },
+  {
+   "file": "orc/Orc_yellow.glb",
+   "x": 72,
+   "y": 216,
+   "z": 32,
+   "face": 90,
+   "mode": "stand",
+   "tall": 31,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "castle_folk/Dexter.glb",
+   "x": 120,
+   "y": 168,
+   "z": 32,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 1,
+   "talk": 5
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0293"
+   ]
+  },
+  "4": {
+   "lines": [
+    "029A"
+   ]
+  },
+  "2": {
+   "lines": [
+    "0298"
+   ]
+  },
+  "3": {
+   "lines": [
+    "0299"
+   ]
+  },
+  "1": {
+   "lines": [
+    "0297"
+   ]
+  },
+  "5": {
+   "lines": [
+    "03E9",
+    "03EA"
+   ]
+  }
+ },
+ "still": 0.5,
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Drawers.glb", "x": 192.0, "y": 72.0, "yaw": 0, "z": 32.0, "stretch": [0.667, 1.0, 1.0]},
+  {"file": "town_furniture/Low_Box.glb", "x": 216.0, "y": 80.0, "yaw": 0, "z": 32.0, "stretch": [0.5, 1.0, 1.0]}]
+}

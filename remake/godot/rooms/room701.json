@@ -1,0 +1,213 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The inn of Mercator",
+ "shell": "town_rooms/Room701",
+ "inner": [
+  176,
+  176,
+  336,
+  416
+ ],
+ "dist": 19,
+ "town": 633,
+ "out": {
+  "rect": [
+   346,
+   366,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   360,
+   376.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 200,
+   "y": 376,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Man_Brown.glb",
+   "x": 280,
+   "y": 216,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 2
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 216,
+   "y": 280,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "townsfolk/Man_Red.glb",
+   "x": 312,
+   "y": 280,
+   "z": 0,
+   "face": -90,
+   "mode": "stroll",
+   "tall": 32,
+   "speed": 1,
+   "talk": 3
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0276"
+   ]
+  },
+  "2": {
+   "lines": [
+    "027A"
+   ]
+  },
+  "1": {
+   "lines": [
+    "0277"
+   ]
+  },
+  "3": {
+   "lines": [
+    "0282"
+   ]
+  }
+ },
+ "shop": {
+  "hello": [
+   "00C1"
+  ],
+  "bye": [
+   "00C2"
+  ],
+  "thief": [
+   "00C3"
+  ],
+  "counter": [
+   208,
+   368,
+   16,
+   48
+  ],
+  "wares": [
+   {
+    "item": "register",
+    "file": "massan_items/Hotel_Register.glb",
+    "x": 216,
+    "y": 360,
+    "z": 16.1,
+    "yaw": 20,
+    "size": 1,
+    "deal": "night",
+    "price": 40
+   },
+   {
+    "item": "map",
+    "file": "massan_items/Island_Map.glb",
+    "x": 328,
+    "y": 312,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 1,
+    "deal": "map",
+    "price": 0
+   }
+  ],
+  "deals": {
+   "night": {
+    "show": [
+     "00C4"
+    ],
+    "ask": [
+     "00C5"
+    ],
+    "yes": [
+     "00C6"
+    ],
+    "after": [
+     "00C7"
+    ],
+    "poor": [
+     "00C8"
+    ],
+    "no": [
+     "00C9"
+    ]
+   },
+   "map": {
+    "show": [
+     "00CA"
+    ],
+    "ask": [
+     "00CB"
+    ],
+    "yes": [],
+    "poor": [],
+    "no": []
+   }
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bed.glb", "x": 200.0, "y": 192.0, "yaw": 90},
+  {"file": "town_furniture/Bed.glb", "x": 200.0, "y": 256.0, "yaw": 90},
+  {"file": "town_furniture/Bed.glb", "x": 200.0, "y": 336.0, "yaw": 90},
+  {"file": "town_furniture/Bed.glb", "x": 312.0, "y": 192.0, "yaw": 90},
+  {"file": "town_furniture/Glass_Cabinet.glb", "x": 184.0, "y": 400.0, "yaw": 90},
+  {"file": "town_furniture/Drawers.glb", "x": 184.0, "y": 368.0, "yaw": 90, "stretch": [0.667, 0.6, 1.0]},
+  {"file": "town_furniture/Table.glb", "x": 328.0, "y": 312.0, "yaw": 270, "stretch": [1.0, 1.0, 0.5]},
+  {"file": "room_things/Window_Three.glb", "x": 254.0, "y": 176.4, "z": 22.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Tapestry.glb", "x": 208.5, "y": 176.4, "z": 37.2, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Grid.glb", "x": 176.4, "y": 217.0, "z": 47.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Grid.glb", "x": 176.4, "y": 233.0, "z": 47.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Grid.glb", "x": 176.4, "y": 297.0, "z": 47.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Window_Low.glb", "x": 176.4, "y": 197.5, "z": 53.8, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Window_Low.glb", "x": 176.4, "y": 261.5, "z": 53.8, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Window_Low.glb", "x": 176.4, "y": 325.5, "z": 53.8, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Grid.glb", "x": 176.4, "y": 281.0, "z": 47.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Grid.glb", "x": 176.4, "y": 215.0, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Grid.glb", "x": 176.4, "y": 279.0, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Grid.glb", "x": 176.4, "y": 295.0, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Note_Framed.glb", "x": 176.4, "y": 376.0, "z": 47.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 232.0, "y": 176.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 248.0, "y": 176.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 264.0, "y": 176.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 220.0, "y": 176.4, "z": 25.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 316.0, "y": 176.4, "z": 25.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 204.0, "y": 176.4, "z": 33.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 176.4, "y": 348.0, "z": 49.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Tapestry.glb", "x": 288.5, "y": 176.4, "z": 37.2, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 176.4, "y": 228.0, "z": 29.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 176.4, "y": 340.0, "z": 29.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 308.0, "y": 176.4, "z": 45.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 189, "y": 371.7, "z": 19.3, "yaw": 17}]
+}

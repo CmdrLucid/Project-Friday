@@ -1,0 +1,73 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "House in Ryuma",
+ "shell": "town_rooms/Room618",
+ "inner": [
+  64,
+  96,
+  160,
+  176
+ ],
+ "dist": 15.5,
+ "town": 610,
+ "out": {
+  "rect": [
+   170,
+   126,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   184,
+   136.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 88,
+   "y": 120,
+   "z": 0,
+   "face": 90,
+   "mode": "stroll",
+   "tall": 32,
+   "speed": 1,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0222",
+    "0223"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bed.glb", "x": 80.0, "y": 152.0, "yaw": 0},
+  {"file": "town_furniture/Drawers.glb", "x": 72.0, "y": 112.0, "yaw": 90, "stretch": [0.667, 1, 1]},
+  {"file": "town_furniture/Low_Box.glb", "x": 144.0, "y": 112.0, "yaw": 0},
+  {"file": "wall_things/Landscape.glb", "x": 64.4, "y": 144.0, "z": 30.9, "yaw": 90, "wall": "W", "size": 1.15},
+  {"file": "wall_openings/Window_House.glb", "x": 116.5, "y": 96.4, "z": 20.8, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 64.4, "y": 104.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 64.4, "y": 120.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 64.4, "y": 108.0, "z": 41.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 84.0, "y": 96.4, "z": 37.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 148.0, "y": 96.4, "z": 29.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 64.4, "y": 164.0, "z": 21.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 76.5, "y": 112.5, "z": 32.1, "yaw": 157},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 69.5, "y": 121.5, "z": 32.1, "yaw": 204}]
+}

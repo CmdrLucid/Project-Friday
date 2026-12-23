@@ -12,6 +12,7 @@ var number := 424
 var data := {}
 var told := false
 var to_out := 0
+var to_room := 0                       # the house he goes into
 var which := 0                         # several passages may lead to the same room: the how manieth
 var people: Array[Dictionary] = []
 var shots: Array[Dictionary] = []
@@ -63,6 +64,11 @@ func _build_training() -> Array:
 
 # ---- coming and going --------------------------------------------------------------------------------------------------
 func _arrive_here() -> void:
+	if str(journey.get("from", "")).begins_with("room"):      # out of a house
+		for h in data.get("houses", []):
+			if "room%d" % int(h.room) == journey.from:
+				_arrive(Vector2(h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0), Vector2(h.dir[0], h.dir[1]), 22)
+				return
 	var from := 592 if journey.get("from", "") == "massan" else int(str(journey.get("from", "out0")).trim_prefix("out"))
 	var k := int(journey.get("which", 0))
 	var found = null
@@ -87,6 +93,8 @@ func _pack() -> Dictionary:
 	j.from = "out%d" % number
 	j.out = to_out if to_out > 0 else number
 	j.which = which
+	if to_room != 0:
+		j.room = to_room
 	return j
 
 func _exits() -> void:
@@ -113,6 +121,18 @@ func _exits() -> void:
 			told = true
 			_say("Hier geht es spaeter weiter (Raum %d)." % to)
 			print("route: room %d is not built yet" % to)
+	for h in data.get("houses", []):      # a house door: the inner half of its cell
+		var c := Vector2(h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0) - at
+		if absf(c.x) > 10.0 or absf(c.y) > 10.0 or absf(pos.z - h.z) > 8.0:
+			continue
+		in_exit = true
+		if armed and leaving == "" and walk_left == 0 and c.dot(Vector2(h.dir[0], h.dir[1])) > -3.0:
+			if FileAccess.file_exists("res://rooms/room%d.json" % int(h.room)):
+				to_room = int(h.room)
+				_leave("res://room.tscn", -Vector2(h.dir[0], h.dir[1]))
+			elif not told:
+				told = true
+				print("route: house %d is not built yet" % int(h.room))
 	if not in_exit and walk_left == 0:
 		if not armed:
 			print("route: %d free at (%.0f, %.0f, %.0f)" % [number, pos.x, pos.y, pos.z])
@@ -125,6 +145,9 @@ func _update_label() -> void:
 
 # ---- people ------------------------------------------------------------------------------------------------------------
 func _add_people(base: String) -> void:
+	talk_table = {}
+	for k in data.get("talk", {}):
+		talk_table[int(k)] = data.talk[k]
 	for e in data.get("people", []):
 		var n := _model(base, {"file": e[0]})
 		if n == null:
@@ -139,7 +162,7 @@ func _add_people(base: String) -> void:
 				ap.play("Stand")
 				ap.seek(dice.randf() * ap.get_animation("Stand").length, true)
 		var p := Vector3(e[1], e[2], e[3])
-		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": float(e[4]), "mode": e[5], "clip": "Stand", "talk": -1, "talking": false, "speed": float(e[7]) * (0.75 if e[5] == "roam" else 1.0),
+		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": float(e[4]), "mode": e[5], "clip": "Stand", "talk": int(e[9]) if e.size() > 9 else -1, "talking": false, "speed": float(e[7]) * (0.75 if e[5] == "roam" else 1.0),
 			"target": p, "wait": dice.randi_range(30, 180), "rng": dice, "height": float(e[6]), "kind": "person", "stride": 12.8 if float(e[6]) > 14.0 else 9.6, "direction": int(e[8])}
 		people.append(d)
 		npcs.append(d)

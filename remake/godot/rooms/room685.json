@@ -1,0 +1,143 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The fortune teller",
+ "shell": "town_rooms/Room685",
+ "inner": [
+  128,
+  112,
+  272,
+  240
+ ],
+ "dist": 17,
+ "town": 633,
+ "out": {
+  "rect": [
+   222,
+   250,
+   20,
+   30
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   232.0,
+   264
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "townsfolk/Old_Woman.glb",
+   "x": 200,
+   "y": 184,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 28,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 200,
+   "y": 216,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "townsfolk/Boy.glb",
+   "x": 168,
+   "y": 152,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 22,
+   "speed": 0,
+   "talk": 2
+  },
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 200,
+   "y": 216,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 0,
+   "talk": 3
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0285"
+   ]
+  },
+  "1": {
+   "lines": [
+    "028F"
+   ]
+  },
+  "2": {
+   "lines": [
+    "0291"
+   ]
+  },
+  "3": {
+   "lines": [
+    "039F",
+    "03A0"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bookcase_Tall.glb", "x": 136.0, "y": 128.0, "yaw": 90},
+  {"file": "town_furniture/Bookcase_Tall.glb", "x": 136.0, "y": 160.0, "yaw": 90},
+  {"file": "town_furniture/Drawers.glb", "x": 256.0, "y": 120.0, "yaw": 0, "stretch": [0.667, 1, 1]},
+  {"file": "room_things/Shelf_Plank.glb", "x": 187.0, "y": 112.3, "z": 42.5, "yaw": 0, "wall": "N", "stretch": [3.062, 1, 1]},
+  {"file": "room_things/Sun_Cloth.glb", "x": 128.4, "y": 208.0, "z": 32.0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Note_Framed.glb", "x": 232.0, "y": 112.4, "z": 48.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Plates.glb", "x": 158.6, "y": 118.6, "z": 65.7, "yaw": 20},
+  {"file": "room_things/Plates.glb", "x": 158.6, "y": 118.6, "z": 68.3, "yaw": 70},
+  {"file": "room_things/Plates.glb", "x": 158.6, "y": 118.6, "z": 63.1, "yaw": 282},
+  {"file": "room_things/Plates.glb", "x": 174.6, "y": 118.6, "z": 65.7, "yaw": 20},
+  {"file": "room_things/Plates.glb", "x": 174.6, "y": 118.6, "z": 68.3, "yaw": 70},
+  {"file": "room_things/Plates.glb", "x": 174.6, "y": 118.6, "z": 63.1, "yaw": 63},
+  {"file": "room_things/Plates.glb", "x": 190.6, "y": 118.6, "z": 65.7, "yaw": 20},
+  {"file": "room_things/Plates.glb", "x": 190.6, "y": 118.6, "z": 68.3, "yaw": 70},
+  {"file": "room_things/Plates.glb", "x": 190.6, "y": 118.6, "z": 63.1, "yaw": 204},
+  {"file": "room_things/Plates.glb", "x": 206.6, "y": 118.6, "z": 65.7, "yaw": 20},
+  {"file": "room_things/Plates.glb", "x": 206.6, "y": 118.6, "z": 68.3, "yaw": 70},
+  {"file": "room_things/Plates.glb", "x": 206.6, "y": 118.6, "z": 63.1, "yaw": 345},
+  {"file": "massan_deco/Paper_Note.glb", "x": 128.4, "y": 188.0, "z": 57.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Jar_Green.glb", "x": 219.0, "y": 123.0, "z": 16.1, "yaw": 173},
+  {"file": "room_things/Bottle_Tall.glb", "x": 134.8, "y": 115, "z": 64.1, "yaw": 220},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 180.5, "y": 120.5, "z": 16.1, "yaw": 267},
+  {"file": "room_things/Jar_Green.glb", "x": 139.0, "y": 155.0, "z": 64.1, "yaw": 314},
+  {"file": "room_things/Jar_Green.glb", "x": 139.0, "y": 139.0, "z": 64.1, "yaw": 1},
+  {"file": "small_things/Crystal_Ball.glb", "x": 200, "y": 200, "z": 0, "yaw": 0},
+  {"file": "small_things/Skull.glb", "x": 160, "y": 126, "z": 16.1, "yaw": 20, "size": 1.15},
+  {"file": "small_things/Skull.glb", "x": 182, "y": 124, "z": 16.1, "yaw": -15, "size": 1.15},
+  {"file": "small_things/Skull.glb", "x": 214, "y": 126, "z": 16.1, "yaw": 10, "size": 1.15},
+  {"file": "small_things/Skull.glb", "x": 252, "y": 134, "z": 16.1, "yaw": 0, "size": 1.15},
+  {"file": "small_things/Skull.glb", "x": 266, "y": 138, "z": 16.1, "yaw": 25, "size": 1.15},
+  {"file": "small_things/Bones.glb", "x": 196, "y": 134, "z": 16.1, "yaw": 30, "size": 0.6},
+  {"file": "small_things/Bones.glb", "x": 150, "y": 190, "z": 0.2, "yaw": 70, "size": 0.6},
+  {"file": "small_things/Bones.glb", "x": 246, "y": 176, "z": 0.2, "yaw": 10, "size": 0.6},
+  {"file": "small_things/Bones.glb", "x": 176, "y": 150, "z": 0.2, "yaw": 120, "size": 0.6},
+  {"file": "small_things/Bones.glb", "x": 226, "y": 232, "z": 0.2, "yaw": 40, "size": 0.6}]
+}

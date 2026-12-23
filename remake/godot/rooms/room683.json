@@ -1,0 +1,113 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Ludwig's house",
+ "shell": "town_rooms/Room683",
+ "inner": [
+  96,
+  128,
+  224,
+  256
+ ],
+ "dist": 15.5,
+ "town": 633,
+ "out": {
+  "rect": [
+   234,
+   206,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   248,
+   216.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 168,
+   "y": 200,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 200,
+   "y": 152,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 0,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "02A5",
+    "02A6"
+   ]
+  },
+  "1": {
+   "lines": [
+    "02A8",
+    "02A9"
+   ]
+  }
+ },
+ "solid": [
+  [
+   13,
+   8,
+   18
+  ]
+ ],
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bed.glb", "x": 120.0, "y": 144.0, "yaw": 90},
+  {"file": "town_furniture/Glass_Cabinet.glb", "x": 160.0, "y": 136.0, "yaw": 0},
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 192.0, "y": 136.0, "yaw": 0, "stretch": [0.5, 0.8, 1.0]},
+  {"file": "town_furniture/Drawers.glb", "x": 104.0, "y": 168.0, "yaw": 90, "stretch": [0.333, 0.6, 1.0]},
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 104.0, "y": 200.0, "yaw": 90, "stretch": [0.75, 0.62, 1.0]},
+  {"file": "room_things/Vent_Strip.glb", "x": 200.0, "y": 128.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 96.4, "y": 136.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 96.4, "y": 152.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 96.4, "y": 232.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 96.4, "y": 248.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Plates.glb", "x": 182.0, "y": 131, "z": 41.1, "yaw": 20},
+  {"file": "room_things/Plates.glb", "x": 182.0, "y": 131, "z": 43.7, "yaw": 70},
+  {"file": "room_things/Plates.glb", "x": 182.0, "y": 131, "z": 38.5, "yaw": 110},
+  {"file": "massan_deco/Paper_Note.glb", "x": 140.0, "y": 128.4, "z": 57.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 220.0, "y": 128.4, "z": 25.5, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Bottle_Tall.glb", "x": 166.9, "y": 131, "z": 48.1, "yaw": 345},
+  {"file": "wall_things/Landscape.glb", "x": 111.5, "y": 128.4, "z": 32.1, "yaw": 0, "wall": "N", "size": 1.15},
+  {"file": "town_furniture/Jewel_Frame.glb", "x": 102.5, "y": 191.0, "z": 29.9, "yaw": 45},
+  {"file": "room_things/Vent_Strip.glb", "x": 216.0, "y": 128.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_House.glb", "x": 96.4, "y": 165.5, "z": 20.8, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 96.4, "y": 188.0, "z": 49.5, "yaw": 90, "wall": "W"},
+  {"file": "town_furniture/Wood_Box.glb", "x": 99, "y": 209.3, "z": 29.9, "yaw": 0},
+  {"file": "massan_deco/Paper_Note.glb", "x": 96.4, "y": 252.0, "z": 17.5, "yaw": 90, "wall": "W"},
+  {"file": "town_furniture/Wood_Box.glb", "x": 160.1, "y": 135.6, "z": 48.1, "yaw": 0},
+  {"file": "massan_deco/Paper_Note.glb", "x": 96.4, "y": 228.0, "z": 45.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Jar_Olive.glb", "x": 219.0, "y": 139.0, "z": 0.0, "yaw": 95},
+  {"file": "massan_deco/Paper_Note.glb", "x": 180.0, "y": 128.4, "z": 61.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 106.3, "y": 206.3, "z": 29.9, "yaw": 189},
+  {"file": "room_things/Cello.glb", "x": 104, "y": 234, "z": 0, "yaw": 60}]
+}

@@ -1,0 +1,193 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The shop of Ryuma",
+ "shell": "town_rooms/Room615",
+ "inner": [
+  48,
+  112,
+  240,
+  240
+ ],
+ "dist": 18,
+ "town": 610,
+ "out": {
+  "rect": [
+   250,
+   190,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   264,
+   200.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "townsfolk/Man_Brown.glb",
+   "x": 184,
+   "y": 136,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Old_Woman.glb",
+   "x": 104,
+   "y": 216,
+   "z": 0,
+   "face": 90,
+   "mode": "stroll",
+   "tall": 28,
+   "speed": 1,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0228",
+    "0229",
+    "022A"
+   ]
+  },
+  "1": {
+   "lines": [
+    "022E"
+   ]
+  }
+ },
+ "shop": {
+  "hello": [
+   "0097"
+  ],
+  "bye": [
+   "0098"
+  ],
+  "thief": [
+   "009E"
+  ],
+  "counter": [
+   160,
+   144,
+   64,
+   32
+  ],
+  "wares": [
+   {
+    "item": "golden_statue",
+    "file": "room_things/Golden_Statue.glb",
+    "x": 56,
+    "y": 192,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.75,
+    "deal": "sale",
+    "price": 200
+   },
+   {
+    "item": "detox_grass",
+    "file": "room_things/Detox_Grass.glb",
+    "x": 56,
+    "y": 144,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 20
+   },
+   {
+    "item": "gaia_statue",
+    "file": "room_things/Gaia_Statue.glb",
+    "x": 56,
+    "y": 216,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "sale",
+    "price": 200
+   },
+   {
+    "item": "ekeeke",
+    "file": "massan_items/EkeEke.glb",
+    "x": 56,
+    "y": 168,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 15
+   },
+   {
+    "item": "life_stock",
+    "file": "massan_items/Life_Stock.glb",
+    "x": 232,
+    "y": 168,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 300,
+    "once": true
+   }
+  ],
+  "deals": {
+   "sale": {
+    "show": [
+     "0099"
+    ],
+    "ask": [
+     "009A"
+    ],
+    "yes": [
+     "009B"
+    ],
+    "poor": [
+     "009C"
+    ],
+    "no": [
+     "009D"
+    ]
+   }
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Shop_Counter.glb", "x": 200.0, "y": 160.0, "yaw": 0, "stretch": [0.833, 1, 1]},
+  {"file": "wall_things/Axes_Crossed.glb", "x": 168.0, "y": 112.4, "z": 28.0, "yaw": 0, "wall": "N"},
+  {"file": "wall_things/Axes_Crossed.glb", "x": 216.0, "y": 112.4, "z": 28.0, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Shop.glb", "x": 117.5, "y": 112.4, "z": 37.2, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Shop.glb", "x": 48.4, "y": 182.5, "z": 37.8, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Note_Framed_Red.glb", "x": 87.5, "y": 112.4, "z": 15.2, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Wall_Lantern.glb", "x": 48.4, "y": 136.0, "z": 46.5, "yaw": 90, "wall": "W"},
+  {"file": "lamps/Wall_Lantern.glb", "x": 48.4, "y": 216.0, "z": 46.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 68.0, "y": 112.4, "z": 45.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 140.0, "y": 112.4, "z": 49.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 76.0, "y": 112.4, "z": 9.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 124.0, "y": 112.4, "z": 17.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 204.0, "y": 112.4, "z": 9.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 48.4, "y": 228.0, "z": 37.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 48.4, "y": 196.0, "z": 21.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 48.4, "y": 204.0, "z": 33.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 48.4, "y": 124.0, "z": 41.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 48.4, "y": 140.0, "z": 25.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 48.4, "y": 156.0, "z": 25.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Nail_Board.glb", "x": 184.0, "y": 112.4, "z": 14.5, "yaw": 0, "wall": "N"},
+  {"file": "sculptures/Knight.glb", "x": 58, "y": 118, "z": 0, "yaw": 90},
+  {"file": "sculptures/Knight.glb", "x": 58, "y": 232, "z": 0, "yaw": 90}]
+}

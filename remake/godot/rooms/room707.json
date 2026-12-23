@@ -1,0 +1,142 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Madame Yard's, upstairs",
+ "shell": "town_rooms/Room707",
+ "inner": [
+  80,
+  32,
+  112,
+  288
+ ],
+ "dist": 17,
+ "town": 633,
+ "lower": 16,
+ "ways": [
+  {
+   "rect": [
+    118,
+    240,
+    32,
+    16
+   ],
+   "z": [
+    -6,
+    6
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 708
+  },
+  {
+   "rect": [
+    118,
+    96,
+    32,
+    16
+   ],
+   "z": [
+    -6,
+    6
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 710
+  },
+  {
+   "rect": [
+    80,
+    292,
+    32,
+    38
+   ],
+   "z": [
+    -60,
+    20
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 680
+  }
+ ],
+ "arrive": {
+  "room708": {
+   "at": [
+    104,
+    248
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  },
+  "room710": {
+   "at": [
+    104,
+    104
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  },
+  "room680": {
+   "at": [
+    96,
+    280
+   ],
+   "z": -16,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   104,
+   248
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Blond.glb",
+   "x": 104,
+   "y": 248,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "02B9",
+    "02BA"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "lamps/Brazier_Tall.glb", "x": 90, "y": 41, "z": 0, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 90, "y": 137, "z": 0, "yaw": 0}]
+}

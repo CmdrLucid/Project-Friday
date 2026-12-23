@@ -1,0 +1,103 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Fahl's hall",
+ "shell": "town_rooms/Room676",
+ "inner": [
+  80,
+  80,
+  304,
+  208
+ ],
+ "dist": 18,
+ "town": 630,
+ "out": {
+  "rect": [
+   314,
+   158,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   328,
+   168.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "ways": [
+  {
+   "rect": [
+    112,
+    206,
+    16,
+    34
+   ],
+   "z": [
+    0,
+    40
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 677
+  }
+ ],
+ "arrive": {
+  "room677": {
+   "at": [
+    120,
+    200
+   ],
+   "z": 16,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "people": [
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 112,
+   "y": 144,
+   "z": 16,
+   "face": 90,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 2,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "05AA"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "wall_openings/Window_Shop.glb", "x": 181.5, "y": 80.4, "z": 37.2, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Shop.glb", "x": 261.5, "y": 80.4, "z": 37.2, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Wall_Lantern.glb", "x": 80.4, "y": 104.0, "z": 46.5, "yaw": 90, "wall": "W"},
+  {"file": "lamps/Wall_Lantern.glb", "x": 80.4, "y": 184.0, "z": 46.5, "yaw": 90, "wall": "W"},
+  {"file": "lamps/Wall_Lantern.glb", "x": 120.5, "y": 80.4, "z": 47.2, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Wall_Lantern.glb", "x": 216.5, "y": 80.4, "z": 47.2, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 148.0, "y": 80.4, "z": 37.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 220.0, "y": 80.4, "z": 17.5, "yaw": 0, "wall": "N"},
+  {"file": "sculptures/Knight.glb", "x": 90, "y": 90, "z": 16, "yaw": 90},
+  {"file": "sculptures/Knight.glb", "x": 90, "y": 200, "z": 16, "yaw": 90},
+  {"file": "room_things/Disc.glb", "x": 116, "y": 132, "z": 16.1, "yaw": 0}]
+}

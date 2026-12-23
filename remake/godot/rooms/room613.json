@@ -1,0 +1,172 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The church of Ryuma",
+ "shell": "town_rooms/Room613",
+ "inner": [
+  192,
+  192,
+  384,
+  320
+ ],
+ "dist": 18,
+ "town": 610,
+ "out": {
+  "rect": [
+   394,
+   238,
+   30,
+   36
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   408,
+   256.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "priest/Priest.glb",
+   "x": 216,
+   "y": 248,
+   "z": 16,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 296,
+   "y": 280,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 2
+  },
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 296,
+   "y": 232,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0219"
+   ]
+  },
+  "2": {
+   "lines": [
+    "0222",
+    "0223"
+   ]
+  },
+  "1": {
+   "lines": [
+    "021D"
+   ]
+  }
+ },
+ "shop": {
+  "hello": [
+   "0059"
+  ],
+  "bye": [
+   "005A"
+  ],
+  "thief": [
+   "005B"
+  ],
+  "counter": [
+   224,
+   240,
+   16,
+   32
+  ],
+  "wares": [
+   {
+    "item": "detox",
+    "file": "massan_items/Book_Detox.glb",
+    "x": 312,
+    "y": 200,
+    "z": 16.1,
+    "yaw": 180,
+    "size": 1,
+    "deal": "detox",
+    "price": 0
+   },
+   {
+    "item": "anticurse",
+    "file": "massan_items/Book_AntiCurse.glb",
+    "x": 336,
+    "y": 200,
+    "z": 16.1,
+    "yaw": 180,
+    "size": 1,
+    "deal": "curse",
+    "price": 0
+   },
+   {
+    "item": "record",
+    "file": "massan_items/Book_Record.glb",
+    "x": 288,
+    "y": 200,
+    "z": 16.1,
+    "yaw": 180,
+    "size": 1,
+    "deal": "record",
+    "price": 0
+   },
+   {
+    "item": "awakening",
+    "file": "massan_items/Book_Awakening.glb",
+    "x": 360,
+    "y": 200,
+    "z": 16.1,
+    "yaw": 180,
+    "size": 1,
+    "deal": "awake",
+    "price": 0
+   }
+  ],
+  "deals": {}
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "wall_openings/Window_Stained.glb", "x": 201.0, "y": 192.4, "z": 26.0, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Stained.glb", "x": 249.0, "y": 192.4, "z": 26.0, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Stained.glb", "x": 297.0, "y": 192.4, "z": 26.0, "yaw": 0, "wall": "N"},
+  {"file": "wall_openings/Window_Stained.glb", "x": 345.0, "y": 192.4, "z": 26.0, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Candelabra.glb", "x": 223.0, "y": 192.4, "z": 36.5, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Candelabra.glb", "x": 271.0, "y": 192.4, "z": 36.5, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Candelabra.glb", "x": 319.0, "y": 192.4, "z": 36.5, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Candelabra.glb", "x": 367.0, "y": 192.4, "z": 36.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_household/Angel_Stage.glb", "x": 200.2, "y": 256, "z": 16, "yaw": 90},
+  {"file": "massan_angel/Angel_Statue.glb", "x": 201.5, "y": 256, "z": 32.1, "yaw": 90},
+  {"file": "town_furniture/Altar.glb", "x": 232, "y": 256, "z": 16, "yaw": 90},
+  {"file": "town_furniture/Pew.glb", "x": 328, "y": 200, "yaw": 0},
+  {"file": "wall_things/Gold_Crest.glb", "x": 192.5, "y": 212, "z": 34, "yaw": 90, "wall": "W"},
+  {"file": "wall_things/Gold_Crest.glb", "x": 192.5, "y": 300, "z": 34, "yaw": 90, "wall": "W"},
+  {"file": "lamps/Candle_Dish.glb", "x": 204, "y": 234, "z": 16.1, "yaw": 90, "size": 1.3},
+  {"file": "lamps/Candle_Dish.glb", "x": 204, "y": 278, "z": 16.1, "yaw": 90, "size": 1.3}]
+}

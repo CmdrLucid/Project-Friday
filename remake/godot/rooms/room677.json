@@ -1,0 +1,105 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "House in Mercator",
+ "shell": "town_rooms/Room677",
+ "inner": [
+  80,
+  80,
+  192,
+  208
+ ],
+ "dist": 15.5,
+ "town": 630,
+ "ways": [
+  {
+   "rect": [
+    112,
+    44,
+    16,
+    30
+   ],
+   "z": [
+    -6,
+    6
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 676
+  }
+ ],
+ "arrive": {
+  "room676": {
+   "at": [
+    120,
+    88
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   120,
+   88
+  ],
+  "z": 0,
+  "dir": [
+   0,
+   1
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Red.glb",
+   "x": 136,
+   "y": 136,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "02F0"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bed.glb", "x": 96.0, "y": 184.0, "yaw": 0},
+  {"file": "town_furniture/Drawers.glb", "x": 88.0, "y": 136.0, "yaw": 90, "stretch": [0.333, 1, 1]},
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 88.0, "y": 112.0, "yaw": 90, "stretch": [0.5, 0.66, 1.0]},
+  {"file": "town_furniture/Bookcase.glb", "x": 184.0, "y": 88.0, "yaw": 0},
+  {"file": "town_furniture/Table_Small.glb", "x": 160.0, "y": 144.0, "yaw": 0},
+  {"file": "room_things/Shelf_Plank.glb", "x": 80.3, "y": 111.0, "z": 42.5, "yaw": 90, "wall": "W", "stretch": [1.938, 1, 1]},
+  {"file": "room_things/Window_Low.glb", "x": 80.4, "y": 181.5, "z": 53.8, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Note_Framed.glb", "x": 80.4, "y": 200.0, "z": 31.5, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 168.0, "y": 80.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Plates.glb", "x": 86.6, "y": 94.6, "z": 65.7, "yaw": 20},
+  {"file": "room_things/Plates.glb", "x": 86.6, "y": 94.6, "z": 68.3, "yaw": 70},
+  {"file": "room_things/Plates.glb", "x": 86.6, "y": 94.6, "z": 63.1, "yaw": 63},
+  {"file": "room_things/Plates.glb", "x": 86.6, "y": 110.6, "z": 65.7, "yaw": 20},
+  {"file": "room_things/Plates.glb", "x": 86.6, "y": 110.6, "z": 68.3, "yaw": 70},
+  {"file": "room_things/Plates.glb", "x": 86.6, "y": 110.6, "z": 63.1, "yaw": 204},
+  {"file": "town_furniture/Wood_Box.glb", "x": 87.1, "y": 126.6, "z": 63.1, "yaw": 0},
+  {"file": "room_things/Vent_Strip.glb", "x": 184.0, "y": 80.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Bottle_Tall.glb", "x": 85.8, "y": 83, "z": 63.1, "yaw": 79},
+  {"file": "room_things/Bottle_Tall.glb", "x": 83, "y": 133.3, "z": 63.1, "yaw": 126},
+  {"file": "massan_deco/Paper_Note.glb", "x": 164.0, "y": 80.4, "z": 45.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 148.0, "y": 80.4, "z": 13.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 80.4, "y": 180.0, "z": 21.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 92.2, "y": 112.2, "z": 31.8, "yaw": 314},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 85.5, "y": 137.5, "z": 32.1, "yaw": 1},
+  {"file": "town_furniture/Jewel_Frame.glb", "x": 84.4, "y": 116.9, "z": 31.8, "yaw": 45}]
+}

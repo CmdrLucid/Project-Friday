@@ -1,0 +1,78 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "House in Mercator",
+ "shell": "town_rooms/Room687",
+ "inner": [
+  16,
+  16,
+  128,
+  144
+ ],
+ "dist": 15.5,
+ "town": 630,
+ "out": {
+  "rect": [
+   138,
+   94,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   152,
+   104.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 72,
+   "y": 72,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0336",
+    "0337",
+    "0338"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Glass_Cabinet.glb", "x": 24.0, "y": 32.0, "yaw": 90, "stretch": [1.0, 1.33, 1.0]},
+  {"file": "town_furniture/Hearth.glb", "x": 24.0, "y": 72.0, "yaw": 90},
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 24.0, "y": 128.0, "yaw": 90, "stretch": [0.5, 0.7, 1.0]},
+  {"file": "town_furniture/Bed.glb", "x": 56.0, "y": 128.0, "yaw": 90},
+  {"file": "town_furniture/Table_Small.glb", "x": 96.0, "y": 64.0, "yaw": 0},
+  {"file": "wall_openings/Window_House.glb", "x": 84.5, "y": 16.4, "z": 20.8, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 72.0, "y": 16.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 88.0, "y": 16.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 22.1, "y": 138.1, "z": 33.7, "yaw": 16},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 92.0, "z": 57.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 60.0, "z": 41.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 44.0, "y": 16.4, "z": 17.5, "yaw": 0, "wall": "N"},
+  {"file": "wall_things/Landscape.glb", "x": 16.4, "y": 112.0, "z": 30.9, "yaw": 90, "wall": "W", "size": 1.15},
+  {"file": "town_furniture/Wood_Box.glb", "x": 20.1, "y": 67.6, "z": 32.1, "yaw": 0},
+  {"file": "massan_deco/Paper_Note.glb", "x": 116.0, "y": 16.4, "z": 37.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 100.0, "y": 16.4, "z": 21.5, "yaw": 0, "wall": "N"},
+  {"file": "town_furniture/Jewel_Frame.glb", "x": 20.8, "y": 85.2, "z": 32.1, "yaw": 45}]
+}

@@ -1,0 +1,109 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The lantern of the lighthouse",
+ "shell": "",
+ "inner": [
+  144,
+  144,
+  288,
+  288
+ ],
+ "dist": 22,
+ "town": 610,
+ "lower": 16,
+ "ways": [
+  {
+   "rect": [
+    176,
+    256,
+    18,
+    34
+   ],
+   "z": [
+    -60,
+    -6
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 626
+  }
+ ],
+ "arrive": {
+  "room626": {
+   "at": [
+    168,
+    272
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   168,
+   272
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 152,
+   "y": 232,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Man_Red.glb",
+   "x": 248,
+   "y": 152,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0239",
+    "023A"
+   ],
+   "yes": [
+    "023B"
+   ],
+   "no": [
+    "023C"
+   ]
+  },
+  "1": {
+   "lines": [
+    "023F",
+    "0240",
+    "0241"
+   ]
+  }
+ },
+ "still": 0.35,
+ "open": true,
+ "windows": [],
+ "pieces": [
+  {"file": "sun_lantern/Lantern_Room.glb", "x": 216, "y": 216, "z": 0, "yaw": 0}]
+}
