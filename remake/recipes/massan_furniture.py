@@ -14,42 +14,7 @@ add(HP.log_shelf("Shelf", 32, 34, (2.4, 17.0), contents=((2.4, HP.lower_things),
 add(HP.log_shelf("Shelf_Tall", 32, 50, (2.4, 18.0, 33.5), contents=((2.4, HP.lower_things), (18.0, HP.upper_things), (33.5, HP.upper_things)), seed=5))
 
 # ---------- straw bed: head at the north end (+y), blanket over the rest ----------
-def bed():
-    P = Piece("Straw_Bed", 8); g = P.rng; W, L = 32.0, 48.0; f = [g.uniform(0, 6.28) for _ in range(8)]
-    def outline(t, grow):    # rounded rectangle, t 0..1
-        a = tau * t; c, s = math.cos(a), math.sin(a); k = 1 / (abs(c) ** 7 + abs(s) ** 7) ** (1 / 7); return Vector(((W / 2 + grow) * c * k, (L / 2 + grow) * s * k, 0))
-    def top(x, y): head = 1 / (1 + math.exp(-(y - 14.5) * 0.9)); return 13.2 + 5.2 * head * (1 - 0.35 * (x / 16) ** 2) + 0.35 * math.sin(x * 0.5 + f[0]) + 0.3 * math.sin(y * 0.45 + f[1])
-    n = 96; rows = []; uvs = []
-    for q, gr in ((0.0, -1.2), (0.12, -0.3), (0.35, 0.1), (0.62, -0.2), (0.85, -0.9), (0.97, -1.9)):
-        row = []; uv = []
-        for j in range(n + 1):
-            p = outline((j % n) / n, gr - 0.4 + 0.45 * math.sin(9 * tau * j / n + 7 * q + f[2]) + 0.3 * math.sin(23 * tau * j / n + f[3])); p.z = q * top(p.x, p.y); row.append(p); uv.append((j / n * 5, p.z / 32))
-        rows.append(row); uvs.append(uv)
-    for k in (0.92, 0.78, 0.55, 0.3, 0.02):
-        row = [Vector((p.x * k, p.y * k, top(p.x * k, p.y * k))) for p in rows[5]]; rows.append(row); uvs.append([(p.x / 32, p.y / 32) for p in row])
-    P.grid(rows[:6], uvs[:6], P.m("straw")); uvs[5] = [(p.x / 32, p.y / 32) for p in rows[5]]; P.grid(rows[5:], uvs[5:], P.m("straw"))
-    s = P.m("straw")
-    def blade(p, d, L_, w, sag):   # one loose straw, thin three sided stalk
-        p = Vector(p); d = Vector(d).normalized(); q = [p, p + d * L_ * 0.5 - Vector((0, 0, sag * 0.3)), p + d * L_ - Vector((0, 0, sag))]
-        for v in q: v.z = max(v.z, 0.12)
-        P.tube(q, [w, w * 0.9, w * 0.35], P.m("straw1" if g.random() < 0.6 else "straw2"), 3, caps=False, vlen=30)
-    for k in range(430):          # round the foot and the sides
-        t = g.uniform(0, 1); o = outline(t, -0.7); z = g.uniform(0.5, 11.5); nrm = Vector((o.x / W, o.y / L, 0)).normalized(); side = Vector((-nrm.y, nrm.x, 0)); blade((o.x, o.y, z), side * g.choice((-1, 1)) * g.uniform(0.7, 1.4) + nrm * g.uniform(0.12, 0.5) + Vector((0, 0, g.uniform(-0.45, 0.45))), g.uniform(4, 8), g.uniform(0.17, 0.27), g.uniform(0, 1.2))
-    for k in range(330):          # the head end
-        x, y = g.uniform(-14.5, 14.5), g.uniform(13.5, 23); blade((x, y, top(x, y) - 0.1), (g.normal(0, 1), g.normal(0, 0.8), g.uniform(-0.05, 0.28)), g.uniform(4, 8), g.uniform(0.17, 0.27), g.uniform(0, 1.0))
-    # blanket: lies on the straw, hangs over the two sides and the foot end
-    X0, X1, Y0, Y1 = -W / 2 - 3.2, W / 2 + 3.2, -L / 2 - 3.2, 14.6; nx, ny = 48, 60; bl = P.m("blanket")
-    def drape(u, v, off):
-        x = X0 + (X1 - X0) * u; y = Y0 + (Y1 - Y0) * v; e = 0.5 * math.sin(5 * tau * v + f[4]) + 0.35 * math.sin(3 * tau * u + f[5]); hx = W / 2 - 0.9; hy = L / 2 - 0.9; dx = max(0, abs(x) - hx); dy = max(0, -hy - y); z = top(max(-hx, min(hx, x)), max(-hy, min(y, 11.0))) + 0.55 + 0.28 * math.sin(x * 0.33 + f[6]) * math.sin(y * 0.28 + f[7])
-        if dx > 0: z -= dx * 1.25 + (0.25 * e if dx > 2 else 0); x = math.copysign(hx + 1.15 * math.sin(min(1.45, dx)) + 0.25 * math.sin(y * 0.9 + f[2]) * min(1, dx / 2), x)
-        if dy > 0: z -= dy * 1.25 + (0.25 * e if dy > 2 else 0); y = -hy - 1.15 * math.sin(min(1.45, dy)) - 0.25 * math.sin(x * 0.9 + f[3]) * min(1, dy / 2)
-        if v > 0.93: z += 0.55 * math.sin(math.pi * (v - 0.93) / 0.07)      # turned over hem at the head
-        return Vector((x, y, z + off))
-    A = [[drape(i / nx, j / ny, 0.0) for i in range(nx + 1)] for j in range(ny + 1)]; U = [[(i / nx * 2.4, j / ny * 2.7) for i in range(nx + 1)] for j in range(ny + 1)]; P.grid(A, U, bl)
-    ed = [(0, i) for i in range(nx)] + [(j, nx) for j in range(ny)] + [(ny, i) for i in range(nx, 0, -1)] + [(j, 0) for j in range(ny, 0, -1)]; ed.append(ed[0])
-    P.grid([[A[j][i] * 1.0 - Vector((0.028 * A[j][i].x, 0.02 * A[j][i].y, 0.5 if 0 < i < nx or j == ny else 0.1)) for j, i in ed], [A[j][i] for j, i in ed]], [[U[j][i] for j, i in ed]] * 2, bl)
-    return P.done(sharp=60)
-add(bed())
+add(HP.straw_bed("Straw_Bed"))
 
 add(HP.plank_block("Plank_Chest", 32, 32, 32, "x", 5, 4, seed=11).done())
 add(HP.plank_block("Plank_Bench_5", 80, 16, 16, "x", 9, 2, seed=12).done())

@@ -936,3 +936,11 @@ FINAL = with material, approved by the user.
 - CHESTS: the lock looks into the room (user: 'steht verkehrt rum'): entity orient 0 / 1 / 2 / 3 -> yaw 0 / 270 / 180 / 90 (people: 180 / 90 / 0 / 270).
 - Entity type 51 (`madame_yard` in ENTITIES.md) is the man with the eye patch = castle_folk/Shopkeeper. Sleepers (109) are Man_Brown laid on the nearest bed.
 - Waiting for the user's OK before they go into `game_models.py`: town_rooms, room_things, steel_breast. LOCAL until then; `Weg_Godot.sh` builds what is missing. Test aids: LANDSTALKER_GODOT_GOLD, LANDSTALKER_GODOT_ARMOUR, _START = x,y,height.
+
+## The houses of Gumi from inside (`recipes/gumi_things.py`, `recipes/massan_rooms.py`, `tools/furnish_log.py`; 2026-12-23; user watched the pictures, NOT played yet)
+- 604 (bunk bed, Life Stock chest on top), 605 (fire, Idol Stone on the shelf, Life Stock chest), 606; 607 church, 608 inn, 609 bedrooms are pixel for pixel the maps and pictures of Massan's 597 598 600: shells and pieces are taken over, people, texts (story stage 5), wares and prices are Gumi's.
+- `furnish_log.py`: wall pieces are found by cutting Massan's pieces out of their rooms (place known) and searching them in the palette numbers of the new room (`--walls` prints the finds); ropes measured by their orange pixels (every 8 units); furniture by hand.
+- Bunk_Bed 32 x 48, lying surface 48 (height map); Bunk_Ladder: rungs every 5 units = the grip of the clips ClimbUp / ClimbDown (drawn are six wider ones), posts end at 54.
+- IDOL STONE (item $31, entity 241): horned stone head with red eyes, from the item icon (sprite graphic $23). In the original it is used in room 433 ($01B1) at x <= 15, y 25..27: rumble, a door opens (`ItemUseIdolStone $008AC4`, `PostUseIdolStone $008C8E`). Room 433 is not in the remake yet: Nigel keeps it in the bag.
+- `homeprops.straw_bed` = the bed of massan_furniture as a shared builder.
+- Waiting for the user's OK before gumi_things and Room604..606 go into `game_models.py`.

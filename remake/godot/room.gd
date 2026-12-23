@@ -1,4 +1,4 @@
-extends "res://lock.gd"
+extends "res://climb.gd"
 # A room of a house from inside (2026-12-22, first one: 593 = house A of Massan). Everything that differs from room to room is in rooms/room<N>.json;
 # the walk data comes from tools/room_cells.py <N> (the user's ROM, local). Which room: journey "room", for tests LANDSTALKER_GODOT_ROOM=<N>.
 # The original always looks from the south east and has only the two walls at the back. Here the camera turns freely: all four walls exist and
@@ -12,7 +12,8 @@ const NO_BEAM := 8                    # things that stand right before a window 
 
 const Chest := preload("res://chest.gd")
 const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found EkeEke."},           # string $11 of the original: "Found <item>."
-	"life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."}}
+	"life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."},
+	"idol_stone": {"file": "gumi_things/Idol_Stone.glb", "text": "Found Idol Stone."}}
 
 # ---- people of the rooms made by tools/furnish.py: "people" in the JSON (model, place, face, how it moves, talk number); the rooms of Massan take theirs from the room table (massan.gd) ----
 func _setup_npcs(base: String, cells_path: String) -> void:
@@ -96,7 +97,7 @@ func _build_light() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.90, 0.76)
 	sun.light_energy = 0.85 if spec.has("fire") else 1.25   # without a fire the daylight has to do more
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not light_off.has("sunshadow")
 	sun.light_angular_distance = 0.0
 	sun.directional_shadow_max_distance = 40.0
 	sun.shadow_blur = 2.5
@@ -606,6 +607,7 @@ func _ready() -> void:
 	_setup_audio(base)
 	_setup_talk()
 	_setup_chests(base, missing)
+	ladders = [spec.ladder] if spec.has("ladder") else []
 	var i: Dictionary = spec.get("arrive", {}).get(journey.get("from", ""), spec.in)      # from another room (stairs) or through the door
 	_arrive(Vector2(i.at[0], i.at[1]), Vector2(i.dir[0], i.dir[1]), int(i.passes))
 	pos.z = i.get("z", 0.0)
@@ -651,6 +653,21 @@ func _setup_chests(base: String, missing: Array) -> void:
 		c.position = _at(e.x, e.y, e.get("z", 0.0))
 		c.rotation_degrees.y = e.yaw
 		c.set_meta("at", Vector2(e.x, e.y))
+		c.set_meta("z", float(e.get("z", 0.0)))
+		chests.append(c)
+		texts["found_" + e.item] = {"t": ITEMS[e.item].text}
+	for e in spec.get("take", []):         # a thing that lies about without a chest: X takes it like the content of one
+		var n := _model(base, {"file": e.file})
+		if n == null:
+			missing.append(e.file)
+			continue
+		var c := Chest.new()
+		world.add_child(c)
+		c.setup_bare(n, e.item, known.get(_chest_key(chests.size()), "") == "empty")
+		c.position = _at(e.x, e.y, e.get("z", 0.0))
+		c.rotation_degrees.y = e.yaw
+		c.set_meta("at", Vector2(e.x, e.y))
+		c.set_meta("z", float(e.get("z", 0.0)))
 		chests.append(c)
 		texts["found_" + e.item] = {"t": ITEMS[e.item].text}
 	var w := base.path_join("sounds/found.wav")          # the piece of the original ($05), tools/game_sounds.py
@@ -665,7 +682,7 @@ func _chest_ahead() -> Chest:
 	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 16.0
 	for c in chests:
 		var d: Vector2 = c.get_meta("at") - front
-		if c.state != "empty" and absf(d.x) < 14.0 and absf(d.y) < 14.0 and pos.z < 8.0:
+		if c.state != "empty" and absf(d.x) < 14.0 and absf(d.y) < 14.0 and absf(pos.z - c.get_meta("z")) < (36.0 if c.bare else 8.0) and grounded:
 			return c
 	return null
 

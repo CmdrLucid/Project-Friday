@@ -1,0 +1,153 @@
+{
+ "note": "made by tools/furnish_log.py and the user's ROM; do not edit by hand",
+ "title": "The house with the idol",
+ "shell": "massan_rooms/Room605",
+ "inner": [
+  32,
+  32,
+  144,
+  144
+ ],
+ "town": 601,
+ "windows": [
+  [
+   "W",
+   113,
+   127,
+   24,
+   48,
+   0.6
+  ],
+  [
+   "N",
+   97,
+   111,
+   24,
+   48,
+   0.4
+  ]
+ ],
+ "out": {
+  "rect": [
+   154,
+   78,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   168,
+   88.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "fire": [
+  96,
+  10,
+  96
+ ],
+ "take": [
+  {
+   "item": "idol_stone",
+   "file": "gumi_things/Idol_Stone.glb",
+   "x": 40,
+   "y": 40.5,
+   "z": 34.1,
+   "yaw": 20
+  }
+ ],
+ "people": [
+  {
+   "file": "massan_contrast/massan_villager/gumi/Gumi.glb",
+   "x": 72,
+   "y": 88,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "massan_contrast/massan_woman/Gumi.glb",
+   "x": 72,
+   "y": 120,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "01E0",
+    "01E1"
+   ]
+  },
+  "1": {
+   "lines": [
+    "01E3"
+   ]
+  }
+ },
+ "chests": [
+  {
+   "item": "life_stock",
+   "x": 72,
+   "y": 136,
+   "z": 0,
+   "yaw": 90
+  }
+ ],
+ "solid": [
+  [
+   4,
+   8,
+   14
+  ]
+ ],
+ "pieces": [
+  {"file": "massan_furniture/Straw_Bed.glb", "x": 48.5, "y": 120, "yaw": 0},
+  {"file": "gumi_things/Shelf_48.glb", "x": 56, "y": 40.4, "yaw": 0},
+  {"file": "massan_furniture/Sack.glb", "x": 88.5, "y": 42.3, "yaw": 20},
+  {"file": "massan_stone/Boulder.glb", "x": 105, "y": 42, "yaw": 0},
+  {"file": "massan_inn_church/Mat_64.glb", "x": 97, "y": 97, "yaw": 0},
+  {"file": "massan_furniture/Fire_Pit.glb", "x": 96, "y": 96, "z": 0.5, "yaw": 0},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 72.5, "y": 37.6, "z": 34.1, "yaw": 0},
+  {"file": "massan_deco/Glass_Ball.glb", "x": 64.5, "y": 45, "z": 34.1, "yaw": 0},
+  {"file": "massan_deco/Glass_Ball.glb", "x": 69.5, "y": 43.4, "z": 34.1, "yaw": 0},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 56, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 88, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 136, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 32.4, "y": 59.4, "z": 40.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 32.4, "y": 132, "z": 20.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Mask.glb", "x": 32.4, "y": 71.5, "z": 29.7, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Mask.glb", "x": 32.4, "y": 87.5, "z": 29.7, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Shield_Round.glb", "x": 32.4, "y": 72.5, "z": 0.6, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Fringe_Hanging.glb", "x": 32.4, "y": 111.6, "z": 39, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 34.0, "y": 51, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 40, "y": 32.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 104, "y": 32.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 136, "y": 32.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 55.8, "y": 32.4, "z": 34.2, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 76, "y": 32.4, "z": 48.6, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Shield_Round.glb", "x": 88, "y": 32.4, "z": 32, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 92, "y": 32.4, "z": 16.6, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Fringe_Hanging.glb", "x": 124.3, "y": 32.4, "z": 41, "yaw": 0, "wall": "N", "size": 0.88},
+  {"file": "massan_household/Spear_Short.glb", "x": 114.5, "y": 34.0, "z": 0, "yaw": 0, "wall": "N"},
+  {"file": "massan_household/Spear_Short.glb", "x": 122.5, "y": 34.0, "z": 0, "yaw": 0, "wall": "N"},
+  {"file": "massan_household/Spear_Short.glb", "x": 130.5, "y": 34.0, "z": 0, "yaw": 0, "wall": "N"}]
+}

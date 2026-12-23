@@ -1,0 +1,125 @@
+{
+ "note": "made by tools/furnish_log.py and the user's ROM; do not edit by hand",
+ "title": "House in Gumi",
+ "shell": "massan_rooms/Room606",
+ "inner": [
+  32,
+  32,
+  144,
+  144
+ ],
+ "town": 601,
+ "windows": [
+  [
+   "W",
+   49,
+   63,
+   24,
+   48,
+   0.6
+  ],
+  [
+   "N",
+   65,
+   79,
+   24,
+   48,
+   0.4
+  ],
+  [
+   "N",
+   113,
+   127,
+   24,
+   48,
+   0.4
+  ]
+ ],
+ "out": {
+  "rect": [
+   78,
+   154,
+   20,
+   30
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   88.0,
+   168
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "massan_contrast/massan_villager/gumi/Gumi.glb",
+   "x": 88,
+   "y": 56,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "massan_contrast/massan_woman/Gumi.glb",
+   "x": 136,
+   "y": 104,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "01E7"
+   ]
+  },
+  "1": {
+   "lines": [
+    "01E9"
+   ]
+  }
+ },
+ "pieces": [
+  {"file": "massan_furniture/Straw_Bed.glb", "x": 48.5, "y": 56, "yaw": 0},
+  {"file": "massan_furniture/Shelf.glb", "x": 40.4, "y": 96, "yaw": 90},
+  {"file": "massan_furniture/Jar.glb", "x": 41, "y": 121, "yaw": 20},
+  {"file": "gumi_things/Low_Shelf_2.glb", "x": 80, "y": 40.4, "yaw": 0},
+  {"file": "massan_furniture/Sack.glb", "x": 105, "y": 42, "yaw": -150},
+  {"file": "gumi_things/Mat_32x48.glb", "x": 96, "y": 88.5, "yaw": 0},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 69.5, "y": 37, "z": 16.1, "yaw": 0},
+  {"file": "massan_deco/Glass_Ball.glb", "x": 76.5, "y": 44, "z": 16.1, "yaw": 0},
+  {"file": "massan_deco/Wooden_Figure.glb", "x": 82, "y": 40.5, "z": 16.1, "yaw": 25},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 89, "y": 38, "z": 16.1, "yaw": 70},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 40, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 56, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 120, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 32.4, "y": 68.6, "z": 28.2, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 34.0, "y": 101, "z": 34.1, "yaw": 90, "wall": "W", "size": 0.7},
+  {"file": "massan_deco/Shield_Round.glb", "x": 32.4, "y": 90, "z": 34.1, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Mask.glb", "x": 32.4, "y": 119.5, "z": 29.7, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 34.0, "y": 133, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 72, "y": 32.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 120, "y": 32.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 136, "y": 32.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Fringe_Hanging.glb", "x": 53, "y": 32.4, "z": 39, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 85.5, "y": 32.4, "z": 44.6, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 103.8, "y": 32.4, "z": 32, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 140, "y": 32.4, "z": 24.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Mask.glb", "x": 117, "y": 32.4, "z": 0.5, "yaw": 0, "wall": "N"}]
+}

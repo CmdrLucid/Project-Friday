@@ -1,0 +1,148 @@
+{
+ "note": "made by tools/furnish_log.py and the user's ROM; do not edit by hand",
+ "title": "The house with the bunk bed",
+ "shell": "massan_rooms/Room604",
+ "inner": [
+  208,
+  208,
+  320,
+  320
+ ],
+ "town": 601,
+ "windows": [
+  [
+   "W",
+   257,
+   271,
+   24,
+   48,
+   0.6
+  ],
+  [
+   "N",
+   257,
+   271,
+   24,
+   48,
+   0.4
+  ],
+  [
+   "N",
+   289,
+   303,
+   24,
+   48,
+   0.4
+  ]
+ ],
+ "out": {
+  "rect": [
+   254,
+   330,
+   20,
+   30
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   264.0,
+   344
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "ladder": {
+  "x": 232,
+  "y": 242.3,
+  "dir": [
+   0,
+   -1
+  ],
+  "top": 48
+ },
+ "people": [
+  {
+   "file": "massan_contrast/massan_villager/gumi/Gumi.glb",
+   "x": 232,
+   "y": 296,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "massan_contrast/massan_woman/Gumi.glb",
+   "x": 280,
+   "y": 232,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "01E4"
+   ]
+  },
+  "1": {
+   "lines": [
+    "01E6"
+   ]
+  }
+ },
+ "chests": [
+  {
+   "item": "life_stock",
+   "x": 216,
+   "y": 216,
+   "z": 48,
+   "yaw": 0
+  }
+ ],
+ "solid": [
+  [
+   13,
+   13,
+   62
+  ]
+ ],
+ "pieces": [
+  {"file": "gumi_things/Bunk_Bed.glb", "x": 232, "y": 224, "yaw": 90},
+  {"file": "gumi_things/Bunk_Ladder.glb", "x": 232, "y": 242.3, "yaw": 0},
+  {"file": "massan_inn_church/Plank_Box_1.glb", "x": 215.6, "y": 248.6, "yaw": 0, "stretch": [0.86, 1, 1]},
+  {"file": "massan_inn_church/Plank_Box_1.glb", "x": 248.4, "y": 248.6, "yaw": 0, "stretch": [0.86, 1, 1]},
+  {"file": "massan_furniture/Shelf.glb", "x": 216.4, "y": 304, "yaw": 90},
+  {"file": "massan_deco/Stone_Idol.glb", "x": 215.5, "y": 310.5, "z": 34.1, "yaw": 60},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 219, "y": 299, "z": 34.1, "yaw": 30},
+  {"file": "massan_furniture/Jar.glb", "x": 264.5, "y": 217.5, "yaw": 20},
+  {"file": "massan_furniture/Jar.glb", "x": 280.5, "y": 217.5, "yaw": 140},
+  {"file": "massan_furniture/Jar.glb", "x": 296.5, "y": 217.5, "yaw": 260},
+  {"file": "gumi_things/Mat_64x48.glb", "x": 272, "y": 280, "yaw": 0},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 208.4, "y": 216, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 208.4, "y": 248, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 208.4, "y": 312, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 208.4, "y": 283.4, "z": 40.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Shield_Round.glb", "x": 208.4, "y": 248, "z": 16, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 210.0, "y": 267.7, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 216, "y": 208.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 232, "y": 208.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 296, "y": 208.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 263.8, "y": 208.4, "z": 49, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 276.6, "y": 208.4, "z": 20.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 316, "y": 208.4, "z": 32.6, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Mask.glb", "x": 311.5, "y": 208.4, "z": 0.5, "yaw": 0, "wall": "N"}]
+}

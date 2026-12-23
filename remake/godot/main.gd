@@ -320,7 +320,7 @@ func _load_glb(path: String) -> Node3D:
 		return null
 	var cdir := OS.get_environment("HOME") + "/.landstalker_remake/godot_cache"
 	DirAccess.make_dir_recursive_absolute(cdir)
-	var key := "full_tracks_" + path.replace(OS.get_environment("HOME"), "").replace("/", "_").replace(".glb", ".scn")
+	var key := "relief_" + path.replace(OS.get_environment("HOME"), "").replace("/", "_").replace(".glb", ".scn")
 	var cpath := cdir + "/" + key
 	if FileAccess.file_exists(cpath) and FileAccess.get_modified_time(cpath) >= FileAccess.get_modified_time(path):
 		var ps := ResourceLoader.load(cpath, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
@@ -330,9 +330,11 @@ func _load_glb(path: String) -> Node3D:
 			return ps.instantiate() as Node3D
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
-	if doc.append_from_file(path, st) != OK:
+	# 8 = EditorSceneFormatImporter.IMPORT_GENERATE_TANGENT_ARRAYS: our glb files carry no tangents, without them a normal map (walls, rock, floors) is lit from random sides
+	if doc.append_from_file(path, st, 8) != OK:
 		push_warning("cannot read: " + path)
 		return null
+	_drop_false_relief(st)
 	# A constant bone track can reset the previous clip's pose (e.g. the sword after Slash).
 	var n := doc.generate_scene(st, 60.0, false, false) as Node3D
 	if n:
@@ -343,6 +345,19 @@ func _load_glb(path: String) -> Node3D:
 		if reusable:
 			prop_scenes[path] = pk
 	return n
+
+func _drop_false_relief(st: GLTFState) -> void:
+	# The bears and villagers (recipes/massan_bear01.py and its children) use their colour picture as height of a bump node; Blender's exporter
+	# then writes the COLOUR picture as normal map. Read as directions it lights fur and cloth from wrong sides (user 2026-12-23: dark blotches on faces and shoulders).
+	var mats: Array = st.materials
+	var j: Array = st.json.get("materials", [])
+	var tex: Array = st.json.get("textures", [])
+	for i in mini(mats.size(), j.size()):
+		var c = j[i].get("pbrMetallicRoughness", {}).get("baseColorTexture")
+		var n = j[i].get("normalTexture")
+		if c != null and n != null and tex[int(c.index)].get("source") == tex[int(n.index)].get("source") and mats[i] is BaseMaterial3D:
+			(mats[i] as BaseMaterial3D).normal_enabled = false
+			(mats[i] as BaseMaterial3D).normal_texture = null
 
 func _own(root: Node, n: Node) -> void:
 	for c in n.get_children():

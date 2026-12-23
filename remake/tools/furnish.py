@@ -61,6 +61,27 @@ def find(n):
         if not any(same(f[1], g[1]) and abs(f[2] - g[2]) < 26 and abs(f[3] - g[3]) < 20 if f[1][:3] == "win" or g[1][:3] == "win" else same(f[1], g[1]) and abs(f[2] - g[2]) < 8 and abs(f[3] - g[3]) < 8 for g in keep): keep.append(f)
     return keep, U0, V0
 
+def folk_in(n, J, cells, beds=(), base=0, stage=None):
+    """people, what they say, wares, chests and vases of a room (also for tools/furnish_log.py)"""
+    X0, Y0, X1, Y1 = J["inner"]; beds = list(beds)
+    # ---- people, texts, wares
+    talk = room_talk.read(ROMB, n, stage); talk.update({k: {"lines": v} for k, v in SAYS.get(n, {}).items()}); ents = roomgraph.read(ROMB)["entities"].get(n, []); folk = []; wares = []; chests = []; lifts = []; says = {}; nr = 0;
+    for e_ in ents:
+        x = 16 * (e_["x"] - 12) + 8 + (8 if e_["half_x"] else 0); y = 16 * (e_["y"] - 12) + 8 + (8 if e_["half_y"] else 0); t = e_["type"]; cell = cells.get((e_["x"] - 12, e_["y"] - 12)); z = 16 * (cell["h"] if cell else e_["z"]) - 16 * base
+        if t in WARE:
+            name, f, s = WARE[t]; wares.append((t, {"item": name, "file": f + ".glb", "x": x, "y": y, "z": round(z + .1, 1), "yaw": [180, 90, 0, 270][e_["orient"]] if t in BOOK else (20 if t == 229 else 0), "size": s}))
+        elif t == 18: chests.append([x, y, z, [0, 270, 180, 90][e_["orient"]]])      # the lock looks into the room (user 2026-12-23), as in Massan
+        elif t == 19: lifts.append({"item": "ball", "file": "room_things/Ball.glb", "x": x, "y": y, "z": z, "yaw": 0})
+        elif t == 17: lifts.append({"item": "vase", "file": "massan_household/Vase.glb", "x": x, "y": y, "z": z, "yaw": (x * 7) % 360})
+        elif t in PEOPLE and X0 - 1 < x < X1 + 1 and Y0 - 1 < y < Y1 + 1 and (n, t) not in ((710, 110), (707, 110)):
+            f, h = PEOPLE[t]; mode = "stand" if t in (109, 41, 4) or e_["speed"] == 0 or e_["behaviour"] == 0 else "stroll" if e_["behaviour"] in (1, 121) else "stand"; dl = e_["dialogue"]
+            o = {"file": f, "x": x, "y": y, "z": z, "face": [180, 90, 0, -90][e_["orient"]], "mode": mode, "tall": h, "speed": e_["speed"], "talk": dl}
+            if t == 109: q = min(beds, key=lambda b: abs(b[0] - x) + abs(b[1] - y)); beds.remove(q); o.update(x=q[0], y=q[1], z=14.0, face=q[2], lie=True)
+            folk.append(o)
+            if dl in talk and talk[dl]["lines"]: says[str(dl)] = {k: v for k, v in talk[dl].items() if k in ("lines", "yes", "no") and v}
+    J["people"] = folk; J["talk"] = says
+    return wares, chests, lifts
+
 def furnish(n):
     d = ROOMS[n]; a, b, c, e = d["inner"]; X0, Y0, X1, Y1 = 16 * a, 16 * b, 16 * c + 16, 16 * e + 16; base = d.get("base", 0); J = {"note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand", "title": d["title"], "shell": "town_rooms/Room%d" % n, "inner": [X0, Y0, X1, Y1], "dist": d.get("dist", 15.5), "town": d["town"]}
     if base: J["lower"] = 16 * base
@@ -115,22 +136,7 @@ def furnish(n):
         J["ways"] = [{"rect": [w["zone"][0], w["zone"][1], w["zone"][2] - w["zone"][0], w["zone"][3] - w["zone"][1]], "z": list(w.get("zz", (-6, 6))), "dir": [-w["dir"][0], -w["dir"][1]], "room": w["room"]} for w in d["ways"]]
         J["arrive"] = {"room%d" % w["room"]: {"at": [8 * int(w["at"][0] // 8), 8 * int(w["at"][1] // 8)], "z": w["z"], "dir": list(w["dir"]), "passes": 16} for w in d["ways"]}
         if "in" not in J: J["in"] = next(iter(J["arrive"].values()))
-    # ---- people, texts, wares
-    talk = room_talk.read(ROMB, n); talk.update({k: {"lines": v} for k, v in SAYS.get(n, {}).items()}); ents = roomgraph.read(ROMB)["entities"].get(n, []); folk = []; wares = []; chests = []; lifts = []; says = {}; nr = 0; cells = pic(n)[3]
-    for e_ in ents:
-        x = 16 * (e_["x"] - 12) + 8 + (8 if e_["half_x"] else 0); y = 16 * (e_["y"] - 12) + 8 + (8 if e_["half_y"] else 0); t = e_["type"]; cell = cells.get((e_["x"] - 12, e_["y"] - 12)); z = 16 * (cell["h"] if cell else e_["z"]) - 16 * base
-        if t in WARE:
-            name, f, s = WARE[t]; wares.append((t, {"item": name, "file": f + ".glb", "x": x, "y": y, "z": round(z + .1, 1), "yaw": [180, 90, 0, 270][e_["orient"]] if t in BOOK else (20 if t == 229 else 0), "size": s}))
-        elif t == 18: chests.append([x, y, z, [0, 270, 180, 90][e_["orient"]]])      # the lock looks into the room (user 2026-12-23), as in Massan
-        elif t == 19: lifts.append({"item": "ball", "file": "room_things/Ball.glb", "x": x, "y": y, "z": z, "yaw": 0})
-        elif t == 17: lifts.append({"item": "vase", "file": "massan_household/Vase.glb", "x": x, "y": y, "z": z, "yaw": (x * 7) % 360})
-        elif t in PEOPLE and X0 - 1 < x < X1 + 1 and Y0 - 1 < y < Y1 + 1 and (n, t) not in ((710, 110), (707, 110)):
-            f, h = PEOPLE[t]; mode = "stand" if t in (109, 41, 4) or e_["speed"] == 0 or e_["behaviour"] == 0 else "stroll" if e_["behaviour"] in (1, 121) else "stand"; dl = e_["dialogue"]
-            o = {"file": f, "x": x, "y": y, "z": z, "face": [180, 90, 0, -90][e_["orient"]], "mode": mode, "tall": h, "speed": e_["speed"], "talk": dl}
-            if t == 109: q = min(beds, key=lambda b: abs(b[0] - x) + abs(b[1] - y)); beds.remove(q); o.update(x=q[0], y=q[1], z=14.0, face=q[2], lie=True)
-            folk.append(o)
-            if dl in talk and talk[dl]["lines"]: says[str(dl)] = {k: v for k, v in talk[dl].items() if k in ("lines", "yes", "no") and v}
-    J["people"] = folk; J["talk"] = says
+    cells = pic(n)[3]; wares, chests, lifts = folk_in(n, J, cells, beds, base)
     if "still" in d or d.get("menagerie"): J["still"] = d.get("still", .5)
     if d["style"] == "open": J["shell"] = ""; J["open"] = True
     ce = [(k[0], k[1]) for k, v in cells.items() if v["ft"] == 0x0E]
@@ -142,7 +148,7 @@ def furnish(n):
     J["windows"] = []
     with open(os.path.join(OUT, "room%d.json" % n), "w") as f:
         head = {k: v for k, v in J.items() if k != "pieces"}; s = json.dumps(head, ensure_ascii=False, indent=1); f.write(s[:-2] + ',\n "pieces": [\n' + ",\n".join("  " + json.dumps(p) for p in pcs) + "]\n}\n")
-    print("room %d %-28s %3d pieces, %d people, %d texts, %d wares%s%s" % (n, d["title"], len(pcs), len(folk), len(says), len(wares), ", chest " + J["chests"][0]["item"] if chests else "", ", not placed: " + " ".join(lost) if lost else ""))
+    print("room %d %-28s %3d pieces, %d people, %d texts, %d wares%s%s" % (n, d["title"], len(pcs), len(J["people"]), len(J["talk"]), len(wares), ", chest " + J["chests"][0]["item"] if chests else "", ", not placed: " + " ".join(lost) if lost else ""))
 
 SHOPS = 0x24D34; SPECIAL = 0x24ACE
 def script(b, v, n=4):

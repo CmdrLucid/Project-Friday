@@ -15,6 +15,9 @@ var thing: Node3D
 var glow: OmniLight3D
 var to := Vector3.ZERO                # place over Nigel's head, in the space of the parent
 var home := Transform3D.IDENTITY
+var small := 0.52                     # size of the thing inside its chest
+var big := 0.72                       # and over his head
+var bare := false                     # no chest: the thing lies there by itself (the Idol Stone in Gumi, room 605)
 
 func setup(box: Node3D, top: Node3D, inside: Node3D, what: String, taken: bool, opened: bool) -> void:
 	item = what
@@ -38,6 +41,20 @@ func setup(box: Node3D, top: Node3D, inside: Node3D, what: String, taken: bool, 
 	state = "empty" if taken else "open" if opened else "closed"
 	thing.visible = state == "open"
 	_lid(1.0 if state != "closed" else 0.0)
+
+func setup_bare(what_node: Node3D, what: String, taken: bool) -> void:
+	item = what
+	bare = true
+	small = 1.0
+	big = 0.85
+	thing = what_node
+	add_child(thing)
+	home = thing.transform
+	state = "empty" if taken else "open"
+	thing.visible = not taken
+	glow = OmniLight3D.new()
+	glow.light_energy = 0.0
+	add_child(glow)
 
 func _lid(k: float) -> void:
 	lid.rotation_degrees.x = -WIDE * k
@@ -71,9 +88,9 @@ func step() -> void:                  # once per logic pass
 			var way := home.origin.lerp(to, t)
 			way.y = lerpf(home.origin.y, to.y, 1.0 - pow(1.0 - minf(f / RISE, 1.0), 2.4))      # first up, out of the box, then over to him
 			thing.position = way
-			thing.scale = Vector3.ONE * lerpf(0.52, 0.72, t)
+			thing.scale = Vector3.ONE * lerpf(small, big, t)
 			thing.rotation.y = t * TAU
-			glow.light_energy = 0.8 * (1.0 - t)
+			glow.light_energy = 0.0 if bare else 0.8 * (1.0 - t)
 			if f >= RISE:
 				state = "shown"
 		"shown":
@@ -81,7 +98,7 @@ func step() -> void:                  # once per logic pass
 			thing.position.y = to.y + 0.7 * sin(f * 0.05)
 		"going":
 			var t := minf(f / GONE, 1.0)
-			thing.scale = Vector3.ONE * 0.72 * (1.0 - t * t) + Vector3.ONE * 0.001
+			thing.scale = Vector3.ONE * big * (1.0 - t * t) + Vector3.ONE * 0.001
 			thing.position.y = to.y - 13.0 * t * t
 			if t >= 1.0:
 				thing.visible = false

@@ -53,7 +53,7 @@ func _nigel() -> void:                # the real figure, walking on the spot
 	var st := GLTFState.new()
 	var f := Look.assets().path_join("game/near").path_join(NIGEL)      # as main.gd _model
 	if not FileAccess.file_exists(f): f = Look.assets().path_join(NIGEL)
-	if not FileAccess.file_exists(f) or doc.append_from_file(f, st) != OK:
+	if not FileAccess.file_exists(f) or doc.append_from_file(f, st, 8) != OK:
 		return
 	var n := doc.generate_scene(st, 60.0, false, false) as Node3D
 	view.add_child(n)

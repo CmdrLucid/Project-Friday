@@ -630,6 +630,11 @@ func _physics_process(_dt: float) -> void:
 	var d := right * mv.x - fwd * mv.y
 	var moving := d.length() > 0.01
 	var airborne := not grounded
+	if _climbing(d, jump):                   # climb.gd: this pass belongs to the ladder
+		_note(false, false)
+		jump_held = jump
+		_pass_done()
+		return
 	if cut != "" and air_f < 0.0:            # a jump attack sets its pass itself
 		cut_f += 1.0
 		if cut_f > CUTS[cut]["end"]:
@@ -805,6 +810,12 @@ func _physics_process(_dt: float) -> void:
 		else:
 			hero_ap.speed_scale = 1.0
 		_pose_hero()
+	_pass_done()
+
+func _climbing(_d: Vector2, _jump: bool) -> bool:     # climb.gd
+	return false
+
+func _pass_done() -> void:            # what every logic pass ends with
 	_update_arc()
 	_update_npcs()
 	_update_label()

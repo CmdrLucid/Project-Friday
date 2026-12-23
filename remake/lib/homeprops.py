@@ -71,6 +71,45 @@ class Piece(Prop):
     def done(self, name=None, sharp=42): o = self.build(sharp); G.export(o, name or self.name); return o
 
 # ---------- things standing in / on the shelves ----------
+def straw_bed(name, W=32.0, L=48.0, z0=0.0, sides=430, tuck=0.0, hang=1.25, P=None, seed=8, fine=1.0, wild=1.0):
+    """bed of straw, head at the north end (+y), blanket over the rest.  z0 = it lies that high, tuck = the straw is narrower than its blanket (bed in a wooden frame), sides = loose straws round the foot, P = add to this piece, fine = share of the blanket's mesh, wild = share of the loose straw at the head, which then lies flatter"""
+    own = P is None; P = P or Piece(name, seed); first = len(P.v); g = P.rng; f = [g.uniform(0, 6.28) for _ in range(8)]
+    def outline(t, grow):    # rounded rectangle, t 0..1
+        a = tau * t; c, s = math.cos(a), math.sin(a); k = 1 / (abs(c) ** 7 + abs(s) ** 7) ** (1 / 7); return Vector(((W / 2 + grow) * c * k, (L / 2 + grow) * s * k, 0))
+    def top(x, y): head = 1 / (1 + math.exp(-(y - (L / 2 - 9.5)) * 0.9)); return 13.2 + 5.2 * head * (1 - 0.35 * (x / 16) ** 2) + 0.35 * math.sin(x * 0.5 + f[0]) + 0.3 * math.sin(y * 0.45 + f[1])
+    n = 96; rows = []; uvs = []
+    for q, gr in ((0.0, -1.2), (0.12, -0.3), (0.35, 0.1), (0.62, -0.2), (0.85, -0.9), (0.97, -1.9)):
+        row = []; uv = []
+        for j in range(n + 1):
+            p = outline((j % n) / n, gr - tuck - 0.4 + 0.45 * math.sin(9 * tau * j / n + 7 * q + f[2]) + 0.3 * math.sin(23 * tau * j / n + f[3])); p.z = q * top(p.x, p.y); row.append(p); uv.append((j / n * 5, p.z / 32))
+        rows.append(row); uvs.append(uv)
+    for k in (0.92, 0.78, 0.55, 0.3, 0.02):
+        row = [Vector((p.x * k, p.y * k, top(p.x * k, p.y * k))) for p in rows[5]]; rows.append(row); uvs.append([(p.x / 32, p.y / 32) for p in row])
+    P.grid(rows[:6], uvs[:6], P.m("straw")); uvs[5] = [(p.x / 32, p.y / 32) for p in rows[5]]; P.grid(rows[5:], uvs[5:], P.m("straw"))
+    s = P.m("straw")
+    def blade(p, d, L_, w, sag):   # one loose straw, thin three sided stalk
+        p = Vector(p); d = Vector(d).normalized(); q = [p, p + d * L_ * 0.5 - Vector((0, 0, sag * 0.3)), p + d * L_ - Vector((0, 0, sag))]
+        for v in q: v.z = max(v.z, 0.12)
+        P.tube(q, [w, w * 0.9, w * 0.35], P.m("straw1" if g.random() < 0.6 else "straw2"), 3, caps=False, vlen=30)
+    for k in range(sides):          # round the foot and the sides
+        t = g.uniform(0, 1); o = outline(t, -0.7); z = g.uniform(0.5, 11.5); nrm = Vector((o.x / W, o.y / L, 0)).normalized(); side = Vector((-nrm.y, nrm.x, 0)); blade((o.x, o.y, z), side * g.choice((-1, 1)) * g.uniform(0.7, 1.4) + nrm * g.uniform(0.12, 0.5) + Vector((0, 0, g.uniform(-0.45, 0.45))), g.uniform(4, 8), g.uniform(0.17, 0.27), g.uniform(0, 1.2))
+    for k in range(int(330 * wild)):          # the head end
+        x, y = g.uniform(-W / 2 + 1.5, W / 2 - 1.5), g.uniform(L / 2 - 10.5, L / 2 - 1); blade((x, y, top(x, y) - 0.1), (g.normal(0, 1), g.normal(0, 0.8), g.uniform(-0.05, 0.28) * wild), g.uniform(4, 8), g.uniform(0.17, 0.27), g.uniform(0, 1.0))
+    # blanket: lies on the straw, hangs over the two sides and the foot end
+    X0, X1, Y0, Y1 = -W / 2 - 3.2, W / 2 + 3.2, -L / 2 - 3.2, L / 2 - 9.4; nx, ny = int(48 * fine), int(60 * fine); bl = P.m("blanket")
+    def drape(u, v, off):
+        x = X0 + (X1 - X0) * u; y = Y0 + (Y1 - Y0) * v; e = 0.5 * math.sin(5 * tau * v + f[4]) + 0.35 * math.sin(3 * tau * u + f[5]); hx = W / 2 - 0.9; hy = L / 2 - 0.9; dx = max(0, abs(x) - hx); dy = max(0, -hy - y); z = top(max(-hx, min(hx, x)), max(-hy, min(y, L / 2 - 13.0))) + 0.55 + 0.28 * math.sin(x * 0.33 + f[6]) * math.sin(y * 0.28 + f[7])
+        if dx > 0: z -= dx * hang + (0.25 * e if dx > 2 else 0); x = math.copysign(hx + 1.15 * math.sin(min(1.45, dx)) + 0.25 * math.sin(y * 0.9 + f[2]) * min(1, dx / 2), x)
+        if dy > 0: z -= dy * hang + (0.25 * e if dy > 2 else 0); y = -hy - 1.15 * math.sin(min(1.45, dy)) - 0.25 * math.sin(x * 0.9 + f[3]) * min(1, dy / 2)
+        if v > 0.93: z += 0.55 * math.sin(math.pi * (v - 0.93) / 0.07)      # turned over hem at the head
+        return Vector((x, y, z + off))
+    A = [[drape(i / nx, j / ny, 0.0) for i in range(nx + 1)] for j in range(ny + 1)]; U = [[(i / nx * 2.4, j / ny * 2.7) for i in range(nx + 1)] for j in range(ny + 1)]; P.grid(A, U, bl)
+    ed = [(0, i) for i in range(nx)] + [(j, nx) for j in range(ny)] + [(ny, i) for i in range(nx, 0, -1)] + [(j, 0) for j in range(ny, 0, -1)]; ed.append(ed[0])
+    P.grid([[A[j][i] * 1.0 - Vector((0.028 * A[j][i].x, 0.02 * A[j][i].y, 0.5 if 0 < i < nx or j == ny else 0.1)) for j, i in ed], [A[j][i] for j, i in ed]], [[U[j][i] for j, i in ed]] * 2, bl)
+    if z0:
+        for k in range(first, len(P.v)): v = P.v[k]; P.v[k] = type(v)((v[0], v[1], v[2] + z0))
+    return P.done(sharp=60) if own else P
+
 def flask(P, x, y, z, k=1.0):    # blue drop flask, grey collar + stopper ring (drawn 6 wide, 12 high)
     c = (x, y, z); P.lathe(c, [(0, 0), (1.6 * k, 0), (2.7 * k, 0.9 * k), (3.15 * k, 2.6 * k), (2.9 * k, 4.3 * k), (1.9 * k, 6.0 * k), (1.1 * k, 7.2 * k), (0.95 * k, 7.9 * k)], P.m("blue"), 20)
     P.lathe(c, [(0.95 * k, 7.6 * k), (1.5 * k, 7.7 * k), (1.55 * k, 8.3 * k), (1.0 * k, 8.6 * k), (0.9 * k, 9.3 * k), (1.7 * k, 9.7 * k), (1.75 * k, 10.2 * k), (1.2 * k, 10.5 * k), (0, 10.6 * k)], P.m("silver"), 16)
@@ -86,7 +125,7 @@ def lower_things(P, W, z, y):    # dark stone, light stone, red bundle
     P.blob((-W * 0.22, y, z + 1.9), 3.6, "darkstone", (1.25, 0.95, 0.72), lump=0.12, flat=True); P.blob((W * 0.04, y - 1.0, z + 1.8), 3.0, "stone", (1.0, 0.9, 0.85), lump=0.14, flat=True)
     P.blob((W * 0.29, y, z + 1.5), 2.9, "red", (1.1, 0.95, 0.72), lump=0.16, flat=True); P.tube([(W * 0.29 + 2.0 * math.cos(a), y + 1.6 * math.sin(a), z + 2.9) for a in np.linspace(0, tau, 13)[:-1]], 0.28, P.m("rope"), 6, closed=True)
 
-def log_shelf(name, W, H, shelves, D=16.0, contents=(), seed=1, back=True):
+def log_shelf(name, W, H, shelves, D=16.0, contents=(), seed=1, back=True, build=True):
     """shelf of the log houses: four light posts, dark side and back boards, light boards; shelves = heights of the shelf tops"""
     P = Piece(name, seed); x0, x1, y0, y1 = -W / 2, W / 2, -D / 2, D / 2; p = 2.0; ht = H - 1.8
     for x in (x0, x1 - p):
@@ -99,6 +138,7 @@ def log_shelf(name, W, H, shelves, D=16.0, contents=(), seed=1, back=True):
     for z in shelves: P.boards("y", y0 + 0.5, y1 - 1.4, 3, (x0 + 1.0, x1 - 1.0), z - 1.4, z, "tan", r=0.3, jit=0.0)
     P.boards("y", y0 - 0.8, y1, 5, (x0 - 0.9, x1 + 0.9), ht, H, "tan", jit=0.35)
     for z, f in contents: f(P, W - 4, z, 0.0)
+    if not build: return P
     return P.done()
 
 def plank_block(name, W, D, H, top_axis, ntop, nside, seed=1, over=0.6, cloth=None):

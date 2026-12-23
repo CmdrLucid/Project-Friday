@@ -1,0 +1,255 @@
+{
+ "note": "made by tools/furnish_log.py: room 598 of Massan again (same map, same picture), people, wares and texts of Gumi; do not edit by hand",
+ "title": "The inn of Gumi",
+ "shell": "massan_rooms/Room598",
+ "inner": [
+  240,
+  176,
+  448,
+  304
+ ],
+ "out": {
+  "rect": [
+   458,
+   254,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   472,
+   264.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "windows": [
+  [
+   "N",
+   257,
+   271,
+   24,
+   48,
+   0
+  ],
+  [
+   "N",
+   321,
+   335,
+   24,
+   48,
+   1.0
+  ]
+ ],
+ "dist": 18,
+ "still": 0.35,
+ "ways": [
+  {
+   "rect": [
+    240,
+    272,
+    14,
+    32
+   ],
+   "z": [
+    72,
+    90
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 609
+  }
+ ],
+ "arrive": {
+  "room609": {
+   "at": [
+    250,
+    288
+   ],
+   "z": 80,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 14
+  }
+ },
+ "town": 601,
+ "people": [
+  {
+   "file": "massan_contrast/massan_woman/Gumi.glb",
+   "x": 296,
+   "y": 216,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "01F3",
+    "01F4"
+   ]
+  }
+ },
+ "shop": {
+  "hello": [
+   "0087"
+  ],
+  "bye": [
+   "0088"
+  ],
+  "thief": [
+   "008E"
+  ],
+  "counter": [
+   304,
+   176,
+   16,
+   96
+  ],
+  "wares": [
+   {
+    "item": "register",
+    "file": "massan_items/Hotel_Register.glb",
+    "x": 329,
+    "y": 184.5,
+    "z": 16.1,
+    "yaw": 20,
+    "size": 1.0,
+    "deal": "night",
+    "price": 20
+   },
+   {
+    "item": "ekeeke",
+    "file": "massan_items/EkeEke.glb",
+    "x": 376,
+    "y": 184,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 15
+   },
+   {
+    "item": "map",
+    "file": "massan_items/Island_Map.glb",
+    "x": 360,
+    "y": 184.6,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 1.0,
+    "deal": "map",
+    "price": 0
+   },
+   {
+    "item": "life_stock",
+    "file": "massan_items/Life_Stock.glb",
+    "x": 392,
+    "y": 200,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 206,
+    "once": true
+   }
+  ],
+  "deals": {
+   "sale": {
+    "show": [
+     "0089"
+    ],
+    "ask": [
+     "008A"
+    ],
+    "yes": [
+     "008B"
+    ],
+    "poor": [
+     "008C"
+    ],
+    "no": [
+     "008D"
+    ]
+   },
+   "night": {
+    "show": [
+     "008F"
+    ],
+    "ask": [
+     "0090"
+    ],
+    "yes": [
+     "0091"
+    ],
+    "after": [
+     "0092"
+    ],
+    "poor": [
+     "0093"
+    ],
+    "no": [
+     "0094"
+    ]
+   },
+   "map": {
+    "show": [
+     "0095"
+    ],
+    "ask": [
+     "0096"
+    ],
+    "yes": [],
+    "poor": [],
+    "no": []
+   }
+  }
+ },
+ "pieces": [
+  {"file": "massan_inn_church/Log_Stairs.glb", "x": 320, "y": 288, "yaw": 90},
+  {"file": "massan_furniture/Shelf.glb", "x": 248.4, "y": 192.8, "yaw": 90},
+  {"file": "massan_deco/Stone_Idol.glb", "x": 249, "y": 201, "z": 34.1, "yaw": 60},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 249.5, "y": 189, "z": 34.1, "yaw": 0},
+  {"file": "massan_deco/Spears.glb", "x": 241.4, "y": 219, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 240.4, "y": 193, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Fringe_Hanging.glb", "x": 240.4, "y": 217, "z": 39, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 240.4, "y": 254.2, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_inn_church/Counter.glb", "x": 312, "y": 224.4, "yaw": 90, "stretch": [1.18, 1, 1]},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 309, "y": 184, "z": 16.3, "yaw": 0},
+  {"file": "massan_deco/Desk_Bell.glb", "x": 312.5, "y": 258, "z": 16.3, "yaw": 0},
+  {"file": "massan_inn_church/Plank_Bench_4.glb", "x": 353, "y": 184.8, "yaw": 0},
+  {"file": "massan_furniture/Shelf.glb", "x": 400.8, "y": 184.4, "yaw": 0},
+  {"file": "massan_deco/Shield_Round.glb", "x": 396, "y": 179.4, "z": 34.1, "yaw": 0},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 408.5, "y": 183, "z": 34.1, "yaw": 0},
+  {"file": "massan_furniture/Jar.glb", "x": 425.8, "y": 185.4, "yaw": 20},
+  {"file": "massan_furniture/Jar.glb", "x": 440.4, "y": 186.8, "yaw": 140},
+  {"file": "massan_inn_church/Mat_Counter.glb", "x": 337.5, "y": 233, "yaw": 0},
+  {"file": "massan_inn_church/Rug_Inn.glb", "x": 433, "y": 265, "yaw": 0},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 257.6, "y": 176.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 273.2, "y": 176.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 352.9, "y": 176.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 392, "y": 176.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 433, "y": 176.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 277, "y": 176.4, "z": 28.4, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Fringe_Hanging.glb", "x": 309.6, "y": 176.4, "z": 39, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 347, "y": 176.4, "z": 24.6, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 380, "y": 176.4, "z": 33, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Mask.glb", "x": 424, "y": 176.4, "z": 37.2, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 436.6, "y": 176.4, "z": 28.4, "yaw": 0, "wall": "N"}]
+}
