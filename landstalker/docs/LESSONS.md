@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-987
-  - 691 entries, newest at the END; the last 12: 975 (2026-12-23, remake only) A tileable map with w...; 976 (2026-12-23) pkill -f NAME in a command that co...; 977 (2026-12-23, remake only) For a named character...; 978 (2026-12-23, remake only) A figure's sword arm...; 979 (2026-12-23, remake only) lib/joints.py took ou...; 980 (2026-12-23, remake only) Look at ALL frames of...; 981 (2026-12-23, remake only) A drawing is hidden b...; 982 (2026-12-23, remake only) Blender shows both si...; 983 (2026-12-23, remake only) Godot pictures withou...; 984 (2026-12-23, remake only) Build a figure's rest...; 985 (2026-12-23, remake only) No crooked mouth as a...; 986 (2026-12-23, remake only) A gap one cell wide i...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-989
+  - 693 entries, newest at the END; the last 12: 977 (2026-12-23, remake only) For a named character...; 978 (2026-12-23, remake only) A figure's sword arm...; 979 (2026-12-23, remake only) lib/joints.py took ou...; 980 (2026-12-23, remake only) Look at ALL frames of...; 981 (2026-12-23, remake only) A drawing is hidden b...; 982 (2026-12-23, remake only) Blender shows both si...; 983 (2026-12-23, remake only) Godot pictures withou...; 984 (2026-12-23, remake only) Build a figure's rest...; 985 (2026-12-23, remake only) No crooked mouth as a...; 986 (2026-12-23, remake only) A gap one cell wide i...; 987 (2026-12-23) Two Claude sessions in ONE working...; 988 (2026-12-23, remake only) Before modelling a fi...
 
 <!-- /TOC -->
 
@@ -984,3 +984,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, remake only) Build a figure's rest pose with hanging, only slightly bent arms and pose the fist on the hip in the clip: a rest pose with a sharply bent elbow crumples as soon as the arm is straightened (Kayla). 'Largest stretch' above 3 is worth a close up picture.
 - (2026-12-23, remake only) No crooked mouth as a habit: it is the Duke's; the user rejected it at once on Kayla.
 - (2026-12-23, remake only) A gap one cell wide is open for the 14 wide box and still not walkable by hand: scripted runs that start exactly in the middle hide that. Test passages from 3 to 6 units beside the middle and with a slightly crooked stick.
+- (2026-12-23) Two Claude sessions in ONE working copy: never `git add -A`; commit with explicit paths (`git commit -- FILES`), else the other session's staged files go along; `.git/index.lock` = the other one is committing, wait, do not delete it. Blender runs one at a time (wait for `pgrep -x blender`).
+- (2026-12-23, remake only) Before modelling a figure say in one sentence what it IS and enlarge the HEAD in drawing and sprite; specter (insect instead of a ghost), ghost (dragon snout), lizard (crocodile + mane) all failed on that, not on details. Details: remake/MODELING_LESSONS.md, last entries.
