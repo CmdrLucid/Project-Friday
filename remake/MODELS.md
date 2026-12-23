@@ -885,7 +885,7 @@ FINAL = with material, approved by the user.
 - Ship, ours: port side, stern wall with three windows, inside of the hold (two dark ways in), mast on the middle line (drawn 16 further to port), iron rings on the mast.
 - FIGUREHEAD: the thinned light shape (`figurehead_493`) was rejected (no face, loose hair balls, one wing upright). New `figurehead.py`: loft along a bent line for body and dress, face / feathers after the church angel, snail curls + knot, puffed sleeves, five fingers per hand round the spear, two equal wings along the bow, shadows by ray cast into the marble picture. The spear stands slanted so that it does not cover the face. 45400 triangles.
 - Lesson: a LIGHT shape is not a model to show; take close pictures (5 cells away, front and side) of every figure on a big piece before showing the piece.
-- Still missing at the harbour: stone buildings of 641.
+- The stone buildings of 641 = `recipes/dock_buildings.py` (last section).
 
 ## Ground of the harbour: cobbles, quay wall, sand, sea (`remake/recipes/harbour_ground.py`, `remake/godot/flow.gd`; 2026-12-23, OK by the user, in `game_models.py`)
 - Cobble_64 / _16, Quay_64 / _16 (wall face at y 0, 16 floor behind it), Quay_Corner (outer), an inner corner is two straight pieces meeting (their back plates run 1.25 on, else the sea shines through the joint), Sand_Small / _Big, Sea_128.
@@ -951,3 +951,14 @@ FINAL = with material, approved by the user.
 - `bodyplate.py`: every radius measured on the shirt of `nigel_study/charm01/Nigel.blend`; plate = one shell with ONE rim round neck and arms, two close rings to the belt, straps over the shoulders with a buckle, a strap under each arm. The ware is `SHOP` 2.7 times as large on `BASE`; `place.gd _wear` turns it back with the same numbers (`ARMOUR_SHOP`, `ARMOUR_BASE`), no fitting by bounding boxes. Change his shirt -> build both recipes again.
 - Steel: round plate, no studs. Chrome: two bright bands crossed over sunk fields with violet shadows, a boss below. Shell: one golden plate, pointed below with a silver keel. Hyper: one green plate, round, violet joint, square stone at the neck, silver claw.
 - Rejected, do not offer again: scallop with ribs, paired fields, soft vaulted fields with a deep scoop (all 'BH'), a ball in the middle, colour only below a silver breast, overlapping segments, silver lumps at the shoulders.
+
+## The harbour of Mercator, walkable (`tools/dock_room.py`, `recipes/dock_buildings.py`, `lib/citystone.py`, `recipes/outdoor_ground.py` "docks"; 2026-12-23; user watched the pictures, NOT played yet)
+- 641 docks and 493 pier + ship, between 630 (town) and each other. `dock_room.py` writes out641 / out493.json; cobble or earth is read from the picture's colour, quay pieces follow the edge of the map; 266 pieces of harbour_ground are JOINED into Out641.glb by outdoor_ground.py ("baked"), else 266 nodes.
+- Storehouse_A / _B: sizes of the light recipe stone_buildings_641; stone of the city wall moved to `lib/citystone.py`; the wet bricks at the foot use the same joints (seed 91), material `city_brick_wet`. Roofs and gallery are walked on: step 16, gallery 32, door of A at (17, 8) leads to 703 / 660 (NOT built).
+- Dock_Bollard replaces small_things/Bollard at the docks (looked like a mushroom with moss).
+- SEA: only Sea_128 pieces. The far ground plate of massan.gd is hidden in rooms with "docks" and outdoor_ground makes no lake there: both shone through as a second blue (user: 'das beim Schiff sieht besser aus').
+- People = the day the ship is in (642, 494; their texts stand under 641 / 493). Moved by us: the sailor on the step to the gallery, the one on the pier where Nigel comes back, the one before the hut.
+- On board: crate on the pier -> rail -> hold, inside a crate at the rail for the way back (in the original he carries them there).
+- NOT built: buying the merchant's EkeEke (642 has three, ShopScript room 641), the Duke's pier (544, soldier), the way west (637), the inside of the storehouse.
+- Frame rate beside two running Blender: docks 39, ship 45 to 50, town 630 34 (1280 x 800, no vsync).
+- Waiting for the user's OK before dock_buildings go into `game_models.py`.

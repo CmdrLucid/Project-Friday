@@ -56,6 +56,8 @@ func _build_training() -> Array:
 		cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, false]
 	_build_ground()                    # far below: what one sees between the trees of the ring
 	(world.get_child(world.get_child_count() - 1) as Node3D).position.y = FLOOR - 34.0
+	if data.get("docks", false):       # open sea to the horizon: the plate would shine through it
+		(world.get_child(world.get_child_count() - 1) as Node3D).visible = false
 	var items := [{"file": "outdoor_ground/Out%d.glb" % int(data.ground_of), "at": Vector2.ZERO, "yaw": 0.0}]
 	for i in data.items:
 		items.append({"file": i[0], "at": Vector2(i[1], i[2]), "low": float(i[3]), "yaw": float(i[4]), "size": float(i[5]), "pos": (Vector2(i[1], i[2]) - ORIGIN) / CELL, "height": (FLOOR + i[3]) / CELL})

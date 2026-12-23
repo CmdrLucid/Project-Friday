@@ -12,22 +12,37 @@ from mathutils import Vector
 V3 = Vector; ROOM = int(os.environ.get("ROOM", "424")); A = os.path.join(os.environ["R_OUT"], ".."); D = json.load(open(os.path.join(A, "rooms", "out%d.json" % ROOM))); G.start(); G.SMALL = True; K.seed(ROOM)
 C = {(x, y): (k, h) for x, y, k, h in D["ground"]}; P = Piece("Out%d" % ROOM, 1); g, d = K.grass(P), K.dirt(P); WET = 18.0
 own_top = {c for c, v in C.items() if v[0] == "r" and all(C.get((c[0] + a, c[1] + b), v)[1] == v[1] for a in (-1, 0, 1) for b in (-1, 0, 1))}      # the flat back of a rock carries turf
-sand = {c for c, v in C.items() if v[0] == "s"}; MOAT = D.get("moat"); WET = 3.5 if sand and not D.get("town") else 9.0 if MOAT else 18.0; z_of = lambda c: 16 * C[c][1] - (WET if C[c][0] == "w" else 0); land = {c for c, v in C.items() if v[0] in "gds"}; R8 = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]; water = {c for c, v in C.items() if v[0] == "w"}; rock = {c for c, v in C.items() if v[0] == "r"}
+sand = {c for c, v in C.items() if v[0] == "s"}; MOAT = D.get("moat"); WET = 3.5 if sand and not D.get("town") else 9.0 if MOAT else 18.0; z_of = lambda c: 16 * C[c][1] - (WET if C[c][0] == "w" else 0); DOCKS = D.get("docks"); WET = 18.5 if DOCKS else WET; land = {c for c, v in C.items() if v[0] in "gds"}; R8 = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]; water = {c for c, v in C.items() if v[0] == "w"}; rock = {c for c, v in C.items() if v[0] == "r"}
 for h in sorted({C[c][1] for c in land | own_top}):
     L = {c for c in land | own_top if C[c][1] == h}; K.sheet(P, L - sand - own_top, 16.0 * h, d, 128.0) if L - sand - own_top else None; K.sheet(P, L & sand, 16.0 * h, K.sand_mat(P), 128.0) if L & sand else None; K.sheet(P, L & own_top, 16.0 * h, g, 128.0) if L & own_top else None; K.lawn(P, {c for c in L if C[c][0] == "g"}, 16.0 * h, 3.4 if D.get("town") else 6.5, .16 if D.get("town") else .30, 3 if D.get("town") else 4)
 E = []                                                        # walls where the ground falls: lib/crags.py
 for (x, y) in C:
     for dx, dy, a, b in ((1, 0, (x + 1, y + 1), (x + 1, y)), (-1, 0, (x, y), (x, y + 1)), (0, 1, (x, y + 1), (x + 1, y + 1)), (0, -1, (x + 1, y), (x, y))):
         q = (x + dx, y + dy)
+        if DOCKS and C[(x, y)][0] == "k": continue      # the quay is a piece of its own
         if q not in C or z_of(q) >= z_of((x, y)) - 1 or q in water and (x, y) in sand: continue            # the shore does the last one
         E.append(dict(a=(16 * a[0], -16 * a[1], 0), b=(16 * b[0], -16 * b[1], 0), zt=z_of((x, y)), zf=z_of(q) - (8 if q in water else 1), soft=(x, y) in rock, plain=C[(x, y)][0] == C[q][0] == "d"))
 if MOAT: x0, x1, y0, y1 = D["inner"]; K.bank(P, water, (min(c[0] for c in water), max(c[0] for c in water) + 1))
 if sand: K.shore(P, sand, water, z_of, -WET)
 stairs = [(V3(e["a"]), V3(e["b"]), e["zt"] + .3) for e in E if e["plain"]]
 K.step_logs(P, stairs)
-if water: (K.brook if not D.get("town") else K.lake)(P, water, -WET + 16 * min(C[c][1] for c in water))
+if water and not DOCKS: (K.brook if not D.get("town") else K.lake)(P, water, -WET + 16 * min(C[c][1] for c in water))
 if E and not MOAT: print("PROP rock", crags.wall(P, E, [(16 * x, -16 * y - 16, 16 * x + 16, -16 * y, z_of((x, y)), any((x + a, y + b) in own_top and C[(x + a, y + b)][1] == C[(x, y)][1] for a, b in R8)) for x, y in rock - own_top], d))
-o = P.build(38); G.export(o, P.name); print("PROP room %d: %d land, %d water, %d rock, %d walls" % (ROOM, len(land), len(water), len(rock), len(E)))
+o = P.build(38)
+if D.get("baked"):                                           # our own pieces (cobbles, quay) joined into the ground: tools/dock_room.py
+    import bpy
+    kinds = {}; own_m = {m.name: m for m in o.data.materials}; parts = [o]
+    for f in sorted({b[0] for b in D["baked"]}):
+        old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(A, f)); new = [q for q in bpy.data.objects if q not in old]; m = next(q for q in new if q.type == "MESH"); m.data.transform(m.matrix_world); m.parent = None; m.matrix_world.identity(); kinds[f] = m.data
+        for i, t in enumerate(m.data.materials): n = t.name.split(".")[0]; m.data.materials[i] = own_m.setdefault(n, t)
+        for q in new: bpy.data.objects.remove(q)
+    for n, t in own_m.items(): t.name = n
+    for f, x, y, z, yaw in D["baked"]: q = bpy.data.objects.new("teil", kinds[f]); bpy.context.scene.collection.objects.link(q); q.location = (x, -y, z); q.rotation_mode = "XYZ"; q.rotation_euler = (0, 0, math.radians(yaw)); parts.append(q)
+    bpy.context.view_layer.update(); bpy.ops.object.select_all(action="DESELECT")
+    for q in parts:
+        q.data = q.data.copy(); q.data.transform(q.matrix_world); q.matrix_world.identity(); q.select_set(True)
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.join()
+G.export(o, P.name); print("PROP room %d: %d land, %d water, %d rock, %d walls" % (ROOM, len(land), len(water), len(rock), len(E)))
 
 # ---- the bridge: four logs along the way (y), 48 long, on two cross beams, sawn ends; origin = middle, top z 0 --------------------------------------------------------------
 def bridge():

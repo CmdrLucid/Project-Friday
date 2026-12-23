@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1004
-  - 708 entries, newest at the END; the last 12: 992 (2026-12-23) Never pkill -x blender / pkill -f...; 993 (2026-12-23, remake only) Repeated drawings are...; 994 (2026-12-23, remake only) A copy of a finished...; 995 (2026-12-23) Recipes that write many GLBs must...; 996 (2026-12-23, remake only) A chain of build step...; 997 (2026-12-23, remake only) Two sessions change t...; 998 (2026-12-23, remake only) LANDSTALKER_GODOT_NIG...; 999 (2026-12-23) Before writing a new 0aNNN / NEXT...; 1000 (2026-12-23) 'Like in the classic game' = take...; 1001 (2026-12-23, Godot) The root Control of a scene...; 1002 (2026-12-23) game_sounds.py records every sound...; 1003 (2026-12-23, remake) 'Strange shadows' on a fig...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1005
+  - 709 entries, newest at the END; the last 12: 993 (2026-12-23, remake only) Repeated drawings are...; 994 (2026-12-23, remake only) A copy of a finished...; 995 (2026-12-23) Recipes that write many GLBs must...; 996 (2026-12-23, remake only) A chain of build step...; 997 (2026-12-23, remake only) Two sessions change t...; 998 (2026-12-23, remake only) LANDSTALKER_GODOT_NIG...; 999 (2026-12-23) Before writing a new 0aNNN / NEXT...; 1000 (2026-12-23) 'Like in the classic game' = take...; 1001 (2026-12-23, Godot) The root Control of a scene...; 1002 (2026-12-23) game_sounds.py records every sound...; 1003 (2026-12-23, remake) 'Strange shadows' on a fig...; 1004 (2026-12-23) Two sessions in one file: a script...
 
 <!-- /TOC -->
 
@@ -1001,3 +1001,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, Godot) The root Control of a scene has size 0: use `get_viewport_rect().size`. `class_name` needs the import cache: use `preload` consts. An orthogonal camera inside the model's box cuts the face open: distance = several model heights.
 - (2026-12-23) `game_sounds.py` records every sound anew with small differences: keep a copy and put the untouched ones back.
 - (2026-12-23, remake) 'Strange shadows' on a figure: leave out one light after the other, then the normal map (`LANDSTALKER_GODOT_LIGHTOFF`, material by material). The mean colour of a real normal map is 128 128 255; a colour picture on a bump node is exported by Blender as normal map. The first fix (tangents) looked better but was not the cause: compare with 'relief off' before calling it fixed.
+- (2026-12-23) Two sessions in one file: a scripted `replace` on a line the other one had just changed did nothing and said nothing. Assert every replacement; commit only the own lines (HEAD version + own change through `git update-index --cacheinfo`).
