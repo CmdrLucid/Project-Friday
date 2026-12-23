@@ -22,7 +22,7 @@
 
 A map of the game by area and source file, for finding your way in the code and for future modding. Names come from the lordmir/landstalker_disasm project; the **addresses** were computed for the US ROM (see INDEX.md 'Symbol rule' for how and how sure). A name tells what the original authors called a routine, not necessarily what we understood about it yet.
 
-Confidence tiers (entries): `auto-seq` 3227, `inferred` 1408, `auto-seq+xref` 1048, `auto-parent` 711, `verified` 312, `auto-xref` 17, `library` 11, `unknown` 2, `auto-xref-weak` 1.
+Confidence tiers (entries): `auto-seq` 3227, `inferred` 1418, `auto-seq+xref` 1048, `auto-parent` 711, `verified` 312, `auto-xref` 17, `library` 11, `unknown` 2, `auto-xref-weak` 1.
 
 Not covered: the sound driver (`code/audio` in the disassembly) is Z80 code in its own address space; it is not part of this 68K map.
 
@@ -58,7 +58,7 @@ Data: RegionCheckStrings `$11EB4C`, SystemFont `$11EBB4`
 ### `system/regioncheck_strings`  `$11EB6A`-`$11EBA0`  (0 code, 3 data)
 Data: RegionErrorNTSC `$11EB6A`, RegionErrorPAL `$11EB80`, RegionErrorLine3 `$11EBA0`
 
-## gamelogic  (`$0016B6`-`$1AEEFE`, 305 code, 157 data labels)
+## gamelogic  (`$0016B6`-`$1AEEFE`, 315 code, 157 data labels)
 
 The main loop (ResetGame, GameLoop), player movement and floor types, attacks, damage, entity updates, menus' hooks, the map loader glue.
 
@@ -257,8 +257,8 @@ EnemyAI_Reaper2_B `$1AC50A`; EnemyAI_Reaper2_A `$1AC50C`; EnemyAI_Reaper2 `$1AC5
 ### `gamelogic/ai/enemies/reaper3`  `$1AC7DE`-`$1AC826`  (3 code, 0 data)
 EnemyAI_Reaper3_B `$1AC7DE`; EnemyAI_Reaper3_A `$1AC7E0`; EnemyAI_Reaper3 `$1AC826`
 
-### `gamelogic/ai/enemies/duke`  `$1ACAB2`-`$1ACB06`  (3 code, 0 data)
-EnemyAI_Duke_B `$1ACAB2`; EnemyAI_Duke_A `$1ACAB4`; EnemyAI_Duke `$1ACB06`
+### `gamelogic/ai/enemies/duke`  `$1ACAB2`-`$1ACCE0`  (13 code, 0 data)
+EnemyAI_Duke_B `$1ACAB2`; EnemyAI_Duke_A `$1ACAB4`; DukeAI_WaitForPlayer `$1ACADE` (i); EnemyAI_Duke `$1ACB06`; DukeAI_ChooseMove `$1ACB24` (i); DukeAI_TryFarMove `$1ACB64` (i); DukeAI_TryParry `$1ACBA0` (i); DukeAI_TryMidBlow `$1ACBE0` (i); DukeAI_TryCloseBlow `$1ACC20` (i); DukeAI_RunMove `$1ACC7A` (i); DukeAI_BlowByBehaviour `$1ACC9A` (i); DukeAI_Parry `$1ACCBE` (i); DukeAI_TimedBlow `$1ACCE0` (i)
 
 ### `gamelogic/ai/enemies/zak`  `$1ACD06`-`$1ACD4E`  (3 code, 0 data)
 EnemyAI_Zak_B_0 `$1ACD06`; EnemyAI_Zak_A_0 `$1ACD08`; EnemyAI_Zak `$1ACD4E`
