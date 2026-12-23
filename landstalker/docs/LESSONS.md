@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1018
-  - 722 entries, newest at the END; the last 12: 1006 (2026-12-23, Godot) GLB files turn v round: in...; 1007 (2026-12-23, Blender) A villager imported from...; 1008 (2026-12-23, remake) Coplanar overlapping boxes...; 1009 (2026-12-23) Passage zones set by hand: the wal...; 1010 (2026-12-23, Godot tests) LANDSTALKER_GODOT_SHO...; 1011 (2026-12-23, Godot tests) A covered window with...; 1012 (2026-12-23) Before writing 'cause unknown' run...; 1013 (2026-12-23, remake) RUN THE ORIGINAL'S PROGRAM...; 1014 (2026-12-23, remake) A flat picture of stones r...; 1015 (2026-12-23, Blender) own(P, name, make) finds...; 1016 (2026-12-23, shell) until ! pgrep -f script.sh...; 1017 (2026-12-23, tests) godot --headless --fixed-fp...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1019
+  - 723 entries, newest at the END; the last 12: 1007 (2026-12-23, Blender) A villager imported from...; 1008 (2026-12-23, remake) Coplanar overlapping boxes...; 1009 (2026-12-23) Passage zones set by hand: the wal...; 1010 (2026-12-23, Godot tests) LANDSTALKER_GODOT_SHO...; 1011 (2026-12-23, Godot tests) A covered window with...; 1012 (2026-12-23) Before writing 'cause unknown' run...; 1013 (2026-12-23, remake) RUN THE ORIGINAL'S PROGRAM...; 1014 (2026-12-23, remake) A flat picture of stones r...; 1015 (2026-12-23, Blender) own(P, name, make) finds...; 1016 (2026-12-23, shell) until ! pgrep -f script.sh...; 1017 (2026-12-23, tests) godot --headless --fixed-fp...; 1018 (2026-12-24, remake) A small repeated pattern o...
 
 <!-- /TOC -->
 
@@ -1015,3 +1015,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-23, Blender) `own(P, name, make)` finds a material by the name of the MATERIAL: another name inside `make` adds a new surface at every call (647 in one floor; Godot allows 256).
 - (2026-12-23, shell) `until ! pgrep -f script.sh` waits for itself (the text is in its own command line). In Python `re.S` makes `.*\n` run to the end of the file.
 - (2026-12-23, tests) `godot --headless --fixed-fps 60 --disable-vsync` plays a room in 2 s: `robot.gd` (LANDSTALKER_GODOT_ROBOT) walks by commands through any number of rooms; use it before asking the user to play.
+- (2026-12-24, remake) A small repeated pattern of the pixel art (pebbles, 6 to a cell) does not carry over into 3D, however closely it is copied: after two turned down rounds design something of our own with large calm shapes, keep only colour and mood. Floor, faces, stairs and walls need the SAME stone; mark edges by a paler tone, not by another material.

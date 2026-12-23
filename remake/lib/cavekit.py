@@ -13,6 +13,7 @@ from crags import cells2
 V3 = Vector; tau = math.tau; I = Matrix.Identity(4)
 
 def boulder_mat(P, k):
+    if STONE in OWN: return bare_mat(P, k % 4)
     c = ((52, 104, 70), (44, 88, 58), (66, 122, 86), (58, 90, 60))[k % 4]
     def make(): p = Paint(16, 16, c, 14, .0, 400 + k); t = tilenoise(p.x, p.y, 16); p.c *= (1 + .16 * t(5.3, 1) + .12 * t(1.6, 2) + .07 * t(.5, 3))[..., None]; w = np.clip(t(2.6, 4) - .35, 0, 1)[..., None] * .8; p.c = p.c * (1 - w) + np.array((112, 164, 112), float) * w; return material("cave_boulder_%d" % (k % 4), p.c, .72, normal=(t(1.6, 2) + t(.5, 3) * .6) * .7)
     return own(P, "cave_boulder_%d" % (k % 4), make)
@@ -30,7 +31,7 @@ def lump(P, x, z, rx, rz, d, slot, g, M=I, turn=0.0, y=.6, n=None, m=None):
     for i in range(m + 1):
         t = math.pi / 2 * i / m; row = []
         for j in range(n + 1):
-            a = tau * (j % n) / n; q = V3((math.cos(a) * math.cos(t) ** .72 if i < m else 0, -math.sin(t) ** .85, math.sin(a) * math.cos(t) ** .72 if i < m else 0)); k = 1 + .045 * sum(math.sin(1.7 * q.dot(w) + f) for w, f in K); X, Z = q.x * rx * k, q.z * rz * k; row.append(M @ V3((x + X * math.cos(turn) - Z * math.sin(turn), y + q.y * d * k, z + X * math.sin(turn) + Z * math.cos(turn))))
+            a = tau * (j % n) / n; q = V3((math.cos(a) * math.cos(t) ** .72 if i < m else 0, -math.sin(t) ** .85, math.sin(a) * math.cos(t) ** .72 if i < m else 0)); k = 1 + (.085 if STONE in OWN else .045) * sum(math.sin(1.7 * q.dot(w) + f) for w, f in K); X, Z = q.x * rx * k, q.z * rz * k; row.append(M @ V3((x + X * math.cos(turn) - Z * math.sin(turn), y + q.y * d * k, z + X * math.sin(turn) + Z * math.cos(turn))))
         rows.append(row)
     P.grid(rows, [[(u + math.cos(tau * j / n) * math.cos(math.pi / 2 * i / m) * rx / 16, v + math.sin(tau * j / n) * math.cos(math.pi / 2 * i / m) * rz / 16) for j in range(n + 1)] for i in range(m + 1)], slot)
 def _pack(W, H, seed, holes, wrap):
@@ -83,25 +84,127 @@ def dome_mat(P, name, cols, joint, r0, r1, rough, seed, high=1.0, S=64, px=14, r
         k = H / (2.9 * .72); c = T * ((dark + (1.12 - dark) * np.clip(k, 0, 1) ** .7) * (1 + .13 * t(2.0, 1) + .08 * t(.7, 2) + .10 * t(16, 3)))[..., None]; m = np.clip(H / soft, 0, 1)[..., None]; c = c * m + np.array(joint, float) * (1 - m); im = bpy.data.images.new(name + "_h", N, N, alpha=False); im.colorspace_settings.name = "Non-Color"; a4 = np.ones((N, N, 4), np.float32); a4[..., :3] = np.clip(k, 0, 1)[..., None]; im.pixels.foreach_set(a4.ravel()); im.filepath_raw = os.path.join(G.OUT, name + "_h.png"); im.file_format = "PNG"; im.save()      # height for godot/flow.gd (parallax)
         return material(name, c, rough, normal=(H + .05 * t(.8, 4) * (H > 0)) * px * high)
     return own(P, name, make)
-STONE = os.environ.get("STONE", "A")      # trial patterns of the floor for the user to choose from (2026-12-23)
+def cobble_mat(P, name, sizes, ramp, seed, rough=.55, rows=None, tone=.06, S=64, px=16, high=1.0, lift=.66, shine=.5):
+    """round stones that TOUCH and lean on each other like the boulders of the wall, no gap between them, only a dark crease (user 2026-12-24: none of A B C, they were pale flat buttons with wide black gaps).
+    ramp = colours from the crease over the flank to the crown (original: dark green, olive, grey green, a blue grey sheen on top); sizes = [(r from, r to, tries)], big ones first; rows = jitter of the original's rows"""
+    def make():
+        g = np.random.default_rng(seed); L = []
+        if rows is not None:
+            for i in range(-8, 8):
+                for j in range(6): u = 8.0 * i; w = 32 / 3 * (j + .5 * (i % 2)); L.append((((u + w) / 2 + g.normal() * rows) % S, ((w - u) / 2 + g.normal() * rows) % S, g.uniform(3.9, 4.3)))
+        for lo, hi, n in sizes:
+            for _ in range(n):
+                r = g.uniform(lo, hi); x, y = g.uniform(0, S, 2); A = np.array(L) if L else np.zeros((0, 3)); dx = np.abs(A[:, 0] - x); dy = np.abs(A[:, 1] - y); dx = np.minimum(dx, S - dx); dy = np.minimum(dy, S - dy)
+                if not len(A) or np.all(np.hypot(dx, dy) > (A[:, 2] + r) * .80): L.append((x, y, r))
+        N = S * px; H = np.zeros((N, N)); T = np.ones((N, N)); C = np.zeros((N, N)); q = (np.arange(N) + .5) / px; t = tilenoise(q[None, :].repeat(N, 0), q[:, None].repeat(N, 1), S)
+        for x, y, r in L:
+            R = r * 1.25; ix = np.arange(int((x - R) * px), int((x + R) * px) + 1); iy = np.arange(int((y - R) * px), int((y + R) * px) + 1); X, Y = np.meshgrid((ix + .5) / px - x, (iy + .5) / px - y); w = math.pi / 4 + g.uniform(-.3, .3) if rows is not None else g.uniform(0, tau); e = g.uniform(.80, .88) if rows is not None else g.uniform(.84, 1.0); U, V = X * math.cos(w) + Y * math.sin(w), (-X * math.sin(w) + Y * math.cos(w)) / e
+            f = g.uniform(0, tau, 3); an = np.arctan2(V, U); d = np.hypot(U, V) / (r * (1.05 + .05 * np.sin(2 * an + f[0]) + .035 * np.sin(3 * an + f[1]))); k = np.sqrt(np.clip(1 - np.clip(d, 0, 1) ** 2, 0, 1)); h = k * r * lift; J = np.ix_(iy % N, ix % N); m = h > H[J]; H[J] = np.where(m, h, H[J]); T[J] = np.where(m, g.uniform(1 - tone, 1 + tone), T[J]); C[J] = np.where(m, k, C[J])
+        F = np.fft.fft2(H); fx = np.fft.fftfreq(N, 1 / px); blur = lambda s_: np.real(np.fft.ifft2(F * np.exp(-2 * (np.pi * s_) ** 2 * (fx[None, :] ** 2 + fx[:, None] ** 2)))); ao = np.clip(1 - .55 * np.clip(blur(.9) - H, 0, 2) - .30 * np.clip(blur(2.2) - H, 0, 2), .12, 1); v = np.clip(C * .8 + (ao - .5) * .35 + .06 * t(1.3, 1), 0, 1); at = np.linspace(0, 1, len(ramp)); c = np.dstack([np.interp(v, at, [q_[i] for q_ in ramp]) for i in range(3)])
+        gx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * px / 2; side = np.clip(gx, -1.2, 1.2) / 1.2      # the light of the drawing comes from the upper left (= west on the map): a soft light and a soft shadow side, baked
+        glint = np.clip(1 - np.abs(gx - .42) / .30, 0, 1) * np.clip((C - .80) / .15, 0, 1); c = c * (1 + .30 * side)[..., None] + np.array((70, 86, 104.)) * (glint * shine)[..., None]
+        c = c * (T * (.35 + .65 * ao) * (1 + .07 * t(2.0, 2) + .05 * t(.6, 3)))[..., None]; top = H.max(); im = bpy.data.images.new(name + "_h", N, N, alpha=False); im.colorspace_settings.name = "Non-Color"; a4 = np.ones((N, N, 4), np.float32); a4[..., :3] = (H / top)[..., None]; im.pixels.foreach_set(a4.ravel()); im.filepath_raw = os.path.join(G.OUT, name + "_h.png"); im.file_format = "PNG"; im.save()
+        print("cobbles", name, len(L), "stones, highest %.2f" % top, "free %.3f" % (H <= 0).mean()); return material(name, c, rough, normal=(H + .04 * t(.7, 4) * (H > 0)) * px * high)
+    return own(P, name, make)
+STONE = os.environ.get("STONE", "G")      # G = slabs of rock with moss, the user's choice of 2026-12-24 (floor); H bare rock, I moss with stepping stones, D E F pebbles after the drawing: turned down
+FLOOR = ((4, 22, 18), (20, 48, 30), (40, 72, 48), (60, 92, 78), (78, 108, 108)); BLOCK = ((10, 28, 28), (44, 70, 60), (88, 118, 116), (126, 152, 164), (158, 180, 198))
+# ---- our own floors (user 2026-12-24: 'vielleicht muessen wir uns was Eigenes einfallen lassen, das kommt in 3D nicht gut rueber'): large calm shapes instead of the pebbles of the drawing ------------------
+def _bake(name, c, H, px, rough, high=1.0):
+    N = H.shape[0]; top = max(H.max(), .01); im = bpy.data.images.new(name + "_h", N, N, alpha=False); im.colorspace_settings.name = "Non-Color"; a4 = np.ones((N, N, 4), np.float32); a4[..., :3] = np.clip(H / top, 0, 1)[..., None]; im.pixels.foreach_set(a4.ravel()); im.filepath_raw = os.path.join(G.OUT, name + "_h.png"); im.file_format = "PNG"; im.save(); return material(name, c, rough, normal=H * px * high)
+def _smooth(e, a, b): t = np.clip((e - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def _blur(H, px, s_): N = H.shape[0]; fx = np.fft.fftfreq(N, 1 / px); return np.real(np.fft.ifft2(np.fft.fft2(H) * np.exp(-2 * (np.pi * s_) ** 2 * (fx[None, :] ** 2 + fx[:, None] ** 2))))
+def _plates(S, px, n, seed, warp):
+    """relaxed cells on a torus: distance to the joint, number of the plate"""
+    g = np.random.default_rng(seed); q = (np.arange(S * px) + .5) / px; X, Y = np.meshgrid(q, q); t = tilenoise(X, Y, S); p = np.stack([((np.arange(n * n) % n) + .5 + g.uniform(-.38, .38, n * n) + .5 * ((np.arange(n * n) // n) % 2)) * S / n, ((np.arange(n * n) // n) + .5 + g.uniform(-.36, .36, n * n)) * S / n], 1) % S
+    X2, Y2 = X + warp * t(9, 21) + warp * .35 * t(3, 22), Y + warp * t(9, 23) + warp * .35 * t(3, 24); F1 = np.full(X.shape, 1e9); F2 = F1.copy(); W = np.zeros(X.shape, int); P1 = np.zeros(X.shape + (2,)); D = []
+    for k in range(len(p)): dx = (X2 - p[k, 0] + S / 2) % S - S / 2; dy = (Y2 - p[k, 1] + S / 2) % S - S / 2; D.append((dx, dy)); d = dx * dx + dy * dy; m = d < F1; F1 = np.where(m, d, F1); W = np.where(m, k, W)
+    E = np.full(X.shape, 1e9); near = np.choose(W % 1, [np.zeros(X.shape)])
+    DX = np.stack([d[0] for d in D]); DY = np.stack([d[1] for d in D]); ax = np.take_along_axis(DX, W[None], 0)[0]; ay = np.take_along_axis(DY, W[None], 0)[0]
+    for k in range(len(p)): bx, by = DX[k], DY[k]; ux, uy = ax - bx, ay - by; L = np.hypot(ux, uy); e = np.where(L > .01, ((bx * bx + by * by) - (ax * ax + ay * ay)) / (2 * np.maximum(L, .01)), 1e9); E = np.minimum(E, e)
+    return X, Y, t, E, W, g
+def plates_mat(P, moss=.35):
+    """G: large worn slabs of rock, no two alike, moss in the joints"""
+    name = "cave_plates"
+    def make():
+        S, px = 128, 8; X, Y, t, E, W, g = _plates(S, px, 7, 61, 1.5); n = W.max() + 1; tone = g.uniform(.90, 1.09, n)[W]; a = g.uniform(0, tau, n)[W]; tilt = g.uniform(.0, .035, n)[W]; H = _smooth(E, .25, 2.4) * 1.5 + (np.cos(a) * ((X % 18) - 9) + np.sin(a) * ((Y % 18) - 9)) * 0 + _smooth(E, 1, 9) * .35 + .16 * t(6, 1) * _smooth(E, .5, 3) + .05 * t(1.5, 2)
+        chip = np.clip((t(4.5, 5) - .55) * 3, 0, 1) * _smooth(4.5 - E, 0, 3); H = H - .5 * chip; H = np.maximum(H, 0)
+        rock = np.array((74., 100, 92)) * (tone * (1 + .10 * t(14, 3) + .07 * t(3.2, 4) + .04 * t(.8, 6)))[..., None]; rock = rock * (1 + .10 * _smooth(E, 1, 8) + .16 * np.exp(-((E - 1.9) / .7) ** 2))[..., None]      # worn, paler shoulder
+        ao = np.clip(1 - .7 * np.clip(_blur(H, px, 1.1) - H, 0, 2), .25, 1); q = np.clip((t(11, 7) * .6 + t(4, 8) * .5 + moss - .45) * 2.2, 0, 1) * _smooth(5.5 - E, 0, 5); q = np.maximum(q, _smooth(1.5 - E, 0, 1.2) * np.clip(.75 + .5 * t(7, 9), 0, 1)); green = np.array((58., 96, 44)) * (1 + .20 * t(1.0, 10) + .18 * t(.45, 11) + .12 * t(6, 12))[..., None]; H = H + q * (.40 + .16 * t(.5, 11)); c = rock * ao[..., None] * (1 - q[..., None]) + green * (.55 + .45 * ao)[..., None] * q[..., None]; return _bake(name, c, H, px, .78, .9)
+    return own(P, name, make)
+def rock_mat(P):
+    """H: the floor is the rock itself: soft hollows, few cracks, a film of moss, wet and darker in the low places"""
+    name = "cave_rock"
+    def make():
+        S, px = 128, 8; X, Y, t, E, W, g = _plates(S, px, 4, 77, 2.0); crack = np.exp(-(E / .34) ** 2) * np.clip(.35 + 1.4 * t(20, 13), 0, 1); H = 1.2 + .55 * t(20, 1) + .30 * t(8, 2) + .10 * t(3, 3) + .03 * t(.9, 4) - .9 * crack; ter = np.round(H * 2.2) / 2.2; H = H * .45 + _blur(ter, px, .55) * .55; H = H - H.min(); low = np.clip((np.percentile(H, 38) - H) * 1.7, 0, 1)
+        rock = np.array((72., 98, 90)) * (1 + .11 * t(16, 5) + .07 * t(4, 6) + .04 * t(1, 7))[..., None] * (.80 + .22 * (H / H.max()))[..., None]; rock = rock * (1 - .55 * crack)[..., None]; q = np.clip((t(18, 8) * .8 + t(5, 9) * .4 - .30) * 2.4, 0, 1) * (1 - .6 * low); green = np.array((60., 98, 46)) * (1 + .18 * t(1.1, 10) + .16 * t(.5, 11))[..., None]; H = H + q * (.22 + .10 * t(.6, 11)); c = rock * (1 - .34 * low)[..., None] * (1 - .85 * q[..., None]) + green * .85 * q[..., None]; return _bake(name, c, H, px, .66, .9)
+    return own(P, name, make)
+def moss_mat(P):
+    """I: a soft carpet of moss with round stepping stones in it"""
+    name = "cave_moss"
+    def make():
+        S, px = 128, 8; g = np.random.default_rng(91); q = (np.arange(S * px) + .5) / px; X, Y = np.meshgrid(q, q); t = tilenoise(X, Y, S); H = .7 + .30 * t(9, 1) + .18 * t(2.2, 2) + .16 * t(.7, 3); K = np.zeros(X.shape); T = np.ones(X.shape); L = []
+        for lo, hi, n in ((6.5, 9.0, 500), (4.2, 6.0, 500), (2.0, 3.2, 260)):
+            for _ in range(n):
+                r = g.uniform(lo, hi); x, y = g.uniform(0, S, 2)
+                if all(math.hypot((x - u + S / 2) % S - S / 2, (y - v + S / 2) % S - S / 2) > (r + w) * 1.10 + 1.2 for u, v, w in L): L.append((x, y, r))
+        for x, y, r in L: dx = (X - x + S / 2) % S - S / 2; dy = (Y - y + S / 2) % S - S / 2; an = np.arctan2(dy, dx); f = g.uniform(0, tau, 3); d = np.hypot(dx, dy) - r * (1 + .07 * np.sin(2 * an + f[0]) + .05 * np.sin(3 * an + f[1]) + .02 * np.sin(5 * an + f[2])); k = _smooth(-d, -.2, 1.5); K = np.maximum(K, k); T = np.where(d < .5, g.uniform(.92, 1.10), T)
+        SH = K * 1.75 + K * (.10 * t(4, 5) + .04 * t(1, 6)); m = np.clip((SH - H + .25) * 2.5, 0, 1); HH = np.maximum(SH, H); rock = np.array((88., 114, 108)) * (T * (1 + .10 * t(7, 7) + .06 * t(1.8, 8)) * (.72 + .33 * K))[..., None]; green = np.array((56., 94, 46)) * (.80 + .22 * t(8, 9) + .22 * t(1.0, 3) + .22 * t(.5, 10))[..., None]; ao = np.clip(1 - .55 * np.clip(_blur(HH, px, 1.0) - HH, 0, 2), .3, 1); return _bake(name, (rock * m[..., None] + green * (1 - m[..., None])) * ao[..., None], HH, px, .82, .9)
+    return own(P, name, make)
+def course_mat(P):
+    """faces of blocks and steps: large rounded blocks, ONE course to a step of the height map (16), so the height of a jump can be read"""
+    name = "cave_course"
+    def make():
+        S, px = 64, 14; g = np.random.default_rng(33); q = (np.arange(S * px) + .5) / px; X, Y = np.meshgrid(q, q); t = tilenoise(X, Y, S); E = np.zeros(X.shape); T = np.ones(X.shape); Xw = X + .55 * t(5, 1); Yw = Y + .40 * t(5, 2)
+        for row in range(4):
+            cut = [0.0]; off = g.uniform(0, 14)
+            while S - cut[-1] > 24: cut.append(cut[-1] + g.uniform(12.5, 20))
+            cut += [cut[-1] + (S - cut[-1]) / 2] if S - cut[-1] > 21 else []; cut.append(float(S))
+            for a, b in zip(cut, cut[1:]):
+                m, w = (a + b) / 2 + off, (b - a) / 2; dx = np.abs((Xw - m + S / 2) % S - S / 2); dy = np.abs((Yw - (16 * row + 8) + S / 2) % S - S / 2); r = 3.6; qx, qy = np.maximum(dx - (w - .35 - r), 0), np.maximum(dy - (7.65 - r), 0); d = r - np.hypot(qx, qy); d = np.where((dx < w + 1) & (dy < 9), d, -9); k = d > E; E = np.where(k, d, E); T = np.where(k, g.uniform(.90, 1.08), T)
+        H = (_smooth(E, 0, 3.6) ** .75) * 2.1 + _smooth(E, .5, 2) * (.22 * t(7, 3) + .08 * t(2, 4) + .03 * t(.7, 5)); ao = np.clip(1 - .6 * np.clip(_blur(H, px, 1.0) - H, 0, 2), .2, 1); c = np.array((112., 138, 138)) * (T * (1 + .10 * t(10, 6) + .06 * t(2.4, 7)) * (.62 + .42 * np.clip(H / 2.1, 0, 1)) * ao)[..., None]
+        u = np.clip((t(9, 8) * .7 + t(3, 9) * .4 - .28) * 2.2, 0, 1) * _smooth(2.6 - E, 0, 2.4); u = np.maximum(u, _smooth(.7 - E, 0, .7) * .55); c = c * (1 - u[..., None]) + np.array((50., 84, 42)) * (1 + .2 * t(.6, 10))[..., None] * u[..., None]; return _bake(name, c, H, px, .62, .85)
+    return own(P, name, make)
+ROCKTONE = (74., 100, 92); MOSSTONE = (58., 96, 44)
+def crag_mat(P):
+    """faces of blocks and stairs of the SAME rock as the floor (user 2026-12-24: 'die Waende und Treppe ... das passt nicht zusammen': the straight courses are gone): fitted natural stones, wider than high, bulging, moss in the joints"""
+    name = "cave_crag"
+    def make():
+        S, px = 128, 10; g = np.random.default_rng(45); q = (np.arange(S * px) + .5) / px; X, Y = np.meshgrid(q, q); t = tilenoise(X, Y, S); nx, ny = 8, 11; p = np.array([((i + .5 * (j % 2) + .5 + g.uniform(-.30, .30)) * S / nx % S, (j + .5 + g.uniform(-.26, .26)) * S / ny % S) for j in range(ny) for i in range(nx)]); Xw = X + 1.5 * t(9, 21) + .5 * t(3, 22); Yw = Y + 1.2 * t(9, 23) + .5 * t(3, 24); A = 1.32
+        DX = np.stack([(Xw - u + S / 2) % S - S / 2 for u, v in p]); DY = np.stack([((Yw - v + S / 2) % S - S / 2) * A for u, v in p]); W = (DX ** 2 + DY ** 2).argmin(0); ax = np.take_along_axis(DX, W[None], 0)[0]; ay = np.take_along_axis(DY, W[None], 0)[0]; E = np.full(X.shape, 1e9)
+        for k in range(len(p)): bx, by = DX[k], DY[k]; L = np.hypot(ax - bx, ay - by); E = np.minimum(E, np.where(L > .01, ((bx * bx + by * by) - (ax * ax + ay * ay)) / (2 * np.maximum(L, .01)), 1e9))
+        out = g.uniform(.0, .7, len(p))[W]; tone = g.uniform(.90, 1.09, len(p))[W]; H = (_smooth(E, .15, 3.4) ** .8) * (1.7 + out) + _smooth(E, 1, 7) * .7 + _smooth(E, .5, 3) * (.30 * t(6, 1) + .12 * t(2.4, 2) + .04 * t(.8, 3)); H = np.maximum(H, 0); ao = np.clip(1 - .55 * np.clip(_blur(H, px, 1.3) - H, 0, 2.4), .18, 1)
+        c = np.array(ROCKTONE) * .92 * (tone * (1 + .10 * t(14, 5) + .07 * t(3.2, 6) + .04 * t(.8, 7)) * (.80 + .28 * np.clip(H / 2.9, 0, 1)))[..., None]; u = np.clip((t(11, 8) * .7 + t(4, 9) * .5 - .22) * 2.0, 0, 1) * _smooth(4.5 - E, 0, 4.2); u = np.maximum(u, _smooth(1.2 - E, 0, 1.0) * np.clip(.55 + .6 * t(7, 10), 0, 1)); gr = np.array(MOSSTONE) * (1 + .20 * t(1.0, 11) + .18 * t(.45, 12))[..., None]; H = H + u * (.35 + .15 * t(.5, 12)); c = c * (1 - u[..., None]) + gr * u[..., None]; return _bake(name, c * ao[..., None], H, px, .78, .9)
+    return own(P, name, make)
+def bare_mat(P, k=0):
+    """single stones (edges, boulders of the wall): the rock of the floor without joints, k = a little lighter / darker, moss in patches"""
+    k %= 6; name = "cave_bare_%d" % k      # 0 .. 3 boulders of the outer walls (mossy), 4 5 worn pale edges of steps: they must be seen at once when he jumps
+    def make():
+        S, px = 32, 12; q = (np.arange(S * px) + .5) / px; X, Y = np.meshgrid(q, q); t = tilenoise(X, Y, S); c = np.array(ROCKTONE) * (.98, .88, 1.06, .93, 1.36, 1.24)[k] * (1 + .11 * t(8, 1 + 9 * k) + .08 * t(3.2, 2 + 9 * k) + .05 * t(.8, 3))[..., None]; u = np.clip((t(8, 4 + 9 * k) * .7 + t(2.7, 5 + 9 * k) * .5 - (-.02, .10, .20, -.30, .75, .55)[k]) * 2.2, 0, 1); gr = np.array(MOSSTONE) * (1 + .20 * t(1.0, 11) + .16 * t(.5, 12))[..., None]; c = c * (1 - .9 * u[..., None]) + gr * .9 * u[..., None]; return material(name, c, .8, normal=(.30 * t(3.2, 2 + 9 * k) + .10 * t(.8, 3) + u * (.25 + .15 * t(.5, 12))) * px * .5)
+    return own(P, name, make)
+OWN = {"G": plates_mat, "H": rock_mat, "I": moss_mat}
 def floor_mat(P):
-    if STONE == "A": return dome_mat(P, "cave_floor", ((84, 114, 106),), (16, 40, 35), 0, 0, .60, 411, 1.0, rows=(.35, 1.0), tone=.04, soft=.7, dark=.58)
-    if STONE == "B": return dome_mat(P, "cave_floor", ((84, 114, 106), (80, 112, 100), (90, 118, 114)), (16, 38, 33), 0, 0, .58, 411, 1.15, rows=(.75, 1.0), tone=.07, soft=.6, dark=.54)
-    if STONE == "C": return dome_mat(P, "cave_floor", ((82, 110, 103),), (30, 58, 52), 0, 0, .70, 411, .7, rows=(.35, 1.04), tone=.03, soft=1.0, dark=.70)
-    return dome_mat(P, "cave_floor", ((92, 124, 114), (84, 114, 98), (104, 134, 136)), (10, 24, 22), 2.25, 3.15, .50, 411, 1.35)
-def block_mat(P): return dome_mat(P, "cave_block", ((142, 166, 178), (136, 160, 170)), (24, 46, 42), 2.0, 2.9, .55, 412, 1.1, tone=.05, soft=.6, dark=.56)
-def edge_mat(P, k=0): return plain(P, "cave_edge_%d" % (k % 2), ((132, 156, 164), (122, 148, 152))[k % 2], .55, 0, .14, 440 + k % 2, size=16)
+    if STONE in OWN: return OWN[STONE](P)
+    if STONE == "E": return cobble_mat(P, "cave_floor", ((5.2, 6.4, 3000), (3.6, 4.8, 5000), (2.0, 3.0, 9000), (1.0, 1.6, 9000)), FLOOR, 511, lift=.50)
+    if STONE == "F": return cobble_mat(P, "cave_floor", ((1.4, 2.0, 4000),), FLOOR, 512, rows=.38)
+    return cobble_mat(P, "cave_floor", ((3.6, 4.6, 4000), (2.6, 3.4, 7000), (1.6, 2.3, 12000), (.9, 1.3, 9000)), FLOOR, 513)
+def block_mat(P): return crag_mat(P) if STONE in OWN else cobble_mat(P, "cave_block", ((3.4, 4.2, 4000), (2.4, 3.2, 7000), (1.5, 2.1, 12000), (.9, 1.3, 9000)), BLOCK, 514)
+def edge_mat(P, k=0):
+    if STONE in OWN: return bare_mat(P, 4 + (k % 4 == 0))
+    return plain(P, "cave_edge_%d" % (k % 2), ((132, 156, 164), (122, 148, 152))[k % 2], .55, 0, .14, 440 + k % 2, size=16)
 def sheet(P, rects, z, slot=None, scale=64.0):
+    if slot is None and STONE in OWN: scale = 128.0
     s = floor_mat(P) if slot is None else slot
     for x0, y0, x1, y1 in rects: P.face([V3((x0, -y1, z)), V3((x1, -y1, z)), V3((x1, -y0, z)), V3((x0, -y0, z))], [(q / scale, w / scale) for q, w in ((x0, -y1), (x1, -y1), (x1, -y0), (x0, -y0))], s)
 def stone_face(P, M, L, z0, z1, u_off=0.0):
     """upright face of a block L long, front y = 0 of M"""
-    P.face([M @ V3(q) for q in ((0, 0, z0), (L, 0, z0), (L, 0, z1), (0, 0, z1))], [((u_off + u) / 64, v / 64) for u, v in ((0, z0), (L, z0), (L, z1), (0, z1))], block_mat(P))
+    P.face([M @ V3(q) for q in ((0, 0, z0), (L, 0, z0), (L, 0, z1), (0, 0, z1))], [((u_off + u) / (128 if STONE in OWN else 64), v / (128 if STONE in OWN else 64)) for u, v in ((0, z0), (L, z0), (L, z1), (0, z1))], block_mat(P))
 def rim(P, a, b, z, seed=0, golden=False):
     """edge of a step: a row of single rounded stones (golden = bars of gold let into it); a -> b with the drop on the right"""
     a, b = V3(a), V3(b); d = (b - a).normalized(); n = V3((d.y, -d.x, 0)); L = (b - a).length; g = np.random.default_rng(int(abs(a.x * 7 + a.y * 13 + z * 3 + seed)) % 99991); s = block_mat(P); x = 0.0; M = Matrix(((d.x, -n.x, 0, a.x), (d.y, -n.y, 0, a.y), (0, 0, 1, z), (0, 0, 0, 1)))
     while x < L - .5:
-        w = min(L - x, g.uniform(3.8, 5.8)); w = L - x if L - x - w < 2.4 else w; P.blob(M @ V3((x + w / 2, 1.5 + g.uniform(-.2, .2), -1.35)), 1.0, edge_mat(P, int(g.integers(3) == 0)), (abs(d.x) * w * .54 + abs(d.y) * 2.3, abs(d.y) * w * .54 + abs(d.x) * 2.3, 1.85 + g.uniform(-.15, .2)), 10, 6, .10); x += w
+        w = min(L - x, g.uniform(8.0, 14.0) if STONE in OWN else g.uniform(3.8, 5.8)); w = L - x if L - x - w < (5.0 if STONE in OWN else 2.4) else w
+        if STONE in OWN: h = g.uniform(3.6, 5.6); y1 = g.uniform(4.6, 7.4); P.box(x + .25, x + w - .25, -1.3 + g.uniform(-.35, .3), y1, -h, .32 + g.uniform(-.16, .14), 1.7, edge_mat(P, int(g.integers(4))), "x", 32, off=(g.random(), g.random()), M=M @ Matrix.Rotation(g.uniform(-.035, .035), 4, "Z")); x += w; continue
+        P.blob(M @ V3((x + w / 2, 1.5 + g.uniform(-.2, .2), -1.35)), 1.0, edge_mat(P, int(g.integers(3) == 0)), (abs(d.x) * w * .54 + abs(d.y) * 2.3, abs(d.y) * w * .54 + abs(d.x) * 2.3, 1.85 + g.uniform(-.15, .2)), 10, 6, .10); x += w
     if golden:
         m = max(1, round(L / 8)); q = L / m; au = gold(P)
         for i in range(m): P.box(q * i + .9, q * (i + 1) - .9, .3, 2.3, -.2, 1.5, .55, au, "x", 16, M=M); 

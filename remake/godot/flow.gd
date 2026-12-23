@@ -348,7 +348,7 @@ static func _splash(model: Node3D, at: Transform3D) -> void:
 	model.add_child(c)
 
 # floor and blocks of the waterfall shrine (lib/cavekit.py dome_mat): depth in hundredths of the picture (64 units); the height picture lies beside the room models
-const RELIEF := {"cave_floor": 3.4, "cave_block": 3.0}
+const RELIEF := {"cave_floor": 3.6, "cave_block": 3.4, "cave_plates": 1.5, "cave_rock": 1.3, "cave_moss": 1.5, "cave_course": 3.0, "cave_crag": 2.4}
 static var heights := {}
 static func _height(name: String) -> Texture2D:
 	if not heights.has(name):
