@@ -165,53 +165,47 @@ func _hud_values() -> Array:            # life in hearts, max hearts, golds; tra
 	var most := _max_hearts()
 	return [float(journey.get("hearts", most)), most, int(journey.get("gold", 200))]
 
-# ---- armour (user 2026-12-23: the iron harness of the shop is the upgrade of the leather one Nigel wears, and he shall wear exactly that one) -----
-# His model is not changed: the leather harness is hidden and the ware itself (recipes/steel_breast.py) hangs on the bone of his chest, fitted to the measure of the leather one.
-# ArmourDefence $00770E of the original: enemy damage x 0.9 with it (training.gd _hurt).
-const ARMOURS := {"steel_breast": {"share": 0.9, "file": "steel_breast/Steel_Breast.glb", "size": Vector3(1.09, 1.02, 1.22), "shift": Vector3(-0.06, 0, 0.10)}}      # a little wider than the leather: the shirt came through at armpit and ribs
+# ---- armour (user 2026-12-23: the iron harness of the shop is the upgrade of the leather one Nigel wears, and he shall wear exactly that one; then the other three too) -----
+# His model is not changed: the leather harness is hidden and the ware itself hangs on the bone of his chest. recipes/steel_breast.py and nigel_armours.py build them ON his body
+# (lib/bodyplate.py): the ware is SHOP times as large and stands on BASE, here it is turned back with the same two numbers.
+# share = ArmourDefence $00770E of the original: enemy damage x 0.9 / 0.8 / 0.7 / 0.5 (training.gd _hurt).
+const ARMOURS := {"steel_breast": {"share": 0.9, "file": "steel_breast/Steel_Breast.glb"}, "chrome_breast": {"share": 0.8, "file": "nigel_armours/Chrome_Breast.glb"},
+	"shell_breast": {"share": 0.7, "file": "nigel_armours/Shell_Breast.glb"}, "hyper_breast": {"share": 0.5, "file": "nigel_armours/Hyper_Breast.glb"}}
+const ARMOUR_SHOP := 2.7
+const ARMOUR_BASE := Vector3(0, 14.55, 0.35)
 var worn := ""
+var harness: BoneAttachment3D
 
 func _armour_share() -> float:
 	return ARMOURS[worn].share if ARMOURS.has(worn) else 1.0
 
-func _bounds(n: Node3D) -> AABB:                  # of all meshes below n, in the space of n
-	var box := AABB()
-	var first := true
-	for m in n.find_children("*", "MeshInstance3D", true, false):
-		var t := Transform3D.IDENTITY
-		var k: Node = m
-		while k != n:
-			t = (k as Node3D).transform * t
-			k = k.get_parent()
-		var b: AABB = t * m.mesh.get_aabb()
-		box = b if first else box.merge(b)
-		first = false
-	return box
-
 func _wear(what: String) -> void:
 	worn = what
-	if hero == null or not ARMOURS.has(what):
+	if hero == null:
 		return
+	if harness:
+		harness.queue_free()
+		harness = null
 	var leather: MeshInstance3D = null
 	for m in hero.find_children("*", "MeshInstance3D", true, false):
 		if String(m.name).contains("Leather cuirass"):
 			leather = m
+	if leather:
+		leather.visible = true
+	if not ARMOURS.has(what):
+		return
 	var bones: Skeleton3D = skel
 	var chest := bones.find_bone("Body") if bones else -1
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 	var n := _model(base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets", {"file": ARMOURS[what].file})
 	if leather == null or chest < 0 or n == null:
-		push_warning("armour: the figure has no leather harness or chest bone")
+		push_warning("armour: the figure has no leather harness or chest bone, or the model is missing")
 		return
-	var want: AABB = leather.mesh.get_aabb()       # lies in the space of the skeleton at rest
-	var have := _bounds(n)
-	var k: Vector3 = want.size / have.size * ARMOURS[what].size
-	var hook := BoneAttachment3D.new()
-	hook.bone_name = "Body"
-	bones.add_child(hook)
-	hook.add_child(n)
-	var place := Transform3D(Basis.from_scale(k), want.get_center() + ARMOURS[what].shift - have.get_center() * k)
-	n.transform = bones.get_bone_global_rest(chest).affine_inverse() * place
+	harness = BoneAttachment3D.new()
+	harness.bone_name = "Body"
+	bones.add_child(harness)
+	harness.add_child(n)
+	n.transform = bones.get_bone_global_rest(chest).affine_inverse() * Transform3D(Basis.from_scale(Vector3.ONE / ARMOUR_SHOP), ARMOUR_BASE)
 	leather.visible = false
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
