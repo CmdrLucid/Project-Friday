@@ -1,6 +1,6 @@
 # Building rooms with several sessions at once (since 2026-12-24)
 
-User, 2026-12-24: build the remaining rooms with two or three Opus agents at high effort, **the game mechanics together with the room: keys, switches, flag events, puzzles, bosses**. One agent = one area = one worktree and branch; the lead merges into `dev`.
+User, 2026-12-24: build the remaining rooms with two or three Opus agents (since the same evening at medium effort, only the lead at high), **the game mechanics together with the room: keys, switches, flag events, puzzles, bosses**. One agent = one area = one worktree and branch; the lead merges into `dev`.
 
 | area | rooms | branch | enters from |
 |---|---|---|---|
