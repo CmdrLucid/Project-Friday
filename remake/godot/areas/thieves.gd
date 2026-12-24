@@ -234,6 +234,8 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	super(base, e)
 	if e.get("bare", false) and slot[int(e.i)].has("node"): slot[int(e.i)].node.get_child(0).visible = false
 	if int(e.type) == 113 and slot[int(e.i)].has("node"): slot[int(e.i)].node.get_child(0).position.y = float(e.tall)      # its zero is where he stands
+	if int(e.type) == 20 and number == 206: slot[int(e.i)].half = 12.0      # the way between the rolling balls is just as wide as he is (y 144 to 160); on the free stick of the remake it gets a little air
+	if int(e.type) == 73 and number == 216: slot[int(e.i)].half = 6.0        # the same: out over the pit it lies edge to edge with the stairs
 	if int(e.type) == 73 and not e.fly and slot.has(int(e.i)): slot[int(e.i)].grav = true      # 204: the spiked ball rolls after him too
 
 func _add_fighter(base: String, e: Dictionary) -> void:
