@@ -1,6 +1,7 @@
 """STAGES OF THE OPENING (rooms 139 140 141, 2026-12-24): the ruins of Jypta.   ONLY=Jypta_Out[,Jypta_Deep,Jypta_Vault,Jypta_Idol] python3 remake/tools/build_asset.py intro_stages
 Jypta_Out    139: broken sandstone bridge over the sea, grey stepped causeway before the temple, columns on rocks.   Jypta_Deep  140: pillars of stone in an abyss, vines to climb.   Jypta_Vault  141: treasure tower of blue black brick.
 Heights and places that somebody steps on are the map's (tools/intro_tracks.py moves the figures); everything else is our own scenery.  Origin = height map (0, 0), x east, y = minus south, z = the game's height.   LOCAL like all rooms.
+Jypta_Goat   golden skull of a goat over the temple door, origin = middle of the brow on the wall, looks to -x; our own model, in git
 Jypta_Idol   item 'Statue of Jypta': crouching golden idol, 15 high, origin = middle of its foot."""
 import math, os, sys
 import numpy as np
@@ -88,6 +89,8 @@ def goat(P, au, at, k=1.0):
     n0 = len(P.f); v0 = len(P.v); c.into(P, au, .42, 2, 9000, push=carve)
     for i in range(v0, len(P.v)): P.v[i] = tuple(V3(P.v[i]) * k + V3(at))
     eye = plain(P, "jypta_socket", (26, 16, 6), .95, 0, .05, 7); [P.blob(tuple(V3((-5.7, s * 3.6, .2)) * k + V3(at)), 1.55 * k, eye, (1, 1, .85), 12, 8) for s in (-1, 1)]
+def goat_head():
+    P = Piece("Jypta_Goat", 140); goat(P, gold(P), (0, 0, 0)); return P
 def outside():
     P = Piece("Jypta_Out", 139); g = np.random.default_rng(139); S = mats(P, "jypta_sand", (206, 164, 92), (128, 94, 46), (222, 184, 112), (128, 130, 66), 12.0, 7.0); R = GREY(P); st = pebble_stone(P, "jypta_column", (150, 158, 150), (92, 118, 70)); rock = crags.rock_mat(P)
     for a, b, piers in ((-14, 11, (-9, 0, 8.4)), (14, 18, (16,)), (20, 31, (23, 29.3))):              # the bridge: three pieces, arches gone, only the piers stand
@@ -103,8 +106,7 @@ def outside():
     block(P, R, 51, 11.4, 62, 13.6, 206, 330); block(P, R, 50.2, 1, 63, 25, 330, 352); block(P, R, 52, 4, 62, 22, 352, 384); P.box(16 * 60, 16 * 61, -16 * 13.6, -16 * 11.4, 140, 206, .1, plain(P, "jypta_dark", (8, 8, 10), 1, 0, .02, 5), "x", 32); block(P, R, 51, 11.4, 61, 13.6, 100, 144, rim=False)
     for y in (3.2, 6.2, 9.4, 21.6): column(P, st, 49.6, y, -40, 316, 13, True, 0, int(y * 10))
     for y in (10.9, 14.1): P.box(16 * 50.3, 16 * 51.2, -16 * y - 9, -16 * y + 9, 140, 222, 1.4, R[0], "z", 32)
-    P.box(16 * 50.1, 16 * 51.2, -16 * 14.9, -16 * 10.1, 214, 234, 1.6, R[0], "x", 32); au = gold(P)          # the ram's head over the door
-    goat(P, au, (16 * 51 + .5, -200, 262))
+    P.box(16 * 50.1, 16 * 51.2, -16 * 14.9, -16 * 10.1, 214, 234, 1.6, R[0], "x", 32)          # over the door: Jypta_Goat, set by intro.gd at (816.5, 200, 262)
     for x, y, h, rr, cap in ((-6, 3, 92, 26, 1), (4, 4.6, 120, 30, 1), (12.5, 3, 104, 28, 1), (20, 4.6, 74, 27, 0), (27, 2.6, 112, 28, 1), (9, 21, 60, 30, 0), (21, 23, 88, 27, 1), (1, 26, 40, 34, 0)): mound(P, x, y, rr, 26, -52, int(x * 7 + 99), rock); column(P, st, x, y, -32, -32 + h, 9, bool(cap), g.uniform(-.06, .06), int(x * 3 + 77))
     for x, y, h, cap in ((35, 20, 92, 1), (40, 24, 60, 0), (34, 5, 104, 1), (41, 5, 120, 1), (38, 27, 100, 1)): column(P, st, x, y, -4, h, 10, bool(cap), g.uniform(-.05, .05), int(x * 5 + y))
     # the shore: lawn under the wood, a low cliff towards the sea
@@ -189,7 +191,7 @@ def island():
     for i in range(6): house(34 + 26 * (i % 3), -120 + 22 * (i // 3), 8, 11, z - 4)
     tower(-30, -250, 7, 46); tower(262, -318, 7, 46); P.blob((-177, 200, pick(H, -177, 200) + 3), 22, wall, (1.15, .9, .8), 16, 9); P.blob((-190, 176, pick(H, -190, 176) - 1), 24, lake, (1.2, .6, .12), 16, 6)
     return P
-L = {"Island": island, "Jypta_Out": outside, "Jypta_Deep": deep, "Jypta_Vault": vault, "Jypta_Idol": idol}; objs = []
+L = {"Island": island, "Jypta_Out": outside, "Jypta_Deep": deep, "Jypta_Vault": vault, "Jypta_Idol": idol, "Jypta_Goat": goat_head}; objs = []
 for n, f in L.items():
     if ONLY and n not in ONLY: continue
     P = f(); o = P.build(48); G.export(o, P.name); objs.append(o)

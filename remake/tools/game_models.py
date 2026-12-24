@@ -78,6 +78,8 @@ FILES += ['road_things/Landslide_Rock.glb']
 # start of the game and opening (user 2026-12-24: 'sieht soweit gut aus'): raft, altar, cave mouth, island, houses of Kalva, sacred tree.  NOT the golden idol (he works on it again later); the stages of Jypta follow the ROM's map and stay local
 FILES += ['nole_things/Raft.glb', 'nole_things/Altar.glb', 'swamp_things/Cave_Arch_Ochre.glb', 'intro_stages/Island.glb', N + 'massan_square/Sacred_Tree.glb'] + ['dock_buildings/Kalva_%s.glb' % f for f in ('House', 'Tower', 'Corner', 'Long')]
 FILES += [N + 'big_bird/Big_Bird.glb']      # beak rebuilt 2026-12-24
+# user 2026-12-24 'Modelle passen so, nimm sie in die Sicherung auf': goat's head of Jypta, gates that stay when a wall fades
+FILES += ['intro_stages/Jypta_Goat.glb'] + ['door_arches/Arch_%s.glb' % f for f in ('Cave', 'Nole', 'Keep', 'Mir')]
 FILES += [N + 'monsters/Golem_Green_Shards.glb']      # the guards of Jypta crumble (user 2026-12-24: 'das Zerfallen passt')
 # session of 2026-12-24 (user: 'ja, in die Sicherung damit'): castle of Mercator from outside and its left court, Kayla in the bath, mushrooms asleep and waddling, mirrored log house of Gumi, Wally and Ink;
 # Nigel, Kayla, the old man and Friday (above) have their moving faces since then.  The ROOMS of the castle are rebuilt from lib/castle_rooms_data.py and stay local like those of the towns

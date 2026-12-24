@@ -264,6 +264,7 @@ func _enter(s: Dictionary) -> void:
 	match room:
 		139:
 			_put("intro_stages/Jypta_Out.glb")
+			_put("intro_stages/Jypta_Goat.glb", 816.5, 200.0, 262.0)
 			_sea(-9000, -9000, 9000, 9000, -44, 9.0)
 			var r := RandomNumberGenerator.new()
 			r.seed = 139
