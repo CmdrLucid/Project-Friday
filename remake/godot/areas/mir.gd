@@ -886,7 +886,7 @@ func _priest() -> Dictionary:
 func _update_goods() -> void:                    # a thing set down before the priest or on his table: he names the price; otherwise it goes home
 	if goods.is_empty() or talk_mode != "": return
 	for d in goods:
-		if d.act != "" or d.pos.distance_to(d.home) < 1.0: continue
+		if d.act != "" or d.pos.distance_to(d.start) < 1.0: continue
 		var there := Vector2(d.pos.x, d.pos.y).distance_to(Vector2(20 * 16.0 + 8.0, 9 * 16.0 + 8.0)) < 30.0
 		var g: Array = d.good
 		if there and g[0] == "record":
@@ -900,8 +900,8 @@ func _update_goods() -> void:                    # a thing set down before the p
 					_play("gold")
 					print("mir: bought %s for %d, bag %s, gold %d" % [g[0], g[3], journey.get("bag", {}), gold])
 				elif yes: _say("Dafuer reicht es nicht."))
-		d.pos = d.home
-		d.prev = d.home
+		d.pos = d.start
+		d.prev = d.start
 		d.fall = 0
 
 func _ask_words(t: String, f: Callable) -> void:
@@ -911,8 +911,8 @@ func _ask_words(t: String, f: Callable) -> void:
 func _leave(scene: String, dir: Vector2) -> void:
 	if not carry.is_empty() and carry.has("good"):      # nothing leaves this room unpaid ('Noooo.... Don't take it awaaaaaay......')
 		carry.act = ""
-		carry.pos = carry.home
-		carry.prev = carry.home
+		carry.pos = carry.start
+		carry.prev = carry.start
 		carry = {}
 		carry_act = ""
 		if dir != Vector2.ZERO and leaving == "":
