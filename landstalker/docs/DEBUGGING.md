@@ -2930,3 +2930,11 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Music byte of the room & $1F -> RoomMusicLUT $002A32: 1 = $03 cave (both shrines), 2 = $13 overworld, 6 = $23 evil village ($24 once flag 2.5 is set).
 - Floating things: for every item compare z with 16 * height of the ground cell below; walkable cells of the map against the ground: only hedges differ (one step, he walks on top of them).
 - River 424: the picture moves about 25 pixels in a third of a second (before: less than 2). Frame rates: 424 52, lantern room 627 with the town 87.
+
+## Session 2026-12-24, session 8 parts 4 and 5 (remake: Friday in and out of the pack, white points, Mir and Lara; no change in the original game)
+- Friday, measured per pass: tail over the lip at least 0.155 units above its middle (before: through the leather); swap of the two tails 23 changed pixels (81); way out: nothing in the leather, no leg in an arm (up to 427 crossing faces, knees 9 degrees). Nigel standing: the way in is the same picture for picture after the change of the way out, 16 passes later.
+- Running: `friday.global_transform` (BoneAttachment3D) is one pass late, Nigel's place is set when he is drawn; cured by `_place_flyer` in godot/massan.gd.
+- White points: 77 light points in the hair in one test picture; the same with a picture without small versions (`has_mipmaps` false), without light, without reflection; none without the colour picture and none without edge smoothing. Cure `remake/lib/palette_uv.py`; 89 of 96 files changed, each compared before / after in Godot (colours at most 4 of 255 on Friday).
+- End of session: `~/Landstalker.sh` (headless title, script) -> remake -> back -> title five times round; saved game (copy) loads in church 597 with 222 gold; village with Friday out and home without a script error. .srm and save files unchanged (md5). With the uncommitted godot files of the other session in the copy.
+- User (from films and pictures): crawling in and out 'passt', Mir and Lara 'passt so'. Not played by him: Friday while running, everything about Nigel's run.
+

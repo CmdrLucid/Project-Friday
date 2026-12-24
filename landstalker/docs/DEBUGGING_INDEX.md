@@ -374,3 +374,4 @@
 - L2915: Session 2026-12-23, session 8 part 3 (remake: Nigel's sleeves and trousers, start over Landstalker.sh; no change in the original game)
 - L2920: Session 2026-12-23, session 9 part 2 (remake: shrines from inside, story of chapter one; no change in the original game)
 - L2928: Session 2026-12-24, session 9 part 3 (remake: the user's list from playing; no change in the original game)
+- L2934: Session 2026-12-24, session 8 parts 4 and 5 (remake: Friday in and out of the pack, white points, Mir and Lara; no change in the original game)

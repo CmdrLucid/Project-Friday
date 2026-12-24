@@ -3,7 +3,7 @@
 **Contents of INDEX.md** (line numbers; read a part with `sed -n 'A,Bp' docs/INDEX.md | cut -c1-800`)
 
 - 1. Status (update this block every session): lines 25-894
-  - newest status entries: 26 2026-12-24 session 8, part 5 (3D remake only, in dev, pic...; 27 2026-12-24 session 9, part 5 (3D remake only, in dev, scr...; 28 2026-12-24 session 9, part 4 (3D remake only, in dev, scr...; 29 2026-12-24 session 9, part 3 (3D remake only, in dev, scr...; 30 2026-12-23 session 9, part 2 (3D remake only, in dev, scr...; 31 2026-12-23 session 8, part 4 (3D remake only, in dev, scr...; 32 2026-12-23 session 8, part 3, END OF SESSION (3D remake o...; 33 2026-12-23 session 9 (3D remake only, in dev, scripted ru...
+  - newest status entries: 26 2026-12-24 session 8, part 5, END OF SESSION (3D remake o...; 27 2026-12-24 session 9, part 5 (3D remake only, in dev, scr...; 28 2026-12-24 session 9, part 4 (3D remake only, in dev, scr...; 29 2026-12-24 session 9, part 3 (3D remake only, in dev, scr...; 30 2026-12-23 session 9, part 2 (3D remake only, in dev, scr...; 31 2026-12-23 session 8, part 4 (3D remake only, in dev, scr...; 32 2026-12-23 session 8, part 3, END OF SESSION (3D remake o...; 33 2026-12-23 session 9 (3D remake only, in dev, scripted ru...
 - 2. Environment and working rules (do not ask the user again): lines 895-914
 - 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 915-1201
 - 4. Tool cheat sheet (all local, none contain ROM data): lines 1202-1306
@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-24 session 8, part 5 (3D remake only, in dev, pictures only, NOT played; HANDOFF 0a806): Mir and Lara rebuilt after the drawings of the manual.**
+- **2026-12-24 session 8, part 5, END OF SESSION (3D remake only, in dev, pictures + scripted probe, NOT played; HANDOFF 0a806): Mir and Lara rebuilt after the drawings of the manual (user OK, in git); Friday's way in and out approved.**
 - **2026-12-24 session 9, part 5 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a805): landslide on the way to Ryuma cleared by two women of Gumi, Friday comes out of the pack to speak, Pockets in Gumi, everybody's words follow the story flags (62 rooms, 30 stages), rooms of the intro read (playable part = 148 to 163).**
 - **2026-12-24 session 9, part 4 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a804): original music on the ways, in churches and in Gumi; outdoor maps closed on all sides, the camera stays out of the hills; new doors in Mercator and Ryuma.**
 - **2026-12-24 session 9, part 3 (3D remake only, in dev, scripted runs, NOT played; HANDOFF 0a803): original music in the shrines; exits at the end of the visible path, currents in brooks, walkable tulip beds with swinging flowers, view over Ryuma from the lighthouse and falls through its shaft, worm with a wandering heap of earth, way up and stone figures in Gumi.**
