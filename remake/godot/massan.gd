@@ -335,6 +335,17 @@ func _flatten_jump(anim: Animation) -> void:
 			anim.track_set_key_value(t, k, v)
 		break
 
+func _flatten_load(anim: Animation) -> void:      # the bone of the load has the flight baked in like the hips (massan.gd _flatten_jump)
+	for t in anim.get_track_count():
+		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D or not str(anim.track_get_path(t)).ends_with("Load base"):
+			continue
+		for k in anim.track_get_key_count(t):
+			var f := roundi(anim.track_get_key_time(t, k) * 60.0)
+			var v: Vector3 = anim.track_get_key_value(t, k)
+			for i in clampi(mini(f - TAKEOFF, TOUCHDOWN - f), 0, JUMP_UP.size()):
+				v.y -= JUMP_UP[i]
+			anim.track_set_key_value(t, k, v)
+
 func _fall_pose(clearance: float) -> float:
 	# Re-evaluate the distance to the floor when moving onto a terrace.
 	# Reach the contact pose earlier on a high step and later on a drop.
@@ -941,8 +952,74 @@ func _setup_friday(base: String) -> void:
 	flyer.visible = false
 	world.add_child(flyer)
 
-func _call_friday() -> void:
+# ---- scenes with her (user 2026-12-24) ------------------------------------------------------------------------------------
+var without_her := false              # the opening: he has not met her yet, nothing of her on the pack
+var hover_at := Vector3.INF           # a scene gives her another place than beside him (height map units: x, y, z)
+var magic = null                      # her healing (impact.gd Magic)
+var magic_t := -1.0
+const MAGIC_LONG := 150.0
+func _friday_is_out() -> void:        # a scene begins with her beside him
 	if flyer == null:
+		return
+	without_her = false
+	fly_mode = "hover"
+	fly_home = false
+	fly_t = 0.0
+	fly_near = 0.0
+	tail_f = TAIL_GONE
+	tail_turn = TURN_ROUND
+	tail_slide = 1.0
+	tail_loose = 0.0
+	fly_pos = _hover_place() + Vector3(0, PEEK_HIPS * PEEK_SCALE, 0)
+	fly_vel = Vector3.ZERO
+	fly_face = facing + 0.55
+	flyer.visible = true
+
+func _heal_magic(on: Vector3) -> void:      # on = the middle of him who is healed (height map units).  Poses of the original ($63, animation 8): hands before the chest, both arms high, a sweep down while light falls on him
+	if flyer == null or fly_mode != "hover":
+		return
+	magic = load("res://impact.gd").Magic.new()
+	world.add_child(magic)
+	magic.position = Vector3(on.x - ORIGIN.x, on.z + FLOOR, on.y - ORIGIN.y)
+	magic_t = 0.0
+
+func _fly_bone(sk: Skeleton3D, bone: String, way: Vector3, w: float) -> void:      # turns a bone of hers so that it points along `way` (her own space)
+	var i := sk.find_bone(bone)
+	var g := sk.get_bone_global_pose(i)
+	var to := Quaternion(g.basis.y.normalized(), way.normalized())
+	sk.set_bone_global_pose(i, Transform3D(Basis(Quaternion.IDENTITY.slerp(to, w)) * g.basis, g.origin))
+
+func _pose_magic() -> void:
+	if magic_t < 0.0:
+		return
+	magic_t += 1.0
+	var t := magic_t
+	if t == 44.0: _play("magic")
+	magic.tick(t - 40.0)
+	var sk: Skeleton3D = flyer.find_children("*", "Skeleton3D", true, false)[0]
+	var chest := smoothstep(0.0, 12.0, t) * (1.0 - smoothstep(16.0, 34.0, t))
+	var high := smoothstep(16.0, 34.0, t) * (1.0 - smoothstep(44.0, 54.0, t))
+	var low := smoothstep(44.0, 54.0, t) * (1.0 - smoothstep(118.0, 142.0, t))
+	for s in [["L", 1.0], ["R", -1.0]]:
+		var x: float = s[1]
+		var up := Vector3(x * 0.55, -0.75, 0.35) * chest + Vector3(x * 0.42, 0.95, 0.12) * high + Vector3(x * 0.80, -0.30, 0.62) * low
+		var fore := Vector3(-x * 0.62, 0.55, 0.55) * chest + Vector3(-x * 0.40, 0.95, 0.08) * high + Vector3(x * 0.45, -0.42, 0.80) * low
+		var w := chest + high + low
+		if up.length() < 0.05: continue
+		_fly_bone(sk, "Upper arm." + s[0], up, w)
+		_fly_bone(sk, "Forearm." + s[0], fore, w)
+		_fly_bone(sk, "Hand." + s[0], fore, w * 0.8)
+	_fly_bone(sk, "Head", Vector3(0, 1.0, -0.30) * high + Vector3(0, 1.0, 0.34) * low + Vector3(0, 1, 0) * (chest + 0.01), high + low)
+	flyer.transform = flyer.transform.translated(Vector3(0, 3.0 * high - 1.0 * chest, 0))
+	var turn := TAU * smoothstep(20.0, 58.0, t)      # once round her own axis as she swings
+	flyer.transform = flyer.transform * Transform3D(Basis(Vector3.UP, turn), Vector3.ZERO)
+	if t >= MAGIC_LONG:
+		magic.queue_free()
+		magic = null
+		magic_t = -1.0
+
+func _call_friday() -> void:
+	if flyer == null or without_her:
 		return
 	if fly_mode == "":
 		fly_mode = "call"
@@ -950,6 +1027,8 @@ func _call_friday() -> void:
 		fly_home = true
 
 func _hover_place() -> Vector3:           # over Nigel's right shoulder, a little in front
+	if hover_at != Vector3.INF:
+		return Vector3(hover_at.x - ORIGIN.x, hover_at.z + FLOOR, hover_at.y - ORIGIN.y)
 	var f := Vector3(sin(facing), 0, cos(facing))
 	return Vector3(pos.x - ORIGIN.x, pos.z + FLOOR + 20.0, pos.y - ORIGIN.y) + Vector3(-f.z, 0, f.x) * 15.0 + f * 4.0
 
@@ -1063,6 +1142,7 @@ func _update_flyer() -> void:
 	else:
 		fly_beat = 0.0 if fly_mode == "out" and f <= OUT_END else fmod(fly_beat + 1.0, 48.0)
 		_flyer_clip("Fly", fly_beat)
+		_pose_magic()
 
 func _flyer_clip(name: String, f: float) -> void:
 	if flyer_ap.current_animation != name:
@@ -1077,6 +1157,10 @@ func _flyer_clip(name: String, f: float) -> void:
 			n.visible = f < (IN_LEGS if part.contains("legs") else IN_DEEP)
 
 func _update_tail() -> bool:
+	if without_her:
+		tail_slide = 1.0
+		_drape_tail(-1.0)
+		return false
 	var peeking := friday_f >= TAIL_GONE and friday_f <= PEEK_GONE
 	var outside := fly_mode in ["out", "hover", "back"]
 	if peeking or outside:
@@ -1560,6 +1644,16 @@ func _setup_talk() -> void:
 	talk_box.visible = false
 	cl.add_child(talk_box)
 
+# who speaks, as the original writes it before every line of its scenes (user 2026-12-24: something was missing in the talk about the bird); people he talks to himself stand before him and need no name
+const SPEAK := {"nigel": ["0530", "07E3", "07E5", "07EC", "07EF", "07F2", "07F4", "07F6", "07F7", "07F9", "07FA", "07FC", "07FD", "07FE", "07FF", "0802", "0804"],
+	"friday": ["07E4", "07E9", "07EA", "07EB", "07EE", "07F1", "07F3", "07F5", "07F8", "07FB", "0800", "0801", "0803", "052D", "0531", "0534"],
+	"kayla": ["07E6", "07ED", "07F0"], "Fara": ["052E", "052F"], "wally": ["07E7"], "ink": ["07E8"], "Owner": ["07DF", "07E1", "07E2"]}
+func _speaker(id: String) -> String:
+	for who in SPEAK:
+		if id in SPEAK[who]:
+			return (names[who].get("en", who) if names.has(who) else who) + ": "
+	return ""
+
 func _message(id: String) -> String:
 	var t: String = texts.get(id, {}).get("t", "(" + id + ")")
 	var re := RegEx.new()
@@ -1573,7 +1667,7 @@ func _message(id: String) -> String:
 	t = re.sub(t, "", true)
 	while t.contains("  "):
 		t = t.replace("  ", " ")
-	return t.strip_edges()
+	return _speaker(id) + t.strip_edges()
 
 func _try_talk() -> void:
 	# the person standing right in front of Nigel (one cell ahead) turns to him and speaks
@@ -1757,7 +1851,7 @@ func _setup_audio(base: String) -> void:
 			add_child(music)
 			music.play()
 			print("massan: original music ", e.file)
-	for name in ["sword", "land", "talk", "talk_dog", "talk_hen", "jump", "heal"]:
+	for name in ["sword", "land", "talk", "talk_dog", "talk_hen", "jump", "heal", "magic"]:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()

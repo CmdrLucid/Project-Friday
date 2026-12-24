@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1031
-  - 735 entries, newest at the END; the last 12: 1019 (2026-12-24, remake) The visible ground reaches...; 1020 (2026-12-24, remake) A flow direction per cell...; 1021 (2026-12-24, remake) Check every outdoor room f...; 1022 'It plays by itself' needs the whole chain (202...; 1023 Words of the people (2026-12-24): what somebody...; 1024 (2026-12-24, remake) Moss made of cells side by...; 1025 (2026-12-24, remake) A figure that is finished...; 1026 (2026-12-24, remake) Helpers of the end-of-sess...; 1027 (2026-12-24, remake) Never name an enemy from i...; 1028 (2026-12-24, remake) A tree on a cliff must not...; 1029 (2026-12-24, remake) A cutscene of the original...; 1030 (2026-12-24, remake) When the user names a plac...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1036
+  - 740 entries, newest at the END; the last 12: 1024 (2026-12-24, remake) Moss made of cells side by...; 1025 (2026-12-24, remake) A figure that is finished...; 1026 (2026-12-24, remake) Helpers of the end-of-sess...; 1027 (2026-12-24, remake) Never name an enemy from i...; 1028 (2026-12-24, remake) A tree on a cliff must not...; 1029 (2026-12-24, remake) A cutscene of the original...; 1030 (2026-12-24, remake) When the user names a plac...; 1031 (2026-12-24, remake) A film made from recorded...; 1032 (2026-12-24, remake) Test pictures on an invisi...; 1033 (2026-12-24, remake) A clip with the flight bak...; 1034 (2026-12-24, remake) Blocked cells of the heigh...; 1035 (2026-12-24, remake) What the slanted view of t...
 
 <!-- /TOC -->
 
@@ -1028,3 +1028,8 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) A tree on a cliff must not throw a shadow the cliff itself does not throw: lone spots on the path below. A waterfall needs a bed in the wall (relief pulled back), else the rock stands before it.
 - (2026-12-24, remake) A cutscene of the original is best RECORDED, not read: `--ram-dump DIR:1` + `GENRECOMP_DUMPRANGE` while a small script eats the dumps gives all entities frame by frame (12861 frames in 100 s, entity +$14 / +$16 / +$12, direction +4, animation +$24 / +$26), `LANDSTALKER_WAV` the sound, `GENRECOMP_CALLTRACE` on LoadCutsceneDialogue $012674 the start of each message. With the music as the clock everything fits at once.
 - (2026-12-24, remake) When the user names a place, check which one he means before calling it a fault: his 'cave with two sacred trees' was Massan, my chink was Gumi.
+- (2026-12-24, remake) A film made from recorded positions must not guess the clip from the movement: a platform moves him too. The recorded animation number says whether he walks; platforms, jumps and sword then go through the game's own pose code (intro.gd extends massan.gd), not through a second copy.
+- (2026-12-24, remake) Test pictures on an invisible screen: `gamescope --backend headless -W 1280 -H 800 -- godot ...`. A visible test window took the user's own key press and stood in his way.
+- (2026-12-24, remake) A clip with the flight baked in (Jump, LeapL / R, CarryJump) needs `_flatten_jump` in EVERY scene that loads Nigel; the crate jump was right in the shop and twice as high in the caves.
+- (2026-12-24, remake) Blocked cells of the height map are shut at every height in the original (mask $4F keeps the blocked bit in the comparison); only the bushes of Massan are an exception of ours.
+- (2026-12-24, remake) What the slanted view of the original hides looks wrong from the side: people right under a wall, a ball that falls from nowhere, figures waiting at the edge of the map. Check each scene of a film for it before showing.

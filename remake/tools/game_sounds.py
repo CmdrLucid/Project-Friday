@@ -12,7 +12,7 @@ import numpy as np
 
 SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48, "talk_dog": 0x46, "talk_hen": 0x45, "jump": 0x53,
           "foe_hit": 0x67, "foe_die": 0x66, "hurt": 0x61, "door": 0x55, "gold": 0x6A, "heal": 0x5A, "throw": 0x56, "drop": 0x63, "smash": 0x6E, "lift": 0x5D,
-          "move": 0x42, "select": 0x43, "gate": 0x58, "switch": 0x6C, "secret": 0x74, "bump": 0x49, "fall": 0x54}   # $58 SND_DoorLock (iron gates, PostUseKey $008CB6), $6C SND_Switch, $74 SND_PermanentSwitch, $54 SND_Fall (shrines, behaviour programs)   # $5A SND_HealthRecover2 (ItemUseEkeEke)   # $6A SND_PickupMoney (money bag taken)
+          "move": 0x42, "select": 0x43, "gate": 0x58, "switch": 0x6C, "secret": 0x74, "bump": 0x49, "fall": 0x54, "magic": 0x76}   # $58 SND_DoorLock (iron gates, PostUseKey $008CB6), $6C SND_Switch, $74 SND_PermanentSwitch, $54 SND_Fall (shrines, behaviour programs)   # $5A SND_HealthRecover2 (ItemUseEkeEke)   # $6A SND_PickupMoney (money bag taken)
 JINGLES = {"found": 0x05, "rest": 0x06, "rumble": 0x59}
 ENDS = {"rest": 3.13}   # seconds, where the title music follows without a pause   # short pieces of music, recorded with the music on: $05 SND_MusicChestOpen (CheckOpenChest $007052), $06 SND_MusicInnRest (HandleInnStay $025044)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker")

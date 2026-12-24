@@ -231,6 +231,14 @@ func _sign_ahead() -> bool:               # a tablet in the wall is read from th
 func _person_ahead() -> bool:
 	return _sign_ahead() or super()
 
+# A blocked cell of the map is shut at every height, also in a jump: the original compares his height with the byte that still has the blocked bit in it (CheckCollisionX $0031A0, mask $4F).
+# In Massan he may land on bushes (user), here he jumped over the pit behind the rolling ball to the chest (159, user 2026-12-24).
+func _ground_at(x: float, y: float, z: float, _airborne: bool):
+	var g = super(x, y, z, false)
+	if g == null and super(pos.x, pos.y, pos.z, false) == null:      # he is on such a cell already (never by walking): out of it as before, else he would hang in the air
+		return super(x, y, z, true)
+	return g
+
 func _free_place(p: Vector2) -> Vector2:
 	var best := Vector2((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0)
 	var near := 1e9
@@ -358,7 +366,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	holder.add_child(n)
 	d.node = holder
 	if t in [19, 20, 74]:                   # rolls and turns about its middle
-		n.position.y = -d.tall / 2.0
+		n.position.y = -BALL_R.get(t, d.tall / 2.0)
 	if t in [21, 76, 89, 90, 93]:           # the zero of these models is where he stands
 		n.position.y = d.tall
 	if t in [84, 85]:
@@ -431,7 +439,7 @@ func _draw_things() -> void:
 			for m in _meshes(n):
 				m.transparency = 1.0 - smoothstep(0.0, 0.45, d.show)
 		elif d.type in [19, 20, 74]:
-			n.position = _at(p.x, p.y, p.z + d.tall / 2.0)
+			n.position = _at(p.x, p.y, p.z + BALL_R.get(int(d.type), d.tall / 2.0))
 		else:
 			n.position = _at(p.x, p.y, p.z)
 			n.rotation.y = d.face

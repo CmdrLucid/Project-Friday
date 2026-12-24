@@ -132,7 +132,8 @@ def kalva():
     for x, y in ((2.5, 25.6), (3.6, 25.4), (4.8, 25.8), (2.2, 26.8), (3.4, 26.8), (9.6, 31.2), (10.8, 31.4), (10.2, 32.4), (34.4, 22.4), (35.4, 22.6), (34.6, 23.6), (34.8, 37.2), (35.9, 37.4), (34.4, 38.4), (35.5, 38.6), (17.6, 26.2), (17.7, 27.4), (17.6, 28.6), (24.2, 31.4)):
         I.append([H_ + "Dock_Crate.glb", 16 * x, 16 * y, Z, rnd.uniform(-6, 6), 1])
         if rnd.random() < .45: I.append([H_ + "Dock_Crate.glb", 16 * x + rnd.uniform(-1.5, 1.5), 16 * y + rnd.uniform(-1.5, 1.5), Z + 16, rnd.uniform(-9, 9), 1])
-    for x, y in [(2.2, 11.5), (3.4, 12.6), (2.4, 13.8), (4.4, 11.2), (3.6, 14.4), (5.2, 13), (4.8, 15), (19, 15.6), (22.6, 29.4), (24, 29.2), (25.3, 29.5), (23.4, 30.6), (24.8, 30.7)]: I.append(["massan_square/Pine.glb", 16 * x, 16 * y, Z, rnd.randrange(360), 1])
+    for x, y in [(2.2, 11.5), (3.4, 12.6), (2.4, 13.8), (4.4, 11.2), (3.6, 14.4), (5.2, 13), (4.8, 15), (19, 15.6), (28.4, 30.3), (27.2, 30.5), (26.0, 30.2), (24.9, 30.7), (27.8, 31.5), (26.6, 31.7), (25.4, 31.9)]:      # the last seven: the group he hides behind, between him and the street (user 2026-12-24)
+        I.append(["massan_square/Pine.glb", 16 * x, 16 * y, Z, rnd.randrange(360), 1])
     for (x, y), v in G.items():
         if v[0] == "g" and (x + y) % 2 == 0 and rnd.random() < .72 and not (-3 <= x <= 2 and 3 <= y <= 19): I.append(["massan_square/Pine.glb", 16 * x + 8 + rnd.uniform(-3, 3), 16 * y + 8 + rnd.uniform(-3, 3), Z, rnd.randrange(360), round(rnd.uniform(.9, 1.2), 2)])
     save(n, ground=[[x, y, k, h] for (x, y), (k, h) in sorted(G.items())], baked=pieces(G, Z), items=I)

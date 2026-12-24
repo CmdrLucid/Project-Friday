@@ -271,17 +271,6 @@ func _burst(w: Dictionary, way: Vector2) -> void:
 	puff.dust(_at(w.at.x, w.at.y, w.at.z + 2.0))
 	print("room %d: %s burst at (%.0f, %.0f, %.0f)" % [number, w.item, w.at.x, w.at.y, w.at.z])
 
-func _flatten_load(anim: Animation) -> void:      # the bone of the load has the flight baked in like the hips (massan.gd _flatten_jump)
-	for t in anim.get_track_count():
-		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D or not str(anim.track_get_path(t)).ends_with("Load base"):
-			continue
-		for k in anim.track_get_key_count(t):
-			var f := roundi(anim.track_get_key_time(t, k) * 60.0)
-			var v: Vector3 = anim.track_get_key_value(t, k)
-			for i in clampi(mini(f - TAKEOFF, TOUCHDOWN - f), 0, JUMP_UP.size()):
-				v.y -= JUMP_UP[i]
-			anim.track_set_key_value(t, k, v)
-
 func _ware_key(e: Dictionary) -> String:
 	return "%d/%s/%d" % [number, e.item, int(e.x)]
 

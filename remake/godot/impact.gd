@@ -172,3 +172,67 @@ func tick() -> void:
 		if b.t < LIFE:
 			b.t += 1.0
 			b.show_now()
+
+
+class Magic extends Node3D:
+	# Friday's healing (user 2026-12-24): small stars of light sink round him in a spiral out of her hands, a warm glow swells once and fades.  Pass 0 = her arms swing down.
+	const STARS := 84
+	var stars := MultiMesh.new()
+	var ways: Array = []              # start, life, angle, radius, size, turns
+	var lamp := OmniLight3D.new()
+
+	func _init() -> void:
+		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		for y in 64:
+			for x in 64:
+				var p := Vector2(x - 31.5, y - 31.5) / 31.5
+				var r := p.length()
+				var ray := exp(-absf(p.x) * 26.0) * exp(-absf(p.y) * 3.2) + exp(-absf(p.y) * 26.0) * exp(-absf(p.x) * 3.2)
+				var a := clampf((exp(-r * r * 26.0) * 1.3 + ray * 0.8 + exp(-r * r * 6.0) * 0.22) * (1.0 - smoothstep(0.8, 1.0, r)), 0.0, 1.0)
+				img.set_pixel(x, y, Color(1, 1, 1, a))
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = ImageTexture.create_from_image(img)
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.billboard_keep_scale = true
+		m.vertex_color_use_as_albedo = true
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * 2.0
+		stars.transform_format = MultiMesh.TRANSFORM_3D
+		stars.use_colors = true
+		stars.mesh = q
+		stars.instance_count = STARS
+		var inst := MultiMeshInstance3D.new()
+		inst.multimesh = stars
+		inst.material_override = m
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		inst.custom_aabb = AABB(Vector3.ONE * -60.0, Vector3.ONE * 120.0)
+		add_child(inst)
+		lamp.light_color = Color(1.0, 0.90, 0.62)
+		lamp.omni_range = 4.0
+		lamp.light_energy = 0.0
+		lamp.position = Vector3(0, 16, 0)
+		add_child(lamp)
+		var r := RandomNumberGenerator.new()
+		r.seed = 5
+		for i in STARS:
+			ways.append([r.randf_range(0, 52), r.randf_range(34, 52), r.randf_range(0, TAU), r.randf_range(3, 13), r.randf_range(0.9, 2.3), r.randf_range(0.35, 0.8)])
+			stars.set_instance_color(i, [Color(1.0, 0.86, 0.45), Color(1.0, 0.97, 0.86), Color(0.72, 1.0, 0.78)][i % 3])
+			stars.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO))
+
+	func tick(t: float) -> void:
+		for i in STARS:
+			var w: Array = ways[i]
+			var k: float = (t - w[0]) / w[1]
+			var s := 0.001
+			var p := Vector3.ZERO
+			if k > 0.0 and k < 1.0:
+				var a: float = w[2] + TAU * w[5] * k
+				var far: float = w[3] * (0.35 + 0.65 * sin(PI * minf(k * 0.9 + 0.1, 1.0)))
+				p = Vector3(cos(a) * far, lerpf(27.0, 1.5, pow(k, 0.85)), sin(a) * far)
+				s = w[4] * sin(PI * k) * (0.75 + 0.25 * sin(t * 0.5 + i))
+			stars.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * maxf(s, 0.001)), p))
+		lamp.light_energy = 2.4 * smoothstep(0.0, 26.0, t) * (1.0 - smoothstep(58.0, 104.0, t))

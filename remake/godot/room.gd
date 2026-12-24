@@ -628,6 +628,8 @@ func _ready() -> void:
 	if number == 593 and (journey.get("wake", false) or OS.get_environment("LANDSTALKER_GODOT_WAKE") != "" and not journey.has("up")): _start_wake()      # test aid: starts with him in the bed
 	elif journey.get("up", false):            # out of bed
 		_arrive(Vector2(88, 72), Vector2(0, 1), 0)
+		_friday_is_out()
+		friday_out = true                  # now she flies home into the pack
 	if journey.has("fall"):                    # from above, at the same place of the map
 		_arrive(Vector2(journey.fall[0], journey.fall[1]), Vector2(0, 1), 0)
 		pos.z = 150.0
@@ -877,6 +879,8 @@ func _music_piece() -> String:              # 5 = the churches, 6 = the houses o
 # ---- waking up in the mayor's house (593, scenes 28 and 29 of the original): he lies in the bed, Friday sits over him, the mayor comes to the foot of the bed -------------------------------
 var wake_t := -1
 const BED := Vector3(73, 48.5, 16.5)
+const WATCH := Vector3(-2, 11, 13)     # she hovers over the edge of the bed
+const HEALS := 256                     # pass of the scene at which her magic begins (sub_1584A after the last words)
 func _start_wake() -> void:
 	wake_t = 0
 	held = true
@@ -887,6 +891,8 @@ func _start_wake() -> void:
 	facing = PI / 2
 	cam_scene = Vector2(30, -40)
 	cam_near = 6.0
+	hover_at = BED + WATCH
+	_friday_is_out()                      # she stays outside until she has healed him (original: FridayAnimation 2 = $21 all the time; user 2026-12-24)
 
 func _update_wake() -> void:
 	if wake_t < 0 or talk_mode != "" or leaving != "":
@@ -907,7 +913,10 @@ func _update_wake() -> void:
 		mayor.face = 0.0 if k <= 30 else PI / 2 if k < 58 else PI
 	elif wake_t == 250:
 		_scene(29, mayor)
-	elif wake_t == 290:
+	elif wake_t == HEALS:
+		hover_at = BED + WATCH + Vector3(6, -5, 4)
+		_heal_magic(BED + Vector3(-6, 0, 4))
+	elif wake_t == HEALS + int(MAGIC_LONG) + 20:
 		_set_flag("0.7")
 		_set_flag("0.4")
 		to_up = true

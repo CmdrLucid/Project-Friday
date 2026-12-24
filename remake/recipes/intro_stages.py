@@ -113,20 +113,56 @@ def idol():
     for s in (-1, 1): t([V3((s * 2.4, .6, 3.4)), V3((s * 4.3, -2.6, 5.4)), V3((s * 3.4, -3.6, 1.9))], [1.9, 1.6, 1.3], 12); b((s * 3.3, -4.4, 1.7), 1.3, (1.0, 1.35, .7)); b((s * 2.9, -.4, 12.0), .95, (.6, 1, 1.1)); b((s * 1.1, -3.3, 12.0), .55)
     t([V3((-3.3, -.6, 8.6)), V3((-4.6, -2.4, 6.6)), V3((-3.9, -3.6, 5.2))], [1.25, 1.1, .95], 10); t([V3((3.3, -.6, 8.6)), V3((4.3, -2.8, 7.4)), V3((1.6, -4.2, 6.9))], [1.25, 1.1, .95], 10); b((.4, -4.4, 6.9), 1.7); t([V3((-1.6, -2.2, 13.0)), V3((0, -3.0, 13.2)), V3((1.6, -2.2, 13.0))], [.5, .6, .5], 8)
     c.into(P, gold(P), .30, 3, 3600); return P
+COAST = [(-486, 75), (-450, 45), (-500, -65), (-460, -115), (-361, -185), (-208, -262), (-118, -310), (-78, -300), (-29, -380), (-2, -350), (9, -240), (-29, -172), (16, -145), (97, -148), (196, -138), (267, -185), (287, -255), (254, -325), (258, -365), (375, -318), (402, -275), (430, -255), (438, -172), (492, -170), (483, -88), (447, -35), (402, 45), (357, 130), (294, 225), (222, 290), (106, 370), (-29, 395), (-181, 345), (-316, 240), (-432, 140)]
 def island():
-    """the island as Nigel sees it from the bird (official picture vogel_intro.jpg): a brown broken mountain that stands out of green hills, bays in the coast.  1000 across, sea at z 0; far away only"""
+    """Mercator Island after the island map of the original (user 2026-12-24), drawn over on it: broad, the volcano left of the middle and far back with a broken top and deep furrows, dark woods all round it, brown cliffs, the bay in the
+    south with the town of Mercator at its head, a tongue of land on both sides of the bay with a tower each, Ryuma on the eastern one, the villages, the dome by the lake; round it the light rings of the shallow water.  1000 across, sea at z 0"""
     from mathutils import noise
-    P = Piece("Island", 149); n = 150; R = 500.0; f = lambda x, y, s, k: noise.fractal(V3((x / s + k, y / s, k * 1.7)), 1.0, 2.1, 4); rows = []; hs = np.zeros((n + 1, n + 1))
-    def h(x, y):
-        d = math.hypot(x, y * 1.15) / R; a = math.atan2(y, x); coast = .80 + .10 * math.sin(3 * a + 1) + .07 * math.sin(5 * a) + .16 * f(x, y, 260, 1); land = coast - d; q = 46 * max(0, land) ** .55 * (1.1 + .5 * f(x, y, 120, 2)) if land > 0 else 420 * land
-        m = math.hypot(x + 40, y - 30) / 210; peak = max(0, 1 - m) ** 1.35 * 330 * (1 + .35 * f(x, y, 70, 3)) * (1 - .30 * max(0, 1 - abs(m - .10) / .10)); m2 = math.hypot(x - 190, y + 90) / 120; return q + peak + max(0, 1 - m2) ** 1.3 * 90 * (1 + .4 * f(x, y, 50, 5)) - 2
-    X = [-R * 1.1 + 2.2 * R * i / n for i in range(n + 1)]; Z = [[h(x, y) for x in X] for y in X]
+    P = Piece("Island", 149); n = 170; R = 560.0; f = lambda x, y, s, k: noise.fractal(V3((x / s + k, y / s, k * 1.7)), 1.0, 2.1, 4); C2 = np.array(COAST, float); N = 1024
+    def field(xs, ys):                                      # signed distance to the coast, + = land
+        X, Y = np.meshgrid(xs, ys); wx = 9 * np.sin(Y / 31.) + 6 * np.sin(X / 17. + 1) + 4 * np.sin((X + Y) / 9.); wy = 9 * np.sin(X / 27. + 2) + 6 * np.sin(Y / 15.) + 4 * np.sin((X - Y) / 8.); X = X + wx * .8; Y = Y + wy * .8; d = np.full(X.shape, 1e9); ins = np.zeros(X.shape, bool)
+        for a, b in zip(C2, np.roll(C2, -1, 0)):
+            e = b - a; t = np.clip(((X - a[0]) * e[0] + (Y - a[1]) * e[1]) / (e @ e), 0, 1); d = np.minimum(d, np.hypot(X - a[0] - t * e[0], Y - a[1] - t * e[1])); c = (a[1] > Y) != (b[1] > Y); ins ^= c & (X < (b[0] - a[0]) * (Y - a[1]) / (b[1] - a[1] + 1e-9) + a[0])
+        return np.where(ins, d, -d)
+    PX, PY = -18., 165.; ss = lambda a, b, v: np.clip((v - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((v - a) / (b - a), 0, 1))
+    TOWNS = [(-307, 165, 3), (-293, -140, 3), (330, -292, 6), (452, -100, 3), (338, 120, 3)]
+    def land(xs, ys):
+        D = field(xs, ys); X, Y = np.meshgrid(xs, ys); r = np.hypot(X - PX, (Y - PY) * 1.06); a = np.arctan2(Y - PY, X - PX); fur = .55 * np.abs(np.sin(9 * a + 1.3 * np.sin(3 * a))) + .3 * np.abs(np.sin(17 * a + r / 60.)) + .25 * np.abs(np.sin(31 * a + r / 40.))
+        base = 30 * ss(0, 20, D) + 26 * ss(20, 190, D); cone = 345 * np.clip(1 - r / 265., 0, 1) ** 1.42; cone = np.where(r < 27, np.minimum(cone, 345 * (1 - 27 / 265.) ** 1.42 - 14 * (1 - r / 27.) - 7 * np.sin(3 * a) * (r / 27.)), cone); furrow = fur * 26 * ss(24, 110, r) * (1 - ss(170, 275, r)); t = np.vectorize(lambda x, y: f(x, y, 95., 2))(X[::8, ::8], Y[::8, ::8]); T_ = np.kron(t, np.ones((8, 8)))[:X.shape[0], :X.shape[1]]
+        for _ in range(3): T_ = (np.roll(T_, 4, 0) + np.roll(T_, -4, 0) + np.roll(T_, 4, 1) + np.roll(T_, -4, 1) + 2 * T_) / 6
+        wood = ss(-.72, -.42, T_) * ss(24, 44, D + 10 * np.sin(X / 23.) + 8 * np.sin(Y / 19.)) * (1 - ss(66, 84, cone + 14 * T_))
+        for x, y, k in TOWNS + [(60, -92, 9), (-177, 196, 5)]: wood = wood * ss(20 + 3 * k, 32 + 4 * k, np.hypot(X - x, (Y - y) * 1.2))
+        return np.where(D > 0, base + cone - furrow, np.maximum(D * .8, -14)), wood, D, r, a, fur
+    q = np.linspace(-R, R, N); H, W, D, RR, A, F = land(q, q); rng = np.random.default_rng(3); pick = lambda M, x, y: float(M[int(np.clip((y + R) / (2 * R) * (N - 1), 0, N - 1)), int(np.clip((x + R) / (2 * R) * (N - 1), 0, N - 1))])
+    X_, Y_, t_ = K.grid(); a_, id_ = K.cells2(X_, Y_, 128, 3.4, 77); a_ = np.array(a_); id_ = np.array(id_); m_ = a_.shape[0]; ix = (np.arange(N) * 2.2 % m_).astype(int); crown = 1 - np.clip(a_[np.ix_(ix, ix)] * 0 + (id_[np.ix_(ix, ix)]), 0, 1); edge = np.clip(a_[np.ix_(ix, ix)] * 2.2, 0, 1)
     def make():
-        N = 768; q = np.linspace(-R * 1.1, R * 1.1, N); Zi = np.array([np.interp(q, X, r) for r in Z]); Zi = np.array([np.interp(q, X, Zi[:, i]) for i in range(N)]).T; gy, gx = np.gradient(Zi, q[1] - q[0]); steep = np.hypot(gx, gy); r = np.random.default_rng(3); no = r.normal(0, 1, (N, N)); c = np.zeros((N, N, 3)) + np.array((92., 132, 62)); lay = lambda c, m, col: c * (1 - np.clip(m, 0, 1)[..., None]) + np.array(col, float) * np.clip(m, 0, 1)[..., None]
-        c = lay(c, (steep - .45) * 2.2 + (Zi - 110) / 60, (152, 108, 66)); c = lay(c, (steep - 1.2) * 1.2, (108, 74, 48)); c = lay(c, 1 - np.abs(Zi - 2) / 4.5, (222, 204, 150)); c = lay(c, (Zi < -1) * 1.0, (70, 140, 160)); sh = np.clip(1 + .28 * (gx - gy) / np.sqrt(1 + steep ** 2), .6, 1.4); return G.material("island_ground", c * (sh * (1 + .05 * no))[..., None], .95)
-    s = own(P, "island_ground", make); P.grid([[V3((x, y, Z[j][i])) for i, x in enumerate(X)] for j, y in enumerate(X)], [[((x + R * 1.1) / (2.2 * R), (y + R * 1.1) / (2.2 * R)) for x in X] for y in X], s); return P
+        lay = lambda c, m, col: c * (1 - np.clip(m, 0, 1)[..., None]) + np.array(col, float) * np.clip(m, 0, 1)[..., None]; no = rng.normal(0, 1, (N, N)); HH = H + W * (6 + 9 * edge); gy, gx = np.gradient(HH, q[1] - q[0]); steep = np.hypot(gx, gy)
+        c = np.zeros((N, N, 3)) + np.array((150., 104, 60)); c = lay(c, F * ss(20, 80, RR) * (1 - ss(150, 290, RR)) * .9, (92, 58, 34)); c = lay(c, (1 - ss(0, 60, RR)) * .5, (120, 78, 48)); strat = .5 + .5 * np.sin((np.meshgrid(q, q)[0] * .9 + np.meshgrid(q, q)[1] * .35) / 3.1 + 2 * F); c = lay(c, (D > 0) * (1 - ss(18, 44, D)) * strat * .75, (98, 62, 36))
+        g = np.stack([np.interp(crown, (0, 1), v) for v in ((26, 58), (66, 110), (36, 54))], -1); g = g * (.58 + .5 * edge)[..., None]; w = np.clip(W * 1.6 - .25, 0, 1)[..., None]; c = c * (1 - w) + g * w; lit = np.clip(1 + .42 * (gx * .8 + gy * .5) / np.sqrt(1 + steep ** 2), .5, 1.45); c = c * (lit * (1 + .04 * no))[..., None]
+        s_ = -D; sea = np.zeros((N, N, 3)) + np.array((86., 156, 204)); wob = s_ + 5 * np.sin(A * 23) + 4 * np.sin(A * 41 + 1); sea = lay(sea, ss(26, 34, wob) * (1 - ss(46, 58, wob)), (44, 104, 176)); sea = lay(sea, ss(66, 74, wob) * (1 - ss(82, 96, wob)), (62, 128, 190)); sea = lay(sea, 1 - ss(12, 22, wob), (128, 196, 224)); sea = lay(sea, 1 - ss(3, 6.5, wob), (240, 246, 248)); sea = lay(sea, ss(9, 10.5, wob) * (1 - ss(11.5, 13, wob)) * .8, (226, 240, 246)); sea = lay(sea, ss(84, 112, wob), (45, 119, 158))
+        return G.material("island_ground", np.where((D > 0)[..., None], c, sea), .95)
+    s = own(P, "island_ground", make); xs = np.linspace(-R, R, n + 1); uv = lambda x, y: ((x + R) / (2 * R), (y + R) / (2 * R)); top = lambda x, y: pick(H, x, y) + pick(W, x, y) * (9 + 5 * math.sin(x / 5.) * math.sin(y / 6.)) if pick(D, x, y) > 0 else .4
+    Z = [[top(x, y) for x in xs] for y in xs]
+    for j in range(n):
+        for i in range(n):
+            q4 = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            if max(pick(D, xs[a], xs[b]) for a, b in q4) > -(118 + 12 * math.sin(math.atan2(xs[j], xs[i]) * 9)): P.face([V3((xs[a], xs[b], Z[b][a])) for a, b in q4], [uv(xs[a], xs[b]) for a, b in q4], s)
+    wall = plain(P, "isl_wall", (176, 176, 178), .9, 0, .05, 41); roof = plain(P, "isl_roof", (206, 84, 46), .8, 0, .05, 42); dark = plain(P, "isl_gate", (96, 96, 104), .9, 0, .05, 43); lake = plain(P, "isl_lake", (110, 96, 220), .2, 0, .02, 44)
+    def house(x, y, w, h, z=None):
+        z = pick(H, x, y) - 2 if z is None else z; P.box(x - w, x + w, y - w * .8, y + w * .8, z, z + h, .3, wall, "x", 32); t = z + h + w * .9; c = [V3((x - w * 1.15, y - w, z + h)), V3((x + w * 1.15, y - w, z + h)), V3((x + w * 1.15, y + w, z + h)), V3((x - w * 1.15, y + w, z + h))]; a, b = V3((x - w * .5, y, t)), V3((x + w * .5, y, t)); P.face([c[0], c[1], b, a], [(0, 0), (1, 0), (1, 1), (0, 1)], roof); P.face([c[2], c[3], a, b], [(0, 0), (1, 0), (1, 1), (0, 1)], roof); P.face([c[1], c[2], b], [(0, 0), (1, 0), (.5, 1)], roof); P.face([c[3], c[0], a], [(0, 0), (1, 0), (.5, 1)], roof)
+    def tower(x, y, r, h, z=None, cap=True):
+        z = pick(H, x, y) - 3 if z is None else z; P.tube([V3((x, y, z)), V3((x, y, z + h))], r, wall, 10, vlen=32); P.tube([V3((x, y, z + h)), V3((x, y, z + h + r * .9))], r * 1.25, wall, 10, vlen=32)
+        if cap: P.blob((x, y, z + h + r * 1.5), r * 1.0, roof, (1, 1, 1.0), 10, 6)
+    for x, y, k in TOWNS:
+        for i in range(k): house(x + (i % 3 - 1) * 21, y - (i // 3) * 20 + 5 * (i % 2), 8.5, 10)
+    z = 34; P.box(12, 108, -78, -70, z - 6, z + 34, .5, wall, "x", 32); P.box(12, 20, -134, -70, z - 14, z + 24, .5, wall, "y", 32); P.box(100, 108, -134, -70, z - 14, z + 24, .5, wall, "y", 32); P.box(34, 84, -72, -52, z, z + 48, .6, wall, "x", 32); P.box(46, 72, -74, -70, z, z + 26, .2, dark, "x", 32); P.box(12, 108, -140, -132, z - 26, z + 6, .5, wall, "x", 32)
+    for x, y, h in ((16, -74, 62), (104, -74, 62), (16, -136, 50), (104, -136, 50), (124, -104, 54)): tower(x, y, 8, h, z - 20)
+    for i in range(6): house(34 + 26 * (i % 3), -120 + 22 * (i // 3), 8, 11, z - 4)
+    tower(-30, -250, 7, 46); tower(262, -318, 7, 46); P.blob((-177, 200, pick(H, -177, 200) + 3), 22, wall, (1.15, .9, .8), 16, 9); P.blob((-190, 176, pick(H, -190, 176) - 1), 24, lake, (1.2, .6, .12), 16, 6)
+    return P
 L = {"Island": island, "Jypta_Out": outside, "Jypta_Deep": deep, "Jypta_Vault": vault, "Jypta_Idol": idol}; objs = []
 for n, f in L.items():
     if ONLY and n not in ONLY: continue
     P = f(); o = P.build(48); G.export(o, P.name); objs.append(o)
+    if n == "Island": G.group_sheet([o], "insel", 1300, (1600, 1000), ((0, 27), (0, 60)), samples=16, floor=(.10, .22, .34))
     if n == "Jypta_Idol": G.group_sheet([o], "goetze", 30, (900, 900), ((20, 20),), samples=24, floor=(.05, .05, .06))

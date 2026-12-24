@@ -198,6 +198,9 @@ func _ready() -> void:
 		hero_ap.get_animation(c).loop_mode = Animation.LOOP_NONE if c in ONCE else Animation.LOOP_LINEAR
 	for c in ["Jump", "LeapL", "LeapR"]:
 		_flatten_jump(hero_ap.get_animation(c) if hero_ap.has_animation(c) else null)
+	if hero_ap.has_animation("CarryJump"):    # with a crate he rose twice as high as he should: once in the clip, once in the game (user 2026-12-24)
+		_flatten_jump(hero_ap.get_animation("CarryJump"))
+		_flatten_load(hero_ap.get_animation("CarryJump"))
 	hero_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_setup_upper()
 	_setup_friday(base)

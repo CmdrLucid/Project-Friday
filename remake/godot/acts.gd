@@ -15,6 +15,7 @@ var temp := {}                        # flags 1.x: only while he is in the room
 var held := false                     # a scene holds Nigel
 var people: Array[Dictionary] = []
 var story_room := -1                  # its number in the story (601 to 603 are one place)
+const BALL_R := {19: 7.5, 20: 13.5}      # radius of the models: they turn about their own middle and touch the ground
 const ROCK := 98                      # the boulders of the landslide (449)
 
 func _hurt(_d: Dictionary) -> bool:        # training.gd
@@ -326,7 +327,7 @@ func _roll(d: Dictionary, v: Vector3) -> void:
 	if d.kind == "thing" and d.type in [19, 20] and d.has("node"):
 		var axis := Vector3(v.y, 0, -v.x).normalized()
 		if axis.length() > 0.5:
-			d.node.basis = Basis(axis, v.length() / (d.tall / 2.0)) * d.node.basis
+			d.node.basis = Basis(axis, v.length() / BALL_R[d.type]) * d.node.basis
 
 func _in_box(d: Dictionary) -> bool:
 	if absf(pos.x - d.pos.x) < d.half + HALF + 0.5 and absf(pos.y - d.pos.y) < d.half + HALF + 0.5 and pos.z < d.pos.z + d.tall and pos.z + 30.0 > d.pos.z:
