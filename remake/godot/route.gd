@@ -132,6 +132,12 @@ func _arrive_here() -> void:
 		dark = 1.0
 		if journey.has("bird") or journey.get("from", "") == "" and not _flag("0.5"): bird_t = 0      # also when the launcher starts here
 		return
+	if journey.has("fall"):                   # from above, at the same place of the map (34: off the tower of the castle)
+		_arrive(Vector2(journey.fall[0], journey.fall[1]), Vector2(0, 1), 0)
+		pos.z = 190.0
+		prev_pos = pos
+		grounded = false
+		return
 	if journey.has("at"):                     # a scene changed the place, he stands where he stood
 		_arrive(Vector2(journey.at[0], journey.at[1]), Vector2(sin(journey.at[2]), cos(journey.at[2])), 0)
 		return

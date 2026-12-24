@@ -41,3 +41,8 @@ for name in ("Hatch_Shut", "Hatch_Open"):      # the trap door in the floor of t
         for k in range(3): P.board(-14.4, 14.4, 14.4 - 8.4 * (k + 1), 14.4 - 8.4 * k - .4, .3, 2.9 - 1.1 * k, "orange", "x", .3)      # the first steps go down
         lid(Matrix.Translation((-17.5, 0, 15.5)) @ Matrix.Rotation(math.radians(-97), 4, "Y"))
     out(P)
+if want("Far_Pine"):     # a pine for the forest far below the tower (35, 34): hundreds of them, so only four skirts
+    P = Piece("Far_Pine", 9); a = plain(P, "far_pine_dark", (22, 84, 52), .95, 0, .16, 756, size=16); b = plain(P, "far_pine", (44, 128, 66), .95, 0, .16, 757, size=16); n = 9
+    P.lathe((0, 0, 0), [(3, 0), (2.4, 12)], P.m("dark"), 6)
+    for z, r, h in ((9, 22, 26), (25, 17, 22), (40, 12, 19), (53, 7.5, 16)): P.lathe((0, 0, z), [(r, 0), (r * .55, h * .45), (.05, h)], b, n, wob=lambda q, w: .10 * math.cos(3 * q + z)); P.lathe((0, 0, z), [(.05, 3), (r, 0)], a, n)
+    out(P)

@@ -5,6 +5,7 @@ var bowls: Array = []                 # [burning, out] of the great bowls beside
 
 const LOOKS := {41: {"pace": 0.44, "from": 27.0, "front": 34.0, "side": 15.0, "high": 32.0, "notice": 190.0}, 29: {"pace": 0.42, "from": 30.0, "front": 38.0, "side": 17.0, "high": 34.0, "notice": 220.0},
 	30: {"pace": 0.44, "from": 30.0, "front": 38.0, "side": 17.0, "high": 34.0, "notice": 220.0}, 36: {"pace": 0.40, "from": 27.0, "front": 36.0, "side": 16.0, "high": 32.0, "notice": 260.0}}
+const TOWER := {35: -430.0, 34: -170.0}      # how far the court lies below the zero of the two rooms on the tower
 const SIGNS := {0x22: 4, 0x23: 5, 0x24: 6, 0x25: 7}      # floor types of tablets 5 to 8 (647)
 const EVIL := Vector3(-64, 0, 0)      # 651: the mummy is 'beside itself': what is seen stands four cells beside the body (CSA_00E8 moves its hit box)
 const WHO := {"Dexter": ["0763", "0764", "0765", "0766", "0767"], "Zak": ["042F", "0430", "0431", "0432", "0433", "0434", "06CB", "06CC", "06CD", "06CE", "06CF", "06D2", "06D4", "06D5"], "Lara": ["06D0", "06D1", "06D3", "06D6", "06D7"], "Guard": ["06CA"],
@@ -31,6 +32,11 @@ func _build_training() -> Array:
 		if pair.size() == 2: bowls.append(pair)
 	_show_bowls()
 	var items := super()
+	if TOWER.has(number):                 # the court far below: room 32 as it is walked on, at the same place of the map
+		var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(32)))
+		if d is Dictionary:
+			items.append({"file": "outdoor_ground/Out%d.glb" % int(d.ground_of), "at": Vector2.ZERO, "low": TOWER[number], "yaw": 0.0, "size": 1.0})
+			for i in d.items: items.append({"file": i[0], "at": Vector2(i[1], i[2]), "low": float(i[3]) + TOWER[number], "yaw": float(i[4]), "size": float(i[5]), "shade": false})
 	for h in data.get("hung", []):        # candles, windows, pictures: they fade with their wall
 		var n := _model(assets_base, {"file": h[0]})
 		if n == null:
@@ -42,7 +48,50 @@ func _build_training() -> Array:
 		else: n.scale = Vector3.ONE * h[6]
 		world.add_child(n)
 		if walls.has(h[1]): walls[h[1]].parts.append_array(_meshes(n))
+	if TOWER.has(number): _forest(TOWER[number])
 	return items
+
+func _forest(low: float) -> void:         # woods round the castle as far as he can see
+	var g := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(5200, 5200)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.11, 0.30, 0.17)
+	m.roughness = 1.0
+	q.material = m
+	g.mesh = q
+	g.position = _at(370, 220, low - 40.0)
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(g)
+	var pine := _model(assets_base, {"file": "kerker_things/Far_Pine.glb"})
+	if pine == null: return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var spots: Array[Transform3D] = []
+	for a in range(-46, 47):
+		for b in range(-46, 47):
+			var x := 370.0 + a * 40.0 + rng.randf_range(-14, 14)
+			var y := 330.0 + b * 40.0 + rng.randf_range(-14, 14)
+			if x > 40.0 and x < 900.0 and y > -120.0 and y < 900.0 or Vector2(x - 370, y - 330).length() > 1850.0: continue
+			spots.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.85, 1.35)), _at(x, y, low - 40.0)))
+	for part in _meshes(pine):
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = part.mesh
+		mm.instance_count = spots.size()
+		for i in spots.size(): mm.set_instance_transform(i, spots[i])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world.add_child(mi)
+	pine.queue_free()
+
+func _arrive_here() -> void:
+	super()
+	if number == 93 and str(journey.get("from", "")) == "room83":      # up the steps and out of the hatch
+		pos = Vector3(416, 336, 16)
+		prev_pos = pos
+		walk_left = 10
 
 func _solved() -> bool:
 	return str(data.get("riddle", "")) != "" and _flag(data.riddle)
@@ -61,6 +110,17 @@ func _build_environment() -> void:
 	var sun: DirectionalLight3D = find_children("*", "DirectionalLight3D", true, false).back()
 	sun.light_color = Color(1.0, 0.95, 0.86)
 	sun.light_energy = 0.80
+	if TOWER.has(number):                 # outside, high above everything
+		var env := we.environment
+		env.background_color = Color(0.50, 0.68, 0.90)
+		env.ambient_light_color = Color(0.80, 0.88, 1.0)
+		env.ambient_light_energy = 0.55
+		env.fog_enabled = true
+		env.fog_light_color = Color(0.62, 0.76, 0.92)
+		env.fog_density = 0.0016
+		sun.light_energy = 1.35
+		sun.light_color = Color(1.0, 0.96, 0.88)
+		sun.directional_shadow_max_distance = 90.0
 
 func _music_piece() -> String:
 	return _piece_of(int(data.get("music", 1)))

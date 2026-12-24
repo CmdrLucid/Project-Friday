@@ -14,7 +14,7 @@ def place(side, line, a, b):
 def build(g):
     D, ROOM, save, rects = g["D"], g["ROOM"], g["save"], g["rects"]; kit = D["kit"]; H = {(c[0], c[1]): c[2] for c in D["cells"]}; KIND = {(c[0], c[1]): c[5] for c in D["cells"]}; FT = {(c[0], c[1]): c[4] for c in D["cells"]}; REG = {tuple(c) for c in D["region"]}; rng = np.random.default_rng(ROOM)
     for x, y, h in D.get("lower", []): H[(x, y)] = h                       # cells under something that stands there
-    X0, Y0, NX, NY, TOP = D["box"]; low = 16 * min(H[c] for c in REG); pit = {c for c in REG if FT[c] == 7}; wet = {c for c in REG if KIND[c] == "b"}; solid = REG - pit - wet; hole_z = D.get("depth", DEEP); water = D.get("water", 14.0)
+    X0, Y0, NX, NY, TOP = D["box"]; low = 16 * min([H[c] for c in REG] + ([0] if not REG else [])); pit = {c for c in REG if FT[c] == 7}; wet = {c for c in REG if KIND[c] == "b"}; solid = REG - pit - wet; hole_z = D.get("depth", DEEP); water = D.get("water", 14.0)
     st = kit if kit in K.BRICK else "crypt"
     def openings(side, line, a, b):
         """exits of this piece of wall: [(first, last unit along the map, height, exit)]"""
@@ -41,6 +41,8 @@ def build(g):
                 if kind in ("frame", "grate"): holes.append((x - f[0], x + f[0], z - f[1], z + f[1]))
                 late.append(lambda x=x, z=z, f=f: f[2](P, x, z, M))
         K.courses(P, st, L, foot, crest, M, holes, ends, worn=idx >= 0, broken=.05 if side in "NW" else .02); [f() for f in late]; return marks
+    if kit == "tower":                                       # 35 and 34 are one tower, 260 units further down in 34
+        P = Piece("Dun%d_Floor" % ROOM, ROOM); up = 0.0 if ROOM == 35 else 260.0; K.great_tower(P, -190 + up, 272 + up, 192 + up, (400, 416, 192 + up)); g["save"](P); return
     TR = None; terrace = dress
     if kit in STYLES:
         import town_rooms as TR
@@ -62,12 +64,14 @@ def build(g):
     seen = {}
     for i, (side, line, a, b, tops, foots) in enumerate(D["runs"]):
         seen[side] = seen.get(side, 0) + 1; P = Piece("Dun%d_Wall%s" % (ROOM, side + (str(seen[side]) if seen[side] > 1 else "")), ROOM * 31 + i)
+        foots = [0] * len(foots) if kit == "straw" else foots
         joined = [any(r[0] == side and r[1] == line and (r[3] == a if k == 0 else r[2] == b) for r in D["runs"]) for k in (0, 1)]; ends = [0.0 if j else 4.0 for j in joined]; ends = ends if side in "NE" else ends[::-1]
         marks = dress(P, side, line, a, b, foots, tops, i, tuple(ends)); g["save"](P, marks)
     # floor
-    P = Piece("Dun%d_Floor" % ROOM, ROOM); marks = []; wood = {tuple(c) for c in D.get("wood", [])}; base = {"keep": lambda P: TR.ground(P, "slate"), "cellar": lambda P: TR.ground(P, "dark"), "hall": lambda P: TR.ground(P, "khaki")}.get(kit, K.cobbles); sc = 64.0 if kit in ("cellar", "hall") else 32.0; tops = {"c": base, "r": K.toptiles if kit == "crypt" else base, "w": base, "b": base}; solid -= wood; wet = wet if kit == "crypt" else set()
+    P = Piece("Dun%d_Floor" % ROOM, ROOM); marks = []; wood = {tuple(c) for c in D.get("wood", [])}; base = {"keep": lambda P: TR.ground(P, "slate"), "cellar": lambda P: TR.ground(P, "dark"), "hall": lambda P: TR.ground(P, "khaki"), "straw": K.straw_floor}.get(kit, K.cobbles); sc = 64.0 if kit in ("cellar", "hall") else 32.0; tops = {"c": base, "r": K.toptiles if kit == "crypt" else base, "w": base, "b": base}; solid -= wood; wet = wet if kit == "crypt" else set()
     solid = REG - pit - wet - wood
     from cavekit import sheet
+    if kit == "straw": stack = {c for c in solid if H[c] > 0}; K.crates(P, {c: H[c] for c in stack}); solid -= stack; sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(stack)], 0.0, base(P), sc)
     for h in sorted({H[c] for c in solid}):
         for kd, m in tops.items():
             L = {c for c in solid if H[c] == h and KIND[c] == kd}

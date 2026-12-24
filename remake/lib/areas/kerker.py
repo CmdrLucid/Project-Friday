@@ -14,7 +14,7 @@ BOX.update({653: (4, 5, 13, 9, 96), 648: (13, 10, 13, 9, 96), 650: (4, 4, 13, 9,
 OUT = {649: [(2, 15, 8, 21)], 36: [(3, 5, 4, 13), (6, 5, 7, 13), (5, 5, 5, 11)], 107: [(6, 7, 11, 12)], 109: [(4, 5, 12, 12)], 110: [(10, 5, 11, 12)], 37: [(9, 9, 12, 22)]}      # cells x0, y0, x1, y1 that are no room
 RT, LP = "room_things/", "lamps/"
 CF, TF = "castle_furniture/", "town_furniture/"
-PROPS = {108: [[CF + "Bed_Guard.glb", 40, 64, 0, 90, 1], [CF + "Nightstand.glb", 24, 88, 0, 90, 1], [TF + "Wardrobe.glb", 80, 56, 0, 0, 1]], 93: [["sculptures/Knight.glb", 346, 298, 16, 45, 1]],
+PROPS = {35: [], 34: [], 108: [[CF + "Bed_Guard.glb", 40, 64, 0, 90, 1], [CF + "Nightstand.glb", 24, 88, 0, 90, 1], [TF + "Wardrobe.glb", 80, 56, 0, 0, 1]], 93: [["sculptures/Knight.glb", 346, 298, 16, 45, 1]],
     104: [[TF + "Drawers.glb", 236, 236, -64, 0, 1]] + [["small_things/Barrel.glb", x, y, -64, 0, 1] for x, y in ((206, 240), (268, 234), (286, 240), (276, 254))], 646: [[RT + "Jar_Olive.glb", x, 88, 0, 0, 1] for x in (150, 168, 186)] + [[RT + "Shelf_Plank.glb", 168, 80.5, 40, 0, 1.3]] + [["small_things/Skull.glb", x, 86, 41.6, a, 1] for x, a in ((158, 12), (176, -10))] + [[RT + "Vent_Strip.glb", x, 80.4, 66, 0, 1] for x in (140, 166)] + [[RT + "Vent_Grid.glb", 133, 80.4, 2, 0, 1], ["small_things/Bones.glb", 150, 150, 0, 40, 1], ["small_things/Bones.glb", 110, 176, 0, 120, 1], [LP + "Candle_Dish.glb", 86, 166, 0, 0, 1]]}
 WOOD = {646: [(5, 5, 6, 9)], 104: [(12, 12, 21, 20)], 105: [(14, 12, 21, 20)]}
 OPEN_WAY = {(104, 90), (104, 105)}      # the room simply goes on: no door, no passage      # cells that are wooden steps and galleries
@@ -85,6 +85,10 @@ def flames(T):
 def read(n, out, R, D):
     A = sys.modules[__name__]; planes = R["planes"]; out["kit"] = kit = KIT[planes[1]["tileset"]]; x0, y0, nx, ny, top = BOX[n]; C = R["cells"]; bad = OUT.get(n, []); T = painted(D, R)
     reg = {k for k in C if x0 <= k[0] < x0 + nx and y0 <= k[1] < y0 + ny and not any(a <= k[0] <= c and b <= k[1] <= d for a, b, c, d in bad)}; H = {k: C[k]["h"] for k in reg}
+    if kit == "tower":                                       # the great tower from outside: only its ledges and the door are ground, the rest is the way down
+        reg = {k for k in reg if not C[k]["blk"] and C[k]["ft"] != 7}; reg = {k for k in reg if C[k]["h"] == 12}
+        for e in out["exits"]: e.update(side="N", cells=[[25, 19]], z=192)
+        out.update(runs=[], decor=[], items=[], lower=[], bowls=[], riddle="", hung=[], bands=[], depth=-90, wood=[], region=sorted(map(list, reg)), box=[x0, y0, nx, ny, top]); return
     # ways out: the side is told by the floor type before it; N and W keep the cell before the wall, S and E the last cell of the passage
     for e in out["exits"]:
         q = e["cells"][0]; near = [(abs(k[0] - q[0]) + abs(k[1] - q[1]), DIR[C[k]["ft"]]) for k in C if C[k]["ft"] in DIR and abs(k[0] - q[0]) + abs(k[1] - q[1]) <= 3]

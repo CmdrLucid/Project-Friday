@@ -12,7 +12,7 @@ from joinery import own, plain, iron, steel, gold
 from groundkit import tilenoise
 from stonemaps import field_stones, brickwork
 I = Matrix.Identity(4)
-BRICK = {"crypt": (100, 100, 62), "keep": (104, 106, 74), "cellar": (132, 130, 62)}
+BRICK = {"crypt": (100, 100, 62), "keep": (104, 106, 74), "cellar": (132, 130, 62), "straw": (124, 126, 106)}
 def tones(P, st, n=6):
     """shades of one brick; some are mossy"""
     def one(k):
@@ -29,6 +29,7 @@ def cobbles(P):
         S, px = 64, 12; X, Y, t, E, W, g = C._plates(S, px, 8, 741, .9); n = W.max() + 1; tone = g.uniform(.80, 1.14, n)[W]; cool = g.uniform(-3, 3, n)[W]; e = np.clip(E / 2.9, 0, 1); H = np.sqrt(1 - (1 - e) ** 2) * 1.7 * (.85 + .3 * g.random(n)[W]) + .10 * t(3, 1) * e + .05 * t(.9, 2); chip = np.clip((t(5, 5) - .62) * 3, 0, 1); H = H * (1 - .35 * chip)
         c = np.stack([84 + 0 * cool, 84 + 0 * cool, 90 + cool], 2) * (tone * (.40 + .70 * e ** .7) * (1 + .10 * t(9, 3) + .09 * t(2.2, 4) + .06 * t(.6, 6)))[..., None]; j = np.clip(1 - E / .55, 0, 1)[..., None]; c = c * (1 - j) + np.array((17., 17, 18)) * (1 + .4 * t(.7, 7))[..., None] * j; return C._bake("crypt_cobbles", c, H, px, .84, 1.0)
     return own(P, "crypt_cobbles", make)
+def straw_floor(P): return own(P, "straw_floor", lambda: field_stones("straw_floor", (120, 120, 98), (34, 36, 26), 7.0, 28, 512, .24, .8))
 def toptiles(P): return own(P, "crypt_tops", lambda: brickwork("crypt_tops", (98, 98, 58), (34, 34, 20), 8.0, 4.0, 5))
 def void(P): return plain(P, "crypt_void", (9, 9, 8), 1, 0, .02, 722)
 def grey(P): return plain(P, "crypt_grey", (126, 128, 134), .8, 0, .10, 723, size=16)
@@ -206,3 +207,56 @@ def gallery(P, x0, y0, x1, y1, z, TR, high=30.0, sides="NESW"):
 def stringer(P, a, b, w=2.6):
     """iron beam that carries hanging stairs, from a to b"""
     a, b = V3((a[0], -a[1], a[2])), V3((b[0], -b[1], b[2])); d = (b - a).normalized(); s = V3((d.y, -d.x, 0)).normalized(); u = s.cross(d); M = Matrix(((d.x, s.x, u.x, a.x), (d.y, s.y, u.y, a.y), (d.z, s.z, u.z, a.z), (0, 0, 0, 1))); P.box(0, (b - a).length, -1.3, 1.3, -w, w, .4, iron(P), "x", 16, M=M)
+
+# ---- crates under straw (640) --------------------------------------------------------------------------------------------------------------------------------------------
+def crates(P, H):
+    """stacks of crates 16 x 16 x 16, H = {cell: how many}; only the sides that can be seen"""
+    g = P.rng; w = [own(P, "crate_ochre_%d" % k, lambda k=k: G.wood("crate_ochre_%d" % k, ((170, 122, 36), (150, 104, 30))[k], 3, 760 + k, 256, .8, .9)) for k in range(2)]; d = plain(P, "crate_dark", (44, 36, 14), .95, 0, .12, 763)
+    top = [plain(P, "crate_top_%d" % k, c, .9, 0, .16, 764 + k, size=16) for k, c in enumerate(((206, 176, 44), (150, 158, 40), (112, 140, 36)))]; Rz = lambda a: Matrix.Rotation(a, 4, "Z")
+    for (x, y), n in H.items():
+        for sd, q, M in (("S", (x, y + 1), Matrix.Translation((16 * x, -16 * y - 16, 0))), ("E", (x + 1, y), Matrix.Translation((16 * x + 16, -16 * y - 16, 0)) @ Rz(math.pi / 2)), ("N", (x, y - 1), Matrix.Translation((16 * x + 16, -16 * y, 0)) @ Rz(math.pi)), ("W", (x - 1, y), Matrix.Translation((16 * x, -16 * y, 0)) @ Rz(-math.pi / 2))):
+            for k in range(H.get(q, 0), n):
+                z = 16.0 * k; s = w[int(g.integers(2))]; o = float(g.random()); P.box(1, 15, .9, 1.6, z + 1, z + 15, .1, d, "x", 16, M=M)
+                for a in (.2, 12.8): P.box(a, a + 3, -.1, 1.4, z + .2, z + 15.8, .45, s, "z", 16, off=(o, o), M=M)
+                for b in (.2, 12.8): P.box(3.0, 13.0, .05, 1.3, z + b, z + b + 3, .45, s, "x", 16, off=(o, .3), M=M)
+                P.tube([M @ V3((3.2, .7, z + 3.4)), M @ V3((12.8, .7, z + 12.6))], 1.0, s, 5)
+        for i in range(4): P.box(16 * x + 4 * i + .15, 16 * x + 4 * i + 3.85, -16 * y - 16.3, -16 * y + .3, 16 * n - 1.4, 16 * n + float(g.uniform(-.1, .5)), .5, top[int(g.choice(3, p=(.5, .28, .22)))], "y", 16, off=(float(g.random()), 0))
+# ---- the great tower of the castle from outside (35, 34) ------------------------------------------------------------------------------------------------------------------
+def great_tower(P, z0, z1, ledge, door):
+    """walls x 288 .. 448, y 144 .. 304 with round towers r 23 at the two southern corners, crest z1; ledge = height of the blocks to stand on; door = (x0, x1, z)"""
+    from citystone import brick, rbrick, block, topstone, shade
+    g = np.random.default_rng(35); T = lambda x, y, z=0.0: Matrix.Translation((x, -y, z)); Rz = lambda a: Matrix.Rotation(a, 4, "Z"); X0, X1, Y0, Y1 = 286, 450, 142, 304
+    def face(M, L, a, b, holes=(), mat=None):
+        s = mat or brick(P); xs = sorted({0.0, float(L)} | {q for h in holes for q in h[:2]}); zs = sorted({float(a), float(b)} | {q for h in holes for q in h[2:4]})
+        for u, v in zip(xs, xs[1:]):
+            for p, q in zip(zs, zs[1:]):
+                if not any(h[0] <= u and v <= h[1] and h[2] <= p and q <= h[3] for h in holes): P.face([M @ V3(c) for c in ((u, 0, p), (v, 0, p), (v, 0, q), (u, 0, q))], [(u / 64, p / 64), (v / 64, p / 64), (v / 64, q / 64), (u / 64, q / 64)], s)
+    def merlons(M, L, z):
+        n = max(1, round(L / 16)); w = L / n
+        for k in range(n): h = 0 if k % 2 else 11; P.box(w * k + .3, w * (k + 1) - .3, -2.0, 9, z - 13, z + h, 1.1, block(P), "x", 32, off=(g.random(), g.random()), M=M)
+    S = T(X0, Y1); E = T(X1, Y1) @ Rz(math.pi / 2); N = T(X1, Y0) @ Rz(math.pi); Wm = T(X0, Y0) @ Rz(-math.pi / 2); L = X1 - X0; D_ = Y1 - Y0; holes = []; slots = [(x, z) for z in range(int(z1) - 66, int(z0) + 40, -52) for x in ((52, 116) if (z // 52) % 2 else (84,))]
+    dx0, dx1, dz = door; holes = [(dx0 - X0, dx1 - X0, dz, dz + 40)]; slots = [q for q in slots if not (dx0 - X0 - 16 < q[0] < dx1 - X0 + 16 and dz - 16 < q[1] < dz + 50)]; holes += [(x - 6, x + 6, z, z + 9) for x, z in slots]; face(S, L, z0, z1 - 6, holes)
+    for M, l in ((E, D_), (N, L), (Wm, D_)): face(M, l, z0, z1 - 6)
+    for M, l in ((S, L), (E, D_), (N, L), (Wm, D_)): merlons(M, l, z1)
+    P.face([V3((X0 + 6, -Y1 + 6, z1 - 9)), V3((X1 - 6, -Y1 + 6, z1 - 9)), V3((X1 - 6, -Y0 - 6, z1 - 9)), V3((X0 + 6, -Y0 - 6, z1 - 9))], [(0, 0), (4.6, 0), (4.6, 4.6), (0, 4.6)], topstone(P))
+    for x, z in slots:                                                              # loopholes with a worn sill
+        a, b, d = x - 6, x + 6, 8.0; A = [(a, 0, z), (b, 0, z), (b, 0, z + 9), (a, 0, z + 9)]; B = [(a + 3, d, z + 3.5), (b - 3, d, z + 3.5), (b - 3, d, z + 8), (a + 3, d, z + 8)]
+        for i in range(4): f = [A[i], A[(i + 1) % 4], B[(i + 1) % 4], B[i]]; P.face([S @ V3(q) for q in f], [(q[0] / 32, q[2] / 32) for q in f], block(P))
+        P.face([S @ V3(q) for q in B], [(.1, .1), (.2, .1), (.2, .2), (.1, .2)], shade(P)); P.box(a - 1.6, b + 1.6, -2.2, 1, z - 3.4, z + .2, .8, block(P), "x", 32, M=S)
+    u, v = dx0 - X0, dx1 - X0; dk = void(P); [P.box(*q, .5, block(P), "z", 32, M=S) for q in ((u - 4, u, -1.6, 4, dz, dz + 40), (v, v + 4, -1.6, 4, dz, dz + 40), (u - 5, v + 5, -2, 4, dz + 40, dz + 46))]
+    for q in ((u - .1, u, 0, 26, dz, dz + 40), (v, v + .1, 0, 26, dz, dz + 40), (u, v, 0, 26, dz + 40, dz + 40.2), (u, v, 26, 26.2, dz, dz + 40), (u, v, 0, 26, dz - .3, dz - .1)): P.box(*q, .02, dk, "x", 32, M=S)
+    for z in np.arange(z1 - 24, z0 + 60, -120): P.box(L / 2 - 8, L / 2 + 8, -1.8, 2, z - 60, z, .9, block(P), "z", 32, M=S)      # pale strips in the middle, a gilded shield on the first
+    c = S @ V3((L / 2, -2.6, z1 - 40)); P.blob(c, 7.5, gold(P), (1, .3, 1.15), 18, 10); P.blob(c + V3((0, -.9, 0)), 5.4, plain(P, "shield_red", (188, 28, 26), .4, 0, .05, 770), (1, .3, 1.15), 16, 9); P.blob(c + V3((0, -1.7, 0)), 2.6, gold(P), (1, .4, 1), 12, 8)
+    for cx in (X0 + 2, X1 - 2):                                                     # round towers, roof on three posts
+        r = 23.0; n = 40; ztop = z1 + 16; pt = lambda i, z, q=r: V3((cx + q * math.cos(tau * i / n), -Y1 + q * math.sin(tau * i / n), z)); per = 5 / n
+        for i in range(n): P.face([pt(i, z0), pt(i + 1, z0), pt(i + 1, ztop - 8), pt(i, ztop - 8)], [(i * per, z0 / 32), ((i + 1) * per, z0 / 32), ((i + 1) * per, (ztop - 8) / 32), (i * per, (ztop - 8) / 32)], rbrick(P))
+        m = 14
+        for k in range(m): w = r * math.sin(math.pi / m) + .3; P.box(-w + .2, w - .2, -r - 1.8, -r + 5, ztop - 10, ztop + float(g.uniform(-.1, .3)), 1.0, block(P), "x", 32, off=(float(g.random()), float(g.random())), M=T(cx, Y1) @ Rz(tau * k / m))
+        P.face([pt(i, ztop - 6, r - 3) for i in range(n)], [(.5 + .4 * math.cos(tau * i / n), .5 + .4 * math.sin(tau * i / n)) for i in range(n)], dk)
+        for k in range(4): a = tau * (k + .5) / 4; P.tube([V3((cx + 17 * math.cos(a), -Y1 + 17 * math.sin(a), ztop - 6)), V3((cx + 17 * math.cos(a), -Y1 + 17 * math.sin(a), ztop + 13))], 1.5, own(P, "roof_post", lambda: G.wood("roof_post", (150, 92, 30), 2, 771, 256, .7, .8)), 8)
+        red = own(P, "roof_red", lambda: G.wood("roof_red", (176, 34, 30), 5, 772, 256, .8, .5)); h = 26.0; apex = V3((cx, -Y1, ztop + 12 + 25)); K = [V3((cx + a * h, -Y1 + b * h, ztop + 13)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for i in range(4): P.face([K[i], K[(i + 1) % 4], apex], [(0, 0), (1.6, 0), (.8, 1.2)], red); M = Matrix.Translation(K[i]) @ Rz(math.pi / 2 * i); P.box(-1, 2 * h + 1, -1.4, 1.0, -4.0, .8, .6, gold(P), "x", 16, M=M); [P.box(2 * h * j / 12 + .4, 2 * h * (j + 1) / 12 - .4, -1.0, .2, -7.0, -3.6, .5, plain(P, "fringe", (206, 150, 30), .8, 0, .1, 773), "z", 16, M=M) for j in range(12)]
+        P.face(K[::-1], [(0, 0), (1, 0), (1, 1), (0, 1)], dk); P.blob(apex, 2.0, gold(P), (1, 1, 1.4), 10, 8)
+        P.box(-6.5, 6.5, -r - 1.4, -r - .2, z1 - 62, z1 - 36, .3, plain(P, "banner_red", (182, 26, 28), .9, 0, .08, 774), "x", 32, M=T(cx, Y1) @ Rz(.35 if cx > 300 else -.35 + .7)); P.box(-3.4, 3.4, -r - 1.8, -r - 1.2, z1 - 56, z1 - 42, .3, gold(P), "x", 16, M=T(cx, Y1) @ Rz(.35))
+    for a, b, z, t in ((X0 + 20, 336, ledge, 16), (X0 + 20, 320, ledge - 32, 18), (384, X1 - 18, ledge, 16), (400, X1 - 18, ledge - 34, 18)):      # the blocks that stand out of the wall
+        k = max(1, round((b - a) / 16)); [P.box(a + (b - a) * i / k + .2, a + (b - a) * (i + 1) / k - .2, -321.0, -302, z - t, z, 1.1, block(P), "x", 32, off=(float(g.random()), float(g.random()))) for i in range(k)]

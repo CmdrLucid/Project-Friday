@@ -308,6 +308,10 @@ func _exits() -> void:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	if floor_kind.get(c, 0) == 7 and pos.z < (60.0 if number == 15 else -20.0) and int(data.fall) >= 0:
 		to_fall = true
+		if _built(int(data.fall)):            # out into the open (the tower of the castle)
+			to_out = int(data.fall)
+			_leave("res://route.tscn", Vector2.ZERO)
+			return
 		to_dun = int(data.fall)
 		_leave(Areas.scene(to_dun), Vector2.ZERO)
 	elif floor_kind.get(c, 0) == 0x10 and grounded and pos.z < cells[c][0] + 1.0:      # HandleFloorSpikes $006456: strength $0100
