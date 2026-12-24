@@ -153,6 +153,12 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	super(base, e)
 	if e.lift and slot.has(int(e.i)): slot[int(e.i)].lift = true      # here he also lifts the ball (659) and the switch (658)
 
+func _add_chest(d: Dictionary, content: int, nr: int) -> void:
+	super(d, content, nr)
+	if number == 657 and journey.get("chests", {}).get(chests[-1].key, "") == "":      # 187 .. 190: empty, but shut: whoever opens one has lost (the ones of the thieves stand open)
+		chests[-1].box.state = "closed"
+		chests[-1].box._lid(0.0)
+
 func _fly_on(d: Dictionary) -> void:      # what he throws hits like a stroke of the sword (659: 'with a boulder in her hands')
 	super(d)
 	if d.has("hits_n") and d.hits_n == d.fall - 1:

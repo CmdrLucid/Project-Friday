@@ -5,6 +5,7 @@ const LIST := {
 	"kerker": [[34, 37], [93, 93], [104, 110], [640, 640], [646, 659]],
 	"mir": [[750, 784]],
 }
+const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
 const OUT := {183: "res://areas/thieves_out.tscn"}      # outdoor rooms with a scene of their own
 const OPEN := []
 
@@ -21,6 +22,8 @@ static func scene(n: int) -> String:
 
 static func open(n: int) -> bool:
 	var a := area(n)
+	for p in PARTS.get(a, {}):
+		if p in OPEN and n >= PARTS[a][p][0] and n <= PARTS[a][p][1]: return true
 	return a == "" or a in OPEN or OS.get_environment("LANDSTALKER_GODOT_AREAS") != ""      # test aid: also into areas that are still being built
 
 # for the houses (room.gd): is this inside room built, and which version of it does the story ask for (route.gd has the same for itself)

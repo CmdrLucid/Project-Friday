@@ -5,6 +5,7 @@ extends RefCounted
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
+#   strict       from now on the first FAIL closes the game
 #   god          nothing hurts him any more
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls
@@ -15,6 +16,8 @@ var n := 0
 var stuck := 0
 var last := Vector2.INF
 var talk_n := 0
+var strict := false
+var godly := false
 var gone := 0                          # the scene he is leaving
 
 static func make(tree: SceneTree):
@@ -35,6 +38,7 @@ func _steps(g, way: Vector2, button: int) -> void:      # a direction on the map
 var film := []                         # film:name,every,count = pictures at a fixed beat, also while a scene holds him
 func tick(g) -> void:
 	g.testing = true
+	if godly and "safe" in g: g.safe = 1 << 30
 	if not jobs.is_empty() and jobs[0].begins_with("film:"):
 		var a: String = jobs[0].get_slice(":", 1)
 		film = [a.get_slice(",", 0), int(a.get_slice(",", 1)), int(a.get_slice(",", 2)), 0]
@@ -129,8 +133,11 @@ func tick(g) -> void:
 			bag[arg.get_slice(",", 0)] = int(arg.get_slice(",", 1))
 			g.journey.bag = bag
 			_done(g, "")
+		"strict":
+			strict = true
+			_done(g, "")
 		"god":                            # nothing hurts him from now on
-			if "safe" in g: g.safe = 1 << 30
+			godly = true
 			_done(g, "")
 		"say":
 			var moved := []
@@ -156,6 +163,7 @@ func tick(g) -> void:
 func _done(g, note: String) -> void:
 	if note != "": print("robot: %s%s in room %d at (%.1f, %.1f, %.0f)" % [note, jobs[0], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
 	jobs.pop_front()
+	if strict and note.begins_with("FAIL"): g.get_tree().quit()
 	n = 0
 	stuck = 0
 	_steps(g, Vector2.ZERO, 0)
