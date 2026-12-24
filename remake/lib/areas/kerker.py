@@ -34,7 +34,7 @@ LOWER = {45: lambda x, y, h, b: 0, 72: lambda x, y, h, b: 1 if (x > 11 and y < 9
 RIDDLE = {656: "22.2", 655: "21.0", 654: "21.1", 653: "21.2", 659: "21.3", 658: "21.4", 657: "21.5", 652: "21.6", 648: "21.7", 650: "7.3"}      # the flag that puts them out (CSA_007B DoTileSwap 8, 16); 656: 22.2
 MORE = {647: [["bigtorch", "N", 7, 184, 150, 3]]}      # what no piece finds
 for n_, dx, y_ in [(n, 0, 4) for n in (652, 654, 655, 656, 657, 658, 659)] + [(653, 0, 5), (648, 144, 10)]: MORE[n_] = [["frame", "N", y_, 152 + dx + 16 * k, 72] for k in range(8)]
-ACTORS = {53: range(11)}; ALSO = [53]      # the throne room where the duke drops him (godot/castle.gd)
+ACTORS = {53: range(11), 57: [2], 61: [0]}; ALSO = [53, 57, 61]      # the throne room where the duke drops him (godot/castle.gd)
 ARCH = {38, 39, 40, 47, 48, 49, 50, 80, 82}      # their ways in the drawn walls are round arches
 LADDER = {93: (336, 376, -1, 16, 232, 106, -1, "40.2"), 106: (336, 376, -1, -100, 64, -1, 93, "")}      # x, y, way, low, top, room above / below, flag: climb.gd (RoomClimb 93 -> 106, fall 106 -> 93)
 DIR = {1: "N", 2: "E", 3: "S", 4: "W"}; WAY = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
