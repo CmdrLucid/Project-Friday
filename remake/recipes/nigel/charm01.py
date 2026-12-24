@@ -20,7 +20,7 @@ def bsdf(m): return m.node_tree.nodes.get('Principled BSDF')
 # ---- colours: (materials, multiply, saturation, value, roughness, dark folds) ----------------------------------------------
 TONES = ((('Moulded saddle leather', 'Underlap', 'Flex panel', 'Bridle leather'), (.33, .27, .28), 1.05, 1., .38, .8),
          (('Oiled calfskin', 'Cognac toe', 'leather'), (1.32, 1.08, .72), 1.1, 1.05, .36, .9),
-         (('Slate twill',), (1, 1, 1), 1., 1.2, None, .9), (('linen',), (1, 1, 1), .35, 1.25, None, .9), (('Cloud blue lining', 'Lower turn', 'Shadowed linen'), (1, 1, 1), 1.35, .9, None, .95),
+         (('Slate twill',), (1, 1, 1), 1., 1.2, None, .9), (('linen',), (1, 1, 1), .35, 1.25, None, .9), (('Cloud blue lining', 'Lower turn'), (1, 1, 1), 1.35, .9, None, .95),
          (('Forest green shirt', 'pine', 'Pine sleeve', 'jade'), (.52, 1.06, .86), 1.1, 1., None, .75),
          (('hair',), (.86, .78, .68), 1., 1., .5, .5), (('ochre',), (.98, .95, .9), 1., 1., .55, .35), (('honey',), (1, .97, .92), 1., 1., .42, .5), (('wheat',), (1, 1.04, 1.1), 1., 1., .42, .35)      # user: the sideburn and the dark lock were too brown
         ,
@@ -97,6 +97,46 @@ for o in objs:
             for i in S: me.vertices[i].co = c0+(me.vertices[i].co-c0)*1.56
     for a in list(me.color_attributes): me.color_attributes.remove(a)
     at = me.color_attributes.new('Charm', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', col.ravel()); me.color_attributes.active_color = at; me.color_attributes.render_color_index = 0
+# ---- one bare arm (user 2026-12-24: dark blue flashed out below the rolled sleeves when he runs; 'einfach eine Gliedmasse, die durchgehend ausschaut', no elbow to be seen) ----
+# It was the dark under-sleeve of the first Nigel (end of the upper arm + lining).  Only dyed in skin colour it looked like the joint of a doll: a ball with a jagged seam, the stub of the forearm sticking out behind.
+# Two round pieces round one ball still showed the ball.  Now it is ONE tube from the sleeve into the glove whose points follow both bones, softly blended round the point the arm really turns about (measured over all
+# clips, 1.2 units above the bone's head; miss under .1, Walk .44, sword strokes more); thickness, middle and blend are searched over all 21 clips so that
+# it comes through the cuff less than the old forearm did in every one (the cuff itself is approved and stays).  A material of its own: the skin of the face keeps its points
+# in tools/game_figures.py.
+import bmesh
+SKIN = bpy.data.materials['skin'].copy(); SKIN.name = 'Arm skin'; TURN = {'.L': V((4.884, -.061, 16.324)), '.R': V((-4.564, -.954, 16.321))}; RAD = 1.04; RIM = {'.L': (.08, -.03), '.R': (-.07, .17)}      # RIM = middle of the cuff's opening beside that point
+hero_ = bpy.data.objects['Traveller']; hm = hero_.data; vg = {g.index: g.name for g in hero_.vertex_groups}; own_ = [vg[max(v.groups, key=lambda q: q.weight).group] if v.groups else '' for v in hm.vertices]
+skin_ = {i for f in hm.polygons if hm.materials[f.material_index].name == 'skin' for i in f.vertices}
+for side, X in TURN.items():
+    fb, ub = rig.data.bones['Forearm'+side], rig.data.bones['Upper arm'+side]; fx = (fb.tail_local-fb.head_local).normalized(); ux = (ub.head_local-ub.tail_local).normalized()
+    a_ = V((0, -1, 0)); a_ = (a_-fx*a_.dot(fx)).normalized(); b_ = fx.cross(a_); ids = [i for i in skin_ if own_[i] == 'Forearm'+side]
+    ring = [hm.vertices[i].co-X for i in ids if 1.6 < (hm.vertices[i].co-X).dot(fx) < 2.6]; ea, eb = [[q.dot(e) for q in ring] for e in (a_, b_)]      # the forearm where the glove begins
+    mid, ra, rb = ((max(ea)+min(ea))/2, (max(eb)+min(eb))/2), (max(ea)-min(ea))/2+.015, (max(eb)-min(eb))/2+.015; NU = 28
+    lerp = lambda a, b, k: a+(b-a)*k; HS = [-1.9+4.3*n/21 for n in range(22)]; share = []; verts = []; cx, cy = RIM[side]
+    for h in HS:                                                        # h = way from the turning point, down to the glove; the cuff ends at .55
+        t = st((h+.2)/2.); k = st((h-.4)/1.7); ax = (-ux).lerp(fx, st(h+.5)).normalized(); u = V((0, -1, 0)); u = (u-ax*u.dot(ax)).normalized(); w = ax.cross(u); c = X+(-ux if h < 0 else fx)*h
+        for n in range(NU): verts.append(c+u*(lerp(cx, mid[0], k)+lerp(RAD, ra, k)*cos(tau*n/NU))+w*(lerp(cy, mid[1], k)+lerp(RAD, rb, k)*sin(tau*n/NU))); share.append(t)
+    faces = [(j*NU+i, j*NU+(i+1) % NU, (j+1)*NU+(i+1) % NU, (j+1)*NU+i) for j in range(len(HS)-1) for i in range(NU)]
+    o = bpy.data.objects['Sleeve lining'+side]; assert o.matrix_world.translation.length < 1e-5
+    d = bpy.data.meshes.new('Bare arm'+side); d.from_pydata(verts, [], faces); d.materials.append(SKIN); d.uv_layers.new(name='UVMap')
+    f = d.polygons[NU*10]; out_ = f.center-X
+    if f.normal.dot(out_-fx*out_.dot(fx)) < 0: d.flip_normals()
+    for f in d.polygons: f.use_smooth = True
+    o.data = d; o.vertex_groups.clear(); gf, gu = o.vertex_groups.new(name='Forearm'+side), o.vertex_groups.new(name='Upper arm'+side)
+    for i, t in enumerate(share):
+        if t > 0: gf.add([i], t, 'REPLACE')
+        if t < 1: gu.add([i], 1-t, 'REPLACE')
+    for i in ids:                                                       # the old forearm above the glove: inside the new arm
+        q = hm.vertices[i].co-X; h = q.dot(fx); c = X+a_*mid[0]*.6+b_*mid[1]*.6
+        if h < 2.0:
+            new_ = c+fx*max(h, 0.)+(q-fx*h-a_*mid[0]*.6-b_*mid[1]*.6)*(.55+.4*st((h-1.2)/.8)); delta = new_-hm.vertices[i].co; hm.vertices[i].co = new_
+            for kb in hm.shape_keys.key_blocks: kb.data[i].co += delta
+bm = bmesh.new(); bm.from_mesh(hm); gone = [v for v in bm.verts if v.link_faces and all(hm.materials[f.material_index].name == 'Shadowed linen' for f in v.link_faces)]; print('CHECK dark under-sleeve taken out:', len(gone), 'points', flush=True)
+bmesh.ops.delete(bm, geom=gone, context='VERTS'); bm.to_mesh(hm); bm.free()
+for o in (hero_, *(bpy.data.objects['Sleeve lining'+side] for side in TURN)):      # after the painting, so that the shadows on cuffs and shirt stay exactly as approved; the arm itself is one even colour
+    if o != hero_: at = o.data.color_attributes.new('Charm', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', [1.]*4*len(o.data.vertices)); o.data.color_attributes.active_color = at; o.data.color_attributes.render_color_index = 0
+    W[o] = [o.matrix_world@v.co for v in o.data.vertices]
+
 for m in bpy.data.materials:                                           # the same picture in Blender
     if m.node_tree and bsdf(m) and any(m.name in [x.name for x in o.data.materials if x] for o in objs):
         nt = m.node_tree; s = bsdf(m).inputs['Base Color']; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Charm'; x = nt.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1
