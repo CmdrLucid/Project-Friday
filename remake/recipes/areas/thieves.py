@@ -38,7 +38,7 @@ def wall(k, name, G_):
     for e in D["exits"]:
         q = [tuple(c) for c in e["cells"] if tuple(c) in cs]
         if e["side"] == side and q: u = [c[0] if side in "NS" else c[1] for c in q]; doors.append((Tx(8 * (min(u) + max(u)) + 8 - 16 * a), e["z"], len(q), KIND[q[0]] == "b"))
-    lights = [(Tx(16 * (t - a)), z) for s, l, t, z in D["candles"] if s == side and l == line and a <= t < b]      # only the niche; the candle is a thing of its own with its own light (thieves.gd)
+    lights = [(Tx(16 * (t - a)), z) for s, l, t, z, _ in D["candles"] if s == side and l == line and a <= t < b]      # only the niche; the candle is a thing of its own with its own light (thieves.gd)
     if kd == "B":
         W = [(20.0 if n == 1 else 30.0 if n == 2 else 40.0, 40.0 if n == 1 else 42.0) for m, z, n, w in doors]; holes = [(m - w / 2 - 2, m + w / 2 + 2, z - 2 if z - 40 > z0 else z0 - 1, z + h + 3) for (m, z, n, _), (w, h) in zip(doors, W)] + [(t - 6, t + 6, z - 3, z + 13) for t, z in lights]
         C.boulders(P, 0, L, z0, top, M, ROOM * 5 + ord(side) + k, holes); [C.mouth(P, m, z, w, h, M=M, seed=int(m) % 7 + 1) for (m, z, n, _), (w, h) in zip(doors, W)]

@@ -235,6 +235,7 @@ func _power(d: Dictionary) -> int:
 func _condition(n: int, d: Dictionary) -> bool:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	match n:
+		1, 30: if d.type in [84, 85] and things.any(func(o): return o.type in [19, 73] and o.on and absf(o.pos.x - d.pos.x) < 4.0 and absf(o.pos.y - d.pos.y) < 4.0 and absf(o.pos.z - d.pos.z - d.tall) < 1.5): return n == 1      # 204: a ball rolls onto it
 		19: return c.y <= 20
 		20: return c.x in [40, 41] and grounded and slot.has(7) and _rides(slot[7] if not slot[7].gone else slot[5]) and absf(pos.y - 352.0) < 8.0
 		21: return grounded and vel.length() < 0.1

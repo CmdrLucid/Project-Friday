@@ -102,7 +102,7 @@ def read(n, out, R, D):
     # walls along the outline
     runs = []
     for r in D.nole_runs(n, C, reg, R["planes"], D.romrender.tile_cache(R["planes"][0]["tiles"])):
-        side, line, a, b = r[:4]; kd = SPECIAL.get((n, side), KIND.get(n, "B" if n in GREEN else "M"))
+        side, line, a, b = r[:4]; kd = SPECIAL.get((n, side), KIND.get(n, "B" if n in GREEN else "M")); kd = "F" if n == 201 and line == 28 else kd
         if side in NOWALL.get(n, "") and line > 25 or n in (207, 208) and side in "NS" and a >= 26: continue
         cs = [((i, line - (side == "S")) if side in "NS" else (line - (side == "E"), i)) for i in range(a, b)]
         runs.append(r + [kd])
