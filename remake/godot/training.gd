@@ -1,4 +1,4 @@
-extends "res://lock.gd"
+extends "res://climb.gd"
 # Training ground behind Massan's cave (2026-12-22, own design, not a room of the original): Nigel's combo against slimes.
 # Numbers of the original (read from the ROM / disassembly): hits needed = health / damage; at 4 hearts one stroke does
 # 256 + 0..95 (CalculatePlayerDamageOutput, defence of the slimes is eaten by the minimum), white slime 2 x 256, blue 4 x 256,
