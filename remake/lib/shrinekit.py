@@ -195,6 +195,15 @@ def grooves(P, x0, y0, x1, y1, z=0.0):
         if c - a < 12 or d - b < 12: break
         for w, h, s, i in ((3.2, .8, r1, 0), (2.6, .45, r2, 3.6), (3.2, .8, r1, 6.6)):
             for p in ((a + i, b + i, c - i, b + i + w), (a + i, d - i - w, c - i, d - i), (a + i, b + i + w, a + i + w, d - i - w), (c - i - w, b + i + w, c - i, d - i - w)): P.box(p[0], p[2], -p[3], -p[1], z - .5, z + h, .35, s, "x" if p[2] - p[0] > p[3] - p[1] else "y", 32)
+def channels(P, paths, z=0.0):
+    """the rails of the rolling balls (rooms 5, 15): two pale ribs with a dark bed between them along the very way of the programs; measured: the drawn frames lie on these lines"""
+    r1, r2 = capstone(P), joint(P)
+    def ring(a, b, c, d, o, w, h, s):      # rectangle a b c d grown by o, the rib lies inside its outer line
+        a, b, c, d = a - o, b - o, c + o, d + o
+        for p in ((a, b, c, b + w), (a, d - w, c, d), (a, b + w, a + w, d - w), (c - w, b + w, c, d - w)): P.box(p[0], p[2], -p[3], -p[1], z - .5, z + h, .35 if h > .5 else .02, s, "x" if p[2] - p[0] > p[3] - p[1] else "y", 32)
+    for a, b, c, d in paths:
+        ring(a, b, c, d, 7.2, 2.6, 1.3, r1); ring(a, b, c, d, -4.6, 2.6, 1.3, r1) if c - a > 20 else P.box(a + 4.6, c - 4.6, -d + 4.6, -b - 4.6, z - .5, z + 1.3, .35, r1, "y", 32)
+        ring(a, b, c, d, 4.6, 9.2, .12, r2)
 def spikes(P, x0, y0, x1, y1, z=0.0, step=8.0, h=8.0):
     """field of iron spikes, rows shifted by half a step"""
     quad(P, [(x0, -y1, z), (x1, -y1, z), (x1, -y0, z), (x0, -y0, z)], blockstone(P), 32, I, (0, 1)); s = own(P, "shrine_spike", _spike); g = np.random.default_rng(int(x0 + 3 * y0 + 5) % 99991)

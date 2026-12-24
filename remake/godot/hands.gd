@@ -24,6 +24,18 @@ var carry_low := true                 # from the floor, else from a block as hig
 var carry_from := Vector3.ZERO
 var carry_turn := 0.0
 var carry_bone := -1
+# Throwing as in shop.gd (user 2026-12-24: 'wie bei den Vasen'): X in a jump, farther with the stick held; the arms swing with clip Throw.  A vase bursts on a wall, a crate stays whole (it has to stand on switches).
+const Shards := preload("res://vase.gd")
+const NEAR := [8, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1]      # SpeedTable of the ROM, units per pass; stick at rest
+const FAR := [8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1]
+const LET_GO := 28.0
+const ARMS_DOWN := 62.0
+const VASE := 17
+const REACH_UP := 18.0                # so much higher than his feet he can set a thing down: on another one
+var swing := -1.0
+var swing_far := false
+var heaps: Array = []
+var puff: Node3D
 
 # ---- chests ------------------------------------------------------------------------------------------------------------
 func _add_chest(d: Dictionary, content: int, nr: int) -> void:
@@ -114,10 +126,16 @@ func _lift_ahead() -> Dictionary:
 	for w in _liftables():
 		var d := Vector2(w.pos.x, w.pos.y) - front
 		var h: float = w.pos.z - pos.z
-		if w.act == "" and h > -4.0 and h < 18.0 and d.length() < near:
+		if w.act == "" and h > -4.0 and h < 18.0 and d.length() < near and not _loaded(w):
 			near = d.length()
 			best = w
 	return best
+
+func _loaded(w: Dictionary) -> bool:      # another one stands on it: the upper one first
+	return _liftables().any(func(o): return not is_same(o, w) and o.act == "" and absf(o.pos.x - w.pos.x) < o.half + w.half - 1.0 and absf(o.pos.y - w.pos.y) < o.half + w.half - 1.0 and absf(o.pos.z - w.pos.z - w.tall) < 2.0)
+
+func _hands_full() -> bool:
+	return carry_act != ""
 
 func _person_ahead() -> bool:             # X is for the hands now, not for the sword
 	return carry_act != "" or not _chest_ahead().is_empty() or not _lift_ahead().is_empty() or super()
@@ -127,7 +145,7 @@ func _try_talk() -> void:
 		if grounded:
 			_lay_down()
 		else:
-			_throw_it()
+			_wind_up()
 		return
 	if carry_act != "":
 		return
@@ -160,10 +178,16 @@ func _lay_spot(_p: Vector2, _w: Dictionary) -> Variant:      # height at which t
 
 func _lay_down() -> void:
 	facing = roundf(facing / (PI / 2.0)) * PI / 2.0
-	var p: Vector2 = Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * (HALF + carry.half + 1.0)
+	# As in the original he lets go of it before him and it lies on whatever is below, also with its edge only: so stairs are built (user 2026-12-24).  From on top of one thing to the next: what finds nothing below falls.
+	var p: Vector2 = Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * (HALF + carry.half + 0.1)
+	for o in _liftables():                # nearly over the middle of another one: exactly
+		if not is_same(o, carry) and o.act == "" and absf(o.pos.x - p.x) < 2.6 and absf(o.pos.y - p.y) < 2.6: p = Vector2(o.pos.x, o.pos.y)
 	var z: Variant = _lay_spot(p, carry)
-	if z == null or z - pos.z > 18.0 or z - pos.z < -4.0:
+	if z == null or z - pos.z > REACH_UP:
 		return
+	if z - pos.z < -4.0:
+		z = pos.z
+		carry.grav = true
 	carry_act = "lower"
 	carry_f = 0.0
 	carry_low = z - pos.z < 6.0
@@ -171,8 +195,61 @@ func _lay_down() -> void:
 	vel = Vector2.ZERO
 	_snap(8)
 
+func _wind_up() -> void:
+	if not upper.has("Throw"): upper["Throw"] = _upper_tracks("Throw")
+	carry_act = "throw"
+	swing = 12.0
+	swing_far = _stick().length() > 0.3 or (not script_steps.is_empty() and Vector2(script_steps[0][1], script_steps[0][2]).length() > 0.3)
+	air_clip = "Jump"
+	_snap(3)
+
+func _update_swing() -> void:
+	if swing < 0.0: return
+	swing += 1.6
+	if swing >= LET_GO and carry_act == "throw": _throw_it()
+	if swing >= ARMS_DOWN: swing = -1.0
+
+func _over_legs() -> void:                # massan.gd: the arms throw, the legs go on with the jump
+	if swing >= 0.0: _overlay(1.0 - smoothstep(42.0, ARMS_DOWN, swing), "Throw", swing)
+
+func _fly_on(d: Dictionary) -> void:
+	var table: Array = d.get("table", [])
+	if d.way != Vector2.ZERO and not table.is_empty():
+		var fast: float = table[d.fall] if d.fall < table.size() else 0.0
+		d.way = d.way.normalized() * maxf(fast, 0.001)
+		var n: Vector3 = d.pos + Vector3(d.way.x, d.way.y, 0)
+		for o in _liftables():             # another one in the way: it stops there and comes down before it
+			if not is_same(o, d) and o.act == "" and absf(o.pos.x - n.x) < o.half + d.half - 2.0 and absf(o.pos.y - n.y) < o.half + d.half - 2.0 and n.z < o.pos.z + o.tall - 1.0 and n.z + d.tall > o.pos.z + 1.0:
+				_hits_wall(d)
+				d.way = Vector2.ZERO
+				if d.act != "flies": return
+				break
+	super(d)
+
+func _hits_wall(d: Dictionary) -> void:
+	if d.type != VASE: return
+	d.act = "burst"
+	d.on = false
+	d.gone = true
+	d.node.visible = false
+	_play("smash")
+	var m := _model(assets_base, {"file": "vase_shards/Vase_Shards.glb"})
+	if m == null: return
+	var s := Shards.new()
+	world.add_child(s)
+	s.setup(m, _at(d.pos.x, d.pos.y, d.pos.z), d.face, Vector3(d.way.x, 0, d.way.y) * 0.5, func(x: float, z: float):
+		var h = _cell_top(x + ORIGIN.x, z + ORIGIN.y)
+		return null if h == null else h + FLOOR)
+	m.free()
+	heaps.append(s)
+	if puff == null:
+		puff = Impact.new()
+		world.add_child(puff)
+	puff.dust(_at(d.pos.x, d.pos.y, d.pos.z + 2.0))
+
 func _throw_it() -> void:
 	carry.act = "flies"
+	carry.table = FAR if swing_far else NEAR
 	carry.pos = Vector3(pos.x, pos.y, pos.z + 34.0)
 	carry.prev = carry.pos
 	carry.way = Vector2(sin(facing), cos(facing)) * 2.2
@@ -181,7 +258,6 @@ func _throw_it() -> void:
 	carry = {}
 	carry_act = ""
 	_play("throw")
-	_snap(10)
 
 func _carry_frame() -> float:
 	if carry_act == "lift":
@@ -197,6 +273,11 @@ func _carry_part() -> float:              # 0 = at its place, 1 = at the palms
 	return 1.0
 
 func _update_carry() -> void:
+	_update_swing()
+	for h in heaps.duplicate():
+		if not h.step():
+			heaps.erase(h)
+			h.queue_free()
 	if carry_act == "":
 		return
 	var before := _carry_part()
@@ -234,6 +315,7 @@ func _load_clip(want: String) -> String:
 	match carry_act:
 		"lift": return "PickUp"
 		"lower": return "PutDown"
+		"throw": return super(want)
 		"hold": return {"Stand": "Carry", "Idle": "Carry", "Walk": "CarryWalk", "Run": "CarryWalk"}.get(want, "CarryJump")
 	return super(want)
 
@@ -254,5 +336,8 @@ func _process(dt: float) -> void:
 		carry_bone = maxi(0, skel.find_bone("Load base"))
 	var bone := skel.global_transform * skel.get_bone_global_pose(carry_bone).origin
 	var rest := _at(carry_from.x, carry_from.y, carry_from.z) / CELL
+	if carry_act == "throw":                # the bone of the load is not part of the arms: between the palms instead
+		var palms := (skel.get_bone_global_pose(skel.find_bone("Hand.L")).origin + skel.get_bone_global_pose(skel.find_bone("Hand.R")).origin) / 2.0
+		bone = skel.global_transform * (palms + skel.global_transform.basis.inverse() * (Vector3.UP * 0.75 / CELL))
 	carry.node.global_position = rest.lerp(bone, _carry_part())
 	carry.node.rotation.y = hero.rotation.y + (carry_turn * (1.0 - _carry_part()) if carry_act == "lift" else 0.0)

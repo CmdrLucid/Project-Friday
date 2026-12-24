@@ -445,7 +445,7 @@ func _buttons() -> Array:
 	if not x:
 		x_role = ""
 	elif x_role == "":
-		x_role = "talk" if talk_mode != "" or (not _fighting() and _person_ahead()) else "sword"
+		x_role = "talk" if talk_mode != "" or _hands_full() or (not _fighting() and _person_ahead()) else "sword"
 	return [Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A),
 		Input.is_key_pressed(KEY_F) or x_role == "sword",
 		Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_ENTER) or x_role == "talk"]
@@ -455,6 +455,9 @@ func _guide(mv: Vector2) -> Vector2:     # lock.gd: the stick means towards / ar
 
 # ---- something in his hands: shop.gd ----
 const AIR := ["Jump", "LeapL", "LeapR", "CarryJump"]
+func _hands_full() -> bool:           # shop.gd, hands.gd: he carries something, X is for the hands, also with an enemy locked on
+	return false
+
 func _load_busy() -> bool:            # he lifts or sets down
 	return false
 
@@ -623,7 +626,7 @@ func _physics_process(_dt: float) -> void:
 			print("massan: pass %d at (%.1f, %.1f, %.1f) cell (%d, %d)%s%s" % [pass_no, pos.x, pos.y, pos.z, floori(pos.x / 16), floori(pos.y / 16), " on " + on.kind if on != null else "", guard])
 	var call_her := fly_test if testing else (Input.is_key_pressed(KEY_R) or Input.is_joy_button_pressed(0, JOY_BUTTON_Y))
 	if call_her and not fly_held:
-		_call_friday()
+		_friday_button()
 	fly_held = call_her
 	var raw_any := act or jump
 	var press := raw_any and not act_held
@@ -728,6 +731,13 @@ func _physics_process(_dt: float) -> void:
 		var below = _ground_at(pos.x, pos.y, pos.z, true)
 		_plunge_way(below if below != null else pos.z)
 	var g = _ground_at(pos.x, pos.y, pos.z, true)
+	if g == null:                            # at the very edge of the map the rounding of his place puts a corner over it: he 'stood' in the air and climbed into the sky jump by jump (601, 2026-12-24)
+		for o in [Vector2(-0.02, 0), Vector2(0.02, 0), Vector2(0, -0.02), Vector2(0, 0.02), Vector2(-0.02, -0.02), Vector2(0.02, -0.02), Vector2(-0.02, 0.02), Vector2(0.02, 0.02)]:
+			g = _ground_at(pos.x + o.x, pos.y + o.y, pos.z, true)
+			if g != null:
+				pos.x += o.x
+				pos.y += o.y
+				break
 	var ground: float = g if g != null else pos.z
 	var landed := false
 	if jump_wish > 0 and not locked and not airborne and not _busy():
@@ -1022,6 +1032,9 @@ func _pose_magic() -> void:
 		magic = null
 		magic_t = -1.0
 
+func _friday_button() -> void:        # dungeon.gd
+	_call_friday()
+
 func _call_friday() -> void:
 	if flyer == null or without_her:
 		return
@@ -1089,8 +1102,10 @@ func _update_flyer() -> void:
 	fly_near = 0.0
 	var before := fly_pos
 	var turn := Basis.IDENTITY
-	if fly_mode == "hover":
-		fly_pos = fly_pos.lerp(goal + Vector3(pos.x - prev_pos.x, 0, pos.y - prev_pos.y) * 9.0, 0.085)   # looks ahead, else she hangs in Nigel's hair when he runs
+	if fly_mode == "hover" and hover_at != Vector3.INF and fly_pos.distance_to(goal) > 50.0:      # a long way: at her own pace
+		fly_pos = fly_pos.move_toward(goal, lerpf(fly_vel.length(), 4.2, 0.1) + 0.1)
+	elif fly_mode == "hover":
+		fly_pos = fly_pos.lerp(goal + (Vector3(pos.x - prev_pos.x, 0, pos.y - prev_pos.y) * 9.0 if hover_at == Vector3.INF else Vector3.ZERO), 0.085)   # looks ahead, else she hangs in Nigel's hair when he runs
 	elif fly_mode == "back" and fly_t >= FLIGHT:
 		flyer.visible = true
 		flyer.transform = seat

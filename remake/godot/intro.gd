@@ -587,7 +587,8 @@ func _hero_pass(n: int) -> void:
 	a.dir = s[1]
 	var face := atan2(DIR[s[1]].x, DIR[s[1]].y)
 	var turned := _turned(0, face, n)
-	facing = face if pass_n < 0 else lerp_angle(facing, turned, 0.28 if turned == face else 0.11)
+	facing = face if pass_n < 0 else lerp_angle(facing, turned, 0.28 if turned == face else 0.11) if absf(angle_difference(facing, turned)) < 0.9 else rotate_toward(facing, turned, 0.075)
+	if OS.get_environment("LANDSTALKER_GODOT_TURNS") != "" and n % 4 == 0: print("turn: %d film %d wanted %d body %d legs %s her %s" % [n, roundi(rad_to_deg(face)), roundi(rad_to_deg(turned)), roundi(rad_to_deg(facing)), clip, fly_mode])      # test aid: which way he turns
 	pass_n = n
 	vel = Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y)
 	# the sword lies over whatever the legs do, as in the game
@@ -952,6 +953,8 @@ func _spot(whom) -> Vector3:              # the face of him who is looked at, in
 	if whom == null: return Vector3.INF
 	if whom is Vector3: return _at(whom.x, whom.y, whom.z)
 	if not playing.has(whom) or playing[whom].sk == null: return Vector3.INF
+	if whom == FRI and flyer != null and fly_mode in ["call", "out"]:      # on her way out of the pack she circles round him: he looks to where she will be, else he turns once round himself after her (user 2026-12-24)
+		return (flyer.get_parent() as Node3D).global_transform * (_hover_place() + Vector3(0, 6, 0))
 	var sk_: Skeleton3D = playing[whom].sk
 	return sk_.global_transform * (sk_.get_bone_global_pose(playing[whom].head).origin + Vector3(0, 1.0 if whom == FRI else 3.6, 0))
 

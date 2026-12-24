@@ -87,7 +87,7 @@ NICHE = {2: (48, 176, 64, 128), 28: (144, 224, 64, 160)}      # room: the demon 
 def ours(side):
     """south and east wall: the same lattice, calm, one storey"""
     P = Piece("Dun%d_Wall%s" % (ROOM, side), ROOM + ord(side)); M, T = SIDE[side]; n = NX if side == "S" else NY; L = 16 * n; D_ = doors(side); hs = [beside(side, c) for c in range(n)]; z = max([q for q in hs if q is not None] + [e[1] for e in D_] + [0]); z = D_[0][1] if len(D_) == 1 else z; marks = []
-    low = min([q for q in hs if q is not None] + [z]); gates = [(m - 16, m + 16, q) for m, q, e in D_]; cols = {0, n - 1} | {int(g[0] // 16) - 1 for g in gates} | {int(g[1] // 16) for g in gates}; c = 0
+    low = min([q for q in hs if q is not None] + [z]); gates = [(m - 16, m + 16, q) for m, q, e in D_]; cols = {0, n - 1} | {int(g[0] // 16) - 1 for g in gates} | {int(-(-g[1] // 16)) for g in gates}; c = 0      # a door three cells wide sits half a cell off: the posts stand outside it (5 and 11: a shut wall stood before the exit until 2026-12-24)
     while c < n - 6:                                     # posts not more than six columns apart
         nx = min(q for q in cols if q > c)
         if nx - c > 7: cols.add(c + 5)
@@ -167,7 +167,7 @@ def swamp_floor():
     if ROOM == 6: S.slabs(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects({c for c in low if FT[c] != 7})], 0.0)
     if ROOM in STAIRS: x, y = STAIRS[ROOM]; S.stairs(P, 16 * x, 16 * y, 5, 16, 32, 32.0, "E"); S.slabs(P, [(16 * x, 16 * y, 16 * x + 80, 16 * y + 32)], 32.0)
     if ROOM in HEAD: x, y = HEAD[ROOM]; z = 16.0 * H[(x + 1, y)]; S.stairs(P, 16 * x, 16 * y, 1, 9.0, 32, z, "E"); S.slabs(P, [(16 * x, 16 * y, 16 * x + 16, 16 * y + 32)], z)
-    if ROOM in (5, 15): S.grooves(P, 16 * 14.5, 16 * 15, 16 * 22.5, 16 * 29.5, 32.0 if ROOM == 5 else 16.0 * H[(16, 20)]); balcony(P)
+    if ROOM in (5, 15): S.channels(P, [(232, 232, 376, 488), (264, 264, 344, 456), (296, 296, 312, 424)], 32.0 if ROOM == 5 else 16.0 * H[(16, 20)]); balcony(P)
     for h in sorted({H[c] for c in wood}):
         L = {c for c in wood if H[c] == h}; z = 16.0 * h
         if ROOM in DECK:

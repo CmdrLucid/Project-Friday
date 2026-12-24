@@ -157,6 +157,12 @@ func _show_walls(dt: float) -> void:
 		for m in w.parts:
 			m.visible = w.seen > 0.01
 			m.transparency = 1.0 - smoothstep(0.0, 1.0, w.seen)
+		for m in w.get("frames", []):       # its gates stay when it is gone
+			m.visible = w.seen < 0.6
+			if m.visible and hero:            # it never hides him: near it, it is half to be seen through
+				var c: Vector3 = m.global_position if not m is MeshInstance3D else m.global_transform * m.get_aabb().get_center()
+				var by := Vector2(c.x - hero.global_position.x, c.z - hero.global_position.z).length() * CELL
+				for q in _meshes(m): q.transparency = 0.55 * (1.0 - smoothstep(34.0, 60.0, by))
 
 const Marks := preload("res://marks.gd")
 var marks: Node3D
@@ -169,8 +175,54 @@ func _show_marks() -> void:
 				if o != Vector2.ZERO: d.shift = Vector3(o.x, o.y, 0)
 		marks = Marks.new()
 		world.add_child(marks)
-		marks.start(self, came_by)
-	marks.tick()
+		marks.start(self)
+
+# Friday shows where he came in: when there is nothing to fight she waits beside that door (user 2026-12-24).  Y calls her home and sends her out again.
+var she_stays := false                # he has called her home
+var calm_n := 0
+var waits_at := Vector3.INF
+func _friday_button() -> void:
+	if came_by == null or fly_mode not in ["", "hover"]:
+		super()
+		return
+	she_stays = fly_mode == "hover"
+	if she_stays: hover_at = Vector3.INF
+	super()
+
+func _friday_waits() -> void:
+	if came_by == null or flyer == null or without_her or not _raft().is_empty(): return
+	var scene: bool = held or talk_mode != "" or friday_out or walk_to != Vector2.INF
+	var danger := false
+	for f in _fighters():
+		if not _out(f) and not f.get("calm", false) and Vector2(f.pos.x - pos.x, f.pos.y - pos.y).length() < 170.0: danger = true
+	calm_n = 0 if danger or scene or not lock.is_empty() or walk_left > 0 or leaving != "" else calm_n + 1
+	if not lock.is_empty() or scene:
+		hover_at = Vector3.INF
+		fly_look = NAN
+		return
+	if danger:                              # back to him, into the pack
+		hover_at = Vector3.INF
+		fly_look = NAN
+		if fly_mode == "hover" and not lock_called and lock_since > 75: _call_friday()
+		return
+	if she_stays or calm_n < 50: return
+	lock_called = false                     # lock.gd does not send her home now
+	if fly_mode == "":
+		_call_friday()
+	elif fly_mode == "hover":
+		if waits_at == Vector3.INF: waits_at = _beside_door()
+		hover_at = waits_at
+		fly_look = atan2(pos.x - waits_at.x, pos.y - waits_at.y)
+
+func _beside_door() -> Vector3:            # on the side where there is more floor, never over a pit or in a wall
+	var at := Marks.edge(self, came_by)
+	var to := Vector2(came_by.dir[0], came_by.dir[1])
+	var best := Vector3(at.x + to.x * 14.0, at.y + to.y * 14.0, float(came_by.z) + 40.0)      # no floor beside it: before the door, higher
+	for s in [44.0, -44.0, 30.0, -30.0]:      # beyond the torches
+		var p: Vector2 = at + to * 13.0 + Vector2(-to.y, to.x) * s
+		var c = _cell_top(p.x, p.y)
+		if c != null and absf(c - float(came_by.z)) < 17.0: return Vector3(p.x, p.y, maxf(c, float(came_by.z)) + 24.0)
+	return best
 
 # ---- coming in ---------------------------------------------------------------------------------------------------------
 func _arrive_here() -> void:
@@ -335,7 +387,7 @@ func _spawn_foes(base: String) -> void:
 	for k in data.get("talk", {}):
 		talk_table[int(k)] = data.talk[k]
 	_story_talk(number)                       # Prospero and the caves: what they say now
-	for n in ["gate", "secret", "switch", "bump", "fall", "drop", "throw", "lift", "rumble"]:
+	for n in ["gate", "secret", "switch", "bump", "fall", "drop", "throw", "lift", "rumble", "smash"]:
 		var w := base.path_join("sounds/%s.wav" % n)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -390,6 +442,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	var d := {"kind": "thing", "i": int(e.i), "type": t, "pos": p, "prev": p, "home": p, "half": float(e.half), "tall": float(e.tall), "height": float(e.tall), "dir": int(e.dir), "face": 0.0, "speed": float(e.speed), "prog": e.prog, "pc": 0, "left": -1.0,
 		"on": not e.hidden, "show": 0.0 if e.hidden else 1.0, "gone": false, "foe": e.foe, "stats": e.get("stats", [0, 1, 0]), "grav": not e.fly and t in [18, 19, 20, 22], "fall": 0, "act": "", "lift": t == 22, "door": t in GATES, "lock": "", "spin": 0.0,
 		"start": p, "was_hidden": e.hidden, "pressed": false, "shift": Vector3.ZERO, "flash": 0, "talk": -1, "talking": false, "mode": "thing"}
+	if number == 15 and t == 19: d.shift = Vector3(-16, -16, -16)      # they run on the floor of the hall below: seen on the slanted picture that is the same place
 	things.append(d)
 	slot[d.i] = d
 	if t == 18:
@@ -580,6 +633,7 @@ func _update_npcs() -> void:
 	super()                                # moves the things (route.gd: _update_acts), the people and the enemies. Until 2026-12-24 the things were moved here as well: everything ran twice as fast
 	_update_ride()
 	_push_doors()
+	_friday_waits()
 
 func _liftables() -> Array:
 	return things.filter(func(d): return d.lift and d.on)
@@ -593,7 +647,7 @@ func _lay_spot(p: Vector2, w: Dictionary) -> Variant:
 			return null
 		z = maxf(z, c[0])
 	for o in things:
-		if o != w and o.on and o.act == "" and absf(p.x - o.pos.x) < o.half + w.half - 2.0 and absf(p.y - o.pos.y) < o.half + w.half - 2.0 and o.pos.z < pos.z + 20.0:
+		if o != w and o.on and o.act == "" and absf(p.x - o.pos.x) < o.half + w.half - 1.0 and absf(p.y - o.pos.y) < o.half + w.half - 1.0 and o.pos.z < pos.z + 20.0:
 			z = maxf(z, o.pos.z + o.tall)
 	return z
 

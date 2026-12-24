@@ -59,6 +59,35 @@ def vine(P, x, y, z0, z1, nx, ny, seed=1):
         c = o + side * g.uniform(-6.5, 6.5) + n * g.uniform(.6, 2.6) + V3((0, 0, g.uniform(z0, z1 + 2))); L = g.uniform(2.0, 3.6); a = g.uniform(-1.0, 1.0); d = (side * math.sin(a) - V3((0, 0, math.cos(a)))).normalized(); w = d.cross(n).normalized() * L * .42; tip = c + d * L + n * .5; m = c + d * L * .45 + n * .9; sl = lf[int(g.integers(3))]; P.face([c, m + w, tip, m - w], [(0, 0), (1, .5), (0, 1), (0, .5)], sl); P.face([c, m - w, tip, m + w], [(0, 0), (1, .5), (0, 1), (0, .5)], sl)
 
 GREY = lambda P: mats(P, "jypta", (128, 138, 132), (66, 74, 70), (140, 148, 138), (84, 112, 62))
+def goat(P, au, at, k=1.0):
+    """golden skull of a goat over the temple door (user 2026-12-24: 'das soll eher ein Ziegenkopf sein'), read on the picture of room 139 (U 765..787, V 514..543): long narrow skull with a domed brow, two hollow eyes,
+    straight bridge of the nose, blunt muzzle, two horns that rise from the crown, bend outwards and roll in to a full spiral.  Looks to -x; at = middle of the brow on the wall"""
+    c = Clay(); b, t = c.blob, c.tube; q = lambda x, y, z: V3((-x, y, z))      # x = out of the wall, z = up from the brow
+    b(q(3.0, 0, 1.6), 6.6, (.95, .92, .86)); b(q(4.8, 0, 3.2), 4.6, (.9, 1.0, .8))                                            # skull, brow
+    t([q(5.6, 0, 1.0), q(8.4, 0, -5.0), q(10.0, 0, -11.0), q(10.4, 0, -16.0)], [5.0, 4.1, 3.3, 3.0], 16, smooth=5)              # face down to the muzzle
+    t([q(9.4, 0, 1.6), q(11.8, 0, -5.0), q(13.0, 0, -11.5)], [1.5, 1.5, 1.2], 10, smooth=4)                                     # bridge of the nose
+    b(q(10.8, 0, -17.0), 3.3, (1.0, 1.12, .82)); t([q(5.6, 0, -8.0), q(7.2, 0, -14.0), q(8.4, 0, -18.6)], [2.9, 2.4, 1.9], 12, smooth=4)     # muzzle, lower jaw
+    t([q(8.6, 0, -19.0), q(8.0, 0, -22.6), q(8.6, 0, -25.4)], [1.8, 1.2, .35], 10, smooth=4)                                   # beard
+    for s in (-1, 1):
+        t([q(7.2, s * 1.4, 3.8), q(7.6, s * 4.4, 3.2), q(5.4, s * 6.6, 1.2)], [1.3, 1.5, 1.1], 10, smooth=4)                     # ridge over the eye
+        t([q(4.4, s * 6.0, -3.6), q(7.0, s * 4.3, -6.0), q(9.0, s * 2.6, -9.6)], [1.6, 1.5, 1.0], 10, smooth=4)                  # cheek bone
+        t([q(2.6, s * 5.6, .6), q(3.2, s * 9.6, -.6), q(3.6, s * 13.0, -3.4)], [1.5, 1.9, .4], 10, smooth=4)                     # ear, hangs aside under the horn
+        H, R = [], []; n = 44                                                                                                       # horn: out of the crown and up, then a spiral of one and a half turns rolled in towards its middle
+        cy, cz = 13.4, 14.6
+        H += [q(3.6, s * 2.6, 4.4), q(4.0, s * 3.4, 8.0)]; R += [2.9, 2.9]
+        for i in range(n + 1):
+            u = i / n; a = math.pi * (1.0 - 2.9 * u); r = 9.6 * (1 - .80 * u); H.append(q(4.2 + 2.6 * u, s * (cy + r * math.cos(a)), cz + r * math.sin(a))); R.append(2.8 - 1.9 * u)
+        t(H, R, 12)
+        for i in range(3, len(H) - 6, 3):                                                                                           # rings round the horn
+            d = (H[i + 1] - H[i - 1]).normalized(); u = d.orthogonal().normalized(); v = d.cross(u); t([H[i] + (u * math.cos(w) + v * math.sin(w)) * R[i] * .93 for w in [math.tau * m / 12 for m in range(13)]], .42, 6)
+    def carve(p, n):                       # eye sockets, nostrils, mouth
+        o = p.copy()
+        for s in (-1, 1):
+            for (x, y, z), r, dp in (((8.2, 4.0, .2), 2.5, 2.2), ((13.0, 1.5, -15.8), .95, .9)): e = (p - q(x, s * y, z)).length / r; o -= n * dp * max(0.0, 1 - e * e)
+        return o - n * .55 * max(0.0, 1 - abs(p.z + 18.2) / .7) * (1 if p.x < -8.6 else 0)
+    n0 = len(P.f); v0 = len(P.v); c.into(P, au, .42, 2, 9000, push=carve)
+    for i in range(v0, len(P.v)): P.v[i] = tuple(V3(P.v[i]) * k + V3(at))
+    eye = plain(P, "jypta_socket", (26, 16, 6), .95, 0, .05, 7); [P.blob(tuple(V3((-5.7, s * 3.6, .2)) * k + V3(at)), 1.55 * k, eye, (1, 1, .85), 12, 8) for s in (-1, 1)]
 def outside():
     P = Piece("Jypta_Out", 139); g = np.random.default_rng(139); S = mats(P, "jypta_sand", (206, 164, 92), (128, 94, 46), (222, 184, 112), (128, 130, 66), 12.0, 7.0); R = GREY(P); st = pebble_stone(P, "jypta_column", (150, 158, 150), (92, 118, 70)); rock = crags.rock_mat(P)
     for a, b, piers in ((-14, 11, (-9, 0, 8.4)), (14, 18, (16,)), (20, 31, (23, 29.3))):              # the bridge: three pieces, arches gone, only the piers stand
@@ -75,8 +104,7 @@ def outside():
     for y in (3.2, 6.2, 9.4, 21.6): column(P, st, 49.6, y, -40, 316, 13, True, 0, int(y * 10))
     for y in (10.9, 14.1): P.box(16 * 50.3, 16 * 51.2, -16 * y - 9, -16 * y + 9, 140, 222, 1.4, R[0], "z", 32)
     P.box(16 * 50.1, 16 * 51.2, -16 * 14.9, -16 * 10.1, 214, 234, 1.6, R[0], "x", 32); au = gold(P)          # the ram's head over the door
-    for s in (-1, 1): P.tube([V3((16 * 50 - 1 - .3 * k, -200 + s * y, z)) for k, (y, z) in enumerate(((3, 262), (10, 270), (17, 268), (20, 259), (15, 251), (9, 254), (10, 260)))], [3.4, 3.8, 3.5, 3.0, 2.4, 1.8, 1.2], au, 10); P.blob((16 * 50 - 4, -200 + s * 3.4, 255), 1.5, plain(P, "jypta_eye", (190, 30, 20), .3, 0, .05, 6), (1, 1, 1), 10, 7)
-    for z, r, w in ((258, 6.5, 1.0), (250, 5.2, .9), (243, 3.8, .85)): P.blob((16 * 50 - 1, -200, z), r, au, (.8, w, 1.0), 16, 10)
+    goat(P, au, (16 * 51 + .5, -200, 262))
     for x, y, h, rr, cap in ((-6, 3, 92, 26, 1), (4, 4.6, 120, 30, 1), (12.5, 3, 104, 28, 1), (20, 4.6, 74, 27, 0), (27, 2.6, 112, 28, 1), (9, 21, 60, 30, 0), (21, 23, 88, 27, 1), (1, 26, 40, 34, 0)): mound(P, x, y, rr, 26, -52, int(x * 7 + 99), rock); column(P, st, x, y, -32, -32 + h, 9, bool(cap), g.uniform(-.06, .06), int(x * 3 + 77))
     for x, y, h, cap in ((35, 20, 92, 1), (40, 24, 60, 0), (34, 5, 104, 1), (41, 5, 120, 1), (38, 27, 100, 1)): column(P, st, x, y, -4, h, 10, bool(cap), g.uniform(-.05, .05), int(x * 5 + y))
     # the shore: lawn under the wood, a low cliff towards the sea

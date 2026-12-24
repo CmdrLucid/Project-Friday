@@ -71,6 +71,17 @@ func _ready() -> void:
 	_update_camera()
 	print("route: room %d, %d people, %d enemies" % [number, people.size(), foes.size()])
 
+# Gumi before the ritual (601): two bears and the fence shut the way.  Over the rocks beside them one got past it in jumps (user 2026-12-24); in the original a blocked cell is shut at every height.
+func _guarded(x: float, y: float) -> bool:
+	if number != 601 or _flag("2.4") or not slot.has(0) or slot[0].get("gone", false): return false
+	for d in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+		var c := Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0))
+		if c.y >= 8 and c.y <= 17 and c.x >= 28 and c.x <= 31 or c.y == 17 and c.x >= 32: return true
+	return false
+
+func _ground_at(x: float, y: float, z: float, airborne: bool):
+	return null if _guarded(x, y) and not _guarded(pos.x, pos.y) else super(x, y, z, airborne)
+
 func _build_training() -> Array:
 	Slime.sunny = true
 	var cells_path := assets_base.path_join("rooms/room%d_cells.json" % number)
@@ -512,7 +523,6 @@ func _doze(d: Dictionary, to: Vector2) -> bool:      # true = that is all it doe
 			var again: bool = d.wait > 0
 			if leaving == "" and walk_left == 0 and absf(pos.z - d.floor) < 40.0 and (to.length() < 80.0 if not again else to.length() < 56.0 and d.f > 40.0 and dice.randf() < 0.05):
 				_act(d, "Wakes")
-				_play("drop")
 			return true
 		"Wakes":
 			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.2)
@@ -803,7 +813,6 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				d.node.visible = true
 				npcs.append(d)
 				_earth(d).burst(_at(d.pos.x, d.pos.y, d.floor), dice)
-				_play("drop")
 				_act(d, "Come_Up")
 			else:
 				_earth(d).step(_at(d.pos.x, d.pos.y, d.floor), true, Vector3.ZERO)

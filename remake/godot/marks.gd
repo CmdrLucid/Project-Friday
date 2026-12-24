@@ -1,87 +1,108 @@
 extends Node3D
-# Which way did I come from?  (user 2026-12-24: a room with four doors that all look alike; the picture of the original stands still, here he turns the camera and is lost.)
-# Behind him his own dusty footprints lead in from the door he came through, and a warm light lies on its threshold.  A door in a wall that is not drawn (the near walls are left out) shows as a pale light on the floor,
-# so every way out can be seen from every side.  dungeon.gd: start() when he has come in, tick() once per picture.
+# The ways out of a room, to be seen from every side (user 2026-12-24: a solid wall before the exit, footprints and a blue light: 'gefaellt mir nicht wirklich ... ich faende es besser, wenn wir dafuer Ingame was verwenden').
+# When a wall fades before the camera, its GATES stay: the frame of every door is cut out of the wall's own mesh once and stands by itself.  Where he came in is shown by Friday, who waits beside that door (dungeon.gd _friday_waits).
+# dungeon.gd: start() after the walls are built.
+const HIGH := 81.0                        # what belongs to a door: so high (a taller post is cut off there),
+const OUT := 3.5                          # so far behind the face of the wall (without the dark way through it: one looks through the gate into the room)
+# The swamp shrine (posts and beams) and the dressed doors of the thieves' hideout are cut out of the wall, everywhere else an arch of the area's stone takes the place (recipes/door_arches.py).
+const ARCHES := {"cave": "Arch_Cave", "kerker": "Arch_Keep", "mir": "Arch_Mir"}
+const INTO := 11.0                        # and so far before it
 var g                                     # dungeon.gd
-var spots: Array = []                     # [mesh, wall it belongs to, he came in here]
-var prints: Array = []
-static var sole: ImageTexture
-static var shine: GradientTexture2D
+var dressed := false
 
-func _pic() -> void:
-	if sole: return
-	var im := Image.create(32, 64, false, Image.FORMAT_RGBA8)      # a boot: sole and heel
-	for y in 64:
-		for x in 32:
-			var a := Vector2((x - 16.5) / 11.0, (y - 21.0) / 19.0).length()
-			var b := Vector2((x - 15.0) / 8.0, (y - 53.0) / 8.5).length()
-			var v := maxf(1.0 - smoothstep(0.80, 1.0, a), 1.0 - smoothstep(0.75, 1.0, b))
-			im.set_pixel(x, y, Color(1, 1, 1, v))
-	im.generate_mipmaps()
-	sole = ImageTexture.create_from_image(im)
-	var c := Gradient.new()
-	c.set_color(0, Color(1, 1, 1, 1))
-	c.set_color(1, Color(1, 1, 1, 0))
-	c.add_point(0.45, Color(1, 1, 1, 0.55))
-	shine = GradientTexture2D.new()
-	shine.gradient = c
-	shine.fill = GradientTexture2D.FILL_RADIAL
-	shine.fill_from = Vector2(0.5, 0.5)
-	shine.fill_to = Vector2(1.0, 0.5)
-
-func _flat(tex: Texture2D, size: Vector2, col: Color, at: Vector3, turn: float, light: bool) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	var q := PlaneMesh.new()
-	q.size = size
-	var s := StandardMaterial3D.new()
-	s.albedo_texture = tex
-	s.albedo_color = col
-	s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if light else BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	if light: s.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	s.roughness = 1.0
-	s.render_priority = 1
-	q.material = s
-	m.mesh = q
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(m)
-	m.position = at
-	m.rotation.y = turn
-	return m
-
-func start(owner_, came: Variant) -> void:
+func start(owner_) -> void:
 	g = owner_
-	_pic()
-	for e in g.data.exits:
-		var to := Vector2(e.dir[0], e.dir[1])
-		var at := Vector2(e.at[0], e.at[1])
-		var here: bool = came != null and e == came
-		if int(e.stairs) == 0: at = _edge(at, to) + to * 13.0
-		var wide: float = maxf(e.zone[2], e.zone[3]) if int(e.stairs) == 0 else 28.0
-		var size := Vector2(30.0, wide + 14.0) if to.x != 0.0 else Vector2(wide + 14.0, 30.0)
-		var m := _flat(shine, size, Color(1.0, 0.66, 0.28) if here else Color(0.52, 0.66, 0.92), g._at(at.x, at.y, float(e.z) + 0.55), 0.0, true)
-		var side := "N" if to.y > 0 else "S" if to.y < 0 else "W" if to.x > 0 else "E"
-		spots.append([m, side, here])
-		if not here: continue
-		var across := Vector2(-to.y, to.x)
-		for k in 7:
-			var p := at + to * (10.0 * k - 6.0) + across * (3.4 if k % 2 else -3.4)
-			var c = g.cells.get(Vector2i(floori(p.x / 16.0), floori(p.y / 16.0)))
-			if c == null or c[1] or absf(c[0] - float(e.z)) > 0.1: break
-			var f := _flat(sole, Vector2(5.0, 10.0), Color(0.86, 0.74, 0.52, 0.62 * (1.0 - k / 9.0)), g._at(p.x, p.y, float(e.z) + 0.75), atan2(-to.x, -to.y) + (0.12 if k % 2 else -0.12), false)
-			prints.append(f)
+	for key in g.walls:
+		var w: Dictionary = g.walls[key]
+		var doors := []
+		for e in g.data.exits:
+			if e.side == key[0] and int(e.stairs) == 0: doors.append(e)
+		if doors.is_empty(): continue
+		var frames := []
+		dressed = w.parts.any(func(m): return range(m.mesh.get_surface_count()).any(func(q): return _stuff(m, q).begins_with("th_edge")))
+		if g.data.style == "swamp" or dressed:
+			for m in w.parts.duplicate():
+				var f := _cut(m, doors, key[0])
+				if f: frames.append(f)
+		else:
+			for e in doors:
+				var n: Node3D = g._model(g.assets_base, {"file": "door_arches/%s.glb" % ARCHES.get(g.data.style, "Arch_Nole")})
+				if n == null: continue
+				var a := edge(g, e)
+				n.position = g._at(a.x, a.y, float(e.z))
+				n.rotation.y = 0.0 if e.dir[1] != 0 else PI / 2
+				var wide: float = e.zone[3] if key[0] in ["E", "W"] else e.zone[2]
+				n.scale = Vector3(clampf(wide / 32.0, 0.8, 1.5), 1, 1) if wide > 20.0 else Vector3.ONE
+				n.visible = false
+				add_child(n)
+				for q in g._meshes(n): q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				frames.append(n)
+		w.frames = frames
 
-func _edge(at: Vector2, to: Vector2) -> Vector2:      # where the way through the wall comes out into the room
-	var b: Array = g.box
-	if to.x > 0: return Vector2(maxf(at.x, b[0]) if at.x < b[0] + 24.0 else at.x, at.y)
-	if to.x < 0: return Vector2(minf(at.x, b[2]) if at.x > b[2] - 24.0 else at.x, at.y)
-	if to.y > 0: return Vector2(at.x, maxf(at.y, b[1]) if at.y < b[1] + 24.0 else at.y)
-	return Vector2(at.x, minf(at.y, b[3]) if at.y > b[3] - 24.0 else at.y)
+static func edge(g_, e: Dictionary) -> Vector2:      # where the way through the wall comes out into the room
+	var at := Vector2(e.at[0], e.at[1])
+	if int(e.stairs) != 0: return at
+	var b: Array = g_.box
+	if e.dir[0] > 0: return Vector2(b[0] if at.x < b[0] + 24.0 else at.x, at.y)
+	if e.dir[0] < 0: return Vector2(b[2] if at.x > b[2] - 24.0 else at.x, at.y)
+	if e.dir[1] > 0: return Vector2(at.x, b[1] if at.y < b[1] + 24.0 else at.y)
+	return Vector2(at.x, b[3] if at.y > b[3] - 24.0 else at.y)
 
-func tick() -> void:
-	var beat := 0.9 + 0.1 * sin(Time.get_ticks_msec() * 0.0022)
-	for s in spots:
-		var seen: float = g.walls[s[1]].seen if g.walls.has(s[1]) else 1.0
-		var a: float = lerpf(0.42, 0.24, seen) if s[2] else 0.34 * (1.0 - seen)
-		s[0].visible = a > 0.01
-		(s[0].mesh as PlaneMesh).material.albedo_color.a = a * beat
+static func _stuff(m: MeshInstance3D, i: int) -> String:
+	var q := m.get_active_material(i)
+	return q.resource_name if q else ""
+
+# the triangles of a wall that belong to a door, as a mesh of their own (both sides drawn)
+func _cut(m: MeshInstance3D, doors: Array, side: String) -> MeshInstance3D:
+	var out := ArrayMesh.new()
+	var x: Transform3D = g.world.global_transform.affine_inverse() * m.global_transform      # -> game units, map = place + ORIGIN
+	var L := []
+	for e in doors:
+		var a := edge(g, e)
+		var wide: float = (e.zone[3] if side in ["E", "W"] else e.zone[2]) / 2.0
+		wide = (minf(wide, 16.0) if g.data.style != "swamp" else wide)
+		L.append([a, Vector2(e.dir[0], e.dir[1]), wide, float(e.z)])
+	var rule: Array = [9.0, 58.0, "th_edge"] if dressed else [18.0, HIGH, ""]
+	for i in m.mesh.get_surface_count():
+		var stuff := _stuff(m, i)
+		if not stuff.begins_with(rule[2]): continue
+		var arr: Array = m.mesh.surface_get_arrays(i)
+		var v: PackedVector3Array = x * (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		var keep := PackedInt32Array()
+		var own: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var back := x.affine_inverse()
+		for d in L:
+			var o := Vector3(d[0].x - g.ORIGIN.x, d[3] + g.FLOOR, d[0].y - g.ORIGIN.y)
+			var into := Vector3(d[1].x, 0, d[1].y)
+			var along := Vector3(-into.z, 0, into.x)
+			for k in range(0, ix.size(), 3):
+				var c: Vector3 = (v[ix[k]] + v[ix[k + 1]] + v[ix[k + 2]]) / 3.0 - o
+				var side_way := absf(c.dot(along))
+				if side_way > d[2] + rule[0]: continue
+				if rule[1] < HIGH and c.y > rule[1]: continue
+				if maxf(v[ix[k]].y, maxf(v[ix[k + 1]].y, v[ix[k + 2]].y)) < o.y - 1.0 or minf(v[ix[k]].y, minf(v[ix[k + 1]].y, v[ix[k + 2]].y)) > o.y + HIGH - 1.0: continue
+				var deep := c.dot(into)
+				if deep < -OUT or deep > INTO: continue
+				keep.append_array([ix[k], ix[k + 1], ix[k + 2]])
+				for q in 3:
+					var p: Vector3 = v[ix[k + q]]
+					var low := clampf(p.y, o.y - 0.5, o.y + HIGH)
+					if low != p.y: own[ix[k + q]] = back * Vector3(p.x, low, p.z)
+		if keep.is_empty(): continue
+		arr[Mesh.ARRAY_INDEX] = keep
+		arr[Mesh.ARRAY_VERTEX] = own
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var mat: Material = m.get_active_material(i)
+		if mat is BaseMaterial3D:
+			mat = mat.duplicate()
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		out.surface_set_material(out.get_surface_count() - 1, mat)
+	if out.get_surface_count() == 0: return null
+	var n := MeshInstance3D.new()
+	n.mesh = out
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visible = false
+	m.add_sibling(n)
+	n.transform = m.transform
+	return n

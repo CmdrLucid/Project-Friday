@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1060
-  - 764 entries, newest at the END; the last 12: 1048 (2026-12-24, remake) What looks like open groun...; 1049 (2026-12-24, remake) A quick tremble of a head...; 1050 (2026-12-24, remake) CPUParticles3D with local_...; 1051 (2026-12-24, remake) A mirrored model by negati...; 1052 (2026-12-24, remake) The user plays while we wo...; 1053 (2026-12-24, remake) When a data file grows (st...; 1054 (2026-12-24, remake) A recording that looks sil...; 1055 (2026-12-24, remake) A figure of rigid parts sh...; 1056 (2026-12-24, remake) Before a function calls su...; 1057 (2026-12-24, remake) A robot run proves a way,...; 1058 (2026-12-24, agents) Several agents: area files...; 1059 (2026-12-24, agents) Addresses written in the l...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1066
+  - 770 entries, newest at the END; the last 12: 1054 (2026-12-24, remake) A recording that looks sil...; 1055 (2026-12-24, remake) A figure of rigid parts sh...; 1056 (2026-12-24, remake) Before a function calls su...; 1057 (2026-12-24, remake) A robot run proves a way,...; 1058 (2026-12-24, agents) Several agents: area files...; 1059 (2026-12-24, agents) Addresses written in the l...; 1060 (2026-12-24, remake) Whoever looks after somebo...; 1061 (2026-12-24, remake) A test run that starts in...; 1062 (2026-12-24, remake) A null ground is not 'here...; 1063 (2026-12-24, remake) Signs laid over the pictur...; 1064 (2026-12-24, remake) Generated walls drop what...; 1065 (2026-12-24, remake) Scripts copied from an age...
 
 <!-- /TOC -->
 
@@ -1057,3 +1057,9 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) A robot run proves a way, not a rule: 27 of the swamp shrine was 'solved' with its enemies felled by the test command, but could not be solved in play. Say for each puzzle WHO presses the switch in the original, and play it like that.
 - (2026-12-24, agents) Several agents: area files first, merge small and often; the shared test robot was the only real conflict (three dialects of one tool). Replay all runs of ALL areas after every merge.
 - (2026-12-24, agents) Addresses written in the listing of the lordmir disassembly do not hold for our ROM (a few bytes off): agents must take them from `tools/sym.py NAME`, never from the listing.
+- (2026-12-24, remake) Whoever looks after somebody who circles round him turns with him: look at the place where the other will arrive, and print wanted / real angle per frame before tuning speeds.
+- (2026-12-24, remake) A test run that starts in the middle of a film misses what was triggered before (Friday was never called): start before the first cue that matters.
+- (2026-12-24, remake) A null ground is not 'here is ground': `pos.z` as a substitute let him jump on from the air. Search for null fallbacks after every change of the map edge.
+- (2026-12-24, remake) Signs laid over the picture (light spots, footprints) were turned down; what belongs to the world works: the door itself, a figure that waits there.
+- (2026-12-24, remake) Generated walls drop what does not fit their grid without a word (door three cells wide): count the doors of the map against the holes in the wall.
+- (2026-12-24, remake) Scripts copied from an agent still point into its old worktree: check the path before trusting a green or red run.

@@ -450,7 +450,7 @@ func _gravity(d: Dictionary) -> void:
 	d.pos.z = z
 	if z <= g + 0.01:
 		d.fall = 0
-		_play("land" if d.type == 18 else "drop")
+		if d.type == 18: _play("land")      # nothing else is heard when it comes down by itself: $63 belongs to his hands alone (ProcessActionButton); what crashes says so in its program ($58)  (user 2026-12-24)
 
 func _fly_on(d: Dictionary) -> void:        # thrown
 	d.fall += 1
@@ -459,16 +459,20 @@ func _fly_on(d: Dictionary) -> void:        # thrown
 	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
 		var c = cells.get(Vector2i(floori((p.x + o.x) / 16.0), floori((p.y + o.y) / 16.0)))
 		if c == null or c[0] > d.pos.z + 0.01:
+			if d.way != Vector2.ZERO: _hits_wall(d)
 			d.way = Vector2.ZERO
 			p = d.pos
+	if not d.on or d.act != "flies": return      # it burst
 	d.pos = p
 	var g := _under(d, d.pos)
-	d.pos.z = maxf(g, d.pos.z - minf(d.fall * 0.35, 7.0))
+	d.pos.z = maxf(g, d.pos.z - minf(maxf(d.fall - 3.0, 0.0) * 0.35, 7.0))
 	if d.pos.z <= g + 0.01:
 		d.act = ""
 		d.fall = 0
 		d.home = d.pos
-		_play("drop")
+
+func _hits_wall(_d: Dictionary) -> void:      # hands.gd: a thrown thing meets a wall
+	pass
 
 func _update_things() -> void:
 	for d in things + people:

@@ -279,6 +279,7 @@ func _add_chest(d: Dictionary, content: int, nr: int) -> void:
 
 func _fly_on(d: Dictionary) -> void:      # what he throws hits like a stroke of the sword (659: 'with a boulder in her hands')
 	super(d)
+	if d.act not in ["flies", ""]: return      # burst on a wall
 	if d.has("hits_n") and d.hits_n == d.fall - 1:
 		d.hits_n = d.fall
 		return
@@ -295,6 +296,7 @@ func _fly_on(d: Dictionary) -> void:      # what he throws hits like a stroke of
 		if f.health <= 0: _fell(f)
 		else: _act(f, "Hit")
 		_struck_look(f)
+		_hits_wall(d)
 		d.way = Vector2.ZERO
 		return
 

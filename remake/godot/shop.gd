@@ -149,26 +149,43 @@ func _setup_lifts() -> void:
 			continue
 		world.add_child(n)
 		var at := Vector3(e.x, e.y, e.get("z", 0.0))
-		var w := {"item": e.item, "node": n, "size": 1.0, "pot": true, "home": at, "at": at, "home_turn": deg_to_rad(e.yaw), "turn": deg_to_rad(e.yaw), "act": "lies", "f": 0.0}
+		var w := {"item": e.item, "node": n, "size": 1.0, "pot": true, "file": str(e.file), "home": at, "at": at, "home_turn": deg_to_rad(e.yaw), "turn": deg_to_rad(e.yaw), "act": "lies", "f": 0.0}
 		wares.append(w)
 		_place_ware(w)
 
 func _pot_at(x: float, y: float) -> Dictionary:   # a vase in the way of the box of a person
+	var best := {}
 	for w in wares:
-		if w.has("pot") and w.act == "lies" and absf(x - w.at.x) < HALF + POT and absf(y - w.at.y) < HALF + POT:
-			return w
-	return {}
+		if w.get("solid", w.has("pot")) and w.act == "lies" and absf(x - w.at.x) < HALF + POT and absf(y - w.at.y) < HALF + POT and (best.is_empty() or w.at.z > best.at.z):
+			best = w                         # of a pile the upper one
+	return best
+
+func _pot_on(w: Dictionary) -> bool:      # another thing stands on it, be it with its edge only
+	return wares.any(func(o): return not is_same(o, w) and o.act == "lies" and _covers(o, w.at.x, w.at.y) and absf(o.at.z - w.at.z - _high(w)) < 2.0)
+
+func _covers(o: Dictionary, x: float, y: float) -> bool:
+	return absf(o.at.x - x) < 2.0 * POT - 1.0 and absf(o.at.y - y) < 2.0 * POT - 1.0
+
+func _high(w: Dictionary) -> float:       # vases and balls as in the original, the goods of a shop as high as they are drawn
+	if w.has("pot"): return POT_HIGH
+	if not w.has("high"):
+		var top := 0.0
+		for m in w.node.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = (w.node.global_transform.affine_inverse() * m.global_transform) * m.get_aabb()
+			top = maxf(top, b.end.y * w.size)
+		w.high = clampf(top, 3.0, 18.0)
+	return w.high
 
 func _ground_at(x: float, y: float, z: float, airborne: bool):
 	var g = super(x, y, z, airborne)
 	if g == null:
 		return null
 	var w := _pot_at(x, y)
-	if w.is_empty() or w.at.z + POT_HIGH <= g:
+	if w.is_empty() or w.at.z + _high(w) <= g:
 		return g
 	var off := Vector2(x - w.at.x, y - w.at.y).length()
-	if z >= w.at.z + POT_HIGH - 0.01:                # he stands on it, as in the original; only with the edge of his box over it he comes down beside it
-		return w.at.z + POT_HIGH if off < 10.5 else g
+	if z >= w.at.z + _high(w) - 0.01:                # he stands on it, as in the original; only with the edge of his box over it he comes down beside it
+		return w.at.z + _high(w) if off < 10.5 else g
 	if z + 30.0 < w.at.z:
 		return g
 	var same := _pot_at(pos.x, pos.y)                # already in its box (came down beside it): only outwards
@@ -218,7 +235,7 @@ func _pot_blocked(x: float, y: float, z: float) -> bool:
 		if Vector2(d.pos.x - x, d.pos.y - y).length() < 12.0 and z < d.pos.z + d.height and z + POT_HIGH > d.pos.z:
 			return true
 	for w in wares:
-		if w.act == "lies" and absf(w.at.x - x) < 12.0 and absf(w.at.y - y) < 12.0 and absf(w.at.z - z) < POT_HIGH:
+		if w.act == "lies" and absf(w.at.x - x) < 12.0 and absf(w.at.y - y) < 12.0 and z < w.at.z + _high(w) - 0.5 and z + 14.0 > w.at.z:
 			return true
 	return false
 
@@ -232,8 +249,11 @@ func _update_flight(w: Dictionary) -> void:
 	for i in 4:
 		var n: Vector2 = Vector2(w.at.x, w.at.y) + w.dir * speed / 4.0
 		if _pot_blocked(n.x, n.y, w.at.z):
-			_burst(w, w.dir * speed)
-			return
+			if str(w.get("file", "")).contains("Vase"):
+				_burst(w, w.dir * speed)
+				return
+			w.table = []                      # what does not break comes down there
+			break
 		w.at.x = n.x
 		w.at.y = n.y
 	var g := -99.0
@@ -241,13 +261,14 @@ func _update_flight(w: Dictionary) -> void:
 		var h = _floor_under(w.at.x + d.x, w.at.y + d.y)
 		if h != null:
 			g = maxf(g, h)
+	for o in wares:                          # onto another one, also with its edge only
+		if not is_same(o, w) and o.act == "lies" and _covers(o, w.at.x, w.at.y) and o.at.z + _high(o) <= w.at.z + 0.5: g = maxf(g, o.at.z + _high(o))
 	if w.f > 3 or jump_i < 0:               # the first passes it goes up with him
 		w.at.z -= FALL_DOWN[mini(w.fall, FALL_DOWN.size() - 1)]
 		w.fall += 1
 	if w.at.z <= g:
 		w.at.z = g + 0.1
 		w.act = "lies"
-		_play("drop")
 	_place_ware(w)
 	w.node.rotation.y = w.turn
 
@@ -290,10 +311,13 @@ func _ware_ahead() -> Dictionary:
 	for w in wares:
 		var d := Vector2(w.at.x, w.at.y) - front
 		var h: float = w.at.z - pos.z
-		if w.act == "lies" and h > -1.0 and h < BENCH + 2.0 and d.length() < near:
+		if w.act == "lies" and h > -1.0 and h < BENCH + 2.0 and d.length() < near and not _pot_on(w):
 			near = d.length()
 			best = w
 	return best
+
+func _hands_full() -> bool:
+	return load_act != ""
 
 func _person_ahead() -> bool:             # X is for the hands now, not for the sword
 	return load_act != "" or not _ware_ahead().is_empty() or _over_counter() or super()
@@ -307,7 +331,7 @@ func _over_counter() -> bool:             # the keeper listens across the counte
 
 func _try_talk() -> void:
 	if load_act == "hold":
-		if not grounded and carried.has("pot"):
+		if not grounded:
 			_throw()
 		else:
 			_set_down()
@@ -344,25 +368,27 @@ func _set_down() -> void:
 		var c: Array = spec.shop.counter
 		if Rect2(c[0], c[1], c[2], c[3]).has_point(p):   # wholly on it
 			p = Vector2(clampf(p.x, c[0] + minf(8.0, c[2] / 2.0), c[0] + c[2] - minf(8.0, c[2] / 2.0)), clampf(p.y, c[1] + minf(8.0, c[3] / 2.0), c[1] + c[3] - minf(8.0, c[3] / 2.0)))
-	var top = null
+	for w in wares:                          # nearly over the middle of another one: exactly
+		if not is_same(w, carried) and w.act == "lies" and absf(w.at.x - p.x) < 2.6 and absf(w.at.y - p.y) < 2.6: p = Vector2(w.at.x, w.at.y)
+	var top := -99.0
 	for d in [Vector2(-5, -5), Vector2(5, -5), Vector2(-5, 5), Vector2(5, 5)]:
 		var cell = cells.get(Vector2i(floori((p.x + d.x) / 16.0), floori((p.y + d.y) / 16.0)))
-		if cell == null or (top != null and absf(top - cell[0]) > 0.1):
-			return                                       # over an edge or in the wall
-		top = cell[0]
+		if cell == null: return              # in the wall
+		top = maxf(top, cell[0])
+	for w in wares:                          # on whatever lies there, also with its edge only: stairs of vases (user 2026-12-24)
+		if not is_same(w, carried) and w.act == "lies" and _covers(w, p.x, p.y): top = maxf(top, w.at.z + _high(w))
 	var h: float = top - pos.z
-	if not (absf(h) < 0.1 or absf(h - BENCH) < 0.1):
-		return
-	for w in wares:
-		if w != carried and w.act == "lies" and Vector2(w.at.x - p.x, w.at.y - p.y).length() < 13.0 and absf(w.at.z - top) < 8.0:
-			return
+	if h > BENCH + 2.0: return
+	carried.falls = h < -1.0                # he stands on something himself and there is nothing before him: it falls
+	if carried.falls: h = 0.0
+	top = pos.z + h
 	for d in npcs:
 		if Vector2(d.pos.x - p.x, d.pos.y - p.y).length() < 13.0:
 			return
 	load_act = "lower"
 	load_f = 0.0
 	load_low = h < 4.0
-	load_from = Vector3(p.x, p.y, top + 0.1)
+	load_from = Vector3(p.x, p.y, top + (0.1 if top == floorf(top) else 0.0))
 	vel = Vector2.ZERO
 	_snap(8)
 
@@ -397,6 +423,13 @@ func _update_load() -> void:
 		_place_ware(carried)
 		_play("drop" if sfx.has("drop") else "land")
 		var c: Array = spec.shop.counter if spec.has("shop") else [0, 0, 0, 0]
+		if not carried.has("deal") or carried.at.z < 8.0: carried.solid = true
+		if carried.get("falls", false):
+			carried.act = "fly"
+			carried.f = 99
+			carried.fall = 0
+			carried.dir = Vector2.ZERO
+			carried.table = []
 		var there: bool = Rect2(c[0], c[1], c[2], c[3]).has_point(Vector2(carried.at.x, carried.at.y)) and carried.at.z > 8.0
 		if not load_low:
 			load_act = ""

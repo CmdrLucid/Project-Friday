@@ -1,5 +1,5 @@
 extends Node3D
-# Test aid for acting.gd: one figure close up, still pictures of its face and gestures.  ACT_FILE = model below game/near, ACT_OUT = picture path, ACT_VIEW = yaw,height,distance, ACT_SHAPES = name=value,..  ACT_BONES=1 prints the skeleton
+# Test aid for acting.gd: one figure close up, still pictures of its face and gestures.  ACT_FILE = model below game/near, ACT_OUT = picture path, ACT_VIEW = yaw,height,distance, ACT_SHAPES = name=value,..  ACT_AT=x,y,z = the place in the middle of the picture, ACT_BONES=1 prints the skeleton
 func _ready() -> void:
 	var base := OS.get_environment("HOME").path_join(".landstalker_remake/assets/game/near")
 	var doc := GLTFDocument.new()
@@ -56,7 +56,9 @@ func _ready() -> void:
 	add_child(cam)
 	var a := deg_to_rad(v[0])
 	var at := Vector3(0, v[1], 0)
-	cam.look_at_from_position(at + Vector3(sin(a), 0.10, cos(a)) * v[2], at)
+	var spot := OS.get_environment("ACT_AT").split_floats(",", false)      # another place to look at: x, y, z
+	if spot.size() == 3: at = Vector3(spot[0], spot[1], spot[2])
+	cam.look_at_from_position(at + Vector3(sin(a), v[3] if v.size() > 3 else 0.10, cos(a)) * v[2], at)
 	for i in 6: await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(OS.get_environment("ACT_OUT"))
 	get_tree().quit()
