@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 66-71
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1404-1415
 - 1. Where we are: lines 1416-1649
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1650-2215
-- 3. How the user works (important): lines 2216-2231
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2232-2256
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2257-2265
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2266-2271
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2272-2320
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2321-2330
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2331-2332
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2333-2335
-- NEXT STEPS, newest first: -522 1652, -521 1653, -511 1654, -514 1655, -520 1656, -519 1657, -518 1658, -517 1659, -516 1660, -515 1661
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1650-2216
+- 3. How the user works (important): lines 2217-2232
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2233-2257
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2258-2266
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2267-2272
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2273-2321
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2322-2331
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2332-2333
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2334-2336
+- NEXT STEPS, newest first: -523 1652, -522 1653, -521 1654, -511 1655, -514 1656, -520 1657, -519 1658, -518 1659, -517 1660, -516 1661
 - Newest entries:
   - 0a815 line 203: 2026-12-24 session 12 (Deck, Opus lead at high, three Opus agents, first at high, from the evening at mediu...
   - 0a814 line 205: 2026-12-24 session 11, part 1 (Deck, Opus lead, no agents; 3D remake only; pictures of all movements + meas...
@@ -1649,6 +1649,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
+-523. **PLAN, user 2026-12-24 ('Ja, trag das als Plan ein'), rests on dev 376c1e88: THE REMAKE FOR OTHER PLAYERS.** Today no release contains it (the AppImage builds only `landstalker/`; the title choice shows only where `remake/start_remake.sh` and Godot are). With the FIRST RELEASE OF THE REMAKE the finished room models (town_rooms, castle_rooms, dungeon_rooms, outdoor_ground: about 290 rooms, 920 MB today) come as an OWN PACKAGE beside the release, not in git; until then they stay local, because rooms still change after his play tests. So the players need no Blender; things read from the ROM (dun / out / story JSON, texts, programs, music, sounds) are still made on their machine from their own ROM, without a ROM nothing runs. He knows that the rooms follow the maps of the ROM (more risk than the figures, which are modelled after pictures); he decided for the plan, ASK HIM ONCE MORE before anything is uploaded. To do before: (1) make the package small (shared textures instead of one copy per room, only .glb, no .blend); (2) one build step that makes everything ROM-made without Blender (dungeon_room, outdoor_room, dock_room, room_cells, furnish, story_rooms also with --area, game_music, intro_tracks); find out which local files still need Blender; (3) paths and tools that exist only on his Deck (hdvenv, Weg_Godot.sh, Mods); (4) Godot in the package, start from the title screen; (5) Windows. Not wanted now: rooms in git (every rebuild would add its full size).
 -522. **NEXT (0a815): (1) he plays the four new areas (Gebiete_Godot.sh) and says what he sees (models approved and in git, chest 761 and gate 40 approved); does the right speed of the shrines feel right to him? Not asked again: purple giants, golem without the red stone. (2) next wave with agents at MEDIUM (only the lead high): way to Mir Tower 458 461 466 463 459, 638 / 639, then Greenmaze, Verla + mines, Destel + well, lake shrine, Kazalt, King Nole's labyrinth + palace. (3) fights by hand, story after 32.6. (4) build steps of the areas for a fresh machine (Weg_Godot.sh). He tells the usage limit in percent; stop the agents at about 80.** The double pass of -521 (1) is mended.
 -521. **DONE except (4) (0a815); was: NEXT (0a814, end of session 11): (1) his yes / no: mend the double pass of the things in the shrines (`remake/godot/dungeon.gd` `_update_npcs` calls `_update_things`, route.gd `_update_acts` calls it again), then run all shrine riddles once more by robot; best before he plays the shrines. (2) On his 'weiter' and with free limit: three NEW Opus agents at medium effort in the worktrees thieves / kerker / mir, from the STATE block of `remake/lib/areas/<area>.md` there (nothing merged, branches only on the Deck; asked whether they may go to GitHub as a backup, no answer yet). (3) Asked, no answer yet: may the kerker agent also build the castle rooms between (38..50 72 76 80..82 90..92 639)? (4) His play test of -519 is still open.**
 -511. **DONE Friday (0a803): way in, way out approved ('passt'), white points gone. Still open from -503: his verdict on Nigel's run, then the clean-up.**
