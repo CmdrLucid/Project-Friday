@@ -22,6 +22,7 @@ var stuck := 0
 var last := Vector2.INF
 var talk_n := 0
 var strict := false
+var hasty := OS.get_environment("LANDSTALKER_GODOT_HASTY") != ""      # go / way jump at once when he hangs before a step (the runs of Mir Tower), else after a moment (all others)
 var god := false
 var hunt: Array = []
 var gone := 0                          # the scene he is leaving
@@ -57,10 +58,10 @@ func tick(g) -> void:
 	if g.leaving != "" and gone != g.get_instance_id():
 		gone = g.get_instance_id()
 		while not jobs.is_empty() and jobs[0].ends_with(",w"): _done(g, "")      # the rest of a way of the room he leaves
-		if jobs.size() > 1 and jobs[0].begins_with("push:") and jobs[1].begins_with("door:"): _done(g, "")      # through the door while he still pushed
+		if hasty and jobs.size() > 1 and jobs[0].begins_with("push:") and jobs[1].begins_with("door:"): _done(g, "")      # through the door while he still pushed
 		if not jobs.is_empty() and (jobs[0].begins_with("door:") or jobs[0].begins_with("out:")): _done(g, "")
 	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
-		_steps(g, g.walk_dir if g.walk_left > 0 and g.leaving == "" else Vector2.ZERO, 0)
+		_steps(g, g.walk_dir if hasty and g.walk_left > 0 and g.leaving == "" else Vector2.ZERO, 0)
 		stuck = 0
 		return
 	if g.talk_mode != "":
@@ -94,7 +95,7 @@ func tick(g) -> void:
 			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
 			last = at
 			var b := 0
-			if g.grounded and (what == "jump" and n == 4 or stuck > 1 and stuck % 5 < 3): b = 1
+			if g.grounded and (what == "jump" and n == 4 or (stuck > 1 and stuck % 5 < 3 if hasty else stuck > 6 and stuck % 16 < 3) or what == "run" and stuck > 0 and stuck % 5 < 3): b = 1
 			_steps(g, to if to.length() >= 2.0 else Vector2.ZERO, b)
 		"leap":                           # leap:x,y,line: runs there and takes off when his way crosses the line (y, or x when it begins with x) in cells
 			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
@@ -245,7 +246,6 @@ func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goa
 
 func _done(g, note: String) -> void:
 	if note != "": print("robot: %s%s in room %d at (%.1f, %.1f, %.0f)" % [note, jobs[0], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
-	if note.begins_with("FAIL") and not note.contains("fight") and OS.get_environment("LANDSTALKER_GODOT_STRICT") != "": jobs = ["", "end"]      # stops at the first thing that does not work
 	jobs.pop_front()
 	if note.begins_with("FAIL") and not note.contains("fight") and (strict or OS.get_environment("LANDSTALKER_GODOT_STRICT") != ""): jobs = ["say", "end"]      # a long way: the rest makes no sense
 	n = 0
