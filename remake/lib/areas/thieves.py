@@ -102,9 +102,10 @@ def read(n, out, R, D):
     # walls along the outline
     runs = []
     for r in D.nole_runs(n, C, reg, R["planes"], D.romrender.tile_cache(R["planes"][0]["tiles"])):
-        side, line, a, b = r[:4]; kd = SPECIAL.get((n, side), KIND.get(n, "B" if n in GREEN else "M")); kd = "F" if n == 201 and line == 28 else kd
+        side, line, a, b = r[:4]; kd = SPECIAL.get((n, side), KIND.get(n, "B" if n in GREEN else "M")); kd = "F" if n == 201 and line == 28 or n == 196 and (side, line) in (("N", 7), ("W", 14), ("W", 8)) and line != 8 else kd
         if side in NOWALL.get(n, "") and line > 25 or n in (207, 208) and side in "NS" and a >= 26: continue
         cs = [((i, line - (side == "S")) if side in "NS" else (line - (side == "E"), i)) for i in range(a, b)]
+        if n in (185, 186) and side == "W" and line == 37: continue      # the river goes on into the dark
         runs.append(r + [kd])
     seen = {}
     for r in sorted(runs, key=lambda r: r[2] - r[3]): seen[r[0]] = seen.get(r[0], 0) + 1; r.append(r[0] + (str(seen[r[0]]) if seen[r[0]] > 1 else ""))      # names of the wall models
@@ -121,6 +122,7 @@ def more(n, out, C):
     for t in T:
         if n == 217 and t["type"] == 29: t["y"] += 32      # the guard of the key door: in the original he stands right before it and Nigel walks through him (tried there: no body, cannot be hit); here he stands beside it
     if n in KEYDOOR: w, y, z, f = KEYDOOR[n]; T.append(thing(100, 108, 16 * w - 16, y, z, 3)); out["hide"].append([100, [f + [1]], False])
+    if n == 186: [t.update(bare=True) for t in T if t["type"] == 21]      # the walk over the door is of bricks here (recipe), the boards of 185 only carry him
     if n == 190: T.append(thing(50, 103, 48 - 16, 104, 0, 3, prog=(("ShowWhenClear",), ("WaitFlagSet", 11, 0), ("PlaySound", 88), ("HideSprite",))))      # the barred door to the cells opens when the knight is beaten (TileSwap 1, flag 11.0: then everything from entity 0 on stays away)
     if n in (208, 220): out["fall"] = {208: 185, 220: 192}[n]
     if n in (185, 186):      # the lane of the raft: water he can stand over

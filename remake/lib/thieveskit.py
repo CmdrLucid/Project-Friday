@@ -13,10 +13,10 @@ tau = math.tau; I = Matrix.Identity(4)
 
 # ---- nolekit in the colours of the hideout: its pictures get names of their own (th_*), so nothing of King Nole's cave is written over -----------------------------------------------
 class _Paint:                # stands in nolekit.py for the module gameprop: every material it makes goes through here
-    MUL = {"nole_floor": (.76, .72, 1.02), "nole_earth": (.50, 1.12, .74), "nole_block": (.86, .80, 1.22)}
+    MUL = {"nole_floor": (.68, .71, .99), "nole_earth": (.50, 1.12, .74), "nole_block": (.76, .76, 1.18)}
     def __getattr__(self, n): return getattr(G, n)
     def material(self, name, rgb, *a, **k):
-        if name.startswith("nole_") and name not in ("nole_dark", "nole_tablet"): rgb = np.asarray(rgb, float) * np.array(self.MUL.get(name, (1, 1, 1)) if not name.startswith("nole_edge") else (.80, .76, 1.0)); name = "th_" + name[5:]
+        if name.startswith("nole_") and name not in ("nole_dark", "nole_tablet"): rgb = np.asarray(rgb, float) * np.array(self.MUL.get(name, (1, 1, 1)) if not name.startswith("nole_edge") else (.73, .75, 1.0)); name = "th_" + name[5:]
         return G.material(name, rgb, *a, **k)
 def dress():
     K.G = _Paint(); K.EARTH = np.array((54., 74, 58)); K.OCHRE = np.array((78., 88, 58)); K.RED = np.array((40., 62, 58)); K.HOLLOW = np.array((10., 20, 20)); K.STONE = np.array((92., 100, 84)); K.MOSS = np.array((82., 88, 46)); K.LEAF = np.array((122., 116, 66)); K.LIGHT = np.array((186., 172, 116))

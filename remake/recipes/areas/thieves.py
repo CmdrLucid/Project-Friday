@@ -170,6 +170,8 @@ def decor(P, G_, solid, rng, marks):
             else: [K.rubble(P, x + rng.uniform(-6, 6), -y + rng.uniform(-6, 6), z, rng.uniform(.7, 1.9), rng, rng.random() < .2) for _ in range(int(rng.integers(1, 4)))]
     sign = {185: ("E", 28, 22.5, 56), 186: ("E", 28, 22.5, 56), 207: ("E", 8, 19.5, 96), 208: ("E", 8, 19.5, 96), 217: ("E", 8, 7.0, 48)}.get(ROOM)
     if sign: K.tablet(P, Matrix.Translation((16 * sign[1], -16 * sign[2], 0)) @ Rz(math.pi / 2), 0, sign[3])
+    if ROOM == 186:
+        P.box(431, 448, -272, -208, 86, 127.9, .9, T.brick(P), "y", 32); [P.box(431, 440, a, b, 16, 86, .9, T.brick(P), "y", 32) for a, b in ((-272, -257), (-223, -208))]
     if ROOM == 191: T.bed(P, 16, 16, 80, 48, 16)
     if ROOM == 204: T.ladder(P, Matrix.Translation((272, -200, 0)) @ Rz(math.pi / 2), 0, 16, 96)
     if ROOM in (207, 208): T.ladder(P, Matrix.Translation((432, -360, 0)) @ Rz(math.pi / 2), 0, -190, 16)

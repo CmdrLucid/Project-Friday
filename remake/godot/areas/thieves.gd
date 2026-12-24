@@ -41,6 +41,7 @@ func _read_room() -> void:
 		elif c[5] == "^" and int(c[4]) == 0x10: floor_kind[k] = 0x10
 	if number == 203 and _flag("11.2"): _open_floor()
 	for e in data.things:
+		if int(e.type) == 163: e.stats = [1, 0, 1]
 		if int(e.type) == 139: e.type = 119      # looks like the others and cannot be broken either (its record is not hostile)
 	ladders = []
 	for l in data.get("ladders", []):
@@ -196,6 +197,7 @@ func _run(d: Dictionary) -> void:
 
 func _add_thing(base: String, e: Dictionary) -> void:
 	super(base, e)
+	if e.get("bare", false) and slot[int(e.i)].has("node"): slot[int(e.i)].node.get_child(0).visible = false
 	if int(e.type) == 113 and slot[int(e.i)].has("node"): slot[int(e.i)].node.get_child(0).position.y = float(e.tall)      # its zero is where he stands
 	if int(e.type) == 73 and not e.fly and slot.has(int(e.i)): slot[int(e.i)].grav = true      # 204: the spiked ball rolls after him too
 
