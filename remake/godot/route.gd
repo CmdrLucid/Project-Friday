@@ -202,7 +202,7 @@ func _exits() -> void:
 				_next_message()
 		elif _built(to):
 			to_out = to
-			_leave("res://route.tscn", out)
+			_leave(Areas.out_scene(to), out)
 		elif _dun_built(to):
 			to_dun = to
 			_leave(Areas.scene(to), out)

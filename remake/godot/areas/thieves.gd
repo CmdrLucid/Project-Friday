@@ -1,5 +1,337 @@
 extends "res://dungeon.gd"
-# Area "thieves": see remake/lib/areas/__init__.py. Numbers of its rooms: areas.gd.
+# THE THIEVES' HIDEOUT (rooms 184..226; facts, state and flags: remake/lib/areas/thieves.md, rooms: remake/lib/areas/thieves.py).  The programs of the original run in acts.gd; here is what they need besides:
+# ladders and a vine that lead into the next room, lifts, the raft, balls that follow him (FollowNoJump), the slab of the goddess (219: flag 0.3, the water is gone), the floor that breaks (203: 11.2), scenes.
+const KIN := {186: 185, 193: 192, 208: 207, 220: 219, 225: 224}      # versions of one room: a way that leads to one leads to the other
+const LOOKS := {   # as OTHER in route.gd
+	29: {"pace": 0.46, "from": 34.0, "front": 42.0, "side": 17.0, "high": 36.0, "notice": 150.0},      # teal knight (EnemyAI_Knight1_A $1A6E9A)
+	30: {"pace": 0.56, "from": 36.0, "front": 44.0, "side": 18.0, "high": 36.0, "notice": 260.0},      # white knight, the guard of the treasure (226)
+	57: {"pace": 0.42, "from": 38.0, "front": 48.0, "side": 20.0, "high": 44.0, "notice": 200.0},
+	163: {"pace": 0.0, "from": -99.0, "front": 0.0, "side": 0.0, "high": 36.0, "notice": 0.0}}         # a statue that can be broken
+const LINES := {      # scenes of the hideout: message numbers (lang/en_tone.json); CSA_0018 .. CSA_0078 in dialogueactions.asm
+	24: {"lines": ["0566"], "yes": ["0567"], "no": ["0568"]}, 31: {"lines": ["0569"]}, 32: {"lines": ["056A"]}, 103: {"lines": ["056B", "056C"]}, 104: {"lines": ["0579"]}, 1040: {"lines": ["057A", "057B", "057C", "057D", "057E", "057F", "0580", "0581", "0582", "0583"]},
+	114: {"lines": ["0584"]}, 115: {"lines": ["0585", "0586", "0587", "0588", "0589", "058A"]}, 116: {"lines": ["058B", "058C"]}, 117: {"lines": ["058D"]}, 118: {"lines": ["058E", "058F", "0590", "0591", "0592"]}}
+var after := Callable()               # what happens when a scene has been read to the end
+var to_rail := ""                     # climbs into the next room: "up", "down"
+var lift_up := false
+var lids: Array = []
+var lid_t := -1
+var out_there: Node3D                 # 226
 
 func _init() -> void:
-	pass      # forms[type] = "folder/Model", fighters[type] = "monsters/Model.glb"
+	forms[78] = "thieves_things/Body"
+	forms[113] = "thieves_things/Platform_Plank"
+	fighters[29] = "monsters/Knight_Teal.glb"
+	fighters[30] = "monsters/Knight_White.glb"
+	fighters[57] = "monsters/Giant_Violet.glb"
+	fighters[163] = "monsters/Golem_White.glb"
+
+func _music_piece() -> String:
+	return "3"
+
+func _kin(n: int) -> int: return KIN.get(n, n)
+
+# ---- the room ----------------------------------------------------------------------------------------------------------
+func _read_room() -> void:
+	super()
+	for c in data.cells:
+		var k := Vector2i(int(c[0]), int(c[1]))
+		if c[5] == "o":                     # also the cell of a ladder in the hole
+			floor_kind[k] = 7
+			cells[k] = [-72.0, false]
+		elif c[5] == "^" and int(c[4]) == 0x10: floor_kind[k] = 0x10
+	if number == 203 and _flag("11.2"): _open_floor()
+	for e in data.things:
+		if int(e.type) == 139: e.type = 119      # looks like the others and cannot be broken either (its record is not hostile)
+	ladders = []
+	for l in data.get("ladders", []):
+		ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dx), 0], "low": float(l.low), "top": float(l.top), "up": int(l.up), "down": int(l.down), "vine": bool(l.vine)})
+
+func _build_environment() -> void:
+	super()
+	if not data.get("green", false): return
+	for n in get_children():                 # the green rooms have the light of the waterfall shrine
+		if n is WorldEnvironment:
+			n.environment.ambient_light_color = Color(0.60, 0.70, 0.82)
+			n.environment.ambient_light_energy = 0.46
+		elif n is DirectionalLight3D: n.light_color = Color(0.90, 0.95, 1.0)
+
+func _build_training() -> Array:
+	var items := super()
+	for k in 8:
+		var p := "dungeon_rooms/Dun%d_Lid%d.glb" % [number, k]
+		if not FileAccess.file_exists(assets_base.path_join(p)) or _flag("11.2"): break
+		var n := _model(assets_base, {"file": p})
+		if n:
+			n.position = _at(0, 0, 0)
+			world.add_child(n)
+			lids.append(n)
+	for c in data.get("candles", []):       # belong to their wall: gone with it before the camera
+		var n := _model(assets_base, {"file": "thieves_things/Wall_Candle.glb"})
+		if n == null: break
+		var t: float = c[2] * 16.0
+		n.position = _at(t, c[1] * 16.0, c[3]) if c[0] == "N" else _at(c[1] * 16.0, t, c[3])
+		n.rotation.y = 0.0 if c[0] == "N" else PI / 2
+		world.add_child(n)
+		on_walls.append([n, c[4]])
+	return items
+
+var on_walls: Array = []
+func _show_walls(dt: float) -> void:
+	super(dt)
+	for q in on_walls: q[0].visible = not walls.has(q[1]) or walls[q[1]].seen > 0.5
+
+# ---- coming in ---------------------------------------------------------------------------------------------------------
+func _arrive_here() -> void:
+	if journey.has("rail") and not ladders.is_empty():      # on the ladder, from the room above or below
+		var l: Dictionary = ladders[0]
+		var up: bool = journey.rail == "up"
+		var s := _ladder_spot(l, STAND)
+		_arrive(s, Vector2(l.dir[0], l.dir[1]), 0)
+		pos.z = l.top - 62.0 if up and l.up < 0 else l.low + 40.0 if up else l.top - 70.0 if l.down < 0 else l.top - 50.0
+		prev_pos = pos
+		_grip(l, "climb")
+		return
+	if journey.has("lift"):                   # the board carries him up into the room above
+		var d := _lift_board()
+		if not d.is_empty():
+			_arrive(Vector2(d.pos.x, d.pos.y), Vector2(0, 1), 0)
+			pos.z = d.pos.z + d.tall
+			prev_pos = pos
+			return
+	var from := int(str(journey.get("from", "out0")).trim_prefix("out").trim_prefix("dun"))
+	if from == 183 and slot.has(5):
+		_come_by_raft()
+		return
+	if from > 0 and not data.exits.any(func(e): return int(e.to) == from):
+		for e in data.exits:
+			if _kin(int(e.to)) == _kin(from): journey.from = "dun%d" % int(e.to)
+	if int(data.base) == 185 and slot.has(5): _vanish(slot[5], true)      # DoCustomRoomActions: only one of the two rafts is there
+	super()
+
+func _pack() -> Dictionary:
+	var j := super()
+	for k in ["rail", "lift"]: j.erase(k)
+	if to_rail != "": j.rail = to_rail
+	if lift_up: j.lift = true
+	return j
+
+func _go(to: int, way := Vector2.ZERO) -> void:
+	to_dun = to
+	_leave(Areas.scene(to), way)
+	walk_left = 0 if way == Vector2.ZERO else walk_left
+
+func _exits() -> void:
+	if held or not rail.is_empty() or leaving != "": return
+	super()
+
+# ---- ladders and the vine: climb.gd, over the edge of the picture into the next room -----------------------------------
+func _climbing(d: Vector2, jump: bool) -> bool:
+	if leaving != "" and not rail.is_empty(): return true
+	var r := super(d, jump)
+	if r and climb_way == "climb" and not rail.is_empty() and leaving == "":
+		if int(rail.get("up", -1)) >= 0 and pos.z > rail.top - 40.0 and d.dot(Vector2(rail.dir[0], rail.dir[1])) > 0.3:
+			to_rail = "up"
+			_go(int(rail.up))
+		elif int(rail.get("down", -1)) >= 0 and pos.z < rail.low + (120.0 if rail.top < 100.0 else 24.0) and d.dot(Vector2(rail.dir[0], rail.dir[1])) < -0.3:
+			to_rail = "down"
+			_go(int(rail.down))
+	return r
+
+# ---- lifts: the small board of 188 goes up through the hole of 199 ($0F elevator, room climb table) -----------------------
+func _lift_board() -> Dictionary:
+	for d in things:
+		if d.type == 113 and number in [188, 199]: return d
+	return {}
+
+func _update_lift() -> void:
+	if number != 188 or leaving != "": return
+	var d := _lift_board()
+	if not d.is_empty() and _rides(d) and pos.z > 100.0:
+		lift_up = true
+		_go(199)
+
+# ---- the raft to and from Ryuma (185 / 186; the way out there: thieves_out.gd) ------------------------------------------
+var raft_out := false
+func _come_by_raft() -> void:
+	var r: Dictionary = slot[5]
+	if slot.has(7): _vanish(slot[7], true)
+	_arrive(Vector2(r.pos.x, r.pos.y), Vector2(0, -1), 0)
+	pos.z = r.pos.z + r.tall
+	prev_pos = pos
+	held = true
+
+func _update_raft() -> void:
+	if int(data.base) != 185 or leaving != "": return
+	for i in [5, 7]:
+		if slot.has(i) and not slot[i].gone and raft_out and slot[i].pos.y > 27.0 * 16.0:
+			to_out = 183
+			to_dun = -1
+			_leave(Areas.out_scene(183), Vector2.ZERO)
+			walk_left = 0
+
+# ---- programs: what acts.gd does not know --------------------------------------------------------------------------------
+func _run(d: Dictionary) -> void:
+	var prog: Array = d.script if d.has("script") else d.get("prog", [])
+	if d.pc < prog.size():
+		var c: Array = prog[d.pc]
+		if c[0] in ["FollowNoJump", "FollowJump"] and d.kind == "thing":      # EB_FollowPlayer: turns to him along the longer side and goes so many passes
+			if d.left < 0.0:
+				var to := Vector2(pos.x - d.pos.x, pos.y - d.pos.y)
+				d.dir = (1 if to.x > 0.0 else 3) if absf(to.x) > absf(to.y) else (2 if to.y > 0.0 else 0)
+				d.left = float(c[1])
+			var part := minf(TEMPO, d.left)
+			var v: Vector3 = Vector3(DIRS[d.dir].x, DIRS[d.dir].y, 0) * d.speed * part
+			if _shift(d, v): _roll(d, v)
+			d.left -= part
+			if d.left <= 0.001:
+				d.left = -1.0
+				d.pc += 1
+			return
+		if c[0] == "MoveNoClip" and d.type == 53 and _rides(d):      # the raft takes him along
+			var before: Vector3 = d.pos
+			super(d)
+			pos += d.pos - before
+			return
+	super(d)
+
+func _add_thing(base: String, e: Dictionary) -> void:
+	super(base, e)
+	if int(e.type) == 113 and slot[int(e.i)].has("node"): slot[int(e.i)].node.get_child(0).position.y = float(e.tall)      # its zero is where he stands
+	if int(e.type) == 73 and not e.fly and slot.has(int(e.i)): slot[int(e.i)].grav = true      # 204: the spiked ball rolls after him too
+
+func _add_fighter(base: String, e: Dictionary) -> void:
+	var before := foes.size()
+	super(base, e)
+	if foes.size() == before: return
+	var d: Dictionary = foes[-1]
+	if LOOKS.has(int(e.type)) and d.has("look"): d.look = LOOKS[int(e.type)]
+	d.height = d.look.high if d.has("look") else d.height
+	if int(e.type) == 163:
+		d.stats = [1, 0, 1]
+		d.health = 256
+		d.act = "Stand"
+		for m in d.node.find_children("*", "MeshInstance3D", true, false):      # the rosy one among the green
+			for i in m.mesh.get_surface_count():
+				var s = m.mesh.surface_get_material(i)
+				if s is BaseMaterial3D:
+					s = s.duplicate()
+					s.albedo_color = Color(1.0, 0.62, 0.66)
+					m.set_surface_override_material(i, s)
+
+func _move_foe(d: Dictionary, to: Vector2) -> void:
+	if int(d.type) == 163 and d.act in ["Stand", "Walk", "Attack", "Hit"]:      # a statue
+		d.act = "Stand"
+		d.push = Vector2.ZERO
+		return
+	super(d, to)
+
+func _show_foe(d: Dictionary, now: float) -> void:
+	super(d, 0.0 if int(d.type) == 163 and d.act == "Stand" else now)
+
+func _power(d: Dictionary) -> int:
+	return int(d.stats[1]) * 128 if d.kind == "foe" else super(d)
+
+# ---- conditions (ProcessTriggerAction, triggeractions.asm; there the map begins at 12) -------------------------------------
+func _condition(n: int, d: Dictionary) -> bool:
+	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	match n:
+		19: return c.y <= 20
+		20: return c.x in [40, 41] and grounded and slot.has(7) and _rides(slot[7] if not slot[7].gone else slot[5]) and absf(pos.y - 352.0) < 8.0
+		21: return grounded and vel.length() < 0.1
+		22: return c == Vector2i(12, 13) and grounded and pos.x < 200.0      # 219: before the goddess, close to her
+		23: return false                       # 224: see _exits_of_224
+		24: return c.x < 16
+		43: return walk_left == 0 and dark < 0.5
+		44: return slot.has(0) and chests.any(func(q): return q.at == slot[0] and q.box.state == "empty") and talk_mode == "" and taking.is_empty()
+	return super(n, d)
+
+func _tell(d: Dictionary, e: Dictionary, then := Callable()) -> void:
+	talk_npc = d if d.has("node") and d.kind == "person" and not d.get("ghost", false) else {}
+	if not talk_npc.is_empty():
+		d.talking = true
+		_walks(d, false)
+	after = then
+	talk_entry = e
+	talk_queue = e.lines.duplicate()
+	talk_asked = false
+	_next_message()
+
+func _next_message() -> void:
+	super()
+	if talk_mode == "" and after.is_valid():
+		var f := after
+		after = Callable()
+		f.call()
+
+func _scene(n: int, d: Dictionary) -> void:
+	print("story: scene %d in %d" % [n, number])
+	match n:
+		23, 25, 26, 27: pass                   # TileSwap: the raft lies there / is gone
+		24: _tell({}, LINES[24], _answer)
+		30: _water_gone()
+		102: _break_floor()
+		104: _tell({}, LINES[104], _show_lithograph)
+		113: _kayla_music()
+		118: _tell(d, LINES[118], func(): _bag("lithograph", -1))
+		_:
+			if LINES.has(n): _tell(slot.get(5, d) if n == 103 else d, LINES[n])
+			else: super(n, d)
+
+func _answer() -> void:                       # back to Ryuma?
+	if talk_yes:
+		raft_out = true
+		_put_flag(1, 0, true)
+	else: held = false
+
+# ---- 219: her slab shuts the brook, the whole hideout runs dry (CSA_001E: flag 0.3, the room is loaded again) ---------------
+func _water_gone() -> void:
+	_set_flag("0.3")
+	_play("secret")
+	_quake()
+	journey.at_ = [pos.x, pos.y, facing]
+	stand_again = true
+	_go(220)
+
+var stand_again := false
+func _process(dt: float) -> void:
+	super(dt)
+	if lid_t >= 0: _draw_lids()
+
+# ---- 203: the floor in the middle breaks away -------------------------------------------------------------------------------
+const HOLE := [8, 8, 14, 15]
+func _open_floor() -> void:
+	for x in range(HOLE[0], HOLE[2]):
+		for y in range(HOLE[1], HOLE[3]):
+			floor_kind[Vector2i(x, y)] = 7
+			cells[Vector2i(x, y)] = [-72.0, false]
+
+func _break_floor() -> void:
+	lid_t = 0
+	_play("rumble")
+
+func _draw_lids() -> void:
+	for k in lids.size():
+		var t := maxf(0.0, lid_t - 40.0 - 5.0 * k)
+		var n: Node3D = lids[k]
+		n.position = _at(0, 0, -0.10 * t * t) + (Vector3(0.5 * sin(lid_t * 1.7 + k), 0, 0.5 * cos(lid_t * 1.9 + k)) if t == 0.0 else Vector3.ZERO)
+		n.visible = t < 60.0
+
+func _update_npcs() -> void:
+	super()
+	if lid_t >= 0:
+		lid_t += 1
+		if lid_t < 100: _quake()
+		if lid_t == 58:
+			_open_floor()
+			_play("fall")
+	_update_lift()
+	_update_raft()
+
+func _show_lithograph() -> void:
+	_tell({}, LINES[1040], func():
+		_set_flag("4.1")
+		stand_again = true
+		_go(225))
+
+func _kayla_music() -> void:
+	pass

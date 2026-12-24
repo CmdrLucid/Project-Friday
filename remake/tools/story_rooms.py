@@ -34,7 +34,7 @@ def main():
     global ROOMS, PLAYED
     o = {}; area = sys.argv[sys.argv.index("--area") + 1] if "--area" in sys.argv else None
     if area:                                             # only the rooms of one area -> story_<area>.json (lib/areas)
-        import areas; ROOMS = PLAYED = areas.ROOMS[area]; ACTORS.update(areas.of(ROOMS[0]).ACTORS)
+        import areas; ROOMS = PLAYED = areas.ROOMS[area]; ACTORS.update(areas.of(ROOMS[0]).ACTORS); ROOMS = PLAYED = ROOMS + getattr(areas.of(ROOMS[0]), "ALSO", [])      # ALSO: rooms of the land around where the story of the area plays
     for r in ROOMS:
         talk = {}; last = None; own = furnish.SAYS.get(r, {})
         for st in range(32):

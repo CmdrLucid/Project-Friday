@@ -5,6 +5,7 @@ const LIST := {
 	"kerker": [[34, 37], [93, 93], [104, 110], [640, 640], [646, 659]],
 	"mir": [[750, 784]],
 }
+const OUT := {183: "res://areas/thieves_out.tscn"}      # outdoor rooms with a scene of their own
 const OPEN := []
 
 static func area(n: int) -> String:
@@ -21,3 +22,6 @@ static func scene(n: int) -> String:
 static func open(n: int) -> bool:
 	var a := area(n)
 	return a == "" or a in OPEN or OS.get_environment("LANDSTALKER_GODOT_AREAS") != ""      # test aid: also into areas that are still being built
+
+static func out_scene(n: int) -> String:   # which scene shows an outdoor room (out<N>.json)
+	return OUT.get(n, "res://route.tscn")

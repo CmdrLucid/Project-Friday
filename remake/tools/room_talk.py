@@ -33,6 +33,7 @@ class Talk:
             v = self.w(a); a += 2
             if v & 0x8000: r["lines"].append("%04X" % ((v & 0x1FFF) + MSG0))
             elif v & 0x1C00 == 0x0400: r["item"] = v & 0x3FF
+            elif v & 0x1C00 == 0x1400: r.setdefault("set", []).append("%d.%d" % ((v & 0x3FF) >> 3, v & 7))      # story flag this line sets
             elif v & 0x1C00 == 0x1C00: r.setdefault("act", []).append(v & 0x3FF)
             if v & 0x2000: break
         return r
