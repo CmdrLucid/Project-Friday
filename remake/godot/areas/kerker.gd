@@ -8,7 +8,7 @@ const LOOKS := {41: {"pace": 0.44, "from": 27.0, "front": 34.0, "side": 15.0, "h
 const TOWER := {35: -430.0, 34: -170.0}      # how far the court lies below the zero of the two rooms on the tower
 const SIGNS := {0x22: 4, 0x23: 5, 0x24: 6, 0x25: 7}      # floor types of tablets 5 to 8 (647)
 const EVIL := Vector3(-64, 0, 0)      # 651: the mummy is 'beside itself': what is seen stands four cells beside the body (CSA_00E8 moves its hit box)
-const WHO := {"Dexter": ["0763", "0764", "0765", "0766", "0767"], "Zak": ["042F", "0430", "0431", "0432", "0433", "0434", "06CB", "06CC", "06CD", "06CE", "06CF", "06D2", "06D4", "06D5"], "Lara": ["06D0", "06D1", "06D3", "06D6", "06D7"], "Guard": ["06CA"], "Arthur": ["06D8", "06D9", "06DA", "06DB", "06DC", "06DD", "06DE", "06DF", "06E0", "06E1", "06E2", "06E3"],
+const WHO := {"Dexter": ["0763", "0764", "0765", "0766", "0767"], "Zak": ["042F", "0430", "0431", "0432", "0433", "0434", "06CB", "06CC", "06CD", "06CE", "06CF", "06D2", "06D4", "06D5"], "Lara": ["06D0", "06D1", "06D3", "06D6", "06D7"], "Guard": ["06CA", "06C8", "06C9"], "Kayla": ["06BC"], "Wally": ["06BD"], "Ink": ["06BE"], "Maid": ["06C3", "06C4", "06C5", "06C6", "06C7"], "Moralis": ["06BF", "06C0", "06C1", "06C2", "06E4", "06E5", "06E6", "06E7", "06E8", "06E9", "06EA", "06EB", "06EC"], "Arthur": ["06D8", "06D9", "06DA", "06DB", "06DC", "06DD", "06DE", "06DF", "06E0", "06E1", "06E2", "06E3"],
 	"Spirit": ["0669", "066A", "066B", "066C", "066D", "066E", "066F", "0670", "0671", "0672", "0673", "0674", "0675", "0676", "0677", "0678", "0679", "067A", "067B", "067C", "067D", "067E", "0768", "0769"]}
 # ways of Nigel's that the original has recorded (InputPlayback $01085E): [0 north, 1 east, 2 south, 3 west, passes of 2 units] | ["jump"]
 const PLAY := {33: [[1, 20]], 34: [[0, 8], ["jump"], [3, 33]], 38: [[2, 9]], 39: [[2, 9]], 40: [[1, 25]], 42: [[3, 9]]}
@@ -18,7 +18,30 @@ var puffs: Array = []
 
 func _init() -> void:
 	fighters.merge({6: "orc", 62: "slime", 41: "monsters/Skeleton_White.glb", 36: "monsters/Mummy_Green.glb", 29: "monsters/Knight_Teal.glb", 30: "monsters/Knight_White.glb"}, true)
-	forms.merge({135: "kerker_things/Fireball"}, true)
+	fighters.merge({38: "monsters/Unicorn_Blue.glb", 139: "monsters/Golem_Green.glb"}, true)
+	forms.merge({135: "kerker_things/Fireball", 113: "shrine_movers/Platform_Wood", 17: "massan_household/Vase"}, true)
+	key_door = "shrine_movers/Iron_Gate.glb"
+	PEOPLE[128] = ["game/near/castle_folk/Moralis.glb", 32]
+
+const CLIMB := {92: 81, 82: 49}          # the boards rise through the hole of the room above (RoomClimb)
+var to_lift := false
+func _lift_board() -> Dictionary:
+	for d in things: if d.type == 113: return d
+	return {}
+
+func _run(d: Dictionary) -> void:          # a board that comes down waits above his head
+	if d.get("type", 0) == 113 and d.pc < d.prog.size() and str(d.prog[d.pc][0]).begins_with("MoveDown") and pos.z < d.pos.z - 1.0 and pos.z + 36.0 > d.pos.z and absf(pos.x - d.pos.x) < d.half + 7.0 and absf(pos.y - d.pos.y) < d.half + 7.0: return
+	if number == 40 and d.get("type", 0) == 85 and temp.has("1.0") and d.left > 0.0: d.left += TEMPO * 0.28      # the gate stays open for 750 passes: at our jumps the way up over all the steps would only just fail
+	super(d)
+
+func _update_lift() -> void:
+	if not CLIMB.has(number) or leaving != "" or not grounded: return
+	var d := _lift_board()
+	if d.is_empty() or not d.on or not _rides(d) or pos.z < 78.0: return
+	to_lift = true
+	to_dun = CLIMB[number]
+	_leave(Areas.scene(to_dun), Vector2.ZERO)
+	walk_left = 0
 
 func _build_training() -> Array:
 	for b in data.get("bowls", []):       # they go out when the riddle of the chamber is solved (CSA_007B)
@@ -130,11 +153,14 @@ func _next_rail(way: String, to: int) -> void:
 
 func _exits() -> void:
 	if not rail.is_empty(): return
+	if number in [81, 49] and not _lift_board().is_empty() and _rides(_lift_board()): return      # the board below the floor carries him, he does not fall
 	super()
 
 func _pack() -> Dictionary:
 	var j := super()
 	j.erase("rail")
+	j.erase("lift")
+	if to_lift: j.lift = true
 	if number in [84, 79, 64]: j.from = "room%d" % int(data.base)
 	if to_rail != "": j.rail = to_rail
 	return j
@@ -156,6 +182,15 @@ func _arrive_here() -> void:
 			prev_pos = pos
 			_grip(l, "climb")
 			return
+	if journey.has("lift") and not _lift_board().is_empty():      # on the board, from the room below
+		var d := _lift_board()
+		_arrive(Vector2(d.pos.x, d.pos.y), Vector2(0, 1), 0)
+		d.pos.z = -44.0
+		d.pc = 2                              # on its way up: MoveUpRelative 48, then again from the start
+		d.left = 44.0
+		pos.z = d.pos.z + d.tall
+		prev_pos = pos
+		return
 	super()
 	if number == 93 and str(journey.get("from", "")) == "room83":      # up the steps and out of the hatch
 		pos = Vector3(416, 336, 16)
@@ -199,9 +234,14 @@ func _solved_all() -> bool:
 	return range(8).all(func(k): return _flag("21.%d" % k))
 
 func _spawn_foes(base: String) -> void:
+	if number == 50: fighters[35] = "monsters/Mummy_White.glb"      # the same figure is the ferryman of 647
 	super(base)
 	if texts.has("06DF"): texts["06DF"].t = texts["06DF"].t.replace("{Item}", "Sun Stone")
 	if number == 84 and _flag("32.6") and slot.has(0): talk_table[2] = {"lines": ["06E0"]}
+	if slot.has(100) and number == 38:    # the door of bars to the stairs stands in the inner wall
+		slot[100].pos.x = 299.0
+		slot[100].prev = slot[100].pos
+		slot[100].home = slot[100].pos
 	if number == 647:                     # DoCustomRoomActions $019B5C: the ferryman comes when all eight riddles are solved; which of the two landing stages depends on where he comes from
 		talk_table[8] = {"lines": ["0670", "0671"], "yes": ["0673"], "no": ["0672"], "act": [129]}
 		var far: bool = str(journey.get("from", "")) == "dun649" or float(OS.get_environment("LANDSTALKER_GODOT_START").get_slice(",", 0)) >= 21.0
@@ -215,6 +255,10 @@ func _spawn_foes(base: String) -> void:
 	if number == 650 and not _flag("7.3"):
 		var e: Dictionary = data.exits.filter(func(q): return int(q.to) == 651)[0]
 		_add_thing(base, {"i": 90, "type": 103, "x": e.at[0], "y": box[1] - 8.0, "z": e.z, "dir": 0, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
+	if number == 91 and not _flag("12.2"):      # bars in the way to 92 until the two knights are beaten
+		_add_thing(base, {"i": 90, "type": 103, "x": box[0] - 8.0, "y": 248.0, "z": 0.0, "dir": 3, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
+	if number == 44 and not _flag("32.7"):      # nobody knows of this way until Moralis comes through it
+		_add_thing(base, {"i": 90, "type": 103, "x": 56.0, "y": box[1] - 8.0, "z": 0.0, "dir": 0, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
 	if number == 651 and _flag("20.6") and slot.has(1): _settle(slot[1])      # the chest stands where it fell
 
 func _to_stone(_d: Dictionary) -> void:
@@ -222,6 +266,7 @@ func _to_stone(_d: Dictionary) -> void:
 
 func _add_thing(base: String, e: Dictionary) -> void:
 	super(base, e)
+	if int(e.type) == 17 and slot.has(int(e.i)): slot[int(e.i)].grav = true
 	if e.lift and slot.has(int(e.i)): slot[int(e.i)].lift = true      # here he also lifts the ball (659) and the switch (658)
 
 func _add_chest(d: Dictionary, content: int, nr: int) -> void:
@@ -256,6 +301,10 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 	if foes.is_empty() or foes[-1].get("i", -1) != int(e.i): return
 	var d: Dictionary = foes[-1]
 	if LOOKS.has(d.type): d.look = LOOKS[d.type]
+	if d.type == 139:                     # 49: one of the four golems of stone can be broken, that opens the gate
+		d.rooted = true
+		d.chase = false
+		d.look = {"pace": 0.0, "from": 0.0, "front": 0.0, "side": 0.0, "high": 0.0, "notice": 0.0}
 	if not e.foe and e.prog.any(func(c): return c[0] == "MakeHostile"):      # he waits for his scene, up under the ceiling or far away
 		d.script = e.prog.duplicate()
 		d.pc = 0
@@ -329,7 +378,13 @@ func _condition(n: int, d: Dictionary) -> bool:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	var in_: bool = walk_left == 0 and leaving == "" and talk_mode == ""
 	match n:
-		1: if d.get("ghost", false): return c == Vector2i(floori(d.pos.x / 16.0), floori(d.pos.y / 16.0)) and absf(pos.z - d.pos.z - 16.0) < 2.0 and grounded      # an unseen block
+		1: if d.get("ghost", false): return _on_ghost(d)      # an unseen block
+		30: if d.get("ghost", false): return not _on_ghost(d)
+		72: return way_on.is_empty() and walk_to == Vector2.INF and talk_mode == ""
+		73: return in_ and c.x == 19                                                          # 81: Kayla sees him
+		74, 79: return in_ and c.y == 5 and grounded                                          # 43, 44: in the middle of the cell
+		75: return c.x >= 16 and c.y <= 13 and pos.z > 90.0                                   # 90: on the gallery
+		95: return [0, 1, 2, 3].all(func(k): return temp.has("1.%d" % k))                      # 82: all four corners
 		2: return _alive() == 0 and not _pending()
 		6: return not _on_top(d)
 		48: return _beaten(0) and _fights(1) and _fights(2)                                  # 655 white, then blue, then brown
@@ -357,6 +412,14 @@ func _condition(n: int, d: Dictionary) -> bool:
 		101: return in_ and c.x == 7 and c.y in [7, 8, 9]
 		102: return in_ and c.y == 4 and c.x in [9, 10]
 	return super(n, d)
+
+func _press(d: Dictionary, on: bool) -> void:
+	if d.has("pressed"): super(d, on)
+
+func _on_ghost(d: Dictionary) -> bool:
+	var c := Vector2i(floori(d.pos.x / 16.0), floori(d.pos.y / 16.0))
+	if c == Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)) and absf(pos.z - d.pos.z - 16.0) < 2.0 and grounded: return true
+	return things.any(func(o): return o.lift and o.act == "" and absf(o.pos.x - d.pos.x) < 14.0 and absf(o.pos.y - d.pos.y) < 14.0 and absf(o.pos.z - d.pos.z - 16.0) < 1.5)
 
 func _gone_foe(f: Dictionary) -> void:    # he dissolves without a fight
 	_puff(f.pos)
@@ -402,6 +465,9 @@ func _person_ahead() -> bool:
 	return super() and not (number == 84 and _alive() > 0)      # Arthur has something to say when the knight is beaten
 
 func _try_talk() -> void:
+	if number == 42 and slot.has(0) and not _flag("19.2") and _chest_ahead().is_empty() and Vector2(slot[0].pos.x - pos.x, slot[0].pos.y - pos.y).length() < 30.0:
+		_scene(165, slot[0])
+		return
 	if number == 84 and not _flag("32.6") and not _sign_ahead():
 		if _alive() == 0 and not _pending() and slot.has(0) and Vector2(slot[0].pos.x - pos.x, slot[0].pos.y - pos.y).length() < 34.0: _scene(181, slot[0])
 		return
@@ -483,6 +549,13 @@ func _scene(n: int, d: Dictionary) -> void:
 			cam_scene = Vector2(62, -20)
 			cam_near = 30.0
 			_say_lines(["06D4", "06D5"], d, func(): zak_step = 0)
+		164: _say_lines(["06BC", "06BD", "06BE"], {})
+		165: _say_lines(["06BF", "06C0", "06C1", "06C2"], d, func(): _set_flag("19.2"))
+		166: _say_lines(["06C3"], d)
+		167: _say_lines(["06C4", "06C5", "06C6", "06C7"], d)
+		168: _say_lines(["06C8"], d)
+		169: _say_lines(["06C9"], d)
+		183: _say_lines(["06E4", "06E5", "06E6", "06E7", "06E8", "06E9", "06EA", "06EB", "06EC"], d)
 		180: _act(d, "Attack")                 # 84: the black knight strikes at Arthur, three times
 		181:
 			_set_flag("32.6")
@@ -542,6 +615,7 @@ func _tile_swap(n: int, _d: Dictionary) -> void:
 	if number == 93 and n == 1:
 		_play("gate")
 		_hang_ladder.call_deferred()      # 40.2 follows in the same pass
+	if number in [91, 44] and n == 1 and slot.has(90): _vanish(slot[90])
 	if number == 650 and n == 1 and slot.has(90):
 		_puff(slot[90].pos)
 		_vanish(slot[90])
@@ -593,6 +667,7 @@ func _update_npcs() -> void:
 	_zak_flies()
 	_shut_tower()
 	_strike_armour()
+	_update_lift()
 	if not TOWER.has(number):             # who waits outside the walls is not seen over them (108)
 		for p in people:
 			var far := not Rect2(box[0] - 26.0, box[1] - 26.0, box[2] - box[0] + 52.0, box[3] - box[1] + 52.0).has_point(Vector2(p.pos.x, p.pos.y))

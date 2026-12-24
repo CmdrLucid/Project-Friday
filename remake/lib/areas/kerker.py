@@ -18,18 +18,24 @@ RT, LP = "room_things/", "lamps/"
 CF, TF = "castle_furniture/", "town_furniture/"
 PROPS = {35: [], 34: [], 108: [[CF + "Bed_Guard.glb", 40, 64, 0, 90, 1], [CF + "Nightstand.glb", 24, 88, 0, 90, 1], [TF + "Wardrobe.glb", 80, 56, 0, 0, 1]], 93: [["sculptures/Knight.glb", 346, 298, 16, 45, 1]],
     104: [[TF + "Drawers.glb", 236, 236, -64, 0, 1]] + [["small_things/Barrel.glb", x, y, -64, 0, 1] for x, y in ((206, 240), (268, 234), (286, 240), (276, 254))], 646: [[RT + "Jar_Olive.glb", x, 88, 0, 0, 1] for x in (150, 168, 186)] + [[RT + "Shelf_Plank.glb", 168, 80.5, 40, 0, 1.3]] + [["small_things/Skull.glb", x, 86, 41.6, a, 1] for x, a in ((158, 12), (176, -10))] + [[RT + "Vent_Strip.glb", x, 80.4, 66, 0, 1] for x in (140, 166)] + [[RT + "Vent_Grid.glb", 133, 80.4, 2, 0, 1], ["small_things/Bones.glb", 150, 150, 0, 40, 1], ["small_things/Bones.glb", 110, 176, 0, 120, 1], [LP + "Candle_Dish.glb", 86, 166, 0, 0, 1]]}
-WOOD = {646: [(5, 5, 6, 9)], 104: [(12, 12, 21, 20)], 105: [(14, 12, 21, 20)]}
-OPEN_WAY = {(104, 90), (104, 105)}      # the room simply goes on: no door, no passage      # cells that are wooden steps and galleries
+BAR = "small_things/Barrel.glb"
+PROPS.update({45: [[TF + "Bookcase.glb", 56, 64, 0, 90, 1]],
+    72: [[TF + "Wardrobe.glb", 224, 112, 16, 0, 1], [TF + "Table_Small.glb", 136, 114, 16, 0, 1], [TF + "Drawers.glb", 110, 138, 16, 90, .8]] + [[BAR, x, 106, 16, r, 1] for x, r in ((166, 0), (182, 30), (198, 70))],
+    90: [[BAR, x, y, 16, 20 * x, 1] for x, y in ((236, 232), (270, 234), (288, 234), (306, 234), (326, 282), (342, 282))] + [[TF + "Drawers.glb", 252, 232, 16, 0, .7], [TF + "Bookcase_Long.glb", 312, 262, 16, 0, .8]],
+    **{n: [["kerker_things/Shackles.glb", 40, .2, 44, 0, 1]] for n in (41, 42, 43)}, 41: [["kerker_things/Shackles.glb", 40, .2, 44, 0, 1], ["small_things/Bones.glb", 40, 14, 0, 20, .8]]})
+WOOD = {46: [(1, 10, 5, 11)], 72: [(7, 13, 11, 14)], 90: [(12, 12, 21, 13), (12, 14, 13, 20)], 646: [(5, 5, 6, 9)], 104: [(12, 12, 21, 20)], 105: [(14, 12, 21, 20)]}
+OPEN_WAY = {(104, 90), (104, 105), (90, 104)}      # the room simply goes on: no door, no passage      # cells that are wooden steps and galleries
 BOWLS = {648: [(16, 12, 2), (16, 16, 2)], 650: [(6, 6, 2), (6, 10, 2)], 653: [(7, 7, 2), (7, 11, 2)], 651: [(4, 3, 3), (15, 3, 3)]}; BOWLS.update({n: [(7, 6, 2), (7, 10, 2)] for n in (652, 654, 655, 656, 657, 658, 659)})      # the great bowls of fire: cell, height of the floor under them
 BANDS = {107: [72], 104: [96], 105: [-16]}      # courses of coping along a wall that is more than one storey high
 DEPTH = {104: -64, 105: -112, 106: -96}      # what lies below the pit
 ON_WALL = {108: [["wall_things/Picture_Small.glb", "N", 42, 48.6, 34, 0, 1]]}      # more things on walls: [file, name of the wall, x, y, z, turn, size]
 TOPS = {36: lambda sd, c: 160 if c[0] > 7 else 80, 651: 104, 649: 88, 646: 88, 104: lambda sd, c: 264 if sd == "N" or c[1] < 14 else 176, 105: 128, 93: 232, 108: 80, 110: 160}      # height of the drawn walls where the crest cannot be read on the picture
-LOWER = {647: lambda x, y, h, b: 6 if x == 11 and y in (14, 21, 28) else 2 if h == 3 and (x == 14 or x == 28 or y == 10) else 6 if h == 8 and x < 14 else 7 if h == 8 else h, 646: lambda x, y, h, b: 0 if x >= 8 and y == 5 else h, 104: lambda x, y, h, b: 1 if x > 15 and y < 14 else h, 108: lambda x, y, h, b: 0}      # cells that are only shut in the map, height as drawn
+LOWER = {45: lambda x, y, h, b: 0, 72: lambda x, y, h, b: 1 if (x > 11 and y < 9 or x < 11 and y < 13) and h > 0 else h, 90: lambda x, y, h, b: 1 if x > 18 and y == 16 else h, 647: lambda x, y, h, b: 6 if x == 11 and y in (14, 21, 28) else 2 if h == 3 and (x == 14 or x == 28 or y == 10) else 6 if h == 8 and x < 14 else 7 if h == 8 else h, 646: lambda x, y, h, b: 0 if x >= 8 and y == 5 else h, 104: lambda x, y, h, b: 1 if x > 15 and y < 14 else h, 108: lambda x, y, h, b: 0}      # cells that are only shut in the map, height as drawn
 RIDDLE = {656: "22.2", 655: "21.0", 654: "21.1", 653: "21.2", 659: "21.3", 658: "21.4", 657: "21.5", 652: "21.6", 648: "21.7", 650: "7.3"}      # the flag that puts them out (CSA_007B DoTileSwap 8, 16); 656: 22.2
 MORE = {647: [["bigtorch", "N", 7, 184, 150, 3]]}      # what no piece finds
 for n_, dx, y_ in [(n, 0, 4) for n in (652, 654, 655, 656, 657, 658, 659)] + [(653, 0, 5), (648, 144, 10)]: MORE[n_] = [["frame", "N", y_, 152 + dx + 16 * k, 72] for k in range(8)]
 ACTORS = {}
+ARCH = {38, 39, 40, 47, 48, 49, 50, 80, 82}      # their ways in the drawn walls are round arches
 LADDER = {93: (336, 376, -1, 16, 232, 106, -1, "40.2"), 106: (336, 376, -1, -100, 64, -1, 93, "")}      # x, y, way, low, top, room above / below, flag: climb.gd (RoomClimb 93 -> 106, fall 106 -> 93)
 DIR = {1: "N", 2: "E", 3: "S", 4: "W"}; WAY = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
 # piece: room, tile column, tile row, tiles wide, high, share that has to agree, type of the wall; place of the middle inside the piece (px)
@@ -118,6 +124,7 @@ def read(n, out, R, D):
             cs = [next(([c[0] + w[0] * k, c[1] + w[1] * k] for k in (2, 1) if (c[0] + w[0] * k, c[1] + w[1] * k) in reg and H[(c[0] + w[0] * k, c[1] + w[1] * k)] == H[tuple(c)] and (c[0] + w[0] * (k + 1), c[1] + w[1] * (k + 1)) not in reg), c) for c in cs]      # up to the wall
             e["cells"] = cs; e["z"] = 16 * H[tuple(cs[0])]
     for e in out["exits"]:
+        e["side"] = {(72, 46): "E", (90, 72): "E", (76, 38): "S"}.get((n, e["to"]), e["side"])      # stairs down
         if (n, e["to"]) in OPEN_WAY: e["open"] = True
     # walls round the room
     tp = D.romrender.tile_cache(planes[0]["tiles"]); g, r, pa, pb, pal = planes
@@ -203,6 +210,9 @@ def read(n, out, R, D):
     for k in reg:                                        # single cells follow their neighbours
         q = [kind[(k[0] + a, k[1] + b)] for a in (-1, 0, 1) for b in (-1, 0, 1) if (k[0] + a, k[1] + b) in reg and H[(k[0] + a, k[1] + b)] == H[k]]
         if q.count(kind[k]) < 3 and len(q) > 4 and C[k]["ft"] != 7: kind[k] = max(set(q), key=q.count)
+    if n == 91: kind = {k: "m" if v == "r" and H[k] == 0 else "c" for k, v in kind.items()}      # moss, not brick
+    elif n < 100 and kit == "crypt": kind = {k: "c" if v != "k" else v for k, v in kind.items()}
+    if n in ARCH: out["arched"] = True
     if n == 646: kind = {k: "c" for k in kind}
     if n == 647: kind.update({k: "c" for k in kind if H[k] == 3 and (k[0] in (14, 28) or k[1] == 10)}); kind.update({(11, y): "r" for y in (14, 21, 28)})
     old = {(c[0], c[1]): c for c in out["cells"]}; out["cells"] = [old[k][:5] + [kind.get(k, "x")] for k in sorted(old)]; out["region"] = sorted(map(list, reg))
