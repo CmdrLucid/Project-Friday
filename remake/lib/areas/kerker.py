@@ -10,7 +10,7 @@ KIT = {6: "crypt", 15: "keep", 1: "hall", 2: "cellar", 45: "straw", 13: "tower",
 CH = (4, 4, 13, 9, 96)
 BOX = {n: CH for n in (652, 654, 655, 656, 657, 658, 659)}
 BOX.update({653: (4, 5, 13, 9, 96), 648: (13, 10, 13, 9, 96), 650: (4, 4, 13, 9, 96), 651: (4, 3, 12, 14, 96), 649: (2, 15, 11, 9, 80), 647: (7, 7, 26, 44, 176), 646: (5, 5, 7, 7, 80),
-    36: (3, 5, 8, 11, 80), 37: (6, 4, 7, 19, 96), 93: (21, 18, 6, 6, 176), 104: (12, 12, 10, 9, 176), 105: (15, 12, 7, 9, 144), 106: (19, 16, 10, 10, 64), 107: (4, 5, 8, 8, 80), 108: (1, 3, 8, 6, 80), 109: (3, 4, 10, 9, 64), 110: (10, 5, 3, 9, 96), 640: (8, 8, 6, 9, 128), 35: (19, 15, 13, 11, 240), 34: (18, 15, 15, 12, 240)})
+    36: (3, 5, 8, 11, 80), 37: (6, 4, 7, 19, 96), 93: (21, 18, 6, 6, 176), 104: (12, 12, 10, 9, 176), 105: (15, 12, 7, 9, 144), 106: (19, 16, 10, 10, 64), 107: (4, 5, 8, 8, 80), 108: (1, 3, 8, 6, 80), 109: (3, 4, 10, 9, 64), 110: (10, 5, 3, 9, 96), 640: (8, 8, 6, 9, 128), 84: (3, 4, 14, 13, 112), 79: (5, 5, 13, 13, 96), 64: (7, 7, 14, 14, 128), 35: (19, 15, 13, 11, 240), 34: (18, 15, 15, 12, 240)})
 OUT = {649: [(2, 15, 8, 21)], 36: [(3, 5, 4, 13), (6, 5, 7, 13), (5, 5, 5, 11)], 107: [(6, 7, 11, 12)], 109: [(4, 5, 12, 12)], 110: [(10, 5, 11, 12)], 37: [(9, 9, 12, 22)]}      # cells x0, y0, x1, y1 that are no room
 RT, LP = "room_things/", "lamps/"
 CF, TF = "castle_furniture/", "town_furniture/"
@@ -28,6 +28,7 @@ RIDDLE = {656: "22.2", 655: "21.0", 654: "21.1", 653: "21.2", 659: "21.3", 658: 
 MORE = {647: [["bigtorch", "N", 7, 184, 150, 3]]}      # what no piece finds
 for n_, dx, y_ in [(n, 0, 4) for n in (652, 654, 655, 656, 657, 658, 659)] + [(653, 0, 5), (648, 144, 10)]: MORE[n_] = [["frame", "N", y_, 152 + dx + 16 * k, 72] for k in range(8)]
 ACTORS = {}
+LADDER = {93: (336, 376, -1, 16, 232, 106, -1, "40.2"), 106: (336, 376, -1, -100, 64, -1, 93, "")}      # x, y, way, low, top, room above / below, flag: climb.gd (RoomClimb 93 -> 106, fall 106 -> 93)
 DIR = {1: "N", 2: "E", 3: "S", 4: "W"}; WAY = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
 # piece: room, tile column, tile row, tiles wide, high, share that has to agree, type of the wall; place of the middle inside the piece (px)
 PIECES = {"frame": [(652, 158, 27, 2, 3, .5, "N"), (647, 72, 63, 2, 3, .5, "W")], "tablet": [(652, 141, 30, 4, 4, .7, "W")], "sign": [(652, 146, 28, 2, 3, .6, "W")], "gold": [(652, 137, 36, 2, 3, .6, "W"), (652, 151, 29, 2, 3, .6, "N")], "grate": [(647, 72, 69, 2, 2, .7, "W")],
@@ -82,7 +83,20 @@ def flames(T):
         if len(C) >= 10 and red >= 8: o.append(((min(xs) + max(xs) + 1) / 2, max(ys), max(xs) - min(xs) + 1))
     return o
 
+SHELL = {84: 83, 79: 78, 64: 63}
+def shell(n, out, D):
+    """rooms of the castle once it is occupied (32.5): walls, floor and pieces as the house has them (castle_rooms/Room83*, rooms/room83.json), but played with enemies: its walls and pieces under the names of dungeon.gd; z of the castle rooms begins at their main floor -> `lift`"""
+    import json, shutil
+    J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "godot", "rooms", "room%d.json" % SHELL[n]))); A = os.path.expanduser("~/.landstalker_remake/assets/"); low = J.get("lower", 0); runs = []; names = {}
+    for k, (side, line, a, b) in enumerate(J["runs"]): shutil.copy(A + "castle_rooms/Room%d_Run%02d.glb" % (SHELL[n], k), A + "dungeon_rooms/Dun%d_Wall%s.glb" % (n, side)); names["r%d" % k] = side; runs.append([side, line // 16, a // 16, b // 16, [112] * ((b - a) // 16), [low] * ((b - a) // 16)])
+    shutil.copy(A + "castle_rooms/Room%d_Floor.glb" % SHELL[n], A + "dungeon_rooms/Dun%d_Floor.glb" % n)
+    P = [[p["file"], p["x"], p["y"], p.get("z", 0) + low, p["yaw"], p.get("stretch", 1) if not isinstance(p.get("stretch", 1), list) else 1, p.get("wall")] for p in J["pieces"]]
+    for e in out["exits"]:
+        if (n, e["to"]) == (84, 78): e["side"] = "W"                    # the steps go down to the west
+    out.update(kit="keep", runs=runs, props=[p[:6] for p in P if not p[6]], hung=[[p[0], names[p[6]], *p[1:6]] for p in P if p[6]], lift=low, decor=[], items=[], lower=[], bowls=[], riddle="", bands=[], wood=[], region=[[c[0], c[1]] for c in out["cells"] if not c[3]])
+
 def read(n, out, R, D):
+    if n in SHELL: return shell(n, out, D)
     A = sys.modules[__name__]; planes = R["planes"]; out["kit"] = kit = KIT[planes[1]["tileset"]]; x0, y0, nx, ny, top = BOX[n]; C = R["cells"]; bad = OUT.get(n, []); T = painted(D, R)
     reg = {k for k in C if x0 <= k[0] < x0 + nx and y0 <= k[1] < y0 + ny and not any(a <= k[0] <= c and b <= k[1] <= d for a, b, c, d in bad)}; H = {k: C[k]["h"] for k in reg}
     if kit == "tower":                                       # the great tower from outside: only its ledges and the door are ground, the rest is the way down
@@ -191,6 +205,7 @@ def read(n, out, R, D):
     if n == 647: kind.update({k: "c" for k in kind if H[k] == 3 and (k[0] in (14, 28) or k[1] == 10)}); kind.update({(11, y): "r" for y in (14, 21, 28)})
     old = {(c[0], c[1]): c for c in out["cells"]}; out["cells"] = [old[k][:5] + [kind.get(k, "x")] for k in sorted(old)]; out["region"] = sorted(map(list, reg))
     out["box"] = [x0, y0, nx, ny, top]
+    if n in LADDER: out["ladders"] = [dict(zip(("x", "y", "dx", "low", "top", "up", "down", "flag"), LADDER[n]))]
     # tablets and signs: which words belong to them (acts of the talk: what the riddle starts)
     import room_talk
     for d, q in room_talk.read(D.rom, n).items():

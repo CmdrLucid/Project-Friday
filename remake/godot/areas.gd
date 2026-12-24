@@ -2,12 +2,16 @@ extends RefCounted
 # Which scene shows a room of the inside maps (dun<N>.json), one per area (remake/lib/areas/__init__.py).  OPEN = the game leads there; a closed area is still being built: only the test aid LANDSTALKER_GODOT_AREAS=1 goes in.
 const LIST := {
 	"thieves": [[184, 226]],
-	"kerker": [[34, 37], [93, 93], [104, 110], [640, 640], [646, 659]],
+	"kerker": [[34, 50], [72, 72], [76, 76], [79, 82], [64, 64], [84, 84], [90, 93], [104, 110], [640, 640], [646, 659]],
 	"mir": [[750, 784]],
 }
 const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
 const OUT := {183: "res://areas/thieves_out.tscn"}      # outdoor rooms with a scene of their own
 const OPEN := []
+
+const PLAYED := {83: [84, "32.5"], 78: [79, "32.5"], 63: [64, "32.5"]}     # rooms of the castle that become rooms with enemies: [number, flag]
+static func played(rooms: String, n: int, flag: Callable) -> int:      # 0 = still the house
+	return int(PLAYED[n][0]) if PLAYED.has(n) and flag.call(PLAYED[n][1]) and built(rooms, int(PLAYED[n][0])) else 0
 
 static func area(n: int) -> String:
 	for a in LIST:

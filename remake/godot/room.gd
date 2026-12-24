@@ -836,6 +836,12 @@ func _physics_process(dt: float) -> void:
 					to_dun = int(w.dun)
 					_leave(Areas.scene(to_dun), Vector2(w.dir[0], w.dir[1]))
 					continue
+				var fought: int = Areas.played(_rooms(), to_room, _flag)
+				if fought > 0:
+					to_room = 0
+					to_dun = fought
+					_leave(Areas.scene(fought), Vector2(w.dir[0], w.dir[1]))
+					continue
 				_leave("res://room.tscn" if to_room != 0 else w.scene, Vector2(w.dir[0], w.dir[1]))
 	if not inside:
 		armed = true

@@ -8,10 +8,10 @@ const LOOKS := {41: {"pace": 0.44, "from": 27.0, "front": 34.0, "side": 15.0, "h
 const TOWER := {35: -430.0, 34: -170.0}      # how far the court lies below the zero of the two rooms on the tower
 const SIGNS := {0x22: 4, 0x23: 5, 0x24: 6, 0x25: 7}      # floor types of tablets 5 to 8 (647)
 const EVIL := Vector3(-64, 0, 0)      # 651: the mummy is 'beside itself': what is seen stands four cells beside the body (CSA_00E8 moves its hit box)
-const WHO := {"Dexter": ["0763", "0764", "0765", "0766", "0767"], "Zak": ["042F", "0430", "0431", "0432", "0433", "0434", "06CB", "06CC", "06CD", "06CE", "06CF", "06D2", "06D4", "06D5"], "Lara": ["06D0", "06D1", "06D3", "06D6", "06D7"], "Guard": ["06CA"],
+const WHO := {"Dexter": ["0763", "0764", "0765", "0766", "0767"], "Zak": ["042F", "0430", "0431", "0432", "0433", "0434", "06CB", "06CC", "06CD", "06CE", "06CF", "06D2", "06D4", "06D5"], "Lara": ["06D0", "06D1", "06D3", "06D6", "06D7"], "Guard": ["06CA"], "Arthur": ["06D8", "06D9", "06DA", "06DB", "06DC", "06DD", "06DE", "06DF", "06E0", "06E1", "06E2", "06E3"],
 	"Spirit": ["0669", "066A", "066B", "066C", "066D", "066E", "066F", "0670", "0671", "0672", "0673", "0674", "0675", "0676", "0677", "0678", "0679", "067A", "067B", "067C", "067D", "067E", "0768", "0769"]}
 # ways of Nigel's that the original has recorded (InputPlayback $01085E): [0 north, 1 east, 2 south, 3 west, passes of 2 units] | ["jump"]
-const PLAY := {33: [[1, 20]], 34: [[0, 8], ["jump"], [3, 33]], 38: [[2, 9]], 39: [[2, 9]], 42: [[3, 9]]}
+const PLAY := {33: [[1, 20]], 34: [[0, 8], ["jump"], [3, 33]], 38: [[2, 9]], 39: [[2, 9]], 40: [[1, 25]], 42: [[3, 9]]}
 var way_on: Array = []
 var then_do := Callable()             # what happens when the talk is over
 var puffs: Array = []
@@ -31,7 +31,11 @@ func _build_training() -> Array:
 			pair.append(n)
 		if pair.size() == 2: bowls.append(pair)
 	_show_bowls()
+	var there := world.get_children()
 	var items := super()
+	if data.has("lift"):                  # 64 79 84: walls and floor of a castle room begin at its main floor
+		for n in world.get_children(): if not n in there: n.position.y += float(data.lift)
+		for w in walls.values(): w.at.y += float(data.lift) / CELL
 	if TOWER.has(number):                 # the court far below: room 32 as it is walked on, at the same place of the map
 		var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(32)))
 		if d is Dictionary:
@@ -86,7 +90,72 @@ func _forest(low: float) -> void:         # woods round the castle as far as he 
 		world.add_child(mi)
 	pine.queue_free()
 
+# ---- the ladder between 93 and 106: climb.gd, over the edge of the picture into the next room (as in the thieves' hideout) ------------------
+var to_rail := ""
+var ladder_node: Node3D
+func _read_room() -> void:
+	super()
+	if number == 106:                     # the cell of the ladder in the hole
+		floor_kind[Vector2i(21, 23)] = 7
+		cells[Vector2i(21, 23)] = [-72.0, false]
+	_hang_ladder.call_deferred()
+
+func _hang_ladder() -> void:
+	ladders = []
+	for l in data.get("ladders", []):
+		if l.flag != "" and not _flag(l.flag): continue
+		ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dx), 0], "low": float(l.low), "top": float(l.top), "up": int(l.up), "down": int(l.down)})
+		if ladder_node != null: continue
+		ladder_node = _model(assets_base, {"file": "kerker_things/Ladder_Tower.glb"})
+		if ladder_node == null: continue
+		world.add_child(ladder_node)
+		ladder_node.position = _at(float(l.x), float(l.y), float(l.top) - 216.0)
+		ladder_node.rotation.y = PI / 2
+		if number == 93: walls.W.parts.append_array(_meshes(ladder_node))
+
+func _climbing(d: Vector2, jump: bool) -> bool:
+	if leaving != "" and not rail.is_empty(): return true
+	var r := super(d, jump)
+	if r and climb_way == "climb" and not rail.is_empty() and leaving == "":
+		var push := d.dot(Vector2(rail.dir[0], rail.dir[1]))
+		if int(rail.get("up", -1)) >= 0 and pos.z > rail.top - 40.0 and push > 0.3: _next_rail("up", int(rail.up))
+		elif int(rail.get("down", -1)) >= 0 and pos.z < rail.low + 24.0 and push < -0.3: _next_rail("down", int(rail.down))
+	return r
+
+func _next_rail(way: String, to: int) -> void:
+	to_rail = way
+	to_dun = to
+	_leave(Areas.scene(to), Vector2.ZERO)
+	walk_left = 0
+
+func _exits() -> void:
+	if not rail.is_empty(): return
+	super()
+
+func _pack() -> Dictionary:
+	var j := super()
+	j.erase("rail")
+	if number in [84, 79, 64]: j.from = "room%d" % int(data.base)
+	if to_rail != "": j.rail = to_rail
+	return j
+
+func _strike_armour() -> void:            # 93: 'slash the armour, again and again' (combat.asm $15D80: a stroke at something that cannot be hurt sets 40.3)
+	if number != 93 or stroke_cut == "" or not _flag("32.6") or _flag("40.2") or _flag("40.3") or stroke_f < 6.0: return
+	var to := Vector2(344 - pos.x, 296 - pos.y)
+	if to.length() > 40.0 or to.normalized().dot(Vector2(sin(facing), cos(facing))) < 0.5: return
+	_play("foe_hit")
+	_set_flag("40.3")
+
 func _arrive_here() -> void:
+	if journey.has("rail"):
+		_hang_ladder()
+		if not ladders.is_empty():
+			var l: Dictionary = ladders[0]
+			_arrive(_ladder_spot(l, STAND), Vector2(l.dir[0], l.dir[1]), 0)
+			pos.z = l.low + 40.0 if journey.rail == "up" else l.top - 50.0
+			prev_pos = pos
+			_grip(l, "climb")
+			return
 	super()
 	if number == 93 and str(journey.get("from", "")) == "room83":      # up the steps and out of the hatch
 		pos = Vector3(416, 336, 16)
@@ -131,6 +200,8 @@ func _solved_all() -> bool:
 
 func _spawn_foes(base: String) -> void:
 	super(base)
+	if texts.has("06DF"): texts["06DF"].t = texts["06DF"].t.replace("{Item}", "Sun Stone")
+	if number == 84 and _flag("32.6") and slot.has(0): talk_table[2] = {"lines": ["06E0"]}
 	if number == 647:                     # DoCustomRoomActions $019B5C: the ferryman comes when all eight riddles are solved; which of the two landing stages depends on where he comes from
 		talk_table[8] = {"lines": ["0670", "0671"], "yes": ["0673"], "no": ["0672"], "act": [129]}
 		var far: bool = str(journey.get("from", "")) == "dun649" or float(OS.get_environment("LANDSTALKER_GODOT_START").get_slice(",", 0)) >= 21.0
@@ -327,7 +398,13 @@ func _sign_ahead() -> bool:
 	if not grounded or _sign_nr() < 0 or not talk_table.has(_sign_nr()): return false
 	return sin(facing) < -0.6 if k > 0x14 else cos(facing) < -0.6
 
+func _person_ahead() -> bool:
+	return super() and not (number == 84 and _alive() > 0)      # Arthur has something to say when the knight is beaten
+
 func _try_talk() -> void:
+	if number == 84 and not _flag("32.6") and not _sign_ahead():
+		if _alive() == 0 and not _pending() and slot.has(0) and Vector2(slot[0].pos.x - pos.x, slot[0].pos.y - pos.y).length() < 34.0: _scene(181, slot[0])
+		return
 	if _sign_ahead() and carry_act == "":
 		_say_lines([], {}, Callable(), talk_table[_sign_nr()])
 		return
@@ -406,6 +483,12 @@ func _scene(n: int, d: Dictionary) -> void:
 			cam_scene = Vector2(62, -20)
 			cam_near = 30.0
 			_say_lines(["06D4", "06D5"], d, func(): zak_step = 0)
+		180: _act(d, "Attack")                 # 84: the black knight strikes at Arthur, three times
+		181:
+			_set_flag("32.6")
+			_say_lines(["06D9", "06DA", "06DB", "06DC", "06DD", "06DE", "06DF", "06E0"], d)
+		182: _say_lines(["06E1", "06E2", "06E3"], d, func(): held = false)
+		222: _say_lines(["06D8"], d)
 		225: _say_lines(["0763", "0764"], d)
 		226: _say_lines(["0765"], d)
 		227: _burn(d)
@@ -456,6 +539,9 @@ func _zak_flies() -> void:
 
 func _tile_swap(n: int, _d: Dictionary) -> void:
 	if number == 35 and n == 1: shut_35 = true
+	if number == 93 and n == 1:
+		_play("gate")
+		_hang_ladder.call_deferred()      # 40.2 follows in the same pass
 	if number == 650 and n == 1 and slot.has(90):
 		_puff(slot[90].pos)
 		_vanish(slot[90])
@@ -481,6 +567,7 @@ func _playback(n: int) -> void:
 			if number == 35: at = Vector2(408, 312)      # where the original sets him down before the door
 			at += DIRS[s[0]] * 2.0 * float(s[1])
 			way_on.append(at)
+	if n == 40: held = true
 	print("kerker: way %d" % n)
 
 func _lead() -> void:
@@ -505,6 +592,7 @@ func _update_npcs() -> void:
 	super()
 	_zak_flies()
 	_shut_tower()
+	_strike_armour()
 	if not TOWER.has(number):             # who waits outside the walls is not seen over them (108)
 		for p in people:
 			var far := not Rect2(box[0] - 26.0, box[1] - 26.0, box[2] - box[0] + 52.0, box[3] - box[1] + 52.0).has_point(Vector2(p.pos.x, p.pos.y))

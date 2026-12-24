@@ -212,6 +212,9 @@ func _exits() -> void:
 		elif _dun_built(to):
 			to_dun = to
 			_leave(Areas.scene(to), out)
+		elif Areas.played(_out_path(1).get_base_dir(), to, _flag) > 0:
+			to_dun = Areas.played(_out_path(1).get_base_dir(), to, _flag)
+			_leave(Areas.scene(to_dun), out)
 		elif FileAccess.file_exists("res://rooms/room%d.json" % to):      # out of a room of dungeon.gd into a house or the castle
 			to_out = 0
 			to_room = to
