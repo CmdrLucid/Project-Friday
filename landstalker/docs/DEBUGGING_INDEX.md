@@ -376,3 +376,4 @@
 - L2928: Session 2026-12-24, session 9 part 3 (remake: the user's list from playing; no change in the original game)
 - L2934: Session 2026-12-24, session 8 parts 4 and 5 (remake: Friday in and out of the pack, white points, Mir and Lara; no change in the original game)
 - L2941: Remake session 10, 2026-12-24: facts about the original read on the way
+- L2947: Remake session 12, 2026-12-24: four areas by three agents (thieves, crypt + dungeon, Mir Tower), shrines at the right speed (dev, Godot 4.7.2, no change in the original game)

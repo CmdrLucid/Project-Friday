@@ -20,7 +20,7 @@ Flags set on this way: 22.5 22.6 22.7 (Mir's questions) 3.1 (bridge 752 -> 753) 
 - 758: Miro strikes Nigel (one heart) and he is thrown back down the stairs into 751; only the garlic (chest 750, used at y <= 5) drives him away.
 - Climb destinations (table $00A35A): 755 -> 751, 759 -> 764 (the lifts); fall destinations: 750 -> 756, 751 -> 755, 752 / 753 -> 750, 764 -> 759, 783 -> 781.
 - Music of the tower: $02 SND_MusicDungeon (RoomMusicLUT entry 4), recorded as music/2.wav (its round is not exact: equality .82).
-- Mir's AI ($1ABF38): nearer than 96 he draws back, farther than 112 he comes, between the two he casts (30 passes, ball at pass 15); beaten when 28 of 128 health are gone (TA_44), Miro when 25 of 125 are gone (TA_43).
+- Mir's AI ($1ABF36): nearer than 96 he draws back, farther than 112 he comes, between the two he casts (30 passes, ball at pass 15); beaten when 28 of 128 health are gone (TA_44), Miro when 25 of 125 are gone (TA_43).
 - 775: shop table $0307, items 35 Record Book, 0 EkeEke, 18 Detox Grass. 754: four of the eight chests are empty (63 NONE), four are monsters.
 - Jump: 28 high (JumpAcceleration $00400C): a block of 32 must not be climbed from the floor (`_too_high`).
 - 752 / 753: the pit falls through 750 into 756 on to the platform with the mummies: the only way to the switch of flag 3.1.

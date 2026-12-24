@@ -129,7 +129,7 @@ func _exits() -> void:
 		for d in things:
 			if d.on and d.type == 76 and _rides(d): lift_ = d
 		if not lift_.is_empty():
-			if floor_kind.get(c, 0) == 7 and pos.z < 1.5 and int(data.fall) >= 0:      # HandleFloorPit $00636E: down to the ground of the pit on the lift: the room below
+			if floor_kind.get(c, 0) == 7 and pos.z < 1.5 and int(data.fall) >= 0:      # HandleFloorPit $00634A: down to the ground of the pit on the lift: the room below
 				to_fall = true
 				to_dun = int(data.fall)
 				_leave(Areas.scene(to_dun), Vector2.ZERO)
@@ -276,7 +276,7 @@ func _down(d: Dictionary) -> bool:
 	if d.get("boss", "") != "": return d.act in ["Gone", "Beaten", "Script"]
 	return super(d)
 
-# chests that are none (EnemyAI_Mimic1_A $1A9B02: wakes when Nigel is in the box before it: 80 ahead, 16 behind, 32 to the sides)
+# chests that are none (EnemyAI_Mimic1_A $1A9B08: wakes when Nigel is in the box before it: 80 ahead, 16 behind, 32 to the sides)
 func _disguise(base: String, d: Dictionary, e: Dictionary) -> void:
 	var c := Chest.new()
 	world.add_child(c)
@@ -491,7 +491,7 @@ func _update_warp() -> void:
 			to_dun = 751
 			_leave(Areas.scene(751), Vector2.ZERO)
 
-# ---- the garlic (ItemUseGarlic $008780: room 758, y <= 17 of the game's cells) -----------------------------------------------------------------------------------------------
+# ---- the garlic (ItemUseGarlic $008832: room 758, y <= 17 of the game's cells) -----------------------------------------------------------------------------------------------
 func _slot(k: int) -> String:
 	if QUICK[k] == "" and _bag("garlic") > 0 and not _flag("23.0"): return "garlic"
 	return super(k)
@@ -611,7 +611,7 @@ func _run_boss(d: Dictionary) -> void:        # acts.gd reads d.dir as a number 
 		d.hop_t = 0.0
 		_play("jump")
 
-# Miro (EnemyAI_Miro_A $1ABC14): walks after Nigel; 80 .. 112 away he now and then rushes and leaps at him with a stroke, 40 .. 64 away he leaps, near he strikes three times; when Nigel swings his sword he
+# Miro (EnemyAI_Miro_A $1ABC16): walks after Nigel; 80 .. 112 away he now and then rushes and leaps at him with a stroke, 40 .. 64 away he leaps, near he strikes three times; when Nigel swings his sword he
 # hops back out of its reach (90 of 100).  Beaten when 25 of his 125 are gone (condition 67).
 func _miro(d: Dictionary, to: Vector2) -> void:
 	var far := to.length()
@@ -684,7 +684,7 @@ func _hits(d: Dictionary, front: float, side: float) -> void:
 		if _untouchable(): _narrow(d)
 		elif _hurt(d): d.tired = 60
 
-# Mir (EnemyAI_Mir_A $1ABF38): nearer than 96 he draws back, farther than 112 he comes closer; between the two he stops, lifts his hand and sends a ball of fire after 15 passes, 30 long
+# Mir (EnemyAI_Mir_A $1ABF36): nearer than 96 he draws back, farther than 112 he comes closer; between the two he stops, lifts his hand and sends a ball of fire after 15 passes, 30 long
 # (in the original along one of the four directions).  Beaten when 28 of his 128 are gone (condition 68).
 func _mir(d: Dictionary, to: Vector2) -> void:
 	var near := maxf(absf(to.x), absf(to.y))

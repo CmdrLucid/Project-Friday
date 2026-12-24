@@ -65,7 +65,7 @@ func _on_top(d: Dictionary) -> bool:
 	for o in things:
 		if o.lift and o.act == "" and absf(o.pos.x - d.pos.x) < o.half + d.half - 2.0 and absf(o.pos.y - d.pos.y) < o.half + d.half - 2.0 and absf(o.pos.z - d.pos.z - d.tall) < 1.2:
 			return true
-	for o in _fighters():                 # any figure counts (TA_01 $010FC0 asks SpriteUnderneath of all sixteen): in 27 of the swamp shrine an orc has to hold the switch while Nigel goes through the gate (user 2026-12-24)
+	for o in _fighters():                 # any figure counts (TA_01 $010FBA asks SpriteUnderneath of all sixteen): in 27 of the swamp shrine an orc has to hold the switch while Nigel goes through the gate (user 2026-12-24)
 		if not _out(o) and absf(o.pos.x - d.pos.x) < 7.5 + d.half and absf(o.pos.y - d.pos.y) < 7.5 + d.half and o.pos.z > d.pos.z - 1.0 and o.pos.z < d.pos.z + d.tall + 1.2:
 			return true
 	return false

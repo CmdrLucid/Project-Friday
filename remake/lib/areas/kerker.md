@@ -35,11 +35,11 @@ One robot run without a failure (scratch ganz.py): castle door 55 (flags 18.1 20
 | 651 | green mummy 'beside itself', gate shuts | 650 | chest 186 armlet, 20.6 when he has it |
 
 ## Facts (disassembly)
-- The trap door in 667 opens with 20.0 (RoomGfxSwapFlags $004FE6 entry 667); 638's passage by the fountain with 14.1; 93's ladder with 40.2; 44 with 32.7; 91 with 12.2.
-- `DoCustomRoomActions $019B5C` 647: 21.0..21.7 all set -> 22.3; Player_X < $21: sprites 2 3 away (20.6 not set) or sprite 1 away (20.6 set); else sprites 0 1 away.
+- The trap door in 667 opens with 20.0 (RoomGfxSwapFlags $004FEA entry 667); 638's passage by the fountain with 14.1; 93's ladder with 40.2; 44 with 32.7; 91 with 12.2.
+- `CustomRoomActions1 $019B62` 647: 21.0..21.7 all set -> 22.3; Player_X < $21: sprites 2 3 away (20.6 not set) or sprite 1 away (20.6 set); else sprites 0 1 away.
 - Behaviour command $2A MoveRandomTime has TWO numbers (least, most): `EB_MoveRandomTime`; the reader took one, corrected in tools/dungeon_room.py.  SetTarget = x word, y word in map units + 192.
 - CSA_0079..0081, 00CC, 00E6 = what a tablet starts; CSA_007B puts the bowls out (tile swaps); CSA_00E8 moves the hit box of the mummy (651) by 64 units to the east of what is seen; CSA_00E7 fire ball = one heart.
-- Recorded ways (InputPlayback $01085E): 33 east 20; 34 north 8, jump, west 33; 38, 39 south 9; 42 west 9.
+- Recorded ways (InputPlayback $01086A): 33 east 20; 34 north 8, jump, west 33; 38, 39 south 9; 42 west 9.
 - The armlet lies in the bag as "armlet"; Mir Tower takes it (CSA_0087).
 - Damage of a thrown thing: taken as one stroke of the sword (not looked up).
 

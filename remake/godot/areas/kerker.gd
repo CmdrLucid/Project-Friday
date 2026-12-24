@@ -10,7 +10,7 @@ const SIGNS := {0x22: 4, 0x23: 5, 0x24: 6, 0x25: 7}      # floor types of tablet
 const EVIL := Vector3(-64, 0, 0)      # 651: the mummy is 'beside itself': what is seen stands four cells beside the body (CSA_00E8 moves its hit box)
 const WHO := {"Dexter": ["0763", "0764", "0765", "0766", "0767"], "Zak": ["042F", "0430", "0431", "0432", "0433", "0434", "06CB", "06CC", "06CD", "06CE", "06CF", "06D2", "06D4", "06D5"], "Lara": ["06D0", "06D1", "06D3", "06D6", "06D7"], "Guard": ["06CA", "06C8", "06C9"], "Kayla": ["06BC"], "Wally": ["06BD"], "Ink": ["06BE"], "Maid": ["06C3", "06C4", "06C5", "06C6", "06C7"], "Moralis": ["06BF", "06C0", "06C1", "06C2", "06E4", "06E5", "06E6", "06E7", "06E8", "06E9", "06EA", "06EB", "06EC"], "Arthur": ["06D8", "06D9", "06DA", "06DB", "06DC", "06DD", "06DE", "06DF", "06E0", "06E1", "06E2", "06E3"],
 	"Spirit": ["0669", "066A", "066B", "066C", "066D", "066E", "066F", "0670", "0671", "0672", "0673", "0674", "0675", "0676", "0677", "0678", "0679", "067A", "067B", "067C", "067D", "067E", "0768", "0769"]}
-# ways of Nigel's that the original has recorded (InputPlayback $01085E): [0 north, 1 east, 2 south, 3 west, passes of 2 units] | ["jump"]
+# ways of Nigel's that the original has recorded (InputPlayback $01086A): [0 north, 1 east, 2 south, 3 west, passes of 2 units] | ["jump"]
 const PLAY := {33: [[1, 20]], 34: [[0, 8], ["jump"], [3, 33]], 38: [[2, 9]], 39: [[2, 9]], 40: [[1, 25]], 42: [[3, 9]]}
 var way_on: Array = []
 var then_do := Callable()             # what happens when the talk is over
@@ -165,7 +165,7 @@ func _pack() -> Dictionary:
 	if to_rail != "": j.rail = to_rail
 	return j
 
-func _strike_armour() -> void:            # 93: 'slash the armour, again and again' (combat.asm $15D80: a stroke at something that cannot be hurt sets 40.3)
+func _strike_armour() -> void:            # 93: 'slash the armour, again and again' (combat.asm, near HandleAttack_CheckEnemyHitC $015D24: a stroke at something that cannot be hurt sets 40.3)
 	if number != 93 or stroke_cut == "" or not _flag("32.6") or _flag("40.2") or _flag("40.3") or stroke_f < 6.0: return
 	var to := Vector2(344 - pos.x, 296 - pos.y)
 	if to.length() > 40.0 or to.normalized().dot(Vector2(sin(facing), cos(facing))) < 0.5: return
@@ -244,7 +244,7 @@ func _spawn_foes(base: String) -> void:
 			d.pos.x = 302.0
 			d.prev = d.pos
 			d.home = d.pos
-	if number == 647:                     # DoCustomRoomActions $019B5C: the ferryman comes when all eight riddles are solved; which of the two landing stages depends on where he comes from
+	if number == 647:                     # CustomRoomActions1 $019B62: the ferryman comes when all eight riddles are solved; which of the two landing stages depends on where he comes from
 		talk_table[8] = {"lines": ["0670", "0671"], "yes": ["0673"], "no": ["0672"], "act": [129]}
 		var far: bool = str(journey.get("from", "")) == "dun649" or float(OS.get_environment("LANDSTALKER_GODOT_START").get_slice(",", 0)) >= 21.0
 		if _solved_all(): _set_flag("22.3")

@@ -3,7 +3,7 @@ extends "res://dungeon.gd"
 # ladders and a vine that lead into the next room, lifts, the raft, balls that follow him (FollowNoJump), the slab of the goddess (219: flag 0.3, the water is gone), the floor that breaks (203: 11.2), scenes.
 const KIN := {186: 185, 193: 192, 208: 207, 220: 219, 225: 224}      # versions of one room: a way that leads to one leads to the other
 const LOOKS := {   # as OTHER in route.gd
-	29: {"pace": 0.46, "from": 34.0, "front": 42.0, "side": 17.0, "high": 36.0, "notice": 150.0},      # teal knight (EnemyAI_Knight1_A $1A6E9A)
+	29: {"pace": 0.46, "from": 34.0, "front": 42.0, "side": 17.0, "high": 36.0, "notice": 150.0},      # teal knight (EnemyAI_Knight1_A $1A6E9E)
 	30: {"pace": 0.56, "from": 36.0, "front": 44.0, "side": 18.0, "high": 36.0, "notice": 260.0},      # white knight, the guard of the treasure (226)
 	57: {"pace": 0.42, "from": 38.0, "front": 48.0, "side": 20.0, "high": 44.0, "notice": 200.0},
 	163: {"pace": 0.0, "from": -99.0, "front": 0.0, "side": 0.0, "high": 36.0, "notice": 0.0}}         # a statue that can be broken

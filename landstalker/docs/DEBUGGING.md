@@ -2943,3 +2943,11 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Sound $2C (piano of the banquet) has an end after 83 s, the length of the 18 rounds of the pianist's program in room 85; $28 (night with Friday) goes round after about 144 s (equality .89, measured on the recording, not heard).
 - Mercator castle: guards / maids shut the way out of 55 after the reception (room version 56) and the kitchen door 70 / 32 from both sides until later in the story; the words at the town gate change with flag 3.5.
 - Rooms 174, 176, 179, 182: sizes counted on the height map are 17 x 20, 19 x 7, 25 x 19, 16 x 10 cells.
+
+## Remake session 12, 2026-12-24: four areas by three agents (thieves, crypt + dungeon, Mir Tower), shrines at the right speed (dev, Godot 4.7.2, no change in the original game)
+- Runs of the lead on the merged code, areas open, without LANDSTALKER_GODOT_AREAS (copies of the agents' runs: `lktest/raeume_agenten/lead/wege`): `thieves/way.sh` 610 -> 622 with safety_pass; `kerker/ganz.py` 55 -> court 32, flags up to 32.5; `mir/lauf.sh` (LANDSTALKER_GODOT_HASTY=1) 751 -> 784 -> 781 -> 475 twice; `lead/arbeit/weg_gruft.sh` 630 -> crypt -> armlet -> 630. One run of the tower in seven stuck in 780 / 779 (the robot after a fight, not reproduced), one had a single FAIL on the way in 755 and got through.
+- Not a proof of fights: thieves `kill`, crypt and dungeon `god` + `kill`, tower with 14 hearts and real strokes.
+- Shrines, old code (things twice per pass) against new: 29 recorded puzzle runs, same flags / temp flags / items / switches; differences only in hearts (5, 23 a little more damage, balls pass more slowly) and in 21 (timed platforms still stand, before: spikes). `lead/arbeit/vergleich.py`, `nur_neu.py` = the same runs against the kept result.
+- Swamp shrine 27: gate shut without enemies (control run), open with all four orcs and with each single one lured over the switch.
+- Doors of all shrine rooms: only the known ones stay shut (5 W, 18 S, 25 S / W, 27 W).
+- Addresses in the agents' notes came from the listing of the disassembly and lay 2 to 6 bytes (garlic: $B2) beside ours; checked against the ROM and corrected ($010FBA, $008832, $004FEA by their bytes, the others by symbols.json).

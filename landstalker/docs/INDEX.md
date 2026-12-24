@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-905
   - newest status entries: 26 2026-12-24 session 12 (HANDOFF 0a815, 3D remake only, in...; 27 2026-12-24 session 11, part 1 (HANDOFF 0a814, 3D remake o...; 28 2026-12-24 session 10, end (HANDOFF 0a813): user OK for t...; 29 2026-12-24 session 10, part 3 (3D remake only, in dev, ro...; 30 2026-12-24 session 10, part 2 (3D remake only, in dev, sc...; 31 2026-12-24 session 10 (3D remake only, in dev, pictures +...; 32 2026-12-24 session 8, part 5, END OF SESSION (3D remake o...; 33 2026-12-24 session 9, END (3D remake only, in dev, pictur...
 - 2. Environment and working rules (do not ask the user again): lines 906-925
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 926-1212
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1213-1317
-- 5. Debug playbook (what worked): lines 1318-1335
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1329
-- 6. Landstalker facts used so far: lines 1336-1344
-- Symbol rule (keep the code human readable; needed for modding): lines 1345-1361
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1355
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 926-1214
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1215-1319
+- 5. Debug playbook (what worked): lines 1320-1337
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1331
+- 6. Landstalker facts used so far: lines 1338-1346
+- Symbol rule (keep the code human readable; needed for modding): lines 1347-1363
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1357
 
 <!-- /TOC -->
 
@@ -926,6 +926,8 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 ## 3. Bug catalog (symptom -> root cause -> fix). All fixes are applied by `build.sh`.
 
 | Symptom | Root cause | Fix | DBG § |
+| REMAKE: swamp shrine 27 cannot be left once the orcs are the only ones who could hold the switch (user 2026-12-24) | `_on_top` (acts.gd) asked only for Nigel and crates; TA_01 $010FBA asks all 16 entities | fighters count too | 2026-12-24 session 12 |
+| REMAKE: gates, balls, platforms and falling floors of the shrines run twice as fast (agent 2026-12-24) | `_update_things` was called in dungeon.gd and again by route.gd through `super()` | called once; 29 puzzle runs compared | 2026-12-24 session 12 |
 | Own rooms: Nigel cannot enter a fight room through its locked exit, he stands in front of the shut gate (2026-12-22, own test) | the gates shut in the first game loop step, before he walked out of the corridor | LK_OWNFOE v43 lk_fo_inway: the gate waits until he is 24 units inside | HANDOFF 0a780 |
 | Own rooms: an enemy placed right at a gate never moves (2026-12-22, own test) | the gate stands half a cell further in than its cell, hit box +-15: both boxes inside each other, every step collides | LK_OWNFOE v43 lk_fo_ungate: moved to the nearest free cell at load | HANDOFF 0a780 |
 | Own rooms: a key door in an exit one cell wide stands half a cell beside the opening (2026-12-22, own test) | the door is 2 cells wide and was always centred on two lanes; the rule was copied three times in patch_ownfoe.py | lk_fo_one / lk_fo_gatecell: one rule, centred on the single cell | HANDOFF 0a760 |

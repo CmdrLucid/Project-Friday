@@ -23,13 +23,14 @@ The files that belong to an area and what goes into them: `lib/areas/__init__.py
 - **New models** (enemies, props): near-final, small files, after sprite / manual page; look for an existing one first (`~/.landstalker_remake/assets/game/near`, MODELS.md; many enemies of the manual exist). They wait for the user's OK: NOT into `remake/models/` and not into `game_models.py`; list them in your report. Read `MODELING_LESSONS.md` before modelling.
 - **Mechanics as in the original**: look into the disassembly in `~/Project-Friday-Test/landstalker_disasm` (read only) instead of guessing: conditions (`WaitForCondition`), scenes (CSA_xxxx), item use, boss AI, story flags, chest contents, room versions, fall / climb destinations, dark rooms, doors that shut. Flags keep the numbers of the original ("byte.bit").
 - **Proof by robot** (`godot/robot.gd`): every exit of every room leads to the right room, every puzzle is solved once with real inputs, every flag event runs from its trigger to its flag, and a key door / switch stays as it is after leaving and coming back. Model: `~/Project-Friday-Test/lktest/schreine/arbeit/alle_tueren.py` (copy it, change the paths to your worktree). Say plainly what was not tested.
+- Addresses: from `python3 landstalker/tools/sym.py NAME`, never from the listing of the disassembly (its numbers are a few bytes off).
 - Units, ROM rules, names of addresses: `CLAUDE.md`. No ROM data, no generated room files, no game code in git.
 - **Git**: commit often on your own branch in your own worktree, do not push, do not touch `dev` / `main` or other worktrees. No changes to HANDOFF / INDEX / LESSONS / symbols.json: write what you learned into `remake/lib/areas/<area>.md` (state per room, facts with addresses and names, open points); the lead carries it over.
 - The user's taste, worth reading (`/home/deck/.claude/projects/-home-deck-ProjectL/memory/`): feedback-look-like-original, feedback-check-original-first, feedback-remake-play-notes, feedback-palette-swap, feedback-complete-covered-parts, feedback-measure-first-not-inherit, feedback-sprite-side-by-side, feedback-figure-reference, project-shrines, project-manual-monsters.
 
 ## Shared facts since the merge of 2026-12-24 evening
 - The things of a room are moved ONCE per pass (dungeon.gd `_update_npcs`, before: twice). Timings of puzzles tested before that are no proof any more: gates, balls, platforms and falling floors now take twice as long, as they should (TEMPO .75).
-- `_on_top` (conditions 1 / 30, switches and platforms) also counts enemies, as TA_01 $010FC0 does (27 of the swamp shrine: an orc has to hold the switch).
+- `_on_top` (conditions 1 / 30, switches and platforms) also counts enemies, as TA_01 $010FBA does (27 of the swamp shrine: an orc has to hold the switch).
 - `training.gd` extends `climb.gd` (ladders and vines everywhere); `PEOPLE` in acts.gd is a `var`, `_command` / `_tile_swap` / `_decay` / `_give` / `_open_sky` / `key_door` are the hooks for an area; `Areas.out_scene`, `Areas.built`, `Areas.variant`.
 
 ## Open the area
