@@ -955,6 +955,7 @@ func _setup_friday(base: String) -> void:
 # ---- scenes with her (user 2026-12-24) ------------------------------------------------------------------------------------
 var without_her := false              # the opening: he has not met her yet, nothing of her on the pack
 var hover_at := Vector3.INF           # a scene gives her another place than beside him (height map units: x, y, z)
+var fly_look := NAN                   # a scene turns her that way while she hovers
 var magic = null                      # her healing (impact.gd Magic)
 var magic_t := -1.0
 const MAGIC_LONG := 150.0
@@ -1122,6 +1123,7 @@ func _update_flyer() -> void:
 		fly_pos = from.bezier_interpolate(from + side * 13.0 - h * 4.0 + Vector3(0, 2.0, 0), goal + side * 6.0 - h * 7.0 - Vector3(0, 3.0, 0), goal, w)
 	fly_vel = fly_vel.lerp(fly_pos - before, 0.2)
 	var look := facing + 0.55 if fly_vel.length() < 0.5 or fly_mode == "back" else atan2(fly_vel.x, fly_vel.z)   # beside him half turned to him, on the way where she flies
+	if fly_mode == "hover" and not is_nan(fly_look) and fly_vel.length() < 1.5: look = fly_look
 	fly_face = lerp_angle(fly_face, look, 0.12)
 	turn = Basis(Vector3.UP, fly_face) * Basis(Vector3.RIGHT, clampf(Vector2(fly_vel.x, fly_vel.z).length() * 0.28, 0.0, 0.5))
 	if f > OUT_REL:

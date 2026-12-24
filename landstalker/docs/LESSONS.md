@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1042
-  - 746 entries, newest at the END; the last 12: 1030 (2026-12-24, remake) When the user names a plac...; 1031 (2026-12-24, remake) A film made from recorded...; 1032 (2026-12-24, remake) Test pictures on an invisi...; 1033 (2026-12-24, remake) A clip with the flight bak...; 1034 (2026-12-24, remake) Blocked cells of the heigh...; 1035 (2026-12-24, remake) What the slanted view of t...; 1036 (2026-12-24, remake) 'He stands well' is measur...; 1037 (2026-12-24, remake) Piece slots are numbers, s...; 1038 (2026-12-24, remake) A post whose inner face li...; 1039 (2026-12-24, remake) Contact with something tha...; 1040 (2026-12-24, remake) Whoever changes the time o...; 1041 (2026-12-24, remake) Things that are lifted in...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1046
+  - 750 entries, newest at the END; the last 12: 1034 (2026-12-24, remake) Blocked cells of the heigh...; 1035 (2026-12-24, remake) What the slanted view of t...; 1036 (2026-12-24, remake) 'He stands well' is measur...; 1037 (2026-12-24, remake) Piece slots are numbers, s...; 1038 (2026-12-24, remake) A post whose inner face li...; 1039 (2026-12-24, remake) Contact with something tha...; 1040 (2026-12-24, remake) Whoever changes the time o...; 1041 (2026-12-24, remake) Things that are lifted in...; 1042 (2026-12-24, remake) A scene that only copies t...; 1043 (2026-12-24, remake) A face gets keys without B...; 1044 (2026-12-24, remake) A new part of a face keeps...; 1045 (2026-12-24, remake) What is laid over a clip m...
 
 <!-- /TOC -->
 
@@ -1039,3 +1039,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) Contact with something that MOVES is measured between the two drawn positions in the same picture (LANDSTALKER_GODOT_RIDES=1), not against the numbers of the recording or a physics body: both hid a slip of six frames. When a time table is changed, check that it is the identity again after its last pair.
 - (2026-12-24, remake) Whoever changes the time of a recorded film changes its sound too: record music and effects apart (LANDSTALKER_VOL_MUSIC=0 / _SFX=0, the sum is exact) and let the effects follow the picture.
 - (2026-12-24, remake) Things that are lifted in the original jump onto the palms in one frame; in 3D that is seen at once. Always PickUp / PutDown with the thing on the bone 'Load base', never the recorded place.
+- (2026-12-24, remake) A scene that only copies the places and directions of the original stays stiff in 3D: whoever speaks needs a look, a mood, a gesture, and a camera near enough to see them; the slanted view hid that nobody looks at anybody.
+- (2026-12-24, remake) A face gets keys without Blender: loose pieces (lips, brows, beak) are found as islands of the mesh and moved in the GLB itself (tools/face_shapes.py). A mouth cavity lies folded to zero height ON the line it opens from; tucked behind the skin it only appears when it is nearly wide open.
+- (2026-12-24, remake) A new part of a face keeps to the face the user approved: no lips or red where there were none (Nigel, marked three times).
+- (2026-12-24, remake) What is laid over a clip must be taken off before the next pass (acting.gd before / after): bones and keys without a track keep the last value and add up.

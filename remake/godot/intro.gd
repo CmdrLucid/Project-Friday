@@ -10,13 +10,14 @@ const CAST := {0: "nigel_study/charm01/Nigel.glb", 1: "old_man/OldMan.glb", 14: 
 	20: "shrine_movers/Ball_Large.glb", 21: "shrine_movers/Platform_Drip.glb", 22: "shrine_movers/Crate_Iron.glb", 53: "nole_things/Raft.glb", 82: "ink/Ink.glb", 105: "kayla/Kayla.glb", 106: "wally/Wally.glb", 139: "monsters/Golem_Green.glb", 221: "intro_stages/Jypta_Idol.glb"}
 const IN_AT := 4640.0
 const SHOWN := [1, 5, 6]                  # captions: the places and the title; the names of the people who made the original stay with the original
-# camera: [frame, yaw, pitch, distance, what it follows (number of the figure, or a place x, y, z), shift up]
+# camera, a cut where two entries are one frame apart: [frame, yaw, pitch, distance, what it follows (number of the figure, or a place x, y, z), shift up]
 const SHOTS := {
 	139: [[640, -78, -6, 30, [50, 12.5, 215], 0], [860, -78, -6, 28, [50, 12.5, 205], 0], [930, -66, -12, 15, 0, 26], [1010, -60, -16, 12, 0, 18], [1110, -74, -8, 13, 0, 30], [1240, -66, -12, 14, 0, 24], [1330, -50, -20, 15, 0, 14], [1445, -30, -26, 18, 0, 8]],
 	140: [[1496, 40, -22, 15, 0, 16], [1700, 45, -30, 17, 0, 10], [1960, 45, -26, 18, 0, 6], [2300, 38, -24, 19, 0, 14], [2700, 45, -28, 18, 0, 8], [2960, 50, -20, 14, 0, 14]],
 	141: [[3026, 38, -18, 15, 0, 14], [3230, 42, -22, 15, 0, 14], [3380, 46, -26, 14, 0, 12], [3500, 30, -16, 11, 0, 18], [3580, -48, -10, 8, 0, 24], [3790, -84, -4, 6.4, 0, 25]],
-	142: [[3854, 45, -34, 40, [24, 16, 32], 0], [4120, 45, -28, 24, 0, 10], [4330, 45, -40, 19, 0, 12], [4680, 45, -36, 17, 0, 12], [4800, 38, -26, 14, [9.5, 17, 50], 0], [4910, 45, -30, 17, [13, 16, 74], 0], [5119, 40, -26, 11, [14.8, 15, 92], 0], [6050, 34, -24, 9, [14.8, 15, 94], 0], [6120, 20, -18, 7, 0, 20], [6330, 20, -18, 7, 0, 20], [6420, 62, -20, 13, [13, 18, 56], 0], [6606, 70, -16, 10, [13, 20.5, 52], 0], [6636, 172, -33, 6.4, [13.7, 22, 54], 0], [7060, 166, -32, 6.0, [13.9, 22, 54], 0],
-		[7080, 18, -16, 6.5, 0, 18], [7820, 30, -20, 7.5, 0, 18], [7940, 30, -20, 7.5, 0, 18], [7960, 172, -33, 6.2, [13.7, 22, 54], 0], [8232, 168, -32, 6.6, [13.7, 22, 54], 0], [8262, 40, -24, 12, [12.5, 19, 52], 0], [8325, 20, -18, 7, 0, 18], [8590, 40, -36, 14, 0, 12], [8840, 50, -34, 15, 0, 10], [8899, 45, -30, 17, [28, 24, 40], 0], [9120, 60, -24, 12, 0, 16], [9180, 72, -13, 6.6, 0, 19], [10500, 88, -11, 6.0, 0, 20], [11640, 66, -14, 6.8, 0, 20], [11735, 50, -20, 10, 0, 30]]}
+	142: [[3854, 45, -34, 40, [24, 16, 32], 0], [4120, 45, -28, 24, 0, 10], [4330, 45, -40, 19, 0, 12], [4680, 45, -36, 17, 0, 12], [4800, 38, -26, 14, [9.5, 17, 50], 0], [4910, 45, -30, 17, [13, 16, 74], 0], [5090, 52, -17, 5.4, [15.0, 15.6, 97], 0], [5388, 48, -15, 4.5, [15.0, 15.6, 97], 0], [5389, 12, -12, 4.4, [15.0, 15.6, 97], 0], [5538, 10, -12, 4.2, [15.0, 15.6, 97], 0], [5539, 54, -15, 4.4, [15.0, 15.6, 97], 0], [6050, 46, -13, 3.7, [15.0, 15.6, 97], 0], [6084, 8, -10, 3.9, [15.7, 15.6, 101], 0], [6212, 4, -9, 3.7, [15.7, 15.6, 101], 0], [6213, -4, -8, 3.2, [16.15, 15.6, 102], 0], [6321, -2, -8, 3.0, [16.15, 15.6, 102], 0], [6322, 24, -9, 3.5, [15.7, 15.6, 101], 0], [6419, 22, -9, 3.4, [15.7, 15.6, 101], 0],
+		[6420, 62, -20, 13, [13, 18, 56], 0], [6635, 70, -16, 10, [13, 20.5, 52], 0], [6636, 172, -30, 6.2, [13.7, 22, 54], 0], [6700, 170, -26, 4.6, [15.1, 22.0, 57], 0], [6905, 168, -24, 4.0, [15.1, 22.0, 57], 0], [6906, 176, -26, 5.0, [13.2, 22.2, 54], 0], [7059, 172, -26, 4.7, [13.2, 22.2, 54], 0],
+		[7060, 0, -9, 3.7, [15.7, 15.6, 101], 0], [7300, -4, -8, 3.2, [16.15, 15.6, 102], 0], [7559, -2, -8, 3.0, [16.15, 15.6, 102], 0], [7560, 26, -10, 3.9, [15.7, 15.6, 101], 0], [7827, 10, -9, 3.4, [15.7, 15.6, 101], 0], [7828, 30, -9, 3.3, [15.7, 15.6, 101], 0], [7953, 28, -9, 3.1, [15.7, 15.6, 101], 0], [7954, 170, -26, 4.4, [15.1, 22.0, 57], 0], [8090, 168, -25, 4.1, [15.1, 22.0, 57], 0], [8225, 170, -30, 6.0, [13.7, 22, 54], 0], [8262, 40, -24, 12, [12.5, 19, 52], 0], [8325, 20, -18, 7, 0, 18], [8590, 40, -36, 14, 0, 12], [8840, 50, -34, 15, 0, 10], [8899, 45, -30, 17, [28, 24, 40], 0], [8919, 47, -30, 16.4, [28, 24, 40], 0], [8920, 14, -10, 4.6, [30.5, 26.5, 56], 0], [9049, 20, -9, 4.0, [30.5, 26.5, 56], 0], [9050, 60, -24, 12, 0, 16], [9180, 76, -12, 4.9, [27.05, 28.8, 48], 0], [9304, 72, -11, 4.6, [27.05, 28.8, 48], 0], [9305, 46, -10, 3.9, [27.05, 28.8, 48], 0], [9590, 52, -10, 3.5, [27.05, 28.8, 48], 0], [9591, 94, -4, 2.9, [27.05, 29.15, 54], 0], [9750, 88, -4, 2.5, [27.05, 29.15, 54], 0], [9751, 50, -10, 3.9, [27.05, 28.8, 48], 0], [10006, 44, -10, 3.9, [27.05, 28.8, 48], 0], [10007, 88, -4, 2.9, [27.05, 29.15, 54], 0], [10118, 90, -4, 2.5, [27.05, 29.15, 54], 0], [10119, 44, -10, 3.9, [27.05, 28.8, 48], 0], [10585, 54, -10, 3.7, [27.05, 28.8, 48], 0], [10586, 94, -4, 2.9, [27.05, 29.15, 54], 0], [10843, 88, -4, 2.5, [27.05, 29.15, 54], 0], [10844, 50, -10, 3.9, [27.05, 28.8, 48], 0], [11220, 46, -10, 3.9, [27.05, 28.8, 48], 0], [11221, 92, -8, 4.0, [27.05, 28.8, 48], 0], [11442, 86, -8, 3.7, [27.05, 28.8, 48], 0], [11443, 48, -10, 3.9, [27.05, 28.8, 48], 0], [11640, 52, -10, 3.9, [27.05, 28.8, 48], 0], [11735, 50, -20, 10, 0, 30]]}
 var film := {}
 var f := 640.0
 var room := -1
@@ -52,6 +53,13 @@ var shoot := []
 var shot_n := 0
 var begin := 640.0
 var beat := 0
+var playing := {}                         # who -> acting.gd
+var stands := {}                          # who -> {look, turn, mood} of the last cue
+var fay: OmniLight3D
+var cue := 0
+var shot_i := 0
+var page_ := ""
+var order := []
 var glow: OmniLight3D                     # a little warm light goes with him through the dark
 
 func _ready() -> void:
@@ -195,6 +203,11 @@ func _enter(s: Dictionary) -> void:
 	mate = {}
 	bird = {}
 	lead = {}
+	playing.clear()
+	stands.clear()
+	cue = 0
+	page_ = ""
+	fly_look = NAN
 	hero = null
 	hero_ap = null
 	friday = null
@@ -270,6 +283,7 @@ func _enter(s: Dictionary) -> void:
 			_put("outdoor_ground/Out142.glb")
 			var trees := []
 			for i in d.items:
+				if str(i[0]).ends_with("Pine.glb") and (absf(i[1] - 454.4) + absf(i[2] - 484.8) < 2.0 or absf(i[1] - 444.8) + absf(i[2] - 504.0) < 2.0): continue      # these two would stand between the camera and the two who hide
 				if str(i[0]).ends_with("Pine.glb"): trees.append([i[1], i[2], i[3], i[4], i[5]])
 				else: _put(str(i[0]), i[1], i[2], i[3], i[4], i[5])
 			_wood(trees, Vector2(300, 280), 330.0)
@@ -287,7 +301,7 @@ func _enter(s: Dictionary) -> void:
 		if ap:
 			for c in ap.get_animation_list(): ap.get_animation(c).loop_mode = Animation.LOOP_NONE if c in ["Slash", "LeapL", "LeapR", "Jump", "PickUp", "PutDown"] else Animation.LOOP_LINEAR
 		n.visible = false
-		if ap and BACK.has(int(w.type)): ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL      # advanced below, then the head is raised
+		if ap and _acts(int(w.type), n): ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL      # advanced below, then acting.gd lays its part over the clip
 		actors.append({"i": int(w.i), "type": int(w.type), "a": int(w.a), "t": w.t, "node": n, "ap": ap, "clip": "", "since": 0.0, "pos": Vector3.ZERO, "dir": 0, "drop": {20: 0.0}.get(int(w.type), 0.0)})
 	walks_in.clear()
 	for a in actors:
@@ -300,6 +314,8 @@ func _enter(s: Dictionary) -> void:
 		if mate.ap and mate.ap.has_animation("Fly"):
 			mate.ap.get_animation("Fly").loop_mode = Animation.LOOP_LINEAR
 			mate.ap.play("Fly")
+			if _acts(FRI, mate.node): mate.ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	if room == 143 and bird.get("rider") and _acts(0, bird.rider): playing[0].seated = true
 	print("intro: room %d, %d figures, frame %d" % [room, actors.size(), int(f)])
 
 func _lamp(x: float, y: float, z: float, col: Color, power: float, far: float) -> void:
@@ -344,6 +360,8 @@ func _new_hero(w: Dictionary) -> void:
 	Vine.add(hero_ap, skel)
 	_setup_friday(base)
 	_setup_arc(base)
+	_acts(0, hero)
+	if flyer: _acts(FRI, flyer)
 	hero.visible = false
 	lead = {"i": int(w.i), "type": 0, "a": int(w.a), "t": w.t, "node": hero, "ap": hero_ap, "clip": "", "since": 0.0, "pos": Vector3.ZERO, "dir": 0}
 	actors.append(lead)
@@ -477,6 +495,8 @@ func _load_place(a: Dictionary) -> void:           # 0 = where it stands, 1 = on
 	a.node.position = _at(rest.x, rest.y, rest.z).lerp(bone, part)
 
 func _hero_pass(n: int) -> void:
+	for who in [0, FRI]:
+		if playing.has(who): playing[who].before()
 	var a := lead
 	hero.visible = _seen(a, n)
 	var s := _track(a, n)
@@ -505,7 +525,8 @@ func _hero_pass(n: int) -> void:
 	a.pos = p
 	a.dir = s[1]
 	var face := atan2(DIR[s[1]].x, DIR[s[1]].y)
-	facing = face if pass_n < 0 else lerp_angle(facing, face, 0.28)
+	var turned := _turned(0, face, n)
+	facing = face if pass_n < 0 else lerp_angle(facing, turned, 0.28 if turned == face else 0.11)
 	pass_n = n
 	vel = Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y)
 	# the sword lies over whatever the legs do, as in the game
@@ -560,9 +581,12 @@ func _hero_pass(n: int) -> void:
 	_pose_hero()
 	if OS.get_environment("LANDSTALKER_GODOT_STAND") != "" and grounded and state != 64 and hero.visible: _stand_check(n)
 	_update_arc()
-	if room == 142:                           # down to the three in the street
-		var low := smoothstep(6660.0, 6690.0, n) * (1.0 - smoothstep(8230.0, 8250.0, n))
-		if low > 0.0: _nod(skel, 0.24 * low)
+	if playing.has(0):
+		playing[0].hold = move_toward(playing[0].hold, 0.35 if walking or not grounded else 1.0, 0.06)
+		_perform(0, 1.0 / 60.0)
+	if playing.has(FRI):
+		fly_look = _turned(FRI, facing + 0.55, n) if stands.has(FRI) else NAN
+		if fly_mode == "hover" and flyer.visible: _perform(FRI, 1.0 / 60.0)
 
 # test aid LANDSTALKER_GODOT_STAND=1: how far his soles are off what is really built below him (stage and platforms), every 6th frame
 var solid := false
@@ -591,13 +615,14 @@ func _her_times(n: int) -> void:
 		if n < 6080: fly_pos = Vector3(pos.x - 210.0 - ORIGIN.x, pos.z + 130.0 + FLOOR, pos.y + 90.0 - ORIGIN.y)
 	if n >= 8400: without_her = false
 	if without_her: return
-	hover_at = pos + (Vector3(1, 8, 33) if n < 8400 else Vector3(20, 15, 27))      # beside him where the camera sees her
+	hover_at = pos + (Vector3(19, 5, 21) if n < 8400 else Vector3(-3, 14, 20))      # beside him where the camera sees her
 	if n > 11690: hover_at += Vector3(40, -90, 150) * smoothstep(11690.0, 11736.0, n)
 	if n == 8372 and fly_mode == "hover": _call_friday()
 	if n == 9036 and fly_mode == "": _call_friday()
 	if n > 9200 and n < 11600 and fly_mode == "": _friday_is_out()      # the film was begun in the middle (test aid)
 
 func _update_actors(dt: float) -> void:
+	_cues()
 	if not lead.is_empty():
 		var now := int(f) + 1                 # his passes run one ahead: drawn between the last two he is where everything else is at f (he hung one frame behind the platforms: sank in when they rose, floated when they went down; user 2026-12-24)
 		if pass_n < 0 or now - pass_n > 12: pass_n = -1 if pass_n < 0 else now - 2
@@ -643,19 +668,30 @@ func _update_actors(dt: float) -> void:
 		if a.type in [1, 11, 12, 13, 14, 79, 80, 82, 105, 106, 53]:
 			var face := atan2(DIR[s[1]].x, DIR[s[1]].y)
 			if s.size() > 5 and s[5].length() > 0.1: face = atan2(s[5].x, s[5].y)
-			var up := _looks_up(a)
-			if up > 0.01: face = lerp_angle(face, atan2(248.0 - p.x, 248.0 - p.y), up)
+			if step < 0.15: face = _turned(a.type, face, int(f))
 			n.rotation.y = lerp_angle(n.rotation.y, face, 1.0 - exp(-dt * 9.0)) if a.has("seen") else face
 			a.seen = true
 			if a.ap: _clip(a, "Run" if step > 1.4 and a.ap.has_animation("Run") else "Walk" if step > 0.15 else "Stand", clampf(step / 1.2, 0.8, 1.8) if step > 0.15 else 1.0)
-			if a.ap and BACK.has(a.type):
+			if a.ap and playing.has(a.type):
+				playing[a.type].before()
 				a.ap.advance(dt)
-				if up > 0.0: _nod(n.find_children("*", "Skeleton3D", true, false)[0], -0.50 * up)
+				playing[a.type].hold = move_toward(playing[a.type].hold, 0.4 if step > 0.15 else 1.0, dt * 4.0)
+				_perform(a.type, dt)
 	if OS.get_environment("LANDSTALKER_GODOT_RIDES") != "" and not lead.is_empty() and hero.visible:      # test aid: him against the platform under him, as drawn
 		for b in actors:
 			if b.type != 21 or not b.node.visible: continue
 			var d: Vector3 = (hero.global_position - b.node.global_position) * CELL
 			if absf(d.x) < 16.0 and absf(d.z) < 16.0 and absf(d.y) < 7.0: print("ride: %d nr %d  off %.1f %.1f  high %.2f  %s %s" % [int(f), b.i, d.x, d.z, d.y, clip, "air" if not grounded else ""])
+	if room == 142 and flyer:                 # she is small and dark: a little light of her own in the talks
+		if fay == null or not is_instance_valid(fay):
+			fay = OmniLight3D.new()
+			fay.light_color = Color(1.0, 0.92, 0.82)
+			fay.omni_range = 1.5
+			stage.add_child(fay)
+		fay.visible = flyer.visible and fly_mode == "hover"
+		var by := cam.global_position - flyer.global_position
+		fay.global_position = flyer.global_position + Vector3(0, 0.5, 0) + Vector3(by.x, 0.25, by.z).normalized() * 0.85
+		fay.light_energy = 1.1
 	if glow and not actors.is_empty(): glow.position = _at(actors[0].pos.x + 14, actors[0].pos.y + 18, actors[0].pos.z + 44)
 
 # ---- the guards crumble (user 2026-12-24: 'cooler, wenn die Statuen zerfallen wuerden statt runterzuplumpsen') ------------------
@@ -784,14 +820,102 @@ func _aside(a: Dictionary) -> Vector3:
 	if room != 142 or not BACK.has(a.type): return Vector3.ZERO
 	return BACK[a.type] * (1.0 - smoothstep(8236.0, 8300.0, f))
 
-func _nod(sk: Skeleton3D, by: float) -> void:      # + = looks down
-	var i := sk.find_bone("Head")
-	var g := sk.get_bone_global_pose(i)
-	sk.set_bone_global_pose(i, Transform3D(Basis(Vector3.RIGHT, by) * g.basis, g.origin))
+# ---- acting (user 2026-12-24: 'dass die Charaktere keine Mimik oder Gestik haben'; 'Nigel und Friday sollten sich auch ansehen und nicht stur nach vorne') -----------------------------
+# [frame of the film, who, {look = whom or which place, turn = how far the body turns there too, mood = keys of the face, do = [gesture, seconds]}]; what a cue does not name stays as it was, 'mood' replaces the whole mood
+const Acting := preload("res://acting.gd")
+const FRI := 63                           # her entity in the original
+const OLD := 1
+const KAYLA := 105
+const WALLY := 106
+const INK := 82
+const NAMED := {"nigel": 0, "friday": FRI, "kayla": KAYLA, "wally": WALLY, "ink": INK, "Owner": OLD}
+const UPSET := {"Brows up": 1.0}
+const ANGRY := {"Brows down": 1.0, "Determined": 0.75}
+const CUES := {142: [
+	[4990, OLD, {"look": 0, "mood": {"Smile": 0.5}}], [4990, 0, {"look": OLD}],
+	[5119, OLD, {"do": ["laugh", 1.5]}], [5250, OLD, {"do": ["yes", 1.2]}], [5389, 0, {"do": ["fist", 1.7]}],
+	[5545, OLD, {"mood": {"Smile": 0.5, "Brows up": 1.0}}], [5640, OLD, {"mood": {"Smile": 0.6}, "do": ["laugh", 1.4]}], [5790, OLD, {"do": ["yes", 1.2]}], [5895, OLD, {"do": ["laugh", 1.5]}],
+	[6066, OLD, {"look": FRI, "mood": UPSET}], [6076, 0, {"look": FRI, "turn": 0.8}], [6060, FRI, {"look": 0, "turn": 1.0, "mood": UPSET}],
+	[6091, 0, {"mood": {"Gasp": 0.85}, "do": ["shock", 1.7]}], [6190, 0, {"mood": {}}],
+	[6213, FRI, {"do": ["plead", 1.8]}], [6326, 0, {"do": ["shrug", 1.7]}],
+	[6424, KAYLA, {"look": 0}], [6436, WALLY, {"look": 0}], [6448, INK, {"look": 0}],
+	[6560, FRI, {"look": KAYLA, "turn": 0.6}], [6600, 0, {"look": KAYLA, "turn": 0.7}], [6610, OLD, {"look": KAYLA, "turn": 0.6}], [6600, KAYLA, {"turn": 1.0}], [6606, WALLY, {"turn": 1.0}], [6612, INK, {"turn": 1.0}],
+	[6655, KAYLA, {"mood": {"Brows down": 0.8}, "do": ["demand", 2.6]}], [6822, KAYLA, {"do": ["fist_left", 1.5]}],
+	[6880, WALLY, {"look": KAYLA}], [6911, WALLY, {"look": 0, "do": ["threat", 1.5]}], [6970, INK, {"look": 0}], [6994, INK, {"do": ["yes", 1.3]}], [6915, KAYLA, {"mood": {"Smile": 0.9}}],
+	[7066, FRI, {"look": 0, "turn": 1.0, "mood": UPSET}], [7090, 0, {"look": FRI, "turn": 0.75}], [7090, OLD, {"look": FRI, "turn": 0.0, "do": ["duck", 6.0]}],
+	[7085, FRI, {"do": ["beat", 2.2]}], [7300, FRI, {"do": ["spread", 2.4]}], [7330, 0, {"do": ["chin", 3.0]}], [7480, OLD, {"look": 0}],
+	[7560, FRI, {"do": ["plead", 4.0]}], [7600, OLD, {"look": FRI, "do": ["duck", 6.0]}],
+	[7828, 0, {"mood": {"Gasp": 0.5}, "do": ["shock", 1.8]}], [7850, 0, {"mood": {}}], [7840, OLD, {"look": 0}],
+	[7954, KAYLA, {"mood": {"Brows down": 1.0}, "do": ["fist_left", 2.2]}], [7962, 0, {"look": KAYLA, "turn": 0.7}], [7966, FRI, {"look": KAYLA, "turn": 0.6}], [7966, OLD, {"look": KAYLA, "turn": 0.4}],
+	[8010, WALLY, {"look": KAYLA}], [8020, INK, {"look": KAYLA}], [8100, KAYLA, {"do": ["demand", 1.9]}], [8150, WALLY, {"look": 0, "do": ["threat", 1.3]}],
+	[8226, KAYLA, {"look": null, "turn": 0.0}], [8226, WALLY, {"look": null, "turn": 0.0}], [8226, INK, {"look": null, "turn": 0.0}],
+	[8300, FRI, {"look": 0, "turn": 1.0}], [8310, 0, {"look": FRI, "turn": 0.5}], [8326, FRI, {"do": ["come", 0.75]}],
+	[8400, 0, {"look": null, "turn": 0.0, "mood": {"Determined": 0.5}}], [8420, 0, {"do": ["fist", 1.4]}], [8640, 0, {"mood": {}}],
+	[8420, OLD, {"look": 0, "mood": UPSET}],
+	[8912, KAYLA, {"mood": {"Smile": 1.0}, "do": ["proud_laugh", 2.4]}],
+	[9040, FRI, {"look": 0, "turn": 1.0, "mood": {"Smile": 1.0}}], [9130, 0, {"look": FRI, "turn": 0.72}],
+	[9172, FRI, {"do": ["laugh", 1.7]}], [9305, 0, {"do": ["no", 0.9]}], [9385, 0, {"do": ["beat", 1.9]}], [9320, FRI, {"mood": {}}], [9515, 0, {"do": ["chin", 1.5]}],
+	[9591, FRI, {"mood": ANGRY, "do": ["hips", 2.8]}], [9751, 0, {"do": ["thumb", 1.2]}], [9830, 0, {"do": ["point", 2.4]}], [9790, FRI, {"mood": {}}],
+	[10000, FRI, {"look": Vector3(480, 470, 20), "turn": 0.7, "mood": UPSET}], [10010, FRI, {"do": ["shrug", 2.2]}], [10080, FRI, {"look": 0, "turn": 1.0}],
+	[10119, 0, {"mood": {"Gasp": 0.7}, "do": ["shock", 1.5]}], [10170, 0, {"mood": ANGRY}], [10222, 0, {"do": ["spread", 4.6]}],
+	[10560, 0, {"mood": {}}], [10590, FRI, {"do": ["shrug", 2.2]}], [10735, FRI, {"mood": {"Smile": 0.7}, "do": ["yes", 1.4]}], [10700, 0, {"do": ["chin", 2.3]}],
+	[10846, 0, {"do": ["fist", 1.9]}], [10986, 0, {"do": ["thumb", 2.4]}],
+	[11225, FRI, {"mood": {"Brows down": 0.6}, "do": ["away", 1.3]}], [11310, FRI, {"mood": {"Smile": 0.8}, "do": ["come", 1.6]}],
+	[11443, 0, {"mood": ANGRY, "do": ["spread", 2.4]}], [11600, 0, {"do": ["thumb", 1.4]}], [11690, 0, {"look": null, "turn": 0.0, "mood": {}}]],
+	143: [[11780, FRI, {"mood": {"Smile": 1.0}}], [12020, 0, {"look": FRI, "mood": {"Determined": 0.6}}], [12030, FRI, {"look": 0, "turn": 0.55}], [12110, FRI, {"do": ["laugh", 1.8]}], [12190, 0, {"look": null, "mood": {"Resting face": 0.4}}], [12260, FRI, {"look": null, "turn": 0.0}], [12420, 0, {"mood": {}}]]}
 
-func _looks_up(a: Dictionary) -> float:
-	if room != 142 or not BACK.has(a.type): return 0.0
-	return smoothstep(6640.0, 6668.0, f) * (1.0 - smoothstep(8226.0, 8240.0, f))
+func _acts(who: int, n: Node) -> bool:
+	if not who in [0, FRI, OLD, KAYLA, WALLY, INK, 11, 12, 13, 79, 80]: return false
+	var a = Acting.new()
+	if not a.setup(n): return false
+	playing[who] = a
+	return true
+
+func _cues() -> void:
+	if cue == 0:
+		order = CUES.get(room, []).duplicate()
+		order.sort_custom(func(x, y): return x[0] < y[0])
+	while cue < order.size() and order[cue][0] <= f:
+		var q: Array = order[cue]
+		cue += 1
+		if not stands.has(q[1]): stands[q[1]] = {"look": null, "turn": 0.0}
+		var s: Dictionary = stands[q[1]]
+		for k in ["look", "turn"]:
+			if q[2].has(k): s[k] = q[2][k]
+		if not playing.has(q[1]): continue
+		if q[2].has("mood"): playing[q[1]].mood = q[2].mood
+		if q[2].has("do") and f - q[0] < 40.0:
+			playing[q[1]].play(q[2].do[0], q[2].do[1], _spot(s.look))
+
+func _spot(whom) -> Vector3:              # the face of him who is looked at, in the world
+	if whom == null: return Vector3.INF
+	if whom is Vector3: return _at(whom.x, whom.y, whom.z)
+	if not playing.has(whom) or playing[whom].sk == null: return Vector3.INF
+	var sk_: Skeleton3D = playing[whom].sk
+	return sk_.global_transform * (sk_.get_bone_global_pose(playing[whom].head).origin + Vector3(0, 1.0 if whom == FRI else 3.6, 0))
+
+func _turned(who: int, face: float, _n: int) -> float:      # the body turns towards whom it looks at, the head does the rest
+	var s: Dictionary = stands.get(who, {})
+	if s.is_empty() or s.look == null or s.turn <= 0.0: return face
+	var to := _spot(s.look)
+	if to == Vector3.INF or not playing.has(who): return face
+	var d: Vector3 = to - playing[who].sk.global_position
+	return lerp_angle(face, atan2(d.x, d.z), s.turn)
+
+func _perform(who: int, dt: float) -> void:
+	var a = playing[who]
+	var s: Dictionary = stands.get(who, {})
+	a.look = _spot(s.get("look", null)) if not s.is_empty() else Vector3.INF
+	if s.is_empty() and who in [11, 12, 13, 79, 80] and not lead.is_empty():      # people in the street look after him who runs past
+		var to := _spot(0)
+		if to.distance_to(a.sk.global_position) < 9.0 and hero.visible: a.look = to
+	if a.look != Vector3.INF and who in [0, FRI] and cam:      # as on a stage: a little open towards the camera, so that the face is seen
+		var here: Vector3 = a.sk.global_position
+		var d: Vector3 = a.look - here
+		var to_cam := cam.global_position - here
+		var off := wrapf(atan2(to_cam.x, to_cam.z) - atan2(d.x, d.z), -PI, PI)
+		a.look = here + d.rotated(Vector3.UP, clampf(off * 0.4, -0.30, 0.30))
+	a.after(dt)
 
 func _who(i: int) -> Dictionary:
 	for a in actors:
@@ -926,12 +1050,19 @@ func _update_bird(dt: float) -> void:
 	bird.node.position = Vector3(2.4 * sin(t * 0.4), up / CELL, 0)
 	bird.node.rotation = Vector3(0.05 * sin(t * 0.9), PI, bank)
 	var x: Transform3D = bird.node.transform
-	if bird.rider: _ride(t)
+	for who in [0, FRI]:
+		if playing.has(who): playing[who].before()
+	if bird.rider:
+		_ride(t)
+		if playing.has(0): _perform(0, dt)
 	if mate.get("node") != null:
 		mate.node.visible = true
 		var k := smoothstep(0.0, 1.0, t / 2.0)
 		mate.node.position = x.origin + Vector3(-2.0 - 3.0 * (1 - k), 4.6 + 0.25 * sin(t * 3.0), -1.4 + 0.5 * sin(t * 0.8))
-		mate.node.rotation.y = PI - 0.45
+		mate.node.rotation.y = _turned(FRI, PI - 0.45, 0)
+		if playing.has(FRI):
+			mate.ap.advance(dt)
+			_perform(FRI, dt)
 	for c in bird.clouds:
 		c.position.z += dt * 20.0
 		if c.position.z > 60.0: c.position.z -= 210.0
@@ -956,6 +1087,8 @@ func _update_eye(dt: float) -> void:
 	var K: Array = SHOTS[room]
 	var i := 0
 	while i < K.size() - 1 and f >= K[i + 1][0]: i += 1
+	if i != shot_i and i > 0 and K[i][0] - K[i - 1][0] <= 1: eye = {}      # a cut
+	shot_i = i
 	var p: Array = K[i]
 	var q: Array = K[mini(i + 1, K.size() - 1)]
 	var k := smoothstep(0.0, 1.0, clampf((f - p[0]) / maxf(q[0] - p[0], 1.0), 0.0, 1.0))
@@ -1012,6 +1145,13 @@ func _update_words() -> void:
 			for k in pages.size():
 				if at >= pages[k][0] * squeeze: page = k
 			label_.text = pages[page][1]
+			if page_ != "%d %d" % [now, page]:      # the mouth of the speaker starts with the line
+				page_ = "%d %d" % [now, page]
+				var ends: float = pages[page + 1][0] * squeeze if page + 1 < pages.size() else minf(room_for, start * squeeze)
+				for who in NAMED:
+					if not s[1][page] in SPEAK[who] or not playing.has(NAMED[who]): continue
+					playing[NAMED[who]].say(pages[page][1].trim_prefix(_speaker(s[1][page])), (ends - pages[page][0] * squeeze) / RATE)
+					playing[NAMED[who]].said = maxf(0.0, at - pages[page][0] * squeeze) / RATE
 			label_.visible_characters = int((at - pages[page][0] * squeeze) / (1.35 * squeeze))
 			var vs := get_viewport().get_visible_rect().size
 			var w := minf(vs.x - 80.0, 860.0)
