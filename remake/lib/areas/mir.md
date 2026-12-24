@@ -10,7 +10,7 @@ Flags set on this way: 22.5 22.6 22.7 (Mir's questions) 3.1 (bridge 752 -> 753) 
 **Next step:** the lead opens the area ("mir" in OPEN of godot/areas.gd); the way there needs 458 / 461 / 466 (not built) or the test start.
 - Changes in shared files (second session): robot.gd (god stays, walks in by himself, `fight` `way` `exit` `pad` `use` `life` `mortal`, STRICT, TRACE), climb.gd (`edge` of a ladder), dungeon.gd (a falling enemy waits above his head instead of sticking in him: 772), first session: acts.gd (PEOPLE a var, `_command`), training.gd (extends climb.gd), dungeon.gd (`key_door`), hud.gd + hud_icons.py (Garlic), village.gd + slots.gd (a record made in a dungeon).
 - outdoor_room.py: EXTRA[465], EXTRA[475], `cells` (cells by hand), SHOWN + 458 464 465 475.
-- New models waiting for the user's OK: `mir_tower/` Mir_Tower (its crown of merlons is ours, the drawing ends below it), `mir_things/` Torch, Key_Door, Barrier, Garlic, Purple_Jewel, Holy_Sign, Curtain, Rug, Shelf_32, Shelf_48, Shelf_80. Miro = Nigel's own model.
+- New models, user OK 2026-12-24 ('Neue Modelle freigegeben'), in git: `mir_tower/` Mir_Tower (its crown of merlons is ours, the drawing ends below it), `mir_things/` Torch, Key_Door, Barrier, Garlic, Purple_Jewel, Holy_Sign, Curtain, Rug, Shelf_32, Shelf_48, Shelf_80. Miro = Nigel's own model.
 - Scratch `~/Project-Friday-Test/lktest/raeume_agenten/mir/arbeit`: `bau.sh ROOM ..` (NOREAD=1 = build only), `bild.sh NAME ROOM YAW PITCH DIST [START] [FLAGS]`, `rf.sh NAME ROOM START FLAGS JOBS` (robot, short print), `lauf.sh` (job files), `karte.py ROOM ..` (cell map as text), `paare.py` (contact sheet), `klassik.sh` (the original), `verhalten.txt` (all programs).
 - robot: his START is a corner of a cell (+0.5); a gap of cells that are not in the map (void) is a wall at every height.
 
@@ -25,7 +25,7 @@ Flags set on this way: 22.5 22.6 22.7 (Mir's questions) 3.1 (bridge 752 -> 753) 
 - Jump: 28 high (JumpAcceleration $00400C): a block of 32 must not be climbed from the floor (`_too_high`).
 - 752 / 753: the pit falls through 750 into 756 on to the platform with the mummies: the only way to the switch of flag 3.1.
 - 777: the stair to 778 begins two steps high: the crate that falls when the mummies are down is the missing step.
-- 761: the chest stands sunk in a pit and leaves him two units; here it may also be opened from the edge.
+- 761: the chest stands sunk in a pit and leaves him two units; here it may also be opened from the edge (user OK 2026-12-24).
 - 763: the door from 761 opens on to a ledge one cell deep: he comes in with fewer steps (mir.gd `_read_room`).
 - Shop price = item table $029304 x modifier / 16 (GetItemShopSellPrice); 775 has $10.
 - Ways down in the floor (773 778 782 784) are shut by yellow platforms until the enemies are down: `_exits` in mir.gd counts them only when he stands down in the hole (before, one could walk out of Mir's fight over the lid).

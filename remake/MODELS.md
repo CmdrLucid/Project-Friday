@@ -1008,3 +1008,9 @@ FINAL = with material, approved by the user.
 - **Massan_M** (`tools/mirror_glb.py`): Massan_D mirrored, two houses of Gumi. **Castle_Front, Block_Wall, Pale_Slab** (`recipes/castle_front.py`): Mercator castle from the garden. User OK 2026-12-24, in git.
 - **Castle_Court, Court_Seat** (`recipes/castle_court.py`): left court of Mercator castle (32), measured on picture 32. User OK 2026-12-24, in git.
 - In git since 2026-12-24 too: **Wally**, **Ink**, **Mushroom_Green / _Red / _Black** (waddle), and Nigel, Kayla, old man, Friday with their moving faces.
+
+## Things of the four areas of 2026-12-24 (user OK 2026-12-24: 'Neue Modelle freigegeben', in git)
+- `recipes/thieves_things.py` (rooms 183 to 226): Lithograph, Body, Platform_Plank, Wall_Candle, Raft_Dock, Dark_Mouth, Treasure_Gate + _Slab.
+- `recipes/kerker_things.py` (crypt 646 to 659, dungeon, tower 35): Bowl_Fire / _Cold, Armlet, Fireball, Hatch_Shut / _Open (trap door of 667), Far_Pine, Ladder_Tower, Shackles, Throne_Pit.
+- `recipes/mir_things.py` (750 to 784): Torch, Key_Door, Barrier, Garlic, Purple_Jewel, Holy_Sign, Curtain, Rug, Shelf_32 / _48 / _80; `recipes/mir_tower.py`: Mir_Tower from outside (475; the crown of merlons is ours, the drawing ends below it).
+- References per room: `lib/areas/thieves.md`, `kerker.md`, `mir.md`; contact sheets original | remake `lktest/raeume_agenten/*/AKTUELL_*.png` (local).

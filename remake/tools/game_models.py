@@ -84,6 +84,10 @@ FILES += [N + 'monsters/Golem_Green_Shards.glb']      # the guards of Jypta crum
 FILES += ['castle_front/%s.glb' % f for f in ('Castle_Front', 'Block_Wall', 'Pale_Slab')] + ['castle_court/%s.glb' % f for f in ('Castle_Court', 'Court_Seat')]
 FILES += [N + 'castle_folk/Kayla_Bath.glb', N + 'massan_homes/Massan_M.glb', N + 'wally/Wally.glb', N + 'ink/Ink.glb']
 FILES += ['mushroom_buds/Buds_%s.glb' % c for c in ('Green', 'Red', 'Black')] + [N + 'monsters/Mushroom_%s.glb' % c for c in ('Green', 'Red', 'Black')]
+# the four areas of 2026-12-24: thieves' hideout, crypt and dungeon of Mercator, Mir Tower (user: 'Neue Modelle freigegeben'); the rooms themselves follow the ROM's map and stay local
+FILES += ['thieves_things/%s.glb' % f for f in ('Body', 'Dark_Mouth', 'Lithograph', 'Platform_Plank', 'Raft_Dock', 'Treasure_Gate', 'Treasure_Gate_Slab', 'Wall_Candle')]
+FILES += ['kerker_things/%s.glb' % f for f in ('Armlet', 'Bowl_Cold', 'Bowl_Fire', 'Far_Pine', 'Fireball', 'Hatch_Open', 'Hatch_Shut', 'Ladder_Tower', 'Shackles', 'Throne_Pit')]
+FILES += ['mir_things/%s.glb' % f for f in ('Barrier', 'Curtain', 'Garlic', 'Holy_Sign', 'Key_Door', 'Purple_Jewel', 'Rug', 'Shelf_32', 'Shelf_48', 'Shelf_80', 'Torch')] + ['mir_tower/Mir_Tower.glb', 'hud/Garlic.png']
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
