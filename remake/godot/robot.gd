@@ -159,6 +159,7 @@ func tick(g) -> void:
 func _done(g, note: String) -> void:
 	if note != "": print("robot: %s%s in room %d at (%.1f, %.1f, %.0f)" % [note, jobs[0], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
 	jobs.pop_front()
+	if note.begins_with("FAIL") and OS.get_environment("LANDSTALKER_GODOT_STRICT") != "": jobs = ["say", "end"]      # a long way: the rest makes no sense
 	n = 0
 	stuck = 0
 	_steps(g, Vector2.ZERO, 0)

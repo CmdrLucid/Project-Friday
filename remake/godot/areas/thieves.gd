@@ -391,6 +391,11 @@ func _statue(n: Node3D) -> void:             # the golems stand here as dark glo
 
 func _ready() -> void:
 	super()
+	var c = cells.get(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)))
+	if c != null and not held and rail.is_empty() and not journey.has("stand") and not journey.has("lift") and pos.z > c[0] + 20.0:      # 195, 212: he came in on top of the ball or the gate that hangs in the doorway
+		pos.z = c[0]
+		prev_pos = pos
+		cam_z = pos.z
 	_tints()
 	if number == 226: _open_sea()
 
