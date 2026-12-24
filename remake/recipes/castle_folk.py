@@ -1,5 +1,5 @@
 """The people of the castle and the special ones, on lib/peoplekit.py after their sprites (2026-12-23, user: on my own; no larger drawings were at hand, named figures can be done again when he has some).  Same call as townsfolk.py.
-Soldier (type 50), Dexter (52), Arthur (110), Mir (124, also Cast), Moralis (128), Lara (118), Shopkeeper = the man with the eye patch (51), Dwarf (48), Gnome (132), Dwarf_Woman (72), Skeleton_Priest (123).  Writes game/near/castle_folk/."""
+Soldier (type 50), Dexter (52), Arthur (110), Moralis (128), Shopkeeper = the man with the eye patch (51), Dwarf (48), Gnome (132), Dwarf_Woman (72), Skeleton_Priest (123).  Writes game/near/castle_folk/.  Lara and Mir have recipes of their own since 2026-12-24 (lara.py, mir.py: after the drawings of the manual)."""
 import sys
 from pathlib import Path
 from math import sin, cos, pi, tau, radians, exp, sqrt
@@ -134,42 +134,6 @@ def moralis():
     boots('8a5420', '2a1608', 'b5762e')
 
 
-# ---- Lara, the princess ---------------------------------------------------------------------------------------------------------------------------------------------------
-def lara():
-    people(skin='f2b888', warm='e29068', shade='b8754a', deep='6a3420', skull=pe.WOMAN, lean=.2)
-    head(dict(iris=BLUE, tilt=.45, low=.50, high=.78, lashes=True, big=1.26), dict(tint='3f78c8', z=27.35, r=.14, inner=.12, outer=.0, arch=.42), 'fine', 'smile', 'c0605a', 'elf', None, 1.65, .7)
-    h, hl, hd = '58a4f0', 'a8d4ff', '2f66b8'
-    shell(h, lambda t: 29.2 if abs(t) < 24 else 29.2-(abs(t)-24)*.12 if abs(t) < 66 else 23.4, .9, 13, tips=.6, crown=V((.5, -.4, 32.4)))
-    mane(h, (-172, -146, -120, 172, 146, 120), 14.6, 1.65, .9, wave=.6, flare=.6, dark=hd, light=hl)
-    fringe(h, [(-3.3, 25.6), (-2.1, 27.2), (-.6, 27.0), (.9, 27.6), (2.5, 27.0), (3.9, 24.6)], .95, V((.5, -2.0, 32.5)), hl)
-    sculpt.group = 'Hair'
-    line('e8a04a', [(*pe.scalp(t, .42, 24.5, 1.22), .50, .22) for t in (-150+300*i/30 for i in range(31))], Z, 9, 1)
-    trunk_shape(.84, .80, chest=1.25)
-    shirt(pe.tone['skin'], 11.2, fold=0)
-    sculpt.group = 'Shirt'                                # top without straps
-    n = 44; rows = [[sculpt.vertex(around(tau*j/n, 13.6+3.6*i/8+(.28*cos(2*tau*j/n) if i == 8 else 0), .16), '4a94e8', .86+.14*i/8) for j in range(n)] for i in range(9)]
-    rows = [[sculpt.vertex(around(tau*j/n, 13.6, -.05), '2f66b8') for j in range(n)]]+rows+[[sculpt.vertex(around(tau*j/n, 17.2, -.05), '2f66b8') for j in range(n)]]
-    sculpt.mesh.surface(rows)
-    for z in (13.6, 17.2): line('2f66b8', [(*around(tau*j/40, z+(.28*cos(2*tau*j/40) if z > 15 else 0), .18), .16, .13) for j in range(41)], Z, 7, 1)
-    belt('24202c', 'd9a640', 12.2, .75, .18)
-    sculpt.group = 'Pelvis'; body('2f66b8', [(9.0, 0, .6, 0, 0), (9.05, 0, .6, 2.9, 2.5), (10.4, 0, .6, 3.55, 2.9), (11.8, 0, .55, 3.6, 2.95), (11.9, 0, .55, 0, 0)], 28)
-    for s in sides:
-        sculpt.group = 'Trousers%d' % s; x = 2.0*s
-        line(pe.tone['skin'], [(x*.95, .7, 11.4, 0), (x*.95, .7, 10.4, 1.7, 1.95), (x, .55+.15*s, 8.6, 1.62, 1.8), (x*1.08, .35+.3*s, 7.0, 1.38, 1.5), (x*1.15, .41+.45*s, 5.4, 1.42, 1.6), (x*1.18, .41+.48*s, 4.9, 0)], X, 20, 3)
-    sculpt.group = 'Skirt'
-    def strip(c, t0, t1, low, d, w1=1.25):
-        g = []
-        for i in range(13):
-            v = i/12; row = []
-            for j in range(13):
-                t = t0+(t1-t0)*j/12; p = around(t, 11.9, d); q = V((sin(t)*(4.1+w1*v), .55-cos(t)*(3.5+w1*v), 11.9+(low-11.9)*v)); row.append(p.lerp(q, min(1, v*2))+V((sin(t), -cos(t), 0))*.22*sin(5*t)*v)
-            g.append(row)
-        patch(c, g, lambda a, b: .88+.12*sin(b*14)); patch(c, [[q-V((sin(t0+(t1-t0)*k/12), -cos(t0+(t1-t0)*k/12), 0))*.16 for k, q in enumerate(r_)][::-1] for r_ in g], lambda a, b: .6)
-    strip('4a94e8', -.62, .62, 4.4, .25); strip('3a3644', pi-1.45, pi+1.45, 2.6, .25, 1.9)
-    arms(None, 'bare', r=.80)
-    boots('8a5420', '2a1608', 'c08a44')
-
-
 # ---- SHOPKEEPER (type 51; ENTITIES.md calls him madame_yard; he stands in the shop of Mercator 678, the inns 668 / 704 and at Madame Yard's door 680): user: the man with the eye patch -----------------------------------------------
 def shopkeeper():
     people(skin='d9905a', warm='c47446', shade='8f5228', deep='43210f', lean=.7, wide=.97, jaw=1.03)
@@ -290,54 +254,14 @@ def bone_priest():
     boots('6a4020', '1a0e06')
 
 
-# ---- Mir, the wizard of the tower: wide floppy hat, fur round the shoulders, face in the shadow -----------------------------------------------------------------------------------------------
-def mir():
-    people(skin='4a4448', warm='5e5458', shade='2c282c', deep='141214', lean=1.)
-    head(dict(iris=('5a1040', 'ff4aa8', 'ffd0ea'), tilt=.45, low=.36, high=.44, white='2a1c26', lash='141214', lid=.36), dict(tint='8a8f92', z=26.9, r=.42, inner=-.30, outer=.35, arch=.10), 'man', None, None, None)
-    t, tl, td = '4f7a7a', '7da5a2', '2c4848'
-    sculpt.group = 'Hat'
-    def brim(a, r_, z_):
-        w = 1+.10*sin(2*a+.4); return V((r_*w*sin(a), -.4-r_*w*.94*cos(a), z_+.55*sin(2*a+1.2)*(r_/8.6)**2-1.1*(r_/8.6)**2*abs(sin(a))**2))
-    rows = [[sculpt.vertex(brim(tau*j/48, r_, z_), c, g) for j in range(48)] for r_, z_, c, g in ((4.3, 28.6, td, .5), (6.4, 28.3, td, .55), (8.5, 27.9, td, .7), (8.8, 28.1, tl, 1), (8.5, 28.35, t, 1), (6.4, 28.9, t, .95), (4.7, 29.4, t, .85), (4.5, 30.4, t, .9))]
-    sculpt.mesh.surface(rows)
-    line(t, [(0, -.3, 29.2, 0), (0, -.3, 29.4, 4.6, 4.5), (0, -.1, 31.0, 4.2, 4.2), (.2, .5, 33.4, 3.1, 3.2), (.5, 1.4, 35.6, 2.1, 2.2), (1.2, 2.9, 37.4, 1.4, 1.4), (2.2, 5.0, 37.6, .9, .9), (3.0, 6.8, 36.4, .5, .5), (3.2, 7.4, 35.4, 0)], X, 26, 4)
-    line('b5743a', [(4.75*sin(a), -.3-4.65*cos(a), 30.1, .55, .28) for a in (tau*i/36 for i in range(37))], Z, 10, 1); egg('f0c070', (0, -5.1, 30.1), (.8, .3, .7), n=14, r=9)
-    beard('8a8f92', 1.7, .8, 'b9bec0')
-    trunk_shape(1.02, .95)
-    sculpt.group = 'Robe'
-    body('8e8e92', [(.6, 0, .55, 0, 0), (.62, 0, .3, 5.7, 5.9), (6, 0, .5, 4.4, 4.1), (11.9, 0, .5, 3.6, 2.9), (16, 0, .35, 4.0, 3.1), (19.6, 0, .3, 3.8, 2.9), (19.7, 0, .3, 0, 0)], 32, lambda i, a, p, g: (p, .82+.18*sin(6*a)))
-    robe(t, .7, (6.9, 6.5), .50, td, td, 8, .35, 20.1, .45)
-    for z in (15.0, 12.4): sculpt.group = 'Robe'; line('d9a24a', [(*around(a, z, .30), .24, .16) for a in (-.6+1.2*i/14 for i in range(15))], Z, 8, 1)
-    sculpt.group = 'Cape'                                 # fur: three rows of tufts
-    import random; rnd = random.Random(8)
-    for r_, (z, n, d, L) in enumerate(((17.0, 26, 1.0, 3.2), (18.4, 24, 1.2, 3.0), (19.8, 20, .8, 2.8))):
-        for j in range(n):
-            a = tau*(j+.5*(r_ % 2))/n; p = around(a, min(z, 19.6), .2); e = around(a, max(12, z-L), d+.45*rnd.random()); e.z = z-L-.5*rnd.random()
-            lock([p+Z*.3, p.lerp(e, .35)+V((sin(a), -cos(a), 0))*(.55*d), p.lerp(e, .75)+V((sin(a), -cos(a), 0))*(.45*d), e], 1.05, ('e0a058', 'c47c34', 'f2c488')[(j+r_) % 3], .62, V((cos(a), sin(a), 0)), 8, 3, .5)
-    arms(t, 'wide', td, r=.84, hand='6a6468')
-    boots('b5743a', '4a2a14')
-
-
-def cast(r):
-    """Mir raises his right hand (sprite frames 4, 5): 60 frames, the hand is up from 18 to 40"""
-    from rigkit import play, V as Vv
-    k = r.k; q0 = dict(l=tuple(r.L0['.L']), lp=tuple(r.P0['.L']), r=tuple(r.L0['.R']), rp=tuple(r.P0['.R']))
-    A = r.key(**q0)
-    B = r.key(**dict(q0, r=tuple(V((-3.6, -4.2, 4.6))*k), rp=(-1, .2, -.6), chest=(-.05, 0, -.10), head=(-.03, 0, .10), l=tuple(r.L0['.L']+V((.8, .6, .5))*k)))
-    keys = [(0, A, 's'), (18, B, 's'), (24, dict(B, r=tuple(V((-3.9, -4.8, 5.2))*k)), 's'), (40, B, 's'), (60, A, 's')]
-    return lambda f: dress(r, r.solve(play(keys, f)), 0., (0, 0), None, (.02*sin(f*.2), .02*sin(f*.15)))
-
-
 figure = tb.figure
 def f(name, build, **k): figure(name, build, folder='castle_folk', **k)
 f('Soldier', soldier, own=own_castle, metal=METAL, walk=dict(swing=.8), shares={'Metal_Chest': .6})
 f('Dexter', champion('5f8a88', '9cbcb6', '2c4a4c', 'c98a4a', 'b0342c', 'd9685a', '1f5a44'), own=own_castle, metal=METAL, walk=dict(swing=.6, clear=.34), shares={'Metal_Helmet': .6})
 f('Arthur', champion('b52a2c', 'e0605a', '5a1216', 'd9b43c', '2f9a3c', '74cc5a', '6a1418'), own=own_castle, metal=METAL, walk=dict(swing=.6, clear=.34), shares={'Metal_Helmet': .6})
 f('Moralis', moralis, walk=dict(swing=.55, sway=1.2), stand=dict(look=.12), stride=.62, skirt_=(12.0, 2.6))
-f('Lara', lara, walk=dict(swing=.8, sway=1.3), skirt_=(11.9, 2.6))
 f('Shopkeeper', shopkeeper, walk=dict(swing=.9, sway=1.5), stand=dict(look=.12), skirt_=(12.0, 7.4), height=H*1.04)
 f('Dwarf', dwarf('b5742a', '6a3c14', 'b0342c', '6a3c14', '5a3418', '3f7a52', TAN), height=H*.78, walk=dict(sway=1.5, swing=1.0), stride=.9)
 f('Gnome', dwarf('a83a18', '3a3030', '2a7ac4', '34323a', '3a2820', '8a3c10', dict(skin='d9743a', warm='c25c2a', shade='8a3c18', deep='3a1a0c')), height=H*.78, walk=dict(sway=1.5, swing=1.0), stride=.9)
 f('Dwarf_Woman', dwarf('b5742a', '6a3c14', 'e0bc1c', '6a4a1c', '35a83a', '3f7a62', FAIR, True), height=H*.76, walk=dict(sway=1.6, swing=.9), stride=.85)
 f('Skeleton_Priest', bone_priest, walk=dict(swing=.3), stride=.45, skirt_=(12.0, .5))
-f('Mir', mir, walk=dict(swing=.35), stride=.45, skirt_=(12.0, .7), height=H*1.02, clips=lambda r: [('Cast', 60, cast(r))])

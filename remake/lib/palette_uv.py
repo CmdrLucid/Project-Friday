@@ -45,9 +45,9 @@ def order(path):
         im = d['images'][pic]
         if im.get('name', '') != 'Gouache' and not im.get('name', '').startswith('Gouache.') or 'bufferView' not in im: continue
         a = png_read(bytes(part[im['bufferView']])); h, w = a.shape[:2]; assert w % FIELD == 0 and h % FIELD == 0, path
-        got = {}
+        got = {}                                                         # clip: thinning the triangles can carry a corner a hair over the rim of the picture
         for k in coords:
-            c = d['accessors'][k]; v = V[c['bufferView']]; assert c['componentType'] == 5126 and v.get('byteStride', 8) == 8, path; o = c.get('byteOffset', 0); uv = np.frombuffer(bytes(part[c['bufferView']][o:o+c['count']*8]), '<f4').reshape(-1, 2).copy(); got[k] = (c, o, uv, np.floor(uv[:, 1]*h/FIELD).astype(int)*(w//FIELD)+np.floor(uv[:, 0]*w/FIELD).astype(int))
+            c = d['accessors'][k]; v = V[c['bufferView']]; assert c['componentType'] == 5126 and v.get('byteStride', 8) == 8, path; o = c.get('byteOffset', 0); uv = np.frombuffer(bytes(part[c['bufferView']][o:o+c['count']*8]), '<f4').reshape(-1, 2).copy().clip(0, 1-1e-6); got[k] = (c, o, uv, np.floor(uv[:, 1]*h/FIELD).astype(int)*(w//FIELD)+np.floor(uv[:, 0]*w/FIELD).astype(int))
         fields = {int(x) for g in got.values() for x in np.unique(g[3])}; cols = w//FIELD; why = ''
         if max(int(np.ptp(a[f//cols*FIELD:(f//cols+1)*FIELD, f % cols*FIELD+7:f % cols*FIELD+57].astype(int), 1).max()) for f in fields) > 12: why = 'pattern in a field'
         for k, users in coords.items():
