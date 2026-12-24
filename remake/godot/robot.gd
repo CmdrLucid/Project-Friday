@@ -6,7 +6,7 @@ extends RefCounted
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
 #   god          nothing hurts him any more, also in the next rooms      mortal       takes it back
-#   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start
+#   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
@@ -145,10 +145,13 @@ func tick(g) -> void:
 			g.health = g._max_hearts() * 256
 			g._show_hearts()
 			_done(g, "")
+		"use":                            # what lies on the quick button n (0 up, 1 = the thing of the place), as if pressed
+			g._quick(g._slot(int(arg)))
+			_done(g, "")
 		"fight":
 			var best = null
 			for f in g._fighters():
-				if g._down(f) or g._out(f): continue
+				if g._out(f) or f.get("calm", false) or f.get("health", 1) <= 0: continue
 				if best == null or Vector2(f.pos.x, f.pos.y).distance_to(at) < Vector2(best.pos.x, best.pos.y).distance_to(at): best = f
 			if best == null or n > (int(arg) if job.contains(":") else 3000):
 				_done(g, "all down after %d passes, hearts %.2f, " % [n, g._hud_values()[0]] if best == null else "FAIL ")

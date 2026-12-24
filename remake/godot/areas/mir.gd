@@ -354,7 +354,7 @@ func _try_talk() -> void:
 			var s: Array = SIGNS[number][k]
 			_ask_him(s[0], s[1], s[2], func(yes: bool):
 				if yes: _set_flag(s[3])
-				elif number == 751: temp["1.0"] = true)      # No: the gate behind him opens again
+				elif number == 751 and k < 2: temp["1.0"] = true)      # No: the gate behind him opens again (CSA_0088, 0089; not the third, CSA_008A)
 			return
 	super()
 
