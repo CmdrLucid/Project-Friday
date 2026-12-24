@@ -64,7 +64,7 @@ func _condition(n: int, d: Dictionary) -> bool:
 			18: return pos.z > 14.0 and grounded and not _on_raft(r)
 			16: return _on_raft(r) and grounded and absf(pos.x - r.pos.x) < 9.0 and absf(pos.y - r.pos.y) < 9.0
 			17: return grounded and vel.length() < 0.1
-			26: return floori(pos.x / 16.0) == 12 and grounded
+			26: return floori(pos.x / 16.0) == 24 and grounded      # TA_1A: Player_X = $24 (the map begins at 12): on the FIRST way to the raft they drift past
 	return super(n, d)
 
 func _raft_here() -> Dictionary:
@@ -117,7 +117,10 @@ func _scene(n: int, d: Dictionary) -> void:
 					on_raft = 1 if slot[1].on else 3
 					_put_flag(1, 0, true)
 				else: held = false)
-		36, 37, 38, 39: _tell(slot.get({36: 5, 37: 5, 38: 5, 39: 5}[n], d), LINES[n])
+		36, 37, 38, 39:
+			watch = n < 39
+			if n == 36: yaw_before = yaw
+			_tell(slot.get({36: 5, 37: 5, 38: 5, 39: 5}[n], d), LINES[n])
 		_: super(n, d)
 
 func _exits() -> void:
@@ -136,7 +139,14 @@ func _pack() -> Dictionary:
 	if sails == 1 and to_dun >= 0: j.from = "out183"
 	return j
 
+var watch := false                       # the camera turns to Kayla's raft: it passes in the south, behind the back of the usual view
+var yaw_before := 1000.0
 func _process(dt: float) -> void:
+	if yaw_before < 999.0 and slot.has(4):
+		var to := Vector2(slot[4].pos.x - pos.x, slot[4].pos.y - pos.y)
+		var want := rad_to_deg(atan2(-to.x, -to.y)) if watch or talk_mode != "" else yaw_before
+		yaw = rad_to_deg(lerp_angle(deg_to_rad(yaw), deg_to_rad(want), minf(1.0, dt * 2.5)))
+		if not watch and talk_mode == "" and absf(angle_difference(deg_to_rad(yaw), deg_to_rad(yaw_before))) < 0.02: yaw_before = 1000.0
 	super(dt)
 	for d in things:
 		if d.type == RAFT and d.has("node") and d.on:

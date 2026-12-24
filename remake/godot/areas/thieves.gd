@@ -91,9 +91,13 @@ func _headland(items: Array) -> void:      # 226: ground, trees and sea of the o
 		var n := _model(assets_base, {"file": "thieves_things/%s.glb" % f})
 		if n == null: continue
 		world.add_child(n)
-		n.position = _at(DOOR.x + 2.0, DOOR.y, DOOR.z)
+		n.position = _at(DOOR.x + 9.0, DOOR.y, DOOR.z)      # the broken rock stands out that far
 		n.rotation.y = PI / 2
 		if f == "Treasure_Gate_Slab": door_slab = n
+		for m in n.find_children("*", "MeshInstance3D", true, false):
+			for i in m.mesh.get_surface_count():
+				var a = m.mesh.surface_get_material(i)
+				if a is BaseMaterial3D and a.resource_name == "tgate_dark": a.cull_mode = BaseMaterial3D.CULL_DISABLED      # the dark behind the arch
 	if _flag("11.1"): door_slab.visible = false
 	else:
 		for y in [10, 11, 12]: cells[Vector2i(5, y)] = [64.0, true]
@@ -141,6 +145,9 @@ func _pack() -> Dictionary:
 	var j := super()
 	for k in ["rail", "lift", "stand"]: j.erase(k)
 	if stand_again: j.stand = [pos.x, pos.y, pos.z, facing]
+	if leaving == scene_file_path and to_dun < 0 and to_out <= 0:      # he was beaten: again the way he came in, also by the vine, the ladder or the lift
+		for k in ["rail", "lift"]:
+			if journey.has(k): j[k] = journey[k]
 	if to_rail != "": j.rail = to_rail
 	if lift_up: j.lift = true
 	return j
@@ -152,6 +159,13 @@ func _go(to: int, way := Vector2.ZERO) -> void:
 
 func _exits() -> void:
 	if held or not rail.is_empty() or leaving != "": return
+	if number == 224 and not _flag("4.1") and pos.x > data.exits[0].at[0] - 10.0 and talk_mode == "" and walk_left == 0 and armed:      # TA_17: the lithograph is still in its chest, they call him back (CSA_001F)
+		pos.x -= 6.0
+		facing = -PI / 2
+		_scene(31, {})
+		return
+	for e in data.exits:                    # to the south and east the way out begins one cell before the wall, the gate hangs behind that: shut is shut
+		if Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(Vector2(pos.x, pos.y)) and things.any(func(d): return d.door and d.on and not d.gone and absf(d.pos.x - e.at[0]) < 40.0 and absf(d.pos.y - e.at[1]) < 40.0 and absf(d.pos.z - e.z) < 24.0): return
 	super()
 
 # ---- ladders and the vine: climb.gd, over the edge of the picture into the next room -----------------------------------
@@ -228,6 +242,8 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	super(base, e)
 	if e.get("bare", false) and slot[int(e.i)].has("node"): slot[int(e.i)].node.get_child(0).visible = false
 	if int(e.type) == 113 and slot[int(e.i)].has("node"): slot[int(e.i)].node.get_child(0).position.y = float(e.tall)      # its zero is where he stands
+	if int(e.type) == 20 and number == 206: slot[int(e.i)].half = 12.0      # the way between the rolling balls is just as wide as he is (y 144 to 160); on the free stick of the remake it gets a little air
+	if int(e.type) == 73 and number == 216: slot[int(e.i)].half = 6.0        # the same: out over the pit it lies edge to edge with the stairs
 	if int(e.type) == 73 and not e.fly and slot.has(int(e.i)): slot[int(e.i)].grav = true      # 204: the spiked ball rolls after him too
 
 func _add_fighter(base: String, e: Dictionary) -> void:
@@ -261,6 +277,17 @@ func _show_foe(d: Dictionary, now: float) -> void:
 
 func _power(d: Dictionary) -> int:
 	return int(d.stats[1]) * 128 if d.kind == "foe" else super(d)
+
+# ---- the dead men of 210 and 221: he bends over them (message $0138) -------------------------------------------------------
+func _body_ahead() -> bool:
+	var front := Vector2(pos.x + sin(facing) * 18.0, pos.y + cos(facing) * 18.0)
+	return things.any(func(d): return d.type == 78 and absf(d.pos.x - front.x) < 14.0 and absf(d.pos.y - front.y) < 14.0 and absf(d.pos.z - pos.z) < 24.0)
+
+func _person_ahead() -> bool: return super() or _body_ahead()
+
+func _try_talk() -> void:
+	super()
+	if talk_mode == "" and _body_ahead(): _tell({}, {"lines": ["0138"]})
 
 # ---- conditions (ProcessTriggerAction, triggeractions.asm; there the map begins at 12) -------------------------------------
 func _condition(n: int, d: Dictionary) -> bool:
@@ -303,7 +330,11 @@ func _scene(n: int, d: Dictionary) -> void:
 		30: _water_gone()
 		102: _break_floor()
 		104: _tell({}, LINES[104], _show_lithograph)
+		31: _tell(slot.get(5, d), LINES[31])
 		113: _kayla_music()
+		116:
+			texts["058B"] = {"t": str(texts["058B"].t).replace("{Item}", "Lithograph")}
+			_tell(slot.get(5, d), LINES[116])
 		118: _tell(d, LINES[118], func(): _bag("lithograph", -1))
 		_:
 			if LINES.has(n): _tell(slot.get(5, d) if n == 103 else d, LINES[n])
@@ -329,6 +360,69 @@ func _process(dt: float) -> void:
 	if lid_t >= 0: _draw_lids()
 
 # ---- 203: the floor in the middle breaks away -------------------------------------------------------------------------------
+# ---- colours of this place: read on the original's pictures; the models are shared with other places -------------------------
+const TINT := {190: [Color(0.62, 0.77, 0.83), Color(0.90, 0.99, 1.0)], 191: [Color(0.62, 0.77, 0.83), Color(0.90, 0.99, 1.0)], 197: [Color.WHITE, Color(0.90, 0.99, 1.0)]}      # floor, wall in the light: slate blue in the cells and before the key door
+func _tints() -> void:
+	for m in world.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null: continue
+		for i in m.mesh.get_surface_count():
+			var o = m.get_surface_override_material(i)
+			if o is ShaderMaterial and m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name == "flow_nole":      # clearer than the river under King Nole's cave
+				o.set_shader_parameter("deep_c", Color(0.010, 0.190, 0.225))
+				o.set_shader_parameter("mid_c", Color(0.020, 0.330, 0.375))
+				o.set_shader_parameter("swell_c", Color(0.050, 0.430, 0.480))
+			if TINT.has(number) and o == null:
+				var a = m.mesh.surface_get_material(i)
+				if a is BaseMaterial3D and a.resource_name in ["th_floor", "th_block"]:
+					a = a.duplicate()
+					a.albedo_color = TINT[number][0 if a.resource_name == "th_floor" else 1]
+					m.set_surface_override_material(i, a)
+
+func _statue(n: Node3D) -> void:             # the golems stand here as dark glossy stone: deep green, blue black in the shade, hard white lights
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var a = m.mesh.surface_get_material(i)
+			if a is BaseMaterial3D:
+				a = a.duplicate()
+				a.albedo_color = Color(0.70, 0.76, 0.68)
+				a.roughness = 0.30
+				a.metallic_specular = 0.8
+				m.set_surface_override_material(i, a)
+
+func _ready() -> void:
+	super()
+	var c = cells.get(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)))
+	if c != null and not held and rail.is_empty() and not journey.has("stand") and not journey.has("lift") and pos.z > c[0] + 20.0:      # 195, 212: he came in on top of the ball or the gate that hangs in the doorway
+		pos.z = c[0]
+		prev_pos = pos
+		cam_z = pos.z
+	_tints()
+	if number == 226: _open_sea()
+
+func _open_sea() -> void:                    # 226: the water goes on to the horizon
+	for m in world.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null: continue
+		for i in m.mesh.get_surface_count():
+			var o = m.get_surface_override_material(i)
+			if o is ShaderMaterial and m.mesh.surface_get_material(i).resource_name.begins_with("flow_"):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+					st.set_normal(Vector3.UP)
+					st.set_uv(Vector2(0.5, 0.5))
+					st.add_vertex(Vector3(q.x * 9000.0, 0, q.y * 9000.0))
+				var n := MeshInstance3D.new()
+				n.mesh = st.commit()
+				n.material_override = o
+				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				world.add_child(n)
+				n.position = _at(0, 0, -9.0 * 16.0 - 19.5)
+				return
+
+func _add_person(base: String, e: Dictionary) -> void:
+	super(base, e)
+	if int(e.type) == 119 and slot.has(int(e.i)): _statue(slot[int(e.i)].node)
+
 const HOLE := [8, 8, 14, 15]
 func _open_floor() -> void:
 	for x in range(HOLE[0], HOLE[2]):

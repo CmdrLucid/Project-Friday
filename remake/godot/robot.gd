@@ -1,6 +1,7 @@
 extends RefCounted
 # Test aid LANDSTALKER_GODOT_ROBOT: plays by commands instead of fixed passes, through any number of rooms (the rest of the list travels as meta data of the root).  Separated by ";":
 #   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 500 passes
+#   run:x,y      like go, but takes a step at once by jumping: stairs against the clock
 #   door:x,y     like go, done as soon as he leaves the room
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
@@ -8,7 +9,7 @@ extends RefCounted
 #   strict       from now on the first FAIL closes the game
 #   god          nothing hurts him any more
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
-#   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls
+#   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # Texts are clicked away by themselves.  Every room change is printed.
 var jobs: Array = []
@@ -50,7 +51,7 @@ func tick(g) -> void:
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("%s_%02d.png" % [film[0], film[3] / film[1]]))
 	if g.leaving != "" and gone != g.get_instance_id():
 		gone = g.get_instance_id()
-		if not jobs.is_empty() and jobs[0].begins_with("door:"): _done(g, "")
+		if not jobs.is_empty() and (jobs[0].begins_with("door:") or jobs[0].begins_with("out:")): _done(g, "")
 	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
 		_steps(g, Vector2.ZERO, 0)
 		stuck = 0
@@ -74,7 +75,7 @@ func tick(g) -> void:
 	n += 1
 	var at := Vector2(g.pos.x, g.pos.y)
 	match what:
-		"go", "jump":
+		"go", "jump", "run":
 			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
 			if to.length() < 3.0 and g.grounded:
 				_done(g, "")
@@ -85,7 +86,7 @@ func tick(g) -> void:
 			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
 			last = at
 			var b := 0
-			if g.grounded and (what == "jump" and n == 4 or stuck > 6 and stuck % 16 < 3): b = 1
+			if g.grounded and (what == "jump" and n == 4 or stuck > 6 and stuck % 16 < 3 or what == "run" and stuck > 0 and stuck % 5 < 3): b = 1
 			_steps(g, to if to.length() >= 2.0 else Vector2.ZERO, b)
 		"leap":                           # leap:x,y,line: runs there and takes off when his way crosses the line (y, or x when it begins with x) in cells
 			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
@@ -101,6 +102,9 @@ func tick(g) -> void:
 		"push":
 			_steps(g, {"N": Vector2(0, -1), "E": Vector2(1, 0), "S": Vector2(0, 1), "W": Vector2(-1, 0)}[arg.get_slice(",", 0)], 0)
 			if n >= int(arg.get_slice(",", 1)): _done(g, "")
+		"out":                            # out:W  pushes until he leaves the room (ladders)
+			_steps(g, {"N": Vector2(0, -1), "E": Vector2(1, 0), "S": Vector2(0, 1), "W": Vector2(-1, 0)}[arg], 0)
+			if n > 2000: _done(g, "FAIL ")
 		"act":
 			_steps(g, Vector2.ZERO, 3 if n < 3 else 0)
 			if n > 12 and not g._load_busy(): _done(g, "")
@@ -118,9 +122,11 @@ func tick(g) -> void:
 			if n >= int(arg): _done(g, "")
 		"when":
 			_steps(g, Vector2.ZERO, 0)
-			var w := Array(arg.split(",")).map(func(v): return float(v))
-			if g.slot.has(int(w[0])) and g.slot[int(w[0])].pos.distance_to(Vector3(w[1] * 16.0, w[2] * 16.0, w[3])) <= w[4]: _done(g, "")
-			elif n > 3000: _done(g, "FAIL ")
+			var all := Array(arg.split("+")).all(func(q):
+				var w := Array(q.split(",")).map(func(v): return float(v))
+				return g.slot.has(int(w[0])) and g.slot[int(w[0])].pos.distance_to(Vector3(w[1] * 16.0, w[2] * 16.0, w[3])) <= w[4])
+			if all: _done(g, "")
+			elif n > 12000: _done(g, "FAIL ")
 		"kill":
 			for f in g._fighters():
 				if job.contains(":") and f.get("i", -1) != int(arg): continue      # kill:n = only number n of the room
@@ -163,7 +169,7 @@ func tick(g) -> void:
 func _done(g, note: String) -> void:
 	if note != "": print("robot: %s%s in room %d at (%.1f, %.1f, %.0f)" % [note, jobs[0], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
 	jobs.pop_front()
-	if strict and note.begins_with("FAIL"): g.get_tree().quit()
+	if note.begins_with("FAIL") and not note.contains("fight") and (strict or OS.get_environment("LANDSTALKER_GODOT_STRICT") != ""): jobs = ["say", "end"]      # a long way: the rest makes no sense
 	n = 0
 	stuck = 0
 	_steps(g, Vector2.ZERO, 0)

@@ -43,7 +43,7 @@ if E and not MOAT:                                            # rock behind the 
     for e in E:
         if e["zt"] - e["zf"] > 12: a, b = V3(e["a"]), V3(e["b"]); d_ = (b - a).normalized(); o_ = V3((-d_.y, d_.x, 0)) * 9.0; a, b = a + o_ - d_ * 9, b + o_ + d_ * 9; P.face([V3((a.x, a.y, e["zf"])), V3((b.x, b.y, e["zf"])), V3((b.x, b.y, e["zt"] - .8)), V3((a.x, a.y, e["zt"] - .8))], [(u / 128, v / 128) for u, v in ((a.x + a.y, e["zf"]), (b.x + b.y, e["zf"]), (b.x + b.y, e["zt"]), (a.x + a.y, e["zt"]))], rb)
 if not DOCKS:                                                # user 2026-12-24: 'dass man seitlich unter die Map gucken kann': the map is a closed block, its outer sides go down to below the plain round it (godot/route.gd: 34 deep)
-    rs = crags.rock_mat(P); BOT = -40.0
+    rs = crags.rock_mat(P); BOT = min(-40.0, min(z_of(c) for c in C) - 30)      # 226: the sea lies far below the land
     for (x, y), v in C.items():
         for dx, dy, a, b in ((1, 0, (x + 1, y + 1), (x + 1, y)), (-1, 0, (x, y), (x, y + 1)), (0, 1, (x, y + 1), (x + 1, y + 1)), (0, -1, (x + 1, y), (x, y))):
             if (x + dx, y + dy) in C: continue
