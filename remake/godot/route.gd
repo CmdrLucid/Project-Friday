@@ -106,6 +106,8 @@ func _build_training() -> Array:
 			_broken_bridge(Vector2(i[1], i[2]))
 			continue
 		items.append({"file": i[0], "at": Vector2(i[1], i[2]), "low": float(i[3]), "yaw": float(i[4]), "size": float(i[5]), "pos": (Vector2(i[1], i[2]) - ORIGIN) / CELL, "height": (FLOOR + i[3]) / CELL})
+	if number == 601 and not _flag("2.4"):     # the way behind the tavern goes round the two guards: a fence there as long as they stand (_guarded), no wall that nobody sees
+		items.append({"file": "massan_square/FenceB.glb", "at": Vector2(452, 280), "low": 96.0, "yaw": 90.0, "size": 1.0, "pos": (Vector2(452, 280) - ORIGIN) / CELL, "height": (FLOOR + 96.0) / CELL})
 	# trees on a high cliff throw no shadow: the cliff itself throws none, so single spots without a tree lay on the paths below (user 2026-12-24)
 	var tops := {}
 	for g in data.get("ground", []):
