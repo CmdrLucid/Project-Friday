@@ -33,4 +33,4 @@ The files that belong to an area and what goes into them: `lib/areas/__init__.py
 - `training.gd` extends `climb.gd` (ladders and vines everywhere); `PEOPLE` in acts.gd is a `var`, `_command` / `_tile_swap` / `_decay` / `_give` / `_open_sky` / `key_door` are the hooks for an area; `Areas.out_scene`, `Areas.built`, `Areas.variant`.
 
 ## Open the area
-`OPEN` in `godot/areas.gd` lists the areas the game leads to. An area is added by the lead after the merge, once its way through works; until then only `LANDSTALKER_GODOT_AREAS=1` goes in.
+`OPEN` in `godot/areas.gd` lists the areas the game leads to (2026-12-24 night: thieves, kerker with the crypt, mir). An area is added by the lead after the merge, once its way through works; until then only `LANDSTALKER_GODOT_AREAS=1` goes in.

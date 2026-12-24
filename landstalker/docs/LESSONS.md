@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1056
-  - 760 entries, newest at the END; the last 12: 1044 (2026-12-24, remake) A new part of a face keeps...; 1045 (2026-12-24, remake) What is laid over a clip m...; 1046 (2026-12-24, remake) Sizes of rooms are COUNTED...; 1047 (2026-12-24, remake) The slanted still picture...; 1048 (2026-12-24, remake) What looks like open groun...; 1049 (2026-12-24, remake) A quick tremble of a head...; 1050 (2026-12-24, remake) CPUParticles3D with local_...; 1051 (2026-12-24, remake) A mirrored model by negati...; 1052 (2026-12-24, remake) The user plays while we wo...; 1053 (2026-12-24, remake) When a data file grows (st...; 1054 (2026-12-24, remake) A recording that looks sil...; 1055 (2026-12-24, remake) A figure of rigid parts sh...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1059
+  - 763 entries, newest at the END; the last 12: 1047 (2026-12-24, remake) The slanted still picture...; 1048 (2026-12-24, remake) What looks like open groun...; 1049 (2026-12-24, remake) A quick tremble of a head...; 1050 (2026-12-24, remake) CPUParticles3D with local_...; 1051 (2026-12-24, remake) A mirrored model by negati...; 1052 (2026-12-24, remake) The user plays while we wo...; 1053 (2026-12-24, remake) When a data file grows (st...; 1054 (2026-12-24, remake) A recording that looks sil...; 1055 (2026-12-24, remake) A figure of rigid parts sh...; 1056 (2026-12-24, remake) Before a function calls su...; 1057 (2026-12-24, remake) A robot run proves a way,...; 1058 (2026-12-24, agents) Several agents: area files...
 
 <!-- /TOC -->
 
@@ -1053,3 +1053,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) When a data file grows (story.json: from a few scenes to the words of all rooms), look at every place that only asks whether the room is in it: the towns had lost all their people and no test counted them. A robot run prints the number of people: read it.
 - (2026-12-24, remake) A recording that looks silent may be a piece with an end: print the loudness over the whole recording before giving up.
 - (2026-12-24, remake) A figure of rigid parts shows its hidden insides when a limb bends far: look at every clip from behind, once with every material in one flat colour, and count the pixels of what should stay hidden.
+- (2026-12-24, remake) Before a function calls `super()`, look at what the parents already do: `_update_things` ran in dungeon.gd and again in route.gd, everything was twice as fast for a day and every robot run agreed with it. Measure a time of the original (passes of a switch) against the remake once per new mechanism.
+- (2026-12-24, remake) A robot run proves a way, not a rule: 27 of the swamp shrine was 'solved' with its enemies felled by the test command, but could not be solved in play. Say for each puzzle WHO presses the switch in the original, and play it like that.
+- (2026-12-24, agents) Several agents: area files first, merge small and often; the shared test robot was the only real conflict (three dialects of one tool). Replay all runs of ALL areas after every merge.
