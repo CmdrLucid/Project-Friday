@@ -138,6 +138,7 @@ func _wood(trees: Array, middle: Vector2, near: float) -> void:
 	for far in [false, true]:
 		var some := trees.filter(func(t): return (Vector2(t[0], t[1]).distance_to(middle) > near) == far)
 		var n := _load_glb(base.path_join("game/%s/massan_square/Pine.glb" % ("far" if far else "near")))
+		if n == null and far: n = _load_glb(base.path_join("game/near/massan_square/Pine.glb"))      # no small trees on this machine
 		if n == null or some.is_empty(): continue
 		stage.add_child(n)
 		for m in n.find_children("*", "MeshInstance3D", true, false):
