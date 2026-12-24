@@ -29,6 +29,13 @@ def cobbles(P):
         S, px = 64, 12; X, Y, t, E, W, g = C._plates(S, px, 8, 741, .9); n = W.max() + 1; tone = g.uniform(.80, 1.14, n)[W]; cool = g.uniform(-3, 3, n)[W]; e = np.clip(E / 2.9, 0, 1); H = np.sqrt(1 - (1 - e) ** 2) * 1.7 * (.85 + .3 * g.random(n)[W]) + .10 * t(3, 1) * e + .05 * t(.9, 2); chip = np.clip((t(5, 5) - .62) * 3, 0, 1); H = H * (1 - .35 * chip)
         c = np.stack([84 + 0 * cool, 84 + 0 * cool, 90 + cool], 2) * (tone * (.40 + .70 * e ** .7) * (1 + .10 * t(9, 3) + .09 * t(2.2, 4) + .06 * t(.6, 6)))[..., None]; j = np.clip(1 - E / .55, 0, 1)[..., None]; c = c * (1 - j) + np.array((17., 17, 18)) * (1 + .4 * t(.7, 7))[..., None] * j; return C._bake("crypt_cobbles", c, H, px, .84, 1.0)
     return own(P, "crypt_cobbles", make)
+def moss(P):
+    """the same cobbles under a cover of moss (91)"""
+    def make():
+        import cavekit as C
+        S, px = 64, 12; X, Y, t, E, W, g = C._plates(S, px, 8, 741, .9); n = W.max() + 1; tone = g.uniform(.80, 1.14, n)[W]; cool = g.uniform(-3, 3, n)[W]; e = np.clip(E / 2.9, 0, 1); H = np.sqrt(1 - (1 - e) ** 2) * 1.7 * (.85 + .3 * g.random(n)[W]) + .10 * t(3, 1) * e + .05 * t(.9, 2); chip = np.clip((t(5, 5) - .62) * 3, 0, 1); H = H * (1 - .35 * chip)
+        c = np.stack([52 + 0 * cool, 78 + cool, 30 + 0 * cool], 2) * (tone * (.40 + .70 * e ** .7) * (1 + .10 * t(9, 3) + .09 * t(2.2, 4) + .06 * t(.6, 6)))[..., None]; j = np.clip(1 - E / .55, 0, 1)[..., None]; c = c * (1 - j) + np.array((24., 40, 14)) * (1 + .4 * t(.7, 7))[..., None] * j; return C._bake("crypt_moss", c, H, px, .84, 1.0)
+    return own(P, "crypt_moss", make)
 def straw_floor(P): return own(P, "straw_floor", lambda: field_stones("straw_floor", (120, 120, 98), (34, 36, 26), 7.0, 28, 512, .24, .8))
 def toptiles(P): return own(P, "crypt_tops", lambda: brickwork("crypt_tops", (98, 98, 58), (34, 34, 20), 8.0, 4.0, 5))
 def void(P): return plain(P, "crypt_void", (9, 9, 8), 1, 0, .02, 722)

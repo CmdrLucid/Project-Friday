@@ -1,6 +1,7 @@
 """THINGS OF THE CRYPT AND THE DUNGEON OF MERCATOR (2026-12-24).   python3 remake/tools/build_asset.py kerker_things   ->  kerker_things/Bowl_Fire, Bowl_Cold .glb
 Read on the ROM pictures of rooms 652 (bowls beside the altar, burning and out)."""
 import os, sys
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import gameprop as G
 G.start(); G.SMALL = True
@@ -53,4 +54,16 @@ if want("Ladder_Tower"):     # 93 / 106: the ladder that comes down when the arm
         for z in range(20, H, 48): P.tube([V3((e * 6.8, -2.0, z)), V3((e * 6.8, .6, z))], .6, g, 6)
         P.tube([V3((e * 6.8, -2.4, H + 2)), V3((e * 6.8, -.6, H + 4.4)), V3((e * 6.8, 3.4, H + 4.0)), V3((e * 6.8, 5.4, H + .4))], .9, g, 8)
     for i in range(H // 5): P.tube([V3((-6.8, -2.4, 4 + 5 * i)), V3((6.8, -2.4, 4 + 5 * i))], .75, g, 7, vlen=16)
+    out(P)
+if want("Shackles"):     # 41 to 43: plank on the wall with two chains and irons; origin = face of the wall, middle of the plank
+    P = Piece("Shackles", 11); P.board(-22, 22, -2.6, -.2, -2.4, 2.4, "orange", "x", .5); s = K.iron(P)
+    for x in (-13, 13):
+        P.tube([V3((x, -3.4, 0)), V3((x, -1.5, 0))], 1.1, s, 8)
+        for k in range(5): z = -3 - 3.0 * k; a = k % 2; P.tube([V3((x + (1.1 * math.cos(t) if a else 0), -3.4 + (0 if a else 1.1 * math.cos(t)), z + 1.9 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 11)], .42, s, 6)
+        P.tube([V3((x + 2.6 * math.cos(t), -3.4, -19.5 + 2.6 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 17)], .8, s, 7)
+    out(P)
+if want("Throne_Pit"):     # 53: the floor before the throne has opened: a dark hole of 64 x 64 with an edge of stone and its two flaps hanging down
+    P = Piece("Throne_Pit", 12); P.box(-32, 32, -32, 32, .15, .35, .02, K.void(P), "x", 32); d = K.dressed(P)
+    for a, b, c, e in ((-33.4, 33.4, 30.6, 33.4), (-33.4, 33.4, -33.4, -30.6), (-33.4, -30.6, -30.6, 30.6), (30.6, 33.4, -30.6, 30.6)): P.box(a, b, c, e, 0, 1.3, .4, d, "x" if b - a > e - c else "y", 32)
+    for e in (-1, 1): P.box(min(e * 30.4, e * 24), max(e * 30.4, e * 24), -30, 30, .3, .8, .2, K.dkgrey(P), "y", 32)
     out(P)

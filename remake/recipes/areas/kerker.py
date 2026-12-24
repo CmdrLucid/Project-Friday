@@ -27,7 +27,7 @@ def build(g):
     def dress(P, side, line, a, b, foots, tops, idx, ends):
         M, T, L = place(side, line, a, b); at = lambda V, x: V[max(0, min(b - a - 1, int((x if side in "NE" else L - x) // 16)))]; foot, crest = (lambda x: at(foots, x)), (lambda x: at(tops, x)); holes = []; marks = []; late = []; typ = side if side in "NW" else None
         for u, v, z, e in openings(side, line, a, b):
-            x0, x1 = sorted((T(u), T(v))); wide = x1 - x0 > 20; h = 46.0 if wide else 40.0; x0, x1 = x0 + 1, x1 - 1; holes.append((x0 - 4.5, x1 + 4.5, z, z + h + 5)); late.append(lambda x0=x0, x1=x1, z=z, h=h, e=e: K.doorway(P, x0, x1, z, h, M, e.get("shut", False), 26.0, st))
+            x0, x1 = sorted((T(u), T(v))); wide = x1 - x0 > 20; h = 46.0 if wide else 40.0; x0, x1 = x0 + 1, x1 - 1; holes.append((x0 - 4.5, x1 + 4.5, z, z + h + 5)); arch = D.get("arched") and wide and side in "NW" and not e.get("key"); late.append((lambda x0=x0, x1=x1, z=z: K.portal(P, (x0 + x1) / 2, z, M)) if arch else lambda x0=x0, x1=x1, z=z, h=h, e=e: K.doorway(P, x0, x1, z, h, M, e.get("shut", False), 26.0, st))
         for kind, ty, l, t, z, i in D["decor"]:
             if ty != typ or l != line or i != idx or not 16 * a <= t < 16 * b: continue
             x = T(t)
@@ -68,7 +68,7 @@ def build(g):
         joined = [any(r[0] == side and r[1] == line and (r[3] == a if k == 0 else r[2] == b) for r in D["runs"]) for k in (0, 1)]; ends = [0.0 if j else 4.0 for j in joined]; ends = ends if side in "NE" else ends[::-1]
         marks = dress(P, side, line, a, b, foots, tops, i, tuple(ends)); g["save"](P, marks)
     # floor
-    P = Piece("Dun%d_Floor" % ROOM, ROOM); marks = []; wood = {tuple(c) for c in D.get("wood", [])}; base = {"keep": lambda P: TR.ground(P, "slate"), "cellar": lambda P: TR.ground(P, "dark"), "hall": lambda P: TR.ground(P, "khaki"), "straw": K.straw_floor}.get(kit, K.cobbles); sc = 64.0 if kit in ("cellar", "hall") else 32.0; tops = {"c": base, "r": K.toptiles if kit == "crypt" else base, "w": base, "b": base}; solid -= wood; wet = wet if kit == "crypt" else set()
+    P = Piece("Dun%d_Floor" % ROOM, ROOM); marks = []; wood = {tuple(c) for c in D.get("wood", [])}; base = {"keep": lambda P: TR.ground(P, "slate"), "cellar": lambda P: TR.ground(P, "dark"), "hall": lambda P: TR.ground(P, "khaki"), "straw": K.straw_floor}.get(kit, K.cobbles); sc = 64.0 if kit in ("cellar", "hall") else 32.0; tops = {"c": base, "m": K.moss, "r": K.toptiles if kit == "crypt" else base, "w": base, "b": base}; solid -= wood; wet = wet if kit == "crypt" else set()
     solid = REG - pit - wet - wood
     from cavekit import sheet
     if kit == "straw": stack = {c for c in solid if H[c] > 0}; K.crates(P, {c: H[c] for c in stack}); solid -= stack; sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(stack)], 0.0, base(P), sc)
@@ -153,4 +153,19 @@ def red_stairs(P, D, marks):
     """36: the red stairs of the castle behind the library"""
     import castle_rooms as CR
     c = {(x[0], x[1]): x[2] for x in D["cells"]}; CR.carpet(P, c, 0, 129, 82, 175, 238)
-EXTRA = {647: hall, 104: tower_stairs, 108: bedroom, 93: hatch, 36: red_stairs}
+def lake(P, D, marks, edge, z):
+    """38, 39: the lake of the crypt goes on before the walkway: water, the grey beam along the wall that ends there"""
+    s = K.own(P, "flow_crypt", lambda: K.material("flow_crypt", K.Paint(4, 4, (28, 52, 104), 16, .06, 99).c, .1)); K.coping(P, edge, z)
+    C = {(x[0], x[1]) for x in D["cells"]}; reg = {tuple(c) for c in D["region"]}
+    for x, y in LAKE[ROOM_NOW[0]]:
+        if (x, y) in reg: continue
+        a, b = 16 * x, -16 * y - 16; P.face([V3((a, b, z - 40)), V3((a + 16, b, z - 40)), V3((a + 16, b + 16, z - 40)), V3((a, b + 16, z - 40))], [(0, 0), (1, 0), (1, 1), (0, 1)], s)
+ROOM_NOW = [0]
+LAKE = {38: [(x, y) for x in range(16, 27) for y in range(19, 23)] + [(x, y) for x in range(16, 20) for y in range(23, 32)], 39: [(x, y) for x in range(24, 32) for y in range(9, 13)]}
+def lake38(P, D, marks): ROOM_NOW[0] = 38; lake(P, D, marks, [(252, 508), (252, 308), (428, 308)], 52.0)
+def lake39(P, D, marks): ROOM_NOW[0] = 39; lake(P, D, marks, [(388, 140), (508, 140)], 68.0)
+def store(P, D, marks):
+    """90: the gallery over the barrels, iron beams under the stairs"""
+    import town_rooms as TR
+    K.gallery(P, 223, 192, 352, 224, 96.0, TR); K.gallery(P, 320, 224, 352, 256, 96.0, TR); K.stringer(P, (225.5, 292, 14), (225.5, 226, 80))
+EXTRA = {90: store, 38: lake38, 39: lake39, 647: hall, 104: tower_stairs, 108: bedroom, 93: hatch, 36: red_stairs}
