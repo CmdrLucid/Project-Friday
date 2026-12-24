@@ -65,6 +65,8 @@ FILES += ['harbour_ground/%s.glb' % f for f in ('Cobble_64', 'Cobble_16', 'Quay_
 FILES += [N + 'castle_folk/%s.glb' % f for f in ('Zak', 'Zak_Axe')]
 # the four harnesses Nigel wears, built on his body (user 2026-12-23: 'much better', 'Das ist viel besser')
 FILES += ['steel_breast/Steel_Breast.glb'] + ['nigel_armours/%s.glb' % f for f in ('Chrome_Breast', 'Shell_Breast', 'Hyper_Breast')]
+# the waterfall shrine in our own stone (user 2026-12-24: 'passt so ja'); the rooms themselves are built from the ROM's map and stay local
+FILES += ['cave_kit/Cave_%s.glb' % f for f in ('Block_48', 'Block_Gold', 'Bridge', 'Fall', 'Fall_High', 'Fall_Small', 'Floor_64', 'Mouth', 'Pillar_16', 'Scree_1', 'Scree_2', 'Stairs', 'Wall_96', 'Wall_Candle')] + ['dungeon_rooms/cave_%s_h.png' % f for f in ('plates', 'crag')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
