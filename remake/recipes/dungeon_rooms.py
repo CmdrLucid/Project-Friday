@@ -225,6 +225,10 @@ CANDLES = {175: [("W2", 16 * t + 8, 58) for t in (13, 21)], 177: [("W", 32, 74)]
 if ROOM == 177: H.update({(x, 1): 1 for x in range(1, 29)}); KIND.update({(x, 1): "s" for x in range(1, 29)}); FT.update({(x, 1): 0 for x in range(1, 29)})      # the row of the statues before the wall
 GOLD = {176, 179, 180, 181}; WET = {174: 0, 175: 0, 180: 0}
 LAKE = {(x, y) for x in range(X0, X1) for y in range(28 if ROOM == 175 else Y0, Y1) if (x, y) not in H and not (ROOM == 175 and y == 28 and x < 9)} if ROOM in (174, 175) else set()      # water that is no cell of the map
+if ROOM == 175: [H.pop((x, 5), None) for x in range(12, 26)]      # the shut row behind the north wall lay there as a loose strip
+BRIDGES = {174: [(10, 24, 12, 26)], 175: [(12, 39, 15, 41), (19, 24, 21, 28)]}      # the wooden footbridges of the drawing: in the map they are floor like any other
+for a_, b_, c_, d_ in BRIDGES.get(ROOM, []): KIND.update({(x, y): "w" for x in range(a_, c_) for y in range(b_, d_)})
+PILLARS = {181: [(24, 24, 8, 8), (72, 24, 8, 8), (128, 24, 16, 8), (184, 24, 8, 8), (232, 24, 8, 8), (24, 72, 8, 8), (24, 128, 8, 16), (24, 184, 8, 8), (24, 232, 8, 8), (72, 232, 8, 8), (128, 232, 16, 8), (184, 232, 8, 8), (232, 232, 8, 8)]}      # read on the original: middle, half sizes; tops at 32, feet in the dark
 def cave_floor():
     P = Piece("Dun%d_Floor" % ROOM, ROOM); wet = {c for c in H if KIND[c] == "b" and H[c] == WET.get(ROOM, -1)}; pit = {c for c in H if FT[c] == 7}; solid = set(H) - wet - pit; bridge = {c for c in solid if KIND[c] == "w"}; solid -= bridge
     for h in sorted({H[c] for c in solid}):
@@ -249,8 +253,12 @@ def cave_floor():
     for e in D["exits"]:
         q = e["cells"]; z = float(e["z"]); a, b, c, d = 16 * q[0][0], 16 * q[0][1], 16 * q[-1][0] + 16, 16 * q[-1][1] + 16
         if not e["stairs"]: C.sheet(P, [{"N": (a, b - 28, c, b), "W": (a - 28, b, a, d), "E": (16 * X1, b, 16 * X1 + 40, d), "S": (a, 16 * Y1, c, 16 * Y1 + 40)}[e["side"]]], z)
+    for k, (x, y, w, h) in enumerate(PILLARS.get(ROOM, [])):
+        for sd, (ax, ay), n, an in (("S", (x - w, -y - h), 2 * w, 0), ("E", (x + w, -y - h), 2 * h, math.pi / 2), ("N", (x + w, -y + h), 2 * w, math.pi), ("W", (x - w, -y + h), 2 * h, -math.pi / 2)):
+            M = Matrix.Translation((ax, ay, 0)) @ Rz(an); C.stone_face(P, M, n, -120.0, 32.0, (k * 137 + "SENW".index(sd) * 53) % 997); C.rim(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), 32.0)
+        C.sheet(P, [(x - w, y - h, x + w, y + h)], 32.0)
     L = sorted(c for c in solid if X0 < c[0] < X1 - 1 and Y0 < c[1] < Y1 - 1)
-    for k in range(len(L) // 40):
+    for k in range(len(L) // 26):
         x, y = L[int(rng.integers(len(L)))]; Q = Piece("s", k); Q.names, Q.mats = P.names, P.mats; C.scree(Q, int(rng.integers(5, 12)), rng.uniform(4, 8), k + ROOM); o = len(P.v); P.v += [(v[0] + 16 * x + 8, v[1] - 16 * y - 8, v[2] + 16 * H[(x, y)]) for v in Q.v]; P.f += [tuple(i + o for i in f) for f in Q.f]; P.uv += Q.uv; P.s += Q.s
     save(P)
 

@@ -191,7 +191,7 @@ DR, CU, CA = "sculptures/Dragon_Fire.glb", "lamps/Fire_Cup.glb", "lamps/Cauldron
 PROPS = {5: [[DR, 200, y * 16 + 8, 32, 90] for y in (14, 19, 24, 29)], 15: [[DR, 200, y * 16 + 8, 32, 90] for y in (14, 19, 24, 29)], 2: [[DR, 120, 296, 64, 0], [DR, 328, 296, 64, 0], ["big_things/Fire_Demon.glb", 224, 285, 64, 0, .76], ["shrine_kit/Demon_Emblem.glb", 176, 289, 118, 0], ["shrine_kit/Demon_Emblem.glb", 272, 289, 118, 0]],
          28: [[DR, x * 16 + 8, 120, 48, 0] for x in (8, 11, 23, 26)] + [[CU, x * 16 + 8, 168, 48, 0] for x in (14, 20)] + [[CA, x * 16 + 8, y * 16 + 8, 0, 0] for x in (8, 26) for y in (21, 30)] + [["big_things/Fire_Demon.glb", 280, 108, 64, 0, .95]],
          175: [["cave_kit/Cave_Fall.glb", 184, 449, -11, 0, 1.3], ["cave_kit/Cave_Fall_Small.glb", 241, 412, -11, 90]], 178: [["cave_kit/Cave_Fall.glb", 240, 114, 0, 0]],
-         181: [["cave_kit/Cave_Pillar_16.glb", x, y, z, 0] for x, y in ((24, 60), (24, 120), (24, 180), (60, 24), (120, 24), (180, 24), (60, 200), (120, 200), (180, 200)) for z in (-32, 16)]}      # model, x, y, z, turn, size: read on the pictures
+         181: []}      # model, x, y, z, turn, size: read on the pictures
 OUT_FT = {1: (0, -1), 2: (1, 0), 3: (0, 1), 4: (-1, 0), 0x1A: (-1, 0), 0x15: (-1, 0)}      # floor types of the ways out and where they lead
 NOLE_BOX = {163: (10, 14, 21, 43), 165: (5, 5, 15, 22), 167: (9, 8, 38, 14), 168: (8, 8, 49, 12), 169: (8, 8, 49, 12)}
 def nole_kind(n, x, y, h):   # s grey stone, e trodden earth, p dark paving, b water
@@ -251,6 +251,6 @@ def nole_runs(n, C, R, planes, tp):
     return out
 def cave_box(n, C):
     if n in NOLE: R = nole_region(n, C); xs, ys = [k[0] for k in R], [k[1] for k in R]; return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, 16 * max(v["h"] for v in C.values())
-    B = {174: (7, 7, 17, 18, 112), 175: (4, 6, 21, 37, 96), 176: (5, 5, 14, 13, 96), 177: (1, 1, 28, 5, 96), 178: (7, 7, 19, 13, 112), 179: (6, 6, 25, 21, 176), 180: (8, 7, 41, 22, 192), 181: (0, 0, 14, 14, 96), 182: (7, 7, 14, 10, 160)}; return B[n]
+    B = {174: (7, 7, 17, 20, 112), 175: (4, 6, 21, 37, 96), 176: (5, 5, 19, 7, 96), 177: (1, 1, 28, 5, 96), 178: (7, 7, 19, 13, 112), 179: (6, 6, 25, 19, 176), 180: (8, 7, 41, 22, 192), 181: (0, 0, 14, 14, 96), 182: (7, 7, 16, 10, 160)}; return B[n]      # width and depth counted on the cell map (user 2026-12-24: 'Raeume noch nicht korrekt': 174 176 179 182 had wrong ones)
 if __name__ == "__main__":
     for a in [int(q) for q in sys.argv[1:]] or SWAMP + CAVE: room(a)

@@ -155,6 +155,10 @@ var marks: Node3D
 var came_by = null                    # the door he came in by
 func _show_marks() -> void:
 	if marks == null:
+		for d in things:                    # chests stand 8 units from the wall, the boulders of the caves reach over them (user 2026-12-24: 'Kiste zum Teil in der Wand')
+			if d.type == 18 and not d.has("shift"):
+				var o := _off_wall(d.pos, 16.0 if data.style != "swamp" else 12.0)
+				if o != Vector2.ZERO: d.shift = Vector3(o.x, o.y, 0)
 		marks = Marks.new()
 		world.add_child(marks)
 		marks.start(self, came_by)
