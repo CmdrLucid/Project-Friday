@@ -338,6 +338,13 @@ func _tile_swap(n: int, d: Dictionary) -> void:
 			if t.i >= 100: t.on = true
 
 func _vanish(d: Dictionary, at_once := false) -> void:
+	if d.get("boss", "") != "":               # up the stairs and away
+		d.on = false
+		d.gone = true
+		d.act = "Gone"
+		d.script = []
+		npcs.erase(d)
+		return
 	if d.type == 134 and not at_once: _play("mir_warp")      # the false wall melts away
 	super(d, at_once)
 
@@ -594,13 +601,11 @@ func _boss(d: Dictionary, to: Vector2) -> void:
 
 func _run_boss(d: Dictionary) -> void:        # acts.gd reads d.dir as a number here
 	if d.dir is Vector2: d.dir = d.dir_nr
-	var c: Array = d.script[d.pc] if d.pc < d.script.size() else ["Pause", 0]
-	if c[0] == "MoveNoClip" and d.left < 0.0: d.dir_nr = d.dir
-	if c[0] == "Jump":
+	_run(d)
+	if d.get("hop", -1) == 0:                  # acts.gd "Jump"
+		d.hop = -1
 		d.hop_t = 0.0
 		_play("jump")
-	_run(d)
-	if d.has("script"): d.dir_nr = d.dir
 
 # Miro (EnemyAI_Miro_A $1ABC14): walks after Nigel; 80 .. 112 away he now and then rushes and leaps at him with a stroke, 40 .. 64 away he leaps, near he strikes three times; when Nigel swings his sword he
 # hops back out of its reach (90 of 100).  Beaten when 25 of his 125 are gone (condition 67).
@@ -795,7 +800,7 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	super(d, p)
 
 func _gives_up(m: Dictionary, prog: Array) -> void:      # CSA_0096: he runs up the stairs, hops from step to step and is gone
-	m.script = prog
+	m.script = prog.map(func(c): return ["MoveNoClip", c[1]] if c[0] == "MoveRelative" else c)      # up the steps
 	m.pc = 0
 	m.left = -1.0
 	m.act = "Script"

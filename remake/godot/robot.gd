@@ -163,7 +163,7 @@ func tick(g) -> void:
 		"fight":
 			var best = null
 			for f in g._fighters():
-				if g._out(f) or f.get("calm", false) or f.get("health", 1) <= 0: continue
+				if g._out(f) or f.get("calm", false) or f.get("health", 1) <= 0 or not f.get("script", []).is_empty(): continue
 				if best == null or Vector2(f.pos.x, f.pos.y).distance_to(at) < Vector2(best.pos.x, best.pos.y).distance_to(at): best = f
 			if best == null or n > (int(arg) if job.contains(":") else 3000):
 				_done(g, "all down after %d passes, hearts %.2f, " % [n, g._hud_values()[0]] if best == null else "FAIL ")
