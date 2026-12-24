@@ -13,11 +13,12 @@ const WHO := {"Linda": ["05F3", "05F4", "05F5", "05F6", "05F9", "05FC", "05FD", 
 	"kayla": ["0627", "0628", "062D", "062E"], "ludwig": ["0645", "0647", "0648"], "Maid": ["0620", "0621", "062B", "0630", "0631", "065B"], "Guard": ["065C"], "Fortune teller": ["05EA", "05EB", "05EC", "05ED"], "Shopkeeper": []}
 const TYPES := {"Linda": 107, "arthur": 110, "julie": 107, "Butler": 1, "Duke": 112, "kayla": 111, "ludwig": 11, "Fortune teller": 63}
 # the walks: [0 = to the north (-y), 1 = east, 2 = south, 3 = west, "jump", "sword", "hold"; passes of the original, 2 units each]
-const PLAY := {3: [[2, 18]], 15: [[2, 37]], 16: [[0, 33], [0, 57], [1, 18]], 17: [[1, 32]], 18: [["sword", 1]], 19: [["jump", 1], [0, 65]], 20: [[0, 57], ["jump", 1], [0, 73]], 21: [[0, 145], ["jump", 1], [0, 33]], 22: [[0, 57], [1, 9]],
-	23: [[2, 41], [3, 65], [2, 33], [3, 41], [0, 125], [1, 17], [0, 17]], 24: [[0, 25], [1, 81], [0, 121]], 25: [[0, 9], [1, 33], [2, 169], [3, 57]], 26: [[3, 57]], 27: [[1, 49]], 28: [[1, 17]], 29: [[2, 54], [3, 25]], 30: [[3, 33], [0, 65], [1, 9]], 31: [[3, 32], [0, 41], ["jump", 1], [0, 12], [3, 12], [2, 2]], 32: [["jump", 1], [3, 26], [2, 9]], 33: [[1, 20]]}
+const PLAY := {3: [[2, 18]], 15: [[2, 37]], 16: [[0, 72], [1, 24]], 17: [[1, 32]], 18: [["sword", 1]], 19: [["jump", 1], [0, 65]], 20: [[0, 57], ["jump", 1], [0, 73]], 21: [[0, 145], ["jump", 1], [0, 33]], 22: [[0, 57], [1, 9]],
+	23: [[2, 41], [3, 65], [2, 33], [3, 41], [0, 125], [1, 17], [0, 17]], 24: [[0, 25], [1, 81], [0, 121]], 25: [[0, 9], [1, 33], [2, 157], [3, 57]], 26: [[3, 57]], 27: [[1, 49]], 28: [[1, 17]], 29: [[2, 54], [3, 25]], 30: [[3, 33], [0, 65], [1, 9]], 31: [[3, 32], [0, 41], ["jump", 1], [0, 12], [3, 12], [2, 2]], 32: [["jump", 1], [3, 26], [2, 9]], 33: [[1, 20]]}
 const FROM := {59: Vector2(320, 440), 51: Vector2(288, 616), 60: Vector2(320, 200), 86: Vector2(56, 376), 94: Vector2(72, 120), 97: Vector2(232, 104), 100: Vector2(40, 88), 710: Vector2(40, 104)}      # where he stands in the original when a room begins with a walk
 const LATER_MUSIC := {51: 7, 55: 7, 59: 7}
-const SONG := {4: "♪ Kayla ... Kayla ... ♪", 5: "♪ La la la ... ♪", 6: "♪ The most beautiful thief of all ... ♪", 7: "♪ Ohohohoho! ♪"}      # our own words; the original shows lines of its song there
+const SONG := {4: "♪ Kayla ... Kayla ... ♪", 5: "♪ La la la ... ♪", 6: "♪ The most beautiful thief of all ... ♪", 7: "♪ Ohohohoho! ♪",
+	8: "♪ Gold in every pocket ... ♪", 9: "♪ Jewels in every shoe ... ♪", 10: "♪ La la la! ♪", 11: "♪ Kayla takes them all! ♪", 34: "♪ Ohoho! Ohoho! ♪", 35: "♪ And the treasure, too! ♪"}      # our own words; the original shows lines of its song there
 
 var then_do := Callable()                 # what happens when the talk is over
 var sham: Node3D                          # the figure of Pockets he wears
@@ -40,6 +41,8 @@ func _fit_spec() -> void:
 			spec.talk = l.talk
 			break
 
+func _story_talk(_room: int) -> bool: return super(number)      # all versions of a room share their list of speakers
+
 func _ready() -> void:
 	super()
 	var cl := CanvasLayer.new()
@@ -51,7 +54,9 @@ func _ready() -> void:
 	night.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cl.add_child(night)
 	song_label = Label.new()
-	song_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	song_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	song_label.offset_top = -150.0
+	song_label.offset_bottom = -80.0
 	song_label.add_theme_font_size_override("font_size", 40)
 	song_label.add_theme_constant_override("outline_size", 14)
 	song_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.92))
@@ -71,6 +76,7 @@ func _pack() -> Dictionary:
 	if warp.size() > 0:
 		j.room = warp[0]
 		j[warp[1]] = true
+	if stay_at.size() > 0: j.again_at = stay_at
 	return j
 
 func _speaker(id: String) -> String:
@@ -185,6 +191,7 @@ func _try_talk() -> void:
 			_set_flag("5.6")
 	if number == 680 and talk_npc.talk == 0 and sham != null: acts = [62]
 	if number == 685 and talk_npc.talk == 0 and _flag("5.6") and not _flag("3.4") and not _flag("3.5"): acts = [61]
+	if version == 52 and talk_npc.get("type", 0) == 79 and not temp.has("1.0"): acts = [80]      # the maid at the door
 	for a in acts:
 		if LINES.has(a):
 			var d := talk_npc
@@ -282,6 +289,7 @@ func _duke_asks(d: Dictionary) -> void:
 		else: _say_lines(["063C", "063D", "063E", "063F", "0640", "0641", "0642"], d), {"yes": [], "no": []})
 
 var warp: Array = []
+var stay_at: Array = []
 func _warp(room: int, how: String) -> void:
 	warp = [room, how]
 	to_room = room
@@ -292,7 +300,7 @@ func _warp(room: int, how: String) -> void:
 func _stay_here() -> void:                # the room again as the story has it now, he where he stands
 	warp = [number, "again"]
 	to_room = number
-	journey.again_at = [pos.x, pos.y, facing]
+	stay_at = [pos.x, pos.y, facing]
 	_leave("res://room.tscn", Vector2.ZERO)
 	walk_left = 0
 

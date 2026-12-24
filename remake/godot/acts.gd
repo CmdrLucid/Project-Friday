@@ -124,6 +124,8 @@ func _put_flag(b: int, bit: int, set: bool) -> void:
 		else: temp.erase(k)
 	elif set:
 		_set_flag(k)
+	elif journey.has("flags"):
+		journey.flags.erase(k)
 
 func _alive() -> int:
 	return _fighters().filter(func(f): return not f.get("calm", false) and not _out(f)).size()
@@ -182,7 +184,10 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				if c[0] == "MoveNoClip":
 					d.pos += v
 				elif not _shift(d, v):
-					return
+					d.jam = int(d.get("jam", 0)) + 1      # a person in a scene does not wait for ever behind somebody
+					if d.kind != "person" or d.jam < 14: return
+					d.pos += v
+				else: d.jam = 0
 				_roll(d, v)
 				d.left -= part
 				if d.left > 0.001:
@@ -194,7 +199,9 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 					_roll(d, v)
 					return
 				if _free_for(d, d.pos + v) == "nigel":
-					return
+					d.jam = int(d.get("jam", 0)) + 1
+					if d.kind != "person" or d.jam < 14: return
+				d.jam = 0
 				for k in 5:                     # up to the wall, to the unit
 					v *= 0.5
 					_shift(d, v)
@@ -450,6 +457,7 @@ func _update_things() -> void:
 				if d.hop >= 26: d.hop = -1
 			elif d.grav:
 				var g := _under(d, d.pos)
+				if g <= -80.0: g = d.pos.z        # waiting outside the room (98: the two behind the door)
 				d.fall = d.fall + 1 if d.pos.z > g + 0.01 else 0
 				d.pos.z = maxf(g, d.pos.z - FALL_DOWN[mini(d.fall, FALL_DOWN.size() - 1)])
 			_run(d)

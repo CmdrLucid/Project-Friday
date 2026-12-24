@@ -109,7 +109,8 @@ func _broken_bridge(at: Vector2) -> void:      # smashed by the people of Gumi: 
 
 # ---- coming and going --------------------------------------------------------------------------------------------------
 func _arrive_here() -> void:
-	if number == 426 and journey.get("ride", false):
+	if number == 426: Plunge.brook(self)
+	if number == 426 and (journey.get("ride", false) or OS.get_environment("LANDSTALKER_GODOT_SPLASH") != ""):      # test aid: down the waterfall at once
 		_start_splash()
 		return
 	if number == 148 and not journey.has("at") and str(journey.get("from", "")) != "dun149":      # the bird lets go of him
@@ -284,27 +285,27 @@ func _move_gate() -> void:
 # ---- the start of the game (2026-12-24) --------------------------------------------------------------------------------
 # 148: the ledge where the bird has set him down; before the cave Friday comes out of the pack (condition 15, flag 0.5).  426: he comes down the waterfall on the raft, Fara finds him (programs of raft
 # and Fara as in the ROM; where he lies on the path before the fence is ours).  Afterwards room 593, the bed (room.gd _update_wake).
-const FALL_AT := Vector3(240, 400, 236)
+const Plunge := preload("res://plunge.gd")
 const LIES_AT := Vector2(306, 408)
 var splash_t := -1
-var splash_raft: Node3D
+var plunge: Node3D                        # the fall itself
 func _start_splash() -> void:
 	splash_t = 0
 	held = true
 	walk_left = 0
-	pos = FALL_AT + Vector3(0, 0, 8)
-	prev_pos = pos
-	facing = PI / 2
-	grounded = false
 	cam_scene = Vector2(62, -24)
 	yaw = 62.0
 	pitch = -24.0
 	for d in npcs.duplicate():
 		d.node.visible = false
-	splash_raft = _model(assets_base, {"file": "nole_things/Raft.glb"})
-	if splash_raft:
-		world.add_child(splash_raft)
-		splash_raft.rotation.y = PI / 2
+	plunge = Plunge.new()
+	add_child(plunge)
+	plunge.start(self, LIES_AT)
+
+func _process(dt: float) -> void:
+	super(dt)
+	if plunge and is_instance_valid(plunge) and splash_t >= 0 and hero:
+		plunge.draw(maxf(splash_t - 1.0 + Engine.get_physics_interpolation_fraction(), 0.0))
 
 var bird_t := -1
 var big_bird: Node3D
@@ -342,32 +343,14 @@ func _update_start() -> void:
 		return
 	splash_t += 1
 	var t := splash_t
-	if t <= 52:                               # over the edge and down
-		pos = FALL_AT + Vector3(0, 0, 8.0 - FALL_AT.z * pow(t / 52.0, 2.0))
-		facing += 0.03
-	elif t <= 92:                             # thrown out of the pool
-		if t == 53:
-			_play("land")
-			shake = 0.08
-			shake_t = 0.0
-		var k := (t - 52) / 40.0
-		pos = Vector3(lerpf(FALL_AT.x, LIES_AT.x, k), lerpf(FALL_AT.y, LIES_AT.y, k), 8.0 * (1.0 - k) + 34.0 * sin(PI * k))
-		if t == 80: lying = "Death"
-	elif t == 93:
-		pos = Vector3(LIES_AT.x, LIES_AT.y, 0)
-		grounded = true
-		_play("land")
-	elif t == 200:                            # Fara comes along the path
+	if plunge and is_instance_valid(plunge) and t < 300: plunge.step(t)
+	if t == 300:                              # Fara comes along the path
 		_add_person(assets_base, {"i": 1, "type": 47, "x": 312.0, "y": 232.0, "z": 0.0, "half": 8, "dir": 2, "speed": 1.0, "talk": -1,
 			"prog": [["MoveRelative", 72], ["Pause", 12], ["TriggerCutscene", 18], ["Speed2"], ["MoveTimed", 36], ["Pause", 30], ["TriggerCutscene", 19], ["TurnNEImm"], ["Speed3"], ["MoveNoClip", 50], ["SetFlag", 1, 7], ["Pause", 0]]})
-	elif t > 200 and leaving == "" and (_fl(1, 7) or t > 1400):
+	elif t > 300 and leaving == "" and (_fl(1, 7) or t > 1500):
 		to_room = 593
 		_leave("res://room.tscn", Vector2(0, -1))
 		walk_left = 0
-	if t < 93: vel = Vector2.ZERO
-	if splash_raft:
-		splash_raft.visible = t < 150
-		splash_raft.position = _at(FALL_AT.x, FALL_AT.y, maxf(pos.z - 8.0, 0.0) if t <= 52 else -10.0 * smoothstep(52.0, 150.0, float(t)))
 
 # ---- people ------------------------------------------------------------------------------------------------------------
 func _add_people(base: String) -> void:

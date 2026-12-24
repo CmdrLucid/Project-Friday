@@ -160,6 +160,17 @@
  },
  "people": [
   {
+   "file": "castle_folk/Zak.glb",
+   "x": 184,
+   "y": 120,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 38,
+   "speed": 0,
+   "talk": 8
+  },
+  {
    "file": "castle_folk/Dexter.glb",
    "x": 232,
    "y": 120,
@@ -226,6 +237,17 @@
    "talk": 3
   },
   {
+   "file": "duke/Duke.glb",
+   "x": 168,
+   "y": 56,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 1,
+   "talk": 6
+  },
+  {
    "file": "castle_folk/Soldier.glb",
    "x": 56,
    "y": 72,
@@ -238,6 +260,19 @@
   }
  ],
  "talk": {
+  "8": {
+   "lines": [
+    "042F",
+    "0430"
+   ],
+   "yes": [
+    "0431"
+   ],
+   "no": [
+    "0432",
+    "0433"
+   ]
+  },
   "9": {
    "lines": [
     "0438"
@@ -273,6 +308,12 @@
    "lines": [
     "0458",
     "0459"
+   ]
+  },
+  "6": {
+   "lines": [
+    "04AB",
+    "04AC"
    ]
   },
   "4": {

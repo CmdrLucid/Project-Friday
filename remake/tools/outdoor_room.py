@@ -280,6 +280,7 @@ def room(n):
         near = lambda i: any(abs(i[1] / 16 - x - .5) < (1.05 if x > 20 else .75) and abs(i[2] / 16 - y - .5) < (1.05 if x > 20 else .75) for x, y in way_)
         items = [i for i in items if not (i[0].startswith("massan_square/") and near(i))]
         items = [i for i in items if not (i[0].startswith("massan_square/") and abs(i[1] / 16 - 13.5) < .8 and min(abs(i[2] / 16 - 25.3), abs(i[2] / 16 - 29.3)) < .8)] + [["gumi_things/Stone_Totem.glb", 13.5 * 16, y * 16, 96, 90, 1] for y in (25.3, 29.3)]
+    if n == 426: items = [i for i in items if not (i[3] == 320 and i[1] < 262 and abs(i[2] - 400 - 13 * math.sin((244 - i[1]) / 8 * .42)) < 36)]      # room for the brook on the cliff (godot/plunge.gd)
     if n not in (426, 433):                                                   # a plant whose cell was levelled later must not hang in the air (454, user 2026-12-24)
         for i in items:
             q = G.get((math.floor(i[1] / 16), math.floor(i[2] / 16)))

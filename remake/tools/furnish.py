@@ -42,7 +42,7 @@ YAW = {"S": 0, "E": 90, "N": 180, "W": 270}
 WARE = {192: ("ekeeke", "massan_items/EkeEke", .85), 201: ("steel_breast", "steel_breast/Steel_Breast", 1), 209: ("awakening", "massan_items/Book_Awakening", 1), 210: ("detox_grass", "room_things/Detox_Grass", .85), 211: ("gaia_statue", "room_things/Gaia_Statue", .8), 212: ("golden_statue", "room_things/Golden_Statue", .75),
         225: ("detox", "massan_items/Book_Detox", 1), 226: ("anticurse", "massan_items/Book_AntiCurse", 1), 227: ("record", "massan_items/Book_Record", 1), 229: ("register", "massan_items/Hotel_Register", 1), 230: ("map", "massan_items/Island_Map", 1), 254: ("life_stock", "massan_items/Life_Stock", .85)}
 BOOK = {209: "awake", 225: "detox", 226: "curse", 227: "record"}
-PEOPLE = dict(outdoor_room.PEOPLE); PEOPLE.update({16: ("priest/Priest.glb", 32), 51: ("castle_folk/Shopkeeper.glb", 33), 52: ("castle_folk/Dexter.glb", 34), 110: ("castle_folk/Arthur.glb", 34), 109: ("townsfolk/Man_Brown.glb", 32), 41: ("monsters/Skeleton_White.glb", 32), 4: ("orc/Orc_yellow.glb", 31)})
+PEOPLE = dict(outdoor_room.PEOPLE); PEOPLE.update({16: ("priest/Priest.glb", 32), 51: ("castle_folk/Shopkeeper.glb", 33), 52: ("castle_folk/Dexter.glb", 34), 110: ("castle_folk/Arthur.glb", 34), 133: ("castle_folk/Zak.glb", 38), 112: ("duke/Duke.glb", 34), 109: ("townsfolk/Man_Brown.glb", 32), 41: ("monsters/Skeleton_White.glb", 32), 4: ("orc/Orc_yellow.glb", 31)})
 
 def pic(n):
     if n in _c: return _c[n]
@@ -166,7 +166,7 @@ def furnish(n):
     if n in castle.LATER:                                    # who is there once the story has gone on
         J["later"] = []
         for flag, m in castle.LATER[n]:
-            K = {"inner": J["inner"]}; folk_in(m, K, cells, beds, base); J["later"].append({"flag": flag, "room": m, "people": K["people"], "talk": K["talk"]})
+            K = {"inner": J["inner"]}; folk_in(m, K, cells, beds, base); J["later"].append({"flag": flag, "room": m, "people": K["people"], "talk": {str(d_): {k: v for k, v in e_.items() if k in ("lines", "yes", "no") and v} for d_, e_ in room_talk.read(ROMB, n).items() if e_["lines"]}})      # the speakers are numbered through all versions of a room
     if "fall" in d: J["fall"] = d["fall"]; J["hole"] = d["hole"]                          # RoomFallDestination $00A1A8: 626 -> 625 -> 612, through the shaft of the lighthouse
     if "view" in d: J["view"] = dict(d["view"])
     if "still" in d or d.get("menagerie"): J["still"] = d.get("still", .5)

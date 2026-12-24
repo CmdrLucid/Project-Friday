@@ -15,9 +15,9 @@ const SHOTS := {
 	139: [[640, -78, -6, 30, [50, 12.5, 215], 0], [860, -78, -6, 28, [50, 12.5, 205], 0], [930, -66, -12, 15, 0, 26], [1010, -60, -16, 12, 0, 18], [1110, -74, -8, 13, 0, 30], [1240, -66, -12, 14, 0, 24], [1330, -50, -20, 15, 0, 14], [1445, -30, -26, 18, 0, 8]],
 	140: [[1496, 40, -22, 15, 0, 16], [1700, 45, -30, 17, 0, 10], [1960, 45, -26, 18, 0, 6], [2300, 38, -24, 19, 0, 14], [2700, 45, -28, 18, 0, 8], [2960, 50, -20, 14, 0, 14]],
 	141: [[3026, 38, -18, 15, 0, 14], [3230, 42, -22, 15, 0, 14], [3380, 46, -26, 14, 0, 12], [3500, 30, -16, 11, 0, 18], [3578, 24, -14, 10, 0, 20], [3579, -78, -7, 7.6, 0, 24], [3790, -84, -4, 6.4, 0, 25]],
-	142: [[3854, 45, -34, 40, [24, 16, 32], 0], [4120, 45, -28, 24, 0, 10], [4330, 45, -40, 19, 0, 12], [4680, 45, -36, 17, 0, 12], [4800, 38, -26, 14, [9.5, 17, 50], 0], [4910, 45, -30, 17, [13, 16, 74], 0], [5090, 52, -17, 5.4, [15.0, 15.6, 97], 0], [5388, 48, -15, 4.5, [15.0, 15.6, 97], 0], [5389, 12, -12, 4.4, [15.0, 15.6, 97], 0], [5538, 10, -12, 4.2, [15.0, 15.6, 97], 0], [5539, 54, -15, 4.4, [15.0, 15.6, 97], 0], [6050, 46, -13, 3.7, [15.0, 15.6, 97], 0], [6084, 8, -10, 3.9, [15.7, 15.6, 101], 0], [6212, 4, -9, 3.7, [15.7, 15.6, 101], 0], [6213, -4, -8, 3.2, [16.15, 15.6, 102], 0], [6321, -2, -8, 3.0, [16.15, 15.6, 102], 0], [6322, 24, -9, 3.5, [15.7, 15.6, 101], 0], [6419, 22, -9, 3.4, [15.7, 15.6, 101], 0],
+	142: [[3854, 58, -20, 13, 0, 16], [3930, 52, -24, 17, 0, 14], [4050, 45, -32, 36, [27, 16, 32], 0], [4150, 45, -28, 24, 0, 10], [4330, 45, -40, 19, 0, 12], [4680, 45, -36, 17, 0, 12], [4800, 38, -26, 14, [9.5, 17, 50], 0], [4910, 45, -30, 17, [13, 16, 74], 0], [5090, 52, -17, 5.4, [15.0, 15.6, 97], 0], [5388, 48, -15, 4.5, [15.0, 15.6, 97], 0], [5389, 12, -12, 4.4, [15.0, 15.6, 97], 0], [5538, 10, -12, 4.2, [15.0, 15.6, 97], 0], [5539, 54, -15, 4.4, [15.0, 15.6, 97], 0], [6050, 46, -13, 3.7, [15.0, 15.6, 97], 0], [6084, 8, -10, 3.9, [15.7, 15.6, 101], 0], [6212, 4, -9, 3.7, [15.7, 15.6, 101], 0], [6213, -4, -8, 3.2, [16.15, 15.6, 102], 0], [6321, -2, -8, 3.0, [16.15, 15.6, 102], 0], [6322, 24, -9, 3.5, [15.7, 15.6, 101], 0], [6419, 22, -9, 3.4, [15.7, 15.6, 101], 0],
 		[6420, 62, -20, 13, [13, 18, 56], 0], [6635, 70, -16, 10, [13, 20.5, 52], 0], [6636, 172, -30, 6.2, [13.7, 22, 54], 0], [6700, 170, -26, 4.6, [15.1, 22.0, 57], 0], [6905, 168, -24, 4.0, [15.1, 22.0, 57], 0], [6906, 176, -26, 5.0, [13.2, 22.2, 54], 0], [7059, 172, -26, 4.7, [13.2, 22.2, 54], 0],
-		[7060, 0, -9, 3.7, [15.7, 15.6, 101], 0], [7300, -4, -8, 3.2, [16.15, 15.6, 102], 0], [7559, -2, -8, 3.0, [16.15, 15.6, 102], 0], [7560, 26, -10, 3.9, [15.7, 15.6, 101], 0], [7827, 10, -9, 3.4, [15.7, 15.6, 101], 0], [7828, 30, -9, 3.3, [15.7, 15.6, 101], 0], [7953, 28, -9, 3.1, [15.7, 15.6, 101], 0], [7954, 170, -26, 4.4, [15.1, 22.0, 57], 0], [8090, 168, -25, 4.1, [15.1, 22.0, 57], 0], [8225, 170, -30, 6.0, [13.7, 22, 54], 0], [8262, 40, -24, 12, [12.5, 19, 52], 0], [8325, 20, -18, 7, 0, 18], [8590, 40, -36, 14, 0, 12], [8840, 50, -34, 15, 0, 10], [8899, 45, -30, 17, [28, 24, 40], 0], [8919, 47, -30, 16.4, [28, 24, 40], 0], [8920, 14, -10, 4.6, [30.5, 26.5, 56], 0], [9049, 20, -9, 4.0, [30.5, 26.5, 56], 0], [9050, 60, -24, 12, 0, 16], [9180, 76, -12, 4.9, [27.05, 28.8, 48], 0], [9304, 72, -11, 4.6, [27.05, 28.8, 48], 0], [9305, 46, -10, 3.9, [27.05, 28.8, 48], 0], [9590, 52, -10, 3.5, [27.05, 28.8, 48], 0], [9591, 94, -4, 2.9, [27.05, 29.15, 54], 0], [9750, 88, -4, 2.5, [27.05, 29.15, 54], 0], [9751, 50, -10, 3.9, [27.05, 28.8, 48], 0], [10006, 44, -10, 3.9, [27.05, 28.8, 48], 0], [10007, 88, -4, 2.9, [27.05, 29.15, 54], 0], [10118, 90, -4, 2.5, [27.05, 29.15, 54], 0], [10119, 44, -10, 3.9, [27.05, 28.8, 48], 0], [10585, 54, -10, 3.7, [27.05, 28.8, 48], 0], [10586, 94, -4, 2.9, [27.05, 29.15, 54], 0], [10843, 88, -4, 2.5, [27.05, 29.15, 54], 0], [10844, 50, -10, 3.9, [27.05, 28.8, 48], 0], [11220, 46, -10, 3.9, [27.05, 28.8, 48], 0], [11221, 92, -8, 4.0, [27.05, 28.8, 48], 0], [11442, 86, -8, 3.7, [27.05, 28.8, 48], 0], [11443, 48, -10, 3.9, [27.05, 28.8, 48], 0], [11640, 52, -10, 3.9, [27.05, 28.8, 48], 0], [11735, 50, -20, 10, 0, 30]]}
+		[7060, 0, -9, 3.7, [15.7, 15.6, 101], 0], [7300, -4, -8, 3.2, [16.15, 15.6, 102], 0], [7559, -2, -8, 3.0, [16.15, 15.6, 102], 0], [7560, 26, -10, 3.9, [15.7, 15.6, 101], 0], [7827, 10, -9, 3.4, [15.7, 15.6, 101], 0], [7828, 30, -9, 3.3, [15.7, 15.6, 101], 0], [7953, 28, -9, 3.1, [15.7, 15.6, 101], 0], [7954, 170, -26, 4.4, [15.1, 22.0, 57], 0], [8090, 168, -25, 4.1, [15.1, 22.0, 57], 0], [8231, 170, -30, 6.0, [13.7, 22, 54], 0], [8232, 40, -24, 12, [11.8, 19, 50], 0], [8322, 38, -23, 11, [11.0, 18.4, 52], 0], [8323, 20, -18, 7, 0, 18], [8590, 40, -36, 14, 0, 12], [8840, 50, -34, 15, 0, 10], [8899, 45, -30, 17, [28, 24, 40], 0], [8919, 47, -30, 16.4, [28, 24, 40], 0], [8920, 14, -10, 4.6, [30.5, 26.5, 56], 0], [9049, 20, -9, 4.0, [30.5, 26.5, 56], 0], [9050, 60, -24, 12, 0, 16], [9180, 76, -12, 4.9, [27.05, 28.8, 48], 0], [9304, 72, -11, 4.6, [27.05, 28.8, 48], 0], [9305, 46, -10, 3.9, [27.05, 28.8, 48], 0], [9590, 52, -10, 3.5, [27.05, 28.8, 48], 0], [9591, 94, -4, 2.9, [27.05, 29.15, 54], 0], [9750, 88, -4, 2.5, [27.05, 29.15, 54], 0], [9751, 50, -10, 3.9, [27.05, 28.8, 48], 0], [10006, 44, -10, 3.9, [27.05, 28.8, 48], 0], [10007, 88, -4, 2.9, [27.05, 29.15, 54], 0], [10118, 90, -4, 2.5, [27.05, 29.15, 54], 0], [10119, 44, -10, 3.9, [27.05, 28.8, 48], 0], [10585, 54, -10, 3.7, [27.05, 28.8, 48], 0], [10586, 94, -4, 2.9, [27.05, 29.15, 54], 0], [10843, 88, -4, 2.5, [27.05, 29.15, 54], 0], [10844, 50, -10, 3.9, [27.05, 28.8, 48], 0], [11220, 46, -10, 3.9, [27.05, 28.8, 48], 0], [11221, 92, -8, 4.0, [27.05, 28.8, 48], 0], [11442, 86, -8, 3.7, [27.05, 28.8, 48], 0], [11443, 48, -10, 3.9, [27.05, 28.8, 48], 0], [11640, 52, -10, 3.9, [27.05, 28.8, 48], 0], [11735, 50, -20, 10, 0, 30]]}
 var film := {}
 var f := 640.0
 var room := -1
@@ -308,8 +308,12 @@ func _enter(s: Dictionary) -> void:
 	walks_in.clear()
 	for a in actors:
 		if a.type == 0 and room != 142: _find_start(a, a.a, 60)
-		elif a.type == 0: _find_start(a, 4990, 30)
 		elif a.type == 1 and room == 142: _find_start(a, 4940, 26)
+	if room == 142:
+		var first: float = walks_in[1][0] - 46.0 + AFTER      # he comes out of the terrace door behind the old man and is there when they begin to talk
+		walks_in[0] = [5118.0, DIR[2], 1.0, 5118.0 - first, 2]
+		air.append([OFF_RAFT + BEHIND, OFF_RAFT + BEHIND + 26.0, OFF_RAFT + BEHIND])      # off the raft and up to the quay, like the old man
+		air.append([4112.0 + BEHIND, 4134.0 + BEHIND, 4112.0 + BEHIND])
 	if room == 143: mate = {"node": _put("friday/anim02/Friday.glb"), "ap": null}
 	if not mate.is_empty() and mate.node:
 		mate.ap = _find_player(mate.node)
@@ -420,13 +424,67 @@ const BEHIND := 38.0                     # frames
 const STROLL := 0.78                     # both walk so much slower than the original, else the empty house would be in the picture for four seconds
 func _stroll(n: float) -> float:
 	return n if n < 4160.0 or n > 4905.0 else 4160.0 + (n - 4160.0) * STROLL
+# Both come on the raft (user 2026-12-24: 'der alte Mann und Nigel sollten gemeinsam am Floss sein'): in the original Nigel already waits on the quay.  The old man stands before him, jumps off first, Nigel does the same after him.
+const ON_RAFT := {1: Vector2(-6, 6), 0: Vector2(6, -7)}
+const OFF_RAFT := 4066.0                 # the old man leaves it
+func _with_raft(who: int, n: float) -> Array:
+	for o in actors:
+		if o.type != 53: continue
+		var r := _sample(o, n)
+		var way := Vector3(r[4].x, r[4].y, 0)
+		return [Vector3(r[0].x + ON_RAFT[who].x, r[0].y + ON_RAFT[who].y, 8.0), r[1], 4, 0, way]
+	return []
+
+# Up on the terrace he comes out of the door behind the old man and walks like him to his place (in the original he runs there; user 2026-12-24: 'laeuft Nigel auf einmal statt zu gehen')
+const TALK_AT := Vector3(248, 248, 80)
+const AFTER := 32.0                      # frames behind the old man
+func _to_the_talk(n: float) -> Array:
+	for o in actors:
+		if o.type != 1: continue
+		var turn := 5047.0                    # here the old man is at y 236 and goes to the left; Nigel goes straight on
+		var m := n - AFTER
+		if m < turn: return _way(o, m)
+		var e: Vector3 = _way(o, turn)[0]
+		var p := e.move_toward(TALK_AT, m - turn)
+		var way := Vector3(TALK_AT.x - e.x, TALK_AT.y - e.y, 0).normalized() if p.distance_to(TALK_AT) > 0.5 else Vector3.ZERO
+		return [p, 2 if way != Vector3.ZERO else 3, 8, 4 * (int(n / 4.0) % 8), way]
+	return []
+
+# Kayla and her two go in by the street door, one after the other (user 2026-12-24: 'laufen nicht in den Hauseingang, sondern durch die Wand')
+const DOOR := Vector2(134, 300)
+const TO_DOOR := {106: 8226.0, 105: 8232.0, 82: 8250.0}      # who starts when
+const INTO := 1.9                        # units per frame
+const GONE := 8850.0
+func _by_the_door(a: Dictionary, n: float) -> Array:
+	var from := Vector2({105: 216.0, 106: 200.0, 82: 200.0}[a.type] + BACK[a.type].x, {105: 296.0, 106: 280.0, 82: 296.0}[a.type] + BACK[a.type].y)
+	var s := maxf(0.0, (n - TO_DOOR[a.type]) * INTO)
+	var l := from.distance_to(DOOR)
+	var p := from.move_toward(DOOR, s) if s < l else Vector2(DOOR.x, DOOR.y - (s - l))
+	var way := Vector2.ZERO if s <= 0.0 else (DOOR - from).normalized() if s < l else Vector2(0, -1)
+	return [Vector3(p.x, p.y, 32.0 + _steps_up(p.y)), 0 if s > 0.0 else 3, 8, 4 * (int(n / 4.0) % 8), Vector3(way.x, way.y, 0) * INTO, way]
+
 func _way(a: Dictionary, n: float) -> Array:
-	if a.type == 0 and room == 142 and n >= 4190.0 and n < walks_in[0][0] - walks_in[0][3]:
+	if room == 142 and a.type == 1 and n < OFF_RAFT + 20.0:
+		var s := _with_raft(1, minf(n, OFF_RAFT))
+		if n < OFF_RAFT: return s
+		var g := _sample(a, n)
+		g[0] = s[0].lerp(g[0], (n - OFF_RAFT) / 20.0)
+		g[0].z = _sample(a, n)[0].z
+		return g
+	if a.type == 0 and room == 142 and n < walks_in[0][0] - walks_in[0][3]:
+		if n < OFF_RAFT: return _with_raft(0, n)
 		for o in actors:
 			if o.type != 1: continue
 			var s := _way(o, n - BEHIND)
-			var p: Vector3 = Vector3(568, 280, 32).lerp(s[0], smoothstep(4190.0, 4226.0, n))
+			var p: Vector3 = s[0]
+			if n < OFF_RAFT + BEHIND:            # he steps to the edge the old man has jumped from
+				var h: Vector3 = _with_raft(0, n)[0]
+				var g: Vector3 = _with_raft(1, n)[0]
+				var way := (g - h) / BEHIND
+				return [h.lerp(g, (n - OFF_RAFT) / BEHIND), 3, 8, 4 * (int(n / 4.0) % 8), way]
 			return [p, s[1], 8, 4 * (int(n / 4.0) % 8), Vector3(DIR[s[1]].x, DIR[s[1]].y, 0) * STROLL]
+	if a.type == 0 and room == 142 and n < walks_in[0][0]: return _to_the_talk(n)
+	if BACK.has(a.type) and room == 142 and n >= 8226.0 and n < GONE: return _by_the_door(a, n)
 	if a.type == 0 and LEAVES.has(room) and n >= LEAVES[room][0]:
 		var l: Array = LEAVES[room]
 		var v: Vector2 = DIR[l[2]] * 2.0
@@ -444,6 +502,7 @@ func _way(a: Dictionary, n: float) -> Array:
 	return _sample(a, n)
 
 func _seen(a: Dictionary, n: float) -> bool:
+	if room == 142 and BACK.has(a.type) and n >= 8226.0 and n < GONE: return _by_the_door(a, n)[0].y > 246.0
 	if walks_in.has(a.type) and n > walks_in[a.type][0] - walks_in[a.type][3] and n <= walks_in[a.type][0]: return true
 	if room == 142 and BACK.has(a.type) and n < 6424.0: return false      # the three wait at the edge of the map from the beginning: not to be seen before they come (user)
 	if room == 142 and a.type == 1 and n > 4640.0 and n < walks_in[1][0]: return _stroll(n) < 4672.0 or n > walks_in[1][0] - 46.0      # inside the house
@@ -820,7 +879,7 @@ func _steps_on(a: Dictionary, n: int) -> bool:      # its feet move: the picture
 const BACK := {105: Vector3(26, 56, 0), 106: Vector3(-6, 62, 0), 82: Vector3(24, 74, 0)}
 func _aside(a: Dictionary) -> Vector3:
 	if room != 142 or not BACK.has(a.type): return Vector3.ZERO
-	return BACK[a.type] * (1.0 - smoothstep(8236.0, 8300.0, f))
+	return BACK[a.type] if f < 8226.0 else Vector3.ZERO
 
 # ---- acting (user 2026-12-24: 'dass die Charaktere keine Mimik oder Gestik haben'; 'Nigel und Friday sollten sich auch ansehen und nicht stur nach vorne') -----------------------------
 # [frame of the film, who, {look = whom or which place, turn = how far the body turns there too, mood = keys of the face, do = [gesture, seconds]}]; what a cue does not name stays as it was, 'mood' replaces the whole mood
@@ -1169,8 +1228,8 @@ func _update_words() -> void:
 			var big := int(c[2]) == 6
 			cap.add_theme_font_size_override("font_size", 128 if big else 62)
 			cap.add_theme_constant_override("outline_size", 34 if big else 20)
-			cap.vertical_alignment = VERTICAL_ALIGNMENT_TOP if big else VERTICAL_ALIGNMENT_CENTER      # the title stands over him, not in his face
-			cap.offset_top = 60.0 if big else 0.0
+			cap.vertical_alignment = VERTICAL_ALIGNMENT_TOP      # the words stand over the figures, not in their faces
+			cap.offset_top = 60.0 if big else 80.0
 			cap.modulate.a = smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.86, 1.0, u))
 			cap.visible = true
 

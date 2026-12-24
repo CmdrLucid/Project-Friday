@@ -87,8 +87,11 @@ def floor(n, d):
         if z1 - z0 > 30: P.box(0, L, -.7, 1, z0, z0 + 6, .5, trim, "x", 32, M=S.M)
     for s, line, a, b, low, high, ends in D.walls(d):       # the floor has a body: seen when a wall in front is faded
         at = lambda t: (t, line - (s == "S")) if s in "NS" else (line - (s == "E"), t)
-        for t in range(a, b + 1):
-            S = place(s, line, t, t); z1 = 16.0 * (c[at(t)] - base); P.box(-.05, S.L + .05, 2.2, 3.2, 16.0 * (low - base) - 26, z1 - .1, .02, side, "x", 32, off=(t * .5, 0), M=S.M)
+        t = a
+        while t <= b:                                     # one plate for every stretch of the same height
+            e = t
+            while e < b and c[at(e + 1)] == c[at(t)]: e += 1
+            S = place(s, line, t, e); P.box(-.05 if t > a else -3, S.L + (.05 if e < b else 3), 2.6, 3.4, 16.0 * (low - base) - 26, 16.0 * (c[at(t)] - base) - .1, .02, side, "x", 32, M=S.M); t = e + 1
     for sd, p, q, l, h, to in d["doors"]:
         z = 16.0 * (h - base); u, v, w = 16 * p - .5, 16 * q + 16.5, 16.0 * l; r = {"N": (u, w - 26, v, w - 3), "S": (u, w + 3, v, w + 26), "W": (w - 26, u, w - 3, v), "E": (w + 3, u, w + 26, v)}[sd]; P.face([V3((r[0], -r[3], z - .02)), V3((r[2], -r[3], z - .02)), V3((r[2], -r[1], z - .02)), V3((r[0], -r[1], z - .02))], [(x / sc, y / sc) for x, y in ((r[0], -r[3]), (r[2], -r[3]), (r[2], -r[1]), (r[0], -r[1]))], top); P.box(r[0], r[2], -r[3], -r[1], z - 10, z - .3, .1, side)
     if wood:                                              # wooden stairs of the soldiers' wing
