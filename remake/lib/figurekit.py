@@ -175,4 +175,5 @@ def export(obs, file):
         q = [v.co for v in ob.data.vertices]
         print(ob.name, 'x %.2f .. %.2f  y %.2f .. %.2f  z %.2f .. %.2f' % tuple(f(v[a] for v in q) for a in range(3) for f in (min, max)), flush=True)
     bpy.ops.export_scene.gltf(filepath=str(file), export_format='GLB', use_selection=True, export_animations=False, export_vertex_color='NONE', export_image_format='AUTO')
+    import palette_uv; palette_uv.fix(file)                           # no white points at the edges
     print(file, file.stat().st_size, 'bytes', flush=True)

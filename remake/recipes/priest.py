@@ -213,6 +213,7 @@ if __name__ == '__main__':
         o.select_set(o in (priest, hat))
     bpy.ops.export_scene.gltf(filepath=str(file), export_format='GLB', use_selection=True,
                               export_animations=False, export_vertex_color='NONE', export_image_format='AUTO')
+    import palette_uv; palette_uv.fix(file)                           # no white points at the edges
     print(file, file.stat().st_size, 'bytes', flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'Priest.blend'), compress=True)
     if '--preview' in sys.argv:

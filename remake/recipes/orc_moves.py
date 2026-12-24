@@ -590,6 +590,7 @@ def save(name):
     file = model.game/('Orc_%s.glb' % name)
     bpy.ops.export_scene.gltf(filepath=str(file), export_format='GLB', use_selection=True, export_animations=True, export_frame_range=False, export_force_sampling=True,
                               export_anim_slide_to_zero=True, export_morph_normal=False, export_vertex_color='NONE', export_image_format='AUTO', export_extras=True)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'lib')); import palette_uv; palette_uv.fix(file)      # no white points at the edges
     print(file, file.stat().st_size, 'bytes', flush=True)
     import json, struct
     raw = file.read_bytes(); j = json.loads(raw[20:20+struct.unpack('<I', raw[12:16])[0]])

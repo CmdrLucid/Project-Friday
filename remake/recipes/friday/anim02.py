@@ -405,4 +405,5 @@ print('CHECK rest shape equals model02', sum(map(len, REST.values())), 'points')
 sc.render.fps = 60; bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = rig
 for o in [rig, *parts]: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=str(out/'Friday.glb'), export_format='GLB', use_selection=True, export_animations=True, export_frame_range=False, export_force_sampling=True, export_anim_slide_to_zero=True, export_vertex_color='NONE', export_image_format='AUTO')
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'lib')); import palette_uv; assert palette_uv.fix(out/'Friday.glb') == 4      # no white points in her hair (user 2026-12-24)
 sc.frame_end = 48; bpy.ops.wm.save_as_mainfile(filepath=str(out/'Friday.blend'), compress=True); print('DONE', out, flush=True)

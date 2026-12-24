@@ -375,6 +375,7 @@ class Rig:
         file.parent.mkdir(parents=True, exist_ok=True); blend.parent.mkdir(parents=True, exist_ok=True)
         bpy.ops.export_scene.gltf(filepath=str(file), export_format='GLB', use_selection=True, export_animations=True, export_frame_range=False, export_force_sampling=True, export_anim_slide_to_zero=True, export_vertex_color='NONE',
                                   export_image_format='AUTO', export_extras=True)
+        import palette_uv; palette_uv.fix(file)                       # no white points at the edges
         print(file, file.stat().st_size, 'bytes', flush=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
 
