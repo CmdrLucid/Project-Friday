@@ -118,6 +118,8 @@ KEYDOOR = {197: (3, 120, 0, [6, 1]), 217: (6, 112, 64, [6, 2])}      # wall x, m
 def more(n, out, C):
     T = out["things"]; x0, y0, nx, ny, top = out["box"]; T[:] = [t for t in T if t["type"] == 81 or x0 - 2 <= t["x"] / 16 <= x0 + nx + 2 and y0 - 2 <= t["y"] / 16 <= y0 + ny + 2]      # records that lie outside the room (185, 186)
     if n in LADDER: out["ladders"] = [dict(zip(("x", "y", "dx", "low", "top", "up", "down", "vine"), LADDER[n]))]
+    for t in T:
+        if n == 217 and t["type"] == 29: t["y"] += 32      # the guard of the key door: in the original he stands right before it and Nigel walks through him (tried there: no body, cannot be hit); here he stands beside it
     if n in KEYDOOR: w, y, z, f = KEYDOOR[n]; T.append(thing(100, 108, 16 * w - 16, y, z, 3)); out["hide"].append([100, [f + [1]], False])
     if n == 190: T.append(thing(50, 103, 48 - 16, 104, 0, 3, prog=(("ShowWhenClear",), ("WaitFlagSet", 11, 0), ("PlaySound", 88), ("HideSprite",))))      # the barred door to the cells opens when the knight is beaten (TileSwap 1, flag 11.0: then everything from entity 0 on stays away)
     if n in (208, 220): out["fall"] = {208: 185, 220: 192}[n]

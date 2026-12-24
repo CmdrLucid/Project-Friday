@@ -30,8 +30,8 @@ def plank_platform():
     for i in range(4): y = -8 + 4 * i; P.box(-8 + g.uniform(0, .25), 8 - g.uniform(0, .25), y + .12, y + 3.88, -2.7 + g.uniform(-.1, .1), g.uniform(-.12, .02), .4, w, "x", 32, off=(int(g.integers(4)) / 4, g.random())); [P.blob((x, y + 2, .0), .38, iron(P), (1, 1, .5), 8, 5) for x in (-5.6, 5.6)]
     return P
 def body():
-    """sits against the wall, head on his breast, long grey hair, the coat in rags round him; nobody left to answer"""
-    P = Piece("Body", 78); g = np.random.default_rng(8); coat = plain(P, "body_coat", (92, 78, 66), .95, 0, .16, 21, size=32); rag = plain(P, "body_rag", (120, 104, 84), .95, 0, .18, 22, size=32); trousers = plain(P, "body_trousers", (70, 74, 86), .95, 0, .14, 23, size=16); hair = plain(P, "body_hair", (150, 148, 142), .8, 0, .16, 24, size=16); bone = plain(P, "body_bone", (212, 204, 182), .75, 0, .1, 25, size=16); boot = plain(P, "body_boot", (84, 56, 36), .7, 0, .14, 26, size=16); pit = plain(P, "body_dark", (16, 14, 14), 1, 0, .1, 27)
+    """sits against the wall, head on his breast, long brown hair, white shirt under a brown coat (sprite), the coat in rags round him; nobody left to answer"""
+    P = Piece("Body", 78); g = np.random.default_rng(8); coat = plain(P, "body_coat", (150, 88, 44), .95, 0, .16, 21, size=32); rag = plain(P, "body_rag", (206, 200, 186), .95, 0, .18, 22, size=32); trousers = plain(P, "body_trousers", (112, 74, 46), .95, 0, .14, 23, size=16); hair = plain(P, "body_hair", (112, 58, 34), .8, 0, .16, 24, size=16); bone = plain(P, "body_bone", (212, 204, 182), .75, 0, .1, 25, size=16); boot = plain(P, "body_boot", (84, 56, 36), .7, 0, .14, 26, size=16); pit = plain(P, "body_dark", (16, 14, 14), 1, 0, .1, 27)
     def limb(pts, r, s): P.tube([V3(p) for p in pts], r, s, 12, vlen=16)
     # coat: hangs from the shoulders, spreads over the ground in folds
     n, m = 30, 12; rows = []
