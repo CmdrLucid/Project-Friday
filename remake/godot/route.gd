@@ -84,6 +84,17 @@ func _build_training() -> Array:
 			_broken_bridge(Vector2(i[1], i[2]))
 			continue
 		items.append({"file": i[0], "at": Vector2(i[1], i[2]), "low": float(i[3]), "yaw": float(i[4]), "size": float(i[5]), "pos": (Vector2(i[1], i[2]) - ORIGIN) / CELL, "height": (FLOOR + i[3]) / CELL})
+	# trees on a high cliff throw no shadow: the cliff itself throws none, so single spots without a tree lay on the paths below (user 2026-12-24)
+	var tops := {}
+	for g in data.get("ground", []):
+		tops[Vector2i(int(g[0]), int(g[1]))] = float(g[3]) * 16.0
+	for e in items:
+		if not str(e.file).ends_with("Pine.glb") or float(e.get("low", 0.0)) < 40.0:
+			continue
+		var c := Vector2i(floori(e.at.x / 16.0), floori(e.at.y / 16.0))
+		for a in range(-10, 11, 2):
+			for b in range(-10, 11, 2):
+				if e.low - tops.get(c + Vector2i(a, b), 999.0) > 72.0: e.shade = false
 	_mark_hedges(items.filter(func(e): return e.file == SHRUB))
 	return items
 
@@ -98,6 +109,16 @@ func _broken_bridge(at: Vector2) -> void:      # smashed by the people of Gumi: 
 
 # ---- coming and going --------------------------------------------------------------------------------------------------
 func _arrive_here() -> void:
+	if number == 426 and journey.get("ride", false):
+		_start_splash()
+		return
+	if number == 148 and not journey.has("at") and str(journey.get("from", "")) != "dun149":      # the bird lets go of him
+		pos = Vector3(328, 424, 176)
+		prev_pos = pos
+		grounded = false
+		facing = -PI / 2
+		dark = 1.0
+		return
 	if journey.has("at"):                     # a scene changed the place, he stands where he stood
 		_arrive(Vector2(journey.at[0], journey.at[1]), Vector2(sin(journey.at[2]), cos(journey.at[2])), 0)
 		return
@@ -132,6 +153,8 @@ func _pack() -> Dictionary:
 	if to_dun >= 0:
 		j.dun = to_dun
 	j.which = which
+	j.erase("ride")
+	if splash_t >= 0: j.wake = true
 	if stay: j.at = [pos.x, pos.y, facing]
 	if to_room != 0:
 		j.room = to_room
@@ -256,6 +279,66 @@ func _move_gate() -> void:
 		journey.flags = f
 		print("route: the gate of the swamp shrine is open")
 
+# ---- the start of the game (2026-12-24) --------------------------------------------------------------------------------
+# 148: the ledge where the bird has set him down; before the cave Friday comes out of the pack (condition 15, flag 0.5).  426: he comes down the waterfall on the raft, Fara finds him (programs of raft
+# and Fara as in the ROM; where he lies on the path before the fence is ours).  Afterwards room 593, the bed (room.gd _update_wake).
+const FALL_AT := Vector3(240, 400, 236)
+const LIES_AT := Vector2(306, 408)
+var splash_t := -1
+var splash_raft: Node3D
+func _start_splash() -> void:
+	splash_t = 0
+	held = true
+	walk_left = 0
+	pos = FALL_AT + Vector3(0, 0, 8)
+	prev_pos = pos
+	facing = PI / 2
+	grounded = false
+	cam_scene = Vector2(62, -24)
+	yaw = 62.0
+	pitch = -24.0
+	for d in npcs.duplicate():
+		d.node.visible = false
+	splash_raft = _model(assets_base, {"file": "nole_things/Raft.glb"})
+	if splash_raft:
+		world.add_child(splash_raft)
+		splash_raft.rotation.y = PI / 2
+
+func _update_start() -> void:
+	if number == 148 and not _flag("0.5") and not held and talk_mode == "" and floori(pos.x / 16.0) <= 18 and floori(pos.y / 16.0) in [21, 22] and grounded:
+		_scene(17, {})
+		_set_flag("0.5")
+	if splash_t < 0 or talk_mode != "":
+		return
+	splash_t += 1
+	var t := splash_t
+	if t <= 52:                               # over the edge and down
+		pos = FALL_AT + Vector3(0, 0, 8.0 - FALL_AT.z * pow(t / 52.0, 2.0))
+		facing += 0.03
+	elif t <= 92:                             # thrown out of the pool
+		if t == 53:
+			_play("land")
+			shake = 0.08
+			shake_t = 0.0
+		var k := (t - 52) / 40.0
+		pos = Vector3(lerpf(FALL_AT.x, LIES_AT.x, k), lerpf(FALL_AT.y, LIES_AT.y, k), 8.0 * (1.0 - k) + 34.0 * sin(PI * k))
+		if t == 80: lying = "Death"
+	elif t == 93:
+		pos = Vector3(LIES_AT.x, LIES_AT.y, 0)
+		grounded = true
+		_play("land")
+	elif t == 200:                            # Fara comes along the path
+		_add_person(assets_base, {"i": 1, "type": 47, "x": 312.0, "y": 232.0, "z": 0.0, "half": 8, "dir": 2, "speed": 1.0, "talk": -1,
+			"prog": [["MoveRelative", 72], ["Pause", 12], ["TriggerCutscene", 18], ["Speed2"], ["MoveTimed", 36], ["Pause", 30], ["TriggerCutscene", 19], ["TurnNEImm"], ["Speed3"], ["MoveNoClip", 50], ["SetFlag", 1, 7], ["Pause", 0]]})
+	elif t > 200 and leaving == "" and (_fl(1, 7) or t > 1400):
+		to_room = 593
+		_leave("res://room.tscn", Vector2(0, -1))
+		walk_left = 0
+	if t < 93: vel = Vector2.ZERO
+	if splash_raft:
+		splash_raft.visible = t < 150
+		splash_raft.position = _at(FALL_AT.x, FALL_AT.y, maxf(pos.z - 8.0, 0.0) if t <= 52 else -10.0 * smoothstep(52.0, 150.0, float(t)))
+
 # ---- people ------------------------------------------------------------------------------------------------------------
 func _add_people(base: String) -> void:
 	var chapter := number if number != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603      # Gumi: the ritual, afterwards, Fara is free
@@ -291,6 +374,7 @@ func _place_npc(d: Dictionary, dt: float) -> void:
 
 func _update_npcs() -> void:
 	_update_acts()
+	_update_start()
 	for d in people:
 		_update_person(d)
 	super()

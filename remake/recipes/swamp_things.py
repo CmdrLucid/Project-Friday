@@ -144,13 +144,13 @@ def recess():
     """smooth wall of earth behind and over the stone gate (433): 100 wide, 128 high, a little hollow, rough at the edges; face y = 6"""
     P = Piece("Gate_Recess", 45); s = crags.rock_mat(P, "gate_earth", .92); n, m = 26, 30; f = lambda x, z: 4.5 + 1.2 * math.sin(x * .11 + z * .07) + .7 * math.sin(z * .31 + x * .05) + .5 * math.sin(x * .43) - 9.0 * min(1, max(0, (abs(x) - 41) / 9)) ** 1.5 * (1 + .25 * math.sin(z * .23)) + 5 * max(0, (z - 118) / 10) ** 2
     P.grid([[V3((-50 + 100 * i / n, f(-50 + 100 * i / n, 128 * j / m), 128 * j / m)) for i in range(n + 1)] for j in range(m + 1)], [[((-50 + 100 * i / n) / 128, 128 * j / m / 128) for i in range(n + 1)] for j in range(m + 1)], s); return P
-def cave_arch():
+def cave_arch(name="Cave_Arch", cols=((62, 118, 126), (46, 96, 84), (78, 138, 150)), key="arch_boulder"):
     """entrance of the waterfall shrine (426): a piece of the cliff, 100 wide, 64 high, with a dark mouth 30 wide, 42 high and a ring of blue green boulders seated in the rock"""
-    P = Piece("Cave_Arch", 60); g = np.random.default_rng(12); W, H, R, zc = 50.0, 64.0, 15.0, 27.0; s, v = crags.rock_mat(P), C.void(P); from groundkit import grass; t_ = grass(P)
+    P = Piece(name, 60); g = np.random.default_rng(12); W, H, R, zc = 50.0, 64.0, 15.0, 27.0; s, v = crags.rock_mat(P), C.void(P); from groundkit import grass; t_ = grass(P)
     def m(k):
-        c = ((62, 118, 126), (46, 96, 84), (78, 138, 150))[k % 3]
-        def make(): p = Paint(16, 16, c, 14, .0, 540 + k); t = tilenoise(p.x, p.y, 16); p.c *= (1 + .17 * t(5.3, 1) + .12 * t(1.6, 2) + .07 * t(.5, 3))[..., None]; w = np.clip(t(4, 4) - .3, 0, 1)[..., None]; p.c = p.c * (1 - w) + np.array((112, 156, 64), float) * w; return material("arch_boulder_%d" % k, p.c, .72, normal=(t(1.6, 2) + t(.5, 3) * .6) * .7)
-        return own(P, "arch_boulder_%d" % k, make)
+        c = cols[k % 3]
+        def make(): p = Paint(16, 16, c, 14, .0, 540 + k); t = tilenoise(p.x, p.y, 16); p.c *= (1 + .17 * t(5.3, 1) + .12 * t(1.6, 2) + .07 * t(.5, 3))[..., None]; w = np.clip(t(4, 4) - .3, 0, 1)[..., None]; p.c = p.c * (1 - w) + np.array((112, 156, 64), float) * w; return material("%s_%d" % (key, k), p.c, .72, normal=(t(1.6, 2) + t(.5, 3) * .6) * .7)
+        return own(P, "%s_%d" % (key, k), make)
     inside = lambda x, z: np.where(z < zc, R - np.abs(x), R - np.hypot(x, z - zc)); X = np.unique(np.round(np.concatenate([np.linspace(-W, -24, 9), np.linspace(-24, 24, 33), np.linspace(24, W, 9)]), 3)); Z = np.concatenate([np.linspace(0, 46, 28), np.linspace(49, H, 7)]); x, z = np.meshgrid(X, Z); N3 = np.stack([x.ravel() + 40, 0 * x.ravel(), z.ravel()], 1)
     a, _ = crags.stones(N3, (9, 9, 7)); b, _ = crags.stones(N3, (4.6, 4.6, 3.8), 7.0); c, w = crags.stones(N3, (24, 30, 26), 3.0, .16, .30); a, b, c, w = [q.reshape(x.shape) for q in (a, b, c, w)]; q = inside(x, z); y = 3.0 + 2.0 * a + .6 * b + 6.0 * c * w * np.clip((-q - 6) / 10, 0, 1) + 3.0 * np.exp(-((q + 5) / 6) ** 2); e = np.clip((np.abs(x) - 38) / 12, 0, 1); f = np.clip((H - z) / 6, 0, 1) ** .5; k = np.clip((q + .6) / 4.0, 0, 1); k = k * k * (3 - 2 * k); y = (-y * f * (1 - e) + 13.0 * e ** 1.4 + (1 - f) * 2.0) * (1 - k) + 26.0 * k
     for r in range(len(Z) - 1):
@@ -179,7 +179,7 @@ def shelf():
         t = j / m; k = (t ** .55) * (1 - .10 * max(0, t - .8) * 5) if t else 0; rows.append([V3(((19 + 1.6 * math.sin(2.7 * a + 5 * t) + 1.2 * math.sin(5 * a)) * k * -math.cos(a), 1.5 - (17 + 1.6 * math.sin(3.1 * a + 4 * t)) * k * math.sin(a), -46 * (1 - t) - .2)) for a in np.linspace(0, math.pi, n + 1)])
     P.grid(rows, [[((p.x + p.y) / 128, p.z / 128) for p in r] for r in rows], s); top = [p + V3((0, 0, .8)) for p in rows[-1]]; P.grid([rows[-1], [V3((p.x * .96, (p.y - 1.5) * .95 + 1.5, .9)) for p in top], [V3((p.x * .5, (p.y - 1.5) * .5 + 1.5, 1.5)) for p in top], [V3((p.x * .02, 1.5, 1.7)) for p in top]], [[(p.x * k / 128, p.y * k / 128) for p in rows[-1]] for k in (1, .96, .5, .02)], grass(P)); return P
 L = {"Boardwalk_96": boardwalk, "Boardwalk_Broken": broken, "Boardwalk_48": lambda: short(48, 2), "Boardwalk_32": lambda: short(32, 3), "Boardwalk_16": lambda: short(16, 4), "Boardwalk_Hole_96": hole, "Swamp_Reeds_16": lambda: reeds("Swamp_Reeds_16", 17, 17, .42, 15.0), "Gate_Recess": recess, "Dead_Tree_1": lambda: tree(1), "Dead_Tree_2": lambda: tree(2), "Dead_Tree_3": lambda: tree(3), "Dead_Stumps": stumps, "Swamp_Reeds_32": lambda: reeds("Swamp_Reeds_32", 32, 32), "Swamp_Reeds_64": lambda: reeds("Swamp_Reeds_64", 64, 32),
-     "Stone_Gate": gate_frame, "Stone_Gate_Slab": gate_slab, "Rock_Face": rockface, "Cave_Arch": cave_arch, "Paving": paving, "Fence_Rustic": fence, "Rock_Shelf": shelf}
+     "Stone_Gate": gate_frame, "Stone_Gate_Slab": gate_slab, "Rock_Face": rockface, "Cave_Arch_Ochre": lambda: cave_arch("Cave_Arch_Ochre", ((190, 146, 82), (152, 110, 58), (210, 172, 108)), "arch_ochre"), "Cave_Arch": cave_arch, "Paving": paving, "Fence_Rustic": fence, "Rock_Shelf": shelf}
 objs = {}
 for n, f in L.items():
     if ONLY and n not in ONLY: continue

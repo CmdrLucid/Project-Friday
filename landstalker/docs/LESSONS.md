@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1027
-  - 731 entries, newest at the END; the last 12: 1015 (2026-12-23, Blender) own(P, name, make) finds...; 1016 (2026-12-23, shell) until ! pgrep -f script.sh...; 1017 (2026-12-23, tests) godot --headless --fixed-fp...; 1018 (2026-12-24, remake) A small repeated pattern o...; 1019 (2026-12-24, remake) The visible ground reaches...; 1020 (2026-12-24, remake) A flow direction per cell...; 1021 (2026-12-24, remake) Check every outdoor room f...; 1022 'It plays by itself' needs the whole chain (202...; 1023 Words of the people (2026-12-24): what somebody...; 1024 (2026-12-24, remake) Moss made of cells side by...; 1025 (2026-12-24, remake) A figure that is finished...; 1026 (2026-12-24, remake) Helpers of the end-of-sess...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1029
+  - 733 entries, newest at the END; the last 12: 1017 (2026-12-23, tests) godot --headless --fixed-fp...; 1018 (2026-12-24, remake) A small repeated pattern o...; 1019 (2026-12-24, remake) The visible ground reaches...; 1020 (2026-12-24, remake) A flow direction per cell...; 1021 (2026-12-24, remake) Check every outdoor room f...; 1022 'It plays by itself' needs the whole chain (202...; 1023 Words of the people (2026-12-24): what somebody...; 1024 (2026-12-24, remake) Moss made of cells side by...; 1025 (2026-12-24, remake) A figure that is finished...; 1026 (2026-12-24, remake) Helpers of the end-of-sess...; 1027 (2026-12-24, remake) Never name an enemy from i...; 1028 (2026-12-24, remake) A tree on a cliff must not...
 
 <!-- /TOC -->
 
@@ -1024,3 +1024,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) Moss made of cells side by side (cells2) looks like scales; round pads of many sizes thrown over each other look like moss. Walls and moss must come from ONE height field, and a cave mouth from the wall's own mesh bent inwards: rings of lumps look like a string of beads, single stones along an edge like battlements.
 - (2026-12-24, remake) A figure that is finished from the front can be broken from behind: Mir's skull came through the brim only in the back view. After EVERY change of a head, hat or hair render front, back and the game's view again.
 - (2026-12-24, remake) Helpers of the end-of-session probe: `~/Project-Friday-Test/remake_tools/probe/` (fahrer.gd = opens the file select, presses LANDSTALKER_GODOT_SLOTKEYS, prints the journey, takes one picture; titel_remake.txt = input script title -> Remake).
+- (2026-12-24, remake) Never name an enemy from its number: 27 / 28 are lizards, not bats, and rooms have late versions (roomgraph variants, flag) that hold the enemies; look up ENTITIES.md and the variants before telling the user what stands in a room.
+- (2026-12-24, remake) A tree on a cliff must not throw a shadow the cliff itself does not throw: lone spots on the path below. A waterfall needs a bed in the wall (relief pulled back), else the rock stands before it.

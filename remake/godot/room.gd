@@ -625,6 +625,9 @@ func _ready() -> void:
 	var i: Dictionary = spec.get("arrive", {}).get(journey.get("from", ""), spec.in)      # from another room (stairs) or through the door
 	_arrive(Vector2(i.at[0], i.at[1]), Vector2(i.dir[0], i.dir[1]), int(i.passes))
 	pos.z = i.get("z", 0.0)
+	if number == 593 and (journey.get("wake", false) or OS.get_environment("LANDSTALKER_GODOT_WAKE") != "" and not journey.has("up")): _start_wake()      # test aid: starts with him in the bed
+	elif journey.get("up", false):            # out of bed
+		_arrive(Vector2(88, 72), Vector2(0, 1), 0)
 	if journey.has("fall"):                    # from above, at the same place of the map
 		_arrive(Vector2(journey.fall[0], journey.fall[1]), Vector2(0, 1), 0)
 		pos.z = 150.0
@@ -768,6 +771,11 @@ func _play(name: String) -> void:
 func _pack() -> Dictionary:
 	var j := super()
 	j.from = "room%d" % number
+	j.erase("wake")
+	j.erase("up")
+	if to_up:
+		j.up = true
+		j.room = 593
 	if to_room != 0:
 		j.room = to_room
 	if falling: j.fall = [pos.x, pos.y]
@@ -778,6 +786,7 @@ func _pack() -> Dictionary:
 
 func _physics_process(dt: float) -> void:
 	super(dt)
+	_update_wake()
 	_update_chests()
 	_fall_through()
 	var inside := false
@@ -864,3 +873,45 @@ func _update_label() -> void:
 
 func _music_piece() -> String:              # 5 = the churches, 6 = the houses of Gumi, all others play the piece of the towns
 	return _piece_of(5 if number in [597, 607, 613, 699] else 6 if number in [604, 605, 606, 608, 609] else 3)
+
+# ---- waking up in the mayor's house (593, scenes 28 and 29 of the original): he lies in the bed, Friday sits over him, the mayor comes to the foot of the bed -------------------------------
+var wake_t := -1
+const BED := Vector3(73, 48.5, 16.5)
+func _start_wake() -> void:
+	wake_t = 0
+	held = true
+	lying = "Sleep"
+	pos = BED
+	prev_pos = pos
+	walk_left = 0
+	facing = PI / 2
+	cam_scene = Vector2(30, -40)
+	cam_near = 6.0
+
+func _update_wake() -> void:
+	if wake_t < 0 or talk_mode != "" or leaving != "":
+		return
+	pos = BED
+	prev_pos = pos
+	grounded = true
+	wake_t += 1
+	var mayor := {}
+	for d in npcs:
+		if d.get("talk", -1) == 0: mayor = d
+		if wake_t < 176: d.face = PI if d.get("talk", -1) == 0 else PI + 0.4      # both look at the bed
+	if wake_t == 130: _scene(28, {})
+	elif wake_t == 170: _scene(128, {})
+	elif wake_t > 175 and wake_t <= 235 and not mayor.is_empty():      # two steps back and two to the bed
+		var k := wake_t - 175
+		mayor.pos += Vector3(0, 0.55, 0) if k <= 30 else Vector3(0.55, 0, 0)
+		mayor.face = 0.0 if k <= 30 else PI / 2 if k < 58 else PI
+	elif wake_t == 250:
+		_scene(29, mayor)
+	elif wake_t == 290:
+		_set_flag("0.7")
+		_set_flag("0.4")
+		to_up = true
+		_leave("res://room.tscn", Vector2.ZERO)
+		walk_left = 0
+
+var to_up := false

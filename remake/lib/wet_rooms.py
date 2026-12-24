@@ -73,4 +73,4 @@ def things(n, G, items, reeds, box):
         for x, y, w, s in ((264, 372, 90, .8), (264, 412, 90, .8), (252, 354, 0, .55), (252, 432, 0, .55)): put(S % "Fence_Rustic", x, y, 0, w, s)
         put("cave_kit/Cave_Fall_High.glb", 246, 400, -18, 90)
         for y, z, k in ((505, 236, 1), (310, 150, 1), (630, 118, 1.05)): put(S % "Rock_Shelf", 240, y, z, 90, k); put("massan_square/Pine.glb", 249, y - 5, z + 1, 40, .9); put("massan_square/Pine.glb", 247, y + 7, z + 1, 200, .62)
-SKIP = {433: [(x, 6, x, 7) for x in range(7, 14)] + [(1, y, 2, y) for y in range(12, 17)], 426: [(33, y, 34, y) for y in range(31, 37)]}      # no rock wall between these two cells: a piece of its own stands there
+SKIP = {148: [(17, y, 18, y) for y in range(19, 25)] + [(16, 21, 17, 21), (16, 22, 17, 22), (17, 20, 17, 21), (17, 23, 17, 22)], 433: [(x, 6, x, 7) for x in range(7, 14)] + [(1, y, 2, y) for y in range(12, 17)], 426: [(33, y, 34, y) for y in range(31, 37)]}      # no rock wall between these two cells: a piece of its own stands there

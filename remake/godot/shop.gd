@@ -433,7 +433,7 @@ func _load_clip(want: String) -> String:
 		return "PutDown"
 	if load_act == "hold":
 		return {"Stand": "Carry", "Idle": "Carry", "Walk": "CarryWalk", "Run": "CarryWalk"}.get(want, "CarryJump")
-	return want
+	return super(want)
 
 func _air_clip(name: String) -> String:
 	return "CarryJump" if load_act == "hold" else name

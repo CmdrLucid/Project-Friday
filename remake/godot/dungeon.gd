@@ -8,7 +8,7 @@ extends "res://hands.gd"
 const PUSH := 20                      # passes against the door
 const GATES := [103, 104, 108]
 const FIGHTERS := {4: "orc", 5: "orc", 54: "monsters/Mushroom_Green.glb", 60: "slime", 61: "slime"}
-const FORMS := {103: "shrine_movers/Iron_Gate", 104: "shrine_movers/Iron_Gate", 108: "shrine_movers/Door_Locked", 19: "shrine_movers/Ball_Small", 20: "shrine_movers/Ball_Large", 21: "shrine_movers/Platform_Drip", 22: "shrine_movers/Crate_Iron",
+const FORMS := {53: "nole_things/Raft", 100: "massan_angel/Angel_Statue", 103: "shrine_movers/Iron_Gate", 104: "shrine_movers/Iron_Gate", 108: "shrine_movers/Door_Locked", 19: "shrine_movers/Ball_Small", 20: "shrine_movers/Ball_Large", 21: "shrine_movers/Platform_Drip", 22: "shrine_movers/Crate_Iron",
 	73: "shrine_movers/Spike_Ball_Small", 74: "shrine_movers/Spike_Ball_Large", 76: "shrine_movers/Platform_Wood", 83: "shrine_movers/Block_Great", 84: "shrine_movers/Switch_Square", 85: "shrine_movers/Switch_Round", 89: "shrine_movers/Platform_Earth", 90: "shrine_movers/Platform_Stone", 93: "shrine_movers/Platform_Stone_Large"}
 var walls := {}
 var push_n := 0
@@ -108,7 +108,10 @@ func _meshes(n: Node) -> Array:
 	return l
 
 func _build_training() -> Array:
-	for part in ["Floor", "WallN", "WallW", "WallS", "WallE", "WallN2", "WallW2"]:
+	var own := ["Floor", "WallN", "WallW", "WallS", "WallE"]
+	for k in range(2, 9):                 # rooms with corners have several walls to a side
+		for side in "NWSE": own.append("Wall%s%d" % [side, k])
+	for part in own:
 		if part.length() > 5 and not FileAccess.file_exists(assets_base.path_join("dungeon_rooms/Dun%d_%s.glb" % [number, part])):
 			continue
 		var n := _model(assets_base, {"file": "dungeon_rooms/Dun%d_%s.glb" % [number, part]})
@@ -123,7 +126,7 @@ func _build_training() -> Array:
 		for m in _meshes(n):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # the light must not change with the camera
 			walls[part.substr(4)].parts.append(m)
-		if number == 175 and not _meshes(n).is_empty():      # bent: every wall has its own place
+		if (number == 175 or data.style == "nole") and not _meshes(n).is_empty():      # bent: every wall has its own place
 			var bb: AABB = _meshes(n)[0].get_aabb()
 			walls[part.substr(4)].at = (_at(0, 0, 0) + bb.position + bb.size / 2.0) / CELL
 	var items := []
@@ -141,6 +144,8 @@ func _show_walls(dt: float) -> void:
 
 # ---- coming in ---------------------------------------------------------------------------------------------------------
 func _arrive_here() -> void:
+	if _board():
+		return
 	if journey.has("fall"):               # through the floor of the room above: the same place on the map
 		var f: Array = journey.fall
 		_arrive(_free_place(Vector2(f[0], f[1])), Vector2(0, 1), 0)
@@ -170,6 +175,62 @@ func _arrive_here() -> void:
 			_set_flag(d.lock)
 			_vanish(d, true)
 
+# ---- King Nole's cave (the start of the game): the ride on the raft from the waterfall (163) down the river, through the halls, over the last fall and down to Massan ----------
+const RIDE := {163: [165, Vector2(0, -1), 15.4], 165: [167, Vector2(0, -1), 6.4], 167: [168, Vector2(1, 0), 36.6], 168: [169, Vector2(1, 0), 47.6], 169: [-426, Vector2(1, 0), 47.6]}      # next room (minus = outdoors), way, cell where the dark begins
+func _quake() -> void:
+	_play("rumble")
+	shake = 0.05
+	shake_t = 0.0
+
+func _raft() -> Dictionary:
+	return slot[0] if RIDE.has(number) and slot.has(0) and slot[0].type == 53 else {}
+
+func _board() -> bool:                    # he comes on the raft, or falls onto it
+	var r := _raft()
+	if r.is_empty() or not (journey.get("ride", false) or journey.has("fall")):
+		return false
+	pos = Vector3(r.pos.x, r.pos.y, r.pos.z + r.tall)
+	facing = atan2(RIDE[number][1].x, RIDE[number][1].y)
+	if journey.has("fall"):
+		pos.z += 150.0
+		grounded = false
+	else:
+		if number == 167: facing = PI
+		held = true
+	prev_pos = pos
+	walk_left = 0
+	return true
+
+func _update_ride() -> void:
+	var r := _raft()
+	if OS.get_environment("LANDSTALKER_GODOT_RIDE") != "" and not r.is_empty() and Engine.get_physics_frames() % 60 == 0:      # test aid: where raft and rider are
+		print("ride: %d raft %s step %d, he %s held %s" % [number, r.pos, r.pc, pos, held])
+	if r.is_empty() or leaving != "" or not _rides(r):
+		return
+	r.shift = Vector3(0, 0, 0.35 * sin(Engine.get_physics_frames() * 0.05))
+	var d: Vector2 = DIRS[r.dir]
+	if held: facing = lerp_angle(facing, atan2(d.x, d.y), 0.04)
+	var way: Vector2 = RIDE[number][1]
+	var line: float = RIDE[number][2] * 16.0
+	if (Vector2(r.pos.x, r.pos.y).dot(way) - line * (way.x + way.y)) > 0.0:
+		var to: int = RIDE[number][0]
+		to_ride = true
+		if to < 0: to_out = -to
+		else: to_dun = to
+		_leave("res://route.tscn" if to < 0 else scene_file_path, way)
+		walk_left = 0
+
+var to_ride := false
+
+func _sign_ahead() -> bool:               # a tablet in the wall is read from the cell before it (floor types $11 .. $18)
+	var k: int = floor_kind.get(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)), 0)
+	if not grounded or k < 0x11 or k > 0x18 or not talk_table.has((k - 1) & 3):
+		return false
+	return sin(facing) < -0.6 if k > 0x14 else cos(facing) < -0.6
+
+func _person_ahead() -> bool:
+	return _sign_ahead() or super()
+
 func _free_place(p: Vector2) -> Vector2:
 	var best := Vector2((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0)
 	var near := 1e9
@@ -197,10 +258,14 @@ func _pack() -> Dictionary:
 		j.dun = number
 		j.from = journey.get("from", "")
 		j.which = int(journey.get("which", 0))
+	j.erase("ride")
+	if to_ride: j.ride = true
 	if to_fall: j.fall = [pos.x - 16.0, pos.y - 16.0] if number == 15 else [pos.x, pos.y]
 	return j
 
 func _exits() -> void:
+	if held and not _raft().is_empty():
+		return
 	super()
 	if leaving != "":
 		return
@@ -218,7 +283,7 @@ func _spawn_foes(base: String) -> void:
 	for k in data.get("talk", {}):
 		talk_table[int(k)] = data.talk[k]
 	_story_talk(number)                       # Prospero and the caves: what they say now
-	for n in ["gate", "secret", "switch", "bump", "fall", "drop", "throw", "lift"]:
+	for n in ["gate", "secret", "switch", "bump", "fall", "drop", "throw", "lift", "rumble"]:
 		var w := base.path_join("sounds/%s.wav" % n)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -254,6 +319,8 @@ func _spawn_foes(base: String) -> void:
 				_settle(slot[i])
 	for k in data.exits.size():             # key doors in the drawn walls (floor type $1A, flags of the table $50B8)
 		var e: Dictionary = data.exits[k]
+		if e.key and data.style == "nole":      # the door to the lizards' caves: shut until much later in the game
+			_add_thing(base, {"i": 100 + k, "type": 108, "x": e.at[0], "y": e.at[1], "z": e.z, "dir": 0 if e.side == "N" else 3, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
 		if e.key and not data.unlock.is_empty():
 			var f := "%d.%d" % [data.unlock[0][0], data.unlock[0][1]]
 			if not _flag(f):
@@ -276,6 +343,8 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	if t == 18:
 		_add_chest(d, int(e.chest[0]), int(e.chest[1]))
 		d.face = PI / 2 if d.dir % 2 else 0.0
+		return
+	if t == 81:                             # only a program without a body
 		return
 	if not FORMS.has(t):
 		print("dungeon: type %d has no model yet" % t)
@@ -428,6 +497,7 @@ func _update_npcs() -> void:
 			d.prev = d.pos
 		return
 	_update_things()
+	_update_ride()
 	super()
 	_push_doors()
 
@@ -462,7 +532,14 @@ func _update_label() -> void:
 
 
 # ---- scenes ------------------------------------------------------------------------------------------------------------
-func _try_talk() -> void:                  # Prospero (180): his story comes once, after it the bears mend the bridge and Fara is carried off (CSA_0008: scripts 11, 12)
+func _try_talk() -> void:                  # a tablet; Prospero (180): his story comes once, after it the bears mend the bridge and Fara is carried off (CSA_0008: scripts 11, 12)
+	if _sign_ahead() and carry_act == "":
+		talk_npc = {}
+		talk_entry = talk_table[(floor_kind[Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))] - 1) & 3]
+		talk_queue = talk_entry.lines.duplicate()
+		talk_asked = false
+		_next_message()
+		return
 	if number == 180 and _flag("2.1") and not _flag("0.0") and carry_act == "" and slot.has(0) and Vector2(slot[0].pos.x - pos.x, slot[0].pos.y - pos.y).length() < 30.0:
 		talk_table[slot[0].talk] = {"lines": ["053C", "053D", "053E", "053F", "0540", "0541", "0542", "0543", "0544", "0545", "0546", "0547", "0548", "0549"]}
 		super()

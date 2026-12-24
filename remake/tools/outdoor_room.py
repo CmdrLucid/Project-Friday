@@ -43,6 +43,25 @@ FIGURES_OF = {601: 603, 449: 0}                # Gumi after the rescue; the scen
 SHOWN = {426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 638, 636, 641, 183}      # rooms under the open sky: no house doors
 SAME = {434: 427, 435: 427, 438: 427, 439: 427, 437: 428, 452: 453, 448: 450, 456: 446}      # one map, one ground
 
+def landing(G, items, E, rnd):
+    """148, where the great bird sets Nigel down: a ledge 128 above a wooded valley, a cliff behind it with the way into King Nole's cave, the grey altar in the south.  The map only knows the ledge; the rest is ours (2026-12-24)"""
+    G.clear(); items.clear(); E.clear(); ledge = {(x, y) for x in range(18, 22) for y in range(20, 35)} | {(x, y) for x in range(14, 18) for y in range(29, 35)} | {(17, 21), (17, 22)}; ledge -= {(21, 20), (21, 32), (21, 33)}
+    for x in range(0, 44):
+        for y in range(2, 54):
+            if (x, y) in ledge: G[(x, y)] = ["d", 8]; continue
+            t = 1.3 * math.sin(y * .7) + 1.1 * math.sin(y * .31 + 2); u = 1.2 * math.sin(x * .8 + 1)
+            if y <= 34 and (x <= 17 and y <= 28 or x <= 13) or y <= 19 and x <= 22 + t: h = 12 if 14 <= x <= 17 and 19 <= y <= 25 else 21 if x < 12 + t else 17
+            elif y > 34 and x < 9 + u: h = 16 if y < 40 + t else 7 if y < 45 + t else 0
+            elif x <= 23 + t * .6 and y < 34: h = 4 if x > 21 else 0
+            elif 34 < y < 37 + u * .5 and x < 21: h = 4
+            else: h = 0
+            G[(x, y)] = ["r", h] if h else ["g", 0]
+    for (x, y), v in G.items():
+        near = max(G.get((x + a, y + b), v)[1] for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2))
+        if v[0] == "g" and (x + y) % 2 == 0 and near == 0 and rnd.random() < .62: items.append(["massan_square/Pine.glb", x * 16 + 8 + rnd.uniform(-4, 4), y * 16 + 8 + rnd.uniform(-4, 4), 0, rnd.randrange(360), round(rnd.uniform(.9, 1.35), 2)])
+    items += [["swamp_things/Cave_Arch_Ochre.glb", 285, 352, 128, 90, 1], ["nole_things/Altar.glb", 264, 504, 128, 0, 1], ["massan_angel/Angel_Statue.glb", 264, 504, 160, 90, 1]]
+    E.append(dict(to=149, at=[262, 352], dir=[1, 0], zone=[236, 330, 46, 44], z=128)); return [[x, y, 8] for x in range(13, 18) for y in (21, 22)]
+
 def room(n):
     R = rd.classify(rd.load(ROM, n)); C = R["cells"]; wet.first(n, C); g, r, pa, pb, pal = R["planes"]; tp = romrender.tile_cache(g["tiles"]); rnd = random.Random(n); ex = EXTRA.get(n, {})
     wet_at = lambda x, y, h: rd.kind_of(rd.ground_colour(pb, tp, pal, x, y, h)) == "water"
@@ -212,6 +231,7 @@ def room(n):
         for k, h in up.items(): G[k] = ["r", h]
     for k, v in G.items():                                                    # wood on the flat back of the rocks
         if v[0] == "r" and sum(k) % 2 == 0 and all(G.get((k[0] + a, k[1] + b), "?") == v for a in (-1, 0, 1) for b in (-1, 0, 1)) and rnd.random() < .5: items.append(["massan_square/Pine.glb", k[0] * 16 + 8 + rnd.uniform(-3, 3), k[1] * 16 + 8 + rnd.uniform(-3, 3), 16 * v[1], rnd.randrange(360), round(rnd.uniform(.85, 1.15), 2)])
+    if n == 148: way = landing(G, items, E, rnd)
     line = set(fence)
     for k in fence:
         along = (k[0] + 1, k[1]) in line or (k[0] - 1, k[1]) in line; items.append(["massan_square/%s.glb" % ("FenceB" if sum(k) % 2 else "Fence"), k[0] * 16 + 8, k[1] * 16 + 8, 16 * G[k][1], 180 if along else 90, 1])

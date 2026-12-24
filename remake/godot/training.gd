@@ -182,6 +182,9 @@ func _ready() -> void:
 		n.rotation_degrees.y = e.yaw
 		n.scale = Vector3.ONE * e.get("size", 1.0)
 		world.add_child(n)
+		if not e.get("shade", true):
+			for m in n.find_children("*", "MeshInstance3D", true, false):
+				(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for key in e.get("joins", []):
 			for part in n.find_children("*", "MeshInstance3D", true, false):
 				var index := (part as MeshInstance3D).find_blend_shape_by_name(key)

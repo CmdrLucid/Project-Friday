@@ -23,6 +23,9 @@ func _hurt(_d: Dictionary) -> bool:        # training.gd
 func _act(_d: Dictionary, _what: String) -> void:      # training.gd
 	pass
 
+func _quake() -> void:                     # dungeon.gd: the ground rumbles
+	pass
+
 func _fighters() -> Array:                 # training.gd: its foes
 	return []
 
@@ -129,6 +132,7 @@ func _slot_beaten(i: int) -> bool:
 func _condition(n: int, d: Dictionary) -> bool:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	match n:
+		0: return range(6).any(func(i): return slot.has(i) and slot[i].type == 21 and slot[i].pos.z < slot[i].home.z - 0.5)      # 159: the ground gives way, the ball rolls
 		1: return _on_top(d)
 		30: return not _on_top(d)
 		2: return _alive() == 0
@@ -222,10 +226,10 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"TurnCW", "SetDirCW", "TurnCWImm": _turn(d, 1)
 			"TurnCCW", "SetDirCCW", "TurnCCWImm": _turn(d, 3)
 			"Turn180", "SetDir180", "SetDir180Imm": _turn(d, 2)
-			"TurnNE", "TurnNEImm": _turn(d, 0 - d.dir)
-			"TurnSE", "TurnSEImm": _turn(d, 1 - d.dir)
-			"TurnSW", "TurnSWImm": _turn(d, 2 - d.dir)
-			"TurnNW", "TurnNWImm": _turn(d, 3 - d.dir)
+			"TurnNE", "TurnNEImm", "SetDirNE", "SetDirNEImm": _turn(d, 0 - d.dir)
+			"TurnSE", "TurnSEImm", "SetDirSE", "SetDirSEImm": _turn(d, 1 - d.dir)
+			"TurnSW", "TurnSWImm", "SetDirSW", "SetDirSWImm": _turn(d, 2 - d.dir)
+			"TurnNW", "TurnNWImm", "SetDirNW", "SetDirNWImm": _turn(d, 3 - d.dir)
 			"TurnRandom": _turn(d, chance.randi_range(0, 3))
 			"Jump":
 				d.hop = 0
@@ -280,6 +284,8 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"PlaySound": _play({88: "gate", 116: "secret", 73: "bump", 84: "fall"}.get(int(n), ""))
 			"WaitForCondition":
 				if not _condition(int(n), d): return
+				if n == 0.0 and d.type == 20:
+					_quake()
 			"Pause4s":
 				held = true
 				walk_to = Vector2.INF
@@ -460,12 +466,13 @@ func _add_person(base: String, e: Dictionary) -> void:
 # Flags of the original: 2.0 the bear told of the broken bridge (424), 2.1 met Prospero, 0.0 talked to him (the bears mend the bridge, Fara is kidnapped), 2.2 the mayor told it (592),
 # 2.3 Friday saw the byroad, 2.4 the ritual in Gumi, 0.6 the gate of the swamp shrine, 2.5 Fara is free.
 const STAGES := [["4.2", 5], ["2.5", 4], ["2.4", 3], ["0.0", 2], ["2.0", 1]]      # scriptflagcheck.asm
-const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"], 13: ["0558", "0559"], 14: ["055A", "055B"], 15: ["055C"]}      # message numbers (lang/en_tone.json)
+const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"], 13: ["0558", "0559"], 14: ["055A", "055B"], 15: ["055C"], 17: ["052D"], 18: ["052E"], 19: ["052F"], 28: ["0530"], 128: ["0531"], 29: ["0532", "0533", "0534"]}      # message numbers (lang/en_tone.json)
 const FREE_WALK := ["2.0", "2.1", "0.0", "2.2", "2.3", "2.4", "2.5", "4.2", "4.4", "2.6"]      # 4.2 the mayor of Massan has thanked him, 4.4 Pockets seen in Gumi, 2.6 the landslide is cleared
-const HER_LINES := ["0536", "0540", "0548", "054D", "054E"]      # her lines: she comes out of the pack for them (user 2026-12-24)
+const HER_LINES := ["052D", "0531", "0534", "0536", "0540", "0548", "054D", "054E"]      # her lines: she comes out of the pack for them (user 2026-12-24)
 var friday_out := false                   # she came for a talk and goes home after it
 var friday_t := 0
 var walk_to := Vector2.INF                # a scene walks Nigel there
+var cam_near := 0.0                       # and how near it comes (0 = as it is)
 var cam_scene := Vector2.INF              # yaw, pitch of a scene
 var walk_face := INF                      # and how he stands then
 var after_talk := ""                      # flag that is set when the talk is over
@@ -608,6 +615,7 @@ func _process(dt: float) -> void:
 		var k := 1.0 - exp(-dt * 2.2)
 		yaw += wrapf(cam_scene.x - yaw, -180.0, 180.0) * k
 		pitch += (cam_scene.y - pitch) * k
+		if cam_near > 0.0: dist += (cam_near - dist) * k
 		if not held and talk_mode == "": cam_scene = Vector2.INF
 	super(dt)
 	_draw_rocks()
@@ -701,6 +709,10 @@ func _update_talk(press: bool, mv: Vector2) -> void:
 	friday_t += 1
 	if fly_mode == "hover" or friday_t > 240:
 		_next_message()
+
+var lying := ""                           # clip he lies in: Sleep, Death
+func _load_clip(want: String) -> String:
+	return lying if lying != "" else super(want)
 
 func _stick() -> Vector2:
 	if held and walk_left == 0:

@@ -31,6 +31,10 @@ func _steps(g, way: Vector2, button: int) -> void:      # a direction on the map
 var film := []                         # film:name,every,count = pictures at a fixed beat, also while a scene holds him
 func tick(g) -> void:
 	g.testing = true
+	if not jobs.is_empty() and jobs[0].begins_with("film:"):
+		var a: String = jobs[0].get_slice(":", 1)
+		film = [a.get_slice(",", 0), int(a.get_slice(",", 1)), int(a.get_slice(",", 2)), 0]
+		_done(g, "")
 	if film.size() > 0:
 		film[3] += 1
 		if film[3] % film[1] == 0 and film[2] > 0:
@@ -101,7 +105,7 @@ func tick(g) -> void:
 			for d in g.things:
 				if d.on != (not d.get("was_hidden", false)) or d.gone or d.pressed or d.pos.distance_to(d.get("start", d.pos)) > 1.0:
 					moved.append("%d%s%s(%.0f,%.0f,%.0f)" % [d.i, "-" if not d.on else "", "*" if d.pressed else "", d.pos.x, d.pos.y, d.pos.z])
-			print("robot: room %d at (%.1f, %.1f, %.0f) bag %s flags %s temp %s things %s alive %d hearts %.2f" % [g.number, at.x / 16.0, at.y / 16.0, g.pos.z, g.journey.get("bag", {}), g.journey.get("flags", {}).keys(), g.temp.keys(), " ".join(moved), g._alive(), g._hud_values()[0]])
+			print("robot: %s room %d at (%.1f, %.1f, %.0f) bag %s flags %s temp %s things %s alive %d hearts %.2f" % [g.get("carry_act") if g.get("carry_act") else "", g.number, at.x / 16.0, at.y / 16.0, g.pos.z, g.journey.get("bag", {}), g.journey.get("flags", {}).keys(), g.temp.keys(), " ".join(moved), g._alive(), g._hud_values()[0]])
 			_done(g, "")
 		"shot":
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join(arg + ".png"))

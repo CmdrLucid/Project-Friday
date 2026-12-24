@@ -21,6 +21,10 @@ func _ready() -> void:
 		get_tree().root.set_meta("journey", journey)
 		get_tree().change_scene_to_file.call_deferred("res://room.tscn")
 		return
+	if not journey.has("from") and not _test_run() and not journey.has("room") and _intro_here():      # a new game begins on the mountain (2026-12-24)
+		get_tree().root.set_meta("journey", {"out": 148, "flags": {"story": true, "road": true}})
+		get_tree().change_scene_to_file.call_deferred("res://route.tscn")
+		return
 	super()
 	for n in HOUSES:
 		if journey.get("from", "") == "room%d" % n:
@@ -36,6 +40,11 @@ func _ready() -> void:
 		return
 	if journey.has("from"):
 		_arrive(Vector2(58, 352), Vector2(1, 0), 30)
+
+func _intro_here() -> bool:                # built on this machine? (tools/outdoor_room.py 148, dungeon_room.py 149 .. 169)
+	var a := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+	if a == "": a = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	return ["outdoor_ground/Out148.glb", "dungeon_rooms/Dun149_Floor.glb", "dungeon_rooms/Dun169_Floor.glb", "nole_things/Raft.glb"].all(func(f): return FileAccess.file_exists(a.path_join(f)))
 
 func _setup_npcs(base: String, cells_path: String) -> void:
 	super(base, cells_path)
