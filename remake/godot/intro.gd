@@ -15,7 +15,7 @@ const SHOTS := {
 	139: [[640, -78, -6, 30, [50, 12.5, 215], 0], [860, -78, -6, 28, [50, 12.5, 205], 0], [930, -66, -12, 15, 0, 26], [1010, -60, -16, 12, 0, 18], [1110, -74, -8, 13, 0, 30], [1240, -66, -12, 14, 0, 24], [1330, -50, -20, 15, 0, 14], [1445, -30, -26, 18, 0, 8]],
 	140: [[1496, 40, -22, 15, 0, 16], [1700, 45, -30, 17, 0, 10], [1960, 45, -26, 18, 0, 6], [2300, 38, -24, 19, 0, 14], [2700, 45, -28, 18, 0, 8], [2960, 50, -20, 14, 0, 14]],
 	141: [[3026, 38, -18, 15, 0, 14], [3230, 42, -22, 15, 0, 14], [3380, 46, -26, 14, 0, 12], [3500, 30, -16, 11, 0, 18], [3580, -48, -10, 8, 0, 24], [3790, -84, -4, 6.4, 0, 25]],
-	142: [[3854, 45, -34, 40, [24, 16, 32], 0], [4120, 45, -28, 24, 0, 10], [4430, 45, -30, 21, 0, 14], [4800, 45, -30, 21, [11, 17, 60], 0], [5119, 40, -26, 11, [14.8, 15, 92], 0], [6050, 34, -24, 9, [14.8, 15, 94], 0], [6120, 20, -18, 7, 0, 20], [6330, 20, -18, 7, 0, 20], [6420, 62, -20, 13, [13, 18, 56], 0], [6606, 70, -16, 10, [13, 20.5, 52], 0], [6636, 172, -33, 6.4, [13.7, 22, 54], 0], [7060, 166, -32, 6.0, [13.9, 22, 54], 0],
+	142: [[3854, 45, -34, 40, [24, 16, 32], 0], [4120, 45, -28, 24, 0, 10], [4330, 45, -40, 19, 0, 12], [4680, 45, -36, 17, 0, 12], [4800, 38, -26, 14, [9.5, 17, 50], 0], [4910, 45, -30, 17, [13, 16, 74], 0], [5119, 40, -26, 11, [14.8, 15, 92], 0], [6050, 34, -24, 9, [14.8, 15, 94], 0], [6120, 20, -18, 7, 0, 20], [6330, 20, -18, 7, 0, 20], [6420, 62, -20, 13, [13, 18, 56], 0], [6606, 70, -16, 10, [13, 20.5, 52], 0], [6636, 172, -33, 6.4, [13.7, 22, 54], 0], [7060, 166, -32, 6.0, [13.9, 22, 54], 0],
 		[7080, 18, -16, 6.5, 0, 18], [7820, 30, -20, 7.5, 0, 18], [7940, 30, -20, 7.5, 0, 18], [7960, 172, -33, 6.2, [13.7, 22, 54], 0], [8232, 168, -32, 6.6, [13.7, 22, 54], 0], [8262, 40, -24, 12, [12.5, 19, 52], 0], [8325, 20, -18, 7, 0, 18], [8590, 40, -36, 14, 0, 12], [8840, 50, -34, 15, 0, 10], [8899, 45, -30, 17, [28, 24, 40], 0], [9120, 60, -24, 12, 0, 16], [9180, 72, -13, 6.6, 0, 19], [10500, 88, -11, 6.0, 0, 20], [11640, 66, -14, 6.8, 0, 20], [11735, 50, -20, 10, 0, 30]]}
 var film := {}
 var f := 640.0
@@ -38,6 +38,7 @@ var air: Array = []                       # his jumps: [first frame, first frame
 var strokes: Array = []                   # frames at which he draws the sword
 var walks_in := {}                        # figure -> [frame it really begins to move, way, units per frame, frames before]
 var pass_n := -1
+var nearer := Vector2.ZERO
 var Vine := preload("res://vine.gd")
 var bird: Dictionary = {}
 var skip_t := 0.0
@@ -192,6 +193,8 @@ func _enter(s: Dictionary) -> void:
 	tail_f = -1.0
 	without_her = true
 	pass_n = -1
+	nearer = Vector2.ZERO
+	solid = false
 	world = Node3D.new()                      # the space of massan.gd: units of the height map
 	stage.add_child(world)
 	world.scale = Vector3.ONE / CELL
@@ -252,6 +255,7 @@ func _enter(s: Dictionary) -> void:
 				else: _put(str(i[0]), i[1], i[2], i[3], i[4], i[5])
 			_wood(trees, Vector2(300, 280), 330.0)
 			_sea(-7000, -7000, 9000, 9000, 2.0, 8.0)
+			for q in [[134, 244, 82], [256, 158, 104]]: _lamp(q[0], q[1], q[2], Color(1.0, 0.74, 0.42), 1.6, 5.0)      # lights in the two staircases
 		143: _sky_ride()
 	for w in s.who:
 		if not CAST.has(int(w.type)) or room == 143: continue
@@ -269,7 +273,7 @@ func _enter(s: Dictionary) -> void:
 	walks_in.clear()
 	for a in actors:
 		if a.type == 0 and room != 142: _find_start(a, a.a, 60)
-		elif a.type == 0: _find_start(a, 4990, 34)
+		elif a.type == 0: _find_start(a, 4990, 30)
 		elif a.type == 1 and room == 142: _find_start(a, 4940, 26)
 	if room == 143: mate = {"node": _put("friday/anim02/Friday.glb"), "ap": null}
 	if not mate.is_empty() and mate.node:
@@ -335,12 +339,18 @@ func _new_hero(w: Dictionary) -> void:
 			while e < n - 1 and (int(w.t[6 * e + 4]) in [32, 36, 40] or absf(w.t[6 * e + 2] - w.t[6 * (e - 1) + 2]) > 1.1): e += 1
 			air.append([int(w.a) + k, int(w.a) + e])
 			k = e
+		elif k + 5 < n and w.t[6 * (k + 5) + 2] - w.t[6 * k + 2] <= -6.9 and int(w.t[6 * k + 4]) != 64:      # runs off a ledge and falls: only the second half of the jump
+			var e := k + 5
+			while e < n - 1 and w.t[6 * e + 2] < w.t[6 * (e - 1) + 2]: e += 1
+			air.append([int(w.a) + k - 12, int(w.a) + e])
+			k = e
 		k += 1
 	for i in range(1, n):
 		if int(w.t[6 * i + 4]) == 56 and int(w.t[6 * i - 2]) != 56: strokes.append(int(w.a) + i - 5)
 
 # Climbing went by in a rush (one unit per frame, then he stood and waited): the way up takes the time of the waiting too.  [frame of the film, frame of the recording]
-const SLOW := {140: [[1716, 1716], [1722, 1722], [1938, 1828], [1946, 1940], [2832, 2832], [2834, 2872], [2866, 2904], [2958, 2958]]}
+const SLOW := {140: [[1716, 1716], [1722, 1722], [1938, 1828], [1946, 1940], [2832, 2832], [2834, 2872], [2862, 2900], [2926, 2957], [2927, 2958]]}      # and at the end he has time left to walk into the cave mouth (LEAVES)
+const LEAVES := {140: [2927, Vector3(308, 523, 128), 3]}      # from this frame on he goes on in this direction
 func _warp(n: float) -> float:
 	if not SLOW.has(room): return n
 	var K: Array = SLOW[room]
@@ -360,6 +370,29 @@ func _find_start(a: Dictionary, from: int, before: int) -> void:
 	walks_in[a.type] = [a.a + k, DIR[d], 1.0 if a.type == 1 else 2.0, before, d]
 
 func _track(a: Dictionary, n: float) -> Array:
+	var s := _way(a, n)
+	if room == 142 and a.type in [0, 1] and absf(s[0].z - 80.0) < 0.5 and s[0].y < 183.4: s[0].z = 80.0 + _steps_down(s[0].y)
+	return s
+
+# In the original he runs past the old man and waits at the door; the old man knows the way, so he goes behind him, up the stairs too (user 2026-12-24)
+const BEHIND := 38.0                     # frames
+const STROLL := 0.78                     # both walk so much slower than the original, else the empty house would be in the picture for four seconds
+func _stroll(n: float) -> float:
+	return n if n < 4160.0 or n > 4905.0 else 4160.0 + (n - 4160.0) * STROLL
+func _way(a: Dictionary, n: float) -> Array:
+	if a.type == 0 and room == 142 and n >= 4190.0 and n < walks_in[0][0] - walks_in[0][3]:
+		for o in actors:
+			if o.type != 1: continue
+			var s := _way(o, n - BEHIND)
+			var p: Vector3 = Vector3(568, 280, 32).lerp(s[0], smoothstep(4190.0, 4226.0, n))
+			return [p, s[1], 8, 4 * (int(n / 4.0) % 8), Vector3(DIR[s[1]].x, DIR[s[1]].y, 0) * STROLL]
+	if a.type == 0 and LEAVES.has(room) and n >= LEAVES[room][0]:
+		var l: Array = LEAVES[room]
+		var v: Vector2 = DIR[l[2]] * 1.6
+		return [l[1] + Vector3(v.x, v.y, 0) * (n - l[0]), l[2], 8, 4 * (int(n / 4.0) % 8), Vector3(v.x, v.y, 0)]
+	if a.type == 1 and room == 142: n = _stroll(n)
+	if a.type == 1 and room == 142 and (n > 4600.0 and n < walks_in[1][0]): return _stairs(a, n)
+	if BACK.has(a.type) and room == 142 and n < 6700.0: return _round_the_house(a, n)
 	if a.type == 0: n = _warp(n)
 	if walks_in.has(a.type):
 		var w: Array = walks_in[a.type]
@@ -372,7 +405,8 @@ func _track(a: Dictionary, n: float) -> Array:
 func _seen(a: Dictionary, n: float) -> bool:
 	if walks_in.has(a.type) and n > walks_in[a.type][0] - walks_in[a.type][3] and n <= walks_in[a.type][0]: return true
 	if room == 142 and BACK.has(a.type) and n < 6424.0: return false      # the three wait at the edge of the map from the beginning: not to be seen before they come (user)
-	if room == 142 and a.type == 1 and n > 4640.0 and n < walks_in[1][0]: return n < 4662.0      # inside the house
+	if room == 142 and a.type == 1 and n > 4640.0 and n < walks_in[1][0]: return _stroll(n) < 4672.0 or n > walks_in[1][0] - 46.0      # inside the house
+	if a.type == 0 and LEAVES.has(room): return n >= a.a
 	return n >= a.a and n < a.a + a.t.size() / 6
 
 func _under_him(p: Vector3, n: float) -> float:      # the top of the platform he stands on: he rides exactly on it (in the recording it is one frame ahead)
@@ -388,20 +422,24 @@ func _hero_pass(n: int) -> void:
 	var s := _track(a, n)
 	var p: Vector3 = s[0]
 	var state: int = s[2]
-	if room == 142 and n > IN_AT and n < walks_in[0][0] - walks_in[0][3]:      # he goes in at the door behind the old man (the original lifts him through the roof)
-		var w := n - IN_AT
-		if w > 84.0: hero.visible = false
-		p = Vector3(maxf(168.0 - w * 0.75, 134.0), 280.0 - maxf(0.0, w - 46.0) * 0.75, 32.0)
-		s = [p, 3 if w < 46.0 else 0, 8, 0, Vector3(0.75, 0, 0)]
-		state = 8
+	if room == 142 and n > IN_AT and n < walks_in[0][0] - walks_in[0][3] and p.y < 214.0: hero.visible = false      # up the stairs of the house (the original lifts him through the roof)
 	var jump: Array = []
 	var landed := 99
 	for q in air:
-		if _warp(n) >= q[0] and _warp(n) < q[1]: jump = q
+		if _warp(n) >= q[0] and _warp(n) < q[1] and (p.z < s[0].z + 0.1 and (_track(a, n + 1)[0].z != p.z or _track(a, n - 1)[0].z != p.z)): jump = q
 		elif n >= q[1] and n - q[1] < landed: landed = n - q[1]
 	if jump.is_empty() and state != 64:
 		var top := _under_him(p, n)
 		if top > 0.0: p.z = top
+	var lean := Vector2.ZERO                  # the platforms are hardly wider than his feet: he stands nearer to their middle than the box of the original
+	if jump.is_empty() and state != 64:
+		for b in actors:
+			if b.type == 21 and _seen(b, n):
+				var q: Vector3 = _sample(b, n)[0]
+				var d := Vector2(p.x - q.x, p.y - q.y)
+				if absf(d.x) < 15.5 and absf(d.y) < 15.5 and absf(p.z - q.z - 16.0) < 1.0: lean = d.clampf(-1.5, 1.5) - d
+	nearer = nearer.move_toward(lean, 1.4)
+	p += Vector3(nearer.x, nearer.y, 0)
 	prev_pos = p if pass_n < 0 or p.distance_to(pos) > 30.0 else pos
 	pos = p
 	a.pos = p
@@ -450,10 +488,29 @@ func _hero_pass(n: int) -> void:
 	if at >= 0.0: hero_ap.seek(at / 60.0, true)
 	_her_times(n)
 	_pose_hero()
+	if OS.get_environment("LANDSTALKER_GODOT_STAND") != "" and grounded and state != 64 and hero.visible: _stand_check(n)
 	_update_arc()
 	if room == 142:                           # down to the three in the street
 		var low := smoothstep(6660.0, 6690.0, n) * (1.0 - smoothstep(8230.0, 8250.0, n))
 		if low > 0.0: _nod(skel, 0.24 * low)
+
+# test aid LANDSTALKER_GODOT_STAND=1: how far his soles are off what is really built below him (stage and platforms), every 6th frame
+var solid := false
+func _stand_check(n: int) -> void:
+	if not solid:
+		solid = true
+		for m in stage.find_children("*", "MeshInstance3D", true, false):
+			if hero.is_ancestor_of(m) or flyer != null and flyer.is_ancestor_of(m): continue
+			if actors.any(func(b): return b.type != 21 and b.node.is_ancestor_of(m)): continue
+			m.create_trimesh_collision()
+		return
+	if n % 6 != 0: return
+	var space := get_world_3d().direct_space_state
+	var L := []
+	for o in [Vector2(0, 0), Vector2(3, 3), Vector2(-3, -3), Vector2(3, -3), Vector2(-3, 3)]:
+		var h := space.intersect_ray(PhysicsRayQueryParameters3D.create(_at(pos.x + o.x, pos.y + o.y, pos.z + 14.0), _at(pos.x + o.x, pos.y + o.y, pos.z - 30.0)))
+		L.append("-" if h.is_empty() else "%.1f" % (h.position.y * CELL - pos.z))
+	print("stand: %d room %d (%.0f, %.0f, %.0f) %s ground %s" % [n, room, pos.x, pos.y, pos.z, clip, " ".join(L)])
 
 # 6072: she comes flying out of nowhere and hides behind him; about 8416 into his pack (they run), about 9166 out again; 11701 off to the bird.  Out and in are her own clips of the game: they take their time, so they begin earlier
 func _her_times(n: int) -> void:
@@ -499,7 +556,7 @@ func _update_actors(dt: float) -> void:
 		var s := _track(a, f)
 		var p: Vector3 = s[0]
 		var step := Vector2(s[4].x, s[4].y).length()
-		if step > 0.15 and a.type != 20 and not _steps_on(a, int(f)): step = 0.0      # carried, not walking: the old man on his raft
+		if step > 0.15 and a.type != 20 and int(s[2]) != 8 and not _steps_on(a, int(f)): step = 0.0      # carried, not walking: the old man on his raft
 		if a.type == 20:                          # user: it comes out of the doorway behind him and rolls (in the original it drops from above, where nobody sees it)
 			if f < 1171.0: p = Vector3(752.0 + 2.0 * (1171.0 - f), 200.0, 144.0)
 			elif f > 1412.0: p.z = 30.0 - 0.35 * pow(f - 1410.0, 2.0)
@@ -519,6 +576,7 @@ func _update_actors(dt: float) -> void:
 		a.dir = s[1]
 		if a.type in [1, 11, 12, 13, 14, 79, 80, 82, 105, 106, 53]:
 			var face := atan2(DIR[s[1]].x, DIR[s[1]].y)
+			if s.size() > 5 and s[5].length() > 0.1: face = atan2(s[5].x, s[5].y)
 			var up := _looks_up(a)
 			if up > 0.01: face = lerp_angle(face, atan2(248.0 - p.x, 248.0 - p.y), up)
 			n.rotation.y = lerp_angle(n.rotation.y, face, 1.0 - exp(-dt * 9.0)) if a.has("seen") else face
@@ -530,6 +588,38 @@ func _update_actors(dt: float) -> void:
 	if glow and not actors.is_empty(): glow.position = _at(actors[0].pos.x + 14, actors[0].pos.y + 18, actors[0].pos.z + 44)
 
 const BALL := 13.5
+# ---- the staircases of the house in Kalva (recipes/dock_buildings.py stairwell: landing 8, steps 5 deep and 4.2 high, 7.4 and 3.3 below the terrace): up from the street door at y 272, up again to the terrace door at y 192
+func _steps_up(y: float) -> float:
+	return clampf((267.4 - y) * 0.84, 0.0, 46.2)
+func _steps_down(y: float) -> float:
+	return -clampf((183.4 - y) * 0.446, 0.0, 36.3)
+
+func _stairs(a: Dictionary, n: float) -> Array:      # the old man: in at the street door, later out on the terrace
+	var w: Array = walks_in[1]
+	if n < 4800.0:
+		var s := _sample(a, minf(n, 4609.0))
+		var p: Vector3 = s[0]
+		if n > 4609.0: p.y -= n - 4609.0
+		p.x = lerpf(p.x, 134.0, smoothstep(292.0, 268.0, p.y))
+		p.z = 32.0 + _steps_up(p.y)
+		return [p, 0, 8, 4 * (int(n / 4.0) % 8), Vector3(0, -1, 0)]
+	var e: Vector3 = _sample(a, w[0])[0]
+	var y: float = e.y - (w[0] - n)
+	return [Vector3(e.x, y, 80.0), w[4], 8, 4 * (int(n / 4.0) % 8), Vector3(0, 1, 0)]
+
+# Kayla, Wally and Ink come round the corner from behind the house (user 2026-12-24: 'schoener, wenn die hinterm Haus hervorlaufen')
+const ROUTE := {105: [Vector2(84, 176), 6424.0], 106: [Vector2(70, 152), 6436.0], 82: [Vector2(92, 140), 6448.0]}
+func _round_the_house(a: Dictionary, n: float) -> Array:
+	var end := Vector2({105: 216.0, 106: 200.0, 82: 200.0}[a.type] + BACK[a.type].x, {105: 296.0, 106: 280.0, 82: 296.0}[a.type] + BACK[a.type].y)
+	var L := [ROUTE[a.type][0], Vector2(ROUTE[a.type][0].x, 300.0 + 0.3 * (end.y - 330.0)), end]
+	var l1: float = L[0].distance_to(L[1])
+	var l2: float = L[1].distance_to(L[2])
+	var t0: float = ROUTE[a.type][1]
+	var v := (l1 + l2) / (6650.0 - t0 - (6448.0 - t0) * 0.5)
+	var s := clampf((n - t0) * v, 0.0, l1 + l2)
+	var p: Vector2 = L[0].move_toward(L[1], s) if s < l1 else L[1].move_toward(L[2], s - l1)
+	var way: Vector2 = Vector2.ZERO if s <= 0.0 or s >= l1 + l2 else ((L[1] - L[0]) if s < l1 else (L[2] - L[1])).normalized() * v
+	return [Vector3(p.x, p.y, 32.0) - BACK[a.type], 2 if s < l1 else 1, 8, 4 * (int(n / 4.0) % 8), Vector3(way.x, way.y, 0), way]
 func _steps_on(a: Dictionary, n: int) -> bool:      # its feet move: the picture of the original changes while it goes
 	var k := clampi(n - a.a, 0, a.t.size() / 6 - 1)
 	for i in range(maxi(0, k - 12), mini(a.t.size() / 6, k + 12)):
@@ -540,7 +630,7 @@ func _steps_on(a: Dictionary, n: int) -> bool:      # its feet move: the picture
 const BACK := {105: Vector3(26, 56, 0), 106: Vector3(-6, 62, 0), 82: Vector3(24, 74, 0)}
 func _aside(a: Dictionary) -> Vector3:
 	if room != 142 or not BACK.has(a.type): return Vector3.ZERO
-	return BACK[a.type] * smoothstep(6470.0, 6640.0, f) * (1.0 - smoothstep(8236.0, 8300.0, f))
+	return BACK[a.type] * (1.0 - smoothstep(8236.0, 8300.0, f))
 
 func _nod(sk: Skeleton3D, by: float) -> void:      # + = looks down
 	var i := sk.find_bone("Head")
@@ -726,10 +816,10 @@ func _update_eye(dt: float) -> void:
 	var aim: Vector3 = ends[0].lerp(ends[1], k)
 	if eye.is_empty(): eye = {"aim": aim}
 	eye.aim = eye.aim.lerp(aim, 1.0 - exp(-dt * 4.5))
-	if OS.get_environment("LANDSTALKER_GODOT_CLOSE") != "" and not lead.is_empty():      # test aid yaw,pitch,distance: close to Nigel
+	if OS.get_environment("LANDSTALKER_GODOT_CLOSE") != "" and not lead.is_empty():      # test aid yaw,pitch,distance[,x,y,z]: close to Nigel or to that place
 		var c := OS.get_environment("LANDSTALKER_GODOT_CLOSE").split_floats(",")
 		var e := Basis.from_euler(Vector3(deg_to_rad(c[1]), deg_to_rad(c[0]), 0))
-		cam.global_transform = Transform3D(e, _at(lead.pos.x, lead.pos.y, lead.pos.z + 17.0) + e * Vector3(0, 0, c[2]))
+		cam.global_transform = Transform3D(e, (_at(lead.pos.x, lead.pos.y, lead.pos.z + 17.0) if c.size() < 6 else _at(c[3], c[4], c[5])) + e * Vector3(0, 0, c[2]))
 		return
 	var b := Basis.from_euler(Vector3(deg_to_rad(lerpf(p[2], q[2], k)), deg_to_rad(lerpf(p[1], q[1], k)), 0))
 	cam.global_transform = Transform3D(b, eye.aim / CELL + b * Vector3(0, 0, lerpf(p[3], q[3], k)))

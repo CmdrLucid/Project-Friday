@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1036
-  - 740 entries, newest at the END; the last 12: 1024 (2026-12-24, remake) Moss made of cells side by...; 1025 (2026-12-24, remake) A figure that is finished...; 1026 (2026-12-24, remake) Helpers of the end-of-sess...; 1027 (2026-12-24, remake) Never name an enemy from i...; 1028 (2026-12-24, remake) A tree on a cliff must not...; 1029 (2026-12-24, remake) A cutscene of the original...; 1030 (2026-12-24, remake) When the user names a plac...; 1031 (2026-12-24, remake) A film made from recorded...; 1032 (2026-12-24, remake) Test pictures on an invisi...; 1033 (2026-12-24, remake) A clip with the flight bak...; 1034 (2026-12-24, remake) Blocked cells of the heigh...; 1035 (2026-12-24, remake) What the slanted view of t...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1039
+  - 743 entries, newest at the END; the last 12: 1027 (2026-12-24, remake) Never name an enemy from i...; 1028 (2026-12-24, remake) A tree on a cliff must not...; 1029 (2026-12-24, remake) A cutscene of the original...; 1030 (2026-12-24, remake) When the user names a plac...; 1031 (2026-12-24, remake) A film made from recorded...; 1032 (2026-12-24, remake) Test pictures on an invisi...; 1033 (2026-12-24, remake) A clip with the flight bak...; 1034 (2026-12-24, remake) Blocked cells of the heigh...; 1035 (2026-12-24, remake) What the slanted view of t...; 1036 (2026-12-24, remake) 'He stands well' is measur...; 1037 (2026-12-24, remake) Piece slots are numbers, s...; 1038 (2026-12-24, remake) A post whose inner face li...
 
 <!-- /TOC -->
 
@@ -1033,3 +1033,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) A clip with the flight baked in (Jump, LeapL / R, CarryJump) needs `_flatten_jump` in EVERY scene that loads Nigel; the crate jump was right in the shop and twice as high in the caves.
 - (2026-12-24, remake) Blocked cells of the height map are shut at every height in the original (mask $4F keeps the blocked bit in the comparison); only the bushes of Massan are an exception of ours.
 - (2026-12-24, remake) What the slanted view of the original hides looks wrong from the side: people right under a wall, a ball that falls from nowhere, figures waiting at the edge of the map. Check each scene of a film for it before showing.
+- (2026-12-24, remake) 'He stands well' is measured, not looked at: rays from the soles onto the built stage (intro.gd LANDSTALKER_GODOT_STAND=1) found a cave mouth 16 units off, column heads 11 too high and missing fall poses that small pictures did not show.
+- (2026-12-24, remake) `Piece` slots are numbers, slot 0 is a real material: test with `is None`, never with `or`.
+- (2026-12-24, remake) A post whose inner face lies exactly in the plane of the opening flickers; let it stand 0.3 proud.

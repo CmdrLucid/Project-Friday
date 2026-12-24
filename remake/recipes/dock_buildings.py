@@ -25,7 +25,8 @@ def wall(P, side, at, a, b, z0, z1, holes=()):
     for u, v in zip(X, X[1:]):
         h = next((h for h in holes if abs(h[0] - u) < .01 and abs(h[1] - v) < .01), None)
         if not h: face(P, side, at, u, v, z0, z1, br); continue
-        face(P, side, at, u, v, z0, h[2], br); face(P, side, at, u, v, h[3], z1, br); face(P, side, at, u, v, h[2], h[3], h[5], -h[4]); b_ = h[5]
+        face(P, side, at, u, v, z0, h[2], br); face(P, side, at, u, v, h[3], z1, br); b_ = br if h[5] is None else h[5]
+        if h[5] is not None: face(P, side, at, u, v, h[2], h[3], h[5], -h[4])          # None = open, a staircase lies behind (stairwell)
         for q, r in (((u, h[2]), (u, h[3])), ((u, h[3]), (v, h[3])), ((v, h[3]), (v, h[2])), ((v, h[2]), (u, h[2]))):      # its edges
             F = [place(side, at, q[0], 0, q[1]), place(side, at, r[0], 0, r[1]), place(side, at, r[0], -h[4], r[1]), place(side, at, q[0], -h[4], q[1])]; mid = place(side, at, (u + v) / 2, -h[4] / 2, (h[2] + h[3]) / 2); n = (F[1] - F[0]).cross(F[2] - F[0])
             if n.dot(mid - (F[0] + F[2]) / 2) < 0: F = F[::-1]
@@ -44,9 +45,9 @@ def door(P, at, m, z):
         a = m - w + 2 * w * k / 6; c = [place("E", at, a + .08, -d, 0), place("E", at, a + 2 * w / 6 - .08, -d + 1.2, 0)]; P.board(min(c[0].x, c[1].x), max(c[0].x, c[1].x), min(c[0].y, c[1].y), max(c[0].y, c[1].y), z + .1, z + h - .1, "tan", "z", .3)
     for q in (6, 20, 34): P.box(at - d + 1.1, at - d + 1.9, -m - w + .3, -m + w - .3, z + q - 1.1, z + q + 1.1, .25, P.m("dark"), "y")
     for t in (-1.4, 1.4): P.tube([V3((at - d + 2.1 + .9 * math.sin(a), -m - t + 1.0 * math.cos(a), z + 18 + 1.6 * math.cos(a * 1.0))) for a in np.linspace(0, math.pi, 7)], .3, iron(P), 6)
-    P.box(at - 3, at + 1.2, -m - w - 3.2, -m + w + 3.2, z + h, z + h + 4.6, .8, s, "y", 32, off=(.2, .4)); P.box(at - 3, at + 2.4, -m - w - 1, -m + w + 1, z - .1, z + 1.0, .4, s, "y", 32, off=(.7, .4))
+    P.box(at - 3, at + 1.2, -m - w - 3.2, -m + w + 3.2, z + h - .4, z + h + 4.6, .8, s, "y", 32, off=(.2, .4)); P.box(at - 3, at + 2.4, -m - w - 1, -m + w + 1, z - .1, z + 1.0, .4, s, "y", 32, off=(.7, .4))
     for sg in (-1, 1):
-        for k in range(4): c = -m + sg * (w + 1.5); P.box(at - 3, at + .9 + .25 * (k % 2), c - 1.5, c + 1.5, z + 10 * k + .15, z + 10 * k + 9.85, .5, s, "z", 32, off=(k * .23, .1 + .3 * sg))
+        for k in range(4): c = -m + sg * (w + 1.2); P.box(at - 3, at + .9 + .25 * (k % 2), c - 1.5, c + 1.5, z + 10 * k + .15, z + 10 * k + 9.85, .5, s, "z", 32, off=(k * .23, .1 + .3 * sg))
 def store(name, T, W, S, seed, has_door):
     P = Piece(name, seed); H, L, w = 80.0, 32.0, wet(P); f = lambda a, b: (a, b, 1.5, 25.0, 1.3, w); hl = [(17.0, 32.0, 32.0, 72.0, 3.2, shade(P))] if has_door else []
     wall(P, "N", 0, 0, 48, 0, H); wall(P, "W", 0, 0, T, 0, H); wall(P, "S", T, 0, 48, L, H); wall(P, "E", 48, 0, T, L, H, hl)
@@ -73,13 +74,35 @@ def bollard():
     for k, z in enumerate((5.0, 6.1)): P.tube([V3((5.35 * math.cos(a), 5.35 * math.sin(a), z + .25 * math.sin(a + k))) for a in t], .62, P.m("rope"), 7, closed=True, vlen=4)      # two turns of rope
     return P
 # ---- KALVA, the harbour town of the opening (room 142, 2026-12-24): same stone, read on the picture with a cell grid (origin of each = its north west corner on the ground) -----------------------------
+def stairwell(P, at, a, b, z0, z1, up, n, run=5.0, rise=4.2):
+    """what is seen through an open doorway in a south wall: a landing, then n steps up into the house or down from the terrace, between brick walls (user 2026-12-24: 'da sollte ein Treppenhaus erkennbar sein').  The way down is flatter, else the edge of the landing hides it from the camera; figures: intro.gd _steps_up / _steps_down"""
+    s, br = topstone(P), brick(P); Y = -at; e = 8 + run * n; r = rise * n; mid = V3(((a + b) / 2, Y + e / 2, (z0 + z1) / 2 + (r if up else -r) / 2))
+    def f(q, uv, m):
+        k = (q[1] - q[0]).cross(q[2] - q[0])
+        if k.dot(mid - sum(q, V3()) / len(q)) < 0: q, uv = q[::-1], uv[::-1]
+        P.face(q, uv, m)
+    f([V3((a, Y - .2, z0)), V3((b, Y - .2, z0)), V3((b, Y + 8, z0)), V3((a, Y + 8, z0))], [(0, 0), (1, 0), (1, .3), (0, .3)], s)
+    for k in range(n):
+        y = Y + 8 + run * k; t = z0 + rise * (k + 1) * (1 if up else -1); P.box(a + .1, b - .1, y, y + run + .4, t - 4.6, t, .35, s, "x", 32, off=(.13 * k, .2))
+    lo, hi = (z0 - 1, z1 + r + 8) if up else (z0 - r - 6, z1)
+    for x in (a, b): f([V3((x, Y + (0 if up else 3), lo)), V3((x, Y + e, lo)), V3((x, Y + e, hi)), V3((x, Y + (0 if up else 3), hi))], [(0, lo / 64), (e / 64, lo / 64), (e / 64, hi / 64), (0, hi / 64)], br)
+    f([V3((a, Y + e, lo)), V3((b, Y + e, lo)), V3((b, Y + e, hi)), V3((a, Y + e, hi))], [(0, lo / 64), ((b - a) / 64, lo / 64), ((b - a) / 64, hi / 64), (0, hi / 64)], br)
+    c0, c1 = (z1, z1 + r + 6) if up else (z1, z1); f([V3((a, Y, z1)), V3((b, Y, z1)), V3((b, Y + 10, c0)), V3((a, Y + 10, c0))], [(0, 0), (1, 0), (1, .2), (0, .2)], br); f([V3((a, Y + 10, c0)), V3((b, Y + 10, c0)), V3((b, Y + e, c1)), V3((a, Y + e, c1))], [(0, 0), (.5, 0), (.5, 1), (0, 1)], br)
+    if not up: f([V3((a, Y + 8, z0)), V3((b, Y + 8, z0)), V3((b, Y + 8, z0 - 6)), V3((a, Y + 8, z0 - 6))], [(0, 0), (1, 0), (1, .1), (0, .1)], s)
+    for x in (a + 1.5, b - 1.5):                              # a hand rail on both sides
+        q = [V3((x, Y + 5, z0 + 15)), V3((x, Y + 9, z0 + 15)), V3((x, Y + e - 4, z0 + 15 + (r if up else -r)))]; P.tube(q, .75, P.m("tan"), 8, vlen=32)
+        for t in (.02, .34, .66): c = q[1].lerp(q[2], t); P.tube([c + V3((0, 0, -13.5)), c], .5, P.m("dark"), 6, vlen=32)
+    for x in (a - 1.3, b + 1.3):                              # dressed stones round the opening
+        for k in range(4): h = (z1 - z0) / 4; P.box(x - 1.7, x + 1.7, Y - .9 - .25 * (k % 2), Y + 2.6, z0 + h * k + .15, z0 + h * (k + 1) - .15, .5, block(P), "z", 32, off=(k * .23, .3))
+    P.box(a - 4.4, b + 4.4, Y - 1.4, Y + 2.8, z1 - .4, z1 + 4.6, .8, block(P), "x", 32, off=(.2, .4))
 def edge_blocks(P, L, z, big, seed):
     for k, (side, at, a, b) in enumerate(L): rim(P, side, at, a, b, z, 16 if big else 8, 11 if big else 5.5, 5 if big else 3.2, 1.6 if big else .9, seed + k)
 def kalva_house():
     """the large house with the yard on its first floor, where the old man buys the statue: 176 x 176, 128 high, yard floor 48, its wall 64"""
     P = Piece("Kalva_House", 142); H, w, d = 128.0, wet(P), shade(P); f = lambda a, b, t=40.0: (a, b, 3.0, t, 1.3, w); X, Y, F = 56, 96, 48.0
     wall(P, "N", 0, 0, 176, 0, H); wall(P, "W", 0, 0, 176, 0, H, [f(12, 60), f(80, 160)]); wall(P, "E", 176, 0, Y, 0, H, [f(8, 38, 84), (42, 56, 70, 94, 4.0, d), f(60, 88, 84)])
-    wall(P, "S", 176, 0, X, 0, 58, [(9, 35, .5, 47, 5.0, d)]); wall(P, "S", 176, 0, X, 58, H, [(16, 30, 72, 98, 4.0, d)]); wall(P, "E", X, Y, 176, F, H, [(40, 54, 90, 104, 3.0, d)]); wall(P, "S", Y, X, 176, F, H, [(26 + X, 40 + X, 82, 104, 3.5, d), (72 + X, 104 + X, F + .5, 96, 6.0, d)])
+    wall(P, "S", 176, 0, X, 0, 58, [(9, 35, .5, 47, 5.0, None)]); wall(P, "S", 176, 0, X, 58, H, [(16, 30, 72, 98, 4.0, d)]); wall(P, "E", X, Y, 176, F, H, [(40, 54, 90, 104, 3.0, d)]); wall(P, "S", Y, X, 176, F, H, [(26 + X, 40 + X, 82, 104, 3.5, d), (72 + X, 104 + X, F + .5, 96, 6.0, None)])
+    stairwell(P, 176, 9, 35, .5, 47, True, 11); stairwell(P, Y, 72 + X, 104 + X, F + .5, 96, False, 11, 7.4, 3.3)
     wall(P, "S", 176, X, 176, 0, 64, [f(X + 6, X + 26), (X + 38, X + 50, 18, 42, 3.5, d), f(X + 54, X + 66), (X + 72, X + 84, 18, 42, 3.5, d), f(X + 90, X + 114)]); wall(P, "E", 176, Y, 176, 0, 64, [f(Y + 8, Y + 72)]); face(P, "N", 165, X, 165, F, 64, brick(P)); face(P, "W", 165, Y, 165, F, 64, brick(P))
     roof(P, X, Y, 165, 165, F); roof(P, 0, 0, 176, Y, H); roof(P, 0, Y, X, 176, H); roof(P, X, 165, 176, 176, 64); roof(P, 165, Y, 176, 165, 64)
     edge_blocks(P, (("N", 0, 0, 176), ("W", 0, 0, 176), ("E", 176, 0, Y), ("S", 176, 0, X), ("E", X, Y + 1, 176), ("S", Y, X + 1, 176)), H, True, 1420); edge_blocks(P, (("S", 176, X, 176), ("E", 176, Y, 176), ("N", 165, X, 165), ("W", 165, Y, 165)), 64, False, 1440); return P
