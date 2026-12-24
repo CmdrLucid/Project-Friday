@@ -270,6 +270,17 @@ func _show_foe(d: Dictionary, now: float) -> void:
 func _power(d: Dictionary) -> int:
 	return int(d.stats[1]) * 128 if d.kind == "foe" else super(d)
 
+# ---- the dead men of 210 and 221: he bends over them (message $0138) -------------------------------------------------------
+func _body_ahead() -> bool:
+	var front := Vector2(pos.x + sin(facing) * 18.0, pos.y + cos(facing) * 18.0)
+	return things.any(func(d): return d.type == 78 and absf(d.pos.x - front.x) < 14.0 and absf(d.pos.y - front.y) < 14.0 and absf(d.pos.z - pos.z) < 24.0)
+
+func _person_ahead() -> bool: return super() or _body_ahead()
+
+func _try_talk() -> void:
+	super()
+	if talk_mode == "" and _body_ahead(): _tell({}, {"lines": ["0138"]})
+
 # ---- conditions (ProcessTriggerAction, triggeractions.asm; there the map begins at 12) -------------------------------------
 func _condition(n: int, d: Dictionary) -> bool:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
