@@ -466,9 +466,9 @@ func _add_person(base: String, e: Dictionary) -> void:
 # Flags of the original: 2.0 the bear told of the broken bridge (424), 2.1 met Prospero, 0.0 talked to him (the bears mend the bridge, Fara is kidnapped), 2.2 the mayor told it (592),
 # 2.3 Friday saw the byroad, 2.4 the ritual in Gumi, 0.6 the gate of the swamp shrine, 2.5 Fara is free.
 const STAGES := [["4.2", 5], ["2.5", 4], ["2.4", 3], ["0.0", 2], ["2.0", 1]]      # scriptflagcheck.asm
-const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"], 13: ["0558", "0559"], 14: ["055A", "055B"], 15: ["055C"], 17: ["052D"], 18: ["052E"], 19: ["052F"], 28: ["0530"], 128: ["0531"], 29: ["0532", "0533", "0534"]}      # message numbers (lang/en_tone.json)
+const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"], 13: ["0558", "0559"], 14: ["055A", "055B"], 15: ["055C"], 17: ["052D"], 18: ["052E"], 19: ["052F"], 28: ["0530"], 128: ["0531"], 29: ["0532", "0533", "0534"], 284: ["07FE", "07FF", "0800", "0801", "0802", "0803", "0804"]}      # message numbers (lang/en_tone.json)
 const FREE_WALK := ["2.0", "2.1", "0.0", "2.2", "2.3", "2.4", "2.5", "4.2", "4.4", "2.6"]      # 4.2 the mayor of Massan has thanked him, 4.4 Pockets seen in Gumi, 2.6 the landslide is cleared
-const HER_LINES := ["052D", "0531", "0534", "0536", "0540", "0548", "054D", "054E"]      # her lines: she comes out of the pack for them (user 2026-12-24)
+const HER_LINES := ["052D", "0531", "0534", "0536", "0540", "0548", "054D", "054E", "0800", "0801", "0803"]      # her lines: she comes out of the pack for them (user 2026-12-24)
 var friday_out := false                   # she came for a talk and goes home after it
 var friday_t := 0
 var walk_to := Vector2.INF                # a scene walks Nigel there

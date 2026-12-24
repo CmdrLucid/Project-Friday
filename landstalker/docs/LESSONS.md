@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1029
-  - 733 entries, newest at the END; the last 12: 1017 (2026-12-23, tests) godot --headless --fixed-fp...; 1018 (2026-12-24, remake) A small repeated pattern o...; 1019 (2026-12-24, remake) The visible ground reaches...; 1020 (2026-12-24, remake) A flow direction per cell...; 1021 (2026-12-24, remake) Check every outdoor room f...; 1022 'It plays by itself' needs the whole chain (202...; 1023 Words of the people (2026-12-24): what somebody...; 1024 (2026-12-24, remake) Moss made of cells side by...; 1025 (2026-12-24, remake) A figure that is finished...; 1026 (2026-12-24, remake) Helpers of the end-of-sess...; 1027 (2026-12-24, remake) Never name an enemy from i...; 1028 (2026-12-24, remake) A tree on a cliff must not...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1031
+  - 735 entries, newest at the END; the last 12: 1019 (2026-12-24, remake) The visible ground reaches...; 1020 (2026-12-24, remake) A flow direction per cell...; 1021 (2026-12-24, remake) Check every outdoor room f...; 1022 'It plays by itself' needs the whole chain (202...; 1023 Words of the people (2026-12-24): what somebody...; 1024 (2026-12-24, remake) Moss made of cells side by...; 1025 (2026-12-24, remake) A figure that is finished...; 1026 (2026-12-24, remake) Helpers of the end-of-sess...; 1027 (2026-12-24, remake) Never name an enemy from i...; 1028 (2026-12-24, remake) A tree on a cliff must not...; 1029 (2026-12-24, remake) A cutscene of the original...; 1030 (2026-12-24, remake) When the user names a plac...
 
 <!-- /TOC -->
 
@@ -1026,3 +1026,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) Helpers of the end-of-session probe: `~/Project-Friday-Test/remake_tools/probe/` (fahrer.gd = opens the file select, presses LANDSTALKER_GODOT_SLOTKEYS, prints the journey, takes one picture; titel_remake.txt = input script title -> Remake).
 - (2026-12-24, remake) Never name an enemy from its number: 27 / 28 are lizards, not bats, and rooms have late versions (roomgraph variants, flag) that hold the enemies; look up ENTITIES.md and the variants before telling the user what stands in a room.
 - (2026-12-24, remake) A tree on a cliff must not throw a shadow the cliff itself does not throw: lone spots on the path below. A waterfall needs a bed in the wall (relief pulled back), else the rock stands before it.
+- (2026-12-24, remake) A cutscene of the original is best RECORDED, not read: `--ram-dump DIR:1` + `GENRECOMP_DUMPRANGE` while a small script eats the dumps gives all entities frame by frame (12861 frames in 100 s, entity +$14 / +$16 / +$12, direction +4, animation +$24 / +$26), `LANDSTALKER_WAV` the sound, `GENRECOMP_CALLTRACE` on LoadCutsceneDialogue $012674 the start of each message. With the music as the clock everything fits at once.
+- (2026-12-24, remake) When the user names a place, check which one he means before calling it a fault: his 'cave with two sacred trees' was Massan, my chink was Gumi.

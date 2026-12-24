@@ -20,7 +20,7 @@ model.shine(bird)
 J = model.JOINTS
 H = model.HEAD
 waist, neck = V((0, 6, 41)), V((0, -25, 42.5))
-jaw = V((0, H.y-3.2, H.z-3.4))
+jaw = V((0, H.y-3.0, H.z-2.2))
 mirror = lambda p, s: V((s*p.x, p.y, p.z))
 
 

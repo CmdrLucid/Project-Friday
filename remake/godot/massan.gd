@@ -208,6 +208,8 @@ func _scene_items(base: String, missing: Array) -> Dictionary:      # what stand
 	# user 2026-12-21: close the palisade behind the inn (G); the original leaves cells 16..19 of the north row open
 	for x in range(16, 20):
 		items.append({"file": "massan_square/%s.glb" % ("FenceB" if x % 2 else "Fence"), "pos": Vector2(x * 16 + 8 - ORIGIN.x, 40 - ORIGIN.y) / CELL, "height": 96.0 / CELL, "yaw": 180.0, "anim": ""})
+	for k in 2:                               # two sacred trees shut the cave in the west until the axe magic fells them (entities 6, 7 of room 592; user 2026-12-24)
+		items.append({"file": "massan_square/Sacred_Tree.glb", "pos": Vector2(72.0 - ORIGIN.x, 344.0 + 16.0 * k - ORIGIN.y) / CELL, "height": FLOOR / CELL, "yaw": 130.0 * k, "anim": ""})
 	return {"items": items, "start": start}
 
 func _ready() -> void:

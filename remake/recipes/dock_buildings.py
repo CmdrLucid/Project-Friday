@@ -72,8 +72,30 @@ def bollard():
     t = np.linspace(0, tau, 29)[:-1]
     for k, z in enumerate((5.0, 6.1)): P.tube([V3((5.35 * math.cos(a), 5.35 * math.sin(a), z + .25 * math.sin(a + k))) for a in t], .62, P.m("rope"), 7, closed=True, vlen=4)      # two turns of rope
     return P
+# ---- KALVA, the harbour town of the opening (room 142, 2026-12-24): same stone, read on the picture with a cell grid (origin of each = its north west corner on the ground) -----------------------------
+def edge_blocks(P, L, z, big, seed):
+    for k, (side, at, a, b) in enumerate(L): rim(P, side, at, a, b, z, 16 if big else 8, 11 if big else 5.5, 5 if big else 3.2, 1.6 if big else .9, seed + k)
+def kalva_house():
+    """the large house with the yard on its first floor, where the old man buys the statue: 176 x 176, 128 high, yard floor 48, its wall 64"""
+    P = Piece("Kalva_House", 142); H, w, d = 128.0, wet(P), shade(P); f = lambda a, b, t=40.0: (a, b, 3.0, t, 1.3, w); X, Y, F = 56, 96, 48.0
+    wall(P, "N", 0, 0, 176, 0, H); wall(P, "W", 0, 0, 176, 0, H, [f(12, 60), f(80, 160)]); wall(P, "E", 176, 0, Y, 0, H, [f(8, 38, 84), (42, 56, 70, 94, 4.0, d), f(60, 88, 84)])
+    wall(P, "S", 176, 0, X, 0, 58, [(9, 35, .5, 47, 5.0, d)]); wall(P, "S", 176, 0, X, 58, H, [(16, 30, 72, 98, 4.0, d)]); wall(P, "E", X, Y, 176, F, H, [(40, 54, 90, 104, 3.0, d)]); wall(P, "S", Y, X, 176, F, H, [(26 + X, 40 + X, 82, 104, 3.5, d), (72 + X, 104 + X, F + .5, 96, 6.0, d)])
+    wall(P, "S", 176, X, 176, 0, 64, [f(X + 6, X + 26), (X + 38, X + 50, 18, 42, 3.5, d), f(X + 54, X + 66), (X + 72, X + 84, 18, 42, 3.5, d), f(X + 90, X + 114)]); wall(P, "E", 176, Y, 176, 0, 64, [f(Y + 8, Y + 72)]); face(P, "N", 165, X, 165, F, 64, brick(P)); face(P, "W", 165, Y, 165, F, 64, brick(P))
+    roof(P, X, Y, 165, 165, F); roof(P, 0, 0, 176, Y, H); roof(P, 0, Y, X, 176, H); roof(P, X, 165, 176, 176, 64); roof(P, 165, Y, 176, 165, 64)
+    edge_blocks(P, (("N", 0, 0, 176), ("W", 0, 0, 176), ("E", 176, 0, Y), ("S", 176, 0, X), ("E", X, Y + 1, 176), ("S", Y, X + 1, 176)), H, True, 1420); edge_blocks(P, (("S", 176, X, 176), ("E", 176, Y, 176), ("N", 165, X, 165), ("W", 165, Y, 165)), 64, False, 1440); return P
+def tower(P, x0, y0, x1, y1, H, seed, z=0.0, holes=()):
+    wall(P, "N", y0, x0, x1, z, H); wall(P, "W", x0, y0, y1, z, H); wall(P, "S", y1, x0, x1, z, H); wall(P, "E", x1, y0, y1, z, H, holes); roof(P, x0, y0, x1, y1, H); edge_blocks(P, (("N", y0, x0, x1), ("W", x0, y0, y1), ("S", y1, x0, x1), ("E", x1, y0, y1)), H, True, seed)
+def kalva_tower(): P = Piece("Kalva_Tower", 143); tower(P, 0, 0, 48, 48, 88, 1460, 0, [(16.5, 31.5, 0, 40, 3.2, shade(P))]); door(P, 48, 24, 0); return P
+def kalva_corner():
+    P = Piece("Kalva_Corner", 144); w = wet(P); tower(P, -16, 0, 32, 48, 96, 1470); L = 48.0; wall(P, "N", 0, 32, 144, 0, L); wall(P, "E", 144, 0, 64, 0, L, [(32.5, 47.5, 0, 40, 3.2, shade(P))]); wall(P, "S", 64, -16, 144, 0, L, [(0, 40, 3, 36, 1.3, w), (56, 128, 3, 36, 1.3, w)]); wall(P, "W", -16, 48, 64, 0, L); roof(P, 32, 0, 144, 64, L); roof(P, -16, 48, 32, 64, L)
+    edge_blocks(P, (("N", 0, 33, 144), ("E", 144, 0, 64), ("S", 64, -16, 144), ("W", -16, 49, 64)), L, False, 1480); door(P, 144, 40, 0); return P
+def kalva_long():
+    P = Piece("Kalva_Long", 145); w = wet(P); tower(P, 0, 0, 48, 150, 96, 1490); L = 32.0; wall(P, "E", 48, 150, 224, 0, L, [(160, 216, 3, 25, 1.3, w)]); wall(P, "S", 224, 0, 48, 0, L, [(7, 41, 3, 25, 1.3, w)]); wall(P, "W", 0, 150, 224, 0, L); roof(P, 0, 150, 48, 224, L); edge_blocks(P, (("E", 48, 151, 224), ("S", 224, 0, 48), ("W", 0, 151, 224)), L, False, 1500); return P
+for n, f_ in {"Kalva_House": kalva_house, "Kalva_Tower": kalva_tower, "Kalva_Corner": kalva_corner, "Kalva_Long": kalva_long}.items():
+    if ONLY and n not in ONLY.split(","): continue
+    P = f_(); o = P.build(40); G.export(o, n); objs.append(o)
 for n, a in {"Storehouse_A": (96, 160, 112, 3, True), "Storehouse_B": (48, 112, 80, 5, False)}.items():
-    if ONLY and n not in ONLY: continue
+    if ONLY and n not in ONLY.split(","): continue
     P = store(n, *a); o = P.build(40); G.export(o, n); objs.append(o)
 if not ONLY or "Dock_Bollard" in ONLY: P = bollard(); o = P.build(42); G.export(o, P.name); objs.append(o)
-G.group_sheet(objs, "lager", float(os.environ.get("WIDE", "250")), (2000, 1100), ((45, 28), (135, 28)), samples=16, gap=22)
+G.group_sheet(objs, "lager", float(os.environ.get("WIDE", "250")), (2000, 1100), ((45, 28),) if "Kalva" in ONLY else ((45, 28), (135, 28)), samples=16, gap=22)

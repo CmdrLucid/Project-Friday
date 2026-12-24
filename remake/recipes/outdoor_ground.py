@@ -37,6 +37,10 @@ if water and not DOCKS:                                       # a pond and a moa
                 if q in left: left.discard(q); part.add(q); todo.append(q)
         (K.swamp if SWAMP else K.brook if not D.get("town") else K.lake)(P, part, -WET + 16 * min(C[c][1] for c in part))
 if E and not MOAT: print("PROP rock", crags.wall(P, E, [(16 * x, -16 * y - 16, 16 * x + 16, -16 * y, z_of((x, y)), any((x + a, y + b) in own_top and C[(x + a, y + b)][1] == C[(x, y)][1] for a, b in R8)) for x, y in rock - own_top], d))
+if E and not MOAT:                                            # rock behind the rock: where the broken blocks leave a chink one saw the sky through the cliff (601 behind the inn, 2026-12-24)
+    rb = crags.rock_mat(P, "route_rock_deep", .88)
+    for e in E:
+        if e["zt"] - e["zf"] > 12: a, b = V3(e["a"]), V3(e["b"]); d_ = (b - a).normalized(); o_ = V3((-d_.y, d_.x, 0)) * 9.0; a, b = a + o_ - d_ * 9, b + o_ + d_ * 9; P.face([V3((a.x, a.y, e["zf"])), V3((b.x, b.y, e["zf"])), V3((b.x, b.y, e["zt"] - .8)), V3((a.x, a.y, e["zt"] - .8))], [(u / 128, v / 128) for u, v in ((a.x + a.y, e["zf"]), (b.x + b.y, e["zf"]), (b.x + b.y, e["zt"]), (a.x + a.y, e["zt"]))], rb)
 if not DOCKS:                                                # user 2026-12-24: 'dass man seitlich unter die Map gucken kann': the map is a closed block, its outer sides go down to below the plain round it (godot/route.gd: 34 deep)
     rs = crags.rock_mat(P); BOT = -40.0
     for (x, y), v in C.items():

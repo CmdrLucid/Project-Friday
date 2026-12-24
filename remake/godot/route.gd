@@ -118,6 +118,7 @@ func _arrive_here() -> void:
 		grounded = false
 		facing = -PI / 2
 		dark = 1.0
+		if journey.has("bird"): bird_t = 0
 		return
 	if journey.has("at"):                     # a scene changed the place, he stands where he stood
 		_arrive(Vector2(journey.at[0], journey.at[1]), Vector2(sin(journey.at[2]), cos(journey.at[2])), 0)
@@ -154,6 +155,7 @@ func _pack() -> Dictionary:
 		j.dun = to_dun
 	j.which = which
 	j.erase("ride")
+	j.erase("bird")
 	if splash_t >= 0: j.wake = true
 	if stay: j.at = [pos.x, pos.y, facing]
 	if to_room != 0:
@@ -304,7 +306,33 @@ func _start_splash() -> void:
 		world.add_child(splash_raft)
 		splash_raft.rotation.y = PI / 2
 
+var bird_t := -1
+var big_bird: Node3D
+func _update_big_bird() -> void:         # it has set him down and flies off; then the two quarrel about the fare (CSA_011C)
+	if bird_t < 0: return
+	if bird_t == 0:
+		big_bird = _model(assets_base, {"file": "big_bird/Big_Bird.glb"})
+		if big_bird:
+			world.add_child(big_bird)
+			var ap := _find_player(big_bird)
+			if ap:
+				ap.get_animation("Flap").loop_mode = Animation.LOOP_LINEAR
+				ap.play("Flap", -1, 1.5)
+		held = true
+	bird_t += 1
+	if big_bird:
+		var k := bird_t / 60.0
+		big_bird.position = _at(328.0 + 26.0 * k * k + 10.0 * k, 424.0 + 60.0 * k + 34.0 * k * k, 214.0 + 26.0 * k + 9.0 * k * k)
+		big_bird.rotation = Vector3(-0.22, atan2(26.0 * k * 2.0 + 10.0, 60.0 + 68.0 * k), 0.12 * sin(k * 2.0))
+		if bird_t > 420:
+			big_bird.queue_free()
+			big_bird = null
+	if bird_t == 110: _scene(284, {})
+	if bird_t > 420 or bird_t > 115 and talk_mode == "" and big_bird == null: bird_t = -1
+	if bird_t > 115 and talk_mode == "": held = false
+
 func _update_start() -> void:
+	if talk_mode == "" or bird_t < 110: _update_big_bird()
 	if number == 148 and not _flag("0.5") and not held and talk_mode == "" and floori(pos.x / 16.0) <= 18 and floori(pos.y / 16.0) in [21, 22] and grounded:
 		_scene(17, {})
 		_set_flag("0.5")
