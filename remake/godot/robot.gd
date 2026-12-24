@@ -2,6 +2,7 @@ extends RefCounted
 # Test aid LANDSTALKER_GODOT_ROBOT: plays by commands instead of fixed passes, through any number of rooms (the rest of the list travels as meta data of the root).  Separated by ";":
 #   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 500 passes
 #   door:x,y     like go, done as soon as he leaves the room
+#   way:x,y      as go, but finds the way over the cells of the map (goes round corners and pits)
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
@@ -18,6 +19,7 @@ var stuck := 0
 var last := Vector2.INF
 var talk_n := 0
 var god := false
+var hunt: Array = []
 var gone := 0                          # the scene he is leaving
 
 static func make(tree: SceneTree):
@@ -147,6 +149,14 @@ func tick(g) -> void:
 			g.health = g._max_hearts() * 256
 			g._show_hearts()
 			_done(g, "")
+		"way":                            # finds the way over the cells himself: steps up of at most 16 units, down of any height, no pits, no plates or doors on the way
+			var road := _road(g, Vector2i(floori(float(arg.get_slice(",", 0))), floori(float(arg.get_slice(",", 1)))))
+			if road.is_empty():
+				_done(g, "FAIL no way ")
+				return
+			_done(g, "")
+			for i in range(road.size() - 1, 0, -1):
+				if i == road.size() - 1 or road[i + 1] - road[i] != road[i] - road[i - 1]: jobs.push_front("go:%s,%s" % ([arg.get_slice(",", 0), arg.get_slice(",", 1)] if i == road.size() - 1 else [road[i].x + 0.5, road[i].y + 0.5]))
 		"use":                            # what lies on the quick button n (0 up, 1 = the thing of the place), as if pressed
 			g._quick(g._slot(int(arg)))
 			_done(g, "")
@@ -162,7 +172,11 @@ func tick(g) -> void:
 			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
 			last = at
 			if to.length() < 34.0 and absf(best.pos.z - g.pos.z) < 26.0: _steps(g, to if n % 14 < 7 else Vector2.ZERO, 2 if n % 14 in [5, 6] else 0)
-			else: _steps(g, to, 1 if stuck > 6 and stuck % 16 < 3 else 0)
+			else:
+				if n % 12 == 1: hunt = _road(g, Vector2i(floori(best.pos.x / 16.0), floori(best.pos.y / 16.0)))
+				while hunt.size() > 2 and at.distance_to((Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0) < 4.0: hunt.pop_front()
+				if hunt.size() > 2: to = (Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0 - at
+				_steps(g, to, 1 if stuck > 6 and stuck % 16 < 3 else 0)
 		"say":
 			var moved := []
 			for d in g.things:
@@ -183,6 +197,24 @@ func tick(g) -> void:
 			g.get_tree().quit()
 		_:
 			_done(g, "unknown ")
+
+func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goal, [] = there is none
+	var kinds: Dictionary = g.floor_kind if "floor_kind" in g else {}
+	var here := Vector2i(floori(g.pos.x / 16.0), floori(g.pos.y / 16.0))
+	var from := {here: here}
+	var line := [here]
+	while not line.is_empty() and not from.has(goal):
+		var c: Vector2i = line.pop_front()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = c + d
+			if from.has(q) or not g.cells.has(q) or g.cells[q][1] or g.cells[q][0] < -40.0 or g.cells[q][0] > g.cells[c][0] + 17.0 or q != goal and kinds.get(q, 0) in [5, 6, 7, 8]: continue
+			if g.things.any(func(t): return t.on and not t.gone and t.half > 0.0 and t.has("node") and absf(t.pos.x - q.x * 16.0 - 8.0) < t.half + 5.0 and absf(t.pos.y - q.y * 16.0 - 8.0) < t.half + 5.0 and t.speed == 0.0 and t.pos.z + t.tall > g.cells[q][0] + 17.0): continue
+			from[q] = c
+			line.append(q)
+	if not from.has(goal): return []
+	var road := [goal]
+	while road[0] != here: road.push_front(from[road[0]])
+	return road
 
 func _done(g, note: String) -> void:
 	if note != "": print("robot: %s%s in room %d at (%.1f, %.1f, %.0f)" % [note, jobs[0], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
