@@ -1,0 +1,144 @@
+extends "res://route.gd"
+# Outside of the thieves' hideout: 183 = the landing stage of Ryuma with the rafts (areas.gd OUT).  Facts and flags: remake/lib/areas/thieves.md.
+# Dexter bars the stage until the men of 622 send him (4.0).  Standing on the raft Friday asks (CSA_0016), it carries him into the cave (185) and back; once Kayla comes by raft with Ink and Wally (scenes 36 .. 39, flag 4.6).
+const LINES := {22: {"lines": ["0563"], "yes": ["0564"], "no": ["0565"]}, 220: {"lines": ["0560"], "yes": ["0561"], "no": ["0562"]}, 36: {"lines": ["0571"]}, 37: {"lines": ["0572", "0573", "0574"]}, 38: {"lines": ["0575", "0576", "0577"]}, 39: {"lines": ["0578"]}}
+const RAFT := 53
+var after := Callable()
+var sails := 0                            # 1 = off to the cave
+var asked := false
+
+func _start_room() -> int:
+	name = "Route"
+	if get_tree().root.has_meta("journey"): return int(get_tree().root.get_meta("journey").get("out", 183))
+	return int(OS.get_environment("LANDSTALKER_GODOT_OUT")) if OS.get_environment("LANDSTALKER_GODOT_OUT") != "" else 183
+
+func _add_person(base: String, e: Dictionary) -> void:
+	if int(e.type) != RAFT:
+		super(base, e)
+		return
+	var p := Vector3(e.x, e.y, e.z)
+	var d := {"kind": "thing", "i": int(e.i), "type": RAFT, "pos": p, "prev": p, "home": p, "half": 16.0, "tall": 8.0, "height": 8.0, "dir": int(e.dir), "face": 0.0, "speed": float(e.speed), "prog": e.prog, "pc": 0, "left": -1.0,
+		"on": true, "show": 1.0, "gone": false, "foe": false, "stats": [0, 1, 0], "grav": false, "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "pressed": false, "flash": 0, "talk": -1, "talking": false, "mode": "thing", "shift": Vector3.ZERO}
+	var n := _model(base, {"file": "nole_things/Raft.glb"})
+	if n:
+		world.add_child(n)
+		d.node = n
+	things.append(d)
+	slot[d.i] = d
+
+func _setup_story(base: String, room: int) -> void:
+	super(base, room)
+	var back: bool = str(journey.get("from", "")).begins_with("dun")
+	_away(1 if back else 3)               # DoCustomRoomActions: only one raft is there, the one he comes with or the one that waits
+	for i in [5, 6, 7]:                    # Kayla, Ink and Wally stand on their raft
+		if slot.has(i): slot[i].stiff = true
+	for y in [25, 26]:                      # room for him on the water under the raft; only where it lies
+		for x in [27, 28]: cells[Vector2i(x, y)] = [0.0, false]
+	cells[Vector2i(27, 27)] = [16.0, false]
+	cells[Vector2i(27, 28)] = [16.0, false]
+	cells[Vector2i(28, 27)] = [16.0, true]
+
+func _away(i: int) -> void:
+	if slot.has(i):
+		slot[i].on = false
+		slot[i].gone = true
+		if slot[i].has("node"): slot[i].node.visible = false
+
+func _arrive_here() -> void:
+	if str(journey.get("from", "")).begins_with("dun"):
+		pos = Vector3(448, 72, 8)
+		prev_pos = pos
+		facing = 0.0
+		dark = 1.0
+		held = true
+		armed = false
+		on_raft = 3
+		return
+	super()
+var on_raft := -1                         # the raft that carries him now
+
+func _condition(n: int, d: Dictionary) -> bool:
+	if true:
+		var r := _raft_here()
+		match n:
+			18: return pos.y >= 27.0 * 16.0 or not _on_raft(r)
+			16: return _on_raft(r) and grounded and absf(pos.x - r.pos.x) < 9.0 and absf(pos.y - r.pos.y) < 9.0
+			17: return grounded and vel.length() < 0.1
+			26: return floori(pos.x / 16.0) == 12 and grounded
+	return super(n, d)
+
+func _raft_here() -> Dictionary:
+	for i in [1, 3]:
+		if slot.has(i) and slot[i].on: return slot[i]
+	return {}
+
+func _on_raft(r: Dictionary) -> bool: return not r.is_empty() and _rides(r)
+
+func _run(d: Dictionary) -> void:
+	if d.type == RAFT and d.pc < d.prog.size() and d.prog[d.pc][0] == "MoveNoClip":
+		var before: Vector3 = d.pos
+		var with_him: bool = on_raft == d.i or _rides(d)
+		if with_him: on_raft = d.i
+		super(d)
+		var v: Vector3 = d.pos - before
+		if with_him: pos += v
+		if d.i == 4:
+			for i in [5, 6, 7]:
+				if slot.has(i) and not slot[i].gone: slot[i].pos += v
+		return
+	super(d)
+
+func _tell(d: Dictionary, e: Dictionary, then := Callable()) -> void:
+	talk_npc = d if d.get("kind", "") == "person" and not d.get("ghost", false) else {}
+	if not talk_npc.is_empty(): d.talking = true
+	after = then
+	talk_entry = e
+	talk_queue = e.lines.duplicate()
+	talk_asked = false
+	_next_message()
+
+func _next_message() -> void:
+	super()
+	if talk_mode == "" and after.is_valid():
+		var f := after
+		after = Callable()
+		f.call()
+
+func _scene(n: int, d: Dictionary) -> void:
+	print("story: scene %d in %d" % [n, number])
+	match n:
+		25: pass
+		26: on_raft = -1
+		22:
+			_tell({}, LINES[220 if not _flag("cave_seen") else 22], func():
+				if talk_yes:
+					_set_flag("cave_seen")
+					sails = 1
+					on_raft = 1 if slot[1].on else 3
+					_put_flag(1, 0, true)
+				else: held = false)
+		36, 37, 38, 39: _tell(slot.get({36: 5, 37: 5, 38: 5, 39: 5}[n], d), LINES[n])
+		_: super(n, d)
+
+func _exits() -> void:
+	if held: return
+	super()
+
+func _update_npcs() -> void:
+	super()
+	if sails == 1 and leaving == "" and on_raft >= 0 and pos.y < 7.5 * 16.0:
+		to_dun = 185
+		_leave(Areas.scene(185), Vector2.ZERO)
+		walk_left = 0
+
+func _pack() -> Dictionary:
+	var j := super()
+	if sails == 1 and to_dun >= 0: j.from = "out183"
+	return j
+
+func _process(dt: float) -> void:
+	super(dt)
+	for d in things:
+		if d.type == RAFT and d.has("node") and d.on:
+			var p: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())
+			d.node.position = _at(p.x, p.y, p.z + 0.5 * sin(Time.get_ticks_msec() * 0.0021 + d.i))

@@ -84,7 +84,10 @@ def treasure_gate(slab=False):
         for j in range(3): P.box(min(sg * r0, sg * (r0 + 6.4)), max(sg * r0, sg * (r0 + 6.4)), -4.2 + g.uniform(-.4, .3), 6, 10 * j + .2, 10 * j + 9.8, 1.4, e[int(g.integers(3))], "x", 32, off=(g.random(), g.random()))
     for j in range(11): a0, a1 = math.pi * j / 11 + .02, math.pi * (j + 1) / 11 - .02; a = (a0 + a1) / 2; w = (a1 - a0) * (r0 + 3.2) / 2; M = Matrix.Translation((-math.cos(a) * (r0 + 3.2), 0, h0 + math.sin(a) * (r0 + 3.2))) @ Matrix.Rotation(-(math.pi / 2 - a), 4, "Y") ; P.box(-w, w, -4.4 + g.uniform(-.5, .4), 6, -3.3, 3.3 + (1.2 if j == 5 else 0), 1.3, e[int(g.integers(3))], "x", 32, off=(g.random(), g.random()), M=M)
     return P
-L_ = {"Raft_Dock": raft_dock, "Treasure_Gate": treasure_gate, "Treasure_Gate_Slab": lambda: treasure_gate(True), "Wall_Candle": wall_candle, "Lithograph": lithograph, "Platform_Plank": plank_platform, "Body": body}
+def dark_mouth():
+    """the black of the river cave behind the ochre arch (183): the raft goes into it"""
+    P = Piece("Dark_Mouth", 184); k = plain(P, "mouth_dark", (7, 9, 12), 1, 0, .05, 50); O = [(-25, -20), (-25, 26)] + [(-25 * math.cos(a), 26 + 25 * math.sin(a)) for a in np.linspace(.1, math.pi - .1, 13)] + [(25, 26), (25, -20)]; P.face([V3((x, -5.0, z)) for x, z in O], [(.5, .5)] * len(O), k); P.face([V3((x, -5.0, z)) for x, z in O[::-1]], [(.5, .5)] * len(O), k); return P
+L_ = {"Dark_Mouth": dark_mouth, "Raft_Dock": raft_dock, "Treasure_Gate": treasure_gate, "Treasure_Gate_Slab": lambda: treasure_gate(True), "Wall_Candle": wall_candle, "Lithograph": lithograph, "Platform_Plank": plank_platform, "Body": body}
 for n, f in L_.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(40); objs.append(o); G.export(o, n, getattr(P, "marks", ()))

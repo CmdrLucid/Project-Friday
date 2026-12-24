@@ -8,7 +8,7 @@ const PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["ma
 	1: ["game/near/old_man/OldMan.glb", 30], 47: ["massan_contrast/massan_child/Massan_Kind.glb", 21], 49: ["game/near/massan_contrast/massan_woman/Gumi.glb", 32], 66: ["shrine_folk/Fara_Stake.glb", 38], 67: ["shrine_folk/Gumi_Praying.glb", 26],
 	107: ["game/near/townsfolk/Woman_Blond.glb", 32], 79: ["game/near/townsfolk/Woman_Brown.glb", 32], 12: ["game/near/townsfolk/Woman_Red.glb", 32], 11: ["game/near/townsfolk/Man_Red.glb", 32], 50: ["game/near/castle_folk/Soldier.glb", 34], 52: ["game/near/castle_folk/Dexter.glb", 34],
 	110: ["game/near/castle_folk/Arthur.glb", 34], 112: ["game/near/duke/Duke.glb", 34], 133: ["game/near/castle_folk/Zak.glb", 38], 82: ["game/near/ink/Ink.glb", 27], 106: ["game/near/wally/Wally.glb", 33], 111: ["game/near/castle_folk/Kayla_Bath.glb", 20], 81: ["", 16],
-	122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 147: ["game/near/monsters/Golem_White.glb", 36]}
+	122: ["game/near/pockets/Pockets.glb", 32], 105: ["game/near/kayla/Kayla.glb", 32], 80: ["game/near/townsfolk/Man_Brown.glb", 32], 115: ["game/near/townsfolk/Old_Man_Yellow.glb", 30], 119: ["game/near/monsters/Golem_Green.glb", 36], 147: ["game/near/monsters/Golem_White.glb", 36]}
 const AREAS := ["thieves", "kerker", "mir"]      # remake/lib/areas/__init__.py
 var data := {}                        # of the room (route.gd, dungeon.gd)
 var number := 0
@@ -341,6 +341,11 @@ func _playback(_n: int) -> void:          # castle.gd: a way of Nigel's that the
 func _caption(_n: int) -> void:            # castle.gd: a line of Kayla's song
 	pass
 
+func _give(item: String) -> void:         # into the bag, without a chest
+	var bag: Dictionary = journey.get("bag", {})
+	bag[item] = int(bag.get(item, 0)) + 1
+	journey.bag = bag
+
 func _turn(d: Dictionary, by: int) -> void:
 	d.dir = posmod(int(d.dir) + by, 4)
 	if d.kind == "person" and not d.get("stiff", false):
@@ -510,9 +515,9 @@ func _add_person(base: String, e: Dictionary) -> void:
 # Flags of the original: 2.0 the bear told of the broken bridge (424), 2.1 met Prospero, 0.0 talked to him (the bears mend the bridge, Fara is kidnapped), 2.2 the mayor told it (592),
 # 2.3 Friday saw the byroad, 2.4 the ritual in Gumi, 0.6 the gate of the swamp shrine, 2.5 Fara is free.
 const STAGES := [["4.2", 5], ["2.5", 4], ["2.4", 3], ["0.0", 2], ["2.0", 1]]      # scriptflagcheck.asm
-const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"], 13: ["0558", "0559"], 14: ["055A", "055B"], 15: ["055C"], 17: ["052D"], 18: ["052E"], 19: ["052F"], 28: ["0530"], 128: ["0531"], 29: ["0532", "0533", "0534"], 284: ["07FE", "07FF", "0800", "0801", "0802", "0803", "0804"]}      # message numbers (lang/en_tone.json)
+const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"], 13: ["0558", "0559"], 14: ["055A", "055B"], 15: ["055C"], 17: ["052D"], 21: ["055F"], 33: ["056D", "056E"], 34: ["056F", "0570"], 18: ["052E"], 19: ["052F"], 28: ["0530"], 128: ["0531"], 29: ["0532", "0533", "0534"], 284: ["07FE", "07FF", "0800", "0801", "0802", "0803", "0804"]}      # message numbers (lang/en_tone.json)
 const FREE_WALK := ["2.0", "2.1", "0.0", "2.2", "2.3", "2.4", "2.5", "4.2", "4.4", "2.6"]      # 4.2 the mayor of Massan has thanked him, 4.4 Pockets seen in Gumi, 2.6 the landslide is cleared
-const HER_LINES := ["052D", "0531", "0534", "0536", "0540", "0548", "054D", "054E", "0800", "0801", "0803"]      # her lines: she comes out of the pack for them (user 2026-12-24)
+const HER_LINES := ["0560", "0563", "0566", "0569", "0579", "052D", "0531", "0534", "0536", "0540", "0548", "054D", "054E", "0800", "0801", "0803"]      # her lines: she comes out of the pack for them (user 2026-12-24)
 var friday_out := false                   # she came for a talk and goes home after it
 var friday_t := 0
 var walk_to := Vector2.INF                # a scene walks Nigel there
@@ -604,6 +609,16 @@ func _try_talk() -> void:
 		return
 	if story_room == 593 and talk_npc.talk == 0 and _stage() == 4:      # the mayor's thanks: the Red Jewel, now the bears clear the road
 		after_talk = "4.2"
+	# Ryuma and the thieves (area thieves): 610 the man behind the wall has overheard them (CSA_0014), then he runs through the town (flag 2.7); 622 the mayor thanks Nigel (CSA_0021) and fetches the pass (CSA_0022: 4.3)
+	if story_room == 610 and talk_npc.get("i", -1) == 2 and talk_npc.has("prog") and _flag("4.2") and not _flag("2.7"): _says(["055D", "055E"], "1.0")
+	if story_room == 622 and talk_npc.talk == 3 and _flag("4.1") and not _flag("4.3"): _says(SCENES[33], "1.0")
+
+func _says(lines: Array, then: String) -> void:
+	talk_entry = {"lines": lines}
+	talk_queue = lines.duplicate()
+	talk_asked = false
+	after_talk = then
+	_next_message()
 
 func _hidden_by(rule: Array) -> bool:
 	for f in rule[1]:
@@ -711,6 +726,10 @@ func _update_npcs() -> void:               # village and houses; route.gd calls 
 
 func _scene(n: int, d: Dictionary) -> void:
 	print("story: scene %d" % n)
+	if n == 205 and slot.has(2): slot[2].hop = 0      # 610: he hops to be seen (CSA_00CD)
+	if n == 34:
+		after_talk = "4.3"
+		_give("safety_pass")
 	if not SCENES.has(n):
 		return
 	talk_npc = d
@@ -742,7 +761,7 @@ func _next_message() -> void:
 			bag["red_jewel"] = 1
 			journey.bag = bag
 		_put_flag(int(f.get_slice(".", 0)), int(f.get_slice(".", 1)), true)
-	for f in said.get("once", []):             # spoken to for the first time
+	for f in said.get("once", []) + said.get("set", []) + (said.get("yes_set" if talk_yes else "no_set", []) if talk_asked else []):      # spoken to for the first time; flags of the lines themselves (script word $1400)
 		_set_flag(f)
 	if 13 in said.get("act", []).map(func(v): return int(v)) and not _flag("2.6"):      # 449: the two women thank him and clear the road
 		held = true

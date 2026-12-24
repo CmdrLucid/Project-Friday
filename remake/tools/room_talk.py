@@ -77,6 +77,7 @@ class Talk:
                     for k in ("yes", "no"):
                         q = y if k == "yes" else n
                         if "act" in q: r[k + "_act"] = q["act"]
+                        if "set" in q: r[k + "_set"] = q["set"]
                     a = b + 6; continue
                 r["odd"] = "call $%06X at $%06X" % (to, a); break
             if op == 0x4E41: add(self.cmd(a + 2, self.w(a + 2), deep)); a += 4; continue      # trap #1: run the script word behind it
@@ -93,7 +94,7 @@ def read(rom, room, stage=None):
 
 def variants(rom, room, stage):
     """{dialogue: {lines, yes, no, act, item, once: flags it sets, alt: [[flags that are set], entry] ..}}: every combination of the single flags the talk asks for ('already spoken to', 'has it already')"""
-    KEEP = ("lines", "yes", "no", "act", "item"); out = {}; name = lambda n: "%d.%d" % (n >> 3, n & 7)
+    KEEP = ("lines", "yes", "no", "act", "item", "set", "yes_set", "no_set"); out = {}; name = lambda n: "%d.%d" % (n >> 3, n & 7)
     def one(c, F): t = Talk(rom, stage, frozenset(F)); r = t.character(c); e = {k: v for k, v in r.items() if k in KEEP}; e.update({"once": [name(n) for n in t.marks]} if t.marks else {}); return e, t.asked
     for d, c in enumerate(Talk(rom).speakers(room)):
         e, seen = one(c, ()); todo = list(seen); done = [()]

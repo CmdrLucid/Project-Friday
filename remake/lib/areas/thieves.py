@@ -15,7 +15,7 @@ CANDLES = {184: [("N", 5, 4.0, 44), ("N", 5, 10.0, 44), ("N", 5, 18.0, 76), ("N"
 CANDLES[187] = CANDLES[184]      # side, line, along the wall (cells), foot of the candle: read on the picture
 DIR = {1: "N", 2: "E", 3: "S", 4: "W", 0x1A: "W", 0x27: "S"}; STEP = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}
 UP7 = lambda x, y, h: (x - 7, y - 7, h - 7)      # room 196: the ledge is drawn above the lower way but lies 7 cells south of it on the map; moved along the line of sight it is where the picture shows it
-BOX = {}; PROPS = {}; ACTORS = {}
+BOX = {}; PROPS = {}; ACTORS = {183: range(8), 610: [1, 2], 622: [5]}; ALSO = [183, 610, 613, 615, 616, 618, 620, 622, 623, 627]      # Ryuma, where the story of the hideout begins and ends
 def cut(n, x, y, c):         # cells that are the wall itself or only a store for pictures
     return (n in (185, 186) and x == 26 or n == 189 and y == 5 or n == 188 and x == 3 or n == 190 and (x <= 2 or y > 12) or n == 192 and x == 10 and y in (19, 20, 21) and c["h"] > 9 or n == 197 and (x == 2 or y > 9) or n == 203 and x > 15
             or n == 201 and x == 4 and c["blk"] or n == 204 and c["blk"] and c["h"] == 11 or n == 217 and (x == 5 or y > 10 or c["blk"]) or n == 221 and x == 16 and c["h"] == 7 or n in (219, 220) and c["blk"] and c["h"] >= 12 or n == 220 and x > 42
