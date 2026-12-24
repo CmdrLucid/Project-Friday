@@ -557,15 +557,8 @@ func _update_actors(dt: float) -> void:
 		if a.type == 0: continue
 		var n: Node3D = a.node
 		n.visible = _seen(a, f) and not (a.type == 20 and f < 1096.0)
-		if a.type == 139 and room == 141:          # three guards stand in his way; each falls to one stroke
-			var hit: float = strokes[a.i - 1] + 9.0 if a.i <= strokes.size() else 9e9
-			var k := clampf((f - hit) / 30.0, 0.0, 1.0)
-			n.visible = k < 1.0
-			var s0 := _sample(a, a.a)
-			n.position = _at(s0[0].x - 46.0 * (1.0 - pow(1.0 - k, 2.0)), s0[0].y, s0[0].z + 10.0 * sin(PI * minf(k * 2.0, 1.0)) - 130.0 * maxf(0.0, k - 0.3) * k)
-			n.rotation = Vector3(0, atan2(DIR[s0[1]].x, DIR[s0[1]].y), 0)
-			n.rotate_object_local(Vector3.RIGHT, -1.5 * k)
-			_clip(a, "Hit" if k > 0.0 else "Stand")
+		if a.type == 139 and room == 141:          # three guards of stone stand in his way; each falls to pieces under one stroke
+			_guard(a, strokes[a.i - 1] + 9 if a.i <= strokes.size() else 1 << 30)
 			continue
 		if a.type == 22 and room == 142: n.visible = false       # the box that lifts him through the house in the original, unseen there too
 		if not n.visible: continue
@@ -607,6 +600,87 @@ func _update_actors(dt: float) -> void:
 			var d: Vector3 = (hero.global_position - b.node.global_position) * CELL
 			if absf(d.x) < 16.0 and absf(d.z) < 16.0 and absf(d.y) < 7.0: print("ride: %d nr %d  off %.1f %.1f  high %.2f  %s %s" % [int(f), b.i, d.x, d.z, d.y, clip, "air" if not grounded else ""])
 	if glow and not actors.is_empty(): glow.position = _at(actors[0].pos.x + 14, actors[0].pos.y + 18, actors[0].pos.z + 44)
+
+# ---- the guards crumble (user 2026-12-24: 'cooler, wenn die Statuen zerfallen wuerden statt runterzuplumpsen') ------------------
+# recipes/golem_shards.py: the standing figure as solid lumps.  From where the blade hits the lumps come loose one after the other, fall, hit the narrow stones and go to dust; what misses them drops into the dark.
+const Dust := preload("res://impact.gd").Dust
+const SHARDS := "monsters/Golem_Green_Shards.glb"
+const STONES := {1: Vector2(432, 704), 2: Vector2(368, 400), 3: Vector2(288, 336)}      # where there is ground (x) under each guard, y 512 .. 528, z 48
+func _guard(a: Dictionary, hit: int) -> void:
+	var n: Node3D = a.node
+	var s := _sample(a, a.a)
+	n.position = _at(s[0].x, s[0].y, s[0].z)
+	n.rotation.y = atan2(DIR[s[1]].x, DIR[s[1]].y)
+	n.visible = f < hit
+	if not a.has("lumps"):                     # statues: they do not breathe
+		if a.ap:
+			a.ap.play("Stand", 0.0, 0.0)
+			a.ap.seek(0.0, true)
+		a.lumps = []
+		a.done = hit
+		var whole := _put(SHARDS, s[0].x, s[0].y, s[0].z)
+		if whole == null: return
+		whole.rotation.y = n.rotation.y
+		whole.visible = false
+		a.whole = whole
+		var r := RandomNumberGenerator.new()
+		r.seed = 139 + a.i
+		var from: Vector3 = whole.transform.basis.inverse() * Vector3(1, 0, 0).normalized()      # Nigel comes from +x
+		from = from.normalized()
+		for m in whole.find_children("*", "MeshInstance3D", true, false):
+			for small in 2:                    # each lump and a splinter of it
+				var o: MeshInstance3D = m if small == 0 else m.duplicate()
+				if small == 1: m.get_parent().add_child(o)
+				var c: Vector3 = o.position
+				var size: float = o.get_aabb().size.length() * 0.28
+				if small == 1:
+					o.scale = Vector3.ONE * r.randf_range(0.22, 0.42)
+					size *= o.scale.x
+				var out := Vector3(c.x, 0, c.z).normalized()
+				a.lumps.append({"node": o, "p": c, "size": size, "wait": 1.0 + c.distance_to(from * 7.0 + Vector3(0, 17, 0)) * 0.55 + r.randf_range(0, 3), "v": -from * r.randf_range(0.25, 0.95) + out * r.randf_range(0.15, 0.75) + Vector3(0, r.randf_range(-0.1, 0.7), 0),
+					"axis": Vector3(r.randf_range(-1, 1), r.randf_range(-1, 1), r.randf_range(-1, 1)).normalized(), "spin": r.randf_range(0.04, 0.20), "life": r.randf_range(40, 72), "scale": o.scale.x, "basis": Basis.IDENTITY})
+		a.dust = []
+		for k in 3:
+			var d := Dust.new()
+			stage.add_child(d)
+			d.scale = Vector3.ONE / CELL
+			d.mat.albedo_color = Color(0.60, 0.80, 0.78, 0.9)
+			d.set_meta("begin", hit + [3, 9, 20][k])
+			d.set_meta("up", [13.0, 5.0, 1.0][k])
+			a.dust.append(d)
+		a.chance = r
+	if a.lumps.is_empty(): return
+	a.whole.visible = f >= hit and f < hit + 130
+	while a.done < int(f):
+		a.done += 1
+		_crumble(a, a.done - hit, s[0])
+
+func _crumble(a: Dictionary, t: int, at: Vector3) -> void:
+	for d in a.dust:
+		if a.done == d.get_meta("begin"): d.start(_at(at.x - 3.0, at.y, at.z + d.get_meta("up")), a.chance)
+		elif d.t < Dust.LONG:
+			d.t += 0.75
+			d.show_now()
+		d.mat.albedo_color.a *= 0.5            # thin, the lumps should be seen
+	var turn: Basis = a.whole.transform.basis * CELL      # figure -> map
+	var span: Vector2 = STONES.get(a.i, Vector2.ZERO)
+	for q in a.lumps:
+		if t < q.wait:
+			if q.scale < 1.0: q.node.visible = false
+			else: q.node.position = q.p + Vector3(sin(t * 2.1 + q.wait), 0, cos(t * 1.7)) * 0.12      # it begins to give
+			continue
+		q.node.visible = true
+		q.v.y -= 0.21
+		q.p += q.v
+		q.basis = Basis(q.axis, q.spin) * q.basis
+		var w: Vector3 = at + Vector3((turn * q.p).x, (turn * q.p).z, 0)
+		if q.p.y < q.size and q.p.y > q.size - 6.0 and q.v.y < 0.0 and w.x > span.x and w.x < span.y and absf(w.y - 520.0) < 9.5:
+			q.p.y = q.size
+			q.v = Vector3(q.v.x * 0.55, -q.v.y * 0.24 if q.v.y < -0.8 else 0.0, q.v.z * 0.55)
+			q.spin *= 0.45
+		var old := smoothstep(q.life, q.life + 26.0, t - q.wait)      # to dust
+		q.node.transform = Transform3D(q.basis.scaled(Vector3.ONE * maxf(q.scale * (1.0 - old), 0.001)), q.p - Vector3(0, q.size * old, 0))
+		if old >= 1.0: q.node.visible = false
 
 const BALL := 13.5
 # ---- the staircases of the house in Kalva (recipes/dock_buildings.py stairwell: landing 8, steps 5 deep and 4.2 high, 7.4 and 3.3 below the terrace): up from the street door at y 272, up again to the terrace door at y 192
