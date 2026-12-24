@@ -37,6 +37,13 @@ if water and not DOCKS:                                       # a pond and a moa
                 if q in left: left.discard(q); part.add(q); todo.append(q)
         (K.swamp if SWAMP else K.brook if not D.get("town") else K.lake)(P, part, -WET + 16 * min(C[c][1] for c in part))
 if E and not MOAT: print("PROP rock", crags.wall(P, E, [(16 * x, -16 * y - 16, 16 * x + 16, -16 * y, z_of((x, y)), any((x + a, y + b) in own_top and C[(x + a, y + b)][1] == C[(x, y)][1] for a, b in R8)) for x, y in rock - own_top], d))
+if not DOCKS:                                                # user 2026-12-24: 'dass man seitlich unter die Map gucken kann': the map is a closed block, its outer sides go down to below the plain round it (godot/route.gd: 34 deep)
+    rs = crags.rock_mat(P); BOT = -40.0
+    for (x, y), v in C.items():
+        for dx, dy, a, b in ((1, 0, (x + 1, y + 1), (x + 1, y)), (-1, 0, (x, y), (x, y + 1)), (0, 1, (x, y + 1), (x + 1, y + 1)), (0, -1, (x + 1, y), (x, y))):
+            if (x + dx, y + dy) in C: continue
+            zt = z_of((x, y)) + (.2 if v[0] == "g" else 0); u0 = (a[0] * dy - a[1] * dx) / 8.0; u1 = (b[0] * dy - b[1] * dx) / 8.0
+            P.face([V3((16 * a[0], -16 * a[1], BOT)), V3((16 * b[0], -16 * b[1], BOT)), V3((16 * b[0], -16 * b[1], zt)), V3((16 * a[0], -16 * a[1], zt))], [(u0, BOT / 128), (u1, BOT / 128), (u1, zt / 128), (u0, zt / 128)], rs)
 o = P.build(38)
 if D.get("baked"):                                           # our own pieces (cobbles, quay) joined into the ground: tools/dock_room.py
     import bpy

@@ -640,3 +640,35 @@ func _scene(n: int, d: Dictionary) -> void:
 	if n == 7:                                # Fara is carried away: Gumi as it is afterwards
 		stay = true
 		_leave(scene_file_path, Vector2.ZERO)
+
+# ---- the camera stays out of the hills (user 2026-12-24: he could look under the map) ----------------------------------------------------------------------------
+# Where a cliff or hill stands between the camera and Nigel it rises until it looks over the edge; the player's own tilt is kept and comes back behind the hill.
+const CLEAR := 10.0                    # units above the ground
+var relief := {}                       # cell -> height of the ground, the ring round the map too
+var lift := 0.0                        # degrees it looks down more than the player set
+
+func _over_ground(tilt: float) -> bool:
+	var b := Basis.from_euler(Vector3(deg_to_rad(clampf(tilt, -80.0, -8.0)), deg_to_rad(yaw), 0))
+	for i in range(3, 31):
+		var p := (target + b * Vector3(0, 0, dist * i / 30.0)) * CELL
+		var h = relief.get(Vector2i(floori((p.x + ORIGIN.x) / 16.0), floori((p.z + ORIGIN.y) / 16.0)))
+		if h != null and p.y - FLOOR < h + CLEAR:
+			return false
+	return true
+
+func _update_camera() -> void:
+	if relief.is_empty():
+		for g in data.get("ground", []):
+			relief[Vector2i(int(g[0]), int(g[1]))] = float(g[3]) * 16.0
+	var need := 0.0
+	var tilt := clampf(pitch, -80.0, -8.0)
+	while need < 72.0 and tilt - need > -80.0 and not _over_ground(tilt - need):
+		need += 4.0
+	lift = need if pass_no < 3 else lerpf(lift, need, 0.10)
+	var own := pitch
+	pitch = tilt - lift
+	super()
+	pitch = own if own >= -80.0 and own <= -8.0 else tilt
+
+func _music_piece() -> String:
+	return _piece_of(int(data.get("music", 3)))

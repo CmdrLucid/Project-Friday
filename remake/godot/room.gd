@@ -861,3 +861,6 @@ func _update_label() -> void:
 	super()
 	if label and label.text != "":
 		label.text = "%s\n" % spec.title + label.text.get_slice("\n", 1) + "\n" + label.text.get_slice("\n", 2)
+
+func _music_piece() -> String:              # 5 = the churches, 6 = the houses of Gumi, all others play the piece of the towns
+	return _piece_of(5 if number in [597, 607, 613, 699] else 6 if number in [604, 605, 606, 608, 609] else 3)

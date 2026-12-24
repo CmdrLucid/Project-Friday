@@ -9,10 +9,14 @@ import json, os, subprocess, sys, wave
 import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker"); ROM = os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
 K = os.path.expanduser("~/Project-Friday-Test/lktest/schreine/arbeit/klassik/"); SAVE, KEYS = os.environ.get("R_SAVE", K + "test.srm"), os.environ.get("R_KEYS", K + "laden.txt"); OUT = os.path.expanduser("~/.landstalker_remake/assets/music"); RATE = 44100
-PLACES = {3: "10:28.0,28.0,2"}      # sound id -> warp (game cells): a room without enemies
+# sound id -> warp (game cells = cells of our maps + 12): a room without enemies; behind "|" bytes of RAM set before (LANDSTALKER_POKE frame:address:or:and): Gumi plays $23 until flag 2.5 (Fara is free) is set, then $24
+PLACES = {3: "10:28.0,28.0,2", 0x13: "424:37.0,22.0,0", 0x21: "597:27.0,30.0,0", 0x23: "606:19.0,20.0,0|860:FF1002:00:DF", 0x24: "606:19.0,20.0,0|860:FF1002:20:FF"}
 
 def record(place, frames, tmp):
-    env = dict(os.environ, LANDSTALKER_SAVE=tmp + ".srm", GENRECOMP_INPUTSCRIPT=KEYS, LANDSTALKER_WARP=place, LANDSTALKER_VOL_SFX="0", LANDSTALKER_VOL_MUSIC="100", LANDSTALKER_WAV=tmp); open(tmp + ".srm", "wb").write(open(SAVE, "rb").read())
+    place, _, poke = place.partition("|")
+    env = dict(os.environ, LANDSTALKER_SAVE=tmp + ".srm", GENRECOMP_INPUTSCRIPT=KEYS, LANDSTALKER_WARP=place, LANDSTALKER_VOL_SFX="0", LANDSTALKER_VOL_MUSIC="100", LANDSTALKER_WAV=tmp)
+    if poke: env["LANDSTALKER_POKE"] = poke
+    open(tmp + ".srm", "wb").write(open(SAVE, "rb").read())
     log = subprocess.run([os.path.join(ROOT, "build", "landstalker"), "--headless", "--frames", str(frames), ROM], env=env, capture_output=True, text=True, errors="replace"); room = place.split(":")[0]
     if ("-> room %s " % room) not in log.stdout + log.stderr: sys.exit("game_music: the warp to room %s did not happen" % room)
     w = wave.open(tmp); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).copy(); os.remove(tmp); os.remove(tmp + ".srm"); return a
@@ -24,10 +28,11 @@ def period(a):
     for d in range(base - 3 * h, base + 3 * h): q = m[ref0 + d:ref0 + d + 4 * RATE]; score.append((np.dot(R, q) / np.sqrt(np.dot(R, R) * np.dot(q, q)), d))
     return max(score) + (best,)
 def main():
-    places = dict(PLACES); places.update({int(a.split("=")[0], 0): a.split("=")[1] for a in sys.argv[1:]}); os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, "music.json"); book = json.load(open(p)) if os.path.exists(p) else {}
+    places = {k: v for k, v in PLACES.items() if not os.environ.get("ONLY") or str(k) in os.environ["ONLY"].split(",")}; places.update({int(a.split("=")[0], 0): a.split("=")[1] for a in sys.argv[1:]}); os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, "music.json"); book = json.load(open(p)) if os.path.exists(p) else {}
     for sid, place in places.items():
         print("game_music: $%02X recorded in %s (about 2 minutes) ..." % (sid, place), flush=True); a = record(place, int(os.environ.get("R_FRAMES", 16000)), os.path.join(OUT, "tmp.wav")); fr = RATE / 60; start = int(980 * fr); a = a[start:]; loud = np.nonzero(np.abs(a).max(1) > 60)[0][0]; a = a[loud:]
         same, d, rough = period(a); print("game_music: one round %.3f s, equality %.4f (coarse %.3f)" % (d / RATE, same, rough))
+        if same < .8: print("game_music: $%02X NOT written: no round found, the piece is longer than a third of the recording (R_FRAMES=30000)" % sid); continue
         b = int(4 * RATE); m = a.astype(float).mean(1)      # the round starts 4 s in, so the fade of the room change is over; a short cross fade hides the last difference
         out = a[:b + d].astype(np.float64); n = 1024; f = np.linspace(0, 1, n)[:, None]; out[-n:] = out[-n:] * (1 - f) + a[b - n:b] * f; gain = 26000 / max(np.abs(out).max(), 1); out = (out * min(gain, 4.0)).astype(np.int16)
         with wave.open(os.path.join(OUT, "%d.wav" % sid), "wb") as o: o.setnchannels(2); o.setsampwidth(2); o.setframerate(RATE); o.writeframes(out.tobytes())

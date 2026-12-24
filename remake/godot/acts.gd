@@ -527,6 +527,13 @@ func _physics_process(dt: float) -> void:
 	if robot != null: robot.tick(self)
 	super(dt)
 
+# which piece of the original belongs to a room: music byte of the room & 31 -> RoomMusicLUT $002A32; an own song of Mods/music for that number comes first (massan.gd _setup_audio)
+const PIECES := {1: "3", 2: "19", 3: "1", 5: "33"}      # cave, overworld, town, church; 6 = Gumi: $23 while it is possessed, $24 when Fara is free
+func _piece_of(byte: int) -> String:
+	if byte & 31 == 6:
+		return "36" if _flag("2.5") else "35"
+	return PIECES.get(byte & 31, "1")
+
 func _update_acts() -> void:
 	if talk_mode != "":
 		for d in things + people:

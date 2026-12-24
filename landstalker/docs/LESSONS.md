@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1021
-  - 725 entries, newest at the END; the last 12: 1009 (2026-12-23) Passage zones set by hand: the wal...; 1010 (2026-12-23, Godot tests) LANDSTALKER_GODOT_SHO...; 1011 (2026-12-23, Godot tests) A covered window with...; 1012 (2026-12-23) Before writing 'cause unknown' run...; 1013 (2026-12-23, remake) RUN THE ORIGINAL'S PROGRAM...; 1014 (2026-12-23, remake) A flat picture of stones r...; 1015 (2026-12-23, Blender) own(P, name, make) finds...; 1016 (2026-12-23, shell) until ! pgrep -f script.sh...; 1017 (2026-12-23, tests) godot --headless --fixed-fp...; 1018 (2026-12-24, remake) A small repeated pattern o...; 1019 (2026-12-24, remake) The visible ground reaches...; 1020 (2026-12-24, remake) A flow direction per cell...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1022
+  - 726 entries, newest at the END; the last 12: 1010 (2026-12-23, Godot tests) LANDSTALKER_GODOT_SHO...; 1011 (2026-12-23, Godot tests) A covered window with...; 1012 (2026-12-23) Before writing 'cause unknown' run...; 1013 (2026-12-23, remake) RUN THE ORIGINAL'S PROGRAM...; 1014 (2026-12-23, remake) A flat picture of stones r...; 1015 (2026-12-23, Blender) own(P, name, make) finds...; 1016 (2026-12-23, shell) until ! pgrep -f script.sh...; 1017 (2026-12-23, tests) godot --headless --fixed-fp...; 1018 (2026-12-24, remake) A small repeated pattern o...; 1019 (2026-12-24, remake) The visible ground reaches...; 1020 (2026-12-24, remake) A flow direction per cell...; 1021 (2026-12-24, remake) Check every outdoor room f...
 
 <!-- /TOC -->
 
@@ -1018,3 +1018,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) A small repeated pattern of the pixel art (pebbles, 6 to a cell) does not carry over into 3D, however closely it is copied: after two turned down rounds design something of our own with large calm shapes, keep only colour and mood. Floor, faces, stairs and walls need the SAME stone; mark edges by a paler tone, not by another material.
 - (2026-12-24, remake) The visible ground reaches RING cells beyond the map: walkable cells and exit zones must reach as far, else he leaves 'viel frueher' than the picture says. After changing ground heights compare them with the walkable cells and with everything that stands on them (script in DEBUGGING, session 9 part 3).
 - (2026-12-24, remake) A flow direction per cell must be smoothed and must not be used for wide water: neighbouring quads that pull apart show as tiles.
+- (2026-12-24, remake) Check every outdoor room from four sides with pitch -8 and distance 40 (`raum.sh NAME ROOM YAW -8 40`): cliffs have no back, a camera inside a hill sees the world from below. When the user names two things in one sentence (bushes AND looking under the map), answer both, he had to ask three times.

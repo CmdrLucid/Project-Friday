@@ -35,17 +35,25 @@ def window(P, x0, z0, w=13.0, h=16.0, sill=True):
     P.board(x0 + w / 2 - 0.55, x0 + w / 2 + 0.55, 0.3, d + 0.1, z0 + f * .7, z0 + h - f * .7, "dark", "z", 0.2)
     if sill:
         P.board(x0 - 1.7, x0 + w + 1.7, -1.9, 0.5, z0 - 3.2, z0 - 0.2, "orange", "x", 0.55); P.board(x0 - 0.9, x0 + w + 0.9, -1.0, 0.4, z0 - 5.0, z0 - 3.0, "dark", "x", 0.35); P.board(x0 - 1.4, x0 + w + 1.4, -1.0, 0.4, z0 + h - 0.2, z0 + h + 1.7, "dark", "x", 0.4)
-def door(P, x0, z0, w=12.0, h=40.0):
-    d = 2.4; s = white(P); f = 1.6; st = steel(P)
-    P.box(x0 - 0.8, x0 + w + 0.8, -2.0, d + 0.4, z0 - 3.0, z0 + 0.1, 0.5, s, "x", 32)
-    n = 3
-    for k in range(n): a = x0 + f + (w - 2 * f) * k / n; P.board(a + 0.05, a + (w - 2 * f) / n - 0.05, d - 0.9, d + 0.2, z0, z0 + h - f, "tan", "z", 0.22)
-    for a in (x0, x0 + w - f): P.board(a, a + f, -0.7, d + 0.2, z0, z0 + h, "orange", "z", 0.35)
-    P.board(x0 - 0.6, x0 + w + 0.6, -0.9, d + 0.2, z0 + h - f, z0 + h + 0.9, "orange", "x", 0.4)
-    for z in (z0 + 1.2, z0 + 17.4): P.board(x0 + f + 0.1, x0 + w - f - 0.1, d - 1.5, d - 0.5, z, z + 1.7, "orange", "x", 0.3)      # rails, between them the sunken panel of the lower half
-    P.box(x0 + f + 2.2, x0 + w - f - 2.2, d - 1.12, d - 0.8, z0 + 5.0, z0 + 15.4, 0.1, shade(P)); P.board(x0 + f + 1.2, x0 + f + 2.3, d - 1.4, d - 0.7, z0 + 4.2, z0 + 16.2, "orange", "z", 0.25); P.board(x0 + w - f - 2.3, x0 + w - f - 1.2, d - 1.4, d - 0.7, z0 + 4.2, z0 + 16.2, "orange", "z", 0.25)
-    c = V3((x0 + w / 2 - 0.4, d - 1.35, z0 + 27.6)); P.tube([c + V3((r * math.cos(a), -0.15, r * math.sin(a))) for r, a in ((3.0 - 0.36 * a, 1.2 + a) for a in np.linspace(0, tau * 1.05, 26))], 0.52, s, 7); P.blob(c, 0.75, G_(P), n=10, m=7)
-    q = x0 + w - f - 0.9; P.tube([V3((q, d - 1.0, z0 + 22.4)), V3((q, d - 2.3, z0 + 22.4)), V3((q, d - 2.4, z0 + 19.4)), V3((q, d - 1.9, z0 + 18.6))], 0.42, st, 7)
+def door(P, x0, z0, w=13.6, h=40.0):
+    """framed door after the drawing (633 / 630, user 2026-12-24: 'die Tueren bei Mercator sind noch nicht gut': it had read as a board with a G and a black hole): warm wood, planks above, a sunk panel in a
+    moulding below, round silver plate with a gold boss and a hanging ring, silver lever on the right, pale stone step and a lintel"""
+    d = 2.6; s = white(P); f = 1.9; st = steel(P); wd = own(P, "door_wood", lambda: G.wood("door_wood", (206, 136, 62), 5, 131, 256, .62, .9)); dk = own(P, "door_panel", lambda: G.wood("door_panel", (132, 78, 32), 4, 132, 256, .72, .9)); a0, a1 = x0 + f, x0 + w - f; m = (a0 + a1) / 2
+    P.box(x0 - 1.6, x0 + w + 1.6, -4.2, d + .4, z0 - 3.0, z0 - .2, .7, s, "x", 32)                                                                       # step
+    P.box(a0 - .2, a1 + .2, d - .5, d + .3, z0 - .2, z0 + h - f + .2, .05, dk, "z", 32)                                                                       # leaf, seen in the grooves
+    n = 4; z1 = z0 + 18.6
+    for k in range(n): u, v = a0 + (a1 - a0) * k / n + .10, a0 + (a1 - a0) * (k + 1) / n - .10; P.box(u, v, d - 1.25, d - .3, z1, z0 + h - f - .15, .28, wd, "z", 32, off=(k * .23, k * .17))
+    for u, v in ((a0 + .05, a0 + 2.0), (a1 - 2.0, a1 - .05)): P.box(u, v, d - 1.55, d - .3, z0 + .2, z1 + .4, .30, wd, "z", 32, off=(u * .11, .3))                 # frame of the lower half
+    for u, v in ((z0 + .2, z0 + 3.0), (z1 - 2.4, z1 + .6)): P.box(a0 + .05, a1 - .05, d - 1.6, d - .3, u, v, .32, wd, "x", 32, off=(.4, u * .13))
+    p0, p1, q0, q1 = a0 + 2.0, a1 - 2.0, z0 + 3.0, z1 - 2.4                                                                                                 # the panel: moulding falls in, a raised field in its middle
+    O = [(p0, q0), (p1, q0), (p1, q1), (p0, q1)]; I_ = [(p0 + .9, q0 + .9), (p1 - .9, q0 + .9), (p1 - .9, q1 - .9), (p0 + .9, q1 - .9)]
+    for k in range(4): a, b, c, e = O[k], O[(k + 1) % 4], I_[(k + 1) % 4], I_[k]; P.face([V3((a[0], d - 1.3, a[1])), V3((b[0], d - 1.3, b[1])), V3((c[0], d - .55, c[1])), V3((e[0], d - .55, e[1]))], [(a[0] / 32, a[1] / 32), (b[0] / 32, b[1] / 32), (c[0] / 32, c[1] / 32), (e[0] / 32, e[1] / 32)], wd)
+    P.box(p0 + 1.5, p1 - 1.5, d - 1.15, d - .4, q0 + 1.6, q1 - 1.6, .45, dk, "z", 32, off=(.2, .6))
+    for u in (x0, x0 + w - f): P.box(u, u + f, -.9, d + .3, z0 - .2, z0 + h, .38, wd, "z", 32, off=(u * .07, .5))                                                    # jambs, lintel
+    P.box(x0 - .9, x0 + w + .9, -1.4, d + .3, z0 + h - f, z0 + h + 1.4, .45, wd, "x", 32, off=(.1, .2))
+    R90 = Matrix.Rotation(math.pi / 2, 4, "X"); c = V3((m, d - 1.25, z0 + 28.2)); P.lathe((0, 0, 0), [(2.75, 0), (2.7, .45), (2.2, .75), (1.7, .55), (1.5, .55), (.02, .6)], st, 22, M=Matrix.Translation(c) @ R90); P.blob(c + V3((0, -.75, 0)), .85, G_(P), n=12, m=8)
+    P.tube([c + V3((2.15 * math.sin(a), -1.05 - .25 * (1 - math.cos(a)) / 2, -1.6 - 2.15 * (1 - math.cos(a)) / 2 * 1.35 + .9)) for a in np.linspace(0, tau, 21)], .36, st, 8)       # the ring hangs from the boss
+    q = a1 - 1.0; P.box(q - .55, q + .55, d - 1.75, d - 1.1, z0 + 18.4, z0 + 23.4, .25, st, "z", 16); P.tube([V3((q, d - 1.5, z0 + 22.0)), V3((q, d - 2.9, z0 + 22.0)), V3((q - 1.2, d - 3.05, z0 + 21.9)), V3((q - 3.2, d - 2.9, z0 + 21.4))], [.42, .45, .45, .32], st, 8)
 def G_(P): return plain(P, "gold2", (226, 178, 58), 0.32, 0.35, 0.06, 6)
 def sign(P, x0, z0, kind, w=13.0, h=12.5):
     """board in a white frame: jug / swords / flask"""
@@ -79,7 +87,7 @@ class House:
                     if not (face and plane): continue
                     f = (lambda s: local(a[0], self.c[1] - s)) if wl == "x" else (lambda s: local(s - self.c[0], a[1])); u = sorted((f(s0), f(s0 + 16)))
                     if u[0] < -0.5 or u[1] > L + 0.5: continue
-                    q = (f(s0 + (4 if kind == DOOR else 3)), f(s0 + 16)); O.append((min(q), max(q), st, kind)); used.append((wk, wl, s0, st))
+                    q = (f(s0 + (2.4 if kind == DOOR else 3)), f(s0 + 16)); O.append((min(q), max(q), st, kind)); used.append((wk, wl, s0, st))
                 H = []; todo = []
                 for x0, x1, st, kind in O:
                     fz = 48 * st
