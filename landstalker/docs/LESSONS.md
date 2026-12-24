@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1039
-  - 743 entries, newest at the END; the last 12: 1027 (2026-12-24, remake) Never name an enemy from i...; 1028 (2026-12-24, remake) A tree on a cliff must not...; 1029 (2026-12-24, remake) A cutscene of the original...; 1030 (2026-12-24, remake) When the user names a plac...; 1031 (2026-12-24, remake) A film made from recorded...; 1032 (2026-12-24, remake) Test pictures on an invisi...; 1033 (2026-12-24, remake) A clip with the flight bak...; 1034 (2026-12-24, remake) Blocked cells of the heigh...; 1035 (2026-12-24, remake) What the slanted view of t...; 1036 (2026-12-24, remake) 'He stands well' is measur...; 1037 (2026-12-24, remake) Piece slots are numbers, s...; 1038 (2026-12-24, remake) A post whose inner face li...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1040
+  - 744 entries, newest at the END; the last 12: 1028 (2026-12-24, remake) A tree on a cliff must not...; 1029 (2026-12-24, remake) A cutscene of the original...; 1030 (2026-12-24, remake) When the user names a plac...; 1031 (2026-12-24, remake) A film made from recorded...; 1032 (2026-12-24, remake) Test pictures on an invisi...; 1033 (2026-12-24, remake) A clip with the flight bak...; 1034 (2026-12-24, remake) Blocked cells of the heigh...; 1035 (2026-12-24, remake) What the slanted view of t...; 1036 (2026-12-24, remake) 'He stands well' is measur...; 1037 (2026-12-24, remake) Piece slots are numbers, s...; 1038 (2026-12-24, remake) A post whose inner face li...; 1039 (2026-12-24, remake) Contact with something tha...
 
 <!-- /TOC -->
 
@@ -1036,3 +1036,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) 'He stands well' is measured, not looked at: rays from the soles onto the built stage (intro.gd LANDSTALKER_GODOT_STAND=1) found a cave mouth 16 units off, column heads 11 too high and missing fall poses that small pictures did not show.
 - (2026-12-24, remake) `Piece` slots are numbers, slot 0 is a real material: test with `is None`, never with `or`.
 - (2026-12-24, remake) A post whose inner face lies exactly in the plane of the opening flickers; let it stand 0.3 proud.
+- (2026-12-24, remake) Contact with something that MOVES is measured between the two drawn positions in the same picture (LANDSTALKER_GODOT_RIDES=1), not against the numbers of the recording or a physics body: both hid a slip of six frames. When a time table is changed, check that it is the identity again after its last pair.

@@ -34,11 +34,13 @@ var base := ""
 var eye := {}
 var mate: Dictionary = {}                 # Friday beside the bird (143); in the town she is massan.gd's flyer
 var lead: Dictionary = {}                 # Nigel in `actors`
-var air: Array = []                       # his jumps: [first frame, first frame on the ground]
+var air: Array = []                       # his jumps: [frame of the pose 0, first frame on the ground, frame he leaves it]
 var strokes: Array = []                   # frames at which he draws the sword
 var walks_in := {}                        # figure -> [frame it really begins to move, way, units per frame, frames before]
 var pass_n := -1
 var nearer := Vector2.ZERO
+var from_near := Vector2.ZERO
+var in_jump: Array = []
 var Vine := preload("res://vine.gd")
 var bird: Dictionary = {}
 var skip_t := 0.0
@@ -337,19 +339,21 @@ func _new_hero(w: Dictionary) -> void:
 		if up >= 2.9 and up < 8.0 and int(w.t[6 * k + 4]) != 64:
 			var e := k + 14
 			while e < n - 1 and (int(w.t[6 * e + 4]) in [32, 36, 40] or absf(w.t[6 * e + 2] - w.t[6 * (e - 1) + 2]) > 1.1): e += 1
-			air.append([int(w.a) + k, int(w.a) + e])
+			while e > k + 2 and w.t[6 * e + 2] == w.t[6 * (e - 1) + 2]: e -= 1      # the first frame at the height he lands on
+			air.append([int(w.a) + k, int(w.a) + e, int(w.a) + k])
 			k = e
 		elif k + 5 < n and w.t[6 * (k + 5) + 2] - w.t[6 * k + 2] <= -6.9 and int(w.t[6 * k + 4]) != 64:      # runs off a ledge and falls: only the second half of the jump
 			var e := k + 5
 			while e < n - 1 and w.t[6 * e + 2] < w.t[6 * (e - 1) + 2]: e += 1
-			air.append([int(w.a) + k - 12, int(w.a) + e])
+			while e > k + 2 and w.t[6 * e + 2] == w.t[6 * (e - 1) + 2]: e -= 1
+			air.append([int(w.a) + k - 12, int(w.a) + e, int(w.a) + k])
 			k = e
 		k += 1
 	for i in range(1, n):
 		if int(w.t[6 * i + 4]) == 56 and int(w.t[6 * i - 2]) != 56: strokes.append(int(w.a) + i - 5)
 
 # Climbing went by in a rush (one unit per frame, then he stood and waited): the way up takes the time of the waiting too.  [frame of the film, frame of the recording]
-const SLOW := {140: [[1716, 1716], [1722, 1722], [1938, 1828], [1946, 1940], [2832, 2832], [2834, 2872], [2862, 2900], [2926, 2957], [2927, 2958]]}      # and at the end he has time left to walk into the cave mouth (LEAVES)
+const SLOW := {140: [[1716, 1716], [1722, 1722], [1938, 1828], [1946, 1946], [2832, 2832], [2834, 2872], [2862, 2900], [2926, 2957], [2927, 2958]]}      # and at the end he has time left to walk into the cave mouth (LEAVES)
 const LEAVES := {140: [2927, Vector3(308, 523, 128), 3]}      # from this frame on he goes on in this direction
 func _warp(n: float) -> float:
 	if not SLOW.has(room): return n
@@ -416,6 +420,18 @@ func _under_him(p: Vector3, n: float) -> float:      # the top of the platform h
 			if absf(p.x - q.x) < 15.5 and absf(p.y - q.y) < 15.5 and absf(p.z - q.z - 16.0) < 3.5: return q.z + 16.3
 	return -1.0
 
+func _lean(p: Vector3, n: float) -> Vector2:      # how far he has to move to stand well on the nearest platform under him
+	var best := Vector2(99, 99)
+	var many := 0
+	for b in actors:
+		if b.type == 21 and _seen(b, n):
+			var q: Vector3 = _sample(b, n)[0]
+			var d := Vector2(p.x - q.x, p.y - q.y)
+			if absf(d.x) < 15.5 and absf(d.y) < 15.5 and absf(p.z - q.z - 16.0) < 3.5:
+				many += 1
+				if d.length() < best.length(): best = d
+	return Vector2.ZERO if many != 1 else best.clampf(-1.0, 1.0) - best
+
 func _hero_pass(n: int) -> void:
 	var a := lead
 	hero.visible = _seen(a, n)
@@ -426,19 +442,19 @@ func _hero_pass(n: int) -> void:
 	var jump: Array = []
 	var landed := 99
 	for q in air:
-		if _warp(n) >= q[0] and _warp(n) < q[1] and (p.z < s[0].z + 0.1 and (_track(a, n + 1)[0].z != p.z or _track(a, n - 1)[0].z != p.z)): jump = q
+		if _warp(n) >= q[2] and _warp(n) < q[1]: jump = q
 		elif n >= q[1] and n - q[1] < landed: landed = n - q[1]
 	if jump.is_empty() and state != 64:
 		var top := _under_him(p, n)
 		if top > 0.0: p.z = top
-	var lean := Vector2.ZERO                  # the platforms are hardly wider than his feet: he stands nearer to their middle than the box of the original
-	if jump.is_empty() and state != 64:
-		for b in actors:
-			if b.type == 21 and _seen(b, n):
-				var q: Vector3 = _sample(b, n)[0]
-				var d := Vector2(p.x - q.x, p.y - q.y)
-				if absf(d.x) < 15.5 and absf(d.y) < 15.5 and absf(p.z - q.z - 16.0) < 1.0: lean = d.clampf(-1.5, 1.5) - d
-	nearer = nearer.move_toward(lean, 1.4)
+	# the platforms are hardly wider than his feet: he stands nearer to their middle than the box of the original, and a jump leads him there already in the air
+	if jump.is_empty():
+		nearer = nearer.move_toward(_lean(p, n) if state != 64 else Vector2.ZERO, 1.4)
+	else:
+		if jump != in_jump: from_near = nearer
+		var land := _lean(_sample(a, jump[1])[0], jump[1])
+		nearer = from_near.lerp(land, clampf((_warp(n) - jump[2]) / maxf(jump[1] - jump[2], 1.0), 0.0, 1.0))
+	in_jump = jump
 	p += Vector3(nearer.x, nearer.y, 0)
 	prev_pos = p if pass_n < 0 or p.distance_to(pos) > 30.0 else pos
 	pos = p
@@ -529,11 +545,11 @@ func _her_times(n: int) -> void:
 
 func _update_actors(dt: float) -> void:
 	if not lead.is_empty():
-		var now := int(f)
+		var now := int(f) + 1                 # his passes run one ahead: drawn between the last two he is where everything else is at f (he hung one frame behind the platforms: sank in when they rose, floated when they went down; user 2026-12-24)
 		if pass_n < 0 or now - pass_n > 12: pass_n = -1 if pass_n < 0 else now - 2
-		if pass_n < 0: _hero_pass(now)
+		if pass_n < 0: _hero_pass(now - 1)
 		while pass_n < now: _hero_pass(pass_n + 1)
-		var q := prev_pos.lerp(pos, clampf(f - now, 0.0, 1.0))
+		var q := prev_pos.lerp(pos, clampf(f - now + 1.0, 0.0, 1.0))
 		hero.position = Vector3(q.x - ORIGIN.x, q.z + FLOOR, q.y - ORIGIN.y)
 		hero.rotation.y = facing
 		_place_flyer()
@@ -585,6 +601,11 @@ func _update_actors(dt: float) -> void:
 			if a.ap and BACK.has(a.type):
 				a.ap.advance(dt)
 				if up > 0.0: _nod(n.find_children("*", "Skeleton3D", true, false)[0], -0.50 * up)
+	if OS.get_environment("LANDSTALKER_GODOT_RIDES") != "" and not lead.is_empty() and hero.visible:      # test aid: him against the platform under him, as drawn
+		for b in actors:
+			if b.type != 21 or not b.node.visible: continue
+			var d: Vector3 = (hero.global_position - b.node.global_position) * CELL
+			if absf(d.x) < 16.0 and absf(d.z) < 16.0 and absf(d.y) < 7.0: print("ride: %d nr %d  off %.1f %.1f  high %.2f  %s %s" % [int(f), b.i, d.x, d.z, d.y, clip, "air" if not grounded else ""])
 	if glow and not actors.is_empty(): glow.position = _at(actors[0].pos.x + 14, actors[0].pos.y + 18, actors[0].pos.z + 44)
 
 const BALL := 13.5
