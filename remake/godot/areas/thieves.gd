@@ -145,6 +145,9 @@ func _pack() -> Dictionary:
 	var j := super()
 	for k in ["rail", "lift", "stand"]: j.erase(k)
 	if stand_again: j.stand = [pos.x, pos.y, pos.z, facing]
+	if leaving == scene_file_path and to_dun < 0 and to_out <= 0:      # he was beaten: again the way he came in, also by the vine, the ladder or the lift
+		for k in ["rail", "lift"]:
+			if journey.has(k): j[k] = journey[k]
 	if to_rail != "": j.rail = to_rail
 	if lift_up: j.lift = true
 	return j
@@ -156,6 +159,11 @@ func _go(to: int, way := Vector2.ZERO) -> void:
 
 func _exits() -> void:
 	if held or not rail.is_empty() or leaving != "": return
+	if number == 224 and not _flag("4.1") and pos.x > data.exits[0].at[0] - 10.0 and talk_mode == "" and walk_left == 0 and armed:      # TA_17: the lithograph is still in its chest, they call him back (CSA_001F)
+		pos.x -= 6.0
+		facing = -PI / 2
+		_scene(31, {})
+		return
 	for e in data.exits:                    # to the south and east the way out begins one cell before the wall, the gate hangs behind that: shut is shut
 		if Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(Vector2(pos.x, pos.y)) and things.any(func(d): return d.door and d.on and not d.gone and absf(d.pos.x - e.at[0]) < 40.0 and absf(d.pos.y - e.at[1]) < 40.0 and absf(d.pos.z - e.z) < 24.0): return
 	super()
@@ -322,7 +330,11 @@ func _scene(n: int, d: Dictionary) -> void:
 		30: _water_gone()
 		102: _break_floor()
 		104: _tell({}, LINES[104], _show_lithograph)
+		31: _tell(slot.get(5, d), LINES[31])
 		113: _kayla_music()
+		116:
+			texts["058B"] = {"t": str(texts["058B"].t).replace("{Item}", "Lithograph")}
+			_tell(slot.get(5, d), LINES[116])
 		118: _tell(d, LINES[118], func(): _bag("lithograph", -1))
 		_:
 			if LINES.has(n): _tell(slot.get(5, d) if n == 103 else d, LINES[n])
