@@ -156,6 +156,8 @@ func _go(to: int, way := Vector2.ZERO) -> void:
 
 func _exits() -> void:
 	if held or not rail.is_empty() or leaving != "": return
+	for e in data.exits:                    # to the south and east the way out begins one cell before the wall, the gate hangs behind that: shut is shut
+		if Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(Vector2(pos.x, pos.y)) and things.any(func(d): return d.door and d.on and not d.gone and absf(d.pos.x - e.at[0]) < 40.0 and absf(d.pos.y - e.at[1]) < 40.0 and absf(d.pos.z - e.z) < 24.0): return
 	super()
 
 # ---- ladders and the vine: climb.gd, over the edge of the picture into the next room -----------------------------------

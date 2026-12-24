@@ -1,6 +1,7 @@
 extends RefCounted
 # Test aid LANDSTALKER_GODOT_ROBOT: plays by commands instead of fixed passes, through any number of rooms (the rest of the list travels as meta data of the root).  Separated by ";":
 #   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 500 passes
+#   run:x,y      like go, but takes a step at once by jumping: stairs against the clock
 #   door:x,y     like go, done as soon as he leaves the room
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
@@ -70,7 +71,7 @@ func tick(g) -> void:
 	n += 1
 	var at := Vector2(g.pos.x, g.pos.y)
 	match what:
-		"go", "jump":
+		"go", "jump", "run":
 			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
 			if to.length() < 3.0 and g.grounded:
 				_done(g, "")
@@ -81,7 +82,7 @@ func tick(g) -> void:
 			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
 			last = at
 			var b := 0
-			if g.grounded and (what == "jump" and n == 4 or stuck > 6 and stuck % 16 < 3): b = 1
+			if g.grounded and (what == "jump" and n == 4 or stuck > 6 and stuck % 16 < 3 or what == "run" and stuck > 0 and stuck % 5 < 3): b = 1
 			_steps(g, to if to.length() >= 2.0 else Vector2.ZERO, b)
 		"leap":                           # leap:x,y,line: runs there and takes off when his way crosses the line (y, or x when it begins with x) in cells
 			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
