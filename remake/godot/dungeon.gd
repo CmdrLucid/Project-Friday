@@ -7,8 +7,8 @@ extends "res://hands.gd"
 # Key doors as in our classic build (Auto Key Doors, patch_autokey.py): walk against the door for 20 passes with a key in the bag.
 const PUSH := 20                      # passes against the door
 const GATES := [103, 104, 108]
-const FIGHTERS := {4: "orc", 5: "orc", 54: "monsters/Mushroom_Green.glb", 60: "slime", 61: "slime"}
-const FORMS := {53: "nole_things/Raft", 100: "massan_angel/Angel_Statue", 103: "shrine_movers/Iron_Gate", 104: "shrine_movers/Iron_Gate", 108: "shrine_movers/Door_Locked", 19: "shrine_movers/Ball_Small", 20: "shrine_movers/Ball_Large", 21: "shrine_movers/Platform_Drip", 22: "shrine_movers/Crate_Iron",
+var fighters := {4: "orc", 5: "orc", 54: "monsters/Mushroom_Green.glb", 60: "slime", 61: "slime"}
+var forms := {53: "nole_things/Raft", 100: "massan_angel/Angel_Statue", 103: "shrine_movers/Iron_Gate", 104: "shrine_movers/Iron_Gate", 108: "shrine_movers/Door_Locked", 19: "shrine_movers/Ball_Small", 20: "shrine_movers/Ball_Large", 21: "shrine_movers/Platform_Drip", 22: "shrine_movers/Crate_Iron",
 	73: "shrine_movers/Spike_Ball_Small", 74: "shrine_movers/Spike_Ball_Large", 76: "shrine_movers/Platform_Wood", 83: "shrine_movers/Block_Great", 84: "shrine_movers/Switch_Square", 85: "shrine_movers/Switch_Round", 89: "shrine_movers/Platform_Earth", 90: "shrine_movers/Platform_Stone", 93: "shrine_movers/Platform_Stone_Large"}
 var walls := {}
 var push_n := 0
@@ -242,7 +242,7 @@ func _update_ride() -> void:
 		to_ride = true
 		if to < 0: to_out = -to
 		else: to_dun = to
-		_leave("res://route.tscn" if to < 0 else scene_file_path, way)
+		_leave("res://route.tscn" if to < 0 else Areas.scene(to), way)
 		walk_left = 0
 
 var to_ride := false
@@ -282,12 +282,12 @@ func _gates_shut(d: Dictionary) -> void:
 
 func _pack() -> Dictionary:
 	var j := super()
-	j.from = "dun%d" % number
+	j.from = "dun%d" % int(data.get("base", number))      # a room in another version keeps the number its neighbours know
 	j.erase("out")
 	j.erase("dun")
 	if to_out > 0: j.out = to_out
-	if to_dun >= 0: j.dun = to_dun
-	elif leaving == scene_file_path:      # he fell: again through the door he came in by
+	if to_dun >= 0: j.dun = _variant(to_dun)
+	elif leaving == scene_file_path and to_out <= 0:      # he fell: again through the door he came in by
 		j.dun = number
 		j.from = journey.get("from", "")
 		j.which = int(journey.get("which", 0))
@@ -306,7 +306,7 @@ func _exits() -> void:
 	if floor_kind.get(c, 0) == 7 and pos.z < (60.0 if number == 15 else -20.0) and int(data.fall) >= 0:
 		to_fall = true
 		to_dun = int(data.fall)
-		_leave(scene_file_path, Vector2.ZERO)
+		_leave(Areas.scene(to_dun), Vector2.ZERO)
 	elif floor_kind.get(c, 0) == 0x10 and grounded and pos.z < cells[c][0] + 1.0:      # HandleFloorSpikes $006456: strength $0100
 		_hurt({"pos": pos + Vector3(sin(facing), cos(facing), 0) * 4.0, "type": -16, "kind": "thing", "stats": [0, 1, 0]})
 
@@ -341,7 +341,7 @@ func _spawn_foes(base: String) -> void:
 			continue
 		if number == 28 and _flag("2.5") and int(e.type) != 18:      # the prisoner is free
 			continue
-		if FIGHTERS.has(int(e.type)):
+		if fighters.has(int(e.type)):
 			_add_fighter(base, e)
 		elif PEOPLE.has(int(e.type)):
 			_add_person(base, e)
@@ -379,12 +379,12 @@ func _add_thing(base: String, e: Dictionary) -> void:
 		return
 	if t == 81:                             # only a program without a body
 		return
-	if not FORMS.has(t):
+	if not forms.has(t):
 		print("dungeon: type %d has no model yet" % t)
 		return
-	var n := _model(base, {"file": "shrine_movers/Door_Shrine.glb" if d.i >= 100 else FORMS[t] + ".glb"})      # 100 on = a door that is drawn in the wall
+	var n := _model(base, {"file": "shrine_movers/Door_Shrine.glb" if d.i >= 100 else forms[t] + ".glb"})      # 100 on = a door that is drawn in the wall
 	if n == null:
-		push_warning("dungeon: missing " + FORMS[t])
+		push_warning("dungeon: missing " + forms[t])
 		return
 	var holder := Node3D.new()
 	world.add_child(holder)
@@ -395,7 +395,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	if t in [21, 76, 89, 90, 93]:           # the zero of these models is where he stands
 		n.position.y = d.tall
 	if t in [84, 85]:
-		var on := _model(base, {"file": FORMS[t] + "_On.glb"})
+		var on := _model(base, {"file": forms[t] + "_On.glb"})
 		if on:
 			on.visible = false
 			holder.add_child(on)
@@ -414,10 +414,10 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 	var at := Vector3(e.x, e.y, 0)
 	var before := foes.size()
 	var face := atan2(DIRS[int(e.dir)].x, DIRS[int(e.dir)].y)
-	match FIGHTERS[t]:
+	match fighters[t]:
 		"orc": _new_orc(base, t, at)
 		"slime": _new_foe(base, t, at)
-		_: _new_other(base, [FIGHTERS[t], t, e.x, e.y, e.z, face, e.stats[0], e.stats[1], e.stats[2]], at)
+		_: _new_other(base, [fighters[t], t, e.x, e.y, e.z, face, e.stats[0], e.stats[1], e.stats[2]], at)
 	if foes.size() == before:
 		return
 	var d: Dictionary = foes[-1]
@@ -434,7 +434,7 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 	d.half = 8.0
 	d.calm = not e.foe                      # never fights (sleeping mushrooms, guards)
 	d.rooted = float(e.speed) == 0.0 and not e.foe      # those that stand still wake up too when he comes near (EnemyAI_Orc1_A: 96 units)
-	if d.calm and FIGHTERS[t] == "orc": _to_stone(d)
+	if d.calm and fighters[t] == "orc": _to_stone(d)
 	d.script = e.prog if not e.prog.is_empty() and e.prog[0][0] == "MakeNonHostile" else []      # waits for its scene (28)
 	d.pc = 1
 	d.left = -1.0

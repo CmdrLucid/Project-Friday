@@ -1,0 +1,14 @@
+"""AREAS: who builds which rooms (2026-12-24, several sessions at once).  Every area has its own files, so that nobody writes into the lines of another one:
+  lib/areas/<name>.py       what the READER needs (tools/dungeon_room.py): STYLE, BOX {room: (corner x, y, cells east, south, top)}, PROPS {room: [[model, x, y, z, turn, size]]}, ACTORS {room: [entities]} for the story file,
+                            optional read(n, out, R, D) -> changes the finished room data (cells, kinds, runs, exits); R = roomdata.load, D = the module dungeon_room
+  recipes/areas/<name>.py   the BUILDER (Blender), build(g): g = everything of recipes/dungeon_rooms.py (ROOM, D, H, KIND, save, doors, cave_floor, drawn ..); has to save Dun<ROOM>_Floor and the walls
+  godot/areas/<name>.gd     extends "res://dungeon.gd": forms / fighters added in _init, conditions, scenes; <name>.tscn = the scene with this script (rooms by number: godot/areas.gd)
+  rooms/story_<name>.json   tools/story_rooms.py --area <name> (LOCAL), read by acts.gd beside story.json"""
+import importlib
+ROOMS = {"thieves": list(range(184, 227)),
+         "kerker": [34, 35, 36, 37, 93, 104, 105, 106, 107, 108, 109, 110, 640] + list(range(646, 660)),
+         "mir": list(range(750, 785))}
+def name(n): return next((a for a, r in ROOMS.items() if n in r), None)
+def of(n):
+    """the module of the area this room belongs to, None = the shrines and King Nole's cave (dungeon_room.py itself)"""
+    a = name(n); return importlib.import_module("areas." + a) if a else None

@@ -31,7 +31,10 @@ def clean(e):
     return None
 
 def main():
-    o = {}
+    global ROOMS, PLAYED
+    o = {}; area = sys.argv[sys.argv.index("--area") + 1] if "--area" in sys.argv else None
+    if area:                                             # only the rooms of one area -> story_<area>.json (lib/areas)
+        import areas; ROOMS = PLAYED = areas.ROOMS[area]; ACTORS.update(areas.of(ROOMS[0]).ACTORS)
     for r in ROOMS:
         talk = {}; last = None; own = furnish.SAYS.get(r, {})
         for st in range(32):
@@ -40,5 +43,5 @@ def main():
         if r not in PLAYED and r not in (180, 28) and len(talk) < 2 and not any("alt" in v for q in talk.values() for v in q.values()): continue      # always the same words
         T = D.things(r) if r in PLAYED else []
         o[str(r)] = dict(things=[t for t in T if t["i"] in ACTORS.get(r, [])], hide=D.rules(r)[0] if r in PLAYED else [], spots={str(t["i"]): [t["x"], t["y"]] for t in T}, talk=talk)
-    o["stages"] = stages(); p = LOCAL + "story.json"; json.dump(o, open(p, "w")); print("story_rooms: %d rooms, %d stages -> %s (%d KB)" % (len(o) - 1, len(o["stages"]), p, os.path.getsize(p) // 1024))
+    o["stages"] = stages(); p = LOCAL + ("story_%s.json" % area if area else "story.json"); json.dump(o, open(p, "w")); print("story_rooms: %d rooms, %d stages -> %s (%d KB)" % (len(o) - 1, len(o["stages"]), p, os.path.getsize(p) // 1024))
 if __name__ == "__main__": main()

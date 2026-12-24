@@ -29,7 +29,17 @@ func _built(n: int) -> bool:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(n)))      # several rooms share one ground
 	return d is Dictionary and FileAccess.file_exists(_out_path(n).get_base_dir().path_join("../outdoor_ground/Out%d.glb" % int(d.ground_of)))
 
+const Areas := preload("res://areas.gd")
+func _variant(n: int) -> int:             # the version of an inside room the story asks for (table $00A3D8, dungeon_room.py "variants")
+	var f := _out_path(n).get_base_dir().path_join("dun%d.json" % n)
+	var d = JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else null
+	var to := n
+	for v in d.get("variants", []) if d is Dictionary else []:
+		if _flag(v[1]) and FileAccess.file_exists(f.get_base_dir().path_join("dun%d.json" % int(v[0]))): to = int(v[0])
+	return to
+
 func _dun_built(n: int) -> bool:         # a room of a shrine (dungeon.gd)
+	if not Areas.open(n): return false
 	var f := _out_path(n).get_base_dir().path_join("dun%d.json" % n)
 	return FileAccess.file_exists(f) and FileAccess.file_exists(f.get_base_dir().path_join("../dungeon_rooms/Dun%d_Floor.glb" % n))
 
@@ -154,7 +164,7 @@ func _pack() -> Dictionary:
 	j.from = "out%d" % number
 	j.out = to_out if to_out > 0 else number
 	if to_dun >= 0:
-		j.dun = to_dun
+		j.dun = _variant(to_dun)
 	j.which = which
 	j.erase("ride")
 	j.erase("bird")
@@ -195,7 +205,7 @@ func _exits() -> void:
 			_leave("res://route.tscn", out)
 		elif _dun_built(to):
 			to_dun = to
-			_leave("res://dungeon.tscn", out)
+			_leave(Areas.scene(to), out)
 		elif not told:
 			told = true
 			_say("Hier geht es spaeter weiter (Raum %d)." % to)

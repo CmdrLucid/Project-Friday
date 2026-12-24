@@ -328,7 +328,9 @@ def nole_floor():
     save(P)
 NOLE_WET = (163, 165, 167, 168, 169)
 
-if SW:
+if D.get("area"):            # an area with files of its own (lib/areas/__init__.py)
+    import importlib.util; q_ = importlib.util.spec_from_file_location("area_" + D["area"], os.path.join(HERE, "areas", D["area"] + ".py")); m_ = importlib.util.module_from_spec(q_); q_.loader.exec_module(m_); m_.build(globals())
+elif SW:
     swamp_floor()
     if D["walls"]: drawn("N"); drawn("W")
     elif ROOM == 11: [cave_wall(s) for s in "NWSE"]

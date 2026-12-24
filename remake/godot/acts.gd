@@ -9,6 +9,7 @@ const PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["ma
 	107: ["game/near/townsfolk/Woman_Blond.glb", 32], 79: ["game/near/townsfolk/Woman_Brown.glb", 32], 12: ["game/near/townsfolk/Woman_Red.glb", 32], 11: ["game/near/townsfolk/Man_Red.glb", 32], 50: ["game/near/castle_folk/Soldier.glb", 34], 52: ["game/near/castle_folk/Dexter.glb", 34],
 	110: ["game/near/castle_folk/Arthur.glb", 34], 112: ["game/near/duke/Duke.glb", 34], 133: ["game/near/castle_folk/Zak.glb", 38], 82: ["game/near/ink/Ink.glb", 27], 106: ["game/near/wally/Wally.glb", 33], 111: ["game/near/castle_folk/Kayla_Bath.glb", 20], 81: ["", 16],
 	122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 147: ["game/near/monsters/Golem_White.glb", 36]}
+const AREAS := ["thieves", "kerker", "mir"]      # remake/lib/areas/__init__.py
 var data := {}                        # of the room (route.gd, dungeon.gd)
 var number := 0
 var things: Array[Dictionary] = []    # everything but fighters and people, in the order of the ROM where it matters (slot)
@@ -559,6 +560,12 @@ func _story_of(room: int) -> Dictionary:
 		var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 		var f := (base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("rooms/story.json")
 		story_book = JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else {}
+		for a in AREAS:                       # the areas have files of their own (story_rooms.py --area)
+			var g := f.get_base_dir().path_join("story_%s.json" % a)
+			var more = JSON.parse_string(FileAccess.get_file_as_string(g)) if FileAccess.file_exists(g) else null
+			if more is Dictionary:
+				for k in more:
+					if k != "stages": story_book[k] = more[k]
 	if room < 0:                              # all 30 stages of the original
 		return {"list": story_book.stages} if story_book.has("stages") else {}
 	return story_book.get(str(room), {})
