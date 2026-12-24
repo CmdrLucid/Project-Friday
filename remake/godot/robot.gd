@@ -52,6 +52,7 @@ func tick(g) -> void:
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("%s_%02d.png" % [film[0], film[3] / film[1]]))
 	if g.leaving != "" and gone != g.get_instance_id():
 		gone = g.get_instance_id()
+		while not jobs.is_empty() and jobs[0].ends_with(",w"): _done(g, "")      # the rest of a way of the room he leaves
 		if jobs.size() > 1 and jobs[0].begins_with("push:") and jobs[1].begins_with("door:"): _done(g, "")      # through the door while he still pushed
 		if not jobs.is_empty() and jobs[0].begins_with("door:"): _done(g, "")
 	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
@@ -89,7 +90,7 @@ func tick(g) -> void:
 			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
 			last = at
 			var b := 0
-			if g.grounded and (what == "jump" and n == 4 or stuck > 6 and stuck % 16 < 3): b = 1
+			if g.grounded and (what == "jump" and n == 4 or stuck > 1 and stuck % 5 < 3): b = 1
 			_steps(g, to if to.length() >= 2.0 else Vector2.ZERO, b)
 		"leap":                           # leap:x,y,line: runs there and takes off when his way crosses the line (y, or x when it begins with x) in cells
 			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
@@ -156,7 +157,7 @@ func tick(g) -> void:
 				return
 			_done(g, "")
 			for i in range(road.size() - 1, 0, -1):
-				if i == road.size() - 1 or road[i + 1] - road[i] != road[i] - road[i - 1]: jobs.push_front("go:%s,%s" % ([arg.get_slice(",", 0), arg.get_slice(",", 1)] if i == road.size() - 1 else [road[i].x + 0.5, road[i].y + 0.5]))
+				if i == road.size() - 1 or road[i + 1] - road[i] != road[i] - road[i - 1]: jobs.push_front("go:%s,%s" % ([arg.get_slice(",", 0), arg.get_slice(",", 1)] if i == road.size() - 1 else [road[i].x + 0.5, road[i].y + 0.5]) + ",w")
 		"use":                            # what lies on the quick button n (0 up, 1 = the thing of the place), as if pressed
 			g._quick(g._slot(int(arg)))
 			_done(g, "")
@@ -202,7 +203,7 @@ func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goa
 	var kinds: Dictionary = g.floor_kind if "floor_kind" in g else {}
 	var here := Vector2i(floori(g.pos.x / 16.0), floori(g.pos.y / 16.0))
 	var from := {here: here}
-	var line := [here]
+	var line := [here] if g.cells.has(here) else []
 	while not line.is_empty() and not from.has(goal):
 		var c: Vector2i = line.pop_front()
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -211,7 +212,7 @@ func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goa
 			if g.things.any(func(t): return t.on and not t.gone and t.half > 0.0 and t.has("node") and absf(t.pos.x - q.x * 16.0 - 8.0) < t.half + 5.0 and absf(t.pos.y - q.y * 16.0 - 8.0) < t.half + 5.0 and t.speed == 0.0 and t.pos.z + t.tall > g.cells[q][0] + 17.0): continue
 			from[q] = c
 			line.append(q)
-	if not from.has(goal): return []
+	if not from.has(goal) or not g.cells.has(here): return []
 	var road := [goal]
 	while road[0] != here: road.push_front(from[road[0]])
 	return road
