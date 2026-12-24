@@ -5,7 +5,7 @@ User, 2026-12-24: build the remaining rooms with two or three Opus agents (since
 | area | rooms | branch | enters from |
 |---|---|---|---|
 | thieves | 184..226 thieves' hideout, 183 raft outside Ryuma | agent/thieves | 610 Ryuma |
-| kerker | 36 37 93 104..110 640 dungeon of Mercator, 34 35 tower, 646..659 crypt | agent/kerker | castle 74 / 76 / 83 / 90, 639, house 667 |
+| kerker (part `crypt` 646..659 OPEN since 2026-12-24) | 36 37 93 104..110 640 dungeon of Mercator, 34 35 tower, 646..659 crypt | agent/kerker | castle 74 / 76 / 83 / 90, 639, house 667 |
 | mir | 750..784 Mir Tower, then 464 465 475 the way there | agent/mir | 458 / 461 / 466 (not built) |
 
 ## How a room comes into being
