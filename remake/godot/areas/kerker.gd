@@ -302,6 +302,7 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 	super(base, e)
 	if foes.is_empty() or foes[-1].get("i", -1) != int(e.i): return
 	var d: Dictionary = foes[-1]
+	d.merge({"tall": 34.0, "foe": false})      # acts.gd asks for them when he walks in a scene
 	if LOOKS.has(d.type): d.look = LOOKS[d.type]
 	if d.type == 139:                     # 49: one of the four golems of stone can be broken, that opens the gate
 		d.rooted = true

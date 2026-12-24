@@ -78,7 +78,6 @@ def build(g):
             if L: sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(L)], 16.0 * h, m(P), sc)
     for h in sorted({H[c] for c in wood}):                    # wooden stairs and galleries
         for a, b, c, d in rects({q for q in wood if H[q] == h}):
-            if ROOM == 90 and h == 6: K.gallery(P, 16 * a, 16 * b, 16 * c, 16 * d, 96.0, TR); continue
             if ROOM in (104, 105):
                 if (c - a) * (d - b) > 4 or c - a > 2 or d - b > 2 or h in (6, 11): K.gallery(P, 16 * a, 16 * b, 16 * c, 16 * d, 16.0 * h, TR)
                 else: K.gallery(P, 16 * a, 16 * b, 16 * c, 16 * d, 16.0 * h, TR, 17.0)
@@ -165,4 +164,8 @@ ROOM_NOW = [0]
 LAKE = {38: [(x, y) for x in range(16, 27) for y in range(19, 23)] + [(x, y) for x in range(16, 20) for y in range(23, 32)], 39: [(x, y) for x in range(24, 32) for y in range(9, 13)]}
 def lake38(P, D, marks): ROOM_NOW[0] = 38; lake(P, D, marks, [(252, 508), (252, 308), (428, 308)], 52.0)
 def lake39(P, D, marks): ROOM_NOW[0] = 39; lake(P, D, marks, [(388, 140), (508, 140)], 68.0)
-EXTRA = {38: lake38, 39: lake39, 647: hall, 104: tower_stairs, 108: bedroom, 93: hatch, 36: red_stairs}
+def store(P, D, marks):
+    """90: the gallery over the barrels, iron beams under the stairs"""
+    import town_rooms as TR
+    K.gallery(P, 223, 192, 352, 224, 96.0, TR); K.gallery(P, 320, 224, 352, 256, 96.0, TR); K.stringer(P, (225.5, 292, 14), (225.5, 226, 80))
+EXTRA = {90: store, 38: lake38, 39: lake39, 647: hall, 104: tower_stairs, 108: bedroom, 93: hatch, 36: red_stairs}

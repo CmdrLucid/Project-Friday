@@ -13,7 +13,7 @@ BOX.update({653: (4, 5, 13, 9, 96), 648: (13, 10, 13, 9, 96), 650: (4, 4, 13, 9,
     36: (3, 5, 8, 11, 80), 37: (6, 4, 7, 19, 96), 93: (21, 18, 6, 6, 176), 104: (12, 12, 10, 9, 176), 105: (15, 12, 7, 9, 144), 106: (19, 16, 10, 10, 64), 107: (4, 5, 8, 8, 80), 108: (1, 3, 8, 6, 80), 109: (3, 4, 10, 9, 64), 110: (10, 5, 3, 9, 96), 640: (8, 8, 6, 9, 128), 84: (3, 4, 14, 13, 112), 79: (5, 5, 13, 13, 96), 64: (7, 7, 14, 14, 128), 35: (19, 15, 13, 11, 240), 34: (18, 15, 15, 12, 240)})
 BOX.update({38: (10, 7, 17, 25, 176), 39: (6, 5, 27, 20, 160), 40: (10, 8, 14, 13, 208), 41: (0, 0, 5, 7, 80), 42: (0, 0, 5, 7, 80), 43: (0, 0, 5, 7, 80), 44: (1, 1, 5, 7, 80), 45: (3, 3, 9, 9, 80), 46: (1, 1, 13, 11, 128), 47: (4, 4, 27, 15, 128), 48: (7, 7, 14, 14, 80), 50: (7, 7, 14, 14, 80),
     49: (12, 11, 9, 9, 96), 72: (6, 6, 10, 9, 128), 76: (6, 2, 2, 10, 96), 80: (14, 12, 9, 8, 96), 81: (11, 11, 18, 9, 96), 82: (12, 11, 9, 9, 80), 90: (12, 12, 10, 9, 176), 91: (5, 9, 18, 14, 80), 92: (11, 11, 9, 9, 80)})
-OUT = {39: [(6, 5, 26, 6), (10, 19, 12, 20)], 38: [(22, 19, 30, 31), (19, 9, 19, 11)], 72: [(6, 13, 6, 14)], 90: [(20, 14, 21, 15), (16, 19, 22, 21)], 649: [(2, 15, 8, 21)], 36: [(3, 5, 4, 13), (6, 5, 7, 13), (5, 5, 5, 11)], 107: [(6, 7, 11, 12)], 109: [(4, 5, 12, 12)], 110: [(10, 5, 11, 12)], 37: [(9, 9, 12, 22)]}      # cells x0, y0, x1, y1 that are no room
+OUT = {39: [(6, 5, 26, 6), (10, 19, 12, 20)], 38: [(22, 19, 30, 31), (19, 9, 19, 11)], 72: [(6, 13, 6, 14)], 90: [(16, 19, 22, 21)], 649: [(2, 15, 8, 21)], 36: [(3, 5, 4, 13), (6, 5, 7, 13), (5, 5, 5, 11)], 107: [(6, 7, 11, 12)], 109: [(4, 5, 12, 12)], 110: [(10, 5, 11, 12)], 37: [(9, 9, 12, 22)]}      # cells x0, y0, x1, y1 that are no room
 RT, LP = "room_things/", "lamps/"
 CF, TF = "castle_furniture/", "town_furniture/"
 PROPS = {35: [], 34: [], 108: [[CF + "Bed_Guard.glb", 40, 64, 0, 90, 1], [CF + "Nightstand.glb", 24, 88, 0, 90, 1], [TF + "Wardrobe.glb", 80, 56, 0, 0, 1]], 93: [["sculptures/Knight.glb", 346, 298, 16, 45, 1]],
@@ -23,14 +23,14 @@ PROPS.update({45: [["castle_furniture/Bookcase_Castle.glb", 57, 64, 0, 90, .8]],
     72: [[TF + "Wardrobe.glb", 224, 112, 16, 0, 1], [TF + "Table_Small.glb", 136, 114, 16, 0, 1], [TF + "Drawers.glb", 110, 138, 16, 90, .8]] + [[BAR, x, 106, 16, r, 1] for x, r in ((166, 0), (182, 30), (198, 70))],
     90: [[BAR, x, y, 16, 20 * x, 1] for x, y in ((236, 232), (270, 234), (288, 234), (306, 234), (326, 282), (342, 282))] + [[TF + "Drawers.glb", 252, 232, 16, 0, .7], [TF + "Bookcase_Long.glb", 312, 262, 16, 0, .8]],
     **{n: [["kerker_things/Shackles.glb", 40, .2, 44, 0, 1]] for n in (41, 43)}, 42: [["kerker_things/Shackles.glb", 40, .2, 44, 0, 1], ["small_things/Skull.glb", 14, 72, 4, 40, 1], ["small_things/Bones.glb", 24, 58, 0, 10, .8], ["small_things/Bones.glb", 66, 62, 0, 100, .7]], 41: [["kerker_things/Shackles.glb", 40, .2, 44, 0, 1], ["small_things/Bones.glb", 40, 14, 0, 20, .8]]})
-WOOD = {46: [(1, 10, 5, 11)], 72: [(7, 13, 11, 14)], 90: [(12, 12, 21, 13), (12, 14, 13, 20)], 646: [(5, 5, 6, 9)], 104: [(12, 12, 21, 20)], 105: [(14, 12, 21, 20)]}
+WOOD = {46: [(1, 10, 5, 11)], 72: [(7, 13, 11, 14)], 90: [(12, 12, 13, 20)], 646: [(5, 5, 6, 9)], 104: [(12, 12, 21, 20)], 105: [(14, 12, 21, 20)]}
 OPEN_WAY = {(104, 90), (104, 105), (90, 104)}      # the room simply goes on: no door, no passage      # cells that are wooden steps and galleries
 BOWLS = {648: [(16, 12, 2), (16, 16, 2)], 650: [(6, 6, 2), (6, 10, 2)], 653: [(7, 7, 2), (7, 11, 2)], 651: [(4, 3, 3), (15, 3, 3)]}; BOWLS.update({n: [(7, 6, 2), (7, 10, 2)] for n in (652, 654, 655, 656, 657, 658, 659)})      # the great bowls of fire: cell, height of the floor under them
 BANDS = {107: [72], 104: [96], 105: [-16]}      # courses of coping along a wall that is more than one storey high
 DEPTH = {104: -64, 105: -112, 106: -96}      # what lies below the pit
 ON_WALL = {108: [["wall_things/Picture_Small.glb", "N", 42, 48.6, 34, 0, 1]]}      # more things on walls: [file, name of the wall, x, y, z, turn, size]
-TOPS = {36: lambda sd, c: 160 if c[0] > 7 else 80, 651: 104, 649: 88, 646: 88, 104: lambda sd, c: 264 if sd == "N" or c[1] < 14 else 176, 105: 128, 93: 232, 108: 80, 110: 160}      # height of the drawn walls where the crest cannot be read on the picture
-LOWER = {45: lambda x, y, h, b: 0, 72: lambda x, y, h, b: 1 if (x > 11 and y < 9 or x < 11 and y < 13) and h > 0 else h, 90: lambda x, y, h, b: 1 if x > 18 and y == 16 else h, 647: lambda x, y, h, b: 6 if x == 11 and y in (14, 21, 28) else 2 if h == 3 and (x == 14 or x == 28 or y == 10) else 6 if h == 8 and x < 14 else 7 if h == 8 else h, 646: lambda x, y, h, b: 0 if x >= 8 and y == 5 else h, 104: lambda x, y, h, b: 1 if x > 15 and y < 14 else h, 108: lambda x, y, h, b: 0}      # cells that are only shut in the map, height as drawn
+TOPS = {90: 176, 36: lambda sd, c: 160 if c[0] > 7 else 80, 651: 104, 649: 88, 646: 88, 104: lambda sd, c: 264 if sd == "N" or c[1] < 14 else 176, 105: 128, 93: 232, 108: 80, 110: 160}      # height of the drawn walls where the crest cannot be read on the picture
+LOWER = {45: lambda x, y, h, b: 0, 72: lambda x, y, h, b: 1 if (x > 11 and y < 9 or x < 11 and y < 13) and h > 0 else h, 90: lambda x, y, h, b: 1 if x > 13 and y < 17 else h, 647: lambda x, y, h, b: 6 if x == 11 and y in (14, 21, 28) else 2 if h == 3 and (x == 14 or x == 28 or y == 10) else 6 if h == 8 and x < 14 else 7 if h == 8 else h, 646: lambda x, y, h, b: 0 if x >= 8 and y == 5 else h, 104: lambda x, y, h, b: 1 if x > 15 and y < 14 else h, 108: lambda x, y, h, b: 0}      # cells that are only shut in the map, height as drawn
 RIDDLE = {656: "22.2", 655: "21.0", 654: "21.1", 653: "21.2", 659: "21.3", 658: "21.4", 657: "21.5", 652: "21.6", 648: "21.7", 650: "7.3"}      # the flag that puts them out (CSA_007B DoTileSwap 8, 16); 656: 22.2
 MORE = {647: [["bigtorch", "N", 7, 184, 150, 3]]}      # what no piece finds
 for n_, dx, y_ in [(n, 0, 4) for n in (652, 654, 655, 656, 657, 658, 659)] + [(653, 0, 5), (648, 144, 10)]: MORE[n_] = [["frame", "N", y_, 152 + dx + 16 * k, 72] for k in range(8)]
@@ -105,6 +105,7 @@ def shell(n, out, D):
 
 def read(n, out, R, D):
     if n in SHELL: return shell(n, out, D)
+    if n == 90 and (19, 14) not in R["cells"]: R["cells"][(19, 14)] = dict(R["cells"][(18, 14)]); out["cells"].append([19, 14, 1, 0, 0, "c"])      # under the end of the gallery the map has no cell
     A = sys.modules[__name__]; planes = R["planes"]; out["kit"] = kit = KIT[planes[1]["tileset"]]; x0, y0, nx, ny, top = BOX[n]; C = R["cells"]; bad = OUT.get(n, []); T = painted(D, R)
     reg = {k for k in C if x0 <= k[0] < x0 + nx and y0 <= k[1] < y0 + ny and not any(a <= k[0] <= c and b <= k[1] <= d for a, b, c, d in bad)}; H = {k: C[k]["h"] for k in reg}
     if kit == "tower":                                       # the great tower from outside: only its ledges and the door are ground, the rest is the way down
