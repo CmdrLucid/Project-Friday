@@ -18,6 +18,10 @@ func _ready() -> void:
 	_take_journey()
 	if journey.get("from_save", false):        # the game was recorded in a church: go there first
 		journey.erase("from_save")
+		if journey.has("dun"):                # recorded in a dungeon (the dead priest in Mir's tower)
+			get_tree().root.set_meta("journey", journey)
+			get_tree().change_scene_to_file.call_deferred(preload("res://areas.gd").scene(int(journey.dun)))
+			return
 		get_tree().root.set_meta("journey", journey)
 		get_tree().change_scene_to_file.call_deferred("res://room.tscn")
 		return

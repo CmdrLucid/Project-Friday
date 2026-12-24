@@ -5,7 +5,7 @@ import mirkit as K
 from mathutils import Matrix
 def build(g):
     D, ROOM, Piece, Rz, save, rects, V3 = (g[k] for k in ("D", "ROOM", "Piece", "Rz", "save", "rects", "V3")); X0, Y0, NX, NY = D["box"][:4]; X1, Y1 = X0 + NX, Y0 + NY; T_ = Matrix.Translation
-    H = {(c[0], c[1]): 16.0 * c[2] for c in D["cells"] if c[5] not in "xv"}; KIND = {(c[0], c[1]): c[5] for c in D["cells"] if c[5] not in "xv"}; FT = {(c[0], c[1]): c[4] for c in D["cells"]}; low = min(H.values()); DEEP = low - 112.0
+    H = {(c[0], c[1]): 16.0 * c[2] for c in D["cells"] if c[5] not in "xv"}; KIND = {(c[0], c[1]): c[5] for c in D["cells"] if c[5] not in "xv"}; FT = {(c[0], c[1]): c[4] for c in D["cells"]}; [(H.__setitem__((x, y), 16.0 * h), KIND.__setitem__((x, y), k)) for x, y, h, k in D["draw"]]; low = min(H.values()); DEEP = low - 112.0
     INSIDE = lambda k: X0 <= k[0] < X1 and Y0 <= k[1] < Y1
     # where a wall stands there is no edge of the floor
     WALL = {}
@@ -59,7 +59,8 @@ def build(g):
             while j + 1 < len(L) and L[j + 1] == L[j] + 1: j += 1
             a, b = 16 * L[i], 16 * L[j] + 16; k = 16 * ln; n = b - a; o, an, ph = {"S": ((a, -k), 0, a), "E": ((k, -b), math.pi / 2, -b), "N": ((b, -k), math.pi, -b), "W": ((k, -a), -math.pi / 2, a)}[side]; M = T_((o[0], o[1], 0)) @ Rz(an); dense = z - zb < 17 or kd == "b" and z - zb < 49 and ROOM != 783
             hole = side in ("N", "W") and any((c, ln - 1) in ways if side == "N" else (ln - 1, c) in ways for c in L[i:j + 1])
-            K.drop(F, n, zb, z, M, ROOM, dense, ph, not (dense and kd == "s"))
+            gates = [(8 * (min(q) + max(q)) + 8, e) for e in D["exits"] if not e["stairs"] and e["side"] == {"S": "N", "E": "W"}.get(side) for q in [[c[0] if side == "S" else c[1] for c in e["cells"]]] if e["cells"][0][1 if side == "S" else 0] == ln and a <= 8 * (min(q) + max(q)) + 8 <= b and z > e["z"] + 40]; gates = [(t - a if side == "S" else b - t, e) for t, e in gates]
+            K.drop(F, n, zb, z, M, ROOM, dense, ph, not (dense and kd == "s"), [K.door_hole(t, e["z"]) for t, e in gates]); [K.doorway(F, t, float(e["z"]), M, e["to"]) for t, e in gates]
             if not ins: K.quad(F, 0, n, DEEP, zb, .2, K.dark(F), M)      # nobody looks in under the floor
             if kd == "s" and ins and z - zb > 24: K.kerb(F, n, z, M, L[i], 0 if side in "SN" else 0, 0)
             i = j + 1
@@ -87,6 +88,7 @@ def build(g):
     for d in D["decor"]:
         k, o, line, t, z = d; r = next((i for i, w in enumerate(D["runs"]) if w[0] == o and w[1] == line and 16 * w[2] <= t <= 16 * w[3]), None); face = o + str(line)
         inner = r is None or any(o == "N" and (int(t // 16), line - 1) in ground and ground[(int(t // 16), line - 1)] >= z or o == "W" and (line - 1, int(t // 16)) in ground and ground[(line - 1, int(t // 16))] >= z for _ in (0,))
+        
         mine.setdefault(None if inner else r, []).append(d)
     def hang(P, L, M, X, seed):
         for i, (k, o, line, t, z) in enumerate(L):

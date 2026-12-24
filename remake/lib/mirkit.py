@@ -187,10 +187,10 @@ def kerb(P, L, z, M, seed=0, a=0.0, b=0.0):
     """grey brown kerb along an edge L long, on the floor side of it; a, b = pulled in / out at the ends"""
     s = kerbstone(P); x0, x1 = a, L - b; n = max(1, round((x1 - x0) / 32)); w = (x1 - x0) / n
     for i in range(n): P.box(x0 + w * i + .12, x0 + w * (i + 1) - .12, -.9, 5.2, z - 2.4, z + 1.5, .8, s, "x", 32, off=((seed + i) * .37 % 1, 0), M=M)
-def drop(P, L, z0, z1, M, seed=0, dense=False, phase=0.0, kerbed=True):
+def drop(P, L, z0, z1, M, seed=0, dense=False, phase=0.0, kerbed=True, holes=()):
     """side of a step or block L long, from z0 up to z1"""
     if dense: small(P, 0, L, z0, z1, M, 1 if not kerbed else 0)
-    else: bricks(P, 0, L, z0, z1, M, (), phase, seed)
+    else: bricks(P, 0, L, z0, z1, M, holes, phase, seed)
 def steps(P, x0, y0, x1, y1, z, base, along="x"):
     """one step like a table: two boards along the wider side, four legs, laths between them"""
     b, d = board(P), board_dark(P); W, D = x1 - x0, y1 - y0; g = P.rng

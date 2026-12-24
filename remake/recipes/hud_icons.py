@@ -150,6 +150,8 @@ if __name__ == '__main__':
     clean()
     render('Key', thing('shrine_key/Key.glb'))
     clean()
+    render('Garlic', thing('mir_things/Garlic.glb'))
+    clean()
     render('Sword', sword())
     clean()
     render('EkeEke', eke(), tilt=18.0)

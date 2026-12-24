@@ -11,7 +11,7 @@ GRID = dict(box=(6, 6, 12, 12), walls=[("N", 6, 6, 18), ("W", 6, 6, 18)], top=11
 # box: first cell, cells east / south; walls: side, line, from, to [, top]; void = cells of the map that are not drawn as floor (the edge of a pit that he cannot step over is shut in the map)
 ROOMS = {
     750: dict(box=(5, 9, 14, 26), walls=[("N", 9, 5, 19), ("W", 5, 9, 35)], top=152, void=R(16, 21, 16, 23) | R(7, 32, 16, 32) | R(16, 27, 16, 31) | R(15, 18, 15, 21), wood=[(11, 9, 13, 14)]),
-    751: dict(box=(8, 12, 37, 36), walls=[("N", 12, 8, 45), ("W", 8, 12, 48)], top=176, draw={(18, 13): (11, "b"), (19, 13): (11, "b"), (23, 34): (3, "b")}, wood=[(22, 12, 24, 17)]),
+    751: dict(box=(8, 12, 37, 36), walls=[("N", 12, 8, 45), ("W", 8, 12, 48)], top=176, draw={(18, 13): (11, "b"), (19, 13): (11, "b"), (23, 34): (3, "b"), (14, 38): (7, "b"), (15, 38): (7, "b"), (21, 19): (11, "b"), (21, 20): (11, "b")}, wood=[(22, 12, 24, 17)]),
     752: dict(box=(5, 22, 14, 13), walls=[("N", 22, 5, 19), ("W", 5, 22, 35)], top=128, void=R(7, 22, 16, 30)),
     753: dict(box=(5, 22, 14, 13), walls=[("N", 22, 5, 19), ("W", 5, 22, 35)], top=128, void=R(7, 22, 16, 30), bridge=(11, 24, 13, 29)),
     754: dict(box=(6, 6, 14, 13), walls=[("N", 6, 6, 20), ("W", 6, 6, 19)], top=80, wood=[(6, 6, 8, 10)], oneway=[(751, "E", (19, 14), (19, 15))]),
@@ -19,8 +19,8 @@ ROOMS = {
     756: dict(box=(5, 22, 20, 13), walls=[("N", 22, 5, 25), ("W", 5, 22, 35)], top=112, wood=[(16, 22, 23, 24)], basins=[(17, 24, 19, 32)]),
     757: dict(box=(7, 6, 5, 12), walls=[("N", 6, 7, 12), ("W", 7, 6, 18)], top=176),
     758: dict(box=(2, 2, 12, 25), walls=[("N", 2, 2, 14), ("W", 2, 2, 27)], top=112),
-    759: dict(box=(15, 17, 37, 5), walls=[("N", 19, 15, 18, 144), ("W", 15, 19, 22, 144), ("W", 18, 17, 19, 144), ("N", 17, 18, 24, 144), ("N", 17, 24, 42, 160), ("N", 18, 42, 52, 112)], top=144, low=DEEP),
-    760: dict(box=(10, 10, 11, 26), walls=[("N", 10, 10, 21), ("W", 10, 10, 36)], top=144, wood=[(10, 10, 12, 14), (10, 18, 12, 22), (10, 29, 12, 32)]),
+    759: dict(wood=[(31, 17, 34, 19)], box=(15, 17, 37, 5), walls=[("N", 19, 15, 18, 144), ("W", 15, 19, 22, 144), ("W", 18, 17, 19, 144), ("N", 17, 18, 24, 144), ("N", 17, 24, 42, 160), ("N", 18, 42, 52, 112)], top=144, low=DEEP),
+    760: dict(box=(10, 10, 11, 26), walls=[("N", 10, 10, 21), ("W", 10, 10, 36)], top=144, wood=[(10, 10, 12, 14), (10, 18, 12, 22), (10, 29, 12, 32)], draw={k: (4, "b") for k in ((13, 17), (14, 17), (16, 16), (17, 16))}),
     761: dict(box=(2, 2, 22, 21), walls=[("N", 2, 2, 24), ("W", 2, 2, 23)], top=112),
     762: dict(box=(6, 6, 11, 28), walls=[("N", 6, 6, 17), ("W", 6, 6, 34)], top=160),
     763: dict(box=(13, 7, 18, 14), walls=[("N", 10, 13, 23, 176), ("W", 13, 10, 21, 176), ("N", 7, 23, 31, 96), ("W", 23, 7, 10, 96)], top=176, wood=[(28, 7, 30, 11), (13, 19, 14, 21)]),
@@ -147,9 +147,8 @@ def read(n, out, RD, D):
     for to, side, *cs in S.get("oneway", ()): ex.append(dict(to=to, side=side, cells=[list(c) for c in cs], z=16 * C[cs[0]]["h"], stairs=0, key=False, start=0, pad=False, oneway=True))
     out["exits"] = ex; full = {(c[0], c[1]): c for c in out["cells"]}
     for k, c in full.items(): c[5] = kind.get(k, "x")       # x = outside of the room (ways through the walls): walked on, not drawn
-    for k in S.get("draw", {}): full[k][2] = S["draw"][k][0]; full[k][3] = 1
     out["cells"] = [c for c in out["cells"] if c[5] != "x" or any([c[0], c[1]] in e["cells"] or abs(c[0] - e["cells"][0][0]) + abs(c[1] - e["cells"][0][1]) < 4 for e in ex if not e["stairs"])]
-    out.update(runs=runs, decor=decor, litter=litter, wood=S.get("wood", []), basins=S.get("basins", []), pads=S.get("pads", []), bridge=S.get("bridge"), table=S.get("table"), lift=S.get("lift"), box=list(S["box"]) + [S["top"]],
+    out.update(draw=[[x, y, h, q] for (x, y), (h, q) in S.get("draw", {}).items()], runs=runs, decor=decor, litter=litter, wood=S.get("wood", []), basins=S.get("basins", []), pads=S.get("pads", []), bridge=S.get("bridge"), table=S.get("table"), lift=S.get("lift"), box=list(S["box"]) + [S["top"]],
         ladders=[dict(x=16 * x + 8 + 8 * d[0], y=16 * y + 8 + 8 * d[1], dir=list(d), low=16 * c["h"], top=16 * C[(x + d[0], y + d[1])]["h"]) for (x, y), c in C.items() if c["ft"] in LADDER for d in [LADDER[c["ft"]]] if (x + d[0], y + d[1]) in C])
     N = {}
     for d in decor + litter: N[d[0]] = N.get(d[0], 0) + 1
@@ -160,5 +159,9 @@ def ALL(D, n):
     if n not in _all:
         base = 752 if n == 753 else n; _all[n] = [(c["x%d" % a] - 12, c["y%d" % a] - 12, c["r%d" % b], c["e%d" % a], c["e%d" % b]) for c in D.roomgraph.read(D.rom)["conns"] for a, b in ((1, 2), (2, 1)) if c["r%d" % a] == base]
     return _all[n]
-PROPS = {}
+SH, S3, S2 = "castle_furniture/Library_Shelf.glb", "mir_things/Shelf_48.glb", "mir_things/Shelf_32.glb"
+PROPS = {754: [["shrine_movers/Iron_Gate.glb", 321, 240, 16, 90]],
+    759: [[SH, 424, 264, 64, 0], [S2, 480, 264, 64, 0], [S2, 560, 264, 64, 0], [S3, 600, 264, 48, 0], [S3, 648, 264, 16, 0], [SH, 712, 280, 0, 0], [SH, 792, 280, 0, 0]],
+    775: [["mir_things/Holy_Sign.glb", 316, 128, 58, 0]],
+    784: [[SH, 24, 92, 16, 90, 1.09], [SH, 24, 180, 16, 90, 1.09], [SH, 72, 40, 16, 0], [SH, 280, 40, 16, 0], ["mir_things/Curtain.glb", 176, 46, 16, 0], ["mir_things/Rug.glb", 170, 154, 16, 0]]}      # model, x, y, z, turn, size: read on the drawings
 ACTORS = {}
