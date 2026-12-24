@@ -186,6 +186,7 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 		d.waits = true
 		d.rooted = false
 		d.drop = 0.0
+		d.grav = not e.fly
 		d.veiled = e.prog[0][0] == "MakeInvisible"
 
 func _move_foe(d: Dictionary, to: Vector2) -> void:
@@ -194,9 +195,15 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 		return
 	d.prev = d.pos
 	_run(d)
+	if d.has("script") and d.pc < d.script.size() and d.script[d.pc][0] == "MoveTimed" and d.pos == d.prev and d.left > 0.0:      # against a wall the clock runs on (EB_MoveTimed)
+		d.left -= TEMPO
+		if d.left <= 0.0:
+			d.pc += 1
+			d.left = -1.0
 	var g = _cell_top(d.pos.x, d.pos.y)
 	if d.has("script"):
-		if d.get("grav", false) and g != null and d.pos.z > g:
+		g = _under(d, d.pos)
+		if d.get("grav", false) and g > -80.0 and d.pos.z > g:
 			d.fall_n += 1
 			d.pos.z = maxf(g, d.pos.z - FALL_DOWN[mini(d.fall_n, FALL_DOWN.size() - 1)])
 		d.f += 1.0
@@ -368,6 +375,8 @@ func _scene(n: int, d: Dictionary) -> void:
 			_show_bowls()
 			_play("secret")
 		130: _say_lines(["0674"], d)
+		170, 172: _say_lines(["06CA"], d)    # the knights of the dungeon
+		171: _play("door")                    # the door behind him flies open
 		131:
 			var own: bool = _bag("armlet") > 0
 			_say_lines(["0675", "0676"] if own else ["067A", "067B"], d, func():
@@ -379,6 +388,18 @@ func _scene(n: int, d: Dictionary) -> void:
 		132: _say_lines(["0679"] if _bag("armlet") > 0 else ["067E"], d)
 		133:
 			for i in [0, 1]: if slot.has(i) and not _out(slot[i]): _gone_foe(slot[i])
+		173: _say_lines(["06CB", "06CC", "06CD", "06CE", "06CF"], d)      # Zak and the princess (108)
+		174: _say_lines(["06D0", "06D1"], d)
+		175: _say_lines(["06D2"], d)
+		176: _play("door")
+		177: _say_lines(["06D3"], d)
+		178:                                  # on the tower (35): one step and she falls; then he carries her off through the air (CSA_00B2)
+			d.prog = [["WaitFlagSet", 1, 6], ["ResetPlayback"], ["SetFlag", 32, 5], ["HideSprite"]]
+			d.pc = 0
+			d.left = -1.0
+			cam_scene = Vector2(62, -20)
+			cam_near = 30.0
+			_say_lines(["06D4", "06D5"], d, func(): zak_step = 0)
 		225: _say_lines(["0763", "0764"], d)
 		226: _say_lines(["0765"], d)
 		227: _burn(d)
@@ -397,10 +418,49 @@ func _burn(d: Dictionary) -> void:         # Dexter in flames
 		f.position = Vector3(0, 14, 0)
 		f.scale = Vector3.ONE * 1.5
 
+# passes, then per pass of the original: up, east, south for Zak | for Lara (ZakLaraCutsceneFlyCmds)
+const ZAK_WAY := [[32, Vector3(0, 0, 1), Vector3.ZERO], [16, Vector3(-1, 0, 0), Vector3.ZERO], [8, Vector3(0, 0, 1), Vector3(0, 0, 1)], [48, Vector3(0, 1, 0), Vector3(0, 1, 0)], [48, Vector3(1, 1, 0), Vector3(1, 1, 0)], [24, Vector3(3, 0, 2), Vector3(3, 0, 2)], [10, Vector3(5, 0, 3), Vector3(5, 0, 3)], [60, Vector3(7, 0, 4), Vector3(7, 0, 4)]]
+var zak_step := -1
+var zak_n := 0.0
+func _zak_flies() -> void:
+	if zak_step < 0 or talk_mode != "" or not slot.has(0) or not slot.has(1): return
+	var zak: Dictionary = slot[0]
+	var lara: Dictionary = slot[1]
+	if zak_step >= ZAK_WAY.size():
+		if not temp.has("1.6"): _put_flag(1, 6, true)
+		return
+	if zak_step == 6 and zak_n == 0.0 and not temp.has("1.7"):
+		temp["1.7"] = true
+		_say_lines(["06D6", "06D7"], lara)
+	var f: Array = ZAK_WAY[zak_step]
+	var part := minf(TEMPO, f[0] - zak_n)
+	zak.pos += f[1] * part
+	lara.pos += f[2] * part
+	zak_n += part
+	var way: Vector2 = Vector2(f[1].x, f[1].y)
+	if way.length() > 0.5 and zak_step > 1:
+		for d in [zak, lara]: d.face = lerp_angle(d.face, atan2(way.x, way.y), 0.08)
+	if zak.ap and zak.ap.has_animation("Fly") and zak.clip != "Fly":
+		zak.clip = "Fly"
+		zak.ap.play("Fly", 0.2)
+	if int(zak_n) % 22 == 0 and part == TEMPO and Engine.get_physics_frames() % 3 == 0: _play("throw")
+	if zak_n >= f[0] - 0.001:
+		zak_step += 1
+		zak_n = 0.0
+
 func _tile_swap(n: int, _d: Dictionary) -> void:
+	if number == 35 and n == 1: shut_35 = true
 	if number == 650 and n == 1 and slot.has(90):
 		_puff(slot[90].pos)
 		_vanish(slot[90])
+
+var shut_35 := false
+func _shut_tower() -> void:               # the door falls shut behind him, as soon as he is out
+	if shut_35 and pos.y > 311.0 and walk_left == 0:
+		shut_35 = false
+		cells[Vector2i(25, 18)] = [192.0, true]
+		_add_thing(assets_base, {"i": 91, "type": 103, "x": 408.0, "y": 300.0, "z": 192.0, "dir": 0, "speed": 0, "half": 8, "tall": 40, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
+		_play("door")
 
 # ---- recorded ways, the ferry --------------------------------------------------------------------------------------------------------
 func _playback(n: int) -> void:
@@ -412,12 +472,13 @@ func _playback(n: int) -> void:
 	for s in PLAY.get(n, []):
 		if s[0] is String: way_on.append(null)
 		else:
+			if number == 35: at = Vector2(408, 312)      # where the original sets him down before the door
 			at += DIRS[s[0]] * 2.0 * float(s[1])
 			way_on.append(at)
 	print("kerker: way %d" % n)
 
 func _lead() -> void:
-	if held and not way_on.is_empty() and walk_to == Vector2.INF and talk_mode == "" and walk_left == 0:
+	if held and not way_on.is_empty() and not shut_35 and walk_to == Vector2.INF and talk_mode == "" and walk_left == 0:
 		var q = way_on.pop_front()
 		if q == null:
 			play_jump = true
@@ -436,6 +497,8 @@ func _update_ride() -> void:               # the raft takes along whoever stands
 func _update_npcs() -> void:
 	_lead()
 	super()
+	_zak_flies()
+	_shut_tower()
 	for c in puffs:
 		c.tick()
 	puffs = puffs.filter(func(c):

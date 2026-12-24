@@ -312,6 +312,11 @@ func _exits() -> void:
 			to_out = int(data.fall)
 			_leave("res://route.tscn", Vector2.ZERO)
 			return
+		if not _dun_built(int(data.fall)):    # the room below is not there yet: again through the door he came in by
+			print("route: room %d is not built yet" % int(data.fall))
+			to_fall = false
+			_leave(scene_file_path, Vector2.ZERO)
+			return
 		to_dun = int(data.fall)
 		_leave(Areas.scene(to_dun), Vector2.ZERO)
 	elif floor_kind.get(c, 0) == 0x10 and grounded and pos.z < cells[c][0] + 1.0:      # HandleFloorSpikes $006456: strength $0100
