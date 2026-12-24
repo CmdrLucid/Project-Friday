@@ -2938,3 +2938,8 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - End of session: `~/Landstalker.sh` (headless title, script) -> remake -> back -> title five times round; saved game (copy) loads in church 597 with 222 gold; village with Friday out and home without a script error. .srm and save files unchanged (md5). With the uncommitted godot files of the other session in the copy.
 - User (from films and pictures): crawling in and out 'passt', Mir and Lara 'passt so'. Not played by him: Friday while running, everything about Nigel's run.
 
+## Remake session 10, 2026-12-24: facts about the original read on the way
+- Mushrooms (EnemyAI_Mushroom1_A $1AA77C) and orcs (EnemyAI_Orc1_A $1A4C90) wait for Nigel, then load a following behaviour; entities of the same type that are not fightable never do (rooms 8 and 24: false mushrooms; room 5: two orcs like statues).
+- Sound $2C (piano of the banquet) has an end after 83 s, the length of the 18 rounds of the pianist's program in room 85; $28 (night with Friday) goes round after about 144 s (equality .89, measured on the recording, not heard).
+- Mercator castle: guards / maids shut the way out of 55 after the reception (room version 56) and the kitchen door 70 / 32 from both sides until later in the story; the words at the town gate change with flag 3.5.
+- Rooms 174, 176, 179, 182: sizes counted on the height map are 17 x 20, 19 x 7, 25 x 19, 16 x 10 cells.
