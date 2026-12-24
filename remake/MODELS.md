@@ -696,7 +696,7 @@ FINAL = with material, approved by the user.
 
       flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/old_man.py" -- --preview
 
-## Old man, rig and Walk (2026-12-22, review open)
+## Old man, rig and Walk (2026-12-22, user OK; in the game since 2026-12-24: copy `old_man/walk01/OldMan.glb` to `game/near/old_man/`, `old_man.py` writes the static one there)
 
 - Reference: graphic 69, the front and back rows with four walk poses each (long steps, left hand on the back, stick lifted and set down once per cycle). `recipes/old_man_walk.py` builds the shapes of `old_man.py` unchanged in outline, with more rings at knees, elbow and sleeve and slimmer trouser tops hidden under the skirt.
 - 15 bones, man and stick stay two meshes. The hand is bound to the stick, the arm follows it, the skirt front has two bones of its own that give way to the thighs. Clips Stand (one pose, equal to the static model) and Walk (72 frames at 60 fps, slowed from 52 on the user's wish 2026-12-22). Ground speed 0.154 units per frame, 11.11 per cycle, also stored as `ground_units_per_second` in the GLB. Scale the clip speed with the walking speed or the feet slide.
