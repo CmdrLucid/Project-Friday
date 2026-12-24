@@ -3,14 +3,18 @@ extends RefCounted
 #   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 500 passes
 #   run:x,y      like go, but takes a step at once by jumping: stairs against the clock
 #   door:x,y     like go, done as soon as he leaves the room
+#   way:x,y      as go, but finds the way over the cells of the map (goes round corners and pits)
+#   exit:n       by way to the door that leads to room n      pad:n   to the warp plate to room n (Mir Tower)
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
 #   strict       from now on the first FAIL closes the game
-#   god          nothing hurts him any more
+#   god          nothing hurts him any more, also in the next rooms      mortal       takes it back
+#   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
+# LANDSTALKER_GODOT_STRICT=1 ends the run at the first FAIL.  LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
 # Texts are clicked away by themselves.  Every room change is printed.
 var jobs: Array = []
 var n := 0
@@ -18,7 +22,8 @@ var stuck := 0
 var last := Vector2.INF
 var talk_n := 0
 var strict := false
-var godly := false
+var god := false
+var hunt: Array = []
 var gone := 0                          # the scene he is leaving
 
 static func make(tree: SceneTree):
@@ -39,7 +44,7 @@ func _steps(g, way: Vector2, button: int) -> void:      # a direction on the map
 var film := []                         # film:name,every,count = pictures at a fixed beat, also while a scene holds him
 func tick(g) -> void:
 	g.testing = true
-	if godly and "safe" in g: g.safe = 1 << 30
+	if god and "safe" in g and g.safe < 1000: g.safe = 1 << 30
 	if not jobs.is_empty() and jobs[0].begins_with("film:"):
 		var a: String = jobs[0].get_slice(":", 1)
 		film = [a.get_slice(",", 0), int(a.get_slice(",", 1)), int(a.get_slice(",", 2)), 0]
@@ -51,9 +56,11 @@ func tick(g) -> void:
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("%s_%02d.png" % [film[0], film[3] / film[1]]))
 	if g.leaving != "" and gone != g.get_instance_id():
 		gone = g.get_instance_id()
+		while not jobs.is_empty() and jobs[0].ends_with(",w"): _done(g, "")      # the rest of a way of the room he leaves
+		if jobs.size() > 1 and jobs[0].begins_with("push:") and jobs[1].begins_with("door:"): _done(g, "")      # through the door while he still pushed
 		if not jobs.is_empty() and (jobs[0].begins_with("door:") or jobs[0].begins_with("out:")): _done(g, "")
 	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
-		_steps(g, Vector2.ZERO, 0)
+		_steps(g, g.walk_dir if g.walk_left > 0 and g.leaving == "" else Vector2.ZERO, 0)
 		stuck = 0
 		return
 	if g.talk_mode != "":
@@ -70,6 +77,7 @@ func tick(g) -> void:
 		_steps(g, Vector2.ZERO, 0)
 		return
 	var job: String = jobs[0]
+	if OS.get_environment("LANDSTALKER_GODOT_TRACE") != "" and g.pass_no % 4 == 0: print("trace: %d %s (%.2f, %.2f, %.0f)" % [g.pass_no, job, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
 	var what := job.get_slice(":", 0).replace("door", "go")
 	var arg := job.get_slice(":", 1)
 	n += 1
@@ -86,7 +94,7 @@ func tick(g) -> void:
 			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
 			last = at
 			var b := 0
-			if g.grounded and (what == "jump" and n == 4 or stuck > 6 and stuck % 16 < 3 or what == "run" and stuck > 0 and stuck % 5 < 3): b = 1
+			if g.grounded and (what == "jump" and n == 4 or stuck > 1 and stuck % 5 < 3): b = 1
 			_steps(g, to if to.length() >= 2.0 else Vector2.ZERO, b)
 		"leap":                           # leap:x,y,line: runs there and takes off when his way crosses the line (y, or x when it begins with x) in cells
 			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
@@ -143,8 +151,58 @@ func tick(g) -> void:
 			strict = true
 			_done(g, "")
 		"god":                            # nothing hurts him from now on
-			godly = true
+			god = true
 			_done(g, "")
+		"mortal":
+			god = false
+			if "safe" in g: g.safe = 0
+			_done(g, "")
+		"life":
+			g.journey.life = int(arg)
+			g.health = g._max_hearts() * 256
+			g._show_hearts()
+			_done(g, "")
+		"exit":                           # exit:n = the door to room n, found by himself
+			for e in g.data.exits:
+				if int(e.to) == int(arg) and e.zone[0] > -9000.0:
+					jobs[0] = "way:%.2f,%.2f" % [e.at[0] / 16.0 - 0.01, e.at[1] / 16.0]
+					jobs.insert(1, "door:%.2f,%.2f" % [(e.zone[0] + e.zone[2] / 2.0) / 16.0 - e.dir[0] * 0.5, (e.zone[1] + e.zone[3] / 2.0) / 16.0 - e.dir[1] * 0.5])
+					n = 0
+					return
+			_done(g, "FAIL no door ")
+		"pad":                            # pad:n = the plate that leads to room n (Mir Tower), found by himself
+			for p in g.get("pads"):
+				if p[1] == int(arg): jobs[0] = "way:%.1f,%.1f" % [p[0].x / 16.0, p[0].y / 16.0]
+			if jobs[0] == job: _done(g, "FAIL no plate ")
+		"way":                            # finds the way over the cells himself: steps up of at most 16 units, down of any height, no pits, no plates or doors on the way
+			var road := _road(g, Vector2i(floori(float(arg.get_slice(",", 0))), floori(float(arg.get_slice(",", 1)))))
+			if road.is_empty():
+				_done(g, "FAIL no way ")
+				return
+			_done(g, "")
+			for i in range(road.size() - 1, 0, -1):
+				if i == road.size() - 1 or road[i + 1] - road[i] != road[i] - road[i - 1]: jobs.push_front("go:%s,%s" % ([arg.get_slice(",", 0), arg.get_slice(",", 1)] if i == road.size() - 1 else [road[i].x + 0.5, road[i].y + 0.5]) + ",w")
+		"use":                            # what lies on the quick button n (0 up, 1 = the thing of the place), as if pressed
+			g._quick(g._slot(int(arg)))
+			_done(g, "")
+		"fight":
+			var best = null
+			for f in g._fighters():
+				if g._out(f) or f.get("calm", false) or f.get("health", 1) <= 0 or not f.get("script", []).is_empty(): continue
+				if best == null or Vector2(f.pos.x, f.pos.y).distance_to(at) < Vector2(best.pos.x, best.pos.y).distance_to(at): best = f
+			if best == null or n > (int(arg) if job.contains(":") else 3000):
+				_done(g, "all down after %d passes, hearts %.2f, " % [n, g._hud_values()[0]] if best == null else "FAIL ")
+				return
+			var to := Vector2(best.pos.x, best.pos.y) - at
+			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
+			last = at
+			if to.length() < 11.0: _steps(g, Vector2(1, 0) if int(n / 60.0) % 2 else Vector2(0, 1), 0)      # he stands on it
+			elif to.length() < 34.0 and absf(best.pos.z - g.pos.z) < 26.0: _steps(g, to if n % 14 < 7 else Vector2.ZERO, 2 if n % 14 in [5, 6] else 0)
+			else:
+				if n % 12 == 1: hunt = _road(g, Vector2i(floori(best.pos.x / 16.0), floori(best.pos.y / 16.0)))
+				while hunt.size() > 2 and at.distance_to((Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0) < 4.0: hunt.pop_front()
+				if hunt.size() > 2: to = (Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0 - at
+				_steps(g, to, 1 if stuck > 6 and stuck % 16 < 3 else 0)
 		"say":
 			var moved := []
 			for d in g.things:
@@ -166,8 +224,28 @@ func tick(g) -> void:
 		_:
 			_done(g, "unknown ")
 
+func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goal, [] = there is none
+	var kinds: Dictionary = g.floor_kind if "floor_kind" in g else {}
+	var doors: Array = g.data.get("exits", []).map(func(e): return Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3])) if "data" in g else []
+	var here := Vector2i(floori(g.pos.x / 16.0), floori(g.pos.y / 16.0))
+	var from := {here: here}
+	var line := [here] if g.cells.has(here) else []
+	while not line.is_empty() and not from.has(goal):
+		var c: Vector2i = line.pop_front()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = c + d
+			if from.has(q) or not g.cells.has(q) or g.cells[q][1] or g.cells[q][0] < -40.0 or g.cells[q][0] > g.cells[c][0] + 17.0 or q != goal and (kinds.get(q, 0) in [5, 6, 7, 8] or doors.any(func(r): return r.has_point(Vector2(q) * 16.0 + Vector2(8, 8)))): continue
+			if g.things.any(func(t): return t.on and not t.gone and t.half > 0.0 and t.has("node") and absf(t.pos.x - q.x * 16.0 - 8.0) < t.half + 5.0 and absf(t.pos.y - q.y * 16.0 - 8.0) < t.half + 5.0 and t.speed == 0.0 and t.pos.z + t.tall > g.cells[q][0] + 17.0): continue
+			from[q] = c
+			line.append(q)
+	if not from.has(goal) or not g.cells.has(here): return []
+	var road := [goal]
+	while road[0] != here: road.push_front(from[road[0]])
+	return road
+
 func _done(g, note: String) -> void:
 	if note != "": print("robot: %s%s in room %d at (%.1f, %.1f, %.0f)" % [note, jobs[0], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
+	if note.begins_with("FAIL") and not note.contains("fight") and OS.get_environment("LANDSTALKER_GODOT_STRICT") != "": jobs = ["", "end"]      # stops at the first thing that does not work
 	jobs.pop_front()
 	if note.begins_with("FAIL") and not note.contains("fight") and (strict or OS.get_environment("LANDSTALKER_GODOT_STRICT") != ""): jobs = ["say", "end"]      # a long way: the rest makes no sense
 	n = 0

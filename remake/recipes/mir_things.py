@@ -1,5 +1,5 @@
 """SMALL THINGS OF MIR TOWER (rooms 750..784).   ONLY=Torch python3 remake/tools/build_asset.py mir_things   -> mir_things/<name>.glb (LOCAL)
-Garlic, Purple_Jewel (chests), Barrier (Mir's false wall), Key_Door, Holy_Sign (775), Curtain, Rug, Shelf_32 / _48 (759, 784).  Torch: origin = foot of the holder on the wall, the wall behind it (the thing looks to -y).  Kit: lib/mirkit.py."""
+Garlic, Purple_Jewel (chests), Barrier (Mir's false wall), Key_Door, Holy_Sign (775), Curtain, Rug, Shelf_32 / _48 / _80 (759, 784).  Torch: origin = foot of the holder on the wall, the wall behind it (the thing looks to -y).  Kit: lib/mirkit.py."""
 import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import gameprop as G
@@ -21,7 +21,7 @@ def torch():
     o = P.build(44); G.export(o, "Torch", [("Fire", (0, -7.6, 16.8), 6.5)])
 def shelf(W, name, seed):
     """bookcase like Library_Shelf of recipes/castle_furniture.py (Mir's library), W wide, 80 high, 16 deep; front to -y"""
-    P = Piece(name, seed); redwood(P); own(P, "red_dark", lambda: G.wood("red_dark", (66, 18, 14), 4, 25, 256, .6, .6)); H = 80; B = case(P, W, 16, H, "red_dark", "red_wood", "red_wood", "red_dark"); y = B[2]; g = plain(P, "ruby2", (206, 22, 18), .12, 0, .08, 12); P.board(-W / 2 - .2, W / 2 + .2, y - 1.9, y + 1, 72, 78.6, "red_wood", "x", .9); P.board(-W / 2 - .6, W / 2 + .6, y - 2.4, y + 1, 70.6, 72.2, "red_wood", "x", .6)
+    P = Piece(name, seed); own(P, "red_wood", lambda: G.wood("red_wood", (146, 66, 24), 4, 24, 512, .62, .9)); own(P, "red_dark", lambda: G.wood("red_dark", (74, 30, 14), 4, 25, 256, .6, .6)); H = 80; B = case(P, W, 16, H, "red_dark", "red_wood", "red_wood", "red_dark"); y = B[2]; g = plain(P, "ruby2", (206, 22, 18), .12, 0, .08, 12); P.board(-W / 2 - .2, W / 2 + .2, y - 1.9, y + 1, 72, 78.6, "red_wood", "x", .9); P.board(-W / 2 - .6, W / 2 + .6, y - 2.4, y + 1, 70.6, 72.2, "red_wood", "x", .6)
     for sg in (-1, 1): c = sg * (W / 2 - 3.6); P.board(c - 3.2, c + 3.2, y - 1.2, y + .4, 0, 70.6, "red_wood", "z", .5); [P.blob((c, y - 1.5, 9 + 13.4 * k), 1.25, g, (1, .6, 1), 10, 6) for k in range(5)]
     a, b = -W / 2 + 7.2, W / 2 - 7.2; z0 = 13.0; P.board(a, b, y - .4, y + 1, 1.0, z0 - 1.4, "red_wood", "x", .4); P.board(a, b, y - .4, y + 1, 63.6, 70.6, "red_dark", "x", .4); st = (63.6 - z0) / 4; n = max(1, round((b - a) / 20))
     for k in range(4):
@@ -93,5 +93,5 @@ def key_door():
     for z in (6, 18, 32): P.box(-15.4, 15.4, -1.4, .4, z - 1.2, z + 1.2, .4, i, "x", 16); [P.blob((x, -1.4, z), .7, s, (1, .6, 1), 7, 4) for x in (-11.6, -5.8, 0, 5.8, 11.6)]
     P.box(-5.2, 5.2, -2.6, 0, 19.5, 30.5, .9, i, "x", 16); P.box(-4.2, 4.2, -3.0, 0, 20.5, 29.5, .6, plain(P, "lock_plate", (150, 136, 96), .35, .3, .1, 780), "x", 16); k = plain(P, "key_hole", (10, 8, 8), .9, 0, .05, 781); P.blob((0, -3.1, 26.2), 1.25, k, (1, .3, 1), 10, 6); P.box(-.6, .6, -3.25, -2.8, 22.6, 26, .1, k)
     G.export(P.build(44), "Key_Door")
-L = {"Torch": torch, "Shelf_32": lambda: shelf(32, "Shelf_32", 61), "Shelf_48": lambda: shelf(48, "Shelf_48", 63), "Curtain": curtain, "Rug": rug, "Barrier": barrier, "Garlic": garlic, "Purple_Jewel": purple_jewel, "Holy_Sign": holy_sign, "Key_Door": key_door}
+L = {"Torch": torch, "Shelf_32": lambda: shelf(32, "Shelf_32", 61), "Shelf_48": lambda: shelf(48, "Shelf_48", 63), "Shelf_80": lambda: shelf(80, "Shelf_80", 65), "Curtain": curtain, "Rug": rug, "Barrier": barrier, "Garlic": garlic, "Purple_Jewel": purple_jewel, "Holy_Sign": holy_sign, "Key_Door": key_door}
 for n in os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else L: L[n]()

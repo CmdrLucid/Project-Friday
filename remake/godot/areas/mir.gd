@@ -52,7 +52,15 @@ func _read_room() -> void:
 			e.zone = [-9999.0, -9999.0, 1.0, 1.0]
 			for c in o.cells:
 				for i in range(1, 4): cells.erase(Vector2i(int(c[0]) + i, int(c[1])))
-	for l in data.get("ladders", []): ladders.append(l)
+		elif int(o.stairs) == 0:           # 763: the door opens on to a ledge one cell deep, he must not walk over its edge as he comes in
+			var into := Vector2i(e.dir[0], e.dir[1])
+			for c in o.cells:
+				var n := Vector2i(int(c[0]), int(c[1])) + into
+				if not cells.has(n) or cells[n][1] or cells[n][0] < float(e.z) - 8.0: e.passes = 21 if o.side in ["N", "W"] else mini(e.passes, 12)
+	for l in data.get("ladders", []):
+		var b := Vector2i(floori((l.x + l.dir[0] * 24.0) / 16.0), floori((l.y + l.dir[1] * 24.0) / 16.0))
+		if not cells.has(b) or cells[b][1] or cells[b][0] > l.top: l.edge = 8.6      # 757: a wall stands one cell behind the edge, his box is 14 wide
+		ladders.append(l)
 
 func _build_environment() -> void:
 	super()
@@ -320,14 +328,23 @@ func _command(c: Array, d: Dictionary) -> bool:
 			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
 			d.walking = true
 			return true
-		"TileSwap":
-			if number == 779 and int(c[1]) == 1:      # he shuts the door behind him, it locks
-				for t in things:
-					if t.i >= 100: t.on = true
 		"UpdateFacing": d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
 	return false
 
+func _tile_swap(n: int, d: Dictionary) -> void:
+	super(n, d)
+	if number == 779 and n == 1:              # he shuts the door behind him, it locks
+		for t in things:
+			if t.i >= 100: t.on = true
+
 func _vanish(d: Dictionary, at_once := false) -> void:
+	if d.get("boss", "") != "":               # up the stairs and away
+		d.on = false
+		d.gone = true
+		d.act = "Gone"
+		d.script = []
+		npcs.erase(d)
+		return
 	if d.type == 134 and not at_once: _play("mir_warp")      # the false wall melts away
 	super(d, at_once)
 
@@ -354,7 +371,7 @@ func _try_talk() -> void:
 			var s: Array = SIGNS[number][k]
 			_ask_him(s[0], s[1], s[2], func(yes: bool):
 				if yes: _set_flag(s[3])
-				elif number == 751: temp["1.0"] = true)      # No: the gate behind him opens again
+				elif number == 751 and k < 2: temp["1.0"] = true)      # No: the gate behind him opens again (CSA_0088, 0089; not the third, CSA_008A)
 			return
 	super()
 
@@ -584,13 +601,11 @@ func _boss(d: Dictionary, to: Vector2) -> void:
 
 func _run_boss(d: Dictionary) -> void:        # acts.gd reads d.dir as a number here
 	if d.dir is Vector2: d.dir = d.dir_nr
-	var c: Array = d.script[d.pc] if d.pc < d.script.size() else ["Pause", 0]
-	if c[0] == "MoveNoClip" and d.left < 0.0: d.dir_nr = d.dir
-	if c[0] == "Jump":
+	_run(d)
+	if d.get("hop", -1) == 0:                  # acts.gd "Jump"
+		d.hop = -1
 		d.hop_t = 0.0
 		_play("jump")
-	_run(d)
-	if d.has("script"): d.dir_nr = d.dir
 
 # Miro (EnemyAI_Miro_A $1ABC14): walks after Nigel; 80 .. 112 away he now and then rushes and leaps at him with a stroke, 40 .. 64 away he leaps, near he strikes three times; when Nigel swings his sword he
 # hops back out of its reach (90 of 100).  Beaten when 25 of his 125 are gone (condition 67).
@@ -785,7 +800,7 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	super(d, p)
 
 func _gives_up(m: Dictionary, prog: Array) -> void:      # CSA_0096: he runs up the stairs, hops from step to step and is gone
-	m.script = prog
+	m.script = prog.map(func(c): return ["MoveNoClip", c[1]] if c[0] == "MoveRelative" else c)      # up the steps
 	m.pc = 0
 	m.left = -1.0
 	m.act = "Script"
@@ -822,6 +837,14 @@ func _add_chest(d: Dictionary, content: int, nr: int) -> void:
 	chests.append({"at": d, "box": c, "key": key, "gold": 0})
 	texts["found_" + m[0]] = {"t": m[2]}
 
+func _chest_ahead() -> Dictionary:             # 761: the chest stands sunk in a pit that leaves him two units; he may also open it from the edge
+	var c := super()
+	if number != 761 or not c.is_empty() or not grounded or pos.z > 17.0: return c
+	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 16.0
+	for o in chests:
+		if o.box.state != "empty" and o.box.visible and absf(o.at.pos.x - front.x) < 10.0 and absf(o.at.pos.y - front.y) < 20.0: return o
+	return {}
+
 func _take(c: Dictionary) -> void:
 	if c.box.item != "nothing":
 		super(c)
@@ -835,8 +858,8 @@ func _take(c: Dictionary) -> void:
 	talk_asked = false
 	_next_message()
 
-# ---- 775: the dead priest, his goods and the Record Book (shop table $0307: normal prices) ---------------------------------------------------------------------------------------
-const GOODS := {0: ["ekeeke", "massan_items/EkeEke.glb", "EkeEke", 40, 0.62], 18: ["detox_grass", "room_things/Detox_Grass.glb", "Detox Grass", 20, 0.9], 35: ["record", "massan_items/Book_Record.glb", "Record Book", 0, 0.9]}
+# ---- 775: the dead priest, his goods and the Record Book (shop table $0307: modifier $10 = the prices of the item table $029304: 15 and 20) ---------------------------------------------------------------------------------------
+const GOODS := {0: ["ekeeke", "massan_items/EkeEke.glb", "EkeEke", 15, 0.62], 18: ["detox_grass", "room_things/Detox_Grass.glb", "Detox Grass", 20, 0.9], 35: ["record", "massan_items/Book_Record.glb", "Record Book", 0, 0.9]}
 var goods: Array = []
 func _setup_goods(base: String) -> void:
 	for e in data.things:
@@ -863,7 +886,7 @@ func _priest() -> Dictionary:
 func _update_goods() -> void:                    # a thing set down before the priest or on his table: he names the price; otherwise it goes home
 	if goods.is_empty() or talk_mode != "": return
 	for d in goods:
-		if d.act != "" or d.pos.distance_to(d.home) < 1.0: continue
+		if d.act != "" or d.pos.distance_to(d.start) < 1.0: continue
 		var there := Vector2(d.pos.x, d.pos.y).distance_to(Vector2(20 * 16.0 + 8.0, 9 * 16.0 + 8.0)) < 30.0
 		var g: Array = d.good
 		if there and g[0] == "record":
@@ -877,8 +900,8 @@ func _update_goods() -> void:                    # a thing set down before the p
 					_play("gold")
 					print("mir: bought %s for %d, bag %s, gold %d" % [g[0], g[3], journey.get("bag", {}), gold])
 				elif yes: _say("Dafuer reicht es nicht."))
-		d.pos = d.home
-		d.prev = d.home
+		d.pos = d.start
+		d.prev = d.start
 		d.fall = 0
 
 func _ask_words(t: String, f: Callable) -> void:
@@ -888,8 +911,8 @@ func _ask_words(t: String, f: Callable) -> void:
 func _leave(scene: String, dir: Vector2) -> void:
 	if not carry.is_empty() and carry.has("good"):      # nothing leaves this room unpaid ('Noooo.... Don't take it awaaaaaay......')
 		carry.act = ""
-		carry.pos = carry.home
-		carry.prev = carry.home
+		carry.pos = carry.start
+		carry.prev = carry.start
 		carry = {}
 		carry_act = ""
 		if dir != Vector2.ZERO and leaving == "":
