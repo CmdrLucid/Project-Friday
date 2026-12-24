@@ -163,6 +163,10 @@ def furnish(n):
         J["arrive"] = {"room%d%s" % (w["room"], "b" if w.get("twin") else ""): {"at": [8 * int(w["at"][0] // 8), 8 * int(w["at"][1] // 8)], "z": w["z"], "dir": list(w["dir"]), "passes": 16} for w in d["ways"]}
         if "in" not in J: J["in"] = next(iter(J["arrive"].values()))
     cells = pic(n)[3]; wares, chests, lifts = folk_in(n, J, cells, beds, base)
+    if n in castle.LATER:                                    # who is there once the story has gone on
+        J["later"] = []
+        for flag, m in castle.LATER[n]:
+            K = {"inner": J["inner"]}; folk_in(m, K, cells, beds, base); J["later"].append({"flag": flag, "room": m, "people": K["people"], "talk": K["talk"]})
     if "fall" in d: J["fall"] = d["fall"]; J["hole"] = d["hole"]                          # RoomFallDestination $00A1A8: 626 -> 625 -> 612, through the shaft of the lighthouse
     if "view" in d: J["view"] = dict(d["view"])
     if "still" in d or d.get("menagerie"): J["still"] = d.get("still", .5)

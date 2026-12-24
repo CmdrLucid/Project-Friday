@@ -52,6 +52,7 @@ func _place_npc(d: Dictionary, dt: float) -> void:
 
 
 var twin := ""
+var version := 0                      # number of the room as it is later in the story (castle.gd)
 var to_room := 0                      # the room behind the stairs he is taking
 var chests: Array = []
 var taking: Chest = null
@@ -568,6 +569,7 @@ func _ready() -> void:
 	if OS.get_environment("LANDSTALKER_GODOT_ROOM") != "" and not journey.has("room"):   # test aid: this room when room.tscn is started directly
 		number = int(OS.get_environment("LANDSTALKER_GODOT_ROOM"))
 	spec = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % number))
+	_fit_spec()
 	var extra := OS.get_environment("LANDSTALKER_GODOT_EXTRA")    # test aid: a JSON file {"pieces": [...], "only": true} with more things for this room (only = without its own), to look at new models
 	if extra != "":
 		var more: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(extra))
@@ -633,7 +635,7 @@ func _ready() -> void:
 	for k in spec.get("talk", {}):
 		talk_table[int(k)] = spec.talk[k]
 	_setup_npcs(base, cells_path)
-	_setup_story(base, number)
+	_setup_story(base, version if version > 0 else number)
 	_turn_from_walls()
 	_face_light()
 	_setup_audio(base)
@@ -788,6 +790,9 @@ func _play(name: String) -> void:
 		return                             # nobody speaks: no voice under the message of a chest
 	super(name)
 
+func _fit_spec() -> void:                # castle.gd
+	pass
+
 func _pack() -> Dictionary:
 	var j := super()
 	j.from = "room%d" % number + twin
@@ -893,6 +898,7 @@ func _update_label() -> void:
 		label.text = "%s\n" % spec.title + label.text.get_slice("\n", 1) + "\n" + label.text.get_slice("\n", 2)
 
 func _music_piece() -> String:              # 5 = the churches, 6 = the houses of Gumi, all others play the piece of the towns
+	if spec.get("shell", "").begins_with("castle_rooms"): return _piece_of(7)
 	return _piece_of(5 if number in [597, 607, 613, 699] else 6 if number in [604, 605, 606, 608, 609] else 3)
 
 # ---- waking up in the mayor's house (593, scenes 28 and 29 of the original): he lies in the bed, Friday sits over him, the mayor comes to the foot of the bed -------------------------------

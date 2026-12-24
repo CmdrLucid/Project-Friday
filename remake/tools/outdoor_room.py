@@ -30,7 +30,7 @@ EXTRA[630] = dict(town=True, level=1, sea=1, water=[(x, y) for x in range(2, 46)
 EXTRA[630]["clear"] = (400, -120, 464, 40); EXTRA[630]["exits"] = {31: dict(at=[432, 52], dir=[0, 1], zone=[400, 6, 64, 38], z=16)}      # through the gate over the drawbridge to the castle
 _f = lambda x, y, w=0: ("town_things/Flower_Patch.glb", x, y, 0, w, 1)
 _grove = lambda cx, cy, z=0: [("massan_square/Pine.glb", cx + 16 * (i - 1), cy + 15 * (j - 1.5), z, 0, .74) for i in range(3) for j in range(4)]      # clipped trees in straight rows, all alike (user 2026-12-24: 'wie im Original ordentlich gereiht, gepflegter Garten')
-EXTRA[31] = dict(town=True, paved=True, rows=24, level=0, sea=0, clear=(160, 180, 800, 280), items=[("castle_front/Castle_Front.glb", 480, 272, 0, 0, 1), ("castle_front/Block_Wall.glb", 232, 328, 0, 0, 1), ("castle_front/Block_Wall.glb", 728, 328, 0, 0, 1), ("duke_statue/Duke_Statue.glb", 480, 480, 0, 0, 1)]
+EXTRA[31] = dict(town=True, paved=True, beds=False, rows=24, level=0, sea=0, clear=(160, 180, 800, 280), items=[("castle_front/Castle_Front.glb", 480, 272, 0, 0, 1), ("castle_front/Block_Wall.glb", 232, 328, 0, 0, 1), ("castle_front/Block_Wall.glb", 728, 328, 0, 0, 1), ("duke_statue/Duke_Statue.glb", 480, 480, 0, 0, 1)]
     + _grove(408, 304) + _grove(552, 304) + [q for x in (216, 360, 600, 744) for q in _grove(x, 480)] + [_f(x + 30 * a, y, w) for x, y in ((176, 286), (260, 286), (344, 286), (620, 286), (704, 286), (784, 286)) for a, w in ((-1, 20), (0, 90))]
     + [_f(x + dx, y, w) for x in (216, 360, 600, 744) for dx, y, w in ((32, 452, 0), (32, 470, 90), (32, 488, 180), (32, 506, 270))])
 _px = [(143, 256), (175, 272), (206, 287), (239, 303), (271, 320), (302, 335), (335, 352), (367, 368), (399, 384), (399, 400), (399, 415), (302, 432), (302, 448), (302, 464), (350, 487), (383, 487), (415, 487), (447, 439), (479, 439), (511, 439), (543, 455), (575, 471), (607, 487), (639, 503), (671, 519), (703, 535), (735, 551)]      # the pale slabs in the paving, read on the picture
@@ -48,7 +48,7 @@ PEOPLE = {2: ("massan_contrast/massan_villager/Massan.glb", 32), 71: ("massan_co
 PEOPLE.update({t: ("townsfolk/%s.glb" % f, h) for t, f, h in ((3, "Boy", 22), (11, "Man_Red", 32), (12, "Woman_Red", 32), (13, "Girl", 22), (63, "Old_Woman", 28), (79, "Woman_Brown", 32), (80, "Man_Brown", 32), (107, "Woman_Blond", 32), (115, "Old_Man_Yellow", 30), (116, "Man_Blue", 32), (117, "Cook", 32), (121, "Sailor", 32))})
 FOES = {4: "orc", 5: "orc", 6: "orc", 60: "slime", 61: "slime", 62: "slime", 7: "monsters/Worm_Green.glb", 8: "monsters/Worm_Red.glb", 54: "monsters/Mushroom_Green.glb", 57: "monsters/Giant_Violet.glb"}
 FIGURES_OF = {601: 603, 449: 0}                # Gumi after the rescue; the scene at the boulder is over
-SHOWN = {426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 638, 636, 641, 183}      # rooms under the open sky: no house doors
+SHOWN = {426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 32, 638, 636, 641, 183}      # rooms under the open sky: no house doors
 SAME = {434: 427, 435: 427, 438: 427, 439: 427, 437: 428, 452: 453, 448: 450, 456: 446}      # one map, one ground
 
 def landing(G, items, E, rnd):
@@ -178,7 +178,7 @@ def room(n):
             r0, my, parts = wet.WALK[n]; e = dict(by_hand[to], to=to); west = e["dir"][0] > 0; end = min(p[0] for p in parts) if west else max(p[1] for p in parts); e["zone"] = [end + 14 - 60 if west else end - 14, my - 24, 60, 48]; e["at"] = [end + 12 if west else end - 12, my]; E.append(e)
             way += [[cx, cy, 1] for cx in (range(end // 16, 1) if west else range(29, end // 16)) for cy in (my // 16 - 1, my // 16)]; continue
         if to in by_hand: E.append(dict(by_hand[to], to=to)); continue
-        if d[s] > 3 or ex.get("town") and to not in (454, 630, 633, 636, 638, 641, 439, 183, 31): continue                                                 # a cave or a tree in the middle of the room: later
+        if d[s] > 3 or ex.get("town") and to not in (454, 630, 633, 636, 638, 641, 439, 183, 31, 32): continue                                                 # a cave or a tree in the middle of the room: later
         run = [(x, y)]; u = (abs(s[1]), abs(s[0]))
         for sg in (1, -1):
             q = (x + sg * u[0], y + sg * u[1])
@@ -246,6 +246,7 @@ def room(n):
     for e in roomgraph.read(R["rom"])["entities"].get(n, []):
         if e["type"] == 102: x, y = e["x"] - 12, e["y"] - 12; items.append(["outdoor_things2/Signpost.glb", x * 16 + 8, y * 16 + 8, 16 * G.get((x, y), [0, 0])[1], 0, 1])
     if "clear" in ex: a, c, b, d = ex["clear"]; items = [i for i in items if not (i[0].endswith("Pine.glb") and a - 10 < i[1] < b + 10 and c < i[2] < d)]      # no wood inside a building
+    if ex.get("beds") is False: beds.clear()                 # 31: the raised blocks there are steps and the monument, no tulips (user 2026-12-24)
     if ex.get("rows"):                                       # the park round the castle: no wild wood, straight rows with the same distance
         items = [i for i in items if not i[0].endswith("Pine.glb")]; st = ex["rows"]; a, c, b, d = ex.get("clear", (0, 0, 0, 0))
         for i in range(math.ceil(16 * (x0 - RING) / st), math.floor(16 * (x1 + RING + 1) / st) + 1):

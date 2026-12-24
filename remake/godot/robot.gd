@@ -79,6 +79,17 @@ func tick(g) -> void:
 			var b := 0
 			if g.grounded and (what == "jump" and n == 4 or stuck > 6 and stuck % 16 < 3): b = 1
 			_steps(g, to if to.length() >= 2.0 else Vector2.ZERO, b)
+		"leap":                           # leap:x,y,line: runs there and takes off when his way crosses the line (y, or x when it begins with x) in cells
+			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
+			var ln := arg.get_slice(",", 2)
+			var on_x := ln.begins_with("x")
+			var mark := float(ln.trim_prefix("x")) * 16.0
+			var here := at.x if on_x else at.y
+			var goes: float = signf(to.x if on_x else to.y)
+			_steps(g, to if to.length() >= 2.0 else Vector2.ZERO, 1 if (here - mark) * goes >= 0.0 and n < 1000 else 0)
+			if (here - mark) * goes >= 0.0 and n < 1000: n = 1000
+			if n > 1000 and g.grounded and n > 1008: _done(g, "leap done ")
+			elif n > 1200 or n > 400 and n < 1000: _done(g, "FAIL ")
 		"push":
 			_steps(g, {"N": Vector2(0, -1), "E": Vector2(1, 0), "S": Vector2(0, 1), "W": Vector2(-1, 0)}[arg.get_slice(",", 0)], 0)
 			if n >= int(arg.get_slice(",", 1)): _done(g, "")

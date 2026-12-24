@@ -6,6 +6,8 @@ const TEMPO := 0.75
 const DIRS := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]      # the original's NE SE SW NW
 const PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["massan_contrast/massan_woman/ochre/Massan.glb", 32], 64: ["massan_contrast/massan_villager/gumi/Gumi.glb", 32], 65: ["massan_contrast/massan_child/gumi/Gumi_Kind.glb", 21], 14: ["massan_animals/Dog.glb", 16], 15: ["massan_animals/Chicken.glb", 12],
 	1: ["game/near/old_man/OldMan.glb", 30], 47: ["massan_contrast/massan_child/Massan_Kind.glb", 21], 49: ["game/near/massan_contrast/massan_woman/Gumi.glb", 32], 66: ["shrine_folk/Fara_Stake.glb", 38], 67: ["shrine_folk/Gumi_Praying.glb", 26],
+	107: ["game/near/townsfolk/Woman_Blond.glb", 32], 79: ["game/near/townsfolk/Woman_Brown.glb", 32], 12: ["game/near/townsfolk/Woman_Red.glb", 32], 11: ["game/near/townsfolk/Man_Red.glb", 32], 50: ["game/near/castle_folk/Soldier.glb", 34], 52: ["game/near/castle_folk/Dexter.glb", 34],
+	110: ["game/near/castle_folk/Arthur.glb", 34], 112: ["game/near/duke/Duke.glb", 34], 133: ["game/near/castle_folk/Zak.glb", 38], 82: ["game/near/ink/Ink.glb", 27], 106: ["game/near/wally/Wally.glb", 33], 111: ["game/near/castle_folk/Kayla_Bath.glb", 20], 81: ["", 16],
 	122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 147: ["game/near/monsters/Golem_White.glb", 36]}
 var data := {}                        # of the room (route.gd, dungeon.gd)
 var number := 0
@@ -13,6 +15,8 @@ var things: Array[Dictionary] = []    # everything but fighters and people, in t
 var slot := {}                        # number of the entity -> its dictionary (things, foes, people)
 var temp := {}                        # flags 1.x: only while he is in the room
 var held := false                     # a scene holds Nigel
+var play: Array = []                  # and leads him: castle.gd _playback
+var play_jump := false
 var people: Array[Dictionary] = []
 var story_room := -1                  # its number in the story (601 to 603 are one place)
 const BALL_R := {19: 7.5, 20: 13.5}      # radius of the models: they turn about their own middle and touch the ground
@@ -247,7 +251,22 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				_turn(d, 0)
 			"PlaybackInput":                    # 11: down from the ledge into the circle of the ritual (601)
 				held = true
-				walk_to = Vector2(200, 456)
+				if n == 11.0: walk_to = Vector2(200, 456)
+				else: _playback(int(n))
+			"RotatePlayer": facing = atan2(DIRS[int(n)].x, DIRS[int(n)].y)
+			"DisableWalkBack": d.stiff = true
+			"EnableWalkBack": d.stiff = false
+			"TurnRandomImm": _turn(d, chance.randi_range(0, 3))
+			"MakeInvisible":
+				if d.has("node"): d.node.visible = false
+			"PrintText": _caption(int(n) * 256 + int(c[2]))
+			"RepeatBegin": d.rounds = int(n)
+			"RepeatEnd":
+				d.rounds = int(d.get("rounds", 1)) - 1
+				if d.rounds > 0:
+					var back := int(d.pc)
+					while back > 0 and prog[back][0] != "RepeatBegin": back -= 1
+					d.pc = back
 			"Speed1": d.speed = 1.0
 			"Speed2": d.speed = 2.0
 			"Speed3": d.speed = 4.0
@@ -306,6 +325,12 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				return
 		d.pc += 1
 		d.left = -1.0
+
+func _playback(_n: int) -> void:          # castle.gd: a way of Nigel's that the original has recorded
+	pass
+
+func _caption(_n: int) -> void:            # castle.gd: a line of Kayla's song
+	pass
 
 func _turn(d: Dictionary, by: int) -> void:
 	d.dir = posmod(int(d.dir) + by, 4)
@@ -435,6 +460,14 @@ func _update_person(d: Dictionary) -> void:
 
 func _add_person(base: String, e: Dictionary) -> void:
 	var t := int(e.type)
+	if PEOPLE[t][0] == "":                    # nobody to be seen, only a program that runs the scene
+		var q := Vector3(e.x, e.y, e.z)
+		var u := {"kind": "person", "i": int(e.i), "type": t, "node": Node3D.new(), "ap": null, "clip": "Stand", "pos": q, "prev": q, "home": q, "half": 0.0, "tall": 0.0, "height": 0.0, "dir": 0, "speed": 1.0, "prog": e.prog, "pc": 0, "left": -1.0, "on": true, "show": 1.0,
+			"gone": false, "foe": false, "grav": false, "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "talk": -1, "talking": false, "mode": "stand", "stride": 1.0, "face": 0.0, "direction": 0, "flash": 0, "ghost": true}
+		world.add_child(u.node)
+		people.append(u)
+		slot[u.i] = u
+		return
 	var n := _model(base, {"file": PEOPLE[t][0]})
 	if n == null:
 		push_warning("dungeon: missing " + PEOPLE[t][0])
@@ -584,7 +617,7 @@ func _setup_story(base: String, room: int) -> void:      # after the room has it
 		if int(t.type) == ROCK:
 			_add_rock(base, t)
 		elif not gone.has(int(t.i)):
-			if room == 449 and int(t.type) == 49: t.grav = true
+			if room == 449 and int(t.type) == 49 or (room < 110 or room == 680) and t.prog.any(func(c): return c[0] == "Jump"): t.grav = true      # they hop up steps
 			_add_person(base, t)
 			var g = _cell_top(t.x, t.y)
 			if slot.has(int(t.i)) and g != null:
@@ -643,7 +676,7 @@ func _physics_process(dt: float) -> void:
 			friday_out = false
 
 # which piece of the original belongs to a room: music byte of the room & 31 -> RoomMusicLUT $002A32; an own song of Mods/music for that number comes first (massan.gd _setup_audio)
-const PIECES := {1: "3", 2: "19", 3: "1", 5: "33"}      # cave, overworld, town, church; 6 = Gumi: $23 while it is possessed, $24 when Fara is free
+const PIECES := {1: "3", 2: "19", 3: "1", 5: "33", 7: "37"}      # cave, overworld, town, church; 6 = Gumi: $23 while it is possessed, $24 when Fara is free
 func _piece_of(byte: int) -> String:
 	if byte & 31 == 6:
 		return "36" if _flag("2.5") else "35"
@@ -730,7 +763,8 @@ func _stick() -> Vector2:
 	return super()
 
 func _load_busy() -> bool:                 # a scene holds him where he stands
-	return (held and walk_to == Vector2.INF and walk_left == 0) or super()
+	return (held and walk_to == Vector2.INF and walk_left == 0 and play.is_empty()) or super()
 
 func _note(jump: bool, slash: bool) -> void:
-	super(jump and not held, slash and not held)
+	super((jump and not held) or play_jump, slash and not held)
+	play_jump = false

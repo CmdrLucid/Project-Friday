@@ -704,6 +704,8 @@ func _physics_process(_dt: float) -> void:
 	if locked:
 		moving = false
 	var goal_v := d * SPEED * _load_pace() if moving else Vector2.ZERO
+	if airborne and gap_pace > 1.0: goal_v = d.normalized() * SPEED * gap_pace if d.length() > 0.5 else goal_v
+	elif not airborne: gap_pace = 1.0
 	vel = vel.move_toward(goal_v, SPEED_UP if moving else SLOW_DOWN) if feel.run else goal_v
 	if lane_help and moving and not airborne:
 		var over := _lane_shift(d)
@@ -733,6 +735,7 @@ func _physics_process(_dt: float) -> void:
 		air_clip = _air_clip(_leap_side() if moving and d.length() > 0.6 else "Jump")
 		jump_i = 0
 		fall_i = 0
+		gap_pace = _over_gap(d) if moving and d.length() > 0.7 and load_free() else 1.0
 		_play("jump")   # the original jump sound $53 (user 2026-12-21: now with it, first only the landing)
 	jump_wish = maxi(0, jump_wish - 1)
 	if air_f >= 0.0:
@@ -1367,6 +1370,35 @@ func _place_hero(dt: float = 1.0) -> void:
 		hero.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
 		hero.rotation.y = lerp_angle(hero.rotation.y, facing, clampf(dt * 18.0, 0.0, 1.0))
 		_place_flyer()
+
+# Nigel runs 1.5 units per pass here and 2 in the original, but a jump lasts as long as there: every wide jump was a quarter shorter (user 2026-12-24: the chest across the gap in room 182 could not be reached).
+# So a jump that leads over a gap goes as fast as it must to reach the other side, at most as fast as in the original; all other jumps stay as they are.
+const SPEED_OF_OLD := 2.05
+var gap_pace := 1.0
+func load_free() -> bool:              # shop.gd: nothing in his hands
+	return get("load_act") == null or get("load_act") == ""
+
+func _air_passes(h: float) -> int:     # until he is down again at h above the take-off
+	var z := 0.0
+	for up in JUMP_UP: z += up
+	var n := JUMP_UP.size()
+	for k in 40:
+		if z <= h: break
+		z -= FALL_DOWN[mini(k, FALL_DOWN.size() - 1)]
+		n += 1
+	return n
+
+func _over_gap(d: Vector2) -> float:
+	var u := d.normalized()
+	var gap := false
+	for s in range(4, 66):
+		var g = _ground_at(pos.x + u.x * s, pos.y + u.y * s, pos.z + 27.9, true)
+		if g == null: return 1.0
+		if g < pos.z - 17.0: gap = true
+		elif gap:
+			var need: float = (s + 2.5) / float(_air_passes(g - pos.z))
+			return maxf(1.0, need / SPEED) if need <= SPEED_OF_OLD else 1.0
+	return 1.0
 
 func _drawn_pos() -> Vector3:
 	return prev_pos.lerp(pos, Engine.get_physics_interpolation_fraction())

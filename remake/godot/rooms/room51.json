@@ -258,6 +258,150 @@
    ]
   }
  },
+ "later": [
+  {
+   "flag": "32.5",
+   "room": 54,
+   "people": [
+    {
+     "file": "castle_folk/Arthur.glb",
+     "x": 288,
+     "y": 232,
+     "z": 16,
+     "face": 0,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 0,
+     "talk": 10
+    },
+    {
+     "file": "townsfolk/Man_Red.glb",
+     "x": 312,
+     "y": 232,
+     "z": 16,
+     "face": 0,
+     "mode": "stand",
+     "tall": 32,
+     "speed": 0,
+     "talk": 11
+    }
+   ],
+   "talk": {}
+  },
+  {
+   "flag": "23.7",
+   "room": 53,
+   "people": [
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 248,
+     "y": 408,
+     "z": 0,
+     "face": 90,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 0,
+     "talk": 0
+    },
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 328,
+     "y": 408,
+     "z": 0,
+     "face": -90,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 0,
+     "talk": 0
+    },
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 216,
+     "y": 328,
+     "z": 0,
+     "face": 90,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 2,
+     "talk": 0
+    },
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 360,
+     "y": 328,
+     "z": 0,
+     "face": -90,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 2,
+     "talk": 0
+    },
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 216,
+     "y": 296,
+     "z": 16,
+     "face": 90,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 2,
+     "talk": 0
+    },
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 360,
+     "y": 296,
+     "z": 16,
+     "face": -90,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 2,
+     "talk": 0
+    },
+    {
+     "file": "old_man/OldMan.glb",
+     "x": 288,
+     "y": 552,
+     "z": 0,
+     "face": 180,
+     "mode": "stand",
+     "tall": 30,
+     "speed": 2,
+     "talk": 0
+    }
+   ],
+   "talk": {}
+  },
+  {
+   "flag": "18.1",
+   "room": 52,
+   "people": [
+    {
+     "file": "castle_folk/Dexter.glb",
+     "x": 328,
+     "y": 264,
+     "z": 16,
+     "face": 180,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 1,
+     "talk": 5
+    },
+    {
+     "file": "old_man/OldMan.glb",
+     "x": 248,
+     "y": 232,
+     "z": 16,
+     "face": 90,
+     "mode": "stand",
+     "tall": 30,
+     "speed": 0,
+     "talk": 2
+    }
+   ],
+   "talk": {}
+  }
+ ],
  "still": 0.3,
  "windows": [],
  "pieces": [

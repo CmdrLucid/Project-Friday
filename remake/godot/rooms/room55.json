@@ -300,6 +300,116 @@
    ]
   }
  },
+ "later": [
+  {
+   "flag": "32.5",
+   "room": 58,
+   "people": [],
+   "talk": {}
+  },
+  {
+   "flag": "23.7",
+   "room": 57,
+   "people": [
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 360,
+     "y": 200,
+     "z": -16,
+     "face": 180,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 0,
+     "talk": 0
+    },
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 408,
+     "y": 200,
+     "z": -16,
+     "face": 180,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 0,
+     "talk": 0
+    },
+    {
+     "file": "old_man/OldMan.glb",
+     "x": 384,
+     "y": 72,
+     "z": 0,
+     "face": 0,
+     "mode": "stand",
+     "tall": 30,
+     "speed": 1,
+     "talk": 4
+    }
+   ],
+   "talk": {}
+  },
+  {
+   "flag": "18.1",
+   "room": 56,
+   "people": [
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 376,
+     "y": 200,
+     "z": -16,
+     "face": 180,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 0,
+     "talk": 0
+    },
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 392,
+     "y": 200,
+     "z": -16,
+     "face": 180,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 0,
+     "talk": 1
+    },
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 584,
+     "y": 120,
+     "z": 0,
+     "face": -90,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 2,
+     "talk": 2
+    },
+    {
+     "file": "townsfolk/Woman_Red.glb",
+     "x": 168,
+     "y": 120,
+     "z": 0,
+     "face": 90,
+     "mode": "stand",
+     "tall": 32,
+     "speed": 0,
+     "talk": 3
+    },
+    {
+     "file": "townsfolk/Woman_Brown.glb",
+     "x": 200,
+     "y": 56,
+     "z": 0,
+     "face": 0,
+     "mode": "stand",
+     "tall": 32,
+     "speed": 2,
+     "talk": 0
+    }
+   ],
+   "talk": {}
+  }
+ ],
  "still": 0.3,
  "windows": [],
  "pieces": [

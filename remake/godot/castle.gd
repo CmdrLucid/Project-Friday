@@ -1,0 +1,473 @@
+extends "res://shop.gd"
+# THE STORY IN MERCATOR (user 2026-12-24): the fortune teller makes Nigel look like Pockets so that Madame Yard's lets him in, General Arthur is found out there and invites him; the castle, the duke's audience, Kayla in her
+# bath, the banquet, the night.  Who moves when comes from the behaviour programs of the original (rooms/story.json, played by acts.gd); here are its scenes (what is said and what happens then, CSA_003A .. CSA_0063 of
+# dialogueactions.asm), the recorded walks of Nigel (InputPlayback $01085E), the places that start something (TA_23 .. TA_2A) and the looks and gestures (acting.gd).
+# Flags: 5.6 Linda has sent him away, 3.4 he looks like Pockets, 3.6 Friday broke in, 3.5 Arthur's invitation, 18.1 greeted by the duke, 18.0 a maid leads him, 18.2 his room, 18.3 Arthur sends him to the banquet, 18.5 Kayla, 18.6 called to the banquet, 18.4 banquet over, 20.0 the night over.
+# Test aids: LANDSTALKER_GODOT_FLAGS=5.6,3.4 ... (flags at the start), LANDSTALKER_GODOT_ROOM.
+const LINES := {58: ["0621"], 61: ["05EA", "05EB"], 62: ["05EF", "05F0", "05F1", "05F2"], 63: ["05F3"], 64: ["05F4"], 65: ["05F5"], 67: ["05F6"], 68: ["0603"], 69: ["0604"], 70: ["0605", "0606"], 71: ["0607", "0608"],
+	74: ["0609", "060A", "060B", "060C", "060D", "060E", "060F", "0610"], 75: ["0611", "0612", "0613"], 76: ["0614", "0615"], 77: ["0616"], 78: ["0617", "0618", "0619", "061A", "061B", "061C", "061D", "061E", "061F"], 80: ["0620"], 81: ["0622"],
+	82: ["0623", "0625", "0626"], 84: ["062B"], 90: ["0630", "0631"], 92: ["0643", "0644"], 93: ["0645"], 96: ["0646", "0647", "0648", "0649", "064A"], 97: ["064B", "064C", "064D", "064E"], 100: ["065B"], 101: ["065C"]}
+const WHO := {"Linda": ["05F3", "05F4", "05F5", "05F6", "05F9", "05FC", "05FD", "05FE", "05FF", "0600"], "friday": ["05F7", "05F8", "05FA", "05FB", "0601", "0602", "0629", "062A", "062C", "062F", "064F", "0650", "0651", "0653", "0654", "0655", "0656", "0658", "0659", "065A"],
+	"arthur": ["0603", "0604", "0605", "0607", "0608", "060A", "060B", "060C", "060D", "060E", "060F", "0610", "0611", "0613", "0622", "0623", "0624", "0625", "0626"], "julie": ["0606", "0609"], "nigel": ["0612", "0652", "0657"], "Butler": ["0614", "0615", "0616"],
+	"Duke": ["0617", "0618", "0619", "061A", "061B", "061C", "061D", "061E", "061F", "0632", "0633", "0634", "0635", "0636", "0637", "0638", "0639", "063A", "063B", "063C", "063D", "063E", "063F", "0640", "0641", "0642", "0643", "0644", "0646", "0649", "064A", "064B", "064C", "064D", "064E"],
+	"kayla": ["0627", "0628", "062D", "062E"], "ludwig": ["0645", "0647", "0648"], "Maid": ["0620", "0621", "062B", "0630", "0631", "065B"], "Guard": ["065C"], "Fortune teller": ["05EA", "05EB", "05EC", "05ED"], "Shopkeeper": []}
+const TYPES := {"Linda": 107, "arthur": 110, "julie": 107, "Butler": 1, "Duke": 112, "kayla": 111, "ludwig": 11, "Fortune teller": 63}
+# the walks: [0 = to the north (-y), 1 = east, 2 = south, 3 = west, "jump", "sword", "hold"; passes of the original, 2 units each]
+const PLAY := {3: [[2, 18]], 15: [[2, 37]], 16: [[0, 33], [0, 57], [1, 18]], 17: [[1, 32]], 18: [["sword", 1]], 19: [["jump", 1], [0, 65]], 20: [[0, 57], ["jump", 1], [0, 73]], 21: [[0, 145], ["jump", 1], [0, 33]], 22: [[0, 57], [1, 9]],
+	23: [[2, 41], [3, 65], [2, 33], [3, 41], [0, 125], [1, 17], [0, 17]], 24: [[0, 25], [1, 81], [0, 121]], 25: [[0, 9], [1, 33], [2, 169], [3, 57]], 26: [[3, 57]], 27: [[1, 49]], 28: [[1, 17]], 29: [[2, 54], [3, 25]], 30: [[3, 33], [0, 65], [1, 9]], 31: [[3, 32], [0, 41], ["jump", 1], [0, 12], [3, 12], [2, 2]], 32: [["jump", 1], [3, 26], [2, 9]], 33: [[1, 20]]}
+const FROM := {59: Vector2(320, 440), 51: Vector2(288, 616), 60: Vector2(320, 200), 86: Vector2(56, 376), 94: Vector2(72, 120), 97: Vector2(232, 104), 100: Vector2(40, 88), 710: Vector2(40, 104)}      # where he stands in the original when a room begins with a walk
+const LATER_MUSIC := {51: 7, 55: 7, 59: 7}
+const SONG := {4: "♪ Kayla ... Kayla ... ♪", 5: "♪ La la la ... ♪", 6: "♪ The most beautiful thief of all ... ♪", 7: "♪ Ohohohoho! ♪"}      # our own words; the original shows lines of its song there
+
+var then_do := Callable()                 # what happens when the talk is over
+var sham: Node3D                          # the figure of Pockets he wears
+var sham_ap: AnimationPlayer
+var points: Array = []                    # of the walk: ["go", place, passes] | ["jump"] | ["sword"] | ["hold"]
+var walk_n := 0
+var stuck_n := 0
+var stuck_at := Vector2.INF
+var night: ColorRect
+var night_to := 0.0
+var show_t := -1                          # passes of a scene of our own
+var show_what := ""
+var song_label: Label
+
+func _fit_spec() -> void:
+	for l in spec.get("later", []):
+		if _flag(l.flag):
+			version = int(l.room)
+			spec.people = l.people
+			spec.talk = l.talk
+			break
+
+func _ready() -> void:
+	super()
+	var cl := CanvasLayer.new()
+	cl.layer = 0
+	add_child(cl)
+	night = ColorRect.new()
+	night.color = Color(0.0, 0.0, 0.01, 0.0)
+	night.set_anchors_preset(Control.PRESET_FULL_RECT)
+	night.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(night)
+	song_label = Label.new()
+	song_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	song_label.add_theme_font_size_override("font_size", 40)
+	song_label.add_theme_constant_override("outline_size", 14)
+	song_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.92))
+	song_label.add_theme_color_override("font_outline_color", Color(0.30, 0.08, 0.22))
+	song_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	song_label.visible = false
+	cl.add_child(song_label)
+	if _flag("3.4"):
+		if number in [630, 638, 454]: _real_again()
+		else: _look_like_pockets()
+	if journey.get("faint", false): _in_bed("called")
+	elif journey.get("morning", false): _in_bed("morning")
+
+func _pack() -> Dictionary:
+	var j := super()
+	for k in ["faint", "morning"]: j.erase(k)
+	if warp.size() > 0:
+		j.room = warp[0]
+		j[warp[1]] = true
+	return j
+
+func _speaker(id: String) -> String:
+	for who in WHO:
+		if id in WHO[who]: return (names[who].get("en", who) if names.has(who) else who) + ": "
+	return super(id)
+
+# ---- his shape ------------------------------------------------------------------------------------------------------------
+func _look_like_pockets() -> void:
+	if sham != null: return
+	sham = _model(_assets(), {"file": "game/near/pockets/Pockets.glb"})
+	if sham == null: return
+	world.add_child(sham)
+	sham_ap = _find_player(sham)
+	for c in sham_ap.get_animation_list(): sham_ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+	sham_ap.play("Stand")
+
+func _real_again() -> void:
+	if journey.has("flags"): journey.flags.erase("3.4")
+	if sham != null: sham.queue_free()
+	sham = null
+	sham_ap = null
+	hero.visible = true
+
+func _wear_shape() -> void:
+	if sham == null: return
+	hero.visible = false
+	sham.visible = lying == ""
+	sham.transform = hero.transform
+	var fast := Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length()
+	var want := "Walk" if fast > 0.2 else "Stand"
+	if sham_ap.current_animation != want: sham_ap.play(want, 0.15)
+	sham_ap.speed_scale = clampf(fast / 0.9, 0.8, 1.8) if want == "Walk" else 1.0
+
+func _note(jump: bool, slash: bool) -> void:
+	super(jump, slash and sham == null)      # as Pockets he has no sword
+
+# ---- the recorded walks ---------------------------------------------------------------------------------------------------
+func _playback(n: int) -> void:
+	points = []
+	var at := Vector2(pos.x, pos.y)
+	var here: int = version if version > 0 else number
+	if people_time < 40 and FROM.has(here): at = FROM[here]
+	for s in PLAY.get(n, []):
+		if s[0] is String: points.append([s[0]])
+		else:
+			at += DIRS[s[0]] * 2.0 * float(s[1])
+			points.append(["go", at, int(s[1] / TEMPO * 1.5) + 40])
+	points.append(["hold"])
+	play = points
+	walk_n = 0
+
+func _walk_on() -> void:                  # one pass
+	if points.is_empty() or walk_left > 0 or talk_mode != "" or leaving != "": return
+	var p: Array = points[0]
+	walk_n += 1
+	match p[0]:
+		"go":
+			var to: Vector2 = p[1] - Vector2(pos.x, pos.y)
+			var d: Vector2 = to
+			if walk_n == 1: p.append(Vector2(signf(to.x) if absf(to.x) > absf(to.y) else 0.0, signf(to.y) if absf(to.y) >= absf(to.x) else 0.0))
+			if d.dot(p[3]) < 1.2 or walk_n > p[2]: _next_point()
+			else:
+				stuck_n = stuck_n + 1 if stuck_at.distance_to(Vector2(pos.x, pos.y)) < 0.3 else 0
+				stuck_at = Vector2(pos.x, pos.y)
+				if stuck_n > 5 and stuck_n % 20 == 6: play_jump = true
+		"jump":
+			play_jump = true
+			_next_point()
+		"sword":
+			if sham == null: _start_cut("Slash", 0.0, 4)
+			_next_point()
+
+func _next_point() -> void:
+	points.pop_front()
+	walk_n = 0
+	stuck_n = 0
+
+func _stick() -> Vector2:
+	if held and walk_left == 0 and not points.is_empty():
+		if points[0][0] != "go" or talk_mode != "": return Vector2.ZERO
+		var to: Vector2 = points[0][1] - Vector2(pos.x, pos.y)
+		if to.length() < 1.0: return Vector2.ZERO
+		to = to.normalized()
+		var a := deg_to_rad(yaw)
+		return Vector2(to.dot(Vector2(cos(a), -sin(a))), -to.dot(Vector2(-sin(a), -cos(a))))
+	return super()
+
+# ---- what starts a scene --------------------------------------------------------------------------------------------------
+var people_time := 0
+func _condition(n: int, d: Dictionary) -> bool:
+	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	var in_: bool = walk_left == 0 and leaving == "" and talk_mode == ""
+	match n:
+		35: return in_ and c.y <= 11                                              # 707: up the hall instead of into Linda's room
+		36: return in_ and c.y in [14, 15, 16]                                    # 707: out of her room again
+		37: return in_ and c.y <= 12                                              # 55: just inside the castle
+		38: return in_ and c.x <= 10                                              # 101
+		39: return in_ and c.x in [12, 13] and c.y <= 2                           # 98: at the door of the bath
+		40: return in_ and c.y <= 15                                              # 85
+		41: return in_ and c.x <= 12                                              # 97, after the banquet
+		42: return in_ and c.x <= 10 and c.y in [5, 6]
+	return super(n, d)
+
+func _try_talk() -> void:
+	super()
+	if talk_npc.is_empty(): return
+	var acts: Array = talk_entry.get("act", []).map(func(v): return int(v))
+	if number == 680 and talk_npc.talk == 1 and not _flag("5.6") and not _flag("3.4"):      # 'members only': outside they praise the fortune teller now
+		then_do = func():
+			_set_flag("5.5")
+			_set_flag("5.6")
+	if number == 680 and talk_npc.talk == 0 and sham != null: acts = [62]
+	if number == 685 and talk_npc.talk == 0 and _flag("5.6") and not _flag("3.4") and not _flag("3.5"): acts = [61]
+	for a in acts:
+		if LINES.has(a):
+			var d := talk_npc
+			talk_queue = []
+			talk_mode = ""
+			talk_box.visible = false
+			for f in talk_entry.get("once", []): _set_flag(f)
+			_scene(a, d)
+			return
+
+# ---- the scenes ------------------------------------------------------------------------------------------------------------
+func _say_lines(lines: Array, d: Dictionary, then := Callable(), more := {}) -> void:
+	talk_npc = d if not d.get("ghost", false) else {}
+	if not talk_npc.is_empty(): talk_npc.talking = true
+	talk_entry = {"lines": lines}
+	talk_entry.merge(more)
+	talk_queue = lines.duplicate()
+	talk_asked = false
+	then_do = then
+	_next_message()
+
+func _next_message() -> void:
+	super()
+	if talk_mode == "" and then_do.is_valid():
+		var f := then_do
+		then_do = Callable()
+		f.call()
+
+func _her() -> void:                      # she comes out of the pack for a scene
+	if fly_mode in ["", "back"] and flyer != null:
+		_friday_is_out()
+		friday_out = false
+
+func _scene(n: int, d: Dictionary) -> void:
+	if not (LINES.has(n) or n in [66, 72, 73, 79, 83, 85, 86, 87, 88, 89, 91, 94, 95, 98, 99]):
+		super(n, d)
+		return
+	print("story: scene %d in room %d" % [n, number])
+	match n:
+		61: _say_lines(LINES[n], d, func(): _begin("spell"))
+		62: _say_lines(LINES[n], d, func(): _put_flag(1, 0, true))
+		67: _say_lines(LINES[n], d, func(): _begin("friday"))
+		72, 73:
+			_play("sword")
+			if d.has("node"): d.lunge = 14
+		74:
+			_say_lines(LINES[n], d)
+		79:                                   # the duke has gone: the same room a little later
+			_set_flag("18.1")
+			held = false
+			_stay_here()
+		80, 81: _say_lines(LINES[n], d, func(): _put_flag(1, 0, true))
+		82: _say_lines(LINES[n], d, func():
+			_set_flag("18.3")
+			held = false
+			points = []
+			play = [])
+		83: _say_lines(["0627", "0628"], d, func():
+			if talk_yes:
+				_her()
+				_say_lines(["0629", "062A"], {}, func(): _begin("angry"))
+			else: _say_lines(["062D", "062E"], d, func(): _playback(27)), {"yes": [], "no": []})
+		85:
+			_her()
+			_say_lines(["062F"] if _flag("18.7") else ["062C"], {}, func(): friday_out = true)
+		86: _warp(97, "faint")
+		87: _begin("bumped")
+		88:
+			song_label.visible = true
+			_piece("kayla")
+		89:
+			song_label.visible = false
+			_piece("")
+		91: _duke_asks(d)
+		94:
+			show_what = "piano"
+			_piece("piano")
+		95: _piece("")
+		98:
+			_her()
+			_say_lines(["064F"], {}, func():
+				if talk_yes:
+					_playback(31)
+					_put_flag(1, 0, true)
+				else: _say_lines(["0650"], {}, func():
+					friday_out = true
+					held = false), {"yes": [], "no": []})
+		99: _begin("night")
+		66: pass
+		_: _say_lines(LINES[n], d)
+
+func _duke_asks(d: Dictionary) -> void:
+	_say_lines(["0632", "0633", "0634", "0635", "0636", "0637", "0638", "0639", "063A", "063B"], d, func():
+		if talk_yes: _duke_asks(d)
+		else: _say_lines(["063C", "063D", "063E", "063F", "0640", "0641", "0642"], d), {"yes": [], "no": []})
+
+var warp: Array = []
+func _warp(room: int, how: String) -> void:
+	warp = [room, how]
+	to_room = room
+	twin = ""
+	_leave("res://room.tscn", Vector2.ZERO)
+	walk_left = 0
+
+func _stay_here() -> void:                # the room again as the story has it now, he where he stands
+	warp = [number, "again"]
+	to_room = number
+	journey.again_at = [pos.x, pos.y, facing]
+	_leave("res://room.tscn", Vector2.ZERO)
+	walk_left = 0
+
+var own_piece := AudioStreamPlayer.new()
+func _piece(what: String) -> void:       # the music of a scene (assets/music, tools/game_music.py), "" = the room's own again
+	own_piece.stop()
+	hush = 0
+	if what == "": return
+	var id: String = {"piano": "44", "kayla": "22", "night": "40"}[what]
+	var folder := _assets().path_join("music")
+	var book = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("music.json")))
+	if not book is Dictionary or not book.has(id): return
+	var w := AudioStreamWAV.load_from_file(folder.path_join(book[id].file))
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_begin = int(book[id].loop_begin)
+	w.loop_end = int(book[id].loop_end)
+	own_piece.stream = w
+	own_piece.volume_db = -6.0
+	if own_piece.get_parent() == null: add_child(own_piece)
+	own_piece.play()
+	hush = 1 << 30                            # room.gd: the room's piece is quiet meanwhile
+
+func _caption(n: int) -> void:
+	song_label.text = SONG.get(n, "")
+
+# ---- moments of our own ----------------------------------------------------------------------------------------------------
+var flash: OmniLight3D
+var sparks: Node3D
+func _begin(what: String) -> void:
+	show_what = what
+	show_t = 0
+	held = true
+	points = []
+	play = [["hold"]]
+	points = play
+	if what in ["spell", "friday"]:
+		magic = load("res://impact.gd").Magic.new()
+		world.add_child(magic)
+		magic.position = Vector3(pos.x - ORIGIN.x, pos.z + FLOOR + 16.0, pos.y - ORIGIN.y)
+	if what in ["friday", "angry"]: _her()
+
+func _show() -> void:
+	if show_t < 0 or talk_mode != "" or leaving != "": return
+	show_t += 1
+	match show_what:
+		"spell":                              # the old woman's spell: light turns round him, then he is somebody else
+			facing += 0.16 * smoothstep(0.0, 50.0, show_t) * (1.0 - smoothstep(80.0, 110.0, show_t))
+			magic.tick(show_t * 0.8)
+			if show_t == 6: _play("magic")
+			if show_t == 62:
+				_set_flag("3.4")
+				_look_like_pockets()
+			if show_t >= 120:
+				_end_magic()
+				_say_lines(["05EC", "05ED"], slot_teller(), func(): _free())
+		"friday":                             # she shoots out of the pack, turns him round and round, and the spell is gone
+			if show_t == 30: _say_lines(["05F7", "05F8"], {})
+			elif show_t > 30 and show_t < 150:
+				facing += 0.42
+				magic.tick((show_t - 30) * 0.8)
+				if show_t % 30 == 2:
+					_play("hit")
+					hover_at = pos + Vector3(16.0 * sin(show_t * 0.7), 16.0 * cos(show_t * 0.7), 22.0)
+				if show_t == 96: _real_again()
+			elif show_t == 150:
+				_end_magic()
+				hover_at = Vector3.INF
+				_say_lines(["05F9", "05FA", "05FB", "05FC", "05FD", "05FE", "05FF", "0600", "0601", "0602"], _of_type(107), func():
+					friday_out = true
+					_set_flag("3.6")
+					_free())
+		"angry":                              # Kayla's bath: Friday loses her temper, everything goes round
+			facing += 0.5
+			if show_t % 24 == 4: _play("hit")
+			night.color.a = smoothstep(50.0, 90.0, show_t)
+			if show_t >= 96: _warp(97, "faint")
+		"bumped":                             # Ink and Wally hop through the little room and knock him about
+			pos.x = clampf(pos.x + 0.8 * sin(show_t * 0.35), 40.0, 88.0)
+			facing += 0.12
+			if show_t % 40 == 5: _play("hit")
+		"called", "morning":
+			pos = bed
+			prev_pos = pos
+			facing = 0.0
+			if show_t == 50 and show_what == "morning":
+				lying = ""
+				_up_again()
+			if show_t == 40 and show_what == "called":
+				lying = ""
+				_up_again()
+		"night":
+			night.color.a = smoothstep(20.0, 110.0, show_t) * 0.86
+			if show_t == 1:
+				lying = "Sleep"
+			pos = bed
+			prev_pos = pos
+			facing = 0.0
+			grounded = true
+			if show_t == 40: _piece("night")
+			if show_t == 60: hover_at = bed + Vector3(4, 24, 13)
+			if show_t == 150: _say_lines(["0651", "0652", "0653", "0654", "0655", "0656", "0657"], {})
+			elif show_t == 200: _say_lines(["0658", "0659"], {})
+			elif show_t == 260: _say_lines(["065A"], {})
+			elif show_t > 290:
+				night.color.a = lerpf(0.86, 1.0, smoothstep(290.0, 330.0, show_t))
+				if show_t == 350:
+					journey.hearts = float(_max_hearts())
+					_set_flag("20.0")
+					_warp(97, "morning")
+	if show_what in ["called", "morning"] and show_t > 52: show_t = -1
+
+func _end_magic() -> void:
+	if magic: magic.queue_free()
+	magic = null
+	magic_t = -1.0
+
+func _free() -> void:
+	show_t = -1
+	show_what = ""
+	held = false
+	points = []
+	play = []
+
+func slot_teller() -> Dictionary: return _of_type(-1)
+func _of_type(t: int) -> Dictionary:
+	for d in npcs:
+		if d.get("type", -2) == t or t == -1 and d.get("talk", -1) == 0: return d
+	for d in npcs:
+		if t == 107: return d
+	return {}
+
+var bed := Vector3(112, 44, 14.5)         # the first bed of his room (97)
+func _in_bed(how: String) -> void:
+	lying = "Sleep"
+	pos = bed
+	prev_pos = pos
+	walk_left = 0
+	show_what = how
+	show_t = 0
+	grounded = true
+	facing = 0.0
+	cam_z = 0.0
+	target = _hero_point()
+	if how == "called": held = true
+
+func _up_again() -> void:
+	pos = Vector3(112, 76, 0)
+	prev_pos = pos
+	facing = 0.0
+	if show_what == "morning": _free()
+	else: show_t = -1
+
+# ---- every pass -------------------------------------------------------------------------------------------------------------
+var again_done := false
+func _physics_process(dt: float) -> void:
+	if not again_done:
+		again_done = true
+		if journey.has("again_at"):
+			pos = Vector3(journey.again_at[0], journey.again_at[1], 0)
+			var g = _cell_top(pos.x, pos.y)
+			if g != null: pos.z = g
+			facing = journey.again_at[2]
+			prev_pos = pos
+			walk_left = 0
+			cam_z = pos.z
+			journey.erase("again_at")
+	people_time += 1
+	_walk_on()
+	super(dt)
+	_show()
+	for d in people:
+		if d.get("lunge", 0) > 0:
+			d.lunge -= 1
+			d.node.position += Vector3(sin(d.face), 0, cos(d.face)) * 6.0 * sin(PI * d.lunge / 14.0)
+
+func _process(dt: float) -> void:
+	super(dt)
+	_wear_shape()

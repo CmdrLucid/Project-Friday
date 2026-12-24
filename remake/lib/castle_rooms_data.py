@@ -7,6 +7,7 @@ Cells of the height map as in town_rooms_data.py; other than there a room may ha
   F, X     furniture, single things as in town_rooms_data.py ("@16" = 16 above the main floor)"""
 C, L, W, B, T = "castle_furniture/", "lamps/", "wall_things/", "room_things/", "town_furniture/"
 R = {}
+LATER = {51: [("32.5", 54), ("23.7", 53), ("18.1", 52)], 55: [("32.5", 58), ("23.7", 57), ("18.1", 56)], 59: [("32.5", 62), ("23.7", 61), ("18.1", 60)]}      # the first flag that is set decides: 18.1 the duke has greeted them, 23.7 back from Mir, 32.5 thrown into the dungeon
 def room(n, **k): k.setdefault("style", "palace"); k.setdefault("shell", "castle_rooms"); k.setdefault("town", 630); k.setdefault("base", 0); R[n] = k
 def braz(*at): return [(L + "Brazier_Tall.glb", x, y, z, 0, 1) for x, y, z in at]
 

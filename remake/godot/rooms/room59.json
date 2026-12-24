@@ -333,6 +333,72 @@
    ]
   }
  },
+ "later": [
+  {
+   "flag": "32.5",
+   "room": 62,
+   "people": [],
+   "talk": {}
+  },
+  {
+   "flag": "23.7",
+   "room": 61,
+   "people": [
+    {
+     "file": "old_man/OldMan.glb",
+     "x": 312,
+     "y": 376,
+     "z": -16,
+     "face": 180,
+     "mode": "stand",
+     "tall": 30,
+     "speed": 2,
+     "talk": 0
+    }
+   ],
+   "talk": {}
+  },
+  {
+   "flag": "18.1",
+   "room": 60,
+   "people": [
+    {
+     "file": "townsfolk/Woman_Blond.glb",
+     "x": 152,
+     "y": 216,
+     "z": 16,
+     "face": -90,
+     "mode": "stand",
+     "tall": 32,
+     "speed": 0,
+     "talk": 1
+    },
+    {
+     "file": "castle_folk/Soldier.glb",
+     "x": 424,
+     "y": 216,
+     "z": 0,
+     "face": 0,
+     "mode": "stand",
+     "tall": 34,
+     "speed": 0,
+     "talk": 0
+    },
+    {
+     "file": "townsfolk/Woman_Brown.glb",
+     "x": 320,
+     "y": 232,
+     "z": 0,
+     "face": 0,
+     "mode": "stand",
+     "tall": 32,
+     "speed": 2,
+     "talk": 0
+    }
+   ],
+   "talk": {}
+  }
+ ],
  "still": 0.25,
  "windows": [],
  "pieces": [
