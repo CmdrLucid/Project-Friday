@@ -548,6 +548,9 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 	if d.act == "Gone": d.f = minf(d.f, 200.0)              # nobody comes back while he is in the room
 	if d.act == "Burst": d.f = minf(d.f, 200.0)
 	if d.drop > 0.0:
+		if absf(d.pos.x - pos.x) < 17.0 and absf(d.pos.y - pos.y) < 17.0 and d.pos.z > pos.z + 28.0 and d.pos.z < pos.z + 44.0:      # his head stops it, as in the original; else both stick in each other (772)
+			d.fall_n = 0
+			return
 		var fast: float = FALL_DOWN[mini(d.fall_n, FALL_DOWN.size() - 1)]
 		d.fall_n += 1
 		d.drop = maxf(0.0, d.drop - fast)

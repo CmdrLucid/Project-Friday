@@ -3,6 +3,7 @@ extends RefCounted
 #   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 500 passes
 #   door:x,y     like go, done as soon as he leaves the room
 #   way:x,y      as go, but finds the way over the cells of the map (goes round corners and pits)
+#   exit:n       by way to the door that leads to room n      pad:n   to the warp plate to room n (Mir Tower)
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
@@ -11,7 +12,7 @@ extends RefCounted
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
-# LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
+# LANDSTALKER_GODOT_STRICT=1 ends the run at the first FAIL.  LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
 # Texts are clicked away by themselves.  Every room change is printed.
 var jobs: Array = []
 var n := 0
@@ -150,6 +151,18 @@ func tick(g) -> void:
 			g.health = g._max_hearts() * 256
 			g._show_hearts()
 			_done(g, "")
+		"exit":                           # exit:n = the door to room n, found by himself
+			for e in g.data.exits:
+				if int(e.to) == int(arg) and e.zone[0] > -9000.0:
+					jobs[0] = "way:%.2f,%.2f" % [e.at[0] / 16.0 - 0.01, e.at[1] / 16.0]
+					jobs.insert(1, "door:%.2f,%.2f" % [(e.zone[0] + e.zone[2] / 2.0) / 16.0 - e.dir[0] * 0.5, (e.zone[1] + e.zone[3] / 2.0) / 16.0 - e.dir[1] * 0.5])
+					n = 0
+					return
+			_done(g, "FAIL no door ")
+		"pad":                            # pad:n = the plate that leads to room n (Mir Tower), found by himself
+			for p in g.get("pads"):
+				if p[1] == int(arg): jobs[0] = "way:%.1f,%.1f" % [p[0].x / 16.0, p[0].y / 16.0]
+			if jobs[0] == job: _done(g, "FAIL no plate ")
 		"way":                            # finds the way over the cells himself: steps up of at most 16 units, down of any height, no pits, no plates or doors on the way
 			var road := _road(g, Vector2i(floori(float(arg.get_slice(",", 0))), floori(float(arg.get_slice(",", 1)))))
 			if road.is_empty():
@@ -172,7 +185,8 @@ func tick(g) -> void:
 			var to := Vector2(best.pos.x, best.pos.y) - at
 			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
 			last = at
-			if to.length() < 34.0 and absf(best.pos.z - g.pos.z) < 26.0: _steps(g, to if n % 14 < 7 else Vector2.ZERO, 2 if n % 14 in [5, 6] else 0)
+			if to.length() < 11.0: _steps(g, Vector2(1, 0) if int(n / 60.0) % 2 else Vector2(0, 1), 0)      # he stands on it
+			elif to.length() < 34.0 and absf(best.pos.z - g.pos.z) < 26.0: _steps(g, to if n % 14 < 7 else Vector2.ZERO, 2 if n % 14 in [5, 6] else 0)
 			else:
 				if n % 12 == 1: hunt = _road(g, Vector2i(floori(best.pos.x / 16.0), floori(best.pos.y / 16.0)))
 				while hunt.size() > 2 and at.distance_to((Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0) < 4.0: hunt.pop_front()
@@ -201,6 +215,7 @@ func tick(g) -> void:
 
 func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goal, [] = there is none
 	var kinds: Dictionary = g.floor_kind if "floor_kind" in g else {}
+	var doors: Array = g.data.get("exits", []).map(func(e): return Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3])) if "data" in g else []
 	var here := Vector2i(floori(g.pos.x / 16.0), floori(g.pos.y / 16.0))
 	var from := {here: here}
 	var line := [here] if g.cells.has(here) else []
@@ -208,7 +223,7 @@ func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goa
 		var c: Vector2i = line.pop_front()
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var q: Vector2i = c + d
-			if from.has(q) or not g.cells.has(q) or g.cells[q][1] or g.cells[q][0] < -40.0 or g.cells[q][0] > g.cells[c][0] + 17.0 or q != goal and kinds.get(q, 0) in [5, 6, 7, 8]: continue
+			if from.has(q) or not g.cells.has(q) or g.cells[q][1] or g.cells[q][0] < -40.0 or g.cells[q][0] > g.cells[c][0] + 17.0 or q != goal and (kinds.get(q, 0) in [5, 6, 7, 8] or doors.any(func(r): return r.has_point(Vector2(q) * 16.0 + Vector2(8, 8)))): continue
 			if g.things.any(func(t): return t.on and not t.gone and t.half > 0.0 and t.has("node") and absf(t.pos.x - q.x * 16.0 - 8.0) < t.half + 5.0 and absf(t.pos.y - q.y * 16.0 - 8.0) < t.half + 5.0 and t.speed == 0.0 and t.pos.z + t.tall > g.cells[q][0] + 17.0): continue
 			from[q] = c
 			line.append(q)
@@ -219,6 +234,7 @@ func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goa
 
 func _done(g, note: String) -> void:
 	if note != "": print("robot: %s%s in room %d at (%.1f, %.1f, %.0f)" % [note, jobs[0], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
+	if note.begins_with("FAIL") and not note.contains("fight") and OS.get_environment("LANDSTALKER_GODOT_STRICT") != "": jobs = ["", "end"]      # stops at the first thing that does not work
 	jobs.pop_front()
 	n = 0
 	stuck = 0

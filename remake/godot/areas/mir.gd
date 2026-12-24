@@ -858,8 +858,8 @@ func _take(c: Dictionary) -> void:
 	talk_asked = false
 	_next_message()
 
-# ---- 775: the dead priest, his goods and the Record Book (shop table $0307: normal prices) ---------------------------------------------------------------------------------------
-const GOODS := {0: ["ekeeke", "massan_items/EkeEke.glb", "EkeEke", 40, 0.62], 18: ["detox_grass", "room_things/Detox_Grass.glb", "Detox Grass", 20, 0.9], 35: ["record", "massan_items/Book_Record.glb", "Record Book", 0, 0.9]}
+# ---- 775: the dead priest, his goods and the Record Book (shop table $0307: modifier $10 = the prices of the item table $029304: 15 and 20) ---------------------------------------------------------------------------------------
+const GOODS := {0: ["ekeeke", "massan_items/EkeEke.glb", "EkeEke", 15, 0.62], 18: ["detox_grass", "room_things/Detox_Grass.glb", "Detox Grass", 20, 0.9], 35: ["record", "massan_items/Book_Record.glb", "Record Book", 0, 0.9]}
 var goods: Array = []
 func _setup_goods(base: String) -> void:
 	for e in data.things:
