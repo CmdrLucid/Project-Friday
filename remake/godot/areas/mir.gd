@@ -328,12 +328,14 @@ func _command(c: Array, d: Dictionary) -> bool:
 			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
 			d.walking = true
 			return true
-		"TileSwap":
-			if number == 779 and int(c[1]) == 1:      # he shuts the door behind him, it locks
-				for t in things:
-					if t.i >= 100: t.on = true
 		"UpdateFacing": d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
 	return false
+
+func _tile_swap(n: int, d: Dictionary) -> void:
+	super(n, d)
+	if number == 779 and n == 1:              # he shuts the door behind him, it locks
+		for t in things:
+			if t.i >= 100: t.on = true
 
 func _vanish(d: Dictionary, at_once := false) -> void:
 	if d.type == 134 and not at_once: _play("mir_warp")      # the false wall melts away
