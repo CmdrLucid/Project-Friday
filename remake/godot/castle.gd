@@ -7,15 +7,17 @@ extends "res://shop.gd"
 const LINES := {58: ["0621"], 61: ["05EA", "05EB"], 62: ["05EF", "05F0", "05F1", "05F2"], 63: ["05F3"], 64: ["05F4"], 65: ["05F5"], 67: ["05F6"], 68: ["0603"], 69: ["0604"], 70: ["0605", "0606"], 71: ["0607", "0608"],
 	74: ["0609", "060A", "060B", "060C", "060D", "060E", "060F", "0610"], 75: ["0611", "0612", "0613"], 76: ["0614", "0615"], 77: ["0616"], 78: ["0617", "0618", "0619", "061A", "061B", "061C", "061D", "061E", "061F"], 80: ["0620"], 81: ["0622"],
 	82: ["0623", "0625", "0626"], 84: ["062B"], 90: ["0630", "0631"], 92: ["0643", "0644"], 93: ["0645"], 96: ["0646", "0647", "0648", "0649", "064A"], 97: ["064B", "064C", "064D", "064E"], 100: ["065B"], 101: ["065C"]}
-const WHO := {"Linda": ["05F3", "05F4", "05F5", "05F6", "05F9", "05FC", "05FD", "05FE", "05FF", "0600"], "friday": ["05F7", "05F8", "05FA", "05FB", "0601", "0602", "0629", "062A", "062C", "062F", "064F", "0650", "0651", "0653", "0654", "0655", "0656", "0658", "0659", "065A"],
+const DUKE := {158: ["06A7", "06A8"], 159: ["06A9", "06AA", "06AB", "06AC"], 160: ["06AD", "06AE", "06AF", "06B0", "06B1", "06B2", "06B3", "06B4"], 161: ["06B5", "06B6", "06B7"], 162: ["06B8", "06B9"], 163: ["06BA", "06BB"]}      # 53, back from Mir's tower: the duke drops them all
+const PIT := Rect2(256, 224, 64, 64)      # 53: the floor before the throne that opens (TileSwap 1)
+const WHO := {"Kayla": ["06AD", "06AE", "06AF", "06B0", "06B3", "06B4", "06B7"], "Wally": ["06B1", "06B5"], "Ink": ["06B2", "06B6"], "Linda": ["05F3", "05F4", "05F5", "05F6", "05F9", "05FC", "05FD", "05FE", "05FF", "0600"], "friday": ["05F7", "05F8", "05FA", "05FB", "0601", "0602", "0629", "062A", "062C", "062F", "064F", "0650", "0651", "0653", "0654", "0655", "0656", "0658", "0659", "065A"],
 	"arthur": ["0603", "0604", "0605", "0607", "0608", "060A", "060B", "060C", "060D", "060E", "060F", "0610", "0611", "0613", "0622", "0623", "0624", "0625", "0626"], "julie": ["0606", "0609"], "nigel": ["0612", "0652", "0657"], "Butler": ["0614", "0615", "0616"],
-	"Duke": ["0617", "0618", "0619", "061A", "061B", "061C", "061D", "061E", "061F", "0632", "0633", "0634", "0635", "0636", "0637", "0638", "0639", "063A", "063B", "063C", "063D", "063E", "063F", "0640", "0641", "0642", "0643", "0644", "0646", "0649", "064A", "064B", "064C", "064D", "064E"],
+	"Duke": ["06A7", "06A8", "06A9", "06AA", "06AB", "06AC", "06B8", "06B9", "06BB", "0617", "0618", "0619", "061A", "061B", "061C", "061D", "061E", "061F", "0632", "0633", "0634", "0635", "0636", "0637", "0638", "0639", "063A", "063B", "063C", "063D", "063E", "063F", "0640", "0641", "0642", "0643", "0644", "0646", "0649", "064A", "064B", "064C", "064D", "064E"],
 	"kayla": ["0627", "0628", "062D", "062E"], "ludwig": ["0645", "0647", "0648"], "Maid": ["0620", "0621", "062B", "0630", "0631", "065B"], "Guard": ["065C"], "Fortune teller": ["05EA", "05EB", "05EC", "05ED"], "Shopkeeper": []}
 const TYPES := {"Linda": 107, "arthur": 110, "julie": 107, "Butler": 1, "Duke": 112, "kayla": 111, "ludwig": 11, "Fortune teller": 63}
 # the walks: [0 = to the north (-y), 1 = east, 2 = south, 3 = west, "jump", "sword", "hold"; passes of the original, 2 units each]
-const PLAY := {3: [[2, 18]], 15: [[2, 37]], 16: [[0, 72], [1, 24]], 17: [[1, 32]], 18: [["sword", 1]], 19: [["jump", 1], [0, 65]], 20: [[0, 57], ["jump", 1], [0, 73]], 21: [[0, 145], ["jump", 1], [0, 33]], 22: [[0, 57], [1, 9]],
+const PLAY := {35: [[0, 145], ["jump", 1], [0, 33], [3, 25]], 36: [[0, 145], ["jump", 1], [0, 33], [3, 33]], 37: [[1, 25]], 3: [[2, 18]], 15: [[2, 37]], 16: [[0, 72], [1, 24]], 17: [[1, 32]], 18: [["sword", 1]], 19: [["jump", 1], [0, 65]], 20: [[0, 57], ["jump", 1], [0, 73]], 21: [[0, 145], ["jump", 1], [0, 33]], 22: [[0, 57], [1, 9]],
 	23: [[2, 41], [3, 65], [2, 33], [3, 41], [0, 125], [1, 17], [0, 17]], 24: [[0, 25], [1, 81], [0, 121]], 25: [[0, 9], [1, 33], [2, 157], [3, 57]], 26: [[3, 57]], 27: [[1, 49]], 28: [[1, 17]], 29: [[2, 54], [3, 25]], 30: [[3, 33], [0, 65], [1, 9]], 31: [[3, 32], [0, 41], ["jump", 1], [0, 12], [3, 12], [2, 2]], 32: [["jump", 1], [3, 26], [2, 9]], 33: [[1, 20]]}
-const FROM := {59: Vector2(320, 440), 51: Vector2(288, 616), 60: Vector2(320, 200), 86: Vector2(56, 376), 94: Vector2(72, 120), 97: Vector2(232, 104), 100: Vector2(40, 88), 710: Vector2(40, 104)}      # where he stands in the original when a room begins with a walk
+const FROM := {53: Vector2(288, 616), 59: Vector2(320, 440), 51: Vector2(288, 616), 60: Vector2(320, 200), 86: Vector2(56, 376), 94: Vector2(72, 120), 97: Vector2(232, 104), 100: Vector2(40, 88), 710: Vector2(40, 104)}      # where he stands in the original when a room begins with a walk
 const LATER_MUSIC := {51: 7, 55: 7, 59: 7}
 const SONG := {4: "♪ Kayla ... Kayla ... ♪", 5: "♪ La la la ... ♪", 6: "♪ The most beautiful thief of all ... ♪", 7: "♪ Ohohohoho! ♪",
 	8: "♪ Gold in every pocket ... ♪", 9: "♪ Jewels in every shoe ... ♪", 10: "♪ La la la! ♪", 11: "♪ Kayla takes them all! ♪", 34: "♪ Ohoho! Ohoho! ♪", 35: "♪ And the treasure, too! ♪"}      # our own words; the original shows lines of its song there
@@ -116,6 +118,9 @@ func _note(jump: bool, slash: bool) -> void:
 
 # ---- the recorded walks ---------------------------------------------------------------------------------------------------
 func _playback(n: int) -> void:
+	if version == 53 and n == 37:         # the soldiers push him over the edge
+		dropped = 0
+		return
 	points = []
 	var at := Vector2(pos.x, pos.y)
 	var here: int = version if version > 0 else number
@@ -171,6 +176,7 @@ func _condition(n: int, d: Dictionary) -> bool:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	var in_: bool = walk_left == 0 and leaving == "" and talk_mode == ""
 	match n:
+		72: return points.size() == 1 and points[0][0] == "hold" and talk_mode == ""      # 53: he stands before the duke
 		35: return in_ and c.y <= 11                                              # 707: up the hall instead of into Linda's room
 		36: return in_ and c.y in [14, 15, 16]                                    # 707: out of her room again
 		37: return in_ and c.y <= 12                                              # 55: just inside the castle
@@ -225,7 +231,47 @@ func _her() -> void:                      # she comes out of the pack for a scen
 		_friday_is_out()
 		friday_out = false
 
+func _tile_swap(n: int, d: Dictionary) -> void:
+	if version != 53 or n != 1:
+		super(n, d)
+		return
+	for x in range(16, 20): for y in range(14, 18): cells[Vector2i(x, y)] = [-90.0, false]
+	var m := _model(_assets(), {"file": "kerker_things/Throne_Pit.glb"})
+	if m:
+		world.add_child(m)
+		m.position = _at(PIT.get_center().x, PIT.get_center().y, 18.0)
+	_play("gate")
+	for i in [8, 9, 10]:                  # Kayla, Wally and Ink hang in the air for a moment, then they are gone
+		if slot.has(i): for c in slot[i].prog: if c[0] == "MoveNoClip" and int(c[1]) == 30: c[0] = "Pause"
+
+var dropped := -1
+func _drop() -> void:                     # over the edge and down
+	if dropped < 0 or leaving != "": return
+	dropped += 1
+	if pos.x < PIT.position.x + 26.0: pos.x += 1.5
+	else: pos.z -= minf(1.0 + 0.35 * dropped, 9.0)
+	if pos.x > PIT.position.x + 24.0 and grounded:
+		grounded = false
+		dropped = 1
+
+func _fall_through() -> void:
+	_drop()
+	super()
+	if version == 53 and pos.z < -40.0 and leaving == "":      # through three floors down to the two knights of the dungeon (40, 80, 91)
+		falling = true
+		to_room = 0
+		to_dun = 40
+		_play("fall")
+		_leave(Areas.scene(40), Vector2.ZERO)
+
 func _scene(n: int, d: Dictionary) -> void:
+	if version == 53 and (n == 157 or DUKE.has(n)):
+		print("story: scene %d in room 53" % n)
+		if n == 157:
+			held = true
+			_playback(35 if pos.x < 288.0 else 36)
+		else: _say_lines(DUKE[n], d, func(): if n == 163 and journey.has("bag"): for j in ["red_jewel", "purple_jewel"]: journey.bag.erase(j))
+		return
 	if not (LINES.has(n) or n in [66, 72, 73, 79, 83, 85, 86, 87, 88, 89, 91, 94, 95, 98, 99]):
 		super(n, d)
 		return

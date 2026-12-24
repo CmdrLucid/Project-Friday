@@ -62,3 +62,8 @@ if want("Shackles"):     # 41 to 43: plank on the wall with two chains and irons
         for k in range(5): z = -3 - 3.0 * k; a = k % 2; P.tube([V3((x + (1.1 * math.cos(t) if a else 0), -3.4 + (0 if a else 1.1 * math.cos(t)), z + 1.9 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 11)], .42, s, 6)
         P.tube([V3((x + 2.6 * math.cos(t), -3.4, -19.5 + 2.6 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 17)], .8, s, 7)
     out(P)
+if want("Throne_Pit"):     # 53: the floor before the throne has opened: a dark hole of 64 x 64 with an edge of stone and its two flaps hanging down
+    P = Piece("Throne_Pit", 12); P.box(-32, 32, -32, 32, .15, .35, .02, K.void(P), "x", 32); d = K.dressed(P)
+    for a, b, c, e in ((-33.4, 33.4, 30.6, 33.4), (-33.4, 33.4, -33.4, -30.6), (-33.4, -30.6, -30.6, 30.6), (30.6, 33.4, -30.6, 30.6)): P.box(a, b, c, e, 0, 1.3, .4, d, "x" if b - a > e - c else "y", 32)
+    for e in (-1, 1): P.box(min(e * 30.4, e * 24), max(e * 30.4, e * 24), -30, 30, .3, .8, .2, K.dkgrey(P), "y", 32)
+    out(P)

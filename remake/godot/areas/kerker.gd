@@ -238,10 +238,12 @@ func _spawn_foes(base: String) -> void:
 	super(base)
 	if texts.has("06DF"): texts["06DF"].t = texts["06DF"].t.replace("{Item}", "Sun Stone")
 	if number == 84 and _flag("32.6") and slot.has(0): talk_table[2] = {"lines": ["06E0"]}
-	if slot.has(100) and number == 38:    # the door of bars to the stairs stands in the inner wall
-		slot[100].pos.x = 299.0
-		slot[100].prev = slot[100].pos
-		slot[100].home = slot[100].pos
+	if number == 38:                      # the door of bars to the stairs stands in the inner wall
+		for d in things:
+			if int(d.i) < 100: continue
+			d.pos.x = 302.0
+			d.prev = d.pos
+			d.home = d.pos
 	if number == 647:                     # DoCustomRoomActions $019B5C: the ferryman comes when all eight riddles are solved; which of the two landing stages depends on where he comes from
 		talk_table[8] = {"lines": ["0670", "0671"], "yes": ["0673"], "no": ["0672"], "act": [129]}
 		var far: bool = str(journey.get("from", "")) == "dun649" or float(OS.get_environment("LANDSTALKER_GODOT_START").get_slice(",", 0)) >= 21.0
