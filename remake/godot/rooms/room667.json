@@ -35,6 +35,41 @@
   ],
   "passes": 24
  },
+ "ways": [
+  {
+   "rect": [
+    17,
+    102,
+    30,
+    26
+   ],
+   "z": [
+    -6,
+    8
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 0,
+   "dun": 646,
+   "flag": "20.0"
+  }
+ ],
+ "arrive": {
+  "dun646": {
+   "at": [
+    32,
+    112
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
  "people": [
   {
    "file": "old_man/OldMan.glb",
@@ -80,5 +115,7 @@
   {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 116.0, "z": 5.5, "yaw": 90, "wall": "W"},
   {"file": "massan_deco/Paper_Note.glb", "x": 52.0, "y": 48.4, "z": 61.5, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 68.0, "z": 37.5, "yaw": 90, "wall": "W"},
-  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 116.0, "z": 53.5, "yaw": 90, "wall": "W"}]
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 116.0, "z": 53.5, "yaw": 90, "wall": "W"},
+  {"until": "20.0", "file": "kerker_things/Hatch_Shut.glb", "x": 32, "y": 112, "z": 0, "yaw": 0},
+  {"when": "20.0", "file": "kerker_things/Hatch_Open.glb", "x": 32, "y": 112, "z": 0, "yaw": 0}]
 }

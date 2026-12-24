@@ -135,7 +135,7 @@ func _build_training() -> Array:
 		for m in _meshes(n):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # the light must not change with the camera
 			walls[part.substr(4)].parts.append(m)
-		if (number == 175 or data.style == "nole") and not _meshes(n).is_empty():      # bent: every wall has its own place
+		if (number == 175 or not data.get("runs", []).is_empty()) and not _meshes(n).is_empty():      # bent: every wall has its own place
 			var bb: AABB = _meshes(n)[0].get_aabb()
 			walls[part.substr(4)].at = (_at(0, 0, 0) + bb.position + bb.size / 2.0) / CELL
 	var items := []
@@ -285,6 +285,9 @@ func _pack() -> Dictionary:
 	j.from = "dun%d" % int(data.get("base", number))      # a room in another version keeps the number its neighbours know
 	j.erase("out")
 	j.erase("dun")
+	if to_room != 0:                      # a house knows him by the room he comes from
+		j.room = to_room
+		return j
 	if to_out > 0: j.out = to_out
 	if to_dun >= 0: j.dun = _variant(to_dun)
 	elif leaving == scene_file_path and to_out <= 0:      # he fell: again through the door he came in by
@@ -305,6 +308,15 @@ func _exits() -> void:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	if floor_kind.get(c, 0) == 7 and pos.z < (60.0 if number == 15 else -20.0) and int(data.fall) >= 0:
 		to_fall = true
+		if _built(int(data.fall)):            # out into the open (the tower of the castle)
+			to_out = int(data.fall)
+			_leave("res://route.tscn", Vector2.ZERO)
+			return
+		if not _dun_built(int(data.fall)):    # the room below is not there yet: again through the door he came in by
+			print("route: room %d is not built yet" % int(data.fall))
+			to_fall = false
+			_leave(scene_file_path, Vector2.ZERO)
+			return
 		to_dun = int(data.fall)
 		_leave(Areas.scene(to_dun), Vector2.ZERO)
 	elif floor_kind.get(c, 0) == 0x10 and grounded and pos.z < cells[c][0] + 1.0:      # HandleFloorSpikes $006456: strength $0100

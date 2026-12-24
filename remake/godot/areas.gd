@@ -21,3 +21,14 @@ static func scene(n: int) -> String:
 static func open(n: int) -> bool:
 	var a := area(n)
 	return a == "" or a in OPEN or OS.get_environment("LANDSTALKER_GODOT_AREAS") != ""      # test aid: also into areas that are still being built
+
+# for the houses (room.gd): is this inside room built, and which version of it does the story ask for (route.gd has the same for itself)
+static func built(rooms: String, n: int) -> bool:
+	return open(n) and FileAccess.file_exists(rooms.path_join("dun%d.json" % n)) and FileAccess.file_exists(rooms.path_join("../dungeon_rooms/Dun%d_Floor.glb" % n))
+
+static func variant(rooms: String, n: int, flag: Callable) -> int:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(rooms.path_join("dun%d.json" % n)))
+	var to := n
+	for v in d.get("variants", []) if d is Dictionary else []:
+		if flag.call(v[1]) and FileAccess.file_exists(rooms.path_join("dun%d.json" % int(v[0]))): to = int(v[0])
+	return to

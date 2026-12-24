@@ -8,7 +8,7 @@ const PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["ma
 	1: ["game/near/old_man/OldMan.glb", 30], 47: ["massan_contrast/massan_child/Massan_Kind.glb", 21], 49: ["game/near/massan_contrast/massan_woman/Gumi.glb", 32], 66: ["shrine_folk/Fara_Stake.glb", 38], 67: ["shrine_folk/Gumi_Praying.glb", 26],
 	107: ["game/near/townsfolk/Woman_Blond.glb", 32], 79: ["game/near/townsfolk/Woman_Brown.glb", 32], 12: ["game/near/townsfolk/Woman_Red.glb", 32], 11: ["game/near/townsfolk/Man_Red.glb", 32], 50: ["game/near/castle_folk/Soldier.glb", 34], 52: ["game/near/castle_folk/Dexter.glb", 34],
 	110: ["game/near/castle_folk/Arthur.glb", 34], 112: ["game/near/duke/Duke.glb", 34], 133: ["game/near/castle_folk/Zak.glb", 38], 82: ["game/near/ink/Ink.glb", 27], 106: ["game/near/wally/Wally.glb", 33], 111: ["game/near/castle_folk/Kayla_Bath.glb", 20], 81: ["", 16],
-	122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 147: ["game/near/monsters/Golem_White.glb", 36]}
+	122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 35: ["game/near/monsters/Mummy_White.glb", 32], 37: ["game/near/monsters/Mummy_Red.glb", 32], 118: ["game/near/castle_folk/Lara.glb", 30], 147: ["game/near/monsters/Golem_White.glb", 36]}
 const AREAS := ["thieves", "kerker", "mir"]      # remake/lib/areas/__init__.py
 var data := {}                        # of the room (route.gd, dungeon.gd)
 var number := 0
@@ -239,11 +239,28 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"TurnCW", "SetDirCW", "TurnCWImm": _turn(d, 1)
 			"TurnCCW", "SetDirCCW", "TurnCCWImm": _turn(d, 3)
 			"Turn180", "SetDir180", "SetDir180Imm": _turn(d, 2)
-			"TurnNE", "TurnNEImm", "SetDirNE", "SetDirNEImm": _turn(d, 0 - d.dir)
-			"TurnSE", "TurnSEImm", "SetDirSE", "SetDirSEImm": _turn(d, 1 - d.dir)
-			"TurnSW", "TurnSWImm", "SetDirSW", "SetDirSWImm": _turn(d, 2 - d.dir)
-			"TurnNW", "TurnNWImm", "SetDirNW", "SetDirNWImm": _turn(d, 3 - d.dir)
+			"TurnNE", "TurnNEImm", "SetDirNE", "SetDirNEImm": _turn(d, 0 - _dir(d))
+			"TurnSE", "TurnSEImm", "SetDirSE", "SetDirSEImm": _turn(d, 1 - _dir(d))
+			"TurnSW", "TurnSWImm", "SetDirSW", "SetDirSWImm": _turn(d, 2 - _dir(d))
+			"TurnNW", "TurnNWImm", "SetDirNW", "SetDirNWImm": _turn(d, 3 - _dir(d))
 			"TurnRandom": _turn(d, chance.randi_range(0, 3))
+			"MoveRandomTime":                   # so many passes, walls do not stop the clock (EB_MoveRandomTime: least, most)
+				if c.size() > 2:
+					if d.left < 0.0: d.left = float(chance.randi_range(int(n), int(c[2])))
+					if d.speed > 0.0:
+						if d.kind == "person": _walks(d, true)
+						_shift(d, Vector3(way.x, way.y, 0) * d.speed * TEMPO)
+						d.left -= TEMPO
+						if d.left > 0.001: return
+						_walks(d, false)
+			"SetTarget": d.target = Vector2(n * 256.0 + float(c[2]) - 192.0, float(c[3]) * 256.0 + float(c[4]) - 192.0)
+			"MoveToTarget":
+				var rest: Vector2 = d.get("target", Vector2(d.pos.x, d.pos.y)) - Vector2(d.pos.x, d.pos.y)
+				if rest.length() > 0.5 and d.speed > 0.0:
+					var go := rest.limit_length(pace)
+					d.pos += Vector3(go.x, go.y, 0)
+					return
+			"TileSwap": _tile_swap(int(n), d)
 			"Jump":
 				d.hop = 0
 				d.home.z = d.pos.z
@@ -290,9 +307,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 					if d.door: _play("gate")
 			"MakeVisible": d.on = true
 			"Hide": d.on = false
-			"DecayFlash":
-				d.on = false
-				d.flash = 20
+			"DecayFlash": _decay(d)
 			"HideSprite":
 				_vanish(d)
 				return
@@ -323,6 +338,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				d.pc += 1
 				_scene(int(n), d)
 				return
+			"MakeHostile" when d.kind == "thing": d.foe = true
 			"MakeHostile":
 				for k in range(int(d.pc) + 1, prog.size()):      # what the scene still does before he fights
 					if prog[k][0] == "ResetPlayback": held = false
@@ -341,7 +357,21 @@ func _playback(_n: int) -> void:          # castle.gd: a way of Nigel's that the
 func _caption(_n: int) -> void:            # castle.gd: a line of Kayla's song
 	pass
 
+func _tile_swap(_n: int, _d: Dictionary) -> void:      # an area: a piece of the room looks and stands different from now on
+	pass
+
+func _decay(d: Dictionary) -> void:        # flickers away
+	d.on = false
+	d.flash = 20
+
+func _dir(d: Dictionary) -> int:           # fighters keep a way of their own in dir
+	return int(d.dir_nr) if d.has("dir_nr") else int(d.dir)
+
 func _turn(d: Dictionary, by: int) -> void:
+	if d.has("dir_nr"):
+		d.dir_nr = posmod(int(d.dir_nr) + by, 4)
+		d.face = atan2(DIRS[d.dir_nr].x, DIRS[d.dir_nr].y)
+		return
 	d.dir = posmod(int(d.dir) + by, 4)
 	if d.kind == "person" and not d.get("stiff", false):
 		d.face = atan2(DIRS[d.dir].x, DIRS[d.dir].y)

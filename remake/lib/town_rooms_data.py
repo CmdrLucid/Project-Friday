@@ -77,7 +77,8 @@ room(695, town=630, title="The closed shop", style="teal", inner=(11, 11, 22, 20
      ways=[dict(room=698, at=(184, 208), z=0, dir=(1, 0), zone=(130, 192, 170, 224), door=("W", 12, 13))])
 room(698, town=630, title="Behind the closed shop", style="brick", inner=(2, 2, 8, 11), dist=17, F=["Hearth 2,3 2,5 E", "Bed 2,10 4,11 E", "Table 5,5 7,6 S"], X=[(B + "Armour_Heap.glb", 41, 41, 0, 45, 1)], ways=[dict(room=695, at=(136, 64), z=0, dir=(-1, 0), zone=(150, 48, 182, 80), door=("E", 3, 4))])
 room(699, town=630, title="The church of Mercator", like=613)
-room(667, town=630, title="House at the wall", style="brick", inner=(1, 3, 7, 7), base=1, out=("E", 6, 6), F=["Drawers_Books 5,3 5,6 E =1,1,.66", "Low_Box 6,3 7,4 S", "Bookcase_Long 3,3 4,3 S"], shelf=[("N", 32, 62, 63)])
+room(667, town=630, title="House at the wall", style="brick", inner=(1, 3, 7, 7), base=1, out=("E", 6, 6), F=["Drawers_Books 5,3 5,6 E =1,1,.66", "Low_Box 6,3 7,4 S", "Bookcase_Long 3,3 4,3 S"], shelf=[("N", 32, 62, 63)],
+     when=[("until", "20.0", "kerker_things/Hatch_Shut.glb", 32, 112, 0, 0), ("when", "20.0", "kerker_things/Hatch_Open.glb", 32, 112, 0, 0)], ways=[dict(dun=646, flag="20.0", at=(32, 112), z=0, dir=(0, -1), zone=(17, 102, 47, 128), zz=(-6, 8))])
 for n, k in list(R.items()):
     if "like" in k:
         o = k.pop("other", {}); new = dict(R[k.pop("like")]); new.update(k); R[n] = new

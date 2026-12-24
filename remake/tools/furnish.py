@@ -143,6 +143,7 @@ def furnish(n):
         if size != 1: o["size"] = size
         pcs.append(o)
     pcs += [dict(file=f if f.endswith(".glb") else f + ".glb", x=x, y=y, z=z, yaw=yw, **({"stretch": list(s)} if isinstance(s, tuple) else {"size": s} if s != 1 else {})) for f, x, y, z, yw, s in d.get("X", [])]
+    pcs += [{k: v, "file": f, "x": x, "y": y, "z": z, "yaw": yw} for k, v, f, x, y, z, yw in d.get("when", [])]      # things that are there from ("when") / up to ("until") a story flag
     if "slits" in d:                                                                # narrow windows of the lighthouse: places along the walls, heights
         for t in d["slits"][0]: pcs += [{"file": "wall_openings/Window_Slit.glb", "x": t if s == "N" else X0 + .4, "y": Y0 + .4 if s == "N" else t, "z": z, "yaw": 0 if s == "N" else 90, "wall": s} for z in d["slits"][1:] for s in "NW"]
     if d.get("wells") and "fall" not in d: solid.update({(x, y): 0 for x in range(d["hole"][0], d["hole"][2] + 1) for y in range(d["hole"][1], d["hole"][3] + 1)})      # the open shaft: nobody walks into it
@@ -159,8 +160,8 @@ def furnish(n):
     if "gate" in d:
         g = d["gate"]; q = g["zone"]; J["out"] = {"rect": [q[0], q[1], q[2] - q[0], q[3] - q[1]], "z": [g["z"] - 8, g["z"] + 12], "dir": [-g["dir"][0], -g["dir"][1]], "scene": "res://route.tscn", "run": next(k for k, r in enumerate(J["runs"]) if r[0] == g["side"] and r[1] == g["line"] and r[2] <= g["mid"] <= r[3])}; J["in"] = {"at": list(g["at"]), "z": g["z"], "dir": list(g["dir"]), "passes": 16}
     if d.get("ways"):
-        J["ways"] = [{**({"twin": "b"} if w.get("twin") else {}), "rect": [w["zone"][0], w["zone"][1], w["zone"][2] - w["zone"][0], w["zone"][3] - w["zone"][1]], "z": list(w.get("zz", (-6, 6))), "dir": [-w["dir"][0], -w["dir"][1]], "room": w["room"]} for w in d["ways"]]
-        J["arrive"] = {"room%d%s" % (w["room"], "b" if w.get("twin") else ""): {"at": [8 * int(w["at"][0] // 8), 8 * int(w["at"][1] // 8)], "z": w["z"], "dir": list(w["dir"]), "passes": 16} for w in d["ways"]}
+        J["ways"] = [{**({"twin": "b"} if w.get("twin") else {}), "rect": [w["zone"][0], w["zone"][1], w["zone"][2] - w["zone"][0], w["zone"][3] - w["zone"][1]], "z": list(w.get("zz", (-6, 6))), "dir": [-w["dir"][0], -w["dir"][1]], "room": w.get("room", 0), **{k: w[k] for k in ("dun", "flag") if k in w}} for w in d["ways"]]
+        J["arrive"] = {("dun%d" % w["dun"] if "dun" in w else "room%d%s" % (w["room"], "b" if w.get("twin") else "")): {"at": [8 * int(w["at"][0] // 8), 8 * int(w["at"][1] // 8)], "z": w["z"], "dir": list(w["dir"]), "passes": 16} for w in d["ways"]}
         if "in" not in J: J["in"] = next(iter(J["arrive"].values()))
     cells = pic(n)[3]; wares, chests, lifts = folk_in(n, J, cells, beds, base)
     if n in castle.LATER:                                    # who is there once the story has gone on

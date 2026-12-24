@@ -459,7 +459,7 @@ static func fit(model: Node3D) -> void:
 				j.shader = stream
 				m.set_surface_override_material(i, j)
 				continue
-			if old != null and (old.resource_name == "flow_sea" or old.resource_name in ["flow_moat", "flow_brook", "flow_swamp", "flow_cave", "flow_nole"]):
+			if old != null and (old.resource_name == "flow_sea" or old.resource_name in ["flow_moat", "flow_brook", "flow_swamp", "flow_cave", "flow_nole", "flow_crypt"]):
 				if sea == null:
 					sea = Shader.new()
 					sea.code = SEA
@@ -483,6 +483,12 @@ static func fit(model: Node3D) -> void:
 					w.set_shader_parameter("swell_c", Color(0.050, 0.250, 0.420))
 					w.set_shader_parameter("glint_c", Color(0.35, 0.80, 0.95))
 					w.set_shader_parameter("calm", 0.25)
+				if old.resource_name == "flow_crypt":           # the lake under Mercator (647, 38): slate blue with a touch of violet
+					w.set_shader_parameter("deep_c", Color(0.060, 0.110, 0.230))
+					w.set_shader_parameter("mid_c", Color(0.170, 0.215, 0.400))
+					w.set_shader_parameter("swell_c", Color(0.240, 0.275, 0.470))
+					w.set_shader_parameter("glint_c", Color(0.66, 0.70, 0.94))
+					w.set_shader_parameter("calm", 0.10)
 				if old.resource_name == "flow_nole":            # the river under King Nole's cave: dark teal, fast
 					w.set_shader_parameter("deep_c", Color(0.012, 0.085, 0.100))
 					w.set_shader_parameter("mid_c", Color(0.030, 0.200, 0.220))
