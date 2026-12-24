@@ -76,7 +76,7 @@ def treasure_gate(slab=False):
         P.blob((0, -2.6, 27), 5.2, au, (1, .7, 1), 22, 14); P.tube([V3((7.4 * math.cos(a), -1.6, 27 + 7.4 * math.sin(a))) for a in np.linspace(0, tau, 25)[:-1]], 1.15, ir, 9, closed=True)
         for a in (math.pi / 4 + math.pi / 2 * i for i in range(4)): P.tube([V3((7 * math.cos(a), -1.4, 27 + 7 * math.sin(a))), V3((13 * math.cos(a), -1.2, 27 + 13 * math.sin(a)))], .9, ir, 8); P.blob((13 * math.cos(a), -1.6, 27 + 13 * math.sin(a)), 1.7, ir, (1, .6, 1), 10, 7)
         return P
-    g = P.rng; P.face([V3((x * .98, 22, z)) for x, z in O], [(0, 0)] * len(O), k)
+    g = P.rng; P.face([V3((x * .98, -.5, z)) for x, z in O], [(x / 64, z / 64) for x, z in O], k)
     for (a, b), (c, d) in zip(O, O[1:]): P.face([V3((a, -1, b)), V3((c, -1, d)), V3((c, 22, d)), V3((a, 22, b))], [(0, 0), (.3, 0), (.3, .7), (0, .7)], s); P.face([V3((a, -1, b)), V3((a, 22, b)), V3((c, 22, d)), V3((c, -1, d))], [(0, 0), (0, .7), (.3, .7), (.3, 0)], s)
     P.face([V3((-r0, -1, .1)), V3((r0, -1, .1)), V3((r0, 22, .1)), V3((-r0, 22, .1))], [(0, 0), (1.3, 0), (1.3, .7), (0, .7)], s)
     e = [plain(P, "tgate_edge_%d" % i, c, .8, 0, .16, 43 + i, size=16) for i, c in enumerate(((150, 160, 176), (128, 138, 156), (164, 172, 184)))]
