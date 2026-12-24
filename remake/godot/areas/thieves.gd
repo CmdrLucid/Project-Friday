@@ -336,3 +336,7 @@ func _show_lithograph() -> void:
 
 func _kayla_music() -> void:
 	pass
+
+func _under(d: Dictionary, p: Vector3) -> float:      # a pit is a cell of height 0 in the map: the spiked balls of 202 turn there
+	var g := super(d, p)
+	return maxf(g, 0.0) if int(d.type) == 73 and p.z >= 0.0 else g
