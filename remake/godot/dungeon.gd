@@ -574,9 +574,8 @@ func _update_npcs() -> void:
 		for d in things + people + foes:
 			d.prev = d.pos
 		return
-	_update_things()
+	super()                                # moves the things (route.gd: _update_acts), the people and the enemies. Until 2026-12-24 the things were moved here as well: everything ran twice as fast
 	_update_ride()
-	super()
 	_push_doors()
 
 func _liftables() -> Array:

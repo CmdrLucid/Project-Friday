@@ -27,5 +27,10 @@ The files that belong to an area and what goes into them: `lib/areas/__init__.py
 - **Git**: commit often on your own branch in your own worktree, do not push, do not touch `dev` / `main` or other worktrees. No changes to HANDOFF / INDEX / LESSONS / symbols.json: write what you learned into `remake/lib/areas/<area>.md` (state per room, facts with addresses and names, open points); the lead carries it over.
 - The user's taste, worth reading (`/home/deck/.claude/projects/-home-deck-ProjectL/memory/`): feedback-look-like-original, feedback-check-original-first, feedback-remake-play-notes, feedback-palette-swap, feedback-complete-covered-parts, feedback-measure-first-not-inherit, feedback-sprite-side-by-side, feedback-figure-reference, project-shrines, project-manual-monsters.
 
+## Shared facts since the merge of 2026-12-24 evening
+- The things of a room are moved ONCE per pass (dungeon.gd `_update_npcs`, before: twice). Timings of puzzles tested before that are no proof any more: gates, balls, platforms and falling floors now take twice as long, as they should (TEMPO .75).
+- `_on_top` (conditions 1 / 30, switches and platforms) also counts enemies, as TA_01 $010FC0 does (27 of the swamp shrine: an orc has to hold the switch).
+- `training.gd` extends `climb.gd` (ladders and vines everywhere); `PEOPLE` in acts.gd is a `var`, `_command` / `_tile_swap` / `_decay` / `_give` / `_open_sky` / `key_door` are the hooks for an area; `Areas.out_scene`, `Areas.built`, `Areas.variant`.
+
 ## Open the area
 `OPEN` in `godot/areas.gd` lists the areas the game leads to. An area is added by the lead after the merge, once its way through works; until then only `LANDSTALKER_GODOT_AREAS=1` goes in.
