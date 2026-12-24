@@ -123,6 +123,12 @@ func tick(g) -> void:
 					moved.append("%d%s%s(%.0f,%.0f,%.0f)" % [d.i, "-" if not d.on else "", "*" if d.pressed else "", d.pos.x, d.pos.y, d.pos.z])
 			print("robot: %s room %d at (%.1f, %.1f, %.0f) bag %s flags %s temp %s things %s alive %d hearts %.2f" % [g.get("carry_act") if g.get("carry_act") else "", g.number, at.x / 16.0, at.y / 16.0, g.pos.z, g.journey.get("bag", {}), g.journey.get("flags", {}).keys(), g.temp.keys(), " ".join(moved), g._alive(), g._hud_values()[0]])
 			_done(g, "")
+		"yaw":                            # turns the camera
+			g.yaw = float(arg)
+			_done(g, "")
+		"foes":                           # where the enemies are
+			print("robot: foes of %d, he %.1f %.1f %.0f: %s" % [g.number, at.x / 16.0, at.y / 16.0, g.pos.z, " ".join(g._fighters().map(func(f): return "%d:%s(%.1f,%.1f,%.0f)" % [f.type, f.act, f.pos.x / 16.0, f.pos.y / 16.0, f.pos.z]))])
+			_done(g, "")
 		"shot":
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join(arg + ".png"))
 			_done(g, "")

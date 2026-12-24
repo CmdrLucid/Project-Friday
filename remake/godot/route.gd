@@ -438,7 +438,72 @@ func _new_other(base: String, e: Array, at: Vector3) -> void:
 	foes.append(d)
 	_wake(d)
 
+# Mushrooms sleep as three little ones close together until he comes near, spring up, and now and then sink back when he stays a little away (original EnemyAI_Mushroom1_A $1AA77C: wakes at 80 units, goes under
+# between 56 and 64, chance 25 of 1000 per pass, comes up again nearer than 56; the clip has 24 passes there).  Some never wake: they only look like the others (user 2026-12-24).
+const BUDS := {54: "Green", 55: "Red", 56: "Black"}
+const GROWS := 30.0
+func _buds(d: Dictionary) -> void:
+	if not BUDS.has(d.type) or d.has("buds"): return
+	var n := _model(assets_base, {"file": "mushroom_buds/Buds_%s.glb" % BUDS[d.type]})
+	if n == null: return
+	world.add_child(n)
+	n.rotation.y = dice.randf() * TAU
+	d.buds = n
+	d.tall = d.height
+	d.height = 9.0
+	d.act = "Asleep"
+	d.f = 0.0
+	d.wait = 0
+
+func _doze(d: Dictionary, to: Vector2) -> bool:      # true = that is all it does now
+	if not d.has("buds"): return false
+	d.height = 9.0 if d.act == "Asleep" else d.tall
+	match d.act:
+		"Asleep":
+			if d.get("calm", false): return true
+			var again: bool = d.wait > 0
+			if leaving == "" and walk_left == 0 and absf(pos.z - d.floor) < 40.0 and (to.length() < 80.0 if not again else to.length() < 56.0 and d.f > 40.0 and dice.randf() < 0.05):
+				_act(d, "Wakes")
+				_play("drop")
+			return true
+		"Wakes":
+			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.2)
+			if d.f >= GROWS:
+				_act(d, "Stand")
+				d.wait = 14
+			return true
+		"Dozes":
+			if d.f >= GROWS:
+				_act(d, "Asleep")
+				d.wait = 1
+			return true
+		"Stand", "Walk":
+			if to.length() > 56.0 and to.length() < 72.0 and d.f > 30.0 and dice.randf() < 0.012:
+				_act(d, "Dozes")
+				return true
+	return false
+
+func _show_buds(d: Dictionary, p: Vector3) -> void:
+	var k := 0.0                              # 0 = the little ones, 1 = the mushroom
+	match d.act:
+		"Asleep": k = 0.0
+		"Wakes": k = d.f / GROWS
+		"Dozes": k = 1.0 - d.f / GROWS
+		_: k = 1.0
+	k = clampf(k, 0.0, 1.0)
+	d.buds.visible = k < 0.42
+	d.buds.position = _at(p.x, p.y, p.z)
+	d.buds.scale = Vector3.ONE * (1.0 - 0.75 * smoothstep(0.1, 0.42, k)) * (1.0 + 0.07 * sin(d.f * 1.3) * (1.0 if d.act == "Wakes" and d.f < 10.0 else 0.0))
+	if d.act in ["Asleep", "Wakes", "Dozes"]:
+		var g := smoothstep(0.25, 0.85, k) * (1.0 + 0.14 * sin(PI * smoothstep(0.7, 1.0, k)))      # springs up a little too high
+		d.node.visible = k > 0.25
+		d.node.scale = Vector3(lerpf(0.75, 1.0, k), 1.0, lerpf(0.75, 1.0, k)) * maxf(g, 0.02)
+
 func _wake(d: Dictionary) -> void:
+	if d.has("floor"):                        # it may have followed him to another height
+		var g = _cell_top(d.home.x, d.home.y)
+		if g != null: d.floor = g
+		d.erase("hop_n")
 	if d.kind != "foe":
 		super(d)
 		return
@@ -447,12 +512,16 @@ func _wake(d: Dictionary) -> void:
 	d.since = 999
 	_act(d, "Stand")
 	npcs.append(d)
+	if d.has("buds"):                         # come back after a while: asleep again
+		d.act = "Asleep"
+		d.wait = 0
+	else: _buds(d)
 
 func _power(d: Dictionary) -> int:
 	return d.stats[1] * 128 if d.kind == "foe" else super(d)
 
 func _down(d: Dictionary) -> bool:
-	return d.act in ["Go_Down", "Under", "Come_Up"] or super(d)
+	return d.act in ["Go_Down", "Under", "Come_Up", "Asleep", "Wakes", "Dozes"] or super(d)
 
 func _act(d: Dictionary, what: String) -> void:
 	if d.kind != "foe":
@@ -496,10 +565,12 @@ func _slide(d: Dictionary, v: Vector2) -> bool:
 			d.push = Vector2(d.pos.x - pos.x, d.pos.y - pos.y).normalized() * 26.0
 			d.tired = 150
 		return false
+	var top := -999.0
 	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
 		var t = _cell_top(x + o.x, y + o.y)
-		if t == null or absf(t - d.floor) > 0.01:
+		if t == null or t - d.floor > FOE_UP or t - d.floor < -FOE_DOWN or absf(t - d.floor) > 0.01 and not _climbs(d):
 			return false
+		top = maxf(top, t)
 	for e in data.exits:                  # the passages stay free
 		if Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(34.0).has_point(Vector2(x, y)):
 			return false
@@ -507,21 +578,86 @@ func _slide(d: Dictionary, v: Vector2) -> bool:
 		return false
 	d.pos.x = x
 	d.pos.y = y
+	if absf(top - d.floor) > 0.01:            # up a step in a hop, down in a drop: the floor changes at once, what is drawn follows
+		d.hop_from = d.floor + d.get("lag", 0.0) - top
+		d.hop_n = 0
+		d.new_floor = top
 	return true
 
+# ---- up and down after him (user 2026-12-24: 'Gegner muessen auch Treppen runtergehen koennen und hochspringen, um Nigel zu folgen'; original: FollowJump) --------------------------------
+const FOE_UP := 24.0                  # one step and a half: what they jump
+const FOE_DOWN := 48.0
+const HOP := 16.0
+func _climbs(d: Dictionary) -> bool:      # only after him, not while strolling about: nobody falls down by chance
+	return d.push.length() < 0.6 and (d.get("chase", false) or d.kind == "slime" and absf(pos.z - d.floor) > 6.0) and d.act in ["Walk", "Jump"]
+
+func _hop(d: Dictionary) -> float:        # how far it is still above or below its new floor
+	if not d.has("hop_n"): return 0.0
+	d.hop_n += 1
+	var k := minf(d.hop_n / HOP, 1.0)
+	if k >= 1.0:
+		d.erase("hop_n")
+		return 0.0
+	return d.hop_from * (1.0 - k) + 9.0 * 4.0 * k * (1.0 - k) if d.hop_from < 0.0 else d.hop_from * (1.0 - k * k)
+
+# The way to Nigel over steps: how many cells it is from each cell, spread from his own over everything they can walk, jump up or drop down
+var ways := {}
+var ways_at := Vector2i(999, 999)
+var ways_z := 0.0
+func _spread() -> void:
+	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	if c == ways_at and absf(ways_z - pos.z) < 8.0 or not grounded: return
+	ways_at = c
+	ways_z = pos.z
+	ways = {c: 0}
+	var edge := [c]
+	for n in range(1, 26):
+		var next := []
+		for q in edge:
+			var z = _cell_top(q.x * 16.0 + 8.0, q.y * 16.0 + 8.0)
+			if z == null: z = pos.z
+			for s in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var o: Vector2i = q + s
+				if ways.has(o): continue
+				var t = _cell_top(o.x * 16.0 + 8.0, o.y * 16.0 + 8.0)
+				if t == null or z - t > FOE_UP or t - z > FOE_DOWN: continue      # from there to here
+				ways[o] = n
+				next.append(o)
+		edge = next
+		if edge.is_empty(): break
+
+func _by_steps(d: Dictionary, to: Vector2) -> Vector2:      # where to go while he stands higher or lower; as long as the way is
+	_spread()
+	var c := Vector2i(floori(d.pos.x / 16.0), floori(d.pos.y / 16.0))
+	if not ways.has(c): return to.normalized() * 400.0 if absf(pos.z - d.floor) > 26.0 else to
+	var best: Vector2i = c
+	var here = _cell_top(d.pos.x, d.pos.y)
+	for s in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var o: Vector2i = c + s
+		if ways.get(o, 999) < ways[best]:
+			var t = _cell_top(o.x * 16.0 + 8.0, o.y * 16.0 + 8.0)
+			if t != null and here != null and t - here <= FOE_UP and here - t <= FOE_DOWN: best = o
+	if best == c: return to
+	var way := Vector2(best.x * 16.0 + 8.0 - d.pos.x, best.y * 16.0 + 8.0 - d.pos.y)
+	return way.normalized() * maxf(ways[c] * 16.0, 60.0)
+
 func _move_foe(d: Dictionary, to: Vector2) -> void:
-	d.pos.z -= d.floor
+	d.pos.z -= d.floor + d.get("lag", 0.0)
 	d.rel = d.floor
 	var far: bool = to.length() > 420.0 and d.act in ["Stand", "Walk"]      # out of sight: rests, costs nothing
-	if not far and absf(pos.z - d.floor) > 26.0 and to.length() < 200.0:
-		to = to.normalized() * 400.0      # Nigel is a storey above or below: it does not see him
+	if not far and absf(pos.z - d.floor) > (6.0 if grounded else 40.0) and to.length() < 200.0:
+		to = _by_steps(d, to)             # Nigel is higher or lower: over the steps, if there is a way
 	if far:
 		pass
 	elif d.kind == "foe":
 		_move_other(d, to)
 	else:
 		super(d, to)
-	d.pos.z += d.floor
+	if d.has("new_floor"):
+		d.floor = d.new_floor
+		d.erase("new_floor")
+	d.lag = _hop(d)
+	d.pos.z += d.floor + d.lag
 	d.rel = 0.0
 	if d.has("cloud") and d.cloud.t < 100.0:
 		d.cloud.position.y = FLOOR + d.floor
@@ -533,6 +669,9 @@ func _drop_bag(at: Vector3, worth: int, turn: float) -> void:
 	super(Vector3(at.x, at.y, g if g != null else pos.z), worth, turn)
 
 func _move_other(d: Dictionary, to: Vector2) -> void:
+	if _doze(d, to):
+		d.cloud.tick()
+		return
 	var near: bool = to.length() < d.look.notice and leaving == "" and walk_left == 0
 	var worm: bool = d.look.pace == 0.0
 	match d.act:
@@ -638,7 +777,7 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				d.pos = d.home
 				d.prev = d.home + Vector3(0, 0, d.floor)
 				_wake(d)
-				d.act = "Born"
+				if not d.has("buds"): d.act = "Born"
 				d.f = 0.0
 		"Born":
 			if d.f >= 40: _act(d, "Stand")
@@ -678,7 +817,7 @@ func _show_foe(d: Dictionary, now: float) -> void:
 	if d.kind != "foe":
 		super(d, now)
 		return
-	var clip: String = "Stand" if d.act in ["Born", "Gone", "Under"] else "Hit" if d.act == "Fall" else d.act
+	var clip: String = "Stand" if d.act in ["Born", "Gone", "Under", "Asleep", "Wakes", "Dozes"] else "Hit" if d.act == "Fall" else d.act
 	if not d.long.has(clip):
 		clip = "Stand"
 	var f: float = fposmod(now, d.long.Stand) if clip == "Stand" else fposmod(d.walk_f, d.long.Walk) if clip == "Walk" else minf(now, d.long[clip] - 0.5)
@@ -691,6 +830,10 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	elif d.kind == "orc":
 		super(d, p)
 	else:
+		if d.has("buds"):
+			_show_buds(d, p)
+			if d.act in ["Asleep", "Wakes", "Dozes"]: return
+			d.node.visible = d.act != "Gone" and (d.act != "Fall" or d.f < 36.0)
 		d.node.scale = Vector3.ONE * (smoothstep(4.0, 30.0, d.f) * 0.98 + 0.02 if d.act == "Born" else 1.0 - 0.45 * smoothstep(18.0, 36.0, d.f) if d.act == "Fall" else 1.0)
 
 # ---- what the worms spit ----------------------------------------------------------------------------------------------

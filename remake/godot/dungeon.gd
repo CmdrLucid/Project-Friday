@@ -150,6 +150,16 @@ func _show_walls(dt: float) -> void:
 			m.visible = w.seen > 0.01
 			m.transparency = 1.0 - smoothstep(0.0, 1.0, w.seen)
 
+const Marks := preload("res://marks.gd")
+var marks: Node3D
+var came_by = null                    # the door he came in by
+func _show_marks() -> void:
+	if marks == null:
+		marks = Marks.new()
+		world.add_child(marks)
+		marks.start(self, came_by)
+	marks.tick()
+
 # ---- coming in ---------------------------------------------------------------------------------------------------------
 func _arrive_here() -> void:
 	if _board():
@@ -163,6 +173,7 @@ func _arrive_here() -> void:
 		for d in things:                    # whoever comes from above finds the gates down
 			_gates_shut(d)
 		return
+	if OS.get_environment("LANDSTALKER_GODOT_FROM") != "" and not journey.has("from"): journey.from = OS.get_environment("LANDSTALKER_GODOT_FROM")      # test aid: dun3 = he comes from there
 	var from := int(str(journey.get("from", "out0")).trim_prefix("out").trim_prefix("dun"))
 	var k := int(journey.get("which", 0))
 	var found = null
@@ -178,6 +189,7 @@ func _arrive_here() -> void:
 			return
 	_arrive(Vector2(found.at[0], found.at[1]), Vector2(found.dir[0], found.dir[1]), found.passes)
 	pos.z = found.z
+	came_by = found if journey.has("from") else null
 	for d in things:                        # through a key door from behind: it is open from now on
 		if journey.has("from") and d.get("lock", "") != "" and absf(d.pos.x - pos.x) < 30.0 and absf(d.pos.y - pos.y) < 30.0 and not d.gone:
 			_set_flag(d.lock)
@@ -416,13 +428,38 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 	d.fall_n = 0
 	d.half = 8.0
 	d.calm = not e.foe                      # never fights (sleeping mushrooms, guards)
-	d.rooted = float(e.speed) == 0.0
+	d.rooted = float(e.speed) == 0.0 and not e.foe      # those that stand still wake up too when he comes near (EnemyAI_Orc1_A: 96 units)
+	if d.calm and FIGHTERS[t] == "orc": _to_stone(d)
 	d.script = e.prog if not e.prog.is_empty() and e.prog[0][0] == "MakeNonHostile" else []      # waits for its scene (28)
 	d.pc = 1
 	d.left = -1.0
 	d.speed = float(e.speed)
 	if d.has("cloud"): d.cloud.t = 999.0
 	slot[d.i] = d
+
+func _to_stone(d: Dictionary) -> void:     # room 5: two orcs beside the entrance that never move are statues (user 2026-12-24)
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.56, 0.57, 0.53)
+	stone.roughness = 0.95
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.035
+	noise.fractal_octaves = 4
+	var pic := NoiseTexture2D.new()
+	pic.noise = noise
+	pic.seamless = true
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.66, 0.70, 0.62))
+	ramp.set_color(1, Color(1.0, 0.98, 0.93))
+	pic.color_ramp = ramp
+	stone.albedo_texture = pic
+	stone.uv1_triplanar = true
+	stone.uv1_scale = Vector3.ONE * 0.06
+	for m in d.node.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count() if m.mesh else 0: m.set_surface_override_material(i, stone)
+	d.statue = true
+
+func _show_foe(d: Dictionary, now: float) -> void:
+	super(d, 0.0 if d.get("statue", false) else now)
 
 func _settle(d: Dictionary) -> void:
 	d.pos.z = _under(d, d.pos)
@@ -439,13 +476,14 @@ func _draw_things() -> void:
 		var n: Node3D = d.node
 		var k := smoothstep(0.0, 1.0, d.show)
 		n.visible = d.show > 0.01 and (d.flash == 0 or d.flash % 4 < 2) and p.z < float(data.box[4]) + 60.0
-		if d.has("side") and walls[d.side].seen < 0.5:
+		var bare: bool = d.has("side") and walls[d.side].seen < 0.5      # its wall is not drawn
+		if bare and not d.door:
 			n.visible = false
 		if d.door:                             # comes down out of the wall and goes up into it
 			n.position = _at(p.x, p.y, p.z + (1.0 - k) * 60.0)
 			n.rotation.y = d.face
 			for m in _meshes(n):
-				m.transparency = 1.0 - smoothstep(0.0, 0.45, d.show)
+				m.transparency = maxf(1.0 - smoothstep(0.0, 0.45, d.show), 0.38 if bare else 0.0)      # a shut gate shows from every side, else nobody knows why there is no way out (user 2026-12-24)
 		elif d.type in [19, 20, 74]:
 			n.position = _at(p.x, p.y, p.z + BALL_R.get(int(d.type), d.tall / 2.0))
 		else:
@@ -541,6 +579,7 @@ func _process(dt: float) -> void:
 	if hud: hud.show_keys(_bag("key"))
 	_draw_things()
 	_show_walls(dt)
+	_show_marks()
 
 func _update_label() -> void:
 	if label != null:
