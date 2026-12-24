@@ -1005,5 +1005,6 @@ FINAL = with material, approved by the user.
 `tools/face_shapes.py FIGURE` gives a finished figure the small mesh `Face` with the keys Talk, Smile, Brows up, Brows down, Shut (what the figure needs): nigel, kayla, wally, ink, old_man, friday. Last step after the recipe and its moves; at rest the model is the approved one. `godot/acting.gd` moves the keys, the look and the arms. Nigel: no lips, nothing red in the mouth, teeth yes, angry = the plain line (user). Pictures: `godot/act_view.tscn`.
 - **Kayla_Bath** (111, `tools/kayla_bath.py`): her finished head, mane, shoulders and arms above dense foam that lies in the basin of 101; no body below the foam. Reference: sprite of entity 111; two rounds with the user.
 - **Buds_Green / _Red / _Black** (54 to 56 asleep, `recipes/mushroom_buds.py`): three little mushrooms on a heap of earth, sprite graphic $1C frames 4/5, 5/4. The big ones waddle since 2026-12-24.
-- **Massan_M** (`tools/mirror_glb.py`): Massan_D mirrored, two houses of Gumi. **Castle_Front, Block_Wall, Pale_Slab** (`recipes/castle_front.py`): Mercator castle from the garden. All wait for his OK.
-- **Castle_Court, Court_Seat** (`recipes/castle_court.py`): left court of Mercator castle (32), measured on picture 32. Waits for his OK.
+- **Massan_M** (`tools/mirror_glb.py`): Massan_D mirrored, two houses of Gumi. **Castle_Front, Block_Wall, Pale_Slab** (`recipes/castle_front.py`): Mercator castle from the garden. User OK 2026-12-24, in git.
+- **Castle_Court, Court_Seat** (`recipes/castle_court.py`): left court of Mercator castle (32), measured on picture 32. User OK 2026-12-24, in git.
+- In git since 2026-12-24 too: **Wally**, **Ink**, **Mushroom_Green / _Red / _Black** (waddle), and Nigel, Kayla, old man, Friday with their moving faces.

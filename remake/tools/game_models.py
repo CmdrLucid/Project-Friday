@@ -79,6 +79,11 @@ FILES += ['road_things/Landslide_Rock.glb']
 FILES += ['nole_things/Raft.glb', 'nole_things/Altar.glb', 'swamp_things/Cave_Arch_Ochre.glb', 'intro_stages/Island.glb', N + 'massan_square/Sacred_Tree.glb'] + ['dock_buildings/Kalva_%s.glb' % f for f in ('House', 'Tower', 'Corner', 'Long')]
 FILES += [N + 'big_bird/Big_Bird.glb']      # beak rebuilt 2026-12-24
 FILES += [N + 'monsters/Golem_Green_Shards.glb']      # the guards of Jypta crumble (user 2026-12-24: 'das Zerfallen passt')
+# session of 2026-12-24 (user: 'ja, in die Sicherung damit'): castle of Mercator from outside and its left court, Kayla in the bath, mushrooms asleep and waddling, mirrored log house of Gumi, Wally and Ink;
+# Nigel, Kayla, the old man and Friday (above) have their moving faces since then.  The ROOMS of the castle are rebuilt from lib/castle_rooms_data.py and stay local like those of the towns
+FILES += ['castle_front/%s.glb' % f for f in ('Castle_Front', 'Block_Wall', 'Pale_Slab')] + ['castle_court/%s.glb' % f for f in ('Castle_Court', 'Court_Seat')]
+FILES += [N + 'castle_folk/Kayla_Bath.glb', N + 'massan_homes/Massan_M.glb', N + 'wally/Wally.glb', N + 'ink/Ink.glb']
+FILES += ['mushroom_buds/Buds_%s.glb' % c for c in ('Green', 'Red', 'Black')] + [N + 'monsters/Mushroom_%s.glb' % c for c in ('Green', 'Red', 'Black')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
