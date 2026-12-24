@@ -272,7 +272,12 @@ func _scene(n: int, d: Dictionary) -> void:
 		if n == 157:
 			held = true
 			_playback(35 if pos.x < 288.0 else 36)
-		else: _say_lines(DUKE[n], d, func(): if n == 163 and journey.has("bag"): for j in ["red_jewel", "purple_jewel"]: journey.bag.erase(j))
+		else:
+			if n == 163:                  # CSA_00A3: both jewels are taken from him
+				var bag: Dictionary = journey.get("bag", {})
+				for j in ["red_jewel", "purple_jewel"]: bag.erase(j)
+				journey.bag = bag
+			_say_lines(DUKE[n], d)
 		return
 	if not (LINES.has(n) or n in [66, 72, 73, 79, 83, 85, 86, 87, 88, 89, 91, 94, 95, 98, 99]):
 		super(n, d)

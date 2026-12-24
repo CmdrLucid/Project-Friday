@@ -78,6 +78,7 @@ def build(g):
             if L: sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(L)], 16.0 * h, m(P), sc)
     for h in sorted({H[c] for c in wood}):                    # wooden stairs and galleries
         for a, b, c, d in rects({q for q in wood if H[q] == h}):
+            if ROOM == 90 and h == 6: K.gallery(P, 16 * a, 16 * b, 16 * c, 16 * d, 96.0, TR); continue
             if ROOM in (104, 105):
                 if (c - a) * (d - b) > 4 or c - a > 2 or d - b > 2 or h in (6, 11): K.gallery(P, 16 * a, 16 * b, 16 * c, 16 * d, 16.0 * h, TR)
                 else: K.gallery(P, 16 * a, 16 * b, 16 * c, 16 * d, 16.0 * h, TR, 17.0)
@@ -153,4 +154,15 @@ def red_stairs(P, D, marks):
     """36: the red stairs of the castle behind the library"""
     import castle_rooms as CR
     c = {(x[0], x[1]): x[2] for x in D["cells"]}; CR.carpet(P, c, 0, 129, 82, 175, 238)
-EXTRA = {647: hall, 104: tower_stairs, 108: bedroom, 93: hatch, 36: red_stairs}
+def lake(P, D, marks, edge, z):
+    """38, 39: the lake of the crypt goes on before the walkway: water, the grey beam along the wall that ends there"""
+    s = K.own(P, "flow_crypt", lambda: K.material("flow_crypt", K.Paint(4, 4, (28, 52, 104), 16, .06, 99).c, .1)); K.coping(P, edge, z)
+    C = {(x[0], x[1]) for x in D["cells"]}; reg = {tuple(c) for c in D["region"]}
+    for x, y in LAKE[ROOM_NOW[0]]:
+        if (x, y) in reg: continue
+        a, b = 16 * x, -16 * y - 16; P.face([V3((a, b, z - 40)), V3((a + 16, b, z - 40)), V3((a + 16, b + 16, z - 40)), V3((a, b + 16, z - 40))], [(0, 0), (1, 0), (1, 1), (0, 1)], s)
+ROOM_NOW = [0]
+LAKE = {38: [(x, y) for x in range(16, 27) for y in range(19, 23)] + [(x, y) for x in range(16, 20) for y in range(23, 32)], 39: [(x, y) for x in range(24, 32) for y in range(9, 13)]}
+def lake38(P, D, marks): ROOM_NOW[0] = 38; lake(P, D, marks, [(252, 508), (252, 308), (428, 308)], 52.0)
+def lake39(P, D, marks): ROOM_NOW[0] = 39; lake(P, D, marks, [(388, 140), (508, 140)], 68.0)
+EXTRA = {38: lake38, 39: lake39, 647: hall, 104: tower_stairs, 108: bedroom, 93: hatch, 36: red_stairs}
