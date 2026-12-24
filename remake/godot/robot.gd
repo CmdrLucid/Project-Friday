@@ -5,7 +5,8 @@ extends RefCounted
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
-#   god          nothing hurts him any more
+#   god          nothing hurts him any more, also in the next rooms      mortal       takes it back
+#   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
@@ -15,6 +16,7 @@ var n := 0
 var stuck := 0
 var last := Vector2.INF
 var talk_n := 0
+var god := false
 var gone := 0                          # the scene he is leaving
 
 static func make(tree: SceneTree):
@@ -35,6 +37,7 @@ func _steps(g, way: Vector2, button: int) -> void:      # a direction on the map
 var film := []                         # film:name,every,count = pictures at a fixed beat, also while a scene holds him
 func tick(g) -> void:
 	g.testing = true
+	if god and "safe" in g and g.safe < 1000: g.safe = 1 << 30
 	if not jobs.is_empty() and jobs[0].begins_with("film:"):
 		var a: String = jobs[0].get_slice(":", 1)
 		film = [a.get_slice(",", 0), int(a.get_slice(",", 1)), int(a.get_slice(",", 2)), 0]
@@ -46,9 +49,10 @@ func tick(g) -> void:
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("%s_%02d.png" % [film[0], film[3] / film[1]]))
 	if g.leaving != "" and gone != g.get_instance_id():
 		gone = g.get_instance_id()
+		if jobs.size() > 1 and jobs[0].begins_with("push:") and jobs[1].begins_with("door:"): _done(g, "")      # through the door while he still pushed
 		if not jobs.is_empty() and jobs[0].begins_with("door:"): _done(g, "")
 	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
-		_steps(g, Vector2.ZERO, 0)
+		_steps(g, g.walk_dir if g.walk_left > 0 and g.leaving == "" else Vector2.ZERO, 0)
 		stuck = 0
 		return
 	if g.talk_mode != "":
@@ -130,8 +134,30 @@ func tick(g) -> void:
 			g.journey.bag = bag
 			_done(g, "")
 		"god":                            # nothing hurts him from now on
-			if "safe" in g: g.safe = 1 << 30
+			god = true
 			_done(g, "")
+		"mortal":
+			god = false
+			if "safe" in g: g.safe = 0
+			_done(g, "")
+		"life":
+			g.journey.life = int(arg)
+			g.health = g._max_hearts() * 256
+			g._show_hearts()
+			_done(g, "")
+		"fight":
+			var best = null
+			for f in g._fighters():
+				if g._down(f) or g._out(f): continue
+				if best == null or Vector2(f.pos.x, f.pos.y).distance_to(at) < Vector2(best.pos.x, best.pos.y).distance_to(at): best = f
+			if best == null or n > (int(arg) if job.contains(":") else 3000):
+				_done(g, "all down after %d passes, hearts %.2f, " % [n, g._hud_values()[0]] if best == null else "FAIL ")
+				return
+			var to := Vector2(best.pos.x, best.pos.y) - at
+			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0
+			last = at
+			if to.length() < 34.0 and absf(best.pos.z - g.pos.z) < 26.0: _steps(g, to if n % 14 < 7 else Vector2.ZERO, 2 if n % 14 in [5, 6] else 0)
+			else: _steps(g, to, 1 if stuck > 6 and stuck % 16 < 3 else 0)
 		"say":
 			var moved := []
 			for d in g.things:
