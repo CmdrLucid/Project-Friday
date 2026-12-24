@@ -641,7 +641,11 @@ func _set_flag(k: String) -> void:
 	super(k)
 	if story_room >= 0: _story_talk(story_room)      # from now on they say something else
 
+const TALK_ITEMS := {0: "EkeEke", 30: "Sun Stone", 51: "Safety Pass"}      # what {Item} means in their words
 func _try_talk() -> void:
+	for e in talk_table.values():
+		if e is Dictionary and TALK_ITEMS.has(int(e.get("item", -1))):
+			for l in e.lines: texts[l] = {"t": str(texts.get(l, {}).get("t", "")).replace("{Item}", TALK_ITEMS[int(e.item)])}
 	super()
 	if talk_npc.is_empty():
 		return
