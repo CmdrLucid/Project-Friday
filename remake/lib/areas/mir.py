@@ -19,7 +19,7 @@ ROOMS = {
     756: dict(box=(5, 22, 20, 13), walls=[("N", 22, 5, 25), ("W", 5, 22, 35)], top=112, wood=[(16, 22, 23, 24)], basins=[(17, 24, 19, 32)]),
     757: dict(box=(7, 6, 5, 12), walls=[("N", 6, 7, 12), ("W", 7, 6, 18)], top=176),
     758: dict(box=(2, 2, 12, 25), walls=[("N", 2, 2, 14), ("W", 2, 2, 27)], top=112),
-    759: dict(wood=[(31, 17, 34, 19)], box=(15, 17, 37, 5), walls=[("N", 19, 15, 18, 144), ("W", 15, 19, 22, 144), ("W", 18, 17, 19, 144), ("N", 17, 18, 24, 144), ("N", 17, 24, 42, 160), ("N", 18, 42, 52, 112)], top=144, low=DEEP),
+    759: dict(wood=[(31, 17, 34, 19)], box=(15, 17, 37, 5), walls=[("N", 19, 15, 18, 144), ("W", 15, 19, 22, 144), ("W", 18, 17, 19, 144), ("N", 17, 18, 24, 144), ("N", 16, 24, 42, 144), ("N", 17, 31, 34, 144), ("N", 17, 42, 52, 96)], top=144, low=DEEP),
     760: dict(box=(10, 10, 11, 26), walls=[("N", 10, 10, 21), ("W", 10, 10, 36)], top=144, wood=[(10, 10, 12, 14), (10, 18, 12, 22), (10, 29, 12, 32)], draw={k: (4, "b") for k in ((13, 17), (14, 17), (16, 16), (17, 16))}),
     761: dict(box=(2, 2, 22, 21), walls=[("N", 2, 2, 24), ("W", 2, 2, 23)], top=112),
     762: dict(box=(6, 6, 11, 28), walls=[("N", 6, 6, 17), ("W", 6, 6, 34)], top=160),
@@ -27,12 +27,12 @@ ROOMS = {
     764: dict(GRID, box=(18, 17, 12, 12), walls=[("N", 17, 18, 30), ("W", 18, 17, 29)], basins=[(20, 22, 22, 27), (22, 19, 25, 21), (20, 20, 22, 21), (26, 19, 28, 24), (23, 25, 28, 27)], pads=[(29, 17), (18, 28), (29, 28)]),
     765: dict(box=(6, 6, 15, 15), walls=[("N", 6, 6, 21), ("W", 6, 6, 21)], top=80, wood=[(6, 6, 8, 10)]),
     774: dict(box=(11, 11, 10, 12), walls=[("N", 11, 11, 21), ("W", 11, 11, 23)], top=224, basins=[(13, 13, 19, 21), (18, 10, 19, 13)]),
-    775: dict(box=(8, 8, 15, 9), walls=[("N", 8, 8, 23), ("W", 8, 8, 17)], top=128, table=(20, 9)),
+    775: dict(box=(8, 8, 15, 9), walls=[("N", 8, 8, 23), ("W", 8, 8, 17)], top=128, wood=[(20, 9, 21, 10)]),
     776: dict(box=(9, 9, 20, 25), walls=[("N", 9, 9, 29), ("W", 9, 9, 34)], top=144, wood=[(13, 18, 15, 21), (23, 16, 25, 18)], void=R(9, 24, 13, 24), basins=[(23, 18, 25, 30), (13, 28, 23, 30), (26, 17, 28, 33), (16, 31, 26, 33)], pads=[(10, 10)]),
     777: dict(GRID, top=80, wood=[(6, 6, 8, 9)]),
     778: dict(box=(6, 6, 15, 15), walls=[("N", 6, 6, 21), ("W", 6, 6, 21)], top=80, wood=[(6, 6, 8, 10)]),
     779: dict(box=(8, 8, 13, 15), walls=[("N", 8, 8, 21), ("W", 8, 8, 23)], top=176, grate=R(9, 13, 11, 13) | R(17, 10, 20, 10)),
-    781: dict(box=(20, 8, 22, 15), walls=[("N", 8, 20, 42), ("W", 20, 8, 23)], top=176),
+    781: dict(void={(41, 9)}, box=(20, 8, 22, 15), walls=[("N", 8, 20, 42), ("W", 20, 8, 23)], top=176),
     783: dict(box=(5, 7, 23, 15), walls=[("N", 7, 5, 28), ("W", 5, 7, 22)], top=112, wood=[(14, 7, 16, 12)]),
     784: dict(box=(1, 2, 19, 18), walls=[("N", 2, 1, 20), ("W", 1, 2, 20)], top=112)}
 for n_ in range(766, 773): ROOMS[n_] = dict(GRID)
@@ -148,7 +148,7 @@ def read(n, out, RD, D):
     out["exits"] = ex; full = {(c[0], c[1]): c for c in out["cells"]}
     for k, c in full.items(): c[5] = kind.get(k, "x")       # x = outside of the room (ways through the walls): walked on, not drawn
     out["cells"] = [c for c in out["cells"] if c[5] != "x" or any([c[0], c[1]] in e["cells"] or abs(c[0] - e["cells"][0][0]) + abs(c[1] - e["cells"][0][1]) < 4 for e in ex if not e["stairs"])]
-    out.update(draw=[[x, y, h, q] for (x, y), (h, q) in S.get("draw", {}).items()], runs=runs, decor=decor, litter=litter, wood=S.get("wood", []), basins=S.get("basins", []), pads=S.get("pads", []), bridge=S.get("bridge"), table=S.get("table"), lift=S.get("lift"), box=list(S["box"]) + [S["top"]],
+    out.update(draw=[[x, y, h, q] for (x, y), (h, q) in S.get("draw", {}).items()], runs=runs, decor=decor, litter=litter, wood=S.get("wood", []), basins=S.get("basins", []), pads=S.get("pads", []), bridge=S.get("bridge"), lift=S.get("lift"), box=list(S["box"]) + [S["top"]],
         ladders=[dict(x=16 * x + 8 + 8 * d[0], y=16 * y + 8 + 8 * d[1], dir=list(d), low=16 * c["h"], top=16 * C[(x + d[0], y + d[1])]["h"]) for (x, y), c in C.items() if c["ft"] in LADDER for d in [LADDER[c["ft"]]] if (x + d[0], y + d[1]) in C])
     N = {}
     for d in decor + litter: N[d[0]] = N.get(d[0], 0) + 1

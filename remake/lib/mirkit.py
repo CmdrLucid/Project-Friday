@@ -33,7 +33,7 @@ def small_mat(P, k=0):
 def cobble(P):
     """round cobbles about 10 wide, dark grey green, leaning on each other; repeats every 64"""
     def make():
-        S, px = 64, 13; X, Y, t, E, W, g = C._plates(S, px, 8, 711, .7); n = W.max() + 1; tone = g.uniform(.80, 1.20, n)[W]; warm = g.uniform(0, 1, n)[W]; d = np.clip(E / 3.0, 0, 1); dome = np.sqrt(np.clip(1 - (1 - d) ** 2, 0, 1)); H = dome * 1.7 + .10 * t(3, 1) * d + .05 * t(1, 2)
+        S, px = 64, 13; X, Y, t, E, W, g = C._plates(S, px, 10, 711, .5); n = W.max() + 1; tone = g.uniform(.80, 1.20, n)[W]; warm = g.uniform(0, 1, n)[W]; d = np.clip(E / 2.6, 0, 1); dome = np.sqrt(np.clip(1 - (1 - d) ** 2, 0, 1)); H = dome * 1.7 + .10 * t(3, 1) * d + .05 * t(1, 2)
         a, b = np.array((50, 68, 62), float), np.array((68, 74, 66), float); c = (a * (1 - warm[..., None]) + b * warm[..., None]) * (tone * (.30 + .86 * dome ** 1.3) * (1 + .10 * t(5, 3) + .08 * t(1, 4)))[..., None]; gx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * px / 2; c *= (1 + .16 * np.clip(gx, -1, 1))[..., None]; j = np.clip(1 - E / .62, 0, 1)[..., None]
         c = c * (1 - j) + np.array((8, 13, 14), float) * j; return material("mir_cobble", c, .74, normal=H * px * .95)
     return own(P, "mir_cobble", make)
@@ -117,6 +117,8 @@ def arches(P, xs, x0, x1, zc, top, M=I):
             if xb - xa > .02: P.face([M @ V3(q) for q in ((xa, y0, za), (xb, y0, zb), (xb, y0, top), (xa, y0, top))], [(xa / 16, za / 16), (xb / 16, zb / 16), (xb / 16, top / 16), (xa / 16, top / 16)], d)
             P.face([M @ V3(q) for q in ((xa, y1, za), (xb, y1, zb), (xb, y0, zb), (xa, y0, za))], [(xa / 16, 0), (xb / 16, 0), (xb / 16, .4), (xa / 16, .4)], d)
         P.tube([M @ V3((x, y0 - .2, z)) for x, z in pts], 1.0, k, 6, vlen=8)
+    for x in xs:                                         # over the capitals
+        a, b = max(x0, x - 5.0), min(x1, x + 5.0); P.face([M @ V3(q) for q in ((a, y0, zc), (b, y0, zc), (b, y0, top), (a, y0, top))], [(a / 16, zc / 16), (b / 16, zc / 16), (b / 16, top / 16), (a / 16, top / 16)], d)
     for a, b in ((x0, x1),): P.face([M @ V3(q) for q in ((a, y0, top), (b, y0, top), (b, 8, top), (a, 8, top))], [(a / 16, 0), (b / 16, 0), (b / 16, .8), (a / 16, .8)], d)
 def coping(P, x0, x1, top, M=I): P.face([M @ V3(q) for q in ((x0, -.2, top), (x1, -.2, top), (x1, 12, top), (x0, 12, top))], [(x0 / 32, 0), (x1 / 32, 0), (x1 / 32, .375), (x0 / 32, .375)], small_mat(P, 1))
 def stones(P, pts, slot, M, w=4.6, y0=-1.6, y1=2.5, gap=.25, seed=1):
@@ -154,12 +156,20 @@ def _dragon():
     def snake(pts, w, h):                                # tapering round body along a line
         nonlocal H; q = smooth_path([(a, b, 0) for a, b in pts], 10); n = len(q)
         for i, c in enumerate(q): r = w * (1 - .55 * abs(2 * i / n - .7) ** 1.4); d = np.hypot(p.x - c.x, p.y - c.y); H = np.maximum(H, np.where(d < r, h * np.sqrt(np.clip(1 - (d / max(r, .01)) ** 2, 0, 1)), 0))
-    sp = [(16 + r * math.cos(a), 16 + r * math.sin(a)) for a, r in ((k * .52 + .6, 12.0 - k * .52) for k in range(17))]; snake(sp, 2.1, 1.5)
-    for k in range(2, 60, 3): a = k * .147 + .6; r = 12.0 - k * .147 * 1.0 + 2.0; c = (16 + r * math.cos(a), 16 + r * math.sin(a)); d = np.hypot(p.x - c[0], p.y - c[1]); H = np.maximum(H, np.where(d < .85, .9, 0))      # the comb along its back
-    h = sp[0]; snake([(h[0] - 1.5, h[1] - 1), (h[0] + .5, h[1] + 1.5), (h[0] - 1.0, h[1] + 4.0)], 2.6, 1.9); snake([(h[0], h[1] + 2), (h[0] + 2.4, h[1] + 4.2)], .9, 1.5); snake([(h[0] - 2, h[1] + 3), (h[0] - 4.2, h[1] + 4.0)], 1.0, 1.5)
-    d = np.hypot(X, Y); H = np.maximum(H, np.where(d < 3.0, 1.9 * np.sqrt(np.clip(1 - (d / 3.0) ** 2, 0, 1)), 0))
-    for sx in (-1, 1):
-        for sy in (-1, 1): snake([(16 + sx * 13.4, 16 + sy * 7.2), (16 + sx * 12.0, 16 + sy * 11.6), (16 + sx * 7.4, 16 + sy * 13.2), (16 + sx * 9.6, 16 + sy * 10.0)], 1.25, 1.1)
+    def ball(x, y, r, h, sq=1.0):
+        nonlocal H; d = np.hypot(p.x - x, (p.y - y) / sq) / r; H = np.maximum(H, np.where(d < 1, h * np.sqrt(np.clip(1 - d ** 2, 0, 1)), 0))
+    # tail in the middle, one and a half coils, then the neck bends back over them and the head looks at the pearl
+    C_ = [(16.5 + r * math.cos(a) * 1.04, 14.6 + r * math.sin(a)) for a, r in ((-1.2 + .42 * k, 2.6 + .52 * k) for k in range(19))]; neck = [(C_[-1][0] - 1.0, C_[-1][1] + 2.0), (13.0, 26.4), (8.6, 25.4), (6.8, 22.0), (9.0, 19.4)]; B = C_ + neck; q = smooth_path([(x, y, 0) for x, y in B], 14); n = len(q)
+    for i, c in enumerate(q): t = i / n; r = 1.0 + 1.55 * min(1, t * 1.7) * (1 - .25 * max(0, t - .8) * 5); ball(c.x, c.y, r, 1.1 + .55 * t + .16 * (1 if i % 7 < 4 else -1))      # rings of scales
+    for i in range(30, n - 20, 9):                        # comb on the outer side
+        c, d_ = q[i], (q[i + 1] - q[i - 1]).normalized(); o = V3((d_.y, -d_.x, 0)); t = i / n; w = 1.0 + 1.55 * min(1, t * 1.7); ball(c.x + o.x * (w + .2), c.y + o.y * (w + .2), .95, .9)
+    hx, hy = 10.4, 18.2; ball(hx, hy, 2.9, 2.3, .82); ball(hx + 2.7, hy - 1.0, 1.9, 2.0, .7); ball(hx + 2.4, hy - 2.4, 1.3, 1.4, .6); ball(hx + .4, hy + 1.0, .62, 2.7)      # skull, snout, jaw, eye
+    snake([(hx - 1.6, hy + 1.4), (hx - 4.0, hy + 3.4), (hx - 3.4, hy + 6.6)], .95, 1.9); snake([(hx - 2.2, hy + .2), (hx - 5.2, hy + .6), (hx - 6.8, hy + 3.0)], .8, 1.7); snake([(hx + 4.2, hy - .4), (hx + 6.4, hy + 1.6), (hx + 5.4, hy + 3.4)], .45, 1.5)      # horns, whisker
+    for cx, cy, an in ((24.6, 22.4, .7), (25.4, 8.2, -.6), (7.4, 6.4, -2.4), (5.6, 14.0, 3.0)):      # four legs with three claws each
+        u = (math.cos(an), math.sin(an)); snake([(cx - u[0] * 3.6, cy - u[1] * 3.6), (cx - u[0] * 1.2 + u[1], cy - u[1] * 1.2 - u[0]), (cx, cy)], 1.35, 1.6)
+        for w in (-.75, 0, .75): snake([(cx, cy), (cx + 2.3 * math.cos(an + w), cy + 2.3 * math.sin(an + w)), (cx + 3.4 * math.cos(an + w * 1.5), cy + 3.4 * math.sin(an + w * 1.5))], .6, 1.3)
+    ball(16.4, 21.4, 1.9, 2.0)                            # the pearl
+    for sx, sy in ((1, 1), (1, -1), (-1, -1), (-1, 1)): snake([(16 + sx * 13.6, 16 + sy * 9.4), (16 + sx * 12.9, 16 + sy * 12.9), (16 + sx * 9.4, 16 + sy * 13.6)], .85, 1.0)
     e = 16 - np.maximum(np.abs(X), np.abs(Y)); H = np.maximum(H, 1.3 * np.clip(1 - np.abs(e - 1.0) / 1.0, 0, 1)); return p, H
 _dr = []
 def emblem(P, x, z, M=I):
@@ -167,7 +177,7 @@ def emblem(P, x, z, M=I):
     if not _dr: _dr.append(_dragon())
     p, H = _dr[0]
     def make(): t = p.noise(2.0) * .5 + p.noise(.7) * .4; k = np.clip(H / 1.6, 0, 1)[..., None]; c = np.array((22, 44, 104.)) * (1 - k) + np.array((74, 136, 224.)) * k; return material("mir_dragon", c * (1 + .14 * t)[..., None], .6, normal=H * 8 + t * .4)
-    s = own(P, "mir_dragon", make); n = 32; N = H.shape[0]; at = lambda u: min(N - 1, int(u / 32 * N)); P.box(x - 16.4, x + 16.4, -.9, 2, z - 16.4, z + 16.4, .5, framestone(P), "x", 16, M=M)
+    s = own(P, "mir_dragon", make); n = 40; N = H.shape[0]; at = lambda u: min(N - 1, int(u / 32 * N)); P.box(x - 16.4, x + 16.4, -.9, 2, z - 16.4, z + 16.4, .5, framestone(P), "x", 16, M=M)
     rows = [[M @ V3((x - 16 + 32 * i / n, -1.0 - 1.5 * float(H[at(32 * j / n)][at(32 * i / n)]), z - 16 + 32 * j / n)) for i in range(n + 1)] for j in range(n + 1)]; P.grid(rows, [[(i / n, j / n) for i in range(n + 1)] for j in range(n + 1)], s)
 def doorway(P, x, z, M=I, seed=1, depth=30.0, back=True):
     """round arched way 32 wide, 46 high in the middle, frame of stones; hole: door_hole"""

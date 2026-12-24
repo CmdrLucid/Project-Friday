@@ -39,6 +39,8 @@ def build(g):
             if kd == "g":                                                        # grating over a shaft: bars
                 for a, b, c, d in rects(L):
                     for i in range((c - a) * 4): F.box(16 * a + 4 * i + 1, 16 * a + 4 * i + 3, -16 * d, -16 * b, h - .5, h + 1.0, .3, K.ring_mat(F), "y", 16)
+    def inner(o, line, a, b):                               # openings of what hangs on this face
+        return [(K.window_hole if k == "win" else K.niche_hole if k == "niche" else K.vent_hole, t - a if o == "N" else b - t, z if k != "vent" else z - 7) for k, q, ln, t, z in D["decor"] if q == o and ln == line and a <= t <= b and k in ("win", "niche", "vent")]
     # sides of steps and blocks, with the kerb of the floor above
     runs = {}
     for (x, y), z in ground.items():
@@ -60,9 +62,9 @@ def build(g):
             a, b = 16 * L[i], 16 * L[j] + 16; k = 16 * ln; n = b - a; o, an, ph = {"S": ((a, -k), 0, a), "E": ((k, -b), math.pi / 2, -b), "N": ((b, -k), math.pi, -b), "W": ((k, -a), -math.pi / 2, a)}[side]; M = T_((o[0], o[1], 0)) @ Rz(an); dense = z - zb < 17 or kd == "b" and z - zb < 49 and ROOM != 783
             hole = side in ("N", "W") and any((c, ln - 1) in ways if side == "N" else (ln - 1, c) in ways for c in L[i:j + 1])
             gates = [(8 * (min(q) + max(q)) + 8, e) for e in D["exits"] if not e["stairs"] and e["side"] == {"S": "N", "E": "W"}.get(side) for q in [[c[0] if side == "S" else c[1] for c in e["cells"]]] if e["cells"][0][1 if side == "S" else 0] == ln and a <= 8 * (min(q) + max(q)) + 8 <= b and z > e["z"] + 40]; gates = [(t - a if side == "S" else b - t, e) for t, e in gates]
-            K.drop(F, n, zb, z, M, ROOM, dense, ph, not (dense and kd == "s"), [K.door_hole(t, e["z"]) for t, e in gates]); [K.doorway(F, t, float(e["z"]), M, e["to"]) for t, e in gates]
+            K.drop(F, n, zb, z, M, ROOM, dense, ph, not (dense and kd == "s"), [K.door_hole(t, e["z"]) for t, e in gates] + [f(t, h) for f, t, h in inner({"S": "N", "E": "W"}.get(side), ln, a, b)]); [K.doorway(F, t, float(e["z"]), M, e["to"]) for t, e in gates]
             if not ins: K.quad(F, 0, n, DEEP, zb, .2, K.dark(F), M)      # nobody looks in under the floor
-            if kd == "s" and ins and z - zb > 24: K.kerb(F, n, z, M, L[i], 0 if side in "SN" else 0, 0)
+            if kd == "s" and ins and (z - zb > 24 or {"S": (L[i], ln), "E": (ln, L[i]), "N": (L[i], ln - 1), "W": (ln - 1, L[i])}[side] in BAS): K.kerb(F, n, z, M, L[i], 0 if side in "SN" else 0, 0)
             i = j + 1
     # ways down: a dark opening under the floor on the side he leaves by, a board in the hole
     for e in D["exits"]:
@@ -79,7 +81,6 @@ def build(g):
         a, b, c, d = D["bridge"]; n = (d - b) * 2; z = 16.0 * 3
         for i in range(n): y = -16 * b - 8 * i; F.box(16 * a - 2, 16 * c + 2, y - 7.7, y - .3, z - 2.6, z + .1, .5, K.board(F), "x", 32, off=(i % 4 / 4, i * .37 % 1)); [F.blob((x, y - 4, z + .1), .55, K.blade(F), (1, 1, .5), 6, 3) for x in (16 * a + 1, 16 * c - 1)]
         for x in (16 * a + 3, 16 * c - 3): F.box(x - 1.6, x + 1.6, -16 * d, -16 * b, z - 6, z - 2.7, .4, K.board_dark(F), "y", 32); [F.box(x - 1.5, x + 1.5, y - 1.5, y + 1.5, DEEP + 90, z - 5, .4, K.board_dark(F), "z", 32) for y in (-16 * d + 4,)]
-    if D.get("table"): x, y = D["table"]; K.steps(F, 16 * x, 16 * y, 16 * x + 16, 16 * y + 16, 32.0 if ROOM != 775 else 26.0, 16.0, "x")
     for l in D["ladders"]: dx, dy = l["dir"]; an = 0 if dy < 0 else math.pi / 2; K.ladder(F, T_((l["x"] - dx * .6, -l["y"] + dy * .6, 0)) @ Rz(an), l["low"], l["top"])
     for x, y in D["pads"]: K.pad(F, 16 * x + 8, -16 * y - 8, H[(x, y)])
     for i, (k, x, y, z) in enumerate(D["litter"]): (K.pebbles if k == "pebbles" else K.skull if k == "skull" else K.bones)(F, x, -y, z, ROOM * 40 + i)
@@ -93,9 +94,8 @@ def build(g):
     def hang(P, L, M, X, seed):
         for i, (k, o, line, t, z) in enumerate(L):
             x = X(t)
-            if k == "win": K.quad(P, x - 13, x + 13, z - 21, z + 14, -.9, K.dark(P), M) if P is F else None; K.window(P, x, z, M if P is not F else M @ T_((0, -1.2, 0)), seed + i)
-            elif k == "nic": pass
-            elif k == "niche": K.niche(P, x, z, M if P is not F else M @ T_((0, -.6, 0)))
+            if k == "win": K.window(P, x, z, M, seed + i)
+            elif k == "niche": K.niche(P, x, z, M)
             elif k == "sign": K.sign(P, x, z, M, seed + i)
             elif k == "emblem": K.emblem(P, x, z, M)
             elif k == "vent": K.vent(P, x, z - 7, M)
