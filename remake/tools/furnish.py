@@ -10,6 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); LS = os.path.join(HERE, "..",
 import numpy as np
 import roomdata as rd, romrender, roomgraph, room_talk, outdoor_room
 from town_rooms_data import R as ROOMS
+import castle_rooms_data as castle      # Mercator castle: rooms of any outline, several floors
+ROOMS = {**ROOMS, **castle.R}
 ROM = os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md"); ROMB = open(ROM, "rb").read(); w16 = lambda a: ROMB[a] << 8 | ROMB[a + 1]; OUT = os.path.join(HERE, "..", "godot", "rooms"); _c = {}
 T = {  # name: (room, x0, y0, x1, y1 in the picture, model, how)   how: W / N = on that wall, T = stands on something, F = on the floor
  "note_N": (616, 144, 67, 152, 78, "massan_deco/Paper_Note", "N"), "note_W": (616, 56, 67, 64, 78, "massan_deco/Paper_Note", "W"), "big_N": (668, 281, 121, 295, 142, "room_things/Note_Framed", "N"), "big_W": (668, 153, 146, 167, 166, "room_things/Note_Framed", "W"),
@@ -23,11 +25,18 @@ T = {  # name: (room, x0, y0, x1, y1 in the picture, model, how)   how: W / N = 
  "glass_N": (613, 154, 17, 168, 60, "wall_openings/Window_Stained", "N"), "cand_N": (613, 175, 32, 191, 64, "lamps/Candelabra", "N"),
  "plates": (616, 169, 97, 183, 111, "room_things/Plates", "T"), "blue": (616, 186, 96, 191, 110, "room_things/Bottle_Tall", "T"), "flower": (616, 32, 81, 40, 104, "massan_deco/Flower_Vase", "T"), "flask": (616, 48, 84, 56, 97, "massan_deco/Flask_Blue", "T"),
  "frame": (616, 58, 82, 69, 95, "town_furniture/Jewel_Frame", "T"), "box": (622, 90, 116, 103, 127, "town_furniture/Wood_Box", "T"), "jar": (616, 159, 129, 177, 159, "room_things/Jar_Olive", "F")}
-HIGH = {"Paper_Note": 8, "Note_Framed": 17, "Note_Framed_Red": 17, "Vent_Strip": 9, "Vent_Grid": 19, "Window_House": 31, "Window_Three": 29, "Window_Low": 14, "Landscape": 22, "Tapestry": 30, "Wall_Lantern": 20, "Window_Shop": 31, "Axes_Crossed": 35, "Spear_Rack_Wall": 57, "Nail_Board": 20, "Sun_Cloth": 32, "Window_Stained": 40, "Candelabra": 22, "Plates": 3, "Bottle_Tall": 13, "Flower_Vase": 16, "Flask_Blue": 11, "Jewel_Frame": 10, "Wood_Box": 7, "Jar_Olive": 21}
+CASTLE = {  # the castle's own pictures, places in the whole picture (rulers of rom_picture.py); looked for only there
+ "jewel_W": (59, 981, 259, 995, 275, "lamps/Lamp_Jewel", "W"), "jewel_N": (59, 1184, 306, 1198, 322, "lamps/Lamp_Jewel", "N"), "paint_W": (59, 960, 265, 1008, 326, "wall_things/Painting", "W"), "paint_N": (59, 1168, 312, 1216, 374, "wall_things/Painting", "N"), "paint_s": (51, 1072, 248, 1105, 303, "wall_things/Painting", "W"),
+ "arch_W": (98, 1058, 210, 1071, 255, "wall_openings/Window_Arched", "W"), "arch_N": (88, 1216, 169, 1232, 216, "wall_openings/Window_Arched", "N"), "wcand_W": (78, 1028, 295, 1040, 312, "lamps/Wall_Candles", "W"), "wcand_N": (78, 1248, 256, 1259, 272, "lamps/Wall_Candles", "N"), "tail_W": (78, 1089, 248, 1104, 277, "wall_things/Banner_Tail", "W"), "tail_N": (78, 1232, 233, 1247, 262, "wall_things/Banner_Tail", "N"),
+ "kwin_N": (68, 1200, 152, 1215, 180, "wall_openings/Window_Slit", "N"), "kwin_W": (67, 1152, 193, 1167, 219, "wall_openings/Window_Slit", "W"), "spic_N": (67, 1264, 201, 1278, 221, "wall_things/Picture_Small", "N"), "pan_W": (68, 1155, 175, 1164, 201, "wall_things/Pan", "W"), "pan_N": (68, 1187, 168, 1198, 191, "wall_things/Pan", "N")}
+HIGH = {"Paper_Note": 8, "Note_Framed": 17, "Note_Framed_Red": 17, "Vent_Strip": 9, "Vent_Grid": 19, "Window_House": 31, "Window_Three": 29, "Window_Low": 14, "Landscape": 22, "Tapestry": 30, "Wall_Lantern": 20, "Window_Shop": 31, "Axes_Crossed": 35, "Spear_Rack_Wall": 57, "Nail_Board": 20, "Sun_Cloth": 32, "Window_Stained": 40, "Candelabra": 22, "Plates": 3, "Bottle_Tall": 13, "Flower_Vase": 16, "Flask_Blue": 11, "Jewel_Frame": 10, "Wood_Box": 7, "Jar_Olive": 21, "Lamp_Jewel": 18, "Painting": 40, "Window_Arched": 37, "Wall_Candles": 13, "Banner_Tail": 24, "Window_Slit": 22, "Picture_Small": 16, "Pan": 25}
 KEEP = {"plates": .55, "jar": .55, "glass_N": .6, "cand_N": .6, "sun_W": .8}; SIZE = {"Landscape": 1.15, "Tapestry": 1.0}
 HALL = {"Glass_Cabinet": ("town_furniture", 48), "Bookcase": ("town_furniture", 48), "Drawers": ("town_furniture", 32), "Low_Box": ("town_furniture", 16), "Drawers_Books": ("town_furniture", 48), "Table": ("town_furniture", 14), "Bookcase_Long": ("town_furniture", 48), "Bookcase_Tall": ("town_furniture", 64), "Hearth": ("town_furniture", 32), "Oven": ("town_furniture", 32),
         "Table_Long": ("town_furniture", 14), "Table_Small": ("town_furniture", 14), "Bench": ("town_furniture", 14), "Bed": ("town_furniture", 13), "Shop_Counter": ("town_furniture", 16), "Table_Cloth": ("town_furniture", 15), "Stool": ("small_things", 14), "Sideboard": ("castle_furniture", 32), "Bookcase_Castle": ("castle_furniture", 80), "Table_Gold": ("castle_furniture", 16), "Dressing_Table": ("castle_furniture", 20)}
 WIDE = {"Glass_Cabinet": 32, "Bookcase": 16, "Drawers": 48, "Low_Box": 32, "Drawers_Books": 64, "Table": 48, "Bookcase_Long": 64, "Bookcase_Tall": 32, "Hearth": 48, "Oven": 48, "Table_Long": 64, "Table_Small": 32, "Bench": 48, "Bed": 32, "Shop_Counter": 96, "Table_Cloth": 32, "Stool": 16, "Sideboard": 32, "Bookcase_Castle": 64, "Table_Gold": 48, "Dressing_Table": 32}
+for k, (w, deep) in {"Armchair": (32, 31), "Banquet_Laid": (128, 16), "Bed_Castle": (32, 14), "Bed_Grand": (48, 16), "Bed_Guard": (32, 14), "Dresser": (48, 32), "Fireplace_Clock": (32, 32), "Kitchen_Counter": (64, 16), "Library_Shelf": (80, 80), "Nightstand": (32, 17), "Plate_Cupboard": (32, 64), "Sideboard_Low": (32, 16), "Sofa_Castle": (64, 30), "Spear_Rack_Long": (48, 48),
+                      "Table_Gold_Side": (48, 16), "Wardrobe_Castle": (32, 64), "Wardrobe_Grand": (80, 80), "Grill": (48, 22), "Stove": (48, 17), "Hotplate": (32, 17), "Plank_Crate": (48, 16), "Grand_Piano": (48, 30), "Stool_Castle": (16, 15)}.items(): WIDE[k] = w; HALL[k] = ("castle_furniture", deep)
+WIDE.update(Table_Laid=64, Wardrobe=32); HALL.update(Table_Laid=("town_furniture", 14), Wardrobe=("town_furniture", 48))
 SAYS = {672: {0: ["0352", "0353"]}, 676: {0: ["05AA"]}, 694: {0: ["05E0"]}}      # speakers whose script starts a small game (balls, training, tidying jars): the games are not built yet, they say what fits without one
 YAW = {"S": 0, "E": 90, "N": 180, "W": 270}
 WARE = {192: ("ekeeke", "massan_items/EkeEke", .85), 201: ("steel_breast", "steel_breast/Steel_Breast", 1), 209: ("awakening", "massan_items/Book_Awakening", 1), 210: ("detox_grass", "room_things/Detox_Grass", .85), 211: ("gaia_statue", "room_things/Gaia_Statue", .8), 212: ("golden_statue", "room_things/Golden_Statue", .75),
@@ -47,6 +56,8 @@ def pic(n):
 
 def find(n):
     im, U0, V0, cells = pic(n); H, W = im.shape; F = []
+    if n in castle.R and "jewel_W" not in T:
+        for k, (r, x0, y0, x1, y1, m, how) in CASTLE.items(): _, u, v, _ = pic(r); T[k] = (r, x0 - u, y0 - v, x1 - u, y1 - v, m, how)
     for name, (r, x0, y0, x1, y1, m, how) in T.items():
         s = pic(r)[0][y0:y1, x0:x1]; h, w = s.shape; mk = s > 0
         for y in range(y0 % 8 - 8, H, 8):
@@ -83,7 +94,7 @@ def folk_in(n, J, cells, beds=(), base=0, stage=None):
     return wares, chests, lifts
 
 def furnish(n):
-    d = ROOMS[n]; a, b, c, e = d["inner"]; X0, Y0, X1, Y1 = 16 * a, 16 * b, 16 * c + 16, 16 * e + 16; base = d.get("base", 0); J = {"note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand", "title": d["title"], "shell": "town_rooms/Room%d" % n, "inner": [X0, Y0, X1, Y1], "dist": d.get("dist", 15.5), "town": d["town"]}
+    d = ROOMS[n]; a, b, c, e = d["inner"]; X0, Y0, X1, Y1 = 16 * a, 16 * b, 16 * c + 16, 16 * e + 16; base = d.get("base", 0); J = {"note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand", "title": d["title"], "shell": "%s/Room%d" % (d.get("shell", "town_rooms"), n), "inner": [X0, Y0, X1, Y1], "dist": d.get("dist", 15.5), "town": d["town"]}
     if base: J["lower"] = 16 * base
     pcs = []; boxes = []; solid = {}; beds = []
     for f in d.get("F", []):
@@ -102,7 +113,19 @@ def furnish(n):
     for k, name, x, y in keep:
         r, x0, y0, x1, y1, m, how = T[name]; U = x + (x1 - x0) / 2 + U0 - 1184; mm = m.split("/")[1]; h = HIGH[mm]; size = SIZE.get(mm, 1)
         if how in "NW":
-            V = y + (y1 - y0) / 2 + V0; gx, gy = (X0, X0 - U) if how == "W" else (U + Y0, Y0); z = (gx + gy) / 2 + 192 - V - 16 * base - h * size / 2
+            V = y + (y1 - y0) / 2 + V0
+            if "area" in d:                                  # castle: any wall that is seen there; the one in front counts
+                best = None
+                for run, (sd, ln, a_, b_, lo, hi, *_) in list(enumerate(castle.walls(d))) + [(-1, q) for q in castle.risers(d) if q[5] - q[4] > 4]:      # -1: below a gallery, that wall never fades
+                    if sd != how: continue
+                    gx, gy = (16 * ln, 16 * ln - U) if how == "W" else (U + 16 * ln, 16 * ln); t = gy if how == "W" else gx; z = (gx + gy) / 2 + 192 - V - 16 * base - h * size / 2; lo, hi = 16 * (lo - base), 16 * (hi - base) + 80
+                    if 16 * a_ <= t <= 16 * b_ + 16 and lo + 4 < z and z + h * size < hi and (best is None or gx + gy > best[0]): best = (gx + gy, gx, gy, z, run)
+                if best is None: lost.append(name); continue
+                _, gx, gy, z, run = best; o = {"file": m + ".glb", "x": round(gx + (.6 if how == "W" else 0), 1), "y": round(gy + (.6 if how == "N" else 0), 1), "z": round(z, 1), "yaw": 90 if how == "W" else 0, **({"wall": "r%d" % run} if run >= 0 else {})}
+                if name == "paint_s": o["stretch"] = [.68, 1, 1]
+                if not any(max(p, gx - 6) < min(r_, gx + 6) and max(q, gy - 6) < min(s, gy + 6) and z + h * size < hh for p, q, r_, s, hh in boxes): pcs.append(o)
+                continue
+            gx, gy = (X0, X0 - U) if how == "W" else (U + Y0, Y0); z = (gx + gy) / 2 + 192 - V - 16 * base - h * size / 2
             if not (Y0 - 4 < gy < Y1 + 4 and X0 - 4 < gx < X1 + 4): lost.append(name); continue
             if any(max(p, gx - 6) < min(r_, gx + 6) and max(q, gy - 6) < min(s, gy + 6) and z + h * size < hh for p, q, r_, s, hh in boxes): continue      # hidden behind furniture: does not happen in the drawing
             o = {"file": m + ".glb", "x": round(gx + (.4 if how == "W" else 0), 1), "y": round(gy + (.4 if how == "N" else 0), 1), "z": round(max(0, min(z, 79 - h * size)), 1), "yaw": 90 if how == "W" else 0, "wall": how}
@@ -127,14 +150,17 @@ def furnish(n):
         cx, cy = X0, Y0 + 64; pcs += [{"file": "massan_household/Angel_Stage.glb", "x": X0 + 8.2, "y": cy, "z": 16, "yaw": 90}, {"file": "massan_angel/Angel_Statue.glb", "x": X0 + 9.5, "y": cy, "z": 32.1, "yaw": 90}, {"file": "town_furniture/Altar.glb", "x": X0 + 40, "y": cy, "z": 16, "yaw": 90}, {"file": "town_furniture/Pew.glb", "x": X0 + 136, "y": Y0 + 8, "yaw": 0}]
         pcs += [{"file": "wall_things/Gold_Crest.glb", "x": X0 + .5, "y": cy + s * 44, "z": 34, "yaw": 90, "wall": "W"} for s in (-1, 1)] + [{"file": "lamps/Candle_Dish.glb", "x": X0 + 12, "y": cy + s * 22, "z": 16.1, "yaw": 90, "size": 1.3} for s in (-1, 1)]
     J["pieces"] = pcs
+    if "area" in d: J["runs"] = [[sd, 16 * ln, 16 * a_, 16 * b_ + 16] for sd, ln, a_, b_, *_ in castle.walls(d)]
     # ---- ways
     def rect(o, z0=0):
         s, p, q = o[:3]; u, v = 16 * p + 1, 16 * q + 15; return {"E": ([X1 + 10, u - 3, 30, v - u + 6], [1, 0], [X1 + 24, (u + v) / 2]), "W": ([X0 - 40, u - 3, 30, v - u + 6], [-1, 0], [X0 - 24, (u + v) / 2]), "S": ([u - 3, Y1 + 10, v - u + 6, 30], [0, 1], [(u + v) / 2, Y1 + 24]), "N": ([u - 3, Y0 - 40, v - u + 6, 30], [0, -1], [(u + v) / 2, Y0 - 24])}[s]
     if "out" in d:
         r_, dr, at = rect(d["out"]); J["out"] = {"rect": r_, "dir": dr, "scene": "res://route.tscn"}; J["in"] = {"at": at, "dir": [-dr[0], -dr[1]], "passes": 24}
+    if "gate" in d:
+        g = d["gate"]; q = g["zone"]; J["out"] = {"rect": [q[0], q[1], q[2] - q[0], q[3] - q[1]], "z": [g["z"] - 8, g["z"] + 12], "dir": [-g["dir"][0], -g["dir"][1]], "scene": "res://route.tscn", "run": next(k for k, r in enumerate(J["runs"]) if r[0] == g["side"] and r[1] == g["line"] and r[2] <= g["mid"] <= r[3])}; J["in"] = {"at": list(g["at"]), "z": g["z"], "dir": list(g["dir"]), "passes": 16}
     if d.get("ways"):
-        J["ways"] = [{"rect": [w["zone"][0], w["zone"][1], w["zone"][2] - w["zone"][0], w["zone"][3] - w["zone"][1]], "z": list(w.get("zz", (-6, 6))), "dir": [-w["dir"][0], -w["dir"][1]], "room": w["room"]} for w in d["ways"]]
-        J["arrive"] = {"room%d" % w["room"]: {"at": [8 * int(w["at"][0] // 8), 8 * int(w["at"][1] // 8)], "z": w["z"], "dir": list(w["dir"]), "passes": 16} for w in d["ways"]}
+        J["ways"] = [{**({"twin": "b"} if w.get("twin") else {}), "rect": [w["zone"][0], w["zone"][1], w["zone"][2] - w["zone"][0], w["zone"][3] - w["zone"][1]], "z": list(w.get("zz", (-6, 6))), "dir": [-w["dir"][0], -w["dir"][1]], "room": w["room"]} for w in d["ways"]]
+        J["arrive"] = {"room%d%s" % (w["room"], "b" if w.get("twin") else ""): {"at": [8 * int(w["at"][0] // 8), 8 * int(w["at"][1] // 8)], "z": w["z"], "dir": list(w["dir"]), "passes": 16} for w in d["ways"]}
         if "in" not in J: J["in"] = next(iter(J["arrive"].values()))
     cells = pic(n)[3]; wares, chests, lifts = folk_in(n, J, cells, beds, base)
     if "fall" in d: J["fall"] = d["fall"]; J["hole"] = d["hole"]                          # RoomFallDestination $00A1A8: 626 -> 625 -> 612, through the shaft of the lighthouse

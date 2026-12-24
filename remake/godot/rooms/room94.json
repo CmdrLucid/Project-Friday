@@ -1,0 +1,253 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The guests' floor",
+ "shell": "castle_rooms/Room94",
+ "inner": [
+  48,
+  32,
+  176,
+  496
+ ],
+ "dist": 18,
+ "town": 630,
+ "lower": 32,
+ "runs": [
+  [
+   "E",
+   176,
+   32,
+   496
+  ],
+  [
+   "N",
+   32,
+   48,
+   176
+  ],
+  [
+   "S",
+   496,
+   48,
+   176
+  ],
+  [
+   "W",
+   48,
+   32,
+   496
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    48,
+    116,
+    64,
+    34
+   ],
+   "z": [
+    -40,
+    -8
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 86
+  },
+  {
+   "rect": [
+    181,
+    128,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 103
+  },
+  {
+   "rect": [
+    181,
+    336,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 96
+  },
+  {
+   "rect": [
+    18,
+    256,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 98
+  },
+  {
+   "rect": [
+    18,
+    400,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 97
+  }
+ ],
+ "arrive": {
+  "room86": {
+   "at": [
+    80,
+    88
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  },
+  "room103": {
+   "at": [
+    152,
+    144
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  },
+  "room96": {
+   "at": [
+    152,
+    352
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  },
+  "room98": {
+   "at": [
+    72,
+    272
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  },
+  "room97": {
+   "at": [
+    72,
+    416
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   80,
+   88
+  ],
+  "z": 0,
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Blond.glb",
+   "x": 56,
+   "y": 272,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 104,
+   "y": 88,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 2,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Woman_Blond.glb",
+   "x": 56,
+   "y": 272,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "049E"
+   ]
+  }
+ },
+ "still": 0.3,
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Armchair.glb", "x": 56.0, "y": 368.0, "yaw": 90},
+  {"file": "wall_openings/Window_Arched.glb", "x": 88.0, "y": 32.6, "z": 17.0, "yaw": 0, "wall": "r1"},
+  {"file": "wall_openings/Window_Arched.glb", "x": 136.0, "y": 32.6, "z": 17.0, "yaw": 0, "wall": "r1"},
+  {"file": "wall_things/Painting.glb", "x": 48.6, "y": 88.0, "z": 8.5, "yaw": 90, "wall": "r3"},
+  {"file": "wall_things/Painting.glb", "x": 48.6, "y": 79.5, "z": 8.2, "yaw": 90, "wall": "r3", "stretch": [0.68, 1, 1]},
+  {"file": "wall_things/Painting.glb", "x": 48.6, "y": 95.5, "z": 8.2, "yaw": 90, "wall": "r3", "stretch": [0.68, 1, 1]},
+  {"file": "lamps/Brazier_Tall.glb", "x": 58, "y": 42, "z": 0, "yaw": 0}]
+}

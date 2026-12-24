@@ -1,0 +1,309 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Upstairs in the castle",
+ "shell": "castle_rooms/Room86",
+ "inner": [
+  16,
+  112,
+  432,
+  352
+ ],
+ "dist": 19,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   256,
+   112,
+   256
+  ],
+  [
+   "E",
+   432,
+   256,
+   352
+  ],
+  [
+   "N",
+   256,
+   16,
+   192
+  ],
+  [
+   "N",
+   256,
+   256,
+   432
+  ],
+  [
+   "N",
+   112,
+   192,
+   256
+  ],
+  [
+   "S",
+   352,
+   16,
+   432
+  ],
+  [
+   "W",
+   16,
+   256,
+   352
+  ],
+  [
+   "W",
+   192,
+   112,
+   256
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    192,
+    96,
+    64,
+    36
+   ],
+   "z": [
+    64,
+    100
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 94
+  },
+  {
+   "rect": [
+    48,
+    226,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 85
+  },
+  {
+   "rect": [
+    368,
+    226,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 88
+  },
+  {
+   "rect": [
+    48,
+    357,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 59
+  },
+  {
+   "twin": "b",
+   "rect": [
+    368,
+    357,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 59
+  }
+ ],
+ "arrive": {
+  "room94": {
+   "at": [
+    224,
+    152
+   ],
+   "z": 64,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  },
+  "room85": {
+   "at": [
+    64,
+    280
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  },
+  "room88": {
+   "at": [
+    384,
+    280
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  },
+  "room59": {
+   "at": [
+    64,
+    328
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  },
+  "room59b": {
+   "at": [
+    384,
+    328
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   224,
+   152
+  ],
+  "z": 64,
+  "dir": [
+   0,
+   1
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Red.glb",
+   "x": 64,
+   "y": 264,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 2
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 184,
+   "y": 280,
+   "z": 16,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 264,
+   "y": 280,
+   "z": 16,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 64,
+   "y": 328,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 2,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Woman_Red.glb",
+   "x": 384,
+   "y": 264,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 2
+  }
+ ],
+ "talk": {
+  "2": {
+   "lines": [
+    "0444"
+   ]
+  },
+  "0": {
+   "lines": [
+    "043C"
+   ]
+  },
+  "1": {
+   "lines": [
+    "0440"
+   ]
+  }
+ },
+ "still": 0.3,
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Table_Gold_Side.glb", "x": 24.0, "y": 328.0, "yaw": 90},
+  {"file": "wall_things/Painting.glb", "x": 312.0, "y": 256.6, "z": 25.0, "yaw": 0, "wall": "r3"},
+  {"file": "wall_things/Painting.glb", "x": 136.0, "y": 256.6, "z": 25.0, "yaw": 0, "wall": "r2"},
+  {"file": "lamps/Brazier_Tall.glb", "x": 24, "y": 264, "z": 0, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 184, "y": 264, "z": 16, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 264, "y": 264, "z": 16, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 424, "y": 264, "z": 0, "yaw": 0}]
+}

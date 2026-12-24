@@ -1,0 +1,119 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "A maid's room",
+ "shell": "castle_rooms/Room67",
+ "inner": [
+  48,
+  16,
+  176,
+  144
+ ],
+ "dist": 14.5,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   176,
+   16,
+   144
+  ],
+  [
+   "N",
+   16,
+   48,
+   176
+  ],
+  [
+   "S",
+   144,
+   48,
+   176
+  ],
+  [
+   "W",
+   48,
+   16,
+   144
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    181,
+    80,
+    25,
+    16
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 65
+  }
+ ],
+ "arrive": {
+  "room65": {
+   "at": [
+    152,
+    88
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   152,
+   88
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Cook.glb",
+   "x": 72,
+   "y": 56,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0462",
+    "0463"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Bed_Guard.glb", "x": 72.0, "y": 32.0, "yaw": 90},
+  {"file": "castle_furniture/Nightstand.glb", "x": 56.0, "y": 56.0, "yaw": 90, "stretch": [0.5, 1, 1]},
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 56.0, "y": 88.0, "yaw": 90, "stretch": [0.75, 0.7, 1.0]},
+  {"file": "town_furniture/Wardrobe.glb", "x": 56.0, "y": 128.0, "yaw": 90},
+  {"file": "town_furniture/Table.glb", "x": 128.0, "y": 96.0, "yaw": 0, "stretch": [0.667, 1, 1]},
+  {"file": "town_furniture/Bench.glb", "x": 152.0, "y": 24.0, "yaw": 0},
+  {"file": "wall_openings/Window_Slit.glb", "x": 48.6, "y": 72.5, "z": 35.2, "yaw": 90, "wall": "r3"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 48.6, "y": 40.5, "z": 35.2, "yaw": 90, "wall": "r3"},
+  {"file": "wall_things/Picture_Small.glb", "x": 103.0, "y": 16.6, "z": 32.5, "yaw": 0, "wall": "r1"},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 61, "y": 98.1, "z": 33.7, "yaw": 63},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 56, "y": 88, "z": 33.6, "yaw": 0},
+  {"file": "massan_deco/Bowl.glb", "x": 56, "y": 108, "z": 33.6, "yaw": 0}]
+}

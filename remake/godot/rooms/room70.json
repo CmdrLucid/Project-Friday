@@ -1,0 +1,161 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Behind the kitchen",
+ "shell": "castle_rooms/Room70",
+ "inner": [
+  16,
+  80,
+  208,
+  304
+ ],
+ "dist": 17,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   208,
+   80,
+   304
+  ],
+  [
+   "N",
+   224,
+   16,
+   160
+  ],
+  [
+   "N",
+   80,
+   160,
+   208
+  ],
+  [
+   "S",
+   304,
+   16,
+   208
+  ],
+  [
+   "W",
+   16,
+   224,
+   304
+  ],
+  [
+   "W",
+   160,
+   80,
+   224
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    213,
+    96,
+    25,
+    32
+   ],
+   "z": [
+    72,
+    92
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 85
+  },
+  {
+   "rect": [
+    213,
+    256,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 68
+  }
+ ],
+ "arrive": {
+  "room85": {
+   "at": [
+    184,
+    112
+   ],
+   "z": 80,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  },
+  "room68": {
+   "at": [
+    184,
+    272
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   184,
+   112
+  ],
+  "z": 80,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 64,
+   "y": 296,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0472"
+   ]
+  }
+ },
+ "still": 0.35,
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Drawers.glb", "x": 112.0, "y": 240.0, "yaw": 0, "stretch": [1.333, 0.5, 2.0]},
+  {"file": "wall_openings/Window_Slit.glb", "x": 16.6, "y": 248.5, "z": 35.2, "yaw": 90, "wall": "r4"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 16.6, "y": 280.5, "z": 35.2, "yaw": 90, "wall": "r4"},
+  {"file": "lamps/Wall_Candles.glb", "x": 160.6, "y": 182.0, "z": 69.0, "yaw": 90, "wall": "r5"},
+  {"file": "lamps/Wall_Candles.glb", "x": 160.6, "y": 198.0, "z": 69.0, "yaw": 90, "wall": "r5"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 55.5, "y": 224.6, "z": 34.8, "yaw": 0, "wall": "r1"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 87.5, "y": 224.6, "z": 34.8, "yaw": 0, "wall": "r1"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 119.5, "y": 224.6, "z": 34.8, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Wall_Candles.glb", "x": 181.5, "y": 80.6, "z": 100.2, "yaw": 0, "wall": "r2"},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 136.5, "y": 228.5, "z": 16.1, "yaw": 63},
+  {"file": "town_furniture/Pot_Big.glb", "x": 100, "y": 240, "z": 16, "yaw": 0},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 134, "y": 236, "z": 16, "yaw": 0},
+  {"file": "room_things/Jar_Olive.glb", "x": 122, "y": 246, "z": 16, "yaw": 0}]
+}

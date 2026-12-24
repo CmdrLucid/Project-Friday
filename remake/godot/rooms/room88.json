@@ -1,0 +1,240 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The study",
+ "shell": "castle_rooms/Room88",
+ "inner": [
+  32,
+  32,
+  320,
+  240
+ ],
+ "dist": 18,
+ "town": 630,
+ "lower": 16,
+ "runs": [
+  [
+   "E",
+   320,
+   32,
+   240
+  ],
+  [
+   "N",
+   160,
+   32,
+   48
+  ],
+  [
+   "N",
+   224,
+   32,
+   48
+  ],
+  [
+   "N",
+   32,
+   48,
+   320
+  ],
+  [
+   "N",
+   48,
+   32,
+   48
+  ],
+  [
+   "S",
+   192,
+   32,
+   48
+  ],
+  [
+   "S",
+   240,
+   32,
+   320
+  ],
+  [
+   "S",
+   128,
+   32,
+   48
+  ],
+  [
+   "W",
+   32,
+   48,
+   128
+  ],
+  [
+   "W",
+   32,
+   160,
+   192
+  ],
+  [
+   "W",
+   32,
+   224,
+   240
+  ],
+  [
+   "W",
+   48,
+   32,
+   48
+  ],
+  [
+   "W",
+   48,
+   128,
+   160
+  ],
+  [
+   "W",
+   48,
+   192,
+   224
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    270,
+    114,
+    52,
+    36
+   ],
+   "z": [
+    -40,
+    -8
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 73
+  },
+  {
+   "rect": [
+    128,
+    245,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 86
+  }
+ ],
+ "arrive": {
+  "room73": {
+   "at": [
+    296,
+    88
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  },
+  "room86": {
+   "at": [
+    144,
+    216
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   296,
+   88
+  ],
+  "z": 0,
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 40,
+   "y": 232,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "massan_animals/Dog.glb",
+   "x": 168,
+   "y": 72,
+   "z": 16,
+   "face": 0,
+   "mode": "stand",
+   "tall": 16,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 168,
+   "y": 168,
+   "z": 0,
+   "face": 0,
+   "mode": "stroll",
+   "tall": 32,
+   "speed": 1,
+   "talk": 2
+  }
+ ],
+ "talk": {
+  "1": {
+   "lines": [
+    "044A"
+   ]
+  },
+  "0": {
+   "lines": [
+    "0448"
+   ]
+  },
+  "2": {
+   "lines": [
+    "044D"
+   ]
+  }
+ },
+ "still": 0.35,
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 40.0, "y": 72.0, "yaw": 90, "stretch": [0.75, 1, 1]},
+  {"file": "castle_furniture/Fireplace_Clock.glb", "x": 40.0, "y": 112.0, "yaw": 90},
+  {"file": "castle_furniture/Dressing_Table.glb", "x": 40.0, "y": 176.0, "yaw": 90},
+  {"file": "castle_furniture/Bed_Grand.glb", "x": 168.0, "y": 64.0, "yaw": 0},
+  {"file": "castle_furniture/Table_Gold_Side.glb", "x": 208.0, "y": 48.0, "yaw": 0, "stretch": [0.667, 1.0, 1.0]},
+  {"file": "castle_furniture/Table_Gold_Side.glb", "x": 104.0, "y": 176.0, "yaw": 0},
+  {"file": "castle_furniture/Wardrobe_Grand.glb", "x": 280.0, "y": 40.0, "yaw": 0},
+  {"file": "wall_openings/Window_Arched.glb", "x": 72.0, "y": 32.6, "z": 17.0, "yaw": 0, "wall": "r3"},
+  {"file": "wall_openings/Window_Arched.glb", "x": 136.0, "y": 32.6, "z": 17.0, "yaw": 0, "wall": "r3"},
+  {"file": "wall_openings/Window_Arched.glb", "x": 200.0, "y": 32.6, "z": 17.0, "yaw": 0, "wall": "r3"},
+  {"file": "lamps/Brazier_Tall.glb", "x": 58, "y": 42, "z": 0, "yaw": 0}]
+}

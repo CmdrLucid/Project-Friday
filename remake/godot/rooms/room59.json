@@ -1,0 +1,363 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The great hall",
+ "shell": "castle_rooms/Room59",
+ "inner": [
+  96,
+  112,
+  544,
+  416
+ ],
+ "dist": 20,
+ "town": 630,
+ "lower": 16,
+ "runs": [
+  [
+   "E",
+   464,
+   384,
+   416
+  ],
+  [
+   "E",
+   496,
+   368,
+   384
+  ],
+  [
+   "E",
+   544,
+   112,
+   368
+  ],
+  [
+   "N",
+   112,
+   96,
+   544
+  ],
+  [
+   "S",
+   368,
+   96,
+   144
+  ],
+  [
+   "S",
+   368,
+   496,
+   544
+  ],
+  [
+   "S",
+   384,
+   144,
+   176
+  ],
+  [
+   "S",
+   384,
+   464,
+   496
+  ],
+  [
+   "S",
+   416,
+   176,
+   464
+  ],
+  [
+   "W",
+   176,
+   384,
+   416
+  ],
+  [
+   "W",
+   96,
+   112,
+   368
+  ],
+  [
+   "W",
+   144,
+   368,
+   384
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    304,
+    162,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 51
+  },
+  {
+   "rect": [
+    304,
+    421,
+    32,
+    25
+   ],
+   "z": [
+    -24,
+    -4
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 55
+  },
+  {
+   "rect": [
+    128,
+    82,
+    32,
+    25
+   ],
+   "z": [
+    72,
+    92
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 86
+  },
+  {
+   "twin": "b",
+   "rect": [
+    480,
+    82,
+    32,
+    25
+   ],
+   "z": [
+    72,
+    92
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 86
+  }
+ ],
+ "arrive": {
+  "room51": {
+   "at": [
+    320,
+    216
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  },
+  "room55": {
+   "at": [
+    320,
+    392
+   ],
+   "z": -16,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  },
+  "room86": {
+   "at": [
+    144,
+    136
+   ],
+   "z": 80,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  },
+  "room86b": {
+   "at": [
+    496,
+    136
+   ],
+   "z": 80,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   320,
+   216
+  ],
+  "z": 0,
+  "dir": [
+   0,
+   1
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 280,
+   "y": 280,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 280,
+   "y": 344,
+   "z": -16,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 2
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 280,
+   "y": 392,
+   "z": -16,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 3
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 280,
+   "y": 216,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 360,
+   "y": 216,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 4
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 360,
+   "y": 280,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 5
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 360,
+   "y": 344,
+   "z": -16,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 6
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 360,
+   "y": 392,
+   "z": -16,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 7
+  },
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 328,
+   "y": 408,
+   "z": -16,
+   "face": 180,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 2,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "1": {
+   "lines": [
+    "0424"
+   ]
+  },
+  "0": {
+   "lines": [
+    "041E",
+    "041F",
+    "0420"
+   ]
+  }
+ },
+ "still": 0.25,
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Sideboard_Low.glb", "x": 152.0, "y": 216.0, "yaw": 90, "stretch": [1.5, 1, 1]},
+  {"file": "castle_furniture/Armchair.glb", "x": 152.0, "y": 256.0, "yaw": 90},
+  {"file": "wall_things/Painting.glb", "x": 200.0, "y": 192.6, "z": 9.0, "yaw": 0},
+  {"file": "wall_things/Painting.glb", "x": 96.6, "y": 296.0, "z": 56.5, "yaw": 90, "wall": "r10"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 96.6, "y": 292.0, "z": 94.0, "yaw": 90, "wall": "r10"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 199.0, "y": 192.6, "z": 48.5, "yaw": 0},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 439.0, "y": 192.6, "z": 48.5, "yaw": 0},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 215.0, "y": 112.6, "z": 128.5, "yaw": 0, "wall": "r3"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 263.0, "y": 112.6, "z": 128.5, "yaw": 0, "wall": "r3"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 375.0, "y": 112.6, "z": 128.5, "yaw": 0, "wall": "r3"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 423.0, "y": 112.6, "z": 128.5, "yaw": 0, "wall": "r3"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 247.0, "y": 192.6, "z": 48.5, "yaw": 0},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 391.0, "y": 192.6, "z": 48.5, "yaw": 0},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 151.0, "y": 192.6, "z": 48.5, "yaw": 0},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 96.6, "y": 324.0, "z": 94.0, "yaw": 90, "wall": "r10"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 96.6, "y": 164.0, "z": 126.0, "yaw": 90, "wall": "r10"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 96.6, "y": 196.0, "z": 126.0, "yaw": 90, "wall": "r10"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 96.6, "y": 260.0, "z": 94.0, "yaw": 90, "wall": "r10"},
+  {"file": "wall_things/Painting.glb", "x": 440.0, "y": 192.6, "z": 9.0, "yaw": 0},
+  {"file": "wall_things/Painting.glb", "x": 96.6, "y": 303.5, "z": 56.2, "yaw": 90, "wall": "r10", "stretch": [0.68, 1, 1]},
+  {"file": "lamps/Brazier_Tall.glb", "x": 280, "y": 264, "z": 0, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 360, "y": 264, "z": 0, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 106, "y": 122, "z": 80, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 534, "y": 122, "z": 80, "yaw": 0}]
+}

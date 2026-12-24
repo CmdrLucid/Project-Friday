@@ -1,0 +1,140 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Kayla's room",
+ "shell": "castle_rooms/Room98",
+ "inner": [
+  16,
+  16,
+  240,
+  240
+ ],
+ "dist": 17,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   240,
+   16,
+   240
+  ],
+  [
+   "N",
+   16,
+   16,
+   240
+  ],
+  [
+   "S",
+   240,
+   16,
+   240
+  ],
+  [
+   "W",
+   16,
+   16,
+   240
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    245,
+    192,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 94
+  },
+  {
+   "rect": [
+    192,
+    -14,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 100
+  }
+ ],
+ "arrive": {
+  "room94": {
+   "at": [
+    216,
+    208
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  },
+  "room100": {
+   "at": [
+    208,
+    40
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   216,
+   208
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [],
+ "talk": {},
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 48.0, "y": 24.0, "yaw": 0, "stretch": [0.75, 1, 1]},
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 24.0, "y": 56.0, "yaw": 90, "stretch": [0.75, 1.0, 1.0]},
+  {"file": "castle_furniture/Wardrobe_Castle.glb", "x": 24.0, "y": 96.0, "yaw": 90},
+  {"file": "castle_furniture/Bed_Castle.glb", "x": 96.0, "y": 40.0, "yaw": 0},
+  {"file": "castle_furniture/Dressing_Table.glb", "x": 128.0, "y": 24.0, "yaw": 0},
+  {"file": "castle_furniture/Bed_Castle.glb", "x": 160.0, "y": 40.0, "yaw": 0},
+  {"file": "castle_furniture/Sideboard_Low.glb", "x": 24.0, "y": 200.0, "yaw": 90, "stretch": [1.5, 1, 1]},
+  {"file": "castle_furniture/Table_Gold.glb", "x": 168.0, "y": 168.0, "yaw": 0},
+  {"file": "wall_openings/Window_Arched.glb", "x": 16.6, "y": 135.5, "z": 16.8, "yaw": 90, "wall": "r3"},
+  {"file": "wall_openings/Window_Arched.glb", "x": 16.6, "y": 199.5, "z": 16.8, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Brazier_Tall.glb", "x": 26, "y": 232, "z": 0, "yaw": 0},
+  {"file": "room_things/Plates.glb", "x": 154, "y": 160, "z": 16.1, "yaw": 20},
+  {"file": "room_things/Plates.glb", "x": 178, "y": 178, "z": 16.1, "yaw": 80},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 184, "y": 156, "z": 16.1, "yaw": 0},
+  {"file": "massan_deco/Bowl.glb", "x": 150, "y": 182, "z": 16.1, "yaw": 0},
+  {"file": "room_things/Bottle_Tall.glb", "x": 208, "y": 46, "z": 0, "yaw": 0},
+  {"file": "room_things/Bottle_Tall.glb", "x": 216, "y": 58, "z": 0, "yaw": 40},
+  {"file": "room_things/Bottle_Tall.glb", "x": 128, "y": 196, "z": 0, "yaw": 0},
+  {"file": "small_things/Bones.glb", "x": 170, "y": 214, "z": 0, "yaw": 30, "size": 0.7},
+  {"file": "small_things/Bones.glb", "x": 122, "y": 178, "z": 0, "yaw": 200, "size": 0.6},
+  {"file": "room_things/Plates.glb", "x": 206, "y": 176, "z": 0, "yaw": 0},
+  {"file": "room_things/Plates.glb", "x": 118, "y": 158, "z": 0, "yaw": 0},
+  {"file": "massan_deco/Bowl.glb", "x": 196, "y": 204, "z": 0, "yaw": 0}]
+}

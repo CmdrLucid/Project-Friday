@@ -1,0 +1,312 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Mercator Castle",
+ "shell": "castle_rooms/Room55",
+ "inner": [
+  160,
+  48,
+  608,
+  208
+ ],
+ "dist": 19,
+ "town": 630,
+ "lower": 16,
+ "runs": [
+  [
+   "E",
+   208,
+   48,
+   80
+  ],
+  [
+   "E",
+   496,
+   144,
+   208
+  ],
+  [
+   "E",
+   608,
+   48,
+   144
+  ],
+  [
+   "N",
+   48,
+   160,
+   208
+  ],
+  [
+   "N",
+   48,
+   560,
+   608
+  ],
+  [
+   "N",
+   80,
+   208,
+   560
+  ],
+  [
+   "S",
+   208,
+   272,
+   496
+  ],
+  [
+   "S",
+   144,
+   160,
+   272
+  ],
+  [
+   "S",
+   144,
+   496,
+   608
+  ],
+  [
+   "W",
+   160,
+   48,
+   144
+  ],
+  [
+   "W",
+   272,
+   144,
+   208
+  ],
+  [
+   "W",
+   560,
+   48,
+   80
+  ]
+ ],
+ "out": {
+  "rect": [
+   368,
+   213,
+   32,
+   25
+  ],
+  "z": [
+   -24,
+   -4
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "scene": "res://route.tscn",
+  "run": 6
+ },
+ "in": {
+  "at": [
+   384,
+   184
+  ],
+  "z": -16,
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 16
+ },
+ "ways": [
+  {
+   "rect": [
+    368,
+    50,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 59
+  },
+  {
+   "rect": [
+    130,
+    80,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 71
+  },
+  {
+   "rect": [
+    613,
+    80,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 78
+  }
+ ],
+ "arrive": {
+  "room59": {
+   "at": [
+    384,
+    104
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  },
+  "room71": {
+   "at": [
+    184,
+    96
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  },
+  "room78": {
+   "at": [
+    584,
+    96
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "people": [
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 344,
+   "y": 88,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 344,
+   "y": 136,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 344,
+   "y": 184,
+   "z": -16,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 424,
+   "y": 88,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 424,
+   "y": 136,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 424,
+   "y": 184,
+   "z": -16,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 392,
+   "y": 72,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 1,
+   "talk": 4
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "040C"
+   ]
+  },
+  "4": {
+   "lines": [
+    "0429",
+    "042A",
+    "042B",
+    "042C"
+   ]
+  }
+ },
+ "still": 0.3,
+ "windows": [],
+ "pieces": [
+  {"file": "lamps/Lamp_Jewel.glb", "x": 295.0, "y": 80.6, "z": 48.5, "yaw": 0, "wall": "r5"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 471.0, "y": 80.6, "z": 48.5, "yaw": 0, "wall": "r5"},
+  {"file": "lamps/Brazier_Tall.glb", "x": 280, "y": 200, "z": -16, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 488, "y": 200, "z": -16, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 600, "y": 56, "z": 0, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 168, "y": 56, "z": 0, "yaw": 0}]
+}

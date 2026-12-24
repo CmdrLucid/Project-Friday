@@ -51,6 +51,7 @@ func _place_npc(d: Dictionary, dt: float) -> void:
 		d.node.position += Vector3(sin(d.face), 0, cos(d.face)) * 23.0 + Vector3(0, 3.5, 0)
 
 
+var twin := ""
 var to_room := 0                      # the room behind the stairs he is taking
 var chests: Array = []
 var taking: Chest = null
@@ -436,7 +437,19 @@ func _build_room(base: String) -> Array:
 	if spec.shell != "":
 		fl = _put(base, spec.shell + "_Floor.glb", missing)
 	if fl: fl.position = _at(0, 0, 0)
-	for s in ["N", "W", "S", "E"]:
+	for k in spec.get("runs", []).size():      # the castle: rooms of any outline, every piece of wall fades for itself
+		var r: Array = spec.runs[k]
+		var x: float = r[1] if r[0] in ["W", "E"] else r[2]
+		var y: float = r[1] if r[0] in ["N", "S"] else r[2]
+		var e := {"parts": [], "seen": 1.0, "to": {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[r[0]], "at": _at(x, y, 0) / CELL}
+		walls["r%d" % k] = e
+		var w: Node3D = _put(base, spec.shell + "_Run%02d.glb" % k, missing)
+		if w == null: continue
+		w.position = _at(0, 0, 0)
+		for m in _meshes(w):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			e.parts.append(m)
+	for s in ["N", "W", "S", "E"] if not spec.has("runs") else []:
 		var to: Vector3 = {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s]
 		walls[s] = {"parts": [], "seen": 1.0, "to": to, "at": (_at(b[0], b[1], 0) if s in ["N", "W"] else _at(b[2], b[3], 0)) / CELL}
 		var w: Node3D = _put(base, spec.shell + "_Wall" + s + ".glb", missing) if spec.shell != "" else null
@@ -542,6 +555,11 @@ func _build_doorway() -> void:
 	var y: float = (b[3] if to.y > 0 else b[1]) + to.y * 9.5 if to.y != 0 else o[1] + o[3] / 2.0
 	n.position = _at(x, y, 18.5)
 	n.rotation.y = atan2(to.x, to.y)
+	if spec.has("runs"):
+		side = "r%d" % int(spec.out.run)
+		var line: float = spec.runs[int(spec.out.run)][1]
+		n.position = _at(line + to.x * 9.5 if to.x != 0 else x, line + to.y * 9.5 if to.y != 0 else y, float(spec.out.z[0]) + 8.0 + 22.5)
+		q.size = Vector2(33.0, 46.0)
 	walls[side].haze = n
 
 func _ready() -> void:
@@ -772,7 +790,7 @@ func _play(name: String) -> void:
 
 func _pack() -> Dictionary:
 	var j := super()
-	j.from = "room%d" % number
+	j.from = "room%d" % number + twin
 	j.erase("wake")
 	j.erase("up")
 	if to_up:
@@ -799,6 +817,7 @@ func _physics_process(dt: float) -> void:
 			inside = true
 			if armed and leaving == "" and walk_left == 0:
 				to_room = int(w.get("room", 0))
+				twin = w.get("twin", "")      # two doors between the same rooms (the galleries of the castle)
 				_leave("res://room.tscn" if to_room != 0 else w.scene, Vector2(w.dir[0], w.dir[1]))
 	if not inside:
 		armed = true

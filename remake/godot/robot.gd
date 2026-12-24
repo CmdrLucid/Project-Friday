@@ -1,6 +1,7 @@
 extends RefCounted
 # Test aid LANDSTALKER_GODOT_ROBOT: plays by commands instead of fixed passes, through any number of rooms (the rest of the list travels as meta data of the root).  Separated by ";":
 #   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 500 passes
+#   door:x,y     like go, done as soon as he leaves the room
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   god          nothing hurts him any more
@@ -12,6 +13,7 @@ var n := 0
 var stuck := 0
 var last := Vector2.INF
 var talk_n := 0
+var gone := 0                          # the scene he is leaving
 
 static func make(tree: SceneTree):
 	var r = null
@@ -40,6 +42,9 @@ func tick(g) -> void:
 		if film[3] % film[1] == 0 and film[2] > 0:
 			film[2] -= 1
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("%s_%02d.png" % [film[0], film[3] / film[1]]))
+	if g.leaving != "" and gone != g.get_instance_id():
+		gone = g.get_instance_id()
+		if not jobs.is_empty() and jobs[0].begins_with("door:"): _done(g, "")
 	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
 		_steps(g, Vector2.ZERO, 0)
 		stuck = 0
@@ -56,7 +61,7 @@ func tick(g) -> void:
 		_steps(g, Vector2.ZERO, 0)
 		return
 	var job: String = jobs[0]
-	var what := job.get_slice(":", 0)
+	var what := job.get_slice(":", 0).replace("door", "go")
 	var arg := job.get_slice(":", 1)
 	n += 1
 	var at := Vector2(g.pos.x, g.pos.y)
@@ -98,7 +103,7 @@ func tick(g) -> void:
 			g.journey.bag = bag
 			_done(g, "")
 		"god":                            # nothing hurts him from now on
-			g.safe = 1 << 30
+			if "safe" in g: g.safe = 1 << 30
 			_done(g, "")
 		"say":
 			var moved := []

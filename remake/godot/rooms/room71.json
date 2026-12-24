@@ -1,0 +1,143 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The castle, a store room",
+ "shell": "castle_rooms/Room71",
+ "inner": [
+  32,
+  48,
+  160,
+  144
+ ],
+ "dist": 15,
+ "town": 630,
+ "lower": 16,
+ "runs": [
+  [
+   "E",
+   160,
+   48,
+   144
+  ],
+  [
+   "N",
+   48,
+   32,
+   160
+  ],
+  [
+   "S",
+   144,
+   32,
+   160
+  ],
+  [
+   "W",
+   32,
+   48,
+   144
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    165,
+    80,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 55
+  },
+  {
+   "rect": [
+    96,
+    18,
+    16,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 65
+  }
+ ],
+ "arrive": {
+  "room55": {
+   "at": [
+    136,
+    96
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  },
+  "room65": {
+   "at": [
+    104,
+    72
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   136,
+   96
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Cook.glb",
+   "x": 56,
+   "y": 120,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0454",
+    "0455"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "lamps/Wall_Candles.glb", "x": 117.5, "y": 48.6, "z": 36.2, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Wall_Candles.glb", "x": 85.5, "y": 48.6, "z": 36.2, "yaw": 0, "wall": "r1"},
+  {"file": "small_things/Barrel.glb", "x": 40, "y": 56, "z": 0, "yaw": 0},
+  {"file": "small_things/Barrel.glb", "x": 152, "y": 56, "z": 0, "yaw": 30},
+  {"file": "small_things/Barrel.glb", "x": 40, "y": 120, "z": 0, "yaw": 70},
+  {"file": "small_things/Barrel.glb", "x": 40, "y": 138, "z": 0, "yaw": 10}]
+}

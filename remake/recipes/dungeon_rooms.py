@@ -281,6 +281,7 @@ def nole_walls():
     seen = {}
     for k, r in sorted(enumerate(D["runs"]), key=lambda q: q[1][2] - q[1][3]): seen[r[0]] = seen.get(r[0], 0) + 1; nole_wall(k, r[0] + (str(seen[r[0]]) if seen[r[0]] > 1 else ""))
 def nole_floor():
+    BODY = 16.0 * min(H.values()) - 190.0
     P = Piece("Dun%d_Floor" % ROOM, ROOM); pit = {c for c in H if FT[c] == 7}; wet = {c for c in H if KIND[c] == "b"}; solid = set(H) - pit - wet; TOPS = {"s": K.floor_mat, "e": K.earth_mat, "p": K.pave_mat}
     for h in sorted({H[c] for c in solid}):
         for kd in "sep":
@@ -289,18 +290,22 @@ def nole_floor():
             if kd == "p": K.bank_floor(P, L, 16.0 * h)
             else: C.sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(L)], 16.0 * h, TOPS[kd](P), 128.0)
             def f(c, q):
-                if q in solid and H[q] == h or q not in H: return None            # outside the room there is a wall
+                if q not in H: return BODY                                        # outside there is a wall, but it fades before the camera: the floor has a body of rock that goes down into the dark (user 2026-12-24: 'muesste seitlich schon geschlossen sein, der Boden sieht sonst komisch aus')
+                if q in solid and H[q] == h: return None
                 if q in wet: return -26.0
                 return DEEP if q in pit else 16.0 * H[q] if H[q] < h else None
             for o, a, n, z in edges(L, f):
                 M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); C.block_mat = K.wall_mat if kd == "e" or math.sin(a) > .5 or math.cos(a) < -.5 else K.block_mat      # towards the light pale rock, the other sides red brown like the walls
-                C.stone_face(P, M, n, max(z, 16 * min(H.values()) - 30.0) if z != DEEP else z, 16.0 * h, (o[0] - o[1]) % 997); K.lip(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), 16.0 * h, rng, TOPS[kd](P) if kd != "p" else K.pave_mat(P, True))
+                C.stone_face(P, M, n, max(z, 16 * min(H.values()) - 30.0) if z not in (DEEP, BODY) else z, 16.0 * h, (o[0] - o[1]) % 997); K.lip(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), 16.0 * h, rng, TOPS[kd](P) if kd != "p" else K.pave_mat(P, True))
     for e in D["exits"]:
         q = e["cells"]; z = float(e["z"]); a, b, c, d = 16 * q[0][0], 16 * q[0][1], 16 * q[-1][0] + 16, 16 * q[-1][1] + 16; kd = KIND[tuple(q[0])]
         if e["stairs"]: continue
         r = {"N": (a, b - 30, c, b), "W": (a - 30, b, a, d), "E": (c, b, c + 30, d), "S": (a, d, c, d + 30)}[e["side"]]
         if kd == "b": r = (r[0] - 6, r[1], r[2] + 6, r[3]) if e["side"] in "NS" else (r[0], r[1] - 6, r[2], r[3] + 6)
         C.sheet(P, [r], z - .04 if kd != "b" else 2.2, TOPS[kd](P) if kd != "b" else own(P, "nole_dark", lambda: G.material("nole_dark", np.full((8, 8, 3), (7., 6, 6)), 1.0)), 128.0)
+        if kd != "b":                                    # the ledge before the door is rock too
+            C.block_mat = K.wall_mat
+            for (xa, ya), (xb, yb) in (((r[0], r[3]), (r[2], r[3])), ((r[2], r[3]), (r[2], r[1])), ((r[2], r[1]), (r[0], r[1])), ((r[0], r[1]), (r[0], r[3]))): C.stone_face(P, Matrix.Translation((xa, -ya, 0)) @ Rz(math.atan2(-(yb - ya), xb - xa)), math.hypot(xb - xa, yb - ya), BODY, z - .1, 0)
     if wet: K.river(P, wet, 2.0, RIVER[ROOM])
     if ROOM == 159: K.river(P, pit, -34.0, RIVER[159]); falling(P, 203, 624, -34, 28, 188, 90)
     if ROOM == 163: falling(P, 171, 632, 2, 28, 122, 90)

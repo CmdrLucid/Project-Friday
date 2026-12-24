@@ -1,0 +1,136 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The small library",
+ "shell": "castle_rooms/Room73",
+ "inner": [
+  80,
+  80,
+  288,
+  320
+ ],
+ "dist": 18,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   288,
+   80,
+   320
+  ],
+  [
+   "N",
+   224,
+   80,
+   240
+  ],
+  [
+   "N",
+   80,
+   240,
+   288
+  ],
+  [
+   "S",
+   320,
+   80,
+   288
+  ],
+  [
+   "W",
+   240,
+   80,
+   224
+  ],
+  [
+   "W",
+   80,
+   224,
+   320
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    240,
+    64,
+    48,
+    34
+   ],
+   "z": [
+    64,
+    100
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 88
+  },
+  {
+   "rect": [
+    192,
+    194,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 74
+  }
+ ],
+ "arrive": {
+  "room88": {
+   "at": [
+    264,
+    120
+   ],
+   "z": 64,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  },
+  "room74": {
+   "at": [
+    208,
+    248
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   264,
+   120
+  ],
+  "z": 64,
+  "dir": [
+   0,
+   1
+  ],
+  "passes": 16
+ },
+ "people": [],
+ "talk": {},
+ "still": 0.35,
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 88.0, "y": 280.0, "yaw": 90, "stretch": [0.75, 1, 1]},
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 136.0, "y": 232.0, "yaw": 0, "stretch": [0.75, 1, 1]},
+  {"file": "castle_furniture/Library_Shelf.glb", "x": 160.0, "y": 280.0, "yaw": 180, "stretch": [0.8, 1, 1]},
+  {"file": "castle_furniture/Library_Shelf.glb", "x": 160.0, "y": 296.0, "yaw": 0, "stretch": [0.8, 1, 1]},
+  {"file": "castle_furniture/Stool_Castle.glb", "x": 232.0, "y": 232.0, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 200, "y": 280, "z": 0, "yaw": 0}]
+}

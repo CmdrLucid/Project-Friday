@@ -1,0 +1,298 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The banquet hall",
+ "shell": "castle_rooms/Room85",
+ "inner": [
+  16,
+  16,
+  320,
+  256
+ ],
+ "dist": 19,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   176,
+   16,
+   32
+  ],
+  [
+   "E",
+   320,
+   16,
+   256
+  ],
+  [
+   "E",
+   112,
+   16,
+   32
+  ],
+  [
+   "N",
+   16,
+   16,
+   112
+  ],
+  [
+   "N",
+   16,
+   144,
+   176
+  ],
+  [
+   "N",
+   16,
+   208,
+   320
+  ],
+  [
+   "N",
+   32,
+   112,
+   144
+  ],
+  [
+   "N",
+   32,
+   176,
+   208
+  ],
+  [
+   "S",
+   256,
+   16,
+   320
+  ],
+  [
+   "W",
+   16,
+   16,
+   256
+  ],
+  [
+   "W",
+   208,
+   16,
+   32
+  ],
+  [
+   "W",
+   144,
+   16,
+   32
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    144,
+    261,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 86
+  },
+  {
+   "rect": [
+    -14,
+    64,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 70
+  }
+ ],
+ "arrive": {
+  "room86": {
+   "at": [
+    160,
+    232
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  },
+  "room70": {
+   "at": [
+    40,
+    80
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   160,
+   232
+  ],
+  "z": 0,
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "castle_folk/Dexter.glb",
+   "x": 232,
+   "y": 120,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 9
+  },
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 216,
+   "y": 72,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 0,
+   "talk": 7
+  },
+  {
+   "file": "townsfolk/Woman_Red.glb",
+   "x": 120,
+   "y": 248,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Woman_Red.glb",
+   "x": 88,
+   "y": 248,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 1
+  },
+  {
+   "file": "townsfolk/Woman_Red.glb",
+   "x": 88,
+   "y": 216,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 2
+  },
+  {
+   "file": "townsfolk/Woman_Red.glb",
+   "x": 88,
+   "y": 184,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 3
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 56,
+   "y": 72,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 1,
+   "talk": 4
+  }
+ ],
+ "talk": {
+  "9": {
+   "lines": [
+    "0438"
+   ]
+  },
+  "7": {
+   "lines": [
+    "0429",
+    "042A",
+    "042B",
+    "042C"
+   ]
+  },
+  "0": {
+   "lines": [
+    "041A",
+    "041B",
+    "041C"
+   ]
+  },
+  "1": {
+   "lines": [
+    "0426",
+    "0427"
+   ]
+  },
+  "2": {
+   "lines": [
+    "0428"
+   ]
+  },
+  "3": {
+   "lines": [
+    "0458",
+    "0459"
+   ]
+  },
+  "4": {
+   "lines": [
+    "0476",
+    "0477",
+    "0478"
+   ]
+  }
+ },
+ "still": 0.35,
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Banquet_Laid.glb", "x": 192.0, "y": 152.0, "yaw": 0},
+  {"file": "castle_furniture/Fireplace_Clock.glb", "x": 160.0, "y": 24.0, "yaw": 0},
+  {"file": "castle_furniture/Sofa_Castle.glb", "x": 272.0, "y": 24.0, "yaw": 0},
+  {"file": "castle_furniture/Grand_Piano.glb", "x": 56.0, "y": 184.0, "yaw": 90},
+  {"file": "wall_openings/Window_Arched.glb", "x": 56.0, "y": 16.6, "z": 17.0, "yaw": 0, "wall": "r3"},
+  {"file": "wall_openings/Window_Arched.glb", "x": 72.0, "y": 16.6, "z": 17.0, "yaw": 0, "wall": "r3"},
+  {"file": "wall_things/Painting.glb", "x": 16.6, "y": 152.0, "z": 24.5, "yaw": 90, "wall": "r9"},
+  {"file": "lamps/Brazier_Tall.glb", "x": 312, "y": 26, "z": 0, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 26, "y": 248, "z": 0, "yaw": 0}]
+}

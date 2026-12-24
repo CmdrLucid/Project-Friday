@@ -1,0 +1,213 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The guard room",
+ "shell": "castle_rooms/Room78",
+ "inner": [
+  80,
+  80,
+  288,
+  288
+ ],
+ "dist": 18,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   288,
+   80,
+   288
+  ],
+  [
+   "N",
+   80,
+   80,
+   288
+  ],
+  [
+   "S",
+   288,
+   80,
+   288
+  ],
+  [
+   "W",
+   80,
+   80,
+   288
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    80,
+    74,
+    32,
+    23
+   ],
+   "z": [
+    64,
+    100
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 83
+  },
+  {
+   "rect": [
+    50,
+    192,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 55
+  },
+  {
+   "rect": [
+    176,
+    50,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 63
+  }
+ ],
+ "arrive": {
+  "room83": {
+   "at": [
+    96,
+    120
+   ],
+   "z": 48,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  },
+  "room55": {
+   "at": [
+    104,
+    208
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  },
+  "room63": {
+   "at": [
+    192,
+    104
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   96,
+   120
+  ],
+  "z": 48,
+  "dir": [
+   0,
+   1
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 168,
+   "y": 120,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 2
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 232,
+   "y": 232,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 248,
+   "y": 200,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "2": {
+   "lines": [
+    "047B"
+   ]
+  },
+  "0": {
+   "lines": [
+    "0476",
+    "0477",
+    "0478"
+   ]
+  },
+  "1": {
+   "lines": [
+    "0479",
+    "047A"
+   ]
+  }
+ },
+ "still": 0.35,
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bench.glb", "x": 120.0, "y": 104.0, "yaw": 90},
+  {"file": "castle_furniture/Plank_Crate.glb", "x": 256.0, "y": 232.0, "yaw": 0, "stretch": [0.667, 1, 1]},
+  {"file": "castle_furniture/Spear_Rack_Long.glb", "x": 88.0, "y": 264.0, "yaw": 90},
+  {"file": "wall_things/Banner_Tail.glb", "x": 80.6, "y": 167.5, "z": 41.2, "yaw": 90, "wall": "r3"},
+  {"file": "wall_things/Banner_Tail.glb", "x": 135.5, "y": 80.6, "z": 40.2, "yaw": 0, "wall": "r1"},
+  {"file": "wall_things/Banner_Tail.glb", "x": 167.5, "y": 80.6, "z": 40.2, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Wall_Candles.glb", "x": 80.6, "y": 230.0, "z": 37.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 149.5, "y": 80.6, "z": 36.2, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Wall_Candles.glb", "x": 245.5, "y": 80.6, "z": 36.2, "yaw": 0, "wall": "r1"},
+  {"file": "sculptures/Knight.glb", "x": 232, "y": 88, "z": 0, "yaw": 0},
+  {"file": "sculptures/Knight.glb", "x": 280, "y": 88, "z": 0, "yaw": 0},
+  {"file": "small_things/Barrel.glb", "x": 184, "y": 264, "z": 0, "yaw": 0},
+  {"file": "small_things/Barrel.glb", "x": 184, "y": 282, "z": 0, "yaw": 40}]
+}

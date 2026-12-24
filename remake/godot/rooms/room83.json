@@ -1,0 +1,146 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The soldiers' training room",
+ "shell": "castle_rooms/Room83",
+ "inner": [
+  48,
+  64,
+  272,
+  272
+ ],
+ "dist": 18,
+ "town": 630,
+ "lower": 16,
+ "runs": [
+  [
+   "E",
+   272,
+   64,
+   272
+  ],
+  [
+   "N",
+   64,
+   48,
+   272
+  ],
+  [
+   "S",
+   272,
+   48,
+   272
+  ],
+  [
+   "W",
+   48,
+   64,
+   272
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    46,
+    78,
+    34,
+    20
+   ],
+   "z": [
+    -30,
+    -8
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 78
+  }
+ ],
+ "arrive": {
+  "room78": {
+   "at": [
+    88,
+    104
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   88,
+   104
+  ],
+  "z": 0,
+  "dir": [
+   1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "castle_folk/Dexter.glb",
+   "x": 120,
+   "y": 168,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Dexter.glb",
+   "x": 120,
+   "y": 232,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "castle_folk/Arthur.glb",
+   "x": 200,
+   "y": 200,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 2,
+   "talk": 2
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0483"
+   ]
+  },
+  "1": {
+   "lines": [
+    "0484"
+   ]
+  },
+  "2": {
+   "lines": [
+    "0485"
+   ]
+  }
+ },
+ "still": 0.35,
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Spear_Rack_Long.glb", "x": 152.0, "y": 72.0, "yaw": 0},
+  {"file": "castle_furniture/Spear_Rack_Long.glb", "x": 200.0, "y": 72.0, "yaw": 0},
+  {"file": "wall_things/Banner_Tail.glb", "x": 48.6, "y": 119.5, "z": 41.2, "yaw": 90, "wall": "r3"},
+  {"file": "sculptures/Knight.glb", "x": 58, "y": 152, "z": 0, "yaw": 90},
+  {"file": "sculptures/Knight.glb", "x": 58, "y": 200, "z": 0, "yaw": 90},
+  {"file": "sculptures/Knight.glb", "x": 58, "y": 248, "z": 0, "yaw": 90}]
+}

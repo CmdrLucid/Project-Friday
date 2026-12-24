@@ -1,0 +1,220 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The castle kitchen",
+ "shell": "castle_rooms/Room68",
+ "inner": [
+  16,
+  16,
+  240,
+  240
+ ],
+ "dist": 17,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   240,
+   16,
+   240
+  ],
+  [
+   "N",
+   16,
+   16,
+   240
+  ],
+  [
+   "S",
+   240,
+   16,
+   240
+  ],
+  [
+   "W",
+   16,
+   16,
+   240
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    -14,
+    176,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 70
+  },
+  {
+   "rect": [
+    32,
+    245,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 65
+  }
+ ],
+ "arrive": {
+  "room70": {
+   "at": [
+    40,
+    192
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  },
+  "room65": {
+   "at": [
+    48,
+    216
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   40,
+   192
+  ],
+  "z": 0,
+  "dir": [
+   1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Cook.glb",
+   "x": 152,
+   "y": 40,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 2,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Cook.glb",
+   "x": 184,
+   "y": 120,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 24,
+   "y": 192,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 3
+  },
+  {
+   "file": "townsfolk/Cook.glb",
+   "x": 40,
+   "y": 104,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 2
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0467"
+   ]
+  },
+  "1": {
+   "lines": [
+    "046C",
+    "046D"
+   ]
+  },
+  "3": {
+   "lines": [
+    "0472"
+   ]
+  },
+  "2": {
+   "lines": [
+    "0470"
+   ]
+  }
+ },
+ "still": 0.35,
+ "chests": [
+  {
+   "item": "life_stock",
+   "x": 24,
+   "y": 72,
+   "z": 0,
+   "yaw": 90
+  }
+ ],
+ "solid": [
+  [
+   1,
+   4,
+   14
+  ]
+ ],
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Plate_Cupboard.glb", "x": 24.0, "y": 96.0, "yaw": 90},
+  {"file": "castle_furniture/Plate_Cupboard.glb", "x": 24.0, "y": 136.0, "yaw": 90, "stretch": [1.5, 1, 1]},
+  {"file": "castle_furniture/Hotplate.glb", "x": 32.0, "y": 32.0, "yaw": 0},
+  {"file": "castle_furniture/Kitchen_Counter.glb", "x": 80.0, "y": 24.0, "yaw": 0},
+  {"file": "castle_furniture/Grill.glb", "x": 136.0, "y": 24.0, "yaw": 0},
+  {"file": "castle_furniture/Stove.glb", "x": 184.0, "y": 32.0, "yaw": 0},
+  {"file": "castle_furniture/Plate_Cupboard.glb", "x": 224.0, "y": 24.0, "yaw": 0},
+  {"file": "town_furniture/Table_Laid.glb", "x": 144.0, "y": 128.0, "yaw": 0},
+  {"file": "wall_openings/Window_Slit.glb", "x": 39.5, "y": 16.6, "z": 42.8, "yaw": 0, "wall": "r1"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 87.5, "y": 16.6, "z": 42.8, "yaw": 0, "wall": "r1"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 135.5, "y": 16.6, "z": 42.8, "yaw": 0, "wall": "r1"},
+  {"file": "wall_openings/Window_Slit.glb", "x": 183.5, "y": 16.6, "z": 42.8, "yaw": 0, "wall": "r1"},
+  {"file": "wall_things/Pan.glb", "x": 24.5, "y": 16.6, "z": 20.2, "yaw": 0, "wall": "r1"},
+  {"file": "wall_things/Pan.glb", "x": 16.6, "y": 40.5, "z": 19.8, "yaw": 90, "wall": "r3"},
+  {"file": "wall_things/Pan.glb", "x": 16.6, "y": 24.5, "z": 19.8, "yaw": 90, "wall": "r3"},
+  {"file": "wall_things/Pan.glb", "x": 168.5, "y": 16.6, "z": 20.2, "yaw": 0, "wall": "r1"},
+  {"file": "small_things/Barrel.glb", "x": 200, "y": 232, "z": 0, "yaw": 0},
+  {"file": "small_things/Barrel.glb", "x": 216, "y": 232, "z": 0, "yaw": 50},
+  {"file": "small_things/Barrel.glb", "x": 232, "y": 232, "z": 0, "yaw": 20}]
+}

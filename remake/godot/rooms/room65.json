@@ -1,0 +1,249 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The servants' hallway",
+ "shell": "castle_rooms/Room65",
+ "inner": [
+  32,
+  16,
+  176,
+  464
+ ],
+ "dist": 18,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   176,
+   240,
+   464
+  ],
+  [
+   "E",
+   112,
+   16,
+   240
+  ],
+  [
+   "N",
+   16,
+   48,
+   112
+  ],
+  [
+   "N",
+   240,
+   112,
+   176
+  ],
+  [
+   "N",
+   304,
+   32,
+   48
+  ],
+  [
+   "S",
+   464,
+   32,
+   176
+  ],
+  [
+   "W",
+   32,
+   304,
+   464
+  ],
+  [
+   "W",
+   48,
+   16,
+   304
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    18,
+    80,
+    25,
+    16
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 77
+  },
+  {
+   "rect": [
+    18,
+    224,
+    25,
+    16
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 67
+  },
+  {
+   "rect": [
+    64,
+    -14,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 68
+  },
+  {
+   "rect": [
+    96,
+    469,
+    16,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 71
+  }
+ ],
+ "arrive": {
+  "room77": {
+   "at": [
+    72,
+    88
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  },
+  "room67": {
+   "at": [
+    72,
+    232
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  },
+  "room68": {
+   "at": [
+    80,
+    40
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  },
+  "room71": {
+   "at": [
+    104,
+    440
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   72,
+   88
+  ],
+  "z": 0,
+  "dir": [
+   1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Red.glb",
+   "x": 88,
+   "y": 376,
+   "z": 0,
+   "face": 180,
+   "mode": "stroll",
+   "tall": 32,
+   "speed": 1,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Man_Red.glb",
+   "x": 88,
+   "y": 72,
+   "z": 0,
+   "face": 180,
+   "mode": "stroll",
+   "tall": 32,
+   "speed": 1,
+   "talk": 1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0458",
+    "0459"
+   ]
+  },
+  "1": {
+   "lines": [
+    "045D",
+    "045E"
+   ]
+  }
+ },
+ "still": 0.2,
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Drawers.glb", "x": 56.0, "y": 168.0, "yaw": 90},
+  {"file": "town_furniture/Wardrobe.glb", "x": 40.0, "y": 320.0, "yaw": 90},
+  {"file": "town_furniture/Wardrobe.glb", "x": 40.0, "y": 352.0, "yaw": 90},
+  {"file": "town_furniture/Table_Long.glb", "x": 128.0, "y": 384.0, "yaw": 90},
+  {"file": "town_furniture/Bench.glb", "x": 40.0, "y": 448.0, "yaw": 90, "stretch": [0.667, 1, 1]},
+  {"file": "lamps/Wall_Candles.glb", "x": 48.6, "y": 70.0, "z": 37.0, "yaw": 90, "wall": "r7"},
+  {"file": "lamps/Wall_Candles.glb", "x": 48.6, "y": 102.0, "z": 37.0, "yaw": 90, "wall": "r7"},
+  {"file": "lamps/Wall_Candles.glb", "x": 48.6, "y": 262.0, "z": 37.0, "yaw": 90, "wall": "r7"},
+  {"file": "lamps/Wall_Candles.glb", "x": 32.6, "y": 406.0, "z": 37.0, "yaw": 90, "wall": "r6"},
+  {"file": "lamps/Wall_Candles.glb", "x": 53.5, "y": 16.6, "z": 36.2, "yaw": 0, "wall": "r2"},
+  {"file": "small_things/Barrel.glb", "x": 40, "y": 376, "z": 0, "yaw": 0},
+  {"file": "small_things/Barrel.glb", "x": 168, "y": 248, "z": 0, "yaw": 30},
+  {"file": "small_things/Barrel.glb", "x": 168, "y": 266, "z": 0, "yaw": 70}]
+}

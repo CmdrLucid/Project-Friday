@@ -1,0 +1,92 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The bathroom",
+ "shell": "castle_rooms/Room101",
+ "inner": [
+  16,
+  16,
+  176,
+  112
+ ],
+ "dist": 14,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   176,
+   16,
+   112
+  ],
+  [
+   "N",
+   16,
+   16,
+   176
+  ],
+  [
+   "S",
+   112,
+   16,
+   176
+  ],
+  [
+   "W",
+   16,
+   16,
+   112
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    181,
+    64,
+    25,
+    32
+   ],
+   "z": [
+    8,
+    28
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 100
+  }
+ ],
+ "arrive": {
+  "room100": {
+   "at": [
+    152,
+    80
+   ],
+   "z": 16,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   152,
+   80
+  ],
+  "z": 16,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [],
+ "talk": {},
+ "windows": [],
+ "pieces": [
+  {"file": "wall_openings/Window_Arched.glb", "x": 136.0, "y": 16.6, "z": 17.0, "yaw": 0, "wall": "r1"},
+  {"file": "wall_openings/Window_Arched.glb", "x": 72.0, "y": 16.6, "z": 17.0, "yaw": 0, "wall": "r1"},
+  {"file": "wall_openings/Window_Arched.glb", "x": 104.0, "y": 16.6, "z": 17.0, "yaw": 0, "wall": "r1"},
+  {"file": "castle_furniture/Pool.glb", "x": 80, "y": 48, "z": 0, "yaw": 0}]
+}

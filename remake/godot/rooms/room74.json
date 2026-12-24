@@ -1,0 +1,119 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The great library",
+ "shell": "castle_rooms/Room74",
+ "inner": [
+  112,
+  112,
+  336,
+  336
+ ],
+ "dist": 18,
+ "town": 630,
+ "lower": 16,
+ "runs": [
+  [
+   "E",
+   336,
+   112,
+   336
+  ],
+  [
+   "N",
+   112,
+   112,
+   336
+  ],
+  [
+   "S",
+   336,
+   112,
+   336
+  ],
+  [
+   "W",
+   112,
+   112,
+   336
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    208,
+    341,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 73
+  }
+ ],
+ "arrive": {
+  "room73": {
+   "at": [
+    224,
+    312
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   224,
+   312
+  ],
+  "z": 0,
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 248,
+   "y": 168,
+   "z": 0,
+   "face": -90,
+   "mode": "stroll",
+   "tall": 30,
+   "speed": 1,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0450"
+   ]
+  }
+ },
+ "still": 0.35,
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 120.0, "y": 160.0, "yaw": 90, "stretch": [0.75, 1, 1]},
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 120.0, "y": 224.0, "yaw": 90, "stretch": [0.75, 1, 1]},
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 120.0, "y": 296.0, "yaw": 90, "stretch": [0.75, 1, 1]},
+  {"file": "castle_furniture/Bookcase_Castle.glb", "x": 160.0, "y": 120.0, "yaw": 0, "stretch": [0.75, 1, 1]},
+  {"file": "castle_furniture/Armchair.glb", "x": 208.0, "y": 120.0, "yaw": 0},
+  {"file": "castle_furniture/Library_Shelf.glb", "x": 216.0, "y": 248.0, "yaw": 180},
+  {"file": "castle_furniture/Library_Shelf.glb", "x": 216.0, "y": 280.0, "yaw": 0},
+  {"file": "castle_furniture/Stool_Castle.glb", "x": 264.0, "y": 296.0, "yaw": 0},
+  {"file": "wall_openings/Window_Arched.glb", "x": 232.0, "y": 112.6, "z": 17.0, "yaw": 0, "wall": "r1"},
+  {"file": "wall_openings/Window_Arched.glb", "x": 296.0, "y": 112.6, "z": 17.0, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Brazier_Tall.glb", "x": 328, "y": 154, "z": 0, "yaw": 0}]
+}

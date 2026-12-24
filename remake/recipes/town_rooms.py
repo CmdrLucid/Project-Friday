@@ -15,7 +15,7 @@ from groundkit import tilenoise
 from town_rooms_data import R as ROOMS
 from mathutils import Vector as V3, Matrix
 G.start(); G.SMALL = True; ONE = int(os.environ.get("ROOM", "0")); H = 80.0; DOOR = 40.0
-BRICK = {"brick": (126, 124, 66), "green": (100, 126, 94), "moss": (92, 124, 58), "violet": (124, 92, 136), "tower": (110, 112, 78)}
+BRICK = {"brick": (126, 124, 66), "green": (100, 126, 94), "moss": (92, 124, 58), "violet": (124, 92, 136), "tower": (110, 112, 78), "keep": (104, 106, 74)}
 
 def tones(P, style):
     """five shades of one brick, chalky upper edge as drawn"""
@@ -44,32 +44,37 @@ def cut(a, b, gaps):
 
 def wall(n, d, side, box, tall, holes, seed):
     """holes = [(t0, t1, z0, z1)] in game places along the wall"""
-    P = Piece("Room%d_Wall%s" % (n, side), seed); s = Side(side, box); g = P.rng; st = d["style"]; M = s.M; L = s.L; hs = [tuple(sorted((s.T(a), s.T(b)))) + (z0, z1) for a, b, z0, z1 in holes]; e = 5.0      # the ends run on into the corner
+    P = Piece("Room%d_Wall%s" % (n, side), seed); wall_on(P, d["style"], Side(side, box), tall, holes); return P.build(46)
+
+def wall_on(P, st, s, tall, holes, z=0.0, ends=(5.0, 5.0), wood=True):
+    """the same wall set into a piece that is there already (recipes/castle_rooms.py): z = its foot, holes in game places along it and heights above the foot, ends = how far it runs on into the corners"""
+    g = P.rng; M = Matrix.Translation((0, 0, z)) @ s.M; L = s.L; hs = [tuple(sorted((s.T(a), s.T(b)))) + (z0, z1) for a, b, z0, z1 in holes]; e0, e1 = ends      # the ends run on into the corner
     free = lambda z0, z1: [(a, b) for a, b, u, v in hs if u < z1 - .5 and v > z0 + .5]
     if st in BRICK:
-        T = tones(P, st); core = mortar(P, st); z = 8.0 if st != "tower" else 0.0; bh = 8.0; bw = 16.0 if st != "tower" else 14.0; row = 0
-        while z < tall - 7.5:
-            sh = bw / 2 if row % 2 else 0; xs = [-e] + [x for x in np.arange(sh - bw, L + bw, bw) if -e + 2 < x < L + e - 2] + [L + e]
+        tower = st in ("tower", "keep"); T = tones(P, st); core = mortar(P, st); z = 8.0 if not tower else 0.0; bh = 8.0; bw = 16.0 if st != "tower" else 14.0; row = 0
+        while z < tall - (7.5 if st != "keep" else .5):
+            sh = bw / 2 if row % 2 else 0; xs = [-e0] + [x for x in np.arange(sh - bw, L + bw, bw) if -e0 + 2 < x < L + e1 - 2] + [L + e1]
             for a, b in zip(xs, xs[1:]):
                 for p, q in cut(a, b, free(z, z + bh)):
                     o = g.uniform(-.35, .35); P.box(p + .28, q - .28, o, 3.2, z + .28, z + bh - .28, .7, T[int(g.choice(5, p=(.12, .22, .32, .22, .12)))], "x", 16, off=(g.random(), g.random()), M=M)
             z += bh; row += 1
         w = beam(P)
         if st == "tower":
-            for zb in range(64, int(tall) - 8, 80): [P.box(p, q, -2.2, 1, zb, zb + 5.5, .6, w, "x", 32, M=M) for p, q in cut(-e, L + e, free(zb, zb + 5))]
-        else: [P.box(p, q, -.9, 3, .0, 7.8, .5, beam_dark(P), "x", 32, off=(g.random(), 0), M=M) for p, q in cut(-e, L + e, free(0, 7))]
-        P.box(-e, L + e, -1.2, 4, tall - 7.6, tall - 2.6, .6, w, "x", 32, off=(g.random(), 0), M=M)
-        for i in range(int((L + 2 * e) / 6.4)): x = -e + 1 + 6.4 * i; h = 2.6 * (1 if i % 2 else .55); P.box(x + g.uniform(-.2, .2), x + 4.6 + g.uniform(-.2, .2), -1.5, 3.6, tall - 3.2, tall - 2.6 + h, .5, w, "x", 16, off=(g.random(), g.random()), M=M)
+            for zb in range(64, int(tall) - 8, 80): [P.box(p, q, -2.2, 1, zb, zb + 5.5, .6, w, "x", 32, M=M) for p, q in cut(-e0, L + e1, free(zb, zb + 5))]
+        elif st == "keep": P.box(-e0, L + e1, -1.6, 4, tall, tall + 3.4, .8, plain(P, "keep_coping", (96, 98, 66), .9, 0, .1, 78), "x", 32, M=M)
+        else: [P.box(p, q, -.9, 3, .0, 7.8, .5, beam_dark(P), "x", 32, off=(g.random(), 0), M=M) for p, q in cut(-e0, L + e1, free(0, 7))]
+        if st != "keep": P.box(-e0, L + e1, -1.2, 4, tall - 7.6, tall - 2.6, .6, w, "x", 32, off=(g.random(), 0), M=M)
+        for i in range(0 if st == "keep" else int((L + e0 + e1) / 6.4)): x = -e0 + 1 + 6.4 * i; h = 2.6 * (1 if i % 2 else .55); P.box(x + g.uniform(-.2, .2), x + 4.6 + g.uniform(-.2, .2), -1.5, 3.6, tall - 3.2, tall - 2.6 + h, .5, w, "x", 16, off=(g.random(), g.random()), M=M)
     elif st in ("teal", "grey"):
         w = pebbles(P, st); core = w; dk = beam_dark(P); m = plain(P, "mould_" + st, {"teal": (110, 146, 144), "grey": (120, 120, 126)}[st], .7, 0, .08, 71)
-        for p, q in cut(-e, L + e, free(0, tall)): P.box(p, q, 0, 3, 0, tall - 5, .1, w, "z", 32, M=M)
+        for p, q in cut(-e0, L + e1, free(0, tall)): P.box(p, q, 0, 3, 0, tall - 5, .1, w, "z", 32, M=M)
         for a, b, u, v in hs: P.box(a, b, 0, 3, v, tall - 5, .1, w, "z", 32, M=M)
-        for p, q in cut(-e, L + e, free(0, 5)): P.box(p, q, -1.6, 1, 0, 2.6, .5, m, "x", 32, M=M); P.box(p, q, -.8, 1, 2.6, 5.4, .8, m, "x", 32, M=M)
-        P.box(-e, L + e, -1.8, 4, tall - 6, tall, .6, dk, "x", 32, M=M)
+        for p, q in cut(-e0, L + e1, free(0, 5)): P.box(p, q, -1.6, 1, 0, 2.6, .5, m, "x", 32, M=M); P.box(p, q, -.8, 1, 2.6, 5.4, .8, m, "x", 32, M=M)
+        P.box(-e0, L + e1, -1.8, 4, tall - 6, tall, .6, dk, "x", 32, M=M)
         for i in range(int(L / 16) + 1): P.blob(M @ V3((min(L, 16 * i) + .01, -1.9, tall - 3)), .7, steel(P), (1, 1, 1), 8, 6)
-    elif st == "castle":
-        w = plaster(P, "plaster_pink", (188, 146, 140), 81); w2 = plaster(P, "plaster_pink_low", (164, 122, 118), 82); m = plain(P, "mould_pink", (206, 170, 160), .7, 0, .05, 83); br = plain(P, "mould_brown", (112, 72, 48), .7, 0, .08, 84); core = w2
-        for p, q in cut(-e, L + e, free(0, tall)): P.box(p, q, 1.6, 4, 0, tall - 4, .1, w2, "z", 32, M=M)
+    elif st in ("castle", "palace"):                                               # Madame Yard's in pink, the castle of Mercator in olive: the same walls in the original
+        w, w2, m, br = (plaster(P, "plaster_pink", (188, 146, 140), 81), plaster(P, "plaster_pink_low", (164, 122, 118), 82), plain(P, "mould_pink", (206, 170, 160), .7, 0, .05, 83), plain(P, "mould_brown", (112, 72, 48), .7, 0, .08, 84)) if st == "castle" else (plaster(P, "plaster_khaki", (142, 140, 98), 81), plaster(P, "plaster_khaki_low", (122, 120, 80), 82), plain(P, "mould_khaki", (166, 164, 122), .7, 0, .05, 83), plain(P, "mould_dark", (78, 74, 40), .7, 0, .08, 84)); core = w2
+        for p, q in cut(-e0, L + e1, free(0, tall)): P.box(p, q, 1.6, 4, 0, tall - 4, .1, w2, "z", 32, M=M)
         for a, b, u, v in hs: P.box(a, b, 1.6, 4, v, tall - 4, .1, w2, "z", 32, M=M)
         k = max(1, round(L / 52)); W = L / k                                       # fields with a cut off arch between flat pillars
         for i in range(k):
@@ -79,25 +84,25 @@ def wall(n, d, side, box, tall, holes, seed):
             for (xa, za), (xb, zb) in zip(pts, pts[1:] + pts[:1]): P.face([M @ V3((xa, 1.7, za)), M @ V3((xb, 1.7, zb)), M @ V3((xb, .5, zb)), M @ V3((xa, .5, za))], [(0, 0), (.3, 0), (.3, .04), (0, .04)], w); P.tube([M @ V3((xa, .9, za)), M @ V3((xb, .9, zb))], .5, br, 6)
         for x in [i * W for i in range(k + 1)]:
             for p, q in cut(x - 3.4, x + 3.4, free(6, tall)): P.box(p, q, -.2, 3, 12, tall - 9, .5, m, "z", 32, M=M)
-        for z0, z1, o, sl in ((0, 6, -.9, w2), (6, 8, -1.7, br), (8, 11.4, -1.2, m), (11.4, 13, -1.8, br)): [P.box(p, q, o, 3, z0, z1, .4, sl, "x", 32, M=M) for p, q in cut(-e, L + e, free(z0, z1))]
-        for z0, z1, o, sl in ((tall - 10, tall - 8, -1.2, br), (tall - 8, tall - 3.4, -2.0, m), (tall - 3.4, tall, -3.0, br)): P.box(-e, L + e, o, 4, z0, z1, .5, sl, "x", 32, M=M)
+        for z0, z1, o, sl in ((0, 6, -.9, w2), (6, 8, -1.7, br), (8, 11.4, -1.2, m), (11.4, 13, -1.8, br)): [P.box(p, q, o, 3, z0, z1, .4, sl, "x", 32, M=M) for p, q in cut(-e0, L + e1, free(z0, z1))]
+        for z0, z1, o, sl in ((tall - 10, tall - 8, -1.2, br), (tall - 8, tall - 3.4, -2.0, m), (tall - 3.4, tall, -3.0, br)): P.box(-e0, L + e1, o, 4, z0, z1, .5, sl, "x", 32, M=M)
         for i in range(int(L / 5)): P.box(5 * i + .6, 5 * i + 3.4, -2.8, 0, tall - 6.6, tall - 4.2, .3, br, "x", 16, M=M)
     else:                                                                          # church
         w = plaster(P, "plaster_olive", (146, 144, 108) if side in "NS" else (190, 188, 150), 85 + (side in "NS")) if False else plaster(P, "plaster_olive_%d" % (side in "NS"), (146, 144, 108) if side in "NS" else (186, 184, 148), 85); m = plain(P, "mould_olive", (126, 126, 92), .8, 0, .08, 87); core = w
-        for p, q in cut(-e, L + e, free(0, tall)): P.box(p, q, 0, 4, 0, tall, .3, w, "z", 32, M=M)
+        for p, q in cut(-e0, L + e1, free(0, tall)): P.box(p, q, 0, 4, 0, tall, .3, w, "z", 32, M=M)
         for a, b, u, v in hs: P.box(a, b, 0, 4, v, tall, .3, w, "z", 32, M=M)
-        for z0, z1, o in ((0, 7, -1.6), (7, 10, -.8)): [P.box(p, q, o, 1, z0, z1, .6, m, "x", 32, M=M) for p, q in cut(-e, L + e, free(z0, z1))]
-        P.box(-e, L + e, -1.0, 4.6, tall - 4, tall, .8, m, "x", 32, M=M)
-    if st in BRICK: [P.box(p, q, 2.4, 5.4, .2, tall - 3, .1, core, "z", 32, M=M) for p, q in cut(-e, L + e, free(0, tall))]; [P.box(a, b, 2.4, 5.4, v, tall - 3, .1, core, "z", 32, M=M) for a, b, u, v in hs]
+        for z0, z1, o in ((0, 7, -1.6), (7, 10, -.8)): [P.box(p, q, o, 1, z0, z1, .6, m, "x", 32, M=M) for p, q in cut(-e0, L + e1, free(z0, z1))]
+        P.box(-e0, L + e1, -1.0, 4.6, tall - 4, tall, .8, m, "x", 32, M=M)
+    if st in BRICK: [P.box(p, q, 2.4, 5.4, .2, tall - 3, .1, core, "z", 32, M=M) for p, q in cut(-e0, L + e1, free(0, tall))]; [P.box(a, b, 2.4, 5.4, v, tall - 3, .1, core, "z", 32, M=M) for a, b, u, v in hs]
     for a, b, u, v in hs:                                                          # frame of the door
-        w = beam(P) if st not in ("castle", "church") else plain(P, "mould_brown", (112, 72, 48), .7, 0, .08, 84)
+        w = beam(P) if st not in ("castle", "church", "palace") else plain(P, "mould_brown", (112, 72, 48), .7, 0, .08, 84) if st != "palace" else plain(P, "mould_khaki", (166, 164, 122), .7, 0, .05, 83)
         for x in (a - 2.6, b - .6): P.board(x, x + 3.2, -1.8, 7, u + .05, v, "orange", "z", .5, M=M) if st in BRICK else P.box(x, x + 3.2, -1.8, 7, u + .05, v, .5, w, "z", 32, M=M)
         P.board(a - 4.4, b + 4.4, -2.2, 7, v - .4, v + 3.8, "orange", "x", .6, M=M) if st in BRICK else P.box(a - 3.6, b + 3.6, -2.2, 7, v - .4, v + 3.4, .6, w, "x", 32, M=M)
-    return P.build(46)
 
 def ground(P, kind):
     def dots(name, c, c2, seed):
         p = Paint(64, 64, c, 8, .0, seed); t = tilenoise(p.x, p.y, 64); p.c *= (1 + .10 * t(12, 1) + .09 * t(3, 2) + .08 * t(.9, 3))[..., None]; q = (np.clip(t(1.0, 7) - .45, 0, 1) * 1.7)[..., None]; p.c = p.c * (1 - q) + np.array(c2, float) * q; return material(name, p.c, .95, normal=(t(3, 2) + t(.9, 3) * .7) * .8)
+    if kind == "khaki": return own(P, "floor_khaki", lambda: dots("floor_khaki", (74, 72, 38), (134, 130, 84), 93))
     if kind == "teal": return own(P, "floor_teal", lambda: dots("floor_teal", (30, 58, 58), (58, 92, 90), 91))
     if kind == "marble": return own(P, "floor_marble", lambda: dots("floor_marble", (150, 116, 112), (206, 176, 168), 92))
     if kind == "cobble": return own(P, "floor_cobble", lambda: field_stones("floor_cobble", (112, 112, 116), (40, 40, 44), 7.5, 8, 512, .2, .9))
@@ -275,7 +280,7 @@ def out_(o, name):                                      # 190 files: no .blend b
     G.export(o, name)
     for e in (".blend", ".blend1"):
         if os.path.exists(os.path.join(G.OUT, name + e)): os.remove(os.path.join(G.OUT, name + e))
-for n, d in sorted(ROOMS.items()):
+for n, d in sorted(ROOMS.items()) if __name__ == "__main__" else ():
     if ONE and n != ONE or d["style"] == "open": continue
     a, b, c, e = d["inner"]; box = (16.0 * a, 16.0 * b, 16.0 * c + 16, 16.0 * e + 16); tall = float(d.get("tall", 80)) + (32 if d.get("menagerie") else 0); holes = {s: [] for s in "NWSE"}
     if "out" in d: o = d["out"]; holes[o[0]].append((16 * o[1] - .4, 16 * o[2] + 16.4, 0, DOOR))

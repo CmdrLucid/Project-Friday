@@ -1,0 +1,276 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "The throne room",
+ "shell": "castle_rooms/Room51",
+ "inner": [
+  176,
+  176,
+  400,
+  592
+ ],
+ "dist": 19,
+ "town": 630,
+ "lower": 96,
+ "runs": [
+  [
+   "E",
+   224,
+   176,
+   192
+  ],
+  [
+   "E",
+   352,
+   384,
+   592
+  ],
+  [
+   "E",
+   400,
+   176,
+   384
+  ],
+  [
+   "N",
+   176,
+   176,
+   224
+  ],
+  [
+   "N",
+   176,
+   352,
+   400
+  ],
+  [
+   "N",
+   192,
+   224,
+   352
+  ],
+  [
+   "S",
+   384,
+   176,
+   224
+  ],
+  [
+   "S",
+   384,
+   352,
+   400
+  ],
+  [
+   "S",
+   592,
+   224,
+   352
+  ],
+  [
+   "W",
+   176,
+   176,
+   384
+  ],
+  [
+   "W",
+   224,
+   384,
+   592
+  ],
+  [
+   "W",
+   352,
+   176,
+   192
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    272,
+    597,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 59
+  }
+ ],
+ "arrive": {
+  "room59": {
+   "at": [
+    288,
+    568
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   288,
+   568
+  ],
+  "z": 0,
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "castle_folk/Dexter.glb",
+   "x": 328,
+   "y": 280,
+   "z": 16,
+   "face": 180,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 248,
+   "y": 392,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 248,
+   "y": 440,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 248,
+   "y": 488,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 328,
+   "y": 392,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 328,
+   "y": 440,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 328,
+   "y": 488,
+   "z": 0,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 232,
+   "y": 552,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "townsfolk/Woman_Brown.glb",
+   "x": 232,
+   "y": 536,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "old_man/OldMan.glb",
+   "x": 296,
+   "y": 584,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 30,
+   "speed": 2,
+   "talk": 2
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0426",
+    "0427"
+   ]
+  },
+  "2": {
+   "lines": [
+    "0429",
+    "042A",
+    "042B",
+    "042C"
+   ]
+  }
+ },
+ "still": 0.3,
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Sideboard_Low.glb", "x": 208.0, "y": 184.0, "yaw": 0, "z": 16.0},
+  {"file": "castle_furniture/Sideboard_Low.glb", "x": 368.0, "y": 184.0, "yaw": 0, "z": 16.0},
+  {"file": "wall_things/Painting.glb", "x": 224.6, "y": 488.0, "z": 24.5, "yaw": 90, "wall": "r10"},
+  {"file": "wall_things/Painting.glb", "x": 176.6, "y": 271.5, "z": 24.2, "yaw": 90, "wall": "r9", "stretch": [0.68, 1, 1]},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 176.6, "y": 228.0, "z": 62.0, "yaw": 90, "wall": "r9"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 176.6, "y": 308.0, "z": 62.0, "yaw": 90, "wall": "r9"},
+  {"file": "wall_things/Painting.glb", "x": 224.6, "y": 495.5, "z": 24.2, "yaw": 90, "wall": "r10", "stretch": [0.68, 1, 1]},
+  {"file": "lamps/Brazier.glb", "x": 204, "y": 184, "z": 32, "yaw": 0},
+  {"file": "lamps/Brazier.glb", "x": 372, "y": 184, "z": 32, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 248, "y": 520, "z": 0, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 328, "y": 520, "z": 0, "yaw": 0},
+  {"file": "wall_things/Painting.glb", "x": 288, "y": 192.4, "z": 34, "yaw": 0, "stretch": [1.5, 1.1, 1]}]
+}

@@ -27,6 +27,14 @@ EXTRA[630] = dict(town=True, level=1, sea=1, water=[(x, y) for x in range(2, 46)
     + [_t("Drawbridge", 624, 288, 0, 16), ("city_wall/Bridge_Apron.glb", 432, 48, 16, 0, 1), _t("Well_Square", 272, 352, 0, 16), _t("Granite_Block", 568, 472, 0, 16), _t("Church_Path", 674, 608), _t("Church_Path", 406, 860)]
     + [_t("Tulip_Bed", x, 760) for x in (264, 312, 360)] + [_t("Tulip_Bed", x, 346) for x in (688, 736, 784)] + [_t("Tulip_Row", 262, 396), _t("Tulip_Row", 433, 592, 90), _t("Tulip_Row", 846, 712)]
     + [_t("Flower_Patch", x, y, w) for x, y, w in ((429, 654, 10), (463, 654, 50), (495, 655, 80), (527, 655, 120), (558, 654, 200), (817, 608, 30), (832, 594, 90))] + [_t("Flower_Row", 472, 600, 90), _t("Flower_Row", 567, 599, 90), _t("Flower_Row", 407, 791, 90), _t("Flower_Row", 728, 940), _t("Flower_Row", 776, 940)])
+EXTRA[630]["clear"] = (400, -120, 464, 40); EXTRA[630]["exits"] = {31: dict(at=[432, 52], dir=[0, 1], zone=[400, 6, 64, 38], z=16)}      # through the gate over the drawbridge to the castle
+_f = lambda x, y, w=0: ("town_things/Flower_Patch.glb", x, y, 0, w, 1)
+_grove = lambda cx, cy, z=0: [("massan_square/Pine.glb", cx + 16 * (i - 1), cy + 15 * (j - 1.5), z, 0, .74) for i in range(3) for j in range(4)]      # clipped trees in straight rows, all alike (user 2026-12-24: 'wie im Original ordentlich gereiht, gepflegter Garten')
+EXTRA[31] = dict(town=True, paved=True, rows=24, level=0, sea=0, clear=(160, 180, 800, 280), items=[("castle_front/Castle_Front.glb", 480, 272, 0, 0, 1), ("castle_front/Block_Wall.glb", 232, 328, 0, 0, 1), ("castle_front/Block_Wall.glb", 728, 328, 0, 0, 1), ("duke_statue/Duke_Statue.glb", 480, 480, 0, 0, 1)]
+    + _grove(408, 304) + _grove(552, 304) + [q for x in (216, 360, 600, 744) for q in _grove(x, 480)] + [_f(x + 30 * a, y, w) for x, y in ((176, 286), (260, 286), (344, 286), (620, 286), (704, 286), (784, 286)) for a, w in ((-1, 20), (0, 90))]
+    + [_f(x + dx, y, w) for x in (216, 360, 600, 744) for dx, y, w in ((32, 452, 0), (32, 470, 90), (32, 488, 180), (32, 506, 270))])
+_px = [(143, 256), (175, 272), (206, 287), (239, 303), (271, 320), (302, 335), (335, 352), (367, 368), (399, 384), (399, 400), (399, 415), (302, 432), (302, 448), (302, 464), (350, 487), (383, 487), (415, 487), (447, 439), (479, 439), (511, 439), (543, 455), (575, 471), (607, 487), (639, 503), (671, 519), (703, 535), (735, 551)]      # the pale slabs in the paving, read on the picture
+EXTRA[31]["items"] += [("castle_front/Pale_Slab.glb", (a - 351) / 2 + b + 16, b + 16 - (a - 351) / 2, 0, 0, 1) for a, b in _px]
 _v = lambda f, x: (W_ % f, x, 80, 16, 0, 1)
 EXTRA[633] = dict(town=True, level=1, sea=1, water=[(x, y) for x in range(3, 26) for y in range(7, 11)] + [(x, y) for x in (25, 26) for y in range(3, 11)], boxes=_game([(E_ % "A", 288, 416, 368, 528, 16, 0), (E_ % "B", 288, 544, 368, 640, 16, 0), (E_ % "C", 288, 752, 368, 832, 16, 0), (E_ % "D", 288, 848, 368, 944, 16, 0),
     (E_ % "E", 496, 416, 576, 544, 16, 0), (E_ % "F", 496, 560, 576, 640, 16, 0), (E_ % "G", 496, 752, 576, 848, 16, 0)]),
@@ -170,7 +178,7 @@ def room(n):
             r0, my, parts = wet.WALK[n]; e = dict(by_hand[to], to=to); west = e["dir"][0] > 0; end = min(p[0] for p in parts) if west else max(p[1] for p in parts); e["zone"] = [end + 14 - 60 if west else end - 14, my - 24, 60, 48]; e["at"] = [end + 12 if west else end - 12, my]; E.append(e)
             way += [[cx, cy, 1] for cx in (range(end // 16, 1) if west else range(29, end // 16)) for cy in (my // 16 - 1, my // 16)]; continue
         if to in by_hand: E.append(dict(by_hand[to], to=to)); continue
-        if d[s] > 3 or ex.get("town") and to not in (454, 630, 633, 636, 638, 641, 439, 183): continue                                                 # a cave or a tree in the middle of the room: later
+        if d[s] > 3 or ex.get("town") and to not in (454, 630, 633, 636, 638, 641, 439, 183, 31): continue                                                 # a cave or a tree in the middle of the room: later
         run = [(x, y)]; u = (abs(s[1]), abs(s[0]))
         for sg in (1, -1):
             q = (x + sg * u[0], y + sg * u[1])
@@ -237,6 +245,13 @@ def room(n):
         along = (k[0] + 1, k[1]) in line or (k[0] - 1, k[1]) in line; items.append(["massan_square/%s.glb" % ("FenceB" if sum(k) % 2 else "Fence"), k[0] * 16 + 8, k[1] * 16 + 8, 16 * G[k][1], 180 if along else 90, 1])
     for e in roomgraph.read(R["rom"])["entities"].get(n, []):
         if e["type"] == 102: x, y = e["x"] - 12, e["y"] - 12; items.append(["outdoor_things2/Signpost.glb", x * 16 + 8, y * 16 + 8, 16 * G.get((x, y), [0, 0])[1], 0, 1])
+    if "clear" in ex: a, c, b, d = ex["clear"]; items = [i for i in items if not (i[0].endswith("Pine.glb") and a - 10 < i[1] < b + 10 and c < i[2] < d)]      # no wood inside a building
+    if ex.get("rows"):                                       # the park round the castle: no wild wood, straight rows with the same distance
+        items = [i for i in items if not i[0].endswith("Pine.glb")]; st = ex["rows"]; a, c, b, d = ex.get("clear", (0, 0, 0, 0))
+        for i in range(math.ceil(16 * (x0 - RING) / st), math.floor(16 * (x1 + RING + 1) / st) + 1):
+            for j in range(math.ceil(16 * (y0 - RING) / st), math.floor(16 * (y1 + RING + 1) / st) + 1):
+                x, y = i * st + 4, j * st + 4; k = (int(x // 16), int(y // 16))
+                if (k[0] < x0 or k[0] > x1 or k[1] < y0 or k[1] > y1) and all(G.get((k[0] + u, k[1] + v), ["g", 0])[0] == "g" for u in (-1, 0, 1) for v in (-1, 0, 1)) and k in G and not (a - 14 < x < b + 14 and c < y < d + 8): items.append(["massan_square/Pine.glb", x, y, 16 * G[k][1], 0, .95])
     items += [list(i) for i in ex.get("items", [])]; b = sorted(ex.get("bridge", []))
     if b and ex.get("bridge_z", 0) is not None: items.append(["outdoor_things2/Log_Bridge.glb", 8 * (b[0][0] + b[-1][0] + 1), 8 * (b[0][1] + b[-1][1] + 1), ex.get("bridge_z", 0), ex.get("bridge_yaw", 0), 1])
     for f, a, b_, c, d, z, w in boxes: items.append([f, (a + c) / 2, (b_ + d) / 2, z, w, 1])
@@ -275,7 +290,7 @@ def room(n):
             for cy in range(math.floor((y - b + 3) / 16), math.floor((y + b - 3) / 16) + 1):
                 q = C.get((cx, cy))
                 if q and q["blk"] and abs(16 * q["h"] - 16 - (z - 1)) < 2: soft.append([cx, cy, q["h"] - 1])
-    out = dict(soft=soft, way=way, swamp=n in wet.WALK, skip=wet.SKIP.get(n, []), talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
+    out = dict(**({"paved": True} if ex.get("paved") else {}), soft=soft, way=way, swamp=n in wet.WALK, skip=wet.SKIP.get(n, []), talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
     p = os.path.expanduser("~/.landstalker_remake/assets/rooms/out%d.json" % n); json.dump(out, open(p, "w")); K = [v[0] for v in G.values()]
     print("outdoor_room %d: lawn %d path %d sand %d water %d rock %d, %d things, %d people, %d enemies, exits %s, place %s" % (n, K.count("g"), K.count("d"), K.count("s"), K.count("w"), K.count("r"), len(items), len(people), len(foes), [(e["to"], e["at"], e["dir"], e["z"]) for e in E], wm)); return out, G, (x0, x1, y0, y1)
 if __name__ == "__main__":

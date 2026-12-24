@@ -1,0 +1,120 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Kayla's dressing room",
+ "shell": "castle_rooms/Room100",
+ "inner": [
+  32,
+  32,
+  96,
+  128
+ ],
+ "dist": 13,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   96,
+   32,
+   128
+  ],
+  [
+   "N",
+   32,
+   32,
+   96
+  ],
+  [
+   "S",
+   128,
+   32,
+   96
+  ],
+  [
+   "W",
+   32,
+   32,
+   128
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    48,
+    133,
+    32,
+    25
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 98
+  },
+  {
+   "rect": [
+    2,
+    80,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 101
+  }
+ ],
+ "arrive": {
+  "room98": {
+   "at": [
+    64,
+    104
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  },
+  "room101": {
+   "at": [
+    56,
+    96
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   64,
+   104
+  ],
+  "z": 0,
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 16
+ },
+ "people": [],
+ "talk": {},
+ "windows": [],
+ "pieces": [
+  {"file": "castle_furniture/Sideboard.glb", "x": 48.0, "y": 40.0, "yaw": 0},
+  {"file": "castle_furniture/Dressing_Table.glb", "x": 80.0, "y": 40.0, "yaw": 0},
+  {"file": "lamps/Brazier_Tall.glb", "x": 42, "y": 72, "z": 0, "yaw": 0}]
+}

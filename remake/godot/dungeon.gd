@@ -67,6 +67,14 @@ func _build_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.008, 0.007, 0.010)
+	if data.style == "nole":                   # the rock below the edges of the floor goes down into the dark
+		var low := 1e9
+		for c in data.cells: low = minf(low, float(c[2]) * 16.0)
+		env.fog_enabled = true
+		env.fog_light_color = env.background_color
+		env.fog_density = 0.0
+		env.fog_height = _at(0, 0, low - 34.0).y / CELL
+		env.fog_height_density = 0.30
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.66, 0.66, 0.78) if data.style == "swamp" else Color(0.74, 0.70, 0.68) if data.style == "nole" else Color(0.60, 0.70, 0.82)
 	env.ambient_light_energy = 0.42
