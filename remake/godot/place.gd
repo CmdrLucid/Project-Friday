@@ -72,13 +72,17 @@ func _take_journey() -> void:
 
 func _setup_audio(base: String) -> void:
 	super(base)
-	var w := base.path_join("sounds/door.wav")
-	if FileAccess.file_exists(w):
+	for n in ["door", "fall"]:
+		var w := base.path_join("sounds/%s.wav" % n)
+		if not FileAccess.file_exists(w): continue
 		var pl := AudioStreamPlayer.new()
 		pl.stream = AudioStreamWAV.load_from_file(w)
 		pl.volume_db = 4.0
 		add_child(pl)
-		sfx["door"] = pl
+		sfx[n] = pl
+
+func _leave_sound() -> String:        # room.gd, dungeon.gd: "fall" when he leaves through a hole, "" when something carries him
+	return "door"
 
 func _arrive(at: Vector2, dir: Vector2, passes: int) -> void:
 	# out of the dark: Nigel stands in the cave and walks out
@@ -100,7 +104,8 @@ func _arrive(at: Vector2, dir: Vector2, passes: int) -> void:
 
 func _leave(scene: String, dir: Vector2) -> void:
 	leaving = scene
-	_play("door")                       # the original's room change sound $55 (WarpToRoom $00620E), before the fade as there
+	if testing: print("leave: sound '%s'%s" % [_leave_sound(), "" if sfx.has(_leave_sound()) or _leave_sound() == "" else " MISSING"])
+	_play(_leave_sound())      # $54 SND_Fall in a pit (HandleFloorPit $00634A), else the room change sound $55 (WarpToRoom $00620E), before the fade as there
 	left = 0
 	walk_dir = dir
 	walk_left = FADE + 10

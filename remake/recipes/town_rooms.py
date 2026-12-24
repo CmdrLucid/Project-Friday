@@ -192,7 +192,13 @@ def floor(n, d, box, cells):
     for q in d.get("rugs", []): rug(P, *q)
     for a, b, c, e, h in d.get("steps", []): step(P, 16 * a, 16 * b, 16 * c + 16, 16 * e + 16, 16.0 * h)
     for a, b, c, e, h in d.get("hole_steps", []): step(P, 16 * a, 16 * b, 16 * c + 16, 16 * e + 16, 16.0 * h, -46)
-    if hb:                                               # walls of the shaft
+    if hb and d.get("wells"):                            # lighthouse: open down to the next floor (room.gd _build_below), the edge a frame of boards with two iron bands as drawn (rooms 625, 626; user 2026-12-25: 'sieht nicht nach Loch aus')
+        X0, Y0, X1, Y1 = hb; ib = iron(P)
+        for a, b, ax, at, sg in ((X0, X1, "x", Y0, 1), (X0, X1, "x", Y1, -1), (Y0, Y1, "y", X0, 1), (Y0, Y1, "y", X1, -1)):      # sg = towards the hole
+            k = round((b - a) / 5.4); u, v = sorted((at - sg * 1.6, at + sg * .5)); lo, hi = sorted((at, at + sg * 1.5))
+            for j in range(k): p, q = a + (b - a) * j / k + .1, a + (b - a) * (j + 1) / k - .1; P.board(p, q, -v, -u, -25, -2.0, "dark", "z", .3) if ax == "x" else P.board(u, v, -q, -p, -25, -2.0, "dark", "z", .3)
+            for z in (-13.5, -25.5): P.box(a, b, -hi, -lo, z, z + 3.2, .5, ib, "x", 32) if ax == "x" else P.box(lo, hi, -b, -a, z, z + 3.2, .5, ib, "y", 32)
+    elif hb:                                             # walls of the shaft
         dk = P.m("shade"); X0, Y0, X1, Y1 = hb; [P.face([V3(q) for q in F], [(0, 0), (1, 0), (1, 1), (0, 1)], dk) for F in (((X0, -Y1, -46), (X1, -Y1, -46), (X1, -Y0, -46), (X0, -Y0, -46)),)]
         for a, b in (((X0, Y0), (X1, Y0)), ((X1, Y0), (X1, Y1)), ((X1, Y1), (X0, Y1)), ((X0, Y1), (X0, Y0))): P.box(min(a[0], b[0]) - .6, max(a[0], b[0]) + .6, -max(a[1], b[1]) - .6, -min(a[1], b[1]) + .6, -46, -1.9, .1, dk)
     for a, b, c, e, h, look in d.get("stage", []):

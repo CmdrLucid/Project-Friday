@@ -465,6 +465,7 @@ func _build_room(base: String) -> Array:
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF     # the light must not change with the camera
 				walls[s].parts.append(m)
 				_window(m, s)
+	if spec.has("hole") and spec.has("fall"): _build_below(base, int(spec.fall), 0.0, number, 0)
 	if spec.has("out"):
 		_build_doorway()
 	for e in spec.pieces:
@@ -493,6 +494,76 @@ func _build_room(base: String) -> Array:
 						mat.emission_energy_multiplier = 3.2
 						m.set_surface_override_material(i, mat)
 	return missing
+
+# The floors below an open hole (lighthouse of Ryuma; user 2026-12-25: 'sieht nicht nach Loch aus, wo man runterfallen kann'): the real rooms he falls into, seen through the hole only: what a line of sight would reach past its edge is left out
+const BELOW := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D pic : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform vec4 hole;      // x, z from, x, z to in the world
+uniform float top;
+uniform float rough = 0.9;
+uniform float bump = 0.0;
+uniform float dim = 1.0;
+varying vec3 at;
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec3 eye = CAMERA_POSITION_WORLD;
+	vec3 p = eye + (at - eye) * ((top - eye.y) / (at.y - eye.y));
+	if (at.y > top - 0.02 || p.x < hole.x || p.z < hole.y || p.x > hole.z || p.z > hole.w) discard;
+	vec3 c = texture(pic, UV).rgb * tint.rgb;
+	float deep = clamp((top - at.y) / 12.0, 0.0, 1.0);
+	ALBEDO = c * dim * mix(0.75, 0.45, deep);
+	ROUGHNESS = rough;
+	NORMAL_MAP = texture(bumps, UV).rgb;
+	NORMAL_MAP_DEPTH = bump;
+	EMISSION = c * dim * mix(0.30, 0.13, deep);
+}
+"""
+static var below_code: Shader
+func _build_below(base: String, n: int, low: float, from: int, floors: int) -> void:
+	var f := FileAccess.get_file_as_string("res://rooms/room%d.json" % n)
+	var s = JSON.parse_string(f) if f != "" else null
+	if not s is Dictionary or floors > 1: return
+	for w in s.ways:                          # how high the stairs of the lower room lead up to this one
+		if int(w.room) == from and s.arrive.has("room%d" % from): low -= float(s.arrive["room%d" % from].z)
+	if below_code == null:
+		below_code = Shader.new()
+		below_code.code = BELOW
+	var files := [[s.shell + "_Floor.glb", {}]]
+	for k in ["N", "W", "S", "E"]: files.append([s.shell + "_Wall%s.glb" % k, {}])
+	for e in s.pieces: files.append([e.file, e])
+	var a := _at(spec.hole[0] * 16.0, spec.hole[1] * 16.0, 0.0) / CELL
+	var b := _at(spec.hole[2] * 16.0 + 16.0, spec.hole[3] * 16.0 + 16.0, 0.0) / CELL
+	for q in files:
+		var m := _model(base, {"file": q[0]})
+		if m == null: continue
+		world.add_child(m)
+		var e: Dictionary = q[1]
+		m.position = _at(e.get("x", 0.0), e.get("y", 0.0), low + e.get("z", 0.0))
+		m.rotation_degrees.y = e.get("yaw", 0.0)
+		m.scale = Vector3.ONE * e.get("size", 1.0)
+		if e.has("stretch"): m.scale = Vector3(e.stretch[0], e.stretch[1], e.stretch[2])
+		for g in _meshes(m):
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for i in g.mesh.get_surface_count():
+				var old: Material = g.get_active_material(i)
+				var sm := ShaderMaterial.new()
+				sm.shader = below_code
+				sm.set_shader_parameter("hole", Vector4(a.x, a.z, b.x, b.z))
+				sm.set_shader_parameter("top", a.y)
+				sm.set_shader_parameter("dim", 1.0 - 0.35 * floors)
+				if old is BaseMaterial3D:
+					sm.set_shader_parameter("tint", old.albedo_color)
+					if old.albedo_texture: sm.set_shader_parameter("pic", old.albedo_texture)
+					sm.set_shader_parameter("rough", old.roughness)
+					if old.normal_enabled and old.normal_texture:
+						sm.set_shader_parameter("bumps", old.normal_texture)
+						sm.set_shader_parameter("bump", old.normal_scale)
+				g.set_surface_override_material(i, sm)
+	if s.has("fall"): _build_below(base, int(s.fall), low, n, floors + 1)
 
 const DAYLIGHT := """
 shader_type spatial;
@@ -847,11 +918,13 @@ func _physics_process(dt: float) -> void:
 		armed = true
 
 var falling := false
+func _leave_sound() -> String:
+	return "fall" if falling else super()
+
 func _fall_through() -> void:
 	if spec.has("fall") and pos.z < -40.0 and leaving == "":
 		falling = true
 		to_room = int(spec.fall)
-		_play("fall")
 		_leave("res://room.tscn", Vector2.ZERO)
 
 # the town below the lantern room (user 2026-12-24: 'wenn man ganz oben ist, sollte man auf Ryuma runtersehen koennen ... statt der ganze Leuchtturm'): the outdoor room as it is walked on, so much larger that
@@ -901,6 +974,7 @@ func _show_walls(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
+	if falling and hero: hero.visible = pos.z > -90.0      # out of sight below, else he comes out again under the near edge of the floor
 	_show_walls(dt)
 	if fire:
 		fire_t += dt

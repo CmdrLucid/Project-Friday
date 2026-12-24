@@ -263,7 +263,6 @@ func _fall_through() -> void:
 		falling = true
 		to_room = 0
 		to_dun = 40
-		_play("fall")
 		_leave(Areas.scene(40), Vector2.ZERO)
 
 func _scene(n: int, d: Dictionary) -> void:

@@ -14,6 +14,11 @@ var key_door := "shrine_movers/Door_Shrine.glb"      # drawn in the wall; an are
 var walls := {}
 var push_n := 0
 var to_fall := false
+var into_pit := false
+func _leave_sound() -> String:        # the original plays $54 only when nothing carries him (HandleFloorPit: SpriteUnderneath)
+	if not into_pit and not to_fall: return super()
+	return "" if things.any(func(d): return d.on and _rides(d)) else "fall"
+
 var box := []                         # x0, y0, x1, y1 of the room inside, units
 var floor_kind := {}
 var hint_no_key := false
@@ -367,6 +372,7 @@ func _exits() -> void:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	if floor_kind.get(c, 0) == 7 and pos.z < (60.0 if number == 15 else -20.0) and int(data.fall) >= 0:
 		to_fall = true
+		into_pit = true
 		if _built(int(data.fall)):            # out into the open (the tower of the castle)
 			to_out = int(data.fall)
 			_leave("res://route.tscn", Vector2.ZERO)
