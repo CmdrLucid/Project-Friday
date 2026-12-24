@@ -161,7 +161,7 @@ def ALL(D, n):
     if n not in _all:
         base = 752 if n == 753 else n; _all[n] = [(c["x%d" % a] - 12, c["y%d" % a] - 12, c["r%d" % b], c["e%d" % a], c["e%d" % b], c["x%d" % b] - 12, c["y%d" % b] - 12) for c in D.roomgraph.read(D.rom)["conns"] for a, b in ((1, 2), (2, 1)) if c["r%d" % a] == base]
     return _all[n]
-SH, S3, S2 = "castle_furniture/Library_Shelf.glb", "mir_things/Shelf_48.glb", "mir_things/Shelf_32.glb"
+SH, S3, S2 = "mir_things/Shelf_80.glb", "mir_things/Shelf_48.glb", "mir_things/Shelf_32.glb"
 PROPS = {754: [["shrine_movers/Iron_Gate.glb", 321, 240, 16, 90]],
     759: [[SH, 424, 264, 64, 0], [S2, 480, 264, 64, 0], [S2, 560, 264, 64, 0], [S3, 600, 264, 48, 0], [S3, 648, 264, 16, 0], [SH, 712, 280, 0, 0], [SH, 792, 280, 0, 0]],
     775: [["mir_things/Holy_Sign.glb", 316, 128, 58, 0]],

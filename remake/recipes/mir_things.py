@@ -1,5 +1,5 @@
 """SMALL THINGS OF MIR TOWER (rooms 750..784).   ONLY=Torch python3 remake/tools/build_asset.py mir_things   -> mir_things/<name>.glb (LOCAL)
-Garlic, Purple_Jewel (chests), Barrier (Mir's false wall), Key_Door, Holy_Sign (775), Curtain, Rug, Shelf_32 / _48 (759, 784).  Torch: origin = foot of the holder on the wall, the wall behind it (the thing looks to -y).  Kit: lib/mirkit.py."""
+Garlic, Purple_Jewel (chests), Barrier (Mir's false wall), Key_Door, Holy_Sign (775), Curtain, Rug, Shelf_32 / _48 / _80 (759, 784).  Torch: origin = foot of the holder on the wall, the wall behind it (the thing looks to -y).  Kit: lib/mirkit.py."""
 import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import gameprop as G
@@ -93,5 +93,5 @@ def key_door():
     for z in (6, 18, 32): P.box(-15.4, 15.4, -1.4, .4, z - 1.2, z + 1.2, .4, i, "x", 16); [P.blob((x, -1.4, z), .7, s, (1, .6, 1), 7, 4) for x in (-11.6, -5.8, 0, 5.8, 11.6)]
     P.box(-5.2, 5.2, -2.6, 0, 19.5, 30.5, .9, i, "x", 16); P.box(-4.2, 4.2, -3.0, 0, 20.5, 29.5, .6, plain(P, "lock_plate", (150, 136, 96), .35, .3, .1, 780), "x", 16); k = plain(P, "key_hole", (10, 8, 8), .9, 0, .05, 781); P.blob((0, -3.1, 26.2), 1.25, k, (1, .3, 1), 10, 6); P.box(-.6, .6, -3.25, -2.8, 22.6, 26, .1, k)
     G.export(P.build(44), "Key_Door")
-L = {"Torch": torch, "Shelf_32": lambda: shelf(32, "Shelf_32", 61), "Shelf_48": lambda: shelf(48, "Shelf_48", 63), "Curtain": curtain, "Rug": rug, "Barrier": barrier, "Garlic": garlic, "Purple_Jewel": purple_jewel, "Holy_Sign": holy_sign, "Key_Door": key_door}
+L = {"Torch": torch, "Shelf_32": lambda: shelf(32, "Shelf_32", 61), "Shelf_48": lambda: shelf(48, "Shelf_48", 63), "Shelf_80": lambda: shelf(80, "Shelf_80", 65), "Curtain": curtain, "Rug": rug, "Barrier": barrier, "Garlic": garlic, "Purple_Jewel": purple_jewel, "Holy_Sign": holy_sign, "Key_Door": key_door}
 for n in os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else L: L[n]()
