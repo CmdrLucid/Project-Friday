@@ -64,7 +64,13 @@ func _read_room() -> void:
 	data["houses"] = []
 
 # ---- light: dark stone, torches and candles (lamp.gd), a soft warm light from above as in the original's picture ----------------------------------------------------
+func _open_sky() -> bool:                  # a room of an area that lies outside (thieves 226): light and sky of the outdoor rooms
+	return false
+
 func _build_environment() -> void:
+	if _open_sky():
+		super()
+		return
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.008, 0.007, 0.010)
@@ -109,7 +115,7 @@ func _build_environment() -> void:
 	add_child(sun)
 
 func _build_sky() -> void:
-	pass
+	if _open_sky(): super()
 
 func _meshes(n: Node) -> Array:
 	var l := n.find_children("*", "MeshInstance3D", true, false)

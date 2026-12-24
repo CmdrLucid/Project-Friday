@@ -61,7 +61,7 @@ func _condition(n: int, d: Dictionary) -> bool:
 	if true:
 		var r := _raft_here()
 		match n:
-			18: return pos.y >= 27.0 * 16.0 or not _on_raft(r)
+			18: return pos.z > 14.0 and grounded and not _on_raft(r)
 			16: return _on_raft(r) and grounded and absf(pos.x - r.pos.x) < 9.0 and absf(pos.y - r.pos.y) < 9.0
 			17: return grounded and vel.length() < 0.1
 			26: return floori(pos.x / 16.0) == 12 and grounded

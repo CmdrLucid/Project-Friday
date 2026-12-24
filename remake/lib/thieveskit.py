@@ -27,7 +27,7 @@ def dark(P):
         c = np.array((54., 82, 70)) * (1 - v) + np.array((80., 84, 104)) * v; return G.material("th_dark", c * k[..., None], .92, normal=(h * 2.6 + .3 * t(1, 195)) * 1.2)
     return own(P, "th_dark", make)
 def brick(P):
-    from stonemaps import brickwork; return own(P, "th_brick", lambda: brickwork("th_brick", (72, 104, 54), (20, 34, 18), 16.0, 8.0, 7, moss=(96, 116, 60)))
+    from stonemaps import brickwork; return own(P, "th_brick", lambda: brickwork("th_brick", (56, 80, 46), (16, 28, 16), 16.0, 8.0, 7, moss=(84, 98, 56)))
 def void(P): return own(P, "nole_dark", lambda: G.material("nole_dark", np.full((8, 8, 3), (7., 6, 6)), 1.0))
 def quad(P, M, a, b, c, d, y, s, u0=0.0, scale=128.0): P.face([M @ V3(q) for q in ((a, y, c), (b, y, c), (b, y, d), (a, y, d))], [((u0 + a) / scale, c / scale), ((u0 + b) / scale, c / scale), ((u0 + b) / scale, d / scale), ((u0 + a) / scale, d / scale)], s)
 

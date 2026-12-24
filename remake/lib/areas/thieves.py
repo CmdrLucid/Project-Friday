@@ -109,11 +109,13 @@ def read(n, out, R, D):
         runs.append(r + [kd])
     seen = {}
     for r in sorted(runs, key=lambda r: r[2] - r[3]): seen[r[0]] = seen.get(r[0], 0) + 1; r.append(r[0] + (str(seen[r[0]]) if seen[r[0]] > 1 else ""))      # names of the wall models
+    if n == 226: runs = []                                                    # outside: the ground of thieves_out.py
     tops = [r[4] for r in runs if r[0] in "NW"]; out["box"] = [min(k[0] for k in reg), min(k[1] for k in reg), max(k[0] for k in reg) - min(k[0] for k in reg) + 1, max(k[1] for k in reg) - min(k[1] for k in reg) + 1, max(tops + [r[4] for r in runs] + [96])]
     out.update(cells=[[*k, C[k]["h"], int(C[k]["blk"]) if kinds[k] != "b" or n not in (185, 186) or level["%d,%d" % k] > 8 else 1, C[k]["ft"], kinds[k]] for k in sorted(reg)], exits=ex, runs=runs, level=level, base=base, ladders=[], candles=[c + (next((r[8] for r in runs if r[0] == c[0] and r[1] == c[1] and r[2] <= c[2] < r[3]), ""),) for c in CANDLES.get(n, [])], green=n in GREEN, unlock=[])
     more(n, out, C)
 def thing(i, t, x, y, z, d=0, half=16, tall=56, prog=(("Pause", 0),), **k): return dict(dict(i=i, type=t, x=x, y=y, z=z, dir=d, speed=0, half=half, tall=tall, foe=False, lift=False, talk=-1, fly=True, hidden=False, prog=[list(c) for c in prog], beh=0), **k)
 LADDER = {185: (432, 360, -1, 128, 244, 207, -1, False), 207: (432, 360, -1, -200, 16, -1, 185, False), 204: (272, 200, -1, 16, 96, -1, -1, False), 221: (272, 184, -1, 16, 170, 223, -1, True), 223: (272, 184, -1, -60, 230, 226, 221, True)}
+LADDER[226] = (272, 184, -1, -120, 64, -1, 223, True)
 LADDER.update({186: LADDER[185], 208: LADDER[207]})
 KEYDOOR = {197: (3, 120, 0, [6, 1]), 217: (6, 112, 64, [6, 2])}      # wall x, middle y, z, flag: opened with a key once and for all (table $0050B8)
 def more(n, out, C):

@@ -47,6 +47,9 @@ func _read_room() -> void:
 	for l in data.get("ladders", []):
 		ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dx), 0], "low": float(l.low), "top": float(l.top), "up": int(l.up), "down": int(l.down), "vine": bool(l.vine)})
 
+func _open_sky() -> bool: return number == 226
+func _built(n: int) -> bool: return n != 226 and super(n)      # its ground is an outdoor one, the room itself is one of ours
+
 func _build_environment() -> void:
 	super()
 	if not data.get("green", false): return
@@ -58,6 +61,7 @@ func _build_environment() -> void:
 
 func _build_training() -> Array:
 	var items := super()
+	if number == 226: _headland(items)
 	for k in 8:
 		var p := "dungeon_rooms/Dun%d_Lid%d.glb" % [number, k]
 		if not FileAccess.file_exists(assets_base.path_join(p)) or _flag("11.2"): break
@@ -76,6 +80,24 @@ func _build_training() -> Array:
 		on_walls.append([n, c[4]])
 	return items
 
+const DOOR := Vector3(80, 184, 64)
+var door_slab: Node3D
+func _headland(items: Array) -> void:      # 226: ground, trees and sea of the outdoor rooms, the door of the treasure room in the rock
+	Slime.sunny = true
+	var out: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_out_path(226)))
+	items.append({"file": "outdoor_ground/Out226.glb", "at": Vector2.ZERO, "yaw": 0.0})
+	for i in out.items: items.append({"file": i[0], "at": Vector2(i[1], i[2]), "low": float(i[3]), "yaw": float(i[4]), "size": float(i[5])})
+	for f in ["Treasure_Gate", "Treasure_Gate_Slab"]:
+		var n := _model(assets_base, {"file": "thieves_things/%s.glb" % f})
+		if n == null: continue
+		world.add_child(n)
+		n.position = _at(DOOR.x + 2.0, DOOR.y, DOOR.z)
+		n.rotation.y = PI / 2
+		if f == "Treasure_Gate_Slab": door_slab = n
+	if _flag("11.1"): door_slab.visible = false
+	else:
+		for y in [10, 11, 12]: cells[Vector2i(5, y)] = [64.0, true]
+
 var on_walls: Array = []
 func _show_walls(dt: float) -> void:
 	super(dt)
@@ -91,6 +113,12 @@ func _arrive_here() -> void:
 		pos.z = l.top - 62.0 if up and l.up < 0 else l.low + 40.0 if up else l.top - 70.0 if l.down < 0 else l.top - 50.0
 		prev_pos = pos
 		_grip(l, "climb")
+		return
+	if journey.has("stand"):                  # the room was loaded again by a scene: he stands where he stood
+		var s: Array = journey.stand
+		_arrive(Vector2(s[0], s[1]), Vector2(sin(s[3]), cos(s[3])), 0)
+		pos.z = s[2]
+		prev_pos = pos
 		return
 	if journey.has("lift"):                   # the board carries him up into the room above
 		var d := _lift_board()
@@ -111,7 +139,8 @@ func _arrive_here() -> void:
 
 func _pack() -> Dictionary:
 	var j := super()
-	for k in ["rail", "lift"]: j.erase(k)
+	for k in ["rail", "lift", "stand"]: j.erase(k)
+	if stand_again: j.stand = [pos.x, pos.y, pos.z, facing]
 	if to_rail != "": j.rail = to_rail
 	if lift_up: j.lift = true
 	return j
@@ -291,7 +320,6 @@ func _water_gone() -> void:
 	_set_flag("0.3")
 	_play("secret")
 	_quake()
-	journey.at_ = [pos.x, pos.y, facing]
 	stand_again = true
 	_go(220)
 
@@ -329,6 +357,12 @@ func _update_npcs() -> void:
 			_play("fall")
 	_update_lift()
 	_update_raft()
+	if door_slab and door_slab.visible and _flag("11.1"):      # the guard is beaten: it goes up into the rock
+		door_slab.position.y += 0.7
+		_quake()
+		if door_slab.position.y > _at(0, 0, DOOR.z + 50.0).y:
+			door_slab.visible = false
+			for y in [10, 11, 12]: cells[Vector2i(5, y)] = [64.0, false]
 
 func _show_lithograph() -> void:
 	_tell({}, LINES[1040], func():

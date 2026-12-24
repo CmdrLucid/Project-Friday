@@ -12,6 +12,8 @@ HEAPS = {190: [(4.6, 1.8), (5.8, 1.6), (6.9, 1.4), (8.6, 2.0), (11.2, 2.6), (3.9
 SCREE = {189: [(7.2, 8.2), (6.8, 12.0), (7.4, 14.4), (9.2, 11.2), (11.8, 12.0), (12.4, 14.2), (14.6, 12.0), (14.2, 8.0), (15.0, 14.8), (10.8, 14.6), (13.6, 11.0)], 221: [(18.6, 3.0), (20.4, 5.2), (22.6, 4.6), (24.4, 3.0), (19.6, 8.6), (21.4, 9.6), (23.4, 10.6), (20.8, 12.6), (18.8, 13.6), (22.8, 13.2), (24.6, 12.2)]}
 
 def build(g):
+    if g["ROOM"] == 226:                                  # the ground is an outdoor one (Out226): here only the vine in the hole, it winds on round the dead trunk above
+        globals().update({k: g[k] for k in ("ROOM", "D", "H", "KIND", "FT", "save")}); P = Piece("Dun226_Floor", 226); T.vine(P, Matrix.Translation((272, -184, 0)) @ Matrix.Rotation(math.pi / 2, 4, "Z"), 0, -80, 92, 5); s = own(P, "th_stump", lambda: G.wood("th_stump", (150, 128, 96), 4, 9, 256, .9, 1.0)); P.tube([V3((264, -184, 58)), V3((267, -183, 76)), V3((270, -185, 94)), V3((275, -184, 101))], [3.0, 2.6, 2.2, 1.0], s, 12, vlen=32); P.tube([V3((269, -184, 88)), V3((267, -190, 96)), V3((262, -193, 97))], [1.6, 1.1, .5], s, 9, vlen=32); save(P); return
     globals().update({k: g[k] for k in ("ROOM", "D", "H", "KIND", "FT", "edges", "rects", "save", "tau", "SIDE")}); G_ = D["green"]; T.dress(); LEVEL = {tuple(int(v) for v in k.split(",")): z for k, z in D["level"].items()}; rng = np.random.default_rng(ROOM + 5)
     floor(G_, LEVEL, rng)
     for k, r in enumerate(D["runs"]): wall(k, r[8], G_)
@@ -132,7 +134,7 @@ def water(P, wet, LEVEL, marks):
     if ROOM == 185: column(P, 480, 256, 22, 50, 250); falling(P, 39 * 16 + 4, 240, 2, 30, 20, 90)
     if ROOM == 192: column(P, 176, 320, 9, 40, 210); falling(P, 480 + 4, 320, -120, 31, 129, 90, pool=False)
     if ROOM == 207: falling(P, 26 * 16 + 4, 240, -180, 60, 188, 90, pool=False)
-    if ROOM == 219: falling(P, 43 * 16 + 4, 288, -180, 46, 187, 90, pool=False); falling(P, 13 * 16 + 6, 216, 71, 26, 18, 90)
+    if ROOM == 219: falling(P, 480, 25 * 16 + 4, -110, 126, 133, 0, pool=False); falling(P, 43 * 16 + 4, 288, -180, 46, 187, 90, pool=False); falling(P, 13 * 16 + 6, 216, 71, 26, 18, 90)
     if ROOM == 220: falling(P, 13 * 16 + 6, 216, 71, 26, 18, 90)
 def under_bridge(z, wet):
     return {c for c in KIND if KIND[c] == "w" and ROOM in (185, 192, 219) and any((c[0] + a, c[1] + b) in wet for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0))) and (z > 8 if ROOM != 185 else z > 10 and c[1] < 18 or z < 10 and c[1] == 20)}
@@ -172,6 +174,7 @@ def decor(P, G_, solid, rng, marks):
     if sign: K.tablet(P, Matrix.Translation((16 * sign[1], -16 * sign[2], 0)) @ Rz(math.pi / 2), 0, sign[3])
     if ROOM == 186:
         P.box(431, 448, -272, -208, 86, 127.9, .9, T.brick(P), "y", 32); [P.box(431, 440, a, b, 16, 86, .9, T.brick(P), "y", 32) for a, b in ((-272, -257), (-223, -208))]
+    if ROOM == 223: P.face([V3((272, -208, -150)), V3((304, -208, -150)), V3((304, -160, -150)), V3((272, -160, -150))], [(0, 0), (1, 0), (1, 1), (0, 1)], T.void(P))
     if ROOM == 191: T.bed(P, 16, 16, 80, 48, 16)
     if ROOM == 204: T.ladder(P, Matrix.Translation((272, -200, 0)) @ Rz(math.pi / 2), 0, 16, 96)
     if ROOM in (207, 208): T.ladder(P, Matrix.Translation((432, -360, 0)) @ Rz(math.pi / 2), 0, -190, 16)
