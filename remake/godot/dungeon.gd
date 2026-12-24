@@ -32,6 +32,7 @@ func _music_piece() -> String:
 
 func _read_room() -> void:
 	super()
+	Slime.sunny = false
 	var b: Array = data.box
 	box = [b[0] * 16.0, b[1] * 16.0, (b[0] + b[2]) * 16.0, (b[1] + b[3]) * 16.0]
 	for c in data.cells:

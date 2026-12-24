@@ -290,7 +290,7 @@ func _gesture() -> Dictionary:
 		"no": g.shake = 0.26 * sin(t * 9.0) * w
 		"duck":                               # the old man is afraid
 			g.lean = 0.16 * w
-			g.nod = (0.10 + 0.012 * sin(t * 50.0)) * w
+			g.nod = 0.10 * w                  # no trembling: it looked like nodding without end (user 2026-12-24)
 		"away":                               # turns up her nose
 			g.shake = 0.35 * w
 			g.nod = -0.16 * w

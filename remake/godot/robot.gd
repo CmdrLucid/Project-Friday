@@ -51,6 +51,8 @@ func tick(g) -> void:
 		return
 	if g.talk_mode != "":
 		talk_n += 1
+		var no := OS.get_environment("LANDSTALKER_GODOT_NO")      # words of a question he answers with No, parted by |
+		if no != "" and g.talk_mode == "choice" and Array(no.split("|")).any(func(w): return g.talk_text.contains(w)): g.talk_yes = false
 		_steps(g, Vector2.ZERO, 3 if talk_n % 8 == 0 else 0)
 		if g.talk_mode == "wait" and talk_n % 8 == 0: print("robot: text ", g.talk_text.left(70))
 		return

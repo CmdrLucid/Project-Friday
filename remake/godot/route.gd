@@ -62,6 +62,7 @@ func _ready() -> void:
 	print("route: room %d, %d people, %d enemies" % [number, people.size(), foes.size()])
 
 func _build_training() -> Array:
+	Slime.sunny = true
 	var cells_path := assets_base.path_join("rooms/room%d_cells.json" % number)
 	if FileAccess.file_exists(cells_path):
 		for c in JSON.parse_string(FileAccess.get_file_as_string(cells_path)).cells:

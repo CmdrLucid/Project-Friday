@@ -64,6 +64,7 @@ void fragment() {
 }
 """
 
+static var sunny := true                 # the pool of light belongs to the sun; in the dark shrines it was a white shadow (user 2026-12-24): dungeon.gd turns it off
 static func ground(model: Node3D, height: float, power := 1.0) -> void:
 	# The patches stay on the floor while the figure is `height` above it, wider and weaker the higher it is.
 	# `away` is a direction of the world (the sun's), the figure may be turned.
@@ -74,7 +75,7 @@ static func ground(model: Node3D, height: float, power := 1.0) -> void:
 		var away: Vector2 = quad.get_meta("away") * (1.0 + height * 0.09)
 		var flat := Vector3(away.x, 0, away.y).rotated(Vector3.UP, -model.rotation.y)
 		quad.position = Vector3(flat.x, 0.22 - height, flat.z)
-		(quad.material_override as ShaderMaterial).set_shader_parameter("power", power / (1.0 + height * (0.35 if key == "Contact" else 0.08)))
+		(quad.material_override as ShaderMaterial).set_shader_parameter("power", power / (1.0 + height * (0.35 if key == "Contact" else 0.08)) * (1.0 if sunny or key == "Contact" else 0.0))
 
 static func follow(seen: MeshInstance3D) -> void:
 	var caster := seen.get_node("Shade") as MeshInstance3D
