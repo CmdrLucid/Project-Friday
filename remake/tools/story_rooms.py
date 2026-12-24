@@ -1,18 +1,42 @@
 #!/usr/bin/env python3
-"""story_rooms.py -> ~/.landstalker_remake/assets/rooms/story.json (LOCAL, read from the user's ROM, never in git): what the first chapter changes in rooms the remake already has (broken bridge of Massan ..
-Fara's rescue): people that come and go with the story flags, their behaviour programs, and what everybody says at each stage of the story.   Read by godot/acts.gd (_setup_story).
-  room -> things   people played by their program (as in dungeon_room.py)      hide   story rules [entity, [[byte, bit, wanted] ..], from here on]
-          spots    place of every person of the room by number, so that the people the room already has can be hidden      talk   {stage: {dialogue number: {lines, yes, no ..}}}, only where it changes"""
-import json, os, sys
+"""story_rooms.py -> ~/.landstalker_remake/assets/rooms/story.json (LOCAL, read from the user's ROM, never in git): what the story changes in rooms the remake already has: people that come and go with the story
+flags, their behaviour programs, and what everybody says at each stage of the story.   Read by godot/acts.gd (_setup_story, _story_talk).
+  room -> things   people (and the rocks of 449) played by their program (as in dungeon_room.py)      hide   story rules [entity, [[byte, bit, wanted] ..], from here on]
+          spots    place of every person of the room by number, so that the people the room already has can be hidden
+          talk     {stage: {dialogue number: {lines, yes, no, act, item, once = flags this talk sets, alt = [[flags], entry that holds once they are set]}}}, only stages where it changes.  ALL built rooms, all
+                   30 stages of the original (user 2026-12-24: 'Beachte auch, wie sich die Texte der Bewohner je nach Story Flag aendern'): later chapters only have to set their flags
+  stages           [flag, stage] of the original, highest first (GetFlagProgress, scriptflagcheck.asm)"""
+import glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import dungeon_room as D, room_talk
-ACTORS = {424: [0], 425: [0, 2, 3, 4], 592: [8], 601: range(9), 602: [0, 1, 2], 603: range(5), 433: [0, 1]}      # who is played by his program; the others stay as the room has them
-ROOMS = [424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 180, 28]
-o = {}
-for r in ROOMS:
-    T = D.things(r) if r not in (180, 28) else []; talk = {}; last = None
-    for st in range(6):
-        q = {str(k): {a: b for a, b in v.items() if a in ("lines", "yes", "no", "again")} for k, v in room_talk.read(D.rom, r, st).items()}
-        if q != last: talk[str(st)] = q; last = q
-    o[str(r)] = dict(things=[t for t in T if t["i"] in ACTORS.get(r, [])], hide=D.rules(r)[0], spots={str(t["i"]): [t["x"], t["y"]] for t in T}, talk=talk)
-p = os.path.expanduser("~/.landstalker_remake/assets/rooms/story.json"); json.dump(o, open(p, "w")); print("story_rooms: %d rooms -> %s" % (len(o), p))
+import dungeon_room as D, furnish, room_talk
+HERE = os.path.dirname(os.path.abspath(__file__)); LOCAL = os.path.expanduser("~/.landstalker_remake/assets/rooms/")
+ACTORS = {424: [0], 425: [0, 2, 3, 4], 592: [8], 601: range(9), 602: [0, 1, 2, 3], 603: range(5), 433: [0, 1], 449: range(7)}      # who is played by his program; the others stay as the room has them
+PLAYED = [424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449]      # people come and go here
+ROOMS = sorted(set(PLAYED) | {180, 28} | {int(re.search(r"(\d+)\.json", f)[1]) for f in glob.glob(os.path.join(HERE, "..", "godot", "rooms", "room*.json")) + glob.glob(LOCAL + "out*.json")})
+ACT = 13                                                                       # the one scene that begins with a talk (449, the landslide)
+
+def stages():
+    """the list of flag words behind the first call in GetFlagProgress: word flag, byte stage, byte 0"""
+    a = room_talk.Talk(D.rom); w = a.w; p = next(q for q in range(0x25000, 0x26000, 2) if w(q) == 0x139 and w(q + 2) == 0x1F00); out = []
+    while w(p) != 0xFFFF: out.append(["%d.%d" % (w(p) >> 3, w(p) & 7), w(p + 2) >> 8]); p += 4
+    return out
+
+def clean(e):
+    """a talk that only starts a scene we do not have: what is said afterwards"""
+    if e["lines"] or ACT in e.get("act", []): return e
+    for F, v in e.get("alt", []):
+        if F == e.get("once") and v["lines"]: return v
+    return None
+
+def main():
+    o = {}
+    for r in ROOMS:
+        talk = {}; last = None; own = furnish.SAYS.get(r, {})
+        for st in range(32):
+            q = {str(k): c for k, c in ((k, clean(v)) for k, v in room_talk.variants(D.rom, r, st).items()) if c and k not in own}
+            if q != last: talk[str(st)] = q; last = q
+        if r not in PLAYED and r not in (180, 28) and len(talk) < 2 and not any("alt" in v for q in talk.values() for v in q.values()): continue      # always the same words
+        T = D.things(r) if r in PLAYED else []
+        o[str(r)] = dict(things=[t for t in T if t["i"] in ACTORS.get(r, [])], hide=D.rules(r)[0] if r in PLAYED else [], spots={str(t["i"]): [t["x"], t["y"]] for t in T}, talk=talk)
+    o["stages"] = stages(); p = LOCAL + "story.json"; json.dump(o, open(p, "w")); print("story_rooms: %d rooms, %d stages -> %s (%d KB)" % (len(o) - 1, len(o["stages"]), p, os.path.getsize(p) // 1024))
+if __name__ == "__main__": main()

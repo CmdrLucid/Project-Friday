@@ -9,7 +9,7 @@ ROM = os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
 ROOMS, CHARS, SCRIPT, MSG0 = 0x256D6, 0x25B0E, 0x277F6, 0x4D
 
 class Talk:
-    def __init__(self, rom, stage=None): self.rom = rom; self.stage = stage; self.calls = {0x252B0: "stage", 0x25D96: "flag", 0x25DEA: "ask"}; self.calls[self.find_settalk()] = "once"; self.odd = []
+    def __init__(self, rom, stage=None, flags=None): self.flags = flags; self.asked = []; self.marks = []; self.rom = rom; self.stage = stage; self.calls = {0x252B0: "stage", 0x25D96: "flag", 0x25DEA: "ask"}; self.calls[self.find_settalk()] = "once"; self.odd = []
     def w(self, a): return self.rom[a] << 8 | self.rom[a + 1]
     def s(self, a): return struct.unpack(">h", self.rom[a:a + 2])[0]
     def find_settalk(self):                                  # the routine between the two: movem.l d0/a0,-(sp) starts each of them
@@ -57,11 +57,15 @@ class Talk:
                     if self.stage is not None and L: L = L[max([i for i, q in enumerate(L) if q[0] <= self.stage] or [0]):]      # the story has got further here
                     for i, (st, v) in enumerate(L):                    # a first entry that only starts a scene (no scenes in the remake yet): what he says afterwards
                         q = self.cmd(b, v, deep)
-                        if q["lines"] or q.get("again") or i == len(L) - 1:
+                        if q["lines"] or q.get("again") or self.marks and "act" in q or i == len(L) - 1:
                             if not q["lines"] and "again" in q: q["lines"] = q.pop("again")
                             if i: r["later"] = st
                             add(q); break
                     break
+                if kind in ("flag", "once") and self.flags is not None:      # as it stands with these flags set (numbers = byte * 8 + bit); asked = flags that matter, marks = flags this talk sets
+                    n = self.w(b); up = n in self.flags; self.asked += [n] if n not in self.asked else []
+                    if kind == "once" and not up: self.marks.append(n)
+                    add(self.cmd(b, self.w(b + (2 if up == (kind == "flag") else 4)), deep)); a = b + 6; continue
                 if kind == "flag": add(self.cmd(b, self.w(b + 4), deep)); a = b + 6; continue
                 if kind == "once":
                     add(self.cmd(b, self.w(b + 2), deep)); again = self.cmd(b, self.w(b + 4), deep)
@@ -85,6 +89,22 @@ class Talk:
 
 def read(rom, room, stage=None):
     t = Talk(rom, stage); return {d: dict(t.character(c), who=c) for d, c in enumerate(t.speakers(room))}
+
+def variants(rom, room, stage):
+    """{dialogue: {lines, yes, no, act, item, once: flags it sets, alt: [[flags that are set], entry] ..}}: every combination of the single flags the talk asks for ('already spoken to', 'has it already')"""
+    KEEP = ("lines", "yes", "no", "act", "item"); out = {}; name = lambda n: "%d.%d" % (n >> 3, n & 7)
+    def one(c, F): t = Talk(rom, stage, frozenset(F)); r = t.character(c); e = {k: v for k, v in r.items() if k in KEEP}; e.update({"once": [name(n) for n in t.marks]} if t.marks else {}); return e, t.asked
+    for d, c in enumerate(Talk(rom).speakers(room)):
+        e, seen = one(c, ()); todo = list(seen); done = [()]
+        while todo and len(seen) <= 4:                                    # a set flag may lead to a question about the next one
+            n = todo.pop(0); more = [q + (n,) for q in done]; done += more
+            for F in more:
+                for m in one(c, F)[1]:
+                    if m not in seen: seen.append(m); todo.append(m)
+        alt = [[[name(n) for n in F], one(c, F)[0]] for F in sorted(done, key=len, reverse=True) if F]
+        if any(v != e for _, v in alt): e["alt"] = alt
+        out[d] = e
+    return out
 
 if __name__ == "__main__":
     rom = open(ROM, "rb").read(); T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker", "lang", "en_tone.json")))["strings"]

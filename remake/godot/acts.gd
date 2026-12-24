@@ -6,7 +6,7 @@ const TEMPO := 0.75
 const DIRS := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]      # the original's NE SE SW NW
 const PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["massan_contrast/massan_woman/ochre/Massan.glb", 32], 64: ["massan_contrast/massan_villager/gumi/Gumi.glb", 32], 65: ["massan_contrast/massan_child/gumi/Gumi_Kind.glb", 21], 14: ["massan_animals/Dog.glb", 16], 15: ["massan_animals/Chicken.glb", 12],
 	1: ["game/near/old_man/OldMan.glb", 30], 47: ["massan_contrast/massan_child/Massan_Kind.glb", 21], 49: ["game/near/massan_contrast/massan_woman/Gumi.glb", 32], 66: ["shrine_folk/Fara_Stake.glb", 38], 67: ["shrine_folk/Gumi_Praying.glb", 26],
-	119: ["game/near/monsters/Golem_Green.glb", 36], 147: ["game/near/monsters/Golem_White.glb", 36]}
+	122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 147: ["game/near/monsters/Golem_White.glb", 36]}
 var data := {}                        # of the room (route.gd, dungeon.gd)
 var number := 0
 var things: Array[Dictionary] = []    # everything but fighters and people, in the order of the ROM where it matters (slot)
@@ -14,6 +14,8 @@ var slot := {}                        # number of the entity -> its dictionary (
 var temp := {}                        # flags 1.x: only while he is in the room
 var held := false                     # a scene holds Nigel
 var people: Array[Dictionary] = []
+var story_room := -1                  # its number in the story (601 to 603 are one place)
+const ROCK := 98                      # the boulders of the landslide (449)
 
 func _hurt(_d: Dictionary) -> bool:        # training.gd
 	return false
@@ -134,10 +136,11 @@ func _condition(n: int, d: Dictionary) -> bool:
 		98: return _alive() > 0
 		7: return c.y in [3, 4] and grounded                                       # 424: just out of Massan
 		9: return c.y >= 36 and grounded                                          # 592: just back in Massan
-		10: return c.y == 9 and cos(facing) < -0.7 and _flag("2.2") and not _flag("2.3") and not _flag("2.4")
+		10: return c.y in [9, 10, 11] and cos(facing) < -0.5 and _flag("2.2") and not _flag("2.3") and not _flag("2.4")
 		11: return c == Vector2i(10, 28) and _flag("2.2") and not _flag("2.4")
 		12: return c == Vector2i(12, 28) and grounded and walk_to == Vector2.INF
 		8: return not _flag("2.1") and c.x >= 40 and absi(c.y - 17) <= 1      # room 180: before the old man
+		25: return c.x >= 32 and c.y == 21 and grounded                          # 602: Pockets gets a fright
 		13: return c.y <= 22 and pos.z >= 31.0
 		14: return c.x >= 16 and c.x <= 18 and c.y >= 7 and c.y <= 10 and pos.z > 47.0 and grounded
 	return false
@@ -164,9 +167,11 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 					return
 				var part := minf(TEMPO, d.left)
 				var v: Vector3 = Vector3(way.x, way.y, 0) * d.speed * part
+				if d.kind == "person":
+					_walks(d, true)
+					if not d.get("stiff", false): d.face = atan2(way.x, way.y)      # he had turned to Nigel for a talk
 				if c[0] == "MoveNoClip":
 					d.pos += v
-					_walks(d, true)
 				elif not _shift(d, v):
 					return
 				_roll(d, v)
@@ -222,7 +227,19 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"TurnSW", "TurnSWImm": _turn(d, 2 - d.dir)
 			"TurnNW", "TurnNWImm": _turn(d, 3 - d.dir)
 			"TurnRandom": _turn(d, chance.randi_range(0, 3))
-			"Jump": d.hop = 0
+			"Jump":
+				d.hop = 0
+				d.home.z = d.pos.z
+			"MoveToXY":                         # game cells; the map begins at 12
+				d.pos = Vector3((n - 12.0) * 16.0 + 8.0, (c[2] - 12.0) * 16.0 + 8.0, d.pos.z)
+				d.prev = d.pos
+			"MoveToZ":
+				d.pos.z = n
+				d.prev = d.pos
+			"DisableRotation": d.stiff = true
+			"EnableRotation":
+				d.stiff = false
+				_turn(d, 0)
 			"PlaybackInput":                    # 11: down from the ledge into the circle of the ritual (601)
 				held = true
 				walk_to = Vector2(200, 456)
@@ -285,7 +302,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 
 func _turn(d: Dictionary, by: int) -> void:
 	d.dir = posmod(int(d.dir) + by, 4)
-	if d.kind == "person":
+	if d.kind == "person" and not d.get("stiff", false):
 		d.face = atan2(DIRS[d.dir].x, DIRS[d.dir].y)
 
 func _walks(d: Dictionary, yes: bool) -> void:
@@ -391,8 +408,18 @@ func _update_things() -> void:
 		if d.has("prog"):
 			if d.get("hop", -1) >= 0:             # a hop of the dance
 				d.hop += 1
-				d.pos.z = d.home.z + 10.0 * sin(PI * minf(d.hop / 26.0, 1.0))
+				var arc := sin(PI * minf(d.hop / 26.0, 1.0))
+				if d.grav:                        # onto a rock
+					var g := _under(d, d.pos)
+					d.pos.z = maxf(g, d.home.z + 24.0 * arc)
+					if d.hop > 13 and d.pos.z <= g + 0.01: d.hop = -1
+				else:
+					d.pos.z = d.home.z + 10.0 * arc
 				if d.hop >= 26: d.hop = -1
+			elif d.grav:
+				var g := _under(d, d.pos)
+				d.fall = d.fall + 1 if d.pos.z > g + 0.01 else 0
+				d.pos.z = maxf(g, d.pos.z - FALL_DOWN[mini(d.fall, FALL_DOWN.size() - 1)])
 			_run(d)
 
 func _update_person(d: Dictionary) -> void:
@@ -420,7 +447,7 @@ func _add_person(base: String, e: Dictionary) -> void:
 				ap.pause()
 	var p := Vector3(e.x, e.y, e.z)
 	var d := {"kind": "person", "i": int(e.i), "type": t, "node": n, "ap": ap, "clip": "Stand", "pos": p, "prev": p, "home": p, "half": float(e.half), "tall": float(PEOPLE[t][1]), "height": float(PEOPLE[t][1]), "dir": int(e.dir), "speed": float(e.speed), "prog": e.prog,
-		"pc": 0, "left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false, "grav": false, "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "talk": int(e.talk) if e.get("talk") != null else -1, "talking": false, "mode": "stand", "wait": 0, "rng": chance,
+		"pc": 0, "left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false, "grav": bool(e.get("grav", false)), "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "talk": int(e.talk) if e.get("talk") != null else -1, "talking": false, "mode": "stand", "wait": 0, "rng": chance,
 		"stride": 12.8, "face": 0.0, "direction": int(e.dir), "flash": 0}
 	d.face = atan2(DIRS[d.dir].x, DIRS[d.dir].y)
 	n.rotation.y = d.face
@@ -433,9 +460,14 @@ func _add_person(base: String, e: Dictionary) -> void:
 # Flags of the original: 2.0 the bear told of the broken bridge (424), 2.1 met Prospero, 0.0 talked to him (the bears mend the bridge, Fara is kidnapped), 2.2 the mayor told it (592),
 # 2.3 Friday saw the byroad, 2.4 the ritual in Gumi, 0.6 the gate of the swamp shrine, 2.5 Fara is free.
 const STAGES := [["4.2", 5], ["2.5", 4], ["2.4", 3], ["0.0", 2], ["2.0", 1]]      # scriptflagcheck.asm
-const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"]}      # message numbers (lang/en_tone.json)
-const FREE_WALK := ["2.0", "2.1", "0.0", "2.2", "2.3", "2.4", "2.5"]
+const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"], 13: ["0558", "0559"], 14: ["055A", "055B"], 15: ["055C"]}      # message numbers (lang/en_tone.json)
+const FREE_WALK := ["2.0", "2.1", "0.0", "2.2", "2.3", "2.4", "2.5", "4.2", "4.4", "2.6"]      # 4.2 the mayor of Massan has thanked him, 4.4 Pockets seen in Gumi, 2.6 the landslide is cleared
+const HER_LINES := ["0536", "0540", "0548", "054D", "054E"]      # her lines: she comes out of the pack for them (user 2026-12-24)
+var friday_out := false                   # she came for a talk and goes home after it
+var friday_t := 0
 var walk_to := Vector2.INF                # a scene walks Nigel there
+var cam_scene := Vector2.INF              # yaw, pitch of a scene
+var walk_face := INF                      # and how he stands then
 var after_talk := ""                      # flag that is set when the talk is over
 var chance := RandomNumberGenerator.new()
 static var story_book = null
@@ -444,7 +476,15 @@ func _take_journey() -> void:
 	super()
 	var known: Dictionary = journey.get("flags", {})
 	if known.has("story"):
+		if not known.has("road"):             # saved before the landslide was there: whoever is beyond it has the way free
+			known["road"] = true
+			var at := int(journey.get("out", 0)) if int(journey.get("out", 0)) > 0 else int(journey.get("room", 0))
+			if at in range(445, 457) and not at in [449, 452, 453] or at >= 610:
+				known["2.6"] = true
+				if known.has("2.5"): known["4.2"] = true
+			journey.flags = known
 		return
+	known["road"] = true
 	# a start without the story: a new game begins it; a test start or a save from before it walks freely through what was open then
 	var free := []
 	if journey.has("from_save") or journey.has("out") or journey.has("from"):
@@ -459,9 +499,9 @@ func _take_journey() -> void:
 	journey.flags = known
 
 func _stage() -> int:
-	for s in STAGES:
+	for s in _story_of(-1).get("list", STAGES):
 		if _flag(s[0]):
-			return s[1]
+			return int(s[1])
 	return 0
 
 func _story_of(room: int) -> Dictionary:
@@ -469,20 +509,44 @@ func _story_of(room: int) -> Dictionary:
 		var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 		var f := (base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("rooms/story.json")
 		story_book = JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else {}
+	if room < 0:                              # all 30 stages of the original
+		return {"list": story_book.stages} if story_book.has("stages") else {}
 	return story_book.get(str(room), {})
 
-func _story_talk(room: int) -> bool:       # what the people say now
+func _story_talk(room: int) -> bool:       # what the people say now; the table holds what differs, the rest stays as the room has it
+	story_room = room
 	var t: Dictionary = _story_of(room).get("talk", {})
 	var best := {}
-	for k in range(6):
-		if k <= _stage() and t.has(str(k)):
-			best = t[str(k)]
+	var till := -1
+	for k in t:
+		if int(k) <= _stage() and int(k) > till:
+			till = int(k)
+			best = t[k]
 	if best.is_empty():
 		return false
-	talk_table = {}
+	var now := {}
+	for k in talk_table:
+		now[int(k)] = talk_table[k]
 	for k in best:
-		talk_table[int(k)] = best[k]
+		var e: Dictionary = best[k]
+		for a in best[k].get("alt", []):      # most flags first: 'already spoken to', 'has it already'
+			if a[0].all(func(f): return _flag(f)):
+				e = a[1]
+				break
+		now[int(k)] = e
+	talk_table = now
 	return true
+
+func _set_flag(k: String) -> void:
+	super(k)
+	if story_room >= 0: _story_talk(story_room)      # from now on they say something else
+
+func _try_talk() -> void:
+	super()
+	if talk_npc.is_empty():
+		return
+	if story_room == 593 and talk_npc.talk == 0 and _stage() == 4:      # the mayor's thanks: the Red Jewel, now the bears clear the road
+		after_talk = "4.2"
 
 func _hidden_by(rule: Array) -> bool:
 	for f in rule[1]:
@@ -509,14 +573,50 @@ func _setup_story(base: String, room: int) -> void:      # after the room has it
 				d.node.queue_free()
 				break
 	for t in s.things:
-		if not gone.has(int(t.i)):
+		if int(t.type) == ROCK:
+			_add_rock(base, t)
+		elif not gone.has(int(t.i)):
+			if room == 449 and int(t.type) == 49: t.grav = true
 			_add_person(base, t)
 			var g = _cell_top(t.x, t.y)
 			if slot.has(int(t.i)) and g != null:
 				slot[int(t.i)].pos.z = g
 				slot[int(t.i)].home.z = g
+	if room == 449 and not _flag("2.6") and _flag("24.3"):      # left before the rocks were moved: it begins again
+		journey.flags.erase("24.3")
 	_story_talk(room)
 	print("story: room %d, stage %d, %d play, %d hidden" % [room, _stage(), people.size(), gone.size()])
+
+func _add_rock(base: String, e: Dictionary) -> void:
+	var p := Vector3(e.x, e.y, e.z)
+	var prog: Array = e.prog
+	if prog.size() > 1 and _flag("2.6"):       # pushed into the gap for good
+		p = Vector3(p.x - 48.0, p.y, 0)
+		prog = [["Pause", 0]]
+	var d := {"kind": "thing", "i": int(e.i), "type": ROCK, "pos": p, "prev": p, "home": p, "half": float(e.half), "tall": float(e.tall), "height": float(e.tall), "dir": int(e.dir), "face": 0.0, "speed": float(e.speed), "prog": prog, "pc": 0, "left": -1.0,
+		"on": true, "show": 1.0, "gone": false, "foe": false, "stats": [0, 1, 0], "grav": prog.size() > 1, "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "pressed": false, "flash": 0, "talk": -1, "talking": false, "mode": "thing"}
+	things.append(d)
+	slot[d.i] = d
+	var n := _model(base, {"file": "road_things/Landslide_Rock.glb"})
+	if n:
+		world.add_child(n)
+		n.rotation.y = [0.0, 2.1, 3.9, 5.3][things.size() % 4]
+		d.node = n
+
+func _process(dt: float) -> void:
+	if cam_scene != Vector2.INF:               # a scene turns the camera to where it can be seen; afterwards it is his again
+		var k := 1.0 - exp(-dt * 2.2)
+		yaw += wrapf(cam_scene.x - yaw, -180.0, 180.0) * k
+		pitch += (cam_scene.y - pitch) * k
+		if not held and talk_mode == "": cam_scene = Vector2.INF
+	super(dt)
+	_draw_rocks()
+
+func _draw_rocks() -> void:
+	for d in things:
+		if d.type == ROCK and d.has("node"):
+			var p: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())
+			d.node.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
 
 var robot = null                           # test aid (robot.gd)
 var robot_asked := false
@@ -526,6 +626,12 @@ func _physics_process(dt: float) -> void:
 		robot = load("res://robot.gd").make(get_tree())
 	if robot != null: robot.tick(self)
 	super(dt)
+	if friday_out and talk_mode == "":
+		if fly_mode == "hover":
+			_call_friday()                     # home into the pack
+			friday_out = false
+		elif fly_mode in ["", "back"]:
+			friday_out = false
 
 # which piece of the original belongs to a room: music byte of the room & 31 -> RoomMusicLUT $002A32; an own song of Mods/music for that number comes first (massan.gd _setup_audio)
 const PIECES := {1: "3", 2: "19", 3: "1", 5: "33"}      # cave, overworld, town, church; 6 = Gumi: $23 while it is possessed, $24 when Fara is free
@@ -559,16 +665,51 @@ func _scene(n: int, d: Dictionary) -> void:
 	_next_message()
 
 func _next_message() -> void:
+	if not talk_queue.is_empty() and talk_queue[0] in HER_LINES and flyer != null and fly_mode == "" and not friday_out:
+		friday_out = true                      # first she comes out of the pack, then she speaks
+		friday_t = 0
+		talk_mode = "friday"
+		talk_box.visible = false
+		_call_friday()
+		return
+	var said := talk_entry
 	super()
-	if talk_mode == "" and after_talk != "":
-		_set_flag(after_talk)
+	if talk_mode != "":
+		return
+	if after_talk != "":
+		var f := after_talk
 		after_talk = ""
+		if f == "4.2":
+			var bag: Dictionary = journey.get("bag", {})
+			bag["red_jewel"] = 1
+			journey.bag = bag
+		_put_flag(int(f.get_slice(".", 0)), int(f.get_slice(".", 1)), true)
+	for f in said.get("once", []):             # spoken to for the first time
+		_set_flag(f)
+	if 13 in said.get("act", []).map(func(v): return int(v)) and not _flag("2.6"):      # 449: the two women thank him and clear the road
+		held = true
+		walk_to = Vector2(470, 208) if pos.x < 470.0 else Vector2(pos.x, pos.y)
+		walk_face = -PI / 2
+		cam_scene = Vector2(86, -30)
+		_scene(13, slot.get(3, {}))
+		after_talk = "1.0"
+
+func _update_talk(press: bool, mv: Vector2) -> void:
+	if talk_mode != "friday":
+		super(press, mv)
+		return
+	friday_t += 1
+	if fly_mode == "hover" or friday_t > 240:
+		_next_message()
 
 func _stick() -> Vector2:
 	if held and walk_left == 0:
 		var to := walk_to - Vector2(pos.x, pos.y)
 		if walk_to == Vector2.INF or to.length() < 2.0:
 			walk_to = Vector2.INF
+			if walk_face != INF:
+				facing = walk_face
+				walk_face = INF
 			return Vector2.ZERO
 		var a := deg_to_rad(yaw)
 		to = to.normalized() * 0.6

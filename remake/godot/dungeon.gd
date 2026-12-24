@@ -217,6 +217,7 @@ func _spawn_foes(base: String) -> void:
 	talk_table = {}
 	for k in data.get("talk", {}):
 		talk_table[int(k)] = data.talk[k]
+	_story_talk(number)                       # Prospero and the caves: what they say now
 	for n in ["gate", "secret", "switch", "bump", "fall", "drop", "throw", "lift"]:
 		var w := base.path_join("sounds/%s.wav" % n)
 		if FileAccess.file_exists(w):

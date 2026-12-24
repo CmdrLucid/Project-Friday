@@ -4,6 +4,7 @@ extends RefCounted
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   god          nothing hurts him any more
+#   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # Texts are clicked away by themselves.  Every room change is printed.
 var jobs: Array = []
@@ -27,8 +28,14 @@ func _steps(g, way: Vector2, button: int) -> void:      # a direction on the map
 	way = way.normalized() if way.length() > 0.01 else Vector2.ZERO
 	g.script_steps = [[9, way.dot(Vector2(cos(a), -sin(a))), -way.dot(Vector2(-sin(a), -cos(a))), button]]
 
+var film := []                         # film:name,every,count = pictures at a fixed beat, also while a scene holds him
 func tick(g) -> void:
 	g.testing = true
+	if film.size() > 0:
+		film[3] += 1
+		if film[3] % film[1] == 0 and film[2] > 0:
+			film[2] -= 1
+			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("%s_%02d.png" % [film[0], film[3] / film[1]]))
 	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
 		_steps(g, Vector2.ZERO, 0)
 		stuck = 0
@@ -69,6 +76,9 @@ func tick(g) -> void:
 		"act":
 			_steps(g, Vector2.ZERO, 3 if n < 3 else 0)
 			if n > 12 and not g._load_busy(): _done(g, "")
+		"film":
+			film = [arg.get_slice(",", 0), int(arg.get_slice(",", 1)), int(arg.get_slice(",", 2)), 0]
+			_done(g, "")
 		"wait":
 			_steps(g, Vector2.ZERO, 0)
 			if n >= int(arg): _done(g, "")
