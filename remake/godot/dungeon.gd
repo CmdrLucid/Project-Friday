@@ -594,9 +594,6 @@ func _lay_spot(p: Vector2, w: Dictionary) -> Variant:
 			z = maxf(z, o.pos.z + o.tall)
 	return z
 
-func _load_busy() -> bool:
-	return held or super()
-
 func _process(dt: float) -> void:
 	super(dt)
 	if hud: hud.show_keys(_bag("key"))

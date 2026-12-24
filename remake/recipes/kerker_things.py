@@ -46,3 +46,11 @@ if want("Far_Pine"):     # a pine for the forest far below the tower (35, 34): h
     P.lathe((0, 0, 0), [(3, 0), (2.4, 12)], P.m("dark"), 6)
     for z, r, h in ((9, 22, 26), (25, 17, 22), (40, 12, 19), (53, 7.5, 16)): P.lathe((0, 0, z), [(r, 0), (r * .55, h * .45), (.05, h)], b, n, wob=lambda q, w: .10 * math.cos(3 * q + z)); P.lathe((0, 0, z), [(.05, 3), (r, 0)], a, n)
     out(P)
+if want("Ladder_Tower"):     # 93 / 106: the ladder that comes down when the armour is struck: orange rails, grey rungs 5 apart, hooks and a grey plank at the top; stands 216 high, face of the wall = y 0, rungs before it
+    P = Piece("Ladder_Tower", 10); r = plain(P, "ladder_rail", (178, 92, 30), .55, .2, .10, 758, size=16); g = plain(P, "ladder_rung", (150, 154, 162), .5, .4, .10, 759, size=16); H = 216
+    for e in (-1, 1):
+        P.box(e * 6.8 - .9, e * 6.8 + .9, -3.3, -1.5, 0, H + 3, .3, r, "z", 32)
+        for z in range(20, H, 48): P.tube([V3((e * 6.8, -2.0, z)), V3((e * 6.8, .6, z))], .6, g, 6)
+        P.tube([V3((e * 6.8, -2.4, H + 2)), V3((e * 6.8, -.6, H + 4.4)), V3((e * 6.8, 3.4, H + 4.0)), V3((e * 6.8, 5.4, H + .4))], .9, g, 8)
+    for i in range(H // 5): P.tube([V3((-6.8, -2.4, 4 + 5 * i)), V3((6.8, -2.4, 4 + 5 * i))], .75, g, 7, vlen=16)
+    out(P)

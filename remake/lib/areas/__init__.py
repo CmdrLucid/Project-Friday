@@ -6,7 +6,7 @@
   rooms/story_<name>.json   tools/story_rooms.py --area <name> (LOCAL), read by acts.gd beside story.json"""
 import importlib
 ROOMS = {"thieves": list(range(184, 227)),
-         "kerker": [34, 35, 36, 37, 93, 104, 105, 106, 107, 108, 109, 110, 640] + list(range(646, 660)),
+         "kerker": list(range(34, 51)) + [64, 72, 76, 79, 80, 81, 82, 84, 90, 91, 92, 93, 104, 105, 106, 107, 108, 109, 110, 640] + list(range(646, 660)),
          "mir": list(range(750, 785))}
 def name(n): return next((a for a, r in ROOMS.items() if n in r), None)
 def of(n):
