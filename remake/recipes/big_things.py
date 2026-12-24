@@ -76,9 +76,7 @@ def roof(P, w, z0, z1, slot, n=12):     # four sided roof in courses of tiles, e
     P.face([V3((-w, -w, z0)), V3((-w, w, z0)), V3((w, w, z0)), V3((w, -w, z0))], [(0, 0), (0, 3), (3, 3), (3, 0)], P.m("dark"))
 def door_dark(P, x, yc, w, z0, zs, rise, st, side="+x"):
     M = Matrix.Translation((x, yc, z0)) @ Matrix.Rotation(math.pi / 2 if side == "+x" else 0, 4, "Z"); i = len(P.v); q = arch_path(w, 0, zs, rise, 12); fill(P, q, 0.25, plain(P, "hole_dark", (16, 15, 17), 0.98, 0, 0.1, 6)); sweep(P, q[::-1], [(-0.6, 0), (2.6, 0), (2.4, 1.4), (1.4, 2.2), (-0.6, 1.6)][::-1], st); P.v[i:] = [tuple(M @ V3(v)) for v in P.v[i:]]
-def lighthouse(dark=False):
-    P = Piece("Lighthouse_Dark" if dark else "Lighthouse", 9); s = own(P, "light_stone", lambda: field_stones("light_stone", (196, 196, 186), (112, 112, 88), 5.2, 3)); p2 = plain(P, "light_plaster", (208, 208, 198), 0.9, 0, 0.12, 15, size=16); w = 23.4
-    P.box(-24, 24, -24, 24, 0, 5, 0.9, s, "z", 32); P.box(-w, w, -w, w, 4.8, 116, 1.4, s, "z", 32); P.box(-24, 24, -24, 24, 115.4, 118.4, 0.8, p2, "x", 32)
+def lighthouse_head(P, dark, p2):
     for t in range(4): M = Matrix.Rotation(math.pi / 2 * t, 4, "Z"); P.box(-24, 24 - 3, -24, -21, 118, 127, 0.7, p2, "x", 32, M=M)
     f = own(P, "light_floor", lambda: field_stones("light_floor", (120, 122, 86), (70, 76, 48), 6.5, 5, n=256, moss=(60, 112, 62))); P.box(-21.2, 21.2, -21.2, 21.2, 117, 119.2, 0.2, f, "x", 32)
     for x in (-21.6, 21.6):
@@ -99,6 +97,14 @@ def lighthouse(dark=False):
         if not dark:
             with part(P, Matrix.Translation((0, 0, 25.2)) @ Matrix.Scale(1.5, 4)): sun_stone(P)
             glow(P)
+def lighthouse_trunk():
+    """the tower below the lantern room, for the view from up there (room 627): the head is Lantern_Room"""
+    P, m = lighthouse(True, True); P.name = "Lighthouse_Trunk"; return P, []
+def lighthouse(dark=False, trunk=False):
+    P = Piece("Lighthouse_Dark" if dark else "Lighthouse", 9); s = own(P, "light_stone", lambda: field_stones("light_stone", (196, 196, 186), (112, 112, 88), 5.2, 3)); p2 = plain(P, "light_plaster", (208, 208, 198), 0.9, 0, 0.12, 15, size=16); w = 23.4
+    P.box(-24, 24, -24, 24, 0, 5, 0.9, s, "z", 32); P.box(-w, w, -w, w, 4.8, 116, 1.4, s, "z", 32)
+    if not trunk: P.box(-24, 24, -24, 24, 115.4, 118.4, 0.8, p2, "x", 32); lighthouse_head(P, dark, p2)
+    w = 23.4
     sky = plain(P, "tower_glass", (62, 150, 240), 0.08, 0, 0.05, 17, ((60, 150, 255), 0.35))
     for z in (28, 76):       # the two niches with a blue pane
         q = arch_path(9.0, z, z + 9, 4.4, 12); i = len(P.v); fill(P, q, 0.4, sky); sweep(P, q[::-1], [(-0.8, 0), (2.4, 0), (2.2, 1.4), (1.2, 2.0), (-0.8, 1.4)][::-1], p2); P.box(-6.6, 6.6, -3.0, 0, z - 2.6, z, 0.6, p2, "x"); P.board(-0.4, 0.4, -0.9, 0, z, z + 13, "dark", "z", 0.15); P.board(-4.4, 4.4, -0.9, 0, z + 6.0, z + 6.8, "dark", "x", 0.15); P.v[i:] = [(x, y - w, h) for x, y, h in P.v[i:]]
@@ -155,7 +161,7 @@ def tree(name, house):
     ap = plain(P, "apple", (196, 24, 16), 0.2, 0, 0.12, 24)
     for a, rad, z in ((-1.9, 96, 92), (-1.2, 78, 84), (-0.4, 104, 96), (0.5, 88, 86), (1.5, 98, 92), (2.4, 82, 84), (3.2, 104, 95), (-2.7, 70, 80)): q = V3((rad * math.cos(a), rad * math.sin(a), z)); P.blob(q, 4.6, ap, (1, 1, 0.92), 14, 9); P.tube([q + V3((0, 0, 3.8)), q + V3((0.6, 0, 7.5)), q + V3((0.2, 0, 13))], 0.5, P.m("dark"), 6)
     return P
-L = {"Water_Fall": lambda: fall("Water_Fall", 48, 175, False), "Lava_Fall": lambda: fall("Lava_Fall", 32, 149, True), "Fire_Demon": demon, "Great_Rug": rug, "Lighthouse": lighthouse, "Lighthouse_Dark": lambda: lighthouse(True), "Rampart_Tower": rampart, "Big_Tree": lambda: tree("Big_Tree", False), "Tree_House": lambda: tree("Tree_House", True)}
+L = {"Water_Fall": lambda: fall("Water_Fall", 48, 175, False), "Lava_Fall": lambda: fall("Lava_Fall", 32, 149, True), "Fire_Demon": demon, "Great_Rug": rug, "Lighthouse_Trunk": lighthouse_trunk, "Lighthouse": lighthouse, "Lighthouse_Dark": lambda: lighthouse(True), "Rampart_Tower": rampart, "Big_Tree": lambda: tree("Big_Tree", False), "Tree_House": lambda: tree("Tree_House", True)}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); P, m = P if isinstance(P, tuple) else (P, ()); done(P, m)

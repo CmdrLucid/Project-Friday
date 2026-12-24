@@ -101,6 +101,21 @@
    ]
   }
  },
+ "view": {
+  "out": 610,
+  "at": [
+   72,
+   728,
+   150.9
+  ],
+  "size": 3.6153846153846154,
+  "middle": [
+   216,
+   216
+  ],
+  "trunk": "big_things/Lighthouse_Trunk.glb",
+  "instead": "Lighthouse"
+ },
  "still": 0.35,
  "open": true,
  "windows": [],

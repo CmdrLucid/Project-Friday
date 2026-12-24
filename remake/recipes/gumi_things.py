@@ -77,7 +77,39 @@ def idol():
     for k in range(6): x = -1.75 + .7 * k; P.blob((x, -5.35 + .10 * x * x, 6.15 if k not in (0, 5) else 6.0), .42, bone, (.72, .7, 1.25 if k not in (0, 5) else 1.9), 10, 7)
     return P
 
-L = {"Bunk_Bed": bunk, "Bunk_Ladder": ladder, "Shelf_48": shelf3, "Low_Shelf_2": low2, "Mat_64x48": lambda: mat_("Mat_64x48", 62, 46, 15), "Mat_32x48": lambda: mat_("Mat_32x48", 31, 47, 16), "Idol_Stone": idol}
+def totem():
+    """stone figure that stands twice in the row of trees on the square of Gumi (601, cells 13,25 and 13,29; user 2026-12-24: 'da fehlen die Felsstatuen'): drawn 48 pixels high = 41 units.  From below: a coiled
+    round foot with a spiral on its front, a waist, a thick collar, a demon's head with its mouth wide open, slanted white eyes under heavy brows, a crown of spikes and pointed fins behind the cheeks"""
+    P = Piece("Stone_Totem", 77); c = Clay(); b, t = c.blob, c.tube; X = lambda s, x, y, z: V3((s * x, y, z))
+    c.lathe((0, 0, 0), [(.02, 0), (5.4, 0), (7.0, 1.6), (7.7, 5.0), (7.2, 8.4), (5.4, 10.8), (3.9, 12.2), (3.7, 13.2), (.02, 13.4)], 36)
+    spiral = [V3((r * math.cos(a), -7.75 + .068 * (r * math.cos(a)) ** 2 + .040 * (r * math.sin(a)) ** 2, 5.6 + r * math.sin(a))) for a, r in [(math.pi * .5 + k * .33, 5.4 - k * .215) for k in range(23)]]; t(spiral, [1.15 - .02 * k for k in range(23)], 10)
+    for s in (-1, 1): t([X(s, 5.2, -3.6, 9.6), X(s, 7.0, .4, 8.4), X(s, 5.2, 4.6, 6.8)], [.8, 1.2, .7], smooth=5)
+    # collar: two thick rolls, the lower one open in front like a bib
+    t([V3((5.3 * math.cos(a), 4.9 * math.sin(a), 15.0 + .9 * math.sin(a))) for a in np.linspace(0, tau, 25)], 1.75, 10); t([V3((4.6 * math.cos(a), 4.3 * math.sin(a), 18.0 + 1.2 * math.sin(a))) for a in np.linspace(0, tau, 25)], 1.45, 10); t([V3((0, .4, 12)), V3((0, .3, 20))], [3.9, 4.2])
+    # head: back of the skull, upper jaw pushed forward, lower jaw hanging
+    b((0, 1.4, 26.6), 6.3, (1.02, .98, 1.02)); b((0, -2.6, 27.6), 4.9, (1.12, 1.0, .74)); b((0, -4.6, 26.4), 3.3, (1.35, .95, .62)); t([X(-1, 4.6, 1.0, 21.4), V3((-3.4, -4.2, 20.6)), V3((0, -6.6, 20.2)), V3((3.4, -4.2, 20.6)), X(1, 4.6, 1.0, 21.4)], [1.7, 1.55, 1.7, 1.55, 1.7], smooth=6)
+    t([V3((0, -6.2, 29.6)), V3((0, -7.7, 27.6))], [1.3, 1.5])                                  # nose
+    for s in (-1, 1):
+        t([X(s, 6.0, -1.4, 31.4), X(s, 3.6, -5.2, 30.6), X(s, .8, -6.4, 28.9)], [1.05, 1.35, 1.0], smooth=5)           # brow, drawn down to the nose
+        t([X(s, 5.9, .4, 27.0), X(s, 5.0, -3.4, 25.2), X(s, 2.6, -6.4, 25.0)], [1.4, 1.35, 1.1], smooth=5); t([X(s, 5.6, .6, 26), X(s, 5.0, .2, 21.6)], [1.7, 1.6])
+        # fins behind the cheeks: three points one above the other, long and swept back
+        for z, L, w, up in ((22.6, 5.6, 1.35, .6), (27.4, 7.2, 1.55, 2.6), (31.8, 5.8, 1.35, 4.8)): t([X(s, 4.4, 1.6, z), X(s, 4.4 + L * .55, 2.6, z + up * .45), X(s, 4.4 + L, 4.0, z + up)], [w, w * .72, .16], smooth=5)
+        # crown of spikes
+        for x, y, z, h, w in ((2.6, -1.8, 32.0, 6.4, 1.45), (4.6, 1.8, 31.4, 5.0, 1.25)): t([X(s, x, y, z - 1.5), X(s, x + .5, y + .5, z + h * .5), X(s, x + 1.1, y + 1.6, z + h)], [w, w * .7, .15], smooth=5)
+    t([V3((0, -1.6, 31.2)), V3((0, -1.2, 36.0)), V3((0, .6, 41.0))], [1.9, 1.35, .16], smooth=6); t([V3((0, 3.4, 31.0)), V3((0, 4.2, 35.0)), V3((0, 5.8, 38.4))], [1.6, 1.0, .16], smooth=5)
+    def stone():
+        p = Paint(32, 32, (132, 148, 148), 12, .06, 18); n1, n2, n3 = p.noise(5.0), p.noise(1.8), p.noise(.6); p.c = p.c * (1 + .10 * n1 + .08 * n2 + .05 * n3)[..., None]; w = np.clip(n1 * .9 + n2 * .4 - .35, 0, 1)[..., None]; p.c = p.c * (1 - w * .35) + np.array([84., 104., 84.]) * w * .35
+        return material("totem_stone", p.c, .8, normal=(n2 * .8 + n3 * .5))
+    c.into(P, own(P, "totem_stone", stone), .34, 3, 5200)
+    dk = plain(P, "idol_dark", (16, 12, 24), .9, 0, .1, 3); eye = plain(P, "totem_eye", (226, 230, 222), .5, 0, .05, 6); bone = plain(P, "totem_tooth", (214, 218, 212), .5, 0, .06, 7)
+    P.blob((0, -3.4, 22.9), 2.6, dk, (1.45, 1.15, .78), 18, 10)                                 # the open mouth
+    for s in (-1, 1):
+        P.tube([X(s, 1.3, -6.75, 28.0), X(s, 2.9, -6.65, 28.75), X(s, 4.8, -5.35, 29.7)], [.35, 1.35, .35], dk, 12); P.tube([X(s, 1.7, -7.25, 28.1), X(s, 2.9, -7.2, 28.7), X(s, 4.3, -6.15, 29.4)], [.2, .95, .2], eye, 12)
+        for x, h in ((3.0, 2.6), (1.1, 1.5)): P.tube([X(s, x, -5.6 + .12 * x * x, 24.6), X(s, x, -5.8 + .12 * x * x, 24.6 - h)], [.62, .08], bone, 8)
+        for x, h in ((2.1, 1.9), (3.7, 1.4)): P.tube([X(s, x, -5.4 + .16 * x * x, 21.1), X(s, x, -5.6 + .16 * x * x, 21.1 + h)], [.55, .08], bone, 8)
+    return P
+
+L = {"Stone_Totem": totem, "Bunk_Bed": bunk, "Bunk_Ladder": ladder, "Shelf_48": shelf3, "Low_Shelf_2": low2, "Mat_64x48": lambda: mat_("Mat_64x48", 62, 46, 15), "Mat_32x48": lambda: mat_("Mat_32x48", 31, 47, 16), "Idol_Stone": idol}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(46); G.export(o, P.name); objs.append(o)

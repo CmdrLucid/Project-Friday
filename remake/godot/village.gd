@@ -1,7 +1,7 @@
 extends "res://lock.gd"
 # Massan with its cave open. User 2026-12-22: the cave leads to the training ground for now (in the original it does not).
 const CAVE := Rect2(48, 330, 13, 44)  # height map units: cells (3, 21) and (3, 22)
-const SOUTH := Rect2(330, 595, 44, 40)       # the south exit, cells (21, 37) and (22, 37): out to room 424 (route.gd)
+const SOUTH := Rect2(330, 607, 44, 40)       # the south exit, the end of the tongue (cells 21 / 22, 38; user 2026-12-24: change of room only there): out to room 424 (route.gd)
 # Houses that can be entered: room behind the door -> the door cell, where he comes out and the way out of the house (height map units / directions)
 const HOUSES := {
 	593: {"door": Rect2(158, 270, 17, 20), "at": Vector2(168, 280), "dir": Vector2(1, 0), "z": 0.0, "cell": Vector2i(10, 17)},     # house A
@@ -32,7 +32,7 @@ func _ready() -> void:
 			target = _hero_point()
 			return
 	if journey.get("from", "") == "out424":
-		_arrive(Vector2(352, 602), Vector2(0, -1), 40)
+		_arrive(Vector2(352, 612), Vector2(0, -1), 40)
 		return
 	if journey.has("from"):
 		_arrive(Vector2(58, 352), Vector2(1, 0), 30)

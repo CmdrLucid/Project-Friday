@@ -28,7 +28,7 @@ func _start_room() -> int:
 	return int(r) if r != "" else 5
 
 func _music_piece() -> String:
-	return "dungeon"                      # no piece of its own yet: quiet, only the fires and the steps
+	return "3"                            # both shrines: RoomMusicLUT $002A32 [1] = $03 SND_MusicCave
 
 func _read_room() -> void:
 	super()

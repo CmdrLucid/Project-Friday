@@ -122,7 +122,7 @@ def furnish(n):
     pcs += [dict(file=f if f.endswith(".glb") else f + ".glb", x=x, y=y, z=z, yaw=yw, **({"stretch": list(s)} if isinstance(s, tuple) else {"size": s} if s != 1 else {})) for f, x, y, z, yw, s in d.get("X", [])]
     if "slits" in d:                                                                # narrow windows of the lighthouse: places along the walls, heights
         for t in d["slits"][0]: pcs += [{"file": "wall_openings/Window_Slit.glb", "x": t if s == "N" else X0 + .4, "y": Y0 + .4 if s == "N" else t, "z": z, "yaw": 0 if s == "N" else 90, "wall": s} for z in d["slits"][1:] for s in "NW"]
-    if d.get("wells"): solid.update({(x, y): 0 for x in range(d["hole"][0], d["hole"][2] + 1) for y in range(d["hole"][1], d["hole"][3] + 1)})      # the open shaft: nobody walks into it
+    if d.get("wells") and "fall" not in d: solid.update({(x, y): 0 for x in range(d["hole"][0], d["hole"][2] + 1) for y in range(d["hole"][1], d["hole"][3] + 1)})      # the open shaft: nobody walks into it
     if d.get("church"):
         cx, cy = X0, Y0 + 64; pcs += [{"file": "massan_household/Angel_Stage.glb", "x": X0 + 8.2, "y": cy, "z": 16, "yaw": 90}, {"file": "massan_angel/Angel_Statue.glb", "x": X0 + 9.5, "y": cy, "z": 32.1, "yaw": 90}, {"file": "town_furniture/Altar.glb", "x": X0 + 40, "y": cy, "z": 16, "yaw": 90}, {"file": "town_furniture/Pew.glb", "x": X0 + 136, "y": Y0 + 8, "yaw": 0}]
         pcs += [{"file": "wall_things/Gold_Crest.glb", "x": X0 + .5, "y": cy + s * 44, "z": 34, "yaw": 90, "wall": "W"} for s in (-1, 1)] + [{"file": "lamps/Candle_Dish.glb", "x": X0 + 12, "y": cy + s * 22, "z": 16.1, "yaw": 90, "size": 1.3} for s in (-1, 1)]
@@ -137,6 +137,8 @@ def furnish(n):
         J["arrive"] = {"room%d" % w["room"]: {"at": [8 * int(w["at"][0] // 8), 8 * int(w["at"][1] // 8)], "z": w["z"], "dir": list(w["dir"]), "passes": 16} for w in d["ways"]}
         if "in" not in J: J["in"] = next(iter(J["arrive"].values()))
     cells = pic(n)[3]; wares, chests, lifts = folk_in(n, J, cells, beds, base)
+    if "fall" in d: J["fall"] = d["fall"]; J["hole"] = d["hole"]                          # RoomFallDestination $00A1A8: 626 -> 625 -> 612, through the shaft of the lighthouse
+    if "view" in d: J["view"] = dict(d["view"])
     if "still" in d or d.get("menagerie"): J["still"] = d.get("still", .5)
     if d["style"] == "open": J["shell"] = ""; J["open"] = True
     ce = [(k[0], k[1]) for k, v in cells.items() if v["ft"] == 0x0E]

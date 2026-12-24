@@ -93,7 +93,7 @@ func _arrive(at: Vector2, dir: Vector2, passes: int) -> void:
 	veil.color.a = 1.0
 	_place_hero()
 	target = _hero_point()
-	if music and journey.has("music"):
+	if music and journey.has("music") and journey.get("piece", "1") == _music_piece():
 		music.seek(journey.music)
 	if journey.has("steps"):
 		script_steps = journey.steps
@@ -119,6 +119,7 @@ func _pack() -> Dictionary:
 			j[k] = journey[k]
 	if music and music.playing:
 		j.music = music.get_playback_position()
+		j.piece = _music_piece()
 	if not script_steps.is_empty() and not get_tree().root.has_meta("robot"):
 		j.steps = script_steps
 	return j

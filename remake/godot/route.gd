@@ -69,6 +69,11 @@ func _build_training() -> Array:
 	var broken := number == 425 and not _flag("0.0")
 	for c in data.get("extra_cells", []) if not broken else []:      # the mended bridge
 		cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, false]
+	for c in data.get("soft", []):            # beds of flowers
+		cells[Vector2i(int(c[0]), int(c[1]))] = [c[2] * 16.0, false]
+	for c in data.get("way", []):             # the path outside the map, up to where it leaves the lawn
+		var k := Vector2i(int(c[0]), int(c[1]))
+		if not cells.has(k): cells[k] = [c[2] * 16.0, false]
 	_build_ground()                    # far below: what one sees between the trees of the ring
 	(world.get_child(world.get_child_count() - 1) as Node3D).position.y = FLOOR - 34.0
 	if data.get("docks", false):       # open sea to the horizon: the plate would shine through it
@@ -160,6 +165,7 @@ func _exits() -> void:
 			_say("Hier geht es spaeter weiter (Raum %d)." % to)
 			print("route: room %d is not built yet" % to)
 	for h in data.get("houses", []):      # a house door: the inner half of its cell
+		if int(h.room) == 592: continue   # Massan is no house: its way is in the exits
 		var c := Vector2(h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0) - at
 		if absf(c.x) > 10.0 or absf(c.y) > 10.0 or absf(pos.z - h.z) > 8.0:
 			continue
@@ -493,23 +499,30 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				_act(d, "Stand")
 				d.wait = dice.randi_range(8, 30)
 		"Go_Down":
+			if d.f == 6.0: _earth(d).burst(_at(d.pos.x, d.pos.y, d.floor), dice, 10)
 			if d.f >= d.long.get("Go_Down", 40.0):
 				d.node.visible = false
 				npcs.erase(d)
+				d.goal = _burrow_goal(d)
 				_act(d, "Under")
 		"Under":
-			if d.f >= 50:
-				for i in 12:              # a free place near its own
-					var c := Vector2(d.home.x, d.home.y) + Vector2(dice.randi_range(-3, 3), dice.randi_range(-3, 3)) * 16.0
-					var t = _cell_top(c.x, c.y)
-					if t != null and absf(t - d.floor) < 0.01 and c.distance_to(Vector2(pos.x, pos.y)) > 34.0 and _npc_at(c.x, c.y, d.floor, d) == null:
-						d.pos.x = c.x
-						d.pos.y = c.y
-						d.prev = d.pos + Vector3(0, 0, d.floor)
-						break
+			var rest := Vector2(d.goal.x - d.pos.x, d.goal.y - d.pos.y)
+			var step := rest.limit_length(BURROW)
+			var t = _cell_top(d.pos.x + step.x * 6.0, d.pos.y + step.y * 6.0) if rest.length() > 6.0 else d.floor
+			if rest.length() > 0.6 and t != null and absf(t - d.floor) < 0.01 and d.f < 420:
+				d.pos.x += step.x
+				d.pos.y += step.y
+				d.face = lerp_angle(d.face, atan2(step.x, step.y), 0.2)
+				_earth(d).step(_at(d.pos.x, d.pos.y, d.floor), true, Vector3(step.x, 0, step.y).normalized())
+			elif d.f > 24 and to.length() > 26.0 and _npc_at(d.pos.x, d.pos.y, d.floor, d) == null:      # never right under his feet
+				d.prev = d.pos + Vector3(0, 0, d.floor)
 				d.node.visible = true
 				npcs.append(d)
+				_earth(d).burst(_at(d.pos.x, d.pos.y, d.floor), dice)
+				_play("drop")
 				_act(d, "Come_Up")
+			else:
+				_earth(d).step(_at(d.pos.x, d.pos.y, d.floor), true, Vector3.ZERO)
 		"Come_Up":
 			if d.f >= d.long.get("Come_Up", 40.0): _act(d, "Stand")
 		"Fall":                           # the clip Hit, then the dust cloud takes it away
@@ -532,7 +545,32 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				d.f = 0.0
 		"Born":
 			if d.f >= 40: _act(d, "Stand")
+	if worm and d.act != "Under" and d.has("earth"):
+		d.earth.step(_at(d.pos.x, d.pos.y, d.floor), false, Vector3.ZERO)
 	d.cloud.tick()
+
+const Burrow := preload("res://burrow.gd")
+const BURROW := 1.15                   # units per pass under the ground
+func _earth(d: Dictionary) -> Node3D:
+	if not d.has("earth"):
+		d.earth = Burrow.new()
+		world.add_child(d.earth)
+	return d.earth
+
+func _burrow_goal(d: Dictionary) -> Vector2:      # a free place near its home with open ground on the straight way there, not too near and not right at Nigel
+	for i in 24:
+		var c := Vector2(d.home.x, d.home.y) + Vector2(dice.randi_range(-4, 4), dice.randi_range(-4, 4)) * 16.0
+		var way := c - Vector2(d.pos.x, d.pos.y)
+		if way.length() < 40.0 or c.distance_to(Vector2(pos.x, pos.y)) < 34.0:
+			continue
+		var free := true
+		for k in range(1, int(way.length() / 6.0) + 2):
+			var q := Vector2(d.pos.x, d.pos.y) + way.normalized() * minf(k * 6.0, way.length())
+			var t = _cell_top(q.x, q.y)
+			free = free and t != null and absf(t - d.floor) < 0.01
+		if free:
+			return c
+	return Vector2(d.pos.x, d.pos.y)
 
 func _reaches(d: Dictionary, at: Vector3, box: Dictionary) -> bool:
 	var ahead := Vector2(sin(d.face), cos(d.face))

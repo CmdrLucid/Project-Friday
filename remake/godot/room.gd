@@ -93,6 +93,15 @@ func _build_light() -> void:
 	attr.dof_blur_amount = 0.05
 	we.camera_attributes = attr
 	add_child(we)
+	if spec.has("view"):                       # high up under the sky: the town lies below
+		env.background_mode = Environment.BG_SKY
+		env.sky = Sky.new()
+		attr.dof_blur_far_enabled = false
+		_build_sky()
+		env.fog_enabled = true
+		env.fog_light_color = Color(0.66, 0.78, 0.92)
+		env.fog_density = 0.0016
+		env.fog_sky_affect = 0.0
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.90, 0.76)
 	sun.light_energy = 0.85 if spec.has("fire") else 1.25   # without a fire the daylight has to do more
@@ -555,12 +564,17 @@ func _ready() -> void:
 	if base == "":
 		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
 	var missing := _build_room(base)
+	if spec.has("view"): _build_view(base)
 	var cells_path := base.path_join("rooms/room%d_cells.json" % number)
 	if FileAccess.file_exists(cells_path):
 		for c in JSON.parse_string(FileAccess.get_file_as_string(cells_path)).cells:
 			cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0 - spec.get("lower", 0.0), int(c[3]) != 0]      # lower = height of an upper floor
 	else:
 		missing.append(cells_path)
+	if spec.has("hole") and spec.has("fall"):      # the open shaft: he falls into the room below
+		for x in range(int(spec.hole[0]), int(spec.hole[2]) + 1):
+			for y in range(int(spec.hole[1]), int(spec.hole[3]) + 1):
+				cells[Vector2i(x, y)] = [-400.0, false]
 	for c in spec.get("solid", []):          # things that are entities in the original (chest, vase): cell x, y, height
 		cells[Vector2i(int(c[0]), int(c[1]))] = [float(c[2]), true]
 	# Nigel: the same steps as in massan.gd's _ready
@@ -591,7 +605,7 @@ func _ready() -> void:
 	cam = Camera3D.new()
 	cam.fov = 40.0
 	cam.near = 0.05
-	cam.far = 200.0
+	cam.far = 200.0 if not spec.has("view") else 600.0
 	add_child(cam)
 	_build_ui(missing, base)
 	help = label
@@ -611,6 +625,10 @@ func _ready() -> void:
 	var i: Dictionary = spec.get("arrive", {}).get(journey.get("from", ""), spec.in)      # from another room (stairs) or through the door
 	_arrive(Vector2(i.at[0], i.at[1]), Vector2(i.dir[0], i.dir[1]), int(i.passes))
 	pos.z = i.get("z", 0.0)
+	if journey.has("fall"):                    # from above, at the same place of the map
+		_arrive(Vector2(journey.fall[0], journey.fall[1]), Vector2(0, 1), 0)
+		pos.z = 150.0
+		grounded = false
 	prev_pos = pos
 	cam_z = pos.z
 	_place_hero()
@@ -752,6 +770,7 @@ func _pack() -> Dictionary:
 	j.from = "room%d" % number
 	if to_room != 0:
 		j.room = to_room
+	if falling: j.fall = [pos.x, pos.y]
 	if spec.has("town"):                  # back into the town outside (route.gd)
 		j.out = int(spec.town)
 	j.hearts = journey.get("hearts", 4.0)
@@ -760,6 +779,7 @@ func _pack() -> Dictionary:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	_update_chests()
+	_fall_through()
 	var inside := false
 	for w in ([spec.out] if spec.has("out") else []) + spec.get("ways", []):      # the door, stairs to another room
 		var r: Array = w.rect
@@ -771,6 +791,42 @@ func _physics_process(dt: float) -> void:
 				_leave("res://room.tscn" if to_room != 0 else w.scene, Vector2(w.dir[0], w.dir[1]))
 	if not inside:
 		armed = true
+
+var falling := false
+func _fall_through() -> void:
+	if spec.has("fall") and pos.z < -40.0 and leaving == "":
+		falling = true
+		to_room = int(spec.fall)
+		_play("fall")
+		_leave("res://room.tscn", Vector2.ZERO)
+
+# the town below the lantern room (user 2026-12-24: 'wenn man ganz oben ist, sollte man auf Ryuma runtersehen koennen ... statt der ganze Leuchtturm'): the outdoor room as it is walked on, so much larger that
+# its lighthouse has the size of this room, its lantern floor under our feet; without people, enemies and shadows
+func _build_view(base: String) -> void:
+	var v: Dictionary = spec.view
+	var f := base.path_join("rooms/out%d.json" % int(v.out))
+	if not FileAccess.file_exists(f):
+		return
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(f))
+	var town := Node3D.new()
+	world.add_child(town)
+	town.scale = Vector3.ONE * float(v.size)
+	town.position = _at(v.middle[0], v.middle[1], 0.0) - Vector3(v.at[0], v.at[2], v.at[1]) * float(v.size)
+	var list: Array = [["outdoor_ground/Out%d.glb" % int(d.ground_of), 0, 0, 0, 0, 1]] + d.items
+	for i in list:
+		var file: String = i[0]
+		if file.get_file().begins_with(v.instead):
+			file = v.trunk
+		var n := _model(base, {"file": file})
+		if n == null:
+			continue
+		n.position = Vector3(i[1], i[3], i[2])
+		n.rotation_degrees.y = i[4]
+		n.scale = Vector3.ONE * float(i[5])
+		town.add_child(n)
+		for m in _meshes(n):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	print("room %d: %d things of room %d below" % [number, list.size(), int(v.out)])
 
 func _hero_point() -> Vector3:
 	# a small room: the picture stays near its middle and follows Nigel only a third of the way (large rooms: "still" in the JSON is smaller)

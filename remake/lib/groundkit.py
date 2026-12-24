@@ -130,11 +130,36 @@ def plainwater(): return material("flow_moat", Paint(4, 4, (22, 64, 176), 16, .0
 # ---- outdoors: rock and natural banks ---------------------------------------------------------------------------------------------------------------------------
 def hump(x, y, z=0.0):         # uneven surface from the place alone: neighbours fit together
     return .5 * math.sin(x * .19 + 1.3 * math.sin(y * .11 + z * .07)) + .32 * math.sin(y * .23 + 1.1 * math.sin(x * .17 + z * .13) + 1.7) + .18 * math.sin((x + y) * .41 + z * .35)
+def current(S):
+    """which way the water of a brook runs in every cell: from the end in the north (the hills) to the farthest other end, along the bed; {cell: (x, south)}"""
+    N = lambda c: [(c[0] + a, c[1] + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (c[0] + a, c[1] + b) in S]
+    def far(starts):
+        D = {c: 0 for c in starts}; todo = list(starts)
+        for c in todo:
+            for q in N(c):
+                if q not in D: D[q] = D[c] + 1; todo.append(q)
+        return D
+    x0, x1, y0, y1 = min(c[0] for c in S), max(c[0] for c in S), min(c[1] for c in S), max(c[1] for c in S); rim = [c for c in S if c[0] in (x0, x1) or c[1] in (y0, y1)] or list(S)
+    a = far([min(rim, key=lambda c: (c[1], c[0]))]); e = max((c for c in rim if c in a), key=a.get); b = far([e]); s = max((c for c in rim if c in b), key=b.get); head, tail = sorted((e, s), key=lambda c: (c[1], c[0])); D = far([c for c in rim if abs(c[0] - head[0]) + abs(c[1] - head[1]) <= 3]); out = {}
+    if len(S) / max(max(D.values()), 1) > 7.0: return {c: (0.0, 0.0) for c in S}      # wide water (the sea at the beach) has waves, no current
+    for c in S:
+        v = [0.0, 0.0]
+        for i in range(-3, 4):
+            for j in range(-3, 4):
+                q = (c[0] + i, c[1] + j)
+                if q in D and c in D: k = D[q] - D[c]; v[0] += k * i; v[1] += k * j
+        L = math.hypot(*v); out[c] = (v[0] / L, v[1] / L) if L > .01 else (0.0, 0.0)
+    for _ in range(3):                                   # soft bends
+        out = {c: tuple(sum(out[q][i] for q in N(c) + [c, c]) / (len(N(c)) + 2) for i in (0, 1)) for c in S}
+    return out
 def brook(P, S, z):
+    F = current(S)
+    def uv(px, py):                                      # corner of a quad: mean of the cells round it; godot/flow.gd reads UV * 2 - 1 = direction on the map
+        L = [F[q] for q in {(math.floor((px + a) / 16), math.floor((-py + b) / 16)) for a in (-.1, .1) for b in (-.1, .1)} if q in F] or [(0, 0)]; return (.5 + .5 * sum(q[0] for q in L) / len(L), .5 - .5 * sum(q[1] for q in L) / len(L))
     s = own(P, "flow_brook", lambda: material("flow_brook", Paint(4, 4, (40, 110, 160), 16, .06, 99).c, .1))
     for x, y in S:
         for i in range(2):
-            for j in range(2): a, b, h = 16 * x + 8 * i, -16 * y - 16 + 8 * j, 8; P.face([V3((a, b, z)), V3((a + h, b, z)), V3((a + h, b + h, z)), V3((a, b + h, z))], [(0, 0), (1, 0), (1, 1), (0, 1)], s)
+            for j in range(2): a, b, h = 16 * x + 8 * i, -16 * y - 16 + 8 * j, 8; P.face([V3((a, b, z)), V3((a + h, b, z)), V3((a + h, b + h, z)), V3((a, b + h, z))], [uv(a, b), uv(a + h, b), uv(a + h, b + h), uv(a, b + h)], s)
 
 def sand_mat(P):
     def make():

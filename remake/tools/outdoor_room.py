@@ -142,11 +142,14 @@ def room(n):
         todo = [k for k in todo if k not in new]
     reeds = wet.ground(n, C, G, P)
     # exits: the record's cell is the first of the passage; it leaves the map on the nearest side
-    E = []; conns = [c for c in roomgraph.read(R["rom"])["conns"] if n in (c["r1"], c["r2"])]
+    way = []; E = []; conns = [c for c in roomgraph.read(R["rom"])["conns"] if n in (c["r1"], c["r2"])]
     for c in conns:
         x, y, to, tx, ty = (c["x1"], c["y1"], c["r2"], c["x2"], c["y2"]) if c["r1"] == n else (c["x2"], c["y2"], c["r1"], c["x1"], c["y1"]); x -= 12; y -= 12
         d = {(1, 0): x1 - x, (-1, 0): x - x0, (0, 1): y1 - y, (0, -1): y - y0}; s = min(d, key=d.get)
         by_hand = {**ex.get("exits", {}), **wet.EXITS.get(n, {})}
+        if to in by_hand and n in wet.WALK and to in wet.WALK:                # along the boards to their end
+            r0, my, parts = wet.WALK[n]; e = dict(by_hand[to], to=to); west = e["dir"][0] > 0; end = min(p[0] for p in parts) if west else max(p[1] for p in parts); e["zone"] = [end + 14 - 60 if west else end - 14, my - 24, 60, 48]; e["at"] = [end + 12 if west else end - 12, my]; E.append(e)
+            way += [[cx, cy, 1] for cx in (range(end // 16, 1) if west else range(29, end // 16)) for cy in (my // 16 - 1, my // 16)]; continue
         if to in by_hand: E.append(dict(by_hand[to], to=to)); continue
         if d[s] > 3 or ex.get("town") and to not in (454, 630, 633, 636, 638, 641, 439, 183): continue                                                 # a cave or a tree in the middle of the room: later
         run = [(x, y)]; u = (abs(s[1]), abs(s[0]))
@@ -167,6 +170,10 @@ def room(n):
             while len(wide) < 5 and (q in wide or all(G.get((q[0] - s[0] * k, q[1] - s[1] * k), "?")[0] == "d" and G[(q[0] - s[0] * k, q[1] - s[1] * k)][1] * 16 == z for k in (1, 2, 3))): wide += [q] if q not in wide else []; q = (q[0] + sg * u[0], q[1] + sg * u[1])
         for q in wide:                                                        # the path runs on through the ring
             for k in range(-2, RING + 3): p = (q[0] + s[0] * k, q[1] + s[1] * k); G[p] = ["s" if G.get((q[0] - 3 * s[0], q[1] - 3 * s[1]), "d")[0] == "s" else "d", z / 16] if not (x0 <= p[0] <= x1 and y0 <= p[1] <= y1 and p in G and G[p][0] != "g") else G[p]
+        if E[-1]["to"] == to and to not in by_hand:                           # user 2026-12-24: 'erst bei dem kleinen Ueberstand': he walks the whole way, the change comes where the path leaves the lawn
+            i = 0 if s[0] else 1; lawn = 16 * ((x1 + RING + 1) if s == (1, 0) else (x0 - RING) if s == (-1, 0) else (y1 + RING + 1) if s == (0, 1) else (y0 - RING)); e = E[-1]; m = [sum(q[j] for q in wide) / len(wide) * 16 + 8 for j in (0, 1)]; hw = len(wide) * 8 + 4
+            e["zone"][i] = lawn + 6 if s[i] > 0 else lawn - 6 - 60; e["zone"][i + 2] = 60; e["zone"][1 - i] = m[1 - i] - hw; e["zone"][3 - i] = 2 * hw; e["at"][i] = lawn + s[i] * 14; e["at"][1 - i] = m[1 - i]
+            way += [[q[0] + s[0] * k, q[1] + s[1] * k, z / 16] for q in wide for k in range(-3, RING + 7)]
     inner = {k for k in G if x0 <= k[0] <= x1 and y0 <= k[1] <= y1}; path = {k for k, v in G.items() if v[0] in "ds"}; items = []
     for x in range(x0 - RING, x1 + RING + 1):
         for y in range(y0 - RING, y1 + RING + 1):
@@ -174,6 +181,15 @@ def room(n):
             v = G[(min(x1, max(x0, x)), min(y1, max(y0, y)))]; v = ["w", 0] if any(wet_at(x, y, h) for h in (0, 1)) and n not in (426, 433) else v; v = wet.ring(n, x, y, (x0, x1, y0, y1)) or v; G[(x, y)] = ["g" if v[0] == "d" else v[0], v[1]]
             far = max(x0 - x, x - x1, y0 - y, y - y1)
             if G[(x, y)][0] == "g" and not any((x + a, y + b) in path for a in range(-1, 2) for b in range(-1, 2)) and (x + y) % 2 == 0 and rnd.random() < (.75 if far > 1 else .25): items.append(["massan_square/Pine.glb", x * 16 + 8 + rnd.uniform(-3, 3), y * 16 + 8 + rnd.uniform(-3, 3), 16 * v[1], rnd.randrange(360), round(rnd.uniform(.9, 1.15), 2)])
+    for (tx, ty), (kind, tz) in P.items():                                    # the foot of a big tree is a block of 48 in the map: no rock under it (user 2026-12-24)
+        if kind == "bigtree":
+            if any(G.get((tx + a, ty + b), "g")[0] == "d" for a in range(-4, 5) for b in range(-4, 5)):      # trodden earth under it, as drawn, where a path leads to it
+                for x in range(tx - 2, tx + 2):
+                    for y in range(ty - 2, ty + 2):
+                        if G.get((x, y), "w")[0] in "gr" and abs(G[(x, y)][1] * 16 - tz) <= 64: G[(x, y)] = ["d", tz / 16]
+            for x in range(tx - 3, tx + 4):
+                for y in range(ty - 3, ty + 4):
+                    if (x, y) in G and 0 < G[(x, y)][1] * 16 - tz <= 64 and G[(x, y)][0] != "w": G[(x, y)] = ["d" if any(G.get((x + a, y + b), "g")[0] == "d" for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)) else "g", tz / 16]
     for _ in range(3 if beach else 0):                                        # single wet cells and narrow notches in the sand
         for k in [k for k, v in G.items() if v[0] == "w" and any(all(any(G.get((k[0] + sg * a * i, k[1] + sg * b * i), "?")[0] == "s" for i in (1, 2, 3)) for sg in (1, -1)) for a, b in ((1, 0), (0, 1)))]: G[k] = ["s", 0]
     for k, (kind, z) in P.items():
@@ -221,7 +237,25 @@ def room(n):
     for c in conns:
         x, y, to = (c["x1"], c["y1"], c["r2"]) if c["r1"] == n else (c["x2"], c["y2"], c["r1"]); k = (x - 12, y - 12); ft = C.get(k, {}).get("ft")
         if to not in SHOWN and ft in (1, 4): houses.append(dict(room=to, cell=list(k), dir=[1, 0] if ft == 4 else [0, 1], z=16 * C[k]["h"]))
-    out = dict(swamp=n in wet.WALK, skip=wet.SKIP.get(n, []), talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
+    if n == 601:                                                              # the way up behind the tavern and the look-out (user 2026-12-24): steps and ledge at their heights, free of plants, the two stone figures
+        way_ = {(x, 10) for x in range(28, 32)} | {(11, y) for y in range(28, 35)} | {(10, y) for y in range(28, 35)} | {(12, 28), (12, 29)}
+        for k in way_:
+            if k in C and not C[k]["blk"]: G[k] = ["d" if k[0] != 10 else "g", C[k]["h"]]
+        near = lambda i: any(abs(i[1] / 16 - x - .5) < (1.05 if x > 20 else .75) and abs(i[2] / 16 - y - .5) < (1.05 if x > 20 else .75) for x, y in way_)
+        items = [i for i in items if not (i[0].startswith("massan_square/") and near(i))]
+        items = [i for i in items if not (i[0].startswith("massan_square/") and abs(i[1] / 16 - 13.5) < .8 and min(abs(i[2] / 16 - 25.3), abs(i[2] / 16 - 29.3)) < .8)] + [["gumi_things/Stone_Totem.glb", 13.5 * 16, y * 16, 96, 90, 1] for y in (25.3, 29.3)]
+    if n not in (426, 433):                                                   # a plant whose cell was levelled later must not hang in the air (454, user 2026-12-24)
+        for i in items:
+            q = G.get((math.floor(i[1] / 16), math.floor(i[2] / 16)))
+            if i[0].startswith("massan_square/") and q and q[0] != "w" and 3 < i[3] - 16 * q[1] < 40: i[3] = 16 * q[1]
+    soft = []                                                                 # beds of tulips: blocked in the map (one step high), here he walks through them (user 2026-12-24)
+    for f, x, y, z, yaw, size in [i[:6] for i in items if "Tulip" in i[0]]:
+        a, b = (24, 16) if "Bed" in f else (24, 7); a, b = (b, a) if round(yaw) % 180 == 90 else (a, b)
+        for cx in range(math.floor((x - a + 5) / 16), math.floor((x + a - 5) / 16) + 1):
+            for cy in range(math.floor((y - b + 3) / 16), math.floor((y + b - 3) / 16) + 1):
+                q = C.get((cx, cy))
+                if q and q["blk"] and abs(16 * q["h"] - 16 - (z - 1)) < 2: soft.append([cx, cy, q["h"] - 1])
+    out = dict(soft=soft, way=way, swamp=n in wet.WALK, skip=wet.SKIP.get(n, []), talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
     p = os.path.expanduser("~/.landstalker_remake/assets/rooms/out%d.json" % n); json.dump(out, open(p, "w")); K = [v[0] for v in G.values()]
     print("outdoor_room %d: lawn %d path %d sand %d water %d rock %d, %d things, %d people, %d enemies, exits %s, place %s" % (n, K.count("g"), K.count("d"), K.count("s"), K.count("w"), K.count("r"), len(items), len(people), len(foes), [(e["to"], e["at"], e["dir"], e["z"]) for e in E], wm)); return out, G, (x0, x1, y0, y1)
 if __name__ == "__main__":

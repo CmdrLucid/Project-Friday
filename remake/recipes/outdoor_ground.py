@@ -22,11 +22,20 @@ for (x, y) in C:
         if DOCKS and C[(x, y)][0] == "k": continue      # the quay is a piece of its own
         if q not in C or z_of(q) >= z_of((x, y)) - 1 or q in water and (x, y) in sand or (x, y) + q in SKIP: continue            # the shore does the last one
         E.append(dict(a=(16 * a[0], -16 * a[1], 0), b=(16 * b[0], -16 * b[1], 0), zt=z_of((x, y)), zf=z_of(q) - (8 if q in water else 1), soft=(x, y) in rock, plain=C[(x, y)][0] == C[q][0] == "d"))
-if MOAT: x0, x1, y0, y1 = D["inner"]; K.bank(P, water, (min(c[0] for c in water), max(c[0] for c in water) + 1))
+if MOAT:                                                      # the piles are made for land at 0: lifted to the land here (pond and moat of Mercator stood a step too low, user 2026-12-24)
+    n0 = len(P.v); K.bank(P, water, (min(c[0] for c in water), max(c[0] for c in water) + 1)); up = 16.0 * min(C[c][1] for c in water); P.v[n0:] = [(v[0], v[1], v[2] + up) for v in P.v[n0:]]
 if sand: K.shore(P, sand, water, z_of, -WET)
 stairs = [(V3(e["a"]), V3(e["b"]), e["zt"] + .3) for e in E if e["plain"]]
 K.step_logs(P, stairs)
-if water and not DOCKS: (K.swamp if SWAMP else K.brook if not D.get("town") else K.lake)(P, water, -WET + 16 * min(C[c][1] for c in water))
+if water and not DOCKS:                                       # a pond and a moat may lie at different heights (Mercator): every water its own level
+    left = set(water)
+    while left:
+        part = {left.pop()}; todo = list(part)
+        while todo:
+            x, y = todo.pop()
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if q in left: left.discard(q); part.add(q); todo.append(q)
+        (K.swamp if SWAMP else K.brook if not D.get("town") else K.lake)(P, part, -WET + 16 * min(C[c][1] for c in part))
 if E and not MOAT: print("PROP rock", crags.wall(P, E, [(16 * x, -16 * y - 16, 16 * x + 16, -16 * y, z_of((x, y)), any((x + a, y + b) in own_top and C[(x + a, y + b)][1] == C[(x, y)][1] for a, b in R8)) for x, y in rock - own_top], d))
 o = P.build(38)
 if D.get("baked"):                                           # our own pieces (cobbles, quay) joined into the ground: tools/dock_room.py

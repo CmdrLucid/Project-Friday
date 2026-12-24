@@ -2924,3 +2924,9 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Sounds recorded by tools/game_sounds.py: $58 gate, $6C switch, $74 permanent switch, $54 fall, $49 bump; effects are recorded in groups of 12 (what comes later than about 25 s stayed silent).
 - Room 15 is the hall of room 5 one storey up (same picture); below its walkway the map is height 0 without an exit. In the remake a fall leads to room 5.
 - Frame rate, window on the Deck: 180 83, 28 58, 21 75, 177 83, 5 74, for comparison 432 56.
+
+## Session 2026-12-24, session 9 part 3 (remake: the user's list from playing; no change in the original game)
+- Music: a WARP needs a spot ("10:28.0,28.0,2"); without one the save's own room is recorded (seen as room 700 in the log; game_music.py stops then). Round measured on the loudness curve, checked with spectra: 39.96 / 79.92 / 119.91 / 159.87 / 199.83 s all alike.
+- Music byte of the room & $1F -> RoomMusicLUT $002A32: 1 = $03 cave (both shrines), 2 = $13 overworld, 6 = $23 evil village ($24 once flag 2.5 is set).
+- Floating things: for every item compare z with 16 * height of the ground cell below; walkable cells of the map against the ground: only hedges differ (one step, he walks on top of them).
+- River 424: the picture moves about 25 pixels in a third of a second (before: less than 2). Frame rates: 424 52, lantern room 627 with the town 87.

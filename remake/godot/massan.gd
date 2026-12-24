@@ -1740,6 +1740,21 @@ func _setup_audio(base: String) -> void:
 				add_child(music)
 				music.play()
 				print("massan: music ", f)
+	if music == null and not shot.has("file"):      # no own song for it in Mods: the original piece, recorded from the user's game (tools/game_music.py)
+		var folder := base.path_join("music")
+		var book = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("music.json"))) if FileAccess.file_exists(folder.path_join("music.json")) else null
+		var e = book.get(_music_piece()) if book is Dictionary else null
+		if e is Dictionary and FileAccess.file_exists(folder.path_join(e.file)):
+			var w := AudioStreamWAV.load_from_file(folder.path_join(e.file))
+			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			w.loop_begin = int(e.loop_begin)
+			w.loop_end = int(e.loop_end)
+			music = AudioStreamPlayer.new()
+			music.stream = w
+			music.volume_db = -7.0
+			add_child(music)
+			music.play()
+			print("massan: original music ", e.file)
 	for name in ["sword", "land", "talk", "talk_dog", "talk_hen", "jump", "heal"]:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
@@ -1754,7 +1769,11 @@ func _play(name: String) -> void:
 		sfx[name].play()
 
 # ---- camera and input --------------------------------------------------------------------------------------------
+var stir := 0.0                         # how much he stirs the flowers, dies away after he stops
 func _process(dt: float) -> void:
+	if hero:
+		stir = maxf(stir - dt * 1.4, clampf(vel.length() / SPEED, 0.0, 1.0))
+		Flow.walk(hero.global_position, stir)
 	for d in npcs:
 		_place_npc(d, dt)
 	if testing:

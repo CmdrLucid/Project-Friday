@@ -116,7 +116,7 @@ func _put_flag(b: int, bit: int, set: bool) -> void:
 		_set_flag(k)
 
 func _alive() -> int:
-	return _fighters().filter(func(f): return not f.calm and not _out(f)).size()
+	return _fighters().filter(func(f): return not f.get("calm", false) and not _out(f)).size()
 
 func _out(f: Dictionary) -> bool:         # beaten
 	return f.act in ["Fall", "Gone", "Burst", "Born"]

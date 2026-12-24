@@ -3,6 +3,7 @@ extends RefCounted
 #   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 500 passes
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
+#   god          nothing hurts him any more
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # Texts are clicked away by themselves.  Every room change is printed.
 var jobs: Array = []
@@ -81,6 +82,9 @@ func tick(g) -> void:
 			var bag: Dictionary = g.journey.get("bag", {})
 			bag[arg.get_slice(",", 0)] = int(arg.get_slice(",", 1))
 			g.journey.bag = bag
+			_done(g, "")
+		"god":                            # nothing hurts him from now on
+			g.safe = 1 << 30
 			_done(g, "")
 		"say":
 			var moved := []

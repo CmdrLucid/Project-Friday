@@ -192,10 +192,12 @@ uniform vec3 deep_c : source_color = vec3(0.053, 0.283, 0.403);
 uniform vec3 mid_c : source_color = vec3(0.160, 0.424, 0.537);
 uniform vec3 swell_c : source_color = vec3(0.206, 0.485, 0.576);
 uniform vec3 glint_c : source_color = vec3(0.349, 0.808, 0.955);
+uniform float current = 0.0;          // brooks: units per second along the bed (direction in the UVs, lib/groundkit.py current); 0 = standing water
 uniform float calm = 1.0;             // 1 = open sea, less = moat, pond
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 varying vec3 at;            // place in units of the game (16 = one cell)
+varying vec2 along;
 varying float unit;         // size of such a unit in the world
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -206,21 +208,53 @@ float swell(vec2 p) {       // long low waves
 	return sin(p.y * 0.105 + sin(p.x * 0.031) * 1.3 + TIME * 0.80) * 0.55 + sin(p.y * 0.061 - p.x * 0.043 + TIME * 0.57) * 0.45;
 }
 float ripple(vec2 p) {      // small ones, drawn out along the crests
-	return noise(vec2(p.x * 0.085 + TIME * 0.10, p.y * 0.30 + TIME * 0.42)) * 0.6 + noise(vec2(p.x * 0.19 - TIME * 0.16, p.y * 0.62 - TIME * 0.30)) * 0.4;
+	return noise(vec2(p.x * 0.085 + TIME * 0.20, p.y * 0.30 + TIME * 0.85)) * 0.6 + noise(vec2(p.x * 0.19 - TIME * 0.32, p.y * 0.62 - TIME * 0.62)) * 0.4;
 }
 vec2 turned(vec2 q) { return vec2(q.x - q.y, q.x + q.y) * 0.70711; }     // crests run level across the picture as drawn
+vec2 glints(vec2 p) {
+	float glint = 0.0;
+	float spark = 0.0;
+	for (int k = 0; k < 2; k++) {
+		vec2 q = p / vec2(17.0, 8.5) + float(k) * vec2(0.5, 0.37) + vec2(TIME * 0.030, TIME * 0.045);
+		vec2 f = floor(q);
+		float a = h21(f + float(k) * 7.0);
+		vec2 o = (fract(q) - vec2(0.30 + 0.40 * a, 0.30 + 0.40 * h21(f + 3.1))) * vec2(17.0, 8.5);
+		o.y += sin(o.x * 0.7 + a * 6.0) * 0.35;
+		float on = smoothstep(0.25, 0.8, sin(TIME * (0.7 + a) + a * 40.0));
+		float len = 1.6 + 2.6 * h21(f + 9.7);
+		glint += on * smoothstep(1.0, 0.55, length(vec2(o.x / len, o.y / 0.50)));
+		spark += on * smoothstep(0.42, 0.12, length(o - vec2(len + 0.9, -0.7)));
+	}
+	return vec2(glint, spark);
+}
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	unit = length(MODEL_MATRIX[0].xyz);
 	at = w / unit;
+	along = UV * 2.0 - 1.0;
 	VERTEX.y += swell(turned(at.xz)) * 0.55 * calm;
 }
 void fragment() {
 	vec2 p = turned(at.xz);
 	float s = swell(p);
 	float e = 0.9;
-	float r0 = ripple(p);
-	vec2 g = vec2(ripple(p + vec2(e, 0.0)) - r0, ripple(p + vec2(0.0, e)) - r0) / e;
+	// a current: the picture is carried along the bed, twice, half a round apart, and each copy is faded out while it jumps back
+	float flows = current * length(along);
+	float beat = TIME * 0.38;
+	float a0 = fract(beat);
+	float a1 = fract(beat + 0.5);
+	float turn = abs(a0 * 2.0 - 1.0);
+	vec2 q0 = at.xz - along * current * (a0 - 0.5) / 0.38;
+	vec2 q1 = at.xz - along * current * (a1 - 0.5) / 0.38;
+	vec2 p0 = turned(q0);
+	vec2 p1 = turned(q1);
+	float r0 = ripple(p0);
+	vec2 g = vec2(ripple(p0 + vec2(e, 0.0)) - r0, ripple(p0 + vec2(0.0, e)) - r0) / e;
+	if (flows > 0.0) {
+		float r1 = ripple(p1);
+		g = mix(g, vec2(ripple(p1 + vec2(e, 0.0)) - r1, ripple(p1 + vec2(0.0, e)) - r1) / e, turn);
+		r0 = mix(r0, r1, turn);
+	}
 	g += vec2(0.0, swell(p + vec2(0.0, e)) - s) / e * 0.35;
 	g = vec2(g.x + g.y, g.y - g.x) * 0.70711;                               // back into the world
 	float dist = length(VERTEX);
@@ -244,19 +278,10 @@ void fragment() {
 	vec3 c = mix(deep_c, mid_c, band);
 	c = mix(c, swell_c, smoothstep(0.45, 1.0, s) * 0.35);
 	// short glints, each in its own field, come and go
-	float glint = 0.0;
-	float spark = 0.0;
-	for (int k = 0; k < 2; k++) {
-		vec2 q = p / vec2(17.0, 8.5) + float(k) * vec2(0.5, 0.37) + vec2(TIME * 0.030, TIME * 0.045);
-		vec2 f = floor(q);
-		float a = h21(f + float(k) * 7.0);
-		vec2 o = (fract(q) - vec2(0.30 + 0.40 * a, 0.30 + 0.40 * h21(f + 3.1))) * vec2(17.0, 8.5);
-		o.y += sin(o.x * 0.7 + a * 6.0) * 0.35;
-		float on = smoothstep(0.25, 0.8, sin(TIME * (0.7 + a) + a * 40.0));
-		float len = 1.6 + 2.6 * h21(f + 9.7);
-		glint += on * smoothstep(1.0, 0.55, length(vec2(o.x / len, o.y / 0.50)));
-		spark += on * smoothstep(0.42, 0.12, length(o - vec2(len + 0.9, -0.7)));
-	}
+	vec2 lights = glints(p0);
+	if (flows > 0.0) { lights = mix(lights, glints(p1), turn); }
+	float glint = lights.x;
+	float spark = lights.y;
 	float near = smoothstep(60.0, 18.0, dist);
 	c = mix(c, glint_c, clamp(glint, 0.0, 1.0) * 0.80 * near);
 	c = mix(c, vec3(0.80, 0.92, 0.96), clamp(spark, 0.0, 1.0) * 0.6 * near);
@@ -264,7 +289,8 @@ void fragment() {
 	c = mix(below, c, smoothstep(0.0, 13.0, deep) * 0.75 + 0.25);
 	// foam: a light line at the wall that breathes, loose flakes before it
 	float lap = 0.7 + 0.8 * calm + 0.9 * calm * sin(TIME * 1.15 + noise(at.xz * 0.09) * 6.0) + 0.5 * s;
-	float flakes = noise(at.xz * 0.55 + vec2(TIME * 0.25, -TIME * 0.18)) * 0.6 + noise(at.xz * 1.35 - TIME * 0.2) * 0.4;
+	float flakes = noise(q0 * 0.55 + vec2(TIME * 0.45, -TIME * 0.32)) * 0.6 + noise(q0 * 1.35 - TIME * 0.35) * 0.4;
+	if (flows > 0.0) { flakes = mix(flakes, noise(q1 * 0.55 + vec2(TIME * 0.45, -TIME * 0.32)) * 0.6 + noise(q1 * 1.35 - TIME * 0.35) * 0.4, turn); }
 	float foam = smoothstep(lap, lap * 0.45, deep + (flakes - 0.5) * 1.6);
 	foam = max(foam, smoothstep(0.58, 0.72, flakes) * smoothstep(5.5 + lap, 1.0, deep) * 0.75);
 	c = mix(c, vec3(0.62, 0.86, 0.93), clamp(foam, 0.0, 1.0) * 0.88);
@@ -349,6 +375,51 @@ static func _splash(model: Node3D, at: Transform3D) -> void:
 
 # floor and blocks of the waterfall shrine (lib/cavekit.py dome_mat): depth in hundredths of the picture (64 units); the height picture lies beside the room models
 const RELIEF := {"cave_floor": 3.6, "cave_block": 3.4, "cave_plates": 1.5, "cave_rock": 1.3, "cave_moss": 1.5, "cave_course": 3.0, "cave_crag": 2.4}
+# Flowers (user 2026-12-24: 'die Blumen sollten sich leicht bewegen, wenn man hindurchlaeuft'): stems bend away from Nigel, swing while he walks and come back; a breath of wind always
+const FLOWER := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float tall = 14.0;            // height of the plant in units, the foot stands still
+uniform vec4 walker = vec4(0.0, -999.0, 0.0, 0.0);      // his feet in the world, w = how fast he goes 0 .. 1
+void vertex() {
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float unit = length(MODEL_MATRIX[1].xyz);
+	float bend = pow(clamp((VERTEX.y - 1.4) / tall, 0.0, 1.0), 1.4);
+	vec2 to = (w.xz - walker.xz) / unit;
+	float r = length(to);
+	float near = smoothstep(17.0, 4.0, r) * step(abs(w.y - walker.y) / unit, 26.0);
+	float own = fract(sin(dot(floor(w.xz / unit / 5.0), vec2(12.9, 78.2))) * 4375.5) * 6.28;      // every bunch in its own time
+	vec2 push = (to / max(r, 0.5)) * near * 7.0;
+	push += vec2(sin(TIME * 13.0 + own), cos(TIME * 11.0 + own)) * near * walker.w * 1.6;
+	push += vec2(sin(TIME * 1.5 + own + w.x), sin(TIME * 1.1 + own)) * 0.35;
+	vec3 off = vec3(push.x, -length(push) * 0.30, push.y) * bend * unit;
+	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
+}
+void fragment() {
+	ALBEDO = texture(tex, UV).rgb * tint.rgb;
+	ROUGHNESS = 0.8;
+}
+"""
+static var flower: Shader
+static var flora := {}
+static func walk(at: Vector3, speed: float) -> void:      # massan.gd, every picture
+	for k in flora:
+		flora[k].set_shader_parameter("walker", Vector4(at.x, at.y, at.z, speed))
+static func _flower(old: StandardMaterial3D, tall: float) -> ShaderMaterial:
+	var key := "%s %.0f" % [old.resource_name, tall]
+	if not flora.has(key):
+		if flower == null:
+			flower = Shader.new()
+			flower.code = FLOWER
+		var f := ShaderMaterial.new()
+		f.shader = flower
+		f.set_shader_parameter("tex", old.albedo_texture)
+		f.set_shader_parameter("tint", old.albedo_color)
+		f.set_shader_parameter("tall", tall)
+		flora[key] = f
+	return flora[key]
 static var heights := {}
 static func _height(name: String) -> Texture2D:
 	if not heights.has(name):
@@ -418,6 +489,7 @@ static func fit(model: Node3D) -> void:
 					w.set_shader_parameter("swell_c", Color(0.18, 0.50, 0.66))
 					w.set_shader_parameter("glint_c", Color(0.50, 0.86, 1.0))
 					w.set_shader_parameter("calm", 0.3)
+					w.set_shader_parameter("current", 17.0)
 				m.set_surface_override_material(i, w)
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				continue
@@ -431,6 +503,9 @@ static func fit(model: Node3D) -> void:
 				b.set_shader_parameter("heights", old.emission_texture)
 				m.set_surface_override_material(i, b)
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				continue
+			if old is StandardMaterial3D and (old.resource_name.begins_with("tulip_") or old.resource_name.begins_with("bloom_") or old.resource_name.begins_with("heart_") or old.resource_name.begins_with("bed_leaf")):
+				m.set_surface_override_material(i, _flower(old, 13.0 if old.resource_name.begins_with("tulip_") else 6.0))
 				continue
 			if old is StandardMaterial3D and RELIEF.has(old.resource_name) and _height(old.resource_name) != null:      # small round stones with real depth: the gaps lie lower than the stones
 				var r: StandardMaterial3D = old.duplicate()
