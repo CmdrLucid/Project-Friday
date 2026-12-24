@@ -7,6 +7,7 @@ extends RefCounted
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
 #   god          nothing hurts him any more
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
+#   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # Texts are clicked away by themselves.  Every room change is printed.
 var jobs: Array = []
@@ -111,6 +112,11 @@ func tick(g) -> void:
 		"wait":
 			_steps(g, Vector2.ZERO, 0)
 			if n >= int(arg): _done(g, "")
+		"when":
+			_steps(g, Vector2.ZERO, 0)
+			var w := Array(arg.split(",")).map(func(v): return float(v))
+			if g.slot.has(int(w[0])) and g.slot[int(w[0])].pos.distance_to(Vector3(w[1] * 16.0, w[2] * 16.0, w[3])) <= w[4]: _done(g, "")
+			elif n > 3000: _done(g, "FAIL ")
 		"kill":
 			for f in g._fighters():
 				if job.contains(":") and f.get("i", -1) != int(arg): continue      # kill:n = only number n of the room

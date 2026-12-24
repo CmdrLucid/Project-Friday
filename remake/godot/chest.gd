@@ -42,6 +42,11 @@ func setup(box: Node3D, top: Node3D, inside: Node3D, what: String, taken: bool, 
 	thing.visible = state == "open"
 	_lid(1.0 if state != "closed" else 0.0)
 
+func setup_empty() -> void:                # emptied by somebody else: stands open
+	state = "empty"
+	thing.visible = false
+	_lid(1.0)
+
 func setup_bare(what_node: Node3D, what: String, taken: bool) -> void:
 	item = what
 	bare = true

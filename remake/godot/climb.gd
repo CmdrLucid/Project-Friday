@@ -9,7 +9,7 @@ const CYCLE := 1.2                    # seconds
 const CLIMB_PACE := 0.5               # units per pass
 const HOIST := 14.0                   # so far below the edge the climbing becomes the step over it
 const STEP_OVER := 34.0                    # passes of that step
-const STRIDE := 0.56                  # share of it after which his foot is on the floor
+const CLIMB_STRIDE := 0.56                  # share of it after which his foot is on the floor
 const POST := 54.0                    # height above the lower floor where the posts of the ladder end: there his hands stay when the rungs are below them
 const POST_SIDE := 7.65
 const TURN := 14.0                    # passes he turns round in at the top
@@ -129,9 +129,9 @@ func _climb_clip(low: float, down: bool) -> void:
 	if climb_way == "turn":
 		want = "Walk"
 		f = fposmod(climb_f / 60.0 * 1.6, 0.8)
-	elif climb_way in ["over", "back"] and climb_f > STEP_OVER * STRIDE:      # the last part is a step on the floor above
+	elif climb_way in ["over", "back"] and climb_f > STEP_OVER * CLIMB_STRIDE:      # the last part is a step on the floor above
 		want = "Walk"
-		f = fposmod((climb_f - STEP_OVER * STRIDE) / 60.0 * 1.5, 0.8)
+		f = fposmod((climb_f - STEP_OVER * CLIMB_STRIDE) / 60.0 * 1.5, 0.8)
 	if want != clip:
 		_snap(8)
 		hero_ap.play(want, 0.0, 0.0)
@@ -158,7 +158,7 @@ func _hold_posts() -> void:           # above the last rung the clip would grip 
 	var post: float = low + float(rail.get("post", POST))
 	var w := smoothstep(post - 25.0, post - 20.0, pos.z)
 	if climb_way in ["over", "back"]:
-		w *= 1.0 - smoothstep(STRIDE, STRIDE + 0.2, climb_f / STEP_OVER)
+		w *= 1.0 - smoothstep(CLIMB_STRIDE, CLIMB_STRIDE + 0.2, climb_f / STEP_OVER)
 	if w < 0.01:
 		return
 	var to := Vector2(rail.dir[0], rail.dir[1])

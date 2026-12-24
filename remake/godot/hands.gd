@@ -4,9 +4,10 @@ extends "res://route.gd"
 # A thing he can lift is a Dictionary with node, pos, half, tall and act ("" = stands by itself, "held", "flies"); dungeon.gd moves it when it stands.
 const Chest := preload("res://chest.gd")
 const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found EkeEke."}, "life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."}, "key": {"file": "shrine_key/Key.glb", "text": "Found a key."},
-	"armlet": {"file": "kerker_things/Armlet.glb", "text": "Found the Armlet."}, "gold": {"file": "money_bag/MoneyBag.glb", "text": "Found %d golds."}}
+	"armlet": {"file": "kerker_things/Armlet.glb", "text": "Found the Armlet."}, "gold": {"file": "money_bag/MoneyBag.glb", "text": "Found %d golds."}, "detox_grass": {"file": "room_things/Detox_Grass.glb", "text": "Found Detox Grass."}, "gaia_statue": {"file": "gumi_things/Gaia_Statue.glb", "text": "Found the Statue of Gaia."},
+	"golden_statue": {"file": "room_things/Golden_Statue.glb", "text": "Found the Golden Statue."}, "lithograph": {"file": "thieves_things/Lithograph.glb", "text": "Found the Lithograph."}}
 const GOLDS := {58: 5, 59: 20, 60: 50, 61: 200}      # GoldAmounts $007116
-const CONTENT := {0: "ekeeke", 31: "armlet", 50: "key", 62: "life_stock"}
+const CONTENT := {0: "ekeeke", 18: "detox_grass", 19: "gaia_statue", 20: "golden_statue", 31: "armlet", 39: "lithograph", 50: "key", 62: "life_stock"}
 const ARMS := 15.0                   # from his middle to the thing
 const BEND_LONG := 16.0
 const HANDS_AT := 55.0
@@ -36,6 +37,7 @@ func _add_chest(d: Dictionary, content: int, nr: int) -> void:
 	var key := "shrine/%d" % nr           # the number of the chest in the whole game (ChestContents $09EABE)
 	var was: String = journey.get("chests", {}).get(key, "")
 	c.setup(parts[0], parts[1], parts[2], item, was == "empty", was == "open")
+	if content == 63: c.setup_empty()      # nothing in it from the start (thieves 186, 225)
 	d.node = c
 	chests.append({"at": d, "box": c, "key": key, "gold": GOLDS.get(content, 0)})
 	texts["found_" + item] = {"t": ITEMS[item].text} if item != "" else {"t": "The chest is empty."}

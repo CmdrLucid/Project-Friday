@@ -5,6 +5,7 @@ const LIST := {
 	"kerker": [[34, 37], [93, 93], [104, 110], [640, 640], [646, 659]],
 	"mir": [[750, 784]],
 }
+const OUT := {183: "res://areas/thieves_out.tscn"}      # outdoor rooms with a scene of their own
 const OPEN := []
 
 static func area(n: int) -> String:
@@ -32,3 +33,6 @@ static func variant(rooms: String, n: int, flag: Callable) -> int:
 	for v in d.get("variants", []) if d is Dictionary else []:
 		if flag.call(v[1]) and FileAccess.file_exists(rooms.path_join("dun%d.json" % int(v[0]))): to = int(v[0])
 	return to
+
+static func out_scene(n: int) -> String:   # which scene shows an outdoor room (out<N>.json)
+	return OUT.get(n, "res://route.tscn")
