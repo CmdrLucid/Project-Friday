@@ -48,6 +48,9 @@ EXTRA[633] = dict(town=True, level=1, sea=1, water=[(x, y) for x in range(3, 26)
     items=[_v("Tower", 200), _v("Wall_Holes", 104 + 8), _v("Wall_64", 256), _v("Wall_64", 320), _v("Wall_16", 168), _v("Wall_Corner", 368), ("city_wall/City_Wall_64.glb", 368, 32, 16, 90, 1)] + [_t("Tulip_Bed", 32 * 16 + 192 + 16 * a, y + 192, 90) for a in (-.5, 1.5) for y in (248, 296, 344, 392, 424, 584, 632, 680, 728, 760)]
     + [_t("Dog_House", 527, 911, 0, 16), _t("Church_Path", 470, 916), _t("Flower_Row", 500, 940), _t("Flower_Row", 540, 880), _t("Tulip_Row", 328, 744), _t("Tulip_Row", 328, 840), _t("Tulip_Row", 536, 552), _t("Flower_Row", 372, 372)])
 _g = lambda f, y, d=0: ("gate_wall/Guard_%s.glb" % f, 96 - d, y, 0, 90, 1)
+# the way to Mir's tower (area mir): 465 the sea lies at the foot of the cliff all along the south east; 475 the tower itself (recipes/mir_tower.py), its door leads to 751
+EXTRA[465] = dict(sea=0, water=[(x, y) for y in range(-14, 74) for x in range(24 if y < 18 else 20 if y < 24 else 18 if y < 42 else 17 if y < 48 else 15, 40)])
+EXTRA[475] = dict(sea=0, cells={(x, y): ("g", 1) for x in range(2, 16) for y in range(4, 14) if (x, y) not in ((9, 13), (10, 13))}, clear=(-110, 10, 266, 226), items=[("mir_tower/Mir_Tower.glb", 161, 221.5, 16, 0, 1)], exits={751: dict(at=[161, 226], dir=[0, 1], zone=[145, 196, 32, 28], z=32)})
 EXTRA[454] = dict(level=0, items=[_g("Gate", 352), _g("Tower", 264), _g("Tower", 456), _g("Wall_A", 208), _g("Wall_B", 144), _g("Wall_A", 80), _g("Wall_B", 16), _g("Wall_B", 512), _g("Wall_A", 576), _g("Wall_B", 640), _g("Wall_A", 704), _g("Wall_B", 296, 1.5), _g("Wall_A", 416, 1.5)],
     exits={633: dict(at=[122, 352], dir=[1, 0], zone=[60, 316, 54, 72], z=0)})
 PEOPLE = {2: ("massan_contrast/massan_villager/Massan.glb", 32), 71: ("massan_contrast/massan_woman/ochre/Massan.glb", 32), 47: ("massan_contrast/massan_child/Massan_Kind.glb", 21), 14: ("massan_animals/Dog.glb", 16), 15: ("massan_animals/Chicken.glb", 12),
@@ -55,7 +58,7 @@ PEOPLE = {2: ("massan_contrast/massan_villager/Massan.glb", 32), 71: ("massan_co
 PEOPLE.update({t: ("townsfolk/%s.glb" % f, h) for t, f, h in ((3, "Boy", 22), (11, "Man_Red", 32), (12, "Woman_Red", 32), (13, "Girl", 22), (63, "Old_Woman", 28), (79, "Woman_Brown", 32), (80, "Man_Brown", 32), (107, "Woman_Blond", 32), (115, "Old_Man_Yellow", 30), (116, "Man_Blue", 32), (117, "Cook", 32), (121, "Sailor", 32))})
 FOES = {4: "orc", 5: "orc", 6: "orc", 60: "slime", 61: "slime", 62: "slime", 7: "monsters/Worm_Green.glb", 8: "monsters/Worm_Red.glb", 54: "monsters/Mushroom_Green.glb", 57: "monsters/Giant_Violet.glb"}
 FIGURES_OF = {601: 603, 449: 0}                # Gumi after the rescue; the scene at the boulder is over
-SHOWN = {426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 32, 638, 636, 641, 183}      # rooms under the open sky: no house doors
+SHOWN = {426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 32, 638, 636, 641, 183, 464, 465, 475, 458}      # rooms under the open sky: no house doors
 SAME = {434: 427, 435: 427, 438: 427, 439: 427, 437: 428, 452: 453, 448: 450, 456: 446}      # one map, one ground
 
 def landing(G, items, E, rnd):
@@ -139,6 +142,7 @@ def room(n):
     if "level" in ex:
         for k in G: G[k][1] = ex["level"] if G[k][0] in "gd" else G[k][1]
     for k in ex.get("water", []): G[k] = ["w", ex.get("sea", 0)]
+    for k, v in ex.get("cells", {}).items(): G[k] = list(v)                    # cells by hand: [kind, height]
     for k in ex.get("bridge", []): G[k] = ["w", ex.get("sea", G.get(k, [0, 0])[1])]
     gap = {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)} - set(G)
     while gap:                                                                # a gap = one piece of water or rock
@@ -282,7 +286,7 @@ def room(n):
     houses = []                                                               # doors of houses: floor type 4 = the house lies west of its door cell, 1 = north of it
     for c in conns:
         x, y, to = (c["x1"], c["y1"], c["r2"]) if c["r1"] == n else (c["x2"], c["y2"], c["r1"]); k = (x - 12, y - 12); ft = C.get(k, {}).get("ft")
-        if to not in SHOWN and ft in (1, 4): houses.append(dict(room=to, cell=list(k), dir=[1, 0] if ft == 4 else [0, 1], z=16 * C[k]["h"]))
+        if to not in SHOWN and to not in ex.get("exits", {}) and ft in (1, 4): houses.append(dict(room=to, cell=list(k), dir=[1, 0] if ft == 4 else [0, 1], z=16 * C[k]["h"]))
     if n == 601:                                                              # the way up behind the tavern and the look-out (user 2026-12-24): steps and ledge at their heights, free of plants, the two stone figures
         way_ = {(x, 10) for x in range(28, 32)} | {(11, y) for y in range(28, 35)} | {(10, y) for y in range(28, 35)} | {(12, 28), (12, 29)}
         for k in way_:
