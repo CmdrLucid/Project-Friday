@@ -8,7 +8,8 @@ import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); LS = os.path.join(HERE, "..", "..", "landstalker"); sys.path[:0] = [os.path.join(HERE, "..", "lib"), os.path.join(LS, "tools")]
 import roomdata as rd, room_talk, roomgraph, romrender
 ROM = os.path.expanduser(os.environ.get("R_ROM", "~/Documents/NonSteamGames/landstalker/landstalker.md")); rom = open(ROM, "rb").read(); w = lambda a: rom[a] << 8 | rom[a + 1]
-SWAMP = list(range(31)); CAVE = list(range(174, 183)); OUT = os.path.expanduser("~/.landstalker_remake/assets/rooms/dun%d.json")
+SWAMP = list(range(31)); CAVE = list(range(174, 183)); NOLE = [148, 149, 151, 153, 155, 156, 157, 144, 146, 159, 161, 162, 163];      # the start of the game: King Nole's cave, in the order he walks
+OUT = os.path.expanduser("~/.landstalker_remake/assets/rooms/dun%d.json")
 # corner cell, cells east / south, top of the wall (apex of the picture)
 BOX = {n: (7, 7, 14, 14, 112) for n in (0, 3, 4, 8, 9, 10, 16, 17, 19, 20, 24, 25, 27, 30)}
 BOX.update({18: (17, 17, 14, 14, 112), 1: (7, 7, 28, 14, 112), 2: (7, 18, 14, 17, 144), 5: (12, 12, 22, 20, 208), 15: (12, 12, 22, 20, 208), 6: (10, 11, 41, 10, 112), 7: (7, 7, 14, 14, 96), 12: (2, 4, 15, 22, 128), 13: (11, 7, 15, 29, 240), 14: (7, 7, 14, 14, 96), 26: (7, 7, 14, 14, 96),
@@ -162,7 +163,8 @@ def room(n):
     R = rd.load(ROM, n); C = R["cells"]; tp = romrender.tile_cache(R["planes"][0]["tiles"]); look = {k: art(tp, R["planes"], *k, c["h"]) for k, c in C.items()}; N8 = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)]; kind = {}
     for (x, y), c in C.items():                          # single cells follow their neighbours of the same height
         q = [look[(x + a, y + b)] for a, b in N8 if (x + a, y + b) in C and C[(x + a, y + b)]["h"] == c["h"]]; kind[(x, y)] = max(set(q), key=lambda k: (q.count(k), k == look[(x, y)]))
-    cells = [[x, y, c["h"], int(c["blk"]), c["ft"], kind[(x, y)]] for (x, y), c in sorted(C.items())]; G = roomgraph.read(rom); ex = []; box = BOX.get(n) or cave_box(n, C); x0, y0, nx, ny = box[:4]; x1, y1 = x0 + nx - 1, y0 + ny - 1
+    if n in NOLE: top = max(v["h"] for v in C.values() if v["blk"]); C = {k: v for k, v in C.items() if not (v["blk"] and v["h"] == top)}; kind = {k: "e" if v in "wp" else v for k, v in kind.items()}      # e = trodden earth
+    cells = [[x, y, c["h"], int(c["blk"]), c["ft"], kind[(x, y)]] for (x, y), c in sorted(C.items())]; G = roomgraph.read(rom); ex = []; box = BOX.get(n) or cave_box(n, R["cells"]); x0, y0, nx, ny = box[:4]; x1, y1 = x0 + nx - 1, y0 + ny - 1
     for c in G["conns"]:
         for a, b in ((1, 2), (2, 1)):
             if c["r%d" % a] != n: continue
@@ -174,14 +176,18 @@ def room(n):
                 while q in C and C[q]["ft"] == ft and C[q]["h"] == h and len(run) < 4: run.append(q); q = (q[0] + sg * u[0], q[1] + sg * u[1])
             ex.append(dict(to=to, side=side, cells=sorted(run), z=16 * h, stairs=(1 if h > min(v["h"] for v in C.values()) and ft == 5 and any(C.get((x + d, y + e), k)["h"] < h for d, e in ((1, 0), (0, 1))) else -1) if ft == 5 else 0, key=ft in (0x1A,), start=c["e%d" % a]))
     hide, held = rules(n); fall = next((v for k, v in ((w(a), w(a + 2)) for a in range(0xA1A8, 0xA35A, 4)) if k == n), -1); swap = [[f[1], f[2] & 7] for f in SWAP if f[0] == n]; T = things(n)
-    out = dict(props=PROPS.get(n, []), room=n, style="swamp" if n < 31 else "cave", box=list(box), cells=cells, exits=ex, things=T, hide=hide, held=held, fall=fall, unlock=swap, music=R["planes"][1]["music"] & 0x7F if "music" in R["planes"][1] else 0, walls=read_walls(n) if n < 31 and n != 11 else {}, talk={d: {k: v for k, v in q.items() if k in ("lines", "yes", "no") and v} for d, q in room_talk.read(rom, n, None).items() if q["lines"]} if any(e["talk"] >= 0 for e in T) else {})
+    out = dict(props=PROPS.get(n, []), room=n, style="swamp" if n < 31 else "nole" if n in NOLE else "cave", box=list(box), cells=cells, exits=ex, things=T, hide=hide, held=held, fall=fall, unlock=swap, music=R["planes"][1]["music"] & 0x7F if "music" in R["planes"][1] else 0, walls=read_walls(n) if n < 31 and n != 11 else {}, talk={d: {k: v for k, v in q.items() if k in ("lines", "yes", "no") and v} for d, q in room_talk.read(rom, n, None).items() if q["lines"]} if any(e["talk"] >= 0 for e in T) else {})
     json.dump(out, open(OUT % n, "w")); q = out["walls"]; print("dungeon_room %d: %d cells, %s, exits %s, %d things%s" % (n, len(cells), {s: {k: sum(1 for p in q[s] if p[0] == k) for k in ("post", "beam", "field", "slats", "window", "arch", "torch", "red")} for s in q}, [(e["to"], e["side"], e["z"], e["stairs"]) for e in ex], len(T), " falls to %d" % fall if fall >= 0 else ""))
 DR, CU, CA = "sculptures/Dragon_Fire.glb", "lamps/Fire_Cup.glb", "lamps/Cauldron.glb"
 PROPS = {5: [[DR, 200, y * 16 + 8, 32, 90] for y in (14, 19, 24, 29)], 15: [[DR, 200, y * 16 + 8, 32, 90] for y in (14, 19, 24, 29)], 2: [[DR, 120, 296, 64, 0], [DR, 328, 296, 64, 0], ["big_things/Fire_Demon.glb", 224, 285, 64, 0, .76], ["shrine_kit/Demon_Emblem.glb", 176, 289, 118, 0], ["shrine_kit/Demon_Emblem.glb", 272, 289, 118, 0]],
          28: [[DR, x * 16 + 8, 120, 48, 0] for x in (8, 11, 23, 26)] + [[CU, x * 16 + 8, 168, 48, 0] for x in (14, 20)] + [[CA, x * 16 + 8, y * 16 + 8, 0, 0] for x in (8, 26) for y in (21, 30)] + [["big_things/Fire_Demon.glb", 280, 108, 64, 0, .95]],
          175: [["cave_kit/Cave_Fall.glb", 184, 449, -11, 0, 1.3], ["cave_kit/Cave_Fall_Small.glb", 241, 412, -11, 90]], 178: [["cave_kit/Cave_Fall.glb", 240, 114, 0, 0]],
          181: [["cave_kit/Cave_Pillar_16.glb", x, y, z, 0] for x, y in ((24, 60), (24, 120), (24, 180), (60, 24), (120, 24), (180, 24), (60, 200), (120, 200), (180, 200)) for z in (-32, 16)]}      # model, x, y, z, turn, size: read on the pictures
+def nole_box(C):             # tileset 4: the two drawn walls are cells themselves (blocked, all of one height = the top of the wall)
+    top = max(v["h"] for v in C.values() if v["blk"]); wall = [k for k, v in C.items() if v["blk"] and v["h"] == top]; inner = [k for k, v in C.items() if not v["blk"] and v["ft"] == 0]
+    x0, y0 = min(k[0] for k in wall) + 1, min(k[1] for k in wall) + 1; return x0, y0, max(k[0] for k in inner) - x0 + 1, max(k[1] for k in inner) - y0 + 1, 16 * top
 def cave_box(n, C):
+    if n in NOLE: return nole_box(C)
     B = {174: (7, 7, 17, 18, 112), 175: (4, 6, 21, 37, 96), 176: (5, 5, 14, 13, 96), 177: (1, 1, 28, 5, 96), 178: (7, 7, 19, 13, 112), 179: (6, 6, 25, 21, 176), 180: (8, 7, 41, 22, 192), 181: (0, 0, 14, 14, 96), 182: (7, 7, 14, 10, 160)}; return B[n]
 if __name__ == "__main__":
     for a in [int(q) for q in sys.argv[1:]] or SWAMP + CAVE: room(a)

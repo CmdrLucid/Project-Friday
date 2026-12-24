@@ -68,7 +68,7 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.008, 0.007, 0.010)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.66, 0.66, 0.78) if data.style == "swamp" else Color(0.60, 0.70, 0.82)
+	env.ambient_light_color = Color(0.66, 0.66, 0.78) if data.style == "swamp" else Color(0.74, 0.70, 0.68) if data.style == "nole" else Color(0.60, 0.70, 0.82)
 	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
@@ -89,7 +89,7 @@ func _build_environment() -> void:
 	we.camera_attributes = attr
 	add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(1.0, 0.93, 0.82) if data.style == "swamp" else Color(0.88, 0.94, 1.0)
+	sun.light_color = Color(1.0, 0.93, 0.82) if data.style == "swamp" else Color(1.0, 0.93, 0.80) if data.style == "nole" else Color(0.88, 0.94, 1.0)
 	sun.light_energy = 0.95
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 44.0

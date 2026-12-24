@@ -71,6 +71,8 @@ FILES += ['cave_kit/Cave_%s.glb' % f for f in ('Block_48', 'Block_Gold', 'Bridge
 FILES += ['gumi_things/Stone_Totem.glb', 'big_things/Lighthouse_Trunk.glb']
 # the houses of eastern Mercator, with the new doors of all town houses (user 2026-12-24: 'ja passt')
 FILES += ['mercator_east/House_East_%s.glb' % f for f in 'ABCDEFG']
+# the boulder of the landslide on the way to Ryuma (user 2026-12-24: 'passt')
+FILES += ['road_things/Landslide_Rock.glb']
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()

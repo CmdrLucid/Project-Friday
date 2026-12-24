@@ -10,6 +10,7 @@ from mathutils import Matrix, Vector
 G.start(); G.SMALL = True
 import shrinekit as S, cavekit as C
 C.RES[:] = [9, 4]
+import nolekit as K
 from joinery import plain, own
 V3 = Vector; ROOM = int(os.environ.get("ROOM", "0")); A = os.path.join(os.environ["R_OUT"], ".."); D = json.load(open(os.path.join(A, "rooms", "dun%d.json" % ROOM))); X0, Y0, NX, NY, TOP = D["box"]; X1, Y1 = X0 + NX, Y0 + NY; DEEP = -56.0
 if ROOM == 15:               # the same hall as room 5, one storey higher: its floor and lower doors are seen from the walkway
@@ -253,9 +254,45 @@ def cave_floor():
         x, y = L[int(rng.integers(len(L)))]; Q = Piece("s", k); Q.names, Q.mats = P.names, P.mats; C.scree(Q, int(rng.integers(5, 12)), rng.uniform(4, 8), k + ROOM); o = len(P.v); P.v += [(v[0] + 16 * x + 8, v[1] - 16 * y - 8, v[2] + 16 * H[(x, y)]) for v in Q.v]; P.f += [tuple(i + o for i in f) for f in Q.f]; P.uv += Q.uv; P.s += Q.s
     save(P)
 
+# ---- King Nole's cave (144 .. 163) ---------------------------------------------------------------------------------------------------------------------------------------
+def nole_wall(side):
+    P = Piece("Dun%d_Wall%s" % (ROOM, side), ROOM + ord(side)); M, T = SIDE[side]; L = 16 * (NX if side in "NS" else NY); g = np.random.default_rng(ROOM * 7 + ord(side)); z0 = min(16 * h for h in H.values()) - 6; top = TOP if side in "NW" else min(TOP, max(16 * h for h in H.values()) + 72); D_ = [(T(m), z) for m, z, e in doors(side)]
+    K.wall(P, L, z0, top, M, u0={"N": 0, "W": 41, "S": 77, "E": 19}[side] + ROOM * 13, holes=D_); [K.mouth(P, x, z, M, g) for x, z in D_]
+    for c in range(L // 16):                             # lumps and moss at the foot, on the height of the floor there
+        z = beside(side, c)
+        if z is None: continue
+        for _ in range(int(g.integers(1, 4))):
+            x = T(16 * c + g.uniform(1, 15))
+            if all(abs(x - q) > 19 for q, _z in D_): r = g.uniform(1.0, 4.2); p = M @ V3((x, -g.uniform(6.0, 9.5) + r * .3, z)); K.rubble(P, p.x, p.y, p.z, r, g, g.random() < .42)
+    save(P)
+def nole_floor():
+    P = Piece("Dun%d_Floor" % ROOM, ROOM); pit = {c for c in H if FT[c] == 7}; wet = {c for c in H if KIND[c] == "b"}; solid = set(H) - pit - wet
+    for h in sorted({H[c] for c in solid}):
+        for k, slot in (("s", None), ("e", K.earth_mat)):
+            L = {c for c in solid if H[c] == h and (KIND[c] == "e") == (k == "e")}
+            if L: C.sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(L)], 16.0 * h, slot(P) if slot else None, 128.0)
+        L = {c for c in solid if H[c] == h}
+        def f(c, q):
+            if q in solid and H[q] == h or WALLED(q) and q not in H: return None
+            if q in wet: return -26.0
+            if not (X0 <= c[0] < X1 and Y0 <= c[1] < Y1): return None
+            return DEEP if q in pit or q not in H else 16.0 * H[q] if H[q] < h else None
+        for o, a, n, z in edges(L, f):
+            M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); C.block_mat = K.wall_mat if math.sin(a) > .5 or math.cos(a) < -.5 else K.block_mat      # towards the light pale rock, the other sides red brown like the walls
+            C.stone_face(P, M, n, max(z, 16 * min(H.values()) - 30.0), 16.0 * h, (o[0] - o[1]) % 997)
+            if any(KIND[c] == "s" for c in L): K.lip(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), 16.0 * h, rng)
+    for e in D["exits"]:
+        q = e["cells"]; z = float(e["z"]); a, b, c, d = 16 * q[0][0], 16 * q[0][1], 16 * q[-1][0] + 16, 16 * q[-1][1] + 16
+        if not e["stairs"]: C.sheet(P, [{"N": (a, b - 28, c, b), "W": (a - 28, b, a, d), "E": (16 * X1, b, 16 * X1 + 40, d), "S": (a, 16 * Y1, c, 16 * Y1 + 40)}[e["side"]]], z - .04)
+    L = sorted(c for c in solid if X0 < c[0] < X1 - 1 and Y0 < c[1] < Y1 - 1)
+    for k in range(len(L) // 22): x, y = L[int(rng.integers(len(L)))]; [K.rubble(P, 16 * x + rng.uniform(2, 14), -16 * y - rng.uniform(2, 14), 16 * H[(x, y)], rng.uniform(.7, 2.0), rng, rng.random() < .2) for _ in range(int(rng.integers(1, 4)))]      # the pebbles of the drawing
+    save(P)
+
 if SW:
     swamp_floor()
     if D["walls"]: drawn("N"); drawn("W")
     elif ROOM == 11: [cave_wall(s) for s in "NWSE"]
     if ROOM != 11: ours("S"); ours("E")
+elif D["style"] == "nole":      # King Nole's cave: own walls (lib/nolekit.py), the rest of the kit in its stone
+    C.floor_mat = K.floor_mat; C.edge_mat = K.edge_mat; C.boulder_mat = K.edge_mat; nole_floor(); [nole_wall(s) for s in "NWSE"]
 else: cave_floor(); [cave_wall(s) for s in list("NWSE") + [q for q in BENT if len(q) > 1]]
