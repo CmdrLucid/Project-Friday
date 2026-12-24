@@ -78,6 +78,7 @@ FILES += ['road_things/Landslide_Rock.glb']
 # start of the game and opening (user 2026-12-24: 'sieht soweit gut aus'): raft, altar, cave mouth, island, houses of Kalva, sacred tree.  NOT the golden idol (he works on it again later); the stages of Jypta follow the ROM's map and stay local
 FILES += ['nole_things/Raft.glb', 'nole_things/Altar.glb', 'swamp_things/Cave_Arch_Ochre.glb', 'intro_stages/Island.glb', N + 'massan_square/Sacred_Tree.glb'] + ['dock_buildings/Kalva_%s.glb' % f for f in ('House', 'Tower', 'Corner', 'Long')]
 FILES += [N + 'big_bird/Big_Bird.glb']      # beak rebuilt 2026-12-24
+FILES += [N + 'monsters/Golem_Green_Shards.glb']      # the guards of Jypta crumble (user 2026-12-24: 'das Zerfallen passt')
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()

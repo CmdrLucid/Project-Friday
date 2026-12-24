@@ -41,6 +41,8 @@ var pass_n := -1
 var nearer := Vector2.ZERO
 var from_near := Vector2.ZERO
 var in_jump: Array = []
+var grip_n := -1
+var rustle: AudioStreamPlayer
 var Vine := preload("res://vine.gd")
 var bird: Dictionary = {}
 var skip_t := 0.0
@@ -82,6 +84,21 @@ func _ready() -> void:
 		player.volume_db = -4.0
 		add_child(player)
 		player.play((f - 640.0) / RATE)
+	var v := base.path_join("sounds/vine.wav")
+	if FileAccess.file_exists(v) and shoot.is_empty():
+		rustle = AudioStreamPlayer.new()
+		rustle.stream = AudioStreamWAV.load_from_file(v)
+		rustle.volume_db = -4.0
+		add_child(rustle)
+
+var tick_n := -99
+func _tick() -> void:                      # sounds/vine.wav: cut out of the original by tools/intro_tracks.py, which leaves it out of intro.wav
+	if pass_n - tick_n < 10 and pass_n >= tick_n: return      # when he hurries only every second hand
+	tick_n = pass_n
+	if rustle:
+		rustle.pitch_scale = randf_range(0.95, 1.06)
+		rustle.play()
+	if OS.get_environment("LANDSTALKER_GODOT_STAND") != "": print("grip: %d z %.0f" % [pass_n, pos.z])
 
 func _build_screen() -> void:
 	var cl := CanvasLayer.new()
@@ -353,8 +370,8 @@ func _new_hero(w: Dictionary) -> void:
 		if int(w.t[6 * i + 4]) == 56 and int(w.t[6 * i - 2]) != 56: strokes.append(int(w.a) + i - 5)
 
 # Climbing went by in a rush (one unit per frame, then he stood and waited): the way up takes the time of the waiting too.  [frame of the film, frame of the recording]
-const SLOW := {140: [[1716, 1716], [1722, 1722], [1938, 1828], [1946, 1946], [2832, 2832], [2834, 2872], [2862, 2900], [2926, 2957], [2927, 2958]]}      # and at the end he has time left to walk into the cave mouth (LEAVES)
-const LEAVES := {140: [2927, Vector3(308, 523, 128), 3]}      # from this frame on he goes on in this direction
+const SLOW := {140: [[1716, 1716], [1722, 1722], [1938, 1828], [1946, 1946], [2844, 2844], [2846, 2872], [2874, 2900], [2935, 2957], [2936, 2958]]}      # and at the end he has time left to walk into the cave mouth (LEAVES)
+const LEAVES := {140: [2936, Vector3(308, 523, 128), 3]}      # from this frame on he goes on in this direction
 func _warp(n: float) -> float:
 	if not SLOW.has(room): return n
 	var K: Array = SLOW[room]
@@ -392,7 +409,7 @@ func _way(a: Dictionary, n: float) -> Array:
 			return [p, s[1], 8, 4 * (int(n / 4.0) % 8), Vector3(DIR[s[1]].x, DIR[s[1]].y, 0) * STROLL]
 	if a.type == 0 and LEAVES.has(room) and n >= LEAVES[room][0]:
 		var l: Array = LEAVES[room]
-		var v: Vector2 = DIR[l[2]] * 1.6
+		var v: Vector2 = DIR[l[2]] * 2.0
 		return [l[1] + Vector3(v.x, v.y, 0) * (n - l[0]), l[2], 8, 4 * (int(n / 4.0) % 8), Vector3(v.x, v.y, 0)]
 	if a.type == 1 and room == 142: n = _stroll(n)
 	if a.type == 1 and room == 142 and (n > 4600.0 and n < walks_in[1][0]): return _stairs(a, n)
@@ -431,6 +448,33 @@ func _lean(p: Vector3, n: float) -> Vector2:      # how far he has to move to st
 				many += 1
 				if d.length() < best.length(): best = d
 	return Vector2.ZERO if many != 1 else best.clampf(-1.0, 1.0) - best
+
+# ---- crate and statue (141): the original lets them jump onto his palms; here the lifting and laying down of the game (PickUp / PutDown, hands.gd), user 2026-12-24 ----------
+# While the platform carries him up past the crate his hands stay on it (the pass of PickUp follows from the height), then he swings it up; what he holds lies on the bone "Load base".
+const LIFT_HIGH := [[40, 0.8], [45, 4.4], [50, 9.4], [55, 15.1], [60, 21.0], [65, 26.7], [70, 30.9]]      # pass of PickUp -> height of his palms
+const CRATE := {"reach": 3312, "lift": 3325, "held": 3342, "lower": 3356, "down": 3374, "from": Vector3(280, 520, 144), "to": Vector3(264, 520, 160)}
+const IDOL := {"reach": 3523, "from": Vector3(216, 520, 208)}
+func _palms(high: float) -> float:
+	for i in LIFT_HIGH.size() - 1:
+		if high < LIFT_HIGH[i + 1][1]: return lerpf(LIFT_HIGH[i][0], LIFT_HIGH[i + 1][0], clampf(inverse_lerp(LIFT_HIGH[i][1], LIFT_HIGH[i + 1][1], high), 0.0, 1.0))
+	return 70.0
+
+func _hands_at(n: float, z: float) -> Array:      # clip and pass while his hands work, [] = nothing to do
+	if room != 141: return []
+	if n >= CRATE.reach and n < CRATE.lift: return ["PickUp", _palms(CRATE.from.z - z)]
+	if n >= CRATE.lift and n < CRATE.held: return ["PickUp", minf(47.5 + 2.4 * (n - CRATE.lift), 92.0)]
+	if n >= CRATE.lower and n <= CRATE.down: return ["PutDown", 8.0 + 1.5 * (n - CRATE.lower)]
+	if n >= IDOL.reach and n < IDOL.reach + 46: return ["PickUp", minf(14.0 + 1.75 * (n - IDOL.reach), 92.0)]
+	return []
+
+func _load_place(a: Dictionary) -> void:           # 0 = where it stands, 1 = on his palms
+	var bone: Vector3 = (skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Load base"))).origin
+	var rest: Vector3 = IDOL.from if a.type == 221 else CRATE.from if f < CRATE.lower else CRATE.to
+	var part := 0.0
+	if a.type == 221: part = smoothstep(30.0, 42.0, 14.0 + 1.75 * (f - IDOL.reach))
+	elif f < CRATE.lower: part = smoothstep(CRATE.lift, CRATE.lift + 9.0, f)
+	else: part = 1.0 - smoothstep(20.0, 35.0, 8.0 + 1.5 * (f - CRATE.lower))
+	a.node.position = _at(rest.x, rest.y, rest.z).lerp(bone, part)
 
 func _hero_pass(n: int) -> void:
 	var a := lead
@@ -477,12 +521,14 @@ func _hero_pass(n: int) -> void:
 	var speed := 1.0
 	grounded = jump.is_empty()
 	if not grounded:
-		want = "CarryJump" if state == 40 else (clip if clip in ["LeapL", "LeapR"] else _leap_side()) if pace > 0.5 else (clip if clip in AIR else "Jump")
+		want = "CarryJump" if state in [16, 20, 24, 28, 40] else (clip if clip in ["LeapL", "LeapR"] else _leap_side()) if pace > 0.5 else (clip if clip in AIR else "Jump")
 		var t: float = _warp(n) - jump[0]
 		var whole: float = jump[1] - jump[0]
 		at = TAKEOFF + t if t < 12.0 else lerpf(APEX, TOUCHDOWN, clampf((t - 12.0) / maxf(whole - 12.0, 1.0), 0.0, 1.0))
 	elif state == 64:
 		want = "VineUp"
+		if grip_n >= 0 and floori(pos.z / Vine.PER * 2.0) != grip_n or grip_n < 0: _tick()      # a hand closes: the sound of the original, at our pace
+		grip_n = floori(pos.z / Vine.PER * 2.0)
 		at = fposmod(pos.z / Vine.PER, 1.0) * Vine.LONG * 60.0
 	elif state in [16, 20, 24, 28]:
 		want = "CarryWalk" if walking else "Carry"
@@ -493,10 +539,18 @@ func _hero_pass(n: int) -> void:
 	elif landed < RECOVERY and clip in ["LeapL", "LeapR", "Jump"]:
 		want = "Jump"
 		at = TOUCHDOWN + landed
+	var hands := _hands_at(n, p.z)
+	if not hands.is_empty() and grounded:
+		want = hands[0]
+		at = hands[1]
+		speed = 1.0
+	if state != 64: grip_n = -1
 	if want != clip:
+		if want in ["PickUp", "PutDown"]: _snap(9)
+		elif clip == "PutDown": _snap(16)
 		if (want == "VineUp") != (clip == "VineUp") or clip in AIR and not want in AIR: _snap(8)
 		if want in AIR and want != "Jump" or want in AIR and clip not in AIR: hero_ap.play(want, 0.055, 0.0)
-		elif want in AIR or want == "VineUp": hero_ap.play(want, 0.0, 0.0)
+		elif want in AIR or want in ["VineUp", "PickUp", "PutDown"] or clip in ["PickUp", "PutDown"]: hero_ap.play(want, 0.0, 0.0)
 		else: hero_ap.play(want, 0.10)
 		if want == "Run" and clip in ["LeapL", "LeapR"]: hero_ap.seek((0.0 if clip == "LeapL" else RUN_CYCLE / 2.0) / 60.0, true)
 		clip = want
@@ -559,6 +613,9 @@ func _update_actors(dt: float) -> void:
 		n.visible = _seen(a, f) and not (a.type == 20 and f < 1096.0)
 		if a.type == 139 and room == 141:          # three guards of stone stand in his way; each falls to pieces under one stroke
 			_guard(a, strokes[a.i - 1] + 9 if a.i <= strokes.size() else 1 << 30)
+			continue
+		if a.type in [22, 221] and room == 141:
+			if n.visible: _load_place(a)
 			continue
 		if a.type == 22 and room == 142: n.visible = false       # the box that lifts him through the house in the original, unseen there too
 		if not n.visible: continue
