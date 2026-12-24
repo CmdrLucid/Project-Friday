@@ -465,7 +465,7 @@ func _shut_tower() -> void:               # the door falls shut behind him, as s
 	if shut_35 and pos.y > 311.0 and walk_left == 0:
 		shut_35 = false
 		cells[Vector2i(25, 18)] = [192.0, true]
-		_add_thing(assets_base, {"i": 91, "type": 103, "x": 408.0, "y": 300.0, "z": 192.0, "dir": 0, "speed": 0, "half": 8, "tall": 40, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
+		_add_thing(assets_base, {"i": 91, "type": 103, "x": 408.0, "y": 295.0, "z": 192.0, "dir": 0, "speed": 0, "half": 8, "tall": 40, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
 		_play("door")
 
 # ---- recorded ways, the ferry --------------------------------------------------------------------------------------------------------
@@ -505,6 +505,15 @@ func _update_npcs() -> void:
 	super()
 	_zak_flies()
 	_shut_tower()
+	if not TOWER.has(number):             # who waits outside the walls is not seen over them (108)
+		for p in people:
+			var far := not Rect2(box[0] - 26.0, box[1] - 26.0, box[2] - box[0] + 52.0, box[3] - box[1] + 52.0).has_point(Vector2(p.pos.x, p.pos.y))
+			if far and p.node.visible:
+				p.node.visible = false
+				p.off_stage = true
+			elif not far and p.get("off_stage", false):
+				p.node.visible = true
+				p.off_stage = false
 	for c in puffs:
 		c.tick()
 	puffs = puffs.filter(func(c):
