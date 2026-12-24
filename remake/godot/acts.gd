@@ -267,7 +267,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"MakeInvisible":
 				if d.has("node"): d.node.visible = false
 			"PrintText": _caption(int(n) * 256 + int(c[2]))
-			"RepeatBegin": d.rounds = int(n)
+			"RepeatBegin": d.rounds = mini(int(n), 5) if number == 85 else int(n)      # Ludwig at the piano: 18 rounds are two minutes, and his piece is not recorded yet
 			"RepeatEnd":
 				d.rounds = int(d.get("rounds", 1)) - 1
 				if d.rounds > 0:

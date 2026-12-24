@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1046
-  - 750 entries, newest at the END; the last 12: 1034 (2026-12-24, remake) Blocked cells of the heigh...; 1035 (2026-12-24, remake) What the slanted view of t...; 1036 (2026-12-24, remake) 'He stands well' is measur...; 1037 (2026-12-24, remake) Piece slots are numbers, s...; 1038 (2026-12-24, remake) A post whose inner face li...; 1039 (2026-12-24, remake) Contact with something tha...; 1040 (2026-12-24, remake) Whoever changes the time o...; 1041 (2026-12-24, remake) Things that are lifted in...; 1042 (2026-12-24, remake) A scene that only copies t...; 1043 (2026-12-24, remake) A face gets keys without B...; 1044 (2026-12-24, remake) A new part of a face keeps...; 1045 (2026-12-24, remake) What is laid over a clip m...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1053
+  - 757 entries, newest at the END; the last 12: 1041 (2026-12-24, remake) Things that are lifted in...; 1042 (2026-12-24, remake) A scene that only copies t...; 1043 (2026-12-24, remake) A face gets keys without B...; 1044 (2026-12-24, remake) A new part of a face keeps...; 1045 (2026-12-24, remake) What is laid over a clip m...; 1046 (2026-12-24, remake) Sizes of rooms are COUNTED...; 1047 (2026-12-24, remake) The slanted still picture...; 1048 (2026-12-24, remake) What looks like open groun...; 1049 (2026-12-24, remake) A quick tremble of a head...; 1050 (2026-12-24, remake) CPUParticles3D with local_...; 1051 (2026-12-24, remake) A mirrored model by negati...; 1052 (2026-12-24, remake) The user plays while we wo...
 
 <!-- /TOC -->
 
@@ -1043,3 +1043,10 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) A face gets keys without Blender: loose pieces (lips, brows, beak) are found as islands of the mesh and moved in the GLB itself (tools/face_shapes.py). A mouth cavity lies folded to zero height ON the line it opens from; tucked behind the skin it only appears when it is nearly wide open.
 - (2026-12-24, remake) A new part of a face keeps to the face the user approved: no lips or red where there were none (Nigel, marked three times).
 - (2026-12-24, remake) What is laid over a clip must be taken off before the next pass (acting.gd before / after): bones and keys without a track keep the last value and add up.
+- (2026-12-24, remake) Sizes of rooms are COUNTED on the cell map, never typed from the picture: four rooms of the waterfall shrine were built too short or too long, in 176 a wall stood across the way and the user walked through it. Compare box and cells of every room after a build.
+- (2026-12-24, remake) The slanted still picture of the original hides what a turning camera shows: gates in walls that are not drawn, which of four equal doors one came by, people standing 8 units from a wall. Each needs its own answer in 3D (marks.gd, _off_wall).
+- (2026-12-24, remake) What looks like open ground must be open ground: tools/find_barred.py after every change of an outdoor room.
+- (2026-12-24, remake) A quick tremble of a head (8 per second) reads as nodding; fear is shown by the pose, not by shaking. In contact sheets with 10 frames between pictures it cannot be seen: look at the formula too.
+- (2026-12-24, remake) CPUParticles3D with local_coords off do not take the scale of their parent: sizes and gravity divided by CELL, or local_coords on.
+- (2026-12-24, remake) A mirrored model by negative scale is lit from the wrong side: mirror the GLB (tools/mirror_glb.py).
+- (2026-12-24, remake) The user plays while we work, from the same folder: check a script (godot --check-only) before leaving it broken, and never kill his game when stopping a test.
