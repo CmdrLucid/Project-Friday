@@ -128,10 +128,12 @@ def read(n, out, RD, D):
         E = [e for e in map(edge, range(a, b)) if e is not None and abs(e - top) < 14]; arched = sum(abs(e - top) in range(3, 10) for e in E) > len(E) * .15 and any(d[0] == "cap" and d[1] == side and d[2] == line for d in decor); runs.append([side, line, a, b, S.get("low", DEEP), top, int(arched)])
     # ways out
     ex = []
-    for gx, gy, to, ea, eb in ALL(D, n):
+    for gx, gy, to, ea, eb, tx, ty in ALL(D, n):
         ft = C[(gx, gy)]["ft"] if (gx, gy) in C else -1
         if ft == 8: side = "S"
-        elif ft == 5: side = "W" if (ea | eb) & 4 else "N"
+        elif ft == 5:
+            side = "W" if (ea | eb) & 4 else "N"; o = C.get((gx + 1, gy) if side == "W" else (gx, gy + 1))
+            if not ea and (o is None or o["blk"]): side = {"W": "E", "N": "S"}[side]      # the hole is entered from the other side (765)
         elif ft == 6: side = "E" if gx >= x1 else "S"
         else: side = FT_SIDE.get(ft)
         if side is None: continue                           # one way: he only arrives there
@@ -143,7 +145,7 @@ def read(n, out, RD, D):
                 while q in C and C[q]["ft"] == ft and C[q]["h"] == h and len(run) < 4: run.append(q); q = (q[0] + sg * u[0], q[1] + sg * u[1])
             cells = sorted(map(list, run))
         z = 16 * C[(gx, gy)]["h"]; st = 0 if ft != 5 else 1 if ea else -1
-        if not any(q["to"] == to and q["cells"] == cells for q in ex): ex.append(dict(to=to, side=side, cells=cells, z=z, stairs=st, key=ft == 0x1B, start=ea, pad=ft == 8))
+        if not any(q["to"] == to and q["cells"] == cells for q in ex): ex.append(dict(to=to, side=side, cells=cells, z=z, stairs=st, key=ft == 0x1B, start=ea, pad=ft == 8, there=[tx, ty]))
     for to, side, *cs in S.get("oneway", ()): ex.append(dict(to=to, side=side, cells=[list(c) for c in cs], z=16 * C[cs[0]]["h"], stairs=0, key=False, start=0, pad=False, oneway=True))
     out["exits"] = ex; full = {(c[0], c[1]): c for c in out["cells"]}
     for k, c in full.items(): c[5] = kind.get(k, "x")       # x = outside of the room (ways through the walls): walked on, not drawn
@@ -157,7 +159,7 @@ _all = {}
 def ALL(D, n):
     """[x, y, to, bits here, bits there] of every connection of the room"""
     if n not in _all:
-        base = 752 if n == 753 else n; _all[n] = [(c["x%d" % a] - 12, c["y%d" % a] - 12, c["r%d" % b], c["e%d" % a], c["e%d" % b]) for c in D.roomgraph.read(D.rom)["conns"] for a, b in ((1, 2), (2, 1)) if c["r%d" % a] == base]
+        base = 752 if n == 753 else n; _all[n] = [(c["x%d" % a] - 12, c["y%d" % a] - 12, c["r%d" % b], c["e%d" % a], c["e%d" % b], c["x%d" % b] - 12, c["y%d" % b] - 12) for c in D.roomgraph.read(D.rom)["conns"] for a, b in ((1, 2), (2, 1)) if c["r%d" % a] == base]
     return _all[n]
 SH, S3, S2 = "castle_furniture/Library_Shelf.glb", "mir_things/Shelf_48.glb", "mir_things/Shelf_32.glb"
 PROPS = {754: [["shrine_movers/Iron_Gate.glb", 321, 240, 16, 90]],

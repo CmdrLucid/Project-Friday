@@ -147,6 +147,14 @@ func _light(col: Color) -> void:
 func _pack() -> Dictionary:
 	var j := super()
 	if rises: j.rise = [pos.x, pos.y]
+	j.erase("cell")
+	var n := which                          # the place in the next room that belongs to this way out: two rooms may have two ways between them (751 and 754)
+	for o in raw.exits:
+		if int(o.to) != to_dun or o.get("oneway", false): continue
+		if o.get("pad", false) or n == 0:
+			j.cell = o.there
+			break
+		n -= 1
 	if thrown: j.thrown = true
 	return j
 
@@ -163,6 +171,13 @@ func _arrive_here() -> void:
 				pos.z = d.pos.z + d.tall
 		prev_pos = pos
 		return
+	if journey.has("cell") and journey.has("from"):
+		var to := int(str(journey.from).trim_prefix("dun").trim_prefix("out"))
+		var k := 0
+		for o in raw.exits:
+			if int(o.to) != to: continue
+			if o.cells.any(func(q): return absf(q[0] - journey.cell[0]) < 1.5 and absf(q[1] - journey.cell[1]) < 1.5): journey.which = k
+			k += 1
 	super()
 
 # ---- figures ------------------------------------------------------------------------------------------------------------------------------------------------------

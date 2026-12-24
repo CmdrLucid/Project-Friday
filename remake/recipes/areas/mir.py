@@ -71,7 +71,7 @@ def build(g):
         c = e["cells"]; z = float(e["z"]); a, b, x1, y1 = 16 * c[0][0], 16 * c[0][1], 16 * c[-1][0] + 16, 16 * c[-1][1] + 16
         if e["stairs"] < 0:
             K.steps(F, a, b, x1, y1, z + .5, z - 12, "x" if x1 - a > y1 - b else "y")
-            M = T_((a, -b, 0)) if e["side"] == "N" else T_((a, -y1, 0)) @ Rz(math.pi / 2); n = x1 - a if e["side"] == "N" else y1 - b; K.quad(F, 1, n - 1, z + 1, z + 14.5, -.25, K.dark(F), M)
+            M = T_((a, -b, 0)) if e["side"] == "N" else T_((a, -y1, 0)) @ Rz(math.pi / 2) if e["side"] == "W" else T_((x1, -b, 0)) @ Rz(-math.pi / 2); n = x1 - a if e["side"] == "N" else y1 - b; K.quad(F, 1, n - 1, z + 1, z + 14.5, -.25, K.dark(F), M)
             for m, zz, u in ((T_((a, -b, 0)), z + 16, x1 - a), (T_((a, -y1, 0)) @ Rz(math.pi / 2), z + 16, y1 - b)): F.box(0, u, -.8, 1.4, zz - 1.4, zz + .6, .4, K.kerbstone(F), "x", 32, M=m)
         elif not e["stairs"] and not e.get("pad"):         # the floor of the way through the wall
             r = {"N": (a, b - 32, x1, b), "W": (a - 32, b, a, y1), "E": (16 * X1, b, 16 * X1 + 34, y1), "S": (a, 16 * Y1, x1, 16 * Y1 + 34)}[e["side"]]
