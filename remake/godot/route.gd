@@ -181,6 +181,15 @@ func _exits() -> void:
 		if to == 592:
 			to_out = 0
 			_leave("res://village.tscn", out)
+		elif to == 31 and _gate_shut():       # he got past them somehow
+			pos.y += 6.0
+			if not told:
+				told = true
+				talk_npc = {}
+				talk_entry = {"lines": ["03BB", "03BC"]}
+				talk_queue = talk_entry.lines.duplicate()
+				talk_asked = false
+				_next_message()
 		elif _built(to):
 			to_out = to
 			_leave("res://route.tscn", out)
@@ -356,7 +365,8 @@ func _update_start() -> void:
 # ---- people ------------------------------------------------------------------------------------------------------------
 func _add_people(base: String) -> void:
 	var chapter := number if number != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603      # Gumi: the ritual, afterwards, Fara is free
-	if not _story_of(chapter).is_empty():
+	var told_: bool = not _story_of(chapter).is_empty()
+	if told_ and number == 601:                # there all of them belong to the chapter
 		_setup_story(base, chapter)
 		return
 	talk_table = {}
@@ -378,9 +388,23 @@ func _add_people(base: String) -> void:
 		var p := Vector3(e[1], e[2], e[3])
 		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": float(e[4]), "mode": e[5], "clip": "Stand", "talk": int(e[9]) if e.size() > 9 else -1, "talking": false, "speed": float(e[7]) * (0.75 if e[5] == "roam" else 1.0),
 			"target": p, "wait": dice.randi_range(30, 180), "rng": dice, "height": float(e[6]), "kind": "person", "stride": 12.8 if float(e[6]) > 14.0 else 9.6, "direction": int(e[8])}
+		if _gate_shut() and d.talk in [8, 9]:      # no invitation yet: the two guards stand in the way, side by side
+			d.pos.x = 445.0 if d.talk == 8 else 419.0
+			d.prev = d.pos
+			d.home = d.pos
+			d.target = d.pos
+		if number == 32 and d.talk == 0 and str(journey.get("from", "")) == "room70":      # she keeps guests from the kitchen door; who comes out of it finds her beside it
+			d.pos = Vector3(540, 264, 0)
+			d.prev = d.pos
+			d.home = d.pos
+			d.target = d.pos
 		people.append(d)
 		npcs.append(d)
 		n.rotation.y = d.face
+	if told_: _setup_story(base, chapter)      # whom the story moves or hides, and what they say now (without this no town had its people: story.json knows the words of all of them)
+
+func _gate_shut() -> bool:                 # the town gate of the castle opens with Arthur's word (flag 3.5; words of the original 03B5 / 03B6, 03BB / 03BD)
+	return number == 630 and not _flag("3.5")
 
 func _place_npc(d: Dictionary, dt: float) -> void:
 	if d.kind == "person":

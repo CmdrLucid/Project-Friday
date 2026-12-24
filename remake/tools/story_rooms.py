@@ -12,7 +12,7 @@ import dungeon_room as D, furnish, room_talk
 HERE = os.path.dirname(os.path.abspath(__file__)); LOCAL = os.path.expanduser("~/.landstalker_remake/assets/rooms/")
 ACTORS = {424: [0], 425: [0, 2, 3, 4], 592: [8], 601: range(9), 602: [0, 1, 2, 3], 603: range(5), 433: [0, 1], 449: range(7),
           680: [3], 707: [0, 1], 708: [0], 710: [0, 1], 55: [6], 51: [0, 11], 59: [8], 86: [3], 94: [1], 97: [0, 1, 2], 98: [0, 1, 2], 100: [0, 1, 2], 101: [0], 85: range(10), 83: [0, 1, 2], 52: [0], 56: [2, 6], 60: [2]}      # who is played by his program; the others stay as the room has them
-PLAYED = [424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685]      # people come and go here
+PLAYED = [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685]      # people come and go here
 ROOMS = sorted(set(PLAYED) | {180, 28} | {int(re.search(r"(\d+)\.json", f)[1]) for f in glob.glob(os.path.join(HERE, "..", "godot", "rooms", "room*.json")) + glob.glob(LOCAL + "out*.json")})
 ACTS = {13} | set(range(56, 102))      # scenes the remake has: the landslide; Madame Yard's, the castle and its banquet (godot/castle.gd)
 ACT = 13                                                                       # the one scene that begins with a talk (449, the landslide)

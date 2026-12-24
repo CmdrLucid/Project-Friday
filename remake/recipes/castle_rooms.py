@@ -28,7 +28,7 @@ def walls(n, d):
     st = d["style"]; base = d["base"]
     for k, (side, line, a, b, low, top, ends) in enumerate(D.walls(d)):      # every piece of wall for itself: godot/room.gd fades it when the camera stands behind it
         P = Piece("Room%d_Run%02d" % (n, k), n * 10 + k); s = place(side, line, a, b); z = 16.0 * (low - base); tall = 16.0 * (top - low) + 80; hs = [(16 * p - .4, 16 * q + 16.4, 16.0 * (h - low), 16.0 * (h - low) + DOOR[st]) for sd, p, q, l, h, to in d["doors"] if sd == side and l == line and a <= p <= b]
-        e = [5.0 if v else 0.0 for v in ends]; e = e if side in "NE" else e[::-1]; wall_on(P, st, s, tall, hs, z, tuple(e))
+        e = [5.0 if v else 0.0 for v in ends]; e = e if side in "NE" else e[::-1]; wall_on(P, st, s, tall, hs, z, tuple(e), marks=TR.hung(n, ("r%d" % k,))(side))
         if st == "palace": [arch(P, s, t0, t1, z + v, st) for t0, t1, u, v in hs]
         for t0, t1, u, v in hs:                           # the passage behind it: dark, a little of its floor is seen (floor())
             x0, x1 = sorted((s.T(t0), s.T(t1))); dk = plain(P, "passage_dark", (16, 15, 10), 1, 0, .02, 98); zz = z + u

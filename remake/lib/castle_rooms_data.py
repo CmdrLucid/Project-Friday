@@ -11,7 +11,7 @@ LATER = {51: [("32.5", 54), ("23.7", 53), ("18.1", 52)], 55: [("32.5", 58), ("23
 def room(n, **k): k.setdefault("style", "palace"); k.setdefault("shell", "castle_rooms"); k.setdefault("town", 630); k.setdefault("base", 0); R[n] = k
 def braz(*at): return [(L + "Brazier_Tall.glb", x, y, z, 0, 1) for x, y, z in at]
 
-room(55, title="Mercator Castle", base=1, dist=19, still=.3, area=[(10, 5, 37, 8), (10, 3, 12, 4), (35, 3, 37, 4), (17, 9, 30, 12)], levels=[(17, 11, 30, 12, 0)],
+room(55, title="Mercator Castle", town=31, base=1, dist=19, still=.3, area=[(10, 5, 37, 8), (10, 3, 12, 4), (35, 3, 37, 4), (17, 9, 30, 12)], levels=[(17, 11, 30, 12, 0)],
      doors=[("S", 23, 24, 13, 0, "out"), ("N", 23, 24, 5, 1, 59), ("W", 5, 6, 10, 1, 71), ("E", 5, 6, 38, 1, 78)], carpets=[(320, 96, 448, 208)],
      X=braz((280, 200, -16), (488, 200, -16), (600, 56, 0), (168, 56, 0)))
 room(59, title="The great hall", base=1, dist=20, still=.25, area=[(9, 12, 30, 23), (6, 21, 33, 22), (11, 24, 28, 25), (6, 7, 33, 11), (6, 12, 8, 20), (31, 12, 33, 20)],
@@ -57,7 +57,7 @@ _bedroom = dict(style="keep", dist=14.5, area=[(3, 1, 10, 8)], rugs=[("green", 8
 room(67, title="A maid's room", doors=[("E", 5, 5, 11, 0, 65)], **_bedroom); room(77, title="A maid's room", doors=[("E", 5, 5, 11, 0, 65)], **_bedroom)
 room(68, title="The castle kitchen", style="keep", dist=17, still=.35, area=[(1, 1, 14, 14)], doors=[("W", 11, 12, 1, 0, 70), ("S", 2, 3, 15, 0, 65)],
      F=["Plate_Cupboard 1,5 1,6 E", "Plate_Cupboard 1,7 1,9 E", "Hotplate 1,1 2,2 S", "Kitchen_Counter 3,1 6,1 S", "Grill 7,1 9,1 S", "Stove 10,1 12,2 S", "Plate_Cupboard 13,1 14,1 S", "Table_Laid 7,6 10,9 S"], X=[("small_things/Barrel.glb", x, 232, 0, r, 1) for x, r in ((200, 0), (216, 50), (232, 20))])
-room(70, title="Behind the kitchen", style="keep", dist=17, still=.35, area=[(1, 14, 12, 18), (10, 5, 12, 13)], levels=[(10, 12, 12, 13, 1), (10, 11, 12, 11, 2), (10, 10, 12, 10, 3), (10, 9, 12, 9, 4), (10, 5, 12, 8, 5)], doors=[("E", 6, 7, 13, 5, 85), ("E", 16, 17, 13, 0, 68), ("S", 3, 4, 19, 0, None)],
+room(70, title="Behind the kitchen", town=32, style="keep", dist=17, still=.35, area=[(1, 14, 12, 18), (10, 5, 12, 13)], levels=[(10, 12, 12, 13, 1), (10, 11, 12, 11, 2), (10, 10, 12, 10, 3), (10, 9, 12, 9, 4), (10, 5, 12, 8, 5)], doors=[("E", 6, 7, 13, 5, 85), ("E", 16, 17, 13, 0, 68), ("S", 3, 4, 19, 0, "out")],
      F=["Drawers 5,14 8,15 S =1,2,.5"], X=[(T + "Pot_Big.glb", 100, 240, 16, 0, 1), ("massan_deco/Flower_Vase.glb", 134, 236, 16, 0, 1), (B + "Jar_Olive.glb", 122, 246, 16, 0, 1)])
 _kn = lambda *q: [("sculptures/Knight.glb", x, y, z, yw, 1) for x, y, z, yw in q]
 room(78, title="The guard room", style="keep", dist=18, still=.35, area=[(5, 5, 17, 17)], levels=[(5, 5, 6, 5, 5), (5, 6, 6, 6, 4), (5, 7, 6, 7, 3), (5, 8, 6, 8, 2), (5, 9, 6, 9, 1)], doors=[("W", 12, 13, 5, 0, 55), ("N", 11, 12, 5, 0, 63)], wood=True,

@@ -2,7 +2,7 @@
 One GLB per wall (godot/room.gd fades the ones before the camera) and one for the floor with everything that is part of the building: town_rooms/Room<N>_Floor / _WallN / W / S / E.
 What is where: lib/town_rooms_data.py.  Read on the ROM pictures: bricks 16 x 8 in half bond, plank at the foot (8), beam with blocks on top (80 high in all); shops round stones, moulding at the foot, dark beam with nails;
 Madame Yard's pink plaster with arches; church plaster with a plinth; lighthouse rough bricks with a red beam per storey.  South and east walls are ours (the original shows only two)."""
-import math, os, sys
+import json, math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import gameprop as G, homeprops as HP
@@ -44,9 +44,32 @@ def cut(a, b, gaps):
 
 def wall(n, d, side, box, tall, holes, seed):
     """holes = [(t0, t1, z0, z1)] in game places along the wall"""
-    P = Piece("Room%d_Wall%s" % (n, side), seed); wall_on(P, d["style"], Side(side, box), tall, holes); return P.build(46)
+    P = Piece("Room%d_Wall%s" % (n, side), seed); wall_on(P, d["style"], Side(side, box), tall, holes, marks=hung(n, (side,))(side)); return P.build(46)
 
-def wall_on(P, st, s, tall, holes, z=0.0, ends=(5.0, 5.0), wood=True):
+def hung(n, runs):
+    """places along a wall where a window or a picture hangs (rooms/room<n>.json, tools/furnish.py); runs = names of the wall there"""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "godot", "rooms", "room%d.json" % n)
+    if not os.path.exists(f): return lambda side: []
+    L = [q for q in json.load(open(f)).get("pieces", []) if q.get("wall") in runs and q["file"].split("/")[0] in ("wall_openings", "wall_things")]
+    return lambda side: [q["x"] if side in "NS" else q["y"] for q in L]
+def fields(L, marks, usual=52.0):
+    """where the flat pillars of a panelled wall stand: a window hangs in the middle of a field, never on a pillar (user 2026-12-24: 'die Fenster sitzen komisch, weil direkt auf der Wandtrennung')"""
+    if not marks: k = max(1, round(L / usual)); return [i * L / k for i in range(k + 1)]
+    G = []
+    for t in sorted(marks):
+        if G and t - G[-1][1] < 26: G[-1][1] = t                             # two close together share a field
+        else: G.append([t, t])
+    X = []
+    for i, (a, b) in enumerate(G):
+        l = (a - G[i - 1][1]) / 2 if i else a; r = (G[i + 1][0] - b) / 2 if i + 1 < len(G) else L - b; h = min(l, r, 27.0) if min(l, r) > 14 else min(max(l, r), 27.0); X += [a - h, b + h]
+    X = [0.0] + sorted(x for x in X if 9 < x < L - 9) + [L]; Y = [X[0]]
+    for x in X[1:]:
+        if x - Y[-1] < 9 and x != L: Y[-1] = (x + Y[-1]) / 2 if len(Y) > 1 else Y[-1]
+        else: Y.append(x)
+    out = []
+    for a, b in zip(Y, Y[1:]): k = 1 if any(a < t < b for t in marks) else max(1, round((b - a) / usual)); out += [a + (b - a) * i / k for i in range(k)]
+    return out + [L]
+def wall_on(P, st, s, tall, holes, z=0.0, ends=(5.0, 5.0), wood=True, marks=()):
     """the same wall set into a piece that is there already (recipes/castle_rooms.py): z = its foot, holes in game places along it and heights above the foot, ends = how far it runs on into the corners"""
     g = P.rng; M = Matrix.Translation((0, 0, z)) @ s.M; L = s.L; hs = [tuple(sorted((s.T(a), s.T(b)))) + (z0, z1) for a, b, z0, z1 in holes]; e0, e1 = ends      # the ends run on into the corner
     free = lambda z0, z1: [(a, b) for a, b, u, v in hs if u < z1 - .5 and v > z0 + .5]
@@ -76,13 +99,13 @@ def wall_on(P, st, s, tall, holes, z=0.0, ends=(5.0, 5.0), wood=True):
         w, w2, m, br = (plaster(P, "plaster_pink", (188, 146, 140), 81), plaster(P, "plaster_pink_low", (164, 122, 118), 82), plain(P, "mould_pink", (206, 170, 160), .7, 0, .05, 83), plain(P, "mould_brown", (112, 72, 48), .7, 0, .08, 84)) if st == "castle" else (plaster(P, "plaster_khaki", (142, 140, 98), 81), plaster(P, "plaster_khaki_low", (122, 120, 80), 82), plain(P, "mould_khaki", (166, 164, 122), .7, 0, .05, 83), plain(P, "mould_dark", (78, 74, 40), .7, 0, .08, 84)); core = w2
         for p, q in cut(-e0, L + e1, free(0, tall)): P.box(p, q, 1.6, 4, 0, tall - 4, .1, w2, "z", 32, M=M)
         for a, b, u, v in hs: P.box(a, b, 1.6, 4, v, tall - 4, .1, w2, "z", 32, M=M)
-        k = max(1, round(L / 52)); W = L / k                                       # fields with a cut off arch between flat pillars
-        for i in range(k):
-            a, b = i * W + 5, (i + 1) * W - 5
-            if any(p < b and q > a for p, q, u, v in hs): continue
-            pts = [(a, 17), (b, 17), (b, 52), (b - 4, 60), (b - 11, 64), (a + 11, 64), (a + 4, 60), (a, 52)]; F = [M @ V3((x, .5, z)) for x, z in pts]; P.face(F, [(x / 32, z / 32) for x, z in pts], w)
+        XS = fields(L, [s.T(t) for t in marks])                                    # fields with a cut off arch between flat pillars
+        for a, b in zip(XS, XS[1:]):
+            a, b = a + 5, b - 5; c1 = min(4.0, (b - a) * .18); c2 = min(11.0, (b - a) * .42)
+            if b - a < 8 or any(p < b and q > a for p, q, u, v in hs): continue
+            pts = [(a, 17), (b, 17), (b, 52), (b - c1, 60), (b - c2, 64), (a + c2, 64), (a + c1, 60), (a, 52)]; F = [M @ V3((x, .5, z)) for x, z in pts]; P.face(F, [(x / 32, z / 32) for x, z in pts], w)
             for (xa, za), (xb, zb) in zip(pts, pts[1:] + pts[:1]): P.face([M @ V3((xa, 1.7, za)), M @ V3((xb, 1.7, zb)), M @ V3((xb, .5, zb)), M @ V3((xa, .5, za))], [(0, 0), (.3, 0), (.3, .04), (0, .04)], w); P.tube([M @ V3((xa, .9, za)), M @ V3((xb, .9, zb))], .5, br, 6)
-        for x in [i * W for i in range(k + 1)]:
+        for x in XS:
             for p, q in cut(x - 3.4, x + 3.4, free(6, tall)): P.box(p, q, -.2, 3, 12, tall - 9, .5, m, "z", 32, M=M)
         for z0, z1, o, sl in ((0, 6, -.9, w2), (6, 8, -1.7, br), (8, 11.4, -1.2, m), (11.4, 13, -1.8, br)): [P.box(p, q, o, 3, z0, z1, .4, sl, "x", 32, M=M) for p, q in cut(-e0, L + e1, free(z0, z1))]
         for z0, z1, o, sl in ((tall - 10, tall - 8, -1.2, br), (tall - 8, tall - 3.4, -2.0, m), (tall - 3.4, tall, -3.0, br)): P.box(-e0, L + e1, o, 4, z0, z1, .5, sl, "x", 32, M=M)

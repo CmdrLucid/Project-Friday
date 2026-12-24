@@ -314,7 +314,7 @@ func _piece(what: String) -> void:       # the music of a scene (assets/music, t
 	var book = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("music.json")))
 	if not book is Dictionary or not book.has(id): return
 	var w := AudioStreamWAV.load_from_file(folder.path_join(book[id].file))
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_mode = AudioStreamWAV.LOOP_DISABLED if book[id].get("once", false) else AudioStreamWAV.LOOP_FORWARD      # the piece at the piano has an end
 	w.loop_begin = int(book[id].loop_begin)
 	w.loop_end = int(book[id].loop_end)
 	own_piece.stream = w
