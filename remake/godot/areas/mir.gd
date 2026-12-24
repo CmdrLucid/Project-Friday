@@ -91,6 +91,15 @@ func _build_training() -> Array:
 				for m in _meshes(n): walls[name_].parts.append(m)
 	return items
 
+# A block 32 high is too high for a jump of 28 (JumpAcceleration $00400C); the 4 units of help for steps would let him up
+func _too_high(x: float, y: float, z: float) -> bool:
+	for d in things:
+		if d.type == 83 and d.on and absf(x - d.pos.x) < d.half + HALF and absf(y - d.pos.y) < d.half + HALF and z < d.pos.z + d.tall - 1.0 and z > d.pos.z - 20.0: return true
+	return false
+
+func _ground_at(x: float, y: float, z: float, airborne: bool):
+	return null if _too_high(x, y, z) and not _too_high(pos.x, pos.y, pos.z) else super(x, y, z, airborne)
+
 func _exits() -> void:
 	var at := Vector2(pos.x, pos.y)
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
@@ -898,3 +907,15 @@ func _record() -> void:                         # as shop.gd _save_game; the rec
 		f.store_string(JSON.stringify(j, "  "))
 		print("mir: game recorded in %s, room %d" % [SAVE_FILE, number])
 		_play("found")
+
+func _over_gap(d: Vector2) -> float:           # massan.gd counts only gaps deeper than a step; here he leaps from a platform over the floor on to a block (750)
+	var u := d.normalized()
+	var gap := false
+	for s in range(4, 66):
+		var g = _ground_at(pos.x + u.x * s, pos.y + u.y * s, pos.z + 27.9, true)
+		if g == null: return 1.0
+		if g < pos.z - 12.0: gap = true
+		elif gap:
+			var need: float = (s + 2.5) / float(_air_passes(g - pos.z))
+			return maxf(1.0, need / SPEED) if need <= SPEED_OF_OLD else 1.0
+	return 1.0
