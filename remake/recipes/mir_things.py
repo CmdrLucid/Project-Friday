@@ -21,7 +21,7 @@ def torch():
     o = P.build(44); G.export(o, "Torch", [("Fire", (0, -7.6, 16.8), 6.5)])
 def shelf(W, name, seed):
     """bookcase like Library_Shelf of recipes/castle_furniture.py (Mir's library), W wide, 80 high, 16 deep; front to -y"""
-    P = Piece(name, seed); redwood(P); own(P, "red_dark", lambda: G.wood("red_dark", (66, 18, 14), 4, 25, 256, .6, .6)); H = 80; B = case(P, W, 16, H, "red_dark", "red_wood", "red_wood", "red_dark"); y = B[2]; g = plain(P, "ruby2", (206, 22, 18), .12, 0, .08, 12); P.board(-W / 2 - .2, W / 2 + .2, y - 1.9, y + 1, 72, 78.6, "red_wood", "x", .9); P.board(-W / 2 - .6, W / 2 + .6, y - 2.4, y + 1, 70.6, 72.2, "red_wood", "x", .6)
+    P = Piece(name, seed); own(P, "red_wood", lambda: G.wood("red_wood", (146, 66, 24), 4, 24, 512, .62, .9)); own(P, "red_dark", lambda: G.wood("red_dark", (74, 30, 14), 4, 25, 256, .6, .6)); H = 80; B = case(P, W, 16, H, "red_dark", "red_wood", "red_wood", "red_dark"); y = B[2]; g = plain(P, "ruby2", (206, 22, 18), .12, 0, .08, 12); P.board(-W / 2 - .2, W / 2 + .2, y - 1.9, y + 1, 72, 78.6, "red_wood", "x", .9); P.board(-W / 2 - .6, W / 2 + .6, y - 2.4, y + 1, 70.6, 72.2, "red_wood", "x", .6)
     for sg in (-1, 1): c = sg * (W / 2 - 3.6); P.board(c - 3.2, c + 3.2, y - 1.2, y + .4, 0, 70.6, "red_wood", "z", .5); [P.blob((c, y - 1.5, 9 + 13.4 * k), 1.25, g, (1, .6, 1), 10, 6) for k in range(5)]
     a, b = -W / 2 + 7.2, W / 2 - 7.2; z0 = 13.0; P.board(a, b, y - .4, y + 1, 1.0, z0 - 1.4, "red_wood", "x", .4); P.board(a, b, y - .4, y + 1, 63.6, 70.6, "red_dark", "x", .4); st = (63.6 - z0) / 4; n = max(1, round((b - a) / 20))
     for k in range(4):
