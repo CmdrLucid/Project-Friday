@@ -334,7 +334,9 @@ func _tile_swap(n: int, _d: Dictionary) -> void:
 func _playback(n: int) -> void:
 	var at := Vector2(pos.x, pos.y)
 	way_on = []
-	if number == 647 and n == 33: at = Vector2(232, 616)
+	if number == 647 and n == 33:
+		way_on = [Vector2(pos.x, 616)]        # past the ferryman, between the ends of the rail
+		at = Vector2(232, 616)
 	for s in PLAY.get(n, []):
 		if s[0] is String: way_on.append(null)
 		else:
