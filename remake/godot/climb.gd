@@ -2,7 +2,7 @@ extends "res://lock.gd"
 # Ladders (2026-12-23, first one: the bunk bed in Gumi, room 604; user: 'die Leiter muss funktionieren, mit Nigels Kletter-Animation').
 # The original (HandleUpRight_LadderNE $001A98): who stands on the ladder cell and walks against the wall climbs, one unit per pass. Here also down again: at the top edge he turns round and climbs down backwards;
 # jump lets go. The clips ClimbUp / ClimbDown (recipes/nigel/climb01.py) carry him over two rungs, 5 units apart, in 72 passes: their pass follows from his HEIGHT, so hands and boots stay on the rungs at any pace.
-# A ladder = {"x", "y": middle of the plane of the rungs, "dir": towards the wall, "top": height of the floor above, "low": of the floor below} in rooms/room<N>.json.
+# A ladder = {"x", "y": middle of the plane of the rungs, "dir": towards the wall, "top": height of the floor above, "low": of the floor below; "edge": instead of EDGE where the floor above is only one cell deep} in rooms/room<N>.json.
 const STAND := 8.05                   # his middle before the rungs (Y in climb01.py)
 const PER_CYCLE := 10.0               # units per cycle of the clips
 const CYCLE := 1.2                    # seconds
@@ -37,7 +37,7 @@ func _find_ladder(d: Vector2) -> void:
 			continue
 		if push > 0.5 and absf(pos.z - l.get("low", 0.0)) < 1.0 and away > 2.0 and away < STAND + 4.0:
 			_grip(l, "climb")
-		elif push < -0.5 and absf(pos.z - l.top) < 1.0 and away > -EDGE - 1.0 and away < 6.0:
+		elif push < -0.5 and absf(pos.z - l.top) < 1.0 and away > -l.get("edge", EDGE) - 1.0 and away < 6.0:
 			_grip(l, "turn")
 
 func _grip(l: Dictionary, way: String) -> void:
@@ -98,7 +98,7 @@ func _climbing(d: Vector2, jump: bool) -> bool:      # massan.gd: true = this pa
 			climb_f += 1.0
 			var t := smoothstep(0.0, 1.0, climb_f / TURN)
 			facing = lerp_angle(climb_face, face, t)
-			var at := Vector2(climb_from.x, climb_from.y).lerp(_ladder_spot(rail, -EDGE), t)
+			var at := Vector2(climb_from.x, climb_from.y).lerp(_ladder_spot(rail, -rail.get("edge", EDGE)), t)
 			pos = Vector3(at.x, at.y, top)
 			if climb_f >= TURN:
 				climb_way = "back"
@@ -118,7 +118,7 @@ func _climbing(d: Vector2, jump: bool) -> bool:      # massan.gd: true = this pa
 func _over(t: float, top: float) -> void:    # from the ladder over the edge: first up, then forward
 	var up := smoothstep(0.0, 0.72, t)
 	var on := smoothstep(0.38, 1.0, t)
-	var to := _ladder_spot(rail, -EDGE)
+	var to := _ladder_spot(rail, -rail.get("edge", EDGE))
 	var at := Vector2(climb_from.x, climb_from.y).lerp(to, on)
 	pos = Vector3(at.x, at.y, lerpf(climb_from.z, top, up))
 

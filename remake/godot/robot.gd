@@ -10,6 +10,7 @@ extends RefCounted
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
+# LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
 # Texts are clicked away by themselves.  Every room change is printed.
 var jobs: Array = []
 var n := 0
@@ -69,6 +70,7 @@ func tick(g) -> void:
 		_steps(g, Vector2.ZERO, 0)
 		return
 	var job: String = jobs[0]
+	if OS.get_environment("LANDSTALKER_GODOT_TRACE") != "" and g.pass_no % 4 == 0: print("trace: %d %s (%.2f, %.2f, %.0f)" % [g.pass_no, job, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z])
 	var what := job.get_slice(":", 0).replace("door", "go")
 	var arg := job.get_slice(":", 1)
 	n += 1

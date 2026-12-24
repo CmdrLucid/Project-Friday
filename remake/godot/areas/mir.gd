@@ -52,7 +52,15 @@ func _read_room() -> void:
 			e.zone = [-9999.0, -9999.0, 1.0, 1.0]
 			for c in o.cells:
 				for i in range(1, 4): cells.erase(Vector2i(int(c[0]) + i, int(c[1])))
-	for l in data.get("ladders", []): ladders.append(l)
+		elif int(o.stairs) == 0:           # 763: the door opens on to a ledge one cell deep, he must not walk over its edge as he comes in
+			var into := Vector2i(e.dir[0], e.dir[1])
+			for c in o.cells:
+				var n := Vector2i(int(c[0]), int(c[1])) + into
+				if not cells.has(n) or cells[n][1] or cells[n][0] < float(e.z) - 8.0: e.passes = 21 if o.side in ["N", "W"] else mini(e.passes, 12)
+	for l in data.get("ladders", []):
+		var b := Vector2i(floori((l.x + l.dir[0] * 24.0) / 16.0), floori((l.y + l.dir[1] * 24.0) / 16.0))
+		if not cells.has(b) or cells[b][1] or cells[b][0] > l.top: l.edge = 8.6      # 757: a wall stands one cell behind the edge, his box is 14 wide
+		ladders.append(l)
 
 func _build_environment() -> void:
 	super()
@@ -821,6 +829,14 @@ func _add_chest(d: Dictionary, content: int, nr: int) -> void:
 	d.node = c
 	chests.append({"at": d, "box": c, "key": key, "gold": 0})
 	texts["found_" + m[0]] = {"t": m[2]}
+
+func _chest_ahead() -> Dictionary:             # 761: the chest stands sunk in a pit that leaves him two units; he may also open it from the edge
+	var c := super()
+	if number != 761 or not c.is_empty() or not grounded or pos.z > 17.0: return c
+	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 16.0
+	for o in chests:
+		if o.box.state != "empty" and o.box.visible and absf(o.at.pos.x - front.x) < 10.0 and absf(o.at.pos.y - front.y) < 20.0: return o
+	return {}
 
 func _take(c: Dictionary) -> void:
 	if c.box.item != "nothing":
