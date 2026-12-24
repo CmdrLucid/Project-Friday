@@ -47,7 +47,7 @@ func tick(g) -> void:
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("%s_%02d.png" % [film[0], film[3] / film[1]]))
 	if g.leaving != "" and gone != g.get_instance_id():
 		gone = g.get_instance_id()
-		if not jobs.is_empty() and jobs[0].begins_with("door:"): _done(g, "")
+		if not jobs.is_empty() and (jobs[0].begins_with("door:") or jobs[0].begins_with("out:")): _done(g, "")
 	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
 		_steps(g, Vector2.ZERO, 0)
 		stuck = 0
@@ -98,6 +98,9 @@ func tick(g) -> void:
 		"push":
 			_steps(g, {"N": Vector2(0, -1), "E": Vector2(1, 0), "S": Vector2(0, 1), "W": Vector2(-1, 0)}[arg.get_slice(",", 0)], 0)
 			if n >= int(arg.get_slice(",", 1)): _done(g, "")
+		"out":                            # out:W  pushes until he leaves the room (ladders)
+			_steps(g, {"N": Vector2(0, -1), "E": Vector2(1, 0), "S": Vector2(0, 1), "W": Vector2(-1, 0)}[arg], 0)
+			if n > 2000: _done(g, "FAIL ")
 		"act":
 			_steps(g, Vector2.ZERO, 3 if n < 3 else 0)
 			if n > 12 and not g._load_busy(): _done(g, "")
