@@ -189,3 +189,20 @@ def bowl(P, lit=True):
     if lit: P.lathe((0, 0, 0), [(10.9, 33.9), (.02, 35.4)], P.m("ember"), 20)
     else: P.lathe((0, 0, 0), [(10.9, 33.9), (6, 34.4), (.02, 34.8)], plain(P, "crypt_ash", (58, 56, 58), .98, 0, .16, 739), 20)
     return V3((0, 0, 35.2))
+
+# ---- wooden galleries and hanging stairs of the dungeon (tileset 15: 104, 105) -----------------------------------------------------------------------------------------
+def _front(P, a, b, z, M, high):
+    """panelled front under the edge of a gallery: posts and boards with nails (14), iron band, upright planks, iron band"""
+    n = max(1, round((b - a) / 16)); d = iron(P); g = P.rng
+    P.board(a, b, -1.0, .6, z - 4.6, z - 2.2, "orange", "x", .3, M=M); P.board(a, b, -.8, .6, z - 15.6, z - 13.4, "orange", "x", .3, M=M); P.board(a, b, .2, 1.0, z - 13.6, z - 4.4, "dark", "x", .1, M=M)
+    for i in range(n + 1): x = a + (b - a) * i / n; x = min(max(x, a + 1.5), b - 1.5); P.board(x - 1.5, x + 1.5, -1.1, .6, z - 15.6, z - 2.2, "orange", "z", .3, M=M); [P.blob(M @ V3((x, -1.3, z - q)), .45, steel(P), (1, .7, 1), 6, 5) for q in (4, 14)]
+    if high > 20:
+        P.box(a, b, -.9, .9, z - 18.6, z - 15.8, .3, d, "x", 16, M=M); m = max(1, round((b - a) / 5.3)); [P.board(a + (b - a) * i / m + .12, a + (b - a) * (i + 1) / m - .12, -.4, .6, z - high + 2.6, z - 18.4, "dark", "z", .25, M=M) for i in range(m)]; P.box(a, b, -.9, .9, z - high, z - high + 2.8, .3, d, "x", 16, M=M)
+def gallery(P, x0, y0, x1, y1, z, TR, high=30.0, sides="NESW"):
+    TR.planks(P, x0, y0, x1, y1, z, "y" if x1 - x0 >= y1 - y0 else "x", "orange", 2.0, 8); Rz = lambda a: Matrix.Rotation(a, 4, "Z")
+    for sd, M, L in (("S", Matrix.Translation((x0, -y1, 0)), x1 - x0), ("E", Matrix.Translation((x1, -y1, 0)) @ Rz(math.pi / 2), y1 - y0), ("N", Matrix.Translation((x1, -y0, 0)) @ Rz(math.pi), x1 - x0), ("W", Matrix.Translation((x0, -y0, 0)) @ Rz(-math.pi / 2), y1 - y0)):
+        if sd in sides: _front(P, 0, L, z, M @ Matrix.Translation((0, 1.2, 0)), high)
+    P.box(x0 + 2, x1 - 2, -y1 + 2, -y0 - 2, z - 3, z - 2, .1, P.m("dark"), "x", 32)
+def stringer(P, a, b, w=2.6):
+    """iron beam that carries hanging stairs, from a to b"""
+    a, b = V3((a[0], -a[1], a[2])), V3((b[0], -b[1], b[2])); d = (b - a).normalized(); s = V3((d.y, -d.x, 0)).normalized(); u = s.cross(d); M = Matrix(((d.x, s.x, u.x, a.x), (d.y, s.y, u.y, a.y), (d.z, s.z, u.z, a.z), (0, 0, 0, 1))); P.box(0, (b - a).length, -1.3, 1.3, -w, w, .4, iron(P), "x", 16, M=M)

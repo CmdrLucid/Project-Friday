@@ -20,7 +20,7 @@ def build(g):
         """exits of this piece of wall: [(first, last unit along the map, height, exit)]"""
         o = []
         for e in D["exits"]:
-            if e["side"] != side or e["stairs"]: continue
+            if e["side"] != side or e["stairs"] or e.get("open"): continue
             q = [c[0] if side in "NS" else c[1] for c in e["cells"]]; l = [c[1] if side in "NS" else c[0] for c in e["cells"]][0]
             if (l == line if side in "NW" else line <= l <= line + 3) and a <= min(q) < b: o.append((16 * min(q), 16 * max(q) + 16, e["z"], e))
         return o
@@ -41,6 +41,23 @@ def build(g):
                 if kind in ("frame", "grate"): holes.append((x - f[0], x + f[0], z - f[1], z + f[1]))
                 late.append(lambda x=x, z=z, f=f: f[2](P, x, z, M))
         K.courses(P, st, L, foot, crest, M, holes, ends, worn=idx >= 0, broken=.05 if side in "NW" else .02); [f() for f in late]; return marks
+    TR = None; terrace = dress
+    if kit in STYLES:
+        import town_rooms as TR
+    def dress2(P, side, line, a, b, foots, tops, idx, ends):
+        """the same with the walls of the houses and of the castle (recipes/town_rooms.py wall_on)"""
+        if D["depth"] > -90 or ROOM in (104, 105, 106): foots = [min(f, D["depth"]) for f in foots] if side in "NW" else foots
+        M, T, L = place(side, line, a, b); marks = []; z0, z1 = float(min(foots)), float(max(tops)); hs = [(u + 1, v - 1, z - z0, z - z0 + DOORS[kit]) for u, v, z, e in openings(side, line, a, b)]; box = {"N": (16 * a, 16 * line, 16 * b, 16 * line + 9), "S": (16 * a, 16 * line - 9, 16 * b, 16 * line), "W": (16 * line, 16 * a, 16 * line + 9, 16 * b), "E": (16 * line - 9, 16 * a, 16 * line, 16 * b)}[side]; sd = TR.Side(side, box)
+        TR.wall_on(P, STYLES[kit], sd, z1 - z0, hs, z0, ends); dk = K.void(P)
+        for zb in D.get("bands", []):                         # a course of coping with little merlons, as drawn
+            if z0 + 8 < zb < z1 - 8:
+                m = K.plain(P, "keep_coping", (96, 98, 66), .9, 0, .1, 78)
+                for p, q in K.cut(0, L, [(h[0], h[1]) for h in [tuple(sorted((T(u), T(v)))) + (z, z) for u, v, z, e in openings(side, line, a, b)] if h[2] - 4 < zb < h[2] + DOORS[kit]]): P.box(p, q, -1.7, .5, zb - 1.8, zb + 1.8, .6, m, "x", 32, M=M); [P.box(p + 8 * i + 1, p + 8 * i + 4, -1.2, .5, zb + 1.6, zb + 5.5, .5, m, "z", 16, M=M) for i in range(int((q - p) // 8)) if i % 2]
+        for u, v, p, q in hs:                                 # the passage goes dark
+            x0, x1 = sorted((T(u), T(v)))
+            for r in ((x0 - 3, x0, 4, 26, z0 + p, z0 + q), (x1, x1 + 3, 4, 26, z0 + p, z0 + q), (x0 - 3, x1 + 3, 4, 26, z0 + q, z0 + q + 3), (x0 - 3, x1 + 3, 26, 27, z0 + p, z0 + q)): P.box(*r, .1, dk, "x", 32, M=M)
+        return marks
+    if TR: dress = dress2
     # outer walls
     seen = {}
     for i, (side, line, a, b, tops, foots) in enumerate(D["runs"]):
@@ -48,16 +65,24 @@ def build(g):
         joined = [any(r[0] == side and r[1] == line and (r[3] == a if k == 0 else r[2] == b) for r in D["runs"]) for k in (0, 1)]; ends = [0.0 if j else 4.0 for j in joined]; ends = ends if side in "NE" else ends[::-1]
         marks = dress(P, side, line, a, b, foots, tops, i, tuple(ends)); g["save"](P, marks)
     # floor
-    P = Piece("Dun%d_Floor" % ROOM, ROOM); marks = []; tops = {"c": K.cobbles, "r": K.toptiles, "w": K.cobbles}
+    P = Piece("Dun%d_Floor" % ROOM, ROOM); marks = []; wood = {tuple(c) for c in D.get("wood", [])}; base = {"keep": lambda P: TR.ground(P, "slate"), "cellar": lambda P: TR.ground(P, "dark"), "hall": lambda P: TR.ground(P, "khaki")}.get(kit, K.cobbles); sc = 64.0 if kit in ("cellar", "hall") else 32.0; tops = {"c": base, "r": K.toptiles if kit == "crypt" else base, "w": base, "b": base}; solid -= wood; wet = wet if kit == "crypt" else set()
+    solid = REG - pit - wet - wood
     from cavekit import sheet
     for h in sorted({H[c] for c in solid}):
         for kd, m in tops.items():
             L = {c for c in solid if H[c] == h and KIND[c] == kd}
-            if L: sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(L)], 16.0 * h, m(P), 32.0)
+            if L: sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(L)], 16.0 * h, m(P), sc)
+    for h in sorted({H[c] for c in wood}):                    # wooden stairs and galleries
+        for a, b, c, d in rects({q for q in wood if H[q] == h}):
+            if ROOM in (104, 105):
+                if (c - a) * (d - b) > 4 or c - a > 2 or d - b > 2 or h in (6, 11): K.gallery(P, 16 * a, 16 * b, 16 * c, 16 * d, 16.0 * h, TR)
+                else: K.gallery(P, 16 * a, 16 * b, 16 * c, 16 * d, 16.0 * h, TR, 17.0)
+                continue
+            under = [16 * H[q] for x in range(a - 1, c + 1) for y in range(b - 1, d + 1) for q in [(x, y)] if q in REG and q not in wood]; TR.step(P, 16 * a, 16 * b, 16 * c, 16 * d, 16.0 * h, D.get("wood_low", min(under + [low]) if under else low))
     faces = {}                                               # terraces: the four sides a cell can drop to
     for c in solid:
         for typ, q, line, t in (("N", (c[0], c[1] + 1), c[1] + 1, c[0]), ("W", (c[0] + 1, c[1]), c[0] + 1, c[1]), ("S", (c[0], c[1] - 1), c[1], c[0]), ("E", (c[0] - 1, c[1]), c[0], c[1])):
-            if q not in REG: continue
+            if q not in REG or q in wood: continue
             z = hole_z if q in pit else water - 12 if q in wet else 16.0 * H[q]
             if z < 16 * H[c] - .5: faces.setdefault((typ, line), {})[t] = (z, 16.0 * H[c])
     for (typ, line), F in sorted(faces.items()):
@@ -65,7 +90,7 @@ def build(g):
         while i < len(ts):
             j = i
             while j + 1 < len(ts) and ts[j + 1] == ts[j] + 1: j += 1
-            a, b = ts[i], ts[j] + 1; marks += dress(P, typ, line, a, b, [F[t][0] for t in range(a, b)], [F[t][1] for t in range(a, b)], -1, (0.0, 0.0)) or []; i = j + 1
+            a, b = ts[i], ts[j] + 1; marks += terrace(P, typ, line, a, b, [F[t][0] for t in range(a, b)], [F[t][1] for t in range(a, b)], -1, (0.0, 0.0)) or []; i = j + 1
     for side, line, a, b, tp, ft in D["runs"]:                # the floor has a body: seen when a wall in front is faded
         M, T, L = place(side, line, a, b); t = a
         while t < b:
@@ -73,14 +98,18 @@ def build(g):
             while e + 1 < b and ft[e + 1 - a] == ft[t - a]: e += 1
             x = sorted((T(16 * t), T(16 * e + 16))); P.box(x[0], x[1], .2, 1.2, low - 30, ft[t - a] - .1, .02, K.body(P), "x", 32, M=M); t = e + 1
     for e in D["exits"]:                                      # floor of the passages
-        if e["stairs"]: continue
+        if e["stairs"] or e.get("open"): continue
         q = e["cells"]; a, b, c, d = 16 * min(k[0] for k in q), 16 * min(k[1] for k in q), 16 * max(k[0] for k in q) + 16, 16 * max(k[1] for k in q) + 16; X1, Y1 = 16 * (X0 + NX), 16 * (Y0 + NY)
-        r = {"N": (a, b - 27, c, b), "W": (a - 27, b, a, d), "E": (X1, b, X1 + 27, d), "S": (a, Y1, c, Y1 + 27)}[e["side"]]; sheet(P, [r], float(e["z"]) - .03, K.cobbles(P), 32.0); P.box(r[0], r[2], -r[3], -r[1], e["z"] - 14, e["z"] - .2, .1, K.joint(P, st))
+        if e["side"] in "ES":                                 # begins where the room ends
+            k = tuple(q[0]); n_ = 0
+            while k not in REG and n_ < 5: k = (k[0] - (e["side"] == "E"), k[1] - (e["side"] == "S")); n_ += 1
+            X1, Y1 = 16 * k[0] + 16, 16 * k[1] + 16
+        r = {"N": (a, b - 27, c, b), "W": (a - 27, b, a, d), "E": (X1, b, X1 + 27, d), "S": (a, Y1, c, Y1 + 27)}[e["side"]]; sheet(P, [r], float(e["z"]) - .03, base(P), sc); P.box(r[0], r[2], -r[3], -r[1], e["z"] - 14, e["z"] - .2, .1, K.joint(P, st))
     if wet:
         s = K.own(P, "flow_crypt", lambda: K.material("flow_crypt", K.Paint(4, 4, (28, 52, 104), 16, .06, 99).c, .1)); W = wet | {(x, y) for x, y in REG if H[(x, y)] * 16 > water and any((x + a, y + b) in wet for a in (-1, 0, 1) for b in (-1, 0, 1))}
         for x, y in W: a, b = 16 * x, -16 * y - 16; P.face([V3((a, b, water)), V3((a + 16, b, water)), V3((a + 16, b + 16, water)), V3((a, b + 16, water))], [(0, 0), (1, 0), (1, 1), (0, 1)], s)
     if pit:                                                   # nothing to be seen down there
-        for a, b, c, d in rects(pit): P.face([V3((16 * a, -16 * d, hole_z)), V3((16 * c, -16 * d, hole_z)), V3((16 * c, -16 * b, hole_z)), V3((16 * a, -16 * b, hole_z))], [(0, 0)] * 4, K.void(P))
+        for a, b, c, d in rects(pit): P.face([V3((16 * a, -16 * d, hole_z)), V3((16 * c, -16 * d, hole_z)), V3((16 * c, -16 * b, hole_z)), V3((16 * a, -16 * b, hole_z))], [(0, 0)] * 4, K.void(P) if ROOM not in (104, 105) else TR.ground(P, "slate"))
     for kind, x, y, z in D["items"]:
         if kind == "rubble": K.rubble(P, x, -y, z, rng)
         elif kind == "bones": K.bones(P, x, -y, z, rng)
@@ -90,6 +119,7 @@ def build(g):
 def skull_at(P, x, y, z, rng):
     import skull
     o = len(P.v); skull.skull(P, V3((0, 0, 0)), 1.0, K.bone(P), K.void(P)); M = Matrix.Translation((x, -y, z + 4.6)) @ Rz(rng.uniform(-.2, 1.4)) @ Matrix.Rotation(-.2, 4, "X"); P.v[o:] = [tuple(M @ V3(v)) for v in P.v[o:]]
+STYLES = {"cellar": "brick", "keep": "keep", "hall": "palace"}; DOORS = {"cellar": 40.0, "keep": 42.0, "hall": 48.0}
 def hall(P, D, marks):
     """the great hall of the crypt (647): ropes along the walkways, the grey beam over the water, two landing stages, water that runs out of the wall"""
     K.fence(P, [(156, 134), (156, 560)], 112.0); K.fence(P, [(156, 134), (218, 134)], 112.0)
@@ -103,4 +133,20 @@ def spout(P, x, y, z):
     P.face([M @ V3((a, -.9, b)) for a, b in A[::-1]][::-1], [(0, 0)] * len(A), v)
     for (a, b), (c, d) in zip(A, A[1:]): P.tube([M @ V3((a, -.9, b)), M @ V3((c, -.9, d))], 1.3, s, 7)
     P.tube([M @ V3((0, -.4, z + 1)), M @ V3((0, -2.4, z - .5)), M @ V3((0, -5.0, z - 6.5))], [2.4, 3.0, 4.2], w, 10)
-EXTRA = {647: hall}
+def tower_stairs(P, D, marks):
+    """104: the upper gallery goes on over the lower one, iron beams carry the stairs"""
+    import town_rooms as TR
+    K.gallery(P, 256, 192, 352, 224, 176.0, TR); K.stringer(P, (225.5, 290, 76), (225.5, 222, 158)); K.stringer(P, (222, 337.5, 78), (306, 337.5, -4))
+def bedroom(P, D, marks):
+    import town_rooms as TR
+    TR.rug(P, "green", 34, 66, 124, 126)
+def hatch(P, D, marks):
+    """93: wooden hood over the stairs that lead down into the training room, steps in the opening"""
+    import town_rooms as TR
+    x0, x1 = 400, 432; K.gallery(P, x0, 290, x1 + 1, 304, 33.0, TR, 16.0); [TR.step(P, x0, 304 + 5.2 * k, x1, 304 + 5.2 * k + 5.2, 12.0 - 5 * k, -6 + 0 * k) for k in range(3)] if False else None
+    [P.board(x0 + .2, x1 - .2, -(304 + 4 * k + 4), -(304 + 4 * k), -4, 13 - 4.5 * (3 - k), "orange", "x", .4) for k in range(4)]
+def red_stairs(P, D, marks):
+    """36: the red stairs of the castle behind the library"""
+    import castle_rooms as CR
+    c = {(x[0], x[1]): x[2] for x in D["cells"]}; CR.carpet(P, c, 0, 129, 82, 175, 238)
+EXTRA = {647: hall, 104: tower_stairs, 108: bedroom, 93: hatch, 36: red_stairs}

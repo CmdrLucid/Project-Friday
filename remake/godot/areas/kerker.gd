@@ -30,7 +30,19 @@ func _build_training() -> Array:
 			pair.append(n)
 		if pair.size() == 2: bowls.append(pair)
 	_show_bowls()
-	return super()
+	var items := super()
+	for h in data.get("hung", []):        # candles, windows, pictures: they fade with their wall
+		var n := _model(assets_base, {"file": h[0]})
+		if n == null:
+			print("kerker: %s is missing" % h[0])
+			continue
+		n.position = _at(h[2], h[3], h[4])
+		n.rotation.y = deg_to_rad(h[5])
+		if h[6] is Array: n.scale = Vector3(h[6][0], h[6][1], h[6][2])
+		else: n.scale = Vector3.ONE * h[6]
+		world.add_child(n)
+		if walls.has(h[1]): walls[h[1]].parts.append_array(_meshes(n))
+	return items
 
 func _solved() -> bool:
 	return str(data.get("riddle", "")) != "" and _flag(data.riddle)
@@ -142,7 +154,7 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 
 func _show_foe(d: Dictionary, now: float) -> void:
 	super(d, now)
-	if d.get("waits", false): d.node.visible = not d.veiled and d.pos.z < float(data.box[4]) + 20.0 and d.pos.x > -32.0
+	if d.get("waits", false): d.node.visible = not d.veiled and d.pos.z < float(data.box[4]) + 20.0 and Rect2(box[0] - 26.0, box[1] - 26.0, box[2] - box[0] + 52.0, box[3] - box[1] + 52.0).has_point(Vector2(d.pos.x, d.pos.y))      # outside the walls nobody is seen
 
 func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	super(d, p)

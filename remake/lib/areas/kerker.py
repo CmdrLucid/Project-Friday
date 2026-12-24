@@ -9,12 +9,21 @@ KIT = {6: "crypt", 15: "keep", 1: "hall", 2: "cellar", 45: "straw", 13: "tower",
 # corner cell, cells east / south, top; what belongs to the outer wall inside this frame: OUT
 CH = (4, 4, 13, 9, 96)
 BOX = {n: CH for n in (652, 654, 655, 656, 657, 658, 659)}
-BOX.update({653: (4, 5, 13, 9, 96), 648: (13, 10, 13, 9, 96), 650: (4, 4, 13, 9, 96), 651: (4, 3, 12, 14, 96), 649: (2, 15, 11, 9, 80), 647: (7, 7, 26, 44, 176), 646: (5, 5, 7, 8, 80),
-    36: (3, 5, 8, 11, 80), 37: (6, 4, 7, 19, 96), 93: (21, 18, 6, 6, 176), 104: (12, 12, 10, 9, 176), 105: (14, 12, 8, 9, 144), 106: (19, 16, 10, 10, 64), 107: (4, 5, 8, 8, 80), 108: (1, 3, 8, 6, 80), 109: (3, 4, 10, 9, 64), 110: (10, 5, 3, 9, 96), 640: (8, 8, 6, 9, 128), 35: (19, 15, 13, 11, 240), 34: (18, 15, 15, 12, 240)})
-OUT = {649: [(2, 15, 8, 21)], 36: [(3, 5, 4, 13), (6, 5, 7, 13)], 107: [(6, 7, 11, 12)], 109: [(4, 5, 12, 12)], 110: [(10, 5, 11, 12)], 37: [(9, 9, 12, 22)]}      # cells x0, y0, x1, y1 that are no room
-PROPS = {}
+BOX.update({653: (4, 5, 13, 9, 96), 648: (13, 10, 13, 9, 96), 650: (4, 4, 13, 9, 96), 651: (4, 3, 12, 14, 96), 649: (2, 15, 11, 9, 80), 647: (7, 7, 26, 44, 176), 646: (5, 5, 7, 7, 80),
+    36: (3, 5, 8, 11, 80), 37: (6, 4, 7, 19, 96), 93: (21, 18, 6, 6, 176), 104: (12, 12, 10, 9, 176), 105: (15, 12, 7, 9, 144), 106: (19, 16, 10, 10, 64), 107: (4, 5, 8, 8, 80), 108: (1, 3, 8, 6, 80), 109: (3, 4, 10, 9, 64), 110: (10, 5, 3, 9, 96), 640: (8, 8, 6, 9, 128), 35: (19, 15, 13, 11, 240), 34: (18, 15, 15, 12, 240)})
+OUT = {649: [(2, 15, 8, 21)], 36: [(3, 5, 4, 13), (6, 5, 7, 13), (5, 5, 5, 11)], 107: [(6, 7, 11, 12)], 109: [(4, 5, 12, 12)], 110: [(10, 5, 11, 12)], 37: [(9, 9, 12, 22)]}      # cells x0, y0, x1, y1 that are no room
+RT, LP = "room_things/", "lamps/"
+CF, TF = "castle_furniture/", "town_furniture/"
+PROPS = {108: [[CF + "Bed_Guard.glb", 40, 64, 0, 90, 1], [CF + "Nightstand.glb", 24, 88, 0, 90, 1], [TF + "Wardrobe.glb", 80, 56, 0, 0, 1]], 93: [["sculptures/Knight.glb", 346, 298, 16, 45, 1]],
+    104: [[TF + "Drawers.glb", 236, 236, -64, 0, 1]] + [["small_things/Barrel.glb", x, y, -64, 0, 1] for x, y in ((206, 240), (268, 234), (286, 240), (276, 254))], 646: [[RT + "Jar_Olive.glb", x, 88, 0, 0, 1] for x in (150, 168, 186)] + [[RT + "Shelf_Plank.glb", 168, 80.5, 40, 0, 1.3]] + [["small_things/Skull.glb", x, 86, 41.6, a, 1] for x, a in ((158, 12), (176, -10))] + [[RT + "Vent_Strip.glb", x, 80.4, 66, 0, 1] for x in (140, 166)] + [[RT + "Vent_Grid.glb", 133, 80.4, 2, 0, 1], ["small_things/Bones.glb", 150, 150, 0, 40, 1], ["small_things/Bones.glb", 110, 176, 0, 120, 1], [LP + "Candle_Dish.glb", 86, 166, 0, 0, 1]]}
+WOOD = {646: [(5, 5, 6, 9)], 104: [(12, 12, 21, 20)], 105: [(14, 12, 21, 20)]}
+OPEN_WAY = {(104, 90), (104, 105)}      # the room simply goes on: no door, no passage      # cells that are wooden steps and galleries
 BOWLS = {648: [(16, 12, 2), (16, 16, 2)], 650: [(6, 6, 2), (6, 10, 2)], 653: [(7, 7, 2), (7, 11, 2)], 651: [(4, 3, 3), (15, 3, 3)]}; BOWLS.update({n: [(7, 6, 2), (7, 10, 2)] for n in (652, 654, 655, 656, 657, 658, 659)})      # the great bowls of fire: cell, height of the floor under them
-LOWER = {647: lambda x, y, h, b: 6 if x == 11 and y in (14, 21, 28) else 2 if h == 3 and (x == 14 or x == 28 or y == 10) else 6 if h == 8 and x < 14 else 7 if h == 8 else h, 651: lambda x, y, h, b: h}      # cells that are only shut in the map, height as drawn
+BANDS = {107: [72], 104: [96], 105: [-16]}      # courses of coping along a wall that is more than one storey high
+DEPTH = {104: -64, 105: -112, 106: -96}      # what lies below the pit
+ON_WALL = {108: [["wall_things/Picture_Small.glb", "N", 42, 48.6, 34, 0, 1]]}      # more things on walls: [file, name of the wall, x, y, z, turn, size]
+TOPS = {36: lambda sd, c: 160 if c[0] > 7 else 80, 651: 104, 649: 88, 646: 88, 104: lambda sd, c: 264 if sd == "N" or c[1] < 14 else 176, 105: 128, 93: 232, 108: 80, 110: 160}      # height of the drawn walls where the crest cannot be read on the picture
+LOWER = {647: lambda x, y, h, b: 6 if x == 11 and y in (14, 21, 28) else 2 if h == 3 and (x == 14 or x == 28 or y == 10) else 6 if h == 8 and x < 14 else 7 if h == 8 else h, 646: lambda x, y, h, b: 0 if x >= 8 and y == 5 else h, 104: lambda x, y, h, b: 1 if x > 15 and y < 14 else h, 108: lambda x, y, h, b: 0}      # cells that are only shut in the map, height as drawn
 RIDDLE = {656: "22.2", 655: "21.0", 654: "21.1", 653: "21.2", 659: "21.3", 658: "21.4", 657: "21.5", 652: "21.6", 648: "21.7", 650: "7.3"}      # the flag that puts them out (CSA_007B DoTileSwap 8, 16); 656: 22.2
 MORE = {647: [["bigtorch", "N", 7, 184, 150, 3]]}      # what no piece finds
 for n_, dx, y_ in [(n, 0, 4) for n in (652, 654, 655, 656, 657, 658, 659)] + [(653, 0, 5), (648, 144, 10)]: MORE[n_] = [["frame", "N", y_, 152 + dx + 16 * k, 72] for k in range(8)]
@@ -23,6 +32,8 @@ DIR = {1: "N", 2: "E", 3: "S", 4: "W"}; WAY = {"N": (0, -1), "E": (1, 0), "S": (
 # piece: room, tile column, tile row, tiles wide, high, share that has to agree, type of the wall; place of the middle inside the piece (px)
 PIECES = {"frame": [(652, 158, 27, 2, 3, .5, "N"), (647, 72, 63, 2, 3, .5, "W")], "tablet": [(652, 141, 30, 4, 4, .7, "W")], "sign": [(652, 146, 28, 2, 3, .6, "W")], "gold": [(652, 137, 36, 2, 3, .6, "W"), (652, 151, 29, 2, 3, .6, "N")], "grate": [(647, 72, 69, 2, 2, .7, "W")],
     "bars": [(39, 114, 33, 3, 4, .7, "W"), (40, 157, 19, 2, 4, .7, "N")]}
+HUNG = {"candle": [(107, 134, 31, 2, 4, .6, "W"), (107, 152, 20, 2, 3, .6, "N")], "slit": [(107, 132, 24, 2, 4, .55, "W"), (107, 148, 19, 2, 4, .55, "N")]}      # tileset 15: hung up as models of their own: file, how far below the middle of the piece its zero lies, off the wall
+MODEL = {"candle": (LP + "Wall_Candles.glb", 9.0, .6), "slit": ("wall_openings/Window_Slit.glb", 15.0, .6)}
 LYING = {"skull": [(647, 146, 24, 2, 2, .7)], "bones": [(647, 144, 27, 2, 2, .7)], "rubble": [(647, 74, 71, 2, 2, .7), (39, 126, 39, 2, 2, .7)]}
 
 def painted(D, R):
@@ -84,7 +95,10 @@ def read(n, out, R, D):
             for c in e["cells"]:
                 while tuple(c) not in reg and len(cs) < 9: c = [c[0] - w[0], c[1] - w[1]]
                 cs.append(c)
+            cs = [next(([c[0] + w[0] * k, c[1] + w[1] * k] for k in (2, 1) if (c[0] + w[0] * k, c[1] + w[1] * k) in reg and H[(c[0] + w[0] * k, c[1] + w[1] * k)] == H[tuple(c)] and (c[0] + w[0] * (k + 1), c[1] + w[1] * (k + 1)) not in reg), c) for c in cs]      # up to the wall
             e["cells"] = cs; e["z"] = 16 * H[tuple(cs[0])]
+    for e in out["exits"]:
+        if (n, e["to"]) in OPEN_WAY: e["open"] = True
     # walls round the room
     tp = D.romrender.tile_cache(planes[0]["tiles"]); g, r, pa, pb, pal = planes
     def crest(x, y, side):
@@ -97,14 +111,15 @@ def read(n, out, R, D):
     for (x, y) in sorted(reg):
         for side, q in (("N", (x, y - 1)), ("S", (x, y + 1)), ("W", (x - 1, y)), ("E", (x + 1, y))):
             if q not in reg: L.setdefault((side, y + (side == "S") if side in "NS" else x + (side == "E")), []).append((x, y))
-    runs = []
+    runs = []; H2 = {k: LOWER[n](*k, h, 0) if n in LOWER else h for k, h in H.items()}
     for (side, line), cs in sorted(L.items()):
-        k = 0 if side in "NS" else 1; cs.sort(key=lambda c: c[k]); run = []; f = getattr(A, "TOPS", {}).get(n)
+        k = 0 if side in "NS" else 1; cs.sort(key=lambda c: c[k]); run = []; f = TOPS.get(n)
         for c in cs + [None]:
-            if c and (not run or c[k] == run[-1][0] + 1) and len(run) < 15:
-                h = 16 * H[c]; z = (max(h + 40, 8 * round(crest(*c, side) / 8)) if f is None else f) if side in "NW" else h + 72; run.append((c[k], min(z, 16 * 16), h)); continue
+            q = None
+            if c: h = 16 * H2[c]; z = ((f(side, c) if callable(f) else f) if f is not None else max(h + 40, 8 * round(crest(*c, side) / 8))) if side in "NW" else h + 72; q = (c[k], min(z, 256), h)
+            if c and (not run or c[k] == run[-1][0] + 1) and len(run) < 15: run.append(q); continue
             if run: tops = [q[1] for q in run]; tops = [max(tops)] * len(tops) if max(tops) - min(tops) < 12 or side in "SE" else tops; runs.append([side, line, run[0][0], run[-1][0] + 1, tops, [q[2] for q in run]])
-            run = [(c[k], min(max(16 * H[c] + 40, 8 * round(crest(*c, side) / 8)) if side in "NW" else 16 * H[c] + 72, 256), 16 * H[c])] if c else []
+            run = [q] if c else []
     most = max([z for q in runs if q[0] in "NW" for z in q[4]])
     for q in runs: q[4] = q[4] if q[0] in "NW" else [min(z, max(most, max(q[5]) + 40)) for z in q[4]]
     out["runs"] = runs
@@ -132,13 +147,13 @@ def read(n, out, R, D):
             if H.get((math.floor(x), math.floor(y))) == h and (best is None or h > best[2]): best = [x, y, h]
         return best
     decor = []; items = []
-    if kit in ("crypt", "keep"):
+    if kit == "crypt":
         for U, V, wide in flames(T):
             if wide > 9: continue                       # the great bowls are things that stand in the room
             q = on_wall(U, V + 4)
-            if q: decor.append(["torch" if kit == "crypt" else "candle", q[0], q[1], round(q[2], 1), round(q[3], 1), q[4]])
-    if kit == "crypt":
-        for kind, ps in PIECES.items():
+            if q: decor.append(["torch", q[0], q[1], round(q[2], 1), round(q[3], 1), q[4]])
+    if kit in ("crypt", "keep"):
+        for kind, ps in (PIECES if kit == "crypt" else HUNG).items():
             for U, V, typ in found(D, T, ps):
                 q = on_wall(U, V, typ)
                 if q and not any(e[0] == kind and e[1:3] == q[:2] and abs(e[3] - q[2]) < 6 and abs(e[4] - q[3]) < 6 for e in decor): decor.append([kind, q[0], q[1], round(q[2], 1), round(q[3], 1), q[4]])
@@ -147,8 +162,14 @@ def read(n, out, R, D):
                 q = on_floor(U, V + 3)
                 if q and not any(math.hypot(16 * q[0] - e[1], 16 * q[1] - e[2]) < 6 for e in items): items.append([kind, round(16 * q[0], 1), round(16 * q[1], 1), 16 * q[2]])
     decor = [q for q in decor if not any(e[0] == q[0] and e[1:3] == q[1:3] and abs(e[3] - q[3]) < 7 and abs(e[4] - q[4]) < 7 for e in MORE.get(n, []))]
+    names = []; seen = {}
+    for r_ in runs: seen[r_[0]] = seen.get(r_[0], 0) + 1; names.append(r_[0] + (str(seen[r_[0]]) if seen[r_[0]] > 1 else ""))
+    hung = []
+    for kind, ty, line, t, z, i in decor:                 # models on the wall, they fade with it
+        if kind in MODEL: f, down, off = MODEL[kind]; hung.append([f, names[i] if i >= 0 else "", t if ty == "N" else 16 * line + off, 16 * line + off if ty == "N" else t, round(z - down, 1), 0 if ty == "N" else 90, 1])
+    out["hung"] = hung + ON_WALL.get(n, []); decor = [q for q in decor if q[0] not in MODEL]
     for q in MORE.get(n, []): decor.append(q[:5] + [next((i for i, r in enumerate(runs) if r[0] == q[1] and r[1] == q[2] and 16 * r[2] <= q[3] < 16 * r[3]), -1)])
-    out["decor"] = decor; out["items"] = items; out["lower"] = [list(q) for q in BOWLS.get(n, [])] + [[x, y, LOWER[n](x, y, h, 0)] for (x, y), h in H.items() if n in LOWER and LOWER[n](x, y, h, 0) != h]; out["bowls"] = [[16 * x + 8, 16 * y + 8, 16 * h] for x, y, h in BOWLS.get(n, [])]; out["riddle"] = RIDDLE.get(n, "")
+    out["decor"] = decor; out["items"] = items; out["lower"] = [list(q) for q in BOWLS.get(n, [])] + [[x, y, LOWER[n](x, y, h, 0)] for (x, y), h in H.items() if n in LOWER and LOWER[n](x, y, h, 0) != h]; out["bowls"] = [[16 * x + 8, 16 * y + 8, 16 * h] for x, y, h in BOWLS.get(n, [])]; out["riddle"] = RIDDLE.get(n, ""); out["bands"] = BANDS.get(n, []); out["depth"] = DEPTH.get(n, -90); out["wood"] = [[x, y] for a, b, c, d in WOOD.get(n, []) for x in range(a, c + 1) for y in range(b, d + 1) if (x, y) in reg]
     # kinds of floor
     def look(x, y, h):
         U, V = 16 * (x - y) + 1184, 8 * (x + y + 24) - 16 * h; n_ = [0, 0, 0]; k = 0
