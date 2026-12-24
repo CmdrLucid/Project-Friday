@@ -206,6 +206,10 @@ func _exits() -> void:
 		elif _dun_built(to):
 			to_dun = to
 			_leave(Areas.scene(to), out)
+		elif FileAccess.file_exists("res://rooms/room%d.json" % to):      # out of a room of dungeon.gd into a house or the castle
+			to_out = 0
+			to_room = to
+			_leave("res://room.tscn", out)
 		elif not told:
 			told = true
 			_say("Hier geht es spaeter weiter (Raum %d)." % to)

@@ -4,9 +4,9 @@ extends "res://route.gd"
 # A thing he can lift is a Dictionary with node, pos, half, tall and act ("" = stands by itself, "held", "flies"); dungeon.gd moves it when it stands.
 const Chest := preload("res://chest.gd")
 const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found EkeEke."}, "life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."}, "key": {"file": "shrine_key/Key.glb", "text": "Found a key."},
-	"gold": {"file": "money_bag/MoneyBag.glb", "text": "Found %d golds."}}
+	"armlet": {"file": "kerker_things/Armlet.glb", "text": "Found the Armlet."}, "gold": {"file": "money_bag/MoneyBag.glb", "text": "Found %d golds."}}
 const GOLDS := {58: 5, 59: 20, 60: 50, 61: 200}      # GoldAmounts $007116
-const CONTENT := {0: "ekeeke", 50: "key", 62: "life_stock"}
+const CONTENT := {0: "ekeeke", 31: "armlet", 50: "key", 62: "life_stock"}
 const ARMS := 15.0                   # from his middle to the thing
 const BEND_LONG := 16.0
 const HANDS_AT := 55.0
@@ -38,7 +38,7 @@ func _add_chest(d: Dictionary, content: int, nr: int) -> void:
 	c.setup(parts[0], parts[1], parts[2], item, was == "empty", was == "open")
 	d.node = c
 	chests.append({"at": d, "box": c, "key": key, "gold": GOLDS.get(content, 0)})
-	texts["found_" + item] = {"t": ITEMS[item].text} if item != "" else {"t": ""}
+	texts["found_" + item] = {"t": ITEMS[item].text} if item != "" else {"t": "The chest is empty."}
 
 func _chest_ahead() -> Dictionary:
 	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 16.0
@@ -84,7 +84,7 @@ func _update_chests() -> void:
 	elif item == "gold":
 		gold += taking.gold
 		_play("gold")
-	else:
+	elif item != "":
 		_bag(item, 1)
 	print("hands: took %s, bag %s, life stocks %d, gold %d" % [item, journey.get("bag", {}), journey.get("life", 0), gold])
 	taking = {}

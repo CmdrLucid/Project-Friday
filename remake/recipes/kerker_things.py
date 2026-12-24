@@ -1,0 +1,43 @@
+"""THINGS OF THE CRYPT AND THE DUNGEON OF MERCATOR (2026-12-24).   python3 remake/tools/build_asset.py kerker_things   ->  kerker_things/Bowl_Fire, Bowl_Cold .glb
+Read on the ROM pictures of rooms 652 (bowls beside the altar, burning and out)."""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "lib"))
+import gameprop as G
+G.start(); G.SMALL = True
+import kerkerkit as K
+from homeprops import Piece
+ONLY = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
+def out(P, marks=()): o = P.build(40); G.export(o, P.name, marks); print("PROP", P.name, len(o.data.polygons))
+for name, lit in (("Bowl_Fire", True), ("Bowl_Cold", False)):
+    if ONLY and name not in ONLY: continue
+    P = Piece(name, 3); f = K.bowl(P, lit); out(P, [("Fire", f, 15.0)] if lit else ())
+import math
+from mathutils import Matrix, Vector as V3
+from joinery import gold, plain, own
+want = lambda n: not ONLY or n in ONLY
+if want("Armlet"):       # golden arm ring of eight curved plates with a green stone, stands up (item picture 31)
+    P = Piece("Armlet", 5); g = gold(P); d = plain(P, "arm_dark", (122, 72, 16), .4, .3, .08, 751); R, N = 6.4, 8
+    for k in range(N):
+        a0, a1 = 2 * math.pi * k / N + .06, 2 * math.pi * (k + 1) / N - .06; rows = []; n = 9; m = 8
+        for i in range(n + 1):
+            t = i / n; a = a0 + (a1 - a0) * t; e = math.sin(math.pi * min(1, .12 + t * .88)) ** .5; w = 2.6 + 1.5 * t; c = V3((R * math.cos(a), 0, R * math.sin(a))); o = V3((math.cos(a), 0, math.sin(a))); rows.append([c + o * (.5 + 1.6 * e * math.cos(b)) + V3((0, w * e * math.sin(b), 0)) for b in [-1.75 + 3.5 * j / m for j in range(m + 1)]])
+        P.grid(rows, [[(j / m, i / n) for j in range(m + 1)] for i in range(n + 1)], g)
+    P.rings([(V3((0, 0, 0)), 1, None)], g, 4) if False else None
+    for y in (-2.2, 0, 2.2): P.tube([V3((R * .97 * math.cos(2 * math.pi * k / 32), y, R * .97 * math.sin(2 * math.pi * k / 32))) for k in range(33)], .8, d, 7)
+    a = -math.pi / 2 + .0; c = V3((0, -4.6, -R + 1.2)); P.blob(V3((0, -3.4, -R - .6)), 2.9, g, (1, .7, 1), 16, 10); P.blob(V3((0, -4.9, -R - .6)), 2.0, plain(P, "arm_green", (16, 176, 64), .08, 0, .03, 752, ((20, 150, 60), .25)), (1, .75, 1.15), 14, 10); P.v = [(x, y, z + 9.4) for x, y, z in P.v]; out(P)
+if want("Fireball"):     # the small fire of the bowls that flies by itself (type 135)
+    P = Piece("Fireball", 6); P.blob((0, 0, 0), 4.2, plain(P, "fire_core", (255, 190, 80), .6, 0, .12, 753, ((255, 150, 30), 2.2)), (1, 1, 1), 16, 10, .16); P.blob((0, 0, 0), 2.6, plain(P, "fire_dark", (96, 26, 8), .9, 0, .1, 754), (1.3, 1.0, 1.35), 12, 8, .25); out(P, [("Fire", V3((0, 0, -3.5)), 14.0)])
+for name in ("Hatch_Shut", "Hatch_Open"):      # the trap door in the floor of the old man's house (667): planks over the stairs into the crypt, open after the night in the castle (flag 20.0)
+    if not want(name): continue
+    P = Piece(name, 8); r = P.rng
+    def lid(M):
+        for k in range(4): a, b = -16 + 8 * k, -8 + 8 * k; P.board(-16.5, 16.5, a + .15, b - .15, .2, 2.2 + r.uniform(-.1, .1), "orange", "x", .4, M=M)
+        for x in (-11, 11): P.board(x - 1.6, x + 1.6, -15.4, 15.4, -1.0, .3, "dark", "y", .3, M=M)
+        P.tube([M @ V3(q) for q in ((9.6, -2.4, 2.2), (9.6, -2.0, 3.6), (9.6, 2.0, 3.6), (9.6, 2.4, 2.2))], .45, K.iron(P), 6)
+    if name == "Hatch_Shut": lid(Matrix.Translation((0, 0, 1.0)))
+    else:
+        P.box(-15, 15, -15, 15, .05, .3, .05, K.void(P), "x", 32)
+        for a, b, c, d in ((-17, 17, 14.6, 17), (-17, 17, -17, -14.6), (-17, -14.6, -14.6, 14.6), (14.6, 17, -14.6, 14.6)): P.board(a, b, c, d, 0, 3.4, "dark", "x" if b - a > d - c else "y", .4)
+        for k in range(3): P.board(-14.4, 14.4, 14.4 - 8.4 * (k + 1), 14.4 - 8.4 * k - .4, .3, 2.9 - 1.1 * k, "orange", "x", .3)      # the first steps go down
+        lid(Matrix.Translation((-17.5, 0, 15.5)) @ Matrix.Rotation(math.radians(-97), 4, "Y"))
+    out(P)

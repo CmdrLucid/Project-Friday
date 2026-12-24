@@ -4,6 +4,7 @@ extends RefCounted
 #   door:x,y     like go, done as soon as he leaves the room
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
+#   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
 #   god          nothing hurts him any more
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
@@ -101,11 +102,18 @@ func tick(g) -> void:
 		"film":
 			film = [arg.get_slice(",", 0), int(arg.get_slice(",", 1)), int(arg.get_slice(",", 2)), 0]
 			_done(g, "")
+		"throw":                          # jumps on the spot and lets go of what he carries
+			_steps(g, Vector2.ZERO, 1 if n < 3 else 3 if n > 7 and n < 11 else 0)
+			if n > 40 and g.grounded: _done(g, "")
+		"slash":                          # one stroke of the sword
+			_steps(g, Vector2.ZERO, 2 if n < 3 else 0)
+			if n > 40: _done(g, "")
 		"wait":
 			_steps(g, Vector2.ZERO, 0)
 			if n >= int(arg): _done(g, "")
 		"kill":
 			for f in g._fighters():
+				if job.contains(":") and f.get("i", -1) != int(arg): continue      # kill:n = only number n of the room
 				if not g._out(f) and not f.get("calm", false) and (not f.has("script") or f.script.is_empty()):
 					f.health = 0
 					g._fell(f)

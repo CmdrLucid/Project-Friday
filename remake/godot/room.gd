@@ -54,6 +54,11 @@ func _place_npc(d: Dictionary, dt: float) -> void:
 var twin := ""
 var version := 0                      # number of the room as it is later in the story (castle.gd)
 var to_room := 0                      # the room behind the stairs he is taking
+const Areas := preload("res://areas.gd")
+var to_dun := -1                      # a room of the inside maps (dungeon.gd) he goes into
+func _rooms() -> String:
+	var b := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
+	return (b if b != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("rooms")
 var chests: Array = []
 var taking: Chest = null
 var hush := 0                         # passes the room music stays quiet for the piece of the chest
@@ -463,6 +468,7 @@ func _build_room(base: String) -> Array:
 	if spec.has("out"):
 		_build_doorway()
 	for e in spec.pieces:
+		if e.has("when") and not _flag(e.when) or e.has("until") and _flag(e.until): continue      # stands there only from / up to a point of the story
 		var n := _put(base, e.file, missing)
 		if n == null: continue
 		n.position = _at(e.x, e.y, e.get("z", 0.0))
@@ -803,6 +809,7 @@ func _pack() -> Dictionary:
 		j.room = 593
 	if to_room != 0:
 		j.room = to_room
+	if to_dun >= 0: j.dun = Areas.variant(_rooms(), to_dun, _flag)
 	if falling: j.fall = [pos.x, pos.y]
 	if spec.has("town"):                  # back into the town outside (route.gd)
 		j.out = int(spec.town)
@@ -816,6 +823,7 @@ func _physics_process(dt: float) -> void:
 	_fall_through()
 	var inside := false
 	for w in ([spec.out] if spec.has("out") else []) + spec.get("ways", []):      # the door, stairs to another room
+		if w.has("flag") and not _flag(w.flag): continue      # shut until then
 		var r: Array = w.rect
 		var z: Array = w.get("z", [-4.0, 8.0])
 		if Rect2(r[0], r[1], r[2], r[3]).has_point(Vector2(pos.x, pos.y)) and pos.z >= z[0] and pos.z <= z[1]:
@@ -823,6 +831,11 @@ func _physics_process(dt: float) -> void:
 			if armed and leaving == "" and walk_left == 0:
 				to_room = int(w.get("room", 0))
 				twin = w.get("twin", "")      # two doors between the same rooms (the galleries of the castle)
+				if w.has("dun"):              # stairs down into a room of dungeon.gd
+					if not Areas.built(_rooms(), int(w.dun)): continue
+					to_dun = int(w.dun)
+					_leave(Areas.scene(to_dun), Vector2(w.dir[0], w.dir[1]))
+					continue
 				_leave("res://room.tscn" if to_room != 0 else w.scene, Vector2(w.dir[0], w.dir[1]))
 	if not inside:
 		armed = true
