@@ -11,8 +11,8 @@ RING = 9; ROM = os.path.expanduser(os.environ.get("R_ROM", "~/Documents/NonSteam
 # things the map cannot tell: room -> extra items (file, x, y, z, yaw, scale) in units, bridge = cells of water that can be walked on
 EXTRA = {425: dict(ridge=.55, bridge=[(x, y) for x in (29, 30) for y in (40, 41, 42)]),      # broken in the original until the bears have mended it: whole here, else nobody comes to Gumi;      # a high cliff is drawn between the upper path and the meadow, but both have the same height in the map: a low edge of rock, else it hides Nigel
          424: dict(gap="w", bridge=[(x, y) for x in (21, 22) for y in (16, 17, 18)], items=[("town_things/Flower_Row.glb", 366, 196, 0, 0, 1), ("town_things/Flower_Patch.glb", 398, 206, 0, 40, 1)])}
-EXTRA[601] = dict(fence=True, sea=0, items=[("game/near/massan_homes/Massan_A.glb", 248, 328, 96, -90, 1), ("game/near/massan_homes/Massan_F.glb", 344, 328, 96, -90, 1), ("game/near/massan_homes/Massan_G.glb", 472, 320, 96, 0, 1),
-    ("game/near/massan_homes/Massan_B.glb", 504, 536, 96, 0, 1), ("game/near/massan_homes/Massan_D.glb", 248, 616, 96, 0, 1)])      # Gumi: the houses of Massan (same tileset), places measured in recipes/proxy_houses_603.py
+EXTRA[601] = dict(fence=True, sea=0, items=[("game/near/massan_homes/Massan_M.glb", 244, 328, 96, -90, 1), ("game/near/massan_homes/Massan_M.glb", 340, 328, 96, -90, 1), ("game/near/massan_homes/Massan_G.glb", 472, 320, 96, 0, 1),
+    ("game/near/massan_homes/Massan_B.glb", 504, 536, 96, 0, 1), ("game/near/massan_homes/Massan_A.glb", 248, 616, 96, 0, 1)])      # Gumi: the houses of Massan (same tileset), places measured in recipes/proxy_houses_603.py; Massan_M = Massan_D mirrored (tools/mirror_glb.py): the two in the north have the door in the left half (user 2026-12-24: 'die Eingaenge liegen neben dem sichtbaren Eingang')
 # ---- towns: boxes of the buildings (file, x0, y0, x1, y1 in units of the height map, z, yaw); the ground under them is level
 def _game(L): return [(f, a - 192, b - 192, c - 192, d - 192, z, w) for f, a, b, c, d, z, w in L]
 H_ = "town_houses/House_%s.glb"; E_ = "mercator_east/House_East_%s.glb"; W_ = "city_wall/City_%s.glb"
@@ -293,7 +293,7 @@ def room(n):
                 q = C.get((cx, cy))
                 if q and q["blk"] and abs(16 * q["h"] - 16 - (z - 1)) < 2: soft.append([cx, cy, q["h"] - 1])
     out = dict(**({"paved": True} if ex.get("paved") else {}), soft=soft, way=way, swamp=n in wet.WALK, skip=wet.SKIP.get(n, []), talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
-    p = os.path.expanduser("~/.landstalker_remake/assets/rooms/out%d.json" % n); json.dump(out, open(p, "w")); K = [v[0] for v in G.values()]
+    p = os.path.expanduser("~/.landstalker_remake/assets/rooms/out%d.json" % n); json.dump(out, open(p, "w")); import find_barred; op = find_barred.fix(n); print("  ground that looked free: %d cells opened, %d bushes at the rim" % op if any(op) else "", end="\n" if any(op) else ""); K = [v[0] for v in G.values()]
     print("outdoor_room %d: lawn %d path %d sand %d water %d rock %d, %d things, %d people, %d enemies, exits %s, place %s" % (n, K.count("g"), K.count("d"), K.count("s"), K.count("w"), K.count("r"), len(items), len(people), len(foes), [(e["to"], e["at"], e["dir"], e["z"]) for e in E], wm)); return out, G, (x0, x1, y0, y1)
 if __name__ == "__main__":
     for a in sys.argv[1:] or ["424"]:

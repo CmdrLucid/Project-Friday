@@ -1639,8 +1639,29 @@ func _update_person(d: Dictionary) -> void:      # route.gd uses it for the peop
 func _place_npc(d: Dictionary, dt: float) -> void:
 	_place_person(d, dt)
 
+# Many stand in the last cell before a wall, 8 units from it; the wide ones (dresses, bears) reached into it (user 2026-12-24: 'Charaktere teils in der Wand').  Drawn a little away from it, their place stays.
+const ROOMY := 12.0
+func _off_wall(p: Vector3, r := ROOMY) -> Vector2:
+	var here = _cell_top(p.x, p.y)
+	if here == null: return Vector2.ZERO
+	var out := Vector2.ZERO
+	for i in 2:
+		var gap := [0.0, 0.0]
+		for s in 2:
+			var step: float = r if s else -r
+			var t = _cell_top(p.x + (step if i == 0 else 0.0), p.y + (step if i == 1 else 0.0))
+			if t == null or t > here + 20.0:
+				var c: float = p.x if i == 0 else p.y
+				gap[s] = r - ((floorf(c / 16.0) + 1.0) * 16.0 - c if s else c - floorf(c / 16.0) * 16.0)
+		if gap[0] > 0.0 and gap[1] <= 0.0: out[i] = gap[0]
+		elif gap[1] > 0.0 and gap[0] <= 0.0: out[i] = -gap[1]
+	return out
+
 func _place_person(d: Dictionary, dt: float) -> void:
 	var p: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())
+	if not d.get("lie", false):
+		var o := _off_wall(p, ROOMY if d.get("height", 32.0) > 20.0 else 9.0)
+		p += Vector3(o.x, o.y, 0)
 	d.node.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
 	d.node.rotation.y = lerp_angle(d.node.rotation.y, d.face, clampf(dt * 8.0, 0.0, 1.0))
 
