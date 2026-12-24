@@ -24,7 +24,7 @@ func _ready() -> void:
 	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
 	if base == "":
 		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
-	for n in ["Sword", "EkeEke", "Idol_Stone", "Key"]:
+	for n in ["Sword", "EkeEke", "Idol_Stone", "Key", "Garlic"]:
 		var img := Image.load_from_file(base.path_join("hud/%s.png" % n))
 		if img:
 			icons[n] = ImageTexture.create_from_image(img)

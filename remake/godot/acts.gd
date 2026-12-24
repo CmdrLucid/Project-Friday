@@ -4,7 +4,7 @@ extends "res://place.gd"
 # Nigel walks 1.5 units per pass here and 2.0 in the original: TEMPO slows everything that moves or waits by the same share, so gaps, timers and balls are as hard as there.
 const TEMPO := 0.75
 const DIRS := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]      # the original's NE SE SW NW
-const PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["massan_contrast/massan_woman/ochre/Massan.glb", 32], 64: ["massan_contrast/massan_villager/gumi/Gumi.glb", 32], 65: ["massan_contrast/massan_child/gumi/Gumi_Kind.glb", 21], 14: ["massan_animals/Dog.glb", 16], 15: ["massan_animals/Chicken.glb", 12],
+var PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["massan_contrast/massan_woman/ochre/Massan.glb", 32], 64: ["massan_contrast/massan_villager/gumi/Gumi.glb", 32], 65: ["massan_contrast/massan_child/gumi/Gumi_Kind.glb", 21], 14: ["massan_animals/Dog.glb", 16], 15: ["massan_animals/Chicken.glb", 12],
 	1: ["game/near/old_man/OldMan.glb", 30], 47: ["massan_contrast/massan_child/Massan_Kind.glb", 21], 49: ["game/near/massan_contrast/massan_woman/Gumi.glb", 32], 66: ["shrine_folk/Fara_Stake.glb", 38], 67: ["shrine_folk/Gumi_Praying.glb", 26],
 	107: ["game/near/townsfolk/Woman_Blond.glb", 32], 79: ["game/near/townsfolk/Woman_Brown.glb", 32], 12: ["game/near/townsfolk/Woman_Red.glb", 32], 11: ["game/near/townsfolk/Man_Red.glb", 32], 50: ["game/near/castle_folk/Soldier.glb", 34], 52: ["game/near/castle_folk/Dexter.glb", 34],
 	110: ["game/near/castle_folk/Arthur.glb", 34], 112: ["game/near/duke/Duke.glb", 34], 133: ["game/near/castle_folk/Zak.glb", 38], 82: ["game/near/ink/Ink.glb", 27], 106: ["game/near/wally/Wally.glb", 33], 111: ["game/near/castle_folk/Kayla_Bath.glb", 20], 81: ["", 16],
@@ -348,8 +348,13 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				d.home = Vector3(d.pos.x, d.pos.y, 0)
 				_act(d, "Stand")
 				return
+			_:
+				if _command(c, d): return         # what only one area needs (areas/<name>.gd)
 		d.pc += 1
 		d.left = -1.0
+
+func _command(_c: Array, _d: Dictionary) -> bool:      # true = not finished in this pass
+	return false
 
 func _playback(_n: int) -> void:          # castle.gd: a way of Nigel's that the original has recorded
 	pass

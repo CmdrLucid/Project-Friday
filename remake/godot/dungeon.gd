@@ -10,6 +10,7 @@ const GATES := [103, 104, 108]
 var fighters := {4: "orc", 5: "orc", 54: "monsters/Mushroom_Green.glb", 60: "slime", 61: "slime"}
 var forms := {53: "nole_things/Raft", 100: "massan_angel/Angel_Statue", 103: "shrine_movers/Iron_Gate", 104: "shrine_movers/Iron_Gate", 108: "shrine_movers/Door_Locked", 19: "shrine_movers/Ball_Small", 20: "shrine_movers/Ball_Large", 21: "shrine_movers/Platform_Drip", 22: "shrine_movers/Crate_Iron",
 	73: "shrine_movers/Spike_Ball_Small", 74: "shrine_movers/Spike_Ball_Large", 76: "shrine_movers/Platform_Wood", 83: "shrine_movers/Block_Great", 84: "shrine_movers/Switch_Square", 85: "shrine_movers/Switch_Round", 89: "shrine_movers/Platform_Earth", 90: "shrine_movers/Platform_Stone", 93: "shrine_movers/Platform_Stone_Large"}
+var key_door := "shrine_movers/Door_Shrine.glb"      # drawn in the wall; an area may have its own
 var walls := {}
 var push_n := 0
 var to_fall := false
@@ -141,7 +142,7 @@ func _build_training() -> Array:
 		for m in _meshes(n):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # the light must not change with the camera
 			walls[part.substr(4)].parts.append(m)
-		if (number == 175 or not data.get("runs", []).is_empty()) and not _meshes(n).is_empty():      # bent: every wall has its own place
+		if (number == 175 or data.style == "mir" or not data.get("runs", []).is_empty()) and not _meshes(n).is_empty():      # bent: every wall has its own place
 			var bb: AABB = _meshes(n)[0].get_aabb()
 			walls[part.substr(4)].at = (_at(0, 0, 0) + bb.position + bb.size / 2.0) / CELL
 	var items := []
@@ -400,7 +401,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	if not forms.has(t):
 		print("dungeon: type %d has no model yet" % t)
 		return
-	var n := _model(base, {"file": "shrine_movers/Door_Shrine.glb" if d.i >= 100 else forms[t] + ".glb"})      # 100 on = a door that is drawn in the wall
+	var n := _model(base, {"file": key_door if d.i >= 100 else forms[t] + ".glb"})      # 100 on = a door that is drawn in the wall
 	if n == null:
 		push_warning("dungeon: missing " + forms[t])
 		return

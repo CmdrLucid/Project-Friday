@@ -216,7 +216,7 @@ func _draw() -> void:
 		put.call(76.5, 53.0, "TIME", Vector2(0.78, 0.82), 5.4)
 		var m := int(float(s.get("time", 0.0)) / 60.0)
 		put.call(135.0, 53.0, "%d:%02d" % [m / 60, m % 60], Vector2(1.0, 1.25))
-		put.call(131.0, 66.0, Saves.place_name(int(s.get("room", 597))))
+		put.call(131.0, 66.0, Saves.place_name(int(s.get("room", 597))) if not s.has("dun") else "Mir Tower")
 		if not on:                           # the hearts go dark with their window
 			draw_rect(Rect2(_at(o.x + 36, o.y + 6), Vector2(101, 17) * u), Color(0.02, 0.01, 0.10, 0.5))
 	Look.window(self, Rect2(_at(17, 177), Vector2(286, 30) * u), u)
