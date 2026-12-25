@@ -21,6 +21,7 @@ PY_EMBED = "https://www.python.org/ftp/python/%s/python-%s-embed-amd64.zip" % (P
 SDL_VERSION = "2.32.10"
 SDL_URL = "https://github.com/libsdl-org/SDL/releases/download/release-%s/SDL2-devel-%s-mingw.tar.gz" % (SDL_VERSION, SDL_VERSION)
 CAPSTONE = "capstone==5.0.6"
+NUMPY = "numpy==2.2.6"          # only with --remake
 MINIZ_VERSION = "3.0.2"   # unzip code of the one-file exe (packaging/launcher_win.c PF_ONEFILE), MIT
 MINIZ_URL = "https://github.com/richgel999/miniz/releases/download/%s/miniz-%s.zip" % (MINIZ_VERSION, MINIZ_VERSION)
 MINIZ_SHA256 = "ada38db0b703a56d3dd6d57bf84a9c5d664921d870d8fea4db153979fb5332c5"
@@ -48,6 +49,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "dist"))
     ap.add_argument("--installer", action="store_true", help="fail when makensis is missing (release builds)")
+    ap.add_argument("--remake", action="store_true", help="also numpy for the ROM tools of the 3D remake (remake/tools: dock_room, furnish, area motifs); off for the classic release (HANDOFF -523)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
 
@@ -133,6 +135,12 @@ def main():
     os.makedirs(sp, exist_ok=True)
     with zipfile.ZipFile(whl) as z:
         z.extractall(sp)
+    if a.remake:                           # numpy for the remake's ROM tools (user 2026-12-25: bundle it for Windows and Linux); its licence goes with it
+        if not glob.glob(os.path.join(wheels, "numpy-*.whl")):
+            subprocess.check_call([sys.executable, "-m", "pip", "download", "--quiet", "--no-deps", "--platform", "win_amd64", "--python-version", "3.13",
+                                   "--only-binary=:all:", "-d", wheels, NUMPY])
+        with zipfile.ZipFile(glob.glob(os.path.join(wheels, "numpy-*.whl"))[0]) as z:
+            z.extractall(sp)
 
     # licences + notices
     lic = os.path.join(pkg, "licenses")

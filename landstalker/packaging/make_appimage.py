@@ -51,6 +51,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "dist"))
     ap.add_argument("--keep-appdir", action="store_true", help="keep the intermediate Project-Friday.AppDir folder")
+    ap.add_argument("--remake", action="store_true", help="also numpy wheels for the ROM tools of the 3D remake; off for the classic release (HANDOFF -523)")
     a = ap.parse_args()
 
     if not (os.environ.get("CI") and os.path.isfile(os.path.join(ROOT, "vendor", "genrecomp", "CMakeLists.txt"))):
@@ -111,6 +112,10 @@ def main():
     wh = os.path.join(share, "vendor", "wheels")
     os.makedirs(wh)
     subprocess.check_call([sys.executable, "-m", "pip", "download", "--quiet", "--no-deps", "-d", wh, "capstone==5.0.6"])
+    if a.remake:                           # numpy for the remake's ROM tools: the system python of the player decides the version, so one wheel per python 3.10 .. 3.13
+        for v in ("3.10", "3.11", "3.12", "3.13"):      # (firstrun unpacks the matching one into its own python folder, as it does with capstone)
+            subprocess.check_call([sys.executable, "-m", "pip", "download", "--quiet", "--no-deps", "--platform", "manylinux2014_x86_64", "--python-version", v,
+                                   "--only-binary=:all:", "-d", wh, "numpy==2.2.6"])
 
     # licences + notices
     lic = os.path.join(app, "usr", "share", "licenses", "project-friday")
