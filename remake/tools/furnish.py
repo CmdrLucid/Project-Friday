@@ -179,6 +179,8 @@ def furnish(n):
     if lifts: J["lift"] = lifts
     if solid: J.setdefault("solid", []); J["solid"] += [[x, y, h] for (x, y), h in solid.items()]
     J["windows"] = []
+    if os.path.exists(os.path.join(OUT, "room%d.json" % n)) and not (os.environ.get("LANDSTALKER_SEED") or "--seed" in sys.argv):      # a room file of ours (user 2026-12-25): edited in remake/godot/rooms, not made again from the ROM
+        print("furnish: room%d.json is a room file of ours: not overwritten (LANDSTALKER_SEED=1 to make it again)" % n); return J
     with open(os.path.join(OUT, "room%d.json" % n), "w") as f:
         head = {k: v for k, v in J.items() if k != "pieces"}; s = json.dumps(head, ensure_ascii=False, indent=1); f.write(s[:-2] + ',\n "pieces": [\n' + ",\n".join("  " + json.dumps(p) for p in pcs) + "]\n}\n")
     print("room %d %-28s %3d pieces, %d people, %d texts, %d wares%s%s" % (n, d["title"], len(pcs), len(J["people"]), len(J["talk"]), len(wares), ", chest " + J["chests"][0]["item"] if chests else "", ", not placed: " + " ".join(lost) if lost else ""))
@@ -209,4 +211,4 @@ def shop(n, J, wares, ce, d):
         S["wares"].append(o)
 
 if __name__ == "__main__":
-    for n in [int(a) for a in sys.argv[1:]] or sorted(ROOMS): furnish(n)
+    for n in [int(a) for a in sys.argv[1:] if a != "--seed"] or sorted(ROOMS): furnish(n)

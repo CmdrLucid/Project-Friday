@@ -33,6 +33,8 @@ TITLE = {607: "The church of Gumi", 608: "The inn of Gumi", 609: "The inn of Gum
 
 def write(n, J):
     J = {k: v for k, v in J.items() if k != "pieces"} | {"pieces": J["pieces"]}; head = {k: v for k, v in J.items() if k != "pieces"}; s = json.dumps(head, ensure_ascii=False, indent=1)
+    if os.path.exists(os.path.join(F.OUT, "room%d.json" % n)) and not (os.environ.get("LANDSTALKER_SEED") or "--seed" in sys.argv):      # a room file of ours (user 2026-12-25)
+        print("furnish_log: room%d.json is a room file of ours: not overwritten (LANDSTALKER_SEED=1 to make it again)" % n); return
     open(os.path.join(F.OUT, "room%d.json" % n), "w").write(s[:-2] + ',\n "pieces": [\n' + ",\n".join("  " + json.dumps(p) for p in J["pieces"]) + "]\n}\n")
 def own(n):
     d = ROOMS[n]; X0, Y0, X1, Y1 = d["inner"]; s, a, b = d["door"]; m = (a + b) / 2
