@@ -151,6 +151,9 @@ def furnish(n):
         cx, cy = X0, Y0 + 64; pcs += [{"file": "massan_household/Angel_Stage.glb", "x": X0 + 8.2, "y": cy, "z": 16, "yaw": 90}, {"file": "massan_angel/Angel_Statue.glb", "x": X0 + 9.5, "y": cy, "z": 32.1, "yaw": 90}, {"file": "town_furniture/Altar.glb", "x": X0 + 40, "y": cy, "z": 16, "yaw": 90}, {"file": "town_furniture/Pew.glb", "x": X0 + 136, "y": Y0 + 8, "yaw": 0}]
         pcs += [{"file": "wall_things/Gold_Crest.glb", "x": X0 + .5, "y": cy + s * 44, "z": 34, "yaw": 90, "wall": "W"} for s in (-1, 1)] + [{"file": "lamps/Candle_Dish.glb", "x": X0 + 12, "y": cy + s * 22, "z": 16.1, "yaw": 90, "size": 1.3} for s in (-1, 1)]
     J["pieces"] = pcs
+    hung = [o for o in pcs if o["file"] == "wall_things/Painting.glb" and "wall" in o]; half = lambda o: 24 * o.get("stretch", [1])[0]      # the narrow picture is found again inside the wide one: two in one plane flickered (51, 59, 103; user 2026-12-25)
+    for o in hung:
+        if half(o) < 24 and any(q is not o and half(q) == 24 and q["yaw"] == o["yaw"] and abs(q["z"] - o["z"]) < 20 and abs(q["x"] - o["x"]) + abs(q["y"] - o["y"]) < 24 + half(o) - 4 and min(abs(q["x"] - o["x"]), abs(q["y"] - o["y"])) < 3 for q in hung): pcs.remove(o)
     if "area" in d: J["runs"] = [[sd, 16 * ln, 16 * a_, 16 * b_ + 16] for sd, ln, a_, b_, *_ in castle.walls(d)]
     # ---- ways
     def rect(o, z0=0):

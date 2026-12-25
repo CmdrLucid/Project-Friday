@@ -689,7 +689,6 @@
   {"file": "wall_things/Painting.glb", "x": 176.6, "y": 271.5, "z": 24.2, "yaw": 90, "wall": "r9", "stretch": [0.68, 1, 1]},
   {"file": "lamps/Lamp_Jewel.glb", "x": 176.6, "y": 228.0, "z": 62.0, "yaw": 90, "wall": "r9"},
   {"file": "lamps/Lamp_Jewel.glb", "x": 176.6, "y": 308.0, "z": 62.0, "yaw": 90, "wall": "r9"},
-  {"file": "wall_things/Painting.glb", "x": 224.6, "y": 495.5, "z": 24.2, "yaw": 90, "wall": "r10", "stretch": [0.68, 1, 1]},
   {"file": "lamps/Brazier.glb", "x": 204, "y": 184, "z": 32, "yaw": 0},
   {"file": "lamps/Brazier.glb", "x": 372, "y": 184, "z": 32, "yaw": 0},
   {"file": "lamps/Brazier_Tall.glb", "x": 248, "y": 520, "z": 0, "yaw": 0},

@@ -128,8 +128,6 @@
   {"file": "castle_furniture/Bed_Castle.glb", "x": 176.0, "y": 40.0, "yaw": 0},
   {"file": "castle_furniture/Sideboard_Low.glb", "x": 24.0, "y": 80.0, "yaw": 90},
   {"file": "castle_furniture/Table_Gold.glb", "x": 152.0, "y": 168.0, "yaw": 0},
-  {"file": "wall_things/Painting.glb", "x": 16.6, "y": 191.5, "z": 8.2, "yaw": 90, "wall": "r3", "stretch": [0.68, 1, 1]},
-  {"file": "wall_things/Painting.glb", "x": 16.6, "y": 175.5, "z": 8.2, "yaw": 90, "wall": "r3", "stretch": [0.68, 1, 1]},
   {"file": "wall_things/Painting.glb", "x": 16.6, "y": 184.0, "z": 8.5, "yaw": 90, "wall": "r3"},
   {"file": "lamps/Brazier_Tall.glb", "x": 200, "y": 26, "z": 0, "yaw": 0}]
 }

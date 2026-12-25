@@ -78,8 +78,8 @@ def floor(n, d):
         if wood and high > base: continue
         z0, z1 = 16.0 * (low - base), 16.0 * (high - base); S = place(s, line, a, b); L = S.L
         hs = [(16 * p - .4, 16 * q + 16.4, 16.0 * (h - low), 16.0 * (h - low) + DOOR[st]) for sd, p, q, l, h, to in d["doors"] if sd == s and l == line and a <= p <= b]
-        if z1 - z0 >= 72 and b - a > 4:                   # below the gallery: a wall like the others
-            wall_on(P, st, S, z1 - z0, hs, z0, (0, 0)); [arch(P, S, t0, t1, z0 + v, st) for t0, t1, u, v in hs]
+        if z1 - z0 >= 72 and b - a > 4:                   # below the gallery: a wall like the others; its top just under the floor above, in one plane the two flickered (59, 2026-12-25)
+            wall_on(P, st, S, z1 - z0 - .3, hs, z0, (0, 0)); [arch(P, S, t0, t1, z0 + v, st) for t0, t1, u, v in hs]
             for t0, t1, u, v in hs:
                 x0, x1 = sorted((S.T(t0), S.T(t1))); dk = plain(P, "passage_dark", (16, 15, 10), 1, 0, .02, 98); [P.box(*q, .1, dk, "x", 32, M=S.M) for q in ((x0 - 4, x0, 4, 26, z0, z0 + v), (x1, x1 + 4, 4, 26, z0, z0 + v), (x0 - 4, x1 + 4, 4, 26, z0 + v, z0 + v + 2), (x0 - 4, x1 + 4, 26, 27, z0, z0 + v))]
             continue
