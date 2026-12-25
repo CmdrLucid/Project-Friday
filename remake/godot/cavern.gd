@@ -8,15 +8,17 @@ var heights: Image
 var g: Node
 var root: Node3D
 var mats: Array = []                   # must know where he and the lens are
-var bowls: Array = []                 # [node, place]: they sink with their rock
-var streams: Array = []               # [node, fall]
+var started := false
 var wander: Array = []                # [light, home, phase]
+var arches: Array = []                # [mesh, wall runs west - east, plane, side of the room, seen]
+var falls: Array = []                 # [node, place on the map]: one right before the lens thins out
 var near_him: OmniLight3D
 
 static func file_of(room: int, assets: String) -> String: return assets.path_join("cavern/dun%d.json" % room)
 static func covers(room: int, assets: String) -> bool: return OS.get_environment("LANDSTALKER_GODOT_CAVE") != "0" and FileAccess.file_exists(file_of(room, assets))
 
 static func _look(room: int, assets: String) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string(file_of(room, assets))).get("look", {})
+static func walk(room: int, assets: String) -> Array: return JSON.parse_string(FileAccess.get_file_as_string(file_of(room, assets))).get("walk", []) if covers(room, assets) else []
 static func keeps(room: int, assets: String) -> bool: return _look(room, assets).get("keep", 0) != 0      # the drawn walls stay
 static func own_water(room: int, assets: String) -> bool: return _look(room, assets).is_empty()            # the lake takes the place of the water of the room
 
@@ -99,26 +101,11 @@ vec3 shine(vec3 p, vec3 n, vec3 c) {      // what comes up from the lake
 	return teal * c * low * low * (0.55 + 0.45 * max(0.0, -n.y + 0.6)) * 1.5 + teal * web(p.xz + p.y * 0.8) * low * low * 0.16;
 }
 float hush(float y) { return mix(1.0, 0.10, smoothstep(120.0, 270.0, y - ground)); }      // up there it is dark
-uniform sampler2D high : filter_linear, repeat_disable;      // r = the rock, g = the same lowered to the floor of the room
+uniform sampler2D high : filter_linear, repeat_disable;
 uniform vec2 zero;
 uniform vec2 span;
 uniform vec4 box;                // of the room
-uniform vec4 down;               // north, west, south, east: 1 = the camera looks from behind that side, its rock lies low.  Nothing here follows his steps (user 2026-12-25: walls that bent away from him were 'trippy')
-float lies(vec2 q) {
-	float inside = max(max(down.x, down.y), max(down.z, down.w));
-	vec4 out_ = smoothstep(vec4(0.0), vec4(40.0), vec4(box.y - q.y, box.x - q.x, q.y - box.w, q.x - box.z));
-	float any_ = max(max(out_.x, out_.y), max(out_.z, out_.w));
-	vec4 k = down * out_;
-	return max(max(max(k.x, k.y), max(k.z, k.w)), inside * (1.0 - any_));
-}
-float height(vec2 q) {
-	vec2 h = textureLod(high, (q - zero) / span, 0.0).rg;
-	return mix(h.r, h.g, lies(q));
-}
-float fallen(vec2 q) {           // how far the rock has gone down here
-	vec2 h = textureLod(high, (q - zero) / span, 0.0).rg;
-	return (h.r - h.g) * lies(q);
-}
+float height(vec2 q) { return textureLod(high, (q - zero) / span, 0.0).r; }      // the rock never moves (user 2026-12-25); the camera comes nearer instead (_keep_out)
 """
 const ROCK := """
 shader_type spatial;
@@ -162,9 +149,6 @@ varying vec3 p;
 varying vec3 nw;
 void vertex() {
 	lay = vec2(-9999.0);
-	vec3 foot = MODEL_MATRIX[3].xyz * 16.0 + vec3(origin.x, -origin.y, origin.z);
-	float tall = length(MODEL_MATRIX[1].xyz) * 16.0;
-	VERTEX *= MODEL_MATRIX[1].y > 0.0 ? clamp(1.0 - fallen(foot.xz) / 24.0, 0.0, 1.0) : 1.0 - lies(foot.xz);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
 	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
 	nw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -227,8 +211,6 @@ uniform vec3 cap_c = vec3(0.58, 0.20, 0.95);
 uniform float glass = 0.0;
 varying float top;
 void vertex() {
-	vec3 foot = MODEL_MATRIX[3].xyz * 16.0 + vec3(origin.x, -origin.y, origin.z);
-	VERTEX *= clamp(1.0 - fallen(foot.xz) / 20.0, 0.0, 1.0);      // what stands on rock that lies low is gone
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
 	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
 	vec3 at = MODEL_MATRIX[3].xyz;
@@ -254,8 +236,6 @@ varying vec3 p;
 varying float hang;
 varying float sway;
 void vertex() {
-	vec3 foot = MODEL_MATRIX[3].xyz * 16.0 + vec3(origin.x, -origin.y, origin.z);
-	VERTEX *= clamp(1.0 - fallen(foot.xz) / 30.0, 0.0, 1.0);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
 	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
 	vec3 at = MODEL_MATRIX[3].xyz;
@@ -275,6 +255,7 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 uniform sampler2D soft_noise : filter_linear_mipmap, repeat_enable;
 uniform float strong = 0.2;
+uniform float lost = 0.18;
 uniform vec3 shaft_c = vec3(0.66, 0.90, 0.95);
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 void fragment() {
@@ -283,7 +264,7 @@ void fragment() {
 	float rays = texture(soft_noise, vec2(UV.x * 5.0 + TIME * 0.004, 0.37)).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
 	float soft = clamp((VERTEX.z - v.z / v.w) * 0.6, 0.0, 1.0);
-	ALBEDO = shaft_c * edge * soft * (0.45 + 0.9 * dust) * (0.35 + 1.1 * smoothstep(0.35, 0.65, rays)) * strong * smoothstep(1.0, 0.72, UV.y) * smoothstep(0.0, 0.18, UV.y) * smoothstep(3.0, 20.0, -VERTEX.z);
+	ALBEDO = shaft_c * edge * soft * (0.45 + 0.9 * dust) * (0.35 + 1.1 * smoothstep(0.35, 0.65, rays)) * strong * smoothstep(1.0, 0.72, UV.y) * smoothstep(0.0, lost, UV.y) * smoothstep(3.0, 20.0, -VERTEX.z);
 }
 """
 const MIST := """
@@ -370,7 +351,7 @@ func prepare(owner_: Node) -> void:
 	g = owner_
 	info = JSON.parse_string(FileAccess.get_file_as_string(file_of(g.number, g.assets_base)))
 	look = info.get("look", {})
-	heights = Image.create_from_data(int(info.w), int(info.h), false, Image.FORMAT_RGH, FileAccess.get_file_as_bytes(file_of(g.number, g.assets_base).replace(".json", ".bin")))
+	heights = Image.create_from_data(int(info.w), int(info.h), false, Image.FORMAT_RH, FileAccess.get_file_as_bytes(file_of(g.number, g.assets_base).replace(".json", ".bin")))
 
 func build(owner_: Node) -> void:
 	prepare(owner_)
@@ -383,10 +364,11 @@ func build(owner_: Node) -> void:
 		_warm_light()
 		return
 	_rock()
-	if look.get("cloud", 0) == 0: _lake()
+	if look.get("cloud", 0) == 0 and info.get("abyss", 0) == 0: _lake()
 	_wisps()
 	_halls()
 	for q in info.falls: _fall(q)
+	for q in info.get("next", []): _neighbour(q)
 	_stones()
 	_mushrooms()
 	_vines()
@@ -400,7 +382,6 @@ func build(owner_: Node) -> void:
 		if n == null: continue
 		root.add_child(n)
 		n.position = g._at(p[0], p[1], p[2])
-		bowls.append([n, p])
 		for l in n.find_children("*", "OmniLight3D", true, false): l.omni_range += 3.5
 		for l in n.get_children(): if "strong" in l: l.strong *= 2.1
 
@@ -448,8 +429,8 @@ func _rock() -> void:
 		for x in range(0, int(info.w), 64):
 			var low := 1e9
 			var top := -1e9
-			for j in range(0, 65, 8):
-				for i in range(0, 65, 8):
+			for j in range(0, 65, 2):
+				for i in range(0, 65, 2):
 					var h := heights.get_pixel(mini(x + i, int(info.w) - 1), mini(y + j, int(info.h) - 1)).r
 					low = minf(low, h)
 					top = maxf(top, h)
@@ -461,6 +442,16 @@ func _rock() -> void:
 			m.custom_aabb = AABB(Vector3(0, low - 70.0 + g.FLOOR, 0), Vector3(256, top - low + 110.0, 256))
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(m)
+
+func _neighbour(q: Array) -> void:       # the room beside this one, where it lies: its floor (people and things come when he is there)
+	var n: Node3D = g._model(g.assets_base, {"file": "dungeon_rooms/Dun%d_Floor.glb" % int(q[0])})
+	if n == null: return
+	root.add_child(n)
+	n.position = g._at(q[1], q[2], q[3])
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in m.mesh.get_surface_count():
+			if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name.begins_with("flow_"): m.set_surface_override_material(i, g._nothing())
 
 func _lake() -> void:                  # the shader of the harbour (flow.gd); no water where a pit of the room goes down
 	var st := SurfaceTool.new()
@@ -497,7 +488,7 @@ func _fall(q: Dictionary) -> void:
 	n.position = g._at(q.x, q.y, info.lake)
 	n.rotation_degrees.y = q.yaw
 	n.scale = Vector3(q.size, (q.top - info.lake) / 338.0, q.size)
-	streams.append([n, q])
+	falls.append([n, Vector2(q.x, q.y)])
 	var l := OmniLight3D.new()         # its foot shines
 	l.light_color = Color(0.45, 0.90, 0.95)
 	l.light_energy = 1.3
@@ -630,6 +621,10 @@ func _shaft(q: Array) -> void:           # light falls through a crack high abov
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var top := Vector3(-70, 330, -60)
+	if look.get("inside", 0) != 0:
+		var h := 120.0
+		for w in info.get("halls", []): h = maxf(h, w.tops.max() - info.get("low", 0.0))
+		top = Vector3(-24, h + 62.0, -20)
 	for i in 20:
 		var a := TAU * i / 20.0
 		var b := TAU * (i + 1) / 20.0
@@ -642,6 +637,7 @@ func _shaft(q: Array) -> void:           # light falls through a crack high abov
 	n.mesh = st.commit()
 	var m := _paint(SHAFT)
 	m.set_shader_parameter("strong", 0.115 * float(q[2]))
+	if look.get("inside", 0) != 0: m.set_shader_parameter("lost", 0.55)
 	if look.has("shaft"): m.set_shader_parameter("shaft_c", _v(look.shaft))
 	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -671,7 +667,7 @@ func _mist() -> void:
 		if look.has("mist"): m.set_shader_parameter("mist_c", _v(look.mist) * (0.55 + 0.17 * k if sky else 1.0))
 		n.material_override = m
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.position = Vector3(info.x + info.w * info.res / 2.0 - g.ORIGIN.x, info.lake + g.FLOOR + ([5.0, 12.0][k] if not sky else k * 13.0), info.y + info.h * info.res / 2.0 - g.ORIGIN.y)
+		n.position = Vector3(info.x + info.w * info.res / 2.0 - g.ORIGIN.x, info.lake + g.FLOOR + ((95.0 + 28.0 * k if info.get("abyss", 0) != 0 else [5.0, 12.0][k]) if not sky else k * 13.0), info.y + info.h * info.res / 2.0 - g.ORIGIN.y)
 		root.add_child(n)
 
 func _roof() -> void:
@@ -792,9 +788,9 @@ func _halls() -> void:                   # the drawn walls end in one straight l
 		if g.walls.has(q.wall): g.walls[q.wall].parts.append(m)      # it goes with its wall when the camera looks from behind
 
 func _arc(q: Dictionary, x: float, lift: float, a: float, top: float, rad: float) -> Vector3:      # a point of the vault over a wall: x along it, a = angle, lift = how far it stands out of the shell
-	var p: float = q.plane + (rad - (rad - lift) * cos(a)) - 1.0
+	var p: float = q.plane + ((rad - (rad - lift) * cos(a)) - 1.0) * (1.0 if q.wall[0] in "NW" else -1.0)
 	var y: float = top + (rad - lift) * sin(a)
-	return g._at(x, p, y) if q.wall.begins_with("N") else g._at(p, x, y)
+	return g._at(x, p, y) if q.wall[0] in "NS" else g._at(p, x, y)
 
 func _shell(st: SurfaceTool, q: Dictionary, x0: float, x1: float, lift: float, top: float, rad: float, until: float) -> void:
 	var steps := 9
@@ -824,48 +820,69 @@ func _vaults() -> void:
 	for q in halls: top = maxf(top, q.tops.max())
 	var temple: bool = look.get("temple", 0) != 0
 	var rad := 96.0
+	var open_ := {}
+	for c in g.data.cells: if not c[3] and c[4] != 7: open_[Vector2i(int(c[0]), int(c[1]))] = true
 	for q in halls:
-		var north: bool = q.wall.begins_with("N")
+		var north: bool = q.wall[0] in "NS"
 		var p: float = q.plane
+		var k_ := 1.0 if q.wall[0] in "NW" else -1.0      # to which side of the wall the room lies
 		var shell := SurfaceTool.new()     # the skin: masonry or plaster
 		var bones := SurfaceTool.new()     # ribs, rails, posts: timber or cut stone
-		for st in [shell, bones]: st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var roof := SurfaceTool.new()      # the vault and its ribs by themselves: they give way when the lens is close under them
+		var ribs := SurfaceTool.new()
+		for st in [shell, bones, roof, ribs]: st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var n: int = q.tops.size()
 		var wide: float = (q.u1 - q.u0) / n
 		var i := 0
+		var gaps := []                     # ways through this wall stay open
+		for e in g.data.exits:
+			if e.side != q.wall[0]: continue
+			var line: float = (e.zone[1] if north else e.zone[0])
+			if absf(line - p) > 70.0: continue
+			var c: float = e.zone[0] if north else e.zone[1]
+			var w: float = e.zone[2] if north else e.zone[3]
+			gaps.append([c - 9.0, c + w + 9.0, float(e.z) + 46.0])
+		var behind: float = minf(p - 8.0, q.back - 1.0) if k_ > 0.0 else maxf(p + 8.0, q.back + 1.0)
 		while i < n:
-			var k := i
-			while k < n and absf(q.tops[k] - q.tops[i]) < 3.0: k += 1
-			if top - q.tops[i] > 3.0: _box(shell, north, q.u0 + i * wide, q.u0 + k * wide, q.tops[i] - 30.0, top, p - 12.0, p - 0.8)
-			i = k
+			var x0: float = q.u0 + i * wide
+			var x1 := x0 + wide
+			var gap = null
+			for e in gaps: if x1 > e[0] and x0 < e[1]: gap = e
+			if top - q.tops[i] > 3.0: _box(shell, north, x0, x1, q.tops[i] - 30.0, top, p - 12.0 * k_, p - 0.8 * k_)
+			if gap == null: _box(shell, north, x0, x1, q.low - 70.0, top, behind - 6.0 * k_, behind)
+			else: _box(shell, north, x0, x1, gap[2], top, behind - 6.0 * k_, behind)
+			i += 1
 		var from: float = q.u0
 		var to: float = q.u1
-		var before := true                 # the wall goes on beyond its ends unless another one is there
-		var after := true
+		var ends := [130.0, 130.0]         # so far the wall goes on beyond its ends: not where another one goes on, not into the room itself
 		for o in halls:
-			if o.wall == q.wall: continue
-			if o.wall[0] == q.wall[0]:
-				if absf(o.u1 - q.u0) < 12.0 and absf(o.plane - p) < 24.0: before = false
-				if absf(o.u0 - q.u1) < 12.0 and absf(o.plane - p) < 24.0: after = false
-			elif absf(o.plane - q.u0) < 24.0 and absf(o.u0 - p) < 24.0: before = false
-		if before:
-			_box(shell, north, from - 130.0, from + 0.5, q.low - 70.0, top, p - 12.0, p - 0.6)
-			from -= 130.0
-		if after:
-			_box(shell, north, to - 0.5, to + 130.0, q.low - 70.0, top, p - 12.0, p - 0.6)
-			to += 130.0
-		_shell(shell, q, from, to, 0.0, top, rad, 1.30)
-		_box(bones, north, from, to, top - 4.0, top + 4.0, p - 4.0, p + 5.0)
-		if temple: _box(bones, north, from, to, top + 4.0, top + 6.5, p - 4.0, p + 7.5)
+			if o.wall == q.wall or o.wall[0] != q.wall[0] or absf(o.plane - p) > 24.0: continue
+			if absf(o.u1 - q.u0) < 12.0: ends[0] = 0.0
+			if absf(o.u0 - q.u1) < 12.0: ends[1] = 0.0
+		for e in 2:
+			var t := 10.0
+			while t < ends[e]:
+				var u: float = q.u0 - t if e == 0 else q.u1 + t
+				for deep in [-6.0, 4.0, 20.0, 40.0]:
+					var at := Vector2(u, p + deep * k_) if north else Vector2(p + deep * k_, u)
+					if open_.has(Vector2i(floori(at.x / 16.0), floori(at.y / 16.0))): ends[e] = maxf(t - 12.0, 0.0)
+				t += 8.0
+		if ends[0] > 1.0: _box(shell, north, from - ends[0], from + 0.5, q.low - 70.0, top, p - 12.0 * k_, p - 0.6 * k_)
+		if ends[1] > 1.0: _box(shell, north, to - 0.5, to + ends[1], q.low - 70.0, top, p - 12.0 * k_, p - 0.6 * k_)
+		from -= ends[0]
+		to += ends[1]
+		_shell(roof, q, from, to, 0.0, top, rad, 1.30)
+		_box(bones, north, from, to, top - 4.0, top + 4.0, p - 4.0 * k_, p + 5.0 * k_)
+		if temple: _box(bones, north, from, to, top + 4.0, top + 6.5, p - 4.0 * k_, p + 7.5 * k_)
 		var x: float = q.u0 + 24.0
-		if before: x -= 144.0
+		while x - 48.0 > from + 5.0: x -= 48.0
 		while x < to - 5.0:
-			_shell(bones, q, x - 4.0, x + 4.0, 6.0, top + 3.0, rad, 1.30)
-			_box(bones, north, x - 6.0, x + 6.0, top - 12.0, top + 5.0, p - 2.0, p + 8.0)      # the corbel it springs from
-			_box(bones, north, x - 4.0, x + 4.0, top - 18.0, top - 12.0, p - 2.0, p + 5.0)
-			if x < q.u0 - 6.0 or x > q.u1 + 6.0: _box(bones, north, x - 5.0, x + 5.0, q.low - 70.0, top, p - 2.0, p + 4.0)      # posts where nothing is drawn any more
+			_shell(ribs, q, x - 4.0, x + 4.0, 6.0, top + 3.0, rad, 1.30)
+			_box(bones, north, x - 6.0, x + 6.0, top - 12.0, top + 5.0, p - 2.0 * k_, p + 8.0 * k_)      # the corbel it springs from
+			_box(bones, north, x - 4.0, x + 4.0, top - 18.0, top - 12.0, p - 2.0 * k_, p + 5.0 * k_)
+			if x < q.u0 - 6.0 or x > q.u1 + 6.0: _box(bones, north, x - 5.0, x + 5.0, q.low - 70.0, top, p - 2.0 * k_, p + 4.0 * k_)      # posts where nothing is drawn any more
 			x += 48.0
-		for part in [[shell, false], [bones, true]]:
+		for part in [[shell, false, false], [bones, true, false], [roof, false, true], [ribs, true, true]]:
 			var m := MeshInstance3D.new()
 			part[0].index()
 			m.mesh = part[0].commit()
@@ -877,12 +894,14 @@ func _vaults() -> void:
 			elif part[1]: mat.set_shader_parameter("dye", _v(look.dye) * 1.25)
 			mat.set_shader_parameter("mossy", 0.0)
 			mat.set_shader_parameter("tint", Vector3.ONE)
+			mat.set_shader_parameter("ground", q.low)
 			mat.set_shader_parameter("high0", top + 12.0)
 			mat.set_shader_parameter("deep_up", 88.0)
 			m.material_override = mat
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(m)
-			if g.walls.has(q.wall): g.walls[q.wall].parts.append(m)
+			if part[2]: arches.append([m, north, p, k_, 1.0])
+			elif g.walls.has(q.wall): g.walls[q.wall].parts.append(m)
 
 func plinth() -> ShaderMaterial:         # the bare sides below a floor: the same masonry, down into the dark
 	var mat := _paint(HALL)
@@ -973,38 +992,50 @@ var told := Vector4(-1, 0, 0, 0)
 func follow() -> void:                   # every picture
 	if g.hero == null or g.cam == null: return
 	near_him.position = g.hero.position + Vector3(6, 40, 14)
-	if look.get("inside", 0) != 0: return
-	var c: Vector3 = g.cam.position * 16.0
-	var lens := Vector2(c.x + g.ORIGIN.x, c.z + g.ORIGIN.y)
-	var past := [info.box[1] - lens.y, info.box[0] - lens.x, lens.y - info.box[3], lens.x - info.box[2]]      # units outside the room
-	var dt: float = g.get_process_delta_time()
-	for k in 4:
-		var from := 6.0 if k < 2 else 150.0      # in the south and east the rock begins far out
-		if past[k] > from: behind[k] = true
-		elif past[k] < from - 40.0: behind[k] = false
-		down[k] = move_toward(down[k], 1.0 if behind[k] else 0.0, dt * 2.2) if told.x >= 0.0 else float(behind[k])
-	if down != told:
-		told = down
-		var soft_ := Vector4(smoothstep(0.0, 1.0, down.x), smoothstep(0.0, 1.0, down.y), smoothstep(0.0, 1.0, down.z), smoothstep(0.0, 1.0, down.w))
-		for m in mats: m.set_shader_parameter("down", soft_)
-		for b in bowls: b[0].position = g._at(b[1][0], b[1][1], b[1][2] - _fallen(b[1][0], b[1][1], soft_))
-		for f in streams:
-			var tall: float = f[1].top - info.lake
-			tall *= 1.0 - _lies(f[1].x, f[1].y, soft_)
-			f[0].visible = tall > 8.0
-			f[0].scale.y = maxf(tall, 1.0) / 338.0
+	if look.get("inside", 0) != 0:
+		var at: Vector3 = g.cam.position * 16.0
+		for a in arches:
+			var deep: float = ((at.z + g.ORIGIN.y if a[1] else at.x + g.ORIGIN.x) - a[2]) * a[3]
+			var want := 1.0 if deep > (118.0 if a[4] < 0.5 else 104.0) else 0.0
+			a[4] = move_toward(a[4], want, g.get_process_delta_time() * 5.0) if started else want
+			a[0].visible = a[4] > 0.01
+			a[0].transparency = 1.0 - smoothstep(0.0, 1.0, a[4])
+		started = true
+		return
+	_keep_out()
+	var c := Vector2(g.cam.position.x * 16.0 + g.ORIGIN.x, g.cam.position.z * 16.0 + g.ORIGIN.y)
+	for f in falls:
+		var clear := 1.0 - smoothstep(60.0, 130.0, c.distance_to(f[1]))
+		if absf(clear - f[0].get_meta("clear", -1.0)) > 0.01:
+			f[0].set_meta("clear", clear)
+			for m in f[0].find_children("*", "GeometryInstance3D", true, false):
+				m.transparency = clear
+				m.visible = clear < 0.98
 	if not wander.is_empty():
 		var now := Time.get_ticks_msec() / 1000.0
 		for w in wander: w[0].position = w[1] + Vector3(sin(now * 0.23 + w[2]) * 26.0, sin(now * 0.9 + w[2] * 2.0) * 4.0, cos(now * 0.17 + w[2] * 1.3) * 26.0)
 
-func _lies(x: float, y: float, d: Vector4) -> float:      # = lies() of the shader
-	var o := [smoothstep(0.0, 40.0, info.box[1] - y), smoothstep(0.0, 40.0, info.box[0] - x), smoothstep(0.0, 40.0, y - info.box[3]), smoothstep(0.0, 40.0, x - info.box[2])]
-	var most := 0.0
-	for k in 4: most = maxf(most, d[k] * o[k])
-	return maxf(most, maxf(maxf(d.x, d.y), maxf(d.z, d.w)) * (1.0 - o.max()))
-func _fallen(x: float, y: float, d: Vector4) -> float:
-	var c := heights.get_pixel(clampi(int((x - info.x) / info.res), 0, int(info.w) - 1), clampi(int((y - info.y) / info.res), 0, int(info.h) - 1))
-	return (c.r - c.g) * _lies(x, y, d)
+var near_by := -1.0                    # metres from him to the lens at the moment
+func _keep_out() -> void:                # the lens never goes into the rock: it comes nearer to him, quickly, and goes back slowly
+	var from: Vector3 = g.target
+	var way: Vector3 = g.cam.position - from
+	var far := way.length()
+	if far < 0.1: return
+	way /= far
+	var free := far
+	var s := 1.4
+	while s < far:
+		var p := (from + way * s) * 16.0
+		if height(p.x + g.ORIGIN.x, p.z + g.ORIGIN.y) > p.y - g.FLOOR - 7.0:
+			free = maxf(s - 0.5, 2.6)
+			break
+		s += 0.2
+	var dt: float = g.get_process_delta_time()
+	if near_by < 0.0: near_by = free
+	elif free < near_by: near_by = lerpf(near_by, free, clampf(dt * 16.0, 0.0, 1.0))
+	else: near_by = lerpf(near_by, free, clampf(dt * 2.6, 0.0, 1.0))
+	near_by = minf(near_by, far)
+	g.cam.position = from + way * near_by
 
 func settings(on: bool) -> void:       # as outdoors (route.gd _lighter): smooth edges for half the price
 	var v := g.get_viewport()

@@ -50,6 +50,9 @@ func _read_room() -> void:
 			floor_kind[k] = 7
 			data.fall = 5
 		cells[k] = [c[2] * 16.0 if floor_kind[k] != 7 else -72.0, int(c[3]) != 0]
+	for q in Cavern.walk(number, _out_path(1).get_base_dir().get_base_dir()):      # drawn floor that was shut in the original
+		cells[Vector2i(int(q[0]), int(q[1]))] = [float(q[2]) * 16.0, false]
+		floor_kind[Vector2i(int(q[0]), int(q[1]))] = 0
 	var out := []
 	for e in data.exits:
 		var q: Array = e.cells
@@ -158,6 +161,11 @@ func _build_training() -> Array:
 					for i in m.mesh.get_surface_count():
 						if m.mesh.surface_get_material(i) != null and gone.any(func(t): return m.mesh.surface_get_material(i).resource_name.begins_with(t)): m.set_surface_override_material(i, _nothing())
 			continue
+		if cave != null and cave.keeps(number, assets_base):      # the dark between the drawn arches of the tower: masonry as well
+			cave.prepare(self)
+			for m in _meshes(n):
+				for i in m.mesh.get_surface_count():
+					if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name == "mir_vault": m.set_surface_override_material(i, cave.plinth())
 		var s: String = part[4]
 		walls[part.substr(4)] = {"parts": [], "seen": 1.0, "to": {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s], "at": (_at(box[0], box[1], 0) if s in ["N", "W"] else _at(box[2], box[3], 0)) / CELL}
 		for m in _meshes(n):

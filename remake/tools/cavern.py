@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """cavern.py ROOM ..   -- a great cave round the rooms of a shrine instead of a black nothing (user 2026-12-25: 'die Dungeons sind eher langweilig .. im Vergleich zu draussen .. sollte atmosphaerisch sein'; trial: waterfall shrine 174 .. 182).
 The floor of the room stays the approved model (stone slabs), every cell of the map keeps its height.  Round it: a lake that glows, behind the room (north, west) wet walls of rock with ledges, falls and dripstones, in front of it (the
-camera stands in the south east) open water with low rocks, far away the other wall.  Writes <assets>/cavern/dun<N>.bin (two float16 a texel of RES units: height, and how it lies while the camera looks from that side) + .json (place, size, lake, falls, stones, mushrooms, shafts of light): LOCAL,
+camera stands in the south east) open water with low rocks, far away the other wall.  Writes <assets>/cavern/dun<N>.bin (float16, RES units a texel) + .json (place, size, lake, falls, stones, mushrooms, shafts of light): LOCAL,
 made from dun<N>.json of the player.  godot/cavern.gd draws it.  Needs numpy, scipy."""
 import json, math, os, random, sys
 import numpy as np
@@ -33,9 +33,22 @@ def look_of(n):
     if 750 <= n <= 784: return "mir"
     return None
 ALL = [n for n in range(785) if look_of(n)]
+# Rooms that lie beside each other on one level share ONE cave (user 2026-12-25: 174 -> 175 'ein Weg ins Leere, und dann geht es 1:1 weiter auf Boden'): room -> where it lies in the common map (cells, units).  Not possible where the rooms of the original lie over each other (180 / 181 / 178)
+GROUPS = [{174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 16)}]
+def group_of(n): return next((g for g in GROUPS if n in g), None)
 def main(n):
+    G = group_of(n)
+    if G and n != min(G): return main(min(G))
     T = LOOKS.get(look_of(n)); LAKE = globals()["LAKE"]
     D = json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % n))); bx, by, bw, bh, _ = D["box"]; C = {(c[0], c[1]): c for c in D["cells"]}; H0 = {}; pit = set(); shut = set()
+    BOX = {n: (bx, by, bw, bh)}
+    if G:
+        E = []
+        for m_, (ox, oy, oz) in G.items():
+            Q = json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))); q = Q["box"]; BOX[m_] = (q[0] + ox, q[1] + oy, q[2], q[3])
+            C.update({(c[0] + ox, c[1] + oy): [c[0] + ox, c[1] + oy, c[2] + oz / 16, c[3], c[4]] for c in Q["cells"]})
+            E += [dict(e, z=e["z"] + oz, own=m_, cells=[[c[0] + ox, c[1] + oy] for c in e["cells"]]) for e in Q["exits"] if e["to"] not in G or int(e.get("stairs", 0))]
+        D = dict(D, exits=E); x_, y_ = min(b[0] for b in BOX.values()), min(b[1] for b in BOX.values()); bw, bh = max(b[0] + b[2] for b in BOX.values()) - x_, max(b[1] + b[3] for b in BOX.values()) - y_; bx, by = x_, y_
     inside = lambda x, y: bx <= x < bx + bw and by <= y < by + bh
     for (x, y), c in C.items():
         if c[4] == 7: pit.add((x, y))
@@ -45,10 +58,12 @@ def main(n):
     if T: low = min(H0.values(), default=0.0); hi = max([16.0 * c[2] for c in C.values() if not c[3]], default=low); LAKE = low - T['low']
     keep = bool(T and T['keep']); far_ = T['far'] if T else 1.0; up_ = low - LAKE - 12 if T else 0.0
     if keep: H0.update({(x, y): low for (x, y), c in C.items() if c[3] and (x, y) in H0})      # blocked cells carry the drawn wall or thing: nothing of ours may stick out there
+    abyss = not T and int(D.get('fall', -1)) >= 0      # one falls from here into the room below: no water, a dark gulf with mist (user 2026-12-25)
+    if abyss: LAKE = -150.0; up_ = 138.0
     ways = []
     for e in D["exits"]:             # the ways out go on: into the rock in the north and west, as a causeway through the water in the south and east
         if int(e.get("stairs", 0)): continue
-        dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; q = e["cells"]; ways.append(dict(side=e["side"], z=float(e["z"]), x=16 * sum(c[0] for c in q) / len(q) + 8, y=16 * sum(c[1] for c in q) / len(q) + 8, wide=16 * len(q)))
+        dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; q = e["cells"]; ways.append(dict(box=BOX[e.get("own", n)], side=e["side"], z=float(e["z"]), x=16 * sum(c[0] for c in q) / len(q) + 8, y=16 * sum(c[1] for c in q) / len(q) + 8, wide=16 * len(q)))
         for c in q:
             for k in range(1, 1 if T and T.get('cloud') else 7): H0.setdefault((c[0] + dx * k, c[1] + dy * k), float(e["z"]))
     x0, y0 = bx - BACK, by - BACK; W, H = bw + BACK + FRONT, bh + BACK + FRONT; S = (H * K, W * K); seed = 1000 + n; f = lambda size, k, *a: fbm(S, size, seed + k, *a)
@@ -60,15 +75,18 @@ def main(n):
     hn = big(np.where(hole, 0, hc))[iy, ix]; X, Y = (xx + .5) * RES + x0 * 16, (yy + .5) * RES + y0 * 16
     # behind = north and west of the room; measured from the box, not from the nearest cell, so the wall is one great bow
     left, over = bx * 16 - X, by * 16 - Y; right, under = X - (bx + bw) * 16, Y - (by + bh) * 16; warp = 26 * f(60, 1); hill, small, pill, bay = f(70, 2), f(14, 3), f(17, 4, 3, .5, True), f(40, 5)
-    deep = np.maximum(left, over) + warp                                      # units into the wall
-    side_ = np.maximum(right * (over > -60), under * (left > -60)); cut = smooth(250, 40, np.maximum(right, under) + 70 * f(80, 11) + .35 * np.maximum(deep, 0))       # the wall runs out beside the room
+    if G:                        # the wall follows the outline of all rooms: rock where the nearest floor lies south or east
+        G_back = ((iy > yy) | (ix > xx)) & ~((iy < yy) & (ix <= xx)) & ~((ix < xx) & (iy <= yy)); G_back = ND.binary_opening(G_back, iterations=2)
+        for q in BOX.values(): G_back &= ~((X > q[0] * 16 - 6) & (X < (q[0] + q[2]) * 16 + 6) & (Y > q[1] * 16 - 6) & (Y < (q[1] + q[3]) * 16 + 6))      # no rock inside a room, its ponds stay open
+    deep = np.where(G_back, dk + .8 * warp, np.minimum(-dk, -1.0)) if G else np.maximum(left, over) + warp                                      # units into the wall
+    side_ = np.maximum(right * (over > -60), under * (left > -60)); cut = smooth(250, 40, np.maximum(right, under) + 70 * f(80, 11) + (0 if G else .35) * np.maximum(deep, 0))       # the wall runs out beside the room
     if T and not keep: deep = np.maximum(left, over) + .22 * warp      # drawn things hang on this wall: it stays near its place
     pool = 34 + 30 * smooth(-.1, .5, f(55, 6))                                # water between the room and the wall, wider and narrower
     gap = smooth(-.15, .25, f(46, 7)); foot = pool * gap                      # .. and here the rock comes right up to the floor
     if T: foot = foot * 0 - 2
     a = deep - foot; tall = 150 + 50 * hill if not T else max(150, hi - low + 110) + 50 * hill; part = .34 + .16 * bay
     wall = tall * (part * smooth(0, 13 + 6 * small, a) + (.62 - part) * smooth(20 + 14 * bay, 40 + 14 * bay, a) + .38 * smooth(62, 120, a)) + 150 * smooth(120, 330, a) + 9 * small + 16 * (pill - .4) * smooth(2, 20, a)
-    if T: wall = np.where(a > 0, up_ * smooth(-4, 6, a) + wall, wall)
+    if up_: wall = np.where(a > 0, up_ * smooth(-4, 6, a) + wall, wall)
     bed = LAKE - 34 + 10 * hill; h = np.where(a > 0, np.maximum(bed, LAKE - 30 + (wall + 30) * cut), bed)
     hewn = bool(T and T.get("hewn"))
     if hewn:                     # behind every wall, bent ones too: what lies north or west of the nearest cell of the room
@@ -80,14 +98,22 @@ def main(n):
     far = np.maximum(right, under) + warp; h = np.maximum(h, LAKE - 40 + ((190 + 60 * hill) * far_ + up_) * smooth(190 if hewn else 380, 330 if hewn else 500, far) + 20 * (pill - .3) * smooth(400, 480, far))      # the other shore
     if T and T.get('cut'): h = np.where(far > 260, low + 420.0, h)
     # rocks in the lake: low before the camera
-    r = random.Random(seed); stones = np.full(S, -1e9); free = np.argwhere((not (T and T.get('cut'))) & (dk > 34) & (h < LAKE - 14) & (far < 330)); front = (right > -40) | (under > -40)
+    r = random.Random(seed); stones = np.full(S, -1e9); free = np.argwhere((not (T and T.get('cut'))) & (dk > 34) & (h < LAKE - 14) & (far < 330)); front = ~G_back if G else (right > -40) | (under > -40)
     for y, x in [free[r.randrange(len(free))] for _ in range(min(60, len(free) // 160))] if len(free) else []:
         rad, hh = r.uniform(7, 26), r.uniform(10, 40); hh = min(hh, max(8, hn[y, x] * .5 + 8)) if front[y, x] else hh; q = int(rad * 2 / RES) + 4; w = (slice(max(0, y - q), y + q), slice(max(0, x - q), x + q)); d = np.hypot(yy[w] - y, xx[w] - x) * RES * (1 + .35 * small[w]) + 5 * (pill[w] - .4)
         stones[w] = np.maximum(stones[w], LAKE - 30 + (30 + hh) * (.6 * (1 - smooth(rad * .7, rad * 1.15, d)) + .4 * (1 - smooth(rad * .3, rad * .7, d))) + 3 * small[w])
     h = np.maximum(h, np.where(dk > 16, stones, -1e9))
     # waterfalls: the rock stands upright behind them, before them is water
     falls = []; tries = []
-    for t in range(400 if not T or T['falls'] else 0):
+    for t in range(400 if G else 0):      # on the edge of one of the rooms
+        qx, qy, qw, qh = r.choice(list(BOX.values()))
+        if r.random() < qw / (qw + qh): x, y, yaw = r.uniform(qx * 16 + 40, (qx + qw) * 16 - 40), qy * 16 - 46, 0
+        else: x, y, yaw = qx * 16 - 46, r.uniform(qy * 16 + 40, (qy + qh) * 16 - 40), 90
+        i, j = min(S[0] - 1, max(0, int((y - y0 * 16) / RES))), min(S[1] - 1, max(0, int((x - x0 * 16) / RES))); w_ = (slice(max(0, i - 12), i + 12), slice(max(0, j - 12), j + 12))
+        if not G_back[w_].mean() > .8 or dk[i, j] < 34 or any(math.hypot(x - q["x"], y - q["y"]) < 200 for q in falls) or any(w["side"] in "NW" and math.hypot(x - w["x"], y - w["y"]) < 110 for w in ways): continue
+        falls.append(dict(x=round(x), y=round(y), yaw=yaw, top=round(low + r.uniform(150, 215)), size=round(r.uniform(.8, 1.35), 2)))
+        if len(falls) >= 4: break
+    for t in range(0 if G else 400 if not T or T['falls'] else 0):
         if r.random() < bw / (bw + bh): x, y, yaw = r.uniform(bx * 16 + 40, (bx + bw) * 16 - 40), by * 16 - 46, 0
         else: x, y, yaw = bx * 16 - 46, r.uniform(by * 16 + 40, (by + bh) * 16 - 40), 90
         if any(math.hypot(x - q["x"], y - q["y"]) < 210 for q in falls) or any(w["side"] in "NW" and math.hypot(x - w["x"], y - w["y"]) < 110 for w in ways): continue
@@ -100,23 +126,27 @@ def main(n):
     # the ways through the wall are gorges, their floor is the floor of the room
     for w in ways:
         if w["side"] not in "NW" or keep: continue
-        al, de = (X - w["x"], by * 16 - Y) if w["side"] == "N" else (Y - w["y"], bx * 16 - X); m = smooth(w["wide"] / 2 + 44, w["wide"] / 2 + 14, np.abs(al)) * (de > -4) * smooth(150, 110, de); h = h * (1 - m) + np.maximum(h, w["z"] + 74 + 10 * small + .5 * np.clip(de, 0, 60)) * m      # rock stands round the arch
+        al, de = (X - w["x"], w["box"][1] * 16 - Y) if w["side"] == "N" else (Y - w["y"], w["box"][0] * 16 - X); m = smooth(w["wide"] / 2 + 44, w["wide"] / 2 + 14, np.abs(al)) * (de > -4) * smooth(150, 110, de); h = h * (1 - m) + np.maximum(h, w["z"] + 74 + 10 * small + .5 * np.clip(de, 0, 60)) * m      # rock stands round the arch
     # rough where it is steep, layers
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); steep = smooth(.6, 1.7, ND.gaussian_filter(slope, 1.4)) * (0 if T and T.get('cut') else 1); h += (f(9, 8, 3) * 6 + f(26, 9, 3, .5, True) * 9) * steep * smooth(6, 18, dk)
     lay = 15.0; q = (h + 8 * bay + 5 * small) / lay; v = q - np.floor(q); step = lay * (np.floor(q) + smooth(.35, .85, v)) - 8 * bay - 5 * small; h = np.where(h > LAKE + 4, h + (step - h) * .7 * steep * smooth(8, 20, dk), h)
     # posts of rock with bowls of fire beside the room: warm light against the cold of the water
-    posts = []; line = [(bx * 16 + k * 118 + 40, by * 16 - 15) for k in range(int((bw * 16 - 40) // 118) + 1)] + [(bx * 16 - 15, by * 16 + k * 118 + 70) for k in range(int((bh * 16 - 60) // 118) + 1)] + [((bx + bw) * 16 + 15, (by + bh) * 16 - 24), (bx * 16 + 24, (by + bh) * 16 + 15), ((bx + bw) * 16 + 15, by * 16 + 40)]
+    posts = []; line = [] and [(bx * 16 + k * 118 + 40, by * 16 - 15) for k in range(int((bw * 16 - 40) // 118) + 1)] + [(bx * 16 - 15, by * 16 + k * 118 + 70) for k in range(int((bh * 16 - 60) // 118) + 1)] + [((bx + bw) * 16 + 15, (by + bh) * 16 - 24), (bx * 16 + 24, (by + bh) * 16 + 15), ((bx + bw) * 16 + 15, by * 16 + 40)]
     if T and not T['posts']: line = []
-    for x, y in line:
+    line = []
+    for w in ways:               # fire only where somebody would set it: a pair beside every way in and out (user: so many stones just right for a torch are not natural)
+        for k in (-1, 1):
+            o_ = k * (w["wide"] / 2 + 17); bx_, by_, bw_, bh_ = w["box"]; line.append({"N": (w["x"] + o_, by_ * 16 - 12), "S": (w["x"] + o_, (by_ + bh_) * 16 + 14), "W": (bx_ * 16 - 12, w["y"] + o_), "E": ((bx_ + bw_) * 16 + 14, w["y"] + o_)}[w["side"]] + (w["z"],))
+    for x, y, z_ in line:
         i, j = min(S[0] - 1, int((y - y0 * 16) / RES)), min(S[1] - 1, int((x - x0 * 16) / RES))
-        if Kn[i, j] or dk[i, j] > 24 or any(math.hypot(x - w["x"], y - w["y"]) < w["wide"] / 2 + 34 for w in ways) or any(math.hypot(x - q["x"], y - q["y"]) < 62 for q in falls): continue
-        top = hn[i, j] + 9; d = np.hypot(X - x, Y - y) * (1 + .12 * small); m = smooth(15, 9, d); h = h * (1 - m) + top * m; posts.append([x, y, round(float(top), 1)])
+        if Kn[i, j] or dk[i, j] > 40 or any(math.hypot(x - q["x"], y - q["y"]) < 62 for q in falls): continue
+        top = z_ + 3; d = np.hypot(X - x, Y - y) * (1 + .12 * small); m = smooth(15, 9, d); h = h * (1 - m) + top * m; posts.append([x, y, round(float(top), 1)])
     # the room itself: under its own floor; pits go down into the dark
     inn = np.where(big(hole) > .5, LAKE - 138.0, big(hc) - (18.0 if keep and _flows(n) else 6.0 if keep else 5.0)); out = smooth(1, 7, dk); h = np.where(Kn, inn, h * out + np.where(big(hole)[iy, ix] > .5, np.minimum(h, LAKE - 48), np.minimum(h, hn - 6)) * (1 - out)); post_ = np.zeros(S, bool)
     for x, y, _ in posts: post_ |= np.hypot(X - x, Y - y) < 17
     h = np.where(~post_ & (dk > 0) & (dk < 60) & front & (h > hn - 4), hn - 4, h)      # nothing before the camera stands higher than the floor beside it
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); at = lambda x, y: (min(S[0] - 1, max(0, int((y - y0 * 16) / RES))), min(S[1] - 1, max(0, int((x - x0 * 16) / RES))))
-    pick = lambda mask, k, apart: _pick(np.argwhere(mask), k, apart / RES, r); place = lambda y, x: (round((x + .5) * RES + x0 * 16, 1), round((y + .5) * RES + y0 * 16, 1)); behind = (left > -30) | (over > -30)
+    pick = lambda mask, k, apart: _pick(np.argwhere(mask), k, apart / RES, r); place = lambda y, x: (round((x + .5) * RES + x0 * 16, 1), round((y + .5) * RES + y0 * 16, 1)); behind = G_back if G else (left > -30) | (over > -30)
     near_ = (dk > 8) & (dk < 210); glow = [[*place(y, x), round(float(h[y, x]), 1), r.randint(0, 359), round(r.uniform(.7, 1.5), 2)] for y, x in pick(near_ & (slope < .55) & (h > LAKE + 3) & (h < low + 190) & (~front | (h < hn + 6)), T['glow'] if T else 46, 26)]
     up = [[*place(y, x), round(float(h[y, x]) - 4, 1), r.randint(0, 359), round(r.uniform(7, 16), 1), round(r.uniform(22, 78), 1)] for y, x in pick((dk > 26) & (dk < 330) & (slope < .8) & behind & (not (T and T.get('cut'))) & (h > LAKE - 30) & (h < low + 150), 60, 24)] if not keep else []
     up += [[*place(y, x), round(float(h[y, x]) - 4, 1), r.randint(0, 359), round(r.uniform(6, 12), 1), round(r.uniform(12, 30), 1)] for y, x in pick((dk > 50) & (dk < 330) & front & ~behind & (not (T and T.get('cut'))) & (h > LAKE - 60) & (h < LAKE + 8), 26, 34)]
@@ -137,9 +167,7 @@ def main(n):
             x, y = r.uniform(bx * 16 - 200, (bx + bw) * 16 + 160), r.uniform(by * 16 - 200, (by + bh) * 16 + 160); a_, b_ = at(x, y)
             if dk[a_, b_] > 40 and all(math.hypot(x - q[0], y - q[1]) > 120 for q in wisps): wisps.append([round(x), round(y), round(max(LAKE + 16, low - 40) + r.uniform(0, 60 if T.get('cut') else 24))])
         more = dict(look=T, name=look_of(n), low=low, hi=hi, wisps=wisps)
-    lake = ["".join("." if hole[y, x] or ND_near(hole, y, x) else "~" for x in range(W)) for y in range(H)]
-    o = os.path.join(ASSETS, "cavern"); os.makedirs(o, exist_ok=True); hold = np.where(Kn, h, np.minimum(h, np.maximum(hn - 3 - 3.0 * np.maximum(0, dk - 12), LAKE - 26)));      # how the rock lies when the camera stands behind it
-    np.dstack([h, hold]).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % n))
+    lake = ["".join("." if abyss or hole[y, x] or ND_near(hole, y, x) else "~" for x in range(W)) for y in range(H)]
     if keep:
         more["halls"] = _halls(n); vines = [v for v in vines if v[2] > D["box"][4] + 40] if hewn else vines; top_ = max([t for q in more["halls"] for t in q["tops"]], default=0)
         for q in more["halls"]:          # growth that hangs over the cornice, where the drawn wall is as high as that
@@ -147,15 +175,55 @@ def main(n):
             while T["vines"] and u < q["u1"] - 14:
                 if q["tops"][min(len(q["tops"]) - 1, int((u - q["u0"]) / 8))] > top_ - 20: a_ = q["wall"][0] == "N"; vines.append([round(u if a_ else q["plane"] + 9, 1), round(q["plane"] + 9 if a_ else u, 1), round(top_ + 8, 1), 0 if a_ else 90, round(r.uniform(16, 44), 1)])
                 u += r.uniform(55, 150) * (1 if T["vines"] > 50 else 1.8)
-    json.dump(dict(more, res=RES, x=x0 * 16, y=y0 * 16, w=S[1], h=S[0], lake=LAKE, water=lake, falls=falls, glow=glow, up=up, down=down, vines=vines, shafts=shaft, posts=posts, ways=ways, box=[bx * 16, by * 16, (bx + bw) * 16, (by + bh) * 16]), open(os.path.join(o, "dun%d.json" % n), "w"))
+    o = os.path.join(ASSETS, "cavern"); os.makedirs(o, exist_ok=True)
+    for w in ways: w["box"] = list(w["box"])
+    for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():      # the same cave, seen from each of its rooms
+        ux, uy = ox * 16, oy * 16; at_ = lambda l, *z: [[round(q[0] - ux, 1), round(q[1] - uy, 1)] + [round(q[2] - oz, 1)] * bool(z) + q[2 + bool(z):] for q in l]
+        J = dict(more, abyss=int(abyss), res=RES, x=x0 * 16 - ux, y=y0 * 16 - uy, w=S[1], h=S[0], lake=LAKE - oz, water=lake, falls=[dict(q, x=q["x"] - ux, y=q["y"] - uy, top=q["top"] - oz) for q in falls], glow=at_(glow, 1), up=at_(up, 1), down=at_(down, 1), vines=at_(vines, 1), shafts=at_(shaft), posts=at_(posts, 1),
+                 box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], next=[[k, v[0] * 16 - ux, v[1] * 16 - uy, v[2] - oz] for k, v in (G or {}).items() if k != m_])
+        if not keep: J["walk"] = _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))))
+        (h - oz).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % m_)); json.dump(J, open(os.path.join(o, "dun%d.json" % m_), "w"))
+    print("  opened %d drawn cells" % len(more.get("walk", []))) if more.get("walk") else None
     print("cavern %d: %d x %d texels, heights %.0f .. %.0f, falls %d, mushrooms %d, dripstones %d + %d, vines %d, ways %d, fires %d" % (n, S[1], S[0], h.min(), h.max(), len(falls), len(glow), len(up), len(down), len(vines), len(ways), len(posts)))
     if os.environ.get("SHOW"):
         from PIL import Image
         li = np.clip(.62 + (-gx - gy) * .3 / np.sqrt(1 + slope ** 2), .15, 1.2)[..., None]; col = np.where((h < LAKE)[..., None], np.array([20, 110, 130]), np.array([120, 140, 120])); col = np.where((Kn)[..., None], np.array([210, 200, 160]), col); Image.fromarray(np.clip(col * li, 0, 255).astype(np.uint8)).save(os.environ["SHOW"] % n)
+def _drawn(n, D):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
+    import struct
+    f = os.path.join(ASSETS, "dungeon_rooms", "Dun%d_Floor.glb" % n)
+    if not os.path.exists(f): return []
+    b = open(f, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); B = b[28 + l:]; C = {(c[0], c[1]): c for c in D["cells"]}; top = {}
+    def arr(i, ty, k):
+        a = j["accessors"][i]; v = j["bufferViews"][a["bufferView"]]; o = v.get("byteOffset", 0) + a.get("byteOffset", 0); w = np.dtype(ty).itemsize * k; st = v.get("byteStride", w)
+        return np.frombuffer(B, np.uint8)[o:o + st * (a["count"] - 1) + w] if st == w else np.concatenate([np.frombuffer(B, np.uint8)[o + st * q:o + st * q + w] for q in range(a["count"])]), a["count"]
+    for nd in j["nodes"]:
+        if "mesh" not in nd or "scale" in nd or "rotation" in nd: continue
+        for p in j["meshes"][nd["mesh"]]["primitives"]:
+            name = j["materials"][p["material"]]["name"] if "material" in p else ""
+            if name.startswith("flow") or "gold" in name or "indices" not in p: continue
+            raw, k = arr(p["attributes"]["POSITION"], "<f4", 3); P = raw.reshape(k, 12).copy().view("<f4").reshape(-1, 3) + np.array(nd.get("translation", [0, 0, 0]))
+            ty = {5121: "<u1", 5123: "<u2", 5125: "<u4"}[j["accessors"][p["indices"]]["componentType"]]; raw, k = arr(p["indices"], ty, 1); I = raw.copy().view(ty).reshape(-1, 3); T = P[I.astype(int)]
+            N = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); L = np.linalg.norm(N, axis=1) + 1e-9
+            for t in T[np.abs(N[:, 1]) / L > .9]:      # points every 2 units on it
+                x0, x1, z0, z1 = t[:, 0].min(), t[:, 0].max(), t[:, 2].min(), t[:, 2].max(); xs = np.arange(math.ceil((x0 - 1) / 2) * 2 + 1, x1, 2.0); zs = np.arange(math.ceil((z0 - 1) / 2) * 2 + 1, z1, 2.0)
+                if not len(xs) or not len(zs): continue
+                X, Z = np.meshgrid(xs, zs); a, b_, c = t; d = (b_[2] - c[2]) * (a[0] - c[0]) + (c[0] - b_[0]) * (a[2] - c[2])
+                if abs(d) < 1e-6: continue
+                u = ((b_[2] - c[2]) * (X - c[0]) + (c[0] - b_[0]) * (Z - c[2])) / d; v = ((c[2] - a[2]) * (X - c[0]) + (a[0] - c[0]) * (Z - c[2])) / d; m = (u >= -.01) & (v >= -.01) & (u + v <= 1.01); Y = u * a[1] + v * b_[1] + (1 - u - v) * c[1]
+                for x, z, y in zip(X[m], Z[m], Y[m]): top[(int(x), int(z))] = max(top.get((int(x), int(z)), -999), float(y))
+    full = {}
+    for (x, y), c in C.items():
+        if not c[3]: continue
+        q = [top.get((16 * x + i, 16 * y + k), -999) for i in range(1, 16, 2) for k in range(1, 16, 2)]; med = sorted(q)[len(q) // 2]; lev = round(med / 16)
+        if abs(med - 16 * lev) < 4 and sum(abs(v - 16 * lev) < 5 for v in q) >= .90 * len(q): full[(x, y)] = lev
+    out = []; edge = {(x, y): c[2] for (x, y), c in C.items() if not c[3] and c[4] == 0}
+    for _ in range(3):
+        new = {q: h for q, h in full.items() if q not in edge and any(edge.get((q[0] + a, q[1] + b)) == h for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}; edge.update(new); out += [[x, y, h] for (x, y), h in new.items()]
+    return out
 def _halls(n):      # what is built on top of the drawn walls in the north and west, measured from their models: per wall the plane, where it begins and ends, how high it is in every 8 units (steps and gaps are bricked up to one line)
     import struct
     out = []
-    for s in "NW":
+    for s in "NWSE":
         for k in [""] + [str(i) for i in range(2, 9)]:
             f = os.path.join(ASSETS, "dungeon_rooms", "Dun%d_Wall%s%s.glb" % (n, s, k))
             if not os.path.exists(f): continue
@@ -168,13 +236,13 @@ def _halls(n):      # what is built on top of the drawn walls in the north and w
                     if not any(q in name for q in ("brick", "timber", "plaster", "block", "coping", "small")): continue
                     pts.append(np.frombuffer(B, np.uint8)[o:o + st * a["count"]].reshape(a["count"], -1)[:, :12].copy().view("<f4").reshape(-1, 3) + np.array(nd.get("translation", [0, 0, 0])))
             if not pts: continue
-            P = np.concatenate(pts); u, pl = (P[:, 0], P[:, 2]) if s == "N" else (P[:, 2], P[:, 0]); y = P[:, 1]; u0, u1 = float(u.min()), float(u.max()); m = max(1, int(round((u1 - u0) / 8))); tops = []
+            P = np.concatenate(pts); u, pl = (P[:, 0], P[:, 2]) if s in "NS" else (P[:, 2], P[:, 0]); y = P[:, 1]; u0, u1 = float(u.min()), float(u.max()); m = max(1, int(round((u1 - u0) / 8))); tops = []
             if u1 - u0 < 20: continue
             for i in range(m):
                 q = (u >= u0 + i * (u1 - u0) / m - 9) & (u <= u0 + (i + 1) * (u1 - u0) / m + 9); tops.append(round(float(y[q].max()), 1) if q.any() else None)
             last = float(y.min())
             for i, t in enumerate(tops): last = tops[i] = last if t is None else t
-            hi = y > np.percentile(y, 40); out.append(dict(wall=s + k, u0=round(u0, 1), u1=round(u1, 1), plane=round(float(np.percentile(pl[hi], 50)), 1), back=round(float(pl.min()), 1), low=round(float(y.min()), 1), tops=tops))
+            hi = y > np.percentile(y, 40); out.append(dict(wall=s + k, u0=round(u0, 1), u1=round(u1, 1), plane=round(float(np.percentile(pl[hi], 50)), 1), back=round(float(pl.min() if s in 'NW' else pl.max()), 1), low=round(float(y.min()), 1), tops=tops))
     return out
 def _flows(n):      # has the floor water of its own?  then the rock below keeps away from it (the water shader foams where it is shallow)
     f = os.path.join(ASSETS, "dungeon_rooms", "Dun%d_Floor.glb" % n)
