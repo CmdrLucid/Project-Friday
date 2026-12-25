@@ -103,6 +103,7 @@ def main():
                 copy(p, os.path.join(pkg, "tools", sub, f))
     shutil.copytree(os.path.join(ROOT, "vendor", "genrecomp"), os.path.join(pkg, "vendor", "genrecomp"))
     shutil.copytree(zig_win, os.path.join(pkg, "vendor", "zig"))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import zig_trim; zig_trim.trim(os.path.join(pkg, "vendor", "zig"), "windows")      # BSD / WASI / exotic CPUs out, Windows / Linux (Android) / macOS stay (user 2026-12-25)
 
     # SDL2 MinGW development files: headers, import / main libraries, SDL2.dll, licence
     with tarfile.open(sdl_tar) as t:

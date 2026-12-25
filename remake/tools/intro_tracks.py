@@ -2,6 +2,7 @@
 """intro_tracks.py -> ~/.landstalker_remake/assets/rooms/intro.json + music/intro.wav (LOCAL, read from the user's running game, never in git): the opening of the original (rooms 139 .. 143) written down frame by frame:
 where every figure stands, which way it looks, when each message begins, when the picture fades, and the sound of the whole opening.  godot/intro.gd plays it with our figures in our rooms, so every step and note fits.
 Needs a recording that starts a new game (R_KEYS, R_SAVE = the save it was made with); about three minutes."""
+# R_OWN_SONGS=1 records with the own songs of the Mods folder (LANDSTALKER_MUSICMOD); default 0 = the original music, as a player gets it (user 2026-12-25)
 import json, os, struct, subprocess, sys, time, glob, wave
 import numpy as np
 H = os.path.expanduser("~"); ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker"); ROM = os.environ.get("R_ROM", H + "/Documents/NonSteamGames/landstalker/landstalker.md"); KEYS = os.environ.get("R_KEYS", ROOT + "/docs/replays/new_game_intro_shrine_cave.txt")
@@ -66,7 +67,7 @@ def pack():
     print("intro_tracks: %d KB, %d lines, captions %s" % (os.path.getsize(OUT + "rooms/intro.json") // 1024, len(out["says"]), [c[2:] for c in out["captions"]]))
 def main():
     if "pack" in sys.argv: return pack()
-    d = TMP + "/d"; os.makedirs(d, exist_ok=True); [os.remove(f) for f in glob.glob(d + "/*")]; open(TMP + "/s.srm", "wb").write(open(SAVE, "rb").read()); env = dict(os.environ, LANDSTALKER_SAVE=TMP + "/s.srm", GENRECOMP_INPUTSCRIPT=KEYS, LANDSTALKER_WAV=TMP + "/a.wav", GENRECOMP_DUMPRANGE="%d:%d" % (A, B), LANDSTALKER_VOL_MUSIC="100", LANDSTALKER_VOL_SFX="100")
+    d = TMP + "/d"; os.makedirs(d, exist_ok=True); [os.remove(f) for f in glob.glob(d + "/*")]; open(TMP + "/s.srm", "wb").write(open(SAVE, "rb").read()); env = dict(os.environ, LANDSTALKER_MUSICMOD=os.environ.get("R_OWN_SONGS", "0"), LANDSTALKER_SAVE=TMP + "/s.srm", GENRECOMP_INPUTSCRIPT=KEYS, LANDSTALKER_WAV=TMP + "/a.wav", GENRECOMP_DUMPRANGE="%d:%d" % (A, B), LANDSTALKER_VOL_MUSIC="100", LANDSTALKER_VOL_SFX="100")
     p = subprocess.Popen([ROOT + "/build/landstalker", "--headless", "--frames", str(B + 5), "--ram-dump", d + ":1", ROM], env=env, stdout=open(TMP + "/log.txt", "w"), stderr=subprocess.STDOUT); T = {}
     while True:
         over = p.poll() is not None; fs = sorted(glob.glob(d + "/*.bin")); fs = fs if over else fs[:-2]
@@ -77,7 +78,7 @@ def main():
         if len(T) % 500 < len(fs): print("intro_tracks: frame", max(T, default=0), flush=True)
         if over: break
         time.sleep(.5)
-    env2 = dict(os.environ, LANDSTALKER_SAVE=TMP + "/s2.srm", GENRECOMP_INPUTSCRIPT=KEYS, LANDSTALKER_WAV=TMP + "/b.wav", LANDSTALKER_VOL_MUSIC="0", LANDSTALKER_VOL_SFX="100"); open(TMP + "/s2.srm", "wb").write(open(SAVE, "rb").read())      # once more, only the effects
+    env2 = dict(os.environ, LANDSTALKER_MUSICMOD=os.environ.get("R_OWN_SONGS", "0"), LANDSTALKER_SAVE=TMP + "/s2.srm", GENRECOMP_INPUTSCRIPT=KEYS, LANDSTALKER_WAV=TMP + "/b.wav", LANDSTALKER_VOL_MUSIC="0", LANDSTALKER_VOL_SFX="100"); open(TMP + "/s2.srm", "wb").write(open(SAVE, "rb").read())      # once more, only the effects
     subprocess.run([ROOT + "/build/landstalker", "--headless", "--frames", str(B + 5), ROM], env=env2, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     json.dump(T, open(TMP + "/roh.json", "w")); print("intro_tracks: %d frames, rooms" % len(T), sorted({t["room"] for t in T.values()})); pack()
 if __name__ == "__main__": main()

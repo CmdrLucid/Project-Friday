@@ -92,6 +92,7 @@ def main():
                 copy(p, os.path.join(share, "tools", sub, f))
     shutil.copytree(os.path.join(ROOT, "vendor", "genrecomp"), os.path.join(share, "vendor", "genrecomp"))
     shutil.copytree(zig, os.path.join(share, "vendor", "zig"), symlinks=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import zig_trim; zig_trim.trim(os.path.join(share, "vendor", "zig"), "linux")      # headers of other systems out, Linux / ARM (Android) / macOS stay (user 2026-12-25)
     # librashader (RetroArch slang shaders, MPL-2.0; tools/get_librashader.sh fetched it into .deps/librashader): firstrun.py copies it next to the game
     lra = os.path.join(ROOT, ".deps", "librashader", "librashader.so")
     if not os.path.isfile(lra): sys.exit("librashader missing: run tools/get_librashader.sh first (RetroArch shaders of the release)")

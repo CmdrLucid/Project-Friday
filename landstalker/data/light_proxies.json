@@ -639,7 +639,7 @@
           24,
           23
         ],
-        "file": "proxies/brazier_52.obj",
+        "file": "proxies/brazier_51.obj",
         "surface": true,
         "floor": 128,
         "carrier": {
@@ -660,7 +660,7 @@
           27,
           44
         ],
-        "file": "proxies/brazier_52_1.obj",
+        "file": "proxies/brazier_51_1.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -681,7 +681,7 @@
           32,
           44
         ],
-        "file": "proxies/brazier_52_2.obj",
+        "file": "proxies/brazier_51_2.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -702,7 +702,7 @@
           35,
           23
         ],
-        "file": "proxies/brazier_52_3.obj",
+        "file": "proxies/brazier_51_3.obj",
         "surface": true,
         "floor": 128,
         "carrier": {
@@ -725,7 +725,7 @@
           24,
           23
         ],
-        "file": "proxies/brazier_53.obj",
+        "file": "proxies/brazier_51.obj",
         "surface": true,
         "floor": 128,
         "carrier": {
@@ -746,7 +746,7 @@
           27,
           44
         ],
-        "file": "proxies/brazier_53_1.obj",
+        "file": "proxies/brazier_51_1.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -767,7 +767,7 @@
           32,
           44
         ],
-        "file": "proxies/brazier_53_2.obj",
+        "file": "proxies/brazier_51_2.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -788,7 +788,7 @@
           35,
           23
         ],
-        "file": "proxies/brazier_53_3.obj",
+        "file": "proxies/brazier_51_3.obj",
         "surface": true,
         "floor": 128,
         "carrier": {
@@ -811,7 +811,7 @@
           24,
           23
         ],
-        "file": "proxies/brazier_54.obj",
+        "file": "proxies/brazier_51.obj",
         "surface": true,
         "floor": 128,
         "carrier": {
@@ -832,7 +832,7 @@
           27,
           44
         ],
-        "file": "proxies/brazier_54_1.obj",
+        "file": "proxies/brazier_51_1.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -853,7 +853,7 @@
           32,
           44
         ],
-        "file": "proxies/brazier_54_2.obj",
+        "file": "proxies/brazier_51_2.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -874,7 +874,7 @@
           35,
           23
         ],
-        "file": "proxies/brazier_54_3.obj",
+        "file": "proxies/brazier_51_3.obj",
         "surface": true,
         "floor": 128,
         "carrier": {
@@ -984,7 +984,7 @@
           29,
           24
         ],
-        "file": "proxies/brazier_56.obj",
+        "file": "proxies/brazier_55.obj",
         "surface": true,
         "floor": 0,
         "carrier": {
@@ -1005,7 +1005,7 @@
           42,
           24
         ],
-        "file": "proxies/brazier_56_1.obj",
+        "file": "proxies/brazier_55_1.obj",
         "surface": true,
         "floor": 0,
         "carrier": {
@@ -1026,7 +1026,7 @@
           49,
           15
         ],
-        "file": "proxies/brazier_56_2.obj",
+        "file": "proxies/brazier_55_2.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -1060,7 +1060,7 @@
           29,
           24
         ],
-        "file": "proxies/brazier_57.obj",
+        "file": "proxies/brazier_55.obj",
         "surface": true,
         "floor": 0,
         "carrier": {
@@ -1081,7 +1081,7 @@
           42,
           24
         ],
-        "file": "proxies/brazier_57_1.obj",
+        "file": "proxies/brazier_55_1.obj",
         "surface": true,
         "floor": 0,
         "carrier": {
@@ -1102,7 +1102,7 @@
           49,
           15
         ],
-        "file": "proxies/brazier_57_2.obj",
+        "file": "proxies/brazier_55_2.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -1136,7 +1136,7 @@
           29,
           24
         ],
-        "file": "proxies/brazier_58.obj",
+        "file": "proxies/brazier_55.obj",
         "surface": true,
         "floor": 0,
         "carrier": {
@@ -1157,7 +1157,7 @@
           42,
           24
         ],
-        "file": "proxies/brazier_58_1.obj",
+        "file": "proxies/brazier_55_1.obj",
         "surface": true,
         "floor": 0,
         "carrier": {
@@ -1178,7 +1178,7 @@
           49,
           15
         ],
-        "file": "proxies/brazier_58_2.obj",
+        "file": "proxies/brazier_55_2.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -1358,7 +1358,7 @@
           18,
           19
         ],
-        "file": "proxies/brazier_60.obj",
+        "file": "proxies/brazier_59.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -1379,7 +1379,7 @@
           29,
           28
         ],
-        "file": "proxies/brazier_60_1.obj",
+        "file": "proxies/brazier_59_1.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -1400,7 +1400,7 @@
           34,
           28
         ],
-        "file": "proxies/brazier_60_2.obj",
+        "file": "proxies/brazier_59_2.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -1421,7 +1421,7 @@
           45,
           19
         ],
-        "file": "proxies/brazier_60_3.obj",
+        "file": "proxies/brazier_59_3.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -1515,7 +1515,7 @@
           18,
           19
         ],
-        "file": "proxies/brazier_61.obj",
+        "file": "proxies/brazier_59.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -1536,7 +1536,7 @@
           29,
           28
         ],
-        "file": "proxies/brazier_61_1.obj",
+        "file": "proxies/brazier_59_1.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -1557,7 +1557,7 @@
           34,
           28
         ],
-        "file": "proxies/brazier_61_2.obj",
+        "file": "proxies/brazier_59_2.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -1578,7 +1578,7 @@
           45,
           19
         ],
-        "file": "proxies/brazier_61_3.obj",
+        "file": "proxies/brazier_59_3.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -1672,7 +1672,7 @@
           18,
           19
         ],
-        "file": "proxies/brazier_62.obj",
+        "file": "proxies/brazier_59.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -1693,7 +1693,7 @@
           29,
           28
         ],
-        "file": "proxies/brazier_62_1.obj",
+        "file": "proxies/brazier_59_1.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -1714,7 +1714,7 @@
           34,
           28
         ],
-        "file": "proxies/brazier_62_2.obj",
+        "file": "proxies/brazier_59_2.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -1735,7 +1735,7 @@
           45,
           19
         ],
-        "file": "proxies/brazier_62_3.obj",
+        "file": "proxies/brazier_59_3.obj",
         "surface": true,
         "floor": 96,
         "carrier": {
@@ -1915,7 +1915,7 @@
           19,
           25
         ],
-        "file": "proxies/stand_64.obj",
+        "file": "proxies/stand_63.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -1929,7 +1929,7 @@
           19,
           28
         ],
-        "file": "proxies/stand_64_1.obj",
+        "file": "proxies/stand_63_1.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -1943,7 +1943,7 @@
           19,
           31
         ],
-        "file": "proxies/stand_64_2.obj",
+        "file": "proxies/stand_63_2.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -1957,7 +1957,7 @@
           31,
           31
         ],
-        "file": "proxies/table_64.obj",
+        "file": "proxies/table_63.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -1971,7 +1971,7 @@
           30,
           20
         ],
-        "file": "proxies/castle_bed_64.obj",
+        "file": "proxies/castle_bed_63.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -1985,7 +1985,7 @@
           30,
           24
         ],
-        "file": "proxies/castle_bed_64_1.obj",
+        "file": "proxies/castle_bed_63_1.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -2097,7 +2097,7 @@
           14,
           35
         ],
-        "file": "proxies/barrel_66.obj",
+        "file": "proxies/barrel_65.obj",
         "surface": true,
         "floor": 0,
         "why": "barrel (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py BARREL, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -2110,7 +2110,7 @@
           22,
           27
         ],
-        "file": "proxies/barrel_66_1.obj",
+        "file": "proxies/barrel_65_1.obj",
         "surface": true,
         "floor": 0,
         "why": "barrel (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py BARREL, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -2123,7 +2123,7 @@
           22,
           28
         ],
-        "file": "proxies/barrel_66_2.obj",
+        "file": "proxies/barrel_65_2.obj",
         "surface": true,
         "floor": 0,
         "why": "barrel (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py BARREL, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -2136,7 +2136,7 @@
           20,
           37
         ],
-        "file": "proxies/table_66.obj",
+        "file": "proxies/table_65.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2150,7 +2150,7 @@
           14,
           40
         ],
-        "file": "proxies/castle_bench_66.obj",
+        "file": "proxies/castle_bench_65.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2164,7 +2164,7 @@
           15,
           23
         ],
-        "file": "proxies/castle_chest_66.obj",
+        "file": "proxies/castle_chest_65.obj",
         "surface": true,
         "floor": 0,
         "why": "castle chest of drawers (= its 32 high collision box) with a round clay pot on the north cell instead of the 48 high cube (tileset 15, blocks $05C $38D $04E): remake/recipes/castle_chest/castle_chest.py, measured on rom_picture 65 by overlay"
@@ -2177,7 +2177,7 @@
           14,
           34
         ],
-        "file": "proxies/castle_wardrobes_66.obj",
+        "file": "proxies/castle_wardrobes_65.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2319,7 +2319,7 @@
           24,
           26
         ],
-        "file": "proxies/barrel_69.obj",
+        "file": "proxies/barrel_68.obj",
         "surface": true,
         "floor": 0,
         "why": "barrel (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py BARREL, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -2332,7 +2332,7 @@
           25,
           26
         ],
-        "file": "proxies/barrel_69_1.obj",
+        "file": "proxies/barrel_68_1.obj",
         "surface": true,
         "floor": 0,
         "why": "barrel (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py BARREL, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -2345,7 +2345,7 @@
           26,
           26
         ],
-        "file": "proxies/barrel_69_2.obj",
+        "file": "proxies/barrel_68_2.obj",
         "surface": true,
         "floor": 0,
         "why": "barrel (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py BARREL, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -2358,7 +2358,7 @@
           22,
           21
         ],
-        "file": "proxies/kitchen_table_69.obj",
+        "file": "proxies/kitchen_table_68.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2372,7 +2372,7 @@
           13,
           21
         ],
-        "file": "proxies/castle_plate_rack_69.obj",
+        "file": "proxies/castle_plate_rack_68.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2557,7 +2557,7 @@
           33,
           21
         ],
-        "file": "proxies/brazier_75.obj",
+        "file": "proxies/brazier_74.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -2580,7 +2580,7 @@
           20,
           18
         ],
-        "file": "proxies/table_77.obj",
+        "file": "proxies/table_67.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2594,7 +2594,7 @@
           17,
           14
         ],
-        "file": "proxies/castle_bed_77.obj",
+        "file": "proxies/castle_bed_67.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2608,7 +2608,7 @@
           22,
           13
         ],
-        "file": "proxies/castle_bench_77.obj",
+        "file": "proxies/castle_bench_67.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2622,7 +2622,7 @@
           15,
           20
         ],
-        "file": "proxies/castle_sideboard_77.obj",
+        "file": "proxies/castle_sideboard_67.obj",
         "surface": true,
         "floor": 0,
         "why": "castle bedroom west wall row (tileset 15): wardrobe 48 + bookcase 32 (= the stepped collision, fit the drawing), nightstand drawn 21 high (collision 16), vase + cup on the bookcase: remake/recipes/castle_sideboard/castle_sideboard.py, measured on rom_picture 67 by overlay"
@@ -2707,7 +2707,7 @@
           23,
           28
         ],
-        "file": "proxies/barrel_79.obj",
+        "file": "proxies/barrel_78.obj",
         "surface": true,
         "floor": 0,
         "why": "barrel (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py BARREL, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -2720,7 +2720,7 @@
           23,
           29
         ],
-        "file": "proxies/barrel_79_1.obj",
+        "file": "proxies/barrel_78_1.obj",
         "surface": true,
         "floor": 0,
         "why": "barrel (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py BARREL, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -2733,7 +2733,7 @@
           26,
           17
         ],
-        "file": "proxies/stand_79.obj",
+        "file": "proxies/stand_78.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2747,7 +2747,7 @@
           29,
           17
         ],
-        "file": "proxies/stand_79_1.obj",
+        "file": "proxies/stand_78_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2761,7 +2761,7 @@
           17,
           29
         ],
-        "file": "proxies/castle_spear_rack_79.obj",
+        "file": "proxies/castle_spear_rack_78.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -2821,7 +2821,7 @@
           15,
           21
         ],
-        "file": "proxies/stand_84.obj",
+        "file": "proxies/stand_83.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -2835,7 +2835,7 @@
           15,
           24
         ],
-        "file": "proxies/stand_84_1.obj",
+        "file": "proxies/stand_83_1.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -2849,7 +2849,7 @@
           15,
           27
         ],
-        "file": "proxies/stand_84_2.obj",
+        "file": "proxies/stand_83_2.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -2992,7 +2992,7 @@
           23,
           28
         ],
-        "file": "proxies/brazier_87.obj",
+        "file": "proxies/brazier_86.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -3013,7 +3013,7 @@
           28,
           28
         ],
-        "file": "proxies/brazier_87_1.obj",
+        "file": "proxies/brazier_86_1.obj",
         "surface": true,
         "floor": 16,
         "carrier": {
@@ -3100,7 +3100,7 @@
           19,
           23
         ],
-        "file": "proxies/table_89.obj",
+        "file": "proxies/table_88.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -3372,7 +3372,7 @@
           22,
           23
         ],
-        "file": "proxies/table_96.obj",
+        "file": "proxies/table_103.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -3386,7 +3386,7 @@
           25,
           13
         ],
-        "file": "proxies/brazier_96.obj",
+        "file": "proxies/brazier_103.obj",
         "surface": true,
         "floor": 0,
         "carrier": {
@@ -3409,7 +3409,7 @@
           22,
           23
         ],
-        "file": "proxies/table_97.obj",
+        "file": "proxies/table_103.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -3423,7 +3423,7 @@
           25,
           13
         ],
-        "file": "proxies/brazier_97.obj",
+        "file": "proxies/brazier_103.obj",
         "surface": true,
         "floor": 0,
         "carrier": {
@@ -6745,7 +6745,7 @@
           14,
           14
         ],
-        "file": "proxies/twig_436_0.obj",
+        "file": "proxies/twig_432_0.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6757,7 +6757,7 @@
           15,
           13
         ],
-        "file": "proxies/twig_436_1.obj",
+        "file": "proxies/twig_432_1.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6769,7 +6769,7 @@
           15,
           13
         ],
-        "file": "proxies/twig_436_2.obj",
+        "file": "proxies/twig_432_2.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6781,7 +6781,7 @@
           18,
           27
         ],
-        "file": "proxies/twig_436_3.obj",
+        "file": "proxies/twig_432_3.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6793,7 +6793,7 @@
           30,
           14
         ],
-        "file": "proxies/twig_436_4.obj",
+        "file": "proxies/twig_432_4.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6805,7 +6805,7 @@
           31,
           13
         ],
-        "file": "proxies/twig_436_5.obj",
+        "file": "proxies/twig_432_5.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6817,7 +6817,7 @@
           17,
           27
         ],
-        "file": "proxies/twig_436_6.obj",
+        "file": "proxies/twig_432_6.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6829,7 +6829,7 @@
           30,
           14
         ],
-        "file": "proxies/twig_436_7.obj",
+        "file": "proxies/twig_432_7.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6841,7 +6841,7 @@
           28,
           27
         ],
-        "file": "proxies/twig_436_8.obj",
+        "file": "proxies/twig_432_8.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6853,7 +6853,7 @@
           41,
           15
         ],
-        "file": "proxies/twig_436_9.obj",
+        "file": "proxies/twig_432_9.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6865,7 +6865,7 @@
           40,
           14
         ],
-        "file": "proxies/twig_436_10.obj",
+        "file": "proxies/twig_432_10.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6877,7 +6877,7 @@
           41,
           14
         ],
-        "file": "proxies/twig_436_11.obj",
+        "file": "proxies/twig_432_11.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6889,7 +6889,7 @@
           28,
           27
         ],
-        "file": "proxies/twig_436_12.obj",
+        "file": "proxies/twig_432_12.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6901,7 +6901,7 @@
           41,
           15
         ],
-        "file": "proxies/twig_436_13.obj",
+        "file": "proxies/twig_432_13.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6913,7 +6913,7 @@
           28,
           27
         ],
-        "file": "proxies/twig_436_14.obj",
+        "file": "proxies/twig_432_14.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6925,7 +6925,7 @@
           41,
           14
         ],
-        "file": "proxies/twig_436_15.obj",
+        "file": "proxies/twig_432_15.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -6937,7 +6937,7 @@
           41,
           27
         ],
-        "file": "proxies/twig_436_16.obj",
+        "file": "proxies/twig_432_16.obj",
         "surface": true,
         "why": "dead swamp twig: its own skeleton read from the drawing -> round tubes in the picture plane (remake/recipes/dead_twig/auto_twigs.py), user 2026-11-21 'automatisch'"
       },
@@ -22613,7 +22613,7 @@
           18,
           14
         ],
-        "file": "proxies/jar_594.obj",
+        "file": "proxies/jar_593_1.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -22641,7 +22641,7 @@
           18,
           14
         ],
-        "file": "proxies/jar_595.obj",
+        "file": "proxies/jar_593_1.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -22654,7 +22654,7 @@
           19,
           14
         ],
-        "file": "proxies/jar_595_1.obj",
+        "file": "proxies/jar_594_1.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -22740,7 +22740,7 @@
           18,
           14
         ],
-        "file": "proxies/jar_599.obj",
+        "file": "proxies/jar_593_1.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -22753,7 +22753,7 @@
           19,
           14
         ],
-        "file": "proxies/jar_599_1.obj",
+        "file": "proxies/jar_594_1.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -24282,7 +24282,7 @@
           30,
           25
         ],
-        "file": "proxies/jar_604_2.obj",
+        "file": "proxies/jar_597.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -24312,7 +24312,7 @@
           27,
           26
         ],
-        "file": "proxies/lectern_607.obj",
+        "file": "proxies/lectern_597.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -24326,7 +24326,7 @@
           27,
           24
         ],
-        "file": "proxies/angel_607.obj",
+        "file": "proxies/angel_597.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -24340,7 +24340,7 @@
           30,
           25
         ],
-        "file": "proxies/jar_607.obj",
+        "file": "proxies/jar_597.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -24355,7 +24355,7 @@
           38,
           23
         ],
-        "file": "proxies/jar_608.obj",
+        "file": "proxies/jar_598.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -24368,7 +24368,7 @@
           39,
           23
         ],
-        "file": "proxies/jar_608_1.obj",
+        "file": "proxies/jar_598_1.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -25910,7 +25910,7 @@
           17,
           58
         ],
-        "file": "proxies/lighthouse_611.obj",
+        "file": "proxies/lighthouse_610.obj",
         "surface": true,
         "why": "the Ryuma LIGHTHOUSE (collision x 15..17 y 56..58 blocked 192 = up to the eave): remake/recipes/lighthouse_611 (stone body to 150, parapet 159, four corner posts with arch brackets, tile pyramid roof 192 -> 214, beacon with flame, east door niche); replaces the automatic hip #8; 2026-11-21, to be checked"
       },
@@ -27333,7 +27333,7 @@
           26,
           28
         ],
-        "file": "proxies/altar_614.obj",
+        "file": "proxies/altar_613.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -27369,7 +27369,7 @@
           23,
           28
         ],
-        "file": "proxies/church_angel_614.obj",
+        "file": "proxies/church_angel_613.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -27415,7 +27415,7 @@
           18,
           19
         ],
-        "file": "proxies/bed_617.obj",
+        "file": "proxies/bed_616.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27429,7 +27429,7 @@
           16,
           22
         ],
-        "file": "proxies/merc_case_617.obj",
+        "file": "proxies/merc_case_616.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27489,7 +27489,7 @@
           17,
           22
         ],
-        "file": "proxies/bed_619.obj",
+        "file": "proxies/bed_618.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27503,7 +27503,7 @@
           16,
           19
         ],
-        "file": "proxies/merc_chest_619.obj",
+        "file": "proxies/merc_chest_618.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27517,7 +27517,7 @@
           21,
           19
         ],
-        "file": "proxies/merc_box_619.obj",
+        "file": "proxies/merc_box_618.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27588,7 +27588,7 @@
           15,
           17
         ],
-        "file": "proxies/bed_621.obj",
+        "file": "proxies/bed_620.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27602,7 +27602,7 @@
           17,
           21
         ],
-        "file": "proxies/table_621.obj",
+        "file": "proxies/table_620.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27627,7 +27627,7 @@
           20,
           15
         ],
-        "file": "proxies/house_dresser_621.obj",
+        "file": "proxies/house_dresser_620.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27820,7 +27820,7 @@
           25,
           24
         ],
-        "file": "proxies/bed_624.obj",
+        "file": "proxies/bed_623.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27834,7 +27834,7 @@
           25,
           28
         ],
-        "file": "proxies/bed_624_1.obj",
+        "file": "proxies/bed_623_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27848,7 +27848,7 @@
           25,
           33
         ],
-        "file": "proxies/bed_624_2.obj",
+        "file": "proxies/bed_623_2.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27862,7 +27862,7 @@
           32,
           24
         ],
-        "file": "proxies/bed_624_3.obj",
+        "file": "proxies/bed_623_3.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27876,7 +27876,7 @@
           25,
           37
         ],
-        "file": "proxies/table_624.obj",
+        "file": "proxies/table_623.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27890,7 +27890,7 @@
           32,
           32
         ],
-        "file": "proxies/table_624_1.obj",
+        "file": "proxies/table_623_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -27926,7 +27926,7 @@
           23,
           37
         ],
-        "file": "proxies/inn_cabinet_624.obj",
+        "file": "proxies/inn_cabinet_623.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -29177,7 +29177,7 @@
           25,
           37
         ],
-        "file": "proxies/bollard_642_0.obj",
+        "file": "proxies/bollard_641_0.obj",
         "surface": true,
         "why": "stone mooring post of the docks (collision = a walkable 2 step cell): our lathe remake/recipes/bollard_641 (flared foot, waist, mushroom cap; IoU 0.923, 0 px out), placed by place.py; 2026-11-21 built while the user collects feedback, to be checked"
       },
@@ -29189,7 +29189,7 @@
           35,
           30
         ],
-        "file": "proxies/bollard_642_1.obj",
+        "file": "proxies/bollard_641_1.obj",
         "surface": true,
         "why": "stone mooring post of the docks (collision = a walkable 2 step cell): our lathe remake/recipes/bollard_641 (flared foot, waist, mushroom cap; IoU 0.923, 0 px out), placed by place.py; 2026-11-21 built while the user collects feedback, to be checked"
       },
@@ -29201,7 +29201,7 @@
           57,
           26
         ],
-        "file": "proxies/bollard_642_2.obj",
+        "file": "proxies/bollard_641_2.obj",
         "surface": true,
         "why": "stone mooring post of the docks (collision = a walkable 2 step cell): our lathe remake/recipes/bollard_641 (flared foot, waist, mushroom cap; IoU 0.923, 0 px out), placed by place.py; 2026-11-21 built while the user collects feedback, to be checked"
       },
@@ -29213,7 +29213,7 @@
           51,
           38
         ],
-        "file": "proxies/pavilion_642.obj",
+        "file": "proxies/pavilion_641.obj",
         "surface": true,
         "why": "LOG HUT on stilts over the water of the docks (collision only 3 single high cells; read with BOTH planes: two open sides, the dark interior + back walls in plane B): our model remake/recipes/pavilion_641 (four log-crib corners, closed back walls, sill, floor deck at 17.5, round stilts, convex thatch pyramid with fascia + knob; IoU 0.947); 2026-11-21, to be checked",
         "fill_ground": true
@@ -29226,7 +29226,7 @@
           59,
           21
         ],
-        "file": "proxies/crate_shed_642.obj",
+        "file": "proxies/crate_shed_641.obj",
         "surface": true,
         "why": "crate shed of the docks: our model remake/recipes/crate_shed_641 (FOUR crate rows = the collision height 5; front row x 53 two, x 55 one; alcove x 50 / 51; hipped thatch roof resting on the 4th row, end edges iso-parallel, crates under the roof ends cut to the roof, Massan style X logs; user OK on draft pictures 2026-11-21 late, see remake/MODELS.md)"
       },
@@ -29238,7 +29238,7 @@
           57,
           26
         ],
-        "file": "proxies/crate_642.obj",
+        "file": "proxies/crate_641.obj",
         "surface": true,
         "why": "single crate of the docks (walkable 2 step cell): remake/recipes/crate_shed_641 crate model; 2026-11-21, to be checked"
       },
@@ -29250,7 +29250,7 @@
           29,
           28
         ],
-        "file": "proxies/stone_buildings_left_642.obj",
+        "file": "proxies/stone_buildings_left_641.obj",
         "surface": true,
         "why": "LEFT stone building of the docks: the two stone buildings of the docks (towers 96, wings 48, step blocks 32 = the collision; flat tops instead of the automatic hip roofs; cornice stones on the tower tops; the wooden door of the left tower as a framed recess; the blue-green wall foot = wet stones, no openings): remake/recipes/stone_buildings_641, IoU 0.84 on plane A (rest: wall foot below ground / pines); 2026-11-21, to be checked; split from one model 2026-11-21 late: one rectangle per house, the pine row between them (cells 30..32) is outside both now (a surface mesh op hides plants in its cells)"
       },
@@ -29262,7 +29262,7 @@
           39,
           25
         ],
-        "file": "proxies/stone_buildings_right_642.obj",
+        "file": "proxies/stone_buildings_right_641.obj",
         "surface": true,
         "why": "RIGHT stone building of the docks (see the left one); three blocks at 43..45 x 19 removed = pine collision beside the crate shed, not stone"
       },
@@ -29495,7 +29495,7 @@
           25,
           37
         ],
-        "file": "proxies/bollard_644_0.obj",
+        "file": "proxies/bollard_641_0.obj",
         "surface": true,
         "why": "stone mooring post of the docks (collision = a walkable 2 step cell): our lathe remake/recipes/bollard_641 (flared foot, waist, mushroom cap; IoU 0.923, 0 px out), placed by place.py; 2026-11-21 built while the user collects feedback, to be checked"
       },
@@ -29507,7 +29507,7 @@
           35,
           30
         ],
-        "file": "proxies/bollard_644_1.obj",
+        "file": "proxies/bollard_641_1.obj",
         "surface": true,
         "why": "stone mooring post of the docks (collision = a walkable 2 step cell): our lathe remake/recipes/bollard_641 (flared foot, waist, mushroom cap; IoU 0.923, 0 px out), placed by place.py; 2026-11-21 built while the user collects feedback, to be checked"
       },
@@ -29519,7 +29519,7 @@
           57,
           26
         ],
-        "file": "proxies/bollard_644_2.obj",
+        "file": "proxies/bollard_641_2.obj",
         "surface": true,
         "why": "stone mooring post of the docks (collision = a walkable 2 step cell): our lathe remake/recipes/bollard_641 (flared foot, waist, mushroom cap; IoU 0.923, 0 px out), placed by place.py; 2026-11-21 built while the user collects feedback, to be checked"
       },
@@ -29531,7 +29531,7 @@
           51,
           38
         ],
-        "file": "proxies/pavilion_644.obj",
+        "file": "proxies/pavilion_641.obj",
         "surface": true,
         "why": "LOG HUT on stilts over the water of the docks (collision only 3 single high cells; read with BOTH planes: two open sides, the dark interior + back walls in plane B): our model remake/recipes/pavilion_641 (four log-crib corners, closed back walls, sill, floor deck at 17.5, round stilts, convex thatch pyramid with fascia + knob; IoU 0.947); 2026-11-21, to be checked",
         "fill_ground": true
@@ -29544,7 +29544,7 @@
           59,
           21
         ],
-        "file": "proxies/crate_shed_644.obj",
+        "file": "proxies/crate_shed_641.obj",
         "surface": true,
         "why": "crate shed of the docks: our model remake/recipes/crate_shed_641 (FOUR crate rows = the collision height 5; front row x 53 two, x 55 one; alcove x 50 / 51; hipped thatch roof resting on the 4th row, end edges iso-parallel, crates under the roof ends cut to the roof, Massan style X logs; user OK on draft pictures 2026-11-21 late, see remake/MODELS.md)"
       },
@@ -29556,7 +29556,7 @@
           57,
           26
         ],
-        "file": "proxies/crate_644.obj",
+        "file": "proxies/crate_641.obj",
         "surface": true,
         "why": "single crate of the docks (walkable 2 step cell): remake/recipes/crate_shed_641 crate model; 2026-11-21, to be checked"
       },
@@ -29568,7 +29568,7 @@
           29,
           28
         ],
-        "file": "proxies/stone_buildings_left_644.obj",
+        "file": "proxies/stone_buildings_left_641.obj",
         "surface": true,
         "why": "LEFT stone building of the docks: the two stone buildings of the docks (towers 96, wings 48, step blocks 32 = the collision; flat tops instead of the automatic hip roofs; cornice stones on the tower tops; the wooden door of the left tower as a framed recess; the blue-green wall foot = wet stones, no openings): remake/recipes/stone_buildings_641, IoU 0.84 on plane A (rest: wall foot below ground / pines); 2026-11-21, to be checked; split from one model 2026-11-21 late: one rectangle per house, the pine row between them (cells 30..32) is outside both now (a surface mesh op hides plants in its cells)"
       },
@@ -29580,7 +29580,7 @@
           39,
           25
         ],
-        "file": "proxies/stone_buildings_right_644.obj",
+        "file": "proxies/stone_buildings_right_641.obj",
         "surface": true,
         "why": "RIGHT stone building of the docks (see the left one); three blocks at 43..45 x 19 removed = pine collision beside the crate shed, not stone"
       },
@@ -29718,7 +29718,7 @@
           36,
           28
         ],
-        "file": "proxies/merc_cloth_669.obj",
+        "file": "proxies/merc_cloth_668.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -29787,7 +29787,7 @@
           18,
           24
         ],
-        "file": "proxies/vase_671.obj",
+        "file": "proxies/vase_670.obj",
         "surface": true,
         "floor": 0,
         "why": "vase pair by the hearth (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py VASE, placed by remake/tools/furniture_ops.py; user 2026-11-09 'Objekte wie diese Vasen als echte 3D-Form fuers Licht'"
@@ -29800,7 +29800,7 @@
           18,
           25
         ],
-        "file": "proxies/vase_671_1.obj",
+        "file": "proxies/vase_670_1.obj",
         "surface": true,
         "floor": 0,
         "why": "vase pair by the hearth (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py VASE, placed by remake/tools/furniture_ops.py; user 2026-11-09 'Objekte wie diese Vasen als echte 3D-Form fuers Licht'"
@@ -29813,7 +29813,7 @@
           24,
           23
         ],
-        "file": "proxies/table_671.obj",
+        "file": "proxies/table_670.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -29912,7 +29912,7 @@
           14,
           19
         ],
-        "file": "proxies/bed_674.obj",
+        "file": "proxies/bed_673.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -29926,7 +29926,7 @@
           18,
           19
         ],
-        "file": "proxies/bed_674_1.obj",
+        "file": "proxies/bed_673_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -29940,7 +29940,7 @@
           14,
           23
         ],
-        "file": "proxies/table_674.obj",
+        "file": "proxies/table_673.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -29954,7 +29954,7 @@
           16,
           17
         ],
-        "file": "proxies/merc_night_674.obj",
+        "file": "proxies/merc_night_673.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -29968,7 +29968,7 @@
           23,
           17
         ],
-        "file": "proxies/merc_case_674.obj",
+        "file": "proxies/merc_case_673.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30155,7 +30155,7 @@
           30,
           26
         ],
-        "file": "proxies/knight_679.obj",
+        "file": "proxies/knight_678.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30169,7 +30169,7 @@
           33,
           26
         ],
-        "file": "proxies/knight_679_1.obj",
+        "file": "proxies/knight_678_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30229,7 +30229,7 @@
           20,
           21
         ],
-        "file": "proxies/bed_684.obj",
+        "file": "proxies/bed_683.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30243,7 +30243,7 @@
           25,
           20
         ],
-        "file": "proxies/merc_case_684.obj",
+        "file": "proxies/merc_case_683.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30257,7 +30257,7 @@
           18,
           26
         ],
-        "file": "proxies/merc_books_684.obj",
+        "file": "proxies/merc_books_683.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30289,7 +30289,7 @@
           24,
           24
         ],
-        "file": "proxies/merc_crystal_686.obj",
+        "file": "proxies/merc_crystal_685.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30382,7 +30382,7 @@
           16,
           20
         ],
-        "file": "proxies/bed_688.obj",
+        "file": "proxies/bed_687.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30396,7 +30396,7 @@
           18,
           16
         ],
-        "file": "proxies/table_688.obj",
+        "file": "proxies/table_687.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30421,7 +30421,7 @@
           13,
           17
         ],
-        "file": "proxies/merc_hearth_688.obj",
+        "file": "proxies/merc_hearth_687.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30443,7 +30443,7 @@
           13,
           20
         ],
-        "file": "proxies/merc_books_688.obj",
+        "file": "proxies/merc_books_687.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30503,7 +30503,7 @@
           14,
           15
         ],
-        "file": "proxies/bed_690.obj",
+        "file": "proxies/bed_689.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30517,7 +30517,7 @@
           19,
           13
         ],
-        "file": "proxies/merc_shelf_690.obj",
+        "file": "proxies/merc_shelf_689.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30531,7 +30531,7 @@
           13,
           19
         ],
-        "file": "proxies/merc_chest_690.obj",
+        "file": "proxies/merc_chest_689.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30624,7 +30624,7 @@
           13,
           15
         ],
-        "file": "proxies/table_692.obj",
+        "file": "proxies/table_691.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30638,7 +30638,7 @@
           17,
           17
         ],
-        "file": "proxies/table_692_1.obj",
+        "file": "proxies/table_691_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30663,7 +30663,7 @@
           19,
           12
         ],
-        "file": "proxies/house_shelf_692.obj",
+        "file": "proxies/house_shelf_691.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30677,7 +30677,7 @@
           13,
           14
         ],
-        "file": "proxies/house_hearth_692.obj",
+        "file": "proxies/house_hearth_691.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30731,7 +30731,7 @@
           18,
           24
         ],
-        "file": "proxies/vase_694.obj",
+        "file": "proxies/vase_670.obj",
         "surface": true,
         "floor": 0,
         "why": "vase pair by the hearth (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py VASE, placed by remake/tools/furniture_ops.py; user 2026-11-09 'Objekte wie diese Vasen als echte 3D-Form fuers Licht'"
@@ -30744,7 +30744,7 @@
           18,
           25
         ],
-        "file": "proxies/vase_694_1.obj",
+        "file": "proxies/vase_670_1.obj",
         "surface": true,
         "floor": 0,
         "why": "vase pair by the hearth (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py VASE, placed by remake/tools/furniture_ops.py; user 2026-11-09 'Objekte wie diese Vasen als echte 3D-Form fuers Licht'"
@@ -30757,7 +30757,7 @@
           24,
           23
         ],
-        "file": "proxies/table_694.obj",
+        "file": "proxies/table_670.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30840,7 +30840,7 @@
           23,
           23
         ],
-        "file": "proxies/knight_696.obj",
+        "file": "proxies/knight_695.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30854,7 +30854,7 @@
           34,
           23
         ],
-        "file": "proxies/knight_696_1.obj",
+        "file": "proxies/knight_695_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30896,7 +30896,7 @@
           23,
           23
         ],
-        "file": "proxies/knight_697.obj",
+        "file": "proxies/knight_695.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -30910,7 +30910,7 @@
           34,
           23
         ],
-        "file": "proxies/knight_697_1.obj",
+        "file": "proxies/knight_695_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31015,7 +31015,7 @@
           26,
           28
         ],
-        "file": "proxies/altar_699.obj",
+        "file": "proxies/altar_613.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -31051,7 +31051,7 @@
           23,
           28
         ],
-        "file": "proxies/church_angel_699.obj",
+        "file": "proxies/church_angel_613.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -31067,7 +31067,7 @@
           26,
           28
         ],
-        "file": "proxies/altar_700.obj",
+        "file": "proxies/altar_613.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -31103,7 +31103,7 @@
           23,
           28
         ],
-        "file": "proxies/church_angel_700.obj",
+        "file": "proxies/church_angel_613.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -31119,7 +31119,7 @@
           25,
           24
         ],
-        "file": "proxies/bed_701.obj",
+        "file": "proxies/bed_623.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31133,7 +31133,7 @@
           25,
           28
         ],
-        "file": "proxies/bed_701_1.obj",
+        "file": "proxies/bed_623_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31147,7 +31147,7 @@
           25,
           33
         ],
-        "file": "proxies/bed_701_2.obj",
+        "file": "proxies/bed_623_2.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31161,7 +31161,7 @@
           32,
           24
         ],
-        "file": "proxies/bed_701_3.obj",
+        "file": "proxies/bed_623_3.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31175,7 +31175,7 @@
           25,
           37
         ],
-        "file": "proxies/table_701.obj",
+        "file": "proxies/table_623.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31189,7 +31189,7 @@
           32,
           32
         ],
-        "file": "proxies/table_701_1.obj",
+        "file": "proxies/table_623_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31225,7 +31225,7 @@
           23,
           37
         ],
-        "file": "proxies/inn_cabinet_701.obj",
+        "file": "proxies/inn_cabinet_623.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31241,7 +31241,7 @@
           25,
           24
         ],
-        "file": "proxies/bed_702.obj",
+        "file": "proxies/bed_623.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31255,7 +31255,7 @@
           25,
           28
         ],
-        "file": "proxies/bed_702_1.obj",
+        "file": "proxies/bed_623_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31269,7 +31269,7 @@
           25,
           33
         ],
-        "file": "proxies/bed_702_2.obj",
+        "file": "proxies/bed_623_2.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31283,7 +31283,7 @@
           32,
           24
         ],
-        "file": "proxies/bed_702_3.obj",
+        "file": "proxies/bed_623_3.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31297,7 +31297,7 @@
           25,
           37
         ],
-        "file": "proxies/table_702.obj",
+        "file": "proxies/table_623.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31311,7 +31311,7 @@
           32,
           32
         ],
-        "file": "proxies/table_702_1.obj",
+        "file": "proxies/table_623_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31347,7 +31347,7 @@
           23,
           37
         ],
-        "file": "proxies/inn_cabinet_702.obj",
+        "file": "proxies/inn_cabinet_623.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31437,7 +31437,7 @@
           29,
           35
         ],
-        "file": "proxies/bed_706.obj",
+        "file": "proxies/bed_705.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -31451,7 +31451,7 @@
           36,
           35
         ],
-        "file": "proxies/stool_706.obj",
+        "file": "proxies/stool_705.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -31483,7 +31483,7 @@
           29,
           35
         ],
-        "file": "proxies/bed_709.obj",
+        "file": "proxies/bed_705.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -31497,7 +31497,7 @@
           36,
           35
         ],
-        "file": "proxies/stool_709.obj",
+        "file": "proxies/stool_705.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -31513,7 +31513,7 @@
           21,
           17
         ],
-        "file": "proxies/table_710.obj",
+        "file": "proxies/table_708.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31839,7 +31839,7 @@
           13,
           15
         ],
-        "file": "proxies/table_713.obj",
+        "file": "proxies/table_691.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31853,7 +31853,7 @@
           17,
           17
         ],
-        "file": "proxies/table_713_1.obj",
+        "file": "proxies/table_691_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31878,7 +31878,7 @@
           19,
           12
         ],
-        "file": "proxies/house_shelf_713.obj",
+        "file": "proxies/house_shelf_691.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31892,7 +31892,7 @@
           13,
           14
         ],
-        "file": "proxies/house_hearth_713.obj",
+        "file": "proxies/house_hearth_691.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31916,7 +31916,7 @@
           13,
           15
         ],
-        "file": "proxies/table_714.obj",
+        "file": "proxies/table_691.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31930,7 +31930,7 @@
           17,
           17
         ],
-        "file": "proxies/table_714_1.obj",
+        "file": "proxies/table_691_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31955,7 +31955,7 @@
           19,
           12
         ],
-        "file": "proxies/house_shelf_714.obj",
+        "file": "proxies/house_shelf_691.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31969,7 +31969,7 @@
           13,
           14
         ],
-        "file": "proxies/house_hearth_714.obj",
+        "file": "proxies/house_hearth_691.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -31993,7 +31993,7 @@
           15,
           19
         ],
-        "file": "proxies/bed_715.obj",
+        "file": "proxies/bed_693.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32007,7 +32007,7 @@
           17,
           13
         ],
-        "file": "proxies/house_bookshelf_715.obj",
+        "file": "proxies/house_bookshelf_693.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32023,7 +32023,7 @@
           15,
           19
         ],
-        "file": "proxies/bed_716.obj",
+        "file": "proxies/bed_693.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32037,7 +32037,7 @@
           17,
           13
         ],
-        "file": "proxies/house_bookshelf_716.obj",
+        "file": "proxies/house_bookshelf_693.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32108,7 +32108,7 @@
           14,
           21
         ],
-        "file": "proxies/bed_718.obj",
+        "file": "proxies/bed_717.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32122,7 +32122,7 @@
           19,
           17
         ],
-        "file": "proxies/table_718.obj",
+        "file": "proxies/table_717.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32147,7 +32147,7 @@
           13,
           18
         ],
-        "file": "proxies/merc_chest_718.obj",
+        "file": "proxies/merc_chest_717.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32163,7 +32163,7 @@
           23,
           23
         ],
-        "file": "proxies/knight_719.obj",
+        "file": "proxies/knight_695.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32177,7 +32177,7 @@
           34,
           23
         ],
-        "file": "proxies/knight_719_1.obj",
+        "file": "proxies/knight_695_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32219,7 +32219,7 @@
           23,
           23
         ],
-        "file": "proxies/knight_720.obj",
+        "file": "proxies/knight_695.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32233,7 +32233,7 @@
           34,
           23
         ],
-        "file": "proxies/knight_720_1.obj",
+        "file": "proxies/knight_695_1.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32275,7 +32275,7 @@
           26,
           28
         ],
-        "file": "proxies/altar_721.obj",
+        "file": "proxies/altar_613.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -32311,7 +32311,7 @@
           23,
           28
         ],
-        "file": "proxies/church_angel_721.obj",
+        "file": "proxies/church_angel_613.obj",
         "surface": true,
         "air": true,
         "floor": 32,
@@ -32404,7 +32404,7 @@
           25,
           17
         ],
-        "file": "proxies/bed_723.obj",
+        "file": "proxies/bed_722.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32418,7 +32418,7 @@
           23,
           25
         ],
-        "file": "proxies/table_723.obj",
+        "file": "proxies/table_722.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32443,7 +32443,7 @@
           20,
           21
         ],
-        "file": "proxies/merc_corner_723.obj",
+        "file": "proxies/merc_corner_722.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32465,7 +32465,7 @@
           22,
           18
         ],
-        "file": "proxies/merc_books_723.obj",
+        "file": "proxies/merc_books_722.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32481,7 +32481,7 @@
           15,
           17
         ],
-        "file": "proxies/bed_724.obj",
+        "file": "proxies/bed_620.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32495,7 +32495,7 @@
           17,
           21
         ],
-        "file": "proxies/table_724.obj",
+        "file": "proxies/table_620.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32520,7 +32520,7 @@
           20,
           15
         ],
-        "file": "proxies/house_dresser_724.obj",
+        "file": "proxies/house_dresser_620.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32536,7 +32536,7 @@
           15,
           17
         ],
-        "file": "proxies/bed_725.obj",
+        "file": "proxies/bed_620.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32550,7 +32550,7 @@
           17,
           21
         ],
-        "file": "proxies/table_725.obj",
+        "file": "proxies/table_620.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32575,7 +32575,7 @@
           20,
           15
         ],
-        "file": "proxies/house_dresser_725.obj",
+        "file": "proxies/house_dresser_620.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32810,7 +32810,7 @@
           14,
           19
         ],
-        "file": "proxies/jar_732.obj",
+        "file": "proxies/jar_606.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -32867,7 +32867,7 @@
           17,
           15
         ],
-        "file": "proxies/boat_bed_735.obj",
+        "file": "proxies/boat_bed_491.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32881,7 +32881,7 @@
           14,
           20
         ],
-        "file": "proxies/boat_books_735.obj",
+        "file": "proxies/boat_books_491.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32895,7 +32895,7 @@
           19,
           14
         ],
-        "file": "proxies/boat_cab_735.obj",
+        "file": "proxies/boat_cab_491.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32909,7 +32909,7 @@
           19,
           20
         ],
-        "file": "proxies/boat_table_735.obj",
+        "file": "proxies/boat_table_491.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32934,7 +32934,7 @@
           20,
           14
         ],
-        "file": "proxies/boat_sack_735.obj",
+        "file": "proxies/boat_sack_491.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32950,7 +32950,7 @@
           27,
           26
         ],
-        "file": "proxies/lectern_736.obj",
+        "file": "proxies/lectern_597.obj",
         "surface": true,
         "air": true,
         "floor": 0,
@@ -32964,7 +32964,7 @@
           27,
           24
         ],
-        "file": "proxies/angel_736.obj",
+        "file": "proxies/angel_597.obj",
         "surface": true,
         "air": true,
         "floor": 16,
@@ -32978,7 +32978,7 @@
           30,
           25
         ],
-        "file": "proxies/jar_736.obj",
+        "file": "proxies/jar_597.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -33482,7 +33482,7 @@
           21,
           15
         ],
-        "file": "proxies/jar_743_1.obj",
+        "file": "proxies/jar_526.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -33525,7 +33525,7 @@
           21,
           15
         ],
-        "file": "proxies/jar_745.obj",
+        "file": "proxies/jar_526.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"
@@ -33538,7 +33538,7 @@
           21,
           16
         ],
-        "file": "proxies/jar_745_1.obj",
+        "file": "proxies/jar_526_1.obj",
         "surface": true,
         "floor": 0,
         "why": "jar (collision = a 16 high box): the fitted lathe of remake/lib/furniture.py JAR, found by a picture match in remake/tools/furniture_ops.py; user 2026-11-10 'weiter' (next forms)"

@@ -5,6 +5,7 @@ How: the recompiled game runs headless with the effects muted (LANDSTALKER_VOL_S
 LANDSTALKER_WAV captures the output.  Then the loop is measured: the shift at which the recording equals itself; the file holds the start of the piece + one round, loop points in samples.
 Which piece a room plays: LoadRoomMusic $0029E8: RoomMusicLUT $002A32 [room music byte & $1F]; the shrines (0..30, 174..182) = 1 -> $03 SND_MusicCave.
 Needs R_SAVE (a .srm with a game in slot 1) and R_KEYS (input script that loads it), default: the pair used in the tests."""
+# R_OWN_SONGS=1 records with the own songs of the Mods folder (LANDSTALKER_MUSICMOD); default 0 = the original music, as a player gets it (user 2026-12-25)
 import json, os, subprocess, sys, wave
 import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker"); ROM = os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
@@ -16,7 +17,7 @@ SCENE = {0x2C: 0, 0x16: 0, 0x28: 0}      # pieces that only scenes play (the pia
 
 def record(place, frames, tmp, sid=0):
     place, _, poke = place.partition("|")
-    env = dict(os.environ, LANDSTALKER_SAVE=tmp + ".srm", GENRECOMP_INPUTSCRIPT=KEYS, LANDSTALKER_WARP=place, LANDSTALKER_VOL_SFX="0", LANDSTALKER_VOL_MUSIC="100", LANDSTALKER_WAV=tmp)
+    env = dict(os.environ, LANDSTALKER_MUSICMOD=os.environ.get("R_OWN_SONGS", "0"), LANDSTALKER_SAVE=tmp + ".srm", GENRECOMP_INPUTSCRIPT=KEYS, LANDSTALKER_WARP=place, LANDSTALKER_VOL_SFX="0", LANDSTALKER_VOL_MUSIC="100", LANDSTALKER_WAV=tmp)
     if poke: env["LANDSTALKER_POKE"] = poke
     open(tmp + ".srm", "wb").write(open(SAVE, "rb").read())
     rom = ROM
