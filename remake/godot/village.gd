@@ -32,6 +32,11 @@ func _ready() -> void:
 		get_tree().root.set_meta("journey", {"out": 148, "flags": {"story": true, "road": true}})
 		get_tree().change_scene_to_file.call_deferred("res://route.tscn")
 		return
+	if preload("res://landscape.gd").covers(592, preload("res://where.gd").assets()):      # the village is a part of the island (2026-12-25): the outdoor scene shows it; this one only shows the way
+		journey.out = 592
+		get_tree().root.set_meta("journey", journey)
+		get_tree().change_scene_to_file.call_deferred("res://route.tscn")
+		return
 	super()
 	for n in HOUSES:
 		if journey.get("from", "") == "room%d" % n:

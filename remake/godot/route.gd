@@ -31,6 +31,7 @@ func _built(n: int) -> bool:
 func _built_file(n: int) -> bool:
 	if not FileAccess.file_exists(_out_path(n)):
 		return false
+	if Landscape.covers(n, assets_base if assets_base != "" else preload("res://where.gd").assets()): return true      # its ground is the land, no file of its own (592)
 	var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(n)))      # several rooms share one ground
 	return d is Dictionary and FileAccess.file_exists(_out_path(n).get_base_dir().path_join("../outdoor_ground/Out%d.glb" % int(d.ground_of)))
 
@@ -730,6 +731,9 @@ func _arrive_here() -> void:
 			if "room%d" % int(h.room) == journey.from:
 				_arrive(Vector2(h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0), Vector2(h.dir[0], h.dir[1]), 22)
 				return
+	if number == 592 and not str(journey.get("from", "")).begins_with("out"):      # a new day, or out of the cave
+		_arrive(Vector2(104, 356), Vector2(1, 0), 10)
+		return
 	var from := 592 if journey.get("from", "") == "massan" else int(str(journey.get("from", "out0")).trim_prefix("out").trim_prefix("dun"))
 	var k := int(journey.get("which", 0))
 	var found = null
@@ -849,6 +853,17 @@ func _at(x: float, y: float, z: float) -> Vector3:
 func _gate_open() -> bool:
 	return journey.get("flags", {}).has("swamp_gate")
 
+# What is done once stays done, also when he closes the game without the Record Book (user 2026-12-25: 'das Sumpftor sollte offen bleiben, nachdem man ihn einmal verwendet hat'): written into the slot at once, nothing else of it changes
+func _note_for_good(flag: String) -> void:
+	if _test_run() or not FileAccess.file_exists(SAVE_FILE): return
+	var j = JSON.parse_string(FileAccess.get_file_as_string(SAVE_FILE))
+	if not j is Dictionary: return
+	var known: Dictionary = j.get("flags", {})
+	known[flag] = true
+	j.flags = known
+	var f := FileAccess.open(SAVE_FILE, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(j))
+
 var gate_things: Array = []
 func _setup_gate() -> void:
 	if number != 433:
@@ -906,6 +921,7 @@ func _move_gate() -> void:
 		var f: Dictionary = journey.get("flags", {})
 		f["swamp_gate"] = true
 		journey.flags = f
+		_note_for_good("swamp_gate")
 		print("route: the gate of the swamp shrine is open")
 
 # ---- the start of the game (2026-12-24) --------------------------------------------------------------------------------

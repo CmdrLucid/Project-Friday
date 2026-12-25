@@ -14,7 +14,7 @@ RES = 4; K = 16 // RES; EDGE = 72                      # units per texel; texels
 # the landscapes.  insel = ALL outdoor rooms in one land (user 2026-12-25: 'es sollte einfach keinen Wechsel geben, das Ganze ist eine Landschaft').  The original has another height of the water in every region (room -> units on the map):
 # everything is reckoned above the water of its own room and the slow change of the water is added at the end (`field`); where it changes fast there must be land, no water that runs uphill
 def _sea(*q): return {n: v for v, rooms in q for n in rooms}
-LANDS = {"insel": dict(sea=_sea((-174.8, [438, 439, 610, 183]), (-18.0, [424, 425, 426, 427, 434, 435, 440]), (-114.0, [428, 437, 601, 453, 452, 449, 445, 446]), (-67.5, [451, 450, 448, 447, 455, 456, 457, 458, 464, 465, 475, 454, 633, 630, 636, 637, 641, 493, 31, 32]), (-30.4, [431, 436, 432, 433])), seed=0, needles=110)}
+LANDS = {"insel": dict(sea=_sea((-174.8, [438, 439, 610, 183]), (-18.0, [592, 424, 425, 426, 427, 434, 435, 440]), (-114.0, [428, 437, 601, 453, 452, 449, 445, 446]), (-67.5, [451, 450, 448, 447, 455, 456, 457, 458, 464, 465, 475, 454, 633, 630, 636, 637, 641, 493, 31, 32]), (-30.4, [431, 436, 432, 433])), seed=0, needles=110)}
 # rooms by the sea: on the side of the camera (south east) their land ends in open water (user 2026-12-25: 'sollte da nicht Wasser sein, wenn Ryuma am Meer liegt?')
 COAST = {438, 439, 610, 183, 601, 428, 437, 451, 450, 448, 447, 455, 458, 464, 465, 475, 637, 641, 493}
 TOWN = {633, 630, 636, 637, 641, 493, 31, 32, 454}      # Mercator: low banks and hedges between its parts, no mountains in the streets
@@ -43,7 +43,7 @@ def main(name):
     WET, seed = LANDS[name]["sea"], LANDS[name]["seed"]; R, SEA = list(WET), 0.0; fbm = lambda shape, size, k, *a, **q: globals()["fbm"](shape, size, k + seed, *a, **q)
     MAP = {int(k): v for k, v in json.load(open(WO.FILE)).items()}; P = {n: [MAP[n][0], MAP[n][1], MAP[n][2] - WET[n]] for n in R}; D = {n: WO.load(n) for n in R}; C = {n: WO.cells(n) for n in R}; T = {n: (P[n][0] // 16, P[n][1] // 16, P[n][2]) for n in R}; core = {}; BOX = {n: (min(x for x, _ in C[n]), max(x for x, _ in C[n]), min(y for _, y in C[n]), max(y for _, y in C[n])) for n in R}; ringw = {}; ringl = {}; RH = {n: {(x, y): h for x, y, _, h in D[n]['ground']} for n in R}
     plant = lambda file: file.endswith(("Pine.glb", "Shrub.glb")); things = {(n, int(i[1] // 16), int(i[2] // 16)) for n in R for i in D[n]["items"] if plant(i[0])}; bushes = set(); lone = set(); solid = set(); holes = set(); steps = []      # cells he stands on above the ground: with their bush, without anything in the list, trunks of big trees
-    trunk = lambda n, x, y: any(i[0].endswith("_Tree.glb") and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < 53 for i in D[n]["items"]); bridged = lambda n, x, y: any(any(w in i[0] for w in ("Bridge", "Boardwalk", "Pier", "Raft_Dock")) and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < (60 if "Boardwalk" in i[0] else 40) for i in D[n]["items"])
+    trunk = lambda n, x, y: any(i[0].endswith(("_Tree.glb", "Bear.glb")) and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < (53 if "Tree" in i[0] else 12) for i in D[n]["items"]); bridged = lambda n, x, y: any(any(w in i[0] for w in ("Bridge", "Boardwalk", "Pier", "Raft_Dock")) and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < (60 if "Boardwalk" in i[0] else 40) for i in D[n]["items"])
     for n in R:
         g = {(x, y): (k, h) for x, y, k, h in D[n]["ground"]}; way = {(q[0], q[1]): q[2] for q in D[n].get("way", [])}
         for (x, y), (k, h) in g.items():
@@ -61,7 +61,7 @@ def main(name):
             ha, hb = [16.0 * g[c][1] + T[n][2] if c in g else -1e9 for c in (a, b)]
             if ha == hb: continue
             up, low, d = (a, min(ha, hb), (a[0] - b[0], a[1] - b[1])) if ha > hb else (b, min(ha, hb), (b[0] - a[0], b[1] - a[1]))
-            for i in (0, 1): core[(up[0] + d[0] * i + T[n][0], up[1] + d[1] * i + T[n][1])] = (low, "g", True, n)
+            for i in (0, 1): core[(up[0] + d[0] * i + T[n][0], up[1] + d[1] * i + T[n][1])] = (low, "o", True, n)      # o = opening: nothing grows there
         for (x, y), v in C[n].items():      # piers over open water (493): nothing of ours comes near
             q = (x + T[n][0], y + T[n][1])
             if (x, y) not in g and n in (493,): core.setdefault(q, (SEA - 26, "w", True, n))
@@ -243,7 +243,7 @@ def main(name):
             k = "pine" if i[0].endswith("Pine.glb") else "shrub" if i[0].endswith("Shrub.glb") else None
             if k is None: continue
             X, Y = i[1] + P[n][0], i[2] + P[n][1]; c = (int(Y // 16 - y0), int(X // 16 - x0)); q = (c[1] + x0, c[0] + y0)
-            if not known[c] or q in taken or kind[c] == "w": continue
+            if not known[c] or q in taken or kind[c] in "wo": continue
             size = float(i[5])
             if n in GARDEN and wall[c]: k = "shrub" if hides(c) else k; taken.add(q); plants[k].append([q[0] * 16 + 8, q[1] * 16 + 8, 0, 0, 1.0, 2]); continue      # in rows, all alike
             if not wall[c]:
@@ -317,7 +317,7 @@ def main(name):
         trunk = np.array([q[:2] for k in plants for q in plants[k]]).reshape(-1, 2); mark = np.ones(S, bool); mark[np.clip(((trunk[:, 1] / 16 - y0) * K).astype(int), 0, S[0] - 1), np.clip(((trunk[:, 0] / 16 - x0) * K).astype(int), 0, S[1] - 1)] = False; dt = ND.distance_transform_edt(mark) * RES
         for y in range(1, H - 1):
             for x in range(1, W - 1):
-                if not known[y, x] or not wall[y, x] or full[y, x] or kind[y, x] == "w": continue
+                if not known[y, x] or not wall[y, x] or full[y, x] or kind[y, x] in ("w", "o"): continue
                 i = (y * K + K // 2, x * K + K // 2)
                 if dt[i] > 12.5 and h[i] > SEA + 4 and slope[i[0] - 2:i[0] + 2, i[1] - 2:i[1] + 2].max() < .7 and any(known[y + b, x + a] and not wall[y + b, x + a] and abs(h[(y + b) * K + K // 2, (x + a) * K + K // 2] - h[i]) < 11 for a, b in near8): yield y, x
     first = list(bare()); filled = 0; group = fbm(S, 26, 71, 2)
