@@ -949,7 +949,6 @@ func _start_splash() -> void:
 var hitch := OS.get_environment("LANDSTALKER_GODOT_HITCH")      # test aid: prints every picture that took longer than so many milliseconds
 var hitch_at := 0
 func _process(dt: float) -> void:
-	_wear_shape()
 	if hitch == "count" and pass_no % 120 == 0:      # test aid: LANDSTALKER_GODOT_HITCH=count prints what is drawn and what the processor needs
 		var P := Performance
 		print("count: %d in %d: draws %d, objects %d, triangles %d, process %.1f ms, physics %.1f ms, nodes %d, lights %d, video %d MB" % [pass_no, number, P.get_monitor(P.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_OBJECTS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_PRIMITIVES_IN_FRAME), P.get_monitor(P.TIME_PROCESS) * 1000.0, P.get_monitor(P.TIME_PHYSICS_PROCESS) * 1000.0, P.get_monitor(P.OBJECT_NODE_COUNT), world.find_children("*", "OmniLight3D", true, false).size(), P.get_monitor(P.RENDER_VIDEO_MEM_USED) / 1048576.0])
@@ -958,6 +957,7 @@ func _process(dt: float) -> void:
 		if hitch_at > 0 and now - hitch_at > float(hitch) * 1000.0: print("hitch: %.0f ms in %d at pass %d (%.0f, %.0f)" % [(now - hitch_at) / 1000.0, number, pass_no, pos.x, pos.y])
 		hitch_at = now
 	super(dt)
+	_wear_shape()                          # after he has his place, else the shape is a picture behind
 	if plunge and is_instance_valid(plunge) and splash_t >= 0 and hero:
 		plunge.draw(maxf(splash_t - 1.0 + Engine.get_physics_interpolation_fraction(), 0.0))
 

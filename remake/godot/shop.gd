@@ -302,6 +302,7 @@ func _ahead(far: float) -> Vector2:
 	return Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * far
 
 func _ware_ahead() -> Dictionary:
+	if sham != null: return {}             # as Pockets he picks nothing up (g_LockPlayerActions bit 0)
 	var front := _ahead(ARM)
 	var best := {}
 	var near := 11.0

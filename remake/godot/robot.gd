@@ -229,7 +229,7 @@ func tick(g) -> void:
 			for d in g.get("people") if g.get("people") else []:      # people that walk in a scene: p<i>(x,y,z)
 				if d.has("pos") and d.has("i") and d.pos.distance_to(d.get("start", d.pos)) > 1.0:
 					moved.append("p%d(%.0f,%.0f,%.0f)" % [d.i, d.pos.x, d.pos.y, d.pos.z])
-			print("robot: %s room %d at (%.1f, %.1f, %.0f) pass %d bag %s temp %s things %s alive %d hearts %.2f flags %s" % [g.get("carry_act") if g.get("carry_act") else "", g.number, at.x / 16.0, at.y / 16.0, g.pos.z, g.pass_no, g.journey.get("bag", {}), g.temp.keys(), " ".join(moved), g._alive(), g._hud_values()[0], g.journey.get("flags", {}).keys()])
+			print("robot: %s%s room %d at (%.1f, %.1f, %.0f) pass %d bag %s temp %s things %s alive %d hearts %.2f flags %s" % ["as Pockets " if g.get("sham") != null else "", g.get("carry_act") if g.get("carry_act") else "", g.number, at.x / 16.0, at.y / 16.0, g.pos.z, g.pass_no, g.journey.get("bag", {}), g.temp.keys(), " ".join(moved), g._alive(), g._hud_values()[0], g.journey.get("flags", {}).keys()])
 			_done(g, "")
 		"yaw":                            # turns the camera
 			g.yaw = float(arg)

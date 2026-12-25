@@ -122,6 +122,7 @@ func _liftables() -> Array:               # dungeon.gd
 	return []
 
 func _lift_ahead() -> Dictionary:
+	if sham != null: return {}             # as Pockets he picks nothing up (g_LockPlayerActions bit 0)
 	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * ARMS
 	var best := {}
 	var near := 12.0
