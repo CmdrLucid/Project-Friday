@@ -312,7 +312,7 @@ func _over_the_border() -> int:        # the neighbouring room whose land he has
 func carry_free() -> bool: return true      # hands.gd
 
 # In the shape of Pockets he does not get out of Mercator: Friday stops him at the gates (user 2026-12-25: 'dass einen Friday aufhaelt'; our own scene and lines, in the original he just loses the shape outside)
-const OUT_OF_TOWN := [454, 457]
+const OUT_OF_TOWN := {454: 74.0, 457: 24.0}      # so far before the border she stops him: inside, some steps before the gate (gates at 704 in 633, 48 in 637)
 var stop_n := 0                        # 1 = she speaks, 2 = he goes a few steps back
 var stop_dir := Vector2.ZERO
 var stop_in := false                   # she sat in the pack before
@@ -331,9 +331,10 @@ func _stopped_at_gate() -> void:
 		return
 	if sham == null or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held: return
 	for e in data.exits:
-		if not int(e.to) in OUT_OF_TOWN or not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(16.0).has_point(Vector2(pos.x, pos.y)): continue
+		if not OUT_OF_TOWN.has(int(e.to)): continue
 		var dir := Vector2(e.dir[0], e.dir[1])
-		if (Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])).dot(dir) > 18.0: continue
+		var by := Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])
+		if by.dot(dir) > OUT_OF_TOWN[int(e.to)] or absf(by.dot(Vector2(-dir.y, dir.x))) > 46.0: continue
 		stop_n = 1
 		stop_dir = dir
 		stop_in = fly_mode in ["", "back", "call"]
