@@ -19,20 +19,20 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | S | throne room | the duke leaves over the stairs in the air | done: everybody in a scene stands on the ground, all rooms with a story |
 | S | throne room | spoke with the maid standing askew to the door: Nigel hangs, controls off, game stuck | done: he goes to where the walk begins, finds the way round, is put there after 1.5 s without a way, 5 s without anything moving give the controls back; 12 places round the maid |
 | S | all talk | every character its own sound of speech (children, women, Zak ..) or another pitch | done: the sound of the original per figure and per special character (voices.gd), pitch by kind is our own; needs game_sounds.py --voices once; his ear decides |
-| M | inn | rock pierces the inn | open |
-| M | house doors | own sound, door swings open (original: vanishes) | open |
-| M | well | bushes and water in the well; one can jump in and climb out | open |
-| M | beside the high house, room of the well | the WATER is missing, there is a mound of earth now | open |
-| M | 630 | a piece of the castle wall is missing | open |
-| M | drawbridge | does not rest on land | open |
-| M | harbour, crates | bushes in the crates, also in buildings | open |
-| M | castle, behind the two guards | grass on a stone floor | open |
-| M | before the castle entrance | bushes in blocks of stone; check this everywhere | open |
-| M | castle gate | one walks through a black wall: show what lies behind | open |
-| M | castle garden | no reason why he cannot jump on the hedges | open |
-| M | Mercator | gulls only at the harbour, not over the town | open |
-| P | outdoors | pop-in and pop-out | open |
-| P | outdoors | seams between old rooms | open |
+| M | inn | rock pierces the inn | LIVE; wait for his look |
+| M | house doors | own sound, door swings open (original: vanishes) | LIVE; wait for his look |
+| M | well | bushes and water in the well; one can jump in and climb out | LIVE; wait for his look |
+| M | beside the high house, room of the well | the WATER is missing, there is a mound of earth now | LIVE; wait for his look |
+| M | 630 | a piece of the castle wall is missing | LIVE; wait for his look |
+| M | drawbridge | does not rest on land | LIVE; wait for his look |
+| M | harbour, crates | bushes in the crates, also in buildings | LIVE; wait for his look |
+| M | castle, behind the two guards | grass on a stone floor | LIVE; wait for his look |
+| M | before the castle entrance | bushes in blocks of stone; check this everywhere | LIVE; wait for his look |
+| M | castle gate | one walks through a black wall: show what lies behind | LIVE; wait for his look |
+| M | castle garden | no reason why he cannot jump on the hedges | LIVE; wait for his look |
+| M | Mercator | gulls only at the harbour, not over the town | LIVE; wait for his look |
+| P | outdoors | pop-in and pop-out | LIVE; wait for his look |
+| P | outdoors | seams between old rooms | helper at work |
 | P | outdoors | low poly pines far away look terrible: fewer pines and one good form everywhere, a little simpler if need be | code done: one pine (2252 triangles) at every distance, 7000 instead of 11900; he must see welt/AKTUELL_tannen.png first |
 | P | meadows | flowers move strangely round Nigel | code done: only what his legs brush leans along and swings back, nothing moves round him; seen in a series of pictures |
 | later | all | every surface that looks walkable is walkable, every bush that looks jumpable is, also where the original had no way | open |
@@ -43,4 +43,9 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | next | thieves, Nole | caves as in the waterfall shrine (pictures were good, he said yes) | open: files built, not looked through room by room |
 | next | classic, Landstalker.sh | outer controller through Steam in desktop mode | line added, his test missing |
 | L | gates of Mercator | in the shape of Pockets he cannot leave the town, Friday stops him ('You can't go outside looking like that') | done (route.gd _stopped_at_gate, gates to 454 and 457), wait for his look |
-| P | outdoors | bushes slimmer too, like the pines | with the helper |
+| P | outdoors | bushes slimmer too, like the pines | LIVE (pine 2252, bush 1448 triangles, one form for every distance; he said yes to the picture) |
+| next | dungeons | no loading between rooms, as outdoors ('das ist hier auch nicht mehr noetig'): first 174 / 175 and 177 / 178 | open |
+| L | 174 175 | bridges stand on stones | LIVE: they hang free |
+| L | 177 | behind him only a wall of rock when he has come in | LIVE, with an arch full of daylight |
+| L | 180 | stone in the entrance, water light on the wall | LIVE |
+| next | 663 | the corridor below the well does not exist yet: he drops into the dark and jumps out again | open |
