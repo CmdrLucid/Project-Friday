@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1080
-  - 784 entries, newest at the END; the last 12: 1068 (2026-12-25, remake) A cache can quietly grow t...; 1069 (2026-12-25, remake) Python tools that build da...; 1070 (2026-12-25, remake) Compare a room in the proj...; 1071 (2026-12-25, remake) Judge climbing / moving fi...; 1072 (2026-12-25, remake) Constants that are measure...; 1073 (2026-12-25, remake) He plays from ~/ProjectL w...; 1074 (2026-12-25, remake) A test that looks for the...; 1075 (2026-12-25, remake) A command handled in a chi...; 1076 (2026-12-25, remake) For behaviour of things re...; 1077 (2026-12-25, remake) Lay our items over the pic...; 1078 (2026-12-25, remake) The exported release progr...; 1079 (2026-12-25) Key scripts and pictures of the ti...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1084
+  - 788 entries, newest at the END; the last 12: 1072 (2026-12-25, remake) Constants that are measure...; 1073 (2026-12-25, remake) He plays from ~/ProjectL w...; 1074 (2026-12-25, remake) A test that looks for the...; 1075 (2026-12-25, remake) A command handled in a chi...; 1076 (2026-12-25, remake) For behaviour of things re...; 1077 (2026-12-25, remake) Lay our items over the pic...; 1078 (2026-12-25, remake) The exported release progr...; 1079 (2026-12-25) Key scripts and pictures of the ti...; 1080 (2026-12-25, remake) Measure every setting of t...; 1081 (2026-12-25, remake) MultiMesh is drawn as a wh...; 1082 (2026-12-25, remake) A one line comment in a sh...; 1083 (2026-12-25, remake) Land beside a way: high in...
 
 <!-- /TOC -->
 
@@ -1077,3 +1077,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-25, remake) Lay our items over the picture of the original (dots, `baeume.py`): wrong trees and heights are seen at once.
 - (2026-12-25, remake) The exported release program crashes (SIGSEGV) on script errors that the editor only prints (index out of bounds in _draw): run the debug export to read the error, and count SCRIPT ERROR lines of robot runs as crashes.
 - (2026-12-25) Key scripts and pictures of the title need the start folder landstalker/ (../remake decides whether the choice is there) or LANDSTALKER_REMAKE_START=0.
+- (2026-12-25, remake) Measure every setting of the renderer apart before cutting beauty: shadow map size, splits, blur and what lies behind the lens cost more than 20000 tufts of grass.
+- (2026-12-25, remake) MultiMesh is drawn as a whole: split plants into tiles with an AABB of their own, else everything behind the camera is reckoned.
+- (2026-12-25, remake) A one line comment in a shader swallows a closing bracket on the same line; shader errors show only in the log (grep SHADER ERROR), the thing is just missing in the picture.
+- (2026-12-25, remake) Land beside a way: high in the north and west, low in the south east, else the camera of the game stands in the hill.

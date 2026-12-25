@@ -83,7 +83,83 @@ func _guarded(x: float, y: float) -> bool:
 func _ground_at(x: float, y: float, z: float, airborne: bool):
 	return null if _guarded(x, y) and not _guarded(pos.x, pos.y) else super(x, y, z, airborne)
 
+# ---- the landscape (2026-12-25, trial: 438 439 610 183): landscape.gd + tools/landscape.py; the neighbours are seen where they lie, the sea goes on to the horizon ----
+const Landscape := preload("res://landscape.gd")
+var scape = null
+const GROUND_OF_ROOM := ["Pine.glb", "Shrub.glb", "Church_Path.glb", "Sand_Small.glb"]      # what the landscape brings itself
+func _of_ground(file: String) -> bool: return GROUND_OF_ROOM.any(func(e): return file.ends_with(e))
+
+func _build_landscape() -> void:
+	scape.build(self)
+	_sea_to_horizon(float(scape.info.sea) - scape.off.z)
+	for k in scape.info.rooms:
+		if int(k) == number: continue
+		var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(int(k))))
+		var to: Vector3 = scape.shift(int(k))
+		for i in d.items:
+			if _of_ground(str(i[0])): continue
+			var n := _model(assets_base, {"file": i[0]})
+			if n == null: continue
+			world.add_child(n)
+			n.position = _at(i[1] + to.x, i[2] + to.y, i[3] + to.z)
+			n.rotation_degrees.y = i[4]
+			n.scale = Vector3.ONE * float(i[5])
+			for m in n.find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for l in n.find_children("*", "OmniLight3D", true, false): l.visible = false
+
+func _lighter() -> void:               # what costs much and is not seen in a wide landscape (measured 2026-12-25 in 439: 38 -> 60 pictures a second together with the grass in tiles)
+	for we in find_children("*", "WorldEnvironment", true, false): we.camera_attributes = null      # blur of the distance: the haze does it
+	dof = null
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50, 300)
+	RenderingServer.directional_shadow_atlas_set_size(4096, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+	get_viewport().msaa_3d = Viewport.MSAA_2X
+	for l in find_children("*", "DirectionalLight3D", true, false):
+		l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		l.directional_shadow_split_1 = 0.38
+		l.directional_shadow_max_distance = 46.0
+
+func _heavier() -> void:               # back to the settings of the project for the rooms without landscape (they outlast a change of the scene)
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50, 300)
+	RenderingServer.directional_shadow_atlas_set_size(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size"), true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"))
+	get_viewport().msaa_3d = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
+
+func _exit_tree() -> void:
+	if scape != null: _heavier()
+
+func _haze(we: WorldEnvironment) -> void:      # far hills turn to the colour of the air
+	var e := we.environment
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.66, 0.79, 0.95)
+	e.fog_light_energy = 0.95
+	e.fog_density = 0.0024
+	e.fog_aerial_perspective = 0.35
+	e.fog_sky_affect = 0.0
+
+func _sea_to_horizon(z: float) -> void:      # one water plane, the shader of the harbour (flow.gd)
+	var from := _model(assets_base, {"file": "harbour_ground/Sea_128.glb"})
+	if from == null: return
+	for m: MeshInstance3D in from.find_children("*", "MeshInstance3D", true, false):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(0.5, 0.5))
+			st.add_vertex(Vector3(q.x * 9000.0, 0, q.y * 9000.0))
+		var n := MeshInstance3D.new()
+		n.mesh = st.commit()
+		var blue := (m.get_active_material(0) as ShaderMaterial).duplicate() as ShaderMaterial      # the strong blue the coast of Ryuma had (flow_moat), with the swell of the open sea
+		for c in [["deep_c", Color(0.03, 0.15, 0.48)], ["mid_c", Color(0.07, 0.29, 0.70)], ["swell_c", Color(0.10, 0.36, 0.76)], ["glint_c", Color(0.45, 0.76, 1.0)], ["calm", 0.6]]: blue.set_shader_parameter(c[0], c[1])
+		n.material_override = blue
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world.add_child(n)
+		n.position = _at(0, 0, z)
+		break
+	from.queue_free()
+
 func _build_training() -> Array:
+	scape = Landscape.of(number, assets_base)
 	Slime.sunny = true
 	var cells_path := assets_base.path_join("rooms/room%d_cells.json" % number)
 	if FileAccess.file_exists(cells_path):
@@ -102,7 +178,14 @@ func _build_training() -> Array:
 	if data.get("docks", false):       # open sea to the horizon: the plate would shine through it
 		(world.get_child(world.get_child_count() - 1) as Node3D).visible = false
 	var items := [{"file": "outdoor_ground/Out%d.glb" % int(data.ground_of), "at": Vector2.ZERO, "yaw": 0.0}]
+	if scape != null:
+		items.clear()
+		(world.get_child(world.get_child_count() - 1) as Node3D).visible = false      # the green plate
+		_build_landscape()
+		for we in find_children("*", "WorldEnvironment", true, false): _haze(we)
+		_lighter()
 	for i in data.items:
+		if scape != null and _of_ground(str(i[0])): continue
 		if broken and str(i[0]).ends_with("Log_Bridge.glb"):
 			_broken_bridge(Vector2(i[1], i[2]))
 			continue
@@ -953,12 +1036,13 @@ func _over_ground(tilt: float) -> bool:
 	var b := Basis.from_euler(Vector3(deg_to_rad(clampf(tilt, -80.0, -8.0)), deg_to_rad(yaw), 0))
 	for i in range(3, 31):
 		var p := (target + b * Vector3(0, 0, dist * i / 30.0)) * CELL
-		var h = relief.get(Vector2i(floori((p.x + ORIGIN.x) / 16.0), floori((p.z + ORIGIN.y) / 16.0)))
+		var h = scape.height(p.x + ORIGIN.x, p.z + ORIGIN.y) if scape != null else relief.get(Vector2i(floori((p.x + ORIGIN.x) / 16.0), floori((p.z + ORIGIN.y) / 16.0)))
 		if h != null and p.y - FLOOR < h + CLEAR:
 			return false
 	return true
 
 func _update_camera() -> void:
+	if scape != null: scape.follow(_drawn_pos(), _drawn_pos() if cam == null else Vector3(cam.position.x * 16.0 + ORIGIN.x, cam.position.z * 16.0 + ORIGIN.y, cam.position.y * 16.0 - FLOOR))
 	if relief.is_empty():
 		for g in data.get("ground", []):
 			relief[Vector2i(int(g[0]), int(g[1]))] = float(g[3]) * 16.0
