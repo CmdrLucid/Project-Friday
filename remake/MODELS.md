@@ -898,7 +898,7 @@ FINAL = with material, approved by the user.
 ## Mercator, the first town outside Massan (`remake/recipes/city_wall.py`, `remake/recipes/town_ground.py`; 2026-12-23, WAITING FOR THE USER'S LOOK, wall not in `game_models.py` yet)
 - WALL, measured on 632: foot game z 16, top 208, 16 thick, crown of blocks 16 x 12, bricks 8 x 4; gate x 592..656, 96 high, frame of 16 x 16 blocks, passage 72 deep; arrow holes and round boss 41 above the ground, 32 apart; towers r 16, 224 high.
   Pieces City_Wall_16 / _64 / _Holes (112) / _Corner, City_Tower (48), City_Gate (96), Bridge_Apron (the planks run on to the gate, the approved Drawbridge ends at y 256). In 632: gate 624, holes 744 / 504, towers 840 / 408, wall face y 224.
-- Ours: tower crown (cut off in the drawing), portcullis, back side of the wall, the dark end of the passage.
+- Ours: tower crown (cut off in the drawing), portcullis, back side of the wall. The gate is an open passage since 2026-12-25 (his wish: no black wall, one sees the garden).
 - GROUND: `town_ground.py` (ROOM=632) reads the map of the user's ROM: kind of every cell from plane B, cells hidden by houses take their neighbours' kind, water areas by hand (`AREAS`). Output Room632_Ground.glb is LOCAL ONLY, never into git. Lawn 1 higher than the path with a grass edge, bank of piles, water 9 lower.
 - Room columns: world cell = map cell + 12; COUNT them on the picture as well, the pond stood two cells off at first (cells 31..33 x 36..38).
 - Water of moat and pond = the sea shader with other colours (`flow_moat`). `WORLD` in flow.gd lists the pictures laid on by the place in the world (cobbles, bricks, path, lawn).

@@ -252,18 +252,18 @@
   "talk": {"0":{"lines":["039F","03A0"]},"1":{"lines":["03A3"]},"2":{"lines":["03A8","03A9"]},"3":{"lines":["03AA"]},"4":{"lines":["03AC","03AD"]},"5":{"lines":["03AF","03B0"]},"6":{"lines":["0395"]},"7":{"lines":["03B4"]},"8":{"lines":["03B5"]},"9":{"lines":["03BB","03BC"]},"10":{"lines":["03C3"]},"12":{"lines":["0316","0317"]},"13":{"lines":["035A"]},"14":{"lines":["03EB"]},"16":{"lines":["03E6"]}},
   "houses": [
     {"room":704,"cell":[7,24],"dir":[1,0],"z":64},
-    {"room":670,"cell":[8,19],"dir":[1,0],"z":16},
-    {"room":667,"cell":[8,48],"dir":[1,0],"z":16},
-    {"room":668,"cell":[9,28],"dir":[1,0],"z":16},
+    {"room":670,"cell":[8,19],"dir":[1,0],"z":16,"opens":1},
+    {"room":667,"cell":[8,48],"dir":[1,0],"z":16,"opens":1},
+    {"room":668,"cell":[9,28],"dir":[1,0],"z":16,"opens":1},
     {"room":699,"cell":[13,41],"dir":[1,0],"z":16},
-    {"room":694,"cell":[23,20],"dir":[1,0],"z":16},
-    {"room":691,"cell":[24,15],"dir":[1,0],"z":16},
-    {"room":687,"cell":[25,39],"dir":[1,0],"z":16},
-    {"room":689,"cell":[25,42],"dir":[1,0],"z":16},
-    {"room":673,"cell":[38,13],"dir":[1,0],"z":16},
-    {"room":672,"cell":[39,44],"dir":[1,0],"z":16},
-    {"room":676,"cell":[41,21],"dir":[1,0],"z":16},
-    {"room":695,"cell":[42,37],"dir":[1,0],"z":16}
+    {"room":694,"cell":[23,20],"dir":[1,0],"z":16,"opens":1},
+    {"room":691,"cell":[24,15],"dir":[1,0],"z":16,"opens":1},
+    {"room":687,"cell":[25,39],"dir":[1,0],"z":16,"opens":1},
+    {"room":689,"cell":[25,42],"dir":[1,0],"z":16,"opens":1},
+    {"room":673,"cell":[38,13],"dir":[1,0],"z":16,"opens":1},
+    {"room":672,"cell":[39,44],"dir":[1,0],"z":16,"opens":1},
+    {"room":676,"cell":[41,21],"dir":[1,0],"z":16,"opens":1},
+    {"room":695,"cell":[42,37],"dir":[1,0],"z":16,"opens":1}
   ],
   "room": 630,
   "ground_of": 630,
@@ -4864,6 +4864,10 @@
     ["city_wall/City_Wall_64.glb",160,32,16,0,1],
     ["city_wall/City_Wall_64.glb",96,32,16,0,1],
     ["city_wall/City_Wall_64.glb",0,32,16,0,1],
+    ["city_wall/City_Wall_64.glb",832,32,16,0,1],
+    ["city_wall/City_Wall_64.glb",896,32,16,0,1],
+    ["city_wall/City_Wall_64.glb",960,32,16,0,1],
+    ["city_wall/City_Tower.glb",1000,26,16,0,1],
     ["town_things/Drawbridge.glb",432,96,16,0,1],
     ["city_wall/Bridge_Apron.glb",432,48,16,0,1],
     ["outdoor_things/Well_Square.glb",80,160,16,0,1],
@@ -4907,7 +4911,6 @@
     ["outdoor_things/Tulip_Row.glb",536,184,17,0,1],
     ["outdoor_things/Tulip_Row.glb",584,184,17,0,1],
     ["outdoor_things/Tulip_Row.glb",72,232,17,0,1],
-    ["outdoor_things/Tulip_Row.glb",72,264,17,0,1],
     ["outdoor_things/Tulip_Row.glb",536,280,17,0,1],
     ["outdoor_things/Tulip_Row.glb",584,280,17,0,1],
     ["outdoor_things/Tulip_Row.glb",632,280,17,0,1],
@@ -4960,5 +4963,8 @@
     [28,6],
     [28,7]
   ],
-  "extra_cells": []
+  "extra_cells": [],
+  "shafts": [
+    {"cells":[[4,9],[5,9],[4,10],[5,10]],"floor":8,"to":663}
+  ]
 }

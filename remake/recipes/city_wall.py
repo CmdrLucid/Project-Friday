@@ -1,6 +1,6 @@
 """THE CASTLE / CITY WALL OF MERCATOR (rooms 632 to 635, 637 to 639) in pieces.   python3 remake/tools/build_asset.py city_wall [ONLY=Name]
 Measured on 632: wall 16 thick, foot at game z 16, top 208 = 192 high; its crown is a row of dressed blocks 16 x 12 on the edge, behind them a top of field stones.  Bricks 8 x 4.  Gate: opening 64 x 96 in a frame of blocks
-16 x 16, a passage that runs on into the dark.  Arrow holes and round bosses 41 above the ground, 32 apart (hole, boss, hole).  Towers r 16 on the wall face, 224 high, two arched windows 7 wide, sills 29 and 93.
+16 x 16, an open passage through the wall.  Arrow holes and round bosses 41 above the ground, 32 apart (hole, boss, hole).  Towers r 16 on the wall face, 224 high, two arched windows 7 wide, sills 29 and 93.
 All pieces: wall face at y 0, front to -y, foot at z 0, middle of the piece at x 0:  City_Wall_16, City_Wall_64, City_Wall_Holes (112 long), City_Tower (48), City_Gate (96), City_Wall_Corner (cell x -16 .. 0, y 0 .. 16, faces -y and +x),
 Bridge_Apron (planks 64 x 32 between the drawbridge and the gate, two boulders).  Material city_brick is laid on by the place in the world (godot/flow.gd), so all joints run through.
 632: gate x 624, holes 744 and 504, towers 840 and 408, wall face y 224."""
@@ -67,12 +67,10 @@ def gate():
     def fr(x0, x1, z0, z1, deep=16.0): P.box(x0 + .25, x1 - .25, -1.6 + g.uniform(-.25, .2), deep, z0 + .25, z1 - .25, 1.2, s, "z", 32, off=(g.uniform(0, 1), g.uniform(0, 1)))
     for k in range(7): fr(-48, -32, 16 * k, 16 * k + 16); fr(32, 48, 16 * k, 16 * k + 16)
     for k in range(4): fr(-32 + 16 * k, -16 + 16 * k, 96, 112)
-    b = brick(P); uv = lambda a, z: (a / 64, z / 64)      # passage: side walls, vault of planks of stone, floor, darkness at its end
-    for sg in (-1, 1): F = [V3((sg * 32, 15, 0)), V3((sg * 32, D, 0)), V3((sg * 32, D, 97)), V3((sg * 32, 15, 97))]; P.face(F if sg < 0 else F[::-1], [uv(p.y, p.z) for p in (F if sg < 0 else F[::-1])], b)
-    P.face([V3((-32, 15, 96)), V3((-32, D, 96)), V3((32, D, 96)), V3((32, 15, 96))], [(0, .23), (0, 1.12), (1, 1.12), (1, .23)], b); P.face([V3((-32, 15, 113)), V3((32, 15, 113)), V3((32, D, 97)), V3((-32, D, 97))], [(.1, .1)] * 4, shade(P)); P.face([V3((-32, D, 0)), V3((32, D, 0)), V3((32, D, 97)), V3((-32, D, 97))], [(.1, .1), (.2, .1), (.2, .2), (.1, .2)], shade(P))
+    # no dark tunnel behind it any more (user 2026-12-25: nobody walks through a black wall, one may see what lies beyond): the opening goes through the wall, the stone floor runs on to the paving of the castle garden
     P.face([V3((-32, -1, .25)), V3((32, -1, .25)), V3((32, D, .25)), V3((-32, D, .25))], [(p[0] / 32, p[1] / 32) for p in ((-32, -1), (32, -1), (32, D), (-32, D))], topstone(P)); ir = iron(P)
-    for i in range(7): x = -27 + 9 * i; P.box(x - .9, x + .9, 21, 22.8, 74, 98, .3, ir, "z"); P.lathe((x, 21.9, 0), [(.02, 68), (.5, 70), (1.2, 74.5)], ir, 4)      # the raised portcullis just shows (ours)
-    for z in (80, 90): P.box(-32, 32, 21.2, 22.6, z - .8, z + .8, .3, ir, "x")
+    for i in range(7): x = -27 + 9 * i; P.box(x - .9, x + .9, 8, 9.8, 74, 98, .3, ir, "z"); P.lathe((x, 8.9, 0), [(.02, 68), (.5, 70), (1.2, 74.5)], ir, 4)      # the raised portcullis just shows (ours)
+    for z in (80, 90): P.box(-32, 32, 8.2, 9.6, z - .8, z + .8, .3, ir, "x")
     return P
 def corner():
     P = Piece("City_Wall_Corner", 11); quad(P, -16, 0, 0, H - 6, 0); i = len(P.v); j = len(P.uv); quad(P, 0, 16, 0, H - 6, 0); E = Matrix.Rotation(math.pi / 2, 4, "Z"); P.v[i:] = [tuple(E @ V3(v)) for v in P.v[i:]]; s = block(P)

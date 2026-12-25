@@ -24,15 +24,16 @@ def blade(P, base, d, L, w, slot, bend=0.5, n=5):     # one leaf, both sides
     for i in range(n + 1): t = i / n; ww = w * (0.55 + 0.9 * t) * (1 - t) ** 0.6 * 1.25 + 0.02; c = V3(base) + d * L * t + f * bend * L * t * t - V3((0, 0, 1)) * bend * 0.45 * L * t * t; up = d.cross(s).normalized(); rows.append([c - s * ww, c + up * ww * 0.35, c + s * ww])
     uv = [[(0.1 + 0.4 * j, i / n) for j in range(3)] for i in range(n + 1)]; P.grid(rows, uv, slot); P.grid(rows, uv, slot, True)
 def well():
+    """the well of Mercator: a dry, dark shaft one jumps into (user 2026-12-25: no bushes, no water), as wide as the hole in the map: 2 x 2 cells, the wall round it one cell"""
     P = Piece("Well_Square", 3); s = granite(P)
     for k in range(4):
-        M = Matrix.Rotation(math.pi / 2 * k, 4, "Z"); bricks(P, -32, 28.4, 0, 12, -32, s, 2, 6, 3.6, None, M, seed=30 + k); bricks(P, -11.4, 11.4, 0, 12, 10.6, s, 2, 3, 3.0, None, M, seed=40 + k)
-        for i in range(5): P.box(-32.2 + 10.72 * i + 0.1, -32.2 + 10.72 * (i + 1) - 0.1, -32.2, -21.4, 11.8, 16 + 0.15 * math.sin(i * 3 + k), 0.9, s, "x", 16, off=(i * 0.31, k * 0.17), M=M)
-        for i in range(4): P.box(-21.2 + 8 * i + 0.1, -21.2 + 8 * (i + 1) - 0.1, -21.2, -10.8, 11.8, 16 + 0.15 * math.sin(i * 2 + k), 0.9, s, "x", 16, off=(i * 0.23, k * 0.4), M=M)
-    P.box(-10.8, 10.8, -10.8, 10.8, 0.1, 0.5, 0.05, P.m("shade")); w = plain(P, "well_water", (40, 74, 96), 0.08, 0, 0.05, 11); P.box(-10.7, 10.7, -10.7, 10.7, 0.5, 5.0, 0.05, w); o = P.m("tan")
-    P.tube([V3((0, 12.0, z)) for z in (3, 14, 26, 40)], [1.3, 1.25, 1.2, 1.1], P.m("orange"), 12, vlen=32); P.tube([V3((0, 13.4, 36.8)), V3((0, 4, 38.4)), V3((0, -4.5, 39.8))], [0.9, 1.0, 0.8], P.m("orange"), 10, vlen=32); P.tube([V3((0, 11.8, 28)), V3((0, 6.0, 37.8))], 0.6, P.m("orange"), 8, vlen=32); P.blob((0, 12, 40.6), 1.7, o, n=12, m=8)
-    disc = Matrix.Translation((0, -3.6, 37.0)) @ Matrix.Rotation(math.pi / 2, 4, "Y"); P.lathe((0, 0, 0), [(0.02, -0.7), (2.0, -0.7), (1.5, 0), (2.0, 0.7), (0.02, 0.7)], iron(P), 18, M=disc); r = P.m("rope"); P.tube([V3((0, -5.2, 37)), V3((0, -5.3, 22)), V3((0, -5.3, 6))], 0.32, r, 6, vlen=5); P.tube([V3((0, -2.2, 37.6)), V3((0, 4, 30)), V3((0, 11, 20)), V3((0, 11.2, 18.5))], 0.3, r, 6, vlen=5)
-    c = V3((20, 4, 16.1))      # the bucket stands on the wall
+        M = Matrix.Rotation(math.pi / 2 * k, 4, "Z"); bricks(P, -32, 28.4, 0, 12, -32, s, 2, 6, 3.6, None, M, seed=30 + k); bricks(P, -16.4, 16.4, -4, 12, 15.8, s, 3, 4, 3.0, None, M, seed=40 + k)
+        for i in range(5): P.box(-32.2 + 11.3 * i + 0.1, -32.2 + 11.3 * (i + 1) - 0.1, -32.2, -24.2, 11.8, 16 + 0.15 * math.sin(i * 3 + k), 0.9, s, "x", 16, off=(i * 0.31, k * 0.17), M=M)
+        for i in range(4): P.box(-24.0 + 10.0 * i + 0.1, -24.0 + 10.0 * (i + 1) - 0.1, -24.0, -16.0, 11.8, 16 + 0.15 * math.sin(i * 2 + k), 0.9, s, "x", 16, off=(i * 0.23, k * 0.4), M=M)
+    dark = own(P, "well_dark", lambda: material("well_dark", Paint(8, 8, (6, 7, 9), 4, 0.0, 9).c, 1.0)); P.box(-16.6, 16.6, -16.6, 16.6, -5.0, -4.4, 0.05, dark); o = P.m("tan")      # so deep that one sees no ground
+    P.tube([V3((0, 19.0, z)) for z in (3, 14, 26, 40)], [1.3, 1.25, 1.2, 1.1], P.m("orange"), 12, vlen=32); P.tube([V3((0, 20.4, 36.8)), V3((0, 9, 38.4)), V3((0, -4.5, 39.8))], [0.9, 1.0, 0.8], P.m("orange"), 10, vlen=32); P.tube([V3((0, 18.8, 28)), V3((0, 11.0, 37.8))], 0.6, P.m("orange"), 8, vlen=32); P.blob((0, 19, 40.6), 1.7, o, n=12, m=8)
+    disc = Matrix.Translation((0, -3.6, 37.0)) @ Matrix.Rotation(math.pi / 2, 4, "Y"); P.lathe((0, 0, 0), [(0.02, -0.7), (2.0, -0.7), (1.5, 0), (2.0, 0.7), (0.02, 0.7)], iron(P), 18, M=disc); r = P.m("rope"); P.tube([V3((0, -5.2, 37)), V3((0, -5.3, 22)), V3((0, -5.3, -4))], 0.32, r, 6, vlen=5); P.tube([V3((0, -2.2, 37.6)), V3((0, 4, 30)), V3((0, 18, 20)), V3((0, 18.2, 18.5))], 0.3, r, 6, vlen=5)
+    c = V3((24.4, 4, 16.1))      # the bucket stands on the wall
     for k in range(12): a = tau * k / 12; d = tau / 12 * 0.48; P.grid([[c + V3((R * math.cos(a + d * q), R * math.sin(a + d * q), z)) for q in (-1, 0, 1)] for z, R in ((0, 4.4), (4.5, 4.9), (9.4, 5.4))], [[(k * 0.21 % 0.8 + 0.05 * j, z / 16) for j in range(3)] for z in (0, 4.5, 9.4)], P.m("tan" if k % 2 else "orange"))
     P.lathe(c, [(5.45, 9.4), (5.0, 9.5), (4.6, 5), (4.2, 1.0), (0.02, 0.9)], P.m("dark"), 24)
     for z, R in ((2.0, 4.72), (7.4, 5.3)): P.lathe(c, [(R - 0.1, z - 0.6), (R + 0.2, z - 0.5), (R + 0.2, z + 0.5), (R - 0.1, z + 0.6)], iron(P), 24)
