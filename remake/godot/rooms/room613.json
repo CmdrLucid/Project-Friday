@@ -1,5 +1,5 @@
 {
- "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "note": "a room file of ours (seeded by tools/furnish.py from lib/town_rooms_data.py and the user's ROM, edited here since 2026-12-25)",
  "title": "The church of Ryuma",
  "shell": "town_rooms/Room613",
  "inner": [
@@ -110,7 +110,7 @@
     "x": 312,
     "y": 200,
     "z": 16.1,
-    "yaw": 180,
+    "yaw": 0,
     "size": 1,
     "deal": "detox",
     "price": 0
@@ -121,7 +121,7 @@
     "x": 336,
     "y": 200,
     "z": 16.1,
-    "yaw": 180,
+    "yaw": 0,
     "size": 1,
     "deal": "curse",
     "price": 0
@@ -132,7 +132,7 @@
     "x": 288,
     "y": 200,
     "z": 16.1,
-    "yaw": 180,
+    "yaw": 0,
     "size": 1,
     "deal": "record",
     "price": 0
@@ -143,7 +143,7 @@
     "x": 360,
     "y": 200,
     "z": 16.1,
-    "yaw": 180,
+    "yaw": 0,
     "size": 1,
     "deal": "awake",
     "price": 0
