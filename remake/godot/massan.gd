@@ -428,7 +428,7 @@ func _blocked_under(x: float, y: float) -> bool:
 func _stick() -> Vector2:
 	if testing:
 		return Vector2.ZERO
-	var mv := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+	var mv := Vector2(Pad.axis(JOY_AXIS_LEFT_X), Pad.axis(JOY_AXIS_LEFT_Y))
 	if mv.length() < 0.2:
 		mv = Vector2.ZERO
 	# the d-pad does not walk (user 2026-12-22): up / right are the Quick Items (place.gd)
@@ -442,12 +442,12 @@ func _buttons() -> Array:
 	# [jump, sword, talk]. X is both (user 2026-12-22): talk in front of a person, else the sword; what a press means is settled when it starts.
 	if testing:
 		return [false, false, false]
-	var x := Input.is_joy_button_pressed(0, JOY_BUTTON_X)
+	var x := Pad.pressed(JOY_BUTTON_X)
 	if not x:
 		x_role = ""
 	elif x_role == "":
 		x_role = "talk" if talk_mode != "" or _hands_full() or (not _fighting() and _person_ahead()) else "sword"
-	return [Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A),
+	return [Input.is_key_pressed(KEY_SPACE) or Pad.pressed(JOY_BUTTON_A),
 		Input.is_key_pressed(KEY_F) or x_role == "sword",
 		Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_ENTER) or x_role == "talk"]
 
@@ -586,7 +586,7 @@ func _fighting() -> bool:             # lock.gd: an enemy is locked on, X always
 
 func _zoom() -> float:
 	# L1 out, R1 in (user 2026-12-22: L2 is the lock-on alone, R2 stays free)
-	return float(Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER))
+	return float(Pad.pressed(JOY_BUTTON_RIGHT_SHOULDER)) - float(Pad.pressed(JOY_BUTTON_LEFT_SHOULDER))
 
 func _carrier():
 	# the person / animal Nigel stands on (his feet on its top, boxes overlapping)
@@ -625,7 +625,7 @@ func _physics_process(_dt: float) -> void:
 				if d.mode == "patrol":
 					guard = " guard (%.1f, %.1f)" % [d.pos.x, d.pos.y]
 			print("massan: pass %d at (%.1f, %.1f, %.1f) cell (%d, %d)%s%s" % [pass_no, pos.x, pos.y, pos.z, floori(pos.x / 16), floori(pos.y / 16), " on " + on.kind if on != null else "", guard])
-	var call_her := fly_test if testing else (Input.is_key_pressed(KEY_R) or Input.is_joy_button_pressed(0, JOY_BUTTON_Y))
+	var call_her := fly_test if testing else (Input.is_key_pressed(KEY_R) or Pad.pressed(JOY_BUTTON_Y))
 	if call_her and not fly_held:
 		_friday_button()
 	fly_held = call_her
@@ -1955,8 +1955,8 @@ func _process(dt: float) -> void:
 		target = _hero_point() if OS.get_environment("LANDSTALKER_GODOT_SEQ") == "" or OS.get_environment("LANDSTALKER_GODOT_FOLLOW") != "" else target   # test aid FOLLOW=1: the camera goes along in a picture sequence
 		_update_camera()
 		return
-	var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
-	var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	var rx := Pad.axis(JOY_AXIS_RIGHT_X)
+	var ry := Pad.axis(JOY_AXIS_RIGHT_Y)
 	var zt := _zoom()
 	if abs(rx) > 0.15: yaw -= rx * 120.0 * dt
 	if abs(ry) > 0.15: pitch -= ry * 80.0 * dt
@@ -1996,7 +1996,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventMouseMotion and dragging:
 		yaw -= ev.relative.x * 0.3
 		pitch -= ev.relative.y * 0.3
-	elif ev is InputEventJoypadButton and ev.pressed:
+	elif ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
 		match ev.button_index:
 			JOY_BUTTON_BACK: help.visible = not help.visible
 			JOY_BUTTON_START: get_tree().quit()

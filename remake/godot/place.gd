@@ -148,13 +148,13 @@ func _quick_put(item: String) -> String:      # menu.gd, Y: on the free disc or 
 	return ["Off the quick buttons", "On the upper quick button", "On the right quick button"][q.find(item) + 1]
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if (ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START) or (ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE):
+	if (ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed and ev.button_index == JOY_BUTTON_START) or (ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE):
 		if leaving == "":
 			_open_menu()
 		get_viewport().set_input_as_handled()
 		return
 	var k := -1
-	if ev is InputEventJoypadButton and ev.pressed:
+	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
 		k = 0 if ev.button_index == JOY_BUTTON_DPAD_UP else 1 if ev.button_index == JOY_BUTTON_DPAD_RIGHT else -1
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		k = 0 if ev.keycode == KEY_1 else 1 if ev.keycode == KEY_2 else -1

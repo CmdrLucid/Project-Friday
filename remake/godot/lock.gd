@@ -34,7 +34,7 @@ func _fighting() -> bool:
 func _lock_button() -> bool:
 	if testing:
 		return lock_script.size() == 2 and pass_no >= int(lock_script[0]) and pass_no < int(lock_script[1])
-	return Input.is_key_pressed(KEY_SHIFT) or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.3      # L2 only locks, the zoom is on L1 / R1 (user 2026-12-22)
+	return Input.is_key_pressed(KEY_SHIFT) or Pad.axis(JOY_AXIS_TRIGGER_LEFT) > 0.3      # L2 only locks, the zoom is on L1 / R1 (user 2026-12-22)
 
 func _flat(d: Dictionary) -> Vector2:
 	return Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
@@ -88,7 +88,7 @@ func _update_lock() -> void:
 	elif fresh:
 		lock = _choose(pos, REACH)
 	if not lock.is_empty():
-		var flick := 0.0 if testing else Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+		var flick := 0.0 if testing else Pad.axis(JOY_AXIS_RIGHT_X)
 		if not testing and Input.is_key_pressed(KEY_TAB):
 			flick = 1.0
 		if absf(flick) > 0.6 and not lock_flick:
@@ -134,7 +134,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	super(ev)
 	if testing:
 		return
-	if ev is InputEventJoypadButton and ev.pressed:
+	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
 		if ev.button_index == JOY_BUTTON_RIGHT_STICK:
 			var on := not PARTS.any(func(k): return feel[k])
 			for k in PARTS:
@@ -153,7 +153,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		feel[k] = not feel[k]
 	else:
 		return
-	if (ev is InputEventJoypadButton and ev.button_index in [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_LEFT_STICK]) or ev is InputEventKey:
+	if (ev is InputEventJoypadButton and Pad.mine(ev) and ev.button_index in [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_LEFT_STICK]) or ev is InputEventKey:
 		if help and not help.visible:
 			_say(_feel_line().split("   keys")[0].strip_edges().replace("R3 (press right stick): ", "").replace("L3 (left stick): ", ""))
 
@@ -525,7 +525,7 @@ func hermite(a: float, ma: float, b: float, mb: float, x: float) -> float:
 const FREE_AFTER := {"Slash": 12.0, "SlashBack": 10.0, "SlashDown": 20.0}      # the stroke has hit (STROKES in training.gd: `at` + 4)
 
 func _update_dodge() -> void:
-	var held := Input.is_key_pressed(KEY_C) or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
+	var held := Input.is_key_pressed(KEY_C) or Pad.pressed(JOY_BUTTON_B)
 	if testing:
 		held = not script_steps.is_empty() and script_steps[0][3] == 5      # button 5 of the input script
 	if held and not dodge_held:

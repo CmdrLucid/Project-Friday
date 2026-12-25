@@ -1391,7 +1391,7 @@ func _physics_process(_dt: float) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if not shoot.is_empty(): return           # a test picture run does not listen
-	if (ev is InputEventJoypadButton and ev.pressed) or (ev is InputEventKey and ev.pressed and not ev.echo) or (ev is InputEventMouseButton and ev.pressed):
+	if (ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed) or (ev is InputEventKey and ev.pressed and not ev.echo) or (ev is InputEventMouseButton and ev.pressed):
 		presses += 1
 		skip_t = 3.0
 		if presses >= 2 and ending == 0.0: ending = 0.01

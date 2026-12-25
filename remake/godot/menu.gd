@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Pad := preload("res://pad.gd")       # the controller that is being used
 # The menu of the remake (user 2026-12-25: 'gerne angelehnt am Original, aber moderner'): Start / Esc.  As in the classic game a purple window with two columns and below it the bar Use / Equip / Options, golden corners round what is chosen
 # and a line that says what it does.  New: our own 3D things instead of the pixel icons, the chosen one large and turning, at Equip Nigel himself in what he wears, the game darkened and blurred behind it.
 # pad: stick / d-pad moves, A / X = ok, B = back, L1 / R1 = other page, Y = put the thing on a quick disc (up, right, off).   keys: arrows / WASD, Enter, Backspace, Q / E, F; Esc closes.
@@ -446,7 +447,7 @@ func _paint_bar(ci: Control) -> void:
 # ---- hands --------------------------------------------------------------------------------------------------------------
 func _input(ev: InputEvent) -> void:
 	var k := ""
-	if ev is InputEventJoypadButton:
+	if ev is InputEventJoypadButton and Pad.mine(ev):
 		var way: Vector2i = {JOY_BUTTON_DPAD_UP: Vector2i.UP, JOY_BUTTON_DPAD_DOWN: Vector2i.DOWN, JOY_BUTTON_DPAD_LEFT: Vector2i.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2i.RIGHT}.get(ev.button_index, Vector2i.ZERO)
 		if way != Vector2i.ZERO: _hold(way if ev.pressed else Vector2i.ZERO)
 		elif ev.pressed: k = {JOY_BUTTON_A: "ok", JOY_BUTTON_X: "ok", JOY_BUTTON_B: "back", JOY_BUTTON_START: "close", JOY_BUTTON_Y: "quick", JOY_BUTTON_LEFT_SHOULDER: "prev", JOY_BUTTON_RIGHT_SHOULDER: "next"}.get(ev.button_index, "")
@@ -454,8 +455,8 @@ func _input(ev: InputEvent) -> void:
 		var way: Vector2i = {KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP, KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN, KEY_LEFT: Vector2i.LEFT, KEY_A: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT}.get(ev.keycode, Vector2i.ZERO)
 		if way != Vector2i.ZERO: _hold(way if ev.pressed else Vector2i.ZERO)
 		elif ev.pressed: k = {KEY_ENTER: "ok", KEY_SPACE: "ok", KEY_BACKSPACE: "back", KEY_ESCAPE: "close", KEY_F: "quick", KEY_Q: "prev", KEY_E: "next"}.get(ev.keycode, "")
-	elif ev is InputEventJoypadMotion and ev.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
-		var s := Vector2(Input.get_joy_axis(ev.device, JOY_AXIS_LEFT_X), Input.get_joy_axis(ev.device, JOY_AXIS_LEFT_Y))
+	elif ev is InputEventJoypadMotion and Pad.mine(ev) and ev.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var s := Vector2(Pad.axis(JOY_AXIS_LEFT_X), Pad.axis(JOY_AXIS_LEFT_Y))
 		var way := Vector2i.ZERO
 		if s.length() > (0.6 if held == Vector2i.ZERO else 0.4): way = Vector2i(signi(roundi(s.x * 2)), 0) if absf(s.x) > absf(s.y) else Vector2i(0, signi(roundi(s.y * 2)))
 		if way != held: _hold(way)

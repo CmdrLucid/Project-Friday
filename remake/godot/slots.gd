@@ -1,4 +1,5 @@
 extends Control
+const Pad := preload("res://pad.gd")       # the controller that is being used
 # The first picture of the remake: the file select of the classic game again (user 2026-12-23), with the four slots of the remake (saves.gd).
 # Bar below: Start, Copy, Delete (the three words of the original) and Title; left / right picks, A goes on to the slots: the chosen one stays bright and Nigel walks in it, the others go dark; B goes back.
 # Measures = pixels of the original picture (320 x 224), u = pixels here per pixel there; letters, windows, hearts, arrow and sounds: look.gd.
@@ -102,11 +103,11 @@ func _nigel() -> void:                # the real figure, walking on the spot
 	add_child(walker)
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventJoypadButton and ev.pressed:
+	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
 		_key({JOY_BUTTON_DPAD_UP: "up", JOY_BUTTON_DPAD_DOWN: "down", JOY_BUTTON_DPAD_LEFT: "left", JOY_BUTTON_DPAD_RIGHT: "right", JOY_BUTTON_A: "ok", JOY_BUTTON_X: "ok", JOY_BUTTON_START: "ok", JOY_BUTTON_B: "back"}.get(ev.button_index, ""))
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		_key({KEY_UP: "up", KEY_DOWN: "down", KEY_LEFT: "left", KEY_RIGHT: "right", KEY_W: "up", KEY_S: "down", KEY_A: "left", KEY_D: "right", KEY_ENTER: "ok", KEY_SPACE: "ok", KEY_ESCAPE: "back", KEY_BACKSPACE: "back"}.get(ev.keycode, ""))
-	elif ev is InputEventJoypadMotion and ev.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+	elif ev is InputEventJoypadMotion and Pad.mine(ev) and ev.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
 		var was: int = held.get(ev.axis, 0)
 		var now := 1 if ev.axis_value > 0.6 else -1 if ev.axis_value < -0.6 else 0 if absf(ev.axis_value) < 0.35 else was
 		held[ev.axis] = now

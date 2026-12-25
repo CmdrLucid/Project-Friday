@@ -1,4 +1,5 @@
 extends Node3D
+const Pad := preload("res://pad.gd")       # the controller that is being used
 # Project-Friday remake, Godot front end step 1 (2026-12-20, user: 'mach mal Schritt 1'):
 # a viewer for the finished style-C models (Massan house, Massan villagers, Nigel with his 16 clips)
 # on a meadow, warm sun with soft shadows, free orbit camera (the remake camera turns freely, user 2026-12-20).
@@ -606,7 +607,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventMouseMotion and dragging:
 		yaw -= ev.relative.x * 0.3
 		pitch -= ev.relative.y * 0.3
-	elif ev is InputEventJoypadButton and ev.pressed:
+	elif ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
 		match ev.button_index:
 			JOY_BUTTON_A: _next_clip(1)
 			JOY_BUTTON_B: _next_clip(-1)
@@ -619,11 +620,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	# pad: right stick turns, left stick moves the look point, triggers zoom
-	var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
-	var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
-	var lx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
-	var ly := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
-	var zt := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
+	var rx := Pad.axis(JOY_AXIS_RIGHT_X)
+	var ry := Pad.axis(JOY_AXIS_RIGHT_Y)
+	var lx := Pad.axis(JOY_AXIS_LEFT_X)
+	var ly := Pad.axis(JOY_AXIS_LEFT_Y)
+	var zt := Pad.axis(JOY_AXIS_TRIGGER_RIGHT) - Pad.axis(JOY_AXIS_TRIGGER_LEFT)
 	if abs(rx) > 0.15: yaw -= rx * 120.0 * dt
 	if abs(ry) > 0.15: pitch -= ry * 80.0 * dt
 	if abs(zt) > 0.1: dist *= 1.0 - zt * 1.2 * dt

@@ -652,7 +652,7 @@ func _blow(passes: int, kick: float, weak: float, strong: float, time: float) ->
 			shake = kick
 			shake_t = 0.0
 			if feel.rumble and not testing:
-				Input.start_joy_vibration(0, weak, strong, time)
+				Input.start_joy_vibration(Pad.now(), weak, strong, time)
 
 func _update_camera() -> void:
 	super()

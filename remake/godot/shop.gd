@@ -670,7 +670,7 @@ func _update_sheet() -> void:
 	if testing:
 		press = f > 60
 	else:
-		press = Input.is_joy_button_pressed(0, JOY_BUTTON_X) or Input.is_joy_button_pressed(0, JOY_BUTTON_A) or Input.is_joy_button_pressed(0, JOY_BUTTON_B) or Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ENTER)
+		press = Pad.pressed(JOY_BUTTON_X) or Pad.pressed(JOY_BUTTON_A) or Pad.pressed(JOY_BUTTON_B) or Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ENTER)
 	if f > 30 and press:
 		_home(sheet.get_meta("ware"))
 		sheet.get_parent().queue_free()
