@@ -45,7 +45,7 @@ func _read_room() -> void:
 		if int(e.type) == 139: e.type = 119      # looks like the others and cannot be broken either (its record is not hostile)
 	ladders = []
 	for l in data.get("ladders", []):
-		ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dx), 0], "low": float(l.low), "top": float(l.top), "up": int(l.up), "down": int(l.down), "vine": bool(l.vine), "near": float(l.get("near", 2.0))})
+		ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dx), 0], "low": float(l.low), "top": float(l.top), "up": int(l.up), "down": int(l.down), "vine": bool(l.vine), "near": float(l.get("near", 2.0)), "post": float(l.get("post", 54.0))})
 
 func _open_sky() -> bool: return number == 226
 func _built(n: int) -> bool: return n != 226 and super(n)      # its ground is an outdoor one, the room itself is one of ours

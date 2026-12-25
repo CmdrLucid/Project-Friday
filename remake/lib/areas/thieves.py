@@ -121,6 +121,8 @@ KEYDOOR = {197: (3, 120, 0, [6, 1]), 217: (6, 112, 64, [6, 2])}      # wall x, m
 def more(n, out, C):
     T = out["things"]; x0, y0, nx, ny, top = out["box"]; T[:] = [t for t in T if t["type"] == 81 or x0 - 2 <= t["x"] / 16 <= x0 + nx + 2 and y0 - 2 <= t["y"] / 16 <= y0 + ny + 2]      # records that lie outside the room (185, 186)
     if n in LADDER: out["ladders"] = [dict(zip(("x", "y", "dx", "low", "top", "up", "down", "vine"), LADDER[n]))]
+    POSTS = {185: 236, 186: 236, 207: 20, 208: 20, 204: 100}      # where the posts of the model end (recipes/areas/thieves.py T.ladder: top + 4): his hands stay there only above the last rung (climb.gd _hold_posts; was low + 54: in 207, low -200, he held them all the way up, user 2026-12-25)
+    if n in POSTS and n in LADDER: out["ladders"][0]["post"] = POSTS[n] - LADDER[n][3]
     if n in (185, 186): out["ladders"][0]["near"] = -6.0      # its rungs stand 10 before the mossy wall (the stones stand out up to 9.5): gripped from the narrow ledge (user 2026-12-25)
     for t in T:
         if n == 217 and t["type"] == 29: t["y"] += 32      # the guard of the key door: in the original he stands right before it and Nigel walks through him (tried there: no body, cannot be hit); here he stands beside it
