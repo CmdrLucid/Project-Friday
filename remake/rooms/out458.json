@@ -3454,7 +3454,11 @@
   "foes": [
     ["monsters/Mushroom_Green.glb",54,472,360,16,3.141592653589793,3,2,2],
     ["monsters/Mushroom_Green.glb",54,248,184,16,3.141592653589793,3,2,2],
-    ["monsters/Mushroom_Green.glb",54,344,104,16,3.141592653589793,3,2,2]
+    ["monsters/Mushroom_Green.glb",54,344,104,16,3.141592653589793,3,2,2],
+    ["monsters/Mushroom_Red.glb",55,328,216,16,3.141592653589793,5,3,4],
+    ["monsters/Mushroom_Red.glb",55,504,280,16,3.141592653589793,5,3,4],
+    ["monsters/Mushroom_Red.glb",55,168,328,16,3.141592653589793,5,3,4],
+    ["monsters/Mushroom_Red.glb",55,488,120,16,3.141592653589793,5,3,4]
   ],
   "town": false,
   "moat": false,

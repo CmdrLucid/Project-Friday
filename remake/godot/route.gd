@@ -5,6 +5,8 @@ extends "res://orcs.gd"
 # Fights: slimes and orcs of training.gd / orcs.gd; every other enemy (kind "foe") by _move_other below: walks up, winds up, strikes at the pass hit_at of its clip.  They keep to the height they stand on.
 const OTHER := {   # units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
 	54: {"pace": 0.42, "from": 26.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0},      # mushroom
+	55: {"pace": 0.42, "from": 26.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0},      # red mushroom (458, 465)
+	41: {"pace": 0.66, "from": 30.0, "front": 40.0, "side": 16.0, "high": 30.0, "notice": 170.0},      # white skeleton (475)
 	57: {"pace": 0.40, "from": 38.0, "front": 48.0, "side": 20.0, "high": 40.0, "notice": 170.0},      # giant
 	7: {"pace": 0.0, "from": 120.0, "front": 0.0, "side": 0.0, "high": 26.0, "notice": 150.0}}         # worm: spits, then comes up somewhere else
 const SHOT_PACE := 1.9
