@@ -230,6 +230,21 @@ func _beside_door() -> Vector3:            # on the side where there is more flo
 	return best
 
 # ---- coming in ---------------------------------------------------------------------------------------------------------
+func _physics_process(dt: float) -> void:
+	_stop_walk_in()
+	super(dt)
+
+func _stop_walk_in() -> void:              # the steps into the room stop before spikes, a pit, a ledge or a wall (195, 216: he walked into the spikes / fell, user 2026-12-25)
+	if walk_left <= 0 or leaving != "" or not grounded:
+		return
+	var cur := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	var ahead := Vector2(pos.x, pos.y) + walk_dir.normalized() * (HALF + 4.0)
+	var c := Vector2i(floori(ahead.x / 16.0), floori(ahead.y / 16.0))
+	if c == cur or not cells.has(cur):
+		return
+	if not cells.has(c) or cells[c][1] or floor_kind.get(c, 0) in [7, 0x10] or absf(float(cells[c][0]) - float(cells[cur][0])) > 20.0:
+		walk_left = 0
+
 func _arrive_here() -> void:
 	if _board():
 		return
