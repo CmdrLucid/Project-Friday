@@ -387,7 +387,7 @@ func _sign_ahead() -> bool:               # a tablet in the wall is read from th
 	return sin(facing) < -0.6 if k > 0x14 else cos(facing) < -0.6
 
 func _person_ahead() -> bool:
-	return _sign_ahead() or super()
+	return _sign_ahead() or _friday_near() or super()      # without her X drew the sword beside her (user 2026-12-25)
 
 # A blocked cell of the map is shut at every height, also in a jump: the original compares his height with the byte that still has the blocked bit in it (CheckCollisionX $0031A0, mask $4F).
 # In Massan he may land on bushes (user), here he jumped over the pit behind the rolling ball to the chest (159, user 2026-12-24).

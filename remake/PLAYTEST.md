@@ -39,7 +39,7 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | 750 | jump from the yellow platform to the grey block possible, but very hard ('ein Stueckchen ran') | LIVE: jump help reaches farther; to be judged by him |
 | next | all | Nigel's strength grows with the number of his hearts in the original: check and do the same | open |
 | next | between Gumi and Ryuma | the room with the magic sword and the rooms on the way there are missing | open |
-| L | dungeons | talking to Friday when she waits at a door does not work | not to be repeated: works in rooms 0, 174, 179 from every side, several times; ask him which room and which button |
+| L | dungeons | talking to Friday when she waits at a door does not work | done: X drew the sword, _person_ahead did not know her; tested with real button presses (robot `pad:X`) in 0 and 179 |
 | next | thieves, Nole | caves as in the waterfall shrine (pictures were good, he said yes) | open: files built, not looked through room by room |
 | next | classic, Landstalker.sh | outer controller through Steam in desktop mode | line added, his test missing |
 | L | gates of Mercator | in the shape of Pockets he cannot leave the town, Friday stops him ('You can't go outside looking like that') | done (route.gd _stopped_at_gate, gates to 454 and 457), wait for his look |

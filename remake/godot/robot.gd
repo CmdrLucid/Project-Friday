@@ -126,6 +126,17 @@ func tick(g) -> void:
 		"menu":                           # opens the menu; LANDSTALKER_GODOT_MENU says what is pressed in it
 			g._open_menu()
 			_done(g, "")
+		"pad":                            # pad:X  presses this button on the controller itself, on the way a player's press takes (_buttons decides what X means; 'act' goes past that: Friday at the door could not be spoken to, no test saw it)
+			var ev := InputEventJoypadButton.new()
+			ev.button_index = {"A": JOY_BUTTON_A, "B": JOY_BUTTON_B, "X": JOY_BUTTON_X, "Y": JOY_BUTTON_Y}[arg]
+			ev.pressed = n < 4
+			g.testing = false
+			g.script_steps = []
+			if n == 1 or n == 4: Input.parse_input_event(ev)
+			if n > 8:
+				print("robot: pad %s -> %s" % [arg, "talk: " + g.talk_text.left(50) if g.talk_mode != "" else "sword" if g.cut != "" else "nothing"])
+				g.testing = true
+				_done(g, "")
 		"act":
 			_steps(g, Vector2.ZERO, 3 if n < 3 else 0)
 			if n > 12 and not g._load_busy(): _done(g, "")
