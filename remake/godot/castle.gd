@@ -15,19 +15,22 @@ const WHO := {"Kayla": ["06AD", "06AE", "06AF", "06B0", "06B3", "06B4", "06B7"],
 	"kayla": ["0627", "0628", "062D", "062E"], "ludwig": ["0645", "0647", "0648"], "Maid": ["0620", "0621", "062B", "0630", "0631", "065B"], "Guard": ["065C"], "Fortune teller": ["05EA", "05EB", "05EC", "05ED"], "Shopkeeper": []}
 const BUTLER := ["06A5", "06A6"]
 const TYPES := {"Linda": 107, "arthur": 110, "julie": 107, "Butler": 1, "Duke": 112, "kayla": 111, "ludwig": 11, "Fortune teller": 63}
-# the walks: [0 = to the north (-y), 1 = east, 2 = south, 3 = west, "jump", "sword", "hold"; passes of the original, 2 units each]
-const PLAY := {35: [[0, 145], ["jump", 1], [0, 33], [3, 25]], 36: [[0, 145], ["jump", 1], [0, 33], [3, 33]], 37: [[1, 25]], 3: [[2, 18]], 15: [[2, 37]], 16: [[0, 72], [1, 24]], 17: [[1, 32]], 18: [["sword", 1]], 19: [["jump", 1], [0, 65]], 20: [[0, 57], ["jump", 1], [0, 73]], 21: [[0, 145], ["jump", 1], [0, 33]], 22: [[0, 57], [1, 9]],
+# the walks: [0 = to the north (-y), 1 = east, 2 = south, 3 = west, "jump", "sword", "hold", "rest" = stands so long; passes of the original, 2 units each]
+# 16: he stays behind Arthur until that one has stepped aside, as there by the collision of the two; 17 ends at x 88: Julie locks the door behind him at 72, Arthur turns to him at 104
+const PLAY := {35: [[0, 145], ["jump", 1], [0, 33], [3, 25]], 36: [[0, 145], ["jump", 1], [0, 33], [3, 33]], 37: [[1, 25]], 3: [[2, 18]], 15: [[2, 37]], 16: [["rest", 18], [0, 16], ["rest", 32], [0, 56], [1, 24]], 17: [[1, 24]], 18: [["sword", 1]], 19: [["jump", 1], [0, 72]], 20: [[0, 57], ["jump", 1], [0, 73]], 21: [[0, 145], ["jump", 1], [0, 33]], 22: [[0, 57], [1, 9]],
 	23: [[2, 41], [3, 65], [2, 33], [3, 41], [0, 125], [1, 17], [0, 17]], 24: [[0, 25], [1, 81], [0, 121]], 25: [[0, 9], [1, 33], [2, 157], [3, 57]], 26: [[3, 57]], 27: [[1, 49]], 28: [[1, 17]], 29: [[2, 54], [3, 25]], 30: [[3, 33], [0, 65], [1, 9]], 31: [[3, 32], [0, 41], ["jump", 1], [0, 12], [3, 12], [2, 2]], 32: [["jump", 1], [3, 26], [2, 9]], 33: [[1, 20]]}
-const FROM := {53: Vector2(288, 616), 59: Vector2(320, 440), 51: Vector2(288, 616), 60: Vector2(320, 200), 86: Vector2(56, 376), 94: Vector2(72, 120), 97: Vector2(232, 104), 100: Vector2(40, 88), 710: Vector2(40, 104)}      # where he stands in the original when a room begins with a walk
+# where he stands in the original when a room begins with a walk: he is set down there, in the dark, else he stood in front of the one he follows (Arthur in 710, the butler: they walked through him, user 2026-12-25)
+const FROM := {53: Vector2(288, 616), 59: Vector2(320, 440), 51: Vector2(288, 616), 60: Vector2(320, 200), 61: Vector2(320, 440), 86: Vector2(56, 376), 94: Vector2(72, 120), 97: Vector2(232, 120), 100: Vector2(40, 88), 710: Vector2(40, 104), 55: Vector2(384, 206), 57: Vector2(384, 206), 85: Vector2(160, 246)}
+# and where the other walks begin: he goes there first, the scene waits for him
+const START := {707: {15: Vector2(104, 174), 16: Vector2(104, 248)}, 52: {3: Vector2(288, 584)}, 83: {22: Vector2(182, 200)}, 98: {29: Vector2(208, 40)}, 101: {27: Vector2(152, 80)}}
+const ENDS := [15, 16, 19, 20, 22, 23, 24, 25, 26, 27, 32]      # after these the original gives him back his controls ($80 at the end); all others hold him until the program says so (time $FE)
+const WALK := 0.55                        # units per pass and unit of speed in a led scene: he and the one he follows both walk
 const LATER_MUSIC := {51: 7, 55: 7, 59: 7}
 const SONG := {4: "♪ Kayla ... Kayla ... ♪", 5: "♪ La la la ... ♪", 6: "♪ The most beautiful thief of all ... ♪", 7: "♪ Ohohohoho! ♪",
 	8: "♪ Gold in every pocket ... ♪", 9: "♪ Jewels in every shoe ... ♪", 10: "♪ La la la! ♪", 11: "♪ Kayla takes them all! ♪", 34: "♪ Ohoho! Ohoho! ♪", 35: "♪ And the treasure, too! ♪"}      # our own words; the original shows lines of its song there
 
 var then_do := Callable()                 # what happens when the talk is over
 var points: Array = []                    # of the walk: ["go", place, passes] | ["jump"] | ["sword"] | ["hold"]
-var walk_n := 0
-var stuck_n := 0
-var stuck_at := Vector2.INF
 var night: ColorRect
 var night_to := 0.0
 var show_t := -1                          # passes of a scene of our own
@@ -89,58 +92,138 @@ func _note(jump: bool, slash: bool) -> void:
 	super(jump, slash and sham == null)      # as Pockets he has no sword
 
 # ---- the recorded walks ---------------------------------------------------------------------------------------------------
+func _here() -> int: return version if version > 0 else number
+
 func _playback(n: int) -> void:
 	if version == 53 and n == 37:         # the soldiers push him over the edge
 		dropped = 0
 		return
-	points = []
-	var at := Vector2(pos.x, pos.y)
-	var here: int = version if version > 0 else number
-	if people_time < 40 and FROM.has(here): at = FROM[here]
+	turn_to = INF
+	to_start = -1
+	var here := _here()
+	var at := _start_of(n)
+	if at == Vector2.INF: at = Vector2(pos.x, pos.y)
+	if here == 97 and n == 31:            # to his bed for the night: round the foot of it and up from the side
+		_walk_these([["go", Vector2(136, 112)], ["go", Vector2(136, 44)], ["jump"], ["go", Vector2(114, 44)]])
+		return
+	if here == 98 and n == 29:            # beside the table where the dance of the two does not lead through him
+		_walk_these([["go", Vector2(224, 178)]])
+		turn_to = -2.1
+		return
+	var way := []
 	for s in PLAY.get(n, []):
-		if s[0] is String: points.append([s[0]])
+		if s[0] is String: way.append(s.duplicate())
 		else:
-			at += DIRS[s[0]] * 2.0 * float(s[1])
-			points.append(["go", at, int(s[1] / TEMPO * 1.5) + 40])
-	points.append(["hold"])
+			at = _as_far(at, DIRS[s[0]], 2.0 * float(s[1]))
+			way.append(["go", at])
+	_walk_these(way)
+	last_walk = n
+	opening = false
+	print("led: walk %d in %d from (%.0f, %.0f)" % [n, here, pos.x, pos.y])
+
+func _as_far(at: Vector2, way: Vector2, far: float) -> Vector2:      # there he often walks on against a wall until the time is over
+	var g = _box_top(at)
+	var z: float = g if g != null else pos.z
+	for i in int(far):
+		var t = _box_top(at + way)
+		if t == null or t > z + HOP_UP: break
+		z = t
+		at += way
+	return at
+
+func _walk_these(way: Array) -> void:
+	points = way + [["hold"]]
 	play = points
-	walk_n = 0
 
-func _walk_on() -> void:                  # one pass
-	if points.is_empty() or walk_left > 0 or talk_mode != "" or leaving != "": return
-	var p: Array = points[0]
-	walk_n += 1
-	match p[0]:
-		"go":
-			var to: Vector2 = p[1] - Vector2(pos.x, pos.y)
-			var d: Vector2 = to
-			if walk_n == 1: p.append(Vector2(signf(to.x) if absf(to.x) > absf(to.y) else 0.0, signf(to.y) if absf(to.y) >= absf(to.x) else 0.0))
-			if d.dot(p[3]) < 1.2 or walk_n > p[2]: _next_point()
-			else:
-				stuck_n = stuck_n + 1 if stuck_at.distance_to(Vector2(pos.x, pos.y)) < 0.3 else 0
-				stuck_at = Vector2(pos.x, pos.y)
-				if stuck_n > 5 and stuck_n % 20 == 6: play_jump = true
-		"jump":
-			play_jump = true
-			_next_point()
-		"sword":
-			if sham == null: _start_cut("Slash", 0.0, 4)
-			_next_point()
+func _start_of(n: int) -> Vector2:
+	var s: Dictionary = START.get(_here(), {})
+	return s[n] if s.has(n) else FROM[_here()] if opening else Vector2.INF
 
-func _next_point() -> void:
+func _join(n: int) -> Vector2:            # nearest place of the first piece of the walk
+	var s := _start_of(n)
+	if s == Vector2.INF or not PLAY.has(n): return s
+	for w in PLAY[n]:
+		if not w[0] is String: return Geometry2D.get_closest_point_to_segment(Vector2(pos.x, pos.y), s, s + DIRS[w[0]] * 2.0 * float(w[1]))
+	return s
+
+func _faced_by(a: float) -> void: turn_to = a
+var to_start := -1                        # the walk whose beginning he goes to
+var last_walk := -1
+var turn_to := INF                        # RotatePlayer while he still walks: how he stands in the end
+func _at_start(n: int) -> bool:
+	if to_start != n:
+		var on := _join(n)
+		if on == Vector2.INF or on.distance_to(Vector2(pos.x, pos.y)) < 2.0: return true
+		to_start = n
+		_walk_these([["go", on]])
+	return points.size() == 1
+
+func _stand_ready() -> void:              # the scene has him: he goes at once to where its walk will begin
+	points = []
+	play = []
+	turn_to = INF
+	last_walk = -1
+	for d in people:
+		if not d.has("prog"): continue
+		for k in range(int(d.pc), d.prog.size()):
+			if d.prog[k][0] == "PlaybackInput" and START.get(_here(), {}).has(int(d.prog[k][1])):
+				_walk_these([["go", _start_of(int(d.prog[k][1]))]])
+				return
+
+func _opening_walk() -> void:             # first pass in the room
+	if not FROM.has(_here()) or journey.has("again_at") or lying != "" or not journey.has("from") and OS.get_environment("LANDSTALKER_GODOT_START") != "": return
+	if not people.any(func(d): return d.has("prog") and d.prog.any(func(c): return c[0] == "PlaybackInput" and PLAY.has(int(c[1])) or c[0] == "TriggerCutscene" and int(c[1]) == 157)): return
+	var f: Vector2 = FROM[_here()]
+	var g = _cell_top(f.x, f.y)
+	pos = Vector3(f.x, f.y, g if g != null else pos.z)
+	prev_pos = pos
+	cam_z = pos.z
+	walk_left = 0
+	var d: Vector2 = {55: Vector2(0, -1), 57: Vector2(0, -1)}.get(_here(), walk_dir)
+	facing = atan2(d.x, d.y)
+	target = _hero_point()
+	_place_hero()
+	opening = true
+
+var opening := false                      # the room begins with a walk that has not begun yet
+func _tempo() -> float: return WALK if held and version != 53 and number not in [98, 100] and not play.is_empty() and show_t < 0 else super()
+func _led_pace() -> float: return 2.0 * _tempo() / SPEED if to_start < 0 and not points.is_empty() else super()
+
+func _led_to() -> Vector2:
+	if points.is_empty(): return super()
+	return points[0][1] if points[0][0] == "go" else Vector2.INF
+
+func _led_there() -> void:
+	if points.is_empty():
+		super()
+		return
 	points.pop_front()
-	walk_n = 0
-	stuck_n = 0
+	if points.size() == 1:
+		vel = Vector2.ZERO
+		if turn_to != INF: facing = turn_to
+		if last_walk in ENDS and to_start < 0 and not people.any(func(d): return d.has("prog") and d.prog.slice(int(d.pc)).any(func(c): return c[0] == "ResetPlayback")): _free()
 
-func _stick() -> Vector2:
-	if held and walk_left == 0 and not points.is_empty():
-		if points[0][0] != "go" or talk_mode != "": return Vector2.ZERO
-		var to: Vector2 = points[0][1] - Vector2(pos.x, pos.y)
-		if to.length() < 1.0: return Vector2.ZERO
-		to = to.normalized()
-		var a := deg_to_rad(yaw)
-		return Vector2(to.dot(Vector2(cos(a), -sin(a))), -to.dot(Vector2(-sin(a), -cos(a))))
-	return super()
+func _end_scene() -> void:
+	super()
+	points = []
+	song_label.visible = false
+	_piece("")
+
+func _no_door(c: Vector2i) -> bool:
+	for w in ([spec.out] if spec.has("out") else []) + spec.get("ways", []):
+		if Rect2(w.rect[0], w.rect[1], w.rect[2], w.rect[3]).has_point(Vector2(c) * 16.0 + Vector2(8, 8)): return false
+	return true
+
+func _walk_on() -> void:                  # one pass: what he does between the ways
+	if points.is_empty() or walk_left > 0 or talk_mode != "" or leaving != "": return
+	if points[0][0] == "rest":
+		points[0][1] -= _tempo()
+		if points[0][1] > 0.0: return
+	elif points[0][0] == "jump": play_jump = true
+	elif points[0][0] == "sword":
+		if sham == null: _start_cut("Slash", 0.0, 4)
+	else: return
+	points.pop_front()
 
 # ---- what starts a scene --------------------------------------------------------------------------------------------------
 var people_time := 0
@@ -160,19 +243,21 @@ func _condition(n: int, d: Dictionary) -> bool:
 	return super(n, d)
 
 func _try_talk() -> void:
+	last_npc = {}
 	super()
-	if talk_npc.is_empty(): return
+	if talk_npc.is_empty() and (last_npc.is_empty() or not talk_entry.get("lines", []).is_empty()): return      # who has no line of his own, only a scene (Arthur in 83), was forgotten here: his scene never came
+	var who: Dictionary = last_npc if talk_npc.is_empty() else talk_npc
 	var acts: Array = talk_entry.get("act", []).map(func(v): return int(v))
-	if number == 680 and talk_npc.talk == 1 and not _flag("5.6") and not _flag("3.4"):      # 'members only': outside they praise the fortune teller now
+	if number == 680 and who.talk == 1 and not _flag("5.6") and not _flag("3.4"):      # 'members only': outside they praise the fortune teller now
 		then_do = func():
 			_set_flag("5.5")
 			_set_flag("5.6")
-	if number == 680 and talk_npc.talk == 0 and sham != null: acts = [62]
-	if number == 685 and talk_npc.talk == 0 and _flag("5.6") and not _flag("3.4") and not _flag("3.5"): acts = [61]
-	if version == 52 and talk_npc.get("type", 0) == 79 and not temp.has("1.0"): acts = [80]      # the maid at the door
+	if number == 680 and who.talk == 0 and sham != null: acts = [62]
+	if number == 685 and who.talk == 0 and _flag("5.6") and not _flag("3.4") and not _flag("3.5"): acts = [61]
+	if version == 52 and who.get("type", 0) == 79 and not temp.has("1.0"): acts = [80]      # the maid at the door
 	for a in acts:
 		if LINES.has(a):
-			var d := talk_npc
+			var d := who
 			talk_queue = []
 			talk_mode = ""
 			talk_box.visible = false
@@ -191,7 +276,9 @@ func _say_lines(lines: Array, d: Dictionary, then := Callable(), more := {}) -> 
 	then_do = then
 	_next_message()
 
+var last_npc := {}
 func _next_message() -> void:
+	if not talk_npc.is_empty(): last_npc = talk_npc
 	super()
 	if talk_mode == "" and then_do.is_valid():
 		var f := then_do
@@ -259,8 +346,17 @@ func _scene(n: int, d: Dictionary) -> void:
 		72, 73:
 			_play("sword")
 			if d.has("node"): d.lunge = 14
+		71:                                   # he had looked back to the door; the stroke is meant for Arthur
+			turn_to = atan2(d.pos.x - pos.x, d.pos.y - pos.y)
+			facing = turn_to
+			_say_lines(LINES[n], d)
 		74:
 			_say_lines(LINES[n], d)
+		75: _say_lines(LINES[n], d, func():   # he makes room, Arthur goes out by the door (there he vanishes in the middle of the room)
+			_walk_these([["go", Vector2(88, 86)]])
+			turn_to = 0.0
+			for k in range(int(d.pc), d.prog.size()):
+				if d.prog[k][0] == "MoveNoClip": d.prog[k] = ["MoveNoClip", d.pos.x - 42.0])
 		79:                                   # the duke has gone: the same room a little later
 			_set_flag("18.1")
 			held = false
@@ -489,6 +585,7 @@ func _physics_process(dt: float) -> void:
 			walk_left = 0
 			cam_z = pos.z
 			journey.erase("again_at")
+	if people_time == 0: _opening_walk()
 	people_time += 1
 	_walk_on()
 	super(dt)

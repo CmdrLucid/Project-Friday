@@ -79,6 +79,8 @@ func tick(g) -> void:
 		if g.talk_mode == "wait" and talk_n % 8 == 0: print("robot: text ", g.talk_text.left(70))
 		return
 	if g.held:                            # a scene walks him
+		if OS.get_environment("LANDSTALKER_GODOT_TRACE") != "" and g.pass_no % 10 == 0:      # in a scene also where everybody is, how he stands (degrees) and his clip
+			print("led: %d he (%.0f, %.0f, %.0f) %s %.0f | %s" % [g.pass_no, g.pos.x, g.pos.y, g.pos.z, g.clip, rad_to_deg(g.facing), " ".join(g.people.filter(func(p): return p.has("prog")).map(func(p): return "%d(%.0f, %.0f, %.0f)%s" % [p.i, p.pos.x, p.pos.y, p.pos.z, p.clip.left(1)]))])
 		g.script_steps = []
 		return
 	if jobs.is_empty():

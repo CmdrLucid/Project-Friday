@@ -43,7 +43,13 @@ func _npc_at(x: float, y: float, z: float, me: Dictionary):
 		var r: float = d.half + HALF
 		if absf(x - d.pos.x) < r and absf(y - d.pos.y) < r and z < d.pos.z + d.tall - 4.0 and z + me.get("height", 32.0) > d.pos.z + 0.01:
 			return d
-	return super(x, y, z, me)
+	if not me.is_empty(): return super(x, y, z, me)
+	if held: return null                      # a scene leads him: nobody is in his way (they hung on each other and the scene stood still, user 2026-12-25)
+	var who = super(x, y, z, me)
+	if who != null and pos.z < who.pos.z + who.height and Vector2(x - who.pos.x, y - who.pos.y).length() > Vector2(pos.x - who.pos.x, pos.y - who.pos.y).length() and absf(pos.x - who.pos.x) < 15.0 and absf(pos.y - who.pos.y) < 15.0: return null      # somebody stands in him: he can always go away from him
+	return who
+
+func _on_heads() -> bool: return not held      # nor does he climb on their heads in a scene
 
 func _ground_at(x: float, y: float, z: float, airborne: bool):
 	var g = super(x, y, z, airborne)
@@ -163,26 +169,27 @@ func _condition(n: int, d: Dictionary) -> bool:
 	return false
 
 func _run(d: Dictionary) -> void:          # one pass of its program
+	var beat := _tempo()
 	var prog: Array = d.script if d.has("script") else d.prog
 	for step in 40:
 		if d.pc >= prog.size() or d.get("gone", false):
 			return
 		var c: Array = prog[d.pc]
 		var n: float = c[1] if c.size() > 1 else 0.0
-		var pace: float = d.speed * TEMPO
+		var pace: float = d.speed * beat
 		var way: Vector2 = DIRS[d.dir_nr if d.has("dir_nr") else d.dir]
 		match c[0]:
 			"Pause":
 				if n == 0.0 and d.pc == prog.size() - 1:
 					return
-				d.left = n if d.left < 0.0 else d.left - TEMPO
+				d.left = n if d.left < 0.0 else d.left - beat
 				if d.left > 0.0:
 					return
 			"MoveRelative", "MoveNoClip", "MoveTimed":
 				if d.left < 0.0: d.left = n
 				if d.speed <= 0.0:
 					return
-				var part := minf(TEMPO, d.left)
+				var part := minf(beat, d.left)
 				var v: Vector3 = Vector3(way.x, way.y, 0) * d.speed * part
 				if d.kind == "person":
 					_walks(d, true)
@@ -215,7 +222,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				if d.left < 0.0: d.left = n
 				if d.speed <= 0.0:
 					return
-				var part := minf(TEMPO, d.left)
+				var part := minf(beat, d.left)
 				if not _shift(d, Vector3(0, 0, d.speed * part * (1.0 if c[0] == "MoveUpRelative" else -1.0))):
 					return
 				d.left -= part
@@ -254,8 +261,8 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 					if d.left < 0.0: d.left = float(chance.randi_range(int(n), int(c[2])))
 					if d.speed > 0.0:
 						if d.kind == "person": _walks(d, true)
-						_shift(d, Vector3(way.x, way.y, 0) * d.speed * TEMPO)
-						d.left -= TEMPO
+						_shift(d, Vector3(way.x, way.y, 0) * d.speed * beat)
+						d.left -= beat
 						if d.left > 0.001: return
 						_walks(d, false)
 			"SetTarget": d.target = Vector2(n * 256.0 + float(c[2]) - 192.0, float(c[3]) * 256.0 + float(c[4]) - 192.0)
@@ -282,8 +289,11 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"PlaybackInput":                    # 11: down from the ledge into the circle of the ritual (601)
 				held = true
 				if n == 11.0: walk_to = Vector2(200, 456)
+				elif not _at_start(int(n)): return      # the scene waits until he stands where the walk begins
 				else: _playback(int(n))
-			"RotatePlayer": facing = atan2(DIRS[int(n)].x, DIRS[int(n)].y)
+			"RotatePlayer":
+				facing = atan2(DIRS[int(n)].x, DIRS[int(n)].y)
+				_faced_by(facing)
 			"DisableWalkBack": d.stiff = true
 			"EnableWalkBack": d.stiff = false
 			"TurnRandomImm": _turn(d, chance.randi_range(0, 3))
@@ -303,7 +313,9 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"Speed3": d.speed = 4.0
 			"Speed4": d.speed = 8.0
 			"EnableGravity": d.grav = true
-			"DisableGravity": d.grav = false
+			"DisableGravity":
+				d.grav = false
+				d.foot = false
 			"ShowWhenClear":
 				if _in_box(d):
 					return
@@ -338,6 +350,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"Pause4s":
 				held = true
 				walk_to = Vector2.INF
+				_stand_ready()
 			"ResetPlayback": held = false
 			"TriggerCutscene":
 				d.pc += 1
@@ -363,6 +376,12 @@ func _command(_c: Array, _d: Dictionary) -> bool:      # true = not finished in 
 
 func _playback(_n: int) -> void:          # castle.gd: a way of Nigel's that the original has recorded
 	pass
+
+func _faced_by(_a: float) -> void: pass     # castle.gd
+func _at_start(_n: int) -> bool: return true      # castle.gd
+func _stand_ready() -> void: pass         # castle.gd: a scene has taken him, he goes to the place it needs
+
+func _tempo() -> float: return TEMPO      # castle.gd: scenes in which he walks behind somebody go at the pace of a walk
 
 func _caption(_n: int) -> void:            # castle.gd: a line of Kayla's song
 	pass
@@ -397,6 +416,7 @@ func _walks(d: Dictionary, yes: bool) -> void:
 		if want != d.clip and d.ap.has_animation(want):
 			d.clip = want
 			d.ap.play(want, 0.15)
+		if d.clip == want: d.ap.speed_scale = clampf(d.speed * _tempo() / 1.2, 0.8, 1.8) if want == "Walk" else 1.0      # as in the opening
 	elif d.has("script"):
 		d.act = "Walk" if yes else "Stand"
 		d.f = 0.0
@@ -511,6 +531,8 @@ func _update_things() -> void:
 				if g <= -80.0: g = d.pos.z        # waiting outside the room (98: the two behind the door)
 				d.fall = d.fall + 1 if d.pos.z > g + 0.01 else 0
 				d.pos.z = maxf(g, d.pos.z - FALL_DOWN[mini(d.fall, FALL_DOWN.size() - 1)])
+				var up = _cell_top(d.pos.x, d.pos.y) if d.get("foot", false) else null      # he goes on over a step without a hop: up with him, not through it
+				if up != null and up > d.pos.z and up <= d.pos.z + 20.0: d.pos.z = minf(up, d.pos.z + 2.0)
 			_run(d)
 
 func _update_person(d: Dictionary) -> void:
@@ -695,8 +717,10 @@ func _setup_story(base: String, room: int) -> void:      # after the room has it
 		if int(t.type) == ROCK:
 			_add_rock(base, t)
 		elif not gone.has(int(t.i)):
-			if room == 449 and int(t.type) == 49 or (room < 110 or room == 680) and t.prog.any(func(c): return c[0] == "Jump"): t.grav = true      # they hop up steps
+			# everybody in a scene stands on the ground, as in the original: the duke left over the stairs in the air (user 2026-12-25).  Not those a program lifts itself (Fara at the stake)
+			t.grav = not t.prog.any(func(c): return c[0] in ["MoveUpRelative", "MoveDownRelative", "MoveUpAbs", "MoveDownAbs", "MoveToZ"]) and not int(t.type) in [53, 66, 111]
 			_add_person(base, t)
+			if slot.has(int(t.i)): slot[int(t.i)].foot = t.grav
 			var g = _cell_top(t.x, t.y)
 			if slot.has(int(t.i)) and g != null:
 				slot[int(t.i)].pos.z = g
@@ -745,6 +769,7 @@ func _physics_process(dt: float) -> void:
 		robot_asked = true
 		robot = load("res://robot.gd").make(get_tree())
 	if robot != null: robot.tick(self)
+	_lead_on()
 	super(dt)
 	if friday_out and talk_mode == "":
 		if fly_mode == "hover":
@@ -832,17 +857,155 @@ func _load_clip(want: String) -> String:
 
 func _stick() -> Vector2:
 	if held and walk_left == 0:
-		var to := walk_to - Vector2(pos.x, pos.y)
-		if walk_to == Vector2.INF or to.length() < 2.0:
-			walk_to = Vector2.INF
-			if walk_face != INF:
-				facing = walk_face
-				walk_face = INF
-			return Vector2.ZERO
 		var a := deg_to_rad(yaw)
-		to = to.normalized() * 0.6
-		return Vector2(to.dot(Vector2(cos(a), -sin(a))), -to.dot(Vector2(-sin(a), -cos(a))))
+		return Vector2(way_dir.dot(Vector2(cos(a), -sin(a))), -way_dir.dot(Vector2(-sin(a), -cos(a))))
 	return super()
+
+# ---- led by a scene (user 2026-12-25: he had spoken to the maid standing askew to the door, hung at the wall, the controls stayed off): he finds the way round what stands there, hops up a step; if he makes no way for
+# 1.5 s he is put where he should be, and a scene in which nothing at all moves any more for 5 s gives him back his controls
+const NO_WAY := 90
+const NOTHING := 300
+var way_dir := Vector2.ZERO
+var way_goal := Vector2.INF
+var way_road: Array = []                  # the corners on the way there
+var way_n := 0                            # passes without getting nearer
+var way_all := 0
+var way_rest := INF
+var still_n := 0
+var still_of := 0
+func _led_to() -> Vector2: return walk_to
+func _led_pace() -> float: return 0.6
+func _led_there() -> void:
+	walk_to = Vector2.INF
+	if walk_face != INF:
+		facing = walk_face
+		walk_face = INF
+
+func _runs() -> bool: return not (held and walk_left == 0)      # led he walks, as in the opening
+
+func _box_top(p: Vector2):                 # highest cell under his box, null = he cannot stand there
+	var t := -1e9
+	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+		var c = cells.get(Vector2i(floori((p.x + o.x) / 16.0), floori((p.y + o.y) / 16.0)))
+		if c == null or c[1]: return null
+		t = maxf(t, c[0])
+	for d in things:
+		if d.on and d.get("act", "") == "" and d.tall > 4.0 and absf(p.x - d.pos.x) < d.half + HALF and absf(p.y - d.pos.y) < d.half + HALF and d.pos.z + d.tall > t + 4.0 and d.pos.z < t + 30.0: return null
+	return t
+
+const HOP_UP := 17.0
+func _line_free(from: Vector2, to: Vector2) -> bool:
+	var z := pos.z
+	var n := ceili(from.distance_to(to) / 4.0)
+	for i in range(1, n + 1):
+		var t = _box_top(from.lerp(to, i / float(n)))
+		if t == null or t > z + HOP_UP: return false
+		z = t
+	return true
+
+func _no_door(_c: Vector2i) -> bool: return true      # castle.gd: a door on the way would take him out of the room
+
+func _road_to(goal: Vector2) -> Array:     # over the cells, then with the corners cut
+	var here := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	var end := Vector2i(floori(goal.x / 16.0), floori(goal.y / 16.0))
+	var from := {here: here}
+	var line := [here]
+	var best := here
+	while not line.is_empty() and not from.has(end):
+		var c: Vector2i = line.pop_front()
+		for w in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = c + w
+			if from.has(q) or q != end and not _no_door(q): continue
+			var t = _box_top((Vector2(q) + Vector2(0.5, 0.5)) * 16.0)
+			if t == null or t < -60.0 or t > float(cells[c][0] if cells.has(c) else pos.z) + HOP_UP: continue
+			from[q] = c
+			line.append(q)
+			if Vector2(q - end).length() < Vector2(best - end).length(): best = q
+	var road := [goal]
+	var k: Vector2i = from[end] if from.has(end) and end != here else best
+	while k != here:
+		road.push_front((Vector2(k) + Vector2(0.5, 0.5)) * 16.0)
+		k = from[k]
+	road.push_front((Vector2(here) + Vector2(0.5, 0.5)) * 16.0)
+	while road.size() > 1 and _line_free(Vector2(pos.x, pos.y), road[1]): road.pop_front()
+	return road
+
+func _put_there(goal: Vector2) -> void:
+	print("led: no way from (%.0f, %.0f) to (%.0f, %.0f) in %d, he is put there" % [pos.x, pos.y, goal.x, goal.y, number])
+	var t := -1e9
+	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+		var c = cells.get(Vector2i(floori((goal.x + o.x) / 16.0), floori((goal.y + o.y) / 16.0)))
+		if c != null: t = maxf(t, c[0])
+	pos = Vector3(goal.x, goal.y, t if t > -60.0 else pos.z)
+	vel = Vector2.ZERO
+	jump_i = -1
+
+func _lead_on() -> void:                   # one pass, before he moves
+	way_dir = Vector2.ZERO
+	_watch_scene()
+	var goal := _led_to() if held and walk_left == 0 and leaving == "" and talk_mode == "" else Vector2.INF
+	if goal == Vector2.INF:
+		way_goal = goal
+		return
+	var at := Vector2(pos.x, pos.y)
+	if goal != way_goal:
+		way_goal = goal
+		way_n = 0
+		way_all = 0
+		way_rest = INF
+		way_road = [goal] if _line_free(at, goal) else _road_to(goal)
+	if at.distance_to(goal) < 1.3:
+		if _ground_at(goal.x, goal.y, pos.z, true) != null:
+			pos.x = goal.x
+			pos.y = goal.y
+		way_goal = Vector2.INF
+		_led_there()
+		return
+	while way_road.size() > 1 and (at.distance_to(way_road[0]) < 1.5 or _line_free(at, way_road[1])):
+		way_road.pop_front()
+		if way_rest < 0.0: way_rest = INF
+	var rest := at.distance_to(way_road[0])
+	for i in range(1, way_road.size()): rest += way_road[i - 1].distance_to(way_road[i])
+	way_all += 1
+	if rest < way_rest - 0.2:
+		way_rest = rest
+		way_n = 0
+	else: way_n += 1
+	if way_rest < 0.0 and way_n == 20: way_n = 21
+	if way_n == 20:
+		way_road = _road_to(goal)
+		way_rest = -1.0                       # from now on only the time counts, until he has come to the next corner
+	if way_n >= NO_WAY or way_all > 1500:
+		_put_there(goal)
+		return
+	var to: Vector2 = way_road[0] - at
+	var next = _box_top(at + to.normalized() * 6.0)
+	if grounded and next != null and next > pos.z + 1.0 and way_n > 1: play_jump = true
+	way_dir = to.normalized() * _led_pace()
+
+func _scene_clock() -> Array:              # what a scene counts by itself while nobody moves
+	return ["show_t", "to_warp", "splash_t", "bird_t", "wake_t", "way_all"].map(func(k): return get(k))
+
+func _watch_scene() -> void:
+	if not held or leaving != "" or talk_mode != "" or walk_left > 0:
+		still_n = 0
+		return
+	var now := [pos.snappedf(0.01), snappedf(facing, 0.01), snappedf(yaw, 0.1)] + _scene_clock()
+	for d in people + things: now.append_array([d.get("pos"), d.get("pc"), d.get("left"), d.get("hop"), d.get("rounds")])
+	for d in _fighters(): now.append(d.pos)
+	var h := now.hash()
+	still_n = still_n + 1 if h == still_of else 0
+	still_of = h
+	if still_n >= NOTHING:
+		print("led: the scene in %d stands still, he is free again" % number)
+		still_n = 0
+		_end_scene()
+
+func _end_scene() -> void:
+	held = false
+	play = []
+	walk_to = Vector2.INF
+	walk_face = INF
 
 func _load_busy() -> bool:                 # a scene holds him where he stands
 	return (held and walk_to == Vector2.INF and walk_left == 0 and play.is_empty()) or super()

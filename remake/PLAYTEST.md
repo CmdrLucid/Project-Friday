@@ -13,11 +13,11 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | 0..30, 104.., 646.., 750.. | dungeons as closed rooms with vaults (approved from pictures) | LIVE; wait for his look |
 | S | 707 | after following Linda upstairs he is stuck in the floor | code done (arrival height), to be checked |
 | S | Mercator | the shape of Pockets is lost outdoors | code done (acts.gd), to be checked outdoors |
-| S | 707 / 710 | found out, leaving his room: he floats in the air, hangs at the lantern, Arthur stands inside Nigel, then behind him after the stroke | open |
-| S | castle | the old man who leads him walks, Nigel runs | open |
+| S | 707 / 710 | found out, leaving his room: he floats in the air, hangs at the lantern, Arthur stands inside Nigel, then behind him after the stroke | done: he stands where the original has him before the walk begins, people of a scene no longer lift or stop him; checked by positions through 680 707 708 707 710 |
+| S | castle | the old man who leads him walks, Nigel runs | done: led he walks at the pace of the one before him (55 59 51, 52 to 97, 53) |
 | S | throne room | a picture on the left wall flickers terribly | open |
-| S | throne room | the duke leaves over the stairs in the air | open |
-| S | throne room | spoke with the maid standing askew to the door: Nigel hangs, controls off, game stuck | open, WORST |
+| S | throne room | the duke leaves over the stairs in the air | done: everybody in a scene stands on the ground, all rooms with a story |
+| S | throne room | spoke with the maid standing askew to the door: Nigel hangs, controls off, game stuck | done: he goes to where the walk begins, finds the way round, is put there after 1.5 s without a way, 5 s without anything moving give the controls back; 12 places round the maid |
 | S | all talk | every character its own sound of speech (children, women, Zak ..) or another pitch | open |
 | M | inn | rock pierces the inn | open |
 | M | house doors | own sound, door swings open (original: vanishes) | open |

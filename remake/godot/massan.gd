@@ -362,6 +362,9 @@ func _fall_pose(clearance: float) -> float:
 # by JumpAcceleration $00400C (12 passes, 28 units), falling uses FallAcceleration $0032B4 (HandleJump_Step $003FD4,
 # TestForFalling $003266). Blocked cells are columns of their height: entered only from the air or from another
 # blocked cell, never by walking on the ground (bush tops can be reached by jumping, houses / cliffs are too high).
+func _on_heads() -> bool: return true      # acts.gd
+func _runs() -> bool: return true          # acts.gd: a scene leads him at a walk
+
 func _ground_at(x: float, y: float, z: float, airborne: bool):
 	# highest top under the 15 x 15 box, or null if a corner is too high / not enterable
 	var g := -1e9
@@ -375,7 +378,7 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 		g = max(g, c[0])
 	# Every person and animal can be landed on, like in the original (user 2026-12-21: from a bush onto a bear; bears
 	# were skipped before, so Nigel fell into the model and stuck). Their top is a floor while Nigel is above it.
-	for d in npcs:
+	for d in npcs if _on_heads() else []:
 		if absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0:
 			var top: float = d.pos.z + d.height
 			if z >= top:
@@ -795,7 +798,7 @@ func _physics_process(_dt: float) -> void:
 	elif landing > 0:
 		want = "Jump"
 	elif moving:
-		want = "Run" if running else "Walk"
+		want = "Run" if running and _runs() else "Walk"
 	elif hero_ap and hero_ap.has_animation("Idle") and talk_mode == "" and fly_mode == "":   # called while she peeks: the scene ends, she ducks and comes out
 		idle_left -= 1
 		if clip == "Idle" and hero_ap.current_animation_position < hero_ap.current_animation_length - 0.02:
@@ -836,7 +839,7 @@ func _physics_process(_dt: float) -> void:
 			hero_ap.seek(f / 60.0, true)
 		elif moving:
 			var pace := clampf(vel.length() / SPEED, 0.45 * d.length(), 1.0) if feel.run else d.length()
-			hero_ap.speed_scale = RUN_ANIM * pace if clip == "Run" else clampf(pace / 0.6, 0.5, 1.0) * (2.1 if clip == "CarryWalk" else 1.4)
+			hero_ap.speed_scale = RUN_ANIM * pace if clip == "Run" else clampf(pace / 0.6, 0.5, 1.35) * (2.1 if clip == "CarryWalk" else 1.4)
 		else:
 			hero_ap.speed_scale = 1.0
 		_pose_hero()
