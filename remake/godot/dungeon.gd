@@ -194,8 +194,14 @@ func _friday_button() -> void:
 	if she_stays: hover_at = Vector3.INF
 	super()
 
+func _doors_here() -> int:                  # doors of this room (one per way out, stairs and pits not counted twice)
+	var seen := {}
+	for e in data.exits: seen[[int(e.to), str(e.get("side", ""))]] = true
+	return seen.size()
+
 func _friday_waits() -> void:
 	if came_by == null or flyer == null or without_her or not _raft().is_empty(): return
+	if _doors_here() < 3: return              # only where it is easy to lose the way (room 0 of the swamp shrine looks the same from every side): not in a corridor with two doors (user 2026-12-25)
 	var scene: bool = held or talk_mode != "" or friday_out or walk_to != Vector2.INF
 	var danger := false
 	for f in _fighters():
