@@ -92,6 +92,8 @@ FILES += ['kerker_things/%s.glb' % f for f in ('Armlet', 'Bowl_Cold', 'Bowl_Fire
 FILES += ['mir_things/%s.glb' % f for f in ('Barrier', 'Curtain', 'Garlic', 'Holy_Sign', 'Key_Door', 'Purple_Jewel', 'Rug', 'Shelf_32', 'Shelf_48', 'Shelf_80', 'Torch')] + ['mir_tower/Mir_Tower.glb', 'hud/Garlic.png']
 # way to Mir's tower: north gate 637 and rocky arch 636 (user 2026-12-25: 'Modelle, okay')
 FILES += ['north_gate/%s.glb' % f for f in ('North_Tower_S', 'North_Tower_N', 'Wall_Tower', 'Rock_Bridge')]
+# the wall of Mercator (630 633 636) and the gate 454 / 637 (user 2026-12-25: 'die zwei Sachen auch noch in die Sicherung')
+FILES += ['city_wall/%s.glb' % f for f in ('City_Wall_16', 'City_Wall_64', 'City_Wall_Holes', 'City_Wall_Corner', 'City_Tower', 'City_Gate', 'Bridge_Apron')] + ['gate_wall/%s.glb' % f for f in ('Guard_Gate', 'Guard_Tower', 'Guard_Wall_A', 'Guard_Wall_B')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()

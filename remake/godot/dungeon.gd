@@ -694,8 +694,24 @@ func _scene(n: int, d: Dictionary) -> void:
 			if q.type == 67 and (q == d or n == 10):
 				_change(q, "game/near/massan_contrast/massan_woman/Gumi.glb")
 		talk_npc = d if talk_mode != "" else {}
+	if n == 12 and d.type == 66:              # Fara is untied (CSA_000C $0124xx: sub_1587C swaps the looks of things 12 and 13, the child of Massan, type 47): the
+		var st := _model(assets_base, {"file": "shrine_folk/Fara_Stake.glb"})      # empty stake stays where it stood (ours: in the original it leaves with thing 13), she runs off without it (user 2026-12-25)
+		if st:
+			world.add_child(st)
+			st.position = d.node.position
+			st.rotation = d.node.rotation
+			_only_stake(st)
+		_change(d, "game/near/massan_contrast/massan_child/Massan_Kind.glb", 47)
+		d.pos.y += 12.0                       # beside the stake, not inside it: her way to the north west passes it
+		talk_npc = d if talk_mode != "" else {}
 
-func _change(q: Dictionary, file: String) -> void:
+func _only_stake(n: Node) -> void:
+	for c in n.get_children():
+		if c is MeshInstance3D:
+			(c as MeshInstance3D).visible = c.name == "Stake"
+		_only_stake(c)
+
+func _change(q: Dictionary, file: String, type := 49) -> void:
 	var n := _model(assets_base, {"file": file})
 	if n == null:
 		return
@@ -704,7 +720,7 @@ func _change(q: Dictionary, file: String) -> void:
 	n.rotation = q.node.rotation
 	q.node.queue_free()
 	q.node = n
-	q.type = 49
+	q.type = type
 	q.ap = _find_player(n)
 	if q.ap:
 		for c in q.ap.get_animation_list():
