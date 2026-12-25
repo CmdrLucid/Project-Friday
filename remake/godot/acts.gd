@@ -984,7 +984,7 @@ func _lead_on() -> void:                   # one pass, before he moves
 	way_dir = to.normalized() * _led_pace()
 
 func _scene_clock() -> Array:              # what a scene counts by itself while nobody moves
-	return ["show_t", "to_warp", "splash_t", "bird_t", "wake_t", "way_all"].map(func(k): return get(k))
+	return ["show_t", "to_warp", "splash_t", "bird_t", "wake_t", "zak_step", "zak_n", "way_all"].map(func(k): return get(k))
 
 func _watch_scene() -> void:
 	if not held or leaving != "" or talk_mode != "" or walk_left > 0:
