@@ -185,13 +185,14 @@ uniform float rough = 0.9;
 uniform float bumps = 0.0;
 uniform vec3 him;        // metres of the world
 uniform vec3 lens;
+uniform float shut = 0.0;      // he and the lens stand before the front: nothing opens
 varying vec3 at;
 void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec3 way = him - lens;
 	float t = dot(at - lens, way) / max(dot(way, way), 0.01);
 	float off = distance(at, lens + way * t);
-	float open = smoothstep(4.6, 2.6, off) * smoothstep(0.97, 0.90, t);
+	float open = smoothstep(4.6, 2.6, off) * smoothstep(0.97, 0.90, t) * (1.0 - shut);
 	float dots = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (open > dots) { discard; }
 	ALBEDO = texture(skin, UV).rgb * tone.rgb;
@@ -202,6 +203,7 @@ void fragment() {
 """
 static var windows := {}               # material -> its copy with the window
 static var window_code: Shader
+const FRONT := 306.0                   # units: where the front of the castle ends towards the garden (31)
 const WALLS := ["City_", "Wall_Tower", "Guard_", "North_Tower", "Castle_Front", "Castle_Court"]
 func windowed(old: Material) -> Material:
 	if not old is BaseMaterial3D or old.albedo_texture == null: return old
@@ -904,6 +906,10 @@ func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: 
 		for w in windows.values():
 			w.set_shader_parameter("him", g.hero.global_position + Vector3(0, 1.2, 0))
 			w.set_shader_parameter("lens", g.cam.global_position)
+		if info.rooms.has("31"):            # the front of the castle, seen from the garden
+			var y: float = info.rooms["31"][1] + FRONT - off.y
+			var before := at.y > y and eye.y > y
+			for old in windows: if str(old.resource_name).begins_with("palace_"): windows[old].set_shader_parameter("shut", 1.0 if before else 0.0)
 	var mid := at.lerp(eye, 0.42)
 	for m in air: 
 		m.set_shader_parameter("hero", Vector3(at.x + off.x, at.z, at.y + off.y))
@@ -959,15 +965,20 @@ func _flyers() -> void:                # gulls over the coast, butterflies where
 				flocks.append([one, homes[k]])
 			if homes.is_empty(): inst.queue_free()
 
-func _coast() -> Array:                 # places over the water with land beside them, well apart
+func _coast() -> Array:                 # homes of the gulls: open sea as far as they fly (WINGS: up to 1.6 x 17 m), land within sight; none over a town, a moat, a lake (user 2026-12-25: 'nur am Hafen')
 	var out := []
-	for y in range(0, int(info.h) * int(info.res), 384):
-		for x in range(0, int(info.w) * int(info.res), 384):
+	var all := Rect2(info.x, info.y, info.w * info.res, info.h * info.res)
+	var wet := func(p: Vector2) -> bool: return not all.has_point(p) or height(p.x - off.x, p.y - off.y) + off.z < sea_level(p.x, p.y) - 4.0
+	for y in range(0, int(info.h) * int(info.res), 256):
+		for x in range(0, int(info.w) * int(info.res), 256):
 			var q := Vector2(info.x + x, info.y + y)
-			var sea := sea_level(q.x, q.y)
-			if height(q.x - off.x, q.y - off.y) + off.z > sea - 8.0: continue
-			var land := 0
-			for d in [Vector2(448, 0), Vector2(-448, 0), Vector2(0, 448), Vector2(0, -448)]:
-				if Rect2(info.x, info.y, info.w * info.res, info.h * info.res).has_point(q + d) and height(q.x + d.x - off.x, q.y + d.y - off.y) + off.z > sea + 6.0: land += 1
-			if land > 0 and not out.any(func(o): return Vector2(o.x, o.y).distance_to(q) < 1500.0): out.append(Vector3(q.x, q.y, sea + 210.0))
+			if not wet.call(q) or out.any(func(o): return Vector2(o.x, o.y).distance_to(q) < 1500.0): continue
+			var free := true
+			var land := false
+			for k in 12:
+				var d := Vector2.from_angle(k * TAU / 12.0)
+				for r in [440.0, 330.0, 220.0, 110.0]: free = free and wet.call(q + d * r)
+				if not free: break
+				land = land or not wet.call(q + d * 520.0) or not wet.call(q + d * 640.0)
+			if free and land: out.append(Vector3(q.x, q.y, sea_level(q.x, q.y) + 210.0))
 	return out

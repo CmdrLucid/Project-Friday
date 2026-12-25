@@ -73,7 +73,7 @@ func _take_journey() -> void:
 
 func _setup_audio(base: String) -> void:
 	super(base)
-	for n in ["door", "fall"]:
+	for n in ["door", "fall", "gate"]:
 		var w := base.path_join("sounds/%s.wav" % n)
 		if not FileAccess.file_exists(w): continue
 		var pl := AudioStreamPlayer.new()

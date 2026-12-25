@@ -184,6 +184,7 @@ func _put_item(k: int, i: Array) -> void:
 	var n := _model(assets_base, {"file": i[0]})
 	if n == null: return
 	things_.add_child(n)
+	n.set_meta("file", str(i[0]))         # door.gd reads it
 	if scape.WALLS.any(func(w): return str(i[0]).contains(w)): scape.open_walls(n)
 	n.position = _at(i[1] + to.x, i[2] + to.y, i[3] + to.z) - scape.root.position
 	n.rotation_degrees.y = i[4]
@@ -246,12 +247,33 @@ func _heavier() -> void:               # back to the settings of the project for
 	get_viewport().screen_space_aa = ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa")
 
 func _exit_tree() -> void:
+	doors.finish()
 	for p in song_jobs: WorkerThreadPool.wait_for_task_completion(song_jobs[p])
 	song_jobs.clear()
 	if scape != null: _heavier()
 
 func _going() -> void:                 # place.gd, right before the scene changes
+	doors.shut()
 	if scape != null: scape.release()
+
+# ---- house doors that swing open (door.gd); the way in begins REST passes later, as in the original ----
+const Door := preload("res://door.gd")
+static var doors := Door.new()         # the houses stay when he goes in, so do their doors
+var door_wait := -1
+var door_of := {}
+func _tend_doors() -> void:
+	doors.tend(self)
+	if door_wait < 0: return
+	door_wait -= 1
+	if door_wait < 0:
+		to_room = int(door_of.room)
+		_leave("res://room.tscn", -Vector2(door_of.dir[0], door_of.dir[1]))
+
+func _stick() -> Vector2:
+	return Vector2.ZERO if door_wait >= 0 else super()
+func _buttons() -> Array:
+	var b: Array = super()
+	return b.map(func(_x): return false) if door_wait >= 0 else b
 
 # ---- one land without borders (user 2026-12-25: 'es sollte einfach keinen Wechsel geben, das Ganze ist eine Landschaft') ----
 # The scene, Nigel, the camera, the land and all things in it stay as they are; only the counting moves on: number, data and cells of the room, the zero point (ORIGIN, FLOOR) and who lives there.
@@ -287,6 +309,8 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 		out[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, false]
 	for c in d.get("soft", []):            # beds of flowers
 		out[Vector2i(int(c[0]), int(c[1]))] = [c[2] * 16.0, false]
+	for q in d.get("shafts", []):          # the well: one drops into the dark, as deep as he can still climb out by a jump
+		for c in q.cells: out[Vector2i(int(c[0]), int(c[1]))] = [float(q.floor), false]
 	for c in d.get("way", []):             # the path outside the map, up to where it leaves the lawn
 		var k := Vector2i(int(c[0]), int(c[1]))
 		if not out.has(k): out[k] = [c[2] * 16.0, false]
@@ -363,6 +387,7 @@ func _physics_process(dt: float) -> void:
 		_settle_in()
 		_look_beyond()
 		_put_slowly()
+	_tend_doors()
 	super(dt)
 	_stopped_at_gate()
 
@@ -816,6 +841,7 @@ func _pack() -> Dictionary:
 	return j
 
 func _exits() -> void:
+	if door_wait >= 0: return
 	go_on = _over_the_border()
 	if go_on > 0: return
 	var at := Vector2(pos.x, pos.y)
@@ -871,11 +897,27 @@ func _exits() -> void:
 		in_exit = true
 		if armed and leaving == "" and walk_left == 0 and c.dot(Vector2(h.dir[0], h.dir[1])) > -3.0:
 			if FileAccess.file_exists("res://rooms/room%d.json" % int(h.room)):
+				if h.has("opens") and scape != null:
+					door_of = h
+					door_wait = Door.REST
+					_play("gate")
+					doors.open(h)
+					return
 				to_room = int(h.room)
 				_leave("res://room.tscn", -Vector2(h.dir[0], h.dir[1]))
 			elif not told:
 				told = true
 				print("route: house %d is not built yet" % int(h.room))
+	for q in data.get("shafts", []):      # down the well (RoomFallDestination $00A1A8: 630 -> 663, back up by the rope); 663 is not built yet: then he stands in the dark and climbs out again
+		if not grounded or absf(pos.z - float(q.floor)) > 0.5: continue
+		in_exit = true
+		if not armed or leaving != "" or walk_left > 0: continue
+		if _dun_built(int(q.to)):
+			to_dun = int(q.to)
+			_leave(Areas.scene(to_dun), Vector2.ZERO)
+		elif not told:
+			told = true
+			_say("Hier geht es spaeter weiter (Raum %d)." % int(q.to))
 	if not in_exit and walk_left == 0:
 		if not armed:
 			print("route: %d free at (%.0f, %.0f, %.0f)" % [number, pos.x, pos.y, pos.z])
