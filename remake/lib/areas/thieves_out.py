@@ -17,7 +17,8 @@ def pier():
         for y in range(-12, 60):
             c = C.get((x, y)); wall = x < 12 and y < 21 and not (x >= 10 and y >= 18) or y < 6      # the high cliff in the west and north
             land = c and y < 33 and x < 29 and not (x in (27, 28) and y < 27) and (x, y) not in dock and c["h"] in (1, 2, 3, 4)
-            if x < 4 and 20 <= y <= 23: G[(x, y)] = ["d" if y in (21, 22) else "g", 2]
+            if x in (27, 28) and 2 <= y < 6: G[(x, y)] = ["w", 1.2]      # the mouth of the cave: the raft sails in here (raft 3 waits at y 64); before, the cliff ran on through the arch (user 2026-12-25)
+            elif x < 4 and 20 <= y <= 23: G[(x, y)] = ["d" if y in (21, 22) else "g", 2]
             elif land: v = G0.get((x, y), ["g", 2]); G[(x, y)] = ["d" if v[0] == "d" and not c["blk"] else "g", 2 if c["h"] > 1 else 1]
             elif wall: G[(x, y)] = ["r", 12 + (2 if x < 6 or y < -2 else 0) + (3 if x < -3 or y < -7 else 0)]
             elif x < 4 and y < 26: G[(x, y)] = ["g", 2] if y > 23 and x < 2 else ["r", 12] if y < 20 else ["w", 1.2]
@@ -29,7 +30,7 @@ def pier():
     items += [[FLOWER, 16 * x + 8, 16 * y + 8, z, w, 1] for x, y, z, w in ((14, 20.6, 32, 0), (15, 20.6, 32, 70), (18, 19.2, 32, 20), (18.6, 20, 32, 120), (17.4, 21, 32, 200), (16.2, 27.6, 32, 40), (17.6, 28.4, 32, 90), (18.4, 27.7, 32, 160))]
     for (x, y), v in G.items():                              # wood on the cliff
         if v[0] == "r" and (x + y) % 2 == 0 and all(G.get((x + a, y + b)) == v for a in (-1, 0, 1) for b in (-1, 0, 1)) and rnd.random() < .6: items.append([PINE, 16 * x + 8 + rnd.uniform(-4, 4), 16 * y + 8 + rnd.uniform(-4, 4), 16 * v[1], rnd.randrange(360), round(rnd.uniform(.9, 1.3), 2)])
-    items += [["swamp_things/Cave_Arch_Ochre.glb", 448, 97, 0, 0, 1.5], ["thieves_things/Dark_Mouth.glb", 448, 96, 0, 0, 1], ["thieves_things/Raft_Dock.glb", 440, 448, 16, 0, 1]]
+    items += [["swamp_things/Cave_Arch_Ochre.glb", 448, 97, 0, 0, 1.5], ["thieves_things/Dark_Mouth.glb", 448, 101, 0, 180, 1.3], ["thieves_things/Raft_Dock.glb", 440, 448, 16, 0, 1]]
     ex = [e for e in o["exits"] if e["to"] == 610]; ex[0].update(at=[-20, 352], dir=[1, 0], zone=[-90, 326, 60, 52], z=32)
     o.update(items=items, exits=ex, way=[[x, y, 2] for x in range(-8, 5) for y in (21, 22)] , houses=[], people=[], foes=[], extra_cells=[[27, 27, 1], [27, 28, 1]], bridge=[])
     store(183, o, G, [4, 31, 2, 41])

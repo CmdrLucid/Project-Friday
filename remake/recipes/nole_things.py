@@ -24,7 +24,7 @@ def beam(P, a, b, r, seed, seg=18, n=10):            # a log that is a real trun
         t = i / n; c = a + d * (L * t) + u * (.35 * math.sin(3 * t + K[0])) + w * (.22 * math.sin(4 * t + K[1])); R = r * (1 + .05 * math.sin(7 * t + K[2])) * (.94 if i in (0, n) else 1); row = []; q = []
         for j in range(seg + 1): p = tau * (j % seg) / seg; k = R * (1 + .035 * math.sin(3 * p + K[3] + 2 * t) + .02 * math.sin(7 * p + K[4])); row.append(c + u * (k * math.cos(p)) + w * (k * math.sin(p)) + d * ((.35 * math.cos(p + K[0])) if i in (0, n) else 0)); q.append((j / seg * .8, t * L / 32 + seed * .17))
         rows.append(row); uv.append(q)
-    P.grid(rows, uv, s)
+    P.grid([r[::-1] for r in rows], [q[::-1] for q in uv], s)      # faces outwards (before they looked inwards: from above one saw through the logs, user 2026-12-25)
     for row, back in ((rows[0], True), (rows[-1], False)):
         c = sum(row[:seg], V3((0, 0, 0))) / seg
         for j in range(seg): tri = [row[j], row[j + 1], c]; m = [(.5 + .47 * math.cos(tau * k / seg), .5 + .47 * math.sin(tau * k / seg)) for k in (j, j + 1)] + [(.5, .5)]; P.face(tri[::-1] if not back else tri, m[::-1] if not back else m, e)
