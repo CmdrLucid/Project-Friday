@@ -114,13 +114,14 @@ def read(n, out, R, D):
     out.update(cells=[[*k, C[k]["h"], int(C[k]["blk"]) if kinds[k] != "b" or n not in (185, 186) or level["%d,%d" % k] > 8 else 1, C[k]["ft"], kinds[k]] for k in sorted(reg)], exits=ex, runs=runs, level=level, base=base, ladders=[], candles=[c + (next((r[8] for r in runs if r[0] == c[0] and r[1] == c[1] and r[2] <= c[2] < r[3]), ""),) for c in CANDLES.get(n, [])], green=n in GREEN, unlock=[])
     more(n, out, C)
 def thing(i, t, x, y, z, d=0, half=16, tall=56, prog=(("Pause", 0),), **k): return dict(dict(i=i, type=t, x=x, y=y, z=z, dir=d, speed=0, half=half, tall=tall, foe=False, lift=False, talk=-1, fly=True, hidden=False, prog=[list(c) for c in prog], beh=0), **k)
-LADDER = {185: (432, 360, -1, 128, 244, 207, -1, False), 207: (432, 360, -1, -200, 16, -1, 185, False), 204: (272, 200, -1, 16, 96, -1, -1, False), 221: (272, 184, -1, 16, 170, 223, -1, True), 223: (272, 184, -1, -60, 230, 226, 221, True)}
+LADDER = {185: (442, 360, -1, 128, 244, 207, -1, False), 207: (432, 360, -1, -200, 16, -1, 185, False), 204: (272, 200, -1, 16, 96, -1, -1, False), 221: (272, 184, -1, 16, 170, 223, -1, True), 223: (272, 184, -1, -60, 230, 226, 221, True)}
 LADDER[226] = (272, 184, -1, -120, 64, -1, 223, True)
 LADDER.update({186: LADDER[185], 208: LADDER[207]})
 KEYDOOR = {197: (3, 120, 0, [6, 1]), 217: (6, 112, 64, [6, 2])}      # wall x, middle y, z, flag: opened with a key once and for all (table $0050B8)
 def more(n, out, C):
     T = out["things"]; x0, y0, nx, ny, top = out["box"]; T[:] = [t for t in T if t["type"] == 81 or x0 - 2 <= t["x"] / 16 <= x0 + nx + 2 and y0 - 2 <= t["y"] / 16 <= y0 + ny + 2]      # records that lie outside the room (185, 186)
     if n in LADDER: out["ladders"] = [dict(zip(("x", "y", "dx", "low", "top", "up", "down", "vine"), LADDER[n]))]
+    if n in (185, 186): out["ladders"][0]["near"] = -6.0      # its rungs stand 10 before the mossy wall (the stones stand out up to 9.5): gripped from the narrow ledge (user 2026-12-25)
     for t in T:
         if n == 217 and t["type"] == 29: t["y"] += 32      # the guard of the key door: in the original he stands right before it and Nigel walks through him (tried there: no body, cannot be hit); here he stands beside it
     if n in KEYDOOR: w, y, z, f = KEYDOOR[n]; T.append(thing(100, 108, 16 * w - 16, y, z, 3)); out["hide"].append([100, [f + [1]], False])

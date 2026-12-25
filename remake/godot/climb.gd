@@ -35,7 +35,7 @@ func _find_ladder(d: Vector2) -> void:
 		var away := -rel.dot(to)
 		if absf(rel.dot(to.orthogonal())) > 7.0:
 			continue
-		if push > 0.5 and absf(pos.z - l.get("low", 0.0)) < 1.0 and away > 2.0 and away < STAND + 4.0:
+		if push > 0.5 and absf(pos.z - l.get("low", 0.0)) < 1.0 and away > l.get("near", 2.0) and away < STAND + 4.0:      # near: a ladder before a wall that stands out (185) is gripped from closer
 			_grip(l, "climb")
 		elif push < -0.5 and absf(pos.z - l.top) < 1.0 and away > -l.get("edge", EDGE) - 1.0 and away < 6.0:
 			_grip(l, "turn")

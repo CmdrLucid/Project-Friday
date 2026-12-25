@@ -63,7 +63,7 @@ GROOVE = {}
 def decor_wall(P, side, line, a, b, M, Tx, kd):
     if ROOM == 190 and side == "N" and b - a > 4: [T.chain(P, M, 16 * (t - a), 44, 5 + i % 2) for i, t in enumerate((4.2, 5.2, 7.2, 8.2, 10.2, 11.2))]
     if ROOM == 191 and side == "N": x = 16 * (6.4 - a); P.box(x - 14, x + 14, -.4, 2, 30, 60, .5, T.void(P), "x", 32, M=M); [P.tube([M @ V3((x - 14 + 5.6 * i, -1.0, 30)), M @ V3((x - 14 + 5.6 * i, -1.0, 60))], .8, T.iron(P), 8, vlen=16) for i in range(6)]; [P.box(x + u, x + v, -2.2, 2, p, q, .9, K.edge_mat(P, i), "x", 32, M=M) for i, (u, v, p, q) in enumerate(((-17, 17, 26, 30), (-17, 17, 60, 64), (-17.4, -13.6, 30, 60), (13.6, 17.4, 30, 60)))]
-    if ROOM in (185, 186, 207, 208) and side == "W" and line == 27 and a < 22.5 < b: T.ladder(P, M, Tx(16 * (22.5 - a)), 128, D["runs"][0][4] and 232)
+    if ROOM in (185, 186, 207, 208) and side == "W" and line == 27 and a < 22.5 < b: T.ladder(P, M, Tx(16 * (22.5 - a)), 128, D["runs"][0][4] and 232, y=-10.0 if ROOM in (185, 186) else -2.2)
     if ROOM in (219, 220) and side == "W":
         for t, z in ((16.6, 166), (10.6, 166)): (a <= t < b and line == 11) and T.horns(P, M, Tx(16 * (t - a)), z)
     if ROOM in (221, 223) and side == "W" and line == 17 and a <= 11.5 < b: T.vine(P, M, Tx(16 * (11.5 - a)), 16 if ROOM == 221 else -60, 140 if ROOM == 221 else 200)

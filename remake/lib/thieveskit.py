@@ -90,9 +90,9 @@ def tuft(P, x, y, z, g):
     for i in range(n):
         a = b + g.uniform(-1.9, 1.9); r = g.uniform(3.0, 6.0); c = V3((x + g.uniform(-1, 1), -y + g.uniform(-1, 1), z)); d = V3((math.cos(a), math.sin(a), 0)) * r; w = V3((-math.sin(a), math.cos(a), 0)) * .32; h = g.uniform(1.2, 2.6)
         q = [c + w, c - w, c + d * .55 - w * .7 + V3((0, 0, h)), c + d * .55 + w * .7 + V3((0, 0, h))]; t = c + d + V3((0, 0, h * .55)); P.face(q, [(0, 0), (1, 0), (1, 1), (0, 1)], s); P.face(q[::-1], [(0, 0), (1, 0), (1, 1), (0, 1)], s); P.face([q[3], q[2], t], [(0, 0), (1, 0), (.5, 1)], s); P.face([q[2], q[3], t], [(0, 0), (1, 0), (.5, 1)], s)
-def ladder(P, M, x, z0, z1, w=13.6, post=4.0):
-    """iron ladder before the wall: rungs 5 apart, 1.6 before the face"""
-    s = iron(P); y = -2.2
+def ladder(P, M, x, z0, z1, w=13.6, post=4.0, y=-2.2):
+    """iron ladder before the wall: rungs 5 apart, y = its distance before the face (-10 before the mossy wall of 185 / 186: its stones stand out up to 9.5, user 2026-12-25)"""
+    s = iron(P)
     for e in (-1, 1):
         P.tube([M @ V3((x + e * w / 2, y, z0)), M @ V3((x + e * w / 2, y, z1 + post))], .75, s, 8, vlen=32)
         for z in np.arange(z0 + 12, z1, 40): P.tube([M @ V3((x + e * w / 2, y, z)), M @ V3((x + e * w / 2, 1, z))], .5, s, 6)
