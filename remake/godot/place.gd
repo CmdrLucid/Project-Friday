@@ -113,6 +113,8 @@ func _leave(scene: String, dir: Vector2) -> void:
 
 func _going() -> void: pass          # right before the scene changes (route.gd: the land comes along)
 
+func _may_sprint() -> bool: return walk_left <= 0 and leaving == ""
+
 func _stick() -> Vector2:
 	if walk_left > 0:
 		# a direction on the map in the terms of the camera stick (reverse of _physics_process)

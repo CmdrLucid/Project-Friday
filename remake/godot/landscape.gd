@@ -214,7 +214,7 @@ void fragment() {
 static var windows := {}               # material -> its copy with the window
 static var window_code: Shader
 const FRONT := 306.0                   # units: where the front of the castle ends towards the garden (31)
-const WALLS := ["City_", "Wall_Tower", "Guard_", "North_Tower", "Castle_Front", "Castle_Court", "House_", "Church.glb", "Storehouse", "Crate_Shed", "Dock_Hut", "massan_homes/Massan_"]      # houses too: turning the camera in Mercator pushed the lens through the roofs (2026-12-25)
+const WALLS := ["City_", "Wall_Tower", "Guard_", "North_Tower", "Castle_Front", "Castle_Court"]      # high walls only: a house with a hole shows that nothing is in it (user 2026-12-25)
 func windowed(old: Material) -> Material:
 	if not old is BaseMaterial3D or old.albedo_texture == null or old.emission_enabled or old.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: return old
 	if not windows.has(old):

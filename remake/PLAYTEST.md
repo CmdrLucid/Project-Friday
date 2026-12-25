@@ -49,3 +49,5 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | 177 | behind him only a wall of rock when he has come in | LIVE, with an arch full of daylight |
 | L | 180 | stone in the entrance, water light on the wall | LIVE |
 | next | 663 | the corridor below the well does not exist yet: he drops into the dark and jumps out again | open |
+| L | all | sprint on R2 as in the classic game | LIVE: 1.5 x as fast (keyboard Ctrl), leans forward, longer steps, wider arms; jumps keep their length |
+| L | towns | peephole shows houses hollow: only for the high walls | LIVE; he wonders whether even the walls need it, one can turn the camera |
