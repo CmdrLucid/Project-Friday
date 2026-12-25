@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-908
   - newest status entries: 26 2026-12-25 session 14 (HANDOFF 0a818, 3D remake only, in...; 27 2026-12-25 session 13, part 2 (HANDOFF 0a817, 3D remake o...; 28 2026-12-24 session 13 (HANDOFF 0a816, 3D remake only, in...; 29 2026-12-24 session 12 (HANDOFF 0a815, 3D remake only, in...; 30 2026-12-24 session 11, part 1 (HANDOFF 0a814, 3D remake o...; 31 2026-12-24 session 10, end (HANDOFF 0a813): user OK for t...; 32 2026-12-24 session 10, part 3 (3D remake only, in dev, ro...; 33 2026-12-24 session 10, part 2 (3D remake only, in dev, sc...
 - 2. Environment and working rules (do not ask the user again): lines 909-928
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 929-1217
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1218-1322
-- 5. Debug playbook (what worked): lines 1323-1340
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1334
-- 6. Landstalker facts used so far: lines 1341-1349
-- Symbol rule (keep the code human readable; needed for modding): lines 1350-1366
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1360
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 929-1222
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1223-1327
+- 5. Debug playbook (what worked): lines 1328-1345
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1339
+- 6. Landstalker facts used so far: lines 1346-1354
+- Symbol rule (keep the code human readable; needed for modding): lines 1355-1371
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1365
 
 <!-- /TOC -->
 
@@ -929,6 +929,11 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 ## 3. Bug catalog (symptom -> root cause -> fix). All fixes are applied by `build.sh`.
 
 | Symptom | Root cause | Fix | DBG § |
+| REMAKE: the women of 449 walk through the boulder instead of pushing it (user 2026-12-25) | acts.gd lets a person in a scene pass through what blocks it after 14 passes | not through a ROCK (`blocker`): they wait until it rolls | 2026-12-25 |
+| REMAKE: walking into 195 / 216 runs into the spikes / off the ledge (user 2026-12-25) | the steps into a room are 34 passes whatever lies ahead | dungeon.gd `_stop_walk_in` stops before spikes, pits, walls, steps > 20 | 2026-12-25 |
+| REMAKE: the logs of every raft look see-through (user 2026-12-25) | recipes/nole_things.py `beam`: the faces of the log tubes looked inwards | rows reversed, Raft.glb rebuilt; 183: rafts lifted 4 (water 1.2) | 2026-12-25 |
+| REMAKE: 207 Nigel climbs up with still arms (user 2026-12-25) | climb.gd `_hold_posts`: post ends at low + 54, in 207 low is -200 | thieves.py POSTS = the real post ends of each ladder model | 2026-12-25 |
+| REMAKE: godot_cache had grown to 8.8 GB (own measure 2026-12-25) | every cached scene carried its pictures unpacked | v2: pictures once in godot_cache/tex, scenes with FLAG_COMPRESS; old files deleted | 2026-12-25 |
 | REMAKE: swamp shrine 27 cannot be left once the orcs are the only ones who could hold the switch (user 2026-12-24) | `_on_top` (acts.gd) asked only for Nigel and crates; TA_01 $010FBA asks all 16 entities | fighters count too | 2026-12-24 session 12 |
 | REMAKE: gates, balls, platforms and falling floors of the shrines run twice as fast (agent 2026-12-24) | `_update_things` was called in dungeon.gd and again by route.gd through `super()` | called once; 29 puzzle runs compared | 2026-12-24 session 12 |
 | Own rooms: Nigel cannot enter a fight room through its locked exit, he stands in front of the shut gate (2026-12-22, own test) | the gates shut in the first game loop step, before he walked out of the corridor | LK_OWNFOE v43 lk_fo_inway: the gate waits until he is 24 units inside | HANDOFF 0a780 |

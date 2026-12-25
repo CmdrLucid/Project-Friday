@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 66-71
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1410-1421
-- 1. Where we are: lines 1422-1655
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1656-2224
-- 3. How the user works (important): lines 2225-2240
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2241-2265
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2266-2274
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2275-2280
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2281-2329
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2330-2339
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2340-2341
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2342-2344
-- NEXT STEPS, newest first: -525 1658, -524 1659, -523 1660, -522 1661, -521 1662, -511 1663, -514 1664, -520 1665, -519 1666, -518 1667
+- 1. Where we are: lines 1422-1656
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1657-2225
+- 3. How the user works (important): lines 2226-2241
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2242-2266
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2267-2275
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2276-2281
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2282-2330
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2331-2340
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2341-2342
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2343-2345
+- NEXT STEPS, newest first: -525 1659, -524 1660, -523 1661, -522 1662, -521 1663, -511 1664, -514 1665, -520 1666, -519 1667, -518 1668
 - Newest entries:
   - 0a818 line 203: 2026-12-25 session 14 (Deck, Opus lead, no agents; 3D remake only; robot runs + pictures, NOT played by the...
   - 0a817 line 205: 2026-12-25 session 13, part 2 (Deck, Opus lead, no agents; 3D remake only; robot runs + pictures, NOT playe...
@@ -1420,6 +1420,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-25 (end of session 14, dev after d148195e, Opus lead, no agents; classic build md5 19c3aeec96 with LK_TPICK v3):** way to Mir's tower joined (636 637 457 458), room files of our own in remake/rooms (public, without programs), room package tool, smaller packages (light shapes 98 -> 56 MB, zig trimmed, numpy switch), Godot cache fixed, many play marks of his fixed (449, 195, 216, 183, 185, 207, Fara, Friday at the door, church books), title choice with nothing picked. Verified by robot runs + pictures; the user played NONE of it yet (he saw pictures of 636 and the churches). Details 0a818.
 - **2026-12-24 (end of session 12, dev after 6a78b9ce, Opus lead + three Opus agents; 3D remake only, `landstalker/` code untouched, no new build):** thieves' hideout, crypt, dungeon of Mercator with the castle rooms on the way, Mir Tower built and open (0a815); shrines at the right speed, swamp shrine 27 mended. CHECKED BY CLAUDE ONLY (robot runs, contact sheets). PLAYED / CONFIRMED BY THE USER: nothing of it yet; he reported room 27 from playing. DECIDED by him: models approved, chest of 761 from the rim and gate of 40 open longer are fine. The worktrees `.claude/worktrees/{thieves,kerker,mir}` are merged and level with dev at 6a78b9ce: bring them up to dev (`git merge --ff-only dev`) and use them again for the next wave.
 - **2026-12-22 (end of the SIXTH room editor session, dev 45f70832 + docs, Opus lead, no agents; build md5 76cc8e975e, LK_OWNROOM v46, LK_OWNFOE v43, verify_build 244 ok):** the open points of the bug test: card names on two lines, house door + exit one undo step, holes take away what stood there (0a778); the untested list worked off, two gate faults fixed (0a780). CHECKED BY CLAUDE ONLY (scripted editor, game runs with RAM dumps, pictures); PLAYED / CONFIRMED BY THE USER: nothing yet. ASKED: two rooms, the second with enemies and an exit with an iron gate: walk in, the gate shuts behind him, opens after the fight. Next question to him: house colours sheet, yes or no.
 - **2026-12-22 (end of the FIFTH room editor session, dev 119b1766 + docs, Opus lead + three Sonnet test agents; build md5 a1908bbd1f, LK_OWNROOM v46, LK_OWNFOE v42, verify_build 244 ok):** bug test of the whole room editor, 18 faults fixed (0a775). HEADLESS / PICTURES ONLY: everything; PLAYED / CONFIRMED BY THE USER: nothing yet (asked: a small room with one enemy and an exit with 'Iron gate in fights', does the gate open after the win?). Next: -494; proposed to the user, not answered yet: card names on the wall tab in full, then the sheet of house colours.

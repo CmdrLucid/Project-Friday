@@ -2951,3 +2951,13 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Swamp shrine 27: gate shut without enemies (control run), open with all four orcs and with each single one lured over the switch.
 - Doors of all shrine rooms: only the known ones stay shut (5 W, 18 S, 25 S / W, 27 W).
 - Addresses in the agents' notes came from the listing of the disassembly and lay 2 to 6 bytes (garlic: $B2) beside ours; checked against the ROM and corrected ($010FBA, $008832, $004FEA by their bytes, the others by symbols.json).
+
+## Session 14, 2026-12-25 (Deck, Opus lead; remake + packaging + title choice)
+- Godot cache: Out637 cached as 27 MB (pictures unpacked per scene) -> 1.1 MB with shared ImageTexture .res (FLAG_COMPRESS); 637 picture identical to the pixel (max diff 0), entry 2155 ms (before 2100-2600). PortableCompressedTexture2D LOSSLESS wrote 362-byte files (texture_set_size_override: tex null) in 4.7.2.
+- Room package: 1434 room .glb 951 MB, pictures 357 MB of which 13 MB distinct; pack_rooms.py -> 608 MB, zstd -19 179 MB; packed 637 = identical, 751 differs less than two unpacked runs (37073 vs 33198 px: torches).
+- ROM data without Blender: 15 rooms equal; outdoor_room output changed run to run (one cell of 636) until PYTHONHASHSEED=0.
+- Light shapes: 232 of 936 OBJ byte copies (comments aside); after proxy_dedup 1027 references hash-equal, patch_lights 1027 meshes as before; build ok.
+- zig_trim: whole game compiled with the trimmed Linux zig (180 of 181 files fresh), smoke 600 frames ok; trimmed rules still build windows.h for x86_64-windows-gnu, macOS arm64, aarch64-linux-musl. Binary differs from the normal build only by the build path (28 strings).
+- Robot pictures with 'god' blink (training.gd safe): Nigel missing in half the frames is NOT a bug.
+- Classic build md5 19c3aeec96 (LK_TPICK v3: nothing picked, both words breathe, arrow before both; arrow 4 up).
+
