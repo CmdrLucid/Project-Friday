@@ -13,9 +13,9 @@ import player_game as G
 OUT = os.path.join(G.ASSETS, "music"); RATE = 44100
 # sound id -> warp (game cells = cells of our maps + 12): a room without enemies; behind "|" bytes of RAM set before (LANDSTALKER_POKE frame:address:or:and): Gumi plays $23 until flag 2.5 (Fara is free) is set, then $24
 PLACES = {3: "10:28.0,28.0,2", 0x13: "424:37.0,22.0,0", 0x21: "597:27.0,30.0,0", 0x23: "606:19.0,20.0,0|860:FF1002:00:DF", 0x24: "606:19.0,20.0,0|860:FF1002:20:FF", 0x25: "73:21.0,28.0,0"}      # $25 the castle
-LONG = {0x13: 30000}      # pieces whose round is longer than a third of 16000 pictures ($13: 208.5 s)
+LONG = {0x13: 36000, 0x28: 30000, 0x01: 30000}      # pieces whose round is longer than a third of 16000 pictures ($13: 208.5 s)
 ONCE = {0x2C}      # has an end (83 s, as long as Ludwig's 18 rounds at the piano): cut from where it begins to where it is silent, no round; found 2026-12-24 (looked silent because the search for a round starts later)
-SCENE = {0x2C: 0, 0x16: 0, 0x28: 0, 0x01: 0, 0x02: 0}      # pieces that only scenes play (the pianist at the banquet, Kayla, Friday at night) and the towns ($01) and dungeons ($02), whose rooms are not quiet: a copy of the ROM in the scratch folder plays them in room 73 instead of the castle's own (RoomMusicLUT entry 0)
+SCENE = {0x2C: 0, 0x16: 0, 0x28: 0, 0x01: 0, 0x02: 0, 0x13: 0}      # pieces that only scenes play (the pianist at the banquet, Kayla, Friday at night) and the towns ($01) and dungeons ($02), whose rooms are not quiet: a copy of the ROM in the scratch folder plays them in room 73 instead of the castle's own (RoomMusicLUT entry 0)
 
 def record(place, frames, tmp, sid=0):
     place, _, poke = place.partition("|"); save, keys, rom = tmp + ".srm", tmp + ".keys", G.ROM

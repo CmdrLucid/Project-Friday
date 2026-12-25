@@ -35,7 +35,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_AUTOKEY_GIVE` **(test aid)** (tools/patch_autokey.py) - Test aid: LANDSTALKER_AUTOKEY_GIVE=n sets n keys once (first pass in the game); LANDSTALKER_AUTOKEY_DBG=1 prints every try. [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_BATH` (tools/patch_bath.py) - Off / On (id 63; ~/.landstalker_bath, env LANDSTALKER_BATH=0|1 wins; default On since v1.9.5, user 2026-11-17). [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_BETTERMENU` (tools/patch_equip.py) - Better Menu (B in Use / Equip goes back to the bar), default On since 2026-10-25 [docs: INDEX]
-- `LANDSTALKER_BIN` (remake/tools/player_game.py) - LANDSTALKER_BIN = the built game the remake's tools record from (default landstalker/build)
+- `LANDSTALKER_BIN` (remake/tools/player_game.py) - LANDSTALKER_BIN = the built game the remake's tools record from (default landstalker/build) [docs: HANDOFF]
 - `LANDSTALKER_BLOCKLOG` (tools/patch_vdplog.py) - # ---- src/func_table.c: LANDSTALKER_BLOCKLOG (map loader geometry, see docs/DEBUGGING.md "map loader") ---------------------- [docs: DEBUGGING, FORMATS, HANDOFF, LESSONS]
 - `LANDSTALKER_BLOCKLOG_FROM` (tools/patch_vdplog.py) - LANDSTALKER_BLOCKLOG_FROM=frame: skip the log before that frame (12000 line cap) [docs: INDEX]
 - `LANDSTALKER_BM_DEBUG` (tools/patch_equip.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
@@ -473,7 +473,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_REMAKE` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
 - `LANDSTALKER_REMAKE_ASSETS` (remake/tools/build_asset.py, remake/tools/dock_room.py, remake/tools/dungeon_room.py, remake/tools/find_barred.py +10) - another folder = a trial beside the running game; os.makedirs(out, exist_ok=True) [docs: HANDOFF]
 - `LANDSTALKER_REMAKE_START` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_WAIT=1 = the program that started the game waits for it and starts the remake itself when it ends with code 11 (set by firstrun.py when the package holds the remake) [docs: DEBUGGING, HANDOFF]
-- `LANDSTALKER_REMAKE_WAIT` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_WAIT=1 = the program that started the game waits for it and starts the remake itself when it ends with code 11 (set by firstrun.py when the package holds the remake)
+- `LANDSTALKER_REMAKE_WAIT` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_WAIT=1 = the program that started the game waits for it and starts the remake itself when it ends with code 11 (set by firstrun.py when the package holds the remake) [docs: HANDOFF]
 - `LANDSTALKER_REPAD` **(test aid)** (tools/modws/roomed.c) - test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_REPLAN` **(test aid)** (tools/modws/roomed.c) - test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures
 - `LANDSTALKER_RESCRIPT` **(test aid)** (tools/modws/modws.c, tools/modws/roomed.c) - test aid: the room editor's step script (pad / keys / clicks / pictures, roomed.c lk_re_input; t<text> types into a field, A ends it); 2026-12-18: its steps go on while a field is being typed [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
