@@ -34,7 +34,7 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | P | outdoors | pop-in and pop-out | open |
 | P | outdoors | seams between old rooms | open |
 | P | outdoors | low poly pines far away look terrible: fewer pines and one good form everywhere, a little simpler if need be | code done: one pine (2252 triangles) at every distance, 7000 instead of 11900; he must see welt/AKTUELL_tannen.png first |
-| P | meadows | flowers move strangely round Nigel | open |
+| P | meadows | flowers move strangely round Nigel | code done: only what his legs brush leans along and swings back, nothing moves round him; seen in a series of pictures |
 | later | all | every surface that looks walkable is walkable, every bush that looks jumpable is, also where the original had no way | open |
 | L | 750 | jump from the yellow platform to the grey block possible, but very hard ('ein Stueckchen ran') | LIVE: jump help reaches farther; to be judged by him |
 | next | all | Nigel's strength grows with the number of his hearts in the original: check and do the same | open |

@@ -399,17 +399,24 @@ render_mode cull_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float tall = 14.0;            // height of the plant in units, the foot stands still
-uniform vec4 walker = vec4(0.0, -999.0, 0.0, 0.0);      // his feet in the world, w = how fast he goes 0 .. 1
+uniform vec4 walker = vec4(0.0, -999.0, 0.0, 0.0);      // his feet in the world
+uniform vec2 trail;                   // where they were a moment ago (a soft spring), as in landscape.gd BLADES
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float unit = length(MODEL_MATRIX[1].xyz);
 	float bend = pow(clamp((VERTEX.y - 1.4) / tall, 0.0, 1.0), 1.4);
-	vec2 to = (w.xz - walker.xz) / unit;
-	float r = length(to);
-	float near = smoothstep(17.0, 4.0, r) * step(abs(w.y - walker.y) / unit, 26.0);
 	float own = fract(sin(dot(floor(w.xz / unit / 5.0), vec2(12.9, 78.2))) * 4375.5) * 6.28;      // every bunch in its own time
-	vec2 push = (to / max(r, 0.5)) * near * 7.0;
-	push += vec2(sin(TIME * 13.0 + own), cos(TIME * 11.0 + own)) * near * walker.w * 1.6;
+	vec2 push = vec2(0.0);
+	vec2 along = (walker.xz - trail) / unit;      // the way his legs just brushed through: what stands beside it leans with him and swings back, no ring round him (user 2026-12-25: 'sieht komisch aus, wie sich die Blumen um Nigel herum bewegen')
+	float went = length(along);
+	if (went > 0.4) {
+		vec2 dir = along / went;
+		vec2 to = (w.xz - trail) / unit;
+		float t = clamp(dot(to, dir), 0.0, went);
+		float beside = dot(to - dir * t, vec2(-dir.y, dir.x));
+		float near = smoothstep(9.5, 2.5, length(to - dir * t)) * smoothstep(0.0, 9.0, went) * step(abs(w.y - walker.y) / unit, 26.0);
+		push = (dir * 0.55 + vec2(-dir.y, dir.x) * clamp(beside / 5.0, -1.0, 1.0) * 0.45) * near * 4.2;
+	}
 	push += vec2(sin(TIME * 1.5 + own + w.x), sin(TIME * 1.1 + own)) * 0.35;
 	vec3 off = vec3(push.x, -length(push) * 0.30, push.y) * bend * unit;
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
@@ -421,8 +428,13 @@ void fragment() {
 """
 static var flower: Shader
 static var flora := {}
+static var spring := Vector2(1e9, 1e9)
 static func walk(at: Vector3, speed: float) -> void:      # massan.gd, every picture
+	var here := Vector2(at.x, at.z)
+	var tree := Engine.get_main_loop() as SceneTree
+	spring = here if spring.distance_to(here) > 4.0 else spring.lerp(here, 1.0 - exp(-tree.root.get_process_delta_time() * 7.0))
 	for k in flora:
+		flora[k].set_shader_parameter("trail", spring)
 		flora[k].set_shader_parameter("walker", Vector4(at.x, at.y, at.z, speed))
 static func _flower(old: StandardMaterial3D, tall: float) -> ShaderMaterial:
 	var key := "%s %.0f" % [old.resource_name, tall]

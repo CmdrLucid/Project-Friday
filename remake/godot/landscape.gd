@@ -43,6 +43,7 @@ uniform vec2 span;
 uniform float lift;
 uniform vec3 origin;
 uniform vec3 hero;       // his place in units of the room
+uniform vec2 trail;      // where he was a moment ago: a soft spring runs after him.  From there to him = the way his legs just brushed through the grass, how fast and in which direction; nothing of it is left when he stands
 uniform vec2 middle;     // of the patch
 uniform vec3 eye;        // the lens
 uniform float space;     // units between two tufts
@@ -90,10 +91,18 @@ void vertex() {
 		v *= vec3(mix(1.0, size, 0.5), size * tall, mix(1.0, size, 0.5));
 		float w = gust(q);
 		vec2 bend = vec2(0.85, 0.35) * (w * 1.7 - 0.45 + 0.13 * sin(TIME * 2.9 + a * 6.0 + q.x * 0.08)) * tall * size * 0.75 * up * up;
-		vec2 away = q - hero.xz;
-		float near = smoothstep(17.0, 5.0, length(away)) * step(abs(h - lift - hero.y), 14.0);      // it makes way for him
-		bend += normalize(away + 0.001) * near * v.y * 0.95 * up;
-		v.y *= 1.0 - near * 0.45 * up;
+		// brushed by his legs: only what stands right beside the way he just went leans a little with him and to its side, and swings back when the spring has caught up (no ring round him, user 2026-12-25)
+		vec2 along = hero.xz - trail;
+		float went = length(along);
+		if (went > 0.4) {
+			vec2 dir = along / went;
+			vec2 to = q - trail;
+			float t = clamp(dot(to, dir), 0.0, went);
+			float beside = dot(to - dir * t, vec2(-dir.y, dir.x));
+			float near = smoothstep(9.5, 2.5, length(to - dir * t)) * smoothstep(0.0, 9.0, went) * smoothstep(16.0, 8.0, abs(h - lift - hero.y));
+			bend += (dir * 0.55 + vec2(-dir.y, dir.x) * clamp(beside / 5.0, -1.0, 1.0) * 0.45) * near * min(v.y, 6.0) * 0.62 * up;
+			v.y *= 1.0 - near * 0.12 * up;
+		}
 		v.xz += bend;
 		VERTEX = v + vec3(q.x - MODEL_MATRIX[3].x * 16.0 - origin.x, h - lift + origin.y - MODEL_MATRIX[3].y * 16.0 - 0.4, q.y - MODEL_MATRIX[3].z * 16.0 - origin.z);
 		NORMAL = normalize(vec3(-gx, 13.0, -gz) + vec3(v.x, 0.0, v.z) * 0.25);
@@ -802,6 +811,7 @@ func _carpet(space: float, from: float, to: float, tall: float, kind: int) -> vo
 	mats.append(m)
 	carpets.append([all, space])
 
+var trail := Vector2(1e9, 1e9)         # map units (BLADES)
 func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: his drawn place and that of the lens, in units
 	_lay_tiles(at)
 	if g.cam != null and g.hero != null:
@@ -812,9 +822,12 @@ func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: 
 			var y: float = info.rooms["31"][1] + FRONT - off.y
 			var before := at.y > y and eye.y > y
 			for old in windows: if str(old.resource_name).begins_with("palace_"): windows[old].set_shader_parameter("shut", 1.0 if before else 0.0)
+	var now := Vector2(at.x + off.x, at.y + off.y)
+	trail = now if trail.distance_to(now) > 60.0 else trail.lerp(now, 1.0 - exp(-g.get_process_delta_time() * 7.0))
 	var mid := at.lerp(eye, 0.42)
 	for m in air: 
 		m.set_shader_parameter("hero", Vector3(at.x + off.x, at.z, at.y + off.y))
+		m.set_shader_parameter("trail", trail)
 		m.set_shader_parameter("middle", Vector2(mid.x + off.x, mid.y + off.y))
 		m.set_shader_parameter("eye", Vector3(eye.x + off.x, eye.z, eye.y + off.y))
 	for c in carpets:                     # the shader finds the cell from the place, so the patch must lie on the grid of the map's units
