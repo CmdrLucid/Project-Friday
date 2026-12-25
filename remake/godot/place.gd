@@ -16,7 +16,7 @@ var veil: ColorRect
 var dark := 0.0
 
 const Saves := preload("res://saves.gd")
-const Pause := preload("res://pause.gd")
+const Menu := preload("res://menu.gd")
 var SAVE_FILE: String:                # the slot that is played (saves.gd), written by the Record Book in the church (shop.gd _save_game)
 	get: return Saves.path(Saves.current(get_tree()))
 
@@ -27,6 +27,7 @@ func _test_run() -> bool:
 	return false
 
 func _take_journey() -> void:
+	Menu.use_settings()
 	Saves.adopt_old()
 	if get_tree().root.has_meta("journey"):
 		journey = get_tree().root.get_meta("journey")
@@ -119,7 +120,7 @@ func _stick() -> Vector2:
 
 func _pack() -> Dictionary:
 	var j := {"feel": feel}
-	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "time", "flags"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
+	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "own", "quick", "time", "flags"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
 		if journey.has(k):
 			j[k] = journey[k]
 	if music and music.playing:
@@ -130,12 +131,24 @@ func _pack() -> Dictionary:
 	return j
 
 # ---- Quick Items (user 2026-12-22: d-pad UP / RIGHT, the discs a triangle as in the modern HUD; B is the dodge and Y Friday in the remake; keys 1 / 2) ----
-const QUICK := ["ekeeke", ""]          # what lies on up / right; no inventory menu yet to change it
+const QUICK := ["ekeeke", ""]          # what lies on up / right at the start; the menu changes it (journey.quick)
+const HUD_PICS := {"ekeeke": "EkeEke", "idol_stone": "Idol_Stone", "garlic": "Garlic", "key": "Key"}
+func _quick_list() -> Array: return journey.get("quick", QUICK)
+func _quick_put(item: String) -> String:      # menu.gd, Y: on the free disc or the right one, then it changes places with the other, then off
+	var q: Array = _quick_list().duplicate()
+	var now := q.find(item)
+	if now < 0:
+		now = 0 if q[0] == "" else 1
+		q[now] = item
+	elif now == 1: q = [q[1], q[0]]
+	else: q[0] = ""
+	journey.quick = q
+	return ["Off the quick buttons", "On the upper quick button", "On the right quick button"][q.find(item) + 1]
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if (ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START) or (ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE):
 		if leaving == "":
-			add_child(Pause.new())
+			_open_menu()
 		get_viewport().set_input_as_handled()
 		return
 	var k := -1
@@ -147,10 +160,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_quick(_slot(k))
 	super(ev)
 
+func _open_menu() -> void:
+	var m := Menu.new()
+	m.g = self
+	add_child(m)
+
 func _slot(k: int) -> String:           # the free disc holds the Idol Stone until it has opened the gate of the swamp shrine
-	if QUICK[k] == "" and int(journey.get("bag", {}).get("idol_stone", 0)) > 0 and not journey.get("flags", {}).has("swamp_gate"):
+	if _quick_list()[k] == "" and k == 1 and int(journey.get("bag", {}).get("idol_stone", 0)) > 0 and not journey.get("flags", {}).has("swamp_gate"):
 		return "idol_stone"
-	return QUICK[k]
+	return _quick_list()[k]
 
 # ---- story (2026-12-23): the flags of the original (g_Flags $FF1000, "byte.bit" as in landstalker/docs/FLAGS.md) that stay for good, kept in journey.flags ----
 func _flag(k: String) -> bool:
@@ -173,6 +191,13 @@ func _quick(item: String) -> void:
 		if not _use_idol():
 			_play("move")                   # nothing happens anywhere else (ItemUseIdolStone $008AC4)
 		return
+	if item == "dahl":                       # all hearts at once (item 45 of the original)
+		_set_life(_hud_values()[1])
+		bag.dahl = int(bag.dahl) - 1
+		journey.bag = bag
+		_play("heal")
+		print("quick: Dahl drunk, %d left" % bag.dahl)
+	if not item in Menu.USABLE: _play("move")      # nothing happens
 	if item == "ekeeke":
 		# ItemUseEkeEke / EkeEkeHealthRecover $0086FA: half the max life, at least 10 hearts, then SND_HealthRecover2 $5A (used even when full, as there)
 		var v := _hud_values()
@@ -248,11 +273,15 @@ func _wear(what: String) -> void:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	if worn != journey.get("armour", ""):
+		var own: Array = journey.get("own", [])      # every armour he ever wore stays his (menu.gd)
+		for a in [worn, journey.get("armour", "")]:
+			if a != "" and not a in own: own.append(a)
+		journey.own = own
 		_wear(journey.get("armour", ""))
 	if hud:
 		var v := _hud_values()
 		hud.show_values(v[0], v[1], v[2])
-		hud.show_items(int(journey.get("bag", {}).get(QUICK[0], 0)), "Idol_Stone" if _slot(1) == "idol_stone" else "")
+		hud.show_items(int(journey.get("bag", {}).get(_slot(0), 0)), HUD_PICS.get(_slot(1), _slot(1)), HUD_PICS.get(_slot(0), _slot(0)), int(journey.get("bag", {}).get(_slot(1), 0)))
 	if walk_left > 0:
 		walk_left -= 1
 	if leaving != "":

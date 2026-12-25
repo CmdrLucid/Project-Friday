@@ -14,6 +14,7 @@ extends RefCounted
 #   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
+#   menu         opens the menu (menu.gd, LANDSTALKER_GODOT_MENU = presses)
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # LANDSTALKER_GODOT_STRICT=1 ends the run at the first FAIL.  LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
 # Texts are clicked away by themselves.  Every room change is printed.
@@ -115,6 +116,9 @@ func tick(g) -> void:
 		"out":                            # out:W  pushes until he leaves the room (ladders)
 			_steps(g, {"N": Vector2(0, -1), "E": Vector2(1, 0), "S": Vector2(0, 1), "W": Vector2(-1, 0)}[arg], 0)
 			if n > 2000: _done(g, "FAIL ")
+		"menu":                           # opens the menu; LANDSTALKER_GODOT_MENU says what is pressed in it
+			g._open_menu()
+			_done(g, "")
 		"act":
 			_steps(g, Vector2.ZERO, 3 if n < 3 else 0)
 			if n > 12 and not g._load_busy(): _done(g, "")

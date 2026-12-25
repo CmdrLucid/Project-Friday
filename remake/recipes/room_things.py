@@ -9,6 +9,7 @@ import gameprop as G, homeprops as HP
 from gameprop import Paint, material, smooth_path
 from homeprops import Piece, tau
 from joinery import *
+from townkit import alpha_material
 from sculptkit import Clay, box_uv
 from mathutils import Vector, Matrix
 G.start(); G.SMALL = True; V3 = Vector; ONLY = os.environ.get("ONLY", ""); objs = []
@@ -167,8 +168,28 @@ def golden():
         rows = [[V3((sg * (2.2 + w * u), 1.8 + 1.2 * u + .5 * math.sin(u * 5), z0 + (z1 - z0) * v - 5.0 * u * v * v)) for u in np.linspace(0, 1, 8)] for v, w, z0, z1 in ((0, 1.6, 6, 24), (.2, 4.2, 6, 24), (.4, 6.0, 6, 24), (.6, 6.6, 6, 24), (.8, 6.4, 6, 25), (1, 5.2, 6, 26))]; c.sheet(rows, 1.1)
         for k in range(4): u = .3 + .2 * k; t([V3((sg * (2.4 + 6.2 * u), 1.2 + 1.2 * u, 24 - 4 * u)), V3((sg * (2.4 + 5.8 * u), .9 + 1.2 * u, 14 - 4 * u)), V3((sg * (2.2 + 4.2 * u), 1.1 + 1.2 * u, 7 - 2.4 * u))], [.75, .8, .4])
     c.into(P, gold(P), .32, 4, 6500); return P
+def dahl():
+    """Dahl (item 45, icon read enlarged 2026-12-25): potion that fills all hearts.  Round golden stopper on a wide scalloped collar, slim neck with a golden tag on the left, straight glass body, dark violet drink up to two thirds, wide foot of blue glass; 26 high"""
+    P = Piece("Dahl", 45); au = gold(P)
+    def pane():       # clear blue glass, two upright reflections as drawn on the right side
+        n = 128; v, u = np.mgrid[0:n, 0:n] / n; c = np.ones((n, n, 3)) * np.array([128., 140., 250.]); al = np.full((n, n), .10)
+        for x, w, k_ in ((.90, .035, .75), (.80, .014, .5), (.42, .022, .4)): k = np.clip(1 - np.abs(u - x) / w, 0, 1) ** .6 * k_; al = np.maximum(al, k); c = c * (1 - k[..., None]) + np.array([252., 252., 255.]) * k[..., None]
+        return alpha_material("dahl_glass", c, al, .06)
+    g_ = own(P, "dahl_glass", pane); drink = plain(P, "dahl_drink", (30, 4, 62), .10, 0, .12, 451, ((44, 6, 110), .22)); top = plain(P, "dahl_top", (74, 28, 146), .10, 0, .08, 452, ((74, 28, 160), .3)); foot = plain(P, "dahl_foot", (92, 100, 236), .10, .05, .06, 453); rim = plain(P, "dahl_rim", (176, 184, 255), .08, 0, .04, 454); dark = plain(P, "dahl_cork", (92, 48, 14), .8, 0, .15, 455)
+    P.lathe((0, 0, 0), [(.02, 0), (5.8, 0), (7.0, .5), (7.35, 1.05), (7.1, 1.6), (6.2, 1.75), (5.2, 2.1), (4.4, 2.9), (.02, 3.0)], foot, 30)
+    P.lathe((0, 0, 0), [(6.95, 1.68), (7.38, 1.45), (7.42, 1.0)], rim, 30)
+    P.lathe((0, 0, 0), [(.02, 2.9), (3.6, 2.95), (4.35, 3.6), (4.6, 5.0), (4.55, 9.0), (4.3, 11.0)], drink, 24); P.lathe((0, 0, 0), [(4.3, 11.0), (4.1, 11.12), (.02, 11.05)], top, 24)
+    neck = [(3.9, 2.6), (4.7, 3.2), (5.1, 4.8), (5.05, 9.6), (4.6, 11.8), (3.6, 13.6), (2.6, 14.9), (2.05, 16.2), (1.95, 18.6)]; P.lathe((0, 0, 0), neck, g_, 28)
+    P.lathe((0, 0, 0), [(1.45, 16.4), (1.6, 18.8)], dark, 20)
+    P.lathe((0, 0, 0), [(1.7, 18.2), (3.4, 18.3), (4.3, 18.7), (4.6, 19.25), (4.3, 19.8), (3.3, 20.15), (2.3, 20.5), (1.75, 21.2), (1.7, 21.8)], au, 28)      # the collar: thick and round
+    for k in range(10): w = tau * (k + .5) / 10; P.blob((4.35 * math.cos(w), 4.35 * math.sin(w), 19.25), .62, au, n=8, m=6)      # beads on its rim, the single lights of the drawing
+    P.blob((0, 0, 24.0), 3.0, au, n=24, m=14); P.lathe((0, 0, 0), [(1.7, 21.4), (2.15, 21.75), (1.7, 22.1)], au, 28)
+    P.tube([V3((2.62 * math.cos(tau * i / 28), 2.62 * math.sin(tau * i / 28), 15.2 - .35 * math.cos(tau * i / 28 + 2.2))) for i in range(28)], .3, au, 6, closed=True)      # cord round the neck
+    w = math.radians(-88); at = lambda r, z: V3((r * math.cos(w), r * math.sin(w), z)); lean = math.atan2(3.6 - 4.9, 13.6 - 10.4)      # the tag lies on the shoulder of the glass
+    M = Matrix.Translation(at(4.72, 12.1)) @ Matrix.Rotation(w + math.pi / 2, 4, "Z") @ Matrix.Rotation(lean, 4, "X"); P.box(-1.8, 1.8, -.3, .3, -1.9, 1.5, .28, au, "x", 24, M=M); P.blob(M @ V3((0, -.25, -.2)), .62, plain(P, "dahl_seal", (176, 96, 16), .3, .6, .08, 456), n=12, m=8); P.tube([M @ V3((0, 0, 1.2)), at(2.85, 15.0)], .24, au, 6)
+    return P
 L = {"Vent_Strip": vent_strip, "Vent_Grid": vent_grid, "Window_Low": lambda: window("Window_Low", 2, 1, 9.0, 7.0, 21), "Window_Three": lambda: window("Window_Three", 3, 2, 10.4, 11.0, 23), "Note_Framed": lambda: note("Note_Framed", (36, 40, 150)), "Note_Framed_Red": lambda: note("Note_Framed_Red", (206, 40, 60)), "Sun_Cloth": sun_cloth, "Tapestry": tapestry, "Nail_Board": nail_board, "Plates": plates_, "Bottle_Tall": bottle,
-     "Shelf_Plank": shelf_plank, "Jar_Olive": lambda: jar("Jar_Olive", (150, 148, 76), (78, 80, 80), (96, 94, 44)), "Jar_Green": lambda: jar("Jar_Green", (96, 148, 76), (46, 78, 80), (48, 92, 52)), "Cello": cello, "Target": target, "Ball": ball, "Disc": disc, "Armour_Heap": heap, "Detox_Grass": grass, "Gaia_Statue": gaia, "Golden_Statue": golden}
+     "Shelf_Plank": shelf_plank, "Jar_Olive": lambda: jar("Jar_Olive", (150, 148, 76), (78, 80, 80), (96, 94, 44)), "Jar_Green": lambda: jar("Jar_Green", (96, 148, 76), (46, 78, 80), (48, 92, 52)), "Cello": cello, "Target": target, "Ball": ball, "Disc": disc, "Armour_Heap": heap, "Detox_Grass": grass, "Gaia_Statue": gaia, "Golden_Statue": golden, "Dahl": dahl}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(44); G.export(o, P.name); objs.append(o)

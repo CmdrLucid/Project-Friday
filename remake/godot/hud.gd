@@ -42,11 +42,35 @@ func show_keys(n: int) -> void:
 		queue_redraw()
 
 var second := ""                       # what lies on the right disc
-func show_items(ekes: int, right := "") -> void:
-	if ekes != eke or right != second:
+var first := "EkeEke"                  # what lies on the upper one
+var second_n := 0
+func show_items(ekes: int, right := "", up := "EkeEke", right_n := 0) -> void:
+	if ekes != eke or right != second or up != first or right_n != second_n:
 		eke = ekes
 		second = right
+		first = up
+		second_n = right_n
+		for n in [up, right]: _need(n)
 		queue_redraw()
+
+const Menu := preload("res://menu.gd")
+func _need(id: String) -> void:         # a thing without a rendered picture: one is made of its model once
+	if id == "" or icons.has(id) or not Menu.THINGS.has(id) or Menu.THINGS[id][1] == "" or get_node_or_null("../..") == null: return
+	var g := get_parent()
+	while g != null and not g.has_method("_quick_list"): g = g.get_parent()
+	if g == null: return
+	var m = Menu.new()
+	m.g = g
+	var v: SubViewport = m._stage(Vector2i(168, 168), false)
+	m.remove_child(v)
+	add_child(v)
+	var n: Node3D = m._load(Menu.THINGS[id][1], id)
+	if n:
+		v.add_child(n)
+		n.rotation.y = 0.45
+		m._aim(v, m._box(n))
+		icons[id] = v.get_texture()
+	m.free()
 
 func _disc(c: Vector2, icon: String, badge: String, count: int) -> void:
 	# a round disc in the text box purple with the light rim; the icon lies on it, the button name as a small badge, the count below right
@@ -85,8 +109,8 @@ func _draw() -> void:
 	var step := DISC * 2.25               # user 2026-12-22: a little apart, the discs must not touch
 	var lift := -DISC * 0.75              # user 2026-12-22: left and right a little higher
 	_disc(mid + Vector2(-step, lift), "Sword", "X", -1)
-	_disc(mid + Vector2(step, lift), second, ">", -1)             # Quick 2, d-pad right (place.gd _slot): the Idol Stone while it is needed
-	_disc(mid + Vector2(0, -step), "EkeEke", "^", eke)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
+	_disc(mid + Vector2(step, lift), second, ">", second_n if second == "EkeEke" or second_n > 1 else -1)             # Quick 2, d-pad right (place.gd _slot): the Idol Stone while it is needed
+	_disc(mid + Vector2(0, -step), first, "^", eke if first != "" else -1)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
 	# ---- golds, bottom right, no box either ----
 	var g := "%d" % gold
 	var gw := font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x

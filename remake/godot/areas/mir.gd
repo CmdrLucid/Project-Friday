@@ -493,7 +493,7 @@ func _update_warp() -> void:
 
 # ---- the garlic (ItemUseGarlic $008832: room 758, y <= 17 of the game's cells) -----------------------------------------------------------------------------------------------
 func _slot(k: int) -> String:
-	if QUICK[k] == "" and _bag("garlic") > 0 and not _flag("23.0"): return "garlic"
+	if _quick_list()[k] == "" and k == 1 and _bag("garlic") > 0 and not _flag("23.0"): return "garlic"
 	return super(k)
 
 func _quick(item: String) -> void:
@@ -516,7 +516,6 @@ func _update_npcs() -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
-	if hud: hud.show_items(_bag("ekeeke"), {"garlic": "Garlic", "idol_stone": "Idol_Stone"}.get(_slot(1), ""))
 	if flash_t >= 0.0:
 		flash_t += dt
 		var a := smoothstep(0.0, 0.25, flash_t) * (1.0 - smoothstep(0.55, 1.1, flash_t))
