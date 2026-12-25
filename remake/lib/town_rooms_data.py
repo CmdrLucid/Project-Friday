@@ -47,7 +47,7 @@ room(680, town=633, title="Madame Yard's", style="castle", inner=(5, 5, 16, 13),
      F=["Bookcase_Castle 8,5 10,5 S =.75,1,1"], X=[(L + "Brazier_Tall.glb", 90, 214, 0, 0, 1)], steps_red=[(5, 6 + k, 6, 6 + k, 5 - k) for k in range(5)],
      ways=[dict(room=707, at=(96, 112), z=80, dir=(0, 1), zone=(80, 60, 112, 104), zz=(60, 100))])
 room(707, town=633, title="Madame Yard's, upstairs", style="castle", inner=(5, 2, 6, 17), base=1, dist=17, rugs=[("royal", 81, 33, 111, 286)], X=[(L + "Brazier_Tall.glb", 90, 41, 0, 0, 1), (L + "Brazier_Tall.glb", 90, 137, 0, 0, 1)],
-     ways=[dict(room=708, at=(104, 248), z=0, dir=(-1, 0), zone=(118, 240, 150, 256), door=("E", 15, 15)), dict(room=710, at=(104, 104), z=0, dir=(-1, 0), zone=(118, 96, 150, 112), door=("E", 6, 6)), dict(room=680, at=(96, 280), z=-16, dir=(0, -1), zone=(80, 292, 112, 330), zz=(-60, 20), door=("S", 5, 6))])
+     ways=[dict(room=708, at=(104, 248), z=0, dir=(-1, 0), zone=(118, 240, 150, 256), door=("E", 15, 15)), dict(room=710, at=(104, 104), z=0, dir=(-1, 0), zone=(118, 96, 150, 112), door=("E", 6, 6)), dict(room=680, at=(96, 280), z=0, dir=(0, -1), zone=(80, 292, 112, 330), zz=(-60, 20), door=("S", 5, 6))])
 for n in (708, 710): room(n, town=633, title="Madame Yard's", style="castle", inner=(4, 2, 12, 10), dist=17, F=["Dressing_Table 4,2 4,3 E", "Table_Gold 7,3 9,5 S"], rugs=[("royal", 65, 33, 207, 175)], X=[(L + "Brazier_Tall.glb", 198, 43, 0, 0, 1)],
      ways=[dict(room=707, at=(72, 104), z=0, dir=(1, 0), zone=(20, 96, 58, 112), door=("W", 6, 6))])
 # ---- Mercator, middle (630) ----------------------------------------------------------------------------------------------------------------------------------------

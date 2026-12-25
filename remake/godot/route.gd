@@ -79,6 +79,7 @@ func _ready() -> void:
 	_place_hero()
 	target = _hero_point()
 	_update_camera()
+	_shape_here()
 	print("route: room %d, %d people, %d enemies" % [number, people.size(), foes.size()])
 
 # Gumi before the ritual (601): two bears and the fence shut the way.  Over the rocks beside them one got past it in jumps (user 2026-12-24); in the original a blocked cell is shut at every height.
@@ -411,6 +412,7 @@ func _move_on(to: int) -> void:
 	beyond_wait = 20
 	_tend_parts()
 	if _music_piece() != before: _change_song(before)
+	_shape_here()
 	print("route: on into %d at (%.0f, %.0f), %.1f ms (behind %.1f, new %.1f, book %.1f, people %.1f)" % [number, pos.x, pos.y, (Time.get_ticks_usec() - t) / 1000.0, (t0 - t) / 1000.0, (t2 - t0) / 1000.0, (t1 - t2) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
 
 func _beside(n: int) -> bool: return n == number or data.exits.any(func(e): return int(e.to) == n)
@@ -947,6 +949,7 @@ func _start_splash() -> void:
 var hitch := OS.get_environment("LANDSTALKER_GODOT_HITCH")      # test aid: prints every picture that took longer than so many milliseconds
 var hitch_at := 0
 func _process(dt: float) -> void:
+	_wear_shape()
 	if hitch == "count" and pass_no % 120 == 0:      # test aid: LANDSTALKER_GODOT_HITCH=count prints what is drawn and what the processor needs
 		var P := Performance
 		print("count: %d in %d: draws %d, objects %d, triangles %d, process %.1f ms, physics %.1f ms, nodes %d, lights %d, video %d MB" % [pass_no, number, P.get_monitor(P.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_OBJECTS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_PRIMITIVES_IN_FRAME), P.get_monitor(P.TIME_PROCESS) * 1000.0, P.get_monitor(P.TIME_PHYSICS_PROCESS) * 1000.0, P.get_monitor(P.OBJECT_NODE_COUNT), world.find_children("*", "OmniLight3D", true, false).size(), P.get_monitor(P.RENDER_VIDEO_MEM_USED) / 1048576.0])
@@ -1617,3 +1620,6 @@ func _lane_shift(d: Vector2) -> Vector2:      # who walks against the frame besi
 		var step := side * -signf(off) * minf(1.0, absf(off) - free)
 		if _ground_at(pos.x + step.x, pos.y + step.y, pos.z, false) != null: return step
 	return over
+
+func _note(jump: bool, slash: bool) -> void:
+	super(jump, slash and sham == null)      # as Pockets he has no sword

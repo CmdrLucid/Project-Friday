@@ -926,8 +926,17 @@ func _fall_through() -> void:
 
 # the town below the lantern room (user 2026-12-24: 'wenn man ganz oben ist, sollte man auf Ryuma runtersehen koennen ... statt der ganze Leuchtturm'): the outdoor room as it is walked on, so much larger that
 # its lighthouse has the size of this room, its lantern floor under our feet; without people, enemies and shadows
+const Lookout := preload("res://lookout.gd")
+var lookout: Node3D
 func _build_view(base: String) -> void:
 	var v: Dictionary = spec.view
+	if Lookout.there(base, int(v.out)):      # the island as it is outdoors now
+		lookout = Lookout.open(self, base, v)
+		for we in find_children("*", "WorldEnvironment", false, false):
+			we.environment.background_mode = Environment.BG_CANVAS
+			we.environment.background_canvas_max_layer = -20
+			we.environment.fog_enabled = false
+		return
 	var f := base.path_join("rooms/out%d.json" % int(v.out))
 	if not FileAccess.file_exists(f):
 		return
@@ -971,6 +980,7 @@ func _show_walls(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
+	if lookout: lookout.follow(cam)
 	if falling and hero: hero.visible = pos.z > -90.0      # out of sight below, else he comes out again under the near edge of the floor
 	_show_walls(dt)
 	if fire:

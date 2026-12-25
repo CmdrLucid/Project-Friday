@@ -24,8 +24,6 @@ const SONG := {4: "♪ Kayla ... Kayla ... ♪", 5: "♪ La la la ... ♪", 6: "
 	8: "♪ Gold in every pocket ... ♪", 9: "♪ Jewels in every shoe ... ♪", 10: "♪ La la la! ♪", 11: "♪ Kayla takes them all! ♪", 34: "♪ Ohoho! Ohoho! ♪", 35: "♪ And the treasure, too! ♪"}      # our own words; the original shows lines of its song there
 
 var then_do := Callable()                 # what happens when the talk is over
-var sham: Node3D                          # the figure of Pockets he wears
-var sham_ap: AnimationPlayer
 var points: Array = []                    # of the walk: ["go", place, passes] | ["jump"] | ["sword"] | ["hold"]
 var walk_n := 0
 var stuck_n := 0
@@ -67,9 +65,7 @@ func _ready() -> void:
 	song_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	song_label.visible = false
 	cl.add_child(song_label)
-	if _flag("3.4"):
-		if number in [630, 638, 454]: _real_again()
-		else: _look_like_pockets()
+	_shape_here()
 	if journey.get("faint", false): _in_bed("called")
 	elif journey.get("morning", false): _in_bed("morning")
 
@@ -89,32 +85,6 @@ func _speaker(id: String) -> String:
 	return super(id)
 
 # ---- his shape ------------------------------------------------------------------------------------------------------------
-func _look_like_pockets() -> void:
-	if sham != null: return
-	sham = _model(_assets(), {"file": "game/near/pockets/Pockets.glb"})
-	if sham == null: return
-	world.add_child(sham)
-	sham_ap = _find_player(sham)
-	for c in sham_ap.get_animation_list(): sham_ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
-	sham_ap.play("Stand")
-
-func _real_again() -> void:
-	if journey.has("flags"): journey.flags.erase("3.4")
-	if sham != null: sham.queue_free()
-	sham = null
-	sham_ap = null
-	hero.visible = true
-
-func _wear_shape() -> void:
-	if sham == null: return
-	hero.visible = false
-	sham.visible = lying == ""
-	sham.transform = hero.transform
-	var fast := Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length()
-	var want := "Walk" if fast > 0.2 else "Stand"
-	if sham_ap.current_animation != want: sham_ap.play(want, 0.15)
-	sham_ap.speed_scale = clampf(fast / 0.9, 0.8, 1.8) if want == "Walk" else 1.0
-
 func _note(jump: bool, slash: bool) -> void:
 	super(jump, slash and sham == null)      # as Pockets he has no sword
 

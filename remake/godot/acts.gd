@@ -850,3 +850,37 @@ func _load_busy() -> bool:                 # a scene holds him where he stands
 func _note(jump: bool, slash: bool) -> void:
 	super((jump and not held) or play_jump, slash and not held)
 	play_jump = false
+
+# ---- the shape of Pockets the fortune teller gives him (indoors castle.gd, outdoors route.gd): he keeps it until Friday breaks it upstairs at Madame Yard's; like the original (sub_2AF2 $002AF2) it is also gone when he leaves the town: 630, 638, 454
+var sham: Node3D                          # the figure of Pockets he wears
+var sham_ap: AnimationPlayer
+func _shape_here() -> void:
+	if not journey.get("flags", {}).has("3.4"): return
+	if number in [630, 638, 454]: _real_again()
+	else: _look_like_pockets()
+
+func _look_like_pockets() -> void:
+	if sham != null: return
+	sham = _model(preload("res://where.gd").assets(), {"file": "game/near/pockets/Pockets.glb"})
+	if sham == null: return
+	world.add_child(sham)
+	sham_ap = _find_player(sham)
+	for c in sham_ap.get_animation_list(): sham_ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+	sham_ap.play("Stand")
+
+func _real_again() -> void:
+	if journey.has("flags"): journey.flags.erase("3.4")
+	if sham != null: sham.queue_free()
+	sham = null
+	sham_ap = null
+	hero.visible = true
+
+func _wear_shape() -> void:
+	if sham == null: return
+	hero.visible = false
+	sham.visible = lying == ""
+	sham.transform = hero.transform
+	var fast := Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length()
+	var want := "Walk" if fast > 0.2 else "Stand"
+	if sham_ap.current_animation != want: sham_ap.play(want, 0.15)
+	sham_ap.speed_scale = clampf(fast / 0.9, 0.8, 1.8) if want == "Walk" else 1.0
