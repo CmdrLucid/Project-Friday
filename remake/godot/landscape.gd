@@ -1,11 +1,9 @@
 extends RefCounted
 # The landscape round the outdoor rooms (2026-12-25; files: tools/landscape.py): one picture of heights, one of paint.  Flat grids of four finenesses lie over the land in tiles; the graphics chip lifts their points to the heights, so hills cost
-# almost no work for the processor, and what is far away is coarse.  Plants are drawn in groups (three finenesses).  All rooms of a landscape lie in it; `room` = the one he is in, its zero is the zero of the world.
+# almost no work for the processor, and what is far away is coarse.  A plant has ONE form for all distances (user 2026-12-25: no low poly pines far away, nothing that pops up): all of them stand there from the start, in groups, so that only what is in the picture costs anything.  All rooms of a landscape lie in it; `room` = the one he is in, its zero is the zero of the world.
 const TILE := 256.0                    # units a tile
 const FINE := [[64, 1, 0.0, 30.0], [32, 1, 30.0, 62.0], [32, 2, 62.0, 130.0], [32, 4, 130.0, 0.0]]      # points a side, tiles a side, seen from .. to (metres = cells).  Every place is covered by exactly one of them: a big piece breaks into four smaller ones when he comes near (_choose)
 const SKIRT := 90.0                    # closes the seams between fine and coarse
-const PATCH := 224.0
-const NEAR_TO := 10.0                 # metres from the lens: the good model of a plant (5800 triangles a pine), then the simple one (900), far away a cone (48)
 var info: Dictionary
 var heights: Image
 var off := Vector3.ZERO                # zero of the room in the world (units)
@@ -123,22 +121,25 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 origin;
 uniform vec3 eye;
-uniform float until;      // metres: farther away it is a cone
+uniform float until;      // metres: so far away it has shrunk to nothing (0 = never): every single one by its own distance, no group that comes or goes at once
+uniform float vary = 1.0; // how different their colours are
+uniform float deep = 0.0; // how much darker it is below its crown
+uniform float high = 36.0;
 AIRMEADOW
 varying float shade;
 varying vec3 hue;
-varying float gone;
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz * 16.0;
 	vec2 q = root.xz + origin.xz;
 	float w = gust(q);
 	float y = max(0.0, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y * 16.0 - root.y);
 	vec3 push = vec3(0.8, 0.0, 0.35) * (w * 2.0 - 0.5 + 0.35 * sin(TIME * 1.7 + q.x * 0.05 + q.y * 0.03)) * pow(y / 50.0, 1.6) * 2.3;
-	VERTEX += inverse(mat3(MODEL_MATRIX)) * (push / 16.0);
+	VERTEX += transpose(mat3(MODEL_MATRIX)) * (push / 16.0) / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz);      // (all three sides are scaled alike)
 	shade = cloud(q);
 	float a = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453);
-	hue = mix(vec3(0.84, 0.96, 0.92), vec3(1.16, 1.06, 0.80), a);
-	if (distance(q, eye.xz) > until * 16.0) { VERTEX = vec3(0.0, -99999.0, 0.0); }
+	shade *= 1.0 - deep * smoothstep(0.9, 0.3, VERTEX.y / high);
+	hue = mix(vec3(1.0), mix(vec3(0.84, 0.96, 0.92), vec3(1.16, 1.06, 0.80), a), vary);
+	if (until > 0.0) { VERTEX *= smoothstep(until, until * 0.72, distance(q, eye.xz) / 16.0); }
 }
 void fragment() {
 	float far = length(VERTEX);
@@ -500,9 +501,7 @@ func build(place: Node) -> void:
 	carpets = []
 	parts = {}
 	trees = {}
-	kinds = []
 	grids = []
-	cone_paint = null
 	common = {}
 	root = Node3D.new()
 	g.world.add_child(root)
@@ -625,99 +624,36 @@ func _lay_some(n: int) -> void:
 var fresh_: Array = []
 
 func _plants() -> void:
-	var files := {"pine": "massan_square/Pine.glb", "shrub": "massan_square/Shrub.glb", "rock": "outdoor_things/Granite_Block.glb"}
-	files.rock = "massan_stone/Boulder.glb"
-	files.reed = "swamp_things/Swamp_Reeds_16.glb"
-	files.dead = "swamp_things/Dead_Tree_1.glb"
-	for k in files:
-		var spots := []
+	for k in FORMS:
 		if info.plants.get(k, []).is_empty(): continue
-		for i in info.plants[k]: spots.append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(i[3]))).scaled(Vector3.ONE * float(i[4])), g._at(i[0] - off.x, i[1] - off.y, i[2] - off.z)))
-		many(files[k], spots, k == "pine")
+		many(k, info.plants[k].map(func(i): return Transform3D(Basis(Vector3.UP, deg_to_rad(float(i[3]))).scaled(Vector3.ONE * float(i[4])), g._at(i[0] - off.x, i[1] - off.y, i[2] - off.z))))
 
-const CONE := """
-shader_type spatial;
-render_mode cull_disabled, diffuse_burley, specular_disabled;
-uniform vec3 origin;
-uniform vec3 eye;
-uniform float until;
-AIRMEADOW
-varying vec3 tint;
-void vertex() {
-	vec2 q = MODEL_MATRIX[3].xz * 16.0 + origin.xz;
-	float a = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453);
-	tint = pow(COLOR.rgb, vec3(2.2)) * 1.45 * mix(vec3(0.84, 0.96, 0.92), vec3(1.16, 1.06, 0.80), a) * cloud(q);
-	if (distance(q, eye.xz) <= until * 16.0) { VERTEX = vec3(0.0, -99999.0, 0.0); }
-}
-void fragment() {
-	ALBEDO = tint;
-	ROUGHNESS = 1.0;
-}
-"""
-var cone_paint: ShaderMaterial
-func _cone_paint() -> Material:
-	if cone_paint == null:
-		cone_paint = ShaderMaterial.new()
-		cone_paint.shader = Shader.new()
-		cone_paint.shader.code = CONE.replace("AIRMEADOW", AIR)
-		for k in ["origin", "soft_noise", "level", "level_box"]: cone_paint.set_shader_parameter(k, common[k])
-		cone_paint.set_shader_parameter("until", CONE_FROM)
-		mats.append(cone_paint)
-		air.append(cone_paint)
-	return cone_paint
-
-func _cone() -> Mesh:                  # a pine from far away: three rings, 48 triangles
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for r in [[4.0, 24.0, 13.0], [16.0, 36.0, 10.0], [28.0, 50.0, 6.5]]:
-		for i in 8:
-			var a := TAU * i / 8.0
-			var b := TAU * (i + 1) / 8.0
-			for v in [[a, r[2], r[0]], [0.0, 0.0, r[1]], [b, r[2], r[0]]]:
-				st.set_normal(Vector3(cos((a + b) / 2.0), 0.55, sin((a + b) / 2.0)).normalized())
-				st.set_color(Color(0.05, 0.27, 0.16).lerp(Color(0.16, 0.50, 0.27), 1.0 if v[1] == 0.0 else 0.0))
-				st.add_vertex(Vector3(cos(v[0]) * v[1], v[2], sin(v[0]) * v[1]))
-	var m := st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 1.0
-	m.surface_set_material(0, mat)
-	return m
-
-# The same thing many times.  Far away a cone, in wide groups that stand still; near the simple and the good model, in small groups that grow when he comes near and go when he is far (only what can be seen costs anything)
-const WIDE := 896.0
-const GROW := 62.0                     # metres
-const CONE_FROM := 38.0
-var kinds: Array = []                  # [steps, groups (Vector2i -> places), grown (Vector2i -> nodes)]
-func many(file: String, spots: Array, tall := false) -> void:
-	var simple: String = g.assets_base.path_join("game/far").path_join(file)
-	var easy := FileAccess.file_exists(simple)
-	var steps := [[g._model(g.assets_base, {"file": file}), 0.0, NEAR_TO if easy else GROW]]
-	if easy:
-		steps.append([g._load_glb(simple), NEAR_TO, CONE_FROM + 16.0 if tall else GROW])
-		steps.append([g._load_glb(simple), 0.0, 32.0, true])      # only its shadow, for near and middle
-	var made := []                       # [mesh, own place in the model, material, from, to, shadow only]
-	for n in steps.size():
-		var one: Node3D = steps[n][0]
+# The same thing many times: groups that stand still, all from the start.  `until` = metres where it has shrunk to nothing (0 = seen to the end of the world)
+const WIDE := 448.0
+const FORMS := {"pine": ["plants_land/Pine.glb", "massan_square/Pine.glb", 0.0, 1.0], "shrub": ["", "massan_square/Shrub.glb", 240.0, 0.35], "rock": ["plants_land/Boulder.glb", "massan_stone/Boulder.glb", 260.0, 0.0],
+	"reed": ["", "swamp_things/Swamp_Reeds_16.glb", 0.0, 0.0], "dead": ["", "swamp_things/Dead_Tree_1.glb", 0.0, 0.0]}      # the one form (recipes/massan_square.py -- land, massan_stone.py ONLY=land), the model of the rooms if it is missing, until, different colours
+func many(kind: String, spots: Array) -> void:
+	var f: Array = FORMS[kind]
+	var file: String = f[0] if f[0] != "" and FileAccess.file_exists(g.assets_base.path_join(f[0])) else f[1]
+	var made := []                       # [mesh, own place in the model, material, from, to, shadow]
+	var shade: String = file.replace(".glb", "_Shade.glb") if file == f[0] and kind != "rock" else ""      # its shadow is thrown by a body of far fewer faces
+	for q in [file, shade]:
+		if q == "": continue
+		var one: Node3D = g._load_glb(g.assets_base.path_join(q)) if file == f[0] else g._model(g.assets_base, {"file": q})
 		if one == null: continue
 		g.world.add_child(one)
+		var throws := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if q != file else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if kind == "reed" or shade != "" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		for m: MeshInstance3D in one.find_children("*", "MeshInstance3D", true, false):
-			var probe := MultiMeshInstance3D.new()
-			for q in m.get_surface_override_material_count():
-				if m.get_surface_override_material(q) != null: probe.material_override = m.get_surface_override_material(q)
-			if tall: probe.material_override = _tree(probe, m)
-			elif n == 0: _see_through(probe, m)
-			if file.contains("Boulder"): probe.material_override = _stone()
-			made.append([m.mesh, g.world.global_transform.affine_inverse() * m.global_transform, probe.material_override, steps[n][1], steps[n][2], (GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if steps[n].size() > 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) if easy or file.contains("Reeds") else GeometryInstance3D.SHADOW_CASTING_SETTING_ON])
-			probe.free()
+			var paint: Material = m.get_active_material(0)
+			if q != file: paint = made[0][2]
+			elif kind == "rock": paint = _stone()
+			elif kind in ["pine", "shrub"]: paint = _tree(paint, f[2], f[3], kind == "shrub")
+			else: paint = _see_through(paint)
+			made.append([m.mesh, g.world.global_transform.affine_inverse() * m.global_transform, paint, 0.0, f[2] + WIDE / 16.0 if f[2] > 0.0 else 0.0, throws])
 		g.world.remove_child(one)
 		one.queue_free()
-	kinds.append([made, _sorted(spots, PATCH), {}])
-	if tall:
-		var groups := _sorted(spots, WIDE)
-		for k in groups: _group([_cone(), Transform3D(), _cone_paint(), 0.0, 0.0, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF], groups[k])
+	var groups := _sorted(spots, WIDE)
+	for w in made: for k in groups: _group(w, groups[k])
 
 func _sorted(spots: Array, side: float) -> Dictionary:
 	var out := {}
@@ -755,53 +691,16 @@ func _group(what: Array, spots: Array) -> MultiMeshInstance3D:
 	root.add_child(inst)
 	return inst
 
-var grow_at := Vector2(1e9, 1e9)
-var to_grow: Array = []
-func _grow(at: Vector3) -> void:       # one group a picture; at the start all at once
-	var here := Vector2(at.x + off.x, at.y + off.y)
-	var first := grow_at.x > 1e8
-	if first or here.distance_to(grow_at) > 48.0:
-		grow_at = here
-		to_grow.clear()
-		var p := here - Vector2(built.x, built.z)
-		for kind in kinds:
-			var mid := Vector2i((p / PATCH).floor())
-			for y in range(mid.y - 7, mid.y + 8):
-				for x in range(mid.x - 7, mid.x + 8):
-					var k := Vector2i(x, y)
-					if not kind[1].has(k) or kind[2].has(k) and kind[2][k].size() >= kind[0].size(): continue      # one that was only begun goes on (2026-12-25: its near form never came, the bushes vanished when he walked up to them)
-					var d := p.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * PATCH) - PATCH * 0.71
-					if d < (GROW + 14.0) * 16.0: to_grow.append([d, kind, k])
-			for k: Vector2i in kind[2].keys():
-				if p.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * PATCH) - PATCH * 0.71 > (GROW + 34.0) * 16.0:
-					for n in kind[2][k]: n.queue_free()
-					kind[2].erase(k)
-		to_grow.sort_custom(func(a, b): return a[0] < b[0])
-		if first:
-			for e in to_grow: e[1][2][e[2]] = e[1][0].map(func(w): return _group(w, e[1][1][e[2]]))
-			to_grow.clear()
-		return                             # not in the same picture as the search
-	beat += 1
-	if to_grow.is_empty() or beat % 2 == 1: return
-	var e: Array = to_grow[0]              # one form of one group every second picture
-	if not e[1][2].has(e[2]): e[1][2][e[2]] = []
-	var got: Array = e[1][2][e[2]]
-	if got.size() < e[1][0].size(): got.append(_group(e[1][0][got.size()], e[1][1][e[2]]))
-	if got.size() >= e[1][0].size(): to_grow.pop_front()
-var beat := 0
-
-func _see_through(inst: MultiMeshInstance3D, m: MeshInstance3D) -> void:      # a tree right before the lens dissolves instead of hiding everything
-	var mat = inst.material_override if inst.material_override != null else m.mesh.surface_get_material(0)
-	if not mat is BaseMaterial3D: return
-	var own := mat.duplicate() as BaseMaterial3D
+func _see_through(old: Material) -> Material:      # what stands right before the lens dissolves instead of hiding everything
+	if not old is BaseMaterial3D: return old
+	var own := old.duplicate() as BaseMaterial3D
 	own.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
 	own.distance_fade_min_distance = 1.0
 	own.distance_fade_max_distance = 7.0
-	inst.material_override = own
+	return own
 
 var trees := {}
-func _tree(inst: MultiMeshInstance3D, m: MeshInstance3D) -> Material:      # the paint of the model, with wind, shadows of clouds and a hue of its own for every tree
-	var old = inst.material_override if inst.material_override != null else m.mesh.surface_get_material(0)
+func _tree(old: Material, until: float, vary: float, bush: bool) -> Material:      # the paint of the model, with wind, shadows of clouds and a hue of its own for every tree
 	if not old is BaseMaterial3D or old.albedo_texture == null: return old
 	if not trees.has(old.albedo_texture):
 		var w := ShaderMaterial.new()
@@ -809,7 +708,11 @@ func _tree(inst: MultiMeshInstance3D, m: MeshInstance3D) -> Material:      # the
 		w.shader.code = TREE.replace("AIRMEADOW", AIR)
 		w.set_shader_parameter("skin", old.albedo_texture)
 		for k in ["origin", "soft_noise", "level", "level_box"]: w.set_shader_parameter(k, common[k])
-		w.set_shader_parameter("until", CONE_FROM)
+		w.set_shader_parameter("until", until)
+		w.set_shader_parameter("vary", vary)
+		if bush:
+			w.set_shader_parameter("deep", 0.30)
+			w.set_shader_parameter("high", 18.0)
 		mats.append(w)
 		air.append(w)
 		trees[old.albedo_texture] = w
@@ -901,7 +804,6 @@ func _carpet(space: float, from: float, to: float, tall: float, kind: int) -> vo
 
 func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: his drawn place and that of the lens, in units
 	_lay_tiles(at)
-	_grow(at)
 	if g.cam != null and g.hero != null:
 		for w in windows.values():
 			w.set_shader_parameter("him", g.hero.global_position + Vector3(0, 1.2, 0))

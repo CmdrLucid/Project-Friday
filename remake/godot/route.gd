@@ -1035,10 +1035,19 @@ func _start_splash() -> void:
 
 var hitch := OS.get_environment("LANDSTALKER_GODOT_HITCH")      # test aid: prints every picture that took longer than so many milliseconds
 var hitch_at := 0
+var gpu_ms: Array = []
+func _middle(a: Array) -> float:
+	var b := a.duplicate()
+	b.sort()
+	return b[b.size() / 2] if not b.is_empty() else 0.0
 func _process(dt: float) -> void:
+	if hitch == "count" and not gpu_ms.is_empty(): gpu_ms.append(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()))
 	if hitch == "count" and pass_no % 120 == 0:      # test aid: LANDSTALKER_GODOT_HITCH=count prints what is drawn and what the processor needs
 		var P := Performance
-		print("count: %d in %d: draws %d, objects %d, triangles %d, process %.1f ms, physics %.1f ms, nodes %d, lights %d, video %d MB" % [pass_no, number, P.get_monitor(P.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_OBJECTS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_PRIMITIVES_IN_FRAME), P.get_monitor(P.TIME_PROCESS) * 1000.0, P.get_monitor(P.TIME_PHYSICS_PROCESS) * 1000.0, P.get_monitor(P.OBJECT_NODE_COUNT), world.find_children("*", "OmniLight3D", true, false).size(), P.get_monitor(P.RENDER_VIDEO_MEM_USED) / 1048576.0])
+		var view := get_viewport().get_viewport_rid()
+		if gpu_ms.is_empty(): RenderingServer.viewport_set_measure_render_time(view, true)
+		print("count: %d in %d: draws %d, objects %d, triangles %d, process %.1f ms, physics %.1f ms, nodes %d, lights %d, video %d MB, graphics chip %.2f ms" % [pass_no, number, P.get_monitor(P.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_OBJECTS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_PRIMITIVES_IN_FRAME), P.get_monitor(P.TIME_PROCESS) * 1000.0, P.get_monitor(P.TIME_PHYSICS_PROCESS) * 1000.0, P.get_monitor(P.OBJECT_NODE_COUNT), world.find_children("*", "OmniLight3D", true, false).size(), P.get_monitor(P.RENDER_VIDEO_MEM_USED) / 1048576.0, _middle(gpu_ms)])
+		gpu_ms = [0.0]
 	elif hitch != "":
 		var now := Time.get_ticks_usec()
 		if hitch_at > 0 and now - hitch_at > float(hitch) * 1000.0: print("hitch: %.0f ms in %d at pass %d (%.0f, %.0f)" % [(now - hitch_at) / 1000.0, number, pass_no, pos.x, pos.y])

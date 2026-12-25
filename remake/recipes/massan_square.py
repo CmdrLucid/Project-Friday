@@ -19,6 +19,8 @@ folder='massan_square'
 out=assets/folder
 out.mkdir(exist_ok=True,parents=True)
 plinth=16 if '--original-height' in sys.argv else 8
+land=False        # the one form for every distance out in the landscape (build(.., land_view)): all sprays and leaves of the near model, each with fewer faces
+shade=False       # with land: the body that throws the shadow, a tenth of the faces
 Z=V((0,0,1))
 O=V((0,0,0))
 
@@ -108,7 +110,7 @@ def twig(points,radii,band=0,n=7):
 
 
 def trunk(pine):
-    n=12 if far else 24
+    n=6 if shade else 12 if far or land else 24
     rings=[]
     profile=[(0,3.98),(1,3.5),(2.8,2.4),(6,2.12),(11,1.81)] if pine else [
         (0,2.24),(.64,1.94),(2.4,1.48),(4.5,1.32),(7,1.1)]
@@ -133,7 +135,7 @@ def pine(tiers=PINE):
     trunk(True)
     # Drooping, overlapping boughs. Each tier pinches in between the sprays.
     for k,(z,r,h,count) in enumerate(tiers):
-        steps=2 if far else 5
+        steps=2 if far or shade else 3 if land else 5
         turn=.76*k+.19
         variations=[(rng.uniform(.945,1.065),rng.uniform(-.55,.55)) for i in range(count)]
         rows=[]
@@ -141,7 +143,7 @@ def pine(tiers=PINE):
                 (-.012,.35,.08,.23,.03),(.05,.76,.19,.91,.33),
                 (.15,1,.24,1,.82),(.36,.88,.18,.56,1),
                 (.69,.49,.09,.16,.66),(1,.08,0,0,.24)]:
-            if far and f in (-.012,.36):
+            if far and f in (-.012,.36) or land and f==-.012 or shade and f in (.05,.36):
                 continue
             pts=[]
             for j in range(steps*count):
@@ -153,7 +155,7 @@ def pine(tiers=PINE):
                 pts.append(ray(a)*dr+Z*zz)
             rows.append((pts,t if k!=5 else f*.65+.32))
         skin(rows,[1,2,2,3,3,4][k],1,.13*k)
-        if far or k==5:
+        if far or shade or k==5:
             continue
         # A second, smaller lobe emerges from each folded spray.
         for j in range(count):
@@ -163,10 +165,11 @@ def pine(tiers=PINE):
             amp,dz=variations[j]
             tip=d*(r*amp*1.038)+Z*(z+dz-.78)
             rows=[]
-            for f,w,lift in [(0,.06,0),(.22,.62,.63),(.54,1,.78),(.88,.65,.49),(1,.21,0)]:
+            sides=3 if land else 6
+            for f,w,lift in [(0,.06,0),(.40,1.02,.76),(1,.30,0)] if land else [(0,.06,0),(.22,.62,.63),(.54,1,.78),(.88,.65,.49),(1,.21,0)]:
                 mid=tip-d*(r*(.39*f+.32*f**3))+Z*(h*.69*f+lift)+side*(.4*sin(f*pi))
                 cross=(d+Z*.67).normalized()
-                pts=[mid+w*(side*(r*1.78/count*cos(tau*i/6))+cross*(r*.095*sin(tau*i/6))) for i in range(6)]
+                pts=[mid+w*(side*(r*1.78/count*cos(tau*i/sides))+cross*(r*.095*sin(tau*i/sides))) for i in range(sides)]
                 rows.append((pts,1-f))
             skin(rows,[1,2,2,3,3,4][k],.125,j/8)
 
@@ -249,7 +252,7 @@ def shrub(joined=False):
     # The fork opens across the original 45 degree camera.
     right=ray(pi/4)
     front=ray(-pi/4)
-    n=16 if far else 24
+    n=4 if shade else 8 if land else 16 if far else 24
     rings=[]
     for z,r in [(0,1.95),(.46,1.72),(1.53,1.46),(2.62,1.49),(3.19,.92)]:
         pts=[]
@@ -262,7 +265,9 @@ def shrub(joined=False):
     for s in (-1,1):
         twig([right*(s*x)+Z*z+front*y for x,y,z in
               [(.25,0,1.95),(1.19,.18,3.54),(2.43,s*.22,5.37),(4.08,s*.62,8.65)]],
-              [1.13,.97,.85,.67],0,n)
+              [1.13,.97,.85,.67],0,3 if shade else 6 if land else n)
+    if land:
+        n=9 if shade else 14
 
     # A scalloped canopy. Use the same curved surface for the crown and each
     # individual spray so that the little blades wrap around the shoulders.
@@ -292,13 +297,19 @@ def shrub(joined=False):
         return d*r+Z*z+(d*c+Z*s)*lift+right*(.32*s)
 
     rows=[]
-    for j in range(9 if far else 17):
-        f=j/(8 if far else 16)
+    last_ring=5 if shade else 7 if land else 8 if far else 16
+    for j in range(last_ring+1):
+        f=j/last_ring
         b=(f-.5)*(pi-.06)
         rows.append(([canopy(tau*i/n,b) for i in range(n)],f))
     skin(rows,1)
+    if shade:
+        for p in mesh.v:                # the tips of the leaves stand a little out of the crown
+            if p.z>6:
+                p.xy*=1.07
+        return
     # Lighter new leaves over deep, shaded older growth.
-    steps=[(0,.06),(.38,1),(.71,.81),(1,.045)] if far else [
+    steps=[(0,.06),(.38,1),(.71,.81),(1,.045)] if far or land else [
         (0,.05),(.26,.88),(.53,1),(.78,.72),(1,.025)]
     for k,(b,count) in enumerate([(1.49,6),(1.18,11),(.81,15),(.46,18),(.11,20),
                                   (-.22,19),(-.56,16),(-.87,12)]):
@@ -314,12 +325,14 @@ def shrub(joined=False):
             if far and k in (1,3,5,7):
                 continue
             last=None
+            if land and k>2:            # the leaves of the sides: two pieces, those on top three
+                steps=[(0,.06),(.46,1.04),(1,.045)]
             for t,w in steps:
                 lat=start-length*t
                 mid=a+tilt*t
                 pts=[]
                 uvs=[]
-                for x in (-1,0,1) if far else (-1,-.38,0,.38,1):
+                for x in (-1,0,1) if far or land else (-1,-.38,0,.38,1):
                     az=mid+x*w*width/(7.8*max(.29,cos(lat)))
                     # The tip lifts over the base of the next row.
                     lift=-.22+1.14*t+.17*sin(pi*t)+w*(.24-.31*abs(x))
@@ -523,9 +536,11 @@ def pack_shrub(path):
     dest.save(path)
 
 
-def build(name,far_view):
-    global far,mesh,rng
+def build(name,far_view,land_view=False,shade_view=False):
+    global far,land,shade,mesh,rng
+    shade=shade_view
     far=far_view
+    land=land_view
     rng=Random(592)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     home.materials=[swatch(name)]
@@ -541,7 +556,7 @@ def build(name,far_view):
     else:
         raise ValueError(name)
     obj=mesh.finish(name)
-    if name=='Shrub':
+    if name=='Shrub' and not land:
         # One model, one material. The same seed preserves every individual leaf.
         basis=mesh
         rng=Random(592)
@@ -584,13 +599,16 @@ def build(name,far_view):
     path=assets/'game'/detail/folder/(name+'.glb')
     if name=='Bear' and plinth==16:
         path=out/'height_48'/detail/path.name
+    if land:
+        path=assets/'plants_land'/(name+('_Shade' if shade else '')+'.glb')
+        detail='land'
     path.parent.mkdir(parents=True,exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True,
                               export_image_format='JPEG',export_jpeg_quality=90,export_try_sparse_sk=True)
-    if name=='Shrub':
+    if name=='Shrub' and not land:
         pack_shrub(path)
     print(name,detail,len(obj.data.loop_triangles),'triangles',path.stat().st_size,'bytes',obj.dimensions[:],flush=True)
-    if not far:
+    if not far and not land:
         source=out/'height_48' if name=='Bear' and plinth==16 else out
         bpy.ops.wm.save_as_mainfile(filepath=str(source/(name+'.blend')),compress=True)
 
@@ -598,5 +616,10 @@ def build(name,far_view):
 if __name__=='__main__':
     args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
     args=[a for a in args if a!='--original-height']
+    if 'land' in args:               # -- land: Pine and Shrub for the landscape, into plants_land/ (godot/landscape.gd)
+        for kind in ['Pine','Shrub']:
+            build(kind,False,True)
+            build(kind,False,True,True)
+        sys.exit()
     for kind in args or ['Pine','Shrub','Bear']:
         build(kind,False)

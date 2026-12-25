@@ -15,6 +15,7 @@ extends RefCounted
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
 #   menu         opens the menu (menu.gd, LANDSTALKER_GODOT_MENU = presses)
+#   cam:yaw,pitch,dist,n   moves the camera there evenly in n passes ("-" = stays as it is), he goes on with nothing      frame:text   prints the number of the picture (with --write-movie: where something begins, lktest tools for things that jump)
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # LANDSTALKER_GODOT_STRICT=1 ends the run at the first FAIL.  LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
 # Texts are clicked away by themselves.  Every room change is printed.
@@ -27,6 +28,7 @@ var strict := false
 var hasty := OS.get_environment("LANDSTALKER_GODOT_HASTY") != ""      # go / way jump at once when he hangs before a step (the runs of Mir Tower), else after a moment (all others)
 var god := false
 var hunt: Array = []
+var cam_from := []
 var gone := 0                          # the scene he is leaving
 var scene := 0
 var scene_of := 0
@@ -244,6 +246,17 @@ func tick(g) -> void:
 			_done(g, "")
 		"yaw":                            # turns the camera
 			g.yaw = float(arg)
+			_done(g, "")
+		"cam":                            # looks round evenly: things that jump while only the camera moves
+			_steps(g, Vector2.ZERO, 0)
+			if n == 1: cam_from = [g.yaw, g.pitch, g.dist]
+			var u := minf(1.0, n / maxf(1.0, float(arg.get_slice(",", 3))))
+			for i in 3:
+				var to: String = arg.get_slice(",", i)
+				if to != "-": g.set(["yaw", "pitch", "dist"][i], lerpf(cam_from[i], float(to), u))
+			if u >= 1.0: _done(g, "")
+		"frame":
+			print("robot: frame %d %s in room %d at (%.1f, %.1f)" % [Engine.get_frames_drawn(), arg, g.number, at.x / 16.0, at.y / 16.0])
 			_done(g, "")
 		"foes":                           # where the enemies are
 			print("robot: foes of %d, he %.1f %.1f %.0f: %s" % [g.number, at.x / 16.0, at.y / 16.0, g.pos.z, " ".join(g._fighters().map(func(f): return "%d:%s(%.1f,%.1f,%.0f)" % [f.type, f.act, f.pos.x / 16.0, f.pos.y / 16.0, f.pos.z]))])

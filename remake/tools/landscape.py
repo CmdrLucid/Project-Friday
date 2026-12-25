@@ -337,9 +337,9 @@ def main(name):
                 if hides(c) or not any(0 <= c[0] + a + b < H and 0 <= c[1] + a < W and known[c[0] + a + b, c[1] + a] and not wall[c[0] + a + b, c[1] + a] for a in range(1, 9) for b in (-2, 0, 2)):      # the last row on the side of the camera hid him: bushes instead
                     if q in bushes or rnd.random() < .5: k = "shrub"; size = rnd.uniform(.8, 1.2)
                     elif hides(c) or rnd.random() < .88: continue
-                elif q not in bushes and rnd.random() < .42: continue
+                elif q not in bushes and rnd.random() < .60: continue      # .42 until 2026-12-25: fewer pines, every one the good model at any distance (user)
                 if q not in bushes: X += rnd.uniform(-5, 5); Y += rnd.uniform(-5, 5)
-                if k == "pine": size *= rnd.uniform(.85, 1.35)
+                if k == "pine": size *= rnd.uniform(.95, 1.5)
             taken.add(q); plants[k].append([round(X, 1), round(Y, 1), 0, round(i[4]) if k == "shrub" else rnd.randint(0, 359), round(size, 2), 2 if q in bushes else 1])      # 1 = of the room: stays on blocked cells; 2 = exactly here, he can jump on it
     for x, y in sorted(lone):
         if (x, y) not in taken: taken.add((x, y)); plants["shrub"].append([x * 16 + 8, y * 16 + 8, 0, rnd.randint(0, 359), 1.0, 2])
@@ -356,11 +356,11 @@ def main(name):
         i = (y * K + K // 2, x * K + K // 2); w = wood[i]
         if park[y, x]: continue
         if h[i] < SEA + 24 or slope[i] > .62 or busy[y - 1:y + 2, x - 1:x + 2].any() and rnd.random() < .86: continue
-        p = .34 * w ** 1.2 + .008
+        p = .155 * w ** 1.2 + .006      # (.34: fewer, taller ones, user 2026-12-25)
         if front[i] > .4 and dk[i] < 200 and (dk[i] < 120 or rnd.random() < .93): continue      # none before the camera
         if rnd.random() < p:
             oy, ox = rnd.uniform(-5, 5), rnd.uniform(-5, 5); j = (min(S[0] - 1, max(0, int(i[0] + oy / RES))), min(S[1] - 1, max(0, int(i[1] + ox / RES)))); busy[y, x] = True; X, Y = (x + x0) * 16 + 8 + ox, (y + y0) * 16 + 8 + oy
-            plants["shrub" if rnd.random() < .10 else "pine"].append([round(X, 1), round(Y, 1), round(float(h[j]) - 1.5, 1), rnd.randint(0, 359), round(rnd.uniform(.85, 1.6), 2)])
+            plants["shrub" if rnd.random() < .10 else "pine"].append([round(X, 1), round(Y, 1), round(float(h[j]) - 1.5, 1), rnd.randint(0, 359), round(rnd.uniform(1.0, 1.75), 2)])
         elif slope[i] < .5 and rnd.random() < .006: plants["rock"].append([(x + x0) * 16 + 8, (y + y0) * 16 + 8, round(float(h[i]) - 3, 1), rnd.randint(0, 359), round(rnd.uniform(.5, 1.7), 2)])
     # no plant in the rock and none in the air (user 2026-12-25: 'Buesche im Fels'): the ground round its foot must be level and no rock may stand in its leaves; else the nearest good place within 20 units, else it goes.
     # What belongs to a room stands on blocked cells only (it has no body, the cell has), what is ours stays outside the rooms
