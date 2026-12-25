@@ -4,13 +4,13 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 
 | who | place | what he said | state |
 |---|---|---|---|
-| L | 174..182 | rock bends / whole sides sink and pop, torches change height | code done (rock never moves, camera comes nearer), to be checked in motion |
-| L | 179 182 | water where one falls into the room below | code done (dark gulf with mist) |
-| L | 174..182 | torches on stalagmites look arranged | code done (only beside doors) |
-| L | 174 -> 175 and the other level doors | the way leads into water, behind the door there is floor: show the neighbour, best no change of room at all | open |
-| L | 180 | drawn floor he cannot walk on | open |
+| L | 174..182 | rock bends / whole sides sink and pop, torches change height | LIVE (rock never moves, camera comes nearer); wait for his look |
+| L | 179 182 | water where one falls into the room below | LIVE (dark gulf with mist); wait for his look |
+| L | 174..182 | torches on stalagmites look arranged | LIVE (only beside doors) |
+| L | 174 -> 175 and the other level doors | the way leads into water, behind the door there is floor: show the neighbour, best no change of room at all | LIVE: 174 + 175 and 177 + 178 lie in one common cave and see each other; the short fade at the door is still there. OPEN: the same for all dungeons where rooms lie side by side ('solche Verknuepfungen generell anschauen'); not possible where the original puts rooms over each other (178 / 180 / 181) |
+| L | 180 | drawn floor he cannot walk on | LIVE (43 cells opened) |
 | L | 627 | from the lighthouse one saw the old harbour | code done (lookout.gd), 4.5 s to come in: too long |
-| L | 0..30, 104.., 646.., 750.. | dungeons as closed rooms with vaults (approved from pictures) | code done, not switched on |
+| L | 0..30, 104.., 646.., 750.. | dungeons as closed rooms with vaults (approved from pictures) | LIVE; wait for his look |
 | S | 707 | after following Linda upstairs he is stuck in the floor | code done (arrival height), to be checked |
 | S | Mercator | the shape of Pockets is lost outdoors | code done (acts.gd), to be checked outdoors |
 | S | 707 / 710 | found out, leaving his room: he floats in the air, hangs at the lantern, Arthur stands inside Nigel, then behind him after the stroke | open |
@@ -36,3 +36,10 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | P | outdoors | low poly pines far away look terrible: fewer pines and one good form everywhere, a little simpler if need be | open |
 | P | meadows | flowers move strangely round Nigel | open |
 | later | all | every surface that looks walkable is walkable, every bush that looks jumpable is, also where the original had no way | open |
+| L | 750 | jump from the yellow platform to the grey block possible, but very hard ('ein Stueckchen ran') | LIVE: jump help reaches farther; to be judged by him |
+| next | all | Nigel's strength grows with the number of his hearts in the original: check and do the same | open |
+| next | between Gumi and Ryuma | the room with the magic sword and the rooms on the way there are missing | open |
+| next | dungeons | talking to Friday when she waits at a door does not work | open |
+| next | thieves, Nole | caves as in the waterfall shrine (pictures were good, he said yes) | open: files built, not looked through room by room |
+| next | classic, Landstalker.sh | outer controller through Steam in desktop mode | line added, his test missing |
+| ? | - | 'Also mir geht das mit dem Modell noch besser': not understood, ask him | open |
