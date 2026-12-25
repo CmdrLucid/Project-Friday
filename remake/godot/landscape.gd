@@ -630,7 +630,7 @@ func _plants() -> void:
 
 # The same thing many times: groups that stand still, all from the start.  `until` = metres where it has shrunk to nothing (0 = seen to the end of the world)
 const WIDE := 448.0
-const FORMS := {"pine": ["plants_land/Pine.glb", "massan_square/Pine.glb", 0.0, 1.0], "shrub": ["", "massan_square/Shrub.glb", 240.0, 0.35], "rock": ["plants_land/Boulder.glb", "massan_stone/Boulder.glb", 260.0, 0.0],
+const FORMS := {"pine": ["plants_land/Pine.glb", "massan_square/Pine.glb", 0.0, 1.0], "shrub": ["plants_land/Shrub.glb", "massan_square/Shrub.glb", 240.0, 0.35], "rock": ["plants_land/Boulder.glb", "massan_stone/Boulder.glb", 260.0, 0.0],
 	"reed": ["", "swamp_things/Swamp_Reeds_16.glb", 0.0, 0.0], "dead": ["", "swamp_things/Dead_Tree_1.glb", 0.0, 0.0]}      # the one form (recipes/massan_square.py -- land, massan_stone.py ONLY=land), the model of the rooms if it is missing, until, different colours
 func many(kind: String, spots: Array) -> void:
 	var f: Array = FORMS[kind]
