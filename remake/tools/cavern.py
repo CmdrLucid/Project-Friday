@@ -12,19 +12,19 @@ ASSETS = os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.l
 # What surrounds a dungeon and in which light (user 2026-12-25: 'die anderen genauso').  keep = the drawn walls stay (temple, masonry, tower), the place lies round them; else the cave takes their place (rock right behind the floor).
 # low = how far the water (or the clouds) lies below the lowest floor.  Colours = linear r g b.  The waterfall shrine (cave) has none of it: approved as it is.
 LOOKS = {
-    "swamp": dict(keep=1, dye=[.30, .27, .15], hewn=1, low=30, far=1.15, falls=0, posts=0, glow=30, vines=70, shafts=2,      # built INTO the mountain (user): raw rock begins right behind and above the temple walls, roots, little light
+    "swamp": dict(keep=1, inside=1, temple=1, dye=[.150, .130, .045], hewn=1, low=30, far=1.15, falls=0, posts=0, glow=30, vines=70, shafts=2,      # built INTO the mountain (user): raw rock begins right behind and above the temple walls, roots, little light
                    deep_c=[.020, .062, .030], mid_c=[.045, .120, .045], swell_c=[.080, .185, .060], glint_c=[.75, .90, .45], up_c=[.10, .20, .06], moss=.45, fog=[.040, .072, .030], roof=[.026, .040, .020], dark=[.012, .022, .010],
                   ambient=[.72, .76, .60], sun=[1.0, .94, .78], shaft=[.95, .92, .58], mist=[.20, .30, .13], caps=[[.80, .62, .08], [.35, .75, .10], [.85, .40, .06]], dust=[.85, 1.0, .35], tint=[1.18, 1.04, .84]),
-    "crypt": dict(keep=1, dye=[.30, .27, .13], hewn=1, low=36, far=1.15, falls=0, posts=0, glow=0, vines=26, shafts=1, wisps=8,      # under the ground: earth and rock close in on the masonry
+    "crypt": dict(keep=1, inside=1, dye=[.165, .145, .055], hewn=1, low=36, far=1.15, falls=0, posts=0, glow=0, vines=26, shafts=1, wisps=8,      # under the ground: earth and rock close in on the masonry
                   deep_c=[.014, .024, .050], mid_c=[.030, .052, .095], swell_c=[.055, .090, .150], glint_c=[.55, .75, 1.0], up_c=[.08, .16, .34], moss=.12, fog=[.030, .046, .084], roof=[.016, .023, .040], dark=[.008, .012, .024],
                   ambient=[.64, .72, .92], sun=[.80, .88, 1.0], shaft=[.62, .78, 1.0], mist=[.30, .38, .56], caps=[[.3, .6, 1.0], [.4, .7, 1.0], [.5, .4, 1.0]], dust=[.60, .80, 1.0], tint=[1.02, .98, 1.02]),
     "thieves": dict(keep=0, low=150, far=.8, falls=1, posts=1, glow=14, vines=60, shafts=3, deep_c=[.010, .070, .070], mid_c=[.020, .130, .120], swell_c=[.040, .200, .170], glint_c=[.60, .95, .80], up_c=[.10, .36, .22], fog=[.050, .070, .040], roof=[.070, .088, .048], dark=[.014, .018, .011],
                   ambient=[.78, .74, .60], sun=[1.0, .93, .78], shaft=[1.0, .90, .60], mist=[.26, .30, .20], caps=[[.60, .75, .12], [.90, .55, .10], [.30, .75, .35]], dust=[1.0, .92, .55], tint=[1.12, 1.02, .78]),
     "nole": dict(keep=0, low=170, far=.8, falls=1, posts=1, glow=34, crystals=1, vines=16, shafts=2, deep_c=[.050, .020, .080], mid_c=[.100, .040, .140], swell_c=[.170, .070, .200], glint_c=[1.0, .70, .95], up_c=[.42, .16, .46], fog=[.075, .036, .062], roof=[.105, .052, .082], dark=[.022, .011, .019],
                  ambient=[.80, .66, .66], sun=[1.0, .86, .72], shaft=[1.0, .78, .58], mist=[.36, .20, .32], caps=[[.85, .25, .95], [.45, .30, 1.0], [1.0, .55, .20]], dust=[1.0, .70, .85], tint=[1.22, .92, .74]),
-    "mir": dict(keep=1, hewn=1, cut=1, low=190, far=1.5, cloud=1, falls=0, posts=0, glow=0, vines=0, shafts=1, wisps=9,      # INSIDE a huge tower one climbs (user: no moon, no sky): its masonry goes up into the dark, violet haze in the depth
+    "mir": dict(keep=1, inside=1, dye=[.050, .135, .340], hewn=1, cut=1, low=190, far=1.5, cloud=1, falls=0, posts=0, glow=0, vines=0, shafts=1, wisps=9,      # INSIDE a huge tower one climbs (user: no moon, no sky): its masonry goes up into the dark, violet haze in the depth
                 deep_c=[.02, .03, .08], mid_c=[.04, .06, .14], swell_c=[.06, .09, .20], glint_c=[.6, .7, 1.0], up_c=[.16, .18, .50], fog=[.036, .040, .100], roof=[.012, .012, .034], dark=[.010, .010, .034],
-                ambient=[.62, .66, .96], sun=[.76, .82, 1.0], shaft=[.7, .7, 1.0], mist=[.30, .33, .58], caps=[[.6, .3, 1.0], [.3, .5, 1.0], [.9, .3, .9]], dust=[.80, .75, 1.0], tint=[.80, .86, 1.20])}
+                ambient=[.62, .66, .96], sun=[.76, .82, 1.0], shaft=[.7, .7, 1.0], mist=[.30, .33, .58], caps=[[.6, .3, 1.0], [.3, .5, 1.0], [.9, .3, .9]], dust=[.80, .75, 1.0], tint=[1.0, 1.0, 1.0])}
 def look_of(n):
     if n <= 30: return "swamp"
     if n in (36, 37, 93, 640) or 104 <= n <= 110 or 646 <= n <= 659: return "crypt"
@@ -73,9 +73,9 @@ def main(n):
     hewn = bool(T and T.get("hewn"))
     if hewn:                     # behind every wall, bent ones too: what lies north or west of the nearest cell of the room
         back = ((iy > yy) | (ix > xx)) & ~((iy < yy) | (ix < xx)); ins_ = (np.maximum.accumulate(Kn, 0) & np.maximum.accumulate(Kn, 1)); back &= ~ins_      # a gap in the middle of the room stays open
-        back = ND.binary_opening(back | (left > 0) & (under < 200) | (over > 0) & (right < 200), iterations=2); cut_ = bool(T.get('cut')); b_ = np.where(back, dk - 22 + 4 * small, -9.0); wh = D["box"][4] + 130
+        back = ND.binary_opening(back | (left > 0) & (under < 460) | (over > 0) & (right < 460), iterations=2); cut_ = bool(T.get('cut')); b_ = np.where(back, dk - 22 + 4 * small, -9.0); wh = D["box"][4] + 130
         if cut_: h = np.where((back | (left > 0) | (over > 0)) & (dk > 22), low + wh + 260.0, bed)
-        else: h = np.where(b_ > 0, np.maximum(bed, LAKE - 30 + (30 - LAKE + max(wh, hi + 40) * (.80 * smooth(0, 10, b_) + .22 * smooth(26 + 14 * bay, 48 + 14 * bay, b_)) + 60 * smooth(50, 130, b_) + 150 * smooth(120, 300, b_) + 16 * (pill - .4) * smooth(2, 20, b_)) * smooth(230, 20, np.maximum(right, under) + 50 * hill)), bed)
+        else: h = np.where(b_ > 0, np.maximum(bed, LAKE - 30 + (30 - LAKE + max(wh, hi + 40) * (.80 * smooth(0, 10, b_) + .22 * smooth(26 + 14 * bay, 48 + 14 * bay, b_)) + 60 * smooth(50, 130, b_) + 150 * smooth(120, 300, b_) + 16 * (pill - .4) * smooth(2, 20, b_)) * smooth(430, 40, np.maximum(right, under) + 60 * hill)), bed)
     elif keep: h = bed + 0
     far = np.maximum(right, under) + warp; h = np.maximum(h, LAKE - 40 + ((190 + 60 * hill) * far_ + up_) * smooth(190 if hewn else 380, 330 if hewn else 500, far) + 20 * (pill - .3) * smooth(400, 480, far))      # the other shore
     if T and T.get('cut'): h = np.where(far > 260, low + 420.0, h)

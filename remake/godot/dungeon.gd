@@ -147,8 +147,13 @@ func _build_training() -> Array:
 		n.position = _at(0, 0, 0)
 		world.add_child(n)
 		if part == "Floor":
-			if cave != null:                # its water gives way to the lake
-				var gone: Array = ["flow_"] if cave.own_water(number, assets_base) else ["dark", "crypt_void", "crypt_body", "cave_void", "mir_dark"]      # or the black sides below a floor: rock and masonry of the cave stand there
+			if cave != null and cave.keeps(number, assets_base):
+				cave.prepare(self)
+				for m in _meshes(n):
+					for i in m.mesh.get_surface_count():
+						if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name in ["crypt_body", "crypt_void", "mir_dark"]: m.set_surface_override_material(i, cave.plinth())
+			elif cave != null:                # its water gives way to the lake
+				var gone: Array = ["flow_"] if cave.own_water(number, assets_base) else [] if cave.keeps(number, assets_base) else ["dark", "crypt_void", "crypt_body", "cave_void", "mir_dark"]      # or the black sides below a floor: rock and masonry of the cave stand there
 				for m in _meshes(n):
 					for i in m.mesh.get_surface_count():
 						if m.mesh.surface_get_material(i) != null and gone.any(func(t): return m.mesh.surface_get_material(i).resource_name.begins_with(t)): m.set_surface_override_material(i, _nothing())

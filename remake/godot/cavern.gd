@@ -29,6 +29,7 @@ uniform vec3 lens;
 uniform float lake;
 uniform float mossy = 1.0;
 uniform vec3 dye = vec3(0.0);    // > 0: the masonry in another colour
+varying vec2 lay;                // along the wall and up the curve of a vault; x < -9000 = from the place
 uniform float brick = 0.0;       // masonry: units a picture of the texture, 0 = rock
 uniform vec3 up_c = vec3(0.05, 0.62, 0.66);      // what shines up from the water
 uniform vec3 tint = vec3(1.0);
@@ -39,16 +40,39 @@ float web(vec2 q) {      // the net of light the water throws on the rock
 	float n = abs(texture(soft_noise, a).r - 0.5) + abs(texture(soft_noise, b + 0.3).r - 0.5);
 	return pow(clamp(1.0 - n * 5.0, 0.0, 1.0), 2.0);
 }
+uniform float plain = 0.0;       // plaster and timber: one colour with stains
 vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
 	vec3 k = pow(abs(n), vec3(4.0));
 	k /= k.x + k.y + k.z;
-	if (brick > 0.0) {
-		vec2 u = 1.0 / vec2(brick, -2.0 * brick);
-		vec3 m = texture(crag, p.zy * u).rgb * k.x + texture(crag, p.xy * u).rgb * k.z + texture(crag, p.xz * u).rgb * k.y;
-		bump = texture(crag_n, p.zy * u).xyz * k.x + texture(crag_n, p.xy * u).xyz * k.z + texture(crag_n, p.xz * u).xyz * k.y;
+	if (plain > 0.0) {
+		float a = textureLod(soft_noise, p.xy / 60.0 + p.zz / 90.0, 0.0).r;
+		float b = textureLod(soft_noise, vec2(p.x + p.z, p.y) / vec2(14.0, 90.0), 0.0).r;
+		bump = vec3(0.5, 0.5, 1.0);
 		wet = 0.0;
-		if (dye.r > 0.0) { m = dye * (0.25 + 5.2 * dot(m, vec3(0.3, 0.5, 0.2))); }
-		return m * mix(0.75, 1.1, textureLod(soft_noise, vec2((p.x + p.z) / 700.0, p.y / 500.0), 0.0).r) * tint;
+		return dye * (0.45 + 0.65 * a + 0.55 * b);
+	}
+	if (brick > 0.0) {
+		vec2 q = lay.x > -9000.0 ? lay : abs(n.y) > 0.7 ? p.xz : abs(n.x) > abs(n.z) ? p.zy : p.xy;      // courses of cut stone, every second one shifted, no two alike
+		float course = brick * 0.5;
+		float row = floor(q.y / course);
+		float shift = fract(sin(row * 12.9898) * 43758.5453);
+		q.x += (mod(row, 2.0) * 0.5 + shift * 0.22) * brick;
+		vec2 cell = vec2(floor(q.x / brick), row);
+		float g1 = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+		float g2 = fract(sin(dot(cell, vec2(39.346, 11.135))) * 24634.6345);
+		vec2 f = vec2(fract(q.x / brick) * brick, fract(q.y / course) * course);
+		float grit = textureLod(soft_noise, q / 34.0, 0.0).r - 0.5;
+		float worn = 0.55 + 0.9 * g2 + grit * 1.4;                // width of the rounded edge
+		vec2 low = smoothstep(vec2(0.0), vec2(worn), f);
+		vec2 high_ = smoothstep(vec2(0.0), vec2(worn), vec2(brick, course) - f);
+		float wide = max(fwidth(q.x), fwidth(q.y));               // far away no joints, else they flicker
+		float seen = smoothstep(1.6, 0.5, wide);
+		float body = mix(0.86, low.x * low.y * high_.x * high_.y, seen);
+		vec3 hue = mix(vec3(1.0), vec3(0.86, 1.02, 1.16), g2 * 0.5);
+		vec3 m = dye * hue * (0.62 + 0.62 * g1 + grit * 0.9) * mix(0.30, 1.0, body);
+		bump = vec3(0.5) + vec3((high_.x - low.x) * 0.38, (high_.y - low.y) * 0.38, 0.5) * vec3(seen, seen, 1.0) + vec3(grit * 0.25, grit * 0.18, 0.0);
+		wet = 0.0;
+		return m * mix(0.70, 1.12, textureLod(soft_noise, vec2((p.x + p.z) / 700.0, p.y / 500.0), 0.0).r) * tint;
 	}
 	float s = 118.0;
 	vec2 f = vec2(1.0, -1.0);
@@ -103,6 +127,7 @@ uniform vec3 origin;     // units of the world's zero in the room
 COMMON
 varying vec3 p;
 void vertex() {
+	lay = vec2(-9999.0);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 1.0)).xyz * 16.0;
 	vec2 q = w.xz + origin.xz;
 	float h = height(q) - VERTEX.y;
@@ -136,6 +161,7 @@ COMMON
 varying vec3 p;
 varying vec3 nw;
 void vertex() {
+	lay = vec2(-9999.0);
 	vec3 foot = MODEL_MATRIX[3].xyz * 16.0 + vec3(origin.x, -origin.y, origin.z);
 	float tall = length(MODEL_MATRIX[1].xyz) * 16.0;
 	VERTEX *= MODEL_MATRIX[1].y > 0.0 ? clamp(1.0 - fallen(foot.xz) / 24.0, 0.0, 1.0) : 1.0 - lies(foot.xz);
@@ -159,13 +185,16 @@ void fragment() {
 """
 const HALL := """
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform vec3 origin;
+uniform float deep_up = 120.0;
+uniform float by_place = 0.0;
 uniform float high0 = 120.0;      // from here it gets dark
 COMMON
 varying vec3 p;
 varying vec3 nw;
 void vertex() {
+	lay = by_place > 0.5 ? vec2(-9999.0) : UV;
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
 	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
 	nw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -178,8 +207,9 @@ void fragment() {
 	bump = bump * 2.0 - 1.0;
 	vec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(0.0001));
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.7), 0.0)).xyz);
-	ALBEDO = c * mix(1.0, 0.16, smoothstep(high0, high0 + 150.0, p.y));
-	EMISSION = shine(p, n, c);
+	float out_ = max(max(box.x - p.x, p.x - box.z), max(box.y - p.z, p.z - box.w)) - 14.0;      // it loses itself in the shade: upwards and beyond the ends of the room
+	ALBEDO = c * (1.0 - smoothstep(0.0, deep_up, p.y - high0)) * (1.0 - smoothstep(0.0, 110.0, out_)) * smoothstep(-62.0, 4.0, p.y - ground + 6.0);
+	EMISSION = vec3(0.0);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.25;
 }
@@ -336,13 +366,22 @@ func _paint(code: String) -> ShaderMaterial:
 	if code.contains("COMMON"): mats.append(m)
 	return m
 
-func build(owner_: Node) -> void:
+func prepare(owner_: Node) -> void:
 	g = owner_
 	info = JSON.parse_string(FileAccess.get_file_as_string(file_of(g.number, g.assets_base)))
 	look = info.get("look", {})
 	heights = Image.create_from_data(int(info.w), int(info.h), false, Image.FORMAT_RGH, FileAccess.get_file_as_bytes(file_of(g.number, g.assets_base).replace(".json", ".bin")))
+
+func build(owner_: Node) -> void:
+	prepare(owner_)
 	root = Node3D.new()
 	g.world.add_child(root)
+	if look.get("inside", 0) != 0:      # a built room is a closed room (user 2026-12-25: a cave or a second wall round it looked pasted): its own walls go on and close above it
+		_vaults()
+		for q in info.shafts: _shaft(q)
+		_air()
+		_warm_light()
+		return
 	_rock()
 	if look.get("cloud", 0) == 0: _lake()
 	_wisps()
@@ -355,14 +394,7 @@ func build(owner_: Node) -> void:
 	_mist()
 	_roof()
 	_air()
-	var warm := OmniLight3D.new()       # a little light goes with him, so he stands out from the cold stone
-	warm.light_color = Color(1.0, 0.84, 0.62)
-	warm.light_energy = 1.5
-	warm.omni_range = 5.6
-	warm.light_specular = 0.1
-	warm.position = Vector3(0, 34, 0)
-	near_him = warm
-	g.world.add_child(warm)
+	_warm_light()
 	for p in info.posts:
 		var n: Node3D = g._model(g.assets_base, {"file": "lamps/Fire_Cup.glb"})
 		if n == null: continue
@@ -371,6 +403,16 @@ func build(owner_: Node) -> void:
 		bowls.append([n, p])
 		for l in n.find_children("*", "OmniLight3D", true, false): l.omni_range += 3.5
 		for l in n.get_children(): if "strong" in l: l.strong *= 2.1
+
+func _warm_light() -> void:
+	var warm := OmniLight3D.new()       # a little light goes with him, so he stands out from the cold stone
+	warm.light_color = Color(1.0, 0.84, 0.62)
+	warm.light_energy = 1.5
+	warm.omni_range = 5.6
+	warm.light_specular = 0.1
+	warm.position = Vector3(0, 34, 0)
+	near_him = warm
+	g.world.add_child(warm)
 
 func height(x: float, y: float) -> float:
 	return heights.get_pixel(clampi(int((x - info.x) / info.res), 0, int(info.w) - 1), clampi(int((y - info.y) / info.res), 0, int(info.h) - 1)).r
@@ -678,6 +720,7 @@ func _box(st: SurfaceTool, north: bool, u0: float, u1: float, y0: float, y1: flo
 		var half := (hi - lo) / 2.0
 		for c in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(1, -1)]:
 			st.set_normal(f[0])
+			st.set_uv(Vector2(-9999, 0))
 			st.add_vertex(mid + (f[0] + f[1] * c.x + f[2] * c.y) * half)
 
 func _halls() -> void:                   # the drawn walls end in one straight line: here the building goes on (gaps bricked up, cornice, a blind arcade above, piers at the ends), so rock never touches a cut edge (user 2026-12-25: 'nicht integriert')
@@ -748,11 +791,108 @@ func _halls() -> void:                   # the drawn walls end in one straight l
 		root.add_child(m)
 		if g.walls.has(q.wall): g.walls[q.wall].parts.append(m)      # it goes with its wall when the camera looks from behind
 
+func _arc(q: Dictionary, x: float, lift: float, a: float, top: float, rad: float) -> Vector3:      # a point of the vault over a wall: x along it, a = angle, lift = how far it stands out of the shell
+	var p: float = q.plane + (rad - (rad - lift) * cos(a)) - 1.0
+	var y: float = top + (rad - lift) * sin(a)
+	return g._at(x, p, y) if q.wall.begins_with("N") else g._at(p, x, y)
+
+func _shell(st: SurfaceTool, q: Dictionary, x0: float, x1: float, lift: float, top: float, rad: float, until: float) -> void:
+	var steps := 9
+	for j in steps:
+		var a := until * j / steps
+		var b := until * (j + 1) / steps
+		for v in [[x0, a], [x1, a], [x1, b], [x0, a], [x1, b], [x0, b]]:
+			var at := _arc(q, v[0], lift, v[1], top, rad)
+			var on := _arc(q, v[0], lift + 1.0, v[1], top, rad)
+			st.set_normal((on - at).normalized())
+			st.set_uv(Vector2(v[0], top + rad * v[1]))
+			st.add_vertex(at)
+	if lift > 0.0:                         # the two flanks of a rib
+		for x in [x0, x1]:
+			for j in steps:
+				var a := until * j / steps
+				var b := until * (j + 1) / steps
+				for v in [[0.0, a], [lift, a], [lift, b], [0.0, a], [lift, b], [0.0, b]]:
+					st.set_normal((_arc(q, x + (1.0 if x == x1 else -1.0), 0, 0, 0, rad) - _arc(q, x, 0, 0, 0, rad)).normalized())
+					st.set_uv(Vector2(-9999, 0))
+					st.add_vertex(_arc(q, x, v[0], v[1], top, rad))
+
+func _vaults() -> void:
+	var halls: Array = info.get("halls", [])
+	if halls.is_empty(): return
+	var top := -1e9
+	for q in halls: top = maxf(top, q.tops.max())
+	var temple: bool = look.get("temple", 0) != 0
+	var rad := 96.0
+	for q in halls:
+		var north: bool = q.wall.begins_with("N")
+		var p: float = q.plane
+		var shell := SurfaceTool.new()     # the skin: masonry or plaster
+		var bones := SurfaceTool.new()     # ribs, rails, posts: timber or cut stone
+		for st in [shell, bones]: st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var n: int = q.tops.size()
+		var wide: float = (q.u1 - q.u0) / n
+		var i := 0
+		while i < n:
+			var k := i
+			while k < n and absf(q.tops[k] - q.tops[i]) < 3.0: k += 1
+			if top - q.tops[i] > 3.0: _box(shell, north, q.u0 + i * wide, q.u0 + k * wide, q.tops[i] - 30.0, top, p - 12.0, p - 0.8)
+			i = k
+		var from: float = q.u0
+		var to: float = q.u1
+		var before := true                 # the wall goes on beyond its ends unless another one is there
+		var after := true
+		for o in halls:
+			if o.wall == q.wall: continue
+			if o.wall[0] == q.wall[0]:
+				if absf(o.u1 - q.u0) < 12.0 and absf(o.plane - p) < 24.0: before = false
+				if absf(o.u0 - q.u1) < 12.0 and absf(o.plane - p) < 24.0: after = false
+			elif absf(o.plane - q.u0) < 24.0 and absf(o.u0 - p) < 24.0: before = false
+		if before:
+			_box(shell, north, from - 130.0, from + 0.5, q.low - 70.0, top, p - 12.0, p - 0.6)
+			from -= 130.0
+		if after:
+			_box(shell, north, to - 0.5, to + 130.0, q.low - 70.0, top, p - 12.0, p - 0.6)
+			to += 130.0
+		_shell(shell, q, from, to, 0.0, top, rad, 1.30)
+		_box(bones, north, from, to, top - 4.0, top + 4.0, p - 4.0, p + 5.0)
+		if temple: _box(bones, north, from, to, top + 4.0, top + 6.5, p - 4.0, p + 7.5)
+		var x: float = q.u0 + 24.0
+		if before: x -= 144.0
+		while x < to - 5.0:
+			_shell(bones, q, x - 4.0, x + 4.0, 6.0, top + 3.0, rad, 1.30)
+			_box(bones, north, x - 6.0, x + 6.0, top - 12.0, top + 5.0, p - 2.0, p + 8.0)      # the corbel it springs from
+			_box(bones, north, x - 4.0, x + 4.0, top - 18.0, top - 12.0, p - 2.0, p + 5.0)
+			if x < q.u0 - 6.0 or x > q.u1 + 6.0: _box(bones, north, x - 5.0, x + 5.0, q.low - 70.0, top, p - 2.0, p + 4.0)      # posts where nothing is drawn any more
+			x += 48.0
+		for part in [[shell, false], [bones, true]]:
+			var m := MeshInstance3D.new()
+			part[0].index()
+			m.mesh = part[0].commit()
+			var mat := _paint(HALL)
+			_masonry(mat)
+			if temple:
+				mat.set_shader_parameter("plain", 1.0)
+				mat.set_shader_parameter("dye", Vector3(0.34, 0.25, 0.085) if part[1] else _v(look.dye))
+			elif part[1]: mat.set_shader_parameter("dye", _v(look.dye) * 1.25)
+			mat.set_shader_parameter("mossy", 0.0)
+			mat.set_shader_parameter("tint", Vector3.ONE)
+			mat.set_shader_parameter("high0", top + 12.0)
+			mat.set_shader_parameter("deep_up", 88.0)
+			m.material_override = mat
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(m)
+			if g.walls.has(q.wall): g.walls[q.wall].parts.append(m)
+
+func plinth() -> ShaderMaterial:         # the bare sides below a floor: the same masonry, down into the dark
+	var mat := _paint(HALL)
+	_masonry(mat)
+	for q in [["by_place", 1.0], ["mossy", 0.0], ["tint", Vector3.ONE], ["high0", 9999.0]]: mat.set_shader_parameter(q[0], q[1])
+	return mat
+
 func _masonry(mat: ShaderMaterial) -> void:
-	if look.has("dye"): mat.set_shader_parameter("dye", _v(look.dye))
-	mat.set_shader_parameter("brick", 64.0)
-	mat.set_shader_parameter("crag", _tex("dungeon_rooms/mir_brick.png"))
-	mat.set_shader_parameter("crag_n", _tex("dungeon_rooms/mir_brick_n.png", true))
+	mat.set_shader_parameter("dye", _v(look.dye))
+	mat.set_shader_parameter("brick", 16.0)
 
 func _wisps() -> void:                   # pale lights that wander over the water
 	for q in info.get("wisps", []):
@@ -833,6 +973,7 @@ var told := Vector4(-1, 0, 0, 0)
 func follow() -> void:                   # every picture
 	if g.hero == null or g.cam == null: return
 	near_him.position = g.hero.position + Vector3(6, 40, 14)
+	if look.get("inside", 0) != 0: return
 	var c: Vector3 = g.cam.position * 16.0
 	var lens := Vector2(c.x + g.ORIGIN.x, c.z + g.ORIGIN.y)
 	var past := [info.box[1] - lens.y, info.box[0] - lens.x, lens.y - info.box[3], lens.x - info.box[2]]      # units outside the room
@@ -888,8 +1029,12 @@ static func light(env: Environment, sun: DirectionalLight3D, file: String) -> vo
 	sun.light_color = Color(0.74, 0.92, 1.0)
 	sun.light_energy = 1.05
 	if its.is_empty(): return
-	env.background_color = _c(its.dark)
+	env.background_color = _c(its.dark) if not its.has("inside") else Color(0.004, 0.004, 0.005)
 	env.ambient_light_color = _c(its.ambient)
 	env.fog_light_color = _c(its.fog)
 	sun.light_color = _c(its.sun)
 	env.fog_density = 0.013 if its.keep else 0.011
+	if its.has("inside"):
+		env.fog_density = 0.004
+		env.fog_light_color = _c(its.fog) * 0.35
+		env.ambient_light_energy = 0.36
