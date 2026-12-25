@@ -238,7 +238,9 @@ func _exits() -> void:
 	for h in data.get("houses", []):      # a house door: the inner half of its cell
 		if int(h.room) == 592: continue   # Massan is no house: its way is in the exits
 		var c := Vector2(h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0) - at
-		if absf(c.x) > 10.0 or absf(c.y) > 10.0 or absf(pos.z - h.z) > 8.0:
+		var w := _door_span(h)
+		var beside := -c.dot(Vector2(absf(h.dir[1]), absf(h.dir[0])))
+		if absf(c.dot(Vector2(h.dir[0], h.dir[1]))) > 10.0 or absf(beside - w.x) > w.y + 2.0 or absf(pos.z - h.z) > 8.0:
 			continue
 		in_exit = true
 		if armed and leaving == "" and walk_left == 0 and c.dot(Vector2(h.dir[0], h.dir[1])) > -3.0:
@@ -970,3 +972,38 @@ func _update_camera() -> void:
 
 func _music_piece() -> String:
 	return _piece_of(int(data.get("music", 3)))
+
+# ---- doors of houses: as wide as they are ------------------------------------------------------------------------------
+# The record of the original names ONE cell, but churches, shrines and the castle have doors two cells wide: who came in by the other half stood in the door and nothing happened (church of Mercator, user 2026-12-25).
+func _door_span(h: Dictionary) -> Vector2:      # middle of the opening beside the middle of its cell, half its width (units)
+	if h.has("span"): return h.span
+	var to := Vector2i(int(h.dir[0]), int(h.dir[1]))
+	var side := Vector2i(absi(to.y), absi(to.x))
+	var behind := Vector2i(int(h.cell[0]), int(h.cell[1])) - to
+	var open := func(k: Vector2i) -> bool: return cells.has(k) and not cells[k][1] and cells[k][0] <= h.z + 1.0
+	var lo := -8.0
+	var hi := 8.0
+	if open.call(behind):
+		if open.call(behind + side): hi += 16.0
+		if open.call(behind - side): lo -= 16.0
+	h.span = Vector2((lo + hi) / 2.0, (hi - lo) / 2.0)
+	return h.span
+
+const DOOR_LEAD := 9.0                  # so far beside the opening he is still led in
+func _lane_shift(d: Vector2) -> Vector2:      # who walks against the frame beside a door slides into the door
+	var over := super(d)
+	if over != Vector2.ZERO or not armed or leaving != "": return over
+	for h in data.get("houses", []):
+		if int(h.room) == 592 or absf(pos.z - h.z) > 8.0: continue
+		var to := Vector2(h.dir[0], h.dir[1])
+		if d.normalized().dot(to) > -0.7: continue
+		var side := Vector2(absf(to.y), absf(to.x))
+		var rel := Vector2(pos.x - h.cell[0] * 16.0 - 8.0, pos.y - h.cell[1] * 16.0 - 8.0)
+		if rel.dot(to) < -8.0 or rel.dot(to) > 14.0: continue
+		var w := _door_span(h)
+		var off := rel.dot(side) - w.x
+		var free := maxf(w.y - HALF, 0.0)      # so far from the middle he still fits
+		if absf(off) <= free or absf(off) > w.y + DOOR_LEAD: continue
+		var step := side * -signf(off) * minf(1.0, absf(off) - free)
+		if _ground_at(pos.x + step.x, pos.y + step.y, pos.z, false) != null: return step
+	return over
