@@ -1974,9 +1974,16 @@ static func _song(base: String, piece_no: String) -> Array:
 		return [w, -7.0]
 	return []
 
+static var songs_read := {}                 # piece -> its song, read once (the last few)
+func _kept_song(base: String, piece: String) -> Array:
+	if not songs_read.has(piece):
+		if songs_read.size() > 4: songs_read.erase(songs_read.keys()[0])
+		songs_read[piece] = _song(base, piece)
+	return songs_read[piece]
+
 func _setup_audio(base: String) -> void:
 	if music == null and not shot.has("file"):
-		var song := _song(base, _music_piece())
+		var song := _kept_song(base, _music_piece())
 		if not song.is_empty():
 			music = AudioStreamPlayer.new()
 			music.stream = song[0]
@@ -1987,7 +1994,7 @@ func _setup_audio(base: String) -> void:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
-			pl.stream = AudioStreamWAV.load_from_file(w)
+			pl.stream = _wav(w)
 			pl.volume_db = 6.0      # the captures are quiet (peak about -18 dB)
 			add_child(pl)
 			sfx[name] = pl

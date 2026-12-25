@@ -286,6 +286,7 @@ func _beside_door() -> Vector3:            # on the side where there is more flo
 # ---- coming in ---------------------------------------------------------------------------------------------------------
 func _physics_process(dt: float) -> void:
 	_stop_walk_in()
+	_physics_process_ahead()
 	super(dt)
 
 func _stop_walk_in() -> void:              # the steps into the room stop before spikes, a pit, a ledge or a wall (195, 216: he walked into the spikes / fell, user 2026-12-25)
@@ -478,7 +479,7 @@ func _spawn_foes(base: String) -> void:
 		var w := base.path_join("sounds/%s.wav" % n)
 		if not sfx.has(n) and FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
-			pl.stream = AudioStreamWAV.load_from_file(w)
+			pl.stream = _wav(w)
 			pl.volume_db = 3.0
 			add_child(pl)
 			sfx[n] = pl
@@ -847,8 +848,38 @@ func _shift_to(by: Vector3) -> void:       # the zero of the map moves, the pict
 	ORIGIN -= Vector2(by.x, by.y)
 	FLOOR += by.z
 
+# The rooms behind the doors are read beside the game while he is still here, so the change is short (2026-12-26)
+var ahead: Array = []                  # rooms still to look at, then files
+var ahead_n := 0
+func _physics_process_ahead() -> void:
+	take_jobs()
+	ahead_n += 1
+	if ahead_n == 50:
+		for e in data.exits: if not int(e.to) in ahead and not rooms_here.has(int(e.to)): ahead.append(int(e.to))
+		if int(data.fall) >= 0: ahead.append(int(data.fall))
+	if ahead_n < 50 or ahead_n % 4 != 0 or ahead.is_empty(): return
+	var q = ahead.pop_front()
+	if q is String:
+		_warm(_near_file(q))
+		return
+	if not FileAccess.file_exists(_path(q)): return
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path(q)))
+	var bare := Cavern.covers(q, assets_base) and not Cavern.keeps(q, assets_base)
+	var files := {"dungeon_rooms/Dun%d_Floor.glb" % q: true}
+	for side in "NWSE":
+		if bare: break
+		for k in ["", "2", "3", "4", "5", "6", "7", "8"]:
+			var f := "dungeon_rooms/Dun%d_Wall%s%s.glb" % [q, side, k]
+			if not FileAccess.file_exists(assets_base.path_join(f)): break
+			files[f] = true
+	for t in d.things:
+		if forms.has(int(t.type)): files[forms[int(t.type)] + ".glb"] = true
+		elif str(fighters.get(int(t.type), "")).contains("/"): files["game/near/" + str(fighters[int(t.type)]) if not str(fighters[int(t.type)]).begins_with("game/") else fighters[int(t.type)]] = true
+	ahead.append_array(files.keys())
+
 func _ready() -> void:
 	super()
+	Kept.keep = true
 	if cave == null or not cave.info.has("next") or not ladders.is_empty(): return
 	lies_at[number] = Vector3.ZERO
 	for q in cave.info.next:

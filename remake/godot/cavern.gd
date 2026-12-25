@@ -19,8 +19,14 @@ var near_him: OmniLight3D
 static func file_of(room: int, assets: String) -> String: return assets.path_join("cavern/dun%d.json" % room)
 static func covers(room: int, assets: String) -> bool: return OS.get_environment("LANDSTALKER_GODOT_CAVE") != "0" and FileAccess.file_exists(file_of(room, assets))
 
-static func _look(room: int, assets: String) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string(file_of(room, assets))).get("look", {})
-static func walk(room: int, assets: String) -> Array: return JSON.parse_string(FileAccess.get_file_as_string(file_of(room, assets))).get("walk", []) if covers(room, assets) else []
+static var books := {}                 # what tools/cavern.py wrote, the last few rooms
+static func _book(file: String) -> Dictionary:
+	if not books.has(file):
+		if books.size() > 7: books.erase(books.keys()[0])
+		books[file] = JSON.parse_string(FileAccess.get_file_as_string(file))
+	return books[file]
+static func _look(room: int, assets: String) -> Dictionary: return _book(file_of(room, assets)).get("look", {})
+static func walk(room: int, assets: String) -> Array: return _book(file_of(room, assets)).get("walk", []) if covers(room, assets) else []
 static func keeps(room: int, assets: String) -> bool: return _look(room, assets).get("keep", 0) != 0      # the drawn walls stay
 static func own_water(room: int, assets: String) -> bool: return _look(room, assets).is_empty()            # the lake takes the place of the water of the room
 
@@ -353,7 +359,7 @@ func prepare(owner_: Node) -> void:
 	g = owner_
 	org = g.ORIGIN
 	flo = g.FLOOR
-	info = JSON.parse_string(FileAccess.get_file_as_string(file_of(g.number, g.assets_base)))
+	info = _book(file_of(g.number, g.assets_base))
 	look = info.get("look", {})
 	heights = Image.create_from_data(int(info.w), int(info.h), false, Image.FORMAT_RH, FileAccess.get_file_as_bytes(file_of(g.number, g.assets_base).replace(".json", ".bin")))
 
@@ -1084,7 +1090,7 @@ func settings(on: bool) -> void:       # as outdoors (route.gd _lighter): smooth
 	v.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if on else ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa")
 
 static func light(env: Environment, sun: DirectionalLight3D, file: String) -> void:      # instead of the light of dungeon.gd
-	var its: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file)).get("look", {})
+	var its: Dictionary = _book(file).get("look", {})
 	env.background_color = Color(0.010, 0.046, 0.056)
 	env.ambient_light_color = Color(0.42, 0.66, 0.74)
 	env.ambient_light_energy = 0.42

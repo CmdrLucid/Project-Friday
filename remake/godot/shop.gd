@@ -119,7 +119,7 @@ func _ready() -> void:
 	var w := base.path_join("sounds/rest.wav")          # the inn's piece of the original ($06)
 	if FileAccess.file_exists(w):
 		var pl := AudioStreamPlayer.new()
-		pl.stream = AudioStreamWAV.load_from_file(w)
+		pl.stream = _wav(w)
 		pl.volume_db = -2.0
 		add_child(pl)
 		sfx["rest"] = pl
@@ -135,7 +135,7 @@ func _setup_lifts() -> void:
 		var w := _assets().path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
-			pl.stream = AudioStreamWAV.load_from_file(w)
+			pl.stream = _wav(w)
 			pl.volume_db = 6.0
 			add_child(pl)
 			sfx[name] = pl

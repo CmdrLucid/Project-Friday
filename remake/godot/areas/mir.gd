@@ -208,7 +208,7 @@ func _spawn_foes(base: String) -> void:
 		var w := base.path_join("sounds/%s.wav" % n)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
-			pl.stream = AudioStreamWAV.load_from_file(w)
+			pl.stream = _wav(w)
 			pl.volume_db = 2.0
 			add_child(pl)
 			sfx[n] = pl
