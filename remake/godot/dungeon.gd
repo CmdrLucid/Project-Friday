@@ -442,6 +442,7 @@ func _pack() -> Dictionary:
 	return j
 
 func _exits() -> void:
+	if _step_over(): return
 	if held and not _raft().is_empty():
 		return
 	for e in data.exits:                    # above the door is not in the door
@@ -475,7 +476,7 @@ func _spawn_foes(base: String) -> void:
 	_story_talk(number)                       # Prospero and the caves: what they say now
 	for n in ["gate", "secret", "switch", "bump", "fall", "drop", "throw", "lift", "rumble", "smash"]:
 		var w := base.path_join("sounds/%s.wav" % n)
-		if FileAccess.file_exists(w):
+		if not sfx.has(n) and FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
 			pl.stream = AudioStreamWAV.load_from_file(w)
 			pl.volume_db = 3.0
@@ -825,3 +826,92 @@ func _change(q: Dictionary, file: String, type := 49) -> void:
 			q.ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
 		q.ap.play("Stand")
 	q.clip = "Stand"
+
+
+# ---- rooms that share one cave (cavern.py GROUPS): no change of scene between them (user 2026-12-25: 'innerhalb der Dungeons weniger Laden') ------------------------------------------------
+# All of them are set up when he comes in; each has its own set of the values that belong to a room, crossing the border only changes which set is alive.  Who stands in the other room waits there as he left him.
+const OF_A_DUNGEON := ["number", "data", "cells", "floor_kind", "box", "passage", "things", "foes", "people", "npcs", "shots", "talk_table", "walls", "marks", "came_by", "she_stays", "calm_n", "waits_at", "push_n", "to_fall", "into_pit", "hint_no_key", "heaps"]
+var rooms_here := {}                   # number -> its values while he is not in it
+var arch_there := -1                   # while the room beside is set up: the arch between the two stands already
+var lies_at := {}                      # number -> where its zero lies in the room he came into (units)
+func _room_vars() -> Array: return super() + OF_A_DUNGEON
+func _joined(to: int) -> bool: return rooms_here.has(to)
+
+func _take_set() -> Dictionary:
+	var out := {}
+	for v in fresh: out[v] = get(v)
+	return out
+func _put_set(set_: Dictionary) -> void:
+	for v in set_: set(v, set_[v])
+func _shift_to(by: Vector3) -> void:       # the zero of the map moves, the picture stays
+	ORIGIN -= Vector2(by.x, by.y)
+	FLOOR += by.z
+
+func _ready() -> void:
+	super()
+	if cave == null or not cave.info.has("next") or not ladders.is_empty(): return
+	lies_at[number] = Vector3.ZERO
+	for q in cave.info.next:
+		var mine := _take_set()
+		var by := Vector3(q[1], q[2], q[3])
+		for v in fresh:
+			var w = fresh[v]
+			set(v, w.duplicate() if w is Dictionary or w is Array else w)
+		_shift_to(by)
+		number = int(q[0])
+		_read_room()
+		for side in "NWSE":
+			if FileAccess.file_exists(assets_base.path_join("dungeon_rooms/Dun%d_Wall%s.glb" % [number, side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
+		_spawn_foes(assets_base)
+		arch_there = mine.number
+		_show_marks()
+		arch_there = -1
+		_draw_things()
+		for w in walls.values():
+			for m in w.get("frames", []): m.visible = true
+		for d in npcs: _place_npc(d, 1.0)
+		for p in data.get("props", []):
+			var n := _model(assets_base, {"file": p[0]})
+			if n == null: continue
+			world.add_child(n)
+			n.position = _at(float(p[1]), float(p[2]), float(p[3]))
+			n.rotation_degrees.y = float(p[4])
+		rooms_here[number] = _take_set()
+		lies_at[number] = by
+		_shift_to(-by)
+		_put_set(mine)
+	print("route: beside it: ", rooms_here.keys())
+
+func _step_over() -> bool:
+	if rooms_here.is_empty() or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held or carry_act != "": return false
+	for e in data.exits:
+		var to := int(e.to)
+		if not rooms_here.has(to) or int(e.stairs) != 0: continue
+		var by := Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])
+		var dir := Vector2(e.dir[0], e.dir[1])
+		if by.dot(dir) > -8.0 or absf(by.dot(Vector2(-dir.y, dir.x))) > 40.0: continue
+		var t := Time.get_ticks_usec()
+		var from := number
+		var way: Vector3 = lies_at[to] - lies_at[from]
+		var song := _music_piece()
+		rooms_here[from] = _take_set()
+		_put_set(rooms_here[to])
+		rooms_here.erase(to)
+		_shift_to(way)
+		pos -= way
+		prev_pos -= way
+		cam_z -= way.z
+		lock_at -= way
+		dodge_at -= way
+		for g in bags: g.pos -= way
+		journey.from = "dun%d" % from
+		for k in ["ride", "bird", "at", "fall", "which"]: journey.erase(k)
+		armed = true
+		waits_at = Vector3.INF
+		hover_at = Vector3.INF
+		fly_look = NAN
+		for q in data.exits: if int(q.to) == from: came_by = q
+		if _music_piece() != song: _change_song(song)
+		print("route: on into %d at (%.0f, %.0f, %.0f), %.1f ms" % [number, pos.x, pos.y, pos.z, (Time.get_ticks_usec() - t) / 1000.0])
+		return true
+	return false

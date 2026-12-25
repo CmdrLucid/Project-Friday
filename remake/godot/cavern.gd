@@ -12,6 +12,8 @@ var started := false
 var wander: Array = []                # [light, home, phase]
 var arches: Array = []                # [mesh, wall runs west - east, plane, side of the room, seen]
 var falls: Array = []                 # [node, place on the map]: one right before the lens thins out
+var org := Vector2.ZERO               # where this cave was built: stays when he goes on into the room beside it (dungeon.gd _step_over)
+var flo := 0.0
 var near_him: OmniLight3D
 
 static func file_of(room: int, assets: String) -> String: return assets.path_join("cavern/dun%d.json" % room)
@@ -349,6 +351,8 @@ func _paint(code: String) -> ShaderMaterial:
 
 func prepare(owner_: Node) -> void:
 	g = owner_
+	org = g.ORIGIN
+	flo = g.FLOOR
 	info = JSON.parse_string(FileAccess.get_file_as_string(file_of(g.number, g.assets_base)))
 	look = info.get("look", {})
 	heights = Image.create_from_data(int(info.w), int(info.h), false, Image.FORMAT_RH, FileAccess.get_file_as_bytes(file_of(g.number, g.assets_base).replace(".json", ".bin")))
@@ -1032,7 +1036,7 @@ func follow() -> void:                   # every picture
 	if look.get("inside", 0) != 0:
 		var at: Vector3 = g.cam.position * 16.0
 		for a in arches:
-			var deep: float = ((at.z + g.ORIGIN.y if a[1] else at.x + g.ORIGIN.x) - a[2]) * a[3]
+			var deep: float = ((at.z + org.y if a[1] else at.x + org.x) - a[2]) * a[3]
 			var want := 1.0 if deep > (118.0 if a[4] < 0.5 else 104.0) else 0.0
 			a[4] = move_toward(a[4], want, g.get_process_delta_time() * 5.0) if started else want
 			a[0].visible = a[4] > 0.01
@@ -1040,7 +1044,7 @@ func follow() -> void:                   # every picture
 		started = true
 		return
 	_keep_out()
-	var c := Vector2(g.cam.position.x * 16.0 + g.ORIGIN.x, g.cam.position.z * 16.0 + g.ORIGIN.y)
+	var c := Vector2(g.cam.position.x * 16.0 + org.x, g.cam.position.z * 16.0 + org.y)
 	for f in falls:
 		var clear := 1.0 - smoothstep(60.0, 130.0, c.distance_to(f[1]))
 		if absf(clear - f[0].get_meta("clear", -1.0)) > 0.01:
@@ -1063,7 +1067,7 @@ func _keep_out() -> void:                # the lens never goes into the rock: it
 	var s := 1.4
 	while s < far:
 		var p := (from + way * s) * 16.0
-		if height(p.x + g.ORIGIN.x, p.z + g.ORIGIN.y) > p.y - g.FLOOR - 7.0:
+		if height(p.x + org.x, p.z + org.y) > p.y - flo - 7.0:
 			free = maxf(s - 0.5, 2.6)
 			break
 		s += 0.2

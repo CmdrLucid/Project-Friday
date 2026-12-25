@@ -16,7 +16,7 @@ func start(owner_) -> void:
 		var w: Dictionary = g.walls[key]
 		var doors := []
 		for e in g.data.exits:
-			if e.side == key[0] and int(e.stairs) == 0: doors.append(e)
+			if e.side == key[0] and int(e.stairs) == 0 and int(e.to) != g.arch_there: doors.append(e)
 		if doors.is_empty(): continue
 		var frames := []
 		dressed = w.parts.any(func(m): return range(m.mesh.get_surface_count()).any(func(q): return _stuff(m, q).begins_with("th_edge")))
