@@ -123,7 +123,7 @@ func _build_environment() -> void:
 	sun.shadow_normal_bias = 1.0
 	sun.rotation_degrees = Vector3(-58, 24, 0)
 	add_child(sun)
-	if Cavern.covers(number, _out_path(1).get_base_dir().get_base_dir()): Cavern.light(env, sun)
+	if Cavern.covers(number, _out_path(1).get_base_dir().get_base_dir()): Cavern.light(env, sun, Cavern.file_of(number, _out_path(1).get_base_dir().get_base_dir()))
 
 func _build_sky() -> void:
 	if _open_sky(): super()
@@ -148,9 +148,10 @@ func _build_training() -> Array:
 		world.add_child(n)
 		if part == "Floor":
 			if cave != null:                # its water gives way to the lake
+				var gone: Array = ["flow_"] if cave.own_water(number, assets_base) else ["dark", "crypt_void", "crypt_body", "cave_void", "mir_dark"]      # or the black sides below a floor: rock and masonry of the cave stand there
 				for m in _meshes(n):
 					for i in m.mesh.get_surface_count():
-						if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name.begins_with("flow_"): m.set_surface_override_material(i, _nothing())
+						if m.mesh.surface_get_material(i) != null and gone.any(func(t): return m.mesh.surface_get_material(i).resource_name.begins_with(t)): m.set_surface_override_material(i, _nothing())
 			continue
 		var s: String = part[4]
 		walls[part.substr(4)] = {"parts": [], "seen": 1.0, "to": {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s], "at": (_at(box[0], box[1], 0) if s in ["N", "W"] else _at(box[2], box[3], 0)) / CELL}
@@ -161,7 +162,7 @@ func _build_training() -> Array:
 			var bb: AABB = _meshes(n)[0].get_aabb()
 			walls[part.substr(4)].at = (_at(0, 0, 0) + bb.position + bb.size / 2.0) / CELL
 	if cave != null:
-		for w in walls.values():            # the cave takes their place, their doors stay (marks.gd)
+		for w in walls.values() if not cave.keeps(number, assets_base) else []:      # the cave takes their place, their doors stay (marks.gd)
 			for m in w.parts: m.queue_free()
 			w.parts = []
 		cave.build(self)
@@ -184,9 +185,10 @@ func _nothing() -> Material:
 func _show_walls(dt: float) -> void:
 	if cave != null:
 		cave.follow()
-		for w in walls.values():
-			for m in w.get("frames", []): m.visible = true
-		return
+		if cave.look.get("keep", 0) == 0:
+			for w in walls.values():
+				for m in w.get("frames", []): m.visible = true
+			return
 	for w in walls.values():
 		var seen: bool = (cam.global_position - w.at).dot(w.to) > 0.0
 		w.seen = move_toward(w.seen, 1.0 if seen else 0.0, dt * 5.0)

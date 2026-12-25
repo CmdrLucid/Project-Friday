@@ -3,16 +3,22 @@ extends RefCounted
 # light, mist over the water, drops.  The floor of the room, every way and everything that plays stay as they are; the walls of boulders give way to the cave (dungeon.gd).   Test aid LANDSTALKER_GODOT_CAVE=0 = the rooms as before.
 const Flow := preload("res://flow.gd")
 var info: Dictionary
+var look := {}                         # colours and kinds of the place (tools/cavern.py LOOKS); empty = the waterfall shrine
 var heights: Image
 var g: Node
 var root: Node3D
 var mats: Array = []                   # must know where he and the lens are
 var bowls: Array = []                 # [node, place]: they sink with their rock
 var streams: Array = []               # [node, fall]
+var wander: Array = []                # [light, home, phase]
 var near_him: OmniLight3D
 
 static func file_of(room: int, assets: String) -> String: return assets.path_join("cavern/dun%d.json" % room)
 static func covers(room: int, assets: String) -> bool: return OS.get_environment("LANDSTALKER_GODOT_CAVE") != "0" and FileAccess.file_exists(file_of(room, assets))
+
+static func _look(room: int, assets: String) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string(file_of(room, assets))).get("look", {})
+static func keeps(room: int, assets: String) -> bool: return _look(room, assets).get("keep", 0) != 0      # the drawn walls stay
+static func own_water(room: int, assets: String) -> bool: return _look(room, assets).is_empty()            # the lake takes the place of the water of the room
 
 const COMMON := """
 uniform sampler2D crag : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -22,6 +28,11 @@ uniform vec3 him;        // units of the room, y up
 uniform vec3 lens;
 uniform float lake;
 uniform float mossy = 1.0;
+uniform vec3 dye = vec3(0.0);    // > 0: the masonry in another colour
+uniform float brick = 0.0;       // masonry: units a picture of the texture, 0 = rock
+uniform vec3 up_c = vec3(0.05, 0.62, 0.66);      // what shines up from the water
+uniform vec3 tint = vec3(1.0);
+uniform float ground = 0.0;      // height of the lowest floor
 float web(vec2 q) {      // the net of light the water throws on the rock
 	vec2 a = q / 46.0 + vec2(TIME * 0.05, TIME * 0.035);
 	vec2 b = q / 38.0 - vec2(TIME * 0.045, TIME * 0.06);
@@ -31,6 +42,14 @@ float web(vec2 q) {      // the net of light the water throws on the rock
 vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
 	vec3 k = pow(abs(n), vec3(4.0));
 	k /= k.x + k.y + k.z;
+	if (brick > 0.0) {
+		vec2 u = 1.0 / vec2(brick, -2.0 * brick);
+		vec3 m = texture(crag, p.zy * u).rgb * k.x + texture(crag, p.xy * u).rgb * k.z + texture(crag, p.xz * u).rgb * k.y;
+		bump = texture(crag_n, p.zy * u).xyz * k.x + texture(crag_n, p.xy * u).xyz * k.z + texture(crag_n, p.xz * u).xyz * k.y;
+		wet = 0.0;
+		if (dye.r > 0.0) { m = dye * (0.25 + 5.2 * dot(m, vec3(0.3, 0.5, 0.2))); }
+		return m * mix(0.75, 1.1, textureLod(soft_noise, vec2((p.x + p.z) / 700.0, p.y / 500.0), 0.0).r) * tint;
+	}
 	float s = 118.0;
 	vec2 f = vec2(1.0, -1.0);
 	vec3 c = texture(crag, p.zy * f / s).rgb * k.x + texture(crag, p.xy * f / s).rgb * k.z + texture(crag, p.xz / s).rgb * k.y;
@@ -44,39 +63,45 @@ vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
 	float layer = textureLod(soft_noise, vec2(side / 1500.0, p.y / 190.0), 0.0).r;
 	c = mix(c, vec3(grey) * vec3(0.92, 1.06, 1.10), 0.45);
 	c *= mix(0.70, 1.25, smoothstep(0.36, 0.64, layer)) * mix(0.72, 1.10, smoothstep(0.34, 0.60, runs));
-	float moss = smoothstep(0.42, 0.62, textureLod(soft_noise, p.xz / 330.0 + p.y / 900.0, 0.0).r + (n.y - 0.72) * 0.55) * smoothstep(lake + 6.0, lake + 26.0, p.y) * smoothstep(190.0, 80.0, p.y) * mossy;
+	float moss = smoothstep(0.42, 0.62, textureLod(soft_noise, p.xz / 330.0 + p.y / 900.0, 0.0).r + (n.y - 0.72) * 0.55) * smoothstep(lake + 6.0, lake + 26.0, p.y) * smoothstep(190.0, 80.0, p.y - ground) * mossy;
 	c = mix(c, vec3(0.085, 0.165, 0.050) * (0.6 + 1.5 * grey), moss * 0.70);
 	wet = smoothstep(0.52, 0.36, runs) * (1.0 - moss);
-	c *= mix(1.0, 0.62, smoothstep(lake + 10.0, lake + 1.0, p.y));       // dark where the water stands
+	c *= mix(1.0, 0.62, smoothstep(lake + 10.0, lake + 1.0, p.y)) * tint;       // dark where the water stands
 	return c;
 }
 vec3 shine(vec3 p, vec3 n, vec3 c) {      // what comes up from the lake
 	float low = smoothstep(120.0, 0.0, p.y - lake);
-	vec3 teal = vec3(0.05, 0.62, 0.66);
+	vec3 teal = up_c;
 	return teal * c * low * low * (0.55 + 0.45 * max(0.0, -n.y + 0.6)) * 1.5 + teal * web(p.xz + p.y * 0.8) * low * low * 0.16;
 }
-float hush(float y) { return mix(1.0, 0.10, smoothstep(120.0, 270.0, y)); }      // up there it is dark
-float low_way(vec2 q) {     // how high rock may stand here without hiding him: it sinks softly along the line from the lens to him (limit() below = the same for the bowls of fire)
-	vec2 way = him.xz - lens.xz;
-	float t = clamp(dot(q - lens.xz, way) / max(dot(way, way), 0.01), 0.0, 1.0);
-	float line = max(him.y - 32.0, mix(lens.y, him.y, t) - 52.0);
-	float off = smoothstep(80.0, 190.0, distance(q, lens.xz + way * t));
-	return line + 420.0 * off * off;
+float hush(float y) { return mix(1.0, 0.10, smoothstep(120.0, 270.0, y - ground)); }      // up there it is dark
+uniform sampler2D high : filter_linear, repeat_disable;      // r = the rock, g = the same lowered to the floor of the room
+uniform vec2 zero;
+uniform vec2 span;
+uniform vec4 box;                // of the room
+uniform vec4 down;               // north, west, south, east: 1 = the camera looks from behind that side, its rock lies low.  Nothing here follows his steps (user 2026-12-25: walls that bent away from him were 'trippy')
+float lies(vec2 q) {
+	float inside = max(max(down.x, down.y), max(down.z, down.w));
+	vec4 out_ = smoothstep(vec4(0.0), vec4(40.0), vec4(box.y - q.y, box.x - q.x, q.y - box.w, q.x - box.z));
+	float any_ = max(max(out_.x, out_.y), max(out_.z, out_.w));
+	vec4 k = down * out_;
+	return max(max(max(k.x, k.y), max(k.z, k.w)), inside * (1.0 - any_));
+}
+float height(vec2 q) {
+	vec2 h = textureLod(high, (q - zero) / span, 0.0).rg;
+	return mix(h.r, h.g, lies(q));
+}
+float fallen(vec2 q) {           // how far the rock has gone down here
+	vec2 h = textureLod(high, (q - zero) / span, 0.0).rg;
+	return (h.r - h.g) * lies(q);
 }
 """
 const ROCK := """
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
-uniform sampler2D high : filter_linear, repeat_disable;
-uniform vec2 zero;
-uniform vec2 span;
 uniform vec3 origin;     // units of the world's zero in the room
 COMMON
 varying vec3 p;
-float height(vec2 q) {
-	vec2 h = textureLod(high, (q - zero) / span, 0.0).rg;      // r = the rock, g = what carries the room never sinks lower
-	return max(min(h.r, low_way(q)), h.g);
-}
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 1.0)).xyz * 16.0;
 	vec2 q = w.xz + origin.xz;
@@ -96,7 +121,7 @@ void fragment() {
 	vec3 t = normalize(cross(vec3(0.0, 0.0, 1.0), n) + vec3(0.0001));
 	vec3 m = normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.9);
 	NORMAL = normalize((VIEW_MATRIX * vec4(m, 0.0)).xyz);
-	float dark = hush(p.y) * smoothstep(-130.0, -45.0, p.y);
+	float dark = hush(p.y) * smoothstep(lake - 118.0, lake - 33.0, p.y);
 	ALBEDO = c * dark;
 	EMISSION = shine(p, m, c) * dark;
 	ROUGHNESS = mix(0.86, 0.34, wet);
@@ -113,10 +138,7 @@ varying vec3 nw;
 void vertex() {
 	vec3 foot = MODEL_MATRIX[3].xyz * 16.0 + vec3(origin.x, -origin.y, origin.z);
 	float tall = length(MODEL_MATRIX[1].xyz) * 16.0;
-	if (MODEL_MATRIX[1].y > 0.0) {      // what stands on the rock sinks with it and shrinks away
-		float low = low_way(foot.xz);
-		VERTEX *= clamp((low - foot.y) / tall, 0.0, 1.0);
-	} else { VERTEX *= clamp((low_way(foot.xz) - foot.y + tall) / tall, 0.0, 1.0); }
+	VERTEX *= MODEL_MATRIX[1].y > 0.0 ? clamp(1.0 - fallen(foot.xz) / 24.0, 0.0, 1.0) : 1.0 - lies(foot.xz);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
 	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
 	nw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -135,31 +157,62 @@ void fragment() {
 	SPECULAR = 0.5;
 }
 """
+const HALL := """
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+uniform vec3 origin;
+uniform float high0 = 120.0;      // from here it gets dark
+COMMON
+varying vec3 p;
+varying vec3 nw;
+void vertex() {
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
+	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
+	nw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+void fragment() {
+	vec3 bump;
+	float wet;
+	vec3 n = normalize(nw);
+	vec3 c = rock_at(p, n, bump, wet);
+	bump = bump * 2.0 - 1.0;
+	vec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(0.0001));
+	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.7), 0.0)).xyz);
+	ALBEDO = c * mix(1.0, 0.16, smoothstep(high0, high0 + 150.0, p.y));
+	EMISSION = shine(p, n, c);
+	ROUGHNESS = 0.85;
+	SPECULAR = 0.25;
+}
+"""
 const CAPS := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 uniform vec3 origin;
 COMMON
 varying vec3 p;
-varying vec3 tint;
+varying vec3 own;
+uniform vec3 cap_a = vec3(0.04, 0.72, 0.62);
+uniform vec3 cap_b = vec3(0.10, 0.36, 0.95);
+uniform vec3 cap_c = vec3(0.58, 0.20, 0.95);
+uniform float glass = 0.0;
 varying float top;
 void vertex() {
 	vec3 foot = MODEL_MATRIX[3].xyz * 16.0 + vec3(origin.x, -origin.y, origin.z);
-	float sink = MODEL_MATRIX[1].y > 0.0 ? min(0.0, low_way(foot.xz) - foot.y) : 0.0;      // what stands on the rock sinks with it
-	VERTEX.y += sink / 16.0 / length(MODEL_MATRIX[1].xyz);
+	VERTEX *= clamp(1.0 - fallen(foot.xz) / 20.0, 0.0, 1.0);      // what stands on rock that lies low is gone
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
 	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
 	vec3 at = MODEL_MATRIX[3].xyz;
 	float a = fract(sin(dot(floor(at.xz * 7.0), vec2(12.9898, 78.233))) * 43758.5453);
-	tint = a < 0.62 ? vec3(0.04, 0.72, 0.62) : a < 0.86 ? vec3(0.10, 0.36, 0.95) : vec3(0.58, 0.20, 0.95);
-	tint *= 0.75 + 0.25 * sin(TIME * (0.5 + a) + a * 30.0);
+	own = a < 0.62 ? cap_a : a < 0.86 ? cap_b : cap_c;
+	own *= 0.75 + 0.25 * sin(TIME * (0.5 + a) + a * 30.0);
 	top = COLOR.r;
 }
 void fragment() {
-	ALBEDO = mix(vec3(0.55, 0.60, 0.52), tint * 0.6 + 0.15, top);
-	EMISSION = tint * mix(0.06, 0.85, top);
-	ROUGHNESS = 0.6;
-	BACKLIGHT = tint * 0.3;
+	ALBEDO = mix(vec3(0.55, 0.60, 0.52), own * 0.6 + 0.15, top);
+	EMISSION = own * mix(0.06, 0.85, top);
+	EMISSION *= mix(1.0, 0.25 + 1.1 * pow(1.0 - abs(dot(NORMAL, VIEW)), 1.5), glass);
+	ROUGHNESS = mix(0.6, 0.12, glass);
+	BACKLIGHT = own * 0.3;
 }
 """
 const VINE := """
@@ -168,21 +221,21 @@ render_mode cull_disabled, diffuse_burley;
 uniform vec3 origin;
 COMMON
 varying vec3 p;
-varying float down;
+varying float hang;
 varying float sway;
 void vertex() {
 	vec3 foot = MODEL_MATRIX[3].xyz * 16.0 + vec3(origin.x, -origin.y, origin.z);
-	VERTEX *= clamp(1.0 - (foot.y - low_way(foot.xz)) / 30.0, 0.0, 1.0);
+	VERTEX *= clamp(1.0 - fallen(foot.xz) / 30.0, 0.0, 1.0);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
 	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
 	vec3 at = MODEL_MATRIX[3].xyz;
-	down = UV.y;
+	hang = UV.y;
 	sway = fract(at.x * 3.7 + at.z * 1.9);
 	VERTEX.x += sin(TIME * 0.9 + sway * 20.0 + UV.y * 3.0) * 0.10 * UV.y;
 	VERTEX.z += cos(TIME * 0.7 + sway * 14.0 + UV.y * 2.0) * 0.06 * UV.y;
 }
 void fragment() {
-	ALBEDO = mix(vec3(0.050, 0.13, 0.035), vec3(0.14, 0.30, 0.07), COLOR.r) * mix(0.55, 1.0, down) * (0.8 + 0.4 * sway);
+	ALBEDO = mix(vec3(0.050, 0.13, 0.035), vec3(0.14, 0.30, 0.07), COLOR.r) * mix(0.55, 1.0, hang) * (0.8 + 0.4 * sway);
 	ROUGHNESS = 0.8;
 	BACKLIGHT = vec3(0.05, 0.10, 0.02);
 }
@@ -192,6 +245,7 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 uniform sampler2D soft_noise : filter_linear_mipmap, repeat_enable;
 uniform float strong = 0.2;
+uniform vec3 shaft_c = vec3(0.66, 0.90, 0.95);
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 void fragment() {
 	float edge = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 1.8);
@@ -199,7 +253,7 @@ void fragment() {
 	float rays = texture(soft_noise, vec2(UV.x * 5.0 + TIME * 0.004, 0.37)).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
 	float soft = clamp((VERTEX.z - v.z / v.w) * 0.6, 0.0, 1.0);
-	ALBEDO = vec3(0.66, 0.90, 0.95) * edge * soft * (0.45 + 0.9 * dust) * (0.35 + 1.1 * smoothstep(0.35, 0.65, rays)) * strong * smoothstep(1.0, 0.72, UV.y) * smoothstep(0.0, 0.18, UV.y) * smoothstep(3.0, 20.0, -VERTEX.z);
+	ALBEDO = shaft_c * edge * soft * (0.45 + 0.9 * dust) * (0.35 + 1.1 * smoothstep(0.35, 0.65, rays)) * strong * smoothstep(1.0, 0.72, UV.y) * smoothstep(0.0, 0.18, UV.y) * smoothstep(3.0, 20.0, -VERTEX.z);
 }
 """
 const MIST := """
@@ -209,6 +263,7 @@ uniform sampler2D soft_noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform float way = 1.0;
 uniform float thick = 0.3;
+uniform vec3 mist_c = vec3(0.16, 0.40, 0.43);
 varying vec3 at;
 void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -216,7 +271,7 @@ void fragment() {
 	float b = texture(soft_noise, at.xz / 11.0 - vec2(TIME * 0.011, -TIME * 0.007) * way).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
 	float soft = clamp((VERTEX.z - v.z / v.w) * 1.1, 0.0, 1.0);
-	ALBEDO = vec3(0.16, 0.40, 0.43);
+	ALBEDO = mist_c;
 	ALPHA = smoothstep(0.42, 0.72, a * 0.62 + b * 0.38) * thick * soft;
 }
 """
@@ -226,6 +281,7 @@ shader_type spatial;
 render_mode unshaded, cull_front, depth_draw_never, shadows_disabled, fog_disabled;
 uniform sampler2D soft_noise : filter_linear_mipmap, repeat_enable;
 varying vec3 d;
+uniform vec3 roof_c = vec3(0.020, 0.105, 0.125);
 void vertex() { d = normalize(VERTEX); }
 void fragment() {      // the far rock of the cave, only just to be seen: folds that hang down, darker the higher
 	vec3 n = normalize(d);
@@ -233,7 +289,7 @@ void fragment() {      // the far rock of the cave, only just to be seen: folds 
 	float fold = texture(soft_noise, vec2(a * 5.0, n.y * 0.5)).r;
 	float fine = texture(soft_noise, vec2(a * 17.0, n.y * 2.2 + 0.4)).r;
 	float rock = smoothstep(0.30, 0.72, fold * 0.65 + fine * 0.35);
-	ALBEDO = vec3(0.020, 0.105, 0.125) * mix(0.30, 1.0, rock) * mix(1.0, 0.16, smoothstep(0.0, 0.62, n.y));
+	ALBEDO = roof_c * mix(0.30, 1.0, rock) * mix(1.0, 0.16, smoothstep(0.0, 0.62, n.y));
 }
 """
 
@@ -257,6 +313,12 @@ func _tex(file: String, linear := false) -> Texture2D:
 		pictures[file] = ImageTexture.create_from_image(img)
 	return pictures[file]
 
+var high_: ImageTexture
+func _high() -> ImageTexture:
+	if high_ == null: high_ = ImageTexture.create_from_image(heights)
+	return high_
+static func _v(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
+static func _c(a: Array) -> Color: return Color(a[0], a[1], a[2])
 static var programs := {}
 func _paint(code: String) -> ShaderMaterial:
 	if not programs.has(code):
@@ -265,17 +327,26 @@ func _paint(code: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = programs[code]
 	for q in [["crag", _tex("cave_kit/cave_crag.png")], ["crag_n", _tex("cave_kit/cave_crag_n.png", true)], ["soft_noise", _noise()], ["lake", info.lake], ["origin", Vector3(g.ORIGIN.x, g.FLOOR, g.ORIGIN.y)]]: m.set_shader_parameter(q[0], q[1])
+	for q in ["up_c", "tint"]:
+		if look.has(q): m.set_shader_parameter(q, _v(look[q]))
+	if look.has("moss"): m.set_shader_parameter("mossy", float(look.moss))
+	if code.contains("COMMON"):
+		for q in [["high", _high()], ["zero", Vector2(info.x, info.y)], ["span", Vector2(info.w, info.h) * info.res], ["box", Vector4(info.box[0], info.box[1], info.box[2], info.box[3])]]: m.set_shader_parameter(q[0], q[1])
+	m.set_shader_parameter("ground", float(info.get("low", 0.0)))
 	if code.contains("COMMON"): mats.append(m)
 	return m
 
 func build(owner_: Node) -> void:
 	g = owner_
 	info = JSON.parse_string(FileAccess.get_file_as_string(file_of(g.number, g.assets_base)))
+	look = info.get("look", {})
 	heights = Image.create_from_data(int(info.w), int(info.h), false, Image.FORMAT_RGH, FileAccess.get_file_as_bytes(file_of(g.number, g.assets_base).replace(".json", ".bin")))
 	root = Node3D.new()
 	g.world.add_child(root)
 	_rock()
-	_lake()
+	if look.get("cloud", 0) == 0: _lake()
+	_wisps()
+	_halls()
 	for q in info.falls: _fall(q)
 	_stones()
 	_mushrooms()
@@ -327,7 +398,7 @@ func _grid(n: int, wide: float) -> ArrayMesh:
 
 func _rock() -> void:
 	var mat := _paint(ROCK)
-	for q in [["high", ImageTexture.create_from_image(heights)], ["zero", Vector2(info.x, info.y)], ["span", Vector2(info.w, info.h) * info.res]]: mat.set_shader_parameter(q[0], q[1])
+	if look.get("cloud", 0) != 0: _masonry(mat)
 	var fine := _grid(64, 256.0)
 	var rough := _grid(32, 256.0)
 	var mid := Rect2(info.box[0], info.box[1], info.box[2] - info.box[0], info.box[3] - info.box[1]).grow(170.0)
@@ -372,7 +443,7 @@ func _lake() -> void:                  # the shader of the harbour (flow.gd); no
 		Flow.sea.code = Flow.SEA
 	var w := ShaderMaterial.new()
 	w.shader = Flow.sea
-	for c in [["deep_c", Color(0.015, 0.20, 0.27)], ["mid_c", Color(0.035, 0.40, 0.45)], ["swell_c", Color(0.07, 0.52, 0.55)], ["glint_c", Color(0.55, 1.0, 0.95)], ["calm", 0.22]]: w.set_shader_parameter(c[0], c[1])
+	for c in [["deep_c", Color(0.015, 0.20, 0.27)], ["mid_c", Color(0.035, 0.40, 0.45)], ["swell_c", Color(0.07, 0.52, 0.55)], ["glint_c", Color(0.55, 1.0, 0.95)], ["calm", 0.22]]: w.set_shader_parameter(c[0], _c(look[c[0]]) if look.has(c[0]) else c[1])
 	n.material_override = w
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(n)
@@ -468,7 +539,11 @@ func _mushrooms() -> void:
 	var spots := []
 	var mid := Vector2((info.box[0] + info.box[2]) / 2.0, (info.box[1] + info.box[3]) / 2.0)
 	for q in info.glow: spots.append(Transform3D(Basis(Vector3.UP, deg_to_rad(q[3])).scaled(Vector3.ONE * q[4]), g._at(q[0], q[1], q[2] - 0.6)))
-	_many(st.commit(), spots, _paint(CAPS))
+	var skin := _paint(CAPS)
+	if look.has("caps"):
+		for k in 3: skin.set_shader_parameter(["cap_a", "cap_b", "cap_c"][k], _v(look.caps[k]))
+	if look.get("crystals", 0) != 0: skin.set_shader_parameter("glass", 1.0)
+	_many(_crystal() if look.get("crystals", 0) != 0 else st.commit(), spots, skin)
 	var near: Array = info.glow.duplicate()
 	near.sort_custom(func(a, b): return Vector2(a[0], a[1]).distance_to(mid) < Vector2(b[0], b[1]).distance_to(mid))
 	var lit := []
@@ -477,7 +552,7 @@ func _mushrooms() -> void:
 		if lit.any(func(p): return Vector2(p[0], p[1]).distance_to(Vector2(q[0], q[1])) < 95.0): continue
 		lit.append(q)
 		var l := OmniLight3D.new()
-		l.light_color = Color(0.20, 0.90, 0.85)
+		l.light_color = _c(look.caps[0]) if look.has("caps") else Color(0.20, 0.90, 0.85)
 		l.light_energy = 0.9
 		l.omni_range = 4.6
 		l.position = g._at(q[0], q[1], q[2] + 12.0)
@@ -525,12 +600,13 @@ func _shaft(q: Array) -> void:           # light falls through a crack high abov
 	n.mesh = st.commit()
 	var m := _paint(SHAFT)
 	m.set_shader_parameter("strong", 0.115 * float(q[2]))
+	if look.has("shaft"): m.set_shader_parameter("shaft_c", _v(look.shaft))
 	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	n.position = g._at(q[0], q[1], 0)
+	n.position = g._at(q[0], q[1], info.get("low", 0.0))
 	root.add_child(n)
 	var l := SpotLight3D.new()
-	l.light_color = Color(0.74, 0.94, 1.0)
+	l.light_color = _c(look.shaft) if look.has("shaft") else Color(0.74, 0.94, 1.0)
 	l.light_energy = 6.0 * float(q[2])
 	l.spot_range = 26.0
 	l.spot_angle = 11.0
@@ -541,17 +617,19 @@ func _shaft(q: Array) -> void:           # light falls through a crack high abov
 	l.look_at_from_position(l.global_position, root.to_global(n.position), Vector3.RIGHT)
 
 func _mist() -> void:
-	for k in 2:
+	var sky: bool = look.get("cloud", 0) != 0
+	for k in 5 if sky else 2:
 		var p := PlaneMesh.new()
-		p.size = Vector2(info.w, info.h) * info.res
+		p.size = Vector2(info.w, info.h) * info.res * (2.6 if sky else 1.0)
 		var n := MeshInstance3D.new()
 		n.mesh = p
 		var m := _paint(MIST)
 		m.set_shader_parameter("way", 1.0 if k == 0 else -0.7)
-		m.set_shader_parameter("thick", [0.34, 0.20][k])
+		m.set_shader_parameter("thick", [0.34, 0.20][k] if not sky else [1.0, 0.85, 0.65, 0.42, 0.22][k])
+		if look.has("mist"): m.set_shader_parameter("mist_c", _v(look.mist) * (0.55 + 0.17 * k if sky else 1.0))
 		n.material_override = m
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.position = Vector3(info.x + info.w * info.res / 2.0 - g.ORIGIN.x, info.lake + g.FLOOR + [5.0, 12.0][k], info.y + info.h * info.res / 2.0 - g.ORIGIN.y)
+		n.position = Vector3(info.x + info.w * info.res / 2.0 - g.ORIGIN.x, info.lake + g.FLOOR + ([5.0, 12.0][k] if not sky else k * 13.0), info.y + info.h * info.res / 2.0 - g.ORIGIN.y)
 		root.add_child(n)
 
 func _roof() -> void:
@@ -562,15 +640,156 @@ func _roof() -> void:
 	b.rings = 16
 	var n := MeshInstance3D.new()
 	n.mesh = b
-	n.material_override = _paint(ROOF)
+	var m := _paint(ROOF)
+	if look.has("roof"): m.set_shader_parameter("roof_c", _v(look.roof))
+	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.position = g._at((info.box[0] + info.box[2]) / 2.0, (info.box[1] + info.box[3]) / 2.0, 0.0)
 	root.add_child(n)
 
+func _crystal() -> ArrayMesh:            # a bunch of six sided points
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r := RandomNumberGenerator.new()
+	r.seed = 5
+	for k in 6:
+		var turn := Basis(Vector3(r.randf_range(-1, 1), 0, r.randf_range(-1, 1)).normalized(), r.randf_range(0.15, 0.75) if k > 0 else 0.08)
+		var high := r.randf_range(5.0, 11.0) if k > 0 else 16.0
+		var wide := high * r.randf_range(0.13, 0.19)
+		for i in 6:
+			var a := Vector3(cos(TAU * i / 6.0), 0, sin(TAU * i / 6.0)) * wide
+			var b := Vector3(cos(TAU * (i + 1) / 6.0), 0, sin(TAU * (i + 1) / 6.0)) * wide
+			var up := Vector3(0, high * 0.74, 0)
+			for t in [[a * 0.8, a + up, b * 0.8], [b * 0.8, a + up, b + up], [a + up, Vector3(0, high, 0), b + up]]:
+				for v in t:
+					st.set_color(Color(clampf(v.y / high + 0.25, 0, 1), 0, 0))
+					st.add_vertex(turn * v)
+	st.generate_normals()
+	return st.commit()
+
+func _box(st: SurfaceTool, north: bool, u0: float, u1: float, y0: float, y1: float, p0: float, p1: float) -> void:      # u along the wall, p across it (map units), y up
+	if u1 - u0 < 0.2 or y1 - y0 < 0.2: return
+	var a: Vector3 = g._at(u0, p0, y0) if north else g._at(p0, u0, y0)
+	var b: Vector3 = g._at(u1, p1, y1) if north else g._at(p1, u1, y1)
+	var lo := Vector3(minf(a.x, b.x), minf(a.y, b.y), minf(a.z, b.z))
+	var hi := Vector3(maxf(a.x, b.x), maxf(a.y, b.y), maxf(a.z, b.z))
+	for f in [[Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)], [Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)], [Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)], [Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0)], [Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)], [Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)]]:
+		var mid := (lo + hi) / 2.0
+		var half := (hi - lo) / 2.0
+		for c in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(1, -1)]:
+			st.set_normal(f[0])
+			st.add_vertex(mid + (f[0] + f[1] * c.x + f[2] * c.y) * half)
+
+func _halls() -> void:                   # the drawn walls end in one straight line: here the building goes on (gaps bricked up, cornice, a blind arcade above, piers at the ends), so rock never touches a cut edge (user 2026-12-25: 'nicht integriert')
+	var halls: Array = info.get("halls", [])
+	if halls.is_empty(): return
+	var top := -1e9
+	for q in halls: top = maxf(top, q.tops.max())
+	var r := RandomNumberGenerator.new()
+	r.seed = g.number
+	var ruin: bool = look.get("cut", 0) == 0
+	for q in halls:
+		var north: bool = q.wall.begins_with("N")
+		var p: float = q.plane
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var n: int = q.tops.size()
+		var wide: float = (q.u1 - q.u0) / n
+		var i := 0
+		while i < n:                       # bricked up to one line
+			var k := i
+			while k < n and absf(q.tops[k] - q.tops[i]) < 3.0: k += 1
+			if top - q.tops[i] > 3.0: _box(st, north, q.u0 + i * wide, q.u0 + k * wide, q.tops[i] - 8.0, top, p - 12.0, p - 0.8)
+			i = k
+		var from: float = q.u0
+		var to: float = q.u1
+		var ends := [true, true]          # does another wall go on there?
+		for o in halls:
+			if o.wall == q.wall: continue
+			if o.wall[0] == q.wall[0]:
+				if absf(o.u1 - q.u0) < 12.0 and absf(o.plane - p) < 24.0: ends[0] = false
+				if absf(o.u0 - q.u1) < 12.0 and absf(o.plane - p) < 24.0: ends[1] = false
+			elif absf(o.plane - q.u0) < 24.0 and absf(o.u0 - p) < 24.0:      # the corner of the room
+				ends[0] = false
+				from = minf(from, o.plane - 14.0)
+		for b in [[0.0, 5.0, 4.0], [5.0, 11.0, 9.0], [11.0, 15.0, 6.0]]: _box(st, north, from, to, top + b[0], top + b[1], p - 14.0, p + b[2])
+		var bays := maxi(1, roundi((to - from) / 58.0))
+		var bay := (to - from) / bays
+		for k in bays + 1:
+			var x := from + k * bay
+			var h := 150.0 if not ruin else r.randf_range(86.0, 165.0)
+			_box(st, north, x - 6.0, x + 6.0, top + 15.0, top + h, p - 10.0, p + 3.0)
+			_box(st, north, x - 8.0, x + 8.0, top + 15.0, top + 21.0, p - 10.0, p + 5.0)
+			if h > 76.0: _box(st, north, x - 8.0, x + 8.0, top + 62.0, top + 67.0, p - 10.0, p + 5.0)
+			if k == bays: break
+			for e in 4:                     # the wall behind the arches, its upper edge broken
+				var z := 150.0 if not ruin else r.randf_range(100.0, 150.0) + 12.0 * float(e % 2)
+				_box(st, north, x + e * bay / 4.0, x + (e + 1) * bay / 4.0, top + 15.0, top + z, p - 14.0, p - 6.0)
+			var rad := bay / 2.0 - 7.0
+			for e in 9:                      # the arch: wedge stones, here small blocks along the bow
+				var a := PI * (e + 0.5) / 9.0
+				_box(st, north, x + bay / 2.0 - cos(a) * rad - 3.6, x + bay / 2.0 - cos(a) * rad + 3.6, top + 67.0 + sin(a) * rad - 3.6, top + 67.0 + sin(a) * rad + 3.6, p - 8.0, p + 1.0)
+		for k in 2:
+			if not ends[k]: continue
+			var x: float = q.u0 - 11.0 if k == 0 else q.u1 + 11.0
+			var foot: float = q.low - 60.0
+			_box(st, north, x - 13.0, x + 13.0, foot, top + 158.0, p - 22.0, p + 9.0)
+			_box(st, north, x - 16.0, x + 16.0, foot, q.low + 20.0, p - 24.0, p + 13.0)
+			_box(st, north, x - 16.0, x + 16.0, top - 2.0, top + 17.0, p - 24.0, p + 13.0)
+		var m := MeshInstance3D.new()
+		st.index()
+		m.mesh = st.commit()
+		var mat := _paint(HALL)
+		_masonry(mat)
+		mat.set_shader_parameter("mossy", 0.0)
+		mat.set_shader_parameter("high0", top + 25.0)
+		m.material_override = mat
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(m)
+		if g.walls.has(q.wall): g.walls[q.wall].parts.append(m)      # it goes with its wall when the camera looks from behind
+
+func _masonry(mat: ShaderMaterial) -> void:
+	if look.has("dye"): mat.set_shader_parameter("dye", _v(look.dye))
+	mat.set_shader_parameter("brick", 64.0)
+	mat.set_shader_parameter("crag", _tex("dungeon_rooms/mir_brick.png"))
+	mat.set_shader_parameter("crag_n", _tex("dungeon_rooms/mir_brick_n.png", true))
+
+func _wisps() -> void:                   # pale lights that wander over the water
+	for q in info.get("wisps", []):
+		var n := MeshInstance3D.new()
+		var b := SphereMesh.new()
+		b.radius = 1.7
+		b.height = 4.6
+		b.radial_segments = 10
+		b.rings = 6
+		n.mesh = b
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = _c(look.caps[wander.size() % 3]) * 1.9
+		n.material_override = m
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(n)
+		n.position = g._at(q[0], q[1], q[2])
+		var l := OmniLight3D.new()
+		l.light_color = _c(look.caps[wander.size() % 3])
+		l.light_energy = 1.1
+		l.omni_range = 6.0
+		n.add_child(l)
+		wander.append([n, n.position, wander.size() * 1.7])
+
+func _dot() -> Texture2D:
+	if not pictures.has("dot"):
+		var i := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+		for y in 32:
+			for x in 32: i.set_pixel(x, y, Color(1, 1, 1, pow(clampf(1.0 - Vector2(x - 15.5, y - 15.5).length() / 15.5, 0.0, 1.0), 1.6)))
+		i.generate_mipmaps()
+		pictures["dot"] = ImageTexture.create_from_image(i)
+	return pictures["dot"]
+
 func _air() -> void:                     # small lights that drift, drops from the roof
 	var wide := Vector3((info.box[2] - info.box[0]) / 2.0 + 90.0, 60.0, (info.box[3] - info.box[1]) / 2.0 + 90.0) / 16.0
-	var mid: Vector3 = g._at((info.box[0] + info.box[2]) / 2.0, (info.box[1] + info.box[3]) / 2.0, 60.0) / 16.0
-	for drops in [false, true]:
+	var mid: Vector3 = g._at((info.box[0] + info.box[2]) / 2.0, (info.box[1] + info.box[3]) / 2.0, 60.0 + info.get("low", 0.0)) / 16.0
+	for drops in ([false, true] if look.get("cloud", 0) == 0 else [false]):
 		var c := CPUParticles3D.new()
 		c.amount = 26 if drops else 70
 		c.lifetime = 1.5 if drops else 9.0
@@ -583,13 +802,18 @@ func _air() -> void:                     # small lights that drift, drops from t
 		c.initial_velocity_min = 0.0 if drops else 0.05
 		c.initial_velocity_max = 0.2 if drops else 0.22
 		var q := QuadMesh.new()
-		q.size = Vector2(0.018, 0.30) if drops else Vector2(0.055, 0.055)
+		q.size = Vector2(0.018, 0.30) if drops else Vector2(0.085, 0.085)
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if drops else BaseMaterial3D.BILLBOARD_ENABLED
-		m.albedo_color = Color(0.55, 0.85, 0.95, 0.55) if drops else Color(0.55, 1.0, 0.85, 0.9)
+		m.albedo_color = Color(0.55, 0.85, 0.95, 0.55) if drops or not look.has("dust") else _c(look.dust)
+		if not drops and not look.has("dust"): m.albedo_color = Color(0.55, 1.0, 0.85, 0.9)
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.albedo_texture = _dot()
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA      # none right before the lens
+		m.distance_fade_min_distance = 3.0
+		m.distance_fade_max_distance = 7.0
 		q.material = m
 		c.mesh = q
 		if not drops:
@@ -603,35 +827,51 @@ func _air() -> void:                     # small lights that drift, drops from t
 		g.add_child(c)
 		c.position = mid + Vector3(0, 9.0 if drops else 0.0, 0)
 
+var behind := [false, false, false, false]      # does the camera look from behind the north, west, south, east side?
+var down := Vector4.ZERO
+var told := Vector4(-1, 0, 0, 0)
 func follow() -> void:                   # every picture
 	if g.hero == null or g.cam == null: return
-	var h: Vector3 = g.hero.position
+	near_him.position = g.hero.position + Vector3(6, 40, 14)
 	var c: Vector3 = g.cam.position * 16.0
-	near_him.position = h + Vector3(6, 40, 14)
-	var him := Vector3(h.x + g.ORIGIN.x, h.y - g.FLOOR + 18.0, h.z + g.ORIGIN.y)
-	var lens := Vector3(c.x + g.ORIGIN.x, c.y - g.FLOOR, c.z + g.ORIGIN.y)
-	for m in mats:
-		m.set_shader_parameter("him", him)
-		m.set_shader_parameter("lens", lens)
-	for b in bowls: b[0].position = g._at(b[1][0], b[1][1], minf(b[1][2], _limit(Vector2(b[1][0], b[1][1]), him, lens)))
-	for f in streams:
-		var tall: float = minf(f[1].top, _limit(Vector2(f[1].x, f[1].y), him, lens)) - info.lake
-		f[0].visible = tall > 14.0
-		f[0].scale.y = maxf(tall, 1.0) / 338.0
+	var lens := Vector2(c.x + g.ORIGIN.x, c.z + g.ORIGIN.y)
+	var past := [info.box[1] - lens.y, info.box[0] - lens.x, lens.y - info.box[3], lens.x - info.box[2]]      # units outside the room
+	var dt: float = g.get_process_delta_time()
+	for k in 4:
+		var from := 6.0 if k < 2 else 150.0      # in the south and east the rock begins far out
+		if past[k] > from: behind[k] = true
+		elif past[k] < from - 40.0: behind[k] = false
+		down[k] = move_toward(down[k], 1.0 if behind[k] else 0.0, dt * 2.2) if told.x >= 0.0 else float(behind[k])
+	if down != told:
+		told = down
+		var soft_ := Vector4(smoothstep(0.0, 1.0, down.x), smoothstep(0.0, 1.0, down.y), smoothstep(0.0, 1.0, down.z), smoothstep(0.0, 1.0, down.w))
+		for m in mats: m.set_shader_parameter("down", soft_)
+		for b in bowls: b[0].position = g._at(b[1][0], b[1][1], b[1][2] - _fallen(b[1][0], b[1][1], soft_))
+		for f in streams:
+			var tall: float = f[1].top - info.lake
+			tall *= 1.0 - _lies(f[1].x, f[1].y, soft_)
+			f[0].visible = tall > 8.0
+			f[0].scale.y = maxf(tall, 1.0) / 338.0
+	if not wander.is_empty():
+		var now := Time.get_ticks_msec() / 1000.0
+		for w in wander: w[0].position = w[1] + Vector3(sin(now * 0.23 + w[2]) * 26.0, sin(now * 0.9 + w[2] * 2.0) * 4.0, cos(now * 0.17 + w[2] * 1.3) * 26.0)
 
-func _limit(q: Vector2, him: Vector3, lens: Vector3) -> float:      # = low_way of the shader
-	var from := Vector2(lens.x, lens.z)
-	var way := Vector2(him.x, him.z) - from
-	var t := clampf((q - from).dot(way) / maxf(way.length_squared(), 0.01), 0.0, 1.0)
-	var off := smoothstep(80.0, 190.0, q.distance_to(from + way * t))
-	return maxf(him.y - 32.0, lerpf(lens.y, him.y, t) - 52.0) + 420.0 * off * off
+func _lies(x: float, y: float, d: Vector4) -> float:      # = lies() of the shader
+	var o := [smoothstep(0.0, 40.0, info.box[1] - y), smoothstep(0.0, 40.0, info.box[0] - x), smoothstep(0.0, 40.0, y - info.box[3]), smoothstep(0.0, 40.0, x - info.box[2])]
+	var most := 0.0
+	for k in 4: most = maxf(most, d[k] * o[k])
+	return maxf(most, maxf(maxf(d.x, d.y), maxf(d.z, d.w)) * (1.0 - o.max()))
+func _fallen(x: float, y: float, d: Vector4) -> float:
+	var c := heights.get_pixel(clampi(int((x - info.x) / info.res), 0, int(info.w) - 1), clampi(int((y - info.y) / info.res), 0, int(info.h) - 1))
+	return (c.r - c.g) * _lies(x, y, d)
 
 func settings(on: bool) -> void:       # as outdoors (route.gd _lighter): smooth edges for half the price
 	var v := g.get_viewport()
 	v.msaa_3d = Viewport.MSAA_DISABLED if on else ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
 	v.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if on else ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa")
 
-static func light(env: Environment, sun: DirectionalLight3D) -> void:      # instead of the light of dungeon.gd
+static func light(env: Environment, sun: DirectionalLight3D, file: String) -> void:      # instead of the light of dungeon.gd
+	var its: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file)).get("look", {})
 	env.background_color = Color(0.010, 0.046, 0.056)
 	env.ambient_light_color = Color(0.42, 0.66, 0.74)
 	env.ambient_light_energy = 0.42
@@ -647,3 +887,9 @@ static func light(env: Environment, sun: DirectionalLight3D) -> void:      # ins
 	env.adjustment_saturation = 1.10
 	sun.light_color = Color(0.74, 0.92, 1.0)
 	sun.light_energy = 1.05
+	if its.is_empty(): return
+	env.background_color = _c(its.dark)
+	env.ambient_light_color = _c(its.ambient)
+	env.fog_light_color = _c(its.fog)
+	sun.light_color = _c(its.sun)
+	env.fog_density = 0.013 if its.keep else 0.011

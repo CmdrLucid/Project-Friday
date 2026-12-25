@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1094
-  - 798 entries, newest at the END; the last 12: 1082 (2026-12-25, remake) A one line comment in a sh...; 1083 (2026-12-25, remake) Land beside a way: high in...; 1084 (2026-12-25, remake) The heights in room<N>_cel...; 1085 (2026-12-25, remake) No change of scene = move...; 1086 (2026-12-25, remake) To find hitches print ever...; 1087 (2026-12-25, remake) A piece of ground that van...; 1088 (2026-12-25, remake) SMAA instead of MSAA is ch...; 1089 (2026-12-25, remake) A robot that gives up afte...; 1090 (2026-12-25, remake) Slow although little is dr...; 1091 (2026-12-25, remake) Loading resources beside t...; 1092 (2026-12-25, remake) A shader or model whose la...; 1093 (2026-12-25, remake) Rock from a picture of hei...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1095
+  - 799 entries, newest at the END; the last 12: 1083 (2026-12-25, remake) Land beside a way: high in...; 1084 (2026-12-25, remake) The heights in room<N>_cel...; 1085 (2026-12-25, remake) No change of scene = move...; 1086 (2026-12-25, remake) To find hitches print ever...; 1087 (2026-12-25, remake) A piece of ground that van...; 1088 (2026-12-25, remake) SMAA instead of MSAA is ch...; 1089 (2026-12-25, remake) A robot that gives up afte...; 1090 (2026-12-25, remake) Slow although little is dr...; 1091 (2026-12-25, remake) Loading resources beside t...; 1092 (2026-12-25, remake) A shader or model whose la...; 1093 (2026-12-25, remake) Rock from a picture of hei...; 1094 (2026-12-25, remake) Scenery must never depend...
 
 <!-- /TOC -->
 
@@ -1091,3 +1091,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-25, remake) Loading resources beside the game only with ResourceLoader.load_threaded_request / _get_status; own WorkerThreadPool tasks that load scenes crash at the end of the game, waiting for them hangs.
 - (2026-12-25, remake) A shader or model whose last user goes is thrown away and translated anew: hold it in a static var.
 - (2026-12-25, remake) Rock from a picture of heights that hides the hero: let it sink in the vertex shader along the line lens -> hero; discarding pixels opens a hollow shell (water, sky and floating plants inside). Keep a second channel for what must not sink (the ground under the room). Always look with the camera turned to all four sides.
+- (2026-12-25, remake) Scenery must never depend on the hero's place or height; check an effect in a series of pictures while he walks up to it and jumps, single pictures approved a wall that bent away from him.
