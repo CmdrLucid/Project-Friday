@@ -90,6 +90,8 @@ FILES += ['mushroom_buds/Buds_%s.glb' % c for c in ('Green', 'Red', 'Black')] + 
 FILES += ['thieves_things/%s.glb' % f for f in ('Body', 'Dark_Mouth', 'Lithograph', 'Platform_Plank', 'Raft_Dock', 'Treasure_Gate', 'Treasure_Gate_Slab', 'Wall_Candle')]
 FILES += ['kerker_things/%s.glb' % f for f in ('Armlet', 'Bowl_Cold', 'Bowl_Fire', 'Far_Pine', 'Fireball', 'Hatch_Open', 'Hatch_Shut', 'Ladder_Tower', 'Shackles', 'Throne_Pit')]
 FILES += ['mir_things/%s.glb' % f for f in ('Barrier', 'Curtain', 'Garlic', 'Holy_Sign', 'Key_Door', 'Purple_Jewel', 'Rug', 'Shelf_32', 'Shelf_48', 'Shelf_80', 'Torch')] + ['mir_tower/Mir_Tower.glb', 'hud/Garlic.png']
+# way to Mir's tower: north gate 637 and rocky arch 636 (user 2026-12-25: 'Modelle, okay')
+FILES += ['north_gate/%s.glb' % f for f in ('North_Tower_S', 'North_Tower_N', 'Wall_Tower', 'Rock_Bridge')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
