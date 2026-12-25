@@ -1,7 +1,7 @@
 extends Control
 # The remake's HUD (2026-12-22, user: the modern HUD of the pixel game, in HD; since 2026-12-23 hearts and golds without a box, as there).
 # Top left: life as the game's tiered hearts (look.gd: small ones up to 10, one medium heart for every further ten, a big one for 50; landstalker/docs/HUD_IDEAS.md)
-# and the numbers 'now/max' as the modern HUD shows them (GetHealthDisplayValues $00F416: whole hearts). Bottom right: the golds.
+# and the numbers 'now/max' as the modern HUD shows them (GetHealthDisplayValues $00F416: whole hearts). Bottom right: the golds with a money bag, in the shrines the keys above them.
 # place.gd makes one for every place and feeds it each frame (life in hearts, max hearts, golds).
 const BOX := Color(0x26 / 255.0, 0x13 / 255.0, 0x4c / 255.0, 0.84)   # massan.gd BOX_COLOUR, the text boxes
 const RIM := Color(0.62, 0.54, 0.86, 0.85)
@@ -13,6 +13,7 @@ var life_max := 4
 var gold := 0
 var font: Font
 var eke := 0
+var tight := {}                       # the part of the picture that is not empty
 var icons := {}                       # Sword, EkeEke: HD renders of our own models (recipes/hud_icons.py), local assets
 
 const DISC := 40.0                    # radius of a disc
@@ -22,9 +23,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = ThemeDB.fallback_font
 	var base: String = preload("res://where.gd").assets()
-	for n in ["Sword", "EkeEke", "Idol_Stone", "Key", "Garlic"]:
+	for n in ["Sword", "EkeEke", "Idol_Stone", "Garlic", "Key_Flat", "Money_Bag"]:
 		var img := Image.load_from_file(base.path_join("hud/%s.png" % n))
 		if img:
+			tight[n] = Rect2(img.get_used_rect())
+			img.generate_mipmaps()
 			icons[n] = ImageTexture.create_from_image(img)
 
 func show_values(now: float, most: int, golds: int) -> void:
@@ -111,20 +114,20 @@ func _draw() -> void:
 	_disc(mid + Vector2(-step, lift), "Sword", "X", -1)
 	_disc(mid + Vector2(step, lift), second, ">", second_n if second == "EkeEke" or second_n > 1 else -1)             # Quick 2, d-pad right (place.gd _slot): the Idol Stone while it is needed
 	_disc(mid + Vector2(0, -step), first, "^", eke if first != "" else -1)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
-	# ---- golds, bottom right, no box either ----
-	var g := "%d" % gold
-	var gw := font.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	# ---- golds and, in the shrines, keys: bottom right, no box.  As the modern HUD of the classic game (patch_modernhud.py LK_MHBAG, patch_autokey.py; user 2026-12-25): the last digits stand exactly below each other, right of them the money bag / the lying key ----
 	var vs := get_viewport_rect().size      # the control's own size is not set under a CanvasLayer at once
-	var c := Vector2(vs.x - 40.0, vs.y - 42.0)
-	draw_circle(c, 16.5, Color(0.03, 0.01, 0.06, 0.80), true, -1, true)
-	draw_circle(c, 14.0, Color(0.55, 0.33, 0.06), true, -1, true)
-	draw_circle(c, 12.2, Color(0.98, 0.78, 0.22), true, -1, true)
-	draw_circle(c, 8.6, Color(0.87, 0.60, 0.12), true, -1, true)
-	draw_circle(c + Vector2(-0.6, -0.8), 7.4, Color(0.98, 0.80, 0.28), true, -1, true)
-	_text(Vector2(c.x - 28.0 - gw, c.y + 11.0), g, 30, Color(1.0, 0.95, 0.82))
-	if keys >= 0:                          # one line above the golds, the key right of its number like the coin
-		var k := "%d" % keys
-		var kw := font.get_string_size(k, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		if icons.has("Key"):
-			draw_texture_rect(icons["Key"], Rect2(c + Vector2(-22.0, -66.0), Vector2(44, 44)), false)
-		_text(Vector2(c.x - 28.0 - kw, c.y - 33.0), k, 30, Color(0.90, 0.94, 1.0))
+	var end := vs.x - 76.0                  # here every number ends, the picture begins 8 further
+	_line(end, vs.y - 34.0, "%d" % gold, "Money_Bag", 40.0, Color(1.0, 0.95, 0.82))
+	if keys >= 0: _line(end, vs.y - 78.0, "%d" % keys, "Key_Flat", 23.0, Color(0.90, 0.94, 1.0))
+
+const ICON_WIDE := 48.0
+func _line(end: float, base: float, t: String, icon: String, high: float, col: Color) -> void:
+	_text(Vector2(end - font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, base), t, 30, col)
+	if not icons.has(icon): return
+	var tex: Texture2D = icons[icon]
+	var used: Rect2 = tight[icon]
+	var k := minf(high / used.size.y, ICON_WIDE / used.size.x)
+	var size := used.size * k
+	var at := Vector2(end + 8.0, base - 11.0 - size.y / 2.0)      # its middle on the middle of the digits
+	for a in 12: draw_texture_rect_region(tex, Rect2(at + Vector2.from_angle(TAU * a / 12.0) * 2.4, size), used, Color(0.0, 0.0, 0.0, 0.55))
+	draw_texture_rect_region(tex, Rect2(at, size), used)

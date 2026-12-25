@@ -1,6 +1,6 @@
 """HD icons for the HUD discs (remake/godot/hud.gd), rendered from our own game models (user 2026-12-22: not the pixel icons).
 Sword = the blade and hilt of Nigel's game model (vertices of the groups 'Blade' / 'Sword' + the hilt ring), laid diagonally as an item icon;
-EkeEke = massan_items/EkeEke.glb, Idol_Stone = gumi_things/Idol_Stone.glb, Key = shrine_key/Key.glb. Writes ~/.landstalker_remake/assets/hud/<Name>.png (256 x 256, transparent).
+EkeEke = massan_items/EkeEke.glb, Idol_Stone = gumi_things/Idol_Stone.glb, Key = shrine_key/Key.glb, Key_Flat = the same lying, Money_Bag = money_bag/MoneyBag.glb (both for the lines bottom right, user 2026-12-25). Writes ~/.landstalker_remake/assets/hud/<Name>.png (256 x 256, transparent).
 Blender 5.2:  flatpak run --command=blender org.blender.Blender -b --factory-startup --python-exit-code 1 -P "$PWD/remake/recipes/hud_icons.py"
 """
 import os
@@ -144,7 +144,30 @@ def thing(file, turn=-20):
     return objs
 
 
+def lying(file):
+    """the key of the line above the golds: lies level, its ring to the left, seen on its broad side (as the 10 x 4 key of the classic modern HUD, patch_autokey.py)"""
+    objs = [o for o in load(base/file) if o.type == 'MESH']
+    pts = np.array([tuple(o.matrix_world @ v.co) for o in objs for v in o.data.vertices])
+    c, size = (pts.min(0) + pts.max(0)) / 2, np.ptp(pts, axis=0)
+    a, b, d = [int(i) for i in np.argsort(-size)]              # long, broad, thin
+    q = pts[:, a] - c[a]
+    left = -1 if np.ptp(pts[q < -.3 * size[a]][:, b]) > np.ptp(pts[q > .3 * size[a]][:, b]) else 1      # the ring is the broader end
+    R = M(((0, 0, 0), (0, 0, 0), (0, 0, 0)))
+    R[0][a], R[2][b], R[1][d] = -left, 1, 1
+    if R.determinant() < 0:
+        R[1][d] = -1
+    for o in objs:
+        o.matrix_world = R.to_4x4() @ M.Translation(-V(c)) @ o.matrix_world
+    print('key', size, 'ring', 'left' if left < 0 else 'turned')
+    return objs
+
+
 if __name__ == '__main__':
+    clean()
+    render('Key_Flat', lying('shrine_key/Key.glb'), tilt=0.0)
+    clean()
+    render('Money_Bag', thing('money_bag/MoneyBag.glb', 0), tilt=14.0)
+    if os.environ.get('ONLY') == 'golds': raise SystemExit
     clean()
     render('Idol_Stone', thing('gumi_things/Idol_Stone.glb'))
     clean()
