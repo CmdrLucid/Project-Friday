@@ -70,6 +70,7 @@ func _on_top(d: Dictionary) -> bool:
 			return true
 	return false
 
+var blocker := {}                          # the thing _free_for last found in the way
 func _free_for(d: Dictionary, p: Vector3) -> String:      # "" = free, else what is in the way
 	var r: float = d.half - 1.0
 	for o in [Vector2(-r, -r), Vector2(r, -r), Vector2(-r, r), Vector2(r, r)]:
@@ -80,6 +81,7 @@ func _free_for(d: Dictionary, p: Vector3) -> String:      # "" = free, else what
 		return "nigel"
 	for o in things:
 		if o != d and o.on and o.act == "" and o.tall > 3.0 and absf(p.x - o.pos.x) < o.half + d.half - 1.0 and absf(p.y - o.pos.y) < o.half + d.half - 1.0 and p.z < o.pos.z + o.tall - 0.05 and p.z + d.tall > o.pos.z + 0.05:
+			blocker = o
 			return "thing"
 	return ""
 
@@ -189,7 +191,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 					d.pos += v
 				elif not _shift(d, v):
 					d.jam = int(d.get("jam", 0)) + 1      # a person in a scene does not wait for ever behind somebody
-					if d.kind != "person" or d.jam < 14: return
+					if d.kind != "person" or d.jam < 14 or blocker.get("type", 0) == ROCK and _free_for(d, d.pos + v) == "thing": return      # a boulder is pushed, not walked through: they wait until it rolls (449, user 2026-12-25)
 					d.pos += v
 				else: d.jam = 0
 				_roll(d, v)
