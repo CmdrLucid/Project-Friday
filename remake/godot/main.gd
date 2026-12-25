@@ -156,6 +156,11 @@ func _lit(n: Node3D) -> Node3D:       # what burns brings its flames and its lig
 	return n
 
 func _model(base: String, entry: Dictionary) -> Node3D:
+	var n := _open_model(base, entry)
+	if n: n.set_meta("file", entry["file"])      # voices.gd: who it is
+	return n
+
+func _open_model(base: String, entry: Dictionary) -> Node3D:
 	var rel: String = entry["file"]
 	var original := base.path_join(rel)
 	# LANDSTALKER_GODOT_HOUSE selects a single building for preview. The study keeps its room-space origin.

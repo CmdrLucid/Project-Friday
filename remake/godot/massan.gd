@@ -1787,11 +1787,32 @@ func _next_message() -> void:
 			talk_npc.wait = 90
 		talk_npc = {}
 		return
-	talk_text = _message(talk_queue.pop_front())
+	var id: String = talk_queue.pop_front()
+	talk_text = _message(id)
+	voice_from = _speaker(id).length()
+	voice = Voices.of(_speaker(id), talk_npc)
 	talk_shown = 0
 	talk_mode = "type"
 	talk_box.visible = true
 	_draw_talk()
+
+const Voices := preload("res://voices.gd")
+var voice: Array = []                     # [sound of the original, pitch] of who speaks now
+var voice_from := 0                       # his name in front is not spoken
+var voice_out: AudioStreamPlayer
+func _speak() -> void:
+	if voice.is_empty() or talk_shown <= voice_from: return
+	var s := Voices.sound(preload("res://where.gd").assets(), voice[0])
+	if s == null:                          # sounds from before the voices (tools/game_sounds.py)
+		_play({0x46: "talk_dog", 0x45: "talk_hen"}.get(voice[0], "talk"))
+		return
+	if voice_out == null:
+		voice_out = AudioStreamPlayer.new()
+		voice_out.volume_db = 6.0
+		add_child(voice_out)
+	voice_out.stream = s
+	voice_out.pitch_scale = voice[1]
+	voice_out.play()
 
 func _update_talk(press: bool, mv: Vector2) -> void:
 	if talk_mode == "type":
@@ -1802,7 +1823,7 @@ func _update_talk(press: bool, mv: Vector2) -> void:
 			var ch := talk_text.substr(talk_shown - 1, 1)
 			if talk_shown % 2 == 0 and ch.strip_edges() != "":
 				# the speaker's original blip on every 2nd character (SpriteIdToTalkSfx $0290CA: bears $48, dog $46, hen $45)
-				_play({"dog": "talk_dog", "chicken": "talk_hen"}.get(talk_npc.get("kind", ""), "talk"))
+				_speak()
 		if talk_shown >= talk_text.length():
 			talk_mode = "wait"
 	elif talk_mode == "wait":

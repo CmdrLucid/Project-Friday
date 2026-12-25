@@ -18,7 +18,7 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | S | throne room | a picture on the left wall flickers terribly | done: a narrow picture hung in the same plane inside the wide one (51, 59, 103), taken out; the edge of the gallery in 59 flickered too: ROOM=59 of castle_rooms must be built again |
 | S | throne room | the duke leaves over the stairs in the air | done: everybody in a scene stands on the ground, all rooms with a story |
 | S | throne room | spoke with the maid standing askew to the door: Nigel hangs, controls off, game stuck | done: he goes to where the walk begins, finds the way round, is put there after 1.5 s without a way, 5 s without anything moving give the controls back; 12 places round the maid |
-| S | all talk | every character its own sound of speech (children, women, Zak ..) or another pitch | open |
+| S | all talk | every character its own sound of speech (children, women, Zak ..) or another pitch | done: the sound of the original per figure and per special character (voices.gd), pitch by kind is our own; needs game_sounds.py --voices once; his ear decides |
 | M | inn | rock pierces the inn | open |
 | M | house doors | own sound, door swings open (original: vanishes) | open |
 | M | well | bushes and water in the well; one can jump in and climb out | open |

@@ -426,6 +426,7 @@ func _model(base: String, entry: Dictionary) -> Node3D:
 		var n: Node3D = ready_ones[entry.file].pop_back()
 		n.get_parent().remove_child(n)
 		n.set_meta("taken", true)
+		n.set_meta("file", entry.file)
 		n.visible = true
 		var ap := _find_player(n)
 		if ap: ap.active = true

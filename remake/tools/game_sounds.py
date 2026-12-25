@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""game_sounds.py [ROM]  -- records original sound effects for the Godot front end from the user's own build + ROM
+"""game_sounds.py [--voices] [ROM]  -- records original sound effects for the Godot front end from the user's own build + ROM
 (local only, never in git): ~/.landstalker_remake/assets/sounds/<name>.wav.
 
 How: the recompiled game runs headless with the music muted (LANDSTALKER_VOL_MUSIC=0), the test aid
@@ -14,6 +14,9 @@ import player_game as G
 SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48, "talk_dog": 0x46, "talk_hen": 0x45, "jump": 0x53,
           "foe_hit": 0x67, "foe_die": 0x66, "hurt": 0x61, "door": 0x55, "gold": 0x6A, "heal": 0x5A, "throw": 0x56, "drop": 0x63, "smash": 0x6E, "lift": 0x5D,
           "move": 0x42, "select": 0x43, "gate": 0x58, "switch": 0x6C, "secret": 0x74, "bump": 0x49, "fall": 0x54, "magic": 0x76}   # $58 SND_DoorLock (iron gates, PostUseKey $008CB6), $6C SND_Switch, $74 SND_PermanentSwitch, $54 SND_Fall (shrines, behaviour programs)   # $5A SND_HealthRecover2 (ItemUseEkeEke)   # $6A SND_PickupMoney (money bag taken)
+# the voices: the sound under the letters while somebody speaks, by the figure (SpriteIdToTalkSfx $0290CA) or for the special ones by their number (SpecialCharacterSfxList $02913E); which figure has which: godot/voices.gd.
+# --voices records only these
+VOICES = {"voice_%02x" % v: v for v in (0x41, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x51, 0x55, 0x57, 0x58, 0x5B, 0x69, 0x6A, 0x6B, 0x72)}
 JINGLES = {"found": 0x05, "rest": 0x06, "rumble": 0x59}
 ENDS = {"rest": 3.13}   # seconds, where the title music follows without a pause   # short pieces of music, recorded with the music on: $05 SND_MusicChestOpen (CheckOpenChest $007052), $06 SND_MusicInnRest (HandleInnStay $025044)
 
@@ -39,13 +42,15 @@ def effects(rom, out, tmp, sounds, first, gap):
         print(f"game_sounds: {name} (${sid:02X}) {len(s) / 44100:.2f} s, peak {int(np.abs(s).max())} -> {path}")
 
 def main():
-    rom = sys.argv[1] if len(sys.argv) > 1 else G.ROM
+    only = "--voices" in sys.argv; rom = next((a for a in sys.argv[1:] if a[:2] != "--"), G.ROM)
     out = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "sounds")
     os.makedirs(out, exist_ok=True)
     tmp = os.path.join(out, "capture_tmp.wav")
     first, gap = 300, 100
-    for part in range(0, len(SOUNDS), 12):      # in groups: what comes later than about 25 s stays silent
-        effects(rom, out, tmp, dict(list(SOUNDS.items())[part:part + 12]), first, gap)
+    for group in (VOICES,) if only else (SOUNDS, VOICES):
+        for part in range(0, len(group), 12):      # in groups: what comes later than about 25 s stays silent
+            effects(rom, out, tmp, dict(list(group.items())[part:part + 12]), first, gap)
+    if only: os.remove(tmp); return
     per_frame = 44100 / 60
     os.remove(tmp)
     for name, sid in JINGLES.items():
