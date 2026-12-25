@@ -42,7 +42,7 @@ def box(file):
 # ---- the things of the rooms on the land, by their real triangles (user 2026-12-25: rock through the inn, bushes in crates, stones and the well, grass on a floor of stone): a box round a model says nothing about where it stands
 SOFT = ("Pine.glb", "Shrub.glb", "Tulip", "Flower", "Reeds", "Reed_", "Stumps", "Sea_", "Sand_", "Raft.glb")      # no body: other plants, water
 NATURE = ("Rock_", "Cave_", "Gate_Recess", "Cliff", "_Tree.glb", "Bridge.glb", "Boardwalk", "Pier_", "Ship", "Jetty", "Dead_Tree", "Stone_Face", "Dark_Mouth", "Waterfall")      # rock may stand in rock, bridges and piers hang over the ground
-FLOOR = ("Church_Path", "Paving", "Pale_Slab", "Cobble", "Quay", "Bridge_Apron", "City_Gate", "Castle_Court", "Well_", "Slab_")      # their lowest part is a floor of stone
+FLOOR = ("Church_Path", "Paving", "Pale_Slab", "Cobble", "Quay", "Bridge_Apron", "City_Gate", "Guard_Gate", "Castle_Court", "Well_", "Slab_")      # their lowest part is a floor of stone
 TALL = {"pine": 34.0, "shrub": 15.0, "rock": 6.0}
 def house(file): return not any(w in file for w in SOFT + NATURE)      # ground may not come up inside
 _points = {}
@@ -97,7 +97,7 @@ class Lay:
                 if inner.any(): part, m = ND.label(inner); size = ND.sum(inner, part, range(m + 1)); inner &= (hi > base + 20) | (size[part] < 60)      # under a roof or a shaft; the flower beds between a front and its stairs are open ground
                 solid = low & (hi > base + 5) | inner; stone = low & (hi > base - 3) if any(f in i[0] for f in FLOOR) else np.zeros(q, bool)      # walls and what they shut in; a roof that only hangs over the ground is nothing
                 lo[inner] = base; hi[inner] = np.maximum(hi[inner], base + 40); me.kept[n].append((i, w, solid)); new = low | inner | (hi > -1e8); me.names.append((os.path.basename(i[0]), n))
-                me.lo[w] = np.minimum(me.lo[w], lo); me.hi[w] = np.maximum(me.hi[w], hi); me.thing[w] |= solid; me.house[w] |= solid & house(i[0]); me.stone[w] |= stone; me.paved[w] |= stone & any(f in i[0] for f in FLOOR[:7]); me.inner[w] |= inner; me.foot[w] = np.where(solid | stone, np.minimum(me.foot[w], base), me.foot[w]); me.which[w] = np.where(new & ~(me.thing[w] & ~solid), len(me.names) - 1, me.which[w])
+                me.lo[w] = np.minimum(me.lo[w], lo); me.hi[w] = np.maximum(me.hi[w], hi); me.thing[w] |= solid; me.house[w] |= solid & house(i[0]); me.paved[w] |= stone & any(f in i[0] for f in FLOOR[:8]); me.stone[w] |= stone & ("Pale_Slab" not in i[0]); me.inner[w] |= inner; me.foot[w] = np.where(solid | stone, np.minimum(me.foot[w], base), me.foot[w]); me.which[w] = np.where(new & ~(me.thing[w] & ~solid), len(me.names) - 1, me.which[w])
     def each(me, n): return me.kept[n]
     def stands_in(me, k, X, Y, z, size, stem=False):
         """what this plant would stand in: (name, room) or None.  Stem: within 5 units; leaves: the middle two thirds of the crown, over half of the height; stem = only its foot counts (a hedge may lean on a wall)"""
@@ -435,7 +435,7 @@ def main(name):
     print("landscape: reeds %d, dead trees %d" % (len(plants["reed"]), len(plants["dead"])))
     lift = lambda X, Y: float(field[at(X, Y)]); plants = {k: [[q[0], q[1], round(q[2] + lift(q[0], q[1]), 1), q[3], q[4]] for q in v] for k, v in plants.items()}
     step = 16; low = field[step // 2::step, step // 2::step]; level = dict(x=x0 * 16, y=y0 * 16, res=step * RES, w=low.shape[1], h=low.shape[0], data=[round(float(v), 2) for v in low.ravel()]); green = small_((marsh & (cells_off < 40)).astype(np.float32), 3)[step // 2::step, step // 2::step]; level["swamp"] = [round(float(v), 2) for v in green.ravel()]
-    exact = h; under = ND.binary_erosion(L_.house | L_.stone); h = np.where(L_.stone, np.minimum(h, L_.foot - 1.2), h); h = np.where(under, np.minimum(h, L_.foot - 7), h)      # below floors and houses the land lies deeper: no blade of grass and no earth comes through the paving
+    exact = h; under = ND.binary_erosion(L_.house | L_.stone, iterations=2) | ND.binary_erosion(L_.stone); h = np.where(L_.stone, np.minimum(h, L_.foot - 1.2), h); h = np.where(under, np.minimum(h, L_.foot - 7), h)      # below floors and houses the land lies deeper: no blade of grass and no earth comes through the paving
     h = h + field
     o = os.path.join(ASSETS, "landscape"); os.makedirs(o, exist_ok=True); h.astype("<f2").tofile(os.path.join(o, name + ".bin")); h, top_ = exact, h; Image.fromarray((np.clip(paint, 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(o, name + ".png"))
     json.dump(dict(res=RES, x=x0 * 16, y=y0 * 16, w=S[1], h=S[0], sea=min(WET.values()), level=level, rooms={str(n): MAP[n] for n in R}, plants=plants), open(os.path.join(o, name + ".json"), "w")); print("landscape: heights %.0f .. %.0f, %s, %.1f MB" % (h.min(), h.max(), {k: len(v) for k, v in plants.items()}, sum(os.path.getsize(os.path.join(o, name + e)) for e in (".bin", ".png", ".json")) / 1e6))

@@ -95,10 +95,13 @@ def gate():
         P.box(a + .1, b - .1, -2.2, 17.4, tops[i] - 10.5, tops[i] + g.uniform(-.4, .4), 1.6, s, "x", 32, off=(g.uniform(0, 1), g.uniform(0, 1)))
     between(P, X[1:-1], tops); w = own(P, "guard_door", lambda: G.wood("guard_door", (196, 142, 48), 4, 107, 512, .8, 1.1)); HP._mats["guard_door"] = P.mats[P.names.index("guard_door")]; ir = iron(P)
     for sg in (-1, 1):
+        first = len(P.v)
         for k in range(5): a, b = sorted((sg * (.6 + 6.2 * k), sg * (.6 + 6.2 * (k + 1)))); P.board(a + .1, b - .1, 4.0, 7.2, .4, zg - .4, "guard_door", "z", .5)
         for z in (9, 28, 47): a, b = sorted((sg * 1.0, sg * 31.4)); P.box(a, b, 3.1, 4.6, z - 2.0, z + 2.0, .5, ir, "x"); [P.blob((sg * (3.6 + 6.2 * k), 3.0, z), .8, s, (1, .6, 1), 8, 5) for k in range(5)]
-        P.tube([V3((sg * 5.0 + 2.2 * math.cos(t), 2.2, 24 + 2.2 * math.sin(t))) for t in np.linspace(0, tau, 15)[:-1]], .5, ir, 6, closed=True); P.box(min(sg * 31.6, sg * 34), max(sg * 31.6, sg * 34), -1.4, 10, 0, zg, .6, s, "z", 32)
-    P.box(-32, 32, 7.0, 15, 0, zg, .2, shade(P)); P.box(-34, 34, -2.0, 4, -.8, .5, .4, s, "x", 32)
+        P.tube([V3((sg * 5.0 + 2.2 * math.cos(t), 2.2, 24 + 2.2 * math.sin(t))) for t in np.linspace(0, tau, 15)[:-1]], .5, ir, 6, closed=True)
+        M = Matrix.Translation((sg * 31.4, 9, 0)) @ Matrix.Rotation(-sg * math.radians(97), 4, "Z") @ Matrix.Translation((-sg * 31.4, -9, 0)); P.v[first:] = [tuple(M @ V3(v)) for v in P.v[first:]]      # both leaves stand open towards the town (user 2026-12-25: nobody walks through a closed gate with a dark wall behind it)
+        P.box(min(sg * 31.6, sg * 34), max(sg * 31.6, sg * 34), -1.4, 15.6, 0, zg, .6, s, "z", 32)
+    P.box(-34, 34, -2.0, 15.6, -.8, .5, .4, s, "x", 32)
     shield(P, (-40, -1.6, 40), 11, 16); shield(P, (40, -1.6, 40), 11, 16); banner(P, (0, -1.4, 96), 14, 22); return P
 L = {"Guard_Wall_A": lambda: wall("Guard_Wall_A", [80, 96, 88, 80], (0, 2), 3, 11), "Guard_Wall_B": lambda: wall("Guard_Wall_B", [80, 72, 92, 80], (1, 3), 0, 12), "Guard_Tower": tower, "Guard_Gate": gate}
 for n, f in L.items():
