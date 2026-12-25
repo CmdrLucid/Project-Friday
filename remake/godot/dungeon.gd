@@ -199,9 +199,11 @@ func _doors_here() -> int:                  # doors of this room (one per way ou
 	for e in data.exits: seen[[int(e.to), str(e.get("side", ""))]] = true
 	return seen.size()
 
+func _marks_the_way() -> bool: return true      # areas: false in rooms that are no dungeon (kerker.gd: the castle of Mercator, user 2026-12-25)
+
 func _friday_waits() -> void:
 	if came_by == null or flyer == null or without_her or not _raft().is_empty(): return
-	if _doors_here() < 3: return              # only where it is easy to lose the way (room 0 of the swamp shrine looks the same from every side): not in a corridor with two doors (user 2026-12-25)
+	if _doors_here() < 3 or not _marks_the_way(): return              # only where it is easy to lose the way (room 0 of the swamp shrine looks the same from every side): not in a corridor with two doors (user 2026-12-25)
 	var scene: bool = held or talk_mode != "" or friday_out or walk_to != Vector2.INF
 	var danger := false
 	for f in _fighters():
@@ -692,6 +694,16 @@ func _update_label() -> void:
 
 # ---- scenes ------------------------------------------------------------------------------------------------------------
 func _try_talk() -> void:                  # a tablet; Prospero (180): his story comes once, after it the bears mend the bridge and Fara is carried off (CSA_0008: scripts 11, 12)
+	if fly_mode == "hover" and waits_at != Vector3.INF and hover_at == waits_at and carry_act == "" and Vector2(waits_at.x - pos.x, waits_at.y - pos.y).length() < 72.0 and Vector2(waits_at.x - pos.x, waits_at.y - pos.y).normalized().dot(Vector2(sin(facing), cos(facing))) > 0.5:      # she hovers beside the door, beyond the torches: near her and looking at her
+		var who: String = names["friday"].get("en", "Friday") if names.has("friday") else "Friday"      # she waits at the door he came in by: a talk says why (user 2026-12-25: 'frecher Remark, dass er ohne sie lost waere'); our own lines
+		texts["FRI_DOOR1"] = {"t": who + ": So many doors! This is the way we came in."}
+		texts["FRI_DOOR2"] = {"t": who + ": What would you do without me, Nigel? Walk in circles till your boots fall off, I bet!"}
+		talk_npc = {}
+		talk_entry = {"lines": ["FRI_DOOR1", "FRI_DOOR2"]}
+		talk_queue = talk_entry.lines.duplicate()
+		talk_asked = false
+		_next_message()
+		return
 	if _sign_ahead() and carry_act == "":
 		talk_npc = {}
 		talk_entry = talk_table[(floor_kind[Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))] - 1) & 3]

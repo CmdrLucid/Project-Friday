@@ -23,6 +23,9 @@ func _init() -> void:
 	key_door = "shrine_movers/Iron_Gate.glb"
 	PEOPLE[128] = ["game/near/castle_folk/Moralis.glb", 32]
 
+const DUNGEON := [34, 35, 36, 37, 93, 104, 105, 106, 107, 108, 109, 110, 640, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659]      # the rest of this area is the castle of Mercator: Friday shows no way there
+func _marks_the_way() -> bool: return number in DUNGEON
+
 const CLIMB := {92: 81, 82: 49}          # the boards rise through the hole of the room above (RoomClimb)
 var to_lift := false
 func _lift_board() -> Dictionary:
