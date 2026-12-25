@@ -6,22 +6,23 @@ While the final title screen runs (WaitForStartGame $039988) and the 3D remake i
 Without the remake (every release: no remake/start_remake.sh beside the game, or no Godot) nothing changes: PROJECT FRIDAY, START.  The wait loop is then our own copy of the original one (same calls, same time-out).
 Needs patch_overlay.py and patch_titlesub.py.  Idempotent.  usage: patch_titlepick.py path/to/genrecomp"""
 import os, sys
-root = sys.argv[1]; VER = "LK_TPICK v1"
+root = sys.argv[1]; VER = "LK_TPICK v2"
 
 p = os.path.join(root, "ext/Genesis-Plus-GX/core/vdp_render.c"); s = open(p).read()
 if VER not in s:
     a = "static void lk_brand_row(PIXEL_OUT_T *row, int width) {\n"; assert s.count(a) == 1, "vdp_render.c: run patch_overlay.py first"
-    module = r'''/* ---- LK_TPICK v1: Classic / Remake (WIP) in place of PROJECT FRIDAY (tools/patch_titlepick.py) ----
+    module = r'''/* ---- LK_TPICK v2: Classic / Remake (WIP) in place of PROJECT FRIDAY (tools/patch_titlepick.py) ----
    user 2026-12-23: 'gern simpler Schriftzug und mit dem Auswahlpfeil der Classic Version, auch mit dem Sound': the words are the game's own text font, the arrow its prompt arrow, both read from the ROM by the game side */
 extern int lk_tpick_have(void);   /* the remake is on this computer (func_table.c) */
-int lk_tp_sel, lk_tp_frame;       /* 0 = classic, 1 = remake; frame counter of the title loop (the arrow blinks) */
+int lk_tp_sel = -1, lk_tp_frame;  /* -1 = nothing picked yet, 0 = classic, 1 = remake; frame counter of the title loop (the arrow blinks) */
 uint8 lk_tp_text[2][16][160]; int lk_tp_w[2]; uint8 lk_tp_arrow[16][16];
 #define LK_TP_H 16
 static void lk_tp_row(PIXEL_OUT_T *r, int y, int Wp) {
   int k, x, x0 = (Wp - lk_tp_w[0] - lk_tp_w[1] - 68) / 2 + 20;
   for (k = 0; k < 2; k++) {
     for (x = 0; x < lk_tp_w[k]; x++) if (lk_tp_text[k][y][x]) r[x0 + x] = (r[x0 + x] & 0xFF000000u) | (k == lk_tp_sel ? 0xFFEEEEEEu : 0xFF92929Au);
-    if (k == lk_tp_sel && !(lk_tp_frame & 0x10)) for (x = 0; x < 16; x++) if (y > 0 && lk_tp_arrow[y - 1][x]) r[x0 - 20 + x] = (r[x0 - 20 + x] & 0xFF000000u) | 0xFFEEEEEEu;
+    /* LK_TPICK v2: the arrow's ink (rows 6..14 of RightArrowGfx) sits 4 up: its middle on row 6, the middle of the words (capitals 0..10, small letters 4..10); was 5 too low (user 2026-12-25) */
+    if (k == lk_tp_sel && !(lk_tp_frame & 0x10)) for (x = 0; x < 16; x++) if (y + 4 < 16 && lk_tp_arrow[y + 4][x]) r[x0 - 20 + x] = (r[x0 - 20 + x] & 0xFF000000u) | 0xFFEEEEEEu;
     x0 += lk_tp_w[k] + 48;
   }
 }
@@ -34,7 +35,7 @@ static void lk_tp_row(PIXEL_OUT_T *r, int y, int Wp) {
 p = os.path.join(root, "src/func_table.c"); s = open(p).read()
 if VER not in s:
     a = "static void lk_h_title(void) { lk_brand_on = 1; lk_o_title(); lk_brand_on = 0; }"; assert s.count(a) == 1, "func_table.c: run patch_overlay.py first"
-    module = r'''/* ---- LK_TPICK v1: Classic / Remake (WIP) on the title screen (tools/patch_titlepick.py) ---- */
+    module = r'''/* ---- LK_TPICK v2: Classic / Remake (WIP) on the title screen (tools/patch_titlepick.py) ---- */
 #ifndef _WIN32
 #include <unistd.h>
 #include <fcntl.h>
@@ -81,12 +82,13 @@ static void lk_tp_words(void) {   /* the two words in the game's text font (Main
 static void lk_tpick_loop(void) {   /* WaitForStartGame $039988 again, with left / right and the cursor sound: first until no button is held, then until START; 3600 pictures without one = the demo (carry clear) */
   int n = 3600, start = 0, first = 1;
   lk_tp_words(); lk_tp_prev = 0xFF;
+  lk_tp_sel = -1;       /* LK_TPICK v2: nothing picked, no arrow: CLASSIC or REMAKE has to be chosen on purpose before START goes on (user 2026-12-25: 'klicke haeufig versehentlich auf Classic') */
   while (n-- > 0) { int s, d;
     lk_call(0x00033Eu);   /* j_UpdateControllerInputs */
     s = bus_read8(0xFF0F8Eu); d = s & ~lk_tp_prev; lk_tp_prev = s;
     if (first) { if (s & 0xF0) { lk_call(0x000272u); continue; } first = 0; }
-    if (s & 0x80) { start = 1; break; }
-    if (((d & 4) && lk_tp_sel == 1) || ((d & 8) && lk_tp_sel == 0)) { lk_tp_sel = !lk_tp_sel; lk_tp_frame = 0; n = 3600; lk_snd(LK_SND_MOVE); }
+    if ((s & 0x80) && lk_tp_sel >= 0) { start = 1; break; }
+    if (((d & 4) && lk_tp_sel != 0) || ((d & 8) && lk_tp_sel != 1)) { lk_tp_sel = (d & 4) ? 0 : 1; lk_tp_frame = 0; n = 3600; lk_snd(LK_SND_MOVE); }      /* left = CLASSIC, right = REMAKE */
     lk_tp_frame++;
     lk_call(0x000272u);   /* j_WaitUntilVBlank */
   }
