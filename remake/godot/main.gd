@@ -318,9 +318,8 @@ func _load_glb(path: String) -> Node3D:
 	if not FileAccess.file_exists(path):
 		push_warning("missing model: " + path)
 		return null
-	var cdir := OS.get_environment("HOME") + "/.landstalker_remake/godot_cache"
-	DirAccess.make_dir_recursive_absolute(cdir)
-	var key := "relief_" + path.replace(OS.get_environment("HOME"), "").replace("/", "_").replace(".glb", ".scn")
+	var cdir := _cache_dir()
+	var key := CACHE_V + path.replace(OS.get_environment("HOME"), "").replace("/", "_").replace(".glb", ".scn")
 	var cpath := cdir + "/" + key
 	if FileAccess.file_exists(cpath) and FileAccess.get_modified_time(cpath) >= FileAccess.get_modified_time(path):
 		var ps := ResourceLoader.load(cpath, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
@@ -339,12 +338,63 @@ func _load_glb(path: String) -> Node3D:
 	var n := doc.generate_scene(st, 60.0, false, false) as Node3D
 	if n:
 		_own(n, n)
+		_share_textures(n, cdir)
 		var pk := PackedScene.new()
 		if pk.pack(n) == OK:
-			ResourceSaver.save(pk, cpath)
+			ResourceSaver.save(pk, cpath, ResourceSaver.FLAG_COMPRESS)
 		if reusable:
 			prop_scenes[path] = pk
 	return n
+
+# Version of the cached scenes: v2 (2026-12-25) keeps every picture ONCE in godot_cache/tex (packed, without loss) and the scenes, packed as well, point to it.
+# Before, each scene carried its own unpacked copies (a 5 MB room became 35 to 42 MB; the folder had grown to 8.8 GB). Files of older versions are deleted once.
+const CACHE_V := "v2_"
+var _cache_clean := false
+
+func _cache_dir() -> String:
+	var cdir := OS.get_environment("LANDSTALKER_GODOT_CACHE")      # test aid: a cache folder of its own (empty = ~/.landstalker_remake/godot_cache)
+	if cdir == "":
+		cdir = OS.get_environment("HOME") + "/.landstalker_remake/godot_cache"
+	DirAccess.make_dir_recursive_absolute(cdir + "/tex")
+	if not _cache_clean:
+		_cache_clean = true
+		for f in DirAccess.get_files_at(cdir):
+			if f.ends_with(".scn") and not f.begins_with(CACHE_V):
+				DirAccess.remove_absolute(cdir.path_join(f))
+	return cdir
+
+func _share_textures(n: Node, cdir: String) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if mi.material_override is BaseMaterial3D:
+			_share_material(mi.material_override as BaseMaterial3D, cdir)
+		if mi.mesh:
+			for i in mi.mesh.get_surface_count():
+				if mi.mesh.surface_get_material(i) is BaseMaterial3D:
+					_share_material(mi.mesh.surface_get_material(i) as BaseMaterial3D, cdir)
+			for i in mi.get_surface_override_material_count():
+				if mi.get_surface_override_material(i) is BaseMaterial3D:
+					_share_material(mi.get_surface_override_material(i) as BaseMaterial3D, cdir)
+	for c in n.get_children():
+		_share_textures(c, cdir)
+
+func _share_material(m: BaseMaterial3D, cdir: String) -> void:
+	for k in BaseMaterial3D.TEXTURE_MAX:
+		var t := m.get_texture(k)
+		if t == null or t.resource_path != "":
+			continue
+		var img := t.get_image()
+		if img == null:
+			continue
+		var hc := HashingContext.new()
+		hc.start(HashingContext.HASH_MD5)
+		hc.update(img.get_data())
+		var tp := cdir.path_join("tex/%s_%dx%d_%d.res" % [hc.finish().hex_encode(), img.get_width(), img.get_height(), img.get_format()])
+		if not FileAccess.file_exists(tp):
+			ResourceSaver.save(ImageTexture.create_from_image(img), tp, ResourceSaver.FLAG_COMPRESS)
+		var r := ResourceLoader.load(tp) as Texture2D
+		if r:
+			m.set_texture(k, r)
 
 func _drop_false_relief(st: GLTFState) -> void:
 	# The bears and villagers (recipes/massan_bear01.py and its children) use their colour picture as height of a bump node; Blender's exporter

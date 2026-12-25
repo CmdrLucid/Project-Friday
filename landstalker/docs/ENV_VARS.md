@@ -470,7 +470,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_RECURSOR` (tools/modws/roomed.c) - LANDSTALKER_RECURSOR=0: the editor cursor moves the old way (up = straight up on screen)
 - `LANDSTALKER_REFILL_AT` (tools/patch_warp.py) - static long lk_refill_at = -1; /* LANDSTALKER_REFILL_AT=frame: reload the margin / full-height strips once (test: do holes at rest vanish?) */ [docs: DEBUGGING, HANDOFF, LESSONS, WIDESCREEN_CASES]
 - `LANDSTALKER_REMAKE` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
-- `LANDSTALKER_REMAKE_ASSETS` (remake/tools/game_figures.py, remake/tools/game_models.py) - (no comment at the read)
+- `LANDSTALKER_REMAKE_ASSETS` (remake/tools/dock_room.py, remake/tools/dungeon_room.py, remake/tools/find_barred.py, remake/tools/game_figures.py +7) - castle_rooms) from ~/.landstalker_remake/assets (or LANDSTALKER_REMAKE_ASSETS) to OUT/<folder>/, [docs: HANDOFF]
 - `LANDSTALKER_REMAKE_START` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_START = path of the starter of the 3D remake (default ../remake/start_remake.sh), 0 = title screen without the choice; LANDSTALKER_GODOT = the Godot program (default ~/.local/bin/godot) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_REPAD` **(test aid)** (tools/modws/roomed.c) - test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_REPLAN` **(test aid)** (tools/modws/roomed.c) - test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures

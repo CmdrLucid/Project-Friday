@@ -1016,3 +1016,8 @@ FINAL = with material, approved by the user.
 - `recipes/kerker_things.py` (crypt 646 to 659, dungeon, tower 35): Bowl_Fire / _Cold, Armlet, Fireball, Hatch_Shut / _Open (trap door of 667), Far_Pine, Ladder_Tower, Shackles, Throne_Pit.
 - `recipes/mir_things.py` (750 to 784): Torch, Key_Door, Barrier, Garlic, Purple_Jewel, Holy_Sign, Curtain, Rug, Shelf_32 / _48 / _80; `recipes/mir_tower.py`: Mir_Tower from outside (475; the crown of merlons is ours, the drawing ends below it).
 - References per room: `lib/areas/thieves.md`, `kerker.md`, `mir.md`; contact sheets original | remake `lktest/raeume_agenten/*/AKTUELL_*.png` (local).
+
+## The way to Mir's tower: 636 637 457 458 (`remake/recipes/north_gate.py`, `tools/outdoor_room.py` EXTRA; 2026-12-25, WAITING FOR THE USER'S OK, not in game_models.py)
+- North gate 637: Guard_Gate / Guard_Wall_A / _B of 454 (same tiles), North_Tower_S (r 27, 228 high, foot in the moat) and North_Tower_N (r 32, 200) without canopy, measured with a cell raster on the drawing; crown and stone top ours.
+- 636 (twin of 638): Wall_Tower = round tower r 16, 224 high, with the banner of 454, NO door (user); Rock_Bridge = two stepped slabs of ochre rock with turf over the river (cells 9..10 of rows 27 / 28, tops 80 / 64), origin = corner of cell (9, 27). Carved_Pier x 1.3 for the carved stone pillars, Fountain_Lady (both look south west).
+- 457: no model, the mountain is ground (bare rock, ridge from the drawing); 458: sea beside the beach.

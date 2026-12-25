@@ -41,7 +41,7 @@ def effects(rom, out, tmp, sounds, first, gap):
 
 def main():
     rom = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
-    out = os.path.expanduser("~/.landstalker_remake/assets/sounds")
+    out = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "sounds")
     os.makedirs(out, exist_ok=True)
     tmp = os.path.join(out, "capture_tmp.wav")
     first, gap = 300, 100

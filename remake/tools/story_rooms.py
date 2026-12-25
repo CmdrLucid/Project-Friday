@@ -7,9 +7,10 @@ flags, their behaviour programs, and what everybody says at each stage of the st
                    30 stages of the original (user 2026-12-24: 'Beachte auch, wie sich die Texte der Bewohner je nach Story Flag aendern'): later chapters only have to set their flags
   stages           [flag, stage] of the original, highest first (GetFlagProgress, scriptflagcheck.asm)"""
 import glob, json, os, re, sys
+if os.environ.get("PYTHONHASHSEED") != "0": os.environ["PYTHONHASHSEED"] = "0"; os.execv(sys.executable, [sys.executable] + sys.argv)      # same result on every machine: the order of sets of text depends on this seed (found 2026-12-25: one cell of 636 changed from run to run)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dungeon_room as D, furnish, room_talk
-HERE = os.path.dirname(os.path.abspath(__file__)); LOCAL = os.path.expanduser("~/.landstalker_remake/assets/rooms/")
+HERE = os.path.dirname(os.path.abspath(__file__)); LOCAL = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "rooms/")
 ACTORS = {424: [0], 425: [0, 2, 3, 4], 592: [8], 601: range(9), 602: [0, 1, 2, 3], 603: range(5), 433: [0, 1], 449: range(7),
           680: [3], 707: [0, 1], 708: [0], 710: [0, 1], 55: [6], 51: [0, 11], 59: [8], 86: [3], 94: [1], 97: [0, 1, 2], 98: [0, 1, 2], 100: [0, 1, 2], 101: [0], 85: range(10), 83: [0, 1, 2], 52: [0], 56: [2, 6], 60: [2]}      # who is played by his program; the others stay as the room has them
 PLAYED = [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685]      # people come and go here

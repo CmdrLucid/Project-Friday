@@ -2,11 +2,11 @@
 """find_barred.py [ROOM ...] [--map | --fix] : ground of the outdoor rooms that looks free but is shut in the height map (user 2026-12-24: 'es gibt immer wieder mal Grundflaeche, auf der man nicht gehen kann').
 A cell counts when it is blocked, lawn / path / sand is drawn there at the height of a free neighbour, and nothing (plant, house, fence, thing) stands on it.  Groups: [size, touches the rim of the map]."""
 import glob, json, math, os, re, struct, sys
-R = os.path.expanduser("~/.landstalker_remake/assets/rooms/")
+R = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "rooms/")
 BOX = {}
 def box(f):                                               # half sizes of a model on the ground: its accessors' limits (places of nodes are small and left out)
     if f not in BOX:
-        A = os.path.expanduser("~/.landstalker_remake/assets/"); p = next((q for q in (A + f, A + "game/near/" + f) if os.path.exists(q)), None); BOX[f] = (-9, 9, -9, 9)
+        A = (os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")) + "/"; p = next((q for q in (A + f, A + "game/near/" + f) if os.path.exists(q)), None); BOX[f] = (-9, 9, -9, 9)
         if p:
             h = open(p, "rb").read(1 << 21); n = struct.unpack("<I", h[12:16])[0]; j = json.loads(h[20:20 + n]) if 20 + n <= len(h) else json.loads(open(p, "rb").read()[20:20 + n]); L = []
             for q in j.get("nodes", []):

@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""pack_rooms.py OUT [FOLDER ...]  -- the room models as a package for other players (HANDOFF -523): copies the .glb of the room folders
+(default: outdoor_ground dungeon_rooms town_rooms castle_rooms) from ~/.landstalker_remake/assets (or LANDSTALKER_REMAKE_ASSETS) to OUT/<folder>/,
+every picture moved out of the .glb into ONE shared folder OUT/textures/<md5>.<ext> (the .glb points to it with the uri ../textures/...).
+Measured 2026-12-25: 357 MB of pictures inside 1434 room files, only 13 MB of them different.  No .blend, nothing else; the pictures stay byte for byte the same.
+The package holds models made from the maps of the ROM: LOCAL, never in git; uploading needs the user's yes (HANDOFF -523)."""
+import glob, hashlib, json, os, struct, sys
+
+def pack(src, dst, tex):
+    b = open(src, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 20 + n
+    binary = b""
+    if o < len(b): ln, kind = struct.unpack("<II", b[o:o + 8]); binary = b[o + 8:o + 8 + ln]
+    views = j.get("bufferViews", []); moved = set()
+    for im in j.get("images", []):
+        if "bufferView" not in im: continue
+        v = views[im["bufferView"]]; data = binary[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]
+        ext = {"image/jpeg": "jpg", "image/png": "png"}.get(im.get("mimeType"), "bin"); name = "%s.%s" % (hashlib.md5(data).hexdigest(), ext)
+        p = os.path.join(tex, name)
+        if not os.path.exists(p): open(p, "wb").write(data)
+        moved.add(im["bufferView"]); del im["bufferView"]; im["uri"] = "../textures/" + name
+    # the binary chunk without the pictures: every remaining view keeps its bytes, offsets packed anew (4 byte steps)
+    keep = [i for i in range(len(views)) if i not in moved]; new_bin = bytearray(); remap = {}
+    for i in keep:
+        v = views[i]; s = v.get("byteOffset", 0); chunk = binary[s:s + v["byteLength"]]
+        while len(new_bin) % 4: new_bin.append(0)
+        v = dict(v); v["byteOffset"] = len(new_bin); new_bin += chunk; remap[i] = len(remap); views[i] = v
+    j["bufferViews"] = [views[i] for i in keep]
+    for a in j.get("accessors", []):
+        if "bufferView" in a: a["bufferView"] = remap[a["bufferView"]]
+    for im in j.get("images", []):
+        if "bufferView" in im: im["bufferView"] = remap[im["bufferView"]]
+    if j.get("buffers"): j["buffers"][0]["byteLength"] = len(new_bin)
+    js = json.dumps(j, separators=(",", ":")).encode(); js += b" " * (-len(js) % 4)
+    while len(new_bin) % 4: new_bin.append(0)
+    out = struct.pack("<II", len(js), 0x4E4F534A) + js + (struct.pack("<II", len(new_bin), 0x004E4942) + bytes(new_bin) if new_bin else b"")
+    open(dst, "wb").write(struct.pack("<III", 0x46546C67, 2, 12 + len(out)) + out)
+
+def main():
+    out = sys.argv[1]; folders = sys.argv[2:] or ["outdoor_ground", "dungeon_rooms", "town_rooms", "castle_rooms"]
+    A = os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")
+    tex = os.path.join(out, "textures"); os.makedirs(tex, exist_ok=True); before = after = 0
+    for f in folders:
+        os.makedirs(os.path.join(out, f), exist_ok=True); files = sorted(glob.glob(os.path.join(A, f, "*.glb")))
+        print("pack_rooms: %s, %d files" % (f, len(files)), flush=True)
+        for s in files:
+            d = os.path.join(out, f, os.path.basename(s)); pack(s, d, tex); before += os.path.getsize(s); after += os.path.getsize(d)
+    t = sum(os.path.getsize(p) for p in glob.glob(os.path.join(tex, "*")))
+    print("pack_rooms: %.0f MB before -> %.0f MB models + %.0f MB shared pictures = %.0f MB" % (before / 1e6, after / 1e6, t / 1e6, (after + t) / 1e6))
+
+if __name__ == "__main__":
+    main()

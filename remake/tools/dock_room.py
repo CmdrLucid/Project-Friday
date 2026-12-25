@@ -4,11 +4,12 @@ Same file as tools/outdoor_room.py writes, plus "docks" = true and "baked" = pie
 Ground kinds: k = cobbles (level 1), d = bare earth, g = lawn of the ring, w = sea (18.5 below the quay).  Cobble or earth is read from the colour of the picture; everything else is our own models at the places of the height map.
 People: the day the ship is in (642 on the docks, 494 on board), so that the harbour is alive as the boy of 641 says."""
 import json, math, os, random, sys
+if os.environ.get("PYTHONHASHSEED") != "0": os.environ["PYTHONHASHSEED"] = "0"; os.execv(sys.executable, [sys.executable] + sys.argv)      # same result on every machine: the order of sets of text depends on this seed (found 2026-12-25: one cell of 636 changed from run to run)
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import furnish as F, outdoor_room as O, room_talk, roomgraph
 import roomdata as rd, romrender
 import numpy as np
-A = os.path.expanduser("~/.landstalker_remake/assets/rooms/"); SEA = -2.5; H_ = "harbour_things/"; PEOPLE = F.PEOPLE
+A = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "rooms/"); SEA = -2.5; H_ = "harbour_things/"; PEOPLE = F.PEOPLE
 
 def people(n, C, base):
     """people and texts of a room variant, standing on the cells C"""

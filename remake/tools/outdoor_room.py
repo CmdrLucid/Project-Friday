@@ -5,6 +5,7 @@ Read by recipes/outdoor_ground.py (Blender: the ground) and godot/route.gd (plan
   items   [file, x, y, z, yaw, scale] in units; plants from landstalker/data/plants.json, trees of the ring are ours;   exits {to, at, dir, zone, z};   world = place on the world map (tools/worldmap/map_overworld.json)
 Missing cells inside the map: water if the picture is blue there, else rock (the drawing shows a cliff face there while both sides have the same floor height; ours: a ridge of rock)."""
 import json, math, os, random, sys
+if os.environ.get("PYTHONHASHSEED") != "0": os.environ["PYTHONHASHSEED"] = "0"; os.execv(sys.executable, [sys.executable] + sys.argv)      # same result on every machine: the order of sets of text depends on this seed (found 2026-12-25: one cell of 636 changed from run to run)
 HERE = os.path.dirname(os.path.abspath(__file__)); LS = os.path.join(HERE, "..", "..", "landstalker"); sys.path[:0] = [os.path.join(HERE, "..", "lib"), os.path.join(LS, "tools")]
 import roomdata as rd, room_talk, roomgraph, romrender, wet_rooms as wet
 RING = 9; ROM = os.path.expanduser(os.environ.get("R_ROM", "~/Documents/NonSteamGames/landstalker/landstalker.md")); N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -48,6 +49,36 @@ EXTRA[633] = dict(town=True, level=1, sea=1, water=[(x, y) for x in range(3, 26)
     items=[_v("Tower", 200), _v("Wall_Holes", 104 + 8), _v("Wall_64", 256), _v("Wall_64", 320), _v("Wall_16", 168), _v("Wall_Corner", 368), ("city_wall/City_Wall_64.glb", 368, 32, 16, 90, 1)] + [_t("Tulip_Bed", 32 * 16 + 192 + 16 * a, y + 192, 90) for a in (-.5, 1.5) for y in (248, 296, 344, 392, 424, 584, 632, 680, 728, 760)]
     + [_t("Dog_House", 527, 911, 0, 16), _t("Church_Path", 470, 916), _t("Flower_Row", 500, 940), _t("Flower_Row", 540, 880), _t("Tulip_Row", 328, 744), _t("Tulip_Row", 328, 840), _t("Tulip_Row", 536, 552), _t("Flower_Row", 372, 372)])
 _g = lambda f, y, d=0: ("gate_wall/Guard_%s.glb" % f, 96 - d, y, 0, 90, 1)
+# 637 the north gate of Mercator (way to Mir's tower), read on the picture with a cell raster: the gate in the west wall (face x 48) leads to 457; the gate and the low walls are the pieces of 454,
+# two thick round towers without canopy (recipes/north_gate.py), north of them the tall city wall; paving on the plaza, a moat in the south and east, the river with a bridge of logs in the north
+_n = lambda f, y, z=32, x=48: (f, x, y, z, 90, 1)
+EXTRA[637] = dict(town=True, paved=True, beds=False, moat=True, sea=1, water=[(x, y) for x in range(-9, 20) for y in range(32, 42)] + [(x, y) for x in range(10, 20) for y in range(24, 32)],
+    cells={**{(x, y): ("g", 2) for x in range(-9, 3) for y in range(-9, 32)}, **{(3, y): ("d", 2) for y in range(10, 18)}, **{(2, y): ("d", 2) for y in range(18, 32)}, (3, 30): ("d", 2), (3, 31): ("d", 2), **{(x, y): ("d", 2) for x in range(12, 16) for y in range(10, 24) if (x, y) not in ((12, 15), (12, 16), (12, 17), (15, 10))}}, bridge=[(x, y) for x in (9, 10, 11) for y in (7, 8)], bridge_z=32, bridge_yaw=90,
+    items=[_n("gate_wall/Guard_Gate.glb", 392), _n("gate_wall/Guard_Wall_A.glb", 312), _n("gate_wall/Guard_Wall_B.glb", 472), ("north_gate/North_Tower_N.glb", 40, 248, 32, 0, 1), ("north_gate/North_Tower_S.glb", 36, 488, 16, 0, 1)]
+    + [_n("city_wall/City_Wall_64.glb", y) for y in (216, 152, 88, 24, -40)])
+EXTRA[637]["exits"] = {457: dict(at=[74, 392], dir=[1, 0], zone=[12, 356, 54, 72], z=32)}      # through the gate, as at 454
+# 457 between the north gate and the wood: behind the path rises a bare mountain of rock (drawn up to about 144 above the path, highest on the left, falling away to the right), no trees on it
+_PEAK = {x: p for x, p in zip(range(-9, 23), [7, 8, 9, 9, 10, 10, 11, 11, 11, 11, 12, 12, 12, 13, 13, 12, 11, 10, 10, 10, 11, 12, 12, 11, 10, 9, 8, 8, 7, 7, 6, 6])}      # ridge read on the drawing: high on the left, a saddle, a second hump, falling away to the right
+_hill = lambda x, y: max(5, round((min(6 + 2 * (4 - y), _PEAK[x]) if y >= 1 else _PEAK[x] - 1.4 * (1 - y)) + ((x * 7 + y * 13) % 3 - 1) * .7))      # up to the ridge (row 1), down again behind it: bare rock, no flat terraces
+EXTRA[457] = dict(bare=True, cells={**{(x, y): ("r", _hill(x, y)) for x in range(-9, 23) for y in range(-9, 5)}, **{(x, 16): ("g", 1) for x in range(5, 20)}})      # row 16 is the edge of the map, not a cliff
+# 458 the wood before the way to Mir's tower: the sea lies beside the beach in the south east (the waves are drawn on the last row of sand, x 36)
+EXTRA[458] = dict(sea=0, water=[(x, y) for x in range(37, 51) for y in range(13, 46)], cells={(x, y): ("d", 1) for x in (27, 28) for y in (22, 23)})      # the path south to 464 runs on past the bush (user 2026-12-25: 'hier fehlt ein Stueck Weg')
+# 636 the rocky arch over the river north of Mercator (between 630 and 637; the drawing is the twin of 638): the city wall with three towers along the west (face x 48), the wall with
+# embrasures along the north (face y 0), the river along both walls with two fountain ladies, five carved piers, the 'arch' = steps of turf over the river (earth sides, no rock)
+def _fill(a, b):              # wall pieces of 64 and 16 from a to b along y (face x 48, looking east)
+    out = []
+    while b - a >= 64: out.append(("city_wall/City_Wall_64.glb", 48, a + 32, 16, 90, 1)); a += 64
+    while b - a >= 16: out.append(("city_wall/City_Wall_16.glb", 48, a + 8, 16, 90, 1)); a += 16
+    return out
+_tw = (16, 200, 472, 712)      # round towers with the banner (recipes/north_gate.py Wall_Tower), read on the picture: the corner, cells 12.5, 29.5, 44.5
+EXTRA[636] = dict(wall_x=48, ring_trees=.12, cells={**{(x, y): ("g", 1) for x in range(-9, 3) for y in range(-9, 59)}, **{(x, y): ("g", 1) for x in range(3, 28) for y in range(-9, 0)},
+        **{(x, y): ("g", 1) for x in range(3, 19) for y in (0, 1)}, **{(x, y): ("g", 3) for x in (6, 7) for y in (26, 27, 28)}, **{(x, y): ("g", 3) for x in (11, 12, 13) for y in (26, 27)},
+        (11, 25): ("g", 1), (12, 25): ("g", 1), **{(x, y): ("w", 1) for x in (8, 9, 10) for y in (27, 28)}, (8, 28): ("g", 4), (3, 3): ("g", 1), (3, 4): ("g", 1), (4, 3): ("g", 1), (5, 2): ("w", 1), (3, 31): ("g", 1), (7, 18): ("g", 1), (7, 26): ("g", 3),
+        (11, 6): ("g", 1), (16, 32): ("g", 1), (17, 32): ("g", 1), (18, 32): ("g", 1)},
+    items=[("north_gate/Wall_Tower.glb", 48, y, 16, 90, 1) for y in _tw] + _fill(32, 184) + _fill(216, 456) + _fill(488, 696) + _fill(728, 808) + [("north_gate/Rock_Bridge.glb", 144, 432, 0, 0, 1)]
+    + [("city_wall/City_Wall_Holes.glb", 104, 0, 16, 0, 1), ("city_wall/City_Wall_Holes.glb", 216, 0, 16, 0, 1), ("city_wall/City_Wall_64.glb", 304, 0, 16, 0, 1), ("city_wall/City_Wall_64.glb", 368, 0, 16, 0, 1)]
+    + [("outdoor_things/Carved_Pier.glb", 16 * x + 8, 16 * y + 8, 16, 0, 1.3) for x, y in ((3, 3), (11, 6), (7, 18), (3, 31), (16, 32))]
+    + [("town_things/Fountain_Lady.glb", 100, 86, 0, 135, 1), ("town_things/Fountain_Lady.glb", 152, 636, 0, 135, 1)])      # fountain ladies: both look to the south west, the lower one in the middle of its pond (user 2026-12-25)
 # the way to Mir's tower (area mir): 465 the sea lies at the foot of the cliff all along the south east; 475 the tower itself (recipes/mir_tower.py), its door leads to 751
 EXTRA[465] = dict(sea=0, water=[(x, y) for y in range(-14, 74) for x in range(24 if y < 18 else 20 if y < 24 else 18 if y < 42 else 17 if y < 48 else 15, 40)])
 EXTRA[475] = dict(sea=0, cells={(x, y): ("g", 1) for x in range(2, 16) for y in range(4, 14) if (x, y) not in ((9, 13), (10, 13))}, clear=(-110, 10, 266, 226), items=[("mir_tower/Mir_Tower.glb", 161, 221.5, 16, 0, 1)], exits={751: dict(at=[161, 226], dir=[0, 1], zone=[145, 196, 32, 28], z=32)})
@@ -58,7 +89,7 @@ PEOPLE = {2: ("massan_contrast/massan_villager/Massan.glb", 32), 71: ("massan_co
 PEOPLE.update({t: ("townsfolk/%s.glb" % f, h) for t, f, h in ((3, "Boy", 22), (11, "Man_Red", 32), (12, "Woman_Red", 32), (13, "Girl", 22), (63, "Old_Woman", 28), (79, "Woman_Brown", 32), (80, "Man_Brown", 32), (107, "Woman_Blond", 32), (115, "Old_Man_Yellow", 30), (116, "Man_Blue", 32), (117, "Cook", 32), (121, "Sailor", 32))})
 FOES = {4: "orc", 5: "orc", 6: "orc", 60: "slime", 61: "slime", 62: "slime", 7: "monsters/Worm_Green.glb", 8: "monsters/Worm_Red.glb", 54: "monsters/Mushroom_Green.glb", 57: "monsters/Giant_Violet.glb"}
 FIGURES_OF = {601: 603, 449: 0}                # Gumi after the rescue; the scene at the boulder is over
-SHOWN = {426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 32, 638, 636, 641, 183, 464, 465, 475, 458}      # rooms under the open sky: no house doors
+SHOWN = {637, 457, 426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 32, 638, 636, 641, 183, 464, 465, 475, 458}      # rooms under the open sky: no house doors
 SAME = {434: 427, 435: 427, 438: 427, 439: 427, 437: 428, 452: 453, 448: 450, 456: 446}      # one map, one ground
 
 def landing(G, items, E, rnd):
@@ -218,7 +249,7 @@ def room(n):
             if (x, y) in G: continue
             v = G[(min(x1, max(x0, x)), min(y1, max(y0, y)))]; v = ["w", 0] if any(wet_at(x, y, h) for h in (0, 1)) and n not in (426, 433) else v; v = wet.ring(n, x, y, (x0, x1, y0, y1)) or v; G[(x, y)] = ["g" if v[0] == "d" else v[0], v[1]]
             far = max(x0 - x, x - x1, y0 - y, y - y1)
-            if G[(x, y)][0] == "g" and not any((x + a, y + b) in path for a in range(-1, 2) for b in range(-1, 2)) and (x + y) % 2 == 0 and rnd.random() < (.75 if far > 1 else .25): items.append(["massan_square/Pine.glb", x * 16 + 8 + rnd.uniform(-3, 3), y * 16 + 8 + rnd.uniform(-3, 3), 16 * v[1], rnd.randrange(360), round(rnd.uniform(.9, 1.15), 2)])
+            if G[(x, y)][0] == "g" and not any((x + a, y + b) in path for a in range(-1, 2) for b in range(-1, 2)) and (x + y) % 2 == 0 and rnd.random() < (.75 if far > 1 else .25) * ex.get("ring_trees", 1): items.append(["massan_square/Pine.glb", x * 16 + 8 + rnd.uniform(-3, 3), y * 16 + 8 + rnd.uniform(-3, 3), 16 * v[1], rnd.randrange(360), round(rnd.uniform(.9, 1.15), 2)])
     for (tx, ty), (kind, tz) in P.items():                                    # the foot of a big tree is a block of 48 in the map: no rock under it (user 2026-12-24)
         if kind == "bigtree":
             if any(G.get((tx + a, ty + b), "g")[0] == "d" for a in range(-4, 5) for b in range(-4, 5)):      # trodden earth under it, as drawn, where a path leads to it
@@ -249,7 +280,7 @@ def room(n):
         if not up: break
         for k, h in up.items(): G[k] = ["r", h]
     for k, v in G.items():                                                    # wood on the flat back of the rocks
-        if v[0] == "r" and sum(k) % 2 == 0 and all(G.get((k[0] + a, k[1] + b), "?") == v for a in (-1, 0, 1) for b in (-1, 0, 1)) and rnd.random() < .5: items.append(["massan_square/Pine.glb", k[0] * 16 + 8 + rnd.uniform(-3, 3), k[1] * 16 + 8 + rnd.uniform(-3, 3), 16 * v[1], rnd.randrange(360), round(rnd.uniform(.85, 1.15), 2)])
+        if v[0] == "r" and not ex.get("bare") and sum(k) % 2 == 0 and all(G.get((k[0] + a, k[1] + b), "?") == v for a in (-1, 0, 1) for b in (-1, 0, 1)) and rnd.random() < .5: items.append(["massan_square/Pine.glb", k[0] * 16 + 8 + rnd.uniform(-3, 3), k[1] * 16 + 8 + rnd.uniform(-3, 3), 16 * v[1], rnd.randrange(360), round(rnd.uniform(.85, 1.15), 2)])
     if n == 148: way = landing(G, items, E, rnd)
     line = set(fence)
     for k in fence:
@@ -267,6 +298,8 @@ def room(n):
             for j in range(math.ceil(16 * (y0 - RING) / st), math.floor(16 * (y1 + RING + 1) / st) + 1):
                 x, y = i * st + 4, j * st + 4; k = (int(x // 16), int(y // 16))
                 if (k[0] < x0 or k[0] > x1 or k[1] < y0 or k[1] > y1) and all(G.get((k[0] + u, k[1] + v), ["g", 0])[0] == "g" for u in (-1, 0, 1) for v in (-1, 0, 1)) and k in G and not (a - 14 < x < b + 14 and c < y < d + 8): items.append(["massan_square/Pine.glb", x, y, 16 * G[k][1], 0, .95])
+    if "wall_x" in ex:                                       # trees drawn at the foot of a wall stood inside it: they move in front of its face, or go where the river runs there
+        wx = ex["wall_x"]; items = [i if not (i[0].endswith("Pine.glb") and i[1] < wx + 6) else [i[0], wx + 9, *i[2:]] for i in items if not (i[0].endswith("Pine.glb") and i[1] < wx + 6 and G.get((int((wx + 9) // 16), int(i[2] // 16)), ["w"])[0] == "w")]
     items += [list(i) for i in ex.get("items", [])]; b = sorted(ex.get("bridge", []))
     if b and ex.get("bridge_z", 0) is not None: items.append(["outdoor_things2/Log_Bridge.glb", 8 * (b[0][0] + b[-1][0] + 1), 8 * (b[0][1] + b[-1][1] + 1), ex.get("bridge_z", 0), ex.get("bridge_yaw", 0), 1])
     for f, a, b_, c, d, z, w in boxes: items.append([f, (a + c) / 2, (b_ + d) / 2, z, w, 1])
@@ -306,8 +339,8 @@ def room(n):
             for cy in range(math.floor((y - b + 3) / 16), math.floor((y + b - 3) / 16) + 1):
                 q = C.get((cx, cy))
                 if q and q["blk"] and abs(16 * q["h"] - 16 - (z - 1)) < 2: soft.append([cx, cy, q["h"] - 1])
-    out = dict(**({"paved": True} if ex.get("paved") else {}), soft=soft, way=way, swamp=n in wet.WALK, skip=wet.SKIP.get(n, []), talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")) and ex.get("moat", True), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
-    p = os.path.expanduser("~/.landstalker_remake/assets/rooms/out%d.json" % n); json.dump(out, open(p, "w")); import find_barred; op = find_barred.fix(n); print("  ground that looked free: %d cells opened, %d bushes at the rim" % op if any(op) else "", end="\n" if any(op) else ""); K = [v[0] for v in G.values()]
+    out = dict(**({"paved": True} if ex.get("paved") else {}), **({"bare": True} if ex.get("bare") else {}), soft=soft, way=way, swamp=n in wet.WALK, skip=wet.SKIP.get(n, []), talk=says, houses=houses, room=n, ground_of=SAME.get(n, n), inner=[x0, x1, y0, y1], ground=[[x, y, v[0], v[1]] for (x, y), v in sorted(G.items())], items=items, exits=E, people=people, foes=foes, town=bool(ex.get("town")), moat="level" in ex and bool(ex.get("town")) and ex.get("moat", True), world=wm, music=r["music"] & 0x7F, bridge=ex.get("bridge", []), extra_cells=[[x, y, int(ex.get("bridge_z") or 0) // 16] for x, y in ex.get("bridge", []) if (x, y) not in C])
+    p = os.path.join(os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets"), "rooms/out%d.json" % n); json.dump(out, open(p, "w")); import find_barred; op = find_barred.fix(n); print("  ground that looked free: %d cells opened, %d bushes at the rim" % op if any(op) else "", end="\n" if any(op) else ""); K = [v[0] for v in G.values()]
     print("outdoor_room %d: lawn %d path %d sand %d water %d rock %d, %d things, %d people, %d enemies, exits %s, place %s" % (n, K.count("g"), K.count("d"), K.count("s"), K.count("w"), K.count("r"), len(items), len(people), len(foes), [(e["to"], e["at"], e["dir"], e["z"]) for e in E], wm)); return out, G, (x0, x1, y0, y1)
 if __name__ == "__main__":
     for a in sys.argv[1:] or ["424"]:

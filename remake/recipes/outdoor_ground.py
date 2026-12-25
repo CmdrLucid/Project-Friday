@@ -11,7 +11,7 @@ import groundkit as K, crags
 from mathutils import Vector
 V3 = Vector; ROOM = int(os.environ.get("ROOM", "424")); A = os.path.join(os.environ["R_OUT"], ".."); D = json.load(open(os.path.join(A, "rooms", "out%d.json" % ROOM))); G.start(); G.SMALL = True; K.seed(ROOM)
 C = {(x, y): (k, h) for x, y, k, h in D["ground"]}; P = Piece("Out%d" % ROOM, 1); g, d = K.grass(P), K.dirt(P); WET = 18.0
-own_top = {c for c, v in C.items() if v[0] == "r" and all(C.get((c[0] + a, c[1] + b), v)[1] == v[1] for a in (-1, 0, 1) for b in (-1, 0, 1))}      # the flat back of a rock carries turf
+own_top = set() if D.get("bare") else {c for c, v in C.items() if v[0] == "r" and all(C.get((c[0] + a, c[1] + b), v)[1] == v[1] for a in (-1, 0, 1) for b in (-1, 0, 1))}      # the flat back of a rock carries turf
 sand = {c for c, v in C.items() if v[0] == "s"}; MOAT = D.get("moat"); SWAMP = D.get("swamp"); SKIP = {tuple(q) for q in D.get("skip", [])}; WET = -1.6 if SWAMP else 3.5 if sand and not D.get("town") else 9.0 if MOAT else 18.0; z_of = lambda c: 16 * C[c][1] - (WET if C[c][0] == "w" else 0); DOCKS = D.get("docks"); WET = 18.5 if DOCKS else WET; land = {c for c, v in C.items() if v[0] in "gds"}; R8 = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]; water = {c for c, v in C.items() if v[0] == "w"}; rock = {c for c, v in C.items() if v[0] == "r"}
 if D.get("paved"): from stonemaps import field_stones; from joinery import own; d = own(P, "court_pave", lambda: field_stones("court_pave", (122, 122, 118), (70, 70, 68), 1.9, 12, 1024, .2, 1.0))      # the forecourt of the castle
 for h in sorted({C[c][1] for c in land | own_top}):

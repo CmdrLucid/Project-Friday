@@ -10,6 +10,7 @@ front end can say what Nigel walks into. The walk rules themselves stay those of
 a walkable cell is entered when its top is at most one step (16) above Nigel's feet while walking, higher only by jumping.
 """
 import json, os, sys
+if os.environ.get("PYTHONHASHSEED") != "0": os.environ["PYTHONHASHSEED"] = "0"; os.execv(sys.executable, [sys.executable] + sys.argv)      # same result on every machine: the order of sets of text depends on this seed (found 2026-12-25: one cell of 636 changed from run to run)
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import roomdata as rd
@@ -44,7 +45,7 @@ def main():
                doors=[[x, y, names.get((x, y), "exit")] for x, y in sorted(R["doors"])],
                statues=[list(p) for p in R["statues"]],
                entities=room_entities(R["rom"], room))
-    path = os.path.expanduser(f"~/.landstalker_remake/assets/rooms/room{room}_cells.json")
+    path = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), f"rooms/room{room}_cells.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(out, f)

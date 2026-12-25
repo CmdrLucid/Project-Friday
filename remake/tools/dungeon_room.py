@@ -5,11 +5,12 @@ Read by recipes/dungeon_rooms.py (Blender: walls, floor) and godot/dungeon.gd (d
   exits     {to, at, dir, zone, z, key}                  things  entities: place, size, flags and the behaviour PROGRAM of the original, decoded (names of the disassembly, spritebehaviours.asm)
   hide      visibility rules by story flag               fall    room below the pits                chests  [content, chest number]"""
 import json, math, os, sys
+if os.environ.get("PYTHONHASHSEED") != "0": os.environ["PYTHONHASHSEED"] = "0"; os.execv(sys.executable, [sys.executable] + sys.argv)      # same result on every machine: the order of sets of text depends on this seed (found 2026-12-25: one cell of 636 changed from run to run)
 HERE = os.path.dirname(os.path.abspath(__file__)); LS = os.path.join(HERE, "..", "..", "landstalker"); sys.path[:0] = [os.path.join(HERE, "..", "lib"), os.path.join(LS, "tools")]
 import roomdata as rd, room_talk, roomgraph, romrender, areas
 ROM = os.path.expanduser(os.environ.get("R_ROM", "~/Documents/NonSteamGames/landstalker/landstalker.md")); rom = open(ROM, "rb").read(); w = lambda a: rom[a] << 8 | rom[a + 1]
 SWAMP = list(range(31)); CAVE = list(range(174, 183)); NOLE = [148, 149, 151, 153, 155, 156, 157, 144, 146, 159, 161, 162, 163, 165, 167, 168, 169];      # the start of the game: King Nole's cave, in the order he walks
-OUT = os.path.expanduser("~/.landstalker_remake/assets/rooms/dun%d.json")
+OUT = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "rooms/dun%d.json")
 # corner cell, cells east / south, top of the wall (apex of the picture)
 BOX = {n: (7, 7, 14, 14, 112) for n in (0, 3, 4, 8, 9, 10, 16, 17, 19, 20, 24, 25, 27, 30)}
 BOX.update({18: (17, 17, 14, 14, 112), 1: (7, 7, 28, 14, 112), 2: (7, 18, 14, 17, 144), 5: (12, 12, 22, 20, 208), 15: (12, 12, 22, 20, 208), 6: (10, 11, 41, 10, 112), 7: (7, 7, 14, 14, 96), 12: (2, 4, 15, 22, 128), 13: (11, 7, 15, 29, 240), 14: (7, 7, 14, 14, 96), 26: (7, 7, 14, 14, 96),

@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1068
-  - 772 entries, newest at the END; the last 12: 1056 (2026-12-24, remake) Before a function calls su...; 1057 (2026-12-24, remake) A robot run proves a way,...; 1058 (2026-12-24, agents) Several agents: area files...; 1059 (2026-12-24, agents) Addresses written in the l...; 1060 (2026-12-24, remake) Whoever looks after somebo...; 1061 (2026-12-24, remake) A test run that starts in...; 1062 (2026-12-24, remake) A null ground is not 'here...; 1063 (2026-12-24, remake) Signs laid over the pictur...; 1064 (2026-12-24, remake) Generated walls drop what...; 1065 (2026-12-24, remake) Scripts copied from an age...; 1066 (2026-12-25, remake) A hole reads as a hole onl...; 1067 (2026-12-25, remake) A sound that is played but...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1071
+  - 775 entries, newest at the END; the last 12: 1059 (2026-12-24, agents) Addresses written in the l...; 1060 (2026-12-24, remake) Whoever looks after somebo...; 1061 (2026-12-24, remake) A test run that starts in...; 1062 (2026-12-24, remake) A null ground is not 'here...; 1063 (2026-12-24, remake) Signs laid over the pictur...; 1064 (2026-12-24, remake) Generated walls drop what...; 1065 (2026-12-24, remake) Scripts copied from an age...; 1066 (2026-12-25, remake) A hole reads as a hole onl...; 1067 (2026-12-25, remake) A sound that is played but...; 1068 (2026-12-25, remake) A cache can quietly grow t...; 1069 (2026-12-25, remake) Python tools that build da...; 1070 (2026-12-25, remake) Compare a room in the proj...
 
 <!-- /TOC -->
 
@@ -1065,3 +1065,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-24, remake) Scripts copied from an agent still point into its old worktree: check the path before trusting a green or red run.
 - (2026-12-25, remake) A hole reads as a hole only when something is seen in it: show the real room below through it (room.gd `_build_below`), a dark box does not do.
 - (2026-12-25, remake) A sound that is played but was never loaded fails silently: test runs say MISSING now (`place.gd` `_leave`).
+- (2026-12-25, remake) A cache can quietly grow ten times the size of what it caches: Godot scenes saved from a glb carry their pictures unpacked, once per file (8.8 GB). Share the pictures, save with FLAG_COMPRESS, put a version in the file names so old files can be removed; PortableCompressedTexture2D LOSSLESS wrote empty files in 4.7.2.
+- (2026-12-25, remake) Python tools that build data for other machines must fix PYTHONHASHSEED: the order of sets of text changes from run to run (one cell of 636 flipped). Prove a build step by running it into an EMPTY folder and comparing with ours.
+- (2026-12-25, remake) Compare a room in the projection of the original (pitch -30, far, side by side) before showing it: from the usual camera the ring forest looked like part of the room and the statue looked misplaced.

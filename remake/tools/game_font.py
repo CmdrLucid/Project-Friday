@@ -14,7 +14,7 @@ def main():
     for ch, code in CODES.items():
         rows = struct.unpack(">15H", rom[base + 30 * code:base + 30 * code + 30])
         out[ch] = [[x, y] for y, v in enumerate(rows) for x in range(12) if v & (0x8000 >> x)]
-    path = os.path.expanduser("~/.landstalker_remake/assets/font/main.json")
+    path = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "font/main.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(out, open(path, "w"))
     print(f"game_font: {len(out)} letters -> {path}")
