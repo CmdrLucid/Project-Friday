@@ -13,6 +13,8 @@ const KINDS := {
 const LAMPS := 32                     # render layer: a stand throws no shadow in the light of a fire (its own bowl would darken the whole floor), but in the sun
 const SHADOWS := 2                    # so many fires of a place throw shadows, every one costs a picture of the room from six sides
 static var burning := 0
+const APART := 40.0                   # game units: flames closer than this are one light (hearth, stove, candlestick)
+const INTO := {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}      # from a wall of a dungeon (Dun18_WallW) into its room
 
 var light := OmniLight3D.new()
 var strong := 0.0
@@ -67,9 +69,23 @@ static func fit(model: Node3D) -> void:
 	var marks: Array = model.find_children("*_*", "Node3D", true, false).filter(func(n): return _kind(n) != "")
 	if marks.is_empty():
 		return
-	var l = load("res://lamp.gd").new()
-	model.add_child(l)
-	l._build(model, marks)
+	# flames that stand far apart (two torches of one wall) are lights of their own; one light for all hung in the middle between them, on the bare wall (room 18, user 2026-12-25)
+	var groups: Array = []
+	var frame = load("res://lamp.gd").new()
+	for m in marks:
+		var at: Vector3 = frame._place_in(model, m).origin
+		var mine = null
+		for g in groups:
+			if g.at.distance_to(at) < APART and _kind(g.marks[0]) == _kind(m):
+				mine = g
+				break
+		if mine == null: groups.append({"at": at, "marks": [m]})
+		else: mine.marks.append(m)
+	frame.free()
+	for g in groups:
+		var l = load("res://lamp.gd").new()
+		model.add_child(l)
+		l._build(model, g.marks, groups.size() == 1)
 
 func _place_in(model: Node3D, n: Node3D) -> Transform3D:
 	var x := n.transform
@@ -79,7 +95,7 @@ func _place_in(model: Node3D, n: Node3D) -> Transform3D:
 		up = up.get_parent()
 	return x
 
-func _build(model: Node3D, marks: Array) -> void:
+func _build(model: Node3D, marks: Array, alone := true) -> void:
 	if shader == null:
 		shader = Shader.new()
 		shader.code = FLAME
@@ -144,8 +160,14 @@ func _build(model: Node3D, marks: Array) -> void:
 			strong = 1.3
 			light.omni_range = 4.2
 	var spot := model.find_children("Light_*", "Node3D", true, false)      # a hearth: the lamp stands before the opening, inside it would shine through the joints of the stones
-	if not spot.is_empty():
+	if alone and not spot.is_empty():
 		home = _place_in(model, spot[0]).origin
+	if kind == "Fire":                     # a torch on a wall: its lamp hangs a little before the wall and reaches the floor, else only a spot on the wall behind it is lit
+		for m in model.find_children("Dun*_Wall?*", "MeshInstance3D", true, false):
+			home += INTO.get(str(m.name).get_slice("_Wall", 1).left(1), Vector3.ZERO) * 12.0
+			strong *= 1.5
+			light.omni_range += 3.0
+			break
 	light.position = home
 	light.light_energy = strong
 	add_child(light)

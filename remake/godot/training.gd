@@ -168,9 +168,7 @@ func _ready() -> void:
 	world = Node3D.new()
 	world.scale = Vector3.ONE / CELL
 	add_child(world)
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if base == "":
-		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var base: String = preload("res://where.gd").assets()
 	assets_base = base
 	var missing := []
 	for e in _build_training():

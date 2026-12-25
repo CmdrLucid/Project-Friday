@@ -8,7 +8,7 @@ CODES = {**{str(i): 1 + i for i in range(10)}, **{chr(65 + i): 11 + i for i in r
          "*": 63, ".": 64, ",": 65, "?": 66, "!": 67, "/": 68, ":": 71, "-": 72, "'": 73, "%": 75, "&": 77, "(": 78, ")": 79}
 
 def main():
-    rom = open(sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md"), "rb").read()
+    rom = open(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("R_ROM") or os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md"), "rb").read()
     base = struct.unpack(">I", rom[0x22E84:0x22E88])[0]
     out = {}
     for ch, code in CODES.items():

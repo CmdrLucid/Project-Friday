@@ -12,6 +12,7 @@ const STEP_OVER := 34.0                    # passes of that step
 const CLIMB_STRIDE := 0.56                  # share of it after which his foot is on the floor
 const POST := 54.0                    # height above the lower floor where the posts of the ladder end: there his hands stay when the rungs are below them
 const POST_SIDE := 7.65
+const VineClimb := preload("res://vine.gd")      # a ladder with "vine": true: hand over hand on one stem (221, 223, 226: he climbed them like a ladder and with stiff arms, user 2026-12-25)
 const TURN := 14.0                    # passes he turns round in at the top
 const EDGE := 10.0                    # he comes to stand this far behind the rungs
 var ladders: Array = []
@@ -132,6 +133,11 @@ func _climb_clip(low: float, down: bool) -> void:
 	elif climb_way in ["over", "back"] and climb_f > STEP_OVER * CLIMB_STRIDE:      # the last part is a step on the floor above
 		want = "Walk"
 		f = fposmod((climb_f - STEP_OVER * CLIMB_STRIDE) / 60.0 * 1.5, 0.8)
+	elif rail.get("vine", false):            # one clip, up and down: its pass follows from the height
+		VineClimb.add(hero_ap, skel)
+		if hero_ap.has_animation("VineUp"):
+			want = "VineUp"
+			f = fposmod((pos.z - low) / VineClimb.PER, 1.0) * VineClimb.LONG
 	if want != clip:
 		_snap(8)
 		hero_ap.play(want, 0.0, 0.0)
@@ -147,7 +153,7 @@ func _climb_clip(low: float, down: bool) -> void:
 
 func _pose_hero() -> void:
 	super()
-	if climb_way != "" and climb_way != "turn":
+	if climb_way != "" and climb_way != "turn" and not rail.get("vine", false):      # a vine has no posts
 		_hold_posts()
 
 func _spot_at(x: float, y: float, z: float) -> Vector3:

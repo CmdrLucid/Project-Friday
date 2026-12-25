@@ -63,11 +63,10 @@ var order := []
 var glow: OmniLight3D                     # a little warm light goes with him through the dark
 
 func _ready() -> void:
-	base = OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if base == "": base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	base = preload("res://where.gd").assets()
 	detail_mode = "near"
 	film = JSON.parse_string(FileAccess.get_file_as_string(base.path_join("rooms/intro.json")))
-	var lang := ProjectSettings.globalize_path("res://").path_join("../../landstalker/lang").simplify_path()
+	var lang: String = preload("res://where.gd").lang()
 	texts = JSON.parse_string(FileAccess.get_file_as_string(lang.path_join("en_tone.json"))).get("strings", {})
 	names = JSON.parse_string(FileAccess.get_file_as_string(lang.path_join("names.json")))
 	_build_environment()

@@ -21,9 +21,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	font = ThemeDB.fallback_font
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if base == "":
-		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var base: String = preload("res://where.gd").assets()
 	for n in ["Sword", "EkeEke", "Idol_Stone", "Key", "Garlic"]:
 		var img := Image.load_from_file(base.path_join("hud/%s.png" % n))
 		if img:

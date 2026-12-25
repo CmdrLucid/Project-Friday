@@ -222,9 +222,7 @@ func _ready() -> void:
 	world.scale = Vector3.ONE / CELL
 	add_child(world)
 	_build_ground()
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if base == "":
-		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var base: String = preload("res://where.gd").assets()
 	var missing := []
 	var start := Vector2(112, 356)
 	var cells_path := base.path_join(cells_file)
@@ -709,7 +707,7 @@ func _physics_process(_dt: float) -> void:
 	var goal_v := d * SPEED * _load_pace() if moving else Vector2.ZERO
 	if airborne and gap_pace > 1.0: goal_v = d.normalized() * SPEED * gap_pace if d.length() > 0.5 else goal_v
 	elif not airborne: gap_pace = 1.0
-	vel = vel.move_toward(goal_v, SPEED_UP if moving else SLOW_DOWN) if feel.run else goal_v
+	vel = vel.move_toward(goal_v, (0.8 if airborne and gap_pace > 1.0 else SPEED_UP) if moving else SLOW_DOWN) if feel.run else goal_v
 	if lane_help and moving and not airborne:
 		var over := _lane_shift(d)
 		if over != Vector2.ZERO:
@@ -1389,6 +1387,8 @@ func _place_hero(dt: float = 1.0) -> void:
 # Nigel runs 1.5 units per pass here and 2 in the original, but a jump lasts as long as there: every wide jump was a quarter shorter (user 2026-12-24: the chest across the gap in room 182 could not be reached).
 # So a jump that leads over a gap goes as fast as it must to reach the other side, at most as fast as in the original; all other jumps stay as they are.
 const SPEED_OF_OLD := 2.05
+const GAP_SPEED := 2.6             # over a gap of up to three cells he reaches the other side from anywhere on the rock, also from standing (201: a rock one cell deep, user 2026-12-25 'ein bisschen zu weit'); wider gaps only as in the original, so no riddle can be jumped over
+const GAP_NARROW := 36.0                  # units of his way without ground: three cells less his own width
 var gap_pace := 1.0
 func load_free() -> bool:              # shop.gd: nothing in his hands
 	return get("load_act") == null or get("load_act") == ""
@@ -1406,13 +1406,16 @@ func _air_passes(h: float) -> int:     # until he is down again at h above the t
 func _over_gap(d: Vector2) -> float:
 	var u := d.normalized()
 	var gap := false
+	var first := 0
 	for s in range(4, 66):
 		var g = _ground_at(pos.x + u.x * s, pos.y + u.y * s, pos.z + 27.9, true)
 		if g == null: return 1.0
-		if g < pos.z - 17.0: gap = true
+		if g < pos.z - 17.0:
+			if not gap: first = s
+			gap = true
 		elif gap:
 			var need: float = (s + 2.5) / float(_air_passes(g - pos.z))
-			return maxf(1.0, need / SPEED) if need <= SPEED_OF_OLD else 1.0
+			return maxf(1.0, need / SPEED) if need <= (GAP_SPEED if s - first <= GAP_NARROW else SPEED_OF_OLD) else 1.0
 	return 1.0
 
 func _drawn_pos() -> Vector3:
@@ -1682,7 +1685,7 @@ func _place_person(d: Dictionary, dt: float) -> void:
 
 # ---- talking: the people's first-visit lines in English (JP tone), a modern see-through box in the original purple -----
 func _setup_talk() -> void:
-	var lang := ProjectSettings.globalize_path("res://").path_join("../../landstalker/lang").simplify_path()
+	var lang: String = preload("res://where.gd").lang()
 	var tone = JSON.parse_string(FileAccess.get_file_as_string(lang.path_join("en_tone.json")))
 	if tone is Dictionary:
 		texts = tone.get("strings", {})
@@ -1883,9 +1886,7 @@ func _music_piece() -> String:        # dungeon.gd: another place, another piece
 	return MUSIC_PIECE
 
 func _setup_audio(base: String) -> void:
-	var mods := ProjectSettings.globalize_path("res://").path_join("../../landstalker/Mods").simplify_path()
-	if OS.get_environment("LANDSTALKER_GODOT_MODS") != "":   # Mods folder of the game (default: the repository's landstalker/Mods, the launcher's folder)
-		mods = OS.get_environment("LANDSTALKER_GODOT_MODS")
+	var mods: String = preload("res://where.gd").mods()      # default: the repository's landstalker/Mods, the launcher's folder
 	var cfg_path := mods.path_join("music/music.json")
 	if FileAccess.file_exists(cfg_path) and not shot.has("file"):
 		var cfg = JSON.parse_string(FileAccess.get_file_as_string(cfg_path))

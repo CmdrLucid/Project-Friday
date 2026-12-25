@@ -7,7 +7,8 @@ import cavekit as C, nolekit as K, shrinekit as S, thieveskit as T, gameprop as 
 from homeprops import Piece
 from joinery import own
 BAY = 26.0
-GEMS = {197: [("N", 3, x, z) for x, z in ((7.5, 47), (10.5, 63), (13.5, 63), (16.5, 47))], 216: [("W", 13, 17.5, 192), ("W", 13, 14.5, 176), ("N", 12, 15.5, 160), ("N", 12, 18.5, 128)]}
+# the plates sit where the balls come out: middle = z of the ball + 8 (197 measured on the picture of the original, was 7 too high, user 2026-12-25)
+GEMS = {197: [("N", 3, x, z) for x, z in ((7.5, 40), (10.5, 56), (13.5, 56), (16.5, 40))], 216: [("W", 13, 17.5, 192), ("W", 13, 14.5, 176), ("N", 12, 15.5, 160), ("N", 12, 18.5, 128)]}
 HEAPS = {190: [(4.6, 1.8), (5.8, 1.6), (6.9, 1.4), (8.6, 2.0), (11.2, 2.6), (3.9, 9.4), (4.6, 10.2), (9.2, 5.6), (6.2, 10.0), (8.4, 10.9), (3.4, 11.4)], 191: [(1.7, 6.0), (1.9, 7.4), (7.4, 2.6), (8.6, 2.0), (6.6, 6.0)]}
 SCREE = {189: [(7.2, 8.2), (6.8, 12.0), (7.4, 14.4), (9.2, 11.2), (11.8, 12.0), (12.4, 14.2), (14.6, 12.0), (14.2, 8.0), (15.0, 14.8), (10.8, 14.6), (13.6, 11.0)], 221: [(18.6, 3.0), (20.4, 5.2), (22.6, 4.6), (24.4, 3.0), (19.6, 8.6), (21.4, 9.6), (23.4, 10.6), (20.8, 12.6), (18.8, 13.6), (22.8, 13.2), (24.6, 12.2)]}
 
@@ -137,6 +138,8 @@ def water(P, wet, LEVEL, marks):
     if ROOM == 219: falling(P, 480, 25 * 16 + 4, -110, 126, 133, 0, pool=False); falling(P, 43 * 16 + 4, 288, -180, 46, 187, 90, pool=False); falling(P, 13 * 16 + 6, 216, 71, 26, 18, 90)
     if ROOM == 220: falling(P, 13 * 16 + 6, 216, 71, 26, 18, 90)
 def under_bridge(z, wet):
+    """cells of the footbridge the water of height z runs on below: only where a neighbour has THAT height (219: the two upper basins laid a sheet over the bridge as well, user 2026-12-25)"""
+    if ROOM == 219: wet = {c for c in wet if D["level"]["%d,%d" % c] == z}
     return {c for c in KIND if KIND[c] == "w" and ROOM in (185, 192, 219) and any((c[0] + a, c[1] + b) in wet for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0))) and (z > 8 if ROOM != 185 else z > 10 and c[1] < 18 or z < 10 and c[1] == 20)}
 def ways(P, G_, BODY):
     for e in D["exits"]:

@@ -4,7 +4,7 @@ const COUNT := 4
 
 static func folder() -> String:
 	var d := OS.get_environment("LANDSTALKER_GODOT_SAVES")      # test aid: another folder for the save files
-	return d if d != "" else OS.get_environment("HOME") + "/.landstalker_remake"
+	return d if d != "" else preload("res://where.gd").data()
 
 static func path(slot: int) -> String:
 	return "%s/save%d.json" % [folder(), slot]

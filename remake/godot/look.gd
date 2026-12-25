@@ -9,8 +9,7 @@ const EMPTY := Color(0.04, 0.02, 0.05)
 const DARK := Color(0.03, 0.01, 0.06, 0.80)
 
 static func assets() -> String:
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	return base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	return preload("res://where.gd").assets()
 
 static func _heart(ci: CanvasItem, c: Vector2, r: float, full: bool) -> void:
 	var pts := PackedVector2Array()

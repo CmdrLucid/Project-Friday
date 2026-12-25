@@ -62,7 +62,9 @@ func _read_room() -> void:
 			for k in 4:                       # the floor of the way through the wall and beyond it, for the last steps in the dark
 				for c in q:
 					var at := Vector2i(int(c[0]), int(c[1])) + Vector2i(-to) * (k + 1 if e.side in ["N", "W"] else k)
-					if not cells.has(at) or cells[at][1]: cells[at] = [float(e.z), false]
+					if not cells.has(at) or cells[at][1]:
+						cells[at] = [float(e.z), false]
+						passage[at] = float(e.z)
 		var zone := r.grow_individual(-2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0, -2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0)
 		var m := r.get_center()
 		out.append({"to": int(e.to), "at": [m.x, m.y], "dir": [to.x, to.y], "zone": [zone.position.x, zone.position.y, zone.size.x, zone.size.y], "z": float(e.z), "stairs": int(e.stairs), "passes": passes, "key": e.key, "side": e.side})
@@ -345,7 +347,16 @@ func _person_ahead() -> bool:
 
 # A blocked cell of the map is shut at every height, also in a jump: the original compares his height with the byte that still has the blocked bit in it (CheckCollisionX $0031A0, mask $4F).
 # In Massan he may land on bushes (user), here he jumped over the pit behind the rolling ball to the chest (159, user 2026-12-24).
+var passage := {}                       # cells of the ways through the walls: height of their floor
+const DOOR_HIGH := 46.0                  # so far above its floor he still fits through a door (his jump is 28 high); above is wall: from the ledge over the door of 186 he walked through it into 187 (user 2026-12-25)
+func _over_door(x: float, y: float, z: float) -> bool:
+	for d in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+		var c := Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0))
+		if passage.has(c) and z > passage[c] + DOOR_HIGH: return true
+	return false
+
 func _ground_at(x: float, y: float, z: float, _airborne: bool):
+	if not passage.is_empty() and _over_door(x, y, z) and not _over_door(pos.x, pos.y, pos.z): return null
 	var g = super(x, y, z, false)
 	if g == null and super(pos.x, pos.y, pos.z, false) == null:      # he is on such a cell already (never by walking): out of it as before, else he would hang in the air
 		return super(x, y, z, true)
@@ -389,6 +400,8 @@ func _pack() -> Dictionary:
 func _exits() -> void:
 	if held and not _raft().is_empty():
 		return
+	for e in data.exits:                    # above the door is not in the door
+		if int(e.stairs) == 0 and pos.z > e.z + DOOR_HIGH and Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(Vector2(pos.x, pos.y)): return
 	super()
 	if leaving != "":
 		return
@@ -509,6 +522,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 			if walls.has(side): d.side = side
 	else:
 		d.face = 0.0
+		if t == 100: d.face = atan2(-DIRS[int(d.dir)].x, -DIRS[int(d.dir)].y)      # the goddess (219 / 220): she glides BACK along her direction, so she looks the other way, into the room (user 2026-12-25)
 
 func _add_fighter(base: String, e: Dictionary) -> void:
 	var t := int(e.type)
@@ -693,9 +707,16 @@ func _update_label() -> void:
 
 
 # ---- scenes ------------------------------------------------------------------------------------------------------------
+func _friday_near() -> bool:               # she waits at the door and he means her: close by from every side, a little farther when he looks roughly her way (user 2026-12-25: X did nothing, he had to look at her exactly, but she hovers above and beside the door)
+	if fly_mode != "hover" or waits_at == Vector3.INF or hover_at != waits_at or carry_act != "" or not grounded: return false
+	var to := Vector2(waits_at.x - pos.x, waits_at.y - pos.y)
+	if not _chest_ahead().is_empty() or absf(waits_at.z - pos.z) > 70.0: return false
+	return to.length() < 44.0 or to.length() < 90.0 and to.normalized().dot(Vector2(sin(facing), cos(facing))) > 0.2
+
 func _try_talk() -> void:                  # a tablet; Prospero (180): his story comes once, after it the bears mend the bridge and Fara is carried off (CSA_0008: scripts 11, 12)
-	if fly_mode == "hover" and waits_at != Vector3.INF and hover_at == waits_at and carry_act == "" and Vector2(waits_at.x - pos.x, waits_at.y - pos.y).length() < 72.0 and Vector2(waits_at.x - pos.x, waits_at.y - pos.y).normalized().dot(Vector2(sin(facing), cos(facing))) > 0.5:      # she hovers beside the door, beyond the torches: near her and looking at her
+	if _friday_near():      # she hovers beside the door
 		var who: String = names["friday"].get("en", "Friday") if names.has("friday") else "Friday"      # she waits at the door he came in by: a talk says why (user 2026-12-25: 'frecher Remark, dass er ohne sie lost waere'); our own lines
+		facing = atan2(waits_at.x - pos.x, waits_at.y - pos.y)
 		texts["FRI_DOOR1"] = {"t": who + ": So many doors! This is the way we came in."}
 		texts["FRI_DOOR2"] = {"t": who + ": What would you do without me, Nigel? Walk in circles till your boots fall off, I bet!"}
 		talk_npc = {}

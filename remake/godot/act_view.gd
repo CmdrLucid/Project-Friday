@@ -1,7 +1,7 @@
 extends Node3D
 # Test aid for acting.gd: one figure close up, still pictures of its face and gestures.  ACT_FILE = model below game/near, ACT_OUT = picture path, ACT_VIEW = yaw,height,distance, ACT_SHAPES = name=value,..  ACT_AT=x,y,z = the place in the middle of the picture, ACT_BONES=1 prints the skeleton
 func _ready() -> void:
-	var base := OS.get_environment("HOME").path_join(".landstalker_remake/assets/game/near")
+	var base: String = preload("res://where.gd").assets().path_join("game/near")
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
 	var path := base.path_join(OS.get_environment("ACT_FILE"))

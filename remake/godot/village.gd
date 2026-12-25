@@ -49,13 +49,11 @@ func _ready() -> void:
 		_arrive(Vector2(104, 356), Vector2(1, 0), 10)
 
 func _intro_here() -> bool:                # built on this machine? (tools/outdoor_room.py 148, dungeon_room.py 149 .. 169)
-	var a := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if a == "": a = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var a: String = preload("res://where.gd").assets()
 	return ["outdoor_ground/Out148.glb", "dungeon_rooms/Dun149_Floor.glb", "dungeon_rooms/Dun169_Floor.glb", "nole_things/Raft.glb"].all(func(f): return FileAccess.file_exists(a.path_join(f)))
 
 func _film_here() -> bool:                 # the opening itself: intro.gd
-	var a := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if a == "": a = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var a: String = preload("res://where.gd").assets()
 	return ["rooms/intro.json", "intro_stages/Jypta_Out.glb", "intro_stages/Jypta_Deep.glb", "intro_stages/Jypta_Vault.glb", "outdoor_ground/Out142.glb"].all(func(f): return FileAccess.file_exists(a.path_join(f)))
 
 func _setup_npcs(base: String, cells_path: String) -> void:

@@ -5,7 +5,7 @@ The original: entity dialogue index -> speaker list of the room (RoomDialogueTab
 bits 0..12 what to do, $2000 = last word, $4000 = the box is cleared.  Taken is the FIRST visit: the first entry of every stage list, flags not set.
 read(rom, room) -> {dialogue index: {"lines": [...], "yes": [...], "no": [...], "again": [...], "item": id, "odd": note}}; shop(rom, room) -> the entry of ShopTable (texts, price factors)"""
 import json, os, struct, sys
-ROM = os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
+ROM = os.environ.get("R_ROM") or os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
 ROOMS, CHARS, SCRIPT, MSG0 = 0x256D6, 0x25B0E, 0x277F6, 0x4D
 
 class Talk:

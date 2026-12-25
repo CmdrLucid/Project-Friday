@@ -202,9 +202,7 @@ func _ready() -> void:
 	world.scale = Vector3.ONE / CELL
 	add_child(world)
 	_build_ground()
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if base == "":
-		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var base: String = preload("res://where.gd").assets()
 	var missing := []
 	# LANDSTALKER_GODOT_SQUARE selects the square (1), fence, rock or bank preview.
 	var square := OS.get_environment("LANDSTALKER_GODOT_SQUARE")
@@ -319,7 +317,7 @@ func _load_glb(path: String) -> Node3D:
 		push_warning("missing model: " + path)
 		return null
 	var cdir := _cache_dir()
-	var key := CACHE_V + path.replace(OS.get_environment("HOME"), "").replace("/", "_").replace(".glb", ".scn")
+	var key := CACHE_V + path.replace(preload("res://where.gd").assets(), "/.landstalker_remake/assets").replace(preload("res://where.gd").home(), "").replace("/", "_").replace(":", "").replace(".glb", ".scn")
 	var cpath := cdir + "/" + key
 	if FileAccess.file_exists(cpath) and FileAccess.get_modified_time(cpath) >= FileAccess.get_modified_time(path):
 		var ps := ResourceLoader.load(cpath, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
@@ -354,7 +352,7 @@ var _cache_clean := false
 func _cache_dir() -> String:
 	var cdir := OS.get_environment("LANDSTALKER_GODOT_CACHE")      # test aid: a cache folder of its own (empty = ~/.landstalker_remake/godot_cache)
 	if cdir == "":
-		cdir = OS.get_environment("HOME") + "/.landstalker_remake/godot_cache"
+		cdir = preload("res://where.gd").data().path_join("godot_cache")
 	DirAccess.make_dir_recursive_absolute(cdir + "/tex")
 	if not _cache_clean:
 		_cache_clean = true

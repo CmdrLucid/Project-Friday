@@ -423,8 +423,7 @@ static func _flower(old: StandardMaterial3D, tall: float) -> ShaderMaterial:
 static var heights := {}
 static func _height(name: String) -> Texture2D:
 	if not heights.has(name):
-		var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-		var f := (base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("dungeon_rooms/%s_h.png" % name)
+		var f: String = preload("res://where.gd").assets().path_join("dungeon_rooms/%s_h.png" % name)
 		heights[name] = null
 		if FileAccess.file_exists(f):
 			var img := Image.load_from_file(f)

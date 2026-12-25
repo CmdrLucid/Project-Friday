@@ -20,8 +20,7 @@ func _path(n: int) -> String:          # dungeon.gd: its own
 	return _out_path(n)
 
 func _out_path(n: int) -> String:
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	return (base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("rooms/out%d.json" % n)
+	return preload("res://where.gd").assets().path_join("rooms/out%d.json" % n)
 
 func _built(n: int) -> bool:
 	if not FileAccess.file_exists(_out_path(n)):

@@ -4,27 +4,33 @@
 How: the recompiled game runs headless with the effects muted (LANDSTALKER_VOL_SFX=0), a save is loaded by an input script, the test aid LANDSTALKER_WARP puts Nigel into a quiet room where the piece plays,
 LANDSTALKER_WAV captures the output.  Then the loop is measured: the shift at which the recording equals itself; the file holds the start of the piece + one round, loop points in samples.
 Which piece a room plays: LoadRoomMusic $0029E8: RoomMusicLUT $002A32 [room music byte & $1F]; the shrines (0..30, 174..182) = 1 -> $03 SND_MusicCave.
-Needs R_SAVE (a .srm with a game in slot 1) and R_KEYS (input script that loads it), default: the pair used in the tests."""
+Needs only the built game and the ROM: the save and the keys that load it are our own (player_game.py; R_SAVE / R_KEYS set others).  R_JOBS recordings at once (default: half the processor cores), ONLY=1,2 = just these pieces."""
 # R_OWN_SONGS=1 records with the own songs of the Mods folder (LANDSTALKER_MUSICMOD); default 0 = the original music, as a player gets it (user 2026-12-25)
-import json, os, subprocess, sys, wave
+import json, os, sys, wave
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "landstalker"); ROM = os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
-K = os.path.expanduser("~/Project-Friday-Test/lktest/schreine/arbeit/klassik/"); SAVE, KEYS = os.environ.get("R_SAVE", K + "test.srm"), os.environ.get("R_KEYS", K + "laden.txt"); OUT = os.path.expanduser("~/.landstalker_remake/assets/music"); RATE = 44100
+import player_game as G
+OUT = os.path.join(G.ASSETS, "music"); RATE = 44100
 # sound id -> warp (game cells = cells of our maps + 12): a room without enemies; behind "|" bytes of RAM set before (LANDSTALKER_POKE frame:address:or:and): Gumi plays $23 until flag 2.5 (Fara is free) is set, then $24
 PLACES = {3: "10:28.0,28.0,2", 0x13: "424:37.0,22.0,0", 0x21: "597:27.0,30.0,0", 0x23: "606:19.0,20.0,0|860:FF1002:00:DF", 0x24: "606:19.0,20.0,0|860:FF1002:20:FF", 0x25: "73:21.0,28.0,0"}      # $25 the castle
+LONG = {0x13: 30000}      # pieces whose round is longer than a third of 16000 pictures ($13: 208.5 s)
 ONCE = {0x2C}      # has an end (83 s, as long as Ludwig's 18 rounds at the piano): cut from where it begins to where it is silent, no round; found 2026-12-24 (looked silent because the search for a round starts later)
-SCENE = {0x2C: 0, 0x16: 0, 0x28: 0}      # pieces that only scenes play (the pianist at the banquet, Kayla, Friday at night): a copy of the ROM in the scratch folder plays them in room 73 instead of the castle's own (RoomMusicLUT entry 0)
+SCENE = {0x2C: 0, 0x16: 0, 0x28: 0, 0x01: 0, 0x02: 0}      # pieces that only scenes play (the pianist at the banquet, Kayla, Friday at night) and the towns ($01) and dungeons ($02), whose rooms are not quiet: a copy of the ROM in the scratch folder plays them in room 73 instead of the castle's own (RoomMusicLUT entry 0)
 
 def record(place, frames, tmp, sid=0):
-    place, _, poke = place.partition("|")
-    env = dict(os.environ, LANDSTALKER_MUSICMOD=os.environ.get("R_OWN_SONGS", "0"), LANDSTALKER_SAVE=tmp + ".srm", GENRECOMP_INPUTSCRIPT=KEYS, LANDSTALKER_WARP=place, LANDSTALKER_VOL_SFX="0", LANDSTALKER_VOL_MUSIC="100", LANDSTALKER_WAV=tmp)
-    if poke: env["LANDSTALKER_POKE"] = poke
-    open(tmp + ".srm", "wb").write(open(SAVE, "rb").read())
-    rom = ROM
-    if sid in SCENE: rom = tmp + ".md"; b = bytearray(open(ROM, "rb").read()); b[0x2A32 + SCENE[sid]] = sid; open(rom, "wb").write(b)
-    log = subprocess.run([os.path.join(ROOT, "build", "landstalker"), "--headless", "--frames", str(frames), rom], env=env, capture_output=True, text=True, errors="replace"); room = place.split(":")[0]
-    if ("-> room %s " % room) not in log.stdout + log.stderr: sys.exit("game_music: the warp to room %s did not happen" % room)
-    w = wave.open(tmp); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).copy(); os.remove(tmp); os.remove(tmp + ".srm"); [os.remove(tmp + ".md") for _ in (1,) if os.path.exists(tmp + ".md")]; return a
+    place, _, poke = place.partition("|"); save, keys, rom = tmp + ".srm", tmp + ".keys", G.ROM
+    if os.environ.get("R_SAVE"): open(save, "wb").write(open(os.environ["R_SAVE"], "rb").read())
+    else: G.blank_save(save)
+    open(keys, "w").write(open(os.environ["R_KEYS"]).read() if os.environ.get("R_KEYS") else G.LOAD_KEYS); more = dict(LANDSTALKER_WARP=place, LANDSTALKER_VOL_SFX=0, LANDSTALKER_VOL_MUSIC=100, LANDSTALKER_WAV=tmp)
+    if poke: more["LANDSTALKER_POKE"] = poke
+    if sid in SCENE: rom = tmp + ".md"; b = bytearray(open(G.ROM, "rb").read()); b[0x2A32 + SCENE[sid]] = sid; open(rom, "wb").write(b)
+    try:
+        log = G.run(frames, G.env(save, keys, **more), rom); room = place.split(":")[0]
+        if ("-> room %s " % room) not in log: raise SystemExit("game_music: the warp to room %s did not happen" % room)
+        w = wave.open(tmp); return np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).copy()
+    finally:
+        for q in (tmp, save, keys, tmp + ".md"):
+            if os.path.exists(q): os.remove(q)
 def period(a):
     """length of one round in samples: best shift of a stretch from the middle, coarse on the loudness curve, then to the sample"""
     m = a.astype(np.float64).mean(1); n = len(m); ref0 = n // 3; L = 12 * RATE; h = 64; e = m[:n // h * h].reshape(-1, h); c = e.mean(1); r = c[ref0 // h:(ref0 + L) // h]; r = r - r.mean(); N = 1 << (len(c) + len(r)).bit_length()
@@ -34,8 +40,10 @@ def period(a):
     return max(score) + (best,)
 def main():
     places = {k: v for k, v in {**PLACES, **{q: PLACES[0x25] for q in SCENE}}.items() if not os.environ.get("ONLY") or str(k) in os.environ["ONLY"].split(",")}; places.update({int(a.split("=")[0], 0): a.split("=")[1] for a in sys.argv[1:]}); os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, "music.json"); book = json.load(open(p)) if os.path.exists(p) else {}
+    jobs = int(os.environ.get("R_JOBS", 0)) or max(1, (os.cpu_count() or 2) // 2); pool = ThreadPoolExecutor(jobs); print("game_music: %d pieces, %d at once, each about 2 minutes" % (len(places), jobs), flush=True)
+    takes = {sid: pool.submit(record, place, int(os.environ.get("R_FRAMES", LONG.get(sid, 16000))), os.path.join(OUT, "tmp%d.wav" % sid), sid) for sid, place in places.items()}
     for sid, place in places.items():
-        print("game_music: $%02X recorded in %s (about 2 minutes) ..." % (sid, place), flush=True); a = record(place, int(os.environ.get("R_FRAMES", 16000)), os.path.join(OUT, "tmp.wav"), sid); fr = RATE / 60; start = int((920 if sid in ONCE else 980) * fr); a = a[start:]; loud = np.nonzero(np.abs(a).max(1) > 60)[0][0]; a = a[loud:]
+        a = takes.pop(sid).result(); print("game_music: $%02X recorded in %s" % (sid, place), flush=True); fr = RATE / 60; start = int((920 if sid in ONCE else 980) * fr); a = a[start:]; loud = np.nonzero(np.abs(a).max(1) > 60)[0][0]; a = a[loud:]
         if sid in ONCE:
             end = np.nonzero(np.abs(a).max(1) > 30)[0][-1] + RATE // 2; out = a[:end].astype(np.float64); out[:1300] *= np.linspace(0, 1, 1300)[:, None]; out = (out * min(26000 / max(np.abs(out).max(), 1), 4.0)).astype(np.int16)
             with wave.open(os.path.join(OUT, "%d.wav" % sid), "wb") as o: o.setnchannels(2); o.setsampwidth(2); o.setframerate(RATE); o.writeframes(out.tobytes())

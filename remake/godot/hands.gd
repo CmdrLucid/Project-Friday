@@ -38,6 +38,7 @@ var heaps: Array = []
 var puff: Node3D
 
 # ---- chests ------------------------------------------------------------------------------------------------------------
+const SAME_CHEST := {51: 50}          # 208 is 207 without the water; the original counts its chest as another one (EkeEke twice), here it is the same chest (user 2026-12-25)
 func _add_chest(d: Dictionary, content: int, nr: int) -> void:
 	var item: String = CONTENT.get(content, "gold" if GOLDS.has(content) else "")
 	var parts := []
@@ -46,6 +47,7 @@ func _add_chest(d: Dictionary, content: int, nr: int) -> void:
 		parts.append(n if n else Node3D.new())
 	var c := Chest.new()
 	world.add_child(c)
+	nr = SAME_CHEST.get(nr, nr)
 	var key := "shrine/%d" % nr           # the number of the chest in the whole game (ChestContents $09EABE)
 	var was: String = journey.get("chests", {}).get(key, "")
 	c.setup(parts[0], parts[1], parts[2], item, was == "empty", was == "open")

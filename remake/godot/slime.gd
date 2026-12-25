@@ -163,7 +163,7 @@ var view := OS.get_environment("SLIME_VIEW")
 var actors: Array[Dictionary] = []
 
 func _slime(kind: int, at: Vector3, turn: float) -> Dictionary:
-	var n := _load_glb(OS.get_environment("HOME") + "/.landstalker_remake/assets/game/near/slime/Slime.glb")
+	var n := _load_glb(preload("res://where.gd").assets() + "/game/near/slime/Slime.glb")
 	var seen := dress(n, kind)
 	n.position = at
 	n.rotation_degrees.y = turn
@@ -254,7 +254,7 @@ func _ready() -> void:
 		_slime(60, Vector3(-46, 0, 2), 50)
 		_slime(61, Vector3(-6, 0, 0), 50)
 		_slime(130, Vector3(29, 0, 4), 30)
-		var nigel := _model(OS.get_environment("HOME") + "/.landstalker_remake/assets", {"file": "nigel_study/shoulder02/Nigel.glb"})
+		var nigel := _model(preload("res://where.gd").assets(), {"file": "nigel_study/shoulder02/Nigel.glb"})
 		if nigel:
 			nigel.position = Vector3(60, 0, -4)
 			nigel.rotation_degrees.y = -25
@@ -266,7 +266,7 @@ func _ready() -> void:
 	elif view == "fight":
 		vp.size = Vector2i(900, 520)
 		_slime(int(OS.get_environment("SLIME_KIND")) if OS.get_environment("SLIME_KIND") != "" else 61, Vector3(10, 0, 0), -90)
-		var nigel := _model(OS.get_environment("HOME") + "/.landstalker_remake/assets", {"file": "nigel_study/shoulder02/Nigel.glb"})
+		var nigel := _model(preload("res://where.gd").assets(), {"file": "nigel_study/shoulder02/Nigel.glb"})
 		nigel.position = Vector3(-16, 0, 0)
 		nigel.rotation_degrees.y = 90
 		world.add_child(nigel)

@@ -606,8 +606,7 @@ func _stage() -> int:
 
 func _story_of(room: int) -> Dictionary:
 	if story_book == null:
-		var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-		var f := (base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("rooms/story.json")
+		var f: String = preload("res://where.gd").assets().path_join("rooms/story.json")
 		story_book = JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else {}
 		for a in AREAS:                       # the areas have files of their own (story_rooms.py --area)
 			var g := f.get_base_dir().path_join("story_%s.json" % a)

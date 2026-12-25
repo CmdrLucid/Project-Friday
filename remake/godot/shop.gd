@@ -91,9 +91,7 @@ func _ready() -> void:
 		return
 	deals = DEALS.duplicate()
 	deals.merge(spec.shop.get("deals", {}), true)
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if base == "":
-		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var base: String = preload("res://where.gd").assets()
 	for e in spec.shop.wares:
 		if journey.get("bought", []).has(_ware_key(e)):
 			continue
@@ -129,8 +127,7 @@ func _ready() -> void:
 	greeted = not (journey.get("from", "").begins_with("massan") or journey.get("from", "").begins_with("out"))       # only when he comes in from outside
 
 func _assets() -> String:
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	return base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	return preload("res://where.gd").assets()
 
 func _setup_lifts() -> void:
 	upper["Throw"] = _upper_tracks("Throw")
@@ -637,7 +634,7 @@ func _home(w: Dictionary) -> void:
 	_place_ware(w)
 
 func _show_map() -> void:
-	var img := Image.load_from_file(OS.get_environment("HOME") + "/.landstalker_remake/assets/massan_items/Map_face.png")
+	var img := Image.load_from_file(preload("res://where.gd").assets() + "/massan_items/Map_face.png")
 	if img == null:
 		_home(deal_ware)
 		return

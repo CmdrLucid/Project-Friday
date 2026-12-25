@@ -57,8 +57,7 @@ var to_room := 0                      # the room behind the stairs he is taking
 const Areas := preload("res://areas.gd")
 var to_dun := -1                      # a room of the inside maps (dungeon.gd) he goes into
 func _rooms() -> String:
-	var b := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	return (b if b != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets").path_join("rooms")
+	return preload("res://where.gd").assets().path_join("rooms")
 var chests: Array = []
 var taking: Chest = null
 var hush := 0                         # passes the room music stays quiet for the piece of the chest
@@ -657,9 +656,7 @@ func _ready() -> void:
 	world.scale = Vector3.ONE / CELL
 	add_child(world)
 	_build_light()
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	if base == "":
-		base = OS.get_environment("HOME") + "/.landstalker_remake/assets"
+	var base: String = preload("res://where.gd").assets()
 	var missing := _build_room(base)
 	if spec.has("view"): _build_view(base)
 	var cells_path := base.path_join("rooms/room%d_cells.json" % number)

@@ -227,8 +227,7 @@ func _wear(what: String) -> void:
 		return
 	var bones: Skeleton3D = skel
 	var chest := bones.find_bone("Body") if bones else -1
-	var base := OS.get_environment("LANDSTALKER_REMAKE_ASSETS")
-	var n := _model(base if base != "" else OS.get_environment("HOME") + "/.landstalker_remake/assets", {"file": ARMOURS[what].file})
+	var n := _model(preload("res://where.gd").assets(), {"file": ARMOURS[what].file})
 	if leather == null or chest < 0 or n == null:
 		push_warning("armour: the figure has no leather harness or chest bone, or the model is missing")
 		return

@@ -12,7 +12,7 @@ import roomdata as rd, romrender, roomgraph, room_talk, outdoor_room
 from town_rooms_data import R as ROOMS
 import castle_rooms_data as castle      # Mercator castle: rooms of any outline, several floors
 ROOMS = {**ROOMS, **castle.R}
-ROM = os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md"); ROMB = open(ROM, "rb").read(); w16 = lambda a: ROMB[a] << 8 | ROMB[a + 1]; OUT = os.path.join(HERE, "..", "godot", "rooms"); _c = {}
+ROM = os.environ.get("R_ROM") or os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md"); ROMB = open(ROM, "rb").read(); w16 = lambda a: ROMB[a] << 8 | ROMB[a + 1]; OUT = os.path.join(HERE, "..", "godot", "rooms"); _c = {}
 T = {  # name: (room, x0, y0, x1, y1 in the picture, model, how)   how: W / N = on that wall, T = stands on something, F = on the floor
  "note_N": (616, 144, 67, 152, 78, "massan_deco/Paper_Note", "N"), "note_W": (616, 56, 67, 64, 78, "massan_deco/Paper_Note", "W"), "big_N": (668, 281, 121, 295, 142, "room_things/Note_Framed", "N"), "big_W": (668, 153, 146, 167, 166, "room_things/Note_Framed", "W"),
  "red_W": (695, 73, 82, 87, 102, "room_things/Note_Framed_Red", "W"), "red_N": (615, 184, 82, 199, 102, "room_things/Note_Framed_Red", "N"), "vent_W": (616, 72, 50, 88, 64, "room_things/Vent_Strip", "W"), "vent_N": (616, 104, 41, 120, 56, "room_things/Vent_Strip", "N"),
