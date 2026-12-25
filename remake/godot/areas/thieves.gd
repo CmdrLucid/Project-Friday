@@ -216,13 +216,14 @@ func _update_raft() -> void:
 # ---- programs: what acts.gd does not know --------------------------------------------------------------------------------
 func _run(d: Dictionary) -> void:
 	var prog: Array = d.script if d.has("script") else d.get("prog", [])
+	if d.pc < prog.size() and prog[d.pc][0] == "GoTo" and prog[int(prog[d.pc][1])][0] in ["FollowNoJump", "FollowJump"]:      # else acts.gd jumps there and passes over the command it does not know: the balls aimed at him only once (user 2026-12-25)
+		d.pc = int(prog[d.pc][1])
 	if d.pc < prog.size():
 		var c: Array = prog[d.pc]
 		if c[0] in ["FollowNoJump", "FollowJump"] and d.kind == "thing":      # EB_FollowPlayer: turns to him along the longer side and goes so many passes
 			if d.left < 0.0:
-				var to := Vector2(pos.x - d.pos.x, pos.y - d.pos.y)
-				d.dir = (1 if to.x > 0.0 else 3) if absf(to.x) > absf(to.y) else (2 if to.y > 0.0 else 0)
-				d.left = float(c[1])
+				d.left = maxf(float(c[1]) - 1.0, 1.0)      # the count is taken down before the step
+				_choose_way(d)
 			var part := minf(TEMPO, d.left)
 			var v: Vector3 = Vector3(DIRS[d.dir].x, DIRS[d.dir].y, 0) * d.speed * part
 			if _shift(d, v): _roll(d, v)
@@ -231,12 +232,53 @@ func _run(d: Dictionary) -> void:
 				d.left = -1.0
 				d.pc += 1
 			return
+		if c[0] == "MoveUntilCollision" and number == 204 and d.type in [19, 73]:      # Nigel is a wall for them like any other: they turn off, they do not wait for him
+			if _free_for(d, d.pos + Vector3(DIRS[d.dir].x, DIRS[d.dir].y, 0) * d.speed * TEMPO) == "nigel":
+				if d.foe: _hurt(d)
+				d.jam = 0
+				d.pc += 1
+				return
 		if c[0] == "MoveNoClip" and d.type == 53 and _rides(d):      # the raft takes him along
 			var before: Vector3 = d.pos
 			super(d)
 			pos += d.pos - before
 			return
 	super(d)
+
+# EB_FollowPlayerNoJump $018340 / EB_MoveToTargetPosition $018360, read in the original and compared with it frame by frame (room 204, 2026-12-25).  He goes on along the axis he looks along while that brings him nearer,
+# else he turns to the other axis; within 15 units on both axes he wants AWAY.  Something low before him (a board that has come up, a step) makes him wait, only something high makes him turn.
+func _choose_way(d: Dictionary) -> void:
+	var dx := int(roundf(d.pos.x)) - int(roundf(pos.x))
+	var dy := int(roundf(d.pos.y)) - int(roundf(pos.y))
+	var x := -1 if dx == 0 else 3 if dx > 0 else 1      # the way nearer to him on each axis, -1 = he is there
+	var y := -1 if dy == 0 else 0 if dy > 0 else 2
+	if absi(dx) & 255 <= 15 and absi(dy) & 255 <= 15:
+		if x >= 0: x = (x + 2) % 4
+		if y >= 0: y = (y + 2) % 4
+	var now := int(d.dir)
+	var ahead := x if now % 2 == 1 else y
+	var other := y if now % 2 == 1 else x
+	var ways := []
+	var waits := true                        # a low thing before the FIRST way: he stays as he is
+	if ahead == now:
+		if other < 0: other = 2 if now % 2 == 1 else 3
+		ways = [now, other, (other + 2) % 4, (now + 2) % 4]
+	elif ahead < 0:
+		if other < 0: return
+		ways = [other, now, (other + 2) % 4, (now + 2) % 4]
+	else:
+		waits = false
+		if other < 0: other = (0 if now % 2 == 1 else 1) + 2 * (randi() % 2)
+		ways = [other, now, (now + 2) % 4, (other + 2) % 4]
+	for k in ways.size():
+		d.dir = ways[k]
+		var to := Vector3(DIRS[d.dir].x, DIRS[d.dir].y, 0) * maxf(d.speed * TEMPO, 0.5)
+		var hit := _free_for(d, d.pos + to)
+		if hit == "": return
+		if k == 0 and waits:
+			if hit == "thing" and blocker.pos.z + blocker.tall - d.pos.z <= 16.0: return
+			var c = _cell_top(d.pos.x + DIRS[d.dir].x * (d.half + 2.0), d.pos.y + DIRS[d.dir].y * (d.half + 2.0))
+			if hit == "wall" and c != null and c > d.pos.z and c - d.pos.z <= 16.0: return
 
 func _add_thing(base: String, e: Dictionary) -> void:
 	super(base, e)
@@ -289,11 +331,18 @@ func _try_talk() -> void:
 	super()
 	if talk_mode == "" and _body_ahead(): _tell({}, {"lines": ["0138"]})
 
+# A switch is down from the moment a ball TOUCHES it until it has left it (TA_01 $010FBA: the thing that carries the ball); where the ball still lies on a board as well, the board carries it.
+# Measured in the running original, room 204: pressed / let go 14.5 beside its middle.  Before, only in the very middle: the boards came up too late and fell too early, the balls ran on (user 2026-12-25).
+const TOUCH := 14.5
+func _lies_on(o: Dictionary, d: Dictionary) -> bool:
+	var under := func(q: Dictionary) -> bool: return absf(o.pos.x - q.pos.x) < TOUCH and absf(o.pos.y - q.pos.y) < TOUCH and absf(o.pos.z - q.pos.z - q.tall) < 1.5
+	return under.call(d) and not things.any(func(q): return q.type == 21 and q.on and under.call(q))
+
 # ---- conditions (ProcessTriggerAction, triggeractions.asm; there the map begins at 12) -------------------------------------
 func _condition(n: int, d: Dictionary) -> bool:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	match n:
-		1, 30: if d.type in [84, 85] and things.any(func(o): return o.type in [19, 73] and o.on and absf(o.pos.x - d.pos.x) < 4.0 and absf(o.pos.y - d.pos.y) < 4.0 and absf(o.pos.z - d.pos.z - d.tall) < 1.5): return n == 1      # 204: a ball rolls onto it
+		1, 30: if d.type in [84, 85] and things.any(func(o): return o.type in [19, 73] and o.on and _lies_on(o, d)): return n == 1      # 204: a ball rolls onto it
 		19: return c.y <= 20
 		20: return c.x in [40, 41] and grounded and slot.has(7) and _rides(slot[7] if not slot[7].gone else slot[5]) and absf(pos.y - 352.0) < 8.0
 		21: return grounded and vel.length() < 0.1
