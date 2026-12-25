@@ -22,6 +22,8 @@ def sea(x0, y0, x1, y1, z):
     s = 2.0; L = 128 * s; return [["harbour_ground/Sea_128.glb", x0 + L * (i + .5), y0 + L * (j + .5), z, 0, s] for i in range(math.ceil((x1 - x0) / L)) for j in range(math.ceil((y1 - y0) / L))]
 def save(n, **k):
     out = dict(talk={}, houses=[], room=n, ground_of=n, inner=[0, 1, 0, 1], ground=[], items=[], exits=[], people=[], foes=[], town=True, moat=False, world=None, music=rd.load(F.ROM, n)["planes"][1]["music"] & 0x7F, bridge=[], extra_cells=[], docks=True, baked=[]); out.update(k)
+    import rooms as _rooms
+    if not _rooms.may_write(n): return out
     json.dump(out, open(A + "out%d.json" % n, "w")); print("dock_room %d: %d cells of ground, %d baked pieces, %d things, %d people, music %d, exits %s" % (n, len(out["ground"]), len(out["baked"]), len(out["items"]), len(out["people"]), out["music"], [(e["to"], e["at"]) for e in out["exits"]]))
 
 def docks():

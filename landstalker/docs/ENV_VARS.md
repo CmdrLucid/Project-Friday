@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (630)
+## Environment variables (631)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -470,7 +470,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_RECURSOR` (tools/modws/roomed.c) - LANDSTALKER_RECURSOR=0: the editor cursor moves the old way (up = straight up on screen)
 - `LANDSTALKER_REFILL_AT` (tools/patch_warp.py) - static long lk_refill_at = -1; /* LANDSTALKER_REFILL_AT=frame: reload the margin / full-height strips once (test: do holes at rest vanish?) */ [docs: DEBUGGING, HANDOFF, LESSONS, WIDESCREEN_CASES]
 - `LANDSTALKER_REMAKE` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
-- `LANDSTALKER_REMAKE_ASSETS` (remake/tools/dock_room.py, remake/tools/dungeon_room.py, remake/tools/find_barred.py, remake/tools/game_figures.py +7) - castle_rooms) from ~/.landstalker_remake/assets (or LANDSTALKER_REMAKE_ASSETS) to OUT/<folder>/, [docs: HANDOFF]
+- `LANDSTALKER_REMAKE_ASSETS` (remake/tools/dock_room.py, remake/tools/dungeon_room.py, remake/tools/find_barred.py, remake/tools/game_figures.py +8) - castle_rooms) from ~/.landstalker_remake/assets (or LANDSTALKER_REMAKE_ASSETS) to OUT/<folder>/, [docs: HANDOFF]
 - `LANDSTALKER_REMAKE_START` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_START = path of the starter of the 3D remake (default ../remake/start_remake.sh), 0 = title screen without the choice; LANDSTALKER_GODOT = the Godot program (default ~/.local/bin/godot) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_REPAD` **(test aid)** (tools/modws/roomed.c) - test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_REPLAN` **(test aid)** (tools/modws/roomed.c) - test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures
@@ -496,6 +496,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SEAM_LOG` (tools/patch_own.py) - LANDSTALKER_SEAM_LOG=1: per frame state of room changes (docs/STAGE3_INVENTORY.md S3.5) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_SEAM_TIMEFREE` **(test aid)** (tools/patch_own.py) - LANDSTALKER_SEAM_TIMEFREE=0: the load with emulated time (test aid) [docs: INDEX, LESSONS]
 - `LANDSTALKER_SEAM_WALK` **(test aid)** (tools/patch_own.py) - test aid: 0 = old way (Nigel arrives on the door's arrival cell) [docs: INDEX]
+- `LANDSTALKER_SEED` (remake/tools/rooms.py) - (remake/rooms), the ROM does not overwrite it; LANDSTALKER_SEED=1 or --seed seeds it again
 - `LANDSTALKER_SFXPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: 'F:N:file' = at emulated frame F the workshop's drop-down preview of file as effect N (hex), then the frame where it ends [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_SFX_NIGDBG` **(test aid)** (tools/patch_swordfx.py) - test aid: sword colour pixels of Nigel / of other sprites per swing frame [docs: INDEX]
 - `LANDSTALKER_SFX_SCRDBG` **(test aid)** (tools/patch_swordfx.py) - platform_frame_number(); /* test aid: LANDSTALKER_SFX_SCRDBG=frame prints the palette entries of the sprite pixels of that frame */ [docs: DEBUGGING, FORMATS, INDEX]

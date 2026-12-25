@@ -9,6 +9,8 @@ A = os.path.expanduser("~/.landstalker_remake/assets/rooms/")
 PINE, FLOWER = "massan_square/Pine.glb", "town_things/Flower_Patch.glb"
 def load(n): O.room(n); return json.load(open(A + "out%d.json" % n))
 def store(n, o, G, inner):
+    import rooms as _rooms
+    if not _rooms.may_write(n): return
     o["ground"] = [[x, y, *v] for (x, y), v in sorted(G.items())]; o["inner"] = inner; json.dump(o, open(A + "out%d.json" % n, "w")); K = [v[0] for v in G.values()]; print("thieves_out %d: %s, %d things, exits %s" % (n, {k: K.count(k) for k in set(K)}, len(o["items"]), [(e["to"], e["at"]) for e in o["exits"]]))
 def pier():
     O.EXTRA[183] = dict(gap="w"); o = load(183); G0 = {(c[0], c[1]): [c[2], c[3]] for c in o["ground"]}; C = O.rd.load(O.ROM, 183)["cells"]; G = {}; rnd = random.Random(183)

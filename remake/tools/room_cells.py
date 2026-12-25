@@ -27,8 +27,9 @@ def room_entities(rom, room):
     return out
 
 def main():
-    room = int(sys.argv[1]) if len(sys.argv) > 1 else 592
-    rom = sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
+    args = [a for a in sys.argv[1:] if a != "--seed"]
+    room = int(args[0]) if args else 592
+    rom = args[1] if len(args) > 1 else os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
     print(f"room_cells: reading room {room} from {rom}")
     R = rd.classify(rd.load(rom, room))
     cls = {}
@@ -47,6 +48,8 @@ def main():
                entities=room_entities(R["rom"], room))
     path = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), f"rooms/room{room}_cells.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    import rooms as _rooms
+    if not _rooms.may_write(room, "room%d_cells.json"): return
     with open(path, "w") as f:
         json.dump(out, f)
     print(f"room_cells: {len(cells)} cells, {len(out['doors'])} doors -> {path}")
