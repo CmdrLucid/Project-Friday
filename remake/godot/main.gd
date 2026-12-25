@@ -39,6 +39,28 @@ var dragging := false
 var detail_mode := OS.get_environment("LANDSTALKER_GODOT_DETAIL")
 var detail_pairs: Array[Dictionary] = []
 var prop_scenes: Dictionary = {}
+static var kept := {}                  # models that stay in memory from one place to the next (the landscape: crossing into the neighbouring room must not stop the picture), path -> PackedScene
+static var keep := false                # route.gd: on while he walks in a landscape
+const KEEP_MOST := 90
+static var warming := 0
+func _warm(path: String) -> void:      # reads a model beside the game (a thread) into `kept`; only what is in the cache already
+	if kept.has(path) or not FileAccess.file_exists(path): return
+	var cpath := _cache_dir() + "/" + _cache_key(path)
+	if not FileAccess.file_exists(cpath) or FileAccess.get_modified_time(cpath) < FileAccess.get_modified_time(path): return
+	kept[path] = null
+	warming += 1
+	jobs_[path] = WorkerThreadPool.add_task(func(): _warmed.call_deferred(path, ResourceLoader.load(cpath, "", ResourceLoader.CACHE_MODE_IGNORE)))
+static var jobs_ := {}
+static func _warmed(path: String, ps: PackedScene) -> void:
+	warming -= 1
+	WorkerThreadPool.wait_for_task_completion(jobs_[path])
+	jobs_.erase(path)
+	kept.erase(path)
+	if ps != null: _keep(path, ps)
+static func _keep(path: String, ps: PackedScene) -> void:
+	if not keep: return
+	if kept.size() >= KEEP_MOST: kept.erase(kept.keys()[0])
+	kept[path] = ps
 
 const SHRUB := "massan_square/Shrub.glb"
 
@@ -309,6 +331,7 @@ func _parse_shot() -> void:
 func _load_glb(path: String) -> Node3D:
 	# Repeated props share their mesh and texture even on the first import.
 	var reusable := path.contains("/massan_square/")
+	if kept.get(path) != null: return kept[path].instantiate()
 	if prop_scenes.has(path):
 		return prop_scenes[path].instantiate()
 	# a glb is read once and kept as a Godot scene in ~/.landstalker_remake/godot_cache;
@@ -317,11 +340,11 @@ func _load_glb(path: String) -> Node3D:
 		push_warning("missing model: " + path)
 		return null
 	var cdir := _cache_dir()
-	var key := CACHE_V + path.replace(preload("res://where.gd").assets(), "/.landstalker_remake/assets").replace(preload("res://where.gd").home(), "").replace("/", "_").replace(":", "").replace(".glb", ".scn")
-	var cpath := cdir + "/" + key
+	var cpath := cdir + "/" + _cache_key(path)
 	if FileAccess.file_exists(cpath) and FileAccess.get_modified_time(cpath) >= FileAccess.get_modified_time(path):
 		var ps := ResourceLoader.load(cpath, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
 		if ps:
+			_keep(path, ps)
 			if reusable:
 				prop_scenes[path] = ps
 			return ps.instantiate() as Node3D
@@ -347,6 +370,8 @@ func _load_glb(path: String) -> Node3D:
 # Version of the cached scenes: v2 (2026-12-25) keeps every picture ONCE in godot_cache/tex (packed, without loss) and the scenes, packed as well, point to it.
 # Before, each scene carried its own unpacked copies (a 5 MB room became 35 to 42 MB; the folder had grown to 8.8 GB). Files of older versions are deleted once.
 const CACHE_V := "v2_"
+func _cache_key(path: String) -> String:
+	return CACHE_V + path.replace(preload("res://where.gd").assets(), "/.landstalker_remake/assets").replace(preload("res://where.gd").home(), "").replace("/", "_").replace(":", "").replace(".glb", ".scn")
 var _cache_clean := false
 
 func _cache_dir() -> String:

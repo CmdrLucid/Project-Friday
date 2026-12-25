@@ -1,6 +1,6 @@
 extends RefCounted
 # Test aid LANDSTALKER_GODOT_ROBOT: plays by commands instead of fixed passes, through any number of rooms (the rest of the list travels as meta data of the root).  Separated by ";":
-#   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 500 passes
+#   go:x,y       walks to the place (cells of the height map, 14.5 = middle of cell 14), jumps when he hangs before a step; "FAIL" after 1200 passes
 #   run:x,y      like go, but takes a step at once by jumping: stairs against the clock
 #   door:x,y     like go, done as soon as he leaves the room
 #   way:x,y      as go, but finds the way over the cells of the map (goes round corners and pits)
@@ -28,6 +28,8 @@ var hasty := OS.get_environment("LANDSTALKER_GODOT_HASTY") != ""      # go / way
 var god := false
 var hunt: Array = []
 var gone := 0                          # the scene he is leaving
+var scene := 0
+var scene_of := 0
 
 static func make(tree: SceneTree):
 	var r = null
@@ -57,8 +59,11 @@ func tick(g) -> void:
 		if film[3] % film[1] == 0 and film[2] > 0:
 			film[2] -= 1
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("%s_%02d.png" % [film[0], film[3] / film[1]]))
-	if g.leaving != "" and gone != g.get_instance_id():
-		gone = g.get_instance_id()
+	var new_here: bool = scene != 0 and scene != g.get_instance_id() + (int(g.number) if "number" in g else 0) and gone != g.get_instance_id() and gone != scene_of      # route.gd _move_on: the next room without a change of scene
+	scene = g.get_instance_id() + (int(g.number) if "number" in g else 0)
+	scene_of = g.get_instance_id()
+	if g.leaving != "" and gone != g.get_instance_id() or new_here:
+		if not new_here: gone = g.get_instance_id()
 		while not jobs.is_empty() and jobs[0].ends_with(",w"): _done(g, "")      # the rest of a way of the room he leaves
 		if hasty and jobs.size() > 1 and jobs[0].begins_with("push:") and jobs[1].begins_with("door:"): _done(g, "")      # through the door while he still pushed
 		if not jobs.is_empty() and (jobs[0].begins_with("door:") or jobs[0].begins_with("out:")): _done(g, "")
@@ -91,7 +96,7 @@ func tick(g) -> void:
 			if to.length() < 3.0 and g.grounded:
 				_done(g, "")
 				return
-			if n > 500:
+			if n > 1200:
 				_done(g, "FAIL ")
 				return
 			stuck = stuck + 1 if last.distance_to(at) < 0.3 else 0

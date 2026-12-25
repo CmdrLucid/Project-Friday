@@ -3,7 +3,7 @@ extends "res://massan.gd"
 # Everything moves as in the original, frame by frame: tools/intro_tracks.py wrote down where each figure stands (rooms/intro.json) and the sound (music/intro.wav); the clock of this film is the music.
 # Nigel moves with the game's own means since the user's first look (2026-12-24): hero, jump, sword over the legs, flap and tail of the pack and Friday's way out of it and in are massan.gd; one logic pass per frame of the original (_hero_pass).
 # Ours are the stages (recipes/intro_stages.py, tools/dock_room.py kalva), the camera, Friday's flights and the ride on the bird.   Any button twice (or held) skips.
-# Test aids: LANDSTALKER_GODOT_INTRO=frame starts there; LANDSTALKER_GODOT_FILM=name,every,count takes pictures.
+# Test aids: LANDSTALKER_GODOT_INTRO=frame starts there; LANDSTALKER_GODOT_FILM=name,every,count takes pictures (every = 3900:4000:4200 = just at these frames, named after them; in between nothing is drawn, so it is quick).
 const RATE := 60.0
 const DIR := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
 const CAST := {0: "nigel_study/charm01/Nigel.glb", 1: "old_man/OldMan.glb", 14: "massan_animals/Dog.glb", 11: "townsfolk/Man_Red.glb", 12: "townsfolk/Woman_Red.glb", 13: "townsfolk/Girl.glb", 79: "townsfolk/Woman_Brown.glb", 80: "townsfolk/Man_Brown.glb",
@@ -65,6 +65,7 @@ var glow: OmniLight3D                     # a little warm light goes with him th
 func _ready() -> void:
 	base = preload("res://where.gd").assets()
 	detail_mode = "near"
+	Kalva.prepare(base)
 	film = JSON.parse_string(FileAccess.get_file_as_string(base.path_join("rooms/intro.json")))
 	var lang: String = preload("res://where.gd").lang()
 	texts = JSON.parse_string(FileAccess.get_file_as_string(lang.path_join("en_tone.json"))).get("strings", {})
@@ -194,7 +195,9 @@ func _wood(trees: Array, middle: Vector2, near: float) -> void:
 
 # ---- the stages --------------------------------------------------------------------------------------------------------
 func _enter(s: Dictionary) -> void:
+	var clock := Time.get_ticks_msec()
 	room = int(s.room)
+	_leave_mainland()
 	if stage: stage.queue_free()
 	stage = Node3D.new()
 	add_child(stage)
@@ -282,14 +285,19 @@ func _enter(s: Dictionary) -> void:
 			_lamp(14 * 16, 32.5 * 16 + 20, 262, Color(1.0, 0.82, 0.45), 2.4, 6.0)
 		142:
 			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base.path_join("rooms/out142.json")))
-			_put("outdoor_ground/Out142.glb")
+			var land := Kalva.there(base)
+			var ground := _put("outdoor_ground/Out142.glb")
+			if land:
+				if ground: _bare(ground, ["town_grass", "town_blade"])
+				_mainland()
 			var trees := []
 			for i in d.items:
 				if str(i[0]).ends_with("Pine.glb") and (absf(i[1] - 454.4) + absf(i[2] - 484.8) < 2.0 or absf(i[1] - 444.8) + absf(i[2] - 504.0) < 2.0): continue      # these two would stand between the camera and the two who hide
 				if str(i[0]).ends_with("Pine.glb"): trees.append([i[1], i[2], i[3], i[4], i[5]])
 				else: _put(str(i[0]), i[1], i[2], i[3], i[4], i[5])
+			if land: trees = trees.filter(func(t): return not _on_lawn(d.ground, t))      # the block of cells full of pines was the wood; now there is a country
 			_wood(trees, Vector2(300, 280), 330.0)
-			_sea(-7000, -7000, 9000, 9000, 2.0, 8.0)
+			if not land: _sea(-7000, -7000, 9000, 9000, 2.0, 8.0)
 			for q in [[134, 244, 82], [256, 158, 104]]: _lamp(q[0], q[1], q[2], Color(1.0, 0.74, 0.42), 1.6, 5.0)      # lights in the two staircases
 		143: _sky_ride()
 	for w in s.who:
@@ -322,7 +330,84 @@ func _enter(s: Dictionary) -> void:
 			mate.ap.play("Fly")
 			if _acts(FRI, mate.node): mate.ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	if room == 143 and bird.get("rider") and _acts(0, bird.rider): playing[0].seated = true
-	print("intro: room %d, %d figures, frame %d" % [room, actors.size(), int(f)])
+	print("intro: room %d, %d figures, frame %d, built in %d ms" % [room, actors.size(), int(f), Time.get_ticks_msec() - clock])
+
+# ---- the mainland round the harbour (142, user 2026-12-25): kalva.gd + tools/landscape_kalva.py ----
+const Kalva := preload("res://kalva.gd")
+var kalva: Node3D
+var home: MeshInstance3D                  # the mainland behind the bird (143)
+var before := {}                          # settings of the other rooms, given back when the town is left
+func _on_lawn(cells: Array, t: Array) -> bool:
+	if lawn.is_empty():
+		for c in cells: if c[2] == "g": lawn[Vector2i(int(c[0]), int(c[1]))] = true
+	return lawn.has(Vector2i(floori(t[0] / 16.0), floori(t[1] / 16.0)))
+var lawn := {}
+
+func _bare(n: Node3D, without: Array) -> void:      # the same model without some of its surfaces
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var own := ArrayMesh.new()
+		for i in m.mesh.get_surface_count():
+			var mat: Material = m.get_active_material(i)
+			if (m.mesh.surface_get_material(i).resource_name if m.mesh.surface_get_material(i) else "") in without: continue
+			own.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.mesh.surface_get_arrays(i))
+			own.surface_set_material(own.get_surface_count() - 1, mat)
+		for i in m.get_surface_override_material_count(): m.set_surface_override_material(i, null)
+		m.mesh = own
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # 60000 triangles that threw one shadow, that of the mole: a box does it (kalva.gd)
+
+# the painted sky is only seen: what shines back on figures and stone stays the plain sky the film was lit with
+const OLD_LIGHT := """
+	if (AT_CUBEMAP_PASS) {
+		float up = 1.0 - acos(clamp(d.y, -1.0, 1.0)) / (PI * 0.5);
+		col = up >= 0.0 ? mix(vec3(0.507, 0.730, 0.888), vec3(0.047, 0.214, 0.638), clamp(1.0 - pow(1.0 - up, 6.667), 0.0, 1.0)) : mix(vec3(0.233, 0.448, 0.638), vec3(0.022, 0.133, 0.296), clamp(1.0 - pow(1.0 + up, 50.0), 0.0, 1.0));
+	}
+"""
+func _mainland() -> void:
+	kalva = Kalva.new()
+	stage.add_child(kalva)
+	kalva.build(base, self)
+	var we: WorldEnvironment = find_children("*", "WorldEnvironment", false, false)[0]
+	before = {"dark": env.ssao_intensity, "blur": we.camera_attributes, "sky": env.sky.sky_material, "far": cam.far, "split": [sun.directional_shadow_mode, sun.directional_shadow_split_1, sun.directional_shadow_max_distance], "haze": env.fog_aerial_perspective, "msaa": get_viewport().msaa_3d}
+	we.camera_attributes = null               # the haze does it; the rest as route.gd _lighter
+	cam.far = 1500.0
+	env.fog_light_color = Color(0.66, 0.79, 0.95)
+	env.fog_density = 0.0022
+	env.fog_aerial_perspective = 0.35
+	var sky := ShaderMaterial.new()
+	sky.shader = Shader.new()
+	sky.shader.code = SKY_SHADER.replace("	COLOR = col;", OLD_LIGHT + "	COLOR = col;").replace("TIME", "40.0")      # clouds that stand: moving ones would have the light of the sky reckoned anew in every picture
+	env.sky.sky_material = sky
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, true, 0.5, 2, 30, 70)
+	RenderingServer.directional_shadow_atlas_set_size(4096, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+	get_viewport().msaa_3d = Viewport.MSAA_2X
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_split_1 = 0.38
+	sun.directional_shadow_max_distance = 46.0
+
+func _leave_mainland() -> void:           # everything as the other rooms want it
+	if kalva == null: return
+	kalva.leave()
+	kalva = null
+	if not is_inside_tree(): return
+	var we: WorldEnvironment = find_children("*", "WorldEnvironment", false, false)[0]
+	we.camera_attributes = before.blur
+	env.ssao_enabled = true
+	env.ssao_intensity = before.dark
+	env.sky.sky_material = before.sky
+	env.fog_aerial_perspective = before.haze
+	cam.far = before.far
+	sun.directional_shadow_mode = before.split[0]
+	sun.directional_shadow_split_1 = before.split[1]
+	sun.directional_shadow_max_distance = before.split[2]
+	get_viewport().msaa_3d = before.msaa
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50, 300)
+	RenderingServer.directional_shadow_atlas_set_size(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size"), true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"))
+
+func _exit_tree() -> void:                # also when it is skipped in the middle of the town
+	_leave_mainland()
+	Kalva.forget()
 
 func _lamp(x: float, y: float, z: float, col: Color, power: float, far: float) -> void:
 	var l := OmniLight3D.new()
@@ -989,7 +1074,14 @@ func _who(i: int) -> Dictionary:
 # ---- the flight (143) ---------------------------------------------------------------------------------------------------
 const SEA_LOW := -900.0                   # so high that the shape of the island can be seen: the bay and Mercator look towards him (island map of the original, user 2026-12-24)
 func _sky_ride() -> void:
-	_sea(-14000, -14000, 14000, 14000, SEA_LOW, 12.0)
+	_sea(-23000, -23000, 23000, 23000, SEA_LOW, 12.0)
+	cam.far = 1600.0                       # the sea went only half way to the horizon, a blue stripe lay between
+	home = null
+	if Kalva.there(base):                  # behind them the coast they come from, turned so that its sea lies ahead (user 2026-12-25: the landscape of the mainland)
+		home = Kalva.ready_things(base).far_all
+		stage.add_child(home)
+		home.scale = Vector3.ONE / CELL
+		home.rotation_degrees.y = 90.0
 	bird = {"node": _put("big_bird/Big_Bird.glb"), "rider": _put(CAST[0])}
 	for k in ["node", "rider"]:
 		var ap := _find_player(bird[k])
@@ -1131,6 +1223,7 @@ func _update_bird(dt: float) -> void:
 		c.position.z += dt * 20.0
 		if c.position.z > 60.0: c.position.z -= 210.0
 	if bird.island: bird.island.position = Vector3(22.0 - 0.8 * t, (SEA_LOW + 3.0) / CELL, -205.0 + 4.0 * t)
+	if home: home.position = Vector3(-40.0 - 0.8 * t, (SEA_LOW - 2.0) / CELL, 190.0 + 4.0 * t)
 	if bird.node_ap: bird.node_ap.speed_scale = 0.9 + 0.2 * sin(t * 0.7)
 	# from behind over his shoulder with the island ahead, then round his left side to the head of the bird
 	var k2 := smoothstep(4.5, 17.0, t)
@@ -1252,6 +1345,11 @@ func _process(dt: float) -> void:
 		_update_actors(dt)
 		if room == 143: _update_bird(dt)
 		else: _update_eye(dt)
+		if kalva:
+			kalva.look(cam)
+			var wide := smoothstep(11.5, 8.0, cam.global_position.distance_to(eye.get("aim", Vector3.ZERO) / CELL))      # the dark in the corners costs a quarter of a picture; from far away it is hardly to be seen
+			env.ssao_enabled = wide > 0.01
+			env.ssao_intensity = before.dark * wide
 		var up := 1.0 - smoothstep(0.0, 26.0, f - float(s.a)) if room != 139 else 1.0 - smoothstep(846.0, 890.0, f)
 		var down := smoothstep(float(s.b) - 22.0, float(s.b), f)
 		veil.color.a = clampf(maxf(maxf(up, down), ending), 0.0, 1.0)
@@ -1266,7 +1364,16 @@ func _process(dt: float) -> void:
 		ending += dt * 2.0
 		if player: player.volume_db -= dt * 40.0
 		if ending >= 1.2: _go_on()
-	if shoot.size() > 2:
+	if shoot.size() > 1 and str(shoot[1]).contains(":"):
+		var at := Array(str(shoot[1]).split(":")).map(func(q): return int(q))
+		RenderingServer.render_loop_enabled = at.any(func(q): return q >= int(f) and q - int(f) < 12)
+		if not at.any(func(q): return q >= int(f) and q - int(f) < 90): f += 5.0
+		if int(f) in at:
+			var now := int(f)
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s_%05d.png" % [shoot[0], now])
+			if now >= at.max(): get_tree().quit()
+	elif shoot.size() > 2:
 		var n := int(f - begin)
 		if n > 0 and n % int(shoot[1]) == 0:
 			shot_n += 1

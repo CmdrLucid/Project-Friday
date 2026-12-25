@@ -204,7 +204,8 @@ func _splash(at: Vector3) -> void:
 	mist.finished.connect(mist.queue_free)
 
 # The brook on the cliff the raft comes out of (ours: the original never shows the top)
-static func brook(r) -> void:
+static func brook(r, into: Node3D, by: Vector3) -> void:      # into = what it hangs under, by = where the room lies seen from the present one
+	var back := Vector3.ZERO if into == r.world else -(into.get_parent() as Node3D).position
 	for part in [[24.0, 320.35, "bank"], [16.5, 320.7, "flow_brook"]]:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -213,7 +214,7 @@ static func brook(r) -> void:
 			var x := 244.0 - 8.0 * i
 			var y := 400.0 + 13.0 * sin(i * 0.42) * smoothstep(1.0, 9.0, float(i))
 			var w: float = part[0] * (1.0 + 0.10 * sin(i * 1.7) * smoothstep(1.0, 5.0, float(i)))
-			rows.append([r._at(x, y - w, part[1]), r._at(x, y + w, part[1])])
+			rows.append([r._at(x + by.x, y - w + by.y, part[1] + by.z), r._at(x + by.x, y + w + by.y, part[1] + by.z)])
 		for i in 24:
 			for k in [[i, 0], [i, 1], [i + 1, 0], [i, 1], [i + 1, 1], [i + 1, 0]]:
 				st.set_normal(Vector3.UP)
@@ -229,7 +230,8 @@ static func brook(r) -> void:
 		m.mesh = st.commit()
 		var n := Node3D.new()
 		n.add_child(m)
-		r.world.add_child(n)
+		into.add_child(n)
+		n.position = back
 		if part[2] != "bank":
 			r.Flow.fit(n)
 			var deep := Shader.new()              # it lies on the lawn, there is no bed under it: as if it were deep, else it is nothing but foam
@@ -241,7 +243,7 @@ static func brook(r) -> void:
 	for q in [[50, 372, 1.1], [44, 392, 1.25], [40, 412, 1.15], [48, 432, 1.0], [66, 366, 0.85], [62, 446, 0.95], [82, 442, 0.8]]:      # it comes out of the wood
 		var t = r._model(r.assets_base, {"file": "massan_square/Pine.glb"})
 		if t:
-			r.world.add_child(t)
-			t.position = r._at(q[0], q[1], 320.0)
+			into.add_child(t)
+			t.position = r._at(q[0] + by.x, q[1] + by.y, 320.0 + by.z) + back
 			t.rotation.y = q[0]
 			t.scale = Vector3.ONE * q[2]

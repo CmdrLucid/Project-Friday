@@ -343,3 +343,5 @@ func _process(dt: float) -> void:
 		bone = skel.global_transform * (palms + skel.global_transform.basis.inverse() * (Vector3.UP * 0.75 / CELL))
 	carry.node.global_position = rest.lerp(bone, _carry_part())
 	carry.node.rotation.y = hero.rotation.y + (carry_turn * (1.0 - _carry_part()) if carry_act == "lift" else 0.0)
+
+func carry_free() -> bool: return carry.is_empty()      # he does not go over a border of rooms with a load

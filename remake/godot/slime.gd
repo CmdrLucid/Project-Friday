@@ -7,6 +7,7 @@ extends "res://main.gd"
 # toned to the painted world (a little warmer and less pure, the white one milky)
 const KINDS := {60: ["c4cac6", "5d6470"], 61: ["52a0dc", "1f459c"], 62: ["c08c40", "74390c"], 129: ["f4dc48", "d57c10"], 130: ["34b57e", "125c3c"], 131: ["9c48e0", "431698"]}
 
+static var floor_shaders := {}
 static func dress(model: Node3D, kind: int) -> MeshInstance3D:
 	# The shader replaces the plain material of the GLB, the two solid parts take the palette's colours.
 	var light := Color(KINDS[kind][0])
@@ -44,8 +45,10 @@ static func dress(model: Node3D, kind: int) -> MeshInstance3D:
 		quad.mesh = pm
 		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var fm := ShaderMaterial.new()
-		fm.shader = Shader.new()
-		fm.shader.code = FLOOR_SHADER % [part[4], "mix(vec3(1.0), tone, a * 0.78 * power)" if part[0] == "Contact" else "tone * a * a * power"]
+		if not floor_shaders.has(part[0]):      # built once: every new shader has to be translated for the graphics chip, a hitch
+			floor_shaders[part[0]] = Shader.new()
+			floor_shaders[part[0]].code = FLOOR_SHADER % [part[4], "mix(vec3(1.0), tone, a * 0.78 * power)" if part[0] == "Contact" else "tone * a * a * power"]
+		fm.shader = floor_shaders[part[0]]
 		fm.set_shader_parameter("tone", Vector3(part[3].r, part[3].g, part[3].b))
 		quad.material_override = fm
 		quad.set_meta("away", part[1])

@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1084
-  - 788 entries, newest at the END; the last 12: 1072 (2026-12-25, remake) Constants that are measure...; 1073 (2026-12-25, remake) He plays from ~/ProjectL w...; 1074 (2026-12-25, remake) A test that looks for the...; 1075 (2026-12-25, remake) A command handled in a chi...; 1076 (2026-12-25, remake) For behaviour of things re...; 1077 (2026-12-25, remake) Lay our items over the pic...; 1078 (2026-12-25, remake) The exported release progr...; 1079 (2026-12-25) Key scripts and pictures of the ti...; 1080 (2026-12-25, remake) Measure every setting of t...; 1081 (2026-12-25, remake) MultiMesh is drawn as a wh...; 1082 (2026-12-25, remake) A one line comment in a sh...; 1083 (2026-12-25, remake) Land beside a way: high in...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1090
+  - 794 entries, newest at the END; the last 12: 1078 (2026-12-25, remake) The exported release progr...; 1079 (2026-12-25) Key scripts and pictures of the ti...; 1080 (2026-12-25, remake) Measure every setting of t...; 1081 (2026-12-25, remake) MultiMesh is drawn as a wh...; 1082 (2026-12-25, remake) A one line comment in a sh...; 1083 (2026-12-25, remake) Land beside a way: high in...; 1084 (2026-12-25, remake) The heights in room<N>_cel...; 1085 (2026-12-25, remake) No change of scene = move...; 1086 (2026-12-25, remake) To find hitches print ever...; 1087 (2026-12-25, remake) A piece of ground that van...; 1088 (2026-12-25, remake) SMAA instead of MSAA is ch...; 1089 (2026-12-25, remake) A robot that gives up afte...
 
 <!-- /TOC -->
 
@@ -1081,3 +1081,9 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-25, remake) MultiMesh is drawn as a whole: split plants into tiles with an AABB of their own, else everything behind the camera is reckoned.
 - (2026-12-25, remake) A one line comment in a shader swallows a closing bracket on the same line; shader errors show only in the log (grep SHADER ERROR), the thing is just missing in the picture.
 - (2026-12-25, remake) Land beside a way: high in the north and west, low in the south east, else the camera of the game stands in the hill.
+- (2026-12-25, remake) The heights in room<N>_cells.json say where he STANDS (top of a bush, of a trunk), `ground` in out<N>.json is the ground. Looks are built from the room file, never from the cells.
+- (2026-12-25, remake) No change of scene = move the zero point, not the world: ORIGIN / FLOOR as variables, nothing in the picture moves, one physics pass. A picture kept on the screen while loading is no solution (the user saw through it at once).
+- (2026-12-25, remake) To find hitches print every picture over N ms with place and pass (LANDSTALKER_GODOT_HITCH), then mark times inside; parsing one more JSON file cost 24 ms, a new Shader per figure more. Standing still shows the noise of the measurement.
+- (2026-12-25, remake) A piece of ground that vanishes: its box (AABB) was reckoned from a resized picture whose size was no multiple of the tiles. Read the source directly.
+- (2026-12-25, remake) SMAA instead of MSAA is cheaper and takes away the bright rims round grass before water (water that reads the screen).
+- (2026-12-25, remake) A robot that gives up after a fixed time on a long straight way looks like a bug of the game; `pkill -f NAME` in a shell line that contains NAME kills itself.

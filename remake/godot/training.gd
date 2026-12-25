@@ -323,12 +323,18 @@ func _fighters() -> Array:
 func _targets() -> Array:
 	return foes.filter(func(d): return not _down(d))
 
+var stand_in: Node3D                   # route.gd: the picture of this enemy that already stands there becomes the enemy
+func _foe_model(path: String) -> Node3D:
+	var n := stand_in if stand_in != null else _load_glb(path)
+	stand_in = null
+	if n != null and n.get_parent() == null: world.add_child(n)
+	return n
+
 func _new_foe(base: String, kind: int, at: Vector3) -> void:
-	var n := _load_glb(base.path_join("game/near/slime/Slime.glb"))
+	var n := _foe_model(base.path_join("game/near/slime/Slime.glb"))
 	if n == null:
 		return
-	var seen := Slime.dress(n, kind)
-	world.add_child(n)
+	var seen: MeshInstance3D = n.get_meta("seen") if n.has_meta("seen") else Slime.dress(n, kind)
 	var ap := _find_player(n)
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var pop = Slime.Pop.new(kind, foes.size() + 3)

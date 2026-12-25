@@ -12,8 +12,18 @@ func _add_people(base: String) -> void:
 	super(base)
 	var k := 200                          # slots of our own, behind those of the original
 	for f in data.get("fixed", []):
-		_fix(base, f, k)
+		if on_the_way and f.kind == "chest": late.append(_fix.bind(base, f, k))      # one after the other in the next passes, their pictures stand there already
+		else: _fix(base, f, k)
 		k += 1
+	if scape != null:                     # a bush on the lawn he walks on stops him and carries him when he jumps onto it (user 2026-12-25); closed cells and those as high as the bush need nothing
+		k = 400
+		for q in scape.shrubs_near(Vector2(scape.off.x, scape.off.y) - Vector2(200, 200), Vector2(1400, 1400)):
+			var x: float = q[0] - scape.off.x
+			var y: float = q[1] - scape.off.y
+			var c = cells.get(Vector2i(floori(x / 16.0), floori(y / 16.0)))
+			if c == null or c[1] or absf(c[0] - (q[2] - scape.off.z)) > 6.0: continue
+			_fix(base, {"kind": "body", "at": [x, y, c[0]], "half": 6.0 * q[4], "tall": 16.0}, k)
+			k += 1
 
 func _fix(base: String, f: Dictionary, nr: int) -> void:
 	var p := Vector3(f.at[0], f.at[1], f.at[2])

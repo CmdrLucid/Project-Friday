@@ -1,5 +1,5 @@
 extends "res://outside.gd"
-# Outside of the thieves' hideout: 183 = the landing stage of Ryuma with the rafts (areas.gd OUT).  Facts and flags: remake/lib/areas/thieves.md.
+# The top script of all outdoor rooms (route.tscn; one scene for all since 2026-12-25, he walks from room to room without a change of scene).  Its own part = outside of the thieves' hideout: 183 = the landing stage of Ryuma with the rafts.  Facts and flags: remake/lib/areas/thieves.md.
 # Dexter bars the stage until the men of 622 send him (4.0).  Standing on the raft Friday asks (CSA_0016), it carries him into the cave (185) and back; once Kayla comes by raft with Ink and Wally (scenes 36 .. 39, flag 4.6).
 const LINES := {22: {"lines": ["0563"], "yes": ["0564"], "no": ["0565"]}, 220: {"lines": ["0560"], "yes": ["0561"], "no": ["0562"]}, 36: {"lines": ["0571"]}, 37: {"lines": ["0572", "0573", "0574"]}, 38: {"lines": ["0575", "0576", "0577"]}, 39: {"lines": ["0578"]}}
 const RAFT := 53
@@ -9,13 +9,8 @@ var after := Callable()
 var sails := 0                            # 1 = off to the cave
 var asked := false
 
-func _start_room() -> int:
-	name = "Route"
-	if get_tree().root.has_meta("journey"): return int(get_tree().root.get_meta("journey").get("out", 183))
-	return int(OS.get_environment("LANDSTALKER_GODOT_OUT")) if OS.get_environment("LANDSTALKER_GODOT_OUT") != "" else 183
-
 func _add_person(base: String, e: Dictionary) -> void:
-	if int(e.type) != RAFT:
+	if int(e.type) != RAFT or number != 183:
 		super(base, e)
 		return
 	var p := Vector3(e.x, e.y, e.z + LIFT)
@@ -30,6 +25,7 @@ func _add_person(base: String, e: Dictionary) -> void:
 
 func _setup_story(base: String, room: int) -> void:
 	super(base, room)
+	if number != 183: return
 	var back: bool = str(journey.get("from", "")).begins_with("dun")
 	_away(1 if back else 3)               # DoCustomRoomActions: only one raft is there, the one he comes with or the one that waits
 	for i in [5, 6, 7]:                    # Kayla, Ink and Wally stand on their raft
@@ -54,7 +50,7 @@ func _away(i: int) -> void:
 		if slot[i].has("node"): slot[i].node.visible = false
 
 func _arrive_here() -> void:
-	if str(journey.get("from", "")).begins_with("dun"):
+	if number == 183 and str(journey.get("from", "")).begins_with("dun"):
 		pos = Vector3(448, 72, 8)
 		prev_pos = pos
 		facing = 0.0
@@ -67,7 +63,7 @@ func _arrive_here() -> void:
 var on_raft := -1                         # the raft that carries him now
 
 func _condition(n: int, d: Dictionary) -> bool:
-	if true:
+	if number == 183:
 		var r := _raft_here()
 		match n:
 			18: return pos.z > 14.0 and grounded and not _on_raft(r)
@@ -77,6 +73,7 @@ func _condition(n: int, d: Dictionary) -> bool:
 	return super(n, d)
 
 func _raft_here() -> Dictionary:
+	if number != 183: return {}
 	for i in [1, 3]:
 		if slot.has(i) and slot[i].on: return slot[i]
 	return {}
@@ -114,6 +111,9 @@ func _next_message() -> void:
 		f.call()
 
 func _scene(n: int, d: Dictionary) -> void:
+	if number != 183:
+		super(n, d)
+		return
 	print("story: scene %d in %d" % [n, number])
 	match n:
 		25: pass
@@ -151,6 +151,9 @@ func _pack() -> Dictionary:
 var watch := false                       # the camera turns to Kayla's raft: it passes in the south, behind the back of the usual view
 var yaw_before := 1000.0
 func _process(dt: float) -> void:
+	if number != 183:
+		super(dt)
+		return
 	if yaw_before < 999.0 and slot.has(4):
 		var to := Vector2(slot[4].pos.x - pos.x, slot[4].pos.y - pos.y)
 		var want := rad_to_deg(atan2(-to.x, -to.y)) if watch or talk_mode != "" else yaw_before

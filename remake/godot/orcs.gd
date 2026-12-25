@@ -140,10 +140,9 @@ func _spawn_foes(base: String) -> void:
 		foes[0]["fall_at"] = int(t)
 
 func _new_orc(base: String, kind: int, at: Vector3) -> void:
-	var n := _load_glb(base.path_join("game/near/orc/%s.glb" % ORC_FILES[kind]))
+	var n := _foe_model(base.path_join("game/near/orc/%s.glb" % ORC_FILES[kind]))
 	if n == null:
 		return
-	world.add_child(n)
 	var ap := _find_player(n)
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var cloud := Cloud.new()

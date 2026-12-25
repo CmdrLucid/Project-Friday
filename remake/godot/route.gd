@@ -56,8 +56,12 @@ func _read_room() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(_path(number)))
 
 func _ready() -> void:
+	for v in OF_A_ROOM:
+		var w = get(v)
+		fresh[v] = w.duplicate() if w is Dictionary or w is Array else w
 	number = _start_room()
 	_read_room()
+	Kept.keep = Landscape.covers(number, preload("res://where.gd").assets())
 	super()
 	_setup_gate()
 	if shot.is_empty():
@@ -85,35 +89,97 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 
 # ---- the landscape (2026-12-25, trial: 438 439 610 183): landscape.gd + tools/landscape.py; the neighbours are seen where they lie, the sea goes on to the horizon ----
 const Landscape := preload("res://landscape.gd")
+const Kept := preload("res://main.gd")
 var scape = null
-const GROUND_OF_ROOM := ["Pine.glb", "Shrub.glb", "Church_Path.glb", "Sand_Small.glb"]      # what the landscape brings itself
+const GROUND_OF_ROOM := ["Rock_Shelf.glb", "Pine.glb", "Shrub.glb", "Church_Path.glb", "Sand_Small.glb"]      # what the landscape brings itself
 func _of_ground(file: String) -> bool: return GROUND_OF_ROOM.any(func(e): return file.ends_with(e))
 
 func _build_landscape() -> void:
+	if scape.ready_made():                 # it came along from the scene before
+		scape.take(self)
+		return
 	scape.build(self)
 	_sea_to_horizon(float(scape.info.sea) - scape.off.z)
+	for k in scape.info.rooms: _book(int(k))      # all maps are read now, none while he walks
 	for k in scape.info.rooms:
-		if int(k) == number: continue
-		var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(int(k))))
-		var to: Vector3 = scape.shift(int(k))
-		for i in d.items:
-			if _of_ground(str(i[0])): continue
-			var n := _model(assets_base, {"file": i[0]})
-			if n == null: continue
-			world.add_child(n)
-			n.position = _at(i[1] + to.x, i[2] + to.y, i[3] + to.z)
-			n.rotation_degrees.y = i[4]
-			n.scale = Vector3.ONE * float(i[5])
-			for m in n.find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			for l in n.find_children("*", "OmniLight3D", true, false): l.visible = false
+		if _far_off(int(k)) < SEEN: _fill_part(int(k))
+	scape._settle()
+
+# The things of one room (houses, signposts, bridges ..) stand in the land for good, whichever room he is in.  What the story has changed in them: `state`.
+func _near_file(f: String) -> String:
+	var p := assets_base.path_join("game/near").path_join(f)
+	return p if FileAccess.file_exists(p) else assets_base.path_join(f)
+
+func _state_of(n: int) -> bool: return _flag("0.0") if n == 425 else _flag("2.4") if n == 601 else true
+const SEEN := 5000.0                   # units: the things of rooms farther away than this are not there at all
+func _far_off(k: int) -> float:        # from the room he is in, roughly from its middle
+	var by: Vector3 = scape.shift(k)
+	return Vector2(by.x, by.y).length()
+
+func _items_of(k: int) -> Array:
+	var list: Array = _book(k).data.items.filter(func(i): return not _of_ground(str(i[0])))
+	if k == 601 and not _flag("2.4"):     # the way behind the tavern goes round the two guards: a fence there as long as they stand (_guarded), no wall that nobody sees
+		list.append(["massan_square/FenceB.glb", 452, 280, 96.0, 90.0, 1.0])
+	return list
+
+func _put_item(k: int, i: Array) -> void:
+	if not scape.parts.has(k): return
+	var things_: Node3D = scape.parts[k]
+	var to: Vector3 = scape.shift(k)
+	if k == 425 and not _flag("0.0") and str(i[0]).ends_with("Log_Bridge.glb"):
+		_broken_bridge(Vector2(i[1] + to.x, i[2] + to.y), things_)
+		return
+	var n := _model(assets_base, {"file": i[0]})
+	if n == null: return
+	things_.add_child(n)
+	n.position = _at(i[1] + to.x, i[2] + to.y, i[3] + to.z) - scape.root.position
+	n.rotation_degrees.y = i[4]
+	n.scale = Vector3.ONE * float(i[5])
+	for l in n.find_children("*", "OmniLight3D", true, false):
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 34.0
+		l.distance_fade_length = 10.0
+
+var to_put: Array = []                 # [room, thing] of rooms that come into sight while he walks: one every few passes, their models are read beside the game before
+func _tend_parts() -> void:            # after every border
+	for k_ in scape.info.rooms:
+		var k := int(k_)
+		var there: bool = scape.parts.has(k)
+		if there and _far_off(k) > SEEN * 1.15:
+			scape.parts[k].queue_free()
+			scape.parts.erase(k)
+			to_put = to_put.filter(func(e): return e[0] != k)
+		elif not there and _far_off(k) < SEEN:
+			_fill_part(k, true)
+
+func _put_slowly() -> void:
+	if to_put.is_empty() or warming > 0 or pass_no % 5 != 0: return
+	var e: Array = to_put.pop_front()
+	_put_item(e[0], e[1])
+
+func _fill_part(k: int, slowly := false) -> void:
+	if scape.parts.has(k): scape.parts[k].queue_free()
+	var things_ := Node3D.new()
+	scape.root.add_child(things_)
+	scape.parts[k] = things_
+	scape.states[k] = _state_of(k)
+	var to: Vector3 = scape.shift(k)
+	for i in _items_of(k):
+		if slowly:
+			_warm(_near_file(str(i[0])))
+			to_put.append([k, i])
+		else: _put_item(k, i)
+	if k == 426: Plunge.brook(self, things_, to)
 
 func _lighter() -> void:               # what costs much and is not seen in a wide landscape (measured 2026-12-25 in 439: 38 -> 60 pictures a second together with the grass in tiles)
 	for we in find_children("*", "WorldEnvironment", true, false): we.camera_attributes = null      # blur of the distance: the haze does it
 	dof = null
-	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50, 300)
+	# 2026-12-25, 451: MSAA 2x -> SMAA + 3 ms (and no white rims round the grass before water), no ambient occlusion + 2 ms (no difference to be seen out here), ground shader + 4 ms: 46 -> 69
 	RenderingServer.directional_shadow_atlas_set_size(4096, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
-	get_viewport().msaa_3d = Viewport.MSAA_2X
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
+	for we in find_children("*", "WorldEnvironment", true, false): we.environment.ssao_enabled = false
 	for l in find_children("*", "DirectionalLight3D", true, false):
 		l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		l.directional_shadow_split_1 = 0.38
@@ -124,9 +190,376 @@ func _heavier() -> void:               # back to the settings of the project for
 	RenderingServer.directional_shadow_atlas_set_size(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size"), true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"))
 	get_viewport().msaa_3d = ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")
+	get_viewport().screen_space_aa = ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa")
 
 func _exit_tree() -> void:
 	if scape != null: _heavier()
+
+func _going() -> void:                 # place.gd, right before the scene changes
+	if scape != null: scape.release()
+
+# ---- one land without borders (user 2026-12-25: 'es sollte einfach keinen Wechsel geben, das Ganze ist eine Landschaft') ----
+# The scene, Nigel, the camera, the land and all things in it stay as they are; only the counting moves on: number, data and cells of the room, the zero point (ORIGIN, FLOOR) and who lives there.
+# Everybody in the neighbouring rooms is there before (`folk`: pictures that stand and breathe); when he comes over, the living ones take their places one after the other, and those of the room behind him become pictures.
+# Whom he has beaten stays away until he has been two rooms further.
+static var books := {}                 # room -> {"data", "cells", "state"}, read once
+var go_on := 0                         # the room he is about to enter
+var folk := {}                         # room -> [{"nodes", "ap", "e", "foe", "k"}]
+var left_alive := {}                   # room -> numbers of the enemies that were still standing when he left
+var coming: Array = []                 # [number, entry] of the enemies that still have to take their places
+var beyond: Array = []                 # pictures still to be made: [room, entry, "foe" | "one" | "chest", number]
+var beyond_wait := 40
+static var songs := {}                 # piece -> [stream, loudness], loaded beside the game
+static var song_jobs := {}
+
+func _book(n: int) -> Dictionary:
+	if not books.has(n):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(n)))
+		books[n] = {"data": d}
+	if not books[n].has("cells") or books[n].state != _state_of(n):
+		books[n].state = _state_of(n)
+		books[n].cells = _cells_of(n, books[n].data)
+	return books[n]
+
+func _cells_of(n: int, d: Dictionary) -> Dictionary:
+	var out := {}
+	var cells_path := assets_base.path_join("rooms/room%d_cells.json" % n)
+	if FileAccess.file_exists(cells_path):
+		for c in JSON.parse_string(FileAccess.get_file_as_string(cells_path)).cells:
+			out[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, int(c[3]) != 0]
+	var broken := n == 425 and not _flag("0.0")
+	for c in d.get("extra_cells", []) if not broken else []:      # the mended bridge
+		out[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, false]
+	for c in d.get("soft", []):            # beds of flowers
+		out[Vector2i(int(c[0]), int(c[1]))] = [c[2] * 16.0, false]
+	for c in d.get("way", []):             # the path outside the map, up to where it leaves the lawn
+		var k := Vector2i(int(c[0]), int(c[1]))
+		if not out.has(k): out[k] = [c[2] * 16.0, false]
+	if scape != null and scape.has(n):     # the piece of way beyond the border as the neighbour has it: some passages of the original lie half a cell beside each other (450 / 448), he would stand on nothing after the border
+		var own: Array = scape.info.rooms[str(n)]
+		for e in d.exits:
+			if not scape.has(int(e.to)): continue
+			var other: Array = scape.info.rooms[str(int(e.to))]
+			if not books.has(int(e.to)): books[int(e.to)] = {"data": JSON.parse_string(FileAccess.get_file_as_string(_out_path(int(e.to))))}
+			for c in books[int(e.to)].data.get("way", []):
+				var k := Vector2i(int(c[0]) + roundi((other[0] - own[0]) / 16.0), int(c[1]) + roundi((other[1] - own[1]) / 16.0))
+				if not out.has(k): out[k] = [c[2] * 16.0 + other[2] - own[2], false]
+	return out
+
+func _over_the_border() -> int:        # the neighbouring room whose land he has just entered (8 units beyond the middle of the passage, so turning round on the spot does not count to and fro)
+	if scape == null or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held or not carry_free(): return 0
+	for e in data.exits:
+		if not scape.has(int(e.to)) or not _built(int(e.to)): continue
+		if (Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])).dot(Vector2(e.dir[0], e.dir[1])) > -8.0 or not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(14.0).has_point(Vector2(pos.x, pos.y)): continue
+		return int(e.to)
+	return 0
+
+func carry_free() -> bool: return true      # hands.gd
+
+func _physics_process(dt: float) -> void:
+	if go_on > 0:
+		_move_on(go_on)
+		go_on = 0
+	elif scape != null:
+		_settle_in()
+		_look_beyond()
+		_put_slowly()
+	super(dt)
+
+# what belongs to a room only, as it is before anything happens (taken from the scene before it is filled, _ready)
+const OF_A_ROOM := ["slot", "temp", "play", "play_jump", "story_room", "blocker", "walk_to", "cam_near", "cam_scene", "walk_face", "after_talk", "chests", "taking", "opened_now", "signs", "boards", "ladders", "rail",
+			"told", "to_out", "to_room", "stay", "to_dun", "which", "gate", "gate_t", "ways", "ways_at", "ways_z", "relief", "lock", "kayla_hidden", "after", "sails", "asked", "on_raft", "watch", "yaw_before"]
+var fresh := {}
+func _move_on(to: int) -> void:
+	var t := Time.get_ticks_usec()
+	var from := number
+	var by: Vector3 = scape.shift(to)
+	var flat := Vector2(by.x, by.y)
+	# who stays behind
+	var stay_: Array = []
+	var alive: Array = []
+	for d in foes:
+		if d.health > 0 and d.act != "Fall" and d.act != "Gone":
+			alive.append(int(d.get("k", -1)))
+			var nodes: Array = [d.node]
+			if d.has("buds"): nodes.append(d.buds)
+			stay_.append({"nodes": nodes, "ap": d.ap, "foe": true, "k": int(d.get("k", -1))})
+			d.ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+			_breathe(d.ap)
+		else:
+			d.node.queue_free()
+			if d.has("buds"): d.buds.queue_free()
+		for k in ["cloud", "pop"]: if d.has(k): d[k].queue_free()
+	for c in coming: alive.append(c[0])      # he only ran through
+	coming.clear()
+	left_alive[from] = alive
+	var kept_: Array = foes.map(func(d): return d.node)
+	for q in late: q.call()              # he ran through before all stood
+	late.clear()
+	for d in people + things:
+		if not d.has("node") or d.node == null or d.node in kept_: continue
+		kept_.append(d.node)
+		d.node.remove_meta("taken")
+		stay_.append({"nodes": [d.node], "ap": d.get("ap"), "foe": false, "k": -1, "chest": d.get("type", 0) == 18 and d.kind == "thing"})
+	for q in shots: if q.has("node"): q.node.queue_free()
+	folk[from] = folk.get(from, []) + stay_
+	# the next room
+	var t0 := Time.get_ticks_usec()
+	for v in fresh:
+		var w = fresh[v]
+		set(v, w.duplicate() if w is Dictionary or w is Array else w)
+	var t2 := Time.get_ticks_usec()
+	foes.clear()
+	people.clear()
+	things.clear()
+	npcs.clear()
+	shots.clear()
+	var before := _music_piece()
+	number = to
+	var b := _book(to)
+	data = b.data
+	cells = b.cells.duplicate()
+	journey.from = "out%d" % from
+	for k in ["ride", "bird", "at", "fall", "which"]: journey.erase(k)
+	ORIGIN -= flat
+	FLOOR += by.z
+	pos -= by
+	prev_pos -= by
+	cam_z -= by.z
+	lock_at -= by
+	dodge_at -= by
+	for g in bags: g.pos -= by
+	scape.off += by
+	armed = true
+	var t1 := Time.get_ticks_usec()
+	ready_ones.clear()                    # who stands there as a picture already becomes the person
+	for f in folk.get(to, []):
+		if not f.foe and f.get("file", "") != "" and is_instance_valid(f.nodes[0]):
+			if not ready_ones.has(f.file): ready_ones[f.file] = []
+			ready_ones[f.file].append(f.nodes[0])
+	on_the_way = true
+	late.clear()
+	_add_people(assets_base)
+	on_the_way = false
+	ready_ones.clear()
+	_setup_gate()
+	for f in folk.get(to, []).filter(func(f): return not f.foe and not f.get("chest", false)): _let_go(f)
+	var k := 0
+	for e in data.get("foes", []) if OS.get_environment("LANDSTALKER_GODOT_EMPTY") == "" else []:
+		if not left_alive.has(to) or k in left_alive[to]: coming.append([k, e])
+		k += 1
+	left_alive.erase(to)
+	folk[to] = folk.get(to, []).filter(func(f): return f.foe or f.get("chest", false))
+	for n in left_alive.keys():
+		if not _beside(n): left_alive.erase(n)
+	beyond.clear()
+	beyond_wait = 20
+	_tend_parts()
+	if _music_piece() != before: _change_song(before)
+	print("route: on into %d at (%.0f, %.0f), %.1f ms (behind %.1f, new %.1f, book %.1f, people %.1f)" % [number, pos.x, pos.y, (Time.get_ticks_usec() - t) / 1000.0, (t0 - t) / 1000.0, (t2 - t0) / 1000.0, (t1 - t2) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
+
+func _beside(n: int) -> bool: return n == number or data.exits.any(func(e): return int(e.to) == n)
+
+func _let_go(f: Dictionary) -> void:
+	for n in f.nodes: if is_instance_valid(n) and not n.has_meta("taken"): n.queue_free()
+
+var ready_ones := {}                   # file -> figures
+func _model(base: String, entry: Dictionary) -> Node3D:
+	if ready_ones.has(entry.file) and not ready_ones[entry.file].is_empty():
+		var n: Node3D = ready_ones[entry.file].pop_back()
+		n.get_parent().remove_child(n)
+		n.set_meta("taken", true)
+		n.visible = true
+		var ap := _find_player(n)
+		if ap: ap.active = true
+		return n
+	return super(base, entry)
+
+var on_the_way := false
+var late: Array = []                   # what is set up one after the other in the passes after a border (chests)
+func _settle_in() -> void:             # one enemy a pass takes his place, his picture goes in the same moment
+	if not late.is_empty() and pass_no % 3 == 0:
+		late.pop_front().call()
+		if late.is_empty():
+			for f in folk.get(number, []).filter(func(f): return f.get("chest", false)):
+				_let_go(f)
+				folk[number].erase(f)
+	if coming.is_empty() or pass_no % 2 == 1: return
+	var c: Array = coming.pop_front()
+	var was := {}
+	for f in folk.get(number, []):
+		if f.foe and f.k == c[0] and is_instance_valid(f.nodes[0]): was = f
+	var at := Vector3.INF
+	var face := 0.0
+	if not was.is_empty():
+		folk[number].erase(was)
+		at = was.nodes[0].position
+		face = was.nodes[0].rotation.y
+		was.nodes[0].visible = true
+		if was.ap != null: was.ap.active = true
+		if c[1][0] in ["slime", "orc"] or not BUDS.has(int(c[1][1])): stand_in = was.nodes[0]
+		else: _let_go(was)                 # mushrooms: the picture is only the three buds
+	_spawn_foe(assets_base, c[1], c[0])
+	stand_in = null
+	if at != Vector3.INF and not foes.is_empty() and foes[-1].k == c[0] and foes[-1].act != "Asleep" and _cell_top(at.x + ORIGIN.x, at.z + ORIGIN.y) != null:      # where he stood when he was left
+		foes[-1].pos = Vector3(at.x + ORIGIN.x, at.z + ORIGIN.y, at.y - FLOOR)
+		foes[-1].prev = foes[-1].pos
+		foes[-1].face = face
+
+# Who is about in the rooms next to his: seen from here, they stand where he will meet them.  One after the other while he walks, which also brings their models into memory.
+func _look_beyond() -> void:
+	if pass_no % 20 == 0: _wake_beyond()
+	if beyond_wait > 0:
+		beyond_wait -= 1
+		if beyond_wait > 0 or OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "": return
+		for n in folk.keys():
+			if _beside(n) or n == number: continue
+			for f in folk[n]: _let_go(f)
+			folk.erase(n)
+		for e in data.exits:
+			var to := int(e.to)
+			if not scape.has(to) or not _built(to): continue
+			beyond.append([to, null, "book", 0])
+			if folk.has(to): continue
+			folk[to] = []
+			var d: Dictionary = _book(to).data
+			var k := 0
+			for f in d.get("foes", []):
+				if not left_alive.has(to) or k in left_alive[to]: beyond.append([to, f, "foe", k])
+				k += 1
+			if _story_of(to if to != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603).is_empty():
+				for f in d.get("people", []): beyond.append([to, f, "one", -1])
+			else: beyond.append([to, null, "story", -1])
+			for f in d.get("fixed", []): if f.kind == "chest": beyond.append([to, f, "chest", -1])
+		return
+	if beyond.is_empty() or pass_no % 9 != 0: return
+	var b: Array = beyond.pop_front()
+	var to: int = b[0]
+	if b[2] == "book":
+		if scape.parts.has(to) and scape.states.get(to, true) != _state_of(to): _fill_part(to)
+		var d: Dictionary = _book(to).data
+		_fetch_song(_next_piece(to))
+		for f in d.get("foes", []):
+			_warm(assets_base.path_join("game/near/slime/Slime.glb" if f[0] == "slime" else "game/near/orc/%s.glb" % ORC_FILES[int(f[1])] if f[0] == "orc" else "game/near/%s" % f[0]))
+			if BUDS.has(int(f[1])): _warm(_near_file("mushroom_buds/Buds_%s.glb" % BUDS[int(f[1])]))
+		for f in d.get("people", []): _warm(_near_file(f[0]))
+		return
+	if warming > 0:                        # first all models are in memory
+		beyond.push_front(b)
+		return
+	var by: Vector3 = scape.shift(to)
+	if b[2] == "story":
+		_story_beyond(to, by)
+		return
+	var e = b[1]
+	if b[2] == "one": _picture(to, _model(assets_base, {"file": e[0]}), Vector3(e[1], e[2], e[3]) + by, float(e[4]), false, -1, str(e[0]))
+	elif b[2] == "chest":
+		var n := _model(assets_base, {"file": "massan_household/Chest.glb"})
+		var lid := _model(assets_base, {"file": "massan_household/Chest_Lid.glb"})
+		if n == null or lid == null: return
+		var both := Node3D.new()
+		var known: String = journey.get("chests", {}).get("shrine/%d" % int(f_nr(e)), "")
+		both.set_script(Chest_)
+		world.add_child(both)
+		both.setup(n, lid, Node3D.new(), "", known == "empty" or int(e.content) == 63, known == "open")
+		_picture(to, both, Vector3(e.at[0], e.at[1], e.at[2]) + by, PI / 2 if int(e.get("dir", 0)) % 2 else 0.0, false, -1)
+		folk[to][-1].chest = true
+	else:
+		var n: Node3D
+		if e[0] == "slime":
+			n = _load_glb(assets_base.path_join("game/near/slime/Slime.glb"))
+			if n: n.set_meta("seen", Slime.dress(n, int(e[1])))
+		elif e[0] == "orc": n = _load_glb(assets_base.path_join("game/near/orc/%s.glb" % ORC_FILES[int(e[1])]))
+		elif BUDS.has(int(e[1])):
+			_load_glb(assets_base.path_join("game/near/%s" % e[0])).free()      # into memory
+			n = _model(assets_base, {"file": "mushroom_buds/Buds_%s.glb" % BUDS[int(e[1])]})
+		else: n = _load_glb(assets_base.path_join("game/near/%s" % e[0]))
+		_picture(to, n, Vector3(e[2], e[3], e[4]) + by, float(e[5]), true, b[3])
+
+const Chest_ := preload("res://chest.gd")
+func f_nr(e: Dictionary) -> int: return int(e.nr)
+
+func _story_beyond(to: int, by: Vector3) -> void:      # the people of a room with a program stand where it begins
+	var s := _story_of(to if to != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603)
+	var gone := {}
+	for h in s.hide: if _hidden_by(h): gone[int(h[0])] = true
+	for t in s.things:
+		if gone.has(int(t.i)) or not PEOPLE.has(int(t.type)) or PEOPLE[int(t.type)][0] == "": continue
+		beyond.push_front([to, [PEOPLE[int(t.type)][0], t.x, t.y, t.z, [PI, PI / 2, 0.0, -PI / 2][int(t.dir) % 4]], "one", -1])
+	for e in _book(to).data.get("people", []):      # the others, unless the story hides or plays them
+		var out := false
+		for k in s.spots:
+			if absf(e[1] - s.spots[k][0]) < 9.0 and absf(e[2] - s.spots[k][1]) < 9.0 and (gone.has(int(k)) or s.things.any(func(t): return int(t.i) == int(k))): out = true
+		if not out: beyond.push_front([to, e, "one", -1])
+
+func _picture(room: int, n: Node3D, at: Vector3, face: float, foe: bool, k: int, file := "") -> void:
+	if n == null: return
+	if n.get_parent() == null: world.add_child(n)
+	n.position = _at(at.x, at.y, at.z)
+	n.rotation.y = face
+	var ap := _find_player(n)
+	if ap != null: _breathe(ap)
+	folk[room].append({"nodes": [n], "ap": ap, "foe": foe, "k": k, "file": file})
+
+func _breathe(ap: AnimationPlayer) -> void:
+	for c in ["Stand", "Idle", "Crawl"]:
+		if ap.has_animation(c):
+			ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+			ap.play(c, 0.2)
+			ap.seek(dice.randf() * ap.get_animation(c).length, true)
+			return
+
+func _wake_beyond() -> void:           # only who is near enough to be seen moves and is drawn
+	for n in folk:
+		for f in folk[n]:
+			if not is_instance_valid(f.nodes[0]): continue
+			var near: bool = f.nodes[0].position.distance_to(hero.position) < 50.0 * 16.0
+			if n != number: f.nodes[0].visible = near and not (f.nodes.size() > 1 and f.nodes[1].visible)
+			if f.ap != null and is_instance_valid(f.ap): f.ap.active = near and not cam.is_position_behind(f.nodes[0].global_position)
+
+func _next_piece(n: int) -> String:
+	var own := number
+	var d = data
+	number = n
+	data = _book(n).data
+	var p := _music_piece()
+	number = own
+	data = d
+	return p
+
+func _fetch_song(p: String) -> void:   # read beside the game: a piece is some megabytes
+	if songs.has(p) or song_jobs.has(p) or shot.has("file"): return
+	var base := assets_base
+	song_jobs[p] = WorkerThreadPool.add_task(func(): _put_song.call_deferred(p, _song(base, p)))
+static func _put_song(p: String, s: Array) -> void:
+	songs[p] = s
+	WorkerThreadPool.wait_for_task_completion(song_jobs[p])
+	song_jobs.erase(p)
+
+func _change_song(_before: String) -> void:      # the old piece dies away, then the new one begins
+	var p := _music_piece()
+	var old := music
+	music = null
+	if old != null:
+		var tw := create_tween()
+		tw.tween_property(old, "volume_db", -46.0, 0.9)
+		tw.tween_callback(old.queue_free)
+	_fetch_song(p)
+	var wait := create_tween()
+	wait.tween_interval(0.8)
+	wait.tween_callback(_start_song.bind(p))
+func _start_song(p: String) -> void:
+	if p != _music_piece() or music != null: return
+	if not songs.has(p):
+		if song_jobs.has(p): get_tree().create_timer(0.3).timeout.connect(_start_song.bind(p))
+		return
+	if songs[p].is_empty(): return
+	music = AudioStreamPlayer.new()
+	music.stream = songs[p][0]
+	music.volume_db = songs[p][1]
+	music_db = songs[p][1]
+	add_child(music)
+	music.play()
 
 func _haze(we: WorldEnvironment) -> void:      # far hills turn to the colour of the air
 	var e := we.environment
@@ -143,17 +576,24 @@ func _sea_to_horizon(z: float) -> void:      # one water plane, the shader of th
 	for m: MeshInstance3D in from.find_children("*", "MeshInstance3D", true, false):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-			st.set_normal(Vector3.UP)
-			st.set_uv(Vector2(0.5, 0.5))
-			st.add_vertex(Vector3(q.x * 9000.0, 0, q.y * 9000.0))
+		var many := 72
+		var mid: Vector2 = Vector2(scape.info.x + scape.info.w * scape.info.res / 2.0, scape.info.y + scape.info.h * scape.info.res / 2.0) - Vector2(scape.off.x, scape.off.y)
+		var half: Vector2 = Vector2(scape.info.w, scape.info.h) * scape.info.res / 2.0 + Vector2(6600, 6600)
+		for y in many:
+			for x in many:
+				for q in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+					var p: Vector2 = mid + ((Vector2(x, y) + q) / many * 2.0 - Vector2.ONE) * half
+					st.set_normal(Vector3.UP)
+					st.set_uv(Vector2(0.5, 0.5))
+					st.add_vertex(Vector3(p.x, 0, p.y))
 		var n := MeshInstance3D.new()
 		n.mesh = st.commit()
 		var blue := (m.get_active_material(0) as ShaderMaterial).duplicate() as ShaderMaterial      # the strong blue the coast of Ryuma had (flow_moat), with the swell of the open sea
-		for c in [["deep_c", Color(0.03, 0.15, 0.48)], ["mid_c", Color(0.07, 0.29, 0.70)], ["swell_c", Color(0.10, 0.36, 0.76)], ["glint_c", Color(0.45, 0.76, 1.0)], ["calm", 0.6]]: blue.set_shader_parameter(c[0], c[1])
+		for c in [["deep_c", Color(0.03, 0.15, 0.48)], ["mid_c", Color(0.07, 0.29, 0.70)], ["swell_c", Color(0.10, 0.36, 0.76)], ["glint_c", Color(0.45, 0.76, 1.0)], ["calm", 0.6], ["level", scape.common.level], ["level_box", scape.level_box], ["level_base", float(scape.info.sea)]]: blue.set_shader_parameter(c[0], c[1])
 		n.material_override = blue
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		world.add_child(n)
+		scape.root.add_child(n)
+		scape.mats.append(blue)
 		n.position = _at(0, 0, z)
 		break
 	from.queue_free()
@@ -161,18 +601,8 @@ func _sea_to_horizon(z: float) -> void:      # one water plane, the shader of th
 func _build_training() -> Array:
 	scape = Landscape.of(number, assets_base)
 	Slime.sunny = true
-	var cells_path := assets_base.path_join("rooms/room%d_cells.json" % number)
-	if FileAccess.file_exists(cells_path):
-		for c in JSON.parse_string(FileAccess.get_file_as_string(cells_path)).cells:
-			cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, int(c[3]) != 0]
+	cells = _book(number).cells.duplicate()
 	var broken := number == 425 and not _flag("0.0")
-	for c in data.get("extra_cells", []) if not broken else []:      # the mended bridge
-		cells[Vector2i(int(c[0]), int(c[1]))] = [int(c[2]) * 16.0, false]
-	for c in data.get("soft", []):            # beds of flowers
-		cells[Vector2i(int(c[0]), int(c[1]))] = [c[2] * 16.0, false]
-	for c in data.get("way", []):             # the path outside the map, up to where it leaves the lawn
-		var k := Vector2i(int(c[0]), int(c[1]))
-		if not cells.has(k): cells[k] = [c[2] * 16.0, false]
 	_build_ground()                    # far below: what one sees between the trees of the ring
 	(world.get_child(world.get_child_count() - 1) as Node3D).position.y = FLOOR - 34.0
 	if data.get("docks", false):       # open sea to the horizon: the plate would shine through it
@@ -184,13 +614,12 @@ func _build_training() -> Array:
 		_build_landscape()
 		for we in find_children("*", "WorldEnvironment", true, false): _haze(we)
 		_lighter()
-	for i in data.items:
-		if scape != null and _of_ground(str(i[0])): continue
+	for i in data.items if scape == null else []:
 		if broken and str(i[0]).ends_with("Log_Bridge.glb"):
-			_broken_bridge(Vector2(i[1], i[2]))
+			_broken_bridge(Vector2(i[1], i[2]), world)
 			continue
 		items.append({"file": i[0], "at": Vector2(i[1], i[2]), "low": float(i[3]), "yaw": float(i[4]), "size": float(i[5]), "pos": (Vector2(i[1], i[2]) - ORIGIN) / CELL, "height": (FLOOR + i[3]) / CELL})
-	if number == 601 and not _flag("2.4"):     # the way behind the tavern goes round the two guards: a fence there as long as they stand (_guarded), no wall that nobody sees
+	if scape == null and number == 601 and not _flag("2.4"):     # the way behind the tavern goes round the two guards: a fence there as long as they stand (_guarded), no wall that nobody sees
 		items.append({"file": "massan_square/FenceB.glb", "at": Vector2(452, 280), "low": 96.0, "yaw": 90.0, "size": 1.0, "pos": (Vector2(452, 280) - ORIGIN) / CELL, "height": (FLOOR + 96.0) / CELL})
 	# trees on a high cliff throw no shadow: the cliff itself throws none, so single spots without a tree lay on the paths below (user 2026-12-24)
 	var tops := {}
@@ -206,18 +635,18 @@ func _build_training() -> Array:
 	_mark_hedges(items.filter(func(e): return e.file == SHRUB))
 	return items
 
-func _broken_bridge(at: Vector2) -> void:      # smashed by the people of Gumi: what is left of it hangs from both banks into the water
+func _broken_bridge(at: Vector2, into: Node3D) -> void:      # smashed by the people of Gumi: what is left of it hangs from both banks into the water
 	for s in [-1.0, 1.0]:
 		var n := _model(assets_base, {"file": "outdoor_things2/Log_Bridge.glb"})
 		if n:
-			world.add_child(n)
+			into.add_child(n)
 			n.scale = Vector3(1, 1, 0.36)
 			n.position = _at(at.x + s * 1.5, at.y + s * 19.0, -4.0)
 			n.rotation = Vector3(-s * 0.42, s * 0.06, s * 0.05)
 
 # ---- coming and going --------------------------------------------------------------------------------------------------
 func _arrive_here() -> void:
-	if number == 426: Plunge.brook(self)
+	if number == 426 and scape == null: Plunge.brook(self, world, Vector3.ZERO)
 	if number == 426 and (journey.get("ride", false) or OS.get_environment("LANDSTALKER_GODOT_SPLASH") != ""):      # test aid: down the waterfall at once
 		_start_splash()
 		return
@@ -278,12 +707,15 @@ func _pack() -> Dictionary:
 	return j
 
 func _exits() -> void:
+	go_on = _over_the_border()
+	if go_on > 0: return
 	var at := Vector2(pos.x, pos.y)
 	var in_exit := false
 	var count := {}
 	for e in data.exits:
 		var to := int(e.to)
 		count[to] = int(count.get(to, -1)) + 1
+		if scape != null and scape.has(to): continue      # _over_the_border
 		if not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(at):
 			continue
 		in_exit = true
@@ -434,7 +866,13 @@ func _start_splash() -> void:
 	add_child(plunge)
 	plunge.start(self, LIES_AT)
 
+var hitch := OS.get_environment("LANDSTALKER_GODOT_HITCH")      # test aid: prints every picture that took longer than so many milliseconds
+var hitch_at := 0
 func _process(dt: float) -> void:
+	if hitch != "":
+		var now := Time.get_ticks_usec()
+		if hitch_at > 0 and now - hitch_at > float(hitch) * 1000.0: print("hitch: %.0f ms in %d at pass %d (%.0f, %.0f)" % [(now - hitch_at) / 1000.0, number, pass_no, pos.x, pos.y])
+		hitch_at = now
 	super(dt)
 	if plunge and is_instance_valid(plunge) and splash_t >= 0 and hero:
 		plunge.draw(maxf(splash_t - 1.0 + Engine.get_physics_interpolation_fraction(), 0.0))
@@ -546,28 +984,33 @@ func _spawn_foes(base: String) -> void:
 	_add_people(base)
 	if OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "":
 		return
+	var k := 0
 	for e in data.get("foes", []):
-		var at := Vector3(e[2], e[3], 0)
-		var before := foes.size()
-		match e[0]:
-			"slime": _new_foe(base, int(e[1]), at)
-			"orc": _new_orc(base, int(e[1]), at)
-			_: _new_other(base, e, at)
-		if foes.size() > before:
-			var d: Dictionary = foes[-1]
-			d.floor = float(e[4])
-			d.pos.z = d.floor
-			d.prev = d.pos
-			d.rel = 0.0
-			d.face = float(e[5])
-			if d.has("cloud"):
-				d.cloud.t = 999.0
+		_spawn_foe(base, e, k)
+		k += 1
+
+func _spawn_foe(base: String, e: Array, k: int) -> void:
+	var at := Vector3(e[2], e[3], 0)
+	var before := foes.size()
+	match e[0]:
+		"slime": _new_foe(base, int(e[1]), at)
+		"orc": _new_orc(base, int(e[1]), at)
+		_: _new_other(base, e, at)
+	if foes.size() > before:
+		var d: Dictionary = foes[-1]
+		d.k = k
+		d.floor = float(e[4])
+		d.pos.z = d.floor
+		d.prev = d.pos
+		d.rel = 0.0
+		d.face = float(e[5])
+		if d.has("cloud"):
+			d.cloud.t = 999.0
 
 func _new_other(base: String, e: Array, at: Vector3) -> void:
-	var n := _load_glb(base.path_join("game/near/%s" % e[0]))
+	var n := _foe_model(base.path_join("game/near/%s" % e[0]))
 	if n == null:
 		return
-	world.add_child(n)
 	var ap := _find_player(n)
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var long := {}

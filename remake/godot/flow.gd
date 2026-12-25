@@ -194,6 +194,10 @@ uniform vec3 swell_c : source_color = vec3(0.206, 0.485, 0.576);
 uniform vec3 glint_c : source_color = vec3(0.349, 0.808, 0.955);
 uniform float current = 0.0;          // brooks: units per second along the bed (direction in the UVs, lib/groundkit.py current); 0 = standing water
 uniform float calm = 1.0;             // 1 = open sea, less = moat, pond
+uniform sampler2D level : filter_linear, repeat_disable;
+uniform vec4 level_box;               // z > 0: the height of the water changes over the map (landscape.gd)
+uniform float level_base = 0.0;
+uniform vec2 drift = vec2(0.0);       // units: the place on the common map (landscape.gd), so the waves go on where the next room begins
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 varying vec3 at;            // place in units of the game (16 = one cell)
@@ -230,9 +234,14 @@ vec2 glints(vec2 p) {
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	unit = length(MODEL_MATRIX[0].xyz);
-	at = w / unit;
+	at = w / unit + vec3(drift.x, 0.0, drift.y);
 	along = UV * 2.0 - 1.0;
 	VERTEX.y += swell(turned(at.xz)) * 0.55 * calm;
+	if (level_box.z > 0.0) {
+		float up = textureLod(level, (at.xz - level_box.xy) / level_box.zw, 0.0).r - level_base;
+		VERTEX.y += up;
+		at.y += up;      // the foam is reckoned from it
+	}
 }
 void fragment() {
 	vec2 p = turned(at.xz);

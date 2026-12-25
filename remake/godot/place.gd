@@ -111,6 +111,8 @@ func _leave(scene: String, dir: Vector2) -> void:
 	walk_dir = dir
 	walk_left = FADE + 10
 
+func _going() -> void: pass          # right before the scene changes (route.gd: the land comes along)
+
 func _stick() -> Vector2:
 	if walk_left > 0:
 		# a direction on the map in the terms of the camera stick (reverse of _physics_process)
@@ -288,6 +290,7 @@ func _physics_process(dt: float) -> void:
 		left += 1
 		if left == FADE + 4:
 			get_tree().root.set_meta("journey", _pack())
+			_going()
 			get_tree().change_scene_to_file.call_deferred(leaving)
 	dark = clampf(dark + (1.0 if leaving != "" else -1.0) / FADE, 0.0, 1.0)
 	veil.color.a = smoothstep(0.0, 1.0, dark)

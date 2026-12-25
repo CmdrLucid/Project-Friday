@@ -6,8 +6,8 @@ extends "res://main.gd"
 # Going up a step requires a jump.
 # Units: game units inside `world` (scaled 1 / 16), metres outside. Game x = east, game y = south = Godot +z.
 
-const ORIGIN := Vector2(256, 304)     # layout origin in height map units (massan_terrain.py ORIGIN)
-const FLOOR := 64.0                   # height 0 of the height map = z 64 in the models
+var ORIGIN := Vector2(256, 304)       # (moves on with the room in a landscape, route.gd _move_on: the world itself never moves) layout origin in height map units (massan_terrain.py ORIGIN)
+var FLOOR := 64.0                     # height 0 of the height map = z 64 in the models
 const SPEED := 1.5                    # units per pass at full stick (user 2026-12-21: 1.3 a little slow, the original 2.0 (RAM dumps) too fast for the 3D figure)
 const NIGEL := "nigel_study/charm01/Nigel.glb"  # recipes/nigel/moves01.py (run, jumps, sword) + look01.py (golden hilt, lighter hair, collar) + idle01.py (Idle) + charm01.py (painted shadow, amber eyes, contrast; default since 2026-12-22)
 var nigel := NIGEL
@@ -317,8 +317,9 @@ func _ready() -> void:
 func _flatten_jump(anim: Animation) -> void:
 	# Strip just the baked flight. Clamping to the standing height also
 	# removes the push through the toes and changes where the boots land.
-	if anim == null:
+	if anim == null or anim.has_meta("flat"):      # a model kept in memory (main.gd kept): done once
 		return
+	anim.set_meta("flat", true)
 	for t in anim.get_track_count():
 		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D or not str(anim.track_get_path(t)).ends_with("Hips"):
 			continue
@@ -334,6 +335,8 @@ func _flatten_jump(anim: Animation) -> void:
 		break
 
 func _flatten_load(anim: Animation) -> void:      # the bone of the load has the flight baked in like the hips (massan.gd _flatten_jump)
+	if anim.has_meta("flat_load"): return
+	anim.set_meta("flat_load", true)
 	for t in anim.get_track_count():
 		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D or not str(anim.track_get_path(t)).ends_with("Load base"):
 			continue
@@ -1885,12 +1888,13 @@ func _build_sky() -> void:
 func _music_piece() -> String:        # dungeon.gd: another place, another piece
 	return MUSIC_PIECE
 
-func _setup_audio(base: String) -> void:
+# the piece of music of a place: [stream, loudness], [] = none; also called beside the game (route.gd), so nothing of the scene is touched here
+static func _song(base: String, piece_no: String) -> Array:
 	var mods: String = preload("res://where.gd").mods()      # default: the repository's landstalker/Mods, the launcher's folder
 	var cfg_path := mods.path_join("music/music.json")
-	if FileAccess.file_exists(cfg_path) and not shot.has("file"):
+	if FileAccess.file_exists(cfg_path):
 		var cfg = JSON.parse_string(FileAccess.get_file_as_string(cfg_path))
-		var piece = cfg.get("pieces", {}).get(_music_piece()) if cfg is Dictionary else null
+		var piece = cfg.get("pieces", {}).get(piece_no) if cfg is Dictionary else null
 		if piece is Dictionary:
 			var f: String = mods.path_join("music").path_join(piece.get("file", ""))
 			var stream: AudioStream = null
@@ -1901,27 +1905,29 @@ func _setup_audio(base: String) -> void:
 			if stream:
 				stream.set("loop", true)
 				stream.set("loop_offset", float(piece.get("loop_start", 0.0)))
-				music = AudioStreamPlayer.new()
-				music.stream = stream
-				music.volume_db = linear_to_db(max(float(piece.get("volume", 100)), 1.0) / 100.0) - 6.0
-				add_child(music)
-				music.play()
 				print("massan: music ", f)
-	if music == null and not shot.has("file"):      # no own song for it in Mods: the original piece, recorded from the user's game (tools/game_music.py)
-		var folder := base.path_join("music")
-		var book = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("music.json"))) if FileAccess.file_exists(folder.path_join("music.json")) else null
-		var e = book.get(_music_piece()) if book is Dictionary else null
-		if e is Dictionary and FileAccess.file_exists(folder.path_join(e.file)):
-			var w := AudioStreamWAV.load_from_file(folder.path_join(e.file))
-			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			w.loop_begin = int(e.loop_begin)
-			w.loop_end = int(e.loop_end)
+				return [stream, linear_to_db(max(float(piece.get("volume", 100)), 1.0) / 100.0) - 6.0]
+	var folder := base.path_join("music")      # no own song for it in Mods: the original piece, recorded from the user's game (tools/game_music.py)
+	var book = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("music.json"))) if FileAccess.file_exists(folder.path_join("music.json")) else null
+	var e = book.get(piece_no) if book is Dictionary else null
+	if e is Dictionary and FileAccess.file_exists(folder.path_join(e.file)):
+		var w := AudioStreamWAV.load_from_file(folder.path_join(e.file))
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = int(e.loop_begin)
+		w.loop_end = int(e.loop_end)
+		print("massan: original music ", e.file)
+		return [w, -7.0]
+	return []
+
+func _setup_audio(base: String) -> void:
+	if music == null and not shot.has("file"):
+		var song := _song(base, _music_piece())
+		if not song.is_empty():
 			music = AudioStreamPlayer.new()
-			music.stream = w
-			music.volume_db = -7.0
+			music.stream = song[0]
+			music.volume_db = song[1]
 			add_child(music)
 			music.play()
-			print("massan: original music ", e.file)
 	for name in ["sword", "land", "talk", "talk_dog", "talk_hen", "jump", "heal", "magic"]:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):

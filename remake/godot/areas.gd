@@ -6,7 +6,7 @@ const LIST := {
 	"mir": [[750, 784]],
 }
 const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
-const OUT := {183: "res://areas/thieves_out.tscn"}      # outdoor rooms with a scene of their own
+const OUT := {}                       # outdoor rooms with a scene of their own (none since 2026-12-25)
 const OPEN := ["thieves", "kerker", "mir"]
 
 const PLAYED := {83: [84, "32.5"], 78: [79, "32.5"], 63: [64, "32.5"]}     # rooms of the castle that become rooms with enemies: [number, flag]
