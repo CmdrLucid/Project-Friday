@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (633)
+## Environment variables (634)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -472,7 +472,8 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_REFILL_AT` (tools/patch_warp.py) - static long lk_refill_at = -1; /* LANDSTALKER_REFILL_AT=frame: reload the margin / full-height strips once (test: do holes at rest vanish?) */ [docs: DEBUGGING, HANDOFF, LESSONS, WIDESCREEN_CASES]
 - `LANDSTALKER_REMAKE` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
 - `LANDSTALKER_REMAKE_ASSETS` (remake/tools/build_asset.py, remake/tools/dock_room.py, remake/tools/dungeon_room.py, remake/tools/find_barred.py +10) - another folder = a trial beside the running game; os.makedirs(out, exist_ok=True) [docs: HANDOFF]
-- `LANDSTALKER_REMAKE_START` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_WAIT=1 = the program that started the game waits for it and starts the remake itself when it ends with code 11 (set by firstrun.py when the package holds the remake) [docs: DEBUGGING, HANDOFF]
+- `LANDSTALKER_REMAKE_PROGRAM` (firstrun.py) - LANDSTALKER_REMAKE_PROGRAM = the exported 3D remake (default remake/ in the package)
+- `LANDSTALKER_REMAKE_START` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_WAIT=1 = the program that started the game waits for it and starts the remake itself when it ends with code 11 (set by firstrun.py when the package holds the remake) [docs: DEBUGGING, HANDOFF, LESSONS]
 - `LANDSTALKER_REMAKE_WAIT` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_WAIT=1 = the program that started the game waits for it and starts the remake itself when it ends with code 11 (set by firstrun.py when the package holds the remake) [docs: HANDOFF]
 - `LANDSTALKER_REPAD` **(test aid)** (tools/modws/roomed.c) - test aid: 'zoom,area,listrow,height[,kind[,group[,all]]]' set once for pictures (e.g. 1,2,1,3) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, ROOM_EDITOR_PLAN]
 - `LANDSTALKER_REPLAN` **(test aid)** (tools/modws/roomed.c) - test aid: open in the Plan view (N > 0: zoom level N - 1) for pictures

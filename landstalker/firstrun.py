@@ -769,6 +769,32 @@ def smoke_run():
     return 0
 
 
+# ---- the 3D remake in the package (user 2026-12-25: Linux and Windows alike) ----
+PICKED_REMAKE = 11     # exit code of the game: REMAKE was picked on the title screen (tools/patch_titlepick.py, LANDSTALKER_REMAKE_WAIT=1)
+BACK_TO_TITLE = 10     # exit code of the remake: back to the title screen (remake/godot/saves.gd)
+
+
+def remake_program():
+    """the exported remake of this package, None = a package without it (then nothing changes)"""
+    p = os.environ.get("LANDSTALKER_REMAKE_PROGRAM") or os.path.join(HERE, "remake", "Project-Friday-Remake" + (".exe" if WIN else ".x86_64"))      # LANDSTALKER_REMAKE_PROGRAM = the exported 3D remake (default remake/ in the package)
+    return p if os.path.isfile(p) else None
+
+
+def play_both(game, cwd, remake, env):
+    """classic game and remake in turn: each ends with its code when the other one is wanted; no shell script, so the same on Windows"""
+    env = dict(env, LANDSTALKER_REMAKE_WAIT="1")
+    other = dict(env, LANDSTALKER_REMAKE_BACK="1")
+    if env.get("LANDSTALKER_MODS"):
+        other.setdefault("LANDSTALKER_GODOT_MODS", env["LANDSTALKER_MODS"])
+    while True:
+        code = subprocess.call(game, env=env, cwd=cwd)
+        if code != PICKED_REMAKE:
+            return code
+        code = subprocess.call([remake], env=other, cwd=os.path.dirname(remake))
+        if code != BACK_TO_TITLE:
+            return code
+
+
 def main():
     # MOD LAYER: the mods folder (next to the AppImage / <app>\Mods) must be known BEFORE the build: the build's langbuild mixes the mods in,
     # and the start only rebuilds languages whose mod is NEWER than the built file, so a build that looked into <work>/Mods ignored the player's
@@ -893,6 +919,9 @@ def main():
         rl_saves(rom, rom_sha)      # only here, not in the setup step: RecompLauncher may put its own backup back before the first start
     env = dict(os.environ)
     env.setdefault("HOME", os.path.expanduser("~"))     # the game keeps its settings in ~/.landstalker_* (Windows: the user profile)
+    prog = remake_program()
+    if prog:
+        return play_both([exe] + game_args + [rom], os.path.dirname(exe), prog, env)
     if WIN:
         return subprocess.call([exe] + game_args + [rom], env=env, cwd=os.path.dirname(exe))
     os.execv(exe, [exe] + game_args + [rom])

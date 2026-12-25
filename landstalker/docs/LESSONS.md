@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1078
-  - 782 entries, newest at the END; the last 12: 1066 (2026-12-25, remake) A hole reads as a hole onl...; 1067 (2026-12-25, remake) A sound that is played but...; 1068 (2026-12-25, remake) A cache can quietly grow t...; 1069 (2026-12-25, remake) Python tools that build da...; 1070 (2026-12-25, remake) Compare a room in the proj...; 1071 (2026-12-25, remake) Judge climbing / moving fi...; 1072 (2026-12-25, remake) Constants that are measure...; 1073 (2026-12-25, remake) He plays from ~/ProjectL w...; 1074 (2026-12-25, remake) A test that looks for the...; 1075 (2026-12-25, remake) A command handled in a chi...; 1076 (2026-12-25, remake) For behaviour of things re...; 1077 (2026-12-25, remake) Lay our items over the pic...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1080
+  - 784 entries, newest at the END; the last 12: 1068 (2026-12-25, remake) A cache can quietly grow t...; 1069 (2026-12-25, remake) Python tools that build da...; 1070 (2026-12-25, remake) Compare a room in the proj...; 1071 (2026-12-25, remake) Judge climbing / moving fi...; 1072 (2026-12-25, remake) Constants that are measure...; 1073 (2026-12-25, remake) He plays from ~/ProjectL w...; 1074 (2026-12-25, remake) A test that looks for the...; 1075 (2026-12-25, remake) A command handled in a chi...; 1076 (2026-12-25, remake) For behaviour of things re...; 1077 (2026-12-25, remake) Lay our items over the pic...; 1078 (2026-12-25, remake) The exported release progr...; 1079 (2026-12-25) Key scripts and pictures of the ti...
 
 <!-- /TOC -->
 
@@ -1075,3 +1075,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-25, remake) A command handled in a child class is lost when the parent's loop jumps to it (GoTo): handle the jump in the child too.
 - (2026-12-25, remake) For behaviour of things record the original per frame (warp + --ram-dump) and the remake side by side; the list of turning points shows the rule faster than reading either code.
 - (2026-12-25, remake) Lay our items over the picture of the original (dots, `baeume.py`): wrong trees and heights are seen at once.
+- (2026-12-25, remake) The exported release program crashes (SIGSEGV) on script errors that the editor only prints (index out of bounds in _draw): run the debug export to read the error, and count SCRIPT ERROR lines of robot runs as crashes.
+- (2026-12-25) Key scripts and pictures of the title need the start folder landstalker/ (../remake decides whether the choice is there) or LANDSTALKER_REMAKE_START=0.

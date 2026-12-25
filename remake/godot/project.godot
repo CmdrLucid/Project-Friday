@@ -4,8 +4,8 @@
 config_version=5
 
 [application]
-config/name="Project-Friday Remake Viewer"
-run/main_scene="res://main.tscn"
+config/name="Project-Friday Remake"
+run/main_scene="res://slots.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0, 0, 0, 1)

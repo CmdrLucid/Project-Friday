@@ -27,6 +27,15 @@ var walker: TextureRect
 var view: SubViewport
 
 func _ready() -> void:
+	var at := OS.get_environment("LANDSTALKER_GODOT_SCENE")      # test aid: the exported program starts in another scene, e.g. route.tscn (its command line takes none)
+	if at != "" and not get_tree().root.has_meta("scene_aid"):
+		get_tree().root.set_meta("scene_aid", true)
+		hide()
+		set_process(false)                 # nothing of this screen exists yet: the exported program crashes on a null where the editor only prints an error
+		set_physics_process(false)
+		set_process_input(false)
+		get_tree().change_scene_to_file.call_deferred("res://" + at)
+		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Saves.adopt_old()
 	for i in Saves.COUNT:
