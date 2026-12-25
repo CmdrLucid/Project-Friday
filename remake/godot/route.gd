@@ -304,12 +304,54 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 func _over_the_border() -> int:        # the neighbouring room whose land he has just entered (8 units beyond the middle of the passage, so turning round on the spot does not count to and fro)
 	if scape == null or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held or not carry_free(): return 0
 	for e in data.exits:
-		if not scape.has(int(e.to)) or not _built(int(e.to)) or int(e.to) == 31 and _gate_shut(): continue
+		if not scape.has(int(e.to)) or not _built(int(e.to)) or int(e.to) == 31 and _gate_shut() or sham != null and int(e.to) in OUT_OF_TOWN: continue
 		if (Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])).dot(Vector2(e.dir[0], e.dir[1])) > -8.0 or not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(14.0).has_point(Vector2(pos.x, pos.y)): continue
 		return int(e.to)
 	return 0
 
 func carry_free() -> bool: return true      # hands.gd
+
+# In the shape of Pockets he does not get out of Mercator: Friday stops him at the gates (user 2026-12-25: 'dass einen Friday aufhaelt'; our own scene and lines, in the original he just loses the shape outside)
+const OUT_OF_TOWN := [454, 457]
+var stop_n := 0                        # 1 = she speaks, 2 = he goes a few steps back
+var stop_dir := Vector2.ZERO
+var stop_in := false                   # she sat in the pack before
+func _stopped_at_gate() -> void:
+	if stop_n == 1:
+		if talk_mode != "": return
+		stop_n = 2
+		hover_at = Vector3.INF
+		fly_look = NAN
+		if stop_in: _call_friday()
+		walk_dir = stop_dir
+		walk_left = 24
+		return
+	if stop_n == 2:
+		if walk_left <= 0: stop_n = 0
+		return
+	if sham == null or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held: return
+	for e in data.exits:
+		if not int(e.to) in OUT_OF_TOWN or not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(16.0).has_point(Vector2(pos.x, pos.y)): continue
+		var dir := Vector2(e.dir[0], e.dir[1])
+		if (Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])).dot(dir) > 18.0: continue
+		stop_n = 1
+		stop_dir = dir
+		stop_in = fly_mode in ["", "back", "call"]
+		if flyer != null:
+			if fly_mode != "hover": _friday_is_out()
+			hover_at = Vector3(pos.x - dir.x * 22.0, pos.y - dir.y * 22.0, pos.z + 30.0)      # right in his way
+			fly_look = atan2(dir.x, dir.y)
+		vel = Vector2.ZERO
+		facing = atan2(-dir.x, -dir.y)
+		texts["FRI_GATE1"] = {"t": "Stop right there, Nigel! You can't go outside looking like that!"}
+		texts["FRI_GATE2"] = {"t": "Weren't we on our way to Madame Yard's? Come on, back into town!"}
+		talk_npc = {}
+		talk_entry = {"lines": ["FRI_GATE1", "FRI_GATE2"]}
+		talk_queue = talk_entry.lines.duplicate()
+		talk_asked = false
+		print("route: Friday stops him at the gate to %d" % int(e.to))
+		_next_message()
+		return
 
 func _physics_process(dt: float) -> void:
 	if go_on > 0:
@@ -321,6 +363,7 @@ func _physics_process(dt: float) -> void:
 		_look_beyond()
 		_put_slowly()
 	super(dt)
+	_stopped_at_gate()
 
 # what belongs to a room only, as it is before anything happens (taken from the scene before it is filled, _ready)
 const OF_A_ROOM := ["slot", "temp", "play", "play_jump", "story_room", "blocker", "walk_to", "cam_near", "cam_scene", "walk_face", "after_talk", "chests", "taking", "opened_now", "signs", "boards", "ladders", "rail",

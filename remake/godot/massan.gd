@@ -1728,6 +1728,7 @@ const SPEAK := {"nigel": ["0530", "07E3", "07E5", "07EC", "07EF", "07F2", "07F4"
 	"friday": ["07E4", "07E9", "07EA", "07EB", "07EE", "07F1", "07F3", "07F5", "07F8", "07FB", "0800", "0801", "0803", "052D", "0531", "0534"],
 	"kayla": ["07E6", "07ED", "07F0"], "Fara": ["052E", "052F"], "wally": ["07E7"], "ink": ["07E8"], "Owner": ["07DF", "07E1", "07E2"]}
 func _speaker(id: String) -> String:
+	if id.begins_with("FRI_"): return (names["friday"].get("en", "Friday") if names.has("friday") else "Friday") + ": "      # lines of our own
 	for who in SPEAK:
 		if id in SPEAK[who]:
 			return (names[who].get("en", who) if names.has(who) else who) + ": "

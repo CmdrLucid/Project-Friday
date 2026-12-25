@@ -759,10 +759,10 @@ func _friday_near() -> bool:               # she waits at the door and he means 
 
 func _try_talk() -> void:                  # a tablet; Prospero (180): his story comes once, after it the bears mend the bridge and Fara is carried off (CSA_0008: scripts 11, 12)
 	if _friday_near():      # she hovers beside the door
-		var who: String = names["friday"].get("en", "Friday") if names.has("friday") else "Friday"      # she waits at the door he came in by: a talk says why (user 2026-12-25: 'frecher Remark, dass er ohne sie lost waere'); our own lines
+		# she waits at the door he came in by: a talk says why (user 2026-12-25: 'frecher Remark, dass er ohne sie lost waere'); our own lines
 		facing = atan2(waits_at.x - pos.x, waits_at.y - pos.y)
-		texts["FRI_DOOR1"] = {"t": who + ": So many doors! This is the way we came in."}
-		texts["FRI_DOOR2"] = {"t": who + ": What would you do without me, Nigel? Walk in circles till your boots fall off, I bet!"}
+		texts["FRI_DOOR1"] = {"t": "So many doors! This is the way we came in."}
+		texts["FRI_DOOR2"] = {"t": "What would you do without me, Nigel? Walk in circles till your boots fall off, I bet!"}
 		talk_npc = {}
 		talk_entry = {"lines": ["FRI_DOOR1", "FRI_DOOR2"]}
 		talk_queue = talk_entry.lines.duplicate()
