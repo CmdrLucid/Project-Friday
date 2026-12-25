@@ -1921,5 +1921,10 @@
   "world": [773,511],
   "music": 66,
   "bridge": [],
-  "extra_cells": []
+  "extra_cells": [],
+  "fixed": [
+    {"kind":"chest","at":[136,248,80],"dir":3,"content":62,"nr":141},
+    {"kind":"switch","at":[120,312,16]},
+    {"kind":"board","at":[88,152,64],"low":32,"file":"Platform_Earth"}
+  ]
 }

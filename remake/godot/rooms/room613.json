@@ -1,4 +1,5 @@
 {
+ "solid": [[12, 15, 80], [12, 16, 80]],
  "note": "a room file of ours (seeded by tools/furnish.py from lib/town_rooms_data.py and the user's ROM, edited here since 2026-12-25)",
  "title": "The church of Ryuma",
  "shell": "town_rooms/Room613",

@@ -1,4 +1,4 @@
-extends "res://route.gd"
+extends "res://outside.gd"
 # Outside of the thieves' hideout: 183 = the landing stage of Ryuma with the rafts (areas.gd OUT).  Facts and flags: remake/lib/areas/thieves.md.
 # Dexter bars the stage until the men of 622 send him (4.0).  Standing on the raft Friday asks (CSA_0016), it carries him into the cave (185) and back; once Kayla comes by raft with Ink and Wally (scenes 36 .. 39, flag 4.6).
 const LINES := {22: {"lines": ["0563"], "yes": ["0564"], "no": ["0565"]}, 220: {"lines": ["0560"], "yes": ["0561"], "no": ["0562"]}, 36: {"lines": ["0571"]}, 37: {"lines": ["0572", "0573", "0574"]}, 38: {"lines": ["0575", "0576", "0577"]}, 39: {"lines": ["0578"]}}

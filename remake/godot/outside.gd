@@ -1,0 +1,128 @@
+extends "res://hands.gd"
+# The outdoor rooms with hands (2026-12-25): chests that open, signposts that can be read, and a body for what stands there (signposts, statue of the goddess, sacred trees: he walked through them, user 2026-12-25).
+# rooms/out<N>.json "fixed": {"kind": "chest" | "sign" | "body" | "switch" | "board", "at": [x, y, z], ...}: chest: dir, content, nr (as in the shrines); sign: line (number of the text in the player's game);
+# body: half, tall; switch and board (464): the board shows when the switch is stepped on and goes up and down between "low" and its place.   The models of signs, statues and trees are ordinary items.
+const SIGN_HALF := 5.0
+const SIGN_TALL := 34.0
+const REST := 20                      # passes the board waits at each end
+var signs: Array = []                 # {"pos", "line"}
+var boards: Array = []
+
+func _add_people(base: String) -> void:
+	super(base)
+	var k := 200                          # slots of our own, behind those of the original
+	for f in data.get("fixed", []):
+		_fix(base, f, k)
+		k += 1
+
+func _fix(base: String, f: Dictionary, nr: int) -> void:
+	var p := Vector3(f.at[0], f.at[1], f.at[2])
+	var kind := str(f.kind)
+	var half: float = {"chest": 8.0, "sign": SIGN_HALF, "switch": 8.0, "board": 8.0}.get(kind, float(f.get("half", 8.0)))
+	var tall: float = {"chest": 16.0, "sign": SIGN_TALL, "switch": 2.0, "board": 16.0}.get(kind, float(f.get("tall", 48.0)))
+	var d := {"kind": "thing", "i": nr, "type": {"chest": 18, "switch": 84, "board": 89}.get(kind, 0), "pos": p, "prev": p, "home": p, "half": half, "tall": tall, "height": tall, "dir": int(f.get("dir", 0)), "face": 0.0, "speed": 1.0, "prog": [["Pause", 0]], "pc": 0,
+		"left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false, "stats": [0, 1, 0], "grav": false, "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "pressed": false, "flash": 0, "talk": -1, "talking": false, "mode": "thing"}
+	things.append(d)
+	slot[nr] = d
+	match kind:
+		"chest":
+			_add_chest(d, int(f.content), int(f.nr))
+			d.node.position = _at(p.x, p.y, p.z)
+			d.node.rotation.y = PI / 2 if d.dir % 2 else 0.0
+		"sign":
+			signs.append({"pos": p, "line": str(f.line)})
+		"switch", "board":
+			var holder := Node3D.new()
+			world.add_child(holder)
+			d.node = holder
+			for file in (["Switch_Square", "Switch_Square_On"] if kind == "switch" else [str(f.file)]):
+				var n := _model(base, {"file": "shrine_movers/%s.glb" % file})
+				if n == null: continue
+				holder.add_child(n)
+				if kind == "board": n.position.y = tall
+				elif holder.get_child_count() > 1: n.visible = false
+			holder.position = _at(p.x, p.y, p.z)
+			if kind == "board":
+				d.on = false
+				d.low = float(f.low)
+				d.way = -1.0
+				d.rest = 0
+				holder.visible = false
+			boards.append(d)
+
+func _update_npcs() -> void:
+	_update_carry()
+	_update_chests()
+	super()
+	if talk_mode == "": _update_boards()
+
+func _update_boards() -> void:
+	for d in boards:
+		if d.type == 84:
+			if not d.pressed and _on_top(d):
+				_press(d, true)
+				for b in boards:
+					if b.type == 89:
+						b.on = true
+						b.node.visible = true
+			continue
+		if not d.on: continue
+		d.prev = d.pos
+		if d.rest > 0:
+			d.rest -= 1
+			continue
+		var to: float = d.low if d.way < 0.0 else d.home.z
+		var step := clampf(to - d.pos.z, -TEMPO, TEMPO)
+		if absf(step) < 0.01:
+			d.way = -d.way
+			d.rest = REST
+		else:
+			_shift(d, Vector3(0, 0, step))      # whoever stands on it goes along; he is in its way below: it waits
+
+func _process(dt: float) -> void:
+	super(dt)
+	for d in boards:
+		if d.type == 89 and d.on:
+			var p: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())
+			d.node.position = _at(p.x, p.y, p.z)
+
+# ---- signposts ---------------------------------------------------------------------------------------------------------
+func _post_ahead() -> Dictionary:
+	if not grounded or carry_act != "": return {}
+	for s in signs:
+		var to := Vector2(s.pos.x - pos.x, s.pos.y - pos.y)
+		if to.length() < 30.0 and absf(s.pos.z - pos.z) < 20.0 and to.normalized().dot(Vector2(sin(facing), cos(facing))) > 0.4: return s
+	return {}
+
+func _person_ahead() -> bool:
+	return not _post_ahead().is_empty() or super()
+
+func _try_talk() -> void:
+	var s := _post_ahead()
+	if s.is_empty():
+		super()
+		return
+	facing = atan2(s.pos.x - pos.x, s.pos.y - pos.y)
+	texts["SIGN"] = {"t": _turned(str(texts.get(s.line, {}).get("t", "")))}
+	talk_npc = {}
+	talk_entry = {"lines": ["SIGN"]}
+	talk_queue = ["SIGN"]
+	talk_asked = false
+	_next_message()
+
+# The arrows of the original are meant for its one fixed view (up left = west).  Here the camera turns freely, so every arrow is turned to where that way lies on the screen now.
+const OLD := {"↖": Vector2(-1, 0), "↗": Vector2(0, -1), "↘": Vector2(1, 0), "↙": Vector2(0, 1)}
+const NOW := ["→", "↗", "↑", "↖", "←", "↙", "↓", "↘"]
+func _turned(t: String) -> String:
+	var a := deg_to_rad(yaw)
+	var fwd := Vector2(-sin(a), -cos(a))
+	var right := Vector2(cos(a), -sin(a))
+	var out := []
+	for line in t.replace("{WaitInput}", "").split("{SoftNewLine}", false):
+		var arrow := ""
+		var words := ""
+		for ch in line:
+			if OLD.has(ch): arrow = NOW[posmod(roundi(atan2(OLD[ch].dot(fwd), OLD[ch].dot(right)) / (PI / 4.0)), 8)]
+			else: words += ch
+		out.append((arrow + "  " if arrow != "" else "") + words.strip_edges())
+	return "\n".join(out)

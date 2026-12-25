@@ -3932,7 +3932,9 @@
     ["massan_square/Pine.glb",663.4321502188518,533.1580763997003,-32,287,1.01],
     ["massan_square/Pine.glb",661.2064338373779,663.9825620435931,-32,152,1.08],
     ["massan_square/Pine.glb",664.1639786525967,757.9965081965559,-32,275,1.03],
-    ["mir_tower/Mir_Tower.glb",161,221.5,16,0,1]
+    ["mir_tower/Mir_Tower.glb",161,221.5,16,0,1],
+    ["outdoor_things2/Signpost.glb",472,184,16,0,1],
+    ["massan_square/Sacred_Tree.glb",200,744,16,130,1]
   ],
   "exits": [
     {"at":[161,226],"dir":[0,1],"zone":[145,196,32,28],"z":32,"to":751},
@@ -3949,5 +3951,10 @@
   "world": [734,584],
   "music": 66,
   "bridge": [],
-  "extra_cells": []
+  "extra_cells": [],
+  "fixed": [
+    {"kind":"sign","at":[472,184,16],"line":"0134"},
+    {"kind":"chest","at":[120,680,16],"dir":3,"content":62,"nr":146},
+    {"kind":"body","at":[200,744,16],"half":8,"tall":48}
+  ]
 }

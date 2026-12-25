@@ -3390,7 +3390,8 @@
     ["massan_square/Shrub.glb",296,136,80,180,1],
     ["massan_square/Shrub.glb",312,136,80,270,1],
     ["massan_square/Shrub.glb",328,136,80,0,1],
-    ["massan_square/Shrub.glb",344,136,80,90,1]
+    ["massan_square/Shrub.glb",344,136,80,90,1],
+    ["massan_square/Sacred_Tree.glb",248,488,128,130,1]
   ],
   "exits": [
     {"to":464,"at":[368.0,-30],"dir":[0,1],"zone":[348.0,-82,40,60],"z":80},
@@ -3409,5 +3410,9 @@
   "world": [758,541],
   "music": 34,
   "bridge": [],
-  "extra_cells": []
+  "extra_cells": [],
+  "fixed": [
+    {"kind":"chest","at":[232,392,176],"dir":3,"content":45,"nr":142},
+    {"kind":"body","at":[248,488,128],"half":8,"tall":48}
+  ]
 }

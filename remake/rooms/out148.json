@@ -2717,5 +2717,8 @@
   "world": [451,-118],
   "music": 33,
   "bridge": [],
-  "extra_cells": []
+  "extra_cells": [],
+  "fixed": [
+    {"kind":"body","at":[264,504,160],"half":8,"tall":48}
+  ]
 }

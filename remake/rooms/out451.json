@@ -3116,5 +3116,8 @@
   "world": [971,575],
   "music": 98,
   "bridge": [],
-  "extra_cells": []
+  "extra_cells": [],
+  "fixed": [
+    {"kind":"sign","at":[280,280,16],"line":"0103"}
+  ]
 }

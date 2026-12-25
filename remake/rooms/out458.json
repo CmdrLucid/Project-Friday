@@ -3465,5 +3465,9 @@
   "world": [758,481],
   "music": 34,
   "bridge": [],
-  "extra_cells": []
+  "extra_cells": [],
+  "fixed": [
+    {"kind":"sign","at":[440,168,16],"line":"0104"},
+    {"kind":"chest","at":[152,96,80],"dir":0,"content":20,"nr":136}
+  ]
 }
