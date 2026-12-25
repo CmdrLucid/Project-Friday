@@ -190,6 +190,8 @@ def room(n):
     if A:
         out.update(area=areas.name(n), base=base, variants=[[v["variant"], "%d.%d" % (v["flag_byte"], v["flag_bit"])] for v in G["variants"] if v["room"] == n])      # other versions of this room, once the flag is set
         if hasattr(A, "read"): A.read(n, out, R, sys.modules[__name__])
+    import rooms as _rooms
+    if _rooms.frozen(n, "dun%d.json") and not _rooms.may_write(n, "dun%d.json"): out = _rooms.merge(json.load(open(os.path.join(_rooms.GIT, "dun%d.json" % n))), out)      # our room, the programs of the ROM
     json.dump(out, open(OUT % n, "w")); q = out["walls"]; print("dungeon_room %d: %d cells, %s, exits %s, %d things%s" % (n, len(cells), {s: {k: sum(1 for p in q[s] if p[0] == k) for k in ("post", "beam", "field", "slats", "window", "arch", "torch", "red")} for s in q}, [(e["to"], e["side"], e["z"], e["stairs"]) for e in ex], len(T), " falls to %d" % fall if fall >= 0 else ""))
 DR, CU, CA = "sculptures/Dragon_Fire.glb", "lamps/Fire_Cup.glb", "lamps/Cauldron.glb"
 PROPS = {5: [[DR, 200, y * 16 + 8, 32, 90] for y in (14, 19, 24, 29)], 15: [[DR, 200, y * 16 + 8, 32, 90] for y in (14, 19, 24, 29)], 2: [[DR, 120, 296, 64, 0], [DR, 328, 296, 64, 0], ["big_things/Fire_Demon.glb", 224, 285, 64, 0, .76], ["shrine_kit/Demon_Emblem.glb", 176, 289, 118, 0], ["shrine_kit/Demon_Emblem.glb", 272, 289, 118, 0]],

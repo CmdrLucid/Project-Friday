@@ -496,7 +496,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_SEAM_LOG` (tools/patch_own.py) - LANDSTALKER_SEAM_LOG=1: per frame state of room changes (docs/STAGE3_INVENTORY.md S3.5) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_SEAM_TIMEFREE` **(test aid)** (tools/patch_own.py) - LANDSTALKER_SEAM_TIMEFREE=0: the load with emulated time (test aid) [docs: INDEX, LESSONS]
 - `LANDSTALKER_SEAM_WALK` **(test aid)** (tools/patch_own.py) - test aid: 0 = old way (Nigel arrives on the door's arrival cell) [docs: INDEX]
-- `LANDSTALKER_SEED` (remake/tools/rooms.py) - (remake/rooms), the ROM does not overwrite it; LANDSTALKER_SEED=1 or --seed seeds it again
+- `LANDSTALKER_SEED` (remake/tools/rooms.py) - LANDSTALKER_SEED=1: build a room of ours again from the ROM (overwrites the local file; remake/rooms stays until rooms.py freeze) [docs: HANDOFF]
 - `LANDSTALKER_SFXPV_TEST` **(test aid)** (tools/musicmod/musicmod.c) - test aid: 'F:N:file' = at emulated frame F the workshop's drop-down preview of file as effect N (hex), then the frame where it ends [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_SFX_NIGDBG` **(test aid)** (tools/patch_swordfx.py) - test aid: sword colour pixels of Nigel / of other sprites per swing frame [docs: INDEX]
 - `LANDSTALKER_SFX_SCRDBG` **(test aid)** (tools/patch_swordfx.py) - platform_frame_number(); /* test aid: LANDSTALKER_SFX_SCRDBG=frame prints the palette entries of the sprite pixels of that frame */ [docs: DEBUGGING, FORMATS, INDEX]
