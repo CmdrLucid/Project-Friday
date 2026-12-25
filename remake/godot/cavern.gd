@@ -98,7 +98,7 @@ vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
 vec3 shine(vec3 p, vec3 n, vec3 c) {      // what comes up from the lake
 	float low = smoothstep(120.0, 0.0, p.y - lake);
 	vec3 teal = up_c;
-	return teal * c * low * low * (0.55 + 0.45 * max(0.0, -n.y + 0.6)) * 1.5 + teal * web(p.xz + p.y * 0.8) * low * low * 0.16;
+	return teal * c * low * low * (0.55 + 0.45 * max(0.0, -n.y + 0.6)) * 1.5 + teal * web(p.xz + p.y * 0.8) * smoothstep(30.0, 4.0, p.y - lake) * 0.10;
 }
 float hush(float y) { return mix(1.0, 0.10, smoothstep(120.0, 270.0, y - ground)); }      // up there it is dark
 uniform sampler2D high : filter_linear, repeat_disable;
@@ -369,6 +369,7 @@ func build(owner_: Node) -> void:
 	_halls()
 	for q in info.falls: _fall(q)
 	for q in info.get("next", []): _neighbour(q)
+	for q in info.get("mouths", []): _mouth(q)
 	_stones()
 	_mushrooms()
 	_vines()
@@ -442,6 +443,42 @@ func _rock() -> void:
 			m.custom_aabb = AABB(Vector3(0, low - 70.0 + g.FLOOR, 0), Vector3(256, top - low + 110.0, 256))
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(m)
+
+const MOUTH := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+uniform float day;
+void fragment() {      // the opening of the arch: round at the top, dark, or the soft light of the day outside
+	vec2 q = vec2((UV.x - 0.5) * 2.0, 1.0 - UV.y);
+	float high = 0.56 + 0.44 * sqrt(max(0.0, 1.0 - q.x * q.x));
+	if (q.y > high) { discard; }
+	float deep = smoothstep(0.0, 0.55, min(1.0 - abs(q.x), high - q.y));
+	vec3 night = vec3(0.010, 0.026, 0.030) * (1.0 - deep);
+	vec3 light = mix(vec3(0.10, 0.16, 0.15), vec3(0.72, 0.84, 0.80), deep) * mix(1.0, 0.72, q.y);
+	ALBEDO = mix(night, light, day);
+}
+"""
+func _mouth(q: Array) -> void:
+	var n := MeshInstance3D.new()
+	var p := QuadMesh.new()
+	p.size = Vector2(float(q[4]) + 10.0, 54.0)
+	n.mesh = p
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = MOUTH
+	m.set_shader_parameter("day", float(q[5]))
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(n)
+	n.position = g._at(q[0], q[1], q[2] + 26.0)
+	n.rotation_degrees.y = {"N": 0.0, "S": 180.0, "W": 90.0, "E": -90.0}[q[3]]
+	if int(q[5]) == 0: return
+	var l := OmniLight3D.new()            # some of the day falls in
+	l.light_color = Color(0.90, 0.97, 0.94)
+	l.light_energy = 1.1
+	l.omni_range = 5.5
+	l.position = g._at(q[0] + {"E": -14.0, "W": 14.0}.get(q[3], 0.0), q[1] + {"S": -14.0, "N": 14.0}.get(q[3], 0.0), q[2] + 30.0)
+	root.add_child(l)
 
 func _neighbour(q: Array) -> void:       # the room beside this one, where it lies: its floor (people and things come when he is there)
 	var n: Node3D = g._model(g.assets_base, {"file": "dungeon_rooms/Dun%d_Floor.glb" % int(q[0])})
