@@ -11,8 +11,8 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | 180 | drawn floor he cannot walk on | LIVE (43 cells opened) |
 | L | 627 | from the lighthouse one saw the old harbour | code done (lookout.gd), 4.5 s to come in: too long |
 | L | 0..30, 104.., 646.., 750.. | dungeons as closed rooms with vaults (approved from pictures) | LIVE; wait for his look |
-| S | 707 | after following Linda upstairs he is stuck in the floor | code done (arrival height), to be checked |
-| S | Mercator | the shape of Pockets is lost outdoors | code done (acts.gd), to be checked outdoors |
+| S | 707 | after following Linda upstairs he is stuck in the floor | done, checked (height 0 after 680, 708 and 710) |
+| S | Mercator | the shape of Pockets is lost outdoors | done: kept in the whole town (the original loses it in 630 / 638), gone outside the gates (454); no sword, no lifting while he has it |
 | S | 707 / 710 | found out, leaving his room: he floats in the air, hangs at the lantern, Arthur stands inside Nigel, then behind him after the stroke | done: he stands where the original has him before the walk begins, people of a scene no longer lift or stop him; checked by positions through 680 707 708 707 710 |
 | S | castle | the old man who leads him walks, Nigel runs | done: led he walks at the pace of the one before him (55 59 51, 52 to 97, 53) |
 | S | throne room | a picture on the left wall flickers terribly | done: a narrow picture hung in the same plane inside the wide one (51, 59, 103), taken out; the edge of the gallery in 59 flickered too: ROOM=59 of castle_rooms must be built again |

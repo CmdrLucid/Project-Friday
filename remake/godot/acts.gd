@@ -1014,12 +1014,12 @@ func _note(jump: bool, slash: bool) -> void:
 	super((jump and not held) or play_jump, slash and not held)
 	play_jump = false
 
-# ---- the shape of Pockets the fortune teller gives him (indoors castle.gd, outdoors route.gd): he keeps it until Friday breaks it upstairs at Madame Yard's; like the original (sub_2AF2 $002AF2) it is also gone when he leaves the town: 630, 638, 454
+# ---- the shape of Pockets the fortune teller gives him (indoors castle.gd, outdoors route.gd): he keeps it until Friday breaks it upstairs at Madame Yard's; and outside the gates of the town (454).  The original (sub_2AF2 $002AF2) already takes it from him in the upper town (630, 638): not here, there it is one town without a door between (user 2026-12-25: 'man darf sie erst verlieren, wenn man oben enttarnt wird')
 var sham: Node3D                          # the figure of Pockets he wears
 var sham_ap: AnimationPlayer
 func _shape_here() -> void:
 	if not journey.get("flags", {}).has("3.4"): return
-	if number in [630, 638, 454]: _real_again()
+	if number == 454: _real_again()
 	else: _look_like_pockets()
 
 func _look_like_pockets() -> void:
