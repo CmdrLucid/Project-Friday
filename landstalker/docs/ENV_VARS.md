@@ -471,7 +471,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_RECURSOR` (tools/modws/roomed.c) - LANDSTALKER_RECURSOR=0: the editor cursor moves the old way (up = straight up on screen)
 - `LANDSTALKER_REFILL_AT` (tools/patch_warp.py) - static long lk_refill_at = -1; /* LANDSTALKER_REFILL_AT=frame: reload the margin / full-height strips once (test: do holes at rest vanish?) */ [docs: DEBUGGING, HANDOFF, LESSONS, WIDESCREEN_CASES]
 - `LANDSTALKER_REMAKE` **(test aid)** (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid) [docs: INDEX]
-- `LANDSTALKER_REMAKE_ASSETS` (remake/tools/build_asset.py, remake/tools/dock_room.py, remake/tools/dungeon_room.py, remake/tools/find_barred.py +12) - another folder = a trial beside the running game; os.makedirs(out, exist_ok=True) [docs: HANDOFF]
+- `LANDSTALKER_REMAKE_ASSETS` (remake/tools/build_asset.py, remake/tools/cavern.py, remake/tools/dock_room.py, remake/tools/dungeon_room.py +13) - another folder = a trial beside the running game; os.makedirs(out, exist_ok=True) [docs: HANDOFF]
 - `LANDSTALKER_REMAKE_PROGRAM` (firstrun.py) - LANDSTALKER_REMAKE_PROGRAM = the exported 3D remake (default remake/ in the package)
 - `LANDSTALKER_REMAKE_START` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_WAIT=1 = the program that started the game waits for it and starts the remake itself when it ends with code 11 (set by firstrun.py when the package holds the remake) [docs: DEBUGGING, HANDOFF, LESSONS]
 - `LANDSTALKER_REMAKE_WAIT` (tools/patch_titlepick.py) - LANDSTALKER_REMAKE_WAIT=1 = the program that started the game waits for it and starts the remake itself when it ends with code 11 (set by firstrun.py when the package holds the remake) [docs: HANDOFF]
@@ -698,7 +698,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `~/.landstalker_r3dobjects` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
 - `~/.landstalker_r3dtrees` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
 - `~/.landstalker_rashader` (tools/patch_rashader.py) - chosen preset (relative path; "" = Off)
-- `~/.landstalker_remake` (remake/tools/build_asset.py, remake/tools/clay_preview.py, remake/tools/dock_room.py) - ---- object models (trees, bushes, rocks): `.r3m` files made by tools/remake_assets.py (kiln -> GLB -> r3m) in ~/.landstalker_remake/models; Options > Video > 3D Objects ----
+- `~/.landstalker_remake` (remake/tools/build_asset.py, remake/tools/cavern.py, remake/tools/clay_preview.py) - ---- object models (trees, bushes, rocks): `.r3m` files made by tools/remake_assets.py (kiln -> GLB -> r3m) in ~/.landstalker_remake/models; Options > Video > 3D Objects ----
 - `~/.landstalker_room3d` (tools/room3d_game.c) - PAUSED 2026-10-24: the saved file is ignored, only the env variable switches it on (test aid)
 - `~/.landstalker_roundfig` (tools/patch_gpulight.py) - v5 GL5f: Options > Graphics > Round Figures (id 59, ~/.landstalker_roundfig, env LANDSTALKER_ROUNDFIG=0|1 wins), default On; GPU light only
 - `~/.landstalker_seam` (tools/patch_own.py) - -

@@ -12,6 +12,8 @@ var forms := {53: "nole_things/Raft", 100: "massan_angel/Angel_Statue", 103: "sh
 	73: "shrine_movers/Spike_Ball_Small", 74: "shrine_movers/Spike_Ball_Large", 76: "shrine_movers/Platform_Wood", 83: "shrine_movers/Block_Great", 84: "shrine_movers/Switch_Square", 85: "shrine_movers/Switch_Round", 89: "shrine_movers/Platform_Earth", 90: "shrine_movers/Platform_Stone", 93: "shrine_movers/Platform_Stone_Large"}
 var key_door := "shrine_movers/Door_Shrine.glb"      # drawn in the wall; an area may have its own
 var walls := {}
+const Cavern := preload("res://cavern.gd")
+var cave = null                       # the great cave round the room (cavern.gd), null = walls as before
 var push_n := 0
 var to_fall := false
 var into_pit := false
@@ -121,6 +123,7 @@ func _build_environment() -> void:
 	sun.shadow_normal_bias = 1.0
 	sun.rotation_degrees = Vector3(-58, 24, 0)
 	add_child(sun)
+	if Cavern.covers(number, _out_path(1).get_base_dir().get_base_dir()): Cavern.light(env, sun)
 
 func _build_sky() -> void:
 	if _open_sky(): super()
@@ -131,6 +134,7 @@ func _meshes(n: Node) -> Array:
 	return l
 
 func _build_training() -> Array:
+	if Cavern.covers(number, assets_base): cave = Cavern.new()
 	var own := ["Floor", "WallN", "WallW", "WallS", "WallE"]
 	for k in range(2, 9):                 # rooms with corners have several walls to a side
 		for side in "NWSE": own.append("Wall%s%d" % [side, k])
@@ -143,6 +147,10 @@ func _build_training() -> Array:
 		n.position = _at(0, 0, 0)
 		world.add_child(n)
 		if part == "Floor":
+			if cave != null:                # its water gives way to the lake
+				for m in _meshes(n):
+					for i in m.mesh.get_surface_count():
+						if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name.begins_with("flow_"): m.set_surface_override_material(i, _nothing())
 			continue
 		var s: String = part[4]
 		walls[part.substr(4)] = {"parts": [], "seen": 1.0, "to": {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s], "at": (_at(box[0], box[1], 0) if s in ["N", "W"] else _at(box[2], box[3], 0)) / CELL}
@@ -152,12 +160,33 @@ func _build_training() -> Array:
 		if (number == 175 or data.style == "mir" or not data.get("runs", []).is_empty()) and not _meshes(n).is_empty():      # bent: every wall has its own place
 			var bb: AABB = _meshes(n)[0].get_aabb()
 			walls[part.substr(4)].at = (_at(0, 0, 0) + bb.position + bb.size / 2.0) / CELL
+	if cave != null:
+		for w in walls.values():            # the cave takes their place, their doors stay (marks.gd)
+			for m in w.parts: m.queue_free()
+			w.parts = []
+		cave.build(self)
+		cave.settings(true)
 	var items := []
 	for p in data.get("props", []):       # statues, bowls of fire
 		items.append({"file": p[0], "at": Vector2(p[1], p[2]), "low": float(p[3]), "yaw": float(p[4]), "size": float(p[5]) if p.size() > 5 else 1.0})
 	return items
 
+func _exit_tree() -> void:
+	super()
+	if cave != null: cave.settings(false)
+
+func _nothing() -> Material:
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = "shader_type spatial; void fragment() { discard; }"
+	return m
+
 func _show_walls(dt: float) -> void:
+	if cave != null:
+		cave.follow()
+		for w in walls.values():
+			for m in w.get("frames", []): m.visible = true
+		return
 	for w in walls.values():
 		var seen: bool = (cam.global_position - w.at).dot(w.to) > 0.0
 		w.seen = move_toward(w.seen, 1.0 if seen else 0.0, dt * 5.0)
