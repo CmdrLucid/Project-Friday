@@ -173,9 +173,13 @@ func tick(g) -> void:
 			g.health = g._max_hearts() * 256
 			g._show_hearts()
 			_done(g, "")
-		"exit":                           # exit:n = the door to room n, found by himself
+		"exit":                           # exit:n = the door to room n, found by himself; exit:n,k = the how manieth of several
+			var nth := int(arg.get_slice(",", 1)) if arg.contains(",") else 0
 			for e in g.data.exits:
-				if int(e.to) == int(arg) and (e.zone[0] > -9000.0 or e.has("hole")):
+				if int(e.to) == int(arg.get_slice(",", 0)):
+					nth -= 1
+					if nth >= 0: continue
+				if int(e.to) == int(arg.get_slice(",", 0)) and (e.zone[0] > -9000.0 or e.has("hole")):
 					var zone: Array = e.get("hole", e.zone)
 					jobs[0] = "way:%.2f,%.2f" % [e.at[0] / 16.0 - 0.01, e.at[1] / 16.0]
 					jobs.insert(1, "door:%.2f,%.2f" % [(zone[0] + zone[2] / 2.0) / 16.0 - e.dir[0] * 0.5, (zone[1] + zone[3] / 2.0) / 16.0 - e.dir[1] * 0.5])
@@ -242,6 +246,7 @@ func tick(g) -> void:
 func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goal, [] = there is none
 	var kinds: Dictionary = g.floor_kind if "floor_kind" in g else {}
 	var doors: Array = g.data.get("exits", []).map(func(e): return Rect2(e.get("hole", e.zone)[0], e.get("hole", e.zone)[1], e.zone[2], e.zone[3])) if "data" in g else []
+	if "data" in g: for h in g.data.get("houses", []): if h.has("cell"): doors.append(Rect2(h.cell[0] * 16.0, h.cell[1] * 16.0, 16.0, 16.0).grow(3.0))      # not into a house on the way
 	var here := Vector2i(floori(g.pos.x / 16.0), floori(g.pos.y / 16.0))
 	var from := {here: here}
 	var line := [here] if g.cells.has(here) else []

@@ -8,6 +8,7 @@ extends "res://main.gd"
 const KINDS := {60: ["c4cac6", "5d6470"], 61: ["52a0dc", "1f459c"], 62: ["c08c40", "74390c"], 129: ["f4dc48", "d57c10"], 130: ["34b57e", "125c3c"], 131: ["9c48e0", "431698"]}
 
 static var floor_shaders := {}
+static var jelly: Shader
 static func dress(model: Node3D, kind: int) -> MeshInstance3D:
 	# The shader replaces the plain material of the GLB, the two solid parts take the palette's colours.
 	var light := Color(KINDS[kind][0])
@@ -18,7 +19,8 @@ static func dress(model: Node3D, kind: int) -> MeshInstance3D:
 			var m: Material
 			if inst.mesh.surface_get_material(i).resource_name == "Jelly":
 				m = ShaderMaterial.new()
-				m.shader = load("res://slime.gdshader")
+				if jelly == null: jelly = load("res://slime.gdshader")      # held: else it is translated anew whenever the last slime has gone
+				m.shader = jelly
 				m.set_shader_parameter("light", light)
 				m.set_shader_parameter("dark", dark)
 			else:

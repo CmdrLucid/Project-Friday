@@ -14,9 +14,12 @@ RES = 4; K = 16 // RES; EDGE = 72                      # units per texel; texels
 # the landscapes.  insel = ALL outdoor rooms in one land (user 2026-12-25: 'es sollte einfach keinen Wechsel geben, das Ganze ist eine Landschaft').  The original has another height of the water in every region (room -> units on the map):
 # everything is reckoned above the water of its own room and the slow change of the water is added at the end (`field`); where it changes fast there must be land, no water that runs uphill
 def _sea(*q): return {n: v for v, rooms in q for n in rooms}
-LANDS = {"insel": dict(sea=_sea((-174.8, [438, 439, 610, 183]), (-18.0, [424, 425, 426, 427, 434, 435, 440]), (-114.0, [428, 437, 601, 453, 452, 449, 445, 446]), (-67.5, [451, 450, 448, 447, 455, 456, 457, 458, 464, 465, 475])), seed=0, needles=110)}
+LANDS = {"insel": dict(sea=_sea((-174.8, [438, 439, 610, 183]), (-18.0, [424, 425, 426, 427, 434, 435, 440]), (-114.0, [428, 437, 601, 453, 452, 449, 445, 446]), (-67.5, [451, 450, 448, 447, 455, 456, 457, 458, 464, 465, 475, 454, 633, 630, 636, 637, 641, 493, 31, 32]), (-30.4, [431, 436, 432, 433])), seed=0, needles=110)}
 # rooms by the sea: on the side of the camera (south east) their land ends in open water (user 2026-12-25: 'sollte da nicht Wasser sein, wenn Ryuma am Meer liegt?')
-COAST = {438, 439, 610, 183, 601, 428, 437, 451, 450, 448, 447, 455, 458, 464, 465, 475}
+COAST = {438, 439, 610, 183, 601, 428, 437, 451, 450, 448, 447, 455, 458, 464, 465, 475, 637, 641, 493}
+TOWN = {633, 630, 636, 637, 641, 493, 31, 32, 454}      # Mercator: low banks and hedges between its parts, no mountains in the streets
+GARDEN = {31, 32}                 # the garden of the castle (user 2026-12-25: 'aufgeraeumter, weil Schlossgarten'): hedges in rows, short lawn, no field stones, no ditches round it
+SWAMP = {431, 436, 432, 433}      # shallow green water with reeds, ends in the hills
 # per room: what lies beside it where the rooms of the original just end.  Letters = land on these sides, the others fall to the sea; "" or missing = as its ring says
 SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W"}
 def fbm(shape, size, seed, octaves=5, gain=.5, ridged=False):
@@ -40,7 +43,7 @@ def main(name):
     WET, seed = LANDS[name]["sea"], LANDS[name]["seed"]; R, SEA = list(WET), 0.0; fbm = lambda shape, size, k, *a, **q: globals()["fbm"](shape, size, k + seed, *a, **q)
     MAP = {int(k): v for k, v in json.load(open(WO.FILE)).items()}; P = {n: [MAP[n][0], MAP[n][1], MAP[n][2] - WET[n]] for n in R}; D = {n: WO.load(n) for n in R}; C = {n: WO.cells(n) for n in R}; T = {n: (P[n][0] // 16, P[n][1] // 16, P[n][2]) for n in R}; core = {}; BOX = {n: (min(x for x, _ in C[n]), max(x for x, _ in C[n]), min(y for _, y in C[n]), max(y for _, y in C[n])) for n in R}; ringw = {}; ringl = {}; RH = {n: {(x, y): h for x, y, _, h in D[n]['ground']} for n in R}
     plant = lambda file: file.endswith(("Pine.glb", "Shrub.glb")); things = {(n, int(i[1] // 16), int(i[2] // 16)) for n in R for i in D[n]["items"] if plant(i[0])}; bushes = set(); lone = set(); solid = set(); holes = set(); steps = []      # cells he stands on above the ground: with their bush, without anything in the list, trunks of big trees
-    trunk = lambda n, x, y: any(i[0].endswith("_Tree.glb") and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < 53 for i in D[n]["items"]); bridged = lambda n, x, y: any("Bridge" in i[0] and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < 40 for i in D[n]["items"])
+    trunk = lambda n, x, y: any(i[0].endswith("_Tree.glb") and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < 53 for i in D[n]["items"]); bridged = lambda n, x, y: any(any(w in i[0] for w in ("Bridge", "Boardwalk", "Pier", "Raft_Dock")) and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < (60 if "Boardwalk" in i[0] else 40) for i in D[n]["items"])
     for n in R:
         g = {(x, y): (k, h) for x, y, k, h in D[n]["ground"]}; way = {(q[0], q[1]): q[2] for q in D[n].get("way", [])}
         for (x, y), (k, h) in g.items():
@@ -50,9 +53,27 @@ def main(name):
                 if k == "w": core[q] = (SEA - 26, "w", True, n) if b or top - h < 1 or bridged(n, x, y) else (16.0 * top + T[n][2], "g", False, n)      # a way over water without a bridge is a bank
                 else: core[q] = (16.0 * (h if b else min(h, top)) + T[n][2], k if k != "r" else "g", b or top > h, n)
                 if not b and top > h and k != "w": (bushes if item else lone if not trunk(n, x, y) else solid).add(q)
-            elif (x, y) in way: core.setdefault(q, (16.0 * way[(x, y)] + T[n][2], "d", False, n))
+            elif (x, y) in way: core.setdefault(q, (SEA - 26, "w", True, n) if bridged(n, x, y) and n in SWAMP | {493, 641} else (16.0 * way[(x, y)] + T[n][2], "d", False, n))
             elif k != "w" and BOX[n][0] <= x <= BOX[n][1] and BOX[n][2] <= y <= BOX[n][3]: core.setdefault(q, (16.0 * h + T[n][2], k, True, n)); holes.add(q)      # a hole in the map inside the room is its rock or its lawn
             else: (ringw if k == "w" else ringl).setdefault(q, n)
+        for e in D[n].get("skip", []):      # an opening in the rock (cave arch, gate): behind the edge the ground stays low, the model has its own back
+            a, b = (e[0], e[1]), (e[2], e[3]); ka, kb = [(c[0] + T[n][0], c[1] + T[n][1]) for c in (a, b)]; va, vb = core.get(ka), core.get(kb)
+            ha, hb = [16.0 * g[c][1] + T[n][2] if c in g else -1e9 for c in (a, b)]
+            if ha == hb: continue
+            up, low, d = (a, min(ha, hb), (a[0] - b[0], a[1] - b[1])) if ha > hb else (b, min(ha, hb), (b[0] - a[0], b[1] - a[1]))
+            for i in (0, 1): core[(up[0] + d[0] * i + T[n][0], up[1] + d[1] * i + T[n][1])] = (low, "g", True, n)
+        for (x, y), v in C[n].items():      # piers over open water (493): nothing of ours comes near
+            q = (x + T[n][0], y + T[n][1])
+            if (x, y) not in g and n in (493,): core.setdefault(q, (SEA - 26, "w", True, n))
+    for n in R:                      # big buildings that reach beyond the map of their room (castle, city walls): level ground under them; ships: free water
+        for i in D[n]["items"]:
+            f = i[0]; ship = "Ship" in f or "Pier_" in f; a, b, c, d = box(f)
+            if not ship and (max(b - a, d - c) * i[5] < 30 or any(w in f for w in ("_Tree", "Boardwalk", "Bridge", "Rock_", "Cave_", "Gate_Recess", "Reeds", "Stumps", "Sea_", "Tulip", "Flower", "Pine", "Shrub", "Sand_", "Dock", "Raft", "Fountain"))): continue
+            w, v = math.cos(math.radians(i[4])), math.sin(math.radians(i[4])); X, Y = i[1] + P[n][0], i[2] + P[n][1]; r_ = max(abs(a), abs(b), abs(c), abs(d)) * i[5] + 16
+            for y in range(int((Y - r_) // 16), int((Y + r_) // 16) + 1):
+                for x in range(int((X - r_) // 16), int((X + r_) // 16) + 1):
+                    p, q = x * 16 + 8 - X, y * 16 + 8 - Y; p, q = (p * w - q * v) / i[5], (p * v + q * w) / i[5]
+                    if (x, y) not in core and a - 8 <= p <= b + 8 and c - 8 <= q <= d + 8: core[(x, y)] = (SEA - 26, "w", True, n) if ship else (i[3] + T[n][2], "g", True, n)
     near8 = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
     print("landscape: cells far higher than their plant, taken as rock:", steps)
     print("landscape: ground below what he can stand on: %d bushes, %d cells of trunks, %d without anything in the list (they get a bush): %s" % (len(bushes), len(solid), len(lone), ["%d: %d,%d" % (core[q][3], q[0] - T[core[q][3]][0], q[1] - T[core[q][3]][1]) for q in sorted(lone)]))
@@ -68,6 +89,10 @@ def main(name):
                 elif k in core and core[k][1] != "w": rim.append(core[k][0])
         if len(part) <= 4 and rim and max(rim) < core[q0][0] - 15:
             for q in part: core[q] = (max(set(rim), key=rim.count), "g", True, core[q][3])
+    for q, v in list(core.items()):      # the court of the castle: its walls are a model, their height in the map is no rock
+        if v[3] in (31, 32) and v[0] > T[v[3]][2] + 40: core[q] = (T[v[3]][2], "g", True, v[3])
+    for q, v in list(core.items()):      # the quay is a piece of its own (cobbles, wall): our ground lies below it, at its edge below the water
+        if v[1] == "k": core[q] = (SEA - 26 if any(core.get((q[0] + a, q[1] + b), (0, "w"))[1] == "w" for a, b in near8) else v[0] - 10, "k", v[2], v[3])
     tall = {}                      # a cliff right at the edge of a room (426: the waterfall comes down there) belongs to the room: the first four cells of it
     for q, n in ringl.items():
         if q in core or q in ringw: continue
@@ -95,6 +120,9 @@ def main(name):
     lens = np.zeros((H, W), bool); ways_ = own & known & ~wall      # what lies between the lens and the ways of these rooms, whichever room is nearest
     for k in range(1, 23): lens[k:, k:] |= ways_[:-k, :-k]
     open_sea = ~known & (own[jy, jx] & (cy - jy + cx - jx > 0) | lens); lab, _ = ND.label(open_sea | (land < .5)); edge_ = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}; open_sea &= np.isin(lab, list(edge_)); land[open_sea] = 0.0      # only what is joined with the real sea, no ponds
+    nearest = np.zeros((H, W), int)
+    for (x, y), v in core.items(): nearest[y - y0, x - x0] = v[3]
+    nearest = nearest[jy, jx]; cells_off = np.hypot(cy - jy, cx - jx); marsh = np.isin(nearest, list(SWAMP)); town = np.isin(nearest, list(TOWN)); land[~known & marsh & (cells_off > 13)] = 1.0
     owner = {(y - y0, x - x0): v[3] for (x, y), v in core.items()}; where = lambda y, x: "%s: %d,%d" % ((lambda n: (n, x + x0 - T[n][0], y + y0 - T[n][1]) if n else (0, x + x0, y + y0))(owner.get((int(y), int(x)))))      # room and cell, for the checks
     up = lambda a, order=0: ND.zoom(a, K, order=order, mode="nearest", grid_mode=True); big = lambda a: np.kron(a, np.ones((K, K)))
     Kn = big(known) > .5; dk = ND.distance_transform_edt(~Kn) * RES                                        # units to the nearest cell of the rooms
@@ -106,6 +134,7 @@ def main(name):
     for (x, y), v in core.items(): wet[y - y0, x - x0] = WET[v[3]]
     wet = wet[jy, jx]; w1 = smooth(0, 60, dk); w2 = smooth(120, 700, dk); field = big(wet).astype(np.float32) * (1 - w1) + (small_(wet, 6.5) * (1 - w2) + small_(wet, 30) * w2) * w1
     gy, gx = np.gradient(field[::4, ::4], RES * 4); fast = ND.gaussian_filter((np.hypot(gx, gy) > .045).astype(float), 3); fast = ND.zoom(fast, 4, order=1, mode="nearest", grid_mode=True)[:S[0], :S[1]]; fast = np.pad(fast, ((0, S[0] - fast.shape[0]), (0, S[1] - fast.shape[1])), mode="edge")
+    port = ND.gaussian_filter(big(np.isin(nearest, [641, 493]) & (cells_off < 34)), 6)      # ships come and go: deep water without rocks and banks
     bay_ = ND.gaussian_filter(big(open_sea), 5) * smooth(700, 420, dk); L = L * (1 - np.clip(1.6 * bay_, 0, 1) * smooth(4, 12, dk)); L = np.maximum(L, smooth(.2, .6, fast) * smooth(20, 60, dk)); print("landscape: water would run uphill on %.1f %% of the land, there are hills" % (100 * (fast > .4).mean()), flush=True)
     # an island: far out everything ends in the sea on the sides that are sea; inland goes on
     # ---- ground of the rooms: rounded terraces.  For every height the cells at least so high, softened and cut again: corners become curves, steps become banks
@@ -131,14 +160,18 @@ def main(name):
     Lh = np.maximum(hs, SEA + 26) + fall * front + rise * face(df) + smooth(30, 330, dk) * (40 + 64 * hill) * (1 - .92 * front) + smooth(240, 900, dk) * smooth(60, 500, inland) * 520 * ridge ** 1.35
     Lh = np.where((front > .08) & (dk < 70), np.minimum(Lh, hs - 3 * smooth(3, 12, dk)), Lh)      # no needle in the inner corners of the way
     terr = 58.0; q = Lh / terr + .25 * hill; f = q - np.floor(q); step = terr * (np.floor(q) + smooth(.55, .95, f) - .25 * hill); some = smooth(-.1, .5, fbm(S, 120, 14, 3)) * smooth(26, 90, dk) * .85; Lh = Lh * (1 - some) + step * some      # benches: meadows between bands of rock, as in the drawings
-    low = SEA + 22 + 30 * (hill + .22) + 5 * small; dry = smooth(34, 84, dk); Lh = np.where((dk > 6) & (Lh < low), Lh * (1 - dry) + (low + (Lh - low) * .12) * dry, Lh)      # low land is a meadow just above the water with a few lakes, no flooded plain; right beside the way it still drops, or water lies there: a meadow as high as the way would look open and be an unseen wall
+    park = np.isin(nearest, list(GARDEN)) & (cells_off < 9); park_ = ND.gaussian_filter(big(park | (known & np.isin(nearest, list(GARDEN)))), 3)
+    calm_ = ND.gaussian_filter(big(town), 9) * smooth(620, 330, dk); Lh = np.where(calm_ > 0, Lh * (1 - calm_) + np.minimum(Lh, np.maximum(hs, SEA + 12) + (24 + 7 * small) * face(df) * (1 - front) + 10 * hill * smooth(20, 90, dk)) * calm_, Lh)      # between the parts of the town and round the castle
+    Lh = Lh * (1 - np.clip(park_ * 1.3, 0, 1)) + hs * np.clip(park_ * 1.3, 0, 1)      # the lawn of the park goes on level
+    low = SEA + 22 + 30 * (hill + .22) + 5 * small; dry = smooth(34, 84, dk); Lh = np.where((dk > 6) & (Lh < low) & (park_ < .1), Lh * (1 - dry) + (low + (Lh - low) * .12) * dry, Lh)      # low land is a meadow just above the water with a few lakes, no flooded plain; right beside the way it still drops, or water lies there: a meadow as high as the way would look open and be an unseen wall
     coast = smooth(0, 40 + 34 * (fbm(S, 70, 21) * .5 + .5), inland); beach = smooth(.05, .5, fbm(S, 110, 22)) * smooth(60, 160, dk)      # here the coast is steep, there it runs out flat
     Lh = SEA + 3 + (Lh - SEA - 3) * (coast ** (.35 + 1.5 * beach)); Sh = SEA - 6 - 40 * smooth(0, 90, out) + 5 * small
     strand = smooth(.12, .42, fbm(S, 95, 23, 3)) * smooth(.5, .8, bay_); Sh = np.maximum(Sh, SEA + 5 - .17 * np.maximum(dk - 14, 0) + 1.5 * small - 60 * (1 - strand))      # coves with a beach at the foot of the bank
+    Sh = np.where(port > .1, np.minimum(Sh, SEA - 28 * smooth(.1, .5, port)), Sh)
     Oh = np.where(L > .5, Lh, Sh)
     # needles and little islands before the coast
     r = random.Random(77 + seed); stacks = np.full(S, -1e9)
-    cand = np.argwhere((out > 70) & (out < 330) & (dk > 90) & ~((front > .1) & (dk < 460)) & ~((south > 0) & (dk < 380))); spots = []
+    cand = np.argwhere((port < .05) & (out > 70) & (out < 330) & (dk > 90) & ~((front > .1) & (dk < 460)) & ~((south > 0) & (dk < 380))); spots = []
     for _ in range(30000):
         if len(spots) >= LANDS[name]["needles"] or not len(cand): break
         y, x = cand[r.randrange(len(cand))]
@@ -150,7 +183,7 @@ def main(name):
         elif kind_ < .55: rad, hh = rad * .8, hh * 1.05
         more.append((y, x, rad, hh, a, e))
         for _ in range(r.choice([0, 0, 1, 2, 3])): b = r.uniform(0, 6.28); d = (rad * e + r.uniform(8, 34)) / RES; more.append((int(y + d * math.sin(b)), int(x + d * math.cos(b)), rad * r.uniform(.25, .55), hh * r.uniform(.15, .7), r.uniform(0, 3.1), r.uniform(1, 1.6)))
-    cand = np.argwhere((bay_ > .7) & (dk > 40) & (dk < 300) & (L < .4))      # low rocks in the water before the coast, none high enough to hide him
+    cand = np.argwhere((port < .05) & (bay_ > .7) & (dk > 40) & (dk < 300) & (L < .4))      # low rocks in the water before the coast, none high enough to hide him
     for y, x in [cand[r.randrange(len(cand))] for _ in range(min(120, len(cand) // 900))] if len(cand) else []: more += [(int(y + r.uniform(-9, 9)), int(x + r.uniform(-9, 9)), r.uniform(5, 15), r.uniform(4, 13), r.uniform(0, 3.1), r.uniform(1, 1.7)) for _ in range(r.choice([1, 2, 3]))]
     for y, x, rad, hh, a, e in more:
         n = int(rad * e * 2.0 / RES) + 6; ya, yb, xa, xb = max(0, y - n), min(S[0], y + n), max(0, x - n), min(S[1], x + n)
@@ -178,9 +211,12 @@ def main(name):
             print("landscape: waterfall of %d: top %.0f, rock behind it %.0f, beside it %.0f and %.0f" % ((n, top) + tuple(h[at(X - fx * b + fy * c, Y - fy * b - fx * c)] for b, c in ((44, 0), (22, 45), (22, -45)))))
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy)
     # ---- paint
-    way = big(kind == "d"); wob = fbm(S, 10, 41, 3); way = smooth(.36, .60, ND.gaussian_filter(way, 1.7) + .13 * wob * (way * 0 + 1)); sand = big(kind == "s"); near = (h > SEA - 30) & (h < SEA + 15 + 8 * wob); sand = np.maximum(ND.gaussian_filter(sand, 1.2), near * smooth(1.1, .45, slope) * np.maximum(smooth(24, 70, dk), smooth(.3, .6, ND.gaussian_filter(big(kind[tuple(fill)] == "s"), 4))))      # a beach of a room goes on outside
+    way = big((kind == "d") | (kind == "k")); wob = fbm(S, 10, 41, 3); way = smooth(.36, .60, ND.gaussian_filter(way, 1.7) + .13 * wob * (way * 0 + 1)); sand = big(kind == "s"); near = (h > SEA - 30) & (h < SEA + 15 + 8 * wob); sand = np.maximum(ND.gaussian_filter(sand, 1.2), near * smooth(1.1, .45, slope) * np.maximum(smooth(24, 70, dk), smooth(.3, .6, ND.gaussian_filter(big(kind[tuple(fill)] == "s"), 4))))      # a beach of a room goes on outside
     wide = smooth(.12, .3, ND.gaussian_filter((h < SEA).astype(float), 16)); sand = np.maximum(ND.gaussian_filter(big(kind == "s"), 1.2), sand * wide); sand = np.maximum(sand, smooth(.25, .6, strand) * smooth(SEA + 13, SEA + 8, h) * smooth(1.3, .7, slope) * (dk > 0))      # no sand on the lawn beside a brook
-    wood = smooth(.05, .45, fbm(S, 75, 51)) * smooth(10, 40, dk) * smooth(.8, .4, slope) * (h > SEA + 30) * smooth(SEA + 520, SEA + 380, h) * (1 - front * smooth(330, 200, dk)); paint = np.dstack([way, sand, smooth(SEA + 330, SEA + 470, h + 40 * small), wood])
+    stones = np.zeros((H, W), bool)
+    for (x, y), v in core.items(): stones[y - y0, x - x0] = v[1] == "d" and bool(D[v[3]].get("paved"))
+    stones = smooth(.4, .6, ND.gaussian_filter(big(stones), 2.0))
+    wood = smooth(.05, .45, fbm(S, 75, 51)) * smooth(10, 40, dk) * smooth(.8, .4, slope) * (h > SEA + 30) * smooth(SEA + 520, SEA + 380, h) * (1 - front * smooth(330, 200, dk)); paint = np.dstack([way, sand, np.maximum(np.maximum(smooth(SEA + 330, SEA + 470, h + 40 * small), stones), .55 * (park_ > .5) * (way < .3)), wood])
     # ---- plants: those of the rooms on their cells, ours in woods and as single trees; positions in world units
     plants = {"pine": [], "shrub": [], "rock": []}
     e = (dk > 8) & (dk < 28); gap_ = np.abs(h - hs) < 9; print("landscape: rim that looks open: %.1f %% of the strip beside the ways" % (100 * (gap_ & e).sum() / max(1, e.sum())))
@@ -189,7 +225,7 @@ def main(name):
     # single bushes on the open lawn are welcome (user 2026-12-25; the game makes them solid): off the ways, doors, people, chests, enemies, and never so that a passage gets narrower than three cells
     keepoff = [[] for _ in range(2)]
     for n in R:
-        w = lambda p: (p[0] + P[n][0], p[1] + P[n][1]); d = D[n]
+        w = lambda p, n=n: (p[0] + P[n][0], p[1] + P[n][1]); d = D[n]
         keepoff[0] += [w(e["at"]) for e in d["exits"]] + [w((q["cell"][0] * 16 + 8, q["cell"][1] * 16 + 8)) for q in d.get("houses", []) if "cell" in q] + [w(q["at"]) for q in d.get("fixed", []) if "at" in q] + [w(q[1:3]) for q in d.get("people", []) if isinstance(q, list)] + [w(q["at"]) for q in d.get("people", []) if isinstance(q, dict) and "at" in q]; keepoff[1] += [w(q[2:4]) for q in d.get("foes", []) if isinstance(q, list)]
     dway = ND.distance_transform_edt(big(kind == "d") < .5) * RES
     def lawn(X, Y, own=False):       # own: one of ours, further off everything
@@ -209,6 +245,7 @@ def main(name):
             X, Y = i[1] + P[n][0], i[2] + P[n][1]; c = (int(Y // 16 - y0), int(X // 16 - x0)); q = (c[1] + x0, c[0] + y0)
             if not known[c] or q in taken or kind[c] == "w": continue
             size = float(i[5])
+            if n in GARDEN and wall[c]: k = "shrub" if hides(c) else k; taken.add(q); plants[k].append([q[0] * 16 + 8, q[1] * 16 + 8, 0, 0, 1.0, 2]); continue      # in rows, all alike
             if not wall[c]:
                 if k == "shrub" and lawn(X, Y): single.add(q); taken.add(q); plants[k].append([round(X, 1), round(Y, 1), 0, round(i[4]), round(size, 2), 2])
                 continue
@@ -222,7 +259,10 @@ def main(name):
             taken.add(q); plants[k].append([round(X, 1), round(Y, 1), 0, round(i[4]) if k == "shrub" else rnd.randint(0, 359), round(size, 2), 2 if q in bushes else 1])      # 1 = of the room: stays on blocked cells; 2 = exactly here, he can jump on it
     for x, y in sorted(lone):
         if (x, y) not in taken: taken.add((x, y)); plants["shrub"].append([x * 16 + 8, y * 16 + 8, 0, rnd.randint(0, 359), 1.0, 2])
+    for y, x in np.argwhere(park & (cells_off < 1.6)):      # a hedge closes the park
+        if any(known[y + b, x + a] and kind[y + b, x + a] != "w" for a, b in near8): plants["shrub"].append([(x + x0) * 16 + 8, (y + y0) * 16 + 8, 0, 0, 1.0]); busy[y, x] = True
     for n in R:                      # two or three more of ours in each room, far from each other
+        if n in GARDEN: continue
         spots = [q for q, v in core.items() if v[3] == n and v[1] == "g" and not v[2] and q not in taken]; rnd.shuffle(spots); mine = [q for q in single if core[q][3] == n]
         for q in spots:
             if len(mine) >= 3: break
@@ -230,6 +270,7 @@ def main(name):
     order = [(y, x) for y in range(2, H - 2) for x in range(2, W - 2) if not known[y, x]]; rnd.shuffle(order)
     for y, x in order:
         i = (y * K + K // 2, x * K + K // 2); w = wood[i]
+        if park[y, x]: continue
         if h[i] < SEA + 24 or slope[i] > .62 or busy[y - 1:y + 2, x - 1:x + 2].any() and rnd.random() < .86: continue
         p = .34 * w ** 1.2 + .008
         if front[i] > .4 and dk[i] < 200 and (dk[i] < 120 or rnd.random() < .93): continue      # none before the camera
@@ -281,10 +322,10 @@ def main(name):
                 if dt[i] > 12.5 and h[i] > SEA + 4 and slope[i[0] - 2:i[0] + 2, i[1] - 2:i[1] + 2].max() < .7 and any(known[y + b, x + a] and not wall[y + b, x + a] and abs(h[(y + b) * K + K // 2, (x + a) * K + K // 2] - h[i]) < 11 for a, b in near8): yield y, x
     first = list(bare()); filled = 0; group = fbm(S, 26, 71, 2)
     for y, x in first:
-        k = "rock" if group[y * K, x * K] > .22 and (x + x0, y + y0) not in bushes | lone else "shrub"; size = rnd.uniform(.62, .9) if k == "rock" else rnd.uniform(.85, 1.15); q = [(x + x0) * 16 + 8, (y + y0) * 16 + 8]
+        neat = nearest[y, x] in GARDEN; k = "rock" if not neat and group[y * K, x * K] > .22 and (x + x0, y + y0) not in bushes | lone else "shrub"; size = 1.0 if neat else rnd.uniform(.62, .9) if k == "rock" else rnd.uniform(.85, 1.15); q = [(x + x0) * 16 + 8, (y + y0) * 16 + 8]
         for d, a in STEP[:17]:
             X, Y = round(q[0] + d * math.cos(a * math.pi / 4), 1), round(q[1] + d * math.sin(a * math.pi / 4), 1); z = sits(k, X, Y, size, True, 1.5)
-            if z is not None: plants[k].append([round(X, 1), round(Y, 1), round(z, 1), rnd.randint(0, 359), round(size, 2), 1]); filled += 1; break
+            if z is not None: plants[k].append([round(X, 1), round(Y, 1), round(z, 1), 0 if neat else rnd.randint(0, 359), round(size, 2), 1]); filled += 1; break
     left = list(bare()); print("landscape: blocked cells that looked like open meadow %d, filled with %d bushes and stones, still open %d %s" % (len(first), filled, len(left), [where(y, x) for y, x in left[:12]]))
     here = {q for k in plants for q in {(int(p[0] // 16), int(p[1] // 16)) for p in plants[k]}}; empty = [q for q in bushes | lone if q not in here]; print("landscape: CHECK cells where he would stand on air %d" % len(empty), [where(q[1] - y0, q[0] - x0) for q in empty[:8]] or "")
     # proof: every plant once more, on the finished ground
@@ -304,8 +345,15 @@ def main(name):
             a, b = at(i[1] + P[n][0], i[2] + P[n][1]); g = h[a - 1:a + 2, b - 1:b + 2] - i[3] - P[n][2]
             if g.min() < -2.5 or g.max() > 2.5: feet.append((n, os.path.basename(i[0]), round(i[1]), round(i[2]), "ground %+.0f .. %+.0f" % (g.min(), g.max())))
     print("landscape: things not level with the ground %d" % len(feet), *feet, sep="\n   ")
+    # reeds and dead trees of our own in the shallow water round the swamp
+    plants["reed"] = []; plants["dead"] = []; wetland = np.argwhere(marsh & ~known & (cells_off < 15)); rs = random.Random(9); tufts = fbm((H, W), 7, 91, 3)
+    for y, x in wetland:
+        a, b = y * K + K // 2, x * K + K // 2
+        if not SEA - 30 < h[a, b] < SEA + 2 or tufts[y, x] < .02 or rs.random() < .45: continue
+        X, Y = (x + x0) * 16 + rs.uniform(1, 15), (y + y0) * 16 + rs.uniform(1, 15); plants["dead" if rs.random() < .025 else "reed"].append([round(X, 1), round(Y, 1), round(SEA - 1.0, 1), rs.randint(0, 359), round(rs.uniform(.85, 1.35), 2)])
+    print("landscape: reeds %d, dead trees %d" % (len(plants["reed"]), len(plants["dead"])))
     lift = lambda X, Y: float(field[at(X, Y)]); plants = {k: [[q[0], q[1], round(q[2] + lift(q[0], q[1]), 1), q[3], q[4]] for q in v] for k, v in plants.items()}
-    step = 16; low = field[step // 2::step, step // 2::step]; level = dict(x=x0 * 16, y=y0 * 16, res=step * RES, w=low.shape[1], h=low.shape[0], data=[round(float(v), 2) for v in low.ravel()])
+    step = 16; low = field[step // 2::step, step // 2::step]; level = dict(x=x0 * 16, y=y0 * 16, res=step * RES, w=low.shape[1], h=low.shape[0], data=[round(float(v), 2) for v in low.ravel()]); green = small_((marsh & (cells_off < 40)).astype(np.float32), 3)[step // 2::step, step // 2::step]; level["swamp"] = [round(float(v), 2) for v in green.ravel()]
     exact = h; h = h + field
     o = os.path.join(ASSETS, "landscape"); os.makedirs(o, exist_ok=True); h.astype("<f2").tofile(os.path.join(o, name + ".bin")); h, top_ = exact, h; Image.fromarray((np.clip(paint, 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(o, name + ".png"))
     json.dump(dict(res=RES, x=x0 * 16, y=y0 * 16, w=S[1], h=S[0], sea=min(WET.values()), level=level, rooms={str(n): MAP[n] for n in R}, plants=plants), open(os.path.join(o, name + ".json"), "w")); print("landscape: heights %.0f .. %.0f, %s, %.1f MB" % (h.min(), h.max(), {k: len(v) for k, v in plants.items()}, sum(os.path.getsize(os.path.join(o, name + e)) for e in (".bin", ".png", ".json")) / 1e6))

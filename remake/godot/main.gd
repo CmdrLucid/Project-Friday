@@ -41,22 +41,27 @@ var detail_pairs: Array[Dictionary] = []
 var prop_scenes: Dictionary = {}
 static var kept := {}                  # models that stay in memory from one place to the next (the landscape: crossing into the neighbouring room must not stop the picture), path -> PackedScene
 static var keep := false                # route.gd: on while he walks in a landscape
-const KEEP_MOST := 90
+const KEEP_MOST := 200
 static var warming := 0
 func _warm(path: String) -> void:      # reads a model beside the game (a thread) into `kept`; only what is in the cache already
 	if kept.has(path) or not FileAccess.file_exists(path): return
 	var cpath := _cache_dir() + "/" + _cache_key(path)
 	if not FileAccess.file_exists(cpath) or FileAccess.get_modified_time(cpath) < FileAccess.get_modified_time(path): return
+	if ResourceLoader.load_threaded_request(cpath, "", false, ResourceLoader.CACHE_MODE_IGNORE) != OK: return
 	kept[path] = null
 	warming += 1
-	jobs_[path] = WorkerThreadPool.add_task(func(): _warmed.call_deferred(path, ResourceLoader.load(cpath, "", ResourceLoader.CACHE_MODE_IGNORE)))
-static var jobs_ := {}
-static func _warmed(path: String, ps: PackedScene) -> void:
-	warming -= 1
-	WorkerThreadPool.wait_for_task_completion(jobs_[path])
-	jobs_.erase(path)
-	kept.erase(path)
-	if ps != null: _keep(path, ps)
+	jobs_[path] = cpath
+static var jobs_ := {}                 # model -> its file in the cache, being read
+static func take_jobs() -> void:       # route.gd, every pass: what is ready goes into `kept`; one a pass
+	for path in jobs_:
+		var how := ResourceLoader.load_threaded_get_status(jobs_[path])
+		if how == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
+		var ps = ResourceLoader.load_threaded_get(jobs_[path]) if how == ResourceLoader.THREAD_LOAD_LOADED else null
+		jobs_.erase(path)
+		warming -= 1
+		kept.erase(path)
+		if ps is PackedScene: _keep(path, ps)
+		return
 static func _keep(path: String, ps: PackedScene) -> void:
 	if not keep: return
 	if kept.size() >= KEEP_MOST: kept.erase(kept.keys()[0])
@@ -331,7 +336,11 @@ func _parse_shot() -> void:
 func _load_glb(path: String) -> Node3D:
 	# Repeated props share their mesh and texture even on the first import.
 	var reusable := path.contains("/massan_square/")
-	if kept.get(path) != null: return kept[path].instantiate()
+	if kept.get(path) != null:
+		var there: PackedScene = kept[path]
+		kept.erase(path)                 # used last = thrown out last
+		kept[path] = there
+		return there.instantiate()
 	if prop_scenes.has(path):
 		return prop_scenes[path].instantiate()
 	# a glb is read once and kept as a Godot scene in ~/.landstalker_remake/godot_cache;

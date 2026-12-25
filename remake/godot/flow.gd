@@ -203,6 +203,7 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat
 varying vec3 at;            // place in units of the game (16 = one cell)
 varying vec2 along;
 varying float unit;         // size of such a unit in the world
+varying float marsh;        // 1 = the dull green water of the swamp (landscape.gd level)
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -236,14 +237,21 @@ void vertex() {
 	unit = length(MODEL_MATRIX[0].xyz);
 	at = w / unit + vec3(drift.x, 0.0, drift.y);
 	along = UV * 2.0 - 1.0;
+	marsh = 0.0;
 	VERTEX.y += swell(turned(at.xz)) * 0.55 * calm;
 	if (level_box.z > 0.0) {
-		float up = textureLod(level, (at.xz - level_box.xy) / level_box.zw, 0.0).r - level_base;
+		vec2 l = textureLod(level, (at.xz - level_box.xy) / level_box.zw, 0.0).rg;
+		float up = l.x - level_base;
+		marsh = l.y;
 		VERTEX.y += up;
 		at.y += up;      // the foam is reckoned from it
 	}
 }
 void fragment() {
+	vec3 deep_ = mix(deep_c, vec3(0.0052, 0.0194, 0.0124), marsh);
+	vec3 mid_ = mix(mid_c, vec3(0.0137, 0.0467, 0.0246), marsh);
+	vec3 swell_ = mix(swell_c, vec3(0.0194, 0.0685, 0.0509), marsh);
+	vec3 glint_ = mix(glint_c, vec3(0.0946, 0.3185, 0.8880), marsh);
 	vec2 p = turned(at.xz);
 	float s = swell(p);
 	float e = 0.9;
@@ -284,15 +292,15 @@ void fragment() {
 	float deep = max(0.0, at.y - behind.y);
 	// the two blues of the drawing in level bands
 	float band = smoothstep(0.30, 0.74, r0 + s * 0.06);
-	vec3 c = mix(deep_c, mid_c, band);
-	c = mix(c, swell_c, smoothstep(0.45, 1.0, s) * 0.35);
+	vec3 c = mix(deep_, mid_, band);
+	c = mix(c, swell_, smoothstep(0.45, 1.0, s) * 0.35);
 	// short glints, each in its own field, come and go
 	vec2 lights = glints(p0);
 	if (flows > 0.0) { lights = mix(lights, glints(p1), turn); }
 	float glint = lights.x;
 	float spark = lights.y;
 	float near = smoothstep(60.0, 18.0, dist);
-	c = mix(c, glint_c, clamp(glint, 0.0, 1.0) * 0.80 * near);
+	c = mix(c, glint_, clamp(glint, 0.0, 1.0) * 0.80 * near);
 	c = mix(c, vec3(0.80, 0.92, 0.96), clamp(spark, 0.0, 1.0) * 0.6 * near);
 	vec3 below = texture(screen_tex, SCREEN_UV + bend).rgb * vec3(0.50, 0.80, 0.88);
 	c = mix(below, c, smoothstep(0.0, 13.0, deep) * 0.75 + 0.25);

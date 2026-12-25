@@ -77,7 +77,7 @@ void vertex() {
 	grow *= smoothstep(reach, reach * 0.80, d) * smoothstep(reach_in * 0.86, reach_in, d + 0.001);
 	grow *= smoothstep(26.0, 60.0, distance(vec3(q.x, h - lift, q.y), eye));      // no blade right before the lens
 	float kind = textureLod(soft_noise, q / 260.0 + 0.37, 0.0).r;
-	if (flower) { grow *= smoothstep(0.52, 0.60, kind) * step(0.35, c) * (1.0 - k.a * 0.6); }
+	if (flower) { grow *= smoothstep(0.52, 0.60, kind) * step(0.35, c) * (1.0 - k.a * 0.6) * step(k.b, 0.3); }
 	else { grow *= mix(1.0, 0.55, k.a); }
 	float clump = textureLod(soft_noise, q / 74.0, 0.0).r;      // tufts stand together, between them it is short
 	float size = grow * mix(0.62, 1.25, smoothstep(0.35, 0.65, lush)) * mix(0.55, 1.30, smoothstep(0.36, 0.62, clump)) * (0.75 + 0.50 * c);
@@ -174,12 +174,62 @@ void vertex() {
 void fragment() { ALBEDO = tint * 0.92; }
 """
 
+# A wall between the lens and him (the city wall south of the castle, the towers of the gates) opens softly round the line of sight
+const WINDOW := """
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec4 tone : source_color = vec4(1.0);
+uniform float rough = 0.9;
+uniform float bumps = 0.0;
+uniform vec3 him;        // metres of the world
+uniform vec3 lens;
+varying vec3 at;
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec3 way = him - lens;
+	float t = dot(at - lens, way) / max(dot(way, way), 0.01);
+	float off = distance(at, lens + way * t);
+	float open = smoothstep(4.6, 2.6, off) * smoothstep(0.97, 0.90, t);
+	float dots = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	if (open > dots) { discard; }
+	ALBEDO = texture(skin, UV).rgb * tone.rgb;
+	if (bumps > 0.0) { NORMAL_MAP = texture(relief, UV).rgb; NORMAL_MAP_DEPTH = bumps; }
+	ROUGHNESS = rough;
+	SPECULAR = 0.3;
+}
+"""
+static var windows := {}               # material -> its copy with the window
+static var window_code: Shader
+const WALLS := ["City_", "Wall_Tower", "Guard_", "North_Tower", "Castle_Front", "Castle_Court"]
+func windowed(old: Material) -> Material:
+	if not old is BaseMaterial3D or old.albedo_texture == null: return old
+	if not windows.has(old):
+		if window_code == null:
+			window_code = Shader.new()
+			window_code.code = WINDOW
+		var w := ShaderMaterial.new()
+		w.shader = window_code
+		w.set_shader_parameter("skin", old.albedo_texture)
+		w.set_shader_parameter("tone", old.albedo_color)
+		w.set_shader_parameter("rough", old.roughness)
+		if old.normal_enabled and old.normal_texture != null:
+			w.set_shader_parameter("relief", old.normal_texture)
+			w.set_shader_parameter("bumps", old.normal_scale)
+		windows[old] = w
+	return windows[old]
+func open_walls(n: Node3D) -> void:
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count(): m.set_surface_override_material(i, windowed(m.get_active_material(i)))
+
 const SHADER := """
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D high : filter_linear, repeat_disable;
 uniform sampler2D paint : filter_linear, repeat_disable;
 uniform sampler2D grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pave : source_color, filter_linear_mipmap_anisotropic, repeat_enable;      // paint: way and bare rock together = paving (castle, north gate)
 uniform sampler2D dirt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D sand : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -224,7 +274,10 @@ void fragment() {
 		meadow = mix(meadow, meadow * vec3(0.55, 0.66, 0.50), c.a * 0.75);      // floor of the woods
 		//TILTH_GROUND
 		col = meadow;
-		if (c.r > 0.004) { col = mix(col, textureGrad(dirt, q / 128.0, dx.xz / 128.0, dy.xz / 128.0).rgb, c.r * (1.0 - bare * 0.7)); }
+		if (c.r > 0.004) {
+			vec3 floor_ = c.b < 0.5 ? textureGrad(dirt, q / 128.0, dx.xz / 128.0, dy.xz / 128.0).rgb : textureGrad(pave, q / 128.0, dx.xz / 128.0, dy.xz / 128.0).rgb;
+			col = mix(col, floor_, c.r * (1.0 - bare * 0.7));
+		}
 		if (c.g > 0.004) { col = mix(col, textureGrad(sand, q / 160.0, dx.xz / 160.0, dy.xz / 160.0).rgb * mix(vec3(0.62, 0.58, 0.50), vec3(1.0), smoothstep(sea + 1.0, sea + 9.0, p.y)), c.g); }      // wet at the water's edge
 	}
 	if (bare > 0.01) {
@@ -374,7 +427,11 @@ func _level() -> ImageTexture:
 		level_box = Vector4(l.x, l.y, l.w * l.res, l.h * l.res)
 	else:
 		levels = Image.create_from_data(1, 1, false, Image.FORMAT_RF, PackedFloat32Array([info.sea]).to_byte_array())
-	return ImageTexture.create_from_image(levels)
+	var both := PackedFloat32Array()      # height, swamp
+	var green: Array = info.level.get("swamp", []) if info.has("level") else []
+	var high_ := levels.get_data().to_float32_array()
+	for i in high_.size(): both.append_array(PackedFloat32Array([high_[i], green[i] if i < green.size() else 0.0]))
+	return ImageTexture.create_from_image(Image.create_from_data(levels.get_width(), levels.get_height(), false, Image.FORMAT_RGF, both.to_byte_array()))
 func sea_level(x: float, y: float) -> float:      # on the map
 	return levels.get_pixel(clampi(int((x - level_box.x) / level_box.z * levels.get_width()), 0, levels.get_width() - 1), clampi(int((y - level_box.y) / level_box.w * levels.get_height()), 0, levels.get_height() - 1)).r
 
@@ -452,7 +509,7 @@ func build(place: Node) -> void:
 	mat.shader = Shader.new()
 	mat.shader.code = _tilled(SHADER.replace("AIRMEADOW", AIR))
 	var zero := Vector2(info.x, info.y)      # of the common map
-	for q in [["high", ImageTexture.create_from_image(heights)], ["paint", ImageTexture.create_from_image(info.paint)], ["grass", _tex("town_grass.png")], ["dirt", _tex("town_dirt.png")], ["sand", _tex("beach_sand.png")], ["rock", _tex("route_rock.png")],
+	for q in [["high", ImageTexture.create_from_image(heights)], ["paint", ImageTexture.create_from_image(info.paint)], ["grass", _tex("town_grass.png")], ["dirt", _tex("town_dirt.png")], ["pave", _tex("court_pave.png")], ["sand", _tex("beach_sand.png")], ["rock", _tex("route_rock.png")],
 			["rock_n", _tex("route_rock_n.png", true)], ["zero", zero], ["span", Vector2(info.w, info.h) * info.res], ["lift", off.z], ["level", _level()], ["level_box", level_box], ["origin", Vector3(g.ORIGIN.x + off.x, g.FLOOR, g.ORIGIN.y + off.y)], ["soft_noise", _noise()]]:
 		mat.set_shader_parameter(q[0], q[1])
 		common[q[0]] = q[1]
@@ -568,8 +625,11 @@ var fresh_: Array = []
 func _plants() -> void:
 	var files := {"pine": "massan_square/Pine.glb", "shrub": "massan_square/Shrub.glb", "rock": "outdoor_things/Granite_Block.glb"}
 	files.rock = "massan_stone/Boulder.glb"
+	files.reed = "swamp_things/Swamp_Reeds_16.glb"
+	files.dead = "swamp_things/Dead_Tree_1.glb"
 	for k in files:
 		var spots := []
+		if info.plants.get(k, []).is_empty(): continue
 		for i in info.plants[k]: spots.append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(i[3]))).scaled(Vector3.ONE * float(i[4])), g._at(i[0] - off.x, i[1] - off.y, i[2] - off.z)))
 		many(files[k], spots, k == "pine")
 
@@ -648,7 +708,7 @@ func many(file: String, spots: Array, tall := false) -> void:
 			if tall: probe.material_override = _tree(probe, m)
 			elif n == 0: _see_through(probe, m)
 			if file.contains("Boulder"): probe.material_override = _stone()
-			made.append([m.mesh, g.world.global_transform.affine_inverse() * m.global_transform, probe.material_override, steps[n][1], steps[n][2], (GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if steps[n].size() > 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) if easy else GeometryInstance3D.SHADOW_CASTING_SETTING_ON])
+			made.append([m.mesh, g.world.global_transform.affine_inverse() * m.global_transform, probe.material_override, steps[n][1], steps[n][2], (GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if steps[n].size() > 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) if easy or file.contains("Reeds") else GeometryInstance3D.SHADOW_CASTING_SETTING_ON])
 			probe.free()
 		g.world.remove_child(one)
 		one.queue_free()
@@ -840,6 +900,10 @@ func _carpet(space: float, from: float, to: float, tall: float, kind: int) -> vo
 func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: his drawn place and that of the lens, in units
 	_lay_tiles(at)
 	_grow(at)
+	if g.cam != null and g.hero != null:
+		for w in windows.values():
+			w.set_shader_parameter("him", g.hero.global_position + Vector3(0, 1.2, 0))
+			w.set_shader_parameter("lens", g.cam.global_position)
 	var mid := at.lerp(eye, 0.42)
 	for m in air: 
 		m.set_shader_parameter("hero", Vector3(at.x + off.x, at.z, at.y + off.y))

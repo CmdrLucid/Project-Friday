@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1090
-  - 794 entries, newest at the END; the last 12: 1078 (2026-12-25, remake) The exported release progr...; 1079 (2026-12-25) Key scripts and pictures of the ti...; 1080 (2026-12-25, remake) Measure every setting of t...; 1081 (2026-12-25, remake) MultiMesh is drawn as a wh...; 1082 (2026-12-25, remake) A one line comment in a sh...; 1083 (2026-12-25, remake) Land beside a way: high in...; 1084 (2026-12-25, remake) The heights in room<N>_cel...; 1085 (2026-12-25, remake) No change of scene = move...; 1086 (2026-12-25, remake) To find hitches print ever...; 1087 (2026-12-25, remake) A piece of ground that van...; 1088 (2026-12-25, remake) SMAA instead of MSAA is ch...; 1089 (2026-12-25, remake) A robot that gives up afte...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1093
+  - 797 entries, newest at the END; the last 12: 1081 (2026-12-25, remake) MultiMesh is drawn as a wh...; 1082 (2026-12-25, remake) A one line comment in a sh...; 1083 (2026-12-25, remake) Land beside a way: high in...; 1084 (2026-12-25, remake) The heights in room<N>_cel...; 1085 (2026-12-25, remake) No change of scene = move...; 1086 (2026-12-25, remake) To find hitches print ever...; 1087 (2026-12-25, remake) A piece of ground that van...; 1088 (2026-12-25, remake) SMAA instead of MSAA is ch...; 1089 (2026-12-25, remake) A robot that gives up afte...; 1090 (2026-12-25, remake) Slow although little is dr...; 1091 (2026-12-25, remake) Loading resources beside t...; 1092 (2026-12-25, remake) A shader or model whose la...
 
 <!-- /TOC -->
 
@@ -1087,3 +1087,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-25, remake) A piece of ground that vanishes: its box (AABB) was reckoned from a resized picture whose size was no multiple of the tiles. Read the source directly.
 - (2026-12-25, remake) SMAA instead of MSAA is cheaper and takes away the bright rims round grass before water (water that reads the screen).
 - (2026-12-25, remake) A robot that gives up after a fixed time on a long straight way looks like a bug of the game; `pkill -f NAME` in a shell line that contains NAME kills itself.
+- (2026-12-25, remake) Slow although little is drawn: look at TIME_PHYSICS_PROCESS first. A harmless looking question (`_built(n)`) parsed JSON files in every pass and cost 10 ms.
+- (2026-12-25, remake) Loading resources beside the game only with ResourceLoader.load_threaded_request / _get_status; own WorkerThreadPool tasks that load scenes crash at the end of the game, waiting for them hangs.
+- (2026-12-25, remake) A shader or model whose last user goes is thrown away and translated anew: hold it in a static var.

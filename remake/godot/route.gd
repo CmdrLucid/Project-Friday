@@ -24,7 +24,11 @@ func _path(n: int) -> String:          # dungeon.gd: its own
 func _out_path(n: int) -> String:
 	return preload("res://where.gd").assets().path_join("rooms/out%d.json" % n)
 
+static var built_ := {}                # asked in every pass for every exit: reading the files each time took 10 ms (630, 2026-12-25)
 func _built(n: int) -> bool:
+	if not built_.has(n): built_[n] = _built_file(n)
+	return built_[n]
+func _built_file(n: int) -> bool:
 	if not FileAccess.file_exists(_out_path(n)):
 		return false
 	var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(n)))      # several rooms share one ground
@@ -91,7 +95,7 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 const Landscape := preload("res://landscape.gd")
 const Kept := preload("res://main.gd")
 var scape = null
-const GROUND_OF_ROOM := ["Rock_Shelf.glb", "Pine.glb", "Shrub.glb", "Church_Path.glb", "Sand_Small.glb"]      # what the landscape brings itself
+const GROUND_OF_ROOM := ["Rock_Shelf.glb", "Pine.glb", "Shrub.glb", "Church_Path.glb", "Sea_128.glb"]      # what the landscape brings itself
 func _of_ground(file: String) -> bool: return GROUND_OF_ROOM.any(func(e): return file.ends_with(e))
 
 func _build_landscape() -> void:
@@ -101,6 +105,8 @@ func _build_landscape() -> void:
 	scape.build(self)
 	_sea_to_horizon(float(scape.info.sea) - scape.off.z)
 	for k in scape.info.rooms: _book(int(k))      # all maps are read now, none while he walks
+	for k in scape.info.rooms:
+		for i in _items_of(int(k)): if i[1] is String: _land_form(i[0])
 	for k in scape.info.rooms:
 		if _far_off(int(k)) < SEEN: _fill_part(int(k))
 	scape._settle()
@@ -120,18 +126,63 @@ func _items_of(k: int) -> Array:
 	var list: Array = _book(k).data.items.filter(func(i): return not _of_ground(str(i[0])))
 	if k == 601 and not _flag("2.4"):     # the way behind the tavern goes round the two guards: a fence there as long as they stand (_guarded), no wall that nobody sees
 		list.append(["massan_square/FenceB.glb", 452, 280, 96.0, 90.0, 1.0])
-	return list
+	for b in _book(k).data.get("baked", []): list.append([b[0], b[1], b[2], b[3], b[4], 1.0])      # quay and cobbles of the harbour
+	var same := {}                       # what stands there often is drawn in one go: [file, "many", places]
+	for i in list:
+		if not same.has(i[0]): same[i[0]] = []
+		same[i[0]].append(i)
+	var out := []
+	for f in same:
+		if same[f].size() >= 6: out.append([f, "many", same[f]])
+		else: out.append_array(same[f])
+	return out
+
+static var land_forms := {}                 # file -> [[mesh, its place in the model, material, small, casts a shadow]]: made while loading, copying a mesh takes too long while he walks
+func _land_form(file: String) -> Array:
+	if land_forms.has(file): return land_forms[file]
+	land_forms[file] = []
+	var one := _model(assets_base, {"file": file})
+	if one == null: return []
+	world.add_child(one)
+	if scape.WALLS.any(func(w): return file.contains(w)): scape.open_walls(one)
+	var flat: bool = ["Cobble", "Reeds", "Slab", "Sand_"].any(func(w): return file.contains(w))      # no shadow worth its price
+	for m: MeshInstance3D in one.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = m.mesh
+		var paint: Material = m.material_override
+		if range(mesh.get_surface_count()).any(func(q): return m.get_surface_override_material(q) != null):
+			if mesh.get_surface_count() == 1: paint = m.get_active_material(0)
+			else:
+				mesh = mesh.duplicate()
+				for q in mesh.get_surface_count(): mesh.surface_set_material(q, m.get_active_material(q))
+		land_forms[file].append([mesh, world.global_transform.affine_inverse() * m.global_transform, paint, mesh.get_aabb().get_longest_axis_size() < 45.0, not flat])
+	world.remove_child(one)
+	one.queue_free()
+	return land_forms[file]
+
+func _put_many(k: int, file: String, places: Array) -> void:
+	var to: Vector3 = scape.shift(k)
+	var spots: Array = places.map(func(i): return Transform3D(Basis(Vector3.UP, deg_to_rad(float(i[4]))).scaled(Vector3.ONE * float(i[5])), _at(i[1] + to.x, i[2] + to.y, i[3] + to.z) - scape.root.position))
+	for f in _land_form(file):
+		var groups: Dictionary = scape._sorted(spots, 224.0 if f[3] else 448.0)
+		for g in groups:
+			var inst: MultiMeshInstance3D = scape._group([f[0], f[1], f[2], 0.0, 84.0 if f[3] else 0.0, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if f[4] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF], groups[g])
+			scape.root.remove_child(inst)
+			scape.parts[k].add_child(inst)
 
 func _put_item(k: int, i: Array) -> void:
 	if not scape.parts.has(k): return
 	var things_: Node3D = scape.parts[k]
 	var to: Vector3 = scape.shift(k)
+	if i[1] is String:
+		_put_many(k, i[0], i[2])
+		return
 	if k == 425 and not _flag("0.0") and str(i[0]).ends_with("Log_Bridge.glb"):
 		_broken_bridge(Vector2(i[1] + to.x, i[2] + to.y), things_)
 		return
 	var n := _model(assets_base, {"file": i[0]})
 	if n == null: return
 	things_.add_child(n)
+	if scape.WALLS.any(func(w): return str(i[0]).contains(w)): scape.open_walls(n)
 	n.position = _at(i[1] + to.x, i[2] + to.y, i[3] + to.z) - scape.root.position
 	n.rotation_degrees.y = i[4]
 	n.scale = Vector3.ONE * float(i[5])
@@ -166,7 +217,7 @@ func _fill_part(k: int, slowly := false) -> void:
 	var to: Vector3 = scape.shift(k)
 	for i in _items_of(k):
 		if slowly:
-			_warm(_near_file(str(i[0])))
+			if not i[1] is String: _warm(_near_file(str(i[0])))
 			to_put.append([k, i])
 		else: _put_item(k, i)
 	if k == 426: Plunge.brook(self, things_, to)
@@ -193,6 +244,8 @@ func _heavier() -> void:               # back to the settings of the project for
 	get_viewport().screen_space_aa = ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa")
 
 func _exit_tree() -> void:
+	for p in song_jobs: WorkerThreadPool.wait_for_task_completion(song_jobs[p])
+	song_jobs.clear()
 	if scape != null: _heavier()
 
 func _going() -> void:                 # place.gd, right before the scene changes
@@ -249,7 +302,7 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 func _over_the_border() -> int:        # the neighbouring room whose land he has just entered (8 units beyond the middle of the passage, so turning round on the spot does not count to and fro)
 	if scape == null or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held or not carry_free(): return 0
 	for e in data.exits:
-		if not scape.has(int(e.to)) or not _built(int(e.to)): continue
+		if not scape.has(int(e.to)) or not _built(int(e.to)) or int(e.to) == 31 and _gate_shut(): continue
 		if (Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])).dot(Vector2(e.dir[0], e.dir[1])) > -8.0 or not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(14.0).has_point(Vector2(pos.x, pos.y)): continue
 		return int(e.to)
 	return 0
@@ -261,6 +314,7 @@ func _physics_process(dt: float) -> void:
 		_move_on(go_on)
 		go_on = 0
 	elif scape != null:
+		take_jobs()
 		_settle_in()
 		_look_beyond()
 		_put_slowly()
@@ -439,10 +493,13 @@ func _look_beyond() -> void:
 		if scape.parts.has(to) and scape.states.get(to, true) != _state_of(to): _fill_part(to)
 		var d: Dictionary = _book(to).data
 		_fetch_song(_next_piece(to))
+		if to == 433: for f in ["Stone_Gate", "Stone_Gate_Slab"]: _warm(_near_file("swamp_things/%s.glb" % f))
 		for f in d.get("foes", []):
 			_warm(assets_base.path_join("game/near/slime/Slime.glb" if f[0] == "slime" else "game/near/orc/%s.glb" % ORC_FILES[int(f[1])] if f[0] == "orc" else "game/near/%s" % f[0]))
 			if BUDS.has(int(f[1])): _warm(_near_file("mushroom_buds/Buds_%s.glb" % BUDS[int(f[1])]))
 		for f in d.get("people", []): _warm(_near_file(f[0]))
+		for f in ["massan_household/Chest.glb", "massan_household/Chest_Lid.glb"]: _warm(_near_file(f))
+		for t in _story_of(to).get("things", []): if PEOPLE.has(int(t.type)) and PEOPLE[int(t.type)][0] != "": _warm(_near_file(PEOPLE[int(t.type)][0]))
 		return
 	if warming > 0:                        # first all models are in memory
 		beyond.push_front(b)
@@ -533,8 +590,9 @@ func _fetch_song(p: String) -> void:   # read beside the game: a piece is some m
 	song_jobs[p] = WorkerThreadPool.add_task(func(): _put_song.call_deferred(p, _song(base, p)))
 static func _put_song(p: String, s: Array) -> void:
 	songs[p] = s
-	WorkerThreadPool.wait_for_task_completion(song_jobs[p])
-	song_jobs.erase(p)
+	if song_jobs.has(p):
+		WorkerThreadPool.wait_for_task_completion(song_jobs[p])
+		song_jobs.erase(p)
 
 func _change_song(_before: String) -> void:      # the old piece dies away, then the new one begins
 	var p := _music_piece()
@@ -715,7 +773,7 @@ func _exits() -> void:
 	for e in data.exits:
 		var to := int(e.to)
 		count[to] = int(count.get(to, -1)) + 1
-		if scape != null and scape.has(to): continue      # _over_the_border
+		if scape != null and scape.has(to) and not (to == 31 and _gate_shut()): continue      # _over_the_border
 		if not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(at):
 			continue
 		in_exit = true
@@ -791,9 +849,12 @@ func _at(x: float, y: float, z: float) -> Vector3:
 func _gate_open() -> bool:
 	return journey.get("flags", {}).has("swamp_gate")
 
+var gate_things: Array = []
 func _setup_gate() -> void:
 	if number != 433:
 		return
+	for n in gate_things: if is_instance_valid(n): n.queue_free()      # he comes back
+	gate_things.clear()
 	for f in ["Stone_Gate", "Stone_Gate_Slab"]:
 		var n := _model(assets_base, {"file": "swamp_things/%s.glb" % f})
 		if n == null:
@@ -801,6 +862,7 @@ func _setup_gate() -> void:
 		world.add_child(n)
 		n.position = _at(GATE.x, GATE.y, GATE.z)
 		n.rotation.y = PI / 2
+		gate_things.append(n)
 		if f == "Stone_Gate_Slab":
 			gate = n
 	if gate and _gate_open():
@@ -869,7 +931,10 @@ func _start_splash() -> void:
 var hitch := OS.get_environment("LANDSTALKER_GODOT_HITCH")      # test aid: prints every picture that took longer than so many milliseconds
 var hitch_at := 0
 func _process(dt: float) -> void:
-	if hitch != "":
+	if hitch == "count" and pass_no % 120 == 0:      # test aid: LANDSTALKER_GODOT_HITCH=count prints what is drawn and what the processor needs
+		var P := Performance
+		print("count: %d in %d: draws %d, objects %d, triangles %d, process %.1f ms, physics %.1f ms, nodes %d, lights %d, video %d MB" % [pass_no, number, P.get_monitor(P.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_OBJECTS_IN_FRAME), P.get_monitor(P.RENDER_TOTAL_PRIMITIVES_IN_FRAME), P.get_monitor(P.TIME_PROCESS) * 1000.0, P.get_monitor(P.TIME_PHYSICS_PROCESS) * 1000.0, P.get_monitor(P.OBJECT_NODE_COUNT), world.find_children("*", "OmniLight3D", true, false).size(), P.get_monitor(P.RENDER_VIDEO_MEM_USED) / 1048576.0])
+	elif hitch != "":
 		var now := Time.get_ticks_usec()
 		if hitch_at > 0 and now - hitch_at > float(hitch) * 1000.0: print("hitch: %.0f ms in %d at pass %d (%.0f, %.0f)" % [(now - hitch_at) / 1000.0, number, pass_no, pos.x, pos.y])
 		hitch_at = now
