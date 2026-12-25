@@ -376,7 +376,7 @@ static func of(room: int, assets: String):
 	return null
 
 func drop() -> void:
-	for n in [root, flies, gulls]: if n != null and is_instance_valid(n): n.queue_free()
+	for n in [root, flies, gulls] + flocks.map(func(f): return f[0]): if n != null and is_instance_valid(n): n.queue_free()
 	root = null
 
 func height(x: float, y: float) -> float:      # of the room's units
@@ -459,7 +459,7 @@ func shrubs_near(low: Vector2, size: Vector2) -> Array:
 func ready_made() -> bool: return root != null and is_instance_valid(root)
 func release() -> void:                # before the scene goes
 	if not ready_made(): return
-	for n in [root, flies, gulls]:
+	for n in [root, flies, gulls] + flocks.map(func(f): return f[0]):
 		if n != null and n.get_parent() != null: n.get_parent().remove_child(n)
 
 func _settle() -> void:                # where the land lies, seen from this room
@@ -474,7 +474,7 @@ func _zero() -> Vector3: return Vector3(g.ORIGIN.x + off.x, off.z - g.FLOOR, g.O
 func take(place: Node) -> void:        # the land of the scene before
 	g = place
 	g.world.add_child(root)
-	for n in [flies, gulls]: if n != null: g.add_child(n)
+	for n in [flies, gulls] + flocks.map(func(f): return f[0]): if n != null: g.add_child(n)
 	_settle()
 
 static var soft: ImageTexture
@@ -767,7 +767,7 @@ func _grow(at: Vector3) -> void:       # one group a picture; at the start all a
 			for y in range(mid.y - 7, mid.y + 8):
 				for x in range(mid.x - 7, mid.x + 8):
 					var k := Vector2i(x, y)
-					if not kind[1].has(k) or kind[2].has(k): continue
+					if not kind[1].has(k) or kind[2].has(k) and kind[2][k].size() >= kind[0].size(): continue      # one that was only begun goes on (2026-12-25: its near form never came, the bushes vanished when he walked up to them)
 					var d := p.distance_to((Vector2(k) + Vector2(0.5, 0.5)) * PATCH) - PATCH * 0.71
 					if d < (GROW + 14.0) * 16.0: to_grow.append([d, kind, k])
 			for k: Vector2i in kind[2].keys():
@@ -913,10 +913,12 @@ func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: 
 		var q := Vector2(roundf((mid.x + off.x) / c[1]) * c[1] - off.x, roundf((mid.y + off.y) / c[1]) * c[1] - off.y)
 		c[0].position = Vector3(q.x - g.ORIGIN.x, at.z + g.FLOOR, q.y - g.ORIGIN.y) - root.position
 	if flies: flies.global_position = Vector3(at.x - g.ORIGIN.x, at.z + g.FLOOR + 8.0, at.y - g.ORIGIN.y) / 16.0 if flies.global_position.distance_to(Vector3(at.x - g.ORIGIN.x, at.z + g.FLOOR, at.y - g.ORIGIN.y) / 16.0) > 16.0 else flies.global_position
+	for f in flocks: f[0].global_position = Vector3(f[1].x - off.x - g.ORIGIN.x, f[1].z - off.z + g.FLOOR, f[1].y - off.y - g.ORIGIN.y) / 16.0      # every flock has its own piece of coast and stays there
 	if gulls: gulls.global_position = Vector3(at.x - g.ORIGIN.x, (sea_level(at.x + off.x, at.y + off.y) - off.z + g.FLOOR + 210.0), at.y - g.ORIGIN.y) / 16.0
 
 var flies: MultiMeshInstance3D
-var gulls: MultiMeshInstance3D
+var gulls: MultiMeshInstance3D       # the one flock of the film (kalva.gd says where)
+var flocks: Array = []               # [node, home on the map (units; z = height)]
 func _flyers() -> void:                # gulls over the coast, butterflies where he stays: they fly by themselves on the chip
 	for gull in [true, false]:
 		var st := SurfaceTool.new()
@@ -945,5 +947,27 @@ func _flyers() -> void:                # gulls over the coast, butterflies where
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		inst.custom_aabb = AABB(Vector3(-40, -20, -40), Vector3(80, 40, 80))
 		g.add_child(inst)                 # in metres, not in the units of the world
-		if gull: gulls = inst
-		else: flies = inst
+		if not gull: flies = inst
+		elif not info.has("level"): gulls = inst
+		else:
+			flocks = []
+			var homes := _coast()
+			for k in homes.size():
+				var one: MultiMeshInstance3D = inst if k == 0 else inst.duplicate()
+				if k > 0: g.add_child(one)
+				one.visibility_range_end = 170.0
+				flocks.append([one, homes[k]])
+			if homes.is_empty(): inst.queue_free()
+
+func _coast() -> Array:                 # places over the water with land beside them, well apart
+	var out := []
+	for y in range(0, int(info.h) * int(info.res), 384):
+		for x in range(0, int(info.w) * int(info.res), 384):
+			var q := Vector2(info.x + x, info.y + y)
+			var sea := sea_level(q.x, q.y)
+			if height(q.x - off.x, q.y - off.y) + off.z > sea - 8.0: continue
+			var land := 0
+			for d in [Vector2(448, 0), Vector2(-448, 0), Vector2(0, 448), Vector2(0, -448)]:
+				if Rect2(info.x, info.y, info.w * info.res, info.h * info.res).has_point(q + d) and height(q.x + d.x - off.x, q.y + d.y - off.y) + off.z > sea + 6.0: land += 1
+			if land > 0 and not out.any(func(o): return Vector2(o.x, o.y).distance_to(q) < 1500.0): out.append(Vector3(q.x, q.y, sea + 210.0))
+	return out
