@@ -432,13 +432,15 @@ def main(name):
         a, b = y * K + K // 2, x * K + K // 2
         if not SEA - 30 < h[a, b] < SEA + 2 or tufts[y, x] < .02 or rs.random() < .45: continue
         X, Y = (x + x0) * 16 + rs.uniform(1, 15), (y + y0) * 16 + rs.uniform(1, 15); plants["dead" if rs.random() < .025 else "reed"].append([round(X, 1), round(Y, 1), round(SEA - 1.0, 1), rs.randint(0, 359), round(rs.uniform(.85, 1.35), 2)])
+    TX = 256 // RES; ty, tx = -(-S[0] // TX), -(-S[1] // TX)      # lowest and highest place of every tile of godot/landscape.gd (TILE)
     print("landscape: reeds %d, dead trees %d" % (len(plants["reed"]), len(plants["dead"])))
     lift = lambda X, Y: float(field[at(X, Y)]); plants = {k: [[q[0], q[1], round(q[2] + lift(q[0], q[1]), 1), q[3], q[4]] for q in v] for k, v in plants.items()}
     step = 16; low = field[step // 2::step, step // 2::step]; level = dict(x=x0 * 16, y=y0 * 16, res=step * RES, w=low.shape[1], h=low.shape[0], data=[round(float(v), 2) for v in low.ravel()]); green = small_((marsh & (cells_off < 40)).astype(np.float32), 3)[step // 2::step, step // 2::step]; level["swamp"] = [round(float(v), 2) for v in green.ravel()]
     exact = h; under = ND.binary_erosion(L_.house | L_.stone, iterations=2) | ND.binary_erosion(L_.stone); h = np.where(L_.stone, np.minimum(h, L_.foot - 1.2), h); h = np.where(under, np.minimum(h, L_.foot - 7), h)      # below floors and houses the land lies deeper: no blade of grass and no earth comes through the paving
     h = h + field
+    full_ = np.pad(h, ((0, ty * TX + 1 - S[0]), (0, tx * TX + 1 - S[1])), mode="edge"); lows, highs = [[round(float(f(full_[y * TX:(y + 1) * TX + 1, x * TX:(x + 1) * TX + 1])), 1) for y in range(ty) for x in range(tx)] for f in (np.min, np.max)]
     o = os.path.join(ASSETS, "landscape"); os.makedirs(o, exist_ok=True); h.astype("<f2").tofile(os.path.join(o, name + ".bin")); h, top_ = exact, h; Image.fromarray((np.clip(paint, 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(o, name + ".png"))
-    json.dump(dict(res=RES, x=x0 * 16, y=y0 * 16, w=S[1], h=S[0], sea=min(WET.values()), level=level, rooms={str(n): MAP[n] for n in R}, plants=plants), open(os.path.join(o, name + ".json"), "w")); print("landscape: heights %.0f .. %.0f, %s, %.1f MB" % (h.min(), h.max(), {k: len(v) for k, v in plants.items()}, sum(os.path.getsize(os.path.join(o, name + e)) for e in (".bin", ".png", ".json")) / 1e6))
+    json.dump(dict(res=RES, x=x0 * 16, y=y0 * 16, w=S[1], h=S[0], sea=min(WET.values()), level=level, rooms={str(n): MAP[n] for n in R}, plants=plants, lows=lows, highs=highs), open(os.path.join(o, name + ".json"), "w")); print("landscape: heights %.0f .. %.0f, %s, %.1f MB" % (h.min(), h.max(), {k: len(v) for k, v in plants.items()}, sum(os.path.getsize(os.path.join(o, name + e)) for e in (".bin", ".png", ".json")) / 1e6))
     # how exact the ground is under his feet: middle of every walkable cell (on a bush he stands on the bush, so the ground there is its foot)
     m = [abs(h[y * K + K // 2, x * K + K // 2] - hc[y, x]) for y in range(H) for x in range(W) if known[y, x] and not wall[y, x]]; print("landscape: under his feet the middle of a cell is off by %.2f on average, %.1f at most (95%%: %.1f)" % (np.mean(m), max(m), np.percentile(m, 95)))
     if os.environ.get("SHOW"):      # shaded picture from above

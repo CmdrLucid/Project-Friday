@@ -109,8 +109,7 @@ func _build_landscape() -> void:
 	for k in scape.info.rooms: _book(int(k))      # all maps are read now, none while he walks
 	for k in scape.info.rooms:
 		for i in _items_of(int(k)): if i[1] is String: _land_form(i[0])
-	for k in scape.info.rooms:
-		if _far_off(int(k)) < SEEN: _fill_part(int(k))
+	for k in scape.info.rooms: _fill_part(int(k))      # all houses and things of the whole land stand from the start (+ 0.5 s once, 90 MB, no picture slower): nothing comes one by one while he walks (user 2026-12-25: 'viel Pop-in')
 	scape._settle()
 
 # The things of one room (houses, signposts, bridges ..) stand in the land for good, whichever room he is in.  What the story has changed in them: `state`.
@@ -119,10 +118,6 @@ func _near_file(f: String) -> String:
 	return p if FileAccess.file_exists(p) else assets_base.path_join(f)
 
 func _state_of(n: int) -> bool: return _flag("0.0") if n == 425 else _flag("2.4") if n == 601 else true
-const SEEN := 5000.0                   # units: the things of rooms farther away than this are not there at all
-func _far_off(k: int) -> float:        # from the room he is in, roughly from its middle
-	var by: Vector3 = scape.shift(k)
-	return Vector2(by.x, by.y).length()
 
 func _items_of(k: int) -> Array:
 	var list: Array = _book(k).data.items.filter(func(i): return not _of_ground(str(i[0])))
@@ -167,7 +162,7 @@ func _put_many(k: int, file: String, places: Array) -> void:
 	for f in _land_form(file):
 		var groups: Dictionary = scape._sorted(spots, 224.0 if f[3] else 448.0)
 		for g in groups:
-			var inst: MultiMeshInstance3D = scape._group([f[0], f[1], f[2], 0.0, 84.0 if f[3] else 0.0, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if f[4] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF], groups[g])
+			var inst: MultiMeshInstance3D = scape._group([f[0], f[1], f[2], 0.0, 220.0 if f[3] else 0.0, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if f[4] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF], groups[g])
 			scape.root.remove_child(inst)
 			scape.parts[k].add_child(inst)
 
@@ -191,40 +186,20 @@ func _put_item(k: int, i: Array) -> void:
 	n.scale = Vector3.ONE * float(i[5])
 	for l in n.find_children("*", "OmniLight3D", true, false):
 		l.distance_fade_enabled = true
-		l.distance_fade_begin = 34.0
-		l.distance_fade_length = 10.0
+		l.distance_fade_begin = 60.0         # the lens goes back 40 m
+		l.distance_fade_length = 20.0
 
-var to_put: Array = []                 # [room, thing] of rooms that come into sight while he walks: one every few passes, their models are read beside the game before
-func _tend_parts() -> void:            # after every border
-	for k_ in scape.info.rooms:
-		var k := int(k_)
-		var there: bool = scape.parts.has(k)
-		if there and _far_off(k) > SEEN * 1.15:
-			scape.parts[k].queue_free()
-			scape.parts.erase(k)
-			to_put = to_put.filter(func(e): return e[0] != k)
-		elif not there and _far_off(k) < SEEN:
-			_fill_part(k, true)
-
-func _put_slowly() -> void:
-	if to_put.is_empty() or warming > 0 or pass_no % 5 != 0: return
-	var e: Array = to_put.pop_front()
-	_put_item(e[0], e[1])
-
-func _fill_part(k: int, slowly := false) -> void:
+func _fill_part(k: int) -> void:
 	if scape.parts.has(k): scape.parts[k].queue_free()
 	var things_ := Node3D.new()
 	scape.root.add_child(things_)
 	scape.parts[k] = things_
 	scape.states[k] = _state_of(k)
 	var to: Vector3 = scape.shift(k)
-	for i in _items_of(k):
-		if slowly:
-			if not i[1] is String: _warm(_near_file(str(i[0])))
-			to_put.append([k, i])
-		else: _put_item(k, i)
+	for i in _items_of(k): _put_item(k, i)
 	if k == 426: Plunge.brook(self, things_, to)
 
+var sun_far: DirectionalLight3D = null
 func _lighter() -> void:               # what costs much and is not seen in a wide landscape (measured 2026-12-25 in 439: 38 -> 60 pictures a second together with the grass in tiles)
 	for we in find_children("*", "WorldEnvironment", true, false): we.camera_attributes = null      # blur of the distance: the haze does it
 	dof = null
@@ -238,6 +213,7 @@ func _lighter() -> void:               # what costs much and is not seen in a wi
 		l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		l.directional_shadow_split_1 = 0.38
 		l.directional_shadow_max_distance = 46.0
+		if l.shadow_enabled: sun_far = l
 
 func _heavier() -> void:               # back to the settings of the project for the rooms without landscape (they outlast a change of the scene)
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50, 300)
@@ -386,7 +362,6 @@ func _physics_process(dt: float) -> void:
 		take_jobs()
 		_settle_in()
 		_look_beyond()
-		_put_slowly()
 	_tend_doors()
 	super(dt)
 	_stopped_at_gate()
@@ -479,7 +454,6 @@ func _move_on(to: int) -> void:
 		if not _beside(n): left_alive.erase(n)
 	beyond.clear()
 	beyond_wait = 20
-	_tend_parts()
 	if _music_piece() != before: _change_song(before)
 	_shape_here()
 	print("route: on into %d at (%.0f, %.0f), %.1f ms (behind %.1f, new %.1f, book %.1f, people %.1f)" % [number, pos.x, pos.y, (Time.get_ticks_usec() - t) / 1000.0, (t0 - t) / 1000.0, (t2 - t0) / 1000.0, (t1 - t2) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
@@ -541,7 +515,7 @@ func _look_beyond() -> void:
 		if beyond_wait > 0 or OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "": return
 		for n in folk.keys():
 			if _beside(n) or n == number: continue
-			for f in folk[n]: _let_go(f)
+			for f in folk[n]: for q in f.nodes: if is_instance_valid(q): _melt(q, false)
 			folk.erase(n)
 		for e in data.exits:
 			var to := int(e.to)
@@ -627,9 +601,16 @@ func _picture(room: int, n: Node3D, at: Vector3, face: float, foe: bool, k: int,
 	if n.get_parent() == null: world.add_child(n)
 	n.position = _at(at.x, at.y, at.z)
 	n.rotation.y = face
+	if pass_no > 60: _melt(n, true)
 	var ap := _find_player(n)
 	if ap != null: _breathe(ap)
 	folk[room].append({"nodes": [n], "ap": ap, "foe": foe, "k": k, "file": file})
+
+func _melt(n: Node3D, come: bool) -> void:      # who comes into sight or goes out of it far away fades
+	var parts := n.find_children("*", "GeometryInstance3D", true, false)
+	var t := create_tween()
+	t.tween_method(func(v): for m in parts: if is_instance_valid(m): m.transparency = v, 1.0 if come else 0.0, 0.0 if come else 1.0, 0.7)
+	if not come: t.tween_callback(func(): if is_instance_valid(n): n.queue_free())
 
 func _breathe(ap: AnimationPlayer) -> void:
 	for c in ["Stand", "Idle", "Crawl"]:
@@ -643,8 +624,9 @@ func _wake_beyond() -> void:           # only who is near enough to be seen move
 	for n in folk:
 		for f in folk[n]:
 			if not is_instance_valid(f.nodes[0]): continue
-			var near: bool = f.nodes[0].position.distance_to(hero.position) < 50.0 * 16.0
-			if n != number: f.nodes[0].visible = near and not (f.nodes.size() > 1 and f.nodes[1].visible)
+			var far: float = f.nodes[0].position.distance_to(hero.position) / 16.0
+			var near: bool = far < 50.0
+			if n != number: f.nodes[0].visible = far < 130.0 and not (f.nodes.size() > 1 and f.nodes[1].visible)
 			if f.ap != null and is_instance_valid(f.ap): f.ap.active = near and not cam.is_position_behind(f.nodes[0].global_position)
 
 func _next_piece(n: int) -> String:
@@ -1655,29 +1637,66 @@ const CLEAR := 10.0                    # units above the ground
 var relief := {}                       # cell -> height of the ground, the ring round the map too
 var lift := 0.0                        # degrees it looks down more than the player set
 
-func _over_ground(tilt: float) -> bool:
-	var b := Basis.from_euler(Vector3(deg_to_rad(clampf(tilt, -80.0, -8.0)), deg_to_rad(yaw), 0))
-	for i in range(3, 31):
-		var p := (target + b * Vector3(0, 0, dist * i / 30.0)) * CELL
-		var h = scape.height(p.x + ORIGIN.x, p.z + ORIGIN.y) if scape != null else relief.get(Vector2i(floori((p.x + ORIGIN.x) / 16.0), floori((p.z + ORIGIN.y) / 16.0)))
-		if h != null and p.y - FLOOR < h + CLEAR:
-			return false
-	return true
-
+func _ground_under(p: Vector3):          # p = place in the world, times CELL
+	return scape.height(p.x + ORIGIN.x, p.z + ORIGIN.y) if scape != null else relief.get(Vector2i(floori((p.x + ORIGIN.x) / 16.0), floori((p.z + ORIGIN.y) / 16.0)))
+func _hill(turn: float, steep: float, soon := Vector3.ZERO) -> float:      # by how many degrees the camera must look down more steeply, so that no ground lies between it and him
+	var way := Vector3(sin(deg_to_rad(yaw + turn)), 0.0, cos(deg_to_rad(yaw + turn)))
+	var least := steep
+	var r := dist * 0.1
+	while r < dist * cos(deg_to_rad(least)):
+		var p := (target + soon + way * r) * CELL
+		var h = _ground_under(p)
+		if h != null: least = maxf(least, rad_to_deg(atan2(h + CLEAR + FLOOR - p.y, r * CELL)))
+		r += maxf(0.5, dist / 26.0)
+	return clampf(least - steep, 0.0, 72.0)
+func _in_rock(tilt: float, back: float) -> bool:
+	var p := (target + Basis.from_euler(Vector3(deg_to_rad(tilt), deg_to_rad(yaw), 0)) * Vector3(0, 0, back)) * CELL
+	var h = _ground_under(p)
+	return h != null and p.y - FLOOR < h + 5.0
+var near_by := 1000.0                  # metres, how far back the lens may go
+func _free_way(turn: float, tilt: float, soon := Vector3.ZERO, room_ := 7.0) -> float:      # how far the ray from him to the lens runs over free ground
+	var way := Basis.from_euler(Vector3(deg_to_rad(tilt), deg_to_rad(yaw + turn), 0)) * Vector3(0, 0, 1)
+	var back := Vector3(way.x, 0.0, way.z).normalized() * 14.0
+	var r := 1.6
+	while r < dist + 1.5:
+		var p := (target + soon + way * r) * CELL
+		var h = _ground_under(p)
+		var wall = _ground_under(p + back)      # it keeps off the face of the rock too, not only off its top
+		if h != null and p.y - FLOOR < h + room_ or wall != null and p.y - FLOOR < wall: return maxf(1.2, r - 1.2)
+		r += 0.5
+	return 1000.0
 func _update_camera() -> void:
 	if scape != null: scape.follow(_drawn_pos(), _drawn_pos() if cam == null else Vector3(cam.position.x * 16.0 + ORIGIN.x, cam.position.z * 16.0 + ORIGIN.y, cam.position.y * 16.0 - FLOOR))
 	if relief.is_empty():
 		for g in data.get("ground", []):
 			relief[Vector2i(int(g[0]), int(g[1]))] = float(g[3]) * 16.0
-	var need := 0.0
 	var tilt := clampf(pitch, -80.0, -8.0)
-	while need < 72.0 and tilt - need > -80.0 and not _over_ground(tilt - need):
-		need += 4.0
-	lift = need if pass_no < 3 else lerpf(lift, need, 0.10)
+	var soon := Vector3(vel.x, 0.0, vel.y) * 24.0 / CELL      # where he will be a moment later
+	var need := maxf(_hill(0.0, -tilt), _hill(0.0, -tilt, soon))
+	for o in [4.0, 9.0, 15.0, 24.0]:       # what will stand behind him a moment later when the camera turns: it begins to rise before, else it went through the rock (the largest jump of the picture, measured 2026-12-25)
+		need = maxf(need, maxf(_hill(o, -tilt), _hill(-o, -tilt)) - o * 1.3)
+	need = clampf(need, 0.0, maxf(0.0, tilt + 74.0))
+	lift = need if pass_no < 3 else lerpf(lift, need, 0.16 if need > lift else 0.06)
+	# right below a high wall no steepness helps: there the lens comes nearer
+	var free := dist
+	var steep := smoothstep(56.0, 70.0, need - tilt)
+	if steep > 0.0:
+		free = minf(_free_way(0.0, tilt - need), _free_way(0.0, tilt - need, soon))
+		for o in [6.0, 14.0, 24.0, 38.0]: free = minf(free, minf(_free_way(o, tilt - need), _free_way(-o, tilt - need)) + o * 0.24)
+		free = lerpf(dist, minf(free, dist), steep)
+	near_by = free if pass_no < 3 else lerpf(minf(near_by, dist), free, 0.20 if free < near_by else 0.05)
+	if steep > 0.0: near_by = minf(near_by, maxf(2.2, _free_way(0.0, tilt - lift, Vector3.ZERO, 1.0) + 0.8))      # never inside the rock, whatever the player does
+	else: while lift < need and _in_rock(tilt - lift, near_by): lift += 1.5
+	var far := dist
+	dist = maxf(2.2, minf(dist, near_by))
 	var own := pitch
 	pitch = tilt - lift
 	super()
 	pitch = own if own >= -80.0 and own <= -8.0 else tilt
+	dist = clampf(far, 3.0, 40.0)
+	if sun_far != null:                    # the shadows reach as far beyond him as before when the lens goes back
+		var reach := 46.0 + maxf(0.0, dist - 14.0)
+		if absf(sun_far.directional_shadow_max_distance - reach) > 0.2: sun_far.directional_shadow_max_distance = reach
 
 func _music_piece() -> String:
 	return _piece_of(int(data.get("music", 3)))

@@ -202,7 +202,7 @@ void fragment() {
 	vec3 way = him - lens;
 	float t = dot(at - lens, way) / max(dot(way, way), 0.01);
 	float off = distance(at, lens + way * t);
-	float open = smoothstep(4.6, 2.6, off) * smoothstep(0.97, 0.90, t) * (1.0 - shut);
+	float open = max(smoothstep(4.6, 2.6, off) * smoothstep(0.97, 0.90, t) * (1.0 - shut), smoothstep(5.0, 2.0, distance(at, lens)));      // and nothing of it right before the lens
 	float dots = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (open > dots) { discard; }
 	ALBEDO = texture(skin, UV).rgb * tone.rgb;
@@ -214,9 +214,9 @@ void fragment() {
 static var windows := {}               # material -> its copy with the window
 static var window_code: Shader
 const FRONT := 306.0                   # units: where the front of the castle ends towards the garden (31)
-const WALLS := ["City_", "Wall_Tower", "Guard_", "North_Tower", "Castle_Front", "Castle_Court"]
+const WALLS := ["City_", "Wall_Tower", "Guard_", "North_Tower", "Castle_Front", "Castle_Court", "House_", "Church.glb", "Storehouse", "Crate_Shed", "Dock_Hut", "massan_homes/Massan_"]      # houses too: turning the camera in Mercator pushed the lens through the roofs (2026-12-25)
 func windowed(old: Material) -> Material:
-	if not old is BaseMaterial3D or old.albedo_texture == null: return old
+	if not old is BaseMaterial3D or old.albedo_texture == null or old.emission_enabled or old.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: return old
 	if not windows.has(old):
 		if window_code == null:
 			window_code = Shader.new()
@@ -252,12 +252,23 @@ uniform float lift;      // height of the room's zero in the world
 uniform vec3 origin;     // units of the world's zero in the room (ORIGIN.x, FLOOR, ORIGIN.y)
 AIRMEADOW
 //TILTH_IN
+uniform vec3 hero;       // his place on the map: the pieces of ground are chosen by the distance from him (_choose)
 varying vec3 p;          // place in units, x east, y up (world height), z south
 float height(vec2 q) { return textureLod(high, (q - zero) / span, 0.0).r; }
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 1.0)).xyz * 16.0;
 	vec2 q = w.xz + origin.xz;
-	float h = height(q) - VERTEX.y;      // VERTEX.y = the skirt under the edge, closes the seams between coarse and fine
+	float h = height(q);
+	// before a piece is changed for one with half as many points its own points have moved onto the lines of the coarse net: nobody sees the change
+	float m = UV.y > 0.0 ? smoothstep(UV.y * 0.62, UV.y - 8.0, distance(q, hero.xz) / 16.0) : 0.0;
+	if (m > 0.0) {
+		vec2 odd = mod(round(VERTEX.xz / UV.x), 2.0);
+		if (odd.x + odd.y > 0.5) {
+			vec2 o = (odd.x * odd.y > 0.5 ? vec2(1.0, -1.0) : odd) * UV.x;
+			h = mix(h, 0.5 * (height(q + o) + height(q - o)), m);
+		}
+	}
+	h -= VERTEX.y;                       // VERTEX.y = the skirt under the edge, closes the seams between coarse and fine
 	p = vec3(q.x, h, q.y);
 	VERTEX.y = h - lift + origin.y - MODEL_MATRIX[3].y * 16.0;
 }
@@ -409,8 +420,9 @@ func _tex(file: String, linear := false) -> Texture2D:
 		textures[file] = ImageTexture.create_from_image(img)
 	return textures[file]
 
-func _grid(n: int, wide: float) -> ArrayMesh:       # n x n quads over a tile, round the edge a skirt
+func _grid(n: int, wide: float, to: float) -> ArrayMesh:       # n x n quads over a tile, round the edge a skirt; `to` = metres where the next coarser one follows
 	var st := PackedVector3Array()
+	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
 	var s := wide / n
 	for j in n + 3:
@@ -418,6 +430,7 @@ func _grid(n: int, wide: float) -> ArrayMesh:       # n x n quads over a tile, r
 			var x := clampi(i - 1, 0, n)
 			var y := clampi(j - 1, 0, n)
 			st.append(Vector3(x * s, 0.0 if x == i - 1 and y == j - 1 else SKIRT, y * s))
+			uv.append(Vector2(s, to))
 	for j in n + 2:
 		for i in n + 2:
 			var a := j * (n + 3) + i
@@ -425,6 +438,7 @@ func _grid(n: int, wide: float) -> ArrayMesh:       # n x n quads over a tile, r
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = st
+	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_INDEX] = ix
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
@@ -528,13 +542,18 @@ func build(place: Node) -> void:
 		mat.set_shader_parameter("tilth", common.tilth)
 	mats.append(mat)
 	ground = mat
-	for f in FINE: grids.append(_grid(f[0], TILE * f[1]))
+	air.append(mat)
+	for f in FINE: grids.append(_grid(f[0], TILE * f[1], f[3]))
 	# lowest and highest place of every tile, so that what lies behind the lens is not drawn
 	var wide := int(TILE / info.res)
 	tiles = Vector2i(ceili(float(info.w) / wide), ceili(float(info.h) / wide))
 	lows.resize(tiles.x * tiles.y)
 	highs.resize(tiles.x * tiles.y)
-	for ty in tiles.y:
+	if info.has("lows") and info.lows.size() == tiles.x * tiles.y:      # reckoned from every point of the picture (tools/landscape.py)
+		for i in lows.size():
+			lows[i] = info.lows[i] - 8.0
+			highs[i] = info.highs[i] + 8.0
+	else: for ty in tiles.y:
 		for tx in tiles.x:
 			var a := 1e9
 			var b := -1e9
@@ -578,7 +597,7 @@ func _lay(k: int, at: Vector2i) -> MeshInstance3D:      # a piece of ground of f
 		m = MeshInstance3D.new()
 		m.mesh = grids[k]
 		m.material_override = ground
-		if k > 1 or info.get("flat", false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if k > 2 or info.get("flat", false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(m)
 	m.visible = true
 	m.position = Vector3(info.x + at.x * TILE - built.x, 0, info.y + at.y * TILE - built.z)
@@ -805,7 +824,7 @@ func _carpet(space: float, from: float, to: float, tall: float, kind: int) -> vo
 		inst.multimesh = mm
 		inst.material_override = m
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		inst.custom_aabb = AABB(Vector3((k.x - 0.5) * side - 20.0, -300, (k.y - 0.5) * side - 20.0), Vector3(side + 40.0, 600, side + 40.0))
+		inst.custom_aabb = AABB(Vector3((k.x - 0.5) * side - 20.0, -900, (k.y - 0.5) * side - 20.0), Vector3(side + 40.0, 2400, side + 40.0))
 		all.add_child(inst)
 	air.append(m)
 	mats.append(m)
