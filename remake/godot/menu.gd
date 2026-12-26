@@ -368,7 +368,7 @@ func _paint_equip(ci: Control) -> Rect2:
 	var own := _armours()
 	for y in 4:
 		var o := Vector2(84, 122 + y * 118)
-		var name: String = [SWORDS[g.journey.get("sword", "")], ARMOUR_NAMES[_shown_armour()][0], "Leather Boots", "Mars Stone" if g.journey.get("ring", "") == "mars_stone" else "None"][y]
+		var name: String = [SWORDS[g.journey.get("sword", "")], ARMOUR_NAMES[_shown_armour()][0], "Leather Boots", {"mars_stone": "Mars Stone", "moon_stone": "Moon Stone"}.get(g.journey.get("ring", ""), "None")][y]
 		for j in name.split(" ").size(): Look.text(ci, o + Vector2(0, 42 + j * 30), name.split(" ")[j], 2.0)
 		for x in 5:
 			var r := Rect2(o + Vector2(168 + x * 108, 0), Vector2(100, 100))
@@ -385,7 +385,7 @@ func _paint_equip(ci: Control) -> Rect2:
 			if not has: ci.draw_circle(r.get_center(), 5.0, Color(0.55, 0.45, 0.85, 0.40), true, -1, true)
 			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, Color(1.6, 0.52, 0.40) if x == 1 else Color.WHITE)
 			elif y == 1 and x > 0: _icon(ci, g.ARMOURS[_slots()[x]].file, r.grow(-8))
-			elif y == 3: _icon(ci, "destel_things/Mars_Stone.glb", r.grow(-8))
+			elif y == 3: _icon(ci, "destel_things/%s_Stone.glb" % ("Moon" if g.journey.get("ring", "") == "moon_stone" else "Mars"), r.grow(-8))
 			else: _leather(ci, r, y)
 	return goal
 

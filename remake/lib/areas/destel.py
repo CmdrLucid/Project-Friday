@@ -5,7 +5,7 @@ STYLE = "nole"; BOX = {}; PROPS = {}; ACTORS = {}
 LAVA = 0x29
 def read(n, out, R, D):
     C = R["cells"]; cut = {k for k, c in C.items() if c["ft"] == 6 or n == 522 and c["blk"] and c["h"] == 13}      # 6 = the last cell of a way out, 13: the wall of the niche
-    if n == 553: cut |= {k for k, c in C.items() if k[1] <= 6}
+    if n == 553: cut |= {k for k, c in C.items() if k[1] <= 6 or c["blk"] and k[0] > 11 and k[1] > 16}      # the wall in front of the hidden way
     keep = []
     for q in out["cells"]:
         k = (q[0], q[1])

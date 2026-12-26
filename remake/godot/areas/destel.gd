@@ -19,6 +19,22 @@ func _read_room() -> void:
 	for k in floor_kind:
 		if floor_kind[k] == LAVA and cells.has(k) and not cells[k][1]: cells[k] = [cells[k][0] - 5.0, false]
 
+func _spawn_foes(base: String) -> void:   # 553: the Moon Stone lies there without a chest
+	super(base)
+	if number != 553: return
+	var d := {"pos": Vector3(168, 312, _cell_top(168, 312)), "half": 5.0}
+	var box := Chest.new()
+	world.add_child(box)
+	var n := _model(base, {"file": ITEMS.moon_stone.file})
+	box.setup_bare(n if n else Node3D.new(), "moon_stone", journey.get("chests", {}).get("lying/553", "") == "empty")
+	box.position = _at(d.pos.x, d.pos.y, d.pos.z)
+	chests.append({"at": d, "box": box, "key": "lying/553", "gold": 0})
+	texts["found_moon_stone"] = {"t": ITEMS.moon_stone.text}
+
+func _remember(c: Dictionary, how: String) -> void:
+	super(c, how)
+	if str(c.key) == "lying/553" and how == "empty" and journey.get("ring", "") == "": journey.ring = "moon_stone"
+
 func _physics_process(dt: float) -> void:
 	super(dt)
 	if leaving != "" or walk_left > 0 or talk_mode != "" or held: return
