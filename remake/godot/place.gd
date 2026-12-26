@@ -46,6 +46,8 @@ func _take_journey() -> void:
 			journey.bag[e.get_slice(":", 0)] = int(e.get_slice(":", 1))
 	if OS.get_environment("LANDSTALKER_GODOT_GOLD") != "" and not journey.has("gold"):      # test aid: golds at the start
 		journey.gold = int(OS.get_environment("LANDSTALKER_GODOT_GOLD"))
+	if OS.get_environment("LANDSTALKER_GODOT_LIFE") != "" and not journey.has("life"):      # test aid: so many hearts more than the four at the start
+		journey.life = int(OS.get_environment("LANDSTALKER_GODOT_LIFE"))
 	if OS.get_environment("LANDSTALKER_GODOT_ARMOUR") != "":      # test aid: what he wears at the start, e.g. steel_breast
 		journey.armour = OS.get_environment("LANDSTALKER_GODOT_ARMOUR")
 	# test aid: which parts of the fight feel are on, e.g. "hit,early,step,dodge,run,shake,rumble" or "old" for none (massan.gd `feel`)

@@ -9,3 +9,5 @@ Built 2026-12-26 (branch `agent/brunnen`).  Reader `lib/areas/mine.py`, builder 
 - 260 and 261 are only the middle of the two shafts in the original; here the lifts of 245 and 262 / 257 go all the way (mine.py LIFT), 529 falls into 245.
 - Lava takes five hearts and throws him back, not with the Fireproof Boots.  Those lie in the cave of Massan (807), not here (user); on the floor of 263 lies the Chrome Breast (192 + item $0A).
 - 243 / 244: the row of cells missing in the map is the cave-in; 244 is open from the start (table entry with flag 255).
+- Compared room by room with the pictures of the original (2026-12-26): single cells beside 231 242 266 taken out.  Chrome Breast taken by the robot.  Test start for the user: `~/Project-Friday-Test/Neue_Hoehlen.sh` (runs from a copy, `lktest/aussen/brunnen/spielen`, own saves).
+- tools/cavern.py: under a floor the ground lies as low as the lowest beside it, else it leaned out before the lower half of every built wall (user). At the merge every cavern (also of the older areas) has to be made anew.

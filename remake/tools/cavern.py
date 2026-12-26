@@ -227,6 +227,9 @@ def main(n):
     inn = np.where(big(planks) > .5, LAKE - 40.0, np.where(big(hole) > .5, LAKE - 138.0, big(hc) - (18.0 if keep and _flows(n) else 6.0 if keep else 5.0))); out = smooth(1, 7, dk); h = np.where(Kn, inn, h * out + np.where(big(hole)[iy, ix] > .5, np.minimum(h, LAKE - 48), np.minimum(h, hn - 6)) * (1 - out)); post_ = np.zeros(S, bool)
     for x, y, *_ in posts: post_ |= np.hypot(X - x, Y - y) < 17
     h = np.where(~post_ & (dk > 0) & (dk < 60) & front & (h > hn - 4), hn - 4, h)      # nothing before the camera stands higher than the floor beside it
+    # Between two points of this map the ground is a slope: on the edge of a floor it leaned out of the lower half of the wall below and hid it (user 2026-12-26: 'der Uebergang in der Textur ist komisch').  So under a floor it lies as low as the lowest
+    # ground beside it: the slope is inside the built block, the wall is seen whole.
+    if not keep: h = np.where(Kn, np.minimum(h, ND.minimum_filter(h, size=3)), h)
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); at = lambda x, y: (min(S[0] - 1, max(0, int((y - y0 * 16) / RES))), min(S[1] - 1, max(0, int((x - x0 * 16) / RES))))
     pick = lambda mask, k, apart: _pick(np.argwhere(mask), k, apart / RES, r); place = lambda y, x: (round((x + .5) * RES + x0 * 16, 1), round((y + .5) * RES + y0 * 16, 1)); behind = G_back if G else (left > -30) | (over > -30)
     near_ = (dk > 8) & (dk < 210); glow = [[*place(y, x), round(float(h[y, x]), 1), r.randint(0, 359), round(r.uniform(.7, 1.5), 2)] for y, x in pick(near_ & (slope < .55) & (h > LAKE + 3) & (h < low + 190) & (~front | (h < hn + 6)), round(T['glow'] * len(G or [0]) ** .7) if T else 46, 26)]

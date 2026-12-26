@@ -5,7 +5,7 @@ read() writes: kinds s stone, ^ spikes, o pit, r lava one can step on, w boards;
 import importlib
 O = importlib.import_module("areas.ost"); T = O.T; STYLE = "nole"; BOX = {}; PROPS = {}; ACTORS = {}; ROOMS = [n for n in range(227, 270) if n not in (260, 261)] + [471]
 HOT = {236, 249, 251, 252, 263, 264, 267}
-STRAY = {227: lambda x, y: y == 9, 233: lambda x, y: y > 15 or x == 5, 236: lambda x, y: y == 0, 239: lambda x, y: y in (4, 5), 245: lambda x, y: (x, y) == (12, 12), 262: lambda x, y: (x, y) == (12, 12)}
+STRAY = {231: lambda x, y: y == 9, 242: lambda x, y: y == 5, 266: lambda x, y: x == 22, 227: lambda x, y: y == 9, 233: lambda x, y: y > 15 or x == 5, 236: lambda x, y: y == 0, 239: lambda x, y: y in (4, 5), 245: lambda x, y: (x, y) == (12, 12), 262: lambda x, y: (x, y) == (12, 12)}
 BARRED = {240: ((26, 1), "15.1"), 250: ((13, 7), "15.0"), 266: ((7, 13), "15.2"), 242: ((9, 7), "39.5")}      # RoomGfxSwapFlags $004FEA: rock until the switch far away is pressed (242: until Dex' prisoner has the key)
 KEYED = {233: ((6, 11), "8.3")}       # LockedDoorGfxSwapFlags
 FALL = {257: 262, 230: 246}
