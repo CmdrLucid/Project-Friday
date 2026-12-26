@@ -226,14 +226,14 @@ def main(name):
     # an island: far out everything ends in the sea on the sides that are sea; inland goes on
     # ---- ground of the rooms: rounded terraces.  For every height the cells at least so high, softened and cut again: corners become curves, steps become banks
     fill = ND.distance_transform_edt(~known, return_distances=False, return_indices=True); hn = hc[tuple(fill)]; levels = sorted(set(np.round(hc[known], 1))); curl = fbm(S, 13, 15, 2)      # curl: the edge of a bank winds a little, no straight wall of cells
-    stand = np.argwhere(known & ~wall)
+    stand = np.argwhere(known & ~wall); rounder = (smooth(.75, 1, mild) * smooth(.3, .7, ND.gaussian_filter(big(ND.maximum_filter(hn, 3) - ND.minimum_filter(hn, 3) > 40), 4))).astype(np.float32); some_round = bool((rounder > 0).any())      # rounder: high cliffs of the rooms lose their square corners and wind more (blocks like cubes stood beside the way, 445 449), not in the town
     for again in (0, 1):
         hw = np.full(S, float(levels[0]))
         for a, b in zip(levels, levels[1:]):
-            m = ND.gaussian_filter(big(hn >= b - .01), 1.35); m = np.clip(m + .85 * curl * m * (1 - m), 0, 1); step = b - a; hw += step * smooth(.5 - .30, .5 + .30, m) if step <= 40 else step * smooth(.40, .60, m)
+            m0 = big(hn >= b - .01); m = ND.gaussian_filter(m0, 1.35); m = m + (ND.gaussian_filter(m0, 2.6) - m) * rounder if some_round else m; m = np.clip(m + .85 * curl * m * (1 - m), 0, 1); step = b - a; hw += step * smooth(.5 - .30, .5 + .30, m) if step <= 40 else step * smooth(.40, .60, m)
         off = np.zeros((H, W)); mid = hw[stand[:, 0] * K + K // 2, stand[:, 1] * K + K // 2]; off[tuple(stand[np.abs(mid - hc[tuple(stand.T)]) > .5].T)] = 1
         if not off.any(): break
-        curl = curl * (ND.gaussian_filter(big(ND.maximum_filter(off, 5)), 3) < .02)      # not where he stands on a narrow place
+        tight_ = ND.gaussian_filter(big(ND.maximum_filter(off, 5)), 3); rounder = rounder * smooth(.05, 0, tight_); curl = curl * (tight_ < .02)      # not where he stands on a narrow place
     # ---- our own land outside
     hill = fbm(S, 150, 11, 5); ridge = fbm(S, 210, 12, 6, .52, True); small = fbm(S, 22, 13, 4); hs = ND.gaussian_filter(big(hn), 26); hs = np.where(dk < 60, hs * smooth(0, 60, dk) + big(hn) * (1 - smooth(0, 60, dk)), hs)
     inland = ND.distance_transform_edt(L > .5) * RES; out = ND.distance_transform_edt(L <= .5) * RES      # units from the coast, both ways
