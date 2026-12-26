@@ -32,7 +32,7 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | M | castle garden | no reason why he cannot jump on the hedges | LIVE; wait for his look |
 | M | Mercator | gulls only at the harbour, not over the town | LIVE; wait for his look |
 | P | outdoors | pop-in and pop-out | LIVE; wait for his look |
-| P | outdoors | seams between old rooms | helper at work |
+| P | outdoors | seams between old rooms | LIVE (2026-12-26): land goes on beside the way at its height, thickets instead of walls, round banks, winding ways; picture welt/AKTUELL_uebergaenge.png; wait for his look |
 | P | outdoors | low poly pines far away look terrible: fewer pines and one good form everywhere, a little simpler if need be | code done: one pine (2252 triangles) at every distance, 7000 instead of 11900; he must see welt/AKTUELL_tannen.png first |
 | P | meadows | flowers move strangely round Nigel | code done: only what his legs brush leans along and swings back, nothing moves round him; seen in a series of pictures |
 | later | all | every surface that looks walkable is walkable, every bush that looks jumpable is, also where the original had no way | open |
@@ -40,11 +40,11 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | next | all | Nigel's strength grows with the number of his hearts in the original: check and do the same | open |
 | next | between Gumi and Ryuma | the room with the magic sword and the rooms on the way there are missing | open |
 | L | dungeons | talking to Friday when she waits at a door does not work | done: X drew the sword, _person_ahead did not know her; tested with real button presses (robot `pad:X`) in 0 and 179 |
-| next | thieves, Nole | caves as in the waterfall shrine (pictures were good, he said yes) | open: files built, not looked through room by room |
+| L | thieves, Nole | caves as in the waterfall shrine (pictures were good, he said yes) | LIVE (2026-12-26), all rooms looked through and walked by the robot; wait for his look |
 | next | classic, Landstalker.sh | outer controller through Steam in desktop mode | line added, his test missing |
 | L | gates of Mercator | in the shape of Pockets he cannot leave the town, Friday stops him ('You can't go outside looking like that') | done (route.gd _stopped_at_gate, gates to 454 and 457), wait for his look |
 | P | outdoors | bushes slimmer too, like the pines | LIVE (pine 2252, bush 1448 triangles, one form for every distance; he said yes to the picture) |
-| next | dungeons | no loading between rooms, as outdoors ('das ist hier auch nicht mehr noetig'): first 174 / 175 and 177 / 178 | LIVE for these two pairs (dungeon.gd rooms_here: both rooms set up at once, crossing takes 0.2 ms, who is beaten stays beaten). OPEN: thieves, Nole, swamp shrine, crypt, tower: which rooms lie side by side without lying over each other; elsewhere the change is shorter: LIVE, 0.6 instead of 0.9 to 1.8 s (rooms behind the doors read ahead, sounds / songs / cave data read once) and the fade 14 instead of 24 passes |
+| L | dungeons | no loading between rooms, as outdoors ('das ist hier auch nicht mehr noetig'): first 174 / 175 and 177 / 178 | LIVE for these two pairs (dungeon.gd rooms_here: both rooms set up at once, crossing takes 0.2 ms, who is beaten stays beaten). LIVE 2026-12-26 also in the thieves' hideout (184 187 190 191, 188 189, 194 195, 196 197 198 200, 199 201 202, 203 204 205 212, 206 217 218 221, 210 213 214, 215 216) and Nole's cave (144 146 157, 149 151, 153 155 156). OPEN: swamp shrine, crypt, tower: many rooms fit (tools/dungeon_joins.py), but they are closed rooms with walls and vaults of their own; there the short change (0.6 to 1 s) stays for now |
 | L | 174 175 | bridges stand on stones | LIVE: they hang free |
 | L | 177 | behind him only a wall of rock when he has come in | LIVE, with an arch full of daylight |
 | L | 180 | stone in the entrance, water light on the wall | LIVE |

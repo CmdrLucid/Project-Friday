@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1096
-  - 800 entries, newest at the END; the last 12: 1084 (2026-12-25, remake) The heights in room<N>_cel...; 1085 (2026-12-25, remake) No change of scene = move...; 1086 (2026-12-25, remake) To find hitches print ever...; 1087 (2026-12-25, remake) A piece of ground that van...; 1088 (2026-12-25, remake) SMAA instead of MSAA is ch...; 1089 (2026-12-25, remake) A robot that gives up afte...; 1090 (2026-12-25, remake) Slow although little is dr...; 1091 (2026-12-25, remake) Loading resources beside t...; 1092 (2026-12-25, remake) A shader or model whose la...; 1093 (2026-12-25, remake) Rock from a picture of hei...; 1094 (2026-12-25, remake) Scenery must never depend...; 1095 (2026-12-25, remake) The robot command act goes...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1099
+  - 803 entries, newest at the END; the last 12: 1087 (2026-12-25, remake) A piece of ground that van...; 1088 (2026-12-25, remake) SMAA instead of MSAA is ch...; 1089 (2026-12-25, remake) A robot that gives up afte...; 1090 (2026-12-25, remake) Slow although little is dr...; 1091 (2026-12-25, remake) Loading resources beside t...; 1092 (2026-12-25, remake) A shader or model whose la...; 1093 (2026-12-25, remake) Rock from a picture of hei...; 1094 (2026-12-25, remake) Scenery must never depend...; 1095 (2026-12-25, remake) The robot command act goes...; 1096 (2026-12-26, remake) A small trial land (probe)...; 1097 (2026-12-26, remake) Test joined rooms door by...; 1098 (2026-12-26, remake) Rock and lens: compute for...
 
 <!-- /TOC -->
 
@@ -1093,3 +1093,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-25, remake) Rock from a picture of heights that hides the hero: let it sink in the vertex shader along the line lens -> hero; discarding pixels opens a hollow shell (water, sky and floating plants inside). Keep a second channel for what must not sink (the ground under the room). Always look with the camera turned to all four sides.
 - (2026-12-25, remake) Scenery must never depend on the hero's place or height; check an effect in a series of pictures while he walks up to it and jumps, single pictures approved a wall that bent away from him.
 - (2026-12-25, remake) The robot command `act` goes past `_buttons()`, which decides whether X means talk or sword: everything one speaks to or picks up must be tested with `pad:X` (the real way of a press) as well.
+- (2026-12-26, remake) A small trial land (`probe`) left in the asset folder is taken instead of the island where its rooms lie: ways seemed to end in the sea. Take trial files out before pictures that decide something.
+- (2026-12-26, remake) Test joined rooms door by door: robot put right before each door, through and back (`lktest/verbund/tuer.sh`). Whole walks fail at puzzles and hide the real fault (a gate that closed on him in the doorway).
+- (2026-12-26, remake) Rock and lens: compute for every walkable cell whether the default view is cut off (`lktest/verbund/linse.py`) instead of looking at one picture a room.

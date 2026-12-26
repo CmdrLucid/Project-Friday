@@ -108,7 +108,8 @@ vec3 shine(vec3 p, vec3 n, vec3 c) {      // what comes up from the lake
 	vec3 teal = up_c;
 	return teal * c * low * low * (0.55 + 0.45 * max(0.0, -n.y + 0.6)) * 1.5 + teal * web(p.xz + p.y * 0.8) * smoothstep(30.0, 4.0, p.y - lake) * 0.10;
 }
-float hush(float y) { return mix(1.0, 0.10, smoothstep(120.0, 270.0, y - ground)); }      // up there it is dark
+uniform float tall = 0.0;        // so much higher than the lowest floor the highest one lies (beyond a common room): the dark begins above it (144, 146)
+float hush(float y) { return mix(1.0, 0.10, smoothstep(120.0, 270.0, y - ground - tall)); }      // up there it is dark
 uniform sampler2D high : filter_linear, repeat_disable;
 uniform vec2 zero;
 uniform vec2 span;
@@ -352,6 +353,7 @@ func _paint(code: String) -> ShaderMaterial:
 	if code.contains("COMMON"):
 		for q in [["high", _high()], ["zero", Vector2(info.x, info.y)], ["span", Vector2(info.w, info.h) * info.res], ["box", Vector4(info.box[0], info.box[1], info.box[2], info.box[3])]]: m.set_shader_parameter(q[0], q[1])
 	m.set_shader_parameter("ground", float(info.get("low", 0.0)))
+	if code.contains("COMMON"): m.set_shader_parameter("tall", maxf(0.0, float(info.get("hi", 0.0)) - float(info.get("low", 0.0)) - 110.0))
 	if code.contains("COMMON"): mats.append(m)
 	return m
 
@@ -495,10 +497,12 @@ func _neighbour(q: Array) -> void:       # the room beside this one, where it li
 	if n == null: return
 	root.add_child(n)
 	n.position = g._at(q[1], q[2], q[3])
+	n.set_meta("room", int(q[0]))
+	var gone: Array = g.under_floor(int(q[0]))
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in m.mesh.get_surface_count():
-			if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name.begins_with("flow_"): m.set_surface_override_material(i, g._nothing())
+			if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name != "" and gone.any(func(t): return m.mesh.surface_get_material(i).resource_name.begins_with(t)): m.set_surface_override_material(i, g._nothing())
 
 func _lake() -> void:                  # the shader of the harbour (flow.gd); no water where a pit of the room goes down
 	var st := SurfaceTool.new()
@@ -1073,6 +1077,9 @@ func _keep_out() -> void:                # the lens never goes into the rock: it
 	var s := 1.4
 	while s < far:
 		var p := (from + way * s) * 16.0
+		if s < far - 1.0 and g.cells.has(Vector2i(floori((p.x + g.ORIGIN.x) / 16.0), floori((p.z + g.ORIGIN.y) / 16.0))):      # a high step of the room itself is no rock: before it the lens clung to his head (149, 200)
+			s += 0.2
+			continue
 		if height(p.x + org.x, p.z + org.y) > p.y - flo - 7.0:
 			free = maxf(s - 0.5, 2.6)
 			break

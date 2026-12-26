@@ -34,9 +34,19 @@ def look_of(n):
     return None
 ALL = [n for n in range(785) if look_of(n)]
 # Rooms that lie beside each other on one level share ONE cave (user 2026-12-25: 174 -> 175 'ein Weg ins Leere, und dann geht es 1:1 weiter auf Boden'): room -> where it lies in the common map (cells, units).  Not possible where the rooms of the original lie over each other (180 / 181 / 178)
-GROUPS = [{174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 16)}]
+# Where they lie: tools/dungeon_joins.py (2026-12-26); no more than four to a cave, all of them are set up when he comes in
+# 159 + 161 would fit, but 159 lies 96 higher right between 161 and the camera
+GROUPS = [{174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 16)},
+          {144: (0, 0, 0), 146: (-9, -18, -144), 157: (-11, 16, -192)}, {149: (0, 0, 0), 151: (-25, 13, 64)}, {153: (0, 0, 0), 155: (-8, 15, 16), 156: (5, 17, 48)},
+          {184: (0, 0, 0), 187: (31, 0, 64), 190: (-11, 0, 0), 191: (-18, 1, 0)}, {188: (0, 0, 0), 189: (-2, -14, 32)}, {194: (0, 0, 0), 195: (-9, -22, -16)}, {196: (0, 0, 0), 197: (-18, 2, 16), 198: (-32, -9, 16), 200: (-4, -8, 48)},
+          {199: (0, 0, 0), 201: (0, 1, 0), 202: (0, 2, 32)}, {203: (0, 0, 0), 204: (-23, 17, 64), 205: (-27, 5, 112), 212: (-3, 10, 48)}, {206: (0, 0, 0), 217: (-18, 4, 112), 218: (-44, 0, 176), 221: (-62, 3, 288)},
+          {210: (0, 0, 0), 213: (-14, 0, 0), 214: (-28, 0, 0)}, {215: (0, 0, 0), 216: (-10, -17, 48)}]
 OUTSIDE = {177: "E"}      # the way in from outdoors: solid rock on that side too, he has just come through it (user 2026-12-25), with a tunnel and daylight at its end
 def group_of(n): return next((g for g in GROUPS if n in g), None)
+def joined(G, m, e, D):      # does this level door of room m lead straight into its neighbour, as they lie in the common map?  (two rooms may have a second door between them that does not fit: 196 - 200)
+    if e["to"] not in G or int(e.get("stairs", 0)): return False
+    dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; p = min(map(tuple, e["cells"])); a, b = G[m], G[e["to"]]
+    return any(f["to"] == m and not int(f.get("stairs", 0)) and (lambda q: abs(p[0] + a[0] + dx - q[0] - b[0]) + abs(p[1] + a[1] + dy - q[1] - b[1]) <= 1 and abs(e["z"] + a[2] - f["z"] - b[2]) <= 16)(min(map(tuple, f["cells"]))) for f in D[e["to"]]["exits"])
 def main(n):
     G = group_of(n)
     if G and n != min(G): return main(min(G))
@@ -44,11 +54,11 @@ def main(n):
     D = json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % n))); bx, by, bw, bh, _ = D["box"]; C = {(c[0], c[1]): c for c in D["cells"]}; H0 = {}; pit = set(); shut = set()
     BOX = {n: (bx, by, bw, bh)}
     if G:
-        E = []
+        E = []; ALL_ = {m_: json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))) for m_ in G}
         for m_, (ox, oy, oz) in G.items():
-            Q = json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))); q = Q["box"]; BOX[m_] = (q[0] + ox, q[1] + oy, q[2], q[3])
+            Q = ALL_[m_]; q = Q["box"]; BOX[m_] = (q[0] + ox, q[1] + oy, q[2], q[3])
             C.update({(c[0] + ox, c[1] + oy): [c[0] + ox, c[1] + oy, c[2] + oz / 16, c[3], c[4]] for c in Q["cells"]})
-            E += [dict(e, z=e["z"] + oz, own=m_, cells=[[c[0] + ox, c[1] + oy] for c in e["cells"]]) for e in Q["exits"] if e["to"] not in G or int(e.get("stairs", 0))]
+            E += [dict(e, z=e["z"] + oz, own=m_, cells=[[c[0] + ox, c[1] + oy] for c in e["cells"]]) for e in Q["exits"] if not joined(G, m_, e, ALL_)]
         D = dict(D, exits=E); x_, y_ = min(b[0] for b in BOX.values()), min(b[1] for b in BOX.values()); bw, bh = max(b[0] + b[2] for b in BOX.values()) - x_, max(b[1] + b[3] for b in BOX.values()) - y_; bx, by = x_, y_
     inside = lambda x, y: bx <= x < bx + bw and by <= y < by + bh
     for (x, y), c in C.items():
@@ -67,7 +77,7 @@ def main(n):
         dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; q = e["cells"]; ways.append(dict(out=int(OUTSIDE.get(e.get("own", n)) == e["side"] and e["to"] > 230), own=e.get("own", n), box=BOX[e.get("own", n)], side=e["side"], z=float(e["z"]), x=16 * sum(c[0] for c in q) / len(q) + 8, y=16 * sum(c[1] for c in q) / len(q) + 8, wide=16 * len(q)))
         for c in q:
             if not (T and T['keep']) and (e["side"] in "NW" or OUTSIDE.get(e.get("own", n)) == e["side"]): continue      # the rock stays whole, only the arch is open (_mouth)
-            for k in range(1, 1 if T and T.get('cloud') else 7): H0.setdefault((c[0] + dx * k, c[1] + dy * k), float(e["z"]))
+            for k in range(1, 1 if T and T.get('cloud') else 3 if T and float(e["z"]) > low + 40 else 7): H0.setdefault((c[0] + dx * k, c[1] + dy * k), float(e["z"]))
     x0, y0 = bx - BACK, by - BACK; W, H = bw + BACK + FRONT, bh + BACK + FRONT; S = (H * K, W * K); seed = 1000 + n; f = lambda size, k, *a: fbm(S, size, seed + k, *a)
     board = set()
     if not (T and T['keep']):
@@ -88,11 +98,16 @@ def main(n):
         G_back = ((iy > yy) | (ix > xx)) & ~((iy < yy) & (ix <= xx)) & ~((ix < xx) & (iy <= yy)); G_back = ND.binary_opening(G_back, iterations=2)
         for m_ in G:
             if m_ in OUTSIDE: q = BOX[m_]; ex_ = (q[0] + q[2]) * 16; walled = (X > ex_ + 14) & (Y < (q[1] + q[3]) * 16 + 230); G_back |= walled; thin = smooth(230, 90, Y - (q[1] + q[3]) * 16) * (X > ex_ + 4)
+        if T:                    # nothing high between a room and the camera in the south east: there the wall stops, one looks over the edge
+            before = np.zeros(S, bool); inn_ = np.zeros(S, bool)
+            for q in BOX.values(): inn_ |= (X > q[0] * 16) & (X < (q[0] + q[2]) * 16) & (Y > q[1] * 16) & (Y < (q[1] + q[3]) * 16)
+            for k in range(4, 76, 2): before[k:, k:] |= inn_[:-k, :-k]      # the line of sight goes down to him from there, 300 units long
+            G_back &= ~ND.binary_dilation(before, iterations=5)
         for q in BOX.values(): G_back &= ~((X > q[0] * 16 - 6) & (X < (q[0] + q[2]) * 16 + 6) & (Y > q[1] * 16 - 6) & (Y < (q[1] + q[3]) * 16 + 6))      # no rock inside a room, its ponds stay open
     deep = np.where(G_back, dk + .8 * warp, np.minimum(-dk, -1.0)) if G else np.maximum(left, over) + warp                                      # units into the wall
     side_ = np.maximum(right * (over > -60), under * (left > -60)); cut = smooth(250, 40, np.maximum(right, under) + 70 * f(80, 11) + (0 if G else .35) * np.maximum(deep, 0))
     if thin is not None: cut = np.maximum(cut, thin)      # the wall runs out beside the room
-    if T and not keep: deep = np.maximum(left, over) + .22 * warp      # drawn things hang on this wall: it stays near its place
+    if T and not keep: deep = np.where(G_back, dk + .22 * warp, np.minimum(-dk, -1.0)) if G else np.maximum(left, over) + .22 * warp      # drawn things hang on this wall: it stays near its place
     pool = 34 + 30 * smooth(-.1, .5, f(55, 6))                                # water between the room and the wall, wider and narrower
     gap = smooth(-.15, .25, f(46, 7)); foot = pool * gap                      # .. and here the rock comes right up to the floor
     if T: foot = foot * 0 - 2
@@ -159,20 +174,20 @@ def main(n):
     h = np.where(~post_ & (dk > 0) & (dk < 60) & front & (h > hn - 4), hn - 4, h)      # nothing before the camera stands higher than the floor beside it
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); at = lambda x, y: (min(S[0] - 1, max(0, int((y - y0 * 16) / RES))), min(S[1] - 1, max(0, int((x - x0 * 16) / RES))))
     pick = lambda mask, k, apart: _pick(np.argwhere(mask), k, apart / RES, r); place = lambda y, x: (round((x + .5) * RES + x0 * 16, 1), round((y + .5) * RES + y0 * 16, 1)); behind = G_back if G else (left > -30) | (over > -30)
-    near_ = (dk > 8) & (dk < 210); glow = [[*place(y, x), round(float(h[y, x]), 1), r.randint(0, 359), round(r.uniform(.7, 1.5), 2)] for y, x in pick(near_ & (slope < .55) & (h > LAKE + 3) & (h < low + 190) & (~front | (h < hn + 6)), T['glow'] if T else 46, 26)]
+    near_ = (dk > 8) & (dk < 210); glow = [[*place(y, x), round(float(h[y, x]), 1), r.randint(0, 359), round(r.uniform(.7, 1.5), 2)] for y, x in pick(near_ & (slope < .55) & (h > LAKE + 3) & (h < low + 190) & (~front | (h < hn + 6)), round(T['glow'] * len(G or [0]) ** .7) if T else 46, 26)]
     up = [[*place(y, x), round(float(h[y, x]) - 4, 1), r.randint(0, 359), round(r.uniform(7, 16), 1), round(r.uniform(22, 78), 1)] for y, x in pick((dk > 26) & (dk < 330) & (slope < .8) & behind & (not (T and T.get('cut'))) & (h > LAKE - 30) & (h < low + 150), 60, 24)] if not keep else []
     up += [[*place(y, x), round(float(h[y, x]) - 4, 1), r.randint(0, 359), round(r.uniform(6, 12), 1), round(r.uniform(12, 30), 1)] for y, x in pick((dk > 50) & (dk < 330) & front & ~behind & (not (T and T.get('cut'))) & (h > LAKE - 60) & (h < LAKE + 8), 26, 34)]
-    down = [[*place(y, x), round(low + max(0, hi - low - 90) + r.uniform(235, 300), 1), r.randint(0, 359), round(r.uniform(9, 22), 1), round(r.uniform(50, 135), 1)] for y, x in pick((deep > -20) & (deep < 120) & (cut > .5), 40, 30)] if (not keep or hewn) and not (T and T.get('cut')) else []
-    vines = [[*place(y, x), round(float(h[y, x]), 1), round(math.degrees(math.atan2(-gx[y, x], -gy[y, x]))), round(r.uniform(24, 70), 1)] for y, x in pick((slope > 1.6) & (h > low + 40) & (h < low + 170) & (dk > 6) & (dk < 130) & behind, T['vines'] if T else 70, 20)] if not keep or hewn else []
+    down = [[*place(y, x), round(low + max(0, hi - low - 90) + r.uniform(235, 300), 1), r.randint(0, 359), round(r.uniform(9, 22), 1), round(r.uniform(50, 135), 1)] for y, x in pick((deep > (12 if T and G else -20)) & (deep < 120) & (cut > .5), 40, 30)] if (not keep or hewn) and not (T and T.get('cut')) else []
+    vines = [[*place(y, x), round(float(h[y, x]), 1), round(math.degrees(math.atan2(-gx[y, x], -gy[y, x]))), round(r.uniform(24, 70), 1)] for y, x in pick((slope > 1.6) & (h > low + 40) & (h < low + 170) & (dk > 6) & (dk < 130) & behind, round(T['vines'] * len(G or [0]) ** .7) if T else 70, 20)] if not keep or hewn else []
     shaft = [[round(q["x"] + (0 if q["yaw"] == 0 else 40)), round(q["y"] + (40 if q["yaw"] == 0 else 0)), 1.0] for q in falls[:2]] + [[round((bx + bw * r.uniform(.35, .6)) * 16), round((by + bh * r.uniform(.35, .6)) * 16), .8]]
     more = {}
     if T:
         cx, cy = (bx + bw / 2) * 16, (by + bh / 2) * 16; shaft = [q[:2] + [.8] for q in shaft]
         for _ in range(60):
-            if len(shaft) >= T["shafts"]: break
+            if len(shaft) >= T["shafts"] + len(G or [0]) - 1: break
             q = [round(r.uniform(bx * 16, (bx + bw) * 16)), round(r.uniform(by * 16, (by + bh) * 16)), .7]
             if all(math.hypot(q[0] - v[0], q[1] - v[1]) > 130 for v in shaft): shaft.append(q)
-        shaft = shaft[:T["shafts"]]
+        shaft = shaft[:T["shafts"] + len(G or [0]) - 1]
         wisps = []
         for _ in range(200):
             if len(wisps) >= T.get("wisps", 0): break
@@ -192,8 +207,9 @@ def main(n):
     for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():      # the same cave, seen from each of its rooms
         ux, uy = ox * 16, oy * 16; at_ = lambda l, *z: [[round(q[0] - ux, 1), round(q[1] - uy, 1)] + [round(q[2] - oz, 1)] * bool(z) + q[2 + bool(z):] for q in l]
         J = dict(more, abyss=int(abyss), res=RES, x=x0 * 16 - ux, y=y0 * 16 - uy, w=S[1], h=S[0], lake=LAKE - oz, water=lake, falls=[dict(q, x=q["x"] - ux, y=q["y"] - uy, top=q["top"] - oz) for q in falls], glow=at_(glow, 1), up=at_(up, 1), down=at_(down, 1), vines=at_(vines, 1), shafts=at_(shaft), posts=at_(posts, 1),
-                 box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round({"W": w["box"][0] * 16 - 13, "E": (w["box"][0] + w["box"][2]) * 16 + 13}.get(w["side"], w["x"]) - ux, 1), round({"N": w["box"][1] * 16 - 13, "S": (w["box"][1] + w["box"][3]) * 16 + 13}.get(w["side"], w["y"]) - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"]] for w in ways if not keep and (w["side"] in "NW" or w["out"])],
+                 box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round({"W": (w["box"][0] * 16 if w["x"] < w["box"][0] * 16 + 40 else w["x"] - 24) - 13, "E": (w["box"][0] + w["box"][2]) * 16 + 13}.get(w["side"], w["x"]) - ux, 1), round({"N": (w["box"][1] * 16 if w["y"] < w["box"][1] * 16 + 40 else w["y"] - 24) - 13, "S": (w["box"][1] + w["box"][3]) * 16 + 13}.get(w["side"], w["y"]) - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"]] for w in ways if not keep and (w["side"] in "NW" or w["out"])],
                  next=[[k, v[0] * 16 - ux, v[1] * 16 - uy, v[2] - oz] for k, v in (G or {}).items() if k != m_])
+        if T: J.update(low=low - oz, hi=hi - oz, wisps=at_(more["wisps"], 1))
         if not keep: J["walk"] = _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))))
         (h - oz).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % m_)); json.dump(J, open(os.path.join(o, "dun%d.json" % m_), "w"))
     print("  opened %d drawn cells" % len(more.get("walk", []))) if more.get("walk") else None

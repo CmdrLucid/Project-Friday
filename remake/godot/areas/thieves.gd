@@ -62,6 +62,11 @@ func _build_environment() -> void:
 func _build_training() -> Array:
 	var items := super()
 	if number == 226: _headland(items)
+	_hang_lids()
+	_candles()
+	return items
+
+func _hang_lids() -> void:
 	for k in 8:
 		var p := "dungeon_rooms/Dun%d_Lid%d.glb" % [number, k]
 		if not FileAccess.file_exists(assets_base.path_join(p)) or _flag("11.2"): break
@@ -70,7 +75,9 @@ func _build_training() -> Array:
 			n.position = _at(0, 0, 0)
 			world.add_child(n)
 			lids.append(n)
-	for c in data.get("candles", []):       # belong to their wall: gone with it before the camera
+
+func _candles() -> void:                     # belong to their wall: gone with it before the camera
+	for c in data.get("candles", []):
 		var n := _model(assets_base, {"file": "thieves_things/Wall_Candle.glb"})
 		if n == null: break
 		var t: float = c[2] * 16.0
@@ -78,7 +85,25 @@ func _build_training() -> Array:
 		n.rotation.y = 0.0 if c[0] == "N" else PI / 2
 		world.add_child(n)
 		on_walls.append([n, c[4]])
-	return items
+
+func _room_vars() -> Array: return super() + ["on_walls", "lids", "lid_t"]
+func _set_up_beside() -> void:
+	_candles()
+	_hang_lids()
+
+# the grey and the green rooms have their own light: where they share a cave it changes softly when he goes over
+var mood := []
+func _light_of(green: bool) -> Array: return [Color(0.60, 0.70, 0.82), 0.46, Color(0.90, 0.95, 1.0)] if green else [_c(cave.look.ambient), 0.42, _c(cave.look.sun)]
+static func _c(a: Array) -> Color: return Color(a[0], a[1], a[2])
+func _went_over(_from: int) -> void: mood = _light_of(data.get("green", false))
+func _show_mood(dt: float) -> void:
+	if mood.is_empty(): return
+	var f := clampf(dt * 1.8, 0.0, 1.0)
+	for n in get_children():
+		if n is WorldEnvironment:
+			n.environment.ambient_light_color = n.environment.ambient_light_color.lerp(mood[0], f)
+			n.environment.ambient_light_energy = lerpf(n.environment.ambient_light_energy, mood[1], f)
+		elif n is DirectionalLight3D: n.light_color = n.light_color.lerp(mood[2], f)
 
 const DOOR := Vector3(80, 184, 64)
 var door_slab: Node3D
@@ -407,6 +432,7 @@ var stand_again := false
 func _process(dt: float) -> void:
 	super(dt)
 	if lid_t >= 0: _draw_lids()
+	_show_mood(dt)
 
 # ---- 203: the floor in the middle breaks away -------------------------------------------------------------------------------
 # ---- colours of this place: read on the original's pictures; the models are shared with other places -------------------------
@@ -414,17 +440,22 @@ const TINT := {190: [Color(0.62, 0.77, 0.83), Color(0.90, 0.99, 1.0)], 191: [Col
 func _tints() -> void:
 	for m in world.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh == null: continue
+		var room := number
+		var up: Node = m
+		while up != null and up != world:      # a floor of a room beside this one
+			if up.has_meta("room"): room = up.get_meta("room")
+			up = up.get_parent()
 		for i in m.mesh.get_surface_count():
 			var o = m.get_surface_override_material(i)
 			if o is ShaderMaterial and m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name == "flow_nole":      # clearer than the river under King Nole's cave
 				o.set_shader_parameter("deep_c", Color(0.010, 0.190, 0.225))
 				o.set_shader_parameter("mid_c", Color(0.020, 0.330, 0.375))
 				o.set_shader_parameter("swell_c", Color(0.050, 0.430, 0.480))
-			if TINT.has(number) and o == null:
+			if TINT.has(room) and o == null:
 				var a = m.mesh.surface_get_material(i)
 				if a is BaseMaterial3D and a.resource_name in ["th_floor", "th_block"]:
 					a = a.duplicate()
-					a.albedo_color = TINT[number][0 if a.resource_name == "th_floor" else 1]
+					a.albedo_color = TINT[room][0 if a.resource_name == "th_floor" else 1]
 					m.set_surface_override_material(i, a)
 
 func _statue(n: Node3D) -> void:             # the golems stand here as dark glossy stone: deep green, blue black in the shade, hard white lights

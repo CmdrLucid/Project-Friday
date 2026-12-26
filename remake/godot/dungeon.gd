@@ -156,7 +156,7 @@ func _build_training() -> Array:
 					for i in m.mesh.get_surface_count():
 						if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name in ["crypt_body", "crypt_void", "mir_dark"]: m.set_surface_override_material(i, cave.plinth())
 			elif cave != null:                # its water gives way to the lake
-				var gone: Array = ["flow_"] if cave.own_water(number, assets_base) else [] if cave.keeps(number, assets_base) else ["dark", "crypt_void", "crypt_body", "cave_void", "mir_dark"]      # or the black sides below a floor: rock and masonry of the cave stand there
+				var gone: Array = under_floor(number)      # or the black sides below a floor: rock and masonry of the cave stand there
 				for m in _meshes(n):
 					for i in m.mesh.get_surface_count():
 						if m.mesh.surface_get_material(i) != null and gone.any(func(t): return m.mesh.surface_get_material(i).resource_name.begins_with(t)): m.set_surface_override_material(i, _nothing())
@@ -188,6 +188,9 @@ func _build_training() -> Array:
 func _exit_tree() -> void:
 	super()
 	if cave != null: cave.settings(false)
+
+func under_floor(n: int) -> Array:         # stuff of a floor model that gives way to the cave
+	return ["flow_"] if Cavern.own_water(n, assets_base) else [] if Cavern.keeps(n, assets_base) else ["dark", "crypt_void", "crypt_body", "cave_void", "mir_dark"]
 
 func _nothing() -> Material:
 	var m := ShaderMaterial.new()
@@ -833,10 +836,23 @@ func _change(q: Dictionary, file: String, type := 49) -> void:
 # All of them are set up when he comes in; each has its own set of the values that belong to a room, crossing the border only changes which set is alive.  Who stands in the other room waits there as he left him.
 const OF_A_DUNGEON := ["number", "data", "cells", "floor_kind", "box", "passage", "things", "foes", "people", "npcs", "shots", "talk_table", "walls", "marks", "came_by", "she_stays", "calm_n", "waits_at", "push_n", "to_fall", "into_pit", "hint_no_key", "heaps"]
 var rooms_here := {}                   # number -> its values while he is not in it
-var arch_there := -1                   # while the room beside is set up: the arch between the two stands already
+var arches_up: Array = []              # doors between rooms of one cave whose arch stands already: [room, room, place in the picture]
+func arch_stands(e: Dictionary) -> bool:
+	if cave == null or not cave.info.has("next"): return false
+	var at := Vector3(e.at[0] - ORIGIN.x, float(e.z) + FLOOR, e.at[1] - ORIGIN.y)
+	if arches_up.any(func(q): return q[0] == int(e.to) and q[1] == number and Vector2(q[2].x - at.x, q[2].z - at.z).length() < 52.0 and absf(q[2].y - at.y) < 20.0): return true
+	arches_up.append([number, int(e.to), at])
+	return false
 var lies_at := {}                      # number -> where its zero lies in the room he came into (units)
 func _room_vars() -> Array: return super() + OF_A_DUNGEON
-func _joined(to: int) -> bool: return rooms_here.has(to)
+func _joined(e: Dictionary) -> bool:      # does this door lead straight into a room that is set up?  Two rooms may have a second door between them that does not fit (196 - 200): that one stays a change of scene
+	if rooms_here.is_empty() or int(e.stairs) != 0 or not rooms_here.has(int(e.to)): return false
+	if not e.has("joined"):
+		var way: Vector3 = lies_at[int(e.to)] - lies_at[number]
+		e.joined = rooms_here[int(e.to)].data.exits.any(func(q): return int(q.to) == number and int(q.stairs) == 0 and Vector2(q.dir[0], q.dir[1]).dot(Vector2(e.dir[0], e.dir[1])) < -0.5 and Vector2(q.at[0] + way.x - e.at[0], q.at[1] + way.y - e.at[1]).length() < 52.0 and absf(float(q.z) + way.z - float(e.z)) < 20.0)
+	return e.joined
+func _set_up_beside() -> void: pass        # areas: what else a room needs when it is set up beside the one he is in
+func _went_over(_from: int) -> void: pass
 
 func _take_set() -> Dictionary:
 	var out := {}
@@ -880,7 +896,7 @@ func _physics_process_ahead() -> void:
 func _ready() -> void:
 	super()
 	Kept.keep = true
-	if cave == null or not cave.info.has("next") or not ladders.is_empty(): return
+	if cave == null or cave.info.get("next", []).is_empty(): return
 	lies_at[number] = Vector3.ZERO
 	for q in cave.info.next:
 		var mine := _take_set()
@@ -894,9 +910,7 @@ func _ready() -> void:
 		for side in "NWSE":
 			if FileAccess.file_exists(assets_base.path_join("dungeon_rooms/Dun%d_Wall%s.glb" % [number, side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
 		_spawn_foes(assets_base)
-		arch_there = mine.number
 		_show_marks()
-		arch_there = -1
 		_draw_things()
 		for w in walls.values():
 			for m in w.get("frames", []): m.visible = true
@@ -907,6 +921,7 @@ func _ready() -> void:
 			world.add_child(n)
 			n.position = _at(float(p[1]), float(p[2]), float(p[3]))
 			n.rotation_degrees.y = float(p[4])
+		_set_up_beside()
 		rooms_here[number] = _take_set()
 		lies_at[number] = by
 		_shift_to(-by)
@@ -917,7 +932,7 @@ func _step_over() -> bool:
 	if rooms_here.is_empty() or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held or carry_act != "": return false
 	for e in data.exits:
 		var to := int(e.to)
-		if not rooms_here.has(to) or int(e.stairs) != 0: continue
+		if not _joined(e): continue
 		var by := Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])
 		var dir := Vector2(e.dir[0], e.dir[1])
 		if by.dot(dir) > -8.0 or absf(by.dot(Vector2(-dir.y, dir.x))) > 40.0: continue
@@ -942,6 +957,23 @@ func _step_over() -> bool:
 		hover_at = Vector3.INF
 		fly_look = NAN
 		for q in data.exits: if int(q.to) == from: came_by = q
+		var gates := false                  # gates come down behind him: open until he has taken the steps into the room, else one would stand in him (212, 190)
+		for d in things:
+			if not d.door or d.gone or d.prog.is_empty() or d.prog[0][0] != "ShowWhenClear": continue
+			gates = true
+			if absf(d.pos.x - pos.x) < 44.0 and absf(d.pos.y - pos.y) < 44.0:
+				d.on = false
+				d.show = 0.0
+				d.pc = 0
+				d.left = -1.0
+		for d in things:                    # through a key door from behind: it is open from now on (as in _arrive_here)
+			if d.get("lock", "") != "" and not d.gone and absf(d.pos.x - pos.x) < 44.0 and absf(d.pos.y - pos.y) < 44.0 and absf(d.pos.z - pos.z) < 40.0:
+				_set_flag(d.lock)
+				_vanish(d, true)
+		if gates:
+			walk_dir = -dir
+			walk_left = 34
+		_went_over(from)
 		if _music_piece() != song: _change_song(song)
 		print("route: on into %d at (%.0f, %.0f, %.0f), %.1f ms" % [number, pos.x, pos.y, pos.z, (Time.get_ticks_usec() - t) / 1000.0])
 		return true

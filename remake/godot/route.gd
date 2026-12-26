@@ -823,7 +823,7 @@ func _pack() -> Dictionary:
 		j.room = to_room
 	return j
 
-func _joined(_to: int) -> bool: return false      # dungeon.gd: the room beside this one is there already
+func _joined(_e: Dictionary) -> bool: return false      # dungeon.gd: the room beside this one is there already
 func _exits() -> void:
 	if door_wait >= 0: return
 	go_on = _over_the_border()
@@ -835,7 +835,7 @@ func _exits() -> void:
 		var to := int(e.to)
 		count[to] = int(count.get(to, -1)) + 1
 		if scape != null and scape.has(to) and not (to == 31 and _gate_shut()): continue      # _over_the_border
-		if _joined(to): continue
+		if _joined(e): continue
 		if not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(at):
 			continue
 		in_exit = true
