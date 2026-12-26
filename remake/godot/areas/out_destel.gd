@@ -324,6 +324,23 @@ func _update_npcs() -> void:
 		p.pos = r.pos + Vector3(0, 0, 8.0)
 		p.prev = r.prev + Vector3(0, 0, 8.0)
 
+# The nook with the chest beside the stairs between 483 and 488 (it lies in 488 on the maps of the original, its ground belongs to 483): the ledge above it and the nook count as 483, or the chest would be a mere picture
+const NOOK := Rect2(388, -200, 80, 40)
+func _over_the_border() -> int:
+	if scape != null and number in [483, 488] and scape.has(483) and scape.has(488) and grounded and leaving == "" and walk_left == 0 and talk_mode == "" and not held:
+		var by: Vector3 = scape.shift(483) if number == 488 else Vector3.ZERO
+		if NOOK.has_point(Vector2(pos.x - by.x, pos.y - by.y)): return 483 if number == 488 else 0
+	return super()
+
+func _chest_ahead() -> Dictionary:       # 483: the shelf with the chest rises towards the rock behind it, he stands up to 13 higher than the chest
+	var c := super()
+	if not c.is_empty() or number != 483 or not grounded: return c
+	var was: float = pos.z
+	pos.z = clampf(pos.z, 0.0, 86.0) if absf(pos.z - 86.0) < 9.0 else pos.z
+	c = super()
+	pos.z = was
+	return c
+
 func _condition(n: int, d: Dictionary) -> bool:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	var in_: bool = walk_left == 0 and leaving == "" and talk_mode == "" and grounded

@@ -7,9 +7,9 @@ Files: `rooms/out<N>.json` + `room<N>_cells.json`, `rooms/land_destel.json`, `go
 | rooms | state |
 |---|---|
 | 471 | not built: belongs to the mines 236; 472 has the cave mouth to it, the exit is prepared |
-| 472 476 473 478 482 726 | P borders both ways, lift of 473, both lifts of 478, jump of 482, chests 473 482.  Not taken in a run: chest of 472, sign of 478, talks in the village |
+| 472 476 473 478 482 726 | P borders both ways, lift of 473, both lifts of 478, jump of 482, chests 472 473 482, sign of 478, a talk in the village |
 | 481 with 517 516; 727 .. 736; 491 | P every door and inner way both ways, the ladder of 517, buying in 733, thief gone from 730 and new words of 491 after 42.0 |
-| 483 488 489 490 525 | P borders, chests of 490, the ring of 483, both scenes of the duke; the chest of 483 was not opened in a run |
+| 483 488 489 490 525 | P borders, chests of 490, the ring of 483, both scenes of the duke, the chest of 483 (its nook beside the stairs lies on the border: out_destel.gd NOOK) |
 | 501 .. 505, 522, 523, 526 527 | P the three climbs (platforms, lift, lever 503), Statue of Gaia -> 39.2 -> bridge of lava -> door of the shrine; 503 <-> 526 <-> 527.  The door leads to 308 (not built), 501 -> 513 is a tree way |
 | 514 508 515 509 541 542 545 | P borders, chests and sign of 515.  545: the hole (vine) is the way up out of the well cave 290 (not built): he drops 32 deep and jumps out again |
 | 492 487 486 485 484 518 | P all borders both ways, all chests, gaps of the bridge jumped, Zak on the bridge and the fight.  484 -> 519 belongs to the woods (ost), 484 -> 535 is a tree way |
