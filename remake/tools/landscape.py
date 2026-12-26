@@ -441,7 +441,7 @@ def main(name):
     for y, x in todo:
         for a, b in near8[:4]:
             q = (y + b, x + a)
-            if 0 <= q[0] < H and 0 <= q[1] < W and not of[q] and meadow[q] and of[y, x] not in GATED and abs(mid[q] - (hc[y, x] if known[y, x] else mid[y, x])) < 17: of[q] = of[y, x]; todo.append(q)
+            if 0 <= q[0] < H and 0 <= q[1] < W and not of[q] and meadow[q] and of[y, x] not in GATED and nearest[q] not in GATED and abs(mid[q] - (hc[y, x] if known[y, x] else mid[y, x])) < 17: of[q] = of[y, x]; todo.append(q)
     for again in range(2):          # no meeting of two rooms that have no way between them: a thicket there
         for y, x in np.argwhere((of > 0) & ~known):
             if any(of[y + b, x + a] and of[y + b, x + a] != of[y, x] and of[y + b, x + a] not in link[of[y, x]] for a, b in near8): of[y, x] = 0

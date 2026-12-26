@@ -73,3 +73,5 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | sword | red blade, fire when striking, effect and damage of the full charge, pillar of flame with a black shape, gauge in the HUD, to be put on in the menu | built 2026-12-26 (fire.gd, training.gd, hud.gd, menu.gd), looks agreed from pictures; wait for his play test |
 | L | 430 | jump between two stones of nearly the same height is awkward; more green before the chest; last yellow stone too high, then up to the ground; one can walk past everything on the grass strip on the right | corrected 2026-12-26: half steps between stones are walked, ledge 3 x 3 cells, stone nearer and 8 lower, meadow shut; robot climbs it, no way round found; wait for his play test |
 | L | every house (church of Mercator) | the Magic Sword is put away after going in and out | LIVE: was missing in the list of what he carries along |
+| L | all | cyclops (and orcs) with their weapons make Nigel's sound of landing | LIVE: the swing of a weapon instead |
+| L | 450 and others | the mound of a worm under the ground trembles strongly | LIVE: it lies still, swells slowly when it travels |
