@@ -28,12 +28,14 @@ HARD = (TOWN - {454}) | GARDEN | {493}      # walls, streets, quays: no belt of 
 PIERS = {493, 641}                # rooms with a pier over open water: its boards are a model, no earth under them
 SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W", 429: "WEN", 430: "WEN", 442: "WEN"}
 # areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "piers": [], "sides": {"room": "WEN"}, "same": {"484": 1}}
+STAIRS = set()                    # stairs cut into a cliff ("stairs" of land_<area>.json): the ramp over their steps is made from the heights of the way alone, else the rock on one side and the drop on the other tilt it (468, 2026-12-26)
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
     _j = json.load(open(_f))
     for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
     for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS)): _s.update(int(n) for n in _j.get(_k, []))
     SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
+    STAIRS.update(int(n) for n in _j.get("stairs", []))
 HARD = (TOWN - {454}) | GARDEN | {493}
 if 543 in PIERS: HARD |= {543}
 def fbm(shape, size, seed, octaves=5, gain=.5, ridged=False):
@@ -377,7 +379,10 @@ def main(name):
             q = (y + b, x + a)
             if known[q] and not wall[q] and kind[q] == "d" and 8 < abs(hc[q] - hc[y, x]) < 17 and core[(x + x0, y + y0)][3] not in (31, 32): ramp[y, x] = ramp[q] = True
     ramp = ND.binary_dilation(ramp, np.ones((3, 3)), iterations=1) & ~(L_.thing | L_.stone).reshape(H, K, W, K).any((1, 3)); hi_, lo_ = ND.maximum_filter(np.where(known & ~wall, hc, -1e9), 3), ND.minimum_filter(np.where(known & ~wall, hc, 1e9), 3); ramp &= hi_ - lo_ < 17
-    r_ = np.clip(1.7 * ND.gaussian_filter(big(ramp), 2.2), 0, 1); hr = ND.gaussian_filter(np.where(np.abs(h - ND.gaussian_filter(h, 5)) < 14, h, ND.gaussian_filter(h, 5)), 4.2); h = h * (1 - r_) + hr * r_; gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); print("landscape: ramps on the ways: %d cells" % ramp.sum())
+    r_ = np.clip(1.7 * ND.gaussian_filter(big(ramp), 2.2), 0, 1); hr = ND.gaussian_filter(np.where(np.abs(h - ND.gaussian_filter(h, 5)) < 14, h, ND.gaussian_filter(h, 5)), 4.2)
+    if STAIRS & set(R):
+        lane = big(known & ~wall & np.isin(nearest, list(STAIRS)) & (kind == "d")).astype(np.float32); own = ND.gaussian_filter(lane, 3.4); near_l = np.isin(nearest, list(STAIRS)); near_l = big(near_l) > .5; hr = np.where(near_l & (own > .02), ND.gaussian_filter(lane * big(hc), 3.4) / np.maximum(own, .02), hr)
+    h = h * (1 - r_) + hr * r_; gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); print("landscape: ramps on the ways: %d cells" % ramp.sum())
     # ---- plants: those of the rooms on their cells, ours in woods and as single trees; positions in world units
     plants = {"pine": [], "shrub": [], "rock": []}
     e = (dk > 8) & (dk < 28); gap_ = np.abs(h - hs) < 9; print("landscape: rim that looks open: %.1f %% of the strip beside the ways" % (100 * (gap_ & e).sum() / max(1, e.sum())))
