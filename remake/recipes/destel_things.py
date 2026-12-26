@@ -331,6 +331,44 @@ def vine_shaft():
         P.face([b, c + sd * L_ * .34, t, c - sd * L_ * .34], [(.5, 0), (1, .5), (.5, 1), (0, .5)], m); P.face([c - sd * L_ * .34, t, c + sd * L_ * .34, b], [(0, .5), (.5, 1), (1, .5), (.5, 0)], m)
     for k in range(3): P.tube([line[22] + V3((2.6 * math.cos(w) * .7, 2.6 * math.cos(w) * .7, 2.6 * math.sin(w))) + V3((-1.2 * k, 1.1 * k, 0)) for w in np.linspace(0, tau, 17)[:-1]], .75, ro, 8, closed=True)
     return P
+# ---- the court before King Nole's cave (486): the old bridge of three piers, the wall with the pattern, the stage with the sign ------------------------------------------------------------
+def old(P): return own(P, "nole_brick", lambda: brickwork("nole_brick", (150, 130, 78), (66, 58, 34), 16.0, 8.0, 181, moss=(112, 124, 52)))
+def grey(P): return own(P, "nole_grey", lambda: brickwork("nole_grey", (112, 126, 122), (50, 62, 60), 16.0, 8.0, 182, moss=(92, 122, 70)))
+def arcade():
+    """the measured light shape landstalker/data/proxies/arcade_486.obj (12 cells further north west in the numbers of the map) as a wall one can walk under and over; a course of slabs on top"""
+    P = Piece("Nole_Arcade", 55); m, t = old(P), own(P, "nole_slab", lambda: field_stones("nole_slab", (172, 152, 96), (92, 80, 46), 8.0, 183, spread=.14, flat=.95)); V = []; R = []
+    for l in open(os.path.join(HERE, "..", "..", "landstalker", "data", "proxies", "arcade_486.obj")):
+        q = l.split()
+        if q[:1] == ["v"]: V.append((float(q[1]) - 192, -(float(q[2]) - 192), float(q[3])))
+        elif q[:1] == ["f"]:
+            k = [V[int(a.split("/")[0]) - 1] for a in q[1:]]; n = (V3(k[1]) - V3(k[0])).cross(V3(k[2]) - V3(k[1]))
+            if n.length < 1e-6: continue
+            ax = max(range(3), key=lambda i: abs(n[i])); uv = [((p[1] / 32, p[2] / 32) if ax == 0 else (p[0] / 32, p[2] / 32) if ax == 1 else (p[0] / 32, p[1] / 32)) for p in k]; P.face([V3(p) for p in k], uv, t if ax == 2 and n.z > 0 else m)
+    for a, b in ((288, 400), (448, 640), (688, 800)):
+        for x in (496.2, 527.8): P.box(x - 1.6, x + 1.6, -b, -a, 232, 239.4, .5, t, "y", 32)
+    P.box(496, 528, -304, -286, 0, 240, .4, m, "z", 32)
+    return P
+def wall_486():
+    """the high wall with the cut pattern (cells 36 .. 45, 18 19; 160 high) under the two caves"""
+    P = Piece("Nole_Wall", 56); m = grey(P); d = plain(P, "nole_cut", (48, 58, 58), .95, 0, .15, 184); r = np.random.default_rng(56); P.box(575, 737, -321, -286, -8, 160, .8, m, "z", 32); P.box(573.5, 738.5, -322.5, -286, 153, 160.3, .9, m, "x", 32); P.box(573.5, 738.5, -323, -318, -8, 6, .8, m, "x", 32)
+    for k in range(9):                                       # crosses and bars cut into it, as drawn
+        for j in range(4):
+            x = 592 + 16 * k + (8 if j % 2 else 0); z = 30 + 30 * j; h = [(9, 2.2), (2.2, 9), (6.5, 6.5)][int(r.integers(0, 3))]
+            if r.random() < .8: P.box(x - h[0], x + h[0], -321.35, -320.6, z - h[1], z + h[1], .1, d)
+    return P
+def stage():
+    """cells 39 .. 45, 31 .. 35: the block with the sign of King Nole, the steps before it, the round slab (his cave lies below, room 148), and the four stones round the lawn"""
+    P = Piece("Nole_Stage", 57); m = grey(P); f = own(P, "nole_floor", lambda: field_stones("nole_floor", (138, 150, 144), (72, 84, 82), 8.0, 185, spread=.14, flat=.95)); g_ = plain(P, "nole_gold", (232, 208, 96), .4, .4, .08, 186, glow=((220, 190, 70), .35)); b = plain(P, "nole_blue", (46, 96, 190), .3, 0, .1, 187, glow=((30, 80, 200), .5))
+    for x0, x1, h in ((624, 672, 80), (672, 720, 32), (720, 736, 16)): P.box(x0, x1, -576, -496, -8, h - 2.2, .8, m, "z", 32); P.box(x0 - .8, x1 + .8, -576.8, -495.2, h - 3, h, .7, f, "z", 32)
+    for i in range(3):
+        for j in range(5): P.box(626 + 15.3 * i, 640 + 15.3 * i, -574.4 + 15.8 * j, -560 + 15.8 * j, 79.6, 80.7, .4, f, "z", 32)
+    c = V3((696, -536, 32)); P.lathe((c.x, c.y, 0), [(20.5, 32), (20, 33), (18.5, 33.2), (18, 32.4), (.02, 32.4)], f, 40)
+    for rr, k in ((16, g_), (10.5, b)): P.tube([V3((c.x + rr * math.cos(w), c.y + rr * math.sin(w), 32.6)) for w in np.linspace(0, tau, 49)[:-1]], .8, k, 8, closed=True)
+    e = lambda y, z: V3((672.8, -536 + y, 56 + z))            # the sign on the front of the high block: a crowned N in one line
+    P.tube([e(-9, -10), e(-9, 8), e(-7, 11), e(7, -9), e(9, -6), e(9, 11)], 1.3, g_, 8); P.tube([e(-11, 14), e(-5, 19), e(0, 14.5), e(5, 19), e(11, 14)], 1.0, g_, 8); P.blob(e(0, 21), 1.5, g_, n=10, m=7)
+    for x, y in ((600, 376), (728, 376), (600, 696), (728, 696)): P.box(x - 7.8, x + 7.8, -y - 7.8, -y + 7.8, -4, 16, 1.0, m, "z", 32); P.box(x - 5, x + 5, -y - 5, -y + 5, 15.8, 16.6, .4, f)
+    return P
+L.update(Nole_Arcade=arcade, Nole_Wall=wall_486, Nole_Stage=stage)
 L["Vine_Shaft"] = vine_shaft
 L["Mars_Stone"] = mars_stone
 L["Restoration"] = restoration
