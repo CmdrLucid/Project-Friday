@@ -23,15 +23,15 @@ GARDEN = {31, 32}                 # the garden of the castle (user 2026-12-25: '
 MOAT = {630, 633, 638}                 # the moat of the castle runs along the edge of the room: exact shores there (the drawbridge hung over them)
 SWAMP = {431, 436, 432, 433}      # shallow green water with reeds, ends in the hills
 GATED = {601, 31, 32, 493, 641, 431, 432, 433, 436, 429, 430}      # a guard, the castle, quays, the swamp, the climb to Kado (one could walk round the wall over the meadow, user 2026-12-26): only the ways of the room there
-HARD = (TOWN - {454}) | GARDEN | {493}; NARROW = set()      # walls, streets, quays: no belt of our own (see "belt") along these rooms, straight ways
+HARD = (TOWN - {454}) | GARDEN | {493}; NARROW, STEPS = set(), set()      # walls, streets, quays: no belt of our own (see "belt") along these rooms, straight ways
 # per room: what lies beside it where the rooms of the original just end.  Letters = land on these sides, the others fall to the sea; "" or missing = as its ring says
 SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W", 429: "WEN", 430: "WEN", 442: "WEN"}
-# areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "narrow": [rooms whose ways under a cliff are no ramps], "sides": {"room": "WEN"}, "same": {"484": 1}}
+# areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "narrow": [rooms whose ways under a cliff are no ramps], "steps": [rooms made of terraces: no ramps on their own map at all], "sides": {"room": "WEN"}, "same": {"484": 1}}
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
     _j = json.load(open(_f))
     for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
-    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("narrow", NARROW)): _s.update(int(n) for n in _j.get(_k, []))
+    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
     SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
 HARD = (TOWN - {454}) | GARDEN | {493}
 def fbm(shape, size, seed, octaves=5, gain=.5, ridged=False):
@@ -381,7 +381,7 @@ def main(name):
     ramp = ND.binary_dilation(ramp, np.ones((3, 3)), iterations=1) & ~(L_.thing | L_.stone).reshape(H, K, W, K).any((1, 3)); hi_, lo_ = ND.maximum_filter(np.where(known & ~wall, hc, -1e9), 3), ND.minimum_filter(np.where(known & ~wall, hc, 1e9), 3); ramp &= hi_ - lo_ < 17
     for y, x in np.argwhere(ramp) if NARROW else ():      # a way right under a high wall keeps its steps: smoothed, the wall would come down over it (505, 508: he hung there)
         v = core.get((x + x0, y + y0)); w_ = (slice(max(0, y - 2), y + 3), slice(max(0, x - 2), x + 3)); l_ = (slice(max(0, y - 1), y + 2), slice(max(0, x - 1), x + 2))
-        if v and v[3] in NARROW and (np.where(known[w_] & wall[w_], hc[w_], -1e9).max() > hc[y, x] + 40 or np.where(known[l_], hc[l_], 1e9).min() < hc[y, x] - 40): ramp[y, x] = False
+        if v and v[3] in STEPS and (x + x0 - T[v[3]][0], y + y0 - T[v[3]][1]) in C[v[3]] or v and v[3] in NARROW and (np.where(known[w_] & wall[w_], hc[w_], -1e9).max() > hc[y, x] + 40 or np.where(known[l_], hc[l_], 1e9).min() < hc[y, x] - 40): ramp[y, x] = False
     r_ = np.clip(1.7 * ND.gaussian_filter(big(ramp), 2.2), 0, 1); hr = ND.gaussian_filter(np.where(np.abs(h - ND.gaussian_filter(h, 5)) < 14, h, ND.gaussian_filter(h, 5)), 4.2); h = h * (1 - r_) + hr * r_; gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); print("landscape: ramps on the ways: %d cells" % ramp.sum())
     # ---- plants: those of the rooms on their cells, ours in woods and as single trees; positions in world units
     plants = {"pine": [], "shrub": [], "rock": []}

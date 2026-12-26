@@ -369,6 +369,13 @@ def stage():
     for x, y in ((600, 376), (728, 376), (600, 696), (728, 696)): P.box(x - 7.8, x + 7.8, -y - 7.8, -y + 7.8, -4, 16, 1.0, m, "z", 32); P.box(x - 5, x + 5, -y - 5, -y + 5, 15.8, 16.6, .4, f)
     return P
 L.update(Nole_Arcade=arcade, Nole_Wall=wall_486, Nole_Stage=stage)
+def ladder_96():
+    """549: the iron ladder to the ledge 96 above, rungs 5 apart (climb.gd); origin = middle of the plane of its rungs on the floor, the wall behind it is north"""
+    P = Piece("Ladder_96", 58); ir = plain(P, "ladder_iron", (150, 152, 156), .45, .6, .08, 123)
+    for x in (-7.4, 7.4): P.tube([V3((x, 0, 0)), V3((x, 0, 106)), V3((x, 1.6, 110)), V3((x, 3.8, 111))], 1.0, ir, 10)
+    for k in range(1, 20): P.tube([V3((-7.4, 0, 5.0 * k)), V3((7.4, 0, 5.0 * k))], .75, ir, 8)
+    return P
+L["Ladder_96"] = ladder_96
 L["Vine_Shaft"] = vine_shaft
 L["Mars_Stone"] = mars_stone
 L["Restoration"] = restoration
