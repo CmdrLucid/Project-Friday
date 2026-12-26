@@ -208,10 +208,18 @@ func tick(g) -> void:
 			g._quick(arg)
 			_done(g, "")
 		"blade":                          # blade:0.9  the Magic Sword in his hand, charged so far; blade:600 = with the Golden Statue for so many passes
-			g.journey.get_or_add("bag", {})["magic_sword"] = 1
-			g.journey.sword = "magic_sword"
+			var which := arg.get_slice(",", 1) if arg.contains(",") else "magic_sword"      # blade:1,ice_sword
+			g.journey.get_or_add("bag", {})[which] = 1
+			g.journey.sword = which
 			g.journey.charge = int(12800.0 * minf(1.0, float(arg)))
 			if float(arg) > 1.0: g.journey.golden = int(arg)
+			_done(g, "")
+		"until":                          # until:1.0,6000  stands still until this flag of the room is set (an enemy treads on the switch)
+			_steps(g, Vector2.ZERO, 0)
+			if g.temp.has(arg.get_slice(",", 0)): _done(g, "after %d passes " % n)
+			elif n > int(arg.get_slice(",", 1)): _done(g, "FAIL ")
+		"foes":                           # where they are
+			print("robot: foes ", g._fighters().map(func(f): return "%s %s (%.1f %.1f %.0f)" % [f.get("i", "-"), f.act, f.pos.x / 16.0, f.pos.y / 16.0, f.pos.z]))
 			_done(g, "")
 		"purse":                          # purse:300  so many golds in his purse
 			g.gold = int(arg)
@@ -250,8 +258,9 @@ func tick(g) -> void:
 					if nth >= 0: continue
 				if int(e.to) == int(arg.get_slice(",", 0)) and (e.zone[0] > -9000.0 or e.has("hole")):
 					var zone: Array = e.get("hole", e.zone)
+					var on := 1.3 if g.has_method("_joined") and g._joined(e) else 0.5      # into a room that is set up beside: a few steps more, the change is at 8 units behind the door
 					jobs[0] = "way:%.2f,%.2f" % [e.at[0] / 16.0 - 0.01, e.at[1] / 16.0]
-					jobs.insert(1, "door:%.2f,%.2f" % [(zone[0] + zone[2] / 2.0) / 16.0 - e.dir[0] * 0.5, (zone[1] + zone[3] / 2.0) / 16.0 - e.dir[1] * 0.5])
+					jobs.insert(1, "door:%.2f,%.2f" % [(zone[0] + zone[2] / 2.0) / 16.0 - e.dir[0] * on, (zone[1] + zone[3] / 2.0) / 16.0 - e.dir[1] * on])
 					n = 0
 					return
 			_done(g, "FAIL no door ")

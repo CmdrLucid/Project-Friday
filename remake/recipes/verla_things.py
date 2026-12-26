@@ -45,18 +45,26 @@ def well():
     for h, R in ((2.4, 5.65), (9.8, 6.35)): P.lathe(b, [(R - 0.1, h - 0.7), (R + 0.2, h - 0.6), (R + 0.2, h + 0.6), (R - 0.1, h + 0.7)], ir, 26)
     P.tube([b + V3((6.6 * math.cos(a), 0, 12.2 + 5.2 * math.sin(a))) for a in np.linspace(0, math.pi, 13)], 0.4, ir, 6); return P
 def thunder():
-    """the Thunder Sword out of the well: standing on its point as the Magic Sword (kado.py), its colours after SwordPalSwaps $007900: violet blade, white edge; golden guard, violet stone"""
-    P = Piece("Thunder_Sword", 43); g = plain(P, "w_gold", (224, 176, 58), 0.32, 0.35, 0.06, 6); violet = plain(P, "blade_violet", (136, 74, 236), 0.25, 0.3, 0.06, 21); edge = plain(P, "blade_white", (244, 244, 250), 0.22, 0.25, 0.05, 22); H = 21.0
-    R = ((0.05, 0.03, 0.02), (2.6, 1.15, 0.30), (6.0, 1.45, 0.40), (H - 0.6, 1.75, 0.50))
-    for sg in (-1, 1):
-        for sx in (-1, 1):
-            for name, u0, u1 in ((violet, 0.0, 0.62), (edge, 0.62, 1.0)): rows = [[V3((sx * w * u, sg * t * (1 - u), z)) for u in ((u0, u1) if sx * sg < 0 else (u1, u0))] for z, w, t in R]; P.grid(rows, [[(k * .3, j * .25) for k in (0, 1)] for j in range(4)], name)
-    P.tube([V3((x, 0, H + 1.44 * (abs(x) / 5.2) ** 2)) for x in (-5.2, -3.4, 0, 3.4, 5.2)], [0.62, 0.72, 1.05, 0.72, 0.62], g, 11)
-    for x in (-5.4, 5.4): P.blob((x, 0, H + 1.7), 0.95, g, n=12, m=8)
-    P.tube([V3((0, 0, H + 0.6)), V3((0, 0, H + 6.6))], 0.72, P.m("dark"), 11)
-    for k in range(5): P.tube([V3((0.80 * math.cos(a), 0.80 * math.sin(a), H + 1.6 + k * 1.05 + 0.10 * a / tau)) for a in np.linspace(0, tau, 13)[:-1]], 0.17, g, 6, closed=True)
-    P.blob((0, 0, H + 7.5), 1.25, g, n=14, m=9)
-    for sg in (-1, 1): P.blob((0, sg * 0.95, H + 0.2), 0.75, plain(P, "w_amethyst", (150, 70, 220), 0.12, 0, 0.08, 12), n=12, m=8)
+    """the Thunder Sword out of the well, standing on its point like the other swords.  Built anew 2026-12-26 after its item picture (item 3, colours InvItemPal $007896; the first one had the golden hilt of the Ice Sword), the hilt a second
+    time after the user: 'nur ein groesseres gruenes Juwel im Griff, der Griff sieht zugehoerig aus': white blade with a blue edge, violet collar at its foot; the hilt ONE piece of steel: a slim guard whose two horns curl towards the
+    blade, a large green stone in its middle, a twisted grip that swells and narrows to a small end.  The bolts of the picture are light, no part."""
+    P = Piece("Thunder_Sword", 43); wh = plain(P, "blade_white", (240, 242, 248), .16, .2, 0, 22); bl = plain(P, "blade_blue", (100, 104, 246), .2, .15, 0, 21); st = plain(P, "thunder_steel", (172, 184, 188), .26, .45, 0, 24); ds = plain(P, "thunder_shade", (72, 92, 98), .4, .4, 0, 25); vi = plain(P, "thunder_violet", (74, 30, 128), .3, .1, 0, 26); gr = plain(P, "thunder_green", (6, 128, 62), .06, 0, 0, 27); H = 21.0
+    R = ((.05, .04), (1.2, 1.15), (3.2, 1.85), (7.0, 2.0), (H - .9, 2.05))                    # height, half width
+    for sy in (-1, 1):
+        for a, b, t0, t1, s in ((-1, -.66, .03, .36, bl), (-.66, 0, .36, .56, wh), (0, .66, .56, .36, wh), (.66, 1, .36, .03, bl)):
+            rows = [[V3((w * u, sy * t * min(1, w / 1.6), z)) for u, t in (((a, t0), (b, t1)) if sy < 0 else ((b, t1), (a, t0)))] for z, w in R]; P.grid(rows, [[(k * .3, j * .25) for k in (0, 1)] for j in range(len(R))], s)
+    P.rings([((0, 0, z), (lambda w, d: lambda t: w * d / math.hypot(d * math.cos(t), w * math.sin(t)))(w, d), None) for z, w, d in ((H - 2.3, .3, .62), (H - 1.7, 1.5, .8), (H - .9, 2.3, .95), (H + .1, 2.0, 1.0))], vi, 32)      # collar, comes to a point on the blade
+    # the guard, one curve from horn to horn: thick in the middle, thin ends that turn down to the blade
+    n = 34; T = [-1 + 2 * k / n for k in range(n + 1)]; way = [V3((5.4 * math.sin(1.25 * t) / math.sin(1.25), 0, H + 1.0 + .5 * math.cos(math.pi * t) - 3.3 * abs(t) ** 3.2)) for t in T]
+    P.tube(way, [.12 + 1.12 * (1 - abs(t) ** 2.4) ** .8 + .18 * math.exp(-((abs(t) - .72) / .12) ** 2) for t in T], st, 18)
+    P.blob((0, 0, H + 1.1), 1.0, st, (1.95, 1.25, 1.95), 28, 18)                             # setting of the stone
+    for sy in (-1, 1): P.tube([V3((1.5 * math.cos(q), sy * 1.02, H + 1.1 + 1.5 * math.sin(q))) for q in np.linspace(0, tau, 29)[:-1]], .24, ds, 8, closed=True); P.blob((0, sy * 1.0, H + 1.1), 1.0, gr, (1.38, .85, 1.38), 26, 16)
+    prof = lambda v: .74 + .40 * math.sin(math.pi * min(1, v * 1.08)) ** 1.3 - .12 * v; m = 40; rows = []      # the grip: a twist of five strands in its steel
+    for k in range(m + 1):
+        v = k / m; rows.append([V3((math.cos(q) * r, math.sin(q) * r, H + 2.4 + 5.6 * v)) for q in np.linspace(0, tau, 41) for r in (prof(v) * (1 + .085 * abs(math.sin(2.5 * q + 7.0 * v))),)])
+    P.grid(rows, [[(i / 40, k / m) for i in range(41)] for k in range(m + 1)], st, True)
+    for z, r in ((H + 2.5, 1.0), (H + 7.9, .92)): P.tube([V3((r * math.cos(q), r * math.sin(q), z)) for q in np.linspace(0, tau, 25)[:-1]], .26, st, 8, closed=True)
+    P.blob((0, 0, H + 8.5), 1.0, st, (1.15, 1.15, .95), 26, 16)
     return P
 import cavekit as C, crags
 from groundkit import tilenoise

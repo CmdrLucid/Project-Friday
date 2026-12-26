@@ -50,7 +50,9 @@ func _read_room() -> void:
 			floor_kind[k] = 7
 			data.fall = 5
 		cells[k] = [c[2] * 16.0 if floor_kind[k] != 7 else -72.0, int(c[3]) != 0]
+	var opened := {}
 	for q in Cavern.walk(number, _out_path(1).get_base_dir().get_base_dir()):      # drawn floor that was shut in the original
+		opened[Vector2i(int(q[0]), int(q[1]))] = true
 		cells[Vector2i(int(q[0]), int(q[1]))] = [float(q[2]) * 16.0, false]
 		floor_kind[Vector2i(int(q[0]), int(q[1]))] = 0
 	var out := []
@@ -67,7 +69,7 @@ func _read_room() -> void:
 			for k in 4:                       # the floor of the way through the wall and beyond it, for the last steps in the dark
 				for c in q:
 					var at := Vector2i(int(c[0]), int(c[1])) + Vector2i(-to) * (k + 1 if e.side in ["N", "W"] else k)
-					if not cells.has(at) or cells[at][1]:
+					if not cells.has(at) or cells[at][1] or opened.has(at) and cells[at][0] > float(e.z) + 8.0:      # the way through a door goes before a wall opened by the cave (338 north)
 						cells[at] = [float(e.z), false]
 						passage[at] = float(e.z)
 		var zone := r.grow_individual(-2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0, -2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0)
@@ -174,6 +176,8 @@ func _build_training() -> Array:
 		if (number == 175 or data.style == "mir" or not data.get("runs", []).is_empty()) and not _meshes(n).is_empty():      # bent: every wall has its own place
 			var bb: AABB = _meshes(n)[0].get_aabb()
 			walls[part.substr(4)].at = (_at(0, 0, 0) + bb.position + bb.size / 2.0) / CELL
+	if cave != null and data.get("area", "") == "mine":      # built without walls: only their sides, for the gates (marks.gd)
+		for s in _door_sides(): walls[s] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
 	if cave != null:
 		for w in walls.values() if not cave.keeps(number, assets_base) else []:      # the cave takes their place, their doors stay (marks.gd)
 			for m in w.parts: m.queue_free()
@@ -954,7 +958,7 @@ func _ready() -> void:
 				n.scale = Vector3.ONE * float(i.get("size", 1.0))
 		else:
 			cave = mine.cave
-			for side in "NWSE": if FileAccess.file_exists(assets_base.path_join("%s/Dun%d_Wall%s.glb" % [Areas.folder(number), number, side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
+			for side in "NWSE": if data.get("area", "") == "mine" and side in _door_sides() or FileAccess.file_exists(assets_base.path_join("%s/Dun%d_Wall%s.glb" % [Areas.folder(number), number, side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
 		_spawn_foes(assets_base)
 		_show_marks()
 		_draw_things()
@@ -985,6 +989,11 @@ func _ready() -> void:
 		for n in rooms_here: low = minf(low, lies_at[n].z + float(rooms_here[n].cave.info.get("low", 0.0)) - float(cave.info.get("low", 0.0)))
 		for n in get_children(): if n is WorldEnvironment: n.environment.fog_height += low / CELL
 	print("route: beside it: ", rooms_here.keys())
+
+func _door_sides() -> Array:
+	var o := []
+	for e in data.exits: if int(e.stairs) == 0 and not str(e.side) in o: o.append(str(e.side))
+	return o
 
 func _step_over() -> bool:
 	if rooms_here.is_empty() or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held or carry_act != "": return false      # nothing is carried into the next room: it could break puzzles (user 2026-12-26)

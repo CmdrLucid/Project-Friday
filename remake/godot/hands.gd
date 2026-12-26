@@ -6,9 +6,10 @@ const Chest := preload("res://chest.gd")
 const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found EkeEke."}, "life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."}, "key": {"file": "shrine_key/Key.glb", "text": "Found a key."},
 	"armlet": {"file": "kerker_things/Armlet.glb", "text": "Found the Armlet."}, "gold": {"file": "money_bag/MoneyBag.glb", "text": "Found %d golds."}, "detox_grass": {"file": "room_things/Detox_Grass.glb", "text": "Found Detox Grass."}, "restoration": {"file": "destel_things/Restoration.glb", "text": "Found Restoration."}, "moon_stone": {"file": "destel_things/Moon_Stone.glb", "text": "Found the Moon Stone."}, "mars_stone": {"file": "destel_things/Mars_Stone.glb", "text": "Found the Mars Stone."}, "gaia_statue": {"file": "room_things/Gaia_Statue.glb", "text": "Found the Statue of Gaia."},
 	"golden_statue": {"file": "room_things/Golden_Statue.glb", "text": "Found the Golden Statue."}, "lithograph": {"file": "thieves_things/Lithograph.glb", "text": "Found the Lithograph."}, "dahl": {"file": "room_things/Dahl.glb", "text": "Found Dahl."},
+	"mind_repair": {"file": "brunnen_things/Mind_Repair.glb", "text": "Found Mind Repair."},
 	"thunder_sword": {"file": "verla_things/Thunder_Sword.glb", "text": "Found the Thunder Sword."}}
 const GOLDS := {58: 5, 59: 20, 60: 50, 61: 200}      # GoldAmounts $007116
-const CONTENT := {0: "ekeeke", 3: "thunder_sword", 18: "detox_grass", 19: "gaia_statue", 20: "golden_statue", 31: "armlet", 39: "lithograph", 45: "dahl", 46: "restoration", 50: "key", 62: "life_stock"}
+const CONTENT := {0: "ekeeke", 3: "thunder_sword", 18: "detox_grass", 19: "gaia_statue", 20: "golden_statue", 21: "mind_repair", 31: "armlet", 39: "lithograph", 45: "dahl", 46: "restoration", 50: "key", 62: "life_stock"}
 const ARMS := 15.0                   # from his middle to the thing
 const BEND_LONG := 16.0
 const HANDS_AT := 55.0
@@ -61,7 +62,7 @@ func _chest_ahead() -> Dictionary:
 	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 16.0
 	for c in chests:
 		var p: Vector3 = c.at.pos
-		if c.box.state != "empty" and c.box.visible and absf(p.x - front.x) < 14.0 and absf(p.y - front.y) < 14.0 and absf(pos.z - p.z) < 8.0 and grounded:
+		if c.box.state != "empty" and c.box.visible and absf(p.x - front.x) < 14.0 and absf(p.y - front.y) < 14.0 and pos.z < p.z + 14.0 and pos.z + 33.0 > p.z and grounded:      # as CheckOpenChest $007052: his body and the chest overlap in height, so from a step below too (275); at 32 below there he has to hop for it (314 335), here he need not
 			return c
 	return {}
 
@@ -180,6 +181,7 @@ func _try_talk() -> void:
 func _lay_spot(_p: Vector2, _w: Dictionary) -> Variant:      # height at which the thing would stand there, null = no room (dungeon.gd)
 	return null
 
+func _reach_up() -> float: return REACH_UP      # areas: the heads of the golems in the lake shrine
 func _lay_down() -> void:
 	facing = roundf(facing / (PI / 2.0)) * PI / 2.0
 	# As in the original he lets go of it before him and it lies on whatever is below, also with its edge only: so stairs are built (user 2026-12-24).  From on top of one thing to the next: what finds nothing below falls.
@@ -187,7 +189,7 @@ func _lay_down() -> void:
 	for o in _liftables():                # nearly over the middle of another one: exactly
 		if not is_same(o, carry) and o.act == "" and absf(o.pos.x - p.x) < 2.6 and absf(o.pos.y - p.y) < 2.6: p = Vector2(o.pos.x, o.pos.y)
 	var z: Variant = _lay_spot(p, carry)
-	if z == null or z - pos.z > REACH_UP:
+	if z == null or z - pos.z > _reach_up():
 		return
 	if z - pos.z < -4.0:
 		z = pos.z

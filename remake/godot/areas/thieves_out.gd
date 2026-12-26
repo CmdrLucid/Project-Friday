@@ -50,6 +50,17 @@ func _away(i: int) -> void:
 		if slot[i].has("node"): slot[i].node.visible = false
 
 func _arrive_here() -> void:
+	if journey.get("vine", false):              # up the vine out of the well (271 -> 726, 290 -> 545): he stands beside the hole
+		for q in data.get("shafts", []):
+			if "dun%d" % int(q.to) != str(journey.get("from", "")): continue
+			journey.erase("vine")
+			var low := Vector2(1e9, 1e9)
+			var high := Vector2(-1e9, -1e9)
+			for c in q.cells:
+				low = low.min(Vector2(c[0], c[1]) * 16.0)
+				high = high.max(Vector2(c[0] + 1, c[1] + 1) * 16.0)
+			_arrive(Vector2((low.x + high.x) / 2.0, high.y + 12.0), Vector2(0, 1), 0)
+			return
 	if number == 183 and str(journey.get("from", "")).begins_with("dun"):
 		pos = Vector3(448, 72, 8)
 		prev_pos = pos

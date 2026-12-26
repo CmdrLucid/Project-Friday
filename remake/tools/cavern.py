@@ -23,17 +23,31 @@ LOOKS = {
                   ambient=[.78, .74, .60], sun=[1.0, .93, .78], shaft=[1.0, .90, .60], mist=[.26, .30, .20], caps=[[.60, .75, .12], [.90, .55, .10], [.30, .75, .35]], dust=[1.0, .92, .55], tint=[1.12, 1.02, .78]),
     "nole": dict(keep=0, low=170, far=.8, falls=1, posts=1, glow=34, crystals=1, vines=16, shafts=2, deep_c=[.050, .020, .080], mid_c=[.100, .040, .140], swell_c=[.170, .070, .200], glint_c=[1.0, .70, .95], up_c=[.42, .16, .46], fog=[.075, .036, .062], roof=[.105, .052, .082], dark=[.022, .011, .019],
                  ambient=[.80, .66, .66], sun=[1.0, .86, .72], shaft=[1.0, .78, .58], mist=[.36, .20, .32], caps=[[.85, .25, .95], [.45, .30, 1.0], [1.0, .55, .20]], dust=[1.0, .70, .85], tint=[1.22, .92, .74]),
+    # the well of Destel: wet blue stone, green moss; calm ground water that stands close under the floors, NO falls (user 2026-12-26: "wir sind in einem Brunnen, da fliesst schon mal Wasser, aber es kommen nirgends Wasserfaelle runter; soll sich vom Wasserfallschrein unterscheiden")
+    # plain and gloomy beside the waterfall shrine (user, same day: 'darf gerne noch schlichter wirken, ein bisschen duesterer'): no shaft of day (from afar it looks like a fall), hardly a mushroom, dark still water
+    "well": dict(keep=0, low=26, far=.8, falls=0, posts=1, glow=3, vines=10, shafts=0, moss=.45, deep_c=[.003, .016, .032], mid_c=[.006, .032, .058], swell_c=[.012, .054, .086], glint_c=[.26, .46, .58], up_c=[.02, .10, .15], fog=[.012, .022, .032], roof=[.010, .018, .024], dark=[.004, .007, .011],
+                 ambient=[.44, .54, .68], sun=[.62, .70, .80], shaft=[.50, .66, .76], mist=[.09, .13, .17], caps=[[.14, .50, .58], [.18, .55, .40], [.24, .34, .70]], dust=[.42, .62, .70], tint=[.66, .78, .86]),
     "mir": dict(keep=1, inside=1, dye=[.050, .135, .340], hewn=1, cut=1, low=190, far=1.5, cloud=1, falls=0, posts=0, glow=0, vines=0, shafts=1, wisps=9,      # INSIDE a huge tower one climbs (user: no moon, no sky): its masonry goes up into the dark, violet haze in the depth
                 deep_c=[.02, .03, .08], mid_c=[.04, .06, .14], swell_c=[.06, .09, .20], glint_c=[.6, .7, 1.0], up_c=[.16, .18, .50], fog=[.036, .040, .100], roof=[.012, .012, .034], dark=[.010, .010, .034],
                 ambient=[.62, .66, .96], sun=[.76, .82, 1.0], shaft=[.7, .7, 1.0], mist=[.30, .33, .58], caps=[[.6, .3, 1.0], [.3, .5, 1.0], [.9, .3, .9]], dust=[.80, .75, 1.0], tint=[1.0, 1.0, 1.0])}
+# The mines of Verla: hot and DRY (user 2026-12-26: 'bitte keine Wasserfaelle oder Aehnliches in die Minen, es ist eine heisse trockene Mine mit Lavaraeumen'): no water, no mist, no mushrooms, no vines; the light comes from bowls of fire and from below.
+# lava = how bright it glows where the others have their lake: in the ordinary rooms far down in the dark and nearly crusted over, in the rooms of lava right beside him.
+LOOKS["mine"] = dict(keep=0, dry=1, lava=.30, low=210, far=.8, falls=0, posts=1, glow=0, vines=0, shafts=0, moss=.10, up_c=[.55, .13, .02], fog=[.050, .032, .017], roof=[.060, .040, .022], dark=[.015, .010, .006],
+                     ambient=[.98, .76, .54], sun=[1.0, .86, .62], dust=[1.0, .62, .28], tint=[1.78, 1.06, .60])
+LOOKS["lava"] = dict(LOOKS["mine"], lava=1.0, low=62, moss=0, up_c=[1.9, .50, .06], fog=[.130, .040, .016], roof=[.150, .046, .020], dark=[.030, .008, .004], ambient=[1.0, .70, .52], sun=[1.0, .80, .58], dust=[1.0, .46, .12], tint=[1.75, .86, .50])
+WELL_LEVEL = {283: -9.0, 289: -7.0}      # here the ground water is the water of the room itself: it goes on under the edge without a step
+LAVA_FLOOR = (251, 263, 264)      # here one stands on the lava itself: it lies as high as the lowest floor
 def look_of(n):
+    if n in (236, 249, 251, 252, 263, 264, 267): return "lava"
+    if 227 <= n <= 269 or n == 471: return "mine"
     if n <= 30: return "swamp"
     if n in (36, 37, 93, 640) or 104 <= n <= 110 or 646 <= n <= 659: return "crypt"
     if 184 <= n <= 225: return "thieves"
     if 144 <= n <= 169: return "nole"
     if 750 <= n <= 784: return "mir"
+    if 270 <= n <= 290: return "well"
     return None
-ALL = [n for n in range(785) if look_of(n)]
+ALL = [n for n in range(785) if look_of(n) and n not in (260, 261)] + list(range(291, 355))
 # Rooms that lie beside each other on one level share ONE cave (user 2026-12-25: 174 -> 175 'ein Weg ins Leere, und dann geht es 1:1 weiter auf Boden'): room -> where it lies in the common map (cells, units).  Not possible where the rooms of the original lie over each other (180 / 181 / 178)
 # Where they lie: tools/dungeon_joins.py (2026-12-26); no more than four to a cave, all of them are set up when he comes in
 # 159 + 161 would fit, but 159 lies 96 higher right between 161 and the camera
@@ -41,7 +55,19 @@ GROUPS = [{174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 
           {144: (0, 0, 0), 146: (-9, -18, -144), 157: (-11, 16, -192)}, {149: (0, 0, 0), 151: (-25, 13, 64)}, {153: (0, 0, 0), 155: (-8, 15, 16), 156: (5, 17, 48)},
           {184: (0, 0, 0), 187: (31, 0, 64), 190: (-11, 0, 0), 191: (-18, 1, 0)}, {188: (0, 0, 0), 189: (-2, -14, 32)}, {194: (0, 0, 0), 195: (-9, -22, -16)}, {196: (0, 0, 0), 197: (-18, 2, 16), 198: (-32, -9, 16), 200: (-4, -8, 48)},
           {199: (0, 0, 0), 201: (0, 1, 0), 202: (0, 2, 32)}, {203: (0, 0, 0), 204: (-23, 17, 64), 205: (-27, 5, 112), 212: (-3, 10, 48)}, {206: (0, 0, 0), 217: (-18, 4, 112), 218: (-44, 0, 176), 221: (-62, 3, 288)},
-          {210: (0, 0, 0), 213: (-14, 0, 0), 214: (-28, 0, 0)}, {215: (0, 0, 0), 216: (-10, -17, 48)}]
+          {210: (0, 0, 0), 213: (-14, 0, 0), 214: (-28, 0, 0)}, {215: (0, 0, 0), 216: (-10, -17, 48)},
+          # the lake shrine (2026-12-26): nearly all of it lies door to door on one map (dungeon_joins.py); cut into squares of four
+          {297: (0, 0, 0), 301: (14, 0, 0), 294: (14, 14, 0), 291: (14, -14, 0)}, {293: (0, 0, 0), 295: (-1, 13, 16)}, {296: (0, 0, 0), 299: (0, -14, 0), 298: (14, -14, 32)},
+          {292: (0, 0, 0), 300: (-14, 0, 0)}, {302: (0, 0, 0), 305: (0, -14, 0), 306: (14, 0, -32), 308: (0, 28, -32)}, {303: (0, 0, 0), 307: (0, 14, 0)},
+          {319: (0, 0, 0), 322: (14, 0, 0)}, {325: (0, 0, 0), 326: (14, 0, 0), 309: (28, 0, 0), 310: (42, 0, 0)}, {312: (0, 0, 0), 313: (14, 0, 0), 314: (28, 1, 0)},
+          {311: (0, 0, 0), 316: (0, 14, 0), 315: (-12, 16, 16), 318: (-14, 28, 0)}, {317: (0, 0, 0), 320: (0, 14, 0), 324: (14, 0, 0), 321: (14, 14, 0)}, {327: (0, 0, 0), 323: (0, 14, 0)},
+          {328: (0, 0, 0), 331: (0, 14, -32), 349: (14, 0, -32), 332: (14, 14, -32)}, {335: (0, 0, 0), 353: (14, 14, 0)}, {336: (0, 0, 0), 337: (14, 0, 32), 343: (0, 14, 64), 354: (14, 14, 64)},
+          {338: (0, 0, 0), 341: (0, 14, 0), 342: (14, 14, 0)}, {339: (0, 0, 0), 352: (0, -14, 0), 340: (14, 0, 0), 329: (14, -14, 0)}, {333: (0, 0, 0), 346: (0, 14, 0)},
+          {334: (0, 0, 0), 351: (-14, 0, 0), 347: (0, -14, 0), 330: (-14, -14, 0)}, {348: (0, 0, 0), 350: (-2, 12, -16)},
+          # the mines of Verla (2026-12-26).  Not 263 + 264: the one lies 80 above the other and both have a floor of lava
+          {227: (0, 0, 0), 228: (8, 1, 0), 229: (14, -9, 0), 238: (-4, -7, 160)}, {230: (0, 0, 0), 231: (15, -18, 128), 234: (42, -16, 128)}, {232: (0, 0, 0), 233: (24, -8, 0)}, {240: (0, 0, 0), 241: (24, -10, 0), 244: (49, 0, 0), 242: (37, -30, -32)},
+          {243: (0, 0, 0), 245: (-13, -19, 0)}, {237: (0, 0, 0), 248: (0, 6, -160)}, {246: (0, 0, 0), 247: (14, 13, 0)}, {249: (0, 0, 0), 252: (22, -22, 0)}, {253: (0, 0, 0), 254: (18, -18, 112), 255: (8, -35, 160), 256: (10, 3, 0)},
+          {257: (0, 0, 0), 258: (1, 19, 32)}, {268: (0, 0, 0), 269: (-10, -17, 48)}]
 OUTSIDE = {177: "E"}      # the way in from outdoors: solid rock on that side too, he has just come through it (user 2026-12-25), with a tunnel and daylight at its end
 # Built rooms (swamp shrine, crypt, tower) keep their own walls and vaults: no common cave, each is set up beside the other with all it has (2026-12-26); where they lie follows from their doors (lay)
 # Not 649: which landing stage the ferryman of 647 waits at depends on where he comes from (kerker.gd _spawn_foes)
@@ -71,7 +97,7 @@ def joined(G, m, e, D):      # does this level door of room m lead straight into
 def main(n):
     G = group_of(n)
     if G and n != min(G): return main(min(G))
-    T = LOOKS.get(look_of(n)); LAKE = globals()["LAKE"]
+    T = LOOKS.get(look_of(n)); T = dict(T, low=-1.0) if n in LAVA_FLOOR else dict(T, low=WELL_LEVEL[n]) if n in WELL_LEVEL else T; LAKE = globals()["LAKE"]
     D = json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % n))); bx, by, bw, bh, _ = D["box"]; C = {(c[0], c[1]): c for c in D["cells"]}; H0 = {}; pit = set(); shut = set()
     BOX = {n: (bx, by, bw, bh)}
     if G:
@@ -153,7 +179,7 @@ def main(n):
     h = np.maximum(h, np.where(dk > 16, stones, -1e9))
     # waterfalls: the rock stands upright behind them, before them is water
     falls = []; tries = []
-    for t in range(400 if G else 0):      # on the edge of one of the rooms
+    for t in range(400 if G and (not T or T["falls"]) else 0):      # on the edge of one of the rooms
         qx, qy, qw, qh = r.choice(list(BOX.values()))
         if r.random() < qw / (qw + qh): x, y, yaw = r.uniform(qx * 16 + 40, (qx + qw) * 16 - 40), qy * 16 - 46, 0
         else: x, y, yaw = qx * 16 - 46, r.uniform(qy * 16 + 40, (qy + qh) * 16 - 40), 90
@@ -185,14 +211,25 @@ def main(n):
     for w in ways:               # fire only where somebody would set it: a pair beside every way in and out (user: so many stones just right for a torch are not natural)
         for k in (-1, 1):
             o_ = k * (w["wide"] / 2 + 17); bx_, by_, bw_, bh_ = w["box"]; line.append({"N": (w["x"] + o_, by_ * 16 - 12), "S": (w["x"] + o_, (by_ + bh_) * 16 + 14), "W": (bx_ * 16 - 12, w["y"] + o_), "E": ((bx_ + bw_) * 16 + 14, w["y"] + o_)}[w["side"]] + (w["z"],))
-    for x, y, z_ in line:
+    pairs = len(line)
+    if 291 <= n <= 354:          # the lake shrine: where the original has a light in its wall there is no wall here but the cave: a bowl of fire on a post at the same place (user 2026-12-26: 'die Fackeln fehlen'; the candles hung in the air)
+        for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():
+            for c in json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))).get("candles", []):
+                q = ((c[2] + ox) * 16, (c[1] + oy) * 16 - 13) if c[0] == "N" else ((c[1] + ox) * 16 - 13, (c[2] + oy) * 16)
+                if all(math.hypot(q[0] - o[0], q[1] - o[1]) > 30 for o in line): line.append(q + (round((c[3] - 18) / 16) * 16 + oz,))
+    for k_, (x, y, z_) in enumerate(line):
         i, j = min(S[0] - 1, int((y - y0 * 16) / RES)), min(S[1] - 1, int((x - x0 * 16) / RES))
-        if Kn[i, j] or dk[i, j] > 40 or any(math.hypot(x - q["x"], y - q["y"]) < 62 for q in falls): continue
-        top = z_ + 3; d = np.hypot(X - x, Y - y) * (1 + .12 * small); m = smooth(15, 9, d); h = h * (1 - m) + top * m; posts.append([x, y, round(float(top), 1)])
+        if Kn[i, j] or dk[i, j] > (40 if k_ < pairs else 400) or any(math.hypot(x - q["x"], y - q["y"]) < (62 if k_ < pairs else 34) for q in falls):
+            if k_ >= pairs: print("  no light at", round(x), round(y), "floor" if Kn[i, j] else "fall")
+            continue
+        top = z_ + 3; d = np.hypot(X - x, Y - y) * (1 + .12 * small); m = smooth(15, 9, d); h = h * (1 - m) + top * m; posts.append([x, y, round(float(top), 1)] + [1] * (k_ >= pairs))
     # the room itself: under its own floor; pits go down into the dark
     inn = np.where(big(planks) > .5, LAKE - 40.0, np.where(big(hole) > .5, LAKE - 138.0, big(hc) - (18.0 if keep and _flows(n) else 6.0 if keep else 5.0))); out = smooth(1, 7, dk); h = np.where(Kn, inn, h * out + np.where(big(hole)[iy, ix] > .5, np.minimum(h, LAKE - 48), np.minimum(h, hn - 6)) * (1 - out)); post_ = np.zeros(S, bool)
-    for x, y, _ in posts: post_ |= np.hypot(X - x, Y - y) < 17
+    for x, y, *_ in posts: post_ |= np.hypot(X - x, Y - y) < 17
     h = np.where(~post_ & (dk > 0) & (dk < 60) & front & (h > hn - 4), hn - 4, h)      # nothing before the camera stands higher than the floor beside it
+    # Between two points of this map the ground is a slope: on the edge of a floor it leaned out of the lower half of the wall below and hid it (user 2026-12-26: 'der Uebergang in der Textur ist komisch').  So under a floor it lies as low as the lowest
+    # ground beside it: the slope is inside the built block, the wall is seen whole.
+    if not keep: h = np.where(Kn, np.minimum(h, ND.minimum_filter(h, size=3)), h)
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); at = lambda x, y: (min(S[0] - 1, max(0, int((y - y0 * 16) / RES))), min(S[1] - 1, max(0, int((x - x0 * 16) / RES))))
     pick = lambda mask, k, apart: _pick(np.argwhere(mask), k, apart / RES, r); place = lambda y, x: (round((x + .5) * RES + x0 * 16, 1), round((y + .5) * RES + y0 * 16, 1)); behind = G_back if G else (left > -30) | (over > -30)
     near_ = (dk > 8) & (dk < 210); glow = [[*place(y, x), round(float(h[y, x]), 1), r.randint(0, 359), round(r.uniform(.7, 1.5), 2)] for y, x in pick(near_ & (slope < .55) & (h > LAKE + 3) & (h < low + 190) & (~front | (h < hn + 6)), round(T['glow'] * len(G or [0]) ** .7) if T else 46, 26)]
@@ -205,10 +242,10 @@ def main(n):
     if T:
         cx, cy = (bx + bw / 2) * 16, (by + bh / 2) * 16; shaft = [q[:2] + [.8] for q in shaft]
         for _ in range(60):
-            if len(shaft) >= T["shafts"] + len(G or [0]) - 1: break
+            if len(shaft) >= (T["shafts"] and T["shafts"] + len(G or [0]) - 1): break
             q = [round(r.uniform(bx * 16, (bx + bw) * 16)), round(r.uniform(by * 16, (by + bh) * 16)), .7]
             if all(math.hypot(q[0] - v[0], q[1] - v[1]) > 130 for v in shaft): shaft.append(q)
-        shaft = shaft[:T["shafts"] + len(G or [0]) - 1]
+        shaft = shaft[:(T["shafts"] and T["shafts"] + len(G or [0]) - 1)]
         wisps = []
         for _ in range(200):
             if len(wisps) >= T.get("wisps", 0): break
@@ -241,7 +278,7 @@ def main(n):
         li = np.clip(.62 + (-gx - gy) * .3 / np.sqrt(1 + slope ** 2), .15, 1.2)[..., None]; col = np.where((h < LAKE)[..., None], np.array([20, 110, 130]), np.array([120, 140, 120])); col = np.where((Kn)[..., None], np.array([210, 200, 160]), col); Image.fromarray(np.clip(col * li, 0, 255).astype(np.uint8)).save(os.environ["SHOW"] % n)
 def _drawn(n, D, bridges=False):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
     import struct
-    f = os.path.join(ASSETS, "dungeon_rooms", "Dun%d_Floor.glb" % n)
+    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "dungeon_rooms", "Dun%d_Floor.glb" % n)
     if not os.path.exists(f): return []
     b = open(f, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); B = b[28 + l:]; C = {(c[0], c[1]): c for c in D["cells"]}; top = {}; wood = {}
     def arr(i, ty, k):

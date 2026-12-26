@@ -11,7 +11,7 @@ const PAGES := ["Use", "Equip", "Options"]
 const THINGS := {
 	"ekeeke": ["EkeEke", "massan_items/EkeEke.glb", "Restores HP, Friday revives you"], "dahl": ["Dahl", "room_things/Dahl.glb", "Restores HP completely"],
 	"detox_grass": ["Detox Grass", "room_things/Detox_Grass.glb", "Cures poison"], "golden_statue": ["Golden Statue", "room_things/Golden_Statue.glb", "Fills the sword meter for a while"],
-	"restoration": ["Restoration", "destel_things/Restoration.glb", "Cures every bad condition"], "gaia_statue": ["Statue of Gaia", "room_things/Gaia_Statue.glb", "Earthquake hits monsters nearby"], "key": ["Key", "shrine_key/Key.glb", "Opens locked doors"],
+	"mind_repair": ["Mind Repair", "brunnen_things/Mind_Repair.glb", "Cures confusion"], "restoration": ["Restoration", "destel_things/Restoration.glb", "Cures every bad condition"], "gaia_statue": ["Statue of Gaia", "room_things/Gaia_Statue.glb", "Earthquake hits monsters nearby"], "key": ["Key", "shrine_key/Key.glb", "Opens locked doors"],
 	"idol_stone": ["Idol Stone", "gumi_things/Idol_Stone.glb", "Opens the Swamp Shrine door"], "garlic": ["Garlic", "mir_things/Garlic.glb", "Makes Miro run from Nigel"],
 	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"],
 	"purple_jewel": ["Purple Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"], "lithograph": ["Lithograph", "thieves_things/Lithograph.glb", "Shows where the 5 jewels are"],
@@ -179,8 +179,8 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 	if page == 0:
 		var l := _mine()
 		what = "item " + str(l[at[0]]) if not l.is_empty() and at[0] < l.size() else "none"
-	elif page == 1: what = "nigel " + str(_shown_armour())
-	else: what = "nigel " + str(g.journey.get("armour", ""))
+	elif page == 1: what = "nigel " + str(_shown_armour()) + "|" + str(g.journey.get("boots", ""))
+	else: what = "nigel " + str(g.journey.get("armour", "")) + "|" + str(g.journey.get("boots", ""))
 	if what == big_what: return
 	big_what = what
 	if turner: turner.queue_free()
@@ -198,7 +198,7 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 		var n: Node3D = g._model(preload("res://where.gd").assets(), {"file": g.nigel})
 		if n == null: return
 		turner.add_child(n)
-		_dress(n, what.trim_prefix("nigel "))
+		_dress(n, what.trim_prefix("nigel ").get_slice("|", 0))
 		var ap: AnimationPlayer = g._find_player(n)
 		if ap and ap.has_animation("Stand"):
 			ap.get_animation("Stand").loop_mode = Animation.LOOP_LINEAR
@@ -206,6 +206,7 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 		_aim(big, AABB(Vector3(-11, -1.2, -9), Vector3(22, 34, 18)), 0.96)
 
 func _dress(n: Node3D, what: String) -> void:      # as place.gd _wear, on the figure of the menu
+	if g.journey.get("boots", "") != "": preload("res://shoes.gd").dress(n, true, g.journey.boots)
 	if not g.ARMOURS.has(what): return
 	var sk: Skeleton3D = n.find_children("*", "Skeleton3D", true, false)[0]
 	var a: Node3D = g._model(preload("res://where.gd").assets(), {"file": g.ARMOURS[what].file})
@@ -363,20 +364,23 @@ func _disc(ci: Control, c: Vector2, k: int) -> void:      # it lies on a quick d
 	ci.draw_colored_polygon(PackedVector2Array([c + d * 7.0, c - d * 4.5 + q * 6.5, c - d * 4.5 - q * 6.5]), Color.WHITE)
 
 const LINES := ["Sword", "Breast", "Boots", "Ring"]
-var eq := 1                           # the row he is in: 0 swords, 1 harnesses
-const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword"}
-func _has_sword(x: int) -> bool: return x == 0 or x == 1 and int(g.journey.get("bag", {}).get("magic_sword", 0)) > 0
+var eq := 1                           # the row he is in: 0 swords, 1 harnesses, 2 boots
+const BOOTS := {"": "Leather Boots", "healing_boots": "Healing Boots", "fireproof_boots": "Fireproof Boots"}
+func _has_boots(x: int) -> bool: return x == 0 or x < BOOTS.size() and int(g.journey.get("bag", {}).get(BOOTS.keys()[x], 0)) > 0
+const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword", "thunder_sword": "Thunder Sword", "ice_sword": "Ice Sword"}
+const SWORD_HUES := [Color.WHITE, Color(1.6, 0.52, 0.40), Color(0.75, 0.75, 1.7), Color(0.70, 1.25, 1.45)]
+func _has_sword(x: int) -> bool: return x == 0 or x < SWORDS.size() and int(g.journey.get("bag", {}).get(SWORDS.keys()[x], 0)) > 0
 func _paint_equip(ci: Control) -> Rect2:
 	var goal := Rect2()
 	var own := _armours()
 	for y in 4:
 		var o := Vector2(84, 122 + y * 118)
-		var name: String = [SWORDS[g.journey.get("sword", "")], ARMOUR_NAMES[_shown_armour()][0], "Leather Boots", {"mars_stone": "Mars Stone", "moon_stone": "Moon Stone"}.get(g.journey.get("ring", ""), "None")][y]
+		var name: String = [SWORDS[g.journey.get("sword", "")], ARMOUR_NAMES[_shown_armour()][0], BOOTS[g.journey.get("boots", "")], {"mars_stone": "Mars Stone", "moon_stone": "Moon Stone"}.get(g.journey.get("ring", ""), "None")][y]
 		for j in name.split(" ").size(): Look.text(ci, o + Vector2(0, 42 + j * 30), name.split(" ")[j], 2.0)
 		for x in 5:
 			var r := Rect2(o + Vector2(168 + x * 108, 0), Vector2(100, 100))
-			var has: bool = x == 0 and (y < 3 or g.journey.get("ring", "") != "") or y == 1 and _slots()[x] in own or y == 0 and _has_sword(x)
-			var on: bool = has and (y != 1 or _slots()[x] == g.journey.get("armour", "")) and (y != 0 or SWORDS.keys()[x] == g.journey.get("sword", ""))
+			var has: bool = x == 0 and (y < 3 or g.journey.get("ring", "") != "") or y == 1 and _slots()[x] in own or y == 0 and _has_sword(x) or y == 2 and _has_boots(x)
+			var on: bool = has and (y != 1 or _slots()[x] == g.journey.get("armour", "")) and (y != 0 or SWORDS.keys()[x] == g.journey.get("sword", "")) and (y != 2 or BOOTS.keys()[x] == g.journey.get("boots", ""))
 			var s := StyleBoxFlat.new()
 			s.bg_color = Color(0.58, 0.44, 0.95, 0.42) if on else Color(0.10, 0.03, 0.26, 0.55)
 			s.border_color = GOLD if on else Color(0.55, 0.45, 0.85, 0.45)
@@ -386,9 +390,10 @@ func _paint_equip(ci: Control) -> Rect2:
 			ci.draw_style_box(s, r)
 			if inside and y == eq and x == at[1] - 1: goal = r
 			if not has: ci.draw_circle(r.get_center(), 5.0, Color(0.55, 0.45, 0.85, 0.40), true, -1, true)
-			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, Color(1.6, 0.52, 0.40) if x == 1 else Color.WHITE)
+			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, SWORD_HUES[x])
 			elif y == 1 and x > 0: _icon(ci, g.ARMOURS[_slots()[x]].file, r.grow(-8))
 			elif y == 3: _icon(ci, "destel_things/%s_Stone.glb" % ("Moon" if g.journey.get("ring", "") == "moon_stone" else "Mars"), r.grow(-8))
+			elif y == 2 and x > 0: _icon(ci, "brunnen_things/%s.glb" % ["Healing_Boots", "Fireproof_Boots"][x - 1], r.grow(-8))
 			else: _leather(ci, r, y)
 	return goal
 
@@ -433,7 +438,8 @@ func _help() -> String:
 	if page == 0:
 		var l := _mine()
 		return THINGS[l[at[0]]][2] if at[0] < l.size() else ""
-	if page == 1 and eq == 0: return ["The sword he came with", "Burns the enemy when charged"][at[1] - 1] if at[1] <= 2 and _has_sword(at[1] - 1) else "Not found yet"
+	if page == 1 and eq == 0: return ["The sword he came with", "Burns the enemy when charged", "Strikes the enemy with lightning when charged", "Locks the enemy in ice when charged"][at[1] - 1] if at[1] <= 4 and _has_sword(at[1] - 1) else "Not found yet"
+	if page == 1 and eq == 2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed"][at[1] - 1] if at[1] <= BOOTS.size() and _has_boots(at[1] - 1) else "Not found yet"
 	if page == 1 and not _slots()[at[1] - 1] in _armours(): return "Not found yet"
 	if page == 1: return ARMOUR_NAMES[_shown_armour()][1] if _shown_armour() != "" else "What Nigel set out in"
 	return ["Back to the game", "How loud everything is", "The whole screen or a window", "To the four save slots, what is not saved is lost", "Leave the remake, what is not saved is lost"][at[2]]
@@ -528,20 +534,26 @@ func _in_use(k: String) -> void:
 				g._quick(id)
 				_tell("%s used" % THINGS[id][0])
 
-func _in_equip(k: String) -> void:      # so far there is only one sword, one pair of boots and no ring: the row of the armours is the one that can be chosen
+func _in_equip(k: String) -> void:      # so far there is only one sword, no ring: swords, armours and boots can be chosen
 	match k:
 		"left": at[1] = maxi(1, at[1] - 1)
 		"right": at[1] = mini(5, at[1] + 1)
-		"up": eq = 0
+		"up": eq = maxi(0, eq - 1)
 		"down":
-			if eq == 0: eq = 1
+			if eq < 2: eq += 1
 			else: inside = false
 		"ok" when eq == 0:
-			if at[1] <= 2 and _has_sword(at[1] - 1):
+			if at[1] <= 4 and _has_sword(at[1] - 1):
 				g.journey.sword = SWORDS.keys()[at[1] - 1]
 				g.journey.charge = 0          # as the original: the charge begins anew (inventory1.asm)
 				Look.sound(get_tree(), "select")
 				_tell(SWORDS[g.journey.sword] + " in hand")
+			else: _tell("Not found yet")
+		"ok" when eq == 2:
+			if at[1] <= BOOTS.size() and _has_boots(at[1] - 1):
+				g.journey.boots = BOOTS.keys()[at[1] - 1]
+				Look.sound(get_tree(), "select")
+				_tell(BOOTS[g.journey.boots] + " put on")
 			else: _tell("Not found yet")
 		"ok":
 			var a: String = _slots()[at[1] - 1]
