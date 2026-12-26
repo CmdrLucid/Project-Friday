@@ -22,7 +22,7 @@ TOWN = {633, 630, 636, 637, 638, 641, 493, 31, 32, 454}      # Mercator: low ban
 GARDEN = {31, 32}                 # the garden of the castle (user 2026-12-25: 'aufgeraeumter, weil Schlossgarten'): hedges in rows, short lawn, no field stones, no ditches round it
 MOAT = {630, 633, 638}                 # the moat of the castle runs along the edge of the room: exact shores there (the drawbridge hung over them)
 SWAMP = {431, 436, 432, 433}      # shallow green water with reeds, ends in the hills
-GATED = {601, 31, 32, 493, 641, 431, 432, 433, 436}      # a guard, the castle, quays, the swamp: only the ways of the room there
+GATED = {601, 31, 32, 493, 641, 431, 432, 433, 436, 429, 430}      # a guard, the castle, quays, the swamp, the climb to Kado (one could walk round the wall over the meadow, user 2026-12-26): only the ways of the room there
 HARD = (TOWN - {454}) | GARDEN | {493}      # walls, streets, quays: no belt of our own (see "belt") along these rooms, straight ways
 # per room: what lies beside it where the rooms of the original just end.  Letters = land on these sides, the others fall to the sea; "" or missing = as its ring says
 PIERS = {493, 641}                # rooms with a pier over open water: its boards are a model, no earth under them
@@ -443,7 +443,7 @@ def main(name):
     for y, x in todo:
         for a, b in near8[:4]:
             q = (y + b, x + a)
-            if 0 <= q[0] < H and 0 <= q[1] < W and not of[q] and meadow[q] and of[y, x] not in GATED and abs(mid[q] - (hc[y, x] if known[y, x] else mid[y, x])) < 17: of[q] = of[y, x]; todo.append(q)
+            if 0 <= q[0] < H and 0 <= q[1] < W and not of[q] and meadow[q] and of[y, x] not in GATED and nearest[q] not in GATED and abs(mid[q] - (hc[y, x] if known[y, x] else mid[y, x])) < 17: of[q] = of[y, x]; todo.append(q)
     for again in range(2):          # no meeting of two rooms that have no way between them: a thicket there
         for y, x in np.argwhere((of > 0) & ~known):
             if any(of[y + b, x + a] and of[y + b, x + a] != of[y, x] and of[y + b, x + a] not in link[of[y, x]] for a, b in near8): of[y, x] = 0

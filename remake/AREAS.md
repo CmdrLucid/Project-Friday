@@ -38,7 +38,7 @@ The files that belong to an area and what goes into them: `lib/areas/__init__.py
 
 ## Outdoor areas 2 (since 2026-12-26 noon): the rest of the island under the open sky
 User: 'mach selbststaendig mit Aussenraeumen weiter, inklusive Staedten wie Destel aussen, so wie wir es jetzt auch umgesetzt haben, durchgehend soweit moeglich, Story-Flags und Progression beruecksichtigen, Zwischensequenzen wenn es welche gibt
-(z. B. Herzog am Weg zum Seeschrein); fuer die Landschaft die HD-Karte zur groben Orientierung; mit 2-3 Agents, HEADLESS im Moment' = **no picture runs of the game (no gamescope, no graphics chip)** until he says otherwise: `godot --headless`, Python and Blender in the background only.
+(z. B. Herzog am Weg zum Seeschrein); fuer die Landschaft die HD-Karte zur groben Orientierung; mit 2-3 Agents, HEADLESS im Moment' = **no picture runs of the game (no gamescope, no graphics chip)** until he says otherwise (said so the same day 13:40: picture runs are allowed again, invisible, one at a time through `slot.py godot`; model `lktest/schwert/film.sh`).
 
 | area | rooms (outdoors) | behind doors, if time is left | files of its own |
 |---|---|---|---|
