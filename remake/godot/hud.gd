@@ -32,8 +32,16 @@ func _ready() -> void:
 
 var sword_on := false                  # the Magic Sword in his hand
 var charge := 0.0                      # 0 .. 1
-var full_t := 0.0                      # passes since it is full, for the flames and the flash
+var full_t := 0.0                      # passes since it is full, for the glow and the flash
+var gain := 0.0                        # 1 .. 0: a narrow escape has just filled a piece
+var gain_from := 0.0
 func show_sword(on: bool, much: float) -> void:
+	if on and much - charge > 0.05 and sword_on:      # a leap, not the slow growing
+		gain = 1.0
+		gain_from = charge
+	if gain > 0.0:
+		gain = maxf(0.0, gain - 0.04)
+		queue_redraw()
 	if on != sword_on or absf(much - charge) > 0.0001 or much >= 1.0:
 		full_t = full_t + 1.0 if on and much >= 1.0 else 0.0
 		sword_on = on
@@ -55,16 +63,9 @@ func _gauge(o: Vector2) -> void:
 		p.append_array([Vector2(minf(end, a + long - 20.0) + grow * 0.4, y + h + grow), Vector2(a - grow, y + h + grow)])
 		return p
 	var full := sword_on and charge >= 1.0
-	if full:                               # it blazes: small tongues over the blade, a glow round it
+	if full:                               # a glow round the blade that breathes (no flames on it: user 2026-12-26)
 		var beat := 0.5 + 0.5 * sin(full_t * 0.12)
 		for i in 4: draw_colored_polygon(shape.call(4.0 + i * 3.0, 1.0), Color(1.0, 0.35, 0.10, 0.10 + 0.05 * beat))
-		for i in 13:
-			var u := (i + 0.5) / 13.0
-			var up := (9.0 + 9.0 * absf(sin(full_t * 0.17 + i * 2.4)) + 4.0 * sin(full_t * 0.31 + i * 1.3)) * (1.0 - 0.45 * u)
-			var x := a + u * (long - 14.0)
-			var lean := 4.0 * sin(full_t * 0.13 + i)
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 9, y - h + 2), Vector2(x - 5 + lean * 0.4, y - h - up * 0.55), Vector2(x + lean, y - h - up), Vector2(x + 5 + lean * 0.3, y - h - up * 0.45), Vector2(x + 9, y - h + 2)]), Color(1.0, 0.36, 0.08, 0.80))
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 5, y - h + 2), Vector2(x + lean * 0.7, y - h - up * 0.55), Vector2(x + 5, y - h + 2)]), Color(1.0, 0.78, 0.30, 0.90))
 	draw_colored_polygon(shape.call(3.0, 1.0), dark)
 	draw_colored_polygon(shape.call(0.0, 1.0), Color(0.26, 0.23, 0.32))
 	draw_line(Vector2(a + 4, y - 1.5), Vector2(a + long - 16, y - 1.5), Color(0.40, 0.37, 0.48), 2.0, true)
@@ -74,6 +75,10 @@ func _gauge(o: Vector2) -> void:
 		if end > a + 6.0:
 			draw_line(Vector2(a + 2, y - 0.5), Vector2(end, y - 0.5), Color(1.0, 0.52, 0.48), 7.0, true)
 			draw_line(Vector2(a + 2, y - 1.0), Vector2(end - 1, y - 1.0), Color(1.0, 0.95, 0.90), 3.0, true)
+	if gain > 0.0 and charge > gain_from:      # the piece he has won shines white
+		var x0 := a + long * gain_from
+		var x1 := minf(a + long * charge, a + long - 20.0)
+		if x1 > x0: draw_rect(Rect2(x0, y - h, x1 - x0, 2.0 * h), Color(1, 1, 1, 0.9 * gain))
 	if full and full_t < 14.0: draw_colored_polygon(shape.call(1.0, 1.0), Color(1, 1, 1, 0.8 * (1.0 - full_t / 14.0)))      # it is there
 	# hilt: pommel, grip, guard with its two bent ends
 	var gold_ := Color(0.88, 0.68, 0.28)
