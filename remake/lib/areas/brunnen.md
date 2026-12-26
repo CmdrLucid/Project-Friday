@@ -12,7 +12,7 @@ Falls: 272 -> 270, 275 -> 272, 279 -> 275, 280 -> 278.  Vines: 271 -> 726, 290 -
 Every exit of every room, ladders and both vines both ways, all falls; the four keys by solving their rooms: 274 (three crates and he himself on the four plates), 284 / 286 (ambush out of the niches), 285 (step appears when all are beaten);
 283 gates (13.0) and a key door with a key; 289 vase -> switch -> platform -> door; Pockets (41.1); Quake beaten (52.3) and the boots taken; random walks in 272 275 279 280 283 287.
 Also: chests of 278 281 287, healing by the goddess and by the boots, a key door after freezing the room files.
-NOT tested: the whole well in one run, chests of 275 279 280,
+NOT tested: the whole well in one run, chests of 275 279 280; no pictures of the running game (light, cave, arches), frame rate.
 
 ## Flags
 8.4 283, 8.5 289, 8.6 288, 8.7 287: key doors ($0050B8) - 13.0 the five skeletons of 283: gates open for good - 41.1 Pockets has gone - 52.3 Quake beaten.
