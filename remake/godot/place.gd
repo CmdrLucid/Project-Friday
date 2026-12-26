@@ -301,15 +301,15 @@ func _wear(what: String) -> void:
 				own.disable_receive_shadows = true
 				m.set_surface_override_material(i, own)
 
-var shod := false                      # wears the Healing Boots
+var shod := ""                         # which boots of the bag he wears
 var shod_on: Node3D                    # the figure they are on
 func _shoes() -> void:
-	var want: bool = journey.get("boots", "") == "healing_boots"
-	if hero == null or want == shod and (shod_on == hero or not want): return
+	var want: String = journey.get("boots", "")
+	if hero == null or want == shod and (shod_on == hero or want == ""): return
 	shod = want
 	shod_on = hero
-	var n: int = preload("res://shoes.gd").dress(hero, want)
-	if testing: print("boots: healing %s, %d parts" % [want, n])
+	var n: int = preload("res://shoes.gd").dress(hero, want != "", want)
+	if testing: print("boots: %s, %d parts" % [want, n])
 
 func _physics_process(dt: float) -> void:
 	super(dt)

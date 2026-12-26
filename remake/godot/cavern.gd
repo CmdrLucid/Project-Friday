@@ -39,6 +39,7 @@ uniform vec3 him;        // units of the room, y up
 uniform vec3 lens;
 uniform float lake;
 uniform float mossy = 1.0;
+uniform float arid = 0.0;        // 1 = a hot dry place: nothing wet, no net of light from water
 uniform vec3 dye = vec3(0.0);    // > 0: the masonry in another colour
 varying vec2 lay;                // along the wall and up the curve of a vault; x < -9000 = from the place
 uniform float brick = 0.0;       // masonry: units a picture of the texture, 0 = rock
@@ -100,14 +101,14 @@ vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
 	c *= mix(0.70, 1.25, smoothstep(0.36, 0.64, layer)) * mix(0.72, 1.10, smoothstep(0.34, 0.60, runs));
 	float moss = smoothstep(0.42, 0.62, textureLod(soft_noise, p.xz / 330.0 + p.y / 900.0, 0.0).r + (n.y - 0.72) * 0.55) * smoothstep(lake + 6.0, lake + 26.0, p.y) * smoothstep(190.0, 80.0, p.y - ground) * mossy;
 	c = mix(c, vec3(0.085, 0.165, 0.050) * (0.6 + 1.5 * grey), moss * 0.70);
-	wet = smoothstep(0.52, 0.36, runs) * (1.0 - moss);
-	c *= mix(1.0, 0.62, smoothstep(lake + 10.0, lake + 1.0, p.y)) * tint;       // dark where the water stands
+	wet = smoothstep(0.52, 0.36, runs) * (1.0 - moss) * (1.0 - arid);
+	c *= mix(1.0, 0.62, smoothstep(lake + 10.0, lake + 1.0, p.y) * (1.0 - arid)) * tint;       // dark where the water stands
 	return c;
 }
 vec3 shine(vec3 p, vec3 n, vec3 c) {      // what comes up from the lake
 	float low = smoothstep(120.0, 0.0, p.y - lake);
 	vec3 teal = up_c;
-	return teal * c * low * low * (0.55 + 0.45 * max(0.0, -n.y + 0.6)) * 1.5 + teal * web(p.xz + p.y * 0.8) * smoothstep(30.0, 4.0, p.y - lake) * 0.10;
+	return teal * c * low * low * (0.55 + 0.45 * max(0.0, -n.y + 0.6)) * 1.5 + teal * web(p.xz + p.y * 0.8) * smoothstep(30.0, 4.0, p.y - lake) * 0.10 * (1.0 - arid);
 }
 uniform float tall = 0.0;        // so much higher than the lowest floor the highest one lies (beyond a common room): the dark begins above it (144, 146)
 float hush(float y) { return mix(1.0, 0.10, smoothstep(120.0, 270.0, y - ground - tall)); }      // up there it is dark
@@ -350,6 +351,7 @@ func _paint(code: String) -> ShaderMaterial:
 	for q in [["crag", _tex("cave_kit/cave_crag.png")], ["crag_n", _tex("cave_kit/cave_crag_n.png", true)], ["soft_noise", _noise()], ["lake", info.lake], ["origin", Vector3(g.ORIGIN.x, g.FLOOR, g.ORIGIN.y)]]: m.set_shader_parameter(q[0], q[1])
 	for q in ["up_c", "tint"]:
 		if look.has(q): m.set_shader_parameter(q, _v(look[q]))
+	if look.get("dry", 0) != 0: m.set_shader_parameter("arid", 1.0)
 	if look.has("moss"): m.set_shader_parameter("mossy", float(look.moss))
 	if code.contains("COMMON"):
 		for q in [["high", _high()], ["zero", Vector2(info.x, info.y)], ["span", Vector2(info.w, info.h) * info.res], ["box", Vector4(info.box[0], info.box[1], info.box[2], info.box[3])]]: m.set_shader_parameter(q[0], q[1])
@@ -388,7 +390,8 @@ func build(owner_: Node) -> void:
 	_mushrooms()
 	_vines()
 	for q in info.shafts: _shaft(q)
-	_mist()
+	if look.get("dry", 0) == 0: _mist()
+	else: _embers()
 	_roof()
 	_air()
 	_warm_light()
@@ -463,12 +466,13 @@ const MOUTH := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 uniform float day;
+uniform vec3 night_c = vec3(0.010, 0.026, 0.030);
 void fragment() {      // the opening of the arch: round at the top, dark, or the soft light of the day outside
 	vec2 q = vec2((UV.x - 0.5) * 2.0, 1.0 - UV.y);
 	float high = 0.56 + 0.44 * sqrt(max(0.0, 1.0 - q.x * q.x));
 	if (q.y > high) { discard; }
 	float deep = smoothstep(0.0, 0.55, min(1.0 - abs(q.x), high - q.y));
-	vec3 night = vec3(0.010, 0.026, 0.030) * (1.0 - deep);
+	vec3 night = night_c * (1.0 - deep);
 	vec3 light = mix(vec3(0.10, 0.16, 0.15), vec3(0.72, 0.84, 0.80), deep) * mix(1.0, 0.72, q.y);
 	ALBEDO = mix(night, light, day);
 }
@@ -482,6 +486,7 @@ func _mouth(q: Array) -> void:
 	m.shader = Shader.new()
 	m.shader.code = MOUTH
 	m.set_shader_parameter("day", float(q[5]))
+	if look.get("dry", 0) != 0: m.set_shader_parameter("night_c", Vector3(0.030, 0.016, 0.008))
 	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(n)
@@ -531,9 +536,64 @@ func _lake() -> void:                  # the shader of the harbour (flow.gd); no
 	var w := ShaderMaterial.new()
 	w.shader = Flow.sea
 	for c in [["deep_c", Color(0.015, 0.20, 0.27)], ["mid_c", Color(0.035, 0.40, 0.45)], ["swell_c", Color(0.07, 0.52, 0.55)], ["glint_c", Color(0.55, 1.0, 0.95)], ["calm", 0.22]]: w.set_shader_parameter(c[0], _c(look[c[0]]) if look.has(c[0]) else c[1])
-	n.material_override = w
+	n.material_override = w if not look.has("lava") else lava(float(look.lava))
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(n)
+
+# ---- lava (mines of Verla): a dark crust that drifts slowly, torn open along glowing seams, here and there a pool that is quite open
+const LAVA := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled;
+uniform sampler2D soft_noise : filter_linear_mipmap, repeat_enable;
+uniform float bright = 1.0;
+varying vec3 at;
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+float n(vec2 q) { return texture(soft_noise, q).r; }
+void fragment() {
+	vec2 p = at.xz * 1.7;
+	float t = TIME;
+	vec2 bend = vec2(n(p / 31.0 + t * 0.0021), n(p / 29.0 + 0.4 - t * 0.0017)) - 0.5;
+	vec2 q = p + bend * 5.0 + vec2(t * 0.050, t * 0.032);
+	float a = abs(n(q / 13.0) - 0.5);
+	float b = abs(n(q / 9.0 + 0.37) - 0.5);
+	float c = abs(n(q / 4.2 + vec2(0.71, 0.13)) - 0.5);
+	float seam = max(1.0 - a * 9.0, 0.0) * 0.8 + max(1.0 - b * 11.0, 0.0) * 0.6 + max(1.0 - c * 9.0, 0.0) * 0.22;
+	float open_ = smoothstep(0.55, 0.74, n(p / 47.0 + vec2(t * 0.0016, 0.2)) + (n(q / 7.0) - 0.5) * 0.25);
+	float heat = clamp(seam * (0.55 + 0.45 * open_) + open_ * 0.34 + 0.04, 0.0, 1.2) * (0.90 + 0.10 * sin(t * 0.7 + n(p / 19.0) * 12.0));
+	heat *= mix(0.62, 1.0, bright);
+	vec3 col = mix(vec3(0.030, 0.008, 0.006), vec3(0.42, 0.035, 0.008), smoothstep(0.06, 0.36, heat));
+	col = mix(col, vec3(1.45, 0.30, 0.025), smoothstep(0.30, 0.66, heat));
+	col = mix(col, vec3(2.3, 1.05, 0.18), smoothstep(0.66, 1.10, heat));
+	ALBEDO = col * mix(0.45, 1.0, bright) * (0.92 + 0.16 * n(p / 2.3));
+}
+"""
+static var lava_shader: Shader
+func lava(bright: float) -> ShaderMaterial:
+	if lava_shader == null:
+		lava_shader = Shader.new()
+		lava_shader.code = LAVA
+	var m := ShaderMaterial.new()
+	m.shader = lava_shader
+	m.set_shader_parameter("soft_noise", _noise())
+	m.set_shader_parameter("bright", bright)
+	return m
+
+func _embers() -> void:                  # the glow from below: a few warm lamps over the lava round the room, none of them throws a shadow
+	var b: Array = info.box
+	var hot: float = look.get("lava", 0.0)
+	if hot < 0.9: return
+	var spots := []
+	for k in 3:
+		var u := (k + 0.5) / 3.0
+		spots.append_array([Vector2(lerpf(b[0], b[2], u), b[3] + 34.0), Vector2(b[2] + 34.0, lerpf(b[1], b[3], u)), Vector2(lerpf(b[0], b[2], u), b[1] - 30.0)])
+	for s in spots:
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.36, 0.09)
+		l.light_energy = 1.5
+		l.light_specular = 0.2
+		l.omni_range = clampf(maxf(b[2] - b[0], b[3] - b[1]) / 16.0 * 0.45, 7.0, 13.0)
+		l.position = g._at(s.x, s.y, info.lake + 26.0)
+		root.add_child(l)
 
 func _fall(q: Dictionary) -> void:
 	var n: Node3D = g._model(g.assets_base, {"file": "cave_kit/Cave_Fall_High.glb"})
@@ -1010,7 +1070,7 @@ func _dot() -> Texture2D:
 func _air() -> void:                     # small lights that drift, drops from the roof
 	var wide := Vector3((info.box[2] - info.box[0]) / 2.0 + 90.0, 60.0, (info.box[3] - info.box[1]) / 2.0 + 90.0) / 16.0
 	var mid: Vector3 = g._at((info.box[0] + info.box[2]) / 2.0, (info.box[1] + info.box[3]) / 2.0, 60.0 + info.get("low", 0.0)) / 16.0
-	for drops in ([false, true] if look.get("cloud", 0) == 0 else [false]):
+	for drops in ([false, true] if look.get("cloud", 0) == 0 and look.get("dry", 0) == 0 else [false]):
 		var c := CPUParticles3D.new()
 		c.amount = 26 if drops else 70
 		c.lifetime = 1.5 if drops else 9.0

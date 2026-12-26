@@ -206,7 +206,7 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 		_aim(big, AABB(Vector3(-11, -1.2, -9), Vector3(22, 34, 18)), 0.96)
 
 func _dress(n: Node3D, what: String) -> void:      # as place.gd _wear, on the figure of the menu
-	if g.journey.get("boots", "") == "healing_boots": preload("res://shoes.gd").dress(n, true)
+	if g.journey.get("boots", "") != "": preload("res://shoes.gd").dress(n, true, g.journey.boots)
 	if not g.ARMOURS.has(what): return
 	var sk: Skeleton3D = n.find_children("*", "Skeleton3D", true, false)[0]
 	var a: Node3D = g._model(preload("res://where.gd").assets(), {"file": g.ARMOURS[what].file})
@@ -365,8 +365,8 @@ func _disc(ci: Control, c: Vector2, k: int) -> void:      # it lies on a quick d
 
 const LINES := ["Sword", "Breast", "Boots", "Ring"]
 var eq := 1                           # the row he is in: 0 swords, 1 harnesses, 2 boots
-const BOOTS := {"": "Leather Boots", "healing_boots": "Healing Boots"}
-func _has_boots(x: int) -> bool: return x == 0 or x == 1 and int(g.journey.get("bag", {}).get("healing_boots", 0)) > 0
+const BOOTS := {"": "Leather Boots", "healing_boots": "Healing Boots", "fireproof_boots": "Fireproof Boots"}
+func _has_boots(x: int) -> bool: return x == 0 or x < BOOTS.size() and int(g.journey.get("bag", {}).get(BOOTS.keys()[x], 0)) > 0
 const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword", "thunder_sword": "Thunder Sword", "ice_sword": "Ice Sword"}
 const SWORD_HUES := [Color.WHITE, Color(1.6, 0.52, 0.40), Color(0.75, 0.75, 1.7), Color(0.70, 1.25, 1.45)]
 func _has_sword(x: int) -> bool: return x == 0 or x < SWORDS.size() and int(g.journey.get("bag", {}).get(SWORDS.keys()[x], 0)) > 0
@@ -393,7 +393,7 @@ func _paint_equip(ci: Control) -> Rect2:
 			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, SWORD_HUES[x])
 			elif y == 1 and x > 0: _icon(ci, g.ARMOURS[_slots()[x]].file, r.grow(-8))
 			elif y == 3: _icon(ci, "destel_things/%s_Stone.glb" % ("Moon" if g.journey.get("ring", "") == "moon_stone" else "Mars"), r.grow(-8))
-			elif y == 2 and x == 1: _icon(ci, "brunnen_things/Healing_Boots.glb", r.grow(-8))
+			elif y == 2 and x > 0: _icon(ci, "brunnen_things/%s.glb" % ["Healing_Boots", "Fireproof_Boots"][x - 1], r.grow(-8))
 			else: _leather(ci, r, y)
 	return goal
 
@@ -439,7 +439,7 @@ func _help() -> String:
 		var l := _mine()
 		return THINGS[l[at[0]]][2] if at[0] < l.size() else ""
 	if page == 1 and eq == 0: return ["The sword he came with", "Burns the enemy when charged", "Strikes the enemy with lightning when charged", "Locks the enemy in ice when charged"][at[1] - 1] if at[1] <= 4 and _has_sword(at[1] - 1) else "Not found yet"
-	if page == 1 and eq == 2: return ["What Nigel set out in", "Heal Nigel while he walks"][at[1] - 1] if at[1] <= 2 and _has_boots(at[1] - 1) else "Not found yet"
+	if page == 1 and eq == 2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed"][at[1] - 1] if at[1] <= BOOTS.size() and _has_boots(at[1] - 1) else "Not found yet"
 	if page == 1 and not _slots()[at[1] - 1] in _armours(): return "Not found yet"
 	if page == 1: return ARMOUR_NAMES[_shown_armour()][1] if _shown_armour() != "" else "What Nigel set out in"
 	return ["Back to the game", "How loud everything is", "The whole screen or a window", "To the four save slots, what is not saved is lost", "Leave the remake, what is not saved is lost"][at[2]]
@@ -550,7 +550,7 @@ func _in_equip(k: String) -> void:      # so far there is only one sword, no rin
 				_tell(SWORDS[g.journey.sword] + " in hand")
 			else: _tell("Not found yet")
 		"ok" when eq == 2:
-			if at[1] <= 2 and _has_boots(at[1] - 1):
+			if at[1] <= BOOTS.size() and _has_boots(at[1] - 1):
 				g.journey.boots = BOOTS.keys()[at[1] - 1]
 				Look.sound(get_tree(), "select")
 				_tell(BOOTS[g.journey.boots] + " put on")

@@ -11,11 +11,13 @@ from mathutils import Vector as V3, Matrix
 G.start(); G.SMALL = True; objs = []; ONLY = os.environ.get("ONLY", "")
 def lerp(T, u):
     i = min(int(u * (len(T) - 1)), len(T) - 2); f = u * (len(T) - 1) - i; f = f * f * (3 - 2 * f) if len(T) < 3 else f; return [a + (b - a) * f for a, b in zip(T[i], T[i + 1])]
-def boot(P, x, y, turn, mir):
+BLUE = dict(steel=(98, 98, 232), light=(146, 146, 250), shade=(60, 56, 178), green=(108, 108, 246), deep=(40, 18, 92), lace=(206, 206, 238))      # Fireproof_Boots (item 5, cave of Massan, room 807): blue all over, violet inside and below
+def boot(P, x, y, turn, mir, tone=None):
+    q_ = "fire_" if tone else "boot_"; tone = tone or {}
     """cut like the boots Nigel wears in 3D (user 2026-12-26: 'wie die Stiefel, die Nigel in 3D anhat'): high shaft with a turned down cuff, laces over a tongue, strap with a steel plate, round toe cap, welt and sole; colours of the item"""
     # no grain on round things: the picture of the grain does not close round a ball and showed as a seam (user 2026-12-26)
-    st = plain(P, "boot_steel", (142, 154, 158), .42, .25, 0, 301); lt = plain(P, "boot_light", (206, 212, 214), .36, .3, 0, 302); tl = plain(P, "boot_shade", (84, 118, 120), .5, .2, 0, 303); vi = plain(P, "boot_violet", (62, 30, 104), .7, 0, 0, 304)
-    gr = plain(P, "boot_green", (44, 176, 22), .24, 0, 0, 305); dg = plain(P, "boot_deep", (10, 78, 42), .5, 0, 0, 306); lc = plain(P, "boot_lace", (228, 230, 224), .7, 0, 0, 307); M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(turn, 4, "Z"); n = 32; at = lambda *q: M @ V3(q)
+    st = plain(P, q_ + "steel", tone.get("steel", (142, 154, 158)), .42, .25, 0, 301); lt = plain(P, q_ + "light", tone.get("light", (206, 212, 214)), .36, .3, 0, 302); tl = plain(P, q_ + "shade", tone.get("shade", (84, 118, 120)), .5, .2, 0, 303); vi = plain(P, q_ + "violet", tone.get("violet", (62, 30, 104)), .7, 0, 0, 304)
+    gr = plain(P, q_ + "green", tone.get("green", (44, 176, 22)), .24, 0, 0, 305); dg = plain(P, q_ + "deep", tone.get("deep", (10, 78, 42)), .5, 0, 0, 306); lc = plain(P, q_ + "lace", tone.get("lace", (228, 230, 224)), .7, 0, 0, 307); M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(turn, 4, "Z"); n = 32; at = lambda *q: M @ V3(q)
     # one skin from the top of the shaft round the ankle to the toe: middle y, z, half width, half depth, lean (the front of a section turns to the instep, its back to the sole)
     S = [(.3, 16.2, 3.35, 3.55, 0), (.3, 13.0, 3.15, 3.35, 0), (.3, 10.0, 3.0, 3.25, 0), (.25, 7.4, 2.95, 3.3, 5), (-.3, 5.4, 3.05, 3.7, 26), (-1.7, 4.0, 3.2, 3.5, 54), (-3.7, 3.1, 3.35, 2.75, 76), (-6.0, 2.75, 3.55, 2.35, 88)]
     def sect(u): return lerp(S, min(1, max(0, u)))
@@ -44,6 +46,8 @@ def boot(P, x, y, turn, mir):
     R = [foot(-.5, 0), foot(.1, .12), foot(.25, .5), foot(.2, 1.05), foot(.0, 1.15)]; P.grid(R, [[(i / 12, j / 5) for i in range(49)] for j in range(5)], dg); P.tube(foot(.1, 1.3)[:-1] + [foot(.1, 1.3)[0]], .34, lt, 8); C_ = at(0, -3.35, 0); [P.face([C_, R[0][i + 1], R[0][i]], [(0, 0)] * 3, dg) for i in range(48)]; top = foot(-.1, 1.2); [P.face([at(0, -3.35, 1.25), top[i], top[i + 1]], [(0, 0)] * 3, dg) for i in range(48)]
 def boots():
     P = Piece("Healing_Boots", 7); boot(P, -4.9, 3.6, math.radians(-12), -1); boot(P, 4.7, 2.2, math.radians(8), 1); return P
+def fire():
+    P = Piece("Fireproof_Boots", 5); boot(P, -4.9, 3.6, math.radians(-12), -1, BLUE); boot(P, 4.7, 2.2, math.radians(8), 1, BLUE); return P
 def mind():
     """the sides fall in a swing like a skirt: steep at the neck, running out flat at the foot (user 2026-12-26: 'nicht so eckig, schwuppelige, abfallende Seiten'); one soft corner looks to the front, as drawn"""
     P = Piece("Mind_Repair", 21); vi = plain(P, "mind_violet", (62, 22, 110), .16, 0, 0, 311); tl = plain(P, "mind_steel", (92, 136, 136), .18, .1, 0, 312); wh = plain(P, "mind_edge", (226, 228, 228), .34, .25, 0, 313); dk = plain(P, "mind_dark", (40, 40, 48), .45, .2, 0, 314)
@@ -56,7 +60,7 @@ def mind():
     P.tube([pt(t, 9.55, .95, .02) for t in np.linspace(0, tau, 65)], .5, wh, 12)              # bright edge round the foot
     P.rings([((0, 0, z), r, None) for r, z in ((.05, 10.0), (2.5, 10.0), (2.75, 10.5), (2.45, 11.1), (1.8, 11.4), (1.7, 12.2), (.05, 12.2))], dk, 32)
     P.blob((0, 0, 15.3), 3.8, vi, (1, 1, .94), 32, 22); c = math.cos(math.pi / 4); P.v = [((v[0] - v[1]) * c, (v[0] + v[1]) * c, v[2]) for v in P.v]; return P      # a corner to the viewer
-L = dict(Healing_Boots=boots, Mind_Repair=mind)
+L = dict(Healing_Boots=boots, Fireproof_Boots=fire, Mind_Repair=mind)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(38); G.export(o, P.name); objs.append(o)

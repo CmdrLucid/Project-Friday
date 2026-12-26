@@ -10,7 +10,7 @@ var PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["mass
 	110: ["game/near/castle_folk/Arthur.glb", 34], 112: ["game/near/duke/Duke.glb", 34], 133: ["game/near/castle_folk/Zak.glb", 38], 82: ["game/near/ink/Ink.glb", 27], 106: ["game/near/wally/Wally.glb", 33], 111: ["game/near/castle_folk/Kayla_Bath.glb", 20], 81: ["", 16],
 	3: ["game/near/townsfolk/Boy.glb", 22], 13: ["game/near/townsfolk/Girl.glb", 22], 121: ["game/near/townsfolk/Sailor.glb", 32], 122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 35: ["game/near/monsters/Mummy_White.glb", 32], 37: ["game/near/monsters/Mummy_Red.glb", 32], 118: ["game/near/castle_folk/Lara.glb", 30], 105: ["game/near/kayla/Kayla.glb", 32], 80: ["game/near/townsfolk/Man_Brown.glb", 32], 115: ["game/near/townsfolk/Old_Man_Yellow.glb", 30], 147: ["game/near/monsters/Golem_White.glb", 36],
 	48: ["game/near/castle_folk/Dwarf.glb", 34], 72: ["game/near/castle_folk/Dwarf_Woman.glb", 34], 132: ["game/near/castle_folk/Gnome.glb", 34], 53: ["nole_things/Raft.glb", 8], 158: ["game/near/duke/Duke.glb", 34]}      # Destel; the duke on his rafts (488, 525)
-const AREAS := ["thieves", "kerker", "mir", "verla", "ost", "destel", "brunnen", "see"]      # remake/lib/areas/__init__.py
+const AREAS := ["thieves", "kerker", "mir", "verla", "ost", "destel", "brunnen", "see", "mine"]      # remake/lib/areas/__init__.py
 var data := {}                        # of the room (route.gd, dungeon.gd)
 var number := 0
 var things: Array[Dictionary] = []    # everything but fighters and people, in the order of the ROM where it matters (slot)

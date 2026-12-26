@@ -6,7 +6,7 @@ from mathutils import Matrix, Vector as V3
 import cavekit as C, thieveskit as TK, gameprop as G
 from joinery import own, plain
 Q = importlib.util.spec_from_file_location("area_thieves", os.path.join(os.path.dirname(os.path.abspath(__file__)), "thieves.py")); T = importlib.util.module_from_spec(Q); Q.loader.exec_module(T)
-ROCK = np.array((60., 88, 132)); MOSS = np.array((70., 118, 92)); WALL = np.array((74., 88, 66)); WALL_MOSS = np.array((82., 146, 104)); OLD_ROCK, OLD_MOSS = np.array(C.ROCKTONE, float), np.array(C.MOSSTONE, float); Rz = lambda a: Matrix.Rotation(a, 4, "Z")
+ROCK = np.array((50., 68, 92)); MOSS = np.array((56., 86, 70)); WALL = np.array((74., 88, 66)); WALL_MOSS = np.array((82., 146, 104)); OLD_ROCK, OLD_MOSS = np.array(C.ROCKTONE, float), np.array(C.MOSSTONE, float); Rz = lambda a: Matrix.Rotation(a, 4, "Z")
 def blue(c, thin=1.0, rock=ROCK, moss=MOSS):      # how green against blue a point is says how much moss it has
     lo, hi = OLD_ROCK[1] / OLD_ROCK[2], OLD_MOSS[1] / OLD_MOSS[2]; w = np.clip((c[..., 1] / np.maximum(c[..., 2], 1.0) - lo) / (hi - lo), 0, 1)[..., None]; r, m = c * rock / OLD_ROCK, c * moss / OLD_MOSS; w = w * thin + 0 * w; return r * (1 - w) + m * w
 def dress():
@@ -28,6 +28,7 @@ def build(g):
     if D["hall"]:
         for r in D["runs"]:
             r[7] = "F"
+    T.falling = lambda *a, **k: None                       # also none between two levels of a stream
     T.RIVER.update({283: ((18, 29), (0, 1)), 287: ((27, 44), (0, 1)), 289: ((20, 30), (0, 1))})
     run = {"Dun%d_Wall%s" % (ROOM, r[8]): r for r in D["runs"]}
     def save(P, marks=()):
@@ -41,13 +42,13 @@ def floor(P, D, H, ROOM):
     for x0, y0, x1, y1 in D["steps"]:                       # 275: the hatch, steps down into the dark
         C.sheet(P, [(16 * x0, 16 * y0, 16 * x1, 16 * y1)], .3, C.void(P))
         for i in range(3): P.box(16 * x1 - 5 * (i + 1), 16 * x1 - 5 * i, -16 * y1 + .4, -16 * y0 - .4, -4, 12.6 - 4.2 * i, .6, C.edge_mat(P, i), "y", 32)
-    fall = lambda *a, **k: T.falling(P, *a, **k)
-    if ROOM == 283:
-        fall(19 * 16, 32 * 16 + 3, -110, 94, 119, 0, pool=False)                          # out over the edge, where the wall is open
-        C.mouth(P, 0, 32, 40.0, 42.0, M=Matrix.Translation((256, -240, 0)) @ Rz(math.pi / 2), seed=3)
-    if ROOM == 287: fall(28 * 16, 47 * 16 + 3, -60, 30, 147, 0, pool=False)
-    if ROOM == 289:
-        fall(21 * 16, 11 * 16 + 6, 119, 30, 200, 0)                                       # from high up
-        fall(21 * 16, 24 * 16 + 3, 87, 30, 30, 0); fall(21 * 16, 36 * 16 + 3, 7, 30, 80, 0); fall(21 * 16, 40 * 16 + 3, -110, 30, 117, 0, pool=False)
+    # no water falls anywhere in the well (user 2026-12-26): the lake of 283 and the lower stream of 289 go on level into the ground water (cavern.py WELL_LEVEL), the streams of 287 and 289 stand in basins with a sill of stone
+    if ROOM == 283: C.mouth(P, 0, 32, 40.0, 42.0, M=Matrix.Translation((256, -240, 0)) @ Rz(math.pi / 2), seed=3)
+    def sill(x0, x1, y, z0, z1):                            # a low wall that keeps the water of a basin
+        x = 16.0 * x0
+        while x < 16 * x1 - 1: w = min(16.0, 16 * x1 - x); P.box(x + .2, x + w - .2, -16 * y - 3.5, -16 * y + 4.5, z1 - 9, z1, 1.6, C.edge_mat(P, int(x) // 16), "x", 32, off=(x * .07 % 1, .3)); x += w
+        P.box(16 * x0, 16 * x1, -16 * y - 2.6, -16 * y + 3.6, z0, z1 - 8, .6, C.crag_mat(P), "x", 64)
+    if ROOM == 287: sill(27, 29, 47, -40, 93)
+    if ROOM == 289: sill(20, 22, 24, 80, 125); sill(20, 22, 36, -20, 93)
     if ROOM == 290:                                          # the shining plate before the statue
         TK.star_plate(P, 264, 424, 80)

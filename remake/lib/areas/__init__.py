@@ -12,7 +12,8 @@ ROOMS = {"thieves": list(range(184, 227)),
          "ost": [645] + list(range(574, 592)),
          "destel": [522] + list(range(546, 556)),
          "brunnen": list(range(270, 291)),
-         "see": list(range(291, 355))}
+         "see": list(range(291, 355)),
+         "mine": [n for n in range(227, 270) if n not in (260, 261)] + [471]}
 def name(n): return next((a for a, r in ROOMS.items() if n in r), None)
 def of(n):
     """the module of the area this room belongs to, None = the shrines and King Nole's cave (dungeon_room.py itself)"""

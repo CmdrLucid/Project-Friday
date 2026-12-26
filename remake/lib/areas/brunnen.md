@@ -35,3 +35,4 @@ areas.gd, acts.gd (AREAS), cavern.gd / cavern.py (folder, look "well"), hands.gd
 
 ## Waits for the user
 Models Healing_Boots and Mind_Repair: OK of the user 2026-12-26 ("1 ja"); Quake stays as strong as in the ROM (his word);
+- Surroundings (user 2026-12-26): plain and gloomy, calm ground water close under the floors, NO water falls (not even between two basins of 287 289: a sill of stone holds each), no shafts of light (from afar they looked like falls); so it differs from the waterfall shrine.

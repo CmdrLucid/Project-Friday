@@ -15,10 +15,16 @@ const LACE := Color(0.894, 0.902, 0.878)
 # material of his boot -> [colour below, colour above, how rough]
 const PARTS := {"Oiled calfskin": [STEEL, STEEL, 0.45], "Cognac toe": [GREEN, LIGHT, 0.30], "Bridle leather": [DEEP, VIOLET, 0.60], "Rubbed edges": [LIGHT, LIGHT, 0.45], "sole": [DEEP, VIOLET, 0.70], "rubber": [DEEP, DEEP, 0.70],
 	"lace": [LACE, LACE, 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [STEEL, STEEL, 0.40]}
+# the Fireproof Boots (item 5): blue all over, violet below and inside
+const BLUE := Color(0.385, 0.385, 0.910)
+const PALE := Color(0.575, 0.575, 0.980)
+const NIGHT := Color(0.157, 0.070, 0.360)
+const FIRE := {"Oiled calfskin": [BLUE, BLUE, 0.45], "Cognac toe": [PALE, PALE, 0.28], "Bridle leather": [NIGHT, NIGHT, 0.60], "Rubbed edges": [PALE, PALE, 0.45], "sole": [NIGHT, NIGHT, 0.70],
+	"lace": [LACE, LACE, 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [BLUE, BLUE, 0.40]}
 const NAME := "HealingBoots"
 static var none: ShaderMaterial
 
-static func dress(figure: Node3D, on: bool) -> int:      # how many parts were put on
+static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:      # how many parts were put on
 	if figure == null: return 0
 	var n := 0
 	for m in figure.find_children("*", "MeshInstance3D", true, false):
@@ -36,7 +42,7 @@ static func dress(figure: Node3D, on: bool) -> int:      # how many parts were p
 		for i in mine:
 			var a: Array = m.mesh.surface_get_arrays(i)
 			var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-			var part: Array = PARTS[_name(m, i)]
+			var part: Array = (FIRE if which == "fireproof_boots" else PARTS)[_name(m, i)]
 			var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if a[Mesh.ARRAY_BONES].size() == at.size() * 8 else 0
 			var name := _name(m, i)
 			for high in 2:

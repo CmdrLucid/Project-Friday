@@ -6,6 +6,7 @@ const STONE := {119: 188, 146: 189, 147: 190, 148: 191, 139: 188}      # a golem
 const GOLEM := {188: "game/near/monsters/Golem_Green", 189: "game/near/monsters/Golem_Green", 190: "game/near/monsters/Golem_White", 191: "game/near/monsters/Golem_Gold"}
 const LIES := {192: ["ekeeke", "massan_items/EkeEke.glb", "Found EkeEke.", 0.62], 194: ["ice_sword", "see_things/Ice_Sword.glb", "Found the Ice Sword.", 1.0], 203: ["shell_breast", "nigel_armours/Shell_Breast.glb", "Found the Shell Breast.", 0.9],
 	227: ["record", "massan_items/Book_Record.glb", "", 0.9]}
+var LIES_MORE := {}                     # an area that builds on this one: more of them (mine.gd)
 const LOOK_SEE := {
 	40: {"pace": 0.75, "from": 32.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 260.0, "see": [160.0, 160.0, 160.0], "mind": "unicorn", "strikes": []},
 	45: {"pace": 0.75, "from": 32.0, "front": 30.0, "side": 14.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": [["Pounce", -36.0, 36.0, 36.0, 0.4, ""]]},
@@ -57,7 +58,7 @@ func _update_label() -> void:
 # ---- things ------------------------------------------------------------------------------------------------------------------------------
 func _add_thing(base: String, e: Dictionary) -> void:
 	var t := int(e.type)
-	if LIES.has(t):
+	if (LIES.has(t) or LIES_MORE.has(t)):
 		_lay_out(base, e)
 		return
 	super(base, e)
@@ -73,9 +74,9 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	if t == 19 and e.lift: d.merge({"lift": true, "grav": true}, true)
 
 func _lay_out(base: String, e: Dictionary) -> void:
-	var g: Array = LIES[int(e.type)]
+	var g: Array = LIES.get(int(e.type), LIES_MORE.get(int(e.type)))
 	var key := "see_%d_%d" % [int(data.get("base", number)), int(e.i)]
-	if _flag(key) or g[0] == "shell_breast" and g[0] in journey.get("own", []) or g[0] == "ice_sword" and _bag("ice_sword") > 0: return
+	if _flag(key) or ARMOURS.has(g[0]) and g[0] in journey.get("own", []) or g[0] == "ice_sword" and _bag("ice_sword") > 0: return
 	var n := _model(base, {"file": g[1]})
 	if n == null: return
 	world.add_child(n)
@@ -99,9 +100,9 @@ func _update_npcs() -> void:
 		finds.erase(q)
 		q.node.queue_free()
 		_play("found")
-		if q.what[0] == "shell_breast":
+		if ARMOURS.has(q.what[0]):
 			var own: Array = journey.get("own", [])
-			own.append("shell_breast")
+			own.append(q.what[0])
 			journey.own = own
 		else: _give(q.what[0])
 		_set_flag(q.key)
