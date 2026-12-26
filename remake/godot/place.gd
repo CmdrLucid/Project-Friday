@@ -210,6 +210,15 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("heal")
 		return
+	if item == "golden_statue":              # ItemUseGoldenStatue: 600 passes with a full charge; without a sword that can be charged it is not wasted
+		if journey.get("sword", "") != "magic_sword":
+			_play("move")
+			return
+		journey.golden = 600
+		bag.golden_statue = int(bag.golden_statue) - 1
+		journey.bag = bag
+		_play("magic")
+		return
 	if not item in Menu.USABLE: _play("move")      # nothing happens
 	if item == "ekeeke":
 		# ItemUseEkeEke / EkeEkeHealthRecover $0086FA: half the max life, at least 10 hearts, then SND_HealthRecover2 $5A (used even when full, as there)
@@ -294,6 +303,7 @@ func _physics_process(dt: float) -> void:
 	if hud:
 		var v := _hud_values()
 		hud.show_values(v[0], v[1], v[2])
+		hud.show_sword(journey.get("sword", "") == "magic_sword", float(journey.get("charge", 0)) / 12800.0)
 		hud.show_poison(int(journey.poison.left) if journey.has("poison") else 0)
 		hud.show_items(int(journey.get("bag", {}).get(_slot(0), 0)), HUD_PICS.get(_slot(1), _slot(1)), HUD_PICS.get(_slot(0), _slot(0)), int(journey.get("bag", {}).get(_slot(1), 0)))
 	if walk_left > 0:

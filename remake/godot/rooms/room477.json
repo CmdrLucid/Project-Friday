@@ -1,0 +1,292 @@
+{
+ "note": "seeded by tools/furnish.py, weapons on the wall and the things on the cabinet placed by hand",
+ "title": "Kado's hut",
+ "shell": "town_rooms/Room477",
+ "inner": [
+  80,
+  64,
+  192,
+  192
+ ],
+ "dist": 16,
+ "town": 442,
+ "out": {
+  "rect": [
+   94,
+   202,
+   20,
+   30
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   104.0,
+   216
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "castle_folk/Soldier.glb",
+   "x": 136,
+   "y": 120,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0736",
+    "0737",
+    "0738",
+    "0739",
+    "073A",
+    "073B"
+   ]
+  }
+ },
+ "solid": [
+  [
+   11,
+   4,
+   18
+  ]
+ ],
+ "windows": [],
+ "pieces": [
+  {
+   "file": "town_furniture/Bed.glb",
+   "x": 96.0,
+   "y": 88.0,
+   "yaw": 0
+  },
+  {
+   "file": "town_furniture/Low_Box.glb",
+   "x": 88.0,
+   "y": 120.0,
+   "yaw": 90,
+   "stretch": [
+    0.5,
+    1,
+    1
+   ]
+  },
+  {
+   "file": "town_furniture/Glass_Cabinet.glb",
+   "x": 160.0,
+   "y": 72.0,
+   "yaw": 0,
+   "stretch": [
+    1,
+    0.69,
+    1
+   ]
+  },
+  {
+   "file": "town_furniture/Table.glb",
+   "x": 144.0,
+   "y": 144.0,
+   "yaw": 0,
+   "stretch": [
+    0.667,
+    1,
+    1
+   ]
+  },
+  {
+   "file": "room_things/Shelf_Plank.glb",
+   "x": 167.5,
+   "y": 64.3,
+   "z": 42.5,
+   "yaw": 0,
+   "wall": "N",
+   "stretch": [
+    1.406,
+    1,
+    1
+   ]
+  },
+  {
+   "file": "wall_openings/Window_House.glb",
+   "x": 116.5,
+   "y": 64.4,
+   "z": 20.8,
+   "yaw": 0,
+   "wall": "N"
+  },
+  {
+   "file": "room_things/Window_Low.glb",
+   "x": 80.4,
+   "y": 101.5,
+   "z": 53.8,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "room_things/Vent_Strip.glb",
+   "x": 104.0,
+   "y": 64.4,
+   "z": 63.0,
+   "yaw": 0,
+   "wall": "N"
+  },
+  {
+   "file": "room_things/Vent_Strip.glb",
+   "x": 80.4,
+   "y": 72.0,
+   "z": 62.5,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "room_things/Vent_Strip.glb",
+   "x": 80.4,
+   "y": 184.0,
+   "z": 62.5,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "room_things/Plates.glb",
+   "x": 158.6,
+   "y": 70.6,
+   "z": 65.7,
+   "yaw": 20
+  },
+  {
+   "file": "room_things/Plates.glb",
+   "x": 158.6,
+   "y": 70.6,
+   "z": 68.3,
+   "yaw": 70
+  },
+  {
+   "file": "room_things/Plates.glb",
+   "x": 158.6,
+   "y": 70.6,
+   "z": 63.1,
+   "yaw": 110
+  },
+  {
+   "file": "massan_deco/Paper_Note.glb",
+   "x": 80.4,
+   "y": 92.0,
+   "z": 25.5,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "room_things/Vent_Strip.glb",
+   "x": 88.0,
+   "y": 64.4,
+   "z": 63.0,
+   "yaw": 0,
+   "wall": "N"
+  },
+  {
+   "file": "massan_deco/Paper_Note.glb",
+   "x": 80.4,
+   "y": 132.0,
+   "z": 45.5,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "room_things/Jar_Green.glb",
+   "x": 187.0,
+   "y": 75.0,
+   "z": 0.0,
+   "yaw": 32
+  },
+  {
+   "file": "massan_deco/Paper_Note.glb",
+   "x": 84.0,
+   "y": 64.4,
+   "z": 29.5,
+   "yaw": 0,
+   "wall": "N"
+  },
+  {
+   "file": "massan_deco/Paper_Note.glb",
+   "x": 80.4,
+   "y": 116.0,
+   "z": 21.5,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "kado/Spear_Pair.glb",
+   "x": 80.4,
+   "y": 181.5,
+   "z": 0,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "kado/Sword_Rack.glb",
+   "x": 80.4,
+   "y": 163,
+   "z": 19,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "kado/Shield_Gem.glb",
+   "x": 80.4,
+   "y": 144,
+   "z": 34,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "kado/Shield_Gem.glb",
+   "x": 80.4,
+   "y": 144,
+   "z": 10,
+   "yaw": 90,
+   "wall": "W"
+  },
+  {
+   "file": "massan_deco/Flower_Vase.glb",
+   "x": 155,
+   "y": 73,
+   "z": 33.2,
+   "yaw": 10
+  },
+  {
+   "file": "town_furniture/Jewel_Frame.glb",
+   "x": 167,
+   "y": 71,
+   "z": 33.2,
+   "yaw": 20
+  },
+  {
+   "file": "massan_deco/Flask_Blue.glb",
+   "x": 172,
+   "y": 70,
+   "z": 63.1,
+   "yaw": 40
+  },
+  {
+   "file": "massan_deco/Flask_Blue.glb",
+   "x": 180,
+   "y": 70,
+   "z": 63.1,
+   "yaw": 95
+  }
+ ]
+}

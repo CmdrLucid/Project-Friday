@@ -247,6 +247,9 @@ func _try_talk() -> void:
 	super()
 	if talk_npc.is_empty() and (last_npc.is_empty() or not talk_entry.get("lines", []).is_empty()): return      # who has no line of his own, only a scene (Arthur in 83), was forgotten here: his scene never came
 	var who: Dictionary = last_npc if talk_npc.is_empty() else talk_npc
+	if number == 477:
+		_kado(who)
+		return
 	var acts: Array = talk_entry.get("act", []).map(func(v): return int(v))
 	if number == 680 and who.talk == 0 and sham != null: acts = [62]
 	if number == 685 and who.talk == 0 and _flag("5.6") and not _flag("3.4") and not _flag("3.5"): acts = [61]
@@ -260,6 +263,43 @@ func _try_talk() -> void:
 			for f in talk_entry.get("once", []): _set_flag(f)
 			_scene(a, d)
 			return
+
+# ---- Kado (477, CS_0039): he gives Nigel the Magic Sword, flag 27.7; later he tells of the other ones, 28.3.  Nigel wears it when the player puts it on (menu, Equip), as in the original ----
+var gift: Node3D
+var gift_f := 0
+func _kado(who: Dictionary) -> void:
+	if _flag("27.7"):
+		var two := str(texts.get("073E", {}).get("t", "")).split("{Item}")
+		if two.size() == 3: texts["073E"] = {"t": two[0] + "Thunder Sword" + two[1] + "Sword of Ice" + two[2]}
+		if _flag("28.3"): _say_lines(["073B"], who)
+		else:
+			_set_flag("28.3")
+			_say_lines(["073C", "073D", "073E", "073F"], who)
+		return
+	_say_lines(["0736", "0737", "0738"], who, func():
+		_set_flag("27.7")
+		var bag: Dictionary = journey.get_or_add("bag", {})
+		bag["magic_sword"] = 1
+		texts["found_magic_sword"] = {"t": "Received the Magic Sword!"}
+		var n := _model(preload("res://where.gd").assets(), {"file": "kado/Magic_Sword.glb"})
+		gift = Node3D.new()
+		world.add_child(gift)
+		if n: gift.add_child(n)
+		gift_f = 0
+		hush = 130
+		_play("found")
+		_say_lines(["found_magic_sword"], {"ghost": true}, func():
+			if gift: gift.queue_free()
+			gift = null
+			_say_lines(["0739", "073A", "073B"], who)))
+
+func _show_gift() -> void:                # over his head, turning slowly
+	if gift == null: return
+	gift_f += 1
+	var up := smoothstep(0.0, 26.0, float(gift_f))
+	gift.position = _at(pos.x, pos.y, pos.z + lerpf(26.0, 36.0, up) + 0.8 * sin(gift_f * 0.06))
+	gift.rotation.y = gift_f * 0.035
+	gift.scale = Vector3.ONE * maxf(0.02, up)
 
 # ---- the scenes ------------------------------------------------------------------------------------------------------------
 func _say_lines(lines: Array, d: Dictionary, then := Callable(), more := {}) -> void:
@@ -570,6 +610,7 @@ func _up_again() -> void:
 # ---- every pass -------------------------------------------------------------------------------------------------------------
 var again_done := false
 func _physics_process(dt: float) -> void:
+	_show_gift()
 	if not again_done:
 		again_done = true
 		if journey.has("again_at"):

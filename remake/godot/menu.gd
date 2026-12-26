@@ -16,7 +16,7 @@ const THINGS := {
 	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"],
 	"purple_jewel": ["Purple Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"], "lithograph": ["Lithograph", "thieves_things/Lithograph.glb", "Shows where the 5 jewels are"],
 	"safety_pass": ["Safety Pass", "", "Allows entry to Mercator"]}
-const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass"]      # what place.gd _quick knows; the others tell that nothing happens
+const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "golden_statue"]      # what place.gd _quick knows; the others tell that nothing happens
 const WORLD := ["idol_stone", "garlic"]                         # work on the world: the menu closes first
 const ARMOUR_NAMES := {"": ["Leather Breast", ""], "steel_breast": ["Steel Breast", "Takes 1/10 off every blow"], "chrome_breast": ["Chrome Breast", "Takes 1/5 off every blow"],
 	"shell_breast": ["Shell Breast", "Takes 3/10 off every blow"], "hyper_breast": ["Hyper Breast", "Takes half off every blow"]}
@@ -360,17 +360,20 @@ func _disc(ci: Control, c: Vector2, k: int) -> void:      # it lies on a quick d
 	ci.draw_colored_polygon(PackedVector2Array([c + d * 7.0, c - d * 4.5 + q * 6.5, c - d * 4.5 - q * 6.5]), Color.WHITE)
 
 const LINES := ["Sword", "Breast", "Boots", "Ring"]
+var eq := 1                           # the row he is in: 0 swords, 1 harnesses
+const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword"}
+func _has_sword(x: int) -> bool: return x == 0 or x == 1 and int(g.journey.get("bag", {}).get("magic_sword", 0)) > 0
 func _paint_equip(ci: Control) -> Rect2:
 	var goal := Rect2()
 	var own := _armours()
 	for y in 4:
 		var o := Vector2(84, 122 + y * 118)
-		var name: String = ["Broad Sword", ARMOUR_NAMES[_shown_armour()][0], "Leather Boots", "None"][y]
+		var name: String = [SWORDS[g.journey.get("sword", "")], ARMOUR_NAMES[_shown_armour()][0], "Leather Boots", "None"][y]
 		for j in name.split(" ").size(): Look.text(ci, o + Vector2(0, 42 + j * 30), name.split(" ")[j], 2.0)
 		for x in 5:
 			var r := Rect2(o + Vector2(168 + x * 108, 0), Vector2(100, 100))
-			var has: bool = x == 0 and y < 3 or y == 1 and _slots()[x] in own
-			var on: bool = has and (y != 1 or _slots()[x] == g.journey.get("armour", ""))
+			var has: bool = x == 0 and y < 3 or y == 1 and _slots()[x] in own or y == 0 and _has_sword(x)
+			var on: bool = has and (y != 1 or _slots()[x] == g.journey.get("armour", "")) and (y != 0 or SWORDS.keys()[x] == g.journey.get("sword", ""))
 			var s := StyleBoxFlat.new()
 			s.bg_color = Color(0.58, 0.44, 0.95, 0.42) if on else Color(0.10, 0.03, 0.26, 0.55)
 			s.border_color = GOLD if on else Color(0.55, 0.45, 0.85, 0.45)
@@ -378,9 +381,9 @@ func _paint_equip(ci: Control) -> Rect2:
 			s.set_corner_radius_all(14)
 			s.anti_aliasing_size = 1.0
 			ci.draw_style_box(s, r)
-			if inside and y == 1 and x == at[1] - 1: goal = r
+			if inside and y == eq and x == at[1] - 1: goal = r
 			if not has: ci.draw_circle(r.get_center(), 5.0, Color(0.55, 0.45, 0.85, 0.40), true, -1, true)
-			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false)
+			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, Color(1.6, 0.52, 0.40) if x == 1 else Color.WHITE)
 			elif y == 1 and x > 0: _icon(ci, g.ARMOURS[_slots()[x]].file, r.grow(-8))
 			else: _leather(ci, r, y)
 	return goal
@@ -426,6 +429,7 @@ func _help() -> String:
 	if page == 0:
 		var l := _mine()
 		return THINGS[l[at[0]]][2] if at[0] < l.size() else ""
+	if page == 1 and eq == 0: return ["The sword he came with", "Burns the enemy when charged"][at[1] - 1] if at[1] <= 2 and _has_sword(at[1] - 1) else "Not found yet"
 	if page == 1 and not _slots()[at[1] - 1] in _armours(): return "Not found yet"
 	if page == 1: return ARMOUR_NAMES[_shown_armour()][1] if _shown_armour() != "" else "What Nigel set out in"
 	return ["Back to the game", "How loud everything is", "The whole screen or a window", "To the four save slots, what is not saved is lost", "Leave the remake, what is not saved is lost"][at[2]]
@@ -524,7 +528,17 @@ func _in_equip(k: String) -> void:      # so far there is only one sword, one pa
 	match k:
 		"left": at[1] = maxi(1, at[1] - 1)
 		"right": at[1] = mini(5, at[1] + 1)
-		"down": inside = false
+		"up": eq = 0
+		"down":
+			if eq == 0: eq = 1
+			else: inside = false
+		"ok" when eq == 0:
+			if at[1] <= 2 and _has_sword(at[1] - 1):
+				g.journey.sword = SWORDS.keys()[at[1] - 1]
+				g.journey.charge = 0          # as the original: the charge begins anew (inventory1.asm)
+				Look.sound(get_tree(), "select")
+				_tell(SWORDS[g.journey.sword] + " in hand")
+			else: _tell("Not found yet")
 		"ok":
 			var a: String = _slots()[at[1] - 1]
 			if a in _armours():

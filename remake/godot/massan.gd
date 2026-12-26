@@ -1509,6 +1509,8 @@ func _setup_arc(base: String) -> void:
 		mi.visible = false
 		arc.append(mi)
 
+func _tint_arc(_mi: MeshInstance3D) -> void: pass      # training.gd: the Magic Sword
+
 func _update_arc() -> void:
 	# shape key t is fully on at pass t of its clip, linear between neighbours; every cut has its own five strokes
 	for mi in arc:
@@ -1518,6 +1520,7 @@ func _update_arc() -> void:
 		mi.visible = on
 		if not on:
 			continue
+		_tint_arc(mi)
 		for i in mi.get_blend_shape_count():
 			var t := int(mi.mesh.get_blend_shape_name(i))
 			mi.set_blend_shape_value(i, maxf(0.0, 1.0 - absf(cut_f - t)))

@@ -177,6 +177,12 @@ func tick(g) -> void:
 			bag[arg.get_slice(",", 0)] = int(arg.get_slice(",", 1))
 			g.journey.bag = bag
 			_done(g, "")
+		"blade":                          # blade:0.9  the Magic Sword in his hand, charged so far; blade:600 = with the Golden Statue for so many passes
+			g.journey.get_or_add("bag", {})["magic_sword"] = 1
+			g.journey.sword = "magic_sword"
+			g.journey.charge = int(12800.0 * minf(1.0, float(arg)))
+			if float(arg) > 1.0: g.journey.golden = int(arg)
+			_done(g, "")
 		"purse":                          # purse:300  so many golds in his purse
 			g.gold = int(arg)
 			_done(g, "")

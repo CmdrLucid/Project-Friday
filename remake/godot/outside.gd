@@ -7,8 +7,10 @@ const SIGN_TALL := 34.0
 const REST := 20                      # passes the board waits at each end
 var signs: Array = []                 # {"pos", "line"}
 var boards: Array = []
+var steps: Array = []                 # 430, the way up to Kado: stones that hang in the air ("stone"), one that glides to and fro ("glide", MoveUntilCollision / Turn180), a ball of spikes that goes up and down ("spikes")
 
 func _add_people(base: String) -> void:
+	steps.clear()
 	super(base)
 	var k := 200                          # slots of our own, behind those of the original
 	for f in data.get("fixed", []):
@@ -39,6 +41,25 @@ func _fix(base: String, f: Dictionary, nr: int) -> void:
 			_add_chest(d, int(f.content), int(f.nr))
 			d.node.position = _at(p.x, p.y, p.z)
 			d.node.rotation.y = PI / 2 if d.dir % 2 else 0.0
+		"stone", "glide", "spikes":
+			d.node = Node3D.new()             # its picture stands in the land for good (items of the room), to be seen from the rooms before and behind
+			world.add_child(d.node)
+			d.fly = true
+			d.type = {"stone": 21, "glide": 89, "spikes": 73}[kind]
+			if kind == "stone": return
+			d.to = Vector3(f.to[0], f.to[1], f.to[2]) if kind == "glide" else Vector3(p.x, p.y, float(f.low))
+			d.back = false
+			if kind == "spikes":
+				d.foe = true
+				d.stats = [255, 2, 0]
+			d.key = [number, nr]
+			d.up = tall if kind == "glide" else 0.0
+			d.land = land_movers.get([number, roundi(p.x), roundi(p.y)])
+			if step_was.has(d.key):           # it goes on where he left it
+				d.pos = step_was[d.key][0]
+				d.prev = d.pos
+				d.back = step_was[d.key][1]
+			steps.append(d)
 		"sign":
 			signs.append({"pos": p, "line": str(f.line)})
 		"switch", "board":
@@ -64,7 +85,28 @@ func _update_npcs() -> void:
 	_update_carry()
 	_update_chests()
 	super()
-	if talk_mode == "": _update_boards()
+	if talk_mode == "":
+		_update_boards()
+		_update_steps()
+
+var land_movers := {}                 # [room, x, y] -> the picture of what moves (430)
+var step_was := {}
+func _put_item(k: int, i: Array) -> void:
+	super(k, i)
+	if not i[1] is String and scape.parts.has(k) and str(i[0]).get_file() in ["Platform_Earth.glb", "Spike_Ball_Small.glb"]: land_movers[[k, roundi(i[1]), roundi(i[2])]] = scape.parts[k].get_child(-1)
+
+func _update_steps() -> void:
+	for d in steps:
+		if not d.on or not is_instance_valid(d.node): continue
+		step_was[d.key] = [d.pos, d.back]
+		d.prev = d.pos
+		var goal: Vector3 = d.home if d.back else d.to
+		var way: Vector3 = goal - d.pos
+		if way.length() < 0.01:
+			d.back = not d.back
+			continue
+		if not _shift(d, way.limit_length(TEMPO)) and d.type == 89: d.back = not d.back      # something in its way: it turns round
+		if d.foe and absf(pos.x - d.pos.x) < d.half + HALF - 2.0 and absf(pos.y - d.pos.y) < d.half + HALF - 2.0 and pos.z < d.pos.z + d.tall and pos.z + 30.0 > d.pos.z: _hurt(d)
 
 func _update_boards() -> void:
 	for d in boards:
@@ -91,6 +133,10 @@ func _update_boards() -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
+	for d in steps:
+		if not is_instance_valid(d.node) or not is_instance_valid(d.land): continue
+		var q: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())
+		d.land.global_position = world.to_global(_at(q.x, q.y, q.z + d.up))
 	for d in boards:
 		if d.type == 89 and d.on:
 			var p: Vector3 = d.prev.lerp(d.pos, Engine.get_physics_interpolation_fraction())

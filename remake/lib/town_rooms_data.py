@@ -31,6 +31,8 @@ room(626, town=610, title="The lighthouse", fall=625, style="tower", inner=(11, 
      ways=[dict(room=625, at=(280, 208), z=0, dir=(1, 0), zone=(240, 192, 266, 224), zz=(-6, 6)), dict(room=627, at=(216, 304), z=48, dir=(1, 0), zone=(180, 288, 202, 320), zz=(40, 80))])
 room(627, town=610, title="The lantern of the lighthouse", view=dict(out=610, at=(72, 728, 150.9), size=141 / 39, middle=(216, 216), trunk="big_things/Lighthouse_Trunk.glb", instead="Lighthouse"), style="open", inner=(9, 9, 17, 17), base=1, dist=22, still=.35, X=[("sun_lantern/Lantern_Room.glb", 216, 216, 0, 0, 1)],
      ways=[dict(room=626, at=(168, 272), z=0, dir=(-1, 0), zone=(176, 256, 194, 290), zz=(-60, -6))])
+# ---- on the way from Gumi to Ryuma ---------------------------------------------------------------------------------------------------------------------------------
+room(477, town=442, title="Kado's hut", style="green", inner=(5, 4, 11, 11), out=("S", 6, 6), dist=16, F=["Bed 5,4 6,6 S", "Low_Box 5,7 5,7 E", "Glass_Cabinet 9,4 10,4 S", "Table 8,8 9,9 S"], shelf=[("N", 145, 190, 63)])
 # ---- Mercator, east (633) ------------------------------------------------------------------------------------------------------------------------------------------
 room(678, town=633, title="The shop of Mercator", style="teal", inner=(15, 14, 21, 24), out=("E", 22, 22), dist=17, F=["Shop_Counter 17,21 18,24 E"], tops=[([(15, 14, 15, 19)], 16, "shop")],
      X=[("sculptures/Knight.glb", 296, 233, 0, 0, 1), ("sculptures/Knight.glb", 344, 233, 0, 0, 1)])

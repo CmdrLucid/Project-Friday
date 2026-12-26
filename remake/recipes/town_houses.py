@@ -150,6 +150,7 @@ for key in ("632", "610", "711"):
     T, small = measured("proxy_houses_" + key)
     for n, q in T.items(): z0 = q[3] if len(q) > 3 else 16; L["House_%s_%s" % ({"632": "Mercator", "610": "Ryuma", "711": "Verla"}[key], str(n).capitalize())] = lambda key=key, n=n, q=q, z0=z0, s=small.get(n, ()): common(key, n, q[0], q[1], q[2], z0, s)
 L["House_Mercator_3"] = house3
+L["House_Ryuma_Kado"] = lambda: common("610", "Kado", [(272, 272, 352, 352)], (96, 120, 24.5), [(0, "y", 288, 0, DOOR), (0, "x", 288, 0, WIN), (0, "x", 320, 0, WIN)], 48, ())      # room 442, the hut of Kado who gives the Magic Sword (proxy_houses_442.py)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(35); G.export(o, P.name); objs.append(o)

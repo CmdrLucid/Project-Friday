@@ -15,7 +15,7 @@ RES = 4; K = 16 // RES; EDGE = 72                      # units per texel; texels
 # everything is reckoned above the water of its own room and the slow change of the water is added at the end (`field`); where it changes fast there must be land, no water that runs uphill
 def _sea(*q): return {n: v for v, rooms in q for n in rooms}
 # (-57.5: ponds and moat of Mercator ten units higher than in the original: 20 below the lawn looked like a pit in 3D, user 2026-12-26; the ladies of the fountain stand higher with it)
-LANDS = {"insel": dict(sea=_sea((-174.8, [438, 439, 610, 183]), (-18.0, [592, 424, 425, 426, 427, 434, 435, 440]), (-114.0, [428, 437, 601, 453, 452, 449, 445, 446]), (-67.5, [451, 450, 448, 447, 455, 456, 457, 458, 464, 465, 475, 454, 637, 641, 493]), (-57.5, [633, 630, 636, 638, 31, 32]), (-30.4, [431, 436, 432, 433])), seed=0, needles=110)}
+LANDS = {"insel": dict(sea=_sea((-174.8, [438, 439, 610, 183]), (-18.0, [592, 424, 425, 426, 427, 434, 435, 440]), (-114.0, [428, 437, 601, 453, 452, 449, 445, 446, 429, 430, 442]), (-67.5, [451, 450, 448, 447, 455, 456, 457, 458, 464, 465, 475, 454, 637, 641, 493]), (-57.5, [633, 630, 636, 638, 31, 32]), (-30.4, [431, 436, 432, 433])), seed=0, needles=110)}
 # rooms by the sea: on the side of the camera (south east) their land ends in open water (user 2026-12-25: 'sollte da nicht Wasser sein, wenn Ryuma am Meer liegt?')
 COAST = {438, 439, 610, 183, 601, 428, 437, 451, 450, 448, 447, 455, 458, 464, 465, 475, 637, 641, 493}
 TOWN = {633, 630, 636, 637, 638, 641, 493, 31, 32, 454}      # Mercator: low banks and hedges between its parts, no mountains in the streets
@@ -25,7 +25,7 @@ SWAMP = {431, 436, 432, 433}      # shallow green water with reeds, ends in the 
 GATED = {601, 31, 32, 493, 641, 431, 432, 433, 436}      # a guard, the castle, quays, the swamp: only the ways of the room there
 HARD = (TOWN - {454}) | GARDEN | {493}      # walls, streets, quays: no belt of our own (see "belt") along these rooms, straight ways
 # per room: what lies beside it where the rooms of the original just end.  Letters = land on these sides, the others fall to the sea; "" or missing = as its ring says
-SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W"}
+SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W", 429: "WEN", 430: "WEN", 442: "WEN"}
 def fbm(shape, size, seed, octaves=5, gain=.5, ridged=False):
     """soft random field about -1 .. 1 (ridged: 0 .. 1 with sharp crests); size = texels of the largest swell"""
     r = np.random.default_rng(seed); out = np.zeros(shape); amp = 1.0; tot = 0
@@ -359,7 +359,7 @@ def main(name):
     stones = np.zeros((H, W), bool)
     for (x, y), v in core.items(): stones[y - y0, x - x0] = v[1] == "d" and bool(D[v[3]].get("paved"))
     laid = L_.paved.astype(float); stones = np.maximum(smooth(.4, .6, ND.gaussian_filter(big(stones), 2.0)), laid); way = np.maximum(way, laid)      # below a floor of stone (gate, church path, cobbles) the land is painted as paving: no grass at its edge
-    wood = smooth(.05, .45, fbm(S, 75, 51)) * smooth(10, 40, dk) * smooth(.8, .4, slope) * (h > SEA + 30) * smooth(SEA + 520, SEA + 380, h) * (1 - front * smooth(330, 200, dk)); paint = np.dstack([way, sand, np.maximum(np.maximum(smooth(SEA + 330, SEA + 470, h + 40 * small), stones), .55 * (park_ > .5) * (way < .3)), wood])
+    wood = smooth(.05, .45, fbm(S, 75, 51)) * smooth(10, 40, dk) * smooth(.8, .4, slope) * (h > SEA + 30) * smooth(SEA + 520, SEA + 380, h) * (1 - front * smooth(330, 200, dk)); paint = np.dstack([way, sand, np.maximum(np.maximum(smooth(SEA + 330, SEA + 470, h + 40 * small) * smooth(60, 260, dk), stones), .55 * (park_ > .5) * (way < .3)), wood])
     # where a way goes over a step of one cell it is a ramp, no dark edge of rock across it (446, user 2026-12-26); he walks it (soft, see the walk map)
     ramp = np.zeros((H, W), bool)
     for y, x in np.argwhere(known & ~wall & (kind == "d")):

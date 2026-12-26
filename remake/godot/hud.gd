@@ -30,6 +30,66 @@ func _ready() -> void:
 			img.generate_mipmaps()
 			icons[n] = ImageTexture.create_from_image(img)
 
+var sword_on := false                  # the Magic Sword in his hand
+var charge := 0.0                      # 0 .. 1
+var full_t := 0.0                      # passes since it is full, for the flames and the flash
+func show_sword(on: bool, much: float) -> void:
+	if on != sword_on or absf(much - charge) > 0.0001 or much >= 1.0:
+		full_t = full_t + 1.0 if on and much >= 1.0 else 0.0
+		sword_on = on
+		charge = much
+		queue_redraw()
+
+# The gauge of the original: the sword lies under the hearts, its blade fills from the guard to the tip (RefreshSwordChargeHUD).  With the sword from the start it stays empty, as there.
+func _gauge(o: Vector2) -> void:
+	var dark := Color(0.08, 0.03, 0.12, 0.9)
+	var a := o.x + 52.0                    # guard
+	var long := 208.0
+	var h := 8.5
+	var y := o.y
+	var shape := func(grow: float, part: float) -> PackedVector2Array:
+		var end := a + long * part
+		var nose := maxf(0.0, end - (a + long - 20.0))      # the point of the blade
+		var p := PackedVector2Array([Vector2(a - grow, y - h - grow), Vector2(minf(end, a + long - 20.0) + grow * 0.4, y - h - grow)])
+		if nose > 0.0: p.append_array([Vector2(end + grow * 1.6, y - (h + grow) * (1.0 - nose / 20.0)), Vector2(end + grow * 1.6, y + (h + grow) * (1.0 - nose / 20.0) + 0.01)])
+		p.append_array([Vector2(minf(end, a + long - 20.0) + grow * 0.4, y + h + grow), Vector2(a - grow, y + h + grow)])
+		return p
+	var full := sword_on and charge >= 1.0
+	if full:                               # it blazes: small tongues over the blade, a glow round it
+		var beat := 0.5 + 0.5 * sin(full_t * 0.12)
+		for i in 4: draw_colored_polygon(shape.call(4.0 + i * 3.0, 1.0), Color(1.0, 0.35, 0.10, 0.10 + 0.05 * beat))
+		for i in 13:
+			var u := (i + 0.5) / 13.0
+			var up := (9.0 + 9.0 * absf(sin(full_t * 0.17 + i * 2.4)) + 4.0 * sin(full_t * 0.31 + i * 1.3)) * (1.0 - 0.45 * u)
+			var x := a + u * (long - 14.0)
+			var lean := 4.0 * sin(full_t * 0.13 + i)
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 9, y - h + 2), Vector2(x - 5 + lean * 0.4, y - h - up * 0.55), Vector2(x + lean, y - h - up), Vector2(x + 5 + lean * 0.3, y - h - up * 0.45), Vector2(x + 9, y - h + 2)]), Color(1.0, 0.36, 0.08, 0.80))
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 5, y - h + 2), Vector2(x + lean * 0.7, y - h - up * 0.55), Vector2(x + 5, y - h + 2)]), Color(1.0, 0.78, 0.30, 0.90))
+	draw_colored_polygon(shape.call(3.0, 1.0), dark)
+	draw_colored_polygon(shape.call(0.0, 1.0), Color(0.26, 0.23, 0.32))
+	draw_line(Vector2(a + 4, y - 1.5), Vector2(a + long - 16, y - 1.5), Color(0.40, 0.37, 0.48), 2.0, true)
+	if sword_on and charge > 0.012:
+		draw_colored_polygon(shape.call(0.0, charge), Color(0.86, 0.10, 0.14))
+		var end := a + long * charge - (7.0 if charge > 0.93 else 2.0)
+		if end > a + 6.0:
+			draw_line(Vector2(a + 2, y - 0.5), Vector2(end, y - 0.5), Color(1.0, 0.52, 0.48), 7.0, true)
+			draw_line(Vector2(a + 2, y - 1.0), Vector2(end - 1, y - 1.0), Color(1.0, 0.95, 0.90), 3.0, true)
+	if full and full_t < 14.0: draw_colored_polygon(shape.call(1.0, 1.0), Color(1, 1, 1, 0.8 * (1.0 - full_t / 14.0)))      # it is there
+	# hilt: pommel, grip, guard with its two bent ends
+	var gold_ := Color(0.88, 0.68, 0.28)
+	var bright := Color(1.0, 0.90, 0.58)
+	draw_circle(Vector2(o.x + 7, y), 9.0, dark, true, -1, true)
+	draw_line(Vector2(o.x + 8, y), Vector2(a - 4, y), dark, 15.0, true)
+	draw_polyline(PackedVector2Array([Vector2(a - 1, y - 21), Vector2(a - 6, y - 15), Vector2(a - 6, y + 15), Vector2(a - 1, y + 21)]), dark, 15.0, true)
+	draw_line(Vector2(o.x + 10, y), Vector2(a - 8, y), Color(0.36, 0.15, 0.17), 9.0, true)
+	for i in 5: draw_line(Vector2(o.x + 16 + i * 6.4, y - 4.2), Vector2(o.x + 18.6 + i * 6.4, y + 4.2), Color(0.62, 0.30, 0.28), 1.8, true)
+	draw_circle(Vector2(o.x + 7, y), 6.2, gold_, true, -1, true)
+	draw_circle(Vector2(o.x + 5.6, y - 1.8), 2.2, bright, true, -1, true)
+	draw_polyline(PackedVector2Array([Vector2(a - 1, y - 20), Vector2(a - 6, y - 14), Vector2(a - 6, y + 14), Vector2(a - 1, y + 20)]), gold_, 8.5, true)
+	draw_polyline(PackedVector2Array([Vector2(a - 3, y - 18), Vector2(a - 8, y - 13), Vector2(a - 8, y + 10)]), bright, 2.0, true)
+	draw_circle(Vector2(a - 6, y), 4.4, Color(0.95, 0.24, 0.16) if sword_on else Color(0.55, 0.32, 0.72), true, -1, true)
+	draw_circle(Vector2(a - 7.2, y - 1.4), 1.4, Color(1, 0.9, 0.9), true, -1, true)
+
 var poison := 0                       # how many hearts it will still take
 var flash := 0.0                      # violet over the picture when it bites
 var poison_t := 0.0
@@ -85,14 +145,14 @@ func _need(id: String) -> void:         # a thing without a rendered picture: on
 		icons[id] = v.get_texture()
 	m.free()
 
-func _disc(c: Vector2, icon: String, badge: String, count: int) -> void:
+func _disc(c: Vector2, icon: String, badge: String, count: int, tint := Color.WHITE) -> void:
 	# a round disc in the text box purple with the light rim; the icon lies on it, the button name as a small badge, the count below right
 	draw_circle(c + Vector2(2, 3), DISC + 3.0, Color(0, 0, 0, 0.3), true, -1, true)
 	draw_circle(c, DISC + 3.0, RIM, true, -1, true)
 	draw_circle(c, DISC, BOX, true, -1, true)
 	if icons.has(icon):
 		var s := DISC * 1.95
-		draw_texture_rect(icons[icon], Rect2(c - Vector2(s, s) / 2.0, Vector2(s, s)), false, Color(1, 1, 1, 0.35 if count == 0 else 1.0))
+		draw_texture_rect(icons[icon], Rect2(c - Vector2(s, s) / 2.0, Vector2(s, s)), false, Color(tint.r, tint.g, tint.b, 0.35 if count == 0 else 1.0))
 	if badge != "":
 		var b := c + Vector2(-DISC * 0.78, DISC * 0.72)
 		draw_circle(b, 13.0, Color(0.92, 0.92, 0.95), true, -1, true)
@@ -127,13 +187,14 @@ func _draw() -> void:
 			draw_circle(c, r + 1.5, Color(0.12, 0.02, 0.18, 0.8 * (1.0 - u)), true, -1, true)
 			draw_circle(c, r, Color(0.72, 0.36, 0.95, 1.0 - u * u), true, -1, true)
 			draw_circle(c - Vector2(r, r) * 0.3, r * 0.3, Color(1, 0.9, 1, 1.0 - u), true, -1, true)
+	_gauge(Vector2(20, 22 + Look.hearts_high(life_max, 3.6) + 34.0))
 	# ---- discs, top right (modern HUD: sword left, the item beside it) ----
 	var vw := get_viewport_rect().size.x
 	# the triangle of the modern HUD (patch_modernhud.py: sword left, Quick 1 on top, Quick 2 right, 16 px apart at radius 10)
 	var mid := Vector2(vw - 142.0, 138.0)
 	var step := DISC * 2.25               # user 2026-12-22: a little apart, the discs must not touch
 	var lift := -DISC * 0.75              # user 2026-12-22: left and right a little higher
-	_disc(mid + Vector2(-step, lift), "Sword", "X", -1)
+	_disc(mid + Vector2(-step, lift), "Sword", "X", -1, Color(1.6, 0.52, 0.40) if sword_on else Color.WHITE)
 	_disc(mid + Vector2(step, lift), second, ">", second_n if second == "EkeEke" or second_n > 1 else -1)             # Quick 2, d-pad right (place.gd _slot): the Idol Stone while it is needed
 	_disc(mid + Vector2(0, -step), first, "^", eke if first != "" else -1)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
 	# ---- golds and, in the shrines, keys: bottom right, no box.  As the modern HUD of the classic game (patch_modernhud.py LK_MHBAG, patch_autokey.py; user 2026-12-25): the last digits stand exactly below each other, right of them the money bag / the lying key ----

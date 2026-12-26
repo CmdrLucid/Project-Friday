@@ -430,6 +430,7 @@ func _update_npcs() -> void:
 			_show_foe(d, d.f - 1.0 + (slow_k + 1.0) / SLOW_BY if d.f >= 1.0 else d.f)
 	ready_left = maxi(0, ready_left - 1)
 	_strike()
+	_fire_works()
 	if ready_id >= 0 and ready_id != stroke_id:
 		ready_left = 0
 		ready_id = -1
@@ -606,11 +607,65 @@ func _poison_works() -> void:
 	journey.poison.n = int(journey.poison.n) + 1
 	if int(journey.poison.left) <= 0: journey.erase("poison")
 
+# ---- the Magic Sword (gift of Kado, room 477; user 2026-12-26) -----------------------------------------------------------------
+# As the original: the charge grows by $20 in every pass up to $3200 (IncrementSwordCharge $017858: 400 passes), every stroke takes all of it; a stroke with the full charge does x $1C0 / $100 of
+# the damage (MagicSwordBoost $0165C8) and the enemy burns.  While the Golden Statue works (600 passes, ItemUseGoldenStatue) nothing is taken.
+# Our own: with the combo a charged stroke always counts as a whole one of the original, also the first two that else count half.
+const Fire := preload("res://fire.gd")
+const CHARGED := 12800
+const BOOST := 1.75
+const BURNS := 52
+var blaze: Node3D
+var fire_id := -1                     # the stroke that carries the charge
+var fire_dress := ""
+func _magic_sword() -> bool: return journey.get("sword", "") == "magic_sword"
+func _charge() -> int: return int(journey.get("charge", 0))
+
+func _swing_begins() -> void:
+	if not _magic_sword(): return
+	if _charge() >= CHARGED: fire_id = stroke_id
+	if int(journey.get("golden", 0)) <= 0: journey.charge = 0
+
+func _fire_works() -> void:
+	var on := _magic_sword()
+	if blaze == null:
+		if not on: return
+		blaze = Fire.new()
+		world.add_child(blaze)
+	if fire_dress != journey.get("sword", "") + worn:
+		fire_dress = journey.get("sword", "") + worn
+		blaze.dress(hero, on)
+	var cutting := cut != "" or stab_f >= 0.0
+	var swings: bool = stab_f >= 6.0 and stab_f < 18.0 or cut != "" and stab_f < 0.0 and cut_f > CUTS[cut]["arc"].x - 1.0 and cut_f < CUTS[cut]["arc"].y      # the blade is on its way, not on the way out of the scabbard
+	if on and talk_mode == "" and not cutting:
+		if int(journey.get("golden", 0)) > 0:
+			journey.golden = int(journey.golden) - 1
+			journey.charge = CHARGED
+		else: journey.charge = mini(CHARGED, _charge() + 32)
+	var great := on and cutting and fire_id == stroke_id
+	blaze.tick(skel, on and hero != null and hero.visible, on and _charge() >= CHARGED, swings or sword != "" and not cutting, swings and not sword_away, great)
+	for d in foes:
+		if int(d.get("burn", 0)) <= 0: continue
+		d.burn = int(d.burn) - 1
+		d.fire_at = world.to_global(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.pos.z, d.pos.y - ORIGIN.y))
+		if d.act in ["Fall", "Burst"] and int(d.burn) > 30: d.f = minf(d.f, 1.0)      # he burns first, then nothing is left of him but the cloud
+	blaze.step()
+
+func _tint_arc(mi: MeshInstance3D) -> void:      # the trail of the blade is red with it, a blaze with the full charge
+	var j := int(mi.name.right(1))
+	var own: Color = ARC_LOOK[j][0]
+	var on := _magic_sword()
+	var great := on and fire_id == stroke_id
+	var c := own.lerp(Color(1.0, 0.16, 0.03) if j % 2 == 0 else Color(1.0, 0.34, 0.07), 0.0 if not on else 1.0 if great else 0.85)
+	mi.material_override.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
+	mi.material_override.set_shader_parameter("strength", ARC_LOOK[j][1] * (0.85 if great else 0.62 if on else 1.0))
+
 func _strike() -> void:
 	var now := "Stab" if stab_f >= 0.0 else "Air" if cut != "" and air_stroke else cut
 	var f := stab_f if stab_f >= 0.0 else cut_f
 	if now != stroke_cut or f < stroke_f:
 		stroke_id += 1
+		if now != "": _swing_begins()
 		if cut != "" and now != "Air":
 			_aim()
 	stroke_cut = now
@@ -638,7 +693,8 @@ func _strike() -> void:
 			impact.burst(Vector3(d.pos.x - back.x * 9.0 - ORIGIN.x, FLOOR + d.pos.z + 20.0, d.pos.y - back.y * 9.0 - ORIGIN.y), Vector3(-back.x, 0, -back.y), 1.3)
 			if testing: print("training: pass %d %s parried by type %d" % [pass_no, now, d.type])
 			continue
-		d.health -= roundi(_stroke_power(d) * s.share * (2.0 if twice else 1.0))
+		var burning := fire_id == stroke_id and _magic_sword()
+		d.health -= roundi(_stroke_power(d) * (maxf(1.0, s.share) * BOOST if burning else s.share) * (2.0 if twice else 1.0))
 		d.since = 0
 		var away := to.normalized() if to.length() > 1.0 else ahead
 		hits += 1
@@ -649,7 +705,7 @@ func _strike() -> void:
 		d.face = atan2(-away.x, -away.y)      # the clips Hit and Burst take the blow from the front
 		_play("foe_hit")
 		if testing:
-			print("training: pass %d %s hits type %d%s, health left %d" % [pass_no, now, d.type, " twice" if twice else "", d.health])
+			print("training: pass %d %s hits type %d%s, health left %d" % [pass_no, now, d.type, (" twice" if twice else "") + (" burning" if burning else ""), d.health])
 		if d.health <= 0:
 			_fell(d)
 			fallen += 1
@@ -657,6 +713,10 @@ func _strike() -> void:
 			_act(d, "Hit")
 		if feel.hit:                      # seen during the freeze: struck shape, flash, sparks
 			_struck_look(d)
+			if burning:
+				d.burn = BURNS
+				d.fire_at = world.to_global(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.pos.z, d.pos.y - ORIGIN.y))
+				blaze.strike(d, d.get("node"), d.fire_at, Vector3(away.x, 0, away.y), 11.0 * world.global_basis.get_scale().y, clampf(float(d.get("height", 30.0)), 26.0, 60.0) * world.global_basis.get_scale().y, BURNS)
 			impact.burst(Vector3(d.pos.x - away.x * 7.0 - ORIGIN.x, FLOOR + d.pos.z + 8.0, d.pos.y - away.y * 7.0 - ORIGIN.y), Vector3(away.x, 0, away.y), (1.0 if s.share < 1.0 else 1.5) * (1.35 if twice else 1.0))
 	if hits > 0:
 		if twice:
@@ -666,6 +726,7 @@ func _strike() -> void:
 
 func _physics_process(dt: float) -> void:
 	impact.tick()
+	if frozen > 0 and blaze: blaze.step()
 	if frozen > 0:
 		frozen -= 1
 		prev_pos = pos                    # nothing glides on between two passes

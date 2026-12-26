@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1117
-  - 821 entries, newest at the END; the last 12: 1105 (2026-12-26, remake) Robot god keeps safe above...; 1106 (2026-12-26, remake) Trial assets: cp -al of th...; 1107 (2026-12-26, remake) set_anchors_preset on a Co...; 1108 (2026-12-26, remake) A picture generator with a...; 1109 (2026-12-26, remake) Land beside a room needs O...; 1110 (2026-12-26, remake) A game that starts while t...; 1111 (2026-12-26, remake) Outdoors one unit of the e...; 1112 (2026-12-26, remake) game_models.py collect tak...; 1113 (2026-12-26, remake) After the last change of c...; 1114 (2026-12-26, remake) New colours of a figure bu...; 1115 (2026-12-26, remake) Do not say 'as in the orig...; 1116 (2026-12-26, tools) A test aid that takes a lis...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1120
+  - 824 entries, newest at the END; the last 12: 1108 (2026-12-26, remake) A picture generator with a...; 1109 (2026-12-26, remake) Land beside a room needs O...; 1110 (2026-12-26, remake) A game that starts while t...; 1111 (2026-12-26, remake) Outdoors one unit of the e...; 1112 (2026-12-26, remake) game_models.py collect tak...; 1113 (2026-12-26, remake) After the last change of c...; 1114 (2026-12-26, remake) New colours of a figure bu...; 1115 (2026-12-26, remake) Do not say 'as in the orig...; 1116 (2026-12-26, tools) A test aid that takes a lis...; 1117 (2026-12-26, remake) Fire: many small flame car...; 1118 (2026-12-26, remake) A child of world is scaled...; 1119 (2026-12-26, remake) Before / behind a figure i...
 
 <!-- /TOC -->
 
@@ -1114,3 +1114,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-26, remake) New colours of a figure built by a script: run the script again with other colours; recolouring the finished picture is only good for figures of one material (golem).
 - (2026-12-26, remake) Do not say 'as in the original' for everything at once: note per move whether it was SEEN in the run, only READ in the code, or is our own (user noticed the mummies' grip; Mir's pace had been read as a behaviour number and never measured).
 - (2026-12-26, tools) A test aid that takes a list may cut it silently (LANDSTALKER_POKE: 256 letters): look at one picture of the run before believing the log.
+- (2026-12-26, remake) Fire: many small flame cards look like confetti. One sheet (ribbon between guard and tip, noise stretched along the way) reads as fire at once; billow it only a little. Before a new effect look how the same thing was solved and approved in the classic game (patch_swordfx.py): the user measures it by that.
+- (2026-12-26, remake) A child of `world` is scaled: an effect with top_level needs `world.to_global(...)` and sizes times the scale, else it stands somewhere else without any error.
+- (2026-12-26, remake) Before / behind a figure in a picture from above: move the card along the line of sight, not over the ground, else it leaves its feet.
