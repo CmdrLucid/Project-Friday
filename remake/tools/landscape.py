@@ -585,6 +585,8 @@ def main(name, PART_=None):
         if g.max() - g.min() > (5 if k == "shrub" else 7) * max(1, size) * easy or w.max() > z + over * size * easy or z < SEA + 3 or paint[a, b, 0] > (.95 if room else .5): return None
         return min(z - SINK[k], float(h[a - 1:a + 2, b - 1:b + 2].min()) + 2)
     over = lambda k, q: (lambda a, b, c: float(h[a - c:a + c + 1, b - c:b + c + 1].max() - h[a - 1:a + 2, b - 1:b + 2].min()) - 1 - FORM[k][2] * q[4] * 1.5)(*at(q[0], q[1]), max(1, round(FORM[k][1] * q[4] / RES)))      # rock in its leaves
+    def carried(q):                  # does a thing carry him on this cell (bollard, crate), so that no bush is needed?  A rock face or a cave arch that only reaches into the cell does not (433 463: the bush was gone, he stood on air)
+        n = core[q][3]; a, b = (q[1] - y0) * K + 1, (q[0] - x0) * K + 1; v = C[n].get((q[0] - T[n][0], q[1] - T[n][1])); return v is not None and abs(float(L_.hi[a:a + 2, b:b + 2].max()) - 16.0 * v[0] - T[n][2]) < 7
     tight = []; moved = gone = 0; STEP = [(0, 0)] + [(d, a) for d in (4, 8, 12, 16, 20) for a in range(8)]
     for k in plants:
         keep = []
@@ -595,8 +597,9 @@ def main(name, PART_=None):
                 if z is not None: moved += d > 0; keep.append([round(X, 1), round(Y, 1), round(z, 1), q[3], q[4]] + [room] * (room > 0)); break
             else:
                 if room < 2 or room == 3: gone += 1; continue
-                if L_.stands_in(k, q[0], q[1], float(h[at(q[0], q[1])]), q[4], True): gone += 1; continue      # what carries him there is the thing itself
-                q = min(((X, Y, 0, q[3], round(q[4] * g, 2)) for g in (1, .85, .72) for X, Y in [(q[0] + a, q[1] + b) for a in (0, -4, 4) for b in (0, -4, 4)]), key=lambda q: (over(k, q) > 0) * 100 * over(k, q) + (1 - q[4]) * 30 + abs(q[0] % 16 - 8) + abs(q[1] % 16 - 8)); q = list(q)
+                c = (int(q[0] // 16), int(q[1] // 16))
+                if L_.stands_in(k, q[0], q[1], float(h[at(q[0], q[1])]), q[4], True) and (c not in bushes | lone or carried(c)): gone += 1; continue      # what carries him there is the thing itself
+                q = min(((X, Y, 0, q[3], round(q[4] * g, 2)) for g in (1, .85, .72) for X, Y in [(q[0] + a, q[1] + b) for a in (0, -4, 4) for b in (0, -4, 4)]), key=lambda q: (over(k, q) > 0) * 100 * over(k, q) + 40 * (L_.stands_in(k, q[0], q[1], float(h[at(q[0], q[1])]), q[4], True) is not None) + (1 - q[4]) * 30 + abs(q[0] % 16 - 8) + abs(q[1] % 16 - 8)); q = list(q)
                 a, b = at(q[0], q[1]); keep.append([q[0], q[1], round(float(h[a - 1:a + 2, b - 1:b + 2].min()) + 1, 1)] + q[3:]); tight.append((k, where(a // K, b // K)))      # he can stand on it, so it stays
         plants[k] = keep
     print("landscape: plants moved out of rock or air %d, left out %d; bushes of the rooms right at a bank %d" % (moved, gone, len(tight)), tight[:10])
@@ -680,7 +683,7 @@ def main(name, PART_=None):
             (bushes.discard((q[1] + x0, q[0] + y0)), lone.discard((q[1] + x0, q[0] + y0)))
     print("landscape: gaps cut into rows of bushes: %d" % len(gaps), gaps[:12], "| meadows nobody gets to on foot:", sorted(far_, reverse=True)[:14])
     left = list(bare()); print("landscape: blocked cells that looked like open meadow %d, in the gated rooms filled with %d bushes and stones, still open %d %s" % (len(first) + len(shutup), filled, len(left), [where(y, x) for y, x in left[:12]]))
-    here = {q for k in plants for q in {(int(p[0] // 16), int(p[1] // 16)) for p in plants[k]}}; empty = [q for q in bushes | lone if q not in here]; print("landscape: CHECK cells where he would stand on air %d" % len(empty), [where(q[1] - y0, q[0] - x0) for q in empty[:8]] or "")
+    here = {q for k in plants for q in {(int(p[0] // 16), int(p[1] // 16)) for p in plants[k]}}; empty = [q for q in bushes | lone if q not in here and not carried(q)]; print("landscape: CHECK cells where he would stand on air %d" % len(empty), [where(q[1] - y0, q[0] - x0) for q in empty[:8]] or "")
     # proof: every plant once more, on the finished ground
     bad = {"walkable": [], "rock": [], "air": []}; open_ = 0
     for k in plants:
