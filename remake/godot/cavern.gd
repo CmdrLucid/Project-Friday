@@ -15,6 +15,7 @@ var falls: Array = []                 # [node, place on the map]: one right befo
 var org := Vector2.ZERO               # where this cave was built: stays when he goes on into the room beside it (dungeon.gd _step_over)
 var flo := 0.0
 var near_him: OmniLight3D
+var its_walls := {}                    # of its room (dungeon.gd walls): a vault goes with its wall
 
 static func file_of(room: int, assets: String) -> String: return assets.path_join("cavern/dun%d.json" % room)
 static func covers(room: int, assets: String) -> bool: return OS.get_environment("LANDSTALKER_GODOT_CAVE") != "0" and FileAccess.file_exists(file_of(room, assets))
@@ -369,6 +370,7 @@ func build(owner_: Node) -> void:
 	prepare(owner_)
 	root = Node3D.new()
 	g.world.add_child(root)
+	its_walls = g.walls
 	if look.get("inside", 0) != 0:      # a built room is a closed room (user 2026-12-25: a cave or a second wall round it looked pasted): its own walls go on and close above it
 		_vaults()
 		for q in info.shafts: _shaft(q)
@@ -917,6 +919,12 @@ func _vaults() -> void:
 				for deep in [-6.0, 4.0, 20.0, 40.0]:
 					var at := Vector2(u, p + deep * k_) if north else Vector2(p + deep * k_, u)
 					if open_.has(Vector2i(floori(at.x / 16.0), floori(at.y / 16.0))): ends[e] = maxf(t - 12.0, 0.0)
+				for b in info.get("near", []):      # nor into a room beside this one, nor right before or over it: it stood there as a partition wall (647, user 2026-12-26)
+					var u0: float = b[0] if north else b[1]
+					var u1: float = b[2] if north else b[3]
+					var p0: float = b[1] if north else b[0]
+					var p1: float = b[3] if north else b[2]
+					if u > u0 - 22.0 and u < u1 + 22.0 and p > p0 - 110.0 and p < p1 + 110.0: ends[e] = minf(ends[e], maxf(t - 10.0, 0.0))
 				t += 8.0
 		if ends[0] > 1.0: _box(shell, north, from - ends[0], from + 0.5, q.low - 70.0, top, p - 12.0 * k_, p - 0.6 * k_)
 		if ends[1] > 1.0: _box(shell, north, to - 0.5, to + ends[1], q.low - 70.0, top, p - 12.0 * k_, p - 0.6 * k_)
@@ -951,8 +959,10 @@ func _vaults() -> void:
 			m.material_override = mat
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(m)
-			if part[2]: arches.append([m, north, p, k_, 1.0])
-			elif g.walls.has(q.wall): g.walls[q.wall].parts.append(m)
+			if part[2]: arches.append([m, north, p, k_, 1.0, q.wall])
+			elif g.walls.has(q.wall):
+				m.set_meta("vault", true)
+				g.walls[q.wall].parts.append(m)
 
 func plinth() -> ShaderMaterial:         # the bare sides below a floor: the same masonry, down into the dark
 	var mat := _paint(HALL)
@@ -1043,11 +1053,12 @@ var told := Vector4(-1, 0, 0, 0)
 func follow() -> void:                   # every picture
 	if g.hero == null or g.cam == null: return
 	near_him.position = g.hero.position + Vector3(6, 40, 14)
+	near_him.visible = g.cave == self
 	if look.get("inside", 0) != 0:
 		var at: Vector3 = g.cam.position * 16.0
 		for a in arches:
 			var deep: float = ((at.z + org.y if a[1] else at.x + org.x) - a[2]) * a[3]
-			var want := 1.0 if deep > (118.0 if a[4] < 0.5 else 104.0) else 0.0
+			var want := 1.0 if deep > (118.0 if a[4] < 0.5 else 104.0) and (not its_walls.has(a[5]) or its_walls[a[5]].seen > 0.4) else 0.0
 			a[4] = move_toward(a[4], want, g.get_process_delta_time() * 5.0) if started else want
 			a[0].visible = a[4] > 0.01
 			a[0].transparency = 1.0 - smoothstep(0.0, 1.0, a[4])

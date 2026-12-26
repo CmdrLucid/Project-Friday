@@ -176,6 +176,9 @@ func tick(g) -> void:
 			bag[arg.get_slice(",", 0)] = int(arg.get_slice(",", 1))
 			g.journey.bag = bag
 			_done(g, "")
+		"flag":                           # flag:21.0  sets a flag of the story now, as if it had just happened
+			g._set_flag(arg)
+			_done(g, "")
 		"strict":
 			strict = true
 			_done(g, "")

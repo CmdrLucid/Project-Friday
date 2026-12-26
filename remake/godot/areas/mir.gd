@@ -26,6 +26,7 @@ func _music_piece() -> String:
 	return "2"                            # RoomMusicLUT $002A32 [4] = $02 SND_MusicDungeon
 
 # ---- the room -------------------------------------------------------------------------------------------------------------------------------------------------------
+func _room_vars() -> Array: return super() + ["pads", "on_pad", "raw", "goods"]
 var pads: Array = []                      # [middle, room it leads to]
 var on_pad := true                        # he has not stepped off since he came
 var raw := {}

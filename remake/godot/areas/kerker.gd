@@ -12,6 +12,11 @@ const WHO := {"Dexter": ["0763", "0764", "0765", "0766", "0767"], "Zak": ["042F"
 	"Spirit": ["0669", "066A", "066B", "066C", "066D", "066E", "066F", "0670", "0671", "0672", "0673", "0674", "0675", "0676", "0677", "0678", "0679", "067A", "067B", "067C", "067D", "067E", "0768", "0769"]}
 # ways of Nigel's that the original has recorded (InputPlayback $01086A): [0 north, 1 east, 2 south, 3 west, passes of 2 units] | ["jump"]
 const PLAY := {33: [[1, 20]], 34: [[0, 8], ["jump"], [3, 33]], 38: [[2, 9]], 39: [[2, 9]], 40: [[1, 25]], 42: [[3, 9]]}
+func _room_vars() -> Array: return super() + ["bowls"]
+func _joined(e: Dictionary) -> bool:      # the last riddle is solved: 647 is loaded anew, only then the ferryman comes (_spawn_foes)
+	return super(e) and not (int(e.to) == 647 and _solved_all() and not _flag("22.3"))
+func _went_over(_from: int) -> void:
+	if number == 647: _show_bowls()        # the bowls of a chamber go out when its riddle is solved
 var way_on: Array = []
 var then_do := Callable()             # what happens when the talk is over
 var puffs: Array = []

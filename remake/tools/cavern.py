@@ -15,7 +15,8 @@ LOOKS = {
     "swamp": dict(keep=1, inside=1, temple=1, dye=[.150, .130, .045], hewn=1, low=30, far=1.15, falls=0, posts=0, glow=30, vines=70, shafts=2,      # built INTO the mountain (user): raw rock begins right behind and above the temple walls, roots, little light
                    deep_c=[.020, .062, .030], mid_c=[.045, .120, .045], swell_c=[.080, .185, .060], glint_c=[.75, .90, .45], up_c=[.10, .20, .06], moss=.45, fog=[.040, .072, .030], roof=[.026, .040, .020], dark=[.012, .022, .010],
                   ambient=[.72, .76, .60], sun=[1.0, .94, .78], shaft=[.95, .92, .58], mist=[.20, .30, .13], caps=[[.80, .62, .08], [.35, .75, .10], [.85, .40, .06]], dust=[.85, 1.0, .35], tint=[1.18, 1.04, .84]),
-    "crypt": dict(keep=1, inside=1, dye=[.165, .145, .055], hewn=1, low=36, far=1.15, falls=0, posts=0, glow=0, vines=26, shafts=1, wisps=8,      # under the ground: earth and rock close in on the masonry
+    # crypt: no light from above (user 2026-12-26)
+    "crypt": dict(keep=1, inside=1, dye=[.165, .145, .055], hewn=1, low=36, far=1.15, falls=0, posts=0, glow=0, vines=26, shafts=0, wisps=8,      # under the ground: earth and rock close in on the masonry
                   deep_c=[.014, .024, .050], mid_c=[.030, .052, .095], swell_c=[.055, .090, .150], glint_c=[.55, .75, 1.0], up_c=[.08, .16, .34], moss=.12, fog=[.030, .046, .084], roof=[.016, .023, .040], dark=[.008, .012, .024],
                   ambient=[.64, .72, .92], sun=[.80, .88, 1.0], shaft=[.62, .78, 1.0], mist=[.30, .38, .56], caps=[[.3, .6, 1.0], [.4, .7, 1.0], [.5, .4, 1.0]], dust=[.60, .80, 1.0], tint=[1.02, .98, 1.02]),
     "thieves": dict(keep=0, low=150, far=.8, falls=1, posts=1, glow=14, vines=60, shafts=3, deep_c=[.010, .070, .070], mid_c=[.020, .130, .120], swell_c=[.040, .200, .170], glint_c=[.60, .95, .80], up_c=[.10, .36, .22], fog=[.050, .070, .040], roof=[.070, .088, .048], dark=[.014, .018, .011],
@@ -42,6 +43,26 @@ GROUPS = [{174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 
           {199: (0, 0, 0), 201: (0, 1, 0), 202: (0, 2, 32)}, {203: (0, 0, 0), 204: (-23, 17, 64), 205: (-27, 5, 112), 212: (-3, 10, 48)}, {206: (0, 0, 0), 217: (-18, 4, 112), 218: (-44, 0, 176), 221: (-62, 3, 288)},
           {210: (0, 0, 0), 213: (-14, 0, 0), 214: (-28, 0, 0)}, {215: (0, 0, 0), 216: (-10, -17, 48)}]
 OUTSIDE = {177: "E"}      # the way in from outdoors: solid rock on that side too, he has just come through it (user 2026-12-25), with a tunnel and daylight at its end
+# Built rooms (swamp shrine, crypt, tower) keep their own walls and vaults: no common cave, each is set up beside the other with all it has (2026-12-26); where they lie follows from their doors (lay)
+# Not 649: which landing stage the ferryman of 647 waits at depends on where he comes from (kerker.gd _spawn_foes)
+INSIDE = [[0, 3, 6, 7], [1, 9], [10, 11], [2, 4, 8], [12, 19, 20], [13, 16], [17, 18], [21, 22, 23, 24], [28, 29], [108, 109], [646, 647, 648, 653, 655], [650, 651], [755, 756, 757], [758, 760, 761, 762], [771, 774], [779, 780]]
+# not joined though they fit, one would stand between the lens and him in the other: 5 and 15 (their gallery) with the rooms north and west of them, 27 - 13, 36 - 37, 775 - 772
+def lay(rooms):
+    D = {n: json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % n))) for n in rooms}; at = {rooms[0]: (0, 0, 0)}; B = {"N": (0, -1, "S"), "S": (0, 1, "N"), "W": (-1, 0, "E"), "E": (1, 0, "W")}
+    for _ in rooms:
+        for a in list(at):
+            for e in D[a]["exits"]:
+                if e["to"] not in D or e["to"] in at or int(e.get("stairs", 0)): continue
+                for f in D[e["to"]]["exits"]:
+                    dx, dy, back = B[e["side"]]
+                    if f["to"] != a or int(f.get("stairs", 0)) or f["side"] != back or e["to"] in at: continue
+                    p, q = min(map(tuple, e["cells"])), min(map(tuple, f["cells"])); at[e["to"]] = (at[a][0] + p[0] + dx - q[0], at[a][1] + p[1] + dy - q[1], at[a][2] + e["z"] - f["z"])
+    assert len(at) == len(rooms), (rooms, at)
+    return at
+def beside(n):      # the rooms that are set up beside a built room
+    g = next((g for g in INSIDE if n in g), None)
+    if g is None: return []
+    at = lay(g); return [[m, (v[0] - at[n][0]) * 16, (v[1] - at[n][1]) * 16, v[2] - at[n][2]] for m, v in at.items() if m != n]
 def group_of(n): return next((g for g in GROUPS if n in g), None)
 def joined(G, m, e, D):      # does this level door of room m lead straight into its neighbour, as they lie in the common map?  (two rooms may have a second door between them that does not fit: 196 - 200)
     if e["to"] not in G or int(e.get("stairs", 0)): return False
@@ -210,6 +231,7 @@ def main(n):
                  box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round({"W": (w["box"][0] * 16 if w["x"] < w["box"][0] * 16 + 40 else w["x"] - 24) - 13, "E": (w["box"][0] + w["box"][2]) * 16 + 13}.get(w["side"], w["x"]) - ux, 1), round({"N": (w["box"][1] * 16 if w["y"] < w["box"][1] * 16 + 40 else w["y"] - 24) - 13, "S": (w["box"][1] + w["box"][3]) * 16 + 13}.get(w["side"], w["y"]) - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"]] for w in ways if not keep and (w["side"] in "NW" or w["out"])],
                  next=[[k, v[0] * 16 - ux, v[1] * 16 - uy, v[2] - oz] for k, v in (G or {}).items() if k != m_])
         if T: J.update(low=low - oz, hi=hi - oz, wisps=at_(more["wisps"], 1))
+        if keep and beside(n): J.update(next=beside(n), apart=1, near=[[b[0] * 16 + q[1], b[1] * 16 + q[2], (b[0] + b[2]) * 16 + q[1], (b[1] + b[3]) * 16 + q[2]] for q in beside(n) for b in [json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % q[0])))["box"]]])
         if not keep: J["walk"] = _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))))
         (h - oz).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % m_)); json.dump(J, open(os.path.join(o, "dun%d.json" % m_), "w"))
     print("  opened %d drawn cells" % len(more.get("walk", []))) if more.get("walk") else None

@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-26 session 16 (HANDOFF 0a830, 3D remake, robot + pictures, not played yet): thieves' hideout and Nole's cave lie in great caves, 12 groups of rooms joined without a change of scene; seams between the outdoor rooms gone.**
+- **2026-12-26 session 16 (HANDOFF 0a830, 3D remake, robot + pictures, not played yet): thieves' hideout and Nole's cave lie in great caves, rooms of all dungeons joined without a change of scene (28 groups, 0a831 too), tower and crypt much faster; seams between the outdoor rooms gone.**
 - **2026-12-25 session 15, part 7 (HANDOFF 0a825, 3D remake, in dev, NOT played by the user yet): trial of a dungeon as impressive as the landscape: waterfall shrine 174 .. 182 in a great cave with lake, falls, light, 67 to 98 pictures a second; ways and puzzles unchanged.**
 - **2026-12-25 session 15, part 6 (HANDOFF 0a824, 3D remake, in dev, NOT played by the user yet): swamp and Mercator in the island too (43 rooms), castle garden, 76 to 90 pictures a second everywhere.**
 - **2026-12-25 session 15, part 5 (HANDOFF 0a823, 3D remake, in dev, NOT played by the user yet): ONE ISLAND: 30 outdoor rooms in one land without any change of room, fade or loading; faster than before; harbour of the opening in its own landscape; HUD with money bag.**

@@ -205,18 +205,54 @@ func _show_walls(dt: float) -> void:
 			for w in walls.values():
 				for m in w.get("frames", []): m.visible = true
 			return
-	for w in walls.values():
-		var seen: bool = (cam.global_position - w.at).dot(w.to) > 0.0
-		w.seen = move_toward(w.seen, 1.0 if seen else 0.0, dt * 5.0)
+	_fade_walls(walls, dt, rooms_here.is_empty() or cave == null or cave.info.get("apart", 0) == 0)      # in a doorway the wall of his own room stands before him too
+	for n in rooms_here:                    # the rooms beside this one have walls of their own
+		if not rooms_here[n].has("cave") or rooms_here[n].cave == null or rooms_here[n].cave == cave: continue
+		rooms_here[n].cave.follow()
+		_fade_walls(rooms_here[n].walls, dt, false)
+
+func _before_him(w: Dictionary, beside: float) -> bool:   # does this wall of a room beside his stand between the lens and him?
+	if hero == null: return false
+	if not w.has("low"):
+		var b = null
 		for m in w.parts:
-			m.visible = w.seen > 0.01
-			m.transparency = 1.0 - smoothstep(0.0, 1.0, w.seen)
+			var q: AABB = m.global_transform * m.get_aabb()
+			b = q if b == null else b.merge(q)
+		w.low = b.position if b != null else Vector3.ZERO
+		w.high = b.end if b != null else Vector3.ZERO
+	var him: Vector3 = hero.global_position
+	var a: float = (cam.global_position - w.at).dot(w.to)
+	var b_: float = (him - w.at).dot(w.to)
+	if a <= 0.0 or b_ > (-0.2 if beside < 2.0 else 0.3): return false
+	var p: Vector3 = cam.global_position.lerp(him, a / (a - b_))
+	return p.x > w.low.x - beside and p.x < w.high.x + beside and p.z > w.low.z - beside and p.z < w.high.z + beside
+
+func _fade_walls(those: Dictionary, dt: float, own: bool) -> void:
+	var gone := []                          # a wall in several pieces goes as one
+	if not own:
+		for w in those.values(): if _before_him(w, 1.0 if is_same(those, walls) else 6.0): gone.append(w)
+	for w in those.values():
+		var seen: bool = (cam.global_position - w.at).dot(w.to) > 0.0 and not gone.any(func(q): return q.to == w.to and absf((q.at - w.at).dot(w.to)) < 1.5)
+		w.seen = move_toward(w.seen, 1.0 if seen else 0.0, dt * 5.0)
+		var state: Array = [w.seen, w.parts.size()]
+		if w.get("state") != state:          # only when something changes: finding and setting all of it in every picture cost half of the processor's time (647, 2026-12-26)
+			w.state = state
+			for m in w.parts:
+				m.visible = w.seen > 0.01
+				m.transparency = 1.0 - smoothstep(0.0, 1.0, w.seen)
 		for m in w.get("frames", []):       # its gates stay when it is gone
-			m.visible = w.seen < 0.6
-			if m.visible and hero:            # it never hides him: near it, it is half to be seen through
-				var c: Vector3 = m.global_position if not m is MeshInstance3D else m.global_transform * m.get_aabb().get_center()
-				var by := Vector2(c.x - hero.global_position.x, c.z - hero.global_position.z).length() * CELL
-				for q in _meshes(m): q.transparency = 0.55 * (1.0 - smoothstep(34.0, 60.0, by))
+			var on: bool = w.seen < 0.6
+			if m.visible != on: m.visible = on
+			if not on or hero == null: continue      # it never hides him: near it, it is half to be seen through
+			if not m.has_meta("mid"):
+				m.set_meta("mid", m.global_position if not m is MeshInstance3D else m.global_transform * m.get_aabb().get_center())
+				m.set_meta("meshes", _meshes(m))
+			var c: Vector3 = m.get_meta("mid")
+			var by := Vector2(c.x - hero.global_position.x, c.z - hero.global_position.z).length() * CELL
+			var thin := snappedf(0.55 * (1.0 - smoothstep(34.0, 60.0, by)), 0.01)
+			if thin == m.get_meta("thin", -1.0): continue
+			m.set_meta("thin", thin)
+			for q in m.get_meta("meshes"): q.transparency = thin
 
 const Marks := preload("res://marks.gd")
 var marks: Node3D
@@ -834,7 +870,7 @@ func _change(q: Dictionary, file: String, type := 49) -> void:
 
 # ---- rooms that share one cave (cavern.py GROUPS): no change of scene between them (user 2026-12-25: 'innerhalb der Dungeons weniger Laden') ------------------------------------------------
 # All of them are set up when he comes in; each has its own set of the values that belong to a room, crossing the border only changes which set is alive.  Who stands in the other room waits there as he left him.
-const OF_A_DUNGEON := ["number", "data", "cells", "floor_kind", "box", "passage", "things", "foes", "people", "npcs", "shots", "talk_table", "walls", "marks", "came_by", "she_stays", "calm_n", "waits_at", "push_n", "to_fall", "into_pit", "hint_no_key", "heaps"]
+const OF_A_DUNGEON := ["number", "data", "cells", "floor_kind", "box", "passage", "things", "foes", "people", "npcs", "shots", "talk_table", "walls", "marks", "came_by", "she_stays", "calm_n", "waits_at", "push_n", "to_fall", "into_pit", "hint_no_key", "heaps", "cave"]
 var rooms_here := {}                   # number -> its values while he is not in it
 var arches_up: Array = []              # doors between rooms of one cave whose arch stands already: [room, room, place in the picture]
 func arch_stands(e: Dictionary) -> bool:
@@ -907,25 +943,47 @@ func _ready() -> void:
 		_shift_to(by)
 		number = int(q[0])
 		_read_room()
-		for side in "NWSE":
-			if FileAccess.file_exists(assets_base.path_join("dungeon_rooms/Dun%d_Wall%s.glb" % [number, side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
+		var apart: bool = mine.cave.info.get("apart", 0) != 0
+		if apart:                            # a built room: its own walls and vaults and all that hangs on them
+			for i in _build_training():
+				var n := _model(assets_base, i)
+				if n == null: continue
+				world.add_child(n)
+				n.position = _at(i.at.x, i.at.y, float(i.get("low", 0.0)))
+				n.rotation_degrees.y = float(i.get("yaw", 0.0))
+				n.scale = Vector3.ONE * float(i.get("size", 1.0))
+		else:
+			cave = mine.cave
+			for side in "NWSE": if FileAccess.file_exists(assets_base.path_join("dungeon_rooms/Dun%d_Wall%s.glb" % [number, side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
 		_spawn_foes(assets_base)
 		_show_marks()
 		_draw_things()
-		for w in walls.values():
-			for m in w.get("frames", []): m.visible = true
+		if not apart:
+			for w in walls.values():
+				for m in w.get("frames", []): m.visible = true
 		for d in npcs: _place_npc(d, 1.0)
-		for p in data.get("props", []):
+		for d in foes:                      # else they all hung in the zero of the picture until he came over
+			d.node.position = Vector3(d.pos.x - ORIGIN.x, d.pos.z + FLOOR, d.pos.y - ORIGIN.y)
+			d.node.rotation.y = d.face
+			_show_foe(d, d.f)
+			_draw_foe(d, d.pos)
+		for p in data.get("props", []) if not apart else []:
 			var n := _model(assets_base, {"file": p[0]})
 			if n == null: continue
 			world.add_child(n)
 			n.position = _at(float(p[1]), float(p[2]), float(p[3]))
 			n.rotation_degrees.y = float(p[4])
+		if OS.get_environment("LANDSTALKER_GODOT_BESIDE") != "":
+			for d in foes + people + npcs: if d.get("node") != null: print("beside %d: %s type %s pos %s node %s seen %s" % [number, d.get("i"), d.get("type"), d.pos, d.node.position, d.node.visible])
 		_set_up_beside()
 		rooms_here[number] = _take_set()
 		lies_at[number] = by
 		_shift_to(-by)
 		_put_set(mine)
+	if cave.info.get("apart", 0) != 0:      # the dark below the floors begins under the lowest of them
+		var low := 0.0
+		for n in rooms_here: low = minf(low, lies_at[n].z + float(rooms_here[n].cave.info.get("low", 0.0)) - float(cave.info.get("low", 0.0)))
+		for n in get_children(): if n is WorldEnvironment: n.environment.fog_height += low / CELL
 	print("route: beside it: ", rooms_here.keys())
 
 func _step_over() -> bool:

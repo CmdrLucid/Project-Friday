@@ -22,6 +22,7 @@ func start(owner_) -> void:
 		dressed = w.parts.any(func(m): return range(m.mesh.get_surface_count()).any(func(q): return _stuff(m, q).begins_with("th_edge")))
 		if g.data.style == "swamp" or dressed:
 			for m in w.parts.duplicate():
+				if m.has_meta("vault"): continue      # the beams of our own vault are no part of a gate
 				var f := _cut(m, doors, key[0])
 				if f: frames.append(f)
 		else:
