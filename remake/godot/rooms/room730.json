@@ -49,8 +49,26 @@
   ],
   "passes": 24
  },
- "people": [],
- "talk": {},
+ "people": [
+  {
+   "file": "game/near/pockets/Pockets.glb",
+   "x": 168,
+   "y": 88,
+   "z": 0,
+   "face": -90,
+   "mode": "stroll",
+   "tall": 32,
+   "speed": 1,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0192"
+   ]
+  }
+ },
  "pieces": [
   {"file": "massan_furniture/Straw_Bed.glb", "x": 48, "y": 56.5, "yaw": 0},
   {"file": "massan_furniture/Straw_Bed.glb", "x": 128, "y": 56.5, "yaw": 0},
