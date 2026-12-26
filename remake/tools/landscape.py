@@ -153,6 +153,10 @@ def main(name):
         for (x, y), v in C[n].items():      # piers over open water (493): nothing of ours comes near
             q = (x + T[n][0], y + T[n][1])
             if (x, y) not in g and n in (493,): core.setdefault(q, (SEA - 26, "w", True, n))
+    for n in R:                      # "lake" of a room file: [x from, x to, y from, y to] in its cells = open water beyond its map, as deep as the sea (Destel: 488 .. 525; its surface is a sheet of its own, godot/areas/out_destel.gd "pools")
+        for q in D[n].get("lake", []):
+            for y in range(q[2], q[3] + 1):
+                for x in range(q[0], q[1] + 1): core.setdefault((x + T[n][0], y + T[n][1]), (SEA - 26, "w", True, n))
     for n in R:                      # big buildings that reach beyond the map of their room (castle, city walls): level ground under them; ships: free water
         for i in D[n]["items"]:
             f = i[0]; ship = "Ship" in f or "Pier_" in f; a, b, c, d = box(f)

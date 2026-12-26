@@ -2,6 +2,8 @@ extends "res://areas/out_verla.gd"
 # Outdoors, area DESTEL: from the mines to Destel (472 .. 482, 726), the lake and the shrine, the mountains (483 .. 518).  Story, scenes, special things of these rooms.  Facts and flags: remake/lib/areas/destel.md.
 # Room file (rooms/out<N>.json), what only these rooms have:
 #   "streams"  {"line": [[x, y, z] ..], "wide": half}   water that runs above the sea of the land (brooks in Destel, the river to the Kelketo fall); its bed lies in the cells
+#   "pools"    [x, y, x, y, z]   a lake above the sea of the land: one level sheet, the land rises through it at its shores (the lake of the shrine: 488 .. 525)
+#   "spans"    [x, y, height]   cells that carry him over water: bridges, landing stage.   "late" [x, y, height]: the same, but only from flag 39.2 on (523: the lava)
 #   "falls"    {"at": [x, y, top], "to": bottom, "dir": [dx, dy], "wide": half, "look": "lava"}   where it goes over an edge
 #   "fixed" kinds   mover {path: [[x, y, z, pause] ..], speed}: a platform on its way, round and round;  sink {low, speed, back}: goes down as soon as he stands on it, up again when he has left it (back);
 #                   lever {} a round switch that shows the things of kind "shy" for a moment (503);  statue {file, tall}: a body
@@ -13,18 +15,33 @@ const FLOATS := 5.0
 func _fill_part(k: int) -> void:
 	super(k)
 	var d: Dictionary = _book(k).data
-	if not d.has("streams") and not d.has("falls"): return
+	if k == 523 and _flag("39.2"): _put_item(k, ["destel_things/Lava_Bridge.glb", 0.0, 0.0, 0.0, 0.0, 1.0])
+	if not d.has("streams") and not d.has("falls") and not d.has("pools"): return
 	var into: Node3D = scape.parts[k]
 	var by: Vector3 = scape.shift(k)
 	for s in d.get("streams", []): _stream(into, by, s)
 	for s in d.get("falls", []): _falls_down(into, by, s)
+	for s in d.get("pools", []):
+		var a := Vector3(s[0], s[1], s[4]) + by
+		var b := Vector3(s[2], s[3], s[4]) + by
+		_sheet(into, [[_at(b.x, a.y, a.z), _at(a.x, a.y, a.z)], [_at(b.x, b.y, a.z), _at(a.x, b.y, a.z)]], [[Vector2(0.62, 0.42), Vector2(0.62, 0.42)], [Vector2(0.62, 0.42), Vector2(0.62, 0.42)]], "flow_sea", Vector3.UP)
+
+func _state_of(n: int) -> bool: return _flag("39.2") if n == 523 else super(n)
+
+func _cells_of(n: int, d: Dictionary) -> Dictionary:
+	var out: Dictionary = super(n, d)
+	for c in d.get("spans", []) + (d.get("late", []) if _flag("39.2") else []):
+		var k := Vector2i(int(c[0]), int(c[1]))
+		out[k] = [float(c[2]) * 16.0, false]
+		if books.has(n): books[n].get("soft", {}).erase(k)
+	return out
 
 func _sheet(into: Node3D, rows: Array, uvs: Array, name_: String, up: Vector3) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in rows.size() - 1:
 		for j in rows[i].size() - 1:
-			for q in [[i, j], [i, j + 1], [i + 1, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]]:
+			for q in [[i, j], [i + 1, j], [i, j + 1], [i, j + 1], [i + 1, j], [i + 1, j + 1]]:
 				st.set_normal(up)
 				st.set_uv(uvs[q[0]][q[1]])
 				st.add_vertex(rows[q[0]][q[1]])
@@ -122,6 +139,7 @@ func _fix(base: String, f: Dictionary, nr: int) -> void:
 	d.mover = kind
 	d.pace = float(f.get("speed", 1.0))
 	d.up = d.tall
+	d.step = 8.5
 	d.key = [number, nr]
 	d.land = land_movers.get([number, roundi(f.at[0]), roundi(f.at[1])])
 	match kind:
@@ -209,25 +227,57 @@ func _process(dt: float) -> void:
 
 # ---- the duke -------------------------------------------------------------------------------------------------------------
 var riders := {}                          # person -> its raft, as long as he stands on it
+const LAKE := -64.0                       # 525: the water lies so far below the zero of the room
+const ASHORE := [Vector3(0, 232, -48), Vector3(0, 214, -32), Vector3(527, 204, -32), Vector3(527, 186, -16), Vector3(527, 170, 0), Vector3(527, 154, 16), Vector3(527, 117, 16)]      # from the raft over the steps of the shrine to its door (x = 0: where he is)
 func _ready_rafts() -> void:
 	riders.clear()
-	if not slot.has(0) and not slot.has(1): return
 	for i in DUKE_RAFTS[number]:
 		var raft: int = DUKE_RAFTS[number][i]
 		if not slot.has(i) or not slot.has(raft): continue
 		riders[i] = raft
 		slot[i].stiff = true
 		slot[i].grav = false
-		slot[i].prog = slot[i].prog.duplicate(true)
-		if number == 525:                     # the landing: up over the steps of the shrine to its door, there they are gone
-			var walk := []
-			for c in slot[i].prog: walk.append(["MoveNoClip", LAND_AT] if c[0] == "MoveUntilCollision" else c)
-			slot[i].prog = walk
-			slot[i].node.visible = false
-			slot[raft].node.visible = false
-	for i in DUKE_RAFTS[number].values(): if slot.has(i): slot[i].stiff = true
+		slot[raft].stiff = true
+		slot[raft].grav = false
+		if number != 525: continue
+		var sail := []                        # the rafts come in one behind the other and stop bow to stern (there they run against each other)
+		for c in slot[raft].prog: sail.append(["MoveNoClip", 160 - 32 * raft] if c[0] == "MoveUntilCollision" else ["MoveNoClip", c[1]] if c[0] == "MoveRelative" else c)
+		slot[raft].prog = sail
+		slot[raft].pos.z = LAKE + FLOATS
+		slot[raft].node.visible = false
+		slot[i].node.visible = false
+		var land := []
+		for c in slot[i].prog:
+			land.append(c)
+			if c[0] == "WaitFlagSet" and int(c[2]) == 6: break
+		if raft == 0: land += [["EnableRotation"], ["TurnSW"], ["TriggerCutscene", 236], ["SetFlag", 1, 7], ["Ashore"], ["HideSprite"]]
+		else: land += [["WaitFlagSet", 1, 7], ["Pause", 34 * raft], ["Ashore"]] + ([["TriggerCutscene", 237], ["SetFlag", 42, 0], ["ResetPlayback"]] if raft == 4 else []) + [["HideSprite"]]
+		slot[i].prog = land
 
-const LAND_AT := 104.0                    # from the raft to the row before the door
+func _command(c: Array, d: Dictionary) -> bool:
+	if c[0] != "Ashore": return super(c, d)
+	if riders.has(d.i):
+		riders.erase(d.i)
+		d.stiff = false
+		d.step_no = 0
+	if d.step_no >= ASHORE.size():
+		_walks(d, false)
+		_play("door")
+		return false
+	var to: Vector3 = ASHORE[d.step_no]
+	if to.x == 0.0: to.x = d.pos.x
+	var way: Vector3 = to - d.pos
+	var flat := Vector2(way.x, way.y)
+	if flat.length() < 1.0:
+		d.pos = to
+		d.step_no += 1
+		return true
+	_walks(d, true)
+	d.face = atan2(flat.x, flat.y)
+	var go := flat.limit_length(TEMPO * 1.2)
+	d.pos += Vector3(go.x, go.y, way.z * go.length() / flat.length())
+	return true
+
 func _update_npcs() -> void:
 	super()
 	for i in riders.keys():
@@ -236,22 +286,14 @@ func _update_npcs() -> void:
 			continue
 		var p: Dictionary = slot[i]
 		var r: Dictionary = slot[riders[i]]
-		if number == 525:
-			if temp.has("1.0"):               # they come into sight one after the other
-				r.node.visible = p.pos.x > 100.0
-				p.node.visible = p.pos.x > 100.0
-			if temp.has("1.6") and p.pc < p.prog.size() and p.prog[p.pc][0] in ["Jump", "MoveNoClip"]:      # off the raft
-				if p.prog.slice(0, p.pc).any(func(c): return c[0] == "TurnNEImm") or p.prog[p.pc][0] == "Jump":
-					riders.erase(i)
-					p.grav = true
-					p.foot = true
-					p.stiff = false
-					continue
-			if p.pos.x < 100.0 or temp.has("1.6"): continue
-		if r.get("gone", false):
-			_vanish(p, true)
+		if r.get("gone", false):              # out of sight; the duke's program still ends the scene
+			if p.pc >= p.prog.size() - 1 or i != 6: _vanish(p, true)
+			else: p.node.visible = false
 			riders.erase(i)
 			continue
+		if number == 525:                     # they come into sight one after the other
+			r.node.visible = r.pos.x > 100.0
+			p.node.visible = r.pos.x > 100.0
 		p.pos = r.pos + Vector3(0, 0, 8.0)
 		p.prev = r.prev + Vector3(0, 0, 8.0)
 
