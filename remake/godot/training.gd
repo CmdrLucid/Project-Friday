@@ -239,7 +239,7 @@ func _ready() -> void:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
-			pl.stream = AudioStreamWAV.load_from_file(w)
+			pl.stream = _wav(w)
 			pl.volume_db = 1.0
 			pl.max_polyphony = 3
 			add_child(pl)

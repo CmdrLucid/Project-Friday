@@ -790,7 +790,7 @@ func _setup_chests(base: String, missing: Array) -> void:
 	var w := base.path_join("sounds/found.wav")          # the piece of the original ($05), tools/game_sounds.py
 	if not chests.is_empty() and FileAccess.file_exists(w):
 		var pl := AudioStreamPlayer.new()
-		pl.stream = AudioStreamWAV.load_from_file(w)
+		pl.stream = _wav(w)
 		pl.volume_db = -2.0
 		add_child(pl)
 		sfx["found"] = pl

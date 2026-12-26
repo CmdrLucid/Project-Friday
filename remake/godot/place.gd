@@ -2,7 +2,7 @@ extends "res://massan.gd"
 # A place Nigel can leave for another one (2026-12-22): walks him through the passage, fades to black and changes the scene.
 # What has to survive the change (where he comes from, hearts, music position, the rest of a test script) travels as meta data of the root.
 # village.gd = Massan with the cave open, training.gd = the training ground behind it. massan.gd itself is unchanged.
-const FADE := 24                      # passes to black
+const FADE := 14                      # passes to black (24 until 2026-12-26: shorter changes of room)
 const Hud := preload("res://hud.gd")
 var hud: Control
 
@@ -77,7 +77,7 @@ func _setup_audio(base: String) -> void:
 		var w := base.path_join("sounds/%s.wav" % n)
 		if not FileAccess.file_exists(w): continue
 		var pl := AudioStreamPlayer.new()
-		pl.stream = AudioStreamWAV.load_from_file(w)
+		pl.stream = _wav(w)
 		pl.volume_db = 4.0
 		add_child(pl)
 		sfx[n] = pl
@@ -112,6 +112,8 @@ func _leave(scene: String, dir: Vector2) -> void:
 	walk_left = FADE + 10
 
 func _going() -> void: pass          # right before the scene changes (route.gd: the land comes along)
+
+func _may_sprint() -> bool: return walk_left <= 0 and leaving == ""
 
 func _stick() -> Vector2:
 	if walk_left > 0:

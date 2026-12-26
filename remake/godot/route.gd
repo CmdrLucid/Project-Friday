@@ -60,8 +60,9 @@ func _start_room() -> int:
 func _read_room() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(_path(number)))
 
+func _room_vars() -> Array: return OF_A_ROOM      # dungeon.gd: more
 func _ready() -> void:
-	for v in OF_A_ROOM:
+	for v in _room_vars():
 		var w = get(v)
 		fresh[v] = w.duplicate() if w is Dictionary or w is Array else w
 	number = _start_room()
@@ -822,6 +823,7 @@ func _pack() -> Dictionary:
 		j.room = to_room
 	return j
 
+func _joined(_to: int) -> bool: return false      # dungeon.gd: the room beside this one is there already
 func _exits() -> void:
 	if door_wait >= 0: return
 	go_on = _over_the_border()
@@ -833,6 +835,7 @@ func _exits() -> void:
 		var to := int(e.to)
 		count[to] = int(count.get(to, -1)) + 1
 		if scape != null and scape.has(to) and not (to == 31 and _gate_shut()): continue      # _over_the_border
+		if _joined(to): continue
 		if not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(at):
 			continue
 		in_exit = true

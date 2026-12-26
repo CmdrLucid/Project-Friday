@@ -12,13 +12,21 @@ var started := false
 var wander: Array = []                # [light, home, phase]
 var arches: Array = []                # [mesh, wall runs west - east, plane, side of the room, seen]
 var falls: Array = []                 # [node, place on the map]: one right before the lens thins out
+var org := Vector2.ZERO               # where this cave was built: stays when he goes on into the room beside it (dungeon.gd _step_over)
+var flo := 0.0
 var near_him: OmniLight3D
 
 static func file_of(room: int, assets: String) -> String: return assets.path_join("cavern/dun%d.json" % room)
 static func covers(room: int, assets: String) -> bool: return OS.get_environment("LANDSTALKER_GODOT_CAVE") != "0" and FileAccess.file_exists(file_of(room, assets))
 
-static func _look(room: int, assets: String) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string(file_of(room, assets))).get("look", {})
-static func walk(room: int, assets: String) -> Array: return JSON.parse_string(FileAccess.get_file_as_string(file_of(room, assets))).get("walk", []) if covers(room, assets) else []
+static var books := {}                 # what tools/cavern.py wrote, the last few rooms
+static func _book(file: String) -> Dictionary:
+	if not books.has(file):
+		if books.size() > 7: books.erase(books.keys()[0])
+		books[file] = JSON.parse_string(FileAccess.get_file_as_string(file))
+	return books[file]
+static func _look(room: int, assets: String) -> Dictionary: return _book(file_of(room, assets)).get("look", {})
+static func walk(room: int, assets: String) -> Array: return _book(file_of(room, assets)).get("walk", []) if covers(room, assets) else []
 static func keeps(room: int, assets: String) -> bool: return _look(room, assets).get("keep", 0) != 0      # the drawn walls stay
 static func own_water(room: int, assets: String) -> bool: return _look(room, assets).is_empty()            # the lake takes the place of the water of the room
 
@@ -349,7 +357,9 @@ func _paint(code: String) -> ShaderMaterial:
 
 func prepare(owner_: Node) -> void:
 	g = owner_
-	info = JSON.parse_string(FileAccess.get_file_as_string(file_of(g.number, g.assets_base)))
+	org = g.ORIGIN
+	flo = g.FLOOR
+	info = _book(file_of(g.number, g.assets_base))
 	look = info.get("look", {})
 	heights = Image.create_from_data(int(info.w), int(info.h), false, Image.FORMAT_RH, FileAccess.get_file_as_bytes(file_of(g.number, g.assets_base).replace(".json", ".bin")))
 
@@ -1032,7 +1042,7 @@ func follow() -> void:                   # every picture
 	if look.get("inside", 0) != 0:
 		var at: Vector3 = g.cam.position * 16.0
 		for a in arches:
-			var deep: float = ((at.z + g.ORIGIN.y if a[1] else at.x + g.ORIGIN.x) - a[2]) * a[3]
+			var deep: float = ((at.z + org.y if a[1] else at.x + org.x) - a[2]) * a[3]
 			var want := 1.0 if deep > (118.0 if a[4] < 0.5 else 104.0) else 0.0
 			a[4] = move_toward(a[4], want, g.get_process_delta_time() * 5.0) if started else want
 			a[0].visible = a[4] > 0.01
@@ -1040,7 +1050,7 @@ func follow() -> void:                   # every picture
 		started = true
 		return
 	_keep_out()
-	var c := Vector2(g.cam.position.x * 16.0 + g.ORIGIN.x, g.cam.position.z * 16.0 + g.ORIGIN.y)
+	var c := Vector2(g.cam.position.x * 16.0 + org.x, g.cam.position.z * 16.0 + org.y)
 	for f in falls:
 		var clear := 1.0 - smoothstep(60.0, 130.0, c.distance_to(f[1]))
 		if absf(clear - f[0].get_meta("clear", -1.0)) > 0.01:
@@ -1063,7 +1073,7 @@ func _keep_out() -> void:                # the lens never goes into the rock: it
 	var s := 1.4
 	while s < far:
 		var p := (from + way * s) * 16.0
-		if height(p.x + g.ORIGIN.x, p.z + g.ORIGIN.y) > p.y - g.FLOOR - 7.0:
+		if height(p.x + org.x, p.z + org.y) > p.y - flo - 7.0:
 			free = maxf(s - 0.5, 2.6)
 			break
 		s += 0.2
@@ -1080,7 +1090,7 @@ func settings(on: bool) -> void:       # as outdoors (route.gd _lighter): smooth
 	v.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if on else ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa")
 
 static func light(env: Environment, sun: DirectionalLight3D, file: String) -> void:      # instead of the light of dungeon.gd
-	var its: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file)).get("look", {})
+	var its: Dictionary = _book(file).get("look", {})
 	env.background_color = Color(0.010, 0.046, 0.056)
 	env.ambient_light_color = Color(0.42, 0.66, 0.74)
 	env.ambient_light_energy = 0.42

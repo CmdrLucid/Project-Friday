@@ -63,6 +63,11 @@ static func take_jobs() -> void:       # route.gd, every pass: what is ready goe
 		kept.erase(path)
 		if ps is PackedScene: _keep(path, ps)
 		return
+static var wavs := {}                  # sounds read once: every change of room read them all anew (0.12 s)
+static func _wav(file: String) -> AudioStreamWAV:
+	if not wavs.has(file): wavs[file] = AudioStreamWAV.load_from_file(file)
+	return wavs[file]
+
 static func _keep(path: String, ps: PackedScene) -> void:
 	if not keep: return
 	if kept.size() >= KEEP_MOST: kept.erase(kept.keys()[0])

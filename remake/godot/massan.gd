@@ -12,6 +12,7 @@ const SPEED := 1.5                    # units per pass at full stick (user 2026-
 const NIGEL := "nigel_study/charm01/Nigel.glb"  # recipes/nigel/moves01.py (run, jumps, sword) + look01.py (golden hilt, lighter hair, collar) + idle01.py (Idle) + charm01.py (painted shadow, amber eyes, contrast; default since 2026-12-22)
 var nigel := NIGEL
 const FRIDAY := "friday/anim02/Friday.glb"       # recipes/friday, shape by Codex (model02); she lives in the backpack and only shows herself in Nigel's Idle (user 2026-12-22)
+const SPRINT := 1.5                     # times as fast while R2 / Ctrl is held: the pace of the classic game with Smooth Scrolling (user 2026-12-25)
 const RUN_ANIM := SPEED * 20.0 / 30.0  # moves01: a footfall covers 30 units in 20 frames at 60 fps (user 2026-12-21: 20 units still too short)
 const JUMP_UP := [4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1]                      # JumpAcceleration $00400C (ROM)
 const FALL_DOWN := [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 7, 8]       # FallAcceleration $0032B4 (ROM), 8 = cap
@@ -365,6 +366,30 @@ func _fall_pose(clearance: float) -> float:
 func _on_heads() -> bool: return true      # acts.gd
 func _runs() -> bool: return true          # acts.gd: a scene leads him at a walk
 
+# ---- sprint (user 2026-12-25, as in the classic game on R2): only running on the ground with free hands; a jump keeps its own length, as there, so no way opens that was shut -------
+var sprint_test := false               # robot.gd
+var sprint := 0.0                      # 0 .. 1, eased: how much of it is seen
+func _sprint_button() -> bool:
+	return sprint_test if testing else Input.is_key_pressed(KEY_CTRL) or Pad.axis(JOY_AXIS_TRIGGER_RIGHT) > 0.3
+func _may_sprint() -> bool: return true    # place.gd: not while the game walks him
+func _sprints(d: Vector2) -> bool:
+	return d.length() > 0.6 and grounded and jump_i < 0 and cut == "" and talk_mode == "" and _runs() and load_free() and _load_pace() >= 1.0 and not _fighting() and not _busy() and _may_sprint() and _sprint_button()
+
+func _pose_sprint(w: float) -> void:   # over the clip Run: leans into it, longer steps, wider arms
+	for b in [["Thigh.L", 1.34], ["Thigh.R", 1.34], ["Shin.L", 1.16], ["Shin.R", 1.16], ["Upper arm.L", 1.45], ["Upper arm.R", 1.45]]:
+		var i := skel.find_bone(b[0])
+		var rest := skel.get_bone_rest(i).basis.get_rotation_quaternion()
+		var turn := (rest.inverse() * skel.get_bone_pose_rotation(i)).normalized()
+		if turn.w < 0.0: turn = -turn
+		var a := turn.get_angle()
+		if a < 0.001: continue
+		skel.set_bone_pose_rotation(i, (rest * Quaternion(turn.get_axis(), a * lerpf(1.0, b[1], w))).normalized())
+	for b in [["Body", 17.0], ["Head", -11.0]]:      # his eyes stay on the way
+		var i := skel.find_bone(b[0])
+		var up := skel.get_bone_global_pose(skel.get_bone_parent(i)).basis.get_rotation_quaternion()
+		var lean := Quaternion(Vector3.RIGHT, deg_to_rad(b[1] * w))
+		skel.set_bone_pose_rotation(i, (up.inverse() * lean * up * skel.get_bone_pose_rotation(i)).normalized())
+
 func _ground_at(x: float, y: float, z: float, airborne: bool):
 	# highest top under the 15 x 15 box, or null if a corner is too high / not enterable
 	var g := -1e9
@@ -710,7 +735,9 @@ func _physics_process(_dt: float) -> void:
 	var locked: bool = (cut != "" and cut_f < CUTS[cut]["lock"]) or _load_busy()
 	if locked:
 		moving = false
-	var goal_v := d * SPEED * _load_pace() if moving else Vector2.ZERO
+	var fast := moving and _sprints(d)
+	sprint = move_toward(sprint, 1.0 if fast else 0.0, 0.10)
+	var goal_v := d * SPEED * _load_pace() * (SPRINT if fast else 1.0) if moving else Vector2.ZERO
 	if airborne and gap_pace > 1.0: goal_v = d.normalized() * SPEED * gap_pace if d.length() > 0.5 else goal_v
 	elif not airborne: gap_pace = 1.0
 	vel = vel.move_toward(goal_v, (0.8 if airborne and gap_pace > 1.0 else SPEED_UP) if moving else SLOW_DOWN) if feel.run else goal_v
@@ -724,10 +751,12 @@ func _physics_process(_dt: float) -> void:
 		if _ground_at(pos.x + vel.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + vel.x, pos.y, pos.z, {}) == null:
 			pos.x += vel.x
 		else:
+			if absf(vel.x) > SPEED and _ground_at(pos.x + vel.x * 0.4, pos.y, pos.z, airborne) != null and _npc_at(pos.x + vel.x * 0.4, pos.y, pos.z, {}) == null: pos.x += vel.x * 0.4      # as near as at a run
 			vel.x = 0.0
 		if _ground_at(pos.x, pos.y + vel.y, pos.z, airborne) != null and _npc_at(pos.x, pos.y + vel.y, pos.z, {}) == null:
 			pos.y += vel.y
 		else:
+			if absf(vel.y) > SPEED and _ground_at(pos.x, pos.y + vel.y * 0.4, pos.z, airborne) != null and _npc_at(pos.x, pos.y + vel.y * 0.4, pos.z, {}) == null: pos.y += vel.y * 0.4
 			vel.y = 0.0
 	if moving:
 		facing = atan2(d.x, d.y)
@@ -839,7 +868,7 @@ func _physics_process(_dt: float) -> void:
 			hero_ap.seek(f / 60.0, true)
 		elif moving:
 			var pace := clampf(vel.length() / SPEED, 0.45 * d.length(), 1.0) if feel.run else d.length()
-			hero_ap.speed_scale = RUN_ANIM * pace if clip == "Run" else clampf(pace / 0.6, 0.5, 1.35) * (2.1 if clip == "CarryWalk" else 1.4)
+			hero_ap.speed_scale = RUN_ANIM * pace * lerpf(1.0, 1.28, sprint) if clip == "Run" else clampf(pace / 0.6, 0.5, 1.35) * (2.1 if clip == "CarryWalk" else 1.4)
 		else:
 			hero_ap.speed_scale = 1.0
 		_pose_hero()
@@ -1368,6 +1397,7 @@ func _pose_friday() -> void:
 
 func _pose_hero() -> void:
 	hero_ap.advance(1.0 / 60.0)
+	if sprint > 0.01 and clip == "Run": _pose_sprint(smoothstep(0.0, 1.0, sprint))
 	if cut != "" and clip != cut:
 		_overlay(1.0 - smoothstep(CUTS[cut]["down"] + 1.0, CUTS[cut]["end"], cut_f))
 	_over_legs()
@@ -1944,9 +1974,16 @@ static func _song(base: String, piece_no: String) -> Array:
 		return [w, -7.0]
 	return []
 
+static var songs_read := {}                 # piece -> its song, read once (the last few)
+func _kept_song(base: String, piece: String) -> Array:
+	if not songs_read.has(piece):
+		if songs_read.size() > 4: songs_read.erase(songs_read.keys()[0])
+		songs_read[piece] = _song(base, piece)
+	return songs_read[piece]
+
 func _setup_audio(base: String) -> void:
 	if music == null and not shot.has("file"):
-		var song := _song(base, _music_piece())
+		var song := _kept_song(base, _music_piece())
 		if not song.is_empty():
 			music = AudioStreamPlayer.new()
 			music.stream = song[0]
@@ -1957,7 +1994,7 @@ func _setup_audio(base: String) -> void:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
-			pl.stream = AudioStreamWAV.load_from_file(w)
+			pl.stream = _wav(w)
 			pl.volume_db = 6.0      # the captures are quiet (peak about -18 dB)
 			add_child(pl)
 			sfx[name] = pl

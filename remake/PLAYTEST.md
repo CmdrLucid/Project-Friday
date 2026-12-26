@@ -44,8 +44,10 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | next | classic, Landstalker.sh | outer controller through Steam in desktop mode | line added, his test missing |
 | L | gates of Mercator | in the shape of Pockets he cannot leave the town, Friday stops him ('You can't go outside looking like that') | done (route.gd _stopped_at_gate, gates to 454 and 457), wait for his look |
 | P | outdoors | bushes slimmer too, like the pines | LIVE (pine 2252, bush 1448 triangles, one form for every distance; he said yes to the picture) |
-| next | dungeons | no loading between rooms, as outdoors ('das ist hier auch nicht mehr noetig'): first 174 / 175 and 177 / 178 | open |
+| next | dungeons | no loading between rooms, as outdoors ('das ist hier auch nicht mehr noetig'): first 174 / 175 and 177 / 178 | LIVE for these two pairs (dungeon.gd rooms_here: both rooms set up at once, crossing takes 0.2 ms, who is beaten stays beaten). OPEN: thieves, Nole, swamp shrine, crypt, tower: which rooms lie side by side without lying over each other; elsewhere the change is shorter: LIVE, 0.6 instead of 0.9 to 1.8 s (rooms behind the doors read ahead, sounds / songs / cave data read once) and the fade 14 instead of 24 passes |
 | L | 174 175 | bridges stand on stones | LIVE: they hang free |
 | L | 177 | behind him only a wall of rock when he has come in | LIVE, with an arch full of daylight |
 | L | 180 | stone in the entrance, water light on the wall | LIVE |
 | next | 663 | the corridor below the well does not exist yet: he drops into the dark and jumps out again | open |
+| L | all | sprint on R2 as in the classic game | LIVE: 1.5 x as fast (keyboard Ctrl), leans forward, longer steps, wider arms; jumps keep their length |
+| L | towns | peephole shows houses hollow: only for the high walls | LIVE; he wonders whether even the walls need it, one can turn the camera |
