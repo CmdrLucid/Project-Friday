@@ -293,7 +293,7 @@ func _power(d: Dictionary) -> int:
 
 # CalculatePlayerDamageOutput $01657E of the original: Nigel's strength is a quarter of his MOST hearts (not of those he has left), less the defence of the
 # enemy, at least one heart; 256 = one heart, chance adds up to 95 for each.  4 hearts = 1, 8 = 2, 12 = 3 ..,
-# before the defence: a white slime (3) feels it from 11 hearts on, a yellow orc (5) from 11, a dark red one (14) from 15.
+# before the defence: felt with more than 2 x defence + 4 hearts: white slime (3) from 11 on, yellow orc (5) from 15, dark red one (14) from 33.
 func _stroke_power(d: Dictionary) -> int:
 	var power := maxi(256, _max_hearts() * 64 - int(DEFENCE.get(int(d.type), 0)) * 128)
 	return power + (power >> 8) * dice.randi_range(0, 95)
