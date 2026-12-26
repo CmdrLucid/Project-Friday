@@ -340,7 +340,7 @@ func _show_foe(d: Dictionary, now: float) -> void:
 	super(d, 0.0 if int(d.type) == 163 and d.act == "Stand" else now)
 
 func _power(d: Dictionary) -> int:
-	return int(d.stats[1]) * 128 if d.kind == "foe" else super(d)
+	return int(d.stats[1]) * 256 if d.kind == "foe" else super(d)
 
 # ---- the dead men of 210 and 221: he bends over them (message $0138) -------------------------------------------------------
 func _body_ahead() -> bool:

@@ -174,7 +174,7 @@ func _pack() -> Dictionary:
 	return j
 
 func _power(d: Dictionary) -> int:
-	return ORC_STATS[d.type].power * 128 if d.kind == "orc" else super(d)
+	return ORC_STATS[d.type].power * 256 if d.kind == "orc" else super(d)
 
 func _down(d: Dictionary) -> bool:
 	return d.act in ["Fall", "Gone", "Born"] or super(d)

@@ -6,7 +6,8 @@ const GODDESS := 0x2E
 const WELL_GHOST := 34
 const QUAKE := 167
 const BOOTS := 199
-const STUN := 129.0 / 0.75              # InputPlayback 8: he stands still for 129 passes there
+const STUN := 83.0 / 0.75               # after the stillness Nigel cannot walk for 83 passes there, if he stood on the ground (InputPlayback 8, measured in the running original)
+const STILL := 128                      # vsyncs everything stands still while the picture trembles, after the blow and after the leap (sub_1AEE66: 8 steps of 16, 9 .. 2 pixels)
 const QUAKE_AIR := 32.0               # passes of his leap (24 there)
 const QUAKE_BACK := 32.0              # so far a stroke throws him back
 const LOOK_HERE := {
@@ -17,6 +18,7 @@ const LOOK_HERE := {
 	167: {"pace": 0.75, "from": 40.0, "front": 48.0, "side": 18.0, "high": 46.0, "notice": 260.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.0}, "leap": [QUAKE_AIR, 28.0, 28.0],
 		"strikes": [["Attack", 48.0, 128.0, 128.0, 0.007, ""], ["Leap", 0.0, 42.0, 18.0, 0.5, ""], ["Attack", 0.0, 42.0, 18.0, 1.0, ""]]}}
 var stun := 0.0
+var tremor := 0
 var blessed := false
 
 func _init() -> void:
@@ -110,9 +112,6 @@ func _show_foe(d: Dictionary, now: float) -> void:
 	super(d, now)
 	if d.has("perch") and d.has("node"): d.node.position = _at(lerpf(d.prev.x, d.pos.x, now), lerpf(d.prev.y, d.pos.y, now), lerpf(d.prev.z, d.pos.z, now))
 
-# route.gd halves the harm of every enemy (a guess of 2026-12-22, 'Nigel has no armour here'; wrong: with his first clothes Player_Defence is $100 = all of it).  Quake strikes as hard as there (user 2026-12-26: 'Haelfte ist zu wenig')
-func _power(d: Dictionary) -> int: return d.stats[1] * 256 if d.get("type", 0) == QUAKE else super(d)
-
 func _down(d: Dictionary) -> bool: return d.has("perch") or d.type == QUAKE and d.act == "Leap" and d.f < QUAKE_AIR or super(d)      # in the air nothing harms him (Flags4 bit 0)
 
 func _begin(d: Dictionary, to: Vector2) -> bool:      # his arena goes down in steps of 16: he strikes at Nigel one or two steps above or below him too (there the box of the blow is 128 high)
@@ -142,23 +141,35 @@ func _quakes(d: Dictionary, was: String, to: Vector2) -> void:
 		d.face = atan2(d.dir.x, d.dir.y)
 		_act(d, "Leap")
 	if d.act == "Leap":
-		if d.f == QUAKE_AIR: _quake()
 		if d.f > 4.0 and d.f <= QUAKE_AIR and not d.done and absf(d.pos.x - pos.x) < 21.0 and absf(d.pos.y - pos.y) < 21.0 and pos.z < d.pos.z + d.height and d.pos.z < pos.z + 30.0:
 			if _untouchable():
 				d.done = true
 				_narrow(d)
 			elif _hurt(d): d.done = true
+		if d.f == QUAKE_AIR: _trembles()
 	if d.act != "Attack" or d.f != ceilf(d.hit_at): return
-	_quake()
+	_trembles()
 	impact.dust(_at(d.pos.x + sin(d.face) * 40.0, d.pos.y + cos(d.face) * 40.0, d.floor))
-	if grounded and safe == 0 and not _untouchable() and Vector2(d.pos.x - pos.x, d.pos.y - pos.y).length() < 220.0: stun = STUN * 0.5      # half as long as there: here he strikes faster
+	if grounded and safe == 0 and not _untouchable() and Vector2(d.pos.x - pos.x, d.pos.y - pos.y).length() < 220.0: stun = STUN
 	if testing: print("quake: the ground shakes, stun %d" % int(stun))
+
+func _trembles() -> void:
+	_quake()
+	tremor = STILL
+	frozen = STILL                        # training.gd: nothing moves
+
+func _update_camera() -> void:
+	super()
+	if tremor > 0 and feel.shake: cam.v_offset = (2.0 + float((tremor - 1) / 16)) / 16.0 * 0.6 * (1.0 if tremor / 2 % 2 == 0 else -0.35)      # up and down as there, a little less wide
 
 func _load_busy() -> bool: return stun > 0.0 or super()
 func _guide(mv: Vector2) -> Vector2: return Vector2.ZERO if stun > 0.0 else super(mv)
 
 func _physics_process(dt: float) -> void:
+	tremor = maxi(0, tremor - 1)
+	var still := frozen > 0
 	super(dt)
+	if still: return
 	stun = maxf(0.0, stun - 1.0) if safe == 0 else 0.0      # a hit wakes him
 	if leaving != "" or walk_left > 0 or talk_mode != "" or held or not grounded: return
 	var kind: int = floor_kind.get(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)), 0)
