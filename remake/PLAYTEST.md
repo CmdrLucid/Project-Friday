@@ -75,3 +75,6 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | every house (church of Mercator) | the Magic Sword is put away after going in and out | LIVE: was missing in the list of what he carries along |
 | L | all | cyclops (and orcs) with their weapons make Nigel's sound of landing | LIVE: the swing of a weapon instead |
 | L | 450 and others | the mound of a worm under the ground trembles strongly | LIVE: it lies still, swells slowly when it travels |
+| L | 442 429 430 (all outdoor borders) | an invisible wall, he jumps and does not come down, climbs into the sky jump by jump | LIVE 2026-12-26: he was counted in a room that had no ground there (some 900 cells of the island). Neighbours now share the ground round every border (`route.gd _shared`), a rescue puts him back should he ever stand on nothing (`_never_in_the_air`). Proof: robot job `roam` (random running and jumping), `lktest/schwert/irren.sh`, `besitz.py`; not played by the user yet |
+| L | 430 | one can walk past the climb on the grass strip on the right | LIVE 2026-12-26: new island, no way round (`umweg.py`); the climb done three times from the foot to the top by the robot |
+| L | outdoor rooms with slimes | (found by the robot) over the border and back at once: slimes without a body, thousands of script errors | LIVE: `training.gd _new_foe` |

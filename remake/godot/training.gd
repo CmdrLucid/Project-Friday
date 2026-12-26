@@ -348,6 +348,7 @@ func _new_foe(base: String, kind: int, at: Vector3) -> void:
 	if n == null:
 		return
 	var seen: MeshInstance3D = n.get_meta("seen") if n.has_meta("seen") else Slime.dress(n, kind)
+	n.set_meta("seen", seen)              # stays behind as a picture when Nigel crosses the border, becomes the enemy again when he comes back: dressed once only
 	var ap := _find_player(n)
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var pop = Slime.Pop.new(kind, foes.size() + 3)
