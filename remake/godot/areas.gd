@@ -4,6 +4,7 @@ const LIST := {
 	"thieves": [[184, 226]],
 	"kerker": [[34, 50], [72, 72], [76, 76], [79, 82], [64, 64], [84, 84], [90, 93], [104, 110], [640, 640], [646, 659]],
 	"mir": [[750, 784]],
+	"verla": [[462, 462], [466, 466]],
 }
 const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
 const OUT := {}                       # outdoor rooms with a scene of their own (none since 2026-12-25)

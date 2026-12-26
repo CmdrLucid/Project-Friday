@@ -15,6 +15,7 @@ func _add_people(base: String) -> void:
 	var k := 200                          # slots of our own, behind those of the original
 	for f in data.get("fixed", []):
 		if f.has("flag") and not _flag(str(f.flag)): continue      # only from this flag of the story on (712: the sword in the well of the freed town)
+		if f.has("until") and _flag(str(f.until)): continue      # or only until then (459: the boulder before the tunnel)
 		if on_the_way and f.kind == "chest": late.append(_fix.bind(base, f, k))      # one after the other in the next passes, their pictures stand there already
 		else: _fix(base, f, k)
 		k += 1
@@ -67,7 +68,7 @@ func _fix(base: String, f: Dictionary, nr: int) -> void:
 			var holder := Node3D.new()
 			world.add_child(holder)
 			d.node = holder
-			for file in (["Switch_Square", "Switch_Square_On"] if kind == "switch" else [str(f.file)]):
+			for file in (["Switch_Round", "Switch_Round_On"] if f.has("round") else ["Switch_Square", "Switch_Square_On"] if kind == "switch" else [str(f.file)]):
 				var n := _model(base, {"file": "shrine_movers/%s.glb" % file})
 				if n == null: continue
 				holder.add_child(n)
@@ -79,7 +80,9 @@ func _fix(base: String, f: Dictionary, nr: int) -> void:
 				d.low = float(f.low)
 				d.way = -1.0
 				d.rest = 0
-				holder.visible = false
+				d.still = f.has("shown")       # 461: it hangs there for all to see and only begins to move with the switch
+				d.on = d.still
+				holder.visible = d.still
 			boards.append(d)
 
 func _update_npcs() -> void:
@@ -117,9 +120,10 @@ func _update_boards() -> void:
 				for b in boards:
 					if b.type == 89:
 						b.on = true
+						b.still = false
 						b.node.visible = true
 			continue
-		if not d.on: continue
+		if not d.on or d.still: continue
 		d.prev = d.pos
 		if d.rest > 0:
 			d.rest -= 1

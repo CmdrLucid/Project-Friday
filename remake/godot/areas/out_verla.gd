@@ -17,9 +17,10 @@ func _all_played(n: int) -> bool: return TOWNS.has(n) or n in SHIPS or super(n)
 
 # ---- the room as the story has it -----------------------------------------------------------------------------------------
 func _ship_gone() -> bool: return _flag("40.4")
-func _state_of(n: int) -> bool: return not _ship_gone() if n == 493 else super(n)
+func _state_of(n: int) -> bool: return not _ship_gone() if n == 493 else not _flag("40.0") if n == 459 else super(n)
 func _items_of(k: int) -> Array:
 	var list: Array = super(k)
+	if k == 459 and _flag("40.0"): return list.filter(func(i): return not str(i[0]).contains("Landslide_Rock"))      # the tunnel to Verla is open
 	return list.filter(func(i): return not str(i[0]).contains("Ship.glb") and not str(i[0]).contains("Dock_Crate")) if k == 493 and _ship_gone() else list
 func _cells_of(n: int, d: Dictionary) -> Dictionary:
 	var c: Dictionary = super(n, d)
@@ -169,8 +170,14 @@ func _pack() -> Dictionary:
 	if land_at.size() > 0: j.at = land_at
 	return j
 
+var twinkle_t := 0
 func _update_npcs() -> void:
 	super()
+	if number == 461 and not _flag("56.3") and talk_mode == "" and leaving == "" and walk_left == 0 and grounded:      # CSA_0149: Friday knows the wood, her home is near
+		twinkle_t += 1
+		if twinkle_t > 70:
+			_set_flag("56.3")
+			_tells(["0849"], {})
 	if her_t >= 0 and talk_mode == "":
 		her_t += 1
 		if her_t > 50:
