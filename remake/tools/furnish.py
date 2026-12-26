@@ -13,6 +13,7 @@ from town_rooms_data import R as ROOMS
 import castle_rooms_data as castle      # Mercator castle: rooms of any outline, several floors
 ROOMS = {**ROOMS, **castle.R}
 ROM = os.environ.get("R_ROM") or os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md"); ROMB = open(ROM, "rb").read(); w16 = lambda a: ROMB[a] << 8 | ROMB[a + 1]; OUT = os.path.join(HERE, "..", "godot", "rooms"); _c = {}
+LATER = {**castle.LATER, **{n: [("40.0", n + 1)] for n in (713, 715, 717, 719, 722, 724)}}      # Verla: the freed town (table $00A3D8)
 T = {  # name: (room, x0, y0, x1, y1 in the picture, model, how)   how: W / N = on that wall, T = stands on something, F = on the floor
  "note_N": (616, 144, 67, 152, 78, "massan_deco/Paper_Note", "N"), "note_W": (616, 56, 67, 64, 78, "massan_deco/Paper_Note", "W"), "big_N": (668, 281, 121, 295, 142, "room_things/Note_Framed", "N"), "big_W": (668, 153, 146, 167, 166, "room_things/Note_Framed", "W"),
  "red_W": (695, 73, 82, 87, 102, "room_things/Note_Framed_Red", "W"), "red_N": (615, 184, 82, 199, 102, "room_things/Note_Framed_Red", "N"), "vent_W": (616, 72, 50, 88, 64, "room_things/Vent_Strip", "W"), "vent_N": (616, 104, 41, 120, 56, "room_things/Vent_Strip", "N"),
@@ -41,7 +42,7 @@ WIDE.update(Table_Laid=64, Wardrobe=32); HALL.update(Table_Laid=("town_furniture
 SAYS = {672: {0: ["0352", "0353"]}, 676: {0: ["05AA"]}, 694: {0: ["05E0"]}}      # speakers whose script starts a small game (balls, training, tidying jars): the games are not built yet, they say what fits without one
 YAW = {"S": 0, "E": 90, "N": 180, "W": 270}
 WARE = {192: ("ekeeke", "massan_items/EkeEke", .85), 201: ("steel_breast", "steel_breast/Steel_Breast", 1), 209: ("awakening", "massan_items/Book_Awakening", 1), 210: ("detox_grass", "room_things/Detox_Grass", .85), 211: ("gaia_statue", "room_things/Gaia_Statue", .8), 212: ("golden_statue", "room_things/Golden_Statue", .75),
-        225: ("detox", "massan_items/Book_Detox", 1), 226: ("anticurse", "massan_items/Book_AntiCurse", 1), 227: ("record", "massan_items/Book_Record", 1), 229: ("register", "massan_items/Hotel_Register", 1), 230: ("map", "massan_items/Island_Map", 1), 254: ("life_stock", "massan_items/Life_Stock", .85)}
+        225: ("detox", "massan_items/Book_Detox", 1), 226: ("anticurse", "massan_items/Book_AntiCurse", 1), 227: ("record", "massan_items/Book_Record", 1), 229: ("register", "massan_items/Hotel_Register", 1), 230: ("map", "massan_items/Island_Map", 1), 237: ("dahl", "room_things/Dahl", .85), 254: ("life_stock", "massan_items/Life_Stock", .85)}
 BOOK = {209: "awake", 225: "detox", 226: "curse", 227: "record"}
 PEOPLE = dict(outdoor_room.PEOPLE); PEOPLE.update({16: ("priest/Priest.glb", 32), 51: ("castle_folk/Shopkeeper.glb", 33), 52: ("castle_folk/Dexter.glb", 34), 110: ("castle_folk/Arthur.glb", 34), 133: ("castle_folk/Zak.glb", 38), 112: ("duke/Duke.glb", 34), 109: ("townsfolk/Man_Brown.glb", 32), 41: ("monsters/Skeleton_White.glb", 32), 4: ("orc/Orc_yellow.glb", 31)})
 
@@ -168,16 +169,20 @@ def furnish(n):
         J["arrive"] = {("dun%d" % w["dun"] if "dun" in w else "room%d%s" % (w["room"], "b" if w.get("twin") else "")): {"at": [8 * int(w["at"][0] // 8), 8 * int(w["at"][1] // 8)], "z": w["z"], "dir": list(w["dir"]), "passes": 16} for w in d["ways"]}
         if "in" not in J: J["in"] = next(iter(J["arrive"].values()))
     cells = pic(n)[3]; wares, chests, lifts = folk_in(n, J, cells, beds, base)
-    if n in castle.LATER:                                    # who is there once the story has gone on
+    if n in LATER:                                    # who is there once the story has gone on
         J["later"] = []
-        for flag, m in castle.LATER[n]:
-            K = {"inner": J["inner"]}; folk_in(m, K, cells, beds, base); J["later"].append({"flag": flag, "room": m, "people": K["people"], "talk": {str(d_): {k: v for k, v in e_.items() if k in ("lines", "yes", "no") and v} for d_, e_ in room_talk.read(ROMB, n).items() if e_["lines"]}})      # the speakers are numbered through all versions of a room
+        for flag, m in LATER[n]:
+            K = {"inner": J["inner"]}; more = folk_in(m, K, cells, beds, base)[0]; wares += [(t, dict(o, when=flag)) for t, o in more if t not in [q[0] for q in wares]]; J["later"].append({"flag": flag, "room": m, "people": K["people"], "talk": {str(d_): {k: v for k, v in e_.items() if k in ("lines", "yes", "no") and v} for d_, e_ in room_talk.read(ROMB, n).items() if e_["lines"]}})      # the speakers are numbered through all versions of a room
     if "fall" in d: J["fall"] = d["fall"]; J["hole"] = d["hole"]                          # RoomFallDestination $00A1A8: 626 -> 625 -> 612, through the shaft of the lighthouse
     if "view" in d: J["view"] = dict(d["view"])
     if "still" in d or d.get("menagerie"): J["still"] = d.get("still", .5)
     if d["style"] == "open": J["shell"] = ""; J["open"] = True
     ce = [(k[0], k[1]) for k, v in cells.items() if v["ft"] == 0x0E]
     if wares: shop(n, J, wares, ce, d)
+    if n == 719:             # the keeper of Verla is ill as long as the town is taken (every line of his asks for flag 40.0, code $025EA0 on), afterwards he is well and grateful
+        sale = lambda q: {"sale": dict(zip(("show", "ask", "yes", "poor", "no"), q[0])), "map": {"show": q[1], "ask": q[2], "yes": [], "poor": [], "no": []}}
+        J["shop"].update(hello=["00CC", "00CD", "00CE"], bye=["00CF"], thief=["00D6"], deals=sale(((["00D0"], ["00D1"], ["00D2"], ["00D3", "00D4"], ["00D5"]), ["00D7"], ["00D8"])))
+        J["later"][0]["shop"] = dict(hello=["00D9"], bye=["00DA"], thief=["00E0"], deals=sale(((["00DB"], ["00DC"], ["00DD"], ["00DE"], ["00DF"]), ["00E1"], ["00E2"])))
     if chests:
         first = ROMB[0x9E78E + n]; J["chests"] = [{"item": {0: "ekeeke", 62: "life_stock"}.get(ROMB[0x9EABE + first + i], "ekeeke"), "x": q[0], "y": q[1], "z": q[2], "yaw": q[3]} for i, q in enumerate(chests)]; J.setdefault("solid", []); J["solid"] += [[int(q[0] // 16), int(q[1] // 16), 14 + q[2]] for q in chests]
     if lifts: J["lift"] = lifts

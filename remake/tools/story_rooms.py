@@ -17,9 +17,13 @@ ACTORS = {424: [0], 425: [0, 2, 3, 4], 592: [8], 601: range(9), 602: [0, 1, 2, 3
 VERSIONS = {630: [631, 632], 633: [634, 635], 641: [642, 643, 644]}; BASE = {v: r for r, V in VERSIONS.items() for v in V}
 OUT_NEW = {454, 475, 638} | set(VERSIONS) | set(BASE)
 for r_ in [454, 475, 638] + list(VERSIONS) + list(BASE): ACTORS[r_] = [8, 10] if r_ == 475 else range(16)
-PLAYED = [454, 475, 638] + list(VERSIONS) + list(BASE) + [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685]      # people come and go here
-ROOMS = sorted(set(PLAYED) | {180, 28} | {int(re.search(r"(\d+)\.json", f)[1]) for f in glob.glob(os.path.join(HERE, "..", "godot", "rooms", "room*.json")) + glob.glob(LOCAL + "out*.json")})
-ACTS = {13, 41} | set(range(56, 102))      # scenes the remake has: the landslide; Madame Yard's, the castle and its banquet (godot/castle.gd)
+# area verla (lib/areas/verla.md): the pier of Mercator with the ship (493: 494 once the lighthouse is lit again, 496 without the ship), the ship on its way (497, 495), Verla under the soldiers / freed (711 / 712), the shore
+_V = {493: [494, 496], 711: [712]}; VERSIONS.update(_V); _B = {v: r for r, V in _V.items() for v in V}; BASE.update(_B); OUT_NEW |= set(_V) | set(_B) | {495, 497}
+_H = {n + 1: n for n in (713, 715, 717, 719, 722, 724)}; BASE.update(_H); ACTORS[723] = range(3)      # its houses once the town is free; 723: the present for him
+for r_ in [495, 497] + list(_V) + list(_B): ACTORS[r_] = range(16)
+PLAYED = [454, 475, 638, 495, 497, 723] + list(VERSIONS) + list(BASE) + [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685]      # people come and go here
+ROOMS = sorted(set(PLAYED) | set(_H) | {180, 28} | {int(re.search(r"(\d+)\.json", f)[1]) for f in glob.glob(os.path.join(HERE, "..", "godot", "rooms", "room*.json")) + glob.glob(LOCAL + "out*.json")})
+ACTS = {13, 41, 209, 210, 221, 223} | set(range(56, 102))      # scenes the remake has: the voyage to Verla (209, 210), the girl there (223); the landslide; Madame Yard's, the castle and its banquet (godot/castle.gd)
 ACT = 13                                                                       # the one scene that begins with a talk (449, the landslide)
 
 def stages():
@@ -46,7 +50,7 @@ def main():
             q = {str(k): c for k, c in ((k, clean(v)) for k, v in room_talk.variants(D.rom, BASE.get(r, r), st).items()) if c and k not in own}
             if q != last: talk[str(st)] = q; last = q
         if r not in PLAYED and r not in (180, 28) and len(talk) < 2 and not any("alt" in v for q in talk.values() for v in q.values()): continue      # always the same words
-        T = [t for t in D.things(r) if r not in OUT_NEW or t["type"] not in (192, 169, 75, 18, 41, 120)] if r in PLAYED else []      # 192: the wares of the merchant at the harbour, still missing
+        T = [t for t in D.things(r) if r not in OUT_NEW or t["type"] not in (192, 169, 75, 18, 41, 120, 22, 101)] if r in PLAYED else []      # 192: the wares of the merchant at the harbour, still missing
         o[str(r)] = dict(things=[t for t in T if t["i"] in ACTORS.get(r, [])], hide=D.rules(r)[0] if r in PLAYED else [], spots={str(t["i"]): [t["x"], t["y"]] for t in T}, talk=talk)
     o["stages"] = stages(); p = LOCAL + ("story_%s.json" % area if area else "story.json"); json.dump(o, open(p, "w")); print("story_rooms: %d rooms, %d stages -> %s (%d KB)" % (len(o) - 1, len(o["stages"]), p, os.path.getsize(p) // 1024))
 if __name__ == "__main__": main()

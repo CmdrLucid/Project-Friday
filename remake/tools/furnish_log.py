@@ -28,6 +28,9 @@ ROOMS = {
          P(D + "Flask_Blue", 69.5, 37, 16.1), P(D + "Glass_Ball", 76.5, 44, 16.1), P(D + "Wooden_Figure", 82, 40.5, 16.1, 25), P(D + "Flower_Vase", 89, 38, 16.1, 70)],
       rope=dict(W=(40, 56, 120), N=(72, 120, 136)), W=[("Paper_Note", 68.6, 28.2), ("Spear_Short", 101, 34.1, .7), ("Shield_Round", 90, 34.1), ("Mask", 119.5, 29.7), ("Spear_Short", 133, 0)],
       N=[("Fringe_Hanging", 53, 39), ("Paper_Note", 85.5, 44.6), ("Painted_Cloth", 103.8, 32), ("Paper_Note", 140, 24.5), ("Mask", 117, .5)]),
+ 499: dict(title="The fisherman's hut", town=468, stage=None, inner=(48, 48, 160, 160), door=("S", 112, 128), windows=[], fire=[128, 10, 112],
+      F=[P(H + "Straw_Bed", 64.5, 72), P(H + "Shelf_Tall", 104, 56.4), P(H + "Jar", 137, 58, yaw=20), P(H + "Fire_Pit", 128, 112, .5), P(D + "Bowl", 128, 112, 9.5), P(D + "Flask_Blue", 98, 55, 48.1), P(D + "Flask_Blue", 118, 57, 48.1)],
+      rope=dict(W=(56, 72, 88), N=(64, 88, 152)), W=[("Hanging_Fern", 64, 30), ("Hanging_Fern", 82, 28), ("Spear_Short", 127, 14), ("Spear_Short", 134, 14)], N=[("Spear_Short", 151, 14), ("Spear_Short", 157, 14)]),
 }
 TITLE = {607: "The church of Gumi", 608: "The inn of Gumi", 609: "The inn of Gumi, upstairs"}
 
@@ -38,7 +41,7 @@ def write(n, J):
     open(os.path.join(F.OUT, "room%d.json" % n), "w").write(s[:-2] + ',\n "pieces": [\n' + ",\n".join("  " + json.dumps(p) for p in J["pieces"]) + "]\n}\n")
 def own(n):
     d = ROOMS[n]; X0, Y0, X1, Y1 = d["inner"]; s, a, b = d["door"]; m = (a + b) / 2
-    J = {"note": "made by tools/furnish_log.py and the user's ROM; do not edit by hand", "title": d["title"], "shell": "massan_rooms/Room%d" % n, "inner": list(d["inner"]), "town": 601, "windows": d["windows"],
+    J = {"note": "made by tools/furnish_log.py and the user's ROM; do not edit by hand", "title": d["title"], "shell": "massan_rooms/Room%d" % n, "inner": list(d["inner"]), "town": d.get("town", 601), "windows": d["windows"],
          "out": {"rect": [X1 + 10, a - 2, 30, b - a + 4] if s == "E" else [a - 2, Y1 + 10, b - a + 4, 30], "dir": [1, 0] if s == "E" else [0, 1], "scene": "res://route.tscn"},
          "in": {"at": [X1 + 24, m] if s == "E" else [m, Y1 + 24], "dir": [-1, 0] if s == "E" else [0, -1], "passes": 24}}
     for k in ("fire", "ladder", "take"):
@@ -60,7 +63,7 @@ def inn_church(n):
     return J
 def furnish(n):
     J = own(n) if n in ROOMS else inn_church(n); old = J.pop("shop", None); cells = F.pic(n)[3]; base = int(J.get("lower", 0)) // 16
-    wares, chests, lifts = F.folk_in(n, J, cells, (), base, STAGE); solid = [list(q) for q in J.get("solid", [])] if n in ROOMS else []
+    wares, chests, lifts = F.folk_in(n, J, cells, (), base, ROOMS.get(n, {}).get("stage", STAGE)); solid = [list(q) for q in J.get("solid", [])] if n in ROOMS else []
     if wares:
         ce = [(k[0], k[1]) for k, v in cells.items() if v["ft"] == 0x0E]; F.shop(n, J, wares, ce, {}); S = J["shop"]
         if old:                          # the places on the benches as set by hand in Massan

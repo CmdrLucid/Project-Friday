@@ -12,7 +12,7 @@ const VERSIONS := {630: [[632, "32.5"], [631, "20.0"]], 633: [[635, "32.5"], [63
 func _chapter(n: int) -> int:
 	for v in VERSIONS.get(n, []): if _flag(v[1]) and not _story_of(v[0]).is_empty(): return v[0]
 	return super(n)
-func _all_played(n: int) -> bool: return not _story_of(n).is_empty() and (VERSIONS.has(n) or n in [454, 638])
+func _all_played(n: int) -> bool: return not _story_of(n).is_empty() and (VERSIONS.has(n) or n in [454, 638]) or super(n)
 
 # ---- what is said, and what comes after it ------------------------------------------------------------------------------
 var then_do := Callable()
