@@ -45,6 +45,7 @@ func _fix(base: String, f: Dictionary, nr: int) -> void:
 			d.node = Node3D.new()             # its picture stands in the land for good (items of the room), to be seen from the rooms before and behind
 			world.add_child(d.node)
 			d.fly = true
+			if kind != "spikes": d.step = 8.5      # a stone half a step higher than the one beside it: he walks up, no jump round the corner (user 2026-12-26, 430)
 			d.type = {"stone": 21, "glide": 89, "spikes": 73}[kind]
 			if kind == "stone": return
 			d.to = Vector3(f.to[0], f.to[1], f.to[2]) if kind == "glide" else Vector3(p.x, p.y, float(f.low))

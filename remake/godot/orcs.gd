@@ -312,6 +312,7 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 				d.wait = 4
 		"Attack":
 			var at := ceilf(BLOW_AT / ORC_RATE)
+			if d.f == maxf(1.0, at - 7.0): _play("sword")      # as the other weapons: the swing, not the sound of landing
 			if d.f < TURN_UNTIL / ORC_RATE:
 				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.2)
 			if d.get("with", "") == "step" and d.f < at + 4.0:
@@ -322,7 +323,6 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 			if d.f == at:
 				impact.dust(Vector3(d.pos.x + sin(d.face) * 26.0 - ORIGIN.x, FLOOR + float(d.get("floor", 0.0)), d.pos.y + cos(d.face) * 26.0 - ORIGIN.y))
 				_blow(0, 0.03, 0.2, 0.4, 0.1)
-				_play("land")
 				if dodge_since <= NARROW and _in_blow(d, dodge_at):
 					_narrow(d)                    # he rolled out of the place the axe now hits
 				if _in_blow(d, pos):
