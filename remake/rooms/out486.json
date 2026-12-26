@@ -3193,7 +3193,8 @@
     ["thieves_things/Dark_Mouth.glb",728,271,160,180,1.1],
     ["destel_things/Nole_Arcade.glb",0,0,0,0,1],
     ["destel_things/Nole_Wall.glb",0,0,0,0,1],
-    ["destel_things/Nole_Stage.glb",0,0,0,0,1]
+    ["destel_things/Nole_Stage.glb",0,0,0,0,1],
+    ["massan_angel/Angel_Statue.glb",696,536,32.6,90,1]
   ],
   "exits": [
     {"to":485,"at":[304.0,958],"dir":[0,-1],"zone":[284.0,950,40,60],"z":240},
@@ -3213,6 +3214,7 @@
   "bridge": [],
   "extra_cells": [],
   "fixed": [
+    {"kind":"statue","at":[696,536,32],"half":8,"tall":48},
     {"kind":"chest","at":[304,384,240],"dir":3,"content":62,"nr":152},
     {"kind":"chest","at":[648,304,160],"dir":0,"content":0,"nr":153},
     {"kind":"chest","at":[680,304,160],"dir":0,"content":20,"nr":154}
