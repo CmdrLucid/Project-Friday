@@ -380,8 +380,8 @@ def main(name):
             if known[q] and not wall[q] and kind[q] == "d" and 8 < abs(hc[q] - hc[y, x]) < 17 and core[(x + x0, y + y0)][3] not in (31, 32): ramp[y, x] = ramp[q] = True
     ramp = ND.binary_dilation(ramp, np.ones((3, 3)), iterations=1) & ~(L_.thing | L_.stone).reshape(H, K, W, K).any((1, 3)); hi_, lo_ = ND.maximum_filter(np.where(known & ~wall, hc, -1e9), 3), ND.minimum_filter(np.where(known & ~wall, hc, 1e9), 3); ramp &= hi_ - lo_ < 17
     for y, x in np.argwhere(ramp) if NARROW else ():      # a way right under a high wall keeps its steps: smoothed, the wall would come down over it (505, 508: he hung there)
-        v = core.get((x + x0, y + y0)); w_ = (slice(max(0, y - 1), y + 2), slice(max(0, x - 1), x + 2))
-        if v and v[3] in NARROW and np.where(known[w_] & wall[w_], hc[w_], -1e9).max() > hc[y, x] + 40: ramp[y, x] = False
+        v = core.get((x + x0, y + y0)); w_ = (slice(max(0, y - 2), y + 3), slice(max(0, x - 2), x + 3)); l_ = (slice(max(0, y - 1), y + 2), slice(max(0, x - 1), x + 2))
+        if v and v[3] in NARROW and (np.where(known[w_] & wall[w_], hc[w_], -1e9).max() > hc[y, x] + 40 or np.where(known[l_], hc[l_], 1e9).min() < hc[y, x] - 40): ramp[y, x] = False
     r_ = np.clip(1.7 * ND.gaussian_filter(big(ramp), 2.2), 0, 1); hr = ND.gaussian_filter(np.where(np.abs(h - ND.gaussian_filter(h, 5)) < 14, h, ND.gaussian_filter(h, 5)), 4.2); h = h * (1 - r_) + hr * r_; gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); print("landscape: ramps on the ways: %d cells" % ramp.sum())
     # ---- plants: those of the rooms on their cells, ours in woods and as single trees; positions in world units
     plants = {"pine": [], "shrub": [], "rock": []}
