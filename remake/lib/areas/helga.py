@@ -2,7 +2,7 @@
 Holes of the map (word $4000: blocked at every height) are shafts one looks down but cannot fall into: kind o, blocked; pits that lead down on a lift: kind o, floor type 7.  In 801 water stands there."""
 STEP = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}; DOOR = {1: "N", 2: "E", 3: "S", 4: "W"}
 CLIMB = {785: 786, 787: 785, 792: 787, 797: 792}      # RoomClimbDestination $00A35A
-BOX = {785: (4, 4, 17, 16), 786: (4, 4, 17, 16), 787: (4, 4, 17, 16), 792: (4, 4, 17, 16), 797: (8, 6, 12, 12), 801: (5, 5, 10, 18), 802: (7, 7, 14, 14), 479: (8, 10, 16, 14)}
+BOX = {785: (4, 4, 16, 16), 786: (4, 4, 16, 16), 787: (4, 4, 16, 16), 792: (4, 4, 16, 16), 797: (8, 6, 12, 12), 801: (5, 5, 10, 18), 802: (7, 7, 14, 14), 479: (8, 10, 16, 14)}
 TOP = {793: 176, 794: 176, 795: 176, 796: 176, 786: 136, 798: 144, 799: 144, 800: 144, 801: 144, 797: 88, 479: 176}
 def read(n, out, R, D):
     C = {k: dict(c) for k, c in R["cells"].items()}; conns = [c for c in D.roomgraph.read(D.rom)["conns"] if n in (c["r1"], c["r2"])]; full = C
@@ -36,6 +36,6 @@ def read(n, out, R, D):
             if not any(o["to"] == to and o["cells"] == e["cells"] for o in E): E.append(e)
     top = TOP.get(n, 120); runs = [[s, l, a, b, top, 0, 0, "B", s] for s, l, a, b in (("N", y0, x0, x0 + nx), ("W", x0, y0, y0 + ny), ("S", y0 + ny, x0, x0 + nx), ("E", x0 + nx, y0, y0 + ny))]
     candles = [("N", 4, x + .5, 100, "N") for x in (5, 9, 13, 17)] + [("W", 4, y + .5, 100, "W") for y in (5, 9, 13, 17)] if n == 786 else []
-    if n == 479: runs = []; kinds = {k: "s" for k in kinds}
+    if n == 479: runs = [["N", 10, 8, 16, 176, 0, 0, "L", "N"], ["W", 8, 10, 24, 176, 0, 0, "L", "W"], ["S", 24, 8, 24, 72, 0, 0, "L", "S"], ["E", 16, 10, 21, 128, 0, 0, "L", "E"], ["E", 24, 21, 24, 72, 0, 0, "L", "E2"]]; kinds = {k: "s" for k in kinds}
     out.update(box=[x0, y0, nx, ny, {479: 128, 786: 64, 797: 80}.get(n, 112)], cells=[[x, y, c["h"], int(bool(c["blk"])), c["ft"], kinds[(x, y)]] for (x, y), c in sorted(reg.items())], exits=E, runs=runs, ladders=[], pads=[], decor=[], level=level, candles=candles, green=True, climb=CLIMB.get(n, -1), unlock=[], helga=True)
-    if n in (788, 789, 790, 791): out["style"] = "nole"
+    out["style"] = "cave"                                      # the arches in the doorways: green rock (godot/marks.gd)

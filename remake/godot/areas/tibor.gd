@@ -209,7 +209,7 @@ func _exits() -> void:
 
 func _lift_up() -> bool:                    # on a lift, higher than the walls of the room (g_RoomMaxHeight), over a cell of the elevator's kind: the room above
 	var to := int(data.get("climb", -1))
-	if to < 0 or leaving != "" or walk_left > 0 or pos.z <= float(data.box[4]) or floor_kind.get(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)), 0) != ELEVATOR: return false
+	if to < 0 or leaving != "" or walk_left > 0 or pos.z <= float(data.box[4]) or not floor_kind.get(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)), 0) in [7, ELEVATOR]: return false      # HandleFloorPit goes on into the elevator
 	if not things.any(func(d): return d.on and d.type == 76 and _rides(d)): return false
 	rises = true
 	to_dun = to

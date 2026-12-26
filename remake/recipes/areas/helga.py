@@ -24,7 +24,7 @@ def down(P, D):              # where the stairs go on under the floor: a dark mo
         p = [V3((q[0][0] + d[0], -(q[0][1] + d[1]), z)), V3((q[1][0] + d[0], -(q[1][1] + d[1]), z)), V3((q[1][0] + d[0], -(q[1][1] + d[1]), z + 27)), V3((q[0][0] + d[0], -(q[0][1] + d[1]), z + 27))]; P.face(p, [(0, 0), (1, 0), (1, 1), (0, 1)], v); P.face(p[::-1], [(0, 0), (1, 0), (1, 1), (0, 1)], v)
 
 # ---- 479 -------------------------------------------------------------------------------------------------------------------------------------------------------------
-def logwood(P, k=0): c = ((150, 62, 112), (126, 48, 94), (170, 80, 130), (96, 34, 72))[k]; return own(P, "hg_log_%d" % k, lambda: G.wood("hg_log_%d" % k, c, 3, 51 + k, 256, .75, 1.3))
+def logwood(P, k=0): c = ((124, 60, 94), (102, 46, 76), (142, 76, 110), (76, 32, 56))[k]; return own(P, "hg_log_%d" % k, lambda: G.wood("hg_log_%d" % k, c, 3, 51 + k, 256, .75, 1.3))
 def cut(P):
     def make(): n = 64; y, x = np.mgrid[0:n, 0:n] / n - .5; r = np.hypot(x, y) * 2; return G.material("hg_ends", np.array((178., 92, 136)) * (1 - .24 * (np.sin(r * 16) > .1) - .45 * (r > .86))[..., None], .85)
     return own(P, "hg_ends", make)
@@ -53,7 +53,7 @@ def logs(P, M, L, z0, z1, g, holes=()):      # a wall: logs one on the other, po
     s = logwood(P, 1); pole(P, M @ V3((-2, -.6, z1 - 3.6)), M @ V3((L + 2, -.6, z1 - 3.6)), 5.0, s, 12); [disc(P, M @ Matrix.Translation((x, -.6, z1 - 3.6)) @ Rz(a), (0, 0, 0), 4.8, cut(P)) for x, a in ((-2.05, -math.pi / 2), (L + 2.05, math.pi / 2))]
 def cellar(g):
     D, H, save, rects, edges = (g[k] for k in ("D", "H", "save", "rects", "edges")); r = np.random.default_rng(479); P = Piece("Dun479_Floor", 479); s = red(P); furniture = {(x, 10) for x in range(10, 16)} | {(14, y) for y in (15, 16, 17)} | {(15, y) for y in (15, 16, 17)}
-    step = {(x, y) for x in (8, 9) for y in range(10, 15)} | {(x, y) for x in range(9, 13) for y in (21, 22)}; F = {c: (3 if c in furniture and c[1] == 10 or c in furniture else H[c]) for c in H if c not in step and not (c[1] == 20 and c[0] > 15)}; F.update({c: 0 for c in step if c[1] > 20}); F.update({c: 3 for c in step if c[1] < 15})
+    step = {(x, y) for x in (8, 9) for y in range(10, 15)} | {(x, y) for x in range(10, 14) for y in (21, 22)}; F = {c: (3 if c in furniture and c[1] == 10 or c in furniture else H[c]) for c in H if c not in step and not (c[1] == 20 and c[0] > 15)}; F.update({c: 0 for c in step if c[1] > 20}); F.update({c: 3 for c in step if c[1] < 15})
     for h in sorted(set(F.values())): C.sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects({c for c in F if F[c] == h})], 16.0 * h, s, 64.0)
     e = plain(P, "hg_dark", (30, 10, 18), .95, 0, .1, 52)
     for o, a, n, zb in edges({c for c in F if F[c] == 3}, lambda c, q: None if q in F and F[q] >= 3 or q in F and q[1] > 20 else -30.0): M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); P.face([M @ V3(q) for q in ((0, 0, zb), (n, 0, zb), (n, 0, 48), (0, 0, 48))], [(0, 0), (1, 0), (1, 1), (0, 1)], e)
@@ -70,7 +70,7 @@ def cellar(g):
             for y in (y0 + 2, y1 - 2): pole(P, V3((x, -y, low)), V3((x, -y, z - 3)), 1.7, logwood(P, 1), 8)
         for k in range(int((z - 6 - low) / 6)): zz = low + 3 + 6 * k; P.box(x0 + 2, x1 - 2, -y1 + 1.2, -y1 + 2.4, zz, zz + 3.2, .5, logwood(P, 3), "x", 32); P.box(x1 - 2.4, x1 - 1.2, -y1 + 2, -y0 - 2, zz, zz + 3.2, .5, logwood(P, 3), "y", 32)
     for i, h in enumerate((8, 7, 6, 5, 4)): treads((128, 160 + 16 * i, 160, 176 + 16 * i), 16.0 * h, "x", 48)
-    for x, h in ((144, 2), (160, 2), (176, 1), (192, 1)): treads((x, 336, x + 16, 368), 16.0 * h, "y", 0)
+    for x, h in ((160, 2), (176, 2), (192, 1), (208, 1)): treads((x, 336, x + 16, 368), 16.0 * h, "y", 0)
     # table of boards (14 .. 15, 15 .. 17), 32 high
     tb = own(P, "hg_table", lambda: G.wood("hg_table", (188, 72, 26), 4, 57, 512, .6, 1.2)); P.box(225, 255, -287, -241, 48, 77, .6, logwood(P, 1), "x", 32); [P.box(224 + 8 * i + .2, 232 + 8 * i - .2, -288, -240, 77, 80, .6, tb, "y", 32, off=(i / 4, 0)) for i in range(4)]; [P.box(224.4, 255.6, -287.4, -240.6, 48 + 7 * k, 48 + 7 * k + .8, .2, C.void(P), "x", 32) for k in range(1, 4)]
     # retaining wall between the two floors, with its beam (as drawn it is the north wall of the lower way)
