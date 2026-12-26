@@ -2,7 +2,7 @@ extends RefCounted
 # What the enemies of the original can do beside walking and striking (EnemyAI_* read and watched frame by frame in the running original, 2026-12-26; user: 'mach die offenen Punkte').  g = the place (route.gd), d = the enemy.
 #   Block          knights: only while Nigel strikes, the blade across, nothing hurts them (EnemyAI_Knight1 $1A6EE4 state $22)
 #   Unwind Heap Rise   mummies fall into a heap of bandages, lie in wait and wind themselves up again when he is within 48 (EnemyAI_Mummy1 $1A7B0E state $22)
-#   Grab           mummies: arms round him, a quarter of a heart every 40 passes there as long as he stays before them (state $24)
+#   Grab           mummies: a quarter of a heart every 40 passes there as long as he stays before them (state $24, no pose of its own); the arms round him are OURS (user 2026-12-26: 'lass mal, find ich ggf. gut')
 #   Guard Dodge    unicorns: sway three or four cells away while he looks at them; jump back from his stroke (EnemyAI_Unicorn1 $1A8B3E states $20 $22)
 #   Pounce OnHead  chests with a mouth jump on his head and bite, a heart every 30 passes there, until he walks out from under them (EnemyAI_Mimic1 $1A9B52 states $21 $23)
 #   Vanish Hidden Appear  spectres go out of sight, come up to him and are there again;  Cast: a shot (EnemyAI_Spectre1 $1AD352)
