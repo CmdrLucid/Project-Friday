@@ -46,6 +46,7 @@ def furnish(n):
         if old: S["counter"] = old["counter"]
     if chests:
         first = F.ROMB[0x9E78E + n]; J["chests"] = [{"item": {0: "ekeeke", 62: "life_stock"}[F.ROMB[0x9EABE + first + i]], "x": q[0], "y": q[1], "z": q[2], "yaw": q[3]} for i, q in enumerate(chests)]; solid += [[int(q[0] // 16), int(q[1] // 16), 14 + q[2]] for q in chests]
+    if n == 729: J["people"][0]["y"] = 280      # in the original he steps to this place now and then, only then one gets past him to the chest (over the counter); here he stands there
     if lifts: J["lift"] = lifts
     if solid: J["solid"] = solid
     L.write(n, J); print("room %d %-30s %3d pieces, %d people, %d lines, %d wares, %d chests" % (n, J["title"], len(J["pieces"]), len(J["people"]), len(J["talk"]), len(wares), len(chests)))
