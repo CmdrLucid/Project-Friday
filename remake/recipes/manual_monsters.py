@@ -225,14 +225,8 @@ def skeleton(name, b, bl, bd, brass, brassl, glow):
         curved(at, w, 15.5, 1.95, 8.4, 'd4d8de', '8e949c')
     r = finish(name, 'monsters', sword, dict(Shield='Fore.L', Jaw='Head'), {'Body': .8}, None, neck=(22.4, 1.5), wmetal={'Metal_': (.6, .3)}, blade=(0, 1, 0), arms_in=0.)
     mv = Moves(r, .22, ((-1.6, -5.4, -4.2), (-.15, -.30, 1), (-.8, .7, -.4)), 1.3, .2, 1.0, .35, l=tuple(r.L0['.L']+V((-1.4, -5.6, 5.0))), edge=(0, -1, .1), wide=.8, low=.9, head=-.05)
-    # the thrust of the original (EnemyAI_Skeleton1 $1A937A state $22, pose $300): out of nowhere, arm and sabre in one line, the shield side far behind (user 2026-12-26: 'ihren ploetzlichen Ausfallschritt')
-    fl = r.BASE['fl']; fr = r.BASE['fr']; F = (fl[0]+.3, fl[1]-6.6, 0, 0, 0); B_ = (fr[0]-.2, fr[1]+3.4, 0, -.2, 0); OUT = dict(g=(.6, -9.9, -1.9), d=(.05, -.90, .43), rp=(-.8, .3, -.6), chest=(.42, 0, .46), hip=(0, -2.6, -3.3), fl=F, fr=B_, edge=(.1, .5, -1), head=(-.34, 0, -.36), l=tuple(mv.l+V((1.6, 4.6, 1.4))))
-    lunge = mv.keys('Lunge', [(0, {}, 's'), (7, dict(g=(-1.6, -3.6, -6.4), d=(.05, -.80, .60), chest=(.10, 0, -.34), hip=(0, 1.3, -1.5), edge=(.1, .2, -1), head=(-.04, 0, .24), l=tuple(mv.l+V((-.6, -1.2, 1.6)))), 's'), (13, OUT, 'i'), (30, dict(OUT, hip=(0, -3.7, -3.1)), 's'), (48, {}, 's')])
-    mv.run([slash(mv, 1.), lunge, mv.hit()], (20, 31), marks=dict(hit_at=31/60)); blade_check(r); blade_check(r, 'Walk', 20); blade_check(r, 'Attack', 22); blade_check(r, 'Lunge', 13)
-    for f in (0, 4, 7, 10, 13, 20, 30, 40):                # wrist: forearm against hand and against the blade
-        r.show('Lunge', f+1); bpy.context.view_layer.update(); q = {n: r.rig.pose.bones[n].matrix@r.rig.data.bones[n].matrix_local.inverted() for n in ('Fore.R', 'Hand.R', 'Weapon')}
-        S, E, W = r.arm['.R']; a = (q['Fore.R'].to_3x3()@(W-E)).normalized(); h = (q['Hand.R'].to_3x3()@info['hands']['.R'][0]).normalized(); b = (q['Weapon'].to_3x3()@r.hands['.R'][1]).normalized()
-        print('WRIST', f, 'hand off the forearm %.0f, blade off the forearm %.0f' % (degrees(a.angle(h)), degrees(a.angle(b))), flush=True)
+    lunge = thrust(mv); mv.run([slash(mv, 1.), lunge, mv.hit()], (20, 31), marks=dict(hit_at=31/60)); blade_check(r); blade_check(r, 'Walk', 20); blade_check(r, 'Attack', 22); blade_check(r, 'Lunge', 13)
+    wrist(r, 'Lunge', (0, 4, 7, 10, 13, 20, 30, 40))
 
 
 # ---- GIANT = 'Cyclops' of the manual (types 57 to 59): bent so far that the bald egg of a head hangs before the breast, shoulders above it, long pointed ears, wound shins, cuffs with spikes, loincloth, great wooden club -------------------
@@ -465,4 +459,5 @@ def knight(name, g, gl, gd, gdd, crest, crestl, sash, cape=None):
     mv = Moves(r, .04, ((8.0, -7.9, -4.8), (.40, .05, .91), (-1, .5, -.4)), 1.2, .8, .8, .42, lambda m, c, f: second(r, m, -3.3, lean=.70), edge=(1, -.35, -.4), wide=.9, low=1.0)
     A = mv.keys('Attack', [(0, {}, 's'), (9, dict(g=(6.4, -9.0, 1.6), d=(.12, -.05, .98), chest=(-.04, 0, .03), hip=(-.1, .5, -1.1), edge=(.5, -.8, 0)), 's'), (18, dict(g=(4.4, -6.2, 8.0), d=(-.38, .42, .82), rp=(-1, 0, .1), chest=(-.14, 0, .06), hip=(-.2, 1.0, -1.2), edge=(0, -.8, .6)), 's'), (26, dict(g=(4.4, -5.6, 8.8), d=(-.38, .55, .74), rp=(-1, 0, .1), chest=(-.18, 0, .08), hip=(-.2, 1.3, -1.3), edge=(0, -.7, .7)), 's'),
                           (35, dict(g=(5.2, -11.5, -2.0), d=(.04, -.94, .26), rp=(-.9, .3, -.6), chest=(.26, 0, -.02), hip=(.2, -1.9, -2.2), fl=(5.6, -3.6, 0, .05, 0), edge=(0, .2, -1), head=(-.2, 0, 0)), 'i'), (44, dict(g=(5.4, -11.3, -3.2), d=(.04, -.93, -.18), rp=(-.9, .3, -.6), chest=(.32, 0, -.02), hip=(.2, -2.0, -2.6), fl=(5.6, -3.6, 0, .05, 0), edge=(0, .2, -1), head=(-.24, 0, 0)), 'o'), (72, {}, 's')])
-    mv.run([A, mv.hit()], (22, 35), marks=dict(hit_at=35/60))
+    B_ = dict(g=(5.6, -9.6, 1.0), d=(.88, -.12, .46), rp=(-1, .3, -.2), chest=(.02, 0, .10), hip=(0, .8, -1.4), edge=(0, -1, .1), head=(.05, 0, 0))      # Block: the broad blade across before breast and visor (EnemyAI_Knight1 $1A6EE4 state $22: only while Nigel strikes)
+    mv.run([A, mv.keys('Block', [(0, {}, 's'), (5, B_, 'i'), (24, dict(B_, hip=(0, 1.1, -1.7)), 's'), (36, {}, 's')]), mv.hit()], (22, 35), marks=dict(hit_at=35/60))

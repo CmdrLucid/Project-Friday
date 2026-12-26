@@ -46,6 +46,16 @@ func burst(at: Vector3, r: RandomNumberGenerator, n := 14) -> void:
 		add_child(c)
 		bits.append({"node": c, "v": Vector3(r.randf_range(-0.7, 0.7), r.randf_range(1.0, 2.1), r.randf_range(-0.7, 0.7)), "f": 0})
 
+func still(at: Vector3) -> void:            # a mound in a room next to his: it only lies there
+	position = at
+	for h in humps: h.node.queue_free()
+	humps.clear()
+	for b in bits: b.node.queue_free()
+	bits.clear()
+	heap.position = Vector3.ZERO
+	heap.scale = Vector3.ONE
+	heap.visible = true
+
 func step(at: Vector3, under: bool, way: Vector3) -> void:      # once per pass; under = it is on its way
 	t += 1.0
 	up = move_toward(up, 1.0 if under else 0.0, 0.07)

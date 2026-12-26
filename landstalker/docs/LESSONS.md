@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1113
-  - 817 entries, newest at the END; the last 12: 1101 (2026-12-26, classic) A translator's change tha...; 1102 (2026-12-26, remake) How an enemy fights: read...; 1103 (2026-12-26, remake) Curved blade: measure wher...; 1104 (2026-12-26, remake) Clouds, spores, dust: soft...; 1105 (2026-12-26, remake) Robot god keeps safe above...; 1106 (2026-12-26, remake) Trial assets: cp -al of th...; 1107 (2026-12-26, remake) set_anchors_preset on a Co...; 1108 (2026-12-26, remake) A picture generator with a...; 1109 (2026-12-26, remake) Land beside a room needs O...; 1110 (2026-12-26, remake) A game that starts while t...; 1111 (2026-12-26, remake) Outdoors one unit of the e...; 1112 (2026-12-26, remake) game_models.py collect tak...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1115
+  - 819 entries, newest at the END; the last 12: 1103 (2026-12-26, remake) Curved blade: measure wher...; 1104 (2026-12-26, remake) Clouds, spores, dust: soft...; 1105 (2026-12-26, remake) Robot god keeps safe above...; 1106 (2026-12-26, remake) Trial assets: cp -al of th...; 1107 (2026-12-26, remake) set_anchors_preset on a Co...; 1108 (2026-12-26, remake) A picture generator with a...; 1109 (2026-12-26, remake) Land beside a room needs O...; 1110 (2026-12-26, remake) A game that starts while t...; 1111 (2026-12-26, remake) Outdoors one unit of the e...; 1112 (2026-12-26, remake) game_models.py collect tak...; 1113 (2026-12-26, remake) After the last change of c...; 1114 (2026-12-26, remake) New colours of a figure bu...
 
 <!-- /TOC -->
 
@@ -1110,3 +1110,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-26, remake) A game that starts while the land files are being written shows half old, half new land (sand on a lawn that no file contains): pictures only after the build has ended.
 - (2026-12-26, remake) Outdoors one unit of the engine is one unit of the original, indoors sixteen: a thing made for a room is a dot outdoors (the first whirlwind was invisible, without any error).
 - (2026-12-26, remake) `game_models.py collect` takes EVERY changed model, also those that still wait for the user's OK (mushrooms): look at `git status` before the commit and take the others out. And look whether a tool of that name exists before writing one.
+- (2026-12-26, remake) After the last change of code run ALL fight rooms once more and grep the logs for SCRIPT ERROR: the robot reported 'all down' although the unicorn threw an error in every pass.
+- (2026-12-26, remake) New colours of a figure built by a script: run the script again with other colours; recolouring the finished picture is only good for figures of one material (golem).

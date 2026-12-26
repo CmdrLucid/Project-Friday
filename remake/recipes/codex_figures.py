@@ -15,6 +15,7 @@ JADE = ('061318', '087453', '15946e')
 FIGURES = {'Skeleton_White': ('skeleton01', 'Skeleton_White', None), 'Lizard_Green': ('lizard02', 'Lizard_Green', None), 'Ninja_Black': ('ninja01', 'Ninja_Black', None), 'Golem_Green': ('taurus02', 'Golem_Green', None),
            'Golem_White': ('taurus02', 'Golem_Green', (JADE, ('3c3634', 'b0a4a0', 'd8cec8'))), 'Golem_Gold': ('taurus02', 'Golem_Green', (JADE, ('3e2608', 'c08a26', 'ecbc58'))),
            'Unicorn_Blue': ('review05/game', 'Unicorn_Blue', None), 'Spectre_Gray': ('spectre01', 'Spectre_Gray', None)}
+FIGURES.update({n: ('colours', n, None) for n in ('Skeleton_Violet', 'Skeleton_Green', 'Lizard_Red', 'Lizard_Blue', 'Ninja_Red', 'Ninja_Violet', 'Unicorn_Red', 'Unicorn_Green', 'Spectre_Orange', 'Spectre_Purple')})      # codex_colours.py
 
 
 def moves_of(name):
@@ -63,7 +64,7 @@ def turn_sabre(rig, w):
 
 def build(name):
     folder, file, ramp = FIGURES[name]
-    bpy.ops.wm.open_mainfile(filepath=str(HOME/('monsters/%s/%s.blend' % (folder, file))))
+    f = base/('monsters/%s/%s.blend' % (folder, file)); bpy.ops.wm.open_mainfile(filepath=str(f if f.exists() else HOME/('monsters/%s/%s.blend' % (folder, file))))
     sc = bpy.context.scene; rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); parts = [o for o in bpy.data.objects if o.type == 'MESH' and o.find_armature() == rig]
     for o in list(bpy.data.objects):
         if o != rig and o not in parts: bpy.data.objects.remove(o)

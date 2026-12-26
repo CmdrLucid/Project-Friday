@@ -3,8 +3,7 @@ extends "res://dungeon.gd"
 var bowls: Array = []                 # [burning, out] of the great bowls beside the altars
 
 
-const LOOKS := {29: {"pace": 0.75, "from": 30.0, "front": 38.0, "side": 17.0, "high": 34.0, "notice": 220.0},
-	30: {"pace": 0.75, "from": 30.0, "front": 38.0, "side": 17.0, "high": 34.0, "notice": 220.0}, 36: {"pace": 0.75, "from": 27.0, "front": 36.0, "side": 16.0, "high": 32.0, "notice": 260.0}}
+const LOOKS := {}                          # how they fight: route.gd OTHER
 const TOWER := {35: -430.0, 34: -170.0}      # how far the court lies below the zero of the two rooms on the tower
 const SIGNS := {0x22: 4, 0x23: 5, 0x24: 6, 0x25: 7}      # floor types of tablets 5 to 8 (647)
 const EVIL := Vector3(-64, 0, 0)      # 651: the mummy is 'beside itself': what is seen stands four cells beside the body (CSA_00E8 moves its hit box)
