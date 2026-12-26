@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1122
-  - 826 entries, newest at the END; the last 12: 1110 (2026-12-26, remake) A game that starts while t...; 1111 (2026-12-26, remake) Outdoors one unit of the e...; 1112 (2026-12-26, remake) game_models.py collect tak...; 1113 (2026-12-26, remake) After the last change of c...; 1114 (2026-12-26, remake) New colours of a figure bu...; 1115 (2026-12-26, remake) Do not say 'as in the orig...; 1116 (2026-12-26, tools) A test aid that takes a lis...; 1117 (2026-12-26, remake) Fire: many small flame car...; 1118 (2026-12-26, remake) A child of world is scaled...; 1119 (2026-12-26, remake) Before / behind a figure i...; 1120 (2026-12-26, remake) A new thing Nigel owns or...; 1121 (2026-12-26, remake) Opened meadows can lead ro...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1125
+  - 829 entries, newest at the END; the last 12: 1113 (2026-12-26, remake) After the last change of c...; 1114 (2026-12-26, remake) New colours of a figure bu...; 1115 (2026-12-26, remake) Do not say 'as in the orig...; 1116 (2026-12-26, tools) A test aid that takes a lis...; 1117 (2026-12-26, remake) Fire: many small flame car...; 1118 (2026-12-26, remake) A child of world is scaled...; 1119 (2026-12-26, remake) Before / behind a figure i...; 1120 (2026-12-26, remake) A new thing Nigel owns or...; 1121 (2026-12-26, remake) Opened meadows can lead ro...; 1122 (2026-12-26, remake) Two rooms that meet must k...; 1123 (2026-12-26, remake) A test whose every number...; 1124 (2026-12-26, remake) Helpers that build neighbo...
 
 <!-- /TOC -->
 
@@ -1119,3 +1119,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-26, remake) Before / behind a figure in a picture from above: move the card along the line of sight, not over the ground, else it leaves its feet.
 - (2026-12-26, remake) A new thing Nigel owns or wears must go into the list in `place.gd _pack()`, else it is gone behind the next door (the Magic Sword was put away in every house, found by the user). Test: robot with the thing, in through a door and out again.
 - (2026-12-26, remake) Opened meadows can lead round a puzzle: after every land build `lktest/aufraeumen/umweg.py ASSETS` (flood over all cells he can stand on, without the things in the air) must find no way past; rooms that are a climb or a riddle belong into GATED.
+- (2026-12-26, remake) Two rooms that meet must know the SAME ground round their border: one-sided strips let him be counted in a room without ground. After every change of borders or land: robot job `roam` (`lktest/schwert/irren.sh`) must show no 'no ground in' and no 'over the ground'.
+- (2026-12-26, remake) A test whose every number is 0 may not have run at all: `irren.sh` counted 0 holes for 30 minutes because a script did not parse. Look at the first log before starting a series.
+- (2026-12-26, remake) Helpers that build neighbouring areas each place their own side: after a merge compare the places of the rooms (cells that overlap, `world.py positions` 'round ways that do not close') before the land is built (519 / 484 lay on each other).
