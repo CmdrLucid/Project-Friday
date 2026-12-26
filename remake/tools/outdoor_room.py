@@ -15,8 +15,9 @@ EXTRA = {}      # (2026-12-25) every outdoor room that had exceptions here is a 
                 # items, boxes, clear, lay, exits, fence, ridge, bare, wall_x, ring_trees (their meaning: see where room() reads them)
 PEOPLE = {2: ("massan_contrast/massan_villager/Massan.glb", 32), 71: ("massan_contrast/massan_woman/ochre/Massan.glb", 32), 47: ("massan_contrast/massan_child/Massan_Kind.glb", 21), 14: ("massan_animals/Dog.glb", 16), 15: ("massan_animals/Chicken.glb", 12),
     64: ("massan_contrast/massan_villager/gumi/Gumi.glb", 32), 49: ("massan_contrast/massan_woman/Gumi.glb", 32), 65: ("massan_contrast/massan_child/gumi/Gumi_Kind.glb", 21), 1: ("old_man/OldMan.glb", 30), 50: ("castle_folk/Soldier.glb", 34)}
-PEOPLE.update({t: ("townsfolk/%s.glb" % f, h) for t, f, h in ((3, "Boy", 22), (11, "Man_Red", 32), (12, "Woman_Red", 32), (13, "Girl", 22), (63, "Old_Woman", 28), (79, "Woman_Brown", 32), (80, "Man_Brown", 32), (107, "Woman_Blond", 32), (115, "Old_Man_Yellow", 30), (116, "Man_Blue", 32), (117, "Cook", 32), (121, "Sailor", 32))})
-FOES = {4: "orc", 5: "orc", 6: "orc", 60: "slime", 61: "slime", 62: "slime", 7: "monsters/Worm_Green.glb", 8: "monsters/Worm_Red.glb", 54: "monsters/Mushroom_Green.glb", 55: "monsters/Mushroom_Red.glb", 41: "monsters/Skeleton_White.glb", 57: "monsters/Giant_Violet.glb"}
+PEOPLE.update({t: ("townsfolk/%s.glb" % f, h) for t, f, h in ((3, "Boy", 22), (11, "Man_Red", 32), (12, "Woman_Red", 32), (13, "Girl", 22), (63, "Old_Woman", 28), (79, "Woman_Brown", 32), (80, "Man_Brown", 32), (107, "Woman_Blond", 32), (115, "Old_Man_Yellow", 30), (116, "Man_Blue", 32), (117, "Cook", 32), (121, "Sailor", 32))}); PEOPLE.update({48: ("game/near/castle_folk/Dwarf.glb", 34), 72: ("game/near/castle_folk/Dwarf_Woman.glb", 34), 132: ("game/near/castle_folk/Gnome.glb", 34)})
+FOES = {4: "orc", 5: "orc", 6: "orc", 60: "slime", 61: "slime", 62: "slime", 7: "monsters/Worm_Green.glb", 8: "monsters/Worm_Red.glb", 54: "monsters/Mushroom_Green.glb", 55: "monsters/Mushroom_Red.glb", 41: "monsters/Skeleton_White.glb", 57: "monsters/Giant_Violet.glb",
+    56: "monsters/Mushroom_Black.glb", 58: "monsters/Giant_Brown.glb", 59: "monsters/Giant_Black.glb", 129: "slime", 130: "slime", 149: "monsters/Spectre_Gray.glb", 150: "monsters/Spectre_Orange.glb", 151: "monsters/Spectre_Purple.glb", 39: "monsters/Unicorn_Red.glb", 27: "monsters/Lizard_Red.glb"}      # Destel and the mountains
 FIGURES_OF = {601: 603, 449: 0}                # Gumi after the rescue; the scene at the boulder is over
 SHOWN = {429, 430, 442, 637, 457, 426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 32, 638, 636, 641, 183, 464, 465, 475, 458}      # rooms under the open sky: no house doors
 for _f in sorted(__import__('glob').glob(os.path.join(HERE, '..', 'rooms', 'land_*.json'))): SHOWN |= set(json.load(open(_f)).get('rooms', []))      # the areas of the helpers (landscape.py)
@@ -49,7 +50,7 @@ def room(n):
     for q in json.load(open(os.path.join(LS, "data", "plants.json")))["rooms"].get(str(n), []): P[(math.floor(q[1] / 16 - .3) - 12, math.floor(q[2] / 16 - .3) - 12)] = (q[0], q[3])
     ex_cells = {(d[0], d[1]) for d in R["doors"]}; xs = [k[0] for k in C if k not in ex_cells]; ys = [k[1] for k in C if k not in ex_cells]
     import collections
-    cx, cy = collections.Counter(xs), collections.Counter(ys); X = [x for x in sorted(cx) if cx[x] > 5]; Y = [y for y in sorted(cy) if cy[y] > 5]; x0, x1, y0, y1 = X[0], X[-1], Y[0], Y[-1]; G = {}
+    cx, cy = collections.Counter(xs), collections.Counter(ys); X = [x for x in sorted(cx) if cx[x] > 5] or sorted(cx); Y = [y for y in sorted(cy) if cy[y] > 5] or sorted(cy); x0, x1, y0, y1 = X[0], X[-1], Y[0], Y[-1]; G = {}
     cls = {p: q.get("obj", {}).get(p) or q["cls"] for q in R["groups"] for p in q["cells"]}
     fence = []; door_h = {p: min([C[d]['h'] for d in q['doors'] if d in C] or [0]) for q in R['groups'] if q['cls'] in ('house', 'tower') for p in q['cells']}
     sandy = lambda q: not ex.get("town") and n != 601 and q is not None and q[0] - q[1] < 23 and q[2] > 58 and q[0] > 140

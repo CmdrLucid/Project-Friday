@@ -1261,6 +1261,7 @@ func _update_npcs() -> void:
 	_move_gate()
 
 # ---- enemies -----------------------------------------------------------------------------------------------------------
+const AS := {8: 7, 9: 7, 56: 54, 58: 57, 59: 57, 39: 38, 40: 38, 150: 149, 151: 149}      # the other colours of a kind fight as it does, their values come with the room
 func _spawn_foes(base: String) -> void:
 	_add_people(base)
 	if OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "":
@@ -1303,7 +1304,7 @@ func _new_other(base: String, e: Array, at: Vector3) -> void:
 	var x: Dictionary = n.get_meta("extras", {})
 	for k in n.find_children("*", "Node", true, false):
 		if k.has_meta("extras"): x = x.merged(k.get_meta("extras"))
-	var look: Dictionary = OTHER.get(int(e[1]), OTHER[54])
+	var look: Dictionary = OTHER.get(int(e[1]), OTHER[AS.get(int(e[1]), 54)])
 	var d := {"node": n, "ap": ap, "cloud": cloud, "long": long, "look": look, "hit_at": float(x.get("hit_at", 0.5)) * 60.0, "stats": [int(e[6]), int(e[7]), int(e[8])], "type": int(e[1]), "kind": "foe", "mode": "foe",
 		"talk": -1, "talking": false, "height": look.high, "pos": at, "prev": at, "home": at, "face": 0.0, "health": 0, "act": "", "f": 0.0, "wait": 0, "dir": Vector2.ZERO, "push": Vector2.ZERO, "struck": -1, "since": 999, "tired": 0,
 		"walk_f": 0.0, "chase": false, "fall_at": -1, "stride": float(x.get("ground_units_per_second", 25.0)) / 60.0}
