@@ -3,7 +3,7 @@
   "code": "ru",
   "name": "Russkiy",
   "version": 1,
-  "note": "Russian (user 2026-11-22): tone from the Japanese original, content / split from the English release; names from the Russian fan translation 2.0 name tables; Cyrillic glyphs Galmuri 11 (OFL) / Public Pixel (CC0), LK_LGCYR v1; revised by a native speaker (paul-met, GitHub #18, 2026-11-30 and 2026-12-04)"
+  "note": "Russian (user 2026-11-22): tone from the Japanese original, content / split from the English release; names from the Russian fan translation 2.0 name tables; Cyrillic glyphs Galmuri 11 (OFL) / Public Pixel (CC0), LK_LGCYR v1; revised by a native speaker (paul-met, GitHub #18, 2026-11-30, 2026-12-04 and 2026-12-21)"
  },
  "strings": {
   "0000": {
@@ -8936,11 +8936,11 @@
   },
   "item:03": {
    "h": "c89ab09e",
-   "t": "Меч{BreakSpace}грома"
+   "t": "Меч грома"
   },
   "item:04": {
    "h": "ff49c9c1",
-   "t": "Меч{BreakSpace}Гайи"
+   "t": "Меч Гайи"
   },
   "item:05": {
    "h": "bd415d23",
@@ -9080,7 +9080,7 @@
   },
   "item:39": {
    "h": "ae41fdbd",
-   "t": "Лито{Hyphen}графия"
+   "t": "Литогра{Hyphen}фия"
   },
   "item:40": {
    "h": "347e88f4",
@@ -9096,7 +9096,7 @@
   },
   "item:43": {
    "h": "72d819da",
-   "t": "Глаз{BreakSpace}Голы"
+   "t": "Глаз Голы"
   },
   "item:44": {
    "h": "94de898c",
@@ -9144,11 +9144,11 @@
   },
   "item:56": {
    "h": "22a88651",
-   "t": "Рог{BreakSpace}Голы"
+   "t": "Рог Голы"
   },
   "item:57": {
    "h": "920d99db",
-   "t": "Клык{BreakSpace}Голы"
+   "t": "Клык Голы"
   },
   "item:58": {
    "h": "863cecc5",
@@ -9392,7 +9392,7 @@
   "Keybindings": "Кнопки",
   "Quit Game": "Выход",
   "End Test": "Завершить тест",
-  "To File Select": "К выбору игры",
+  "To File Select": "К выбору слота",
   "HOLD START: END TEST": "Удерживай START: завершить тест",
   "Room Editor": "Редактор комнат",
   "Mods": "Моды",
@@ -9552,8 +9552,8 @@
   "Achievements": "Достижения",
   "Achievement Sound": "Звук достижений",
   "Achievement List": "Список достижений",
-  "Unlock and show achievements": "Открытие и показ достижений",
-  "A sound with the message": "Звук вместе с сообщением",
+  "Unlock and show achievements": "Активация и показ достижений",
+  "A sound with the message": "Озвучка показа достижений",
   "All achievements and your progress": "Все достижения и прогресс",
   "Below 100 %: no more challenges": "Ниже 100 %: без испытаний",
   "NO MORE CHALLENGES IN THIS RUN": "ИСПЫТАНИЙ БОЛЬШЕ НЕТ",
@@ -9575,7 +9575,44 @@
   "Treasure lost, as in JP / DE": "Сокровище потеряно (JP / DE)",
   "As in US / UK: gold is counted": "Как US / UK: золото считается",
   "Pad: Quick 2 wins (move Quick 2)": "Геймпад: важнее Слот 2 (смените)",
-  "Wins over Action 2 on the pad": "Важнее Действия 2 на геймпаде"
+  "Wins over Action 2 on the pad": "Важнее Действия 2 на геймпаде",
+  "Cheats": "Читы",
+  "Infinite Health": "Вечное здоровье",
+  "Full Sword Charge": "Заряд меча",
+  "Enemy Gold": "Золото врагов",
+  "Fill Gold": "Пополнить золото",
+  "Fill Supplies": "Пополнить запас",
+  "Full": "Полно",
+  "Owned": "Есть",
+  "Take": "Взять",
+  "Only while a game is running": "Только во время игры",
+  "No more achievements in this run": "Достижений больше не будет",
+  "Enemies cannot hurt Nigel": "Враги не ранят Найджела",
+  "Magic swords are always charged": "Меч всегда заряжен",
+  "Coins from enemies count more": "Монеты врагов ценнее",
+  "9999 gold at once": "Сразу 9999 золота",
+  "9 of every item you use up": "По 9 расходных предметов",
+  "Puts it into the Equip menu": "Появится в снаряжении",
+  "NO MORE ACHIEVEMENTS IN THIS RUN": "ДОСТИЖЕНИЙ БОЛЬШЕ НЕТ",
+  "Magic Sword": "Огненный меч",
+  "Sword of Ice": "Ледяной меч",
+  "Thunder Sword": "Меч грома",
+  "Sword of Gaia": "Меч Гайи",
+  "Fireproof Boots": "Огнеступы",
+  "Iron Boots": "Железные ботинки",
+  "Healing Boots": "Лечащие ботинки",
+  "Snow Spikes": "Шиповки",
+  "Steel Breast": "Стальная кираса",
+  "Chrome Breast": "Хромовая кираса",
+  "Shell Breast": "Панцирная кираса",
+  "Hyper Breast": "Гиперкираса",
+  "Mars Stone": "Кольцо Марса",
+  "Moon Stone": "Кольцо Луны",
+  "Saturn Stone": "Кольцо Сатурна",
+  "Venus Stone": "Кольцо Венеры",
+  "1x": "1x",
+  "5x": "5x",
+  "10x": "10x"
  },
  "ending_jp": {
   "strings": {

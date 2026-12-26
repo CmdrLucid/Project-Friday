@@ -6,7 +6,8 @@
      Life Stock shop bits $FF102C); the ending = entry of PlayEndCredits $09EBE0, a game over = entry of GameOver $0004DC (both wrapped).
    - Per-run marks for the challenges travel WITH the save: the tail of g_ChestOpenFlags $FF10A0.. (never touched by the chest code, saved with the
      slot, cleared by New Game): $FF10A0 = $A5 run tracked from a New Game / $5A save from before (no challenges), $FF10A1 bit 0 easier difficulty
-     used, bit 1 Quick Load used, bit 2 game over, $FF10A2..A5 run id.
+     used, bit 1 Quick Load used, bit 2 game over, bit 3 cheats used (nothing is unlocked any more; bits 4-7 = the cheat switches, tools/patch_cheats.py),
+     $FF10A2..A5 run id.
    - The message (look B: dark strip with a gold edge, own medal) waits until the game loop has run quietly for a second and no text box is open;
      sound D (own FM two-note stab) mixed into the output with the Effects volume. ---- */
 typedef struct { const char *key, *name, *desc; int chal; } lk_ach_t;
@@ -77,6 +78,8 @@ int lk_ach_warn(int id) {   /* func_table.c help line of Damage Taken (12) / Ene
   return id == 12 ? lk_diff_get(0) < 3 : id == 13 ? lk_diff_get(1) < 1 : 0; }
 static int lk_ach_qlpend; static long lk_ach_qlf;
 void lk_ach_quickload(void) { lk_ach_qlpend = 1; lk_ach_qlf = platform_frame_number(); }   /* func_table.c, Start + Quick Load: the mark is set once the loaded game runs */
+static int lk_ach_chsay;
+void lk_ach_cheated(void) { lk_ach_chsay = 1; }   /* LK_ACH v6: patch_cheats.py, the first cheat of a run: said once the game goes on */
 static void lk_ach_marks(void) {   /* while the game loop runs */
   extern int lk_diff_get(int which); int m = LKA_RB(0xFF10A0u);
   if (m != 0xA5 && m != 0x5A) {   /* first loop of a run: a New Game (play time 0) is tracked, an older save is not (no challenges for it) */
@@ -87,9 +90,11 @@ static void lk_ach_marks(void) {   /* while the game loop runs */
   if (lk_diff_get(0) < 3 || lk_diff_get(1) < 1) { if (!(LKA_RB(0xFF10A1u) & 1)) { extern void lk_osd_say(const char *t); printf("achievements: easier difficulty in this run (no challenges)\n");
       if (LKA_RB(0xFF10A0u) == 0xA5 && lk_ach_on) lk_osd_say("NO MORE CHALLENGES IN THIS RUN"); }   /* user 2026-12-10: the player must see it */
     bus_write8(0xFF10A1u, (uint8_t)(LKA_RB(0xFF10A1u) | 1)); }
+  if (lk_ach_chsay) { extern void lk_osd_say(const char *t); lk_ach_chsay = 0; if (LKA_RB(0xFF10A1u) & 8) { printf("achievements: frame %ld cheats in this run (nothing is unlocked any more)\n", platform_frame_number()); if (lk_ach_on) lk_osd_say("NO MORE ACHIEVEMENTS IN THIS RUN"); } }
   if (lk_ach_qlpend && platform_frame_number() - lk_ach_qlf > 30) { lk_ach_qlpend = 0; bus_write8(0xFF10A1u, (uint8_t)(LKA_RB(0xFF10A1u) | 2)); printf("achievements: Quick Load in this run\n"); } }
 static void lk_ach_check(void) {   /* the events that can happen any time (every 15 loop frames) */
   int i, n;
+  if (LKA_RB(0xFF10A1u) & 8) return;   /* LK_ACH v6: cheats */
   if (LKA_BIT(0xFF1002u, 2)) lk_ach_unlock(0, "flag $02.2");
   if (LKA_BIT(0xFF1012u, 4)) lk_ach_unlock(1, "flag $12.4");
   if (LKA_BIT(0xFF1020u, 5)) lk_ach_unlock(2, "flag $20.5");
@@ -112,6 +117,7 @@ static void lk_ach_h_end(void) {   /* PlayEndCredits $09EBE0: the game does not 
   const int m = LKA_RB(0xFF10A0u), b = LKA_RB(0xFF10A1u); const uint32_t id = lk_ach_runid(); int i, go = 0;
   for (i = 0; i < lk_ach_ngo; i++) if (lk_ach_go[i] == id) go = 1;
   printf("achievements: ending (run %08X mark %02X bits %02X, max health %04X, %d:%02d h, game over %d)\n", (unsigned)id, m, b, bus_read16(0xFF547Eu), bus_read16(0xFF0FE2u), bus_read16(0xFF0FE0u), go);
+  if (b & 8) { lk_ach_o_end(); return; }   /* LK_ACH v6: cheats */
   lk_ach_unlock(LKA_ENDING, "PlayEndCredits");
   if (m == 0xA5 && !(b & 1)) {
     if (bus_read16(0xFF547Eu) == 0x03FF) lk_ach_unlock(LKA_HEARTS, "max health $03FF");
@@ -201,6 +207,7 @@ static volatile int lk_ach_req; static int lk_ach_lopen, lk_ach_lscroll;
 static int lk_ach_lgame;   /* the list was opened while a game ran (the RAM holds this run) */
 static const char *lk_ach_why(int i) {   /* "" = still possible in this run, else the reason it is lost */
   const int m = LKA_RB(0xFF10A0u), b = LKA_RB(0xFF10A1u); const uint32_t id = lk_ach_runid(); int k;
+  if (b & 8) return "cheats used";
   if (m != 0xA5) return "older save, not from a New Game";
   if (b & 1) return "easier difficulty";
   if (i == LKA_HEARTS && bus_read16(0xFF547Eu) != 0x03FF) return "a Life Stock was taken";
@@ -232,8 +239,8 @@ static void lk_ach_lrender(int ow, int oh) {
   ws_text(16, 14, lk_ach_tr("Achievements"), WS_GOLD, 0); snprintf(b, sizeof b, "%d / 16", n); ws_text(LW - 16 - ws_tw(b), 14, b, WS_GOLD, 0);
   ws_rect(14, 27, LW - 28, 1, WS_GOLD);
   { int top = 34;   /* the running run: are the challenges still possible? */
-    if (lk_ach_lgame) { const char *w = LKA_RB(0xFF10A0u) != 0xA5 ? lk_ach_why(LKA_HEARTS) : (LKA_RB(0xFF10A1u) & 1) ? lk_ach_why(LKA_HEARTS) : "";
-      snprintf(b, sizeof b, "%s%s%s", lk_ach_tr(*w ? "This run: no challenges" : "This run: challenges still possible"), *w ? " - " : "", *w ? lk_ach_tr(w) : "");
+    if (lk_ach_lgame) { const int ch = LKA_RB(0xFF10A1u) & 8; const char *w = LKA_RB(0xFF10A0u) != 0xA5 ? lk_ach_why(LKA_HEARTS) : (LKA_RB(0xFF10A1u) & 9) ? lk_ach_why(LKA_HEARTS) : "";
+      snprintf(b, sizeof b, "%s%s%s", lk_ach_tr(ch ? "This run: no achievements" : *w ? "This run: no challenges" : "This run: challenges still possible"), *w ? " - " : "", *w ? lk_ach_tr(w) : "");
       ws_text(16, top, b, *w ? WS_RED : WS_GREEN, LW - 32); top += 16; }
     rows = (LH - top - 30) / rh;
     if (lk_ach_lscroll > 16 - rows) lk_ach_lscroll = 16 - rows; if (lk_ach_lscroll < 0) lk_ach_lscroll = 0;

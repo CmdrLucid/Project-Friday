@@ -14623,5 +14623,25 @@
  },
  "card:kp:32": {
   "uk": "Намис­то"
+ },
+ "This run: no achievements": {
+  "de": "Dieser Durchgang: keine Achievements",
+  "fr": "Cette partie : pas de succès",
+  "es": "Esta partida: sin logros",
+  "it": "Questa partita: niente obiettivi",
+  "ru": "Это прохождение: без достижений",
+  "uk": "Це проходження: без досягнень",
+  "ko": "이번 플레이: 업적 불가",
+  "ja": "今回のプレイ: アチーブメントなし"
+ },
+ "cheats used": {
+  "de": "Cheats benutzt",
+  "fr": "triche utilisée",
+  "es": "trucos usados",
+  "it": "trucchi usati",
+  "ru": "использованы читы",
+  "uk": "використано чити",
+  "ko": "치트 사용",
+  "ja": "チート使用"
  }
 }
