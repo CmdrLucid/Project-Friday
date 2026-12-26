@@ -209,7 +209,7 @@
   ]
  ],
  "pieces": [
-  {"file": "massan_furniture/Straw_Bed.glb", "x": 240, "y": 104.5, "yaw": 0, "stretch": [1, 1, 1]},
+  {"file": "destel_things/Plank_Bed.glb", "x": 240, "y": 104.5, "yaw": 0, "stretch": [1, 1, 1]},
   {"file": "massan_furniture/Shelf.glb", "x": 200, "y": 104.2, "yaw": 0},
   {"file": "massan_deco/Flower_Vase.glb", "x": 190, "y": 103, "z": 34.1, "yaw": 0},
   {"file": "massan_deco/Flask_Blue.glb", "x": 208, "y": 104, "z": 34.1, "yaw": 0},
@@ -229,6 +229,6 @@
   {"file": "massan_deco/Rope_Garland.glb", "x": 200, "y": 96.4, "z": 51.3, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Rope_Garland.glb", "x": 226, "y": 96.4, "z": 51.3, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Paper_Note.glb", "x": 176, "y": 96.4, "z": 22, "yaw": 0, "wall": "N"},
-  {"file": "massan_deco/Hide_Grey.glb", "x": 238, "y": 96.4, "z": 42, "yaw": 0, "wall": "N"},
+  {"file": "destel_things/Hide_Grey.glb", "x": 238, "y": 96.4, "z": 42, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Axe.glb", "x": 172, "y": 96.4, "z": 4, "yaw": 0, "wall": "N"}]
 }

@@ -27,7 +27,7 @@ def own(n):
     pcs = list(d["F"]) + list(d.get("extra", []))
     for s in "WN":
         for name, t, z, *size in [("Rope_Garland", t, 51.3) for t in d["rope"][s]] + d[s]:
-            o = 2.0 if name == "Spear_Short" else .4; f = ("massan_household/" if name == "Spear_Short" else D) + name + ".glb"
+            o = 2.0 if name == "Spear_Short" else .4; f = ("massan_household/" if name == "Spear_Short" else "destel_things/" if name == "Hide_Grey" else D) + name + ".glb"
             pcs.append({"file": f, "x": X0 + o if s == "W" else t, "y": t if s == "W" else Y0 + o, "z": z, "yaw": 90 if s == "W" else 0, "wall": s, **({"size": size[0]} if size else {})})
     J["pieces"] = pcs; return J, [list(q) for q in d.get("solid", [])]
 

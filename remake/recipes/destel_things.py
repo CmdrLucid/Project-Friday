@@ -272,6 +272,47 @@ def restoration():
 
     P.blob((0, -4.9, 7.4), 2.3, eye, (1.15, .45, .75), 16, 10); P.blob((0, -5.75, 7.4), 1.0, mid, (1.1, .4, .9), 12, 8)
     return P
+def plank_bed():
+    """the beds of Destel (727 728 730 732 734 735): a box of dark planks, a grey sheet that hangs over its edge in waves, a pillow at the head.  Footprint and head end as Straw_Bed"""
+    P = Piece("Plank_Bed", 51); r = np.random.default_rng(51); b = own(P, "bed_plank", lambda: G.wood("bed_plank", (112, 92, 66), 4, 141, 256, .85, 1.1)); hd = stub(P); sh = plain(P, "bed_sheet", (150, 152, 156), .9, 0, .07, 142, size=32); pl = plain(P, "bed_pillow", (172, 174, 178), .9, 0, .06, 143, size=16)
+    P.box(-14.9, 14.9, -23.2, 23.8, 0, 6.4, .4, b, "y", 24); P.box(-14.7, 14.7, -23.0, 23.6, 6.6, 12.4, .5, b, "y", 24, off=(.3, .4)); P.box(-14.9, 14.9, 12.5, 23.8, 12.4, 13.4, .3, hd, "x", 24)
+    n, m = 34, 30; rows = []; U = []
+    for i in range(m + 1):
+        row = []; u = []; y = -24.6 + i / m * 38.0; e = min(1, max(0, (y + 24.6) / 1.4)); hang = 1.6 + 1.0 * math.sin(i * .9)
+        for j in range(n + 1):
+            x = -17.2 + 34.4 * j / n; d = max(abs(x) - 15.9, -23.7 - y, 0); z = 14.9 + .35 * math.sin(x * .5 + y * .2) + .3 * math.sin(y * .7 - x * .15) - (d > 0) * (3.4 + 1.2 * math.sin(x * .55 + y * .5)) - .8 * max(0, abs(x) - 13.4) / 2.5
+            if i == m: z = 13.6
+            row.append(V3((x + .25 * math.sin(y * .8), y + (.9 * math.sin(x * .6) if i > m - 3 else 0), z))); u.append((x / 32, y / 32))
+        rows.append(row); U.append(u)
+    P.grid(rows, U, sh); P.grid([[q - V3((0, 0, .5)) for q in w] for w in rows], U, sh, True)
+    q = [[None] * 21 for _ in range(13)]
+    for up in (1, -1):
+        g = [[V3((9.6 * (2 * j / 20 - 1), 18.4 + 4.6 * (2 * i / 12 - 1), 16.0 + up * 2.5 * ((1 - (2 * j / 20 - 1) ** 4) * (1 - (2 * i / 12 - 1) ** 4)) ** .5)) for j in range(21)] for i in range(13)]; P.grid(g, [[(j / 20, i / 12) for j in range(21)] for i in range(13)], pl, up < 0)
+    return P
+L["Plank_Bed"] = plank_bed
+def hide():
+    """a grey hide on the wall (Destel): ragged lower edge with pale and yellow tassels, two pegs; 32 wide, 26 high; hangs on y = 0, its middle low at the origin (as Fringe_Hanging)"""
+    P = Piece("Hide_Grey", 52); fur = own(P, "hide_fur", lambda: fur_map()); yl = plain(P, "hide_tassel", (196, 170, 62), .8, 0, .15, 145); wh = plain(P, "hide_pale", (206, 202, 190), .85, 0, .1, 146); n, m = 40, 12; low = lambda x: 5.5 + 1.7 * math.sin(x * .55) + 1.2 * math.sin(x * 1.3 + 1) + .7 * math.sin(x * 2.7); top = lambda x: 26 - 1.4 * (1 - (x / 16) ** 2)
+    f = [[V3((x, -1.0 - .5 * math.sin(x * .45) - .35 * math.sin(z_ * 3 + x * .2), low(x) + (top(x) - low(x)) * z_)) for x in np.linspace(-16, 16, n + 1)] for z_ in np.linspace(0, 1, m + 1)]; U = [[(v.x / 32 + .5, v.z / 32) for v in w] for w in f]
+    P.grid(f, U, fur); P.grid([[v + V3((0, .6, 0)) for v in w] for w in f], U, fur, True)
+    for k in range(15):
+        x = -15 + 30 * k / 14; z = low(x) + .6; P.tube([V3((x, -1.2, z)), V3((x + .2 * math.sin(k * 3), -1.6, z - 2.4)), V3((x + .3 * math.sin(k * 5), -1.3, z - 4.2 - .8 * math.sin(k * 2)))], .55, yl if k % 3 else wh, 7)
+    for x in (-15, 15): P.tube([V3((x, .2, 26)), V3((x, -2.4, 26.4))], .7, dark(P), 8)
+    return P
+def fur_map():
+    n = 256; r = np.random.default_rng(144); a = np.ones((n, n, 3)) * np.array([128., 130., 134.])
+    for k in range(5200):
+        x, y = r.uniform(0, n, 2); L_ = r.uniform(8, 20); c = np.array([[158., 160., 164.], [108., 110., 116.], [142., 142., 146.], [92., 94., 100.]][r.integers(0, 4)]); t = np.arange(L_); ix = (x + t * r.normal(0, .35)).astype(int) % n; iy = (y - t).astype(int) % n; a[iy, ix] = c
+    return material("hide_fur", a, .95)
+L["Hide_Grey"] = hide
+def straw_seat():
+    """a round seat of coiled straw on the floor (Destel): four rings, 18 across, 1.6 high"""
+    P = Piece("Straw_Seat", 53); r = np.random.default_rng(53)
+    for k, R in enumerate((8.2, 6.2, 4.2, 2.2)):
+        m = plain(P, "straw_a" if k % 2 else "straw_b", (214, 170, 62) if k % 2 else (186, 140, 44), .85, 0, .2, 147 + k % 2); P.tube([V3((R * math.cos(tau * i / 40), R * math.sin(tau * i / 40), 1.0 + .1 * math.sin(i * 1.7))) for i in range(40)], 1.12, m, 8, closed=True)
+        for i in range(int(R * 5)): w = tau * i / int(R * 5); P.tube([V3(((R + e) * math.cos(w + e * .05), (R + e) * math.sin(w + e * .05), 1.0 + 1.16 * math.cos(e * 1.2))) for e in (-.8, 0, .8)], .16, plain(P, "straw_c", (120, 84, 28), .9, 0, .1, 149), 5)
+    P.blob((0, 0, .9), 1.2, plain(P, "straw_b", (186, 140, 44), .85, 0, .2, 148), (1, 1, .8), 12, 8); return P
+L["Straw_Seat"] = straw_seat
 L["Restoration"] = restoration
 L["Ledge_517"] = ledge
 for n, f in L.items():

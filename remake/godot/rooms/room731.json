@@ -139,6 +139,6 @@
   {"file": "massan_deco/Paper_Note.glb", "x": 124, "y": 32.4, "z": 16.6, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Mask.glb", "x": 88, "y": 32.4, "z": 35, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Mask.glb", "x": 104, "y": 32.4, "z": 35, "yaw": 0, "wall": "N"},
-  {"file": "massan_deco/Hide_Grey.glb", "x": 128, "y": 32.4, "z": 38, "yaw": 0, "wall": "N"},
+  {"file": "destel_things/Hide_Grey.glb", "x": 128, "y": 32.4, "z": 38, "yaw": 0, "wall": "N"},
   {"file": "massan_deco/Axe.glb", "x": 136, "y": 32.4, "z": 2, "yaw": 0, "wall": "N"}]
 }

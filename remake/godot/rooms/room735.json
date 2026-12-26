@@ -71,7 +71,7 @@
  "pieces": [
   {"file": "massan_inn_church/Book_Bench_3.glb", "x": 40, "y": 60, "yaw": 90, "stretch": [1.15, 3, 1]},
   {"file": "massan_inn_church/Book_Bench_3.glb", "x": 40, "y": 116, "yaw": 90, "stretch": [1.15, 3, 1]},
-  {"file": "massan_furniture/Straw_Bed.glb", "x": 72, "y": 48.5, "yaw": 90},
+  {"file": "destel_things/Plank_Bed.glb", "x": 72, "y": 48.5, "yaw": 90},
   {"file": "massan_inn_church/Book_Bench_2.glb", "x": 118, "y": 40.5, "yaw": 0, "stretch": [1, 1.6, 1]},
   {"file": "massan_furniture/Low_Table.glb", "x": 104, "y": 128, "yaw": 0},
   {"file": "massan_inn_church/Mat_64.glb", "x": 88, "y": 96, "yaw": 0},
