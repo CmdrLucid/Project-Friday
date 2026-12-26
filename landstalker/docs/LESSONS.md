@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1135
-  - 839 entries, newest at the END; the last 12: 1123 (2026-12-26, remake) A test whose every number...; 1124 (2026-12-26, remake) Helpers that build neighbo...; 1125 (2026-12-26, remake) Helpers whose area scripts...; 1126 (2026-12-26, remake) LANDSTALKER_GODOT_START co...; 1127 (2026-12-26, remake) Slow land build: 23 of 42...; 1128 (2026-12-26, remake) NEVER wait for a whole isl...; 1129 (2026-12-26, git) Two sessions push to dev: git...; 1130 (2026-12-26, remake) Read AND watch the origina...; 1131 (2026-12-27, remake) A helper's asset folder is...; 1132 (2026-12-27, remake) A new variable in place.gd...; 1133 (2026-12-27, remake) A new area appends to the...; 1134 (2026-12-27, remake) The robot says 'no way' wh...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1136
+  - 840 entries, newest at the END; the last 12: 1124 (2026-12-26, remake) Helpers that build neighbo...; 1125 (2026-12-26, remake) Helpers whose area scripts...; 1126 (2026-12-26, remake) LANDSTALKER_GODOT_START co...; 1127 (2026-12-26, remake) Slow land build: 23 of 42...; 1128 (2026-12-26, remake) NEVER wait for a whole isl...; 1129 (2026-12-26, git) Two sessions push to dev: git...; 1130 (2026-12-26, remake) Read AND watch the origina...; 1131 (2026-12-27, remake) A helper's asset folder is...; 1132 (2026-12-27, remake) A new variable in place.gd...; 1133 (2026-12-27, remake) A new area appends to the...; 1134 (2026-12-27, remake) The robot says 'no way' wh...; 1135 (2026-12-27, remake) Bringing inside rooms live...
 
 <!-- /TOC -->
 
@@ -1132,3 +1132,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-27, remake) A new variable in `place.gd` collides with one of the same name in any script that extends it (route.gd `told`): the error only says 'Could not resolve class areas/mine.gd'. grep the name in godot/ first and start one room of an area as well as a house.
 - (2026-12-27, remake) A new area appends to the same lists (acts.gd AREAS, areas.gd LIST / OPEN / folder): two helpers always conflict there, keep both entries. Test the merged state, not only each branch.
 - (2026-12-27, remake) The robot says 'no way' when a moving body (spiked ball of 806) stands in the only passage at that moment: look at the next line (which room) before calling it a fault. A start cell without ground makes the run worthless ('NO GROUND ... came from 0').
+- (2026-12-27, remake) Bringing inside rooms live: `dungeon_room.py N ..` BEFORE `rooms.py install`, else install only prints 'run tools/dungeon_room.py first' and the rooms cannot be entered; `rooms.py check` must say 0 differ (44 were missing, seen only by that line).
