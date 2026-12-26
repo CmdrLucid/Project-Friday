@@ -2961,3 +2961,10 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Robot pictures with 'god' blink (training.gd safe): Nigel missing in half the frames is NOT a bug.
 - Classic build md5 19c3aeec96 (LK_TPICK v3: nothing picked, both words breathe, arrow before both; arrow 4 up).
 
+## Cheats and Russian revision 3 (session 18, 2026-12-26, classic, headless; source checksum 64776bd5ca)
+- Damage: `death_revive_friday` (save_20261012_2204) with `LANDSTALKER_CHEATS=1,0,3`: health never falls; without: 0 at frame 3400. Sword: `all_swords_room166` (save_20261022_0602) with `0,1,0`: meter back at $3200 at the next step. Gold: `mercator_doors_menu_gaia` (save_20261016_0039) with `0,0,3`: five coins, each x 10.
+- Off = as before: RAM dumps every 20 frames, 5000 frames, against the build before (same two replays: death, mercator_doors): only $FF10A2..A5 (random run id) differ.
+- RAM dumps are byte swapped inside each word: address a = byte (a & $FFFF) ^ 1.
+- Open a chest headless: `LANDSTALKER_WARP=599:16.08,19.08` (Massan, chest at 14,19; chest id 180 = byte $FF1096, clear it before the warp), pad UP+LEFT (0005) at 1040..1070, A (0040) at 1090; contents = entity +$36 (`LANDSTALKER_ACHPOKE=1000:FF55B6=0300` = Thunder Sword). Sword owned before or not: quantity 1 afterwards.
+- `LANDSTALKER_POKE` alone changed nothing in the menu replay (cause not looked into); `LANDSTALKER_ACHPOKE` (words, at most 8) works.
+- Build trap: `func_table_init` stands early in func_table.c; a module that uses menu / item info code belongs at the END of the file with a prototype before it. patch_uiwide.py needs the first lines of `lk_opt_page` unchanged.

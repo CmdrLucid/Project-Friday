@@ -64,7 +64,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_CENTRE_BOT` (tools/patch_centre.py) - (no comment at the read)
 - `LANDSTALKER_CENTRE_DEBUG` **(test aid)** (tools/patch_centre.py) - LANDSTALKER_CENTRE_DEBUG=1 prints every camera change, LANDSTALKER_CENTRE_AT=frame flips the option once (test aid; the camera follows at the next rebuild).
 - `LANDSTALKER_CENTRE_TOP` (tools/patch_centre.py) - Height on). Env: LANDSTALKER_CENTRE=0|1 or D (screen px > 1, even), LANDSTALKER_CENTRE_TOP / _BOT = extra strip steps (default 5 / 2),
-- `LANDSTALKER_CHEATS` **(test aid)** (tools/patch_cheats.py) - Test aid LANDSTALKER_CHEATS=health,sword,gold (e.g. 1,1,3). Needs patch_achieve.py and patch_ending.py right before it (id 74, page table). Idempotent. [docs: HANDOFF]
+- `LANDSTALKER_CHEATS` **(test aid)** (tools/patch_cheats.py) - Test aid LANDSTALKER_CHEATS=health,sword,gold (e.g. 1,1,3). Needs patch_achieve.py and patch_ending.py right before it (id 74, page table). Idempotent. [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_CHIPFEED` (tools/patch_chipline.py) - LANDSTALKER_CHIPFEED: unset = off where possible (default), 1 = always fed (rollback), check = fed + the rebuilt image compared at [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_CHIPFEED_LOG` (tools/patch_chipline.py) - LANDSTALKER_CHIPFEED_LOG=<file>). [docs: DEBUGGING, SOUND_PLAN]
 - `LANDSTALKER_CHIPFEED_POISON` (tools/patch_chipline.py) - line 0 of every frame (must stay 0); LANDSTALKER_CHIPFEED_POISON=1 = while not fed, the chip memories + pattern cache hold garbage [docs: DEBUGGING, INDEX, SOUND_PLAN]
