@@ -142,9 +142,9 @@ func _build_training() -> Array:
 	for k in range(2, 9):                 # rooms with corners have several walls to a side
 		for side in "NWSE": own.append("Wall%s%d" % [side, k])
 	for part in own:
-		if part.length() > 5 and not FileAccess.file_exists(assets_base.path_join("dungeon_rooms/Dun%d_%s.glb" % [number, part])):
+		if part.length() > 5 and not FileAccess.file_exists(assets_base.path_join("%s/Dun%d_%s.glb" % [Areas.folder(number), number, part])):
 			continue
-		var n := _model(assets_base, {"file": "dungeon_rooms/Dun%d_%s.glb" % [number, part]})
+		var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(number), number, part]})
 		if n == null:
 			continue
 		n.position = _at(0, 0, 0)
@@ -917,11 +917,11 @@ func _physics_process_ahead() -> void:
 	if not FileAccess.file_exists(_path(q)): return
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path(q)))
 	var bare := Cavern.covers(q, assets_base) and not Cavern.keeps(q, assets_base)
-	var files := {"dungeon_rooms/Dun%d_Floor.glb" % q: true}
+	var files := {"%s/Dun%d_Floor.glb" % [Areas.folder(q), q]: true}
 	for side in "NWSE":
 		if bare: break
 		for k in ["", "2", "3", "4", "5", "6", "7", "8"]:
-			var f := "dungeon_rooms/Dun%d_Wall%s%s.glb" % [q, side, k]
+			var f := "%s/Dun%d_Wall%s%s.glb" % [Areas.folder(q), q, side, k]
 			if not FileAccess.file_exists(assets_base.path_join(f)): break
 			files[f] = true
 	for t in d.things:
@@ -954,7 +954,7 @@ func _ready() -> void:
 				n.scale = Vector3.ONE * float(i.get("size", 1.0))
 		else:
 			cave = mine.cave
-			for side in "NWSE": if FileAccess.file_exists(assets_base.path_join("dungeon_rooms/Dun%d_Wall%s.glb" % [number, side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
+			for side in "NWSE": if FileAccess.file_exists(assets_base.path_join("%s/Dun%d_Wall%s.glb" % [Areas.folder(number), number, side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
 		_spawn_foes(assets_base)
 		_show_marks()
 		_draw_things()

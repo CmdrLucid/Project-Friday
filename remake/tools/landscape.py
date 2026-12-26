@@ -142,7 +142,7 @@ def main(name):
                 if not b and top > h and k != "w": (solid if (x, y) in COVER[n] else bushes if item else lone if not trunk(n, x, y) else solid).add(q)
             elif (x, y) in way: core.setdefault(q, (SEA - 26, "w", True, n) if bridged(n, x, y) and n in SWAMP | {493, 641} else (16.0 * way[(x, y)] + T[n][2], "d", False, n))
             elif k != "w" and BOX[n][0] <= x <= BOX[n][1] and BOX[n][2] <= y <= BOX[n][3]: core.setdefault(q, (16.0 * h + T[n][2], k, True, n)); holes.add(q)      # a hole in the map inside the room is its rock or its lawn
-            elif k == "w" and (x, y) in POND.get(n, ()): core.setdefault(q, (SEA - 26, "w", True, n))      # a pond, or the moat of the town: the water of the original, shore on the cell
+            elif k == "w" and (x, y) in POND.get(n, ()): core.setdefault(q, (SEA - (58 if [x, y] in D[n].get("deep", []) else 26), "w", True, n))      # a pond, or the moat of the town: the water of the original, shore on the cell
             else: (ringw if k == "w" else ringl).setdefault(q, n)
         for e in D[n].get("skip", []):      # an opening in the rock (cave arch, gate): behind the edge the ground stays low, the model has its own back
             a, b = (e[0], e[1]), (e[2], e[3]); ka, kb = [(c[0] + T[n][0], c[1] + T[n][1]) for c in (a, b)]; va, vb = core.get(ka), core.get(kb)

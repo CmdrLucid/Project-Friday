@@ -82,7 +82,7 @@ func _variant(n: int) -> int:             # the version of an inside room the st
 func _dun_built(n: int) -> bool:         # a room of a shrine (dungeon.gd)
 	if not Areas.open(n): return false
 	var f := _out_path(n).get_base_dir().path_join("dun%d.json" % n)
-	return FileAccess.file_exists(f) and FileAccess.file_exists(f.get_base_dir().path_join("../dungeon_rooms/Dun%d_Floor.glb" % n))
+	return FileAccess.file_exists(f) and FileAccess.file_exists(f.get_base_dir().path_join("../%s/Dun%d_Floor.glb" % [Areas.folder(n), n]))
 
 func _start_room() -> int:
 	name = "Route"

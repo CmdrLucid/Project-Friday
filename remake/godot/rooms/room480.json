@@ -1,0 +1,122 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "Helga's hut",
+ "shell": "ost_rooms/Room480",
+ "inner": [
+  80,
+  64,
+  208,
+  176
+ ],
+ "dist": 16,
+ "town": 441,
+ "lower": 32,
+ "out": {
+  "rect": [
+   218,
+   110,
+   30,
+   20
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   232,
+   120.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "townsfolk/Old_Woman.glb",
+   "x": 128,
+   "y": 128,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 28,
+   "speed": 1,
+   "talk": 0
+  },
+  {
+   "file": "massan_animals/Dog.glb",
+   "x": 152,
+   "y": 168,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 16,
+   "speed": 1,
+   "talk": 1
+  },
+  {
+   "file": "townsfolk/Man_Red.glb",
+   "x": 160,
+   "y": 104,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 1
+  },
+  {
+   "file": "townsfolk/Woman_Red.glb",
+   "x": 160,
+   "y": 152,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 2
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "04C2"
+   ]
+  },
+  "1": {
+   "lines": [
+    "04C3"
+   ]
+  },
+  "2": {
+   "lines": [
+    "01AD"
+   ]
+  }
+ },
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bed.glb", "x": 96.0, "y": 88.0, "yaw": 0},
+  {"file": "town_furniture/Table_Long.glb", "x": 144.0, "y": 72.0, "yaw": 0, "stretch": [1.0, 1.1, 1.0]},
+  {"file": "town_furniture/Bookcase.glb", "x": 192.0, "y": 72.0, "yaw": 0, "stretch": [2.0, 1, 1]},
+  {"file": "massan_deco/Paper_Note.glb", "x": 92.0, "y": 64.4, "z": 25.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 124.0, "y": 64.4, "z": 41.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 172.0, "y": 64.4, "z": 49.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 80.4, "y": 148.0, "z": 29.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 116.0, "y": 64.4, "z": 21.5, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 80.4, "y": 76.0, "z": 25.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 80.4, "y": 140.0, "z": 9.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 80.4, "y": 156.0, "z": 9.5, "yaw": 90, "wall": "W"},
+  {"file": "lamps/Cauldron.glb", "x": 152, "y": 136, "z": 0, "yaw": 0},
+  {"file": "town_furniture/Vase_Green.glb", "x": 88, "y": 120, "z": 0, "yaw": 0},
+  {"file": "small_things/Crystal_Ball.glb", "x": 142, "y": 72, "z": 16, "yaw": 0},
+  {"file": "small_things/Skull.glb", "x": 124, "y": 72, "z": 16, "yaw": 200},
+  {"file": "small_things/Skull.glb", "x": 164, "y": 72, "z": 16, "yaw": 160},
+  {"file": "small_things/Skull.glb", "x": 190, "y": 158, "z": 0, "yaw": 120},
+  {"file": "small_things/Bones.glb", "x": 120, "y": 160, "z": 0, "yaw": 40},
+  {"file": "small_things/Bones.glb", "x": 184, "y": 112, "z": 0, "yaw": 100}]
+}

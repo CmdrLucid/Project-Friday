@@ -19,7 +19,7 @@ OUT_NEW = {454, 475, 638} | set(VERSIONS) | set(BASE)
 for r_ in [454, 475, 638] + list(VERSIONS) + list(BASE): ACTORS[r_] = [8, 10] if r_ == 475 else range(16)
 # rooms under the open sky whose things (platforms, crates, balls, switches) and people play by the programs of the original: "story" in remake/rooms/land_<area>.json (godot/areas/out_ost.gd _story_thing)
 LAND_STORY = sorted({int(n) for f in glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json")) for n in json.load(open(f)).get("story", [])}); OUT_NEW |= set(LAND_STORY); ACTORS.update({r_: range(16) for r_ in LAND_STORY})
-PLAYED = [454, 475, 638] + list(VERSIONS) + list(BASE) + [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685] + LAND_STORY      # people come and go here
+PLAYED = [454, 475, 638] + list(VERSIONS) + list(BASE) + [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685, 480] + LAND_STORY      # people come and go here
 ROOMS = sorted(set(PLAYED) | {180, 28} | {int(re.search(r"(\d+)\.json", f)[1]) for f in glob.glob(os.path.join(HERE, "..", "godot", "rooms", "room*.json")) + glob.glob(LOCAL + "out*.json")})
 ACTS = {13, 41} | set(range(56, 102))      # scenes the remake has: the landslide; Madame Yard's, the castle and its banquet (godot/castle.gd)
 ACT = 13                                                                       # the one scene that begins with a talk (449, the landslide)

@@ -21,6 +21,8 @@ static func area(n: int) -> String:
 				return a
 	return ""
 
+static func folder(n: int) -> String: return "ost_rooms" if area(n) == "ost" else "dungeon_rooms"      # where the floor and the walls of a room lie (area ost: recipes/ost_rooms.py)
+
 static func scene(n: int) -> String:
 	var a := area(n)
 	return "res://dungeon.tscn" if a == "" else "res://areas/%s.tscn" % a
@@ -33,7 +35,7 @@ static func open(n: int) -> bool:
 
 # for the houses (room.gd): is this inside room built, and which version of it does the story ask for (route.gd has the same for itself)
 static func built(rooms: String, n: int) -> bool:
-	return open(n) and FileAccess.file_exists(rooms.path_join("dun%d.json" % n)) and FileAccess.file_exists(rooms.path_join("../dungeon_rooms/Dun%d_Floor.glb" % n))
+	return open(n) and FileAccess.file_exists(rooms.path_join("dun%d.json" % n)) and FileAccess.file_exists(rooms.path_join("../%s/Dun%d_Floor.glb" % [folder(n), n]))
 
 static func variant(rooms: String, n: int, flag: Callable) -> int:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(rooms.path_join("dun%d.json" % n)))

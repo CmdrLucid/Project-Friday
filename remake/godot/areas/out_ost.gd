@@ -331,6 +331,7 @@ func _come_running() -> void:                 # Cutter and Einstein were hidden 
 
 func _update_maze() -> void:
 	_wait_for_chests()
+	_back_door()
 	if number == 564: _felling()
 	if pushed > 0:
 		pushed -= 1
@@ -362,6 +363,7 @@ func _wait_for_chests() -> void:
 			_play("secret")
 
 func _exits() -> void:
+	if _by_door(): return
 	if not pits.is_empty() and leaving == "" and walk_left == 0 and grounded and rail.is_empty() and pits.has(_cell()) and pos.z <= float(cells[_cell()][0]) + 0.5:
 		var to: int = pits[_cell()]
 		if _dun_built(to):
@@ -371,8 +373,19 @@ func _exits() -> void:
 			return
 	super()
 
+func _arrive_here() -> void:                 # up the vine out of a cave: he stands at the edge of the hole
+	if journey.get("vine", false) and not data.get("ladders", []).is_empty():
+		journey.erase("vine")
+		var l: Dictionary = data.ladders[0]
+		_arrive(Vector2(l.x + l.dx * 10.0, l.y + l.dy * 10.0), Vector2(l.dx, l.dy), 0)
+		pos.z = l.top
+		prev_pos = pos
+		return
+	super()
+
 func _pack() -> Dictionary:
 	var j := super()
+	j.erase("vine")
 	if falls_to >= 0: j.fall = [pos.x, pos.y]
 	falls_to = -1
 	return j
@@ -421,3 +434,75 @@ func _strike() -> void:                    # the stroke of the sword meets a sac
 		if d.type != 75 or d.gone or absf(d.pos.z - pos.z) > 30.0: continue
 		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
 		if to.dot(ahead) > 0.0 and to.dot(ahead) < 40.0 and absf(to.cross(ahead)) < 16.0: _fell_tree(d)
+
+# ---- Mercator, behind the castle: the back door and the fountain (638), the court with the button (639, 640) -------------------------------------------------------------------------------
+# The back door is shut and takes a key, once and for all (floor type $1B, table $0050B8: flag 7.6).  In 640 a button high on the crates (flag 14.1, area kerker): the water of the fountain runs off (RoomGfxSwapFlags $004FEA: room 638,
+# flag 14.1), the lady stands between the pillars, two steps lead down to the way into the tunnel (645).
+const DRY := [[12, 9, 2], [12, 10, 1], [12, 11, 0], [12, 12, 0], [12, 13, 0], [13, 9, 0], [13, 10, 0], [13, 11, 0], [13, 12, 0], [13, 13, 0], [14, 9, 0], [14, 10, 0], [14, 11, 0], [14, 12, 0], [14, 13, 0], [15, 9, 0], [15, 10, 0], [15, 11, 0], [15, 12, 0], [15, 13, 0], [16, 9, 0], [16, 10, 0], [16, 11, 0], [16, 12, 0], [16, 13, 0], [14, 8, 0]]
+var knocks := 0
+func _state_of(n: int) -> bool: return _flag("14.1") if n == 638 else super(n)
+func _cells_of(n: int, d: Dictionary) -> Dictionary:
+	var out: Dictionary = super(n, d)
+	if n == 638 and _flag("14.1"): for c in DRY: out[Vector2i(c[0], c[1])] = [c[2] * 16.0, false]
+	return out
+
+func _items_of(k: int) -> Array:
+	var list: Array = super(k)
+	if k != 638 or not _flag("14.1"): return list
+	var out := []
+	for i in list:
+		if str(i[0]).ends_with("Fountain_Lady.glb") and not i[1] is String: out.append([i[0], 184, 184, 48, i[4], i[5]])
+		else: out.append(i)
+	out.append(["ost_things/Fountain_Dry.glb", 232, 184, 0, 0.0, 1.0])
+	return out
+
+const CAP := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_always, cull_disabled, shadows_disabled;
+void fragment() { ALBEDO = vec3(0.0); ALPHA = 0.0; }
+"""
+func _put_item(k: int, i: Array) -> void:
+	super(k, i)
+	if k != 638 or not str(i[0]).ends_with("Fountain_Dry.glb") or not scape.parts.has(k): return
+	var m := MeshInstance3D.new()              # the water of the land lies in the basin as well: a lid that is not seen keeps it out of the picture (drawn before the water, only its depth)
+	var p := PlaneMesh.new()
+	p.size = Vector2(80, 80)
+	m.mesh = p
+	var mat := ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = CAP
+	mat.render_priority = -100
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	scape.parts[k].get_child(-1).add_child(m)
+	m.position.y = 40.5
+
+func _back_door() -> void:                  # 638: he pushes against it
+	if number != 638 or _flag("7.6") or leaving != "" or walk_left > 0 or talk_mode != "" or not grounded: return
+	if pos.x > 106.0 or absf(pos.y - 152.0) > 9.0 or sin(facing) > -0.7 or _stick().length() < 0.3 and script_steps.is_empty():
+		knocks = 0
+		return
+	knocks += 1
+	if knocks != 16: return
+	if _bag("key") > 0:
+		_bag("key", -1)
+		_set_flag("7.6")
+		_play("gate")
+		_tile_swap(2, {})
+	else: _say("Verschlossen: hier fehlt ein Schluessel.")
+
+# A way through a door between two rooms of the land that do not touch (638 / 639): with a fade, as into a house ("door" of the exit)
+func _over_the_border() -> int:
+	for e in data.exits:
+		if e.has("door") and Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(16.0).has_point(Vector2(pos.x, pos.y)): return 0
+	return super()
+func _by_door() -> bool:
+	if leaving != "" or walk_left > 0 or not armed: return false
+	for e in data.exits:
+		if not e.has("door") or not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(Vector2(pos.x, pos.y)) or number == 638 and not _flag("7.6"): continue
+		to_out = int(e.to)
+		which = 0
+		if number == 638: _tile_swap(2, {})      # it swings open (mercator.gd)
+		_leave("res://route.tscn", -Vector2(e.dir[0], e.dir[1]))
+		return true
+	return false
