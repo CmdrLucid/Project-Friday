@@ -28,6 +28,18 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 		for y in [27, 28]: c[Vector2i(32, y)] = [0.0, false]
 	return c
 
+# On the way between two rooms its middle alone is the border: the land gives the strip of way to one of the two rooms (tools/landscape.py), so that room began before the middle and he was counted there, back and there again
+const LAND := [459, 461, 463, 467, 474, 468, 469, 470, 528, 529, 530, 531, 711, 543]
+func _over_the_border() -> int:
+	var to: int = super()
+	if to == 0 or not (number in LAND and to in LAND): return to
+	for e in data.exits:
+		if int(e.to) != to: continue
+		var way := Vector2(e.dir[0], e.dir[1])
+		var by := Vector2(pos.x - e.at[0], pos.y - e.at[1])
+		if by.dot(way) > -8.0 and absf(by.dot(way.orthogonal())) < maxf(minf(e.zone[2], e.zone[3]) / 2.0, 24.0) + 20.0: return 0
+	return to
+
 func _add_people(base: String) -> void:
 	for f in folk.get(number, []).filter(func(f): return f.foe and int(f.k) >= 500): _let_go(f)      # knights he ran away from: they come again from the beginning
 	if folk.has(number): folk[number] = folk[number].filter(func(f): return not (f.foe and int(f.k) >= 500))
@@ -148,6 +160,8 @@ func _carried(to: int, at: Vector3) -> void:
 	held = true
 	_leave(scene_file_path, Vector2.ZERO)
 	walk_left = 0
+
+func _scene_clock() -> Array: return super() + [isle.f if isle != null else 0, her_t]      # the map counts by itself: the scene does not stand still
 
 func _leave_sound() -> String: return "" if land_at.size() > 0 else super()
 func _pack() -> Dictionary:
