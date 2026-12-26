@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-26 session 21 (HANDOFF 0a841, 3D remake, robot, not looked at by the user yet): the outdoor areas east / Verla / Destel are live and on dev; ladders read in one place; land build 42 -> 13 min, `LAND_PART=auto` rebuilds only what changed (41 s a room).**
+- **2026-12-26 session 21 (HANDOFF 0a841, 3D remake, robot, not looked at by the user yet): the outdoor areas east / Verla / Destel are live and on dev; ladders read in one place; land build 42 -> 13 min, `remake/tools/land.sh auto` rebuilds only what changed (a minute a room; guide `remake/LAND.md`).**
 - **2026-12-26 session 20 (HANDOFF 0a840, 3D remake, robot, not played yet): borders share their ground (no more climbing into the sky), sword wishes, no slow time; outdoor areas east / Verla / Destel built and merged on the branch `lead/aussen` (on GitHub, with room models and the finished island: `remake/room_models/`), not live yet; next: make them live (NEXT -541), then faster land builds (-541b).**
 - **2026-12-26 session 16, part 4 (HANDOFF 0a839, 3D remake, robot + pictures, not played yet): Magic Sword with charge, fire and gauge; the way to Kado (429 430 442) and his hut 477.**
 - **2026-12-26 session 17, part 4 (HANDOFF 0a838, 3D remake, both fights watched in the original, robot fights, not played yet): Mir as fast as in the original and caught in corners, Miro strikes at Nigel's heels.**

@@ -1,0 +1,42 @@
+# The island after a change of an outdoor room (since 2026-12-26)
+
+**Read this before you change an outdoor room, build a new one or wait for a land build.** The island (`<assets>/landscape/insel.*`, made by `tools/landscape.py`) is built from the room files in `remake/rooms/`. It no longer has to be built whole for a test: one command rebuilds only what changed.
+
+## The way, step by step
+1. Change the room in `remake/rooms/` (`out<N>.json` = ground, items, exits, people; `room<N>_cells.json` = where he can walk and how high). Never the copy in the asset folder.
+2. `python3 remake/tools/rooms.py install` (copies them to where the game reads them; `rooms.py check` = 0 differ).
+3. `remake/tools/land.sh auto` : finds the changed rooms by itself, makes the land round them new and sets it into the island. About a minute a room, 3 s if nothing changed. It waits for its turn if another session builds land.
+4. Read what it prints (next section), then `remake/tools/room_walk.sh $(python3 remake/tools/room_middle.py N)` : a random walk without a window; all numbers must be 0.
+5. Pictures for the user, then commit the ROOM FILES. The island itself goes into git only for a finished area or a release (`tools/pack_rooms.py`).
+
+Helpers and trials work in an asset folder of their own: `land.sh auto FOLDER` (or `LANDSTALKER_REMAKE_ASSETS`). Such a folder = links to everything in the live one, but `rooms` and `landscape` as real copies (`lktest/aussen/neu.sh` does it). Only the lead builds into the live folder.
+
+## When which build
+| case | command | time (beside other builds) |
+|---|---|---|
+| room files changed | `land.sh auto` | 40 to 60 s a room |
+| something `auto` does NOT see: a model of a house or bridge got another shape, `land_<area>.json` (coast, gated, narrow ..), `landscape.py` itself | `land.sh 468,630` (the rooms it touches) | the same |
+| a new room at the edge, the map gets larger (the tool says 'the map has another size now') | `land.sh whole` | 13 to 20 min |
+| a rule of `landscape.py` that is meant for the whole land; before every release | `land.sh whole` | 13 to 20 min |
+| a new area that is not joined yet | `LAND_TRIAL=N,N landscape.py trial` in a folder of your own (AREAS.md) | 1 to 3 min |
+
+## What it prints
+- `made new round the rooms [..]`: are these the rooms you changed? Others beside them = somebody else changed those files; harmless.
+- `at the seam old and new differ by ..`: 0.5 at most = nothing to be seen. Much more = the change reaches far (rocks at the edge of a room higher or lower): it is blended over 16 cells; look at a picture of the seam, build whole if a hill looks cut.
+- `CHECK cells where he would stand on air`: a cell whose bush is missing. Known since before: 433 (7,7), 463 (25,4), 482 (11,25), 641 (45,14). New ones are yours.
+- `CHECK .. plants where they block him` must be 0; `in rock`: a few are normal (100 on the whole island).
+- the comparison at the end: heights and paint must differ only where you wanted it. Our own loose trees and bushes near the changed room stand a little differently each time (they are drawn by lot); those of the rooms stay.
+
+The land before is kept in `~/.landstalker_remake/land_before` (own folder: `<ASSETS>/land_before`) until the next build: to go back copy it over `<ASSETS>/landscape`.
+
+## How it works (for changes of landscape.py)
+- Everything in CELLS (1402 x 972) is reckoned for the whole map, that is cheap. Everything in TEXELS (4 x 4 a cell) only in a window round the changed rooms: `GROW` 40 cells round them are made new, the outer `SEAM` 16 of these run into the old land, `AROUND` 60 more are reckoned only as surroundings, `RIM` 14 cells at the edge of the window have no rooms so that no loop runs out of it.
+- `insel.json` remembers `made` (state of every room), `boxes` (where it lay), `needles` (rocks in the sea, drawn by lot over the whole map). Without them (an island from before 2026-12-26 evening, also `room_models/landscape` in git) build whole once.
+- Random fields: always `fbm(S, ..)` or `fbm((H, W), ..)` inside `main`: it cuts the window out of the field of the whole map by itself. A field of any other shape would not fit at the seam.
+- NEW CODE: a step in cells that looks farther than about 60 cells belongs BEFORE the line 'up to here everything is reckoned in cells'; a new cell map used after it must be added to the list that is cut to the window there. `part` and `left` are other things in `main`; the ones of the part build are `PART_` and `LEFT_`.
+- Heavy filters: `FF.gauss`, `FF.sample`, `FF.terraces` (`tools/fastfield.py`) instead of scipy's: all cores, same numbers to the last bit (`python3 tools/fastfield.py` proves it).
+- PROOF after a change of `landscape.py` that must not change the land: build whole into a folder of your own, `tools/land_compare.py OLD NEW insel` = 0.000 % and 'the same' everywhere. Quick first look: `LAND_TRIAL=445,458,455,633,436,484` before and after. `PYTHONHASHSEED=0` always (land.sh sets it), else plants differ by themselves.
+- Slow again? `tools/line_times.py tools/landscape.py insel` shows which lines take the time. Measure before making anything faster: 23 of the old 42 minutes were one line.
+
+## What was proven (2026-12-26)
+Whole build before and after the speed-up: byte for byte the same. Part build without a change (468, 630, 726, 529): heights equal to 0.5 units (one cell = 16). 468 with its rocks 48 units higher: identical to the whole build of the same state in the room and 24 cells round it; further out the far hills keep their old height, the whole build lifts them too. Robot walks on the part-built island: no hole, no script error. NOT measured: times and frame rate on a quiet machine.
