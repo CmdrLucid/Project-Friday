@@ -18,6 +18,11 @@ func _add_person(base: String, e: Dictionary) -> void:
 		d.clip = "Fly"
 		d.ap.play("Fly")
 		d.ap.seek(chance.randf() * 0.4, true)
+	var glow := OmniLight3D.new()             # a little light of her own, else she is lost before the dark rock
+	glow.light_color = Color(1.0, 0.82, 0.95)
+	glow.light_energy = 0.9
+	glow.omni_range = 2.6
+	d.node.add_child(glow)
 	d.half = 7.0
 	d.prog = [["Pause", 0]]
 
@@ -101,9 +106,16 @@ func _run(d: Dictionary) -> void:          # HiCutscene n = scene 256 + n
 	super(d)
 
 # ---- 722 while the golden knight holds it: the house with its furniture (rooms/room722.json), the fight begins two steps inside (TA_63, CSA_00D7), then 38.4 -------------------------------------------------------
+const LADDER_AT := Vector2(344, 192)
 func _music_piece() -> String: return "1" if number == 722 else super()
 func _build_training() -> Array:
 	var items := super()
+	if number == 462:                         # the ladder up into the wood: three pieces of the bunk bed's ladder, rungs 5 apart all the way
+		for k in 3:
+			var l := _model(assets_base, {"file": "gumi_things/Bunk_Ladder.glb"})
+			if l == null: break
+			world.add_child(l)
+			l.position = _at(LADDER_AT.x, LADDER_AT.y, 45.0 * k)
 	if number != 722: return items
 	var j = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room722.json"))
 	for p in j.pieces if j is Dictionary else []:
