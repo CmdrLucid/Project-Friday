@@ -21,6 +21,7 @@ TOWN = {633, 630, 636, 637, 641, 493, 31, 32, 454}      # Mercator: low banks an
 GARDEN = {31, 32}                 # the garden of the castle (user 2026-12-25: 'aufgeraeumter, weil Schlossgarten'): hedges in rows, short lawn, no field stones, no ditches round it
 MOAT = {630, 633}                 # the moat of the castle runs along the edge of the room: exact shores there (the drawbridge hung over them)
 SWAMP = {431, 436, 432, 433}      # shallow green water with reeds, ends in the hills
+HARD = (TOWN - {454}) | GARDEN | {493}      # walls, streets, quays: no belt of our own (see "belt") along these rooms, straight ways
 # per room: what lies beside it where the rooms of the original just end.  Letters = land on these sides, the others fall to the sea; "" or missing = as its ring says
 SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W"}
 def fbm(shape, size, seed, octaves=5, gain=.5, ridged=False):
@@ -198,6 +199,20 @@ def main(name):
     owner = {(y - y0, x - x0): v[3] for (x, y), v in core.items()}; where = lambda y, x: "%s: %d,%d" % ((lambda n: (n, x + x0 - T[n][0], y + y0 - T[n][1]) if n else (0, x + x0, y + y0))(owner.get((int(y), int(x)))))      # room and cell, for the checks
     up = lambda a, order=0: ND.zoom(a, K, order=order, mode="nearest", grid_mode=True); big = lambda a: np.kron(a, np.ones((K, K)))
     Kn = big(known) > .5; dk = ND.distance_transform_edt(~Kn) * RES                                        # units to the nearest cell of the rooms
+    nk = kind[jy, jx]; walkable = known & ~wall & ~seacell; lens_all = np.zeros((H, W), bool)      # lens_all: what lies between the lens and a way of any room
+    for k in range(1, 20): lens_all[k:, k:] |= walkable[:-k, :-k]
+    # ---- the belt: one saw where a room of the original ended (a straight wall of rock along its edge, a square corner, a trench between two rooms; user 2026-12-25: 'Die Raumuebergaenge sieht man halt immer noch sehr deutlich').
+    # Our land goes on at the height of the room for a width that changes (0 .. 110 units), fills the notches between two rooms beside the way, and only THERE hill, cliff or shore begins.  Bushes and stones shut it (thicket below), not a wall
+    ringsea = np.zeros((H, W), bool); river = np.zeros((H, W), bool)
+    for q, n in ringw.items():
+        if not known[q[1] - y0, q[0] - x0]: ringsea[q[1] - y0, q[0] - x0] = True; river[q[1] - y0, q[0] - x0] = BOX[n][0] <= q[0] - T[n][0] <= BOX[n][1] and BOX[n][2] <= q[1] - T[n][1] <= BOX[n][3]
+    river |= ringsea & ~ND.binary_opening((land < .5) & (~known | seacell), np.ones((8, 8)))      # brooks of the rooms, also where they leave them; the sea beside a room is no brook
+    dwat = ND.distance_transform_edt(~big(seacell | river).astype(bool)) * RES; mild = ND.gaussian_filter(big(~np.isin(nearest, list(HARD))), 5); neck = np.zeros((H, W), bool)
+    for (x, y), v in core.items(): neck[y - y0, x - x0] = kind[y - y0, x - x0] != "w" and (x - T[v[3]][0], y - T[v[3]][1]) not in C[v[3]] and not v[2]      # the pieces of way between two rooms: there the belt is always wide
+    ny_, nx_ = ND.distance_transform_edt(~known | neck, return_distances=False, return_indices=True); kind[neck & (kind[ny_, nx_] == "s")] = "s"; nk = kind[jy, jx]; shore = big(nk == "s") > .5      # between two beaches he walks on the beach, not through a trench of earth
+    belt = (ND.gaussian_filter(big(known & ~seacell), 20) + 1.15 * ND.gaussian_filter(big(neck), 14)) * smooth(.75, 1, mild) > .30 + .17 * fbm(S, 42, 81, 3) + .06 * fbm(S, 13, 82, 2)
+    belt &= ~Kn & (big(np.isin(nk, ["w", "k"])) < .5) & (dwat > 14 + 10 * fbm(S, 20, 87, 2)) & (dk < np.where(shore, 20 + 26 * fbm(S, 36, 96, 2) + 130 * np.clip(3 * ND.gaussian_filter(big(neck), 14), 0, .5), 130)); lab, _ = ND.label(belt | Kn); belt &= np.isin(lab, np.unique(lab[Kn])); db = ND.distance_transform_edt(~(Kn | belt)) * RES; belt_ = ND.gaussian_filter(belt.astype(np.float32), 1.2)
+    gentle = smooth(-.15, .4, fbm(S, 85, 83, 2)) * smooth(.75, 1, mild); pond = smooth(.22, .45, fbm(S, 64, 84, 3))      # where the hill behind it is a slope of grass and no cliff; where water stands in the low land
     wx, wy = fbm(S, 90, 3) * 34, fbm(S, 90, 4) * 34; yy, xx = np.meshgrid(np.arange(S[0], dtype=np.int32), np.arange(S[1], dtype=np.int32), indexing="ij"); bend = smooth(8, 120, dk)
     L = ND.gaussian_filter(big(land), 7); L = ND.map_coordinates(L, [yy + wy * bend, xx + wx * bend], order=1, mode="nearest") + .16 * fbm(S, 60, 5) * smooth(20, 160, dk)
     at = lambda wxu, wyu: (int((wyu / 16 - y0) * K), int((wxu / 16 - x0) * K)); free_ = big(known & ~wall) > .5
@@ -207,40 +222,40 @@ def main(name):
     wet = wet[jy, jx]; w1 = smooth(0, 60, dk); w2 = smooth(120, 700, dk); field = big(wet).astype(np.float32) * (1 - w1) + (small_(wet, 6.5) * (1 - w2) + small_(wet, 30) * w2) * w1
     gy, gx = np.gradient(field[::4, ::4], RES * 4); fast = ND.gaussian_filter((np.hypot(gx, gy) > .045).astype(float), 3); fast = ND.zoom(fast, 4, order=1, mode="nearest", grid_mode=True)[:S[0], :S[1]]; fast = np.pad(fast, ((0, S[0] - fast.shape[0]), (0, S[1] - fast.shape[1])), mode="edge")
     port = ND.gaussian_filter(big(np.isin(nearest, [641, 493]) & (cells_off < 34)), 6)      # ships come and go: deep water without rocks and banks
-    bay_ = ND.gaussian_filter(big(open_sea), 5) * smooth(700, 420, dk); L = L * (1 - np.clip(1.6 * bay_, 0, 1) * smooth(4, 12, dk)); L = np.maximum(L, smooth(.2, .6, fast) * smooth(20, 60, dk)); print("landscape: water would run uphill on %.1f %% of the land, there are hills" % (100 * (fast > .4).mean()), flush=True)
+    bay_ = ND.gaussian_filter(big(open_sea), 5) * smooth(700, 420, dk); L = L * (1 - np.clip(1.6 * bay_, 0, 1) * smooth(4, 12, dk)); L = np.maximum(L, belt_); L = np.maximum(L, smooth(.2, .6, fast) * smooth(20, 60, dk)); print("landscape: water would run uphill on %.1f %% of the land, there are hills" % (100 * (fast > .4).mean()), flush=True)
     # an island: far out everything ends in the sea on the sides that are sea; inland goes on
     # ---- ground of the rooms: rounded terraces.  For every height the cells at least so high, softened and cut again: corners become curves, steps become banks
     fill = ND.distance_transform_edt(~known, return_distances=False, return_indices=True); hn = hc[tuple(fill)]; levels = sorted(set(np.round(hc[known], 1))); curl = fbm(S, 13, 15, 2)      # curl: the edge of a bank winds a little, no straight wall of cells
-    stand = np.argwhere(known & ~wall)
+    stand = np.argwhere(known & ~wall); rounder = (smooth(.75, 1, mild) * smooth(.3, .7, ND.gaussian_filter(big(ND.maximum_filter(hn, 3) - ND.minimum_filter(hn, 3) > 40), 4))).astype(np.float32); some_round = bool((rounder > 0).any())      # rounder: high cliffs of the rooms lose their square corners and wind more (blocks like cubes stood beside the way, 445 449), not in the town
     for again in (0, 1):
         hw = np.full(S, float(levels[0]))
         for a, b in zip(levels, levels[1:]):
-            m = ND.gaussian_filter(big(hn >= b - .01), 1.35); m = np.clip(m + .85 * curl * m * (1 - m), 0, 1); step = b - a; hw += step * smooth(.5 - .30, .5 + .30, m) if step <= 40 else step * smooth(.40, .60, m)
+            m0 = big(hn >= b - .01); m = ND.gaussian_filter(m0, 1.35); m = m + (ND.gaussian_filter(m0, 2.6) - m) * rounder if some_round else m; m = np.clip(m + .85 * curl * m * (1 - m), 0, 1); step = b - a; hw += step * smooth(.5 - .30, .5 + .30, m) if step <= 40 else step * smooth(.40, .60, m)
         off = np.zeros((H, W)); mid = hw[stand[:, 0] * K + K // 2, stand[:, 1] * K + K // 2]; off[tuple(stand[np.abs(mid - hc[tuple(stand.T)]) > .5].T)] = 1
         if not off.any(): break
-        curl = curl * (ND.gaussian_filter(big(ND.maximum_filter(off, 5)), 3) < .02)      # not where he stands on a narrow place
+        tight_ = ND.gaussian_filter(big(ND.maximum_filter(off, 5)), 3); rounder = rounder * smooth(.05, 0, tight_); curl = curl * (tight_ < .02)      # not where he stands on a narrow place
     # ---- our own land outside
     hill = fbm(S, 150, 11, 5); ridge = fbm(S, 210, 12, 6, .52, True); small = fbm(S, 22, 13, 4); hs = ND.gaussian_filter(big(hn), 26); hs = np.where(dk < 60, hs * smooth(0, 60, dk) + big(hn) * (1 - smooth(0, 60, dk)), hs)
     inland = ND.distance_transform_edt(L > .5) * RES; out = ND.distance_transform_edt(L <= .5) * RES      # units from the coast, both ways
     # the face beside the way: two steps with a ledge between them, that goes in and out in pillars and bays, so no wall is flat (his OK came with 'noch recht glatt', 2026-12-25)
-    pill = fbm(S, 17, 61, 3, .5, True); bay = fbm(S, 48, 62, 3); inout = smooth(5, 22, dk) * (15 * bay + 11 * (pill - .4)); df = dk + inout; part = .5 + .28 * fbm(S, 55, 63, 2); ledge = 15 + 15 * smooth(-.5, .7, fbm(S, 40, 64, 2))
-    high = 34 + 14 * small + 34 * (hill * .5 + .5); face = lambda a: part * smooth(2, 10 + 5 * small, a) + (1 - part) * smooth(ledge, ledge + 11, a)
+    pill = fbm(S, 17, 61, 3, .5, True); bay = fbm(S, 48, 62, 3); inout = smooth(5, 22, db) * (15 * bay + 11 * (pill - .4)); df = db + inout; part = .5 + .28 * fbm(S, 55, 63, 2); ledge = 15 + 15 * smooth(-.5, .7, fbm(S, 40, 64, 2))
+    high = 34 + 14 * small + 34 * (hill * .5 + .5); face = lambda a: part * smooth(2, 10 + 5 * small, a) + (1 - part) * smooth(ledge, ledge + 11, a); steepface = face; face = lambda a: steepface(a) * (1 - gentle) + smooth(0, 120, a) * gentle
     rise = high
     # the camera stands in the south east: there the land falls away beside the way and only slowly comes up again, in the north and west it rises
     iy, ix = ND.distance_transform_edt(~Kn, return_distances=False, return_indices=True); south = ((yy - iy) + (xx - ix) > 0).astype(float); near_ = smooth(24, 90, dk); front = ND.gaussian_filter(south, 4) * (1 - near_) + ND.gaussian_filter(south, 26) * near_; front = front * (dk > 0); front = smooth(.35, .75, front) * smooth(620, 240, dk)      # wide and soft further out: else the corners of the way throw straight furrows
-    fall = -(30 + 13 * small + 12 * hill) * smooth(2, 15, dk) * smooth(420, 150, dk); rise = rise * (1 - front) + 0 * front
-    Lh = np.maximum(hs, SEA + 26) + fall * front + rise * face(df) + smooth(30, 330, dk) * (40 + 64 * hill) * (1 - .92 * front) + smooth(240, 900, dk) * smooth(60, 500, inland) * 520 * ridge ** 1.35
-    Lh = np.where((front > .08) & (dk < 70), np.minimum(Lh, hs - 3 * smooth(3, 12, dk)), Lh)      # no needle in the inner corners of the way
-    terr = 58.0; q = Lh / terr + .25 * hill; f = q - np.floor(q); step = terr * (np.floor(q) + smooth(.55, .95, f) - .25 * hill); some = smooth(-.1, .5, fbm(S, 120, 14, 3)) * smooth(26, 90, dk) * .85; Lh = Lh * (1 - some) + step * some      # benches: meadows between bands of rock, as in the drawings
+    fall = -(30 + 13 * small + 12 * hill) * smooth(0, 14 + 60 * gentle, db) * smooth(420, 150, dk); rise = rise * (1 - front) + 0 * front
+    Lh = np.maximum(hs, SEA + 26) + fall * front + rise * face(df) + smooth(30, 330, db) * (40 + 64 * hill) * (1 - .92 * front) + smooth(240, 900, dk) * smooth(60, 500, inland) * 520 * ridge ** 1.35
+    Lh = np.where((front > .08) & (dk < 90 + 60 * gentle), np.minimum(Lh, hs - 3 * smooth(3, 12, db)), Lh)      # no needle in the inner corners of the way
+    terr = 58.0; q = Lh / terr + .25 * hill; f = q - np.floor(q); step = terr * (np.floor(q) + smooth(.55, .95, f) - .25 * hill); some = smooth(-.1, .5, fbm(S, 120, 14, 3)) * smooth(26, 90, db) * .85; Lh = Lh * (1 - some) + step * some      # benches: meadows between bands of rock, as in the drawings
     park = np.isin(nearest, list(GARDEN)) & (cells_off < 9); park_ = ND.gaussian_filter(big(park | (known & np.isin(nearest, list(GARDEN)))), 3)
     calm_ = ND.gaussian_filter(big(town), 9) * smooth(620, 330, dk); Lh = np.where(calm_ > 0, Lh * (1 - calm_) + np.minimum(Lh, np.maximum(hs, SEA + 12) + (24 + 7 * small) * face(df) * (1 - front) + 10 * hill * smooth(20, 90, dk)) * calm_, Lh)      # between the parts of the town and round the castle
     Lh = Lh * (1 - np.clip(park_ * 1.3, 0, 1)) + hs * np.clip(park_ * 1.3, 0, 1)      # the lawn of the park goes on level
-    low = SEA + 22 + 30 * (hill + .22) + 5 * small; dry = smooth(34, 84, dk); Lh = np.where((dk > 6) & (Lh < low) & (park_ < .1), Lh * (1 - dry) + (low + (Lh - low) * .12) * dry, Lh)      # low land is a meadow just above the water with a few lakes, no flooded plain; right beside the way it still drops, or water lies there: a meadow as high as the way would look open and be an unseen wall
+    low = SEA + 22 + 30 * (hill + .22) + 5 * small; low = np.where(front > .08, np.minimum(low, hs + 2), low); shelf = np.minimum(SEA + 8 + 3 * small - 26 * pond * smooth(16, 60, db), hs - 5); Lh = np.where(db > 0, np.maximum(Lh, shelf), Lh); dry = smooth(34, 84, db); Lh = np.where((db > 6) & (Lh < low) & (park_ < .1), Lh * (1 - dry) + (low + (Lh - low) * .12) * dry, Lh)      # low land is a meadow just above the water with a few lakes, no flooded plain; right beside the way it still drops, or water lies there: a meadow as high as the way would look open and be an unseen wall
     coast = smooth(0, 40 + 34 * (fbm(S, 70, 21) * .5 + .5), inland); beach = smooth(.05, .5, fbm(S, 110, 22)) * smooth(60, 160, dk)      # here the coast is steep, there it runs out flat
-    Lh = SEA + 3 + (Lh - SEA - 3) * (coast ** (.35 + 1.5 * beach)); Sh = SEA - 6 - 40 * smooth(0, 90, out) + 5 * small
-    strand = smooth(.12, .42, fbm(S, 95, 23, 3)) * smooth(.5, .8, bay_); Sh = np.maximum(Sh, SEA + 5 - .17 * np.maximum(dk - 14, 0) + 1.5 * small - 60 * (1 - strand))      # coves with a beach at the foot of the bank
+    Lh = SEA + 3 + (Lh - SEA - 3) * (coast ** (.35 + 1.5 * beach)); Lh = np.where(belt, hs + 1.2 * small * smooth(6, 20, dk), Lh); Sh = SEA - 6 - 40 * smooth(0, 90, out) + 5 * small; deep = ND.gaussian_filter(big(nk == "w"), 5) * smooth(110, 10, dk + 30 * bay); Sh = Sh * (1 - deep) + (SEA - 26 + 3 * small) * deep
+    strand = smooth(.12, .42, fbm(S, 95, 23, 3)) * smooth(.5, .8, bay_); Sh = np.maximum(Sh, SEA + 5 - .17 * np.maximum(db - 14, 0) + 1.5 * small - 60 * (1 - strand))      # coves with a beach at the foot of the bank
     Sh = np.where(port > .1, np.minimum(Sh, SEA - 28 * smooth(.1, .5, port)), Sh)
-    Oh = np.where(L > .5, Lh, Sh)
+    Oh = np.where(L > .5, Lh, Sh); rim_ = smooth(16, 6, np.where(belt, ND.distance_transform_edt(belt) * RES, db)) * smooth(4, 14, dk) * smooth(140, 100, dk); Oh = Oh * (1 - rim_) + ND.gaussian_filter(Oh, 1.6) * rim_      # the edge of the belt is a bank, not a cut
     # needles and little islands before the coast
     r = random.Random(77 + seed); stacks = np.full(S, -1e9)
     cand = np.argwhere((port < .05) & (out > 70) & (out < 330) & (dk > 90) & ~((front > .1) & (dk < 460)) & ~((south > 0) & (dk < 380))); spots = []
@@ -262,11 +277,12 @@ def main(name):
         if ya >= yb or xa >= xb: continue
         w = (slice(ya, yb), slice(xa, xb)); u, v = (xx[w] - x) * math.cos(a) + (yy[w] - y) * math.sin(a), (yy[w] - y) * math.cos(a) - (xx[w] - x) * math.sin(a)
         d = np.hypot(u / e, v) * RES * (1 + .30 * small[w] + .30 * bay[w]) + 7 * (pill[w] - .4); lean = 1 - .30 * np.clip(u * RES / (rad * e), -1, 1)      # its top slopes to one side
-        body = .62 * (1 - smooth(rad * .80, rad * 1.12, d)) + .38 * (1 - smooth(rad * .50, rad * .74, d)); stacks[w] = np.maximum(stacks[w], SEA - 40 + 40 * (1 - smooth(rad * .9, rad * 1.5, d)) + hh * lean * body + 5 * small[w])
+        body = .62 * (1 - smooth(rad * .80, rad * 1.12, d)) + .38 * (1 - smooth(rad * .50, rad * .74, d)); stacks[w] = np.maximum(stacks[w], SEA - 64 + 64 * (1 - smooth(rad * .9, rad * 1.7, d)) + hh * lean * body + 5 * small[w])
     Oh = np.maximum(Oh, stacks)
     lip = 9 * smooth(-.2, .7, fbm(S, 14, 16, 3)); mix = smooth(.5 + lip, 7 + lip, dk); h = hw * (1 - mix) + Oh * mix      # the edge towards our land goes in and out
+    dsand = np.where(big(seacell) > .5, ND.distance_transform_edt(big(kind == "s") < .5) * RES, 1e3) if (kind == "s").any() else np.full(S, 1e3); surf = np.clip(15 + 17 * fbm(S, 40, 97, 2) + 5 * fbm(S, 12, 98, 2), 3, 34); h = np.where((dsand < 60) & (dwat < 1), np.maximum(h, SEA + 3.2 * (1 - dsand / surf)), h)      # the edge of the water on a beach goes in and out, it was the edge of the cells
     # rock is not smooth: broken faces where it is steep, never where he walks
-    dw = np.where(big(known & (wall & (kind == "r")) ) > .5, ND.distance_transform_edt(big(known & ~wall) < .5) * RES, 0); dr_ = np.where(Kn, dw, dk)      # rock inside the rooms where nobody can stand is broken too
+    dw = np.where(big(known & (wall & (kind == "r")) ) > .5, ND.distance_transform_edt(big(known & ~wall) < .5) * RES, 0); dr_ = np.where(Kn, dw, db)      # rock inside the rooms where nobody can stand is broken too
     broad = smooth(30, 60, ND.maximum_filter(dw, 25))      # a narrow ridge stays as it is, else it becomes a row of spikes
     h += broad * np.where(Kn, smooth(4, 40, dw) * (34 * bay + 22 * (pill - .4)) - 26 * smooth(1, 6, dw) * (1 - smooth(8 + 26 * pill, 14 + 34 * pill, dw)) * (bay > -.2), 0)
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); steep = smooth(.6, 1.7, ND.gaussian_filter(slope, 1.6)); crag = fbm(S, 9, 31, 3) * 7 + fbm(S, 26, 32, 3, .5, True) * 11; h += crag * steep * smooth(5, 16, dr_)
@@ -295,8 +311,10 @@ def main(name):
             for y in (24, -50): a, b = at(X - 42, Y + y), at(X + 42, Y + y + 14); w = (slice(a[0], b[0] + 1), slice(a[1], b[1] + 1)); h[w] = np.maximum(h[w], z - 1)
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy)
     # ---- paint
-    way = big((kind == "d") | (kind == "k")); wob = fbm(S, 10, 41, 3); way = smooth(.36, .60, ND.gaussian_filter(way, 1.7) + .13 * wob * (way * 0 + 1)); sand = big(kind == "s"); near = (h > SEA - 30) & (h < SEA + 15 + 8 * wob); sand = np.maximum(ND.gaussian_filter(sand, 1.2), near * smooth(1.1, .45, slope) * np.maximum(smooth(24, 70, dk), smooth(.3, .6, ND.gaussian_filter(big(kind[tuple(fill)] == "s"), 4))))      # a beach of a room goes on outside
-    wide = smooth(.12, .3, ND.gaussian_filter((h < SEA).astype(float), 16)); sand = np.maximum(ND.gaussian_filter(big(kind == "s"), 1.2), sand * wide); sand = np.maximum(sand, smooth(.25, .6, strand) * smooth(SEA + 13, SEA + 8, h) * smooth(1.3, .7, slope) * (dk > 0))      # no sand on the lawn beside a brook
+    way = big((kind == "d") | (kind == "k")); wob = fbm(S, 10, 41, 3); keep_ = np.clip(1.6 * ND.gaussian_filter((ND.maximum_filter(L_.stone | L_.thing, 13)).astype(np.float32), 3), 0, 1); loose = smooth(.75, 1, mild) * (1 - keep_)
+    sway = lambda a, k, amp: ND.map_coordinates(a.astype(np.float32), [yy + amp * loose * fbm(S, 26, k, 2), xx + amp * loose * fbm(S, 26, k + 1, 2)], order=1, mode="nearest")      # ways and beaches wind a little (not beside houses, bridges, paving): the squares of the map had drawn them with a ruler
+    way = ND.gaussian_filter(sway(way, 88, 3.4), 1.7) * (1 - loose) + ND.gaussian_filter(sway(way, 88, 3.4), 2.4) * loose; way = smooth(.36, .60, way + .13 * wob + .13 * fbm(S, 30, 86, 2) * loose); beach_ = np.maximum(sway(big(kind == "s"), 92, 4.0), (dsand < surf + 14).astype(float)); sand = big(kind == "s"); near = (h > SEA - 30) & (h < SEA + 15 + 8 * wob); sand = np.maximum(ND.gaussian_filter(sand, 1.2), near * smooth(1.1, .45, slope) * np.maximum(smooth(24, 70, db), smooth(.3, .6, ND.gaussian_filter(sway(big(kind[tuple(fill)] == "s"), 92, 4.0), 4))))      # a beach of a room goes on outside
+    wide = smooth(.12, .3, ND.gaussian_filter((h < SEA).astype(float), 16)); sand = np.maximum(ND.gaussian_filter(beach_, 1.6), sand * wide); sand = np.maximum(sand, smooth(.25, .6, strand) * smooth(SEA + 13, SEA + 8, h) * smooth(1.3, .7, slope) * (dk > 0))      # no sand on the lawn beside a brook
     stones = np.zeros((H, W), bool)
     for (x, y), v in core.items(): stones[y - y0, x - x0] = v[1] == "d" and bool(D[v[3]].get("paved"))
     laid = L_.paved.astype(float); stones = np.maximum(smooth(.4, .6, ND.gaussian_filter(big(stones), 2.0)), laid); way = np.maximum(way, laid)      # below a floor of stone (gate, church path, cobbles) the land is painted as paving: no grass at its edge
@@ -351,6 +369,20 @@ def main(name):
         for q in spots:
             if len(mine) >= 3: break
             if all(math.hypot(q[0] - a, q[1] - b) > 6 for a, b in mine) and lawn(q[0] * 16 + 8, q[1] * 16 + 8, True): mine.append(q); single.add(q); taken.add(q); plants["shrub"].append([q[0] * 16 + 8, q[1] * 16 + 8, 0, rnd.randint(0, 359), round(rnd.uniform(.9, 1.1), 2), 2])
+    # the thicket on the belt: beside a way it is shut (a bush or a stone in every cell, off the line), further out bushes, stones and pines stand looser, so nobody sees where the room ended; no pine before the lens
+    ring = ND.distance_transform_edt(~walkable); rt = random.Random(61 + seed); full0 = (L_.thing | L_.stone).reshape(H, K, W, K).any((1, 3)); shut = 0; clump = fbm(S, 24, 95, 2)
+    for y, x in np.argwhere(~known & (ring < 9)):
+        i = (y * K + K // 2, x * K + K // 2)
+        if not belt[i] or full0[y, x] or paint[i][0] > .5: continue
+        d = ring[y, x]; g = float(clump[i]); u = rt.random(); near_way = d < 1.6
+        if paint[i][1] > .4 or nk[y, x] == "s": k = "rock" if u < (.45 if near_way else .10) else None      # a beach: stones, no bushes
+        elif near_way: k = "rock" if g > .34 and u < .55 or u < .05 else "shrub"; shut += 1
+        elif lens_all[y, x]: k = "shrub" if u < (.42 if d < 3 else .20) + .3 * g else "rock" if u > .96 else None
+        else: k = "pine" if u < (.10 if d < 3 else .17) - .25 * g else "shrub" if u < .46 + .3 * g else "rock" if u > .96 else None
+        if k is None: continue
+        jy_, jx_ = np.argwhere(walkable[y - 1:y + 2, x - 1:x + 2]).mean(0) - 1 if near_way else (0, 0); o = rt.uniform(0, 8) if near_way else 0; busy[y, x] = True
+        plants[k].append([round((x + x0) * 16 + 8 - jx_ * o + rt.uniform(-3, 3), 1), round((y + y0) * 16 + 8 - jy_ * o + rt.uniform(-3, 3), 1), 0, rt.randint(0, 359), round(rt.uniform(.5, 1.25) if k == "rock" else rt.uniform(.75, 1.2) if k == "shrub" else rt.uniform(.9, 1.5), 2)])
+    print("landscape: belt round the rooms %.1f %% of the land, %d cells of it beside a way are shut" % (100 * belt.mean(), shut), flush=True)
     order = [(y, x) for y in range(2, H - 2) for x in range(2, W - 2) if not known[y, x]]; rnd.shuffle(order)
     for y, x in order:
         i = (y * K + K // 2, x * K + K // 2); w = wood[i]
