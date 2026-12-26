@@ -41,7 +41,7 @@ func _npc_at(x: float, y: float, z: float, me: Dictionary):
 		if d == me or not d.on or d.act != "":
 			continue
 		var r: float = d.half + HALF
-		if absf(x - d.pos.x) < r and absf(y - d.pos.y) < r and z < d.pos.z + d.tall - 4.0 and z + me.get("height", 32.0) > d.pos.z + 0.01:
+		if absf(x - d.pos.x) < r and absf(y - d.pos.y) < r and z < d.pos.z + d.tall - d.get("step", 4.0) and z + me.get("height", 32.0) > d.pos.z + 0.01:
 			return d
 	if not me.is_empty(): return super(x, y, z, me)
 	if held: return null                      # a scene leads him: nobody is in his way (they hung on each other and the scene stood still, user 2026-12-25)
@@ -58,7 +58,7 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 	for d in things:
 		if d.on and d.act == "" and absf(x - d.pos.x) < d.half + HALF and absf(y - d.pos.y) < d.half + HALF:
 			var top: float = d.pos.z + d.tall
-			if top <= z + 4.01 and d.pos.z < z + 0.01:
+			if top <= z + d.get("step", 4.0) + 0.01 and d.pos.z < z + 0.01:
 				g = maxf(g, top)
 	return g
 

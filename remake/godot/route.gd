@@ -133,7 +133,7 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 	for d in npcs if _on_heads() else []:
 		if absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0 and z >= d.pos.z + d.height: g = maxf(g, d.pos.z + d.height)
 	for d in things:                       # as in acts.gd
-		if d.on and d.act == "" and absf(x - d.pos.x) < d.half + HALF and absf(y - d.pos.y) < d.half + HALF and d.pos.z + d.tall <= z + 4.01 and d.pos.z < z + 0.01: g = maxf(g, d.pos.z + d.tall)
+		if d.on and d.act == "" and absf(x - d.pos.x) < d.half + HALF and absf(y - d.pos.y) < d.half + HALF and d.pos.z + d.tall <= z + d.get("step", 4.0) + 0.01 and d.pos.z < z + 0.01: g = maxf(g, d.pos.z + d.tall)
 	return g
 
 const BANK := 17.0
